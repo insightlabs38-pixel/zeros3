@@ -12,6 +12,7 @@ export TMPDIR="$tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="
 test "$(cat ma4416/run.exit)" = 0
 python3 ma4414/generate.py owner-df117118/upstream/zeros3.go "$tmp/unstamped.go"
 cp ma4416/check.go ma4422/src/shape_test.go
+sed -i '/next := s.place/a        if label == "quiet" && next != prior { t.Fatal("quiet case missed reuse guard") }' ma4422/src/shape_test.go
 cp ma4414/check.go ma4422/src/helpers_test.go
 python3 ma4422/generate.py "$tmp/unstamped.go" ma4422/src/stock_test.go
 cd ma4422/src;gofmt -w "$tmp/unstamped.go" shape_test.go helpers_test.go stock_test.go
