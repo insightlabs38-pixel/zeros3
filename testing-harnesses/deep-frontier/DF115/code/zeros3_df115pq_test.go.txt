@@ -150,6 +150,9 @@ func TestDF115PQ(t *testing.T) {
 			fmt.Printf("DF115WHOLE\t%s\twall_ms=%.1f\tcpu_ms=%.1f\n", path, float64(time.Since(w0).Microseconds())/1e3, float64((df115CPU()-c0).Microseconds())/1e3)
 		}
 		for _, n := range sizes {
+			if nreads == 0 {
+				break
+			}
 			r := rand.New(rand.NewSource(int64(df115Env("DF115_SEED", 113))))
 			var prof *os.File
 			if pp := os.Getenv("DF115_PROF"); pp != "" {

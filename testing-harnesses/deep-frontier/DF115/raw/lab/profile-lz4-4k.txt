@@ -1,0 +1,23 @@
+Time: 2026-12-16 11:16:08 UTC
+Duration: 586.13ms, Total samples = 740ms (126.25%)
+Showing nodes accounting for 260ms, 35.14% of 740ms total
+Showing top 20 nodes out of 120
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      310ms 41.89%  zeros3.repPQdecodeRange.func3
+         0     0%     0%      310ms 41.89%  zeros3.repPQpageFinish
+         0     0%     0%      300ms 40.54%  zeros3.(*repPQCompressor).Replay
+         0     0%     0%      300ms 40.54%  zeros3.(*repPQCompressor).replayLZ4
+         0     0%     0%      300ms 40.54%  zeros3.hcLz4z3Recipe.Replay
+         0     0%     0%      230ms 31.08%  testing.tRunner
+         0     0%     0%      230ms 31.08%  zeros3.TestDF115PQ
+         0     0%     0%      230ms 31.08%  zeros3.repPQDecodeRange
+         0     0%     0%      220ms 29.73%  zeros3.hcLz4z3Predict
+      90ms 12.16% 12.16%      220ms 29.73%  zeros3.hcLz4z3_fastSeqs
+         0     0% 12.16%      210ms 28.38%  zeros3.repPQdecodeRange
+     170ms 22.97% 35.14%      170ms 22.97%  runtime.memmove
+         0     0% 35.14%      150ms 20.27%  runtime.systemstack
+         0     0% 35.14%      150ms 20.27%  zeros3.(*repPQdecoder).pagePrep
+         0     0% 35.14%      130ms 17.57%  runtime.growslice
+         0     0% 35.14%      110ms 14.86%  runtime.gcBgMarkWorker
+         0     0% 35.14%      100ms 13.51%  runtime.gcBgMarkWorker.func2
+         0     0% 35.14%      100ms 13.51%  runtime.gcDrain
