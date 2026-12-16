@@ -694,3 +694,53 @@ func TestF39Read(t *testing.T) {
 
 // f39Hook: the F39 instrumentation patch is not applied in DF114; counters print empty.
 var f39Hook func(name string, n int64)
+
+// TestF39Delete (DF114): deletes the keys in F39_DELETE (comma-separated) from the F39_KEEP store, runs online
+// maintenance until idle and an offline compact, then reads every remaining version whole exactly and verify
+// -deep must pass (lifecycle of a graph whose surviving roots use the deleted roots' canonicals as bases).
+func TestF39Delete(t *testing.T) {
+	dir, del := os.Getenv("F39_KEEP"), os.Getenv("F39_DELETE")
+	if os.Getenv("F39_MANIFEST") == "" || dir == "" || del == "" {
+		t.Skip("set F39_MANIFEST, F39_KEEP and F39_DELETE")
+	}
+	hist, _ := f39Load(t)
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	d0 := f39Du(dir)
+	for _, k := range strings.Split(del, ",") {
+		mustOK(t, s.DeleteObject("b", k))
+		delete(hist, k)
+	}
+	for i := 0; i < 8; i++ {
+		_, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
+	_, err = compactStore(dir, defaultCompactOptions())
+	mustOK(t, err)
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	f39Dissect(t, s, hist)
+	n := 0
+	for _, k := range slices.Sorted(maps.Keys(hist)) {
+		for vi, want := range hist[k] {
+			m := f39Man(t, s, k, vi, len(hist[k]))
+			b, err := s.readManifestRange(m, byteRange{0, m.TotalLength - 1})
+			mustOK(t, err)
+			if !bytes.Equal(b, want) {
+				t.Fatalf("%s v%d: whole readback differs after delete", k, vi)
+			}
+			n++
+		}
+	}
+	mustOK(t, s.Close())
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("verify -deep after delete: %+v", v.Issues)
+	}
+	mustOK(t, s.Close())
+	fmt.Printf("F39DELETE\tdeleted=%s\treads=%d\texact=%d\tverify_deep=ok\tdisk_before=%d\tdisk_after=%d\n", del, n, n, d0, f39Du(dir))
+}

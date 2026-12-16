@@ -1,0 +1,6 @@
+# measured, lab7 TestF39Delete on a copy of the combined strong store: delete jetty-home.tar.gz, 8 online maintenance passes, offline compact, whole reads of the zip (oracle: original files), verify -deep
+F39GRAPH	jetty-home.zip	v0	size=35355769	depth=5	closure_recs=4	closure_logical=168840343	segs=C122/R121/P0	segout=C30839012/R10196252/P0	kids=map[14:121]	k14[s5 d0 b1 body:delta(1:k16[s1 d121 b1 117xk14[s1 d0 b1 body:slice] 3xk14[s2 d0 b1 body:slice] 1xk14[s3 d0 b1 body:slice] body:pin])]
+F39GRAPH	jetty-home.zip	v1	size=35391579	depth=5	closure_recs=5	closure_logical=220937250	segs=C122/R121/P0	segout=C30839898/R10233254/P0	kids=map[14:121]	k14[s5 d0 b1 body:delta(1:k16[s1 d121 b1 119xk14[s1 d0 b1 body:slice] 1xk14[s2 d0 b1 body:slice] 1xk14[s3 d0 b1 body:slice] body:delta(1:pin)])]
+F39KIND	records=8	logical=337866163	kinds=map[delta:3 pin:2 rep14:244 rep16:2]	repkids=map[14:242]
+F39DELETE	deleted=jetty-home.tar.gz	reads=2	exact=2	verify_deep=ok	disk_before=30613504	disk_after=30617600
+--- PASS: TestF39Delete (13.84s)

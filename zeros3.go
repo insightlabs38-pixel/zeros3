@@ -135,18 +135,18 @@ import (
 //    74518    Portable snapshot bundles (`zeros3 bundle`)
 //    76340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    96753    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   109064    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   116744    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   117830    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   119159    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   120391    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   121843    Verified decoded-window cache (B9)
-//   124129    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   125424    Windowed and estimated similarity deltas (extracted dcore)
-//   127683    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   135810    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   142082    CLI dispatch, HTTP server/startup, and main
+//    96789    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   109111    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   116796    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   117882    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   119238    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   120470    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   121922    Verified decoded-window cache (B9)
+//   124208    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   125564    Windowed and estimated similarity deltas (extracted dcore)
+//   127823    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   135950    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   142222    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -115106,8 +115106,8 @@ var rgProducerSums = map[byte]string{
 	'N': "",
 	'O': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
 	'P': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
-	'R': "260fe7fb726f368caa5e3c40f10ab1ba9ff11cd7987e6be77c3590a816d6194b",
-	'S': "1ef7fe024a37afacc5e4d2906f9030c0f989f7c10997a31c7c0fba793ffd6066",
+	'R': "9119999f968747f12c76ac7eabd19226bc6bbd6c08d6a3cdb9550f57f8fceeb9",
+	'S': "6188456ee86d01cf8f56fff4964db83676f9d645486b64ca697e438e6d2e94ed",
 	'Z': "",
 }
 
@@ -115117,7 +115117,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "9714c11b04d8df239028fbbf3c9663a64fdacccd35310047983a5ff72bf63a39"
+const rgProducerSource = "88682b086985bf2f22d8ad22b16dc0b56acd1c88745f9b0214c2b9959de03b97"
 
 // END rgProducerSource
 
