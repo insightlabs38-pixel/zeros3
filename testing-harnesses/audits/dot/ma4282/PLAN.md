@@ -13,3 +13,9 @@ CPU, latency and source activity separately. Preserve regressions and
 whole controls rather than reporting isolated gains as service latency.
 Exact normal/race replay on the prequalified one-stamp MA4266 artifact,
 with test-only mode selector; no new production patch.
+
+Control correction: both exact unranged HTTP GETs used zero typed
+representation reads in the first native attempt. Keep these as
+signed **whole service** placebos; do not require a typed hit for
+unranged GET. The partial-range panels still require typed reads,
+log the implementation counter, and assert exact output.

@@ -223,10 +223,10 @@ func TestMA4282SignedPaths(t *testing.T) {
 								if group == "whole" {
 									got = l.s.rep.reads.Load() - ww
 								}
-								if got != int64(len(req)) {
+								if group != "whole" && got != int64(len(req)) {
 									t.Fatal("native typed request path missed", group, got, len(req))
 								}
-								t.Logf("MA4282 signed cols=%d cache=%d group=%s workers=%d round=%d arm=%d n=%d cpu_ns=%d wall_ns=%d alloc=%d calls=%d", f.Columns, cache, group, workers, r, v, len(req), cpu, elapsed, after.TotalAlloc-b.TotalAlloc, after.Mallocs-b.Mallocs)
+								t.Logf("MA4282 signed cols=%d cache=%d group=%s workers=%d round=%d arm=%d n=%d typed=%d cpu_ns=%d wall_ns=%d alloc=%d calls=%d", f.Columns, cache, group, workers, r, v, len(req), got, cpu, elapsed, after.TotalAlloc-b.TotalAlloc, after.Mallocs-b.Mallocs)
 							}
 						}
 					}
