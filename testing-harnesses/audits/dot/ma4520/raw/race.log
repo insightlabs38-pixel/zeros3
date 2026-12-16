@@ -1,0 +1,16 @@
+=== RUN   TestMA4520SignedTreeRecipePressure
+=== RUN   TestMA4520SignedTreeRecipePressure/0
+    shape_test.go:180: MA4520 group=0 budget=1048576 pass=0 signed=32 verified_recipe_bytes=8021376 verified_recipe_chunks=128
+    shape_test.go:180: MA4520 group=0 budget=1048576 pass=1 signed=32 verified_recipe_bytes=8021376 verified_recipe_chunks=128
+    shape_test.go:180: MA4520 group=0 budget=16777216 pass=0 signed=32 verified_recipe_bytes=501336 verified_recipe_chunks=8
+    shape_test.go:180: MA4520 group=0 budget=16777216 pass=1 signed=32 verified_recipe_bytes=0 verified_recipe_chunks=0
+=== RUN   TestMA4520SignedTreeRecipePressure/256
+    shape_test.go:180: MA4520 group=256 budget=1048576 pass=0 signed=32 verified_recipe_bytes=210792 verified_recipe_chunks=26
+    shape_test.go:180: MA4520 group=256 budget=1048576 pass=1 signed=32 verified_recipe_bytes=0 verified_recipe_chunks=0
+    shape_test.go:180: MA4520 group=256 budget=16777216 pass=0 signed=32 verified_recipe_bytes=210792 verified_recipe_chunks=26
+    shape_test.go:180: MA4520 group=256 budget=16777216 pass=1 signed=32 verified_recipe_bytes=0 verified_recipe_chunks=0
+--- PASS: TestMA4520SignedTreeRecipePressure (3.00s)
+    --- PASS: TestMA4520SignedTreeRecipePressure/0 (1.99s)
+    --- PASS: TestMA4520SignedTreeRecipePressure/256 (1.01s)
+PASS
+ok  	command-line-arguments	4.030s
