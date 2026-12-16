@@ -114969,7 +114969,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "f80fc7244369f30e9b275f1f62efa3a14728695043c92373308068809add0d64"
+const rgProducerSource = "b82ea28bd18b497d794b3ff76f735d63810b500e07ddb9bc72b2d9cb9f375dfc"
 
 // END rgProducerSource
 
@@ -146861,7 +146861,7 @@ func (a *repPQAnalyzer) chunkPass(c *repPQChunk, plan *repPQChunkPlan, sk *repPQ
 			}
 		}
 		if pass1 {
-			info.Comp.Cmds, info.Comp.Zstd = nil, nil
+			info.Comp.Cmds, info.Comp.Zstd, info.Comp.ZCk = nil, nil, nil
 			if err := a.retainLayout(&info); err != nil {
 				return err
 			}
@@ -146981,6 +146981,8 @@ type repPQCompRec struct {
 	// Frags (DF113): a predicted Snappy body above one fragment: the encoded size of every 64 KiB fragment
 	// (without a length prefix), as the verified comparison with the original payload found them.
 	Frags []uint32
+	// ZCk (DF113): an explicit Zstandard page's replay checkpoints at blocks 1.. (offsets within its frame).
+	ZCk   []repZSCheckpoint
 	hints int
 }
 
@@ -147085,7 +147087,7 @@ func (c *repPQCompressor) Analyze(payload []byte, want int64) (body []byte, rec 
 		return body, repPQCompRec{ID: repPQCompSnapCmds, Cmds: repSNMarshal(cmds)}, nil
 	case repPQCodecZstd:
 		var plain, units bytes.Buffer
-		res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: c.zstdLimits()})
+		res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: c.zstdLimits(), CheckpointEvery: 1})
 		if err != nil {
 			return nil, rec, repPQcorrupt("zstd page: %v", err)
 		}
@@ -147095,6 +147097,11 @@ func (c *repPQCompressor) Analyze(payload []byte, want int64) (body []byte, rec 
 		z := repPQappendUv(nil, uint64(len(res.Raw)))
 		z = append(append(z, res.Raw...), units.Bytes()...)
 		rec = repPQCompRec{ID: repPQCompZstd, Zstd: z}
+		for _, cp := range res.Checkpoints { // DF113: resumable at every block but the first
+			if cp.Frame == 0 && cp.Block > 0 {
+				rec.ZCk = append(rec.ZCk, cp)
+			}
+		}
 		var out bytes.Buffer
 		if err := c.replayZstd(&out, rec, plain.Bytes()); err != nil || !bytes.Equal(out.Bytes(), payload) {
 			return nil, rec, fmt.Errorf("%w: zstd replay differs from the page (%v)", repPQErrUnsupported, err)
@@ -147741,6 +147748,12 @@ func repPQdecodeRange(w io.Writer, rec *repPQRecipe, get repPQGetter, off, n int
 			d.stats.Pages++
 			continue
 		}
+		if s.ZCk != nil && (a > 0 || z < s.Total) {
+			if err := d.zstdRange(si, a, z, w); err != nil { // the page counts once, in pagePrep
+				return d.stats, err
+			}
+			continue
+		}
 		b, err := d.seg(si)
 		if err != nil {
 			return d.stats, err
@@ -147870,6 +147883,7 @@ func (r *repPQRecipe) fragComplete() bool {
 		}
 		t := *s
 		t.Page = pg
+		any = any || len(s.ZCk) > 0
 		body, frag, plain := repPQfragShape(&t, r.Cols[s.Col].Phys)
 		if !frag {
 			continue
@@ -147891,6 +147905,14 @@ func (r *repPQRecipe) appendFrags(b []byte, s *repPQSeg) []byte {
 	}
 	t := *s
 	t.Page = pg
+	if s.Comp == repPQCompZstd { // DF113: the block checkpoints of an explicit Zstandard page
+		b = binary.AppendUvarint(b, uint64(len(s.ZCk)))
+		for i := range s.ZCk {
+			m := s.ZCk[i].Marshal()
+			b = append(binary.AppendUvarint(b, uint64(len(m))), m...)
+		}
+		return b
+	}
 	if _, frag, plain := repPQfragShape(&t, r.Cols[s.Col].Phys); frag {
 		for _, f := range s.Frags[:len(s.Frags)-1] {
 			b = binary.AppendUvarint(b, uint64(f))
@@ -147906,12 +147928,142 @@ func (r *repPQRecipe) appendFrags(b []byte, s *repPQSeg) []byte {
 	return b
 }
 
+// zck parses an explicit Zstandard page's checkpoints: ascending blocks of the first frame, inside the page's
+// compressed section and plaintext (a replay validates them against the skeleton).
+func (r *repPQrrd) zck(s *repPQSeg, lim repPQLimits) bool {
+	pg := s.Page
+	comp, body := int64(pg.Comp), int64(pg.Uncomp)
+	if pg.Type == repPQPageDataV2 {
+		comp -= int64(pg.DefLen) + int64(pg.RepLen)
+		body -= int64(pg.DefLen) + int64(pg.RepLen)
+	}
+	n := r.uv(uint64(lim.MaxPage)/repZSminBlockStep + 1)
+	s.ZCk = nil
+	prev := repZSCheckpoint{}
+	for i := uint64(0); i < n && r.err == nil; i++ {
+		m := r.take(r.uv(1 << 12))
+		cp, ok := repZSunmarshalCheckpoint(m)
+		if !ok || cp.Frame != 0 || cp.Block <= prev.Block || cp.CompOff <= prev.CompOff || cp.CompOff >= comp ||
+			cp.PlainOff <= prev.PlainOff || cp.PlainOff >= body || cp.UnitOff < prev.UnitOff || cp.FramePlain != 0 {
+			r.fail("zstd checkpoint %d", i)
+			break
+		}
+		s.ZCk, prev = append(s.ZCk, cp), cp
+	}
+	return len(s.ZCk) > 0
+}
+
+// repZSminBlockStep bounds the checkpoints of a page (a block holds at least one plaintext byte; the page
+// plaintext is bounded by MaxPage, so this only caps the directory's declared count).
+const repZSminBlockStep = 1
+
+// repZSunmarshalCheckpoint is the inverse of repZSCheckpoint.Marshal (it must consume b exactly).
+func repZSunmarshalCheckpoint(b []byte) (repZSCheckpoint, bool) {
+	var c repZSCheckpoint
+	var v [7]uint64
+	for i := range v {
+		x, k := binary.Uvarint(b)
+		if k <= 0 || x > 1<<40 {
+			return c, false
+		}
+		v[i], b = x, b[k:]
+	}
+	c.Frame, c.Block, c.FramePlain, c.PlainOff, c.CompOff, c.UnitOff, c.SkelOff = int(v[0]), int(v[1]), int64(v[2]), int64(v[3]), int64(v[4]), int64(v[5]), int(v[6])
+	tl, k := binary.Uvarint(b)
+	if k <= 0 || tl > uint64(len(b)-k) {
+		return c, false
+	}
+	c.Tree, b = slices.Clone(b[k:k+int(tl)]), b[k+int(tl):]
+	for t := range c.Tabs {
+		if len(b) == 0 {
+			return c, false
+		}
+		c.Tabs[t].Kind, b = b[0], b[1:]
+		if c.Tabs[t].Kind == 1 || c.Tabs[t].Kind == 2 {
+			dl, k := binary.Uvarint(b)
+			if k <= 0 || dl > uint64(len(b)-k) {
+				return c, false
+			}
+			c.Tabs[t].Desc, b = slices.Clone(b[k:k+int(dl)]), b[k+int(dl):]
+		} else if c.Tabs[t].Kind != 0 && c.Tabs[t].Kind != repZStabNone {
+			return c, false
+		}
+	}
+	if _, err := c.state(); err != nil {
+		return c, false
+	}
+	return c, len(b) == 0
+}
+
+// zstdRange writes segment bytes [a, z) of an explicit Zstandard page that has checkpoints: the page body is
+// rebuilt, and the compressed section is replayed from the last block starting at or before a (a range that
+// starts before the first checkpoint replays the whole page).
+func (d *repPQdecoder) zstdRange(si int, a, z int64, w io.Writer) error {
+	s := &d.rec.Segs[si]
+	j, err := d.pagePrep(si)
+	if err != nil {
+		return err
+	}
+	lv := int64(0)
+	if s.Page.Type == repPQPageDataV2 {
+		lv = int64(len(j.levels))
+	}
+	base := int64(len(s.Hdr)) + lv // the compressed section's offset in the segment
+	k := -1
+	for i := range s.ZCk {
+		if base+s.ZCk[i].CompOff <= a {
+			k = i
+		}
+	}
+	if k < 0 {
+		b, err := repPQpageFinish(d.cp, j)
+		if err != nil {
+			return err
+		}
+		if int64(len(b)) != s.Total {
+			return repPQrecipeErr("page of %d bytes, the recipe says %d", len(b), s.Total)
+		}
+		_, err = w.Write(b[a:z])
+		return err
+	}
+	body := j.values
+	if s.Page.Type == repPQPageData && len(j.levels) > 0 {
+		body = append(append(make([]byte, 0, len(j.levels)+len(j.values)), j.levels...), j.values...)
+	}
+	n, kk := repPQreadUv(j.rec.Zstd)
+	if kk <= 0 || n > uint64(len(j.rec.Zstd)-kk) {
+		return repPQrecipeErr("zstd recipe")
+	}
+	skel, err := repZSUnmarshal(j.rec.Zstd[kk:kk+int(n)], d.cp.zstdLimits())
+	if err != nil {
+		return repPQrecipeErr("zstd skeleton: %v", err)
+	}
+	units := j.rec.Zstd[kk+int(n):]
+	cp := s.ZCk[k]
+	if cp.UnitOff > int64(len(units)) {
+		return repPQrecipeErr("zstd checkpoint unit offset %d of %d", cp.UnitOff, len(units))
+	}
+	var out bytes.Buffer
+	if _, err := repZSReplayFrom(&out, skel, &cp, bytes.NewReader(units[cp.UnitOff:]), bytes.NewReader(body), z-base); err != nil {
+		return repPQrecipeErr("zstd range replay: %v", err)
+	}
+	lo, hi := a-base-cp.CompOff, z-base-cp.CompOff
+	if hi > int64(out.Len()) {
+		return repPQrecipeErr("zstd range replay ends at %d, the range at %d", cp.CompOff+int64(out.Len()), z-base)
+	}
+	_, err = w.Write(out.Bytes()[lo:hi])
+	return err
+}
+
 // repSNmaxFragment bounds the encoded size of one fragment (snappy's MaxEncodedLen of 64 KiB).
 const repSNmaxFragment = 32 + repSNFragmentSize + repSNFragmentSize/6
 
 // frags parses a segment's directory when it qualifies (count values: the dictionary entries or present values);
 // it reports whether the segment had one.
 func (r *repPQrrd) frags(s *repPQSeg, phys, count int, lim repPQLimits) bool {
+	if s.Comp == repPQCompZstd {
+		return r.zck(s, lim)
+	}
 	body, frag, plain := repPQfragShape(s, phys)
 	if !frag {
 		return false
@@ -148665,6 +148817,9 @@ func (e *repPQencoder) chunk(c *repPQChunk) error {
 					}
 					s.Ckpt = repPQckpts(values, valStart, len(s.Frags), repPQcolSpec{Phys: col.Phys, TypeLen: col.TypeLen}.width())
 				}
+			}
+			if comp.ID == repPQCompZstd && len(comp.ZCk) > 0 {
+				s.ZCk = comp.ZCk
 			}
 			s.Page = nil
 			var err error
@@ -150263,6 +150418,8 @@ type repPQSeg struct {
 	// reaches the fragment and the bytes of that record before the fragment starts.
 	Frags []uint32
 	Ckpt  []repPQckpt
+	// ZCk: an explicit Zstandard page's block checkpoints (offsets within the compressed section).
+	ZCk []repZSCheckpoint
 
 	// derived by ParseRecipe (never serialized)
 	Page       *repPQPage

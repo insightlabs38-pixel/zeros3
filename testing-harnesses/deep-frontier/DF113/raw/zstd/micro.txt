@@ -1,0 +1,7 @@
+# TestDF113PQ 4 KiB / 64 KiB range p50 (us), every range verified exact; before = no checkpoints, after = block checkpoints
+hg-issues-polars    v0  4K 32929 -> 12237   64K -> 27493
+hg-issues-duck-zstd v0  4K 95155 -> 24436   64K -> 38195   (pages up to 2.9 MB)
+g-blogs-pa-zstd     v0  4K  9797 ->  7630
+g-blogs-duck-zstd   v0  4K 14844 -> 10464
+g-blogs-polars      v0  4K 16706 ->  9835
+profile after (duck-zstd 4K): zstd match-model decode 38%, model index advance 22% + alloc 11%, page body rebuild 25%

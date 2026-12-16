@@ -22,3 +22,9 @@ t = pa.table({'l': pa.array(l, pa.list_(pa.string())), 'ls': pa.array(ls, pa.lis
               'f': pa.array([i % 1000 for i in range(r)], pa.int32())})
 for v, name in (('1.0', 'pa_nest_v1.parquet'), ('2.0', 'pa_nest_v2.parquet')):
     pq.write_table(t, f'{sys.argv[1]}/{name}', compression='snappy', data_page_version=v, use_dictionary=['m'])
+# pa_zstd_v1/v2 (DF113 Zstandard block checkpoints): the pa_frag table with zstd pages above one 128 KiB block.
+t = pa.table({'s': pa.array(s, pa.string()), 'i': pa.array([i * i % 1000003 for i in range(n)], pa.int64()),
+              'd': pa.array([i / 7.0 for i in range(n)], pa.float64()), 'k': pa.array([f'k{i % 37}' for i in range(n)])})
+for v, name in (('1.0', 'pa_zstd_v1.parquet'), ('2.0', 'pa_zstd_v2.parquet')):
+    pq.write_table(t, f'{sys.argv[1]}/{name}', compression='zstd', data_page_version=v, use_dictionary=['k'],
+                   column_encoding={'d': 'BYTE_STREAM_SPLIT'})

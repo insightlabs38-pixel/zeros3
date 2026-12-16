@@ -37,7 +37,7 @@ func df113Legacy(t *testing.T, raw []byte) []byte {
 	r, err := repPQParseRecipe(raw, repStructuredParquetLimits())
 	mustOK(t, err)
 	for i := range r.Segs {
-		r.Segs[i].Frags, r.Segs[i].Ckpt = nil, nil
+		r.Segs[i].Frags, r.Segs[i].Ckpt, r.Segs[i].ZCk = nil, nil, nil
 	}
 	b, _ := r.Marshal()
 	if b[0]&repPQrecipeFrag != 0 {
@@ -198,7 +198,7 @@ func TestDF113FragmentDamage(t *testing.T) {
 // negotiated for transfer.
 func TestDF113Store(t *testing.T) {
 	l := newAuthLab(t)
-	for _, n := range []string{"pa_frag_v1.parquet", "pa_frag_v2.parquet", "pa_nest_v1.parquet", "pa_nest_v2.parquet"} {
+	for _, n := range []string{"pa_frag_v1.parquet", "pa_frag_v2.parquet", "pa_nest_v1.parquet", "pa_nest_v2.parquet", "pa_zstd_v1.parquet", "pa_zstd_v2.parquet"} {
 		b, err := os.ReadFile(filepath.Join("testdata", "df113", n))
 		mustOK(t, err)
 		l.put(n, b)
@@ -208,7 +208,7 @@ func TestDF113Store(t *testing.T) {
 	for _, p := range rep.Plans {
 		forms[p.Form]++
 	}
-	if forms["rep"] != 4 {
+	if forms["rep"] != 6 {
 		t.Fatalf("forced migration forms %v", forms)
 	}
 	if !slices.Contains(l.s.formatSnapshot().Features, parquetExtFeature) {
@@ -371,6 +371,95 @@ func TestDF113Nested(t *testing.T) {
 		flat := append([]byte{old[0] | repPQrecipeNest}, old[1:]...)
 		if _, err := repPQParseRecipe(flat, lim); err == nil {
 			t.Fatal("the nested flag without a repeated column parsed")
+		}
+	}
+}
+
+// Explicit Zstandard pages: every page above one block carries its block checkpoints under the fragment flag, the
+// recipe round-trips, ranges cut at and around every checkpoint (and anywhere) read the original bytes as the legacy
+// recipe does, and a malformed checkpoint is refused at parse or fails the read.
+func TestDF113ZstdRanges(t *testing.T) {
+	lim := repStructuredParquetLimits()
+	for _, name := range []string{"pa_zstd_v1.parquet", "pa_zstd_v2.parquet"} {
+		want, raw, get, _ := df113Encode(t, name)
+		if raw[0]&repPQrecipeFrag == 0 {
+			t.Fatalf("%s: recipe version %#x has no fragment flag", name, raw[0])
+		}
+		rec, err := repPQParseRecipe(raw, lim)
+		mustOK(t, err)
+		if again, _ := rec.Marshal(); !bytes.Equal(again, raw) {
+			t.Fatalf("%s: recipe does not round-trip", name)
+		}
+		var edges []int64
+		var cks, zs int
+		for i := range rec.Segs {
+			s := &rec.Segs[i]
+			if s.Comp != repPQCompZstd {
+				continue
+			}
+			zs++
+			base := s.Off + int64(len(s.Hdr))
+			if s.Page.Type == repPQPageDataV2 {
+				base += int64(s.Page.DefLen) + int64(s.Page.RepLen)
+			}
+			for _, cp := range s.ZCk {
+				cks++
+				edges = append(edges, base+cp.CompOff)
+			}
+		}
+		if zs == 0 || cks < 4 {
+			t.Fatalf("%s: %d zstd pages, %d checkpoints: the fixture no longer covers resumed replay", name, zs, cks)
+		}
+		legacy := df113Legacy(t, raw)
+		read := func(r []byte, g func(repPQID) ([]byte, error), a, n int64) error {
+			var out bytes.Buffer
+			_, err := repPQDecodeRange(&out, r, g, a, n, lim)
+			if err == nil && !bytes.Equal(out.Bytes(), want[a:a+n]) {
+				t.Fatalf("%s: range %d+%d returned other bytes (version %#x)", name, a, n, r[0])
+			}
+			return err
+		}
+		for _, e := range edges {
+			for _, d := range []int64{-3, -1, 0, 1, 2} {
+				for _, n := range []int64{1, 4, 4096, 140000} {
+					if a := e + d; a >= 0 && a+n <= int64(len(want)) {
+						mustOK(t, read(raw, get, a, n))
+					}
+				}
+			}
+		}
+		r := rand.New(rand.NewPCG(113, uint64(len(want))))
+		for range 150 {
+			n := []int64{1, 100, 4096, 70000, 300000}[r.IntN(5)]
+			a := r.Int64N(int64(len(want)) - min(n, int64(len(want))) + 1)
+			n = min(n, int64(len(want))-a)
+			mustOK(t, read(raw, get, a, n))
+			mustOK(t, read(legacy, get, a, n))
+		}
+		// malformed checkpoints: out of order or past the section is refused; a wrong unit offset fails the read
+		si := slices.IndexFunc(rec.Segs, func(s repPQSeg) bool { return len(s.ZCk) > 1 })
+		r2, _ := repPQParseRecipe(raw, lim)
+		r2.Segs[si].ZCk[0], r2.Segs[si].ZCk[1] = r2.Segs[si].ZCk[1], r2.Segs[si].ZCk[0]
+		if bad, _ := r2.Marshal(); func() bool { _, err := repPQParseRecipe(bad, lim); return err == nil }() {
+			t.Fatal("checkpoints out of order parsed")
+		}
+		r2, _ = repPQParseRecipe(raw, lim)
+		r2.Segs[si].ZCk[len(r2.Segs[si].ZCk)-1].CompOff = int64(r2.Segs[si].Page.Comp) + 1
+		if bad, _ := r2.Marshal(); func() bool { _, err := repPQParseRecipe(bad, lim); return err == nil }() {
+			t.Fatal("a checkpoint past the compressed section parsed")
+		}
+		r2, _ = repPQParseRecipe(raw, lim)
+		s := &r2.Segs[si]
+		s.ZCk[0].UnitOff++
+		bad, _ := r2.Marshal()
+		base := rec.Segs[si].Off + int64(len(rec.Segs[si].Hdr))
+		if rec.Segs[si].Page.Type == repPQPageDataV2 {
+			base += int64(rec.Segs[si].Page.DefLen) + int64(rec.Segs[si].Page.RepLen)
+		}
+		_ = read(bad, get, base+rec.Segs[si].ZCk[0].CompOff+10, 4096) // an error, or exact bytes: never others
+		unflagged := append([]byte{raw[0] &^ repPQrecipeFrag}, raw[1:]...)
+		if _, err := repPQParseRecipe(unflagged, lim); err == nil {
+			t.Fatal("checkpoints under a legacy version byte parsed")
 		}
 	}
 }
