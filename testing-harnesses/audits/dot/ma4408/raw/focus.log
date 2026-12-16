@@ -1,0 +1,52 @@
+=== RUN   TestMA4408RemoteProjection
+=== RUN   TestMA4408RemoteProjection/sparse
+    shape_test.go:84: MA4408 stock=true round=0 alloc=103048 wall_ns=2649768 roster=37 chosen=37
+    shape_test.go:84: MA4408 stock=false round=0 alloc=129880 wall_ns=2507144 roster=37 chosen=37
+    shape_test.go:84: MA4408 stock=false round=1 alloc=135200 wall_ns=3083388 roster=37 chosen=37
+    shape_test.go:84: MA4408 stock=true round=1 alloc=103048 wall_ns=1918595 roster=37 chosen=37
+    shape_test.go:84: MA4408 stock=true round=2 alloc=103048 wall_ns=2041200 roster=37 chosen=37
+    shape_test.go:84: MA4408 stock=false round=2 alloc=129880 wall_ns=2719193 roster=37 chosen=37
+    shape_test.go:84: MA4408 stock=false round=3 alloc=138072 wall_ns=3800179 roster=37 chosen=37
+    shape_test.go:84: MA4408 stock=true round=3 alloc=103048 wall_ns=1961960 roster=37 chosen=37
+    shape_test.go:84: MA4408 stock=true round=4 alloc=103048 wall_ns=2073769 roster=37 chosen=37
+    shape_test.go:84: MA4408 stock=false round=4 alloc=129880 wall_ns=2003012 roster=37 chosen=37
+=== RUN   TestMA4408RemoteProjection/singles
+    shape_test.go:84: MA4408 stock=true round=0 alloc=16881840 wall_ns=505972787 roster=6827 chosen=5461
+    shape_test.go:84: MA4408 stock=false round=0 alloc=22015960 wall_ns=69041008 roster=6827 chosen=5461
+    shape_test.go:84: MA4408 stock=false round=1 alloc=21813800 wall_ns=62713473 roster=6827 chosen=5461
+    shape_test.go:84: MA4408 stock=true round=1 alloc=16936560 wall_ns=62561934 roster=6827 chosen=5461
+    shape_test.go:84: MA4408 stock=true round=2 alloc=16991024 wall_ns=77876697 roster=6827 chosen=5461
+    shape_test.go:84: MA4408 stock=false round=2 alloc=22021152 wall_ns=61056582 roster=6827 chosen=5461
+    shape_test.go:84: MA4408 stock=false round=3 alloc=22021400 wall_ns=58570576 roster=6827 chosen=5461
+    shape_test.go:84: MA4408 stock=true round=3 alloc=16941872 wall_ns=57177628 roster=6827 chosen=5461
+    shape_test.go:84: MA4408 stock=true round=4 alloc=16851440 wall_ns=58997625 roster=6827 chosen=5461
+    shape_test.go:84: MA4408 stock=false round=4 alloc=21956192 wall_ns=64162300 roster=6827 chosen=5461
+=== RUN   TestMA4408RemoteProjection/bundles
+    shape_test.go:84: MA4408 stock=true round=0 alloc=13398768 wall_ns=58980830 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=false round=0 alloc=13221360 wall_ns=59203807 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=false round=1 alloc=13207944 wall_ns=44476346 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=true round=1 alloc=13398752 wall_ns=52701874 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=true round=2 alloc=13398488 wall_ns=50180569 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=false round=2 alloc=13202352 wall_ns=66692878 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=false round=3 alloc=13246088 wall_ns=55458990 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=true round=3 alloc=13379368 wall_ns=57272292 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=true round=4 alloc=13384944 wall_ns=51801179 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=false round=4 alloc=13177896 wall_ns=46358467 roster=6827 chosen=0
+=== RUN   TestMA4408RemoteProjection/one-bundle
+    shape_test.go:84: MA4408 stock=true round=0 alloc=13185424 wall_ns=48787537 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=false round=0 alloc=12812800 wall_ns=51058044 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=false round=1 alloc=12823720 wall_ns=51903028 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=true round=1 alloc=13174504 wall_ns=46644228 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=true round=2 alloc=13185424 wall_ns=57448337 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=false round=2 alloc=12760712 wall_ns=67338582 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=false round=3 alloc=12779848 wall_ns=46718850 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=true round=3 alloc=13160960 wall_ns=55595722 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=true round=4 alloc=13174504 wall_ns=45422489 roster=6827 chosen=0
+    shape_test.go:84: MA4408 stock=false round=4 alloc=12818392 wall_ns=51618960 roster=6827 chosen=0
+--- PASS: TestMA4408RemoteProjection (2.35s)
+    --- PASS: TestMA4408RemoteProjection/sparse (0.03s)
+    --- PASS: TestMA4408RemoteProjection/singles (1.14s)
+    --- PASS: TestMA4408RemoteProjection/bundles (0.60s)
+    --- PASS: TestMA4408RemoteProjection/one-bundle (0.57s)
+PASS
+ok  	command-line-arguments	2.358s
