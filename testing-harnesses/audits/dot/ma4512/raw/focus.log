@@ -1,0 +1,22 @@
+=== RUN   TestMA4512PublicHoldoutRetention
+=== RUN   TestMA4512PublicHoldoutRetention/update-single/parquet
+    shape_test.go:142: MA4512 fs=0xef53 changed=1 supplied=9263543 base=9282317/9310208 retained=9712264/9744384 after_prune_gc=9707404/9736192
+=== RUN   TestMA4512PublicHoldoutRetention/update-single/vortex
+    shape_test.go:142: MA4512 fs=0xef53 changed=1 supplied=5557488 base=5571198/5595136 retained=5802369/5828608 after_prune_gc=5799057/5824512
+=== RUN   TestMA4512PublicHoldoutRetention/update-scattered/parquet
+    shape_test.go:142: MA4512 fs=0xef53 changed=1 supplied=9268519 base=9282317/9310208 retained=14123202/14155776 after_prune_gc=14118342/14147584
+=== RUN   TestMA4512PublicHoldoutRetention/update-scattered/vortex
+    shape_test.go:142: MA4512 fs=0xef53 changed=1 supplied=5572288 base=5571198/5595136 retained=11152810/11177984 after_prune_gc=5587142/5611520
+=== RUN   TestMA4512PublicHoldoutRetention/append-tail/parquet
+    shape_test.go:142: MA4512 fs=0xef53 changed=1 supplied=10026953 base=9282317/9310208 retained=10259355/10293248 after_prune_gc=10254495/10285056
+=== RUN   TestMA4512PublicHoldoutRetention/append-tail/vortex
+    shape_test.go:142: MA4512 fs=0xef53 changed=1 supplied=6750416 base=5571198/5595136 retained=12331874/12357632 after_prune_gc=6766206/6791168
+--- PASS: TestMA4512PublicHoldoutRetention (1.83s)
+    --- PASS: TestMA4512PublicHoldoutRetention/update-single/parquet (0.80s)
+    --- PASS: TestMA4512PublicHoldoutRetention/update-single/vortex (0.19s)
+    --- PASS: TestMA4512PublicHoldoutRetention/update-scattered/parquet (0.24s)
+    --- PASS: TestMA4512PublicHoldoutRetention/update-scattered/vortex (0.18s)
+    --- PASS: TestMA4512PublicHoldoutRetention/append-tail/parquet (0.25s)
+    --- PASS: TestMA4512PublicHoldoutRetention/append-tail/vortex (0.18s)
+PASS
+ok  	command-line-arguments	1.845s

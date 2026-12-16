@@ -1,0 +1,28 @@
+=== RUN   TestMA4514NativeLocator
+=== RUN   TestMA4514NativeLocator/MA4514_LAB/base
+    scout_test.go:90: MA4514 cohort=MA4514_LAB name=base segments=256 header_reads=4 source=5508 matched_leaf=128
+=== RUN   TestMA4514NativeLocator/MA4514_LAB/update-single
+    scout_test.go:90: MA4514 cohort=MA4514_LAB name=update-single segments=256 header_reads=4 source=5508 matched_leaf=128
+=== RUN   TestMA4514NativeLocator/MA4514_LAB/update-scattered
+    scout_test.go:90: MA4514 cohort=MA4514_LAB name=update-scattered segments=256 header_reads=4 source=5508 matched_leaf=128
+=== RUN   TestMA4514NativeLocator/MA4514_LAB/append-tail
+    scout_test.go:90: MA4514 cohort=MA4514_LAB name=append-tail segments=256 header_reads=4 source=5508 matched_leaf=128
+=== RUN   TestMA4514NativeLocator/MA4514_REAL/base
+    scout_test.go:90: MA4514 cohort=MA4514_REAL name=base segments=1275 header_reads=4 source=21836 matched_leaf=0
+=== RUN   TestMA4514NativeLocator/MA4514_REAL/update-single
+    scout_test.go:90: MA4514 cohort=MA4514_REAL name=update-single segments=1275 header_reads=4 source=21836 matched_leaf=0
+=== RUN   TestMA4514NativeLocator/MA4514_REAL/update-scattered
+    scout_test.go:90: MA4514 cohort=MA4514_REAL name=update-scattered segments=1278 header_reads=4 source=21884 matched_leaf=0
+=== RUN   TestMA4514NativeLocator/MA4514_REAL/append-tail
+    scout_test.go:90: MA4514 cohort=MA4514_REAL name=append-tail segments=1277 header_reads=4 source=21868 matched_leaf=0
+--- PASS: TestMA4514NativeLocator (0.11s)
+    --- PASS: TestMA4514NativeLocator/MA4514_LAB/base (0.01s)
+    --- PASS: TestMA4514NativeLocator/MA4514_LAB/update-single (0.01s)
+    --- PASS: TestMA4514NativeLocator/MA4514_LAB/update-scattered (0.00s)
+    --- PASS: TestMA4514NativeLocator/MA4514_LAB/append-tail (0.00s)
+    --- PASS: TestMA4514NativeLocator/MA4514_REAL/base (0.01s)
+    --- PASS: TestMA4514NativeLocator/MA4514_REAL/update-single (0.03s)
+    --- PASS: TestMA4514NativeLocator/MA4514_REAL/update-scattered (0.02s)
+    --- PASS: TestMA4514NativeLocator/MA4514_REAL/append-tail (0.01s)
+PASS
+ok  	command-line-arguments	0.110s

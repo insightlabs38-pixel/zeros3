@@ -1,0 +1,4 @@
+# MA4514: bounded dependency-free Vortex v1 locator in standalone Go
+For four LR1086 files, the native scout finds every one of 512 measured HTTP leaf intervals using only four native source reads per file and 5,508 source bytes. Four 617-feature ISOLET writer files have 1,275–1,278 segments and 21,836–21,884 source bytes for the same four reads. Reslicing and reconstructing each whole file preserved its digest exactly, normal/race; unknown version and truncation refused.
+
+This scout is experimental test-harness code, not an automatic producer or default. It only recognizes bounded, plain v1 locator metadata and intentionally refuses opaque wrappers and unsupported extensions. No column values, Wasm, external codec or altered input data. MA4516 feeds its actual boundaries to isolated physical pack trials.
