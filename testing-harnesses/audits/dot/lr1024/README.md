@@ -18,7 +18,7 @@ A native Arrow pair is the next test.
 
 Data pre-buffer is a second knob: for the wide 192-column ends
 projection it cuts observed query calls 18→9 but requests
-22,886→28,368 bytes; six other cases reduce or tie calls without that
+22,886→28,368 bytes; the other tested projections reduce or tie calls without that
 byte increase. All 48 file-interface cases match direct file access,
 including one and two-column data and schema metadata. The two small
 files read whole at open are explicitly retained as controls.
