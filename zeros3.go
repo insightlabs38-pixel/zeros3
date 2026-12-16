@@ -77992,6 +77992,27 @@ func (c *repReadCache) putRep(id [32]byte, rep *repObject, size int64) {
 	c.evictLocked()
 }
 
+// repDerivedOf returns the immutable structure build parses from the call's representation, kept in the read cache
+// under the representation's digest (DF112). A hit of another type, or no cache, builds afresh; a failed build is
+// returned and never cached; cost is the retained bytes charged against the cache budget. build must only read
+// the representation (the digest binds everything it may depend on), and the value must never be modified.
+func repDerivedOf[T any](c *repCall, build func() (T, int64, error)) (T, error) {
+	var cache *repReadCache
+	if c.env != nil {
+		cache = c.env.Cache
+	}
+	if cache != nil {
+		if v, ok := cache.getDerived(c.ID).(T); ok {
+			return v, nil
+		}
+	}
+	v, cost, err := build()
+	if err == nil && cache != nil {
+		cache.putDerived(c.ID, v, cost)
+	}
+	return v, err
+}
+
 // derived caches an immutable structure parsed from a representation (keyed by
 // the representation's digest), such as a CAR block table.
 func (c *repReadCache) getDerived(id [32]byte) any {
@@ -84733,8 +84754,9 @@ type repStreamReader struct {
 // repChanWriter batches the decoder's small writes into pieces of up to
 // repStreamPiece bytes before handing them to the consumer.
 type repChanWriter struct {
-	r   *repStreamReader
-	buf []byte
+	r    *repStreamReader
+	buf  []byte
+	left int64 // bytes the request still expects (a hint that sizes pieces; <= 0: none)
 }
 
 const repStreamPiece = 256 << 10
@@ -84746,10 +84768,17 @@ func (w *repChanWriter) Write(p []byte) (int, error) {
 	n := len(p)
 	for len(p) > 0 {
 		if w.buf == nil {
-			w.buf = make([]byte, 0, repStreamPiece)
+			// DF112: a piece no larger than the bytes still expected (a 4 KiB range allocated and cleared
+			// 256 KiB per request, ~10% of its CPU); a producer that writes more gets full pieces after.
+			k := int64(repStreamPiece)
+			if w.left > 0 && w.left < k {
+				k = w.left
+			}
+			w.buf = make([]byte, 0, k)
 		}
 		c := copy(w.buf[len(w.buf):cap(w.buf)], p)
 		w.buf = w.buf[:len(w.buf)+c]
+		w.left -= int64(c)
 		p = p[c:]
 		if len(w.buf) == cap(w.buf) {
 			if err := w.flush(); err != nil {
@@ -84775,11 +84804,11 @@ func (w *repChanWriter) flush() error {
 }
 
 // startRepStream runs produce(w) on a goroutine and streams its writes.
-func startRepStream(src *storeRepSource, produce func(w io.Writer) error) *repStreamReader {
+func startRepStream(src *storeRepSource, size int64, produce func(w io.Writer) error) *repStreamReader {
 	r := &repStreamReader{ch: make(chan []byte, 4), done: make(chan struct{}), src: src}
 	go func() {
 		defer close(r.ch)
-		w := &repChanWriter{r: r}
+		w := &repChanWriter{r: r, left: size}
 		r.err = produce(w)
 		if r.err == nil {
 			r.err = w.flush()
@@ -85081,7 +85110,7 @@ func (s *Store) repOpenEnvReader(env *repEnv, src *storeRepSource, root *repRoot
 	}
 	inner := produce
 	produce = func(w io.Writer) error { defer done(); return inner(w) }
-	rd := startRepStream(src, produce)
+	rd := startRepStream(src, rng.end-rng.start+1, produce)
 	first, err := rd.next()
 	if err != nil && err != io.EOF {
 		rd.close()
@@ -91093,8 +91122,11 @@ func init() {
 			panic("zstdz3: predefined table: " + err.Error())
 		}
 		// Predefined tables are shared across concurrent parser/replay calls.
-		// Publish their encoding indexes fully initialized.
+		// Publish their encoding indexes fully initialized, the dense inverse
+		// included: prev builds it lazily (a call count, then initInv), which
+		// on a shared table raced between concurrent replays (F38, DF112).
 		t.initEnc()
+		t.initInv()
 		repZSpredTables[i] = t
 	}
 }
@@ -94145,13 +94177,7 @@ func repRangeReader(c *repCall, off, n int64) (func(w io.Writer) error, error) {
 		}
 	case repKindSST: // B10: only the overlapped data blocks (whole-table rebuilds took 282 ms per 4 KiB)
 		if n <= 64<<20 {
-			return func(w io.Writer) error {
-				b, _, err := repSCReadSSTRange(c, off, n)
-				if err == nil {
-					_, err = w.Write(b)
-				}
-				return err
-			}, nil
+			return func(w io.Writer) error { _, err := repSCsstRangeTo(c, w, off, n); return err }, nil
 		}
 	case repKindConcat:
 		if concatRangeSupported(c.Rep, off, off+n) {
@@ -99908,6 +99934,13 @@ type authDeltaBody struct {
 	cprogs map[int]*xdProg
 	pkey   [32]byte
 	pkeyOK bool
+	// A served read keeps compiled the frames it has to decode a second time (DF112): their operations were
+	// evicted and the read came back to them, as a delta over deltas does when its copies jump across its
+	// bases. redec marks the frames this read has decoded; lprogs holds the compiled ones (FIFO lorder),
+	// counted in held.
+	redec  []bool
+	lprogs map[int]*xdProg
+	lorder []int
 	// pf lists, in order, the frames prefetchFrames may decode off the reader (LZRC without a dictionary).
 	pf []int
 	// raw is where execRaw stopped: an operation of frame raw.fi at envelope offset raw.pos and target
@@ -100385,6 +100418,9 @@ func xdExecShared(x *authExecState, pr *xdProg, bases []authBody, q []byte, off 
 // sharedFrame is frame i compiled, from this request's own frames or the store's program cache; nil when
 // the frame does not compile (the caller uses loadFrame).
 func (d *authDeltaBody) sharedFrame(i int) (*xdProg, error) {
+	if p := d.lprogs[i]; p != nil {
+		return p, nil
+	}
 	if p, ok := d.cprogs[i]; ok {
 		return p, nil // nil: this request serves the frame from its own decode (first sighting, or no compile)
 	}
@@ -100506,10 +100542,51 @@ func (d *authDeltaBody) loadFrame(i int) ([]xdOp, error) {
 	return ops, nil
 }
 
-// keepFrame counts a decoded frame and caches its operations.
+// keepFrame counts a decoded frame and caches its operations, or, in a served read that decodes the
+// frame a second time, its compiled program (keepCompiled).
 func (d *authDeltaBody) keepFrame(i int, ops []xdOp) {
 	d.noteFrame(i)
+	if d.c.pc != nil && d.c.frameCap == 0 {
+		if d.redec == nil {
+			d.redec = make([]bool, len(d.hdr.frames))
+		}
+		if d.redec[i] {
+			if pr := xdCompile(d.hdr.frames[i], ops); pr != nil {
+				d.keepCompiled(i, pr)
+				return
+			}
+		}
+		d.redec[i] = true
+	}
 	d.retainFrame(i, ops)
+}
+
+// keepCompiled keeps frame i compiled for the rest of a served read. The body's decoded frames and
+// compiled programs share authServedFrameBytes: decoded frames go first (a frame decoded once may not be
+// needed again), then the oldest programs. A whole read of a delta over two delta bases, whose copies
+// alternate across them, decoded each base frame 2-8 times (12-13 MB of operations per base against the
+// 8 MiB budget; compiled, 5-6 MB).
+func (d *authDeltaBody) keepCompiled(i int, pr *xdProg) {
+	n := pr.size()
+	for d.held+n > authServedFrameBytes && len(d.order)+len(d.lorder) > 0 {
+		if len(d.order) > 0 {
+			old := d.order[0]
+			d.held -= xdFrameBytes(d.hdr.frames[old], d.frames[old])
+			delete(d.frames, old)
+			d.order = d.order[1:]
+		} else {
+			old := d.lorder[0]
+			d.held -= d.lprogs[old].size()
+			delete(d.lprogs, old)
+			d.lorder = d.lorder[1:]
+		}
+	}
+	if d.lprogs == nil {
+		d.lprogs = map[int]*xdProg{}
+	}
+	d.lprogs[i] = pr
+	d.lorder = append(d.lorder, i)
+	d.held += n
 }
 
 // noteFrame counts a decoded frame.
@@ -100561,7 +100638,7 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 	for k := sort.SearchInts(d.pf, lo); k < len(d.pf) && d.pf[k] <= hi && len(jobs) < 8; k++ {
 		i := d.pf[k]
 		f := d.hdr.frames[i]
-		if _, ok := d.frames[i]; ok || d.c.pc != nil && (d.cprogs[i] != nil || d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0})) {
+		if _, ok := d.frames[i]; ok || d.lprogs[i] != nil || d.c.pc != nil && (d.cprogs[i] != nil || d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0})) {
 			continue
 		}
 		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}) {
@@ -100635,12 +100712,12 @@ func (d *authDeltaBody) ReadAt(p []byte, off int64) (int, error) {
 		fi := sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos > off }) - 1
 		f := d.hdr.frames[fi]
 		q := p[n : n+int(min(int64(len(p)-n), f.tpos+f.span-off))]
-		if _, ok := d.frames[fi]; !ok && d.cprogs[fi] == nil {
+		if _, ok := d.frames[fi]; !ok && d.cprogs[fi] == nil && d.lprogs[fi] == nil {
 			end := off + int64(len(p)-n)
 			last := sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos >= end }) - 1
 			d.prefetchFrames(fi, last)
 		}
-		if f.mode == 0 && f.plen >= authRawSparseMin && d.c.ranged && d.c.sparse && d.cprogs[fi] == nil {
+		if f.mode == 0 && f.plen >= authRawSparseMin && d.c.ranged && d.c.sparse && d.cprogs[fi] == nil && d.lprogs[fi] == nil {
 			if _, ok := d.frames[fi]; !ok {
 				k, err := d.execRaw(fi, q, off)
 				n += k
@@ -109368,6 +109445,8 @@ type rgGraph struct {
 	deferred    int                    // DF24: analysis units the work budget deferred
 	zinfo       map[int32]*authZN7Info // DF110: tensor layouts of model-shaped nodes (nil entry: not a model)
 	zn7St       ZN7PlanStats           // DF110: ZN7 options this pass
+	// DF112: components of SST rep options (a whole read prices them at rgSSTMemberWholeUS each)
+	sstMember map[int32]bool
 }
 
 // rgReadTab persists modeled read costs across passes, keyed by a closure's identity: in depth-first
@@ -109389,7 +109468,7 @@ func (g *rgGraph) readTab(e *rgEval, v int32, whole bool) (rgReadCosts, *[16]byt
 		return rgReadCosts{}, nil, false
 	}
 	if g.rtab == nil {
-		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d|%v", g.model, g.block, rgReplayCost)), m: map[[16]byte]rgReadCosts{}, used: map[[16]byte]bool{}}
+		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d|%v|%v", g.model, g.block, rgReplayCost, rgSSTMemberWholeUS)), m: map[[16]byte]rgReadCosts{}, used: map[[16]byte]bool{}}
 		if b := g.pc.get('R', g.rtab.k); b != nil {
 			r := rgPR{b: b}
 			for range r.n(18) {
@@ -110256,6 +110335,9 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t *rgTouch, depth int) {
 				t.mark(p, ^uint64(0), depth)
 			}
 			t.replay += g.model.Copy * float64(g.nodes[v].size)
+			if o.replay != rgReplayNone {
+				t.replay += g.replayUS(o, 0, g.nodes[v].size, true) // the base's codec replay (DF112)
+			}
 		}
 		return
 	}
@@ -110446,14 +110528,19 @@ func (g *rgGraph) wholeCost(e *rgEval, v int32) float64 {
 	t.whole = true
 	g.touch(e, v, 0, nd.size, t, 0)
 	t.whole = false
-	var recs, dec int64
+	var dec int64
+	var recUS float64
 	for _, c := range t.keys {
-		recs++
+		if g.sstMember[c] {
+			recUS += rgSSTMemberWholeUS
+		} else {
+			recUS += g.model.WRec
+		}
 		if !g.craw[c] {
 			dec += g.clen[c]
 		}
 	}
-	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + t.replay
+	return g.model.Fixed + recUS + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + t.replay
 }
 
 // rgReadStats is the modeled physical work of a read.
@@ -112859,6 +112946,9 @@ func (g *rgGraph) repOpts(ctx context.Context, m *authMigrator, eligible []int32
 			o.replay = rgReplayOf(canonKind(ra, nd.size))
 			ra.close()
 		}
+		if rc.kind == repKindSST {
+			o.replay = rgReplaySST // DF112: measured block replay and members
+		}
 		rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormRep, Root: rc.root, Sketch: make([]uint64, 16)}
 		if b, err := rec.marshal(); err == nil {
 			o.meta = g.roundMeta(int64(len(b)))
@@ -112875,6 +112965,12 @@ func (g *rgGraph) repOpts(ctx context.Context, m *authMigrator, eligible []int32
 			if !seen[id] {
 				seen[id] = true
 				o.comps = append(o.comps, id)
+				if rc.kind == repKindSST {
+					if g.sstMember == nil {
+						g.sstMember = map[int32]bool{}
+					}
+					g.sstMember[id] = true
+				}
 				if n, err := g.s.casStat(sum); err != nil || n != c.Length {
 					o.write += g.cphys[id] // B7: components a transition must still write (staged ones were free)
 				}
@@ -117823,13 +117919,23 @@ var rgReplayCost = [...]struct {
 	// 64 KiB 2.7 ms, 1 MiB 24 ms CPU), a whole read 12.5 ns/B CPU including the base and container fetches.
 	{1500, 0.02, 0.006, 0},
 	{0, 0, rgManagedDecodeUS, 0}, // DF111 managed stream
+	// DF112 SST rep (FormUKV groups, F38 SST histories, cold, raw/cold-sst.tsv): whole reads 108-134 ms per 6 MB
+	// table of 1,940-2,000 members with snappy or zstd blocks (their exact re-encode about 11 ns/B; 62 ms for
+	// uncompressed blocks), 4 KiB reads 2.0-4.5 ms and 64 KiB 3.3-7.5 ms (a cold read fetches and parses the
+	// recipe). Members are priced at rgSSTMemberWholeUS each in whole reads.
+	{1000, 0.011, 0.011, 0},
 	// DF113 Parquet (kind 10, fragment directories; 4 vCPU, raw/read-refit): a sparse read decodes the touched
 	// pages, rebuilds the dictionary prefix and re-encodes its Snappy fragments: 1.7-1.8 ms CPU at 4 KiB and
 	// 2.5-4.3 ms at 64 KiB over a CDC read of the same version. Whole reads: the per-record term already prices them.
 	{1650, 0.026, 0, 0}}
 
+// rgSSTMemberWholeUS is a whole read's cost per SST group member (DF112): members are small records (4-64 KiB
+// groups, about 3 KiB stored) fetched in pack order, not the B6 whole-read record (WRec) the model otherwise
+// charges; 1,940-2,000 members of an uncompressed 8 MB table read whole in 62 ms cold.
+const rgSSTMemberWholeUS = 27
+
 // rgReplayParquet prices a Parquet representation's sparse page decode (DF113; o.pq, never an o.replay).
-const rgReplayParquet = rgReplayManaged + 1
+const rgReplayParquet = rgReplaySST + 1
 
 // rgManagedDecodeUS is the measured decode of a managed stream per output byte (DF111: 0.05-0.14 µs on genuine
 // DEX and CLR files); every read of it, sparse or whole, decodes the whole file (rfix carries the sparse case).
@@ -124054,6 +124160,9 @@ const (
 	rgReplayManaged         = rgReplayZN7 + 1    // DF111: a managed stream decodes whole for any read
 	pqPageDataV2            = 3
 )
+
+// rgReplaySST is an SST rep, which re-encodes its blocks exactly (DF112).
+const rgReplaySST = rgReplayManaged + 1
 
 var errSplice = fmt.Errorf("%w: splice", errRepCorrupt)
 
@@ -144425,7 +144534,7 @@ type repSSRangeStats struct {
 // Port source: zeros3-z3/sstz3/decode.go
 type repSScursor struct {
 	rec      *repSSRecipe
-	get      repSSGetter
+	get      repSSGetterAt
 	lim      repSSLimits
 	S        int
 	g        int    // current group
@@ -144443,7 +144552,8 @@ func (c *repSScursor) load(g int) error {
 		return repSSrecipeErr("records beyond the last group")
 	}
 	for s := 0; s < c.S; s++ {
-		b, err := c.get(c.rec.Digests[g*c.S+s])
+		i := g*c.S + s
+		b, err := c.get(i, c.rec.Digests[i])
 		if err != nil {
 			return err
 		}
@@ -144552,12 +144662,60 @@ func repSSDecode(w io.Writer, recipe []byte, get repSSGetter, lim repSSLimits) e
 // the data blocks overlapping the range are rebuilt, and only the groups holding their
 // records are fetched; the tail component is fetched only if the range reaches it.
 func repSSDecodeRange(w io.Writer, recipe []byte, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
-	var st repSSRangeStats
 	lim = lim.norm()
 	rec, err := repSSParseRecipe(recipe, lim)
 	if err != nil {
-		return st, err
+		return repSSRangeStats{}, err
 	}
+	return repSSdecodeIndexed(w, repSSIndex(rec), func(_ int, id repSSID) ([]byte, error) { return get(id) }, off, n, lim)
+}
+
+// repSSGetterAt fetches the component with digest id, the recipe's digest number i (DF112: a representation knows
+// the declared length of its member i without a lookup by digest).
+type repSSGetterAt func(i int, id repSSID) ([]byte, error)
+
+// repSSIndexed is a parsed recipe with the positions a ranged decode searches (DF112): where each data block
+// starts in the table, how many records precede each block and each group. It is only read after it is built,
+// so one value serves concurrent decodes (the read cache keeps it by representation digest).
+type repSSIndexed struct {
+	rec    *repSSRecipe
+	starts []int64 // starts[i]: table offset of block i; starts[len(Blocks)]: end of the data blocks
+	before []int64 // before[i]: records in blocks [0, i)
+	groups []int64 // groups[g]: records in groups [0, g); groups[len(Groups)]: every record
+}
+
+func repSSIndex(rec *repSSRecipe) *repSSIndexed {
+	x := &repSSIndexed{rec: rec, starts: make([]int64, len(rec.Blocks)+1), before: make([]int64, len(rec.Blocks)+1), groups: make([]int64, len(rec.Groups)+1)}
+	for i := range rec.Blocks {
+		x.starts[i+1] = x.starts[i] + int64(rec.Blocks[i].CSize) + repSStrailerLen
+		x.before[i+1] = x.before[i] + int64(rec.Blocks[i].Entries)
+	}
+	for g, k := range rec.Groups {
+		x.groups[g+1] = x.groups[g] + int64(k)
+	}
+	return x
+}
+
+// retained is the memory an indexed recipe keeps: the recipe bytes its block recipes alias, the parsed slices and
+// the position tables.
+func (x *repSSIndexed) retained(raw int) int64 {
+	r := x.rec
+	n := int64(raw) + 1024 + int64(cap(r.Blocks))*int64(reflect.TypeFor[repSSBlockRec]().Size()) + 8*int64(cap(r.Trailers)) +
+		4*int64(cap(r.Groups)) + 32*int64(cap(r.Digests)) + 8*int64(len(x.starts)+len(x.before)+len(x.groups))
+	for i := range r.Blocks {
+		if e := r.Blocks[i].Explicit; e != nil {
+			n += 64 + 4*int64(cap(e.Restarts)+cap(e.Shared))
+		}
+	}
+	return n
+}
+
+// repSSdecodeIndexed is DecodeRange over an indexed recipe: the first block and the group holding its first
+// record are found by binary search, nothing else of the recipe is walked.
+func repSSdecodeIndexed(w io.Writer, x *repSSIndexed, get repSSGetterAt, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
+	var st repSSRangeStats
+	lim = lim.norm()
+	rec := x.rec
 	if off < 0 || off > rec.Size {
 		return st, repSSErrLimit
 	}
@@ -144569,28 +144727,17 @@ func repSSDecodeRange(w io.Writer, recipe []byte, get repSSGetter, off, n int64,
 	}
 	end := off + n
 	dataEnd := rec.Size - rec.TailLen
-	// physical offsets of the blocks
-	starts := make([]int64, len(rec.Blocks)+1)
-	for i := range rec.Blocks {
-		starts[i+1] = starts[i] + int64(rec.Blocks[i].CSize) + repSStrailerLen
-	}
+	starts := x.starts
 	first := sort.Search(len(rec.Blocks), func(i int) bool { return starts[i+1] > off })
 	cur := &repSScursor{rec: rec, get: get, lim: lim, S: rec.Form.streams(), st: &st}
 	var bw repSSBlockWriter
 	var key []byte
 	var payload bytes.Buffer
 	if rec.Form != repSSFormBlocks && first < len(rec.Blocks) && off < dataEnd && n > 0 {
-		var r0 int64
-		for i := 0; i < first; i++ {
-			r0 += int64(rec.Blocks[i].Entries)
-		}
-		// locate the group of record r0 and skip to it
-		var acc int64
-		g := 0
-		for g < len(rec.Groups) && acc+int64(rec.Groups[g]) <= r0 {
-			acc += int64(rec.Groups[g])
-			g++
-		}
+		r0 := x.before[first]
+		// locate the group of record r0 (the first whose records end after it) and skip to it
+		g := sort.Search(len(rec.Groups), func(i int) bool { return x.groups[i+1] > r0 })
+		acc := x.groups[g]
 		if g < len(rec.Groups) {
 			if err := cur.load(g); err != nil {
 				return st, err
@@ -144610,7 +144757,7 @@ func repSSDecodeRange(w io.Writer, recipe []byte, get repSSGetter, off, n int64,
 		bl := &rec.Blocks[bi]
 		var raw []byte
 		if rec.Form == repSSFormBlocks {
-			b, err := get(rec.Digests[bi])
+			b, err := get(bi, rec.Digests[bi])
 			if err != nil {
 				return st, err
 			}
@@ -144712,7 +144859,7 @@ func repSSDecodeRange(w io.Writer, recipe []byte, get repSSGetter, off, n int64,
 		}
 	}
 	if end > dataEnd && n > 0 {
-		t, err := get(rec.Digests[len(rec.Digests)-1])
+		t, err := get(len(rec.Digests)-1, rec.Digests[len(rec.Digests)-1])
 		if err != nil {
 			return st, err
 		}
@@ -152936,15 +153083,9 @@ type repSCsstDecoder struct{}
 
 // Port source: zeros3-z3/repz3/kinds/sst.go
 func repSCsstRecipe(c *repCall) ([]byte, error) {
-	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
-		return nil, errRepLimit
-	}
-	rec := append([]byte(nil), c.Rep.Recipe...)
-	for i := range c.Rep.Members {
-		if c.Rep.Members[i].Role != repStored {
-			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
-		}
-		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+	rec, err := repSCsstRaw(c)
+	if err != nil {
+		return nil, err
 	}
 	parsed, err := repSSParseRecipe(rec, repStructuredSSTLimits())
 	if err != nil {
@@ -152956,13 +153097,30 @@ func repSCsstRecipe(c *repCall) ([]byte, error) {
 	return rec, nil
 }
 
+// repSCsstRaw is the serialized recipe: the recipe head, then the digests of the stored members in order.
+func repSCsstRaw(c *repCall) ([]byte, error) {
+	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+		return nil, errRepLimit
+	}
+	rec := make([]byte, 0, len(c.Rep.Recipe)+32*len(c.Rep.Members))
+	rec = append(rec, c.Rep.Recipe...)
+	for i := range c.Rep.Members {
+		if c.Rep.Members[i].Role != repStored {
+			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
+		}
+		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+	}
+	return rec, nil
+}
+
 // Port source: zeros3-z3/repz3/kinds/sst.go
 func (repSCsstDecoder) Decode(c *repCall) error {
-	rec, err := repSCsstRecipe(c)
+	x, err := repSCsstParsed(c)
 	if err != nil {
 		return err
 	}
-	return repSSDecode(c.W, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, repStructuredSSTLimits())
+	_, err = repSSdecodeIndexed(c.W, x, c.sstMember, 0, -1, repStructuredSSTLimits())
+	return err
 }
 
 // Port source: zeros3-z3/repz3/kinds/sst.go
@@ -152982,13 +153140,66 @@ func repSCReadSSTRange(c *repCall, off, n int64) ([]byte, repSSRangeStats, error
 	if c.Rep.Kind != repKindSST {
 		return nil, repSSRangeStats{}, errors.New("kinds: not an SST representation")
 	}
-	rec, err := repSCsstRecipe(c)
-	if err != nil {
-		return nil, repSSRangeStats{}, err
-	}
 	var out bytes.Buffer
-	st, err := repSSDecodeRange(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
+	st, err := repSCsstRangeTo(c, &out, off, n)
 	return out.Bytes(), st, err
+}
+
+// repSCsstRangeTo writes bytes [off, off+n) of an opened SST representation to w from its indexed recipe.
+func repSCsstRangeTo(c *repCall, w io.Writer, off, n int64) (repSSRangeStats, error) {
+	if n < 0 || n > 64<<20 {
+		return repSSRangeStats{}, errRepLimit
+	}
+	if c.Rep.Kind != repKindSST {
+		return repSSRangeStats{}, errors.New("kinds: not an SST representation")
+	}
+	x, err := repSCsstParsed(c)
+	if err != nil {
+		return repSSRangeStats{}, err
+	}
+	if off < 0 || off > x.rec.Size || n > x.rec.Size-off {
+		return repSSRangeStats{}, repSSErrLimit
+	}
+	return repSSdecodeIndexed(w, x, c.sstMember, off, n, repStructuredSSTLimits())
+}
+
+// sstMember is structuredGet for the recipe's digest i, which is the representation's member i: its declared length
+// comes from the member, not from a digest-to-length map built for every request (DF112).
+func (c *repCall) sstMember(i int, id repSSID) ([]byte, error) {
+	if i < 0 || i >= len(c.Rep.Members) || c.Rep.Members[i].SHA != id {
+		return c.structuredGet(id)
+	}
+	n, err := c.env.Src.Size(id)
+	if err != nil {
+		return nil, err
+	}
+	if n < 0 || n > 32<<20 {
+		return nil, errRepLimit
+	}
+	return repReadObject(c.env.Src, id, c.Rep.Members[i].Size, c.env.Limits.norm().MaxWhole)
+}
+
+// repSCsstParsed is the representation's recipe parsed, validated and indexed once (DF112, F38 N1). A range read
+// re-parsed the whole recipe twice (validation, then decode): about 1 ms per 4 KiB read of a 6 MB table, 56% of
+// its CPU. The value is immutable and kept in the read cache under the representation's digest, which binds the
+// recipe and member list it was built from; a miss validates exactly as before and a refusal is never cached.
+// Component bytes are still fetched and verified by every read.
+func repSCsstParsed(c *repCall) (*repSSIndexed, error) {
+	return repDerivedOf(c, func() (*repSSIndexed, int64, error) {
+		raw, err := repSCsstRaw(c)
+		if err != nil {
+			return nil, 0, err
+		}
+		rec, err := repSSParseRecipe(raw, repStructuredSSTLimits())
+		if err != nil {
+			return nil, 0, err
+		}
+		if rec.Size != c.Rep.Size {
+			return nil, 0, errRepCorrupt
+		}
+		x := repSSIndex(rec)
+		return x, x.retained(len(raw)), nil
+	})
 }
 
 // Structured policy bounds stored components, metadata and per-page scratch.
@@ -153183,6 +153394,11 @@ func (c *repPQCompressor) zstdLimits() repZSLimits {
 
 // Synchronous optional admission limits expensive exact Zstd analysis. This
 // controls new creation only; existing exact roots remain fully decodable.
+// DF112: the SST bound also keeps RocksDB zstd tables (2,000 4 KiB blocks per 4.4 MB) out of rep-sst, which
+// is right while their exact block replay costs what it does: raised to the Parquet bound, a 6-version
+// table history stored 16.2 MB instead of 22.3 MB but read whole in 1.19 s (10.8 ms incumbent), 4 KiB in
+// 1.4 ms (26 us), with 10x the optimize CPU; rgReplaySST (fit on snappy, ~11 ns/B) prices that replay at
+// ~145 ns/B measured, so a raise needs a zstd replay price first (testing-harnesses/deep-frontier/DF112).
 const (
 	repStructuredSSTZstdBytes     int64 = 4 << 20
 	repStructuredParquetZstdBytes int64 = 128 << 20

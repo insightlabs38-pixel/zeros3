@@ -1,0 +1,69 @@
+==================
+WARNING: DATA RACE
+Read at 0x00c0000ea220 by goroutine 11:
+  zeros3.(*repZSfseTable).prev()
+      /home/user/zeros3/zeros3.go:91339 +0x8b
+  zeros3.TestDF112ZstdPredefinedTablesShared.func1()
+      /home/user/zeros3/zeros3_df112_test.go:50 +0x1e4
+
+Previous write at 0x00c0000ea220 by goroutine 13:
+  zeros3.(*repZSfseTable).initInv()
+      /home/user/zeros3/zeros3.go:91312 +0xb9
+  zeros3.(*repZSfseTable).prev()
+      /home/user/zeros3/zeros3.go:91342 +0x132
+  zeros3.TestDF112ZstdPredefinedTablesShared.func1()
+      /home/user/zeros3/zeros3_df112_test.go:50 +0x1e4
+
+Goroutine 11 (running) created at:
+  zeros3.TestDF112ZstdPredefinedTablesShared()
+      /home/user/zeros3/zeros3_df112_test.go:44 +0x67c
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+
+Goroutine 13 (running) created at:
+  zeros3.TestDF112ZstdPredefinedTablesShared()
+      /home/user/zeros3/zeros3_df112_test.go:44 +0x67c
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c000401310 by goroutine 11:
+  zeros3.(*repZSfseTable).prev()
+      /home/user/zeros3/zeros3.go:91346 +0x344
+  zeros3.TestDF112ZstdPredefinedTablesShared.func1()
+      /home/user/zeros3/zeros3_df112_test.go:50 +0x1e4
+
+Previous write at 0x00c000401310 by goroutine 13:
+  zeros3.(*repZSfseTable).initInv()
+      /home/user/zeros3/zeros3.go:91324 +0x4ea
+  zeros3.(*repZSfseTable).prev()
+      /home/user/zeros3/zeros3.go:91342 +0x132
+  zeros3.TestDF112ZstdPredefinedTablesShared.func1()
+      /home/user/zeros3/zeros3_df112_test.go:50 +0x1e4
+
+Goroutine 11 (running) created at:
+  zeros3.TestDF112ZstdPredefinedTablesShared()
+      /home/user/zeros3/zeros3_df112_test.go:44 +0x67c
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+
+Goroutine 13 (running) created at:
+  zeros3.TestDF112ZstdPredefinedTablesShared()
+      /home/user/zeros3/zeros3_df112_test.go:44 +0x67c
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+==================
+--- FAIL: TestDF112ZstdPredefinedTablesShared (0.09s)
+    testing.go:1865: race detected during execution of test
+FAIL
+FAIL	zeros3	0.122s
+FAIL
