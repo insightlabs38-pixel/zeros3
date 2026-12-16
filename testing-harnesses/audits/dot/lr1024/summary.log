@@ -1,0 +1,26 @@
+metadata fixture footer total_gets file_bytes body_repeat End64_source End16Tail_source difference
+duckdb-late-metadata-192.parquet 136125 2 201653 65528 201653 218029 16376
+duckdb-late-metadata-768.parquet 178748 2 244276 65528 244276 260652 16376
+duckdb-wide-384.parquet 61230 1 65536 0 61222 61222 0
+duckdb-wide-768.parquet 61359 1 65536 0 61351 61351 0
+pa_brotli.parquet 3151 1 65536 0 3143 3143 0
+pa_gzip.parquet 1509 1 57037 0 1501 1501 0
+pa_lz4_raw.parquet 3151 1 65536 0 3143 3143 0
+pa_nested.parquet 658 1 6563 0 650 650 0
+projection fixture action off_calls:on_calls off_bytes:on_bytes
+duckdb-late-metadata-192.parquet first 9:9 12002:12002
+duckdb-late-metadata-192.parquet ends 18:9 22886:28368
+duckdb-late-metadata-768.parquet first 3:3 2994:2994
+duckdb-late-metadata-768.parquet ends 6:4 5924:5924
+duckdb-wide-384.parquet first 2:2 1935:1935
+duckdb-wide-384.parquet ends 4:3 3061:3061
+duckdb-wide-768.parquet first 1:1 383:383
+duckdb-wide-768.parquet ends 2:2 753:753
+pa_brotli.parquet first 3:3 7728:7728
+pa_brotli.parquet ends 6:4 35955:35955
+pa_gzip.parquet first 1:1 4486:4486
+pa_gzip.parquet ends 2:2 18659:18659
+pa_lz4_raw.parquet first 3:3 16345:16345
+pa_lz4_raw.parquet ends 6:4 44709:44709
+pa_nested.parquet first 1:1 2672:2672
+pa_nested.parquet ends 2:1 5901:5901

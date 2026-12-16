@@ -1,0 +1,111 @@
+direct alloc_objects
+Showing nodes accounting for 3093423, 39.29% of 7873373 total
+      flat  flat%   sum%        cum   cum%
+   2498451 31.73% 31.73%    2498451 31.73%  zeros3.(*repPQrrd).explicit
+    383616  4.87% 36.61%     383616  4.87%  zeros3.repPQParsePageHeader
+    107676  1.37% 37.97%    3093423 39.29%  zeros3.repPQparseRecipeMembers
+    103680  1.32% 39.29%     103680  1.32%  zeros3.repPQparseRecipeMembers.func1
+         0     0% 39.29%     744709  9.46%  testing.AllocsPerRun
+         0     0% 39.29%    1661278 21.10%  testing.tRunner
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).PutObject (inline)
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).PutObjectChecked
+         0     0% 39.29%     114571  1.46%  zeros3.(*Store).Verify
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).commitIngested
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).commitIngested.func1
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).maybeBuildRep
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).publish
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).publishNew
+         0     0% 39.29%      57286  0.73%  zeros3.(*Store).reachabilityScanOpts
+         0     0% 39.29%      57286  0.73%  zeros3.(*Store).reachabilityScanOpts.func6
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).repBuild (inline)
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).repBuildFor
+         0     0% 39.29%      57286  0.73%  zeros3.(*Store).repClosureMem
+         0     0% 39.29%      57286  0.73%  zeros3.(*Store).repClosureOf (inline)
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).repConstructAt (inline)
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).repConstructFor
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).repConstructMem
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).repConstructOpt
+         0     0% 39.29%      57287  0.73%  zeros3.(*Store).repOpenEnvReader.func2
+         0     0% 39.29%    1432145 18.19%  zeros3.(*Store).repOpenEnvReader.func4
+         0     0% 39.29%     114570  1.46%  zeros3.(*Store).tryBuildRep
+         0     0% 39.29%      57285  0.73%  zeros3.(*Store).verifyRepresentationsDeep
+         0     0% 39.29%      57285  0.73%  zeros3.(*Store).verifyRepresentationsDeep.func1
+         0     0% 39.29%      57284  0.73%  zeros3.(*repBuilder).proof
+         0     0% 39.29%     114572  1.46%  zeros3.(*repEnv).reachInto
+         0     0% 39.29%     114572  1.46%  zeros3.(*repEnv).reachable
+         0     0% 39.29%     114572  1.46%  zeros3.(*repEnv).reachableAll (inline)
+         0     0% 39.29%     171856  2.18%  zeros3.(*repEnv).reconstruct
+         0     0% 39.29%     171856  2.18%  zeros3.(*repEnv).run
+         0     0% 39.29%     171856  2.18%  zeros3.(*repEnv).runWork
+         0     0% 39.29%     114572  1.46%  zeros3.(*repEnv).walk
+         0     0% 39.29%     114571  1.46%  zeros3.(*repLab).exact
+         0     0% 39.29%     114570  1.46%  zeros3.(*repLab).put
+         0     0% 39.29%      57286  0.73%  zeros3.(*repReachCtx).closureOf
+direct alloc_space
+Showing nodes accounting for 0.55GB, 17.77% of 3.08GB total
+      flat  flat%   sum%        cum   cum%
+    0.38GB 12.28% 12.28%     0.38GB 12.28%  zeros3.(*repPQrrd).explicit
+    0.14GB  4.56% 16.85%     0.55GB 17.83%  zeros3.repPQparseRecipeMembers
+    0.03GB  0.93% 17.77%     0.03GB  0.93%  zeros3.repPQParsePageHeader
+         0     0% 17.77%     0.13GB  4.29%  testing.AllocsPerRun
+         0     0% 17.77%     0.29GB  9.57%  testing.tRunner
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).PutObject (inline)
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).PutObjectChecked
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).Verify
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).commitIngested
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).commitIngested.func1
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).maybeBuildRep
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).publish
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).publishNew
+         0     0% 17.77%     0.01GB  0.33%  zeros3.(*Store).reachabilityScanOpts
+         0     0% 17.77%     0.01GB  0.33%  zeros3.(*Store).reachabilityScanOpts.func6
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).repBuild (inline)
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).repBuildFor
+         0     0% 17.77%     0.01GB  0.33%  zeros3.(*Store).repClosureMem
+         0     0% 17.77%     0.01GB  0.33%  zeros3.(*Store).repClosureOf (inline)
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).repConstructAt (inline)
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).repConstructFor
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).repConstructMem
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).repConstructOpt
+         0     0% 17.77%     0.01GB  0.33%  zeros3.(*Store).repOpenEnvReader.func2
+         0     0% 17.77%     0.25GB  8.25%  zeros3.(*Store).repOpenEnvReader.func4
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*Store).tryBuildRep
+         0     0% 17.77%     0.01GB  0.33%  zeros3.(*Store).verifyRepresentationsDeep
+         0     0% 17.77%     0.01GB  0.33%  zeros3.(*Store).verifyRepresentationsDeep.func1
+         0     0% 17.77%     0.01GB  0.33%  zeros3.(*repBuilder).proof
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*repEnv).reachInto
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*repEnv).reachable
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*repEnv).reachableAll (inline)
+         0     0% 17.77%     0.03GB  0.99%  zeros3.(*repEnv).reconstruct
+         0     0% 17.77%     0.03GB  0.99%  zeros3.(*repEnv).run
+         0     0% 17.77%     0.03GB  0.99%  zeros3.(*repEnv).runWork
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*repEnv).walk
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*repLab).exact
+         0     0% 17.77%     0.02GB  0.66%  zeros3.(*repLab).put
+         0     0% 17.77%     0.01GB  0.33%  zeros3.(*repReachCtx).closureOf
+         0     0% 17.77%     0.01GB  0.33%  zeros3.(*repReachCtx).observe
+serialized alloc_objects
+Showing nodes accounting for 802053, 10.19% of 7873373 total
+      flat  flat%   sum%        cum   cum%
+    647745  8.23%  8.23%     647745  8.23%  zeros3.(*repPQrrd).explicit
+     99456  1.26%  9.49%      99456  1.26%  zeros3.repPQParsePageHeader
+     27916  0.35%  9.84%     801997 10.19%  zeros3.repPQparseRecipeMembers
+     26880  0.34% 10.19%      26880  0.34%  zeros3.repPQparseRecipeMembers.func1
+        56 0.00071% 10.19%     802053 10.19%  zeros3.ma4216StockRecipe
+         0     0% 10.19%     744762  9.46%  testing.AllocsPerRun
+         0     0% 10.19%     802053 10.19%  testing.tRunner
+         0     0% 10.19%     802053 10.19%  zeros3.TestMA4216ParquetFooterComponents.func1.1
+         0     0% 10.19%     744762  9.46%  zeros3.TestMA4216ParquetFooterComponents.func1.1.3
+         0     0% 10.19%     801997 10.19%  zeros3.repPQParseRecipe (inline)
+serialized alloc_space
+Showing nodes accounting for 161.22MB, 5.12% of 3149.56MB total
+      flat  flat%   sum%        cum   cum%
+  100.28MB  3.18%  3.18%   100.28MB  3.18%  zeros3.(*repPQrrd).explicit
+   37.27MB  1.18%  4.37%   145.55MB  4.62%  zeros3.repPQparseRecipeMembers
+   16.08MB  0.51%  4.88%   161.63MB  5.13%  zeros3.ma4216StockRecipe
+    7.59MB  0.24%  5.12%     7.59MB  0.24%  zeros3.repPQParsePageHeader
+         0     0%  5.12%   150.09MB  4.77%  testing.AllocsPerRun
+         0     0%  5.12%   161.63MB  5.13%  testing.tRunner
+         0     0%  5.12%   161.63MB  5.13%  zeros3.TestMA4216ParquetFooterComponents.func1.1
+         0     0%  5.12%   150.09MB  4.77%  zeros3.TestMA4216ParquetFooterComponents.func1.1.3
+         0     0%  5.12%   145.55MB  4.62%  zeros3.repPQParseRecipe (inline)
