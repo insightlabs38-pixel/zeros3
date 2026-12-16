@@ -17,7 +17,7 @@ python3 ma4352/generate.py ma3984/upstream/zeros3.go "$tmp/unstamped.go" ma4336/
 python3 ma4352/tests.py ma3984/upstream/zeros3.go ma4352/url.go.template ma4352/src/zeros3_ma4352_url_test.go
 cd ma4352/src
 gofmt -w "$tmp/unstamped.go" zeros3_ma4352_*_test.go
-. ../../run-tools/stamp-df108-clean.sh
+. ../../run-tools/stamp-df108-stable.sh
 audit_df108_stamp "$tmp/unstamped.go" zeros3.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go zeros3_ma4352_*_test.go);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d' ' -f1)"
 race_targets='^Test(MA4352SignedDeferredURL|ListObjectsV2_(EncodingTypeURL|XMLEscaping))$'

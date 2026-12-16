@@ -17,7 +17,7 @@ python3 ma4356/generate.py ma3984/upstream/zeros3.go "$tmp/unstamped.go" ma4342/
 python3 ma4356/tests.py ma3984/upstream/zeros3.go ma4342/dir.go.template ma4356/src/zeros3_ma4356_path_test.go
 cd ma4356/src
 gofmt -w "$tmp/unstamped.go" zeros3_ma4356_*_test.go
-. ../../run-tools/stamp-df108-clean.sh
+. ../../run-tools/stamp-df108-stable.sh
 audit_df108_stamp "$tmp/unstamped.go" zeros3.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go zeros3_ma4356_*_test.go);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d' ' -f1)"
 race_targets='^Test(MA4356PathDiscoveryExact|DirSync_(NestedDirectories|DeterministicOrdering|UnicodePaths|SymlinkSkippedNotFollowed|SpecialFileSkipped|SourcePathTrailingSeparator))$'

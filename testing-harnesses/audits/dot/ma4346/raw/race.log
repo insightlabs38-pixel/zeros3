@@ -1,0 +1,29 @@
+=== RUN   TestMA4346SignedURLList
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=short round=0 arm=0 cpu_ns=8849000 wall_ns=8752819 alloc=626776 response=27539
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=short round=0 arm=1 cpu_ns=6236000 wall_ns=6196932 alloc=626448 response=27539
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=short round=0 arm=2 cpu_ns=7999000 wall_ns=6925802 alloc=625992 response=27539
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=short round=0 arm=3 cpu_ns=6125000 wall_ns=6116210 alloc=625680 response=27539
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=ascii round=0 arm=0 cpu_ns=33813000 wall_ns=25691251 alloc=2540760 response=140188
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=ascii round=0 arm=1 cpu_ns=28241000 wall_ns=22374657 alloc=2540160 response=140188
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=ascii round=0 arm=2 cpu_ns=18275000 wall_ns=17372337 alloc=2540216 response=140188
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=ascii round=0 arm=3 cpu_ns=30815000 wall_ns=24304289 alloc=2539960 response=140188
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=escaped round=0 arm=0 cpu_ns=31619000 wall_ns=28916139 alloc=3586056 response=181302
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=escaped round=0 arm=1 cpu_ns=46660000 wall_ns=45495158 alloc=3586520 response=181302
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=escaped round=0 arm=2 cpu_ns=31756000 wall_ns=29026345 alloc=3586688 response=181302
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=escaped round=0 arm=3 cpu_ns=37658000 wall_ns=29570005 alloc=3585464 response=181302
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=mixed round=0 arm=0 cpu_ns=27895000 wall_ns=26375123 alloc=2374248 response=127643
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=mixed round=0 arm=1 cpu_ns=19386000 wall_ns=18332496 alloc=2374704 response=127643
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=mixed round=0 arm=2 cpu_ns=23311000 wall_ns=20115627 alloc=2373912 response=127643
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=mixed round=0 arm=3 cpu_ns=19923000 wall_ns=18771223 alloc=2373352 response=127643
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=url-control round=0 arm=0 cpu_ns=62260000 wall_ns=48614426 alloc=8470712 response=335192
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=url-control round=0 arm=1 cpu_ns=57323000 wall_ns=45902242 alloc=8472144 response=335192
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=url-control round=0 arm=2 cpu_ns=53943000 wall_ns=43026178 alloc=8471104 response=335192
+    zeros3_ma4346_url_test.go:124: MA4346 costs shape=url-control round=0 arm=3 cpu_ns=53950000 wall_ns=42743806 alloc=8470944 response=335192
+    zeros3_ma4346_url_test.go:128: MA4346 exact per-lane backoff and signed cursor
+--- PASS: TestMA4346SignedURLList (3.55s)
+=== RUN   TestListObjectsV2_XMLEscaping
+--- PASS: TestListObjectsV2_XMLEscaping (0.01s)
+=== RUN   TestListObjectsV2_EncodingTypeURL
+--- PASS: TestListObjectsV2_EncodingTypeURL (0.04s)
+PASS
+ok  	zeros3	4.644s
