@@ -1,0 +1,55 @@
+=== RUN   TestMA4314SignedManifestBatches
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=dense warm=false round=0 arm=0 loops=1 batched=0 scalar=512 batch_calls=0 batch_bytes=0 cpu_ns=6913000 wall_ns=6781242 alloc=502280
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=dense warm=false round=0 arm=1 loops=1 batched=512 scalar=0 batch_calls=8 batch_bytes=172672 cpu_ns=5023000 wall_ns=4960725 alloc=687112
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=dense warm=false round=0 arm=2 loops=1 batched=512 scalar=0 batch_calls=8 batch_bytes=172672 cpu_ns=6228000 wall_ns=6211171 alloc=416264
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=spread warm=false round=0 arm=0 loops=1 batched=0 scalar=512 batch_calls=0 batch_bytes=0 cpu_ns=12626000 wall_ns=9895751 alloc=526328
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=spread warm=false round=0 arm=1 loops=1 batched=512 scalar=0 batch_calls=96 batch_bytes=153216 cpu_ns=13814000 wall_ns=10231088 alloc=6393888
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=spread warm=false round=0 arm=2 loops=1 batched=512 scalar=0 batch_calls=96 batch_bytes=153216 cpu_ns=8513000 wall_ns=6785919 alloc=5041632
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=gaps warm=false round=0 arm=0 loops=1 batched=0 scalar=512 batch_calls=0 batch_bytes=0 cpu_ns=7893000 wall_ns=7854511 alloc=501992
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=gaps warm=false round=0 arm=1 loops=1 batched=0 scalar=512 batch_calls=0 batch_bytes=0 cpu_ns=9795000 wall_ns=9731003 alloc=501032
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=gaps warm=false round=0 arm=2 loops=1 batched=0 scalar=512 batch_calls=0 batch_bytes=0 cpu_ns=10554000 wall_ns=9391992 alloc=502184
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=late warm=false round=0 arm=0 loops=1 batched=0 scalar=512 batch_calls=0 batch_bytes=0 cpu_ns=6304000 wall_ns=6247417 alloc=501664
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=late warm=false round=0 arm=1 loops=1 batched=128 scalar=384 batch_calls=2 batch_bytes=43042 cpu_ns=6668000 wall_ns=6629523 alloc=490824
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=late warm=false round=0 arm=2 loops=1 batched=64 scalar=448 batch_calls=1 batch_bytes=21521 cpu_ns=6216000 wall_ns=6208027 alloc=503624
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=middle warm=false round=0 arm=0 loops=1 batched=0 scalar=512 batch_calls=0 batch_bytes=0 cpu_ns=6453000 wall_ns=6254187 alloc=501976
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=middle warm=false round=0 arm=1 loops=1 batched=128 scalar=384 batch_calls=2 batch_bytes=43294 cpu_ns=6866000 wall_ns=6857938 alloc=490872
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=middle warm=false round=0 arm=2 loops=1 batched=0 scalar=512 batch_calls=0 batch_bytes=0 cpu_ns=6829000 wall_ns=6794121 alloc=501744
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=short warm=false round=0 arm=0 loops=1 batched=0 scalar=8 batch_calls=0 batch_bytes=0 cpu_ns=243000 wall_ns=236336 alloc=18984
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=short warm=false round=0 arm=1 loops=1 batched=0 scalar=8 batch_calls=0 batch_bytes=0 cpu_ns=235000 wall_ns=230758 alloc=19368
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=short warm=false round=0 arm=2 loops=1 batched=0 scalar=8 batch_calls=0 batch_bytes=0 cpu_ns=279000 wall_ns=274554 alloc=19944
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=empty warm=false round=0 arm=0 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=254000 wall_ns=194524 alloc=11232
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=empty warm=false round=0 arm=1 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=171000 wall_ns=167693 alloc=11504
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=empty warm=false round=0 arm=2 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=130000 wall_ns=127292 alloc=11536
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=delimiter warm=false round=0 arm=0 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=157000 wall_ns=152731 alloc=13984
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=delimiter warm=false round=0 arm=1 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=195000 wall_ns=190267 alloc=13792
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=delimiter warm=false round=0 arm=2 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=154000 wall_ns=150027 alloc=13760
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=dense warm=true round=0 arm=0 loops=1 batched=0 scalar=448 batch_calls=0 batch_bytes=0 cpu_ns=6378000 wall_ns=6329760 alloc=486360
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=dense warm=true round=0 arm=1 loops=1 batched=448 scalar=0 batch_calls=7 batch_bytes=151088 cpu_ns=4381000 wall_ns=4372067 alloc=413560
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=dense warm=true round=0 arm=2 loops=1 batched=448 scalar=0 batch_calls=7 batch_bytes=151088 cpu_ns=5477000 wall_ns=4864290 alloc=683928
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=spread warm=true round=0 arm=0 loops=1 batched=0 scalar=448 batch_calls=0 batch_bytes=0 cpu_ns=5738000 wall_ns=5725279 alloc=510968
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=spread warm=true round=0 arm=1 loops=1 batched=448 scalar=0 batch_calls=84 batch_bytes=134064 cpu_ns=8793000 wall_ns=7579847 alloc=6119488
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=spread warm=true round=0 arm=2 loops=1 batched=448 scalar=0 batch_calls=84 batch_bytes=134064 cpu_ns=10364000 wall_ns=7224772 alloc=6390120
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=gaps warm=true round=0 arm=0 loops=1 batched=0 scalar=448 batch_calls=0 batch_bytes=0 cpu_ns=9683000 wall_ns=9531062 alloc=486360
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=gaps warm=true round=0 arm=1 loops=1 batched=0 scalar=448 batch_calls=0 batch_bytes=0 cpu_ns=7503000 wall_ns=7464593 alloc=486360
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=gaps warm=true round=0 arm=2 loops=1 batched=0 scalar=448 batch_calls=0 batch_bytes=0 cpu_ns=26683000 wall_ns=16530993 alloc=486360
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=late warm=true round=0 arm=0 loops=1 batched=0 scalar=448 batch_calls=0 batch_bytes=0 cpu_ns=6072000 wall_ns=6047966 alloc=485648
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=late warm=true round=0 arm=1 loops=1 batched=128 scalar=320 batch_calls=2 batch_bytes=43042 cpu_ns=6571000 wall_ns=6519378 alloc=476120
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=late warm=true round=0 arm=2 loops=1 batched=64 scalar=384 batch_calls=1 batch_bytes=21521 cpu_ns=6110000 wall_ns=6091401 alloc=488264
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=middle warm=true round=0 arm=0 loops=1 batched=0 scalar=448 batch_calls=0 batch_bytes=0 cpu_ns=7633000 wall_ns=6882174 alloc=486648
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=middle warm=true round=0 arm=1 loops=1 batched=128 scalar=320 batch_calls=2 batch_bytes=43294 cpu_ns=6929000 wall_ns=6884698 alloc=476200
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=middle warm=true round=0 arm=2 loops=1 batched=0 scalar=448 batch_calls=0 batch_bytes=0 cpu_ns=6477000 wall_ns=6468810 alloc=485696
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=short warm=true round=0 arm=0 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=164000 wall_ns=158860 alloc=16832
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=short warm=true round=0 arm=1 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=262000 wall_ns=256908 alloc=17520
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=short warm=true round=0 arm=2 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=245000 wall_ns=240333 alloc=17520
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=empty warm=true round=0 arm=0 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=137000 wall_ns=134113 alloc=11808
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=empty warm=true round=0 arm=1 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=157000 wall_ns=153982 alloc=11504
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=empty warm=true round=0 arm=2 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=120000 wall_ns=117127 alloc=11504
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=delimiter warm=true round=0 arm=0 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=151000 wall_ns=146100 alloc=13104
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=delimiter warm=true round=0 arm=1 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=215000 wall_ns=210277 alloc=13488
+    zeros3_ma4314_signed_test.go:176: MA4314 list shape=delimiter warm=true round=0 arm=2 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=151000 wall_ns=147953 alloc=13104
+    zeros3_ma4314_signed_test.go:181: MA4314 exact signed range-placement listing and release
+--- PASS: TestMA4314SignedManifestBatches (1.40s)
+=== RUN   TestP2_ListingUsesCachedManifestsWithoutFillingTheCache
+--- PASS: TestP2_ListingUsesCachedManifestsWithoutFillingTheCache (0.01s)
+PASS
+ok  	zeros3	2.438s
