@@ -1,0 +1,83 @@
+package main
+
+import(
+ "archive/tar"
+ "bytes"
+ "compress/gzip"
+ "encoding/xml"
+ "fmt"
+ "io"
+ "net/http"
+ "net/http/httptest"
+ "net/url"
+ "os"
+ "runtime"
+ "strings"
+ "sync/atomic"
+ "syscall"
+ "testing"
+ "time"
+)
+
+var ma4344Threshold atomic.Int64
+func ma4344CPU(t *testing.T)int64{
+ t.Helper();var r syscall.Rusage;mustOK(t,syscall.Getrusage(syscall.RUSAGE_SELF,&r))
+ return r.Utime.Nano()+r.Stime.Nano()
+}
+func TestMA4344PublicCMakeWidths(t *testing.T){
+ useProductionLayout(t)
+ defer ma4344Threshold.Store(0)
+ e:=p2New(t)
+ pushes:=0
+ var loaded int64
+ a,err:=os.Open(os.Getenv("MA4344_ARCHIVE"));mustOK(t,err);defer a.Close()
+ g,err:=gzip.NewReader(a);mustOK(t,err);defer g.Close()
+ tr:=tar.NewReader(g)
+ prefixes:=[]string{"Tests/RunCMake/CXXModulesCompile/","Tests/RunCMake/CommandLine/","Modules/"}
+ var counts [3]int
+ for {
+  h,err:=tr.Next();if err==io.EOF{break};mustOK(t,err)
+  if h.Typeflag!=tar.TypeReg{continue}
+  _,key,ok:=strings.Cut(h.Name,"/");if !ok{continue}
+  for i,p:=range prefixes{
+   if counts[i]>=384||!strings.HasPrefix(key,p){continue}
+   if h.Size<0||h.Size>4<<20{t.Fatal("unsupported corpus member size")}
+   body,err:=io.ReadAll(io.LimitReader(tr,h.Size+1));mustOK(t,err)
+   loaded+=int64(len(body));if loaded>32<<20{t.Fatal("release subset too large")}
+   _,err=e.s.PutObject("b",key,body,"application/octet-stream",nil);mustOK(t,err);counts[i]++;pushes++
+  }
+ }
+ e.s.sealSegments()
+ if pushes<750{t.Fatal("missing substantial corpus",pushes,counts)}
+ for _,enc:=range []bool{false,true}{
+  for i,p:=range prefixes{
+   do:=func(token string)[]byte{
+    q:=url.Values{"list-type":{"2"},"max-keys":{"256"},"prefix":{p}}
+    if enc{q.Set("encoding-type","url")}
+    if token!=""{q.Set("continuation-token",token)}
+    r:=mustSignedRequest(t,e.signer,http.MethodGet,"http://test.invalid/b?"+q.Encode(),nil)
+    r.RequestURI=r.URL.RequestURI()
+    w:=httptest.NewRecorder();e.srv.ServeHTTP(w,r)
+    if w.Code!=200{t.Fatalf("bad signed listing HTTP %d",w.Code)}
+    return w.Body.Bytes()
+   }
+   ma4344Threshold.Store(0)
+   want:=do("");var rec listBucketResult;mustOK(t,xml.Unmarshal(want,&rec))
+   token:=rec.NextContinuationToken
+   var second []byte
+   if token!=""{second=do(token)}
+   count:=5;if testRace{count=1}
+   for round:=range count{
+    for k:=range 3{
+     arm:=(round+k)%3;threshold:=[]int64{0,64,32}[arm];ma4344Threshold.Store(threshold)
+     var b,a runtime.MemStats;runtime.ReadMemStats(&b);cpu,now:=ma4344CPU(t),time.Now()
+     for range 4{if !bytes.Equal(want,do("")){t.Fatal("different public XML",p,enc,arm)}}
+     ns,c:=time.Since(now).Nanoseconds(),ma4344CPU(t)-cpu;runtime.ReadMemStats(&a)
+     if token!=""&&!bytes.Equal(second,do(token)){t.Fatal("continuation differs",p,enc,arm)}
+     t.Logf("MA4344 cmake scope=%d url=%t round=%d arm=%d threshold=%d rows=%d alloc=%d cpu_ns=%d wall_ns=%d",i,enc,round,arm,threshold,len(rec.Contents),a.TotalAlloc-b.TotalAlloc,c,ns)
+    }
+   }
+  }
+ }
+ t.Log("MA4344 exact actual CMake paths and continuations")
+}

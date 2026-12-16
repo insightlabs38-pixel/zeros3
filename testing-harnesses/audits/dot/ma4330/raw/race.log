@@ -1,0 +1,19 @@
+=== RUN   TestMA4330SignedURLList
+    zeros3_ma4330_url_test.go:119: MA4330 costs shape=short round=0 arm=0 cpu_ns=6443000 wall_ns=6422100 alloc=625448 response=27539
+    zeros3_ma4330_url_test.go:119: MA4330 costs shape=short round=0 arm=1 cpu_ns=6390000 wall_ns=6357602 alloc=626448 response=27539
+    zeros3_ma4330_url_test.go:119: MA4330 costs shape=ascii round=0 arm=0 cpu_ns=24002000 wall_ns=22358643 alloc=2538232 response=140188
+    zeros3_ma4330_url_test.go:119: MA4330 costs shape=ascii round=0 arm=1 cpu_ns=21127000 wall_ns=19686482 alloc=2539928 response=140188
+    zeros3_ma4330_url_test.go:119: MA4330 costs shape=escaped round=0 arm=0 cpu_ns=28107000 wall_ns=24899507 alloc=3585144 response=181302
+    zeros3_ma4330_url_test.go:119: MA4330 costs shape=escaped round=0 arm=1 cpu_ns=60388000 wall_ns=49998695 alloc=3585832 response=181302
+    zeros3_ma4330_url_test.go:119: MA4330 costs shape=mixed round=0 arm=0 cpu_ns=18740000 wall_ns=17139508 alloc=2374280 response=127643
+    zeros3_ma4330_url_test.go:119: MA4330 costs shape=mixed round=0 arm=1 cpu_ns=27166000 wall_ns=21430703 alloc=2373928 response=127643
+    zeros3_ma4330_url_test.go:119: MA4330 costs shape=url-control round=0 arm=0 cpu_ns=36537000 wall_ns=34046467 alloc=8471176 response=335192
+    zeros3_ma4330_url_test.go:119: MA4330 costs shape=url-control round=0 arm=1 cpu_ns=46634000 wall_ns=41715678 alloc=8470392 response=335192
+    zeros3_ma4330_url_test.go:123: MA4330 exact plain XML lanes and signed cursor
+--- PASS: TestMA4330SignedURLList (2.01s)
+=== RUN   TestListObjectsV2_XMLEscaping
+--- PASS: TestListObjectsV2_XMLEscaping (0.01s)
+=== RUN   TestListObjectsV2_EncodingTypeURL
+--- PASS: TestListObjectsV2_EncodingTypeURL (0.04s)
+PASS
+ok  	zeros3	3.079s
