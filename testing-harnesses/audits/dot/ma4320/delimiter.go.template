@@ -1,0 +1,78 @@
+package main
+
+import(
+ "bytes"
+ "encoding/xml"
+ "fmt"
+ "net/http"
+ "net/http/httptest"
+ "net/url"
+ "runtime"
+ "strings"
+ "sync/atomic"
+ "syscall"
+ "testing"
+ "time"
+)
+
+var ma4320Mode atomic.Uint32
+func ma4320CPU(t *testing.T)int64{
+ t.Helper();var r syscall.Rusage;mustOK(t,syscall.Getrusage(syscall.RUSAGE_SELF,&r))
+ return r.Utime.Nano()+r.Stime.Nano()
+}
+
+func TestMA4320SignedDelimiter(t *testing.T){
+ useProductionLayout(t)
+ defer ma4320Mode.Store(0)
+ e:=p2New(t)
+ put:=func(k string){
+  _,err:=e.s.PutObject("b",k,[]byte("constant content"),"application/octet-stream",nil);mustOK(t,err)
+ }
+ for j,n:=range []int{4,9,19,128}{
+  for i:=range 136{
+   // The long group discriminates saved per-row key copying from
+   // per-page iterator setup; each following leaf remains visible.
+   name:=fmt.Sprintf("shape-%d/group-%03d-%s",j,i,strings.Repeat("x",72))
+   for k:=range n{put(fmt.Sprintf("%s/%04d",name,k))}
+   put(name+"0-sibling")
+  }
+ }
+ // Also exercise one immutable checkpoint plus later insertions.
+ for _,checkpoint:=range []bool{false,true}{
+  if checkpoint{
+   mustOK(t,e.s.nsConsolidate(true))
+   for i:=range 14 {put(fmt.Sprintf("shape-1/group-%03d-extra/x",i))}
+  }
+  for j,n:=range []int{4,9,19,128}{
+   list:=func(token string)[]byte{
+    q:=url.Values{"list-type":{"2"},"max-keys":{"128"},"prefix":{fmt.Sprintf("shape-%d/",j)},"delimiter":{"/"}}
+    if token!=""{q.Set("continuation-token",token)}
+    r:=mustSignedRequest(t,e.signer,http.MethodGet,"http://test.invalid/b?"+q.Encode(),nil)
+    r.RequestURI=r.URL.RequestURI()
+    w:=httptest.NewRecorder();e.srv.ServeHTTP(w,r)
+    if w.Code!=200{t.Fatal("signed delivery failed",w.Code)}
+    return w.Body.Bytes()
+   }
+   ma4320Mode.Store(0)
+   first:=list("")
+   var body listBucketResult
+   mustOK(t,xml.Unmarshal(first,&body))
+   if !body.IsTruncated||body.NextContinuationToken==""||body.KeyCount!=128{t.Fatal("fixture did not truncate",n)}
+   next:=list(body.NextContinuationToken)
+   rounds:=5;if testRace{rounds=1}
+   for rep:=range rounds{
+    for arm:=range 4{
+     mode:=(rep+arm)&3;ma4320Mode.Store(uint32(mode))
+     var a,b runtime.MemStats;runtime.ReadMemStats(&a)
+     c,now:=ma4320CPU(t),time.Now()
+     for range 3{
+      if !bytes.Equal(first,list(""))||!bytes.Equal(next,list(body.NextContinuationToken)){t.Fatal("continuation or XML changed",checkpoint,n,mode)}
+     }
+     ns,cpu:=time.Since(now).Nanoseconds(),ma4320CPU(t)-c;runtime.ReadMemStats(&b)
+     t.Logf("MA4320 enum checkpoint=%t group=%d round=%d arm=%d cpu_ns=%d wall_ns=%d alloc=%d",checkpoint,n,rep,mode,cpu,ns,b.TotalAlloc-a.TotalAlloc)
+    }
+   }
+  }
+ }
+ t.Log("MA4320 exact signed delimiter and cursor")
+}
