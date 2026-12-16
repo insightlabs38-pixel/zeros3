@@ -1,0 +1,61 @@
+=== RUN   TestMA4288OpaqueDirectView
+=== RUN   TestMA4288OpaqueDirectView/pa_nested.parquet
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=0 arm=0 loops=8 borrows=0 ns=3223829 alloc=2425768
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=0 arm=1 loops=8 borrows=8 ns=3150223 alloc=2364408
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=1 arm=1 loops=8 borrows=8 ns=2277988 alloc=2364616
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=1 arm=0 loops=8 borrows=0 ns=3022736 alloc=2926704
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=2 arm=0 loops=8 borrows=0 ns=4941916 alloc=2415072
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=2 arm=1 loops=8 borrows=8 ns=1973342 alloc=2636040
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=3 arm=1 loops=8 borrows=8 ns=3686086 alloc=2363896
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=3 arm=0 loops=8 borrows=0 ns=3439604 alloc=2381296
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=4 arm=0 loops=8 borrows=0 ns=1808619 alloc=2380424
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=4 arm=1 loops=8 borrows=8 ns=1781874 alloc=2367040
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=5 arm=1 loops=8 borrows=8 ns=1667536 alloc=2363304
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=5 arm=0 loops=8 borrows=0 ns=1734853 alloc=2382288
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=6 arm=0 loops=8 borrows=0 ns=1616945 alloc=2380184
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=6 arm=1 loops=8 borrows=8 ns=2235217 alloc=2705184
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=7 arm=1 loops=8 borrows=8 ns=1937178 alloc=2908680
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=pa_nested.parquet direct=true payload=2009 round=7 arm=0 loops=8 borrows=0 ns=1971439 alloc=2380088
+    zeros3_ma4288_borrow_test.go:158: MA4288 exact fixture=pa_nested.parquet direct=true payload=2009
+=== RUN   TestMA4288OpaqueDirectView/duckdb-thin-list.parquet
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=0 arm=0 loops=8 borrows=0 ns=3285757 alloc=4520232
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=0 arm=1 loops=8 borrows=8 ns=3142672 alloc=3358216
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=1 arm=1 loops=8 borrows=8 ns=2528791 alloc=3358168
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=1 arm=0 loops=8 borrows=0 ns=3550097 alloc=4484800
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=2 arm=0 loops=8 borrows=0 ns=3877606 alloc=4485024
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=2 arm=1 loops=8 borrows=8 ns=2953416 alloc=3364064
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=3 arm=1 loops=8 borrows=8 ns=3432022 alloc=3359760
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=3 arm=0 loops=8 borrows=0 ns=3811827 alloc=4484848
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=4 arm=0 loops=8 borrows=0 ns=4314335 alloc=4757824
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=4 arm=1 loops=8 borrows=8 ns=3045351 alloc=3633824
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=5 arm=1 loops=8 borrows=8 ns=2922920 alloc=3360264
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=5 arm=0 loops=8 borrows=0 ns=4947541 alloc=5030200
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=6 arm=0 loops=8 borrows=0 ns=3279248 alloc=4485120
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=6 arm=1 loops=8 borrows=8 ns=3132977 alloc=3360608
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=7 arm=1 loops=8 borrows=8 ns=2332640 alloc=3358184
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-thin-list.parquet direct=true payload=98489 round=7 arm=0 loops=8 borrows=0 ns=3549030 alloc=4490952
+    zeros3_ma4288_borrow_test.go:158: MA4288 exact fixture=duckdb-thin-list.parquet direct=true payload=98489
+=== RUN   TestMA4288OpaqueDirectView/duckdb-mixed-list.parquet
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=0 arm=0 loops=8 borrows=0 ns=9353433 alloc=12259352
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=0 arm=1 loops=8 borrows=0 ns=8294846 alloc=9058192
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=1 arm=1 loops=8 borrows=0 ns=8540877 alloc=10370064
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=1 arm=0 loops=8 borrows=0 ns=7893220 alloc=10366792
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=2 arm=0 loops=8 borrows=0 ns=7887962 alloc=10637696
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=2 arm=1 loops=8 borrows=0 ns=7399616 alloc=12221056
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=3 arm=1 loops=8 borrows=0 ns=9327914 alloc=12223744
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=3 arm=0 loops=8 borrows=0 ns=7605646 alloc=10400352
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=4 arm=0 loops=8 borrows=0 ns=7365783 alloc=9056064
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=4 arm=1 loops=8 borrows=0 ns=6661311 alloc=9088832
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=5 arm=1 loops=8 borrows=0 ns=6995275 alloc=10911576
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=5 arm=0 loops=8 borrows=0 ns=7603333 alloc=10638552
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=6 arm=0 loops=8 borrows=0 ns=6296821 alloc=10638744
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=6 arm=1 loops=8 borrows=0 ns=6276190 alloc=10369648
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=7 arm=1 loops=8 borrows=0 ns=6968755 alloc=10640384
+    zeros3_ma4288_borrow_test.go:155: MA4288 signed fixture=duckdb-mixed-list.parquet direct=false payload=393825 round=7 arm=0 loops=8 borrows=0 ns=7113994 alloc=9057368
+    zeros3_ma4288_borrow_test.go:158: MA4288 exact fixture=duckdb-mixed-list.parquet direct=false payload=393825
+--- PASS: TestMA4288OpaqueDirectView (0.31s)
+    --- PASS: TestMA4288OpaqueDirectView/pa_nested.parquet (0.05s)
+    --- PASS: TestMA4288OpaqueDirectView/duckdb-thin-list.parquet (0.08s)
+    --- PASS: TestMA4288OpaqueDirectView/duckdb-mixed-list.parquet (0.18s)
+PASS
+ok  	zeros3	0.318s

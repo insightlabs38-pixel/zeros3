@@ -38,7 +38,7 @@ func TestMA4286ResidualModes(t *testing.T) {
 			if r.Family != family || r.Role != "attention" {
 				continue
 			}
-			b, e := os.ReadFile(filepath.Join(d, r.File))
+			b, e := os.ReadFile(filepath.Join(d, "data", r.File))
 			mustOK(t, e)
 			if len(b) != r.Count || fmt.Sprintf("%x", sha256.Sum256(b)) != r.Sha256 {
 				t.Fatal("input identity", r.File)

@@ -17,3 +17,10 @@ frozen native signed bodies at 4/128/512 KiB and whole. Log the actual
 NRC / narrowing / predictor composition before any recommendation.
 Keep reader scratch/verification unchanged. Treat this stage as an
 instrumented experiment; cross-qualify the useful standalone result.
+
+Native census already confirms different eligibility: all 23 Pythia
+NRC windows were narrowed, while 22/24 OLMo windows use same-width
+NRC with identity prediction. Treat Pythia as a placebo/control,
+rather than expecting its elapsed timing to move. The first core
+run used the wrong directory for pinned raw tensor slices; the
+corrected test uses the same data path as the frozen signed fixture.
