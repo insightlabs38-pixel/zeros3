@@ -1,0 +1,68 @@
+=== RUN   TestMA4140StructuredRangeRecipe
+=== RUN   TestMA4140StructuredRangeRecipe/pa_brotli.parquet
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_brotli.parquet round=0 arm=0 ns=667200468 alloc=265286272 calls=59971
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_brotli.parquet round=0 arm=1 ns=698084580 alloc=349502136 calls=59994
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_brotli.parquet round=0 arm=2 ns=929281300 alloc=332656408 calls=59982
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_brotli.parquet round=0 arm=4 ns=650121050 alloc=282127864 calls=59975
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_brotli.parquet round=0 arm=7 ns=667740273 alloc=298974816 calls=59989
+    audit_history_prune_typed_test.go:142: MA4140 exact: pa_brotli.parquet original range and whole bytes
+=== RUN   TestMA4140StructuredRangeRecipe/pa_lz4_raw.parquet
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_lz4_raw.parquet round=0 arm=0 ns=49764126 alloc=11182624 calls=54438
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_lz4_raw.parquet round=0 arm=1 ns=46978052 alloc=10371992 calls=54430
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_lz4_raw.parquet round=0 arm=2 ns=47439624 alloc=10666968 calls=54435
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_lz4_raw.parquet round=0 arm=4 ns=54990366 alloc=11117024 calls=54462
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_lz4_raw.parquet round=0 arm=7 ns=56684983 alloc=11114936 calls=54463
+    audit_history_prune_typed_test.go:142: MA4140 exact: pa_lz4_raw.parquet original range and whole bytes
+=== RUN   TestMA4140StructuredRangeRecipe/rocksdb_lz4_small.sst
+    audit_history_prune_typed_test.go:131: MA4140 file=rocksdb_lz4_small.sst round=0 arm=0 ns=28651919 alloc=4969840 calls=1888
+    audit_history_prune_typed_test.go:131: MA4140 file=rocksdb_lz4_small.sst round=0 arm=1 ns=25115167 alloc=4084576 calls=1872
+    audit_history_prune_typed_test.go:131: MA4140 file=rocksdb_lz4_small.sst round=0 arm=2 ns=25688252 alloc=4011112 calls=1873
+    audit_history_prune_typed_test.go:131: MA4140 file=rocksdb_lz4_small.sst round=0 arm=4 ns=26604955 alloc=4601200 calls=1883
+    audit_history_prune_typed_test.go:131: MA4140 file=rocksdb_lz4_small.sst round=0 arm=7 ns=26214130 alloc=4674664 calls=1882
+    audit_history_prune_typed_test.go:142: MA4140 exact: rocksdb_lz4_small.sst original range and whole bytes
+=== RUN   TestMA4140StructuredRangeRecipe/rocksdb-zstd.sst
+    audit_history_prune_typed_test.go:131: MA4140 file=rocksdb-zstd.sst round=0 arm=0 ns=27890620 alloc=30584176 calls=2409
+    audit_history_prune_typed_test.go:131: MA4140 file=rocksdb-zstd.sst round=0 arm=1 ns=21312495 alloc=24740080 calls=2409
+    audit_history_prune_typed_test.go:131: MA4140 file=rocksdb-zstd.sst round=0 arm=2 ns=19412688 alloc=7761264 calls=2409
+    audit_history_prune_typed_test.go:131: MA4140 file=rocksdb-zstd.sst round=0 arm=4 ns=25951420 alloc=29868656 calls=2409
+    audit_history_prune_typed_test.go:131: MA4140 file=rocksdb-zstd.sst round=0 arm=7 ns=18100033 alloc=1201648 calls=2409
+    audit_history_prune_typed_test.go:142: MA4140 exact: rocksdb-zstd.sst original range and whole bytes
+=== RUN   TestMA4140StructuredRangeRecipe/pebble-v7.sst
+    audit_history_prune_typed_test.go:58: MA4140 clean fallback file=pebble-v7.sst err=sstz3: unsupported table: footer: pebble table format 7; footer layout unknown
+=== RUN   TestMA4140StructuredRangeRecipe/pa_gzip.parquet
+    audit_history_prune_typed_test.go:58: MA4140 clean fallback file=pa_gzip.parquet err=parquetz3: unsupported feature: no column chunk is logically decodable
+=== RUN   TestMA4140StructuredRangeRecipe/pa_nested.parquet
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_nested.parquet round=0 arm=0 ns=3107509 alloc=600608 calls=3804
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_nested.parquet round=0 arm=1 ns=2626933 alloc=600608 calls=3804
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_nested.parquet round=0 arm=2 ns=3078314 alloc=600608 calls=3804
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_nested.parquet round=0 arm=4 ns=2660764 alloc=600608 calls=3804
+    audit_history_prune_typed_test.go:131: MA4140 file=pa_nested.parquet round=0 arm=7 ns=2591861 alloc=600608 calls=3804
+    audit_history_prune_typed_test.go:142: MA4140 exact: pa_nested.parquet original range and whole bytes
+--- PASS: TestMA4140StructuredRangeRecipe (9.21s)
+    --- PASS: TestMA4140StructuredRangeRecipe/pa_brotli.parquet (8.18s)
+    --- PASS: TestMA4140StructuredRangeRecipe/pa_lz4_raw.parquet (0.53s)
+    --- PASS: TestMA4140StructuredRangeRecipe/rocksdb_lz4_small.sst (0.27s)
+    --- PASS: TestMA4140StructuredRangeRecipe/rocksdb-zstd.sst (0.20s)
+    --- PASS: TestMA4140StructuredRangeRecipe/pebble-v7.sst (0.00s)
+    --- PASS: TestMA4140StructuredRangeRecipe/pa_gzip.parquet (0.00s)
+    --- PASS: TestMA4140StructuredRangeRecipe/pa_nested.parquet (0.02s)
+=== RUN   TestMA4140SSTFrameGeometry
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=2 decoded=5243 arm=0 ring_bytes=2097152 head_bytes=32768 history_bytes=534774
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=2 decoded=5243 arm=1 ring_bytes=2097152 head_bytes=32768 history_bytes=5243
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=2 decoded=5243 arm=2 ring_bytes=32768 head_bytes=32768 history_bytes=534774
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=2 decoded=5243 arm=4 ring_bytes=2097152 head_bytes=32768 history_bytes=534774
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=2 decoded=5243 arm=7 ring_bytes=32768 head_bytes=32768 history_bytes=5243
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=2798 decoded=3893 arm=0 ring_bytes=2097152 head_bytes=16384 history_bytes=532074
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=2798 decoded=3893 arm=1 ring_bytes=2097152 head_bytes=16384 history_bytes=3893
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=2798 decoded=3893 arm=2 ring_bytes=16384 head_bytes=16384 history_bytes=532074
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=2798 decoded=3893 arm=4 ring_bytes=2097152 head_bytes=16384 history_bytes=532074
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=2798 decoded=3893 arm=7 ring_bytes=16384 head_bytes=16384 history_bytes=3893
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=4104 decoded=2505 arm=0 ring_bytes=2097152 head_bytes=16384 history_bytes=529298
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=4104 decoded=2505 arm=1 ring_bytes=2097152 head_bytes=16384 history_bytes=2505
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=4104 decoded=2505 arm=2 ring_bytes=16384 head_bytes=16384 history_bytes=529298
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=4104 decoded=2505 arm=4 ring_bytes=2097152 head_bytes=16384 history_bytes=529298
+    zeros3_ma4140_geometry_test.go:59: MA4140 geometry offset=4104 decoded=2505 arm=7 ring_bytes=16384 head_bytes=16384 history_bytes=2505
+    zeros3_ma4140_geometry_test.go:63: MA4140 SST modeled blocks=3
+--- PASS: TestMA4140SSTFrameGeometry (0.03s)
+PASS
+ok  	zeros3	10.304s
