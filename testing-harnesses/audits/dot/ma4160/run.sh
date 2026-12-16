@@ -20,18 +20,19 @@ test "$(cat ma4140/run.exit)" = 0
 python3 ma4144/make-fixtures.py
 export MA4144_ROOT="$PWD/ma4144" ZEROS3_MA4110_DIR="$PWD/ma4110"
 python3 ma4160/probe.py ma4144/ma4144_test.go ma4140/geometry_test.go ma4160/src/audit_history_prune_typed_test.go
+cp ma4160/restart_test.go ma4160/src/zeros3_ma4160_restart_test.go
 cd ma4160/src
 gofmt -w ../tmp/unstamped.go audit_history_prune_typed_test.go
 . ../../run-tools/stamp-df108-clean.sh
 audit_df108_stamp ../tmp/unstamped.go zeros3.go
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go audit_history_prune_typed_test.go ../../ma4144/fixture.json ../../ma4110/manifest.json);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
-targets='^Test(MA4160CompleteFrameReserve|MA4160SSTFrameGeometry|DF45ProducerIdentity)$'
-race_targets='^Test(MA4160CompleteFrameReserve|MA4160SSTFrameGeometry)$'
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go audit_history_prune_typed_test.go zeros3_ma4160_restart_test.go ../../ma4144/fixture.json ../../ma4110/manifest.json);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
+targets='^Test(MA4160CompleteFrameReserve|MA4160SSTFrameGeometry|MA4160RestartBoundaries|DF45ProducerIdentity)$'
+race_targets='^Test(MA4160CompleteFrameReserve|MA4160SSTFrameGeometry|MA4160RestartBoundaries)$'
 run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$race_targets" -count=1 -timeout=460s
 for p in focus race;do test "$(grep -c 'MA4160 exact' "../raw/$p.log")" = 10;done
-test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 3
-test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 2
+test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 4
+test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 3
 
 for arch in amd64 arm64;do
  run_executable_phase "linux-$arch" "../raw/linux-$arch.log" "../tmp/build-$arch" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go

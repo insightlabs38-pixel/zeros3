@@ -24,12 +24,14 @@ are in the audit folder on audit/dot, not in the upstream engine.
 
 | Model encode/decode scratch | [Writer](ma4086/RESULTS.md) and [range](ma4088/RESULTS.md) save allocations in exact direct tests, same source geometry | Independent [signed writer](ma4114/README.md) and [signed range](ma4116/README.md) separately qualified; no additive or resident-memory claim |
 | Preferred model base depth | [MA4090](ma4090/RESULTS.md) cuts retained ext4 blocks 17–22% after retirement in three true-slice families | [Larger interleaved retirement](ma4118/PLAN.md) separates shallow preference from a hard cap; no global-default claim |
-| Structured recipe range preparation | [MA4110](ma4110/RESULTS.md) matched five native fixtures, two clean fallbacks and exact work; less allocation, mixed timing | [Small SST Zstd reserves](ma4140/PLAN.md) and [footer-only Parquet state](ma4142/PLAN.md) are independent, not defaults |
+| Structured recipe range preparation | [MA4110](ma4110/RESULTS.md) matched five native fixtures, two clean fallbacks and exact work; less allocation, mixed timing | [Small SST Zstd reserves](ma4140/RESULTS.md) 80.55→3.08 MB in one replay batch; [Parquet footer state](ma4142/RESULTS.md) saves per-column setup. [Actual wide writer](ma4162/PLAN.md) and [pristine port](ma4160/PLAN.md) are pending |
 
 | Real CLR layout append | [Clean MA4108](ma4108/README.md) independently qualifies prior 14.68 MB allocation reduction with both builds/race | No sharing of offsets in real compiler; [content duplicate screen](ma4138/PLAN.md) has three new holdouts |
 | Large signed model ranges | [MA4098](ma4098/RESULTS.md) 16 KiB cuts scatter, wide OLMo regresses; [MA4096](ma4096/RESULTS.md) no same-request repeats | [Physical record width](ma4122/PLAN.md) and [larger ZN7 signed demand](ma4136/PLAN.md) are separate |
 | Reusable exponent tables | [LR976](lr976/README.md) F32 transfer loses 30–95% relative to independent exponent coding; [complete frame screen](lr978/README.md) retains independent split | [Native codec prototype](ma4132/PLAN.md) includes DF110's entropy retry and per-frame proof overhead; no new format |
-| Compression debt | [LR980](lr980/README.md) byte-time sensitivity, not measured future savings | [Digest trace](ma4130/RESULTS.md) confirms new raw packs, not obsolete CDC; [explicit recompression/current pricing](ma4134/PLAN.md) and [initial representation-only compression](ma4152/PLAN.md) test realization |
+| Compression debt | [LR980](lr980/README.md) byte-time sensitivity, not measured future savings | [Digest trace](ma4130/RESULTS.md) confirms new raw packs, not obsolete CDC; [explicit recompression](ma4134/RESULTS.md) realizes compressed quote with extra writes; [selective repack versus initial representation-only compression](ma4152/PLAN.md) pending |
+
+| SQLite WAL archive controls | [Exact generated WAL and SQL recovery](lr986/README.md), [physical ext4 archive](lr990/README.md), and [version sharing](lr992/README.md) are separate experiments | Page-major can lose retained union; compare page-local extents before engine integration. [Salt/header control](lr994/README.md) rejects a universal split |
 
 Each patch applies to its named pristine owner. Do not stack
 producer stamps. Read the paired controls, patch inverse and

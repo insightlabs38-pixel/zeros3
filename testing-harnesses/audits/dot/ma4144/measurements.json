@@ -1,0 +1,618 @@
+[
+  {
+    "file": "curl-concat.zst",
+    "explicit": false,
+    "frames": 2,
+    "modeled_blocks": 60,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 120987104,
+        "calls": 15154,
+        "ns": 90318450,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 116268512,
+        "calls": 15154,
+        "ns": 89719406,
+        "wins": 1
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 87956944,
+        "calls": 15154,
+        "ns": 75182553,
+        "wins": 3
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 120987104,
+        "calls": 15154,
+        "ns": 79025962,
+        "wins": 2
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 83238368,
+        "calls": 15154,
+        "ns": 83305729,
+        "wins": 1
+      }
+    ]
+  },
+  {
+    "file": "curl-long.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 59,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 65409144,
+        "calls": 14803,
+        "ns": 68352570,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 65409144,
+        "calls": 14803,
+        "ns": 70568262,
+        "wins": 0
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 65409144,
+        "calls": 14803,
+        "ns": 75727616,
+        "wins": 0
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 65409144,
+        "calls": 14803,
+        "ns": 74281916,
+        "wins": 1
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 65409144,
+        "calls": 14803,
+        "ns": 75098468,
+        "wins": 1
+      }
+    ]
+  },
+  {
+    "file": "curl-long.zst",
+    "explicit": true,
+    "frames": 1,
+    "modeled_blocks": 0,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 10227736,
+        "calls": 14799,
+        "ns": 20963709,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 10227736,
+        "calls": 14799,
+        "ns": 22163615,
+        "wins": 0
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 10227736,
+        "calls": 14799,
+        "ns": 21936858,
+        "wins": 1
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 10227736,
+        "calls": 14799,
+        "ns": 22187290,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 10227736,
+        "calls": 14799,
+        "ns": 21650906,
+        "wins": 1
+      }
+    ]
+  },
+  {
+    "file": "curl-multi.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 5,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 56639840,
+        "calls": 1449,
+        "ns": 12531279,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 52183392,
+        "calls": 1449,
+        "ns": 10492563,
+        "wins": 3
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 25182560,
+        "calls": 1449,
+        "ns": 9292803,
+        "wins": 3
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 56623456,
+        "calls": 1449,
+        "ns": 12450857,
+        "wins": 3
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 20709728,
+        "calls": 1449,
+        "ns": 8041785,
+        "wins": 3
+      }
+    ]
+  },
+  {
+    "file": "curl-short.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 1,
+    "multiblock_frames": 0,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 55578184,
+        "calls": 358,
+        "ns": 5432428,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 50859592,
+        "calls": 358,
+        "ns": 4940735,
+        "wins": 2
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 22548040,
+        "calls": 358,
+        "ns": 2784122,
+        "wins": 3
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 55520840,
+        "calls": 358,
+        "ns": 7848282,
+        "wins": 1
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 17772104,
+        "calls": 358,
+        "ns": 2247221,
+        "wins": 3
+      }
+    ]
+  },
+  {
+    "file": "curl-short.zst",
+    "explicit": true,
+    "frames": 1,
+    "modeled_blocks": 0,
+    "multiblock_frames": 0,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 429544,
+        "calls": 354,
+        "ns": 484110,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 429544,
+        "calls": 354,
+        "ns": 482038,
+        "wins": 2
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 429544,
+        "calls": 354,
+        "ns": 478402,
+        "wins": 2
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 377576,
+        "calls": 354,
+        "ns": 459203,
+        "wins": 2
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 377576,
+        "calls": 354,
+        "ns": 470450,
+        "wins": 2
+      }
+    ]
+  },
+  {
+    "file": "curl-tiny.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 1,
+    "multiblock_frames": 0,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 55148904,
+        "calls": 125,
+        "ns": 4166367,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 50426200,
+        "calls": 125,
+        "ns": 3850250,
+        "wins": 2
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 21610840,
+        "calls": 125,
+        "ns": 2852264,
+        "wins": 2
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 55083656,
+        "calls": 125,
+        "ns": 4331897,
+        "wins": 1
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 16822904,
+        "calls": 125,
+        "ns": 1128963,
+        "wins": 2
+      }
+    ]
+  },
+  {
+    "file": "nginx-concat.zst",
+    "explicit": false,
+    "frames": 2,
+    "modeled_blocks": 46,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 118719768,
+        "calls": 9859,
+        "ns": 67414166,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 114001176,
+        "calls": 9859,
+        "ns": 68385042,
+        "wins": 1
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 85689624,
+        "calls": 9859,
+        "ns": 70638280,
+        "wins": 1
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 118719768,
+        "calls": 9859,
+        "ns": 67479715,
+        "wins": 1
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 80971032,
+        "calls": 9859,
+        "ns": 69339411,
+        "wins": 2
+      }
+    ]
+  },
+  {
+    "file": "nginx-long.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 45,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 63041640,
+        "calls": 9518,
+        "ns": 76847371,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 63041640,
+        "calls": 9518,
+        "ns": 65840007,
+        "wins": 2
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 63041640,
+        "calls": 9518,
+        "ns": 67827716,
+        "wins": 2
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 63041640,
+        "calls": 9518,
+        "ns": 62579748,
+        "wins": 2
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 63041640,
+        "calls": 9518,
+        "ns": 66010334,
+        "wins": 2
+      }
+    ]
+  },
+  {
+    "file": "nginx-long.zst",
+    "explicit": true,
+    "frames": 1,
+    "modeled_blocks": 0,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 7860232,
+        "calls": 9514,
+        "ns": 20160253,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 7860232,
+        "calls": 9514,
+        "ns": 19692873,
+        "wins": 1
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 7860232,
+        "calls": 9514,
+        "ns": 20906609,
+        "wins": 0
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 7860232,
+        "calls": 9514,
+        "ns": 21164930,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 7860232,
+        "calls": 9514,
+        "ns": 21033626,
+        "wins": 1
+      }
+    ]
+  },
+  {
+    "file": "nginx-multi.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 4,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 56550648,
+        "calls": 1025,
+        "ns": 12914379,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 52094184,
+        "calls": 1025,
+        "ns": 11861296,
+        "wins": 3
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 25093352,
+        "calls": 1025,
+        "ns": 10235513,
+        "wins": 3
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 56542456,
+        "calls": 1025,
+        "ns": 12864490,
+        "wins": 3
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 20628712,
+        "calls": 1025,
+        "ns": 9021657,
+        "wins": 3
+      }
+    ]
+  },
+  {
+    "file": "nginx-short.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 1,
+    "multiblock_frames": 0,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 55678352,
+        "calls": 348,
+        "ns": 6623324,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 50959760,
+        "calls": 348,
+        "ns": 5482282,
+        "wins": 3
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 22648208,
+        "calls": 348,
+        "ns": 4237093,
+        "wins": 3
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 55626384,
+        "calls": 348,
+        "ns": 6697781,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 17877648,
+        "calls": 348,
+        "ns": 2622156,
+        "wins": 3
+      }
+    ]
+  },
+  {
+    "file": "nginx-short.zst",
+    "explicit": true,
+    "frames": 1,
+    "modeled_blocks": 0,
+    "multiblock_frames": 0,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 529712,
+        "calls": 344,
+        "ns": 801059,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 529712,
+        "calls": 344,
+        "ns": 850773,
+        "wins": 1
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 529712,
+        "calls": 344,
+        "ns": 746386,
+        "wins": 2
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 491440,
+        "calls": 344,
+        "ns": 734558,
+        "wins": 3
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 491440,
+        "calls": 344,
+        "ns": 749060,
+        "wins": 3
+      }
+    ]
+  },
+  {
+    "file": "nginx-tiny.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 1,
+    "multiblock_frames": 0,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 55169504,
+        "calls": 218,
+        "ns": 3657238,
+        "wins": 0
+      },
+      {
+        "arm": 1,
+        "allocation_bytes": 50446816,
+        "calls": 218,
+        "ns": 4929267,
+        "wins": 1
+      },
+      {
+        "arm": 2,
+        "allocation_bytes": 21631456,
+        "calls": 218,
+        "ns": 1383938,
+        "wins": 3
+      },
+      {
+        "arm": 4,
+        "allocation_bytes": 55104352,
+        "calls": 218,
+        "ns": 4227268,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 16843616,
+        "calls": 218,
+        "ns": 1084045,
+        "wins": 3
+      }
+    ]
+  }
+]

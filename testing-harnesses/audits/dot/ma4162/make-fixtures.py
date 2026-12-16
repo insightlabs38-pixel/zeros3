@@ -16,7 +16,7 @@ def hashfile(p):
 def good(f,manifest):
     return f.is_file() and f.stat().st_size==manifest["size"] and hashfile(f)==manifest["sha256"]
 pin=here/"manifest.json"
-if pin.exists() and "--pin" not in sys.argv:
+if pin.exists() and "--pin" not in sys.argv and "--rebuild" not in sys.argv:
     wanted=json.loads(pin.read_text())
     if all(good(data/r["file"],r) for r in wanted):
         for r in wanted: print(r["file"],r["columns"],r["size"],r["sha256"])

@@ -15,3 +15,8 @@ ordinary and race, with separate lazy columns/compressor factors.
 The data corpus is generated for testing; width is actual on disk,
 not an inferred prevalence of wide requests. Whole reconstruction is
 proof-only once per arm. No signed server or cache latency claim.
+
+Fixture generation was repeated from the same pinned wheel, and
+both resulting file hashes matched byte-for-byte. To force this
+rather than accepting existing valid files, run
+`python3 ma4162/make-fixtures.py --rebuild`.

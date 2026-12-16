@@ -17,3 +17,9 @@ current cURL/nginx streams, short and multi-block, once large
 no-effect and concatenated/generic input. All output bytes exact
 normal/race, both Linux builds and byte-exact inverse. CPU numbers
 from the earlier normal screening are not a general decoder speed claim.
+
+The clean qualifier also opens actual seekable representation roots
+for the cURL multi-block and nginx concatenated fixture. It checks
+byte ranges across both proven-reach and full-window restart paths,
+so moving the existing span constructor through a helper cannot
+silently alter serialized restart behavior.
