@@ -1,0 +1,31 @@
+=== RUN   TestMA4186CoalescedCLR
+=== RUN   TestMA4186CoalescedCLR/microsoft.codeanalysis.common
+    audit_history_prune_typed_test.go:234: MA4186 family=microsoft.codeanalysis.common mode=generic bodies=17237 exact_shape=0 selected=0 ops=13241 base_refs=1 encoded=1480052 separate=1987085 full_base_price=1983363 program_sha=761f23fc7062089647d86e5e038441117b1b71fd636a6c839cc9d60934655db1
+    audit_history_prune_typed_test.go:234: MA4186 family=microsoft.codeanalysis.common mode=generic-join bodies=17237 exact_shape=0 selected=0 ops=13241 base_refs=1 encoded=1480052 separate=1987085 full_base_price=1983363 program_sha=761f23fc7062089647d86e5e038441117b1b71fd636a6c839cc9d60934655db1
+    audit_history_prune_typed_test.go:234: MA4186 family=microsoft.codeanalysis.common mode=clipped-join bodies=17237 exact_shape=0 selected=0 ops=13241 base_refs=1 encoded=1480052 separate=1987085 full_base_price=1983363 program_sha=761f23fc7062089647d86e5e038441117b1b71fd636a6c839cc9d60934655db1
+    audit_history_prune_typed_test.go:234: MA4186 family=microsoft.codeanalysis.common mode=raw-overlay bodies=17237 exact_shape=2768 selected=65 ops=13309 base_refs=1 encoded=1480380 separate=1987085 full_base_price=1983363 program_sha=b57db95dfbeaaefd1ed953d3e6b789759212717bd4ff2756101e58ecab11b038
+    audit_history_prune_typed_test.go:234: MA4186 family=microsoft.codeanalysis.common mode=norm-overlay bodies=17237 exact_shape=17079 selected=3414 ops=27324 base_refs=1 encoded=1514517 separate=1987085 full_base_price=1983363 program_sha=b18fda636c41990dd205c608a918a4197f32d3eb8676f16535326503bc2caaa2
+    audit_history_prune_typed_test.go:234: MA4186 family=microsoft.codeanalysis.common mode=norm-overlay-join bodies=17237 exact_shape=17079 selected=3414 ops=23525 base_refs=1 encoded=1489538 separate=1987085 full_base_price=1983363 program_sha=bec372ad776e100f1668df3f2cbc5c7d1df4863be40d1be9b6ad09ec7964052a
+    audit_history_prune_typed_test.go:237: MA4186 exact: microsoft.codeanalysis.common all full DLLs without execution
+=== RUN   TestMA4186CoalescedCLR/newtonsoft.json
+    audit_history_prune_typed_test.go:234: MA4186 family=newtonsoft.json mode=generic bodies=4064 exact_shape=0 selected=0 ops=7949 base_refs=1 encoded=20197 separate=277426 full_base_price=277422 program_sha=9346079efab2899fccc9fa1e5794bff58d54c8c710ff06b6fbc57257c613682b
+    audit_history_prune_typed_test.go:234: MA4186 family=newtonsoft.json mode=generic-join bodies=4064 exact_shape=0 selected=0 ops=7949 base_refs=1 encoded=20197 separate=277426 full_base_price=277422 program_sha=9346079efab2899fccc9fa1e5794bff58d54c8c710ff06b6fbc57257c613682b
+    audit_history_prune_typed_test.go:234: MA4186 family=newtonsoft.json mode=clipped-join bodies=4064 exact_shape=0 selected=0 ops=7949 base_refs=1 encoded=20197 separate=277426 full_base_price=277422 program_sha=9346079efab2899fccc9fa1e5794bff58d54c8c710ff06b6fbc57257c613682b
+    audit_history_prune_typed_test.go:234: MA4186 family=newtonsoft.json mode=raw-overlay bodies=4064 exact_shape=2909 selected=11 ops=7959 base_refs=1 encoded=20209 separate=277426 full_base_price=277422 program_sha=d86443ebe90e406741abb41ed70c52156c304df573ab273e5861745411d35893
+    audit_history_prune_typed_test.go:234: MA4186 family=newtonsoft.json mode=norm-overlay bodies=4064 exact_shape=4060 selected=384 ops=8759 base_refs=1 encoded=20746 separate=277426 full_base_price=277422 program_sha=6bbb43855e840fda09c1ed35c229a7e8462d92f52d4013ab9e59ee1b231e454c
+    audit_history_prune_typed_test.go:234: MA4186 family=newtonsoft.json mode=norm-overlay-join bodies=4064 exact_shape=4060 selected=384 ops=8382 base_refs=1 encoded=20311 separate=277426 full_base_price=277422 program_sha=d2f655a510522c800e2aecdb1b4fe92a294b48874701d9bd3c0714babd366a9c
+    audit_history_prune_typed_test.go:237: MA4186 exact: newtonsoft.json all full DLLs without execution
+=== RUN   TestMA4186CoalescedCLR/system.text.json
+    audit_history_prune_typed_test.go:234: MA4186 family=system.text.json mode=generic bodies=4124 exact_shape=0 selected=0 ops=5251 base_refs=1 encoded=40336 separate=258029 full_base_price=258094 program_sha=245969d4ceec6fa566eabc41d30bed8d42ab081e9f46063f4e7c89b3d49e59f8
+    audit_history_prune_typed_test.go:234: MA4186 family=system.text.json mode=generic-join bodies=4124 exact_shape=0 selected=0 ops=5251 base_refs=1 encoded=40336 separate=258029 full_base_price=258094 program_sha=245969d4ceec6fa566eabc41d30bed8d42ab081e9f46063f4e7c89b3d49e59f8
+    audit_history_prune_typed_test.go:234: MA4186 family=system.text.json mode=clipped-join bodies=4124 exact_shape=0 selected=0 ops=5251 base_refs=1 encoded=40336 separate=258029 full_base_price=258094 program_sha=245969d4ceec6fa566eabc41d30bed8d42ab081e9f46063f4e7c89b3d49e59f8
+    audit_history_prune_typed_test.go:234: MA4186 family=system.text.json mode=raw-overlay bodies=4124 exact_shape=2915 selected=16 ops=5264 base_refs=1 encoded=40351 separate=258029 full_base_price=258094 program_sha=8c34999323a32278a6356cfcca88af75ad36652377aa83ac6b58bc700642e489
+    audit_history_prune_typed_test.go:234: MA4186 family=system.text.json mode=norm-overlay bodies=4124 exact_shape=4121 selected=417 ops=6185 base_refs=1 encoded=40849 separate=258029 full_base_price=258094 program_sha=5681f7a4dab17a3e2d94b1539756517e46ed8993b57a4c62279c2b098a2218da
+    audit_history_prune_typed_test.go:234: MA4186 family=system.text.json mode=norm-overlay-join bodies=4124 exact_shape=4121 selected=417 ops=5810 base_refs=1 encoded=40534 separate=258029 full_base_price=258094 program_sha=0cef3e2df8b72f7a84c725d5b61a5dd7ff2fb76be28d5bb29dfc1de5d8ea67d2
+    audit_history_prune_typed_test.go:237: MA4186 exact: system.text.json all full DLLs without execution
+--- PASS: TestMA4186CoalescedCLR (34.81s)
+    --- PASS: TestMA4186CoalescedCLR/microsoft.codeanalysis.common (30.10s)
+    --- PASS: TestMA4186CoalescedCLR/newtonsoft.json (2.08s)
+    --- PASS: TestMA4186CoalescedCLR/system.text.json (2.62s)
+PASS
+ok  	zeros3	35.843s
