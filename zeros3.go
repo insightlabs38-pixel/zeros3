@@ -117,36 +117,36 @@ import (
 //    42867    Pack reclamation and repacking (`zeros3 repack`)
 //    45012    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    45472    Online maintenance: epochs, pins, live GC and repack (B4)
-//    49335    Optimization scheduling: dirty families, bounded slices (DF27)
-//    49847    Physical tiers: status and pack movement (`zeros3 tier`)
-//    50360    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    51572    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    55854    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    58377    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    59346    Delta sync client, credentials, and parallel transfer
-//    62990    Bulk logical-chunk transport (v2)
-//    63904    Recursive directory sync
-//    64834    Remote replication (`zeros3 replicate`)
-//    66204    Peer-assisted corruption repair (`zeros3 repair`)
-//    66906    Namespace (prefix/bucket) replication
-//    69482    Copy-on-write namespace fork (`zeros3 fork`)
-//    69690    Snapshots and restore
-//    71963    Structural diff and inspect (introspection)
-//    74614    Portable snapshot bundles (`zeros3 bundle`)
-//    76436    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    77316    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    96885    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   109241    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   117141    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   118227    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   119583    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   120815    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   122267    Verified decoded-window cache (B9)
-//   124553    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   125909    Windowed and estimated similarity deltas (extracted dcore)
-//   128168    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   136295    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   142567    CLI dispatch, HTTP server/startup, and main
+//    49443    Optimization scheduling: dirty families, bounded slices (DF27)
+//    49955    Physical tiers: status and pack movement (`zeros3 tier`)
+//    50468    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    51680    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    56107    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    58630    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    59599    Delta sync client, credentials, and parallel transfer
+//    63243    Bulk logical-chunk transport (v2)
+//    64157    Recursive directory sync
+//    65087    Remote replication (`zeros3 replicate`)
+//    66457    Peer-assisted corruption repair (`zeros3 repair`)
+//    67159    Namespace (prefix/bucket) replication
+//    69735    Copy-on-write namespace fork (`zeros3 fork`)
+//    69943    Snapshots and restore
+//    72216    Structural diff and inspect (introspection)
+//    74867    Portable snapshot bundles (`zeros3 bundle`)
+//    76689    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    77569    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    97138    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   109494    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   117394    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   118480    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   119836    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   121068    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   122520    Verified decoded-window cache (B9)
+//   124806    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   126162    Windowed and estimated similarity deltas (extracted dcore)
+//   128421    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   136548    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   142820    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -115678,7 +115678,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "97a15fc3c2ddb6ee09fcdfc544d025ab77cc8d858976bc5d2b1b5b7204ab1ba3"
+const rgProducerSource = "add804c34769caeb2b11f7dc1cb22bbcbd082289e9b061286577263872f1c8e5"
 
 // END rgProducerSource
 
