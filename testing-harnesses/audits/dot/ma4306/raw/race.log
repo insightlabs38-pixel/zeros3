@@ -1,0 +1,18 @@
+=== RUN   TestMA4306WholeRepack
+    zeros3_ma4306_whole_test.go:140: MA4306 exact index scratch loads=3
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=cold round=0 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=290514506 alloc=9052104
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=cold round=0 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=335379196 alloc=6301880
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=warm round=0 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=316623488 alloc=9038136
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=warm round=0 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=295270421 alloc=6301880
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=cold round=0 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=687463545 alloc=9038136
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=cold round=0 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=370206245 alloc=6301880
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=warm round=0 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=324159342 alloc=9038136
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=warm round=0 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=319485816 alloc=6301880
+    zeros3_ma4306_whole_test.go:223: MA4306 apply arm=0 calls=0 probe=41346 written=5566825 reclaimed=28618366 ns=5379582498 alloc=252512784
+    zeros3_ma4306_whole_test.go:238: MA4306 ext4 arm=0 before=88838144 after=60223488 delta=28614656
+    zeros3_ma4306_whole_test.go:223: MA4306 apply arm=1 calls=3 probe=41346 written=5566825 reclaimed=28618366 ns=5133193420 alloc=247120744
+    zeros3_ma4306_whole_test.go:238: MA4306 ext4 arm=1 before=88838144 after=60223488 delta=28614656
+    zeros3_ma4306_whole_test.go:245: MA4306 exact apply and signed bytes on both arms
+--- PASS: TestMA4306WholeRepack (24.15s)
+PASS
+ok  	zeros3	25.203s

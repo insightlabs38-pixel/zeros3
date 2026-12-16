@@ -1,0 +1,42 @@
+=== RUN   TestMA4306WholeRepack
+    zeros3_ma4306_whole_test.go:140: MA4306 exact index scratch loads=3
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=cold round=0 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=33272916 alloc=9040848
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=cold round=0 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=34471448 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=cold round=1 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=33248512 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=cold round=1 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=32996022 alloc=9027000
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=cold round=2 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=33261503 alloc=9026984
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=cold round=2 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=30261277 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=cold round=3 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=31486614 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=cold round=3 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=28334218 alloc=9026984
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=warm round=0 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=31576020 alloc=9026984
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=warm round=0 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=23972488 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=warm round=1 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=21870396 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=warm round=1 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=26298847 alloc=9026984
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=warm round=2 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=22448639 alloc=9026984
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=warm round=2 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=50785862 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=warm round=3 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=24833526 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=default temp=warm round=3 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=25052422 alloc=9026984
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=cold round=0 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=39644493 alloc=9026984
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=cold round=0 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=38814300 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=cold round=1 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=36136620 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=cold round=1 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=38739307 alloc=9026984
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=cold round=2 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=50070572 alloc=9027000
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=cold round=2 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=33462296 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=cold round=3 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=35121338 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=cold round=3 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=34558269 alloc=9026984
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=warm round=0 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=26755927 alloc=9026984
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=warm round=0 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=274324410 alloc=6290744
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=warm round=1 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=26492851 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=warm round=1 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=27386238 alloc=9027000
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=warm round=2 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=27815626 alloc=9026984
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=warm round=2 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=25810681 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=warm round=3 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=26494092 alloc=6290728
+    zeros3_ma4306_whole_test.go:185: MA4306 dry mode=recompress temp=warm round=3 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=25534144 alloc=9026984
+    zeros3_ma4306_whole_test.go:223: MA4306 apply arm=0 calls=0 probe=41346 written=5566825 reclaimed=28618366 ns=319500392 alloc=77660536
+    zeros3_ma4306_whole_test.go:238: MA4306 ext4 arm=0 before=88838144 after=60223488 delta=28614656
+    zeros3_ma4306_whole_test.go:223: MA4306 apply arm=1 calls=3 probe=41346 written=5566825 reclaimed=28618366 ns=346813454 alloc=72987472
+    zeros3_ma4306_whole_test.go:238: MA4306 ext4 arm=1 before=88838144 after=60223488 delta=28614656
+    zeros3_ma4306_whole_test.go:245: MA4306 exact apply and signed bytes on both arms
+--- PASS: TestMA4306WholeRepack (3.63s)
+PASS
+ok  	zeros3	3.643s
