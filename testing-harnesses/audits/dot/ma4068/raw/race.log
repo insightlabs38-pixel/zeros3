@@ -1,0 +1,24 @@
+=== RUN   TestMA4068FramePlanner
+=== RUN   TestMA4068FramePlanner/tensor-history
+    audit_history_prune_typed_test.go:112: MA4068 planner shape=tensor-history round=0 arm=0 ns=18268391978 alloc=1725027112 calls=243706 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4068 planner shape=tensor-history round=0 arm=1 ns=17210248441 alloc=1707285528 calls=243932 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4068 planner shape=tensor-history round=0 arm=2 ns=16142935181 alloc=1644531456 calls=239851 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4068 planner shape=tensor-history round=0 arm=3 ns=16296265826 alloc=1610073016 calls=239660 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:112: MA4068 planner shape=tensor-history round=0 arm=4 ns=16529847799 alloc=1733518688 calls=243923 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:115: MA4068 exact: tensor-history
+=== RUN   TestMA4068FramePlanner/mixed-record-history
+    audit_history_prune_typed_test.go:112: MA4068 planner shape=mixed-record-history round=0 arm=0 ns=3982863910 alloc=229830600 calls=10871 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4068 planner shape=mixed-record-history round=0 arm=1 ns=3838864445 alloc=237037192 calls=10756 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4068 planner shape=mixed-record-history round=0 arm=2 ns=3708657010 alloc=227862264 calls=10840 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4068 planner shape=mixed-record-history round=0 arm=3 ns=3826213922 alloc=247145272 calls=10828 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:112: MA4068 planner shape=mixed-record-history round=0 arm=4 ns=3639388464 alloc=214455664 calls=10563 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:115: MA4068 exact: mixed-record-history
+--- PASS: TestMA4068FramePlanner (105.29s)
+    --- PASS: TestMA4068FramePlanner/tensor-history (85.22s)
+    --- PASS: TestMA4068FramePlanner/mixed-record-history (20.07s)
+=== RUN   TestMA4068FrameWire
+    audit_history_prune_typed_test.go:149: MA4068 exact: 307200-byte framed wire and output
+    audit_history_prune_typed_test.go:149: MA4068 exact: 2097152-byte framed wire and output
+--- PASS: TestMA4068FrameWire (17.82s)
+PASS
+ok  	zeros3	124.150s
