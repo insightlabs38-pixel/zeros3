@@ -1,0 +1,14 @@
+=== RUN   TestMA4458IntermediateReadAhead
+    shape_test.go:174: MA4442 verified actual remote offload packs=2 bytes=77407484
+    shape_test.go:222: MA4458 link=higher-rtt round=0 ahead=262144 logical=134064896 remote_bytes=104735996 gets=119 pref_pages=969 hits=3313 wall_ns=5220148570
+    shape_test.go:222: MA4458 link=higher-rtt round=0 ahead=1048576 logical=134064896 remote_bytes=112010492 gets=89 pref_pages=3040 hits=5595 wall_ns=4775294993
+    shape_test.go:222: MA4458 link=higher-rtt round=0 ahead=4194304 logical=134064896 remote_bytes=114435324 gets=70 pref_pages=6933 hits=6102 wall_ns=4701140992
+    shape_test.go:222: MA4458 link=higher-rtt round=1 ahead=1048576 logical=134064896 remote_bytes=111994108 gets=89 pref_pages=3033 hits=5641 wall_ns=4516664856
+    shape_test.go:222: MA4458 link=higher-rtt round=1 ahead=4194304 logical=134064896 remote_bytes=114533628 gets=71 pref_pages=6938 hits=5968 wall_ns=4534218548
+    shape_test.go:222: MA4458 link=higher-rtt round=1 ahead=262144 logical=134064896 remote_bytes=104703228 gets=119 pref_pages=967 hits=3317 wall_ns=5157311877
+    shape_test.go:222: MA4458 link=higher-rtt round=2 ahead=4194304 logical=134064896 remote_bytes=114353404 gets=70 pref_pages=6929 hits=6068 wall_ns=4548767418
+    shape_test.go:222: MA4458 link=higher-rtt round=2 ahead=262144 logical=134064896 remote_bytes=104703228 gets=119 pref_pages=967 hits=3317 wall_ns=4983196934
+    shape_test.go:222: MA4458 link=higher-rtt round=2 ahead=1048576 logical=134064896 remote_bytes=112616700 gets=88 pref_pages=3073 hits=5392 wall_ns=4565697135
+--- PASS: TestMA4458IntermediateReadAhead (48.90s)
+PASS
+ok  	command-line-arguments	49.965s
