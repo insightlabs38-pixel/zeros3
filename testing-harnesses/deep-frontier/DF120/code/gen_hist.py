@@ -10,7 +10,7 @@ repo, out, n = sys.argv[1], sys.argv[2], int(sys.argv[3])
 excl = tuple(p for p in (sys.argv[4].split(',') if len(sys.argv) > 4 else []) if p)
 MAXF = 8 << 20
 revs = subprocess.check_output(['git', '-C', repo, 'rev-list', '--first-parent', '--reverse', os.environ.get('REF', 'HEAD')]).decode().split()
-pick = [revs[round(i * (len(revs) - 1) / (n - 1))] for i in range(n)]
+pick = open(os.environ["REVS"]).read().split() if os.environ.get("REVS") else [revs[round(i * (len(revs) - 1) / (n - 1))] for i in range(n)]
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'revs.txt'), 'w').write('\n'.join(pick) + '\n')
 for i, r in enumerate(pick):

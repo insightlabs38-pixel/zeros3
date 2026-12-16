@@ -28,6 +28,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime/pprof"
 	"slices"
 	"sort"
 	"strconv"
@@ -680,7 +681,17 @@ func TestF37Repair(t *testing.T) {
 			var repErr error
 			switch arm {
 			case "incumbent", "incumbent-aa": // the A/A pair: same arm twice
+				var prof *os.File
+				if pp := os.Getenv("F37_CPUPROF"); pp != "" { // optional CPU profile of the timed repair
+					if prof, err = os.Create(pp); err == nil {
+						pprof.StartCPUProfile(prof)
+					}
+				}
 				stats, err := st.repairFromPeer(repairConfig{Peer: peer, Workers: c.Workers})
+				if prof != nil {
+					pprof.StopCPUProfile()
+					prof.Close()
+				}
 				repErr = err
 				row["bad"] = stats.BadChunks
 				if sb, err := json.Marshal(stats); err == nil { // fields that only some engine revisions have

@@ -663,3 +663,55 @@ func TestDF120RepairPresenceThenDeep(t *testing.T) {
 		t.Fatalf("mixed: %+v", st)
 	}
 }
+
+// TestDF120RepairBatchCrashCuts: repair publishes each bulk batch of peer chunks behind one barrier (staged
+// files fsynced, renamed, each touched directory fsynced once). The repair process is SIGKILLed at every
+// boundary of that barrier; the store must open, a restarted repair must complete, and every root must read
+// its exact bytes under the full deep verify.
+func TestDF120RepairBatchCrashCuts(t *testing.T) {
+	l := newDF120Lab(t, 48, true)
+	packs := df120Packs(t, l.dir)
+	serve := func(dir string) string {
+		peerDir := t.TempDir()
+		if out, err := exec.Command("cp", "-a", dir+"/.", peerDir).CombinedOutput(); err != nil {
+			t.Fatalf("cp: %v %s", err, out)
+		}
+		p, err := OpenStore(peerDir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { p.Close() })
+		ts := httptest.NewServer(NewServer(p, authHelperCreds, "us-east-1"))
+		t.Cleanup(ts.Close)
+		return ts.URL
+	}
+	peerURL := serve(l.dir)
+	for _, c := range []struct {
+		point string
+		occ   int
+	}{{hookCASBeforeStageSync, 1}, {hookCASAfterStageSync, 1}, {hookCASBeforeRename, 1}, {hookCASAfterFirstRename, 1},
+		{hookCASBeforeDirSync, 1}, {hookCASAfterDirSync, 1}, {hookCASAfterFlush, 1}} {
+		d := l.clone(t)
+		for _, p := range packs {
+			os.Remove(filepath.Join(d, p))
+		}
+		killed, _ := authRunRepair(t, d, peerURL, c.point, c.occ)
+		if !killed {
+			t.Fatalf("%s#%d never reached", c.point, c.occ)
+		}
+		if killed, out := authRunRepair(t, d, peerURL, "", 0); killed || out.Unresolved != 0 || !out.PostRepairOK || out.Err != "" {
+			t.Fatalf("restart after %s#%d: %+v", c.point, c.occ, out)
+		}
+		s, err := OpenStoreShared(d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if bad := l.unreadable(s); bad != 0 {
+			t.Fatalf("after %s#%d: %d of %d roots unreadable", c.point, c.occ, bad, len(l.roots))
+		}
+		if v, err := s.Verify(true); err != nil || !v.OK() {
+			t.Fatalf("after %s#%d: deep verify %v %v", c.point, c.occ, err, v.Issues)
+		}
+		s.Close()
+	}
+}

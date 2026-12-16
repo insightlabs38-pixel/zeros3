@@ -3,7 +3,7 @@
 # The lab files are copied next to zeros3.go under the df120lab tag (never routine discovery).
 # For a baseline tree without DF120 (no manifest repair), the scoped prototype's manifest step is disabled.
 set -e
-here=$(cd "$(dirname "$0")" && pwd)
+here=${LAB:-$(cd "$(dirname "$0")" && pwd)}
 cp "$here/zeros3_df120lab_test.go.txt" "$1/zeros3_df120lab_test.go"
 cp "$here/zeros3_df120rep_test.go.txt" "$1/zeros3_df120rep_test.go"
 if ! grep -q 'func (s \*Store) repairManifestsFromPeer' "$1/zeros3.go"; then

@@ -9,7 +9,7 @@ for seed in $SEEDS; do
   case $((i % 3)) in 1) set -- cand base-aa base;; 2) set -- base-aa base cand;; esac
   for arm in "$@"; do
     bin=$S/lab-base.test; [ "$arm" = cand ] && bin=$S/lab-cand.test
-    F37_REP='{"src":"'$SRC'","work":"'$S'/rep/w","bin":"'$S'/zeros3-cand","damage":"'$DMG'","seed":'$seed',"arms":["incumbent"],"rtt_ms":1,"reader":false,"out":"'$OUT'","label":"'$arm'"}' \
+    F37_REP='{"src":"'$SRC'","work":"'$S'/rep/w","bin":"'$S'/zeros3-cand","damage":"'$DMG'","seed":'$seed',"arms":["incumbent"],"rtt_ms":1,"reader":'${READER:-false}',"out":"'$OUT'","label":"'$arm'"}' \
       $bin -test.run TestF37Repair -test.timeout 0 > /dev/null 2>&1 || echo "run $arm $seed exit $?" >&2
   done
   i=$((i+1))

@@ -1688,7 +1688,11 @@ func (b *casBatch) Abort() {
 
 // casFlushFiles fsyncs the staged files (bounded parallelism) and then
 // publishes them under the barrier.
-func (s *Store) casFlushFiles(files []casStaged) error {
+func (s *Store) casFlushFiles(files []casStaged) error { return s.casFlushFilesWith(files, false) }
+
+// casFlushFilesWith is casFlushFiles; replace publishes over an existing file at a staged digest's path
+// (peer repair of a damaged chunk, DF120) instead of keeping it.
+func (s *Store) casFlushFilesWith(files []casStaged, replace bool) error {
 	fireTestHook(hookCASBeforeStageSync)
 	// Shard directories are independent of the file data: create them and
 	// make their entries durable while the staged files are fsynced, so the
@@ -1722,7 +1726,7 @@ func (s *Store) casFlushFiles(files []casStaged) error {
 		return err
 	}
 	fireTestHook(hookCASAfterStageSync)
-	if err := s.casPublishWith(files, false, dr.made); err != nil {
+	if err := s.casPublishWith(files, replace, dr.made); err != nil {
 		return err
 	}
 	fireTestHook(hookCASAfterFlush)
@@ -67825,15 +67829,42 @@ func (s *Store) repairRound(cfg repairConfig, scopeCtx context.Context, deep boo
 					SHA256: batch[0].SHA256,
 					Length: bulkDescriptorBytes(batch),
 					Do: func(ctx context.Context) error {
-						// A batch that fails (or dies midway) keeps the
-						// chunks it already verified and published; only
-						// the rest are retried one request at a time, so
-						// each still gets its own honest result.
+						// DF120: the batch's verified chunks are staged as they arrive and published with one
+						// barrier (staged files fsynced in parallel, renamed, each touched directory fsynced
+						// once) instead of a file and directory fsync per chunk in stream order; each is then
+						// re-read and re-hashed as before. A batch that fails (or dies midway) publishes the
+						// prefix it verified; whatever is not published is retried one request at a time, so
+						// each digest still gets its own honest result.
 						done := make([]bool, len(batch))
+						var staged []casStaged
+						var at []int
 						_ = fetchBulkChunks(ctx, cfg.Peer, batch, func(i int, data []byte) error {
-							outcomes[first+i], done[i] = repairChunk(findings[first+i], data), true
+							f := findings[first+i]
+							if int64(len(data)) != f.Length {
+								outcomes[first+i], done[i] = fmt.Errorf("peer chunk length %d does not match the expected length %d", len(data), f.Length), true
+								return nil
+							}
+							sum, herr := decodeHexSHA256(f.SHA256)
+							if herr != nil {
+								outcomes[first+i], done[i] = herr, true
+								return nil
+							}
+							tmp, serr := s.casStage(data)
+							if serr != nil {
+								return serr // the rest go one at a time
+							}
+							staged = append(staged, casStaged{sum: sum, tmp: tmp})
+							at = append(at, i)
 							return nil
 						}, nil)
+						if len(staged) > 0 && s.casFlushFilesWith(staged, true) == nil {
+							for j, i := range at {
+								if _, rerr := s.casRead(staged[j].sum); rerr != nil {
+									outcomes[first+i] = fmt.Errorf("post-publication re-read/re-hash failed: %w", rerr)
+								}
+								done[i] = true
+							}
+						}
 						for i := range batch {
 							if !done[i] {
 								outcomes[first+i] = repairOne(ctx, findings[first+i])
