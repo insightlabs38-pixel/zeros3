@@ -1,0 +1,47 @@
+=== RUN   TestMA4292ListManifestPage
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=dense cache=cold round=0 arm=0 n=1 keys=512 acquires=512 cpu_ns=6044000 wall_ns=6023759 alloc=559240
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=dense cache=cold round=0 arm=1 n=1 keys=512 acquires=1 cpu_ns=6820000 wall_ns=6365836 alloc=559184
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=dense cache=cold round=0 arm=2 n=1 keys=512 acquires=512 cpu_ns=6174000 wall_ns=5857029 alloc=502064
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=dense cache=cold round=0 arm=3 n=1 keys=512 acquires=1 cpu_ns=5750000 wall_ns=5735309 alloc=501456
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=spread cache=cold round=0 arm=0 n=1 keys=512 acquires=512 cpu_ns=7949000 wall_ns=6892551 alloc=587624
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=spread cache=cold round=0 arm=1 n=1 keys=512 acquires=512 cpu_ns=6345000 wall_ns=6336501 alloc=587736
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=spread cache=cold round=0 arm=2 n=1 keys=512 acquires=512 cpu_ns=6601000 wall_ns=6395340 alloc=530184
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=spread cache=cold round=0 arm=3 n=1 keys=512 acquires=512 cpu_ns=6411000 wall_ns=6388039 alloc=530280
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=small cache=cold round=0 arm=0 n=1 keys=8 acquires=8 cpu_ns=231000 wall_ns=225430 alloc=20112
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=small cache=cold round=0 arm=1 n=1 keys=8 acquires=1 cpu_ns=227000 wall_ns=222325 alloc=20112
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=small cache=cold round=0 arm=2 n=1 keys=8 acquires=8 cpu_ns=228000 wall_ns=223738 alloc=19760
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=small cache=cold round=0 arm=3 n=1 keys=8 acquires=1 cpu_ns=213000 wall_ns=208855 alloc=20128
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=delimiter cache=cold round=0 arm=0 n=1 keys=0 acquires=0 cpu_ns=143000 wall_ns=138659 alloc=14592
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=delimiter cache=cold round=0 arm=1 n=1 keys=0 acquires=0 cpu_ns=152000 wall_ns=148564 alloc=13952
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=delimiter cache=cold round=0 arm=2 n=1 keys=0 acquires=0 cpu_ns=150000 wall_ns=145520 alloc=13952
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=delimiter cache=cold round=0 arm=3 n=1 keys=0 acquires=0 cpu_ns=232000 wall_ns=227563 alloc=14320
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=empty cache=cold round=0 arm=0 n=1 keys=0 acquires=0 cpu_ns=413000 wall_ns=224108 alloc=11616
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=empty cache=cold round=0 arm=1 n=1 keys=0 acquires=0 cpu_ns=146000 wall_ns=142776 alloc=11888
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=empty cache=cold round=0 arm=2 n=1 keys=0 acquires=0 cpu_ns=256000 wall_ns=126190 alloc=11248
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=empty cache=cold round=0 arm=3 n=1 keys=0 acquires=0 cpu_ns=227000 wall_ns=221043 alloc=11248
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=dense cache=some-hit round=0 arm=0 n=1 keys=512 acquires=488 cpu_ns=5845000 wall_ns=5832061 alloc=549776
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=dense cache=some-hit round=0 arm=1 n=1 keys=512 acquires=1 cpu_ns=5467000 wall_ns=5430294 alloc=550464
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=dense cache=some-hit round=0 arm=2 n=1 keys=512 acquires=488 cpu_ns=5862000 wall_ns=5853532 alloc=495696
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=dense cache=some-hit round=0 arm=3 n=1 keys=512 acquires=1 cpu_ns=7091000 wall_ns=5944811 alloc=496032
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=spread cache=some-hit round=0 arm=0 n=1 keys=512 acquires=488 cpu_ns=5999000 wall_ns=5984250 alloc=579448
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=spread cache=some-hit round=0 arm=1 n=1 keys=512 acquires=488 cpu_ns=12167000 wall_ns=12119558 alloc=578600
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=spread cache=some-hit round=0 arm=2 n=1 keys=512 acquires=488 cpu_ns=11595000 wall_ns=8740860 alloc=524056
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=spread cache=some-hit round=0 arm=3 n=1 keys=512 acquires=488 cpu_ns=6846000 wall_ns=6770998 alloc=524856
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=small cache=some-hit round=0 arm=0 n=1 keys=8 acquires=0 cpu_ns=210000 wall_ns=193031 alloc=17976
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=small cache=some-hit round=0 arm=1 n=1 keys=8 acquires=0 cpu_ns=186000 wall_ns=180172 alloc=17608
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=small cache=some-hit round=0 arm=2 n=1 keys=8 acquires=0 cpu_ns=189000 wall_ns=182415 alloc=17976
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=small cache=some-hit round=0 arm=3 n=1 keys=8 acquires=0 cpu_ns=184000 wall_ns=177237 alloc=17608
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=delimiter cache=some-hit round=0 arm=0 n=1 keys=0 acquires=0 cpu_ns=183000 wall_ns=174193 alloc=14512
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=delimiter cache=some-hit round=0 arm=1 n=1 keys=0 acquires=0 cpu_ns=183000 wall_ns=177017 alloc=14320
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=delimiter cache=some-hit round=0 arm=2 n=1 keys=0 acquires=0 cpu_ns=171000 wall_ns=165499 alloc=14320
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=delimiter cache=some-hit round=0 arm=3 n=1 keys=0 acquires=0 cpu_ns=180000 wall_ns=174083 alloc=14288
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=empty cache=some-hit round=0 arm=0 n=1 keys=0 acquires=0 cpu_ns=154000 wall_ns=144758 alloc=10928
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=empty cache=some-hit round=0 arm=1 n=1 keys=0 acquires=0 cpu_ns=178000 wall_ns=171299 alloc=10928
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=empty cache=some-hit round=0 arm=2 n=1 keys=0 acquires=0 cpu_ns=180000 wall_ns=173692 alloc=11888
+    zeros3_ma4292_list_test.go:149: MA4292 listing placement=empty cache=some-hit round=0 arm=3 n=1 keys=0 acquires=0 cpu_ns=272000 wall_ns=266432 alloc=11248
+    zeros3_ma4292_list_test.go:154: MA4292 exact lists and released manifest resources packs=13
+--- PASS: TestMA4292ListManifestPage (0.34s)
+=== RUN   TestP2_ListingUsesCachedManifestsWithoutFillingTheCache
+--- PASS: TestP2_ListingUsesCachedManifestsWithoutFillingTheCache (0.01s)
+PASS
+ok  	zeros3	1.384s
