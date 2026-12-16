@@ -37,10 +37,18 @@ audit patches mechanically.
 | Status | Evidence and practical decision |
 |---|---|
 | Clean low-memory sampler | [MA4310](ma4310/README.md) is one clean bounded scratch artifact, both Linux builds and reverse. [MA4306](ma4306/README.md) is the measured counterpart: about 30% fewer allocated bytes in dry-run and 6% in full Repack, same ext4 reclaim and signed reads; no speed claim. |
-| Did not transfer to actual layouts | [MA4312](ma4312/README.md) found 26–34% lower signed local CPU when manifests were dense or interleaved, at higher stored bytes; [MA4314](ma4314/README.md) reduced unsuccessful search work but missed interior portions. [MA4318](ma4318/README.md) attempted both on true curl/nginx bytes and pack layouts and emitted zero batches. Keep both off by default. |
+| Did not transfer to actual layouts | [MA4312](ma4312/README.md) found 26–34% lower signed local CPU when manifests were dense or interleaved, at higher stored bytes; [MA4314](ma4314/README.md) reduced unsuccessful search work but missed interior portions. [MA4318](ma4318/README.md) attempted both on true curl/nginx bytes and pack layouts and emitted zero batches. [MA4326](ma4326/README.md) pinned the cause to record gaps despite 100% eligible primaries. Keep both off by default. |
 | Namespace, separate from manifest I/O | [MA4320](ma4320/README.md) shows about 10% less allocation in two checkpoint seek shapes, mixed timings, and exact continuation. [MA4332](ma4332/PLAN.md) is the standalone qualification, not yet a port artifact. |
-| Narrow URL encoding lead | [MA4316](ma4316/README.md) measured long-key runs independently from capacity sizing. [MA4322](ma4322/README.md) rejects unchecked sample-based reserve; exact counting helped dense pages but missed all unsampled expansion. [MA4336](ma4336/PLAN.md) tests deferred exact sizing. [LR1044](lr1044/README.md) establishes scope: no keys at the conservative length cutoff in either archive. |
-| Independent source replication follow-up | [MA4334](ma4334/PLAN.md) keeps stable classification but reduces scratch; [MA4338](ma4338/PLAN.md) prices a source LIST projection while keeping signed requests and listed size. Neither is a validated port. |
+| Narrow URL encoding lead | [MA4316](ma4316/README.md) measured long-key runs independently from capacity sizing. [MA4322](ma4322/README.md) rejects unchecked sample-based reserve; exact counting helped dense pages but missed all unsampled expansion. [MA4336](ma4336/README.md) deferred exact sizing solves the reverse sample, 44% less allocation there; [MA4352](ma4352/PLAN.md) is clean qualification. [MA4328](ma4328/README.md) is the clean run-encoding artifact only. [LR1044](lr1044/README.md) has no 64B names in two archives; [LR1048](lr1048/README.md) observes 5,593 in CMake; no shared prevalence is assumed. |
+| Independent source replication follow-up | [MA4334](ma4334/README.md) changes capacity exactly but lower whole-path savings are modest; [MA4340](ma4340/README.md) verifies isolated shared-arena retention. [MA4338](ma4338/README.md) saves 10% of signed source discovery allocation without a CPU claim; [MA4354](ma4354/PLAN.md) is its standalone port qualification. [MA4350](ma4350/PLAN.md) and [MA4358](ma4358/PLAN.md) exercise separate planning/acknowledgment factors. |
+| Directory discovery is a separate client factor | [MA4342](ma4342/README.md) saves 32% warm discovery CPU on this tree. [MA4356](ma4356/PLAN.md) is the clean prefix-only trial. [MA4348](ma4348/PLAN.md) evaluates descriptor retention before a stronger traversal change. |
+
+Replication arrays and source projection share planner types; do
+not stack experimental patches there. Similarly URL span copying
+and deferred size reservation must be recomposed and qualified if
+adopted together, with one fresh producer stamp and modern
+range, pagination and contention controls. These are independent
+hypotheses, not additive measured savings.
 
 Full item-by-item navigation: [audit handoff](DF110111-AUDIT-HANDOFF.md).
 Statuses above describe branch evidence, not release integration.
