@@ -19,7 +19,7 @@ def query_digest(db):
         h.update(v)
     return h.hexdigest()
 
-def produce(tmp,page,shape):
+def produce(tmp,page,shape,on_commit=None):
     src=tmp/"source.db"
     with sqlite3.connect(src) as db:
         db.execute(f"PRAGMA page_size={page}")
@@ -47,6 +47,8 @@ def produce(tmp,page,shape):
                     db.execute("DELETE FROM sample WHERE k=?",(idx,))
                     db.execute("INSERT INTO sample VALUES(?,?,?)",(idx,i,rr.randbytes(150+rr.randrange(360))))
             db.commit()
+            if on_commit is not None and (i+1)%28==0:
+                on_commit(i+1,(tmp/"source.db-wal").read_bytes())
         base=src.read_bytes()
         wal=(tmp/"source.db-wal").read_bytes()
         result=query_digest(db)

@@ -1,0 +1,618 @@
+[
+  {
+    "page": 4096,
+    "shape": "toggle",
+    "stats": [
+      {
+        "mode": "joined-tight",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 168952,
+            "standalone": 35240,
+            "shared": 0,
+            "resident": 35240,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 168952,
+            "standalone": 26073,
+            "shared": 0,
+            "resident": 61313,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 168952,
+            "standalone": 26113,
+            "shared": 0,
+            "resident": 87426,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 168952,
+            "standalone": 26056,
+            "shared": 0,
+            "resident": 113482,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          }
+        ]
+      },
+      {
+        "mode": "split-tight",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 168952,
+            "standalone": 35231,
+            "shared": 0,
+            "resident": 35231,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 168952,
+            "standalone": 25981,
+            "shared": 0,
+            "resident": 61212,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 168952,
+            "standalone": 26011,
+            "shared": 15865,
+            "resident": 71358,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 168952,
+            "standalone": 25964,
+            "shared": 15865,
+            "resident": 81457,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          }
+        ]
+      },
+      {
+        "mode": "joined-wide",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 168952,
+            "standalone": 42898,
+            "shared": 0,
+            "resident": 42898,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 168952,
+            "standalone": 34754,
+            "shared": 0,
+            "resident": 77652,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 168952,
+            "standalone": 34780,
+            "shared": 0,
+            "resident": 112432,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 168952,
+            "standalone": 34735,
+            "shared": 0,
+            "resident": 147167,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          }
+        ]
+      },
+      {
+        "mode": "split-wide",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 168952,
+            "standalone": 42857,
+            "shared": 0,
+            "resident": 42857,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 168952,
+            "standalone": 34657,
+            "shared": 0,
+            "resident": 77514,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 168952,
+            "standalone": 34671,
+            "shared": 20494,
+            "resident": 91691,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 168952,
+            "standalone": 34634,
+            "shared": 20494,
+            "resident": 105831,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "page": 4096,
+    "shape": "drift",
+    "stats": [
+      {
+        "mode": "joined-tight",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 168952,
+            "standalone": 55372,
+            "shared": 0,
+            "resident": 55372,
+            "query_sha256": "b2205c908f53ec7ad2e6338d98c146863274e500f7b3b3164d315edf4686e12d"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 168952,
+            "standalone": 54589,
+            "shared": 0,
+            "resident": 109961,
+            "query_sha256": "1367ac1f59cb812ef406021f8c5bc27850b5be5c979a95f449a62ddc2706a6b3"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 168952,
+            "standalone": 54590,
+            "shared": 0,
+            "resident": 164551,
+            "query_sha256": "9fe87960b51c3666ef39ef7c209926199dfdb20eaa2256a3dd4fb43b4dbff952"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 168952,
+            "standalone": 54590,
+            "shared": 0,
+            "resident": 219141,
+            "query_sha256": "6dc6c83c5917b08955b52a54ce4f896cbbce833a2f7d9e43c1567d1ef8787bf9"
+          }
+        ]
+      },
+      {
+        "mode": "split-tight",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 168952,
+            "standalone": 55329,
+            "shared": 0,
+            "resident": 55329,
+            "query_sha256": "b2205c908f53ec7ad2e6338d98c146863274e500f7b3b3164d315edf4686e12d"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 168952,
+            "standalone": 54477,
+            "shared": 0,
+            "resident": 109806,
+            "query_sha256": "1367ac1f59cb812ef406021f8c5bc27850b5be5c979a95f449a62ddc2706a6b3"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 168952,
+            "standalone": 54478,
+            "shared": 0,
+            "resident": 164284,
+            "query_sha256": "9fe87960b51c3666ef39ef7c209926199dfdb20eaa2256a3dd4fb43b4dbff952"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 168952,
+            "standalone": 54480,
+            "shared": 0,
+            "resident": 218764,
+            "query_sha256": "6dc6c83c5917b08955b52a54ce4f896cbbce833a2f7d9e43c1567d1ef8787bf9"
+          }
+        ]
+      },
+      {
+        "mode": "joined-wide",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 168952,
+            "standalone": 61691,
+            "shared": 0,
+            "resident": 61691,
+            "query_sha256": "b2205c908f53ec7ad2e6338d98c146863274e500f7b3b3164d315edf4686e12d"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 168952,
+            "standalone": 60949,
+            "shared": 0,
+            "resident": 122640,
+            "query_sha256": "1367ac1f59cb812ef406021f8c5bc27850b5be5c979a95f449a62ddc2706a6b3"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 168952,
+            "standalone": 60951,
+            "shared": 0,
+            "resident": 183591,
+            "query_sha256": "9fe87960b51c3666ef39ef7c209926199dfdb20eaa2256a3dd4fb43b4dbff952"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 168952,
+            "standalone": 60957,
+            "shared": 0,
+            "resident": 244548,
+            "query_sha256": "6dc6c83c5917b08955b52a54ce4f896cbbce833a2f7d9e43c1567d1ef8787bf9"
+          }
+        ]
+      },
+      {
+        "mode": "split-wide",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 168952,
+            "standalone": 61639,
+            "shared": 0,
+            "resident": 61639,
+            "query_sha256": "b2205c908f53ec7ad2e6338d98c146863274e500f7b3b3164d315edf4686e12d"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 168952,
+            "standalone": 60826,
+            "shared": 0,
+            "resident": 122465,
+            "query_sha256": "1367ac1f59cb812ef406021f8c5bc27850b5be5c979a95f449a62ddc2706a6b3"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 168952,
+            "standalone": 60832,
+            "shared": 0,
+            "resident": 183297,
+            "query_sha256": "9fe87960b51c3666ef39ef7c209926199dfdb20eaa2256a3dd4fb43b4dbff952"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 168952,
+            "standalone": 60839,
+            "shared": 0,
+            "resident": 244136,
+            "query_sha256": "6dc6c83c5917b08955b52a54ce4f896cbbce833a2f7d9e43c1567d1ef8787bf9"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "shape": "toggle",
+    "stats": [
+      {
+        "mode": "joined-tight",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 525088,
+            "standalone": 210391,
+            "shared": 0,
+            "resident": 210391,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 525088,
+            "standalone": 209443,
+            "shared": 0,
+            "resident": 419834,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 525088,
+            "standalone": 209570,
+            "shared": 0,
+            "resident": 629404,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 525088,
+            "standalone": 209462,
+            "shared": 0,
+            "resident": 838866,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          }
+        ]
+      },
+      {
+        "mode": "split-tight",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 525088,
+            "standalone": 210203,
+            "shared": 0,
+            "resident": 210203,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 525088,
+            "standalone": 209156,
+            "shared": 0,
+            "resident": 419359,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 525088,
+            "standalone": 209271,
+            "shared": 0,
+            "resident": 628630,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 525088,
+            "standalone": 209133,
+            "shared": 0,
+            "resident": 837763,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          }
+        ]
+      },
+      {
+        "mode": "joined-wide",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 525088,
+            "standalone": 164971,
+            "shared": 0,
+            "resident": 164971,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 525088,
+            "standalone": 163807,
+            "shared": 0,
+            "resident": 328778,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 525088,
+            "standalone": 164007,
+            "shared": 0,
+            "resident": 492785,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 525088,
+            "standalone": 163803,
+            "shared": 0,
+            "resident": 656588,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          }
+        ]
+      },
+      {
+        "mode": "split-wide",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 525088,
+            "standalone": 164835,
+            "shared": 0,
+            "resident": 164835,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 525088,
+            "standalone": 163530,
+            "shared": 0,
+            "resident": 328365,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 525088,
+            "standalone": 163725,
+            "shared": 0,
+            "resident": 492090,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 525088,
+            "standalone": 163495,
+            "shared": 0,
+            "resident": 655585,
+            "query_sha256": "a60e289f60ab7eecd4509e2e1b52c56313c0953033116bd6a90c213b2d23fd04"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "shape": "drift",
+    "stats": [
+      {
+        "mode": "joined-tight",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 525088,
+            "standalone": 211014,
+            "shared": 0,
+            "resident": 211014,
+            "query_sha256": "b2205c908f53ec7ad2e6338d98c146863274e500f7b3b3164d315edf4686e12d"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 525088,
+            "standalone": 210213,
+            "shared": 0,
+            "resident": 421227,
+            "query_sha256": "1367ac1f59cb812ef406021f8c5bc27850b5be5c979a95f449a62ddc2706a6b3"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 525088,
+            "standalone": 210198,
+            "shared": 0,
+            "resident": 631425,
+            "query_sha256": "9fe87960b51c3666ef39ef7c209926199dfdb20eaa2256a3dd4fb43b4dbff952"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 525088,
+            "standalone": 210191,
+            "shared": 0,
+            "resident": 841616,
+            "query_sha256": "6dc6c83c5917b08955b52a54ce4f896cbbce833a2f7d9e43c1567d1ef8787bf9"
+          }
+        ]
+      },
+      {
+        "mode": "split-tight",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 525088,
+            "standalone": 210824,
+            "shared": 0,
+            "resident": 210824,
+            "query_sha256": "b2205c908f53ec7ad2e6338d98c146863274e500f7b3b3164d315edf4686e12d"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 525088,
+            "standalone": 209891,
+            "shared": 0,
+            "resident": 420715,
+            "query_sha256": "1367ac1f59cb812ef406021f8c5bc27850b5be5c979a95f449a62ddc2706a6b3"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 525088,
+            "standalone": 209871,
+            "shared": 0,
+            "resident": 630586,
+            "query_sha256": "9fe87960b51c3666ef39ef7c209926199dfdb20eaa2256a3dd4fb43b4dbff952"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 525088,
+            "standalone": 209870,
+            "shared": 0,
+            "resident": 840456,
+            "query_sha256": "6dc6c83c5917b08955b52a54ce4f896cbbce833a2f7d9e43c1567d1ef8787bf9"
+          }
+        ]
+      },
+      {
+        "mode": "joined-wide",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 525088,
+            "standalone": 166882,
+            "shared": 0,
+            "resident": 166882,
+            "query_sha256": "b2205c908f53ec7ad2e6338d98c146863274e500f7b3b3164d315edf4686e12d"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 525088,
+            "standalone": 165835,
+            "shared": 0,
+            "resident": 332717,
+            "query_sha256": "1367ac1f59cb812ef406021f8c5bc27850b5be5c979a95f449a62ddc2706a6b3"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 525088,
+            "standalone": 165835,
+            "shared": 0,
+            "resident": 498552,
+            "query_sha256": "9fe87960b51c3666ef39ef7c209926199dfdb20eaa2256a3dd4fb43b4dbff952"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 525088,
+            "standalone": 165848,
+            "shared": 0,
+            "resident": 664400,
+            "query_sha256": "6dc6c83c5917b08955b52a54ce4f896cbbce833a2f7d9e43c1567d1ef8787bf9"
+          }
+        ]
+      },
+      {
+        "mode": "split-wide",
+        "epochs": [
+          {
+            "n": 0,
+            "wal_bytes": 525088,
+            "standalone": 166759,
+            "shared": 0,
+            "resident": 166759,
+            "query_sha256": "b2205c908f53ec7ad2e6338d98c146863274e500f7b3b3164d315edf4686e12d"
+          },
+          {
+            "n": 1,
+            "wal_bytes": 525088,
+            "standalone": 165550,
+            "shared": 0,
+            "resident": 332309,
+            "query_sha256": "1367ac1f59cb812ef406021f8c5bc27850b5be5c979a95f449a62ddc2706a6b3"
+          },
+          {
+            "n": 2,
+            "wal_bytes": 525088,
+            "standalone": 165538,
+            "shared": 0,
+            "resident": 497847,
+            "query_sha256": "9fe87960b51c3666ef39ef7c209926199dfdb20eaa2256a3dd4fb43b4dbff952"
+          },
+          {
+            "n": 3,
+            "wal_bytes": 525088,
+            "standalone": 165556,
+            "shared": 0,
+            "resident": 663403,
+            "query_sha256": "6dc6c83c5917b08955b52a54ce4f896cbbce833a2f7d9e43c1567d1ef8787bf9"
+          }
+        ]
+      }
+    ]
+  }
+]

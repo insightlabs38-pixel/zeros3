@@ -1,0 +1,152 @@
+[
+  {
+    "shape": "tensor-history",
+    "heap": "native",
+    "ordinary": [
+      {
+        "arm": 0,
+        "median_ns": 1551732604.0,
+        "median_allocated": 1017968820.0,
+        "median_gc": 26.0,
+        "median_pause_ns": 5888626.0,
+        "planned_bytes": 2845201.0,
+        "paired_elapsed_wins": 0
+      },
+      {
+        "arm": 3,
+        "median_ns": 1428020289.5,
+        "median_allocated": 910206444.0,
+        "median_gc": 24.5,
+        "median_pause_ns": 3566768.0,
+        "planned_bytes": 2845201.0,
+        "paired_elapsed_wins": 2
+      }
+    ],
+    "race_behavior": "exact; timing excluded"
+  },
+  {
+    "shape": "tensor-history",
+    "heap": "96MiB",
+    "ordinary": [
+      {
+        "arm": 0,
+        "median_ns": 1684062652.0,
+        "median_allocated": 1022730844.0,
+        "median_gc": 52.0,
+        "median_pause_ns": 7418018.5,
+        "planned_bytes": 2845201.0,
+        "paired_elapsed_wins": 0
+      },
+      {
+        "arm": 3,
+        "median_ns": 1404213138.0,
+        "median_allocated": 917398828.0,
+        "median_gc": 47.0,
+        "median_pause_ns": 6844192.5,
+        "planned_bytes": 2845201.0,
+        "paired_elapsed_wins": 3
+      }
+    ],
+    "race_behavior": "exact; timing excluded"
+  },
+  {
+    "shape": "tensor-history",
+    "heap": "192MiB",
+    "ordinary": [
+      {
+        "arm": 0,
+        "median_ns": 1498263161.5,
+        "median_allocated": 1013877144.0,
+        "median_gc": 26.5,
+        "median_pause_ns": 4444183.5,
+        "planned_bytes": 2845201.0,
+        "paired_elapsed_wins": 0
+      },
+      {
+        "arm": 3,
+        "median_ns": 1362196681.5,
+        "median_allocated": 906259360.0,
+        "median_gc": 24.0,
+        "median_pause_ns": 2705893.5,
+        "planned_bytes": 2845201.0,
+        "paired_elapsed_wins": 3
+      }
+    ],
+    "race_behavior": "exact; timing excluded"
+  },
+  {
+    "shape": "mixed-record-history",
+    "heap": "native",
+    "ordinary": [
+      {
+        "arm": 0,
+        "median_ns": 381326403.0,
+        "median_allocated": 145927356.0,
+        "median_gc": 8.5,
+        "median_pause_ns": 742877.0,
+        "planned_bytes": 6728448.0,
+        "paired_elapsed_wins": 0
+      },
+      {
+        "arm": 3,
+        "median_ns": 364363847.0,
+        "median_allocated": 143947856.0,
+        "median_gc": 8.0,
+        "median_pause_ns": 916057.0,
+        "planned_bytes": 6728448.0,
+        "paired_elapsed_wins": 3
+      }
+    ],
+    "race_behavior": "exact; timing excluded"
+  },
+  {
+    "shape": "mixed-record-history",
+    "heap": "96MiB",
+    "ordinary": [
+      {
+        "arm": 0,
+        "median_ns": 330568673.5,
+        "median_allocated": 145646028.0,
+        "median_gc": 9.5,
+        "median_pause_ns": 795083.0,
+        "planned_bytes": 6728448.0,
+        "paired_elapsed_wins": 0
+      },
+      {
+        "arm": 3,
+        "median_ns": 332626481.0,
+        "median_allocated": 146456480.0,
+        "median_gc": 9.0,
+        "median_pause_ns": 764573.0,
+        "planned_bytes": 6728448.0,
+        "paired_elapsed_wins": 2
+      }
+    ],
+    "race_behavior": "exact; timing excluded"
+  },
+  {
+    "shape": "mixed-record-history",
+    "heap": "192MiB",
+    "ordinary": [
+      {
+        "arm": 0,
+        "median_ns": 363062416.0,
+        "median_allocated": 145320248.0,
+        "median_gc": 8.0,
+        "median_pause_ns": 836186.5,
+        "planned_bytes": 6728448.0,
+        "paired_elapsed_wins": 0
+      },
+      {
+        "arm": 3,
+        "median_ns": 338640178.0,
+        "median_allocated": 146916564.0,
+        "median_gc": 8.0,
+        "median_pause_ns": 636015.5,
+        "planned_bytes": 6728448.0,
+        "paired_elapsed_wins": 3
+      }
+    ],
+    "race_behavior": "exact; timing excluded"
+  }
+]

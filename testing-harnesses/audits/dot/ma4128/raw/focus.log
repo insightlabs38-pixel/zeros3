@@ -1,0 +1,58 @@
+=== RUN   TestMA4128FramePlanner
+=== RUN   TestMA4128FramePlanner/tensor-history
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=native round=0 arm=0 ns=1552736466 alloc=1016061920 gc=27 pause_ns=9878785 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=native round=0 arm=3 ns=1706188892 alloc=908057536 gc=25 pause_ns=7364947 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=native round=1 arm=3 ns=1288258946 alloc=910058192 gc=24 pause_ns=2630815 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=native round=1 arm=0 ns=1550728742 alloc=1021856312 gc=26 pause_ns=6161293 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=native round=2 arm=0 ns=1572234720 alloc=1019875720 gc=26 pause_ns=5615959 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=native round=2 arm=3 ns=1275899650 alloc=910354696 gc=24 pause_ns=2937694 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=native round=3 arm=3 ns=1567781633 alloc=919925976 gc=26 pause_ns=4195842 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=native round=3 arm=0 ns=1446632651 alloc=1015947896 gc=26 pause_ns=4275642 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=96MiB round=0 arm=3 ns=1389949757 alloc=914675144 gc=50 pause_ns=5259092 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=96MiB round=0 arm=0 ns=1675869931 alloc=1024967688 gc=52 pause_ns=9910413 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=96MiB round=1 arm=0 ns=1815477447 alloc=1020507016 gc=52 pause_ns=7060708 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=96MiB round=1 arm=3 ns=1399509807 alloc=919401456 gc=47 pause_ns=4625966 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=96MiB round=2 arm=3 ns=1683118946 alloc=922603848 gc=47 pause_ns=8429293 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=96MiB round=2 arm=0 ns=1607447132 alloc=1024954672 gc=53 pause_ns=5866821 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=96MiB round=3 arm=0 ns=1692255373 alloc=1017465096 gc=52 pause_ns=7775329 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=96MiB round=3 arm=3 ns=1408916469 alloc=915396200 gc=47 pause_ns=8928393 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=192MiB round=0 arm=0 ns=1587019473 alloc=1013900760 gc=26 pause_ns=5506075 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=192MiB round=0 arm=3 ns=1547160773 alloc=904636160 gc=24 pause_ns=3417817 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=192MiB round=1 arm=3 ns=1292000739 alloc=902390952 gc=24 pause_ns=2379773 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=192MiB round=1 arm=0 ns=1409506850 alloc=1012099976 gc=26 pause_ns=3166119 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=192MiB round=2 arm=0 ns=1648734755 alloc=1013853528 gc=27 pause_ns=5501889 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=192MiB round=2 arm=3 ns=1329943901 alloc=907882560 gc=24 pause_ns=2769230 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=192MiB round=3 arm=3 ns=1394449462 alloc=912499312 gc=24 pause_ns=2642557 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=192MiB round=3 arm=0 ns=1360984903 alloc=1017439416 gc=28 pause_ns=3386478 plan=2845201
+    audit_history_prune_typed_test.go:128: MA4128 exact: tensor-history
+=== RUN   TestMA4128FramePlanner/mixed-record-history
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=native round=0 arm=0 ns=407248764 alloc=145945128 gc=9 pause_ns=723821 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=native round=0 arm=3 ns=374924777 alloc=147018192 gc=9 pause_ns=926357 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=native round=1 arm=3 ns=330035449 alloc=144607936 gc=8 pause_ns=790463 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=native round=1 arm=0 ns=364009279 alloc=144573944 gc=8 pause_ns=947542 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=native round=2 arm=0 ns=397193444 alloc=145909584 gc=9 pause_ns=720217 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=native round=2 arm=3 ns=362512076 alloc=143287776 gc=8 pause_ns=1180614 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=native round=3 arm=3 ns=366215618 alloc=143255304 gc=8 pause_ns=905757 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=native round=3 arm=0 ns=365459362 alloc=146985712 gc=8 pause_ns=761933 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=96MiB round=0 arm=3 ns=331885897 alloc=145918480 gc=9 pause_ns=638185 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=96MiB round=0 arm=0 ns=326622880 alloc=147385968 gc=10 pause_ns=783731 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=96MiB round=1 arm=0 ns=405594314 alloc=146717864 gc=10 pause_ns=1064196 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=96MiB round=1 arm=3 ns=352516791 alloc=146994480 gc=9 pause_ns=795649 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=96MiB round=2 arm=3 ns=333367065 alloc=144877296 gc=9 pause_ns=733497 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=96MiB round=2 arm=0 ns=334514467 alloc=143254160 gc=9 pause_ns=682240 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=96MiB round=3 arm=0 ns=322474632 alloc=144574192 gc=9 pause_ns=806435 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=96MiB round=3 arm=3 ns=327566083 alloc=148964512 gc=9 pause_ns=842053 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=192MiB round=0 arm=0 ns=423352654 alloc=144644832 gc=8 pause_ns=832327 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=192MiB round=0 arm=3 ns=327306236 alloc=148069848 gc=8 pause_ns=608019 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=192MiB round=1 arm=3 ns=325202938 alloc=143263176 gc=8 pause_ns=664012 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=192MiB round=1 arm=0 ns=362369962 alloc=145953608 gc=8 pause_ns=840046 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=192MiB round=2 arm=0 ns=363754870 alloc=144686888 gc=8 pause_ns=929140 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=192MiB round=2 arm=3 ns=560423662 alloc=145763280 gc=8 pause_ns=2151577 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=192MiB round=3 arm=3 ns=349974120 alloc=148921352 gc=8 pause_ns=596829 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=192MiB round=3 arm=0 ns=361210333 alloc=146985792 gc=8 pause_ns=517540 plan=6728448
+    audit_history_prune_typed_test.go:128: MA4128 exact: mixed-record-history
+--- PASS: TestMA4128FramePlanner (45.30s)
+    --- PASS: TestMA4128FramePlanner/tensor-history (36.37s)
+    --- PASS: TestMA4128FramePlanner/mixed-record-history (8.93s)
+PASS
+ok  	zeros3	45.318s

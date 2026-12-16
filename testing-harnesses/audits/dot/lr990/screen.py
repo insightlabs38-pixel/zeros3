@@ -119,15 +119,16 @@ def write_and_read(tmp,frames,page,mode,wal):
     return dict(mode=mode,logical=st.st_size,ext4_blocks=st.st_blocks*512,groups=k,
                 control_and_directory=p0[0],isolated_64_bytes=cost,latest_batch_bytes=latest)
 
-dst=root/"lr990"
-rows=[]
-for page in (4096,16384):
-    for shape in ("hot","scattered","append","recycle"):
-        with tempfile.TemporaryDirectory(prefix="actual-ext4.",dir=dst) as d:
-            tmp=Path(d)
-            _,wal,query=base.produce(tmp,page,shape)
-            frames=base.parse(wal,page)
-            sizes=[write_and_read(tmp,frames,page,w,wal) for w in ("chronological","page-major","page-major-isolate-latest")]
-            rows.append(dict(page=page,workload=shape,wal_bytes=len(wal),frames=len(frames),query_sha256=query,arms=sizes))
-assert len(rows)==8
-print(json.dumps(rows,indent=2))
+if __name__=="__main__":
+    dst=root/"lr990"
+    rows=[]
+    for page in (4096,16384):
+        for shape in ("hot","scattered","append","recycle"):
+            with tempfile.TemporaryDirectory(prefix="actual-ext4.",dir=dst) as d:
+                tmp=Path(d)
+                _,wal,query=base.produce(tmp,page,shape)
+                frames=base.parse(wal,page)
+                sizes=[write_and_read(tmp,frames,page,w,wal) for w in ("chronological","page-major","page-major-isolate-latest")]
+                rows.append(dict(page=page,workload=shape,wal_bytes=len(wal),frames=len(frames),query_sha256=query,arms=sizes))
+    assert len(rows)==8
+    print(json.dumps(rows,indent=2))

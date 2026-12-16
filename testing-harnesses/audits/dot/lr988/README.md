@@ -3,8 +3,8 @@
 Generate the same eight SQLite-produced WAL panels as
 [LR986](../lr986/README.md). Independently DEFLATE 64/256 KiB bounded
 groups in chronological or page-major physical order. Preserve all
-frame headers and original logical order with an explicit compressed
-source group/slot pairing; directory bytes are charged, and every
+frame headers and original logical order with an explicit
+compressed-group/slot directory; directory bytes are charged, and every
 complete reconstruction matches the original WAL. No persistent table
 implementation, random-offset index, physical blocks or device latency.
 

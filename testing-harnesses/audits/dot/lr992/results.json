@@ -1,0 +1,1538 @@
+[
+  {
+    "page": 4096,
+    "workload": "hot",
+    "query_sha256": "2a25010e4b7dc9e843fa10d539cad381b5c9d9c81f4a797cd0b940f43f8a2299",
+    "output": [
+      {
+        "mode": "raw-zlib-64",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 55523,
+            "shared_extent_bytes": 0,
+            "standalone": 55575,
+            "total_live_set": 55575,
+            "root_metadata": 52
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 61226,
+            "shared_extent_bytes": 49658,
+            "standalone": 110952,
+            "total_live_set": 116869,
+            "root_metadata": 68
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 70201,
+            "shared_extent_bytes": 98801,
+            "standalone": 169086,
+            "total_live_set": 187154,
+            "root_metadata": 84
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 73031,
+            "shared_extent_bytes": 151620,
+            "standalone": 224751,
+            "total_live_set": 260285,
+            "root_metadata": 100
+          }
+        ]
+      },
+      {
+        "mode": "chronological",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 54834,
+            "shared_extent_bytes": 0,
+            "standalone": 54986,
+            "total_live_set": 54986,
+            "root_metadata": 152
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 63734,
+            "shared_extent_bytes": 46539,
+            "standalone": 110515,
+            "total_live_set": 118962,
+            "root_metadata": 242
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 69055,
+            "shared_extent_bytes": 92706,
+            "standalone": 162087,
+            "total_live_set": 188343,
+            "root_metadata": 326
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 66085,
+            "shared_extent_bytes": 161761,
+            "standalone": 228270,
+            "total_live_set": 254852,
+            "root_metadata": 424
+          }
+        ]
+      },
+      {
+        "mode": "page-major",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 54821,
+            "shared_extent_bytes": 0,
+            "standalone": 54973,
+            "total_live_set": 54973,
+            "root_metadata": 152
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 99170,
+            "shared_extent_bytes": 0,
+            "standalone": 99412,
+            "total_live_set": 154385,
+            "root_metadata": 242
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 104098,
+            "shared_extent_bytes": 39175,
+            "standalone": 143599,
+            "total_live_set": 258809,
+            "root_metadata": 326
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 113501,
+            "shared_extent_bytes": 77802,
+            "standalone": 191727,
+            "total_live_set": 372734,
+            "root_metadata": 424
+          }
+        ]
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 65021,
+            "shared_extent_bytes": 0,
+            "standalone": 65197,
+            "total_live_set": 65197,
+            "root_metadata": 176
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 109755,
+            "shared_extent_bytes": 0,
+            "standalone": 110021,
+            "total_live_set": 175218,
+            "root_metadata": 266
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 115010,
+            "shared_extent_bytes": 39158,
+            "standalone": 154518,
+            "total_live_set": 290578,
+            "root_metadata": 350
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 123128,
+            "shared_extent_bytes": 77792,
+            "standalone": 201368,
+            "total_live_set": 414154,
+            "root_metadata": 448
+          }
+        ]
+      },
+      {
+        "mode": "page-local",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 49485,
+            "shared_extent_bytes": 0,
+            "standalone": 49637,
+            "total_live_set": 49637,
+            "root_metadata": 152
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 74199,
+            "shared_extent_bytes": 20621,
+            "standalone": 95062,
+            "total_live_set": 124078,
+            "root_metadata": 242
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 82128,
+            "shared_extent_bytes": 60532,
+            "standalone": 142994,
+            "total_live_set": 206540,
+            "root_metadata": 334
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 92663,
+            "shared_extent_bytes": 98364,
+            "standalone": 191459,
+            "total_live_set": 299635,
+            "root_metadata": 432
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "page": 4096,
+    "workload": "scattered",
+    "query_sha256": "c9a7953d771f0d9fe8443ff0ad535393d1d4e288c62ef6196d1f36d7aeb45519",
+    "output": [
+      {
+        "mode": "raw-zlib-64",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 456251,
+            "shared_extent_bytes": 0,
+            "standalone": 456343,
+            "total_live_set": 456343,
+            "root_metadata": 92
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 521523,
+            "shared_extent_bytes": 411711,
+            "standalone": 933398,
+            "total_live_set": 978030,
+            "root_metadata": 164
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 483663,
+            "shared_extent_bytes": 927078,
+            "standalone": 1410969,
+            "total_live_set": 1461921,
+            "root_metadata": 228
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 507355,
+            "shared_extent_bytes": 1393475,
+            "standalone": 1901122,
+            "total_live_set": 1969568,
+            "root_metadata": 292
+          }
+        ]
+      },
+      {
+        "mode": "chronological",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 456461,
+            "shared_extent_bytes": 0,
+            "standalone": 456843,
+            "total_live_set": 456843,
+            "root_metadata": 382
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 498265,
+            "shared_extent_bytes": 439772,
+            "standalone": 938753,
+            "total_live_set": 955824,
+            "root_metadata": 716
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 474193,
+            "shared_extent_bytes": 933915,
+            "standalone": 1409148,
+            "total_live_set": 1431057,
+            "root_metadata": 1040
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 560436,
+            "shared_extent_bytes": 1363441,
+            "standalone": 1925259,
+            "total_live_set": 1992875,
+            "root_metadata": 1382
+          }
+        ]
+      },
+      {
+        "mode": "page-major",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 188813,
+            "shared_extent_bytes": 0,
+            "standalone": 189195,
+            "total_live_set": 189195,
+            "root_metadata": 382
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 284876,
+            "shared_extent_bytes": 0,
+            "standalone": 285592,
+            "total_live_set": 474787,
+            "root_metadata": 716
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 361717,
+            "shared_extent_bytes": 0,
+            "standalone": 362757,
+            "total_live_set": 837544,
+            "root_metadata": 1040
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 443347,
+            "shared_extent_bytes": 9592,
+            "standalone": 454321,
+            "total_live_set": 1282273,
+            "root_metadata": 1382
+          }
+        ]
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 287940,
+            "shared_extent_bytes": 0,
+            "standalone": 288554,
+            "total_live_set": 288554,
+            "root_metadata": 614
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 392234,
+            "shared_extent_bytes": 0,
+            "standalone": 393182,
+            "total_live_set": 681736,
+            "root_metadata": 948
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 479132,
+            "shared_extent_bytes": 0,
+            "standalone": 480412,
+            "total_live_set": 1162148,
+            "root_metadata": 1280
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 568145,
+            "shared_extent_bytes": 0,
+            "standalone": 569767,
+            "total_live_set": 1731915,
+            "root_metadata": 1622
+          }
+        ]
+      },
+      {
+        "mode": "page-local",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 169017,
+            "shared_extent_bytes": 0,
+            "standalone": 169575,
+            "total_live_set": 169575,
+            "root_metadata": 558
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 227516,
+            "shared_extent_bytes": 0,
+            "standalone": 228344,
+            "total_live_set": 397919,
+            "root_metadata": 828
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 307530,
+            "shared_extent_bytes": 0,
+            "standalone": 308674,
+            "total_live_set": 706593,
+            "root_metadata": 1144
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 318065,
+            "shared_extent_bytes": 80624,
+            "standalone": 400183,
+            "total_live_set": 1026152,
+            "root_metadata": 1494
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "page": 4096,
+    "workload": "append",
+    "query_sha256": "b097703d8817aa70f7f325383a5fccb29be8c8db682eb7679255d496d254347c",
+    "output": [
+      {
+        "mode": "raw-zlib-64",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 78197,
+            "shared_extent_bytes": 0,
+            "standalone": 78257,
+            "total_live_set": 78257,
+            "root_metadata": 60
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 92822,
+            "shared_extent_bytes": 64431,
+            "standalone": 157345,
+            "total_live_set": 171171,
+            "root_metadata": 92
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 84248,
+            "shared_extent_bytes": 154532,
+            "standalone": 238896,
+            "total_live_set": 255535,
+            "root_metadata": 116
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 93095,
+            "shared_extent_bytes": 222399,
+            "standalone": 315642,
+            "total_live_set": 348778,
+            "root_metadata": 148
+          }
+        ]
+      },
+      {
+        "mode": "chronological",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 77828,
+            "shared_extent_bytes": 0,
+            "standalone": 78032,
+            "total_live_set": 78032,
+            "root_metadata": 204
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 94463,
+            "shared_extent_bytes": 61075,
+            "standalone": 155886,
+            "total_live_set": 172843,
+            "root_metadata": 348
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 89973,
+            "shared_extent_bytes": 143012,
+            "standalone": 233477,
+            "total_live_set": 263308,
+            "root_metadata": 492
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 81684,
+            "shared_extent_bytes": 224846,
+            "standalone": 307158,
+            "total_live_set": 345620,
+            "root_metadata": 628
+          }
+        ]
+      },
+      {
+        "mode": "page-major",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 68935,
+            "shared_extent_bytes": 0,
+            "standalone": 69139,
+            "total_live_set": 69139,
+            "root_metadata": 204
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 133676,
+            "shared_extent_bytes": 0,
+            "standalone": 134024,
+            "total_live_set": 203163,
+            "root_metadata": 348
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 197780,
+            "shared_extent_bytes": 590,
+            "standalone": 198862,
+            "total_live_set": 401435,
+            "root_metadata": 492
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 259762,
+            "shared_extent_bytes": 1173,
+            "standalone": 261563,
+            "total_live_set": 661825,
+            "root_metadata": 628
+          }
+        ]
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 100045,
+            "shared_extent_bytes": 0,
+            "standalone": 100369,
+            "total_live_set": 100369,
+            "root_metadata": 324
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 134017,
+            "shared_extent_bytes": 57598,
+            "standalone": 192187,
+            "total_live_set": 234958,
+            "root_metadata": 572
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 167466,
+            "shared_extent_bytes": 115760,
+            "standalone": 284046,
+            "total_live_set": 403244,
+            "root_metadata": 820
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 200783,
+            "shared_extent_bytes": 173921,
+            "standalone": 375772,
+            "total_live_set": 605095,
+            "root_metadata": 1068
+          }
+        ]
+      },
+      {
+        "mode": "page-local",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 64095,
+            "shared_extent_bytes": 0,
+            "standalone": 64395,
+            "total_live_set": 64395,
+            "root_metadata": 300
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 69597,
+            "shared_extent_bytes": 58575,
+            "standalone": 128712,
+            "total_live_set": 134532,
+            "root_metadata": 540
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 69446,
+            "shared_extent_bytes": 122741,
+            "standalone": 192967,
+            "total_live_set": 204758,
+            "root_metadata": 780
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 69271,
+            "shared_extent_bytes": 186913,
+            "standalone": 257204,
+            "total_live_set": 275049,
+            "root_metadata": 1020
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "page": 4096,
+    "workload": "recycle",
+    "query_sha256": "acad9d5625e7e2ecfdb67c4c38f2a30321bf263a9c007f773a4e5431c4439a99",
+    "output": [
+      {
+        "mode": "raw-zlib-64",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 157396,
+            "shared_extent_bytes": 0,
+            "standalone": 157464,
+            "total_live_set": 157464,
+            "root_metadata": 68
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 166741,
+            "shared_extent_bytes": 137611,
+            "standalone": 304452,
+            "total_live_set": 324305,
+            "root_metadata": 100
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 148882,
+            "shared_extent_bytes": 274897,
+            "standalone": 423911,
+            "total_live_set": 473319,
+            "root_metadata": 132
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 141805,
+            "shared_extent_bytes": 419151,
+            "standalone": 561112,
+            "total_live_set": 615280,
+            "root_metadata": 156
+          }
+        ]
+      },
+      {
+        "mode": "chronological",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 156604,
+            "shared_extent_bytes": 0,
+            "standalone": 156846,
+            "total_live_set": 156846,
+            "root_metadata": 242
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 174777,
+            "shared_extent_bytes": 131774,
+            "standalone": 306971,
+            "total_live_set": 332043,
+            "root_metadata": 420
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 143329,
+            "shared_extent_bytes": 292447,
+            "standalone": 436324,
+            "total_live_set": 475920,
+            "root_metadata": 548
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 179334,
+            "shared_extent_bytes": 401853,
+            "standalone": 581889,
+            "total_live_set": 655956,
+            "root_metadata": 702
+          }
+        ]
+      },
+      {
+        "mode": "page-major",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 126304,
+            "shared_extent_bytes": 0,
+            "standalone": 126546,
+            "total_live_set": 126546,
+            "root_metadata": 242
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 259018,
+            "shared_extent_bytes": 0,
+            "standalone": 259438,
+            "total_live_set": 385984,
+            "root_metadata": 420
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 322329,
+            "shared_extent_bytes": 4919,
+            "standalone": 327796,
+            "total_live_set": 708861,
+            "root_metadata": 548
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 398637,
+            "shared_extent_bytes": 0,
+            "standalone": 399339,
+            "total_live_set": 1108200,
+            "root_metadata": 702
+          }
+        ]
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 181364,
+            "shared_extent_bytes": 0,
+            "standalone": 181782,
+            "total_live_set": 181782,
+            "root_metadata": 418
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 291362,
+            "shared_extent_bytes": 69265,
+            "standalone": 361351,
+            "total_live_set": 473868,
+            "root_metadata": 724
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 355141,
+            "shared_extent_bytes": 75333,
+            "standalone": 431334,
+            "total_live_set": 829869,
+            "root_metadata": 860
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 457242,
+            "shared_extent_bytes": 71637,
+            "standalone": 529901,
+            "total_live_set": 1288133,
+            "root_metadata": 1022
+          }
+        ]
+      },
+      {
+        "mode": "page-local",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 126317,
+            "shared_extent_bytes": 0,
+            "standalone": 126703,
+            "total_live_set": 126703,
+            "root_metadata": 386
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 148963,
+            "shared_extent_bytes": 107187,
+            "standalone": 256826,
+            "total_live_set": 276342,
+            "root_metadata": 676
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 195430,
+            "shared_extent_bytes": 126396,
+            "standalone": 322606,
+            "total_live_set": 472552,
+            "root_metadata": 780
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 220791,
+            "shared_extent_bytes": 173907,
+            "standalone": 395608,
+            "total_live_set": 694253,
+            "root_metadata": 910
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "workload": "hot",
+    "query_sha256": "2a25010e4b7dc9e843fa10d539cad381b5c9d9c81f4a797cd0b940f43f8a2299",
+    "output": [
+      {
+        "mode": "raw-zlib-64",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 146576,
+            "shared_extent_bytes": 0,
+            "standalone": 146668,
+            "total_live_set": 146668,
+            "root_metadata": 92
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 146556,
+            "shared_extent_bytes": 145871,
+            "standalone": 292575,
+            "total_live_set": 293372,
+            "root_metadata": 148
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 147017,
+            "shared_extent_bytes": 291050,
+            "standalone": 438271,
+            "total_live_set": 440593,
+            "root_metadata": 204
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 147700,
+            "shared_extent_bytes": 436018,
+            "standalone": 583978,
+            "total_live_set": 588553,
+            "root_metadata": 260
+          }
+        ]
+      },
+      {
+        "mode": "chronological",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 189912,
+            "shared_extent_bytes": 0,
+            "standalone": 190108,
+            "total_live_set": 190108,
+            "root_metadata": 196
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 190974,
+            "shared_extent_bytes": 173736,
+            "standalone": 365034,
+            "total_live_set": 381406,
+            "root_metadata": 324
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 192248,
+            "shared_extent_bytes": 346974,
+            "standalone": 539674,
+            "total_live_set": 574106,
+            "root_metadata": 452
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 189201,
+            "shared_extent_bytes": 539222,
+            "standalone": 729011,
+            "total_live_set": 763895,
+            "root_metadata": 588
+          }
+        ]
+      },
+      {
+        "mode": "page-major",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 189912,
+            "shared_extent_bytes": 0,
+            "standalone": 190108,
+            "total_live_set": 190108,
+            "root_metadata": 196
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 190974,
+            "shared_extent_bytes": 173736,
+            "standalone": 365034,
+            "total_live_set": 381406,
+            "root_metadata": 324
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 192248,
+            "shared_extent_bytes": 346974,
+            "standalone": 539674,
+            "total_live_set": 574106,
+            "root_metadata": 452
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 189201,
+            "shared_extent_bytes": 539222,
+            "standalone": 729011,
+            "total_live_set": 763895,
+            "root_metadata": 588
+          }
+        ]
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 189912,
+            "shared_extent_bytes": 0,
+            "standalone": 190108,
+            "total_live_set": 190108,
+            "root_metadata": 196
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 205579,
+            "shared_extent_bytes": 173736,
+            "standalone": 379647,
+            "total_live_set": 396019,
+            "root_metadata": 332
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 206940,
+            "shared_extent_bytes": 346974,
+            "standalone": 554374,
+            "total_live_set": 603419,
+            "root_metadata": 460
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 208418,
+            "shared_extent_bytes": 520005,
+            "standalone": 729011,
+            "total_live_set": 812425,
+            "root_metadata": 588
+          }
+        ]
+      },
+      {
+        "mode": "page-local",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 189912,
+            "shared_extent_bytes": 0,
+            "standalone": 190108,
+            "total_live_set": 190108,
+            "root_metadata": 196
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 190974,
+            "shared_extent_bytes": 173736,
+            "standalone": 365034,
+            "total_live_set": 381406,
+            "root_metadata": 324
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 192248,
+            "shared_extent_bytes": 346974,
+            "standalone": 539674,
+            "total_live_set": 574106,
+            "root_metadata": 452
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 189201,
+            "shared_extent_bytes": 539222,
+            "standalone": 729011,
+            "total_live_set": 763895,
+            "root_metadata": 588
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "workload": "scattered",
+    "query_sha256": "c9a7953d771f0d9fe8443ff0ad535393d1d4e288c62ef6196d1f36d7aeb45519",
+    "output": [
+      {
+        "mode": "raw-zlib-64",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 1629829,
+            "shared_extent_bytes": 0,
+            "standalone": 1630065,
+            "total_live_set": 1630065,
+            "root_metadata": 236
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 1796045,
+            "shared_extent_bytes": 1611224,
+            "standalone": 3407721,
+            "total_live_set": 3426562,
+            "root_metadata": 452
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 1832055,
+            "shared_extent_bytes": 3353760,
+            "standalone": 5186491,
+            "total_live_set": 5259293,
+            "root_metadata": 676
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 1867936,
+            "shared_extent_bytes": 5161940,
+            "standalone": 7030776,
+            "total_live_set": 7128129,
+            "root_metadata": 900
+          }
+        ]
+      },
+      {
+        "mode": "chronological",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 1629761,
+            "shared_extent_bytes": 0,
+            "standalone": 1630295,
+            "total_live_set": 1630295,
+            "root_metadata": 534
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 1809896,
+            "shared_extent_bytes": 1597438,
+            "standalone": 3408384,
+            "total_live_set": 3441241,
+            "root_metadata": 1050
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 1794745,
+            "shared_extent_bytes": 3391160,
+            "standalone": 5187463,
+            "total_live_set": 5237544,
+            "root_metadata": 1558
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 1844045,
+            "shared_extent_bytes": 5185905,
+            "standalone": 7032091,
+            "total_live_set": 7083730,
+            "root_metadata": 2141
+          }
+        ]
+      },
+      {
+        "mode": "page-major",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 642936,
+            "shared_extent_bytes": 0,
+            "standalone": 643470,
+            "total_live_set": 643470,
+            "root_metadata": 534
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 1285630,
+            "shared_extent_bytes": 34850,
+            "standalone": 1321530,
+            "total_live_set": 1930150,
+            "root_metadata": 1050
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 1323274,
+            "shared_extent_bytes": 629138,
+            "standalone": 1953970,
+            "total_live_set": 3254982,
+            "root_metadata": 1558
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 1527366,
+            "shared_extent_bytes": 1105826,
+            "standalone": 2635333,
+            "total_live_set": 4784489,
+            "root_metadata": 2141
+          }
+        ]
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 735416,
+            "shared_extent_bytes": 0,
+            "standalone": 735990,
+            "total_live_set": 735990,
+            "root_metadata": 574
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 1346719,
+            "shared_extent_bytes": 34850,
+            "standalone": 1382659,
+            "total_live_set": 2083799,
+            "root_metadata": 1090
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 1438200,
+            "shared_extent_bytes": 593304,
+            "standalone": 2033110,
+            "total_live_set": 3523605,
+            "root_metadata": 1606
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 1640344,
+            "shared_extent_bytes": 1071238,
+            "standalone": 2713771,
+            "total_live_set": 5166138,
+            "root_metadata": 2189
+          }
+        ]
+      },
+      {
+        "mode": "page-local",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 626925,
+            "shared_extent_bytes": 0,
+            "standalone": 627475,
+            "total_live_set": 627475,
+            "root_metadata": 550
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 732956,
+            "shared_extent_bytes": 525883,
+            "standalone": 1259897,
+            "total_live_set": 1361489,
+            "root_metadata": 1058
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 729999,
+            "shared_extent_bytes": 1192386,
+            "standalone": 1923967,
+            "total_live_set": 2093070,
+            "root_metadata": 1582
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 746469,
+            "shared_extent_bytes": 1840516,
+            "standalone": 2589157,
+            "total_live_set": 2841711,
+            "root_metadata": 2172
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "workload": "append",
+    "query_sha256": "b097703d8817aa70f7f325383a5fccb29be8c8db682eb7679255d496d254347c",
+    "output": [
+      {
+        "mode": "raw-zlib-64",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 167247,
+            "shared_extent_bytes": 0,
+            "standalone": 167355,
+            "total_live_set": 167355,
+            "root_metadata": 108
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 160100,
+            "shared_extent_bytes": 166350,
+            "standalone": 326622,
+            "total_live_set": 327627,
+            "root_metadata": 172
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 181997,
+            "shared_extent_bytes": 310054,
+            "standalone": 492295,
+            "total_live_set": 509868,
+            "root_metadata": 244
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 167133,
+            "shared_extent_bytes": 483707,
+            "standalone": 651156,
+            "total_live_set": 677317,
+            "root_metadata": 316
+          }
+        ]
+      },
+      {
+        "mode": "chronological",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 183970,
+            "shared_extent_bytes": 0,
+            "standalone": 184198,
+            "total_live_set": 184198,
+            "root_metadata": 228
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 187703,
+            "shared_extent_bytes": 183970,
+            "standalone": 372065,
+            "total_live_set": 372293,
+            "root_metadata": 392
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 204065,
+            "shared_extent_bytes": 355513,
+            "standalone": 560138,
+            "total_live_set": 576918,
+            "root_metadata": 560
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 185845,
+            "shared_extent_bytes": 551408,
+            "standalone": 737969,
+            "total_live_set": 763479,
+            "root_metadata": 716
+          }
+        ]
+      },
+      {
+        "mode": "page-major",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 151758,
+            "shared_extent_bytes": 0,
+            "standalone": 151986,
+            "total_live_set": 151986,
+            "root_metadata": 228
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 190609,
+            "shared_extent_bytes": 116613,
+            "standalone": 307614,
+            "total_live_set": 342987,
+            "root_metadata": 392
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 452206,
+            "shared_extent_bytes": 612,
+            "standalone": 453378,
+            "total_live_set": 795753,
+            "root_metadata": 560
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 190542,
+            "shared_extent_bytes": 407734,
+            "standalone": 598992,
+            "total_live_set": 987011,
+            "root_metadata": 716
+          }
+        ]
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 183548,
+            "shared_extent_bytes": 0,
+            "standalone": 183808,
+            "total_live_set": 183808,
+            "root_metadata": 260
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 211839,
+            "shared_extent_bytes": 159040,
+            "standalone": 371319,
+            "total_live_set": 396087,
+            "root_metadata": 440
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 432782,
+            "shared_extent_bytes": 113717,
+            "standalone": 547123,
+            "total_live_set": 829493,
+            "root_metadata": 624
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 246906,
+            "shared_extent_bytes": 486866,
+            "standalone": 734576,
+            "total_live_set": 1077203,
+            "root_metadata": 804
+          }
+        ]
+      },
+      {
+        "mode": "page-local",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 153643,
+            "shared_extent_bytes": 0,
+            "standalone": 153895,
+            "total_live_set": 153895,
+            "root_metadata": 252
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 167959,
+            "shared_extent_bytes": 129135,
+            "standalone": 297510,
+            "total_live_set": 322270,
+            "root_metadata": 416
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 153925,
+            "shared_extent_bytes": 280754,
+            "standalone": 435271,
+            "total_live_set": 476787,
+            "root_metadata": 592
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 168231,
+            "shared_extent_bytes": 409877,
+            "standalone": 578864,
+            "total_live_set": 645774,
+            "root_metadata": 756
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "workload": "recycle",
+    "query_sha256": "acad9d5625e7e2ecfdb67c4c38f2a30321bf263a9c007f773a4e5431c4439a99",
+    "output": [
+      {
+        "mode": "raw-zlib-64",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 345481,
+            "shared_extent_bytes": 0,
+            "standalone": 345597,
+            "total_live_set": 345597,
+            "root_metadata": 116
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 281586,
+            "shared_extent_bytes": 344488,
+            "standalone": 626254,
+            "total_live_set": 627363,
+            "root_metadata": 180
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 223131,
+            "shared_extent_bytes": 607980,
+            "standalone": 831347,
+            "total_live_set": 850730,
+            "root_metadata": 236
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 235880,
+            "shared_extent_bytes": 809413,
+            "standalone": 1045593,
+            "total_live_set": 1086910,
+            "root_metadata": 300
+          }
+        ]
+      },
+      {
+        "mode": "chronological",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 394398,
+            "shared_extent_bytes": 0,
+            "standalone": 394650,
+            "total_live_set": 394650,
+            "root_metadata": 252
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 303538,
+            "shared_extent_bytes": 386226,
+            "standalone": 690170,
+            "total_live_set": 698594,
+            "root_metadata": 406
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 252954,
+            "shared_extent_bytes": 673433,
+            "standalone": 926933,
+            "total_live_set": 952094,
+            "root_metadata": 546
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 241538,
+            "shared_extent_bytes": 910042,
+            "standalone": 1152268,
+            "total_live_set": 1194320,
+            "root_metadata": 688
+          }
+        ]
+      },
+      {
+        "mode": "page-major",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 303012,
+            "shared_extent_bytes": 0,
+            "standalone": 303264,
+            "total_live_set": 303264,
+            "root_metadata": 252
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 552100,
+            "shared_extent_bytes": 16495,
+            "standalone": 569001,
+            "total_live_set": 855770,
+            "root_metadata": 406
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 526941,
+            "shared_extent_bytes": 190127,
+            "standalone": 717614,
+            "total_live_set": 1383257,
+            "root_metadata": 546
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 657713,
+            "shared_extent_bytes": 285962,
+            "standalone": 944363,
+            "total_live_set": 2041658,
+            "root_metadata": 688
+          }
+        ]
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 371001,
+            "shared_extent_bytes": 0,
+            "standalone": 371301,
+            "total_live_set": 371301,
+            "root_metadata": 300
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 525632,
+            "shared_extent_bytes": 71428,
+            "standalone": 597530,
+            "total_live_set": 897403,
+            "root_metadata": 470
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 612071,
+            "shared_extent_bytes": 230952,
+            "standalone": 843633,
+            "total_live_set": 1510084,
+            "root_metadata": 610
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 767930,
+            "shared_extent_bytes": 285806,
+            "standalone": 1054488,
+            "total_live_set": 2278766,
+            "root_metadata": 752
+          }
+        ]
+      },
+      {
+        "mode": "page-local",
+        "trend": [
+          {
+            "commits": 28,
+            "fresh_bytes": 290300,
+            "shared_extent_bytes": 0,
+            "standalone": 290584,
+            "total_live_set": 290584,
+            "root_metadata": 284
+          },
+          {
+            "commits": 56,
+            "fresh_bytes": 288708,
+            "shared_extent_bytes": 233304,
+            "standalone": 522450,
+            "total_live_set": 579730,
+            "root_metadata": 438
+          },
+          {
+            "commits": 84,
+            "fresh_bytes": 239817,
+            "shared_extent_bytes": 444609,
+            "standalone": 684988,
+            "total_live_set": 820109,
+            "root_metadata": 562
+          },
+          {
+            "commits": 112,
+            "fresh_bytes": 275767,
+            "shared_extent_bytes": 633801,
+            "standalone": 910288,
+            "total_live_set": 1096596,
+            "root_metadata": 720
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+=== RUN   TestMA4128FramePlanner
+=== RUN   TestMA4128FramePlanner/tensor-history
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=native round=0 arm=0 ns=18255418957 alloc=1735681576 gc=70 pause_ns=54364531 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=native round=0 arm=3 ns=16896430605 alloc=1612939344 gc=64 pause_ns=42658392 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=96MiB round=0 arm=3 ns=16752250901 alloc=1623086272 gc=86 pause_ns=43045880 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=96MiB round=0 arm=0 ns=17044532671 alloc=1715228976 gc=87 pause_ns=43458597 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=192MiB round=0 arm=0 ns=16048186698 alloc=1704336056 gc=65 pause_ns=34274176 plan=2845201
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=tensor-history heap=192MiB round=0 arm=3 ns=16643286615 alloc=1599063136 gc=62 pause_ns=40101367 plan=2845201
+    audit_history_prune_typed_test.go:128: MA4128 exact: tensor-history
+=== RUN   TestMA4128FramePlanner/mixed-record-history
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=native round=0 arm=0 ns=3972201069 alloc=227693592 gc=15 pause_ns=5245004 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=native round=0 arm=3 ns=3817044234 alloc=227551376 gc=13 pause_ns=1379037 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=96MiB round=0 arm=3 ns=3842791522 alloc=247866832 gc=20 pause_ns=3768658 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=96MiB round=0 arm=0 ns=3645407124 alloc=220489544 gc=16 pause_ns=6152544 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=192MiB round=0 arm=0 ns=3799022366 alloc=221682264 gc=14 pause_ns=2196443 plan=6728448
+    audit_history_prune_typed_test.go:123: MA4128 planner shape=mixed-record-history heap=192MiB round=0 arm=3 ns=3792563411 alloc=243107400 gc=17 pause_ns=3137508 plan=6728448
+    audit_history_prune_typed_test.go:128: MA4128 exact: mixed-record-history
+--- PASS: TestMA4128FramePlanner (126.53s)
+    --- PASS: TestMA4128FramePlanner/tensor-history (102.42s)
+    --- PASS: TestMA4128FramePlanner/mixed-record-history (24.11s)
+PASS
+ok  	zeros3	127.585s

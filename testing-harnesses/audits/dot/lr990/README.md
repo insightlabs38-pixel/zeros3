@@ -23,7 +23,7 @@ page-major for 66.4% less latest-read source. The 16 KiB scattered
 control adds 3.0% blocks and cuts latest demand 44.4%. Append at 4 KiB
 takes 43.8% more blocks vs page-major for only 4.0% lower latest-read
 demand; guard or decline isolation. The 16 KiB hot fixture already
-puts its only latest page in a lone final extent, so there is no 
+puts its only latest page in a lone final extent, so there is no
 difference among arms. These are immutable archive cases for a future
 database representation study, not live-WAL replacement or proof
 of performance on user databases.
