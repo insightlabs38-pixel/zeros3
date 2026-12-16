@@ -1,0 +1,136 @@
+=== RUN   TestMA4250Cold
+=== RUN   TestMA4250Cold/pythia
+=== RUN   TestMA4250Cold/pythia/stock
+    audit_history_prune_typed_test.go:192: MA4250 frontier family=pythia geometry=stock weight=360 zn7=1 bytes=8414445 count=255 cold4=1863.138500 cold64=2523.483350 objective=11480249.341200 choices=3a947d1cdefd:zn7/4ae73ad9dfcf/e8e4374f51eb,4ae73ad9dfcf:cdc,e8e4374f51eb:rep-model
+    audit_history_prune_typed_test.go:196: MA4250 base-quotes family=pythia mode=stock offers=0 intervals=0
+    audit_history_prune_typed_test.go:197: MA4250 synthetic family=pythia mode=stock distinct=182 cross_target=0 wrong_length=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=0 competition=false round=0 packed=8744672 calls=150 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=0 competition=false round=1 packed=8744672 calls=150 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=0 competition=false round=2 packed=8744672 calls=150 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=0 competition=true round=0 packed=8744672 calls=150 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=0 competition=true round=1 packed=8744672 calls=150 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=0 competition=true round=2 packed=8744672 calls=150 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=2 competition=false round=0 packed=5411975 calls=66 loose=0 loose_calls=0 hits=84 admits=44 evictions=12 retained=1247415 entries=32
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=2 competition=false round=1 packed=4690973 calls=43 loose=0 loose_calls=0 hits=107 admits=29 evictions=28 retained=1337193 entries=33
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=2 competition=false round=2 packed=4718587 calls=44 loose=0 loose_calls=0 hits=106 admits=30 evictions=30 retained=1300417 entries=33
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=2 competition=true round=0 packed=5411975 calls=66 loose=0 loose_calls=0 hits=84 admits=44 evictions=12 retained=1247415 entries=32
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=2 competition=true round=1 packed=4639624 calls=43 loose=0 loose_calls=0 hits=107 admits=29 evictions=27 retained=1412501 entries=34
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=2 competition=true round=2 packed=5260345 calls=58 loose=0 loose_calls=0 hits=92 admits=44 evictions=38 retained=1460378 entries=35
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=8 competition=false round=0 packed=2640356 calls=50 loose=0 loose_calls=0 hits=100 admits=42 evictions=0 retained=2407446 entries=42
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=8 competition=false round=1 packed=79532 calls=3 loose=0 loose_calls=0 hits=147 admits=3 evictions=0 retained=2487314 entries=45
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=8 competition=false round=2 packed=0 calls=0 loose=0 loose_calls=0 hits=150 admits=0 evictions=0 retained=2487314 entries=45
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=8 competition=true round=0 packed=2640356 calls=50 loose=0 loose_calls=0 hits=100 admits=42 evictions=0 retained=2407446 entries=42
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=8 competition=true round=1 packed=79532 calls=3 loose=0 loose_calls=0 hits=147 admits=3 evictions=0 retained=3889711 entries=57
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=8 competition=true round=2 packed=0 calls=0 loose=0 loose_calls=0 hits=150 admits=0 evictions=0 retained=5845867 entries=85
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=32 competition=false round=0 packed=2640356 calls=50 loose=0 loose_calls=0 hits=100 admits=42 evictions=0 retained=2407446 entries=42
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=32 competition=false round=1 packed=79532 calls=3 loose=0 loose_calls=0 hits=147 admits=3 evictions=0 retained=2487314 entries=45
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=32 competition=false round=2 packed=0 calls=0 loose=0 loose_calls=0 hits=150 admits=0 evictions=0 retained=2487314 entries=45
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=32 competition=true round=0 packed=2640356 calls=50 loose=0 loose_calls=0 hits=100 admits=42 evictions=0 retained=2407446 entries=42
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=32 competition=true round=1 packed=79532 calls=3 loose=0 loose_calls=0 hits=147 admits=3 evictions=0 retained=3889711 entries=57
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=stock mib=32 competition=true round=2 packed=0 calls=0 loose=0 loose_calls=0 hits=150 admits=0 evictions=0 retained=6270597 entries=91
+    audit_history_prune_typed_test.go:249: MA4250 graph offers=0 verified_published=0 family=pythia mode=stock warm=false
+    audit_history_prune_typed_test.go:250: MA4250 family=pythia warm=false mode=stock nodes=3 options=12 applied=2 zn7_options=2 zn7_containers=1 logical=13735996 alloc=13758464 files=8
+=== RUN   TestMA4250Cold/pythia/base-layout
+    audit_history_prune_typed_test.go:192: MA4250 frontier family=pythia geometry=base-layout weight=360 zn7=0 bytes=9547240 count=245 cold4=1271.752533 cold64=1496.728167 objective=11749820.030200 choices=3a947d1cdefd:rep-model,4ae73ad9dfcf:cdc,e8e4374f51eb:rep-model
+    audit_history_prune_typed_test.go:196: MA4250 base-quotes family=pythia mode=base-layout offers=2 intervals=182
+    audit_history_prune_typed_test.go:197: MA4250 synthetic family=pythia mode=base-layout distinct=0 cross_target=0 wrong_length=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=0 competition=false round=0 packed=6386000 calls=48 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=0 competition=false round=1 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=0 competition=false round=2 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=0 competition=true round=0 packed=6386000 calls=48 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=0 competition=true round=1 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=0 competition=true round=2 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=2 competition=false round=0 packed=6386000 calls=48 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=2 competition=false round=1 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=2 competition=false round=2 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=2 competition=true round=0 packed=6386000 calls=48 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=2 competition=true round=1 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=2 competition=true round=2 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=1433712 entries=23
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=8 competition=false round=0 packed=6386000 calls=48 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=8 competition=false round=1 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=8 competition=false round=2 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=8 competition=true round=0 packed=6386000 calls=48 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=8 competition=true round=1 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=8 competition=true round=2 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=4892311 entries=60
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=32 competition=false round=0 packed=6386000 calls=48 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=32 competition=false round=1 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=32 competition=false round=2 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=32 competition=true round=0 packed=6386000 calls=48 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=32 competition=true round=1 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=pythia mode=base-layout mib=32 competition=true round=2 packed=6385291 calls=45 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=4892311 entries=60
+    audit_history_prune_typed_test.go:249: MA4250 graph offers=2 verified_published=0 family=pythia mode=base-layout warm=false
+    audit_history_prune_typed_test.go:250: MA4250 family=pythia warm=false mode=base-layout nodes=3 options=12 applied=2 zn7_options=2 zn7_containers=0 logical=17864716 alloc=17883136 files=8
+=== NAME  TestMA4250Cold/pythia
+    audit_history_prune_typed_test.go:253: MA4250 exact: pythia: all three signed current and direct archived controls
+=== RUN   TestMA4250Cold/olmo
+=== RUN   TestMA4250Cold/olmo/stock
+    audit_history_prune_typed_test.go:192: MA4250 frontier family=olmo geometry=stock weight=360 zn7=1 bytes=14610581 count=266 cold4=1704.752583 cold64=2547.582433 objective=17471052.057400 choices=4e8cf5d07a1b:cdc,bdfd5f8d95cb:zn7/4e8cf5d07a1b/bff93d68011b,bff93d68011b:cdc
+    audit_history_prune_typed_test.go:196: MA4250 base-quotes family=olmo mode=stock offers=0 intervals=0
+    audit_history_prune_typed_test.go:197: MA4250 synthetic family=olmo mode=stock distinct=192 cross_target=0 wrong_length=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=0 competition=false round=0 packed=8281689 calls=163 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=0 competition=false round=1 packed=8281689 calls=163 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=0 competition=false round=2 packed=8281689 calls=163 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=0 competition=true round=0 packed=8281689 calls=163 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=0 competition=true round=1 packed=8281689 calls=163 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=0 competition=true round=2 packed=8281689 calls=163 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=2 competition=false round=0 packed=5156719 calls=77 loose=0 loose_calls=0 hits=86 admits=59 evictions=28 retained=1224506 entries=31
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=2 competition=false round=1 packed=4337243 calls=55 loose=0 loose_calls=0 hits=108 admits=43 evictions=41 retained=1284731 entries=33
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=2 competition=false round=2 packed=4348385 calls=55 loose=0 loose_calls=0 hits=108 admits=39 evictions=38 retained=1310700 entries=34
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=2 competition=true round=0 packed=5156719 calls=77 loose=0 loose_calls=0 hits=86 admits=59 evictions=28 retained=1224506 entries=31
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=2 competition=true round=1 packed=4599960 calls=62 loose=0 loose_calls=0 hits=101 admits=49 evictions=44 retained=1396367 entries=34
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=2 competition=true round=2 packed=4880032 calls=70 loose=0 loose_calls=0 hits=93 admits=50 evictions=44 retained=1571109 entries=39
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=8 competition=false round=0 packed=2996294 calls=59 loose=0 loose_calls=0 hits=104 admits=53 evictions=0 retained=2808724 entries=53
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=8 competition=false round=1 packed=125569 calls=4 loose=0 loose_calls=0 hits=159 admits=4 evictions=0 retained=2934741 entries=57
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=8 competition=false round=2 packed=0 calls=0 loose=0 loose_calls=0 hits=163 admits=0 evictions=0 retained=2934741 entries=57
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=8 competition=true round=0 packed=2996294 calls=59 loose=0 loose_calls=0 hits=104 admits=53 evictions=0 retained=2808724 entries=53
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=8 competition=true round=1 packed=125569 calls=4 loose=0 loose_calls=0 hits=159 admits=3 evictions=0 retained=3941777 entries=67
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=8 competition=true round=2 packed=149077 calls=2 loose=0 loose_calls=0 hits=161 admits=1 evictions=0 retained=5570033 entries=92
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=32 competition=false round=0 packed=2996294 calls=59 loose=0 loose_calls=0 hits=104 admits=53 evictions=0 retained=2808724 entries=53
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=32 competition=false round=1 packed=125569 calls=4 loose=0 loose_calls=0 hits=159 admits=4 evictions=0 retained=2934741 entries=57
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=32 competition=false round=2 packed=0 calls=0 loose=0 loose_calls=0 hits=163 admits=0 evictions=0 retained=2934741 entries=57
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=32 competition=true round=0 packed=2996294 calls=59 loose=0 loose_calls=0 hits=104 admits=53 evictions=0 retained=2808724 entries=53
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=32 competition=true round=1 packed=125569 calls=4 loose=0 loose_calls=0 hits=159 admits=4 evictions=0 retained=3963531 entries=68
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=stock mib=32 competition=true round=2 packed=0 calls=0 loose=0 loose_calls=0 hits=163 admits=0 evictions=0 retained=6360182 entries=102
+    audit_history_prune_typed_test.go:249: MA4250 graph offers=0 verified_published=0 family=olmo mode=stock warm=false
+    audit_history_prune_typed_test.go:250: MA4250 family=olmo warm=false mode=stock nodes=3 options=16 applied=1 zn7_options=2 zn7_containers=1 logical=15308420 alloc=15327232 files=8
+=== RUN   TestMA4250Cold/olmo/base-layout
+    audit_history_prune_typed_test.go:192: MA4250 frontier family=olmo geometry=base-layout weight=360 zn7=0 bytes=16550679 count=250 cold4=984.681925 cold64=1367.016433 objective=17938118.630100 choices=4e8cf5d07a1b:cdc,bdfd5f8d95cb:cdc,bff93d68011b:cdc
+    audit_history_prune_typed_test.go:196: MA4250 base-quotes family=olmo mode=base-layout offers=2 intervals=179
+    audit_history_prune_typed_test.go:197: MA4250 synthetic family=olmo mode=base-layout distinct=0 cross_target=0 wrong_length=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=0 competition=false round=0 packed=5088913 calls=8 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=0 competition=false round=1 packed=5088913 calls=8 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=0 competition=false round=2 packed=5088913 calls=8 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=0 competition=true round=0 packed=5088913 calls=8 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=0 competition=true round=1 packed=5088913 calls=8 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=0 competition=true round=2 packed=5088913 calls=8 loose=0 loose_calls=0 hits=0 admits=0 evictions=0 retained=0 entries=0
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=2 competition=false round=0 packed=4898583 calls=8 loose=0 loose_calls=0 hits=2 admits=17 evictions=6 retained=659047 entries=11
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=2 competition=false round=1 packed=4740656 calls=8 loose=0 loose_calls=0 hits=5 admits=26 evictions=22 retained=882591 entries=15
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=2 competition=false round=2 packed=4616165 calls=8 loose=0 loose_calls=0 hits=7 admits=22 evictions=22 retained=882591 entries=15
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=2 competition=true round=0 packed=4898583 calls=8 loose=0 loose_calls=0 hits=2 admits=17 evictions=6 retained=659047 entries=11
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=2 competition=true round=1 packed=4740656 calls=8 loose=0 loose_calls=0 hits=5 admits=25 evictions=21 retained=857789 entries=15
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=2 competition=true round=2 packed=4740656 calls=8 loose=0 loose_calls=0 hits=5 admits=29 evictions=28 retained=1415391 entries=27
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=8 competition=false round=0 packed=3198035 calls=8 loose=0 loose_calls=0 hits=27 admits=16 evictions=0 retained=1089826 entries=16
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=8 competition=false round=1 packed=1475732 calls=3 loose=0 loose_calls=0 hits=54 admits=13 evictions=0 retained=2113249 entries=29
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=8 competition=false round=2 packed=0 calls=0 loose=0 loose_calls=0 hits=72 admits=0 evictions=0 retained=2113249 entries=29
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=8 competition=true round=0 packed=3198035 calls=8 loose=0 loose_calls=0 hits=27 admits=16 evictions=0 retained=1089826 entries=16
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=8 competition=true round=1 packed=1475732 calls=3 loose=0 loose_calls=0 hits=54 admits=12 evictions=0 retained=2018591 entries=28
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=8 competition=true round=2 packed=447044 calls=2 loose=0 loose_calls=0 hits=66 admits=2 evictions=3 retained=5629312 entries=79
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=32 competition=false round=0 packed=3198035 calls=8 loose=0 loose_calls=0 hits=27 admits=16 evictions=0 retained=1089826 entries=16
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=32 competition=false round=1 packed=1475732 calls=3 loose=0 loose_calls=0 hits=54 admits=13 evictions=0 retained=2113249 entries=29
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=32 competition=false round=2 packed=0 calls=0 loose=0 loose_calls=0 hits=72 admits=0 evictions=0 retained=2113249 entries=29
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=32 competition=true round=0 packed=3198035 calls=8 loose=0 loose_calls=0 hits=27 admits=16 evictions=0 retained=1089826 entries=16
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=32 competition=true round=1 packed=1475732 calls=3 loose=0 loose_calls=0 hits=54 admits=12 evictions=0 retained=2018591 entries=28
+    audit_history_prune_typed_test.go:230: MA4250 sweep family=olmo mode=base-layout mib=32 competition=true round=2 packed=211163 calls=1 loose=0 loose_calls=0 hits=68 admits=0 evictions=0 retained=6606964 entries=87
+    audit_history_prune_typed_test.go:249: MA4250 graph offers=2 verified_published=0 family=olmo mode=base-layout warm=false
+    audit_history_prune_typed_test.go:250: MA4250 family=olmo warm=false mode=base-layout nodes=3 options=16 applied=0 zn7_options=2 zn7_containers=0 logical=17568999 alloc=17584128 files=7
+=== NAME  TestMA4250Cold/olmo
+    audit_history_prune_typed_test.go:253: MA4250 exact: olmo: all three signed current and direct archived controls
+--- PASS: TestMA4250Cold (132.70s)
+    --- PASS: TestMA4250Cold/pythia (77.88s)
+        --- PASS: TestMA4250Cold/pythia/stock (44.44s)
+        --- PASS: TestMA4250Cold/pythia/base-layout (33.27s)
+    --- PASS: TestMA4250Cold/olmo (54.82s)
+        --- PASS: TestMA4250Cold/olmo/stock (31.59s)
+        --- PASS: TestMA4250Cold/olmo/base-layout (23.04s)
+PASS
+ok  	zeros3	133.768s
