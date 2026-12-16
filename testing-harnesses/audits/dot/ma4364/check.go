@@ -34,8 +34,19 @@ func (s sqlite4364Src) ReadAt(k [32]byte, b []byte, off int64) (int, error) {
 type sqlite4364Pref struct {
 	sqlite4364Src
 	calls [][][32]byte
+	reads []sqlite4364Read
 }
 
+type sqlite4364Read struct {
+	k         [32]byte
+	off       int64
+	requested int
+}
+
+func (s *sqlite4364Pref) ReadAt(k [32]byte, b []byte, off int64) (int, error) {
+	s.reads = append(s.reads, sqlite4364Read{k, off, len(b)})
+	return s.sqlite4364Src.ReadAt(k, b, off)
+}
 func (s *sqlite4364Pref) Prefetch(v [][32]byte) {
 	s.calls = append(s.calls, append([][32]byte(nil), v...))
 }
@@ -122,6 +133,14 @@ func TestSQLite4364Range(t *testing.T) {
 					x := sqliteTrialRange(c, q[0], q[1], w, mode)
 					if fmt.Sprint(e) != fmt.Sprint(x) || !bytes.Equal(a.Bytes(), w.Bytes()) || a.calls != w.calls || len(stock.calls) != len(p.calls) {
 						t.Fatal("different read/write transcript", name, q, mode, fail, e, x)
+					}
+					if len(p.reads) != len(stock.reads) {
+						t.Fatal("changed source call count", name, q, mode)
+					}
+					for j, read := range p.reads {
+						if read != stock.reads[j] {
+							t.Fatal("changed source address/length transcript", j)
+						}
 					}
 					for k := range p.calls {
 						if len(p.calls[k]) != len(stock.calls[k]) {
