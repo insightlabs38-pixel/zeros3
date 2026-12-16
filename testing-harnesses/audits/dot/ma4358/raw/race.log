@@ -1,0 +1,13 @@
+=== RUN   TestMA4358ChunkOwnershipAccounting
+    zeros3_ma4358_account_test.go:96: MA4358 accounting shape=all-distinct round=0 arm=0 bytes=13975752 cpu_ns=83553000 wall_ns=74989922 occurrences=98560 uploaded=98560 reused=32512
+    zeros3_ma4358_account_test.go:96: MA4358 accounting shape=all-distinct round=0 arm=1 bytes=6989496 cpu_ns=49462000 wall_ns=49241166 occurrences=98560 uploaded=98560 reused=32512
+    zeros3_ma4358_account_test.go:96: MA4358 accounting shape=repeated round=0 arm=0 bytes=191976 cpu_ns=17113000 wall_ns=17030149 occurrences=2048 uploaded=1024 reused=129024
+    zeros3_ma4358_account_test.go:96: MA4358 accounting shape=repeated round=0 arm=1 bytes=108760 cpu_ns=14562000 wall_ns=14475844 occurrences=2048 uploaded=1024 reused=129024
+    zeros3_ma4358_account_test.go:96: MA4358 accounting shape=all-present round=0 arm=0 bytes=0 cpu_ns=6906000 wall_ns=6836026 occurrences=0 uploaded=0 reused=131072
+    zeros3_ma4358_account_test.go:96: MA4358 accounting shape=all-present round=0 arm=1 bytes=0 cpu_ns=7011000 wall_ns=6982186 occurrences=0 uploaded=0 reused=131072
+--- PASS: TestMA4358ChunkOwnershipAccounting (4.33s)
+=== RUN   TestMA4358SignedNativeSharedStats
+    zeros3_ma4358_account_test.go:150: MA4358 exact signed shared digest accounting
+--- PASS: TestMA4358SignedNativeSharedStats (1.07s)
+PASS
+ok  	zeros3	6.422s
