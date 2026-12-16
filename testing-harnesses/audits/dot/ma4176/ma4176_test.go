@@ -41,10 +41,10 @@ func TestMA4176ParquetFooterComponents(t *testing.T) {
 			mustOK(t, e)
 			footer := parsed.FooterOff
 			footerLen := int64(len(raw)) - footer
-			if footerLen < 64<<10 {
+			if footerLen < 32<<10 {
 				t.Fatal("footer holdout too small", footerLen)
 			}
-			for _, width := range []int32{0, 16 << 10, 64 << 10} {
+			for _, width := range []int32{0, -8, 16 << 10, 64 << 10} {
 				t.Run(fmt.Sprint(width), func(t *testing.T) {
 					ma4176FooterWidth.Store(width)
 					d, e := os.MkdirTemp(os.Getenv("ZEROS3_AUDIT_EXT4_TMP"), "footer-")
@@ -94,7 +94,13 @@ func TestMA4176ParquetFooterComponents(t *testing.T) {
 							pageOff, pageLen = s.Off, min(4096, s.Total)
 						}
 					}
-					if pageLen == 0 || count < 1 || width == 0 && count != 1 || width > 0 && count < 2 {
+					wantParts := int64(1)
+					if width == -8 {
+						wantParts = 2
+					} else if width > 0 {
+						wantParts = (footerLen + int64(width) - 1) / int64(width)
+					}
+					if pageLen == 0 || int64(count) != wantParts {
 						t.Fatal("bad typed page/footer plan", pageLen, count)
 					}
 					l.exact("reopen native typed footer")
@@ -107,6 +113,9 @@ func TestMA4176ParquetFooterComponents(t *testing.T) {
 						{"tail", int64(len(raw)) - 8, 8},
 						{"start", footer, 512},
 						{"cross", footer + (16 << 10) - 32, 64},
+						{"suffix16", int64(len(raw)) - (16 << 10), 16 << 10},
+						{"suffix64", int64(len(raw)) - (64 << 10), 64 << 10},
+						{"footer-body", footer, footerLen - 8},
 						{"footer-whole", footer, footerLen},
 						{"typed", pageOff, pageLen},
 					} {
@@ -125,7 +134,7 @@ func TestMA4176ParquetFooterComponents(t *testing.T) {
 						}
 						t.Logf("MA4176 source fixture=%s width=%d range=%s n=%d stored=%d components=%+v", f.File, width, q.name, q.n, src.stats.StoredBytes, st)
 					}
-					if got := l.s.rep.rangeReads.Load() - before; got != 5 {
+					if got := l.s.rep.rangeReads.Load() - before; got != 8 {
 						t.Fatal("signed ranges did not all choose native representation", got)
 					}
 					if !bytes.Equal(signed(f.File, 0, 0), raw) {
