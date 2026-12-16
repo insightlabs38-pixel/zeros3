@@ -1,0 +1,318 @@
+=== RUN   TestMA4156Cold
+=== RUN   TestMA4156Cold/smol
+=== RUN   TestMA4156Cold/smol/cdc
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=false index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=917627 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=false index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2322239 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=false index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7133755 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=false index=0 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=1571260 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=false index=1 form=-1 depth=-1 zn7=false width=4096 n=12 packed=938624 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=false index=1 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2513140 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=false index=1 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7107177 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=false index=1 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=1571196 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=false index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=746059 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=false index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2229208 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=false index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=6922477 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=false index=2 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=1571276 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=smol mode=cdc qualifying_size=1570796 offered=0 failed=0 priced_bytes=0
+    audit_history_prune_typed_test.go:261: MA4156 family=smol mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=4722727 alloc=4734976 files=7
+=== RUN   TestMA4156Cold/smol/stock-no-zn7
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=false index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=917627 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=false index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2322239 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=false index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7133755 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=false index=0 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=1571260 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=false index=1 form=-1 depth=-1 zn7=false width=4096 n=12 packed=938624 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=false index=1 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2513140 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=false index=1 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7107177 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=false index=1 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=1571196 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=false index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=746059 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=false index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2229208 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=false index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=6922477 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=false index=2 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=1571276 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=smol mode=stock-no-zn7 qualifying_size=1570796 offered=0 failed=0 priced_bytes=3725419
+    audit_history_prune_typed_test.go:261: MA4156 family=smol mode=stock-no-zn7 nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=4722727 alloc=4734976 files=7
+=== RUN   TestMA4156Cold/smol/stock
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=false index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=917627 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=false index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2322239 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=false index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7133755 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=false index=0 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=1571260 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=false index=1 form=-1 depth=-1 zn7=false width=4096 n=12 packed=938624 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=false index=1 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2513140 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=false index=1 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7107177 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=false index=1 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=1571196 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=false index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=746059 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=false index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2229208 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=false index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=6922477 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=false index=2 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=1571276 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=smol mode=stock qualifying_size=1570796 offered=2 failed=0 priced_bytes=3725419
+    audit_history_prune_typed_test.go:261: MA4156 family=smol mode=stock nodes=3 options=10 applied=0 zn7_options=2 zn7_containers=0 logical=4722727 alloc=4734976 files=7
+=== NAME  TestMA4156Cold/smol
+    audit_history_prune_typed_test.go:264: MA4156 exact: smol: all three signed current and direct archived controls
+=== RUN   TestMA4156Cold/pythia
+=== RUN   TestMA4156Cold/pythia/cdc
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=false index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1234994 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=false index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2606483 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=false index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7431180 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=false index=0 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=1573416 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=false index=1 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1196115 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=false index=1 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2816674 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=false index=1 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7486188 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=false index=1 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=1573368 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=false index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1424624 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=false index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2717813 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=false index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7803768 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=false index=2 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=1573384 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=pythia mode=cdc qualifying_size=1573096 offered=0 failed=0 priced_bytes=0
+    audit_history_prune_typed_test.go:261: MA4156 family=pythia mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=4726613 alloc=4743168 files=7
+=== RUN   TestMA4156Cold/pythia/stock-no-zn7
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=false index=0 form=2 depth=0 zn7=false width=4096 n=12 packed=3714401 calls=35 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=false index=0 form=2 depth=0 zn7=false width=131072 n=12 packed=5234352 calls=45 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=false index=0 form=2 depth=0 zn7=false width=524288 n=12 packed=9571604 calls=80 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=false index=0 form=2 depth=0 zn7=false width=1573096 n=1 packed=1573384 calls=8 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=false index=1 form=2 depth=0 zn7=false width=4096 n=12 packed=3088277 calls=41 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=false index=1 form=2 depth=0 zn7=false width=131072 n=12 packed=4732007 calls=56 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=false index=1 form=2 depth=0 zn7=false width=524288 n=12 packed=8951288 calls=91 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=false index=1 form=2 depth=0 zn7=false width=1573096 n=1 packed=1573496 calls=8 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=false index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1424624 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=false index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2717813 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=false index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7803768 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=false index=2 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=1573384 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=pythia mode=stock-no-zn7 qualifying_size=1573096 offered=0 failed=0 priced_bytes=2520131
+    audit_history_prune_typed_test.go:261: MA4156 family=pythia mode=stock-no-zn7 nodes=3 options=9 applied=2 zn7_options=0 zn7_containers=0 logical=4731564 alloc=4747264 files=8
+=== RUN   TestMA4156Cold/pythia/stock
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=false index=0 form=2 depth=0 zn7=false width=4096 n=12 packed=3714401 calls=35 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=false index=0 form=2 depth=0 zn7=false width=131072 n=12 packed=5234352 calls=45 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=false index=0 form=2 depth=0 zn7=false width=524288 n=12 packed=9571604 calls=80 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=false index=0 form=2 depth=0 zn7=false width=1573096 n=1 packed=1573384 calls=8 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=false index=1 form=3 depth=1 zn7=true width=4096 n=12 packed=6886384 calls=115 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=false index=1 form=3 depth=1 zn7=true width=131072 n=12 packed=8924076 calls=146 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=false index=1 form=3 depth=1 zn7=true width=524288 n=12 packed=13905313 calls=221 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=false index=1 form=3 depth=1 zn7=true width=1573096 n=1 packed=2055122 calls=33 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=false index=2 form=1 depth=0 zn7=false width=4096 n=12 packed=1424624 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=false index=2 form=1 depth=0 zn7=false width=131072 n=12 packed=2717813 calls=26 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=false index=2 form=1 depth=0 zn7=false width=524288 n=12 packed=7803768 calls=79 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=false index=2 form=1 depth=0 zn7=false width=1573096 n=1 packed=1573384 calls=18 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=pythia mode=stock qualifying_size=1573096 offered=2 failed=0 priced_bytes=2222906
+    audit_history_prune_typed_test.go:261: MA4156 family=pythia mode=stock nodes=3 options=11 applied=2 zn7_options=2 zn7_containers=1 logical=3638594 alloc=3653632 files=8
+=== NAME  TestMA4156Cold/pythia
+    audit_history_prune_typed_test.go:264: MA4156 exact: pythia: all three signed current and direct archived controls
+=== RUN   TestMA4156Cold/olmo
+=== RUN   TestMA4156Cold/olmo/cdc
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=false index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1616128 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=false index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=3136097 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=false index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7834791 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=false index=0 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=1573368 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=false index=1 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1116376 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=false index=1 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2781722 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=false index=1 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7287308 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=false index=1 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=1573464 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=false index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1136777 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=false index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2597991 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=false index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7336558 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=false index=2 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=1573480 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=olmo mode=cdc qualifying_size=1573096 offered=0 failed=0 priced_bytes=0
+    audit_history_prune_typed_test.go:261: MA4156 family=olmo mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=4727549 alloc=4743168 files=7
+=== RUN   TestMA4156Cold/olmo/stock-no-zn7
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=false index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1616128 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=false index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=3136097 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=false index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7834791 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=false index=0 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=1573368 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=false index=1 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1116376 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=false index=1 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2781722 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=false index=1 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7287308 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=false index=1 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=1573464 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=false index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1136777 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=false index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=2597991 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=false index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=7336558 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=false index=2 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=1573480 calls=1 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=olmo mode=stock-no-zn7 qualifying_size=1573096 offered=0 failed=0 priced_bytes=4410904
+    audit_history_prune_typed_test.go:261: MA4156 family=olmo mode=stock-no-zn7 nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=4727549 alloc=4743168 files=7
+=== RUN   TestMA4156Cold/olmo/stock
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=false index=0 form=1 depth=0 zn7=false width=4096 n=12 packed=1616128 calls=13 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=false index=0 form=1 depth=0 zn7=false width=131072 n=12 packed=3136097 calls=28 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=false index=0 form=1 depth=0 zn7=false width=524288 n=12 packed=7834791 calls=73 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=false index=0 form=1 depth=0 zn7=false width=1573096 n=1 packed=1573368 calls=17 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=false index=1 form=3 depth=1 zn7=true width=4096 n=12 packed=7210988 calls=156 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=false index=1 form=3 depth=1 zn7=true width=131072 n=12 packed=9785185 calls=207 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=false index=1 form=3 depth=1 zn7=true width=524288 n=12 packed=16057252 calls=336 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=false index=1 form=3 depth=1 zn7=true width=1573096 n=1 packed=2520304 calls=53 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=false index=2 form=1 depth=0 zn7=false width=4096 n=12 packed=1136777 calls=13 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=false index=2 form=1 depth=0 zn7=false width=131072 n=12 packed=2597991 calls=35 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=false index=2 form=1 depth=0 zn7=false width=524288 n=12 packed=7336558 calls=99 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=false index=2 form=1 depth=0 zn7=false width=1573096 n=1 packed=1573480 calls=24 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=olmo mode=stock qualifying_size=1573096 offered=2 failed=0 priced_bytes=3888787
+    audit_history_prune_typed_test.go:261: MA4156 family=olmo mode=stock nodes=3 options=10 applied=1 zn7_options=2 zn7_containers=1 logical=4104125 alloc=4120576 files=8
+=== NAME  TestMA4156Cold/olmo
+    audit_history_prune_typed_test.go:264: MA4156 exact: olmo: all three signed current and direct archived controls
+--- PASS: TestMA4156Cold (6.03s)
+    --- PASS: TestMA4156Cold/smol (1.67s)
+        --- PASS: TestMA4156Cold/smol/cdc (0.13s)
+        --- PASS: TestMA4156Cold/smol/stock-no-zn7 (0.97s)
+        --- PASS: TestMA4156Cold/smol/stock (0.55s)
+    --- PASS: TestMA4156Cold/pythia (2.59s)
+        --- PASS: TestMA4156Cold/pythia/cdc (0.12s)
+        --- PASS: TestMA4156Cold/pythia/stock-no-zn7 (0.76s)
+        --- PASS: TestMA4156Cold/pythia/stock (1.70s)
+    --- PASS: TestMA4156Cold/olmo (1.77s)
+        --- PASS: TestMA4156Cold/olmo/cdc (0.12s)
+        --- PASS: TestMA4156Cold/olmo/stock-no-zn7 (0.45s)
+        --- PASS: TestMA4156Cold/olmo/stock (1.19s)
+=== RUN   TestMA4156Warm
+=== RUN   TestMA4156Warm/smol
+=== RUN   TestMA4156Warm/smol/cdc
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=true index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=917627 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=true index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1590775 calls=12 loose=0 loose_calls=0 cache_hits=9
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=true index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1813313 calls=6 loose=0 loose_calls=0 cache_hits=83
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=true index=0 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=29
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=true index=1 form=-1 depth=-1 zn7=false width=4096 n=12 packed=938624 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=true index=1 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1706365 calls=12 loose=0 loose_calls=0 cache_hits=9
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=true index=1 form=-1 depth=-1 zn7=false width=524288 n=12 packed=925378 calls=3 loose=0 loose_calls=0 cache_hits=85
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=true index=1 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=25
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=true index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=746059 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=true index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1663374 calls=12 loose=0 loose_calls=0 cache_hits=10
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=true index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1915324 calls=7 loose=0 loose_calls=0 cache_hits=97
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=cdc warm=true index=2 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=30
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=smol mode=cdc qualifying_size=1570796 offered=0 failed=0 priced_bytes=0
+    audit_history_prune_typed_test.go:261: MA4156 family=smol mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=4722727 alloc=4734976 files=7
+=== RUN   TestMA4156Warm/smol/stock-no-zn7
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=true index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=917627 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=true index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1590775 calls=12 loose=0 loose_calls=0 cache_hits=9
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=true index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1813313 calls=6 loose=0 loose_calls=0 cache_hits=83
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=true index=0 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=29
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=true index=1 form=-1 depth=-1 zn7=false width=4096 n=12 packed=938624 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=true index=1 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1706365 calls=12 loose=0 loose_calls=0 cache_hits=9
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=true index=1 form=-1 depth=-1 zn7=false width=524288 n=12 packed=925378 calls=3 loose=0 loose_calls=0 cache_hits=85
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=true index=1 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=25
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=true index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=746059 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=true index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1663374 calls=12 loose=0 loose_calls=0 cache_hits=10
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=true index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1915324 calls=7 loose=0 loose_calls=0 cache_hits=97
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock-no-zn7 warm=true index=2 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=30
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=smol mode=stock-no-zn7 qualifying_size=1570796 offered=0 failed=0 priced_bytes=3725419
+    audit_history_prune_typed_test.go:261: MA4156 family=smol mode=stock-no-zn7 nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=4722727 alloc=4734976 files=7
+=== RUN   TestMA4156Warm/smol/stock
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=true index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=917627 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=true index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1590775 calls=12 loose=0 loose_calls=0 cache_hits=9
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=true index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1813313 calls=6 loose=0 loose_calls=0 cache_hits=83
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=true index=0 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=29
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=true index=1 form=-1 depth=-1 zn7=false width=4096 n=12 packed=938624 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=true index=1 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1706365 calls=12 loose=0 loose_calls=0 cache_hits=9
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=true index=1 form=-1 depth=-1 zn7=false width=524288 n=12 packed=925378 calls=3 loose=0 loose_calls=0 cache_hits=85
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=true index=1 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=25
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=true index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=746059 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=true index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1663374 calls=12 loose=0 loose_calls=0 cache_hits=10
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=true index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1915324 calls=7 loose=0 loose_calls=0 cache_hits=97
+    audit_history_prune_typed_test.go:247: MA4156 load family=smol mode=stock warm=true index=2 form=-1 depth=-1 zn7=false width=1570796 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=30
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=smol mode=stock qualifying_size=1570796 offered=2 failed=0 priced_bytes=3725419
+    audit_history_prune_typed_test.go:261: MA4156 family=smol mode=stock nodes=3 options=10 applied=0 zn7_options=2 zn7_containers=0 logical=4722729 alloc=4734976 files=7
+=== NAME  TestMA4156Warm/smol
+    audit_history_prune_typed_test.go:264: MA4156 exact: smol: all three signed current and direct archived controls
+=== RUN   TestMA4156Warm/pythia
+=== RUN   TestMA4156Warm/pythia/cdc
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=true index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1234994 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=true index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1523621 calls=10 loose=0 loose_calls=0 cache_hits=10
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=true index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=932550 calls=4 loose=0 loose_calls=0 cache_hits=82
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=true index=0 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=20
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=true index=1 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1196115 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=true index=1 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1747538 calls=11 loose=0 loose_calls=0 cache_hits=10
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=true index=1 form=-1 depth=-1 zn7=false width=524288 n=12 packed=775806 calls=2 loose=0 loose_calls=0 cache_hits=68
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=true index=1 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=17
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=true index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1424624 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=true index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1316725 calls=10 loose=0 loose_calls=0 cache_hits=11
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=true index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1022305 calls=4 loose=0 loose_calls=0 cache_hits=65
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=cdc warm=true index=2 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=18
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=pythia mode=cdc qualifying_size=1573096 offered=0 failed=0 priced_bytes=0
+    audit_history_prune_typed_test.go:261: MA4156 family=pythia mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=4726611 alloc=4743168 files=7
+=== RUN   TestMA4156Warm/pythia/stock-no-zn7
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=true index=0 form=2 depth=0 zn7=false width=4096 n=12 packed=3714401 calls=35 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=true index=0 form=2 depth=0 zn7=false width=131072 n=12 packed=5234352 calls=45 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=true index=0 form=2 depth=0 zn7=false width=524288 n=12 packed=9571604 calls=80 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=true index=0 form=2 depth=0 zn7=false width=1573096 n=1 packed=1573384 calls=8 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=true index=1 form=2 depth=0 zn7=false width=4096 n=12 packed=3088277 calls=41 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=true index=1 form=2 depth=0 zn7=false width=131072 n=12 packed=4732007 calls=56 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=true index=1 form=2 depth=0 zn7=false width=524288 n=12 packed=8951288 calls=91 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=true index=1 form=2 depth=0 zn7=false width=1573096 n=1 packed=1573496 calls=8 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=true index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1424624 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=true index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1316725 calls=10 loose=0 loose_calls=0 cache_hits=11
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=true index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1022305 calls=4 loose=0 loose_calls=0 cache_hits=65
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock-no-zn7 warm=true index=2 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=18
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=pythia mode=stock-no-zn7 qualifying_size=1573096 offered=0 failed=0 priced_bytes=2520131
+    audit_history_prune_typed_test.go:261: MA4156 family=pythia mode=stock-no-zn7 nodes=3 options=9 applied=2 zn7_options=0 zn7_containers=0 logical=4731564 alloc=4747264 files=8
+=== RUN   TestMA4156Warm/pythia/stock
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=true index=0 form=2 depth=0 zn7=false width=4096 n=12 packed=3714401 calls=35 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=true index=0 form=2 depth=0 zn7=false width=131072 n=12 packed=5234352 calls=45 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=true index=0 form=2 depth=0 zn7=false width=524288 n=12 packed=9571604 calls=80 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=true index=0 form=2 depth=0 zn7=false width=1573096 n=1 packed=1573384 calls=8 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=true index=1 form=3 depth=1 zn7=true width=4096 n=12 packed=2920478 calls=48 loose=0 loose_calls=0 cache_hits=67
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=true index=1 form=3 depth=1 zn7=true width=131072 n=12 packed=241081 calls=5 loose=0 loose_calls=0 cache_hits=141
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=true index=1 form=3 depth=1 zn7=true width=524288 n=12 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=221
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=true index=1 form=3 depth=1 zn7=true width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=33
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=true index=2 form=1 depth=0 zn7=false width=4096 n=12 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=12
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=true index=2 form=1 depth=0 zn7=false width=131072 n=12 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=26
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=true index=2 form=1 depth=0 zn7=false width=524288 n=12 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=79
+    audit_history_prune_typed_test.go:247: MA4156 load family=pythia mode=stock warm=true index=2 form=1 depth=0 zn7=false width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=18
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=pythia mode=stock qualifying_size=1573096 offered=2 failed=0 priced_bytes=2222906
+    audit_history_prune_typed_test.go:261: MA4156 family=pythia mode=stock nodes=3 options=11 applied=2 zn7_options=2 zn7_containers=1 logical=3638594 alloc=3653632 files=8
+=== NAME  TestMA4156Warm/pythia
+    audit_history_prune_typed_test.go:264: MA4156 exact: pythia: all three signed current and direct archived controls
+=== RUN   TestMA4156Warm/olmo
+=== RUN   TestMA4156Warm/olmo/cdc
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=true index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1616128 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=true index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1376953 calls=9 loose=0 loose_calls=0 cache_hits=12
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=true index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1112356 calls=2 loose=0 loose_calls=0 cache_hits=60
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=true index=0 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=17
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=true index=1 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1116376 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=true index=1 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1596508 calls=11 loose=0 loose_calls=0 cache_hits=12
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=true index=1 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1300697 calls=4 loose=0 loose_calls=0 cache_hits=79
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=true index=1 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=23
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=true index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1136777 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=true index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1613249 calls=12 loose=0 loose_calls=0 cache_hits=10
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=true index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1373022 calls=3 loose=0 loose_calls=0 cache_hits=76
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=cdc warm=true index=2 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=24
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=olmo mode=cdc qualifying_size=1573096 offered=0 failed=0 priced_bytes=0
+    audit_history_prune_typed_test.go:261: MA4156 family=olmo mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=4727549 alloc=4743168 files=7
+=== RUN   TestMA4156Warm/olmo/stock-no-zn7
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=true index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1616128 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=true index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1376953 calls=9 loose=0 loose_calls=0 cache_hits=12
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=true index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1112356 calls=2 loose=0 loose_calls=0 cache_hits=60
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=true index=0 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=17
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=true index=1 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1116376 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=true index=1 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1596508 calls=11 loose=0 loose_calls=0 cache_hits=12
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=true index=1 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1300697 calls=4 loose=0 loose_calls=0 cache_hits=79
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=true index=1 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=23
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=true index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1136777 calls=12 loose=0 loose_calls=0 cache_hits=0
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=true index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1613249 calls=12 loose=0 loose_calls=0 cache_hits=10
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=true index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1373022 calls=3 loose=0 loose_calls=0 cache_hits=76
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock-no-zn7 warm=true index=2 form=-1 depth=-1 zn7=false width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=24
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=olmo mode=stock-no-zn7 qualifying_size=1573096 offered=0 failed=0 priced_bytes=4410904
+    audit_history_prune_typed_test.go:261: MA4156 family=olmo mode=stock-no-zn7 nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=4727549 alloc=4743168 files=7
+=== RUN   TestMA4156Warm/olmo/stock
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=true index=0 form=1 depth=0 zn7=false width=4096 n=12 packed=1239154 calls=11 loose=0 loose_calls=0 cache_hits=2
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=true index=0 form=1 depth=0 zn7=false width=131072 n=12 packed=334214 calls=6 loose=0 loose_calls=0 cache_hits=22
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=true index=0 form=1 depth=0 zn7=false width=524288 n=12 packed=78453 calls=3 loose=0 loose_calls=0 cache_hits=70
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=true index=0 form=1 depth=0 zn7=false width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=17
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=true index=1 form=3 depth=1 zn7=true width=4096 n=12 packed=4007747 calls=85 loose=0 loose_calls=0 cache_hits=71
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=true index=1 form=3 depth=1 zn7=true width=131072 n=12 packed=360209 calls=8 loose=0 loose_calls=0 cache_hits=199
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=true index=1 form=3 depth=1 zn7=true width=524288 n=12 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=336
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=true index=1 form=3 depth=1 zn7=true width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=53
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=true index=2 form=1 depth=0 zn7=false width=4096 n=12 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=13
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=true index=2 form=1 depth=0 zn7=false width=131072 n=12 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=35
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=true index=2 form=1 depth=0 zn7=false width=524288 n=12 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=99
+    audit_history_prune_typed_test.go:247: MA4156 load family=olmo mode=stock warm=true index=2 form=1 depth=0 zn7=false width=1573096 n=1 packed=0 calls=0 loose=0 loose_calls=0 cache_hits=24
+    audit_history_prune_typed_test.go:256: MA4156 ZN7 admission family=olmo mode=stock qualifying_size=1573096 offered=2 failed=0 priced_bytes=3888787
+    audit_history_prune_typed_test.go:261: MA4156 family=olmo mode=stock nodes=3 options=10 applied=1 zn7_options=2 zn7_containers=1 logical=4104125 alloc=4120576 files=8
+=== NAME  TestMA4156Warm/olmo
+    audit_history_prune_typed_test.go:264: MA4156 exact: olmo: all three signed current and direct archived controls
+--- PASS: TestMA4156Warm (5.14s)
+    --- PASS: TestMA4156Warm/smol (1.07s)
+        --- PASS: TestMA4156Warm/smol/cdc (0.09s)
+        --- PASS: TestMA4156Warm/smol/stock-no-zn7 (0.42s)
+        --- PASS: TestMA4156Warm/smol/stock (0.55s)
+    --- PASS: TestMA4156Warm/pythia (2.40s)
+        --- PASS: TestMA4156Warm/pythia/cdc (0.10s)
+        --- PASS: TestMA4156Warm/pythia/stock-no-zn7 (1.11s)
+        --- PASS: TestMA4156Warm/pythia/stock (1.18s)
+    --- PASS: TestMA4156Warm/olmo (1.67s)
+        --- PASS: TestMA4156Warm/olmo/cdc (0.10s)
+        --- PASS: TestMA4156Warm/olmo/stock-no-zn7 (0.82s)
+        --- PASS: TestMA4156Warm/olmo/stock (0.74s)
+PASS
+ok  	zeros3	11.185s
