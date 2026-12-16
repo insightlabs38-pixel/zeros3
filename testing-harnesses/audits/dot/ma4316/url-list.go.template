@@ -1,0 +1,72 @@
+package main
+
+import(
+ "bytes"
+ "encoding/xml"
+ "fmt"
+ "net/http"
+ "net/http/httptest"
+ "net/url"
+ "runtime"
+ "strings"
+ "sync/atomic"
+ "syscall"
+ "testing"
+ "time"
+)
+
+var ma4316Mode atomic.Uint32
+func ma4316CPU(t *testing.T) int64 {
+ t.Helper()
+ var r syscall.Rusage
+ mustOK(t,syscall.Getrusage(syscall.RUSAGE_SELF,&r))
+ return r.Utime.Nano()+r.Stime.Nano()
+}
+
+func TestMA4316SignedURLList(t *testing.T){
+ useProductionLayout(t)
+ defer ma4316Mode.Store(0)
+ e:=p2New(t)
+ fixed:=[]byte("constant object data")
+ for _,panel:=range []struct{name,key string}{{"short","plain.txt"},{"ascii",strings.Repeat("package-code.tgz",55)},{"escaped",strings.Repeat("語 % +&",100)},{"mixed",strings.Repeat("a-long-package-n%C3%BCmber-",29)}}{
+  for i:=range 129{
+   _,err:=e.s.PutObject("b",fmt.Sprintf("%s/k-%03d-%s",panel.name,i,panel.key),fixed,"application/octet-stream",nil);mustOK(t,err)
+  }
+ }
+ e.s.sealSegments()
+ for _,panel:=range []struct{name,prefix string; raw bool}{
+  {"short","short",false},{"ascii","ascii",false},{"escaped","escaped",false},{"mixed","mixed",false},{"plain-control","escaped",true},
+ }{
+  list:=func(token string)[]byte{
+   q:=url.Values{"list-type":{"2"},"max-keys":{"128"},"prefix":{panel.prefix+"/"}}
+   if !panel.raw {q.Set("encoding-type","url")}
+   if token!="" {q.Set("continuation-token",token)}
+   r:=mustSignedRequest(t,e.signer,http.MethodGet,"http://test.invalid/b?"+q.Encode(),nil)
+   r.RequestURI=r.URL.RequestURI()
+   w:=httptest.NewRecorder();e.srv.ServeHTTP(w,r)
+   if w.Code!=200{t.Fatalf("%s: HTTP %d",panel.name,w.Code)}
+   return w.Body.Bytes()
+  }
+  ma4316Mode.Store(0)
+  expected:=list("")
+  var first,final listBucketResult
+  mustOK(t,xml.Unmarshal(expected,&first))
+  if !first.IsTruncated||len(first.Contents)!=128||first.NextContinuationToken==""{t.Fatal("wrong first page",panel.name)}
+  expectedLast:=list(first.NextContinuationToken)
+  mustOK(t,xml.Unmarshal(expectedLast,&final))
+  if final.IsTruncated||len(final.Contents)!=1{t.Fatal("wrong continuation page",panel.name)}
+  count:=6;if testRace {count=1}
+  for round:=range count{
+   for j:=range 4{
+    mode:=(round+j)%4;ma4316Mode.Store(uint32(mode))
+    var a,b runtime.MemStats;runtime.ReadMemStats(&a)
+    cpu,now:=ma4316CPU(t),time.Now()
+    for range 4{if !bytes.Equal(expected,list("")){t.Fatal("XML changed",panel.name,mode)}}
+    elapsed,process:=time.Since(now).Nanoseconds(),ma4316CPU(t)-cpu;runtime.ReadMemStats(&b)
+    if !bytes.Equal(expectedLast,list(first.NextContinuationToken)){t.Fatal("continuation bytes changed",panel.name,mode)}
+    t.Logf("MA4316 costs shape=%s round=%d arm=%d cpu_ns=%d wall_ns=%d alloc=%d response=%d",panel.name,round,mode,process,elapsed,b.TotalAlloc-a.TotalAlloc,len(expected))
+   }
+  }
+ }
+ t.Log("MA4316 exact signed URL and plain XML across page boundary")
+}
