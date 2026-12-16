@@ -15,7 +15,7 @@ put('ma4134AuditPacks(t,l,key,mode,"reclaimed",originals)',
                         rp,e:=repackStore(d,repackOptions{TargetBytes:defaultPackTargetBytes,MaxLivePercent:100,Compress:true,Recompress:true,KeepUnchanged:true})
                         mustOK(t,e)
                         if !rp.LiveSetOK{t.Fatal("unsafe physical control")}
-                        t.Logf("MA4134 recompressed mode=%s source_packs=%d rewritten=%d initial_file_bytes=%d",mode,rp.PacksSelected,rp.PacksRewritten,rp.PackFileBytes)
+                        t.Logf("MA4134 recompressed mode=%s source_packs=%d rewritten=%d initial_file_bytes=%d bytes_read=%d written=%d preflight_read=%d",mode,rp.PacksSelected,rp.PacksRewritten,rp.PackFileBytes,rp.BytesRead,rp.BytesWritten,rp.PreflightReadBytes)
                     })
                     l.close()
                     l.open()
@@ -23,4 +23,18 @@ put('ma4134AuditPacks(t,l,key,mode,"reclaimed",originals)',
                     l.verifyOK("recompressed test layout")
                     ma4134Layout(t,d,"recompressed")
                     ma4134AuditPacks(t,l,key,mode,"recompressed",originals)''')
+put("counts:=map[string][2]int64{}",
+    "counts:=map[string][2]int64{}\n quoted:=map[[32]byte]bool{}\n var planeStored,planePrice int64")
+put("a[1]+=int64(ent.stored)+ent.recHdr()+packIndexEntrySize",
+    """a[1]+=int64(ent.stored)+ent.recHdr()+packIndexEntrySize
+            if own[ent.sha]&4!=0&&live.has(ent.sha)&&!quoted[ent.sha]{
+                quoted[ent.sha]=true
+                bytes,e:=s.casRead(ent.sha);if e!=nil{return e}
+                planeStored+=int64(ent.stored)
+                planePrice+=packPriceLen(bytes)
+            }""")
+put("return seen",
+    """t.Logf("MA4134 plane payload mode=%s phase=%s unique=%d stored=%d estimated_level6=%d",
+           mode,phase,len(quoted),planeStored,planePrice)
+    return seen""")
 b.write_text(s)

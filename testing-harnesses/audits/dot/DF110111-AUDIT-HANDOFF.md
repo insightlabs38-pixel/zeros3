@@ -29,7 +29,7 @@ are in the audit folder on audit/dot, not in the upstream engine.
 | Real CLR layout append | [Clean MA4108](ma4108/README.md) independently qualifies prior 14.68 MB allocation reduction with both builds/race | No sharing of offsets in real compiler; [content duplicate screen](ma4138/PLAN.md) has three new holdouts |
 | Large signed model ranges | [MA4098](ma4098/RESULTS.md) 16 KiB cuts scatter, wide OLMo regresses; [MA4096](ma4096/RESULTS.md) no same-request repeats | [Physical record width](ma4122/PLAN.md) and [larger ZN7 signed demand](ma4136/PLAN.md) are separate |
 | Reusable exponent tables | [LR976](lr976/README.md) F32 transfer loses 30–95% relative to independent exponent coding; [complete frame screen](lr978/README.md) retains independent split | [Native codec prototype](ma4132/PLAN.md) includes DF110's entropy retry and per-frame proof overhead; no new format |
-| Compression debt | [LR980](lr980/README.md) byte-time sensitivity, not measured future savings | [Digest trace](ma4130/PLAN.md) and [explicit recompression and current-price control](ma4134/PLAN.md) test the missing physical realization |
+| Compression debt | [LR980](lr980/README.md) byte-time sensitivity, not measured future savings | [Digest trace](ma4130/RESULTS.md) confirms new raw packs, not obsolete CDC; [explicit recompression/current pricing](ma4134/PLAN.md) and [initial representation-only compression](ma4152/PLAN.md) test realization |
 
 Each patch applies to its named pristine owner. Do not stack
 producer stamps. Read the paired controls, patch inverse and

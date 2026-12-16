@@ -10,3 +10,11 @@ which predicts the current sink's raw estimate. Compare all three phases,
 marked digest categories and native ext4 allocation. Every current signed
 and historical verified response must match after the control. No change
 to compaction cadence, defaults, production pack bytes, or ownership.
+
+The MA4130 preliminary normal digest trace shows all 17 old switched
+chunks retire, but all 18 new live model payload records are raw.
+Do not confuse this with retained obsolete data. For each phase,
+quote packPriceLen on the real verified component bytes, independently
+from observed stored payload lengths. Measure extra repack bytes to
+test the cost of realizing the price. The archive, mixed and
+PriceCurrentStorage controls remain distinct.
