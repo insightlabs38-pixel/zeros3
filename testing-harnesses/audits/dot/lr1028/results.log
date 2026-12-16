@@ -1,0 +1,11 @@
+trace fixture End64_bytes/frames Tail16_bytes/frames Joint_bytes/frames unionB_all
+arrow26 duckdb-late-metadata-192.parquet 201653/4 218029/5 201645/6 136117
+arrow26 duckdb-late-metadata-768.parquet 244276/4 260652/6 244268/6 178740
+duckdb1.4.2:default duckdb-late-metadata-192.parquet 201653/4 136117/3 136117/4 136117
+duckdb1.4.2:default duckdb-late-metadata-768.parquet 244276/4 178740/4 178740/4 178740
+duckdb1.4.2:prefetch-off duckdb-late-metadata-192.parquet 136117/3 136117/3 136117/4 136117
+duckdb1.4.2:prefetch-off duckdb-late-metadata-768.parquet 178740/3 178740/4 178740/4 178740
+duckdb2.0.1:default duckdb-late-metadata-192.parquet 201653/4 152493/4 152493/5 136117
+duckdb2.0.1:default duckdb-late-metadata-768.parquet 244276/4 195116/5 195116/5 178740
+duckdb2.0.1:prefetch-off duckdb-late-metadata-192.parquet 136117/3 136117/3 136117/4 136117
+duckdb2.0.1:prefetch-off duckdb-late-metadata-768.parquet 178740/3 178740/4 178740/4 178740
