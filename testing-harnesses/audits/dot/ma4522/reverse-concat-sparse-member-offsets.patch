@@ -1,0 +1,125 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135,18 +135,18 @@
+ //    75509    Portable snapshot bundles (`zeros3 bundle`)
+ //    77331    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    78211    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    97800    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110191    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118091    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119177    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   120533    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   121765    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   123217    Verified decoded-window cache (B9)
+-//   125503    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   126859    Windowed and estimated similarity deltas (extracted dcore)
+-//   129118    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   137245    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   143517    CLI dispatch, HTTP server/startup, and main
++//    97780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110171    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   120513    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   121745    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123197    Verified decoded-window cache (B9)
++//   125483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   126839    Windowed and estimated similarity deltas (extracted dcore)
++//   129098    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   137225    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   143497    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -78342,12 +78342,11 @@
+ 
+ // repObject is a decoded representation object.
+ type repObject struct {
+-	Kind         repKind
+-	Size         int64
+-	Members      []repMember
+-	Recipe       []byte
+-	Indexes      []repIndex
+-	concatStarts []int64 // parsed, immutable sparse member offsets; not on wire
++	Kind    repKind
++	Size    int64
++	Members []repMember
++	Recipe  []byte
++	Indexes []repIndex
+ }
+ 
+ // repLimits bound every parse and walk; the zero value selects the defaults.
+@@ -78619,16 +78618,6 @@
+ 	if err := rep.validate(lim); err != nil {
+ 		return nil, err
+ 	}
+-	if rep.Kind == repKindConcat && len(rep.Members) >= 256 {
+-		var pos int64
+-		rep.concatStarts = make([]int64, 0, (len(rep.Members)-1)/repConcatStartStep)
+-		for i, m := range rep.Members {
+-			if i > 0 && i%repConcatStartStep == 0 {
+-				rep.concatStarts = append(rep.concatStarts, pos)
+-			}
+-			pos += m.Size
+-		}
+-	}
+ 	return rep, nil
+ }
+ 
+@@ -78979,7 +78968,7 @@
+ }
+ 
+ func (c *repReadCache) putRep(id [32]byte, rep *repObject, size int64) {
+-	cost := 4*size + 256 + 8*int64(cap(rep.concatStarts)) // parsed members, plus owned sparse offsets
++	cost := 4*size + 256 // parsed members are several times their wire size
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	if cost > c.max/4 {
+@@ -85856,22 +85845,13 @@
+ }
+ func (p *primedReader) close() { p.rd.close() }
+ 
+-const repConcatStartStep = 32
+-
+-func repConcatStart(rep *repObject, off int64) (int, int64) {
+-	if len(rep.concatStarts) == 0 || off < rep.concatStarts[0] {
+-		return 0, 0
+-	}
+-	j := sort.Search(len(rep.concatStarts), func(i int) bool { return rep.concatStarts[i] > off }) - 1
+-	return (j + 1) * repConcatStartStep, rep.concatStarts[j]
+-}
+-
+-// concatRangeSupported reports whether every member overlapping the range is stored.
++// concatRangeSupported reports whether every member overlapping the range is a
++// stored component (a derived member needs a child reconstruction: use CDC).
+ func concatRangeSupported(rep *repObject, off, end int64) bool {
+-	i, pos := repConcatStart(rep, off)
+-	for ; i < len(rep.Members) && pos < end; i++ {
++	pos := int64(0)
++	for i := range rep.Members {
+ 		m := &rep.Members[i]
+-		if pos+m.Size > off && m.Role != repStored {
++		if pos < end && pos+m.Size > off && m.Role != repStored {
+ 			return false
+ 		}
+ 		pos += m.Size
+@@ -85881,8 +85861,8 @@
+ 
+ func concatReadRange(c *repCall, off, n int64, w io.Writer) error {
+ 	end := off + n
+-	i, pos := repConcatStart(c.Rep, off)
+-	for ; i < len(c.Rep.Members); i++ {
++	pos := int64(0)
++	for i := range c.Rep.Members {
+ 		m := &c.Rep.Members[i]
+ 		if pos >= end {
+ 			break
+@@ -116375,7 +116355,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c5ed5f26b4f481839fead4989e6a30e03ac809bcf60a5c60dc1a912955ff6760"
++const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
+ 
+ // END rgProducerSource
+ 

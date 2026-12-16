@@ -1,0 +1,2 @@
+# MA4524: amortization and cold cost of sparse concat offsets
+On the new optional candidate structure, isolate allocating/building the sparse table from the agreed short-circuit checker by disabling only index construction in the comparator. Measure 64 parses per rotated sample with 0/1/8/32 probes and known roster sizes. Compare actual allocation bytes as well as CPU. No wire, stored size, exactness, network, whole-object, or production claim; MA4522 handles signed and cross-architecture qualification independently.

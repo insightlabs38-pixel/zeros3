@@ -1,0 +1,34 @@
+=== RUN   TestMA4522MembershipIntervals
+    offset_test.go:81: MA4522 fixture=0 mix=false retained_offsets=0
+    offset_test.go:81: MA4522 fixture=0 mix=true retained_offsets=0
+    offset_test.go:81: MA4522 fixture=1 mix=false retained_offsets=0
+    offset_test.go:81: MA4522 fixture=1 mix=true retained_offsets=0
+    offset_test.go:81: MA4522 fixture=31 mix=false retained_offsets=0
+    offset_test.go:81: MA4522 fixture=31 mix=true retained_offsets=0
+    offset_test.go:81: MA4522 fixture=32 mix=false retained_offsets=0
+    offset_test.go:81: MA4522 fixture=32 mix=true retained_offsets=0
+    offset_test.go:81: MA4522 fixture=255 mix=false retained_offsets=0
+    offset_test.go:81: MA4522 fixture=255 mix=true retained_offsets=0
+    offset_test.go:81: MA4522 fixture=256 mix=false retained_offsets=56
+    offset_test.go:81: MA4522 fixture=256 mix=true retained_offsets=56
+    offset_test.go:81: MA4522 fixture=801 mix=false retained_offsets=200
+    offset_test.go:81: MA4522 fixture=801 mix=true retained_offsets=200
+    offset_test.go:81: MA4522 fixture=7891 mix=false retained_offsets=1968
+    offset_test.go:81: MA4522 fixture=7891 mix=true retained_offsets=1968
+--- PASS: TestMA4522MembershipIntervals (0.35s)
+=== RUN   TestMA4520SignedTreeRecipePressure
+=== RUN   TestMA4520SignedTreeRecipePressure/0
+    shape_test.go:180: MA4520 group=0 budget=1048576 pass=0 signed=32 verified_recipe_bytes=8021376 verified_recipe_chunks=128
+    shape_test.go:180: MA4520 group=0 budget=1048576 pass=1 signed=32 verified_recipe_bytes=8021376 verified_recipe_chunks=128
+    shape_test.go:180: MA4520 group=0 budget=16777216 pass=0 signed=32 verified_recipe_bytes=501336 verified_recipe_chunks=8
+    shape_test.go:180: MA4520 group=0 budget=16777216 pass=1 signed=32 verified_recipe_bytes=0 verified_recipe_chunks=0
+=== RUN   TestMA4520SignedTreeRecipePressure/256
+    shape_test.go:180: MA4520 group=256 budget=1048576 pass=0 signed=32 verified_recipe_bytes=210792 verified_recipe_chunks=26
+    shape_test.go:180: MA4520 group=256 budget=1048576 pass=1 signed=32 verified_recipe_bytes=0 verified_recipe_chunks=0
+    shape_test.go:180: MA4520 group=256 budget=16777216 pass=0 signed=32 verified_recipe_bytes=210792 verified_recipe_chunks=26
+    shape_test.go:180: MA4520 group=256 budget=16777216 pass=1 signed=32 verified_recipe_bytes=0 verified_recipe_chunks=0
+--- PASS: TestMA4520SignedTreeRecipePressure (3.18s)
+    --- PASS: TestMA4520SignedTreeRecipePressure/0 (1.85s)
+    --- PASS: TestMA4520SignedTreeRecipePressure/256 (1.33s)
+PASS
+ok  	command-line-arguments	4.562s

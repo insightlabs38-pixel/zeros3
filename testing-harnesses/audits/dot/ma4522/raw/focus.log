@@ -1,0 +1,99 @@
+=== RUN   TestMA4522MembershipIntervals
+    offset_test.go:81: MA4522 fixture=0 mix=false retained_offsets=0
+    offset_test.go:81: MA4522 fixture=0 mix=true retained_offsets=0
+    offset_test.go:81: MA4522 fixture=1 mix=false retained_offsets=0
+    offset_test.go:81: MA4522 fixture=1 mix=true retained_offsets=0
+    offset_test.go:81: MA4522 fixture=31 mix=false retained_offsets=0
+    offset_test.go:81: MA4522 fixture=31 mix=true retained_offsets=0
+    offset_test.go:81: MA4522 fixture=32 mix=false retained_offsets=0
+    offset_test.go:81: MA4522 fixture=32 mix=true retained_offsets=0
+    offset_test.go:81: MA4522 fixture=255 mix=false retained_offsets=0
+    offset_test.go:81: MA4522 fixture=255 mix=true retained_offsets=0
+    offset_test.go:81: MA4522 fixture=256 mix=false retained_offsets=56
+    offset_test.go:81: MA4522 fixture=256 mix=true retained_offsets=56
+    offset_test.go:81: MA4522 fixture=801 mix=false retained_offsets=200
+    offset_test.go:81: MA4522 fixture=801 mix=true retained_offsets=200
+    offset_test.go:81: MA4522 fixture=7891 mix=false retained_offsets=1968
+    offset_test.go:81: MA4522 fixture=7891 mix=true retained_offsets=1968
+--- PASS: TestMA4522MembershipIntervals (0.04s)
+=== RUN   TestMA4522Kernel
+    offset_test.go:112: MA4522 kernel members=64 rank=1 trial=0 stock_ns=475538 indexed_ns=84377
+    offset_test.go:112: MA4522 kernel members=64 rank=1 trial=1 stock_ns=454907 indexed_ns=81272
+    offset_test.go:112: MA4522 kernel members=64 rank=1 trial=2 stock_ns=467466 indexed_ns=71558
+    offset_test.go:112: MA4522 kernel members=64 rank=1 trial=3 stock_ns=457771 indexed_ns=71538
+    offset_test.go:112: MA4522 kernel members=64 rank=1 trial=4 stock_ns=547496 indexed_ns=71658
+    offset_test.go:112: MA4522 kernel members=64 rank=1 trial=5 stock_ns=454896 indexed_ns=71527
+    offset_test.go:112: MA4522 kernel members=64 rank=1 trial=6 stock_ns=468657 indexed_ns=71598
+    offset_test.go:112: MA4522 kernel members=64 rank=50 trial=0 stock_ns=577552 indexed_ns=316057
+    offset_test.go:112: MA4522 kernel members=64 rank=50 trial=1 stock_ns=571212 indexed_ns=269707
+    offset_test.go:112: MA4522 kernel members=64 rank=50 trial=2 stock_ns=558763 indexed_ns=285181
+    offset_test.go:112: MA4522 kernel members=64 rank=50 trial=3 stock_ns=558834 indexed_ns=388877
+    offset_test.go:112: MA4522 kernel members=64 rank=50 trial=4 stock_ns=584412 indexed_ns=286151
+    offset_test.go:112: MA4522 kernel members=64 rank=50 trial=5 stock_ns=558793 indexed_ns=278641
+    offset_test.go:112: MA4522 kernel members=64 rank=50 trial=6 stock_ns=572293 indexed_ns=267154
+    offset_test.go:112: MA4522 kernel members=64 rank=99 trial=0 stock_ns=740978 indexed_ns=471361
+    offset_test.go:112: MA4522 kernel members=64 rank=99 trial=1 stock_ns=668639 indexed_ns=485934
+    offset_test.go:112: MA4522 kernel members=64 rank=99 trial=2 stock_ns=662329 indexed_ns=485242
+    offset_test.go:112: MA4522 kernel members=64 rank=99 trial=3 stock_ns=660226 indexed_ns=471101
+    offset_test.go:112: MA4522 kernel members=64 rank=99 trial=4 stock_ns=649710 indexed_ns=659686
+    offset_test.go:112: MA4522 kernel members=64 rank=99 trial=5 stock_ns=646646 indexed_ns=523520
+    offset_test.go:112: MA4522 kernel members=64 rank=99 trial=6 stock_ns=660036 indexed_ns=471141
+    offset_test.go:112: MA4522 kernel members=512 rank=1 trial=0 stock_ns=4051684 indexed_ns=104237
+    offset_test.go:112: MA4522 kernel members=512 rank=1 trial=1 stock_ns=4313189 indexed_ns=104017
+    offset_test.go:112: MA4522 kernel members=512 rank=1 trial=2 stock_ns=3854367 indexed_ns=115604
+    offset_test.go:112: MA4522 kernel members=512 rank=1 trial=3 stock_ns=3910892 indexed_ns=104017
+    offset_test.go:112: MA4522 kernel members=512 rank=1 trial=4 stock_ns=3849108 indexed_ns=118158
+    offset_test.go:112: MA4522 kernel members=512 rank=1 trial=5 stock_ns=3856309 indexed_ns=104027
+    offset_test.go:112: MA4522 kernel members=512 rank=1 trial=6 stock_ns=3842799 indexed_ns=115775
+    offset_test.go:112: MA4522 kernel members=512 rank=50 trial=0 stock_ns=5133937 indexed_ns=65850
+    offset_test.go:112: MA4522 kernel members=512 rank=50 trial=1 stock_ns=4731451 indexed_ns=78027
+    offset_test.go:112: MA4522 kernel members=512 rank=50 trial=2 stock_ns=4601404 indexed_ns=68534
+    offset_test.go:112: MA4522 kernel members=512 rank=50 trial=3 stock_ns=4917411 indexed_ns=78017
+    offset_test.go:112: MA4522 kernel members=512 rank=50 trial=4 stock_ns=4753142 indexed_ns=91267
+    offset_test.go:112: MA4522 kernel members=512 rank=50 trial=5 stock_ns=4748096 indexed_ns=77998
+    offset_test.go:112: MA4522 kernel members=512 rank=50 trial=6 stock_ns=4612491 indexed_ns=78188
+    offset_test.go:112: MA4522 kernel members=512 rank=99 trial=0 stock_ns=5251445 indexed_ns=242636
+    offset_test.go:112: MA4522 kernel members=512 rank=99 trial=1 stock_ns=5274009 indexed_ns=251559
+    offset_test.go:112: MA4522 kernel members=512 rank=99 trial=2 stock_ns=5342042 indexed_ns=250488
+    offset_test.go:112: MA4522 kernel members=512 rank=99 trial=3 stock_ns=5609195 indexed_ns=254814
+    offset_test.go:112: MA4522 kernel members=512 rank=99 trial=4 stock_ns=5456976 indexed_ns=239111
+    offset_test.go:112: MA4522 kernel members=512 rank=99 trial=5 stock_ns=5516295 indexed_ns=244208
+    offset_test.go:112: MA4522 kernel members=512 rank=99 trial=6 stock_ns=5537907 indexed_ns=256618
+    offset_test.go:112: MA4522 kernel members=8192 rank=1 trial=0 stock_ns=88834051 indexed_ns=274524
+    offset_test.go:112: MA4522 kernel members=8192 rank=1 trial=1 stock_ns=84803307 indexed_ns=314384
+    offset_test.go:112: MA4522 kernel members=8192 rank=1 trial=2 stock_ns=86757547 indexed_ns=247484
+    offset_test.go:112: MA4522 kernel members=8192 rank=1 trial=3 stock_ns=118261420 indexed_ns=292391
+    offset_test.go:112: MA4522 kernel members=8192 rank=1 trial=4 stock_ns=126403798 indexed_ns=577271
+    offset_test.go:112: MA4522 kernel members=8192 rank=1 trial=5 stock_ns=84783928 indexed_ns=256377
+    offset_test.go:112: MA4522 kernel members=8192 rank=1 trial=6 stock_ns=88212082 indexed_ns=230007
+    offset_test.go:112: MA4522 kernel members=8192 rank=50 trial=0 stock_ns=95974016 indexed_ns=356798
+    offset_test.go:112: MA4522 kernel members=8192 rank=50 trial=1 stock_ns=96962459 indexed_ns=198239
+    offset_test.go:112: MA4522 kernel members=8192 rank=50 trial=2 stock_ns=95093287 indexed_ns=314474
+    offset_test.go:112: MA4522 kernel members=8192 rank=50 trial=3 stock_ns=106111524 indexed_ns=217699
+    offset_test.go:112: MA4522 kernel members=8192 rank=50 trial=4 stock_ns=95871791 indexed_ns=200893
+    offset_test.go:112: MA4522 kernel members=8192 rank=50 trial=5 stock_ns=102372741 indexed_ns=198290
+    offset_test.go:112: MA4522 kernel members=8192 rank=50 trial=6 stock_ns=94077783 indexed_ns=202355
+    offset_test.go:112: MA4522 kernel members=8192 rank=99 trial=0 stock_ns=103289255 indexed_ns=330999
+    offset_test.go:112: MA4522 kernel members=8192 rank=99 trial=1 stock_ns=104383466 indexed_ns=203326
+    offset_test.go:112: MA4522 kernel members=8192 rank=99 trial=2 stock_ns=111841962 indexed_ns=219762
+    offset_test.go:112: MA4522 kernel members=8192 rank=99 trial=3 stock_ns=103865204 indexed_ns=269587
+    offset_test.go:112: MA4522 kernel members=8192 rank=99 trial=4 stock_ns=107445878 indexed_ns=243798
+    offset_test.go:112: MA4522 kernel members=8192 rank=99 trial=5 stock_ns=103021782 indexed_ns=208404
+    offset_test.go:112: MA4522 kernel members=8192 rank=99 trial=6 stock_ns=108083109 indexed_ns=207263
+--- PASS: TestMA4522Kernel (2.26s)
+=== RUN   TestMA4520SignedTreeRecipePressure
+=== RUN   TestMA4520SignedTreeRecipePressure/0
+    shape_test.go:180: MA4520 group=0 budget=1048576 pass=0 signed=32 verified_recipe_bytes=8021376 verified_recipe_chunks=128
+    shape_test.go:180: MA4520 group=0 budget=1048576 pass=1 signed=32 verified_recipe_bytes=8021376 verified_recipe_chunks=128
+    shape_test.go:180: MA4520 group=0 budget=16777216 pass=0 signed=32 verified_recipe_bytes=501336 verified_recipe_chunks=8
+    shape_test.go:180: MA4520 group=0 budget=16777216 pass=1 signed=32 verified_recipe_bytes=0 verified_recipe_chunks=0
+=== RUN   TestMA4520SignedTreeRecipePressure/256
+    shape_test.go:180: MA4520 group=256 budget=1048576 pass=0 signed=32 verified_recipe_bytes=210792 verified_recipe_chunks=26
+    shape_test.go:180: MA4520 group=256 budget=1048576 pass=1 signed=32 verified_recipe_bytes=0 verified_recipe_chunks=0
+    shape_test.go:180: MA4520 group=256 budget=16777216 pass=0 signed=32 verified_recipe_bytes=210792 verified_recipe_chunks=26
+    shape_test.go:180: MA4520 group=256 budget=16777216 pass=1 signed=32 verified_recipe_bytes=0 verified_recipe_chunks=0
+--- PASS: TestMA4520SignedTreeRecipePressure (1.20s)
+    --- PASS: TestMA4520SignedTreeRecipePressure/0 (0.89s)
+    --- PASS: TestMA4520SignedTreeRecipePressure/256 (0.31s)
+PASS
+ok  	command-line-arguments	3.523s
