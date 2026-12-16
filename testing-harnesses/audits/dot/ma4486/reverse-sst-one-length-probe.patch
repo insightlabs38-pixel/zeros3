@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135,18 +135,18 @@
+ //    75509    Portable snapshot bundles (`zeros3 bundle`)
+ //    77331    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    78211    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    97786    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110177    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118077    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119163    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   120519    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   121751    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   123203    Verified decoded-window cache (B9)
+-//   125489    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   126845    Windowed and estimated similarity deltas (extracted dcore)
+-//   129104    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   137231    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   143503    CLI dispatch, HTTP server/startup, and main
++//    97780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110171    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   120513    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   121745    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123197    Verified decoded-window cache (B9)
++//   125483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   126839    Windowed and estimated similarity deltas (extracted dcore)
++//   129098    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   137225    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   143497    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -78668,12 +78668,6 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return repReadSizedObject(src, id, declared, max, size)
+-}
+-
+-// repReadSizedObject is repReadObject after the caller has already resolved
+-// the member length. The returned bytes still match the address and declaration.
+-func repReadSizedObject(src repSource, id [32]byte, declared, max, size int64) ([]byte, error) {
+ 	if size < 0 || (declared >= 0 && size != declared) {
+ 		return nil, fmt.Errorf("%w: %x is %d bytes, recipe says %d", errRepMismatch, id[:6], size, declared)
+ 	}
+@@ -116361,7 +116355,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "0d4bfdda87bc0d162ef26105f958ca5a56e8813c15d8ca4d684692db349287e8"
++const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
+ 
+ // END rgProducerSource
+ 
+@@ -154722,7 +154716,7 @@
+ 	if n < 0 || n > 32<<20 {
+ 		return nil, errRepLimit
+ 	}
+-	return repReadSizedObject(c.env.Src, id, c.Rep.Members[i].Size, c.env.Limits.norm().MaxWhole, n)
++	return repReadObject(c.env.Src, id, c.Rep.Members[i].Size, c.env.Limits.norm().MaxWhole)
+ }
+ 
+ // repSCsstParsed is the representation's recipe parsed, validated and indexed once (DF112, F38 N1). A range read

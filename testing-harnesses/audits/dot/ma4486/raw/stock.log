@@ -1,0 +1,64 @@
+=== RUN   TestMA4486SSTTailRead
+=== RUN   TestMA4486SSTTailRead/small-flat
+    shape_test.go:133: MA4486 case=small-flat native=true signed=11 blocks=147 tail=5534
+    shape_test.go:136: MA4486 case=small-flat probe=footer offset=150404 request=53 fetched=5534 calls=1 auth=5534 sizes=2
+    shape_test.go:136: MA4486 case=small-flat probe=metaindex-prefix offset=150316 request=64 fetched=5534 calls=1 auth=5534 sizes=2
+    shape_test.go:136: MA4486 case=small-flat probe=metaindex-whole offset=150316 request=88 fetched=5534 calls=1 auth=5534 sizes=2
+    shape_test.go:136: MA4486 case=small-flat probe=top-index-prefix offset=147493 request=64 fetched=5534 calls=1 auth=5534 sizes=2
+    shape_test.go:136: MA4486 case=small-flat probe=top-index-whole offset=147493 request=1893 fetched=5534 calls=1 auth=5534 sizes=2
+    shape_test.go:136: MA4486 case=small-flat probe=fullfilter.rocksdb.BuiltinBloomFilter-prefix offset=144923 request=64 fetched=5534 calls=1 auth=5534 sizes=2
+    shape_test.go:136: MA4486 case=small-flat probe=fullfilter.rocksdb.BuiltinBloomFilter-whole offset=144923 request=2570 fetched=5534 calls=1 auth=5534 sizes=2
+    shape_test.go:136: MA4486 case=small-flat probe=rocksdb.properties-prefix offset=149386 request=64 fetched=5534 calls=1 auth=5534 sizes=2
+    shape_test.go:136: MA4486 case=small-flat probe=rocksdb.properties-whole offset=149386 request=930 fetched=5534 calls=1 auth=5534 sizes=2
+    shape_test.go:136: MA4486 case=small-flat probe=middle-data-prefix offset=72280 request=64 fetched=15680 calls=1 auth=15680 sizes=2
+    shape_test.go:136: MA4486 case=small-flat probe=middle-data-whole offset=72280 request=990 fetched=15680 calls=1 auth=15680 sizes=2
+=== RUN   TestMA4486SSTTailRead/wide-flat
+    shape_test.go:133: MA4486 case=wide-flat native=true signed=11 blocks=9363 tail=287111
+    shape_test.go:136: MA4486 case=wide-flat probe=footer offset=9574365 request=53 fetched=287111 calls=1 auth=287111 sizes=2
+    shape_test.go:136: MA4486 case=wide-flat probe=metaindex-prefix offset=9574274 request=64 fetched=287111 calls=1 auth=287111 sizes=2
+    shape_test.go:136: MA4486 case=wide-flat probe=metaindex-whole offset=9574274 request=91 fetched=287111 calls=1 auth=287111 sizes=2
+    shape_test.go:136: MA4486 case=wide-flat probe=top-index-prefix offset=9451157 request=64 fetched=287111 calls=1 auth=287111 sizes=2
+    shape_test.go:136: MA4486 case=wide-flat probe=top-index-whole offset=9451157 request=122179 fetched=287111 calls=1 auth=287111 sizes=2
+    shape_test.go:136: MA4486 case=wide-flat probe=fullfilter.rocksdb.BuiltinBloomFilter-prefix offset=9287307 request=64 fetched=287111 calls=1 auth=287111 sizes=2
+    shape_test.go:136: MA4486 case=wide-flat probe=fullfilter.rocksdb.BuiltinBloomFilter-whole offset=9287307 request=163850 fetched=287111 calls=1 auth=287111 sizes=2
+    shape_test.go:136: MA4486 case=wide-flat probe=rocksdb.properties-prefix offset=9573336 request=64 fetched=287111 calls=1 auth=287111 sizes=2
+    shape_test.go:136: MA4486 case=wide-flat probe=rocksdb.properties-whole offset=9573336 request=938 fetched=287111 calls=1 auth=287111 sizes=2
+    shape_test.go:136: MA4486 case=wide-flat probe=middle-data-prefix offset=4641999 request=64 fetched=15680 calls=1 auth=15680 sizes=2
+    shape_test.go:136: MA4486 case=wide-flat probe=middle-data-whole offset=4641999 request=990 fetched=15680 calls=1 auth=15680 sizes=2
+=== RUN   TestMA4486SSTTailRead/wide-index
+    shape_test.go:133: MA4486 case=wide-index native=true signed=11 blocks=9363 tail=290019
+    shape_test.go:136: MA4486 case=wide-index probe=footer offset=9577273 request=53 fetched=290019 calls=1 auth=290019 sizes=2
+    shape_test.go:136: MA4486 case=wide-index probe=metaindex-prefix offset=9577182 request=64 fetched=290019 calls=1 auth=290019 sizes=2
+    shape_test.go:136: MA4486 case=wide-index probe=metaindex-whole offset=9577182 request=91 fetched=290019 calls=1 auth=290019 sizes=2
+    shape_test.go:136: MA4486 case=wide-index probe=top-index-prefix offset=9575284 request=64 fetched=290019 calls=1 auth=290019 sizes=2
+    shape_test.go:136: MA4486 case=wide-index probe=top-index-whole offset=9575284 request=922 fetched=290019 calls=1 auth=290019 sizes=2
+    shape_test.go:136: MA4486 case=wide-index probe=fullfilter.rocksdb.BuiltinBloomFilter-prefix offset=9287307 request=64 fetched=290019 calls=1 auth=290019 sizes=2
+    shape_test.go:136: MA4486 case=wide-index probe=fullfilter.rocksdb.BuiltinBloomFilter-whole offset=9287307 request=163850 fetched=290019 calls=1 auth=290019 sizes=2
+    shape_test.go:136: MA4486 case=wide-index probe=rocksdb.properties-prefix offset=9576206 request=64 fetched=290019 calls=1 auth=290019 sizes=2
+    shape_test.go:136: MA4486 case=wide-index probe=rocksdb.properties-whole offset=9576206 request=976 fetched=290019 calls=1 auth=290019 sizes=2
+    shape_test.go:136: MA4486 case=wide-index probe=middle-data-prefix offset=4641999 request=64 fetched=15680 calls=1 auth=15680 sizes=2
+    shape_test.go:136: MA4486 case=wide-index probe=middle-data-whole offset=4641999 request=990 fetched=15680 calls=1 auth=15680 sizes=2
+=== RUN   TestMA4486SSTTailRead/wide-paired
+2026/12/16 18:13:12 zeros3: optional representation for manifest 01a28121-98d8-7f08-aa2b-51fdde0d52a7 skipped: sstz3: unsupported table: filter: partitioned filter: partitionedfilter.rocksdb.BuiltinBloomFilter
+    shape_test.go:103: MA4486 case=wide-paired native=false signed=9 refusal=sstz3: unsupported table: filter: partitioned filter: partitionedfilter.rocksdb.BuiltinBloomFilter
+=== RUN   TestMA4486SSTTailRead/narrow-index
+    shape_test.go:133: MA4486 case=narrow-index native=true signed=11 blocks=2260 tail=197433
+    shape_test.go:136: MA4486 case=narrow-index probe=footer offset=8966896 request=53 fetched=197433 calls=1 auth=197433 sizes=2
+    shape_test.go:136: MA4486 case=narrow-index probe=metaindex-prefix offset=8966805 request=64 fetched=197433 calls=1 auth=197433 sizes=2
+    shape_test.go:136: MA4486 case=narrow-index probe=metaindex-whole offset=8966805 request=91 fetched=197433 calls=1 auth=197433 sizes=2
+    shape_test.go:136: MA4486 case=narrow-index probe=top-index-prefix offset=8965555 request=64 fetched=197433 calls=1 auth=197433 sizes=2
+    shape_test.go:136: MA4486 case=narrow-index probe=top-index-whole offset=8965555 request=274 fetched=197433 calls=1 auth=197433 sizes=2
+    shape_test.go:136: MA4486 case=narrow-index probe=fullfilter.rocksdb.BuiltinBloomFilter-prefix offset=8769516 request=64 fetched=197433 calls=1 auth=197433 sizes=2
+    shape_test.go:136: MA4486 case=narrow-index probe=fullfilter.rocksdb.BuiltinBloomFilter-whole offset=8769516 request=163850 fetched=197433 calls=1 auth=197433 sizes=2
+    shape_test.go:136: MA4486 case=narrow-index probe=rocksdb.properties-prefix offset=8965829 request=64 fetched=197433 calls=1 auth=197433 sizes=2
+    shape_test.go:136: MA4486 case=narrow-index probe=rocksdb.properties-whole offset=8965829 request=976 fetched=197433 calls=1 auth=197433 sizes=2
+    shape_test.go:136: MA4486 case=narrow-index probe=middle-data-prefix offset=4384713 request=64 fetched=24080 calls=2 auth=24080 sizes=4
+    shape_test.go:136: MA4486 case=narrow-index probe=middle-data-whole offset=4384713 request=3865 fetched=24080 calls=2 auth=24080 sizes=4
+--- PASS: TestMA4486SSTTailRead (2.56s)
+    --- PASS: TestMA4486SSTTailRead/small-flat (0.02s)
+    --- PASS: TestMA4486SSTTailRead/wide-flat (1.27s)
+    --- PASS: TestMA4486SSTTailRead/wide-index (0.67s)
+    --- PASS: TestMA4486SSTTailRead/wide-paired (0.04s)
+    --- PASS: TestMA4486SSTTailRead/narrow-index (0.56s)
+PASS
+ok  	command-line-arguments	2.569s

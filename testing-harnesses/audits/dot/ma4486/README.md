@@ -1,0 +1,4 @@
+# MA4486: reuse the SST member size already checked for the codec limit
+The incumbent checked the size for the 32 MiB SST gate, then performed the same source Size call inside authenticated object read. A small standalone refactor reuses the first size and retains the existing cap, declared length check, exact read and digest verification. No new recipe, cache or wire behavior.
+
+On the real RocksDB fixtures, warmed native one-member metadata probes make one Size call instead of two. Byte and body-read counters, all 53 signed responses, exact partitioned-filter fallback and direct outputs match the pristine arm. Normal/race and both Linux cross-builds passed; forward and inverse are exact. No claim that the removed lookup always costs a disk stat, that body overread changed, or that request latency improved.
