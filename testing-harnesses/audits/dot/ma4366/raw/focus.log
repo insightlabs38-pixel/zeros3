@@ -1,0 +1,20 @@
+=== RUN   TestSQLite4366Members
+    view_test.go:74: SQLite member view nodes=1 cold=false arm=0 alloc=290816 calls=64
+    view_test.go:74: SQLite member view nodes=1 cold=false arm=1 alloc=288768 calls=64
+    view_test.go:74: SQLite member view nodes=1 cold=true arm=0 alloc=316416 calls=64
+    view_test.go:74: SQLite member view nodes=1 cold=true arm=1 alloc=314368 calls=64
+    view_test.go:74: SQLite member view nodes=64 cold=false arm=0 alloc=419840 calls=64
+    view_test.go:74: SQLite member view nodes=64 cold=false arm=1 alloc=288768 calls=64
+    view_test.go:74: SQLite member view nodes=64 cold=true arm=0 alloc=769632 calls=64
+    view_test.go:74: SQLite member view nodes=64 cold=true arm=1 alloc=640832 calls=64
+    view_test.go:74: SQLite member view nodes=512 cold=false arm=0 alloc=1337344 calls=64
+    view_test.go:74: SQLite member view nodes=512 cold=false arm=1 alloc=288768 calls=64
+    view_test.go:74: SQLite member view nodes=512 cold=true arm=0 alloc=4488704 calls=64
+    view_test.go:74: SQLite member view nodes=512 cold=true arm=1 alloc=3440144 calls=64
+    view_test.go:74: SQLite member view nodes=4096 cold=false arm=0 alloc=8677520 calls=64
+    view_test.go:74: SQLite member view nodes=4096 cold=false arm=1 alloc=288768 calls=64
+    view_test.go:74: SQLite member view nodes=4096 cold=true arm=0 alloc=33866864 calls=64
+    view_test.go:74: SQLite member view nodes=4096 cold=true arm=1 alloc=25478144 calls=64
+--- PASS: TestSQLite4366Members (0.03s)
+PASS
+ok  	command-line-arguments	0.034s

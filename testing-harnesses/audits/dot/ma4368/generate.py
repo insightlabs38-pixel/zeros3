@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys
 p,q=map(Path,sys.argv[1:]);s=p.read_text()
-i=s.index('func parseSQLiteNode(');j=s.index('\nfunc ',i+5);f=s[i:j]
+i=s.index('func parseSQLiteNode(');j=s.index('\n}',i)+2;f=s[i:j]+'\n'
 f=f.replace('func parseSQLiteNode(nb []byte, want int64)','func parseSQLiteScopedNode(nb []byte,want,lo,hi int64)')
 f=f.replace('out := make([]sqliteEntry, 0, want)','if lo<0||hi<lo||hi>want{return nil,repCorrupt("SQLite scope")}\n\tout:=make([]sqliteEntry,0,hi-lo)')
 f=f.replace('for int64(len(out)) < want {','for idx:=int64(0);idx<want;idx++ {').replace('len(out), want','idx, want')

@@ -1,0 +1,36 @@
+=== RUN   TestSQLite4364Range
+    shape_test.go:169: sqlite shape=real off_in_page=3 span=9 arm=0 alloc=1783808 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=3 span=9 arm=1 alloc=1779744 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=3 span=9 arm=2 alloc=1783808 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=3 span=9 arm=3 alloc=1779712 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=4 span=256 arm=0 alloc=1783808 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=4 span=256 arm=1 alloc=1779712 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=4 span=256 arm=2 alloc=1259520 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=4 span=256 arm=3 alloc=1255424 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=71 span=23 arm=0 alloc=1783808 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=71 span=23 arm=1 alloc=1779712 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=71 span=23 arm=2 alloc=1259520 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=71 span=23 arm=3 alloc=1255424 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=4090 span=19 arm=0 alloc=2844720 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=4090 span=19 arm=1 alloc=2836528 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=4090 span=19 arm=2 alloc=2320432 calls=128
+    shape_test.go:169: sqlite shape=real off_in_page=4090 span=19 arm=3 alloc=2312192 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=3 span=9 arm=0 alloc=1126400 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=3 span=9 arm=1 alloc=1122304 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=3 span=9 arm=2 alloc=1126400 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=3 span=9 arm=3 alloc=1122304 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=4 span=256 arm=0 alloc=1126400 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=4 span=256 arm=1 alloc=1122304 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=4 span=256 arm=2 alloc=602112 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=4 span=256 arm=3 alloc=598016 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=71 span=23 arm=0 alloc=1126400 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=71 span=23 arm=1 alloc=1122528 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=71 span=23 arm=2 alloc=602112 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=71 span=23 arm=3 alloc=598016 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=4090 span=19 arm=0 alloc=2187264 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=4090 span=19 arm=1 alloc=2179072 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=4090 span=19 arm=2 alloc=1662976 calls=128
+    shape_test.go:169: sqlite shape=geometry off_in_page=4090 span=19 arm=3 alloc=1654784 calls=128
+--- PASS: TestSQLite4364Range (0.06s)
+PASS
+ok  	command-line-arguments	0.061s
