@@ -1,0 +1,118 @@
+package main
+
+import(
+ "archive/tar"
+ "bytes"
+ "compress/gzip"
+ "encoding/xml"
+ "fmt"
+ "io"
+ "math/rand"
+ "net/http"
+ "net/http/httptest"
+ "net/url"
+ "os"
+ "path/filepath"
+ "strings"
+ "sync/atomic"
+ "syscall"
+ "testing"
+ "time"
+)
+
+var ma4314Enable atomic.Bool
+var ma4314Guard atomic.Bool
+var ma4314Batched atomic.Int64
+var ma4314Scalars atomic.Int64
+
+type ma4318File struct{key string; data []byte}
+func ma4318Archive(t *testing.T,name string)[]ma4318File{
+ t.Helper()
+ root:=os.Getenv("MA4318_INPUT_ROOT");if root==""{t.Fatal("input root not set")}
+ f,err:=os.Open(filepath.Join(root,name));mustOK(t,err);defer f.Close()
+ gz,err:=gzip.NewReader(f);mustOK(t,err);defer gz.Close()
+ a:=tar.NewReader(gz)
+ var files []ma4318File
+ var seen int64
+ for{
+  h,err:=a.Next();if err==io.EOF{break};mustOK(t,err)
+  if h.Typeflag!=tar.TypeReg {continue}
+  _,key,ok:=strings.Cut(h.Name,"/")
+  if !ok||key==""||h.Size<0||h.Size>8<<20{t.Fatal("unexpected file in pinned corpus",h.Name,h.Size)}
+  seen+=h.Size
+  if seen>64<<20||len(files)>20000{t.Fatal("corpus out of budget")}
+  b,err:=io.ReadAll(io.LimitReader(a,h.Size+1));mustOK(t,err)
+  if int64(len(b))!=h.Size{t.Fatal("short corpus file",key)}
+  files=append(files,ma4318File{key,b})
+ }
+ return files
+}
+
+func ma4318CPU(t *testing.T)int64{
+ t.Helper();var r syscall.Rusage;mustOK(t,syscall.Getrusage(syscall.RUSAGE_SELF,&r))
+ return r.Utime.Nano()+r.Stime.Nano()
+}
+
+func TestMA4318PublicRepoListing(t *testing.T){
+ useProductionLayout(t)
+ defer ma4314Enable.Store(false)
+ defer ma4314Guard.Store(false)
+ for index,input:=range []struct{name,path,prefix string}{
+  {"curl","ma3349/inputs/curl-8.24.0.tar.gz","tests/"},
+  {"nginx","lr621/corpus/nginx-1.28.3.tar.gz","src/"},
+ }{
+  files:=ma4318Archive(t,input.path)
+  for variant:=range 2{
+   chosen:=append([]ma4318File(nil),files...)
+   if variant==1{
+    r:=rand.New(rand.NewSource(int64(4318+index)))
+    r.Shuffle(len(chosen),func(i,j int){chosen[i],chosen[j]=chosen[j],chosen[i]})
+   }
+   t.Run(fmt.Sprintf("%s-order-%d",input.name,variant),func(t *testing.T){
+    e:=p2New(t)
+    for _,f:=range chosen{
+     _,err:=e.s.PutObject("b",f.key,f.data,"application/octet-stream",nil);mustOK(t,err)
+    }
+    e.s.sealSegments()
+    h:=&packTrace{};e.s.packTrace=h
+    for _,prefix:=range []string{"",input.prefix}{
+     do:=func(token string)[]byte{
+      q:=url.Values{"list-type":{"2"},"max-keys":{"512"},"prefix":{prefix}}
+      if token!=""{q.Set("continuation-token",token)}
+      r:=mustSignedRequest(t,e.signer,http.MethodGet,"http://test.invalid/b?"+q.Encode(),nil)
+      r.RequestURI=r.URL.RequestURI()
+      w:=httptest.NewRecorder();e.srv.ServeHTTP(w,r)
+      if w.Code!=200{t.Fatalf("signed list prefix=%q HTTP %d",prefix,w.Code)}
+      return w.Body.Bytes()
+     }
+     ma4314Enable.Store(false)
+     first:=do("")
+     var response listBucketResult
+     mustOK(t,xml.Unmarshal(first,&response))
+     if len(response.Contents)<128{t.Fatal("invalid positive width",prefix,len(response.Contents))}
+     token:=response.NextContinuationToken
+     var second []byte
+     if token!=""{second=do(token)}
+     rounds:=5;if testRace{rounds=1}
+     snap:=e.s.packSnap()
+     for rep:=range rounds{
+      for shift:=range 3{
+       arm:=(rep+shift)%3
+       ma4314Enable.Store(arm!=0);ma4314Guard.Store(arm==2)
+       b,s,r,z:=ma4314Batched.Load(),ma4314Scalars.Load(),h.ReadAts.Load(),h.StoredBytes.Load()
+       start,cp:=time.Now(),ma4318CPU(t)
+       for range 3{
+        if !bytes.Equal(do(""),first){t.Fatal("first page changed",prefix,arm)}
+        if token!=""&&!bytes.Equal(do(token),second){t.Fatal("continuation changed",prefix,arm)}
+       }
+       elapsed,cpu:=time.Since(start).Nanoseconds(),ma4318CPU(t)-cp
+       if e.s.packSnap()!=snap{t.Fatal("physical baseline moved")}
+       t.Logf("MA4318 public corpus=%s order=%d prefix=%q round=%d arm=%d total_files=%d first_keys=%d packs=%d batched=%d scalar=%d batch_reads=%d batch_bytes=%d cpu_ns=%d wall_ns=%d",input.name,variant,prefix,rep,arm,len(files),len(response.Contents),len(snap.packs),ma4314Batched.Load()-b,ma4314Scalars.Load()-s,h.ReadAts.Load()-r,h.StoredBytes.Load()-z,cpu,elapsed)
+      }
+     }
+    }
+   })
+  }
+ }
+ t.Log("MA4318 exact public archive signed listings")
+}
