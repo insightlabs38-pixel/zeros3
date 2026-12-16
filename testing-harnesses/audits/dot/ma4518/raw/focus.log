@@ -1,0 +1,28 @@
+=== RUN   TestMA4518BoundedRecipeTree
+=== RUN   TestMA4518BoundedRecipeTree/0
+    shape_test.go:126: MA4518 group=0 cache=0 pass=0 wire=271189 recipe=4339024/16 data=11120/16
+    shape_test.go:126: MA4518 group=0 cache=0 pass=1 wire=271189 recipe=4339024/16 data=11120/16
+    shape_test.go:126: MA4518 group=0 cache=1048576 pass=0 wire=271189 recipe=4339024/16 data=11120/16
+    shape_test.go:126: MA4518 group=0 cache=1048576 pass=1 wire=271189 recipe=4339024/16 data=11120/16
+    shape_test.go:126: MA4518 group=0 cache=16777216 pass=0 wire=271189 recipe=271189/1 data=11120/16
+    shape_test.go:126: MA4518 group=0 cache=16777216 pass=1 wire=271189 recipe=0/0 data=11120/16
+=== RUN   TestMA4518BoundedRecipeTree/256
+    shape_test.go:126: MA4518 group=256 cache=0 pass=0 wire=273760 recipe=172358/32 data=11120/16
+    shape_test.go:126: MA4518 group=256 cache=0 pass=1 wire=273760 recipe=172358/32 data=11120/16
+    shape_test.go:126: MA4518 group=256 cache=1048576 pass=0 wire=273760 recipe=103721/13 data=11120/16
+    shape_test.go:126: MA4518 group=256 cache=1048576 pass=1 wire=273760 recipe=0/0 data=11120/16
+    shape_test.go:126: MA4518 group=256 cache=16777216 pass=0 wire=273760 recipe=103721/13 data=11120/16
+    shape_test.go:126: MA4518 group=256 cache=16777216 pass=1 wire=273760 recipe=0/0 data=11120/16
+=== RUN   TestMA4518BoundedRecipeTree/1024
+    shape_test.go:126: MA4518 group=1024 cache=0 pass=0 wire=271852 recipe=477833/32 data=11120/16
+    shape_test.go:126: MA4518 group=1024 cache=0 pass=1 wire=271852 recipe=477833/32 data=11120/16
+    shape_test.go:126: MA4518 group=1024 cache=1048576 pass=0 wire=271852 recipe=272425/10 data=11120/16
+    shape_test.go:126: MA4518 group=1024 cache=1048576 pass=1 wire=271852 recipe=271852/9 data=11120/16
+    shape_test.go:126: MA4518 group=1024 cache=16777216 pass=0 wire=271852 recipe=271852/9 data=11120/16
+    shape_test.go:126: MA4518 group=1024 cache=16777216 pass=1 wire=271852 recipe=0/0 data=11120/16
+--- PASS: TestMA4518BoundedRecipeTree (0.95s)
+    --- PASS: TestMA4518BoundedRecipeTree/0 (0.73s)
+    --- PASS: TestMA4518BoundedRecipeTree/256 (0.12s)
+    --- PASS: TestMA4518BoundedRecipeTree/1024 (0.08s)
+PASS
+ok  	command-line-arguments	0.957s
