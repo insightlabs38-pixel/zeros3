@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"io"
 	"os"
 	"path/filepath"
@@ -89,6 +90,20 @@ func TestMA4278RequestLifetime(t *testing.T) {
 					calls++
 				}
 			}
+			// Open the same real numeric record as a depth-two dependency,
+			// even when the natural frozen trajectory uses ordinary bases.
+			depCtx := l.s.newAuthBgCtx()
+			dep, _, e := depCtx.body(sha256.Sum256(raw), int64(len(raw)), 2)
+			mustOK(t, e)
+			piece := make([]byte, 512<<10)
+			gotN, e := dep.ReadAt(piece, int64(header))
+			mustOK(t, e)
+			depZN, ok := dep.(*authZN7Body)
+			if !ok || gotN != len(piece) || !bytes.Equal(piece, raw[header:header+len(piece)]) ||
+				depZN.carryEnd != 0 || len(depZN.carry.data) != 0 {
+				t.Fatal("numeric dependency acquired a served suffix")
+			}
+			depCtx.close()
 			whole, e := l.s.authOpenReader(man, byteRange{0, int64(len(raw) - 1)})
 			mustOK(t, e)
 			p := whole.(*primedReader)
