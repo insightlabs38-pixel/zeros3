@@ -1,0 +1,8 @@
+=== RUN   TestMA4526WarmFlatSignedReplay
+=== RUN   TestMA4526WarmFlatSignedReplay/0
+    shape_test.go:183: MA4520 group=0 budget=16777216 pass=0 signed=32 verified_recipe_bytes=501336 verified_recipe_chunks=8
+    shape_test.go:183: MA4520 group=0 budget=16777216 pass=1 signed=32 verified_recipe_bytes=0 verified_recipe_chunks=0
+    shape_test.go:212: MA4526 timed_ranges=384 wall_ns=197442349 cpu_ns=227269467
+--- PASS: TestMA4526WarmFlatSignedReplay (0.50s)
+    --- PASS: TestMA4526WarmFlatSignedReplay/0 (0.50s)
+PASS
