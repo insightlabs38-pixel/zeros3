@@ -1,0 +1,9 @@
+=== RUN   TestMA4462ObserveRemoteFetchOverlap
+    shape_test.go:226: MA4442 verified actual remote offload packs=2 bytes=77407484
+    shape_test.go:279: MA4462 round=0 floor=1048576 delivered=121201916 requests=170 server_body=121201916 union=77407484 repeat=43794432 parts=170
+    shape_test.go:279: MA4462 round=0 floor=4194304 delivered=113632508 requests=186 server_body=113632508 union=77407484 repeat=36225024 parts=186
+    shape_test.go:279: MA4462 round=1 floor=4194304 delivered=114238716 requests=172 server_body=114238716 union=77407484 repeat=36831232 parts=172
+    shape_test.go:279: MA4462 round=1 floor=1048576 delivered=116761852 requests=172 server_body=116761852 union=77407484 repeat=39354368 parts=172
+--- PASS: TestMA4462ObserveRemoteFetchOverlap (20.86s)
+PASS
+ok  	command-line-arguments	21.906s

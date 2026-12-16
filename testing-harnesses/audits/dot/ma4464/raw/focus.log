@@ -1,0 +1,10 @@
+=== RUN   TestMA4464SignedBloomIntervals
+=== RUN   TestMA4464SignedBloomIntervals/arrival-bloom-0-0.parquet
+    shape_test.go:108: MA4464 exact filters=8 signed=16 demand=2362 whole_frame_bytes=0 inline_overlap=2362 members=0 peak_frame=0 object=356103
+=== RUN   TestMA4464SignedBloomIntervals/cluster-bloom-0-0.parquet
+    shape_test.go:108: MA4464 exact filters=8 signed=16 demand=506 whole_frame_bytes=0 inline_overlap=506 members=0 peak_frame=0 object=340393
+--- PASS: TestMA4464SignedBloomIntervals (1.27s)
+    --- PASS: TestMA4464SignedBloomIntervals/arrival-bloom-0-0.parquet (0.47s)
+    --- PASS: TestMA4464SignedBloomIntervals/cluster-bloom-0-0.parquet (0.79s)
+PASS
+ok  	command-line-arguments	1.279s

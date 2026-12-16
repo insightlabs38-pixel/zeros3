@@ -1,0 +1,13 @@
+=== RUN   TestMA4466CacheCapacityAndDuplicateReads
+    shape_test.go:226: MA4442 verified actual remote offload packs=2 bytes=77407484
+    shape_test.go:280: MA4466 budget=33554432 round=0 floor=1048576 delivered=80159996 requests=97 server_body=80159996 union=77407484 repeat=2752512 parts=97 evictions=2846
+    shape_test.go:280: MA4466 budget=33554432 round=0 floor=4194304 delivered=80569596 requests=104 server_body=80569596 union=77407484 repeat=3162112 parts=104 evictions=2871
+    shape_test.go:280: MA4466 budget=33554432 round=1 floor=4194304 delivered=80569596 requests=116 server_body=80569596 union=77407484 repeat=3162112 parts=116 evictions=2871
+    shape_test.go:280: MA4466 budget=33554432 round=1 floor=1048576 delivered=80487676 requests=115 server_body=80487676 union=77407484 repeat=3080192 parts=115 evictions=2866
+    shape_test.go:280: MA4466 budget=67108864 round=0 floor=1048576 delivered=77407484 requests=101 server_body=77407484 union=77407484 repeat=0 parts=101 evictions=629
+    shape_test.go:280: MA4466 budget=67108864 round=0 floor=4194304 delivered=77407484 requests=113 server_body=77407484 union=77407484 repeat=0 parts=113 evictions=629
+    shape_test.go:280: MA4466 budget=67108864 round=1 floor=4194304 delivered=77407484 requests=119 server_body=77407484 union=77407484 repeat=0 parts=119 evictions=629
+    shape_test.go:280: MA4466 budget=67108864 round=1 floor=1048576 delivered=77407484 requests=107 server_body=77407484 union=77407484 repeat=0 parts=107 evictions=629
+--- PASS: TestMA4466CacheCapacityAndDuplicateReads (29.49s)
+PASS
+ok  	command-line-arguments	30.548s
