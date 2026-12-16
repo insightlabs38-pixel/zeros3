@@ -1,0 +1,150 @@
+//go:build df113lab
+
+package main
+
+// DF113 Parquet representation micro-lab (research). Copy into an engine worktree as zeros3_df113pq_test.go and build
+// with -tags df113lab. TestDF113PQ (DF113_FILES comma list) encodes each file in memory as the engine's structured
+// builder does (repPQEncode, 4 KiB groups), prints encoder statistics and component economics, then times exact
+// whole and range reads (DF113_SIZES, DF113_N per size, seeded) against the original bytes (byte-exact oracle).
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"math/rand"
+	"os"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df113CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func df113Env(n string, d int) int {
+	if v, err := strconv.Atoi(os.Getenv(n)); err == nil {
+		return v
+	}
+	return d
+}
+
+func TestDF113PQ(t *testing.T) {
+	files := os.Getenv("DF113_FILES")
+	if files == "" {
+		t.Skip("set DF113_FILES")
+	}
+	sizes := []int64{4096}
+	if s := os.Getenv("DF113_SIZES"); s != "" {
+		sizes = nil
+		for _, f := range strings.Split(s, ",") {
+			v, _ := strconv.ParseInt(f, 10, 64)
+			sizes = append(sizes, v)
+		}
+	}
+	nreads := df113Env("DF113_N", 64)
+	for _, path := range strings.Split(files, ",") {
+		data, err := os.ReadFile(path)
+		mustOK(t, err)
+		mem := map[repPQID][]byte{}
+		lim := repStructuredParquetLimits()
+		lim.Hard = os.Getenv("DF113_HARD") == "1"
+		c0 := df113CPU()
+		raw, _, st, err := repPQEncode(bytes.NewReader(data), int64(len(data)), repPQOptions{Limits: lim, Target: 4 << 10}, func(_ string, id repPQID, b []byte) error {
+			mem[id] = bytes.Clone(b) // the encoder reuses its buffers
+			return nil
+		})
+		enc := df113CPU() - c0
+		if err != nil {
+			fmt.Printf("DF113ENC\t%s\terr=%v\n", path, err)
+			continue
+		}
+		var cb, price int64
+		for _, b := range mem {
+			cb += int64(len(b))
+			price += packPriceLen(b)
+		}
+		rec, err := repPQParseRecipe(raw, lim)
+		mustOK(t, err)
+		fmt.Printf("DF113ENC\t%s\tsize=%d\tenc_ms=%d\trecipe=%d\tcomps=%d\tcomp_bytes=%d\tcomp_price=%d\tsegs=%d\tpages=%d\tlogical=%d\topaque=%d/%d\twhy=%v\tcomp=%v\tcompbytes=%v\tdict=%d/%d\tlay=%d/%d/%d/%d\n",
+			path, len(data), enc.Milliseconds(), len(raw), len(mem), cb, price, len(rec.Segs), st.Pages, st.LogicalPages, st.OpaqueChunks, st.OpaqueBytes, st.OpaqueWhy, st.CompPages, st.CompBytes, st.DictPredicted, st.DictExplicit, st.LayoutStd, st.LayoutLvl, st.LayoutVal, st.LayoutWidth)
+		get := func(id repPQID) ([]byte, error) {
+			b, ok := mem[id]
+			if !ok {
+				return nil, fmt.Errorf("missing %x", id[:4])
+			}
+			return b, nil
+		}
+		// page size profile of logical data pages: uncompressed body sizes
+		var bodies []int
+		for i := range rec.Segs {
+			s := &rec.Segs[i]
+			if (s.Kind == repPQSegData || s.Kind == repPQSegDict) && s.Page != nil {
+				bodies = append(bodies, int(s.Page.Uncomp))
+			}
+		}
+		slices.Sort(bodies)
+		if len(bodies) > 0 {
+			fmt.Printf("DF113PAGES\t%s\tn=%d\tp50=%d\tp90=%d\tmax=%d\n", path, len(bodies), bodies[len(bodies)/2], bodies[len(bodies)*9/10], bodies[len(bodies)-1])
+		}
+		reps := df113Env("DF113_WHOLE", 3)
+		for i := 0; i < reps; i++ {
+			var out bytes.Buffer
+			w0, c0 := time.Now(), df113CPU()
+			_, err := repPQDecodeRange(&out, raw, get, 0, int64(len(data)), lim)
+			mustOK(t, err)
+			if !bytes.Equal(out.Bytes(), data) {
+				t.Fatalf("%s whole differs", path)
+			}
+			fmt.Printf("DF113WHOLE\t%s\twall_ms=%.1f\tcpu_ms=%.1f\n", path, float64(time.Since(w0).Microseconds())/1e3, float64((df113CPU()-c0).Microseconds())/1e3)
+		}
+		for _, n := range sizes {
+			r := rand.New(rand.NewSource(int64(df113Env("DF113_SEED", 113))))
+			var prof *os.File
+			if pp := os.Getenv("DF113_PROF"); pp != "" {
+				prof, _ = os.Create(fmt.Sprintf("%s.%d.pprof", pp, n))
+				pprof.StartCPUProfile(prof)
+			}
+			var lat []float64
+			var m0, m1 runtime.MemStats
+			runtime.ReadMemStats(&m0)
+			var comps, pages int
+			var fetched int64
+			c0 := df113CPU()
+			for i := 0; i < nreads; i++ {
+				off := r.Int63n(max(1, int64(len(data))-n))
+				m := min(n, int64(len(data))-off)
+				var out bytes.Buffer
+				w0 := time.Now()
+				rs, err := repPQDecodeRange(&out, raw, get, off, m, lim)
+				d := float64(time.Since(w0).Microseconds())
+				mustOK(t, err)
+				if sha256.Sum256(out.Bytes()) != sha256.Sum256(data[off:off+m]) {
+					t.Fatalf("%s range %d+%d differs", path, off, m)
+				}
+				lat = append(lat, d)
+				comps += rs.Components
+				pages += rs.Pages
+				fetched += rs.Bytes
+			}
+			cpu := df113CPU() - c0
+			runtime.ReadMemStats(&m1)
+			if prof != nil {
+				pprof.StopCPUProfile()
+				prof.Close()
+			}
+			slices.Sort(lat)
+			q := func(p float64) float64 { return lat[min(len(lat)-1, int(p*float64(len(lat))))] }
+			k := float64(nreads)
+			fmt.Printf("DF113RANGE\t%s\tn=%d\tsize=%d\tp50_us=%.0f\tp90_us=%.0f\tmax_us=%.0f\tcpu_us=%.0f\talloc_kib=%.0f\tcomps=%.1f\tfetched_kib=%.1f\tpages=%.2f\n",
+				path, nreads, n, q(0.5), q(0.9), lat[len(lat)-1], float64(cpu.Microseconds())/k, float64(m1.TotalAlloc-m0.TotalAlloc)/k/1024, float64(comps)/k, float64(fetched)/k/1024, float64(pages)/k)
+		}
+	}
+}

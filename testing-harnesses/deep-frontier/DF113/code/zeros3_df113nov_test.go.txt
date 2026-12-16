@@ -1,0 +1,63 @@
+//go:build df113lab
+
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// TestDF113Novel (DF113_FILES: versions oldest first) encodes each version with column-labelled classes and prints,
+// per class, the component bytes (raw and priced) that no earlier version holds.
+func TestDF113Novel(t *testing.T) {
+	files := strings.Split(os.Getenv("DF113_FILES"), ",")
+	if files[0] == "" {
+		t.Skip()
+	}
+	seen := map[repPQID]bool{}
+	lim := repStructuredParquetLimits()
+	for vi, p := range files {
+		data, _ := os.ReadFile(p)
+		raw := map[string]int64{}
+		price := map[string]int64{}
+		tot := map[string]int64{}
+		cnt := map[string]int{}
+		local := map[repPQID]bool{}
+		rec, _, _, err := repPQEncode(bytes.NewReader(data), int64(len(data)), repPQOptions{Limits: lim, Target: 4 << 10, ColumnClasses: true}, func(class string, id repPQID, b []byte) error {
+			if local[id] {
+				return nil
+			}
+			local[id] = true
+			tot[class] += int64(len(b))
+			if !seen[id] {
+				raw[class] += int64(len(b))
+				price[class] += packPriceLen(b)
+				cnt[class]++
+			}
+			return nil
+		})
+		mustOK(t, err)
+		var all, allp int64
+		for _, k := range slices.Sorted(func(y func(string) bool) {
+			for k := range tot {
+				if !y(k) {
+					return
+				}
+			}
+		}) {
+			all += raw[k]
+			allp += price[k]
+			if vi > 0 && price[k] > 2000 {
+				fmt.Printf("DF113NOV\tv%d\t%s\tnovel=%d/%d\tprice=%d\tcomps=%d\n", vi, k, raw[k], tot[k], price[k], cnt[k])
+			}
+		}
+		for id := range local {
+			seen[id] = true
+		}
+		fmt.Printf("DF113NOVV\tv%d\tnovel=%d\tprice=%d\trecipe=%d\tfile=%d\n", vi, all, allp, len(rec), len(data))
+	}
+}
