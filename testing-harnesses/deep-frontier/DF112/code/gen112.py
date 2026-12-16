@@ -110,6 +110,8 @@ FAM = {
   'd-sq-lay': lambda d, rd, o: sqlite_family(d, rd, o, 'agnews', 30000, 6, 11202, {2: 'vacuum', 4: 'pagesize8192'}),
   'd-sst-full': lambda d, rd, o: sst_family(d, rd, o, 'agnews', 30000, 6, 11203, 'snappy'),
   'd-sst-ckpt': lambda d, rd, o: sst_family(d, rd, o, 'agnews', 60000, 6, 11204, 'snappy', mode='ckpt', target=2 << 20, wbuf=4 << 20),
+  'd-sst-zfull': lambda d, rd, o: sst_family(d, rd, o, 'agnews', 30000, 6, 11203, 'zstd', restart=8),  # recovery: zstd recipe weight
+  'd-sst-zckpt': lambda d, rd, o: sst_family(d, rd, o, 'agnews', 60000, 6, 11204, 'zstd', mode='ckpt', target=2 << 20, wbuf=4 << 20),  # recovery
   'd-sst-lay': lambda d, rd, o: sst_family(d, rd, o, 'agnews', 30000, 6, 11205, 'snappy',
                     layout={2: {'restart': 4}, 3: {'block': 16384}, 4: {'comp': 'none'}, 5: {'comp': 'zstd'}}),
   # held-out (distinct values and writer settings)

@@ -152530,6 +152530,11 @@ func (c *repPQCompressor) zstdLimits() repZSLimits {
 
 // Synchronous optional admission limits expensive exact Zstd analysis. This
 // controls new creation only; existing exact roots remain fully decodable.
+// DF112: the SST bound also keeps RocksDB zstd tables (2,000 4 KiB blocks per 4.4 MB) out of rep-sst, which
+// is right while their exact block replay costs what it does: raised to the Parquet bound, a 6-version
+// table history stored 16.2 MB instead of 22.3 MB but read whole in 1.19 s (10.8 ms incumbent), 4 KiB in
+// 1.4 ms (26 us), with 10x the optimize CPU; rgReplaySST (fit on snappy, ~11 ns/B) prices that replay at
+// ~145 ns/B measured, so a raise needs a zstd replay price first (testing-harnesses/deep-frontier/DF112).
 const (
 	repStructuredSSTZstdBytes     int64 = 4 << 20
 	repStructuredParquetZstdBytes int64 = 128 << 20
