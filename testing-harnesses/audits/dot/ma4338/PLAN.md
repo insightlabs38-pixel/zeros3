@@ -7,3 +7,9 @@ and small/empty controls; quantify whole discovery allocation
 as well as elapsed and process CPU. Preserve root tag, original
 numeric and boolean checks, token absence errors, order and
 namespace prefixes. No server body or auth change in this stage.
+
+Keep enumerate-before-write semantics. Streaming replication
+directly from live pages would change failure timing on a later
+LIST error and can alter enumeration during overlapping same-store
+copies. It is not a drop-in memory optimization. This experiment
+still enumerates everything before any destination mutation.

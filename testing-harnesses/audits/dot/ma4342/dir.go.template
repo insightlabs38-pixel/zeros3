@@ -1,0 +1,70 @@
+package main
+
+import(
+ "fmt"
+ "os"
+ "path/filepath"
+ "reflect"
+ "runtime"
+ "strings"
+ "sync/atomic"
+ "syscall"
+ "testing"
+ "time"
+)
+
+var ma4342Mode atomic.Uint32
+func ma4342CPU(t *testing.T)int64{
+ t.Helper();var r syscall.Rusage;mustOK(t,syscall.Getrusage(syscall.RUSAGE_SELF,&r))
+ return r.Utime.Nano()+r.Stime.Nano()
+}
+func TestMA4342DirWalkLexicalExactness(t *testing.T){
+ base:=t.TempDir()
+ root:=filepath.Join(base,"nested-root-"+strings.Repeat("r",96))
+ mustOK(t,os.MkdirAll(filepath.Join(root,"empty"),0755))
+ for i:=range 1024{
+  parent:=filepath.Join(root,fmt.Sprintf("g-%02d",i%32),fmt.Sprintf("s-%02d",i%9),fmt.Sprintf("n-%02d",i%8))
+  mustOK(t,os.MkdirAll(parent,0755))
+  mustOK(t,os.WriteFile(filepath.Join(parent,fmt.Sprintf("f-%04d %c",i,'é')),nil,0600))
+ }
+ mustOK(t,os.WriteFile(filepath.Join(root,".dotfile"),nil,0600))
+ mustOK(t,os.Symlink(filepath.Join(root,"g-00"),filepath.Join(root,"alias")))
+ mustOK(t,os.Symlink("/not-existing-test-file",filepath.Join(root,"dangling")))
+ mustOK(t,syscall.Mkfifo(filepath.Join(root,"pipe"),0600))
+ t.Chdir(base)
+ relative:=filepath.Base(root)
+ for _,panel:=range []struct{name,root string}{
+  {"absolute",root},{"relative",relative},{"trailing",relative+"/"},
+  {"parent-collapse",relative+"/empty/../."},{"root-link",root+"/alias"},{"missing",root+"/missing"},
+ }{
+  f,s,err:=discoverSyncFiles(panel.root)
+  for mode:=range 4{
+   ma4342Mode.Store(uint32(mode));a,b,e:=ma4342DiscoverSyncFiles(panel.root)
+   if fmt.Sprint(e)!=fmt.Sprint(err)||!reflect.DeepEqual(f,a)||!reflect.DeepEqual(s,b){t.Fatal("walk changed",panel.name,mode,len(f),len(a),err,e)}
+  }
+ }
+ t.Run("dot",func(t *testing.T){
+  t.Chdir(root)
+  a,b,err:=discoverSyncFiles(".");mustOK(t,err)
+  for mode:=range 4{
+   ma4342Mode.Store(uint32(mode));c,d,e:=ma4342DiscoverSyncFiles(".");mustOK(t,e)
+   if !reflect.DeepEqual(a,c)||!reflect.DeepEqual(b,d){t.Fatal("dot root changed",mode)}
+  }
+ })
+ f,s,err:=discoverSyncFiles(root);mustOK(t,err)
+ if len(f)!=1025||len(s)!=3{t.Fatal("fixture count",len(f),len(s))}
+ rounds:=6;if testRace{rounds=1}
+ for i:=range rounds{
+  for j:=range 4{
+   mode:=(i+j)&3;ma4342Mode.Store(uint32(mode))
+   var a,b runtime.MemStats;runtime.ReadMemStats(&a)
+   cpu,now:=ma4342CPU(t),time.Now()
+   var files []string;var skips []dirSyncSkip
+   for range 3{files,skips,err=ma4342DiscoverSyncFiles(root);mustOK(t,err)}
+   ns,c:=time.Since(now).Nanoseconds(),ma4342CPU(t)-cpu;runtime.ReadMemStats(&b)
+   if !reflect.DeepEqual(files,f)||!reflect.DeepEqual(skips,s){t.Fatal("measured output changed",mode)}
+   t.Logf("MA4342 discovery round=%d arm=%d cpu_ns=%d wall_ns=%d alloc=%d",i,mode,c,ns,b.TotalAlloc-a.TotalAlloc)
+  }
+ }
+ t.Log("MA4342 exact paths symlinks special files and errors")
+}
