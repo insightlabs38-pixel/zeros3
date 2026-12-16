@@ -154,6 +154,7 @@ func TestMA4254Replay(t *testing.T) {
 									lo = (j*109881 + header - 3) % (len(raw) - width + 1)
 								}
 								req := mustSignedRequest(t, signer, http.MethodGet, "http://test.invalid/b/"+ma4254Key, nil)
+								req.RequestURI = req.URL.RequestURI()
 								code := 200
 								if width < len(raw) {
 									req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", lo, lo+width-1))

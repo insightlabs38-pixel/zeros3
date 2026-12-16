@@ -37,6 +37,7 @@ func ma4250Budgets(t *testing.T, l *authLab, key, family, mode string, m manifes
 			competitor := func(j int) {
 				o := (j * 663551) % (len(cur) - width + 1)
 				req := mustSignedRequest(t, signer, http.MethodGet, "http://test.invalid/b/"+key, nil)
+				req.RequestURI = req.URL.RequestURI()
 				req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", o, o+width-1))
 				out := httptest.NewRecorder()
 				srv.ServeHTTP(out, req)

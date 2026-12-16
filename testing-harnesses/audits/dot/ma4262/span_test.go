@@ -59,6 +59,7 @@ func TestMA4262BlockedRange(t *testing.T) {
 						blocked.Store(0)
 						o := fixture.off
 						req := mustSignedRequest(t, signer, http.MethodGet, "http://test.invalid/b/"+fixture.key, nil)
+						req.RequestURI = req.URL.RequestURI()
 						req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", o, o+4095))
 						out := httptest.NewRecorder()
 						srv.ServeHTTP(out, req)
