@@ -1,0 +1,9 @@
+# measured, lab4/lab5 (temporary f39Hook calls in zipReadRange and zipAhead.load; not in the engine), whole reads of
+# both zip versions from the combined strong store, warm pass. sz38 = the outer ZIP's 38 MB canonical body window;
+# d2 = jar ZIP reps inside the splice base. Plaintext produced by the outer window ought to be ~76 MB.
+before, GOMAXPROCS=1: outer loads 6 / 81190924 B; jar zipReadRange 493; wall 3.55 s/read; cpu 6.9 s; alloc 2.64 GB
+before, GOMAXPROCS=4: outer loads 15 / 234245017 B; jar zipReadRange 2024; wall 3.26 s/read; cpu 17.4 s; alloc 7.17 GB
+cover (16 MiB min window), GOMAXPROCS=4: outer loads 6 / 99826423 B; jar zipReadRange 515; wall 1.99 s; cpu 10.0 s; alloc 3.07 GB
+cover (exact span), GOMAXPROCS=4: outer loads 12 / 81113292 B; jar zipReadRange 490; wall 1.45 s; cpu 7.6 s; alloc 2.88 GB
+zip-only store, exact span: outer loads 12 / 81113292 B; wall 0.89 s; cpu 4.7 s; alloc 1.32 GB
+CPU profile before (4 procs): 92% repIRReconstructStream under zipWrite; at 1 proc spliceReadRange (the base) is 2.57 of 6.93 s.

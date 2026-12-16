@@ -3,9 +3,9 @@
 package main
 
 // F39 compositional-reconstruction lab (research harness, derived from F38's TestF38Lab and F34's read harness).
-// Copy into a disposable engine worktree at the pin as zeros3_f39lab_test.go, build with -tags f39lab; never
-// committed to the engine tree. Uses the lab-only f39Hook counters when the worktree carries the F39
-// instrumentation patch (f39-instrumentation.patch); without it the counters print empty.
+// Copy into a disposable engine worktree (with the engine's *_test.go helpers) as zeros3_df114lab_test.go and
+// build with go test -c -tags df114lab; never committed to the engine tree. f39Hook counters print empty unless
+// the worktree's engine calls f39Hook (DF114 added temporary zipReadRange/zipAhead.load calls for raw/xfmt).
 //
 // TestF39Build: F39_MANIFEST rows (key, version_index, version, sha256, size, path) are PUT in version order into
 // F39_KEEP, optimized with F39_POLICY (default | strong | force | archive), dissected (F39GRAPH/F39KIND lines),

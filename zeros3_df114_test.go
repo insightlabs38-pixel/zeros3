@@ -410,3 +410,48 @@ func TestDF114ConcatReadPrice(t *testing.T) {
 		t.Fatalf("whole price %.0f", us)
 	}
 }
+
+type df114CountAt struct {
+	b           []byte
+	loads, read int64
+}
+
+func (c *df114CountAt) ReadAt(p []byte, off int64) (int, error) {
+	c.loads++
+	c.read += int64(len(p))
+	return copy(p, c.b[off:]), nil
+}
+
+// TestDF114ZipAheadCover: a batch's window holds its whole plaintext span, so its entries, read in any order,
+// load the body once; a later batch loads exactly its own span; reads stay exact and bounded.
+func TestDF114ZipAheadCover(t *testing.T) {
+	src := &df114CountAt{b: make([]byte, 40<<20)}
+	for i := range src.b {
+		src.b[i] = byte(i * 7)
+	}
+	z := &zipAhead{ra: src, size: int64(len(src.b))}
+	if err := z.cover(1<<20, 15<<20); err != nil {
+		t.Fatal(err)
+	}
+	p := make([]byte, 64<<10)
+	for _, off := range []int64{15<<20 - 64<<10, 1 << 20, 9 << 20, 2<<20 + 5} { // concurrent entries' order
+		if n, err := z.ReadAt(p, off); err != nil || n != len(p) || !bytes.Equal(p, src.b[off:off+int64(len(p))]) {
+			t.Fatalf("read at %d: n=%d err=%v", off, n, err)
+		}
+	}
+	if src.loads != 1 || src.read != 14<<20 {
+		t.Fatalf("first batch: loads=%d read=%d, want one load of its 14 MiB span", src.loads, src.read)
+	}
+	if err := z.cover(15<<20, 26<<20); err != nil || src.loads != 2 || src.read != 25<<20 {
+		t.Fatalf("second batch: err=%v loads=%d read=%d", err, src.loads, src.read)
+	}
+	if err := z.cover(16<<20, 20<<20); err != nil || src.loads != 2 { // already held
+		t.Fatalf("held span reloaded: err=%v loads=%d", err, src.loads)
+	}
+	if err := z.cover(30<<20, 80<<20); err != nil || src.read != 25<<20+10<<20 { // clipped to the body
+		t.Fatalf("clipped cover: err=%v read=%d", err, src.read)
+	}
+	if _, err := z.ReadAt(p, 40<<20-1); err == nil {
+		t.Fatal("read past the plaintext accepted")
+	}
+}

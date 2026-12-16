@@ -28,6 +28,8 @@ FAM = {
   'h-pb': gems('google-protobuf', 'x86_64-linux', ['4.29.6', '4.30.0', '4.30.1', '4.30.2']),   # tar > gzip > tar > .so
   'h-jetty': [('jetty-home.tar.gz', v, MVN + f'org/eclipse/jetty/jetty-home/{v}/jetty-home-{v}.tar.gz')
             for v in ['12.0.39', '12.0.40', '12.0.41', '12.0.42']],                          # gzip > tar > jars
+  # DF114 Part C held-out: the same jetty-home versions as ZIP (paired with h-jetty's tar.gz)
+  'h-xfmt': [('jetty-home.zip', v, MVN + f'org/eclipse/jetty/jetty-home/{v}/jetty-home-{v}.zip') for v in ['12.0.41', '12.0.42']],
   'h-tomcat': [('tomcat.tar.gz', v, MVN + f'org/apache/tomcat/tomcat/{v}/tomcat-{v}.tar.gz')
             for v in ['10.1.60', '10.1.61', '10.1.62', '10.1.63']],
 }

@@ -119103,22 +119103,41 @@ const zipAheadBytes = 16 << 20 // one batch's plaintext span
 func (z *zipAhead) ReadAt(p []byte, off int64) (int, error) {
 	z.mu.Lock()
 	defer z.mu.Unlock()
-	if off < 0 || off+int64(len(p)) > z.size {
-		return 0, repCorrupt("zip plaintext read %d+%d of %d", off, len(p), z.size)
-	}
-	if off < z.lo || off+int64(len(p)) > z.lo+int64(len(z.buf)) {
-		n := min(max(int64(len(p)), zipAheadBytes), z.size-off)
-		if int64(cap(z.buf)) < n {
-			z.buf = make([]byte, n)
-		}
-		z.buf = z.buf[:n]
-		if k, err := z.ra.ReadAt(z.buf, off); int64(k) != n {
-			z.buf = z.buf[:0]
-			return 0, fmt.Errorf("%w: zip plaintext short at %d: %v", errRepShort, off, err)
-		}
-		z.lo = off
+	if err := z.load(off, off+int64(len(p)), zipAheadBytes); err != nil {
+		return 0, err
 	}
 	return copy(p, z.buf[off-z.lo:]), nil
+}
+
+// cover loads exactly [a, b) (a batch's plaintext span, at most zipAheadBytes) unless the window holds it.
+// DF114: a one-byte probe kept a window that held only the batch start, and its concurrent entries then moved
+// the window back and forth: a ZIP over an expensive body (a delta over a splice) produced 3.1x its plaintext.
+func (z *zipAhead) cover(a, b int64) error {
+	z.mu.Lock()
+	defer z.mu.Unlock()
+	b = min(b, z.size, a+zipAheadBytes)
+	return z.load(a, b, b-a)
+}
+
+// load makes the window hold [a, b), reading at least least bytes from a when it does not.
+func (z *zipAhead) load(a, b, least int64) error {
+	if a < 0 || b < a || b > z.size {
+		return repCorrupt("zip plaintext read %d+%d of %d", a, b-a, z.size)
+	}
+	if a >= z.lo && b <= z.lo+int64(len(z.buf)) {
+		return nil
+	}
+	n := min(max(b-a, least), z.size-a)
+	if int64(cap(z.buf)) < n {
+		z.buf = make([]byte, n)
+	}
+	z.buf = z.buf[:n]
+	if k, err := z.ra.ReadAt(z.buf, a); int64(k) != n {
+		z.buf = z.buf[:0]
+		return fmt.Errorf("%w: zip plaintext short at %d: %v", errRepShort, a, err)
+	}
+	z.lo = a
+	return nil
 }
 
 type repZipDecoder struct{}
@@ -119167,13 +119186,21 @@ func zipReadRange(c *repCall, off, n int64, w io.Writer) error {
 	// several entries: replayed concurrently in bounded batches, written in order
 	for lo := i; lo < j; {
 		hi, batch := lo, int64(0)
+		pa, pb := int64(-1), int64(0) // the batch's plaintext span
 		for hi < j && (hi == lo || batch+segs[hi].plainLen < zipAheadBytes && hi-lo < 256) {
+			if sg := &segs[hi]; sg.kind != zipSegRaw && sg.plainLen > 0 {
+				if pa < 0 || sg.plain < pa {
+					pa = sg.plain
+				}
+				pb = max(pb, sg.plain+sg.plainLen)
+			}
 			batch += segs[hi].plainLen
 			hi++
 		}
-		if za, ok := plain.(*zipAhead); ok && batch > 0 && segs[lo].plain < za.size {
-			var one [1]byte
-			za.ReadAt(one[:], segs[lo].plain) // load the batch's span before its workers start
+		if za, ok := plain.(*zipAhead); ok && pa >= 0 && pa < za.size {
+			if err := za.cover(pa, pb); err != nil { // load the batch's span before its workers start
+				return err
+			}
 		}
 		outs, errs, trs := make([][]byte, hi-lo), make([]error, hi-lo), make([]repCodecTrace, hi-lo)
 		var wg sync.WaitGroup
