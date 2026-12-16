@@ -36236,6 +36236,9 @@ type reachabilityResult struct {
 	// tables and maps above.
 	graphLive *liveSet
 	graphRefs func(uuid string) bool
+	// tierTr (DF117, a graph mark of a tracked graph): the requested tier of every chunk this mark's transient
+	// roots reach (frames reconciled after T0, multipart parts), counted by the graph or not.
+	tierTr map[[32]byte]tier
 }
 
 // refManifest reports that a live root names the manifest UUID.
@@ -36559,6 +36562,7 @@ type rcTable struct {
 	cnt   []uint32
 	ids   [][16]byte // optional: one UUID per entry (manifests)
 	aux   []uint64   // with ids (manifests, DF82): the object digest's first 8 bytes, low bit 1 when served by a body
+	hw    []tierHW   // optional (DF117, a graph that tracks tiers): the count's hot and warm shares
 	slots []uint32
 	mask  uint64
 	seed  uint64
@@ -36618,6 +36622,9 @@ func (t *rcTable) slot(sum [32]byte) int {
 		p := t.slots[h]
 		if p == 0 {
 			t.keys, t.lens, t.cnt = append(t.keys, sum), append(t.lens, 0), append(t.cnt, 0)
+			if t.hw != nil {
+				t.hw = append(t.hw, tierHW{})
+			}
 			if t.ids != nil {
 				t.ids = append(t.ids, [16]byte{})
 				t.aux = append(t.aux, 0)
@@ -36665,10 +36672,16 @@ func (t *rcTable) compact() {
 		return
 	}
 	nt := newRCTable(t.live, t.ids != nil)
+	if t.hw != nil {
+		nt.hw = make([]tierHW, 0, t.live)
+	}
 	for i := range t.keys {
 		if t.cnt[i] > 0 {
 			p := nt.slot(t.keys[i])
 			nt.cnt[p], nt.lens[p] = t.cnt[i], t.lens[i]
+			if t.hw != nil {
+				nt.hw[p] = t.hw[i]
+			}
 			if t.ids != nil {
 				nt.ids[p], nt.aux[p] = t.ids[i], t.aux[i]
 			}
@@ -36680,8 +36693,115 @@ func (t *rcTable) compact() {
 
 func (t *rcTable) bytes() int64 {
 	return int64(cap(t.keys))*32 + int64(cap(t.lens))*8 + int64(cap(t.cnt))*4 + int64(cap(t.ids))*16 + int64(cap(t.aux))*8 +
-		int64(len(t.slots))*4
+		int64(cap(t.hw))*8 + int64(len(t.slots))*4
 }
+
+// ---- tier projection of the live graph (DF117) ----------------------------------------------------------------
+//
+// Online placement needs every live chunk's effective tier: the hottest tier any live root requests for it
+// (section 13f). The graph's counts are multisets over owners -- a manifest counts its roots, a chunk counts the
+// closure entries of the live manifests, records and representation roots naming it, a record counts its served
+// manifests and dependent records -- so the tier is a projection of the same counts: every owner is counted at its
+// effective tier (the hottest share of its own count), and each count keeps its hot and warm shares (the rest is
+// cold). An owner whose effective tier changes while it stays live moves its closure between shares, which needs
+// the closure: a manifest is read again (as for a count crossing zero), a record or representation root moves the
+// edges the graph keeps. So a mark's tier work is proportional to the roots that changed, never to the store, and
+// the delta mark serves placement passes (the incumbent observer forced a full scan every placement pass).
+//
+// The resolver is the policy the projection was built with; a different policy file rebuilds the graph (full
+// scan with the observer). Any share leaving its range abandons the graph like a count would.
+
+// tierHW is a count's hot and warm shares; the rest of the count is cold.
+type tierHW [2]uint32
+
+// at is the effective tier of an owner whose count is positive.
+func (c tierHW) at() tier {
+	switch {
+	case c[0] > 0:
+		return tierHot
+	case c[1] > 0:
+		return tierWarm
+	}
+	return tierCold
+}
+
+// tierDelta is a signed change per tier.
+type tierDelta [numTiers]int64
+
+// add returns the shares of a count n after d (n is the count before), false when a share leaves its range.
+func (c tierHW) add(n uint32, d tierDelta) (tierHW, bool) {
+	h, w := int64(c[0])+d[tierHot], int64(c[1])+d[tierWarm]
+	cold := int64(n) - int64(c[0]) - int64(c[1]) + d[tierCold]
+	if h < 0 || w < 0 || cold < 0 || h > math.MaxUint32 || w > math.MaxUint32 || cold > math.MaxUint32 || h+w+cold > math.MaxUint32 {
+		return c, false
+	}
+	return tierHW{uint32(h), uint32(w)}, true
+}
+
+// one is a delta of sign on tier t.
+func tierOne(t tier, sign int64) (d tierDelta) {
+	d[t] = sign
+	return d
+}
+
+func (d tierDelta) net() int64 { return d[0] + d[1] + d[2] }
+
+// graphTiers is a graph's tier projection: the policy it resolves roots with and the manifest UUIDs' shares
+// (absent: all cold), the owners of representation roots.
+type graphTiers struct {
+	pol   tierPolicy
+	rs    tierResolver
+	uuidT map[[16]byte]tierHW
+	oddT  map[string]tierHW
+}
+
+func newGraphTiers(pol tierPolicy) *graphTiers {
+	return &graphTiers{pol: pol, rs: pol.resolver(), uuidT: map[[16]byte]tierHW{}, oddT: map[string]tierHW{}}
+}
+
+// same reports that the projection resolves roots by policy p.
+func (gt *graphTiers) same(p tierPolicy) bool {
+	return slices.Equal(gt.pol.rules, p.rules)
+}
+
+func (gt *graphTiers) uuidHW(id string) tierHW {
+	if u, ok := nsParseUUID(id); ok {
+		return gt.uuidT[u]
+	}
+	return gt.oddT[id]
+}
+
+func (gt *graphTiers) setUUID(id string, c tierHW) {
+	if u, ok := nsParseUUID(id); ok {
+		if c == (tierHW{}) {
+			delete(gt.uuidT, u)
+		} else {
+			gt.uuidT[u] = c
+		}
+		return
+	}
+	if c == (tierHW{}) {
+		delete(gt.oddT, id)
+	} else {
+		gt.oddT[id] = c
+	}
+}
+
+// shareAdd moves the shares at position i of t by sign on tier tr (cold is implicit).
+func (t *rcTable) shareAdd(i int, tr tier, sign int64) bool {
+	if tr == tierCold {
+		return true
+	}
+	n := int64(t.hw[i][tr]) + sign
+	if n < 0 || n > math.MaxUint32 {
+		return false
+	}
+	t.hw[i][tr] = uint32(n)
+	return true
+}
+
+// tierAt is the effective tier of position i (count positive).
+func (t *rcTable) tierAt(i int) tier { return t.hw[i].at() }
 
 // nsCapture is a mark's namespace (DF49): immutable overlay blocks, the frozen overlay, the generation (held by
 // reference), and the keys set since the previous capture.
@@ -36782,6 +36902,8 @@ type liveGraph struct {
 	// counted by, and the root files of UUIDs nothing persistent names (orphan candidates).
 	reps    map[string]*graphRep
 	repZero map[string]bool
+	// DF117: the tier projection (nil: not tracked); chunks.hw and mans.hw hold the shares when set.
+	tiers *graphTiers
 }
 
 // graphRep is the representation root of a live manifest UUID: the object it represents and its closure.
@@ -36843,6 +36965,7 @@ type graphBody struct {
 	depth uint8
 	nMan  uint32
 	nBase uint32
+	hw    tierHW // DF117: the hot and warm shares of nMan+nBase (a tracked graph)
 	own   []graphRef
 	bases []xdBaseRef
 }
@@ -36998,6 +37121,9 @@ func (g *liveGraph) bytes() int64 {
 	for _, r := range g.reps {
 		n += 160 + int64(cap(r.own))*40
 	}
+	if g.tiers != nil {
+		n += int64(len(g.tiers.uuidT))*40 + int64(len(g.tiers.oddT))*96
+	}
 	return n + int64(len(g.repZero))*64
 }
 
@@ -37034,6 +37160,7 @@ type graphSnapRoot struct {
 	sha  [32]byte
 	uuid [16]byte
 	odd  string // a manifest UUID that is not canonical
+	t    tier   // DF117: the tier the graph's policy requests for it (a tracked graph)
 }
 
 func (r *graphSnapRoot) id() string {
@@ -37134,6 +37261,36 @@ type graphBuilder struct {
 	served  map[[32]byte]uint32
 	orphans [][32]byte
 	reps    map[string]*graphRep // every root the scan found live (transient roots included)
+	// DF117 (a tracked graph): the object each body-served manifest is counted on, so the record's in-edges take
+	// the manifest's final tier at install.
+	servedBy map[[32]byte][32]byte
+}
+
+// trackTiers makes the graph under construction keep the tier projection of policy pol.
+func (b *graphBuilder) trackTiers(pol tierPolicy) {
+	g := b.g
+	g.tiers = newGraphTiers(pol)
+	g.chunks.hw = make([]tierHW, len(g.chunks.keys), cap(g.chunks.keys))
+	g.mans.hw = make([]tierHW, len(g.mans.keys), cap(g.mans.keys))
+	b.servedBy = map[[32]byte][32]byte{}
+}
+
+// rootTier is the tier the graph's policy requests for a root (cold when the graph does not track tiers).
+func (g *liveGraph) rootTier(sc rootScope, bucket, key string) tier {
+	if g.tiers == nil {
+		return tierCold
+	}
+	return g.tiers.rs.resolve(sc, bucket, key)
+}
+
+// snapTiers sets the requested tier of each kept snapshot root (key(i) is root i's key).
+func (g *liveGraph) snapTiers(gs *graphSnap, bucket string, key func(int) string) {
+	if g.tiers == nil {
+		return
+	}
+	for i := range gs.roots {
+		gs.roots[i].t = g.tiers.rs.resolve(scopeSnapshot, bucket, key(i))
+	}
 }
 
 // rep records one root the scan found live (repReachCtx.onRoot).
@@ -37161,9 +37318,13 @@ func (b *graphBuilder) installReps(rr *reachabilityResult) bool {
 			g.repZero[uuid] = true
 			continue
 		}
+		t := tierCold
+		if g.tiers != nil {
+			t = g.tiers.uuidHW(uuid).at()
+		}
 		for _, o := range r.own {
 			c := g.chunks.slot(o.sum)
-			if g.chunks.cnt[c] > 0 && g.chunks.lens[c] != o.n || !g.chunks.add(c, 1) {
+			if g.chunks.cnt[c] > 0 && g.chunks.lens[c] != o.n || !g.chunks.add(c, 1) || g.tiers != nil && !g.chunks.shareAdd(c, t, 1) {
 				return false
 			}
 			g.chunks.lens[c] = o.n
@@ -37193,18 +37354,42 @@ func (b *graphBuilder) body(rec *authRecord, own []chunkRef) {
 }
 
 // root adds one persistent root whose manifest v the scan verified; handled: its object is served by a body.
-func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest, handled bool) {
+// t is the root's requested tier (a tracked graph).
+func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest, handled bool, t tier) {
 	if b.bad != "" {
 		return
 	}
 	g := b.g
 	p := g.mans.slot(sha)
 	first := g.mans.cnt[p] == 0
+	var was tier
+	if g.tiers != nil && !first {
+		was = g.mans.tierAt(p)
+	}
 	if !g.mans.add(p, 1) || !g.addUUID(id, 1) {
 		b.bad = "count overflow"
 		return
 	}
 	g.roots++
+	if g.tiers != nil {
+		c, ok := g.tiers.uuidHW(id).add(uint32(g.uuidCount(id)-1), tierOne(t, 1))
+		if !ok || !g.mans.shareAdd(p, t, 1) {
+			b.bad = "count overflow"
+			return
+		}
+		g.tiers.setUUID(id, c)
+		// A hotter root than the manifest's earlier ones moves its chunk closure (a served manifest's record
+		// takes the final tier at install).
+		if now := g.mans.tierAt(p); !first && now != was && g.mans.aux[p]&1 == 0 {
+			for i := range v.ends {
+				c := g.chunks.find([32]byte(v.sums[i*32 : i*32+32]))
+				if c < 0 || !g.chunks.shareAdd(c, was, -1) || !g.chunks.shareAdd(c, now, 1) {
+					b.bad = "tier share"
+					return
+				}
+			}
+		}
+	}
 	if !first {
 		return
 	}
@@ -37223,6 +37408,9 @@ func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest, handled b
 			b.served = map[[32]byte]uint32{}
 		}
 		b.served[obj]++
+		if b.servedBy != nil {
+			b.servedBy[sha] = obj
+		}
 		return
 	}
 	var prev int64
@@ -37235,7 +37423,7 @@ func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest, handled b
 			return
 		}
 		g.chunks.lens[c] = n
-		if !g.chunks.add(c, 1) {
+		if !g.chunks.add(c, 1) || g.tiers != nil && !g.chunks.shareAdd(c, t, 1) {
 			b.bad = "count overflow"
 			return
 		}
@@ -37302,6 +37490,15 @@ func (b *graphBuilder) installBodies(rr *reachabilityResult) bool {
 		}
 		gb.nMan = n
 	}
+	for sha, obj := range b.servedBy { // DF117: each served manifest's in-edge at its final tier
+		gb, p := b.bodies[obj], g.mans.find(sha)
+		if gb == nil || p < 0 {
+			return false
+		}
+		if t := g.mans.tierAt(p); t != tierCold {
+			gb.hw[t]++
+		}
+	}
 	order := slices.Collect(maps.Keys(b.bodies))
 	slices.SortFunc(order, func(x, y [32]byte) int {
 		return cmp.Or(cmp.Compare(b.bodies[y].depth, b.bodies[x].depth), bytes.Compare(x[:], y[:]))
@@ -37312,9 +37509,10 @@ func (b *graphBuilder) installBodies(rr *reachabilityResult) bool {
 			g.zero[sha] = true // reached only by a transient root
 			continue
 		}
+		t := gb.hw.at() // every in-edge is final: dependents are deeper and were installed first
 		for _, r := range gb.own {
 			c := g.chunks.slot(r.sum)
-			if g.chunks.cnt[c] > 0 && g.chunks.lens[c] != r.n || !g.chunks.add(c, 1) {
+			if g.chunks.cnt[c] > 0 && g.chunks.lens[c] != r.n || !g.chunks.add(c, 1) || g.tiers != nil && !g.chunks.shareAdd(c, t, 1) {
 				return false
 			}
 			g.chunks.lens[c] = r.n
@@ -37325,6 +37523,9 @@ func (b *graphBuilder) installBodies(rr *reachabilityResult) bool {
 				return false
 			}
 			bb.nBase++
+			if t != tierCold {
+				bb.hw[t]++
+			}
 		}
 		g.bodies[sha] = gb
 	}
@@ -37342,23 +37543,34 @@ func (b *graphBuilder) installBodies(rr *reachabilityResult) bool {
 type graphDelta struct {
 	mans  map[[32]byte]*graphManDelta
 	ids   map[string]int64
-	shas  map[string][32]byte // DF82: a manifest a root added under each UUID names
+	idT   map[string]tierDelta // DF117 (a tracked graph): the change of each UUID's roots per tier
+	shas  map[string][32]byte  // DF82: a manifest a root added under each UUID names
 	roots int64
 	n     int // root changes
 }
 
 type graphManDelta struct {
 	net int64
-	id  string // a UUID of a root naming it (the manifest's file name)
+	id  string    // a UUID of a root naming it (the manifest's file name)
+	dt  tierDelta // DF117: net per requested tier
+	hw  tierHW    // DF117: its shares after the mark (set when the change was decided)
+	set bool
 }
 
-func (d *graphDelta) root(sha [32]byte, id string, sign int64) {
+// root records a root naming manifest sha under UUID id, requesting tier t, added (sign 1) or removed (-1).
+func (d *graphDelta) root(sha [32]byte, id string, sign int64, t tier) {
 	e := d.mans[sha]
 	if e == nil {
 		e = &graphManDelta{id: id}
 		d.mans[sha] = e
 	}
 	e.net += sign
+	e.dt[t] += sign
+	if d.idT != nil {
+		x := d.idT[id]
+		x[t] += sign
+		d.idT[id] = x
+	}
 	d.ids[id] += sign
 	if sign > 0 {
 		d.shas[id] = sha
@@ -37422,6 +37634,9 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 
 	// Snapshots, read and parsed every mark.
 	d := &graphDelta{mans: map[[32]byte]*graphManDelta{}, ids: map[string]int64{}, shas: map[string][32]byte{}}
+	if g.tiers != nil {
+		d.idT = map[string]tierDelta{}
+	}
 	// DF89: a snapshot the graph already counts is read and proved identical to bytes a full decode
 	// accepted (snapshotMemo); only snapshots new to the graph are decoded for their entries.
 	snaps, issues := s.scanSnapshotCatalog(func(id string) bool { _, had := g.snaps[id]; return !had }, nil)
@@ -37443,6 +37658,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		}
 		sn := ce.desc
 		gs := newGraphSnap(sn, sroots)
+		g.snapTiers(&gs, sn.SourceBucket, func(i int) string { return sn.Entries[i].Key })
 		sroots += len(gs.roots)
 		newSnaps[sn.SnapshotID] = gs
 		for _, se := range sn.Entries {
@@ -37450,7 +37666,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			if err != nil {
 				return res, "snapshot entry"
 			}
-			d.root(sum, se.ManifestUUID, 1)
+			d.root(sum, se.ManifestUUID, 1, g.rootTier(scopeSnapshot, sn.SourceBucket, se.Key))
 		}
 	}
 	var dropped []string
@@ -37463,7 +37679,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		}
 		dropped = append(dropped, id)
 		for i := range gs.roots {
-			d.root(gs.roots[i].sha, gs.roots[i].id(), -1)
+			d.root(gs.roots[i].sha, gs.roots[i].id(), -1, gs.roots[i].t)
 		}
 	}
 
@@ -37472,6 +37688,13 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	slices.Sort(objKeys)
 	slices.Sort(histKeys)
 	objKeys, histKeys = slices.Compact(objKeys), slices.Compact(histKeys)
+	ckTier := func(sc rootScope, ck string) tier {
+		if g.tiers == nil {
+			return tierCold
+		}
+		bucket, key, _ := strings.Cut(ck, "\x00")
+		return g.rootTier(sc, bucket, key)
+	}
 	for _, ck := range objKeys {
 		o, err := g.cap.object(ck)
 		if err == nil {
@@ -37480,11 +37703,12 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 				if o == n {
 					continue
 				}
+				t := ckTier(scopeCurrent, ck)
 				if o != nil {
-					d.root(o.manifestSHA256, o.manifestUUID, -1)
+					d.root(o.manifestSHA256, o.manifestUUID, -1, t)
 				}
 				if n != nil {
-					d.root(n.manifestSHA256, n.manifestUUID, 1)
+					d.root(n.manifestSHA256, n.manifestUUID, 1, t)
 				}
 				continue
 			}
@@ -37497,11 +37721,12 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		if err == nil {
 			var n []*historyVersionEntry
 			if n, err = c.history(ck); err == nil {
+				t := ckTier(scopeHistory, ck)
 				for _, e := range o {
-					d.root(e.manifestSHA256, e.manifestUUID, -1)
+					d.root(e.manifestSHA256, e.manifestUUID, -1, t)
 				}
 				for _, e := range n {
-					d.root(e.manifestSHA256, e.manifestUUID, 1)
+					d.root(e.manifestSHA256, e.manifestUUID, 1, t)
 				}
 				continue
 			}
@@ -37514,30 +37739,68 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	type change = graphChange
 	var changes []change
 	for sha, e := range d.mans {
-		if e.net == 0 {
+		if e.net == 0 && (g.tiers == nil || e.dt == (tierDelta{})) {
 			continue
 		}
-		cur, _ := g.mans.count(sha)
+		var cur uint32
+		var hw tierHW
+		p := g.mans.find(sha)
+		if p >= 0 {
+			cur = g.mans.cnt[p]
+			if g.tiers != nil {
+				hw = g.mans.hw[p]
+			}
+		}
 		n := int64(cur) + e.net
-		switch {
-		case n < 0 || n > math.MaxUint32:
+		if n < 0 || n > math.MaxUint32 {
 			log.Printf("zeros3: live graph: manifest %x count %d%+d out of range; rebuilding", sha[:6], cur, e.net)
 			return res, "manifest count"
+		}
+		var from, to tier
+		if g.tiers != nil {
+			nhw, ok := hw.add(cur, e.dt)
+			if !ok {
+				return res, "manifest tier"
+			}
+			from, to = hw.at(), nhw.at()
+			e.hw, e.set = nhw, true
+		}
+		switch {
 		case cur == 0 && n > 0:
-			changes = append(changes, change{sha: sha, id: e.id, add: true})
+			changes = append(changes, change{sha: sha, id: e.id, add: true, to: to})
 		case cur > 0 && n == 0:
 			id := e.id
-			if p := g.mans.find(sha); p >= 0 {
+			if p >= 0 {
 				id = g.manifestID(p)
 			}
-			changes = append(changes, change{sha: sha, id: id})
+			changes = append(changes, change{sha: sha, id: id, from: from})
+		case cur > 0 && n > 0 && from != to: // DF117: live before and after, its closure moves tier
+			changes = append(changes, change{sha: sha, id: g.manifestID(p), retier: true, from: from, to: to})
 		}
 	}
+	// manTier is a live manifest's tier after this mark.
+	manTier := func(sha [32]byte) tier {
+		if g.tiers == nil {
+			return tierCold
+		}
+		if e := d.mans[sha]; e != nil && e.set {
+			return e.hw.at()
+		}
+		return g.mans.tierAt(g.mans.find(sha))
+	}
+	uuidT := map[string]tierHW{} // DF117: the shares of each changed UUID after this mark
 	for id, net := range d.ids {
 		if n := g.uuidCount(id) + net; n < 0 || n > math.MaxUint32 {
 			log.Printf("zeros3: live graph: manifest UUID %s count out of range; rebuilding", id)
 			return res, "uuid count"
 		}
+	}
+	for id, dt := range d.idT {
+		c, ok := g.tiers.uuidHW(id).add(uint32(g.uuidCount(id)), dt)
+		if !ok {
+			return res, "uuid tier"
+		}
+		uuidT[id] = c
 	}
 	// DF82: live manifests whose object's record changed since the previous mark may move sides; the table's
 	// object prefix finds them, reading the manifest confirms them.
@@ -37549,7 +37812,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		}
 		leaving := map[[32]byte]bool{}
 		for _, ch := range changes {
-			leaving[ch.sha] = !ch.add
+			leaving[ch.sha] = !ch.add && !ch.retier
 		}
 		for i := range g.mans.keys {
 			if g.mans.cnt[i] > 0 && prefixes[g.mans.aux[i]&^1] && !leaving[g.mans.keys[i]] {
@@ -37566,9 +37829,10 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	type chunkDelta struct {
 		net int64
 		n   int64
+		dt  tierDelta
 	}
 	cd := map[[32]byte]*chunkDelta{}
-	addChunk := func(sum [32]byte, n, sign int64) bool {
+	addChunk := func(sum [32]byte, n, sign int64, t tier) bool {
 		e := cd[sum]
 		if e == nil {
 			e = &chunkDelta{n: n}
@@ -37577,12 +37841,13 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			return false
 		}
 		e.net += sign
+		e.dt[t] += sign
 		return true
 	}
-	cdc := func(v *reachManifest, sign int64) bool {
+	cdc := func(v *reachManifest, sign int64, t tier) bool {
 		var prev int64
 		for i := range v.ends {
-			if !addChunk([32]byte(v.sums[i*32:i*32+32]), v.ends[i]-prev, sign) {
+			if !addChunk([32]byte(v.sums[i*32:i*32+32]), v.ends[i]-prev, sign, t) {
 				return false
 			}
 			prev = v.ends[i]
@@ -37598,23 +37863,35 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			return res, "manifest read"
 		}
 		obj, objErr := decodeHexSHA256(v.objSHA)
+		if ch.retier { // on the side it is counted on; a flip below moves it at its new tier
+			if k := g.mans.aux[g.mans.find(ch.sha)]; k&1 == 1 {
+				if objErr != nil || graphObjKey(obj, true) != k {
+					return res, "manifest side"
+				}
+				ga.serve(obj, v.total, -1, ch.from)
+				ga.serve(obj, v.total, 1, ch.to)
+			} else if !cdc(v, -1, ch.from) || !cdc(v, 1, ch.to) {
+				return res, "chunk length"
+			}
+			continue
+		}
 		if !ch.add {
 			if k := g.mans.aux[g.mans.find(ch.sha)]; k&1 == 1 {
 				if objErr != nil || graphObjKey(obj, true) != k {
 					return res, "manifest side"
 				}
-				ga.serve(obj, v.total, -1)
-			} else if !cdc(v, -1) {
+				ga.serve(obj, v.total, -1, ch.from)
+			} else if !cdc(v, -1, ch.from) {
 				return res, "chunk length"
 			}
 			continue
 		}
 		if objErr == nil && ga.present(obj) {
-			ga.serve(obj, v.total, 1)
+			ga.serve(obj, v.total, 1, ch.to)
 			ga.aux[ch.sha] = graphObjKey(obj, true)
 			continue
 		}
-		if !cdc(v, 1) {
+		if !cdc(v, 1, ch.to) {
 			return res, "chunk length"
 		}
 		ga.aux[ch.sha] = graphObjKey(obj, false)
@@ -37629,15 +37906,16 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			continue // another object with the same prefix
 		}
 		body, now := g.mans.aux[g.mans.find(ch.sha)]&1 == 1, ga.present(obj)
+		t := manTier(ch.sha)
 		switch {
 		case body && !now:
-			ga.serve(obj, v.total, -1)
-			if !cdc(v, 1) {
+			ga.serve(obj, v.total, -1, t)
+			if !cdc(v, 1, t) {
 				return res, "chunk length"
 			}
 		case !body && now:
-			ga.serve(obj, v.total, 1)
-			if !cdc(v, -1) {
+			ga.serve(obj, v.total, 1, t)
+			if !cdc(v, -1, t) {
 				return res, "chunk length"
 			}
 		default:
@@ -37654,7 +37932,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	if ga.why != "" {
 		return res, ga.why
 	}
-	gr, why := s.graphRepsAdvance(g, d, dirtyR, changes, addChunk)
+	gr, why := s.graphRepsAdvance(g, d, dirtyR, changes, addChunk, uuidT)
 	if why != "" {
 		return res, why
 	}
@@ -37668,19 +37946,31 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			log.Printf("zeros3: live graph: chunk %x count %d%+d out of range; rebuilding", sum[:6], cnt, e.net)
 			return res, "chunk count"
 		}
+		if g.tiers != nil {
+			var hw tierHW
+			if p := g.chunks.find(sum); p >= 0 {
+				hw = g.chunks.hw[p]
+			}
+			if _, ok := hw.add(cnt, e.dt); !ok {
+				return res, "chunk tier"
+			}
+		}
 	}
 
 	// Apply. From here a failure drops the graph (the caller rebuilds it).
 	var fresh [][32]byte // chunks this mark made live
 	g.mu.Lock()
 	for sum, e := range cd {
-		if e.net == 0 {
+		if e.net == 0 && e.dt == (tierDelta{}) {
 			continue
 		}
 		p := g.chunks.slot(sum)
 		was := g.chunks.cnt[p]
 		g.chunks.lens[p] = e.n
 		g.chunks.add(p, e.net)
+		if g.tiers != nil {
+			g.chunks.hw[p], _ = g.chunks.hw[p].add(was, e.dt)
+		}
 		if was == 0 && g.chunks.cnt[p] > 0 {
 			fresh = append(fresh, sum)
 		}
@@ -37689,21 +37979,27 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		}
 	}
 	for sha, e := range d.mans {
-		if e.net == 0 {
+		if e.net == 0 && !e.set {
 			continue
 		}
 		p := g.mans.slot(sha)
 		was := g.mans.cnt[p]
-		if was == 0 {
+		if was == 0 && e.net != 0 {
 			g.setID(p, sha, e.id)
 		}
 		g.mans.add(p, e.net)
+		if e.set {
+			g.mans.hw[p] = e.hw
+		}
 		if (was == 0) != (g.mans.cnt[p] == 0) && g.flipM != nil {
 			graphFlip(g.flipM, sha)
 		}
 	}
 	for id, net := range d.ids {
 		g.addUUID(id, net)
+	}
+	for id, c := range uuidT {
+		g.tiers.setUUID(id, c)
 	}
 	ga.apply()
 	gr.apply(g)
@@ -37732,6 +38028,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		sha [32]byte
 		id  string
 		v   *reachManifest
+		t   tier
 	}
 	var jr []jroot
 	for _, r := range mk.mans {
@@ -37740,7 +38037,37 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			return res, "journal root"
 		}
 		res.JournalRootCount++
-		jr = append(jr, jroot{sha: sha, id: r.ManifestUUID})
+		jr = append(jr, jroot{sha: sha, id: r.ManifestUUID, t: g.rootTier(scopeCurrent, r.Bucket, r.Key)})
+	}
+	var trT map[[32]byte]tier // DF117
+	foldT := func(sum [32]byte, t tier) {
+		if x, ok := trT[sum]; !ok || t < x {
+			trT[sum] = t
+		}
+	}
+	var foldBody func(sha [32]byte, t tier, seen map[[32]byte]bool)
+	foldBody = func(sha [32]byte, t tier, seen map[[32]byte]bool) {
+		if seen[sha] {
+			return
+		}
+		seen[sha] = true
+		gb := g.bodies[sha]
+		if gb == nil {
+			gb = ga.trNodes[sha]
+		}
+		if gb == nil {
+			return // transient validated the whole closure; nothing is missing
+		}
+		for _, r := range gb.own {
+			foldT(r.sum, t)
+		}
+		for _, b := range gb.bases {
+			foldBody(b.SHA, t, seen)
+		}
+	}
+	if g.tiers != nil {
+		trT = map[[32]byte]tier{}
+		ga.trNodes = map[[32]byte]*graphBody{}
 	}
 	parallelForState(len(jr), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
 		func(h *packHandles, k int) { jr[k].v = s.analyzeManifest(jr[k].id, jr[k].sha, h) })
@@ -37757,6 +38084,9 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			if !ga.transient(obj, v.total, authHardDepth+1, tr, trBodies) {
 				return res, "journal root record"
 			}
+			if trT != nil {
+				foldBody(obj, r.t, map[[32]byte]bool{})
+			}
 			continue
 		}
 		if ga.why != "" {
@@ -37765,10 +38095,14 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		var prev int64
 		for i := range v.ends {
 			tr.chunks.put([32]byte(v.sums[i*32:i*32+32]), v.ends[i]-prev)
+			if trT != nil {
+				foldT([32]byte(v.sums[i*32:i*32+32]), r.t)
+			}
 			prev = v.ends[i]
 		}
 	}
-	trReps := map[string]bool{} // DF82: roots of UUIDs only this mark's transient roots name
+	trReps := map[string]bool{}         // DF82: roots of UUIDs only this mark's transient roots name
+	trRepOwn := map[string][]graphRef{} // DF117: their closures
 	for _, r := range jr {
 		if trReps[r.id] || g.uuidCount(r.id) > 0 {
 			continue
@@ -37779,12 +38113,25 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		}
 		if gp != nil {
 			trReps[r.id] = true
+			trRepOwn[r.id] = gp.own
 			for _, o := range gp.own {
 				tr.chunks.put(o.sum, o.n)
 			}
 		}
 	}
+	if trT != nil { // DF117: a transient root requests its tier for its UUID's representation too
+		for _, r := range jr {
+			own := trRepOwn[r.id]
+			if gp := g.reps[r.id]; gp != nil {
+				own = gp.own
+			}
+			for _, o := range own {
+				foldT(o.sum, r.t)
+			}
+		}
+	}
 	for _, up := range append(slices.Clip(ep.uploads), mk.parts...) {
+		t := g.rootTier(scopeMultipart, up.bucket, up.key)
 		for _, p := range up.parts {
 			res.MultipartRootCount++
 			for _, ch := range p.chunks {
@@ -37793,9 +38140,13 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 					return res, "multipart part"
 				}
 				tr.chunks.put(sum, ch.Length)
+				if trT != nil {
+					foldT(sum, t)
+				}
 			}
 		}
 	}
+	res.tierTr = trT
 
 	// Chunk checks: newly live, outside the locator, transient; everything after a pack left the locator.
 	st := s.packSnap()
@@ -38038,16 +38389,19 @@ type graphAuth struct {
 	nodes map[[32]byte]*graphBody // the new state of every node decided (nil: no longer live)
 	aux   map[[32]byte]uint64     // manifest digest -> its new aux value
 	zero  map[[32]byte]bool       // orphan candidate changes (false: no longer one)
-	add   func(sum [32]byte, n int64, sign int64) bool
-	bkt   [authHardDepth + 1][][32]byte
-	queue map[[32]byte]bool
-	why   string
+	add   func(sum [32]byte, n int64, sign int64, t tier) bool
+	// trNodes (DF117): records a transient root reached that the graph does not count, as validated.
+	trNodes map[[32]byte]*graphBody
+	bkt     [authHardDepth + 1][][32]byte
+	queue   map[[32]byte]bool
+	why     string
 }
 
 type graphPend struct {
 	dMan, dBase int64
-	size        int64 // the size its referrers claim (0: none this mark)
-	below       int   // its depth must be below this (referrers' depth)
+	dT          tierDelta // DF117: the in-edge changes per tier (a tracked graph)
+	size        int64     // the size its referrers claim (0: none this mark)
+	below       int       // its depth must be below this (referrers' depth)
 }
 
 func (a *graphAuth) load(sha [32]byte) (*authRecord, bool) {
@@ -38124,10 +38478,11 @@ func (a *graphAuth) touch(sha [32]byte) {
 	a.bkt[d] = append(a.bkt[d], sha)
 }
 
-// serve counts one manifest (side body) on obj, after checking the record's size against the manifest's.
-func (a *graphAuth) serve(obj [32]byte, total int64, sign int64) {
+// serve counts one manifest (side body, at tier t) on obj, after checking the record's size against the manifest's.
+func (a *graphAuth) serve(obj [32]byte, total int64, sign int64, t tier) {
 	e := a.p(obj)
 	e.dMan += sign
+	e.dT[t] += sign
 	if sign > 0 {
 		a.claim(obj, total, authHardDepth+1)
 	}
@@ -38156,9 +38511,11 @@ func (a *graphAuth) decide(sha [32]byte, at int) {
 		e = &graphPend{below: authHardDepth + 1}
 	}
 	var nMan, nBase int64
+	var hw tierHW
 	if old != nil {
-		nMan, nBase = int64(old.nMan), int64(old.nBase)
+		nMan, nBase, hw = int64(old.nMan), int64(old.nBase), old.hw
 	}
+	total := uint32(nMan + nBase)
 	nMan += e.dMan
 	nBase += e.dBase
 	if nMan < 0 || nBase < 0 || nMan > math.MaxUint32 || nBase > math.MaxUint32 {
@@ -38166,6 +38523,17 @@ func (a *graphAuth) decide(sha [32]byte, at int) {
 		a.fail("authority count")
 		return
 	}
+	// DF117: the record is counted at the hottest tier of its in-edges; its own chunks and its edges to its
+	// bases carry that tier.
+	nhw := hw
+	if a.g.tiers != nil {
+		var ok bool
+		if nhw, ok = hw.add(total, e.dT); !ok {
+			a.fail("authority tier")
+			return
+		}
+	}
+	oldT, newT := hw.at(), nhw.at()
 	live := nMan+nBase > 0
 	_, logged := a.dirty[sha]
 	var nw *graphBody
@@ -38202,12 +38570,12 @@ func (a *graphAuth) decide(sha [32]byte, at int) {
 			a.fail("authority size or depth")
 			return
 		}
-		nw.nMan, nw.nBase = uint32(nMan), uint32(nBase)
+		nw.nMan, nw.nBase, nw.hw = uint32(nMan), uint32(nBase), nhw
 	}
-	same := old != nil && nw != nil && old.sameEdges(nw)
+	same := old != nil && nw != nil && old.sameEdges(nw) && oldT == newT
 	if old != nil && !same {
 		for _, r := range old.own {
-			if !a.add(r.sum, r.n, -1) {
+			if !a.add(r.sum, r.n, -1, oldT) {
 				a.fail("chunk length")
 				return
 			}
@@ -38217,13 +38585,15 @@ func (a *graphAuth) decide(sha [32]byte, at int) {
 				a.fail("authority depth order")
 				return
 			}
-			a.p(b.SHA).dBase--
+			bp := a.p(b.SHA)
+			bp.dBase--
+			bp.dT[oldT]--
 			a.touch(b.SHA)
 		}
 	}
 	if nw != nil && !same {
 		for _, r := range nw.own {
-			if !a.add(r.sum, r.n, 1) {
+			if !a.add(r.sum, r.n, 1, newT) {
 				a.fail("chunk length")
 				return
 			}
@@ -38233,7 +38603,9 @@ func (a *graphAuth) decide(sha [32]byte, at int) {
 				a.fail("authority depth order")
 				return
 			}
-			a.p(b.SHA).dBase++
+			bp := a.p(b.SHA)
+			bp.dBase++
+			bp.dT[newT]++
 			a.claim(b.SHA, b.Size, int(nw.depth))
 			a.touch(b.SHA)
 		}
@@ -38290,6 +38662,9 @@ func (a *graphAuth) transient(sha [32]byte, size int64, below int, tr *liveSet, 
 		return false
 	}
 	seen[sha] = true
+	if a.trNodes != nil {
+		a.trNodes[sha] = gb
+	}
 	for _, r := range gb.own {
 		tr.chunks.put(r.sum, r.n)
 	}
@@ -38315,6 +38690,10 @@ type graphChange struct {
 	id  string
 	add bool
 	v   *reachManifest
+	// DF117 (a tracked graph): retier is a manifest live before and after whose effective tier moves from -> to;
+	// an addition is counted at to, a removal subtracted at from.
+	retier   bool
+	from, to tier
 }
 
 // graphReps is one mark's advance of the representation roots (DF82).
@@ -38344,11 +38723,26 @@ func (gr *graphReps) apply(g *liveGraph) {
 // graphRepsAdvance follows the roots of manifest UUIDs that became live or stopped being live, and of UUIDs
 // whose root file changed (logged by repRootChanged). A root is counted once per live UUID that has one; it
 // must represent its manifest's object and reference no body, as the full scan requires.
+//
+// DF117 (a tracked graph): a root's closure is counted at its UUID's tier; uuidT holds the shares after this mark
+// of every UUID whose roots changed. A counted root whose UUID changes tier moves its closure (no read).
 func (s *Store) graphRepsAdvance(g *liveGraph, d *graphDelta, logged map[string]struct{}, changes []graphChange,
-	addChunk func([32]byte, int64, int64) bool) (*graphReps, string) {
+	addChunk func([32]byte, int64, int64, tier) bool, uuidT map[string]tierHW) (*graphReps, string) {
 	gr := &graphReps{nodes: map[string]*graphRep{}, zero: map[string]bool{}}
 	if !s.rep.mayHaveRoots.Load() && len(g.reps) == 0 && len(g.repZero) == 0 {
 		return gr, ""
+	}
+	oldT := func(u string) tier {
+		if g.tiers == nil {
+			return tierCold
+		}
+		return g.tiers.uuidHW(u).at()
+	}
+	newT := func(u string) tier {
+		if c, ok := uuidT[u]; ok {
+			return c.at()
+		}
+		return oldT(u)
 	}
 	present := func(u string) (bool, bool) {
 		_, err := os.Stat(s.repRootPath(u))
@@ -38376,6 +38770,11 @@ func (s *Store) graphRepsAdvance(g *liveGraph, d *graphDelta, logged map[string]
 	}
 	for u := range logged {
 		if _, dup := d.ids[u]; !dup || (g.uuidCount(u) == 0) == (after(u) == 0) {
+			touched = append(touched, u)
+		}
+	}
+	for u := range uuidT {
+		if g.reps[u] != nil && after(u) > 0 && g.uuidCount(u) > 0 && oldT(u) != newT(u) {
 			touched = append(touched, u)
 		}
 	}
@@ -38436,7 +38835,7 @@ func (s *Store) graphRepsAdvance(g *liveGraph, d *graphDelta, logged map[string]
 		if after(u) == 0 { // not live now: its root, if any, is an orphan candidate
 			if old != nil {
 				for _, o := range old.own {
-					if !addChunk(o.sum, o.n, -1) {
+					if !addChunk(o.sum, o.n, -1, oldT(u)) {
 						return nil, "chunk length"
 					}
 				}
@@ -38454,7 +38853,14 @@ func (s *Store) graphRepsAdvance(g *liveGraph, d *graphDelta, logged map[string]
 		}
 		gr.zero[u] = false
 		if old != nil && !isLogged {
-			continue // live before and after, unchanged
+			if from, to := oldT(u), newT(u); from != to { // live before and after, unchanged: only its tier moves
+				for _, o := range old.own {
+					if !addChunk(o.sum, o.n, -1, from) || !addChunk(o.sum, o.n, 1, to) {
+						return nil, "chunk length"
+					}
+				}
+			}
+			continue
 		}
 		nw, err := s.graphRepOf(u)
 		gr.reads++
@@ -38470,19 +38876,19 @@ func (s *Store) graphRepsAdvance(g *liveGraph, d *graphDelta, logged map[string]
 				return nil, "representation root object"
 			}
 		}
-		if old != nil && nw != nil && old.same(nw) {
+		if old != nil && nw != nil && old.same(nw) && oldT(u) == newT(u) {
 			continue
 		}
 		if old != nil {
 			for _, o := range old.own {
-				if !addChunk(o.sum, o.n, -1) {
+				if !addChunk(o.sum, o.n, -1, oldT(u)) {
 					return nil, "chunk length"
 				}
 			}
 		}
 		if nw != nil {
 			for _, o := range nw.own {
-				if !addChunk(o.sum, o.n, 1) {
+				if !addChunk(o.sum, o.n, 1, newT(u)) {
 					return nil, "chunk length"
 				}
 			}
@@ -38919,6 +39325,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	for _, sn := range snapSets {
 		if o.graph != nil {
 			gs := newGraphSnapRoots(sn.fp, sn.roots, o.graph.g.sroots)
+			o.graph.g.snapTiers(&gs, sn.bucket, func(i int) string { return sn.roots[i].key })
 			o.graph.g.snaps[sn.id] = gs
 			o.graph.g.sroots += len(gs.roots)
 		}
@@ -38931,6 +39338,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	for _, snap := range validSnaps {
 		if o.graph != nil {
 			gs := newGraphSnap(&snap, o.graph.g.sroots)
+			o.graph.g.snapTiers(&gs, snap.SourceBucket, func(i int) string { return snap.Entries[i].Key })
 			o.graph.g.snaps[snap.SnapshotID] = gs
 			o.graph.g.sroots += len(gs.roots)
 		}
@@ -39146,7 +39554,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 					want(st.scope, st.bucket, st.key, v, nil, true)
 				}
 				if o.graph != nil && !st.jr {
-					o.graph.root(st.sha, st.uuid, v, handled)
+					o.graph.root(st.sha, st.uuid, v, handled, o.graph.g.rootTier(st.scope, st.bucket, st.key))
 				}
 				// The optional representation of a live manifest is part of the same root:
 				// its chunks are wanted (and observed) beside the manifest's own.
@@ -46907,8 +47315,16 @@ func (s *Store) maintWakeAt(due time.Time) {
 
 // markLive computes a pass's live set: by the live graph (DF49) for an admitted scheduled pass, else by the
 // full scan, which rebuilds the graph for an admitted store and otherwise uses the DF48 memo.
-func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, obs rootObserver, rep *MaintReport) (reachabilityResult, error) {
-	if obs != nil || !s.graphAdmitted() {
+//
+// DF117: tg (a placement pass, else nil) receives the pass's tier targets. A graph that tracks tg's policy serves
+// them from a delta mark; any other mark derives them with the root observer over the full scan, which (re)builds
+// the graph with the tier projection, and an explicit pass audits the graph's tiers against the observer's.
+func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, tg *tierTargets, rep *MaintReport) (reachabilityResult, error) {
+	var obs rootObserver
+	if tg != nil {
+		obs = tg.observer(tg.pol.resolver())
+	}
+	if !s.graphAdmitted() {
 		s.graphDrop()
 		memo := s.markMemoFor(opt)
 		rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: mk, memo: memo})
@@ -46920,15 +47336,32 @@ func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, obs ro
 		return rr, nil
 	}
 	s.markMemo.Store(nil) // the graph replaces the memo
+	// The policy a rebuilt graph tracks: the pass's, else the one the graph tracked (an occasional pass without
+	// placement keeps the projection).
+	var track *tierPolicy
+	if tg != nil {
+		track = &tg.pol
+	} else if g := s.graph; g != nil && g.tiers != nil {
+		track = &g.tiers.pol
+	}
 	why := "explicit"
-	if opt.reuse {
+	if g := s.graph; g != nil && tg != nil && (g.tiers == nil || !g.tiers.same(tg.pol)) {
+		s.graphDrop()
+		why = "tier policy"
+	}
+	if opt.reuse && s.graph != nil {
 		var rr reachabilityResult
 		if rr, why = s.graphMark(ep, mk, rep, nil); why == "" {
 			rep.GraphMark = "delta"
 			rep.GraphBytes = s.graph.bytes()
+			if tg != nil {
+				tg.g, tg.tr = s.graph, rr.tierTr
+			}
 			return rr, nil
 		}
 		s.graphDrop()
+	} else if opt.reuse && why == "explicit" {
+		why = "no graph"
 	} else if s.graph != nil {
 		// An explicit pass marks by the full scan; the graph follows by its delta and must equal the scan.
 		// DF82: the record and root logs are taken before the scan reads them, so a change made while it runs
@@ -46939,12 +47372,15 @@ func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, obs ro
 		s.graphPre.reps, overR = s.repTakeDirty()
 		s.graphPre.over = s.graphPre.over || overR
 		defer func() { s.graphPre = nil }()
-		rr, err := s.reachabilityScanOpts(reachOpts{mark: mk})
+		rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: mk})
 		if err != nil || !rr.OK() {
 			s.graphDrop()
 			return rr, err
 		}
 		g, why := s.graphMark(ep, mk, rep, &rr)
+		if why == "" && tg != nil && rep.GraphAudit == "" {
+			why = graphAuditTiers(s.graph, g.tierTr, tg)
+		}
 		if why != "" {
 			if strings.HasPrefix(why, "audit") {
 				log.Printf("zeros3: live graph: %s against the full scan; dropped", why)
@@ -46963,8 +47399,11 @@ func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, obs ro
 		n = g.mans.live
 	}
 	b := &graphBuilder{g: newLiveGraph(n)}
+	if track != nil {
+		b.trackTiers(*track)
+	}
 	s.authTakeDirty() // the scan reads every record after this; a later change is in the next mark's log (DF82)
-	rr, err := s.reachabilityScanOpts(reachOpts{mark: mk, graph: b})
+	rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: mk, graph: b})
 	if err != nil {
 		s.graphDrop()
 		return rr, err
@@ -46976,6 +47415,41 @@ func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, obs ro
 		rep.GraphMark = "none: " + why
 	}
 	return rr, nil
+}
+
+// graphAuditTiers compares the tracked graph's tiers plus a mark's transient tiers with the observer's targets
+// of the same full scan (DF117): the same live chunks, each at the same effective tier.
+func graphAuditTiers(g *liveGraph, tr map[[32]byte]tier, tg *tierTargets) string {
+	if g == nil || g.tiers == nil {
+		return ""
+	}
+	gt := &tierTargets{g: g, tr: tr}
+	n := 0
+	for hx, w := range tg.want {
+		sum, err := decodeHexSHA256(hx)
+		if err != nil {
+			return "audit: tiers"
+		}
+		if got, live := gt.of(sum); !live || got.t != w.t {
+			return fmt.Sprintf("audit: tiers (chunk %x: graph %v, scan %v)", sum[:6], got.t, w.t)
+		}
+		n++
+	}
+	seen := 0
+	for i := range g.chunks.keys {
+		if g.chunks.cnt[i] > 0 {
+			seen++
+		}
+	}
+	for sum := range tr {
+		if !g.chunks.has(sum) {
+			seen++
+		}
+	}
+	if seen != n {
+		return "audit: tier coverage"
+	}
+	return ""
 }
 
 // maintainPass is one pass under maintMu.
@@ -47076,12 +47550,11 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 	}
 	t = time.Now()
 	var tg *tierTargets
-	var obs rootObserver
 	if opt.Placement {
 		rep.Placement = &PlacementReport{}
-		tg, obs = s.maintPlacementTargets(rep.Placement)
+		tg, _ = s.maintPlacementTargets(rep.Placement)
 	}
-	rr, err := s.markLive(ep, &maintMark{ep: ep, mans: mans, parts: parts, jEnd: jEnd}, opt, obs, &rep)
+	rr, err := s.markLive(ep, &maintMark{ep: ep, mans: mans, parts: parts, jEnd: jEnd}, opt, tg, &rep)
 	if err != nil {
 		return rep, err
 	}
@@ -49116,7 +49589,7 @@ func (s *Store) maintPlacementTargets(pr *PlacementReport) (*tierTargets, rootOb
 		pr.PolicyError = err.Error()
 		return nil, nil
 	}
-	tg := &tierTargets{want: map[string]chunkWant{}}
+	tg := &tierTargets{want: map[string]chunkWant{}, pol: pol}
 	return tg, tg.observer(pol.resolver())
 }
 
@@ -50556,7 +51029,16 @@ type chunkWant struct {
 
 // tierTargets is the derived chunk -> effective tier map. It is rebuilt from
 // policy and live roots on every use and never persisted.
-type tierTargets struct{ want map[string]chunkWant }
+//
+// DF117: an online pass whose mark advanced a graph that tracks tiers (section "tier projection of the live
+// graph") answers from the graph's shares and the mark's transient roots instead (g set, want unused); masks are
+// then not kept (only `tier rebalance` reports them).
+type tierTargets struct {
+	want map[string]chunkWant
+	pol  tierPolicy // the policy the targets resolve (online passes)
+	g    *liveGraph
+	tr   map[[32]byte]tier
+}
 
 // observer folds each root's requested tier into its chunks. The effective
 // tier is the hottest (numerically lowest) request, so the result does not
@@ -50586,6 +51068,18 @@ func (tt *tierTargets) dest(sum [32]byte) tier {
 }
 
 func (tt *tierTargets) of(sum [32]byte) (chunkWant, bool) {
+	if g := tt.g; g != nil {
+		// The pass's own mark advanced g and no other mark runs before the pass ends (maintMu), so it is read
+		// without its lock.
+		w, live := chunkWant{t: tierCold}, false
+		if i := g.chunks.find(sum); i >= 0 && g.chunks.cnt[i] > 0 {
+			w.t, live = g.chunks.tierAt(i), true
+		}
+		if t, ok := tt.tr[sum]; ok && (!live || t < w.t) {
+			w.t, live = t, true
+		}
+		return w, live
+	}
 	var hx [64]byte
 	hex.Encode(hx[:], sum[:])
 	w, ok := tt.want[string(hx[:])]
