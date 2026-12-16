@@ -1,0 +1,2 @@
+# MA4488: signed replay of the observed Vortex request geometry
+Use one 512-column exact LR1080 Vortex file. Reconcile its measured six authentic individual segments and shared footer against the default merged Vortex read. Check every status, signed range byte, exact selected segment union, and whole-file equality through the pristine engine, ordinary and race. Measure returned bytes and request counts, not throughput, simulated latency, or support for an unimplemented Vortex representation. No production policy change.

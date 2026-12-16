@@ -1,0 +1,13 @@
+=== RUN   TestMA4472CleanBloomFrameSplit
+=== RUN   TestMA4472CleanBloomFrameSplit/wide-dispersed.parquet/1
+    shape_test.go:139: MA4472 case=wide-dispersed.parquet mode=1 requests=80 frame_segments=40 recipe=25066 full_source=1542264 tiny_source=1542264 source_calls=160
+=== RUN   TestMA4472CleanBloomFrameSplit/wide-clustered.parquet/1
+    shape_test.go:139: MA4472 case=wide-clustered.parquet mode=1 requests=80 frame_segments=40 recipe=25511 full_source=1340777 tiny_source=1340777 source_calls=160
+--- PASS: TestMA4472CleanBloomFrameSplit (45.40s)
+    --- PASS: TestMA4472CleanBloomFrameSplit/wide-dispersed.parquet/1 (26.57s)
+    --- PASS: TestMA4472CleanBloomFrameSplit/wide-clustered.parquet/1 (18.81s)
+=== RUN   TestMA4480GapDispatchParity
+    index_test.go:82: MA4480 exact parity randomized, empty, singleton, capped, duplicate, overlap and excluded-gap controls
+--- PASS: TestMA4480GapDispatchParity (0.30s)
+PASS
+ok  	command-line-arguments	46.730s

@@ -1,0 +1,35 @@
+=== RUN   TestMA4472CleanBloomFrameSplit
+=== RUN   TestMA4472CleanBloomFrameSplit/wide-dispersed.parquet/1
+    shape_test.go:139: MA4472 case=wide-dispersed.parquet mode=1 requests=80 frame_segments=40 recipe=25066 full_source=1542264 tiny_source=1542264 source_calls=160
+=== RUN   TestMA4472CleanBloomFrameSplit/wide-clustered.parquet/1
+    shape_test.go:139: MA4472 case=wide-clustered.parquet mode=1 requests=80 frame_segments=40 recipe=25511 full_source=1340777 tiny_source=1340777 source_calls=160
+--- PASS: TestMA4472CleanBloomFrameSplit (3.89s)
+    --- PASS: TestMA4472CleanBloomFrameSplit/wide-dispersed.parquet/1 (2.19s)
+    --- PASS: TestMA4472CleanBloomFrameSplit/wide-clustered.parquet/1 (1.70s)
+=== RUN   TestMA4480GapDispatchParity
+    index_test.go:82: MA4480 exact parity randomized, empty, singleton, capped, duplicate, overlap and excluded-gap controls
+--- PASS: TestMA4480GapDispatchParity (0.02s)
+=== RUN   TestMA4480ManyGapCPU
+    index_test.go:104: MA4480 gaps=1 cols=65536 round=0 scan_ns=442899 indexed_ns=153231
+    index_test.go:104: MA4480 gaps=1 cols=65536 round=1 scan_ns=120352 indexed_ns=136436
+    index_test.go:104: MA4480 gaps=1 cols=65536 round=2 scan_ns=133131 indexed_ns=112800
+    index_test.go:104: MA4480 gaps=1 cols=65536 round=3 scan_ns=103607 indexed_ns=110307
+    index_test.go:104: MA4480 gaps=1 cols=65536 round=4 scan_ns=121624 indexed_ns=98469
+    index_test.go:104: MA4480 gaps=32 cols=65536 round=0 scan_ns=2742720 indexed_ns=103336
+    index_test.go:104: MA4480 gaps=32 cols=65536 round=1 scan_ns=2635998 indexed_ns=97217
+    index_test.go:104: MA4480 gaps=32 cols=65536 round=2 scan_ns=2513113 indexed_ns=96435
+    index_test.go:104: MA4480 gaps=32 cols=65536 round=3 scan_ns=2570991 indexed_ns=96385
+    index_test.go:104: MA4480 gaps=32 cols=65536 round=4 scan_ns=2562037 indexed_ns=96506
+    index_test.go:104: MA4480 gaps=256 cols=65536 round=0 scan_ns=16156495 indexed_ns=207173
+    index_test.go:104: MA4480 gaps=256 cols=65536 round=1 scan_ns=15640427 indexed_ns=214553
+    index_test.go:104: MA4480 gaps=256 cols=65536 round=2 scan_ns=15444070 indexed_ns=199270
+    index_test.go:104: MA4480 gaps=256 cols=65536 round=3 scan_ns=15514115 indexed_ns=194394
+    index_test.go:104: MA4480 gaps=256 cols=65536 round=4 scan_ns=15408466 indexed_ns=222696
+    index_test.go:104: MA4480 gaps=1024 cols=65536 round=0 scan_ns=119242541 indexed_ns=761189
+    index_test.go:104: MA4480 gaps=1024 cols=65536 round=1 scan_ns=118438312 indexed_ns=712225
+    index_test.go:104: MA4480 gaps=1024 cols=65536 round=2 scan_ns=119603315 indexed_ns=1239641
+    index_test.go:104: MA4480 gaps=1024 cols=65536 round=3 scan_ns=118038824 indexed_ns=1136976
+    index_test.go:104: MA4480 gaps=1024 cols=65536 round=4 scan_ns=118377685 indexed_ns=724884
+--- PASS: TestMA4480ManyGapCPU (0.71s)
+PASS
+ok  	command-line-arguments	4.618s
