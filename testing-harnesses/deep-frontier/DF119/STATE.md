@@ -1,8 +1,8 @@
 # DF119 state
 
-DF119_READY (odd integrator; partner DF120 peer repair / independent-domain protection).
+DF119_READY (odd integrator; partner DF120 peer repair / independent-domain protection). Integrating.
 
-- Owner token: df119-85f89e933910 (recovery of df119-8b19aa26f77c; integrator lease kept). Lease expires 2026-12-17T00:00:29Z (UTC),
+- Owner token: df119-85f89e933910 (recovery of df119-8b19aa26f77c; integrator lease kept). Lease expires 2026-12-17T00:32:37Z (UTC),
   renewed by STATE commits.
 - Baseline: research/next ad28b485ba392d39b0d001ebfde469ff54dc1ed3 (DF117_DF118_INTEGRATED), same as DF120 claim.
 - Candidate: f7b216c10eb9fbde0cd4e589d419cf592ad143bf (research/df119). Commits after it change only this STATE. Engine unchanged since
@@ -17,4 +17,7 @@ DF119_READY (odd integrator; partner DF120 peer repair / independent-domain prot
   test TestDF119RepairRestoredLinkedArtifact (peer repair of each lost pack of a store restored locally from a
   linked artifact; exact roots; artifacts' bytes, link counts and remote verify unchanged); then validate.sh fast and
   authority (non-race) once each; publish DF119_COMPLETE DF120_COMPLETE DF119_DF120_INTEGRATED.
-- Remaining: integration only.
+- Integration: research/df119-120-integration = DF119_READY 0fec33a6 + DF120_READY b004902c (lease
+  df120-9035b30b4e01 released 23:27:11Z, baseline ad28b485); merge 7533ad76 (no conflict; Source map and
+  rgProducerSource regenerated); interaction test be2d293e (TestDF119* and TestDF120* pass, also under RETIRE_ALL).
+- Remaining: validate.sh fast and authority (non-race) once each on the frozen combined tree; publish.

@@ -82,14 +82,15 @@ Tradeoffs and limits:
   for resume until rerun or removed.
 
 ## Correctness evidence
-TestDF119BaseCapture (link sharing, refusals before any write: dest, missing, staging, foreign repository,
-altered inventory, released; damaged/missing base files copied; deletion of released base dirs keeps derived
-generations valid; damage to a shared inode fails verify and restore of every generation sharing it, leaving no
-destination), TestDF119BaseCaptureCrash (crash at captured/staged/committed with -base), TestDF119RestoreResume
-(crash at a checkpoint, reader and local; tampered and planted staging; damaged checkpoint; concurrent restore
-lock; damaged artifact leaves nothing), TestDF119DurableBatchError. Mutants killed: unhashed link, no planted-entry
-scan, reuse without re-hash. Focused regression: raw/focused.txt. Crashes are in-process panics at hooks
-(process-kill model), not power loss.
+TestDF119BaseCapture (link sharing, refusals before any write: dest, missing, staging, foreign repository, altered
+inventory, released; damaged/missing base files copied; deletion of released base dirs keeps derived generations
+valid; damage to a shared inode fails verify and restore of every generation sharing it, leaving no destination),
+TestDF119BaseCaptureCrash (crash at captured/staged/committed with -base), TestDF119RestoreResume (crash at a
+checkpoint, reader and local; tampered and planted staging; damaged checkpoint; concurrent restore lock; damaged
+artifact leaves nothing), TestDF119DurableBatchError; with DF120: TestDF119RepairRestoredLinkedArtifact (each pack
+of a store restored from a -base generation lost and peer-repaired, manifests included; artifacts' bytes, link
+counts, remote verify unchanged). Mutants killed: unhashed link, no planted-entry scan, reuse without re-hash.
+Focused regression: raw/focused.txt. Crashes are in-process panics at hooks (process-kill model), not power loss.
 
 ## Not claimed
 No independent failure-domain protection: managed backups, linked or not, protect against ZeroS3's own
