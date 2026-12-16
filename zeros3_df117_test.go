@@ -549,3 +549,45 @@ func TestDF117PlacementLifecycle(t *testing.T) {
 	}
 	t.Logf("%d passes placed %d packs", passes, moved)
 }
+
+// A placement pass over a tracked graph whose live chunk vanished abandons the graph, finds the damage by the full
+// scan and places nothing; once the chunk is back the next pass rebuilds the graph with tiers and places again.
+func TestDF117PlacementDamageFailsClosed(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // loose CDC chunks
+	s, _ := df49LooseStore(t)
+	defer s.Close()
+	for i := range 10 {
+		_, err := s.PutObject("c", fmt.Sprintf("l%02d", i%5), b4Body(i, 70<<10+i), "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	opt := defaultMaintOptions()
+	opt.reuse, opt.Placement = true, true
+	for range 2 {
+		_, err := s.maintainOnline(t.Context(), opt)
+		mustOK(t, err)
+	}
+	g := s.graph
+	if g == nil || g.tiers == nil || len(g.loose) == 0 {
+		t.Fatal("fixture: no tracked graph with loose chunks")
+	}
+	sum := g.loose[0]
+	data, err := os.ReadFile(s.chunkPath(sum))
+	mustOK(t, err)
+	mustOK(t, os.Remove(s.chunkPath(sum)))
+	rep, err := s.maintainOnline(t.Context(), opt)
+	mustOK(t, err)
+	if rep.LiveSetOK || rep.Placement.Skipped == "" || rep.Placement.Packs != 0 || s.graph != nil && s.graph.tiers != nil && rep.GraphMark == "delta" {
+		t.Fatalf("damaged pass: ok %v, placement %+v, graph %q", rep.LiveSetOK, rep.Placement, rep.GraphMark)
+	}
+	mustOK(t, os.WriteFile(s.chunkPath(sum), data, 0o644))
+	for range 2 {
+		rep, err = s.maintainOnline(t.Context(), opt)
+		mustOK(t, err)
+	}
+	if !rep.LiveSetOK || rep.GraphMark != "delta" || s.graph.tiers == nil {
+		t.Fatalf("after repair: ok %v, graph %q", rep.LiveSetOK, rep.GraphMark)
+	}
+	if d := df117Diff(df117Oracle(t, s), df117Targets(t, &tierTargets{g: s.graph}), false); len(d) > 0 {
+		t.Fatalf("after repair: %d chunks differ from the oracle", len(d))
+	}
+}

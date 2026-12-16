@@ -1,7 +1,7 @@
 # DF117 state
 
 - Status: ACTIVE (odd integrator; partner DF118 remote object-level lifecycle/economics).
-- Owner token: df117-cd8ae9bd4ed4. Lease expires 2026-12-16T18:14:54Z (UTC), renewed by STATE commits.
+- Owner token: df117-cd8ae9bd4ed4. Lease expires 2026-12-16T18:54:35Z (UTC), renewed by STATE commits.
 - Baseline: research/next 36c8ab2585206a0de010aad79f6c867dce2be12e (DF115_COMPLETE DF116_COMPLETE
   DF115_DF116_INTEGRATED). Agreed with DF118 (its claim 17368087 names the same baseline).
 - Latest verified checkpoint: exact tier projection in the live graph (owners counted at effective tier; retier

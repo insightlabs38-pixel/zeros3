@@ -1,0 +1,9 @@
+//go:build df117lab && df117base
+
+package main
+
+// DF117 lab stubs for the baseline tree (no tier projection, no incremental classes).
+
+func df117LabAudit(l *f40Lab)                 {}
+func df117LabVerify() func()                  { return func() {} }
+func df117Classified(pr *PlacementReport) int { return 0 }

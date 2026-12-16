@@ -1,0 +1,35 @@
+//go:build df117lab && !df117base
+
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+// DF117 lab shims for the DF117 tree (zeros3_df117labbase_test.go: the baseline's stubs).
+
+// df117LabAudit compares the graph's tiers with the observer's full-scan targets after a pass.
+func df117LabAudit(l *f40Lab) {
+	if l.s.graph == nil || l.s.graph.tiers == nil {
+		return
+	}
+	pol, _ := loadTierPolicy(l.s.root)
+	tg := &tierTargets{want: map[string]chunkWant{}}
+	_, err := l.s.computeReachabilityObserved(false, tg.observer(pol.resolver()))
+	mustOK(l.t, err)
+	if why := graphAuditTiers(l.s.graph, nil, tg); why != "" {
+		fmt.Printf("DF117TAUDIT\tstep=%d\t%s\n", l.step, why)
+	}
+	_ = os.Getenv
+}
+
+// df117LabVerify turns on incremental class verification and returns the report printer.
+func df117LabVerify() func() {
+	placeClassVerify = true
+	return func() {
+		fmt.Printf("DF117VERIFY\tclass_mismatches=%d\tincremental=%d\n", placeClassMismatch.Load(), placeClassDeltas.Load())
+	}
+}
+
+func df117Classified(pr *PlacementReport) int { return pr.Classified }

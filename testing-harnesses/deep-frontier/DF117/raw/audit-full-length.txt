@@ -1,0 +1,15 @@
+# Full-length placement runs of the DF117 tree with DF117_TAUDIT=1 (after every pass: graph tiers vs the full-scan
+# observer's targets; a mismatch prints DF117TAUDIT -- none did) and DF117_VERIFY=1 (every incremental pack class vs a
+# fresh classification). Scripts as code/queue.sh.
+## requests: 0 DF117TAUDIT lines
+F40CHECK	reads=1020	verify_deep=ok	byte_steps=44216664064	byte_hours=2481547149312	write_bytes=137203712	heap_sys=111935488	tracked=0
+DF117VERIFY	class_mismatches=0	incremental=1573
+## flask: 0 DF117TAUDIT lines
+F40CHECK	reads=1451	verify_deep=ok	byte_steps=40373628928	byte_hours=2270636605440	write_bytes=205062144	heap_sys=128712704	tracked=0
+DF117VERIFY	class_mismatches=0	incremental=1574
+## zipf (generated): 0 DF117TAUDIT lines
+F40CHECK	reads=6154	verify_deep=ok	byte_steps=24997642240	byte_hours=202315726848	write_bytes=1267113984	heap_sys=539688960	tracked=0
+DF117VERIFY	class_mismatches=0	incremental=330
+## express+migrate: 0 DF117TAUDIT lines
+F40CHECK	reads=1943	verify_deep=ok	byte_steps=64904052736	byte_hours=2730493968384	write_bytes=259088384	heap_sys=129204224	tracked=0
+DF117VERIFY	class_mismatches=0	incremental=1740

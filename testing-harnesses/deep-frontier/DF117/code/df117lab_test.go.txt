@@ -468,14 +468,8 @@ func (l *f40Lab) pass() MaintReport {
 	j, _ := json.Marshal(struct {
 		W, C, R, Rot, Rec, Cand, Def int64
 	}{int64(rep.PacksWritten), rep.BytesWritten, rep.BytesReclaimed, rep.RotatedBytes, int64(rep.RecordsCopied), int64(rep.CandidatePacks), int64(rep.PacksDeferred)})
-	if os.Getenv("DF117_TAUDIT") == "1" && l.s.graph != nil && l.s.graph.tiers != nil {
-		pol, _ := loadTierPolicy(l.s.root)
-		tg := &tierTargets{want: map[string]chunkWant{}}
-		_, err := l.s.computeReachabilityObserved(false, tg.observer(pol.resolver()))
-		mustOK(l.t, err)
-		if why := graphAuditTiers(l.s.graph, nil, tg); why != "" {
-			fmt.Printf("DF117TAUDIT\tstep=%d\t%s\n", l.step, why)
-		}
+	if os.Getenv("DF117_TAUDIT") == "1" {
+		df117LabAudit(l)
 	}
 	var cls, mis, moved int64
 	if p := rep.Placement; p != nil {
@@ -650,6 +644,23 @@ func (l *f40Lab) run(step string) {
 		r, err := l.s.AuthorityMigrate(AuthPolicy{MinSaving: 0.01, MaxDepth: 2, Apply: true, AllowRep: true, AllowDelta: true, Order: "oldest"})
 		mustOK(t, err)
 		extra = fmt.Sprintf("\tadmitted=%d", r.Admitted)
+	case "census": // DF117: per tier, sealed packs, bytes, live bytes and small packs (below 1 MiB)
+		rr, err := l.s.computeReachabilityObserved(false, nil)
+		mustOK(t, err)
+		live := rr.liveSet()
+		var n, small [numTiers]int
+		var size, liveB [numTiers]int64
+		for _, u := range packUsagesForState(l.s.packSnap(), live) {
+			n[u.tier]++
+			size[u.tier] += u.Size
+			liveB[u.tier] += u.livePhysical()
+			if u.Size < 1<<20 {
+				small[u.tier]++
+			}
+		}
+		for tr := range numTiers {
+			extra += fmt.Sprintf("\t%v=%d/%d/%d/%d", tr, n[tr], small[tr], size[tr], liveB[tr])
+		}
 	case "track":
 		l.track()
 	case "frag":
@@ -803,8 +814,7 @@ func TestF40Lab(t *testing.T) {
 		f.Close()
 	}
 	if os.Getenv("DF117_VERIFY") == "1" { // every incremental pack class is compared with a fresh one
-		placeClassVerify = true
-		defer func() { fmt.Printf("DF117VERIFY\tclass_mismatches=%d\tincremental=%d\n", placeClassMismatch.Load(), placeClassDeltas.Load()) }()
+		defer df117LabVerify()()
 	}
 	for _, st := range strings.Split(os.Getenv("F40_SCRIPT"), ",") {
 		if st = strings.TrimSpace(st); st != "" {
@@ -937,7 +947,7 @@ func TestDF117Scale(t *testing.T) {
 		var cls int64
 		var classified int
 		if rep.Placement != nil {
-			cls, classified = rep.Placement.ClassifyMicros, rep.Placement.Classified
+			cls, classified = rep.Placement.ClassifyMicros, df117Classified(rep.Placement)
 		}
 		fmt.Printf("DF117SCALE\tpass=%d\tkeys=%d\tversions=%d\tchurn=%d\tmark=%q\tscan_ms=%d\tclassify_us=%d\tclassified=%d\tcpu_ms=%d\talloc=%d\tgraph_bytes=%d\theap=%d\n",
 			p, keys, versions, churn, rep.GraphMark, rep.ScanMS, cls, classified, cpu.Milliseconds(), m1.TotalAlloc-m0.TotalAlloc, rep.GraphBytes, m1.HeapAlloc)
