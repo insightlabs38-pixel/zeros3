@@ -14,3 +14,10 @@ This is a model sensitivity test, not measured latency nor claimed
 Pareto optimality. Base reads still use the same approximation; no
 automatic defaults or new plan-cache state. The raw dependency
 shadow MA4212 remains independent.
+
+The cache-off stock proxy does not bind the target identity to its
+synthetic piece IDs. Equal encoded lengths over the same ordered bases
+can therefore alias a proxy across targets; this is a cost-model concern,
+not persisted data identity. Record actual cross-target aliases and any
+length conflicts encountered in these graphs. Do not create an input
+merely to force a proxy collision or infer prevalence from source alone.

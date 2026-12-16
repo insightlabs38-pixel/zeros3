@@ -16,7 +16,34 @@ type ma4218Row struct {
 	zn     int
 }
 
-var ma4218Sink atomic.Pointer[[]ma4218Row]
+type ma4218Owner struct {
+	target [32]byte
+	bytes  int64
+}
+type ma4218Capture struct {
+	rows            []ma4218Row
+	owners          map[[32]byte]ma4218Owner
+	cross, wrongLen int
+}
+
+var ma4218Sink atomic.Pointer[ma4218Capture]
+
+func ma4218Synthetic(target [32]byte, ps []authPiece) {
+	if f := ma4218Sink.Load(); f != nil {
+		for _, p := range ps {
+			if o, ok := f.owners[p.SHA]; ok {
+				if o.target != target {
+					f.cross++
+					if o.bytes != p.Len {
+						f.wrongLen++
+					}
+				}
+			} else {
+				f.owners[p.SHA] = ma4218Owner{target, p.Len}
+			}
+		}
+	}
+}
 
 func ma4218Note(e *rgEval, w float64, st OptimizeState) {
 	if p := ma4218Sink.Load(); p != nil {
@@ -37,7 +64,7 @@ func ma4218Note(e *rgEval, w float64, st OptimizeState) {
 			notes = append(notes, k)
 		}
 		slices.Sort(notes)
-		*p = append(*p, ma4218Row{w, st, strings.Join(notes, ","), zn})
+		p.rows = append(p.rows, ma4218Row{w, st, strings.Join(notes, ","), zn})
 	}
 }
 func ma4218Report(t *testing.T, rows []ma4218Row, p OptimizePolicy, family, mode string) {

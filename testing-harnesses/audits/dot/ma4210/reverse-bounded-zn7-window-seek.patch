@@ -1,0 +1,126 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145,8 +145,8 @@
+ //   124008    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+ //   125300    Windowed and estimated similarity deltas (extracted dcore)
+ //   127559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135698    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141970    CLI dispatch, HTTP server/startup, and main
++//   135686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141958    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c0eb906c4e6436bc2549f8be068e984f508f3b1da7364f794e22bbc0fd46f5a8"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 
+@@ -130560,12 +130560,15 @@
+ 			continue
+ 		}
+ 		wb := t.Win * int64(t.unit())
+-		// Only intersecting windows become decode jobs; a short final window is clipped below.
+-		first := max(off-t.Off, 0) / wb
+-		last := min(int64(len(t.W)), 1+(end-t.Off-1)/wb)
+-		for k := first; k < last; k++ {
+-			lo := t.Off + k*wb
+-			hi := min(lo+wb, prev)
++		for k := range t.W {
++			lo := t.Off + int64(k)*wb
++			hi := lo + wb
++			if hi > prev {
++				hi = prev
++			}
++			if hi <= off || lo >= end {
++				continue
++			}
+ 			ti, k := ti, k
+ 			jobs = append(jobs, func() error {
+ 				return fill(lo, hi, func(a, b int64) ([]byte, error) {
+@@ -133853,12 +133856,8 @@
+ 	}
+ 	t := &o.T[ti]
+ 	wd := &t.W[k]
+-	pos, first := t.pOff, int64(0)
+-	if group := k / ncNumcorePayloadStride; group > 0 && t.pRestart != 0 {
+-		pos = o.payloadRestarts[int64(t.pRestart)-1+group-1]
+-		first = group * ncNumcorePayloadStride
+-	}
+-	for i := first; i < k; i++ {
++	pos := t.pOff
++	for i := int64(0); i < k; i++ {
+ 		pos += t.W[i].PLen
+ 	}
+ 	payload := make([]byte, wd.PLen)
+@@ -134138,11 +134137,8 @@
+ }
+ 
+ // TDir is the directory entry of one tensor.
+-const ncNumcorePayloadStride = 64
+-
+ type ncNumcoreTDir struct {
+ 	DT       ncNumcoreDType
+-	pRestart int32 // one plus the first entry for this tensor in Object.payloadRestarts; zero for small tensors
+ 	Off, Len int64
+ 	Cols     int64
+ 	Win      int64 // units per window: elements (float), blocks (quant derivation), bytes (opaque)
+@@ -134199,20 +134195,19 @@
+ 
+ // Object is a parsed ZN7 directory over a ReaderAt.
+ type ncNumcoreObject struct {
+-	payloadRestarts []int64 // computed from checked directory lengths; not serialized
+-	r               io.ReaderAt
+-	size            int64
+-	FileLen         int64
+-	FileSHA         ncNumcoreID
+-	Bases           []ncNumcoreBaseInfo
+-	Aux             []ncNumcoreID
+-	T               []ncNumcoreTDir
+-	GapMode         uint8 // 0 DEFLATE, 1 dcore delta against Bases[GapSlot] gaps
+-	GapSlot         uint8
+-	GapLen          int64
+-	GapPLen         int64
+-	GapSum          [16]byte
+-	DirLen          int64
++	r       io.ReaderAt
++	size    int64
++	FileLen int64
++	FileSHA ncNumcoreID
++	Bases   []ncNumcoreBaseInfo
++	Aux     []ncNumcoreID
++	T       []ncNumcoreTDir
++	GapMode uint8 // 0 DEFLATE, 1 dcore delta against Bases[GapSlot] gaps
++	GapSlot uint8
++	GapLen  int64
++	GapPLen int64
++	GapSum  [16]byte
++	DirLen  int64
+ }
+ 
+ // compactBaseSlots retains the inputs referenced by the finalized gap and
+@@ -134488,10 +134483,6 @@
+ 		}
+ 		t.pOff = pos
+ 		t.W = make([]ncNumcoreWDir, nw)
+-		if nw > ncNumcorePayloadStride {
+-			// The bounded directory limits this index to well below MaxInt32.
+-			t.pRestart = int32(len(o.payloadRestarts) + 1)
+-		}
+ 		for k := range t.W {
+ 			wd := &t.W[k]
+ 			hb := d.raw(2)
+@@ -134504,9 +134495,6 @@
+ 			if d.bad || wd.PLen > int64(dirOff)-pos || !wd.valid(t) {
+ 				return nil, ncNumcoreErrFormat7
+ 			}
+-			if k > 0 && k%ncNumcorePayloadStride == 0 {
+-				o.payloadRestarts = append(o.payloadRestarts, pos)
+-			}
+ 			pos += wd.PLen
+ 		}
+ 	}

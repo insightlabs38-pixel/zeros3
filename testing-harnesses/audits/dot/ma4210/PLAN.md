@@ -13,6 +13,6 @@ Test old/new payload addresses with exact observer equality and an actual
 authenticated virtual container beyond 4 GiB, first/last/partial window and
 stride boundaries, a native two-tensor encoder fixture with gaps and thousands
 of unaligned ranges, whole reconstruction, signed model history and quantized
-retention. The six paired in-memory decode microbench panels are not whole
+retention. The six in-memory decode repeats per arm are not whole
 object or service latency. Preserve pristine-owner forward/inverse and Linux
 amd64/arm64 builds.

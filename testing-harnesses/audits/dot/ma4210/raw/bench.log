@@ -1,0 +1,42 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA4210Window/small/stock-2         	  553323	       303.9 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/small/stock-2         	  435969	       233.9 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/small/stock-2         	  564847	       214.3 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/small/stock-2         	  612453	       199.0 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/small/stock-2         	  612244	       208.0 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/small/stock-2         	  577863	       203.4 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/small/bounded-2       	  575839	       216.6 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/small/bounded-2       	  551583	       208.8 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/small/bounded-2       	  497298	       214.1 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/small/bounded-2       	  476788	       218.5 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/small/bounded-2       	  541972	       207.2 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/small/bounded-2       	  586754	       207.4 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-early/stock-2    	  521096	       232.6 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-early/stock-2    	  573423	       207.3 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-early/stock-2    	  581379	       218.5 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-early/stock-2    	  576290	       212.5 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-early/stock-2    	  460935	       278.5 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-early/stock-2    	  514540	       211.3 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-early/bounded-2  	  564322	       209.7 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-early/bounded-2  	  488546	       204.9 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-early/bounded-2  	  551683	       240.0 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-early/bounded-2  	  560454	       210.4 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-early/bounded-2  	  568526	       209.0 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-early/bounded-2  	  589668	       204.2 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-tail/stock-2     	   40125	      2910 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-tail/stock-2     	   38450	      2926 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-tail/stock-2     	   35594	      2980 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-tail/stock-2     	   40758	      2922 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-tail/stock-2     	   41758	      2890 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-tail/stock-2     	   32356	      3220 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-tail/bounded-2   	  494224	       220.7 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-tail/bounded-2   	  562398	       204.9 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-tail/bounded-2   	  573550	       208.6 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-tail/bounded-2   	  569619	       215.3 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-tail/bounded-2   	  526768	       221.5 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA4210Window/wide-tail/bounded-2   	  567738	       216.9 ns/op	      80 B/op	       1 allocs/op
+PASS
+ok  	zeros3	5.384s

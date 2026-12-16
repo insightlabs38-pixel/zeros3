@@ -1,0 +1,39 @@
+=== RUN   TestMA4210Seek
+    audit_history_prune_typed_test.go:104: MA4210 exact windows=1 restart_slots=0 max_payload=68
+    audit_history_prune_typed_test.go:104: MA4210 exact windows=63 restart_slots=0 max_payload=4098
+    audit_history_prune_typed_test.go:104: MA4210 exact windows=64 restart_slots=0 max_payload=4163
+    audit_history_prune_typed_test.go:104: MA4210 exact windows=65 restart_slots=1 max_payload=4228
+    audit_history_prune_typed_test.go:104: MA4210 exact windows=193 restart_slots=3 max_payload=12548
+    audit_history_prune_typed_test.go:104: MA4210 exact windows=65540 restart_slots=1024 max_payload=4295229443
+--- PASS: TestMA4210Seek (0.09s)
+=== RUN   TestMA4210Gaps
+    audit_history_prune_typed_test.go:139: MA4210 exact manufactured encoded gaps, variable packed lengths and whole digest
+--- PASS: TestMA4210Gaps (0.10s)
+=== RUN   TestAuthorityZN7BaseRetentionRevertAndFeature
+    zeros3_g1_test.go:32: G1 covered: rep-model-base-survives-retirement
+--- PASS: TestAuthorityZN7BaseRetentionRevertAndFeature (13.75s)
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/Q4_K
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S-strict
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ4_XS
+--- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive (202.15s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/Q4_K (20.60s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S (108.57s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S-strict (46.73s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ4_XS (26.25s)
+=== RUN   TestDF110ZN7GlobalOption
+    zeros3_df110_test.go:105: containers 2, stats {Options:5 CacheHits:0 Failed:0 InBytes:10487485 OutBytes:1802998 EncSeconds:3.5595364119999995}
+--- PASS: TestDF110ZN7GlobalOption (91.34s)
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/ordinary
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_values
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_imatrix
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_derived_scale
+--- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes (0.01s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/ordinary (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_values (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_imatrix (0.01s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_derived_scale (0.00s)
+PASS
+ok  	zeros3	308.490s
