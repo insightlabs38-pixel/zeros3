@@ -1,0 +1,40 @@
+=== RUN   TestMA4132RealFrames
+=== RUN   TestMA4132RealFrames/olmo
+    frame_test.go:391: MA4132 frame family=olmo width=16384 arm=current-style logical=1465351 ext4=1466368 index=4616 read4k=443186 read128k=3288147 read512k=12054767 whole=1460735
+    frame_test.go:391: MA4132 frame family=olmo width=16384 arm=split-deflate logical=1346913 ext4=1347584 index=4616 read4k=405678 read128k=3020424 read512k=11074819 whole=1342297
+    frame_test.go:391: MA4132 frame family=olmo width=16384 arm=split-huffman-only logical=1318037 ext4=1318912 index=4616 read4k=397779 read128k=2956137 read512k=10838626 whole=1313421
+    frame_test.go:391: MA4132 frame family=olmo width=65536 arm=current-style logical=1408177 ext4=1409024 index=1160 read4k=1528792 read128k=4225077 read512k=12662721 whole=1407017
+    frame_test.go:391: MA4132 frame family=olmo width=65536 arm=split-deflate logical=1344508 ext4=1347584 index=1160 read4k=1456382 read128k=4030928 read512k=12090530 whole=1343348
+    frame_test.go:391: MA4132 frame family=olmo width=65536 arm=split-huffman-only logical=1316980 ext4=1318912 index=1160 read4k=1430481 read128k=3952032 read512k=11841728 whole=1315820
+    frame_test.go:391: MA4132 frame family=olmo width=262144 arm=current-style logical=1348339 ext4=1351680 index=296 read4k=5395100 read128k=7640970 read512k=16171816 whole=1348043
+    frame_test.go:391: MA4132 frame family=olmo width=262144 arm=split-deflate logical=1343047 ext4=1343488 index=296 read4k=5374482 read128k=7612902 read512k=16113230 whole=1342751
+    frame_test.go:391: MA4132 frame family=olmo width=262144 arm=split-huffman-only logical=1317730 ext4=1318912 index=296 read4k=5284545 read128k=7481040 read512k=15810623 whole=1317434
+    frame_test.go:394: MA4132 exact: olmo at three widths and three encoder arms
+=== RUN   TestMA4132RealFrames/pythia
+    frame_test.go:391: MA4132 frame family=pythia width=16384 arm=current-style logical=874011 ext4=876544 index=4616 read4k=262071 read128k=1955036 read512k=7168200 whole=869395
+    frame_test.go:391: MA4132 frame family=pythia width=16384 arm=split-deflate logical=800364 ext4=802816 index=4616 read4k=240344 read128k=1790164 read512k=6562571 whole=795748
+    frame_test.go:391: MA4132 frame family=pythia width=16384 arm=split-huffman-only logical=769806 ext4=770048 index=4616 read4k=230908 read128k=1721765 read512k=6311337 whole=765190
+    frame_test.go:391: MA4132 frame family=pythia width=65536 arm=current-style logical=850872 ext4=851968 index=1160 read4k=918032 read128k=2547397 read512k=7642342 whole=849712
+    frame_test.go:391: MA4132 frame family=pythia width=65536 arm=split-deflate logical=787084 ext4=790528 index=1160 read4k=851257 read128k=2357570 read512k=7071209 whole=785924
+    frame_test.go:391: MA4132 frame family=pythia width=65536 arm=split-huffman-only logical=754964 ext4=757760 index=1160 read4k=816694 read128k=2262012 read512k=6783281 whole=753804
+    frame_test.go:391: MA4132 frame family=pythia width=262144 arm=current-style logical=742651 ext4=745472 index=296 read4k=2968198 read128k=4204548 read512k=8906355 whole=742355
+    frame_test.go:391: MA4132 frame family=pythia width=262144 arm=split-deflate logical=735634 ext4=737280 index=296 read4k=2941641 read128k=4166228 read512k=8821450 whole=735338
+    frame_test.go:391: MA4132 frame family=pythia width=262144 arm=split-huffman-only logical=704962 ext4=708608 index=296 read4k=2821018 read128k=3994484 read512k=8453257 whole=704666
+    frame_test.go:394: MA4132 exact: pythia at three widths and three encoder arms
+=== RUN   TestMA4132RealFrames/smol
+    frame_test.go:391: MA4132 frame family=smol width=16384 arm=current-style logical=1245722 ext4=1249280 index=4616 read4k=376076 read128k=2804977 read512k=10260408 whole=1241106
+    frame_test.go:391: MA4132 frame family=smol width=16384 arm=split-deflate logical=1124973 ext4=1126400 index=4616 read4k=339461 read128k=2530616 read512k=9257647 whole=1120357
+    frame_test.go:391: MA4132 frame family=smol width=16384 arm=split-huffman-only logical=1062392 ext4=1064960 index=4616 read4k=321383 read128k=2391872 read512k=8741210 whole=1057776
+    frame_test.go:391: MA4132 frame family=smol width=65536 arm=current-style logical=1237902 ext4=1241088 index=1160 read4k=1346223 read128k=3730693 read512k=11161919 whole=1236742
+    frame_test.go:391: MA4132 frame family=smol width=65536 arm=split-deflate logical=1122798 ext4=1126400 index=1160 read4k=1220698 read128k=3380161 read512k=10110673 whole=1121638
+    frame_test.go:391: MA4132 frame family=smol width=65536 arm=split-huffman-only logical=1057256 ext4=1060864 index=1160 read4k=1150634 read128k=3185133 read512k=9520119 whole=1056096
+    frame_test.go:391: MA4132 frame family=smol width=262144 arm=current-style logical=1127480 ext4=1130496 index=296 read4k=4525768 read128k=6410888 read512k=13539269 whole=1127184
+    frame_test.go:391: MA4132 frame family=smol width=262144 arm=split-deflate logical=1118554 ext4=1122304 index=296 read4k=4492122 read128k=6360874 read512k=13427246 whole=1118258
+    frame_test.go:391: MA4132 frame family=smol width=262144 arm=split-huffman-only logical=1056158 ext4=1056768 index=296 read4k=4243287 read128k=6007596 read512k=12676114 whole=1055862
+    frame_test.go:394: MA4132 exact: smol at three widths and three encoder arms
+--- PASS: TestMA4132RealFrames (7.20s)
+    --- PASS: TestMA4132RealFrames/olmo (1.97s)
+    --- PASS: TestMA4132RealFrames/pythia (2.78s)
+    --- PASS: TestMA4132RealFrames/smol (2.45s)
+PASS
+ok  	command-line-arguments	7.207s
