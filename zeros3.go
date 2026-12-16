@@ -117,36 +117,36 @@ import (
 //    43287    Pack reclamation and repacking (`zeros3 repack`)
 //    45432    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    45892    Online maintenance: epochs, pins, live GC and repack (B4)
-//    49956    Optimization scheduling: dirty families, bounded slices (DF27)
-//    50468    Physical tiers: status and pack movement (`zeros3 tier`)
-//    50981    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    52214    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    56496    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    59019    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    59988    Delta sync client, credentials, and parallel transfer
-//    63632    Bulk logical-chunk transport (v2)
-//    64546    Recursive directory sync
-//    65476    Remote replication (`zeros3 replicate`)
-//    66846    Peer-assisted corruption repair (`zeros3 repair`)
-//    67548    Namespace (prefix/bucket) replication
-//    70124    Copy-on-write namespace fork (`zeros3 fork`)
-//    70332    Snapshots and restore
-//    72605    Structural diff and inspect (introspection)
-//    75256    Portable snapshot bundles (`zeros3 bundle`)
-//    77078    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    77958    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    97527    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   109918    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   117818    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   118904    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   120260    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   121492    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   122944    Verified decoded-window cache (B9)
-//   125230    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   126586    Windowed and estimated similarity deltas (extracted dcore)
-//   128845    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   136972    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   143244    CLI dispatch, HTTP server/startup, and main
+//    50064    Optimization scheduling: dirty families, bounded slices (DF27)
+//    50576    Physical tiers: status and pack movement (`zeros3 tier`)
+//    51089    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    52322    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    56749    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    59272    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    60241    Delta sync client, credentials, and parallel transfer
+//    63885    Bulk logical-chunk transport (v2)
+//    64799    Recursive directory sync
+//    65729    Remote replication (`zeros3 replicate`)
+//    67099    Peer-assisted corruption repair (`zeros3 repair`)
+//    67801    Namespace (prefix/bucket) replication
+//    70377    Copy-on-write namespace fork (`zeros3 fork`)
+//    70585    Snapshots and restore
+//    72858    Structural diff and inspect (introspection)
+//    75509    Portable snapshot bundles (`zeros3 bundle`)
+//    77331    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    78211    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    97780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   110171    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   118071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   119157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   120513    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   121745    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   123197    Verified decoded-window cache (B9)
+//   125483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   126839    Windowed and estimated similarity deltas (extracted dcore)
+//   129098    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   137225    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   143497    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -46988,6 +46988,9 @@ type MaintReport struct {
 	RawCandidateBytes   int64 `json:"raw_candidate_source_bytes,omitempty"`
 	RawProbeBytes       int64 `json:"raw_probe_bytes,omitempty"`
 	RawDeclined         int   `json:"raw_declined,omitempty"`
+	// RemoteCleanObjects counts remote objects the configured cost rule
+	// chose to clean this pass (DF118; 0 without cleaning prices).
+	RemoteCleanObjects int `json:"remote_clean_objects,omitempty"`
 	// OptionalNarrowed counts staging windows of a compress-only pass encoded
 	// by one worker because foreground requests were seen (DF83).
 	OptionalNarrowed   int   `json:"optional_narrowed_windows,omitempty"`
@@ -48357,13 +48360,21 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 	var sel, raw, small []packUsage
 	st := s.packSnap()
 	rawOn := opt.RecompressRaw && opt.Repack && opt.Compress
-	for _, u := range s.maintPackUsages(st, live) {
+	usages := s.maintPackUsages(st, live)
+	remoteClean := s.remoteCleanSelect(st, usages, rep)
+	for _, u := range usages {
 		id := [2]string{u.Tier, u.ID}
 		if !ep.packs0[id] || st.packs[u.idx].open {
 			continue
 		}
 		reclaim := opt.GC && u.fullyDead() || opt.Repack && u.partiallyDead() && u.Utilization*100 < float64(opt.MaxLivePercent)
 		probe := rawOn && !reclaim && u.rawCandidate()
+		if c, ok := remoteClean[u.idx]; ok {
+			// A remote member is rewritten under the cost rule only (DF118):
+			// the raw screen's gain counts its dead bytes but not the read-back.
+			reclaim = opt.GC && u.fullyDead() || opt.Repack && !u.fullyDead() && c
+			probe = false
+		}
 		if rawOn && !reclaim && !held[id] && u.tier == tierHot && u.LiveRecords > 0 && u.Size < archiveConsolidateBelow {
 			small = append(small, u)
 		}
@@ -49841,7 +49852,7 @@ func (s *Store) placeRedo(st *packState, tg *tierTargets) (map[int32]bool, bool)
 // offloads, retires the old object whole. A store without usable remote
 // credentials compacts nothing, since carrying would have to read the object.
 func (s *Store) remoteCompactions(st *packState, order []int32, maxLive int) map[int32]bool {
-	if maxLive <= 0 {
+	if maxLive <= 0 || s.remoteCleaning() != nil { // the cost rule selects whole objects (remoteCleanSelect)
 		return nil
 	}
 	if rs, err := remoteStoreFor(s.root); err != nil || rs.creds.AccessKeyID == "" || rs.creds.SecretAccessKey == "" {
@@ -49858,6 +49869,80 @@ func (s *Store) remoteCompactions(st *packState, order []int32, maxLive int) map
 	for _, idx := range order {
 		if b := remoteBodyAt(st.packs[idx].path); b != nil && live[b.side.Key]*100 < int64(maxLive)*size[b.side.Key] {
 			out[idx] = true
+		}
+	}
+	return out
+}
+
+// remoteCleaning is the store's configured remote cost rule, or nil: no
+// remote, no cleaning prices, or no credentials to carry live bytes with.
+func (s *Store) remoteCleaning() *remoteCleaning {
+	cfg, err := readRemoteConfig(s.root)
+	if err != nil || cfg.Cleaning == nil {
+		return nil
+	}
+	if rs, err := remoteStoreFor(s.root); err != nil || rs.creds.AccessKeyID == "" || rs.creds.SecretAccessKey == "" {
+		return nil
+	}
+	return cfg.Cleaning
+}
+
+// remoteCleanSelect applies the configured cost rule (remoteCleaning.clean)
+// to each remote object as a whole: the exact live bytes of an object are
+// its member packs' live records with their framing (livePhysical), a member
+// without a usage counts whole, and a member gone counts nothing. It returns,
+// for every remote member pack, whether its object is to be cleaned; maintSelectPacks
+// then rewrites every live member of a chosen object together, so the object
+// retires whole. Without a cost rule it returns nil and the fixed threshold
+// applies as before.
+func (s *Store) remoteCleanSelect(st *packState, usages []packUsage, rep *MaintReport) map[int32]bool {
+	c := s.remoteCleaning()
+	if c == nil {
+		return nil
+	}
+	type object struct {
+		size, live int64
+		age        time.Duration
+		members    []int32
+	}
+	objs := map[string]*object{}
+	now := time.Now()
+	for i, p := range st.packs {
+		b := remoteBodyAt(p.path)
+		if b == nil || st.isGone(uint32(i)) {
+			continue
+		}
+		o := objs[b.side.Key]
+		if o == nil {
+			o = &object{size: b.side.ObjectSize, age: -1}
+			objs[b.side.Key] = o
+		}
+		o.live += b.side.Size // until its usage says otherwise
+		o.members = append(o.members, int32(i))
+		age := time.Duration(0) // the stub's time is its offload's; unknown is 0
+		if fi, err := os.Stat(p.path); err == nil {
+			age = max(now.Sub(fi.ModTime()), 0)
+		}
+		if o.age < 0 || age < o.age {
+			o.age = age
+		}
+	}
+	if len(objs) == 0 {
+		return nil
+	}
+	for _, u := range usages {
+		if b := remoteBodyAt(st.packs[u.idx].path); b != nil && objs[b.side.Key] != nil {
+			objs[b.side.Key].live += u.livePhysical() - b.side.Size
+		}
+	}
+	out := map[int32]bool{}
+	for _, o := range objs {
+		cl := c.clean(o.size, o.live, o.age)
+		if cl {
+			rep.RemoteCleanObjects++
+		}
+		for _, m := range o.members {
+			out[m] = cl
 		}
 	}
 	return out
@@ -49888,7 +49973,11 @@ func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
 	busy := false
 	start := time.Now()
 	defer func() { pr.RemoteMicros = time.Since(start).Microseconds() }()
-	if s.offloadCandidates() {
+	due, wake := s.offloadCandidates()
+	if !wake.IsZero() {
+		s.maintWakeAt(wake) // an idle store still offloads held packs when due
+	}
+	if due {
 		opt := DefaultRemoteOffloadOptions()
 		opt.Apply, opt.ctx, opt.maxBytes, opt.online = true, ctx, maintOffloadBytes, true
 		r, err := s.remoteOffload(opt)
@@ -49898,6 +49987,9 @@ func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
 			s.remoteRecheck = true // a verified object may be left without a sidecar
 		}
 		busy = r.Packs > 0 || r.PendingPacks > 0 || err != nil
+		if !r.heldDue.IsZero() {
+			s.maintWakeAt(r.heldDue) // an idle store still offloads held packs when due
+		}
 	}
 	if _, err := remoteRoleCheck(s.root, "collect", true); err != nil {
 		if s.remoteCollectDisabled != err.Error() {
@@ -49917,15 +50009,31 @@ func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
 }
 
 // offloadCandidates reports whether a sealed local cold pack exists that an
-// earlier offload did not keep local for its live manifests.
-func (s *Store) offloadCandidates() bool {
+// earlier offload did not keep local for its live manifests. Small packs that
+// an online offload would hold (holdSmallGroups) make it due only once they
+// fill a bundle or the oldest has waited remoteBundleHold; until then wake is
+// when that falls due.
+func (s *Store) offloadCandidates() (due bool, wake time.Time) {
 	st := s.packSnap()
+	def := DefaultRemoteOffloadOptions()
+	var held int64
+	now := maintNow()
 	for i, p := range st.packs {
-		if p.tier == tierCold && !p.open && !st.isGone(uint32(i)) && !s.offloadKept[p.id] && remoteBodyAt(p.path) == nil {
-			return true
+		if p.tier != tierCold || p.open || st.isGone(uint32(i)) || s.offloadKept[p.id] || remoteBodyAt(p.path) != nil {
+			continue
+		}
+		if remoteBundleHold <= 0 || p.size >= def.BundleBelow {
+			return true, time.Time{}
+		}
+		fi, err := os.Stat(p.path)
+		if held += p.size; err != nil || held >= def.BundleTarget || now.Sub(fi.ModTime()) >= remoteBundleHold {
+			return true, time.Time{}
+		}
+		if w := fi.ModTime().Add(remoteBundleHold); wake.IsZero() || w.Before(wake) {
+			wake = w
 		}
 	}
-	return false
+	return false, wake
 }
 
 // remoteCollectDue: first in each process, then once per grace period while
@@ -52419,6 +52527,74 @@ type remoteConfig struct {
 	Bucket        string `json:"bucket"`
 	Prefix        string `json:"prefix,omitempty"`
 	Region        string `json:"region"`
+	// Cleaning, when present, replaces the fixed live threshold for remote
+	// objects with remoteCleaning's cost rule (DF118). A reader that predates
+	// it ignores the field and keeps the fixed threshold: it is policy only.
+	Cleaning *remoteCleaning `json:"cleaning,omitempty"`
+}
+
+// remoteCleaning holds a provider's prices, in any one currency, for the
+// remote object cleaner (DF118). Only their ratios matter: reading a byte back
+// (retrieval plus egress) and the requests of a rewrite, each against storing
+// a byte for a week, plus the minimum storage duration a delete forfeits. The
+// store never assumes prices: without this block the fixed threshold
+// (MaintOptions.MaxLivePercent) applies as before.
+type remoteCleaning struct {
+	StorageGBMonth float64 `json:"storage_gb_month"`           // storage per GB-month
+	ReadGB         float64 `json:"read_gb,omitempty"`          // retrieval plus egress per GB read back
+	GetPer1000     float64 `json:"get_per_1000,omitempty"`     // GET/HEAD-class requests
+	PutPer1000     float64 `json:"put_per_1000,omitempty"`     // PUT/POST/LIST-class requests
+	MinStorageDays float64 `json:"min_storage_days,omitempty"` // billed minimum life of an object
+	HorizonDays    float64 `json:"horizon_days,omitempty"`     // longest expected remaining life (default 364)
+}
+
+func (c *remoteCleaning) validate() error {
+	if c == nil {
+		return nil
+	}
+	for _, v := range []float64{c.StorageGBMonth, c.ReadGB, c.GetPer1000, c.PutPer1000, c.MinStorageDays, c.HorizonDays} {
+		if math.IsNaN(v) || math.IsInf(v, 0) || v < 0 {
+			return errors.New("remote: cleaning prices must be finite and not negative")
+		}
+	}
+	switch {
+	case c.StorageGBMonth <= 0:
+		return errors.New("remote: cleaning needs a positive storage_gb_month")
+	case c.MinStorageDays > 3650 || c.HorizonDays > 3650:
+		return errors.New("remote: cleaning durations are limited to 3650 days")
+	}
+	return nil
+}
+
+// remoteRewriteRequests are the requests a cleaning rewrite adds per object:
+// GETs carrying the live bytes and reading the new object back, its HEAD;
+// the PUT and the eventual DELETE (F36's R0).
+const remoteRewriteGets, remoteRewritePuts = 3, 2
+
+// clean reports whether rewriting an object of size bytes, live of them still
+// needed, offloaded age ago, costs less than keeping its dead bytes. In
+// byte-weeks of storage (F36's cb rule, derived there):
+//
+//	dead · min(H, max(age, 1 week)) > 2·K·live + R0 + size · max(0, MinDur − age)
+//
+// K is reading a byte back over storing it a week; the live bytes are read
+// twice, to carry them and to verify the new object. R0 prices the rewrite's
+// requests. The object's age stands in for its remaining life (the longer it
+// has lived, the longer it is expected to), capped at the horizon H. An
+// unknown age is 0: the full minimum duration is charged and one week earned,
+// the cautious side.
+func (c *remoteCleaning) clean(size, live int64, age time.Duration) bool {
+	if c == nil || live >= size || size <= 0 {
+		return false
+	}
+	week := c.StorageGBMonth / 1e9 * 7 / 30.4375 // storing one byte one week
+	k := c.ReadGB / 1e9 / week
+	r0 := (remoteRewriteGets*c.GetPer1000 + remoteRewritePuts*c.PutPer1000) / 1000 / week
+	ageW := max(age.Hours()/168, 0)
+	horizon := cmp.Or(c.HorizonDays, 364) / 7
+	keep := float64(size-live) * min(horizon, max(ageW, 1))
+	rewrite := 2*k*float64(max(live, 0)) + r0 + float64(size)*max(0, c.MinStorageDays/7-ageW)
+	return keep > rewrite
 }
 
 func remoteKeyChars(s string) bool {
@@ -52446,7 +52622,7 @@ func (c remoteConfig) validate() error {
 	case !remoteKeyChars(c.StoreID) || c.StoreID == "" || strings.Contains(c.StoreID, "/"):
 		return fmt.Errorf("remote: invalid store id %q", c.StoreID)
 	}
-	return nil
+	return c.Cleaning.validate()
 }
 
 func readRemoteConfig(root string) (remoteConfig, error) {
@@ -54853,6 +55029,14 @@ func remoteRetireStub(path string) {
 	}
 	unregisterRemoteBody(path)
 	side := remoteSidecarPath(path)
+	// Collect measures the grace from the retired sidecar's mtime, and a
+	// rename keeps the offload's: stamp the retirement first (DF118). A crash
+	// between the two leaves a live sidecar with a newer mtime, which nothing
+	// reads; a failed stamp leaves a stub-less sidecar, which collect retires
+	// with its own stamp.
+	if now := time.Now(); os.Chtimes(side, now, now) != nil {
+		return
+	}
 	if err := os.Rename(side, strings.TrimSuffix(side, remoteSidecarSuffix)+remoteRetiredSuffix); err != nil && !os.IsNotExist(err) {
 		log.Printf("zeros3: retiring remote sidecar %s: %v", filepath.Base(side), err)
 		return
@@ -55324,18 +55508,23 @@ func DefaultRemoteOffloadOptions() RemoteOffloadOptions {
 
 // RemoteOffloadReport describes one offload.
 type RemoteOffloadReport struct {
-	DryRun       bool                `json:"dry_run"`
-	KeptMetadata int                 `json:"kept_metadata_packs"` // cold packs with live manifests stay local
-	Packs        int                 `json:"packs"`
-	Objects      int                 `json:"objects"`
-	Bundles      int                 `json:"bundles"`
-	PackBytes    int64               `json:"pack_bytes"`
-	ObjectBytes  int64               `json:"object_bytes"`
-	VerifyBytes  int64               `json:"verify_bytes"`
-	StubBytes    int64               `json:"stub_allocated_bytes"`
-	PendingPacks int                 `json:"pending_packs,omitempty"` // planned, left for a later offload
-	PendingBytes int64               `json:"pending_bytes,omitempty"`
-	Remote       RemoteStatsSnapshot `json:"remote"`
+	DryRun       bool  `json:"dry_run"`
+	KeptMetadata int   `json:"kept_metadata_packs"` // cold packs with live manifests stay local
+	Packs        int   `json:"packs"`
+	Objects      int   `json:"objects"`
+	Bundles      int   `json:"bundles"`
+	PackBytes    int64 `json:"pack_bytes"`
+	ObjectBytes  int64 `json:"object_bytes"`
+	VerifyBytes  int64 `json:"verify_bytes"`
+	StubBytes    int64 `json:"stub_allocated_bytes"`
+	PendingPacks int   `json:"pending_packs,omitempty"` // planned, left for a later offload
+	PendingBytes int64 `json:"pending_bytes,omitempty"`
+	// HeldPacks are small packs an online offload keeps local until enough
+	// arrive to fill a bundle or the oldest has waited remoteBundleHold (DF118).
+	HeldPacks int                 `json:"held_small_packs,omitempty"`
+	HeldBytes int64               `json:"held_small_bytes,omitempty"`
+	heldDue   time.Time           // when the first held group is due
+	Remote    RemoteStatsSnapshot `json:"remote"`
 }
 
 type offloadMember struct {
@@ -55392,6 +55581,41 @@ func planRemoteObjects(cands []offloadMember, opt RemoteOffloadOptions) [][]offl
 	}
 	flush()
 	return groups
+}
+
+// remoteBundleHold is how long an online offload keeps small cold packs
+// local while they gather into a bundle (DF118); 0 offloads each pass's packs
+// at once. A held group is below BundleTarget bytes, so the local bytes it
+// keeps are bounded by that, not by the hold.
+var remoteBundleHold = 24 * time.Hour
+
+// holdSmallGroups keeps back the group still gathering: planRemoteObjects
+// (arrival order, cohorts ignored) leaves it last, a group a split closed
+// comes before it and goes. It is held while it is made only of packs below
+// BundleBelow, below BundleTarget in all, its oldest member younger than
+// remoteBundleHold, and the cold tier has room to keep it (twice its bytes
+// above the free-space floor); a later pass offloads it, grown.
+func (s *Store) holdSmallGroups(groups [][]offloadMember, opt RemoteOffloadOptions, now time.Time, rep *RemoteOffloadReport) [][]offloadMember {
+	if len(groups) == 0 {
+		return groups
+	}
+	g := groups[len(groups)-1]
+	var bytes int64
+	oldest := now
+	for _, m := range g {
+		if m.info.size >= opt.BundleBelow {
+			return groups
+		}
+		bytes += m.info.size
+		if m.mod.Before(oldest) {
+			oldest = m.mod
+		}
+	}
+	if bytes >= opt.BundleTarget || now.Sub(oldest) >= remoteBundleHold || s.space.spare(tierPackDir(s.root, tierCold), 2*bytes, 1) != nil {
+		return groups
+	}
+	rep.HeldPacks, rep.HeldBytes, rep.heldDue = len(g), bytes, oldest.Add(remoteBundleHold)
+	return groups[:len(groups)-1]
 }
 
 // remoteBundleTrailer is appended to a bundle so the object describes its
@@ -55535,7 +55759,18 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 		}
 		cands = append(cands, offloadMember{info: p, mod: fi.ModTime(), cohort: remoteCohort(owners[int32(i)], opt.ignoreCohorts)})
 	}
+	if opt.online && remoteBundleHold > 0 {
+		// Small packs arrive about one per pass, each from different keys, so
+		// a prune cohort never fills a bundle online: group them by arrival.
+		for i := range cands {
+			cands[i].cohort = ""
+		}
+		opt.BundleSpan = max(opt.BundleSpan, remoteBundleHold)
+	}
 	groups := planRemoteObjects(cands, opt)
+	if opt.online && remoteBundleHold > 0 {
+		groups = s.holdSmallGroups(groups, opt, maintNow(), &rep)
+	}
 	var planned int64
 	for i, g := range groups {
 		var bytes int64
@@ -56170,6 +56405,9 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 			path := filepath.Join(dir, name)
 			if apply {
 				to := strings.TrimSuffix(path, remoteSidecarSuffix) + remoteRetiredSuffix
+				if err := os.Chtimes(path, now, now); err != nil { // the rename keeps the mtime (DF118)
+					return rep, err
+				}
 				if err := os.Rename(path, to); err != nil {
 					return rep, err
 				}
@@ -56422,6 +56660,7 @@ func runRemote(args []string) {
 	below := fs.Int64("bundle-below", def.BundleBelow, "bundle cold packs smaller than this (0: never)")
 	target := fs.Int64("bundle-target", def.BundleTarget, "largest bundle")
 	grace := fs.Duration("grace", remoteGrace, "keep unreferenced objects at least this long")
+	cleaning := fs.String("cleaning", "", `init: remote cleaning prices as JSON, e.g. {"storage_gb_month":0.004,"read_gb":0.03,"get_per_1000":0.01,"put_per_1000":0.02,"min_storage_days":90}; "none" removes them (default: keep the configured ones)`)
 	fs.Parse(args[1:])
 	emit := func(v any) {
 		enc := json.NewEncoder(os.Stdout)
@@ -56442,7 +56681,21 @@ func runRemote(args []string) {
 		os.Exit(1)
 	}
 	if cmd == "init" {
-		if err := RemoteInit(*storeDir, remoteConfig{Endpoint: *endpoint, Bucket: *bucket, Prefix: *prefix, Region: *region}); err != nil {
+		cfg := remoteConfig{Endpoint: *endpoint, Bucket: *bucket, Prefix: *prefix, Region: *region}
+		switch *cleaning {
+		case "":
+			if old, err := readRemoteConfig(*storeDir); err == nil {
+				cfg.Cleaning = old.Cleaning
+			}
+		case "none":
+		default:
+			dec := json.NewDecoder(strings.NewReader(*cleaning))
+			dec.DisallowUnknownFields()
+			if err := dec.Decode(&cfg.Cleaning); err != nil {
+				fail(fmt.Errorf("-cleaning: %w", err))
+			}
+		}
+		if err := RemoteInit(*storeDir, cfg); err != nil {
 			fail(err)
 		}
 		fmt.Fprintln(os.Stdout, "ZeroS3 remote init: configured")
@@ -116102,7 +116355,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "28aceefa2d50cc5ee32b3a3e28c7916cc09eeab7dd7e98bf4a4592a513ac608d"
+const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
 
 // END rgProducerSource
 

@@ -1,0 +1,10 @@
+# ZEROS3_G1_RETIRE_ALL=1 go test -count=1 -run 'TestDF118|TestDF31|TestDF22|TestDF38|TestF8|TestF14|TestDF26|TestDF37|TestDF23|TestDF97|TestDF98|TestDF80' . (candidate 3ef7f5e2 tree)
+--- FAIL: TestDF80Readahead (10.85s)
+    --- FAIL: TestDF80Readahead/sequential (1.99s)
+        zeros3_df80_test.go:251: readahead false: 5011034 bytes, 123 GETs, 5011034 GET bytes, 0 windows
+        zeros3_df80_test.go:251: readahead true: 5011034 bytes, 11 GETs, 5191258 GET bytes, 4 windows
+        zeros3_df80_test.go:253: readahead true: 5191258 bytes fetched for 5011034
+FAIL
+FAIL	zeros3	163.934s
+FAIL
+# TestDF80Readahead alone, authority mode: baseline 36c8ab25 ok; candidate ok x3 (overfetch race under concurrent load; test does not use online offload/collect/selection)

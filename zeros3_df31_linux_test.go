@@ -453,9 +453,11 @@ func TestDF31RemoteCompaction(t *testing.T) {
 	df22Init(t, dir, r, "compact")
 	// Everything stays cold: this test is about the remote objects only.
 	mustOK(t, saveTierPolicy(dir, tierPolicy{rules: []tierPolicyRule{{Scope: "current", Bucket: "b", Tier: "cold"}, {Scope: "history", Bucket: "b", Tier: "cold"}}}))
-	oldGrace := remoteGrace
-	remoteGrace = 0
-	t.Cleanup(func() { remoteGrace = oldGrace })
+	oldGrace, oldHold := remoteGrace, remoteBundleHold
+	// DF118: compaction's small output offloads in the pass that wrote it, as
+	// df31Converge expects (the online bundle hold has its own test).
+	remoteGrace, remoteBundleHold = 0, 0
+	t.Cleanup(func() { remoteGrace, remoteBundleHold = oldGrace, oldHold })
 	s, err := openStoreWith(dir, true, true, true)
 	mustOK(t, err)
 	defer s.Close()
