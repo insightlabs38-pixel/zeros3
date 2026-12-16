@@ -14,7 +14,7 @@ export MA4476_STORES="$root/ma4474/work"
 cp owner-df117118/upstream/zeros3.go ma4476/src/zeros3.go
 cp ma4476/check.go ma4476/src/shape_test.go
 cd ma4476/src;gofmt -w zeros3.go shape_test.go
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go shape_test.go ../..//ma4474/raw/focus.log)"
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go shape_test.go ../../ma4474/raw/focus.log)"
 for p in focus race;do
  args=();if [[ "$p" == race ]];then args+=(-race);fi
  run_phase "$p" "../raw/$p.log" go test "${args[@]}" -count=1 -v zeros3.go shape_test.go
