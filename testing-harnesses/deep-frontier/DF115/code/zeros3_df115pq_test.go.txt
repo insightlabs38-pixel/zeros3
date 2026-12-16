@@ -142,12 +142,12 @@ func TestDF115PQ(t *testing.T) {
 		for i := 0; i < reps; i++ {
 			var out bytes.Buffer
 			w0, c0 := time.Now(), df115CPU()
-			_, err := repPQDecodeRange(&out, raw, get, 0, int64(len(data)), lim)
+			_, err := rng(&out, 0, int64(len(data)))
 			mustOK(t, err)
 			if !bytes.Equal(out.Bytes(), data) {
 				t.Fatalf("%s whole differs", path)
 			}
-			fmt.Printf("DF115WHOLE\t%s\twall_ms=%.1f\tcpu_ms=%.1f\n", path, float64(time.Since(w0).Microseconds())/1e3, float64((df115CPU()-c0).Microseconds())/1e3)
+			fmt.Printf("DF115WHOLE\t%s\tmemo=%v\twall_ms=%.1f\tcpu_ms=%.1f\n", path, memo != nil, float64(time.Since(w0).Microseconds())/1e3, float64((df115CPU()-c0).Microseconds())/1e3)
 		}
 		for _, n := range sizes {
 			if nreads == 0 {
