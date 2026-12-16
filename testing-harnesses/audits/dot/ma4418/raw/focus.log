@@ -1,0 +1,10 @@
+=== RUN   TestMA4418CarryAndReopen
+    shape_test.go:118: MA4418 carry before-prune packs=20 bundles=5 stock_stat_checks=20 chosen=0
+    shape_test.go:118: MA4418 carry pruned-mixed-age packs=20 bundles=5 stock_stat_checks=20 chosen=1
+    shape_test.go:118: MA4418 carry pruned-old packs=20 bundles=5 stock_stat_checks=20 chosen=5
+    shape_test.go:209: MA4418 carry age crossover live=3674802 size=4479083
+    shape_test.go:224: MA4418 pass economic=5 packs_written=2 reclaimed=20362251
+    shape_test.go:245: MA4418 exact signed remote reads after reopen
+--- PASS: TestMA4418CarryAndReopen (0.70s)
+PASS
+ok  	command-line-arguments	0.709s

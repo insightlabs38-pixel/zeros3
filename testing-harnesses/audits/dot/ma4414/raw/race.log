@@ -1,0 +1,46 @@
+=== RUN   TestMA4414PlacementRoster
+=== RUN   TestMA4414PlacementRoster/16
+    shape_test.go:81: MA4414 roster=16 round=0 arm=0 alloc=27584 wall_ns=84708
+    shape_test.go:81: MA4414 roster=16 round=0 arm=1 alloc=0 wall_ns=7712
+    shape_test.go:81: MA4414 roster=16 round=1 arm=1 alloc=0 wall_ns=7291
+    shape_test.go:81: MA4414 roster=16 round=1 arm=0 alloc=27584 wall_ns=114463
+    shape_test.go:81: MA4414 roster=16 round=2 arm=0 alloc=27584 wall_ns=100301
+    shape_test.go:81: MA4414 roster=16 round=2 arm=1 alloc=0 wall_ns=9214
+    shape_test.go:81: MA4414 roster=16 round=3 arm=1 alloc=0 wall_ns=8793
+    shape_test.go:81: MA4414 roster=16 round=3 arm=0 alloc=27584 wall_ns=96556
+    shape_test.go:81: MA4414 roster=16 round=4 arm=0 alloc=27584 wall_ns=86942
+    shape_test.go:81: MA4414 roster=16 round=4 arm=1 alloc=0 wall_ns=7251
+    shape_test.go:81: MA4414 roster=16 round=5 arm=1 alloc=0 wall_ns=6940
+    shape_test.go:81: MA4414 roster=16 round=5 arm=0 alloc=27584 wall_ns=89866
+=== RUN   TestMA4414PlacementRoster/4096
+    shape_test.go:81: MA4414 roster=4096 round=0 arm=0 alloc=6819984 wall_ns=23147593
+    shape_test.go:81: MA4414 roster=4096 round=0 arm=1 alloc=0 wall_ns=481166
+    shape_test.go:81: MA4414 roster=4096 round=1 arm=1 alloc=0 wall_ns=477370
+    shape_test.go:81: MA4414 roster=4096 round=1 arm=0 alloc=6820080 wall_ns=24659259
+    shape_test.go:81: MA4414 roster=4096 round=2 arm=0 alloc=6819968 wall_ns=380935569
+    shape_test.go:81: MA4414 roster=4096 round=2 arm=1 alloc=0 wall_ns=527586
+    shape_test.go:81: MA4414 roster=4096 round=3 arm=1 alloc=0 wall_ns=619175
+    shape_test.go:81: MA4414 roster=4096 round=3 arm=0 alloc=6819968 wall_ns=22271861
+    shape_test.go:81: MA4414 roster=4096 round=4 arm=0 alloc=6819968 wall_ns=26035902
+    shape_test.go:81: MA4414 roster=4096 round=4 arm=1 alloc=0 wall_ns=653255
+    shape_test.go:81: MA4414 roster=4096 round=5 arm=1 alloc=0 wall_ns=472473
+    shape_test.go:81: MA4414 roster=4096 round=5 arm=0 alloc=6819968 wall_ns=29823793
+=== RUN   TestMA4414PlacementRoster/32768
+    shape_test.go:81: MA4414 roster=32768 round=0 arm=0 alloc=54548096 wall_ns=276888277
+    shape_test.go:81: MA4414 roster=32768 round=0 arm=1 alloc=0 wall_ns=7745088
+    shape_test.go:81: MA4414 roster=32768 round=1 arm=1 alloc=0 wall_ns=11444601
+    shape_test.go:81: MA4414 roster=32768 round=1 arm=0 alloc=54548096 wall_ns=445872487
+    shape_test.go:81: MA4414 roster=32768 round=2 arm=0 alloc=54548096 wall_ns=268605895
+    shape_test.go:81: MA4414 roster=32768 round=2 arm=1 alloc=0 wall_ns=4374652
+    shape_test.go:81: MA4414 roster=32768 round=3 arm=1 alloc=0 wall_ns=4339048
+    shape_test.go:81: MA4414 roster=32768 round=3 arm=0 alloc=54548096 wall_ns=274475213
+    shape_test.go:81: MA4414 roster=32768 round=4 arm=0 alloc=54548096 wall_ns=274388387
+    shape_test.go:81: MA4414 roster=32768 round=4 arm=1 alloc=0 wall_ns=4593022
+    shape_test.go:81: MA4414 roster=32768 round=5 arm=1 alloc=0 wall_ns=4591870
+    shape_test.go:81: MA4414 roster=32768 round=5 arm=0 alloc=54548096 wall_ns=712373448
+--- PASS: TestMA4414PlacementRoster (5.39s)
+    --- PASS: TestMA4414PlacementRoster/16 (0.00s)
+    --- PASS: TestMA4414PlacementRoster/4096 (0.83s)
+    --- PASS: TestMA4414PlacementRoster/32768 (4.56s)
+PASS
+ok  	command-line-arguments	6.441s

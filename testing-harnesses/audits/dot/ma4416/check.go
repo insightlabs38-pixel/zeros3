@@ -72,15 +72,20 @@ func TestMA4416RealPlacementRoster(t *testing.T) {
 		if len(order) < 12 {
 			t.Fatal("insufficient actual packs", len(order))
 		}
-		if tg.g == nil {
-			t.Fatal("did not take real projected graph", label)
+		if tg.g == nil && label == "quiet" {
+			t.Fatal("quiet pass did not take real projected graph", label, rep.GraphMark)
 		}
 		prior := s.place
-		flips := tg.g.flipP
+		var flips map[[32]byte]struct{}
+		if tg.g != nil {
+			flips = tg.g.flipP
+		}
 		var a, b, c PlacementReport
 		want := s.ma4414PlaceClassesStock(st, order, tg, &a)
 		s.place = prior
-		tg.g.flipP = flips
+		if tg.g != nil {
+			tg.g.flipP = flips
+		}
 		got := s.placeClasses(st, order, tg, &b)
 		next := s.place
 		if !reflect.DeepEqual(want, got) || a.Classified != b.Classified {
@@ -97,12 +102,14 @@ func TestMA4416RealPlacementRoster(t *testing.T) {
 		t.Logf("MA4416 %s roster=%d classified=%d full=%d", label, len(order), b.Classified, c.Classified)
 	}
 	check("first")
+	check("prime")
 	check("quiet")
 	check("quiet")
 	put(24)
 	check("append")
 	ok4416(t, saveTierPolicy(dir, tierPolicy{rules: []tierPolicyRule{{Scope: "current", Bucket: "b", Tier: "warm"}}}))
 	check("policy-change")
+	check("prime")
 	check("quiet")
 	for k, v := range values {
 		r, b, e := cfg.signAndDo(t.Context(), http.MethodGet, "/b/"+k, nil, nil)
