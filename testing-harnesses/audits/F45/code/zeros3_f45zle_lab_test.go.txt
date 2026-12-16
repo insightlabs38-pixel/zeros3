@@ -1,0 +1,157 @@
+//go:build f45lab
+
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+)
+
+// zleScan finds standard zlib units in a byte image: every proven unit and the bytes that inflate but do not
+// reproduce (refused).
+type zleUnit struct {
+	off, n, plain, level, framing int
+}
+
+func zleScanImage(b []byte, maxOut int) (units []zleUnit, refused, refusedBytes int) {
+	hint := 0
+	for i := 0; i+7 <= len(b); {
+		c := b[i]
+		if c == 0x78 && (uint16(c)<<8|uint16(b[i+1]))%31 == 0 && b[i+1]&0x20 == 0 {
+			plain, lv, n, err := zleAnalyze(b[i:], ZleZlib, hint, maxOut)
+			if err == nil {
+				units = append(units, zleUnit{i, n, len(plain), lv, ZleZlib})
+				hint = lv
+				i += n
+				continue
+			}
+			if st, ok := zleInflate(b[i+2:], maxOut); ok && st.Consumed > 16 && len(st.Plain) > 0 {
+				refused++
+				refusedBytes += st.Consumed + 6
+			}
+		}
+		i++
+	}
+	return
+}
+
+func TestF45ZleScan(t *testing.T) {
+	for _, p := range strings.Fields(os.Getenv("F45_FILES")) {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t0 := time.Now()
+		units, ref, refB := zleScanImage(b, 16<<20)
+		an := time.Since(t0)
+		lv := map[int]int{}
+		var ub, pb int
+		for _, u := range units {
+			lv[u.level]++
+			ub += u.n
+			pb += u.plain
+		}
+		// re-encode throughput over every unit (the whole-read cost of a splice of this file)
+		t1 := time.Now()
+		for _, u := range units {
+			st, _ := zleInflate(b[u.off+2:], 16<<20)
+			got, err := zleCompress(st.Plain, u.level, u.framing)
+			if err != nil || !bytes.Equal(got, b[u.off:u.off+u.n]) {
+				t.Fatalf("unit at %d does not reproduce", u.off)
+			}
+		}
+		re := time.Since(t1)
+		keys := []int{}
+		for k := range lv {
+			keys = append(keys, k)
+		}
+		sort.Ints(keys)
+		var ls []string
+		for _, k := range keys {
+			ls = append(ls, fmt.Sprintf("L%d:%d", k, lv[k]))
+		}
+		fmt.Printf("F45ZLE\t%s\tsize=%d\tunits=%d\tunit_bytes=%d\tplain_bytes=%d\trefused=%d\trefused_bytes=%d\tlevels=%s\tanalyze_s=%.2f\treencode_s=%.2f\treencode_plain_MBps=%.1f\n",
+			p, len(b), len(units), ub, pb, ref, refB, strings.Join(ls, ","), an.Seconds(), re.Seconds(), float64(pb)/1e6/re.Seconds())
+	}
+}
+
+// TestF45ZleRandom checks the emulator against inputs compressed by Python's zlib (files written by the lab:
+// F45_ZLE_CASES is a directory of <name>.plain and <name>.L<level> files).
+func TestF45ZleCases(t *testing.T) {
+	dir := os.Getenv("F45_ZLE_CASES")
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ok, bad := 0, 0
+	for _, e := range ents {
+		n := e.Name()
+		if !strings.Contains(n, ".L") {
+			continue
+		}
+		base := n[:strings.LastIndex(n, ".L")]
+		var lv int
+		fmt.Sscanf(n[strings.LastIndex(n, ".L")+2:], "%d", &lv)
+		plain, _ := os.ReadFile(dir + "/" + base + ".plain")
+		want, _ := os.ReadFile(dir + "/" + n)
+		got, err := zleCompress(plain, lv, ZleZlib)
+		if err == nil && bytes.Equal(got, want) {
+			ok++
+		} else {
+			bad++
+			fmt.Printf("F45ZLECASE\tmismatch\t%s\terr=%v\tgot=%d\twant=%d\n", n, err, len(got), len(want))
+		}
+	}
+	fmt.Printf("F45ZLECASES\tok=%d\tbad=%d\n", ok, bad)
+}
+
+// TestF45Price prices a file and its deep stream D (decoded units, the rest verbatim) the way the planner does:
+// production CDC chunks, each at the pack writer's DEFLATE-6 (or Huffman-only) record length.
+func TestF45Price(t *testing.T) {
+	for _, p := range strings.Fields(os.Getenv("F45_FILES")) {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		units, _, _ := zleScanImage(b, 16<<20)
+		var d bytes.Buffer
+		pos := 0
+		for _, u := range units {
+			d.Write(b[pos:u.off])
+			st, _ := zleInflate(b[u.off+2:], 16<<20)
+			d.Write(st.Plain)
+			pos = u.off + u.n
+		}
+		d.Write(b[pos:])
+		price := func(x []byte) (int64, int) {
+			ch := newCDCChunker(bytes.NewReader(x))
+			defer ch.release()
+			var n int64
+			k := 0
+			seen := map[[32]byte]bool{}
+			for {
+				c, err := ch.nextView()
+				if err != nil {
+					break
+				}
+				s := sha256.Sum256(c)
+				if seen[s] {
+					continue
+				}
+				seen[s] = true
+				n += authStagedChunkPrice(c, false)
+				k++
+			}
+			return n, k
+		}
+		po, ko := price(b)
+		pd, kd := price(d.Bytes())
+		fmt.Printf("F45PRICE\t%s\tsize=%d\tprice_obj=%d\tchunks_obj=%d\tD=%d\tprice_D=%d\tchunks_D=%d\tratio=%.3f\n", p, len(b), po, ko, d.Len(), pd, kd, float64(pd)/float64(po))
+	}
+}

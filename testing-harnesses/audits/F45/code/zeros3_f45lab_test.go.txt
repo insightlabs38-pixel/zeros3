@@ -212,6 +212,19 @@ func TestF39Build(t *testing.T) {
 			}
 		}
 		fmt.Printf("F39STAGE\tonline\tcpu=%.3f\twall=%.3f\tdisk=%d\tplan=%d\n", (f39CPU() - c0).Seconds(), time.Since(w0).Seconds(), f39Du(dir), f39Du(dir+"/plan-cache"))
+		if ents, err := os.ReadDir(dir); err == nil {
+			var parts []string
+			for _, e := range ents {
+				if e.IsDir() {
+					parts = append(parts, fmt.Sprintf("%s=%d", e.Name(), f39Du(dir+"/"+e.Name())))
+				}
+			}
+			fmt.Printf("F39ONLINEDU\t%s\n", strings.Join(parts, " "))
+		}
+		if os.Getenv("F45_STOPONLINE") != "" { // keep the online state for inspection
+			mustOK(t, s.Close())
+			return
+		}
 		mustOK(t, s.Close())
 		_, err = compactStore(dir, defaultCompactOptions())
 		mustOK(t, err)

@@ -1,0 +1,743 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105677,7 +105677,7 @@
+ 	return AuthCaps{
+ 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
+ 		Forms:    []string{"pin", "rep", "delta"},
+-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetExtFeature},
++		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, zleFeature},
+ 	}
+ }
+ 
+@@ -105878,6 +105878,9 @@
+ 			if need.managed {
+ 				addFeature(authManagedFeature)
+ 			}
++			if need.zle {
++				addFeature(zleFeature)
++			}
+ 			if need.pqExt {
+ 				addFeature(parquetExtFeature)
+ 			}
+@@ -124465,6 +124468,19 @@
+ 			r.LZ4 = pl
+ 		}
+ 	}
++	if rec[0] == repZleCodec {
++		if len(rec) != 2 {
++			return nil, fmt.Errorf("%w: zlib page recipe", errSplice)
++		}
++		out, err := zleCompress(plain, int(rec[1]&15), int(rec[1]>>4))
++		if err != nil {
++			return nil, fmt.Errorf("%w: zlib page replay: %v", errSplice, err)
++		}
++		if int64(len(out)) != outLen {
++			return nil, fmt.Errorf("%w: zlib page replays to %d of %d bytes", errSplice, len(out), outLen)
++		}
++		return out, nil
++	}
+ 	codec := int(rec[0])
+ 	if codec != repPQCodecSnappy && codec != repPQCodecZstd && codec != repPQCodecLZ4Raw && codec != repPQCodecBrotli {
+ 		return nil, fmt.Errorf("%w: page codec %d", errSplice, codec)
+@@ -125051,7 +125067,7 @@
+ 			}
+ 		}
+ 	}
+-	return 0
++	return zleKind(ra, size, hd[:n])
+ }
+ 
+ // spliceConstruct builds the deep-stream representation of an object in memory (components in mem) and
+@@ -125095,6 +125111,8 @@
+ 		err = sb.parquetUnits(ra, size)
+ 	case 's':
+ 		err = sb.sstUnits(ra, size)
++	case 'h', 'z':
++		err = sb.zleUnits(ra, size)
+ 	}
+ 	if err != nil {
+ 		return nil, nil, err
+@@ -125226,6 +125244,8 @@
+ 				per = 0.012
+ 			case repPQCodecBrotli:
+ 				per = 0.05
++			case repZleCodec:
++				per = 0.028
+ 			}
+ 			c = 80 + per*float64(sg.plainLen+sg.outLen)
+ 		case splRep:
+@@ -125260,6 +125280,8 @@
+ 				per = 0.012
+ 			case repPQCodecBrotli:
+ 				per = 0.05
++			case repZleCodec:
++				per = 0.028
+ 			}
+ 			t.replay += 80 + per*float64(sg.plainLen+sg.outLen)
+ 			g.touch(e, o.bases[0], sg.plain, sg.plain+sg.plainLen, t, depth+1)
+@@ -135769,7 +135791,7 @@
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != zleFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
+ 			return x
+ 		}
+ 	}
+@@ -135823,7 +135845,7 @@
+ 		for _, f := range []struct {
+ 			on   bool
+ 			name string
+-		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}} {
++		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}, {need.zle, zleFeature}} {
+ 			if f.on {
+ 				out = append(out, f.name)
+ 			}
+@@ -144367,6 +144389,7 @@
+ 	exePcln           bool // DF109: a kind-15 table codes the Go function table
+ 	managed           bool // DF111: a DEX or CLR representation over a canonical stream
+ 	pqExt             bool // DF113: a Parquet recipe carries fragment directories or repeated levels
++	zle               bool // F45: a splice replays exact zlib pages
+ }
+ 
+ func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
+@@ -144410,6 +144433,7 @@
+ 			need.zipSeek = need.zipSeek || ix
+ 		}
+ 		need.hard = need.hard || obj.Kind == repKindSplice && splNeedsHard(env, id, obj)
++		need.zle = need.zle || obj.Kind == repKindSplice && splNeedsZle(env, id, obj)
+ 		switch obj.Kind {
+ 		case repKindGzip:
+ 			g, err := gzipRecipe(obj)
+--- /dev/null
++++ b/zeros3_f45zle.go
+@@ -0,0 +1,629 @@
++package main
++
++// =============================================================================
++// F45 research prototype: exact zlib DEFLATE re-encoding for small scientific chunks.
++//
++// zleCompress reproduces, bit for bit, what zlib's compress2() writes for a whole input in one deflate(Z_FINISH)
++// call with windowBits 15, memLevel 8, the default strategy and level 1-9 (deflate_fast for 1-3, deflate_slow
++// for 4-9). It is a port of zlib's window, hash chains, longest_match and the two block loops; block kind and
++// dynamic header come from the existing exact tree builder (repIRzlibBlock) and the existing DEFLATE writer
++// (repDFStream replay). A unit is admitted only when re-encoding its decoded bytes reproduces its stored bytes,
++// so a producer that is not stock zlib (zlib-ng, libdeflate, Intel) simply leaves its units verbatim.
++// =============================================================================
++
++import (
++	"bytes"
++	"encoding/binary"
++	"errors"
++	"fmt"
++	"hash/adler32"
++	"hash/crc32"
++	"io"
++	"sync"
++)
++
++const (
++	zleWSize     = 1 << 15
++	zleWMask     = zleWSize - 1
++	zleHashBits  = 15
++	zleHashSize  = 1 << zleHashBits
++	zleHashMask  = zleHashSize - 1
++	zleHashShift = 5
++	zleMinMatch  = 3
++	zleMaxMatch  = 258
++	zleMinLook   = zleMaxMatch + zleMinMatch + 1
++	zleMaxDist   = zleWSize - zleMinLook
++	zleTooFar    = 4096
++	zleLitBuf    = 1 << (8 + 6) // memLevel 8
++	zleSymEnd    = zleLitBuf - 1
++	zleWinInit   = zleMaxMatch
++	// framing of a unit
++	ZleRaw  = 0 // raw DEFLATE (inside gzip members)
++	ZleZlib = 1 // RFC 1950: CMF/FLG, DEFLATE, Adler-32
++)
++
++// zlib's configuration_table: good, lazy (or max insert), nice, chain.
++var zleConfig = [10][4]int{{0, 0, 0, 0}, {4, 4, 8, 4}, {4, 5, 16, 8}, {4, 6, 32, 32}, {4, 4, 16, 16}, {8, 16, 32, 32},
++	{8, 16, 128, 128}, {8, 32, 128, 256}, {32, 128, 258, 1024}, {32, 258, 258, 4096}}
++
++var errZle = errors.New("zle: not reproducible")
++
++var zlePool = sync.Pool{New: func() any { return new(zleState) }}
++
++type zleState struct {
++	in        []byte
++	inPos     int
++	window    [2 * zleWSize]byte
++	prev      [zleWSize]uint16
++	head      [zleHashSize]uint16
++	highWater int
++	strstart  int
++	lookahead int
++	blockAbs  int // block start, absolute input position
++	base      int // absolute position of window[0]
++	matchLen  int
++	prevLen   int
++	prevMatch int
++	matchStr  int
++	avail     bool
++	good, lazy, nice, chain int
++	level     int
++	toks      []repDFToken
++	blocks    []repDFBlock
++	err       error
++}
++
++func zleHash(w []byte, p int) int {
++	return (int(w[p])<<(2*zleHashShift) ^ int(w[p+1])<<zleHashShift ^ int(w[p+2])) & zleHashMask
++}
++
++func (s *zleState) insert(p int) int {
++	h := zleHash(s.window[:], p)
++	hh := int(s.head[h])
++	s.prev[p&zleWMask] = uint16(hh)
++	s.head[h] = uint16(p)
++	return hh
++}
++
++func (s *zleState) fill() {
++	for {
++		more := 2*zleWSize - s.lookahead - s.strstart
++		if s.strstart >= zleWSize+zleMaxDist {
++			copy(s.window[:zleWSize], s.window[zleWSize:2*zleWSize-more])
++			s.matchStr -= zleWSize
++			s.strstart -= zleWSize
++			s.base += zleWSize
++			for i := range s.head {
++				if m := int(s.head[i]); m >= zleWSize {
++					s.head[i] = uint16(m - zleWSize)
++				} else {
++					s.head[i] = 0
++				}
++			}
++			for i := range s.prev {
++				if m := int(s.prev[i]); m >= zleWSize {
++					s.prev[i] = uint16(m - zleWSize)
++				} else {
++					s.prev[i] = 0
++				}
++			}
++			more += zleWSize
++		}
++		if s.inPos == len(s.in) {
++			break
++		}
++		n := min(more, len(s.in)-s.inPos)
++		copy(s.window[s.strstart+s.lookahead:], s.in[s.inPos:s.inPos+n])
++		s.inPos += n
++		s.lookahead += n
++		if s.lookahead >= zleMinLook || s.inPos == len(s.in) {
++			break
++		}
++	}
++	// zlib zero-initialises the window just past the data (WIN_INIT) the first time it is reached
++	if s.highWater < 2*zleWSize {
++		curr := s.strstart + s.lookahead
++		if s.highWater < curr {
++			init := min(2*zleWSize-curr, zleWinInit)
++			clear(s.window[curr : curr+init])
++			s.highWater = curr + init
++		} else if s.highWater < curr+zleWinInit {
++			init := min(curr+zleWinInit-s.highWater, 2*zleWSize-s.highWater)
++			clear(s.window[s.highWater : s.highWater+init])
++			s.highWater += init
++		}
++	}
++}
++
++func (s *zleState) longest(cur int) int {
++	chain := s.chain
++	scan := s.strstart
++	best := s.prevLen
++	nice := s.nice
++	limit := 0
++	if s.strstart > zleMaxDist {
++		limit = s.strstart - zleMaxDist
++	}
++	strend := s.strstart + zleMaxMatch
++	w := s.window[:]
++	end1, end := w[scan+best-1], w[scan+best]
++	if s.prevLen >= s.good {
++		chain >>= 2
++	}
++	if nice > s.lookahead {
++		nice = s.lookahead
++	}
++	for {
++		m := cur
++		if w[m+best] == end && w[m+best-1] == end1 && w[m] == w[scan] && w[m+1] == w[scan+1] {
++			sc, mc := scan+2, m+2
++			for sc < strend {
++				sc++
++				mc++
++				if w[sc] != w[mc] {
++					break
++				}
++			}
++			l := zleMaxMatch - (strend - sc)
++			if l > best {
++				s.matchStr = cur
++				best = l
++				if l >= nice {
++					break
++				}
++				end1, end = w[scan+best-1], w[scan+best]
++			}
++		}
++		cur = int(s.prev[cur&zleWMask])
++		chain--
++		if cur <= limit || chain == 0 {
++			break
++		}
++	}
++	if best <= s.lookahead {
++		return best
++	}
++	return s.lookahead
++}
++
++// zleTok builds the canonical token of a match.
++func zleTok(dist, length int) repDFToken {
++	ls := 0
++	for ls+1 < len(repDFlenBase) && repDFlenBase[ls+1] <= length {
++		ls++
++	}
++	if length == 258 {
++		ls = 28
++	}
++	dc := 0
++	for dc+1 < len(repDFdistBase) && repDFdistBase[dc+1] <= dist {
++		dc++
++	}
++	return repDFMatch(257+ls, uint32(length-repDFlenBase[ls]), dc, uint32(dist-repDFdistBase[dc]))
++}
++
++func (s *zleState) tally(t repDFToken) bool {
++	s.toks = append(s.toks, t)
++	return len(s.toks) == zleSymEnd
++}
++
++func (s *zleState) flush(last bool) {
++	abs := s.base + s.strstart
++	n := abs - s.blockAbs
++	b := repDFBlock{Final: last, PlainOff: s.blockAbs, PlainLen: n}
++	switch {
++	case len(s.toks) == 0:
++		b.Kind = repDFFixed
++	default:
++		kind, m, ok := repIRzlibBlock(s.toks, n)
++		switch {
++		case !ok && kind == repDFStored && s.blockAbs >= s.base && n <= 0xffff:
++			b.Kind, b.AutoPad = repDFStored, true
++		case !ok:
++			s.err = fmt.Errorf("%w: block not predictable", errZle)
++		case kind == repDFFixed:
++			b.Kind = repDFFixed
++		default:
++			b.Kind = repDFDynamic
++			b.HLIT, b.HDIST, b.HCLEN, b.CLLens, b.CLSyms = m.HLIT, m.HDIST, m.HCLEN, m.CLLens, m.CLSyms
++			if b.LitLens, b.DistLens = repIRExpandLengths(&m); b.LitLens == nil {
++				s.err = fmt.Errorf("%w: code lengths", errZle)
++			}
++		}
++	}
++	if b.Kind != repDFStored {
++		b.Tokens = s.toks
++	}
++	s.blocks = append(s.blocks, b)
++	s.toks = nil
++	s.blockAbs = abs
++}
++
++func (s *zleState) fast() {
++	for {
++		if s.lookahead < zleMinLook {
++			s.fill()
++			if s.lookahead == 0 {
++				break
++			}
++		}
++		hh := 0
++		if s.lookahead >= zleMinMatch {
++			hh = s.insert(s.strstart)
++		}
++		if hh != 0 && s.strstart-hh <= zleMaxDist {
++			s.matchLen = s.longest(hh)
++		}
++		var bflush bool
++		if s.matchLen >= zleMinMatch {
++			bflush = s.tally(zleTok(s.strstart-s.matchStr, s.matchLen))
++			s.lookahead -= s.matchLen
++			if s.matchLen <= s.lazy && s.lookahead >= zleMinMatch {
++				s.matchLen--
++				for {
++					s.strstart++
++					s.insert(s.strstart)
++					s.matchLen--
++					if s.matchLen == 0 {
++						break
++					}
++				}
++				s.strstart++
++			} else {
++				s.strstart += s.matchLen
++				s.matchLen = 0
++			}
++		} else {
++			bflush = s.tally(repDFLiteral(s.window[s.strstart]))
++			s.lookahead--
++			s.strstart++
++		}
++		if bflush {
++			s.flush(false)
++		}
++	}
++	s.flush(true)
++}
++
++func (s *zleState) slow() {
++	for {
++		if s.lookahead < zleMinLook {
++			s.fill()
++			if s.lookahead == 0 {
++				break
++			}
++		}
++		hh := 0
++		if s.lookahead >= zleMinMatch {
++			hh = s.insert(s.strstart)
++		}
++		s.prevLen, s.prevMatch = s.matchLen, s.matchStr
++		s.matchLen = zleMinMatch - 1
++		if hh != 0 && s.prevLen < s.lazy && s.strstart-hh <= zleMaxDist {
++			s.matchLen = s.longest(hh)
++			if s.matchLen <= 5 && s.matchLen == zleMinMatch && s.strstart-s.matchStr > zleTooFar {
++				s.matchLen = zleMinMatch - 1
++			}
++		}
++		switch {
++		case s.prevLen >= zleMinMatch && s.matchLen <= s.prevLen:
++			maxIns := s.strstart + s.lookahead - zleMinMatch
++			bflush := s.tally(zleTok(s.strstart-1-s.prevMatch, s.prevLen))
++			s.lookahead -= s.prevLen - 1
++			s.prevLen -= 2
++			for {
++				s.strstart++
++				if s.strstart <= maxIns {
++					s.insert(s.strstart)
++				}
++				s.prevLen--
++				if s.prevLen == 0 {
++					break
++				}
++			}
++			s.avail = false
++			s.matchLen = zleMinMatch - 1
++			s.strstart++
++			if bflush {
++				s.flush(false)
++			}
++		case s.avail:
++			if s.tally(repDFLiteral(s.window[s.strstart-1])) {
++				s.flush(false)
++			}
++			s.strstart++
++			s.lookahead--
++		default:
++			s.avail = true
++			s.strstart++
++			s.lookahead--
++		}
++	}
++	if s.avail {
++		s.tally(repDFLiteral(s.window[s.strstart-1]))
++		s.avail = false
++	}
++	s.flush(true)
++}
++
++// zleDeflate returns the exact raw DEFLATE bytes zlib writes for in at level.
++func zleDeflate(in []byte, level int) ([]byte, error) {
++	if level < 1 || level > 9 {
++		return nil, fmt.Errorf("%w: level %d", errZle, level)
++	}
++	s := zlePool.Get().(*zleState)
++	defer zlePool.Put(s)
++	clear(s.head[:]) // zlib's CLEAR_HASH; prev and the window are only read where this run wrote them
++	s.inPos, s.highWater, s.strstart, s.lookahead, s.blockAbs, s.base = 0, 0, 0, 0, 0, 0
++	s.prevMatch, s.matchStr, s.avail, s.toks, s.blocks, s.err = 0, 0, false, nil, nil, nil
++	s.in, s.level, s.good, s.lazy, s.nice, s.chain = in, level, zleConfig[level][0], zleConfig[level][1], zleConfig[level][2], zleConfig[level][3]
++	s.matchLen, s.prevLen = zleMinMatch-1, zleMinMatch-1
++	if level <= 3 {
++		s.fast()
++	} else {
++		s.slow()
++	}
++	if s.err != nil {
++		return nil, s.err
++	}
++	st := &repDFStream{Blocks: s.blocks, Plain: in}
++	var out bytes.Buffer
++	if err := zleReplay(st, &out); err != nil {
++		return nil, err
++	}
++	return out.Bytes(), nil
++}
++
++// zleReplay is repDFStream.Replay with the tail padded by zeros (zlib's bi_windup).
++func zleReplay(s *repDFStream, w io.Writer) error {
++	repDFinitFixed()
++	bw := &repDFbitWriter{flush: func(b []byte) error { _, err := w.Write(b); return err }}
++	for i := range s.Blocks {
++		b := &s.Blocks[i]
++		hdr := uint32(b.Kind) << 1
++		if b.Final {
++			hdr |= 1
++		}
++		bw.put(hdr, 3)
++		var err error
++		switch b.Kind {
++		case repDFStored:
++			err = repDFreplayStored(bw, b, s.Plain[b.PlainOff:b.PlainOff+b.PlainLen])
++		case repDFFixed:
++			err = repDFreplayTokens(bw, b, repDFfixedLitE, repDFfixedDstE)
++		case repDFDynamic:
++			var le, de *repDFencoder
++			if le, de, err = repDFreplayDynamicHeader(bw, b); err == nil {
++				err = repDFreplayTokens(bw, b, le, de)
++			}
++		}
++		if err != nil {
++			return err
++		}
++		if bw.err != nil {
++			return bw.err
++		}
++	}
++	bw.put(0, (8-bw.nacc%8)%8)
++	bw.drain()
++	return bw.err
++}
++
++// zleCompress returns the unit for decoded bytes in at level and framing.
++func zleCompress(in []byte, level, framing int) ([]byte, error) {
++	d, err := zleDeflate(in, level)
++	if err != nil {
++		return nil, err
++	}
++	if framing == ZleRaw {
++		return d, nil
++	}
++	lf := 3
++	switch {
++	case level < 2:
++		lf = 0
++	case level < 6:
++		lf = 1
++	case level == 6:
++		lf = 2
++	}
++	h := uint16(0x78)<<8 | uint16(lf)<<6
++	h += 31 - h%31
++	out := make([]byte, 0, len(d)+6)
++	out = binary.BigEndian.AppendUint16(out, h)
++	out = append(out, d...)
++	return binary.BigEndian.AppendUint32(out, adler32.Checksum(in)), nil
++}
++
++// zleLevels is the order levels are tried in when a unit's level is unknown (HDF5 and netCDF defaults first).
++var zleLevels = [...]int{4, 6, 1, 5, 2, 3, 9, 7, 8}
++
++// zleAnalyze inflates a candidate unit (bounded) and finds the level that reproduces it; consumed is the unit's
++// length in buf. hint is tried first.
++func zleAnalyze(buf []byte, framing, hint int, maxOut int) (plain []byte, level, consumed int, err error) {
++	start := 0
++	if framing == ZleZlib {
++		if len(buf) < 7 || buf[0]&0x0f != 8 || buf[0]>>4 > 7 || (uint16(buf[0])<<8|uint16(buf[1]))%31 != 0 || buf[1]&0x20 != 0 {
++			return nil, 0, 0, errZle
++		}
++		start = 2
++	}
++	st, ok := zleInflate(buf[start:], maxOut)
++	if !ok {
++		return nil, 0, 0, errZle
++	}
++	used := st.Consumed
++	var out bytes.Buffer
++	out.Write(st.Plain)
++	consumed = start + used
++	if framing == ZleZlib {
++		if consumed+4 > len(buf) || binary.BigEndian.Uint32(buf[consumed:]) != adler32.Checksum(out.Bytes()) {
++			return nil, 0, 0, errZle
++		}
++		consumed += 4
++	}
++	plain = out.Bytes()
++	unit := buf[:consumed]
++	try := func(l int) bool {
++		got, err := zleCompress(plain, l, framing)
++		return err == nil && bytes.Equal(got, unit)
++	}
++	if hint >= 1 && hint <= 9 && try(hint) {
++		return plain, hint, consumed, nil
++	}
++	for _, l := range zleLevels {
++		if l != hint && try(l) {
++			return plain, l, consumed, nil
++		}
++	}
++	return nil, 0, 0, errZle
++}
++
++// zleInflate parses a raw DEFLATE stream with the engine's parser (bounded): its plaintext and exact length.
++func zleInflate(b []byte, maxOut int) (*repDFStream, bool) {
++	p := &repDFparser{br: repDFbitReader{data: b}, opt: repDFOptions{MaxOutput: maxOut, MaxBlocks: 1 << 12, AllowTrailing: true}.norm(), s: &repDFStream{}}
++	if err := p.run(); err != nil {
++		return nil, false
++	}
++	return p.s, true
++}
++
++// ---- splice integration (F45 prototype) -------------------------------------------------------------------
++
++const (
++	repZleCodec = 0x5a      // splice PAGE codec: exact zlib re-encode; recipe byte 2 = framing<<4 | level
++	zleFeature  = "zlepage" // store feature: a splice replays exact zlib pages
++	zleMaxImage = 256 << 20 // objects scanned in memory (prototype bound)
++	zleMaxMiss  = 64        // inflatable streams that reproduce at no level before any unit is found: give up
++)
++
++var zleHDF5Sig = []byte("\x89HDF\r\n\x1a\n")
++
++// zleKind sniffs HDF5 (netCDF-4) files ('h': superblock signature at 0 or a power of two from 512) and
++// objects that begin with a zlib or gzip stream ('z': Zarr/numcodecs chunks, gzip-coded shards).
++func zleKind(ra io.ReaderAt, size int64, hd []byte) byte {
++	if bytes.HasPrefix(hd, zleHDF5Sig) {
++		return 'h'
++	}
++	var sig [8]byte
++	for off := int64(512); off+8 <= size && off <= 1<<16; off *= 2 {
++		if k, _ := ra.ReadAt(sig[:], off); k == 8 && bytes.Equal(sig[:], zleHDF5Sig) {
++			return 'h'
++		}
++	}
++	if len(hd) >= 7 && zleZlibHeader(hd) || len(hd) >= 18 && hd[0] == 0x1f && hd[1] == 0x8b && hd[2] == 8 {
++		return 'z'
++	}
++	return 0
++}
++
++func zleZlibHeader(b []byte) bool {
++	return b[0] == 0x78 && (uint16(b[0])<<8|uint16(b[1]))%31 == 0 && b[1]&0x20 == 0
++}
++
++// zleGzipBody returns the offset of a gzip member's DEFLATE data (0 when b does not start a member).
++func zleGzipBody(b []byte) int {
++	if len(b) < 18 || b[0] != 0x1f || b[1] != 0x8b || b[2] != 8 || b[3]&0xe0 != 0 {
++		return 0
++	}
++	flg, p := b[3], 10
++	if flg&4 != 0 {
++		if p+2 > len(b) {
++			return 0
++		}
++		p += 2 + int(binary.LittleEndian.Uint16(b[p:]))
++	}
++	for _, f := range []byte{8, 16} {
++		if flg&f != 0 {
++			k := bytes.IndexByte(b[min(p, len(b)):], 0)
++			if k < 0 {
++				return 0
++			}
++			p += k + 1
++		}
++	}
++	if flg&2 != 0 {
++		p += 2
++	}
++	if p >= len(b) {
++		return 0
++	}
++	return p
++}
++
++// zleUnits finds the stock-zlib streams of an object (zlib-framed chunks, and the DEFLATE data of gzip
++// members) and admits each one its decoded bytes re-encode to exactly; the rest of the object stays COPY.
++func (sb *splBuilder) zleUnits(ra io.ReaderAt, size int64) error {
++	if size > zleMaxImage || sb.opt.noPage {
++		return errRepUnsupported
++	}
++	b := make([]byte, size)
++	if err := repReadFullAt(ra, b, 0); err != nil {
++		return err
++	}
++	hint, miss, gz := 0, 0, 0
++	for i := 0; i+7 <= len(b); {
++		if len(sb.units) >= splMaxSegs/2 || miss > zleMaxMiss && len(sb.units) == 0 {
++			break
++		}
++		framing, at := -1, i
++		switch {
++		case zleZlibHeader(b[i:]):
++			framing = ZleZlib
++		case b[i] == 0x1f && b[i+1] == 0x8b:
++			if p := zleGzipBody(b[i:]); p > 0 {
++				framing, at = ZleRaw, i+p
++			}
++		}
++		if framing < 0 {
++			i++
++			continue
++		}
++		plain, lv, n, err := zleAnalyze(b[at:], framing, hint, splMaxPage)
++		if err == nil && framing == ZleRaw {
++			e := at + n
++			if e+8 > len(b) || binary.LittleEndian.Uint32(b[e:]) != crc32.ChecksumIEEE(plain) || binary.LittleEndian.Uint32(b[e+4:]) != uint32(len(plain)) {
++				err = errZle
++			}
++		}
++		if err != nil {
++			if st, ok := zleInflate(b[at+2*framing:], splMaxPage); ok && st.Consumed > 8 && len(st.Plain) > 0 {
++				miss++
++				sb.st.Refused++
++			}
++			i++
++			continue
++		}
++		if sb.held+int64(len(plain)) > splMaxHeldPlain {
++			break
++		}
++		sb.held += int64(len(plain))
++		sb.units = append(sb.units, splUnit{off: int64(at), n: int64(n), kind: splPage, plain: plain, plainLen: int64(len(plain)), rec: []byte{repZleCodec, byte(framing<<4 | lv)}})
++		sb.st.Pages++
++		hint = lv
++		if framing == ZleRaw {
++			gz++
++			i = at + n + 8
++		} else {
++			i = at + n
++		}
++	}
++	if b[0] == 0x1f && gz < 2 && spliceKind(ra, size) == 'z' {
++		return errRepUnsupported // a single gzip member is the gzip representation's
++	}
++	return nil
++}
++
++// splNeedsZle reports whether a splice replays exact zlib pages (store feature "zlepage").
++func splNeedsZle(env *repEnv, id [32]byte, rep *repObject) bool {
++	t, err := splRecipe(env.call(id, rep, 1, nil, nil))
++	if err != nil {
++		return false
++	}
++	for _, sg := range t.segs {
++		if sg.kind == splPage && sg.rec[0] == repZleCodec {
++			return true
++		}
++	}
++	return false
++}
