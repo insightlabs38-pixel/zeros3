@@ -51,9 +51,13 @@ for s in d['stages']:
         if reason:
             fail.append({**f,'reason':reason,'remote':d['root']+f['path']})
             damaged|=reason!='missing'
+    stage_state=s.get('state','sealed' if s['qualified'] else 'staged')
+    complete={'sealed':'keep_receipts','staged':'resume_unfinished_only','evidence':'keep_evidence_only'}
+    if stage_state not in complete or s['qualified']!=(stage_state=='sealed'):
+        raise ValueError('inconsistent stage state')
     row={'stage':stage,'total':len(s['files']),'missing':sum(f['reason']=='missing' for f in fail),
          'conflicts':sum(f['reason']!='missing' for f in fail),'sealed_in_snapshot':s['qualified'],
-         'state':'fetch_exact_blobs' if fail else 'keep_receipts' if s['qualified'] else 'resume_unfinished_only'}
+         'state':'fetch_exact_blobs' if fail else complete[stage_state]}
     if not a.summary: row['fetch']=fail
     out['stages'].append(row)
 out['files']=total
