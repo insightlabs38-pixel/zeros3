@@ -1,0 +1,174 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135,18 +135,18 @@
+ //    75509    Portable snapshot bundles (`zeros3 bundle`)
+ //    77331    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    78211    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    97880    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110271    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118171    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119257    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   120613    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   121845    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   123297    Verified decoded-window cache (B9)
+-//   125583    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   126939    Windowed and estimated similarity deltas (extracted dcore)
+-//   129198    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   137325    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   143597    CLI dispatch, HTTP server/startup, and main
++//    97780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110171    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   120513    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   121745    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123197    Verified decoded-window cache (B9)
++//   125483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   126839    Windowed and estimated similarity deltas (extracted dcore)
++//   129098    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   137225    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   143497    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -81096,10 +81096,6 @@
+ // parseSQLiteRecipe validates the recipe head and the node list against the
+ // declared geometry. Nothing is allocated from a declared count.
+ func parseSQLiteRecipe(head []byte, nodes [][32]byte) (*sqliteRecipe, error) {
+-	return parseSQLiteRecipeCount(head, nodes, len(nodes))
+-}
+-
+-func parseSQLiteRecipeCount(head []byte, nodes [][32]byte, count int) (*sqliteRecipe, error) {
+ 	if len(head) < len(sqliteRecipeTag) || string(head[:4]) != sqliteRecipeTag {
+ 		return nil, repCorrupt("SQLite recipe magic")
+ 	}
+@@ -81139,8 +81135,8 @@
+ 		return nil, repCorrupt("SQLite recipe tail is %d bytes, geometry implies %d", len(head)-pos, tail)
+ 	}
+ 	rc.tail = head[pos:]
+-	if want := (rc.pages + int64(rc.fanout) - 1) / int64(rc.fanout); int64(count) != want {
+-		return nil, repCorrupt("SQLite lists %d nodes, geometry implies %d", count, want)
++	if want := (rc.pages + int64(rc.fanout) - 1) / int64(rc.fanout); int64(len(nodes)) != want {
++		return nil, repCorrupt("SQLite lists %d nodes, geometry implies %d", len(nodes), want)
+ 	}
+ 	return rc, nil
+ }
+@@ -81333,95 +81329,6 @@
+ 	return nil
+ }
+ 
+-type sqliteMembersView struct {
+-	*sqliteRecipe
+-	members []repMember
+-}
+-
+-func sqliteOfMembers(c *repCall) (sqliteMembersView, error) {
+-	for i, m := range c.Rep.Members {
+-		if m.Role != repStored {
+-			return sqliteMembersView{}, repCorrupt("SQLite member %d is not a stored node", i)
+-		}
+-	}
+-	r, err := parseSQLiteRecipeCount(c.Rep.Recipe, nil, len(c.Rep.Members))
+-	return sqliteMembersView{r, c.Rep.Members}, err
+-}
+-
+-func (rc sqliteMembersView) loadNode(c *repCall, k int64) ([]sqliteEntry, error) {
+-	nb, err := c.get(rc.members[k].SHA)
+-	if err != nil {
+-		return nil, err
+-	}
+-	return parseSQLiteNode(nb, rc.pagesIn(k))
+-}
+-
+-func sqliteOneShotRootRange(c *repCall, off, n int64, w io.Writer) error {
+-	rc, err := sqliteOfMembers(c)
+-	if err != nil {
+-		return err
+-	}
+-	if off < 0 || n < 0 || off+n > rc.size {
+-		return repCorrupt("SQLite range [%d,+%d) outside %d bytes", off, n, rc.size)
+-	}
+-	end := off + n
+-	ps := int64(rc.pageSize)
+-	for pos := off; pos < end; {
+-		pg := pos / ps
+-		if pg >= rc.pages { // inside the raw tail
+-			from := pos - rc.pages*ps
+-			if _, err := w.Write(rc.tail[from : from+(end-pos)]); err != nil {
+-				return err
+-			}
+-			return nil
+-		}
+-		k := pg / int64(rc.fanout)
+-		var ents []sqliteEntry
+-		var err error
+-		if c.declared == nil && len(rc.members) >= 128 && (end-1)/ps/int64(rc.fanout) == k {
+-			ents, err = rc.loadSingleCold(c, k)
+-		} else {
+-			ents, err = rc.loadNode(c, k)
+-		}
+-		if err != nil {
+-			return err
+-		}
+-		last := min((end-1)/ps, rc.pages-1, (k+1)*int64(rc.fanout)-1)
+-		c.prefetch(entryIDs(ents[pg-k*int64(rc.fanout) : last-k*int64(rc.fanout)+1]))
+-		for ; pg <= last && pos < end; pg++ {
+-			data, err := rc.page(c, ents[pg-k*int64(rc.fanout)], pg)
+-			if err != nil {
+-				return err
+-			}
+-			lo := pos - pg*ps
+-			hi := min(ps, end-pg*ps)
+-			if _, err := w.Write(data[lo:hi]); err != nil {
+-				return err
+-			}
+-			pos = pg*ps + hi
+-		}
+-	}
+-	return nil
+-}
+-
+-func (rc sqliteMembersView) loadSingleCold(c *repCall, k int64) ([]sqliteEntry, error) {
+-	m := rc.members[k]
+-	declared := m.Size
+-	// The whole role check already ran. Preserve the existing map's
+-	// last declaration for a repeated content address.
+-	for j := int64(len(rc.members)) - 1; j > k; j-- {
+-		if rc.members[j].SHA == m.SHA {
+-			declared = rc.members[j].Size
+-			break
+-		}
+-	}
+-	nb, err := repReadObject(c.env.Src, m.SHA, declared, c.env.Limits.norm().MaxWhole)
+-	if err != nil {
+-		return nil, err
+-	}
+-	return parseSQLiteNode(nb, rc.pagesIn(k))
+-}
+-
+ // encodeSQLite analyses a SQLite database file and writes its components.
+ func (b *repBuilder) encodeSQLite(r io.ReaderAt, size int64) (*repObject, error) {
+ 	if err := b.budget.inspect(size); err != nil {
+@@ -86228,13 +86135,6 @@
+ 		}
+ 		if wc := s.win.Load(); winCached(wc, call, rng.end-rng.start+1) {
+ 			produce = winRangeReader(wc, call, rng.start, rng.end-rng.start+1) // B9: decoded-window cache
+-		} else if call.Rep.Kind == repKindSQLite && len(call.Rep.Members) >= 128 && rng.end-rng.start+1 <= 4096 {
+-			// This call is owned by one root response and is not a
+-			// cache-window, nested seek or repeated plaintext reader.
+-			produce = func(w io.Writer) error {
+-
+-				return sqliteOneShotRootRange(call, rng.start, rng.end-rng.start+1, w)
+-			}
+ 		}
+ 	}
+ 	inner := produce
+@@ -116455,7 +116355,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9f7668913c47f8d6100b06768012fb9bc7c250c4badc56322fddba15ac8948dc"
++const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
+ 
+ // END rgProducerSource
+ 

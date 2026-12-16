@@ -6,7 +6,7 @@ test "$(git hash-object owner-df117118/upstream/zeros3.go)" = b63eed58c66386e624
 test ! -f ma4392/run.exit || exit 0
 python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2200000000 --age-hours .55 >&2
 . ./run-tools/run_phase.sh
-mkdir -p ma4392/src
+mkdir -p ma4392/src ma4392/raw
 tmp="$(mktemp -d /tmp/zs-sqlite-native.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
 export TMPDIR="$tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GO111MODULE=off GOFLAGS="-p=1 -buildvcs=false"
 python3 ma4392/generate.py owner-df117118/upstream/zeros3.go ma4392/src/zeros3.go
