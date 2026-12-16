@@ -1,0 +1,52 @@
+=== RUN   TestMA4118InterleavedBaseExpiry
+=== RUN   TestMA4118InterleavedBaseExpiry/olmo
+=== RUN   TestMA4118InterleavedBaseExpiry/olmo/0
+    audit_history_prune_typed_test.go:190: MA4118 family=olmo policy=0 three=9486336 retained_before_new=5771264 two_after_new=8933376 retained_latest=3170304 old_tensors=3 old_depth=3 now_tensors=3 now_depth=1 source_bytes=1779939
+=== RUN   TestMA4118InterleavedBaseExpiry/olmo/1
+    audit_history_prune_typed_test.go:190: MA4118 family=olmo policy=1 three=9486336 retained_before_new=4554752 two_after_new=7716864 retained_latest=5787648 old_tensors=3 old_depth=2 now_tensors=3 now_depth=3 source_bytes=6028573
+=== RUN   TestMA4118InterleavedBaseExpiry/olmo/2
+    audit_history_prune_typed_test.go:190: MA4118 family=olmo policy=2 three=9486336 retained_before_new=4554752 two_after_new=7716864 retained_latest=3170304 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1779939
+=== RUN   TestMA4118InterleavedBaseExpiry/olmo/3
+    audit_history_prune_typed_test.go:190: MA4118 family=olmo policy=3 three=0 retained_before_new=0 two_after_new=3170304 retained_latest=3170304 old_tensors=0 old_depth=0 now_tensors=3 now_depth=1 source_bytes=1780046
+=== NAME  TestMA4118InterleavedBaseExpiry/olmo
+    audit_history_prune_typed_test.go:193: MA4118 exact: olmo actual newest checkpoint before and after pruning
+=== RUN   TestMA4118InterleavedBaseExpiry/pythia
+=== RUN   TestMA4118InterleavedBaseExpiry/pythia/0
+    audit_history_prune_typed_test.go:190: MA4118 family=pythia policy=0 three=9486336 retained_before_new=4579328 two_after_new=7741440 retained_latest=3170304 old_tensors=3 old_depth=3 now_tensors=3 now_depth=1 source_bytes=1807401
+=== RUN   TestMA4118InterleavedBaseExpiry/pythia/1
+    audit_history_prune_typed_test.go:190: MA4118 family=pythia policy=1 three=9486336 retained_before_new=3948544 two_after_new=7110656 retained_latest=4595712 old_tensors=3 old_depth=2 now_tensors=3 now_depth=3 source_bytes=4930662
+=== RUN   TestMA4118InterleavedBaseExpiry/pythia/2
+    audit_history_prune_typed_test.go:190: MA4118 family=pythia policy=2 three=9486336 retained_before_new=3948544 two_after_new=7110656 retained_latest=3170304 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1807401
+=== RUN   TestMA4118InterleavedBaseExpiry/pythia/3
+    audit_history_prune_typed_test.go:190: MA4118 family=pythia policy=3 three=0 retained_before_new=0 two_after_new=3170304 retained_latest=3170304 old_tensors=0 old_depth=0 now_tensors=3 now_depth=1 source_bytes=1807508
+=== NAME  TestMA4118InterleavedBaseExpiry/pythia
+    audit_history_prune_typed_test.go:193: MA4118 exact: pythia actual newest checkpoint before and after pruning
+=== RUN   TestMA4118InterleavedBaseExpiry/smol
+=== RUN   TestMA4118InterleavedBaseExpiry/smol/0
+    audit_history_prune_typed_test.go:190: MA4118 family=smol policy=0 three=9474048 retained_before_new=5492736 two_after_new=8654848 retained_latest=3170304 old_tensors=3 old_depth=3 now_tensors=3 now_depth=1 source_bytes=1365563
+=== RUN   TestMA4118InterleavedBaseExpiry/smol/1
+    audit_history_prune_typed_test.go:190: MA4118 family=smol policy=1 three=9474048 retained_before_new=4325376 two_after_new=7487488 retained_latest=5500928 old_tensors=3 old_depth=2 now_tensors=3 now_depth=3 source_bytes=4283503
+=== RUN   TestMA4118InterleavedBaseExpiry/smol/2
+    audit_history_prune_typed_test.go:190: MA4118 family=smol policy=2 three=9474048 retained_before_new=4325376 two_after_new=7487488 retained_latest=3170304 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1365563
+=== RUN   TestMA4118InterleavedBaseExpiry/smol/3
+    audit_history_prune_typed_test.go:190: MA4118 family=smol policy=3 three=0 retained_before_new=0 two_after_new=3170304 retained_latest=3170304 old_tensors=0 old_depth=0 now_tensors=3 now_depth=1 source_bytes=1365673
+=== NAME  TestMA4118InterleavedBaseExpiry/smol
+    audit_history_prune_typed_test.go:193: MA4118 exact: smol actual newest checkpoint before and after pruning
+--- PASS: TestMA4118InterleavedBaseExpiry (38.89s)
+    --- PASS: TestMA4118InterleavedBaseExpiry/olmo (10.93s)
+        --- PASS: TestMA4118InterleavedBaseExpiry/olmo/0 (3.25s)
+        --- PASS: TestMA4118InterleavedBaseExpiry/olmo/1 (4.35s)
+        --- PASS: TestMA4118InterleavedBaseExpiry/olmo/2 (2.54s)
+        --- PASS: TestMA4118InterleavedBaseExpiry/olmo/3 (0.69s)
+    --- PASS: TestMA4118InterleavedBaseExpiry/pythia (14.26s)
+        --- PASS: TestMA4118InterleavedBaseExpiry/pythia/0 (4.53s)
+        --- PASS: TestMA4118InterleavedBaseExpiry/pythia/1 (5.78s)
+        --- PASS: TestMA4118InterleavedBaseExpiry/pythia/2 (3.31s)
+        --- PASS: TestMA4118InterleavedBaseExpiry/pythia/3 (0.53s)
+    --- PASS: TestMA4118InterleavedBaseExpiry/smol (13.69s)
+        --- PASS: TestMA4118InterleavedBaseExpiry/smol/0 (4.40s)
+        --- PASS: TestMA4118InterleavedBaseExpiry/smol/1 (5.79s)
+        --- PASS: TestMA4118InterleavedBaseExpiry/smol/2 (2.85s)
+        --- PASS: TestMA4118InterleavedBaseExpiry/smol/3 (0.51s)
+PASS
+ok  	zeros3	39.932s

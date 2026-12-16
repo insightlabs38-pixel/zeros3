@@ -91,8 +91,8 @@ func TestMA4146CompleteFrameReserve(t *testing.T) {
 				var out bytes.Buffer
 				out.Grow(len(raw))
 				for round := range rounds {
-					for k := range 6 {
-						arm := []int{0, 8, 16, 7, 15, 23}[(round+k)%6]
+					for k := range 8 {
+						arm := []int{0, 8, 16, 32, 7, 15, 23, 39}[(round+k)%8]
 						ma4140Mode = arm
 						out.Reset()
 						var aa, bb runtime.MemStats

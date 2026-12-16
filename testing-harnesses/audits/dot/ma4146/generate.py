@@ -8,16 +8,16 @@ def replace(old,new):
     assert s.count(old)==1,old
     s=s.replace(old,new)
 replace("head   []uint32 // hash -> position+1",
-    "labHeads []ma4146Head\n labHeadMap map[uint32]uint32\n head   []uint32 // hash -> position+1")
+    "labHeads []ma4146Head\n labHeadFold bool\n labHeadMap map[uint32]uint32\n head   []uint32 // hash -> position+1")
 replace("m.prev[uint32(m.ins)&m.mask] = m.head[h]\n\t\tm.head[h] = uint32(m.ins) + 1",
     "m.prev[uint32(m.ins)&m.mask] = m.ma4146Swap(h,uint32(m.ins)+1)")
 replace("p := m.head[m.hash(cur)]","p := m.ma4146Prev(m.hash(cur))")
 # Existing 4140 generator is deliberately not composed onto any published
 # engine patch; this follows after its test-only transform on pristine source.
 replace("if ma4140Mode&3!=0{\n                    for _,bl",
-        "if ma4140Mode&27!=0{\n                    for _,bl")
+        "if ma4140Mode&59!=0{\n                    for _,bl")
 replace("if ma4140Mode&2!=0&&frameBytes>0&&frameBytes<=1<<20{\n                    rf.model=ma4140CompleteModel(fh.window,frameBytes)",
-        """if ma4140Mode&24!=0&&frameBytes>=4&&frameBytes<=384<<10{
+        """if ma4140Mode&56!=0&&frameBytes>=4&&frameBytes<=384<<10{
                     rf.model=ma4146Model(fh.window,frameBytes)
                 }else if ma4140Mode&2!=0&&frameBytes>0&&frameBytes<=1<<20{
                     rf.model=ma4140CompleteModel(fh.window,frameBytes)""")
@@ -39,13 +39,15 @@ func ma4146Model(window,span int64)*repZSmatchModel{
     for int64(ring)<ringNeed{ring<<=1}
     m:=&repZSmatchModel{window:window,hbits:hb,prev:make([]uint32,ring),mask:ring-1,lo:math.MaxInt64}
     if ma4140Mode&16!=0{m.labHeadMap=make(map[uint32]uint32,min(int(span),8192))
-    }else{m.labHeads=make([]ma4146Head,slots)}
+    }else{m.labHeads=make([]ma4146Head,slots);m.labHeadFold=ma4140Mode&32!=0}
     return m
 }
 
 func (m *repZSmatchModel) ma4146Swap(h,pos uint32)uint32{
     if m.labHeads!=nil{
-        k,mask:=h*2654435761,uint32(len(m.labHeads)-1)
+        place:=h
+        if m.labHeadFold{place^=place>>11}
+        k,mask:=place*2654435761,uint32(len(m.labHeads)-1)
         for{
             p:=&m.labHeads[k&mask]
             if p.pos==0||p.key==h{old:=p.pos; p.key,p.pos=h,pos; return old}
@@ -57,7 +59,9 @@ func (m *repZSmatchModel) ma4146Swap(h,pos uint32)uint32{
 }
 func (m *repZSmatchModel) ma4146Prev(h uint32)uint32{
     if m.labHeads!=nil{
-        k,mask:=h*2654435761,uint32(len(m.labHeads)-1)
+        place:=h
+        if m.labHeadFold{place^=place>>11}
+        k,mask:=place*2654435761,uint32(len(m.labHeads)-1)
         for{
             p:=m.labHeads[k&mask]
             if p.pos==0||p.key==h{return p.pos}

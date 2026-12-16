@@ -12,3 +12,9 @@ restart cases on their existing representation. Measure exact full
 compressed bytes and allocation/time across both genuine source
 corpora, multiple frame lengths, concatenation and no-model controls.
 Do not infer a serving default or any speedup from table capacity.
+
+The [LR984 placement holdout](../lr984/README.md) also compares one
+preselected high-bit fold of the table slot. This is an extra trial
+against the simple open-addressed baseline; it cannot merge full keys
+or change the existing match bucket identity. Include it under both
+isolated and combined sizing arms without claiming probe counts are CPU.
