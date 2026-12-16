@@ -1,0 +1,32 @@
+=== RUN   TestMA4100FramePlanner
+=== RUN   TestMA4100FramePlanner/tensor-history
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=0 arm=0 ns=17896244838 alloc=1576765936 calls=229320 nodes=4 options=18 planned=2932754
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=0 arm=1 ns=17072372282 alloc=1534579296 calls=227830 nodes=4 options=18 planned=2932754
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=0 arm=2 ns=16060491928 alloc=1523837704 calls=227924 nodes=4 options=18 planned=2932754
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=0 arm=3 ns=15850700895 alloc=1529480344 calls=227707 nodes=4 options=18 planned=2932754
+    audit_history_prune_typed_test.go:116: MA4100 exact: tensor-history
+=== RUN   TestMA4100FramePlanner/mixed-record-history
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=0 arm=0 ns=3689710803 alloc=233720992 calls=10940 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=0 arm=1 ns=3629130454 alloc=225049376 calls=10740 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=0 arm=2 ns=3772407366 alloc=226783312 calls=10769 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=0 arm=3 ns=3669198970 alloc=226821816 calls=10793 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:116: MA4100 exact: mixed-record-history
+=== RUN   TestMA4100FramePlanner/mixed-record-residual-only
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=0 arm=0 ns=3730542416 alloc=227852632 calls=10884 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=0 arm=1 ns=3683486640 alloc=227515136 calls=10779 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=0 arm=2 ns=3750177048 alloc=230919912 calls=10830 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=0 arm=3 ns=3643856577 alloc=218102136 calls=10750 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:116: MA4100 exact: mixed-record-residual-only
+--- PASS: TestMA4100FramePlanner (99.86s)
+    --- PASS: TestMA4100FramePlanner/tensor-history (68.09s)
+    --- PASS: TestMA4100FramePlanner/mixed-record-history (15.82s)
+    --- PASS: TestMA4100FramePlanner/mixed-record-residual-only (15.95s)
+=== RUN   TestMA4100FrameWire
+    audit_history_prune_typed_test.go:150: MA4100 exact: 307200-byte framed wire and output
+    audit_history_prune_typed_test.go:150: MA4100 exact: 2097152-byte framed wire and output
+--- PASS: TestMA4100FrameWire (14.93s)
+=== RUN   TestMA4100DemoteParity
+    audit_history_prune_typed_test.go:208: MA4100 exact: 384 demotion programs (215 positive)
+--- PASS: TestMA4100DemoteParity (0.13s)
+PASS
+ok  	zeros3	115.998s

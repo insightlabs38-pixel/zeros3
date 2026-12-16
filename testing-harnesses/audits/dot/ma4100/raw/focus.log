@@ -1,0 +1,68 @@
+=== RUN   TestMA4100FramePlanner
+=== RUN   TestMA4100FramePlanner/tensor-history
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=0 arm=0 ns=1314951135 alloc=1012621328 calls=236672 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=0 arm=1 ns=1804403808 alloc=951137080 calls=235202 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=0 arm=2 ns=1644884736 alloc=943153384 calls=235120 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=0 arm=3 ns=1313528313 alloc=952852296 calls=235427 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=1 arm=1 ns=1592891461 alloc=940263160 calls=235214 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=1 arm=2 ns=1481154689 alloc=949366248 calls=234954 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=1 arm=3 ns=1322812705 alloc=947840472 calls=235070 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=1 arm=0 ns=1772726750 alloc=1017995112 calls=236224 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=2 arm=2 ns=1647870605 alloc=946681400 calls=235150 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=2 arm=3 ns=1224395113 alloc=938767776 calls=235239 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=2 arm=0 ns=1689390939 alloc=1020884000 calls=236324 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=2 arm=1 ns=1656090443 alloc=945453280 calls=235049 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=3 arm=3 ns=1286292859 alloc=945756448 calls=234763 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=3 arm=0 ns=1772667702 alloc=1013399968 calls=236794 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=3 arm=1 ns=1532271701 alloc=944688920 calls=234861 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=tensor-history round=3 arm=2 ns=1257236158 alloc=945670600 calls=234973 nodes=4 options=19 planned=2845201
+    audit_history_prune_typed_test.go:116: MA4100 exact: tensor-history
+=== RUN   TestMA4100FramePlanner/mixed-record-history
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=0 arm=0 ns=310781861 alloc=146301160 calls=8319 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=0 arm=1 ns=592608489 alloc=144829672 calls=8210 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=0 arm=2 ns=369859215 alloc=142175032 calls=8205 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=0 arm=3 ns=361649765 alloc=139990760 calls=8180 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=1 arm=1 ns=349536291 alloc=143250856 calls=8218 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=1 arm=2 ns=395733143 alloc=144829432 calls=8210 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=1 arm=3 ns=698968805 alloc=142680232 calls=8194 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=1 arm=0 ns=343083546 alloc=143454616 calls=8225 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=2 arm=2 ns=349342599 alloc=144796664 calls=8209 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=2 arm=3 ns=343389178 alloc=143756296 calls=8209 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=2 arm=0 ns=336099280 alloc=143755080 calls=8215 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=2 arm=1 ns=378643897 alloc=142681192 calls=8196 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=3 arm=3 ns=537979271 alloc=145099576 calls=8209 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=3 arm=0 ns=393828561 alloc=141068056 calls=8211 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=3 arm=1 ns=373148493 alloc=141066424 calls=8191 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-history round=3 arm=2 ns=360467126 alloc=142680264 calls=8194 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:116: MA4100 exact: mixed-record-history
+=== RUN   TestMA4100FramePlanner/mixed-record-residual-only
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=0 arm=0 ns=382530997 alloc=143264728 calls=8254 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=0 arm=1 ns=619878470 alloc=141076840 calls=8191 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=0 arm=2 ns=317899673 alloc=140000984 calls=8178 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=0 arm=3 ns=353320911 alloc=142185256 calls=8203 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=1 arm=1 ns=362715343 alloc=142152856 calls=8206 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=1 arm=2 ns=311244126 alloc=144875320 calls=8223 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=1 arm=3 ns=318136430 alloc=143496536 calls=8210 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=1 arm=0 ns=638946584 alloc=143801096 calls=8230 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=2 arm=2 ns=308412625 alloc=140001192 calls=8180 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=2 arm=3 ns=334663244 alloc=142185448 calls=8205 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=2 arm=0 ns=313437856 alloc=141078280 calls=8209 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=2 arm=1 ns=318961680 alloc=141079208 calls=8196 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=3 arm=3 ns=335855759 alloc=145142760 calls=8210 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=3 arm=0 ns=451703967 alloc=144775560 calls=8224 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=3 arm=1 ns=298656078 alloc=141077016 calls=8193 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:113: MA4100 planner shape=mixed-record-residual-only round=3 arm=2 ns=306358384 alloc=141109592 calls=8192 nodes=9 options=13 planned=6728448
+    audit_history_prune_typed_test.go:116: MA4100 exact: mixed-record-residual-only
+--- PASS: TestMA4100FramePlanner (37.14s)
+    --- PASS: TestMA4100FramePlanner/tensor-history (24.45s)
+    --- PASS: TestMA4100FramePlanner/mixed-record-history (6.61s)
+    --- PASS: TestMA4100FramePlanner/mixed-record-residual-only (6.09s)
+=== RUN   TestMA4100FrameWire
+    audit_history_prune_typed_test.go:150: MA4100 exact: 307200-byte framed wire and output
+    audit_history_prune_typed_test.go:150: MA4100 exact: 2097152-byte framed wire and output
+--- PASS: TestMA4100FrameWire (1.22s)
+=== RUN   TestMA4100DemoteParity
+    audit_history_prune_typed_test.go:208: MA4100 exact: 384 demotion programs (215 positive)
+--- PASS: TestMA4100DemoteParity (0.01s)
+PASS
+ok  	zeros3	38.393s
