@@ -1,0 +1,362 @@
+=== RUN   TestDF72DefaultPassCompressesRawPacks
+--- PASS: TestDF72DefaultPassCompressesRawPacks (0.67s)
+=== RUN   TestDF72RepackRawMinBenefit
+=== RUN   TestDF72RepackRawMinBenefit/text
+=== RUN   TestDF72RepackRawMinBenefit/text-off
+=== RUN   TestDF72RepackRawMinBenefit/entropy
+--- PASS: TestDF72RepackRawMinBenefit (0.78s)
+    --- PASS: TestDF72RepackRawMinBenefit/text (0.61s)
+    --- PASS: TestDF72RepackRawMinBenefit/text-off (0.07s)
+    --- PASS: TestDF72RepackRawMinBenefit/entropy (0.09s)
+=== RUN   TestMA4260ReadOnlyHoldout
+=== RUN   TestMA4260ReadOnlyHoldout/source/32768
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=cold resident=0 pages=12650 budget=8192 arm=0 round=0 alloc=145208 ns=12044933
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=cold resident=0 pages=12650 budget=8192 arm=1 round=0 alloc=79672 ns=10636098
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=cold resident=0 pages=12650 budget=8192 arm=1 round=1 alloc=79672 ns=11582070
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=cold resident=0 pages=12650 budget=8192 arm=0 round=1 alloc=145208 ns=13146134
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=175456 ns=20788675
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=108984 ns=19172657
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=108984 ns=20620822
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=175456 ns=20972432
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=0 alloc=145208 ns=12857088
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=0 alloc=79672 ns=11850660
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=1 alloc=79672 ns=12127728
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=1 alloc=145208 ns=14469290
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=175456 ns=21593029
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=108984 ns=18531279
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=108984 ns=19660262
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=175456 ns=20831960
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=source n=32768 coverage=quarter weight=12395959
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=cold resident=0 pages=12650 budget=8192 arm=0 round=0 alloc=202136 ns=13368049
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=cold resident=0 pages=12650 budget=8192 arm=1 round=0 alloc=71064 ns=12099796
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=cold resident=0 pages=12650 budget=8192 arm=1 round=1 alloc=71064 ns=13329832
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=cold resident=0 pages=12650 budget=8192 arm=0 round=1 alloc=202136 ns=15112942
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=248672 ns=21969226
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=116664 ns=19000357
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=116664 ns=20961956
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=248672 ns=23717704
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=0 alloc=202136 ns=17615186
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=0 alloc=71064 ns=12973364
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=1 alloc=71064 ns=12982107
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=1 alloc=202136 ns=17056159
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=248672 ns=21275700
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=116664 ns=19234971
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=116664 ns=20840333
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=half temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=248672 ns=27051925
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=source n=32768 coverage=half weight=24791791
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=cold resident=0 pages=12650 budget=8192 arm=0 round=0 alloc=208984 ns=11729166
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=cold resident=0 pages=12650 budget=8192 arm=1 round=0 alloc=77912 ns=10383185
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=cold resident=0 pages=12650 budget=8192 arm=1 round=1 alloc=77912 ns=10336576
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=cold resident=0 pages=12650 budget=8192 arm=0 round=1 alloc=208984 ns=12297413
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=240224 ns=22380977
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=108216 ns=23063167
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=108216 ns=26113789
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=240224 ns=23080313
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=0 alloc=208984 ns=13273126
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=0 alloc=77912 ns=12403564
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=1 alloc=77912 ns=12746161
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=1 alloc=208984 ns=14667079
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=240224 ns=21450463
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=108216 ns=20403564
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=108216 ns=19265848
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=240224 ns=21865259
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=source n=32768 coverage=cluster weight=24783663
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=cold resident=0 pages=12650 budget=8192 arm=0 round=0 alloc=268408 ns=13781754
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=cold resident=0 pages=12650 budget=8192 arm=1 round=0 alloc=71800 ns=11189362
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=cold resident=0 pages=12650 budget=8192 arm=1 round=1 alloc=71800 ns=14170009
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=cold resident=0 pages=12650 budget=8192 arm=0 round=1 alloc=268408 ns=16908571
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=292704 ns=22075356
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=95160 ns=19943950
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=95160 ns=21131062
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=292704 ns=24342006
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=0 alloc=268408 ns=18900526
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=0 alloc=71800 ns=14393446
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=1 alloc=71800 ns=14668552
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=1 alloc=268408 ns=18221702
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=292704 ns=21667360
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=95160 ns=19431047
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=95160 ns=19566571
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=292704 ns=23578283
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=source n=32768 coverage=mostly weight=37187496
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=cold resident=0 pages=12650 budget=8192 arm=0 round=0 alloc=345976 ns=12512639
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=cold resident=0 pages=12650 budget=8192 arm=1 round=0 alloc=83832 ns=10237436
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=cold resident=0 pages=12650 budget=8192 arm=1 round=1 alloc=83832 ns=11492018
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=cold resident=0 pages=12650 budget=8192 arm=0 round=1 alloc=345976 ns=208882843
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=368032 ns=24530761
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=104952 ns=21781243
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=104952 ns=20099025
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=368032 ns=23997346
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=0 alloc=345976 ns=12982998
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=0 alloc=83832 ns=11459700
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=1 alloc=83832 ns=11824520
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=1 alloc=345976 ns=15043577
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=368032 ns=20428321
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=104952 ns=18547634
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=104952 ns=18939815
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=32768 live=all temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=368032 ns=20659871
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=source n=32768 coverage=all weight=49583455
+=== RUN   TestMA4260ReadOnlyHoldout/source/65536
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=cold resident=0 pages=12287 budget=8192 arm=0 round=0 alloc=192032 ns=23476302
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=cold resident=0 pages=12287 budget=8192 arm=1 round=0 alloc=60632 ns=20393907
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=cold resident=0 pages=12287 budget=8192 arm=1 round=1 alloc=60632 ns=23638623
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=cold resident=0 pages=12287 budget=8192 arm=0 round=1 alloc=192032 ns=26971225
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=197888 ns=27519913
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=65880 ns=25492414
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=65880 ns=27643004
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=197888 ns=43088277
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=0 alloc=192032 ns=27683507
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=0 alloc=60632 ns=23980303
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=1 alloc=60632 ns=24962434
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=1 alloc=192032 ns=29185521
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=197888 ns=34136478
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=65880 ns=28867172
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=65880 ns=27007097
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=197888 ns=29990144
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=source n=65536 coverage=quarter weight=11467078
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=cold resident=0 pages=12287 budget=8192 arm=0 round=0 alloc=321776 ns=25424260
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=cold resident=0 pages=12287 budget=8192 arm=1 round=0 alloc=59304 ns=22032254
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=cold resident=0 pages=12287 budget=8192 arm=1 round=1 alloc=59304 ns=25274454
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=cold resident=0 pages=12287 budget=8192 arm=0 round=1 alloc=321776 ns=29340075
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=330896 ns=32888286
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=67816 ns=29112902
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=67816 ns=29155517
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=330896 ns=34299103
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=0 alloc=321776 ns=28838709
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=0 alloc=59304 ns=25075784
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=1 alloc=59304 ns=24970590
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=1 alloc=321776 ns=31855087
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=330896 ns=35180002
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=67816 ns=49327960
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=67816 ns=32462611
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=half temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=330896 ns=34509849
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=source n=65536 coverage=half weight=22933869
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=cold resident=0 pages=12287 budget=8192 arm=0 round=0 alloc=319552 ns=23652188
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=cold resident=0 pages=12287 budget=8192 arm=1 round=0 alloc=57080 ns=21546991
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=cold resident=0 pages=12287 budget=8192 arm=1 round=1 alloc=57080 ns=22706470
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=cold resident=0 pages=12287 budget=8192 arm=0 round=1 alloc=319552 ns=25378401
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=322944 ns=26981201
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=59864 ns=23743164
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=59864 ns=23881142
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=322944 ns=29297745
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=0 alloc=319552 ns=29137143
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=0 alloc=57080 ns=23314708
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=1 alloc=57080 ns=24337561
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=1 alloc=319552 ns=27529467
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=322944 ns=27997835
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=59864 ns=32647169
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=59864 ns=24496351
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=322944 ns=27188128
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=source n=65536 coverage=cluster weight=22892541
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=cold resident=0 pages=12287 budget=8192 arm=0 round=0 alloc=454320 ns=26601226
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=cold resident=0 pages=12287 budget=8192 arm=1 round=0 alloc=60776 ns=23990778
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=cold resident=0 pages=12287 budget=8192 arm=1 round=1 alloc=60776 ns=23690840
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=cold resident=0 pages=12287 budget=8192 arm=0 round=1 alloc=454320 ns=30067251
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=460048 ns=31608077
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=65896 ns=25986299
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=65896 ns=55480041
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=460048 ns=36106579
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=0 alloc=454320 ns=32712417
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=0 alloc=60776 ns=29271276
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=1 alloc=60776 ns=24734600
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=1 alloc=454320 ns=32224892
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=460048 ns=34070146
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=65896 ns=28116954
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=65896 ns=32076928
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=460048 ns=32953751
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=source n=65536 coverage=mostly weight=34400373
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=cold resident=0 pages=12287 budget=8192 arm=0 round=0 alloc=578144 ns=24223594
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=cold resident=0 pages=12287 budget=8192 arm=1 round=0 alloc=53528 ns=19694856
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=cold resident=0 pages=12287 budget=8192 arm=1 round=1 alloc=53528 ns=21765751
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=cold resident=0 pages=12287 budget=8192 arm=0 round=1 alloc=578144 ns=25881031
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=586912 ns=27522226
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=61688 ns=24491393
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=61688 ns=25251651
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=586912 ns=31511736
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=0 alloc=578144 ns=26139990
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=0 alloc=53528 ns=22843587
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=1 alloc=53528 ns=23961364
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=1 alloc=578144 ns=29967195
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=586912 ns=28731331
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=61688 ns=208692743
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=61688 ns=50915773
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=source n=65536 live=all temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=586912 ns=32089698
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=source n=65536 coverage=all weight=45867451
+=== RUN   TestMA4260ReadOnlyHoldout/parquet/32768
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=cold resident=0 pages=12650 budget=8192 arm=0 round=0 alloc=175480 ns=12342720
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=cold resident=0 pages=12650 budget=8192 arm=1 round=0 alloc=109944 ns=10514662
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=cold resident=0 pages=12650 budget=8192 arm=1 round=1 alloc=109944 ns=11794542
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=cold resident=0 pages=12650 budget=8192 arm=0 round=1 alloc=175480 ns=13483301
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=197920 ns=21251870
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=131448 ns=20211550
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=131448 ns=18921704
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=197920 ns=20910204
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=0 alloc=175480 ns=13061554
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=0 alloc=109944 ns=12552846
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=1 alloc=109944 ns=12801912
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=1 alloc=175480 ns=14364420
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=197920 ns=20750162
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=131448 ns=18372296
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=131448 ns=19579907
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=quarter temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=197920 ns=20191410
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=parquet n=32768 coverage=quarter weight=12395959
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=cold resident=0 pages=12650 budget=8192 arm=0 round=0 alloc=234216 ns=12289269
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=cold resident=0 pages=12650 budget=8192 arm=1 round=0 alloc=103144 ns=10714102
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=cold resident=0 pages=12650 budget=8192 arm=1 round=1 alloc=103144 ns=12158922
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=cold resident=0 pages=12650 budget=8192 arm=0 round=1 alloc=234216 ns=14308145
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=269200 ns=23088790
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=137192 ns=19556622
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=137192 ns=19476981
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=269200 ns=24532317
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=0 alloc=234216 ns=15378890
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=0 alloc=103144 ns=182776580
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=1 alloc=103144 ns=12993011
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=1 alloc=234216 ns=15118988
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=269200 ns=25813821
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=137192 ns=20125100
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=137192 ns=21770471
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=half temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=269200 ns=25835003
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=parquet n=32768 coverage=half weight=24791791
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=cold resident=0 pages=12650 budget=8192 arm=0 round=0 alloc=246040 ns=13868901
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=cold resident=0 pages=12650 budget=8192 arm=1 round=0 alloc=114968 ns=12193154
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=cold resident=0 pages=12650 budget=8192 arm=1 round=1 alloc=114968 ns=12957326
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=cold resident=0 pages=12650 budget=8192 arm=0 round=1 alloc=246040 ns=15367953
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=293600 ns=20991797
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=161592 ns=19170529
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=161592 ns=19721872
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=293600 ns=20342027
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=0 alloc=246040 ns=13704323
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=0 alloc=114968 ns=11848520
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=1 alloc=114968 ns=12700489
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=1 alloc=246040 ns=13298841
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=293600 ns=18790606
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=161592 ns=18480579
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=161592 ns=18791377
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=cluster temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=293600 ns=20957134
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=parquet n=32768 coverage=cluster weight=24783663
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=cold resident=0 pages=12650 budget=8192 arm=0 round=0 alloc=319864 ns=13579766
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=cold resident=0 pages=12650 budget=8192 arm=1 round=0 alloc=123256 ns=11247317
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=cold resident=0 pages=12650 budget=8192 arm=1 round=1 alloc=123256 ns=13484165
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=cold resident=0 pages=12650 budget=8192 arm=0 round=1 alloc=319864 ns=18659358
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=339168 ns=23371312
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=141624 ns=25411614
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=141624 ns=21603961
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=339168 ns=23317656
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=0 alloc=319864 ns=18227898
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=0 alloc=123256 ns=13184810
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=1 alloc=123256 ns=13649471
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=1 alloc=319864 ns=18451435
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=339168 ns=156982495
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=141624 ns=18589823
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=141624 ns=19238631
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=mostly temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=339168 ns=22283701
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=parquet n=32768 coverage=mostly weight=37187496
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=cold resident=0 pages=12650 budget=8192 arm=0 round=0 alloc=363128 ns=13464542
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=cold resident=0 pages=12650 budget=8192 arm=1 round=0 alloc=100984 ns=11139484
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=cold resident=0 pages=12650 budget=8192 arm=1 round=1 alloc=100984 ns=10954085
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=cold resident=0 pages=12650 budget=8192 arm=0 round=1 alloc=363128 ns=14368796
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=398368 ns=21742860
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=135288 ns=19924477
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=135288 ns=19697044
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=cold resident=0 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=398368 ns=20892618
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=0 alloc=363128 ns=12565455
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=0 alloc=100984 ns=11642749
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=warm resident=12650 pages=12650 budget=8192 arm=1 round=1 alloc=100984 ns=11301974
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=warm resident=12650 pages=12650 budget=8192 arm=0 round=1 alloc=363128 ns=13229506
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=0 alloc=398368 ns=19378948
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=0 alloc=135288 ns=17825445
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=1 round=1 alloc=135288 ns=18111887
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=32768 live=all temp=warm resident=12650 pages=12650 budget=9223372036854775807 arm=0 round=1 alloc=398368 ns=25767338
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=parquet n=32768 coverage=all weight=49583455
+=== RUN   TestMA4260ReadOnlyHoldout/parquet/65536
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=cold resident=0 pages=12287 budget=8192 arm=0 round=0 alloc=205936 ns=50324228
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=cold resident=0 pages=12287 budget=8192 arm=1 round=0 alloc=74536 ns=149712082
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=cold resident=0 pages=12287 budget=8192 arm=1 round=1 alloc=74536 ns=28605068
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=cold resident=0 pages=12287 budget=8192 arm=0 round=1 alloc=205936 ns=29973799
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=210064 ns=30105443
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=78056 ns=26021431
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=78056 ns=28555874
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=210064 ns=29351725
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=0 alloc=205936 ns=25572684
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=0 alloc=74536 ns=22789624
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=1 alloc=74536 ns=23048746
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=1 alloc=205936 ns=27081179
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=210064 ns=32580677
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=78056 ns=26792804
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=78056 ns=26490277
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=quarter temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=210064 ns=29168139
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=parquet n=65536 coverage=quarter weight=11467078
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=cold resident=0 pages=12287 budget=8192 arm=0 round=0 alloc=337728 ns=26645421
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=cold resident=0 pages=12287 budget=8192 arm=1 round=0 alloc=75256 ns=24723161
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=cold resident=0 pages=12287 budget=8192 arm=1 round=1 alloc=75256 ns=25814803
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=cold resident=0 pages=12287 budget=8192 arm=0 round=1 alloc=337728 ns=30038722
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=343456 ns=30425655
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=80376 ns=25384790
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=80376 ns=26203606
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=343456 ns=35240230
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=0 alloc=337728 ns=27767345
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=0 alloc=75256 ns=23598735
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=1 alloc=75256 ns=25569409
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=1 alloc=337728 ns=53221366
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=343456 ns=35687528
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=80376 ns=28611427
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=80376 ns=29552176
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=half temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=343456 ns=36323077
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=parquet n=65536 coverage=half weight=22933869
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=cold resident=0 pages=12287 budget=8192 arm=0 round=0 alloc=338160 ns=24085428
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=cold resident=0 pages=12287 budget=8192 arm=1 round=0 alloc=75688 ns=23215075
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=cold resident=0 pages=12287 budget=8192 arm=1 round=1 alloc=75688 ns=25045723
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=cold resident=0 pages=12287 budget=8192 arm=0 round=1 alloc=338160 ns=25183635
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=343568 ns=26348653
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=80488 ns=23668289
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=80488 ns=28455992
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=343568 ns=27196372
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=0 alloc=338160 ns=24656259
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=0 alloc=75688 ns=23048283
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=1 alloc=75688 ns=23938917
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=1 alloc=338160 ns=26050424
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=343568 ns=26799663
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=80488 ns=29012472
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=80488 ns=26204345
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=cluster temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=343568 ns=29782254
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=parquet n=65536 coverage=cluster weight=22892541
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=cold resident=0 pages=12287 budget=8192 arm=0 round=0 alloc=467808 ns=32038998
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=cold resident=0 pages=12287 budget=8192 arm=1 round=0 alloc=74264 ns=25506001
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=cold resident=0 pages=12287 budget=8192 arm=1 round=1 alloc=74264 ns=229226472
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=cold resident=0 pages=12287 budget=8192 arm=0 round=1 alloc=467808 ns=31809833
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=472064 ns=32304099
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=77912 ns=27447040
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=77912 ns=31672454
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=472064 ns=35599340
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=0 alloc=467808 ns=34138977
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=0 alloc=74264 ns=27504837
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=1 alloc=74264 ns=27637757
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=1 alloc=467808 ns=35564878
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=472064 ns=35803548
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=77912 ns=30410251
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=77912 ns=27505499
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=mostly temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=472064 ns=34514553
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=parquet n=65536 coverage=mostly weight=34400373
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=cold resident=0 pages=12287 budget=8192 arm=0 round=0 alloc=595200 ns=23436780
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=cold resident=0 pages=12287 budget=8192 arm=1 round=0 alloc=70584 ns=19726738
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=cold resident=0 pages=12287 budget=8192 arm=1 round=1 alloc=70584 ns=23825406
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=cold resident=0 pages=12287 budget=8192 arm=0 round=1 alloc=595200 ns=27009831
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=600032 ns=31438868
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=74808 ns=26686052
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=74808 ns=45218998
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=cold resident=0 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=600032 ns=37304638
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=0 alloc=595200 ns=28249532
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=0 alloc=70584 ns=25775819
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=warm resident=12287 pages=12287 budget=8192 arm=1 round=1 alloc=70584 ns=23887489
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=warm resident=12287 pages=12287 budget=8192 arm=0 round=1 alloc=595200 ns=34345439
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=0 alloc=600032 ns=33515937
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=0 alloc=74808 ns=38289278
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=1 round=1 alloc=74808 ns=29105527
+    zeros3_ma4260_holdout_test.go:146: MA4260 trial fixture=parquet n=65536 live=all temp=warm resident=12287 pages=12287 budget=9223372036854775807 arm=0 round=1 alloc=600032 ns=32994800
+    zeros3_ma4260_holdout_test.go:154: MA4260 exact: fixture=parquet n=65536 coverage=all weight=45867451
+--- PASS: TestMA4260ReadOnlyHoldout (28.83s)
+    --- PASS: TestMA4260ReadOnlyHoldout/source/32768 (6.37s)
+    --- PASS: TestMA4260ReadOnlyHoldout/source/65536 (8.67s)
+    --- PASS: TestMA4260ReadOnlyHoldout/parquet/32768 (5.53s)
+    --- PASS: TestMA4260ReadOnlyHoldout/parquet/65536 (8.24s)
+PASS
+ok  	zeros3	31.316s

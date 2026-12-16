@@ -1,0 +1,209 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -115,38 +115,38 @@
+ //    40875    Store locking and safe offline GC
+ //    41207    Offline compaction (`zeros3 compact`)
+ //    42867    Pack reclamation and repacking (`zeros3 repack`)
+-//    44974    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45434    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    49239    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    49751    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    50264    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    51476    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    55758    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    58281    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    59250    Delta sync client, credentials, and parallel transfer
+-//    62894    Bulk logical-chunk transport (v2)
+-//    63808    Recursive directory sync
+-//    64738    Remote replication (`zeros3 replicate`)
+-//    66108    Peer-assisted corruption repair (`zeros3 repair`)
+-//    66810    Namespace (prefix/bucket) replication
+-//    69386    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69594    Snapshots and restore
+-//    71867    Structural diff and inspect (introspection)
+-//    74518    Portable snapshot bundles (`zeros3 bundle`)
+-//    76340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96727    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108984    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116640    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117726    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   119038    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   120270    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121722    Verified decoded-window cache (B9)
+-//   124008    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   125300    Windowed and estimated similarity deltas (extracted dcore)
+-//   127559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141958    CLI dispatch, HTTP server/startup, and main
++//    45087    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45547    Online maintenance: epochs, pins, live GC and repack (B4)
++//    49352    Optimization scheduling: dirty families, bounded slices (DF27)
++//    49864    Physical tiers: status and pack movement (`zeros3 tier`)
++//    50377    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    51589    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    55871    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    58394    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    59363    Delta sync client, credentials, and parallel transfer
++//    63007    Bulk logical-chunk transport (v2)
++//    63921    Recursive directory sync
++//    64851    Remote replication (`zeros3 replicate`)
++//    66221    Peer-assisted corruption repair (`zeros3 repair`)
++//    66923    Namespace (prefix/bucket) replication
++//    69499    Copy-on-write namespace fork (`zeros3 fork`)
++//    69707    Snapshots and restore
++//    71980    Structural diff and inspect (introspection)
++//    74631    Portable snapshot bundles (`zeros3 bundle`)
++//    76453    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77333    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96840    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   109097    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116753    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117839    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   119151    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   120383    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121835    Verified decoded-window cache (B9)
++//   124121    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   125413    Windowed and estimated similarity deltas (extracted dcore)
++//   127672    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135799    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   142071    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -43191,6 +43191,13 @@
+ // savingOf is saving over the given records of u's pack (an open segment's
+ // entries, which have no index to load: DF85).
+ func (r *rawSampler) savingOf(u packUsage, es []packEntry, limit int64) (float64, error) {
++	if u.Records >= 32768 && len(es) >= 32768 && len(es) <= 65536 && u.LiveRecords*4 >= u.Records && u.CompressedRecs == 0 {
++		return r.savingOfMask(u, es, limit)
++	}
++	return r.savingOfPrefix(u, es, limit)
++}
++func (r *rawSampler) savingOfPrefix(u packUsage, es []packEntry, limit int64) (float64, error) {
++
+ 	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !r.live.has(e.sha) })
+ 	ends := make([]int64, len(es)) // cumulative live logical bytes
+ 	var total int64
+@@ -43240,6 +43247,112 @@
+ 	return sum / float64(n), nil
+ }
+ 
++func rawMaskCoordinates(es []packEntry, live *liveSet, seed uint64) (int64, [rawSampleStrata]int, bool) {
++	var picks [rawSampleStrata]int
++	if len(es) > 65536 {
++		return 0, picks, false
++	}
++	const stride = 128
++	var eligible [65536 / 64]uint64
++	var ends [65536 / stride]int64
++	var total int64
++	for i := range es {
++		e := &es[i]
++		if !isPackDict(e.codec) && live.has(e.sha) {
++			eligible[i/64] |= 1 << uint(i%64)
++			total += int64(e.logical)
++		}
++		if i%stride == stride-1 {
++			ends[i/stride] = total
++		}
++	}
++	if total == 0 {
++		return 0, picks, true
++	}
++
++	rng := rand.New(rand.NewPCG(seed, uint64(total)))
++	for i, k := range rawSampleOrder {
++		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
++		at := lo + rng.Int64N(max(1, hi-lo))
++		group, _ := slices.BinarySearch(ends[:len(es)/stride], at+1)
++		var off int64
++		if group > 0 {
++			off = ends[group-1]
++		}
++		word := group * 2
++		found := false
++		for q := word; q < word+2 && !found; q++ {
++			for x := eligible[q]; x != 0; x &= x - 1 {
++				j := q*64 + bits.TrailingZeros64(x)
++				off += int64(es[j].logical)
++				if off > at {
++					picks[i] = j
++					found = true
++					break
++				}
++			}
++		}
++		if !found {
++			return 0, picks, false
++		}
++	}
++
++	return total, picks, true
++}
++
++func (r *rawSampler) savingOfMask(u packUsage, es []packEntry, limit int64) (float64, error) {
++	total, picks, ok := rawMaskCoordinates(es, r.live, sealedPackKey(u.tier, u.ID))
++	if !ok {
++		return r.savingOfPrefix(u, es, limit)
++	}
++	if total == 0 {
++		return 0, nil
++	}
++
++	var seen [rawSampleStrata]int
++	var savings [rawSampleStrata]float64
++	var sum float64
++	var n int
++	var read int64
++	for k, i := range picks {
++		var f float64
++		ok := false
++		for prev := 0; prev < k; prev++ {
++			if seen[prev] == i {
++				f, ok = savings[prev], true
++				break
++			}
++		}
++		if !ok {
++			if read >= rawSamplePackBytes {
++				break
++			}
++			e := es[i]
++			if int64(e.logical) > limit-read {
++				if n == 0 {
++					return 0, errRawSampleBudget
++				}
++				break
++			}
++			loc := packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}
++			data, err := r.st.readPackedH(e.sha, loc, &r.handles)
++			if err != nil {
++				return 0, err
++			}
++			read += int64(len(data))
++			if out, codec := r.comp.encode(data); codec != packCodecRaw && len(data) > 0 {
++				f = float64(len(data)-len(out)) / float64(len(data))
++			}
++
++		}
++		seen[k], savings[k] = i, f
++		sum += f
++		n++
++	}
++	r.read += read
++	return sum / float64(n), nil
++}
++
+ // benefit is u's expected freed bytes as its selection estimated them.
+ func (u packUsage) benefit() int64 { return max(u.gain, u.Reclaimable) }
+ 
+@@ -114961,7 +115074,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
++const rgProducerSource = "fd472f7c9decfd509de33821aabfa7ae687a1c1b5a5d48051d33335c421b6f06"
+ 
+ // END rgProducerSource
+ 
