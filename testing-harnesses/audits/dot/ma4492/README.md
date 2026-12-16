@@ -1,0 +1,4 @@
+# MA4492: compose the indexed Bloom writer and eligible-page memo reader
+A clean branch-only portfolio from pristine DF117/118 with one producer stamp. Combine the index-preserving Bloom gap writer (MA4480) and independently confirmed memo lookup narrowing (MA4484). Existing member authentication and formats stay the same.
+
+The transformed three-gap table emits the exact MA4482 70fa6293… recipe and identical source demand, with all 80 signed native ranges and whole reconstruction exact. The real Zstd, Brotli and LZ4 memo fixture trial retains all 112 signed ranges, whole parity and hard-codec warm hits. Ordinary and race passed; both Linux builds and inverse verified. It does not merge or retest unrelated objectives. Keep the incremental disk vs warm-header tradeoff and unchanged whole-source bytes from MA4474/4476 in view; no aggregate speed or default claim.

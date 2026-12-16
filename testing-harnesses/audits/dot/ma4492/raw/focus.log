@@ -1,0 +1,18 @@
+=== RUN   TestMA4484HardOnlyLookup
+=== RUN   TestMA4484HardOnlyLookup/wide-dispersed.parquet
+    memo_test.go:127: MA4484 key=wide-dispersed.parquet normal=8 hard=0 signed=32 probes=0/0 instrumented=false
+=== RUN   TestMA4484HardOnlyLookup/pa_brotli.parquet
+    memo_test.go:127: MA4484 key=pa_brotli.parquet normal=2 hard=8 signed=40 probes=0/0 instrumented=false
+=== RUN   TestMA4484HardOnlyLookup/pa_lz4_raw.parquet
+    memo_test.go:127: MA4484 key=pa_lz4_raw.parquet normal=2 hard=8 signed=40 probes=0/0 instrumented=false
+--- PASS: TestMA4484HardOnlyLookup (2.98s)
+    --- PASS: TestMA4484HardOnlyLookup/wide-dispersed.parquet (2.82s)
+    --- PASS: TestMA4484HardOnlyLookup/pa_brotli.parquet (0.13s)
+    --- PASS: TestMA4484HardOnlyLookup/pa_lz4_raw.parquet (0.03s)
+=== RUN   TestMA4482MultiGap
+=== RUN   TestMA4482MultiGap/multigap.parquet/0
+    multigap_test.go:135: MA4482 case=multigap.parquet requests=80 components=0 recipe_bytes=25058 recipe_sha=70fa6293d468119d5b05bf1417ed449dadd61bd0f5f796029d57890ac228f8e3 full_source=1541944 tiny_source=1541944 source_calls=160
+--- PASS: TestMA4482MultiGap (1.82s)
+    --- PASS: TestMA4482MultiGap/multigap.parquet/0 (1.82s)
+PASS
+ok  	command-line-arguments	4.806s

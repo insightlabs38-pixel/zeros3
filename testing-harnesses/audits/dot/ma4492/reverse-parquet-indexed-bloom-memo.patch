@@ -1,0 +1,229 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -116355,7 +116355,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "593c95f8a3b60d6f1dafb19cef89bf3a6a2a512df7933a46a6524f70edb56a7f"
++const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
+ 
+ // END rgProducerSource
+ 
+@@ -149326,11 +149326,7 @@
+ 		a, z := max(off, s.Off)-s.Off, min(end, s.Off+s.Total)-s.Off
+ 		hard := (s.Kind == repPQSegData || s.Kind == repPQSegDict) && s.Comp >= repPQcompHard
+ 		admit := hard && memo != nil && (a > 0 || z < s.Total)
+-		var cached []byte
+-		if hard {
+-			cached = memo.get(si, s.Total)
+-		}
+-		if b := cached; b != nil {
++		if b := memo.get(si, s.Total); hard && b != nil {
+ 			if workers > 1 {
+ 				p := &pending{a: a, z: z, b: b, done: make(chan struct{})}
+ 				close(p.done)
+@@ -150260,7 +150256,6 @@
+ 		return nil, repPQSizes{}, st, err
+ 	}
+ 	e := &repPQencoder{f: f, r: r, opt: &opt, st: &st, user: emit, members: map[repPQID]int{}, seen: map[repPQID]bool{}}
+-	e.bloomGaps = repPQIndexBloomGaps(f, spans)
+ 	e.an = repPQNewAnalyzer(r, f, opt.Limits)
+ 	e.an.NoPredict = opt.NoPredict
+ 	e.rec = &repPQRecipe{Size: size, Cols: make([]repPQColRec, len(f.Columns))}
+@@ -150322,18 +150317,17 @@
+ 
+ // Port source: zeros3-z3/parquetz3/encode.go
+ type repPQencoder struct {
+-	f         *repPQFile
+-	r         io.ReaderAt
+-	opt       *repPQOptions
+-	st        *repPQStats
+-	an        *repPQAnalyzer
+-	user      repPQEmit
+-	rec       *repPQRecipe
+-	vs, ls    []*repPQstreamWriter
+-	members   map[repPQID]int
+-	digests   []repPQID
+-	seen      map[repPQID]bool
+-	bloomGaps map[int64]repPQBloomGap
++	f       *repPQFile
++	r       io.ReaderAt
++	opt     *repPQOptions
++	st      *repPQStats
++	an      *repPQAnalyzer
++	user    repPQEmit
++	rec     *repPQRecipe
++	vs, ls  []*repPQstreamWriter
++	members map[repPQID]int
++	digests []repPQID
++	seen    map[repPQID]bool
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/encode.go
+@@ -150391,21 +150385,6 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	if repPQBloomGapEligible(s) {
+-		// Use the existing independently authenticated frame-component
+-		// representation. Preserve offsets, framing bytes and decode format.
+-		if cuts := e.repPQBloomCutsFor(s); len(cuts) > 2 {
+-			for j := 1; j < len(cuts); j++ {
+-				p := b[cuts[j-1]:cuts[j]]
+-				m, err := e.component("frame", p)
+-				if err != nil {
+-					return err
+-				}
+-				e.rec.Segs = append(e.rec.Segs, repPQSeg{Kind: repPQSegFrameComp, Member: m, Len: int64(len(p))})
+-			}
+-			return nil
+-		}
+-	}
+ 	if int64(len(b)) <= int64(e.opt.FrameInline) {
+ 		e.rec.Segs = append(e.rec.Segs, repPQSeg{Kind: repPQSegFrame, Frame: b})
+ 		return nil
+@@ -150418,144 +150397,6 @@
+ 	return nil
+ }
+ 
+-func repPQBloomGapEligible(s repPQSpan) bool {
+-	return s.Kind == repPQSpanGap && s.Len > 64<<10 && s.Len <= 2<<20
+-}
+-
+-type repPQBloomGap struct {
+-	regions  [][2]int64
+-	overfull bool
+-}
+-
+-// repPQIndexBloomGaps routes each validated Bloom interval to its containing
+-// eligible gap. Gaps from Spans are ordered and disjoint. A single eligible
+-// gap uses the existing linear scan without building an extra index.
+-func repPQIndexBloomGaps(f *repPQFile, spans []repPQSpan) map[int64]repPQBloomGap {
+-	var first repPQSpan
+-	var gaps []repPQSpan
+-	for _, s := range spans {
+-		if !repPQBloomGapEligible(s) {
+-			continue
+-		}
+-		if first.Len == 0 {
+-			first = s
+-			continue
+-		}
+-		if len(gaps) == 0 {
+-			gaps = append(gaps, first)
+-		}
+-		gaps = append(gaps, s)
+-	}
+-	if len(gaps) == 0 {
+-		return nil
+-	}
+-	m := make(map[int64]repPQBloomGap)
+-	for _, rg := range f.RowGroups {
+-		for _, ch := range rg.Chunks {
+-			o, n := ch.Bloom[0], ch.Bloom[1]
+-			if n <= 0 {
+-				continue
+-			}
+-			j := sort.Search(len(gaps), func(j int) bool { return gaps[j].Off+gaps[j].Len > o })
+-			if j == len(gaps) {
+-				continue
+-			}
+-			g := gaps[j]
+-			d := o - g.Off
+-			if o < g.Off || n > g.Len-d {
+-				continue
+-			}
+-			v := m[g.Off]
+-			if v.overfull {
+-				continue
+-			}
+-			if len(v.regions) == 128 {
+-				v.regions = nil
+-				v.overfull = true
+-			} else {
+-				v.regions = append(v.regions, [2]int64{d, d + n})
+-			}
+-			m[g.Off] = v
+-		}
+-	}
+-	return m
+-}
+-
+-func (e *repPQencoder) repPQBloomCutsFor(s repPQSpan) []int64 {
+-	if e.bloomGaps != nil {
+-		v := e.bloomGaps[s.Off]
+-		if v.overfull {
+-			return nil
+-		}
+-		return repPQBloomCuts(s, v.regions)
+-	}
+-	return e.repPQBloomGapCuts(s)
+-}
+-
+-func (e *repPQencoder) repPQBloomGapCuts(s repPQSpan) []int64 {
+-	var regions [][2]int64
+-	end := s.Off + s.Len
+-	for _, rg := range e.f.RowGroups {
+-		for _, ch := range rg.Chunks {
+-			o, n := ch.Bloom[0], ch.Bloom[1]
+-			if n > 0 && o >= s.Off && o < end && n <= end-o {
+-				regions = append(regions, [2]int64{o - s.Off, o - s.Off + n})
+-				if len(regions) > 128 {
+-					return nil
+-				}
+-			}
+-		}
+-	}
+-	return repPQBloomCuts(s, regions)
+-}
+-
+-func repPQBloomCuts(s repPQSpan, regions [][2]int64) []int64 {
+-	// Only enable for a genuinely metadata-heavy gap with at least two
+-	// complete, disjoint validated Bloom byte ranges.
+-
+-	if len(regions) < 2 {
+-		return nil
+-	}
+-	slices.SortFunc(regions, func(x, y [2]int64) int { return cmp.Or(cmp.Compare(x[0], y[0]), cmp.Compare(x[1], y[1])) })
+-	compact := make([][2]int64, 0, len(regions))
+-	for _, r := range regions {
+-		if len(compact) > 0 {
+-			last := compact[len(compact)-1]
+-			if last == r {
+-				continue
+-			}
+-			if r[0] < last[1] {
+-				return nil
+-			}
+-		}
+-		compact = append(compact, r)
+-	}
+-	if len(compact) < 2 {
+-		return nil
+-	}
+-	var bloomBytes int64
+-	for _, r := range compact {
+-		bloomBytes += r[1] - r[0]
+-	}
+-	if bloomBytes < s.Len*3/4 {
+-		return nil
+-	}
+-	cut := []int64{0}
+-	for _, r := range compact {
+-		if r[0] > cut[len(cut)-1] {
+-			cut = append(cut, r[0])
+-		}
+-		cut = append(cut, r[1])
+-	}
+-	if cut[len(cut)-1] != s.Len {
+-		cut = append(cut, s.Len)
+-	}
+-	if len(cut) > 128 {
+-		return nil
+-	}
+-	return cut
+-}
+-
+ // Port source: zeros3-z3/parquetz3/encode.go
+ func (e *repPQencoder) streams(ci int) error {
+ 	if e.vs[ci] != nil {
