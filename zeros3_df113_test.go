@@ -2,11 +2,15 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"fmt"
+	"io"
+	"maps"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"slices"
+	"sync"
 	"testing"
 )
 
@@ -230,6 +234,90 @@ func TestDF113Store(t *testing.T) {
 			}
 		}
 	}
+	// concurrent ranged reads under a read cache far smaller than one recipe: entries are evicted while in use
+	mans := map[string]manifestV1{}
+	for k := range l.want {
+		mans[k] = l.man(k)
+	}
+	l.s.rep.rc.Store(newRepReadCache(64 << 10))
+	var wg sync.WaitGroup
+	errs := make(chan string, 8)
+	for g := range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			r := rand.New(rand.NewPCG(uint64(g), 113))
+			keys := slices.Sorted(maps.Keys(l.want))
+			read := func(k string, rng byteRange) ([]byte, error) {
+				rd := l.s.openObjectReader(mans[k], rng)
+				defer rd.close()
+				var out []byte
+				for {
+					b, err := rd.next()
+					if err == io.EOF {
+						return out, nil
+					}
+					if err != nil {
+						return nil, err
+					}
+					out = append(out, b...)
+				}
+			}
+			for range 30 {
+				k := keys[r.IntN(len(keys))]
+				want := l.want[k]
+				a := int64(r.IntN(len(want)))
+				n := min(int64(1+r.IntN(70000)), int64(len(want))-a)
+				got, err := read(k, byteRange{a, a + n - 1})
+				if err != nil || !bytes.Equal(got, want[a:a+n]) {
+					errs <- fmt.Sprintf("%s %d+%d: %v", k, a, n, err)
+					return
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	close(errs)
+	for e := range errs {
+		t.Fatal("concurrent read:", e)
+	}
+	l.s.rep.rc.Store(nil)
+	// transfer: a closure exports natively to a peer with pqext and is refused for one without it; the importing
+	// store reads the object exactly and passes deep verify
+	key := "pa_nest_v2.parquet"
+	sum := sha256.Sum256(l.want[key])
+	var wire bytes.Buffer
+	mustOK(t, l.s.ExportAuthorityClosureFor(sum, l.s.AuthorityCaps(), nil, &wire))
+	noExt := l.s.AuthorityCaps()
+	noExt.Features = slices.DeleteFunc(slices.Clone(noExt.Features), func(f string) bool { return f == parquetExtFeature })
+	if err := l.s.ExportAuthorityClosureFor(sum, noExt, nil, io.Discard); err == nil {
+		t.Fatal("a pqext closure exported to a peer without the feature")
+	}
+	dst := newAuthLab(t)
+	mustOK(t, dst.s.ImportAuthorityClosure(bytes.NewReader(wire.Bytes())))
+	if !slices.Contains(dst.s.formatSnapshot().Features, parquetExtFeature) {
+		t.Fatal("the importing store did not raise pqext")
+	}
+	dst.put(key, l.want[key])
+	dst.exact("imported")
+	dst.verifyOK("imported")
+	dst.close()
+	// replan with the archive optimizer, delete and retire: the survivors stay exact and verify
+	arc := OptimizePolicy{AuthPolicy: AuthPolicy{AllowRep: true, AllowDelta: true, MaxDepth: 2, Order: "oldest", Apply: true}, Profile: "archive"}
+	if rep := l.optimize(arc); rep.Failed != 0 {
+		t.Fatalf("replan: %d failed", rep.Failed)
+	}
+	l.exact("replanned")
+	for _, k := range []string{"pa_frag_v1.parquet", "pa_zstd_v2.parquet"} {
+		mustOK(t, l.s.DeleteObject("b", k))
+		delete(l.want, k)
+	}
+	l.reclaim()
+	l.exact("deleted")
+	l.verifyOK("deleted")
+	l.close()
+	l.open()
+	l.exact("reopened after delete")
 	if x := (storeFormat{Features: []string{parquetExtFeature}}).unknownFeature(); x != "" {
 		t.Fatalf("this build refuses its own feature %q", x)
 	}
