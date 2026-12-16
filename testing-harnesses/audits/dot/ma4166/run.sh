@@ -20,6 +20,7 @@ test "$(cat ma4148/run.exit)" = 0
 python3 ma4148/generate.py ma3984/upstream/zeros3.go ma4166/tmp/depth.go
 python3 ma4166/generate.py ma4166/tmp/depth.go ma4166/src/zeros3.go
 python3 ma4148/probe.py ma4118/ma4118_test.go ma4166/tmp/typed.go
+gofmt -w ma4166/tmp/typed.go
 python3 ma4166/probe.py ma4166/tmp/typed.go ma4166/src/audit_history_prune_typed_test.go
 python3 ma4106/acquire.py >&2
 test "$(cat ma4118/run.exit)" = 0
