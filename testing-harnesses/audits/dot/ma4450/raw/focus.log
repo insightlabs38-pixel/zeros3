@@ -1,0 +1,22 @@
+=== RUN   TestMA4450ParquetActualRetention
+=== RUN   TestMA4450ParquetActualRetention/localized/append-tail
+    shape_test.go:141: MA4450 fs=0xef53 changed=1 supplied=8725 base=1367150/1392640 retained=1376571/1404928 after_prune_gc=1376571/1404928
+=== RUN   TestMA4450ParquetActualRetention/localized/rank-recluster
+    shape_test.go:141: MA4450 fs=0xef53 changed=4 supplied=1363358 base=1367150/1392640 retained=2581167/2613248 after_prune_gc=2581548/2613248
+=== RUN   TestMA4450ParquetActualRetention/localized/fixed-prefix
+    shape_test.go:141: MA4450 fs=0xef53 changed=1 supplied=373061 base=1355408/1380352 retained=1729909/1757184 after_prune_gc=1730032/1757184
+=== RUN   TestMA4450ParquetActualRetention/spread/append-tail
+    shape_test.go:141: MA4450 fs=0xef53 changed=1 supplied=8736 base=1367150/1392640 retained=1376582/1404928 after_prune_gc=1376582/1404928
+=== RUN   TestMA4450ParquetActualRetention/spread/rank-recluster
+    shape_test.go:141: MA4450 fs=0xef53 changed=4 supplied=1363377 base=1367150/1392640 retained=2736047/2764800 after_prune_gc=1375008/1400832
+=== RUN   TestMA4450ParquetActualRetention/spread/fixed-prefix
+    shape_test.go:141: MA4450 fs=0xef53 changed=4 supplied=1352492 base=1355408/1380352 retained=2713524/2740224 after_prune_gc=1364227/1388544
+--- PASS: TestMA4450ParquetActualRetention (0.90s)
+    --- PASS: TestMA4450ParquetActualRetention/localized/append-tail (0.07s)
+    --- PASS: TestMA4450ParquetActualRetention/localized/rank-recluster (0.08s)
+    --- PASS: TestMA4450ParquetActualRetention/localized/fixed-prefix (0.47s)
+    --- PASS: TestMA4450ParquetActualRetention/spread/append-tail (0.08s)
+    --- PASS: TestMA4450ParquetActualRetention/spread/rank-recluster (0.10s)
+    --- PASS: TestMA4450ParquetActualRetention/spread/fixed-prefix (0.09s)
+PASS
+ok  	command-line-arguments	0.916s
