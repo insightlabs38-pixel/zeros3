@@ -1,0 +1,12 @@
+=== RUN   TestMA4456TargetedLocalizedRepack
+=== RUN   TestMA4456TargetedLocalizedRepack/localized/rank-recluster
+    shape_test.go:149: MA4456 repack threshold=90 bytes=1374861/1400832 rewritten=1 wrote=154733 reclaimed=1206687
+    shape_test.go:159: MA4456 fs=0xef53 changed=4 supplied=1363358 base=1367150/1392640 retained=2581167/2609152 after_prune_gc=2581548/2609152
+=== RUN   TestMA4456TargetedLocalizedRepack/localized/fixed-prefix
+    shape_test.go:149: MA4456 repack threshold=90 bytes=1358104/1384448 rewritten=1 wrote=977752 reclaimed=371926
+    shape_test.go:159: MA4456 fs=0xef53 changed=1 supplied=373061 base=1355406/1380352 retained=1729907/1757184 after_prune_gc=1730030/1757184
+--- PASS: TestMA4456TargetedLocalizedRepack (0.54s)
+    --- PASS: TestMA4456TargetedLocalizedRepack/localized/rank-recluster (0.25s)
+    --- PASS: TestMA4456TargetedLocalizedRepack/localized/fixed-prefix (0.28s)
+PASS
+ok  	command-line-arguments	1.559s
