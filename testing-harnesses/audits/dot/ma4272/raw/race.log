@@ -1,0 +1,49 @@
+=== RUN   TestMA4272ErrorParity
+=== RUN   TestMA4272ErrorParity/good
+=== RUN   TestMA4272ErrorParity/unlisted
+=== RUN   TestMA4272ErrorParity/mismatch
+=== RUN   TestMA4272ErrorParity/cap
+=== RUN   TestMA4272ErrorParity/short
+=== RUN   TestMA4272ErrorParity/digest
+=== RUN   TestMA4272ErrorParity/neg
+=== RUN   TestMA4272ErrorParity/oversize
+=== RUN   TestMA4272ErrorParity/size-error
+--- PASS: TestMA4272ErrorParity (0.00s)
+    --- PASS: TestMA4272ErrorParity/good (0.00s)
+    --- PASS: TestMA4272ErrorParity/unlisted (0.00s)
+    --- PASS: TestMA4272ErrorParity/mismatch (0.00s)
+    --- PASS: TestMA4272ErrorParity/cap (0.00s)
+    --- PASS: TestMA4272ErrorParity/short (0.00s)
+    --- PASS: TestMA4272ErrorParity/digest (0.00s)
+    --- PASS: TestMA4272ErrorParity/neg (0.00s)
+    --- PASS: TestMA4272ErrorParity/oversize (0.00s)
+    --- PASS: TestMA4272ErrorParity/size-error (0.00s)
+=== RUN   TestMA4272NativeTrace
+=== RUN   TestMA4272NativeTrace/pa_brotli.parquet
+    zeros3_ma4272_structured_test.go:204: MA4272 exact fixture=pa_brotli.parquet kind=10 size_stock=336 size_candidate=168 reads_each=168
+=== RUN   TestMA4272NativeTrace/pa_lz4_raw.parquet
+    zeros3_ma4272_structured_test.go:204: MA4272 exact fixture=pa_lz4_raw.parquet kind=10 size_stock=336 size_candidate=168 reads_each=168
+=== RUN   TestMA4272NativeTrace/rocksdb_lz4_small.sst
+    zeros3_ma4272_structured_test.go:204: MA4272 exact fixture=rocksdb_lz4_small.sst kind=9 size_stock=42 size_candidate=21 reads_each=21
+=== RUN   TestMA4272NativeTrace/rocksdb-zstd.sst
+    zeros3_ma4272_structured_test.go:204: MA4272 exact fixture=rocksdb-zstd.sst kind=9 size_stock=30 size_candidate=15 reads_each=15
+=== RUN   TestMA4272NativeTrace/pebble-v7.sst
+=== RUN   TestMA4272NativeTrace/pa_gzip.parquet
+=== RUN   TestMA4272NativeTrace/pa_nested.parquet
+    zeros3_ma4272_structured_test.go:204: MA4272 exact fixture=pa_nested.parquet kind=10 size_stock=34 size_candidate=17 reads_each=17
+--- PASS: TestMA4272NativeTrace (3.53s)
+    --- PASS: TestMA4272NativeTrace/pa_brotli.parquet (2.81s)
+    --- PASS: TestMA4272NativeTrace/pa_lz4_raw.parquet (0.21s)
+    --- PASS: TestMA4272NativeTrace/rocksdb_lz4_small.sst (0.09s)
+    --- PASS: TestMA4272NativeTrace/rocksdb-zstd.sst (0.38s)
+    --- PASS: TestMA4272NativeTrace/pebble-v7.sst (0.01s)
+    --- PASS: TestMA4272NativeTrace/pa_gzip.parquet (0.01s)
+    --- PASS: TestMA4272NativeTrace/pa_nested.parquet (0.03s)
+=== RUN   TestMA4272NativePhysical
+    zeros3_ma4272_structured_test.go:280: MA4272 physical placement=loose round=0 arm=0 stat=256 reads=128 ns=7520667 alloc=960216
+    zeros3_ma4272_structured_test.go:280: MA4272 physical placement=loose round=0 arm=1 stat=128 reads=128 ns=4121389 alloc=896728
+    zeros3_ma4272_structured_test.go:280: MA4272 physical placement=sealed round=0 arm=0 stat=256 reads=128 ns=2424639 alloc=1029304
+    zeros3_ma4272_structured_test.go:280: MA4272 physical placement=sealed round=0 arm=1 stat=128 reads=128 ns=2638281 alloc=1028368
+--- PASS: TestMA4272NativePhysical (0.07s)
+PASS
+ok  	zeros3	4.629s

@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135,18 +135,18 @@
+ //    74518    Portable snapshot bundles (`zeros3 bundle`)
+ //    76340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96737    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108994    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116650    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117736    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   119048    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   120280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121732    Verified decoded-window cache (B9)
+-//   124018    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   125310    Windowed and estimated similarity deltas (extracted dcore)
+-//   127569    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135696    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141968    CLI dispatch, HTTP server/startup, and main
++//    96727    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108984    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116640    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117726    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   119038    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   120270    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121722    Verified decoded-window cache (B9)
++//   124008    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   125300    Windowed and estimated similarity deltas (extracted dcore)
++//   127559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141958    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -77677,12 +77677,6 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return repReadObjectSized(src, id, declared, max, size)
+-}
+-
+-// repReadObjectSized accepts the size from the immediately preceding stat;
+-// the CAS identity and all length and digest checks are unchanged.
+-func repReadObjectSized(src repSource, id [32]byte, declared, max, size int64) ([]byte, error) {
+ 	if size < 0 || (declared >= 0 && size != declared) {
+ 		return nil, fmt.Errorf("%w: %x is %d bytes, recipe says %d", errRepMismatch, id[:6], size, declared)
+ 	}
+@@ -78398,10 +78392,6 @@
+ // bytes. The length is checked against the recipe when the representation
+ // lists the component, the cap is Limits.MaxWhole, and the bytes are hashed.
+ func (c *repCall) get(id [32]byte) ([]byte, error) {
+-	return repReadObject(c.env.Src, id, c.declaredSize(id), c.env.Limits.norm().MaxWhole)
+-}
+-
+-func (c *repCall) declaredSize(id [32]byte) int64 {
+ 	if c.declared == nil {
+ 		c.declared = make(map[[32]byte]int64, len(c.Rep.Members))
+ 		for i := range c.Rep.Members {
+@@ -78414,7 +78404,7 @@
+ 	if s, ok := c.declared[id]; ok {
+ 		decl = s
+ 	}
+-	return decl
++	return repReadObject(c.env.Src, id, decl, c.env.Limits.norm().MaxWhole)
+ }
+ 
+ // getExact is get for a component the representation does not list as a
+@@ -114971,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "73e828aac203a6faed9a32f732b323c5d430692cd558e3481cb887a69e031086"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 
+@@ -152152,7 +152142,7 @@
+ 	if n < 0 || n > 32<<20 {
+ 		return nil, errRepLimit
+ 	}
+-	return repReadObjectSized(c.env.Src, id, c.declaredSize(id), c.env.Limits.norm().MaxWhole, n)
++	return c.get(id)
+ }
+ 
+ // The lab Bundle's whole-corpus byte retention is replaced by immediate CAS writes.
