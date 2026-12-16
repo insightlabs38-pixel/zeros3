@@ -1,0 +1,12 @@
+=== RUN   TestSQLite4368
+    shape_test.go:52: scoped SQLite bytes=8 off=0 arm=0 alloc=944640 calls=96
+    shape_test.go:52: scoped SQLite bytes=8 off=0 arm=1 alloc=654336 calls=96
+    shape_test.go:52: scoped SQLite bytes=19 off=4097 arm=0 alloc=944640 calls=96
+    shape_test.go:52: scoped SQLite bytes=19 off=4097 arm=1 alloc=654336 calls=96
+    shape_test.go:52: scoped SQLite bytes=12 off=262142 arm=0 alloc=2262528 calls=96
+    shape_test.go:52: scoped SQLite bytes=12 off=262142 arm=1 alloc=1681920 calls=96
+    shape_test.go:52: scoped SQLite bytes=40960 off=524688 arm=0 alloc=8114816 calls=96
+    shape_test.go:52: scoped SQLite bytes=40960 off=524688 arm=1 alloc=7875072 calls=96
+--- PASS: TestSQLite4368 (0.10s)
+PASS
+ok  	command-line-arguments	1.125s

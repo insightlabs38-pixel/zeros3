@@ -1,6 +1,6 @@
 from pathlib import Path
-import sys
-a,b=map(Path,sys.argv[1:]);s=a.read_text()
+import sys,subprocess
+a,b=map(Path,sys.argv[1:]);s=subprocess.run(["gofmt"],input=a.read_text(),text=True,capture_output=True,check=True).stdout
 s=s.replace('func TestSQLite4372SingleCold','func TestSQLite4376CPU')
 s=s.replace('"runtime"','"runtime"\n "syscall"\n "time"')
 x='for arm := 0; arm < 2; arm++ {';assert s.count(x)==1

@@ -1,0 +1,23 @@
+
+func TestSQLite4380ScopedNodeMatrix(t *testing.T) {
+ raw,e:=os.ReadFile(os.Getenv("MA4364_DB"))
+ if e!=nil{t.Fatal(e)}
+ m:=map[[32]byte][]byte{}
+ _,nodes,e:=sqliteEncode(bytes.NewReader(raw),int64(len(raw)),func(id [32]byte,v []byte,n bool)error{if n{m[id]=bytes.Clone(v)};return nil})
+ if e!=nil{t.Fatal(e)}
+ cases:=0
+ for k,id:=range nodes{
+  n:=min(sqliteFanout,len(raw)/4096-k*sqliteFanout)
+  full,err:=parseSQLiteNode(m[id],int64(n));if err!=nil{t.Fatal(err)}
+  for lo:=0;lo<n;lo++{
+   for hi:=lo+1;hi<=n;hi++{
+    got,e:=parseSQLiteScopedNode(m[id],int64(n),int64(lo),int64(hi))
+    if e!=nil||len(got)!=hi-lo{t.Fatal("bad selected geometry",lo,hi,e)}
+    for j,v:=range got{if v!=full[lo+j]{t.Fatal("different checked node entry",lo,hi,j)}}
+    cases++
+   }
+  }
+ }
+ if cases<1000{t.Fatal("range matrix collapsed",cases)}
+ t.Logf("MA4380 exact node entry windows=%d",cases)
+}
