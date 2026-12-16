@@ -22,6 +22,10 @@ are in the audit folder on audit/dot, not in the upstream engine.
 | Delta frame construction | [MA4054](ma4054/RESULTS.md), 1.010 → 0.904 GB allocated for one tensor dry run, mixed holdout flat | Keep only evidence-backed sizing after separate attribution; do not infer wall latency |
 | Actual checkpoint trajectories | [LR970](lr970/RESULTS.md), 27 public slices and exact coded bytes | Exponent grouping erased at 4 KiB; cold modeled anchors defeat the warm saving; [native control](ma4076/PLAN.md) pending |
 
+| Model encode/decode scratch | [Writer](ma4086/RESULTS.md) and [range](ma4088/RESULTS.md) save allocations in exact direct tests, same source geometry | Independent [signed writer](ma4114/PLAN.md) and [signed range](ma4116/PLAN.md) qualifiers staged; no additive or resident-memory claim |
+| Preferred model base depth | [MA4090](ma4090/RESULTS.md) cuts retained ext4 blocks 17–22% after retirement in three true-slice families | [Larger interleaved retirement](ma4118/PLAN.md) separates shallow preference from a hard cap; no global-default claim |
+| Structured recipe range preparation | [MA4110](ma4110/PLAN.md) isolates duplicate Parquet/SST parsing and buffer growth on seven verified fixtures | Read-only baseline investigation, not a wire or index change |
+
 Each patch applies to its named pristine owner. Do not stack
 producer stamps. Read the paired controls, patch inverse and
 receipt before porting. Other audit patches are not implicitly
