@@ -1,0 +1,121 @@
+=== RUN   TestMA4168ModelRecipeRange
+=== RUN   TestMA4168ModelRecipeRange/bert
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=0 mode=0 calls=16 alloc=5568160 malloc=6617 ns=5158273
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=0 mode=1 calls=16 alloc=4894752 malloc=4457 ns=4419968
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=0 mode=2 calls=16 alloc=5071216 malloc=4465 ns=4187959
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=1 mode=1 calls=16 alloc=4890952 malloc=4433 ns=3546411
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=1 mode=2 calls=16 alloc=4797552 malloc=4458 ns=3836733
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=1 mode=0 calls=16 alloc=5092680 malloc=6227 ns=3652606
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=2 mode=2 calls=16 alloc=5342928 malloc=4465 ns=4482773
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=2 mode=0 calls=16 alloc=5092928 malloc=6235 ns=4076571
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=2 mode=1 calls=16 alloc=4898744 malloc=4452 ns=4374671
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=3 mode=0 calls=16 alloc=5092816 malloc=6233 ns=3665439
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=3 mode=1 calls=16 alloc=4894512 malloc=4443 ns=3774154
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=3 mode=2 calls=16 alloc=4797552 malloc=4458 ns=4411671
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=4 mode=1 calls=16 alloc=4892688 malloc=4446 ns=3988974
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=4 mode=2 calls=16 alloc=4863456 malloc=4464 ns=4109885
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=4 mode=0 calls=16 alloc=5366488 malloc=6245 ns=5078563
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=5 mode=2 calls=16 alloc=5073344 malloc=4472 ns=4253708
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=5 mode=0 calls=16 alloc=5363592 malloc=6237 ns=5005973
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=small round=5 mode=1 calls=16 alloc=5437488 malloc=4449 ns=3484308
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=0 mode=0 calls=1 alloc=1552176 malloc=1651 ns=2355714
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=0 mode=1 calls=1 alloc=1521920 malloc=1331 ns=1018688
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=0 mode=2 calls=1 alloc=1522344 malloc=1334 ns=1403297
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=1 mode=1 calls=1 alloc=1827672 malloc=1339 ns=1076865
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=1 mode=2 calls=1 alloc=1554992 malloc=1334 ns=1593820
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=1 mode=0 calls=1 alloc=1573360 malloc=1542 ns=1799289
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=2 mode=2 calls=1 alloc=1521920 malloc=1331 ns=975692
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=2 mode=0 calls=1 alloc=1540592 malloc=1541 ns=2089428
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=2 mode=1 calls=1 alloc=1521968 malloc=1332 ns=681749
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=3 mode=0 calls=1 alloc=1813568 malloc=1546 ns=1383618
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=3 mode=1 calls=1 alloc=1523000 malloc=1338 ns=955632
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=3 mode=2 calls=1 alloc=1554688 malloc=1332 ns=1065247
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=4 mode=1 calls=1 alloc=1555192 malloc=1336 ns=1307999
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=4 mode=2 calls=1 alloc=1523000 malloc=1338 ns=809216
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=4 mode=0 calls=1 alloc=1843192 malloc=1539 ns=1350834
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=5 mode=2 calls=1 alloc=1557304 malloc=1338 ns=1275344
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=5 mode=0 calls=1 alloc=1540552 malloc=1542 ns=606194
+    audit_history_prune_typed_test.go:143: MA4168 signed family=bert work=wide round=5 mode=1 calls=1 alloc=1522424 malloc=1335 ns=1156425
+    audit_history_prune_typed_test.go:147: MA4168 exact: family=bert ops=102 names=100 ranges=19 touch_calls=326
+=== RUN   TestMA4168ModelRecipeRange/llama
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=0 mode=0 calls=15 alloc=5568840 malloc=6283 ns=3639246
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=0 mode=1 calls=15 alloc=5117512 malloc=5454 ns=4138059
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=0 mode=2 calls=15 alloc=5098832 malloc=5459 ns=3530742
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=1 mode=1 calls=15 alloc=5117224 malloc=5451 ns=3058470
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=1 mode=2 calls=15 alloc=5097808 malloc=5456 ns=3429514
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=1 mode=0 calls=15 alloc=5160920 malloc=5947 ns=3608800
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=2 mode=2 calls=15 alloc=5097856 malloc=5457 ns=2552066
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=2 mode=0 calls=15 alloc=5161160 malloc=5949 ns=3551853
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=2 mode=1 calls=15 alloc=5115520 malloc=5440 ns=2647655
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=3 mode=0 calls=15 alloc=5160824 malloc=5945 ns=3427817
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=3 mode=1 calls=15 alloc=5115520 malloc=5440 ns=3097799
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=3 mode=2 calls=15 alloc=5099464 malloc=5466 ns=2664791
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=4 mode=1 calls=15 alloc=5116048 malloc=5442 ns=3572400
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=4 mode=2 calls=15 alloc=5098304 malloc=5457 ns=3099135
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=4 mode=0 calls=15 alloc=5433272 malloc=5948 ns=3175832
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=5 mode=2 calls=15 alloc=5098272 malloc=5457 ns=2478580
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=5 mode=0 calls=15 alloc=5160824 malloc=5945 ns=2748306
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=small round=5 mode=1 calls=15 alloc=5117512 malloc=5454 ns=3567752
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=0 mode=0 calls=1 alloc=1740080 malloc=394 ns=699105
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=0 mode=1 calls=1 alloc=1737288 malloc=363 ns=792586
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=0 mode=2 calls=1 alloc=1737288 malloc=363 ns=803001
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=1 mode=1 calls=1 alloc=1738368 malloc=370 ns=969423
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=1 mode=2 calls=1 alloc=1737864 malloc=366 ns=624151
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=1 mode=0 calls=1 alloc=1740080 malloc=394 ns=846447
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=2 mode=2 calls=1 alloc=1737288 malloc=363 ns=656470
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=2 mode=0 calls=1 alloc=1741160 malloc=401 ns=873208
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=2 mode=1 calls=1 alloc=1770632 malloc=367 ns=700627
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=3 mode=0 calls=1 alloc=1740080 malloc=394 ns=679065
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=3 mode=1 calls=1 alloc=1770056 malloc=364 ns=834789
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=3 mode=2 calls=1 alloc=1738368 malloc=370 ns=833778
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=4 mode=1 calls=1 alloc=1737864 malloc=366 ns=912687
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=4 mode=2 calls=1 alloc=1737336 malloc=364 ns=733297
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=4 mode=0 calls=1 alloc=1742672 malloc=397 ns=678813
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=5 mode=2 calls=1 alloc=1737288 malloc=363 ns=631573
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=5 mode=0 calls=1 alloc=1741160 malloc=401 ns=955531
+    audit_history_prune_typed_test.go:143: MA4168 signed family=llama work=wide round=5 mode=1 calls=1 alloc=2011320 malloc=372 ns=651282
+    audit_history_prune_typed_test.go:147: MA4168 exact: family=llama ops=25 names=23 ranges=18 touch_calls=127
+=== RUN   TestMA4168ModelRecipeRange/t5
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=0 mode=0 calls=16 alloc=6130424 malloc=8449 ns=4355660
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=0 mode=1 calls=16 alloc=5474768 malloc=6131 ns=4174818
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=0 mode=2 calls=16 alloc=5372088 malloc=6136 ns=3496676
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=1 mode=1 calls=16 alloc=5473416 malloc=6124 ns=2760966
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=1 mode=2 calls=16 alloc=5645120 malloc=6146 ns=3005104
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=1 mode=0 calls=16 alloc=5681112 malloc=8061 ns=2880245
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=2 mode=2 calls=16 alloc=5646096 malloc=6148 ns=3774544
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=2 mode=0 calls=16 alloc=5681608 malloc=8062 ns=2882109
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=2 mode=1 calls=16 alloc=5473144 malloc=6122 ns=2525911
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=3 mode=0 calls=16 alloc=5682784 malloc=8071 ns=3086777
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=3 mode=1 calls=16 alloc=5474656 malloc=6129 ns=3542790
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=3 mode=2 calls=16 alloc=5372088 malloc=6137 ns=3831676
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=4 mode=1 calls=16 alloc=5474848 malloc=6132 ns=3431121
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=4 mode=2 calls=16 alloc=5373128 malloc=6135 ns=3526515
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=4 mode=0 calls=16 alloc=5682768 malloc=8071 ns=3633257
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=5 mode=2 calls=16 alloc=5371000 malloc=6133 ns=2948704
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=5 mode=0 calls=16 alloc=5682768 malloc=8071 ns=3874731
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=small round=5 mode=1 calls=16 alloc=5473096 malloc=6121 ns=3113913
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=0 mode=0 calls=1 alloc=1700368 malloc=514 ns=806498
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=0 mode=1 calls=1 alloc=1688520 malloc=401 ns=908836
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=0 mode=2 calls=1 alloc=1688016 malloc=397 ns=616589
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=1 mode=1 calls=1 alloc=1687440 malloc=394 ns=636241
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=1 mode=2 calls=1 alloc=1687440 malloc=394 ns=665914
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=1 mode=0 calls=1 alloc=1972816 malloc=517 ns=657267
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=2 mode=2 calls=1 alloc=1687440 malloc=394 ns=640481
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=2 mode=0 calls=1 alloc=1701448 malloc=521 ns=880278
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=2 mode=1 calls=1 alloc=1960464 malloc=400 ns=624192
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=3 mode=0 calls=1 alloc=1700368 malloc=514 ns=604813
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=3 mode=1 calls=1 alloc=1687440 malloc=394 ns=647388
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=3 mode=2 calls=1 alloc=1687440 malloc=394 ns=635004
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=4 mode=1 calls=1 alloc=1687440 malloc=394 ns=611938
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=4 mode=2 calls=1 alloc=1688520 malloc=401 ns=734889
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=4 mode=0 calls=1 alloc=1973392 malloc=520 ns=615940
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=5 mode=2 calls=1 alloc=1687440 malloc=394 ns=649685
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=5 mode=0 calls=1 alloc=1700368 malloc=514 ns=625228
+    audit_history_prune_typed_test.go:143: MA4168 signed family=t5 work=wide round=5 mode=1 calls=1 alloc=1687440 malloc=394 ns=620471
+    audit_history_prune_typed_test.go:147: MA4168 exact: family=t5 ops=112 names=110 ranges=19 touch_calls=110
+--- PASS: TestMA4168ModelRecipeRange (0.40s)
+    --- PASS: TestMA4168ModelRecipeRange/bert (0.13s)
+    --- PASS: TestMA4168ModelRecipeRange/llama (0.13s)
+    --- PASS: TestMA4168ModelRecipeRange/t5 (0.14s)
+PASS
+ok  	zeros3	0.413s
