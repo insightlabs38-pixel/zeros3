@@ -1,0 +1,2 @@
+# MA4506: test the missing three-range WaRP-style plan
+Direct follow-up to MA4496 and LR1100, not a repeat of the exact signed range checks. Keep its same byte clock and four workers at higher latency, and add the specific real measured three-range partition missing from the initial experiment. Check signatures, exact returned bytes, and five rotated repetitions with explicit body-byte counts. Distinguish a paced single-server test from the paper's service lanes and commercial S3.
