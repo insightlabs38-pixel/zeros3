@@ -112,9 +112,12 @@ func TestMA4118InterleavedBaseExpiry(t *testing.T) {
 				v = append(v, h...)
 				versions = append(versions, append(v, raw...))
 			}
-			for policy := range 3 {
+			for policy := range 4 {
 				t.Run(fmt.Sprint(policy), func(t *testing.T) {
 					ma4118Policy = policy
+					if policy == 3 {
+						ma4118Policy = 0
+					}
 					d, e := os.MkdirTemp(tmp, "store-")
 					mustOK(t, e)
 					t.Cleanup(func() {
@@ -132,20 +135,28 @@ func TestMA4118InterleavedBaseExpiry(t *testing.T) {
 						t.Fatalf("non-ext fixture %#x", mount.Type)
 					}
 					_, empty, _ := ma4118Footprint(t, d)
-					for i := range 3 {
-						l.put(fmt.Sprintf("stage-%d.safetensors", i), versions[i])
+					three, one := empty, empty
+					tc0, h0 := 0, 0
+					if policy != 3 {
+						for i := range 3 {
+							l.put(fmt.Sprintf("stage-%d.safetensors", i), versions[i])
+						}
+						_, three, _ = ma4118Footprint(t, d)
+						tc0, h0 = ma4118Depth(t, l, "stage-2.safetensors")
+						ma4118Retire(t, l, 0, 1)
+						l.exact("stage 2 with earlier base objects retired")
+						_, one, _ = ma4118Footprint(t, d)
 					}
-					_, three, _ := ma4118Footprint(t, d)
-					tc0, h0 := ma4118Depth(t, l, "stage-2.safetensors")
-					ma4118Retire(t, l, 0, 1)
-					l.exact("stage 2 with earlier base objects retired")
-					_, one, _ := ma4118Footprint(t, d)
 					head := "stage-3.safetensors"
 					l.put(head, versions[3])
 					l.exact("new actual successor after retirement")
 					_, two, _ := ma4118Footprint(t, d)
 					tc1, h1 := ma4118Depth(t, l, head)
-					ma4118Retire(t, l, 2)
+					if policy == 3 {
+						ma4118Retire(t, l)
+					} else {
+						ma4118Retire(t, l, 2)
+					}
 					l.s.SetAuthorityCache(0)
 					l.exact("actual latest checkpoint after pruning last predecessor")
 					tc2, h2 := ma4118Depth(t, l, head)
