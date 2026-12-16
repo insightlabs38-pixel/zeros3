@@ -1,0 +1,178 @@
+=== RUN   TestMA4150ActiveModelRecordWidth
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo/record-16384-recompress-false
+    audit_history_prune_typed_test.go:312: MA4150 physical family=olmo mode=record-16384-recompress-false bytes_blocks_files={"bodies":[9361,12288,1],"journal":[4851,16384,3],"packs":[4215628,4218880,2],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=16384 recompress=false workload=edges requested=32768 stored=656626 logical=655938 chunks=43
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=16384 recompress=false workload=scatter requested=65536 stored=1049600 logical=1048576 chunks=64
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=16384 recompress=false workload=dense requested=2097152 stored=2164800 logical=2162688 chunks=132
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=16384 recompress=false workload=wide requested=2097152 stored=2164800 logical=2162688 chunks=132
+    audit_history_prune_typed_test.go:265: MA4150 records family=olmo mode=record-16384-recompress-false input=4194457 regular=4225408 alloc=4239360 files=6
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=olmo mode=record-16384-recompress-false tensor_refs_raw=256 tensor_refs_compressed=0 repack_selected=0
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo/record-16384-recompress-true
+    audit_history_prune_typed_test.go:312: MA4150 physical family=olmo mode=record-16384-recompress-true bytes_blocks_files={"bodies":[9361,12288,1],"journal":[4851,16384,3],"packs":[3610810,3612672,1],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=16384 recompress=true workload=edges requested=32768 stored=562001 logical=655938 chunks=43
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=16384 recompress=true workload=scatter requested=65536 stored=898180 logical=1048576 chunks=64
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=16384 recompress=true workload=dense requested=2097152 stored=1853406 logical=2162688 chunks=132
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=16384 recompress=true workload=wide requested=2097152 stored=1853402 logical=2162688 chunks=132
+    audit_history_prune_typed_test.go:265: MA4150 records family=olmo mode=record-16384-recompress-true input=4194457 regular=3620590 alloc=3633152 files=5
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=olmo mode=record-16384-recompress-true tensor_refs_raw=192 tensor_refs_compressed=64 repack_selected=2
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo/record-65536-recompress-false
+    audit_history_prune_typed_test.go:312: MA4150 physical family=olmo mode=record-65536-recompress-false bytes_blocks_files={"bodies":[2639,4096,1],"journal":[4851,16384,3],"packs":[4202572,4206592,2],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=65536 recompress=false workload=edges requested=32768 stored=2622706 logical=2622018 chunks=43
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=65536 recompress=false workload=scatter requested=65536 stored=4195328 logical=4194304 chunks=64
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=65536 recompress=false workload=dense requested=2097152 stored=2359872 logical=2359296 chunks=36
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=65536 recompress=false workload=wide requested=2097152 stored=2359872 logical=2359296 chunks=36
+    audit_history_prune_typed_test.go:265: MA4150 records family=olmo mode=record-65536-recompress-false input=4194457 regular=4205630 alloc=4218880 files=6
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=olmo mode=record-65536-recompress-false tensor_refs_raw=64 tensor_refs_compressed=0 repack_selected=0
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo/record-65536-recompress-true
+    audit_history_prune_typed_test.go:312: MA4150 physical family=olmo mode=record-65536-recompress-true bytes_blocks_files={"bodies":[2639,4096,1],"journal":[4851,16384,3],"packs":[3595546,3596288,1],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=65536 recompress=true workload=edges requested=32768 stored=2243054 logical=2622018 chunks=43
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=65536 recompress=true workload=scatter requested=65536 stored=3587882 logical=4194304 chunks=64
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=65536 recompress=true workload=dense requested=2097152 stored=2018873 logical=2359296 chunks=36
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=65536 recompress=true workload=wide requested=2097152 stored=2018793 logical=2359296 chunks=36
+    audit_history_prune_typed_test.go:265: MA4150 records family=olmo mode=record-65536-recompress-true input=4194457 regular=3598604 alloc=3608576 files=5
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=olmo mode=record-65536-recompress-true tensor_refs_raw=48 tensor_refs_compressed=16 repack_selected=2
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo/record-262144-recompress-false
+    audit_history_prune_typed_test.go:312: MA4150 physical family=olmo mode=record-262144-recompress-false bytes_blocks_files={"bodies":[2603,4096,1],"journal":[4851,16384,3],"packs":[4202504,4206592,2],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=262144 recompress=false workload=edges requested=32768 stored=2027948 logical=2027452 chunks=31
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=262144 recompress=false workload=scatter requested=65536 stored=3996840 logical=3995992 chunks=53
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=262144 recompress=false workload=dense requested=2097152 stored=2824151 logical=2823527 chunks=39
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=262144 recompress=false workload=wide requested=2097152 stored=2349450 logical=2348906 chunks=34
+    audit_history_prune_typed_test.go:265: MA4150 records family=olmo mode=record-262144-recompress-false input=4194457 regular=4205526 alloc=4218880 files=6
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=olmo mode=record-262144-recompress-false tensor_refs_raw=63 tensor_refs_compressed=0 repack_selected=0
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo/record-262144-recompress-true
+    audit_history_prune_typed_test.go:312: MA4150 physical family=olmo mode=record-262144-recompress-true bytes_blocks_files={"bodies":[2603,4096,1],"journal":[4851,16384,3],"packs":[3673470,3674112,1],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=262144 recompress=true workload=edges requested=32768 stored=1935533 logical=2027452 chunks=31
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=262144 recompress=true workload=scatter requested=65536 stored=3614332 logical=3995992 chunks=53
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=262144 recompress=true workload=dense requested=2097152 stored=2492021 logical=2823527 chunks=39
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo record=262144 recompress=true workload=wide requested=2097152 stored=2059755 logical=2348906 chunks=34
+    audit_history_prune_typed_test.go:265: MA4150 records family=olmo mode=record-262144-recompress-true input=4194457 regular=3676492 alloc=3686400 files=5
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=olmo mode=record-262144-recompress-true tensor_refs_raw=37 tensor_refs_compressed=26 repack_selected=2
+=== NAME  TestMA4150ActiveModelRecordWidth/olmo
+    audit_history_prune_typed_test.go:270: MA4150 exact: olmo offsets=[0 2097152]
+=== RUN   TestMA4150ActiveModelRecordWidth/pythia
+=== RUN   TestMA4150ActiveModelRecordWidth/pythia/record-16384-recompress-false
+    audit_history_prune_typed_test.go:312: MA4150 physical family=pythia mode=record-16384-recompress-false bytes_blocks_files={"bodies":[9361,12288,1],"journal":[4853,16384,3],"packs":[3178576,3182592,2],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=16384 recompress=false workload=edges requested=32768 stored=656626 logical=655938 chunks=43
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=16384 recompress=false workload=scatter requested=65536 stored=1049600 logical=1048576 chunks=64
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=16384 recompress=false workload=dense requested=2097152 stored=2017200 logical=2015232 chunks=123
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=16384 recompress=false workload=wide requested=2097152 stored=1853200 logical=1851392 chunks=113
+    audit_history_prune_typed_test.go:265: MA4150 records family=pythia mode=record-16384-recompress-false input=4194457 regular=3188358 alloc=3203072 files=6
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=pythia mode=record-16384-recompress-false tensor_refs_raw=256 tensor_refs_compressed=0 repack_selected=0
+=== RUN   TestMA4150ActiveModelRecordWidth/pythia/record-16384-recompress-true
+    audit_history_prune_typed_test.go:312: MA4150 physical family=pythia mode=record-16384-recompress-true bytes_blocks_files={"bodies":[9361,12288,1],"journal":[4853,16384,3],"packs":[1992530,1994752,1],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=16384 recompress=true workload=edges requested=32768 stored=310548 logical=655938 chunks=43
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=16384 recompress=true workload=scatter requested=65536 stored=495857 logical=1048576 chunks=64
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=16384 recompress=true workload=dense requested=2097152 stored=1204609 logical=2015232 chunks=123
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=16384 recompress=true workload=wide requested=2097152 stored=1144355 logical=1851392 chunks=113
+    audit_history_prune_typed_test.go:265: MA4150 records family=pythia mode=record-16384-recompress-true input=4194457 regular=2002312 alloc=2015232 files=5
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=pythia mode=record-16384-recompress-true tensor_refs_raw=64 tensor_refs_compressed=192 repack_selected=2
+=== RUN   TestMA4150ActiveModelRecordWidth/pythia/record-65536-recompress-false
+    audit_history_prune_typed_test.go:312: MA4150 physical family=pythia mode=record-65536-recompress-false bytes_blocks_files={"bodies":[2639,4096,1],"journal":[4853,16384,3],"packs":[3217936,3223552,2],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=65536 recompress=false workload=edges requested=32768 stored=2622706 logical=2622018 chunks=43
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=65536 recompress=false workload=scatter requested=65536 stored=4195328 logical=4194304 chunks=64
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=65536 recompress=false workload=dense requested=2097152 stored=2228768 logical=2228224 chunks=34
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=65536 recompress=false workload=wide requested=2097152 stored=2163216 logical=2162688 chunks=33
+    audit_history_prune_typed_test.go:265: MA4150 records family=pythia mode=record-65536-recompress-false input=4194457 regular=3220996 alloc=3235840 files=6
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=pythia mode=record-65536-recompress-false tensor_refs_raw=64 tensor_refs_compressed=0 repack_selected=0
+=== RUN   TestMA4150ActiveModelRecordWidth/pythia/record-65536-recompress-true
+    audit_history_prune_typed_test.go:312: MA4150 physical family=pythia mode=record-65536-recompress-true bytes_blocks_files={"bodies":[2639,4096,1],"journal":[4853,16384,3],"packs":[1986323,1986560,1],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=65536 recompress=true workload=edges requested=32768 stored=1240832 logical=2622018 chunks=43
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=65536 recompress=true workload=scatter requested=65536 stored=1984138 logical=4194304 chunks=64
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=65536 recompress=true workload=dense requested=2097152 stored=1114871 logical=2228224 chunks=34
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=65536 recompress=true workload=wide requested=2097152 stored=1209697 logical=2162688 chunks=33
+    audit_history_prune_typed_test.go:265: MA4150 records family=pythia mode=record-65536-recompress-true input=4194457 regular=1989383 alloc=1998848 files=5
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=pythia mode=record-65536-recompress-true tensor_refs_raw=16 tensor_refs_compressed=48 repack_selected=2
+=== RUN   TestMA4150ActiveModelRecordWidth/pythia/record-262144-recompress-false
+    audit_history_prune_typed_test.go:312: MA4150 physical family=pythia mode=record-262144-recompress-false bytes_blocks_files={"bodies":[2253,4096,1],"journal":[4853,16384,3],"packs":[4201248,4206592,2],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=262144 recompress=false workload=edges requested=32768 stored=2854213 logical=2853781 chunks=27
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=262144 recompress=false workload=scatter requested=65536 stored=5448242 logical=5447490 chunks=47
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=262144 recompress=false workload=dense requested=2097152 stored=3596645 logical=3595973 chunks=42
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=262144 recompress=false workload=wide requested=2097152 stored=2767042 logical=2766562 chunks=30
+    audit_history_prune_typed_test.go:265: MA4150 records family=pythia mode=record-262144-recompress-false input=4194457 regular=4203922 alloc=4218880 files=6
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=pythia mode=record-262144-recompress-false tensor_refs_raw=53 tensor_refs_compressed=0 repack_selected=0
+=== RUN   TestMA4150ActiveModelRecordWidth/pythia/record-262144-recompress-true
+    audit_history_prune_typed_test.go:312: MA4150 physical family=pythia mode=record-262144-recompress-true bytes_blocks_files={"bodies":[2253,4096,1],"journal":[4853,16384,3],"packs":[2090586,2093056,1],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=262144 recompress=true workload=edges requested=32768 stored=1251295 logical=2853781 chunks=27
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=262144 recompress=true workload=scatter requested=65536 stored=2402582 logical=5447490 chunks=47
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=262144 recompress=true workload=dense requested=2097152 stored=1805470 logical=3595973 chunks=42
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=pythia record=262144 recompress=true workload=wide requested=2097152 stored=1356119 logical=2766562 chunks=30
+    audit_history_prune_typed_test.go:265: MA4150 records family=pythia mode=record-262144-recompress-true input=4194457 regular=2093260 alloc=2105344 files=5
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=pythia mode=record-262144-recompress-true tensor_refs_raw=6 tensor_refs_compressed=47 repack_selected=2
+=== NAME  TestMA4150ActiveModelRecordWidth/pythia
+    audit_history_prune_typed_test.go:270: MA4150 exact: pythia offsets=[0 2097152]
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo-instruct
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo-instruct/record-16384-recompress-false
+    audit_history_prune_typed_test.go:312: MA4150 physical family=olmo-instruct mode=record-16384-recompress-false bytes_blocks_files={"bodies":[9361,12288,1],"journal":[4859,16384,3],"packs":[4215632,4218880,2],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=16384 recompress=false workload=edges requested=32768 stored=394226 logical=393794 chunks=27
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=16384 recompress=false workload=scatter requested=65536 stored=590400 logical=589824 chunks=36
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=16384 recompress=false workload=dense requested=2097152 stored=2132000 logical=2129920 chunks=130
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=16384 recompress=false workload=wide requested=2097152 stored=2132000 logical=2129920 chunks=130
+    audit_history_prune_typed_test.go:265: MA4150 records family=olmo-instruct mode=record-16384-recompress-false input=4194461 regular=4225421 alloc=4239360 files=6
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=olmo-instruct mode=record-16384-recompress-false tensor_refs_raw=256 tensor_refs_compressed=0 repack_selected=0
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo-instruct/record-16384-recompress-true
+    audit_history_prune_typed_test.go:312: MA4150 physical family=olmo-instruct mode=record-16384-recompress-true bytes_blocks_files={"bodies":[9361,12288,1],"journal":[4860,16384,3],"packs":[3007056,3010560,1],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=16384 recompress=true workload=edges requested=32768 stored=281007 logical=393794 chunks=27
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=16384 recompress=true workload=scatter requested=65536 stored=420548 logical=589824 chunks=36
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=16384 recompress=true workload=dense requested=2097152 stored=1518563 logical=2129920 chunks=130
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=16384 recompress=true workload=wide requested=2097152 stored=1518582 logical=2129920 chunks=130
+    audit_history_prune_typed_test.go:265: MA4150 records family=olmo-instruct mode=record-16384-recompress-true input=4194461 regular=3016845 alloc=3031040 files=5
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=olmo-instruct mode=record-16384-recompress-true tensor_refs_raw=128 tensor_refs_compressed=128 repack_selected=2
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo-instruct/record-65536-recompress-false
+    audit_history_prune_typed_test.go:312: MA4150 physical family=olmo-instruct mode=record-65536-recompress-false bytes_blocks_files={"bodies":[2639,4096,1],"journal":[4860,16384,3],"packs":[4202576,4206592,2],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=65536 recompress=false workload=edges requested=32768 stored=1311666 logical=1311298 chunks=23
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=65536 recompress=false workload=scatter requested=65536 stored=2097664 logical=2097152 chunks=32
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=65536 recompress=false workload=dense requested=2097152 stored=2228768 logical=2228224 chunks=34
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=65536 recompress=false workload=wide requested=2097152 stored=2228768 logical=2228224 chunks=34
+    audit_history_prune_typed_test.go:265: MA4150 records family=olmo-instruct mode=record-65536-recompress-false input=4194461 regular=4205643 alloc=4218880 files=6
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=olmo-instruct mode=record-65536-recompress-false tensor_refs_raw=64 tensor_refs_compressed=0 repack_selected=0
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo-instruct/record-65536-recompress-true
+    audit_history_prune_typed_test.go:312: MA4150 physical family=olmo-instruct mode=record-65536-recompress-true bytes_blocks_files={"bodies":[2639,4096,1],"journal":[4860,16384,3],"packs":[2990077,2990080,1],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=65536 recompress=true workload=edges requested=32768 stored=933036 logical=1311298 chunks=23
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=65536 recompress=true workload=scatter requested=65536 stored=1491684 logical=2097152 chunks=32
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=65536 recompress=true workload=dense requested=2097152 stored=1584686 logical=2228224 chunks=34
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=65536 recompress=true workload=wide requested=2097152 stored=1584945 logical=2228224 chunks=34
+    audit_history_prune_typed_test.go:265: MA4150 records family=olmo-instruct mode=record-65536-recompress-true input=4194461 regular=2993144 alloc=3002368 files=5
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=olmo-instruct mode=record-65536-recompress-true tensor_refs_raw=32 tensor_refs_compressed=32 repack_selected=2
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo-instruct/record-262144-recompress-false
+    audit_history_prune_typed_test.go:312: MA4150 physical family=olmo-instruct mode=record-262144-recompress-false bytes_blocks_files={"bodies":[2639,4096,1],"journal":[4860,16384,3],"packs":[4202576,4206592,2],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=262144 recompress=false workload=edges requested=32768 stored=1304067 logical=1303731 chunks=21
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=262144 recompress=false workload=scatter requested=65536 stored=2745408 logical=2744896 chunks=32
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=262144 recompress=false workload=dense requested=2097152 stored=2981572 logical=2980852 chunks=45
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=262144 recompress=false workload=wide requested=2097152 stored=2517711 logical=2517087 chunks=39
+    audit_history_prune_typed_test.go:265: MA4150 records family=olmo-instruct mode=record-262144-recompress-false input=4194461 regular=4205643 alloc=4218880 files=6
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=olmo-instruct mode=record-262144-recompress-false tensor_refs_raw=64 tensor_refs_compressed=0 repack_selected=0
+=== RUN   TestMA4150ActiveModelRecordWidth/olmo-instruct/record-262144-recompress-true
+    audit_history_prune_typed_test.go:312: MA4150 physical family=olmo-instruct mode=record-262144-recompress-true bytes_blocks_files={"bodies":[2639,4096,1],"journal":[4860,16384,3],"packs":[3080019,3080192,1],"root:FORMAT.json":[406,4096,1],"root:LOCK":[0,0,1],"root:segments.lock":[0,0,1],"tiers":[208,8192,2]}
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=262144 recompress=true workload=edges requested=32768 stored=1141786 logical=1303731 chunks=21
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=262144 recompress=true workload=scatter requested=65536 stored=2211785 logical=2744896 chunks=32
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=262144 recompress=true workload=dense requested=2097152 stored=2242995 logical=2980852 chunks=45
+    audit_history_prune_typed_test.go:252: MA4150 ranges family=olmo-instruct record=262144 recompress=true workload=wide requested=2097152 stored=1876070 logical=2517087 chunks=39
+    audit_history_prune_typed_test.go:265: MA4150 records family=olmo-instruct mode=record-262144-recompress-true input=4194461 regular=3083086 alloc=3092480 files=5
+    audit_history_prune_typed_test.go:266: MA4150 codecs family=olmo-instruct mode=record-262144-recompress-true tensor_refs_raw=20 tensor_refs_compressed=44 repack_selected=2
+=== NAME  TestMA4150ActiveModelRecordWidth/olmo-instruct
+    audit_history_prune_typed_test.go:270: MA4150 exact: olmo-instruct offsets=[0 2097152]
+--- PASS: TestMA4150ActiveModelRecordWidth (79.77s)
+    --- PASS: TestMA4150ActiveModelRecordWidth/olmo (22.85s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/olmo/record-16384-recompress-false (3.67s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/olmo/record-16384-recompress-true (4.56s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/olmo/record-65536-recompress-false (2.90s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/olmo/record-65536-recompress-true (4.47s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/olmo/record-262144-recompress-false (2.86s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/olmo/record-262144-recompress-true (4.31s)
+    --- PASS: TestMA4150ActiveModelRecordWidth/pythia (32.24s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/pythia/record-16384-recompress-false (3.91s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/pythia/record-16384-recompress-true (6.11s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/pythia/record-65536-recompress-false (3.65s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/pythia/record-65536-recompress-true (6.91s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/pythia/record-262144-recompress-false (3.98s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/pythia/record-262144-recompress-true (7.54s)
+    --- PASS: TestMA4150ActiveModelRecordWidth/olmo-instruct (24.68s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/olmo-instruct/record-16384-recompress-false (2.79s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/olmo-instruct/record-16384-recompress-true (4.74s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/olmo-instruct/record-65536-recompress-false (3.15s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/olmo-instruct/record-65536-recompress-true (5.45s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/olmo-instruct/record-262144-recompress-false (3.19s)
+        --- PASS: TestMA4150ActiveModelRecordWidth/olmo-instruct/record-262144-recompress-true (5.32s)
+PASS
+ok  	zeros3	80.811s
