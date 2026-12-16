@@ -16,6 +16,7 @@ for f in "$PWD"/ma3984/upstream/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma4266/
 python3 ma4216/generate.py ma3984/upstream/zeros3.go "$tmp/precursor.go" ma4266/src/zeros3_ma4266_serialized_test.go
 sed -i s/ma4216StockRecipe/ma4266SerializedRecipe/ ma4266/src/zeros3_ma4266_serialized_test.go
 python3 ma4244/generate.py "$tmp/precursor.go" "$tmp/padded.go" "$tmp/stock-split.go"
+gofmt -w "$tmp/padded.go"
 python3 ma4266/generate.py "$tmp/padded.go" "$tmp/unstamped.go"
 python3 ma4266/probe.py ma4244/src/audit_history_prune_typed_test.go ma4266/src/audit_history_prune_typed_test.go
 python3 ma4118/helpers.py ma4090/ma4090_test.go ma4266/src/zeros3_ma4266_footprint_test.go
