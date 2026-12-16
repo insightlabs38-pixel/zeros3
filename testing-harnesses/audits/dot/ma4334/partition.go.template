@@ -1,0 +1,64 @@
+package main
+
+import(
+ "fmt"
+ "maps"
+ "math/rand"
+ "net/http/httptest"
+ "reflect"
+ "runtime"
+ "slices"
+ "sync/atomic"
+ "syscall"
+ "testing"
+ "time"
+)
+
+var ma4334Mode atomic.Uint32
+
+func ma4334CPU(t *testing.T)int64{
+ t.Helper();var r syscall.Rusage;mustOK(t,syscall.Getrusage(syscall.RUSAGE_SELF,&r))
+ return r.Utime.Nano()+r.Stime.Nano()
+}
+
+func TestMA4334NativeNamespacePartition(t *testing.T){
+ useProductionLayout(t)
+ defer ma4334Mode.Store(0)
+ src,roots,_:=df99Chains(t,12)
+ var plain,auth,missing []xmlContent
+ for i:=range 768{
+  key:=fmt.Sprintf("bench/plain-%04d",i)
+  _,err:=src.s.PutObject("b",key,[]byte("stable body"),"application/octet-stream",nil);mustOK(t,err)
+  plain=append(plain,xmlContent{Key:key,Size:11,ETag:"nonempty",StorageClass:"STANDARD"})
+ }
+ for _,k:=range slices.Sorted(maps.Keys(roots)){auth=append(auth,xmlContent{Key:k,Size:int64(len(roots[k]))})}
+ for i:=range 32{missing=append(missing,xmlContent{Key:fmt.Sprintf("bench/missing-%04d",i)})}
+ creds:=Credentials{AccessKeyID:defaultAccessKeyID,SecretAccessKey:defaultSecretAccessKey}
+ ts:=httptest.NewServer(NewServer(src.s,creds,defaultRegion));defer ts.Close()
+ cfg:=namespaceReplicateConfig{Source:syncClientConfig{Endpoint:ts.URL,Bucket:"b",Creds:creds,Region:defaultRegion,HTTPClient:ts.Client()}}
+ disco,err:=newSyncSession().discover(cfg.Source);mustOK(t,err)
+ if disco.MaxBatchObjects<1{t.Fatal("native describe unavailable")}
+ rounds:=4;if testRace{rounds=1}
+ for _,panel:=range []struct{name string; rows []xmlContent; p,a int}{
+  {"empty",nil,0,0},{"plain",plain,len(plain),0},{"roots",auth,0,len(auth)},
+  {"mixed",append(append(slices.Clone(plain),missing...),auth...),len(plain),len(auth)+len(missing)},
+ }{
+  panel.rows=slices.Clone(panel.rows)
+  rng:=rand.New(rand.NewSource(4334))
+  rng.Shuffle(len(panel.rows),func(i,j int){panel.rows[i],panel.rows[j]=panel.rows[j],panel.rows[i]})
+  source:=slices.Clone(panel.rows)
+  ma4334Mode.Store(0);wantAuth,wantPlain:=partitionAuthoritySources(cfg,disco,panel.rows)
+  if len(wantPlain)!=panel.p||len(wantAuth)!=panel.a{t.Fatal("unexpected classification",panel.name,len(wantPlain),len(wantAuth))}
+  for i:=range rounds{
+   for j:=range 4{
+    mode:=(i+j)%4;ma4334Mode.Store(uint32(mode))
+    var b,e runtime.MemStats;runtime.ReadMemStats(&b);c,now:=ma4334CPU(t),time.Now()
+    gotA,gotP:=partitionAuthoritySources(cfg,disco,panel.rows)
+    ns,cpu:=time.Since(now).Nanoseconds(),ma4334CPU(t)-c;runtime.ReadMemStats(&e)
+    if !reflect.DeepEqual(gotA,wantAuth)||!reflect.DeepEqual(gotP,wantPlain)||!reflect.DeepEqual(panel.rows,source){t.Fatal("partition order, input or classification changed",panel.name,mode)}
+    t.Logf("MA4334 partition shape=%s round=%d arm=%d cpu_ns=%d wall_ns=%d alloc=%d plain=%d auth=%d",panel.name,i,mode,cpu,ns,e.TotalAlloc-b.TotalAlloc,len(gotP),len(gotA))
+   }
+  }
+ }
+ t.Log("MA4334 exact signed source partition")
+}

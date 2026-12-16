@@ -1,0 +1,51 @@
+package main
+
+import(
+ "fmt"
+ "io"
+ "reflect"
+ "strings"
+ "testing"
+)
+
+func TestMA4332LiteralNamespaceSeek(t *testing.T){
+ useProductionLayout(t)
+ e:=p2New(t)
+ s:=e.s
+ for p,delimiter:=range []string{"/","::","日本"}{
+  for group:=range 64 {
+   for k:=range 3+group%31{
+    _,err:=s.PutObject("b",fmt.Sprintf("matrix-%d/a%03d%s%04d",p,group,delimiter,k),[]byte("same"),"text/plain",nil);mustOK(t,err)
+   }
+   _,err:=s.PutObject("b",fmt.Sprintf("matrix-%d/a%03dza",p,group),[]byte("same"),"text/plain",nil);mustOK(t,err)
+  }
+ }
+ for phase:=range 2{
+  if phase==1 {
+   mustOK(t,s.nsConsolidate(true))
+   for i:=range 25{
+    _,err:=s.PutObject("b",fmt.Sprintf("matrix-0/a%03d/extra",i),[]byte("delta"),"text/plain",nil);mustOK(t,err)
+   }
+  }
+  for p,delimiter:=range []string{"/","::","日本"}{
+   pref:=fmt.Sprintf("matrix-%d/",p)
+   for _,width:=range []int{1,3,9,31,128,512}{
+    token:=""
+    for page:=0;page<150;page++{
+     old,err:=s.ma4332StockList("b",pref,delimiter,token,width);mustOK(t,err)
+     got,err:=s.ListObjectsV2("b",pref,delimiter,token,width);mustOK(t,err)
+     if !reflect.DeepEqual(old,got){t.Fatal("namespace result differs",phase,p,width,page,token)}
+     if !got.truncated{break}
+     if !strings.HasPrefix(got.lastConsumedKey,pref) || got.lastConsumedKey<=token{t.Fatal("nonmonotone cursor")}
+     token=got.lastConsumedKey
+     if page==149{t.Fatal("unexpected runaway")}
+    }
+   }
+  }
+ }
+ // Keep an already-observed storage error visible to the next caller.
+ v:=&nsView[*objectEntry]{base:&nsTableIter{err:io.ErrUnexpectedEOF}}
+ v.seekForwardKeepPage("after")
+ if v.next() || v.err!=io.ErrUnexpectedEOF{t.Fatal("iterator error erased")}
+ t.Log("MA4332 exact namespace pages and preserved iterator error")
+}
