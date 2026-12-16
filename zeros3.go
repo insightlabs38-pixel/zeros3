@@ -103635,6 +103635,7 @@ type authRepCand struct {
 	accepted bool
 	lazy     bool                // built in memory for planning: construct (stage and prove) again before publishing
 	retained map[[32]byte][]byte // verified canonical recipe components from this invocation
+	csegs    []rgSeg             // DF114: nested gzip/zstd spans of a concat's output (read model)
 }
 
 func repKindName(k repKind) string {
@@ -103853,6 +103854,9 @@ func (m *authMigrator) planRepGroupsUnion(kinds map[int]repKind, count map[repKi
 					}
 				}
 				rc = &authRepCand{kind: kind, root: root, chunks: cl.chunks, lazy: mem != nil}
+				if kind == repKindConcat {
+					rc.csegs = m.s.concatCodecSegs(root, mem)
+				}
 				rc2 := *rc
 				if cache != nil {
 					cache.repC[m.order[i].sha] = &rc2
@@ -109304,6 +109308,7 @@ type rgOpt struct {
 	prog        []rgProgOp // DF53: the trial's program (no literal bytes), so apply need not re-match; nil: match
 	zn7         bool       // DF110: a ZN7 container predicted from its bases (apply runs the numeric encoder)
 	pq          bool       // DF113: a Parquet representation (kind 10): a sparse read re-encodes its pages
+	csegs       []rgSeg    // DF114: a concat representation's nested gzip/zstd spans (a read replays those it overlaps)
 }
 
 // rgProgOp is one operation of a delta option's retained program: a copy of n bytes from base slot base at off,
@@ -109511,7 +109516,7 @@ func (g *rgGraph) readTab(e *rgEval, v int32, whole bool) (rgReadCosts, *[16]byt
 		return rgReadCosts{}, nil, false
 	}
 	if g.rtab == nil {
-		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d|%v|%v", g.model, g.block, rgReplayCost, rgSSTMemberWholeUS)), m: map[[16]byte]rgReadCosts{}, used: map[[16]byte]bool{}}
+		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d|%v|%v|csegs", g.model, g.block, rgReplayCost, rgSSTMemberWholeUS)), m: map[[16]byte]rgReadCosts{}, used: map[[16]byte]bool{}}
 		if b := g.pc.get('R', g.rtab.k); b != nil {
 			r := rgPR{b: b}
 			for range r.n(18) {
@@ -110396,6 +110401,9 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t *rgTouch, depth int) {
 	} else if o.pq && !t.whole {
 		c := rgReplayCost[rgReplayParquet]
 		t.replay += c.Fixed + c.Byte*float64(b-a)
+	}
+	if len(o.csegs) > 0 {
+		t.replay += rgCodecSegsUS(o.csegs, a, b, t.whole)
 	}
 	if o.canon && len(o.bases) == 1 {
 		g.canonTouch(e, v, o, a, b, t, depth)
@@ -112992,6 +113000,7 @@ func (g *rgGraph) repOpts(ctx context.Context, m *authMigrator, eligible []int32
 		if rc.kind == repKindSST {
 			o.replay = rgReplaySST // DF112: measured block replay and members
 		}
+		o.csegs = rc.csegs
 		rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormRep, Root: rc.root, Sketch: make([]uint64, 16)}
 		if b, err := rec.marshal(); err == nil {
 			o.meta = g.roundMeta(int64(len(b)))
@@ -125230,6 +125239,67 @@ func (g *rgGraph) spliceTouch(e *rgEval, v int32, o *rgOpt, a, b int64, t *rgTou
 			g.touch(e, o.bases[0], sg.plain+max(0, pa-c.Warm), sg.plain+min(sg.plainLen, pb+64<<10), t, depth+1)
 		}
 	}
+}
+
+// rgCodecSegsUS prices the nested codec replay of a concat read of [a, b) (DF114): a composed range restarts each
+// overlapped gzip/zstd child at its seek index (Fixed plus per output byte); a whole read re-encodes each child
+// whole. Measured composed 4 KiB reads: 3.1 ms (d-gemj), 8.6 ms (h-pb) against 7 ms modeled for one gzip restart.
+func rgCodecSegsUS(segs []rgSeg, a, b int64, whole bool) float64 {
+	var us float64
+	k, _ := slices.BinarySearchFunc(segs, a, func(s rgSeg, x int64) int { return cmp.Compare(s.out+s.outLen, x+1) })
+	for ; k < len(segs) && segs[k].out < b; k++ {
+		sg := &segs[k]
+		n := float64(min(b, sg.out+sg.outLen) - max(a, sg.out))
+		c := rgReplayCost[sg.codec]
+		if whole {
+			us += c.Whole * n
+		} else {
+			us += c.Fixed + c.Byte*n
+		}
+	}
+	return us
+}
+
+// concatCodecSegs lists, in output order, the gzip and zstd children a concat representation reaches through
+// derived members and nested concats (DF114, for the read model); nil when the root cannot be read or has none.
+func (s *Store) concatCodecSegs(root *repRoot, mem map[[32]byte][]byte) []rgSeg {
+	src := s.newRepSource(root.Descs, nil)
+	src.mem = mem
+	defer src.close()
+	env := &repEnv{Src: src, Limits: repProdLimits}
+	call, err := env.open(root.Rep)
+	if err != nil || call.Rep.Kind != repKindConcat {
+		return nil
+	}
+	var segs []rgSeg
+	var walk func(rep *repObject, depth int, path [][32]byte, base int64) bool
+	walk = func(rep *repObject, depth int, path [][32]byte, base int64) bool {
+		pos := base
+		for i := range rep.Members {
+			m := &rep.Members[i]
+			if m.Role == repDerived {
+				child, err := env.load(m.Child, depth+1, path)
+				if err != nil || len(segs) >= 1<<12 {
+					return false
+				}
+				at := pos + int64(len(m.Frame.Prefix))
+				switch child.Kind {
+				case repKindConcat:
+					if !walk(child, depth+1, append(append([][32]byte(nil), path...), m.Child), at) {
+						return false
+					}
+				case repKindGzip, repKindZstd:
+					segs = append(segs, rgSeg{out: at, outLen: child.Size, codec: rgReplayOf(child.Kind)})
+				}
+			}
+			pos += m.Size
+		}
+		return true
+	}
+	if !walk(call.Rep, call.depth, call.path, 0) {
+		return nil
+	}
+	return segs
 }
 
 // spliceSegs is the read model's view of a splice table.

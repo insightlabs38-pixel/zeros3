@@ -313,7 +313,6 @@ func TestDF14Confirmation(t *testing.T) {
 	t.Setenv("ZEROS3_WINDOW_CACHE_MIB", "0")
 	t.Setenv("ZEROS3_ARCHIVE_BUCKET_REPLAY", "1")
 	t.Setenv("ZEROS3_GZIP_SEQUENTIAL", "1")
-	t.Setenv("ZEROS3_CONCAT_TREE_RANGES", "1")
 	reverse := os.Getenv("ZEROS3_DF14_REVERSE") == "1"
 	families := []string{"caniuse", "hello"}
 	if reverse {

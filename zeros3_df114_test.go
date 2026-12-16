@@ -5,9 +5,11 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"errors"
+	"io"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -282,4 +284,129 @@ func FuzzDF114ConcatRange(f *testing.F) {
 			t.Fatalf("range %d+%d: %v", o, k, err)
 		}
 	})
+}
+
+// TestAuthorityDF114ComposedLifecycle (native authority suite: it forces reps over CDC-held objects): gem-like
+// objects published as concat representations over nested seekable gzip/zstd children serve ranges by composition
+// (no whole rebuild), exactly, through migration, reclaim, reopen, deep verify, native transfer (refused to a peer
+// without the seek feature), deletion of a sibling sharing components, and a replan.
+func TestAuthorityDF114ComposedLifecycle(t *testing.T) {
+	l := newAuthLab(t)
+	for _, inner := range []string{"text.l6.gz", "text.l9.gz", "text.l3.zst"} {
+		l.put("gem-"+inner, df114GemLike(t, inner))
+	}
+	rep := l.migrate(AuthPolicy{AllowRep: true, MinSaving: -100})
+	forms := map[string]int{}
+	for _, p := range rep.Plans {
+		forms[p.Form]++
+	}
+	if forms["rep"] != 3 {
+		t.Fatalf("forced migration forms %v", forms)
+	}
+	nested := 0
+	for k := range l.want {
+		rec, err := l.s.authLoad(sha256.Sum256(l.want[k]))
+		mustOK(t, err)
+		if rec == nil || rec.Form != authFormRep {
+			t.Fatalf("%s: not a representation", k)
+		}
+		if segs := l.s.concatCodecSegs(rec.Root, nil); len(segs) > 0 {
+			nested++
+		}
+	}
+	if nested != 3 {
+		t.Fatalf("%d of 3 representations reach a nested codec child", nested)
+	}
+	if !slices.Contains(l.s.formatSnapshot().Features, authSeekFeature) {
+		t.Fatal("seek feature not raised for nested seek indexes")
+	}
+	ranges := func(stage string) {
+		t.Helper()
+		whole0, range0 := l.s.rep.reads.Load(), l.s.rep.rangeReads.Load()
+		for k, want := range l.want {
+			r := rand.New(rand.NewPCG(114, uint64(len(k))))
+			for range 25 {
+				a := int64(r.IntN(len(want)))
+				n := min(int64(1+r.IntN(9000)), int64(len(want))-a)
+				if got := l.read(k, byteRange{a, a + n - 1}); !bytes.Equal(got, want[a:a+n]) {
+					t.Fatalf("%s: %s %d+%d differs", stage, k, a, n)
+				}
+			}
+		}
+		if w, r := l.s.rep.reads.Load()-whole0, l.s.rep.rangeReads.Load()-range0; w != 0 || r != int64(25*len(l.want)) {
+			t.Fatalf("%s: %d whole reconstructions and %d composed range reads for %d ranges", stage, w, r, 25*len(l.want))
+		}
+	}
+	l.exact("migrated")
+	ranges("migrated")
+	l.reclaim()
+	l.close()
+	l.open()
+	l.exact("reopened")
+	ranges("reopened")
+	l.verifyOK("reopened")
+	// transfer: native to a peer with the seek feature, refused to one without it
+	key := "gem-text.l6.gz"
+	sum := sha256.Sum256(l.want[key])
+	var wire bytes.Buffer
+	mustOK(t, l.s.ExportAuthorityClosureFor(sum, l.s.AuthorityCaps(), nil, &wire))
+	noSeek := l.s.AuthorityCaps()
+	noSeek.Features = slices.DeleteFunc(slices.Clone(noSeek.Features), func(f string) bool { return f == authSeekFeature })
+	if err := l.s.ExportAuthorityClosureFor(sum, noSeek, nil, io.Discard); err == nil {
+		t.Fatal("a nested seek closure exported to a peer without the seek feature")
+	}
+	dst := newAuthLab(t)
+	mustOK(t, dst.s.ImportAuthorityClosure(bytes.NewReader(wire.Bytes())))
+	dst.put(key, l.want[key])
+	dst.exact("imported")
+	if got := dst.read(key, byteRange{2000, 6095}); !bytes.Equal(got, l.want[key][2000:6096]) {
+		t.Fatal("imported range differs")
+	}
+	dst.verifyOK("imported")
+	dst.close()
+	// delete a sibling (shared tar members), reclaim, replan with the default optimizer: survivors stay exact
+	mustOK(t, l.s.DeleteObject("b", "gem-text.l9.gz"))
+	delete(l.want, "gem-text.l9.gz")
+	l.reclaim()
+	l.exact("deleted")
+	ranges("deleted")
+	if rep := l.optimize(defaultServeOptimizePolicy()); rep.Failed != 0 {
+		t.Fatalf("replan: %d failed", rep.Failed)
+	}
+	l.exact("replanned")
+	l.verifyOK("replanned")
+	l.close()
+	l.open()
+	l.exact("reopened after replan")
+}
+
+// TestDF114ConcatReadPrice: the read model sees a concat representation's nested codec children at their output
+// spans: a sparse read over one pays its restart, a read beside it pays nothing, a whole read pays every child
+// whole (before DF114 a concat option replayed nothing in the model while every read rebuilt the object).
+func TestDF114ConcatReadPrice(t *testing.T) {
+	l := newAuthLab(t)
+	data := df114GemLike(t, "text.l6.gz")
+	l.put("gem", data)
+	root, _, err := l.s.repConstructAt(l.man("gem"), nil, nil, 0, true)
+	mustOK(t, err)
+	segs := l.s.concatCodecSegs(root, nil)
+	if len(segs) != 1 || segs[0].codec != rgReplayGzip {
+		t.Fatalf("segments %+v", segs)
+	}
+	sg := segs[0]
+	gz, err := os.ReadFile("testing-harnesses/testdata/b2-seek/text.l6.gz")
+	mustOK(t, err)
+	if sg.outLen != int64(len(gz)) || !bytes.Equal(data[sg.out:sg.out+sg.outLen], gz) {
+		t.Fatalf("segment [%d,+%d) is not the gzip member", sg.out, sg.outLen)
+	}
+	c := rgReplayCost[rgReplayGzip]
+	if us := rgCodecSegsUS(segs, sg.out+100, sg.out+4196, false); us != c.Fixed+c.Byte*4096 {
+		t.Fatalf("sparse price %.0f", us)
+	}
+	if us := rgCodecSegsUS(segs, 0, 512, false); us != 0 {
+		t.Fatalf("a read beside the child is priced %.0f", us)
+	}
+	if us := rgCodecSegsUS(segs, 0, int64(len(data)), true); us != c.Whole*float64(sg.outLen) {
+		t.Fatalf("whole price %.0f", us)
+	}
 }

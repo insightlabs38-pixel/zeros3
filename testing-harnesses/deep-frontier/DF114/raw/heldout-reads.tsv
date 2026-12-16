@@ -1,4 +1,4 @@
-# measured, warm pass, TestF39Read classes (48 r4k, 24 edge, 96 serial 64 KiB, 4 whole); base = pin 748c359b (lab0); cand = lab1 (rounds 1-2), cand2 = final readSeek gate (rounds 7-8); every read byte-exact
+# measured, TestF39Read classes (r4k, edge, serial 64 KiB, whole; n per row), cold and warm passes; base = pin 748c359b (lab0); cand = lab1 composed ranges; cand2 = lab2 final readSeek gate; cand3 = lab3 concat codec-segment pricing (h-pb default replans to pins + delta); pN = pass N over the same store; every read byte-exact
 file	class	pass	n	cpu_s	p50_us	p90_us	alloc
 h-jetty.strong.base.1	edge	cold	n=12	cpu_s=0.892	p50_us=102231	p90_us=118335	alloc=725446912
 h-jetty.strong.base.1	edge	warm	n=12	cpu_s=0.778	p50_us=92102	p90_us=104191	alloc=719735296
@@ -192,3 +192,35 @@ h-pb.strong.cand.2	serial	cold	n=94	cpu_s=2.919	p50_us=27872	p90_us=38243	alloc=
 h-pb.strong.cand.2	serial	warm	n=94	cpu_s=2.800	p50_us=27042	p90_us=35440	alloc=445158928
 h-pb.strong.cand.2	whole	cold	n=4	cpu_s=1.263	p50_us=107872	p90_us=107905	alloc=138567880
 h-pb.strong.cand.2	whole	warm	n=4	cpu_s=1.312	p50_us=111349	p90_us=132755	alloc=109947312
+h-pb.default.cand2.p1	edge	cold	n=20	cpu_s=0.108	p50_us=130	p90_us=16485	alloc=26683080
+h-pb.default.cand2.p1	edge	warm	n=20	cpu_s=0.107	p50_us=70	p90_us=17173	alloc=26344008
+h-pb.default.cand2.p1	r4k	cold	n=48	cpu_s=0.440	p50_us=9024	p90_us=22412	alloc=104243720
+h-pb.default.cand2.p1	r4k	warm	n=48	cpu_s=0.441	p50_us=8857	p90_us=22018	alloc=103913344
+h-pb.default.cand2.p1	serial	cold	n=94	cpu_s=1.690	p50_us=19038	p90_us=44221	alloc=323085328
+h-pb.default.cand2.p1	serial	warm	n=94	cpu_s=1.675	p50_us=18699	p90_us=43673	alloc=321417280
+h-pb.default.cand2.p1	whole	cold	n=4	cpu_s=0.601	p50_us=89119	p90_us=92662	alloc=77712776
+h-pb.default.cand2.p1	whole	warm	n=4	cpu_s=0.607	p50_us=86035	p90_us=97411	alloc=77815416
+h-pb.default.cand2.p2	edge	cold	n=20	cpu_s=0.106	p50_us=233	p90_us=16111	alloc=26783008
+h-pb.default.cand2.p2	edge	warm	n=20	cpu_s=0.099	p50_us=47	p90_us=14795	alloc=25871392
+h-pb.default.cand2.p2	r4k	cold	n=48	cpu_s=0.438	p50_us=8997	p90_us=22416	alloc=104452536
+h-pb.default.cand2.p2	r4k	warm	n=48	cpu_s=0.415	p50_us=8910	p90_us=19896	alloc=104996448
+h-pb.default.cand2.p2	serial	cold	n=94	cpu_s=1.756	p50_us=21015	p90_us=46127	alloc=324171328
+h-pb.default.cand2.p2	serial	warm	n=94	cpu_s=1.830	p50_us=19934	p90_us=45412	alloc=319181328
+h-pb.default.cand2.p2	whole	cold	n=4	cpu_s=0.689	p50_us=98085	p90_us=112135	alloc=77525040
+h-pb.default.cand2.p2	whole	warm	n=4	cpu_s=0.594	p50_us=88687	p90_us=92345	alloc=79441136
+h-pb.default.cand3.p1	edge	cold	n=20	cpu_s=0.006	p50_us=96	p90_us=716	alloc=4994944
+h-pb.default.cand3.p1	edge	warm	n=20	cpu_s=0.000	p50_us=8	p90_us=38	alloc=320760
+h-pb.default.cand3.p1	r4k	cold	n=48	cpu_s=0.010	p50_us=95	p90_us=511	alloc=13431224
+h-pb.default.cand3.p1	r4k	warm	n=48	cpu_s=0.003	p50_us=17	p90_us=68	alloc=2891896
+h-pb.default.cand3.p1	serial	cold	n=94	cpu_s=0.016	p50_us=79	p90_us=274	alloc=25315456
+h-pb.default.cand3.p1	serial	warm	n=94	cpu_s=0.005	p50_us=23	p90_us=97	alloc=13110272
+h-pb.default.cand3.p1	whole	cold	n=4	cpu_s=0.024	p50_us=3767	p90_us=4724	alloc=26531824
+h-pb.default.cand3.p1	whole	warm	n=4	cpu_s=0.016	p50_us=2971	p90_us=4467	alloc=24602304
+h-pb.default.cand3.p2	edge	cold	n=20	cpu_s=0.006	p50_us=71	p90_us=493	alloc=5004088
+h-pb.default.cand3.p2	edge	warm	n=20	cpu_s=0.001	p50_us=29	p90_us=103	alloc=342576
+h-pb.default.cand3.p2	r4k	cold	n=48	cpu_s=0.012	p50_us=101	p90_us=457	alloc=13105712
+h-pb.default.cand3.p2	r4k	warm	n=48	cpu_s=0.004	p50_us=23	p90_us=142	alloc=2632528
+h-pb.default.cand3.p2	serial	cold	n=94	cpu_s=0.019	p50_us=94	p90_us=279	alloc=25066824
+h-pb.default.cand3.p2	serial	warm	n=94	cpu_s=0.008	p50_us=30	p90_us=133	alloc=13110160
+h-pb.default.cand3.p2	whole	cold	n=4	cpu_s=0.019	p50_us=2319	p90_us=5123	alloc=26555816
+h-pb.default.cand3.p2	whole	warm	n=4	cpu_s=0.011	p50_us=1696	p90_us=3510	alloc=24600384

@@ -1,4 +1,4 @@
-# measured builds (TestF39Build): optimize, maint+compact, graph shapes; base and cand arms
+# measured builds (TestF39Build): optimize, maint+compact, graph shapes; base and cand arms; cand3 = lab3 pricing, h-pb default only
 base	h-pb	default	F39STAGE	put	cpu=0.037	wall=0.035	versions=4	logical=4141568
 base	h-pb	default	F39STAGE	optimize	cpu=9.744	wall=3.603	applied=2	failed=0	written=0	policy=default	ctr=
 base	h-pb	default	F39STAGE	maint+compact	cpu=0.109	wall=0.065	disk=4272128	plan=524288
@@ -71,3 +71,12 @@ cand	h-jetty	strong	F39GRAPH	jetty-home.tar.gz	v2	size=35138960	depth=4	closure_
 cand	h-jetty	strong	F39GRAPH	jetty-home.tar.gz	v3	size=35176064	depth=5	closure_recs=5	closure_logical=199106176	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s2 d0 b1 body:delta(1:delta(1:delta(1:k1[s1246 d0 b0])))]
 cand	h-jetty	strong	F39KIND	records=8	logical=304380994	kinds=map[delta:6 rep1:4 rep6:4]	repkids=map[]
 cand	h-jetty	strong	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=42774528
+cand3	h-pb	default	F39STAGE	put	cpu=0.027	wall=0.024	versions=4	logical=4141568
+cand3	h-pb	default	F39STAGE	optimize	cpu=5.819	wall=2.368	applied=1	failed=0	written=876481	policy=default	ctr=
+cand3	h-pb	default	F39STAGE	maint+compact	cpu=0.015	wall=0.014	disk=4550656	plan=528384
+cand3	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v0	size=972800	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+cand3	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v1	size=1056256	depth=1	closure_recs=1	closure_logical=1056256	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	pin
+cand3	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v2	size=1056256	depth=2	closure_recs=3	closure_logical=3168768	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(2:pin,pin)
+cand3	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v3	size=1056256	depth=1	closure_recs=1	closure_logical=1056256	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	pin
+cand3	h-pb	default	F39KIND	records=3	logical=3168768	kinds=map[delta:1 pin:4]	repkids=map[]
+cand3	h-pb	default	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=4550656

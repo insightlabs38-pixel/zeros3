@@ -373,7 +373,6 @@ func TestDF13Confirmation(t *testing.T) {
 	t.Setenv("ZEROS3_WINDOW_CACHE_MIB", "0")
 	t.Setenv("ZEROS3_ARCHIVE_BUCKET_REPLAY", "1")
 	t.Setenv("ZEROS3_GZIP_SEQUENTIAL", "1")
-	t.Setenv("ZEROS3_CONCAT_TREE_RANGES", "1")
 	t.Setenv("ZEROS3_DF8_ISOLATE_COLD", "1")
 	t.Setenv("ZEROS3_DF8_HEAP", "1")
 	families := []string{"jq", "unicode", "nasm"}
