@@ -1,0 +1,6 @@
+# MA4528: shed stale root cache slots and preserve replacement age
+On the pristine reader, publishing a replacement can leave an obsolete UUID in its queue. Under budget it is not charged and can accumulate; later its old slot can evict the newer live root at the wrong point. Same-signature duplicate loads also queued another slot.
+
+The clean candidate tracks root generations inside the existing key storage, purges stale positions amortized, retains the oldest actual live eviction order, and coalesces the same signature without altering selected content or wire format. In an 8,192-deletion focused control, the logical obsolete queue is 8,192 entries stock vs zero candidate at that test endpoint. In 252 actual durable replacements with every signed response natively exact, the single active root queued 254 positions stock vs 126 with the bounded compaction; data charge remained 6,988 bytes. This is a bound on bookkeeping, not an assertion of zero backing memory or higher read throughput.
+
+Ordinary/race, deep verification and both Linux builds passed, with exact forward/inverse. The test-only synthetic FIFO control also proves old-generation eviction no longer removes the new root. MA4530 adds a true concurrently loaded signed-reader witness. No default or production integration change.

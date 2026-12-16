@@ -1,0 +1,2 @@
+# MA4530: qualify actual concurrent signed root reload with bounded FIFO
+Use the independent MA4528 candidate engine with real durable republish alternating two exact concat roots for one unchanged object. Four clients read exact signed byte ranges while a serialized writer republishes. Verify ordinary/race range outputs and final deep Verify, and confirm cached root state remains bounded without never dropping legitimate work. This is a concurrency/readability check, not a production cache throughput promise or new patch.

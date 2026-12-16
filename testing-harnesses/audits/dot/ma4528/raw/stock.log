@@ -1,0 +1,8 @@
+=== RUN   TestMA4528FIFOAndQueue
+    shape_test.go:56: MA4528 model newer_alive=false old_neighbor_alive=true churn_slots=8192 repeat_slots=9216
+--- PASS: TestMA4528FIFOAndQueue (0.00s)
+=== RUN   TestMA4528RealRootReplacement
+    shape_test.go:140: MA4528 published=252 signed_exact=252 resident=1 queued=254 charged=6988
+--- PASS: TestMA4528RealRootReplacement (0.08s)
+PASS
+ok  	command-line-arguments	0.093s
