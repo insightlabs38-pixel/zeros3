@@ -208,10 +208,15 @@ func TestDF116Lab(t *testing.T) {
 			df116Stage("forcerep", c0, w0, io0, fmt.Sprintf("\tforms=%v", forms))
 		case 'g':
 			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			if h := f34Env("DF116_MAINT_LATER_H", 0); h > 0 { // lab: the passes run as if h hours of quiet had passed
+				later := time.Now().Add(time.Duration(h) * time.Hour)
+				maintNow = func() time.Time { return later }
+				defer func() { maintNow = time.Now }()
+			}
 			for range f34Env("DF116_MAINT_PASSES", 4) {
 				mr, err := s.maintainOnline(t.Context(), defaultMaintOptions())
 				mustOK(t, err)
-				fmt.Printf("DF116MAINT\traw_candidate=%d\traw_declined=%d\tdeferred=%d\tdeferred_bytes=%d\tcandidates=%d\trewritten=%d\n", mr.RawCandidateBytes, mr.RawDeclined, mr.PacksDeferred, mr.DeferredSourceBytes, mr.CandidatePacks, mr.RewriteSourceBytes)
+				fmt.Printf("DF116MAINT\traw_candidate=%d\traw_declined=%d\tdeferred=%d\tdeferred_bytes=%d\tcandidates=%d\trewritten=%d\tloose_packed=%d\tloose_due=%v\n", mr.RawCandidateBytes, mr.RawDeclined, mr.PacksDeferred, mr.DeferredSourceBytes, mr.CandidatePacks, mr.RewriteSourceBytes, mr.LoosePacked, mr.LooseDue)
 			}
 			df116Stage("maint", c0, w0, io0, "")
 		case 'k':
@@ -636,70 +641,3 @@ func TestDF116Dissect(t *testing.T) {
 	}
 }
 
-// TestDF116RawSample (DF116_STORE): for every fully raw pack, the compression saving of its records coded one by
-// one (true) against the maintenance screen's estimate, slice sampling (DF116) and whole-record sampling (DF72),
-// and the screen's decision (archiveMinBenefit) under each.
-func TestDF116RawSample(t *testing.T) {
-	dir := os.Getenv("DF116_STORE")
-	if dir == "" {
-		t.Skip("set DF116_STORE")
-	}
-	s, err := openStoreWith(dir, true, true, true)
-	mustOK(t, err)
-	defer s.Close()
-	st := s.packSnap()
-	all := map[string]bool{}
-	for _, pk := range st.packs {
-		if pk.open {
-			continue
-		}
-		_, es, err := loadPackFile(pk.path)
-		mustOK(t, err)
-		for _, e := range es {
-			all[fmt.Sprintf("%x", e.sha)] = true
-		}
-	}
-	live := liveSetFromMap(all)
-	var agree, n int
-	for _, u := range s.packUsagesLive(live) {
-		if !u.rawCandidate() || st.packs[u.idx].open {
-			continue
-		}
-		_, es, err := loadPackFile(st.packs[u.idx].path)
-		mustOK(t, err)
-		r := newRawSampler(st, live, 0)
-		var logical, saved int64
-		for _, e := range es {
-			if isPackDict(e.codec) {
-				continue
-			}
-			data, err := st.readPackedH(e.sha, packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}, &r.handles)
-			mustOK(t, err)
-			logical += int64(len(data))
-			if out, codec := r.comp.encode(data); codec != packCodecRaw {
-				saved += int64(len(data) - len(out))
-			}
-		}
-		est := func(whole bool) (float64, int64) {
-			rawSampleWhole = whole
-			defer func() { rawSampleWhole = false }()
-			rr := newRawSampler(st, live, 0)
-			defer rr.close()
-			f, err := rr.saving(u, rawPassSampleBytes)
-			mustOK(t, err)
-			return f, rr.read
-		}
-		fs, rs := est(false)
-		fw, rw := est(true)
-		truth := float64(saved) / float64(max(logical, 1))
-		dec := func(f float64) bool { return float64(u.gainOf(f)) >= archiveMinBenefit*float64(u.Size) }
-		n++
-		if dec(fs) == dec(truth) {
-			agree++
-		}
-		fmt.Printf("DF116RAW\t%s\tsize=%d\trecords=%d\ttrue=%.3f\tslice=%.3f\tread=%d\twhole=%.3f\tread=%d\tdecide_true=%v\tslice=%v\twhole=%v\n",
-			u.ID, u.Size, len(es), truth, fs, rs, fw, rw, dec(truth), dec(fs), dec(fw))
-		r.close()
-	}
-	fmt.Printf("DF116RAWSUM\tpacks=%d\tslice_agrees=%d\n", n, agree)
-}

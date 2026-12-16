@@ -1,0 +1,79 @@
+//go:build df116lab
+
+package main
+
+// DF116 candidate-only lab test (uses rawSampleWhole, absent from the baseline engine).
+
+import (
+	"fmt"
+	"os"
+	"testing"
+)
+
+// TestDF116RawSample (DF116_STORE): for every fully raw pack, the compression saving of its records coded one by
+// one (true) against the maintenance screen's estimate, slice sampling (DF116) and whole-record sampling (DF72),
+// and the screen's decision (archiveMinBenefit) under each.
+func TestDF116RawSample(t *testing.T) {
+	dir := os.Getenv("DF116_STORE")
+	if dir == "" {
+		t.Skip("set DF116_STORE")
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	st := s.packSnap()
+	all := map[string]bool{}
+	for _, pk := range st.packs {
+		if pk.open {
+			continue
+		}
+		_, es, err := loadPackFile(pk.path)
+		mustOK(t, err)
+		for _, e := range es {
+			all[fmt.Sprintf("%x", e.sha)] = true
+		}
+	}
+	live := liveSetFromMap(all)
+	var agree, n int
+	for _, u := range s.packUsagesLive(live) {
+		if !u.rawCandidate() || st.packs[u.idx].open {
+			continue
+		}
+		_, es, err := loadPackFile(st.packs[u.idx].path)
+		mustOK(t, err)
+		r := newRawSampler(st, live, 0)
+		var logical, saved int64
+		for _, e := range es {
+			if isPackDict(e.codec) {
+				continue
+			}
+			data, err := st.readPackedH(e.sha, packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}, &r.handles)
+			mustOK(t, err)
+			logical += int64(len(data))
+			if out, codec := r.comp.encode(data); codec != packCodecRaw {
+				saved += int64(len(data) - len(out))
+			}
+		}
+		est := func(whole bool) (float64, int64) {
+			rawSampleWhole = whole
+			defer func() { rawSampleWhole = false }()
+			rr := newRawSampler(st, live, 0)
+			defer rr.close()
+			f, err := rr.saving(u, rawPassSampleBytes)
+			mustOK(t, err)
+			return f, rr.read
+		}
+		fs, rs := est(false)
+		fw, rw := est(true)
+		truth := float64(saved) / float64(max(logical, 1))
+		dec := func(f float64) bool { return float64(u.gainOf(f)) >= archiveMinBenefit*float64(u.Size) }
+		n++
+		if dec(fs) == dec(truth) {
+			agree++
+		}
+		fmt.Printf("DF116RAW\t%s\tsize=%d\trecords=%d\ttrue=%.3f\tslice=%.3f\tread=%d\twhole=%.3f\tread=%d\tdecide_true=%v\tslice=%v\twhole=%v\n",
+			u.ID, u.Size, len(es), truth, fs, rs, fw, rw, dec(truth), dec(fs), dec(fw))
+		r.close()
+	}
+	fmt.Printf("DF116RAWSUM\tpacks=%d\tslice_agrees=%d\n", n, agree)
+}

@@ -8,6 +8,7 @@ import (
 	"math"
 	"math/rand/v2"
 	"testing"
+	"time"
 )
 
 // DF116: ZN7 construction admission. Containers that cannot meet a profile's read budgets are not encoded
@@ -129,7 +130,12 @@ func TestDF116ZN7Family(t *testing.T) {
 			t.Fatalf("the newest step changed form: %+v", ch)
 		}
 	}
-	t.Logf("containers %d, stats %+v", n, *rep.ZN7)
+	t.Logf("containers %d, stats %+v, prepared %d", n, *rep.ZN7, rep.PreparedEncodes)
+	for _, ch := range rep.Changes {
+		if ch.To == "zn7" && ch.Depth >= 2 && rep.PreparedEncodes == 0 {
+			t.Fatalf("a container over a changed base was encoded after its base moved: %+v", rep.Changes)
+		}
+	}
 	df116ReadAll(t, l, keys, vs)
 	l.verifyOK("family")
 	l.reclaim()
@@ -232,5 +238,60 @@ func TestDF116RawSampleSlices(t *testing.T) {
 	}
 	if checked == 0 {
 		t.Fatal("no fully raw pack of the fixture")
+	}
+}
+
+// TestDF116LooseCompressionPays: live loose files of 20-36 KiB whose filesystem slack alone never paid for
+// packing (DF101's rule priced them raw) join a pack once their compression is counted; with the DF101
+// pricing (maintLooseSampleOn=false) they stay loose, and incompressible files of the same sizes stay loose
+// either way. Reads and deep verify stay exact.
+func TestDF116LooseCompressionPays(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts loose chunk files
+	for _, c := range []struct {
+		name          string
+		text, sampled bool
+		packed        bool
+	}{{"text", true, true, true}, {"text-df101", true, false, false}, {"random", false, true, false}} {
+		t.Run(c.name, func(t *testing.T) {
+			old := maintLooseSampleOn
+			maintLooseSampleOn = c.sampled
+			defer func() { maintLooseSampleOn = old }()
+			dir := t.TempDir()
+			s := b4OpenMaint(t, dir)
+			mustOK(t, s.CreateBucket("b"))
+			want := map[string][]byte{}
+			df85Put(t, s, want, "seed", df72Text(1, 2<<10))
+			s.sealSegments()
+			oldSeg := smallObjectSegments
+			smallObjectSegments = false
+			r := rand.New(rand.NewPCG(116, 2))
+			for i := range 40 {
+				n := 20<<10 + r.IntN(16<<10)
+				b := df72Text(100+i, n)[:n]
+				if !c.text {
+					b = make([]byte, n)
+					for j := range b {
+						b[j] = byte(r.Uint32())
+					}
+				}
+				df85Put(t, s, want, fmt.Sprintf("k%03d", i), b)
+			}
+			smallObjectSegments = oldSeg
+			before := df101LiveLoose(t, s, dir)
+			if before < 40 {
+				t.Fatalf("fixture has %d live loose files", before)
+			}
+			df101Age(t, dir, 1000*time.Hour)
+			rep := df85Pass(t, s, df72TestOpts())
+			left := df101LiveLoose(t, s, dir)
+			t.Logf("%s: %d live loose files, packed %d, %d left", c.name, before, rep.LoosePacked, left)
+			// A file filling its last block to within a record header has no slack and stays loose (DF101).
+			if c.packed != (rep.LoosePacked >= before*9/10 && left <= before/10) || !c.packed && rep.LoosePacked != 0 {
+				t.Fatalf("%s: packed %d of %d, %d left", c.name, rep.LoosePacked, before, left)
+			}
+			b4Check(t, s, want)
+			mustOK(t, s.Close())
+			b4Verify(t, dir, want)
+		})
 	}
 }
