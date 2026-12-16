@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "707d0cf0320513d129b40db9eed6262ef2ec38b7ce00e0f6b95ba9e34470dedd"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 
+@@ -147696,31 +147696,6 @@
+ 		if err := drain(0); err != nil {
+ 			return d.stats, err
+ 		}
+-		// The opaque payload is already authenticated by the normal getter. A
+-		// nonempty range wholly in one half need not concatenate the page.
+-		if s.Kind == repPQSegOpaque && a < z {
+-			h := int64(len(s.Hdr))
+-			clippedCross := a < h && z > h && z-a < s.Total && z-a <= 256<<10
+-			if (z <= h || a >= h || clippedCross) && s.Total == h+int64(s.Page.Comp) {
+-				payload, err := d.fetch(s.Member, int64(s.Page.Comp))
+-				if err != nil {
+-					return d.stats, err
+-				}
+-				part := s.Hdr
+-				if clippedCross {
+-					part = make([]byte, z-a)
+-					at := copy(part, s.Hdr[a:])
+-					copy(part[at:], payload[:z-h])
+-					a, z = 0, int64(len(part))
+-				} else if a >= h {
+-					part, a, z = payload, a-h, z-h
+-				}
+-				if _, err := w.Write(part[a:z]); err != nil {
+-					return d.stats, err
+-				}
+-				continue
+-			}
+-		}
+ 		b, err := d.seg(si)
+ 		if err != nil {
+ 			return d.stats, err

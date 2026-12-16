@@ -1,0 +1,168 @@
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: Z: 508 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: E: 157 declarations, digest c0f2545202270962, escapes []
+    zeros3_df45_test.go:152: L: 3660 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: K: 3660 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 160 declarations, digest b2168ee4e21c9061, escapes []
+    zeros3_df45_test.go:152: D: 157 declarations, digest c0f2545202270962, escapes []
+    zeros3_df45_test.go:152: N: 3669 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 69 declarations, digest ccd1034884875d6c, escapes []
+    zeros3_df45_test.go:152: C: 122 declarations, digest d5346f42fc0117b7, escapes []
+    zeros3_df45_test.go:152: F: 4578 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 568 declarations, digest 8fbb658a5b323bce, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 567 declarations, digest 8fbb658a5b323bce, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (3.78s)
+=== RUN   TestMA4284OpaqueRange
+=== RUN   TestMA4284OpaqueRange/pa_nested.parquet
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=0 arm=0 loops=48 alloc=125184 ns=60952
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=0 arm=1 loops=48 alloc=26880 ns=26630
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=1 arm=1 loops=48 alloc=26880 ns=24828
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=1 arm=0 loops=48 alloc=125184 ns=60831
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=2 arm=0 loops=48 alloc=125184 ns=66581
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=2 arm=1 loops=48 alloc=26880 ns=24857
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=3 arm=1 loops=48 alloc=26880 ns=21823
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=3 arm=0 loops=48 alloc=125184 ns=89565
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=4 arm=0 loops=48 alloc=125184 ns=59880
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=4 arm=1 loops=48 alloc=26880 ns=20080
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=5 arm=1 loops=48 alloc=26880 ns=23876
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=5 arm=0 loops=48 alloc=125184 ns=62194
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=0 arm=0 loops=48 alloc=125184 ns=58318
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=0 arm=1 loops=48 alloc=26880 ns=22304
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=1 arm=1 loops=48 alloc=26880 ns=25859
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=1 arm=0 loops=48 alloc=125184 ns=58709
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=2 arm=0 loops=48 alloc=125184 ns=52679
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=2 arm=1 loops=48 alloc=26880 ns=24257
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=3 arm=1 loops=48 alloc=26880 ns=26720
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=3 arm=0 loops=48 alloc=125184 ns=89505
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=4 arm=0 loops=48 alloc=125184 ns=58518
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=4 arm=1 loops=48 alloc=26880 ns=25319
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=5 arm=1 loops=48 alloc=26880 ns=23956
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=5 arm=0 loops=48 alloc=125184 ns=123537
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=0 arm=0 loops=48 alloc=125184 ns=56505
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=0 arm=1 loops=48 alloc=26976 ns=27621
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=1 arm=1 loops=48 alloc=26976 ns=26040
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=1 arm=0 loops=48 alloc=125184 ns=55725
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=2 arm=0 loops=48 alloc=125184 ns=57647
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=2 arm=1 loops=48 alloc=26976 ns=24507
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=3 arm=1 loops=48 alloc=26976 ns=28092
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=3 arm=0 loops=48 alloc=125184 ns=56405
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=4 arm=0 loops=48 alloc=125184 ns=72189
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=4 arm=1 loops=48 alloc=26976 ns=27381
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=5 arm=1 loops=48 alloc=26976 ns=22634
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=5 arm=0 loops=48 alloc=125184 ns=62094
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=0 arm=0 loops=48 alloc=125184 ns=52950
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=0 arm=1 loops=48 alloc=125184 ns=89975
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=1 arm=1 loops=48 alloc=125184 ns=59450
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=1 arm=0 loops=48 alloc=125184 ns=74693
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=2 arm=0 loops=48 alloc=125184 ns=53190
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=2 arm=1 loops=48 alloc=125184 ns=75123
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=3 arm=1 loops=48 alloc=125184 ns=68063
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=3 arm=0 loops=48 alloc=125184 ns=55905
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=4 arm=0 loops=48 alloc=125184 ns=54022
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=4 arm=1 loops=48 alloc=125184 ns=60060
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=5 arm=1 loops=48 alloc=125184 ns=73431
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=5 arm=0 loops=48 alloc=125184 ns=55614
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=0 arm=0 loops=48 alloc=125184 ns=56726
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=0 arm=1 loops=48 alloc=125184 ns=90607
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=1 arm=1 loops=48 alloc=125184 ns=56485
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=1 arm=0 loops=48 alloc=125184 ns=55975
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=2 arm=0 loops=48 alloc=125184 ns=56806
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=2 arm=1 loops=48 alloc=125184 ns=62374
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=3 arm=1 loops=48 alloc=125184 ns=56425
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=3 arm=0 loops=48 alloc=125184 ns=55274
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=4 arm=0 loops=48 alloc=125184 ns=56966
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=4 arm=1 loops=48 alloc=125184 ns=54603
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=5 arm=1 loops=48 alloc=125184 ns=58439
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=5 arm=0 loops=48 alloc=125184 ns=53221
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=0 arm=0 loops=48 alloc=125184 ns=58008
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=0 arm=1 loops=48 alloc=125184 ns=54132
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=1 arm=1 loops=48 alloc=125184 ns=57998
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=1 arm=0 loops=48 alloc=125184 ns=52359
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=2 arm=0 loops=48 alloc=125184 ns=58177
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=2 arm=1 loops=48 alloc=125184 ns=121433
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=3 arm=1 loops=48 alloc=125184 ns=58579
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=3 arm=0 loops=48 alloc=125184 ns=57366
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=4 arm=0 loops=48 alloc=125184 ns=53811
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=4 arm=1 loops=48 alloc=125184 ns=55664
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=5 arm=1 loops=48 alloc=125184 ns=57817
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=5 arm=0 loops=48 alloc=125184 ns=101984
+    zeros3_ma4284_opaque_test.go:215: MA4284 exact fixture=pa_nested.parquet checks=56 signed=12 typed=true opaque=2 largest=2009
+=== RUN   TestMA4284OpaqueRange/duckdb-mixed-list.parquet
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=0 arm=0 loops=48 alloc=19294464 ns=2205898
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=0 arm=1 loops=48 alloc=26880 ns=56375
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=1 arm=1 loops=48 alloc=26880 ns=44256
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=1 arm=0 loops=48 alloc=19294464 ns=2972455
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=2 arm=0 loops=48 alloc=19294464 ns=3371016
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=2 arm=1 loops=48 alloc=26880 ns=54182
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=3 arm=1 loops=48 alloc=26880 ns=44377
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=3 arm=0 loops=48 alloc=19294464 ns=3865653
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=4 arm=0 loops=48 alloc=19294464 ns=4154700
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=4 arm=1 loops=48 alloc=26880 ns=20611
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=5 arm=1 loops=48 alloc=26880 ns=19720
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=5 arm=0 loops=48 alloc=19294464 ns=3829117
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=0 arm=0 loops=48 alloc=19294464 ns=3520692
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=0 arm=1 loops=48 alloc=26880 ns=47291
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=1 arm=1 loops=48 alloc=26880 ns=44798
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=1 arm=0 loops=48 alloc=19294464 ns=3849168
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=2 arm=0 loops=48 alloc=19294464 ns=3299569
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=2 arm=1 loops=48 alloc=26880 ns=17667
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=3 arm=1 loops=48 alloc=26880 ns=22374
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=3 arm=0 loops=48 alloc=19294464 ns=4088068
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=4 arm=0 loops=48 alloc=19294464 ns=3462093
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=4 arm=1 loops=48 alloc=26880 ns=18278
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=5 arm=1 loops=48 alloc=26880 ns=44226
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=5 arm=0 loops=48 alloc=19294464 ns=3420281
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=0 arm=0 loops=48 alloc=19294464 ns=4717949
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=0 arm=1 loops=48 alloc=26976 ns=41092
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=1 arm=1 loops=48 alloc=26976 ns=20200
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=1 arm=0 loops=48 alloc=19294464 ns=4148149
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=2 arm=0 loops=48 alloc=19294464 ns=4731058
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=2 arm=1 loops=48 alloc=26976 ns=36585
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=3 arm=1 loops=48 alloc=26976 ns=32789
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=3 arm=0 loops=48 alloc=19294464 ns=3808437
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=4 arm=0 loops=48 alloc=19294464 ns=4180118
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=4 arm=1 loops=48 alloc=26976 ns=33771
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=5 arm=1 loops=48 alloc=26976 ns=34452
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=5 arm=0 loops=48 alloc=19294464 ns=3603216
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=0 arm=0 loops=48 alloc=19294464 ns=4465577
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=0 arm=1 loops=48 alloc=223488 ns=132189
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=1 arm=1 loops=48 alloc=223488 ns=99180
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=1 arm=0 loops=48 alloc=19294464 ns=3908968
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=2 arm=0 loops=48 alloc=19294464 ns=4154759
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=2 arm=1 loops=48 alloc=223488 ns=126831
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=3 arm=1 loops=48 alloc=223488 ns=67041
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=3 arm=0 loops=48 alloc=19294464 ns=4199537
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=4 arm=0 loops=48 alloc=19294464 ns=4543285
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=4 arm=1 loops=48 alloc=223488 ns=88424
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=5 arm=1 loops=48 alloc=223488 ns=101213
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=5 arm=0 loops=48 alloc=19294464 ns=4464457
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=0 arm=0 loops=48 alloc=19294464 ns=6614861
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=0 arm=1 loops=48 alloc=6318336 ns=1738593
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=1 arm=1 loops=48 alloc=6318336 ns=1718053
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=1 arm=0 loops=48 alloc=19294464 ns=5369778
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=2 arm=0 loops=48 alloc=19294464 ns=5999252
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=2 arm=1 loops=48 alloc=6318336 ns=1675818
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=3 arm=1 loops=48 alloc=6318336 ns=1585056
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=3 arm=0 loops=48 alloc=19294464 ns=79272036
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=4 arm=0 loops=48 alloc=19294464 ns=32022288
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=4 arm=1 loops=48 alloc=6318336 ns=7339803
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=5 arm=1 loops=48 alloc=6318336 ns=10656901
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=5 arm=0 loops=48 alloc=19294464 ns=15438524
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=0 arm=0 loops=48 alloc=19294464 ns=18598357
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=0 arm=1 loops=48 alloc=19294464 ns=13922567
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=1 arm=1 loops=48 alloc=19294464 ns=8419473
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=1 arm=0 loops=48 alloc=19294464 ns=104704976
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=2 arm=0 loops=48 alloc=19294464 ns=16151796
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=2 arm=1 loops=48 alloc=19294464 ns=6640409
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=3 arm=1 loops=48 alloc=19294464 ns=4431476
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=3 arm=0 loops=48 alloc=19294464 ns=3309213
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=4 arm=0 loops=48 alloc=19294464 ns=3299949
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=4 arm=1 loops=48 alloc=19294464 ns=6413917
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=5 arm=1 loops=48 alloc=19294464 ns=4492048
+    zeros3_ma4284_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=5 arm=0 loops=48 alloc=19294464 ns=4999934
+    zeros3_ma4284_opaque_test.go:215: MA4284 exact fixture=duckdb-mixed-list.parquet checks=56 signed=12 typed=true opaque=4 largest=393825
+--- PASS: TestMA4284OpaqueRange (0.57s)
+    --- PASS: TestMA4284OpaqueRange/pa_nested.parquet (0.02s)
+    --- PASS: TestMA4284OpaqueRange/duckdb-mixed-list.parquet (0.55s)
+PASS
+ok  	zeros3	4.372s
