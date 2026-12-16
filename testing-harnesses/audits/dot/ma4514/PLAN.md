@@ -1,0 +1,2 @@
+# MA4514: native dependency-free plain Vortex locator proof
+Translate the successful shallow-footer scout into standalone bounded Go with no production engine changes. Require exact keys/positions for all observed LR1092 projections, whole-file identity when reassembled by returned cuts, four reads / <32 KiB in the real 617-field corpus, with native ordinary/race and safe refusal of future version or truncated input. Retain the small reusable implementation only as experimental audit source until there is true producer and broad writer coverage.

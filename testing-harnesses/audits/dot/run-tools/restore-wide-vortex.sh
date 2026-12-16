@@ -8,7 +8,7 @@ verify512(){ printf '%s  %s\n' "$want" lr1080/fixtures/wide-512.vortex|sha256sum
 valid_history(){ python3 ma4490/manifest.py lr1086/raw/files.jsonl lr1086/fixtures >/dev/null 2>&1; }
 want_tail=b41555a3a48272e5dee0c3e6711e9aab0e31463dde1c4fc130f832550170ed87
 verify_tail(){ printf '%s  %s\n' "$want_tail" lr1098/fixtures/tail.vortex|sha256sum -c - >/dev/null 2>&1; }
-if verify512 && valid_history && verify_tail;then printf '%s\n' 'Vortex/Parquet fixtures match pinned inputs; no reconstruction.';exit 0;fi
+if [ "${1:-}" != --wheels-only ] && verify512 && valid_history && verify_tail;then printf '%s\n' 'Vortex/Parquet fixtures match pinned inputs; no reconstruction.';exit 0;fi
 cache="${ZS_VX_RESTORE_CACHE:-/tmp/zs-vortex-restore}"
 mkdir -p "$cache"/{wheels,vendor,stage}
 manifest="$PWD/lr1080/raw"
@@ -20,6 +20,7 @@ fi
 ( cd "$cache/wheels";sha256sum -c "$manifest/wheels.sha256" "$manifest/numpy.sha256" )
 while read -r _ wheel;do unzip -qo "$cache/wheels/$wheel" -d "$cache/vendor";done < <(cat "$manifest/wheels.sha256" "$manifest/numpy.sha256")
 export PYTHONPATH="$cache/vendor" RAYON_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
+if [ "${1:-}" = --wheels-only ];then exit 0;fi
 if ! verify512;then
  env LR1080_MATERIALIZE_ONLY=1 python3 lr1080/probe.py "$cache/stage"
  echo "$want  $cache/stage/wide-512.vortex"|sha256sum -c -

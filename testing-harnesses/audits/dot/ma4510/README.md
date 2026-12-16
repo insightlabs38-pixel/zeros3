@@ -1,0 +1,4 @@
+# MA4510: signed native range proof using the existing concat kind
+In a test-only store, publish normal CDC objects, independently store a 4-KiB-per-leaf concat and publish an ordinary immutable representation root. No changes to the production engine. Reopen the store before verification.
+
+All 512 signed ranges used the existing representation path, without fallback; their short headers and full selected leaves exactly matched two real Vortex writer files. Both signed whole-file responses and deep store verification passed. Ordinary and race match. Full-object serving can still use incumbent CDC, and this fixture intentionally keeps CDC bodies: the proof qualifies existing signed selective reconstruction, not storage savings from retiring those bodies, automatic Vortex ingest, or a production recommendation.
