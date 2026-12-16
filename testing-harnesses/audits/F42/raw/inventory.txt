@@ -1,0 +1,71 @@
+pin: aad58753eed8bee18da5e77d9fccb7a55d18a853
+== DF25 generator
+71:r = random.Random(25)
+75:        p.write_bytes(r.randbytes(4 << 20))
+DF25 last change: 41e694dee 2026-12-03
+== python files using random.Random( : 77
+== python files using randbytes: 45
+== python seeds (distinct literal ints)
+      5 random.Random(7)
+      3 random.Random(15)
+      2 random.Random(88)
+      2 random.Random(44)
+      1 random.Random(9801)
+      1 random.Random(947)
+      1 random.Random(92)
+      1 random.Random(8119)
+      1 random.Random(811)
+      1 random.Random(776)
+      1 random.Random(71)
+      1 random.Random(642)
+      1 random.Random(5502)
+      1 random.Random(5501)
+      1 random.Random(54054)
+      1 random.Random(5252)
+      1 random.Random(5151)
+      1 random.Random(513)
+      1 random.Random(51)
+      1 random.Random(5)
+      1 random.Random(4848)
+      1 random.Random(4747)
+      1 random.Random(47)
+      1 random.Random(4647)
+      1 random.Random(4646)
+      1 random.Random(46)
+      1 random.Random(4545)
+      1 random.Random(4502)
+      1 random.Random(4501)
+      1 random.Random(44191)
+== python os.urandom/secrets: 0
+== numpy RNG users
+testing-harnesses/z3/oracle/parquet/gen_fixtures.py
+testing-harnesses/z3/oracle/scientific/q12_produce.py
+testing-harnesses/z3/oracle/structured/common.py
+testing-harnesses/z4/b3/make_columnar_corpus.py
+testing-harnesses/z4/b3/make_fixtures.py
+testing-harnesses/z4/c1/gen_parquet_chain.py
+testing-harnesses/z4/p0/scripts/make_structured.py
+testing-harnesses/z4/scripts/a3_scale_parquet.py
+== go math/rand: 118  math/rand/v2: 151  crypto/rand: 6
+== /dev/urandom in scripts
+testing-harnesses/conformance
+testing-harnesses/deep-frontier/DF37/smoke.sh
+testing-harnesses/deep-frontier/DF55/code/emfile.sh
+testing-harnesses/deep-frontier/DF55/code/lanes/f23lib.sh
+testing-harnesses/deep-frontier/DF55/code/wedge.sh
+testing-harnesses/deep-frontier/DF76/code/mkcorpus.sh
+testing-harnesses/deep-frontier/DF86/code/lab.sh
+testing-harnesses/deep-frontier/DF88/code/syncscale.sh
+testing-harnesses/deep-frontier/DF99/code/lab.sh
+testing-harnesses/foundational/FB-01/compat.sh
+testing-harnesses/foundational/FB-01R/compat.sh
+testing-harnesses/results/M5B_RCLONE_LARGE_OBJECT_RESULTS.md
+testing-harnesses/results/M8D_PREFLIGHT_RESULTS.md
+== DF110 c-rand provenance (generator recorded?)
+testing-harnesses/deep-frontier/DF110/README.md:8:Q8_0 base vs instruct GGUFs (h-smolq); 2x20 MB random control (c-rand).
+testing-harnesses/deep-frontier/DF110/README.md:45:| c-rand control | 40.4 | 40.4 | 0 | 40.4 | 1.04 -> 1.02 |
+testing-harnesses/deep-frontier/DF110/code/queue1.sh:7:for f in d-pyx d-gguf h-smolq c-rand; do run $f default ogk a; run $f default ogk b5; done
+testing-harnesses/deep-frontier/DF110/raw/builds/c-rand.a.txt:1:DF110BUILD fam=c-rand pol=default stages=ogk arm=a bin=2e33591e6cf2 start=2026-12-15T20:39:27Z
+testing-harnesses/deep-frontier/DF110/raw/builds/c-rand.b5.txt:1:DF110BUILD fam=c-rand pol=default stages=ogk arm=b5 bin=ab79295a89f7 start=2026-12-15T20:39:28Z
+testing-harnesses/deep-frontier/DF110/raw/queue1.log:65:== c-rand default ogk a
+testing-harnesses/deep-frontier/DF110/raw/queue1.log:73:== c-rand default ogk b5
