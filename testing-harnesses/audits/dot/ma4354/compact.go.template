@@ -1,0 +1,39 @@
+package main
+
+import(
+ "encoding/xml"
+ "fmt"
+ "net/http/httptest"
+ "strings"
+ "testing"
+ "unsafe"
+)
+
+func TestMA4354NativeSourceProjection(t *testing.T){
+ useProductionLayout(t)
+ e:=p2New(t)
+ for i:=range 2048{
+  key:=fmt.Sprintf("a/k-%04d- é&%%",i)
+  _,err:=e.s.PutObject("b",key,make([]byte,i%29),"application/octet-stream",nil);mustOK(t,err)
+ }
+ ts:=httptest.NewServer(e.srv);defer ts.Close()
+ cfg:=syncClientConfig{Endpoint:ts.URL,Bucket:"b",Region:e.signer.region,HTTPClient:ts.Client(),
+  Creds:Credentials{AccessKeyID:e.signer.accessKey,SecretAccessKey:e.signer.secretKey}}
+ for _,p:=range []string{"a/","empty/"}{
+  got,err:=listSourceObjects(cfg,p);mustOK(t,err)
+  if p=="empty/"{if len(got)!=0{t.Fatal("empty discovery changed")};continue}
+  if len(got)!=2048{t.Fatal("listing pagination lost entries",len(got))}
+  for i,v:=range got{
+   if v.Key!=fmt.Sprintf("a/k-%04d- é&%%",i)||v.Size!=int64(i%29){t.Fatal("ordered projection",i,v)}
+  }
+ }
+ body:="<ListBucketResult><Contents><Key>a</Key><Size>7</Size><ETag>x</ETag></Contents><MaxKeys>17</MaxKeys><KeyCount>1</KeyCount><IsTruncated>true</IsTruncated><NextContinuationToken>token+opaque</NextContinuationToken></ListBucketResult>"
+ var r replicationListPage
+ mustOK(t,xml.Unmarshal([]byte(body),&r))
+ if !r.IsTruncated||r.NextContinuationToken!="token+opaque"||len(r.Contents)!=1||r.Contents[0].Size!=7{t.Fatal("control schema")}
+ for _,bad:=range []string{strings.Replace(body,"17","x",1),strings.Replace(body,">7<",">x<",1),strings.Replace(body,"<ETag>x","<ETag>&bad;",1)}{
+  if xml.Unmarshal([]byte(bad),&r)==nil{t.Fatal("previously invalid LIST shape accepted")}
+ }
+ if unsafe.Sizeof(replicationListObject{})>=unsafe.Sizeof(xmlContent{}){t.Fatal("projection does not reduce row payload")}
+ t.Log("MA4354 exact native discovery control and size")
+}

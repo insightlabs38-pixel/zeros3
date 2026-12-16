@@ -1,0 +1,21 @@
+=== RUN   TestMA4340AfterPlainRelease
+    heap_test.go:102: MA4340 heap shape=full round=0 arm=0 rows=160000 auth=1600 width=72 retained=11526144
+    heap_test.go:102: MA4340 heap shape=full round=0 arm=1 rows=160000 auth=1600 width=72 retained=122912
+    heap_test.go:102: MA4340 heap shape=full round=1 arm=1 rows=160000 auth=1600 width=72 retained=122880
+    heap_test.go:102: MA4340 heap shape=full round=1 arm=0 rows=160000 auth=1600 width=72 retained=11526144
+    heap_test.go:102: MA4340 heap shape=full round=2 arm=0 rows=160000 auth=1600 width=72 retained=11526144
+    heap_test.go:102: MA4340 heap shape=full round=2 arm=1 rows=160000 auth=1600 width=72 retained=122880
+    heap_test.go:102: MA4340 heap shape=full round=3 arm=1 rows=160000 auth=1600 width=72 retained=122880
+    heap_test.go:102: MA4340 heap shape=full round=3 arm=0 rows=160000 auth=1600 width=72 retained=11526144
+    heap_test.go:103: MA4340 heap shape=narrow round=0 arm=0 rows=160000 auth=1600 width=24 retained=3842048
+    heap_test.go:103: MA4340 heap shape=narrow round=0 arm=1 rows=160000 auth=1600 width=24 retained=40960
+    heap_test.go:103: MA4340 heap shape=narrow round=1 arm=1 rows=160000 auth=1600 width=24 retained=40960
+    heap_test.go:103: MA4340 heap shape=narrow round=1 arm=0 rows=160000 auth=1600 width=24 retained=3842048
+    heap_test.go:103: MA4340 heap shape=narrow round=2 arm=0 rows=160000 auth=1600 width=24 retained=3842048
+    heap_test.go:103: MA4340 heap shape=narrow round=2 arm=1 rows=160000 auth=1600 width=24 retained=40960
+    heap_test.go:103: MA4340 heap shape=narrow round=3 arm=1 rows=160000 auth=1600 width=24 retained=40960
+    heap_test.go:103: MA4340 heap shape=narrow round=3 arm=0 rows=160000 auth=1600 width=24 retained=3842048
+    heap_test.go:104: MA4340 exact active authority rows 1600 of 160000
+--- PASS: TestMA4340AfterPlainRelease (0.40s)
+PASS
+ok  	_/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/resume0216/ma4340/src	0.403s

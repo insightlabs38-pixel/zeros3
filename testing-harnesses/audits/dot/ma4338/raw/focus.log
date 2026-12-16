@@ -1,0 +1,41 @@
+=== RUN   TestMA4338SignedDiscovery
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=0 arm=0 count=2048 alloc=7038480 cpu_ns=16923000 wall_ns=14771404
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=0 arm=1 count=2048 alloc=6328312 cpu_ns=16433000 wall_ns=14148590
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=1 arm=1 count=2048 alloc=6327072 cpu_ns=16136000 wall_ns=13962785
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=1 arm=0 count=2048 alloc=7038952 cpu_ns=16821000 wall_ns=14654944
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=2 arm=0 count=2048 alloc=7039640 cpu_ns=17126000 wall_ns=14866365
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=2 arm=1 count=2048 alloc=6327024 cpu_ns=18312000 wall_ns=15473581
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=3 arm=1 count=2048 alloc=6327808 cpu_ns=19660000 wall_ns=16604388
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=3 arm=0 count=2048 alloc=7039792 cpu_ns=19221000 wall_ns=15719487
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=4 arm=0 count=2048 alloc=7038896 cpu_ns=20098000 wall_ns=17228599
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=4 arm=1 count=2048 alloc=6328144 cpu_ns=195676000 wall_ns=192310137
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=5 arm=1 count=2048 alloc=6326944 cpu_ns=16021000 wall_ns=13467327
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=5 arm=0 count=2048 alloc=7036792 cpu_ns=17768000 wall_ns=15433766
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=0 arm=0 count=12 alloc=59056 cpu_ns=276000 wall_ns=252281
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=0 arm=1 count=12 alloc=51928 cpu_ns=374000 wall_ns=331911
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=1 arm=1 count=12 alloc=51928 cpu_ns=258000 wall_ns=245630
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=1 arm=0 count=12 alloc=56272 cpu_ns=264000 wall_ns=251550
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=2 arm=0 count=12 alloc=56272 cpu_ns=216000 wall_ns=193352
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=2 arm=1 count=12 alloc=51928 cpu_ns=184000 wall_ns=163897
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=3 arm=1 count=12 alloc=51928 cpu_ns=182000 wall_ns=160372
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=3 arm=0 count=12 alloc=56272 cpu_ns=211000 wall_ns=190548
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=4 arm=0 count=12 alloc=56272 cpu_ns=198000 wall_ns=177047
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=4 arm=1 count=12 alloc=51928 cpu_ns=183000 wall_ns=161053
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=5 arm=1 count=12 alloc=51928 cpu_ns=171000 wall_ns=150206
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=5 arm=0 count=12 alloc=56272 cpu_ns=180000 wall_ns=160913
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=0 arm=0 count=0 alloc=15336 cpu_ns=184000 wall_ns=161614
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=0 arm=1 count=0 alloc=15208 cpu_ns=167000 wall_ns=137257
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=1 arm=1 count=0 alloc=15208 cpu_ns=128000 wall_ns=106701
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=1 arm=0 count=0 alloc=15336 cpu_ns=102000 wall_ns=86811
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=2 arm=0 count=0 alloc=15336 cpu_ns=104000 wall_ns=87552
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=2 arm=1 count=0 alloc=15208 cpu_ns=159000 wall_ns=162495
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=3 arm=1 count=0 alloc=15208 cpu_ns=130000 wall_ns=108754
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=3 arm=0 count=0 alloc=15336 cpu_ns=112000 wall_ns=87171
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=4 arm=0 count=0 alloc=15336 cpu_ns=104000 wall_ns=88424
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=4 arm=1 count=0 alloc=15208 cpu_ns=101000 wall_ns=86841
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=5 arm=1 count=0 alloc=15208 cpu_ns=99000 wall_ns=83386
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=5 arm=0 count=0 alloc=15336 cpu_ns=157000 wall_ns=140653
+    zeros3_ma4338_narrow_test.go:97: MA4338 exact signed key and size discovery
+--- PASS: TestMA4338SignedDiscovery (0.42s)
+PASS
+ok  	zeros3	0.430s

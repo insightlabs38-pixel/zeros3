@@ -1,0 +1,11 @@
+=== RUN   TestMA4338SignedDiscovery
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=0 arm=0 count=2048 alloc=7271624 cpu_ns=162632000 wall_ns=155678850
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=dataset/ round=0 arm=1 count=2048 alloc=6529448 cpu_ns=147489000 wall_ns=140075293
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=0 arm=0 count=12 alloc=61072 cpu_ns=1435000 wall_ns=1384479
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=small/ round=0 arm=1 count=12 alloc=54424 cpu_ns=1321000 wall_ns=1263541
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=0 arm=0 count=0 alloc=16664 cpu_ns=455000 wall_ns=409152
+    zeros3_ma4338_narrow_test.go:82: MA4338 discovery prefix=absent/ round=0 arm=1 count=0 alloc=16056 cpu_ns=493000 wall_ns=452603
+    zeros3_ma4338_narrow_test.go:97: MA4338 exact signed key and size discovery
+--- PASS: TestMA4338SignedDiscovery (0.74s)
+PASS
+ok  	zeros3	1.775s
