@@ -42,4 +42,31 @@ put('''			}
 			t.Logf("MA4150 exact:''','''             }
             }
 			t.Logf("MA4150 exact:''')
+put('"path/filepath"','"path/filepath"\n"strings"')
+put("a, b, c := ma4150Footprint(t, l.dir)", """a, b, c := ma4150Footprint(t,l.dir)
+                    ma4150Inventory(t,l.dir,family,mode)""")
+s+="""
+func ma4150Inventory(t *testing.T,root,family,mode string){
+    by:=map[string][3]int64{}
+    e:=filepath.WalkDir(root,func(path string,d fs.DirEntry,e error)error{
+        if e!=nil{return e}
+        if path==filepath.Join(root,"tmp"){return filepath.SkipDir}
+        if d.IsDir(){return nil}
+        item,e:=d.Info();if e!=nil{return e}
+        if !item.Mode().IsRegular(){return nil}
+        name,e:=filepath.Rel(root,path);if e!=nil{return e}
+        first,_,sub:=strings.Cut(name,string(os.PathSeparator))
+        if !sub{first="root:"+first}
+        a:=by[first]
+        a[0]+=item.Size()
+        a[1]+=item.Sys().(*syscall.Stat_t).Blocks*512
+        a[2]++
+        by[first]=a
+        return nil
+    })
+    mustOK(t,e)
+    raw,e:=json.Marshal(by);mustOK(t,e)
+    t.Logf("MA4150 physical family=%s mode=%s bytes_blocks_files=%s",family,mode,raw)
+}
+"""
 b.write_text(s)

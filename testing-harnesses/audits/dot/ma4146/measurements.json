@@ -1,0 +1,912 @@
+[
+  {
+    "file": "curl-concat.zst",
+    "explicit": false,
+    "frames": 2,
+    "modeled_blocks": 60,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 120987168.0,
+        "calls": 15154.0,
+        "ns": 87122597.0,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 83238424.0,
+        "calls": 15154.0,
+        "ns": 79024189.5,
+        "wins": 2
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 106307104.0,
+        "calls": 15154.0,
+        "ns": 77803008.0,
+        "wins": 2
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 68561156.0,
+        "calls": 15157.5,
+        "ns": 75211920.5,
+        "wins": 2
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 104362192.0,
+        "calls": 15187.0,
+        "ns": 85864624.0,
+        "wins": 1
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 66613440.0,
+        "calls": 15187.0,
+        "ns": 299658639.5,
+        "wins": 0
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 106307096.0,
+        "calls": 15154.0,
+        "ns": 79914759.5,
+        "wins": 2
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 68558352.0,
+        "calls": 15154.0,
+        "ns": 91403485.5,
+        "wins": 1
+      }
+    ]
+  },
+  {
+    "file": "curl-long.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 59,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 65409184.0,
+        "calls": 14803.0,
+        "ns": 75702736.0,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 65409176.0,
+        "calls": 14803.0,
+        "ns": 254493393.0,
+        "wins": 1
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 65410200.0,
+        "calls": 14803.5,
+        "ns": 79694235.0,
+        "wins": 0
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 65409176.0,
+        "calls": 14803.0,
+        "ns": 93643357.5,
+        "wins": 1
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 65409176.0,
+        "calls": 14803.0,
+        "ns": 72727990.5,
+        "wins": 2
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 65409176.0,
+        "calls": 14803.0,
+        "ns": 79074645.0,
+        "wins": 0
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 65409176.0,
+        "calls": 14803.0,
+        "ns": 79623197.5,
+        "wins": 0
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 65409176.0,
+        "calls": 14803.0,
+        "ns": 80840963.0,
+        "wins": 0
+      }
+    ]
+  },
+  {
+    "file": "curl-long.zst",
+    "explicit": true,
+    "frames": 1,
+    "modeled_blocks": 0,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 10227736.0,
+        "calls": 14799.0,
+        "ns": 22780421.0,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 10227744.0,
+        "calls": 14799.0,
+        "ns": 23978117.5,
+        "wins": 0
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 10227736.0,
+        "calls": 14799.0,
+        "ns": 22890055.5,
+        "wins": 1
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 10227736.0,
+        "calls": 14799.0,
+        "ns": 21414122.5,
+        "wins": 2
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 10227736.0,
+        "calls": 14799.0,
+        "ns": 21911630.5,
+        "wins": 2
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 10227736.0,
+        "calls": 14799.0,
+        "ns": 22066623.5,
+        "wins": 1
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 10227736.0,
+        "calls": 14799.0,
+        "ns": 21006444.5,
+        "wins": 2
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 10227736.0,
+        "calls": 14799.0,
+        "ns": 21916087.0,
+        "wins": 2
+      }
+    ]
+  },
+  {
+    "file": "curl-multi.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 5,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 56639880.0,
+        "calls": 1449.5,
+        "ns": 12837046.5,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 20709768.0,
+        "calls": 1449.0,
+        "ns": 9349993.5,
+        "wins": 2
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 48251264.0,
+        "calls": 1449.0,
+        "ns": 9940714.0,
+        "wins": 2
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 12321152.0,
+        "calls": 1449.0,
+        "ns": 8306973.5,
+        "wins": 2
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 40928048.0,
+        "calls": 1676.0,
+        "ns": 17604637.5,
+        "wins": 0
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 4997944.0,
+        "calls": 1676.0,
+        "ns": 15006906.0,
+        "wins": 0
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 48251264.0,
+        "calls": 1449.0,
+        "ns": 15255166.0,
+        "wins": 1
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 12321152.0,
+        "calls": 1449.0,
+        "ns": 8297063.5,
+        "wins": 2
+      }
+    ]
+  },
+  {
+    "file": "curl-short.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 1,
+    "multiblock_frames": 0,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 55578272.0,
+        "calls": 358.5,
+        "ns": 31647188.5,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 17772136.0,
+        "calls": 358.0,
+        "ns": 2142805.0,
+        "wins": 2
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 40898152.0,
+        "calls": 358.0,
+        "ns": 8146111.0,
+        "wins": 2
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 3092072.0,
+        "calls": 358.0,
+        "ns": 1463283.5,
+        "wins": 2
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 38953240.0,
+        "calls": 391.0,
+        "ns": 5846474.0,
+        "wins": 2
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 1147160.0,
+        "calls": 391.0,
+        "ns": 2942181.5,
+        "wins": 2
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 40898152.0,
+        "calls": 358.0,
+        "ns": 2826611.5,
+        "wins": 2
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 3092072.0,
+        "calls": 358.0,
+        "ns": 2106109.5,
+        "wins": 2
+      }
+    ]
+  },
+  {
+    "file": "curl-short.zst",
+    "explicit": true,
+    "frames": 1,
+    "modeled_blocks": 0,
+    "multiblock_frames": 0,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 429544.0,
+        "calls": 354.0,
+        "ns": 577020.5,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 377576.0,
+        "calls": 354.0,
+        "ns": 476373.5,
+        "wins": 2
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 429544.0,
+        "calls": 354.0,
+        "ns": 521442.0,
+        "wins": 2
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 377576.0,
+        "calls": 354.0,
+        "ns": 459513.5,
+        "wins": 2
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 429544.0,
+        "calls": 354.0,
+        "ns": 469674.0,
+        "wins": 2
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 377576.0,
+        "calls": 354.0,
+        "ns": 436183.5,
+        "wins": 2
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 429544.0,
+        "calls": 354.0,
+        "ns": 478131.5,
+        "wins": 2
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 377576.0,
+        "calls": 354.0,
+        "ns": 488267.0,
+        "wins": 2
+      }
+    ]
+  },
+  {
+    "file": "curl-tiny.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 1,
+    "multiblock_frames": 0,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 55148936.0,
+        "calls": 125.0,
+        "ns": 10864804.5,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 16822936.0,
+        "calls": 125.0,
+        "ns": 2799821.0,
+        "wins": 1
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 38437240.0,
+        "calls": 125.0,
+        "ns": 7764469.5,
+        "wins": 2
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 111256.0,
+        "calls": 125.0,
+        "ns": 94903.0,
+        "wins": 2
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 38447856.0,
+        "calls": 142.0,
+        "ns": 6165166.0,
+        "wins": 2
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 121864.0,
+        "calls": 142.0,
+        "ns": 151528.5,
+        "wins": 2
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 38437264.0,
+        "calls": 125.5,
+        "ns": 2017960.5,
+        "wins": 2
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 111256.0,
+        "calls": 125.0,
+        "ns": 279932.0,
+        "wins": 2
+      }
+    ]
+  },
+  {
+    "file": "nginx-concat.zst",
+    "explicit": false,
+    "frames": 2,
+    "modeled_blocks": 46,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 118719832.0,
+        "calls": 9859.0,
+        "ns": 74363060.5,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 80971096.0,
+        "calls": 9859.0,
+        "ns": 76029180.5,
+        "wins": 1
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 104039768.0,
+        "calls": 9859.0,
+        "ns": 73391409.0,
+        "wins": 1
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 66291032.0,
+        "calls": 9859.0,
+        "ns": 72962652.5,
+        "wins": 1
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 102142632.0,
+        "calls": 9903.0,
+        "ns": 72733235.5,
+        "wins": 1
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 64412904.0,
+        "calls": 9907.0,
+        "ns": 71385947.0,
+        "wins": 2
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 104039768.0,
+        "calls": 9859.0,
+        "ns": 80402428.5,
+        "wins": 0
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 66291040.0,
+        "calls": 9859.0,
+        "ns": 82961601.0,
+        "wins": 1
+      }
+    ]
+  },
+  {
+    "file": "nginx-long.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 45,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 63041688.0,
+        "calls": 9518.0,
+        "ns": 66414342.5,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 63041672.0,
+        "calls": 9518.0,
+        "ns": 66613287.0,
+        "wins": 1
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 63041672.0,
+        "calls": 9518.0,
+        "ns": 64454609.0,
+        "wins": 1
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 63041672.0,
+        "calls": 9518.0,
+        "ns": 64478055.0,
+        "wins": 1
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 63041672.0,
+        "calls": 9518.0,
+        "ns": 70107275.0,
+        "wins": 0
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 63041672.0,
+        "calls": 9518.0,
+        "ns": 64675470.5,
+        "wins": 2
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 63041680.0,
+        "calls": 9518.0,
+        "ns": 67495268.5,
+        "wins": 1
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 63041680.0,
+        "calls": 9518.0,
+        "ns": 67909626.0,
+        "wins": 1
+      }
+    ]
+  },
+  {
+    "file": "nginx-long.zst",
+    "explicit": true,
+    "frames": 1,
+    "modeled_blocks": 0,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 7860240.0,
+        "calls": 9514.0,
+        "ns": 19458262.0,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 7860232.0,
+        "calls": 9514.0,
+        "ns": 31908708.5,
+        "wins": 1
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 7860232.0,
+        "calls": 9514.0,
+        "ns": 27358113.5,
+        "wins": 1
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 7860240.0,
+        "calls": 9514.0,
+        "ns": 120352269.0,
+        "wins": 0
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 7860240.0,
+        "calls": 9514.0,
+        "ns": 23397411.0,
+        "wins": 0
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 7860240.0,
+        "calls": 9514.0,
+        "ns": 54075289.0,
+        "wins": 1
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 7860240.0,
+        "calls": 9514.0,
+        "ns": 21073897.5,
+        "wins": 0
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 7860240.0,
+        "calls": 9514.0,
+        "ns": 31206929.0,
+        "wins": 1
+      }
+    ]
+  },
+  {
+    "file": "nginx-multi.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 4,
+    "multiblock_frames": 1,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 56550680.0,
+        "calls": 1025.0,
+        "ns": 13869059.5,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 20628744.0,
+        "calls": 1025.0,
+        "ns": 8854757.5,
+        "wins": 2
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 48162064.0,
+        "calls": 1025.0,
+        "ns": 10694824.5,
+        "wins": 2
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 12240136.0,
+        "calls": 1025.0,
+        "ns": 8591756.0,
+        "wins": 2
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 40297112.0,
+        "calls": 1138.0,
+        "ns": 16491333.5,
+        "wins": 0
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 4365696.0,
+        "calls": 1136.0,
+        "ns": 15186770.0,
+        "wins": 0
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 48162072.0,
+        "calls": 1025.0,
+        "ns": 14957973.5,
+        "wins": 1
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 12240136.0,
+        "calls": 1025.0,
+        "ns": 9320354.5,
+        "wins": 2
+      }
+    ]
+  },
+  {
+    "file": "nginx-short.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 1,
+    "multiblock_frames": 0,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 55678384.0,
+        "calls": 348.0,
+        "ns": 8455164.0,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 17877680.0,
+        "calls": 348.0,
+        "ns": 2815473.5,
+        "wins": 2
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 40998320.0,
+        "calls": 348.0,
+        "ns": 4927796.0,
+        "wins": 2
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 3197616.0,
+        "calls": 348.0,
+        "ns": 2041555.5,
+        "wins": 2
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 39110688.0,
+        "calls": 394.0,
+        "ns": 5909503.0,
+        "wins": 2
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 1281472.0,
+        "calls": 388.0,
+        "ns": 3542035.0,
+        "wins": 2
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 40998320.0,
+        "calls": 348.0,
+        "ns": 9219846.5,
+        "wins": 1
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 3197616.0,
+        "calls": 348.0,
+        "ns": 2010589.5,
+        "wins": 2
+      }
+    ]
+  },
+  {
+    "file": "nginx-short.zst",
+    "explicit": true,
+    "frames": 1,
+    "modeled_blocks": 0,
+    "multiblock_frames": 0,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 529712.0,
+        "calls": 344.0,
+        "ns": 741839.5,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 491440.0,
+        "calls": 344.0,
+        "ns": 720227.0,
+        "wins": 1
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 529712.0,
+        "calls": 344.0,
+        "ns": 722265.0,
+        "wins": 1
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 491440.0,
+        "calls": 344.0,
+        "ns": 712685.5,
+        "wins": 1
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 529712.0,
+        "calls": 344.0,
+        "ns": 703311.5,
+        "wins": 2
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 491440.0,
+        "calls": 344.0,
+        "ns": 698198.0,
+        "wins": 2
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 529712.0,
+        "calls": 344.0,
+        "ns": 701378.5,
+        "wins": 2
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 491440.0,
+        "calls": 344.0,
+        "ns": 710252.0,
+        "wins": 2
+      }
+    ]
+  },
+  {
+    "file": "nginx-tiny.zst",
+    "explicit": false,
+    "frames": 1,
+    "modeled_blocks": 1,
+    "multiblock_frames": 0,
+    "arms": [
+      {
+        "arm": 0,
+        "allocation_bytes": 55169536.0,
+        "calls": 218.0,
+        "ns": 4513876.5,
+        "wins": 0
+      },
+      {
+        "arm": 7,
+        "allocation_bytes": 16843648.0,
+        "calls": 218.0,
+        "ns": 1715098.5,
+        "wins": 2
+      },
+      {
+        "arm": 8,
+        "allocation_bytes": 38457856.0,
+        "calls": 218.0,
+        "ns": 3650251.0,
+        "wins": 2
+      },
+      {
+        "arm": 15,
+        "allocation_bytes": 131968.0,
+        "calls": 218.0,
+        "ns": 109455.5,
+        "wins": 2
+      },
+      {
+        "arm": 16,
+        "allocation_bytes": 38468464.0,
+        "calls": 235.0,
+        "ns": 2525521.5,
+        "wins": 2
+      },
+      {
+        "arm": 23,
+        "allocation_bytes": 142576.0,
+        "calls": 235.0,
+        "ns": 162435.0,
+        "wins": 2
+      },
+      {
+        "arm": 32,
+        "allocation_bytes": 38457856.0,
+        "calls": 218.0,
+        "ns": 1951495.0,
+        "wins": 2
+      },
+      {
+        "arm": 39,
+        "allocation_bytes": 131968.0,
+        "calls": 218.0,
+        "ns": 104288.0,
+        "wins": 2
+      }
+    ]
+  }
+]

@@ -12,3 +12,8 @@ ext4 bytes, and verified codec demand for dense/wide as well as small ranges.
 This is not a standalone default or a retention-sharing result. A narrow
 raw-layout gain can disappear at the same physical extent once records
 compress less or consume more descriptors. Continue to hold pending race.
+
+Reconcile file-length and allocated-block movement separately for
+packs, body descriptors and the other store files. Increased record
+count can move space from payload into descriptor/file rounding
+costs even when the served window and member digest stay fixed.
