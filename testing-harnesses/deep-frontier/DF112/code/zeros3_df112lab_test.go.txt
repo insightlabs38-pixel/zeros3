@@ -24,6 +24,8 @@ package main
 
 import (
 	"runtime/pprof"
+	"io"
+	"sync/atomic"
 	"maps"
 	"bytes"
 	"crypto/sha256"
@@ -949,5 +951,123 @@ func TestDF112Cold(t *testing.T) {
 		slices.Sort(c4)
 		slices.Sort(c64)
 		fmt.Printf("DF112COLD\t%s\tv%d\tsize=%d\tc4k_p50=%.0f\tc64k_p50=%.0f\twhole=%.0f\n", x.key, x.vi, size, c4[len(c4)/2], c64[len(c64)/2], w)
+	}
+}
+
+// TestDF112DeltaProbe: for every delta-coded version in F38_KEEP, its envelope's frames (count, LZRC,
+// dictionary-primed, payload and span bytes) and one whole read through a fresh authority context in
+// 1 MiB pieces: frames decoded (with repeats), payload bytes decoded, dictionaries built, wall and CPU.
+func TestDF112DeltaProbe(t *testing.T) {
+	dir := os.Getenv("F38_KEEP")
+	if dir == "" {
+		t.Skip("set F38_KEEP")
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	raw, err := os.ReadFile(os.Getenv("F38_MANIFEST"))
+	mustOK(t, err)
+	keys := map[string]bool{}
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		keys[strings.Split(l, "\t")[0]] = true
+	}
+	for _, key := range slices.Sorted(maps.Keys(keys)) {
+		old, _, err := s.ListVersions("b", key)
+		mustOK(t, err)
+		for vi, h := range old {
+			m, err := s.readVerifiedManifest(h.manifestUUID, h.manifestSHA256)
+			if err != nil {
+				continue
+			}
+			sha, _ := decodeHexSHA256(m.ObjectSHA256)
+			rec, err := s.authLoad(sha)
+			if err != nil || rec == nil {
+				continue
+			}
+			ctx := s.newAuthCtx()
+			if os.Getenv("DF112_PC") == "1" { // as a served read: the store's program cache
+				ctx.pc, ctx.pcGen = s.xdprogs, s.xdprogs.generation()
+			}
+			var progs, pbytes, dicts, dbytes atomic.Int64
+			var tmu sync.Mutex
+			per := map[[32]byte]map[int64]int{}
+			ctx.trace = func(kind byte, sh [32]byte, tp, n int64) {
+				switch kind {
+				case 'p':
+					tmu.Lock()
+					if per[sh] == nil {
+						per[sh] = map[int64]int{}
+					}
+					per[sh][tp]++
+					tmu.Unlock()
+					progs.Add(1)
+					pbytes.Add(n)
+				case 'd':
+					dicts.Add(1)
+					dbytes.Add(n)
+				}
+			}
+			body, _, err := ctx.body(sha, 0, 1)
+			mustOK(t, err)
+			var nf, nl, nd int
+			var pl, sp int64
+			if d, ok := body.(*authDeltaBody); ok {
+				for _, f := range d.hdr.frames {
+					nf++
+					pl += f.plen
+					sp += f.span
+					if f.mode&xdModeLZRC != 0 {
+						nl++
+					}
+					if f.mode&xdModeDict != 0 {
+						nd++
+					}
+				}
+			}
+			t0, c0 := time.Now(), f38CPU()
+			buf := make([]byte, 1<<20)
+			for off := int64(0); off < rec.Size; off += int64(len(buf)) {
+				n := min(int64(len(buf)), rec.Size-off)
+				if _, err := body.ReadAt(buf[:n], off); err != nil && err != io.EOF {
+					t.Fatal(err)
+				}
+			}
+			fmt.Printf("DF112DELTA\t%s\tv%d\tform=%d\tdepth=%d\tbases=%d\tsize=%d\tframes=%d\tlzrc=%d\tdict=%d\tplen=%d\tspan=%d\tdecoded=%d\tdecbytes=%d\tdicts=%d\tdictbytes=%d\twall_us=%d\tcpu_us=%d\n",
+				key, vi, rec.Form, rec.Depth, len(rec.Bases), rec.Size, nf, nl, nd, pl, sp, progs.Load(), pbytes.Load(), dicts.Load(), dbytes.Load(),
+				time.Since(t0).Microseconds(), (f38CPU() - c0).Microseconds())
+			if d, ok := body.(*authDeltaBody); ok {
+				for _, b := range d.bases {
+					bd, ok := b.(*authDeltaBody)
+					if !ok {
+						continue
+					}
+					var nops, fb, mx, cb, lit int64
+					for i := range bd.hdr.frames {
+						ops, err := bd.decodeFrame(i)
+						mustOK(t, err)
+						if pr := xdCompile(bd.hdr.frames[i], ops); pr != nil {
+							cb += pr.size()
+						}
+						for _, o := range ops {
+							lit += int64(len(o.lit) + len(o.res))
+						}
+						nops += int64(len(ops))
+						x := xdFrameBytes(bd.hdr.frames[i], ops)
+						fb += x
+						mx = max(mx, x)
+					}
+					fmt.Printf("DF112BASE\t%s\tv%d\tbody=%x\tframes=%d\tops=%d\tframebytes=%d\tmaxframe=%d\tcompiled=%d\tlit=%d\n", key, vi, bd.rec.SHA[:4], len(bd.hdr.frames), nops, fb, mx, cb, lit)
+				}
+			}
+			for sh, m := range per {
+				tot := 0
+				for _, c := range m {
+					tot += c
+				}
+				br, _ := s.authLoad(sh)
+				fmt.Printf("DF112DELTABODY\t%s\tv%d\tbody=%x\tdepth=%d\tframes_decoded=%d\tdecodes=%d\n", key, vi, sh[:4], br.Depth, len(m), tot)
+			}
+			ctx.close()
+		}
 	}
 }

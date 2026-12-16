@@ -99934,6 +99934,13 @@ type authDeltaBody struct {
 	cprogs map[int]*xdProg
 	pkey   [32]byte
 	pkeyOK bool
+	// A served read keeps compiled the frames it has to decode a second time (DF112): their operations were
+	// evicted and the read came back to them, as a delta over deltas does when its copies jump across its
+	// bases. redec marks the frames this read has decoded; lprogs holds the compiled ones (FIFO lorder),
+	// counted in held.
+	redec  []bool
+	lprogs map[int]*xdProg
+	lorder []int
 	// pf lists, in order, the frames prefetchFrames may decode off the reader (LZRC without a dictionary).
 	pf []int
 	// raw is where execRaw stopped: an operation of frame raw.fi at envelope offset raw.pos and target
@@ -100411,6 +100418,9 @@ func xdExecShared(x *authExecState, pr *xdProg, bases []authBody, q []byte, off 
 // sharedFrame is frame i compiled, from this request's own frames or the store's program cache; nil when
 // the frame does not compile (the caller uses loadFrame).
 func (d *authDeltaBody) sharedFrame(i int) (*xdProg, error) {
+	if p := d.lprogs[i]; p != nil {
+		return p, nil
+	}
 	if p, ok := d.cprogs[i]; ok {
 		return p, nil // nil: this request serves the frame from its own decode (first sighting, or no compile)
 	}
@@ -100532,10 +100542,51 @@ func (d *authDeltaBody) loadFrame(i int) ([]xdOp, error) {
 	return ops, nil
 }
 
-// keepFrame counts a decoded frame and caches its operations.
+// keepFrame counts a decoded frame and caches its operations, or, in a served read that decodes the
+// frame a second time, its compiled program (keepCompiled).
 func (d *authDeltaBody) keepFrame(i int, ops []xdOp) {
 	d.noteFrame(i)
+	if d.c.pc != nil && d.c.frameCap == 0 {
+		if d.redec == nil {
+			d.redec = make([]bool, len(d.hdr.frames))
+		}
+		if d.redec[i] {
+			if pr := xdCompile(d.hdr.frames[i], ops); pr != nil {
+				d.keepCompiled(i, pr)
+				return
+			}
+		}
+		d.redec[i] = true
+	}
 	d.retainFrame(i, ops)
+}
+
+// keepCompiled keeps frame i compiled for the rest of a served read. The body's decoded frames and
+// compiled programs share authServedFrameBytes: decoded frames go first (a frame decoded once may not be
+// needed again), then the oldest programs. A whole read of a delta over two delta bases, whose copies
+// alternate across them, decoded each base frame 2-8 times (12-13 MB of operations per base against the
+// 8 MiB budget; compiled, 5-6 MB).
+func (d *authDeltaBody) keepCompiled(i int, pr *xdProg) {
+	n := pr.size()
+	for d.held+n > authServedFrameBytes && len(d.order)+len(d.lorder) > 0 {
+		if len(d.order) > 0 {
+			old := d.order[0]
+			d.held -= xdFrameBytes(d.hdr.frames[old], d.frames[old])
+			delete(d.frames, old)
+			d.order = d.order[1:]
+		} else {
+			old := d.lorder[0]
+			d.held -= d.lprogs[old].size()
+			delete(d.lprogs, old)
+			d.lorder = d.lorder[1:]
+		}
+	}
+	if d.lprogs == nil {
+		d.lprogs = map[int]*xdProg{}
+	}
+	d.lprogs[i] = pr
+	d.lorder = append(d.lorder, i)
+	d.held += n
 }
 
 // noteFrame counts a decoded frame.
@@ -100587,7 +100638,7 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 	for k := sort.SearchInts(d.pf, lo); k < len(d.pf) && d.pf[k] <= hi && len(jobs) < 8; k++ {
 		i := d.pf[k]
 		f := d.hdr.frames[i]
-		if _, ok := d.frames[i]; ok || d.c.pc != nil && (d.cprogs[i] != nil || d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0})) {
+		if _, ok := d.frames[i]; ok || d.lprogs[i] != nil || d.c.pc != nil && (d.cprogs[i] != nil || d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0})) {
 			continue
 		}
 		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}) {
@@ -100661,12 +100712,12 @@ func (d *authDeltaBody) ReadAt(p []byte, off int64) (int, error) {
 		fi := sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos > off }) - 1
 		f := d.hdr.frames[fi]
 		q := p[n : n+int(min(int64(len(p)-n), f.tpos+f.span-off))]
-		if _, ok := d.frames[fi]; !ok && d.cprogs[fi] == nil {
+		if _, ok := d.frames[fi]; !ok && d.cprogs[fi] == nil && d.lprogs[fi] == nil {
 			end := off + int64(len(p)-n)
 			last := sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos >= end }) - 1
 			d.prefetchFrames(fi, last)
 		}
-		if f.mode == 0 && f.plen >= authRawSparseMin && d.c.ranged && d.c.sparse && d.cprogs[fi] == nil {
+		if f.mode == 0 && f.plen >= authRawSparseMin && d.c.ranged && d.c.sparse && d.cprogs[fi] == nil && d.lprogs[fi] == nil {
 			if _, ok := d.frames[fi]; !ok {
 				k, err := d.execRaw(fi, q, off)
 				n += k

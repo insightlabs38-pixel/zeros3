@@ -2,7 +2,9 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/json"
 	"math/rand"
 	"os"
@@ -241,4 +243,129 @@ func FuzzDF112SSTParsedRecipe(f *testing.F) {
 			t.Fatal("second parse not served from the cache")
 		}
 	})
+}
+
+// TestDF112DeltaOverDeltaKeepsRevisitedFrames: a served whole read of a delta whose copies cycle through more of
+// its delta base's frames than the request keeps decoded (F38 SST compaction histories: each base frame was
+// decoded 2-8 times) decodes each base frame at most twice; the second decode is kept compiled. Bytes are
+// exact for whole and ranged served reads and for a scan read, and the compiled frames stay within
+// authServedFrameBytes.
+func TestDF112DeltaOverDeltaKeepsRevisitedFrames(t *testing.T) {
+	s := newTestStore(t)
+	base := genRandomBytes(112, 1<<20)
+	bsha, err := g1Pin(s, base)
+	mustOK(t, err)
+	copyOp := func(p []byte, b int, off, n int64) []byte {
+		return binary.AppendUvarint(binary.AppendUvarint(binary.AppendUvarint(append(p, 1), uint64(b)), uint64(off)), uint64(n))
+	}
+	// d1 over the pin: 40 frames of 4096 16-byte copies (about 13 MB of decoded operations against the 8 MiB budget)
+	const frames, opsPer, opLen = 40, 4096, 16
+	var d1 []byte
+	var progs [][]byte
+	var spans []int64
+	r := rand.New(rand.NewSource(112))
+	for range frames {
+		var p []byte
+		for range opsPer {
+			o := r.Int63n(int64(len(base)) - opLen)
+			p = copyOp(p, 0, o, opLen)
+			d1 = append(d1, base[o:o+opLen]...)
+		}
+		progs, spans = append(progs, p), append(spans, opsPer*opLen)
+	}
+	refs1 := []xdBaseRef{{bsha, int64(len(base))}}
+	blob1 := df106Envelope(int64(len(d1)), sha256Sum(d1), refs1, spans, progs)
+	rec1 := &authRecord{SHA: sha256Sum(d1), Size: int64(len(d1)), Gen: 1, Form: authFormDelta, Depth: 1, Bases: refs1}
+	rec1.Pieces, err = s.authWritePieces(context.Background(), blob1)
+	mustOK(t, err)
+	// top over d1: four frames (passes), each copying 4 KiB from every d1 frame in turn (an executor batch is
+	// one frame's operations, so the passes revisit d1's frames cyclically)
+	const fspan = opsPer * opLen
+	var top []byte
+	var progs2 [][]byte
+	var spans2 []int64
+	for pass := range 4 {
+		var p2 []byte
+		for f := range frames {
+			o := int64(f*fspan + pass*4096)
+			p2 = copyOp(p2, 0, o, 4096)
+			top = append(top, d1[o:o+4096]...)
+		}
+		progs2, spans2 = append(progs2, p2), append(spans2, frames*4096)
+	}
+	refs2 := []xdBaseRef{{rec1.SHA, rec1.Size}}
+	blob2 := df106Envelope(int64(len(top)), sha256Sum(top), refs2, spans2, progs2)
+	rec2 := &authRecord{SHA: sha256Sum(top), Size: int64(len(top)), Gen: 1, Form: authFormDelta, Depth: 2, Bases: refs2}
+	rec2.Pieces, err = s.authWritePieces(context.Background(), blob2)
+	mustOK(t, err)
+
+	open := func(served, sparse bool) (*authCtx, *authDeltaBody, map[int64]int) {
+		c := s.newAuthScanCtx()
+		if served {
+			c = s.newAuthCtx()
+			c.sparse = sparse
+			c.pc, c.pcGen = s.xdprogs, s.xdprogs.generation()
+		}
+		c.overlay = map[[32]byte]*authRecord{rec1.SHA: rec1, rec2.SHA: rec2}
+		t.Cleanup(c.close)
+		decodes := map[int64]int{}
+		var mu sync.Mutex
+		c.trace = func(kind byte, sha [32]byte, tpos, _ int64) {
+			if kind == 'p' && sha == rec1.SHA {
+				mu.Lock()
+				decodes[tpos]++
+				mu.Unlock()
+			}
+		}
+		b, _, err := c.body(rec2.SHA, 0, 1)
+		mustOK(t, err)
+		d, ok := b.(*authDeltaBody)
+		if !ok {
+			t.Fatalf("top body is %T", b)
+		}
+		return c, d, decodes
+	}
+	// a fresh program cache: the store-wide second sighting must not be what saves the decodes
+	s.xdprogs = newXDProgCache(xdProgCacheBytes())
+	_, d, decodes := open(true, false)
+	got := make([]byte, len(top))
+	mustOK(t, authReadFull(d, got, 0))
+	if !bytes.Equal(got, top) {
+		t.Fatal("served whole read: wrong bytes")
+	}
+	if len(decodes) != frames {
+		t.Fatalf("%d base frames decoded, want %d", len(decodes), frames)
+	}
+	for tpos, n := range decodes {
+		if n > 2 {
+			t.Fatalf("base frame at %d decoded %d times", tpos, n)
+		}
+	}
+	b1 := d.bases[0].(*authDeltaBody)
+	if len(b1.lprogs) == 0 {
+		t.Fatal("no revisited base frame was kept compiled (fixture no longer exceeds the decoded-frame budget)")
+	}
+	var compiled int64
+	for _, p := range b1.lprogs {
+		compiled += p.size()
+	}
+	if compiled > authServedFrameBytes || b1.held < compiled {
+		t.Fatalf("compiled frames hold %d bytes (body holds %d, budget %d)", compiled, b1.held, authServedFrameBytes)
+	}
+	// a scan context (proofs, verification) and ranged served reads return the same bytes
+	_, ds, _ := open(false, false)
+	mustOK(t, authReadFull(ds, got, 0))
+	if !bytes.Equal(got, top) {
+		t.Fatal("scan whole read: wrong bytes")
+	}
+	_, dr, _ := open(true, true)
+	for range 200 {
+		n := []int64{1, 4096, 65536}[r.Intn(3)]
+		off := r.Int63n(int64(len(top)) - n + 1)
+		q := make([]byte, n)
+		mustOK(t, authReadFull(dr, q, off))
+		if !bytes.Equal(q, top[off:off+n]) {
+			t.Fatalf("served ranged read [%d,+%d): wrong bytes", off, n)
+		}
+	}
 }
