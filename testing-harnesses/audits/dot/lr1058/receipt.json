@@ -1,0 +1,89 @@
+{
+  "exact_single_digest": 393216,
+  "mixed": [
+    {
+      "mutation": "append",
+      "records_per_pack": 1,
+      "cases": 80,
+      "focused": 90,
+      "conservative": 130
+    },
+    {
+      "mutation": "append",
+      "records_per_pack": 4,
+      "cases": 80,
+      "focused": 152,
+      "conservative": 859
+    },
+    {
+      "mutation": "append",
+      "records_per_pack": 16,
+      "cases": 80,
+      "focused": 117,
+      "conservative": 4837
+    },
+    {
+      "mutation": "retire",
+      "records_per_pack": 1,
+      "cases": 80,
+      "focused": 9,
+      "conservative": 59
+    },
+    {
+      "mutation": "retire",
+      "records_per_pack": 4,
+      "cases": 80,
+      "focused": 77,
+      "conservative": 788
+    },
+    {
+      "mutation": "retire",
+      "records_per_pack": 16,
+      "cases": 80,
+      "focused": 129,
+      "conservative": 4678
+    },
+    {
+      "mutation": "tier-flip",
+      "records_per_pack": 1,
+      "cases": 80,
+      "focused": 36,
+      "conservative": 36
+    },
+    {
+      "mutation": "tier-flip",
+      "records_per_pack": 4,
+      "cases": 80,
+      "focused": 148,
+      "conservative": 148
+    },
+    {
+      "mutation": "tier-flip",
+      "records_per_pack": 16,
+      "cases": 80,
+      "focused": 571,
+      "conservative": 571
+    },
+    {
+      "mutation": "reorder",
+      "records_per_pack": 1,
+      "cases": 80,
+      "focused": 116,
+      "conservative": 142
+    },
+    {
+      "mutation": "reorder",
+      "records_per_pack": 4,
+      "cases": 80,
+      "focused": 1257,
+      "conservative": 2332
+    },
+    {
+      "mutation": "reorder",
+      "records_per_pack": 16,
+      "cases": 80,
+      "focused": 3318,
+      "conservative": 5119
+    }
+  ]
+}

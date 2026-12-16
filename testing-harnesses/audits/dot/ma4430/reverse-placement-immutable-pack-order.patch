@@ -1,0 +1,196 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117,36 +117,36 @@
+ //    43287    Pack reclamation and repacking (`zeros3 repack`)
+ //    45432    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+ //    45892    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50131    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    50643    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51156    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    52389    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    56816    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    59339    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    60308    Delta sync client, credentials, and parallel transfer
+-//    63952    Bulk logical-chunk transport (v2)
+-//    64866    Recursive directory sync
+-//    65796    Remote replication (`zeros3 replicate`)
+-//    67166    Peer-assisted corruption repair (`zeros3 repair`)
+-//    67868    Namespace (prefix/bucket) replication
+-//    70444    Copy-on-write namespace fork (`zeros3 fork`)
+-//    70652    Snapshots and restore
+-//    72925    Structural diff and inspect (introspection)
+-//    75576    Portable snapshot bundles (`zeros3 bundle`)
+-//    77398    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    78278    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    97847    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110238    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118138    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119224    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   120580    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   121812    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   123264    Verified decoded-window cache (B9)
+-//   125550    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   126906    Windowed and estimated similarity deltas (extracted dcore)
+-//   129165    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   137292    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   143564    CLI dispatch, HTTP server/startup, and main
++//    50064    Optimization scheduling: dirty families, bounded slices (DF27)
++//    50576    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51089    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    52322    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    56749    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    59272    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    60241    Delta sync client, credentials, and parallel transfer
++//    63885    Bulk logical-chunk transport (v2)
++//    64799    Recursive directory sync
++//    65729    Remote replication (`zeros3 replicate`)
++//    67099    Peer-assisted corruption repair (`zeros3 repair`)
++//    67801    Namespace (prefix/bucket) replication
++//    70377    Copy-on-write namespace fork (`zeros3 fork`)
++//    70585    Snapshots and restore
++//    72858    Structural diff and inspect (introspection)
++//    75509    Portable snapshot bundles (`zeros3 bundle`)
++//    77331    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    78211    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    97780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110171    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   120513    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   121745    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123197    Verified decoded-window cache (B9)
++//   125483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   126839    Windowed and estimated similarity deltas (extracted dcore)
++//   129098    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   137225    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   143497    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -49638,77 +49638,6 @@
+ 	return tg, tg.observer(pol.resolver())
+ }
+ 
+-func placementSelectionOrder(st *packState, known map[[2]string]bool, chosen map[int32]bool) []int32 {
+-
+-	var order []int32
+-	for i, p := range st.packs {
+-		if !p.open && !st.isGone(uint32(i)) && !chosen[int32(i)] && known[[2]string{p.tier.String(), p.id}] {
+-			order = append(order, int32(i))
+-		}
+-	}
+-	slices.SortFunc(order, func(a, b int32) int {
+-		return cmp.Or(cmp.Compare(st.packs[a].tier, st.packs[b].tier), cmp.Compare(st.packs[a].id, st.packs[b].id))
+-	})
+-	return order
+-}
+-
+-// placementPreOrder is owned by the existing placement cache and describes
+-// only sealed, non-retired slots of that immutable snapshot. All epoch and
+-// preselected-pack filters are applied again, even when the order is reused.
+-type placementPreOrder struct {
+-	slots     []int32
+-	ambiguous bool
+-}
+-
+-func (s *Store) placementOrders(st *packState, known map[[2]string]bool, chosen map[int32]bool, tg *tierTargets) ([]int32, *placementPreOrder) {
+-	var cur *placementPreOrder
+-	if c := s.place; c != nil && c.st == st && c.g == tg.g && c.g == s.graph {
+-		cur = c.ordering
+-	}
+-	if cur == nil && tg.g != nil && tg.g == s.graph && len(st.packs) >= 256 &&
+-		len(known) >= len(st.packs)/2 && len(chosen) <= len(st.packs)/8 {
+-		cur = &placementPreOrder{}
+-		for i, p := range st.packs {
+-			if !p.open && !st.isGone(uint32(i)) {
+-				cur.slots = append(cur.slots, int32(i))
+-			}
+-		}
+-		order := func(a, b int32) int {
+-			return cmp.Or(cmp.Compare(st.packs[a].tier, st.packs[b].tier), cmp.Compare(st.packs[a].id, st.packs[b].id))
+-		}
+-		slices.SortFunc(cur.slots, order)
+-		for j := 1; j < len(cur.slots); j++ {
+-			if order(cur.slots[j-1], cur.slots[j]) == 0 {
+-				cur.slots = nil
+-				cur.ambiguous = true
+-				break
+-			}
+-		}
+-	}
+-	if cur == nil || cur.ambiguous {
+-		return placementSelectionOrder(st, known, chosen), cur
+-	}
+-	var keep []int32
+-	borrow := true
+-	for j, i := range cur.slots {
+-		p := &st.packs[i]
+-		if !chosen[i] && known[[2]string{p.tier.String(), p.id}] {
+-			if !borrow {
+-				keep = append(keep, i)
+-			}
+-		} else if borrow {
+-			borrow = false
+-			if j != 0 {
+-				keep = append(keep, cur.slots[:j]...)
+-			}
+-		}
+-	}
+-	if borrow {
+-		return cur.slots, cur
+-	}
+-	return keep, cur
+-}
+-
+ // maintSelectPlacement appends the misplaced sealed packs of T0 to sel.
+ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[2]string]bool, sel []packUsage, opt MaintOptions, rep *MaintReport) ([]packUsage, error) {
+ 	pr := rep.Placement
+@@ -49724,14 +49653,19 @@
+ 			srcBytes += u.Size
+ 		}
+ 	}
+-	order, preordered := s.placementOrders(st, ep.packs0, chosen, tg)
++	var order []int32
++	for i, p := range st.packs {
++		if !p.open && !st.isGone(uint32(i)) && !chosen[int32(i)] && ep.packs0[[2]string{p.tier.String(), p.id}] {
++			order = append(order, int32(i))
++		}
++	}
++	slices.SortFunc(order, func(a, b int32) int {
++		return cmp.Or(cmp.Compare(st.packs[a].tier, st.packs[b].tier), cmp.Compare(st.packs[a].id, st.packs[b].id))
++	})
+ 	compact := s.remoteCompactions(st, order, opt.MaxLivePercent)
+ 	staged := map[tier]int64{}
+ 	ready := map[tier]bool{tierHot: true}
+ 	classes := s.placeClasses(st, order, tg, pr)
+-	if s.place != nil && s.place.st == st {
+-		s.place.ordering = preordered
+-	}
+ 	for _, idx := range order {
+ 		p := st.packs[idx]
+ 		c, ok := classes[idx]
+@@ -49815,11 +49749,10 @@
+ 
+ // placeCache is the last placement pass's classes and the state they describe.
+ type placeCache struct {
+-	g        *liveGraph
+-	st       *packState
+-	tr       map[[32]byte]tier
+-	cls      map[int32]packClass
+-	ordering *placementPreOrder
++	g   *liveGraph
++	st  *packState
++	tr  map[[32]byte]tier
++	cls map[int32]packClass
+ }
+ 
+ // placeClassVerify makes every incremental class be compared with a fresh one (tests); mismatches are counted.
+@@ -116422,7 +116355,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1a8b2d277dfc1f83e7e48b657387b467bf6cb1a9ee8a40094415070ae9c6eb8c"
++const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
+ 
+ // END rgProducerSource
+ 

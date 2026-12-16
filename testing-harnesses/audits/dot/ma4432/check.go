@@ -44,10 +44,10 @@ func TestMA4432StablePlacementDelta(t *testing.T) {
 	transient := map[[32]byte]tier{}
 	for sha := range before.primaries() {
 		if len(g.flipP) < 3 {
-			g.flipP[sha] = struct{}{}
+			g.flipP[*sha] = struct{}{}
 		}
 		if len(transient) < 7 {
-			transient[sha] = tierCold
+			transient[*sha] = tierCold
 		}
 	}
 	if len(g.flipP) != 3 || len(before.packs) < 12 {
