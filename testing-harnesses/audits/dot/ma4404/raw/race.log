@@ -1,0 +1,17 @@
+=== RUN   TestMA4404BoundedWideAuthority
+    shape_test.go:110: MA4404 stock=true round=0 alloc=9348296 cpu_ns=657956000
+    shape_test.go:110: MA4404 stock=false round=0 alloc=2992000 cpu_ns=197185000
+    shape_test.go:110: MA4404 stock=false round=1 alloc=2992688 cpu_ns=201119000
+    shape_test.go:110: MA4404 stock=true round=1 alloc=9345040 cpu_ns=232401000
+    shape_test.go:110: MA4404 stock=true round=2 alloc=9329216 cpu_ns=264231000
+    shape_test.go:110: MA4404 stock=false round=2 alloc=2992000 cpu_ns=189648000
+    shape_test.go:110: MA4404 stock=false round=3 alloc=2991992 cpu_ns=198116000
+    shape_test.go:110: MA4404 stock=true round=3 alloc=9320872 cpu_ns=225902000
+    shape_test.go:110: MA4404 stock=true round=4 alloc=9328880 cpu_ns=229587000
+    shape_test.go:110: MA4404 stock=false round=4 alloc=2992264 cpu_ns=472978000
+    shape_test.go:110: MA4404 stock=false round=5 alloc=3008160 cpu_ns=259494000
+    shape_test.go:110: MA4404 stock=true round=5 alloc=9304336 cpu_ns=225752000
+    shape_test.go:127: MA4404 21 exact signed authoritative responses (no CDC fallbacks)
+--- PASS: TestMA4404BoundedWideAuthority (4.08s)
+PASS
+ok  	command-line-arguments	5.097s

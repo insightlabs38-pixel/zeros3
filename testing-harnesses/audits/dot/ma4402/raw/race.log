@@ -1,0 +1,9 @@
+=== RUN   TestMA4402RemoteCleaningHoldout
+    shape_test.go:114: MA4402 actual before-prune packs=20 bundles=5 stats=20/0 chosen=0
+    shape_test.go:114: MA4402 actual pruned-mixed-age packs=20 bundles=5 stats=20/9 chosen=2
+    shape_test.go:114: MA4402 actual pruned-old packs=20 bundles=5 stats=20/20 chosen=5
+    shape_test.go:205: MA4402 actual age crossover live=3674802 size=4479083
+    shape_test.go:211: MA4402 exact signed remote reads after reopen
+--- PASS: TestMA4402RemoteCleaningHoldout (3.31s)
+PASS
+ok  	command-line-arguments	4.339s

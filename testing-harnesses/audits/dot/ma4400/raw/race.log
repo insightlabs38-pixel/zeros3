@@ -1,0 +1,37 @@
+=== RUN   TestMA4400WideAuthority
+    shape_test.go:101: MA4400 stock=true round=0 alloc=17459368 cpu_ns=905935000
+    shape_test.go:101: MA4400 stock=false round=0 alloc=3594200 cpu_ns=341373000
+    shape_test.go:101: MA4400 stock=false round=1 alloc=3594192 cpu_ns=303601000
+    shape_test.go:101: MA4400 stock=true round=1 alloc=17423264 cpu_ns=354770000
+    shape_test.go:101: MA4400 stock=true round=2 alloc=17439968 cpu_ns=341227000
+    shape_test.go:101: MA4400 stock=false round=2 alloc=3586360 cpu_ns=311965000
+    shape_test.go:101: MA4400 stock=false round=3 alloc=3585824 cpu_ns=650000000
+    shape_test.go:101: MA4400 stock=true round=3 alloc=17440232 cpu_ns=454580000
+    shape_test.go:101: MA4400 stock=true round=4 alloc=17431752 cpu_ns=365664000
+    shape_test.go:101: MA4400 stock=false round=4 alloc=3586248 cpu_ns=296779000
+    shape_test.go:101: MA4400 stock=false round=5 alloc=3585712 cpu_ns=301667000
+    shape_test.go:101: MA4400 stock=true round=5 alloc=17431456 cpu_ns=357416000
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-fe5b-7613-8ca5-4399b49cfaa2 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-fe7d-70ca-820e-e958a3dc0066 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-fe9b-7740-95c6-90cb2109915f unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-feba-7863-9717-be08be8b4758 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-fed6-7bdb-8793-75d0386b5651 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-fef3-7f6a-b99d-dce074e6ef9c unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-ff10-7bf1-9739-b80418670e51 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-ff2c-7bbf-85c2-72561aa05a5f unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-ff48-774c-9eb0-3b0909118daf unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-ff64-75d2-951a-03b1d065b9be unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-ff82-75b5-ac79-11101b6d1031 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-ff9e-700c-ac08-c3da702a32bd unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-ffc1-7389-823c-67254e1e69d5 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d6-ffe0-7be6-b5a5-0d9a855c36d3 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d7-0004-7a14-a70c-f529d6de52e6 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d7-0029-703a-9ed3-3119972a1b94 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d7-004c-728f-9163-5383b633ab78 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d7-0072-72b6-9b72-537396f13edd unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d7-0096-74b4-bfd2-956c718c4e07 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d7-00ba-78b2-8a6c-37f61e5a31a6 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+2026/12/16 16:51:48 zeros3: authoritative body of manifest 01a280d7-00df-73d5-a700-a3fcbd4ab930 unreadable, trying its CDC chunk list: authority: dependency limit exceeded: open bodies
+--- PASS: TestMA4400WideAuthority (5.72s)
+PASS
+ok  	command-line-arguments	6.744s
