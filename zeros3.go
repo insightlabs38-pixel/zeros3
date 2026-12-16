@@ -21919,6 +21919,7 @@ type Store struct {
 	graph       *liveGraph
 	graphClosed atomic.Bool
 	usage       *usageCache  // DF49: the last pass's pack usage counts (under maintMu)
+	place       *placeCache  // DF117: the last placement pass's pack classes (under maintMu)
 	graphPre    *graphPreLog // DF82: an explicit pass's record and root logs, taken before its scan (under maintMu)
 }
 
@@ -36893,6 +36894,9 @@ type liveGraph struct {
 	// flipC, flipM: the chunks and manifests whose count crossed zero since the pack usage counts were taken
 	// (a parity set: present = liveness differs from then); nil until usage counts exist.
 	flipC, flipM map[[32]byte]bool
+	// flipP (DF117): the chunks whose liveness or effective tier changed since the placement classes were taken
+	// (nil until a placement pass takes them).
+	flipP map[[32]byte]struct{}
 	// DF82, authority bodies: every record the persistent roots reach, with the edges it was counted by, and
 	// the committed records nothing persistent reaches (orphan candidates; presence changes only by a logged
 	// mutation, authInvalidate).
@@ -37967,9 +37971,16 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		p := g.chunks.slot(sum)
 		was := g.chunks.cnt[p]
 		g.chunks.lens[p] = e.n
+		var wasT tier
+		if g.tiers != nil {
+			wasT = g.chunks.tierAt(p)
+		}
 		g.chunks.add(p, e.net)
 		if g.tiers != nil {
 			g.chunks.hw[p], _ = g.chunks.hw[p].add(was, e.dt)
+			if g.flipP != nil && ((was == 0) != (g.chunks.cnt[p] == 0) || g.chunks.cnt[p] > 0 && wasT != g.chunks.tierAt(p)) {
+				g.flipP[sum] = struct{}{}
+			}
 		}
 		if was == 0 && g.chunks.cnt[p] > 0 {
 			fresh = append(fresh, sum)
@@ -49555,6 +49566,7 @@ type PlacementReport struct {
 	SpaceDeferred         int    `json:"space_deferred,omitempty"`
 	Unreadable            int    `json:"unreadable_packs,omitempty"`
 	ClassifyMicros        int64  `json:"classify_us"`
+	Classified            int    `json:"classified_packs,omitempty"` // read and classified (DF117: the others kept their class)
 	// ActiveEligibleBytes: payload of the active segment whose target tier is
 	// not hot; RotatedBytes: the size of the segment the pass sealed for it.
 	ActiveEligibleBytes int64  `json:"active_eligible_bytes,omitempty"`
@@ -49620,10 +49632,11 @@ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[
 	compact := s.remoteCompactions(st, order, opt.MaxLivePercent)
 	staged := map[tier]int64{}
 	ready := map[tier]bool{tierHot: true}
+	classes := s.placeClasses(st, order, tg, pr)
 	for _, idx := range order {
 		p := st.packs[idx]
-		c, err := s.classifyPack(st, idx, tg, nil)
-		if err != nil {
+		c, ok := classes[idx]
+		if !ok {
 			pr.Unreadable++ // left in place; verify reports it
 			continue
 		}
@@ -49685,6 +49698,114 @@ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[
 		rep.RewriteSourceBytes += p.size
 	}
 	return sel, nil
+}
+
+// ---- incremental pack classification (DF117) ----------------------------------------------------------------
+//
+// A sealed pack's class depends on its records' targets (liveness and effective tier) and on where else the
+// locator holds them. Between two placement passes over the same tracked graph it changes only for packs holding
+// a chunk whose liveness or tier changed (the graph's flipP), a chunk of either pass's transient roots, or a chunk
+// with a record in a locator level the previous classes did not see; new packs are classified anyway. Any
+// retirement, pack-table change, persisted level, other graph or large change classifies every pack again. A class
+// only plans: the carry re-derives every record's destination from the targets, and verify owns damage; a pack
+// that failed to classify is retried every pass. Tests compare every incremental class with a full one.
+
+// placeCache is the last placement pass's classes and the state they describe.
+type placeCache struct {
+	g   *liveGraph
+	st  *packState
+	tr  map[[32]byte]tier
+	cls map[int32]packClass
+}
+
+// placeClassVerify makes every incremental class be compared with a fresh one (tests); mismatches are counted.
+var placeClassVerify bool
+var placeClassMismatch, placeClassDeltas atomic.Int64
+
+// placeClasses classifies the packs of order against tg (missing: unreadable).
+func (s *Store) placeClasses(st *packState, order []int32, tg *tierTargets, pr *PlacementReport) map[int32]packClass {
+	out := make(map[int32]packClass, len(order))
+	redo, delta := s.placeRedo(st, tg)
+	c := s.place
+	for _, idx := range order {
+		if delta && int(idx) < len(c.st.packs) && !redo[idx] {
+			if cl, ok := c.cls[idx]; ok {
+				out[idx] = cl
+				if placeClassVerify {
+					if fresh, err := s.classifyPack(st, idx, tg, nil); err != nil || fresh != cl {
+						placeClassMismatch.Add(1)
+						log.Printf("zeros3: incremental class of pack %s differs from a fresh one", st.packs[idx].label())
+					}
+				}
+				continue
+			}
+		}
+		cl, err := s.classifyPack(st, idx, tg, nil)
+		if err == nil {
+			out[idx] = cl
+			pr.Classified++
+		}
+	}
+	s.place = nil
+	if g := tg.g; g != nil && g == s.graph {
+		s.place = &placeCache{g: g, st: st, tr: tg.tr, cls: out}
+		g.flipP = map[[32]byte]struct{}{}
+	}
+	if delta {
+		placeClassDeltas.Add(1)
+	}
+	return out
+}
+
+// placeRedo lists the packs whose class may differ from the cached one; false: classify every pack.
+func (s *Store) placeRedo(st *packState, tg *tierTargets) (map[int32]bool, bool) {
+	c, g := s.place, tg.g
+	if c == nil || g == nil || c.g != g || g.flipP == nil || len(st.packs) < len(c.st.packs) || !slices.Equal(st.gone, c.st.gone) {
+		return nil, false
+	}
+	for i := range c.st.packs {
+		if a, b := &c.st.packs[i], &st.packs[i]; a.id != b.id || a.tier != b.tier || a.open != b.open {
+			return nil, false
+		}
+	}
+	old := map[*locIndex]bool{}
+	for _, ix := range c.st.levels {
+		old[ix] = true
+	}
+	sums := map[[32]byte]struct{}{}
+	for _, ix := range st.levels {
+		if old[ix] {
+			continue
+		}
+		if ix.disk != nil || ix.run != nil {
+			return nil, false
+		}
+		for i := range ix.recs {
+			sums[ix.recs[i].sum] = struct{}{}
+		}
+		for i := range ix.dups {
+			sums[ix.dups[i].sum] = struct{}{}
+		}
+	}
+	for sum := range g.flipP {
+		sums[sum] = struct{}{}
+	}
+	for _, tr := range []map[[32]byte]tier{c.tr, tg.tr} {
+		for sum := range tr {
+			sums[sum] = struct{}{}
+		}
+	}
+	if len(sums) > max(1<<12, g.chunks.live/4) {
+		return nil, false
+	}
+	redo := map[int32]bool{}
+	var locs [8]packLoc
+	for sum := range sums {
+		for _, loc := range st.appendLocs(locs[:0], sum) {
+			redo[loc.pack] = true
+		}
+	}
+	return redo, true
 }
 
 // remoteCompactions names the live member packs, among order, of remote

@@ -1,10 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"cmp"
 	"encoding/hex"
 	"fmt"
 	"maps"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -222,6 +224,7 @@ func df117Targets(t *testing.T, tg *tierTargets) map[[32]byte]chunkWant {
 // tier targets equal the slow oracle's; scheduled marks advance the graph by delta, explicit marks audit it.
 func TestDF117GraphTiersMatchOracle(t *testing.T) {
 	df49Verify(t)
+	df117VerifyClasses(t)
 	s, dir := df48Store(t)
 	defer func() { s.Close() }()
 	s.setRepMode(repModeShadow)
@@ -405,4 +408,144 @@ func TestDF117GraphTiersMatchOracle(t *testing.T) {
 		t.Fatalf("not exercised: %d delta marks, shared base hot %v, %d reps, %d bodies", deltas, sharedHot, len(s.graph.reps), len(s.graph.bodies))
 	}
 	t.Logf("%d delta marks agreed with the oracle; %d live records, %d representation roots", deltas, len(s.graph.bodies), len(s.graph.reps))
+}
+
+// df117VerifyClasses makes every incremental pack class be compared with a fresh classification for the test.
+func df117VerifyClasses(t *testing.T) {
+	placeClassVerify = true
+	placeClassMismatch.Store(0)
+	placeClassDeltas.Store(0)
+	t.Cleanup(func() {
+		t.Logf("pack classes: %d incremental passes, verified against fresh classes", placeClassDeltas.Load())
+		placeClassVerify = false
+		if n := placeClassMismatch.Load(); n != 0 {
+			t.Errorf("%d incremental pack classes differed from fresh ones", n)
+		}
+	})
+}
+
+// df117Placed lists the live chunks (oracle) that have no copy in their target tier; a hot target may be served
+// by a loose chunk file.
+func df117Placed(t *testing.T, s *Store, want map[[32]byte]chunkWant) (misplaced []string) {
+	t.Helper()
+	st := s.packSnap()
+	var locs [8]packLoc
+	for sum, w := range want {
+		ok := false
+		for _, loc := range st.appendLocs(locs[:0], sum) {
+			ok = ok || loc.tier == w.t
+		}
+		if !ok && w.t == tierHot {
+			_, err := os.Stat(s.chunkPath(sum))
+			ok = err == nil
+		}
+		if !ok {
+			misplaced = append(misplaced, fmt.Sprintf("%x->%v", sum[:4], w.t))
+		}
+	}
+	return misplaced
+}
+
+// Online placement passes over a changing history converge every live chunk into its oracle tier, keep every
+// current and retained version exact, and classify incrementally (each incremental class equals a fresh one).
+func TestDF117PlacementLifecycle(t *testing.T) {
+	df49Verify(t)
+	df117VerifyClasses(t)
+	oldRot := segRotateMinBytes
+	segRotateMinBytes = 1 // small history is rotated out of the active segment
+	t.Cleanup(func() { segRotateMinBytes = oldRot })
+	s, dir := df48Store(t)
+	defer func() { s.Close() }()
+	mustOK(t, s.CreateBucket("a"))
+	mustOK(t, saveTierPolicy(dir, tierPolicy{rules: []tierPolicyRule{{Scope: "current", Bucket: "a", Tier: "cold"},
+		{Scope: "history", Bucket: "b", Prefix: "k1", Tier: "warm"}}}))
+	vers := map[string][][]byte{}
+	put := func(b, k string, data []byte) {
+		_, err := s.PutObject(b, k, data, "application/octet-stream", nil)
+		mustOK(t, err)
+		vers[b+"/"+k] = append(vers[b+"/"+k], data)
+	}
+	opt := defaultMaintOptions()
+	opt.reuse, opt.Placement = true, true
+	passes, moved := 0, 0
+	converge := func(name string) {
+		for range 12 {
+			rep, err := s.maintainOnline(t.Context(), opt)
+			mustOK(t, err)
+			passes++
+			moved += rep.Placement.Packs
+			if rep.Placement.MisplacedPacks == 0 && rep.Placement.PendingPacks == 0 && rep.Placement.SpaceDeferred == 0 {
+				break
+			}
+		}
+		// The quiet segment rotation needs a pass that saw the segment unchanged; close it to place the rest.
+		if d := df117Placed(t, s, df117Oracle(t, s)); len(d) > 0 {
+			s.sealSegments()
+			for range 6 {
+				rep, err := s.maintainOnline(t.Context(), opt)
+				mustOK(t, err)
+				passes++
+				moved += rep.Placement.Packs
+			}
+		}
+		if d := df117Placed(t, s, df117Oracle(t, s)); len(d) > 0 {
+			t.Fatalf("%s: %d live chunks are not in their target tier: %v", name, len(d), d[:min(len(d), 6)])
+		}
+	}
+	for round := range 4 {
+		for i := range 12 {
+			put("b", fmt.Sprintf("k%d", i%4), b4Body(1000*round+i, 20<<10+i*997))
+			put("a", fmt.Sprintf("c%d", i%3), b4Body(5000+1000*round+i, 9<<10))
+		}
+		converge(fmt.Sprintf("round %d", round))
+		for range 3 { // quiet passes: classes come from the cache
+			_, err := s.maintainOnline(t.Context(), opt)
+			mustOK(t, err)
+		}
+	}
+	base := b4Body(4242, 64<<10)
+	put("a", "base", base)
+	for i := range 3 {
+		v := slices.Clone(base)
+		v[300+i] ^= 1
+		put("b", fmt.Sprintf("v%d", i), v)
+		df82Delta(t, s, base, v)
+	}
+	converge("shared base")
+	entries, err := s.captureSnapshotEntries("b", "")
+	mustOK(t, err)
+	mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(),
+		CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}))
+	mustOK(t, s.DeleteObject("b", "k2"))
+	zero := 0
+	res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &zero})
+	mustOK(t, err)
+	mustOK(t, s.ApplyHistoryPrune(&res))
+	converge("snapshot, delete, prune")
+	mustOK(t, s.Close())
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	for k, vs := range vers {
+		b, key, _ := strings.Cut(k, "/")
+		_, got, err := s.GetObject(b, key)
+		if b == "b" && key == "k2" {
+			if err == nil {
+				t.Fatalf("%s: deleted object readable", k)
+			}
+			continue
+		}
+		mustOK(t, err)
+		if !bytes.Equal(got, vs[len(vs)-1]) {
+			t.Fatalf("%s: current version differs", k)
+		}
+	}
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("verify -deep: %+v", v.Issues)
+	}
+	if moved == 0 || placeClassDeltas.Load() == 0 {
+		t.Fatalf("not exercised: %d packs placed, %d incremental classifications", moved, placeClassDeltas.Load())
+	}
+	t.Logf("%d passes placed %d packs", passes, moved)
 }
