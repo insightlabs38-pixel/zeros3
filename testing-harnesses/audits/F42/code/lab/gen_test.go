@@ -138,7 +138,7 @@ func TestOracleCPythonNumPy(t *testing.T) {
 	fr := func(w int, start, step float64, n int) []byte {
 		d := (start + step) - start
 		if w == 4 {
-			d = float64(float32(float32(step) + float32(start)) - float32(start))
+			d = float64(float32(float32(step)+float32(start)) - float32(start))
 			start = float64(float32(start))
 		}
 		return gen(t, &Recipe{Op: OpFRamp, Width: w, FStart: start, FStep: d, Size: int64(n * w)})
@@ -199,6 +199,24 @@ func TestRangesEqualWhole(t *testing.T) {
 			if n != len(p) || !bytes.Equal(p, whole[c[0]:c[1]]) {
 				t.Fatalf("op %d range %v differs", r.Op, c)
 			}
+		}
+	}
+}
+
+func TestNumpySeedSequencePCG64(t *testing.T) {
+	want := map[uint64][2]string{
+		1:         {"207833532711051698738587646355624148094", "194290289479364712180083596243593368443"},
+		25:        {"265585044178337353093732069453030795047", "120305887896181029801191909598680865455"},
+		1<<40 + 3: {"94011117801370930250866704679616638292", "275560129307091723105438643693801968191"},
+	}
+	for seed, w := range want {
+		hi, lo, ih, il := NumpyPCG64State(seed)
+		s := new(big.Int).Lsh(new(big.Int).SetUint64(hi), 64)
+		s.Or(s, new(big.Int).SetUint64(lo))
+		q := new(big.Int).Lsh(new(big.Int).SetUint64(ih), 64)
+		q.Or(q, new(big.Int).SetUint64(il))
+		if s.String() != w[0] || q.String() != w[1] {
+			t.Fatalf("seed %d: state %s inc %s", seed, s, q)
 		}
 	}
 }
