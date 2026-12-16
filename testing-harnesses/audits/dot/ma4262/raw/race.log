@@ -1,0 +1,72 @@
+=== RUN   TestB5RepeatedSpanAdmits
+--- PASS: TestB5RepeatedSpanAdmits (1.27s)
+=== RUN   TestB5RepeatedSpanAdmitsAuthority
+--- PASS: TestB5RepeatedSpanAdmitsAuthority (4.63s)
+=== RUN   TestMA4262BlockedRange
+=== RUN   TestMA4262BlockedRange/cdc/1/0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=1 policy=0 pass=0 stored=13094 rec=2 blocked=1 partial=1 max_logical=32768 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=1 policy=0 pass=1 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=1 policy=0 pass=2 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=1 policy=0 pass=3 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=1 policy=0 pass=4 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=1 policy=0 pass=5 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=0 admits=0 retained=0
+=== RUN   TestMA4262BlockedRange/cdc/1/1
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=1 policy=1 pass=0 stored=13094 rec=2 blocked=1 partial=1 max_logical=32768 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=1 policy=1 pass=1 stored=11645 rec=1 blocked=1 partial=1 max_logical=32768 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=1 policy=1 pass=2 stored=11645 rec=1 blocked=1 partial=1 max_logical=32768 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=1 policy=1 pass=3 stored=11645 rec=1 blocked=1 partial=1 max_logical=32768 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=1 policy=1 pass=4 stored=11645 rec=1 blocked=1 partial=1 max_logical=32768 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=1 policy=1 pass=5 stored=11645 rec=1 blocked=1 partial=1 max_logical=32768 shared_hits=0 admits=0 retained=0
+=== RUN   TestMA4262BlockedRange/cdc/32/0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=32 policy=0 pass=0 stored=13094 rec=2 blocked=1 partial=1 max_logical=32768 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=32 policy=0 pass=1 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=0 admits=1 retained=109983
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=32 policy=0 pass=2 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=2 admits=0 retained=109983
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=32 policy=0 pass=3 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=2 admits=0 retained=109983
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=32 policy=0 pass=4 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=2 admits=0 retained=109983
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=32 policy=0 pass=5 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=2 admits=0 retained=109983
+=== RUN   TestMA4262BlockedRange/cdc/32/1
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=32 policy=1 pass=0 stored=13094 rec=2 blocked=1 partial=1 max_logical=32768 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=32 policy=1 pass=1 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=0 admits=1 retained=109983
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=32 policy=1 pass=2 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=2 admits=0 retained=109983
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=32 policy=1 pass=3 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=2 admits=0 retained=109983
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=32 policy=1 pass=4 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=2 admits=0 retained=109983
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=cdc mib=32 policy=1 pass=5 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=2 admits=0 retained=109983
+=== RUN   TestMA4262BlockedRange/authority/1/0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=1 policy=0 pass=0 stored=12853 rec=2 blocked=1 partial=1 max_logical=32768 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=1 policy=0 pass=1 stored=19136 rec=1 blocked=1 partial=1 max_logical=52575 shared_hits=0 admits=1 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=1 policy=0 pass=2 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=1 policy=0 pass=3 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=1 policy=0 pass=4 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=1 policy=0 pass=5 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+=== RUN   TestMA4262BlockedRange/authority/1/1
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=1 policy=1 pass=0 stored=12853 rec=2 blocked=1 partial=1 max_logical=32768 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=1 policy=1 pass=1 stored=19136 rec=1 blocked=1 partial=1 max_logical=52575 shared_hits=0 admits=1 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=1 policy=1 pass=2 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=1 policy=1 pass=3 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=1 policy=1 pass=4 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=1 policy=1 pass=5 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+=== RUN   TestMA4262BlockedRange/authority/32/0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=32 policy=0 pass=0 stored=12853 rec=2 blocked=1 partial=1 max_logical=32768 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=32 policy=0 pass=1 stored=19136 rec=1 blocked=1 partial=1 max_logical=52575 shared_hits=0 admits=1 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=32 policy=0 pass=2 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=32 policy=0 pass=3 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=32 policy=0 pass=4 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=32 policy=0 pass=5 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+=== RUN   TestMA4262BlockedRange/authority/32/1
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=32 policy=1 pass=0 stored=12853 rec=2 blocked=1 partial=1 max_logical=32768 shared_hits=0 admits=0 retained=0
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=32 policy=1 pass=1 stored=19136 rec=1 blocked=1 partial=1 max_logical=52575 shared_hits=0 admits=1 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=32 policy=1 pass=2 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=32 policy=1 pass=3 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=32 policy=1 pass=4 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+    zeros3_ma4262_span_test.go:85: MA4262 span fixture=authority mib=32 policy=1 pass=5 stored=0 rec=0 blocked=0 partial=0 max_logical=0 shared_hits=1 admits=0 retained=52703
+--- PASS: TestMA4262BlockedRange (6.33s)
+    --- PASS: TestMA4262BlockedRange/cdc/1/0 (0.04s)
+    --- PASS: TestMA4262BlockedRange/cdc/1/1 (0.01s)
+    --- PASS: TestMA4262BlockedRange/cdc/32/0 (0.01s)
+    --- PASS: TestMA4262BlockedRange/cdc/32/1 (0.01s)
+    --- PASS: TestMA4262BlockedRange/authority/1/0 (0.01s)
+    --- PASS: TestMA4262BlockedRange/authority/1/1 (0.01s)
+    --- PASS: TestMA4262BlockedRange/authority/32/0 (0.01s)
+    --- PASS: TestMA4262BlockedRange/authority/32/1 (0.01s)
+PASS
+ok  	zeros3	13.270s
