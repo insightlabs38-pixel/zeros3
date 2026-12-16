@@ -1,0 +1,21 @@
+# DF119+DF120 integration qualification (host: 4 vCPU, 15 GiB). Lanes once each on the frozen combined tree.
+Tested SHA: 67b3fa91694997a4fa2d185f7bbcfa61497b9b52 (research/df119-120-integration)
+
+scripts/validate.sh fast: PASS 162 s
+  t1run normal (subset, non-strict): 2376 selected of 2749, 2376 fresh, 0 reused: 2084 pass, 292 skip; 0 unexpected skips, 0 failing; build 16.4s wall 154.6s (test wall 544s, cpu 473s = 86% of 4 jobs, idle slots 0s, peak rss 1999 MiB, scratch 459 MiB) bin=5942ce395bcf id=62f841bd run=20261216T233342Z-c324b5c6c6a5
+
+scripts/validate.sh authority (standard, non-race): FAIL 789 s (one attempt)
+  authority lane: t1run authority (subset, strict): 2624 selected of 2749, 2624 fresh, 0 reused: 2338 pass, 282 skip, 4 fail; 0 unexpected skips, 4 failing; build 1.9s wall 736.1s (test wall 6167s, cpu 2763s = 94% of 4 jobs, idle slots 0s, peak rss 2836 MiB, scratch 1265 MiB) bin=5942ce395bcf id=b8cbf610 run=20261216T233632Z-e44e11c2ebc7
+    failing: TestDF120RepairBatchCrashCuts ("cas-before-stage-sync#1 never reached"), TestDF120RepairManifestInterrupted,
+    TestDF120RepairPackIndexLost (BadChunks 0) and TestDF120RepairPresenceThenDeep (deep scan found nothing to
+    repair): with every commit retired onto delta bodies the packs hold manifests only, no CDC data chunks, so
+    the fixtures' lost or corrupted packed data chunks do not exist. The same four fail on the DF120 candidate
+    0a47f9fc alone with ZEROS3_G1_RETIRE_ALL=1 (not a DF119 interaction). TestDF119* and the other DF120 tests pass.
+  native lane: t1run normal (subset, strict): 125 selected of 2749, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 52.8s (test wall 364s, cpu 189s = 89% of 4 jobs, idle slots 0s, peak rss 1641 MiB, scratch 280 MiB) bin=5942ce395bcf id=62f841bd run=20261216T234848Z-dadb7c8e3e93
+
+Fix (test-only, zeros3_df120_test.go f8321d06): the four tests take g1CDCSpecific (layout; corruption for
+presence-then-deep), like DF117's placement tests. No engine change.
+Invalidated coverage rerun with the lane's runner on the fixed tree (strict, fresh):
+  t1run authority (subset, strict): 12 selected of 2749, 12 fresh, 0 reused: 12 pass; 0 unexpected skips, 0 failing; build 5.5s wall 9.5s (test wall 7s, cpu 5s = 32% of 4 jobs, idle slots 0s, peak rss 140 MiB, scratch 53 MiB) bin=c52036bad426 id=3f713f3c run=20261216T235256Z-b1290ed8bbd9
+  t1run normal (subset, strict): 12 selected of 2749, 12 fresh, 0 reused: 12 pass; 0 unexpected skips, 0 failing; build 2.1s wall 4.5s (test wall 4s, cpu 3s = 36% of 4 jobs, idle slots 0s, peak rss 52 MiB, scratch 17 MiB) bin=c52036bad426 id=e03637cb run=20261216T235306Z-3d4ee80de416
+Final tree differs from the tested SHA only in zeros3_df120_test.go, DF120 README and STATE/raw files.
