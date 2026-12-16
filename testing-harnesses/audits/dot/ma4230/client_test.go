@@ -85,16 +85,25 @@ func ma4230Paired(t *testing.T, l *repLab, file string, raw []byte, width int32,
 			if l.s.rep.rangeReads.Load()-before != 2 {
 				t.Fatal("trace pair was not on the native range route")
 			}
-			for _, span := range plan.request.Source {
+			t.Logf("MA4230 pair fixture=%s layout=%d profile=%s parsed_budget=%d stored1=%d stored2=%d stored_total=%d",
+				file, width, plan.name, cache, payload[0], payload[1], payload[0]+payload[1])
+		}
+	}
+	// Every measured native range is complete and the global, test-only
+	// observer is nil before a server handler is allowed to run. Reading
+	// the body to EOF does not wait for streamObject's deferred close.
+	for _, plan := range [][][2]int64{old[prefetchKey].Source, new[prefetchKey].Source, old[offKey].Source} {
+		for _, budget := range []int64{0, repReadCacheBytes} {
+			l.s.rep.rc.Store(newRepReadCache(budget))
+			for _, span := range plan {
 				o, n := span[0], span[1]
 				if !bytes.Equal(signed(file, int(o), int(n)), raw[o:o+n]) {
 					t.Fatal("signed trace request changed", span)
 				}
 			}
-			t.Logf("MA4230 pair fixture=%s layout=%d profile=%s parsed_budget=%d stored1=%d stored2=%d stored_total=%d",
-				file, width, plan.name, cache, payload[0], payload[1], payload[0]+payload[1])
 		}
 	}
+
 }
 func slicesEqualReads(a, b [][2]int64) bool {
 	if len(a) != len(b) {
