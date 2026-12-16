@@ -9,10 +9,10 @@ validate.sh fast PASS and authority PASS, receipt DF113/raw/qualification.txt; l
 Latest fully qualified published research/next at claim; planning anchor aad58753e (F42/F43 pin) is its ancestor.
 Predecessor: F43_COMPLETE close c3988bc00 (results 15fb27caf), lease released 2026-12-16T08:25:30Z, renewer stopped, only
 testing-harnesses/audits/F43/ changed over 71678f1da, author/committer insightlabs38-pixel, no trailers; verified 2026-12-16T08:28:25Z.
-Checkpoint: claimed. Next: cost map of model/range/CDC/window/rep paths for KV payloads; literature; real KV capture.
+Checkpoint: dev captures/layouts/store/lifecycle/prototype done; FROZEN.md + code frozen. Next: held-out (seed 4402, Qwen2.5-0.5B bf16, pythia-160m fp16).
 
 ## Remaining obligations
 - A real small-model KV captures (two architectures incl. GQA), geometry/entropy/prefix/determinism characterization; ZeroS3 default/archive/file profiles.
 - B exact representations (whole, CDC, per-layer/token block objects + manifest, cohorts, shuffles/XOR/entropy), read paths, native prototype.
 - C identity/eligibility key, namespace isolation, lifecycle/corruption, recompute vs load economics with shaped RTT/bandwidth.
-- Freeze hypotheses/held-out before scored runs; focused tests; README/IDEAS; close.
+- Held-out runs per FROZEN.md; focused tests; README/IDEAS; close.

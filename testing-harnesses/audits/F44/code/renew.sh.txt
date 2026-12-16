@@ -1,0 +1,13 @@
+#!/bin/bash
+# lease renewer: every 40 min, update Lease line in STATE.md and push. Stop: touch /home/user/f44/STOP_RENEW
+while true; do
+  for i in $(seq 1 240); do [ -f /home/user/f44/STOP_RENEW ] && exit 0; sleep 10; done
+  [ -f /home/user/f44/STOP_RENEW ] && exit 0
+  cd /home/user/f44/pub
+  ( flock 9
+    EXP=$(date -u -d '+60 min' +%Y-%m-%dT%H:%M:%SZ)
+    sed -i "s/^Lease: expires .*/Lease: expires $EXP (renewed every <=40 min)/" testing-harnesses/audits/F44/STATE.md
+    /home/user/f44/bin/commit.sh "F44: lease renewal (active)" testing-harnesses/audits/F44/STATE.md >> /home/user/f44/renew.log 2>&1
+    echo "$(date -u +%FT%TZ) renewed to $EXP" >> /home/user/f44/renew.log
+  ) 9>/home/user/f44/commit.lock
+done

@@ -1,0 +1,436 @@
+//go:build f44lab
+
+package main
+
+// F44 lab harness: persistent LLM KV caches stored as ordinary objects in the pinned engine. Built only with
+// -tags f44lab in a disposable worktree. Inputs are layout sets written by code/layouts.py (independently of the
+// engine): F44_LAY/<set>/manifest.json + files. For each set and arm the objects are PUT in request order:
+//   cdc       PUT only (default ingest: CDC v1 + DEFLATE-6 packs with the DF110 entropy fallback)
+//   opt       PUT, AuthorityOptimize (serve policy, profile mixed)
+//   opt-arch  PUT, AuthorityOptimize (profile archive)
+// then 4 online maintenance passes and offline compaction (empty-store floor reported separately). Rows: F44ROW.
+//   build   allocation, CPU, optimizer ZN7 stats and representation changes
+//   xfer    per object: bytes of CDC chunks not already present (what a chunk-negotiating publisher ships)
+//   read    interleaved with an A/A cdc store: every object whole (exact against the producer's sha256), and
+//           per object a prefix read (first quarter) and a 4 KiB interior read
+//   verify  verify -deep
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type f44Obj struct {
+	Key    string `json:"key"`
+	File   string `json:"file"`
+	Size   int64  `json:"size"`
+	SHA    string `json:"sha256"`
+	RID    string `json:"rid"`
+	Tokens int    `json:"tokens"`
+}
+
+func f44CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func f44Alloc(dir string) int64 {
+	out, err := exec.Command("du", "-sB1", dir).Output()
+	if err != nil {
+		return -1
+	}
+	v, _ := strconv.ParseInt(strings.Fields(string(out))[0], 10, 64)
+	return v
+}
+
+func f44Read(s *Store, man manifestV1, off, end int64) ([]byte, error) {
+	rd := s.openObjectReader(man, byteRange{off, end})
+	defer rd.close()
+	out := make([]byte, 0, end-off+1)
+	for {
+		b, err := rd.next()
+		out = append(out, b...)
+		if err != nil {
+			if err.Error() == "EOF" {
+				return out, nil
+			}
+			return out, err
+		}
+	}
+}
+
+func f44ms(d time.Duration) float64 { return float64(d.Microseconds()) / 1e3 }
+func f44us(d time.Duration) float64 { return float64(d.Nanoseconds()) / 1e3 }
+
+func f44Load(t *testing.T, dir string) ([]f44Obj, [][]byte) {
+	b, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
+	mustOK(t, err)
+	var objs []f44Obj
+	mustOK(t, json.Unmarshal(b, &objs))
+	if n, _ := strconv.Atoi(os.Getenv("F44_MAXOBJ")); n > 0 && len(objs) > n {
+		objs = objs[:n]
+	}
+	var bodies [][]byte
+	for _, o := range objs {
+		x, err := os.ReadFile(filepath.Join(dir, o.File))
+		mustOK(t, err)
+		h := sha256.Sum256(x)
+		if hex.EncodeToString(h[:]) != o.SHA {
+			t.Fatalf("%s: digest mismatch", o.Key)
+		}
+		bodies = append(bodies, x)
+	}
+	return objs, bodies
+}
+
+func f44Settle(t *testing.T, ctx context.Context, s *Store, dir string) {
+	for range 4 {
+		_, err := s.maintainOnline(ctx, defaultMaintOptions())
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
+	_, err := compactStore(dir, defaultCompactOptions())
+	mustOK(t, err)
+}
+
+func f44Key(k string) string { return strings.ReplaceAll(k, "@", "/") }
+
+func TestF44Store(t *testing.T) {
+	lay, out := os.Getenv("F44_LAY"), os.Getenv("F44_OUT")
+	if lay == "" || out == "" {
+		t.Skip("set F44_LAY and F44_OUT")
+	}
+	sets := strings.Split(os.Getenv("F44_SETS"), ",")
+	arms := strings.Split(f44Or(os.Getenv("F44_ARMS"), "cdc,opt,opt-arch"), ",")
+	reps := max(1, f44Atoi(os.Getenv("F44_REPS")))
+	tag := os.Getenv("F44_TAG")
+	ctx := context.Background()
+	{
+		dir := filepath.Join(out, "empty")
+		os.RemoveAll(dir)
+		s, err := openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		f44Settle(t, ctx, s, dir)
+		fmt.Printf("F44ROW\tempty\talloc_final=%d\n", f44Alloc(dir))
+	}
+	for _, set := range sets {
+		objs, bodies := f44Load(t, filepath.Join(lay, set))
+		var total int64
+		for _, b := range bodies {
+			total += int64(len(b))
+		}
+		stores := map[string]string{}
+		for _, arm := range arms {
+			dir := filepath.Join(out, set+"."+arm)
+			os.RemoveAll(dir)
+			stores[arm] = dir
+			packPlanesOn = strings.HasPrefix(arm, "planes")
+			s, err := openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+			mustOK(t, s.CreateBucket("b"))
+			c0, w0 := f44CPU(), time.Now()
+			seen := map[string]bool{}
+			var shipped int64
+			for i, o := range objs {
+				_, err = s.PutObject("b", f44Key(o.Key), bodies[i], "application/octet-stream", nil)
+				mustOK(t, err)
+				if arm == arms[0] {
+					_, man, err := s.HeadObject("b", f44Key(o.Key))
+					mustOK(t, err)
+					var miss, n int64
+					for _, c := range man.Chunks {
+						if !seen[c.SHA256] {
+							miss += c.Length
+							seen[c.SHA256] = true
+						}
+						n++
+					}
+					shipped += miss
+					fmt.Printf("F44ROW\txfer\t%s\t%s\t%s\tchunks=%d\tsize=%d\tmissing=%d\n", tag, set, o.Key, n, o.Size, miss)
+				}
+			}
+			putCPU, putWall := f44CPU()-c0, time.Since(w0)
+			mustOK(t, s.Close())
+			allocPut := f44Alloc(dir)
+			s, err = openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+			c0, w0 = f44CPU(), time.Now()
+			extra := ""
+			if strings.HasSuffix(arm, "+rc") {
+				mustOK(t, s.Close())
+				r, err := repackStore(dir, f44Recompress())
+				mustOK(t, err)
+				s, err = openStoreWith(dir, true, true, true)
+				mustOK(t, err)
+				extra = fmt.Sprintf("repack_rewritten=%d", r.PacksRewritten)
+			} else if arm != "cdc" {
+				pol := defaultServeOptimizePolicy()
+				pol.Profile = map[string]string{"opt": "mixed", "opt-arch": "archive"}[arm]
+				rep, err := s.AuthorityOptimize(ctx, pol)
+				mustOK(t, err)
+				to := map[string]int{}
+				for _, c := range rep.Changes {
+					to[c.From+">"+c.To+":"+c.Status]++
+				}
+				var ks []string
+				for k, v := range to {
+					ks = append(ks, fmt.Sprintf("%s=%d", k, v))
+				}
+				sort.Strings(ks)
+				zn := ""
+				if rep.ZN7 != nil {
+					zn = fmt.Sprintf("zn7_options=%d\tzn7_failed=%d\tzn7_in=%d\tzn7_out=%d\tzn7_enc_s=%.2f", rep.ZN7.Options, rep.ZN7.Failed, rep.ZN7.InBytes, rep.ZN7.OutBytes, rep.ZN7.EncSeconds)
+				}
+				extra = fmt.Sprintf("applied=%d\tfailed=%d\tplanned_bytes=%d\tcdc_only_bytes=%d\tdeltas=%d\t%s\tchanges=%s", rep.Applied, rep.Failed, rep.Planned.Bytes, rep.CDCOnly.Bytes, rep.Planned.Deltas, zn, strings.Join(ks, ","))
+			} else {
+				extra = fmt.Sprintf("shipped_new_chunk_bytes=%d", shipped)
+			}
+			stepCPU, stepWall := f44CPU()-c0, time.Since(w0)
+			c0 = f44CPU()
+			f44Settle(t, ctx, s, dir)
+			maintCPU := f44CPU() - c0
+			packPlanesOn = false
+			{
+				s, err := OpenStore(dir)
+				mustOK(t, err)
+				n, b := f44Codecs(s)
+				mustOK(t, s.Close())
+				extra += fmt.Sprintf("\trecords=%v\tstored=%v", n, b)
+			}
+			fmt.Printf("F44ROW\tbuild\t%s\t%s\t%s\tobjects=%d\tbytes=%d\tput_ms=%.0f\tput_cpu_ms=%.0f\talloc_put=%d\tstep_ms=%.0f\tstep_cpu_ms=%.0f\tmaint_cpu_ms=%.0f\talloc_final=%d\t%s\n",
+				tag, set, arm, len(objs), total, f44ms(putWall), f44ms(putCPU), allocPut, f44ms(stepWall), f44ms(stepCPU), f44ms(maintCPU), f44Alloc(dir), extra)
+		}
+		order := []string{}
+		for i, a := range arms {
+			order = append(order, a)
+			if i == 0 {
+				order = append(order, a+"#AA")
+			}
+		}
+		for rep := 0; rep < reps; rep++ {
+			for _, a := range order {
+				arm := strings.TrimSuffix(a, "#AA")
+				s, err := openStoreWith(stores[arm], true, true, false)
+				mustOK(t, err)
+				var wWall, wCPU, pWall, rWall time.Duration
+				var pBytes int64
+				for i, o := range objs {
+					_, man, err := s.HeadObject("b", f44Key(o.Key))
+					mustOK(t, err)
+					c0, w0 := f44CPU(), time.Now()
+					got, err := f44Read(s, man, 0, o.Size-1)
+					mustOK(t, err)
+					wWall += time.Since(w0)
+					wCPU += f44CPU() - c0
+					if !bytes.Equal(got, bodies[i]) {
+						t.Fatalf("%s %s %s: whole read differs", set, arm, o.Key)
+					}
+					pe := max(o.Size/4, 1) - 1
+					w0 = time.Now()
+					g, err := f44Read(s, man, 0, pe)
+					mustOK(t, err)
+					pWall += time.Since(w0)
+					pBytes += pe + 1
+					if !bytes.Equal(g, bodies[i][:pe+1]) {
+						t.Fatalf("%s %s %s: prefix read differs", set, arm, o.Key)
+					}
+					if o.Size > 8192 {
+						off := o.Size/2 + 13
+						w0 = time.Now()
+						g, err = f44Read(s, man, off, off+4095)
+						mustOK(t, err)
+						rWall += time.Since(w0)
+						if !bytes.Equal(g, bodies[i][off:off+4096]) {
+							t.Fatalf("%s %s %s: 4k read differs", set, arm, o.Key)
+						}
+					}
+				}
+				mustOK(t, s.Close())
+				fmt.Printf("F44ROW\tread\t%s\t%s\t%s\trep=%d\twhole_ms=%.1f\twhole_cpu_ms=%.1f\twhole_MBps=%.0f\tprefix_MBps=%.0f\tr4k_mean_us=%.1f\n",
+					tag, set, a, rep, f44ms(wWall), f44ms(wCPU), float64(total)/1e6/wWall.Seconds(), float64(pBytes)/1e6/pWall.Seconds(), f44us(rWall)/float64(len(objs)))
+			}
+		}
+		for _, arm := range arms {
+			s, err := OpenStore(stores[arm])
+			mustOK(t, err)
+			c0 := f44CPU()
+			v, err := s.Verify(true)
+			mustOK(t, err)
+			if !v.OK() {
+				t.Fatalf("%s %s: verify -deep: %+v", set, arm, v.Issues)
+			}
+			fmt.Printf("F44ROW\tverify\t%s\t%s\t%s\tdeep_ok\tcpu_ms=%.0f\n", tag, set, arm, f44ms(f44CPU()-c0))
+			mustOK(t, s.Close())
+		}
+		if os.Getenv("F44_KEEP") == "" {
+			for _, arm := range arms {
+				os.RemoveAll(stores[arm])
+			}
+		}
+	}
+}
+
+func f44Or(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+func f44Atoi(s string) int { n, _ := strconv.Atoi(s); return n }
+
+// f44ClientChunks is the CDC v1 chunk list a client computes before upload (what /v2/negotiate is asked about).
+func f44ClientChunks(b []byte) [][32]byte {
+	var out [][32]byte
+	for len(b) > 0 {
+		n := findCDCBoundary(b)
+		out = append(out, sha256.Sum256(b[:n]))
+		b = b[n:]
+	}
+	return out
+}
+
+func f44Present(s *Store, cs [][32]byte) int {
+	n := 0
+	for _, c := range cs {
+		if _, err := s.casStat(c); err == nil {
+			n++
+		}
+	}
+	return n
+}
+
+// TestF44Lifecycle (F44_LAY, F44_SET token-major layout set, F44_OUT): namespace isolation and the chunk
+// existence oracle, lineage append, eviction of ancestors and of the whole lineage with reclaim, reopen.
+func TestF44Lifecycle(t *testing.T) {
+	lay, out, set := os.Getenv("F44_LAY"), os.Getenv("F44_OUT"), os.Getenv("F44_SET")
+	if lay == "" || out == "" || set == "" {
+		t.Skip("set F44_LAY, F44_SET and F44_OUT")
+	}
+	tag := os.Getenv("F44_TAG")
+	ctx := context.Background()
+	objs, bodies := f44Load(t, filepath.Join(lay, set))
+	find := func(sub string) (idx []int) {
+		for i, o := range objs {
+			if strings.Contains(o.Key, sub) {
+				idx = append(idx, i)
+			}
+		}
+		return
+	}
+	sys, conv := find("/sys.q"), find("/conv.t")
+	if len(sys) < 2 || len(conv) < 3 {
+		t.Fatal("set lacks sys/conv families")
+	}
+	dir := filepath.Join(out, "life")
+	os.RemoveAll(dir)
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("ta"))
+	mustOK(t, s.CreateBucket("tb"))
+	// 1. isolation: tenant A stores its system-prompt cache; tenant B asks which of its chunks exist
+	a := sys[0]
+	_, err = s.PutObject("ta", objs[a].Key, bodies[a], "application/octet-stream", nil)
+	mustOK(t, err)
+	for _, i := range sys {
+		cs := f44ClientChunks(bodies[i])
+		fmt.Printf("F44ROW\toracle\t%s\tshared-store\t%s\tchunks=%d\tpresent=%d\n", tag, objs[i].RID, len(cs), f44Present(s, cs))
+	}
+	sep := filepath.Join(out, "life-b")
+	os.RemoveAll(sep)
+	sb, err := openStoreWith(sep, true, true, true)
+	mustOK(t, err)
+	for _, i := range sys {
+		cs := f44ClientChunks(bodies[i])
+		fmt.Printf("F44ROW\toracle\t%s\tseparate-store\t%s\tchunks=%d\tpresent=%d\n", tag, objs[i].RID, len(cs), f44Present(sb, cs))
+	}
+	mustOK(t, sb.Close())
+	os.RemoveAll(sep)
+	// 2. lineage: the conversation's caches, each turn a new object
+	var logical int64
+	for _, i := range conv {
+		_, err = s.PutObject("ta", objs[i].Key, bodies[i], "application/octet-stream", nil)
+		mustOK(t, err)
+		logical += objs[i].Size
+	}
+	f44Settle(t, ctx, s, dir)
+	allocAll := f44Alloc(dir)
+	fmt.Printf("F44ROW\tlife\t%s\tlineage\tobjects=%d\tlogical=%d\talloc=%d\n", tag, len(conv)+1, logical+objs[a].Size, allocAll)
+	// 3. evict the ancestors (LRU: oldest turns), keep the newest turn
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	var evicted int64
+	for _, i := range conv[:len(conv)-1] {
+		mustOK(t, s.DeleteObject("ta", objs[i].Key))
+		evicted += objs[i].Size
+	}
+	f44Settle(t, ctx, s, dir)
+	f44Reclaim(t, dir, tag)
+	allocAnc := f44Alloc(dir)
+	s, err = openStoreWith(dir, true, true, false)
+	mustOK(t, err)
+	last := conv[len(conv)-1]
+	_, man, err := s.HeadObject("ta", objs[last].Key)
+	mustOK(t, err)
+	got, err := f44Read(s, man, 0, objs[last].Size-1)
+	mustOK(t, err)
+	if !bytes.Equal(got, bodies[last]) {
+		t.Fatal("newest turn differs after ancestor eviction")
+	}
+	mustOK(t, s.Close())
+	fmt.Printf("F44ROW\tlife\t%s\tevict-ancestors\tdeleted_logical=%d\talloc=%d\treclaimed=%d\tnewest_read=exact\n", tag, evicted, allocAnc, allocAll-allocAnc)
+	// 4. evict the newest turn too: only tenant A's system cache remains
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.DeleteObject("ta", objs[last].Key))
+	f44Settle(t, ctx, s, dir)
+	f44Reclaim(t, dir, tag)
+	allocEnd := f44Alloc(dir)
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	_, man, err = s.HeadObject("ta", objs[a].Key)
+	mustOK(t, err)
+	got, err = f44Read(s, man, 0, objs[a].Size-1)
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	fmt.Printf("F44ROW\tlife\t%s\tevict-all\talloc=%d\tsys_logical=%d\tsys_read=%v\tverify_ok=%v\n", tag, allocEnd, objs[a].Size, bytes.Equal(got, bodies[a]), v.OK())
+	if !v.OK() || !bytes.Equal(got, bodies[a]) {
+		t.Fatal("lifecycle end state")
+	}
+}
+
+// f44Reclaim is the offline reclaim an evicting cache runs: history prune (keep 0), gc -apply, then repack of
+// partly dead packs.
+func f44Reclaim(t *testing.T, dir, tag string) {
+	if os.Getenv("F44_NOPRUNE") == "" { // a delete keeps the version as history: an evicting cache prunes it
+		zero := 0
+		p, err := pruneHistoryStore(dir, historyPruneOptions{Bucket: "ta", KeepLast: &zero}, true)
+		mustOK(t, err)
+		fmt.Printf("F44ROW\tprune\t%s\tversions=%d\n", tag, len(p.Versions))
+	}
+	g, err := gcCollect(dir, true)
+	mustOK(t, err)
+	r, err := repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: defaultRepackMaxLivePercent})
+	mustOK(t, err)
+	_, err = compactStore(dir, defaultCompactOptions())
+	mustOK(t, err)
+	fmt.Printf("F44ROW\treclaim\t%s\tcurrent_roots=%d\thistorical_roots=%d\tunreachable_chunks=%d\treclaimable=%d\tpacks_deleted=%d\tbytes_deleted=%d\trepack_rewritten=%d\n",
+		tag, g.CurrentRootCount, g.HistoricalRootCount, g.ChunksUnreachable, g.ReclaimablePayloadBytes, g.PacksDeleted, g.BytesDeleted, r.PacksRewritten)
+}

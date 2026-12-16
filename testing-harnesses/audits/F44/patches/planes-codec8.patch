@@ -1,0 +1,260 @@
+diff --git a/zeros3.go b/zeros3.go
+index 19c8e3766..dfccf1a48 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3106,6 +3106,10 @@ const (
+ 	packCodecPresetDict = byte(5) // local preset context, absent from the logical CAS locator
+ 	packCodecNative     = byte(6) // restartable LZRC record (DF23)
+ 	packCodecNativeDict = byte(7) // LZRC pack dictionary (DF23)
++	// packCodecPlanes (F44 lab) is a record of fixed-width words (the float tensors of model files and KV caches)
++	// stored as its byte planes: payload[0] is the word width w (2 or 4); the rest is raw DEFLATE of the planes
++	// (bytes i%w==0, then i%w==1, ...; the n%w tail bytes last, in order). Store feature packPlanesFeature.
++	packCodecPlanes = byte(8)
+ 	packFileSuffix      = ".pack"
+ 	// maxPackedChunkBytes bounds one record's logical length; it matches
+ 	// the largest chunk CDC v1 can emit, so no valid record is rejected.
+@@ -3393,6 +3397,8 @@ func checkPackLengths(codec byte, stored, logical uint32) error {
+ 		ok = stored > 0 && stored <= logical && logical <= uint32(nativeDictMaxBytes+len(nativeDictCopyMagic))
+ 	case packCodecPreset:
+ 		ok = stored > 0 && stored < logical && logical <= packPresetMaxRecord
++	case packCodecPlanes:
++		ok = stored > 1 && stored < logical
+ 	default:
+ 		return fmt.Errorf("unsupported codec %d", codec)
+ 	}
+@@ -10095,6 +10101,14 @@ func decodePackPayloadD(codec byte, stored []byte, logical uint32, sum [32]byte,
+ 		if err := decodeBlockedPayload(codec, stored, logical, data, dict, checkBlocks); err != nil {
+ 			return nil, fmt.Errorf("chunk %x: %w", sum, err)
+ 		}
++	} else if codec == packCodecPlanes {
++		if cap(dst) < int(logical) {
++			dst = make([]byte, logical)
++		}
++		data = dst[:logical]
++		if err := decodePlanesPayload(data, stored); err != nil {
++			return nil, fmt.Errorf("chunk %x: planes payload is malformed (%w)", sum, errChunkCorrupt)
++		}
+ 	} else if codec == packCodecNativeDict {
+ 		d, err := decodeNativeDict(stored, logical, sum)
+ 		if err != nil {
+@@ -10162,6 +10176,9 @@ const (
+ 	packCoderLZRC       = byte(1)
+ 	nativeDictCopyMagic = "ZSND"
+ 	packPresetFeature   = "packlocaldict"
++	// packPlanesFeature (F44 lab) is the store feature a pack holding a codec 8 record needs: builds without it
++	// refuse the store.
++	packPlanesFeature = "packplanes"
+ 	packPresetMaxRecord = 4 << 10
+ )
+ 
+@@ -13364,6 +13381,11 @@ type packCompressor struct {
+ 	// hw and hbuf are the Huffman-only attempt for records level 6 leaves nearly raw (DF110, packEntropyRetry)
+ 	hw   *flate.Writer
+ 	hbuf packCompressorBuf
++	// planes (F44 lab) also tries codec 8 on records DEFLATE leaves nearly raw; set only by pack builders
++	planes bool
++	sbuf   []byte
++	plbuf  packCompressorBuf
++	pbest  []byte
+ 	// blockLog > 0 writes records longer than one block as restartable records
+ 	// primed with blk, the dictionary of the pack being staged (nil: none).
+ 	blockLog uint8
+@@ -13488,6 +13510,125 @@ func (c *packCompressor) encodeIndependent(data []byte) ([]byte, byte) {
+ // encodeIndependentBelow is encodeIndependent keeping DEFLATE only when it is
+ // shorter than below bytes (and saves 1/16).
+ func (c *packCompressor) encodeIndependentBelow(data []byte, below int) ([]byte, byte) {
++	out, codec := c.encodeIndependentBelowStd(data, below)
++	if !c.planes || len(data) < 4096 {
++		return out, codec
++	}
++	inc := len(out)
++	if codec == packCodecRaw {
++		inc = len(data)
++	}
++	if inc <= len(data)-len(data)/4 { // DEFLATE already saves a quarter: not a float-like record
++		return out, codec
++	}
++	if p := c.encodePlanes(data, min(inc, below)); p != nil {
++		return p, packCodecPlanes
++	}
++	return out, codec
++}
++
++// encodePlanes (F44 lab) codes data as codec 8 at word widths 4 and 2 and returns the shortest payload shorter
++// than below that also saves 1/16, or nil. Level 6 first, then Huffman-only when level 6 leaves 7/8.
++func (c *packCompressor) encodePlanes(data []byte, below int) []byte {
++	limit := min(below-1, len(data)-max(1, len(data)/16))
++	if limit <= 1 {
++		return nil
++	}
++	c.pbest = c.pbest[:0]
++	for _, w := range [2]int{4, 2} {
++		// screen: the planes' order-0 entropy must promise 1/16 below the incumbent (one histogram pass), so
++		// incompressible and non-word records cost little
++		if planesEntropy(data, w) >= limit-limit/16 {
++			continue
++		}
++		c.sbuf = planesShuffle(c.sbuf[:0], data, w)
++		for _, huff := range [2]bool{false, true} {
++			fw := c.fw
++			if huff {
++				if c.hw == nil {
++					c.hw, _ = flate.NewWriter(io.Discard, flate.HuffmanOnly)
++				}
++				fw = c.hw
++			}
++			c.plbuf.b, c.plbuf.limit = append(c.plbuf.b[:0], byte(w)), limit
++			fw.Reset(&c.plbuf)
++			_, err := fw.Write(c.sbuf)
++			if err == nil {
++				err = fw.Close()
++			}
++			if err == nil {
++				c.pbest = append(c.pbest[:0], c.plbuf.b...)
++				limit = len(c.pbest) - 1
++			}
++			if huff || (err == nil && !packEntropyRetry(len(c.plbuf.b), len(data))) {
++				break
++			}
++		}
++	}
++	if len(c.pbest) == 0 {
++		return nil
++	}
++	return c.pbest
++}
++
++// planesEntropy is the order-0 entropy in bytes of data's byte planes of width w (tail bytes counted at 8 bits).
++func planesEntropy(data []byte, w int) int {
++	var h [4][256]int
++	m := len(data) - len(data)%w
++	for i := 0; i < m; i += w {
++		for j := 0; j < w; j++ {
++			h[j][data[i+j]]++
++		}
++	}
++	bits := float64(8 * (len(data) - m))
++	for j := 0; j < w; j++ {
++		n := float64(m / w)
++		for _, c := range h[j] {
++			if c > 0 {
++				bits -= float64(c) * math.Log2(float64(c)/n)
++			}
++		}
++	}
++	return int(bits / 8)
++}
++
++// planesShuffle appends data's byte planes of width w (then the n%w tail) to dst.
++func planesShuffle(dst, data []byte, w int) []byte {
++	m := len(data) - len(data)%w
++	for j := 0; j < w; j++ {
++		for i := j; i < m; i += w {
++			dst = append(dst, data[i])
++		}
++	}
++	return append(dst, data[m:]...)
++}
++
++// decodePlanesPayload inflates a codec 8 payload into exactly len(dst) bytes of planes and restores word order.
++func decodePlanesPayload(dst, stored []byte) error {
++	w := int(stored[0])
++	if w != 2 && w != 4 {
++		return fmt.Errorf("planes: word width %d", w)
++	}
++	tmp := make([]byte, len(dst))
++	if err := inflateExact(tmp, stored[1:], nil); err != nil {
++		return err
++	}
++	m := len(dst) - len(dst)%w
++	k := m / w
++	for j := 0; j < w; j++ {
++		pl := tmp[j*k : (j+1)*k]
++		for i, b := range pl {
++			dst[i*w+j] = b
++		}
++	}
++	copy(dst[m:], tmp[m:])
++	return nil
++}
++
++// packPlanesOn (F44 lab) lets pack builders write codec 8 records.
++var packPlanesOn bool
++
++func (c *packCompressor) encodeIndependentBelowStd(data []byte, below int) ([]byte, byte) {
+ 	c.out.b, c.out.limit = c.out.b[:0], min(below-1, len(data)-max(1, len(data)/16))
+ 	if pdSmallRecords && len(data) <= packPresetMaxRecord {
+ 		if c.pd == nil {
+@@ -41970,6 +42111,9 @@ func (s *Store) newPackBuilder(t tier, comp *packCompressor, capacity int) (*pac
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if comp != nil {
++		comp.planes = packPlanesOn
++	}
+ 	b := &packBuilder{f: f, path: f.Name(), w: newPackWriter(f), comp: comp, entries: make([]packEntry, 0, capacity), off: packHeaderSize, v2: s.packFormatV2()}
+ 	var hdr [packHeaderSize]byte
+ 	putPackHeaderV(hdr[:], b.v2)
+@@ -42501,10 +42645,11 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
+ 				c = newPackCompressor()
+ 			}
+ 			c.blockLog, c.blk, c.preset, c.native, c.carry = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry
++			c.planes = packPlanesOn
+ 			return c
+ 		}, func(c *packCompressor) {
+ 			if c != nil {
+-				c.blk, c.dfor, c.preset, c.native, c.carry = nil, nil, false, false, nil
++				c.blk, c.dfor, c.preset, c.native, c.carry, c.planes = nil, nil, false, false, nil, false
+ 				stageCompressors.Put(c)
+ 			}
+ 		}, func(comp *packCompressor, k int) {
+@@ -42635,9 +42780,10 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
+ 	// One pass finds the store format version and the features the records
+ 	// need; the features are then recorded in a fixed order.
+ 	need := storeFormatVersionPacked
+-	var v2, native, bigDict, blocked, preset bool
++	var v2, native, bigDict, blocked, preset, planes bool
+ 	for _, e := range entries {
+ 		v2 = v2 || e.v2
++		planes = planes || e.codec == packCodecPlanes
+ 		switch e.codec {
+ 		case packCodecRaw:
+ 			continue
+@@ -42663,7 +42809,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
+ 	for _, f := range []struct {
+ 		on   bool
+ 		name string
+-	}{{v2, packHeaderV2Feature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}} {
++	}{{v2, packHeaderV2Feature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {planes, packPlanesFeature}} {
+ 		if !f.on {
+ 			continue
+ 		}
+@@ -43169,7 +43315,9 @@ type rawSampler struct {
+ }
+ 
+ func newRawSampler(st *packState, live *liveSet, blockLog uint8) *rawSampler {
+-	return &rawSampler{st: st, live: live, comp: newBlockCompressor(true, blockLog)}
++	comp := newBlockCompressor(true, blockLog)
++	comp.planes = packPlanesOn // F44 lab: the sampler prices what the builders will write
++	return &rawSampler{st: st, live: live, comp: comp}
+ }
+ 
+ func (r *rawSampler) close() { r.handles.close() }
+@@ -105082,7 +105230,7 @@ func (s *Store) authLowerFloor() (int, error) {
+ 	// Journal-shape features (DF40) describe journal frames and history files, which a
+ 	// revert never rewrites: they stay too.
+ 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
+-		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature &&
++		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packPlanesFeature &&
+ 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
+ 			x != journalCompact2Feature && x != manifestBinFeature && x != manifestCompactFeature // manifest records stay too (DF71)
+ 	})
+@@ -135625,7 +135773,7 @@ func pieceTotal(ps []authPiece) (n int64) {
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature && x != packPlanesFeature {
+ 			return x
+ 		}
+ 	}

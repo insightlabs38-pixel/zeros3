@@ -1,0 +1,50 @@
+# model=models/HuggingFaceTB_SmolLM2-135M dtype=fp32 attn=sdpa threads=4 tensors=60 N=1900
+DET	full	P=16	T=63	bad=0/60	first_layer=None
+DET	full	P=16	T=64	bad=0/60	first_layer=None
+DET	full	P=16	T=65	bad=58/60	first_layer=1
+DET	full	P=16	T=127	bad=58/60	first_layer=1
+DET	full	P=16	T=128	bad=58/60	first_layer=1
+DET	full	P=16	T=129	bad=58/60	first_layer=1
+DET	full	P=16	T=256	bad=0/60	first_layer=None
+DET	full	P=16	T=512	bad=0/60	first_layer=None
+DET	full	P=16	T=1024	bad=0/60	first_layer=None
+DET	full	P=16	T=1536	bad=0/60	first_layer=None
+DET	full	P=64	T=65	bad=58/60	first_layer=1
+DET	full	P=64	T=127	bad=58/60	first_layer=1
+DET	full	P=64	T=128	bad=58/60	first_layer=1
+DET	full	P=64	T=129	bad=58/60	first_layer=1
+DET	full	P=64	T=256	bad=0/60	first_layer=None
+DET	full	P=64	T=512	bad=0/60	first_layer=None
+DET	full	P=64	T=1024	bad=0/60	first_layer=None
+DET	full	P=64	T=1536	bad=0/60	first_layer=None
+DET	full	P=128	T=129	bad=0/60	first_layer=None
+DET	full	P=128	T=256	bad=58/60	first_layer=1
+DET	full	P=128	T=512	bad=58/60	first_layer=1
+DET	full	P=128	T=1024	bad=58/60	first_layer=1
+DET	full	P=128	T=1536	bad=58/60	first_layer=1
+DET	full	P=256	T=512	bad=0/60	first_layer=None
+DET	full	P=256	T=1024	bad=0/60	first_layer=None
+DET	full	P=256	T=1536	bad=0/60	first_layer=None
+DET	full	P=512	T=1024	bad=0/60	first_layer=None
+DET	full	P=512	T=1536	bad=0/60	first_layer=None
+DET	full	P=1024	T=1536	bad=0/60	first_layer=None
+DET	chunk	C=16	T=1536	P=128	bad=0/60	first_layer=None
+DET	chunk	C=16	T=1536	P=512	bad=58/60	first_layer=1
+DET	chunk	C=16	T=1536	P=1536	bad=58/60	first_layer=1
+DET	chunk-vs-chunk	C=16	P=512	bad=0/60	first_layer=None
+DET	chunk	C=64	T=1536	P=128	bad=0/60	first_layer=None
+DET	chunk	C=64	T=1536	P=512	bad=58/60	first_layer=1
+DET	chunk	C=64	T=1536	P=1536	bad=58/60	first_layer=1
+DET	chunk-vs-chunk	C=64	P=512	bad=0/60	first_layer=None
+DET	chunk	C=128	T=1536	P=128	bad=58/60	first_layer=1
+DET	chunk	C=128	T=1536	P=512	bad=58/60	first_layer=1
+DET	chunk	C=128	T=1536	P=1536	bad=58/60	first_layer=1
+DET	chunk-vs-chunk	C=128	P=512	bad=0/60	first_layer=None
+DET	chunk	C=256	T=1536	P=128	bad=0/60	first_layer=None
+DET	chunk	C=256	T=1536	P=512	bad=0/60	first_layer=None
+DET	chunk	C=256	T=1536	P=1536	bad=0/60	first_layer=None
+DET	chunk-vs-chunk	C=256	P=512	bad=0/60	first_layer=None
+DET	chunk	C=512	T=1536	P=128	bad=0/60	first_layer=None
+DET	chunk	C=512	T=1536	P=512	bad=0/60	first_layer=None
+DET	chunk	C=512	T=1536	P=1536	bad=0/60	first_layer=None
+DET	chunk-vs-chunk	C=512	P=512	bad=0/60	first_layer=None

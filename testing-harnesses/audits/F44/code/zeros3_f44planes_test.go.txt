@@ -1,0 +1,292 @@
+//go:build f44lab
+
+package main
+
+// F44 lab prototype tests: pack codec 8 (byte planes + DEFLATE) for fixed-width float records.
+// Focused, under -tags f44lab only. Fixture: F44_FIXTURE, a directory of KV safetensors (code/capture.py output);
+// tests needing it skip without it.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"math/rand"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func TestF44PlanesRoundTrip(t *testing.T) {
+	rng := rand.New(rand.NewSource(44))
+	for _, n := range []int{1, 2, 3, 4, 5, 7, 8, 9, 4095, 4096, 4097, 65537, 262143} {
+		data := make([]byte, n)
+		rng.Read(data)
+		for _, w := range []int{2, 4} {
+			sh := planesShuffle(nil, data, w)
+			if len(sh) != n {
+				t.Fatalf("n=%d w=%d: shuffled length %d", n, w, len(sh))
+			}
+			// codec payload by hand: stride byte + raw DEFLATE of the planes
+			c := newPackCompressor()
+			c.plbuf.b, c.plbuf.limit = append(c.plbuf.b[:0], byte(w)), 1<<30
+			c.fw.Reset(&c.plbuf)
+			c.fw.Write(sh)
+			mustOK(t, c.fw.Close())
+			got := make([]byte, n)
+			mustOK(t, decodePlanesPayload(got, c.plbuf.b))
+			if !bytes.Equal(got, data) {
+				t.Fatalf("n=%d w=%d: round trip differs", n, w)
+			}
+			bad := bytes.Clone(c.plbuf.b)
+			bad[0] = 3
+			if decodePlanesPayload(got, bad) == nil {
+				t.Fatalf("width 3 accepted")
+			}
+			if n > 64 && decodePlanesPayload(make([]byte, n+1), c.plbuf.b) == nil {
+				t.Fatalf("n=%d w=%d: wrong logical length accepted", n, w)
+			}
+		}
+	}
+}
+
+// f44Fixture returns up to n KV files of the fixture directory.
+func f44Fixture(t *testing.T, n int) (names []string, bodies [][]byte) {
+	dir := os.Getenv("F44_FIXTURE")
+	if dir == "" {
+		t.Skip("set F44_FIXTURE")
+	}
+	fs, err := filepath.Glob(filepath.Join(dir, "*.safetensors"))
+	mustOK(t, err)
+	sort.Strings(fs)
+	for _, f := range fs[:min(n, len(fs))] {
+		b, err := os.ReadFile(f)
+		mustOK(t, err)
+		names = append(names, filepath.Base(f))
+		bodies = append(bodies, b)
+	}
+	return
+}
+
+// f44Codecs counts primary records and stored bytes by codec.
+func f44Codecs(s *Store) (map[byte]int, map[byte]int64) {
+	n, b := map[byte]int{}, map[byte]int64{}
+	for _, loc := range s.packSnap().primaries() {
+		n[loc.codec]++
+		b[loc.codec] += int64(loc.stored)
+	}
+	return n, b
+}
+
+func f44PlanesStore(t *testing.T, dir string, names []string, bodies [][]byte, recompress ...bool) {
+	os.RemoveAll(dir)
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	for i, b := range bodies {
+		_, err := s.PutObject("b", names[i], b, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	for range 2 {
+		_, err := s.maintainOnline(context.Background(), defaultMaintOptions())
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
+	_, err = compactStore(dir, defaultCompactOptions())
+	mustOK(t, err)
+	if len(recompress) == 0 || recompress[0] {
+		_, err = repackStore(dir, f44Recompress())
+		mustOK(t, err)
+	}
+}
+
+// f44Recompress is `repack -compression auto -recompress`: the engine's way to compress direct-ingest raw packs.
+func f44Recompress() repackOptions {
+	return repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: defaultRepackMaxLivePercent, Compress: true, Recompress: true}
+}
+
+func f44ReadBack(t *testing.T, dir string, names []string, bodies [][]byte) error {
+	s, err := OpenStore(dir)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	for i, nm := range names {
+		_, man, err := s.HeadObject("b", nm)
+		if err != nil {
+			return err
+		}
+		got, err := f44Read(s, man, 0, int64(len(bodies[i]))-1)
+		if err != nil {
+			return err
+		}
+		if !bytes.Equal(got, bodies[i]) {
+			return fmt.Errorf("%s: read differs", nm)
+		}
+	}
+	return nil
+}
+
+// TestF44PlanesStore: codec 8 records are written, the feature is recorded, everything reads exactly after
+// reopen, maintenance and a second compaction, and verify -deep passes. With the prototype off the same input
+// writes no codec 8 record and no feature (legacy path unchanged).
+func TestF44PlanesStore(t *testing.T) {
+	names, bodies := f44Fixture(t, 6)
+	for _, on := range []bool{false, true} {
+		packPlanesOn = on
+		dir := filepath.Join(t.TempDir(), "s")
+		f44PlanesStore(t, dir, names, bodies)
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		n, b := f44Codecs(s)
+		feat := slices.Contains(s.formatSnapshot().Features, packPlanesFeature)
+		v, err := s.Verify(true)
+		mustOK(t, err)
+		mustOK(t, s.Close())
+		fmt.Printf("F44PLANES\ton=%v\tcodecs=%v\tstored=%v\tfeature=%v\tverify_ok=%v\n", on, n, b, feat, v.OK())
+		if !v.OK() || on != (n[packCodecPlanes] > 0) || on != feat {
+			t.Fatalf("on=%v: codec 8 records %d, feature %v, verify %+v", on, n[packCodecPlanes], feat, v.Issues)
+		}
+		packPlanesOn = false
+		mustOK(t, f44ReadBack(t, dir, names, bodies))
+		_, err = compactStore(dir, defaultCompactOptions()) // prototype off: legacy builder carries or recodes
+		mustOK(t, err)
+		mustOK(t, f44ReadBack(t, dir, names, bodies))
+	}
+	packPlanesOn = false
+}
+
+// TestF44PlanesCorrupt: a flipped payload byte or a bad width byte in a codec 8 record fails closed (read error,
+// verify issue), never wrong bytes.
+func TestF44PlanesCorrupt(t *testing.T) {
+	names, bodies := f44Fixture(t, 2)
+	packPlanesOn = true
+	defer func() { packPlanesOn = false }()
+	for _, mode := range []string{"payload", "width"} {
+		dir := filepath.Join(t.TempDir(), "s")
+		f44PlanesStore(t, dir, names, bodies)
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		var victim packLoc
+		found := false
+		for _, loc := range s.packSnap().primaries() {
+			if loc.codec == packCodecPlanes {
+				victim, found = loc, true
+				break
+			}
+		}
+		if !found {
+			t.Fatal("no codec 8 record")
+		}
+		path := s.packSnap().packs[victim.pack].path
+		mustOK(t, s.Close())
+		f, err := os.OpenFile(path, os.O_RDWR, 0)
+		mustOK(t, err)
+		at := int64(victim.off) + int64(victim.stored)/2
+		if mode == "width" {
+			at = int64(victim.off)
+		}
+		var one [1]byte
+		_, err = f.ReadAt(one[:], at)
+		mustOK(t, err)
+		if mode == "width" {
+			one[0] = 3
+		} else {
+			one[0] ^= 0x40
+		}
+		_, err = f.WriteAt(one[:], at)
+		mustOK(t, err)
+		mustOK(t, f.Close())
+		rerr := f44ReadBack(t, dir, names, bodies)
+		s, err = OpenStore(dir)
+		mustOK(t, err)
+		v, err := s.Verify(true)
+		mustOK(t, err)
+		mustOK(t, s.Close())
+		fmt.Printf("F44PLANES\tcorrupt=%s\tread_err=%v\tverify_ok=%v\tissues=%d\n", mode, rerr != nil, v.OK(), len(v.Issues))
+		if rerr == nil || v.OK() {
+			t.Fatalf("%s corruption not detected: read %v verify ok %v", mode, rerr, v.OK())
+		}
+		if strings.Contains(fmt.Sprint(rerr), "read differs") {
+			t.Fatalf("%s corruption returned wrong bytes", mode)
+		}
+	}
+}
+
+// TestF44PlanesCrash: SIGKILL at pack publication (before the rename, after it) while a recompressing repack
+// writes codec 8 leaves a store that opens, reads exactly and verifies; repacking again completes.
+func TestF44PlanesCrash(t *testing.T) {
+	if cut := os.Getenv("F44_KILL"); cut != "" {
+		packPlanesOn = true
+		testHook = func(p string) {
+			if p == cut {
+				syscall.Kill(os.Getpid(), syscall.SIGKILL)
+			}
+		}
+		_, err := repackStore(os.Getenv("F44_KILL_STORE"), f44Recompress())
+		t.Fatalf("missed the cut: %v", err)
+	}
+	names, bodies := f44Fixture(t, 4)
+	for _, cut := range []string{hookPackBeforePublish, hookPackAfterRename} {
+		dir := filepath.Join(t.TempDir(), "s")
+		packPlanesOn = false
+		f44PlanesStore(t, dir, names, bodies, false) // raw direct-ingest packs; the killed repack recodes them
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		_, err = s.PutObject("b", "extra", bytes.Repeat(bodies[0][:1<<20], 2), "application/octet-stream", nil)
+		mustOK(t, err)
+		mustOK(t, s.Close())
+		ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
+		child := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestF44PlanesCrash$")
+		child.Env = append(os.Environ(), "F44_KILL="+cut, "F44_KILL_STORE="+dir)
+		out, err := child.CombinedOutput()
+		cancel()
+		var exit *exec.ExitError
+		if !errors.As(err, &exit) || exit.Sys().(syscall.WaitStatus).Signal() != syscall.SIGKILL {
+			t.Fatalf("%s: expected SIGKILL: %v\n%s", cut, err, out)
+		}
+		mustOK(t, f44ReadBack(t, dir, names, bodies))
+		packPlanesOn = true
+		_, err = repackStore(dir, f44Recompress())
+		packPlanesOn = false
+		mustOK(t, err)
+		mustOK(t, f44ReadBack(t, dir, names, bodies))
+		s, err = OpenStore(dir)
+		mustOK(t, err)
+		v, err := s.Verify(true)
+		mustOK(t, err)
+		n, _ := f44Codecs(s)
+		mustOK(t, s.Close())
+		fmt.Printf("F44PLANES\tcrash=%s\treopen_read=ok\tverify_ok=%v\tcodec8=%d\n", cut, v.OK(), n[packCodecPlanes])
+		if !v.OK() {
+			t.Fatalf("%s: verify %+v", cut, v.Issues)
+		}
+	}
+}
+
+// TestF44PlanesKeep writes a codec 8 store at F44_KEEP_PLANES for the older-build refusal check (the pinned
+// binary, built separately, must refuse to open it).
+func TestF44PlanesKeep(t *testing.T) {
+	dir := os.Getenv("F44_KEEP_PLANES")
+	if dir == "" {
+		t.Skip("set F44_KEEP_PLANES")
+	}
+	names, bodies := f44Fixture(t, 2)
+	packPlanesOn = true
+	f44PlanesStore(t, dir, names, bodies)
+	packPlanesOn = false
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	n, _ := f44Codecs(s)
+	mustOK(t, s.Close())
+	h := sha256.Sum256(bodies[0])
+	fmt.Printf("F44PLANES\tkeep=%s\tcodec8=%d\tobject=%s\tsha=%x\n", dir, n[packCodecPlanes], names[0], h)
+}
+

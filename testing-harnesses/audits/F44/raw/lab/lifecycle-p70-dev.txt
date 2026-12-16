@@ -1,0 +1,40 @@
+F44ROW	oracle	p70	shared-store	sys.q0	chunks=251	present=251
+F44ROW	oracle	p70	shared-store	sys.q1	chunks=236	present=210
+F44ROW	oracle	p70	shared-store	sys.q2	chunks=252	present=210
+F44ROW	oracle	p70	shared-store	sys.q3	chunks=249	present=210
+F44ROW	oracle	p70	shared-store	sys.q4	chunks=259	present=210
+F44ROW	oracle	p70	shared-store	sys.q5	chunks=256	present=210
+F44ROW	oracle	p70	separate-store	sys.q0	chunks=251	present=0
+F44ROW	oracle	p70	separate-store	sys.q1	chunks=236	present=0
+F44ROW	oracle	p70	separate-store	sys.q2	chunks=252	present=0
+F44ROW	oracle	p70	separate-store	sys.q3	chunks=249	present=0
+F44ROW	oracle	p70	separate-store	sys.q4	chunks=259	present=0
+F44ROW	oracle	p70	separate-store	sys.q5	chunks=256	present=0
+F44ROW	life	p70	lineage	objects=6	logical=114967040	alloc=60112896
+F44ROW	prune	p70	versions=4
+F44ROW	reclaim	p70	current_roots=2	historical_roots=0	unreachable_chunks=0	reclaimable=0	packs_deleted=1	bytes_deleted=1444	repack_rewritten=1
+F44ROW	life	p70	evict-ancestors	deleted_logical=55640400	alloc=60076032	reclaimed=36864	newest_read=exact
+F44ROW	prune	p70	versions=1
+F44ROW	reclaim	p70	current_roots=1	historical_roots=0	unreachable_chunks=0	reclaimable=0	packs_deleted=6	bytes_deleted=42914969	repack_rewritten=1
+F44ROW	life	p70	evict-all	alloc=17129472	sys_logical=17006680	sys_read=true	verify_ok=true
+--- PASS: TestF44Lifecycle (2.18s)
+PASS
+F44ROW	oracle	p70-noprune	shared-store	sys.q0	chunks=251	present=251
+F44ROW	oracle	p70-noprune	shared-store	sys.q1	chunks=236	present=210
+F44ROW	oracle	p70-noprune	shared-store	sys.q2	chunks=252	present=210
+F44ROW	oracle	p70-noprune	shared-store	sys.q3	chunks=249	present=210
+F44ROW	oracle	p70-noprune	shared-store	sys.q4	chunks=259	present=210
+F44ROW	oracle	p70-noprune	shared-store	sys.q5	chunks=256	present=210
+F44ROW	oracle	p70-noprune	separate-store	sys.q0	chunks=251	present=0
+F44ROW	oracle	p70-noprune	separate-store	sys.q1	chunks=236	present=0
+F44ROW	oracle	p70-noprune	separate-store	sys.q2	chunks=252	present=0
+F44ROW	oracle	p70-noprune	separate-store	sys.q3	chunks=249	present=0
+F44ROW	oracle	p70-noprune	separate-store	sys.q4	chunks=259	present=0
+F44ROW	oracle	p70-noprune	separate-store	sys.q5	chunks=256	present=0
+F44ROW	life	p70-noprune	lineage	objects=6	logical=114967040	alloc=60108800
+F44ROW	reclaim	p70-noprune	current_roots=2	historical_roots=4	unreachable_chunks=0	reclaimable=0	packs_deleted=1	bytes_deleted=1448	repack_rewritten=0
+F44ROW	life	p70-noprune	evict-ancestors	deleted_logical=55640400	alloc=60108800	reclaimed=0	newest_read=exact
+F44ROW	reclaim	p70-noprune	current_roots=1	historical_roots=5	unreachable_chunks=0	reclaimable=0	packs_deleted=1	bytes_deleted=422	repack_rewritten=0
+F44ROW	life	p70-noprune	evict-all	alloc=60108800	sys_logical=17006680	sys_read=true	verify_ok=true
+--- PASS: TestF44Lifecycle (2.24s)
+PASS
