@@ -1,0 +1,13 @@
+=== RUN   TestMA4448RateLimitedRangeReplay
+    shape_test.go:174: MA4442 verified actual remote offload packs=2 bytes=77407484
+    shape_test.go:226: MA4448 link=low-rtt round=0 arm=0 logical=134064896 remote_bytes=102980244 gets=79 pref_pages=34 hits=2077 wall_ns=4413831677
+    shape_test.go:226: MA4448 link=low-rtt round=0 arm=1 logical=134064896 remote_bytes=114484476 gets=70 pref_pages=6936 hits=6258 wall_ns=3996766674
+    shape_test.go:226: MA4448 link=low-rtt round=1 arm=1 logical=134064896 remote_bytes=113566972 gets=70 pref_pages=6880 hits=6298 wall_ns=3972956478
+    shape_test.go:226: MA4448 link=low-rtt round=1 arm=0 logical=134064896 remote_bytes=102980244 gets=79 pref_pages=34 hits=2077 wall_ns=4539270305
+    shape_test.go:226: MA4448 link=higher-rtt round=0 arm=0 logical=134064896 remote_bytes=102980244 gets=79 pref_pages=34 hits=2077 wall_ns=5803581115
+    shape_test.go:226: MA4448 link=higher-rtt round=0 arm=1 logical=134064896 remote_bytes=114484476 gets=70 pref_pages=6936 hits=6110 wall_ns=4843141663
+    shape_test.go:226: MA4448 link=higher-rtt round=1 arm=1 logical=134064896 remote_bytes=114386172 gets=70 pref_pages=6930 hits=6094 wall_ns=4781828364
+    shape_test.go:226: MA4448 link=higher-rtt round=1 arm=0 logical=134064896 remote_bytes=102980244 gets=79 pref_pages=34 hits=2077 wall_ns=5791248496
+--- PASS: TestMA4448RateLimitedRangeReplay (43.56s)
+PASS
+ok  	command-line-arguments	44.636s
