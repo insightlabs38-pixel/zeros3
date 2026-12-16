@@ -1,0 +1,110 @@
+=== RUN   TestF44Store
+F44ROW	empty	alloc_final=45056
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/sys.q0	chunks=299	size=21530456	missing=21530456
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/sys.q1	chunks=304	size=22562648	missing=21200313
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/sys.q2	chunks=308	size=22046552	missing=20626898
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/sys.q3	chunks=309	size=22267736	missing=20895546
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/sys.q4	chunks=308	size=22636376	missing=21231509
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/sys.q5	chunks=316	size=22488920	missing=21058396
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/conv.t0	chunks=49	size=3725104	missing=3725104
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/conv.t1	chunks=175	size=11835200	missing=11835200
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/conv.t2	chunks=350	size=25216856	missing=25004613
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/conv.t3	chunks=471	size=33732448	missing=30573300
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/conv.t4	chunks=613	size=42211192	missing=34347223
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/rag.0	chunks=477	size=32663392	missing=32663392
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/rag.1	chunks=446	size=31704928	missing=31677280
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/rag.2	chunks=505	size=36018016	missing=35796423
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/rag.3	chunks=462	size=31889248	missing=31697444
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/rag.4	chunks=494	size=33990496	missing=30689850
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/rag.5	chunks=509	size=35022688	missing=32060106
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/fork.b0	chunks=409	size=26912608	missing=26912608
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/fork.b1	chunks=478	size=31188832	missing=28183992
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/fork.b2	chunks=496	size=33511264	missing=30075009
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/fork.b3	chunks=464	size=32294752	missing=29068715
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/trunc.w0	chunks=863	size=59205504	missing=59205504
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/trunc.w1	chunks=918	size=63813504	missing=63093337
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/trunc.w2	chunks=950	size=65214336	missing=64342684
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/trunc.w3	chunks=915	size=62855040	missing=61867859
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/disj.0	chunks=995	size=70043520	missing=70043520
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/disj.1	chunks=851	size=58763136	missing=58763136
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/disj.2	chunks=833	size=59131776	missing=59131776
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/dec.0	chunks=241	size=16480080	missing=16480080
+F44ROW	xfer	p160	hf-reuse	pythia-160m-fp16/reuse/dec.1	chunks=254	size=18212688	missing=18212688
+F44ROW	build	p160	hf-reuse	cdc	objects=30	bytes=1049169296	put_ms=2123	put_cpu_ms=6040	alloc_put=1014104064	step_ms=0	step_cpu_ms=0	maint_cpu_ms=11436	alloc_final=932794368	shipped_new_chunk_bytes=1011993961	records=map[0:5239 1:8785]	stored=map[0:363089475 1:565272601]
+F44ROW	build	p160	hf-reuse	cdc+rc	objects=30	bytes=1049169296	put_ms=2518	put_cpu_ms=6000	alloc_put=1014104064	step_ms=7779	step_cpu_ms=15681	maint_cpu_ms=42	alloc_final=888479744	repack_rewritten=31	records=map[0:61 1:13933]	stored=map[0:1458893 1:882612278]
+F44ROW	build	p160	hf-reuse	planes+rc	objects=30	bytes=1049169296	put_ms=2054	put_cpu_ms=5863	alloc_put=1014104064	step_ms=10807	step_cpu_ms=26071	maint_cpu_ms=52	alloc_final=832839680	repack_rewritten=31	records=map[0:50 1:2906 8:11038]	stored=map[0:1046023 1:108304827 8:719084282]
+F44ROW	build	p160	hf-reuse	opt	objects=30	bytes=1049169296	put_ms=2962	put_cpu_ms=6414	alloc_put=1014104064	step_ms=98415	step_cpu_ms=161932	maint_cpu_ms=9174	alloc_final=679526400	applied=17	failed=0	planned_bytes=649413046	cdc_only_bytes=887542194	deltas=15	zn7_options=21	zn7_failed=0	zn7_in=575449712	zn7_out=487862643	zn7_enc_s=4.46	changes=cdc>delta-local256:done=1,cdc>delta-local32:done=2,cdc>delta:done=10,cdc>rep-model:done=2,cdc>wdelta-local256:done=1,cdc>wdelta:done=1	records=map[0:6222 1:6314]	stored=map[0:289832818 1:379306381]
+F44ROW	read	p160	hf-reuse	cdc	rep=0	whole_ms=1422.4	whole_cpu_ms=3431.8	whole_MBps=738	prefix_MBps=731	r4k_mean_us=263.1
+F44ROW	read	p160	hf-reuse	cdc#AA	rep=0	whole_ms=1171.6	whole_cpu_ms=3111.8	whole_MBps=896	prefix_MBps=734	r4k_mean_us=249.2
+F44ROW	read	p160	hf-reuse	cdc+rc	rep=0	whole_ms=1498.6	whole_cpu_ms=4103.8	whole_MBps=700	prefix_MBps=616	r4k_mean_us=328.3
+F44ROW	read	p160	hf-reuse	planes+rc	rep=0	whole_ms=1616.6	whole_cpu_ms=4365.0	whole_MBps=649	prefix_MBps=617	r4k_mean_us=367.5
+F44ROW	read	p160	hf-reuse	opt	rep=0	whole_ms=5833.5	whole_cpu_ms=7766.9	whole_MBps=180	prefix_MBps=119	r4k_mean_us=1079.1
+F44ROW	read	p160	hf-reuse	cdc	rep=1	whole_ms=1123.2	whole_cpu_ms=3075.4	whole_MBps=934	prefix_MBps=834	r4k_mean_us=241.7
+F44ROW	read	p160	hf-reuse	cdc#AA	rep=1	whole_ms=1122.2	whole_cpu_ms=3042.9	whole_MBps=935	prefix_MBps=829	r4k_mean_us=262.9
+F44ROW	read	p160	hf-reuse	cdc+rc	rep=1	whole_ms=1438.5	whole_cpu_ms=3912.2	whole_MBps=729	prefix_MBps=655	r4k_mean_us=340.7
+F44ROW	read	p160	hf-reuse	planes+rc	rep=1	whole_ms=1579.2	whole_cpu_ms=4300.9	whole_MBps=664	prefix_MBps=607	r4k_mean_us=361.7
+F44ROW	read	p160	hf-reuse	opt	rep=1	whole_ms=5986.7	whole_cpu_ms=7950.2	whole_MBps=175	prefix_MBps=118	r4k_mean_us=1161.3
+F44ROW	read	p160	hf-reuse	cdc	rep=2	whole_ms=1067.6	whole_cpu_ms=3058.3	whole_MBps=983	prefix_MBps=793	r4k_mean_us=262.2
+F44ROW	read	p160	hf-reuse	cdc#AA	rep=2	whole_ms=1115.1	whole_cpu_ms=2998.6	whole_MBps=941	prefix_MBps=815	r4k_mean_us=262.9
+F44ROW	read	p160	hf-reuse	cdc+rc	rep=2	whole_ms=1414.1	whole_cpu_ms=3850.8	whole_MBps=742	prefix_MBps=643	r4k_mean_us=323.5
+F44ROW	read	p160	hf-reuse	planes+rc	rep=2	whole_ms=1486.2	whole_cpu_ms=4071.6	whole_MBps=706	prefix_MBps=639	r4k_mean_us=365.3
+F44ROW	read	p160	hf-reuse	opt	rep=2	whole_ms=5836.8	whole_cpu_ms=7717.2	whole_MBps=180	prefix_MBps=119	r4k_mean_us=1062.3
+F44ROW	verify	p160	hf-reuse	cdc	deep_ok	cpu_ms=6746
+F44ROW	verify	p160	hf-reuse	cdc+rc	deep_ok	cpu_ms=9282
+F44ROW	verify	p160	hf-reuse	planes+rc	deep_ok	cpu_ms=10476
+F44ROW	verify	p160	hf-reuse	opt	deep_ok	cpu_ms=11460
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/sys.q0.tok	chunks=328	size=21528664	missing=21528664
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/sys.q1.tok	chunks=332	size=22560856	missing=3584490
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/sys.q2.tok	chunks=331	size=22044760	missing=3068394
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/sys.q3.tok	chunks=337	size=22265944	missing=3289578
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/sys.q4.tok	chunks=348	size=22634584	missing=3658218
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/sys.q5.tok	chunks=341	size=22487128	missing=3510762
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/conv.t0.tok	chunks=54	size=3723352	missing=3723352
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/conv.t1.tok	chunks=180	size=11833432	missing=8199339
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/conv.t2.tok	chunks=372	size=25215064	missing=13464892
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/conv.t3.tok	chunks=503	size=33730648	missing=8628498
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/conv.t4.tok	chunks=647	size=42209368	missing=8592386
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/rag.0.tok	chunks=497	size=32661592	missing=32661592
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/rag.1.tok	chunks=478	size=31703128	missing=31458722
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/rag.2.tok	chunks=545	size=36016216	missing=35771810
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/rag.3.tok	chunks=482	size=31887448	missing=22895132
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/rag.4.tok	chunks=519	size=33988696	missing=10360938
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/rag.5.tok	chunks=541	size=35020888	missing=10557970
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/fork.b0.tok	chunks=419	size=26910808	missing=26910808
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/fork.b1.tok	chunks=489	size=31187032	missing=7490949
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/fork.b2.tok	chunks=535	size=33509464	missing=9682299
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/fork.b3.tok	chunks=500	size=32292952	missing=8596869
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/trunc.w0.tok	chunks=916	size=59203672	missing=59203672
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/trunc.w1.tok	chunks=981	size=63811672	missing=63811672
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/trunc.w2.tok	chunks=990	size=65212504	missing=65212504
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/trunc.w3.tok	chunks=969	size=62853208	missing=62853208
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/disj.0.tok	chunks=1072	size=70041688	missing=70041688
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/disj.1.tok	chunks=873	size=58761304	missing=58761304
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/disj.2.tok	chunks=854	size=59129944	missing=59129944
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/dec.0.tok	chunks=251	size=16478296	missing=16478296
+F44ROW	xfer	p160	tok-reuse	pythia-160m-fp16/reuse/dec.1.tok	chunks=259	size=18210904	missing=18210904
+F44ROW	build	p160	tok-reuse	cdc	objects=30	bytes=1049115216	put_ms=2084	put_cpu_ms=5455	alloc_put=753340416	step_ms=0	step_cpu_ms=0	maint_cpu_ms=102	alloc_final=753344512	shipped_new_chunk_bytes=751338854	records=map[0:11418]	stored=map[0:748976477]
+F44ROW	build	p160	tok-reuse	cdc+rc	objects=30	bytes=1049115216	put_ms=2530	put_cpu_ms=5579	alloc_put=753344512	step_ms=3817	step_cpu_ms=8553	maint_cpu_ms=50	alloc_final=753283072	repack_rewritten=31	records=map[0:11381 1:7]	stored=map[0:748910976 1:53995]
+F44ROW	build	p160	tok-reuse	planes+rc	objects=30	bytes=1049115216	put_ms=2654	put_cpu_ms=5437	alloc_put=753340416	step_ms=3837	step_cpu_ms=9575	maint_cpu_ms=59	alloc_final=753278976	repack_rewritten=31	records=map[0:11380 8:8]	stored=map[0:748896585 8:66244]
+F44ROW	build	p160	tok-reuse	opt	objects=30	bytes=1049115216	put_ms=2109	put_cpu_ms=5795	alloc_put=753340416	step_ms=53751	step_cpu_ms=91822	maint_cpu_ms=152	alloc_final=760233984	applied=0	failed=0	planned_bytes=752429677	cdc_only_bytes=752429677	deltas=0	zn7_options=20	zn7_failed=0	zn7_in=543708896	zn7_out=490909809	zn7_enc_s=4.23	changes=	records=map[0:11418]	stored=map[0:748976477]
+F44ROW	read	p160	tok-reuse	cdc	rep=0	whole_ms=714.6	whole_cpu_ms=1699.6	whole_MBps=1468	prefix_MBps=1227	r4k_mean_us=198.1
+F44ROW	read	p160	tok-reuse	cdc#AA	rep=0	whole_ms=699.5	whole_cpu_ms=1581.5	whole_MBps=1500	prefix_MBps=1193	r4k_mean_us=189.1
+F44ROW	read	p160	tok-reuse	cdc+rc	rep=0	whole_ms=564.2	whole_cpu_ms=1424.1	whole_MBps=1860	prefix_MBps=1455	r4k_mean_us=170.6
+F44ROW	read	p160	tok-reuse	planes+rc	rep=0	whole_ms=535.4	whole_cpu_ms=1375.3	whole_MBps=1960	prefix_MBps=1578	r4k_mean_us=180.5
+F44ROW	read	p160	tok-reuse	opt	rep=0	whole_ms=589.8	whole_cpu_ms=1482.4	whole_MBps=1779	prefix_MBps=1439	r4k_mean_us=203.8
+F44ROW	read	p160	tok-reuse	cdc	rep=1	whole_ms=547.5	whole_cpu_ms=1400.8	whole_MBps=1916	prefix_MBps=1505	r4k_mean_us=203.9
+F44ROW	read	p160	tok-reuse	cdc#AA	rep=1	whole_ms=520.3	whole_cpu_ms=1329.6	whole_MBps=2016	prefix_MBps=1566	r4k_mean_us=189.1
+F44ROW	read	p160	tok-reuse	cdc+rc	rep=1	whole_ms=522.6	whole_cpu_ms=1335.9	whole_MBps=2007	prefix_MBps=1505	r4k_mean_us=187.1
+F44ROW	read	p160	tok-reuse	planes+rc	rep=1	whole_ms=511.6	whole_cpu_ms=1302.9	whole_MBps=2051	prefix_MBps=1608	r4k_mean_us=172.9
+F44ROW	read	p160	tok-reuse	opt	rep=1	whole_ms=517.4	whole_cpu_ms=1306.9	whole_MBps=2028	prefix_MBps=1681	r4k_mean_us=205.9
+F44ROW	read	p160	tok-reuse	cdc	rep=2	whole_ms=542.2	whole_cpu_ms=1349.0	whole_MBps=1935	prefix_MBps=1522	r4k_mean_us=166.7
+F44ROW	read	p160	tok-reuse	cdc#AA	rep=2	whole_ms=548.6	whole_cpu_ms=1364.9	whole_MBps=1912	prefix_MBps=1615	r4k_mean_us=171.2
+F44ROW	read	p160	tok-reuse	cdc+rc	rep=2	whole_ms=528.0	whole_cpu_ms=1328.8	whole_MBps=1987	prefix_MBps=1549	r4k_mean_us=160.7
+F44ROW	read	p160	tok-reuse	planes+rc	rep=2	whole_ms=557.9	whole_cpu_ms=1379.3	whole_MBps=1881	prefix_MBps=1475	r4k_mean_us=181.3
+F44ROW	read	p160	tok-reuse	opt	rep=2	whole_ms=522.6	whole_cpu_ms=1314.0	whole_MBps=2008	prefix_MBps=1663	r4k_mean_us=168.5
+F44ROW	verify	p160	tok-reuse	cdc	deep_ok	cpu_ms=2824
+F44ROW	verify	p160	tok-reuse	cdc+rc	deep_ok	cpu_ms=3089
+F44ROW	verify	p160	tok-reuse	planes+rc	deep_ok	cpu_ms=3169
+F44ROW	verify	p160	tok-reuse	opt	deep_ok	cpu_ms=3034
+--- PASS: TestF44Store (301.30s)
+PASS

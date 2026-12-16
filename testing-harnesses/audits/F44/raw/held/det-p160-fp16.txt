@@ -1,0 +1,54 @@
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:  10%|█         | 15/148 [00:00<00:00, 138.20it/s]Loading weights:  20%|█▉        | 29/148 [00:00<00:01, 106.16it/s]Loading weights:  28%|██▊       | 41/148 [00:00<00:01, 91.83it/s] Loading weights:  34%|███▍      | 51/148 [00:00<00:01, 81.11it/s]Loading weights:  44%|████▍     | 65/148 [00:00<00:00, 89.63it/s]Loading weights:  51%|█████     | 75/148 [00:00<00:00, 77.34it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 161.52it/s]
+/home/user/f44/venv/lib/python3.13/site-packages/transformers/utils/generic.py:1081: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `GPTNeoXForCausalLM.forward`. Use `cache` instead.
+  output = func(self, *args, **kwargs)
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+# model=models/EleutherAI_pythia-160m dtype=fp16 attn=sdpa threads=4 tensors=24 N=1900
+DET	full	P=16	T=63	bad=0/24	first_layer=None
+DET	full	P=16	T=64	bad=0/24	first_layer=None
+DET	full	P=16	T=65	bad=0/24	first_layer=None
+DET	full	P=16	T=127	bad=0/24	first_layer=None
+DET	full	P=16	T=128	bad=0/24	first_layer=None
+DET	full	P=16	T=129	bad=0/24	first_layer=None
+DET	full	P=16	T=256	bad=0/24	first_layer=None
+DET	full	P=16	T=512	bad=0/24	first_layer=None
+DET	full	P=16	T=1024	bad=0/24	first_layer=None
+DET	full	P=16	T=1536	bad=0/24	first_layer=None
+DET	full	P=64	T=65	bad=0/24	first_layer=None
+DET	full	P=64	T=127	bad=0/24	first_layer=None
+DET	full	P=64	T=128	bad=0/24	first_layer=None
+DET	full	P=64	T=129	bad=0/24	first_layer=None
+DET	full	P=64	T=256	bad=0/24	first_layer=None
+DET	full	P=64	T=512	bad=0/24	first_layer=None
+DET	full	P=64	T=1024	bad=0/24	first_layer=None
+DET	full	P=64	T=1536	bad=0/24	first_layer=None
+DET	full	P=128	T=129	bad=0/24	first_layer=None
+DET	full	P=128	T=256	bad=0/24	first_layer=None
+DET	full	P=128	T=512	bad=0/24	first_layer=None
+DET	full	P=128	T=1024	bad=0/24	first_layer=None
+DET	full	P=128	T=1536	bad=0/24	first_layer=None
+DET	full	P=256	T=512	bad=0/24	first_layer=None
+DET	full	P=256	T=1024	bad=0/24	first_layer=None
+DET	full	P=256	T=1536	bad=0/24	first_layer=None
+DET	full	P=512	T=1024	bad=0/24	first_layer=None
+DET	full	P=512	T=1536	bad=0/24	first_layer=None
+DET	full	P=1024	T=1536	bad=0/24	first_layer=None
+DET	chunk	C=16	T=1536	P=128	bad=0/24	first_layer=None
+DET	chunk	C=16	T=1536	P=512	bad=22/24	first_layer=1
+DET	chunk	C=16	T=1536	P=1536	bad=22/24	first_layer=1
+DET	chunk-vs-chunk	C=16	P=512	bad=0/24	first_layer=None
+DET	chunk	C=64	T=1536	P=128	bad=0/24	first_layer=None
+DET	chunk	C=64	T=1536	P=512	bad=22/24	first_layer=1
+DET	chunk	C=64	T=1536	P=1536	bad=22/24	first_layer=1
+DET	chunk-vs-chunk	C=64	P=512	bad=0/24	first_layer=None
+DET	chunk	C=128	T=1536	P=128	bad=0/24	first_layer=None
+DET	chunk	C=128	T=1536	P=512	bad=22/24	first_layer=1
+DET	chunk	C=128	T=1536	P=1536	bad=22/24	first_layer=1
+DET	chunk-vs-chunk	C=128	P=512	bad=0/24	first_layer=None
+DET	chunk	C=256	T=1536	P=128	bad=0/24	first_layer=None
+DET	chunk	C=256	T=1536	P=512	bad=0/24	first_layer=None
+DET	chunk	C=256	T=1536	P=1536	bad=0/24	first_layer=None
+DET	chunk-vs-chunk	C=256	P=512	bad=0/24	first_layer=None
+DET	chunk	C=512	T=1536	P=128	bad=0/24	first_layer=None
+DET	chunk	C=512	T=1536	P=512	bad=0/24	first_layer=None
+DET	chunk	C=512	T=1536	P=1536	bad=0/24	first_layer=None
+DET	chunk-vs-chunk	C=512	P=512	bad=0/24	first_layer=None

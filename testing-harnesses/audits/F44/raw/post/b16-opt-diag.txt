@@ -1,0 +1,26 @@
+=== RUN   TestF44Store
+F44ROW	empty	alloc_final=45056
+F44ROW	build	p70-diag	b16-reuse	cdc	objects=1517	bytes=589651968	put_ms=4126	put_cpu_ms=4233	alloc_put=591405056	step_ms=0	step_cpu_ms=0	maint_cpu_ms=186	alloc_final=591405056	shipped_new_chunk_bytes=589102346	records=map[0:13320]	stored=map[0:590048555]
+F44ROW	build	p70-diag	b16-reuse	opt	objects=1517	bytes=589651968	put_ms=5394	put_cpu_ms=5553	alloc_put=591421440	step_ms=271709	step_cpu_ms=602516	maint_cpu_ms=104	alloc_final=695365632	applied=0	failed=0	planned_bytes=565499301	cdc_only_bytes=565499301	deltas=0		changes=	records=map[0:13320]	stored=map[0:590048555]
+F44ROW	read	p70-diag	b16-reuse	cdc	rep=0	whole_ms=4472.5	whole_cpu_ms=1347.9	whole_MBps=132	prefix_MBps=429	r4k_mean_us=109.3
+F44ROW	read	p70-diag	b16-reuse	cdc#AA	rep=0	whole_ms=1414.7	whole_cpu_ms=1486.0	whole_MBps=417	prefix_MBps=364	r4k_mean_us=129.9
+F44ROW	read	p70-diag	b16-reuse	opt	rep=0	whole_ms=981.8	whole_cpu_ms=997.6	whole_MBps=601	prefix_MBps=512	r4k_mean_us=91.7
+F44ROW	verify	p70-diag	b16-reuse	cdc	deep_ok	cpu_ms=2060
+F44ROW	verify	p70-diag	b16-reuse	opt	deep_ok	cpu_ms=2416
+--- PASS: TestF44Store (295.67s)
+PASS
+== cdc
+591405056
+== opt
+695365632
+== post-freeze diagnostic: where the opt arm's extra allocation lives (p70 dev b16-reuse, F44_KEEP)
+-- b16-reuse.cdc
+591036416	stores/b16-reuse.cdc/packs
+303104	stores/b16-reuse.cdc/journal
+36864	stores/b16-reuse.cdc/tiers
+-- b16-reuse.opt
+591052800	stores/b16-reuse.opt/packs
+103944192	stores/b16-reuse.opt/plan-cache
+303104	stores/b16-reuse.opt/journal
+plan-cache files: 11339
+engine: rgPlanCacheDir=plan-cache, rgPlanCacheBudget=256<<20, disposable analysis cache (zeros3.go ~114998 at pin)

@@ -1,0 +1,37 @@
+ECON	p70-raw-dev	measured	bytes_per_token=24576	prefill_s=(0.3544ms*T + -0.03124us*T^2)	fit_max_rel_err=0.26	decode_MBps=1266.0	wire_ratio=1.0
+ECON	p70-raw-dev	breakeven	P=256	recompute_s=0.089	rtt_ms=0.1	decode_s=0.005	breakeven_bw=75.3MB/s
+ECON	p70-raw-dev	breakeven	P=256	recompute_s=0.089	rtt_ms=1	decode_s=0.005	breakeven_bw=77.0MB/s
+ECON	p70-raw-dev	breakeven	P=256	recompute_s=0.089	rtt_ms=10	decode_s=0.005	breakeven_bw=98.8MB/s
+ECON	p70-raw-dev	breakeven	P=256	recompute_s=0.089	rtt_ms=50	decode_s=0.005	breakeven_bw=never
+ECON	p70-raw-dev	grid	P=256	link_gbit=0.1	rtt_ms=1	load_s=0.5103	recompute_s=0.0887	recompute_over_load=0.17
+ECON	p70-raw-dev	grid	P=256	link_gbit=0.1	rtt_ms=10	load_s=0.5283	recompute_s=0.0887	recompute_over_load=0.17
+ECON	p70-raw-dev	grid	P=256	link_gbit=1	rtt_ms=1	load_s=0.0573	recompute_s=0.0887	recompute_over_load=1.55
+ECON	p70-raw-dev	grid	P=256	link_gbit=1	rtt_ms=10	load_s=0.0753	recompute_s=0.0887	recompute_over_load=1.18
+ECON	p70-raw-dev	grid	P=256	link_gbit=10	rtt_ms=1	load_s=0.0120	recompute_s=0.0887	recompute_over_load=7.39
+ECON	p70-raw-dev	grid	P=256	link_gbit=10	rtt_ms=10	load_s=0.0300	recompute_s=0.0887	recompute_over_load=2.96
+ECON	p70-raw-dev	grid	P=256	link_gbit=100	rtt_ms=1	load_s=0.0075	recompute_s=0.0887	recompute_over_load=11.87
+ECON	p70-raw-dev	grid	P=256	link_gbit=100	rtt_ms=10	load_s=0.0255	recompute_s=0.0887	recompute_over_load=3.48
+ECON	p70-raw-dev	breakeven	P=1024	recompute_s=0.330	rtt_ms=0.1	decode_s=0.020	breakeven_bw=81.2MB/s
+ECON	p70-raw-dev	breakeven	P=1024	recompute_s=0.330	rtt_ms=1	decode_s=0.020	breakeven_bw=81.6MB/s
+ECON	p70-raw-dev	breakeven	P=1024	recompute_s=0.330	rtt_ms=10	decode_s=0.020	breakeven_bw=86.7MB/s
+ECON	p70-raw-dev	breakeven	P=1024	recompute_s=0.330	rtt_ms=50	decode_s=0.020	breakeven_bw=119.7MB/s
+ECON	p70-raw-dev	grid	P=1024	link_gbit=0.1	rtt_ms=1	load_s=2.0351	recompute_s=0.3301	recompute_over_load=0.16
+ECON	p70-raw-dev	grid	P=1024	link_gbit=0.1	rtt_ms=10	load_s=2.0531	recompute_s=0.3301	recompute_over_load=0.16
+ECON	p70-raw-dev	grid	P=1024	link_gbit=1	rtt_ms=1	load_s=0.2232	recompute_s=0.3301	recompute_over_load=1.48
+ECON	p70-raw-dev	grid	P=1024	link_gbit=1	rtt_ms=10	load_s=0.2412	recompute_s=0.3301	recompute_over_load=1.37
+ECON	p70-raw-dev	grid	P=1024	link_gbit=10	rtt_ms=1	load_s=0.0420	recompute_s=0.3301	recompute_over_load=7.86
+ECON	p70-raw-dev	grid	P=1024	link_gbit=10	rtt_ms=10	load_s=0.0600	recompute_s=0.3301	recompute_over_load=5.50
+ECON	p70-raw-dev	grid	P=1024	link_gbit=100	rtt_ms=1	load_s=0.0239	recompute_s=0.3301	recompute_over_load=13.82
+ECON	p70-raw-dev	grid	P=1024	link_gbit=100	rtt_ms=10	load_s=0.0419	recompute_s=0.3301	recompute_over_load=7.88
+ECON	p70-raw-dev	breakeven	P=1900	recompute_s=0.561	rtt_ms=0.1	decode_s=0.037	breakeven_bw=89.2MB/s
+ECON	p70-raw-dev	breakeven	P=1900	recompute_s=0.561	rtt_ms=1	decode_s=0.037	breakeven_bw=89.5MB/s
+ECON	p70-raw-dev	breakeven	P=1900	recompute_s=0.561	rtt_ms=10	decode_s=0.037	breakeven_bw=92.7MB/s
+ECON	p70-raw-dev	breakeven	P=1900	recompute_s=0.561	rtt_ms=50	decode_s=0.037	breakeven_bw=110.2MB/s
+ECON	p70-raw-dev	grid	P=1900	link_gbit=0.1	rtt_ms=1	load_s=3.7744	recompute_s=0.5606	recompute_over_load=0.15
+ECON	p70-raw-dev	grid	P=1900	link_gbit=0.1	rtt_ms=10	load_s=3.7924	recompute_s=0.5606	recompute_over_load=0.15
+ECON	p70-raw-dev	grid	P=1900	link_gbit=1	rtt_ms=1	load_s=0.4124	recompute_s=0.5606	recompute_over_load=1.36
+ECON	p70-raw-dev	grid	P=1900	link_gbit=1	rtt_ms=10	load_s=0.4304	recompute_s=0.5606	recompute_over_load=1.30
+ECON	p70-raw-dev	grid	P=1900	link_gbit=10	rtt_ms=1	load_s=0.0762	recompute_s=0.5606	recompute_over_load=7.35
+ECON	p70-raw-dev	grid	P=1900	link_gbit=10	rtt_ms=10	load_s=0.0942	recompute_s=0.5606	recompute_over_load=5.95
+ECON	p70-raw-dev	grid	P=1900	link_gbit=100	rtt_ms=1	load_s=0.0426	recompute_s=0.5606	recompute_over_load=13.15
+ECON	p70-raw-dev	grid	P=1900	link_gbit=100	rtt_ms=10	load_s=0.0606	recompute_s=0.5606	recompute_over_load=9.25

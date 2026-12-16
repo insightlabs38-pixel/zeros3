@@ -1,0 +1,77 @@
+ECON	GPU-MODEL	8B-GQA(L32,kv8,d128)	bytes_per_token=131072	prefill_us_per_token=40.445	breakeven_bw=3.24GB/s(no RTT, no decode)
+ECON	GPU-MODEL	70B-GQA(L80,kv8,d128)	bytes_per_token=327680	prefill_us_per_token=353.893	breakeven_bw=0.93GB/s(no RTT, no decode)
+ECON	GPU-MODEL	Qwen2.5-0.5B(L24,kv2,d64)	bytes_per_token=12288	prefill_us_per_token=2.477	breakeven_bw=4.96GB/s(no RTT, no decode)
+ECON	qwen-raw	measured	bytes_per_token=12288	prefill_s=(1.0494ms*T + 0.00761us*T^2)	fit_max_rel_err=0.59	decode_MBps=1790.0	wire_ratio=1.0
+ECON	qwen-raw	breakeven	P=256	recompute_s=0.269	rtt_ms=0.1	decode_s=0.002	breakeven_bw=11.8MB/s
+ECON	qwen-raw	breakeven	P=256	recompute_s=0.269	rtt_ms=1	decode_s=0.002	breakeven_bw=11.9MB/s
+ECON	qwen-raw	breakeven	P=256	recompute_s=0.269	rtt_ms=10	decode_s=0.002	breakeven_bw=12.7MB/s
+ECON	qwen-raw	breakeven	P=256	recompute_s=0.269	rtt_ms=50	decode_s=0.002	breakeven_bw=18.8MB/s
+ECON	qwen-raw	grid	P=256	link_gbit=0.1	rtt_ms=1	load_s=0.2554	recompute_s=0.2691	recompute_over_load=1.05
+ECON	qwen-raw	grid	P=256	link_gbit=0.1	rtt_ms=10	load_s=0.2734	recompute_s=0.2691	recompute_over_load=0.98
+ECON	qwen-raw	grid	P=256	link_gbit=1	rtt_ms=1	load_s=0.0289	recompute_s=0.2691	recompute_over_load=9.31
+ECON	qwen-raw	grid	P=256	link_gbit=1	rtt_ms=10	load_s=0.0469	recompute_s=0.2691	recompute_over_load=5.74
+ECON	qwen-raw	grid	P=256	link_gbit=10	rtt_ms=1	load_s=0.0063	recompute_s=0.2691	recompute_over_load=42.90
+ECON	qwen-raw	grid	P=256	link_gbit=10	rtt_ms=10	load_s=0.0243	recompute_s=0.2691	recompute_over_load=11.09
+ECON	qwen-raw	grid	P=256	link_gbit=100	rtt_ms=1	load_s=0.0040	recompute_s=0.2691	recompute_over_load=67.13
+ECON	qwen-raw	grid	P=256	link_gbit=100	rtt_ms=10	load_s=0.0220	recompute_s=0.2691	recompute_over_load=12.23
+ECON	qwen-raw	breakeven	P=1024	recompute_s=1.083	rtt_ms=0.1	decode_s=0.007	breakeven_bw=11.7MB/s
+ECON	qwen-raw	breakeven	P=1024	recompute_s=1.083	rtt_ms=1	decode_s=0.007	breakeven_bw=11.7MB/s
+ECON	qwen-raw	breakeven	P=1024	recompute_s=1.083	rtt_ms=10	decode_s=0.007	breakeven_bw=11.9MB/s
+ECON	qwen-raw	breakeven	P=1024	recompute_s=1.083	rtt_ms=50	decode_s=0.007	breakeven_bw=12.9MB/s
+ECON	qwen-raw	grid	P=1024	link_gbit=0.1	rtt_ms=1	load_s=1.0157	recompute_s=1.0825	recompute_over_load=1.07
+ECON	qwen-raw	grid	P=1024	link_gbit=0.1	rtt_ms=10	load_s=1.0337	recompute_s=1.0825	recompute_over_load=1.05
+ECON	qwen-raw	grid	P=1024	link_gbit=1	rtt_ms=1	load_s=0.1097	recompute_s=1.0825	recompute_over_load=9.87
+ECON	qwen-raw	grid	P=1024	link_gbit=1	rtt_ms=10	load_s=0.1277	recompute_s=1.0825	recompute_over_load=8.48
+ECON	qwen-raw	grid	P=1024	link_gbit=10	rtt_ms=1	load_s=0.0191	recompute_s=1.0825	recompute_over_load=56.69
+ECON	qwen-raw	grid	P=1024	link_gbit=10	rtt_ms=10	load_s=0.0371	recompute_s=1.0825	recompute_over_load=29.18
+ECON	qwen-raw	grid	P=1024	link_gbit=100	rtt_ms=1	load_s=0.0100	recompute_s=1.0825	recompute_over_load=107.86
+ECON	qwen-raw	grid	P=1024	link_gbit=100	rtt_ms=10	load_s=0.0280	recompute_s=1.0825	recompute_over_load=38.61
+ECON	qwen-raw	breakeven	P=1900	recompute_s=2.021	rtt_ms=0.1	decode_s=0.013	breakeven_bw=11.6MB/s
+ECON	qwen-raw	breakeven	P=1900	recompute_s=2.021	rtt_ms=1	decode_s=0.013	breakeven_bw=11.6MB/s
+ECON	qwen-raw	breakeven	P=1900	recompute_s=2.021	rtt_ms=10	decode_s=0.013	breakeven_bw=11.7MB/s
+ECON	qwen-raw	breakeven	P=1900	recompute_s=2.021	rtt_ms=50	decode_s=0.013	breakeven_bw=12.2MB/s
+ECON	qwen-raw	grid	P=1900	link_gbit=0.1	rtt_ms=1	load_s=1.8828	recompute_s=2.0212	recompute_over_load=1.07
+ECON	qwen-raw	grid	P=1900	link_gbit=0.1	rtt_ms=10	load_s=1.9008	recompute_s=2.0212	recompute_over_load=1.06
+ECON	qwen-raw	grid	P=1900	link_gbit=1	rtt_ms=1	load_s=0.2018	recompute_s=2.0212	recompute_over_load=10.01
+ECON	qwen-raw	grid	P=1900	link_gbit=1	rtt_ms=10	load_s=0.2198	recompute_s=2.0212	recompute_over_load=9.19
+ECON	qwen-raw	grid	P=1900	link_gbit=10	rtt_ms=1	load_s=0.0337	recompute_s=2.0212	recompute_over_load=59.94
+ECON	qwen-raw	grid	P=1900	link_gbit=10	rtt_ms=10	load_s=0.0517	recompute_s=2.0212	recompute_over_load=39.08
+ECON	qwen-raw	grid	P=1900	link_gbit=100	rtt_ms=1	load_s=0.0169	recompute_s=2.0212	recompute_over_load=119.52
+ECON	qwen-raw	grid	P=1900	link_gbit=100	rtt_ms=10	load_s=0.0349	recompute_s=2.0212	recompute_over_load=57.90
+ECON	qwen-planes	measured	bytes_per_token=12288	prefill_s=(1.0494ms*T + 0.00761us*T^2)	fit_max_rel_err=0.59	decode_MBps=602.0	wire_ratio=0.744
+ECON	qwen-planes	breakeven	P=256	recompute_s=0.269	rtt_ms=0.1	decode_s=0.005	breakeven_bw=8.9MB/s
+ECON	qwen-planes	breakeven	P=256	recompute_s=0.269	rtt_ms=1	decode_s=0.005	breakeven_bw=8.9MB/s
+ECON	qwen-planes	breakeven	P=256	recompute_s=0.269	rtt_ms=10	decode_s=0.005	breakeven_bw=9.6MB/s
+ECON	qwen-planes	breakeven	P=256	recompute_s=0.269	rtt_ms=50	decode_s=0.005	breakeven_bw=14.3MB/s
+ECON	qwen-planes	grid	P=256	link_gbit=0.1	rtt_ms=1	load_s=0.1945	recompute_s=0.2691	recompute_over_load=1.38
+ECON	qwen-planes	grid	P=256	link_gbit=0.1	rtt_ms=10	load_s=0.2125	recompute_s=0.2691	recompute_over_load=1.27
+ECON	qwen-planes	grid	P=256	link_gbit=1	rtt_ms=1	load_s=0.0259	recompute_s=0.2691	recompute_over_load=10.37
+ECON	qwen-planes	grid	P=256	link_gbit=1	rtt_ms=10	load_s=0.0439	recompute_s=0.2691	recompute_over_load=6.12
+ECON	qwen-planes	grid	P=256	link_gbit=10	rtt_ms=1	load_s=0.0091	recompute_s=0.2691	recompute_over_load=29.58
+ECON	qwen-planes	grid	P=256	link_gbit=10	rtt_ms=10	load_s=0.0271	recompute_s=0.2691	recompute_over_load=9.93
+ECON	qwen-planes	grid	P=256	link_gbit=100	rtt_ms=1	load_s=0.0074	recompute_s=0.2691	recompute_over_load=36.31
+ECON	qwen-planes	grid	P=256	link_gbit=100	rtt_ms=10	load_s=0.0254	recompute_s=0.2691	recompute_over_load=10.59
+ECON	qwen-planes	breakeven	P=1024	recompute_s=1.083	rtt_ms=0.1	decode_s=0.021	breakeven_bw=8.8MB/s
+ECON	qwen-planes	breakeven	P=1024	recompute_s=1.083	rtt_ms=1	decode_s=0.021	breakeven_bw=8.8MB/s
+ECON	qwen-planes	breakeven	P=1024	recompute_s=1.083	rtt_ms=10	decode_s=0.021	breakeven_bw=9.0MB/s
+ECON	qwen-planes	breakeven	P=1024	recompute_s=1.083	rtt_ms=50	decode_s=0.021	breakeven_bw=9.7MB/s
+ECON	qwen-planes	grid	P=1024	link_gbit=0.1	rtt_ms=1	load_s=0.7718	recompute_s=1.0825	recompute_over_load=1.40
+ECON	qwen-planes	grid	P=1024	link_gbit=0.1	rtt_ms=10	load_s=0.7898	recompute_s=1.0825	recompute_over_load=1.37
+ECON	qwen-planes	grid	P=1024	link_gbit=1	rtt_ms=1	load_s=0.0978	recompute_s=1.0825	recompute_over_load=11.07
+ECON	qwen-planes	grid	P=1024	link_gbit=1	rtt_ms=10	load_s=0.1158	recompute_s=1.0825	recompute_over_load=9.35
+ECON	qwen-planes	grid	P=1024	link_gbit=10	rtt_ms=1	load_s=0.0304	recompute_s=1.0825	recompute_over_load=35.62
+ECON	qwen-planes	grid	P=1024	link_gbit=10	rtt_ms=10	load_s=0.0484	recompute_s=1.0825	recompute_over_load=22.37
+ECON	qwen-planes	grid	P=1024	link_gbit=100	rtt_ms=1	load_s=0.0237	recompute_s=1.0825	recompute_over_load=45.77
+ECON	qwen-planes	grid	P=1024	link_gbit=100	rtt_ms=10	load_s=0.0417	recompute_s=1.0825	recompute_over_load=25.99
+ECON	qwen-planes	breakeven	P=1900	recompute_s=2.021	rtt_ms=0.1	decode_s=0.039	breakeven_bw=8.8MB/s
+ECON	qwen-planes	breakeven	P=1900	recompute_s=2.021	rtt_ms=1	decode_s=0.039	breakeven_bw=8.8MB/s
+ECON	qwen-planes	breakeven	P=1900	recompute_s=2.021	rtt_ms=10	decode_s=0.039	breakeven_bw=8.9MB/s
+ECON	qwen-planes	breakeven	P=1900	recompute_s=2.021	rtt_ms=50	decode_s=0.039	breakeven_bw=9.2MB/s
+ECON	qwen-planes	grid	P=1900	link_gbit=0.1	rtt_ms=1	load_s=1.4304	recompute_s=2.0212	recompute_over_load=1.41
+ECON	qwen-planes	grid	P=1900	link_gbit=0.1	rtt_ms=10	load_s=1.4484	recompute_s=2.0212	recompute_over_load=1.40
+ECON	qwen-planes	grid	P=1900	link_gbit=1	rtt_ms=1	load_s=0.1797	recompute_s=2.0212	recompute_over_load=11.24
+ECON	qwen-planes	grid	P=1900	link_gbit=1	rtt_ms=10	load_s=0.1977	recompute_s=2.0212	recompute_over_load=10.22
+ECON	qwen-planes	grid	P=1900	link_gbit=10	rtt_ms=1	load_s=0.0547	recompute_s=2.0212	recompute_over_load=36.97
+ECON	qwen-planes	grid	P=1900	link_gbit=10	rtt_ms=10	load_s=0.0727	recompute_s=2.0212	recompute_over_load=27.81
+ECON	qwen-planes	grid	P=1900	link_gbit=100	rtt_ms=1	load_s=0.0422	recompute_s=2.0212	recompute_over_load=47.93
+ECON	qwen-planes	grid	P=1900	link_gbit=100	rtt_ms=10	load_s=0.0602	recompute_s=2.0212	recompute_over_load=33.59

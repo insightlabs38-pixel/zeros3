@@ -1,0 +1,22 @@
+=== RUN   TestF44Lifecycle
+F44ROW	oracle	qwen	shared-store	sys.q0	chunks=126	present=126
+F44ROW	oracle	qwen	shared-store	sys.q1	chunks=119	present=103
+F44ROW	oracle	qwen	shared-store	sys.q2	chunks=120	present=103
+F44ROW	oracle	qwen	shared-store	sys.q3	chunks=121	present=103
+F44ROW	oracle	qwen	shared-store	sys.q4	chunks=126	present=103
+F44ROW	oracle	qwen	shared-store	sys.q5	chunks=123	present=103
+F44ROW	oracle	qwen	separate-store	sys.q0	chunks=126	present=0
+F44ROW	oracle	qwen	separate-store	sys.q1	chunks=119	present=0
+F44ROW	oracle	qwen	separate-store	sys.q2	chunks=120	present=0
+F44ROW	oracle	qwen	separate-store	sys.q3	chunks=121	present=0
+F44ROW	oracle	qwen	separate-store	sys.q4	chunks=126	present=0
+F44ROW	oracle	qwen	separate-store	sys.q5	chunks=123	present=0
+F44ROW	life	qwen	lineage	objects=6	logical=47112720	alloc=22380544
+F44ROW	prune	qwen	versions=4
+F44ROW	reclaim	qwen	current_roots=2	historical_roots=0	unreachable_chunks=0	reclaimable=0	packs_deleted=1	bytes_deleted=1451	repack_rewritten=1
+F44ROW	life	qwen	evict-ancestors	deleted_logical=25448800	alloc=22360064	reclaimed=20480	newest_read=exact
+F44ROW	prune	qwen	versions=1
+F44ROW	reclaim	qwen	current_roots=1	historical_roots=0	unreachable_chunks=0	reclaimable=0	packs_deleted=6	bytes_deleted=14029042	repack_rewritten=1
+F44ROW	life	qwen	evict-all	alloc=7913472	sys_logical=7802968	sys_read=true	verify_ok=true
+--- PASS: TestF44Lifecycle (1.36s)
+PASS

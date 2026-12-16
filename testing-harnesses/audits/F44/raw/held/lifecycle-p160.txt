@@ -1,0 +1,22 @@
+=== RUN   TestF44Lifecycle
+F44ROW	oracle	p160	shared-store	sys.q0	chunks=328	present=328
+F44ROW	oracle	p160	shared-store	sys.q1	chunks=332	present=287
+F44ROW	oracle	p160	shared-store	sys.q2	chunks=331	present=287
+F44ROW	oracle	p160	shared-store	sys.q3	chunks=337	present=287
+F44ROW	oracle	p160	shared-store	sys.q4	chunks=348	present=287
+F44ROW	oracle	p160	shared-store	sys.q5	chunks=341	present=287
+F44ROW	oracle	p160	separate-store	sys.q0	chunks=328	present=0
+F44ROW	oracle	p160	separate-store	sys.q1	chunks=332	present=0
+F44ROW	oracle	p160	separate-store	sys.q2	chunks=331	present=0
+F44ROW	oracle	p160	separate-store	sys.q3	chunks=337	present=0
+F44ROW	oracle	p160	separate-store	sys.q4	chunks=348	present=0
+F44ROW	oracle	p160	separate-store	sys.q5	chunks=341	present=0
+F44ROW	life	p160	lineage	objects=6	logical=138240528	alloc=64389120
+F44ROW	prune	p160	versions=4
+F44ROW	reclaim	p160	current_roots=2	historical_roots=0	unreachable_chunks=0	reclaimable=0	packs_deleted=1	bytes_deleted=1452	repack_rewritten=1
+F44ROW	life	p160	evict-ancestors	deleted_logical=74502496	alloc=64339968	reclaimed=49152	newest_read=exact
+F44ROW	prune	p160	versions=1
+F44ROW	reclaim	p160	current_roots=1	historical_roots=0	unreachable_chunks=0	reclaimable=0	packs_deleted=6	bytes_deleted=42653830	repack_rewritten=1
+F44ROW	life	p160	evict-all	alloc=21655552	sys_logical=21528664	sys_read=true	verify_ok=true
+--- PASS: TestF44Lifecycle (2.49s)
+PASS

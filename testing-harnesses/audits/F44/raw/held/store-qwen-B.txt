@@ -1,0 +1,110 @@
+=== RUN   TestF44Store
+F44ROW	empty	alloc_final=45056
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/sys.q0	chunks=122	size=7806568	missing=7806568
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/sys.q1	chunks=117	size=7659112	missing=6969284
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/sys.q2	chunks=117	size=7659112	missing=6862553
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/sys.q3	chunks=118	size=7757416	missing=6850210
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/sys.q4	chunks=122	size=7708264	missing=6995933
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/sys.q5	chunks=118	size=7708264	missing=6869312
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/conv.t0	chunks=23	size=1564216	missing=1564216
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/conv.t1	chunks=84	size=4943464	missing=4943464
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/conv.t2	chunks=122	size=7695976	missing=7386914
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/conv.t3	chunks=177	size=11259512	missing=10476520
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/conv.t4	chunks=215	size=13864632	missing=11398223
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/rag.0	chunks=211	size=12893880	missing=12893880
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/rag.1	chunks=219	size=14601920	missing=14568016
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/rag.2	chunks=227	size=13852344	missing=13703074
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/rag.3	chunks=208	size=13041336	missing=13002470
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/rag.4	chunks=190	size=11886208	missing=9846785
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/rag.5	chunks=205	size=12340912	missing=11597985
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/fork.b0	chunks=143	size=9133680	missing=9133680
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/fork.b1	chunks=163	size=11038328	missing=9668192
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/fork.b2	chunks=182	size=11517560	missing=10115807
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/fork.b3	chunks=186	size=11333240	missing=9704324
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/trunc.w0	chunks=296	size=19726032	missing=19726032
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/trunc.w1	chunks=298	size=19283664	missing=19283664
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/trunc.w2	chunks=303	size=18730704	missing=18581643
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/trunc.w3	chunks=266	size=17120968	missing=17090048
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/disj.0	chunks=314	size=19381968	missing=19381968
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/disj.1	chunks=334	size=19418832	missing=19418832
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/disj.2	chunks=329	size=19787472	missing=19787472
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/dec.0	chunks=91	size=5656168	missing=5656168
+F44ROW	xfer	qwen	hf-reuse	Qwen2.5-0.5B-bf16/reuse/dec.1	chunks=85	size=5103208	missing=5103208
+F44ROW	build	qwen	hf-reuse	cdc	objects=30	bytes=351474960	put_ms=1115	put_cpu_ms=2632	alloc_put=337113088	step_ms=0	step_cpu_ms=0	maint_cpu_ms=4756	alloc_final=277512192	shipped_new_chunk_bytes=336386445	records=map[0:1060 1:4165]	stored=map[0:65187247 1:211846267]
+F44ROW	build	qwen	hf-reuse	cdc+rc	objects=30	bytes=351474960	put_ms=1014	put_cpu_ms=2401	alloc_put=337113088	step_ms=2941	step_cpu_ms=6121	maint_cpu_ms=17	alloc_final=263155712	repack_rewritten=31	records=map[0:30 1:5165]	stored=map[0:203509 1:262500882]
+F44ROW	build	qwen	hf-reuse	planes+rc	objects=30	bytes=351474960	put_ms=842	put_cpu_ms=1979	alloc_put=337113088	step_ms=5042	step_cpu_ms=13349	maint_cpu_ms=14	alloc_final=247398400	repack_rewritten=31	records=map[0:30 1:518 8:4647]	stored=map[0:203509 1:14664836 8:232080149]
+F44ROW	build	qwen	hf-reuse	opt	objects=30	bytes=351474960	put_ms=864	put_cpu_ms=2060	alloc_put=337113088	step_ms=27869	step_cpu_ms=46656	maint_cpu_ms=2697	alloc_final=213463040	applied=15	failed=0	planned_bytes=192802769	cdc_only_bytes=262996722	deltas=15	zn7_options=20	zn7_failed=0	zn7_in=192664024	zn7_out=112649082	zn7_enc_s=3.46	changes=cdc>delta-local256:done=4,cdc>delta-local32:done=2,cdc>delta:done=9	records=map[0:2189 1:2341]	stored=map[0:94121995 1:113126581]
+F44ROW	read	qwen	hf-reuse	cdc	rep=0	whole_ms=549.7	whole_cpu_ms=1365.7	whole_MBps=639	prefix_MBps=343	r4k_mean_us=446.2
+F44ROW	read	qwen	hf-reuse	cdc#AA	rep=0	whole_ms=495.4	whole_cpu_ms=1213.3	whole_MBps=710	prefix_MBps=383	r4k_mean_us=420.2
+F44ROW	read	qwen	hf-reuse	cdc+rc	rep=0	whole_ms=561.9	whole_cpu_ms=1467.1	whole_MBps=625	prefix_MBps=330	r4k_mean_us=450.9
+F44ROW	read	qwen	hf-reuse	planes+rc	rep=0	whole_ms=566.4	whole_cpu_ms=1465.0	whole_MBps=621	prefix_MBps=321	r4k_mean_us=437.2
+F44ROW	read	qwen	hf-reuse	opt	rep=0	whole_ms=1390.5	whole_cpu_ms=2187.3	whole_MBps=253	prefix_MBps=281	r4k_mean_us=837.6
+F44ROW	read	qwen	hf-reuse	cdc	rep=1	whole_ms=487.7	whole_cpu_ms=1218.5	whole_MBps=721	prefix_MBps=399	r4k_mean_us=420.4
+F44ROW	read	qwen	hf-reuse	cdc#AA	rep=1	whole_ms=498.9	whole_cpu_ms=1188.4	whole_MBps=704	prefix_MBps=405	r4k_mean_us=406.4
+F44ROW	read	qwen	hf-reuse	cdc+rc	rep=1	whole_ms=548.0	whole_cpu_ms=1359.0	whole_MBps=641	prefix_MBps=344	r4k_mean_us=464.1
+F44ROW	read	qwen	hf-reuse	planes+rc	rep=1	whole_ms=635.4	whole_cpu_ms=1565.2	whole_MBps=553	prefix_MBps=299	r4k_mean_us=464.3
+F44ROW	read	qwen	hf-reuse	opt	rep=1	whole_ms=1404.4	whole_cpu_ms=2180.6	whole_MBps=250	prefix_MBps=287	r4k_mean_us=878.0
+F44ROW	read	qwen	hf-reuse	cdc	rep=2	whole_ms=482.0	whole_cpu_ms=1205.7	whole_MBps=729	prefix_MBps=385	r4k_mean_us=426.3
+F44ROW	read	qwen	hf-reuse	cdc#AA	rep=2	whole_ms=493.1	whole_cpu_ms=1206.3	whole_MBps=713	prefix_MBps=376	r4k_mean_us=417.5
+F44ROW	read	qwen	hf-reuse	cdc+rc	rep=2	whole_ms=512.6	whole_cpu_ms=1326.0	whole_MBps=686	prefix_MBps=347	r4k_mean_us=446.6
+F44ROW	read	qwen	hf-reuse	planes+rc	rep=2	whole_ms=562.8	whole_cpu_ms=1448.5	whole_MBps=625	prefix_MBps=327	r4k_mean_us=443.7
+F44ROW	read	qwen	hf-reuse	opt	rep=2	whole_ms=1441.8	whole_cpu_ms=2216.4	whole_MBps=244	prefix_MBps=271	r4k_mean_us=1015.5
+F44ROW	verify	qwen	hf-reuse	cdc	deep_ok	cpu_ms=2963
+F44ROW	verify	qwen	hf-reuse	cdc+rc	deep_ok	cpu_ms=3108
+F44ROW	verify	qwen	hf-reuse	planes+rc	deep_ok	cpu_ms=3756
+F44ROW	verify	qwen	hf-reuse	opt	deep_ok	cpu_ms=3037
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/sys.q0.tok	chunks=126	size=7802968	missing=7802968
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/sys.q1.tok	chunks=119	size=7655512	missing=1189134
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/sys.q2.tok	chunks=120	size=7655512	missing=1067083
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/sys.q3.tok	chunks=121	size=7753816	missing=1287438
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/sys.q4.tok	chunks=126	size=7704664	missing=1238286
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/sys.q5.tok	chunks=123	size=7704664	missing=1116235
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/conv.t0.tok	chunks=24	size=1560664	missing=1560664
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/conv.t1.tok	chunks=83	size=4939864	missing=3502674
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/conv.t2.tok	chunks=126	size=7692376	missing=2893969
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/conv.t3.tok	chunks=178	size=11255896	missing=3682333
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/conv.t4.tok	chunks=225	size=13860952	missing=2771670
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/rag.0.tok	chunks=213	size=12890200	missing=12890200
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/rag.1.tok	chunks=218	size=14598232	missing=14598232
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/rag.2.tok	chunks=208	size=13848664	missing=13848664
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/rag.3.tok	chunks=194	size=13037656	missing=9519336
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/rag.4.tok	chunks=190	size=11882584	missing=2767409
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/rag.5.tok	chunks=186	size=12337240	missing=5899768
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/fork.b0.tok	chunks=147	size=9130072	missing=9130072
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/fork.b1.tok	chunks=173	size=11034712	missing=2777396
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/fork.b2.tok	chunks=183	size=11513944	missing=3256628
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/fork.b3.tok	chunks=181	size=11329624	missing=3072308
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/trunc.w0.tok	chunks=295	size=19722328	missing=19722328
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/trunc.w1.tok	chunks=298	size=19279960	missing=19279960
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/trunc.w2.tok	chunks=310	size=18727000	missing=18727000
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/trunc.w3.tok	chunks=283	size=17117272	missing=17117272
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/disj.0.tok	chunks=316	size=19378264	missing=19378264
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/disj.1.tok	chunks=327	size=19415128	missing=19415128
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/disj.2.tok	chunks=326	size=19783768	missing=19783768
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/dec.0.tok	chunks=96	size=5652568	missing=5652568
+F44ROW	xfer	qwen	tok-reuse	Qwen2.5-0.5B-bf16/reuse/dec.1.tok	chunks=82	size=5099608	missing=5099608
+F44ROW	build	qwen	tok-reuse	cdc	objects=30	bytes=351365712	put_ms=800	put_cpu_ms=1904	alloc_put=250683392	step_ms=0	step_cpu_ms=0	maint_cpu_ms=77	alloc_final=250687488	shipped_new_chunk_bytes=250048363	records=map[0:4048]	stored=map[0:250259782]
+F44ROW	build	qwen	tok-reuse	cdc+rc	objects=30	bytes=351365712	put_ms=844	put_cpu_ms=1947	alloc_put=250683392	step_ms=1827	step_cpu_ms=3757	maint_cpu_ms=18	alloc_final=202792960	repack_rewritten=31	records=map[0:30 1:3988]	stored=map[0:203941 1:202209259]
+F44ROW	build	qwen	tok-reuse	planes+rc	objects=30	bytes=351365712	put_ms=753	put_cpu_ms=1830	alloc_put=250683392	step_ms=3612	step_cpu_ms=9957	maint_cpu_ms=13	alloc_final=191578112	repack_rewritten=31	records=map[0:30 1:393 8:3595]	stored=map[0:203941 1:7624438 8:183368930]
+F44ROW	build	qwen	tok-reuse	opt	objects=30	bytes=351365712	put_ms=747	put_cpu_ms=1805	alloc_put=250683392	step_ms=17619	step_cpu_ms=31808	maint_cpu_ms=53	alloc_final=256487424	applied=0	failed=0	planned_bytes=202592107	cdc_only_bytes=202592107	deltas=0	zn7_options=20	zn7_failed=0	zn7_in=192591584	zn7_out=115399898	zn7_enc_s=1.38	changes=	records=map[0:4048]	stored=map[0:250259782]
+F44ROW	read	qwen	tok-reuse	cdc	rep=0	whole_ms=218.3	whole_cpu_ms=492.4	whole_MBps=1610	prefix_MBps=960	r4k_mean_us=107.7
+F44ROW	read	qwen	tok-reuse	cdc#AA	rep=0	whole_ms=200.6	whole_cpu_ms=460.0	whole_MBps=1751	prefix_MBps=1093	r4k_mean_us=103.4
+F44ROW	read	qwen	tok-reuse	cdc+rc	rep=0	whole_ms=528.3	whole_cpu_ms=1329.5	whole_MBps=665	prefix_MBps=377	r4k_mean_us=303.2
+F44ROW	read	qwen	tok-reuse	planes+rc	rep=0	whole_ms=574.3	whole_cpu_ms=1448.3	whole_MBps=612	prefix_MBps=352	r4k_mean_us=329.8
+F44ROW	read	qwen	tok-reuse	opt	rep=0	whole_ms=191.7	whole_cpu_ms=435.7	whole_MBps=1833	prefix_MBps=1028	r4k_mean_us=108.0
+F44ROW	read	qwen	tok-reuse	cdc	rep=1	whole_ms=196.3	whole_cpu_ms=445.6	whole_MBps=1790	prefix_MBps=1051	r4k_mean_us=106.7
+F44ROW	read	qwen	tok-reuse	cdc#AA	rep=1	whole_ms=201.1	whole_cpu_ms=446.4	whole_MBps=1747	prefix_MBps=984	r4k_mean_us=109.2
+F44ROW	read	qwen	tok-reuse	cdc+rc	rep=1	whole_ms=532.9	whole_cpu_ms=1320.4	whole_MBps=659	prefix_MBps=376	r4k_mean_us=289.2
+F44ROW	read	qwen	tok-reuse	planes+rc	rep=1	whole_ms=583.9	whole_cpu_ms=1474.5	whole_MBps=602	prefix_MBps=351	r4k_mean_us=348.7
+F44ROW	read	qwen	tok-reuse	opt	rep=1	whole_ms=193.2	whole_cpu_ms=435.3	whole_MBps=1819	prefix_MBps=1043	r4k_mean_us=103.4
+F44ROW	read	qwen	tok-reuse	cdc	rep=2	whole_ms=195.7	whole_cpu_ms=454.3	whole_MBps=1795	prefix_MBps=1046	r4k_mean_us=112.4
+F44ROW	read	qwen	tok-reuse	cdc#AA	rep=2	whole_ms=190.6	whole_cpu_ms=437.9	whole_MBps=1844	prefix_MBps=1066	r4k_mean_us=108.6
+F44ROW	read	qwen	tok-reuse	cdc+rc	rep=2	whole_ms=521.9	whole_cpu_ms=1329.6	whole_MBps=673	prefix_MBps=371	r4k_mean_us=298.1
+F44ROW	read	qwen	tok-reuse	planes+rc	rep=2	whole_ms=598.0	whole_cpu_ms=1497.7	whole_MBps=588	prefix_MBps=357	r4k_mean_us=342.6
+F44ROW	read	qwen	tok-reuse	opt	rep=2	whole_ms=202.6	whole_cpu_ms=455.0	whole_MBps=1734	prefix_MBps=1037	r4k_mean_us=105.5
+F44ROW	verify	qwen	tok-reuse	cdc	deep_ok	cpu_ms=991
+F44ROW	verify	qwen	tok-reuse	cdc+rc	deep_ok	cpu_ms=2636
+F44ROW	verify	qwen	tok-reuse	planes+rc	deep_ok	cpu_ms=3580
+F44ROW	verify	qwen	tok-reuse	opt	deep_ok	cpu_ms=1067
+--- PASS: TestF44Store (107.10s)
+PASS

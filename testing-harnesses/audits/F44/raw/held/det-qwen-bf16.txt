@@ -1,0 +1,54 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  10%|█         | 30/290 [00:00<00:00, 284.95it/s]Loading weights:  24%|██▍       | 71/290 [00:00<00:00, 336.78it/s]Loading weights:  36%|███▌      | 105/290 [00:00<00:00, 290.46it/s]Loading weights:  47%|████▋     | 135/290 [00:00<00:00, 273.09it/s]Loading weights:  56%|█████▌    | 163/290 [00:00<00:00, 268.12it/s]Loading weights:  66%|██████▌   | 190/290 [00:00<00:00, 226.09it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 387.21it/s]
+/home/user/f44/venv/lib/python3.13/site-packages/torch/nn/modules/module.py:1798: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen2ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+# model=models/Qwen_Qwen2.5-0.5B dtype=bf16 attn=sdpa threads=4 tensors=48 N=1577
+DET	full	P=16	T=63	bad=46/48	first_layer=1
+DET	full	P=16	T=64	bad=46/48	first_layer=1
+DET	full	P=16	T=65	bad=46/48	first_layer=1
+DET	full	P=16	T=127	bad=46/48	first_layer=1
+DET	full	P=16	T=128	bad=46/48	first_layer=1
+DET	full	P=16	T=129	bad=46/48	first_layer=1
+DET	full	P=16	T=256	bad=46/48	first_layer=1
+DET	full	P=16	T=512	bad=46/48	first_layer=1
+DET	full	P=16	T=1024	bad=46/48	first_layer=1
+DET	full	P=16	T=1536	bad=42/48	first_layer=3
+DET	full	P=64	T=65	bad=44/48	first_layer=2
+DET	full	P=64	T=127	bad=44/48	first_layer=2
+DET	full	P=64	T=128	bad=44/48	first_layer=2
+DET	full	P=64	T=129	bad=44/48	first_layer=2
+DET	full	P=64	T=256	bad=47/48	first_layer=0
+DET	full	P=64	T=512	bad=46/48	first_layer=1
+DET	full	P=64	T=1024	bad=46/48	first_layer=1
+DET	full	P=64	T=1536	bad=46/48	first_layer=1
+DET	full	P=128	T=129	bad=44/48	first_layer=2
+DET	full	P=128	T=256	bad=47/48	first_layer=0
+DET	full	P=128	T=512	bad=46/48	first_layer=1
+DET	full	P=128	T=1024	bad=46/48	first_layer=1
+DET	full	P=128	T=1536	bad=46/48	first_layer=1
+DET	full	P=256	T=512	bad=47/48	first_layer=0
+DET	full	P=256	T=1024	bad=47/48	first_layer=0
+DET	full	P=256	T=1536	bad=47/48	first_layer=0
+DET	full	P=512	T=1024	bad=0/48	first_layer=None
+DET	full	P=512	T=1536	bad=46/48	first_layer=1
+DET	full	P=1024	T=1536	bad=46/48	first_layer=1
+DET	chunk	C=16	T=1536	P=128	bad=46/48	first_layer=1
+DET	chunk	C=16	T=1536	P=512	bad=46/48	first_layer=1
+DET	chunk	C=16	T=1536	P=1536	bad=46/48	first_layer=1
+DET	chunk-vs-chunk	C=16	P=512	bad=0/48	first_layer=None
+DET	chunk	C=64	T=1536	P=128	bad=46/48	first_layer=1
+DET	chunk	C=64	T=1536	P=512	bad=46/48	first_layer=1
+DET	chunk	C=64	T=1536	P=1536	bad=46/48	first_layer=1
+DET	chunk-vs-chunk	C=64	P=512	bad=0/48	first_layer=None
+DET	chunk	C=128	T=1536	P=128	bad=46/48	first_layer=1
+DET	chunk	C=128	T=1536	P=512	bad=46/48	first_layer=1
+DET	chunk	C=128	T=1536	P=1536	bad=46/48	first_layer=1
+DET	chunk-vs-chunk	C=128	P=512	bad=0/48	first_layer=None
+DET	chunk	C=256	T=1536	P=128	bad=47/48	first_layer=0
+DET	chunk	C=256	T=1536	P=512	bad=47/48	first_layer=0
+DET	chunk	C=256	T=1536	P=1536	bad=47/48	first_layer=0
+DET	chunk-vs-chunk	C=256	P=512	bad=0/48	first_layer=None
+DET	chunk	C=512	T=1536	P=128	bad=46/48	first_layer=1
+DET	chunk	C=512	T=1536	P=512	bad=46/48	first_layer=1
+DET	chunk	C=512	T=1536	P=1536	bad=46/48	first_layer=1
+DET	chunk-vs-chunk	C=512	P=512	bad=0/48	first_layer=None

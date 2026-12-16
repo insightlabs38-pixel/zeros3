@@ -1,0 +1,15 @@
+=== RUN   TestF44PlanesRoundTrip
+--- PASS: TestF44PlanesRoundTrip (0.02s)
+=== RUN   TestF44PlanesStore
+F44PLANES	on=false	codecs=map[0:18 1:1411]	stored=map[0:478842 1:92570556]	feature=false	verify_ok=true
+F44PLANES	on=true	codecs=map[0:11 1:281 8:1137]	stored=map[0:179231 1:12798095 8:74420617]	feature=true	verify_ok=true
+--- PASS: TestF44PlanesStore (5.86s)
+=== RUN   TestF44PlanesCorrupt
+F44PLANES	corrupt=payload	read_err=true	verify_ok=false	issues=1
+F44PLANES	corrupt=width	read_err=true	verify_ok=false	issues=1
+--- PASS: TestF44PlanesCorrupt (0.81s)
+=== RUN   TestF44PlanesCrash
+F44PLANES	crash=pack-before-publish	reopen_read=ok	verify_ok=true	codec8=553
+F44PLANES	crash=pack-after-rename	reopen_read=ok	verify_ok=true	codec8=553
+--- PASS: TestF44PlanesCrash (4.21s)
+PASS
