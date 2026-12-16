@@ -1,0 +1,163 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135,18 +135,18 @@
+ //    74518    Portable snapshot bundles (`zeros3 bundle`)
+ //    76340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96727    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108984    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116640    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117726    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   119038    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   120270    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121722    Verified decoded-window cache (B9)
+-//   124008    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   125300    Windowed and estimated similarity deltas (extracted dcore)
+-//   127559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141958    CLI dispatch, HTTP server/startup, and main
++//    96757    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   109014    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116670    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117756    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   119068    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   120300    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121752    Verified decoded-window cache (B9)
++//   124038    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   125330    Windowed and estimated similarity deltas (extracted dcore)
++//   127589    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135716    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141988    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -78984,11 +78984,6 @@
+ 	if d.Size <= repDirectMax || d.Size > repMaxDescSize {
+ 		return fmt.Errorf("%w: virtual component of %d bytes", errRepDescriptor, d.Size)
+ 	}
+-	defer func() {
+-		if d.offs == nil { // computed once, before the descriptor is shared
+-			d.offs = d.computeOffsets()
+-		}
+-	}()
+ 	if n := len(d.Refs); n < 2 || n > repMaxDescRefs {
+ 		return fmt.Errorf("%w: %d refs", errRepDescriptor, n)
+ 	}
+@@ -79002,6 +78997,13 @@
+ 	if sum != d.Size {
+ 		return fmt.Errorf("%w: refs sum to %d, size says %d", errRepDescriptor, sum, d.Size)
+ 	}
++	if d.offs == nil {
++		if len(d.Refs) >= 32 && uint64(d.Size) <= uint64(^uint32(0)) {
++			d.offs = d.packOffsets()
++		} else {
++			d.offs = d.computeOffsets()
++		}
++	}
+ 	return nil
+ }
+ 
+@@ -79072,13 +79074,41 @@
+ 	return o
+ }
+ 
+-// offsets returns the cumulative start offset of every ref. Validated descriptors
+-// carry them; the fallback never mutates, so shared descriptors stay race-free.
+-func (d *repDesc) offsets() []int64 {
++// repDescOffsetView covers every cumulative endpoint without changing the
++// authenticated ref array. Above 4 GiB it keeps full-width absolute offsets.
++type repDescOffsetView struct {
++	words  []int64
++	packed bool
++}
++
++func (v repDescOffsetView) at(i int) int64 {
++	if !v.packed {
++		return v.words[i]
++	}
++	return int64(uint32(uint64(v.words[i/2]) >> (uint(i&1) * 32)))
++}
++func (d *repDesc) packOffsets() []int64 {
++	words := make([]int64, (len(d.Refs)+2)/2)
++	var end int64
++	for i, r := range d.Refs {
++		end += int64(r.Len)
++		j := i + 1
++		if j&1 != 0 {
++			words[j/2] |= int64(uint64(end) << 32)
++		} else {
++			words[j/2] = end
++		}
++	}
++	return words
++}
++
++// offsets supplies the dense or compact immutable roots. The fallback never
++// mutates a shared descriptor.
++func (d *repDesc) offsets() repDescOffsetView {
+ 	if d.offs != nil {
+-		return d.offs
++		return repDescOffsetView{d.offs, len(d.offs) != len(d.Refs)+1}
+ 	}
+-	return d.computeOffsets()
++	return repDescOffsetView{words: d.computeOffsets()}
+ }
+ 
+ // repRoot is the optional metadata that attaches a representation to one
+@@ -79910,7 +79940,7 @@
+ 		return 0, io.EOF
+ 	}
+ 	offs := d.offsets()
+-	i := sort.Search(len(d.Refs), func(k int) bool { return offs[k+1] > off })
++	i := sort.Search(len(d.Refs), func(k int) bool { return offs.at(k+1) > off })
+ 	// Read ahead as far as the sequential run so far reaches: a scan coalesces whole pack runs, a random read
+ 	// fetches the chunks it covers.
+ 	span := int64(len(p))
+@@ -79928,7 +79958,7 @@
+ 			// Fetch ahead along the descriptor: one coalesced read for several chunks.
+ 			var sums [][32]byte
+ 			var lens []int64
+-			for k := i; k < len(d.Refs) && k < i+packRunMaxRecords && offs[k] < off+int64(n)+span; k++ {
++			for k := i; k < len(d.Refs) && k < i+packRunMaxRecords && offs.at(k) < off+int64(n)+span; k++ {
+ 				sums, lens = append(sums, d.Refs[k].SHA), append(lens, int64(d.Refs[k].Len))
+ 			}
+ 			src.prefetchSums(sums, lens)
+@@ -79938,8 +79968,8 @@
+ 			return n, err
+ 		}
+ 		from := int64(0)
+-		if off+int64(n) > offs[i] {
+-			from = off + int64(n) - offs[i]
++		if off+int64(n) > offs.at(i) {
++			from = off + int64(n) - offs.at(i)
+ 		}
+ 		n += copy(p[n:], data[from:])
+ 	}
+@@ -114941,15 +114971,15 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "d5346f42fc0117b7dd5a8c29d0978c9ddd91874ec274ec619d4dc26274a3546f",
++	'C': "8dff9bbb822c48d3961cd15ff1823f6ea187585086909414ff6544f791a94265",
+ 	'D': "c0f2545202270962cbc7ec816973f5a01b456767d512f1d3f81a56cdf3bfa866",
+ 	'E': "c0f2545202270962cbc7ec816973f5a01b456767d512f1d3f81a56cdf3bfa866",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
+-	'P': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
++	'O': "01ce8c620cf6965c3b1108da0989df61411ac82a9daa27c23e0602738357fc53",
++	'P': "01ce8c620cf6965c3b1108da0989df61411ac82a9daa27c23e0602738357fc53",
+ 	'R': "ccd1034884875d6c7542cecedc1804158dd9cd0a5bb9833472e85686322997bd",
+ 	'S': "b2168ee4e21c9061b9e6d51c0ef78d1779ef45259e3e042ce2e20085aadcdfdc",
+ 	'Z': "",
+@@ -114961,7 +114991,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
++const rgProducerSource = "f54eced111c4bc72b868f12eac9d606218bac330f7682c4ac89474ed2c8ccb6d"
+ 
+ // END rgProducerSource
+ 

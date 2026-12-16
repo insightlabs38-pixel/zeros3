@@ -1,0 +1,11 @@
+=== RUN   TestMA4290OffsetViews
+    zeros3_ma4290_offsets_test.go:86: MA4290 lookup arm=0 round=0 bytes=65544 queries=65536 itersum=267270080 ns=11976951
+    zeros3_ma4290_offsets_test.go:86: MA4290 lookup arm=1 round=0 bytes=32776 queries=65536 itersum=267270080 ns=11896715
+    zeros3_ma4290_offsets_test.go:90: MA4290 offset exact checks=297445
+--- PASS: TestMA4290OffsetViews (1.04s)
+=== RUN   TestMA4290PhysicalCAS
+    zeros3_ma4290_offsets_test.go:165: MA4290 physical placement=loose checks=256 descriptor_bytes=323731456 refs=8192 source={Chunks:215 StoredBytes:0 LogicalBytes:8749056 Packs:map[]}
+    zeros3_ma4290_offsets_test.go:165: MA4290 physical placement=sealed checks=256 descriptor_bytes=323731456 refs=8192 source={Chunks:215 StoredBytes:8752496 LogicalBytes:8749056 Packs:map[0:true]}
+--- PASS: TestMA4290PhysicalCAS (0.51s)
+PASS
+ok  	zeros3	2.573s
