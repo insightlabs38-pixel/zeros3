@@ -1,0 +1,4 @@
+# MA4488: signed ZeroS3 replay confirms the actual Vortex surplus bytes
+Through the pristine incumbent, upload the exact 6.096 MB Vortex witness and replay the independently observed HTTP ranges using S3 signatures. The six useful leaf ranges and two common footer ranges use eight GETs and 203,512 bytes. The contiguous fused leaf and two footer ranges use three GETs and 5,031,124 bytes, including 4,827,612 bytes outside the six measured leaf spans. All exact selected bytes and an independent signed whole GET matched ordinary/race.
+
+Reported counts are GETs only; LR1080's complete HTTP sequence includes a HEAD in either strategy. This is the ordinary-byte read path, not a native Vortex structural decoder. There is no signed latency or throughput claim, and the server must return the requested bytes; the merge decision belongs to the probe/client. MA4496 is a separate explicitly paced loopback experiment.
