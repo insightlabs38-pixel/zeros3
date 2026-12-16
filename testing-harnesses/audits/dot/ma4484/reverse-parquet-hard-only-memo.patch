@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -116355,7 +116355,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ed6904376af2f1311500432c27af61e191b4a1adbe77f60758e309863857ad04"
++const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
+ 
+ // END rgProducerSource
+ 
+@@ -149326,11 +149326,7 @@
+ 		a, z := max(off, s.Off)-s.Off, min(end, s.Off+s.Total)-s.Off
+ 		hard := (s.Kind == repPQSegData || s.Kind == repPQSegDict) && s.Comp >= repPQcompHard
+ 		admit := hard && memo != nil && (a > 0 || z < s.Total)
+-		var cached []byte
+-		if hard {
+-			cached = memo.get(si, s.Total)
+-		}
+-		if b := cached; b != nil {
++		if b := memo.get(si, s.Total); hard && b != nil {
+ 			if workers > 1 {
+ 				p := &pending{a: a, z: z, b: b, done: make(chan struct{})}
+ 				close(p.done)

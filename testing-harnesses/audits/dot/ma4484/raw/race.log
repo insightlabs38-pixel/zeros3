@@ -1,0 +1,13 @@
+=== RUN   TestMA4484HardOnlyLookup
+=== RUN   TestMA4484HardOnlyLookup/wide-dispersed.parquet
+    shape_test.go:127: MA4484 key=wide-dispersed.parquet normal=8 hard=0 signed=32 probes=0/0 instrumented=false
+=== RUN   TestMA4484HardOnlyLookup/pa_brotli.parquet
+    shape_test.go:127: MA4484 key=pa_brotli.parquet normal=2 hard=8 signed=40 probes=0/0 instrumented=false
+=== RUN   TestMA4484HardOnlyLookup/pa_lz4_raw.parquet
+    shape_test.go:127: MA4484 key=pa_lz4_raw.parquet normal=2 hard=8 signed=40 probes=0/0 instrumented=false
+--- PASS: TestMA4484HardOnlyLookup (34.62s)
+    --- PASS: TestMA4484HardOnlyLookup/wide-dispersed.parquet (32.41s)
+    --- PASS: TestMA4484HardOnlyLookup/pa_brotli.parquet (1.98s)
+    --- PASS: TestMA4484HardOnlyLookup/pa_lz4_raw.parquet (0.23s)
+PASS
+ok  	command-line-arguments	35.650s

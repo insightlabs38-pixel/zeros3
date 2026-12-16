@@ -1,0 +1,4 @@
+# MA4484: skip memo work on frames and non-hard Parquet pages
+The previous if-initializer built the per-segment memo key and took the derived cache lock before testing whether the segment could ever use it. The standalone code checks existing hard-codec eligibility first. Cache admission, hit handling, representation format and bytes are unchanged.
+
+A counter-only ablation (not the sealed production patch) measured 32→0 memo probes for wide Zstd, and 40→32 each for actual Brotli and LZ4 data. Expected hard-page warm hits still occurred with identical charged work. The clean, single-stamp candidate independently passed the exact 112 signed ranges and whole-file checks in ordinary and race across all three real files. Both Linux builds and inverse patch identity passed. This is eliminated key-hash/cache-lookup work, not a full-request speed claim.
