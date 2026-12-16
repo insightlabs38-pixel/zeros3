@@ -86,6 +86,7 @@ type f34Row struct {
 }
 
 func df113Policy(name string) OptimizePolicy {
+	repPQnoNest = os.Getenv("DF113_NONEST") == "1" // A/B: repeated columns opaque, as before DF113
 	p := defaultServeOptimizePolicy()
 	switch name {
 	case "", "default":

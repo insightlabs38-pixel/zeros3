@@ -193,11 +193,12 @@ func TestDF113FragmentDamage(t *testing.T) {
 	}
 }
 
-// Store adoption: a Parquet representation with fragment directories raises "pqfrag" before it is published, reads
-// exactly through the store after reopen and reclaim, passes deep verify, and the feature is negotiated for transfer.
-func TestDF113FragmentStore(t *testing.T) {
+// Store adoption: Parquet representations with fragment directories and repeated levels raise "pqext" before they
+// are published, read exactly through the store after reopen and reclaim, pass deep verify, and the feature is
+// negotiated for transfer.
+func TestDF113Store(t *testing.T) {
 	l := newAuthLab(t)
-	for _, n := range []string{"pa_frag_v1.parquet", "pa_frag_v2.parquet"} {
+	for _, n := range []string{"pa_frag_v1.parquet", "pa_frag_v2.parquet", "pa_nest_v1.parquet", "pa_nest_v2.parquet"} {
 		b, err := os.ReadFile(filepath.Join("testdata", "df113", n))
 		mustOK(t, err)
 		l.put(n, b)
@@ -207,11 +208,11 @@ func TestDF113FragmentStore(t *testing.T) {
 	for _, p := range rep.Plans {
 		forms[p.Form]++
 	}
-	if forms["rep"] != 2 {
+	if forms["rep"] != 4 {
 		t.Fatalf("forced migration forms %v", forms)
 	}
-	if !slices.Contains(l.s.formatSnapshot().Features, parquetFragFeature) {
-		t.Fatal("pqfrag not raised")
+	if !slices.Contains(l.s.formatSnapshot().Features, parquetExtFeature) {
+		t.Fatal("pqext not raised")
 	}
 	l.exact("migrated")
 	l.reclaim()
@@ -229,16 +230,16 @@ func TestDF113FragmentStore(t *testing.T) {
 			}
 		}
 	}
-	if x := (storeFormat{Features: []string{parquetFragFeature}}).unknownFeature(); x != "" {
+	if x := (storeFormat{Features: []string{parquetExtFeature}}).unknownFeature(); x != "" {
 		t.Fatalf("this build refuses its own feature %q", x)
 	}
 	caps := (&Store{}).AuthorityCaps()
 	old := caps
-	old.Features = slices.DeleteFunc(slices.Clone(caps.Features), func(f string) bool { return f == parquetFragFeature })
+	old.Features = slices.DeleteFunc(slices.Clone(caps.Features), func(f string) bool { return f == parquetExtFeature })
 	src := caps
-	src.Features = []string{parquetFragFeature}
+	src.Features = []string{parquetExtFeature}
 	if AuthTransferMode(src, old) == "native" || AuthTransferMode(src, caps) != "native" {
-		t.Fatal("pqfrag is not negotiated")
+		t.Fatal("pqext is not negotiated")
 	}
 }
 
@@ -257,5 +258,119 @@ func TestDF113ReadPrice(t *testing.T) {
 	g.touch(&rgEval{g: g, sel: []int32{0}}, 0, 0, 4096, t1, 0)
 	if want := rgReplayCost[rgReplayParquet].Fixed + 4096*rgReplayCost[rgReplayParquet].Byte; t1.replay != want {
 		t.Fatalf("sparse price %.1f, want %.1f", t1.replay, want)
+	}
+}
+
+// Repeated (nested) columns: list, list<struct> and map leaves are logical (their level symbols rep*(MaxDef+1)+def
+// fit the level stream), a list<list> leaf (18 symbols) stays opaque, the recipe carries the nested flag and
+// round-trips, whole and ranged reads are exact (also with explicit level layouts), and they match the opaque form.
+func TestDF113Nested(t *testing.T) {
+	lim := repStructuredParquetLimits()
+	for _, name := range []string{"pa_nest_v1.parquet", "pa_nest_v2.parquet"} {
+		want, raw, get, _ := df113Encode(t, name)
+		if raw[0]&repPQrecipeNest == 0 {
+			t.Fatalf("%s: recipe version %#x has no nested flag", name, raw[0])
+		}
+		rec, err := repPQParseRecipe(raw, lim)
+		mustOK(t, err)
+		if again, _ := rec.Marshal(); !bytes.Equal(again, raw) {
+			t.Fatalf("%s: recipe does not round-trip", name)
+		}
+		f, err := repPQOpen(bytes.NewReader(want), int64(len(want)), lim)
+		mustOK(t, err)
+		logical := map[int]bool{}
+		for i := range rec.Segs {
+			if rec.Segs[i].Kind == repPQSegData {
+				logical[rec.Segs[i].Col] = true
+			}
+		}
+		var nested, deep int
+		for i, c := range f.Columns {
+			ok := repPQnestOK(c.MaxDef, c.MaxRep)
+			if wantRep := map[bool]int{true: c.MaxRep}[ok]; rec.Cols[i].MaxRep != wantRep || logical[i] != ok {
+				t.Fatalf("%s column %s: max rep %d (recipe %d), logical %v", name, c.Name, c.MaxRep, rec.Cols[i].MaxRep, logical[i])
+			}
+			if c.MaxRep > 0 && ok {
+				nested++
+			} else if c.MaxRep > 0 {
+				deep++
+			}
+		}
+		if nested < 5 || deep != 1 {
+			t.Fatalf("%s: %d logical repeated columns, %d opaque: the fixture no longer covers both", name, nested, deep)
+		}
+		read := func(r []byte, g func(repPQID) ([]byte, error), a, n int64) {
+			var out bytes.Buffer
+			if _, err := repPQDecodeRange(&out, r, g, a, n, lim); err != nil || !bytes.Equal(out.Bytes(), want[a:a+n]) {
+				t.Fatalf("%s: range %d+%d: %v (version %#x)", name, a, n, err, r[0])
+			}
+		}
+		var out bytes.Buffer
+		mustOK(t, repPQDecode(&out, raw, get, lim))
+		if !bytes.Equal(out.Bytes(), want) {
+			t.Fatalf("%s: whole decode differs", name)
+		}
+		// explicit level layouts (no predictor): repetition headers are carried and replayed
+		comps := map[repPQID][]byte{}
+		ex, _, _, err := repPQEncode(bytes.NewReader(want), int64(len(want)), repPQOptions{Limits: lim, Target: 4 << 10, NoPredict: true}, func(_ string, id repPQID, d []byte) error {
+			comps[id] = bytes.Clone(d)
+			return nil
+		})
+		mustOK(t, err)
+		exRec, err := repPQParseRecipe(ex, lim)
+		mustOK(t, err)
+		if !slices.ContainsFunc(exRec.Segs, func(s repPQSeg) bool { return s.Lay.RepExpl && len(s.Lay.RepHdrs) > 0 }) {
+			t.Fatalf("%s: no explicit repetition layout without the predictor", name)
+		}
+		exGet := func(id repPQID) ([]byte, error) {
+			if c, ok := comps[id]; ok {
+				return c, nil
+			}
+			return nil, fmt.Errorf("component %x missing", id[:6])
+		}
+		read(ex, exGet, 0, int64(len(want)))
+		// the pre-DF113 form keeps repeated columns opaque and reads the same bytes
+		repPQnoNest = true
+		old, _, _, err := repPQEncode(bytes.NewReader(want), int64(len(want)), repPQOptions{Limits: lim, Target: 4 << 10}, func(_ string, id repPQID, d []byte) error {
+			comps[id] = bytes.Clone(d)
+			return nil
+		})
+		repPQnoNest = false
+		mustOK(t, err)
+		if old[0]&repPQrecipeNest != 0 {
+			t.Fatal("an opaque-nested recipe carries the nested flag")
+		}
+		r := rand.New(rand.NewPCG(113, uint64(len(want))))
+		for range 200 {
+			n := []int64{1, 100, 4096, 70000}[r.IntN(4)]
+			a := r.Int64N(int64(len(want)) - min(n, int64(len(want))) + 1)
+			n = min(n, int64(len(want))-a)
+			read(raw, get, a, n)
+			read(ex, exGet, a, n)
+			read(old, exGet, a, n)
+		}
+		// malformed: an impossible repetition level, a cleared flag, the flag on a recipe without repeated columns
+		r2, _ := repPQParseRecipe(raw, lim)
+		for i := range r2.Cols {
+			if r2.Cols[i].MaxRep > 0 {
+				r2.Cols[i].MaxRep = 9
+				break
+			}
+		}
+		if bad, _ := r2.Marshal(); func() bool { _, err := repPQParseRecipe(bad, lim); return err == nil }() {
+			t.Fatal("a repetition level beyond the level stream parsed")
+		}
+		cleared := append([]byte{raw[0] &^ repPQrecipeNest}, raw[1:]...)
+		if r3, err := repPQParseRecipe(cleared, lim); err == nil {
+			var o bytes.Buffer
+			if err := repPQDecode(&o, cleared, get, lim); err == nil && !bytes.Equal(o.Bytes(), want) {
+				t.Fatal("a recipe read without its nested flag returned other bytes")
+			}
+			_ = r3
+		}
+		flat := append([]byte{old[0] | repPQrecipeNest}, old[1:]...)
+		if _, err := repPQParseRecipe(flat, lim); err == nil {
+			t.Fatal("the nested flag without a repeated column parsed")
+		}
 	}
 }

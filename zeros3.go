@@ -105553,7 +105553,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetFragFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetExtFeature},
 	}
 }
 
@@ -105754,8 +105754,8 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 			if need.managed {
 				addFeature(authManagedFeature)
 			}
-			if need.pqFrag {
-				addFeature(parquetFragFeature)
+			if need.pqExt {
+				addFeature(parquetExtFeature)
 			}
 		}
 	}
@@ -114969,7 +114969,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "9510e85b729dbb1b1e5332215af235d7d74bfd6490707ba081efe9d957413fb2"
+const rgProducerSource = "f80fc7244369f30e9b275f1f62efa3a14728695043c92373308068809add0d64"
 
 // END rgProducerSource
 
@@ -135516,7 +135516,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetFragFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
 			return x
 		}
 	}
@@ -135570,7 +135570,7 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		for _, f := range []struct {
 			on   bool
 			name string
-		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqFrag, parquetFragFeature}} {
+		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}} {
 			if f.on {
 				out = append(out, f.name)
 			}
@@ -144113,7 +144113,7 @@ type repReplayNeeds struct {
 	zipSeek           bool // DF107: ZIP DEFLATE entries carry seek indexes
 	exePcln           bool // DF109: a kind-15 table codes the Go function table
 	managed           bool // DF111: a DEX or CLR representation over a canonical stream
-	pqFrag            bool // DF113: a Parquet recipe carries Snappy fragment directories
+	pqExt             bool // DF113: a Parquet recipe carries fragment directories or repeated levels
 }
 
 func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
@@ -144133,11 +144133,11 @@ func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
 		if err != nil {
 			return need, err
 		}
-		if len(obj.Recipe) > 0 && (obj.Kind == repKindParquet && obj.Recipe[0]&^repPQrecipeFrag >= repPQrecipeVersionHard || obj.Kind == repKindSST && obj.Recipe[0] == repSSrecipeVersionHard) {
+		if len(obj.Recipe) > 0 && (obj.Kind == repKindParquet && repPQrecipeBase(obj.Recipe[0]) >= repPQrecipeVersionHard || obj.Kind == repKindSST && obj.Recipe[0] == repSSrecipeVersionHard) {
 			need.hard = true
-			need.stream = need.stream || obj.Kind == repKindParquet && obj.Recipe[0]&^repPQrecipeFrag == repPQrecipeVersionStream
+			need.stream = need.stream || obj.Kind == repKindParquet && repPQrecipeBase(obj.Recipe[0]) == repPQrecipeVersionStream
 		}
-		need.pqFrag = need.pqFrag || len(obj.Recipe) > 0 && obj.Kind == repKindParquet && obj.Recipe[0]&repPQrecipeFrag != 0
+		need.pqExt = need.pqExt || len(obj.Recipe) > 0 && obj.Kind == repKindParquet && obj.Recipe[0] != repPQrecipeBase(obj.Recipe[0])
 		if id == r.Rep {
 			need.codec = obj.Kind == repKindGzip || obj.Kind == repKindZstd || obj.Kind == repKindZip
 		}
@@ -146556,7 +146556,7 @@ func (a *repPQAnalyzer) Runs(col int) *repPQrunState {
 // Port source: zeros3-z3/parquetz3/analyze.go
 func (a *repPQAnalyzer) spec(col int) repPQcolSpec {
 	c := a.F.Columns[col]
-	return repPQcolSpec{Phys: c.Phys, TypeLen: c.TypeLen, MaxDef: c.MaxDef}
+	return repPQcolSpec{Phys: c.Phys, TypeLen: c.TypeLen, MaxDef: c.MaxDef, MaxRep: c.MaxRep}
 }
 
 // Port source: zeros3-z3/parquetz3/analyze.go
@@ -146565,7 +146565,7 @@ func (a *repPQAnalyzer) ChunkSupport(c *repPQChunk) string {
 	col := a.F.Columns[c.Col]
 	spec := a.spec(c.Col)
 	switch {
-	case col.MaxRep > 0:
+	case col.MaxRep > 0 && (repPQnoNest || !repPQnestOK(col.MaxDef, col.MaxRep)):
 		return "repeated (nested) column"
 	case col.MaxDef > 8:
 		return "definition levels above 8"
@@ -146600,14 +146600,18 @@ func repPQsplitV1(c repPQcolSpec, body []byte) (levels, values []byte, err error
 	if c.MaxDef == 0 {
 		return nil, body, nil
 	}
-	if len(body) < 4 {
-		return nil, nil, repPQcorrupt("v1 level length prefix")
+	at := int64(0)
+	for range 1 + min(c.MaxRep, 1) { // a repeated column: the repetition levels, then the definition levels
+		if int64(len(body))-at < 4 {
+			return nil, nil, repPQcorrupt("v1 level length prefix")
+		}
+		l := int64(binary.LittleEndian.Uint32(body[at:]))
+		if l > int64(len(body))-at-4 {
+			return nil, nil, repPQcorrupt("v1 level stream of %d bytes in a body of %d", l, len(body))
+		}
+		at += 4 + l
 	}
-	l := int64(uint32(body[0]) | uint32(body[1])<<8 | uint32(body[2])<<16 | uint32(body[3])<<24)
-	if l > int64(len(body)-4) {
-		return nil, nil, repPQcorrupt("v1 level stream of %d bytes in a body of %d", l, len(body))
-	}
-	return body[:4+l], body[4+l:], nil
+	return body[:at], body[at:], nil
 }
 
 // Port source: zeros3-z3/parquetz3/analyze.go
@@ -146620,11 +146624,14 @@ func (a *repPQAnalyzer) readPage(c *repPQChunk, p *repPQPage, spec repPQcolSpec)
 	}
 	cp := a.comp(c.Codec)
 	if p.Type == repPQPageDataV2 {
-		if p.RepLen != 0 {
+		if p.RepLen != 0 && spec.MaxRep == 0 {
 			return nil, nil, rec, repPQunsupported("repetition levels in a flat column")
 		}
-		lv := int64(p.DefLen)
-		if (spec.MaxDef == 0) != (lv == 0) {
+		if p.RepLen < 0 || p.DefLen < 0 || int64(p.RepLen)+int64(p.DefLen) > int64(len(payload)) {
+			return nil, nil, rec, repPQcorrupt("v2 page level bytes %d+%d in a payload of %d", p.RepLen, p.DefLen, len(payload))
+		}
+		lv := int64(p.RepLen) + int64(p.DefLen)
+		if (spec.MaxDef == 0) != (p.DefLen == 0) || (spec.MaxRep == 0) != (p.RepLen == 0) {
 			return nil, nil, rec, repPQcorrupt("v2 page level bytes %d for max definition level %d", lv, spec.MaxDef)
 		}
 		sect := payload[lv:]
@@ -146773,12 +146780,22 @@ func (a *repPQAnalyzer) chunkPass(c *repPQChunk, plan *repPQChunkPlan, sk *repPQ
 			if a.NoPredict {
 				std = lay
 				std.LvlExpl, std.ValExpl = spec.MaxDef > 0, repPQdictEnc(p.Enc) || p.Enc == repPQEncRLE
+				std.RepExpl = spec.MaxRep > 0
 			}
 			lb, ok1 := repPQencodeLevels(p, spec, pc.defs, std)
 			vb, ok2 := repPQencodeValues(p, spec, d, &pc, std)
 			if !ok1 || !ok2 || !repPQsameBytes(lb, levels) || !repPQsameBytes(vb, values) {
 				ex := lay
 				ex.LvlExpl = spec.MaxDef > 0 && (!ok1 || !repPQsameBytes(lb, levels))
+				ex.RepExpl = false
+				if spec.MaxRep > 0 && ex.LvlExpl { // DF113: the fewest explicit level streams that reproduce the page
+					for _, f := range [3][2]bool{{false, true}, {true, false}, {true, true}} {
+						ex.RepExpl, ex.LvlExpl = f[0], f[1]
+						if b, ok := repPQencodeLevels(p, spec, pc.defs, ex); ok && repPQsameBytes(b, levels) {
+							break
+						}
+					}
+				}
 				lb, ok1 = repPQencodeLevels(p, spec, pc.defs, ex)
 				isIdx := repPQdictEnc(p.Enc) || p.Enc == repPQEncRLE
 				// values: the standard encoder with the stored width first, the run headers last
@@ -146796,6 +146813,9 @@ func (a *repPQAnalyzer) chunkPass(c *repPQChunk, plan *repPQChunkPlan, sk *repPQ
 			if !std.LvlExpl {
 				std.LvlHdrs, std.LvlPad = nil, nil
 			}
+			if !std.RepExpl {
+				std.RepHdrs, std.RepPad = nil, nil
+			}
 			if !std.ValExpl {
 				std.ValHdrs, std.ValPad = nil, nil
 				if !std.ValWidth {
@@ -146804,7 +146824,7 @@ func (a *repPQAnalyzer) chunkPass(c *repPQChunk, plan *repPQChunkPlan, sk *repPQ
 			}
 			info.Lay, info.Present, info.Mode = std, pc.present, repPQModeData
 			info.Body = int64(len(lb) + len(vb))
-			if p.Type == repPQPageDataV2 && (int64(p.Uncomp) != info.Body || int(p.DefLen) != len(lb)) {
+			if p.Type == repPQPageDataV2 && (int64(p.Uncomp) != info.Body || int(p.DefLen)+int(p.RepLen) != len(lb)) {
 				return repPQopq("v2 page sizes disagree with its header")
 			}
 			if p.Type == repPQPageData && int64(p.Uncomp) != info.Body {
@@ -147271,7 +147291,7 @@ func (lr *repPQlevelReader) read(n int) ([]uint8, error) {
 			}
 			v, _ := repPQreadUv(rec)
 			if int(v&15) > lr.maxDef {
-				return nil, repPQrecipeErr("definition level %d above %d", v&15, lr.maxDef)
+				return nil, repPQrecipeErr("level symbol %d above %d", v&15, lr.maxDef)
 			}
 			lr.level, lr.remain = uint8(v&15), items
 			continue
@@ -147319,7 +147339,7 @@ func repPQnewDecoder(rec *repPQRecipe, get repPQGetter, lim repPQLimits) *repPQd
 	d.cols = make([]repPQcolState, len(rec.Cols))
 	for i := range rec.Cols {
 		c := &rec.Cols[i]
-		d.cols[i].spec = repPQcolSpec{Phys: c.Phys, TypeLen: c.TypeLen, MaxDef: c.MaxDef}
+		d.cols[i].spec = repPQcolSpec{Phys: c.Phys, TypeLen: c.TypeLen, MaxDef: c.MaxDef, MaxRep: c.MaxRep}
 		d.cols[i].dictSeg = -1
 	}
 	return d
@@ -147359,7 +147379,7 @@ func (d *repPQdecoder) position(ci int, vpos, lpos uint64, needLevels bool) erro
 	}
 	if needLevels {
 		if cs.l == nil {
-			cs.l = &repPQlevelReader{cur: repPQnewCursor(d.get, &col.L, repPQparseRun, &d.stats), maxDef: col.MaxDef}
+			cs.l = &repPQlevelReader{cur: repPQnewCursor(d.get, &col.L, repPQparseRun, &d.stats), maxDef: cs.spec.levelSyms() - 1}
 			cs.lnext = 0
 			if lpos != 0 {
 				cs.lnext = ^uint64(0)
@@ -147457,7 +147477,7 @@ func (d *repPQdecoder) compRec(s *repPQSeg) (repPQCompRec, error) {
 			rec.Cmds = b
 		case repPQCompLZ4Rec:
 			rec.LZ4 = b
-			if len(b) > 0 && b[0] == repPQbrStreamTag && d.rec.Ver&^repPQrecipeFrag != repPQrecipeVersionStream {
+			if len(b) > 0 && b[0] == repPQbrStreamTag && repPQrecipeBase(d.rec.Ver) != repPQrecipeVersionStream {
 				return rec, repPQrecipeErr("a streaming-Brotli recipe in a version %d recipe", d.rec.Ver)
 			}
 		default:
@@ -147521,7 +147541,7 @@ func (d *repPQdecoder) pagePrep(si int) (*repPQpageJob, error) {
 			cs.lnext += uint64(n)
 			pc.present = 0
 			for _, v := range pc.defs {
-				if int(v) == col.MaxDef {
+				if cs.spec.present(v) {
 					pc.present++
 				}
 			}
@@ -147823,6 +147843,16 @@ func repPQckpts(values []byte, valStart int64, n, width int) []repPQckpt {
 
 // fragComplete reports whether the recipe is written with the fragment flag: some segment has a directory and every
 // segment that qualifies has one (a recipe is all or nothing, so its parse is deterministic).
+// nested reports whether a repeated column has logical content (DF113 recipe flag repPQrecipeNest).
+func (r *repPQRecipe) nested() bool {
+	for i := range r.Cols {
+		if c := &r.Cols[i]; c.MaxRep > 0 && (c.HasV || c.HasL) {
+			return true
+		}
+	}
+	return false
+}
+
 func (r *repPQRecipe) fragComplete() bool {
 	any := false
 	for i := range r.Segs {
@@ -148052,7 +148082,7 @@ func (d *repPQdecoder) pageLevels(si int) ([]byte, error) {
 		return nil, nil
 	}
 	if cs.l == nil {
-		cs.l = &repPQlevelReader{cur: repPQnewCursor(d.get, &col.L, repPQparseRun, &d.stats), maxDef: col.MaxDef}
+		cs.l = &repPQlevelReader{cur: repPQnewCursor(d.get, &col.L, repPQparseRun, &d.stats), maxDef: cs.spec.levelSyms() - 1}
 		cs.lnext = ^uint64(0)
 	}
 	if cs.lnext != s.LPos {
@@ -148069,7 +148099,7 @@ func (d *repPQdecoder) pageLevels(si int) ([]byte, error) {
 	cs.lnext += uint64(n)
 	present := 0
 	for _, v := range defs {
-		if int(v) == col.MaxDef {
+		if cs.spec.present(v) {
 			present++
 		}
 	}
@@ -148442,6 +148472,9 @@ func repPQEncode(r io.ReaderAt, size int64, opt repPQOptions, emit repPQEmit) ([
 	e.ls = make([]*repPQstreamWriter, len(f.Columns))
 	for i, c := range f.Columns {
 		e.rec.Cols[i] = repPQColRec{Phys: c.Phys, TypeLen: c.TypeLen, MaxDef: c.MaxDef}
+		if repPQnestOK(c.MaxDef, c.MaxRep) {
+			e.rec.Cols[i].MaxRep = c.MaxRep
+		}
 	}
 	for _, s := range spans {
 		if err := e.span(s); err != nil {
@@ -149628,7 +149661,23 @@ const repPQMaxPageValues = 1 << 20
 // colSpec is what page coding needs to know about a flat (non-repeated) column.
 type repPQcolSpec struct {
 	Phys, TypeLen, MaxDef int
+	MaxRep                int // DF113
 }
+
+// repPQlevelSyms is the number of level symbols of a column: a repeated column's level stream holds
+// rep*(MaxDef+1)+def per slot (the run records keep 4 bits of symbol, so at most 16).
+func (c repPQcolSpec) levelSyms() int { return (c.MaxRep + 1) * (c.MaxDef + 1) }
+
+// present reports whether a level symbol is a slot holding a value.
+func (c repPQcolSpec) present(v uint8) bool { return int(v)%(c.MaxDef+1) == c.MaxDef }
+
+// repPQnestOK reports whether a repeated column's levels fit the level stream.
+func repPQnestOK(maxDef, maxRep int) bool {
+	return maxRep == 0 || maxDef > 0 && maxRep <= 7 && (maxRep+1)*(maxDef+1) <= 16
+}
+
+// repPQnoNest (tests, A/B) keeps repeated columns opaque, as before DF113.
+var repPQnoNest bool
 
 // Port source: zeros3-z3/parquetz3/page.go
 // width is the byte width of one canonical record for fixed-size types (a BOOLEAN is one
@@ -149793,6 +149842,10 @@ type repPQlayout struct {
 	ValBW    int
 	ValHdrs  []uint64
 	ValPad   []uint32
+	// DF113: the repetition levels of a repeated column (stored run headers when RepExpl)
+	RepExpl bool
+	RepHdrs []uint64
+	RepPad  []uint32
 }
 
 // Port source: zeros3-z3/parquetz3/page.go
@@ -149860,14 +149913,33 @@ func repPQencodeLevels(pg *repPQPage, c repPQcolSpec, defs []uint8, lay repPQlay
 	if c.MaxDef == 0 {
 		return nil, true
 	}
-	h, ok := repPQhybridPart(repPQdefsToU32(defs), c.levelBW(), lay.LvlExpl, lay.LvlHdrs, lay.LvlPad)
+	dv := repPQdefsToU32(defs)
+	var rh []byte
+	if c.MaxRep > 0 { // DF113: split the level symbols into repetition and definition levels
+		rv := make([]uint32, len(dv))
+		for i, v := range dv {
+			rv[i], dv[i] = v/uint32(c.MaxDef+1), v%uint32(c.MaxDef+1)
+		}
+		var ok bool
+		if rh, ok = repPQhybridPart(rv, bits.Len(uint(c.MaxRep)), lay.RepExpl, lay.RepHdrs, lay.RepPad); !ok {
+			return nil, false
+		}
+	}
+	h, ok := repPQhybridPart(dv, c.levelBW(), lay.LvlExpl, lay.LvlHdrs, lay.LvlPad)
 	if !ok {
 		return nil, false
 	}
 	if pg.Type == repPQPageDataV2 {
+		if c.MaxRep > 0 {
+			return append(rh, h...), true
+		}
 		return h, true
 	}
-	return append(binary.LittleEndian.AppendUint32(make([]byte, 0, 4+len(h)), uint32(len(h))), h...), true
+	out := make([]byte, 0, 8+len(rh)+len(h))
+	if c.MaxRep > 0 {
+		out = append(binary.LittleEndian.AppendUint32(out, uint32(len(rh))), rh...)
+	}
+	return append(binary.LittleEndian.AppendUint32(out, uint32(len(h))), h...), true
 }
 
 // Port source: zeros3-z3/parquetz3/page.go
@@ -149935,14 +150007,38 @@ func repPQdecodePage(pg *repPQPage, c repPQcolSpec, d *repPQdict, levels, values
 	pc.n = n
 	pc.present = n
 	if c.MaxDef > 0 {
-		var hb []byte
+		var hb, rb []byte
 		if pg.Type == repPQPageDataV2 {
 			hb = levels
+			if c.MaxRep > 0 {
+				if int(pg.RepLen) > len(levels) || pg.RepLen < 0 {
+					return pc, lay, repPQcorrupt("repetition level bytes %d of %d", pg.RepLen, len(levels))
+				}
+				rb, hb = levels[:pg.RepLen], levels[pg.RepLen:]
+			}
 		} else {
 			if len(levels) < 4 {
 				return pc, lay, repPQcorrupt("level length prefix")
 			}
 			hb = levels[4:]
+			if c.MaxRep > 0 {
+				l := int64(binary.LittleEndian.Uint32(levels))
+				if l > int64(len(hb))-4 {
+					return pc, lay, repPQcorrupt("repetition level stream of %d bytes", l)
+				}
+				rb, hb = hb[:l], hb[l+4:]
+			}
+		}
+		var reps []uint32
+		if c.MaxRep > 0 {
+			rv, rh, rp, used, err := repPQhybridDecode(rb, bits.Len(uint(c.MaxRep)), n)
+			if err != nil {
+				return pc, lay, err
+			}
+			if used != len(rb) {
+				return pc, lay, repPQcorrupt("%d trailing repetition level bytes", len(rb)-used)
+			}
+			lay.RepHdrs, lay.RepPad, reps = rh, rp, rv
 		}
 		dv, hdrs, pad, used, err := repPQhybridDecode(hb, c.levelBW(), n)
 		if err != nil {
@@ -149961,6 +150057,12 @@ func repPQdecodePage(pg *repPQPage, c repPQcolSpec, d *repPQdict, levels, values
 			pc.defs[i] = uint8(v)
 			if int(v) == c.MaxDef {
 				pc.present++
+			}
+			if reps != nil {
+				if int(reps[i]) > c.MaxRep {
+					return pc, lay, repPQcorrupt("repetition level %d above %d", reps[i], c.MaxRep)
+				}
+				pc.defs[i] += uint8(int(reps[i]) * (c.MaxDef + 1)) // the level symbol
 			}
 		}
 	}
@@ -150174,6 +150276,7 @@ type repPQSeg struct {
 // and level streams.
 type repPQColRec struct {
 	Phys, TypeLen, MaxDef int
+	MaxRep                int // DF113: repeated (nested) column; levels are symbols rep*(MaxDef+1)+def
 	HasV, HasL            bool
 	Vm, Lm                []repPQnodeMember // member index of every root node
 	V, L                  repPQstreamRef    // resolved by ParseRecipe
@@ -150224,6 +150327,10 @@ const (
 	// its fragment directory (and, for a PLAIN body, its value checkpoints), so a range read encodes only the
 	// fragments it touches. The low bits keep their meaning (1 base, 2 hard codecs, 3 streaming Brotli).
 	repPQrecipeFrag = 0x10
+	// repPQrecipeNest (DF113) flags a recipe whose columns carry a maximum repetition level (one byte each after the
+	// column flags) and whose data segments of a repeated column carry the repetition-level layout. Old readers refuse
+	// the version byte.
+	repPQrecipeNest = 0x20
 )
 
 // repPQbrStreamTag starts a compression-id-7 member that holds a streaming-Brotli recipe instead of an LZ4 recipe.
@@ -150245,6 +150352,9 @@ func repPQappendExplicit(b []byte, hdrs []uint64, pad []uint32, bw int) []byte {
 }
 
 // Port source: zeros3-z3/parquetz3/recipe.go
+// repPQrecipeBase is a recipe version byte without the DF113 extension flags.
+func repPQrecipeBase(v byte) byte { return v &^ (repPQrecipeFrag | repPQrecipeNest) }
+
 func repPQflagsOf(s *repPQSeg) byte {
 	f := s.Comp << 2
 	if s.Lay.LvlExpl {
@@ -150284,6 +150394,10 @@ func (r *repPQRecipe) Marshal() ([]byte, repPQSizes) {
 	if frag {
 		ver |= repPQrecipeFrag
 	}
+	nest := r.nested()
+	if nest {
+		ver |= repPQrecipeNest
+	}
 	b := []byte{ver}
 	b = binary.AppendUvarint(b, uint64(r.Size))
 	b = binary.AppendUvarint(b, uint64(len(r.Digests)))
@@ -150301,6 +150415,9 @@ func (r *repPQRecipe) Marshal() ([]byte, repPQSizes) {
 			fl |= 0x80
 		}
 		b = append(b, fl)
+		if nest {
+			b = append(b, byte(c.MaxRep))
+		}
 		for _, st := range [2]struct {
 			has bool
 			n   []repPQnodeMember
@@ -150356,6 +150473,14 @@ func (r *repPQRecipe) Marshal() ([]byte, repPQSizes) {
 					b = binary.AppendUvarint(b, uint64(s.Present))
 					if s.Lay.LvlExpl {
 						b = repPQappendExplicit(b, s.Lay.LvlHdrs, s.Lay.LvlPad, bits.Len(uint(col.MaxDef)))
+					}
+				}
+				if nest && col.MaxRep > 0 { // DF113: the repetition-level layout
+					if s.Lay.RepExpl {
+						b = append(b, 1)
+						b = repPQappendExplicit(b, s.Lay.RepHdrs, s.Lay.RepPad, bits.Len(uint(col.MaxRep)))
+					} else {
+						b = append(b, 0)
 					}
 				}
 				if len(s.Lay.Delta) > 0 {
@@ -150472,7 +150597,7 @@ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
 	lim = lim.norm()
 	r := &repPQrrd{b: b}
 	ver := r.byte()
-	base, frag := ver&^repPQrecipeFrag, ver&repPQrecipeFrag != 0
+	base, frag, nest := repPQrecipeBase(ver), ver&repPQrecipeFrag != 0, ver&repPQrecipeNest != 0
 	if r.err == nil && base != repPQrecipeVersion && base != repPQrecipeVersionHard && base != repPQrecipeVersionStream {
 		return nil, repPQrecipeErr("version %d", ver)
 	}
@@ -150520,6 +150645,12 @@ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
 		c.MaxDef, c.HasV, c.HasL = int(fl&0x3f), fl&0x40 != 0, fl&0x80 != 0
 		if r.err == nil && (c.Phys > repPQTFixedLen || c.MaxDef > 8 || c.HasL && c.MaxDef == 0 || c.Phys == repPQTFixedLen && c.TypeLen == 0) {
 			r.fail("column %d: type %d, max definition level %d", i, c.Phys, c.MaxDef)
+		}
+		if nest {
+			c.MaxRep = int(r.byte())
+			if r.err == nil && !repPQnestOK(c.MaxDef, c.MaxRep) {
+				r.fail("column %d: max repetition level %d with max definition level %d", i, c.MaxRep, c.MaxDef)
+			}
 		}
 		var vt, lt uint64
 		c.Vm = node(c.HasV, &vt)
@@ -150623,6 +150754,16 @@ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
 			} else if s.Lay.LvlExpl {
 				r.fail("segment %d: explicit levels without levels", i)
 			}
+			if col.MaxRep > 0 {
+				switch r.byte() {
+				case 0:
+				case 1:
+					s.Lay.RepExpl = true
+					s.Lay.RepHdrs, s.Lay.RepPad = r.explicit(bits.Len(uint(col.MaxRep)), 1<<22)
+				default:
+					r.fail("segment %d: repetition layout", i)
+				}
+			}
 			if s.Page.Enc == repPQEncDeltaLenBA {
 				s.Lay.Delta = r.take(r.uv(uint64(lim.MaxPage)))
 			}
@@ -150725,6 +150866,9 @@ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
 	}
 	if frag && !sawFrag {
 		return nil, repPQrecipeErr("version %d without a fragment directory", ver)
+	}
+	if nest && !out.nested() {
+		return nil, repPQrecipeErr("version %d without a repeated column", ver)
 	}
 	return out, nil
 }
@@ -152914,7 +153058,7 @@ func repSSRetainBlock(used *int64, b *repSSBlockRec, limit int64) error {
 }
 func (a *repPQAnalyzer) retainLayout(p *repPQPageInfo) error {
 	l := &p.Lay
-	cost := int64(256) + int64(len(l.Delta)) + int64(len(l.LvlHdrs)+len(l.ValHdrs))*8 + int64(len(l.LvlPad)+len(l.ValPad))*4
+	cost := int64(256) + int64(len(l.Delta)) + int64(len(l.LvlHdrs)+len(l.ValHdrs)+len(l.RepHdrs))*8 + int64(len(l.LvlPad)+len(l.ValPad)+len(l.RepPad))*4
 	if !repStructuredReserve(&a.retained, cost, 64<<20) {
 		return repPQErrLimit
 	}
@@ -152929,6 +153073,8 @@ func (l repPQlayout) retained() repPQlayout {
 	l.ValHdrs = append([]uint64(nil), l.ValHdrs...)
 	l.LvlPad = append([]uint32(nil), l.LvlPad...)
 	l.ValPad = append([]uint32(nil), l.ValPad...)
+	l.RepHdrs = append([]uint64(nil), l.RepHdrs...)
+	l.RepPad = append([]uint32(nil), l.RepPad...)
 	return l
 }
 
@@ -161839,8 +161985,9 @@ func (b *repBuilder) encodeManaged(src io.ReaderAt, size int64, k repKind) (*rep
 const (
 	repMCstreamMagic   = "MGS1"
 	authManagedFeature = "mgdstream"
-	// parquetFragFeature (DF113): Parquet recipes with Snappy fragment directories (recipe version flag 0x10).
-	parquetFragFeature = "pqfrag"
+	// parquetExtFeature (DF113): Parquet recipe extensions: Snappy fragment directories (recipe version flag 0x10)
+	// and repeated (nested) columns (flag 0x20).
+	parquetExtFeature = "pqext"
 )
 
 func repMCisStream(r []byte) bool { return len(r) > 4 && string(r[:4]) == repMCstreamMagic }

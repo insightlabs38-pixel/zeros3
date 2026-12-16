@@ -150,8 +150,10 @@ func TestRepStructuredFallbackAndLifecycle(t *testing.T) {
 						opaque = true
 					}
 				}
-				if !opaque {
-					t.Fatal("nested payload not preserved opaque")
+				// DF113: a list column's levels fit the level stream, so it is logical (the recipe is nested); the
+				// opaque fallback for repeated columns is kept for those that do not fit (TestDF113Nested).
+				if opaque || pr.Ver&repPQrecipeNest == 0 {
+					t.Fatalf("nested payload: opaque %v, recipe version %#x", opaque, pr.Ver)
 				}
 			} else {
 				if !errors.Is(err, os.ErrNotExist) {

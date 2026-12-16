@@ -75,6 +75,14 @@ func TestDF113PQ(t *testing.T) {
 		mustOK(t, err)
 		fmt.Printf("DF113ENC\t%s\tsize=%d\tenc_ms=%d\trecipe=%d\tcomps=%d\tcomp_bytes=%d\tcomp_price=%d\tsegs=%d\tpages=%d\tlogical=%d\topaque=%d/%d\twhy=%v\tcomp=%v\tcompbytes=%v\tdict=%d/%d\tlay=%d/%d/%d/%d\n",
 			path, len(data), enc.Milliseconds(), len(raw), len(mem), cb, price, len(rec.Segs), st.Pages, st.LogicalPages, st.OpaqueChunks, st.OpaqueBytes, st.OpaqueWhy, st.CompPages, st.CompBytes, st.DictPredicted, st.DictExplicit, st.LayoutStd, st.LayoutLvl, st.LayoutVal, st.LayoutWidth)
+		var zsN, zsB, zsP int64 // explicit compression members (zstd skeleton/units, snappy commands)
+		for i := range rec.Segs {
+			if sg := &rec.Segs[i]; (sg.Comp == repPQCompZstd || sg.Comp == repPQCompSnapCmds) && sg.CompMember < len(rec.Digests) {
+				b := mem[rec.Digests[sg.CompMember]]
+				zsN, zsB, zsP = zsN+1, zsB+int64(len(b)), zsP+packPriceLen(b)
+			}
+		}
+		fmt.Printf("DF113EXPL\t%s\tmembers=%d\tbytes=%d\tprice=%d\n", path, zsN, zsB, zsP)
 		get := func(id repPQID) ([]byte, error) {
 			b, ok := mem[id]
 			if !ok {
