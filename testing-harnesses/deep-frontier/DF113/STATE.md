@@ -1,14 +1,15 @@
 # DF113 state
 
-- Status: DF113_READY. Candidate a5b1de45bbfa59fe715491b109a6b436b0cfdeb2 (research/df113), frozen.
-- Owner token: df113r-dc838112eaf8, released (lease ended at the freeze, 2026-12-16T06:55Z); prior token
-  df113-a9e504b776c1 expired 2026-12-16T03:35:00Z. Next owner step: integration on research/df112-113-integration.
+DF112_COMPLETE DF113_COMPLETE DF112_DF113_INTEGRATED
+
+- Owner token: released (was df113r-dc838112eaf8; prior df113-a9e504b776c1). Integration token dfi113r-8079de7883ea: released.
 - Baseline: research/next aad58753eed8bee18da5e77d9fccb7a55d18a853.
-- Checks on the candidate: go test -run TestDF113 ok 20.5 s; TestDF113Store race ok 47.7 s. No full gates
-  (they run once on the integrated tree).
-- Carried to integration: Parquet parsed-recipe parse through DF112 repDerivedOf (retained bytes charged);
-  rgReplayCost index reconciliation with DF112 (SST); producer stamp and source maps regenerated last.
-- Integration (research/df112-113-integration): claimed by dfi113r-8079de7883ea, baseline research/next aad58753,
-  merge of DF113_READY a5b1de45 + DF112_READY 88285fbf. Lease: active, expires 2026-12-16T08:40:00Z (UTC), renewed 07:07Z.
-  Done: Parquet recipe cache via repDerivedOf (TestDF113RecipeCache, race), replay table SST 8 / Parquet 9,
-  producer stamp and maps regenerated. Remaining: fast and authority once; publish to research/next.
+- Candidates: DF113_READY 783851e5 (engine a5b1de45), DF112_READY 714821ad (engine 88285fbf).
+- Tested SHA: 871b634a3b9ccfa04964baf259e12a6a6299e567 (research/df112-113-integration). Commits after it change only
+  DF112/DF113 state and report files.
+- Lanes on the tested SHA, once each: validate.sh fast PASS; validate.sh authority PASS (authority lane strict 2583
+  selected, 0 unexpected skips, 0 failing; native lane 123 selected, 0 failing). A first authority attempt on
+  de236884 failed 2 tests of this batch in the retire-everything lane (fixed, raw/qualification.txt).
+- Lease: released at closure (DF112, DF113, integration).
+- Published: research/next fast-forwarded (non-forced) to the closure commit.
+- Remaining work: none. Future research: IDEAS.md.

@@ -1,6 +1,7 @@
 # DF112 state
 
-DF112_READY (contributor; DF113 integrates and publishes; recovered in the sequential DF112->DF113->DF114 assignment).
+DF112_COMPLETE DF113_COMPLETE DF112_DF113_INTEGRATED (DF112_READY 714821ad, candidate 88285fbf; integrated and
+published with DF113, tested 871b634a: fast and authority PASS, testing-harnesses/deep-frontier/DF113/raw/qualification.txt).
 
 - Owner token: released (was df112r-90ea398743ef; prior df112-c3728111f48b).
 - Baseline: research/next aad58753eed8bee18da5e77d9fccb7a55d18a853 (DF110_COMPLETE DF111_COMPLETE DF110_DF111_INTEGRATED).
@@ -11,5 +12,5 @@ DF112_READY (contributor; DF113 integrates and publishes; recovered in the seque
   gates on a contributor candidate (integration runs fast and authority once).
 - Interface changes: README "Interface for DF113 and integration" (repDerivedOf, startRepStream size, rgReplaySST
   index 8, read-table key). No persistent format change.
-- Generated: rgProducerSource and source/test maps to regenerate after merging.
+- Generated: rgProducerSource and source/test maps regenerated at integration.
 - Remaining work: none. Future research: IDEAS.md.
