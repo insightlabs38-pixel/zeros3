@@ -1,0 +1,2059 @@
+{
+  "metadata": {
+    "role": {
+      "olmo/attention": 92,
+      "olmo/embedding": 65,
+      "olmo/mlp": 68,
+      "pythia/attention": 65,
+      "pythia/embedding": 71,
+      "pythia/mlp": 77,
+      "smol/attention": 77,
+      "smol/embedding": 68,
+      "smol/mlp": 68
+    },
+    "family": {
+      "olmo": 104,
+      "pythia": 80,
+      "smol": 77
+    },
+    "exact": 100,
+    "training": {
+      "olmo/attention": 19000,
+      "olmo/embedding": 19000,
+      "olmo/mlp": 19000,
+      "pythia/attention": 140000,
+      "pythia/embedding": 140000,
+      "pythia/mlp": 140000,
+      "smol/attention": 1200000,
+      "smol/embedding": 1200000,
+      "smol/mlp": 1200000
+    }
+  },
+  "observations": [
+    {
+      "family": "olmo",
+      "role": "attention",
+      "step": 21000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 47139,
+        "frozen_role": 63294,
+        "frozen_family": 72495,
+        "other_f32": 92121
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 2,
+        "other_f32": 137
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 13
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "attention",
+      "step": 21000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 50349,
+        "frozen_role": 63259,
+        "frozen_family": 72463,
+        "other_f32": 97316
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 2,
+        "other_f32": 137
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 4
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "attention",
+      "step": 21000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 59492,
+        "frozen_role": 63249,
+        "frozen_family": 72453,
+        "other_f32": 111242
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 2,
+        "other_f32": 137
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "attention",
+      "step": 22000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 47145,
+        "frozen_role": 63114,
+        "frozen_family": 72404,
+        "other_f32": 92151
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 1,
+        "other_f32": 113
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 13
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "attention",
+      "step": 22000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 50380,
+        "frozen_role": 63077,
+        "frozen_family": 72368,
+        "other_f32": 97342
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 1,
+        "other_f32": 113
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 4
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "attention",
+      "step": 22000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 59518,
+        "frozen_role": 63069,
+        "frozen_family": 72359,
+        "other_f32": 111387
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 1,
+        "other_f32": 113
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "attention",
+      "step": 23000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 47106,
+        "frozen_role": 63069,
+        "frozen_family": 72364,
+        "other_f32": 92166
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 118
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 13
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "attention",
+      "step": 23000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 50323,
+        "frozen_role": 63032,
+        "frozen_family": 72329,
+        "other_f32": 97350
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 118
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 4
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "attention",
+      "step": 23000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 59495,
+        "frozen_role": 63023,
+        "frozen_family": 72321,
+        "other_f32": 111429
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 118
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "embedding",
+      "step": 21000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44239,
+        "frozen_role": 43173,
+        "frozen_family": 60098,
+        "other_f32": 124979
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0,
+        "other_f32": 23
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 17
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "embedding",
+      "step": 21000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 43416,
+        "frozen_role": 43137,
+        "frozen_family": 60062,
+        "other_f32": 126407
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0,
+        "other_f32": 23
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 4
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "embedding",
+      "step": 21000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 43237,
+        "frozen_role": 43129,
+        "frozen_family": 60053,
+        "other_f32": 130349
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0,
+        "other_f32": 23
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "embedding",
+      "step": 22000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44252,
+        "frozen_role": 43177,
+        "frozen_family": 60101,
+        "other_f32": 124980
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 0,
+        "other_f32": 23
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 17
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "embedding",
+      "step": 22000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 43429,
+        "frozen_role": 43145,
+        "frozen_family": 60066,
+        "other_f32": 126413
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 0,
+        "other_f32": 23
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 4
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "embedding",
+      "step": 22000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 43237,
+        "frozen_role": 43135,
+        "frozen_family": 60058,
+        "other_f32": 130364
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 0,
+        "other_f32": 23
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "embedding",
+      "step": 23000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44268,
+        "frozen_role": 43179,
+        "frozen_family": 60100,
+        "other_f32": 124983
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0,
+        "other_f32": 23
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 17
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "embedding",
+      "step": 23000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 43429,
+        "frozen_role": 43143,
+        "frozen_family": 60066,
+        "other_f32": 126415
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0,
+        "other_f32": 23
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 4
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "embedding",
+      "step": 23000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 43246,
+        "frozen_role": 43136,
+        "frozen_family": 60059,
+        "other_f32": 130367
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0,
+        "other_f32": 23
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "mlp",
+      "step": 21000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44062,
+        "frozen_role": 42627,
+        "frozen_family": 55979,
+        "other_f32": 46244
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0,
+        "other_f32": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "mlp",
+      "step": 21000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 43003,
+        "frozen_role": 42592,
+        "frozen_family": 55945,
+        "other_f32": 46208
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0,
+        "other_f32": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "mlp",
+      "step": 21000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 42706,
+        "frozen_role": 42583,
+        "frozen_family": 55936,
+        "other_f32": 46199
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0,
+        "other_f32": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "mlp",
+      "step": 22000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44033,
+        "frozen_role": 42623,
+        "frozen_family": 55983,
+        "other_f32": 46255
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "mlp",
+      "step": 22000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 42981,
+        "frozen_role": 42587,
+        "frozen_family": 55949,
+        "other_f32": 46220
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "mlp",
+      "step": 22000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 42693,
+        "frozen_role": 42577,
+        "frozen_family": 55941,
+        "other_f32": 46212
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "mlp",
+      "step": 23000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44071,
+        "frozen_role": 42634,
+        "frozen_family": 55982,
+        "other_f32": 46261
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "mlp",
+      "step": 23000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 42989,
+        "frozen_role": 42599,
+        "frozen_family": 55947,
+        "other_f32": 46229
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "olmo",
+      "role": "mlp",
+      "step": 23000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 42700,
+        "frozen_role": 42589,
+        "frozen_family": 55939,
+        "other_f32": 46220
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "attention",
+      "step": 141000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44435,
+        "frozen_role": 44517,
+        "frozen_family": 44807,
+        "other_f32": 58154
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0,
+        "other_f32": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "attention",
+      "step": 141000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 43848,
+        "frozen_role": 44485,
+        "frozen_family": 44773,
+        "other_f32": 58117
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0,
+        "other_f32": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "attention",
+      "step": 141000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 44577,
+        "frozen_role": 44475,
+        "frozen_family": 44763,
+        "other_f32": 58109
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0,
+        "other_f32": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "attention",
+      "step": 142000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44396,
+        "frozen_role": 44485,
+        "frozen_family": 44797,
+        "other_f32": 58122
+      },
+      "misses": {
+        "frozen_role": 3,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "attention",
+      "step": 142000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 43815,
+        "frozen_role": 44450,
+        "frozen_family": 44761,
+        "other_f32": 58091
+      },
+      "misses": {
+        "frozen_role": 3,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "attention",
+      "step": 142000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 44537,
+        "frozen_role": 44442,
+        "frozen_family": 44753,
+        "other_f32": 58082
+      },
+      "misses": {
+        "frozen_role": 3,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "attention",
+      "step": 143000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44441,
+        "frozen_role": 44543,
+        "frozen_family": 44807,
+        "other_f32": 58148
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "attention",
+      "step": 143000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 43861,
+        "frozen_role": 44509,
+        "frozen_family": 44772,
+        "other_f32": 58113
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "attention",
+      "step": 143000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 44603,
+        "frozen_role": 44501,
+        "frozen_family": 44764,
+        "other_f32": 58105
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "embedding",
+      "step": 141000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44158,
+        "frozen_role": 43094,
+        "frozen_family": 43160,
+        "other_f32": 57696
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "embedding",
+      "step": 141000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 43302,
+        "frozen_role": 43060,
+        "frozen_family": 43123,
+        "other_f32": 57661
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "embedding",
+      "step": 141000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 43123,
+        "frozen_role": 43050,
+        "frozen_family": 43115,
+        "other_f32": 57652
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "embedding",
+      "step": 142000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44171,
+        "frozen_role": 43070,
+        "frozen_family": 43140,
+        "other_f32": 57690
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "embedding",
+      "step": 142000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 43302,
+        "frozen_role": 43037,
+        "frozen_family": 43103,
+        "other_f32": 57658
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "embedding",
+      "step": 142000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 43112,
+        "frozen_role": 43028,
+        "frozen_family": 43095,
+        "other_f32": 57647
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "embedding",
+      "step": 143000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44236,
+        "frozen_role": 43114,
+        "frozen_family": 43185,
+        "other_f32": 57707
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "embedding",
+      "step": 143000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 43360,
+        "frozen_role": 43081,
+        "frozen_family": 43151,
+        "other_f32": 57671
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "embedding",
+      "step": 143000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 43149,
+        "frozen_role": 43073,
+        "frozen_family": 43143,
+        "other_f32": 57663
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "mlp",
+      "step": 141000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44434,
+        "frozen_role": 43329,
+        "frozen_family": 43969,
+        "other_f32": 56720
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "mlp",
+      "step": 141000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 43587,
+        "frozen_role": 43293,
+        "frozen_family": 43935,
+        "other_f32": 56686
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "mlp",
+      "step": 141000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 43385,
+        "frozen_role": 43284,
+        "frozen_family": 43925,
+        "other_f32": 56676
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "mlp",
+      "step": 142000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44479,
+        "frozen_role": 43342,
+        "frozen_family": 44009,
+        "other_f32": 56715
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "mlp",
+      "step": 142000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 43610,
+        "frozen_role": 43309,
+        "frozen_family": 43976,
+        "other_f32": 56681
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "mlp",
+      "step": 142000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 43401,
+        "frozen_role": 43300,
+        "frozen_family": 43967,
+        "other_f32": 56673
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "mlp",
+      "step": 143000,
+      "width": 16384,
+      "raw_words": 131072,
+      "blocks": 32,
+      "wire": {
+        "raw": 131104,
+        "dynamic": 44504,
+        "frozen_role": 43366,
+        "frozen_family": 44030,
+        "other_f32": 56733
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "mlp",
+      "step": 143000,
+      "width": 65536,
+      "raw_words": 131072,
+      "blocks": 8,
+      "wire": {
+        "raw": 131080,
+        "dynamic": 43643,
+        "frozen_role": 43330,
+        "frozen_family": 43994,
+        "other_f32": 56697
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "pythia",
+      "role": "mlp",
+      "step": 143000,
+      "width": 262144,
+      "raw_words": 131072,
+      "blocks": 2,
+      "wire": {
+        "raw": 131074,
+        "dynamic": 43422,
+        "frozen_role": 43321,
+        "frozen_family": 43987,
+        "other_f32": 56688
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0,
+        "other_f32": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "attention",
+      "step": 1440000,
+      "width": 16384,
+      "raw_words": 262080,
+      "blocks": 32,
+      "wire": {
+        "raw": 262112,
+        "dynamic": 96965,
+        "frozen_role": 96105,
+        "frozen_family": 102882
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "attention",
+      "step": 1440000,
+      "width": 65536,
+      "raw_words": 262080,
+      "blocks": 8,
+      "wire": {
+        "raw": 262088,
+        "dynamic": 96058,
+        "frozen_role": 96070,
+        "frozen_family": 102847
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "attention",
+      "step": 1440000,
+      "width": 262144,
+      "raw_words": 262080,
+      "blocks": 2,
+      "wire": {
+        "raw": 262082,
+        "dynamic": 95858,
+        "frozen_role": 96061,
+        "frozen_family": 102838
+      },
+      "misses": {
+        "frozen_role": 1,
+        "frozen_family": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "attention",
+      "step": 1680000,
+      "width": 16384,
+      "raw_words": 262080,
+      "blocks": 32,
+      "wire": {
+        "raw": 262112,
+        "dynamic": 97963,
+        "frozen_role": 97054,
+        "frozen_family": 103459
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 2
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "attention",
+      "step": 1680000,
+      "width": 65536,
+      "raw_words": 262080,
+      "blocks": 8,
+      "wire": {
+        "raw": 262088,
+        "dynamic": 97048,
+        "frozen_role": 97021,
+        "frozen_family": 103423
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 2
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "attention",
+      "step": 1680000,
+      "width": 262144,
+      "raw_words": 262080,
+      "blocks": 2,
+      "wire": {
+        "raw": 262082,
+        "dynamic": 96764,
+        "frozen_role": 97013,
+        "frozen_family": 103415
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 2
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "attention",
+      "step": 1920000,
+      "width": 16384,
+      "raw_words": 262080,
+      "blocks": 32,
+      "wire": {
+        "raw": 262112,
+        "dynamic": 99447,
+        "frozen_role": 101792,
+        "frozen_family": 99785
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 2
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "attention",
+      "step": 1920000,
+      "width": 65536,
+      "raw_words": 262080,
+      "blocks": 8,
+      "wire": {
+        "raw": 262088,
+        "dynamic": 98592,
+        "frozen_role": 101756,
+        "frozen_family": 99751
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 2
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "attention",
+      "step": 1920000,
+      "width": 262144,
+      "raw_words": 262080,
+      "blocks": 2,
+      "wire": {
+        "raw": 262082,
+        "dynamic": 98648,
+        "frozen_role": 101748,
+        "frozen_family": 99744
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 2
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "embedding",
+      "step": 1440000,
+      "width": 16384,
+      "raw_words": 262080,
+      "blocks": 32,
+      "wire": {
+        "raw": 262112,
+        "dynamic": 87568,
+        "frozen_role": 86334,
+        "frozen_family": 86051
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "embedding",
+      "step": 1440000,
+      "width": 65536,
+      "raw_words": 262080,
+      "blocks": 8,
+      "wire": {
+        "raw": 262088,
+        "dynamic": 86431,
+        "frozen_role": 86298,
+        "frozen_family": 86018
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "embedding",
+      "step": 1440000,
+      "width": 262144,
+      "raw_words": 262080,
+      "blocks": 2,
+      "wire": {
+        "raw": 262082,
+        "dynamic": 86108,
+        "frozen_role": 86289,
+        "frozen_family": 86009
+      },
+      "misses": {
+        "frozen_role": 0,
+        "frozen_family": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "embedding",
+      "step": 1680000,
+      "width": 16384,
+      "raw_words": 262080,
+      "blocks": 32,
+      "wire": {
+        "raw": 262112,
+        "dynamic": 87545,
+        "frozen_role": 85966,
+        "frozen_family": 87079
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 2
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "embedding",
+      "step": 1680000,
+      "width": 65536,
+      "raw_words": 262080,
+      "blocks": 8,
+      "wire": {
+        "raw": 262088,
+        "dynamic": 86375,
+        "frozen_role": 85932,
+        "frozen_family": 87044
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 2
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "embedding",
+      "step": 1680000,
+      "width": 262144,
+      "raw_words": 262080,
+      "blocks": 2,
+      "wire": {
+        "raw": 262082,
+        "dynamic": 86032,
+        "frozen_role": 85923,
+        "frozen_family": 87036
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 2
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "embedding",
+      "step": 1920000,
+      "width": 16384,
+      "raw_words": 262080,
+      "blocks": 32,
+      "wire": {
+        "raw": 262112,
+        "dynamic": 88748,
+        "frozen_role": 94776,
+        "frozen_family": 98113
+      },
+      "misses": {
+        "frozen_role": 5,
+        "frozen_family": 3
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "embedding",
+      "step": 1920000,
+      "width": 65536,
+      "raw_words": 262080,
+      "blocks": 8,
+      "wire": {
+        "raw": 262088,
+        "dynamic": 87637,
+        "frozen_role": 94744,
+        "frozen_family": 98079
+      },
+      "misses": {
+        "frozen_role": 5,
+        "frozen_family": 3
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "embedding",
+      "step": 1920000,
+      "width": 262144,
+      "raw_words": 262080,
+      "blocks": 2,
+      "wire": {
+        "raw": 262082,
+        "dynamic": 87298,
+        "frozen_role": 94736,
+        "frozen_family": 98071
+      },
+      "misses": {
+        "frozen_role": 5,
+        "frozen_family": 3
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "mlp",
+      "step": 1440000,
+      "width": 16384,
+      "raw_words": 261120,
+      "blocks": 32,
+      "wire": {
+        "raw": 261152,
+        "dynamic": 86828,
+        "frozen_role": 85601,
+        "frozen_family": 85631
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "mlp",
+      "step": 1440000,
+      "width": 65536,
+      "raw_words": 261120,
+      "blocks": 8,
+      "wire": {
+        "raw": 261128,
+        "dynamic": 85871,
+        "frozen_role": 85566,
+        "frozen_family": 85598
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "mlp",
+      "step": 1440000,
+      "width": 262144,
+      "raw_words": 261120,
+      "blocks": 2,
+      "wire": {
+        "raw": 261122,
+        "dynamic": 85642,
+        "frozen_role": 85558,
+        "frozen_family": 85589
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 0
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "mlp",
+      "step": 1680000,
+      "width": 16384,
+      "raw_words": 261120,
+      "blocks": 32,
+      "wire": {
+        "raw": 261152,
+        "dynamic": 86708,
+        "frozen_role": 86394,
+        "frozen_family": 85220
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "mlp",
+      "step": 1680000,
+      "width": 65536,
+      "raw_words": 261120,
+      "blocks": 8,
+      "wire": {
+        "raw": 261128,
+        "dynamic": 85597,
+        "frozen_role": 86358,
+        "frozen_family": 85185
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "mlp",
+      "step": 1680000,
+      "width": 262144,
+      "raw_words": 261120,
+      "blocks": 2,
+      "wire": {
+        "raw": 261122,
+        "dynamic": 85268,
+        "frozen_role": 86350,
+        "frozen_family": 85175
+      },
+      "misses": {
+        "frozen_role": 2,
+        "frozen_family": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "mlp",
+      "step": 1920000,
+      "width": 16384,
+      "raw_words": 261120,
+      "blocks": 32,
+      "wire": {
+        "raw": 261152,
+        "dynamic": 86262,
+        "frozen_role": 97030,
+        "frozen_family": 89465
+      },
+      "misses": {
+        "frozen_role": 4,
+        "frozen_family": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "mlp",
+      "step": 1920000,
+      "width": 65536,
+      "raw_words": 261120,
+      "blocks": 8,
+      "wire": {
+        "raw": 261128,
+        "dynamic": 85218,
+        "frozen_role": 96995,
+        "frozen_family": 89430
+      },
+      "misses": {
+        "frozen_role": 4,
+        "frozen_family": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    },
+    {
+      "family": "smol",
+      "role": "mlp",
+      "step": 1920000,
+      "width": 262144,
+      "raw_words": 261120,
+      "blocks": 2,
+      "wire": {
+        "raw": 261122,
+        "dynamic": 84909,
+        "frozen_role": 96986,
+        "frozen_family": 89422
+      },
+      "misses": {
+        "frozen_role": 4,
+        "frozen_family": 1
+      },
+      "fallbacks": {
+        "dynamic": 0,
+        "frozen_role": 0,
+        "frozen_family": 0
+      }
+    }
+  ]
+}
