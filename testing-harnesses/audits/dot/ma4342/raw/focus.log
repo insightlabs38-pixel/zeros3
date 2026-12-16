@@ -1,0 +1,32 @@
+=== RUN   TestMA4342DirWalkLexicalExactness
+=== RUN   TestMA4342DirWalkLexicalExactness/dot
+=== NAME  TestMA4342DirWalkLexicalExactness
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=0 arm=0 cpu_ns=10373000 wall_ns=9271074 alloc=2342144
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=0 arm=1 cpu_ns=8485000 wall_ns=7709125 alloc=2333960
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=0 arm=2 cpu_ns=6365000 wall_ns=5925684 alloc=2333928
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=0 arm=3 cpu_ns=7507000 wall_ns=6925052 alloc=2333928
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=1 arm=1 cpu_ns=7435000 wall_ns=7393029 alloc=2333928
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=1 arm=2 cpu_ns=5511000 wall_ns=5409735 alloc=2341880
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=1 arm=3 cpu_ns=6692000 wall_ns=6176753 alloc=2333944
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=1 arm=0 cpu_ns=10688000 wall_ns=10125453 alloc=2333928
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=2 arm=2 cpu_ns=7388000 wall_ns=6838992 alloc=2334040
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=2 arm=3 cpu_ns=6239000 wall_ns=6205617 alloc=2333664
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=2 arm=0 cpu_ns=9689000 wall_ns=9274673 alloc=2342152
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=2 arm=1 cpu_ns=10192000 wall_ns=9535248 alloc=2342144
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=3 arm=3 cpu_ns=29516000 wall_ns=28622020 alloc=2333928
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=3 arm=0 cpu_ns=16915000 wall_ns=15941727 alloc=2342144
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=3 arm=1 cpu_ns=36882000 wall_ns=37736752 alloc=2333928
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=3 arm=2 cpu_ns=10575000 wall_ns=10135644 alloc=2333664
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=4 arm=0 cpu_ns=10173000 wall_ns=9600440 alloc=2334040
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=4 arm=1 cpu_ns=9656000 wall_ns=9037676 alloc=2342144
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=4 arm=2 cpu_ns=9435000 wall_ns=8402117 alloc=2334216
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=4 arm=3 cpu_ns=8955000 wall_ns=7760639 alloc=2333944
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=5 arm=1 cpu_ns=12445000 wall_ns=11316610 alloc=2333928
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=5 arm=2 cpu_ns=6672000 wall_ns=6633302 alloc=2333664
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=5 arm=3 cpu_ns=6606000 wall_ns=6048259 alloc=2333928
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=5 arm=0 cpu_ns=9489000 wall_ns=8973424 alloc=2333928
+    zeros3_ma4342_dir_test.go:95: MA4342 exact paths symlinks special files and errors
+--- PASS: TestMA4342DirWalkLexicalExactness (0.34s)
+    --- PASS: TestMA4342DirWalkLexicalExactness/dot (0.01s)
+PASS
+ok  	zeros3	0.345s

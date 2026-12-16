@@ -1,0 +1,12 @@
+=== RUN   TestMA4342DirWalkLexicalExactness
+=== RUN   TestMA4342DirWalkLexicalExactness/dot
+=== NAME  TestMA4342DirWalkLexicalExactness
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=0 arm=0 cpu_ns=120669000 wall_ns=117243621 alloc=6090192
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=0 arm=1 cpu_ns=95955000 wall_ns=93502015 alloc=6016360
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=0 arm=2 cpu_ns=53280000 wall_ns=51064155 alloc=6114952
+    zeros3_ma4342_dir_test.go:92: MA4342 discovery round=0 arm=3 cpu_ns=58490000 wall_ns=55811450 alloc=6081976
+    zeros3_ma4342_dir_test.go:95: MA4342 exact paths symlinks special files and errors
+--- PASS: TestMA4342DirWalkLexicalExactness (0.89s)
+    --- PASS: TestMA4342DirWalkLexicalExactness/dot (0.04s)
+PASS
+ok  	zeros3	1.956s
