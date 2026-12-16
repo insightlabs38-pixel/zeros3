@@ -1,0 +1,119 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145,8 +145,8 @@
+ //   124008    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+ //   125300    Windowed and estimated similarity deltas (extracted dcore)
+ //   127559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135733    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   142005    CLI dispatch, HTTP server/startup, and main
++//   135686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141958    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d6d626984b2070ecd5a02e9dc1bff87385edea363963d24dab26ea87c6f0a835"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 
+@@ -130499,9 +130499,7 @@
+ 
+ // ReadRange returns file bytes [off, off+n) decoding only the covering windows (each verified).
+ func (o *ncNumcoreObject) ReadRange(ctx context.Context, off, n int64, rv ncNumcoreResolver, opt ncNumcoreDecOpts) ([]byte, ncNumcoreDecStats, error) {
+-	return o.readRangeSession(ctx, off, n, ncNumcore_newSession(rv, opt.CacheBytes), opt.Workers)
+-}
+-func (o *ncNumcoreObject) readRangeSession(ctx context.Context, off, n int64, s *ncNumcore_session, workers int) ([]byte, ncNumcoreDecStats, error) {
++	s := ncNumcore_newSession(rv, opt.CacheBytes)
+ 	if off < 0 || n < 0 || n > o.FileLen-off {
+ 		return nil, s.stats(o), ncNumcoreErrRange7
+ 	}
+@@ -130586,7 +130584,7 @@
+ 	// Windows are independent and authenticated one by one; each writes its own span of out, so they
+ 	// decode concurrently (bounded by opt.Workers and the process-wide token pool) and the result is
+ 	// the same bytes in the same order as the serial loop.
+-	if err := ncNumcore_runJobs(ctx, jobs, workers); err != nil {
++	if err := ncNumcore_runJobs(ctx, jobs, opt.Workers); err != nil {
+ 		return nil, s.stats(o), err
+ 	}
+ 	return out, s.stats(o), nil
+@@ -135095,8 +135093,6 @@
+ 	buf         []byte
+ 	boff        int64
+ 	directRange bool
+-	carryAt     int64
+-	carry       ncNumcore_winEnt
+ }
+ 
+ func (c *authCtx) newZN7(rec *authRecord, blob *pieceSeq, depth int) (authBody, error) {
+@@ -135156,7 +135152,7 @@
+ 	// Sequential reads retain the larger prefetch to amortize reconstruction.
+ 	if b.directRange && off >= 0 && off < b.rec.Size && len(p) > 0 {
+ 		n := min(int64(len(p)), b.rec.Size-off)
+-		data, _, err := b.readRangeVerified(off, n)
++		data, _, err := b.obj.ReadRange(context.Background(), off, n, b.res, b.opt)
+ 		if err != nil {
+ 			return 0, fmt.Errorf("%w: %v", errAuthMismatch, err)
+ 		}
+@@ -135170,7 +135166,7 @@
+ 	for n < len(p) && off < b.rec.Size {
+ 		if b.boff < 0 || off < b.boff || off >= b.boff+int64(len(b.buf)) {
+ 			lo := off / authZN7ReadChunk * authZN7ReadChunk
+-			data, _, err := b.readRangeVerified(lo, min(int64(authZN7ReadChunk), b.rec.Size-lo))
++			data, _, err := b.obj.ReadRange(context.Background(), lo, min(int64(authZN7ReadChunk), b.rec.Size-lo), b.res, b.opt)
+ 			if err != nil {
+ 				b.boff = -1
+ 				return n, fmt.Errorf("%w: %v", errAuthMismatch, err)
+@@ -135187,49 +135183,6 @@
+ 	return n, nil
+ }
+ 
+-// Caller holds the body mutex. The carry is one verified target window,
+-// scoped to the adjacent internal read of this authority body only.
+-func (b *authZN7Body) readRangeVerified(off, n int64) ([]byte, ncNumcoreDecStats, error) {
+-	prev, at := b.carry, b.carryAt
+-	b.carry, b.carryAt = ncNumcore_winEnt{}, 0
+-	moved := at == off && len(prev.data) > 0
+-	if n < 256<<10 && !moved {
+-		return b.obj.ReadRange(context.Background(), off, n, b.res, b.opt)
+-	}
+-	s := ncNumcore_newSession(b.res, b.opt.CacheBytes)
+-	if moved && int64(len(prev.data)) <= s.cache.max {
+-		// This session is exclusively owned until readRangeSession starts its jobs.
+-		s.cache.m[prev.key] = s.cache.ll.PushFront(&ncNumcore_winEnt{prev.key, prev.data})
+-		s.cache.used = int64(len(prev.data))
+-	}
+-	data, st, err := b.obj.readRangeSession(context.Background(), off, n, s, b.opt.Workers)
+-	if err != nil || n < 256<<10 {
+-		return data, st, err
+-	}
+-	end := off + n
+-	if end >= b.obj.FileLen {
+-		return data, st, nil
+-	}
+-	ti := sort.Search(len(b.obj.T), func(i int) bool { return b.obj.T[i].Off+b.obj.T[i].Len > end })
+-	if ti == len(b.obj.T) {
+-		return data, st, nil
+-	}
+-	t := &b.obj.T[ti]
+-	delta, w := end-t.Off, t.Win*int64(t.unit())
+-	if delta <= 0 || w <= 0 || delta%w == 0 || delta/w >= int64(len(t.W)) {
+-		return data, st, nil
+-	}
+-	key := ncNumcore_winKey{b.obj.FileSHA, ti, delta / w}
+-	// readRangeSession joins all decoder jobs before exposing cached output.
+-	if e := s.cache.m[key]; e != nil {
+-		d := e.Value.(*ncNumcore_winEnt).data
+-		if len(d) > 0 && len(d) <= 256<<10 {
+-			b.carry, b.carryAt = ncNumcore_winEnt{key, d}, end
+-		}
+-	}
+-	return data, st, nil
+-}
+-
+ // ---- planning and encoding ------------------------------------------------------
+ 
+ type authZN7Info struct {
