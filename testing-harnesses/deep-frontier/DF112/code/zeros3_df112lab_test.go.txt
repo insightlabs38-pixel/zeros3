@@ -100,6 +100,9 @@ func f38Policy(name string) OptimizePolicy {
 		strong()
 	case "repo": // F38 counterfactual: default with delta options withheld (what the structured reps cost when used)
 		p.AllowDelta = false
+	case "repohard": // DF112 recovery: scoped forced rep (deltas withheld) with hard codecs (LZ4 SST blocks)
+		p.AllowDelta = false
+		p.HardCodecs = true
 	case "deltao": // F38 counterfactual: default with structured reps withheld
 		p.AllowRep = false
 	case "noread": // F38 counterfactual: default with the archive profile (read weights 0), default order/depth
@@ -778,6 +781,7 @@ func TestDF112Opts(t *testing.T) {
 		mustOK(t, err)
 	}
 	pol := f38Policy(os.Getenv("F38_POLICY")).norm()
+	s.rep.hardCodecs.Store(pol.HardCodecs) // as Optimize sets it for its passes
 	t0 := time.Now()
 	g, err := s.rgBuild(t.Context(), pol)
 	mustOK(t, err)
