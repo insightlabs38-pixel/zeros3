@@ -20,11 +20,16 @@ are in the audit folder on audit/dot, not in the upstream engine.
 | CLR token lookup and row-array copies | [MA4052](ma4052/RESULTS.md), 1.06M → 0.80M allocation calls; [MA4048](ma4048/RESULTS.md), 266 → 236 MB allocated with ownership | [Token patch](ma4066/README.md) qualified independently; [ownership patch](ma4080/README.md) qualified separately; no elapsed win claimed |
 | Small DEX reader window | [MA4046](ma4046/RESULTS.md), about 1.61 → 0.58 MB allocated on small DEX replay, same ReaderAt operations | [MA4060](ma4060/README.md) independently qualified clean patch; CLR unchanged |
 | Delta frame construction | [MA4054](ma4054/RESULTS.md), 1.010 → 0.904 GB allocated for one tensor dry run, mixed holdout flat | [MA4092](ma4092/README.md) clean final-envelope and lane sizing qualifies independently; do not infer mixed wall latency |
-| Actual checkpoint trajectories | [LR970](lr970/RESULTS.md), 27 public slices and exact coded bytes | Exponent grouping erased at 4 KiB; cold modeled anchors defeat the warm saving; [native control](ma4076/PLAN.md) pending |
+| Actual checkpoint trajectories | [LR970](lr970/RESULTS.md), 27 public slices and exact coded bytes | Exponent grouping erased at 4 KiB; cold modeled anchors defeat the warm saving; [Small physical expansion](ma4104/RESULTS.md) survives archive/joint pricing; [larger eligible ZN7](ma4106/RESULTS.md) saves 23.0% / 13.1% on Pythia / OLMo, Smol stays CDC |
 
 | Model encode/decode scratch | [Writer](ma4086/RESULTS.md) and [range](ma4088/RESULTS.md) save allocations in exact direct tests, same source geometry | Independent [signed writer](ma4114/PLAN.md) and [signed range](ma4116/PLAN.md) qualifiers staged; no additive or resident-memory claim |
 | Preferred model base depth | [MA4090](ma4090/RESULTS.md) cuts retained ext4 blocks 17–22% after retirement in three true-slice families | [Larger interleaved retirement](ma4118/PLAN.md) separates shallow preference from a hard cap; no global-default claim |
-| Structured recipe range preparation | [MA4110](ma4110/PLAN.md) isolates duplicate Parquet/SST parsing and buffer growth on seven verified fixtures | Read-only baseline investigation, not a wire or index change |
+| Structured recipe range preparation | [MA4110](ma4110/RESULTS.md) matched five native fixtures, two clean fallbacks and exact work; less allocation, mixed timing | [Small SST Zstd reserves](ma4140/PLAN.md) and [footer-only Parquet state](ma4142/PLAN.md) are independent, not defaults |
+
+| Real CLR layout append | [Clean MA4108](ma4108/README.md) independently qualifies prior 14.68 MB allocation reduction with both builds/race | No sharing of offsets in real compiler; [content duplicate screen](ma4138/PLAN.md) has three new holdouts |
+| Large signed model ranges | [MA4098](ma4098/RESULTS.md) 16 KiB cuts scatter, wide OLMo regresses; [MA4096](ma4096/RESULTS.md) no same-request repeats | [Physical record width](ma4122/PLAN.md) and [larger ZN7 signed demand](ma4136/PLAN.md) are separate |
+| Reusable exponent tables | [LR976](lr976/README.md) F32 transfer loses 30–95% relative to independent exponent coding; [complete frame screen](lr978/README.md) retains independent split | [Native codec prototype](ma4132/PLAN.md) includes DF110's entropy retry and per-frame proof overhead; no new format |
+| Compression debt | [LR980](lr980/README.md) byte-time sensitivity, not measured future savings | [Digest trace](ma4130/PLAN.md) and [explicit recompression and current-price control](ma4134/PLAN.md) test the missing physical realization |
 
 Each patch applies to its named pristine owner. Do not stack
 producer stamps. Read the paired controls, patch inverse and
