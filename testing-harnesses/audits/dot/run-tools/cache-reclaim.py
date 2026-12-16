@@ -21,7 +21,15 @@ free=shutil.disk_usage(root).free
 # Native stages are serialized. Near exhaustion, release older, rebuildable
 # compiler objects before a fresh compile grows its temporary directory.
 # Phase receipts, source, fixtures and binaries are outside this cache.
-age=min(a.age_hours,.38) if free<(1500<<20) else a.age_hours
+# A heavily used 20 GiB audit volume may not have enough 23-minute-old
+# objects to free the next build's working space. Prefer rebuilding past
+# cacheable objects to dropping any fixture or receipt. The caller still
+# holds the same native lock and every candidate passes its age/inode test.
+age=a.age_hours
+if free<(1500<<20):
+    age=min(age,.38)
+if free<(1024<<20):
+    age=min(age,.25)
 if free<a.min_free:
     cand=[]
     for sub in root.iterdir():

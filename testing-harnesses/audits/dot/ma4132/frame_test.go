@@ -236,14 +236,21 @@ func ma4132Write(t *testing.T, path string, sections [][]byte, w, window int, ar
 	return st.Size(), st.Sys().(*syscall.Stat_t).Blocks * 512, len(index)
 }
 
-func ma4132Open(t *testing.T, f *os.File, tableN, total int) []ma4132Block {
+func ma4132Open(t *testing.T, f *os.File, total int) ([]ma4132Block, int) {
 	t.Helper()
-	tab := make([]byte, tableN)
-	if _, e := f.ReadAt(tab, 0); e != nil {
+	var h [8]byte
+	if _, e := f.ReadAt(h[:], 0); e != nil {
 		t.Fatal(e)
 	}
-	if string(tab[:4]) != "PX01" || int(binary.LittleEndian.Uint32(tab[4:8])) != (len(tab)-8)/48 {
+	count := int(binary.LittleEndian.Uint32(h[4:]))
+	if string(h[:4]) != "PX01" || count < 1 || count > 4096 {
 		t.Fatal("bad table")
+	}
+	tableN := 8 + 48*count
+	tab := make([]byte, tableN)
+	copy(tab, h[:])
+	if _, e := f.ReadAt(tab[8:], 8); e != nil {
+		t.Fatal(e)
 	}
 	st, e := f.Stat()
 	if e != nil {
@@ -266,7 +273,7 @@ func ma4132Open(t *testing.T, f *os.File, tableN, total int) []ma4132Block {
 	if off != total || end != st.Size() {
 		t.Fatal("index coverage differs")
 	}
-	return blocks
+	return blocks, tableN
 }
 
 func ma4132Read(t *testing.T, f *os.File, b []ma4132Block, w, lo, n int) ([]byte, int) {
@@ -350,7 +357,10 @@ func TestMA4132RealFrames(t *testing.T) {
 					if e != nil {
 						t.Fatal(e)
 					}
-					b := ma4132Open(t, f, index, len(oracle))
+					b, actualIndex := ma4132Open(t, f, len(oracle))
+					if actualIndex != index {
+						t.Fatal("reopened index size differs")
+					}
 					total := map[string]int{}
 					for i := 0; i < 24; i++ {
 						for _, n := range []int{4096, 128 << 10, 512 << 10} {
