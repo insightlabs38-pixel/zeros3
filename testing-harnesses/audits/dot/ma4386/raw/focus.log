@@ -1,0 +1,9 @@
+=== RUN   TestMA4386NativeReuse
+    shape_test.go:52: accounting empty=false arm=0 allocated=241056
+    shape_test.go:52: accounting empty=false arm=1 allocated=120528
+    shape_test.go:52: accounting empty=true arm=0 allocated=0
+    shape_test.go:52: accounting empty=true arm=1 allocated=0
+    shape_test.go:97: MA4386 signed cold and all-present accounting matched
+--- PASS: TestMA4386NativeReuse (0.14s)
+PASS
+ok  	command-line-arguments	0.147s

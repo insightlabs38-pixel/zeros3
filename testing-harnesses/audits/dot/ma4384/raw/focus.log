@@ -1,0 +1,13 @@
+=== RUN   TestMA4384RealOneShot
+    shape_test.go:90: MA4384 one-shot off=31 arm=0 alloc=415776 calls=12
+    shape_test.go:90: MA4384 one-shot off=31 arm=1 alloc=210432 calls=12
+    shape_test.go:90: MA4384 one-shot off=262181 arm=0 alloc=415776 calls=12
+    shape_test.go:90: MA4384 one-shot off=262181 arm=1 alloc=210432 calls=12
+    shape_test.go:90: MA4384 one-shot off=22446157 arm=0 alloc=415776 calls=12
+    shape_test.go:90: MA4384 one-shot off=22446157 arm=1 alloc=210432 calls=12
+    shape_test.go:90: MA4384 one-shot off=44891648 arm=0 alloc=346656 calls=12
+    shape_test.go:90: MA4384 one-shot off=44891648 arm=1 alloc=141312 calls=12
+    shape_test.go:93: MA4384 exact signed top-level SQLite one-shot path and wide fallback
+--- PASS: TestMA4384RealOneShot (0.74s)
+PASS
+ok  	command-line-arguments	0.755s

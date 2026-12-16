@@ -1,0 +1,118 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129,24 +129,24 @@
+ //    65729    Remote replication (`zeros3 replicate`)
+ //    67099    Peer-assisted corruption repair (`zeros3 repair`)
+ //    67801    Namespace (prefix/bucket) replication
+-//    70377    Copy-on-write namespace fork (`zeros3 fork`)
+-//    70585    Snapshots and restore
+-//    72858    Structural diff and inspect (introspection)
+-//    75509    Portable snapshot bundles (`zeros3 bundle`)
+-//    77331    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    78211    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    97780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110171    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   120513    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   121745    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   123197    Verified decoded-window cache (B9)
+-//   125483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   126839    Windowed and estimated similarity deltas (extracted dcore)
+-//   129098    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   137225    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   143497    CLI dispatch, HTTP server/startup, and main
++//    70390    Copy-on-write namespace fork (`zeros3 fork`)
++//    70598    Snapshots and restore
++//    72871    Structural diff and inspect (introspection)
++//    75522    Portable snapshot bundles (`zeros3 bundle`)
++//    77344    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    78224    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    97793    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110184    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118084    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119170    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   120526    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   121758    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123210    Verified decoded-window cache (B9)
++//   125496    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   126852    Windowed and estimated similarity deltas (extracted dcore)
++//   129111    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   137238    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   143510    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -70279,7 +70279,7 @@
+ 		if err != nil {
+ 			return delivered, err
+ 		}
+-		credited := make(map[string]bool)
++		owners := make(map[string]int)
+ 		for i, reply := range replies {
+ 			if reply.Status != http.StatusOK {
+ 				markFailure(w.commitIndex[i], fmt.Errorf("commit status %d: %s", reply.Status, reply.Body))
+@@ -70298,20 +70298,7 @@
+ 			result.Stats.Unchanged += btoi(committed.Unchanged)
+ 			// A chunk is credited to the first committed object that carried it; later objects reuse it,
+ 			// as the per-object path counts them (their negotiation would find it delivered) (DF99).
+-			mine := make(map[string]bool)
+-			for _, chunk := range request.Chunks {
+-				result.Stats.TotalChunks++
+-				if missing[chunk.SHA256] && (!credited[chunk.SHA256] || mine[chunk.SHA256]) {
+-					result.Stats.MissingChunkOccur++
+-					if !credited[chunk.SHA256] {
+-						credited[chunk.SHA256], mine[chunk.SHA256] = true, true
+-						result.Stats.UniqueChunksUploaded++
+-						result.Stats.UploadedBytes += chunk.Length
+-					}
+-				} else {
+-					result.Stats.ChunksReused++
+-				}
+-			}
++			creditNativeReplicaChunks(owners, i+1, missing, request.Chunks, &result.Stats)
+ 		}
+ 	}
+ 	for _, desc := range w.skipped {
+@@ -70327,6 +70314,32 @@
+ 	return delivered, nil
+ }
+ 
++func creditNativeReplicaChunks(owners map[string]int, ord int, missing map[string]bool, chunks []syncChunkDescriptor, stats *syncStats) {
++	if len(missing) == 0 {
++		stats.TotalChunks += len(chunks)
++		stats.ChunksReused += len(chunks)
++		return
++	}
++	for _, chunk := range chunks {
++		stats.TotalChunks++
++		if !missing[chunk.SHA256] {
++			stats.ChunksReused++
++			continue
++		}
++		who := owners[chunk.SHA256]
++		if who == 0 {
++			owners[chunk.SHA256] = ord
++			stats.UniqueChunksUploaded++
++			stats.UploadedBytes += chunk.Length
++		}
++		if who == 0 || who == ord {
++			stats.MissingChunkOccur++
++		} else {
++			stats.ChunksReused++
++		}
++	}
++}
++
+ // printNsReplicateSummary is namespace replication's judge-friendly
+ // report (M8C-G/M8C-E): object counts and aggregate stats up front, a
+ // bounded FAILED block (one two-line entry per failed object) only when
+@@ -116355,7 +116368,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
++const rgProducerSource = "5327567718f5d4a3fd96340308475cadd326f047244028cc5f8bee5ae100846c"
+ 
+ // END rgProducerSource
+ 
