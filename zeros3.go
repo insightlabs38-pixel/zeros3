@@ -82212,7 +82212,7 @@ type repBuilder struct {
 	written      map[[32]byte]struct{}
 	budget       repBudget
 	depth        int  // analysis nesting; default 3, decode hard limit remains 4
-	seek         bool // a top-level gzip or zstd container records a seek index (authority representations)
+	seek         bool // gzip and zstd containers record a seek index at any depth (authority representations; DF114)
 	zstdExplicit bool // projection research can admit an explicit seekable decision stream
 	src          *storeRepSource
 	env          *repEnv
@@ -82870,7 +82870,7 @@ func (b *repBuilder) encodeGzip(src io.ReaderAt, size int64) (*repObject, error)
 	out.Recipe = append(out.Recipe, header...)
 	out.Recipe = append(out.Recipe, trailer[:]...)
 	out.Recipe = binary.AppendUvarint(out.Recipe, uint64(len(members)))
-	if b.seek && b.depth == 1 {
+	if b.seek { // DF114 (F39): nested containers too, so a range composed through a parent can seek here
 		deltas := make([]uint64, 0, stats.Units)
 		for ix := stats.RangeIndexData; len(ix) > 0; {
 			v, k := binary.Uvarint(ix)
@@ -83148,7 +83148,7 @@ func (b *repBuilder) encodeZstd(src io.ReaderAt, size int64) (*repObject, error)
 	} else {
 		out.Members = append(out.Members, repMember{Role: repDerived, SHA: plainSHA, Size: sink.n, Child: child})
 	}
-	if b.seek && b.depth == 1 {
+	if b.seek { // DF114: nested frames too (composed ranges), as gzip
 		sizes, err := zsBlockSizes(src, size, result.Skeleton)
 		if err != nil {
 			return nil, err
@@ -84898,8 +84898,13 @@ func concatReadRange(c *repCall, off, n int64, w io.Writer) error {
 	return nil
 }
 
-// concatTreeRangeReader plans only the overlapping branches of an authenticated
-// unframed concat tree. Other derived members retain the ordinary fallback.
+// concatTreeRangeReader serves a range of a concat over the members it overlaps only (DF114; DF12's unframed
+// tree descent generalized with F39's composed child ranges). It descends through nested concats into one flat
+// list of spans and composes every other derived child through that child's own range reader (gzip/zstd seek,
+// ZIP, splice, structured, executable, model), writing frame prefixes and zero padding directly. Every level and
+// every child reader charges the call's one decode-work budget; nothing outside the range is loaded or decoded.
+// Planning loads only the overlapped branches, so a missing or invalid one fails here; it returns nil (the
+// caller's whole reconstruction) when an overlapped child has no range reader.
 func concatTreeRangeReader(c *repCall, off, n int64) (func(io.Writer) error, error) {
 	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
 		return nil, errRepMismatch
@@ -84907,18 +84912,13 @@ func concatTreeRangeReader(c *repCall, off, n int64) (func(io.Writer) error, err
 	if n == 0 {
 		return func(io.Writer) error { return nil }, nil
 	}
-	type leaf struct {
-		member *repMember
-		start  int64
-		end    int64
+	work := c.decodeWork()
+	var steps []func(io.Writer) error
+	bytesOf := func(b []byte) func(io.Writer) error {
+		return func(w io.Writer) error { _, err := w.Write(b); return err }
 	}
-	var leaves []leaf
-	work := newRepDecodeWork(n)
-	var collect func(*repObject, int, [][32]byte, int64, int64) (bool, error)
+	var collect func(rep *repObject, depth int, path [][32]byte, start, end int64) (bool, error)
 	collect = func(rep *repObject, depth int, path [][32]byte, start, end int64) (bool, error) {
-		if rep.Kind != repKindConcat {
-			return false, nil
-		}
 		if err := work.enterMetadata(rep); err != nil {
 			return false, err
 		}
@@ -84928,39 +84928,76 @@ func concatTreeRangeReader(c *repCall, off, n int64) (func(io.Writer) error, err
 				break
 			}
 			m := &rep.Members[i]
+			if m.Size < 0 || m.Size > rep.Size-pos {
+				return false, errRepMismatch
+			}
 			next := pos + m.Size
-			if next > start && pos < next {
-				if err := work.step(1); err != nil {
+			if next <= start {
+				pos = next
+				continue
+			}
+			if err := work.step(1); err != nil {
+				return false, err
+			}
+			lo, hi := max(start-pos, 0), min(end-pos, m.Size)
+			switch m.Role {
+			case repStored:
+				load := hi - lo
+				if m.Size <= repDirectMax {
+					load = m.Size
+				}
+				if err := work.reserveBytes(load); err != nil {
 					return false, err
 				}
-				lo, hi := max(start-pos, 0), min(end-pos, m.Size)
-				switch m.Role {
-				case repStored:
-					load := hi - lo
-					if m.Size <= repDirectMax {
-						load = m.Size
+				steps = append(steps, func(w io.Writer) error {
+					if m.Size > repDirectMax {
+						return concatLargeRange(c, m, 0, lo, hi, w)
 					}
-					if err := work.reserveBytes(load); err != nil {
-						return false, err
-					}
-					leaves = append(leaves, leaf{m, lo, hi})
-				case repDerived:
-					if len(m.Frame.Prefix) != 0 || m.Frame.Zeros != 0 {
-						return false, nil
-					}
-					child, err := c.env.load(m.Child, depth+1, path)
+					b, err := c.getExact(m.SHA, m.Size)
 					if err != nil {
-						return false, err
+						return err
 					}
-					if child.Size != m.Size {
-						return false, errRepMismatch
+					if wrote, err := w.Write(b[lo:hi]); err != nil {
+						return err
+					} else if int64(wrote) != hi-lo {
+						return io.ErrShortWrite
 					}
-					if ok, err := collect(child, depth+1, append(path, m.Child), lo, hi); !ok || err != nil {
-						return ok, err
-					}
-				default:
-					return false, nil
+					return nil
+				})
+			case repDerived:
+				child, err := c.env.load(m.Child, depth+1, path)
+				if err != nil {
+					return false, err
 				}
+				pre, zeros := int64(len(m.Frame.Prefix)), int64(m.Frame.Zeros)
+				if child.Size < 0 || pre+child.Size+zeros != m.Size {
+					return false, errRepMismatch
+				}
+				if a, b := lo, min(hi, pre); a < b {
+					steps = append(steps, bytesOf(m.Frame.Prefix[a:b]))
+				}
+				if a, b := max(lo, pre)-pre, min(hi, pre+child.Size)-pre; a < b {
+					cpath := append(append(make([][32]byte, 0, len(path)+1), path...), m.Child)
+					if child.Kind == repKindConcat {
+						if ok, err := collect(child, depth+1, cpath, a, b); !ok || err != nil {
+							return ok, err
+						}
+					} else {
+						cc := c.env.call(m.Child, child, depth+1, path, nil)
+						cc.work = work
+						produce, err := repRangeReader(cc, a, b-a)
+						if err != nil || produce == nil {
+							return false, err
+						}
+						steps = append(steps, produce)
+					}
+				}
+				if a, b := max(lo, pre+child.Size), hi; a < b {
+					z := b - a
+					steps = append(steps, func(w io.Writer) error { return repWriteZeros(w, z) })
+				}
+			default:
+				return false, nil
 			}
 			pos = next
 		}
@@ -84970,25 +85007,26 @@ func concatTreeRangeReader(c *repCall, off, n int64) (func(io.Writer) error, err
 		return nil, err
 	}
 	return func(w io.Writer) error {
-		for _, span := range leaves {
-			if span.member.Size > repDirectMax {
-				if err := concatLargeRange(c, span.member, 0, span.start, span.end, w); err != nil {
-					return err
-				}
-				continue
-			}
-			b, err := c.getExact(span.member.SHA, span.member.Size)
-			if err != nil {
+		for _, f := range steps {
+			if err := f(w); err != nil {
 				return err
-			}
-			if wrote, err := w.Write(b[span.start:span.end]); err != nil {
-				return err
-			} else if int64(wrote) != span.end-span.start {
-				return io.ErrShortWrite
 			}
 		}
 		return nil
 	}, nil
+}
+
+// repWriteZeros writes n zero bytes (a member's frame padding).
+func repWriteZeros(w io.Writer, n int64) error {
+	zero := make([]byte, min(n, 64<<10))
+	for n > 0 {
+		k := min(n, int64(len(zero)))
+		if _, err := w.Write(zero[:k]); err != nil {
+			return err
+		}
+		n -= k
+	}
+	return nil
 }
 
 // concatLargeRange serves part of a virtual member by reading only the bytes
@@ -94183,9 +94221,7 @@ func repRangeReader(c *repCall, off, n int64) (func(w io.Writer) error, error) {
 		if concatRangeSupported(c.Rep, off, off+n) {
 			return func(w io.Writer) error { return concatReadRange(c, off, n, w) }, nil
 		}
-		if os.Getenv("ZEROS3_CONCAT_TREE_RANGES") == "1" {
-			return concatTreeRangeReader(c, off, n)
-		}
+		return concatTreeRangeReader(c, off, n) // DF114: composed over the overlapped members (was opt-in, unframed only)
 	case repKindGzip, repKindZstd:
 		sk, err := repSeekerOf(c)
 		if sk == nil || err != nil {
@@ -99841,7 +99877,8 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) 
 			return 0, true, err
 		}
 		buf = append(buf, part...)
-	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate, repKindZip, repKindExe:
+	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate, repKindZip, repKindExe, repKindConcat:
+		// DF114: a concat base composes the ranges of the members a read overlaps (concatTreeRangeReader).
 		// DF107: a ZIP base restarts inside its entries (stored or learned unit offsets), so a ranged read no longer
 		// materializes the whole archive (the decoded-object cache is off by default: every read paid it).
 		// DF109: likewise a normalized executable restores from the restart point or checkpoint before the range.
@@ -99854,6 +99891,7 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) 
 			return 0, true, err
 		}
 		if read == nil {
+			b.noSeek = call.Rep.Kind == repKindConcat // a member without a range reader: do not plan again per read
 			return 0, false, nil
 		}
 		if err := read(repAppendWriter{&buf}); err != nil {

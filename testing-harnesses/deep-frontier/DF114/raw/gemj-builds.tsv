@@ -1,0 +1,9 @@
+# measured: d-gemj (nokogiri-java 4 gems, F39 dev reproduction) policy default; base = pin 748c359b, cand = composed concat ranges + nested seek index; each arm builds and reads its own store
+base	F39STAGE	put	cpu=0.248	wall=0.104	versions=4	logical=52279808
+base	F39STAGE	optimize	cpu=44.523	wall=17.513	applied=3	failed=0	written=0	policy=default	ctr=
+base	F39STAGE	maint+compact	cpu=0.075	wall=0.071	disk=31150080	plan=1273856
+base	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=31150080
+cand	F39STAGE	put	cpu=0.254	wall=0.103	versions=4	logical=52279808
+cand	F39STAGE	optimize	cpu=35.253	wall=14.609	applied=3	failed=0	written=0	policy=default	ctr=
+cand	F39STAGE	maint+compact	cpu=0.080	wall=0.071	disk=31158272	plan=1273856
+cand	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=31158272
