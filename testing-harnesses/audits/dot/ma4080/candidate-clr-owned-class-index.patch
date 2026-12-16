@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
++const rgProducerSource = "2627e286330eab1b713c0c52052fb54a19008d9ac9c6e4bc1d1a29084ea67862"
+ 
+ // END rgProducerSource
+ 
+@@ -152683,6 +152683,12 @@
+ // NewClassIndex groups by identity with sorted compact arrays. Class numbers retain
+ // first-identity-occurrence order; members retain their original handle order.
+ func repIXNewClassIndex(handles []int, ids []repIXIdentity, k0 int) *repIXClassIndex {
++	return repIXBuildClassIndex(handles, ids, k0, false)
++}
++
++// repIXBuildClassIndex can take ownership only of private handles and
++// identities the caller never touches again. Borrowed calls always copy.
++func repIXBuildClassIndex(handles []int, ids []repIXIdentity, k0 int, owned bool) *repIXClassIndex {
+ 	c := &repIXClassIndex{}
+ 	order := make([]uint32, len(ids))
+ 	for i := range order {
+@@ -152715,8 +152721,14 @@
+ 		if distinct {
+ 			c.unique = true
+ 			c.handleOrder = order
+-			c.members = append([]int(nil), handles[:len(ids)]...)
+-			c.pi = repIXNewPrefixIndex(append([]repIXIdentity(nil), ids...), k0)
++			if owned {
++				c.members = handles[:len(ids):len(ids)]
++				ids = ids[:len(ids):len(ids)]
++			} else {
++				c.members = append([]int(nil), handles[:len(ids)]...)
++				ids = append([]repIXIdentity(nil), ids...)
++			}
++			c.pi = repIXNewPrefixIndex(ids, k0)
+ 			return c
+ 		}
+ 		// Repeated handles retain the general legacy last-class/first-occurrence rule.
+@@ -158743,7 +158755,12 @@
+ 			ids = append(ids, c.IDs[t][r-1])
+ 		}
+ 	}
+-	ix := c.classIndex(handles, ids)
++	k := c.K0
++	if c.Auto > 0 {
++		k = repIXAutoK0(len(ids), c.Auto)
++	}
++	// These arrays were sized and populated entirely for the cached index.
++	ix := repIXBuildClassIndex(handles, ids, k, true)
+ 	c.rowIdx[key] = ix
+ 	return ix, nil
+ }

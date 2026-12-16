@@ -1,0 +1,21 @@
+=== RUN   TestMA4080ClassIndexWire
+=== RUN   TestMA4080ClassIndexWire/distinct
+    audit_history_prune_typed_test.go:70: MA4080 exact: class distinct identities and ordinals
+=== RUN   TestMA4080ClassIndexWire/repeat-id
+    audit_history_prune_typed_test.go:70: MA4080 exact: class repeat-id identities and ordinals
+=== RUN   TestMA4080ClassIndexWire/repeat-handle
+    audit_history_prune_typed_test.go:70: MA4080 exact: class repeat-handle identities and ordinals
+=== RUN   TestMA4080ClassIndexWire/deep-prefix
+    audit_history_prune_typed_test.go:70: MA4080 exact: class deep-prefix identities and ordinals
+--- PASS: TestMA4080ClassIndexWire (1.84s)
+    --- PASS: TestMA4080ClassIndexWire/distinct (0.28s)
+    --- PASS: TestMA4080ClassIndexWire/repeat-id (0.40s)
+    --- PASS: TestMA4080ClassIndexWire/repeat-handle (0.53s)
+    --- PASS: TestMA4080ClassIndexWire/deep-prefix (0.62s)
+=== RUN   TestMA4080RoslynOwnershipReplay
+    audit_history_prune_typed_test.go:113: MA4080 exact: pinned Roslyn MGS1 replay and work
+--- PASS: TestMA4080RoslynOwnershipReplay (27.31s)
+=== RUN   TestDF111ManagedLifecycle
+--- PASS: TestDF111ManagedLifecycle (5.03s)
+PASS
+ok  	zeros3	35.241s
