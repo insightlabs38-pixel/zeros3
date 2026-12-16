@@ -1,0 +1,186 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    76340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    96727    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108994    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116650    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117736    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   119048    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   120280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121732    Verified decoded-window cache (B9)
+-//   124018    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   125310    Windowed and estimated similarity deltas (extracted dcore)
+-//   127569    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135759    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   142031    CLI dispatch, HTTP server/startup, and main
++//   108984    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116640    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117726    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   119038    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   120270    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121722    Verified decoded-window cache (B9)
++//   124008    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   125300    Windowed and estimated similarity deltas (extracted dcore)
++//   127559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141958    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -101591,14 +101591,7 @@
+ 	return buf, nil
+ }
+ 
+-func (r *authObjReader) close() {
+-	r.ctx.close()
+-	if b, ok := r.body.(*authZN7Body); ok && b.directRange && !b.c.probeOnly {
+-		b.mu.Lock()
+-		b.carry, b.carryAt, b.carryEnd = ncNumcoreCarrySuffix{}, 0, 0
+-		b.mu.Unlock()
+-	}
+-}
++func (r *authObjReader) close() { r.ctx.close() }
+ 
+ // authOpenReader serves a manifest's bytes from its committed body record.
+ // (nil, nil) means the content has no record. Errors before the first byte let
+@@ -101679,9 +101672,6 @@
+ 	// decoded windows are cached); the aligned 4 MiB spans remain for whole reads, which stream in order.
+ 	if zn, ok := body.(*authZN7Body); ok && !whole {
+ 		zn.directRange = true
+-		if !bg {
+-			zn.carryEnd = rng.end + 1
+-		}
+ 	}
+ 	if wb, ok := body.(*authWinBody); ok {
+ 		wb.reqEnd = rng.end + 1 // frames the request covers whole are reconstructed and digest-checked
+@@ -114971,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d873914567af213f958b9431bd6be6188a017cbf5974e1a7444c80aecc30e245"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 
+@@ -130509,16 +130499,7 @@
+ 
+ // ReadRange returns file bytes [off, off+n) decoding only the covering windows (each verified).
+ func (o *ncNumcoreObject) ReadRange(ctx context.Context, off, n int64, rv ncNumcoreResolver, opt ncNumcoreDecOpts) ([]byte, ncNumcoreDecStats, error) {
+-	return o.readRangeSession(ctx, off, n, ncNumcore_newSession(rv, opt.CacheBytes), opt.Workers, nil)
+-}
+-
+-type ncNumcoreCarrySuffix struct {
+-	key   ncNumcore_winKey
+-	first int64
+-	data  []byte
+-}
+-
+-func (o *ncNumcoreObject) readRangeSession(ctx context.Context, off, n int64, s *ncNumcore_session, workers int, tail *ncNumcoreCarrySuffix) ([]byte, ncNumcoreDecStats, error) {
++	s := ncNumcore_newSession(rv, opt.CacheBytes)
+ 	if off < 0 || n < 0 || n > o.FileLen-off {
+ 		return nil, s.stats(o), ncNumcoreErrRange7
+ 	}
+@@ -130591,10 +130572,6 @@
+ 			ti, k := ti, k
+ 			jobs = append(jobs, func() error {
+ 				return fill(lo, hi, func(a, b int64) ([]byte, error) {
+-					if tail != nil && tail.key == (ncNumcore_winKey{o.FileSHA, ti, int64(k)}) &&
+-						a >= tail.first && b-tail.first <= int64(len(tail.data)) {
+-						return tail.data[a-tail.first : b-tail.first], nil
+-					}
+ 					win, err := s.window(ctx, o, 0, ti, int64(k))
+ 					if err != nil {
+ 						return nil, err
+@@ -130607,7 +130584,7 @@
+ 	// Windows are independent and authenticated one by one; each writes its own span of out, so they
+ 	// decode concurrently (bounded by opt.Workers and the process-wide token pool) and the result is
+ 	// the same bytes in the same order as the serial loop.
+-	if err := ncNumcore_runJobs(ctx, jobs, workers); err != nil {
++	if err := ncNumcore_runJobs(ctx, jobs, opt.Workers); err != nil {
+ 		return nil, s.stats(o), err
+ 	}
+ 	return out, s.stats(o), nil
+@@ -135116,9 +135093,6 @@
+ 	buf         []byte
+ 	boff        int64
+ 	directRange bool
+-	carryAt     int64
+-	carryEnd    int64 // bound of this served range; zero outside an eligible request
+-	carry       ncNumcoreCarrySuffix
+ }
+ 
+ func (c *authCtx) newZN7(rec *authRecord, blob *pieceSeq, depth int) (authBody, error) {
+@@ -135178,7 +135152,7 @@
+ 	// Sequential reads retain the larger prefetch to amortize reconstruction.
+ 	if b.directRange && off >= 0 && off < b.rec.Size && len(p) > 0 {
+ 		n := min(int64(len(p)), b.rec.Size-off)
+-		data, _, err := b.readRangeVerified(off, n)
++		data, _, err := b.obj.ReadRange(context.Background(), off, n, b.res, b.opt)
+ 		if err != nil {
+ 			return 0, fmt.Errorf("%w: %v", errAuthMismatch, err)
+ 		}
+@@ -135192,7 +135166,7 @@
+ 	for n < len(p) && off < b.rec.Size {
+ 		if b.boff < 0 || off < b.boff || off >= b.boff+int64(len(b.buf)) {
+ 			lo := off / authZN7ReadChunk * authZN7ReadChunk
+-			data, _, err := b.readRangeVerified(lo, min(int64(authZN7ReadChunk), b.rec.Size-lo))
++			data, _, err := b.obj.ReadRange(context.Background(), lo, min(int64(authZN7ReadChunk), b.rec.Size-lo), b.res, b.opt)
+ 			if err != nil {
+ 				b.boff = -1
+ 				return n, fmt.Errorf("%w: %v", errAuthMismatch, err)
+@@ -135209,53 +135183,6 @@
+ 	return n, nil
+ }
+ 
+-// Caller holds the body mutex. Reuse one verified suffix only between
+-// adjacent writes inside an active top-level served byte range.
+-func (b *authZN7Body) readRangeVerified(off, n int64) ([]byte, ncNumcoreDecStats, error) {
+-	prev, at := b.carry, b.carryAt
+-	b.carry, b.carryAt = ncNumcoreCarrySuffix{}, 0
+-	if b.carryEnd == 0 || !b.directRange || b.c.topRec != b.rec || b.c.probeOnly {
+-		return b.obj.ReadRange(context.Background(), off, n, b.res, b.opt)
+-	}
+-	adjacent := at == off && len(prev.data) > 0
+-	if n < 256<<10 && !adjacent {
+-		return b.obj.ReadRange(context.Background(), off, n, b.res, b.opt)
+-	}
+-	s := ncNumcore_newSession(b.res, b.opt.CacheBytes)
+-	var carry *ncNumcoreCarrySuffix
+-	if adjacent {
+-		carry = &prev
+-	}
+-	data, st, err := b.obj.readRangeSession(context.Background(), off, n, s, b.opt.Workers, carry)
+-	if err != nil || n < 256<<10 {
+-		return data, st, err
+-	}
+-	end := off + n
+-	if end >= b.carryEnd || end >= b.obj.FileLen {
+-		return data, st, nil
+-	}
+-	ti := sort.Search(len(b.obj.T), func(i int) bool { return b.obj.T[i].Off+b.obj.T[i].Len > end })
+-	if ti == len(b.obj.T) {
+-		return data, st, nil
+-	}
+-	t := &b.obj.T[ti]
+-	delta, w := end-t.Off, t.Win*int64(t.unit())
+-	if delta <= 0 || w <= 0 || delta%w == 0 || delta/w >= int64(len(t.W)) {
+-		return data, st, nil
+-	}
+-	key := ncNumcore_winKey{b.obj.FileSHA, ti, delta / w}
+-	if e := s.cache.m[key]; e != nil {
+-		win := e.Value.(*ncNumcore_winEnt).data
+-		cut := delta % w
+-		if remaining := int64(len(win)) - cut; remaining > 0 && remaining <= 262144 {
+-			// Detach from the full decoded backing buffer. The caller will
+-			// see only these already-verified bytes and never the omitted prefix.
+-			b.carry, b.carryAt = ncNumcoreCarrySuffix{key, cut, bytes.Clone(win[cut:])}, end
+-		}
+-	}
+-	return data, st, nil
+-}
+-
+ // ---- planning and encoding ------------------------------------------------------
+ 
+ type authZN7Info struct {
