@@ -1,0 +1,44 @@
+=== RUN   TestSQLite4376CPU
+    view_test.go:84: roster CPU off=0 same_call=false round=0 arm=0 alloc=25494672 cpu_ns=55045000 wall_ns=44928271
+    view_test.go:84: roster CPU off=0 same_call=false round=0 arm=1 alloc=305152 cpu_ns=22144000 wall_ns=22385688
+    view_test.go:84: roster CPU off=0 same_call=false round=1 arm=1 alloc=305200 cpu_ns=16353000 wall_ns=16450610
+    view_test.go:84: roster CPU off=0 same_call=false round=1 arm=0 alloc=25494528 cpu_ns=48633000 wall_ns=39779777
+    view_test.go:84: roster CPU off=0 same_call=false round=2 arm=0 alloc=25494528 cpu_ns=48999000 wall_ns=40363393
+    view_test.go:84: roster CPU off=0 same_call=false round=2 arm=1 alloc=305152 cpu_ns=13443000 wall_ns=13343757
+    view_test.go:84: roster CPU off=0 same_call=false round=3 arm=1 alloc=305152 cpu_ns=13003000 wall_ns=12990344
+    view_test.go:84: roster CPU off=0 same_call=false round=3 arm=0 alloc=25494528 cpu_ns=42363000 wall_ns=36812640
+    view_test.go:84: roster CPU off=0 same_call=false round=4 arm=0 alloc=25494864 cpu_ns=42898000 wall_ns=37222713
+    view_test.go:84: roster CPU off=0 same_call=false round=4 arm=1 alloc=305152 cpu_ns=15547000 wall_ns=14671491
+    view_test.go:84: roster CPU off=33546240 same_call=false round=0 arm=0 alloc=25494528 cpu_ns=42591000 wall_ns=36657970
+    view_test.go:84: roster CPU off=33546240 same_call=false round=0 arm=1 alloc=305152 cpu_ns=8468000 wall_ns=8423242
+    view_test.go:84: roster CPU off=33546240 same_call=false round=1 arm=1 alloc=305152 cpu_ns=7984000 wall_ns=7922326
+    view_test.go:84: roster CPU off=33546240 same_call=false round=1 arm=0 alloc=25494576 cpu_ns=44939000 wall_ns=38522799
+    view_test.go:84: roster CPU off=33546240 same_call=false round=2 arm=0 alloc=25494528 cpu_ns=39445000 wall_ns=34467325
+    view_test.go:84: roster CPU off=33546240 same_call=false round=2 arm=1 alloc=305152 cpu_ns=8842000 wall_ns=8383917
+    view_test.go:84: roster CPU off=33546240 same_call=false round=3 arm=1 alloc=305152 cpu_ns=9327000 wall_ns=9102426
+    view_test.go:84: roster CPU off=33546240 same_call=false round=3 arm=0 alloc=25494528 cpu_ns=47047000 wall_ns=41188333
+    view_test.go:84: roster CPU off=33546240 same_call=false round=4 arm=0 alloc=25494640 cpu_ns=39077000 wall_ns=33920059
+    view_test.go:84: roster CPU off=33546240 same_call=false round=4 arm=1 alloc=305152 cpu_ns=7735000 wall_ns=7730486
+    view_test.go:84: roster CPU off=0 same_call=true round=0 arm=0 alloc=682352 cpu_ns=7885000 wall_ns=7853411
+    view_test.go:84: roster CPU off=0 same_call=true round=0 arm=1 alloc=288768 cpu_ns=12856000 wall_ns=12813086
+    view_test.go:84: roster CPU off=0 same_call=true round=1 arm=1 alloc=288768 cpu_ns=15344000 wall_ns=15117665
+    view_test.go:84: roster CPU off=0 same_call=true round=1 arm=0 alloc=682352 cpu_ns=10443000 wall_ns=9710874
+    view_test.go:84: roster CPU off=0 same_call=true round=2 arm=0 alloc=682352 cpu_ns=10274000 wall_ns=10190969
+    view_test.go:84: roster CPU off=0 same_call=true round=2 arm=1 alloc=288768 cpu_ns=14556000 wall_ns=14533873
+    view_test.go:84: roster CPU off=0 same_call=true round=3 arm=1 alloc=288768 cpu_ns=14262000 wall_ns=14211086
+    view_test.go:84: roster CPU off=0 same_call=true round=3 arm=0 alloc=682352 cpu_ns=9895000 wall_ns=9289820
+    view_test.go:84: roster CPU off=0 same_call=true round=4 arm=0 alloc=682352 cpu_ns=9315000 wall_ns=9267215
+    view_test.go:84: roster CPU off=0 same_call=true round=4 arm=1 alloc=288768 cpu_ns=13023000 wall_ns=12956843
+    view_test.go:84: roster CPU off=33546240 same_call=true round=0 arm=0 alloc=682352 cpu_ns=9512000 wall_ns=8802163
+    view_test.go:84: roster CPU off=33546240 same_call=true round=0 arm=1 alloc=288768 cpu_ns=7910000 wall_ns=7851329
+    view_test.go:84: roster CPU off=33546240 same_call=true round=1 arm=1 alloc=288768 cpu_ns=8234000 wall_ns=8229088
+    view_test.go:84: roster CPU off=33546240 same_call=true round=1 arm=0 alloc=682352 cpu_ns=8743000 wall_ns=8718457
+    view_test.go:84: roster CPU off=33546240 same_call=true round=2 arm=0 alloc=682352 cpu_ns=9842000 wall_ns=9084369
+    view_test.go:84: roster CPU off=33546240 same_call=true round=2 arm=1 alloc=288816 cpu_ns=7748000 wall_ns=7689674
+    view_test.go:84: roster CPU off=33546240 same_call=true round=3 arm=1 alloc=288768 cpu_ns=8226000 wall_ns=8198332
+    view_test.go:84: roster CPU off=33546240 same_call=true round=3 arm=0 alloc=682352 cpu_ns=8222000 wall_ns=8134385
+    view_test.go:84: roster CPU off=33546240 same_call=true round=4 arm=0 alloc=682352 cpu_ns=12224000 wall_ns=11403449
+    view_test.go:84: roster CPU off=33546240 same_call=true round=4 arm=1 alloc=288768 cpu_ns=10278000 wall_ns=10183779
+--- PASS: TestSQLite4376CPU (0.76s)
+PASS
+ok  	command-line-arguments	1.786s
