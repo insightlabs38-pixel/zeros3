@@ -1,0 +1,42 @@
+=== RUN   TestMA4216ParquetFooterComponents
+=== RUN   TestMA4216ParquetFooterComponents/duckdb-late-metadata-192.parquet
+=== RUN   TestMA4216ParquetFooterComponents/duckdb-late-metadata-192.parquet/0
+    audit_history_prune_typed_test.go:173: MA4216 parse allocs stock=57478 split=28738
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-192.parquet width=0 range=tail n=8 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-192.parquet width=0 range=start n=512 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-192.parquet width=0 range=cross n=64 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-192.parquet width=0 range=suffix4 n=4096 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-192.parquet width=0 range=suffix8 n=8192 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-192.parquet width=0 range=suffix16 n=16384 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-192.parquet width=0 range=suffix32 n=32768 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-192.parquet width=0 range=suffix64 n=65536 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-192.parquet width=0 range=footer-body n=136117 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-192.parquet width=0 range=footer-whole n=136125 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-192.parquet width=0 range=typed n=1169 stored=279305 components={Components:10 Bytes:14406 Nodes:3 Pages:1}
+    audit_history_prune_typed_test.go:216: MA4216 physical fixture=duckdb-late-metadata-192.parquet width=0 footer=136125 parts=1 external=1 regular=11299964 blocks=11313152 files=11
+=== NAME  TestMA4216ParquetFooterComponents/duckdb-late-metadata-192.parquet
+    audit_history_prune_typed_test.go:219: MA4216 exact: duckdb-late-metadata-192.parquet whole, typed page and footer via native signed range
+=== RUN   TestMA4216ParquetFooterComponents/duckdb-late-metadata-768.parquet
+=== RUN   TestMA4216ParquetFooterComponents/duckdb-late-metadata-768.parquet/0
+    audit_history_prune_typed_test.go:173: MA4216 parse allocs stock=63240 split=31619
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-768.parquet width=0 range=tail n=8 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-768.parquet width=0 range=start n=512 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-768.parquet width=0 range=cross n=64 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-768.parquet width=0 range=suffix4 n=4096 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-768.parquet width=0 range=suffix8 n=8192 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-768.parquet width=0 range=suffix16 n=16384 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-768.parquet width=0 range=suffix32 n=32768 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-768.parquet width=0 range=suffix64 n=65536 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-768.parquet width=0 range=footer-body n=178740 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-768.parquet width=0 range=footer-whole n=178748 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:191: MA4216 source fixture=duckdb-late-metadata-768.parquet width=0 range=typed n=1169 stored=319525 components={Components:10 Bytes:10695 Nodes:3 Pages:1}
+    audit_history_prune_typed_test.go:216: MA4216 physical fixture=duckdb-late-metadata-768.parquet width=0 footer=178748 parts=1 external=1 regular=13610537 blocks=13623296 files=11
+=== NAME  TestMA4216ParquetFooterComponents/duckdb-late-metadata-768.parquet
+    audit_history_prune_typed_test.go:219: MA4216 exact: duckdb-late-metadata-768.parquet whole, typed page and footer via native signed range
+--- PASS: TestMA4216ParquetFooterComponents (4.36s)
+    --- PASS: TestMA4216ParquetFooterComponents/duckdb-late-metadata-192.parquet (2.19s)
+        --- PASS: TestMA4216ParquetFooterComponents/duckdb-late-metadata-192.parquet/0 (2.18s)
+    --- PASS: TestMA4216ParquetFooterComponents/duckdb-late-metadata-768.parquet (2.17s)
+        --- PASS: TestMA4216ParquetFooterComponents/duckdb-late-metadata-768.parquet/0 (2.17s)
+PASS
+ok  	zeros3	4.373s

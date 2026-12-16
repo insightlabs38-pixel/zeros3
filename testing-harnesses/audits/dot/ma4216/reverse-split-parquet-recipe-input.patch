@@ -1,0 +1,147 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "82ad9daf6c06fa7c8fc3450faf780d15e0c0c6adeebe67a8b27de97c263daa51"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 
+@@ -147732,9 +147732,6 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repPQcomponentsParsed(rec, get, emit)
+-}
+-func repPQcomponentsParsed(rec *repPQRecipe, get repPQGetter, emit func(repPQID)) error {
+ 	for ci := range rec.Cols {
+ 		for _, st := range []*repPQstreamRef{&rec.Cols[ci].V, &rec.Cols[ci].L} {
+ 			for _, nr := range st.nodes {
+@@ -149926,8 +149923,7 @@
+ 		r.fail("%d bytes at %d beyond the recipe", n, r.pos)
+ 		return nil
+ 	}
+-	end := r.pos + int(n)
+-	p := r.b[r.pos:end:end]
++	p := r.b[r.pos : r.pos+int(n)]
+ 	r.pos += int(n)
+ 	return p
+ }
+@@ -149960,12 +149956,6 @@
+ // count is bounded, every member index and page header is checked, and the segment
+ // lengths must add up to the declared size.
+ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
+-	return repPQparseRecipeMembers(b, nil, false, lim)
+-}
+-
+-// The structured representation has the same head and a separate
+-// authenticated member list. Parse it without making a serialized copy.
+-func repPQparseRecipeMembers(b []byte, members []repMember, split bool, lim repPQLimits) (*repPQRecipe, error) {
+ 	lim = lim.norm()
+ 	r := &repPQrrd{b: b}
+ 	ver := r.byte()
+@@ -149979,10 +149969,7 @@
+ 	if r.err != nil {
+ 		return nil, r.err
+ 	}
+-	if split && ndig != uint64(len(members)) {
+-		return nil, repPQrecipeErr("%d structured members, %d declared", len(members), ndig)
+-	}
+-	if !split && ndig*32 > uint64(len(b)) {
++	if ndig*32 > uint64(len(b)) {
+ 		return nil, repPQrecipeErr("%d members do not fit", ndig)
+ 	}
+ 	node := func(has bool, total *uint64) []repPQnodeMember {
+@@ -150169,22 +150156,12 @@
+ 		out.Cols[i].V.total, out.Cols[i].L.total = vtot[i], ltot[i]
+ 	}
+ 	rest := b[r.pos:]
+-	if split {
+-		if len(rest) != 0 {
+-			return nil, repPQrecipeErr("%d bytes after the structured recipe head", len(rest))
+-		}
+-		out.Digests = make([]repPQID, ndig)
+-		for i, m := range members {
+-			out.Digests[i] = repPQID(m.SHA)
+-		}
+-	} else {
+-		if uint64(len(rest)) != 32*ndig {
+-			return nil, repPQrecipeErr("%d bytes after the head, %d members declared", len(rest), ndig)
+-		}
+-		out.Digests = make([]repPQID, ndig)
+-		for i := range out.Digests {
+-			copy(out.Digests[i][:], rest[32*i:])
+-		}
++	if uint64(len(rest)) != 32*ndig {
++		return nil, repPQrecipeErr("%d bytes after the head, %d members declared", len(rest), ndig)
++	}
++	out.Digests = make([]repPQID, ndig)
++	for i := range out.Digests {
++		copy(out.Digests[i][:], rest[32*i:])
+ 	}
+ 	check := func(m int, what string) error {
+ 		if m < 0 || m >= len(out.Digests) {
+@@ -152049,43 +152026,22 @@
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+-func repSCparquetParsedRecipe(c *repCall) (*repPQRecipe, error) {
+-	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+-		return nil, errRepLimit
+-	}
+-	for i := range c.Rep.Members {
+-		if c.Rep.Members[i].Role != repStored {
+-			return nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
+-		}
+-	}
+-	parsed, err := repPQparseRecipeMembers(c.Rep.Recipe, c.Rep.Members, true, repStructuredParquetLimits())
+-	if err != nil {
+-		return nil, err
+-	}
+-	if parsed.Size != c.Rep.Size {
+-		return nil, errRepCorrupt
+-	}
+-	return parsed, nil
+-}
+-
+-// Port source: zeros3-z3/repz3/kinds/parquet.go
+ func (repSCparquetDecoder) Decode(c *repCall) error {
+-	rec, err := repSCparquetParsedRecipe(c)
++	rec, err := repSCparquetRecipe(c)
+ 	if err != nil {
+ 		return err
+ 	}
+-	_, err = repPQdecodeRange(c.W, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, 0, rec.Size, repStructuredParquetLimits())
+-	return err
++	return repPQDecode(c.W, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits())
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ // Expand names the leaf groups (the members are listed; the groups are only in the nodes).
+ func (repSCparquetDecoder) Expand(c *repCall, emit func([32]byte)) error {
+-	rec, err := repSCparquetParsedRecipe(c)
++	rec, err := repSCparquetRecipe(c)
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repPQcomponentsParsed(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, func(id repPQID) { emit(id) })
++	return repPQComponents(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { emit(id) })
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -152104,11 +152060,11 @@
+ 	if c.Rep.Kind != repKindParquet {
+ 		return repPQRangeStats{}, errors.New("kinds: not a Parquet representation")
+ 	}
+-	rec, err := repSCparquetParsedRecipe(c)
++	rec, err := repSCparquetRecipe(c)
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
+ 	}
+-	return repPQdecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
++	return repPQDecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
