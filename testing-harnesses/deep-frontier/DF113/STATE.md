@@ -3,7 +3,7 @@
 - Owner token: df113r-dc838112eaf8 (recovery owner and integrator/publisher, sequential DF112->DF113->DF114 assignment;
   prior token df113-a9e504b776c1, lease expired 2026-12-16T03:35:00Z, its session idle since 02:55Z on a usage limit).
 - Baseline: research/next aad58753eed8bee18da5e77d9fccb7a55d18a853 (DF110_COMPLETE DF111_COMPLETE DF110_DF111_INTEGRATED).
-- Lease: active, expires 2026-12-16T07:51:32Z (UTC).
+- Lease: active, expires 2026-12-16T08:20:00Z (UTC), renewed 06:50Z (renew 45-60 min).
 - Last checkpoint: repeated (nested) columns native (recipe flag 0x20, level symbols rep*(MaxDef+1)+def, store
   fence "pqext" also covering fragment directories); d-papers archive 44.0 -> 34.4 MB (raw/nested).
 - Corpora: dev authentic d-blogs, d-posts, d-papers (hub-stats daily), d-contents (open-llm-leaderboard); generated

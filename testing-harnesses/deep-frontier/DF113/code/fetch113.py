@@ -10,7 +10,8 @@ def commits_touching(repo, title, n, skip=0):
     while len(out) < n + skip and page < 20:
         cs = json.loads(get(f'https://huggingface.co/api/datasets/{repo}/commits/main?p={page}'))
         if not cs: break
-        out += [c['id'] for c in cs if title in c['title']]
+        until = os.environ.get('DF113_UNTIL')  # reproducible: only commits dated at or before this ISO time
+        out += [c['id'] for c in cs if title in c['title'] and (not until or c.get('date', '') <= until)]
         page += 1
     return list(reversed(out[skip:skip + n]))  # oldest first
 def hf_history(repo, path, n, skip, rd, rows, title=None):

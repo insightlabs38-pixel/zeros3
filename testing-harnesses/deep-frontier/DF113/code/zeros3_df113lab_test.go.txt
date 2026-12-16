@@ -128,6 +128,9 @@ func TestDF113Lab(t *testing.T) {
 		t.Skip("set DF113_MANIFEST")
 	}
 	hist := f34LoadHist(t, mf)
+	if v, err := strconv.Atoi(os.Getenv("DF113_SEALMIN_KIB")); err == nil && v > 0 {
+		segMinSealBytes = int64(v) << 10 // let a quiet small segment seal (steady-state variant, as F38)
+	}
 	dir := t.TempDir()
 	if d := os.Getenv("DF113_KEEP"); d != "" {
 		dir = d
@@ -309,9 +312,6 @@ type f34Req struct {
 	x        f34Tgt
 	off, end int64 // inclusive end
 }
-
-
-
 
 func f34Requests(class string, seed int64, tg []f34Tgt, hist map[string][][]byte, maxOps int) []f34Req {
 	r := rand.New(rand.NewSource(seed))
@@ -775,4 +775,3 @@ func TestDF113ForceRep(t *testing.T) {
 		mustOK(t, s.Close())
 	}
 }
-
