@@ -67238,6 +67238,37 @@ func (s *Store) repairScan(annotate, deep bool) ([]RepairFinding, bool, map[stri
 	return bad, rr.AuthFaults > 0, rr.unreadManifests, nil
 }
 
+// repairLocate runs repair's first scan: presence, then deep when the presence scan found nothing to
+// repair or found bytes damaged in place -- a present chunk of the wrong length, a manifest record or file
+// that exists but does not verify -- which suggests silent corruption the presence scan cannot see (deep
+// reports which scan's findings are returned).
+func (s *Store) repairLocate(annotate bool) (bad []RepairFinding, authFaults bool, unread map[string][32]byte, deep bool, err error) {
+	rr, err := s.computeReachability(false)
+	if err != nil {
+		return nil, false, nil, false, err
+	}
+	bad = s.repairFindingsOf(&rr, false)
+	inPlace := false
+	for _, f := range bad {
+		inPlace = inPlace || f.Kind == "corrupt"
+	}
+	for u, sha := range rr.unreadManifests {
+		if _, ok := s.packLookup(sha); ok {
+			inPlace = true
+		} else if _, serr := os.Stat(filepath.Join(s.root, "manifests", u+".json")); serr == nil {
+			inPlace = true
+		}
+	}
+	if !inPlace && (rr.AuthFaults > 0 || len(rr.unreadManifests) > 0 || len(bad) > 0) {
+		if annotate {
+			s.annotateAffectedObjects(bad)
+		}
+		return bad, rr.AuthFaults > 0, rr.unreadManifests, false, nil
+	}
+	bad, authFaults, unread, err = s.repairScan(annotate, true)
+	return bad, authFaults, unread, true, err
+}
+
 // repairFindingsOf lists the live digests rr found missing or corrupt, sorted, one finding per digest.
 func (s *Store) repairFindingsOf(rr *reachabilityResult, annotate bool) []RepairFinding {
 	var bad []RepairFinding
@@ -67617,16 +67648,12 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
 		scopeCtx = ctx
 	}
 	annotate := !cfg.ExactAuthority
-	// DF120: damage is located by a presence scan first. Lost files, lost packs and lost or damaged
-	// manifests are all visible to it, and it costs a small fraction of the deep scan (which re-hashes
-	// every live chunk). Only when it finds nothing is the deep scan run, as before. The guarantee is the
-	// incumbent's: success still requires the full deep verify below, run after the last repair write.
-	deep := false
-	findings, authorityFaults, unread, err := s.repairScan(annotate, false)
-	if err == nil && len(findings) == 0 && len(unread) == 0 && !authorityFaults {
-		deep = true
-		findings, authorityFaults, unread, err = s.repairScan(annotate, true)
-	}
+	// DF120: damage is located by a presence scan first. Lost files, lost packs and lost manifests are all
+	// visible to it, and it costs a small fraction of the deep scan (which re-hashes every live chunk). When
+	// it finds nothing, or finds bytes damaged in place (which suggests silent corruption elsewhere), the
+	// deep scan runs, as before. The guarantee is the incumbent's: success still requires the full deep
+	// verify below, run after the last repair write.
+	findings, authorityFaults, unread, deep, err := s.repairLocate(annotate)
 	if err != nil {
 		return repairStats{}, fmt.Errorf("repair: %w", err)
 	}
