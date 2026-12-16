@@ -36,7 +36,10 @@ func TestMA4538ColdDictionarySource(t *testing.T) {
 		b, e := s.newPackBuilder(tierHot, nil, 4)
 		ok4538(t, e)
 		b.addEncoded(d.sha, len(d.data), d.stream, packCodecNativeDict)
-		b.addDictCopy(d, packCodecNativeDict)
+		record := bytes.Repeat([]byte(fmt.Sprintf("payload/%d\n", n)), 2048)
+		b.addEncoded(sha256.Sum256(record), len(record), record, packCodecRaw)
+		cp := append([]byte(nativeDictCopyMagic), d.stream...)
+		b.addEncoded(d.copySHA, len(nativeDictCopyMagic)+len(d.data), cp, packCodecNativeDict)
 		path, entries, e := b.Finish()
 		ok4538(t, e)
 		pin := b.sum
