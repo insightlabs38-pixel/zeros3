@@ -1,0 +1,34 @@
+=== RUN   TestMA4166FlattenRetiredBase
+=== RUN   TestMA4166FlattenRetiredBase/olmo
+=== RUN   TestMA4166FlattenRetiredBase/olmo/prune-after/flatten-false
+    audit_history_prune_typed_test.go:219: MA4166 family=olmo schedule=prune-after flatten=false publish_delta_file_bytes=0 publish_delta_blocks=0 pre_rewrite_blocks=4554752 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=4554752 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=3778449
+=== RUN   TestMA4166FlattenRetiredBase/olmo/prune-after/flatten-true
+    audit_history_prune_typed_test.go:219: MA4166 family=olmo schedule=prune-after flatten=true publish_delta_file_bytes=1575065 publish_delta_blocks=1576960 pre_rewrite_blocks=4554752 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=3170304 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1779939
+=== NAME  TestMA4166FlattenRetiredBase/olmo
+    audit_history_prune_typed_test.go:223: MA4166 exact: olmo actual newest checkpoint before and after pruning
+=== RUN   TestMA4166FlattenRetiredBase/pythia
+=== RUN   TestMA4166FlattenRetiredBase/pythia/prune-after/flatten-false
+    audit_history_prune_typed_test.go:219: MA4166 family=pythia schedule=prune-after flatten=false publish_delta_file_bytes=0 publish_delta_blocks=0 pre_rewrite_blocks=3948544 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=3948544 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=3705640
+=== RUN   TestMA4166FlattenRetiredBase/pythia/prune-after/flatten-true
+    audit_history_prune_typed_test.go:219: MA4166 family=pythia schedule=prune-after flatten=true publish_delta_file_bytes=1575173 publish_delta_blocks=1576960 pre_rewrite_blocks=3948544 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=3170304 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1807401
+=== NAME  TestMA4166FlattenRetiredBase/pythia
+    audit_history_prune_typed_test.go:223: MA4166 exact: pythia actual newest checkpoint before and after pruning
+=== RUN   TestMA4166FlattenRetiredBase/smol
+=== RUN   TestMA4166FlattenRetiredBase/smol/prune-after/flatten-false
+    audit_history_prune_typed_test.go:219: MA4166 family=smol schedule=prune-after flatten=false publish_delta_file_bytes=0 publish_delta_blocks=0 pre_rewrite_blocks=4329472 suppressed=0 three=9474048 retained_before_new=9474048 two_after_new=12636160 retained_latest=4329472 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=2699219
+=== RUN   TestMA4166FlattenRetiredBase/smol/prune-after/flatten-true
+    audit_history_prune_typed_test.go:219: MA4166 family=smol schedule=prune-after flatten=true publish_delta_file_bytes=1572793 publish_delta_blocks=1576960 pre_rewrite_blocks=4329472 suppressed=0 three=9474048 retained_before_new=9474048 two_after_new=12636160 retained_latest=3170304 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1365563
+=== NAME  TestMA4166FlattenRetiredBase/smol
+    audit_history_prune_typed_test.go:223: MA4166 exact: smol actual newest checkpoint before and after pruning
+--- PASS: TestMA4166FlattenRetiredBase (3.44s)
+    --- PASS: TestMA4166FlattenRetiredBase/olmo (1.36s)
+        --- PASS: TestMA4166FlattenRetiredBase/olmo/prune-after/flatten-false (0.94s)
+        --- PASS: TestMA4166FlattenRetiredBase/olmo/prune-after/flatten-true (0.38s)
+    --- PASS: TestMA4166FlattenRetiredBase/pythia (0.81s)
+        --- PASS: TestMA4166FlattenRetiredBase/pythia/prune-after/flatten-false (0.41s)
+        --- PASS: TestMA4166FlattenRetiredBase/pythia/prune-after/flatten-true (0.38s)
+    --- PASS: TestMA4166FlattenRetiredBase/smol (1.27s)
+        --- PASS: TestMA4166FlattenRetiredBase/smol/prune-after/flatten-false (0.39s)
+        --- PASS: TestMA4166FlattenRetiredBase/smol/prune-after/flatten-true (0.87s)
+PASS
+ok  	zeros3	3.458s
