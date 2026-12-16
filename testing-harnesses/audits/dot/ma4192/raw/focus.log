@@ -1,0 +1,34 @@
+=== RUN   TestMA4192FlattenWithLiveSibling
+=== RUN   TestMA4192FlattenWithLiveSibling/olmo
+=== RUN   TestMA4192FlattenWithLiveSibling/olmo/prune-after/flatten-false
+    audit_history_prune_typed_test.go:230: MA4192 family=olmo schedule=prune-after flatten=false publish_delta_file_bytes=0 publish_delta_blocks=0 pre_rewrite_blocks=7712768 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=7712768 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=3778449 shared_stored_before=0 shared_stored_after=0
+=== RUN   TestMA4192FlattenWithLiveSibling/olmo/prune-after/flatten-true
+    audit_history_prune_typed_test.go:230: MA4192 family=olmo schedule=prune-after flatten=true publish_delta_file_bytes=1575065 publish_delta_blocks=1576960 pre_rewrite_blocks=7712768 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=7712768 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1779939 shared_stored_before=0 shared_stored_after=0
+=== NAME  TestMA4192FlattenWithLiveSibling/olmo
+    audit_history_prune_typed_test.go:234: MA4192 exact: olmo actual newest checkpoint before and after pruning
+=== RUN   TestMA4192FlattenWithLiveSibling/pythia
+=== RUN   TestMA4192FlattenWithLiveSibling/pythia/prune-after/flatten-false
+    audit_history_prune_typed_test.go:230: MA4192 family=pythia schedule=prune-after flatten=false publish_delta_file_bytes=0 publish_delta_blocks=0 pre_rewrite_blocks=7106560 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=7106560 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=3705640 shared_stored_before=0 shared_stored_after=0
+=== RUN   TestMA4192FlattenWithLiveSibling/pythia/prune-after/flatten-true
+    audit_history_prune_typed_test.go:230: MA4192 family=pythia schedule=prune-after flatten=true publish_delta_file_bytes=1575173 publish_delta_blocks=1576960 pre_rewrite_blocks=7106560 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=7106560 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1807401 shared_stored_before=0 shared_stored_after=0
+=== NAME  TestMA4192FlattenWithLiveSibling/pythia
+    audit_history_prune_typed_test.go:234: MA4192 exact: pythia actual newest checkpoint before and after pruning
+=== RUN   TestMA4192FlattenWithLiveSibling/smol
+=== RUN   TestMA4192FlattenWithLiveSibling/smol/prune-after/flatten-false
+    audit_history_prune_typed_test.go:230: MA4192 family=smol schedule=prune-after flatten=false publish_delta_file_bytes=0 publish_delta_blocks=0 pre_rewrite_blocks=7483392 suppressed=0 three=9474048 retained_before_new=9474048 two_after_new=12636160 retained_latest=7483392 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=2699219 shared_stored_before=0 shared_stored_after=0
+=== RUN   TestMA4192FlattenWithLiveSibling/smol/prune-after/flatten-true
+    audit_history_prune_typed_test.go:230: MA4192 family=smol schedule=prune-after flatten=true publish_delta_file_bytes=1572793 publish_delta_blocks=1576960 pre_rewrite_blocks=7483392 suppressed=0 three=9474048 retained_before_new=9474048 two_after_new=12636160 retained_latest=7483392 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1365563 shared_stored_before=0 shared_stored_after=0
+=== NAME  TestMA4192FlattenWithLiveSibling/smol
+    audit_history_prune_typed_test.go:234: MA4192 exact: smol actual newest checkpoint before and after pruning
+--- PASS: TestMA4192FlattenWithLiveSibling (3.55s)
+    --- PASS: TestMA4192FlattenWithLiveSibling/olmo (1.33s)
+        --- PASS: TestMA4192FlattenWithLiveSibling/olmo/prune-after/flatten-false (0.91s)
+        --- PASS: TestMA4192FlattenWithLiveSibling/olmo/prune-after/flatten-true (0.40s)
+    --- PASS: TestMA4192FlattenWithLiveSibling/pythia (0.86s)
+        --- PASS: TestMA4192FlattenWithLiveSibling/pythia/prune-after/flatten-false (0.42s)
+        --- PASS: TestMA4192FlattenWithLiveSibling/pythia/prune-after/flatten-true (0.43s)
+    --- PASS: TestMA4192FlattenWithLiveSibling/smol (1.36s)
+        --- PASS: TestMA4192FlattenWithLiveSibling/smol/prune-after/flatten-false (0.42s)
+        --- PASS: TestMA4192FlattenWithLiveSibling/smol/prune-after/flatten-true (0.93s)
+PASS
+ok  	zeros3	3.559s
