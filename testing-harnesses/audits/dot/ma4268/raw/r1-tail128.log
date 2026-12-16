@@ -1,0 +1,151 @@
+=== RUN   TestMA4254Replay
+=== RUN   TestMA4254Replay/pythia
+=== RUN   TestMA4254Replay/pythia/0-1-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=1 width=4096 requests=16 cpu_ns=47065000 elapsed_ns=42292075 alloc_bytes=34107464 alloc_count=6272
+=== RUN   TestMA4254Replay/pythia/0-1-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=1 width=131072 requests=16 cpu_ns=71766000 elapsed_ns=51427566 alloc_bytes=50015048 alloc_count=6977
+=== RUN   TestMA4254Replay/pythia/0-1-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=1 width=524288 requests=16 cpu_ns=240637000 elapsed_ns=165774279 alloc_bytes=109950944 alloc_count=9600
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=pythia cache=0 workers=1 live_heap_delta=754256
+=== RUN   TestMA4254Replay/pythia/0-1-5943532
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=1 width=5943532 requests=16 cpu_ns=1093209000 elapsed_ns=632597251 alloc_bytes=728511624 alloc_count=34919
+=== RUN   TestMA4254Replay/pythia/0-8-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=8 width=4096 requests=16 cpu_ns=44550000 elapsed_ns=22594538 alloc_bytes=34083208 alloc_count=6088
+=== RUN   TestMA4254Replay/pythia/0-8-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=8 width=131072 requests=16 cpu_ns=63967000 elapsed_ns=32831262 alloc_bytes=49984448 alloc_count=6737
+=== RUN   TestMA4254Replay/pythia/0-8-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=8 width=524288 requests=16 cpu_ns=137858000 elapsed_ns=71474731 alloc_bytes=109908920 alloc_count=9246
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=pythia cache=0 workers=8 live_heap_delta=10390504
+=== RUN   TestMA4254Replay/pythia/0-8-5943532
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=8 width=5943532 requests=16 cpu_ns=1451957000 elapsed_ns=742762003 alloc_bytes=728287632 alloc_count=32930
+=== RUN   TestMA4254Replay/pythia/0-32-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=32 width=4096 requests=32 cpu_ns=94689000 elapsed_ns=48294921 alloc_bytes=70508760 alloc_count=12262
+=== RUN   TestMA4254Replay/pythia/0-32-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=32 width=131072 requests=32 cpu_ns=139788000 elapsed_ns=72112505 alloc_bytes=103777848 alloc_count=13591
+=== RUN   TestMA4254Replay/pythia/0-32-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=32 width=524288 requests=32 cpu_ns=307460000 elapsed_ns=154619495 alloc_bytes=220678968 alloc_count=18340
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=pythia cache=0 workers=32 live_heap_delta=46541016
+=== RUN   TestMA4254Replay/pythia/32-1-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=1 width=4096 requests=16 cpu_ns=45771000 elapsed_ns=37109185 alloc_bytes=25774536 alloc_count=5418
+=== RUN   TestMA4254Replay/pythia/32-1-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=1 width=131072 requests=16 cpu_ns=60629000 elapsed_ns=39621687 alloc_bytes=38482912 alloc_count=5736
+=== RUN   TestMA4254Replay/pythia/32-1-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=1 width=524288 requests=16 cpu_ns=122260000 elapsed_ns=74475299 alloc_bytes=89871800 alloc_count=7391
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=pythia cache=32 workers=1 live_heap_delta=272976
+=== RUN   TestMA4254Replay/pythia/32-1-5943532
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=1 width=5943532 requests=16 cpu_ns=1036652000 elapsed_ns=577070604 alloc_bytes=595687800 alloc_count=20579
+=== RUN   TestMA4254Replay/pythia/32-8-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=8 width=4096 requests=16 cpu_ns=38809000 elapsed_ns=19907438 alloc_bytes=25900928 alloc_count=5261
+=== RUN   TestMA4254Replay/pythia/32-8-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=8 width=131072 requests=16 cpu_ns=77871000 elapsed_ns=40345383 alloc_bytes=38701936 alloc_count=5537
+=== RUN   TestMA4254Replay/pythia/32-8-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=8 width=524288 requests=16 cpu_ns=185178000 elapsed_ns=94988706 alloc_bytes=89828960 alloc_count=7045
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=pythia cache=32 workers=8 live_heap_delta=2563880
+=== RUN   TestMA4254Replay/pythia/32-8-5943532
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=8 width=5943532 requests=16 cpu_ns=914289000 elapsed_ns=458614529 alloc_bytes=592292656 alloc_count=18213
+=== RUN   TestMA4254Replay/pythia/32-32-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=32 width=4096 requests=32 cpu_ns=78344000 elapsed_ns=39511619 alloc_bytes=55407368 alloc_count=10753
+=== RUN   TestMA4254Replay/pythia/32-32-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=32 width=131072 requests=32 cpu_ns=111058000 elapsed_ns=56791028 alloc_bytes=82411360 alloc_count=11371
+=== RUN   TestMA4254Replay/pythia/32-32-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=32 width=524288 requests=32 cpu_ns=248535000 elapsed_ns=125262037 alloc_bytes=182125600 alloc_count=14232
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=pythia cache=32 workers=32 live_heap_delta=10233800
+=== RUN   TestMA4254Replay/olmo
+=== RUN   TestMA4254Replay/olmo/0-1-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=1 width=4096 requests=16 cpu_ns=30217000 elapsed_ns=25137870 alloc_bytes=34440464 alloc_count=6071
+=== RUN   TestMA4254Replay/olmo/0-1-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=1 width=131072 requests=16 cpu_ns=40642000 elapsed_ns=28691611 alloc_bytes=50711136 alloc_count=6723
+=== RUN   TestMA4254Replay/olmo/0-1-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=1 width=524288 requests=16 cpu_ns=78687000 elapsed_ns=53389916 alloc_bytes=108161352 alloc_count=9030
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=olmo cache=0 workers=1 live_heap_delta=766744
+=== RUN   TestMA4254Replay/olmo/0-1-6291692
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=1 width=6291692 requests=16 cpu_ns=1136734000 elapsed_ns=685559505 alloc_bytes=843551240 alloc_count=45795
+=== RUN   TestMA4254Replay/olmo/0-8-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=8 width=4096 requests=16 cpu_ns=28029000 elapsed_ns=14549530 alloc_bytes=34417072 alloc_count=5891
+=== RUN   TestMA4254Replay/olmo/0-8-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=8 width=131072 requests=16 cpu_ns=37411000 elapsed_ns=19910849 alloc_bytes=50683128 alloc_count=6500
+=== RUN   TestMA4254Replay/olmo/0-8-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=8 width=524288 requests=16 cpu_ns=83177000 elapsed_ns=42636444 alloc_bytes=108118280 alloc_count=8672
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=olmo cache=0 workers=8 live_heap_delta=10739736
+=== RUN   TestMA4254Replay/olmo/0-8-6291692
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=8 width=6291692 requests=16 cpu_ns=695074000 elapsed_ns=350689729 alloc_bytes=843226688 alloc_count=42929
+=== RUN   TestMA4254Replay/olmo/0-32-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=32 width=4096 requests=32 cpu_ns=57760000 elapsed_ns=29462704 alloc_bytes=71523976 alloc_count=12371
+=== RUN   TestMA4254Replay/olmo/0-32-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=32 width=131072 requests=32 cpu_ns=92922000 elapsed_ns=47532470 alloc_bytes=107743480 alloc_count=13947
+=== RUN   TestMA4254Replay/olmo/0-32-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=32 width=524288 requests=32 cpu_ns=157414000 elapsed_ns=80601290 alloc_bytes=234787560 alloc_count=19686
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=olmo cache=0 workers=32 live_heap_delta=44985960
+=== RUN   TestMA4254Replay/olmo/32-1-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=1 width=4096 requests=16 cpu_ns=24480000 elapsed_ns=19853713 alloc_bytes=27242832 alloc_count=5127
+=== RUN   TestMA4254Replay/olmo/32-1-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=1 width=131072 requests=16 cpu_ns=36063000 elapsed_ns=22385792 alloc_bytes=40030488 alloc_count=5402
+=== RUN   TestMA4254Replay/olmo/32-1-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=1 width=524288 requests=16 cpu_ns=58965000 elapsed_ns=37774859 alloc_bytes=88942376 alloc_count=6814
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=olmo cache=32 workers=1 live_heap_delta=271128
+=== RUN   TestMA4254Replay/olmo/32-1-6291692
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=1 width=6291692 requests=16 cpu_ns=557326000 elapsed_ns=326996685 alloc_bytes=679580152 alloc_count=26083
+=== RUN   TestMA4254Replay/olmo/32-8-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=8 width=4096 requests=16 cpu_ns=21759000 elapsed_ns=11594101 alloc_bytes=27221376 alloc_count=4965
+=== RUN   TestMA4254Replay/olmo/32-8-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=8 width=131072 requests=16 cpu_ns=56883000 elapsed_ns=29363630 alloc_bytes=40003080 alloc_count=5187
+=== RUN   TestMA4254Replay/olmo/32-8-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=8 width=524288 requests=16 cpu_ns=88664000 elapsed_ns=45710517 alloc_bytes=88901456 alloc_count=6484
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=olmo cache=32 workers=8 live_heap_delta=2594536
+=== RUN   TestMA4254Replay/olmo/32-8-6291692
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=8 width=6291692 requests=16 cpu_ns=546910000 elapsed_ns=274697633 alloc_bytes=670622264 alloc_count=21880
+=== RUN   TestMA4254Replay/olmo/32-32-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=32 width=4096 requests=32 cpu_ns=43953000 elapsed_ns=23114392 alloc_bytes=61035704 alloc_count=10781
+=== RUN   TestMA4254Replay/olmo/32-32-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=32 width=131072 requests=32 cpu_ns=64436000 elapsed_ns=33230133 alloc_bytes=90342232 alloc_count=11583
+=== RUN   TestMA4254Replay/olmo/32-32-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=32 width=524288 requests=32 cpu_ns=137391000 elapsed_ns=69647052 alloc_bytes=196889832 alloc_count=14935
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=olmo cache=32 workers=32 live_heap_delta=10361144
+--- PASS: TestMA4254Replay (10.76s)
+    --- PASS: TestMA4254Replay/pythia (6.62s)
+        --- PASS: TestMA4254Replay/pythia/0-1-4096 (0.08s)
+        --- PASS: TestMA4254Replay/pythia/0-1-131072 (0.09s)
+        --- PASS: TestMA4254Replay/pythia/0-1-524288 (0.53s)
+        --- PASS: TestMA4254Replay/pythia/0-1-5943532 (0.99s)
+        --- PASS: TestMA4254Replay/pythia/0-8-4096 (0.05s)
+        --- PASS: TestMA4254Replay/pythia/0-8-131072 (0.07s)
+        --- PASS: TestMA4254Replay/pythia/0-8-524288 (0.16s)
+        --- PASS: TestMA4254Replay/pythia/0-8-5943532 (1.07s)
+        --- PASS: TestMA4254Replay/pythia/0-32-4096 (0.08s)
+        --- PASS: TestMA4254Replay/pythia/0-32-131072 (0.11s)
+        --- PASS: TestMA4254Replay/pythia/0-32-524288 (0.35s)
+        --- PASS: TestMA4254Replay/pythia/32-1-4096 (0.07s)
+        --- PASS: TestMA4254Replay/pythia/32-1-131072 (0.07s)
+        --- PASS: TestMA4254Replay/pythia/32-1-524288 (0.13s)
+        --- PASS: TestMA4254Replay/pythia/32-1-5943532 (0.85s)
+        --- PASS: TestMA4254Replay/pythia/32-8-4096 (0.05s)
+        --- PASS: TestMA4254Replay/pythia/32-8-131072 (0.07s)
+        --- PASS: TestMA4254Replay/pythia/32-8-524288 (0.50s)
+        --- PASS: TestMA4254Replay/pythia/32-8-5943532 (0.76s)
+        --- PASS: TestMA4254Replay/pythia/32-32-4096 (0.07s)
+        --- PASS: TestMA4254Replay/pythia/32-32-131072 (0.09s)
+        --- PASS: TestMA4254Replay/pythia/32-32-524288 (0.30s)
+    --- PASS: TestMA4254Replay/olmo (4.14s)
+        --- PASS: TestMA4254Replay/olmo/0-1-4096 (0.05s)
+        --- PASS: TestMA4254Replay/olmo/0-1-131072 (0.05s)
+        --- PASS: TestMA4254Replay/olmo/0-1-524288 (0.10s)
+        --- PASS: TestMA4254Replay/olmo/0-1-6291692 (0.91s)
+        --- PASS: TestMA4254Replay/olmo/0-8-4096 (0.04s)
+        --- PASS: TestMA4254Replay/olmo/0-8-131072 (0.05s)
+        --- PASS: TestMA4254Replay/olmo/0-8-524288 (0.11s)
+        --- PASS: TestMA4254Replay/olmo/0-8-6291692 (0.56s)
+        --- PASS: TestMA4254Replay/olmo/0-32-4096 (0.05s)
+        --- PASS: TestMA4254Replay/olmo/0-32-131072 (0.08s)
+        --- PASS: TestMA4254Replay/olmo/0-32-524288 (0.21s)
+        --- PASS: TestMA4254Replay/olmo/32-1-4096 (0.04s)
+        --- PASS: TestMA4254Replay/olmo/32-1-131072 (0.05s)
+        --- PASS: TestMA4254Replay/olmo/32-1-524288 (0.08s)
+        --- PASS: TestMA4254Replay/olmo/32-1-6291692 (0.51s)
+        --- PASS: TestMA4254Replay/olmo/32-8-4096 (0.03s)
+        --- PASS: TestMA4254Replay/olmo/32-8-131072 (0.12s)
+        --- PASS: TestMA4254Replay/olmo/32-8-524288 (0.32s)
+        --- PASS: TestMA4254Replay/olmo/32-8-6291692 (0.48s)
+        --- PASS: TestMA4254Replay/olmo/32-32-4096 (0.05s)
+        --- PASS: TestMA4254Replay/olmo/32-32-131072 (0.06s)
+        --- PASS: TestMA4254Replay/olmo/32-32-524288 (0.18s)
+PASS

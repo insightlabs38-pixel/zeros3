@@ -17,3 +17,9 @@ hold heap, 1/8/32 active requests, small non-regression and the
 cache-disabled/verified-reused lanes. Record actual captured suffix
 distribution before choosing a bound. Do not promote the original
 full-window carry if the warmed concurrent retained heap is too high.
+
+Recovery boundary: reuse the SHA-verified MA4254 stock/full executables
+and frozen records where present. If a disposable artifact disappeared,
+rebuild only its exact executable or reconstruct the frozen input and
+check the record-hash receipt. A changed record is a different benchmark
+population, not a replacement for completed MA4254 receipts.
