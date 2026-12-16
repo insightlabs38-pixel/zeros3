@@ -84754,8 +84754,9 @@ type repStreamReader struct {
 // repChanWriter batches the decoder's small writes into pieces of up to
 // repStreamPiece bytes before handing them to the consumer.
 type repChanWriter struct {
-	r   *repStreamReader
-	buf []byte
+	r    *repStreamReader
+	buf  []byte
+	left int64 // bytes the request still expects (a hint that sizes pieces; <= 0: none)
 }
 
 const repStreamPiece = 256 << 10
@@ -84767,10 +84768,17 @@ func (w *repChanWriter) Write(p []byte) (int, error) {
 	n := len(p)
 	for len(p) > 0 {
 		if w.buf == nil {
-			w.buf = make([]byte, 0, repStreamPiece)
+			// DF112: a piece no larger than the bytes still expected (a 4 KiB range allocated and cleared
+			// 256 KiB per request, ~10% of its CPU); a producer that writes more gets full pieces after.
+			k := int64(repStreamPiece)
+			if w.left > 0 && w.left < k {
+				k = w.left
+			}
+			w.buf = make([]byte, 0, k)
 		}
 		c := copy(w.buf[len(w.buf):cap(w.buf)], p)
 		w.buf = w.buf[:len(w.buf)+c]
+		w.left -= int64(c)
 		p = p[c:]
 		if len(w.buf) == cap(w.buf) {
 			if err := w.flush(); err != nil {
@@ -84796,11 +84804,11 @@ func (w *repChanWriter) flush() error {
 }
 
 // startRepStream runs produce(w) on a goroutine and streams its writes.
-func startRepStream(src *storeRepSource, produce func(w io.Writer) error) *repStreamReader {
+func startRepStream(src *storeRepSource, size int64, produce func(w io.Writer) error) *repStreamReader {
 	r := &repStreamReader{ch: make(chan []byte, 4), done: make(chan struct{}), src: src}
 	go func() {
 		defer close(r.ch)
-		w := &repChanWriter{r: r}
+		w := &repChanWriter{r: r, left: size}
 		r.err = produce(w)
 		if r.err == nil {
 			r.err = w.flush()
@@ -85102,7 +85110,7 @@ func (s *Store) repOpenEnvReader(env *repEnv, src *storeRepSource, root *repRoot
 	}
 	inner := produce
 	produce = func(w io.Writer) error { defer done(); return inner(w) }
-	rd := startRepStream(src, produce)
+	rd := startRepStream(src, rng.end-rng.start+1, produce)
 	first, err := rd.next()
 	if err != nil && err != io.EOF {
 		rd.close()
@@ -144426,7 +144434,7 @@ type repSSRangeStats struct {
 // Port source: zeros3-z3/sstz3/decode.go
 type repSScursor struct {
 	rec      *repSSRecipe
-	get      repSSGetter
+	get      repSSGetterAt
 	lim      repSSLimits
 	S        int
 	g        int    // current group
@@ -144444,7 +144452,8 @@ func (c *repSScursor) load(g int) error {
 		return repSSrecipeErr("records beyond the last group")
 	}
 	for s := 0; s < c.S; s++ {
-		b, err := c.get(c.rec.Digests[g*c.S+s])
+		i := g*c.S + s
+		b, err := c.get(i, c.rec.Digests[i])
 		if err != nil {
 			return err
 		}
@@ -144558,8 +144567,12 @@ func repSSDecodeRange(w io.Writer, recipe []byte, get repSSGetter, off, n int64,
 	if err != nil {
 		return repSSRangeStats{}, err
 	}
-	return repSSdecodeIndexed(w, repSSIndex(rec), get, off, n, lim)
+	return repSSdecodeIndexed(w, repSSIndex(rec), func(_ int, id repSSID) ([]byte, error) { return get(id) }, off, n, lim)
 }
+
+// repSSGetterAt fetches the component with digest id, the recipe's digest number i (DF112: a representation knows
+// the declared length of its member i without a lookup by digest).
+type repSSGetterAt func(i int, id repSSID) ([]byte, error)
 
 // repSSIndexed is a parsed recipe with the positions a ranged decode searches (DF112): where each data block
 // starts in the table, how many records precede each block and each group. It is only read after it is built,
@@ -144599,7 +144612,7 @@ func (x *repSSIndexed) retained(raw int) int64 {
 
 // repSSdecodeIndexed is DecodeRange over an indexed recipe: the first block and the group holding its first
 // record are found by binary search, nothing else of the recipe is walked.
-func repSSdecodeIndexed(w io.Writer, x *repSSIndexed, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
+func repSSdecodeIndexed(w io.Writer, x *repSSIndexed, get repSSGetterAt, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
 	var st repSSRangeStats
 	lim = lim.norm()
 	rec := x.rec
@@ -144644,7 +144657,7 @@ func repSSdecodeIndexed(w io.Writer, x *repSSIndexed, get repSSGetter, off, n in
 		bl := &rec.Blocks[bi]
 		var raw []byte
 		if rec.Form == repSSFormBlocks {
-			b, err := get(rec.Digests[bi])
+			b, err := get(bi, rec.Digests[bi])
 			if err != nil {
 				return st, err
 			}
@@ -144746,7 +144759,7 @@ func repSSdecodeIndexed(w io.Writer, x *repSSIndexed, get repSSGetter, off, n in
 		}
 	}
 	if end > dataEnd && n > 0 {
-		t, err := get(rec.Digests[len(rec.Digests)-1])
+		t, err := get(len(rec.Digests)-1, rec.Digests[len(rec.Digests)-1])
 		if err != nil {
 			return st, err
 		}
@@ -152159,7 +152172,7 @@ func (repSCsstDecoder) Decode(c *repCall) error {
 	if err != nil {
 		return err
 	}
-	_, err = repSSdecodeIndexed(c.W, x, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, 0, -1, repStructuredSSTLimits())
+	_, err = repSSdecodeIndexed(c.W, x, c.sstMember, 0, -1, repStructuredSSTLimits())
 	return err
 }
 
@@ -152200,7 +152213,23 @@ func repSCsstRangeTo(c *repCall, w io.Writer, off, n int64) (repSSRangeStats, er
 	if off < 0 || off > x.rec.Size || n > x.rec.Size-off {
 		return repSSRangeStats{}, repSSErrLimit
 	}
-	return repSSdecodeIndexed(w, x, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
+	return repSSdecodeIndexed(w, x, c.sstMember, off, n, repStructuredSSTLimits())
+}
+
+// sstMember is structuredGet for the recipe's digest i, which is the representation's member i: its declared length
+// comes from the member, not from a digest-to-length map built for every request (DF112).
+func (c *repCall) sstMember(i int, id repSSID) ([]byte, error) {
+	if i < 0 || i >= len(c.Rep.Members) || c.Rep.Members[i].SHA != id {
+		return c.structuredGet(id)
+	}
+	n, err := c.env.Src.Size(id)
+	if err != nil {
+		return nil, err
+	}
+	if n < 0 || n > 32<<20 {
+		return nil, errRepLimit
+	}
+	return repReadObject(c.env.Src, id, c.Rep.Members[i].Size, c.env.Limits.norm().MaxWhole)
 }
 
 // repSCsstParsed is the representation's recipe parsed, validated and indexed once (DF112, F38 N1). A range read
