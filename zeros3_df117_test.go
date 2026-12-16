@@ -405,7 +405,9 @@ func TestDF117GraphTiersMatchOracle(t *testing.T) {
 			t.Fatalf("%s explicit: %d chunks differ from the oracle: %v", st.name, len(d), d[:min(len(d), 6)])
 		}
 	}
-	if deltas == 0 || !sharedHot || len(s.graph.reps) == 0 || len(s.graph.bodies) == 0 || s.graph.tiers == nil {
+	// With every commit retired onto its own body (the authority lane), the fixture's objects never depend on the
+	// shared base, so that premise is checked natively only; the oracle comparisons above hold in both.
+	if deltas == 0 || !sharedHot && authCommitHook == nil || len(s.graph.reps) == 0 || len(s.graph.bodies) == 0 || s.graph.tiers == nil {
 		t.Fatalf("not exercised: %d delta marks, shared base hot %v, %d reps, %d bodies", deltas, sharedHot, len(s.graph.reps), len(s.graph.bodies))
 	}
 	t.Logf("%d delta marks agreed with the oracle; %d live records, %d representation roots", deltas, len(s.graph.bodies), len(s.graph.reps))
@@ -441,7 +443,14 @@ func df117Placed(t *testing.T, s *Store, want map[[32]byte]chunkWant) (misplaced
 			ok = err == nil
 		}
 		if !ok {
-			misplaced = append(misplaced, fmt.Sprintf("%x->%v", sum[:4], w.t))
+			var at []string
+			for _, loc := range st.appendLocs(locs[:0], sum) {
+				at = append(at, fmt.Sprintf("%v/%s/open=%v", loc.tier, st.packs[loc.pack].id[:6], st.packs[loc.pack].open))
+			}
+			if _, err := os.Stat(s.chunkPath(sum)); err == nil {
+				at = append(at, "loose")
+			}
+			misplaced = append(misplaced, fmt.Sprintf("%x->%v at %v", sum[:4], w.t, at))
 		}
 	}
 	return misplaced
@@ -450,6 +459,7 @@ func df117Placed(t *testing.T, s *Store, want map[[32]byte]chunkWant) (misplaced
 // Online placement passes over a changing history converge every live chunk into its oracle tier, keep every
 // current and retained version exact, and classify incrementally (each incremental class equals a fresh one).
 func TestDF117PlacementLifecycle(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts the physical tier of every live CDC chunk (record pieces written loose stay loose)
 	df49Verify(t)
 	df117VerifyClasses(t)
 	oldRot := segRotateMinBytes
@@ -468,6 +478,7 @@ func TestDF117PlacementLifecycle(t *testing.T) {
 	}
 	opt := defaultMaintOptions()
 	opt.reuse, opt.Placement = true, true
+	opt.MinMisplacedPercent = 0 // exact convergence is asserted (the share rule's deferral: TestDF117MisplacedShareDefers)
 	passes, moved := 0, 0
 	converge := func(name string) {
 		for range 12 {
@@ -597,6 +608,7 @@ func TestDF117PlacementDamageFailsClosed(t *testing.T) {
 // once a pass sees it unchanged, and the next pass places the history it held (before DF117 the segment kept the
 // history hot, and its dead bytes, until it rolled).
 func TestDF117QuietSegmentPlaced(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts the physical tier of every live CDC chunk (record pieces written loose stay loose)
 	oldRot, oldMin := segRotateMinBytes, segMinSealBytes
 	segRotateMinBytes, segMinSealBytes = math.MaxInt64, 256<<10 // DF37 never fires; a small segment counts as sealable
 	t.Cleanup(func() { segRotateMinBytes, segMinSealBytes = oldRot, oldMin })
@@ -610,6 +622,7 @@ func TestDF117QuietSegmentPlaced(t *testing.T) {
 	}
 	opt := defaultMaintOptions()
 	opt.reuse, opt.Placement = true, true
+	opt.MinMisplacedPercent = 0 // exact convergence is asserted (the share rule's deferral: TestDF117MisplacedShareDefers)
 	var rotated int64
 	placed := 0
 	for range 6 {
@@ -626,5 +639,47 @@ func TestDF117QuietSegmentPlaced(t *testing.T) {
 	}
 	if d := df117Placed(t, s, df117Oracle(t, s)); len(d) > 0 {
 		t.Fatalf("%d live chunks are not in their target tier: %v", len(d), d[:min(len(d), 6)])
+	}
+}
+
+// The online misplaced share: a sealed pack whose misplaced live bytes are below MinMisplacedPercent of its live
+// bytes is left (and reported) by a placement pass; at zero the same pack is placed.
+func TestDF117MisplacedShareDefers(t *testing.T) {
+	g1CDCSpecific(t, "layout") // sizes the misplaced share of a pack from its CDC records
+	oldRot := segRotateMinBytes
+	segRotateMinBytes = math.MaxInt64
+	t.Cleanup(func() { segRotateMinBytes = oldRot })
+	s, _ := df48Store(t)
+	defer s.Close()
+	for k := range 8 { // eight current objects, then one of them replaced: one eighth of the pack becomes history
+		_, err := s.PutObject("b", fmt.Sprintf("k%d", k), b4Body(k, 32<<10), "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	s.sealSegments()
+	_, err := s.PutObject("b", "k0", b4Body(99, 32<<10), "application/octet-stream", nil)
+	mustOK(t, err)
+	opt := defaultMaintOptions()
+	opt.reuse, opt.Placement = true, true
+	if opt.MinMisplacedPercent != placeMinMisplacedPercent || placeMinMisplacedPercent != 25 {
+		t.Fatalf("default share %d", opt.MinMisplacedPercent)
+	}
+	var below int
+	var belowBytes int64
+	for range 3 {
+		rep, err := s.maintainOnline(t.Context(), opt)
+		mustOK(t, err)
+		if rep.Placement.Packs != 0 {
+			t.Fatalf("a pack an eighth misplaced was placed under a 25%% share: %+v", rep.Placement)
+		}
+		below, belowBytes = rep.Placement.BelowMisplacedShare, rep.Placement.BelowMisplacedLogicalBytes
+	}
+	if below == 0 || belowBytes == 0 {
+		t.Fatalf("deferral not reported: %d packs, %d bytes", below, belowBytes)
+	}
+	opt.MinMisplacedPercent = 0
+	rep, err := s.maintainOnline(t.Context(), opt)
+	mustOK(t, err)
+	if rep.Placement.Packs == 0 {
+		t.Fatalf("exact convergence placed nothing: %+v", rep.Placement)
 	}
 }

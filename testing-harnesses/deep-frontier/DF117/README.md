@@ -54,6 +54,8 @@ generated workloads are labelled as such. Single runs are sequential; A/B are in
   B5's reconstruction-ordered layout (the different candidate) does not move it at matched writes: express+migration
   doubles writes and takes 4.4x pass CPU for -22% p50 and no p90 gain; no effect without authority families.
 - Git histories are single-chunk objects (files per object <= 1); co2 is the only multi-chunk family here.
+- Record pieces written as loose files (the authority lane's retire-all mode) stay loose, so online placement does
+  not move them to warm/cold; DF117 did not change loose handling (tests asserting physical tiers are CDC-specific).
 - Local allocation only; remote prices, offload and collection are DF118's (see Interfaces). One host.
 
 ## Interfaces (DF118)

@@ -1,0 +1,9 @@
+# t1run t1run-v4 mode=authority scope=subset strict=true run=20261216T194024Z-5982272bb63a identity=c836a624dfb8fd4e6ba5a38e test_binary=57667556cf09eab34c06fedf29667e63ddc8049ea2a75d20c19b88943d80041b production_binary=96ecf1c90b5f1eb0d1115fdd82c7bb67e801bb7d85433426ae4617e428d52979 git=16585bc7d24c3b7b7654d96281f64042bf4ba50b selection=3af2d4111d889182 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestDF117GraphTiersMatchOracle	1.03	1	20261216T194024Z-5982272bb63a		
+pass	TestDF117MisplacedShareDefers	0.05	1	20261216T194024Z-5982272bb63a		
+pass	TestDF117PlacementDamageFailsClosed	0.05	1	20261216T194024Z-5982272bb63a		
+pass	TestDF117PlacementLifecycle	0.40	1	20261216T194024Z-5982272bb63a		
+pass	TestDF117QuietPlacementOffloadHold	0.22	1	20261216T194024Z-5982272bb63a		
+pass	TestDF117QuietSegmentPlaced	0.11	1	20261216T194024Z-5982272bb63a		
+pass	TestDF117SharedAuthorityBaseTier	0.09	1	20261216T194024Z-5982272bb63a		
