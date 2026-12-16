@@ -1,0 +1,61 @@
+package main
+
+import(
+ "bytes"
+ "encoding/xml"
+ "fmt"
+ "net/http"
+ "net/http/httptest"
+ "net/url"
+ "strings"
+ "testing"
+ "time"
+)
+
+func TestMA4352SignedDeferredURL(t *testing.T){
+ useProductionLayout(t)
+ e:=p2New(t)
+ plain:=strings.Repeat("abcdef-_",105)
+ rich:=strings.Repeat("語%+? &",102)
+ for _,p:=range []string{"plain","dense","biased","reverse","gated-cli"}{
+  for i:=range 129{
+   isSample:=false
+   for k:=range 8{if k*127/7==i{isSample=true}}
+   name:=plain
+   if p=="dense"||p=="biased"&&isSample||p=="reverse"&&!isSample{name=rich}
+   if p=="gated-cli"{name="test.go"}
+   // Exercise common prefixes in addition to listed keys.
+   name=fmt.Sprintf("%s/k-%03d-%s",p,i,name)
+   if i%32==31{name+="/leaf"}
+   _,err:=e.s.PutObject("b",name,[]byte("constant"),"text/plain",nil);mustOK(t,err)
+  }
+ }
+ e.s.sealSegments()
+ cases:=0
+ for _,p:=range []string{"plain","dense","biased","reverse","gated-cli","absent"}{
+  for _,delimiter:=range []string{"","/"}{
+   for _,urlForm:=range []bool{false,true}{
+    for _,width:=range []int{1,128,512}{
+     token:=""
+     for page:=0;page<2;page++ {
+      q:=url.Values{"list-type":{"2"},"max-keys":{fmt.Sprint(width)},"prefix":{p+"/"}}
+      if delimiter!=""{q.Set("delimiter",delimiter)}
+      if urlForm{q.Set("encoding-type","url")}
+      if token!=""{q.Set("continuation-token",token)}
+      raw:=q.Encode()
+      ref:=httptest.NewRecorder();e.srv.ma4352StockList(ref,"b",raw)
+      r:=mustSignedRequest(t,e.signer,http.MethodGet,"http://test.invalid/b?"+raw,nil);r.RequestURI=r.URL.RequestURI()
+      got:=httptest.NewRecorder();e.srv.ServeHTTP(got,r)
+      if got.Code!=200||ref.Code!=200||!bytes.Equal(got.Body.Bytes(),ref.Body.Bytes()){t.Fatal("deferred listing changed XML",p,delimiter,urlForm,width,token)}
+      var result listBucketResult;mustOK(t,xml.Unmarshal(got.Body.Bytes(),&result));cases++
+      if !result.IsTruncated{break}
+      token=result.NextContinuationToken
+      if token==""{t.Fatal("truncated without next token")}
+     }
+    }
+   }
+  }
+ }
+ if cases<72{t.Fatal("fixture coverage shrunk",cases)}
+ t.Logf("MA4352 exact signed sizing placements cases=%d",cases)
+}
