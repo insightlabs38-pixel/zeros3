@@ -1,0 +1,53 @@
+package main
+
+import(
+ "fmt"
+ "io/fs"
+ "os"
+ "path/filepath"
+ "reflect"
+ "runtime"
+ "strings"
+ "syscall"
+ "testing"
+ "time"
+)
+
+func cpu(t *testing.T)int64{
+ t.Helper()
+ var r syscall.Rusage
+ if e:=syscall.Getrusage(syscall.RUSAGE_SELF,&r);e!=nil{t.Fatal(e)}
+ return r.Utime.Nano()+r.Stime.Nano()
+}
+func TestCMakeNativeDirectoryWalk(t *testing.T){
+ for _,tag:=range []string{"tmpfs","checkout"}{
+  t.Run(tag,func(t *testing.T){checkWalk(t,tag,os.Getenv("MA4362_TREE_"+strings.ToUpper(tag)))})
+ }
+ t.Log("MA4362 exact real CMake path topology")
+}
+func checkWalk(t *testing.T,tag,path string){
+ if !filepath.IsAbs(path){t.Fatal("expected fixture path")}
+ expected,skips,err:=stockDiscover(path)
+ if err!=nil||len(skips)!=0||len(expected)!=29126{t.Fatal("invalid corpus",len(expected),len(skips),err)}
+ for _,p:=range []string{path,path+"/",path+"/Tests/.."}{
+  f,s,e:=candidateDiscover(p)
+  if e!=nil||!reflect.DeepEqual(f,expected)||!reflect.DeepEqual(s,skips){t.Fatal("absolute/root error",p,len(f),e)}
+ }
+ t.Run("dot",func(t *testing.T){
+  t.Chdir(path)
+  f,s,e:=candidateDiscover(".")
+  if e!=nil||!reflect.DeepEqual(f,expected)||!reflect.DeepEqual(s,skips){t.Fatal("dot root differs")}
+ })
+ for round:=range 6{
+  for j:=range 2{
+   arm:=(round+j)&1
+   var a,b runtime.MemStats;runtime.ReadMemStats(&a)
+   cp,now:=cpu(t),time.Now()
+   var ordered []string;var excluded []dirSyncSkip
+   if arm==0{ordered,excluded,err=stockDiscover(path)}else{ordered,excluded,err=candidateDiscover(path)}
+   ns,c:=time.Since(now).Nanoseconds(),cpu(t)-cp;runtime.ReadMemStats(&b)
+   if err!=nil||!reflect.DeepEqual(ordered,expected)||!reflect.DeepEqual(excluded,skips){t.Fatal("holdout differs",arm,err)}
+   t.Logf("MA4362 walk fs=%s round=%d arm=%d keys=%d alloc=%d cpu_ns=%d wall_ns=%d",tag,round,arm,len(ordered),b.TotalAlloc-a.TotalAlloc,c,ns)
+  }
+ }
+}
