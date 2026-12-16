@@ -22,13 +22,13 @@ gofmt -w ../tmp/unstamped.go audit_history_prune_typed_test.go
 . ../../run-tools/stamp-df108-clean.sh
 audit_df108_stamp ../tmp/unstamped.go zeros3.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go audit_history_prune_typed_test.go);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
-targets='^Test(MA4114SignedModelWriter|RepZ4ModelStreamingModelLifecycle|DF45ProducerIdentity)$'
-race_targets='^TestMA4114SignedModelWriter$'
+targets='^Test(MA4114SignedModelWriter|MA4114ScratchBound|RepZ4ModelStreamingModelLifecycle|DF45ProducerIdentity)$'
+race_targets='^Test(MA4114SignedModelWriter|MA4114ScratchBound)$'
 run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$race_targets" -count=1 -timeout=460s
-for p in focus race;do test "$(grep -c 'MA4114 exact' "../raw/$p.log")" = 1;done
-test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 3
-test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 1
+for p in focus race;do test "$(grep -c 'MA4114 exact' "../raw/$p.log")" = 2;done
+test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 4
+test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 2
 
 for arch in amd64 arm64;do
  run_executable_phase "linux-$arch" "../raw/linux-$arch.log" "../tmp/build-$arch" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go

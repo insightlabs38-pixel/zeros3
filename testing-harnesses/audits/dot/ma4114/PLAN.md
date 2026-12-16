@@ -10,5 +10,7 @@ and a plane buffer is only reused after it is fully consumed.
 Verify a real stored model root with an actual two-hop tensor and
 XOR-plane body, prior base retirement and native GC/repack, exact
 signed whole/ranges, owner model lifecycle, normal/race, one producer
-stamp, both Linux builds, and byte-exact patch inverse. Keep
+stamp, both Linux builds, and byte-exact patch inverse. Separately verify eight independent writer lanes
+with a two-window cap. The raw window can stay live between partial output
+reads; the allocation evidence is not a peak-residency claim. Keep
 unrelated model range and serialized window-width experiments separate.

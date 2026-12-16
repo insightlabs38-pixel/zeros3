@@ -1,0 +1,96 @@
+=== RUN   TestMA4088PlaneRange
+=== RUN   TestMA4088PlaneRange/copy
+    audit_history_prune_typed_test.go:116: MA4088 copy round=0 arm=0 reads=84 ns=5213765 alloc=25498528 calls=480
+    audit_history_prune_typed_test.go:116: MA4088 copy round=0 arm=1 reads=84 ns=2435048 alloc=12762224 calls=393
+    audit_history_prune_typed_test.go:116: MA4088 copy round=0 arm=2 reads=84 ns=3419399 alloc=25497936 calls=476
+    audit_history_prune_typed_test.go:116: MA4088 copy round=0 arm=3 reads=84 ns=2305408 alloc=12762192 calls=392
+    audit_history_prune_typed_test.go:116: MA4088 copy round=1 arm=1 reads=84 ns=1879976 alloc=12762192 calls=392
+    audit_history_prune_typed_test.go:116: MA4088 copy round=1 arm=2 reads=84 ns=3435062 alloc=25497936 calls=476
+    audit_history_prune_typed_test.go:116: MA4088 copy round=1 arm=3 reads=84 ns=2190864 alloc=12762192 calls=392
+    audit_history_prune_typed_test.go:116: MA4088 copy round=1 arm=0 reads=84 ns=3426950 alloc=25497936 calls=476
+    audit_history_prune_typed_test.go:116: MA4088 copy round=2 arm=2 reads=84 ns=3009631 alloc=25497936 calls=476
+    audit_history_prune_typed_test.go:116: MA4088 copy round=2 arm=3 reads=84 ns=2105817 alloc=12762192 calls=392
+    audit_history_prune_typed_test.go:116: MA4088 copy round=2 arm=0 reads=84 ns=3237094 alloc=25497936 calls=476
+    audit_history_prune_typed_test.go:116: MA4088 copy round=2 arm=1 reads=84 ns=2003803 alloc=12762192 calls=392
+    audit_history_prune_typed_test.go:116: MA4088 copy round=3 arm=3 reads=84 ns=2059937 alloc=12762192 calls=392
+    audit_history_prune_typed_test.go:116: MA4088 copy round=3 arm=0 reads=84 ns=3866277 alloc=25498064 calls=478
+    audit_history_prune_typed_test.go:116: MA4088 copy round=3 arm=1 reads=84 ns=1518255 alloc=12762192 calls=392
+    audit_history_prune_typed_test.go:116: MA4088 copy round=3 arm=2 reads=84 ns=3837900 alloc=25497936 calls=476
+    audit_history_prune_typed_test.go:116: MA4088 copy round=4 arm=0 reads=84 ns=3252046 alloc=25497936 calls=476
+    audit_history_prune_typed_test.go:116: MA4088 copy round=4 arm=1 reads=84 ns=1891829 alloc=12762192 calls=392
+    audit_history_prune_typed_test.go:116: MA4088 copy round=4 arm=2 reads=84 ns=2925188 alloc=25497936 calls=476
+    audit_history_prune_typed_test.go:116: MA4088 copy round=4 arm=3 reads=84 ns=1746835 alloc=12762192 calls=392
+    audit_history_prune_typed_test.go:119: MA4088 exact: copy result, source offsets and charged work
+=== RUN   TestMA4088PlaneRange/planes
+    audit_history_prune_typed_test.go:116: MA4088 planes round=0 arm=0 reads=288 ns=14277418 alloc=51034744 calls=1089
+    audit_history_prune_typed_test.go:116: MA4088 planes round=0 arm=1 reads=288 ns=12655531 alloc=38293280 calls=998
+    audit_history_prune_typed_test.go:116: MA4088 planes round=0 arm=2 reads=288 ns=13261296 alloc=41540944 calls=1018
+    audit_history_prune_typed_test.go:116: MA4088 planes round=0 arm=3 reads=288 ns=11411134 alloc=28805152 calls=934
+    audit_history_prune_typed_test.go:116: MA4088 planes round=1 arm=1 reads=288 ns=13094203 alloc=38292848 calls=994
+    audit_history_prune_typed_test.go:116: MA4088 planes round=1 arm=2 reads=288 ns=13536150 alloc=41540896 calls=1018
+    audit_history_prune_typed_test.go:116: MA4088 planes round=1 arm=3 reads=288 ns=11028748 alloc=28805152 calls=934
+    audit_history_prune_typed_test.go:116: MA4088 planes round=1 arm=0 reads=288 ns=13818636 alloc=51028576 calls=1078
+    audit_history_prune_typed_test.go:116: MA4088 planes round=2 arm=2 reads=288 ns=12834096 alloc=41540896 calls=1018
+    audit_history_prune_typed_test.go:116: MA4088 planes round=2 arm=3 reads=288 ns=10898486 alloc=28805152 calls=934
+    audit_history_prune_typed_test.go:116: MA4088 planes round=2 arm=0 reads=288 ns=12786829 alloc=51028576 calls=1078
+    audit_history_prune_typed_test.go:116: MA4088 planes round=2 arm=1 reads=288 ns=12720766 alloc=38293168 calls=997
+    audit_history_prune_typed_test.go:116: MA4088 planes round=3 arm=3 reads=288 ns=11568762 alloc=28805488 calls=937
+    audit_history_prune_typed_test.go:116: MA4088 planes round=3 arm=0 reads=288 ns=12871312 alloc=51028592 calls=1078
+    audit_history_prune_typed_test.go:116: MA4088 planes round=3 arm=1 reads=288 ns=12085331 alloc=38292832 calls=994
+    audit_history_prune_typed_test.go:116: MA4088 planes round=3 arm=2 reads=288 ns=13620968 alloc=41540896 calls=1018
+    audit_history_prune_typed_test.go:116: MA4088 planes round=4 arm=0 reads=288 ns=15352770 alloc=51028592 calls=1078
+    audit_history_prune_typed_test.go:116: MA4088 planes round=4 arm=1 reads=288 ns=12986151 alloc=38292832 calls=994
+    audit_history_prune_typed_test.go:116: MA4088 planes round=4 arm=2 reads=288 ns=13263949 alloc=41540896 calls=1018
+    audit_history_prune_typed_test.go:116: MA4088 planes round=4 arm=3 reads=288 ns=11160055 alloc=28805152 calls=934
+    audit_history_prune_typed_test.go:119: MA4088 exact: planes result, source offsets and charged work
+=== RUN   TestMA4088PlaneRange/xor
+    audit_history_prune_typed_test.go:116: MA4088 xor round=0 arm=0 reads=432 ns=23710198 alloc=63779072 calls=1369
+    audit_history_prune_typed_test.go:116: MA4088 xor round=0 arm=1 reads=432 ns=21210237 alloc=51043088 calls=1284
+    audit_history_prune_typed_test.go:116: MA4088 xor round=0 arm=2 reads=432 ns=20542860 alloc=54291152 calls=1308
+    audit_history_prune_typed_test.go:116: MA4088 xor round=0 arm=3 reads=432 ns=19293375 alloc=41555168 calls=1222
+    audit_history_prune_typed_test.go:116: MA4088 xor round=1 arm=1 reads=432 ns=21332161 alloc=51043200 calls=1285
+    audit_history_prune_typed_test.go:116: MA4088 xor round=1 arm=2 reads=432 ns=23574087 alloc=54290928 calls=1306
+    audit_history_prune_typed_test.go:116: MA4088 xor round=1 arm=3 reads=432 ns=22222800 alloc=41555728 calls=1227
+    audit_history_prune_typed_test.go:116: MA4088 xor round=1 arm=0 reads=432 ns=22729133 alloc=63778832 calls=1368
+    audit_history_prune_typed_test.go:116: MA4088 xor round=2 arm=2 reads=432 ns=20475308 alloc=54291376 calls=1310
+    audit_history_prune_typed_test.go:116: MA4088 xor round=2 arm=3 reads=432 ns=21467251 alloc=41555296 calls=1223
+    audit_history_prune_typed_test.go:116: MA4088 xor round=2 arm=0 reads=432 ns=22539367 alloc=63779056 calls=1370
+    audit_history_prune_typed_test.go:116: MA4088 xor round=2 arm=1 reads=432 ns=21084337 alloc=51043312 calls=1286
+    audit_history_prune_typed_test.go:116: MA4088 xor round=3 arm=3 reads=432 ns=21799256 alloc=41555376 calls=1224
+    audit_history_prune_typed_test.go:116: MA4088 xor round=3 arm=0 reads=432 ns=24670878 alloc=63778608 calls=1366
+    audit_history_prune_typed_test.go:116: MA4088 xor round=3 arm=1 reads=432 ns=21521757 alloc=51043312 calls=1286
+    audit_history_prune_typed_test.go:116: MA4088 xor round=3 arm=2 reads=432 ns=23754640 alloc=54291376 calls=1310
+    audit_history_prune_typed_test.go:116: MA4088 xor round=4 arm=0 reads=432 ns=22622347 alloc=63778720 calls=1367
+    audit_history_prune_typed_test.go:116: MA4088 xor round=4 arm=1 reads=432 ns=21366682 alloc=51043088 calls=1284
+    audit_history_prune_typed_test.go:116: MA4088 xor round=4 arm=2 reads=432 ns=20028244 alloc=54290928 calls=1306
+    audit_history_prune_typed_test.go:116: MA4088 xor round=4 arm=3 reads=432 ns=20384652 alloc=41555168 calls=1222
+    audit_history_prune_typed_test.go:119: MA4088 exact: xor result, source offsets and charged work
+=== RUN   TestMA4088PlaneRange/mixed
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=0 arm=0 reads=312 ns=13690238 alloc=51020496 calls=1141
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=0 arm=1 reads=312 ns=13328737 alloc=51020016 calls=1138
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=0 arm=2 reads=312 ns=13254019 alloc=41531920 calls=1066
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=0 arm=3 reads=312 ns=13160128 alloc=41531904 calls=1066
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=1 arm=1 reads=312 ns=14046555 alloc=51020016 calls=1138
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=1 arm=2 reads=312 ns=14570095 alloc=41531936 calls=1066
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=1 arm=3 reads=312 ns=13503576 alloc=41532032 calls=1067
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=1 arm=0 reads=312 ns=15034571 alloc=51020352 calls=1141
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=2 arm=2 reads=312 ns=14516148 alloc=41531936 calls=1066
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=2 arm=3 reads=312 ns=14513955 alloc=41531920 calls=1066
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=2 arm=0 reads=312 ns=14612824 alloc=51020016 calls=1138
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=2 arm=1 reads=312 ns=13988452 alloc=51020016 calls=1138
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=3 arm=3 reads=312 ns=14683806 alloc=41531936 calls=1066
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=3 arm=0 reads=312 ns=14380208 alloc=51020016 calls=1138
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=3 arm=1 reads=312 ns=15211107 alloc=51020000 calls=1138
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=3 arm=2 reads=312 ns=14344771 alloc=41531936 calls=1066
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=4 arm=0 reads=312 ns=14735480 alloc=51020016 calls=1138
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=4 arm=1 reads=312 ns=14536659 alloc=51020016 calls=1138
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=4 arm=2 reads=312 ns=13776413 alloc=41531936 calls=1066
+    audit_history_prune_typed_test.go:116: MA4088 mixed round=4 arm=3 reads=312 ns=13772011 alloc=41531904 calls=1066
+    audit_history_prune_typed_test.go:119: MA4088 exact: mixed result, source offsets and charged work
+--- PASS: TestMA4088PlaneRange (1.05s)
+    --- PASS: TestMA4088PlaneRange/copy (0.06s)
+    --- PASS: TestMA4088PlaneRange/planes (0.26s)
+    --- PASS: TestMA4088PlaneRange/xor (0.44s)
+    --- PASS: TestMA4088PlaneRange/mixed (0.29s)
+PASS
+ok  	zeros3	1.056s

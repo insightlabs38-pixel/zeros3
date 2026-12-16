@@ -2,6 +2,9 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"io"
 	"testing"
 )
 
@@ -73,4 +76,40 @@ func TestMA4114SignedModelWriter(t *testing.T) {
 		}
 	}
 	t.Log("MA4114 exact: native basis, residual plane bytes, post-retirement signed ranges")
+}
+
+func TestMA4114ScratchBound(t *testing.T) {
+	const readers = 8
+	const n = (1 << 20) + 206
+	ch := make(chan error, readers)
+	for lane := range readers {
+		go func(lane int) {
+			raw := make([]byte, n)
+			for i := range raw {
+				raw[i] = byte((i*31 + lane*101) ^ i>>7)
+			}
+			p := &repModelPlaneReader{src: bytes.NewReader(raw), size: n, width: 2,
+				elems: repModelWindow / 2, h: sha256.New()}
+			h := sha256.New()
+			if k, e := io.CopyBuffer(h, p, make([]byte, 2031+lane*2)); e != nil || k != n {
+				ch <- fmt.Errorf("lane %d writer size=%d err=%v", lane, k, e)
+				return
+			}
+			wantRaw := sha256.Sum256(raw)
+			wantPlane := sha256.Sum256(repMDPlaneChunks(raw, 2, repModelWindow/2))
+			if !bytes.Equal(p.h.Sum(nil), wantRaw[:]) || !bytes.Equal(h.Sum(nil), wantPlane[:]) {
+				ch <- fmt.Errorf("lane %d scratch data aliased", lane)
+				return
+			}
+			if cap(p.raw) > repModelWindow || cap(p.out) > repModelWindow {
+				ch <- fmt.Errorf("lane %d exceeded raw/plane caps %d/%d", lane, cap(p.raw), cap(p.out))
+				return
+			}
+			ch <- nil
+		}(lane)
+	}
+	for range readers {
+		mustOK(t, <-ch)
+	}
+	t.Log("MA4114 exact: eight independent writer lanes with two bounded windows each")
 }
