@@ -1,0 +1,80 @@
+[
+  {
+    "file": "curl-tiny.zst",
+    "positions": 4093,
+    "full_hash_codes": 4194304,
+    "distinct_upper": 1548,
+    "max_chain_upper": 1190,
+    "baseline_head_bytes": 16777216,
+    "exact_key_probe_table_capacity": 8192,
+    "exact_key_probe_table_bytes": 65536,
+    "input_updates_equivalent": 4093,
+    "probing_past_first": 784,
+    "max_probes": 13
+  },
+  {
+    "file": "curl-short.zst",
+    "positions": 98301,
+    "full_hash_codes": 4194304,
+    "distinct_upper": 9498,
+    "max_chain_upper": 14515,
+    "baseline_head_bytes": 16777216,
+    "exact_key_probe_table_capacity": 262144,
+    "exact_key_probe_table_bytes": 2097152,
+    "input_updates_equivalent": 98301,
+    "probing_past_first": 4376,
+    "max_probes": 6
+  },
+  {
+    "file": "curl-multi.zst",
+    "positions": 393213,
+    "full_hash_codes": 4194304,
+    "distinct_upper": 42989,
+    "max_chain_upper": 27421,
+    "baseline_head_bytes": 16777216,
+    "exact_key_probe_table_capacity": 1048576,
+    "exact_key_probe_table_bytes": 8388608,
+    "input_updates_equivalent": 393213,
+    "probing_past_first": 6102,
+    "max_probes": 4
+  },
+  {
+    "file": "nginx-tiny.zst",
+    "positions": 4093,
+    "full_hash_codes": 4194304,
+    "distinct_upper": 1737,
+    "max_chain_upper": 1139,
+    "baseline_head_bytes": 16777216,
+    "exact_key_probe_table_capacity": 8192,
+    "exact_key_probe_table_bytes": 65536,
+    "input_updates_equivalent": 4093,
+    "probing_past_first": 1018,
+    "max_probes": 18
+  },
+  {
+    "file": "nginx-short.zst",
+    "positions": 98301,
+    "full_hash_codes": 4194304,
+    "distinct_upper": 13922,
+    "max_chain_upper": 7259,
+    "baseline_head_bytes": 16777216,
+    "exact_key_probe_table_capacity": 262144,
+    "exact_key_probe_table_bytes": 2097152,
+    "input_updates_equivalent": 98301,
+    "probing_past_first": 6362,
+    "max_probes": 6
+  },
+  {
+    "file": "nginx-multi.zst",
+    "positions": 393213,
+    "full_hash_codes": 4194304,
+    "distinct_upper": 27518,
+    "max_chain_upper": 33844,
+    "baseline_head_bytes": 16777216,
+    "exact_key_probe_table_capacity": 1048576,
+    "exact_key_probe_table_bytes": 8388608,
+    "input_updates_equivalent": 393213,
+    "probing_past_first": 5648,
+    "max_probes": 4
+  }
+]

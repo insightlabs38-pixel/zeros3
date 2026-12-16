@@ -40,6 +40,7 @@ func TestMA4142ParquetMetadataState(t *testing.T) {
 			}
 			l := newAuthLab(t)
 			l.put(f.File, raw)
+			ma4142Mode = 0
 			l.s.rep.hardCodecs.Store(true)
 			mem := map[[32]byte][]byte{}
 			root, _, e := l.s.repConstructMem(l.man(f.File), bytes.NewReader(raw), nil, 0, true, mem)

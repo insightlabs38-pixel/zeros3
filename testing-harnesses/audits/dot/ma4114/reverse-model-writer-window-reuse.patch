@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b9b5eac2e8f235261fb39cb28b812bebe188fdb5cd43ce2f7ebee210d3f59def"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 
+@@ -143305,10 +143305,7 @@
+ // PlaneChunks is the encoder side of the residual layout: it separates b (a multiple of w long)
+ // chunk by chunk, e elements per chunk.
+ func repMDPlaneChunks(b []byte, w, e int) []byte {
+-	return repMDPlaneChunksInto(make([]byte, len(b)), b, w, e)
+-}
+-
+-func repMDPlaneChunksInto(out, b []byte, w, e int) []byte {
++	out := make([]byte, len(b))
+ 	if w == 1 {
+ 		copy(out, b)
+ 		return out
+@@ -143796,7 +143793,6 @@
+ 	width, elems int
+ 	h            hash.Hash
+ 	out          []byte
+-	raw          []byte
+ 	pos          int
+ }
+ 
+@@ -143812,12 +143808,7 @@
+ 		if n <= 0 || n%int64(r.width) != 0 {
+ 			return 0, errRepUnsupported
+ 		}
+-		// The previous plane image has already been consumed. The raw
+-		// input belongs to this reader and a successful ReadAt fills it.
+-		if cap(r.raw) < int(n) {
+-			r.raw = make([]byte, int(n))
+-		}
+-		raw := r.raw[:n]
++		raw := make([]byte, int(n))
+ 		if err := repReadFullAt(r.src, raw, r.off); err != nil {
+ 			return 0, err
+ 		}
+@@ -143834,10 +143825,7 @@
+ 				raw[i] ^= base[i]
+ 			}
+ 		}
+-		if cap(r.out) < int(n) {
+-			r.out = make([]byte, int(n))
+-		}
+-		r.out = repMDPlaneChunksInto(r.out[:n], raw, r.width, r.elems)
++		r.out = repMDPlaneChunks(raw, r.width, r.elems)
+ 		r.pos = 0
+ 		r.off += n
+ 	}
