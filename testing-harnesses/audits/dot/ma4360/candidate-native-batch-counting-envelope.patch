@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129,24 +129,24 @@
+ //    64738    Remote replication (`zeros3 replicate`)
+ //    66108    Peer-assisted corruption repair (`zeros3 repair`)
+ //    66810    Namespace (prefix/bucket) replication
+-//    69386    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69594    Snapshots and restore
+-//    71867    Structural diff and inspect (introspection)
+-//    74518    Portable snapshot bundles (`zeros3 bundle`)
+-//    76340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96727    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108984    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116640    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117726    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   119038    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   120270    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121722    Verified decoded-window cache (B9)
+-//   124008    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   125300    Windowed and estimated similarity deltas (extracted dcore)
+-//   127559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141958    CLI dispatch, HTTP server/startup, and main
++//    69405    Copy-on-write namespace fork (`zeros3 fork`)
++//    69613    Snapshots and restore
++//    71886    Structural diff and inspect (introspection)
++//    74537    Portable snapshot bundles (`zeros3 bundle`)
++//    76359    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77239    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96746    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   109003    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116659    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117745    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   119057    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   120289    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121741    Verified decoded-window cache (B9)
++//   124027    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   125319    Windowed and estimated similarity deltas (extracted dcore)
++//   127578    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135705    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141977    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -69220,11 +69220,11 @@
+ 		w.commitIndex = append(w.commitIndex, i)
+ 	}
+ 	// Bound the commit envelope before transferring any payload for this window.
+-	control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: w.commits})
++	size, err := nativeCommitEnvelopeSize(w.commits)
+ 	if err != nil {
+ 		return err
+ 	}
+-	if len(control) > maxNativeBatchBytes {
++	if size > maxNativeBatchBytes {
+ 		return errNativeBatchSize
+ 	}
+ 	w.missing = make(map[string]bool)
+@@ -69250,6 +69250,25 @@
+ 	return nil
+ }
+ 
++// nativeCommitCount counts the transient Encoder output without
++// copying its scratch into a new body. The actual sender still
++// serializes and signs its original envelope exactly as before.
++type nativeCommitCount int
++
++func (c *nativeCommitCount) Write(p []byte) (int, error) {
++	*c += nativeCommitCount(len(p))
++	return len(p), nil
++}
++
++func nativeCommitEnvelopeSize(commits []syncCommitRequest) (int, error) {
++	var n nativeCommitCount
++	enc := json.NewEncoder(&n)
++	if err := enc.Encode(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: commits}); err != nil {
++		return 0, err
++	}
++	return int(n) - 1, nil // Encoder adds one trailing newline; Marshal does not.
++}
++
+ // runNativeReplWindow relays a planned window's missing chunks, except
+ // those the previous window delivered after this one negotiated, commits
+ // it and returns the chunks it delivered.
+@@ -114961,7 +114980,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
++const rgProducerSource = "33949e6639283fb4f799bd7ed9c4682e583cc53f10b137af9c5998deb8161559"
+ 
+ // END rgProducerSource
+ 
