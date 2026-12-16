@@ -32,5 +32,15 @@ audit patches mechanically.
 | Harness candidates, not installed | [MA4200](ma4200/RESULTS.md) seals successful test logs; [MA4214](ma4214/RESULTS.md) separately checks executable+log recovery. [LR1020](lr1020/README.md) verifies OS page cache independently of serving cache. [MA4228](ma4228/README.md) independently regenerates exact audit inputs without replaying successful tests. |
 | Research only | [LR996](lr996/RESULTS.md) continuous newest anchoring lowered latest source input but rewrote much more; [LR998](lr998/RESULTS.md)/[LR1000](lr1000/RESULTS.md) show physically small inner frames and cache order are different tradeoffs. No API, default, or device-latency conclusions. |
 
+## LIST, sampler and namespace continuation
+
+| Status | Evidence and practical decision |
+|---|---|
+| Clean low-memory sampler | [MA4310](ma4310/README.md) is one clean bounded scratch artifact, both Linux builds and reverse. [MA4306](ma4306/README.md) is the measured counterpart: about 30% fewer allocated bytes in dry-run and 6% in full Repack, same ext4 reclaim and signed reads; no speed claim. |
+| Did not transfer to actual layouts | [MA4312](ma4312/README.md) found 26–34% lower signed local CPU when manifests were dense or interleaved, at higher stored bytes; [MA4314](ma4314/README.md) reduced unsuccessful search work but missed interior portions. [MA4318](ma4318/README.md) attempted both on true curl/nginx bytes and pack layouts and emitted zero batches. Keep both off by default. |
+| Namespace, separate from manifest I/O | [MA4320](ma4320/README.md) shows about 10% less allocation in two checkpoint seek shapes, mixed timings, and exact continuation. [MA4332](ma4332/PLAN.md) is the standalone qualification, not yet a port artifact. |
+| Narrow URL encoding lead | [MA4316](ma4316/README.md) measured long-key runs independently from capacity sizing. [MA4322](ma4322/README.md) rejects unchecked sample-based reserve; exact counting helped dense pages but missed all unsampled expansion. [MA4336](ma4336/PLAN.md) tests deferred exact sizing. [LR1044](lr1044/README.md) establishes scope: no keys at the conservative length cutoff in either archive. |
+| Independent source replication follow-up | [MA4334](ma4334/PLAN.md) keeps stable classification but reduces scratch; [MA4338](ma4338/PLAN.md) prices a source LIST projection while keeping signed requests and listed size. Neither is a validated port. |
+
 Full item-by-item navigation: [audit handoff](DF110111-AUDIT-HANDOFF.md).
 Statuses above describe branch evidence, not release integration.

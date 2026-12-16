@@ -1,0 +1,58 @@
+package main
+
+import(
+ "encoding/xml"
+ "fmt"
+ "net/http/httptest"
+ "runtime"
+ "syscall"
+ "testing"
+ "time"
+)
+
+func ma4338CPU(t *testing.T)int64{
+ t.Helper();var r syscall.Rusage;mustOK(t,syscall.Getrusage(syscall.RUSAGE_SELF,&r))
+ return r.Utime.Nano()+r.Stime.Nano()
+}
+func TestMA4338SignedDiscovery(t *testing.T){
+ useProductionLayout(t)
+ e:=p2New(t)
+ for i:=range 2060{
+  name:=fmt.Sprintf("dataset/k-%04d %% é",i)
+  if i>=2048 {name=fmt.Sprintf("small/k-%04d",i)}
+  _,err:=e.s.PutObject("b",name,make([]byte,i%17),"application/octet-stream",nil);mustOK(t,err)
+ }
+ creds:=Credentials{AccessKeyID:e.signer.accessKey,SecretAccessKey:e.signer.secretKey}
+ ts:=httptest.NewServer(e.srv);defer ts.Close()
+ cfg:=syncClientConfig{Endpoint:ts.URL,Bucket:"b",Creds:creds,Region:e.signer.region,HTTPClient:ts.Client()}
+ for _,shape:=range []struct{prefix string;count int}{{"dataset/",2048},{"small/",12},{"absent/",0}}{
+  want,err:=listSourceObjects(cfg,shape.prefix);mustOK(t,err)
+  if len(want)!=shape.count{t.Fatal("bad fixture count",shape)}
+  rounds:=6;if testRace{rounds=1}
+  for round:=range rounds{
+   for j:=range 2{
+    mode:=(round+j)%2
+    var before,after runtime.MemStats;runtime.ReadMemStats(&before);c,now:=ma4338CPU(t),time.Now()
+    var old []xmlContent;var got []ma4338Object
+    if mode==0 {old,err=listSourceObjects(cfg,shape.prefix)} else {got,err=ma4338ListSourceObjects(cfg,shape.prefix)}
+    elapsed,cpu:=time.Since(now).Nanoseconds(),ma4338CPU(t)-c;runtime.ReadMemStats(&after)
+    mustOK(t,err)
+    if mode==0{
+     if len(old)!=len(want){t.Fatal("stock changed count")}
+     for i,x:=range old{if x.Key!=want[i].Key||x.Size!=want[i].Size{t.Fatal("stock changes",i)}}
+    }else{
+     if len(got)!=len(want){t.Fatal("wrong count")}
+     for i,x:=range got{if x.Key!=want[i].Key||x.Size!=want[i].Size{t.Fatal("wrong key/size",i,x)}}
+    }
+    t.Logf("MA4338 discovery prefix=%s round=%d arm=%d count=%d alloc=%d cpu_ns=%d wall_ns=%d",shape.prefix,round,mode,shape.count,after.TotalAlloc-before.TotalAlloc,cpu,elapsed)
+   }
+  }
+ }
+ for _,body:=range []string{"<Wrong/>","<ListBucketResult><MaxKeys>x</MaxKeys></ListBucketResult>","<ListBucketResult><KeyCount>x</KeyCount></ListBucketResult>","<ListBucketResult><IsTruncated>x</IsTruncated></ListBucketResult>","<ListBucketResult><Contents><Size>x</Size></Contents></ListBucketResult>","<ListBucketResult><Contents><ETag>&bad;</ETag></Contents></ListBucketResult>","<ListBucketResult><Contents><ETag>x</Contents></ListBucketResult>","<ListBucketResult><Contents><LastModified>any</LastModified><Key>k</Key><Size>7</Size></Contents></ListBucketResult>"}{
+  var a listBucketResult;var b ma4338Page
+  ea,eb:=xml.Unmarshal([]byte(body),&a),xml.Unmarshal([]byte(body),&b)
+  if (ea==nil)!=(eb==nil){t.Fatal("schema result changed",body,ea,eb)}
+  if ea==nil && (len(a.Contents)!=len(b.Contents)||len(b.Contents)==1&&b.Contents[0].Size!=7){t.Fatal("literal schema control")}
+ }
+ t.Log("MA4338 exact signed key and size discovery")
+}
