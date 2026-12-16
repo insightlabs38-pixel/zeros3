@@ -77992,6 +77992,27 @@ func (c *repReadCache) putRep(id [32]byte, rep *repObject, size int64) {
 	c.evictLocked()
 }
 
+// repDerivedOf returns the immutable structure build parses from the call's representation, kept in the read cache
+// under the representation's digest (DF112). A hit of another type, or no cache, builds afresh; a failed build is
+// returned and never cached; cost is the retained bytes charged against the cache budget. build must only read
+// the representation (the digest binds everything it may depend on), and the value must never be modified.
+func repDerivedOf[T any](c *repCall, build func() (T, int64, error)) (T, error) {
+	var cache *repReadCache
+	if c.env != nil {
+		cache = c.env.Cache
+	}
+	if cache != nil {
+		if v, ok := cache.getDerived(c.ID).(T); ok {
+			return v, nil
+		}
+	}
+	v, cost, err := build()
+	if err == nil && cache != nil {
+		cache.putDerived(c.ID, v, cost)
+	}
+	return v, err
+}
+
 // derived caches an immutable structure parsed from a representation (keyed by
 // the representation's digest), such as a CAR block table.
 func (c *repReadCache) getDerived(id [32]byte) any {
@@ -94148,13 +94169,7 @@ func repRangeReader(c *repCall, off, n int64) (func(w io.Writer) error, error) {
 		}
 	case repKindSST: // B10: only the overlapped data blocks (whole-table rebuilds took 282 ms per 4 KiB)
 		if n <= 64<<20 {
-			return func(w io.Writer) error {
-				b, _, err := repSCReadSSTRange(c, off, n)
-				if err == nil {
-					_, err = w.Write(b)
-				}
-				return err
-			}, nil
+			return func(w io.Writer) error { _, err := repSCsstRangeTo(c, w, off, n); return err }, nil
 		}
 	case repKindConcat:
 		if concatRangeSupported(c.Rep, off, off+n) {
@@ -144538,12 +144553,56 @@ func repSSDecode(w io.Writer, recipe []byte, get repSSGetter, lim repSSLimits) e
 // the data blocks overlapping the range are rebuilt, and only the groups holding their
 // records are fetched; the tail component is fetched only if the range reaches it.
 func repSSDecodeRange(w io.Writer, recipe []byte, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
-	var st repSSRangeStats
 	lim = lim.norm()
 	rec, err := repSSParseRecipe(recipe, lim)
 	if err != nil {
-		return st, err
+		return repSSRangeStats{}, err
 	}
+	return repSSdecodeIndexed(w, repSSIndex(rec), get, off, n, lim)
+}
+
+// repSSIndexed is a parsed recipe with the positions a ranged decode searches (DF112): where each data block
+// starts in the table, how many records precede each block and each group. It is only read after it is built,
+// so one value serves concurrent decodes (the read cache keeps it by representation digest).
+type repSSIndexed struct {
+	rec    *repSSRecipe
+	starts []int64 // starts[i]: table offset of block i; starts[len(Blocks)]: end of the data blocks
+	before []int64 // before[i]: records in blocks [0, i)
+	groups []int64 // groups[g]: records in groups [0, g); groups[len(Groups)]: every record
+}
+
+func repSSIndex(rec *repSSRecipe) *repSSIndexed {
+	x := &repSSIndexed{rec: rec, starts: make([]int64, len(rec.Blocks)+1), before: make([]int64, len(rec.Blocks)+1), groups: make([]int64, len(rec.Groups)+1)}
+	for i := range rec.Blocks {
+		x.starts[i+1] = x.starts[i] + int64(rec.Blocks[i].CSize) + repSStrailerLen
+		x.before[i+1] = x.before[i] + int64(rec.Blocks[i].Entries)
+	}
+	for g, k := range rec.Groups {
+		x.groups[g+1] = x.groups[g] + int64(k)
+	}
+	return x
+}
+
+// retained is the memory an indexed recipe keeps: the recipe bytes its block recipes alias, the parsed slices and
+// the position tables.
+func (x *repSSIndexed) retained(raw int) int64 {
+	r := x.rec
+	n := int64(raw) + 1024 + int64(cap(r.Blocks))*int64(reflect.TypeFor[repSSBlockRec]().Size()) + 8*int64(cap(r.Trailers)) +
+		4*int64(cap(r.Groups)) + 32*int64(cap(r.Digests)) + 8*int64(len(x.starts)+len(x.before)+len(x.groups))
+	for i := range r.Blocks {
+		if e := r.Blocks[i].Explicit; e != nil {
+			n += 64 + 4*int64(cap(e.Restarts)+cap(e.Shared))
+		}
+	}
+	return n
+}
+
+// repSSdecodeIndexed is DecodeRange over an indexed recipe: the first block and the group holding its first
+// record are found by binary search, nothing else of the recipe is walked.
+func repSSdecodeIndexed(w io.Writer, x *repSSIndexed, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
+	var st repSSRangeStats
+	lim = lim.norm()
+	rec := x.rec
 	if off < 0 || off > rec.Size {
 		return st, repSSErrLimit
 	}
@@ -144555,28 +144614,17 @@ func repSSDecodeRange(w io.Writer, recipe []byte, get repSSGetter, off, n int64,
 	}
 	end := off + n
 	dataEnd := rec.Size - rec.TailLen
-	// physical offsets of the blocks
-	starts := make([]int64, len(rec.Blocks)+1)
-	for i := range rec.Blocks {
-		starts[i+1] = starts[i] + int64(rec.Blocks[i].CSize) + repSStrailerLen
-	}
+	starts := x.starts
 	first := sort.Search(len(rec.Blocks), func(i int) bool { return starts[i+1] > off })
 	cur := &repSScursor{rec: rec, get: get, lim: lim, S: rec.Form.streams(), st: &st}
 	var bw repSSBlockWriter
 	var key []byte
 	var payload bytes.Buffer
 	if rec.Form != repSSFormBlocks && first < len(rec.Blocks) && off < dataEnd && n > 0 {
-		var r0 int64
-		for i := 0; i < first; i++ {
-			r0 += int64(rec.Blocks[i].Entries)
-		}
-		// locate the group of record r0 and skip to it
-		var acc int64
-		g := 0
-		for g < len(rec.Groups) && acc+int64(rec.Groups[g]) <= r0 {
-			acc += int64(rec.Groups[g])
-			g++
-		}
+		r0 := x.before[first]
+		// locate the group of record r0 (the first whose records end after it) and skip to it
+		g := sort.Search(len(rec.Groups), func(i int) bool { return x.groups[i+1] > r0 })
+		acc := x.groups[g]
 		if g < len(rec.Groups) {
 			if err := cur.load(g); err != nil {
 				return st, err
@@ -152075,15 +152123,9 @@ type repSCsstDecoder struct{}
 
 // Port source: zeros3-z3/repz3/kinds/sst.go
 func repSCsstRecipe(c *repCall) ([]byte, error) {
-	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
-		return nil, errRepLimit
-	}
-	rec := append([]byte(nil), c.Rep.Recipe...)
-	for i := range c.Rep.Members {
-		if c.Rep.Members[i].Role != repStored {
-			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
-		}
-		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+	rec, err := repSCsstRaw(c)
+	if err != nil {
+		return nil, err
 	}
 	parsed, err := repSSParseRecipe(rec, repStructuredSSTLimits())
 	if err != nil {
@@ -152095,13 +152137,30 @@ func repSCsstRecipe(c *repCall) ([]byte, error) {
 	return rec, nil
 }
 
+// repSCsstRaw is the serialized recipe: the recipe head, then the digests of the stored members in order.
+func repSCsstRaw(c *repCall) ([]byte, error) {
+	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+		return nil, errRepLimit
+	}
+	rec := make([]byte, 0, len(c.Rep.Recipe)+32*len(c.Rep.Members))
+	rec = append(rec, c.Rep.Recipe...)
+	for i := range c.Rep.Members {
+		if c.Rep.Members[i].Role != repStored {
+			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
+		}
+		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+	}
+	return rec, nil
+}
+
 // Port source: zeros3-z3/repz3/kinds/sst.go
 func (repSCsstDecoder) Decode(c *repCall) error {
-	rec, err := repSCsstRecipe(c)
+	x, err := repSCsstParsed(c)
 	if err != nil {
 		return err
 	}
-	return repSSDecode(c.W, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, repStructuredSSTLimits())
+	_, err = repSSdecodeIndexed(c.W, x, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, 0, -1, repStructuredSSTLimits())
+	return err
 }
 
 // Port source: zeros3-z3/repz3/kinds/sst.go
@@ -152121,13 +152180,50 @@ func repSCReadSSTRange(c *repCall, off, n int64) ([]byte, repSSRangeStats, error
 	if c.Rep.Kind != repKindSST {
 		return nil, repSSRangeStats{}, errors.New("kinds: not an SST representation")
 	}
-	rec, err := repSCsstRecipe(c)
-	if err != nil {
-		return nil, repSSRangeStats{}, err
-	}
 	var out bytes.Buffer
-	st, err := repSSDecodeRange(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
+	st, err := repSCsstRangeTo(c, &out, off, n)
 	return out.Bytes(), st, err
+}
+
+// repSCsstRangeTo writes bytes [off, off+n) of an opened SST representation to w from its indexed recipe.
+func repSCsstRangeTo(c *repCall, w io.Writer, off, n int64) (repSSRangeStats, error) {
+	if n < 0 || n > 64<<20 {
+		return repSSRangeStats{}, errRepLimit
+	}
+	if c.Rep.Kind != repKindSST {
+		return repSSRangeStats{}, errors.New("kinds: not an SST representation")
+	}
+	x, err := repSCsstParsed(c)
+	if err != nil {
+		return repSSRangeStats{}, err
+	}
+	if off < 0 || off > x.rec.Size || n > x.rec.Size-off {
+		return repSSRangeStats{}, repSSErrLimit
+	}
+	return repSSdecodeIndexed(w, x, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
+}
+
+// repSCsstParsed is the representation's recipe parsed, validated and indexed once (DF112, F38 N1). A range read
+// re-parsed the whole recipe twice (validation, then decode): about 1 ms per 4 KiB read of a 6 MB table, 56% of
+// its CPU. The value is immutable and kept in the read cache under the representation's digest, which binds the
+// recipe and member list it was built from; a miss validates exactly as before and a refusal is never cached.
+// Component bytes are still fetched and verified by every read.
+func repSCsstParsed(c *repCall) (*repSSIndexed, error) {
+	return repDerivedOf(c, func() (*repSSIndexed, int64, error) {
+		raw, err := repSCsstRaw(c)
+		if err != nil {
+			return nil, 0, err
+		}
+		rec, err := repSSParseRecipe(raw, repStructuredSSTLimits())
+		if err != nil {
+			return nil, 0, err
+		}
+		if rec.Size != c.Rep.Size {
+			return nil, 0, errRepCorrupt
+		}
+		x := repSSIndex(rec)
+		return x, x.retained(len(raw)), nil
+	})
 }
 
 // Structured policy bounds stored components, metadata and per-page scratch.

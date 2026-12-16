@@ -825,3 +825,31 @@ func TestDF112Opts(t *testing.T) {
 	}
 	fmt.Printf("DF112ALL\tsolved\tbytes=%d\tmeta=%d\tsel=%v\n", es.bytes, es.meta, labels)
 }
+
+// TestDF112Reads (F38_MANIFEST, F38_KEEP): the read passes of TestF38Lab over an existing store (built by a
+// TestF38Lab run with F38_KEEP), so two binaries can be timed interleaved on identical stored state.
+func TestDF112Reads(t *testing.T) {
+	mf, dir := os.Getenv("F38_MANIFEST"), os.Getenv("F38_KEEP")
+	if mf == "" || dir == "" {
+		t.Skip("set F38_MANIFEST and F38_KEEP")
+	}
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	var rows []f38Row
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		vi, _ := strconv.Atoi(f[1])
+		rows = append(rows, f38Row{f[0], f[5], vi})
+	}
+	slices.SortStableFunc(rows, func(a, b f38Row) int { return a.vi - b.vi })
+	hist := map[string][][]byte{}
+	for _, r := range rows {
+		b, err := os.ReadFile(r.path)
+		mustOK(t, err)
+		if h := hist[r.key]; len(h) > 0 && bytes.Equal(h[len(h)-1], b) {
+			continue
+		}
+		hist[r.key] = append(hist[r.key], b)
+	}
+	f38Reads(t, dir, hist)
+}
