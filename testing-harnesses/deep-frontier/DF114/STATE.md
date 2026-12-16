@@ -8,4 +8,7 @@
   touch() prices nested gzip/zstd segments under concat members (h-pb default replans reps -> pins + delta).
 - Corpora: dev (F39 reproduction) d-gemj nokogiri-java gems, d-mvn Maven bin tar.gz. Held-out, named here before
   fetching: h-pb google-protobuf x86_64-linux 4.29.6/4.30.0/4.30.1/4.30.2 gems; h-jetty jetty-home 12.0.39-42 tar.gz.
+- Part C held-out (named before fetching): h-xfmt jetty-home 12.0.41/12.0.42 .zip from Maven Central, stored next to
+  the same versions' .tar.gz (same logical files, different physical encodings). Raw .tar of the same versions is a
+  generated control (gunzip of the authentic .tar.gz), labeled as such.
 - Remaining work: C identity bound; splice pricing note; producer/TOC; README; gates; publish.
