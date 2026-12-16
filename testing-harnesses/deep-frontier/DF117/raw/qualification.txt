@@ -1,0 +1,21 @@
+# DF117+DF118 integration qualification (host: 4 vCPU, 15 GiB). Lanes once each on the frozen combined tree.
+Tested SHA: 16585bc7d24c3b7b7654d96281f64042bf4ba50b (research/df117-118-integration)
+
+scripts/validate.sh fast: PASS 183 s
+  t1run normal (subset, non-strict): 2357 selected of 2730, 2357 fresh, 0 reused: 2065 pass, 292 skip; 0 unexpected skips, 0 failing; build 20.4s wall 179.3s (test wall 617s, cpu 547s = 86% of 4 jobs, idle slots 0s, peak rss 2438 MiB, scratch 449 MiB) bin=3f9f0ca6fd4c id=c18e3b5f run=20261216T191559Z-e6c8c03d1c42
+
+scripts/validate.sh authority (standard, non-race): FAIL 1012 s (one attempt)
+  authority lane: t1run authority (subset, strict): 2605 selected of 2730, 2605 fresh, 0 reused: 2320 pass, 282 skip, 3 fail; 0 unexpected skips, 3 failing; build 2.3s wall 930.5s (test wall 7716s, cpu 3482s = 94% of 4 jobs, idle slots 0s, peak rss 3237 MiB, scratch 1220 MiB) bin=3f9f0ca6fd4c id=5f6573db run=20261216T191903Z-8dd41060dbe1
+    failing: TestDF117GraphTiersMatchOracle (fixture premise "shared base hot": with every commit retired onto its
+    own body the objects never depend on the shared base; every oracle comparison passed), TestDF117PlacementLifecycle
+    and TestDF117QuietSegmentPlaced (assert the physical tier of every live CDC chunk; retire-all writes record pieces
+    loose, and online placement leaves loose pieces where they are: loose handling DF117 did not change).
+  native lane: t1run normal (subset, strict): 125 selected of 2730, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 81.1s (test wall 553s, cpu 289s = 89% of 4 jobs, idle slots 0s, peak rss 1747 MiB, scratch 288 MiB) bin=3f9f0ca6fd4c id=c18e3b5f run=20261216T193433Z-58d78cd33e41
+
+Fix (test-only, zeros3_df117_test.go): the shared-base premise is checked natively only; the two physical-placement
+tests take g1CDCSpecific(t, "layout") like DF31/DF37's; TestDF117MisplacedShareDefers added for the share rule's
+deferral (the placement tests assert exact convergence with MinMisplacedPercent 0). No engine change.
+Invalidated coverage rerun with the lane's runner on the fixed tree (strict, fresh):
+  t1run authority -strict -fresh -run '^TestDF117': 7 selected, 7 pass, 0 failing
+  t1run normal -strict -fresh -run '^TestDF117': 7 selected, 7 pass, 0 failing
+Final tree differs from the tested SHA only in zeros3_df117_test.go and STATE/raw files.

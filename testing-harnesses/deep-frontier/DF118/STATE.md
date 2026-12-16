@@ -1,6 +1,7 @@
 # DF118 state
 
-DF118_READY (even contributor; DF117 integrates and publishes).
+DF117_COMPLETE DF118_COMPLETE DF117_DF118_INTEGRATED (even contributor; integrated and published by DF117, see
+DF117/STATE.md and DF117/raw/qualification.txt).
 
 - Owner token: released (was df118-49cab96d2d72).
 - Baseline: research/next 36c8ab2585206a0de010aad79f6c867dce2be12e (DF115_DF116_INTEGRATED), same as DF117 claim 338e7611.
