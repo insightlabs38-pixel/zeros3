@@ -39,10 +39,15 @@ func TestMA4262BlockedRange(t *testing.T) {
 						t.Fatal("wrong budget")
 					}
 					s.purgeReadCaches()
-					var record, stored, partial, blocked atomic.Int64
+					var record, stored, partial, blocked, maxLogical atomic.Int64
 					s.packTrace = &packTrace{OnRecord: func(_ *[32]byte, _ int32, _ int64, sz, logical uint32, codec byte, _, _ int64) {
 						record.Add(1)
 						stored.Add(int64(sz))
+						for m := maxLogical.Load(); int64(logical) > m; m = maxLogical.Load() {
+							if maxLogical.CompareAndSwap(m, int64(logical)) {
+								break
+							}
+						}
 						if codec == packCodecBlocked {
 							blocked.Add(1)
 							if logical <= 64<<10 {
@@ -57,6 +62,7 @@ func TestMA4262BlockedRange(t *testing.T) {
 						stored.Store(0)
 						partial.Store(0)
 						blocked.Store(0)
+						maxLogical.Store(0)
 						o := fixture.off
 						req := mustSignedRequest(t, signer, http.MethodGet, "http://test.invalid/b/"+fixture.key, nil)
 						req.RequestURI = req.URL.RequestURI()
@@ -76,8 +82,8 @@ func TestMA4262BlockedRange(t *testing.T) {
 						if mib == 32 && pass >= 2 && record.Load() != 0 {
 							t.Fatal("admissible repeat lost verified cache coverage", fixture.name, pass)
 						}
-						t.Logf("MA4262 span fixture=%s mib=%d policy=%d pass=%d stored=%d rec=%d blocked=%d partial=%d shared_hits=%d admits=%d retained=%d",
-							fixture.name, mib, policy, pass, stored.Load(), record.Load(), blocked.Load(), partial.Load(), now.Hits-st.Hits, now.Admits-st.Admits, now.Bytes)
+						t.Logf("MA4262 span fixture=%s mib=%d policy=%d pass=%d stored=%d rec=%d blocked=%d partial=%d max_logical=%d shared_hits=%d admits=%d retained=%d",
+							fixture.name, mib, policy, pass, stored.Load(), record.Load(), blocked.Load(), partial.Load(), maxLogical.Load(), now.Hits-st.Hits, now.Admits-st.Admits, now.Bytes)
 					}
 				})
 			}
