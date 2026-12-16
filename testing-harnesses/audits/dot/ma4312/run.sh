@@ -23,6 +23,6 @@ targets='^Test(MA4312SignedManifestBatches|P2_ListingUsesCachedManifestsWithoutF
 run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=480s
 run_phase race ../raw/race.log bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$targets" -count=1 -timeout=550s
 for p in focus race;do grep -q 'MA4312 exact signed range-placement listing and release' "../raw/$p.log";done
-test "$(grep -c 'MA4312 list' ../raw/focus.log)" = 120
-test "$(grep -c 'MA4312 list' ../raw/race.log)" = 20
+test "$(grep -c 'MA4312 list' ../raw/focus.log)" = 144
+test "$(grep -c 'MA4312 list' ../raw/race.log)" = 24
 printf '0\n' >../run.exit

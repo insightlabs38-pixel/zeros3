@@ -1,0 +1,31 @@
+=== RUN   TestMA4312SignedManifestBatches
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=dense warm=false round=0 arm=0 loops=1 batched=0 scalar=512 batch_calls=0 batch_bytes=0 cpu_ns=8868000 wall_ns=8799286 alloc=501360
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=dense warm=false round=0 arm=1 loops=1 batched=512 scalar=0 batch_calls=8 batch_bytes=172672 cpu_ns=15590000 wall_ns=10514935 alloc=687160
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=spread warm=false round=0 arm=0 loops=1 batched=0 scalar=512 batch_calls=0 batch_bytes=0 cpu_ns=6292000 wall_ns=6240135 alloc=525640
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=spread warm=false round=0 arm=1 loops=1 batched=512 scalar=0 batch_calls=96 batch_bytes=153216 cpu_ns=10601000 wall_ns=7893630 alloc=5582608
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=gaps warm=false round=0 arm=0 loops=1 batched=0 scalar=512 batch_calls=0 batch_bytes=0 cpu_ns=7016000 wall_ns=6949275 alloc=501032
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=gaps warm=false round=0 arm=1 loops=1 batched=0 scalar=512 batch_calls=0 batch_bytes=0 cpu_ns=7248000 wall_ns=7204661 alloc=501720
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=short warm=false round=0 arm=0 loops=1 batched=0 scalar=8 batch_calls=0 batch_bytes=0 cpu_ns=240000 wall_ns=234003 alloc=18984
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=short warm=false round=0 arm=1 loops=1 batched=0 scalar=8 batch_calls=0 batch_bytes=0 cpu_ns=242000 wall_ns=237187 alloc=18984
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=empty warm=false round=0 arm=0 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=106000 wall_ns=101283 alloc=11536
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=empty warm=false round=0 arm=1 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=113000 wall_ns=109615 alloc=10848
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=delimiter warm=false round=0 arm=0 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=136000 wall_ns=132090 alloc=12800
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=delimiter warm=false round=0 arm=1 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=249000 wall_ns=244169 alloc=12528
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=dense warm=true round=0 arm=0 loops=1 batched=0 scalar=448 batch_calls=0 batch_bytes=0 cpu_ns=5645000 wall_ns=5504375 alloc=486632
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=dense warm=true round=0 arm=1 loops=1 batched=448 scalar=0 batch_calls=7 batch_bytes=151088 cpu_ns=4023000 wall_ns=4015779 alloc=683896
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=spread warm=true round=0 arm=0 loops=1 batched=0 scalar=448 batch_calls=0 batch_bytes=0 cpu_ns=6119000 wall_ns=6071090 alloc=510968
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=spread warm=true round=0 arm=1 loops=1 batched=448 scalar=0 batch_calls=84 batch_bytes=134064 cpu_ns=8301000 wall_ns=6530694 alloc=5038720
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=gaps warm=true round=0 arm=0 loops=1 batched=0 scalar=448 batch_calls=0 batch_bytes=0 cpu_ns=7640000 wall_ns=6602923 alloc=486632
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=gaps warm=true round=0 arm=1 loops=1 batched=0 scalar=448 batch_calls=0 batch_bytes=0 cpu_ns=7001000 wall_ns=7112842 alloc=486360
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=short warm=true round=0 arm=0 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=165000 wall_ns=160072 alloc=17520
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=short warm=true round=0 arm=1 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=174000 wall_ns=169366 alloc=17520
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=empty warm=true round=0 arm=0 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=110000 wall_ns=105709 alloc=11536
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=empty warm=true round=0 arm=1 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=104000 wall_ns=100902 alloc=11808
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=delimiter warm=true round=0 arm=0 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=132000 wall_ns=127252 alloc=12144
+    zeros3_ma4312_signed_test.go:154: MA4312 list shape=delimiter warm=true round=0 arm=1 loops=1 batched=0 scalar=0 batch_calls=0 batch_bytes=0 cpu_ns=284000 wall_ns=279121 alloc=12800
+    zeros3_ma4312_signed_test.go:159: MA4312 exact signed range-placement listing and release
+--- PASS: TestMA4312SignedManifestBatches (1.05s)
+=== RUN   TestP2_ListingUsesCachedManifestsWithoutFillingTheCache
+--- PASS: TestP2_ListingUsesCachedManifestsWithoutFillingTheCache (0.01s)
+PASS
+ok  	zeros3	2.088s
