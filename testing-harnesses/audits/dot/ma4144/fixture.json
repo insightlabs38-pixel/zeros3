@@ -1,0 +1,115 @@
+{
+  "zstd": "*** Zstandard CLI (64-bit) v1.5.7, by Yann Collet ***",
+  "rows": [
+    {
+      "family": "curl",
+      "arm": "tiny",
+      "file": "curl-tiny.zst",
+      "file_sha": "5ab5ce7dd411e1b971aaa4dcdf831bb2bf77874e36649a35f30fc9b68f85c31b",
+      "size": 1241,
+      "plain_sha": "a488ddd0fa731946636687450f67730c68e4633b1e433764d26bd8d38b2c5a56",
+      "plain_bytes": 4096,
+      "source": "https://curl.se/download/curl-8.24.0.tar.gz",
+      "source_sha": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4"
+    },
+    {
+      "family": "curl",
+      "arm": "short",
+      "file": "curl-short.zst",
+      "file_sha": "6c6ff0b4e11db8f5d898674cacf20de0a838f2048949ab625a14fc7c4c892853",
+      "size": 13018,
+      "plain_sha": "cc9ed7729b5c13eb1ea6e73bcf3734c0bda166d46d440ae04d414b415063d4b9",
+      "plain_bytes": 98304,
+      "source": "https://curl.se/download/curl-8.24.0.tar.gz",
+      "source_sha": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4"
+    },
+    {
+      "family": "curl",
+      "arm": "multi",
+      "file": "curl-multi.zst",
+      "file_sha": "ea9e825b9f38434f9059368d45052a90186254b1fb6ec7a761b4fdbcee61c05b",
+      "size": 76647,
+      "plain_sha": "a5cb5f2011a36f9d8b6c02bd380b60af00bf865d373503d838747ed3a3506ef6",
+      "plain_bytes": 393216,
+      "source": "https://curl.se/download/curl-8.24.0.tar.gz",
+      "source_sha": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4"
+    },
+    {
+      "family": "curl",
+      "arm": "long",
+      "file": "curl-long.zst",
+      "file_sha": "628175bec4cab9daf71f66e6cf1bb6675b24a4112fead1d36ca340b9fcd3b9bf",
+      "size": 536653,
+      "plain_sha": "36dbdf94c54bc8c5b54c789c94f93b7b499576f004c27e00d88a860e360216f0",
+      "plain_bytes": 3145728,
+      "source": "https://curl.se/download/curl-8.24.0.tar.gz",
+      "source_sha": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4"
+    },
+    {
+      "family": "curl",
+      "arm": "concat",
+      "file": "curl-concat.zst",
+      "file_sha": "b628f3e79592701135c68a8c68862262d0a2ee9c8b7018279a7ea701a11d92c0",
+      "size": 549671,
+      "plain_sha": "0cd90048f2f27d73143c801331e39177dd62dd787c9bf30f5fc0e2fc1b102914",
+      "plain_bytes": 3244032,
+      "source": "https://curl.se/download/curl-8.24.0.tar.gz",
+      "source_sha": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4"
+    },
+    {
+      "family": "nginx",
+      "arm": "tiny",
+      "file": "nginx-tiny.zst",
+      "file_sha": "318cf6f93c93b2ac5b198204a9f5415841469541e12fe77140c3f02f975950c7",
+      "size": 1398,
+      "plain_sha": "3e1c2f84aabc145618ef77a07f5059bb738ece3e168418743d499123ba50cd9b",
+      "plain_bytes": 4096,
+      "source": "https://nginx.org/download/nginx-1.28.3.tar.gz",
+      "source_sha": "2c96a946bfb0882a21744ed429770a2123ae1828c7c48665092993ddee91a918"
+    },
+    {
+      "family": "nginx",
+      "arm": "short",
+      "file": "nginx-short.zst",
+      "file_sha": "b268ad2fa061fa4c0cbbd7d1fe4c5af12997d3a39a3eebf82f0b68ba8cf81ce3",
+      "size": 23156,
+      "plain_sha": "8a6f1efbc0efbce79a097f73eda8a867ebcce767d83423ab0117939ddefce154",
+      "plain_bytes": 98304,
+      "source": "https://nginx.org/download/nginx-1.28.3.tar.gz",
+      "source_sha": "2c96a946bfb0882a21744ed429770a2123ae1828c7c48665092993ddee91a918"
+    },
+    {
+      "family": "nginx",
+      "arm": "multi",
+      "file": "nginx-multi.zst",
+      "file_sha": "35dc12a18d4b72f37beaaab680d6307a0bf4aa22048b1cdb67a7550907fa5cdf",
+      "size": 80422,
+      "plain_sha": "1ea14f6b6c2108056f9c668e62b21edb6487c0aecc2f318e3c9554518e680968",
+      "plain_bytes": 393216,
+      "source": "https://nginx.org/download/nginx-1.28.3.tar.gz",
+      "source_sha": "2c96a946bfb0882a21744ed429770a2123ae1828c7c48665092993ddee91a918"
+    },
+    {
+      "family": "nginx",
+      "arm": "long",
+      "file": "nginx-long.zst",
+      "file_sha": "643c93c5ef0b05f78fa3df6854e3aa95ca99ad8c3b1567b971f52a8966ffd0bb",
+      "size": 472223,
+      "plain_sha": "03d24bce9148b09da5521348e605ee8a3636afed758ba24f1619263895e2f66c",
+      "plain_bytes": 3145728,
+      "source": "https://nginx.org/download/nginx-1.28.3.tar.gz",
+      "source_sha": "2c96a946bfb0882a21744ed429770a2123ae1828c7c48665092993ddee91a918"
+    },
+    {
+      "family": "nginx",
+      "arm": "concat",
+      "file": "nginx-concat.zst",
+      "file_sha": "dd9e1398aac97b54b27fcffd13b7f22d826df8000741464c59b23483e2ca7d13",
+      "size": 495379,
+      "plain_sha": "1179e9ab4d9bf5b15bd6d6f876dfa8e28c6a0921b452ec0aa7376b97b9ba0740",
+      "plain_bytes": 3244032,
+      "source": "https://nginx.org/download/nginx-1.28.3.tar.gz",
+      "source_sha": "2c96a946bfb0882a21744ed429770a2123ae1828c7c48665092993ddee91a918"
+    }
+  ]
+}

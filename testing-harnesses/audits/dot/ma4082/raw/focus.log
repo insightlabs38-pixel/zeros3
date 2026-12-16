@@ -1,0 +1,27 @@
+=== RUN   TestMA4082RoslynSignatureReplay
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=0 arm=0 groups=2472 ns=1328572545 alloc=272062552 calls=1090815
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=0 arm=1 groups=2472 ns=942284033 alloc=263303256 calls=944154
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=0 arm=2 groups=2472 ns=1221752497 alloc=266607200 calls=1015221
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=0 arm=3 groups=2472 ns=943981320 alloc=257848176 calls=868561
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=1 arm=1 groups=2472 ns=1373442811 alloc=263303272 calls=944154
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=1 arm=2 groups=2472 ns=927881464 alloc=266607184 calls=1015221
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=1 arm=3 groups=2472 ns=1292939334 alloc=257848176 calls=868561
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=1 arm=0 groups=2472 ns=925010351 alloc=272062280 calls=1090814
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=2 arm=2 groups=2472 ns=1174203658 alloc=266607200 calls=1015221
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=2 arm=3 groups=2472 ns=920106404 alloc=257848192 calls=868561
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=2 arm=0 groups=2472 ns=1298194725 alloc=272062264 calls=1090814
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=2 arm=1 groups=2472 ns=884276305 alloc=263303288 calls=944154
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=3 arm=3 groups=2472 ns=1237087985 alloc=257848192 calls=868561
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=3 arm=0 groups=2472 ns=927077569 alloc=272062248 calls=1090814
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=3 arm=1 groups=2472 ns=1094987182 alloc=263303272 calls=944154
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=3 arm=2 groups=2472 ns=981290368 alloc=266607184 calls=1015221
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=4 arm=0 groups=2472 ns=940596003 alloc=272062264 calls=1090814
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=4 arm=1 groups=2472 ns=1005026951 alloc=263303256 calls=944154
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=4 arm=2 groups=2472 ns=943086752 alloc=266607168 calls=1015221
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=4 arm=3 groups=2472 ns=1133149947 alloc=257848208 calls=868561
+    audit_history_prune_typed_test.go:84: MA4082 exact: all encoded CLR components and all native MGS1 replays
+--- PASS: TestMA4082RoslynSignatureReplay (28.65s)
+=== RUN   TestDF111ManagedLifecycle
+--- PASS: TestDF111ManagedLifecycle (0.56s)
+PASS
+ok  	zeros3	29.225s

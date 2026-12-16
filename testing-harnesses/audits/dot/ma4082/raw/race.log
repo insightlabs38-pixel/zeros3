@@ -1,0 +1,11 @@
+=== RUN   TestMA4082RoslynSignatureReplay
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=0 arm=0 groups=2472 ns=9693004952 alloc=274415752 calls=1152151
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=0 arm=1 groups=2472 ns=9433699586 alloc=265656472 calls=1005490
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=0 arm=2 groups=2472 ns=9638117666 alloc=268960272 calls=1076556
+    audit_history_prune_typed_test.go:81: MA4082 Roslyn round=0 arm=3 groups=2472 ns=9453401900 alloc=260201280 calls=929896
+    audit_history_prune_typed_test.go:84: MA4082 exact: all encoded CLR components and all native MGS1 replays
+--- PASS: TestMA4082RoslynSignatureReplay (102.81s)
+=== RUN   TestDF111ManagedLifecycle
+--- PASS: TestDF111ManagedLifecycle (5.04s)
+PASS
+ok  	zeros3	108.924s
