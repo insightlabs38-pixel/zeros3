@@ -15,3 +15,9 @@ Two test call sites still consume the serialized helper. Keep that
 helper's name and return type; use the direct parsed sibling only for
 production range, decode, and expand. The initial refused compile is
 preserved; no previously successful tests need to be rerun.
+
+The fixed adapter compiled and the producer identity passed. The
+wide-file test could not find its manifest because the renamed helper
+and wrapper disagreed on the environment variable. Keep that failed
+fixture log and its successful producer check bound to the exact engine
+and log hashes. Retry only the missing test on that exact stamped source.

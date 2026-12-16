@@ -18,7 +18,7 @@ for f in "$PWD"/ma3984/upstream/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma4216/
 python3 ma4216/generate.py ma3984/upstream/zeros3.go ma4216/tmp/unstamped.go ma4216/src/zeros3_ma4216_stock_test.go
 python3 ma4216/probe.py ma4204/src/audit_history_prune_typed_test.go ma4216/src/audit_history_prune_typed_test.go
 python3 ma4118/helpers.py ma4090/ma4090_test.go ma4216/src/zeros3_ma4216_footprint_test.go
-export ZEROS3_MA4204_DIR="$PWD/ma4204" ZEROS3_AUDIT_EXT4_TMP="$PWD/ma4216/tmp/stores"
+export ZEROS3_MA4216_DIR="$PWD/ma4204" ZEROS3_AUDIT_EXT4_TMP="$PWD/ma4216/tmp/stores"
 mkdir -p "$ZEROS3_AUDIT_EXT4_TMP"
 cd ma4216/src
 gofmt -w ../tmp/unstamped.go audit_history_prune_typed_test.go zeros3_ma4216_*_test.go
@@ -26,6 +26,16 @@ gofmt -w ../tmp/unstamped.go audit_history_prune_typed_test.go zeros3_ma4216_*_t
 audit_df108_stamp ../tmp/unstamped.go zeros3.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go audit_history_prune_typed_test.go zeros3_ma4216_*_test.go ../../ma4204/manifest.json);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
 targets='^(TestMA4216ParquetFooterComponents|TestDF45ProducerIdentity)$'
+focus_passes=2
+if [[ -f ../retained-producer.sha256 && -f ../initial-fixture.log ]];then
+    read -r expected_engine expected_log <../retained-producer.sha256
+    if [[ "$(git hash-object zeros3.go)" == "$expected_engine" &&
+          "$(sha256sum ../initial-fixture.log|cut -d' ' -f1)" == "$expected_log" ]] &&
+       grep -q '^--- PASS: TestDF45ProducerIdentity ' ../initial-fixture.log;then
+        targets='^TestMA4216ParquetFooterComponents$'
+        focus_passes=1
+    fi
+fi
 race_targets='^TestMA4216ParquetFooterComponents$'
 run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$race_targets" -count=1 -timeout=460s
@@ -33,7 +43,7 @@ for p in focus race;do
     test "$(grep -c 'MA4216 exact' "../raw/$p.log")" = 2
     test "$(grep -c 'MA4216 parse allocs' "../raw/$p.log")" = 2
 done
-test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = 2
+test "$(grep -c '^--- PASS: Test' ../raw/focus.log)" = "$focus_passes"
 test "$(grep -c '^--- PASS: Test' ../raw/race.log)" = 1
 
 for arch in amd64 arm64;do

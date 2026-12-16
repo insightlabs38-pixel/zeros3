@@ -23,4 +23,14 @@ p=one(p,'o.copies = []rgCopy{{tpos: 0, n: min(nd.size, g.nodes[bases[0]].size), 
     } else {
         o.copies = []rgCopy{{tpos: 0, n: min(nd.size, g.nodes[bases[0]].size), off: 0, base: 0}}
     }''')
+s=s[:i]+p+s[j:]
+i=s.index('func (g *rgGraph) zn7Bases(')
+j=s.index('func (g *rgGraph) zn7Inputs(',i)
+p=s[i:j]
+x='dt := nd.obj.t.Sub(g.nodes[u].obj.t)'
+p=one(p,x,x+'''
+        if m:=ma4224Epochs.Load();m!=nil{
+            a,ok:=(*m)[nd.sha];b,ok2:=(*m)[g.nodes[u].sha]
+            if ok&&ok2 {dt=time.Duration(a-b)*time.Second}
+        }''')
 b.write_text(s[:i]+p+s[j:]+"\n"+inc.read_text())

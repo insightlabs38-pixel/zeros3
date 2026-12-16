@@ -21,3 +21,8 @@ MA4218's ordinary samples kept ZN7 at weight 320 and dropped it at 640
 under all three top-geometry arms. Add denser intermediate weights
 here without increasing encoder trials. This is a model transition,
 not a measured device cost threshold.
+
+Use verified source checkpoint-step differences for base proximity in all
+three experiment arms, not variable elapsed time between the local PUTs.
+This controls the comparison after a Pythia stock base-order reversal
+between MA4218 normal/race without imposing semantic steps on production.

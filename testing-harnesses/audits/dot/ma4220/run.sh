@@ -14,7 +14,9 @@ export TMPDIR="$tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="
 . ./run-tools/go-fixture-no-vcs.sh
 audit_go_fixture_novcs "$tmp/bin"
 for f in "$PWD"/ma3984/upstream/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma4220/src/;done
-ln -sfn "$PWD/ma4198/src/zeros3.go" ma4220/src/zeros3.go
+cp "$PWD/ma4198/src/zeros3.go" ma4220/src/zeros3.go.verified
+test "$(git hash-object ma4220/src/zeros3.go.verified)" = "$(cat ma4198/raw/engine.blob)"
+mv -f ma4220/src/zeros3.go.verified ma4220/src/zeros3.go
 ln -sfn "$PWD/ma4198/src/zeros3_ma4198_stock_test.go" ma4220/src/zeros3_ma4198_stock_test.go
 cp ma4220/cache_test.go ma4220/src/zeros3_ma4220_cache_test.go
 python3 ma4220/probe.py ma4198/src/audit_history_prune_typed_test.go ma4220/src/audit_history_prune_typed_test.go
