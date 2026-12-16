@@ -2,7 +2,8 @@
 
 ## Active audit: DF110/111 native owner; earlier evidence kept pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-16T05:19:28+00:00; expires 2026-12-16T06:04:28+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-16T05:49:39+00:00; expires 2026-12-16T06:34:39+00:00.
+- Current verified frontier: [scoped Parquet](ma4266/README.md), [opaque range copy](ma4270/README.md), [structured CAS stat](ma4272/README.md), [held suffix memory](ma4268/README.md), [guarded raw sampler](ma4260/README.md), [repeat promotion rejection](ma4262/README.md). Serial continuation through whole-repack MA4276, root-range lifetime MA4278, signed parsing MA4282, clipped crossings MA4284 and numeric residual trial MA4286. See [port disposition](DF110111-PORT-DISPOSITION-20261216.md); no completed tests should be replayed.
 - Read-only DF110/111 owner `aad58753eed8bee18da5e77d9fccb7a55d18a853`, engine `f5d66b7ca7c1fbc9c8c08b4dd808d8e2d145e62e`. [MA4244](ma4244/README.md) is one clean allocation patch; [MA4256](ma4256/README.md) confirms direct parser CPU. [MA4250](ma4250/README.md) preserves the cache-pressure ordering reversal; [MA4254](ma4254/PLAN.md) gates the real signed CPU/retained-heap trade. Keep storage/read operating points distinct and publish only on audit/dot.
 - [MA4234](ma4234/README.md) realizes the exact planning crossover: improved archive bytes without cache, worse major warmed cohorts and higher measured ext4; [LR1026](lr1026/README.md) separates call and byte sensitivity without network assumptions.
 - [MA4236](ma4236/README.md) confirms half-live sampler allocation savings but mixed timing; [MA4252](ma4252/PLAN.md) stages a no-compaction successor. [MA4232](ma4232/README.md) profiles explicit Parquet padding, [MA4244](ma4244/PLAN.md) tests a bounded reserve, and [LR1024](lr1024/README.md) supplies Arrow's independent client trace.
