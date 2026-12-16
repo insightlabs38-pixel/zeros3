@@ -1,7 +1,7 @@
 # DF115 state
 
 - Status: DF115_READY, candidate 6f7679a3 (6f7679a3c19784f4ec7bf14b082968202b925a6d). Integrator lease kept; waiting for DF116_READY.
-- Owner token: df115-0ebcaca7162a. Lease expires 2026-12-16T13:09:46Z (UTC), renewed by STATE commits.
+- Owner token: df115-0ebcaca7162a. Lease expires 2026-12-16T14:00:03Z (UTC), renewed by STATE commits.
 - Baseline: research/next 19eb389ce10e6dc48ac7e71e9ba50af748287a9d (DF114_COMPLETE; DF112/DF113 integrated at
   748c359b). Proposed shared baseline for DF116; no research/df116 existed at claim (11:11Z) or at 11:39Z.
 - Corpora: dev d-blogs (cfahlgren1/hub-stats blogs.parquet, 6 commits <= 2026-12-01) rewritten as labeled
