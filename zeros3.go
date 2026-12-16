@@ -95,58 +95,58 @@ import (
 //        1    Package overview, imports, constants, and shared utilities
 //      623    Content-defined chunking (CDC)
 //      900    Content-addressed chunk storage (CAS)
-//     3003    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11544    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14840    Small-object segments (inline manifests, store level 11)
-//    16550    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    17324    Manifests (immutable, JSON)
-//    19053    Visibility journal (append-only, checksummed)
-//    21621    Store: format, namespace, and object CRUD
-//    22486    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28894    Version history/restore, history pruning, ListObjectsV2
-//    29567    SigV4 authentication (header and presigned-URL)
-//    30808    Request payload checksums and S3-shaped XML error/response types
-//    31533    HTTP routing and S3 operation handlers
-//    32398    Conditional operations (PUT/GET/HEAD preconditions)
-//    33660    CopyObject
-//    33946    Multipart upload
-//    35867    Stats and reachability scanning
-//    40423    Verify
-//    41295    Store locking and safe offline GC
-//    41627    Offline compaction (`zeros3 compact`)
-//    43287    Pack reclamation and repacking (`zeros3 repack`)
-//    45432    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    45892    Online maintenance: epochs, pins, live GC and repack (B4)
-//    50064    Optimization scheduling: dirty families, bounded slices (DF27)
-//    50576    Physical tiers: status and pack movement (`zeros3 tier`)
-//    51089    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    52322    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    56749    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    59766    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    60735    Delta sync client, credentials, and parallel transfer
-//    64379    Bulk logical-chunk transport (v2)
-//    65293    Recursive directory sync
-//    66223    Remote replication (`zeros3 replicate`)
-//    67593    Peer-assisted corruption repair (`zeros3 repair`)
-//    68295    Namespace (prefix/bucket) replication
-//    70871    Copy-on-write namespace fork (`zeros3 fork`)
-//    71079    Snapshots and restore
-//    73352    Structural diff and inspect (introspection)
-//    76003    Portable snapshot bundles (`zeros3 bundle`)
-//    77825    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    78705    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    98274    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   110665    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   118565    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   119651    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   121007    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   122239    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   123691    Verified decoded-window cache (B9)
-//   125977    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   127333    Windowed and estimated similarity deltas (extracted dcore)
-//   129592    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   137719    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   143991    CLI dispatch, HTTP server/startup, and main
+//     3007    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11548    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14844    Small-object segments (inline manifests, store level 11)
+//    16554    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    17328    Manifests (immutable, JSON)
+//    19057    Visibility journal (append-only, checksummed)
+//    21625    Store: format, namespace, and object CRUD
+//    22490    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28898    Version history/restore, history pruning, ListObjectsV2
+//    29571    SigV4 authentication (header and presigned-URL)
+//    30812    Request payload checksums and S3-shaped XML error/response types
+//    31537    HTTP routing and S3 operation handlers
+//    32402    Conditional operations (PUT/GET/HEAD preconditions)
+//    33664    CopyObject
+//    33950    Multipart upload
+//    35871    Stats and reachability scanning
+//    40442    Verify
+//    41321    Store locking and safe offline GC
+//    41653    Offline compaction (`zeros3 compact`)
+//    43313    Pack reclamation and repacking (`zeros3 repack`)
+//    45458    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    45918    Online maintenance: epochs, pins, live GC and repack (B4)
+//    50090    Optimization scheduling: dirty families, bounded slices (DF27)
+//    50602    Physical tiers: status and pack movement (`zeros3 tier`)
+//    51115    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    52348    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    56775    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    59792    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    60761    Delta sync client, credentials, and parallel transfer
+//    64414    Bulk logical-chunk transport (v2)
+//    65328    Recursive directory sync
+//    66258    Remote replication (`zeros3 replicate`)
+//    67628    Peer-assisted corruption repair (`zeros3 repair`)
+//    68603    Namespace (prefix/bucket) replication
+//    71179    Copy-on-write namespace fork (`zeros3 fork`)
+//    71387    Snapshots and restore
+//    73660    Structural diff and inspect (introspection)
+//    76311    Portable snapshot bundles (`zeros3 bundle`)
+//    78133    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    79013    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    98582    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   110973    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   118873    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   119959    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   121315    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   122547    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   123999    Verified decoded-window cache (B9)
+//   126285    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   127641    Windowed and estimated similarity deltas (extracted dcore)
+//   129900    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   138027    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   144299    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -1688,7 +1688,11 @@ func (b *casBatch) Abort() {
 
 // casFlushFiles fsyncs the staged files (bounded parallelism) and then
 // publishes them under the barrier.
-func (s *Store) casFlushFiles(files []casStaged) error {
+func (s *Store) casFlushFiles(files []casStaged) error { return s.casFlushFilesWith(files, false) }
+
+// casFlushFilesWith is casFlushFiles; replace publishes over an existing file at a staged digest's path
+// (peer repair of a damaged chunk, DF120) instead of keeping it.
+func (s *Store) casFlushFilesWith(files []casStaged, replace bool) error {
 	fireTestHook(hookCASBeforeStageSync)
 	// Shard directories are independent of the file data: create them and
 	// make their entries durable while the staged files are fsynced, so the
@@ -1722,7 +1726,7 @@ func (s *Store) casFlushFiles(files []casStaged) error {
 		return err
 	}
 	fireTestHook(hookCASAfterStageSync)
-	if err := s.casPublishWith(files, false, dr.made); err != nil {
+	if err := s.casPublishWith(files, replace, dr.made); err != nil {
 		return err
 	}
 	fireTestHook(hookCASAfterFlush)
@@ -36174,6 +36178,14 @@ type VerifyIssue struct {
 // live-root/live-chunk sets plus every integrity issue found while
 // resolving them. See the section 12a doc comment above for what each set
 // means and why "referenced" and "valid" are kept separate.
+// noteUnreadManifest records a live manifest the scan could not use (DF120).
+func (r *reachabilityResult) noteUnreadManifest(uuid string, sha [32]byte) {
+	if r.unreadManifests == nil {
+		r.unreadManifests = map[string][32]byte{}
+	}
+	r.unreadManifests[uuid] = sha
+}
+
 type reachabilityResult struct {
 	// remotePacks: offloaded packs a deep chunk pass verified whole (by path, nil = passed).
 	remotePacks map[string]error
@@ -36198,6 +36210,11 @@ type reachabilityResult struct {
 	ReferencedChunks    map[string]bool     // hex sha256 -> true; every chunk any live, readable manifest/part points to
 	ChunkLength         map[string]int64    // hex sha256 -> best-known length, from the reference (not disk)
 	ValidChunks         map[string]bool     // read-only subset; aliases ReferencedChunks when all chunks pass
+
+	// unreadManifests (DF120): every live manifest the scan could not use because it is missing, unreadable
+	// or does not hash to the digest its roots record (UUID -> that digest). Its chunks are absent from
+	// ReferencedChunks, so peer repair restores these by digest before enumerating dependent chunks.
+	unreadManifests map[string][32]byte
 
 	invalidChunks []uint32                  // positions in tbl of the chunks that failed their check
 	manifests     map[string]*reachManifest // live manifest UUID -> decoded manifest (reachOpts.keepManifests)
@@ -39527,6 +39544,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 						res.addIssue(iss.Kind, st.subject(), iss.Detail)
 					}
 					if !v.loaded {
+						res.noteUnreadManifest(st.uuid, st.sha)
 						if o.cur != nil && st.scope == scopeCurrent {
 							o.cur(st.bucket, st.key, st.size, nil, why())
 						}
@@ -39538,6 +39556,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 					cachedSHA = v.sha
 				}
 				if cachedSHA != st.sha {
+					res.noteUnreadManifest(st.uuid, st.sha)
 					res.addIssue("corrupt", st.subject(), "manifest file sha256 does not match this root's recorded reference")
 					if o.cur != nil && st.scope == scopeCurrent {
 						o.cur(st.bucket, st.key, st.size, nil, "manifest "+st.uuid+" hash mismatch")
@@ -40493,6 +40512,13 @@ func (r VerifyResult) OK() bool {
 // integrity problems are reported as Issues in the result, which the
 // caller inspects via VerifyResult.OK().
 func (s *Store) Verify(deep bool) (VerifyResult, error) {
+	res, _, err := s.verifyReach(deep)
+	return res, err
+}
+
+// verifyReach is Verify also returning the reachability scan it ran (DF120: a repair takes the deep
+// verify's own chunk findings instead of scanning again).
+func (s *Store) verifyReach(deep bool) (VerifyResult, *reachabilityResult, error) {
 	// Verify reads the real bytes (it never uses served manifests); dropping the
 	// cache around it makes the next read after a finding load from storage too.
 	s.purgeReadCaches()
@@ -40508,7 +40534,7 @@ func (s *Store) Verify(deep bool) (VerifyResult, error) {
 
 	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep})
 	if err != nil {
-		return res, fmt.Errorf("verify: %w", err)
+		return res, nil, fmt.Errorf("verify: %w", err)
 	}
 	res.JournalFramesChecked = rr.JournalFramesChecked
 	res.JournalOK = rr.JournalOK
@@ -40556,21 +40582,21 @@ func (s *Store) Verify(deep bool) (VerifyResult, error) {
 	// --- Unreachable/reclaimable accounting (informational, not a failure) ---
 	chunkScan, serr := s.scanChunkFilesTbl(rr.tbl)
 	if serr != nil {
-		return res, fmt.Errorf("verify: scanning chunks: %w", serr)
+		return res, nil, fmt.Errorf("verify: scanning chunks: %w", serr)
 	}
 	manifestScan, merr := s.scanManifestFiles(rr.ReferencedManifests)
 	if merr != nil {
-		return res, fmt.Errorf("verify: scanning manifests: %w", merr)
+		return res, nil, fmt.Errorf("verify: scanning manifests: %w", merr)
 	}
 	tmpBytes, terr := s.tmpBytes()
 	if terr != nil {
-		return res, fmt.Errorf("verify: scanning tmp: %w", terr)
+		return res, nil, fmt.Errorf("verify: scanning tmp: %w", terr)
 	}
 	res.UnreachableManifests = manifestScan.unreachableCount
 	res.UnreachableChunks = chunkScan.unreachableCount
 	res.ReclaimableBytes = chunkScan.unreachableBytes + manifestScan.unreachableBytes + tmpBytes + s.repOrphanRootBytes(rr.RepOrphanRoots)
 
-	return res, nil
+	return res, &rr, nil
 }
 
 // verifyWholeObjects feeds every live manifest's chunks, in the manifest's own
@@ -61476,7 +61502,7 @@ func (srv *Server) handleZeroS3Sync(w http.ResponseWriter, r *http.Request, rawP
 	case rawPath == zeros3SyncNegotiatePath && r.Method == http.MethodPost:
 		srv.handleSyncNegotiate(w, body)
 	case strings.HasPrefix(rawPath, zeros3SyncChunksPrefix) && r.Method == http.MethodGet:
-		srv.handleSyncChunkDownload(w, strings.TrimPrefix(rawPath, zeros3SyncChunksPrefix))
+		srv.handleSyncChunkDownload(w, strings.TrimPrefix(rawPath, zeros3SyncChunksPrefix), r.URL.Query().Get("manifest"))
 	case strings.HasPrefix(rawPath, zeros3SyncChunksPrefix) && r.Method == http.MethodPut:
 		srv.handleSyncChunkUpload(w, strings.TrimPrefix(rawPath, zeros3SyncChunksPrefix), body)
 	case rawPath == zeros3SyncCommitPath && r.Method == http.MethodPost:
@@ -61958,7 +61984,7 @@ func (srv *Server) handleReachabilityQuery(w http.ResponseWriter, r *http.Reques
 // silently served -- and the client (fetchSourceChunk, section 15d)
 // independently re-hashes the response again anyway, trusting neither
 // endpoint blindly.
-func (srv *Server) handleSyncChunkDownload(w http.ResponseWriter, hexDigest string) {
+func (srv *Server) handleSyncChunkDownload(w http.ResponseWriter, hexDigest, manifestUUID string) {
 	sum, err := decodeHexSHA256(hexDigest)
 	if err != nil {
 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "invalid chunk digest")
@@ -61967,6 +61993,15 @@ func (srv *Server) handleSyncChunkDownload(w http.ResponseWriter, hexDigest stri
 	h := &packHandles{fds: &srv.store.fds}
 	data, _, err := srv.store.casReadOrVirtualH(sum, h)
 	h.close()
+	if err != nil && manifestUUID != "" && validSnapshotID(manifestUUID) {
+		// DF120: a manifest too large to be a record lives only as manifests/<uuid>.json, which no
+		// digest names. A repairing client that knows the (UUID, digest) pair its journal recorded asks for
+		// it; the bytes are served only when they hash to the requested digest, so this reveals nothing the
+		// digest-addressed endpoint does not. Older servers ignore the parameter.
+		if m, merr := srv.store.loadManifestBytes(manifestUUID, sum); merr == nil && sha256.Sum256(m) == sum {
+			data, err = m, nil
+		}
+	}
 	if err != nil {
 		writeSyncError(w, http.StatusNotFound, "NoSuchChunk", fmt.Sprintf("chunk %s is not available or corrupt: %v", hexDigest, err))
 		return
@@ -67681,10 +67716,59 @@ func (s *Store) repairFindings() ([]RepairFinding, error) {
 }
 
 func (s *Store) repairFindingsWithAuthority(annotate bool) ([]RepairFinding, bool, error) {
-	rr, err := s.computeReachability(true)
+	bad, faults, _, err := s.repairScan(annotate, true)
+	return bad, faults, err
+}
+
+// repairScan is repairFindingsWithAuthority also naming the live manifests the scan could not use (UUID ->
+// the digest their roots record): the chunks those manifests name are not among the findings until the
+// manifests are restored.
+//
+// deep re-hashes every live chunk; otherwise the scan proves presence and length only (manifests are read
+// and hashed either way), so it finds lost files and lost or damaged manifests but not a present chunk
+// whose bytes are wrong.
+func (s *Store) repairScan(annotate, deep bool) ([]RepairFinding, bool, map[string][32]byte, error) {
+	rr, err := s.computeReachability(deep)
 	if err != nil {
-		return nil, false, err
+		return nil, false, nil, err
 	}
+	bad := s.repairFindingsOf(&rr, annotate)
+	return bad, rr.AuthFaults > 0, rr.unreadManifests, nil
+}
+
+// repairLocate runs repair's first scan: presence, then deep when the presence scan found nothing to
+// repair or found bytes damaged in place -- a present chunk of the wrong length, a manifest record or file
+// that exists but does not verify -- which suggests silent corruption the presence scan cannot see (deep
+// reports which scan's findings are returned).
+func (s *Store) repairLocate(annotate bool) (bad []RepairFinding, authFaults bool, unread map[string][32]byte, deep bool, err error) {
+	rr, err := s.computeReachability(false)
+	if err != nil {
+		return nil, false, nil, false, err
+	}
+	bad = s.repairFindingsOf(&rr, false)
+	inPlace := false
+	for _, f := range bad {
+		inPlace = inPlace || f.Kind == "corrupt"
+	}
+	for u, sha := range rr.unreadManifests {
+		if _, ok := s.packLookup(sha); ok {
+			inPlace = true
+		} else if _, serr := os.Stat(filepath.Join(s.root, "manifests", u+".json")); serr == nil {
+			inPlace = true
+		}
+	}
+	if !inPlace && (rr.AuthFaults > 0 || len(rr.unreadManifests) > 0 || len(bad) > 0) {
+		if annotate {
+			s.annotateAffectedObjects(bad)
+		}
+		return bad, rr.AuthFaults > 0, rr.unreadManifests, false, nil
+	}
+	bad, authFaults, unread, err = s.repairScan(annotate, true)
+	return bad, authFaults, unread, true, err
+}
+
+// repairFindingsOf lists the live digests rr found missing or corrupt, sorted, one finding per digest.
+func (s *Store) repairFindingsOf(rr *reachabilityResult, annotate bool) []RepairFinding {
 	var bad []RepairFinding
 	for sha := range rr.ReferencedChunks {
 		if rr.ValidChunks[sha] {
@@ -67702,7 +67786,88 @@ func (s *Store) repairFindingsWithAuthority(annotate bool) ([]RepairFinding, boo
 	if annotate {
 		s.annotateAffectedObjects(bad)
 	}
-	return bad, rr.AuthFaults > 0, nil
+	return bad
+}
+
+// repairManifestsFromPeer restores each live manifest the scan could not use (DF120). A lost pack takes the
+// inline manifest records it holds with it, and without them no scan can name the chunks those roots need.
+// Each manifest is fetched from the trusted peer by the digest its roots record (the journal's identity;
+// fetchRepairChunk rejects bytes that hash to anything else), must decode as a manifest naming that UUID,
+// and is then published as manifests/<uuid>.json: the location every reader, older ones included, falls
+// back to when no packed record serves the digest. A damaged packed record is never rewritten in place, and
+// an existing file is replaced by rename, never modified (a hardlinked copy elsewhere keeps its bytes). A
+// manifest the peer cannot serve is reported and nothing is published for it.
+func (s *Store) repairManifestsFromPeer(cfg repairConfig, unread map[string][32]byte) (int, []repairFailure) {
+	if len(unread) == 0 {
+		return 0, nil
+	}
+	workers, err := resolveTransferWorkers(cfg.Workers)
+	if err != nil {
+		workers = defaultTransferWorkers
+	}
+	uuids := make([]string, 0, len(unread))
+	for u := range unread {
+		uuids = append(uuids, u)
+	}
+	sort.Strings(uuids)
+	dir := filepath.Join(s.root, "manifests")
+	tmp := filepath.Join(s.root, "tmp")
+	outcomes := make([]error, len(uuids))
+	items := make([]transferWork, len(uuids))
+	for i, u := range uuids {
+		sha := unread[u]
+		items[i] = transferWork{SHA256: hex.EncodeToString(sha[:]), Do: func(ctx context.Context) error {
+			outcomes[i] = func() error {
+				data, err := fetchRepairManifest(ctx, cfg.Peer, u, sha)
+				if err != nil {
+					return err
+				}
+				if sha256.Sum256(data) != sha {
+					return errors.New("peer manifest bytes do not match the recorded digest")
+				}
+				var m manifestV1
+				if err := unmarshalManifest(data, &m); err != nil {
+					return fmt.Errorf("peer manifest does not decode: %w", err)
+				}
+				if m.ManifestUUID != u {
+					return fmt.Errorf("peer manifest names UUID %q", m.ManifestUUID)
+				}
+				s.mpinManifest(u, sha, m.ObjectSHA256)
+				path := filepath.Join(dir, u+".json")
+				if err := writeFileDurable(tmp, path, data); err != nil {
+					return err
+				}
+				s.linv.publishedManifest(path)
+				return nil
+			}()
+			return nil
+		}}
+	}
+	runTransferWorkers(context.Background(), workers, items, false)
+	var fixed int
+	var fails []repairFailure
+	for i, u := range uuids {
+		if outcomes[i] != nil {
+			sha := unread[u]
+			fails = append(fails, repairFailure{SHA256: hex.EncodeToString(sha[:]), Reason: "manifest " + u + ": " + outcomes[i].Error()})
+			continue
+		}
+		fixed++
+	}
+	if fixed > 0 {
+		if err := s.syncDirShared(dir); err != nil {
+			// Nothing published is durable until the directory is: report each one as failed.
+			for i, u := range uuids {
+				if outcomes[i] != nil {
+					continue
+				}
+				sha := unread[u]
+				fails = append(fails, repairFailure{SHA256: hex.EncodeToString(sha[:]), Reason: "manifest " + u + ": manifests directory sync: " + err.Error()})
+			}
+			fixed = 0
+		}
+	}
+	return fixed, fails
 }
 
 // annotateAffectedObjects fills in each finding's AffectedObjects: which
@@ -67867,6 +68032,41 @@ func fetchRepairChunk(ctx context.Context, cfg syncClientConfig, hexDigest strin
 	return body, nil
 }
 
+// fetchRepairManifest is fetchRepairChunk for one live manifest (DF120): the request also names the UUID so a
+// peer that keeps the manifest as a file rather than a digest-named record can serve it, and the response is
+// bounded by the manifest format's own limit instead of the chunk size. The digest is re-verified as for
+// chunks: the peer is a source of candidate bytes only.
+func fetchRepairManifest(ctx context.Context, cfg syncClientConfig, uuid string, sha [32]byte) ([]byte, error) {
+	hexDigest := hex.EncodeToString(sha[:])
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(cfg.Endpoint, "/")+zeros3SyncChunksPrefix+hexDigest+"?manifest="+url.QueryEscape(uuid), nil)
+	if err != nil {
+		return nil, fmt.Errorf("repair: building peer manifest request: %w", err)
+	}
+	emptyHash := sha256.Sum256(nil)
+	if err := signSigV4Request(req, cfg.Creds, cfg.Region, hex.EncodeToString(emptyHash[:]), time.Now()); err != nil {
+		return nil, fmt.Errorf("repair: signing peer manifest request: %w", err)
+	}
+	resp, err := cfg.client().Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("repair: peer manifest fetch failed: %w", err)
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxManifestBin+1))
+	if err != nil {
+		return nil, fmt.Errorf("repair: reading peer manifest response: %w", err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("repair: peer manifest fetch failed: status %d: %s", resp.StatusCode, body[:min(len(body), 512)])
+	}
+	if len(body) > maxManifestBin {
+		return nil, fmt.Errorf("repair: peer response for manifest %s exceeds the maximum manifest size -- rejected before publication", uuid)
+	}
+	if sha256.Sum256(body) != sha {
+		return nil, fmt.Errorf("repair: peer returned content that does not match the recorded manifest digest %s -- rejected before publication", hexDigest)
+	}
+	return body, nil
+}
+
 // repairConfig configures one peer-assisted repair operation against a
 // single, explicitly-supplied trusted peer. Only the peer's chunk-fetch
 // endpoint is ever used -- no descriptor/negotiate/commit call -- because
@@ -67907,6 +68107,15 @@ type repairStats struct {
 	Failures         []repairFailure        `json:"failures,omitempty"`
 	PostRepairOK     bool                   `json:"post_repair_ok"`
 	PostRepairResult VerifyResult           `json:"post_repair_result"`
+
+	// DF120: live manifests that were missing or unusable, how many were restored from the peer, and the rest.
+	BadManifests      int             `json:"bad_manifests,omitempty"`
+	ManifestsRepaired int             `json:"manifests_repaired,omitempty"`
+	ManifestFailures  []repairFailure `json:"manifest_failures,omitempty"`
+	// Scan names how the damage was located: "presence" (presence scan), "deep" (the presence scan found
+	// nothing, so every live chunk was re-hashed) or "presence+verify" (a second round repaired what the
+	// first post-repair deep verify found).
+	Scan string `json:"scan,omitempty"`
 }
 
 // repairFromPeer is M8B's complete pipeline: find the deduplicated set of
@@ -67930,42 +68139,121 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
 	}
 	s.purgeReadCaches()
 	defer s.purgeReadCaches()
-	findings, authorityFaults, err := s.repairFindingsWithAuthority(!cfg.ExactAuthority)
-	if err != nil {
-		return repairStats{}, fmt.Errorf("repair: %w", err)
-	}
-
-	stats := repairStats{Source: cfg.Peer.Endpoint, BadChunks: len(findings)}
 	var scopeCtx context.Context
 	if cfg.ExactAuthority {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
 		scopeCtx = ctx
 	}
-	runScoped := func(bad map[string]bool) int {
-		if stats.ScopedAuthority == nil {
-			stats.ScopedAuthority = &scopedAuthorityRepair{}
+	annotate := !cfg.ExactAuthority
+	// DF120: damage is located by a presence scan first. Lost files, lost packs and lost manifests are all
+	// visible to it, and it costs a small fraction of the deep scan (which re-hashes every live chunk). When
+	// it finds nothing, or finds bytes damaged in place (which suggests silent corruption elsewhere), the
+	// deep scan runs, as before. The guarantee is the incumbent's: success still requires the full deep
+	// verify below, run after the last repair write.
+	findings, authorityFaults, unread, deep, err := s.repairLocate(annotate)
+	if err != nil {
+		return repairStats{}, fmt.Errorf("repair: %w", err)
+	}
+	stats := repairStats{Source: cfg.Peer.Endpoint, Scan: "presence"}
+	if deep {
+		stats.Scan = "deep"
+	}
+	if err := s.repairRound(cfg, scopeCtx, deep, findings, authorityFaults, unread, &stats); err != nil {
+		return stats, err
+	}
+	post, rr, verr := s.verifyReach(true)
+	if verr != nil {
+		return stats, fmt.Errorf("repair: post-repair verify: %w", verr)
+	}
+	if !post.OK() && !deep {
+		// A present chunk with wrong bytes is invisible to the presence scan. The deep verify just re-hashed
+		// every live chunk: what it found that this repair has not already tried is repaired in a second
+		// round, followed by another full deep verify (the same order the incumbent's deep scan gives).
+		rr.materializeChunkMaps()
+		tried := map[string]bool{}
+		for _, f := range stats.Failures {
+			tried[f.SHA256] = true
 		}
-		scoped := stats.ScopedAuthority
+		for _, f := range stats.ManifestFailures {
+			tried[f.SHA256] = true
+		}
+		more := s.repairFindingsOf(rr, annotate)
+		fresh := len(rr.unreadManifests) > 0 && len(stats.ManifestFailures) < len(rr.unreadManifests)
+		for _, f := range more {
+			fresh = fresh || !tried[f.SHA256]
+		}
+		if fresh || rr.AuthFaults > 0 && cfg.ExactAuthority {
+			first := stats
+			stats = repairStats{Source: cfg.Peer.Endpoint, ScopedAuthority: first.ScopedAuthority, Scan: "presence+verify"}
+			if err := s.repairRound(cfg, scopeCtx, true, more, rr.AuthFaults > 0, rr.unreadManifests, &stats); err != nil {
+				return stats, err
+			}
+			stats.BadChunks += first.Repaired
+			stats.Repaired += first.Repaired
+			stats.PayloadFetched += first.PayloadFetched
+			stats.ObjectsRepaired += first.ObjectsRepaired
+			stats.AffectedObjects = max(stats.AffectedObjects, first.AffectedObjects)
+			stats.BadManifests += first.ManifestsRepaired
+			stats.ManifestsRepaired += first.ManifestsRepaired
+			if post, verr = s.Verify(true); verr != nil {
+				return stats, fmt.Errorf("repair: post-repair verify: %w", verr)
+			}
+		}
+	}
+	stats.PostRepairResult = post
+	stats.PostRepairOK = post.OK()
+
+	if cfg.Out != nil {
+		printRepairStats(cfg.Out, stats)
+	}
+	return stats, nil
+}
+
+// repairRound is one round of peer repair over findings located by a scan (deep or presence), restoring
+// unusable manifests first: fetch and verify each digest, publish, re-read, and fall back to object or
+// authority repair for what the peer cannot serve by digest. Rescans inside the round use the same depth.
+func (s *Store) repairRound(cfg repairConfig, scopeCtx context.Context, deep bool, findings []RepairFinding, authorityFaults bool, unread map[string][32]byte, st *repairStats) error {
+	st.BadChunks = len(findings)
+	if len(unread) > 0 {
+		// Metadata first: restore the manifests by their recorded digests, then scan again so the chunks
+		// they name become findings.
+		st.BadManifests = len(unread)
+		st.ManifestsRepaired, st.ManifestFailures = s.repairManifestsFromPeer(cfg, unread)
+		if st.ManifestsRepaired > 0 {
+			s.purgeReadCaches()
+			var err error
+			if findings, authorityFaults, _, err = s.repairScan(!cfg.ExactAuthority, deep); err != nil {
+				return fmt.Errorf("repair: rescanning after manifest repair: %w", err)
+			}
+			st.BadChunks = len(findings)
+		}
+	}
+	runScoped := func(bad map[string]bool) int {
+		if st.ScopedAuthority == nil {
+			st.ScopedAuthority = &scopedAuthorityRepair{}
+		}
+		scoped := st.ScopedAuthority
 		prior := scoped.Preserved + scoped.LocallyProven + scoped.Streamed
 		if err := s.repairScopedAuthority(scopeCtx, cfg.Peer, bad, scoped); err != nil {
 			scoped.Refusals = append(scoped.Refusals, err.Error())
 		}
-		stats.AffectedObjects = scoped.Candidates
+		st.AffectedObjects = scoped.Candidates
 		return scoped.Preserved + scoped.LocallyProven + scoped.Streamed - prior
 	}
 	if cfg.ExactAuthority && authorityFaults && !cfg.metadataLast {
 		// When a representation's metadata is missing, conservative GC
 		// reachability may name its old CDC chunks. Resolve those faults
 		// before using that fallback list for network or publication work.
-		stats.ScopedAuthority = &scopedAuthorityRepair{InitialBadChunks: len(findings)}
-		stats.ObjectsRepaired += runScoped(nil)
-		if stats.ObjectsRepaired > 0 || stats.ScopedAuthority.RecoveredDigests > 0 {
-			findings, authorityFaults, err = s.repairFindingsWithAuthority(false)
+		st.ScopedAuthority = &scopedAuthorityRepair{InitialBadChunks: len(findings)}
+		st.ObjectsRepaired += runScoped(nil)
+		if st.ObjectsRepaired > 0 || st.ScopedAuthority.RecoveredDigests > 0 {
+			var err error
+			findings, authorityFaults, _, err = s.repairScan(false, deep)
 			if err != nil {
-				return stats, fmt.Errorf("repair: rechecking structural faults: %w", err)
+				return fmt.Errorf("repair: rechecking structural faults: %w", err)
 			}
-			stats.BadChunks = len(findings)
+			st.BadChunks = len(findings)
 		}
 	}
 	affectedSet := map[string]bool{}
@@ -67974,19 +68262,19 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
 			affectedSet[obj] = true
 		}
 	}
-	if stats.ScopedAuthority == nil {
-		stats.AffectedObjects = len(affectedSet)
+	if st.ScopedAuthority == nil {
+		st.AffectedObjects = len(affectedSet)
 	}
 
 	if len(findings) > 0 {
 		discovery, derr := discoverZeroS3Sync(cfg.Peer)
 		if derr != nil {
-			return stats, fmt.Errorf("repair: peer capability discovery failed (not a compatible/reachable ZeroS3 peer?): %w", derr)
+			return fmt.Errorf("repair: peer capability discovery failed (not a compatible/reachable ZeroS3 peer?): %w", derr)
 		}
 
 		workers, werr := resolveTransferWorkers(cfg.Workers)
 		if werr != nil {
-			return stats, fmt.Errorf("repair: %w", werr)
+			return fmt.Errorf("repair: %w", werr)
 		}
 
 		// repairChunk is the verified-bytes half of one repair: length
@@ -68035,15 +68323,42 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
 					SHA256: batch[0].SHA256,
 					Length: bulkDescriptorBytes(batch),
 					Do: func(ctx context.Context) error {
-						// A batch that fails (or dies midway) keeps the
-						// chunks it already verified and published; only
-						// the rest are retried one request at a time, so
-						// each still gets its own honest result.
+						// DF120: the batch's verified chunks are staged as they arrive and published with one
+						// barrier (staged files fsynced in parallel, renamed, each touched directory fsynced
+						// once) instead of a file and directory fsync per chunk in stream order; each is then
+						// re-read and re-hashed as before. A batch that fails (or dies midway) publishes the
+						// prefix it verified; whatever is not published is retried one request at a time, so
+						// each digest still gets its own honest result.
 						done := make([]bool, len(batch))
+						var staged []casStaged
+						var at []int
 						_ = fetchBulkChunks(ctx, cfg.Peer, batch, func(i int, data []byte) error {
-							outcomes[first+i], done[i] = repairChunk(findings[first+i], data), true
+							f := findings[first+i]
+							if int64(len(data)) != f.Length {
+								outcomes[first+i], done[i] = fmt.Errorf("peer chunk length %d does not match the expected length %d", len(data), f.Length), true
+								return nil
+							}
+							sum, herr := decodeHexSHA256(f.SHA256)
+							if herr != nil {
+								outcomes[first+i], done[i] = herr, true
+								return nil
+							}
+							tmp, serr := s.casStage(data)
+							if serr != nil {
+								return serr // the rest go one at a time
+							}
+							staged = append(staged, casStaged{sum: sum, tmp: tmp})
+							at = append(at, i)
 							return nil
 						}, nil)
+						if len(staged) > 0 && s.casFlushFilesWith(staged, true) == nil {
+							for j, i := range at {
+								if _, rerr := s.casRead(staged[j].sum); rerr != nil {
+									outcomes[first+i] = fmt.Errorf("post-publication re-read/re-hash failed: %w", rerr)
+								}
+								done[i] = true
+							}
+						}
 						for i := range batch {
 							if !done[i] {
 								outcomes[first+i] = repairOne(ctx, findings[first+i])
@@ -68069,17 +68384,17 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
 		runTransferWorkers(context.Background(), workers, items, false)
 		for i, f := range findings {
 			if outcomes[i] != nil {
-				stats.Failures = append(stats.Failures, repairFailure{SHA256: f.SHA256, Reason: outcomes[i].Error()})
+				st.Failures = append(st.Failures, repairFailure{SHA256: f.SHA256, Reason: outcomes[i].Error()})
 				continue
 			}
-			stats.Repaired++
-			stats.PayloadFetched += f.Length
+			st.Repaired++
+			st.PayloadFetched += f.Length
 		}
 	}
-	stats.Unresolved = len(findings) - stats.Repaired
-	if s.authMay() && (stats.Unresolved > 0 || cfg.ExactAuthority && authorityFaults) {
+	st.Unresolved = len(findings) - st.Repaired
+	if s.authMay() && (st.Unresolved > 0 || cfg.ExactAuthority && authorityFaults) {
 		bad := map[string]bool{}
-		for _, f := range stats.Failures {
+		for _, f := range st.Failures {
 			bad[f.SHA256] = true
 		}
 		var fixed int
@@ -68089,36 +68404,26 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
 			fixed = s.repairObjectsFromPeer(context.Background(), cfg, bad)
 		}
 		if fixed > 0 {
-			stats.ObjectsRepaired += fixed
-			if again, _, aerr := s.repairFindingsWithAuthority(!cfg.ExactAuthority); aerr == nil {
+			st.ObjectsRepaired += fixed
+			if again, _, _, aerr := s.repairScan(!cfg.ExactAuthority, deep); aerr == nil {
 				still := map[string]bool{}
 				for _, f := range again {
 					still[f.SHA256] = true
 				}
-				kept := stats.Failures[:0]
-				for _, f := range stats.Failures {
+				kept := st.Failures[:0]
+				for _, f := range st.Failures {
 					if still[f.SHA256] {
 						kept = append(kept, f)
 					}
 				}
-				stats.Failures = kept
-				stats.Repaired += stats.Unresolved - len(again)
-				stats.Unresolved = len(again)
+				st.Failures = kept
+				st.Repaired += st.Unresolved - len(again)
+				st.Unresolved = len(again)
 			}
 		}
 	}
 
-	post, verr := s.Verify(true)
-	if verr != nil {
-		return stats, fmt.Errorf("repair: post-repair verify: %w", verr)
-	}
-	stats.PostRepairResult = post
-	stats.PostRepairOK = post.OK()
-
-	if cfg.Out != nil {
-		printRepairStats(cfg.Out, stats)
-	}
-	return stats, nil
+	return nil
 }
 
 // printRepairStats renders A9's required human-readable summary.
@@ -68129,16 +68434,19 @@ func printRepairStats(w io.Writer, s repairStats) {
 	fmt.Fprintf(w, "Unresolved:          %d\n", s.Unresolved)
 	fmt.Fprintf(w, "Payload fetched:     %s\n", humanBytes(s.PayloadFetched))
 	fmt.Fprintf(w, "Affected objects:    %d\n", s.AffectedObjects)
+	if s.BadManifests > 0 {
+		fmt.Fprintf(w, "Manifests repaired:  %d of %d\n", s.ManifestsRepaired, s.BadManifests)
+	}
 	if scoped := s.ScopedAuthority; scoped != nil {
 		fmt.Fprintf(w, "Scoped recovery:     %d preserved, %d locally proven, %d streamed, %s peer bytes\n", scoped.Preserved, scoped.LocallyProven, scoped.Streamed, humanBytes(scoped.PeerBytes))
 		for _, refusal := range scoped.Refusals {
 			fmt.Fprintf(w, "Authority refusal:   %s\n", refusal)
 		}
 	}
-	if len(s.Failures) > 0 {
+	if len(s.Failures)+len(s.ManifestFailures) > 0 {
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, "FAILED:")
-		for _, f := range s.Failures {
+		for _, f := range append(append([]repairFailure(nil), s.ManifestFailures...), s.Failures...) {
 			fmt.Fprintf(w, "sha256:%s -- %s\n", f.SHA256, f.Reason)
 		}
 	}
@@ -116849,7 +117157,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "c9dcdc12530a1b32fe6af67537042d9c54fe0a7bc0528c86aa2e918ee6b28440"
+const rgProducerSource = "f83cc53a7680db40d5c5b4788b0a363533f8f7b3ca4284260a306363bb350d8a"
 
 // END rgProducerSource
 

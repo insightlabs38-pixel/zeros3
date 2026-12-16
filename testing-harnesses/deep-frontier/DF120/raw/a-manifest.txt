@@ -1,0 +1,25 @@
+# DF120 A: baseline reproduction and unpatched-reader check (2026-12-16T21:20:46Z)
+## baseline ad28b485, TestDF120ReproLostPacks (all packs lost, 40 objects, full-copy peer):
+stats bad=0 repaired=0 unresolved=0 post=false issues=45; unreadable 40 of 40
+## candidate: same case: stats bad=48 repaired=48 unresolved=0 post=true; unreadable 0 of 40
+## repaired store (TestDF120RepairedStoreUnchangedFormat, every pack lost) verified by the unpatched baseline binary:
+ZeroS3 verify (deep)
+journal          20 frames checked | ok=true
+roots            16 current | 3 historical | 0 multipart | 9 snapshot
+manifests        19 checked
+chunks           19 checked
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+## mutation: server ?manifest= fallback disabled -> TestDF120RepairLostManifestFiles and TestDF120LostManifestKeepsDeletionClosed FAIL (404 NoSuchChunk), restored -> PASS
+## focused: go test -run TestDF120 -count=1 -v
+--- PASS: TestDF120RepairEachLostPack (0.44s)
+--- PASS: TestDF120RepairLostOpenSegment (0.04s)
+--- PASS: TestDF120RepairCorruptManifestRecords (0.04s)
+--- PASS: TestDF120RepairLostManifestFiles (0.08s)
+--- PASS: TestDF120RepairManifestPeerFaults (0.10s)
+--- PASS: TestDF120RepairManifestInterrupted (0.12s)
+--- PASS: TestDF120LostManifestKeepsDeletionClosed (0.05s)
+--- PASS: TestDF120RepairedStoreUnchangedFormat (0.05s)
+ok  	zeros3	0.937s
+## regression: go test -run 'Repair|Scrub|SyncChunk|Bulk|Manifest' -count=1 (all selected tests): ok 38.5s
