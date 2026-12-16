@@ -1,0 +1,70 @@
+=== RUN   TestMA4096ActiveModelWindowWidth
+=== RUN   TestMA4096ActiveModelWindowWidth/qwen
+=== RUN   TestMA4096ActiveModelWindowWidth/qwen/model-16384
+    audit_history_prune_typed_test.go:242: MA4096 loads family=qwen window=16384 workload=edges requests=12 requested=49152 stored=883598 loads=16 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=qwen window=16384 workload=scatter requests=24 requested=98304 stored=2789113 loads=31 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=qwen window=16384 workload=dense requests=3 requested=720896 stored=1066703 loads=16 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:246: MA4096 width family=qwen mode=model-16384 input=1573096 regular=1578981 alloc=1593344 files=6
+=== RUN   TestMA4096ActiveModelWindowWidth/qwen/model-65536
+    audit_history_prune_typed_test.go:242: MA4096 loads family=qwen window=65536 workload=edges requests=12 requested=49152 stored=1154999 loads=23 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=qwen window=65536 workload=scatter requests=24 requested=98304 stored=3176688 loads=39 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=qwen window=65536 workload=dense requests=3 requested=720896 stored=1014353 loads=15 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:246: MA4096 width family=qwen mode=model-65536 input=1573096 regular=1579087 alloc=1593344 files=6
+=== RUN   TestMA4096ActiveModelWindowWidth/qwen/model-262144
+    audit_history_prune_typed_test.go:242: MA4096 loads family=qwen window=262144 workload=edges requests=12 requested=49152 stored=1833193 loads=31 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=qwen window=262144 workload=scatter requests=24 requested=98304 stored=4367004 loads=50 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=qwen window=262144 workload=dense requests=3 requested=720896 stored=1211067 loads=17 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:246: MA4096 width family=qwen mode=model-262144 input=1573096 regular=1579087 alloc=1593344 files=6
+=== NAME  TestMA4096ActiveModelWindowWidth/qwen
+    audit_history_prune_typed_test.go:249: MA4096 exact: qwen offsets=[0 524288 1048576]
+=== RUN   TestMA4096ActiveModelWindowWidth/smol
+=== RUN   TestMA4096ActiveModelWindowWidth/smol/model-16384
+    audit_history_prune_typed_test.go:242: MA4096 loads family=smol window=16384 workload=edges requests=12 requested=49152 stored=991850 loads=17 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=smol window=16384 workload=scatter requests=24 requested=98304 stored=1915825 loads=26 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=smol window=16384 workload=dense requests=3 requested=720896 stored=1122703 loads=19 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:246: MA4096 width family=smol mode=model-16384 input=1573096 regular=1579155 alloc=1593344 files=6
+=== RUN   TestMA4096ActiveModelWindowWidth/smol/model-65536
+    audit_history_prune_typed_test.go:242: MA4096 loads family=smol window=65536 workload=edges requests=12 requested=49152 stored=1215208 loads=22 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=smol window=65536 workload=scatter requests=24 requested=98304 stored=2372443 loads=37 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=smol window=65536 workload=dense requests=3 requested=720896 stored=1163164 loads=21 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:246: MA4096 width family=smol mode=model-65536 input=1573096 regular=1579365 alloc=1593344 files=6
+=== RUN   TestMA4096ActiveModelWindowWidth/smol/model-262144
+    audit_history_prune_typed_test.go:242: MA4096 loads family=smol window=262144 workload=edges requests=12 requested=49152 stored=1583172 loads=31 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=smol window=262144 workload=scatter requests=24 requested=98304 stored=3195769 loads=50 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=smol window=262144 workload=dense requests=3 requested=720896 stored=1122648 loads=20 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:246: MA4096 width family=smol mode=model-262144 input=1573096 regular=1579571 alloc=1593344 files=6
+=== NAME  TestMA4096ActiveModelWindowWidth/smol
+    audit_history_prune_typed_test.go:249: MA4096 exact: smol offsets=[0 524288 1048576]
+=== RUN   TestMA4096ActiveModelWindowWidth/olmo
+=== RUN   TestMA4096ActiveModelWindowWidth/olmo/model-16384
+    audit_history_prune_typed_test.go:242: MA4096 loads family=olmo window=16384 workload=edges requests=12 requested=49152 stored=1178976 loads=18 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=olmo window=16384 workload=scatter requests=24 requested=98304 stored=2064009 loads=27 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=olmo window=16384 workload=dense requests=3 requested=720896 stored=1136630 loads=18 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:246: MA4096 width family=olmo mode=model-16384 input=1573096 regular=1579289 alloc=1593344 files=6
+=== RUN   TestMA4096ActiveModelWindowWidth/olmo/model-65536
+    audit_history_prune_typed_test.go:242: MA4096 loads family=olmo window=65536 workload=edges requests=12 requested=49152 stored=1195854 loads=19 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=olmo window=65536 workload=scatter requests=24 requested=98304 stored=2387805 loads=30 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=olmo window=65536 workload=dense requests=3 requested=720896 stored=1006280 loads=15 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:246: MA4096 width family=olmo mode=model-65536 input=1573096 regular=1578984 alloc=1593344 files=6
+=== RUN   TestMA4096ActiveModelWindowWidth/olmo/model-262144
+    audit_history_prune_typed_test.go:242: MA4096 loads family=olmo window=262144 workload=edges requests=12 requested=49152 stored=1979875 loads=31 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=olmo window=262144 workload=scatter requests=24 requested=98304 stored=3670506 loads=49 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:242: MA4096 loads family=olmo window=262144 workload=dense requests=3 requested=720896 stored=1029623 loads=16 repeats=0 last2repeat=0 multisource=0
+    audit_history_prune_typed_test.go:246: MA4096 width family=olmo mode=model-262144 input=1573096 regular=1579293 alloc=1593344 files=6
+=== NAME  TestMA4096ActiveModelWindowWidth/olmo
+    audit_history_prune_typed_test.go:249: MA4096 exact: olmo offsets=[0 524288 1048576]
+--- PASS: TestMA4096ActiveModelWindowWidth (11.74s)
+    --- PASS: TestMA4096ActiveModelWindowWidth/qwen (4.13s)
+        --- PASS: TestMA4096ActiveModelWindowWidth/qwen/model-16384 (1.58s)
+        --- PASS: TestMA4096ActiveModelWindowWidth/qwen/model-65536 (0.99s)
+        --- PASS: TestMA4096ActiveModelWindowWidth/qwen/model-262144 (1.51s)
+    --- PASS: TestMA4096ActiveModelWindowWidth/smol (3.71s)
+        --- PASS: TestMA4096ActiveModelWindowWidth/smol/model-16384 (1.03s)
+        --- PASS: TestMA4096ActiveModelWindowWidth/smol/model-65536 (1.54s)
+        --- PASS: TestMA4096ActiveModelWindowWidth/smol/model-262144 (1.07s)
+    --- PASS: TestMA4096ActiveModelWindowWidth/olmo (3.90s)
+        --- PASS: TestMA4096ActiveModelWindowWidth/olmo/model-16384 (1.55s)
+        --- PASS: TestMA4096ActiveModelWindowWidth/olmo/model-65536 (0.94s)
+        --- PASS: TestMA4096ActiveModelWindowWidth/olmo/model-262144 (1.37s)
+PASS
+ok  	zeros3	12.771s
