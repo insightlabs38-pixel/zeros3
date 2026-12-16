@@ -1,0 +1,54 @@
+=== RUN   TestMA4388FoldScratch
+    shape_test.go:71: MA4388 fold nodes=4 round=0 arm=0 alloc=0 cpu_ns=176000 wall_ns=138569
+    shape_test.go:71: MA4388 fold nodes=4 round=0 arm=1 alloc=336 cpu_ns=197000 wall_ns=166541
+    shape_test.go:71: MA4388 fold nodes=4 round=1 arm=1 alloc=336 cpu_ns=171000 wall_ns=139430
+    shape_test.go:71: MA4388 fold nodes=4 round=1 arm=0 alloc=0 cpu_ns=188000 wall_ns=154543
+    shape_test.go:71: MA4388 fold nodes=4 round=2 arm=0 alloc=0 cpu_ns=152000 wall_ns=134152
+    shape_test.go:71: MA4388 fold nodes=4 round=2 arm=1 alloc=336 cpu_ns=144000 wall_ns=115424
+    shape_test.go:71: MA4388 fold nodes=4 round=3 arm=1 alloc=336 cpu_ns=152000 wall_ns=117136
+    shape_test.go:71: MA4388 fold nodes=4 round=3 arm=0 alloc=0 cpu_ns=146000 wall_ns=111288
+    shape_test.go:71: MA4388 fold nodes=4 round=4 arm=0 alloc=0 cpu_ns=146000 wall_ns=111338
+    shape_test.go:71: MA4388 fold nodes=4 round=4 arm=1 alloc=336 cpu_ns=172000 wall_ns=143737
+    shape_test.go:71: MA4388 fold nodes=31 round=0 arm=0 alloc=310200 cpu_ns=1743000 wall_ns=1488596
+    shape_test.go:71: MA4388 fold nodes=31 round=0 arm=1 alloc=4472 cpu_ns=932000 wall_ns=846448
+    shape_test.go:71: MA4388 fold nodes=31 round=1 arm=1 alloc=4472 cpu_ns=674000 wall_ns=658183
+    shape_test.go:71: MA4388 fold nodes=31 round=1 arm=0 alloc=310200 cpu_ns=1429000 wall_ns=1409196
+    shape_test.go:71: MA4388 fold nodes=31 round=2 arm=0 alloc=310200 cpu_ns=1168000 wall_ns=1154853
+    shape_test.go:71: MA4388 fold nodes=31 round=2 arm=1 alloc=4472 cpu_ns=508000 wall_ns=505513
+    shape_test.go:71: MA4388 fold nodes=31 round=3 arm=1 alloc=4472 cpu_ns=521000 wall_ns=517992
+    shape_test.go:71: MA4388 fold nodes=31 round=3 arm=0 alloc=310200 cpu_ns=1926000 wall_ns=1905996
+    shape_test.go:71: MA4388 fold nodes=31 round=4 arm=0 alloc=310200 cpu_ns=951000 wall_ns=946358
+    shape_test.go:71: MA4388 fold nodes=31 round=4 arm=1 alloc=4472 cpu_ns=505000 wall_ns=502348
+    shape_test.go:71: MA4388 fold nodes=511 round=0 arm=0 alloc=5851784 cpu_ns=20936000 wall_ns=18614771
+    shape_test.go:71: MA4388 fold nodes=511 round=0 arm=1 alloc=78328 cpu_ns=13097000 wall_ns=13046258
+    shape_test.go:71: MA4388 fold nodes=511 round=1 arm=1 alloc=78328 cpu_ns=8859000 wall_ns=8832259
+    shape_test.go:71: MA4388 fold nodes=511 round=1 arm=0 alloc=5849400 cpu_ns=19104000 wall_ns=17950999
+    shape_test.go:71: MA4388 fold nodes=511 round=2 arm=0 alloc=5849400 cpu_ns=13559000 wall_ns=12547204
+    shape_test.go:71: MA4388 fold nodes=511 round=2 arm=1 alloc=78328 cpu_ns=12299000 wall_ns=12204978
+    shape_test.go:71: MA4388 fold nodes=511 round=3 arm=1 alloc=78328 cpu_ns=9801000 wall_ns=9778137
+    shape_test.go:71: MA4388 fold nodes=511 round=3 arm=0 alloc=5849512 cpu_ns=17382000 wall_ns=15513241
+    shape_test.go:71: MA4388 fold nodes=511 round=4 arm=0 alloc=5849400 cpu_ns=12349000 wall_ns=11844980
+    shape_test.go:71: MA4388 fold nodes=511 round=4 arm=1 alloc=78328 cpu_ns=9106000 wall_ns=9067654
+    shape_test.go:71: MA4388 fold nodes=2047 round=0 arm=0 alloc=24299400 cpu_ns=76945000 wall_ns=71756917
+    shape_test.go:71: MA4388 fold nodes=2047 round=0 arm=1 alloc=324328 cpu_ns=71364000 wall_ns=71090741
+    shape_test.go:71: MA4388 fold nodes=2047 round=1 arm=1 alloc=324328 cpu_ns=47680000 wall_ns=47856374
+    shape_test.go:71: MA4388 fold nodes=2047 round=1 arm=0 alloc=24299624 cpu_ns=68386000 wall_ns=61390779
+    shape_test.go:71: MA4388 fold nodes=2047 round=2 arm=0 alloc=24299400 cpu_ns=201878000 wall_ns=182762031
+    shape_test.go:71: MA4388 fold nodes=2047 round=2 arm=1 alloc=324328 cpu_ns=101125000 wall_ns=97221174
+    shape_test.go:71: MA4388 fold nodes=2047 round=3 arm=1 alloc=324328 cpu_ns=54088000 wall_ns=53752646
+    shape_test.go:71: MA4388 fold nodes=2047 round=3 arm=0 alloc=24299400 cpu_ns=112201000 wall_ns=101168520
+    shape_test.go:71: MA4388 fold nodes=2047 round=4 arm=0 alloc=24299400 cpu_ns=70209000 wall_ns=65327855
+    shape_test.go:71: MA4388 fold nodes=2047 round=4 arm=1 alloc=324328 cpu_ns=50799000 wall_ns=50587210
+    shape_test.go:71: MA4388 fold nodes=8191 round=0 arm=0 alloc=98099400 cpu_ns=381242000 wall_ns=351365135
+    shape_test.go:71: MA4388 fold nodes=8191 round=0 arm=1 alloc=98124600 cpu_ns=347813000 wall_ns=315751352
+    shape_test.go:71: MA4388 fold nodes=8191 round=1 arm=1 alloc=98130288 cpu_ns=314592000 wall_ns=285577640
+    shape_test.go:71: MA4388 fold nodes=8191 round=1 arm=0 alloc=98099512 cpu_ns=334942000 wall_ns=304551889
+    shape_test.go:71: MA4388 fold nodes=8191 round=2 arm=0 alloc=98099400 cpu_ns=685890000 wall_ns=630665687
+    shape_test.go:71: MA4388 fold nodes=8191 round=2 arm=1 alloc=98124824 cpu_ns=311504000 wall_ns=279617855
+    shape_test.go:71: MA4388 fold nodes=8191 round=3 arm=1 alloc=98124824 cpu_ns=292758000 wall_ns=264779295
+    shape_test.go:71: MA4388 fold nodes=8191 round=3 arm=0 alloc=98099400 cpu_ns=357722000 wall_ns=324751661
+    shape_test.go:71: MA4388 fold nodes=8191 round=4 arm=0 alloc=98099400 cpu_ns=329028000 wall_ns=298639056
+    shape_test.go:71: MA4388 fold nodes=8191 round=4 arm=1 alloc=98124600 cpu_ns=332638000 wall_ns=294781485
+--- PASS: TestMA4388FoldScratch (4.52s)
+PASS
+ok  	command-line-arguments	5.549s
