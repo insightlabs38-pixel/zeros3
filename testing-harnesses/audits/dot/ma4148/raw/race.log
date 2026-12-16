@@ -1,0 +1,88 @@
+=== RUN   TestMA4148InterleavedBaseExpiry
+=== RUN   TestMA4148InterleavedBaseExpiry/olmo
+=== RUN   TestMA4148InterleavedBaseExpiry/olmo/prune-before/0
+    audit_history_prune_typed_test.go:190: MA4148 family=olmo schedule=prune-before policy=0 suppressed=0 three=9486336 retained_before_new=5771264 two_after_new=8933376 retained_latest=3170304 old_tensors=3 old_depth=3 now_tensors=3 now_depth=1 source_bytes=1779939
+=== RUN   TestMA4148InterleavedBaseExpiry/olmo/prune-before/1
+    audit_history_prune_typed_test.go:190: MA4148 family=olmo schedule=prune-before policy=1 suppressed=0 three=9486336 retained_before_new=4554752 two_after_new=7716864 retained_latest=5787648 old_tensors=3 old_depth=2 now_tensors=3 now_depth=3 source_bytes=6028573
+=== RUN   TestMA4148InterleavedBaseExpiry/olmo/prune-before/2
+    audit_history_prune_typed_test.go:190: MA4148 family=olmo schedule=prune-before policy=2 suppressed=0 three=9486336 retained_before_new=4554752 two_after_new=7716864 retained_latest=3170304 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1779939
+=== RUN   TestMA4148InterleavedBaseExpiry/olmo/prune-before/3
+    audit_history_prune_typed_test.go:190: MA4148 family=olmo schedule=prune-before policy=3 suppressed=3 three=9486336 retained_before_new=4554752 two_after_new=7716864 retained_latest=3170304 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1779939
+=== RUN   TestMA4148InterleavedBaseExpiry/olmo/prune-after/0
+    audit_history_prune_typed_test.go:190: MA4148 family=olmo schedule=prune-after policy=0 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=5771264 old_tensors=3 old_depth=3 now_tensors=3 now_depth=3 source_bytes=5682141
+=== RUN   TestMA4148InterleavedBaseExpiry/olmo/prune-after/1
+    audit_history_prune_typed_test.go:190: MA4148 family=olmo schedule=prune-after policy=1 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=4554752 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=3778449
+=== RUN   TestMA4148InterleavedBaseExpiry/olmo/prune-after/2
+    audit_history_prune_typed_test.go:190: MA4148 family=olmo schedule=prune-after policy=2 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=4554752 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=3778449
+=== RUN   TestMA4148InterleavedBaseExpiry/olmo/prune-after/3
+    audit_history_prune_typed_test.go:190: MA4148 family=olmo schedule=prune-after policy=3 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=4554752 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=3778449
+=== NAME  TestMA4148InterleavedBaseExpiry/olmo
+    audit_history_prune_typed_test.go:194: MA4148 exact: olmo actual newest checkpoint before and after pruning
+=== RUN   TestMA4148InterleavedBaseExpiry/pythia
+=== RUN   TestMA4148InterleavedBaseExpiry/pythia/prune-before/0
+    audit_history_prune_typed_test.go:190: MA4148 family=pythia schedule=prune-before policy=0 suppressed=0 three=9486336 retained_before_new=4579328 two_after_new=7741440 retained_latest=3170304 old_tensors=3 old_depth=3 now_tensors=3 now_depth=1 source_bytes=1807401
+=== RUN   TestMA4148InterleavedBaseExpiry/pythia/prune-before/1
+    audit_history_prune_typed_test.go:190: MA4148 family=pythia schedule=prune-before policy=1 suppressed=0 three=9486336 retained_before_new=3948544 two_after_new=7110656 retained_latest=4595712 old_tensors=3 old_depth=2 now_tensors=3 now_depth=3 source_bytes=4930662
+=== RUN   TestMA4148InterleavedBaseExpiry/pythia/prune-before/2
+    audit_history_prune_typed_test.go:190: MA4148 family=pythia schedule=prune-before policy=2 suppressed=0 three=9486336 retained_before_new=3948544 two_after_new=7110656 retained_latest=3170304 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1807401
+=== RUN   TestMA4148InterleavedBaseExpiry/pythia/prune-before/3
+    audit_history_prune_typed_test.go:190: MA4148 family=pythia schedule=prune-before policy=3 suppressed=3 three=9486336 retained_before_new=3948544 two_after_new=7110656 retained_latest=3170304 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1807401
+=== RUN   TestMA4148InterleavedBaseExpiry/pythia/prune-after/0
+    audit_history_prune_typed_test.go:190: MA4148 family=pythia schedule=prune-after policy=0 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=4579328 old_tensors=3 old_depth=3 now_tensors=3 now_depth=3 source_bytes=5170457
+=== RUN   TestMA4148InterleavedBaseExpiry/pythia/prune-after/1
+    audit_history_prune_typed_test.go:190: MA4148 family=pythia schedule=prune-after policy=1 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=3948544 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=3705640
+=== RUN   TestMA4148InterleavedBaseExpiry/pythia/prune-after/2
+    audit_history_prune_typed_test.go:190: MA4148 family=pythia schedule=prune-after policy=2 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=3948544 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=3705640
+=== RUN   TestMA4148InterleavedBaseExpiry/pythia/prune-after/3
+    audit_history_prune_typed_test.go:190: MA4148 family=pythia schedule=prune-after policy=3 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=3948544 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=3705640
+=== NAME  TestMA4148InterleavedBaseExpiry/pythia
+    audit_history_prune_typed_test.go:194: MA4148 exact: pythia actual newest checkpoint before and after pruning
+=== RUN   TestMA4148InterleavedBaseExpiry/smol
+=== RUN   TestMA4148InterleavedBaseExpiry/smol/prune-before/0
+    audit_history_prune_typed_test.go:190: MA4148 family=smol schedule=prune-before policy=0 suppressed=0 three=9474048 retained_before_new=5492736 two_after_new=8654848 retained_latest=3170304 old_tensors=3 old_depth=3 now_tensors=3 now_depth=1 source_bytes=1365563
+=== RUN   TestMA4148InterleavedBaseExpiry/smol/prune-before/1
+    audit_history_prune_typed_test.go:190: MA4148 family=smol schedule=prune-before policy=1 suppressed=0 three=9474048 retained_before_new=4325376 two_after_new=7487488 retained_latest=5500928 old_tensors=3 old_depth=2 now_tensors=3 now_depth=3 source_bytes=4283503
+=== RUN   TestMA4148InterleavedBaseExpiry/smol/prune-before/2
+    audit_history_prune_typed_test.go:190: MA4148 family=smol schedule=prune-before policy=2 suppressed=0 three=9474048 retained_before_new=4325376 two_after_new=7487488 retained_latest=3170304 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1365563
+=== RUN   TestMA4148InterleavedBaseExpiry/smol/prune-before/3
+    audit_history_prune_typed_test.go:190: MA4148 family=smol schedule=prune-before policy=3 suppressed=3 three=9474048 retained_before_new=4325376 two_after_new=7487488 retained_latest=3170304 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1365563
+=== RUN   TestMA4148InterleavedBaseExpiry/smol/prune-after/0
+    audit_history_prune_typed_test.go:190: MA4148 family=smol schedule=prune-after policy=0 suppressed=0 three=9474048 retained_before_new=9474048 two_after_new=12636160 retained_latest=5496832 old_tensors=3 old_depth=3 now_tensors=3 now_depth=3 source_bytes=4564105
+=== RUN   TestMA4148InterleavedBaseExpiry/smol/prune-after/1
+    audit_history_prune_typed_test.go:190: MA4148 family=smol schedule=prune-after policy=1 suppressed=0 three=9474048 retained_before_new=9474048 two_after_new=12636160 retained_latest=4329472 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=2699219
+=== RUN   TestMA4148InterleavedBaseExpiry/smol/prune-after/2
+    audit_history_prune_typed_test.go:190: MA4148 family=smol schedule=prune-after policy=2 suppressed=0 three=9474048 retained_before_new=9474048 two_after_new=12636160 retained_latest=4329472 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=2699219
+=== RUN   TestMA4148InterleavedBaseExpiry/smol/prune-after/3
+    audit_history_prune_typed_test.go:190: MA4148 family=smol schedule=prune-after policy=3 suppressed=0 three=9474048 retained_before_new=9474048 two_after_new=12636160 retained_latest=4329472 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=2699219
+=== NAME  TestMA4148InterleavedBaseExpiry/smol
+    audit_history_prune_typed_test.go:194: MA4148 exact: smol actual newest checkpoint before and after pruning
+--- PASS: TestMA4148InterleavedBaseExpiry (85.27s)
+    --- PASS: TestMA4148InterleavedBaseExpiry/olmo (26.29s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/olmo/prune-before/0 (3.21s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/olmo/prune-before/1 (4.19s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/olmo/prune-before/2 (2.56s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/olmo/prune-before/3 (2.67s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/olmo/prune-after/0 (3.86s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/olmo/prune-after/1 (3.52s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/olmo/prune-after/2 (3.00s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/olmo/prune-after/3 (3.17s)
+    --- PASS: TestMA4148InterleavedBaseExpiry/pythia (30.73s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/pythia/prune-before/0 (4.38s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/pythia/prune-before/1 (5.59s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/pythia/prune-before/2 (2.86s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/pythia/prune-before/3 (2.83s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/pythia/prune-after/0 (4.78s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/pythia/prune-after/1 (3.41s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/pythia/prune-after/2 (3.51s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/pythia/prune-after/3 (3.26s)
+    --- PASS: TestMA4148InterleavedBaseExpiry/smol (28.25s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/smol/prune-before/0 (3.90s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/smol/prune-before/1 (5.20s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/smol/prune-before/2 (2.66s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/smol/prune-before/3 (2.63s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/smol/prune-after/0 (4.43s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/smol/prune-after/1 (3.08s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/smol/prune-after/2 (3.12s)
+        --- PASS: TestMA4148InterleavedBaseExpiry/smol/prune-after/3 (3.17s)
+PASS
+ok  	zeros3	86.299s
