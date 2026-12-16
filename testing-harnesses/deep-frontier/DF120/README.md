@@ -65,7 +65,9 @@ Synthetic syn3 (4,000 objects, 12 steps, 360 packs, 2.16 GB):
 - go test -run 'Repair|Scrub|SyncChunk|Bulk|Manifest' -count=1: ok 59 s (includes the authority repair SIGKILL
   qualification, which now crosses the batch barrier).
 - A store repaired with every pack lost verifies deep OK with the unpatched baseline binary (raw/a-manifest.txt).
-- Not run here, by the protocol: scripts/validate.sh fast/authority (DF119 integrates and qualifies).
+- Integration qualification (DF119 raw/qualification.txt): under the authority lane's retire-all mode committed
+  data is retired onto delta bodies, so packs hold no CDC data chunks to lose or corrupt; the four tests that
+  need packed data chunks (interrupted, pack index lost, presence-then-deep, batch crash cuts) are CDC-specific.
 ## Interface for DF119
 - Persistent formats, CLI flags and the bulk protocol are unchanged.
 - `GET /_zeros3/sync/chunks/<sha256>?manifest=<uuid>`: new optional query; the server serves the digest, else

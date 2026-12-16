@@ -413,6 +413,7 @@ func TestDF120RepairManifestPeerFaults(t *testing.T) {
 // chunk request, or the process stops after the manifest step) leaves a consistent store that a later repair
 // completes; the restored manifests are not fetched again.
 func TestDF120RepairManifestInterrupted(t *testing.T) {
+	g1CDCSpecific(t, "layout") // the removed packs must hold CDC data chunks for the cut chunk step
 	l := newDF120Lab(t, 24, true)
 	packs := df120Packs(t, l.dir)
 	var chunkGets atomic.Int64
@@ -574,6 +575,7 @@ func TestDF120RepairManifestAuthorityClosure(t *testing.T) {
 // manifests alike; repair restores every root without trusting it. The damaged pack itself stays (nothing
 // removes an unopenable pack) and is the only issue the post-repair verify still reports.
 func TestDF120RepairPackIndexLost(t *testing.T) {
+	g1CDCSpecific(t, "layout") // the truncated pack must hold CDC data chunks as well as manifests
 	l := newDF120Lab(t, 32, true)
 	for _, p := range df120Packs(t, l.dir) {
 		d := l.clone(t)
@@ -609,6 +611,7 @@ func TestDF120RepairPackIndexLost(t *testing.T) {
 // are repaired in two rounds, the second from the post-repair deep verify's own findings. Either way success
 // means a full deep verify passed after the last write.
 func TestDF120RepairPresenceThenDeep(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // corrupts packed CDC data chunks in place
 	l := newDF120Lab(t, 40, true)
 	packs := df120Packs(t, l.dir)
 	corruptData := func(d string, skipPack string) int {
@@ -669,6 +672,7 @@ func TestDF120RepairPresenceThenDeep(t *testing.T) {
 // boundary of that barrier; the store must open, a restarted repair must complete, and every root must read
 // its exact bytes under the full deep verify.
 func TestDF120RepairBatchCrashCuts(t *testing.T) {
+	g1CDCSpecific(t, "layout") // the removed packs must hold CDC data chunks for the bulk batch barrier
 	l := newDF120Lab(t, 48, true)
 	packs := df120Packs(t, l.dir)
 	serve := func(dir string) string {
