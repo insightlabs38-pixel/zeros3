@@ -1,0 +1,32 @@
+=== RUN   TestMA4158NormalizedBodyContent
+=== RUN   TestMA4158NormalizedBodyContent/microsoft.codeanalysis.common
+    audit_history_prune_typed_test.go:207: MA4158 fixture=microsoft.codeanalysis.common width=65536 wide=false methods=17237 unique=8772 raw=378661 split=451850 pooled=457241 token_meta=202225
+    audit_history_prune_typed_test.go:207: MA4158 fixture=microsoft.codeanalysis.common width=65536 wide=true methods=17237 unique=8364 raw=378661 split=455254 pooled=458937 token_meta=215829
+    audit_history_prune_typed_test.go:207: MA4158 fixture=microsoft.codeanalysis.common width=5050672 wide=false methods=17237 unique=7735 raw=374423 split=445947 pooled=448518 token_meta=201645
+    audit_history_prune_typed_test.go:207: MA4158 fixture=microsoft.codeanalysis.common width=5050672 wide=true methods=17237 unique=7270 raw=374423 split=449064 pooled=448890 token_meta=214917
+    audit_history_prune_typed_test.go:211: MA4158 exact: CLR method bytes after full operand lane rebuild
+=== RUN   TestMA4158NormalizedBodyContent/newtonsoft.json
+    audit_history_prune_typed_test.go:207: MA4158 fixture=newtonsoft.json width=65536 wide=false methods=4064 unique=2110 raw=117259 split=139309 pooled=140692 token_meta=61747
+    audit_history_prune_typed_test.go:207: MA4158 fixture=newtonsoft.json width=65536 wide=true methods=4064 unique=2002 raw=117259 split=140104 pooled=140992 token_meta=64957
+    audit_history_prune_typed_test.go:207: MA4158 fixture=newtonsoft.json width=705296 wide=false methods=4064 unique=1979 raw=115857 split=137537 pooled=138516 token_meta=61411
+    audit_history_prune_typed_test.go:207: MA4158 fixture=newtonsoft.json width=705296 wide=true methods=4064 unique=1863 raw=115857 split=138284 pooled=138827 token_meta=64504
+    audit_history_prune_typed_test.go:211: MA4158 exact: CLR method bytes after full operand lane rebuild
+=== RUN   TestMA4158NormalizedBodyContent/system.text.json
+    audit_history_prune_typed_test.go:207: MA4158 fixture=system.text.json width=65536 wide=false methods=4125 unique=2085 raw=88236 split=108850 pooled=110108 token_meta=46028
+    audit_history_prune_typed_test.go:207: MA4158 fixture=system.text.json width=65536 wide=true methods=4125 unique=2016 raw=88236 split=109682 pooled=110597 token_meta=49097
+    audit_history_prune_typed_test.go:207: MA4158 fixture=system.text.json width=716592 wide=false methods=4125 unique=1996 raw=86441 split=106523 pooled=107867 token_meta=45302
+    audit_history_prune_typed_test.go:207: MA4158 fixture=system.text.json width=716592 wide=true methods=4125 unique=1919 raw=86441 split=107392 pooled=108159 token_meta=48313
+    audit_history_prune_typed_test.go:211: MA4158 exact: CLR method bytes after full operand lane rebuild
+=== RUN   TestMA4158NormalizedBodyContent/roslyn
+    audit_history_prune_typed_test.go:207: MA4158 fixture=roslyn width=65536 wide=false methods=40910 unique=19687 raw=1014057 split=1214296 pooled=1227257 token_meta=515596
+    audit_history_prune_typed_test.go:207: MA4158 fixture=roslyn width=65536 wide=true methods=40910 unique=19024 raw=1014057 split=1222476 pooled=1232301 token_meta=547712
+    audit_history_prune_typed_test.go:207: MA4158 fixture=roslyn width=7074088 wide=false methods=40910 unique=17464 raw=997212 split=1190080 pooled=1200493 token_meta=506253
+    audit_history_prune_typed_test.go:207: MA4158 fixture=roslyn width=7074088 wide=true methods=40910 unique=16714 raw=997212 split=1198457 pooled=1206323 token_meta=538136
+    audit_history_prune_typed_test.go:211: MA4158 exact: CLR method bytes after full operand lane rebuild
+--- PASS: TestMA4158NormalizedBodyContent (30.15s)
+    --- PASS: TestMA4158NormalizedBodyContent/microsoft.codeanalysis.common (7.55s)
+    --- PASS: TestMA4158NormalizedBodyContent/newtonsoft.json (2.47s)
+    --- PASS: TestMA4158NormalizedBodyContent/system.text.json (2.06s)
+    --- PASS: TestMA4158NormalizedBodyContent/roslyn (18.07s)
+PASS
+ok  	zeros3	31.200s
