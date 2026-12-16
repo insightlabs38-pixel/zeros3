@@ -36,6 +36,7 @@ heldout-read.tsv), so the default is right. The persistent plan cache is 30-45% 
 these small stores; it is counted in allocated bytes here.
 
 Recovered: TestDF113Store (transfer with/without pqext, replan, delete+reclaim+reopen, 8 concurrent ranged
-readers under a 64 KiB cache) PASS 4.4 s, race 47.7 s; go test -run TestDF113 on the candidate ok 20.5 s. DF112 interface: the Parquet parsed-recipe parse
-(~22% of a 4 KiB read) moves onto DF112's repDerivedOf at integration (research/df112-113-integration).
+readers under a 64 KiB cache) PASS 4.4 s, race 47.7 s; go test -run TestDF113 on the candidate ok 20.5 s. Integration (with DF112): the parsed Parquet recipe is kept through DF112's repDerivedOf, charged its
+retained size (parsed once per read instead of twice before); 4 KiB warm p50 -12..14%, CPU -18%, whole and
+64 KiB unchanged within noise (raw/integration). TestDF113RecipeCache: hits, eviction, Expand, damage, race.
 Code: code/ (lab files build with tags df113lab df113pq; fetch113.py DF113_UNTIL cutoff, gen113.py writers).

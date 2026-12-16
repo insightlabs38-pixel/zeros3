@@ -221,7 +221,7 @@ func TestRepStructuredPreallocationAndRecipeGuards(t *testing.T) {
 		if r.Kind == repKindSST {
 			_, err = repSCsstRecipe(call)
 		} else {
-			_, err = repSCparquetRecipe(call)
+			_, err = repSCparquetParsed(call) // the size check moved with the parse (DF112+DF113 recipe cache)
 		}
 		if !errors.Is(err, errRepCorrupt) {
 			t.Fatalf("mismatched outer size %s: %v", f.Name, err)
@@ -254,7 +254,7 @@ func FuzzRepStructuredRecipes(f *testing.F) {
 		case repKindSST:
 			_, _ = repSCsstRecipe(c)
 		case repKindParquet:
-			_, _ = repSCparquetRecipe(c)
+			_, _ = repSCparquetParsed(c)
 		}
 	})
 }

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"io"
 	"maps"
@@ -12,6 +13,7 @@ import (
 	"slices"
 	"sync"
 	"testing"
+	"unsafe"
 )
 
 // df113Encode builds the Parquet representation of a fixture in memory (4 KiB groups, as the store builds it).
@@ -550,4 +552,183 @@ func TestDF113ZstdRanges(t *testing.T) {
 			t.Fatal("checkpoints under a legacy version byte parsed")
 		}
 	}
+}
+
+// TestDF113RecipeCache (DF112+DF113 integration): a Parquet representation's parsed recipe is kept in the read
+// cache through DF112's repDerivedOf, charged at least its Go retained size; hits return the same immutable value
+// and serve exact bytes (ranges, whole, Expand) alone or concurrently; a cache too small keeps nothing; a damaged
+// recipe is refused and never cached; Parquet and SST recipes share one cache without confusing their types.
+func TestDF113RecipeCache(t *testing.T) {
+	for _, c := range []struct {
+		name      string
+		got, want uintptr
+	}{
+		{"seg", repPQsegRetained, unsafe.Sizeof(repPQSeg{})}, {"page", repPQpageRetained, unsafe.Sizeof(repPQPage{})},
+		{"col", repPQcolRetained, unsafe.Sizeof(repPQColRec{})}, {"zck", repPQzckRetained, unsafe.Sizeof(repZSCheckpoint{})},
+		{"node", repPQnodeRetained, max(unsafe.Sizeof(repPQnodeRef{}), unsafe.Sizeof(repPQnodeMember{}))},
+	} {
+		if c.got < c.want {
+			t.Fatalf("retained %s term %d below the struct size %d", c.name, c.got, c.want)
+		}
+	}
+	l := newRepLab(t, repModePrefer)
+	defer l.close()
+	shared := newRepReadCache(repReadCacheBytes)
+	n := 0
+	for _, name := range []string{"pa_frag_v1.parquet", "pa_frag_v2.parquet", "pa_nest_v1.parquet", "pa_zstd_v1.parquet"} {
+		want, err := os.ReadFile(filepath.Join("testdata", "df113", name))
+		mustOK(t, err)
+		l.put(name, want)
+		entry, _ := l.manifest(name)
+		root, err := l.s.loadRepRoot(entry.manifestUUID)
+		if err != nil || root == nil {
+			t.Fatalf("%s: no structured root: %v", name, err)
+		}
+		env := &repEnv{Src: l.s.newRepSource(root.Descs, nil), Limits: repProdLimits, Cache: shared}
+		call, err := env.open(root.Rep)
+		mustOK(t, err)
+		if call.Rep.Kind != repKindParquet {
+			t.Fatalf("%s: kind %d, not Parquet", name, call.Rep.Kind)
+		}
+		n++
+		size := int64(len(want))
+		read := func(c *repCall, off, n int64) ([]byte, error) {
+			var out bytes.Buffer
+			_, err := repSCParquetRangeTo(c, &out, off, n)
+			return out.Bytes(), err
+		}
+		r := rand.New(rand.NewPCG(113, uint64(size)))
+		ranges := [][2]int64{{0, min(size, 100)}, {size - 64, 64}, {0, size}, {size, 0}}
+		for range 24 {
+			off := r.Int64N(size)
+			ranges = append(ranges, [2]int64{off, min(size-off, 1+r.Int64N(70000))})
+		}
+		for pass := range 2 { // a miss, then hits
+			for _, q := range ranges {
+				if got, err := read(call, q[0], q[1]); err != nil || !bytes.Equal(got, want[q[0]:q[0]+q[1]]) {
+					t.Fatalf("%s pass %d [%d,+%d): %v", name, pass, q[0], q[1], err)
+				}
+			}
+		}
+		first, ok := shared.getDerived(call.ID).(*repPQRecipe)
+		if !ok {
+			t.Fatalf("%s: parsed recipe not cached", name)
+		}
+		shared.mu.Lock()
+		cost := shared.derived[call.ID].cost
+		shared.mu.Unlock()
+		if cost < int64(len(call.Rep.Recipe))+int64(len(first.Segs))*int64(unsafe.Sizeof(repPQSeg{})) {
+			t.Fatalf("%s: charged %d for %d recipe bytes and %d segments", name, cost, len(call.Rep.Recipe), len(first.Segs))
+		}
+		if x, err := repSCparquetParsed(call); err != nil || x != first {
+			t.Fatalf("%s: hit did not return the cached recipe: %v", name, err)
+		}
+		var whole bytes.Buffer
+		if err := (repSCparquetDecoder{}).Decode(&repCall{Rep: call.Rep, ID: call.ID, env: env, W: &whole}); err != nil || !bytes.Equal(whole.Bytes(), want) {
+			t.Fatalf("%s: whole decode from the cached recipe: %v", name, err)
+		}
+		var viaCache, direct []repPQID
+		mustOK(t, (repSCparquetDecoder{}).Expand(call, func(id [32]byte) { viaCache = append(viaCache, id) }))
+		rec, err := repSCparquetRecipe(call)
+		mustOK(t, err)
+		mustOK(t, repPQComponents(rec, func(id repPQID) ([]byte, error) { return call.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { direct = append(direct, id) }))
+		if !slices.Equal(viaCache, direct) || len(direct) == 0 {
+			t.Fatalf("%s: Expand from the cache named %d components, the uncached parse %d", name, len(viaCache), len(direct))
+		}
+		if _, err := read(call, size-10, 11); err == nil {
+			t.Fatalf("%s: a range past the end was served", name)
+		}
+		var wg sync.WaitGroup
+		for g := range 8 {
+			wg.Add(1)
+			go func(seed uint64) {
+				defer wg.Done()
+				rr := rand.New(rand.NewPCG(seed, 113))
+				c, err := env.open(root.Rep)
+				if err != nil {
+					t.Error(err)
+					return
+				}
+				for range 12 {
+					off := rr.Int64N(size)
+					n := min(size-off, 1+rr.Int64N(9000))
+					if got, err := read(c, off, n); err != nil || !bytes.Equal(got, want[off:off+n]) {
+						t.Errorf("%s concurrent [%d,+%d): %v", name, off, n, err)
+						return
+					}
+				}
+			}(uint64(g))
+		}
+		wg.Wait()
+		tiny := &repEnv{Src: l.s.newRepSource(root.Descs, nil), Limits: repProdLimits, Cache: newRepReadCache(1024)}
+		tc, err := tiny.open(root.Rep)
+		mustOK(t, err)
+		for _, q := range ranges[:6] {
+			if got, err := read(tc, q[0], q[1]); err != nil || !bytes.Equal(got, want[q[0]:q[0]+q[1]]) {
+				t.Fatalf("%s tiny cache [%d,+%d): %v", name, q[0], q[1], err)
+			}
+		}
+		if tiny.Cache.getDerived(tc.ID) != nil {
+			t.Fatalf("%s: a recipe above the budget share was cached", name)
+		}
+		// another type under the same digest (not reachable in the store; the cache must not hand it out)
+		other := &repEnv{Src: env.Src, Limits: repProdLimits, Cache: newRepReadCache(repReadCacheBytes)}
+		other.Cache.putDerived(call.ID, &repSSIndexed{}, 64)
+		oc, err := other.open(root.Rep)
+		mustOK(t, err)
+		if got, err := read(oc, 0, min(size, 5000)); err != nil || !bytes.Equal(got, want[:min(size, 5000)]) {
+			t.Fatalf("%s: read under a foreign cached type: %v", name, err)
+		}
+		for _, damage := range []func(r *repObject){
+			func(r *repObject) { r.Recipe[0] ^= 0xff },
+			func(r *repObject) { r.Recipe = r.Recipe[:len(r.Recipe)/2] },
+			func(r *repObject) { r.Size++ },
+			func(r *repObject) { r.Members = r.Members[:len(r.Members)-1] },
+		} {
+			bad := *call.Rep
+			bad.Recipe = bytes.Clone(call.Rep.Recipe)
+			bad.Members = append([]repMember(nil), call.Rep.Members...)
+			damage(&bad)
+			bc := &repCall{Rep: &bad, ID: [32]byte{0xdf, 0x11, 0x3}, env: &repEnv{Src: env.Src, Limits: repProdLimits, Cache: newRepReadCache(repReadCacheBytes)}}
+			if _, err := repSCparquetParsed(bc); err == nil {
+				t.Fatalf("%s: damaged Parquet recipe accepted", name)
+			}
+			if bc.env.Cache.getDerived(bc.ID) != nil {
+				t.Fatalf("%s: a refused recipe was cached", name)
+			}
+		}
+	}
+	if n == 0 {
+		t.Fatal("no Parquet representation")
+	}
+	// an SST representation's parsed recipe in the same cache keeps its own type beside the Parquet ones
+	raw, err := os.ReadFile("testing-harnesses/z4/testdata/a3-structured/lab-structured.json")
+	mustOK(t, err)
+	var fs []repLabCodecFixture
+	mustOK(t, json.Unmarshal(raw, &fs))
+	for _, f := range fs {
+		l.put(f.Name, f.Input)
+		entry, _ := l.manifest(f.Name)
+		root, err := l.s.loadRepRoot(entry.manifestUUID)
+		if err != nil || root == nil {
+			continue
+		}
+		env := &repEnv{Src: l.s.newRepSource(root.Descs, nil), Limits: repProdLimits, Cache: shared}
+		call, err := env.open(root.Rep)
+		mustOK(t, err)
+		if call.Rep.Kind != repKindSST {
+			continue
+		}
+		fn, err := repRangeReader(call, 0, int64(len(f.Input)))
+		mustOK(t, err)
+		var out bytes.Buffer
+		if err := fn(&out); err != nil || !bytes.Equal(out.Bytes(), f.Input) {
+			t.Fatalf("%s: SST read beside Parquet recipes: %v", f.Name, err)
+		}
+		if _, ok := shared.getDerived(call.ID).(*repSSIndexed); !ok {
+			t.Fatalf("%s: SST recipe not cached beside Parquet recipes", f.Name)
+		}
+		return
+	}
+	t.Fatal("fixtures hold no SST representation")
 }

@@ -135,18 +135,18 @@ import (
 //    74518    Portable snapshot bundles (`zeros3 bundle`)
 //    76340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    96727    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   108987    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   116648    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   117734    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   119053    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   120285    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   121737    Verified decoded-window cache (B9)
-//   124023    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   125315    Windowed and estimated similarity deltas (extracted dcore)
-//   127574    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   135701    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   141973    CLI dispatch, HTTP server/startup, and main
+//    96753    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   109064    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   116744    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   117830    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   119159    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   120391    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   121843    Verified decoded-window cache (B9)
+//   124129    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   125424    Windowed and estimated similarity deltas (extracted dcore)
+//   127683    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   135810    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   142082    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -115054,8 +115054,8 @@ var rgProducerSums = map[byte]string{
 	'N': "",
 	'O': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
 	'P': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
-	'R': "9ec642a122bb294e201cc250f2c9c9a4c8aa3d9b8a63259031327a4fcecd1682",
-	'S': "aff7ecb75315dfc1f955401e50fab30977bf324f75bd0123f68ef0f304db7dc5",
+	'R': "260fe7fb726f368caa5e3c40f10ab1ba9ff11cd7987e6be77c3590a816d6194b",
+	'S': "1ef7fe024a37afacc5e4d2906f9030c0f989f7c10997a31c7c0fba793ffd6066",
 	'Z': "",
 }
 
@@ -115065,7 +115065,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "b82ea28bd18b497d794b3ff76f735d63810b500e07ddb9bc72b2d9cb9f375dfc"
+const rgProducerSource = "9714c11b04d8df239028fbbf3c9663a64fdacccd35310047983a5ff72bf63a39"
 
 // END rgProducerSource
 
@@ -148538,6 +148538,11 @@ func repPQComponents(recipe []byte, get repPQGetter, lim repPQLimits, emit func(
 	if err != nil {
 		return err
 	}
+	return repPQcomponentsOf(rec, get, lim, emit)
+}
+
+// repPQcomponentsOf is Components over a parsed recipe (only read).
+func repPQcomponentsOf(rec *repPQRecipe, get repPQGetter, lim repPQLimits, emit func(repPQID)) error {
 	for ci := range rec.Cols {
 		for _, st := range []*repPQstreamRef{&rec.Cols[ci].V, &rec.Cols[ci].L} {
 			for _, nr := range st.nodes {
@@ -153026,33 +153031,81 @@ func repSCparquetRecipe(c *repCall) ([]byte, error) {
 		}
 		rec = append(rec, c.Rep.Members[i].SHA[:]...)
 	}
-	parsed, err := repPQParseRecipe(rec, repStructuredParquetLimits())
-	if err != nil {
-		return nil, err
-	}
-	if parsed.Size != c.Rep.Size {
-		return nil, errRepCorrupt
-	}
 	return rec, nil
+}
+
+// repSCparquetParsed returns the call's parsed recipe, kept in the read cache under the representation's digest
+// (DF112 repDerivedOf; DF112+DF113 integration): the parse was about 22% of a warm 4 KiB read. The recipe is
+// immutable once parsed: decoders and Expand only read it, so concurrent readers share one value.
+func repSCparquetParsed(c *repCall) (*repPQRecipe, error) {
+	return repDerivedOf(c, func() (*repPQRecipe, int64, error) {
+		rec, err := repSCparquetRecipe(c)
+		if err != nil {
+			return nil, 0, err
+		}
+		parsed, err := repPQParseRecipe(rec, repStructuredParquetLimits())
+		if err != nil {
+			return nil, 0, err
+		}
+		if parsed.Size != c.Rep.Size {
+			return nil, 0, errRepCorrupt
+		}
+		return parsed, parsed.retained(len(rec)), nil
+	})
+}
+
+// Retained-size terms of a parsed Parquet recipe (bytes per element, at least the Go struct sizes on 64-bit;
+// TestDF113RecipeCache checks them): the parse keeps the serialized recipe (its frames and headers are slices of it).
+const (
+	repPQsegRetained  = 448
+	repPQpageRetained = 96
+	repPQcolRetained  = 160
+	repPQzckRetained  = 192
+	repPQnodeRetained = 48
+)
+
+// retained is the parsed recipe's charge against the read cache: the serialized recipe (n bytes) plus its
+// derived tables.
+func (r *repPQRecipe) retained(n int) int64 {
+	t := int64(n) + 32*int64(len(r.Digests)) + 128
+	for i := range r.Cols {
+		c := &r.Cols[i]
+		t += repPQcolRetained + repPQnodeRetained*int64(len(c.V.nodes)+len(c.L.nodes)+len(c.Vm)+len(c.Lm))
+	}
+	for i := range r.Segs {
+		s := &r.Segs[i]
+		t += repPQsegRetained + 4*int64(len(s.Frags)) + 8*int64(len(s.Ckpt))
+		if s.Page != nil {
+			t += repPQpageRetained
+		}
+		for _, z := range s.ZCk {
+			t += repPQzckRetained + int64(len(z.Tree))
+			for _, tb := range z.Tabs {
+				t += int64(len(tb.Desc))
+			}
+		}
+	}
+	return t
 }
 
 // Port source: zeros3-z3/repz3/kinds/parquet.go
 func (repSCparquetDecoder) Decode(c *repCall) error {
-	rec, err := repSCparquetRecipe(c)
+	rec, err := repSCparquetParsed(c)
 	if err != nil {
 		return err
 	}
-	return repPQDecode(c.W, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits())
+	_, err = repPQdecodeRange(c.W, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, 0, rec.Size, repStructuredParquetLimits())
+	return err
 }
 
 // Port source: zeros3-z3/repz3/kinds/parquet.go
 // Expand names the leaf groups (the members are listed; the groups are only in the nodes).
 func (repSCparquetDecoder) Expand(c *repCall, emit func([32]byte)) error {
-	rec, err := repSCparquetRecipe(c)
+	rec, err := repSCparquetParsed(c)
 	if err != nil {
 		return err
 	}
-	return repPQComponents(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { emit(id) })
+	return repPQcomponentsOf(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { emit(id) })
 }
 
 // Port source: zeros3-z3/repz3/kinds/parquet.go
@@ -153071,11 +153124,11 @@ func repSCParquetRangeTo(c *repCall, w io.Writer, off, n int64) (repPQRangeStats
 	if c.Rep.Kind != repKindParquet {
 		return repPQRangeStats{}, errors.New("kinds: not a Parquet representation")
 	}
-	rec, err := repSCparquetRecipe(c)
+	rec, err := repSCparquetParsed(c)
 	if err != nil {
 		return repPQRangeStats{}, err
 	}
-	return repPQDecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
+	return repPQdecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
 }
 
 // Port source: zeros3-z3/repz3/kinds/sst.go

@@ -9,6 +9,6 @@
 - Carried to integration: Parquet parsed-recipe parse through DF112 repDerivedOf (retained bytes charged);
   rgReplayCost index reconciliation with DF112 (SST); producer stamp and source maps regenerated last.
 - Integration (research/df112-113-integration): claimed by dfi113r-8079de7883ea, baseline research/next aad58753,
-  merge of DF113_READY a5b1de45 + DF112_READY 88285fbf. Lease: active, expires 2026-12-16T08:30:00Z (UTC).
-  Remaining: Parquet recipe cache via repDerivedOf; interaction tests; producer stamp and maps; fast and
-  authority once; publish to research/next.
+  merge of DF113_READY a5b1de45 + DF112_READY 88285fbf. Lease: active, expires 2026-12-16T08:40:00Z (UTC), renewed 07:07Z.
+  Done: Parquet recipe cache via repDerivedOf (TestDF113RecipeCache, race), replay table SST 8 / Parquet 9,
+  producer stamp and maps regenerated. Remaining: fast and authority once; publish to research/next.
