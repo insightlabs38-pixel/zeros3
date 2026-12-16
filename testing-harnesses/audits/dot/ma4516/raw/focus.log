@@ -1,0 +1,12 @@
+=== RUN   TestMA4516RealCorpusPhysicalPacking
+=== RUN   TestMA4516RealCorpusPhysicalPacking/1024
+    shape_test.go:173: MA4516 wire width=1024 variant=update-single raw_noindex=6384919/5956412
+    shape_test.go:177: MA4516 physical width=1024 variant=update-single compression=true current=5591040 retained=5820416 packs=1/2
+    shape_test.go:173: MA4516 wire width=1024 variant=update-scattered raw_noindex=8457872/5978561
+    shape_test.go:177: MA4516 physical width=1024 variant=update-scattered compression=true current=5611520 retained=7696384 packs=1/2
+    shape_test.go:173: MA4516 wire width=1024 variant=append-tail raw_noindex=10436608/7237229
+    shape_test.go:177: MA4516 physical width=1024 variant=append-tail compression=true current=6225920 retained=9031680 packs=1/2
+--- PASS: TestMA4516RealCorpusPhysicalPacking (2.19s)
+    --- PASS: TestMA4516RealCorpusPhysicalPacking/1024 (2.14s)
+PASS
+ok  	command-line-arguments	2.202s

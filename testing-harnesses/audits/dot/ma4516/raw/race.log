@@ -1,0 +1,36 @@
+=== RUN   TestMA4516RealCorpusPhysicalPacking
+=== RUN   TestMA4516RealCorpusPhysicalPacking/0
+    shape_test.go:173: MA4516 wire width=0 variant=update-single raw_noindex=5857174/5587993
+    shape_test.go:177: MA4516 physical width=0 variant=update-single compression=true current=5246976 retained=5324800 packs=1/2
+    shape_test.go:173: MA4516 wire width=0 variant=update-scattered raw_noindex=11102189/5609816
+    shape_test.go:177: MA4516 physical width=0 variant=update-scattered compression=true current=5263360 retained=10436608 packs=1/2
+    shape_test.go:173: MA4516 wire width=0 variant=append-tail raw_noindex=12267508/6779243
+    shape_test.go:177: MA4516 physical width=0 variant=append-tail compression=true current=5574656 retained=10743808 packs=1/2
+=== RUN   TestMA4516RealCorpusPhysicalPacking/1024
+    shape_test.go:173: MA4516 wire width=1024 variant=update-single raw_noindex=6384919/5956412
+    shape_test.go:177: MA4516 physical width=1024 variant=update-single compression=true current=5591040 retained=5820416 packs=1/2
+    shape_test.go:173: MA4516 wire width=1024 variant=update-scattered raw_noindex=8457872/5978561
+    shape_test.go:177: MA4516 physical width=1024 variant=update-scattered compression=true current=5611520 retained=7696384 packs=1/2
+    shape_test.go:173: MA4516 wire width=1024 variant=append-tail raw_noindex=10436608/7237229
+    shape_test.go:177: MA4516 physical width=1024 variant=append-tail compression=true current=6225920 retained=9031680 packs=1/2
+=== RUN   TestMA4516RealCorpusPhysicalPacking/2048
+    shape_test.go:173: MA4516 wire width=2048 variant=update-single raw_noindex=6114912/5767936
+    shape_test.go:177: MA4516 physical width=2048 variant=update-single compression=true current=5337088 retained=5488640 packs=1/2
+    shape_test.go:173: MA4516 wire width=2048 variant=update-scattered raw_noindex=9286554/5789918
+    shape_test.go:177: MA4516 physical width=2048 variant=update-scattered compression=true current=5353472 retained=8437760 packs=1/2
+    shape_test.go:173: MA4516 wire width=2048 variant=append-tail raw_noindex=10443132/7002904
+    shape_test.go:177: MA4516 physical width=2048 variant=append-tail compression=true current=5877760 retained=8892416 packs=1/2
+=== RUN   TestMA4516RealCorpusPhysicalPacking/4096
+    shape_test.go:173: MA4516 wire width=4096 variant=update-single raw_noindex=5982400/5674718
+    shape_test.go:177: MA4516 physical width=4096 variant=update-single compression=true current=5214208 retained=5324800 packs=1/2
+    shape_test.go:173: MA4516 wire width=4096 variant=update-scattered raw_noindex=11255098/5696700
+    shape_test.go:177: MA4516 physical width=4096 variant=update-scattered compression=true current=5230592 retained=10350592 packs=1/2
+    shape_test.go:173: MA4516 wire width=4096 variant=append-tail raw_noindex=10976646/6871356
+    shape_test.go:177: MA4516 physical width=4096 variant=append-tail compression=true current=5660672 retained=9318400 packs=1/2
+--- PASS: TestMA4516RealCorpusPhysicalPacking (85.76s)
+    --- PASS: TestMA4516RealCorpusPhysicalPacking/0 (17.31s)
+    --- PASS: TestMA4516RealCorpusPhysicalPacking/1024 (25.44s)
+    --- PASS: TestMA4516RealCorpusPhysicalPacking/2048 (22.20s)
+    --- PASS: TestMA4516RealCorpusPhysicalPacking/4096 (20.71s)
+PASS
+ok  	command-line-arguments	86.792s

@@ -20,7 +20,11 @@ python3 ma4516/prepare.py ma4516/src/{precursor.go,shape_test.go}
 cd ma4516/src;gofmt -w shape_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go scout.go shape_test.go ../../lr1102/raw/files.jsonl)"
 for p in focus race;do
- args=();if [[ "$p" == race ]];then args+=(-race);fi
- run_phase "$p" "../raw/$p.log" go test "${args[@]}" -count=1 -v -run '^TestMA4516RealCorpusPhysicalPacking$' zeros3.go scout.go shape_test.go
+ args=();pat='^TestMA4516RealCorpusPhysicalPacking$'
+ if [[ "$p" == race ]];then args+=(-race);else
+  for k in 0 2048 4096;do grep -q -- "PASS: TestMA4516RealCorpusPhysicalPacking/$k " ../raw/focus-v0.partial.log;done
+  pat='^TestMA4516RealCorpusPhysicalPacking$/^1024$'
+ fi
+ run_phase "$p" "../raw/$p.log" go test "${args[@]}" -count=1 -v -run "$pat" zeros3.go scout.go shape_test.go
 done
 printf '0\n' >../run.exit
