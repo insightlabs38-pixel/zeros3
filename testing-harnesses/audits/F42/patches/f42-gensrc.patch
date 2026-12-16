@@ -1,0 +1,1403 @@
+diff --git a/zeros3.go b/zeros3.go
+index f5d66b7ca..b4a283c53 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -77304,7 +77304,7 @@ const (
+ 
+ // supported reports whether this build can decode the kind.
+ func (k repKind) supported() bool {
+-	return k == repKindConcat || k == repKindCAR || k == repKindSQLite || k == repKindGit || k == repKindMerkle || k == repKindGzip || k == repKindZstd || k == repKindModel || k == repKindSST || k == repKindParquet || k == repKindDEX || k == repKindCLR || k == repKindZip || k == repKindExe || k == repKindSplice || k == repKindBitPatch || k == repKindDeflateTranslate
++	return k == repKindConcat || k == repKindCAR || k == repKindSQLite || k == repKindGit || k == repKindMerkle || k == repKindGzip || k == repKindZstd || k == repKindModel || k == repKindSST || k == repKindParquet || k == repKindDEX || k == repKindCLR || k == repKindZip || k == repKindExe || k == repKindSplice || k == repKindBitPatch || k == repKindDeflateTranslate || k == repKindGen
+ }
+ 
+ type repRole uint8
+@@ -77839,6 +77839,8 @@ func repDecoderFor(k repKind) (repDecoder, bool) {
+ 		return bitPatchDecoder{}, true
+ 	case repKindDeflateTranslate:
+ 		return deflateTranslateDecoder{}, true
++	case repKindGen:
++		return genSrcDecoder{}, true
+ 	}
+ 	return nil, false
+ }
+@@ -94174,6 +94176,8 @@ func repRangeReader(c *repCall, off, n int64) (func(w io.Writer) error, error) {
+ 		return func(w io.Writer) error { return spliceReadRange(c, off, n, w) }, nil
+ 	case repKindBitPatch:
+ 		return func(w io.Writer) error { return bitPatchRead(c, off, n, w) }, nil
++	case repKindGen:
++		return func(w io.Writer) error { return genSrcRead(c, off, n, w) }, nil
+ 	case repKindDeflateTranslate:
+ 		return func(w io.Writer) error { return deflateTranslateRead(c, off, n, w) }, nil
+ 	case repKindModel:
+@@ -99815,7 +99819,7 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error)
+ 			return 0, true, err
+ 		}
+ 		buf = append(buf, part...)
+-	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate, repKindZip, repKindExe:
++	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate, repKindZip, repKindExe, repKindGen:
+ 		// DF107: a ZIP base restarts inside its entries (stored or learned unit offsets), so a ranged read no longer
+ 		// materializes the whole archive (the decoded-object cache is off by default: every read paid it).
+ 		// DF109: likewise a normalized executable restores from the restart point or checkpoint before the range.
+@@ -103519,7 +103523,7 @@ type authRepCand struct {
+ 
+ func repKindName(k repKind) string {
+ 	names := map[repKind]string{repKindConcat: "concat", repKindCAR: "car", repKindSQLite: "sqlite", repKindGit: "git", repKindMerkle: "merkle",
+-		repKindGzip: "codec", repKindZstd: "codec", repKindZip: "zip", repKindModel: "model", repKindSST: "sst", repKindParquet: "parquet", repKindDEX: "dex", repKindCLR: "clr", repKindSplice: "splice"}
++		repKindGzip: "codec", repKindZstd: "codec", repKindZip: "zip", repKindModel: "model", repKindSST: "sst", repKindParquet: "parquet", repKindDEX: "dex", repKindCLR: "clr", repKindSplice: "splice", repKindGen: "gensrc"}
+ 	if n, ok := names[k]; ok {
+ 		return n
+ 	}
+@@ -105553,7 +105557,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
+ 	return AuthCaps{
+ 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
+ 		Forms:    []string{"pin", "rep", "delta"},
+-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature},
++		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, genSrcFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature},
+ 	}
+ }
+ 
+@@ -105739,6 +105743,9 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
+ 			if need.bitPatch {
+ 				addFeature(bitPatchFeature)
+ 			}
++			if need.gen {
++				addFeature(genSrcFeature)
++			}
+ 			if need.translate {
+ 				addFeature(deflateTranslateFeature)
+ 			}
+@@ -135501,7 +135508,7 @@ func pieceTotal(ps []authPiece) (n int64) {
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != genSrcFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
+ 			return x
+ 		}
+ 	}
+@@ -135555,7 +135562,7 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
+ 		for _, f := range []struct {
+ 			on   bool
+ 			name string
+-		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}} {
++		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.gen, genSrcFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}} {
+ 			if f.on {
+ 				out = append(out, f.name)
+ 			}
+@@ -144085,6 +144092,7 @@ func (s *Store) repPublicationFloor(r *repRoot) (int, error) {
+ // seek reports a codec container with a seek index anywhere in the closure.
+ // repReplayNeeds is what replaying a representation closure requires of a reader.
+ type repReplayNeeds struct {
++	gen               bool // F42 lab: a generated source (kind 19)
+ 	hard, stream      bool // hard codecs; streaming-Brotli Parquet pages
+ 	codec             bool // the root itself is a gzip or zstd representation
+ 	seek              bool // a gzip or zstd recipe carries a seek index
+@@ -144133,6 +144141,7 @@ func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
+ 		need.splice = need.splice || obj.Kind == repKindSplice
+ 		need.managed = need.managed || (obj.Kind == repKindDEX || obj.Kind == repKindCLR) && repMCisStream(obj.Recipe)
+ 		need.bitPatch = need.bitPatch || obj.Kind == repKindBitPatch
++		need.gen = need.gen || obj.Kind == repKindGen
+ 		need.translate = need.translate || obj.Kind == repKindDeflateTranslate
+ 		need.translateRelative = need.translateRelative || obj.Kind == repKindDeflateTranslate && len(obj.Recipe) >= 5 && obj.Recipe[4] == translateRelativeMode
+ 		if obj.Kind == repKindZip {
+@@ -144173,7 +144182,7 @@ func repFloorOf(env *repEnv, reach *repReach) (int, error) {
+ 			return 0, err
+ 		}
+ 		switch obj.Kind {
+-		case repKindConcat, repKindCAR, repKindSQLite, repKindGit, repKindMerkle, repKindGzip, repKindZstd, repKindZip, repKindExe, repKindSplice: // zip, exe, splice: gated by the authority features "canon", "exenorm", "splice"
++		case repKindConcat, repKindCAR, repKindSQLite, repKindGit, repKindMerkle, repKindGzip, repKindZstd, repKindZip, repKindExe, repKindSplice, repKindGen: // zip, exe, splice, gen: gated by the authority features "canon", "exenorm", "splice"
+ 		case repKindModel:
+ 			floor = max(floor, storeFormatVersionModel)
+ 		case repKindSST, repKindParquet:
+@@ -161444,3 +161453,915 @@ func repManagedReadGroup(c *repCall, id [32]byte) ([]byte, error) {
+ 	}
+ 	return c.get(id)
+ }
++
++// ---- F42 lab prototype: generated sources (representation kind 19, feature "gensrc-v1") -----------------
++// Disposable research patch, not a production change. A zero-member representation whose recipe is a typed,
++// bounded "ZG42" generator description (no code, no imports, closed op enum) followed by the SHA-256 of the
++// first min(size, 64 KiB) generated bytes. The forward generators are the F42 lab's (Random123 Philox, NumPy
++// PCG64/Philox, SplitMix64, CPython MT19937, procedural constant/period/ramp/record ops).
++
++type zgOp byte
++
++const (
++	zgOpConst    zgOp = 1  // params: 1 byte value
++	zgOpPeriod   zgOp = 2  // params: uvarint len, pattern (<= zgMaxPattern)
++	zgOpIRamp    zgOp = 3  // params: width(1) 1|2|4|8, start u64, step u64 (mod 2^(8*width)); flags: BE
++	zgOpFRamp    zgOp = 4  // params: width(1) 4|8, start, step as f64 bits: v_i = fl(start + fl(fl(i)*step)) in the element type (numpy arange)
++	zgOpRecord   zgOp = 5  // params: uvarint tlen, template, nfields(1), fields{at uvarint, width(1), start u64, step u64}; flags: BE
++	zgOpPhilox32 zgOp = 16 // Random123 philox4x32-10: key 2x32, ctr0 4x32; block b = philox(ctr0+b, key), words LE
++	zgOpPhilox64 zgOp = 17 // NumPy Philox (philox4x64-10): key 2x64, ctr0 4x64; raw u64 outputs LE (numpy Generator.bytes)
++	zgOpSplitMix zgOp = 18 // SplitMix64: seed u64; out_i = mix(seed + (i+1)*gamma), LE
++	zgOpPCG64    zgOp = 19 // NumPy PCG64 XSL-RR: state u128, inc u128 (state BEFORE the first output), raw u64 LE
++	zgOpMT19937  zgOp = 20 // CPython random.Random(int seed): seed bytes (uvarint len, LE magnitude), LE u32 words; flags: PyTail
++)
++
++const (
++	zgFlagBE     = 1
++	zgFlagPyTail = 2 // CPython randbytes(n), n%4 != 0: the last word is shifted right (keeps its high bytes)
++
++	zgMaxPattern = 4096
++	zgMaxFields  = 8
++	zgMaxSeed    = 2496
++	zgMaxRecipe  = 8192
++)
++
++type zgField struct {
++	At    int
++	Width int
++	Start uint64
++	Step  uint64
++}
++
++type zgRecipe struct {
++	Op     zgOp
++	Flags  byte
++	Size   int64
++	Off    int64 // stream position in bytes (counter/word ops); element index * width for ramps is folded in by Off too
++	B      byte
++	Pat    []byte
++	Width  int
++	Start  uint64
++	Step   uint64
++	FStart float64
++	FStep  float64
++	Fields []zgField
++	Key    [2]uint64
++	Ctr    [4]uint64
++	Seed   []byte
++	Hi, Lo uint64 // PCG64 state
++	IHi    uint64 // PCG64 inc
++	ILo    uint64
++}
++
++var zgErrRecipe = errors.New("zg42: invalid recipe")
++
++func (r *zgRecipe) Marshal() ([]byte, error) {
++	if err := r.Validate(); err != nil {
++		return nil, err
++	}
++	b := []byte("ZG42")
++	b = append(b, 1, byte(r.Op), r.Flags)
++	b = binary.AppendUvarint(b, uint64(r.Size))
++	b = binary.AppendUvarint(b, uint64(r.Off))
++	u64 := func(v uint64) { b = binary.LittleEndian.AppendUint64(b, v) }
++	switch r.Op {
++	case zgOpConst:
++		b = append(b, r.B)
++	case zgOpPeriod:
++		b = binary.AppendUvarint(b, uint64(len(r.Pat)))
++		b = append(b, r.Pat...)
++	case zgOpIRamp:
++		b = append(b, byte(r.Width))
++		u64(r.Start)
++		u64(r.Step)
++	case zgOpFRamp:
++		b = append(b, byte(r.Width))
++		u64(math.Float64bits(r.FStart))
++		u64(math.Float64bits(r.FStep))
++	case zgOpRecord:
++		b = binary.AppendUvarint(b, uint64(len(r.Pat)))
++		b = append(b, r.Pat...)
++		b = append(b, byte(len(r.Fields)))
++		for _, f := range r.Fields {
++			b = binary.AppendUvarint(b, uint64(f.At))
++			b = append(b, byte(f.Width))
++			u64(f.Start)
++			u64(f.Step)
++		}
++	case zgOpPhilox32:
++		u64(r.Key[0])
++		u64(r.Ctr[0])
++		u64(r.Ctr[1])
++	case zgOpPhilox64:
++		u64(r.Key[0])
++		u64(r.Key[1])
++		for _, c := range r.Ctr {
++			u64(c)
++		}
++	case zgOpSplitMix:
++		u64(r.Start)
++	case zgOpPCG64:
++		u64(r.Hi)
++		u64(r.Lo)
++		u64(r.IHi)
++		u64(r.ILo)
++	case zgOpMT19937:
++		b = binary.AppendUvarint(b, uint64(len(r.Seed)))
++		b = append(b, r.Seed...)
++	}
++	return b, nil
++}
++
++func zgUnmarshal(b []byte) (*zgRecipe, error) {
++	if len(b) < 7 || len(b) > zgMaxRecipe || string(b[:4]) != "ZG42" || b[4] != 1 {
++		return nil, zgErrRecipe
++	}
++	r := &zgRecipe{Op: zgOp(b[5]), Flags: b[6]}
++	p := 7
++	fail := false
++	uv := func() uint64 {
++		v, n := binary.Uvarint(b[p:])
++		if n <= 0 {
++			fail = true
++			return 0
++		}
++		p += n
++		return v
++	}
++	take := func(n int) []byte {
++		if n < 0 || len(b)-p < n {
++			fail = true
++			return nil
++		}
++		x := b[p : p+n]
++		p += n
++		return x
++	}
++	u64 := func() uint64 {
++		x := take(8)
++		if x == nil {
++			return 0
++		}
++		return binary.LittleEndian.Uint64(x)
++	}
++	r.Size, r.Off = int64(uv()), int64(uv())
++	switch r.Op {
++	case zgOpConst:
++		if x := take(1); x != nil {
++			r.B = x[0]
++		}
++	case zgOpPeriod:
++		n := uv()
++		if n > zgMaxPattern {
++			return nil, zgErrRecipe
++		}
++		r.Pat = append([]byte(nil), take(int(n))...)
++	case zgOpIRamp:
++		if x := take(1); x != nil {
++			r.Width = int(x[0])
++		}
++		r.Start, r.Step = u64(), u64()
++	case zgOpFRamp:
++		if x := take(1); x != nil {
++			r.Width = int(x[0])
++		}
++		r.FStart, r.FStep = math.Float64frombits(u64()), math.Float64frombits(u64())
++	case zgOpRecord:
++		n := uv()
++		if n > zgMaxPattern {
++			return nil, zgErrRecipe
++		}
++		r.Pat = append([]byte(nil), take(int(n))...)
++		nf := take(1)
++		if nf == nil || int(nf[0]) > zgMaxFields {
++			return nil, zgErrRecipe
++		}
++		for i := 0; i < int(nf[0]) && !fail; i++ {
++			var f zgField
++			f.At = int(uv())
++			if x := take(1); x != nil {
++				f.Width = int(x[0])
++			}
++			f.Start, f.Step = u64(), u64()
++			r.Fields = append(r.Fields, f)
++		}
++	case zgOpPhilox32:
++		r.Key[0], r.Ctr[0], r.Ctr[1] = u64(), u64(), u64()
++	case zgOpPhilox64:
++		r.Key[0], r.Key[1] = u64(), u64()
++		for i := range r.Ctr {
++			r.Ctr[i] = u64()
++		}
++	case zgOpSplitMix:
++		r.Start = u64()
++	case zgOpPCG64:
++		r.Hi, r.Lo, r.IHi, r.ILo = u64(), u64(), u64(), u64()
++	case zgOpMT19937:
++		n := uv()
++		if n > zgMaxSeed {
++			return nil, zgErrRecipe
++		}
++		r.Seed = append([]byte(nil), take(int(n))...)
++	default:
++		return nil, zgErrRecipe
++	}
++	if fail || p != len(b) {
++		return nil, zgErrRecipe
++	}
++	if err := r.Validate(); err != nil {
++		return nil, err
++	}
++	return r, nil
++}
++
++func (r *zgRecipe) Validate() error {
++	if r.Size < 0 || r.Off < 0 || r.Off > math.MaxInt64-r.Size {
++		return zgErrRecipe
++	}
++	switch r.Op {
++	case zgOpConst, zgOpPhilox32, zgOpPhilox64, zgOpSplitMix, zgOpPCG64:
++	case zgOpPeriod:
++		if len(r.Pat) < 1 || len(r.Pat) > zgMaxPattern {
++			return zgErrRecipe
++		}
++	case zgOpIRamp:
++		if r.Width != 1 && r.Width != 2 && r.Width != 4 && r.Width != 8 {
++			return zgErrRecipe
++		}
++	case zgOpFRamp:
++		if r.Width != 4 && r.Width != 8 {
++			return zgErrRecipe
++		}
++		if r.Width == 4 && (float64(float32(r.FStart)) != r.FStart || float64(float32(r.FStep)) != r.FStep) {
++			return zgErrRecipe // f32 ramps carry exact f32 parameters
++		}
++	case zgOpRecord:
++		if len(r.Pat) < 1 || len(r.Pat) > zgMaxPattern || len(r.Fields) > zgMaxFields {
++			return zgErrRecipe
++		}
++		for _, f := range r.Fields {
++			if (f.Width != 1 && f.Width != 2 && f.Width != 4 && f.Width != 8) || f.At < 0 || f.At+f.Width > len(r.Pat) {
++				return zgErrRecipe
++			}
++		}
++	case zgOpMT19937:
++		if len(r.Seed) > zgMaxSeed {
++			return zgErrRecipe
++		}
++	default:
++		return zgErrRecipe
++	}
++	if r.Flags&^(zgFlagBE|zgFlagPyTail) != 0 || (r.Flags&zgFlagPyTail != 0 && r.Op != zgOpMT19937) {
++		return zgErrRecipe
++	}
++	return nil
++}
++
++// Kind classifies the forward source by seek cost.
++func (r *zgRecipe) Kind() string {
++	switch r.Op {
++	case zgOpPhilox32, zgOpPhilox64, zgOpSplitMix:
++		return "counter"
++	case zgOpPCG64:
++		return "jump"
++	case zgOpMT19937:
++		return "sequential"
++	}
++	return "procedural"
++}
++
++// ---------------------------------------------------------------------------
++// Forward source: ReadAt over the recipe's logical extent [0, Size).
++// ---------------------------------------------------------------------------
++
++type zgSource struct {
++	R  *zgRecipe
++	mt *zgMtCursor // sequential generators keep a forward cursor
++	// Checkpoints (sequential only): every CkEvery words a full state copy, built lazily on demand.
++	CkEvery int64
++	cks     map[int64]*zgMt19937
++}
++
++func zgNewSource(r *zgRecipe) (*zgSource, error) {
++	if err := r.Validate(); err != nil {
++		return nil, err
++	}
++	return &zgSource{R: r}, nil
++}
++
++func (s *zgSource) Size() int64 { return s.R.Size }
++
++func (s *zgSource) ReadAt(p []byte, off int64) (int, error) {
++	if off < 0 {
++		return 0, fmt.Errorf("negative offset")
++	}
++	if off >= s.R.Size {
++		return 0, io.EOF
++	}
++	n := len(p)
++	short := false
++	if int64(n) > s.R.Size-off {
++		n, short = int(s.R.Size-off), true
++	}
++	s.fill(p[:n], s.R.Off+off)
++	if short {
++		return n, io.EOF
++	}
++	return n, nil
++}
++
++// fill writes stream bytes [pos, pos+len(p)) (stream coordinates, i.e. recipe Off already added).
++func (s *zgSource) fill(p []byte, pos int64) {
++	r := s.R
++	switch r.Op {
++	case zgOpConst:
++		for i := range p {
++			p[i] = r.B
++		}
++	case zgOpPeriod:
++		L := int64(len(r.Pat))
++		i := 0
++		k := int(pos % L)
++		for i < len(p) {
++			c := copy(p[i:], r.Pat[k:])
++			i += c
++			k = 0
++		}
++	case zgOpIRamp:
++		zgFillWords(p, pos, r.Width, func(i int64, w []byte) {
++			v := r.Start + uint64(i)*r.Step
++			zgPutW(w, r.Width, v, r.Flags&zgFlagBE != 0)
++		})
++	case zgOpFRamp:
++		zgFillWords(p, pos, r.Width, func(i int64, w []byte) {
++			// numpy arange semantics in the element type, every operation rounded (explicit conversions forbid FMA fusion)
++			if r.Width == 4 {
++				m := float32(float32(i) * float32(r.FStep))
++				v := float32(float32(r.FStart) + m)
++				zgPutW(w, 4, uint64(math.Float32bits(v)), r.Flags&zgFlagBE != 0)
++			} else {
++				m := float64(float64(i) * r.FStep)
++				v := float64(r.FStart + m)
++				zgPutW(w, 8, math.Float64bits(v), r.Flags&zgFlagBE != 0)
++			}
++		})
++	case zgOpRecord:
++		L := len(r.Pat)
++		zgFillWords(p, pos, L, func(i int64, w []byte) {
++			copy(w, r.Pat)
++			for _, f := range r.Fields {
++				zgPutW(w[f.At:f.At+f.Width], f.Width, f.Start+uint64(i)*f.Step, r.Flags&zgFlagBE != 0)
++			}
++		})
++	case zgOpPhilox32:
++		zgFillWords(p, pos, 16, func(i int64, w []byte) {
++			c := [4]uint32{uint32(r.Ctr[0]), uint32(r.Ctr[0] >> 32), uint32(r.Ctr[1]), uint32(r.Ctr[1] >> 32)}
++			zgAdd128x32(&c, uint64(i))
++			o := zgPhilox4x32(c, [2]uint32{uint32(r.Key[0]), uint32(r.Key[0] >> 32)}, 10)
++			for j := 0; j < 4; j++ {
++				binary.LittleEndian.PutUint32(w[4*j:], o[j])
++			}
++		})
++	case zgOpPhilox64:
++		zgFillWords(p, pos, 32, func(i int64, w []byte) {
++			c := r.Ctr
++			zgAdd256(&c, uint64(i)+1) // numpy increments the counter before each block
++			o := zgPhilox4x64(c, r.Key, 10)
++			for j := 0; j < 4; j++ {
++				binary.LittleEndian.PutUint64(w[8*j:], o[j])
++			}
++		})
++	case zgOpSplitMix:
++		zgFillWords(p, pos, 8, func(i int64, w []byte) {
++			binary.LittleEndian.PutUint64(w, zgSplitmix(r.Start+uint64(i+1)*0x9e3779b97f4a7c15))
++		})
++	case zgOpPCG64:
++		// Seek by Brown's O(log n) LCG advance from the recipe state, then step forward.
++		w0 := pos / 8
++		hi, lo := zgPcgAdvance(r.Hi, r.Lo, r.IHi, r.ILo, uint64(w0))
++		zgFillWordsSeq(p, pos, 8, func(w []byte) {
++			hi, lo = zgPcgStep(hi, lo, r.IHi, r.ILo)
++			binary.LittleEndian.PutUint64(w, zgPcgXSLRR(hi, lo))
++		})
++	case zgOpMT19937:
++		s.fillMT(p, pos)
++	}
++}
++
++func zgPutW(w []byte, width int, v uint64, be bool) {
++	switch width {
++	case 1:
++		w[0] = byte(v)
++	case 2:
++		if be {
++			binary.BigEndian.PutUint16(w, uint16(v))
++		} else {
++			binary.LittleEndian.PutUint16(w, uint16(v))
++		}
++	case 4:
++		if be {
++			binary.BigEndian.PutUint32(w, uint32(v))
++		} else {
++			binary.LittleEndian.PutUint32(w, uint32(v))
++		}
++	case 8:
++		if be {
++			binary.BigEndian.PutUint64(w, v)
++		} else {
++			binary.LittleEndian.PutUint64(w, v)
++		}
++	}
++}
++
++// zgFillWords fills p with stream bytes starting at pos for a stream of W-byte elements computed independently by index.
++func zgFillWords(p []byte, pos int64, W int, elem func(i int64, w []byte)) {
++	var tmp [zgMaxPattern]byte
++	i := pos / int64(W)
++	skip := int(pos % int64(W))
++	k := 0
++	for k < len(p) {
++		if skip == 0 && len(p)-k >= W {
++			elem(i, p[k:k+W])
++			k += W
++		} else {
++			elem(i, tmp[:W])
++			k += copy(p[k:], tmp[skip:W])
++			skip = 0
++		}
++		i++
++	}
++}
++
++// zgFillWordsSeq is zgFillWords for a generator that must be stepped (the first call yields element pos/W).
++func zgFillWordsSeq(p []byte, pos int64, W int, next func(w []byte)) {
++	var tmp [64]byte
++	skip := int(pos % int64(W))
++	k := 0
++	for k < len(p) {
++		if skip == 0 && len(p)-k >= W {
++			next(p[k : k+W])
++			k += W
++		} else {
++			next(tmp[:W])
++			k += copy(p[k:], tmp[skip:W])
++			skip = 0
++		}
++	}
++}
++
++// ---------------------------------------------------------------------------
++// Philox (Salmon et al. 2011; constants and round function from Random123 include/Random123/philox.h)
++// ---------------------------------------------------------------------------
++
++func zgPhilox4x32(c [4]uint32, k [2]uint32, rounds int) [4]uint32 {
++	for r := 0; r < rounds; r++ {
++		if r > 0 {
++			k[0] += 0x9E3779B9
++			k[1] += 0xBB67AE85
++		}
++		p0 := uint64(0xD2511F53) * uint64(c[0])
++		p1 := uint64(0xCD9E8D57) * uint64(c[2])
++		hi0, lo0 := uint32(p0>>32), uint32(p0)
++		hi1, lo1 := uint32(p1>>32), uint32(p1)
++		c = [4]uint32{hi1 ^ c[1] ^ k[0], lo1, hi0 ^ c[3] ^ k[1], lo0}
++	}
++	return c
++}
++
++func zgPhilox4x64(c [4]uint64, k [2]uint64, rounds int) [4]uint64 {
++	for r := 0; r < rounds; r++ {
++		if r > 0 {
++			k[0] += 0x9E3779B97F4A7C15
++			k[1] += 0xBB67AE8584CAA73B
++		}
++		hi0, lo0 := bits.Mul64(0xD2E7470EE14C6C93, c[0])
++		hi1, lo1 := bits.Mul64(0xCA5A826395121157, c[2])
++		c = [4]uint64{hi1 ^ c[1] ^ k[0], lo1, hi0 ^ c[3] ^ k[1], lo0}
++	}
++	return c
++}
++
++func zgAdd128x32(c *[4]uint32, v uint64) {
++	s := uint64(c[0]) + uint64(uint32(v))
++	c[0] = uint32(s)
++	s = uint64(c[1]) + (v >> 32) + (s >> 32)
++	c[1] = uint32(s)
++	s = uint64(c[2]) + (s >> 32)
++	c[2] = uint32(s)
++	c[3] += uint32(s >> 32)
++}
++
++func zgAdd256(c *[4]uint64, v uint64) {
++	var carry uint64
++	c[0], carry = bits.Add64(c[0], v, 0)
++	c[1], carry = bits.Add64(c[1], 0, carry)
++	c[2], carry = bits.Add64(c[2], 0, carry)
++	c[3], _ = bits.Add64(c[3], 0, carry)
++}
++
++func zgSplitmix(z uint64) uint64 {
++	z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9
++	z = (z ^ (z >> 27)) * 0x94d049bb133111eb
++	return z ^ (z >> 31)
++}
++
++// ---------------------------------------------------------------------------
++// PCG64 (O'Neill 2014; NumPy pcg64.h: setseq 128-bit LCG, XSL-RR 128/64 output after the step)
++// ---------------------------------------------------------------------------
++
++const zgPcgMulHi, zgPcgMulLo = 0x2360ed051fc65da4, 0x4385df649fccf645
++
++func zgMul128(ah, al, bh, bl uint64) (uint64, uint64) {
++	hi, lo := bits.Mul64(al, bl)
++	hi += ah*bl + al*bh
++	return hi, lo
++}
++
++func zgAdd128(ah, al, bh, bl uint64) (uint64, uint64) {
++	lo, c := bits.Add64(al, bl, 0)
++	hi, _ := bits.Add64(ah, bh, c)
++	return hi, lo
++}
++
++func zgPcgStep(hi, lo, ih, il uint64) (uint64, uint64) {
++	h, l := zgMul128(hi, lo, zgPcgMulHi, zgPcgMulLo)
++	return zgAdd128(h, l, ih, il)
++}
++
++func zgPcgXSLRR(hi, lo uint64) uint64 { return bits.RotateLeft64(hi^lo, -int(hi>>58)) }
++
++// zgPcgAdvance: Brown (1994) arbitrary-stride ascent, O(log n) multiplications (pcg_advance_lcg_128).
++func zgPcgAdvance(hi, lo, ih, il uint64, delta uint64) (uint64, uint64) {
++	accMh, accMl := uint64(0), uint64(1)
++	accPh, accPl := uint64(0), uint64(0)
++	curMh, curMl := uint64(zgPcgMulHi), uint64(zgPcgMulLo)
++	curPh, curPl := ih, il
++	for delta > 0 {
++		if delta&1 != 0 {
++			accMh, accMl = zgMul128(accMh, accMl, curMh, curMl)
++			accPh, accPl = zgMul128(accPh, accPl, curMh, curMl)
++			accPh, accPl = zgAdd128(accPh, accPl, curPh, curPl)
++		}
++		t1h, t1l := zgAdd128(curMh, curMl, 0, 1)
++		curPh, curPl = zgMul128(t1h, t1l, curPh, curPl)
++		curMh, curMl = zgMul128(curMh, curMl, curMh, curMl)
++		delta >>= 1
++	}
++	h, l := zgMul128(accMh, accMl, hi, lo)
++	return zgAdd128(h, l, accPh, accPl)
++}
++
++// ---------------------------------------------------------------------------
++// MT19937 with CPython's init_by_array seeding from an int (random_seed: abs value as 32-bit LE words).
++// ---------------------------------------------------------------------------
++
++type zgMt19937 struct {
++	mt  [624]uint32
++	idx int
++}
++
++func (m *zgMt19937) initGenrand(s uint32) {
++	m.mt[0] = s
++	for i := 1; i < 624; i++ {
++		m.mt[i] = 1812433253*(m.mt[i-1]^(m.mt[i-1]>>30)) + uint32(i)
++	}
++	m.idx = 624
++}
++
++func (m *zgMt19937) initByArray(key []uint32) {
++	m.initGenrand(19650218)
++	i, j := 1, 0
++	k := max(624, len(key))
++	for ; k > 0; k-- {
++		m.mt[i] = (m.mt[i] ^ ((m.mt[i-1] ^ (m.mt[i-1] >> 30)) * 1664525)) + key[j] + uint32(j)
++		i++
++		j++
++		if i >= 624 {
++			m.mt[0] = m.mt[623]
++			i = 1
++		}
++		if j >= len(key) {
++			j = 0
++		}
++	}
++	for k = 623; k > 0; k-- {
++		m.mt[i] = (m.mt[i] ^ ((m.mt[i-1] ^ (m.mt[i-1] >> 30)) * 1566083941)) - uint32(i)
++		i++
++		if i >= 624 {
++			m.mt[0] = m.mt[623]
++			i = 1
++		}
++	}
++	m.mt[0] = 0x80000000
++	m.idx = 624
++}
++
++func (m *zgMt19937) twist() {
++	for i := 0; i < 624; i++ {
++		y := (m.mt[i] & 0x80000000) | (m.mt[(i+1)%624] & 0x7fffffff)
++		v := m.mt[(i+397)%624] ^ (y >> 1)
++		if y&1 != 0 {
++			v ^= 0x9908b0df
++		}
++		m.mt[i] = v
++	}
++	m.idx = 0
++}
++
++func (m *zgMt19937) next() uint32 {
++	if m.idx >= 624 {
++		m.twist()
++	}
++	y := m.mt[m.idx]
++	m.idx++
++	y ^= y >> 11
++	y ^= (y << 7) & 0x9d2c5680
++	y ^= (y << 15) & 0xefc60000
++	y ^= y >> 18
++	return y
++}
++
++// zgNewPyMT seeds like CPython random.Random(n) for a non-negative int n given as LE magnitude bytes.
++func zgNewPyMT(seed []byte) *zgMt19937 {
++	var key []uint32
++	b := append([]byte(nil), seed...)
++	for len(b)%4 != 0 {
++		b = append(b, 0)
++	}
++	for i := 0; i < len(b); i += 4 {
++		key = append(key, binary.LittleEndian.Uint32(b[i:]))
++	}
++	for len(key) > 1 && key[len(key)-1] == 0 {
++		key = key[:len(key)-1]
++	}
++	if len(key) == 0 {
++		key = []uint32{0}
++	}
++	m := &zgMt19937{}
++	m.initByArray(key)
++	return m
++}
++
++// zgSeedBytes encodes a non-negative int seed as minimal LE magnitude bytes.
++func zgSeedBytes(n uint64) []byte {
++	var b []byte
++	for n > 0 {
++		b = append(b, byte(n))
++		n >>= 8
++	}
++	return b
++}
++
++type zgMtCursor struct {
++	m      *zgMt19937
++	word   int64  // index of the next word m.next() returns
++	last   uint32 // raw value of word-1 (a read ending mid-word leaves the next read starting on it)
++	lastOK bool
++}
++
++const zgMtStateBytes = 624*4 + 2
++
++func (s *zgSource) fillMT(p []byte, pos int64) {
++	r := s.R
++	w0 := pos / 4
++	// position the cursor at word w0: reuse it when behind w0, else restore the nearest checkpoint or reseed.
++	replay := s.mt != nil && s.mt.lastOK && s.mt.word == w0+1
++	if !replay && (s.mt == nil || s.mt.word > w0) {
++		s.mt = &zgMtCursor{m: zgNewPyMT(r.Seed)}
++		if s.CkEvery > 0 {
++			if s.cks == nil {
++				s.cks = map[int64]*zgMt19937{}
++			}
++			best := int64(-1)
++			for k := range s.cks {
++				if k <= w0 && k > best {
++					best = k
++				}
++			}
++			if best >= 0 {
++				c := *s.cks[best]
++				s.mt = &zgMtCursor{m: &c, word: best}
++			}
++		}
++	}
++	for s.mt.word < w0 {
++		if s.CkEvery > 0 && s.mt.word%s.CkEvery == 0 {
++			if _, ok := s.cks[s.mt.word]; !ok {
++				c := *s.mt.m
++				s.cks[s.mt.word] = &c
++			}
++		}
++		s.mt.m.next()
++		s.mt.word++
++	}
++	end := r.Off + r.Size // stream end in bytes
++	lastWord := (end - 1) / 4
++	tail := r.Flags&zgFlagPyTail != 0 && end%4 != 0
++	zgFillWordsSeq(p, pos, 4, func(w []byte) {
++		var v uint32
++		if replay {
++			v, replay = s.mt.last, false
++		} else {
++			v = s.mt.m.next()
++			s.mt.last, s.mt.lastOK = v, true
++			s.mt.word++
++		}
++		if tail && s.mt.word-1 == lastWord {
++			k := uint(end % 4)
++			v >>= 32 - 8*k
++		}
++		binary.LittleEndian.PutUint32(w, v)
++	})
++}
++
++// CheckpointBytes is the persistent cost of the MT checkpoints a source would ship (state + index per checkpoint).
++func (s *zgSource) CheckpointBytes() int64 { return int64(len(s.cks)) * zgMtStateBytes }
++
++const (
++	repKindGen     repKind = 19
++	genSrcFeature          = "gensrc-v1"
++	genAnchorBytes         = 64 << 10
++	genReadChunk           = 1 << 20
++)
++
++var errGenSrc = fmt.Errorf("%w: invalid generated source", errRepCorrupt)
++
++// genSrcRecipe builds the kind-19 recipe for r: ZG42 bytes then the anchor digest.
++func genSrcRecipe(r *zgRecipe) ([]byte, error) {
++	enc, err := r.Marshal()
++	if err != nil {
++		return nil, err
++	}
++	src, err := zgNewSource(r)
++	if err != nil {
++		return nil, err
++	}
++	a := make([]byte, min(r.Size, genAnchorBytes))
++	src.ReadAt(a, 0)
++	h := sha256.Sum256(a)
++	return append(enc, h[:]...), nil
++}
++
++// genSrcParse checks the representation and the anchor once per read cache: the first bytes this build
++// generates must hash to the digest stored at adoption, so a changed generator implementation fails closed.
++func genSrcParse(c *repCall) (*zgRecipe, error) {
++	rep := c.Rep
++	if c.env != nil && c.env.Cache != nil {
++		if r, ok := c.env.Cache.getDerived(c.ID).(*zgRecipe); ok {
++			return r, nil
++		}
++	}
++	if len(rep.Members) != 0 || len(rep.Indexes) != 0 || len(rep.Recipe) <= sha256.Size || len(rep.Recipe) > zgMaxRecipe+sha256.Size {
++		return nil, errGenSrc
++	}
++	body := rep.Recipe[:len(rep.Recipe)-sha256.Size]
++	r, err := zgUnmarshal(body)
++	if err != nil || r.Size != rep.Size {
++		return nil, errGenSrc
++	}
++	src, _ := zgNewSource(r)
++	a := make([]byte, min(rep.Size, genAnchorBytes))
++	src.ReadAt(a, 0)
++	if sha256.Sum256(a) != [32]byte(rep.Recipe[len(body):]) {
++		return nil, fmt.Errorf("%w: generated source anchor differs from this build's generator", errRepMismatch)
++	}
++	if c.env != nil && c.env.Cache != nil {
++		c.env.Cache.putDerived(c.ID, r, int64(len(rep.Recipe))+256)
++	}
++	return r, nil
++}
++
++type genSrcDecoder struct{}
++
++func (genSrcDecoder) Expand(c *repCall, _ func([32]byte)) error {
++	_, err := genSrcParse(c)
++	return err
++}
++
++func (genSrcDecoder) Decode(c *repCall) error { return genSrcRead(c, 0, c.Rep.Size, c.W) }
++
++func genSrcRead(c *repCall, off, n int64, w io.Writer) error {
++	r, err := genSrcParse(c)
++	if err != nil {
++		return err
++	}
++	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
++		return errGenSrc
++	}
++	src, _ := zgNewSource(r)
++	buf := make([]byte, min(n, genReadChunk))
++	for n > 0 {
++		if err := c.decodeWork().step(1); err != nil {
++			return err
++		}
++		k := min(n, int64(len(buf)))
++		src.ReadAt(buf[:k], off)
++		if _, err := w.Write(buf[:k]); err != nil {
++			return err
++		}
++		off += k
++		n -= k
++	}
++	return nil
++}
++
++// GenAdoptResult reports a lab adoption.
++type GenAdoptResult struct {
++	SHA         string
++	Size        int64
++	RecipeBytes int
++	RecordBytes int
++	CompareCPU  time.Duration
++	Compared    int64
++}
++
++// labGenAdopt (F42 lab, explicit API; never automatic) replaces the stored body of bucket/key's current
++// version with a generated source, only after every byte of the stored object equals the recipe's output
++// and the generated stream's SHA-256 equals the object digest. Nothing changes on any mismatch.
++func (s *Store) labGenAdopt(ctx context.Context, bucket, key string, r *zgRecipe) (GenAdoptResult, error) {
++	var res GenAdoptResult
++	_, man, err := s.HeadObject(bucket, key)
++	if err != nil {
++		return res, err
++	}
++	sha, err := hex.DecodeString(man.ObjectSHA256)
++	if err != nil || len(sha) != 32 {
++		return res, fmt.Errorf("gensrc: object digest %q", man.ObjectSHA256)
++	}
++	if r.Size != man.TotalLength {
++		return res, fmt.Errorf("gensrc: recipe extent %d, object %d", r.Size, man.TotalLength)
++	}
++	recipe, err := genSrcRecipe(r)
++	if err != nil {
++		return res, err
++	}
++	src, _ := zgNewSource(r)
++	t0 := time.Now()
++	rd := s.openObjectReader(man, byteRange{0, man.TotalLength - 1})
++	defer rd.close()
++	h := sha256.New()
++	gen := make([]byte, 0, genReadChunk)
++	var off int64
++	for {
++		b, rerr := rd.next()
++		for len(b) > 0 {
++			k := min(len(b), genReadChunk)
++			gen = gen[:k]
++			src.ReadAt(gen, off)
++			if !bytes.Equal(gen, b[:k]) {
++				return res, fmt.Errorf("gensrc: recipe output differs from the object at byte range [%d, %d)", off, off+int64(k))
++			}
++			h.Write(gen)
++			off += int64(k)
++			b = b[k:]
++		}
++		if rerr != nil {
++			if rerr.Error() != "EOF" {
++				return res, rerr
++			}
++			break
++		}
++		if err := ctx.Err(); err != nil {
++			return res, err
++		}
++	}
++	res.CompareCPU, res.Compared = time.Since(t0), off
++	if off != man.TotalLength || !bytes.Equal(h.Sum(nil), sha) {
++		return res, fmt.Errorf("gensrc: generated digest or length differs from the object")
++	}
++	rep := &repObject{Kind: repKindGen, Size: r.Size, Recipe: recipe}
++	body, err := rep.marshal()
++	if err != nil {
++		return res, err
++	}
++	b := s.newCASBatch()
++	defer b.Abort()
++	id, err := b.Add(body)
++	if err != nil {
++		return res, err
++	}
++	if err := b.Flush(); err != nil {
++		return res, err
++	}
++	var osha [32]byte
++	copy(osha[:], sha)
++	cur, err := s.authLoad(osha)
++	if err != nil {
++		return res, err
++	}
++	gen1 := uint64(1)
++	if cur != nil {
++		gen1 = cur.Gen + 1
++	}
++	rec := &authRecord{SHA: osha, Size: r.Size, Gen: gen1, Form: authFormRep,
++		Root: &repRoot{ManifestUUID: man.ManifestUUID, ObjSHA: osha, ObjSize: r.Size, Rep: id}}
++	if _, _, err := s.authProveContext(ctx, rec, nil, 2); err != nil {
++		return res, fmt.Errorf("gensrc: proof: %w", err)
++	}
++	if err := s.authPublish(rec); err != nil {
++		return res, err
++	}
++	data, _ := rec.marshal()
++	res.SHA, res.Size, res.RecipeBytes, res.RecordBytes = man.ObjectSHA256, r.Size, len(recipe), len(data)+len(body)
++	return res, nil
++}
+diff --git a/zeros3_f42lab_test.go b/zeros3_f42lab_test.go
+new file mode 100644
+index 000000000..4ebf26640
+--- /dev/null
++++ b/zeros3_f42lab_test.go
+@@ -0,0 +1,370 @@
++//go:build f42lab
++
++package main
++
++// F42 lab harness for the gensrc prototype (kind 19). Built only with -tags f42lab in a disposable worktree.
++//
++// TestF42Gen (F42_OUT dir for kept stores and objects, F42_DF25 dir with DF25's rnd/r{0,1,2}.bin as produced by
++// Python, F42_REPS interleaved read repetitions): for every object, four single-object stores are built from the
++// same bytes: cdc-mixed, cdc-hot, cdc-archive (PUT, AuthorityOptimize with that profile, 4 online maintenance
++// passes, offline compact) and gen (PUT, labGenAdopt, 4 maintenance passes, compact). Each store is reopened,
++// read whole and by ranges (byte-exact against the generator), and verify -deep'ed. Prints F42ROW lines.
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/json"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"syscall"
++	"testing"
++	"time"
++)
++
++type f42Obj struct {
++	key  string
++	r    zgRecipe
++	file string // producer bytes from a file (DF25) instead of the generator
++}
++
++func f42Objects(df25 string) []f42Obj {
++	pat := make([]byte, 4000)
++	for i := range pat {
++		pat[i] = byte(i*131 + i>>3)
++	}
++	tpl := []byte("0000000000000000,sensor-07,ok,payload-padding-xxxxxxxxxxxxxxxxx\n")
++	objs := []f42Obj{
++		{key: "philox64-64m", r: zgRecipe{Op: zgOpPhilox64, Key: [2]uint64{0x1234, 0}, Size: 64 << 20}},
++		{key: "splitmix-16m", r: zgRecipe{Op: zgOpSplitMix, Start: 99, Size: 16 << 20}},
++		{key: "pcg64-16m", r: zgRecipe{Op: zgOpPCG64, Hi: 7, Lo: 11, IHi: 13, ILo: 17, Size: 16<<20 + 5}},
++		{key: "philox32-1m", r: zgRecipe{Op: zgOpPhilox32, Key: [2]uint64{5, 0}, Size: 1<<20 + 3}},
++		{key: "philox64-4k", r: zgRecipe{Op: zgOpPhilox64, Key: [2]uint64{9, 0}, Size: 4096}},
++		{key: "mt-small-100", r: zgRecipe{Op: zgOpMT19937, Seed: []byte{0x2a}, Size: 100}},
++		{key: "const-32m", r: zgRecipe{Op: zgOpConst, B: 0, Size: 32 << 20}},
++		{key: "periodic4000-8m", r: zgRecipe{Op: zgOpPeriod, Pat: pat, Size: 8 << 20}},
++		{key: "iramp4-8m", r: zgRecipe{Op: zgOpIRamp, Width: 4, Start: 1000, Step: 1, Size: 8 << 20}},
++		{key: "framp32-8m", r: zgRecipe{Op: zgOpFRamp, Width: 4, FStart: 0, FStep: float64(float32(0.1)), Size: 8 << 20}},
++		{key: "records-8m", r: zgRecipe{Op: zgOpRecord, Pat: tpl, Fields: []zgField{{At: 0, Width: 8, Start: 1, Step: 1}}, Size: int64(len(tpl)) * (8 << 20 / int64(len(tpl)))}},
++	}
++	for i := 0; i < 3 && df25 != ""; i++ {
++		objs = append(objs, f42Obj{key: fmt.Sprintf("df25-r%d", i), file: filepath.Join(df25, fmt.Sprintf("r%d.bin", i)),
++			r: zgRecipe{Op: zgOpMT19937, Seed: []byte{25}, Off: int64(i) << 22, Size: 4 << 20}})
++	}
++	return objs
++}
++
++func f42Gen(r *zgRecipe, off, n int64) []byte {
++	src, err := zgNewSource(r)
++	if err != nil {
++		panic(err)
++	}
++	b := make([]byte, n)
++	src.ReadAt(b, off)
++	return b
++}
++
++func f42CPU() time.Duration {
++	var ru syscall.Rusage
++	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
++	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
++}
++
++func f42Alloc(dir string) int64 {
++	out, err := exec.Command("du", "-sB1", dir).Output()
++	if err != nil {
++		return -1
++	}
++	v, _ := strconv.ParseInt(strings.Fields(string(out))[0], 10, 64)
++	return v
++}
++
++func f42Read(s *Store, man manifestV1, off, end int64) ([]byte, error) {
++	rd := s.openObjectReader(man, byteRange{off, end})
++	defer rd.close()
++	out := make([]byte, 0, end-off+1)
++	for {
++		b, err := rd.next()
++		out = append(out, b...)
++		if err != nil {
++			if err.Error() == "EOF" {
++				return out, nil
++			}
++			return out, err
++		}
++	}
++}
++
++// f42Ranges: last byte, word-boundary slices 1..9 bytes, 4 KiB spread, one 1 MiB.
++func f42Ranges(size int64) [][2]int64 {
++	var rs [][2]int64
++	rs = append(rs, [2]int64{size - 1, size - 1})
++	for k := int64(1); k <= 9; k++ {
++		off := (size / 3) - (size/3)%8 + k - 1
++		if off+k <= size {
++			rs = append(rs, [2]int64{off, off + k - 1})
++		}
++	}
++	for i := int64(0); i < 8; i++ {
++		off := i*size/8 + 13
++		if off+4096 <= size {
++			rs = append(rs, [2]int64{off, off + 4095})
++		}
++	}
++	if size > 3<<20 {
++		rs = append(rs, [2]int64{size/2 + 5, size/2 + 5 + 1<<20 - 1})
++	}
++	return rs
++}
++
++func TestF42Gen(t *testing.T) {
++	out := os.Getenv("F42_OUT")
++	if out == "" {
++		t.Skip("set F42_OUT")
++	}
++	reps, _ := strconv.Atoi(os.Getenv("F42_REPS"))
++	reps = max(reps, 1)
++	ctx := context.Background()
++	for _, o := range f42Objects(os.Getenv("F42_DF25")) {
++		var body []byte
++		if o.file != "" {
++			var err error
++			body, err = os.ReadFile(o.file)
++			mustOK(t, err)
++			if !bytes.Equal(body, f42Gen(&o.r, 0, o.r.Size)) {
++				t.Fatalf("%s: producer bytes differ from the recipe", o.key)
++			}
++		} else {
++			body = f42Gen(&o.r, 0, o.r.Size)
++		}
++		mustOK(t, os.WriteFile(filepath.Join(out, o.key+".bin"), body, 0o644))
++		arms := []string{"cdc-mixed", "cdc-hot", "cdc-archive", "gen"}
++		stores := map[string]string{}
++		for _, arm := range arms {
++			dir := filepath.Join(out, "stores", o.key+"."+arm)
++			os.RemoveAll(dir)
++			stores[arm] = dir
++			s, err := openStoreWith(dir, true, true, true)
++			mustOK(t, err)
++			mustOK(t, s.CreateBucket("b"))
++			c0, w0 := f42CPU(), time.Now()
++			_, err = s.PutObject("b", "k", body, "application/octet-stream", nil)
++			mustOK(t, err)
++			putCPU, putWall := f42CPU()-c0, time.Since(w0)
++			mustOK(t, s.Close())
++			allocPut := f42Alloc(dir)
++			s, err = openStoreWith(dir, true, true, true)
++			mustOK(t, err)
++			c0, w0 = f42CPU(), time.Now()
++			extra := ""
++			if arm == "gen" {
++				// a mismatching recipe first: must fail and change nothing
++				bad := o.r
++				bad.Size = o.r.Size
++				switch bad.Op {
++				case zgOpConst:
++					bad.B++
++				case zgOpMT19937:
++					bad.Seed = []byte{byte(bad.Seed[0] + 1)}
++				default:
++					bad.Off++
++				}
++				_, berr := s.labGenAdopt(ctx, "b", "k", &bad)
++				osha := sha256.Sum256(body)
++				cur, lerr := s.authLoad(osha)
++				mustOK(t, lerr)
++				if berr == nil || cur != nil {
++					t.Fatalf("%s: mismatching recipe adopted (err %v, record %v)", o.key, berr, cur != nil)
++				}
++				c0, w0 = f42CPU(), time.Now()
++				res, err := s.labGenAdopt(ctx, "b", "k", &o.r)
++				mustOK(t, err)
++				extra = fmt.Sprintf("\trecipe=%d\trecord=%d\tcompare_ms=%.1f", res.RecipeBytes, res.RecordBytes, float64(res.CompareCPU.Microseconds())/1e3)
++			} else {
++				pol := defaultServeOptimizePolicy()
++				pol.Profile = strings.TrimPrefix(arm, "cdc-")
++				rep, err := s.AuthorityOptimize(ctx, pol)
++				mustOK(t, err)
++				extra = fmt.Sprintf("\tapplied=%d\tfailed=%d", rep.Applied, rep.Failed)
++			}
++			stepCPU, stepWall := f42CPU()-c0, time.Since(w0)
++			for range 4 {
++				_, err := s.maintainOnline(ctx, defaultMaintOptions())
++				mustOK(t, err)
++			}
++			mustOK(t, s.Close())
++			_, err = compactStore(dir, defaultCompactOptions())
++			mustOK(t, err)
++			allocFinal := f42Alloc(dir)
++			fmt.Printf("F42ROW\tbuild\t%s\t%s\tsize=%d\tput_ms=%.1f\tput_cpu_ms=%.1f\talloc_put=%d\tstep_ms=%.1f\tstep_cpu_ms=%.1f\talloc_final=%d%s\n",
++				o.key, arm, o.r.Size, f42ms(putWall), f42ms(putCPU), allocPut, f42ms(stepWall), f42ms(stepCPU), allocFinal, extra)
++		}
++		// reads, interleaved across arms; cdc-mixed is read twice per rep (A/A)
++		order := []string{"cdc-mixed", "gen", "cdc-mixed#AA", "cdc-hot", "cdc-archive"}
++		rs := f42Ranges(o.r.Size)
++		for rep := 0; rep < reps; rep++ {
++			for _, a := range order {
++				arm := strings.TrimSuffix(a, "#AA")
++				s, err := openStoreWith(stores[arm], true, true, false)
++				mustOK(t, err)
++				_, man, err := s.HeadObject("b", "k")
++				mustOK(t, err)
++				c0, w0 := f42CPU(), time.Now()
++				got, err := f42Read(s, man, 0, o.r.Size-1)
++				mustOK(t, err)
++				wWall, wCPU := time.Since(w0), f42CPU()-c0
++				if !bytes.Equal(got, body) {
++					t.Fatalf("%s %s: whole read differs", o.key, arm)
++				}
++				var r4Wall, r4CPU time.Duration
++				n4 := 0
++				for _, r := range rs {
++					c0, w0 := f42CPU(), time.Now()
++					g, err := f42Read(s, man, r[0], r[1])
++					mustOK(t, err)
++					if r[1]-r[0] == 4095 {
++						r4Wall += time.Since(w0)
++						r4CPU += f42CPU() - c0
++						n4++
++					}
++					if !bytes.Equal(g, body[r[0]:r[1]+1]) {
++						t.Fatalf("%s %s: range [%d,%d] differs", o.key, arm, r[0], r[1])
++					}
++				}
++				mustOK(t, s.Close())
++				fmt.Printf("F42ROW\tread\t%s\t%s\trep=%d\twhole_ms=%.2f\twhole_cpu_ms=%.2f\tr4k_mean_us=%.1f\tr4k_cpu_mean_us=%.1f\tranges=%d\n",
++					o.key, a, rep, f42ms(wWall), f42ms(wCPU), f42us(r4Wall)/float64(max(n4, 1)), f42us(r4CPU)/float64(max(n4, 1)), len(rs))
++			}
++		}
++		for _, arm := range arms {
++			s, err := OpenStore(stores[arm])
++			mustOK(t, err)
++			c0 := f42CPU()
++			v, err := s.Verify(true)
++			mustOK(t, err)
++			if !v.OK() {
++				t.Fatalf("%s %s: verify -deep: %+v", o.key, arm, v.Issues)
++			}
++			fmt.Printf("F42ROW\tverify\t%s\t%s\tdeep_ok\tcpu_ms=%.1f\n", o.key, arm, f42ms(f42CPU()-c0))
++			mustOK(t, s.Close())
++		}
++	}
++}
++
++func f42ms(d time.Duration) float64 { return float64(d.Microseconds()) / 1e3 }
++func f42us(d time.Duration) float64 { return float64(d.Nanoseconds()) / 1e3 }
++
++// TestF42Corpus (F42_CORPUS dir, F42_TRUTH truth.json, F42_KEEP store dir): every corpus object with a producer
++// recipe (CPython, NumPy, Python SplitMix64, procedural numpy/struct output) is PUT into one store and adopted
++// with the engine's generator copy; every other object is PUT and offered a wrong (catalog) recipe that must be
++// refused. Then the store is reopened, every object read whole and at its last byte, and verify -deep'ed.
++func TestF42Corpus(t *testing.T) {
++	dir, truthFile, keep := os.Getenv("F42_CORPUS"), os.Getenv("F42_TRUTH"), os.Getenv("F42_KEEP")
++	if dir == "" {
++		t.Skip("set F42_CORPUS")
++	}
++	var ts []struct {
++		Name   string
++		Family string
++		Recipe *zgRecipe
++		Size   int64
++	}
++	b, err := os.ReadFile(truthFile)
++	mustOK(t, err)
++	mustOK(t, json.Unmarshal(b, &ts))
++	os.RemoveAll(keep)
++	s, err := openStoreWith(keep, true, true, true)
++	mustOK(t, err)
++	mustOK(t, s.CreateBucket("b"))
++	ctx := context.Background()
++	adopted, refused := 0, 0
++	for _, x := range ts {
++		body, err := os.ReadFile(filepath.Join(dir, x.Name))
++		mustOK(t, err)
++		_, err = s.PutObject("b", x.Name, body, "application/octet-stream", nil)
++		mustOK(t, err)
++		if x.Recipe != nil {
++			_, err := s.labGenAdopt(ctx, "b", x.Name, x.Recipe)
++			if err != nil {
++				t.Fatalf("%s (%s): %v", x.Name, x.Family, err)
++			}
++			adopted++
++		} else {
++			wrong := &zgRecipe{Op: zgOpMT19937, Seed: []byte{0x39, 0x30}, Size: x.Size}
++			if _, err := s.labGenAdopt(ctx, "b", x.Name, wrong); err == nil {
++				t.Fatalf("%s: wrong recipe adopted", x.Name)
++			}
++			refused++
++		}
++	}
++	mustOK(t, s.Close())
++	for range 2 {
++		s, err = openStoreWith(keep, true, true, true)
++		mustOK(t, err)
++		_, err = s.maintainOnline(ctx, defaultMaintOptions())
++		mustOK(t, err)
++		mustOK(t, s.Close())
++	}
++	_, err = compactStore(keep, defaultCompactOptions())
++	mustOK(t, err)
++	s, err = OpenStore(keep)
++	mustOK(t, err)
++	for _, x := range ts {
++		body, _ := os.ReadFile(filepath.Join(dir, x.Name))
++		_, man, err := s.HeadObject("b", x.Name)
++		mustOK(t, err)
++		got, err := f42Read(s, man, 0, x.Size-1)
++		mustOK(t, err)
++		last, err := f42Read(s, man, x.Size-1, x.Size-1)
++		mustOK(t, err)
++		if !bytes.Equal(got, body) || !bytes.Equal(last, body[x.Size-1:]) {
++			t.Fatalf("%s: read differs after adoption", x.Name)
++		}
++	}
++	v, err := s.Verify(true)
++	mustOK(t, err)
++	if !v.OK() {
++		t.Fatalf("verify -deep: %+v", v.Issues)
++	}
++	mustOK(t, s.Close())
++	fmt.Printf("F42CORPUS\tobjects=%d\tadopted=%d\trefused=%d\tverify_deep=ok\talloc=%d\n", len(ts), adopted, refused, f42Alloc(keep))
++}
++
++// TestF42Anchor: a representation whose anchor digest does not match this build's generator output fails closed
++// (as a build with a drifted generator would), and malformed kind-19 objects are refused.
++func TestF42Anchor(t *testing.T) {
++	r := &zgRecipe{Op: zgOpPhilox64, Key: [2]uint64{3, 0}, Size: 1 << 20}
++	good, err := genSrcRecipe(r)
++	mustOK(t, err)
++	bad := append([]byte(nil), good...)
++	bad[len(bad)-1] ^= 1
++	for _, tc := range []struct {
++		name string
++		rep  repObject
++		ok   bool
++	}{
++		{"good", repObject{Kind: repKindGen, Size: r.Size, Recipe: good}, true},
++		{"drifted-anchor", repObject{Kind: repKindGen, Size: r.Size, Recipe: bad}, false},
++		{"size-mismatch", repObject{Kind: repKindGen, Size: r.Size - 1, Recipe: good}, false},
++		{"members", repObject{Kind: repKindGen, Size: r.Size, Recipe: good, Members: []repMember{{Role: repStored, Size: 1}}}, false},
++		{"truncated", repObject{Kind: repKindGen, Size: r.Size, Recipe: good[:20]}, false},
++	} {
++		c := &repCall{Rep: &tc.rep}
++		var buf bytes.Buffer
++		c.W = &buf
++		_, err := genSrcParse(c)
++		if (err == nil) != tc.ok {
++			t.Fatalf("%s: err %v", tc.name, err)
++		}
++		if tc.ok {
++			mustOK(t, genSrcRead(&repCall{Rep: &tc.rep, env: &repEnv{}, work: &repDecodeWork{maxBytes: 1 << 40}}, 5, 100, &buf))
++			if !bytes.Equal(buf.Bytes(), f42Gen(r, 5, 100)) {
++				t.Fatal("range read differs")
++			}
++		}
++	}
++}

@@ -1,0 +1,370 @@
+//go:build f42lab
+
+package main
+
+// F42 lab harness for the gensrc prototype (kind 19). Built only with -tags f42lab in a disposable worktree.
+//
+// TestF42Gen (F42_OUT dir for kept stores and objects, F42_DF25 dir with DF25's rnd/r{0,1,2}.bin as produced by
+// Python, F42_REPS interleaved read repetitions): for every object, four single-object stores are built from the
+// same bytes: cdc-mixed, cdc-hot, cdc-archive (PUT, AuthorityOptimize with that profile, 4 online maintenance
+// passes, offline compact) and gen (PUT, labGenAdopt, 4 maintenance passes, compact). Each store is reopened,
+// read whole and by ranges (byte-exact against the generator), and verify -deep'ed. Prints F42ROW lines.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type f42Obj struct {
+	key  string
+	r    zgRecipe
+	file string // producer bytes from a file (DF25) instead of the generator
+}
+
+func f42Objects(df25 string) []f42Obj {
+	pat := make([]byte, 4000)
+	for i := range pat {
+		pat[i] = byte(i*131 + i>>3)
+	}
+	tpl := []byte("0000000000000000,sensor-07,ok,payload-padding-xxxxxxxxxxxxxxxxx\n")
+	objs := []f42Obj{
+		{key: "philox64-64m", r: zgRecipe{Op: zgOpPhilox64, Key: [2]uint64{0x1234, 0}, Size: 64 << 20}},
+		{key: "splitmix-16m", r: zgRecipe{Op: zgOpSplitMix, Start: 99, Size: 16 << 20}},
+		{key: "pcg64-16m", r: zgRecipe{Op: zgOpPCG64, Hi: 7, Lo: 11, IHi: 13, ILo: 17, Size: 16<<20 + 5}},
+		{key: "philox32-1m", r: zgRecipe{Op: zgOpPhilox32, Key: [2]uint64{5, 0}, Size: 1<<20 + 3}},
+		{key: "philox64-4k", r: zgRecipe{Op: zgOpPhilox64, Key: [2]uint64{9, 0}, Size: 4096}},
+		{key: "mt-small-100", r: zgRecipe{Op: zgOpMT19937, Seed: []byte{0x2a}, Size: 100}},
+		{key: "const-32m", r: zgRecipe{Op: zgOpConst, B: 0, Size: 32 << 20}},
+		{key: "periodic4000-8m", r: zgRecipe{Op: zgOpPeriod, Pat: pat, Size: 8 << 20}},
+		{key: "iramp4-8m", r: zgRecipe{Op: zgOpIRamp, Width: 4, Start: 1000, Step: 1, Size: 8 << 20}},
+		{key: "framp32-8m", r: zgRecipe{Op: zgOpFRamp, Width: 4, FStart: 0, FStep: float64(float32(0.1)), Size: 8 << 20}},
+		{key: "records-8m", r: zgRecipe{Op: zgOpRecord, Pat: tpl, Fields: []zgField{{At: 0, Width: 8, Start: 1, Step: 1}}, Size: int64(len(tpl)) * (8 << 20 / int64(len(tpl)))}},
+	}
+	for i := 0; i < 3 && df25 != ""; i++ {
+		objs = append(objs, f42Obj{key: fmt.Sprintf("df25-r%d", i), file: filepath.Join(df25, fmt.Sprintf("r%d.bin", i)),
+			r: zgRecipe{Op: zgOpMT19937, Seed: []byte{25}, Off: int64(i) << 22, Size: 4 << 20}})
+	}
+	return objs
+}
+
+func f42Gen(r *zgRecipe, off, n int64) []byte {
+	src, err := zgNewSource(r)
+	if err != nil {
+		panic(err)
+	}
+	b := make([]byte, n)
+	src.ReadAt(b, off)
+	return b
+}
+
+func f42CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func f42Alloc(dir string) int64 {
+	out, err := exec.Command("du", "-sB1", dir).Output()
+	if err != nil {
+		return -1
+	}
+	v, _ := strconv.ParseInt(strings.Fields(string(out))[0], 10, 64)
+	return v
+}
+
+func f42Read(s *Store, man manifestV1, off, end int64) ([]byte, error) {
+	rd := s.openObjectReader(man, byteRange{off, end})
+	defer rd.close()
+	out := make([]byte, 0, end-off+1)
+	for {
+		b, err := rd.next()
+		out = append(out, b...)
+		if err != nil {
+			if err.Error() == "EOF" {
+				return out, nil
+			}
+			return out, err
+		}
+	}
+}
+
+// f42Ranges: last byte, word-boundary slices 1..9 bytes, 4 KiB spread, one 1 MiB.
+func f42Ranges(size int64) [][2]int64 {
+	var rs [][2]int64
+	rs = append(rs, [2]int64{size - 1, size - 1})
+	for k := int64(1); k <= 9; k++ {
+		off := (size / 3) - (size/3)%8 + k - 1
+		if off+k <= size {
+			rs = append(rs, [2]int64{off, off + k - 1})
+		}
+	}
+	for i := int64(0); i < 8; i++ {
+		off := i*size/8 + 13
+		if off+4096 <= size {
+			rs = append(rs, [2]int64{off, off + 4095})
+		}
+	}
+	if size > 3<<20 {
+		rs = append(rs, [2]int64{size/2 + 5, size/2 + 5 + 1<<20 - 1})
+	}
+	return rs
+}
+
+func TestF42Gen(t *testing.T) {
+	out := os.Getenv("F42_OUT")
+	if out == "" {
+		t.Skip("set F42_OUT")
+	}
+	reps, _ := strconv.Atoi(os.Getenv("F42_REPS"))
+	reps = max(reps, 1)
+	ctx := context.Background()
+	for _, o := range f42Objects(os.Getenv("F42_DF25")) {
+		var body []byte
+		if o.file != "" {
+			var err error
+			body, err = os.ReadFile(o.file)
+			mustOK(t, err)
+			if !bytes.Equal(body, f42Gen(&o.r, 0, o.r.Size)) {
+				t.Fatalf("%s: producer bytes differ from the recipe", o.key)
+			}
+		} else {
+			body = f42Gen(&o.r, 0, o.r.Size)
+		}
+		mustOK(t, os.WriteFile(filepath.Join(out, o.key+".bin"), body, 0o644))
+		arms := []string{"cdc-mixed", "cdc-hot", "cdc-archive", "gen"}
+		stores := map[string]string{}
+		for _, arm := range arms {
+			dir := filepath.Join(out, "stores", o.key+"."+arm)
+			os.RemoveAll(dir)
+			stores[arm] = dir
+			s, err := openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+			mustOK(t, s.CreateBucket("b"))
+			c0, w0 := f42CPU(), time.Now()
+			_, err = s.PutObject("b", "k", body, "application/octet-stream", nil)
+			mustOK(t, err)
+			putCPU, putWall := f42CPU()-c0, time.Since(w0)
+			mustOK(t, s.Close())
+			allocPut := f42Alloc(dir)
+			s, err = openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+			c0, w0 = f42CPU(), time.Now()
+			extra := ""
+			if arm == "gen" {
+				// a mismatching recipe first: must fail and change nothing
+				bad := o.r
+				bad.Size = o.r.Size
+				switch bad.Op {
+				case zgOpConst:
+					bad.B++
+				case zgOpMT19937:
+					bad.Seed = []byte{byte(bad.Seed[0] + 1)}
+				default:
+					bad.Off++
+				}
+				_, berr := s.labGenAdopt(ctx, "b", "k", &bad)
+				osha := sha256.Sum256(body)
+				cur, lerr := s.authLoad(osha)
+				mustOK(t, lerr)
+				if berr == nil || cur != nil {
+					t.Fatalf("%s: mismatching recipe adopted (err %v, record %v)", o.key, berr, cur != nil)
+				}
+				c0, w0 = f42CPU(), time.Now()
+				res, err := s.labGenAdopt(ctx, "b", "k", &o.r)
+				mustOK(t, err)
+				extra = fmt.Sprintf("\trecipe=%d\trecord=%d\tcompare_ms=%.1f", res.RecipeBytes, res.RecordBytes, float64(res.CompareCPU.Microseconds())/1e3)
+			} else {
+				pol := defaultServeOptimizePolicy()
+				pol.Profile = strings.TrimPrefix(arm, "cdc-")
+				rep, err := s.AuthorityOptimize(ctx, pol)
+				mustOK(t, err)
+				extra = fmt.Sprintf("\tapplied=%d\tfailed=%d", rep.Applied, rep.Failed)
+			}
+			stepCPU, stepWall := f42CPU()-c0, time.Since(w0)
+			for range 4 {
+				_, err := s.maintainOnline(ctx, defaultMaintOptions())
+				mustOK(t, err)
+			}
+			mustOK(t, s.Close())
+			_, err = compactStore(dir, defaultCompactOptions())
+			mustOK(t, err)
+			allocFinal := f42Alloc(dir)
+			fmt.Printf("F42ROW\tbuild\t%s\t%s\tsize=%d\tput_ms=%.1f\tput_cpu_ms=%.1f\talloc_put=%d\tstep_ms=%.1f\tstep_cpu_ms=%.1f\talloc_final=%d%s\n",
+				o.key, arm, o.r.Size, f42ms(putWall), f42ms(putCPU), allocPut, f42ms(stepWall), f42ms(stepCPU), allocFinal, extra)
+		}
+		// reads, interleaved across arms; cdc-mixed is read twice per rep (A/A)
+		order := []string{"cdc-mixed", "gen", "cdc-mixed#AA", "cdc-hot", "cdc-archive"}
+		rs := f42Ranges(o.r.Size)
+		for rep := 0; rep < reps; rep++ {
+			for _, a := range order {
+				arm := strings.TrimSuffix(a, "#AA")
+				s, err := openStoreWith(stores[arm], true, true, false)
+				mustOK(t, err)
+				_, man, err := s.HeadObject("b", "k")
+				mustOK(t, err)
+				c0, w0 := f42CPU(), time.Now()
+				got, err := f42Read(s, man, 0, o.r.Size-1)
+				mustOK(t, err)
+				wWall, wCPU := time.Since(w0), f42CPU()-c0
+				if !bytes.Equal(got, body) {
+					t.Fatalf("%s %s: whole read differs", o.key, arm)
+				}
+				var r4Wall, r4CPU time.Duration
+				n4 := 0
+				for _, r := range rs {
+					c0, w0 := f42CPU(), time.Now()
+					g, err := f42Read(s, man, r[0], r[1])
+					mustOK(t, err)
+					if r[1]-r[0] == 4095 {
+						r4Wall += time.Since(w0)
+						r4CPU += f42CPU() - c0
+						n4++
+					}
+					if !bytes.Equal(g, body[r[0]:r[1]+1]) {
+						t.Fatalf("%s %s: range [%d,%d] differs", o.key, arm, r[0], r[1])
+					}
+				}
+				mustOK(t, s.Close())
+				fmt.Printf("F42ROW\tread\t%s\t%s\trep=%d\twhole_ms=%.2f\twhole_cpu_ms=%.2f\tr4k_mean_us=%.1f\tr4k_cpu_mean_us=%.1f\tranges=%d\n",
+					o.key, a, rep, f42ms(wWall), f42ms(wCPU), f42us(r4Wall)/float64(max(n4, 1)), f42us(r4CPU)/float64(max(n4, 1)), len(rs))
+			}
+		}
+		for _, arm := range arms {
+			s, err := OpenStore(stores[arm])
+			mustOK(t, err)
+			c0 := f42CPU()
+			v, err := s.Verify(true)
+			mustOK(t, err)
+			if !v.OK() {
+				t.Fatalf("%s %s: verify -deep: %+v", o.key, arm, v.Issues)
+			}
+			fmt.Printf("F42ROW\tverify\t%s\t%s\tdeep_ok\tcpu_ms=%.1f\n", o.key, arm, f42ms(f42CPU()-c0))
+			mustOK(t, s.Close())
+		}
+	}
+}
+
+func f42ms(d time.Duration) float64 { return float64(d.Microseconds()) / 1e3 }
+func f42us(d time.Duration) float64 { return float64(d.Nanoseconds()) / 1e3 }
+
+// TestF42Corpus (F42_CORPUS dir, F42_TRUTH truth.json, F42_KEEP store dir): every corpus object with a producer
+// recipe (CPython, NumPy, Python SplitMix64, procedural numpy/struct output) is PUT into one store and adopted
+// with the engine's generator copy; every other object is PUT and offered a wrong (catalog) recipe that must be
+// refused. Then the store is reopened, every object read whole and at its last byte, and verify -deep'ed.
+func TestF42Corpus(t *testing.T) {
+	dir, truthFile, keep := os.Getenv("F42_CORPUS"), os.Getenv("F42_TRUTH"), os.Getenv("F42_KEEP")
+	if dir == "" {
+		t.Skip("set F42_CORPUS")
+	}
+	var ts []struct {
+		Name   string
+		Family string
+		Recipe *zgRecipe
+		Size   int64
+	}
+	b, err := os.ReadFile(truthFile)
+	mustOK(t, err)
+	mustOK(t, json.Unmarshal(b, &ts))
+	os.RemoveAll(keep)
+	s, err := openStoreWith(keep, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	ctx := context.Background()
+	adopted, refused := 0, 0
+	for _, x := range ts {
+		body, err := os.ReadFile(filepath.Join(dir, x.Name))
+		mustOK(t, err)
+		_, err = s.PutObject("b", x.Name, body, "application/octet-stream", nil)
+		mustOK(t, err)
+		if x.Recipe != nil {
+			_, err := s.labGenAdopt(ctx, "b", x.Name, x.Recipe)
+			if err != nil {
+				t.Fatalf("%s (%s): %v", x.Name, x.Family, err)
+			}
+			adopted++
+		} else {
+			wrong := &zgRecipe{Op: zgOpMT19937, Seed: []byte{0x39, 0x30}, Size: x.Size}
+			if _, err := s.labGenAdopt(ctx, "b", x.Name, wrong); err == nil {
+				t.Fatalf("%s: wrong recipe adopted", x.Name)
+			}
+			refused++
+		}
+	}
+	mustOK(t, s.Close())
+	for range 2 {
+		s, err = openStoreWith(keep, true, true, true)
+		mustOK(t, err)
+		_, err = s.maintainOnline(ctx, defaultMaintOptions())
+		mustOK(t, err)
+		mustOK(t, s.Close())
+	}
+	_, err = compactStore(keep, defaultCompactOptions())
+	mustOK(t, err)
+	s, err = OpenStore(keep)
+	mustOK(t, err)
+	for _, x := range ts {
+		body, _ := os.ReadFile(filepath.Join(dir, x.Name))
+		_, man, err := s.HeadObject("b", x.Name)
+		mustOK(t, err)
+		got, err := f42Read(s, man, 0, x.Size-1)
+		mustOK(t, err)
+		last, err := f42Read(s, man, x.Size-1, x.Size-1)
+		mustOK(t, err)
+		if !bytes.Equal(got, body) || !bytes.Equal(last, body[x.Size-1:]) {
+			t.Fatalf("%s: read differs after adoption", x.Name)
+		}
+	}
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("verify -deep: %+v", v.Issues)
+	}
+	mustOK(t, s.Close())
+	fmt.Printf("F42CORPUS\tobjects=%d\tadopted=%d\trefused=%d\tverify_deep=ok\talloc=%d\n", len(ts), adopted, refused, f42Alloc(keep))
+}
+
+// TestF42Anchor: a representation whose anchor digest does not match this build's generator output fails closed
+// (as a build with a drifted generator would), and malformed kind-19 objects are refused.
+func TestF42Anchor(t *testing.T) {
+	r := &zgRecipe{Op: zgOpPhilox64, Key: [2]uint64{3, 0}, Size: 1 << 20}
+	good, err := genSrcRecipe(r)
+	mustOK(t, err)
+	bad := append([]byte(nil), good...)
+	bad[len(bad)-1] ^= 1
+	for _, tc := range []struct {
+		name string
+		rep  repObject
+		ok   bool
+	}{
+		{"good", repObject{Kind: repKindGen, Size: r.Size, Recipe: good}, true},
+		{"drifted-anchor", repObject{Kind: repKindGen, Size: r.Size, Recipe: bad}, false},
+		{"size-mismatch", repObject{Kind: repKindGen, Size: r.Size - 1, Recipe: good}, false},
+		{"members", repObject{Kind: repKindGen, Size: r.Size, Recipe: good, Members: []repMember{{Role: repStored, Size: 1}}}, false},
+		{"truncated", repObject{Kind: repKindGen, Size: r.Size, Recipe: good[:20]}, false},
+	} {
+		c := &repCall{Rep: &tc.rep}
+		var buf bytes.Buffer
+		c.W = &buf
+		_, err := genSrcParse(c)
+		if (err == nil) != tc.ok {
+			t.Fatalf("%s: err %v", tc.name, err)
+		}
+		if tc.ok {
+			mustOK(t, genSrcRead(&repCall{Rep: &tc.rep, env: &repEnv{}, work: &repDecodeWork{maxBytes: 1 << 40}}, 5, 100, &buf))
+			if !bytes.Equal(buf.Bytes(), f42Gen(r, 5, 100)) {
+				t.Fatal("range read differs")
+			}
+		}
+	}
+}

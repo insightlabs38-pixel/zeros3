@@ -1,0 +1,99 @@
+measure	reps	median_us	min_us	max_us	MB/s_median
+const/64smallranges	5	2.7	2.5	3.4	
+const/cold4KiB@2^0	5	4.9	4.4	5.6	
+const/cold4KiB@2^20	5	3.0	1.6	24.3	
+const/cold4KiB@2^30	5	3.0	1.6	3.0	
+const/cold4KiB@2^40	5	3.0	3.0	8.4	
+const/init+16B	5	2.2	2.0	12.9	
+const/par4x16MiB	5	16663.6	14416.7	27813.1	4027
+const/seq64MiB	5	39236.6	33514.5	92478.1	1710
+framp64/64smallranges	5	117.1	55.7	281.0	
+framp64/cold4KiB@2^0	5	6.2	5.6	21.7	
+framp64/cold4KiB@2^20	5	5.4	2.3	7.4	
+framp64/cold4KiB@2^30	5	3.5	2.8	5.9	
+framp64/cold4KiB@2^40	5	3.7	2.4	5.6	
+framp64/init+16B	5	2.7	2.0	5.6	
+framp64/par4x16MiB	5	13940.1	10062.2	15270.6	4814
+framp64/seq64MiB	5	49759.7	37126.7	52163.0	1349
+iramp8/64smallranges	5	109.9	55.7	301.2	
+iramp8/cold4KiB@2^0	5	15.8	4.2	20.1	
+iramp8/cold4KiB@2^20	5	4.3	3.9	10.3	
+iramp8/cold4KiB@2^30	5	6.2	2.6	8.4	
+iramp8/cold4KiB@2^40	5	4.2	2.9	6.5	
+iramp8/init+16B	5	8.3	2.6	84.9	
+iramp8/par4x16MiB	5	15866.9	14834.5	16905.7	4229
+iramp8/seq64MiB	5	46073.0	41510.3	62895.5	1457
+mt19937-ck64k/64smallranges	5	7285.5	7101.2	13729.1	
+mt19937-ck64k/cold4KiB@2^0	5	39.8	26.5	86.9	
+mt19937-ck64k/cold4KiB@2^20	5	1946.8	1816.3	3236.8	
+mt19937-ck64k/cold4KiB@2^30	5	1941913.6	1904100.8	2073896.2	
+mt19937-ck64k/init+16B	5	13.6	12.0	18.4	
+mt19937-ck64k/par4x16MiB	5	160553.2	143266.8	214525.3	418
+mt19937-ck64k/seq64MiB	5	173597.6	170586.3	260255.0	387
+mt19937-ck64k/warm4KiB@2^30+1MiB	5	1887.6	1829.8	3670.1	
+mt19937-ck64k/warm4KiB@2^30-1MiB(back)	5	129.7	81.1	130.4	
+mt19937/64smallranges	5	6512.5	6349.1	8058.9	
+mt19937/cold4KiB@2^0	5	31.3	23.3	46.3	
+mt19937/cold4KiB@2^20	5	2573.4	1639.2	2981.9	
+mt19937/cold4KiB@2^30	5	1844459.9	1806194.6	1951304.1	
+mt19937/init+16B	5	24.6	16.4	54.2	
+mt19937/seq64MiB	5	196771.7	175418.5	285490.5	341
+mt19937/warm4KiB@2^30+1MiB	5	1618.3	1608.1	1717.9	
+mt19937/warm4KiB@2^30-1MiB(back)	5	1923255.1	1801909.5	2094803.6	
+pcg64/64smallranges	5	29.4	11.4	36.9	
+pcg64/cold4KiB@2^0	5	5.6	4.8	11.1	
+pcg64/cold4KiB@2^20	5	2.8	2.6	10.7	
+pcg64/cold4KiB@2^30	5	2.6	2.5	3.9	
+pcg64/cold4KiB@2^40	5	2.9	2.4	4.4	
+pcg64/init+16B	5	2.7	1.8	17.7	
+pcg64/par4x16MiB	5	17844.6	15221.6	20862.1	3761
+pcg64/seq64MiB	5	49809.7	45571.9	73948.7	1347
+periodic4000/64smallranges	5	1.8	1.3	2.4	
+periodic4000/cold4KiB@2^0	5	2.2	1.9	2.5	
+periodic4000/cold4KiB@2^20	5	0.7	0.4	0.8	
+periodic4000/cold4KiB@2^30	5	0.5	0.3	0.7	
+periodic4000/cold4KiB@2^40	5	0.3	0.2	0.4	
+periodic4000/init+16B	5	2.2	1.6	3.1	
+periodic4000/par4x16MiB	5	2770.1	2606.6	3435.1	24227
+periodic4000/seq64MiB	5	9263.6	9036.6	9562.8	7244
+philox32/64smallranges	5	124.4	63.3	147.3	
+philox32/cold4KiB@2^0	5	28.2	19.9	45.7	
+philox32/cold4KiB@2^20	5	19.2	18.0	21.1	
+philox32/cold4KiB@2^30	5	17.9	16.7	20.8	
+philox32/cold4KiB@2^40	5	20.3	17.3	31.3	
+philox32/init+16B	5	2.9	2.4	4.2	
+philox32/par4x16MiB	5	80761.0	73748.0	85267.8	831
+philox32/seq64MiB	5	295265.6	291811.2	320523.1	227
+philox64-AA/64smallranges	5	120.4	60.3	223.2	
+philox64-AA/cold4KiB@2^0	5	18.5	7.8	79.5	
+philox64-AA/cold4KiB@2^20	5	7.7	6.0	9.9	
+philox64-AA/cold4KiB@2^30	5	6.5	5.7	10.2	
+philox64-AA/cold4KiB@2^40	5	6.9	6.1	9.5	
+philox64-AA/init+16B	5	6.2	5.0	22.1	
+philox64-AA/par4x16MiB	5	31946.6	28596.9	37274.9	2101
+philox64-AA/seq64MiB	5	101405.6	89554.5	150732.7	662
+philox64/64smallranges	5	111.6	59.7	503.8	
+philox64/cold4KiB@2^0	5	16.8	7.4	24.4	
+philox64/cold4KiB@2^20	5	6.9	6.1	11.0	
+philox64/cold4KiB@2^30	5	7.2	5.3	15.2	
+philox64/cold4KiB@2^40	5	8.2	5.7	12.1	
+philox64/init+16B	5	13.2	4.8	28.8	
+philox64/par4x16MiB	5	30279.3	27244.7	35178.0	2216
+philox64/seq64MiB	5	103729.3	94431.0	137203.5	647
+records64/64smallranges	5	107.3	66.6	193.7	
+records64/cold4KiB@2^0	5	6.0	4.1	12.2	
+records64/cold4KiB@2^20	5	3.5	2.1	4.4	
+records64/cold4KiB@2^30	5	2.8	2.1	3.3	
+records64/cold4KiB@2^40	5	2.9	2.0	3.9	
+records64/init+16B	5	4.6	3.5	13.7	
+records64/par4x16MiB	5	5824.2	5379.5	6184.8	11522
+records64/seq64MiB	5	20449.3	17540.3	22708.2	3282
+sha256/64MiB	5	52766.9	51054.3	60335.8	1272
+splitmix/64smallranges	5	214.3	128.3	277.7	
+splitmix/cold4KiB@2^0	5	18.4	4.9	23.1	
+splitmix/cold4KiB@2^20	5	4.8	2.7	6.4	
+splitmix/cold4KiB@2^30	5	3.8	3.2	7.2	
+splitmix/cold4KiB@2^40	5	5.0	2.8	6.0	
+splitmix/init+16B	5	2.8	1.7	5.4	
+splitmix/par4x16MiB	5	15659.3	10723.4	17788.8	4286
+splitmix/seq64MiB	5	42860.8	41361.0	47423.3	1566

@@ -1,0 +1,1445 @@
+[
+ {
+  "family": "periodic",
+  "cls": "pos",
+  "recipe": {
+   "Op": 2,
+   "Size": 4093,
+   "Off": 4,
+   "Pat": "pZRlj9kX3Twrgy6SJphk5g=="
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_000.bin",
+  "size": 4093,
+  "sha256": "b9bf079ff2c0e0a29e2aaccf58477b2c0cd274ef867f53a1b558649080281758"
+ },
+ {
+  "family": "np-pcg64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 19,
+   "Size": 65535,
+   "Off": 856314,
+   "Hi": 6012118944053484767,
+   "Lo": 2615068219480135499,
+   "IHi": 4866074584049267728,
+   "ILo": 13245754987134849045
+  },
+  "hint": 3218188963,
+  "lane3": false,
+  "note": "",
+  "name": "o_001.bin",
+  "size": 65535,
+  "sha256": "f97368c711eca1b22537476c875fb2c58bb0497419d4a358ca8da530decd8c6c"
+ },
+ {
+  "family": "arange-f32",
+  "cls": "pos",
+  "recipe": {
+   "Op": 4,
+   "Size": 8388592,
+   "Width": 4,
+   "FStart": 100.0,
+   "FStep": 0.09999847412109375
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_002.bin",
+  "size": 8388592,
+  "sha256": "a0c4ac701cbf3def05d7091178899a63789d4a0e39e6f5742d233279e7196e40"
+ },
+ {
+  "family": "records",
+  "cls": "pos",
+  "recipe": {
+   "Op": 5,
+   "Size": 65520,
+   "Pat": "AAAAAAAAAAAAAAAAZ2NpaGdpZ2NjYmNkBwA=",
+   "Fields": [
+    {
+     "At": 0,
+     "Width": 4,
+     "Start": 727815,
+     "Step": 1
+    },
+    {
+     "At": 4,
+     "Width": 8,
+     "Start": 718556284980,
+     "Step": 1000
+    }
+   ]
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_003.bin",
+  "size": 65520,
+  "sha256": "1a93d5f1b6d75e9ea85e60e6e4ccc08604da9f288848ae72f1dade709b907e70"
+ },
+ {
+  "family": "np-philox",
+  "cls": "pos",
+  "recipe": {
+   "Op": 17,
+   "Size": 67108864,
+   "Key": [
+    2453893956,
+    0
+   ],
+   "Ctr": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "hint": 2453893956,
+  "lane3": false,
+  "note": "large",
+  "name": "o_004.bin",
+  "size": 67108864,
+  "sha256": "1e1c35d5c9a38953afa10682a316479c9b25b0fd1db48242572161f2198c268d"
+ },
+ {
+  "family": "shake256-stream",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "crypto stream, negative only",
+  "name": "o_005.bin",
+  "size": 4096,
+  "sha256": "b399e094cdfc245595815d3db01ffe8ba69c67db10a2a58d567940a799451a9e"
+ },
+ {
+  "family": "splitmix64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 18,
+   "Size": 1048573,
+   "Off": 0,
+   "Start": 10325750931545679449
+  },
+  "hint": 10325750931545679449,
+  "lane3": false,
+  "note": "",
+  "name": "o_006.bin",
+  "size": 1048573,
+  "sha256": "fc57fe2a15dd2ad1c9f9570461e223850f1be3c2daa141b95601430c9b67abf9"
+ },
+ {
+  "family": "py-mt-randbytes",
+  "cls": "pos",
+  "recipe": {
+   "Op": 20,
+   "Flags": 0,
+   "Size": 1048576,
+   "Off": 212867,
+   "Seed": "839teoMAAAA="
+  },
+  "hint": 564694712307,
+  "lane3": false,
+  "note": "",
+  "name": "o_007.bin",
+  "size": 1048576,
+  "sha256": "78851845b28b904f5f4b11b68a360a7261e3e85f493b5dd32ceac1a97dd4d1a2"
+ },
+ {
+  "family": "go-chacha8",
+  "cls": "neg",
+  "recipe": null,
+  "hint": 7792401551599319121,
+  "lane3": false,
+  "note": "crypto stream, negative only",
+  "name": "o_008.bin",
+  "size": 65536,
+  "sha256": "75e43bccca0c76305f7768f159c05f0fe216df0f9622834f1910bc727838c18c"
+ },
+ {
+  "family": "records-square",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "quadratic field outside the op set",
+  "name": "o_009.bin",
+  "size": 1048576,
+  "sha256": "eb7cb7e912acd5a7b5d7dd3dbf48854eb68b4a07208f4b498955678b12aff9e8"
+ },
+ {
+  "family": "records",
+  "cls": "pos",
+  "recipe": {
+   "Op": 5,
+   "Size": 8388576,
+   "Pat": "AAAAAAAAAAAAAAAAYWJhYWdkY2QgY2FkZiBnamhjZmNoZ2VnIGhiYmRkYmEgYWpiZ2JkZAcA",
+   "Fields": [
+    {
+     "At": 0,
+     "Width": 4,
+     "Start": 309093,
+     "Step": 1
+    },
+    {
+     "At": 4,
+     "Width": 8,
+     "Start": 183527744920,
+     "Step": 60000
+    }
+   ]
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_010.bin",
+  "size": 8388576,
+  "sha256": "0f726e4369cbf85579feafc963eeff49c05fabe8f58e5e5515515880ec961489"
+ },
+ {
+  "family": "np-pcg64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 19,
+   "Size": 8388595,
+   "Off": 978162,
+   "Hi": 12774497695097483535,
+   "Lo": 6922699451624551690,
+   "IHi": 10287307255146469811,
+   "ILo": 7109882996079640001
+  },
+  "hint": 3123750936,
+  "lane3": false,
+  "note": "",
+  "name": "o_011.bin",
+  "size": 8388595,
+  "sha256": "1b9c8412fd58450a503f862f0ce39d47499201a7fb813074a0fd2b3655b55368"
+ },
+ {
+  "family": "periodic",
+  "cls": "pos",
+  "recipe": {
+   "Op": 2,
+   "Size": 1048576,
+   "Off": 10,
+   "Pat": "UH3d0K98VuICl4KLGc8JEQ=="
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_012.bin",
+  "size": 1048576,
+  "sha256": "ad9efaccbc041ed55ebf668e286eb5024cb8e989e8f77e35db42836c059392ba"
+ },
+ {
+  "family": "meshgrid-y",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "repeat structure outside the op set (compressible)",
+  "name": "o_013.bin",
+  "size": 8388608,
+  "sha256": "cd181d3480c03fdd0ab167f7dbc2392b3c01f8c6c99871b956cc7bc7f1ddcfcd"
+ },
+ {
+  "family": "iramp2le",
+  "cls": "pos",
+  "recipe": {
+   "Op": 3,
+   "Flags": 0,
+   "Size": 65536,
+   "Off": 0,
+   "Width": 2,
+   "Start": 3825,
+   "Step": 1
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_014.bin",
+  "size": 65536,
+  "sha256": "09804a1cd1125443c79c542676bb789a16995c8ba0c4be98fc5f2b4a79628162"
+ },
+ {
+  "family": "iramp8be",
+  "cls": "pos",
+  "recipe": {
+   "Op": 3,
+   "Flags": 1,
+   "Size": 8388600,
+   "Off": 2,
+   "Width": 8,
+   "Start": 3796704970525544975,
+   "Step": 1000
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_015.bin",
+  "size": 8388600,
+  "sha256": "3b73afbe057d813d4ec7fcdea18aa670c436346062808f5632ddda0173bdb49d"
+ },
+ {
+  "family": "np-philox",
+  "cls": "pos",
+  "recipe": {
+   "Op": 17,
+   "Size": 65536,
+   "Off": 937180,
+   "Key": [
+    4221033361626838437,
+    0
+   ],
+   "Ctr": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "hint": 4221033361626838437,
+  "lane3": false,
+  "note": "",
+  "name": "o_016.bin",
+  "size": 65536,
+  "sha256": "83b5b7e14504e7c290f53b194605248ef442cc7ec7866c21d03bd24b0cffcd61"
+ },
+ {
+  "family": "const",
+  "cls": "pos",
+  "recipe": {
+   "Op": 1,
+   "Size": 1048573,
+   "B": 0
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_017.bin",
+  "size": 1048573,
+  "sha256": "9c590ee21c3f418b7afba20ba9535b8d20c9892bd876dba6bd2787e0c5699116"
+ },
+ {
+  "family": "real-f32-array",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_018.bin",
+  "size": 4096,
+  "sha256": "7373c877d125acd07d8b4001b51115f1c70c2a562b7b086ab45f3592c8742ca5"
+ },
+ {
+  "family": "xz",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_019.bin",
+  "size": 71064,
+  "sha256": "d4ea42427d282956381a9f49c913a05f83fdedc7a065a474d40d3a8dae9beb6a"
+ },
+ {
+  "family": "py-mt-randbytes",
+  "cls": "pos",
+  "recipe": {
+   "Op": 20,
+   "Flags": 0,
+   "Size": 65536,
+   "Off": 975527,
+   "Seed": "le4AAA=="
+  },
+  "hint": 61077,
+  "lane3": false,
+  "note": "",
+  "name": "o_020.bin",
+  "size": 65536,
+  "sha256": "7f01c32f8da920f18b021f812531691a593b1bcf36cac72dd053e72a558aa02c"
+ },
+ {
+  "family": "shake256-stream",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "crypto stream, negative only",
+  "name": "o_021.bin",
+  "size": 8388595,
+  "sha256": "d3c80403273a247c5934eb2e1e7b4a89369b2db50a0821cbac3fcfa87e1b8840"
+ },
+ {
+  "family": "aes-ctr-payload",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "locally encrypted, key discarded",
+  "name": "o_022.bin",
+  "size": 4093,
+  "sha256": "1f79f820a63003e4032b70875990088946e7f6cf9dd77333702f6a0f448eebdf"
+ },
+ {
+  "family": "linspace-f64",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "endpoint-forced last element; arange op is not exact",
+  "name": "o_023.bin",
+  "size": 8388608,
+  "sha256": "44badea1c2844d4ab0eb44493a828c3ad8a45788648af382a4521798bec50387"
+ },
+ {
+  "family": "np-pcg64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 19,
+   "Size": 8388608,
+   "Off": 886506,
+   "Hi": 11298785279612691979,
+   "Lo": 9487582138224365563,
+   "IHi": 2991500771474867633,
+   "ILo": 8742778072976854809
+  },
+  "hint": 3507148169,
+  "lane3": false,
+  "note": "",
+  "name": "o_024.bin",
+  "size": 8388608,
+  "sha256": "aba243c705073234eece5832f850b41edf2b9ddb1091801dd8130b2756ab8fa4"
+ },
+ {
+  "family": "parquet",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_025.bin",
+  "size": 65535,
+  "sha256": "265f7fd3f8a102908bef2ffab55b0477a4b5a32c51c5002355f8121b126a5342"
+ },
+ {
+  "family": "iramp4le",
+  "cls": "pos",
+  "recipe": {
+   "Op": 3,
+   "Flags": 0,
+   "Size": 1048572,
+   "Off": 0,
+   "Width": 4,
+   "Start": 913626295,
+   "Step": 1
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_026.bin",
+  "size": 1048572,
+  "sha256": "cba8ec0eae2cd0daab4718150428f7eb98f2e069451e27f1feab9e907bc7016d"
+ },
+ {
+  "family": "py-mt-randbytes",
+  "cls": "pos",
+  "recipe": {
+   "Op": 20,
+   "Flags": 0,
+   "Size": 1048576,
+   "Off": 4096,
+   "Seed": "At66IQ4AAAA="
+  },
+  "hint": 60695436802,
+  "lane3": false,
+  "note": "",
+  "name": "o_027.bin",
+  "size": 1048576,
+  "sha256": "bbcbd52d52c0e75d58a9caa51bff1227957e8e323206247e3b5e8795b8687c04"
+ },
+ {
+  "family": "arange-f32",
+  "cls": "pos",
+  "recipe": {
+   "Op": 4,
+   "Size": 1048560,
+   "Width": 4,
+   "FStart": 100.0,
+   "FStep": 3.0
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_028.bin",
+  "size": 1048560,
+  "sha256": "e0f6d701d84d70de8527f747c666516522dff39b4408991eee3a93f3a7e6ab42"
+ },
+ {
+  "family": "parquet",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_029.bin",
+  "size": 4095,
+  "sha256": "37f6a6e544ff6d706269a35978f205e1918e9a1cddfb1582cc48193984d7a714"
+ },
+ {
+  "family": "py-mt-randbytes",
+  "cls": "pos",
+  "recipe": {
+   "Op": 20,
+   "Flags": 0,
+   "Size": 1048576,
+   "Off": 54285,
+   "Seed": "Za1lEmYaYCcjJwAA"
+  },
+  "hint": 184820766171286938692965,
+  "lane3": false,
+  "note": "",
+  "name": "o_030.bin",
+  "size": 1048576,
+  "sha256": "ab923c52cb0bda7bcf5369a6654959b7b1b4f27e8ee3b32740324cbb68f773ff"
+ },
+ {
+  "family": "opaque-urandom",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_031.bin",
+  "size": 4093,
+  "sha256": "8fb96d8e2784c2d6bdb4f4269bfa1622963dc2a3e2306f2e720ddf3e0e96fa14"
+ },
+ {
+  "family": "np-philox",
+  "cls": "pos",
+  "recipe": {
+   "Op": 17,
+   "Size": 65535,
+   "Off": 0,
+   "Key": [
+    13618257908673372851,
+    0
+   ],
+   "Ctr": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "hint": 13618257908673372851,
+  "lane3": false,
+  "note": "",
+  "name": "o_032.bin",
+  "size": 65535,
+  "sha256": "90bf34f3173707f281875c3abf5e7bfb7e853e70e67d7a21f6aad4775086f9dc"
+ },
+ {
+  "family": "aes-ctr-payload",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "locally encrypted, key discarded",
+  "name": "o_033.bin",
+  "size": 4983868,
+  "sha256": "0a5160d1cce6906dee4fb91e1fefaea877f1122e233ccb7420fc60baf7f911c5"
+ },
+ {
+  "family": "np-pcg64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 19,
+   "Size": 65535,
+   "Off": 775537,
+   "Hi": 1266208129757466775,
+   "Lo": 9736392093014472740,
+   "IHi": 10547021192617556197,
+   "ILo": 17926605273677897119
+  },
+  "hint": 553811176,
+  "lane3": false,
+  "note": "",
+  "name": "o_034.bin",
+  "size": 65535,
+  "sha256": "1d00aa1331a0b6cf99bef1d66a2c27c1206e3d0ddcc6464d3b5e6192647310e0"
+ },
+ {
+  "family": "iramp4le",
+  "cls": "pos",
+  "recipe": {
+   "Op": 3,
+   "Flags": 0,
+   "Size": 1048576,
+   "Off": 0,
+   "Width": 4,
+   "Start": 316995691,
+   "Step": 1
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_035.bin",
+  "size": 1048576,
+  "sha256": "5870219f556e73c2172a8d606bb5c9ad7f910b37700e2e42e902803e721bea1f"
+ },
+ {
+  "family": "splitmix64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 18,
+   "Size": 4095,
+   "Off": 7923,
+   "Start": 9753511460425261722
+  },
+  "hint": 9753511460425261722,
+  "lane3": false,
+  "note": "",
+  "name": "o_036.bin",
+  "size": 4095,
+  "sha256": "3ede6d6889b9f9b90da309c3f19a5d512cb3ba5287c1eb8b9a8bccf8947398c7"
+ },
+ {
+  "family": "np-sfc64",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": 3136849424,
+  "lane3": false,
+  "note": "unseen family",
+  "name": "o_037.bin",
+  "size": 4095,
+  "sha256": "46821a58aeb9eb442ebf163101db738042547a4b25b8f6960aa38c77e2eba2ed"
+ },
+ {
+  "family": "arange-f64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 4,
+   "Size": 4096,
+   "Width": 8,
+   "FStart": 100.0,
+   "FStep": 0.0010000000000047748
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_038.bin",
+  "size": 4096,
+  "sha256": "0ee925b64db81993f47a7a3d24d01e62b13809cbfc56f5fc35bcc145e77cbba8"
+ },
+ {
+  "family": "np-sfc64",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": 3652879872,
+  "lane3": false,
+  "note": "unseen family",
+  "name": "o_039.bin",
+  "size": 65535,
+  "sha256": "34c54f392e9c52fdab744f98bf766560e391eff9d17cf7f26da435620cc57f16"
+ },
+ {
+  "family": "opaque-urandom",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_040.bin",
+  "size": 4083,
+  "sha256": "90655b304df7f16444338bf386e8e5a2f3031a235c5f80fb2d858575be1d2765"
+ },
+ {
+  "family": "periodic",
+  "cls": "pos",
+  "recipe": {
+   "Op": 2,
+   "Size": 8388608,
+   "Off": 1275,
+   "Pat": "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"
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_041.bin",
+  "size": 8388608,
+  "sha256": "217af7bb507998f206893d960b8de7b2c1d277717eb9e2c1e6b42349bf5ea1b6"
+ },
+ {
+  "family": "xoshiro256ss",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": 2372350849217077764,
+  "lane3": false,
+  "note": "unseen family",
+  "name": "o_042.bin",
+  "size": 4083,
+  "sha256": "2db709158d7bfe202c62d23a4d5241c363d7fbcbb52c1cf08a1858bdf269b9bf"
+ },
+ {
+  "family": "records-square",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "quadratic field outside the op set",
+  "name": "o_043.bin",
+  "size": 8388608,
+  "sha256": "6588ad0746de3ca283c1658691d83a39e90b431bbf0b19c196eec4cedaf54470"
+ },
+ {
+  "family": "records",
+  "cls": "pos",
+  "recipe": {
+   "Op": 5,
+   "Size": 1048554,
+   "Pat": "AAAAAAAAAAAAAAAAZWpqY2IgZGViaGFmBwA=",
+   "Fields": [
+    {
+     "At": 0,
+     "Width": 4,
+     "Start": 1038627,
+     "Step": 1
+    },
+    {
+     "At": 4,
+     "Width": 8,
+     "Start": 820066547739,
+     "Step": 1000
+    }
+   ]
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_044.bin",
+  "size": 1048554,
+  "sha256": "4ac78ffccc7d88a7b77340a7eda5560c820ba22d2532c50cf9fbc4315b284afa"
+ },
+ {
+  "family": "shake256-stream",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "crypto stream, negative only",
+  "name": "o_045.bin",
+  "size": 8388601,
+  "sha256": "d872d6d795c51a1bb836af2063887f8c11a667f600968b8698be66ea55d3007f"
+ },
+ {
+  "family": "np-pcg64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 19,
+   "Size": 65529,
+   "Off": 0,
+   "Hi": 4135001311183780192,
+   "Lo": 5897678374516327001,
+   "IHi": 5952526643782599666,
+   "ILo": 11762663616659063607
+  },
+  "hint": 2015074883,
+  "lane3": false,
+  "note": "",
+  "name": "o_046.bin",
+  "size": 65529,
+  "sha256": "ccfbfb546b6738cff919021792ee77c58e5d630625adb8e2999d04fd735cef47"
+ },
+ {
+  "family": "workload-source",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_047.bin",
+  "size": 1048576,
+  "sha256": "73562e78cfc73102a85bd16aa440b798047a7d98481cb2c473c406c44a62d4dc"
+ },
+ {
+  "family": "go-pcg",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": 7361415461380997245,
+  "lane3": false,
+  "note": "unseen family",
+  "name": "o_048.bin",
+  "size": 65535,
+  "sha256": "a38cef2b2dfc4d4b88aff2e5f2287dc9f9eedba30f5306c6460accc800f4e837"
+ },
+ {
+  "family": "workload-source",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_049.bin",
+  "size": 1048569,
+  "sha256": "9113c5141b38e6c959d7f11a96d502afc2ab8681c2ce588910bfbd16f85ae86e"
+ },
+ {
+  "family": "opaque-urandom",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_050.bin",
+  "size": 4096,
+  "sha256": "1849f9d0d17da6e68773287f899b64e9da35e8506be528dd4eda99844428cbe4"
+ },
+ {
+  "family": "go-chacha8",
+  "cls": "neg",
+  "recipe": null,
+  "hint": 6360127434762807156,
+  "lane3": false,
+  "note": "crypto stream, negative only",
+  "name": "o_051.bin",
+  "size": 65533,
+  "sha256": "e9415fdbb9e97a824e12aeaf4643be607a8da7299f714568c2bcee2914e60c4b"
+ },
+ {
+  "family": "gzip",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_052.bin",
+  "size": 65533,
+  "sha256": "1b14c01f02574ca91ab7257fc2ba0aafe0119936f1565c6e2b460f9e1e9f4600"
+ },
+ {
+  "family": "const",
+  "cls": "pos",
+  "recipe": {
+   "Op": 1,
+   "Size": 4089,
+   "B": 255
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_053.bin",
+  "size": 4089,
+  "sha256": "5d4948d2b201b4b6bcc6de358cf412932a5e33ecb77d1fea31833e25eb48233b"
+ },
+ {
+  "family": "gzip",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_054.bin",
+  "size": 81291,
+  "sha256": "e02f739a6b5a602156c5825b73748c691c138623c728b64e3b4970936569b4cc"
+ },
+ {
+  "family": "np-philox",
+  "cls": "pos",
+  "recipe": {
+   "Op": 17,
+   "Size": 8388601,
+   "Off": 15839,
+   "Key": [
+    4506038560420752810,
+    0
+   ],
+   "Ctr": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "hint": 4506038560420752810,
+  "lane3": false,
+  "note": "",
+  "name": "o_055.bin",
+  "size": 8388601,
+  "sha256": "c45933652d3cd1cdff782c6709fb5f1ad58e5cbc67d0a7dfe3d8ba86e2cfda88"
+ },
+ {
+  "family": "go-pcg",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": 7980557693183801684,
+  "lane3": false,
+  "note": "unseen family",
+  "name": "o_056.bin",
+  "size": 4096,
+  "sha256": "9844b5a7956846c76accd2d46f3f83075c9f079556dadf4f4162288e9697d733"
+ },
+ {
+  "family": "np-mt19937",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": 2382158376,
+  "lane3": false,
+  "note": "unseen family",
+  "name": "o_057.bin",
+  "size": 65523,
+  "sha256": "064accee7362f540677a219ea33cc635add3342192995d6c2b94869fdcaa5bb4"
+ },
+ {
+  "family": "records",
+  "cls": "pos",
+  "recipe": {
+   "Op": 5,
+   "Size": 8388588,
+   "Pat": "AAAAAAAAAAAAAAAAZmRiIGFpaWVpaWNmBwA=",
+   "Fields": [
+    {
+     "At": 0,
+     "Width": 4,
+     "Start": 125709,
+     "Step": 1
+    },
+    {
+     "At": 4,
+     "Width": 8,
+     "Start": 196103442517,
+     "Step": 60000
+    }
+   ]
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_058.bin",
+  "size": 8388588,
+  "sha256": "84cc9dc02e5eb8ecd6f355351a4b131b44b26172fec3b7c8f48454ddd7c79724"
+ },
+ {
+  "family": "splitmix64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 18,
+   "Size": 1048575,
+   "Off": 32330,
+   "Start": 11372787440560240540
+  },
+  "hint": 11372787440560240540,
+  "lane3": false,
+  "note": "",
+  "name": "o_059.bin",
+  "size": 1048575,
+  "sha256": "67fa75113a677d0c5b3e056366d2355100507cfc601ab753c5667f89db89512a"
+ },
+ {
+  "family": "aes-ctr-payload",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "locally encrypted, key discarded",
+  "name": "o_060.bin",
+  "size": 4083,
+  "sha256": "bf8403f15a550b94d7501fc420c6501209d24a2eccb6c5361e0ea7328e9428db"
+ },
+ {
+  "family": "np-philox",
+  "cls": "pos",
+  "recipe": {
+   "Op": 17,
+   "Size": 4096,
+   "Off": 965263,
+   "Key": [
+    2614407396105516017,
+    0
+   ],
+   "Ctr": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "hint": 2614407396105516017,
+  "lane3": false,
+  "note": "",
+  "name": "o_061.bin",
+  "size": 4096,
+  "sha256": "10e73b853df91ffa91eb278b290d9b4d9fff6efddbbfbbf10972e9d7fff3d73b"
+ },
+ {
+  "family": "periodic",
+  "cls": "pos",
+  "recipe": {
+   "Op": 2,
+   "Size": 8388605,
+   "Off": 1753,
+   "Pat": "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"
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_062.bin",
+  "size": 8388605,
+  "sha256": "5820a9c35c9a444e5cd04a9fba6ed85a9a9bff82d66c3b5cfe3838c01b8124f0"
+ },
+ {
+  "family": "splitmix64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 18,
+   "Size": 4093,
+   "Off": 29177,
+   "Start": 17225804965206083222
+  },
+  "hint": 17225804965206083222,
+  "lane3": false,
+  "note": "",
+  "name": "o_063.bin",
+  "size": 4093,
+  "sha256": "628975a3e25b9191f1f156d4dda1462df177b9fbb6292936051c151f1941dc32"
+ },
+ {
+  "family": "workload-source",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_064.bin",
+  "size": 4906742,
+  "sha256": "e3fe458f512d1b7f81285a1fd8a417b1dff8cf21d7d73225171ed12ba3545aac"
+ },
+ {
+  "family": "splitmix64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 18,
+   "Size": 4096,
+   "Off": 34522,
+   "Start": 8815219305523115744
+  },
+  "hint": 8815219305523115744,
+  "lane3": false,
+  "note": "",
+  "name": "o_065.bin",
+  "size": 4096,
+  "sha256": "e541898ac33447b69cd1612b0e128d4ea0295d9736814c218bceb0db99e336f1"
+ },
+ {
+  "family": "xz",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_066.bin",
+  "size": 71096,
+  "sha256": "4df86b6a8203f85bb9599fdb388558892a1f81140cc30eea3d0159054540647c"
+ },
+ {
+  "family": "np-philox",
+  "cls": "pos",
+  "recipe": {
+   "Op": 17,
+   "Size": 4096,
+   "Off": 0,
+   "Key": [
+    12394754030115323195,
+    0
+   ],
+   "Ctr": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "hint": 12394754030115323195,
+  "lane3": false,
+  "note": "",
+  "name": "o_067.bin",
+  "size": 4096,
+  "sha256": "8c26ec003e05b15bc5f3fa31a0d3b83e53afc2e290fa482feacb40e257ddc606"
+ },
+ {
+  "family": "records",
+  "cls": "pos",
+  "recipe": {
+   "Op": 5,
+   "Size": 65520,
+   "Pat": "AAAAAAAAAAAAAAAAZWhpZWlhZmJpZWRnBwA=",
+   "Fields": [
+    {
+     "At": 0,
+     "Width": 4,
+     "Start": 690576,
+     "Step": 1
+    },
+    {
+     "At": 4,
+     "Width": 8,
+     "Start": 390000385667,
+     "Step": 1000
+    }
+   ]
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_068.bin",
+  "size": 65520,
+  "sha256": "fda650361977bda91fbd5c628da1a6a639b03c89f73e361544416a5b9d9d4d1f"
+ },
+ {
+  "family": "meshgrid-y",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "repeat structure outside the op set (compressible)",
+  "name": "o_069.bin",
+  "size": 65536,
+  "sha256": "44f92d86fa8401c7d9bd293eedb79c91c21ffd5b96789c509b4fa85b6b42f563"
+ },
+ {
+  "family": "linspace-f64",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "endpoint-forced last element; arange op is not exact",
+  "name": "o_070.bin",
+  "size": 65528,
+  "sha256": "b90ab1550f4ab8ef865faafbb883bb92c859425d98c60e82fae08ce4950e01d4"
+ },
+ {
+  "family": "const",
+  "cls": "pos",
+  "recipe": {
+   "Op": 1,
+   "Size": 65536,
+   "B": 255
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_071.bin",
+  "size": 65536,
+  "sha256": "71189f7fb6aed638640078fba3a35fda6c39c8962e74dcc75935aac948da9063"
+ },
+ {
+  "family": "arange-f32",
+  "cls": "pos",
+  "recipe": {
+   "Op": 4,
+   "Size": 4080,
+   "Width": 4,
+   "FStart": 100.0,
+   "FStep": 0.09999847412109375
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_072.bin",
+  "size": 4080,
+  "sha256": "424946725499f938378add99ca2b2879e4d8b4ea1d77f79e637e6b1cad61c46e"
+ },
+ {
+  "family": "real-f32-array",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_073.bin",
+  "size": 5712,
+  "sha256": "096af514df6bdc3ef92f727da8a8ec3f0620e076022a035766402fef4576f316"
+ },
+ {
+  "family": "xoshiro256ss",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": 675490830871390586,
+  "lane3": false,
+  "note": "unseen family",
+  "name": "o_074.bin",
+  "size": 4083,
+  "sha256": "efab3dfc8d81359eb86c96a20d4c30900787b09f376d955ece73e625b6eccd58"
+ },
+ {
+  "family": "periodic",
+  "cls": "pos",
+  "recipe": {
+   "Op": 2,
+   "Size": 8388605,
+   "Off": 21,
+   "Pat": "KsAN2zcWlzTJjI7h3QDXjEesJPepYuVmJQUsL4dHkn1vqo70MmK6J74GSQl8Vya6y0iUXiS/HUhv1mwJ8VigRVgn8Aby+95BjB5qaNMALY8OuoxSr/xQBN7KkHCWQKYRA5RS+w=="
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_075.bin",
+  "size": 8388605,
+  "sha256": "db1ce0bb97c54d07a754f321b26ea11821effd39328b4c589ef7984695c1a045"
+ },
+ {
+  "family": "const",
+  "cls": "pos",
+  "recipe": {
+   "Op": 1,
+   "Size": 65536,
+   "B": 253
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_076.bin",
+  "size": 65536,
+  "sha256": "25667ed28badd968a48d112ca8ca576d844d1659ede87505995adb61333997b5"
+ },
+ {
+  "family": "text-ramp",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "decimal text ramp outside the op set",
+  "name": "o_077.bin",
+  "size": 8388595,
+  "sha256": "7d8da0dffcc8dd2d9ea1a8dfa822633fa3639978efc201474ce2765a9db8b4de"
+ },
+ {
+  "family": "np-mt19937",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": 86334025,
+  "lane3": false,
+  "note": "unseen family",
+  "name": "o_078.bin",
+  "size": 1048569,
+  "sha256": "f340447f19a86fb6aaa3438be55b152376b1ee85f52e7cffce0e1ef3acc0a2ab"
+ },
+ {
+  "family": "iramp1le",
+  "cls": "pos",
+  "recipe": {
+   "Op": 3,
+   "Flags": 0,
+   "Size": 1048576,
+   "Off": 0,
+   "Width": 1,
+   "Start": 30,
+   "Step": 1
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_079.bin",
+  "size": 1048576,
+  "sha256": "0b78a69b1886d39feba05224e1ee65b3eeff7e3248d8046916f2623f7aec8e58"
+ },
+ {
+  "family": "np-pcg64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 19,
+   "Size": 8388605,
+   "Off": 0,
+   "Hi": 3829300018893989077,
+   "Lo": 11667989501966778873,
+   "IHi": 3160826328195379531,
+   "ILo": 16518916604653336725
+  },
+  "hint": 2886612693,
+  "lane3": false,
+  "note": "",
+  "name": "o_080.bin",
+  "size": 8388605,
+  "sha256": "3da2a0883597a58aa42e9834031d2a43dde5edd6e6991ad8e73ec2fa404ec937"
+ },
+ {
+  "family": "xz",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_081.bin",
+  "size": 6372,
+  "sha256": "c58b91d42e5bb89e8fd394b76b1ad649c918803b50a88c6dcadff6a0ff4cc292"
+ },
+ {
+  "family": "np-philox",
+  "cls": "pos",
+  "recipe": {
+   "Op": 17,
+   "Size": 8388605,
+   "Off": 282648,
+   "Key": [
+    3147411368856594162,
+    0
+   ],
+   "Ctr": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "hint": 3147411368856594162,
+  "lane3": false,
+  "note": "",
+  "name": "o_082.bin",
+  "size": 8388605,
+  "sha256": "aff2b17b8ebd45aa0bcbe80c5a30e85f9381a558def26ea0455b6f6fe30590ba"
+ },
+ {
+  "family": "parquet",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_083.bin",
+  "size": 140181,
+  "sha256": "f7a793b03d00cdd47c0d0c12368f5f4d3e6501b08f48066056dd551b07a17449"
+ },
+ {
+  "family": "gzip",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_084.bin",
+  "size": 81257,
+  "sha256": "2b0347c60d75f89ea3ad4c9d58d191675888782c9ef1eee6905baf3736c7f250"
+ },
+ {
+  "family": "const",
+  "cls": "pos",
+  "recipe": {
+   "Op": 1,
+   "Size": 8388595,
+   "B": 0
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_085.bin",
+  "size": 8388595,
+  "sha256": "4d962e3e0f02895b0a7124eaf2c6d91214c0aba9049edc05880652949e11f2c7"
+ },
+ {
+  "family": "splitmix64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 18,
+   "Size": 65535,
+   "Off": 0,
+   "Start": 9330041192327705527
+  },
+  "hint": 9330041192327705527,
+  "lane3": false,
+  "note": "",
+  "name": "o_086.bin",
+  "size": 65535,
+  "sha256": "50c909776691c1d9cc01d9d78cff236fe08d1426259c182776a3c97c1244cec4"
+ },
+ {
+  "family": "real-f32-array",
+  "cls": "neg",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "",
+  "name": "o_087.bin",
+  "size": 5712,
+  "sha256": "489a9a4767b0911e7ac04e487a58d32136778215ca0a5d8ca700c62bc1653e18"
+ },
+ {
+  "family": "text-ramp",
+  "cls": "unseen",
+  "recipe": null,
+  "hint": null,
+  "lane3": false,
+  "note": "decimal text ramp outside the op set",
+  "name": "o_088.bin",
+  "size": 1048575,
+  "sha256": "090b8570cfa4dac214b62f610ed32b2f8461d3d865790a75abbe9e4705f476f6"
+ },
+ {
+  "family": "py-mt-randbytes",
+  "cls": "pos",
+  "recipe": {
+   "Op": 20,
+   "Flags": 0,
+   "Size": 1048576,
+   "Off": 4194304,
+   "Seed": "Dz4AAA=="
+  },
+  "hint": 15887,
+  "lane3": false,
+  "note": "",
+  "name": "o_089.bin",
+  "size": 1048576,
+  "sha256": "2b42ff78f54798ae34e2237450bb9433711b913916701e7ab875012081e43619"
+ },
+ {
+  "family": "arange-f64",
+  "cls": "pos",
+  "recipe": {
+   "Op": 4,
+   "Size": 8388600,
+   "Width": 8,
+   "FStart": -3.25,
+   "FStep": 0.10000000000000009
+  },
+  "hint": null,
+  "lane3": true,
+  "note": "",
+  "name": "o_090.bin",
+  "size": 8388600,
+  "sha256": "c425d22a3a8aa4dc27151b903773534a624b7adaa87fd909c748ad1a0c8e019f"
+ },
+ {
+  "family": "py-mt-randbytes",
+  "cls": "pos",
+  "recipe": {
+   "Op": 20,
+   "Flags": 0,
+   "Size": 8388601,
+   "Off": 429901,
+   "Seed": "F780Ak9dbr4FDAAA"
+  },
+  "hint": 56774353522512855613207,
+  "lane3": false,
+  "note": "",
+  "name": "o_091.bin",
+  "size": 8388601,
+  "sha256": "cda03826fa465d1145030a4409608d11b3c3a7292805684f04ff28c46b3fb036"
+ },
+ {
+  "family": "py-mt-randbytes",
+  "cls": "pos",
+  "recipe": {
+   "Op": 20,
+   "Size": 67108864,
+   "Seed": "itKAEw=="
+  },
+  "hint": 327209610,
+  "lane3": false,
+  "note": "large",
+  "name": "o_092.bin",
+  "size": 67108864,
+  "sha256": "260f98e7824b80b478ccb1a53a478a17e3c4eae884b5874cdf10e99fce8ca220"
+ }
+]

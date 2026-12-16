@@ -1,0 +1,331 @@
+name	family	cls	lane3_eligible	size	lane	case	accept	nominated	screened	generated	wall_us	cpu_us	alloc	reason	recipe_bytes
+o_000.bin	periodic	pos	true	4093	1	true-recipe	true	1	0	4093	583	655	2097152		27
+o_000.bin	periodic	pos	true	4093	1	wrong-recipe	false	1	0	4093	548	702	2097152	mismatch	0
+o_000.bin	periodic	pos	true	4093	2	hint	false	0	64	67108864	294414	294578	1234432	no catalog stream matches	0
+o_000.bin	periodic	pos	true	4093	3	bytes	true	1	4093	8442	195	201	2105840		27
+o_001.bin	np-pcg64	pos	false	65535	1	true-recipe	true	1	0	65535	447	271	2097216		45
+o_001.bin	np-pcg64	pos	false	65535	1	wrong-recipe	false	1	0	65535	210	217	2097216	mismatch	0
+o_001.bin	np-pcg64	pos	false	65535	2	hint	true	1	64	17891327	254875	254132	3199424		45
+o_001.bin	np-pcg64	pos	false	65535	3	bytes	false	0	65535	18432	232	238	398848	high entropy	0
+o_002.bin	arange-f32	pos	true	8388592	1	true-recipe	true	1	0	8388592	11063	10601	2129920		29
+o_002.bin	arange-f32	pos	true	8388592	1	wrong-recipe	false	1	0	1048576	4239	2691	2101248	mismatch	0
+o_002.bin	arange-f32	pos	true	8388592	2	hint	false	0	64	67108864	288157	290056	1234432	no catalog stream matches	0
+o_002.bin	arange-f32	pos	true	8388592	3	bytes	true	1	65536	8408560	9888	10053	2360384		29
+o_003.bin	records	pos	true	65520	1	true-recipe	true	1	0	65520	441	279	2101248		75
+o_003.bin	records	pos	true	65520	1	wrong-recipe	false	1	0	65520	161	173	2101248	mismatch	0
+o_003.bin	records	pos	true	65520	2	hint	false	0	64	67108864	317028	315334	1234432	no catalog stream matches	0
+o_003.bin	records	pos	true	65520	3	bytes	true	1	65520	88304	621	636	2513128		75
+o_004.bin	np-philox	pos	false	67108864	1	true-recipe	true	1	0	67108864	101764	103291	2359296		60
+o_004.bin	np-philox	pos	false	67108864	1	wrong-recipe	false	1	0	1048576	1536	1544	2101248	mismatch	0
+o_004.bin	np-philox	pos	false	67108864	2	hint	true	1	64	101711872	360715	362471	3466752		60
+o_004.bin	np-philox	pos	false	67108864	3	bytes	false	0	65536	18432	205	211	398848	high entropy	0
+o_005.bin	shake256-stream	neg	false	4096	1	claimed-recipe	false	1	0	4096	494	250	2099944	mismatch	0
+o_005.bin	shake256-stream	neg	false	4096	2	hint	false	0	64	67108864	311947	310947	1234432	no catalog stream matches	0
+o_005.bin	shake256-stream	neg	false	4096	3	bytes	false	0	4096	18432	176	182	337408	high entropy	0
+o_006.bin	splitmix64	pos	false	1048573	1	true-recipe	true	1	0	1048573	2395	1671	2101248		19
+o_006.bin	splitmix64	pos	false	1048573	1	wrong-recipe	false	1	0	1048573	979	987	2101248	mismatch	0
+o_006.bin	splitmix64	pos	false	1048573	2	hint	true	1	64	52428797	298734	299227	3274464		19
+o_006.bin	splitmix64	pos	false	1048573	3	bytes	false	0	65536	18432	194	224	398848	high entropy	0
+o_007.bin	py-mt-randbytes	pos	false	1048576	1	true-recipe	true	1	0	1048576	6988	6986	2099944		22
+o_007.bin	py-mt-randbytes	pos	false	1048576	1	wrong-recipe	false	1	0	1048576	3565	3573	2099944	mismatch	0
+o_007.bin	py-mt-randbytes	pos	false	1048576	2	hint	true	1	64	2097152	8483	8583	3160048		19
+o_007.bin	py-mt-randbytes	pos	false	1048576	3	bytes	false	0	65536	18432	233	240	398848	high entropy	0
+o_008.bin	go-chacha8	neg	false	65536	1	claimed-recipe	false	1	0	65536	653	360	2099944	mismatch	0
+o_008.bin	go-chacha8	neg	false	65536	2	hint	false	0	64	67108864	341810	343774	1234432	no catalog stream matches	0
+o_008.bin	go-chacha8	neg	false	65536	3	bytes	false	0	65536	18432	293	301	398848	high entropy	0
+o_009.bin	records-square	unseen	false	1048576	1	claimed-recipe	false	1	0	1048576	4867	4433	2099944	mismatch	0
+o_009.bin	records-square	unseen	false	1048576	2	hint	false	0	64	67108864	314782	307968	1234432	no catalog stream matches	0
+o_009.bin	records-square	unseen	false	1048576	3	bytes	false	0	65536	9216	619	639	240544	no structure	0
+o_010.bin	records	pos	true	8388576	1	true-recipe	true	1	0	8388576	5741	4300	2129920		104
+o_010.bin	records	pos	true	8388576	1	wrong-recipe	false	1	0	1048576	656	659	2101248	mismatch	0
+o_010.bin	records	pos	true	8388576	2	hint	false	0	64	67108864	304484	302859	1234432	no catalog stream matches	0
+o_010.bin	records	pos	true	8388576	3	bytes	true	1	65536	8411360	4141	4151	2541960		104
+o_011.bin	np-pcg64	pos	false	8388595	1	true-recipe	true	1	0	8388595	7540	6598	2097664		46
+o_011.bin	np-pcg64	pos	false	8388595	1	wrong-recipe	false	1	0	1048576	965	991	2097216	mismatch	0
+o_011.bin	np-pcg64	pos	false	8388595	2	hint	true	1	64	26214387	309768	310119	3199872		46
+o_011.bin	np-pcg64	pos	false	8388595	3	bytes	false	0	65536	18432	291	299	398848	high entropy	0
+o_012.bin	periodic	pos	true	1048576	1	true-recipe	true	1	0	1048576	1844	1170	2097152		28
+o_012.bin	periodic	pos	true	1048576	1	wrong-recipe	false	1	0	1048576	445	453	2097152	mismatch	0
+o_012.bin	periodic	pos	true	1048576	2	hint	false	0	64	67108864	298565	298622	1234432	no catalog stream matches	0
+o_012.bin	periodic	pos	true	1048576	3	bytes	true	1	65536	1052928	2769	1892	2167280		28
+o_013.bin	meshgrid-y	unseen	false	8388608	1	claimed-recipe	false	1	0	1048576	5805	5029	2099944	mismatch	0
+o_013.bin	meshgrid-y	unseen	false	8388608	2	hint	false	0	64	67108864	307599	307074	1234432	no catalog stream matches	0
+o_013.bin	meshgrid-y	unseen	false	8388608	3	bytes	false	0	65536	8704	220	243	82880	no structure	0
+o_014.bin	iramp2le	pos	true	65536	1	true-recipe	true	1	0	65536	933	735	2101248		28
+o_014.bin	iramp2le	pos	true	65536	1	wrong-recipe	false	1	0	65536	257	263	2101248	mismatch	0
+o_014.bin	iramp2le	pos	true	65536	2	hint	false	0	64	67108864	316882	316647	1234432	no catalog stream matches	0
+o_014.bin	iramp2le	pos	true	65536	3	bytes	true	1	65536	69888	322	328	2179552		28
+o_015.bin	iramp8be	pos	true	8388600	1	true-recipe	true	1	0	8388600	11848	11227	2129920		29
+o_015.bin	iramp8be	pos	true	8388600	1	wrong-recipe	false	1	0	1048576	1197	1208	2101248	mismatch	0
+o_015.bin	iramp8be	pos	true	8388600	2	hint	false	0	64	67108864	328116	329834	1234432	no catalog stream matches	0
+o_015.bin	iramp8be	pos	true	8388600	3	bytes	true	1	65536	8392952	5783	5953	2208224		29
+o_016.bin	np-philox	pos	false	65536	1	true-recipe	true	1	0	65536	612	467	2101248		61
+o_016.bin	np-philox	pos	false	65536	1	wrong-recipe	false	1	0	65536	205	211	2101248	mismatch	0
+o_016.bin	np-philox	pos	false	65536	2	hint	true	1	64	34668544	276705	278147	3208704		61
+o_016.bin	np-philox	pos	false	65536	3	bytes	false	0	65536	18432	212	218	398848	high entropy	0
+o_017.bin	const	pos	true	1048573	1	true-recipe	true	1	0	1048573	2898	2207	2097152		12
+o_017.bin	const	pos	true	1048573	1	wrong-recipe	false	1	0	1048573	1061	1116	2097152	mismatch	0
+o_017.bin	const	pos	true	1048573	2	hint	false	0	64	67108864	297670	299283	1234432	no catalog stream matches	0
+o_017.bin	const	pos	true	1048573	3	bytes	true	1	65536	1052925	1319	1325	2167264		12
+o_018.bin	real-f32-array	neg	false	4096	1	claimed-recipe	false	1	0	4096	323	191	2099944	mismatch	0
+o_018.bin	real-f32-array	neg	false	4096	2	hint	false	0	64	67108864	376796	373369	1234432	no catalog stream matches	0
+o_018.bin	real-f32-array	neg	false	4096	3	bytes	false	0	4096	18432	228	268	337408	high entropy	0
+o_019.bin	xz	neg	false	71064	1	claimed-recipe	false	1	0	71064	903	1151	2099944	mismatch	0
+o_019.bin	xz	neg	false	71064	2	hint	false	0	64	67108864	359697	362487	1234432	no catalog stream matches	0
+o_019.bin	xz	neg	false	71064	3	bytes	false	0	65536	18432	262	268	398848	high entropy	0
+o_020.bin	py-mt-randbytes	pos	false	65536	1	true-recipe	true	1	0	65536	2609	2350	2099944		18
+o_020.bin	py-mt-randbytes	pos	false	65536	1	wrong-recipe	false	1	0	65536	2329	2337	2099944	mismatch	0
+o_020.bin	py-mt-randbytes	pos	false	65536	2	hint	true	1	64	1114112	4843	4920	3160048		16
+o_020.bin	py-mt-randbytes	pos	false	65536	3	bytes	false	0	65536	18432	225	231	398848	high entropy	0
+o_021.bin	shake256-stream	neg	false	8388595	1	claimed-recipe	false	1	0	1048576	4451	3702	2099944	mismatch	0
+o_021.bin	shake256-stream	neg	false	8388595	2	hint	false	0	64	67108864	372597	372235	1234432	no catalog stream matches	0
+o_021.bin	shake256-stream	neg	false	8388595	3	bytes	false	0	65536	16128	226	233	359168	high entropy	0
+o_022.bin	aes-ctr-payload	neg	false	4093	1	claimed-recipe	false	1	0	4093	340	457	2099944	mismatch	0
+o_022.bin	aes-ctr-payload	neg	false	4093	2	hint	false	0	64	67108864	327505	324514	1234432	no catalog stream matches	0
+o_022.bin	aes-ctr-payload	neg	false	4093	3	bytes	false	0	4093	18432	105	111	337408	high entropy	0
+o_023.bin	linspace-f64	unseen	false	8388608	1	claimed-recipe	false	1	0	1048576	4654	3948	2099944	mismatch	0
+o_023.bin	linspace-f64	unseen	false	8388608	2	hint	false	0	64	67108864	301722	302284	1234432	no catalog stream matches	0
+o_023.bin	linspace-f64	unseen	false	8388608	3	bytes	true	1	65536	8392960	7135	7455	2210400		29
+o_024.bin	np-pcg64	pos	false	8388608	1	true-recipe	true	1	0	8388608	9066	8277	2097664		46
+o_024.bin	np-pcg64	pos	false	8388608	1	wrong-recipe	false	1	0	1048576	1147	1077	2097216	mismatch	0
+o_024.bin	np-pcg64	pos	false	8388608	2	hint	true	1	64	26214400	265576	265891	3199872		46
+o_024.bin	np-pcg64	pos	false	8388608	3	bytes	false	0	65536	18432	281	288	398848	high entropy	0
+o_025.bin	parquet	neg	false	65535	1	claimed-recipe	false	1	0	65535	1115	844	2099944	mismatch	0
+o_025.bin	parquet	neg	false	65535	2	hint	false	0	64	67108864	314651	310855	1234432	no catalog stream matches	0
+o_025.bin	parquet	neg	false	65535	3	bytes	false	0	65535	16128	356	392	359168	high entropy	0
+o_026.bin	iramp4le	pos	true	1048572	1	true-recipe	true	1	0	1048572	3494	3255	2101248		28
+o_026.bin	iramp4le	pos	true	1048572	1	wrong-recipe	false	1	0	1048572	1941	1856	2101248	mismatch	0
+o_026.bin	iramp4le	pos	true	1048572	2	hint	false	0	64	67108864	316520	312014	1234432	no catalog stream matches	0
+o_026.bin	iramp4le	pos	true	1048572	3	bytes	true	1	65536	1052924	969	977	2179552		28
+o_027.bin	py-mt-randbytes	pos	false	1048576	1	true-recipe	true	1	0	1048576	4823	4027	2099944		21
+o_027.bin	py-mt-randbytes	pos	false	1048576	1	wrong-recipe	false	1	0	1048576	3650	3841	2099944	mismatch	0
+o_027.bin	py-mt-randbytes	pos	false	1048576	2	hint	true	1	64	2097152	9342	9409	3160048		18
+o_027.bin	py-mt-randbytes	pos	false	1048576	3	bytes	false	0	65536	18432	206	212	398848	high entropy	0
+o_028.bin	arange-f32	pos	true	1048560	1	true-recipe	true	1	0	1048560	2305	1513	2101248		28
+o_028.bin	arange-f32	pos	true	1048560	1	wrong-recipe	false	1	0	1048560	1407	1417	2101248	mismatch	0
+o_028.bin	arange-f32	pos	true	1048560	2	hint	false	0	64	67108864	315006	312935	1234432	no catalog stream matches	0
+o_028.bin	arange-f32	pos	true	1048560	3	bytes	true	1	65536	1062128	2424	2432	2348384		28
+o_029.bin	parquet	neg	false	4095	1	claimed-recipe	false	1	0	4095	435	208	2099944	mismatch	0
+o_029.bin	parquet	neg	false	4095	2	hint	false	0	64	67108864	314057	311425	1234432	no catalog stream matches	0
+o_029.bin	parquet	neg	false	4095	3	bytes	false	0	4095	18432	103	111	337408	no structure	0
+o_030.bin	py-mt-randbytes	pos	false	1048576	1	true-recipe	true	1	0	1048576	5132	4488	2099944		26
+o_030.bin	py-mt-randbytes	pos	false	1048576	1	wrong-recipe	false	1	0	1048576	4745	4862	2099944	mismatch	0
+o_030.bin	py-mt-randbytes	pos	false	1048576	2	hint	true	1	64	2097152	9097	7599	3160080		24
+o_030.bin	py-mt-randbytes	pos	false	1048576	3	bytes	false	0	65536	18432	243	283	398848	high entropy	0
+o_031.bin	opaque-urandom	neg	false	4093	1	claimed-recipe	false	1	0	4093	292	181	2099944	mismatch	0
+o_031.bin	opaque-urandom	neg	false	4093	2	hint	false	0	64	67108864	296213	295928	1234432	no catalog stream matches	0
+o_031.bin	opaque-urandom	neg	false	4093	3	bytes	false	0	4093	18432	164	171	337408	high entropy	0
+o_032.bin	np-philox	pos	false	65535	1	true-recipe	true	1	0	65535	431	219	2101248		59
+o_032.bin	np-philox	pos	false	65535	1	wrong-recipe	false	1	0	65535	987	989	2101248	mismatch	0
+o_032.bin	np-philox	pos	false	65535	2	hint	true	1	64	34668543	261573	262464	3208704		59
+o_032.bin	np-philox	pos	false	65535	3	bytes	false	0	65535	18432	205	212	398848	high entropy	0
+o_033.bin	aes-ctr-payload	neg	false	4983868	1	claimed-recipe	false	1	0	1048576	5837	5488	2099944	mismatch	0
+o_033.bin	aes-ctr-payload	neg	false	4983868	2	hint	false	0	64	67108864	327945	324366	1234432	no catalog stream matches	0
+o_033.bin	aes-ctr-payload	neg	false	4983868	3	bytes	false	0	65536	18432	355	362	398848	high entropy	0
+o_034.bin	np-pcg64	pos	false	65535	1	true-recipe	true	1	0	65535	484	516	2097216		45
+o_034.bin	np-pcg64	pos	false	65535	1	wrong-recipe	false	1	0	65535	561	568	2097216	mismatch	0
+o_034.bin	np-pcg64	pos	false	65535	2	hint	true	1	64	17891327	334554	334838	3199424		45
+o_034.bin	np-pcg64	pos	false	65535	3	bytes	false	0	65535	18432	280	286	398848	high entropy	0
+o_035.bin	iramp4le	pos	true	1048576	1	true-recipe	true	1	0	1048576	3065	2653	2101248		28
+o_035.bin	iramp4le	pos	true	1048576	1	wrong-recipe	false	1	0	1048576	2052	2058	2101248	mismatch	0
+o_035.bin	iramp4le	pos	true	1048576	2	hint	false	0	64	67108864	331491	330123	1234432	no catalog stream matches	0
+o_035.bin	iramp4le	pos	true	1048576	3	bytes	true	1	65536	1052928	885	891	2179552		28
+o_036.bin	splitmix64	pos	false	4095	1	true-recipe	true	1	0	4095	341	157	2101248		19
+o_036.bin	splitmix64	pos	false	4095	1	wrong-recipe	false	1	0	4095	119	127	2101248	mismatch	0
+o_036.bin	splitmix64	pos	false	4095	2	hint	true	1	64	51384319	292374	289784	3274464		19
+o_036.bin	splitmix64	pos	false	4095	3	bytes	false	0	4095	18432	158	201	337408	high entropy	0
+o_037.bin	np-sfc64	unseen	false	4095	1	claimed-recipe	false	1	0	4095	531	402	2099944	mismatch	0
+o_037.bin	np-sfc64	unseen	false	4095	2	hint	false	0	64	67108864	338091	330481	1234432	no catalog stream matches	0
+o_037.bin	np-sfc64	unseen	false	4095	3	bytes	false	0	4095	18432	199	205	337408	high entropy	0
+o_038.bin	arange-f64	pos	true	4096	1	true-recipe	true	1	0	4096	339	390	2101248		27
+o_038.bin	arange-f64	pos	true	4096	1	wrong-recipe	false	1	0	4096	556	563	2101248	mismatch	0
+o_038.bin	arange-f64	pos	true	4096	2	hint	false	0	64	67108864	318045	317390	1234432	no catalog stream matches	0
+o_038.bin	arange-f64	pos	true	4096	3	bytes	true	1	4096	8448	351	357	2118112		27
+o_039.bin	np-sfc64	unseen	false	65535	1	claimed-recipe	false	1	0	65535	944	887	2099944	mismatch	0
+o_039.bin	np-sfc64	unseen	false	65535	2	hint	false	0	64	67108864	303189	301194	1234432	no catalog stream matches	0
+o_039.bin	np-sfc64	unseen	false	65535	3	bytes	false	0	65535	18432	428	435	398848	high entropy	0
+o_040.bin	opaque-urandom	neg	false	4083	1	claimed-recipe	false	1	0	4083	340	353	2099944	mismatch	0
+o_040.bin	opaque-urandom	neg	false	4083	2	hint	false	0	64	67108864	302365	301011	1234432	no catalog stream matches	0
+o_040.bin	opaque-urandom	neg	false	4083	3	bytes	false	0	4083	16128	205	213	297728	high entropy	0
+o_041.bin	periodic	pos	true	8388608	1	true-recipe	true	1	0	8388608	7696	6702	2097152		4015
+o_041.bin	periodic	pos	true	8388608	1	wrong-recipe	false	1	0	1048576	358	365	2097152	mismatch	0
+o_041.bin	periodic	pos	true	8388608	2	hint	false	0	64	67108864	305314	310837	1234432	no catalog stream matches	0
+o_041.bin	periodic	pos	true	8388608	3	bytes	true	1	65536	8392960	2289	2297	2171360		4014
+o_042.bin	xoshiro256ss	unseen	false	4083	1	claimed-recipe	false	1	0	4083	529	235	2099944	mismatch	0
+o_042.bin	xoshiro256ss	unseen	false	4083	2	hint	false	0	64	67108864	304045	302588	1234432	no catalog stream matches	0
+o_042.bin	xoshiro256ss	unseen	false	4083	3	bytes	false	0	4083	18432	190	198	337408	high entropy	0
+o_043.bin	records-square	unseen	false	8388608	1	claimed-recipe	false	1	0	1048576	5005	4365	2099944	mismatch	0
+o_043.bin	records-square	unseen	false	8388608	2	hint	false	0	64	67108864	316295	316001	1234432	no catalog stream matches	0
+o_043.bin	records-square	unseen	false	8388608	3	bytes	false	0	65536	9216	621	626	240544	no structure	0
+o_044.bin	records	pos	true	1048554	1	true-recipe	true	1	0	1048554	2824	2363	2101248		75
+o_044.bin	records	pos	true	1048554	1	wrong-recipe	false	1	0	1048554	744	749	2101248	mismatch	0
+o_044.bin	records	pos	true	1048554	2	hint	false	0	64	67108864	301486	302947	1234432	no catalog stream matches	0
+o_044.bin	records	pos	true	1048554	3	bytes	true	1	65536	1071338	2077	2689	2513128		75
+o_045.bin	shake256-stream	neg	false	8388601	1	claimed-recipe	false	1	0	1048576	7408	6382	2099944	mismatch	0
+o_045.bin	shake256-stream	neg	false	8388601	2	hint	false	0	64	67108864	320103	321883	1234432	no catalog stream matches	0
+o_045.bin	shake256-stream	neg	false	8388601	3	bytes	false	0	65536	18432	376	385	398848	high entropy	0
+o_046.bin	np-pcg64	pos	false	65529	1	true-recipe	true	1	0	65529	788	535	2097216		43
+o_046.bin	np-pcg64	pos	false	65529	1	wrong-recipe	false	1	0	65529	736	742	2097216	mismatch	0
+o_046.bin	np-pcg64	pos	false	65529	2	hint	true	1	64	17891321	252310	253115	3199424		43
+o_046.bin	np-pcg64	pos	false	65529	3	bytes	false	0	65529	18432	227	236	398848	high entropy	0
+o_047.bin	workload-source	neg	false	1048576	1	claimed-recipe	false	1	0	1048576	5724	5465	2099944	mismatch	0
+o_047.bin	workload-source	neg	false	1048576	2	hint	false	0	64	67108864	335961	334721	1234432	no catalog stream matches	0
+o_047.bin	workload-source	neg	false	1048576	3	bytes	false	0	65536	18432	880	886	399776	no structure	0
+o_048.bin	go-pcg	unseen	false	65535	1	claimed-recipe	false	1	0	65535	531	414	2099944	mismatch	0
+o_048.bin	go-pcg	unseen	false	65535	2	hint	false	0	64	67108864	298966	296283	1234432	no catalog stream matches	0
+o_048.bin	go-pcg	unseen	false	65535	3	bytes	false	0	65535	18432	299	306	398848	high entropy	0
+o_049.bin	workload-source	neg	false	1048569	1	claimed-recipe	false	1	0	1048569	4321	3643	2099944	mismatch	0
+o_049.bin	workload-source	neg	false	1048569	2	hint	false	0	64	67108864	386459	386902	1234432	no catalog stream matches	0
+o_049.bin	workload-source	neg	false	1048569	3	bytes	false	0	65536	18432	472	482	398848	no structure	0
+o_050.bin	opaque-urandom	neg	false	4096	1	claimed-recipe	false	1	0	4096	452	372	2099944	mismatch	0
+o_050.bin	opaque-urandom	neg	false	4096	2	hint	false	0	64	67108864	432533	432988	1234432	no catalog stream matches	0
+o_050.bin	opaque-urandom	neg	false	4096	3	bytes	false	0	4096	18432	94	99	337408	high entropy	0
+o_051.bin	go-chacha8	neg	false	65533	1	claimed-recipe	false	1	0	65533	952	718	2099944	mismatch	0
+o_051.bin	go-chacha8	neg	false	65533	2	hint	false	0	64	67108864	324631	315473	1234432	no catalog stream matches	0
+o_051.bin	go-chacha8	neg	false	65533	3	bytes	false	0	65533	18432	298	305	398848	high entropy	0
+o_052.bin	gzip	neg	false	65533	1	claimed-recipe	false	1	0	65533	1172	834	2099944	mismatch	0
+o_052.bin	gzip	neg	false	65533	2	hint	false	0	64	67108864	318307	315626	1234432	no catalog stream matches	0
+o_052.bin	gzip	neg	false	65533	3	bytes	false	0	65533	18432	314	351	398848	high entropy	0
+o_053.bin	const	pos	true	4089	1	true-recipe	true	1	0	4089	867	719	2097152		11
+o_053.bin	const	pos	true	4089	1	wrong-recipe	false	1	0	4089	184	189	2097152	mismatch	0
+o_053.bin	const	pos	true	4089	2	hint	false	0	64	67108864	349496	346320	1234432	no catalog stream matches	0
+o_053.bin	const	pos	true	4089	3	bytes	true	1	4089	8434	152	157	2105824		11
+o_054.bin	gzip	neg	false	81291	1	claimed-recipe	false	1	0	81291	927	650	2099944	mismatch	0
+o_054.bin	gzip	neg	false	81291	2	hint	false	0	64	67108864	315901	311630	1234432	no catalog stream matches	0
+o_054.bin	gzip	neg	false	81291	3	bytes	false	0	65536	18432	239	246	398848	high entropy	0
+o_055.bin	np-philox	pos	false	8388601	1	true-recipe	true	1	0	8388601	13533	13096	2129920		61
+o_055.bin	np-philox	pos	false	8388601	1	wrong-recipe	false	1	0	1048576	2107	1793	2101248	mismatch	0
+o_055.bin	np-philox	pos	false	8388601	2	hint	true	1	64	42991609	390659	391554	3237376		61
+o_055.bin	np-philox	pos	false	8388601	3	bytes	false	0	65536	18432	207	212	398848	high entropy	0
+o_056.bin	go-pcg	unseen	false	4096	1	claimed-recipe	false	1	0	4096	344	181	2099944	mismatch	0
+o_056.bin	go-pcg	unseen	false	4096	2	hint	false	0	64	67108864	292777	293912	1234432	no catalog stream matches	0
+o_056.bin	go-pcg	unseen	false	4096	3	bytes	false	0	4096	18432	125	130	337408	high entropy	0
+o_057.bin	np-mt19937	unseen	false	65523	1	claimed-recipe	false	1	0	65523	562	654	2099944	mismatch	0
+o_057.bin	np-mt19937	unseen	false	65523	2	hint	false	0	64	67108864	314619	310015	1234432	no catalog stream matches	0
+o_057.bin	np-mt19937	unseen	false	65523	3	bytes	false	0	65523	18432	245	291	398848	high entropy	0
+o_058.bin	records	pos	true	8388588	1	true-recipe	true	1	0	8388588	9007	8677	2129920		76
+o_058.bin	records	pos	true	8388588	1	wrong-recipe	false	1	0	1048576	1012	1043	2101248	mismatch	0
+o_058.bin	records	pos	true	8388588	2	hint	false	0	64	67108864	329596	327371	1234432	no catalog stream matches	0
+o_058.bin	records	pos	true	8388588	3	bytes	true	1	65536	8411372	5548	5508	2541800		76
+o_059.bin	splitmix64	pos	false	1048575	1	true-recipe	true	1	0	1048575	1739	1009	2101248		21
+o_059.bin	splitmix64	pos	false	1048575	1	wrong-recipe	false	1	0	1048575	783	791	2101248	mismatch	0
+o_059.bin	splitmix64	pos	false	1048575	2	hint	true	1	64	52428799	316527	317558	3274464		21
+o_059.bin	splitmix64	pos	false	1048575	3	bytes	false	0	65536	18432	214	220	398848	high entropy	0
+o_060.bin	aes-ctr-payload	neg	false	4083	1	claimed-recipe	false	1	0	4083	407	203	2099944	mismatch	0
+o_060.bin	aes-ctr-payload	neg	false	4083	2	hint	false	0	64	67108864	315788	316885	1234432	no catalog stream matches	0
+o_060.bin	aes-ctr-payload	neg	false	4083	3	bytes	false	0	4083	18432	241	250	337408	high entropy	0
+o_061.bin	np-philox	pos	false	4096	1	true-recipe	true	1	0	4096	899	691	2101248		60
+o_061.bin	np-philox	pos	false	4096	1	wrong-recipe	false	1	0	4096	160	166	2101248	mismatch	0
+o_061.bin	np-philox	pos	false	4096	2	hint	true	1	64	34607104	286086	283659	3208704		60
+o_061.bin	np-philox	pos	false	4096	3	bytes	false	0	4096	18432	120	124	337408	high entropy	0
+o_062.bin	periodic	pos	true	8388605	1	true-recipe	true	1	0	8388605	4978	2838	2097152		4015
+o_062.bin	periodic	pos	true	8388605	1	wrong-recipe	false	1	0	1048576	381	390	2097152	mismatch	0
+o_062.bin	periodic	pos	true	8388605	2	hint	false	0	64	67108864	327700	325612	1234432	no catalog stream matches	0
+o_062.bin	periodic	pos	true	8388605	3	bytes	true	1	65536	8392957	3329	4696	2171360		4014
+o_063.bin	splitmix64	pos	false	4093	1	true-recipe	true	1	0	4093	603	604	2101248		20
+o_063.bin	splitmix64	pos	false	4093	1	wrong-recipe	false	1	0	4093	382	870	2101248	mismatch	0
+o_063.bin	splitmix64	pos	false	4093	2	hint	true	1	64	51384317	314358	311902	3274464		20
+o_063.bin	splitmix64	pos	false	4093	3	bytes	false	0	4093	18432	124	132	337408	high entropy	0
+o_064.bin	workload-source	neg	false	4906742	1	claimed-recipe	false	1	0	1048576	4237	3423	2099944	mismatch	0
+o_064.bin	workload-source	neg	false	4906742	2	hint	false	0	64	67108864	338896	339029	1234432	no catalog stream matches	0
+o_064.bin	workload-source	neg	false	4906742	3	bytes	false	0	65536	18432	845	851	405952	no structure	0
+o_065.bin	splitmix64	pos	false	4096	1	true-recipe	true	1	0	4096	597	411	2101248		20
+o_065.bin	splitmix64	pos	false	4096	1	wrong-recipe	false	1	0	4096	423	433	2101248	mismatch	0
+o_065.bin	splitmix64	pos	false	4096	2	hint	true	1	64	51384320	333701	333263	3274464		20
+o_065.bin	splitmix64	pos	false	4096	3	bytes	false	0	4096	18432	124	137	337408	high entropy	0
+o_066.bin	xz	neg	false	71096	1	claimed-recipe	false	1	0	71096	772	657	2099944	mismatch	0
+o_066.bin	xz	neg	false	71096	2	hint	false	0	64	67108864	330599	328782	1234432	no catalog stream matches	0
+o_066.bin	xz	neg	false	71096	3	bytes	false	0	65536	18432	236	243	398848	high entropy	0
+o_067.bin	np-philox	pos	false	4096	1	true-recipe	true	1	0	4096	365	241	2101248		58
+o_067.bin	np-philox	pos	false	4096	1	wrong-recipe	false	1	0	4096	532	537	2101248	mismatch	0
+o_067.bin	np-philox	pos	false	4096	2	hint	true	1	64	34607104	300022	299384	3208704		58
+o_067.bin	np-philox	pos	false	4096	3	bytes	false	0	4096	18432	201	207	337408	high entropy	0
+o_068.bin	records	pos	true	65520	1	true-recipe	true	1	0	65520	457	281	2101248		75
+o_068.bin	records	pos	true	65520	1	wrong-recipe	false	1	0	65520	171	178	2101248	mismatch	0
+o_068.bin	records	pos	true	65520	2	hint	false	0	64	67108864	318671	314702	1234432	no catalog stream matches	0
+o_068.bin	records	pos	true	65520	3	bytes	true	1	65520	88304	772	780	2513128		75
+o_069.bin	meshgrid-y	unseen	false	65536	1	claimed-recipe	false	1	0	65536	625	459	2099944	mismatch	0
+o_069.bin	meshgrid-y	unseen	false	65536	2	hint	false	0	64	67108864	329005	330098	1234432	no catalog stream matches	0
+o_069.bin	meshgrid-y	unseen	false	65536	3	bytes	false	0	65536	8704	233	238	82880	no structure	0
+o_070.bin	linspace-f64	unseen	false	65528	1	claimed-recipe	false	1	0	65528	778	626	2099944	mismatch	0
+o_070.bin	linspace-f64	unseen	false	65528	2	hint	false	0	64	67108864	308557	308966	1234432	no catalog stream matches	0
+o_070.bin	linspace-f64	unseen	false	65528	3	bytes	true	1	65528	69880	580	586	2181728		28
+o_071.bin	const	pos	true	65536	1	true-recipe	true	1	0	65536	463	298	2097152		12
+o_071.bin	const	pos	true	65536	1	wrong-recipe	false	1	0	65536	170	177	2097152	mismatch	0
+o_071.bin	const	pos	true	65536	2	hint	false	0	64	67108864	311151	309799	1234432	no catalog stream matches	0
+o_071.bin	const	pos	true	65536	3	bytes	true	1	65536	69888	299	309	2167264		12
+o_072.bin	arange-f32	pos	true	4080	1	true-recipe	true	1	0	4080	481	183	2101248		27
+o_072.bin	arange-f32	pos	true	4080	1	wrong-recipe	false	1	0	4080	146	153	2101248	mismatch	0
+o_072.bin	arange-f32	pos	true	4080	2	hint	false	0	64	67108864	287746	289385	1234432	no catalog stream matches	0
+o_072.bin	arange-f32	pos	true	4080	3	bytes	true	1	4080	24000	318	433	2270496		27
+o_073.bin	real-f32-array	neg	false	5712	1	claimed-recipe	false	1	0	5712	924	1003	2099944	mismatch	0
+o_073.bin	real-f32-array	neg	false	5712	2	hint	false	0	64	67108864	316342	314049	1234432	no catalog stream matches	0
+o_073.bin	real-f32-array	neg	false	5712	3	bytes	false	0	5712	18432	107	113	339456	high entropy	0
+o_074.bin	xoshiro256ss	unseen	false	4083	1	claimed-recipe	false	1	0	4083	611	355	2099944	mismatch	0
+o_074.bin	xoshiro256ss	unseen	false	4083	2	hint	false	0	64	67108864	298181	299590	1234432	no catalog stream matches	0
+o_074.bin	xoshiro256ss	unseen	false	4083	3	bytes	false	0	4083	18432	153	159	337408	high entropy	0
+o_075.bin	periodic	pos	true	8388605	1	true-recipe	true	1	0	8388605	4811	3460	2097152		113
+o_075.bin	periodic	pos	true	8388605	1	wrong-recipe	false	1	0	1048576	424	431	2097152	mismatch	0
+o_075.bin	periodic	pos	true	8388605	2	hint	false	0	64	67108864	316573	314017	1234432	no catalog stream matches	0
+o_075.bin	periodic	pos	true	8388605	3	bytes	true	1	65536	8392957	2569	2445	2167376		113
+o_076.bin	const	pos	true	65536	1	true-recipe	true	1	0	65536	509	238	2097152		12
+o_076.bin	const	pos	true	65536	1	wrong-recipe	false	1	0	65536	191	199	2097152	mismatch	0
+o_076.bin	const	pos	true	65536	2	hint	false	0	64	67108864	304887	301804	1234432	no catalog stream matches	0
+o_076.bin	const	pos	true	65536	3	bytes	true	1	65536	69888	307	314	2167264		12
+o_077.bin	text-ramp	unseen	false	8388595	1	claimed-recipe	false	1	0	1048576	4298	3552	2099944	mismatch	0
+o_077.bin	text-ramp	unseen	false	8388595	2	hint	false	0	64	67108864	303378	303118	1234432	no catalog stream matches	0
+o_077.bin	text-ramp	unseen	false	8388595	3	bytes	false	0	65536	18432	620	626	398848	no structure	0
+o_078.bin	np-mt19937	unseen	false	1048569	1	claimed-recipe	false	1	0	1048569	7842	7434	2099944	mismatch	0
+o_078.bin	np-mt19937	unseen	false	1048569	2	hint	false	0	64	67108864	316850	313890	1234432	no catalog stream matches	0
+o_078.bin	np-mt19937	unseen	false	1048569	3	bytes	false	0	65536	18432	193	199	398848	high entropy	0
+o_079.bin	iramp1le	pos	true	1048576	1	true-recipe	true	1	0	1048576	9597	9578	2101248		28
+o_079.bin	iramp1le	pos	true	1048576	1	wrong-recipe	false	1	0	1048576	4464	4472	2101248	mismatch	0
+o_079.bin	iramp1le	pos	true	1048576	2	hint	false	0	64	67108864	328679	328219	1234432	no catalog stream matches	0
+o_079.bin	iramp1le	pos	true	1048576	3	bytes	true	1	65536	1052928	545	581	2167520		269
+o_080.bin	np-pcg64	pos	false	8388605	1	true-recipe	true	1	0	8388605	7945	7127	2097664		44
+o_080.bin	np-pcg64	pos	false	8388605	1	wrong-recipe	false	1	0	1048576	1457	1432	2097216	mismatch	0
+o_080.bin	np-pcg64	pos	false	8388605	2	hint	true	1	64	26214397	354289	354198	3199872		44
+o_080.bin	np-pcg64	pos	false	8388605	3	bytes	false	0	65536	18432	209	217	398848	high entropy	0
+o_081.bin	xz	neg	false	6372	1	claimed-recipe	false	1	0	6372	454	296	2099944	mismatch	0
+o_081.bin	xz	neg	false	6372	2	hint	false	0	64	67108864	557556	560611	1234432	no catalog stream matches	0
+o_081.bin	xz	neg	false	6372	3	bytes	false	0	6372	18432	160	167	339840	high entropy	0
+o_082.bin	np-philox	pos	false	8388605	1	true-recipe	true	1	0	8388605	13577	13130	2129920		62
+o_082.bin	np-philox	pos	false	8388605	1	wrong-recipe	false	1	0	1048576	1761	1769	2101248	mismatch	0
+o_082.bin	np-philox	pos	false	8388605	2	hint	true	1	64	42991613	303459	303741	3237376		62
+o_082.bin	np-philox	pos	false	8388605	3	bytes	false	0	65536	18432	183	190	398848	high entropy	0
+o_083.bin	parquet	neg	false	140181	1	claimed-recipe	false	1	0	140181	719	519	2099944	mismatch	0
+o_083.bin	parquet	neg	false	140181	2	hint	false	0	64	67108864	413559	402626	1234432	no catalog stream matches	0
+o_083.bin	parquet	neg	false	140181	3	bytes	false	0	65536	18432	436	441	400928	high entropy	0
+o_084.bin	gzip	neg	false	81257	1	claimed-recipe	false	1	0	81257	704	543	2099944	mismatch	0
+o_084.bin	gzip	neg	false	81257	2	hint	false	0	64	67108864	341944	337473	1234432	no catalog stream matches	0
+o_084.bin	gzip	neg	false	81257	3	bytes	false	0	65536	18432	380	388	398848	high entropy	0
+o_085.bin	const	pos	true	8388595	1	true-recipe	true	1	0	8388595	13268	12989	2097152		13
+o_085.bin	const	pos	true	8388595	1	wrong-recipe	false	1	0	1048576	1027	1035	2097152	mismatch	0
+o_085.bin	const	pos	true	8388595	2	hint	false	0	64	67108864	338880	336981	1234432	no catalog stream matches	0
+o_085.bin	const	pos	true	8388595	3	bytes	true	1	65536	8392947	7742	7962	2167264		13
+o_086.bin	splitmix64	pos	false	65535	1	true-recipe	true	1	0	65535	574	303	2101248		19
+o_086.bin	splitmix64	pos	false	65535	1	wrong-recipe	false	1	0	65535	146	152	2101248	mismatch	0
+o_086.bin	splitmix64	pos	false	65535	2	hint	true	1	64	51445759	351991	353880	3274464		19
+o_086.bin	splitmix64	pos	false	65535	3	bytes	false	0	65535	18432	214	224	398848	high entropy	0
+o_087.bin	real-f32-array	neg	false	5712	1	claimed-recipe	false	1	0	5712	406	297	2099944	mismatch	0
+o_087.bin	real-f32-array	neg	false	5712	2	hint	false	0	64	67108864	287584	289236	1234432	no catalog stream matches	0
+o_087.bin	real-f32-array	neg	false	5712	3	bytes	false	0	5712	18432	213	219	339456	high entropy	0
+o_088.bin	text-ramp	unseen	false	1048575	1	claimed-recipe	false	1	0	1048575	4568	4418	2099944	mismatch	0
+o_088.bin	text-ramp	unseen	false	1048575	2	hint	false	0	64	67108864	309556	311173	1234432	no catalog stream matches	0
+o_088.bin	text-ramp	unseen	false	1048575	3	bytes	false	0	65536	18432	669	453	398848	no structure	0
+o_089.bin	py-mt-randbytes	pos	false	1048576	1	true-recipe	true	1	0	1048576	16328	15919	2099944		19
+o_089.bin	py-mt-randbytes	pos	false	1048576	1	wrong-recipe	false	1	0	1048576	16215	16299	2099944	mismatch	0
+o_089.bin	py-mt-randbytes	pos	false	1048576	2	hint	true	1	64	5242880	52295	52581	3168392		17
+o_089.bin	py-mt-randbytes	pos	false	1048576	3	bytes	false	0	65536	18432	252	355	398848	high entropy	0
+o_090.bin	arange-f64	pos	true	8388600	1	true-recipe	true	1	0	8388600	9799	11205	2129920		29
+o_090.bin	arange-f64	pos	true	8388600	1	wrong-recipe	false	1	0	1048576	1065	1332	2101248	mismatch	0
+o_090.bin	arange-f64	pos	true	8388600	2	hint	false	0	64	67108864	317887	317405	1234432	no catalog stream matches	0
+o_090.bin	arange-f64	pos	true	8388600	3	bytes	true	1	65536	8392952	8811	9033	2210400		29
+o_091.bin	py-mt-randbytes	pos	false	8388601	1	true-recipe	true	1	0	8388601	32708	30851	2100392		27
+o_091.bin	py-mt-randbytes	pos	false	8388601	1	wrong-recipe	false	1	0	1048576	4163	4105	2099944	mismatch	0
+o_091.bin	py-mt-randbytes	pos	false	8388601	2	hint	true	1	64	9437177	43112	43285	3160528		25
+o_091.bin	py-mt-randbytes	pos	false	8388601	3	bytes	false	0	65536	18432	191	197	398848	high entropy	0
+o_092.bin	py-mt-randbytes	pos	false	67108864	1	true-recipe	true	1	0	67108864	258205	248486	2103976		17
+o_092.bin	py-mt-randbytes	pos	false	67108864	1	wrong-recipe	false	1	0	1048576	5045	5056	2099944	mismatch	0
+o_092.bin	py-mt-randbytes	pos	false	67108864	2	hint	true	1	64	68157440	280813	280782	3164080		17
+o_092.bin	py-mt-randbytes	pos	false	67108864	3	bytes	false	0	65536	18432	216	221	398848	high entropy	0

@@ -1,0 +1,326 @@
+=== RUN   TestF42Gen
+F42ROW	build	philox64-64m	cdc-mixed	size=67108864	put_ms=137.8	put_cpu_ms=415.3	alloc_put=67305472	step_ms=958.3	step_cpu_ms=1037.6	alloc_final=67547136	applied=0	failed=0
+F42ROW	build	philox64-64m	cdc-hot	size=67108864	put_ms=146.5	put_cpu_ms=425.9	alloc_put=67305472	step_ms=842.2	step_cpu_ms=918.5	alloc_final=67547136	applied=0	failed=0
+F42ROW	build	philox64-64m	cdc-archive	size=67108864	put_ms=136.9	put_cpu_ms=404.2	alloc_put=67305472	step_ms=623.0	step_cpu_ms=698.6	alloc_final=67547136	applied=0	failed=0
+F42ROW	build	philox64-64m	gen	size=67108864	put_ms=133.0	put_cpu_ms=406.6	alloc_put=67305472	step_ms=547.3	step_cpu_ms=775.3	alloc_final=151552	recipe=92	record=272	compare_ms=157.9
+F42ROW	read	philox64-64m	cdc-mixed	rep=0	whole_ms=38.19	whole_cpu_ms=100.57	r4k_mean_us=169.5	r4k_cpu_mean_us=170.4	ranges=19
+F42ROW	read	philox64-64m	gen	rep=0	whole_ms=188.46	whole_cpu_ms=234.19	r4k_mean_us=81.9	r4k_cpu_mean_us=93.0	ranges=19
+F42ROW	read	philox64-64m	cdc-mixed#AA	rep=0	whole_ms=35.66	whole_cpu_ms=89.56	r4k_mean_us=129.7	r4k_cpu_mean_us=130.2	ranges=19
+F42ROW	read	philox64-64m	cdc-hot	rep=0	whole_ms=38.77	whole_cpu_ms=116.11	r4k_mean_us=152.2	r4k_cpu_mean_us=148.0	ranges=19
+F42ROW	read	philox64-64m	cdc-archive	rep=0	whole_ms=32.98	whole_cpu_ms=86.31	r4k_mean_us=131.1	r4k_cpu_mean_us=131.6	ranges=19
+F42ROW	read	philox64-64m	cdc-mixed	rep=1	whole_ms=32.59	whole_cpu_ms=83.88	r4k_mean_us=179.6	r4k_cpu_mean_us=189.0	ranges=19
+F42ROW	read	philox64-64m	gen	rep=1	whole_ms=179.44	whole_cpu_ms=204.68	r4k_mean_us=100.0	r4k_cpu_mean_us=105.2	ranges=19
+F42ROW	read	philox64-64m	cdc-mixed#AA	rep=1	whole_ms=39.93	whole_cpu_ms=98.96	r4k_mean_us=169.6	r4k_cpu_mean_us=170.5	ranges=19
+F42ROW	read	philox64-64m	cdc-hot	rep=1	whole_ms=30.98	whole_cpu_ms=85.48	r4k_mean_us=155.1	r4k_cpu_mean_us=155.8	ranges=19
+F42ROW	read	philox64-64m	cdc-archive	rep=1	whole_ms=45.21	whole_cpu_ms=101.08	r4k_mean_us=127.0	r4k_cpu_mean_us=127.6	ranges=19
+F42ROW	read	philox64-64m	cdc-mixed	rep=2	whole_ms=30.61	whole_cpu_ms=84.19	r4k_mean_us=148.6	r4k_cpu_mean_us=149.1	ranges=19
+F42ROW	read	philox64-64m	gen	rep=2	whole_ms=196.66	whole_cpu_ms=217.26	r4k_mean_us=146.2	r4k_cpu_mean_us=153.4	ranges=19
+F42ROW	read	philox64-64m	cdc-mixed#AA	rep=2	whole_ms=30.23	whole_cpu_ms=83.98	r4k_mean_us=184.8	r4k_cpu_mean_us=185.6	ranges=19
+F42ROW	read	philox64-64m	cdc-hot	rep=2	whole_ms=36.23	whole_cpu_ms=101.17	r4k_mean_us=130.4	r4k_cpu_mean_us=130.9	ranges=19
+F42ROW	read	philox64-64m	cdc-archive	rep=2	whole_ms=36.95	whole_cpu_ms=91.51	r4k_mean_us=134.9	r4k_cpu_mean_us=135.6	ranges=19
+F42ROW	verify	philox64-64m	cdc-mixed	deep_ok	cpu_ms=226.7
+F42ROW	verify	philox64-64m	cdc-hot	deep_ok	cpu_ms=345.9
+F42ROW	verify	philox64-64m	cdc-archive	deep_ok	cpu_ms=332.4
+F42ROW	verify	philox64-64m	gen	deep_ok	cpu_ms=846.4
+F42ROW	build	splitmix-16m	cdc-mixed	size=16777216	put_ms=45.3	put_cpu_ms=103.2	alloc_put=16900096	step_ms=105.6	step_cpu_ms=210.9	alloc_final=17133568	applied=0	failed=0
+F42ROW	build	splitmix-16m	cdc-hot	size=16777216	put_ms=43.7	put_cpu_ms=113.7	alloc_put=16900096	step_ms=104.5	step_cpu_ms=208.4	alloc_final=17133568	applied=0	failed=0
+F42ROW	build	splitmix-16m	cdc-archive	size=16777216	put_ms=43.9	put_cpu_ms=113.3	alloc_put=16900096	step_ms=118.7	step_cpu_ms=219.8	alloc_final=17133568	applied=0	failed=0
+F42ROW	build	splitmix-16m	gen	size=16777216	put_ms=49.5	put_cpu_ms=109.6	alloc_put=16900096	step_ms=68.9	step_cpu_ms=82.0	alloc_final=126976	recipe=52	record=232	compare_ms=24.9
+F42ROW	read	splitmix-16m	cdc-mixed	rep=0	whole_ms=12.70	whole_cpu_ms=32.56	r4k_mean_us=103.5	r4k_cpu_mean_us=104.4	ranges=19
+F42ROW	read	splitmix-16m	gen	rep=0	whole_ms=32.58	whole_cpu_ms=36.96	r4k_mean_us=92.2	r4k_cpu_mean_us=100.2	ranges=19
+F42ROW	read	splitmix-16m	cdc-mixed#AA	rep=0	whole_ms=10.11	whole_cpu_ms=27.69	r4k_mean_us=95.4	r4k_cpu_mean_us=96.1	ranges=19
+F42ROW	read	splitmix-16m	cdc-hot	rep=0	whole_ms=8.28	whole_cpu_ms=20.35	r4k_mean_us=96.1	r4k_cpu_mean_us=96.9	ranges=19
+F42ROW	read	splitmix-16m	cdc-archive	rep=0	whole_ms=7.77	whole_cpu_ms=21.02	r4k_mean_us=106.6	r4k_cpu_mean_us=111.6	ranges=19
+F42ROW	read	splitmix-16m	cdc-mixed	rep=1	whole_ms=11.92	whole_cpu_ms=31.11	r4k_mean_us=111.3	r4k_cpu_mean_us=111.9	ranges=19
+F42ROW	read	splitmix-16m	gen	rep=1	whole_ms=31.94	whole_cpu_ms=36.86	r4k_mean_us=83.1	r4k_cpu_mean_us=90.0	ranges=19
+F42ROW	read	splitmix-16m	cdc-mixed#AA	rep=1	whole_ms=8.51	whole_cpu_ms=25.38	r4k_mean_us=94.4	r4k_cpu_mean_us=95.1	ranges=19
+F42ROW	read	splitmix-16m	cdc-hot	rep=1	whole_ms=8.40	whole_cpu_ms=21.06	r4k_mean_us=91.5	r4k_cpu_mean_us=92.0	ranges=19
+F42ROW	read	splitmix-16m	cdc-archive	rep=1	whole_ms=14.00	whole_cpu_ms=26.74	r4k_mean_us=100.1	r4k_cpu_mean_us=100.9	ranges=19
+F42ROW	read	splitmix-16m	cdc-mixed	rep=2	whole_ms=9.58	whole_cpu_ms=26.36	r4k_mean_us=87.5	r4k_cpu_mean_us=90.5	ranges=19
+F42ROW	read	splitmix-16m	gen	rep=2	whole_ms=28.23	whole_cpu_ms=33.42	r4k_mean_us=71.4	r4k_cpu_mean_us=79.1	ranges=19
+F42ROW	read	splitmix-16m	cdc-mixed#AA	rep=2	whole_ms=10.92	whole_cpu_ms=22.03	r4k_mean_us=97.2	r4k_cpu_mean_us=93.4	ranges=19
+F42ROW	read	splitmix-16m	cdc-hot	rep=2	whole_ms=8.78	whole_cpu_ms=24.34	r4k_mean_us=116.0	r4k_cpu_mean_us=116.9	ranges=19
+F42ROW	read	splitmix-16m	cdc-archive	rep=2	whole_ms=7.90	whole_cpu_ms=20.29	r4k_mean_us=96.8	r4k_cpu_mean_us=97.4	ranges=19
+F42ROW	verify	splitmix-16m	cdc-mixed	deep_ok	cpu_ms=56.1
+F42ROW	verify	splitmix-16m	cdc-hot	deep_ok	cpu_ms=68.2
+F42ROW	verify	splitmix-16m	cdc-archive	deep_ok	cpu_ms=85.7
+F42ROW	verify	splitmix-16m	gen	deep_ok	cpu_ms=228.2
+F42ROW	build	pcg64-16m	cdc-mixed	size=16777221	put_ms=49.0	put_cpu_ms=112.9	alloc_put=16900096	step_ms=101.8	step_cpu_ms=222.1	alloc_final=17129472	applied=0	failed=0
+F42ROW	build	pcg64-16m	cdc-hot	size=16777221	put_ms=46.7	put_cpu_ms=109.1	alloc_put=16900096	step_ms=88.0	step_cpu_ms=177.7	alloc_final=17129472	applied=0	failed=0
+F42ROW	build	pcg64-16m	cdc-archive	size=16777221	put_ms=45.7	put_cpu_ms=107.5	alloc_put=16900096	step_ms=109.0	step_cpu_ms=250.8	alloc_final=17129472	applied=0	failed=0
+F42ROW	build	pcg64-16m	gen	size=16777221	put_ms=125.0	put_cpu_ms=110.3	alloc_put=16900096	step_ms=92.5	step_cpu_ms=105.2	alloc_final=126976	recipe=76	record=256	compare_ms=41.8
+F42ROW	read	pcg64-16m	cdc-mixed	rep=0	whole_ms=10.77	whole_cpu_ms=29.02	r4k_mean_us=89.2	r4k_cpu_mean_us=89.8	ranges=19
+F42ROW	read	pcg64-16m	gen	rep=0	whole_ms=33.32	whole_cpu_ms=42.55	r4k_mean_us=103.2	r4k_cpu_mean_us=113.6	ranges=19
+F42ROW	read	pcg64-16m	cdc-mixed#AA	rep=0	whole_ms=10.49	whole_cpu_ms=27.41	r4k_mean_us=102.9	r4k_cpu_mean_us=103.5	ranges=19
+F42ROW	read	pcg64-16m	cdc-hot	rep=0	whole_ms=8.48	whole_cpu_ms=24.11	r4k_mean_us=101.3	r4k_cpu_mean_us=102.4	ranges=19
+F42ROW	read	pcg64-16m	cdc-archive	rep=0	whole_ms=8.48	whole_cpu_ms=21.38	r4k_mean_us=94.0	r4k_cpu_mean_us=94.5	ranges=19
+F42ROW	read	pcg64-16m	cdc-mixed	rep=1	whole_ms=9.75	whole_cpu_ms=24.06	r4k_mean_us=94.2	r4k_cpu_mean_us=95.0	ranges=19
+F42ROW	read	pcg64-16m	gen	rep=1	whole_ms=30.73	whole_cpu_ms=39.62	r4k_mean_us=64.6	r4k_cpu_mean_us=68.6	ranges=19
+F42ROW	read	pcg64-16m	cdc-mixed#AA	rep=1	whole_ms=9.44	whole_cpu_ms=26.93	r4k_mean_us=104.3	r4k_cpu_mean_us=104.9	ranges=19
+F42ROW	read	pcg64-16m	cdc-hot	rep=1	whole_ms=9.23	whole_cpu_ms=24.95	r4k_mean_us=103.8	r4k_cpu_mean_us=104.5	ranges=19
+F42ROW	read	pcg64-16m	cdc-archive	rep=1	whole_ms=8.45	whole_cpu_ms=21.80	r4k_mean_us=106.2	r4k_cpu_mean_us=106.9	ranges=19
+F42ROW	read	pcg64-16m	cdc-mixed	rep=2	whole_ms=17.99	whole_cpu_ms=30.49	r4k_mean_us=90.0	r4k_cpu_mean_us=90.5	ranges=19
+F42ROW	read	pcg64-16m	gen	rep=2	whole_ms=30.44	whole_cpu_ms=36.14	r4k_mean_us=119.9	r4k_cpu_mean_us=299.9	ranges=19
+F42ROW	read	pcg64-16m	cdc-mixed#AA	rep=2	whole_ms=8.26	whole_cpu_ms=22.07	r4k_mean_us=85.6	r4k_cpu_mean_us=86.0	ranges=19
+F42ROW	read	pcg64-16m	cdc-hot	rep=2	whole_ms=14.49	whole_cpu_ms=29.86	r4k_mean_us=88.6	r4k_cpu_mean_us=89.1	ranges=19
+F42ROW	read	pcg64-16m	cdc-archive	rep=2	whole_ms=7.78	whole_cpu_ms=19.88	r4k_mean_us=92.0	r4k_cpu_mean_us=92.6	ranges=19
+F42ROW	verify	pcg64-16m	cdc-mixed	deep_ok	cpu_ms=54.5
+F42ROW	verify	pcg64-16m	cdc-hot	deep_ok	cpu_ms=68.8
+F42ROW	verify	pcg64-16m	cdc-archive	deep_ok	cpu_ms=93.5
+F42ROW	verify	pcg64-16m	gen	deep_ok	cpu_ms=169.8
+F42ROW	build	philox32-1m	cdc-mixed	size=1048579	put_ms=11.9	put_cpu_ms=11.1	alloc_put=1146880	step_ms=23.0	step_cpu_ms=24.0	alloc_final=1265664	applied=0	failed=0
+F42ROW	build	philox32-1m	cdc-hot	size=1048579	put_ms=10.7	put_cpu_ms=10.0	alloc_put=1146880	step_ms=24.4	step_cpu_ms=33.0	alloc_final=1265664	applied=0	failed=0
+F42ROW	build	philox32-1m	cdc-archive	size=1048579	put_ms=11.8	put_cpu_ms=14.5	alloc_put=1146880	step_ms=19.4	step_cpu_ms=22.9	alloc_final=1265664	applied=0	failed=0
+F42ROW	build	philox32-1m	gen	size=1048579	put_ms=10.6	put_cpu_ms=13.3	alloc_put=1146880	step_ms=20.2	step_cpu_ms=20.1	alloc_final=118784	recipe=67	record=244	compare_ms=7.3
+F42ROW	read	philox32-1m	cdc-mixed	rep=0	whole_ms=2.37	whole_cpu_ms=4.43	r4k_mean_us=88.3	r4k_cpu_mean_us=88.9	ranges=18
+F42ROW	read	philox32-1m	gen	rep=0	whole_ms=8.20	whole_cpu_ms=11.49	r4k_mean_us=96.8	r4k_cpu_mean_us=237.1	ranges=18
+F42ROW	read	philox32-1m	cdc-mixed#AA	rep=0	whole_ms=1.26	whole_cpu_ms=1.27	r4k_mean_us=203.6	r4k_cpu_mean_us=590.5	ranges=18
+F42ROW	read	philox32-1m	cdc-hot	rep=0	whole_ms=1.14	whole_cpu_ms=1.14	r4k_mean_us=101.1	r4k_cpu_mean_us=101.8	ranges=18
+F42ROW	read	philox32-1m	cdc-archive	rep=0	whole_ms=1.50	whole_cpu_ms=1.51	r4k_mean_us=132.8	r4k_cpu_mean_us=255.6	ranges=18
+F42ROW	read	philox32-1m	cdc-mixed	rep=1	whole_ms=1.53	whole_cpu_ms=1.53	r4k_mean_us=120.9	r4k_cpu_mean_us=121.8	ranges=18
+F42ROW	read	philox32-1m	gen	rep=1	whole_ms=8.63	whole_cpu_ms=11.31	r4k_mean_us=80.0	r4k_cpu_mean_us=76.0	ranges=18
+F42ROW	read	philox32-1m	cdc-mixed#AA	rep=1	whole_ms=2.15	whole_cpu_ms=2.75	r4k_mean_us=110.5	r4k_cpu_mean_us=223.0	ranges=18
+F42ROW	read	philox32-1m	cdc-hot	rep=1	whole_ms=1.41	whole_cpu_ms=1.34	r4k_mean_us=87.2	r4k_cpu_mean_us=87.6	ranges=18
+F42ROW	read	philox32-1m	cdc-archive	rep=1	whole_ms=2.04	whole_cpu_ms=3.40	r4k_mean_us=104.7	r4k_cpu_mean_us=92.1	ranges=18
+F42ROW	read	philox32-1m	cdc-mixed	rep=2	whole_ms=1.04	whole_cpu_ms=1.04	r4k_mean_us=110.2	r4k_cpu_mean_us=133.5	ranges=18
+F42ROW	read	philox32-1m	gen	rep=2	whole_ms=6.61	whole_cpu_ms=6.96	r4k_mean_us=57.4	r4k_cpu_mean_us=68.2	ranges=18
+F42ROW	read	philox32-1m	cdc-mixed#AA	rep=2	whole_ms=2.19	whole_cpu_ms=5.22	r4k_mean_us=96.2	r4k_cpu_mean_us=97.0	ranges=18
+F42ROW	read	philox32-1m	cdc-hot	rep=2	whole_ms=1.09	whole_cpu_ms=1.10	r4k_mean_us=105.5	r4k_cpu_mean_us=106.1	ranges=18
+F42ROW	read	philox32-1m	cdc-archive	rep=2	whole_ms=1.53	whole_cpu_ms=1.69	r4k_mean_us=165.7	r4k_cpu_mean_us=284.8	ranges=18
+F42ROW	verify	philox32-1m	cdc-mixed	deep_ok	cpu_ms=3.6
+F42ROW	verify	philox32-1m	cdc-hot	deep_ok	cpu_ms=11.5
+F42ROW	verify	philox32-1m	cdc-archive	deep_ok	cpu_ms=7.7
+F42ROW	verify	philox32-1m	gen	deep_ok	cpu_ms=13.1
+F42ROW	build	philox64-4k	cdc-mixed	size=4096	put_ms=2.8	put_cpu_ms=1.0	alloc_put=94208	step_ms=3.8	step_cpu_ms=7.3	alloc_final=110592	applied=0	failed=0
+F42ROW	build	philox64-4k	cdc-hot	size=4096	put_ms=3.7	put_cpu_ms=1.5	alloc_put=94208	step_ms=3.3	step_cpu_ms=6.3	alloc_final=110592	applied=0	failed=0
+F42ROW	build	philox64-4k	cdc-archive	size=4096	put_ms=3.3	put_cpu_ms=1.6	alloc_put=94208	step_ms=3.6	step_cpu_ms=7.1	alloc_final=110592	applied=0	failed=0
+F42ROW	build	philox64-4k	gen	size=4096	put_ms=2.8	put_cpu_ms=1.4	alloc_put=94208	step_ms=5.0	step_cpu_ms=7.5	alloc_final=122880	recipe=90	record=264	compare_ms=1.4
+F42ROW	read	philox64-4k	cdc-mixed	rep=0	whole_ms=0.04	whole_cpu_ms=0.21	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	gen	rep=0	whole_ms=0.12	whole_cpu_ms=0.13	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	cdc-mixed#AA	rep=0	whole_ms=0.48	whole_cpu_ms=1.00	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	cdc-hot	rep=0	whole_ms=0.01	whole_cpu_ms=0.01	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	cdc-archive	rep=0	whole_ms=0.02	whole_cpu_ms=0.02	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	cdc-mixed	rep=1	whole_ms=0.01	whole_cpu_ms=0.01	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	gen	rep=1	whole_ms=0.45	whole_cpu_ms=0.74	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	cdc-mixed#AA	rep=1	whole_ms=0.02	whole_cpu_ms=0.03	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	cdc-hot	rep=1	whole_ms=0.01	whole_cpu_ms=0.01	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	cdc-archive	rep=1	whole_ms=0.02	whole_cpu_ms=0.03	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	cdc-mixed	rep=2	whole_ms=0.01	whole_cpu_ms=0.01	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	gen	rep=2	whole_ms=0.23	whole_cpu_ms=0.24	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	cdc-mixed#AA	rep=2	whole_ms=0.05	whole_cpu_ms=0.08	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	cdc-hot	rep=2	whole_ms=0.01	whole_cpu_ms=0.03	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	philox64-4k	cdc-archive	rep=2	whole_ms=0.02	whole_cpu_ms=0.02	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	verify	philox64-4k	cdc-mixed	deep_ok	cpu_ms=3.0
+F42ROW	verify	philox64-4k	cdc-hot	deep_ok	cpu_ms=0.3
+F42ROW	verify	philox64-4k	cdc-archive	deep_ok	cpu_ms=0.3
+F42ROW	verify	philox64-4k	gen	deep_ok	cpu_ms=0.5
+F42ROW	build	mt-small-100	cdc-mixed	size=100	put_ms=3.2	put_cpu_ms=1.6	alloc_put=90112	step_ms=3.9	step_cpu_ms=8.8	alloc_final=102400	applied=0	failed=0
+F42ROW	build	mt-small-100	cdc-hot	size=100	put_ms=3.1	put_cpu_ms=2.1	alloc_put=90112	step_ms=2.5	step_cpu_ms=4.6	alloc_final=102400	applied=0	failed=0
+F42ROW	build	mt-small-100	cdc-archive	size=100	put_ms=3.0	put_cpu_ms=1.5	alloc_put=90112	step_ms=2.7	step_cpu_ms=4.6	alloc_final=102400	applied=0	failed=0
+F42ROW	build	mt-small-100	gen	size=100	put_ms=4.7	put_cpu_ms=2.0	alloc_put=90112	step_ms=4.4	step_cpu_ms=3.1	alloc_final=118784	recipe=43	record=214	compare_ms=0.1
+F42ROW	read	mt-small-100	cdc-mixed	rep=0	whole_ms=0.05	whole_cpu_ms=0.05	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	gen	rep=0	whole_ms=0.61	whole_cpu_ms=1.24	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	cdc-mixed#AA	rep=0	whole_ms=0.14	whole_cpu_ms=0.14	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	cdc-hot	rep=0	whole_ms=0.02	whole_cpu_ms=0.02	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	cdc-archive	rep=0	whole_ms=0.01	whole_cpu_ms=0.01	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	cdc-mixed	rep=1	whole_ms=0.03	whole_cpu_ms=0.03	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	gen	rep=1	whole_ms=0.15	whole_cpu_ms=0.15	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	cdc-mixed#AA	rep=1	whole_ms=0.19	whole_cpu_ms=0.20	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	cdc-hot	rep=1	whole_ms=0.01	whole_cpu_ms=0.01	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	cdc-archive	rep=1	whole_ms=0.01	whole_cpu_ms=0.01	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	cdc-mixed	rep=2	whole_ms=0.01	whole_cpu_ms=0.01	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	gen	rep=2	whole_ms=0.35	whole_cpu_ms=0.64	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	cdc-mixed#AA	rep=2	whole_ms=0.07	whole_cpu_ms=0.08	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	cdc-hot	rep=2	whole_ms=0.16	whole_cpu_ms=0.16	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	read	mt-small-100	cdc-archive	rep=2	whole_ms=0.05	whole_cpu_ms=0.05	r4k_mean_us=0.0	r4k_cpu_mean_us=0.0	ranges=10
+F42ROW	verify	mt-small-100	cdc-mixed	deep_ok	cpu_ms=0.3
+F42ROW	verify	mt-small-100	cdc-hot	deep_ok	cpu_ms=2.4
+F42ROW	verify	mt-small-100	cdc-archive	deep_ok	cpu_ms=0.2
+F42ROW	verify	mt-small-100	gen	deep_ok	cpu_ms=1.9
+F42ROW	build	const-32m	cdc-mixed	size=33554432	put_ms=61.4	put_cpu_ms=145.3	alloc_put=364544	step_ms=133.2	step_cpu_ms=445.7	alloc_final=114688	applied=0	failed=0
+F42ROW	build	const-32m	cdc-hot	size=33554432	put_ms=60.6	put_cpu_ms=142.5	alloc_put=364544	step_ms=130.1	step_cpu_ms=419.9	alloc_final=114688	applied=0	failed=0
+F42ROW	build	const-32m	cdc-archive	size=33554432	put_ms=58.9	put_cpu_ms=140.3	alloc_put=364544	step_ms=120.1	step_cpu_ms=362.7	alloc_final=114688	applied=0	failed=0
+F42ROW	build	const-32m	gen	size=33554432	put_ms=68.0	put_cpu_ms=151.9	alloc_put=364544	step_ms=125.8	step_cpu_ms=156.6	alloc_final=122880	recipe=45	record=225	compare_ms=49.8
+F42ROW	read	const-32m	cdc-mixed	rep=0	whole_ms=25.21	whole_cpu_ms=87.65	r4k_mean_us=13.3	r4k_cpu_mean_us=14.1	ranges=19
+F42ROW	read	const-32m	gen	rep=0	whole_ms=61.42	whole_cpu_ms=70.71	r4k_mean_us=46.0	r4k_cpu_mean_us=123.6	ranges=19
+F42ROW	read	const-32m	cdc-mixed#AA	rep=0	whole_ms=29.48	whole_cpu_ms=81.28	r4k_mean_us=14.7	r4k_cpu_mean_us=15.4	ranges=19
+F42ROW	read	const-32m	cdc-hot	rep=0	whole_ms=34.88	whole_cpu_ms=93.39	r4k_mean_us=12.0	r4k_cpu_mean_us=12.8	ranges=19
+F42ROW	read	const-32m	cdc-archive	rep=0	whole_ms=27.93	whole_cpu_ms=77.65	r4k_mean_us=12.1	r4k_cpu_mean_us=12.9	ranges=19
+F42ROW	read	const-32m	cdc-mixed	rep=1	whole_ms=31.95	whole_cpu_ms=87.29	r4k_mean_us=7.9	r4k_cpu_mean_us=8.4	ranges=19
+F42ROW	read	const-32m	gen	rep=1	whole_ms=48.89	whole_cpu_ms=59.14	r4k_mean_us=71.2	r4k_cpu_mean_us=207.8	ranges=19
+F42ROW	read	const-32m	cdc-mixed#AA	rep=1	whole_ms=36.82	whole_cpu_ms=90.66	r4k_mean_us=12.2	r4k_cpu_mean_us=12.6	ranges=19
+F42ROW	read	const-32m	cdc-hot	rep=1	whole_ms=34.48	whole_cpu_ms=94.09	r4k_mean_us=23.1	r4k_cpu_mean_us=30.2	ranges=19
+F42ROW	read	const-32m	cdc-archive	rep=1	whole_ms=32.93	whole_cpu_ms=90.47	r4k_mean_us=11.3	r4k_cpu_mean_us=17.0	ranges=19
+F42ROW	read	const-32m	cdc-mixed	rep=2	whole_ms=30.98	whole_cpu_ms=91.91	r4k_mean_us=8.1	r4k_cpu_mean_us=8.5	ranges=19
+F42ROW	read	const-32m	gen	rep=2	whole_ms=53.69	whole_cpu_ms=62.50	r4k_mean_us=102.6	r4k_cpu_mean_us=131.4	ranges=19
+F42ROW	read	const-32m	cdc-mixed#AA	rep=2	whole_ms=28.89	whole_cpu_ms=79.52	r4k_mean_us=13.1	r4k_cpu_mean_us=13.5	ranges=19
+F42ROW	read	const-32m	cdc-hot	rep=2	whole_ms=31.70	whole_cpu_ms=87.72	r4k_mean_us=13.4	r4k_cpu_mean_us=14.1	ranges=19
+F42ROW	read	const-32m	cdc-archive	rep=2	whole_ms=29.05	whole_cpu_ms=82.64	r4k_mean_us=8.6	r4k_cpu_mean_us=9.1	ranges=19
+F42ROW	verify	const-32m	cdc-mixed	deep_ok	cpu_ms=32.6
+F42ROW	verify	const-32m	cdc-hot	deep_ok	cpu_ms=33.4
+F42ROW	verify	const-32m	cdc-archive	deep_ok	cpu_ms=33.1
+F42ROW	verify	const-32m	gen	deep_ok	cpu_ms=95.1
+F42ROW	build	periodic4000-8m	cdc-mixed	size=8388608	put_ms=25.0	put_cpu_ms=56.0	alloc_put=8486912	step_ms=99.4	step_cpu_ms=159.2	alloc_final=184320	applied=0	failed=0
+F42ROW	build	periodic4000-8m	cdc-hot	size=8388608	put_ms=24.4	put_cpu_ms=56.1	alloc_put=8486912	step_ms=94.9	step_cpu_ms=159.6	alloc_final=184320	applied=0	failed=0
+F42ROW	build	periodic4000-8m	cdc-archive	size=8388608	put_ms=26.3	put_cpu_ms=59.3	alloc_put=8486912	step_ms=80.8	step_cpu_ms=125.1	alloc_final=184320	applied=0	failed=0
+F42ROW	build	periodic4000-8m	gen	size=8388608	put_ms=31.7	put_cpu_ms=70.0	alloc_put=8486912	step_ms=31.4	step_cpu_ms=36.0	alloc_final=118784	recipe=4046	record=4227	compare_ms=8.8
+F42ROW	read	periodic4000-8m	cdc-mixed	rep=0	whole_ms=17.01	whole_cpu_ms=20.08	r4k_mean_us=333.5	r4k_cpu_mean_us=334.4	ranges=19
+F42ROW	read	periodic4000-8m	gen	rep=0	whole_ms=11.59	whole_cpu_ms=14.37	r4k_mean_us=103.8	r4k_cpu_mean_us=150.9	ranges=19
+F42ROW	read	periodic4000-8m	cdc-mixed#AA	rep=0	whole_ms=15.03	whole_cpu_ms=19.37	r4k_mean_us=342.4	r4k_cpu_mean_us=343.8	ranges=19
+F42ROW	read	periodic4000-8m	cdc-hot	rep=0	whole_ms=13.76	whole_cpu_ms=13.90	r4k_mean_us=339.2	r4k_cpu_mean_us=340.2	ranges=19
+F42ROW	read	periodic4000-8m	cdc-archive	rep=0	whole_ms=17.66	whole_cpu_ms=22.45	r4k_mean_us=352.5	r4k_cpu_mean_us=359.4	ranges=19
+F42ROW	read	periodic4000-8m	cdc-mixed	rep=1	whole_ms=15.62	whole_cpu_ms=15.42	r4k_mean_us=268.7	r4k_cpu_mean_us=269.2	ranges=19
+F42ROW	read	periodic4000-8m	gen	rep=1	whole_ms=9.77	whole_cpu_ms=16.17	r4k_mean_us=44.6	r4k_cpu_mean_us=51.6	ranges=19
+F42ROW	read	periodic4000-8m	cdc-mixed#AA	rep=1	whole_ms=17.18	whole_cpu_ms=22.67	r4k_mean_us=267.2	r4k_cpu_mean_us=268.2	ranges=19
+F42ROW	read	periodic4000-8m	cdc-hot	rep=1	whole_ms=11.66	whole_cpu_ms=14.03	r4k_mean_us=348.6	r4k_cpu_mean_us=349.6	ranges=19
+F42ROW	read	periodic4000-8m	cdc-archive	rep=1	whole_ms=11.36	whole_cpu_ms=11.42	r4k_mean_us=283.7	r4k_cpu_mean_us=290.9	ranges=19
+F42ROW	read	periodic4000-8m	cdc-mixed	rep=2	whole_ms=16.47	whole_cpu_ms=19.40	r4k_mean_us=337.7	r4k_cpu_mean_us=338.5	ranges=19
+F42ROW	read	periodic4000-8m	gen	rep=2	whole_ms=9.24	whole_cpu_ms=11.82	r4k_mean_us=79.4	r4k_cpu_mean_us=247.4	ranges=19
+F42ROW	read	periodic4000-8m	cdc-mixed#AA	rep=2	whole_ms=15.79	whole_cpu_ms=21.19	r4k_mean_us=337.9	r4k_cpu_mean_us=345.6	ranges=19
+F42ROW	read	periodic4000-8m	cdc-hot	rep=2	whole_ms=12.93	whole_cpu_ms=13.08	r4k_mean_us=341.9	r4k_cpu_mean_us=343.4	ranges=19
+F42ROW	read	periodic4000-8m	cdc-archive	rep=2	whole_ms=19.04	whole_cpu_ms=22.76	r4k_mean_us=333.9	r4k_cpu_mean_us=334.9	ranges=19
+F42ROW	verify	periodic4000-8m	cdc-mixed	deep_ok	cpu_ms=34.0
+F42ROW	verify	periodic4000-8m	cdc-hot	deep_ok	cpu_ms=33.7
+F42ROW	verify	periodic4000-8m	cdc-archive	deep_ok	cpu_ms=39.5
+F42ROW	verify	periodic4000-8m	gen	deep_ok	cpu_ms=95.5
+F42ROW	build	iramp4-8m	cdc-mixed	size=8388608	put_ms=25.3	put_cpu_ms=59.5	alloc_put=8491008	step_ms=122.5	step_cpu_ms=170.8	alloc_final=5689344	applied=0	failed=0
+F42ROW	build	iramp4-8m	cdc-hot	size=8388608	put_ms=31.8	put_cpu_ms=64.1	alloc_put=8491008	step_ms=91.6	step_cpu_ms=127.2	alloc_final=5689344	applied=0	failed=0
+F42ROW	build	iramp4-8m	cdc-archive	size=8388608	put_ms=28.2	put_cpu_ms=65.6	alloc_put=8491008	step_ms=106.8	step_cpu_ms=152.5	alloc_final=5689344	applied=0	failed=0
+F42ROW	build	iramp4-8m	gen	size=8388608	put_ms=28.0	put_cpu_ms=57.7	alloc_put=8491008	step_ms=45.8	step_cpu_ms=50.8	alloc_final=122880	recipe=61	record=241	compare_ms=15.8
+F42ROW	read	iramp4-8m	cdc-mixed	rep=0	whole_ms=22.06	whole_cpu_ms=55.93	r4k_mean_us=426.4	r4k_cpu_mean_us=434.9	ranges=19
+F42ROW	read	iramp4-8m	gen	rep=0	whole_ms=15.65	whole_cpu_ms=20.49	r4k_mean_us=57.6	r4k_cpu_mean_us=68.1	ranges=19
+F42ROW	read	iramp4-8m	cdc-mixed#AA	rep=0	whole_ms=15.27	whole_cpu_ms=37.65	r4k_mean_us=415.0	r4k_cpu_mean_us=415.6	ranges=19
+F42ROW	read	iramp4-8m	cdc-hot	rep=0	whole_ms=17.56	whole_cpu_ms=40.38	r4k_mean_us=449.2	r4k_cpu_mean_us=450.1	ranges=19
+F42ROW	read	iramp4-8m	cdc-archive	rep=0	whole_ms=14.73	whole_cpu_ms=34.83	r4k_mean_us=483.0	r4k_cpu_mean_us=484.9	ranges=19
+F42ROW	read	iramp4-8m	cdc-mixed	rep=1	whole_ms=17.13	whole_cpu_ms=38.34	r4k_mean_us=491.7	r4k_cpu_mean_us=492.1	ranges=19
+F42ROW	read	iramp4-8m	gen	rep=1	whole_ms=20.85	whole_cpu_ms=26.27	r4k_mean_us=80.0	r4k_cpu_mean_us=86.4	ranges=19
+F42ROW	read	iramp4-8m	cdc-mixed#AA	rep=1	whole_ms=18.24	whole_cpu_ms=40.58	r4k_mean_us=420.6	r4k_cpu_mean_us=424.6	ranges=19
+F42ROW	read	iramp4-8m	cdc-hot	rep=1	whole_ms=15.07	whole_cpu_ms=37.37	r4k_mean_us=433.0	r4k_cpu_mean_us=433.8	ranges=19
+F42ROW	read	iramp4-8m	cdc-archive	rep=1	whole_ms=19.81	whole_cpu_ms=42.08	r4k_mean_us=414.1	r4k_cpu_mean_us=414.9	ranges=19
+F42ROW	read	iramp4-8m	cdc-mixed	rep=2	whole_ms=14.53	whole_cpu_ms=35.77	r4k_mean_us=419.3	r4k_cpu_mean_us=420.0	ranges=19
+F42ROW	read	iramp4-8m	gen	rep=2	whole_ms=17.39	whole_cpu_ms=20.25	r4k_mean_us=67.5	r4k_cpu_mean_us=76.4	ranges=19
+F42ROW	read	iramp4-8m	cdc-mixed#AA	rep=2	whole_ms=15.06	whole_cpu_ms=35.26	r4k_mean_us=407.1	r4k_cpu_mean_us=411.8	ranges=19
+F42ROW	read	iramp4-8m	cdc-hot	rep=2	whole_ms=16.14	whole_cpu_ms=37.21	r4k_mean_us=508.5	r4k_cpu_mean_us=518.6	ranges=19
+F42ROW	read	iramp4-8m	cdc-archive	rep=2	whole_ms=17.52	whole_cpu_ms=39.73	r4k_mean_us=522.4	r4k_cpu_mean_us=528.6	ranges=19
+F42ROW	verify	iramp4-8m	cdc-mixed	deep_ok	cpu_ms=91.3
+F42ROW	verify	iramp4-8m	cdc-hot	deep_ok	cpu_ms=87.4
+F42ROW	verify	iramp4-8m	cdc-archive	deep_ok	cpu_ms=82.9
+F42ROW	verify	iramp4-8m	gen	deep_ok	cpu_ms=31.4
+F42ROW	build	framp32-8m	cdc-mixed	size=8388608	put_ms=31.3	put_cpu_ms=64.5	alloc_put=8499200	step_ms=126.4	step_cpu_ms=185.9	alloc_final=5816320	applied=0	failed=0
+F42ROW	build	framp32-8m	cdc-hot	size=8388608	put_ms=26.5	put_cpu_ms=56.8	alloc_put=8499200	step_ms=95.5	step_cpu_ms=147.1	alloc_final=5816320	applied=0	failed=0
+F42ROW	build	framp32-8m	cdc-archive	size=8388608	put_ms=29.2	put_cpu_ms=65.7	alloc_put=8499200	step_ms=98.4	step_cpu_ms=145.4	alloc_final=5816320	applied=0	failed=0
+F42ROW	build	framp32-8m	gen	size=8388608	put_ms=29.0	put_cpu_ms=57.6	alloc_put=8499200	step_ms=57.7	step_cpu_ms=67.3	alloc_final=122880	recipe=61	record=241	compare_ms=19.2
+F42ROW	read	framp32-8m	cdc-mixed	rep=0	whole_ms=24.95	whole_cpu_ms=57.91	r4k_mean_us=396.1	r4k_cpu_mean_us=396.6	ranges=19
+F42ROW	read	framp32-8m	gen	rep=0	whole_ms=24.03	whole_cpu_ms=34.91	r4k_mean_us=91.0	r4k_cpu_mean_us=97.8	ranges=19
+F42ROW	read	framp32-8m	cdc-mixed#AA	rep=0	whole_ms=15.80	whole_cpu_ms=41.07	r4k_mean_us=316.6	r4k_cpu_mean_us=310.9	ranges=19
+F42ROW	read	framp32-8m	cdc-hot	rep=0	whole_ms=18.28	whole_cpu_ms=43.88	r4k_mean_us=396.0	r4k_cpu_mean_us=404.2	ranges=19
+F42ROW	read	framp32-8m	cdc-archive	rep=0	whole_ms=15.96	whole_cpu_ms=40.67	r4k_mean_us=310.1	r4k_cpu_mean_us=316.4	ranges=19
+F42ROW	read	framp32-8m	cdc-mixed	rep=1	whole_ms=17.64	whole_cpu_ms=42.15	r4k_mean_us=350.2	r4k_cpu_mean_us=351.2	ranges=19
+F42ROW	read	framp32-8m	gen	rep=1	whole_ms=22.83	whole_cpu_ms=25.40	r4k_mean_us=89.0	r4k_cpu_mean_us=97.2	ranges=19
+F42ROW	read	framp32-8m	cdc-mixed#AA	rep=1	whole_ms=15.25	whole_cpu_ms=38.13	r4k_mean_us=359.7	r4k_cpu_mean_us=360.4	ranges=19
+F42ROW	read	framp32-8m	cdc-hot	rep=1	whole_ms=16.87	whole_cpu_ms=39.41	r4k_mean_us=367.4	r4k_cpu_mean_us=376.9	ranges=19
+F42ROW	read	framp32-8m	cdc-archive	rep=1	whole_ms=15.39	whole_cpu_ms=37.36	r4k_mean_us=358.0	r4k_cpu_mean_us=358.6	ranges=19
+F42ROW	read	framp32-8m	cdc-mixed	rep=2	whole_ms=15.60	whole_cpu_ms=37.67	r4k_mean_us=315.1	r4k_cpu_mean_us=311.8	ranges=19
+F42ROW	read	framp32-8m	gen	rep=2	whole_ms=23.26	whole_cpu_ms=34.59	r4k_mean_us=82.8	r4k_cpu_mean_us=88.9	ranges=19
+F42ROW	read	framp32-8m	cdc-mixed#AA	rep=2	whole_ms=24.63	whole_cpu_ms=40.80	r4k_mean_us=351.8	r4k_cpu_mean_us=352.9	ranges=19
+F42ROW	read	framp32-8m	cdc-hot	rep=2	whole_ms=16.36	whole_cpu_ms=39.13	r4k_mean_us=356.7	r4k_cpu_mean_us=357.6	ranges=19
+F42ROW	read	framp32-8m	cdc-archive	rep=2	whole_ms=15.06	whole_cpu_ms=37.65	r4k_mean_us=310.4	r4k_cpu_mean_us=310.9	ranges=19
+F42ROW	verify	framp32-8m	cdc-mixed	deep_ok	cpu_ms=81.8
+F42ROW	verify	framp32-8m	cdc-hot	deep_ok	cpu_ms=86.2
+F42ROW	verify	framp32-8m	cdc-archive	deep_ok	cpu_ms=77.3
+F42ROW	verify	framp32-8m	gen	deep_ok	cpu_ms=25.1
+F42ROW	build	records-8m	cdc-mixed	size=8388608	put_ms=25.5	put_cpu_ms=52.3	alloc_put=8486912	step_ms=76.0	step_cpu_ms=117.7	alloc_final=512000	applied=0	failed=0
+F42ROW	build	records-8m	cdc-hot	size=8388608	put_ms=30.6	put_cpu_ms=59.4	alloc_put=8486912	step_ms=105.4	step_cpu_ms=161.4	alloc_final=512000	applied=0	failed=0
+F42ROW	build	records-8m	cdc-archive	size=8388608	put_ms=31.2	put_cpu_ms=63.8	alloc_put=8486912	step_ms=112.7	step_cpu_ms=174.8	alloc_final=512000	applied=0	failed=0
+F42ROW	build	records-8m	gen	size=8388608	put_ms=25.8	put_cpu_ms=63.5	alloc_put=8486912	step_ms=37.8	step_cpu_ms=42.2	alloc_final=118784	recipe=128	record=309	compare_ms=10.4
+F42ROW	read	records-8m	cdc-mixed	rep=0	whole_ms=16.01	whole_cpu_ms=18.19	r4k_mean_us=357.0	r4k_cpu_mean_us=357.9	ranges=19
+F42ROW	read	records-8m	gen	rep=0	whole_ms=10.84	whole_cpu_ms=16.93	r4k_mean_us=44.9	r4k_cpu_mean_us=73.2	ranges=19
+F42ROW	read	records-8m	cdc-mixed#AA	rep=0	whole_ms=18.88	whole_cpu_ms=23.68	r4k_mean_us=455.3	r4k_cpu_mean_us=460.9	ranges=19
+F42ROW	read	records-8m	cdc-hot	rep=0	whole_ms=18.51	whole_cpu_ms=18.66	r4k_mean_us=482.4	r4k_cpu_mean_us=483.0	ranges=19
+F42ROW	read	records-8m	cdc-archive	rep=0	whole_ms=18.04	whole_cpu_ms=18.17	r4k_mean_us=472.2	r4k_cpu_mean_us=473.2	ranges=19
+F42ROW	read	records-8m	cdc-mixed	rep=1	whole_ms=15.73	whole_cpu_ms=20.13	r4k_mean_us=300.2	r4k_cpu_mean_us=307.5	ranges=19
+F42ROW	read	records-8m	gen	rep=1	whole_ms=10.02	whole_cpu_ms=13.48	r4k_mean_us=76.7	r4k_cpu_mean_us=83.4	ranges=19
+F42ROW	read	records-8m	cdc-mixed#AA	rep=1	whole_ms=16.41	whole_cpu_ms=19.84	r4k_mean_us=389.3	r4k_cpu_mean_us=391.8	ranges=19
+F42ROW	read	records-8m	cdc-hot	rep=1	whole_ms=16.61	whole_cpu_ms=16.77	r4k_mean_us=323.3	r4k_cpu_mean_us=323.9	ranges=19
+F42ROW	read	records-8m	cdc-archive	rep=1	whole_ms=14.36	whole_cpu_ms=14.50	r4k_mean_us=367.8	r4k_cpu_mean_us=368.5	ranges=19
+F42ROW	read	records-8m	cdc-mixed	rep=2	whole_ms=19.38	whole_cpu_ms=22.70	r4k_mean_us=360.7	r4k_cpu_mean_us=361.6	ranges=19
+F42ROW	read	records-8m	gen	rep=2	whole_ms=11.98	whole_cpu_ms=14.95	r4k_mean_us=76.9	r4k_cpu_mean_us=83.9	ranges=19
+F42ROW	read	records-8m	cdc-mixed#AA	rep=2	whole_ms=14.07	whole_cpu_ms=18.72	r4k_mean_us=296.1	r4k_cpu_mean_us=287.4	ranges=19
+F42ROW	read	records-8m	cdc-hot	rep=2	whole_ms=14.73	whole_cpu_ms=14.86	r4k_mean_us=371.9	r4k_cpu_mean_us=373.0	ranges=19
+F42ROW	read	records-8m	cdc-archive	rep=2	whole_ms=25.53	whole_cpu_ms=31.07	r4k_mean_us=467.9	r4k_cpu_mean_us=472.0	ranges=19
+F42ROW	verify	records-8m	cdc-mixed	deep_ok	cpu_ms=38.3
+F42ROW	verify	records-8m	cdc-hot	deep_ok	cpu_ms=39.4
+F42ROW	verify	records-8m	cdc-archive	deep_ok	cpu_ms=51.0
+F42ROW	verify	records-8m	gen	deep_ok	cpu_ms=25.7
+F42ROW	build	df25-r0	cdc-mixed	size=4194304	put_ms=15.5	put_cpu_ms=29.6	alloc_put=4296704	step_ms=72.2	step_cpu_ms=79.9	alloc_final=4526080	applied=0	failed=0
+F42ROW	build	df25-r0	cdc-hot	size=4194304	put_ms=16.0	put_cpu_ms=29.8	alloc_put=4296704	step_ms=69.1	step_cpu_ms=80.9	alloc_final=4526080	applied=0	failed=0
+F42ROW	build	df25-r0	cdc-archive	size=4194304	put_ms=17.9	put_cpu_ms=34.4	alloc_put=4296704	step_ms=66.5	step_cpu_ms=75.9	alloc_final=4526080	applied=0	failed=0
+F42ROW	build	df25-r0	gen	size=4194304	put_ms=19.3	put_cpu_ms=32.4	alloc_put=4296704	step_ms=324.4	step_cpu_ms=327.5	alloc_final=118784	recipe=46	record=226	compare_ms=281.4
+F42ROW	read	df25-r0	cdc-mixed	rep=0	whole_ms=3.24	whole_cpu_ms=6.26	r4k_mean_us=68.9	r4k_cpu_mean_us=69.5	ranges=19
+F42ROW	read	df25-r0	gen	rep=0	whole_ms=21.80	whole_cpu_ms=28.64	r4k_mean_us=4887.6	r4k_cpu_mean_us=5098.1	ranges=19
+F42ROW	read	df25-r0	cdc-mixed#AA	rep=0	whole_ms=5.32	whole_cpu_ms=10.96	r4k_mean_us=68.1	r4k_cpu_mean_us=68.2	ranges=19
+F42ROW	read	df25-r0	cdc-hot	rep=0	whole_ms=5.01	whole_cpu_ms=11.41	r4k_mean_us=64.4	r4k_cpu_mean_us=65.0	ranges=19
+F42ROW	read	df25-r0	cdc-archive	rep=0	whole_ms=3.78	whole_cpu_ms=6.16	r4k_mean_us=71.6	r4k_cpu_mean_us=71.9	ranges=19
+F42ROW	read	df25-r0	cdc-mixed	rep=1	whole_ms=4.82	whole_cpu_ms=9.03	r4k_mean_us=81.3	r4k_cpu_mean_us=81.8	ranges=19
+F42ROW	read	df25-r0	gen	rep=1	whole_ms=21.21	whole_cpu_ms=22.50	r4k_mean_us=3987.1	r4k_cpu_mean_us=4109.9	ranges=19
+F42ROW	read	df25-r0	cdc-mixed#AA	rep=1	whole_ms=5.23	whole_cpu_ms=11.91	r4k_mean_us=70.2	r4k_cpu_mean_us=70.6	ranges=19
+F42ROW	read	df25-r0	cdc-hot	rep=1	whole_ms=6.22	whole_cpu_ms=12.11	r4k_mean_us=64.8	r4k_cpu_mean_us=65.4	ranges=19
+F42ROW	read	df25-r0	cdc-archive	rep=1	whole_ms=2.95	whole_cpu_ms=5.06	r4k_mean_us=73.6	r4k_cpu_mean_us=103.8	ranges=19
+F42ROW	read	df25-r0	cdc-mixed	rep=2	whole_ms=4.08	whole_cpu_ms=9.99	r4k_mean_us=63.6	r4k_cpu_mean_us=63.9	ranges=19
+F42ROW	read	df25-r0	gen	rep=2	whole_ms=14.80	whole_cpu_ms=20.55	r4k_mean_us=4654.1	r4k_cpu_mean_us=4701.2	ranges=19
+F42ROW	read	df25-r0	cdc-mixed#AA	rep=2	whole_ms=3.98	whole_cpu_ms=10.67	r4k_mean_us=91.1	r4k_cpu_mean_us=91.8	ranges=19
+F42ROW	read	df25-r0	cdc-hot	rep=2	whole_ms=5.16	whole_cpu_ms=10.77	r4k_mean_us=69.7	r4k_cpu_mean_us=70.2	ranges=19
+F42ROW	read	df25-r0	cdc-archive	rep=2	whole_ms=4.63	whole_cpu_ms=7.09	r4k_mean_us=61.8	r4k_cpu_mean_us=62.5	ranges=19
+F42ROW	verify	df25-r0	cdc-mixed	deep_ok	cpu_ms=17.5
+F42ROW	verify	df25-r0	cdc-hot	deep_ok	cpu_ms=25.2
+F42ROW	verify	df25-r0	cdc-archive	deep_ok	cpu_ms=27.2
+F42ROW	verify	df25-r0	gen	deep_ok	cpu_ms=28.7
+F42ROW	build	df25-r1	cdc-mixed	size=4194304	put_ms=16.7	put_cpu_ms=30.2	alloc_put=4296704	step_ms=71.3	step_cpu_ms=81.2	alloc_final=4526080	applied=0	failed=0
+F42ROW	build	df25-r1	cdc-hot	size=4194304	put_ms=16.1	put_cpu_ms=29.3	alloc_put=4296704	step_ms=53.6	step_cpu_ms=60.5	alloc_final=4526080	applied=0	failed=0
+F42ROW	build	df25-r1	cdc-archive	size=4194304	put_ms=18.4	put_cpu_ms=29.7	alloc_put=4296704	step_ms=53.1	step_cpu_ms=63.1	alloc_final=4526080	applied=0	failed=0
+F42ROW	build	df25-r1	gen	size=4194304	put_ms=16.6	put_cpu_ms=35.2	alloc_put=4296704	step_ms=824.3	step_cpu_ms=817.9	alloc_final=118784	recipe=49	record=229	compare_ms=676.0
+F42ROW	read	df25-r1	cdc-mixed	rep=0	whole_ms=5.12	whole_cpu_ms=9.37	r4k_mean_us=75.4	r4k_cpu_mean_us=75.9	ranges=19
+F42ROW	read	df25-r1	gen	rep=0	whole_ms=30.65	whole_cpu_ms=31.24	r4k_mean_us=10297.1	r4k_cpu_mean_us=10431.8	ranges=19
+F42ROW	read	df25-r1	cdc-mixed#AA	rep=0	whole_ms=3.40	whole_cpu_ms=6.20	r4k_mean_us=78.4	r4k_cpu_mean_us=79.2	ranges=19
+F42ROW	read	df25-r1	cdc-hot	rep=0	whole_ms=3.20	whole_cpu_ms=5.28	r4k_mean_us=101.2	r4k_cpu_mean_us=108.1	ranges=19
+F42ROW	read	df25-r1	cdc-archive	rep=0	whole_ms=5.12	whole_cpu_ms=11.72	r4k_mean_us=83.4	r4k_cpu_mean_us=84.0	ranges=19
+F42ROW	read	df25-r1	cdc-mixed	rep=1	whole_ms=2.45	whole_cpu_ms=5.27	r4k_mean_us=77.9	r4k_cpu_mean_us=78.8	ranges=19
+F42ROW	read	df25-r1	gen	rep=1	whole_ms=47.43	whole_cpu_ms=51.46	r4k_mean_us=15371.7	r4k_cpu_mean_us=15439.5	ranges=19
+F42ROW	read	df25-r1	cdc-mixed#AA	rep=1	whole_ms=4.49	whole_cpu_ms=9.06	r4k_mean_us=153.0	r4k_cpu_mean_us=289.2	ranges=19
+F42ROW	read	df25-r1	cdc-hot	rep=1	whole_ms=3.87	whole_cpu_ms=6.00	r4k_mean_us=73.8	r4k_cpu_mean_us=74.0	ranges=19
+F42ROW	read	df25-r1	cdc-archive	rep=1	whole_ms=4.15	whole_cpu_ms=6.25	r4k_mean_us=77.6	r4k_cpu_mean_us=78.2	ranges=19
+F42ROW	read	df25-r1	cdc-mixed	rep=2	whole_ms=3.35	whole_cpu_ms=7.36	r4k_mean_us=78.3	r4k_cpu_mean_us=79.1	ranges=19
+F42ROW	read	df25-r1	gen	rep=2	whole_ms=32.02	whole_cpu_ms=36.13	r4k_mean_us=10259.2	r4k_cpu_mean_us=10178.1	ranges=19
+F42ROW	read	df25-r1	cdc-mixed#AA	rep=2	whole_ms=5.57	whole_cpu_ms=9.18	r4k_mean_us=73.8	r4k_cpu_mean_us=74.5	ranges=19
+F42ROW	read	df25-r1	cdc-hot	rep=2	whole_ms=3.08	whole_cpu_ms=5.65	r4k_mean_us=165.8	r4k_cpu_mean_us=95.8	ranges=19
+F42ROW	read	df25-r1	cdc-archive	rep=2	whole_ms=4.73	whole_cpu_ms=6.76	r4k_mean_us=93.3	r4k_cpu_mean_us=78.5	ranges=19
+F42ROW	verify	df25-r1	cdc-mixed	deep_ok	cpu_ms=18.9
+F42ROW	verify	df25-r1	cdc-hot	deep_ok	cpu_ms=29.3
+F42ROW	verify	df25-r1	cdc-archive	deep_ok	cpu_ms=24.9
+F42ROW	verify	df25-r1	gen	deep_ok	cpu_ms=81.6
+F42ROW	build	df25-r2	cdc-mixed	size=4194304	put_ms=16.1	put_cpu_ms=29.2	alloc_put=4296704	step_ms=61.3	step_cpu_ms=70.5	alloc_final=4526080	applied=0	failed=0
+F42ROW	build	df25-r2	cdc-hot	size=4194304	put_ms=19.9	put_cpu_ms=38.4	alloc_put=4296704	step_ms=56.4	step_cpu_ms=61.1	alloc_final=4526080	applied=0	failed=0
+F42ROW	build	df25-r2	cdc-archive	size=4194304	put_ms=14.6	put_cpu_ms=29.5	alloc_put=4296704	step_ms=50.2	step_cpu_ms=62.8	alloc_final=4526080	applied=0	failed=0
+F42ROW	build	df25-r2	gen	size=4194304	put_ms=17.3	put_cpu_ms=34.2	alloc_put=4296704	step_ms=1094.0	step_cpu_ms=1090.0	alloc_final=118784	recipe=49	record=229	compare_ms=873.2
+F42ROW	read	df25-r2	cdc-mixed	rep=0	whole_ms=3.20	whole_cpu_ms=6.29	r4k_mean_us=82.7	r4k_cpu_mean_us=85.4	ranges=19
+F42ROW	read	df25-r2	gen	rep=0	whole_ms=55.15	whole_cpu_ms=63.73	r4k_mean_us=28974.4	r4k_cpu_mean_us=29130.4	ranges=19
+F42ROW	read	df25-r2	cdc-mixed#AA	rep=0	whole_ms=5.46	whole_cpu_ms=12.33	r4k_mean_us=92.0	r4k_cpu_mean_us=92.6	ranges=19
+F42ROW	read	df25-r2	cdc-hot	rep=0	whole_ms=6.64	whole_cpu_ms=12.89	r4k_mean_us=80.7	r4k_cpu_mean_us=81.1	ranges=19
+F42ROW	read	df25-r2	cdc-archive	rep=0	whole_ms=2.82	whole_cpu_ms=5.45	r4k_mean_us=75.5	r4k_cpu_mean_us=76.0	ranges=19
+F42ROW	read	df25-r2	cdc-mixed	rep=1	whole_ms=3.11	whole_cpu_ms=7.19	r4k_mean_us=89.7	r4k_cpu_mean_us=90.5	ranges=19
+F42ROW	read	df25-r2	gen	rep=1	whole_ms=54.23	whole_cpu_ms=56.08	r4k_mean_us=16262.3	r4k_cpu_mean_us=16545.8	ranges=19
+F42ROW	read	df25-r2	cdc-mixed#AA	rep=1	whole_ms=2.73	whole_cpu_ms=5.81	r4k_mean_us=76.3	r4k_cpu_mean_us=76.9	ranges=19
+F42ROW	read	df25-r2	cdc-hot	rep=1	whole_ms=2.57	whole_cpu_ms=5.95	r4k_mean_us=79.1	r4k_cpu_mean_us=88.4	ranges=19
+F42ROW	read	df25-r2	cdc-archive	rep=1	whole_ms=5.46	whole_cpu_ms=10.92	r4k_mean_us=77.4	r4k_cpu_mean_us=78.0	ranges=19
+F42ROW	read	df25-r2	cdc-mixed	rep=2	whole_ms=3.27	whole_cpu_ms=4.71	r4k_mean_us=78.9	r4k_cpu_mean_us=79.4	ranges=19
+F42ROW	read	df25-r2	gen	rep=2	whole_ms=41.13	whole_cpu_ms=48.24	r4k_mean_us=26891.0	r4k_cpu_mean_us=27014.9	ranges=19
+F42ROW	read	df25-r2	cdc-mixed#AA	rep=2	whole_ms=4.41	whole_cpu_ms=6.63	r4k_mean_us=83.9	r4k_cpu_mean_us=84.4	ranges=19
+F42ROW	read	df25-r2	cdc-hot	rep=2	whole_ms=3.17	whole_cpu_ms=7.32	r4k_mean_us=84.2	r4k_cpu_mean_us=84.9	ranges=19
+F42ROW	read	df25-r2	cdc-archive	rep=2	whole_ms=4.13	whole_cpu_ms=6.71	r4k_mean_us=86.6	r4k_cpu_mean_us=226.2	ranges=19
+F42ROW	verify	df25-r2	cdc-mixed	deep_ok	cpu_ms=19.0
+F42ROW	verify	df25-r2	cdc-hot	deep_ok	cpu_ms=18.3
+F42ROW	verify	df25-r2	cdc-archive	deep_ok	cpu_ms=25.3
+F42ROW	verify	df25-r2	gen	deep_ok	cpu_ms=120.4
+--- PASS: TestF42Gen (22.43s)
+PASS
+EXIT 0

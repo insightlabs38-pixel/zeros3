@@ -220,3 +220,23 @@ func TestNumpySeedSequencePCG64(t *testing.T) {
 		}
 	}
 }
+
+// Post-freeze: unaligned consecutive reads of a sequential source must not restart it.
+func TestMTUnalignedForward(t *testing.T) {
+	r := &Recipe{Op: OpMT19937, Seed: []byte{25}, Size: 1 << 20, Flags: FlagPyTail}
+	whole := gen(t, r)
+	s, _ := NewSource(r)
+	got := make([]byte, 0, len(whole))
+	buf := make([]byte, 4099)
+	for off := int64(0); off < r.Size; {
+		n, _ := s.ReadAt(buf, off)
+		got = append(got, buf[:n]...)
+		off += int64(n)
+	}
+	if !bytes.Equal(got, whole) {
+		t.Fatal("unaligned forward reads differ")
+	}
+	if s.Stats.Restores != 1 {
+		t.Fatalf("restores %d, want 1", s.Stats.Restores)
+	}
+}

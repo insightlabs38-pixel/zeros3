@@ -1,0 +1,29 @@
+$ zeros3-pin verify -store corpus-store -deep
+2026/12/16 07:31:29 zeros3: failed to open store: store: the store requires the "gensrc-v1" feature, which this build does not support
+exit=1
+$ zeros3-gen verify -store corpus-store -deep
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+exit=0
+$ cat FORMAT.json
+{
+  "store_format_version": 12,
+  "cdc_format_version": 1,
+  "hash_algorithm": "sha256",
+  "store_id": "01a27dc3-56ee-78cd-952e-af76cdb2a68d",
+  "required_level": 11,
+  "features": [
+    "packhdr2",
+    "seghdr2",
+    "txnpub",
+    "manifestbin4",
+    "journalcompact2",
+    "gensrc-v1",
+    "recgroup"
+  ],
+  "journal_seal": "auto",
+  "journal_compact": "compact2",
+  "manifest_binary": "compact",
+  "publication": "txn"
+}

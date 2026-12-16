@@ -1,0 +1,189 @@
+
+const (
+	repKindGen     repKind = 19
+	genSrcFeature          = "gensrc-v1"
+	genAnchorBytes         = 64 << 10
+	genReadChunk           = 1 << 20
+)
+
+var errGenSrc = fmt.Errorf("%w: invalid generated source", errRepCorrupt)
+
+// genSrcRecipe builds the kind-19 recipe for r: ZG42 bytes then the anchor digest.
+func genSrcRecipe(r *zgRecipe) ([]byte, error) {
+	enc, err := r.Marshal()
+	if err != nil {
+		return nil, err
+	}
+	src, err := zgNewSource(r)
+	if err != nil {
+		return nil, err
+	}
+	a := make([]byte, min(r.Size, genAnchorBytes))
+	src.ReadAt(a, 0)
+	h := sha256.Sum256(a)
+	return append(enc, h[:]...), nil
+}
+
+// genSrcParse checks the representation and the anchor once per read cache: the first bytes this build
+// generates must hash to the digest stored at adoption, so a changed generator implementation fails closed.
+func genSrcParse(c *repCall) (*zgRecipe, error) {
+	rep := c.Rep
+	if c.env != nil && c.env.Cache != nil {
+		if r, ok := c.env.Cache.getDerived(c.ID).(*zgRecipe); ok {
+			return r, nil
+		}
+	}
+	if len(rep.Members) != 0 || len(rep.Indexes) != 0 || len(rep.Recipe) <= sha256.Size || len(rep.Recipe) > zgMaxRecipe+sha256.Size {
+		return nil, errGenSrc
+	}
+	body := rep.Recipe[:len(rep.Recipe)-sha256.Size]
+	r, err := zgUnmarshal(body)
+	if err != nil || r.Size != rep.Size {
+		return nil, errGenSrc
+	}
+	src, _ := zgNewSource(r)
+	a := make([]byte, min(rep.Size, genAnchorBytes))
+	src.ReadAt(a, 0)
+	if sha256.Sum256(a) != [32]byte(rep.Recipe[len(body):]) {
+		return nil, fmt.Errorf("%w: generated source anchor differs from this build's generator", errRepMismatch)
+	}
+	if c.env != nil && c.env.Cache != nil {
+		c.env.Cache.putDerived(c.ID, r, int64(len(rep.Recipe))+256)
+	}
+	return r, nil
+}
+
+type genSrcDecoder struct{}
+
+func (genSrcDecoder) Expand(c *repCall, _ func([32]byte)) error {
+	_, err := genSrcParse(c)
+	return err
+}
+
+func (genSrcDecoder) Decode(c *repCall) error { return genSrcRead(c, 0, c.Rep.Size, c.W) }
+
+func genSrcRead(c *repCall, off, n int64, w io.Writer) error {
+	r, err := genSrcParse(c)
+	if err != nil {
+		return err
+	}
+	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
+		return errGenSrc
+	}
+	src, _ := zgNewSource(r)
+	buf := make([]byte, min(n, genReadChunk))
+	for n > 0 {
+		if err := c.decodeWork().step(1); err != nil {
+			return err
+		}
+		k := min(n, int64(len(buf)))
+		src.ReadAt(buf[:k], off)
+		if _, err := w.Write(buf[:k]); err != nil {
+			return err
+		}
+		off += k
+		n -= k
+	}
+	return nil
+}
+
+// GenAdoptResult reports a lab adoption.
+type GenAdoptResult struct {
+	SHA         string
+	Size        int64
+	RecipeBytes int
+	RecordBytes int
+	CompareCPU  time.Duration
+	Compared    int64
+}
+
+// labGenAdopt (F42 lab, explicit API; never automatic) replaces the stored body of bucket/key's current
+// version with a generated source, only after every byte of the stored object equals the recipe's output
+// and the generated stream's SHA-256 equals the object digest. Nothing changes on any mismatch.
+func (s *Store) labGenAdopt(ctx context.Context, bucket, key string, r *zgRecipe) (GenAdoptResult, error) {
+	var res GenAdoptResult
+	_, man, err := s.HeadObject(bucket, key)
+	if err != nil {
+		return res, err
+	}
+	sha, err := hex.DecodeString(man.ObjectSHA256)
+	if err != nil || len(sha) != 32 {
+		return res, fmt.Errorf("gensrc: object digest %q", man.ObjectSHA256)
+	}
+	if r.Size != man.TotalLength {
+		return res, fmt.Errorf("gensrc: recipe extent %d, object %d", r.Size, man.TotalLength)
+	}
+	recipe, err := genSrcRecipe(r)
+	if err != nil {
+		return res, err
+	}
+	src, _ := zgNewSource(r)
+	t0 := time.Now()
+	rd := s.openObjectReader(man, byteRange{0, man.TotalLength - 1})
+	defer rd.close()
+	h := sha256.New()
+	gen := make([]byte, 0, genReadChunk)
+	var off int64
+	for {
+		b, rerr := rd.next()
+		for len(b) > 0 {
+			k := min(len(b), genReadChunk)
+			gen = gen[:k]
+			src.ReadAt(gen, off)
+			if !bytes.Equal(gen, b[:k]) {
+				return res, fmt.Errorf("gensrc: recipe output differs from the object at byte range [%d, %d)", off, off+int64(k))
+			}
+			h.Write(gen)
+			off += int64(k)
+			b = b[k:]
+		}
+		if rerr != nil {
+			if rerr.Error() != "EOF" {
+				return res, rerr
+			}
+			break
+		}
+		if err := ctx.Err(); err != nil {
+			return res, err
+		}
+	}
+	res.CompareCPU, res.Compared = time.Since(t0), off
+	if off != man.TotalLength || !bytes.Equal(h.Sum(nil), sha) {
+		return res, fmt.Errorf("gensrc: generated digest or length differs from the object")
+	}
+	rep := &repObject{Kind: repKindGen, Size: r.Size, Recipe: recipe}
+	body, err := rep.marshal()
+	if err != nil {
+		return res, err
+	}
+	b := s.newCASBatch()
+	defer b.Abort()
+	id, err := b.Add(body)
+	if err != nil {
+		return res, err
+	}
+	if err := b.Flush(); err != nil {
+		return res, err
+	}
+	var osha [32]byte
+	copy(osha[:], sha)
+	cur, err := s.authLoad(osha)
+	if err != nil {
+		return res, err
+	}
+	gen1 := uint64(1)
+	if cur != nil {
+		gen1 = cur.Gen + 1
+	}
+	rec := &authRecord{SHA: osha, Size: r.Size, Gen: gen1, Form: authFormRep,
+		Root: &repRoot{ManifestUUID: man.ManifestUUID, ObjSHA: osha, ObjSize: r.Size, Rep: id}}
+	if _, _, err := s.authProveContext(ctx, rec, nil, 2); err != nil {
+		return res, fmt.Errorf("gensrc: proof: %w", err)
+	}
+	if err := s.authPublish(rec); err != nil {
+		return res, err
+	}
+	data, _ := rec.marshal()
+	res.SHA, res.Size, res.RecipeBytes, res.RecordBytes = man.ObjectSHA256, r.Size, len(recipe), len(data)+len(body)
+	return res, nil
+}

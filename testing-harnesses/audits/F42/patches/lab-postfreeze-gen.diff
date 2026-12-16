@@ -1,0 +1,49 @@
+--- code/lab/gen.go	2026-12-16 07:07:43.805593045 +0000
++++ /home/user/f42/lab/gen.go	2026-12-16 07:19:05.168334512 +0000
+@@ -675,8 +675,10 @@
+ }
+ 
+ type mtCursor struct {
+-	m    *mt19937
+-	word int64 // index of the next word m.next() returns
++	m      *mt19937
++	word   int64  // index of the next word m.next() returns
++	last   uint32 // raw value of word-1 (a read ending mid-word leaves the next read starting on it)
++	lastOK bool
+ }
+ 
+ const mtStateBytes = 624*4 + 2
+@@ -685,7 +687,8 @@
+ 	r := s.R
+ 	w0 := pos / 4
+ 	// position the cursor at word w0: reuse it when behind w0, else restore the nearest checkpoint or reseed.
+-	if s.mt == nil || s.mt.word > w0 {
++	replay := s.mt != nil && s.mt.lastOK && s.mt.word == w0+1
++	if !replay && (s.mt == nil || s.mt.word > w0) {
+ 		s.Stats.Restores++
+ 		s.mt = &mtCursor{m: newPyMT(r.Seed)}
+ 		if s.CkEvery > 0 {
+@@ -719,13 +722,19 @@
+ 	lastWord := (end - 1) / 4
+ 	tail := r.Flags&FlagPyTail != 0 && end%4 != 0
+ 	fillWordsSeq(p, pos, 4, func(w []byte) {
+-		v := s.mt.m.next()
+-		if tail && s.mt.word == lastWord {
++		var v uint32
++		if replay {
++			v, replay = s.mt.last, false
++		} else {
++			v = s.mt.m.next()
++			s.mt.last, s.mt.lastOK = v, true
++			s.mt.word++
++			s.Stats.Words++
++		}
++		if tail && s.mt.word-1 == lastWord {
+ 			k := uint(end % 4)
+ 			v >>= 32 - 8*k
+ 		}
+-		s.mt.word++
+-		s.Stats.Words++
+ 		binary.LittleEndian.PutUint32(w, v)
+ 	})
+ }
