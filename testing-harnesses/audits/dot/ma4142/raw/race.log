@@ -1,0 +1,85 @@
+=== RUN   TestMA4142ParquetMetadataState
+=== RUN   TestMA4142ParquetMetadataState/pa_brotli.parquet
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=8 scope=footer arm=0 round=0 n=1 bytes=16056 calls=20 ns=53441
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=8 scope=footer arm=1 round=0 n=1 bytes=15480 calls=21 ns=201554
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=8 scope=footer arm=2 round=0 n=1 bytes=15960 calls=21 ns=38889
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=8 scope=footer arm=3 round=0 n=1 bytes=15320 calls=20 ns=31999
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=8 scope=page arm=0 round=0 n=1 bytes=356176 calls=2692 ns=3850318
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=8 scope=page arm=1 round=0 n=1 bytes=17199040 calls=2697 ns=4538848
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=8 scope=page arm=2 round=0 n=1 bytes=356080 calls=2693 ns=3005945
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=8 scope=page arm=3 round=0 n=1 bytes=356080 calls=2693 ns=2822778
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=8 scope=whole arm=0 round=0 n=1 bytes=260381440 calls=37210 ns=443006724
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=8 scope=whole arm=1 round=0 n=1 bytes=193009144 calls=37199 ns=380010200
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=8 scope=whole arm=2 round=0 n=1 bytes=226693832 calls=37202 ns=657280822
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=8 scope=whole arm=3 round=0 n=1 bytes=159320456 calls=37181 ns=418621428
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=768 scope=footer arm=0 round=0 n=1 bytes=72760 calls=20 ns=187393
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=768 scope=footer arm=1 round=0 n=1 bytes=15480 calls=21 ns=40321
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=768 scope=footer arm=2 round=0 n=1 bytes=72664 calls=21 ns=84117
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=768 scope=footer arm=3 round=0 n=1 bytes=15320 calls=20 ns=29324
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=768 scope=page arm=0 round=0 n=1 bytes=412880 calls=2692 ns=3404867
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=768 scope=page arm=1 round=0 n=1 bytes=17255744 calls=2697 ns=12584396
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=768 scope=page arm=2 round=0 n=1 bytes=17255856 calls=2698 ns=4438065
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=768 scope=page arm=3 round=0 n=1 bytes=17255848 calls=2698 ns=11443795
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=768 scope=whole arm=0 round=0 n=1 bytes=209906472 calls=37196 ns=454449271
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=768 scope=whole arm=1 round=0 n=1 bytes=209906248 calls=37195 ns=415753367
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=768 scope=whole arm=2 round=0 n=1 bytes=226748800 calls=37197 ns=400700620
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_brotli.parquet cols=768 scope=whole arm=3 round=0 n=1 bytes=159377160 calls=37181 ns=602877325
+    audit_history_prune_typed_test.go:139: MA4142 exact: real parse and native byte replay, modeled wide unused-column state
+=== RUN   TestMA4142ParquetMetadataState/pa_lz4_raw.parquet
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=8 scope=footer arm=0 round=0 n=1 bytes=16056 calls=20 ns=53621
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=8 scope=footer arm=1 round=0 n=1 bytes=15480 calls=21 ns=58808
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=8 scope=footer arm=2 round=0 n=1 bytes=15960 calls=21 ns=38138
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=8 scope=footer arm=3 round=0 n=1 bytes=15320 calls=20 ns=36215
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=8 scope=page arm=0 round=0 n=1 bytes=321936 calls=2645 ns=1373723
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=8 scope=page arm=1 round=0 n=1 bytes=395728 calls=2648 ns=1460954
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=8 scope=page arm=2 round=0 n=1 bytes=321840 calls=2646 ns=1349385
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=8 scope=page arm=3 round=0 n=1 bytes=321840 calls=2646 ns=1311779
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=8 scope=whole arm=0 round=0 n=1 bytes=7310128 calls=35137 ns=29603863
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=8 scope=whole arm=1 round=0 n=1 bytes=6867824 calls=35133 ns=29675222
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=8 scope=whole arm=2 round=0 n=1 bytes=7536760 calls=35154 ns=33136070
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=8 scope=whole arm=3 round=0 n=1 bytes=7236304 calls=35137 ns=28201655
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=768 scope=footer arm=0 round=0 n=1 bytes=72760 calls=20 ns=168525
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=768 scope=footer arm=1 round=0 n=1 bytes=15480 calls=21 ns=50116
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=768 scope=footer arm=2 round=0 n=1 bytes=72664 calls=21 ns=75154
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=768 scope=footer arm=3 round=0 n=1 bytes=15320 calls=20 ns=30135
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=768 scope=page arm=0 round=0 n=1 bytes=452368 calls=2646 ns=1316676
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=768 scope=page arm=1 round=0 n=1 bytes=378704 calls=2647 ns=1274463
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=768 scope=page arm=2 round=0 n=1 bytes=378544 calls=2646 ns=1215774
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=768 scope=page arm=3 round=0 n=1 bytes=378544 calls=2646 ns=1231128
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=768 scope=whole arm=0 round=0 n=1 bytes=6925520 calls=35139 ns=33402963
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=768 scope=whole arm=1 round=0 n=1 bytes=7740552 calls=35164 ns=47875378
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=768 scope=whole arm=2 round=0 n=1 bytes=7662992 calls=35153 ns=46008958
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_lz4_raw.parquet cols=768 scope=whole arm=3 round=0 n=1 bytes=7146832 calls=35145 ns=42518736
+    audit_history_prune_typed_test.go:139: MA4142 exact: real parse and native byte replay, modeled wide unused-column state
+=== RUN   TestMA4142ParquetMetadataState/pa_nested.parquet
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=2 scope=footer arm=0 round=0 n=1 bytes=4384 calls=17 ns=30666
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=2 scope=footer arm=1 round=0 n=1 bytes=4304 calls=18 ns=34392
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=2 scope=footer arm=2 round=0 n=1 bytes=4288 calls=18 ns=37717
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=2 scope=footer arm=3 round=0 n=1 bytes=4144 calls=17 ns=31267
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=2 scope=page arm=0 round=0 n=1 bytes=123728 calls=1106 ns=540675
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=2 scope=page arm=1 round=0 n=1 bytes=123792 calls=1108 ns=1170106
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=2 scope=page arm=2 round=0 n=1 bytes=123792 calls=1108 ns=1139199
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=2 scope=page arm=3 round=0 n=1 bytes=123792 calls=1108 ns=644222
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=2 scope=whole arm=0 round=0 n=1 bytes=179296 calls=1127 ns=749101
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=2 scope=whole arm=1 round=0 n=1 bytes=179360 calls=1129 ns=761279
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=2 scope=whole arm=2 round=0 n=1 bytes=179360 calls=1129 ns=1186400
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=2 scope=whole arm=3 round=0 n=1 bytes=179360 calls=1129 ns=868080
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=768 scope=footer arm=0 round=0 n=1 bytes=61584 calls=17 ns=152079
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=768 scope=footer arm=1 round=0 n=1 bytes=4304 calls=18 ns=42785
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=768 scope=footer arm=2 round=0 n=1 bytes=61488 calls=18 ns=84697
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=768 scope=footer arm=3 round=0 n=1 bytes=4144 calls=17 ns=26791
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=768 scope=page arm=0 round=0 n=1 bytes=180928 calls=1106 ns=531101
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=768 scope=page arm=1 round=0 n=1 bytes=180992 calls=1108 ns=552614
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=768 scope=page arm=2 round=0 n=1 bytes=180992 calls=1108 ns=528738
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=768 scope=page arm=3 round=0 n=1 bytes=180992 calls=1108 ns=514366
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=768 scope=whole arm=0 round=0 n=1 bytes=236496 calls=1127 ns=1635002
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=768 scope=whole arm=1 round=0 n=1 bytes=236560 calls=1129 ns=1229785
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=768 scope=whole arm=2 round=0 n=1 bytes=236560 calls=1129 ns=764563
+    audit_history_prune_typed_test.go:133: MA4142 alloc fixture=pa_nested.parquet cols=768 scope=whole arm=3 round=0 n=1 bytes=236560 calls=1129 ns=812616
+    audit_history_prune_typed_test.go:139: MA4142 exact: real parse and native byte replay, modeled wide unused-column state
+--- PASS: TestMA4142ParquetMetadataState (6.06s)
+    --- PASS: TestMA4142ParquetMetadataState/pa_brotli.parquet (5.62s)
+    --- PASS: TestMA4142ParquetMetadataState/pa_lz4_raw.parquet (0.42s)
+    --- PASS: TestMA4142ParquetMetadataState/pa_nested.parquet (0.02s)
+PASS
+ok  	zeros3	7.099s
