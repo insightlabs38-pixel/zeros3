@@ -1,0 +1,81 @@
+package main
+
+import (
+ "cmp"
+ "errors"
+ "fmt"
+ "io"
+ "io/fs"
+ "os"
+ "path/filepath"
+ "runtime"
+ "slices"
+ "syscall"
+ "testing"
+ "time"
+)
+
+type compactEntry struct{ name string; typ fs.FileMode }
+func compactReadDir(path string,chunk int)([]compactEntry,error){
+ f,err:=os.Open(path);if err!=nil{return nil,err};defer f.Close()
+ var result []compactEntry
+ for {
+  rows,err:=f.ReadDir(chunk)
+  for _,r:=range rows{result=append(result,compactEntry{r.Name(),r.Type()})}
+  if errors.Is(err,io.EOF){break}
+  if err!=nil{return nil,err}
+ }
+ slices.SortFunc(result,func(a,b compactEntry)int{return cmp.Compare(a.name,b.name)})
+ return result,nil
+}
+func ma4348Heap()uint64{runtime.GC();runtime.GC();var r runtime.MemStats;runtime.ReadMemStats(&r);return r.HeapAlloc}
+func ma4348CPU(t *testing.T)int64{t.Helper();var r syscall.Rusage;if err:=syscall.Getrusage(syscall.RUSAGE_SELF,&r);err!=nil{t.Fatal(err)};return r.Utime.Nano()+r.Stime.Nano()}
+
+func TestWideDirectoryProjection(t *testing.T){
+ for _,n:=range []int{128,4096,32768}{
+  d:=t.TempDir()
+  for n:=range n {
+   name:=filepath.Join(d,fmt.Sprintf("k-%08d-real-directory-shape",n))
+   f,err:=os.Create(name);if err!=nil{t.Fatal(err)}
+   if err=f.Close();err!=nil{t.Fatal(err)}
+  }
+  for _,err:=range []error{
+   os.Mkdir(filepath.Join(d,"empty-subdir"),0755),
+   os.Symlink("missing",filepath.Join(d,"dangling")),
+   syscall.Mkfifo(filepath.Join(d,"fifo"),0600),
+  }{if err!=nil{t.Fatal(err)}}
+  stock,err:=os.ReadDir(d);if err!=nil{t.Fatal(err)}
+  for _,chunk:=range []int{64,512,4096}{
+   actual,err:=compactReadDir(d,chunk);if err!=nil{t.Fatal(err)}
+   if len(stock)!=len(actual){t.Fatal("size differs")}
+   for i,r:=range stock{if r.Name()!=actual[i].name||r.Type()!=actual[i].typ{t.Fatal("name/type/order differs",r.Name(),actual[i])}}
+  }
+  // Keep a compact independent checksum, not the previous array.
+  digest:=func(i int,name string,typ fs.FileMode)uint64{
+   v:=uint64(i)+uint64(typ)
+   for j:=0;j<len(name);j++{v=v*31+uint64(name[j])};return v
+  }
+  var sum uint64
+  for i,r:=range stock{sum+=digest(i,r.Name(),r.Type())}
+  stock=nil
+  for round:=range 5{
+   for j:=range 4{
+    mode:=(round+j)%4
+    prior:=ma4348Heap()
+    var before,after runtime.MemStats;runtime.ReadMemStats(&before)
+    start,cp:=time.Now(),ma4348CPU(t)
+    var a []fs.DirEntry;var b []compactEntry
+    if mode==0{a,err=os.ReadDir(d)}else{b,err=compactReadDir(d,[]int{0,64,512,4096}[mode])}
+    wall,cpu:=time.Since(start).Nanoseconds(),ma4348CPU(t)-cp
+    if err!=nil{t.Fatal(err)}
+    runtime.ReadMemStats(&after);held:=ma4348Heap()
+    var got uint64
+    for i,r:=range a{got+=digest(i,r.Name(),r.Type())}
+    for i,r:=range b{got+=digest(i,r.name,r.typ)}
+    if got!=sum{t.Fatal("digest changed",mode)}
+    t.Logf("MA4348 scan size=%d round=%d arm=%d alloc=%d retained=%d cpu_ns=%d wall_ns=%d",n,round,mode,after.TotalAlloc-before.TotalAlloc,int64(held)-int64(prior),cpu,wall)
+   }
+  }
+ }
+ t.Log("MA4348 exact directory entry names types and ordering")
+}
