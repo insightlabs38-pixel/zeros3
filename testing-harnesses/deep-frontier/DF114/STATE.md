@@ -2,7 +2,7 @@
 
 - Owner token: df114-0849106653f2 (standalone batch, sequential DF112->DF113->DF114 assignment).
 - Baseline: research/next 748c359bbc78c0099baef4b1df999547d66243c1 (DF112_COMPLETE DF113_COMPLETE DF112_DF113_INTEGRATED).
-- Lease: active, expires 2026-12-16T09:30:00Z (UTC).
+- Lease: active, expires 2026-12-16T10:00:00Z (UTC), renewed 08:23Z.
 - Last checkpoint: claim. Reconnaissance: F39 ring sizing is present (DF107); F39 composed concat ranges and nested
   gzip seek index are not (concat ranges with derived members fall back to whole reconstruction unless the
   ZEROS3_CONCAT_TREE_RANGES toggle selects the unframed tree path).

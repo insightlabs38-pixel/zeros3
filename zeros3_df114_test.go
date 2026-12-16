@@ -1,0 +1,285 @@
+package main
+
+import (
+	"archive/tar"
+	"bytes"
+	"crypto/sha256"
+	"errors"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// df114GemLike is a tar whose members are a small text file, a compressed stream (a gem's data.tar.gz shape) and a
+// checksum file.
+func df114GemLike(t testing.TB, inner string) []byte {
+	z, err := os.ReadFile(filepath.Join("testing-harnesses/testdata/b2-seek", inner))
+	mustOKTB(t, err)
+	var b bytes.Buffer
+	tw := tar.NewWriter(&b)
+	for _, m := range []struct {
+		name string
+		data []byte
+	}{{"metadata", bytes.Repeat([]byte("name: df114\nversion: 1\n"), 300)}, {"data." + inner, z}, {"checksums", bytes.Repeat([]byte("sha256 0123456789abcdef\n"), 100)}} {
+		mustOKTB(t, tw.WriteHeader(&tar.Header{Name: m.name, Mode: 0o644, Size: int64(len(m.data))}))
+		_, err := tw.Write(m.data)
+		mustOKTB(t, err)
+	}
+	mustOKTB(t, tw.Close())
+	return b.Bytes()
+}
+
+// TestDF114ConcatComposedRanges: a range of a concat whose overlapped member is a nested gzip or zstd stream is
+// composed through the child's own seek index (DF114 records it at any depth): a 4 KiB read decodes a few units,
+// not the stream, and every range (member edges, single bytes, long spans, the whole object) is exact.
+func TestDF114ConcatComposedRanges(t *testing.T) {
+	for _, inner := range []string{"text.l6.gz", "text.l3.zst"} {
+		l := newAuthLab(t)
+		data := df114GemLike(t, inner)
+		l.put("gem", data)
+		root, _, err := l.s.repConstructAt(l.man("gem"), nil, nil, 0, true)
+		mustOK(t, err)
+		src := l.s.newRepSource(root.Descs, nil)
+		env := &repEnv{Src: src, Limits: repProdLimits}
+		call, err := env.open(root.Rep)
+		mustOK(t, err)
+		var codec *repObject
+		for _, m := range call.Rep.Members {
+			if m.Role == repDerived {
+				c, err := env.loadRep(m.Child)
+				mustOK(t, err)
+				if c.Kind == repKindGzip || c.Kind == repKindZstd {
+					codec = c
+				}
+			}
+		}
+		if call.Rep.Kind != repKindConcat || codec == nil {
+			t.Fatalf("%s: fixture built kind %d without a nested codec child", inner, call.Rep.Kind)
+		}
+		cc := env.call([32]byte{1}, codec, 2, nil, nil)
+		if sk, err := repSeekerOf(cc); err != nil || sk == nil {
+			t.Fatalf("%s: nested codec child carries no seek index: %v", inner, err)
+		}
+		src.close()
+		size := int64(len(data))
+		offs := []int64{0, 511, 512, 513, 1023, 1024, size - 1, size - 4096, size - 1100}
+		for o := int64(0); o < size; o += 3001 {
+			offs = append(offs, o)
+		}
+		for i, off := range offs {
+			n := min([]int64{1, 9, 4096, 70000, 300000}[i%5], size-off)
+			got, err := seekRead(t, l.s, root, off, n)
+			if err != nil || !bytes.Equal(got, data[off:off+n]) {
+				t.Fatalf("%s range %d+%d: %v (%d bytes)", inner, off, n, err, len(got))
+			}
+		}
+		var tr repCodecTrace
+		repSourceObserver = func(_ repReadStats, cw repCodecTrace) { tr.Units += cw.Units; tr.PlainBytes += cw.PlainBytes }
+		_, err = seekRead(t, l.s, root, size/2, 4096)
+		repSourceObserver = nil
+		mustOK(t, err)
+		if tr.PlainBytes > 3<<20 || tr.Units > 16 {
+			t.Fatalf("%s: a 4 KiB read decoded %d units and %d plaintext bytes", inner, tr.Units, tr.PlainBytes)
+		}
+		if got, err := seekRead(t, l.s, root, 0, size); err != nil || !bytes.Equal(got, data) {
+			t.Fatalf("%s whole: %v", inner, err)
+		}
+	}
+}
+
+// df114Graph is an in-memory composition: a root concat of a stored part and a framed derived concat (prefix,
+// a concat of a stored part and a nested concat, zero padding); it returns the root and its exact bytes.
+func df114Graph() (*repMem, [32]byte, []byte, [32]byte) {
+	src := newRepMem()
+	r := rand.New(rand.NewPCG(114, 1))
+	part := func(n int) []byte {
+		b := make([]byte, n)
+		for i := range b {
+			b[i] = byte(r.IntN(256))
+		}
+		return b
+	}
+	a, b, c, d := part(700), part(1300), part(257), part(900)
+	inner, innerData := src.concatOf(c, d)
+	midData := append(append([]byte(nil), b...), innerData...)
+	midID := src.putRep(&repObject{Kind: repKindConcat, Size: int64(len(midData)), Members: []repMember{
+		{Role: repStored, SHA: src.put(b), Size: int64(len(b))},
+		{Role: repDerived, Child: inner, SHA: sha256.Sum256(innerData), Size: int64(len(innerData))},
+	}})
+	prefix, zeros := []byte("PFX-0123456789"), 37
+	framed := append(append(append([]byte(nil), prefix...), midData...), make([]byte, zeros)...)
+	want := append(append([]byte(nil), a...), framed...)
+	root := src.putRep(&repObject{Kind: repKindConcat, Size: int64(len(want)), Members: []repMember{
+		{Role: repStored, SHA: src.put(a), Size: int64(len(a))},
+		{Role: repDerived, Child: midID, SHA: sha256.Sum256(framed), Size: int64(len(framed)), Frame: repFrame{Prefix: prefix, Zeros: zeros}},
+	}})
+	return src, root, want, midID
+}
+
+func df114Range(t *testing.T, env *repEnv, root [32]byte, off, n int64) ([]byte, error) {
+	t.Helper()
+	call, err := env.open(root)
+	if err != nil {
+		return nil, err
+	}
+	read, err := repRangeReader(call, off, n)
+	if err != nil {
+		return nil, err
+	}
+	if read == nil {
+		return nil, errRepUnsupported
+	}
+	var out bytes.Buffer
+	err = read(&out)
+	return out.Bytes(), err
+}
+
+// TestDF114ComposedGeometry: every range of a framed, nested composition (prefix bytes, nested concats, zero padding,
+// every boundary) equals the whole reconstruction; a range outside a branch never loads it; damaged, missing,
+// mis-sized, cyclic and over-budget graphs fail at planning or before writing, never with other bytes.
+func TestDF114ComposedGeometry(t *testing.T) {
+	src, root, want, mid := df114Graph()
+	env := &repEnv{Src: src, Limits: repProdLimits}
+	var whole bytes.Buffer
+	n, sum, err := env.reconstruct(root, &whole)
+	mustOK(t, err)
+	if n != int64(len(want)) || sum != sha256.Sum256(want) || !bytes.Equal(whole.Bytes(), want) {
+		t.Fatal("fixture: the whole reconstruction differs")
+	}
+	size := int64(len(want))
+	for off := int64(0); off < size; off += 7 {
+		for _, k := range []int64{1, 2, 13, 256, 1500, size} {
+			k = min(k, size-off)
+			got, err := df114Range(t, env, root, off, k)
+			if err != nil || !bytes.Equal(got, want[off:off+k]) {
+				t.Fatalf("range %d+%d: %v", off, k, err)
+			}
+		}
+	}
+	// a range inside the first stored part never touches the framed branch
+	clear(src.seen)
+	if got, err := df114Range(t, env, root, 10, 100); err != nil || !bytes.Equal(got, want[10:110]) || src.seen[mid] {
+		t.Fatalf("disjoint range: %v (loaded the framed branch: %v)", err, src.seen[mid])
+	}
+	// a range inside the prefix or the padding loads the child (geometry check) but decodes nothing of it
+	if got, err := df114Range(t, env, root, 700, 14); err != nil || !bytes.Equal(got, want[700:714]) {
+		t.Fatalf("prefix range: %v", err)
+	}
+	if got, err := df114Range(t, env, root, size-37, 37); err != nil || !bytes.Equal(got, want[size-37:]) {
+		t.Fatalf("padding range: %v", err)
+	}
+	// mis-sized frame: prefix + child + zeros must equal the member
+	bad, _ := unmarshalRep(src.objs[root], repProdLimits)
+	bad.Members[1].Frame.Zeros++ // prefix + child + zeros now exceeds the member by one
+	badID := src.putRep(bad)
+	if _, err := df114Range(t, env, badID, 690, 30); !errors.Is(err, errRepMismatch) {
+		t.Fatalf("mis-sized frame: %v", err)
+	}
+	// a cycle through a derived child fails at planning
+	cyc := &repObject{Kind: repKindConcat, Size: 4, Members: []repMember{{Role: repStored, SHA: src.put([]byte("abcd")), Size: 4}}}
+	cycID := src.putRep(cyc)
+	self := &repObject{Kind: repKindConcat, Size: 8, Members: []repMember{{Role: repStored, SHA: src.put([]byte("abcd")), Size: 4}, {Role: repDerived, Child: cycID, Size: 4}}}
+	selfID := src.putRep(self)
+	call, err := env.open(selfID)
+	mustOK(t, err)
+	call.path = append(call.path, cycID) // the child is already an ancestor
+	if _, err := concatTreeRangeReader(call, 2, 4); !errors.Is(err, errRepCycle) {
+		t.Fatalf("cycle: %v", err)
+	}
+	// the shared work budget bounds every level: a call whose budget is spent plans nothing
+	call, err = env.open(root)
+	mustOK(t, err)
+	call.work = &repDecodeWork{maxBytes: 100}
+	if _, err := concatTreeRangeReader(call, 0, size); !errors.Is(err, errRepLimit) {
+		t.Fatalf("budget: %v", err)
+	}
+	// a missing nested branch fails at planning; a damaged leaf fails before writing its bytes
+	saved := src.objs[mid]
+	delete(src.objs, mid)
+	if _, err := df114Range(t, env, root, 800, 10); !errors.Is(err, errRepMissing) {
+		t.Fatalf("missing branch: %v", err)
+	}
+	src.objs[mid] = saved
+	leaf := sha256.Sum256(want[714+1300+257 : 714+1300+257+900])
+	src.objs[leaf][3] ^= 1
+	call, err = env.open(root)
+	mustOK(t, err)
+	read, err := repRangeReader(call, 714+1300+257+10, 20)
+	mustOK(t, err)
+	var out bytes.Buffer
+	if err := read(&out); !errors.Is(err, errRepMismatch) || out.Len() != 0 {
+		t.Fatalf("damaged leaf produced %d bytes: %v", out.Len(), err)
+	}
+}
+
+// TestDF114ComposedDecline: a concat whose overlapped child has no range reader (a nested gzip built without a seek
+// index) returns no reader for ranges over that child, so the store serves them by whole reconstruction, exactly;
+// ranges over its stored members are still composed.
+func TestDF114ComposedDecline(t *testing.T) {
+	l := newAuthLab(t)
+	data := df114GemLike(t, "text.l6.gz")
+	l.put("gem", data)
+	root, _, err := l.s.repConstructAt(l.man("gem"), nil, nil, 0, false)
+	mustOK(t, err)
+	src := l.s.newRepSource(root.Descs, nil)
+	defer src.close()
+	env := &repEnv{Src: src, Limits: repProdLimits}
+	call, err := env.open(root.Rep)
+	mustOK(t, err)
+	if call.Rep.Kind != repKindConcat {
+		t.Fatalf("fixture built kind %d", call.Rep.Kind)
+	}
+	var pos, gzAt, gzLen int64 = 0, -1, 0
+	for _, m := range call.Rep.Members {
+		if m.Role == repDerived {
+			if c, err := env.loadRep(m.Child); err == nil && c.Kind == repKindGzip {
+				gzAt, gzLen = pos+int64(len(m.Frame.Prefix)), c.Size
+			}
+		}
+		pos += m.Size
+	}
+	if gzAt < 0 {
+		t.Fatal("no nested gzip child")
+	}
+	if read, err := concatTreeRangeReader(call, gzAt+gzLen/2, 4096); err != nil || read != nil {
+		t.Fatalf("a range over a child without a range reader was planned: %v", err)
+	}
+	if read, err := concatTreeRangeReader(call, 0, 100); err != nil || read == nil {
+		t.Fatalf("a range over the stored header was not planned: %v", err)
+	}
+	size := int64(len(data))
+	for _, q := range [][2]int64{{0, 100}, {size - 50, 50}} {
+		got, err := seekRead(t, l.s, root, q[0], q[1])
+		if err != nil || !bytes.Equal(got, data[q[0]:q[0]+q[1]]) {
+			t.Fatalf("range %d+%d: %v", q[0], q[1], err)
+		}
+	}
+	// over the gzip child the representation offers no reader: the caller keeps its whole path (CDC or rebuild)
+	if rd, err := l.s.repOpenRootReader(root, byteRange{gzAt + gzLen/2, gzAt + gzLen/2 + 4095}); err != nil || rd != nil {
+		t.Fatalf("a declined range opened a reader: %v", err)
+	}
+	if got := l.read("gem", byteRange{gzAt + gzLen/2, gzAt + gzLen/2 + 4095}); !bytes.Equal(got, data[gzAt+gzLen/2:gzAt+gzLen/2+4096]) {
+		t.Fatal("the store's read over the declined range differs")
+	}
+}
+
+// FuzzDF114ConcatRange: composed ranges of the gem-like gzip fixture at arbitrary offsets and lengths are exact.
+func FuzzDF114ConcatRange(f *testing.F) {
+	f.Add(uint32(0), uint32(4096))
+	f.Add(uint32(6000), uint32(70000))
+	l := newAuthLab(f)
+	data := df114GemLike(f, "text.l6.gz")
+	l.put("gem", data)
+	root, _, err := l.s.repConstructAt(l.man("gem"), nil, nil, 0, true)
+	mustOKTB(f, err)
+	f.Fuzz(func(t *testing.T, off, n uint32) {
+		size := int64(len(data))
+		o := int64(off) % size
+		k := 1 + int64(n)%min(size-o, 400000)
+		got, err := seekRead(t, l.s, root, o, k)
+		if err != nil || !bytes.Equal(got, data[o:o+k]) {
+			t.Fatalf("range %d+%d: %v", o, k, err)
+		}
+	})
+}

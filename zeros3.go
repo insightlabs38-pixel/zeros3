@@ -99187,6 +99187,7 @@ type authCtx struct {
 	// pieces it needs; spans holds them (same budget as pieces). Longer reads decode pieces whole.
 	sparse          bool
 	structuredRange bool         // native structured base seeks for small output requests
+	composedRange   bool         // DF114: a served range of at most authSpanReadMax composes a concat base's member ranges
 	win             *packWindows // sparse reads: raw pack windows around the records they missed
 	// prefetch lets bodies read the pieces a read will need on up to authPrefetchWorkers
 	// goroutines ahead of it (served reads); fly single-flights a piece being read.
@@ -99878,11 +99879,13 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) 
 		}
 		buf = append(buf, part...)
 	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate, repKindZip, repKindExe, repKindConcat:
-		// DF114: a concat base composes the ranges of the members a read overlaps (concatTreeRangeReader).
+		// DF114: a concat base composes the ranges of the members a served range of at most authSpanReadMax
+		// overlaps (concatTreeRangeReader); a whole or long read materializes it once instead (on h-jetty strong per-call
+		// member fetches allocated 1.8x more for whole reads).
 		// DF107: a ZIP base restarts inside its entries (stored or learned unit offsets), so a ranged read no longer
 		// materializes the whole archive (the decoded-object cache is off by default: every read paid it).
 		// DF109: likewise a normalized executable restores from the restart point or checkpoint before the range.
-		if (call.Rep.Kind == repKindParquet || call.Rep.Kind == repKindSST) && !b.c.structuredRange {
+		if (call.Rep.Kind == repKindParquet || call.Rep.Kind == repKindSST) && !b.c.structuredRange || call.Rep.Kind == repKindConcat && !b.c.composedRange {
 			b.noSeek = true
 			return 0, false, nil
 		}
@@ -101751,6 +101754,7 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 			ctx := s.newAuthCtx()
 			ctx.probeOnly = bg
 			ctx.structuredRange = structuredRange
+			ctx.composedRange = !whole && rng.end-rng.start+1 <= authSpanReadMax
 			src := s.newRepSource(rec.Root.Descs, nil)
 			rb := &authRepBody{c: ctx, rec: rec, depth: 1}
 			rd, err = s.repOpenEnvReader(rb.env(src, s.repCache()), src, rec.Root, rng, ctx.close)
@@ -101767,6 +101771,7 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 	ctx := s.newAuthCtx()
 	ctx.probeOnly = bg
 	ctx.structuredRange = structuredRange
+	ctx.composedRange = !whole && rng.end-rng.start+1 <= authSpanReadMax
 	ctx.prefetch = authPrefetch && s.auth.active.Add(1) <= int64(max(1, runtime.GOMAXPROCS(0)/2))
 	if authPrefetch {
 		ctx.release = func() { s.auth.active.Add(-1) }
