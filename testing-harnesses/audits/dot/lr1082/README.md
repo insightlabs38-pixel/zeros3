@@ -1,0 +1,4 @@
+# LR1082: request-count frontier for an actual six-column projection
+Enumerate all 32 contiguous partitions of the six independently measured LR1080 Vortex leaf ranges; verify each request-count minimum independently from the sorted real gaps. The common 134,752-byte footer is excluded from the leaf comparisons. From one to six leaves, minimum bytes are 4,896,372; 3,921,928; 2,957,700; 1,994,720; 1,031,740; 68,760.
+
+One vs six costs ~965,522 extra leaf bytes per HTTP request eliminated. The stylized model is ceil(requests/workers) × fixed round-trip cost + leaf bytes / shared link bandwidth, without request/body time overlap or object-store throttling. At 100 MB/s and only one worker, six requests win at 5 ms, one wins at 25 ms. Four workers instead favor four at 25 ms; eight favor six in all tested rows. These are planning sensitivity and real inspected range geometry, not latency evidence or a portable threshold.
