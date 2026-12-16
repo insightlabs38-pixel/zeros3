@@ -1,0 +1,34 @@
+=== RUN   TestMA4494AuthenticatedConcatGeometry
+=== RUN   TestMA4494AuthenticatedConcatGeometry/0
+    shape_test.go:169: MA4494 width=0 variant=update-single refs=257 wire=8881 exact_raw_packed_dual=1694494 exact_raw_current=1673085 header_source=1600472 header_calls=128
+    shape_test.go:169: MA4494 width=0 variant=update-scattered refs=257 wire=8881 exact_raw_packed_dual=3288070 exact_raw_current=1673085 header_source=1600472 header_calls=128
+    shape_test.go:169: MA4494 width=0 variant=append-tail refs=257 wire=8881 exact_raw_packed_dual=3564474 exact_raw_current=1891489 header_source=1795728 header_calls=128
+=== RUN   TestMA4494AuthenticatedConcatGeometry/1024
+    shape_test.go:169: MA4494 width=1024 variant=update-single refs=1793 wire=62641 exact_raw_packed_dual=1858726 exact_raw_current=1793949 header_source=131072 header_calls=128
+    shape_test.go:169: MA4494 width=1024 variant=update-scattered refs=1793 wire=62641 exact_raw_packed_dual=2006110 exact_raw_current=1793949 header_source=131072 header_calls=128
+    shape_test.go:169: MA4494 width=1024 variant=append-tail refs=1922 wire=67155 exact_raw_packed_dual=2278952 exact_raw_current=2023023 header_source=131072 header_calls=128
+=== RUN   TestMA4494AuthenticatedConcatGeometry/2048
+    shape_test.go:169: MA4494 width=2048 variant=update-single refs=1025 wire=35761 exact_raw_packed_dual=1773222 exact_raw_current=1733277 header_source=262144 header_calls=128
+    shape_test.go:169: MA4494 width=2048 variant=update-scattered refs=1025 wire=35761 exact_raw_packed_dual=2061918 exact_raw_current=1733277 header_source=262144 header_calls=128
+    shape_test.go:169: MA4494 width=2048 variant=append-tail refs=1026 wire=35795 exact_raw_packed_dual=2179176 exact_raw_current=1952239 header_source=262144 header_calls=128
+=== RUN   TestMA4494AuthenticatedConcatGeometry/4096
+    shape_test.go:169: MA4494 width=4096 variant=update-single refs=641 wire=22321 exact_raw_packed_dual=1729402 exact_raw_current=1702941 header_source=524288 header_calls=128
+    shape_test.go:169: MA4494 width=4096 variant=update-scattered refs=641 wire=22321 exact_raw_packed_dual=2255182 exact_raw_current=1702941 header_source=524288 header_calls=128
+    shape_test.go:169: MA4494 width=4096 variant=append-tail refs=641 wire=22321 exact_raw_packed_dual=2134266 exact_raw_current=1921825 header_source=524288 header_calls=128
+=== RUN   TestMA4494AuthenticatedConcatGeometry/8192
+    shape_test.go:169: MA4494 width=8192 variant=update-single refs=385 wire=13361 exact_raw_packed_dual=1704794 exact_raw_current=1683197 header_source=1048576 header_calls=128
+    shape_test.go:169: MA4494 width=8192 variant=update-scattered refs=385 wire=13361 exact_raw_packed_dual=2750766 exact_raw_current=1683197 header_source=1048576 header_calls=128
+    shape_test.go:169: MA4494 width=8192 variant=append-tail refs=385 wire=13361 exact_raw_packed_dual=2596378 exact_raw_current=1901601 header_source=1048576 header_calls=128
+=== RUN   TestMA4494AuthenticatedConcatGeometry/11264
+    shape_test.go:169: MA4494 width=11264 variant=update-single refs=385 wire=13361 exact_raw_packed_dual=1707866 exact_raw_current=1683197 header_source=1441792 header_calls=128
+    shape_test.go:169: MA4494 width=11264 variant=update-scattered refs=385 wire=13361 exact_raw_packed_dual=3143982 exact_raw_current=1683197 header_source=1441792 header_calls=128
+    shape_test.go:169: MA4494 width=11264 variant=append-tail refs=385 wire=13361 exact_raw_packed_dual=2227738 exact_raw_current=1901601 header_source=1441792 header_calls=128
+--- PASS: TestMA4494AuthenticatedConcatGeometry (1.14s)
+    --- PASS: TestMA4494AuthenticatedConcatGeometry/0 (0.22s)
+    --- PASS: TestMA4494AuthenticatedConcatGeometry/1024 (0.28s)
+    --- PASS: TestMA4494AuthenticatedConcatGeometry/2048 (0.15s)
+    --- PASS: TestMA4494AuthenticatedConcatGeometry/4096 (0.14s)
+    --- PASS: TestMA4494AuthenticatedConcatGeometry/8192 (0.12s)
+    --- PASS: TestMA4494AuthenticatedConcatGeometry/11264 (0.20s)
+PASS
+ok  	command-line-arguments	2.157s
