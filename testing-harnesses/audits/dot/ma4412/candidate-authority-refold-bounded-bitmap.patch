@@ -1,0 +1,135 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    77331    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    78211    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    97780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110171    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   120513    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   121745    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   123197    Verified decoded-window cache (B9)
+-//   125483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   126839    Windowed and estimated similarity deltas (extracted dcore)
+-//   129098    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   137225    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   143497    CLI dispatch, HTTP server/startup, and main
++//   110226    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118126    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119212    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   120568    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   121800    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123252    Verified decoded-window cache (B9)
++//   125538    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   126894    Windowed and estimated similarity deltas (extracted dcore)
++//   129153    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   137280    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   143552    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -102859,12 +102859,14 @@
+ 	// refold (DF117, set when a root observer is attached): every root reaching a record must see the record's
+ 	// whole closure, not only the first root to visit it, since roots differ in requested tier. Each visited
+ 	// record's own chunks and bases are kept so a later root folds the closure without re-reading it.
+-	refold  bool
+-	closure map[[32]byte]authFold
++	refold     bool
++	closure    map[[32]byte]authFold
++	refoldBits []uint64
+ }
+ 
+ // authFold is a visited record's own chunks and bases (authReachCtx.refold).
+ type authFold struct {
++	ord   int
+ 	own   []chunkRef
+ 	bases []xdBaseRef
+ }
+@@ -102884,6 +102886,53 @@
+ 	}
+ }
+ 
++// foldOrdinal visits one already checked closure without hashing twice per node.
++func (a *authReachCtx) foldOrdinal(sha [32]byte, want func([]chunkRef)) {
++	f, ok := a.closure[sha]
++	if !ok {
++		return
++	}
++	if len(f.bases) == 0 {
++		if len(f.own) > 0 {
++			want(f.own)
++		}
++		return
++	}
++	// Bound scratch independently of the number of roots.
++	words := (len(a.closure) + 63) / 64
++	if words > 128 {
++		a.fold(sha, want, map[[32]byte]bool{})
++		return
++	}
++	// Small closure tables stay on the stack.
++	var local [8]uint64
++	bits := local[:]
++	if words > len(local) {
++		if words > len(a.refoldBits) {
++			a.refoldBits = append(a.refoldBits, make([]uint64, words-len(a.refoldBits))...)
++		}
++		bits = a.refoldBits
++		clear(bits)
++	}
++	a.foldOrdinalVisit(f, want, bits)
++}
++
++func (a *authReachCtx) foldOrdinalVisit(f authFold, want func([]chunkRef), bits []uint64) {
++	i, m := f.ord>>6, uint64(1)<<uint(f.ord&63)
++	if bits[i]&m != 0 {
++		return
++	}
++	bits[i] |= m
++	for _, b := range f.bases {
++		if child, ok := a.closure[b.SHA]; ok {
++			a.foldOrdinalVisit(child, want, bits)
++		}
++	}
++	if len(f.own) > 0 {
++		want(f.own)
++	}
++}
++
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+ 	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
+ 	if s.authMay() {
+@@ -102935,7 +102984,13 @@
+ 	}
+ 	if a.visited[sha] {
+ 		if a.refold {
+-			a.fold(sha, want, map[[32]byte]bool{})
++			// A short chain's stock scratch map fits on the stack.
++			// Bound bitmap clearing to at most one KiB of marks per refold.
++			if a.depth[sha] >= 2 && len(a.closure) <= 8192 {
++				a.foldOrdinal(sha, want)
++			} else {
++				a.fold(sha, want, map[[32]byte]bool{})
++			}
+ 		}
+ 		return a.depth[sha], nil
+ 	}
+@@ -102999,7 +103054,7 @@
+ 		if a.closure == nil {
+ 			a.closure = map[[32]byte]authFold{}
+ 		}
+-		a.closure[sha] = authFold{own: own, bases: rec.Bases}
++		a.closure[sha] = authFold{ord: len(a.closure), own: own, bases: rec.Bases}
+ 	}
+ 	if len(own) > 0 {
+ 		want(own)
+@@ -116355,7 +116410,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
++const rgProducerSource = "afb2de00b71cd7fa7cf4bc16d09f30a430a8435206a612fc0712c80039a0c1a0"
+ 
+ // END rgProducerSource
+ 

@@ -7,7 +7,7 @@ i=staged.index('func (s *Store) remoteCleanSelect(')
 j=staged.index('\n}',i)+3
 o=original.index('func (s *Store) remoteCleanSelect(')
 z=original.index('\n}',o)+3
-ref.write_text('package main\nimport ("time";"os")\n'+original[o:z].replace('remoteCleanSelect(', 'ma4396RemoteCleanStock(').replace('now := time.Now()', 'now := ma4396Now').replace('os.Stat(p.path)', 'ma4396Stat(p.path)')+'\n')
+ref.write_text('package main\nimport "time"\n'+original[o:z].replace('remoteCleanSelect(', 'ma4396RemoteCleanStock(').replace('now := time.Now()', 'now := ma4396Now').replace('os.Stat(p.path)', 'ma4396Stat(p.path)')+'\n')
 clean=staged[i:j].replace('now := ma4396Now','now := time.Now()').replace('ma4396Stat(', 'os.Stat(')
 clean=clean.replace('cl := c.clean(o.size, o.live, 0)', '''// The cheapest rewrite opportunity is at saturating age. A
 		// decision true even at zero, or false even at saturation,

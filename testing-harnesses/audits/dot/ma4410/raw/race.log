@@ -1,0 +1,89 @@
+=== RUN   TestMA4410SparseOrdinal
+=== RUN   TestMA4410SparseOrdinal/8192-5
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=0 mode=0 alloc=32784 cpu_ns=2270000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=0 mode=1 alloc=32784 cpu_ns=1663000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=0 mode=2 alloc=32784 cpu_ns=1805000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=1 mode=1 alloc=32784 cpu_ns=1725000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=1 mode=2 alloc=32784 cpu_ns=1788000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=1 mode=0 alloc=32784 cpu_ns=2282000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=2 mode=2 alloc=32784 cpu_ns=1814000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=2 mode=0 alloc=32784 cpu_ns=2280000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=2 mode=1 alloc=32784 cpu_ns=1916000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=3 mode=0 alloc=32784 cpu_ns=2576000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=3 mode=1 alloc=32784 cpu_ns=1704000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=3 mode=2 alloc=32784 cpu_ns=1888000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=4 mode=1 alloc=32784 cpu_ns=1652000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=4 mode=2 alloc=32784 cpu_ns=1844000
+    shape_test.go:76: MA4410 roster=8192 visits=5 round=4 mode=0 alloc=32784 cpu_ns=2319000
+=== RUN   TestMA4410SparseOrdinal/65536-5
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=0 mode=0 alloc=32784 cpu_ns=2173000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=0 mode=1 alloc=32784 cpu_ns=1744000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=0 mode=2 alloc=32784 cpu_ns=1702000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=1 mode=1 alloc=32784 cpu_ns=1752000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=1 mode=2 alloc=32784 cpu_ns=1682000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=1 mode=0 alloc=32784 cpu_ns=2263000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=2 mode=2 alloc=32784 cpu_ns=1681000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=2 mode=0 alloc=32784 cpu_ns=2276000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=2 mode=1 alloc=32784 cpu_ns=1758000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=3 mode=0 alloc=32784 cpu_ns=2319000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=3 mode=1 alloc=32784 cpu_ns=1746000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=3 mode=2 alloc=32784 cpu_ns=1720000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=4 mode=1 alloc=32784 cpu_ns=1744000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=4 mode=2 alloc=32784 cpu_ns=1724000
+    shape_test.go:76: MA4410 roster=65536 visits=5 round=4 mode=0 alloc=32784 cpu_ns=2222000
+=== RUN   TestMA4410SparseOrdinal/262144-5
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=0 mode=0 alloc=32784 cpu_ns=2189000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=0 mode=1 alloc=32784 cpu_ns=2328000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=0 mode=2 alloc=32784 cpu_ns=1917000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=1 mode=1 alloc=32784 cpu_ns=2473000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=1 mode=2 alloc=32784 cpu_ns=1877000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=1 mode=0 alloc=32784 cpu_ns=2321000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=2 mode=2 alloc=32784 cpu_ns=2093000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=2 mode=0 alloc=32784 cpu_ns=2392000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=2 mode=1 alloc=32784 cpu_ns=2484000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=3 mode=0 alloc=32784 cpu_ns=2203000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=3 mode=1 alloc=32784 cpu_ns=2325000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=3 mode=2 alloc=32784 cpu_ns=2084000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=4 mode=1 alloc=32784 cpu_ns=2682000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=4 mode=2 alloc=32784 cpu_ns=2065000
+    shape_test.go:76: MA4410 roster=262144 visits=5 round=4 mode=0 alloc=32784 cpu_ns=2443000
+=== RUN   TestMA4410SparseOrdinal/65536-4096
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=0 mode=0 alloc=20864272 cpu_ns=83018000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=0 mode=1 alloc=528 cpu_ns=31390000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=0 mode=2 alloc=528 cpu_ns=31602000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=1 mode=1 alloc=528 cpu_ns=29876000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=1 mode=2 alloc=528 cpu_ns=29814000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=1 mode=0 alloc=20864272 cpu_ns=339845000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=2 mode=2 alloc=528 cpu_ns=30959000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=2 mode=0 alloc=20864304 cpu_ns=61381000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=2 mode=1 alloc=528 cpu_ns=29352000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=3 mode=0 alloc=20869848 cpu_ns=66537000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=3 mode=1 alloc=528 cpu_ns=33995000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=3 mode=2 alloc=528 cpu_ns=33468000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=4 mode=1 alloc=528 cpu_ns=28892000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=4 mode=2 alloc=528 cpu_ns=40160000
+    shape_test.go:76: MA4410 roster=65536 visits=4096 round=4 mode=0 alloc=20864272 cpu_ns=65751000
+=== RUN   TestMA4410SparseOrdinal/65536-65535
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=0 mode=0 alloc=41968560 cpu_ns=222851000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=0 mode=1 alloc=80 cpu_ns=141825000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=0 mode=2 alloc=80 cpu_ns=139620000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=1 mode=1 alloc=80 cpu_ns=151899000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=1 mode=2 alloc=80 cpu_ns=410146000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=1 mode=0 alloc=41968560 cpu_ns=251486000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=2 mode=2 alloc=80 cpu_ns=154207000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=2 mode=0 alloc=41968560 cpu_ns=253588000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=2 mode=1 alloc=80 cpu_ns=142748000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=3 mode=0 alloc=41968560 cpu_ns=235780000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=3 mode=1 alloc=80 cpu_ns=131704000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=3 mode=2 alloc=80 cpu_ns=152735000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=4 mode=1 alloc=80 cpu_ns=144499000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=4 mode=2 alloc=80 cpu_ns=132625000
+    shape_test.go:76: MA4410 roster=65536 visits=65535 round=4 mode=0 alloc=41968560 cpu_ns=269886000
+--- PASS: TestMA4410SparseOrdinal (11.98s)
+    --- PASS: TestMA4410SparseOrdinal/8192-5 (0.03s)
+    --- PASS: TestMA4410SparseOrdinal/65536-5 (0.07s)
+    --- PASS: TestMA4410SparseOrdinal/262144-5 (0.23s)
+    --- PASS: TestMA4410SparseOrdinal/65536-4096 (1.25s)
+    --- PASS: TestMA4410SparseOrdinal/65536-65535 (10.40s)
+PASS
+ok  	command-line-arguments	13.029s
