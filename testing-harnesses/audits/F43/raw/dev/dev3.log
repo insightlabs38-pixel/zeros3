@@ -1,0 +1,72 @@
+=== RUN   TestF43Run
+F43ROW	empty	alloc_final=45056
+F43ROW	build	framp64-allulp	synthetic	numeric-dense	cdc	versions=1	bytes=8388608	put_ms=30.9	put_cpu_ms=59.1	alloc_put=8499200	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=252.2	alloc_final=2580480	
+F43ROW	build	framp64-allulp	synthetic	numeric-dense	opt	versions=1	bytes=8388608	put_ms=26.1	put_cpu_ms=55.6	alloc_put=8499200	step_ms=348.6	step_cpu_ms=412.1	maint_cpu_ms=217.6	alloc_final=2809856	applied=0	failed=0
+F43ROW	build	framp64-allulp	synthetic	numeric-dense	opt-arch	versions=1	bytes=8388608	put_ms=27.7	put_cpu_ms=57.7	alloc_put=8499200	step_ms=140.4	step_cpu_ms=194.0	maint_cpu_ms=188.5	alloc_final=2809856	applied=0	failed=0
+F43ROW	nogain	framp64-allulp	gen	v0	blob=1196238	price=2368081
+F43ROW	build	framp64-allulp	synthetic	numeric-dense	gen	versions=1	bytes=8388608	put_ms=31.8	put_cpu_ms=58.4	alloc_put=8499200	step_ms=9157.1	step_cpu_ms=9141.9	maint_cpu_ms=211.5	alloc_final=2580480	adopted=0	published=0	nogain=1	blobs=0	baserec=0	records=0
+F43ROW	nogain	framp64-allulp	gen-hot	v0	blob=2361774	price=2368081
+F43ROW	build	framp64-allulp	synthetic	numeric-dense	gen-hot	versions=1	bytes=8388608	put_ms=27.0	put_cpu_ms=53.5	alloc_put=8499200	step_ms=546.4	step_cpu_ms=568.0	maint_cpu_ms=168.5	alloc_final=2580480	adopted=0	published=0	nogain=1	blobs=0	baserec=0	records=0
+F43ROW	nogain	framp64-allulp	gen-decl	v0	blob=1196238	price=2368081
+F43ROW	build	framp64-allulp	synthetic	numeric-dense	gen-decl	versions=1	bytes=8388608	put_ms=28.9	put_cpu_ms=55.3	alloc_put=8499200	step_ms=8292.0	step_cpu_ms=8312.0	maint_cpu_ms=151.6	alloc_final=2580480	adopted=0	published=0	nogain=1	blobs=0	baserec=0	records=0
+F43ROW	nogain	framp64-allulp	gen+opt	v0	blob=1196238	price=2368081
+F43ROW	build	framp64-allulp	synthetic	numeric-dense	gen+opt	versions=1	bytes=8388608	put_ms=27.3	put_cpu_ms=52.4	alloc_put=8499200	step_ms=8109.0	step_cpu_ms=8135.1	maint_cpu_ms=162.6	alloc_final=2809856	adopted=0	published=0	nogain=1	blobs=0	baserec=0	records=0	applied=0	failed=0
+F43ROW	read	framp64-allulp	cdc	rep=0	whole_all_ms=20.86	whole_all_cpu_ms=41.06	MBps=402	first_range_us=163	r4k_mean_us=196.1	r4k_cpu_mean_us=196.8
+F43ROW	read	framp64-allulp	cdc#AA	rep=0	whole_all_ms=11.42	whole_all_cpu_ms=22.76	MBps=734	first_range_us=129	r4k_mean_us=175.9	r4k_cpu_mean_us=176.4
+F43ROW	read	framp64-allulp	opt	rep=0	whole_all_ms=15.78	whole_all_cpu_ms=27.52	MBps=532	first_range_us=128	r4k_mean_us=191.8	r4k_cpu_mean_us=179.8
+F43ROW	read	framp64-allulp	opt-arch	rep=0	whole_all_ms=13.08	whole_all_cpu_ms=23.14	MBps=641	first_range_us=128	r4k_mean_us=189.4	r4k_cpu_mean_us=236.6
+F43ROW	read	framp64-allulp	gen	rep=0	whole_all_ms=12.15	whole_all_cpu_ms=23.27	MBps=690	first_range_us=126	r4k_mean_us=176.7	r4k_cpu_mean_us=177.4
+F43ROW	read	framp64-allulp	gen-hot	rep=0	whole_all_ms=17.05	whole_all_cpu_ms=39.30	MBps=492	first_range_us=211	r4k_mean_us=177.3	r4k_cpu_mean_us=279.6
+F43ROW	read	framp64-allulp	gen-decl	rep=0	whole_all_ms=15.02	whole_all_cpu_ms=26.31	MBps=559	first_range_us=140	r4k_mean_us=174.3	r4k_cpu_mean_us=174.9
+F43ROW	read	framp64-allulp	gen+opt	rep=0	whole_all_ms=14.04	whole_all_cpu_ms=25.93	MBps=597	first_range_us=138	r4k_mean_us=203.8	r4k_cpu_mean_us=201.0
+F43ROW	read	framp64-allulp	cdc	rep=1	whole_all_ms=17.58	whole_all_cpu_ms=28.70	MBps=477	first_range_us=133	r4k_mean_us=219.4	r4k_cpu_mean_us=182.5
+F43ROW	read	framp64-allulp	cdc#AA	rep=1	whole_all_ms=18.54	whole_all_cpu_ms=37.24	MBps=452	first_range_us=248	r4k_mean_us=250.2	r4k_cpu_mean_us=428.4
+F43ROW	read	framp64-allulp	opt	rep=1	whole_all_ms=14.83	whole_all_cpu_ms=25.69	MBps=566	first_range_us=138	r4k_mean_us=185.6	r4k_cpu_mean_us=186.2
+F43ROW	read	framp64-allulp	opt-arch	rep=1	whole_all_ms=13.80	whole_all_cpu_ms=28.93	MBps=608	first_range_us=133	r4k_mean_us=185.2	r4k_cpu_mean_us=196.0
+F43ROW	read	framp64-allulp	gen	rep=1	whole_all_ms=12.69	whole_all_cpu_ms=24.80	MBps=661	first_range_us=127	r4k_mean_us=171.4	r4k_cpu_mean_us=171.8
+F43ROW	read	framp64-allulp	gen-hot	rep=1	whole_all_ms=11.03	whole_all_cpu_ms=22.71	MBps=760	first_range_us=120	r4k_mean_us=210.0	r4k_cpu_mean_us=210.6
+F43ROW	read	framp64-allulp	gen-decl	rep=1	whole_all_ms=16.05	whole_all_cpu_ms=28.33	MBps=523	first_range_us=169	r4k_mean_us=186.4	r4k_cpu_mean_us=202.1
+F43ROW	read	framp64-allulp	gen+opt	rep=1	whole_all_ms=14.86	whole_all_cpu_ms=23.68	MBps=565	first_range_us=119	r4k_mean_us=181.1	r4k_cpu_mean_us=180.5
+F43ROW	verify	framp64-allulp	cdc	deep_ok	cpu_ms=56.8
+F43ROW	verify	framp64-allulp	opt	deep_ok	cpu_ms=60.2
+F43ROW	verify	framp64-allulp	opt-arch	deep_ok	cpu_ms=64.1
+F43ROW	verify	framp64-allulp	gen	deep_ok	cpu_ms=87.6
+F43ROW	verify	framp64-allulp	gen-hot	deep_ok	cpu_ms=70.8
+F43ROW	verify	framp64-allulp	gen-decl	deep_ok	cpu_ms=71.3
+F43ROW	verify	framp64-allulp	gen+opt	deep_ok	cpu_ms=63.6
+F43ROW	build	mt-sparse1000	synthetic	sparse-forward-only	cdc	versions=1	bytes=8388608	put_ms=25.1	put_cpu_ms=52.3	alloc_put=8499200	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=6.3	alloc_final=8499200	
+F43ROW	build	mt-sparse1000	synthetic	sparse-forward-only	opt	versions=1	bytes=8388608	put_ms=39.9	put_cpu_ms=63.0	alloc_put=8499200	step_ms=66.5	step_cpu_ms=105.1	maint_cpu_ms=4.1	alloc_final=8732672	applied=0	failed=0
+F43ROW	build	mt-sparse1000	synthetic	sparse-forward-only	opt-arch	versions=1	bytes=8388608	put_ms=25.4	put_cpu_ms=55.5	alloc_put=8499200	step_ms=103.7	step_cpu_ms=147.5	maint_cpu_ms=8.4	alloc_final=8732672	applied=0	failed=0
+F43ROW	genver	mt-sparse1000	gen	v0	blob=9298	price=8388608	ops=1995	copies=998	lit=1016	newbases=1	baserec=233	record=155	gen_ms=36.7	match_ms=99.5	enc_ms=5.6	prove_ms=39.6	read_ms=29.6
+F43ROW	build	mt-sparse1000	synthetic	sparse-forward-only	gen	versions=1	bytes=8388608	put_ms=42.0	put_cpu_ms=73.3	alloc_put=8499200	step_ms=231.8	step_cpu_ms=248.3	maint_cpu_ms=5.7	alloc_final=155648	adopted=0	published=1	nogain=0	blobs=9298	baserec=233	records=155
+F43ROW	genver	mt-sparse1000	gen-hot	v0	blob=10890	price=8388608	ops=1995	copies=998	lit=1016	newbases=1	baserec=233	record=155	gen_ms=31.1	match_ms=94.5	enc_ms=1.9	prove_ms=36.9	read_ms=23.5
+F43ROW	build	mt-sparse1000	synthetic	sparse-forward-only	gen-hot	versions=1	bytes=8388608	put_ms=28.9	put_cpu_ms=57.5	alloc_put=8499200	step_ms=227.0	step_cpu_ms=225.6	maint_cpu_ms=7.5	alloc_final=155648	adopted=0	published=1	nogain=0	blobs=10890	baserec=233	records=155
+F43ROW	genver	mt-sparse1000	gen-decl	v0	blob=9298	price=8388608	ops=1995	copies=998	lit=1016	newbases=1	baserec=233	record=155	gen_ms=31.0	match_ms=6.1	enc_ms=7.1	prove_ms=39.8	read_ms=20.5
+F43ROW	build	mt-sparse1000	synthetic	sparse-forward-only	gen-decl	versions=1	bytes=8388608	put_ms=37.3	put_cpu_ms=60.5	alloc_put=8499200	step_ms=156.6	step_cpu_ms=154.0	maint_cpu_ms=7.9	alloc_final=155648	adopted=0	published=1	nogain=0	blobs=9298	baserec=233	records=155
+F43ROW	genver	mt-sparse1000	gen+opt	v0	blob=9298	price=8388608	ops=1995	copies=998	lit=1016	newbases=1	baserec=233	record=155	gen_ms=33.0	match_ms=77.2	enc_ms=5.8	prove_ms=37.8	read_ms=21.5
+F43ROW	build	mt-sparse1000	synthetic	sparse-forward-only	gen+opt	versions=1	bytes=8388608	put_ms=26.4	put_cpu_ms=56.5	alloc_put=8499200	step_ms=914.3	step_cpu_ms=943.2	maint_cpu_ms=9.0	alloc_final=393216	adopted=0	published=1	nogain=0	blobs=9298	baserec=233	records=155	applied=0	failed=0
+F43ROW	read	mt-sparse1000	cdc	rep=0	whole_all_ms=8.47	whole_all_cpu_ms=18.53	MBps=990	first_range_us=211	r4k_mean_us=96.3	r4k_cpu_mean_us=97.1
+F43ROW	read	mt-sparse1000	cdc#AA	rep=0	whole_all_ms=6.93	whole_all_cpu_ms=15.53	MBps=1210	first_range_us=267	r4k_mean_us=210.9	r4k_cpu_mean_us=217.5
+F43ROW	read	mt-sparse1000	opt	rep=0	whole_all_ms=6.90	whole_all_cpu_ms=14.75	MBps=1215	first_range_us=177	r4k_mean_us=119.7	r4k_cpu_mean_us=103.2
+F43ROW	read	mt-sparse1000	opt-arch	rep=0	whole_all_ms=7.12	whole_all_cpu_ms=15.07	MBps=1178	first_range_us=237	r4k_mean_us=125.6	r4k_cpu_mean_us=126.2
+F43ROW	read	mt-sparse1000	gen	rep=0	whole_all_ms=655.49	whole_all_cpu_ms=646.87	MBps=13	first_range_us=11787	r4k_mean_us=5631.7	r4k_cpu_mean_us=7020.0
+F43ROW	read	mt-sparse1000	gen-hot	rep=0	whole_all_ms=806.37	whole_all_cpu_ms=809.91	MBps=10	first_range_us=12101	r4k_mean_us=5370.9	r4k_cpu_mean_us=5264.1
+F43ROW	read	mt-sparse1000	gen-decl	rep=0	whole_all_ms=820.84	whole_all_cpu_ms=827.50	MBps=10	first_range_us=16373	r4k_mean_us=7132.7	r4k_cpu_mean_us=7188.9
+F43ROW	read	mt-sparse1000	gen+opt	rep=0	whole_all_ms=548.71	whole_all_cpu_ms=565.29	MBps=15	first_range_us=11156	r4k_mean_us=4849.5	r4k_cpu_mean_us=4881.2
+F43ROW	read	mt-sparse1000	cdc	rep=1	whole_all_ms=8.49	whole_all_cpu_ms=18.84	MBps=988	first_range_us=213	r4k_mean_us=106.0	r4k_cpu_mean_us=106.5
+F43ROW	read	mt-sparse1000	cdc#AA	rep=1	whole_all_ms=7.83	whole_all_cpu_ms=17.69	MBps=1071	first_range_us=169	r4k_mean_us=84.5	r4k_cpu_mean_us=84.8
+F43ROW	read	mt-sparse1000	opt	rep=1	whole_all_ms=6.43	whole_all_cpu_ms=12.55	MBps=1304	first_range_us=201	r4k_mean_us=106.2	r4k_cpu_mean_us=107.0
+F43ROW	read	mt-sparse1000	opt-arch	rep=1	whole_all_ms=7.59	whole_all_cpu_ms=13.98	MBps=1105	first_range_us=169	r4k_mean_us=86.9	r4k_cpu_mean_us=91.4
+F43ROW	read	mt-sparse1000	gen	rep=1	whole_all_ms=579.86	whole_all_cpu_ms=585.68	MBps=14	first_range_us=11208	r4k_mean_us=5055.7	r4k_cpu_mean_us=5004.0
+F43ROW	read	mt-sparse1000	gen-hot	rep=1	whole_all_ms=674.68	whole_all_cpu_ms=685.60	MBps=12	first_range_us=11895	r4k_mean_us=5494.7	r4k_cpu_mean_us=5503.5
+F43ROW	read	mt-sparse1000	gen-decl	rep=1	whole_all_ms=614.17	whole_all_cpu_ms=608.35	MBps=14	first_range_us=11180	r4k_mean_us=5001.1	r4k_cpu_mean_us=5035.5
+F43ROW	read	mt-sparse1000	gen+opt	rep=1	whole_all_ms=603.98	whole_all_cpu_ms=593.36	MBps=14	first_range_us=11234	r4k_mean_us=5674.3	r4k_cpu_mean_us=5531.6
+F43ROW	verify	mt-sparse1000	cdc	deep_ok	cpu_ms=48.8
+F43ROW	verify	mt-sparse1000	opt	deep_ok	cpu_ms=46.4
+F43ROW	verify	mt-sparse1000	opt-arch	deep_ok	cpu_ms=51.8
+F43ROW	verify	mt-sparse1000	gen	deep_ok	cpu_ms=92.4
+F43ROW	verify	mt-sparse1000	gen-hot	deep_ok	cpu_ms=141.5
+F43ROW	verify	mt-sparse1000	gen-decl	deep_ok	cpu_ms=91.8
+F43ROW	verify	mt-sparse1000	gen+opt	deep_ok	cpu_ms=77.8
+--- PASS: TestF43Run (37.39s)
+PASS

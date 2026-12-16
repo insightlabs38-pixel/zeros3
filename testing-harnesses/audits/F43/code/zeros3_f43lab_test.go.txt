@@ -1,0 +1,816 @@
+//go:build f43lab && f42lab
+
+package main
+
+// F43 lab harness: generated virtual bases composed with XD residuals (labGenResid). Built only with
+// -tags f43lab in a disposable worktree on the F42 seam. Every workload in F43_CORPUS/manifest.json (written by
+// code/corpus.py, independently of the engine) is stored once per arm, each version under its own key:
+//   cdc       PUT only
+//   opt       PUT, AuthorityOptimize (serve policy, profile mixed): ordinary version-to-version deltas
+//   opt-arch  same, profile archive
+//   gen       PUT, labGenResid per version over the producer's recipes, engine matcher, cold/archive framing
+//   gen-hot   same, tier hot (no LZRC frames)
+//   gen-decl  same as gen, producer-declared extents instead of the matcher
+//   gen+opt   gen, then AuthorityOptimize (mixed) over what remains
+// then 4 online maintenance passes and offline compaction. Stores are reopened and read (every version whole,
+// last version by ranges) byte-exact against the producer's files, interleaved with an A/A cdc store, and
+// verify -deep'ed. Rows: F43ROW. Control and authentic workloads (no recipe) run only cdc/opt/opt-arch.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+type f43Ver struct {
+	File     string      `json:"file"`
+	Size     int64       `json:"size"`
+	SHA      string      `json:"sha256"`
+	Declared []GenExtent `json:"declared"`
+}
+
+type f43Work struct {
+	ID       string     `json:"id"`
+	Split    string     `json:"split"`
+	Family   string     `json:"family"`
+	Prov     string     `json:"provenance"`
+	Recipes  []zgRecipe `json:"recipes"`
+	Versions []f43Ver   `json:"versions"`
+	Control  bool       `json:"control"`
+}
+
+func f43Load(t *testing.T, dir string) []f43Work {
+	b, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
+	mustOK(t, err)
+	var w []f43Work
+	mustOK(t, json.Unmarshal(b, &w))
+	return w
+}
+
+func f43Arms(w f43Work) []string {
+	if w.Control || len(w.Recipes) == 0 {
+		return []string{"cdc", "opt", "opt-arch"}
+	}
+	arms := []string{"cdc", "opt", "opt-arch", "gen", "gen-hot", "gen-decl", "gen+opt"}
+	if s := os.Getenv("F43_ARMS"); s != "" {
+		arms = strings.Split(s, ",")
+	}
+	return arms
+}
+
+// f43Step applies an arm's step to a store holding all versions. Returns a description for the row.
+func f43Step(t *testing.T, ctx context.Context, s *Store, w f43Work, arm string, bodies [][]byte) string {
+	opt := func(profile string) string {
+		pol := defaultServeOptimizePolicy()
+		pol.Profile = profile
+		rep, err := s.AuthorityOptimize(ctx, pol)
+		mustOK(t, err)
+		return fmt.Sprintf("applied=%d\tfailed=%d", rep.Applied, rep.Failed)
+	}
+	switch arm {
+	case "cdc":
+		return ""
+	case "opt":
+		return opt("mixed")
+	case "opt-arch":
+		return opt("archive")
+	}
+	var bases []*zgRecipe
+	for i := range w.Recipes {
+		bases = append(bases, &w.Recipes[i])
+	}
+	var tot GenResidResult
+	adopted, published, nogain := 0, 0, 0
+	for vi, v := range w.Versions {
+		key := fmt.Sprintf("v%d", vi)
+		// a version that is exactly one recipe's stream is adopted whole (F42 path)
+		if len(bases) >= 1 {
+			done := false
+			for _, r := range bases {
+				if r.Size == v.Size && bytes.Equal(f42Gen(r, 0, r.Size), bodies[vi]) {
+					_, err := s.labGenAdopt(ctx, "b", key, r)
+					mustOK(t, err)
+					adopted++
+					done = true
+					break
+				}
+			}
+			if done {
+				continue
+			}
+		}
+		sp := GenResidSpec{Bases: bases, Tier: ""}
+		if arm == "gen-hot" {
+			sp.Tier = "hot"
+		}
+		if arm == "gen-decl" {
+			sp.Declared = v.Declared
+			if sp.Declared == nil {
+				sp.Declared = []GenExtent{}
+			}
+		}
+		if os.Getenv("F43_NOADMIT") != "" {
+			sp.AdmitSaving = -1
+		}
+		r, err := s.labGenResid(ctx, "b", key, sp)
+		if errors.Is(err, errGenResidNoGain) {
+			nogain++
+			fmt.Printf("F43ROW\tnogain\t%s\t%s\t%s\tblob=%d\tprice=%d\n", w.ID, arm, key, r.BlobBytes, r.Price)
+			continue
+		}
+		mustOK(t, err)
+		published++
+		fmt.Printf("F43ROW\tgenver\t%s\t%s\t%s\tblob=%d\tprice=%d\tops=%d\tcopies=%d\tlit=%d\tnewbases=%d\tbaserec=%d\trecord=%d\tgen_ms=%.1f\tmatch_ms=%.1f\tenc_ms=%.1f\tprove_ms=%.1f\tread_ms=%.1f\n",
+			w.ID, arm, key, r.BlobBytes, r.Price, r.Ops, r.Copies, r.LitBytes, r.NewBases, r.BaseRecBytes, r.RecordBytes,
+			f42ms(r.GenCPU), f42ms(r.MatchCPU), f42ms(r.EncodeCPU), f42ms(r.ProveCPU), f42ms(r.ReadCPU))
+		tot.BlobBytes += r.BlobBytes
+		tot.BaseRecBytes += r.BaseRecBytes
+		tot.RecordBytes += r.RecordBytes
+	}
+	extra := ""
+	if arm == "gen+opt" {
+		extra = "\t" + opt("mixed")
+	}
+	return fmt.Sprintf("adopted=%d\tpublished=%d\tnogain=%d\tblobs=%d\tbaserec=%d\trecords=%d%s", adopted, published, nogain,
+		tot.BlobBytes, tot.BaseRecBytes, tot.RecordBytes, extra)
+}
+
+func TestF43Run(t *testing.T) {
+	corpus, out := os.Getenv("F43_CORPUS"), os.Getenv("F43_OUT")
+	if corpus == "" || out == "" {
+		t.Skip("set F43_CORPUS and F43_OUT")
+	}
+	reps, _ := strconv.Atoi(os.Getenv("F43_REPS"))
+	reps = max(reps, 1)
+	only := os.Getenv("F43_ONLY")
+	ctx := context.Background()
+	{ // empty-store floor: bucket only, same maintenance and compaction
+		dir := filepath.Join(out, "empty")
+		os.RemoveAll(dir)
+		s, err := openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		for range 4 {
+			_, err := s.maintainOnline(ctx, defaultMaintOptions())
+			mustOK(t, err)
+		}
+		mustOK(t, s.Close())
+		_, err = compactStore(dir, defaultCompactOptions())
+		mustOK(t, err)
+		fmt.Printf("F43ROW\tempty\talloc_final=%d\n", f42Alloc(dir))
+	}
+	for _, w := range f43Load(t, corpus) {
+		if only != "" && !slices.Contains(strings.Split(only, ","), w.ID) {
+			continue
+		}
+		var bodies [][]byte
+		var total int64
+		for _, v := range w.Versions {
+			b, err := os.ReadFile(filepath.Join(corpus, w.ID, filepath.Base(v.File)))
+			mustOK(t, err)
+			h := sha256.Sum256(b)
+			if hex.EncodeToString(h[:]) != v.SHA {
+				t.Fatalf("%s: %s digest mismatch", w.ID, v.File)
+			}
+			bodies = append(bodies, b)
+			total += int64(len(b))
+		}
+		arms := f43Arms(w)
+		stores := map[string]string{}
+		for _, arm := range arms {
+			dir := filepath.Join(out, w.ID+"."+arm)
+			os.RemoveAll(dir)
+			stores[arm] = dir
+			s, err := openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+			mustOK(t, s.CreateBucket("b"))
+			c0, w0 := f42CPU(), time.Now()
+			for vi, b := range bodies {
+				_, err = s.PutObject("b", fmt.Sprintf("v%d", vi), b, "application/octet-stream", nil)
+				mustOK(t, err)
+			}
+			putCPU, putWall := f42CPU()-c0, time.Since(w0)
+			mustOK(t, s.Close())
+			allocPut := f42Alloc(dir)
+			s, err = openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+			c0, w0 = f42CPU(), time.Now()
+			extra := f43Step(t, ctx, s, w, arm, bodies)
+			stepCPU, stepWall := f42CPU()-c0, time.Since(w0)
+			c0 = f42CPU()
+			for range 4 {
+				_, err := s.maintainOnline(ctx, defaultMaintOptions())
+				mustOK(t, err)
+			}
+			mustOK(t, s.Close())
+			_, err = compactStore(dir, defaultCompactOptions())
+			mustOK(t, err)
+			maintCPU := f42CPU() - c0
+			fmt.Printf("F43ROW\tbuild\t%s\t%s\t%s\t%s\tversions=%d\tbytes=%d\tput_ms=%.1f\tput_cpu_ms=%.1f\talloc_put=%d\tstep_ms=%.1f\tstep_cpu_ms=%.1f\tmaint_cpu_ms=%.1f\talloc_final=%d\t%s\n",
+				w.ID, w.Prov, w.Family, arm, len(bodies), total, f42ms(putWall), f42ms(putCPU), allocPut, f42ms(stepWall), f42ms(stepCPU), f42ms(maintCPU), f42Alloc(dir), extra)
+		}
+		order := append([]string{"cdc", "cdc#AA"}, arms[1:]...)
+		last := len(bodies) - 1
+		rs := f42Ranges(int64(len(bodies[last])))
+		for rep := 0; rep < reps; rep++ {
+			for _, a := range order {
+				arm := strings.TrimSuffix(a, "#AA")
+				s, err := openStoreWith(stores[arm], true, true, false)
+				mustOK(t, err)
+				var wWall, wCPU time.Duration
+				for vi := range bodies {
+					_, man, err := s.HeadObject("b", fmt.Sprintf("v%d", vi))
+					mustOK(t, err)
+					c0, w0 := f42CPU(), time.Now()
+					got, err := f42Read(s, man, 0, int64(len(bodies[vi]))-1)
+					mustOK(t, err)
+					wWall += time.Since(w0)
+					wCPU += f42CPU() - c0
+					if !bytes.Equal(got, bodies[vi]) {
+						t.Fatalf("%s %s v%d: whole read differs", w.ID, arm, vi)
+					}
+				}
+				_, man, err := s.HeadObject("b", fmt.Sprintf("v%d", last))
+				mustOK(t, err)
+				var r4Wall, r4CPU, firstWall time.Duration
+				n4 := 0
+				for i, r := range rs {
+					c0, w0 := f42CPU(), time.Now()
+					g, err := f42Read(s, man, r[0], r[1])
+					mustOK(t, err)
+					if i == 0 {
+						firstWall = time.Since(w0)
+					}
+					if r[1]-r[0] == 4095 {
+						r4Wall += time.Since(w0)
+						r4CPU += f42CPU() - c0
+						n4++
+					}
+					if !bytes.Equal(g, bodies[last][r[0]:r[1]+1]) {
+						t.Fatalf("%s %s: range [%d,%d] differs", w.ID, arm, r[0], r[1])
+					}
+				}
+				mustOK(t, s.Close())
+				fmt.Printf("F43ROW\tread\t%s\t%s\trep=%d\twhole_all_ms=%.2f\twhole_all_cpu_ms=%.2f\tMBps=%.0f\tfirst_range_us=%.0f\tr4k_mean_us=%.1f\tr4k_cpu_mean_us=%.1f\n",
+					w.ID, a, rep, f42ms(wWall), f42ms(wCPU), float64(total)/1e6/wWall.Seconds(), f42us(firstWall), f42us(r4Wall)/float64(max(n4, 1)), f42us(r4CPU)/float64(max(n4, 1)))
+			}
+		}
+		for _, arm := range arms {
+			s, err := OpenStore(stores[arm])
+			mustOK(t, err)
+			c0 := f42CPU()
+			v, err := s.Verify(true)
+			mustOK(t, err)
+			if !v.OK() {
+				t.Fatalf("%s %s: verify -deep: %+v", w.ID, arm, v.Issues)
+			}
+			fmt.Printf("F43ROW\tverify\t%s\t%s\tdeep_ok\tcpu_ms=%.1f\n", w.ID, arm, f42ms(f42CPU()-c0))
+			mustOK(t, s.Close())
+		}
+		if os.Getenv("F43_KEEP") == "" {
+			for _, arm := range arms {
+				os.RemoveAll(stores[arm])
+			}
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Part C: direct creation from a descriptor vs upload + declared recipe.
+
+func f43Work1(t *testing.T, corpus, id string) (f43Work, [][]byte) {
+	for _, w := range f43Load(t, corpus) {
+		if w.ID == id {
+			var bodies [][]byte
+			for _, v := range w.Versions {
+				b, err := os.ReadFile(filepath.Join(corpus, w.ID, filepath.Base(v.File)))
+				mustOK(t, err)
+				bodies = append(bodies, b)
+			}
+			return w, bodies
+		}
+	}
+	t.Fatalf("no workload %s", id)
+	return f43Work{}, nil
+}
+
+// f43Desc derives a creation descriptor from the producer's declared extents: generated pieces, literal gaps
+// (bytes from the version) and patches (runs where the version differs inside a generated piece).
+func f43Desc(w f43Work, vi int, body []byte) GenCreateSpec {
+	var bases []*zgRecipe
+	var gens [][]byte
+	for i := range w.Recipes {
+		bases = append(bases, &w.Recipes[i])
+		gens = append(gens, f42Gen(&w.Recipes[i], 0, w.Recipes[i].Size))
+	}
+	sp := GenCreateSpec{Bases: bases, Size: int64(len(body)), SHA256: sha256.Sum256(body)}
+	at := int64(0)
+	lit := func(a, b int64) {
+		if b > a {
+			sp.Pieces = append(sp.Pieces, GenPiece{Base: -1, Lit: body[a:b]})
+		}
+	}
+	for _, e := range w.Versions[vi].Declared {
+		lit(at, e.TPos)
+		sp.Pieces = append(sp.Pieces, GenPiece{Base: e.Base, Off: e.Off, N: e.N})
+		g := gens[e.Base][e.Off : e.Off+e.N]
+		t := body[e.TPos : e.TPos+e.N]
+		for i := 0; i < len(t); {
+			if t[i] == g[i] {
+				i++
+				continue
+			}
+			j := i
+			for j < len(t) && (t[j] != g[j] || (j+1 < len(t) && t[j+1] != g[j+1])) { // join runs split by one equal byte
+				j++
+			}
+			sp.Patches = append(sp.Patches, GenPatch{Pos: e.TPos + int64(i), Data: t[i:j]})
+			i = j
+		}
+		at = e.TPos + e.N
+	}
+	lit(at, int64(len(body)))
+	return sp
+}
+
+func f43Fresh(t *testing.T, dir string) *Store {
+	os.RemoveAll(dir)
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	return s
+}
+
+func f43Settle(t *testing.T, ctx context.Context, s *Store, dir string) int64 {
+	for range 4 {
+		_, err := s.maintainOnline(ctx, defaultMaintOptions())
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
+	_, err := compactStore(dir, defaultCompactOptions())
+	mustOK(t, err)
+	return f42Alloc(dir)
+}
+
+func f43ReadAll(t *testing.T, dir string, keys []string, bodies [][]byte) {
+	s, err := openStoreWith(dir, true, true, false)
+	mustOK(t, err)
+	defer s.Close()
+	for i, k := range keys {
+		_, man, err := s.HeadObject("b", k)
+		mustOK(t, err)
+		got, err := f42Read(s, man, 0, int64(len(bodies[i]))-1)
+		mustOK(t, err)
+		if !bytes.Equal(got, bodies[i]) {
+			t.Fatalf("%s %s: read differs", dir, k)
+		}
+	}
+}
+
+func f43Verify(t *testing.T, dir string) {
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("%s: verify -deep: %+v", dir, v.Issues)
+	}
+}
+
+func TestF43Create(t *testing.T) {
+	corpus, out := os.Getenv("F43_CORPUS"), os.Getenv("F43_OUT")
+	if corpus == "" || out == "" {
+		t.Skip("set F43_CORPUS and F43_OUT")
+	}
+	ctx := context.Background()
+	ids := strings.Split(f43Or(os.Getenv("F43_CREATE"), "pcg-sparse1000,pcg-sparse100000,pcg-indel50,pcg-authentic20,multi-stream,framp64-vals1000"), ",")
+	for _, id := range ids {
+		w, bodies := f43Work1(t, corpus, id)
+		body := bodies[len(bodies)-1]
+		vi := len(bodies) - 1
+		sp := f43Desc(w, vi, body)
+		// arm 1: upload + declared recipe (all bytes sent, chunked, compared, then reclaimed)
+		dirU := filepath.Join(out, "create-"+id+".upload")
+		s := f43Fresh(t, dirU)
+		a0 := f42Alloc(dirU)
+		c0, w0 := f42CPU(), time.Now()
+		_, err := s.PutObject("b", "k", body, "application/octet-stream", nil)
+		mustOK(t, err)
+		var ext []GenExtent
+		if w.Versions[vi].Declared != nil {
+			ext = w.Versions[vi].Declared
+		}
+		r, err := s.labGenResid(ctx, "b", "k", GenResidSpec{Bases: sp.Bases, Declared: ext, AdmitSaving: -1})
+		mustOK(t, err)
+		upCPU, upWall := f42CPU()-c0, time.Since(w0)
+		mustOK(t, s.Close())
+		peakU := f42Alloc(dirU) - a0
+		s, err = openStoreWith(dirU, true, true, true)
+		mustOK(t, err)
+		finU := f43Settle(t, ctx, s, dirU)
+		f43ReadAll(t, dirU, []string{"k"}, [][]byte{body})
+		f43Verify(t, dirU)
+		fmt.Printf("F43ROW\tcreate\t%s\tupload\tsent=%d\tcpu_ms=%.1f\twall_ms=%.1f\tpeak_alloc=%d\talloc_final=%d\tblob=%d\n",
+			id, len(body), f42ms(upCPU), f42ms(upWall), peakU, finU, r.BlobBytes)
+		// arm 2: direct creation from the descriptor (no object bytes sent or chunk-written)
+		dirD := filepath.Join(out, "create-"+id+".direct")
+		s = f43Fresh(t, dirD)
+		a0 = f42Alloc(dirD)
+		c0, w0 = f42CPU(), time.Now()
+		cr, err := s.labGenCreate(ctx, "b", "k", sp)
+		mustOK(t, err)
+		dCPU, dWall := f42CPU()-c0, time.Since(w0)
+		mustOK(t, s.Close())
+		peakD := f42Alloc(dirD) - a0
+		f43ReadAll(t, dirD, []string{"k"}, [][]byte{body})
+		s, err = openStoreWith(dirD, true, true, true)
+		mustOK(t, err)
+		finD := f43Settle(t, ctx, s, dirD)
+		f43ReadAll(t, dirD, []string{"k"}, [][]byte{body})
+		f43Verify(t, dirD)
+		fmt.Printf("F43ROW\tcreate\t%s\tdirect\tsent=%d\tpatches=%d\tpieces=%d\tcpu_ms=%.1f\twall_ms=%.1f\tpeak_alloc=%d\talloc_final=%d\tblob=%d\tcas_written=%d\tchunks=%d\tassemble_ms=%.1f\tchunk_ms=%.1f\tencode_ms=%.1f\tprove_ms=%.1f\tcommit_ms=%.1f\n",
+			id, cr.DescBytes, len(sp.Patches), len(sp.Pieces), f42ms(dCPU), f42ms(dWall), peakD, finD, cr.BlobBytes, cr.WrittenCAS, cr.Chunks,
+			f42ms(cr.AssembleCPU), f42ms(cr.ChunkCPU), f42ms(cr.EncodeCPU+cr.MatchCPU), f42ms(cr.ProveCPU), f42ms(cr.CommitCPU))
+	}
+	// refusals on a fresh store: each must return an error and leave no visible object and nothing after settle
+	w, bodies := f43Work1(t, corpus, "pcg-sparse1000")
+	body := bodies[0]
+	good := f43Desc(w, 0, body)
+	dir := filepath.Join(out, "create-refusals")
+	s := f43Fresh(t, dir)
+	floor := f43Settle(t, ctx, s, dir)
+	cases := map[string]func(GenCreateSpec) GenCreateSpec{
+		"wrong-digest": func(sp GenCreateSpec) GenCreateSpec { sp.SHA256[0] ^= 1; return sp },
+		"wrong-recipe": func(sp GenCreateSpec) GenCreateSpec {
+			r := *sp.Bases[0]
+			r.Lo ^= 1
+			sp.Bases = []*zgRecipe{&r}
+			return sp
+		},
+		"size-mismatch": func(sp GenCreateSpec) GenCreateSpec { sp.Size--; return sp },
+		"piece-past-base": func(sp GenCreateSpec) GenCreateSpec {
+			sp.Pieces = slices.Clone(sp.Pieces)
+			sp.Pieces[0].Off = 1
+			return sp
+		},
+		"patch-unsorted": func(sp GenCreateSpec) GenCreateSpec {
+			sp.Patches = slices.Clone(sp.Patches)
+			sp.Patches[0], sp.Patches[1] = sp.Patches[1], sp.Patches[0]
+			return sp
+		},
+		"patch-out-of-range": func(sp GenCreateSpec) GenCreateSpec {
+			sp.Patches = append(slices.Clone(sp.Patches), GenPatch{Pos: sp.Size - 1, Data: []byte{1, 2}})
+			return sp
+		},
+		"base-index": func(sp GenCreateSpec) GenCreateSpec {
+			sp.Pieces = slices.Clone(sp.Pieces)
+			sp.Pieces[0].Base = 3
+			return sp
+		},
+		"too-large": func(sp GenCreateSpec) GenCreateSpec { sp.Size = authWindowMin + 1; return sp },
+	}
+	for _, name := range slices.Sorted(mapsKeys(cases)) {
+		s, err := openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		_, cerr := s.labGenCreate(ctx, "b", "k", cases[name](good))
+		_, _, herr := s.HeadObject("b", "k")
+		a := f43Settle(t, ctx, s, dir)
+		if cerr == nil || herr == nil {
+			t.Fatalf("refusal %s: create err %v, head err %v", name, cerr, herr)
+		}
+		fmt.Printf("F43ROW\trefuse\t%s\terr=%q\talloc_after_settle=%d\tfloor=%d\n", name, cerr.Error(), a, floor)
+	}
+	// interrupted publication: fail after the authority records, before the manifest; then after the bases,
+	// before the residual record. Nothing visible; maintenance reclaims what was written.
+	for _, stage := range []string{"before-manifest", "before-record"} {
+		s, err := openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		labGenCreateHook = func(st string) error {
+			if st == stage {
+				return errors.New("injected crash at " + st)
+			}
+			return nil
+		}
+		_, cerr := s.labGenCreate(ctx, "b", "k", good)
+		labGenCreateHook = nil
+		mustOK(t, s.Close())
+		mid := f42Alloc(dir)
+		s, err = openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		_, _, herr := s.HeadObject("b", "k")
+		recBase, _ := s.authLoad(sha256.Sum256(f42Gen(good.Bases[0], 0, good.Bases[0].Size)))
+		a := f43Settle(t, ctx, s, dir)
+		s, err = openStoreWith(dir, true, true, false)
+		mustOK(t, err)
+		recAfter, _ := s.authLoad(sha256.Sum256(f42Gen(good.Bases[0], 0, good.Bases[0].Size)))
+		mustOK(t, s.Close())
+		f43Verify(t, dir)
+		fmt.Printf("F43ROW\tinterrupt\t%s\terr=%q\tvisible=%v\tbase_record_after_crash=%v\tbase_record_after_settle=%v\talloc_after_crash=%d\talloc_after_settle=%d\tfloor=%d\n",
+			stage, fmt.Sprint(cerr), herr == nil, recBase != nil, recAfter != nil, mid, a, floor)
+	}
+	// and the good descriptor then succeeds on the same store
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	_, err = s.labGenCreate(ctx, "b", "k", good)
+	mustOK(t, err)
+	a := f43Settle(t, ctx, s, dir)
+	f43ReadAll(t, dir, []string{"k"}, [][]byte{body})
+	f43Verify(t, dir)
+	fmt.Printf("F43ROW\tcreate-after-refusals\tok\talloc_final=%d\n", a)
+}
+
+func f43Or(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+func mapsKeys[M ~map[K]V, K comparable, V any](m M) func(func(K) bool) {
+	return func(yield func(K) bool) {
+		for k := range m {
+			if !yield(k) {
+				return
+			}
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Lifecycle on a versioned history: shared generated base, deletes, revert, bundle, corruption.
+
+func f43Keys(n int) []string {
+	var k []string
+	for i := 0; i < n; i++ {
+		k = append(k, fmt.Sprintf("v%d", i))
+	}
+	return k
+}
+
+func TestF43Life(t *testing.T) {
+	corpus, out := os.Getenv("F43_CORPUS"), os.Getenv("F43_OUT")
+	if corpus == "" || out == "" {
+		t.Skip("set F43_CORPUS and F43_OUT")
+	}
+	ctx := context.Background()
+	w, bodies := f43Work1(t, corpus, f43Or(os.Getenv("F43_LIFE"), "hist-pcg"))
+	base := &w.Recipes[0]
+	bsha := sha256.Sum256(f42Gen(base, 0, base.Size))
+	build := func(dir string, tier string) {
+		s := f43Fresh(t, dir)
+		for vi, b := range bodies {
+			_, err := s.PutObject("b", fmt.Sprintf("v%d", vi), b, "application/octet-stream", nil)
+			mustOK(t, err)
+		}
+		for vi, b := range bodies {
+			k := fmt.Sprintf("v%d", vi)
+			if sha256.Sum256(b) == bsha {
+				_, err := s.labGenAdopt(ctx, "b", k, base)
+				mustOK(t, err)
+				continue
+			}
+			_, err := s.labGenResid(ctx, "b", k, GenResidSpec{Bases: []*zgRecipe{base}, Tier: tier})
+			mustOK(t, err)
+		}
+		fmt.Printf("F43ROW\tlife\tbuilt\t%s\talloc=%d\n", filepath.Base(dir), f43Settle(t, ctx, s, dir))
+	}
+	baseRec := func(dir string) bool {
+		s, err := openStoreWith(dir, true, true, false)
+		mustOK(t, err)
+		defer s.Close()
+		r, err := s.authLoad(bsha)
+		mustOK(t, err)
+		return r != nil
+	}
+	dir := filepath.Join(out, "life")
+	build(dir, "")
+	keys := f43Keys(len(bodies))
+	f43ReadAll(t, dir, keys, bodies)
+	// 1. delete v0 (the object whose bytes are the pure stream; its record is the shared base)
+	step := func(name string, del []string, live []int) {
+		s, err := openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		for _, k := range del {
+			mustOK(t, s.DeleteObject("b", k))
+		}
+		zero := 0
+		pr, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &zero})
+		mustOK(t, err)
+		mustOK(t, s.ApplyHistoryPrune(&pr))
+		a := f43Settle(t, ctx, s, dir)
+		var lk []string
+		var lb [][]byte
+		for _, i := range live {
+			lk, lb = append(lk, keys[i]), append(lb, bodies[i])
+		}
+		f43ReadAll(t, dir, lk, lb)
+		f43Verify(t, dir)
+		fmt.Printf("F43ROW\tlife\t%s\talloc=%d\tbase_record=%v\tlive=%v\n", name, a, baseRec(dir), lk)
+	}
+	step("delete-v0", []string{"v0"}, []int{1, 2, 3})
+	// 2. reopen + revert v2 to ordinary chunks (record retired after chunks are rematerialized)
+	{
+		s, err := openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		mustOK(t, s.AuthorityRevert(sha256.Sum256(bodies[2])))
+		a := f43Settle(t, ctx, s, dir)
+		f43ReadAll(t, dir, keys[1:], bodies[1:])
+		f43Verify(t, dir)
+		fmt.Printf("F43ROW\tlife\trevert-v2\talloc=%d\tbase_record=%v\n", a, baseRec(dir))
+	}
+	step("delete-v1-v2", []string{"v1", "v2"}, []int{3})
+	step("delete-v3", []string{"v3"}, nil)
+	fmt.Printf("F43ROW\tlife\tafter-all-deleted\tbase_record=%v\n", baseRec(dir))
+	// 3. snapshot + bundle export of the remaining version; import into a fresh store; read
+	{
+		dirB := filepath.Join(out, "life-bundle")
+		build(dirB, "")
+		s, err := openStoreWith(dirB, true, true, true)
+		mustOK(t, err)
+		entries, err := s.captureSnapshotEntries("b", "")
+		mustOK(t, err)
+		desc := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}
+		mustOK(t, s.publishSnapshot(desc))
+		var buf bytes.Buffer
+		st, err := s.exportBundle(desc.SnapshotID, &buf, true)
+		mustOK(t, err)
+		mustOK(t, s.Close())
+		d2 := filepath.Join(out, "life-import")
+		s2 := f43Fresh(t, d2)
+		_, err = s2.importBundle(bytes.NewReader(buf.Bytes()))
+		mustOK(t, err)
+		mustOK(t, s2.Close())
+		f43Verify(t, d2)
+		s2, err = openStoreWith(d2, true, true, false)
+		mustOK(t, err)
+		for i, e := range entries {
+			man, _, err := s2.readManifest(e.ManifestUUID)
+			mustOK(t, err)
+			got, err := f42Read(s2, man, 0, man.TotalLength-1)
+			mustOK(t, err)
+			if !bytes.Equal(got, bodies[slices.Index(keys, e.Key)]) {
+				t.Fatalf("bundle import: %s (%d) differs", e.Key, i)
+			}
+		}
+		mustOK(t, s2.Close())
+		s2, err = openStoreWith(d2, true, true, false)
+		mustOK(t, err)
+		snaps, _ := s2.scanSnapshots()
+		mustOK(t, s2.Close())
+		fmt.Printf("F43ROW\tlife\tbundle\tbundle_bytes=%d\tunique_logical=%d\timport_alloc=%d\tsnapshots=%d\n", buf.Len(), st.UniqueLogicalBytes, f42Alloc(d2), len(snaps))
+	}
+	// 4. corruption: tamper the stored envelope (hot tier: uncompressed pieces) and the gensrc rep body
+	dirC := filepath.Join(out, "life-corrupt")
+	build(dirC, "hot")
+	var hits []string
+	filepath.Walk(dirC, func(p string, fi os.FileInfo, err error) error {
+		if err != nil || fi.IsDir() || fi.Size() > 64<<20 {
+			return nil
+		}
+		b, _ := os.ReadFile(p)
+		if i := bytes.Index(b, []byte("ZS3D")); i >= 0 && i+64 < len(b) {
+			b[i+60] ^= 0x5a
+			os.WriteFile(p, b, 0o644)
+			hits = append(hits, strings.TrimPrefix(p, dirC))
+		}
+		return nil
+	})
+	s, err := openStoreWith(dirC, true, true, false)
+	mustOK(t, err)
+	bad := 0
+	for i, k := range keys {
+		_, man, err := s.HeadObject("b", k)
+		mustOK(t, err)
+		got, rerr := f42Read(s, man, 0, int64(len(bodies[i]))-1)
+		if rerr != nil {
+			bad++
+		} else if !bytes.Equal(got, bodies[i]) {
+			t.Fatalf("corrupt envelope served wrong bytes for %s", k)
+		}
+	}
+	mustOK(t, s.Close())
+	s, err = OpenStore(dirC)
+	mustOK(t, err)
+	v, err := s.Verify(true)
+	mustOK(t, s.Close())
+	fmt.Printf("F43ROW\tlife\tcorrupt-envelope\ttampered=%v\tread_errors=%d\tverify_ok=%v\tverify_err=%v\tissues=%d\n", hits, bad, err == nil && v.OK(), err, len(v.Issues))
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Read shapes: first touch after reopen, repeated range, neighbouring walk, concurrent whole reads.
+
+func TestF43Reads(t *testing.T) {
+	corpus, out := os.Getenv("F43_CORPUS"), os.Getenv("F43_OUT")
+	if corpus == "" || out == "" {
+		t.Skip("set F43_CORPUS and F43_OUT")
+	}
+	ctx := context.Background()
+	reps, _ := strconv.Atoi(os.Getenv("F43_REPS"))
+	reps = max(reps, 1)
+	for _, id := range strings.Split(f43Or(os.Getenv("F43_READS"), "pcg-sparse1000,pcg-sparse100000,multi-stream,hist-pcg,mt-sparse1000"), ",") {
+		w, bodies := f43Work1(t, corpus, id)
+		last := len(bodies) - 1
+		body := bodies[last]
+		dirs := map[string]string{}
+		for _, arm := range []string{"cdc", "gen-hot", "gen"} {
+			dir := filepath.Join(out, "reads-"+id+"."+arm)
+			dirs[arm] = dir
+			s := f43Fresh(t, dir)
+			for vi, b := range bodies {
+				_, err := s.PutObject("b", fmt.Sprintf("v%d", vi), b, "application/octet-stream", nil)
+				mustOK(t, err)
+			}
+			if arm != "cdc" {
+				f43Step(t, ctx, s, w, arm, bodies)
+			}
+			f43Settle(t, ctx, s, dir)
+		}
+		n := int64(len(body))
+		for rep := 0; rep < reps; rep++ {
+			for _, a := range []string{"cdc", "gen-hot", "cdc#AA", "gen"} {
+				arm := strings.TrimSuffix(a, "#AA")
+				// first touch: 8 reopenings, one 4 KiB read each at a spread offset
+				var first []time.Duration
+				for i := int64(0); i < 8; i++ {
+					s, err := openStoreWith(dirs[arm], true, true, false)
+					mustOK(t, err)
+					_, man, err := s.HeadObject("b", fmt.Sprintf("v%d", last))
+					mustOK(t, err)
+					off := (i*7919*4096 + int64(rep)*12345) % (n - 4096)
+					w0 := time.Now()
+					g, err := f42Read(s, man, off, off+4095)
+					first = append(first, time.Since(w0))
+					mustOK(t, err)
+					if !bytes.Equal(g, body[off:off+4096]) {
+						t.Fatalf("%s %s first-touch differs", id, arm)
+					}
+					mustOK(t, s.Close())
+				}
+				s, err := openStoreWith(dirs[arm], true, true, false)
+				mustOK(t, err)
+				_, man, err := s.HeadObject("b", fmt.Sprintf("v%d", last))
+				mustOK(t, err)
+				off := n / 3
+				var rpt []time.Duration
+				for i := 0; i < 32; i++ {
+					w0 := time.Now()
+					g, err := f42Read(s, man, off, off+4095)
+					rpt = append(rpt, time.Since(w0))
+					mustOK(t, err)
+					if !bytes.Equal(g, body[off:off+4096]) {
+						t.Fatalf("%s %s repeat differs", id, arm)
+					}
+				}
+				w0 := time.Now()
+				off = n/2 - (n/2)%4096
+				for i := int64(0); i < 256 && off+4096 <= n; i++ {
+					g, err := f42Read(s, man, off, off+4095)
+					mustOK(t, err)
+					if !bytes.Equal(g, body[off:off+4096]) {
+						t.Fatalf("%s %s walk differs", id, arm)
+					}
+					off += 4096
+				}
+				walk := time.Since(w0) / 256
+				// concurrent: 8 whole reads at once
+				w0 = time.Now()
+				errc := make(chan error, 8)
+				for g := 0; g < 8; g++ {
+					go func() {
+						got, err := f42Read(s, man, 0, n-1)
+						if err == nil && !bytes.Equal(got, body) {
+							err = errors.New("concurrent read differs")
+						}
+						errc <- err
+					}()
+				}
+				for g := 0; g < 8; g++ {
+					mustOK(t, <-errc)
+				}
+				conc := time.Since(w0)
+				mustOK(t, s.Close())
+				slices.Sort(first)
+				slices.Sort(rpt)
+				fmt.Printf("F43ROW\treads\t%s\t%s\trep=%d\tfirst_med_us=%.0f\tfirst_max_us=%.0f\trepeat_med_us=%.1f\twalk_mean_us=%.1f\tconc8_ms=%.1f\tconc8_MBps=%.0f\n",
+					id, a, rep, f42us(first[len(first)/2]), f42us(first[len(first)-1]), f42us(rpt[len(rpt)/2]), f42us(walk), f42ms(conc), 8*float64(n)/1e6/conc.Seconds())
+			}
+		}
+		if os.Getenv("F43_KEEP") == "" {
+			for _, d := range dirs {
+				os.RemoveAll(d)
+			}
+		}
+	}
+}

@@ -1,0 +1,482 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -162365,3 +162365,479 @@
+ 	res.SHA, res.Size, res.RecipeBytes, res.RecordBytes = man.ObjectSHA256, r.Size, len(recipe), len(data)+len(body)
+ 	return res, nil
+ }
++
++// =============================================================================
++// F43 lab: generated virtual bases with XD residuals (explicit API; never automatic)
++//
++// An object whose bytes are mostly the output of producer-declared ZG42 recipes is published as an ordinary XD
++// delta record whose bases are detached kind-19 (gensrc) REP records: the generated streams themselves, keyed by
++// their SHA-256 like any body, with a synthetic manifest UUID (the detached-basis pattern of the G1 and ZN7
++// publishers). Sparse edits, insertions, authentic intervals and headers are the envelope's ADD literals and DF25
++// residual copies; offset shifts are COPY offsets. A base shared by versions or keys is one record, kept alive by
++// its dependents and reclaimed with the last of them. Nothing is new in the record, envelope or proof formats.
++// =============================================================================
++
++// GenExtent is a producer-declared claim that target [TPos, TPos+N) is base Base's stream at Off (exact or edited).
++type GenExtent struct {
++	TPos, N int64
++	Base    int
++	Off     int64
++}
++
++// GenResidSpec names the virtual bases (1-4 recipes, each generated whole) and, optionally, declared extents.
++// Without extents the engine's own matcher (dwDcore) finds the copies.
++type GenResidSpec struct {
++	Bases    []*zgRecipe
++	Declared []GenExtent
++	Tier     string // "hot" or "warm": no LZRC frames; otherwise the archive/cold rule (xdPublish)
++	// AdmitSaving: publish only when envelope + new base bytes <= (1-AdmitSaving) * the object's ordinary
++	// compressed price (packPriceLen over 1 MiB pieces). 0 means 0.10 (the optimizer's MinSaving); <0 disables.
++	AdmitSaving float64
++}
++
++// GenResidResult reports one lab publication.
++type GenResidResult struct {
++	BlobBytes    int
++	Price        int64 // ordinary compressed price used by the admission rule
++	Ops, Copies  int
++	LitBytes     int64
++	ResidOps     int
++	NewBases     int
++	BaseRecBytes int // record + rep body bytes of the bases created by this call
++	RecordBytes  int
++	GenCPU       time.Duration // generating the virtual bases (also their SHA-256)
++	MatchCPU     time.Duration
++	EncodeCPU    time.Duration
++	ProveCPU     time.Duration
++	ReadCPU      time.Duration // reading and hashing the stored object
++}
++
++var errGenResid = errors.New("genresid: invalid specification")
++var errGenResidNoGain = errors.New("genresid: no admissible saving")
++
++const genResidMinCopy = 16 // declared mode: equal runs shorter than this stay literal (the matcher's window)
++
++// genResidDeclaredOps turns declared extents into a COPY/ADD program by exact comparison: inside an extent, equal
++// runs of at least genResidMinCopy bytes are copies; everything else is literal (residual copies come later from
++// the encoder's DF25 extension along the copies' diagonals). Extents must be sorted and disjoint.
++func genResidDeclaredOps(target []byte, gens [][]byte, ext []GenExtent) ([]xdOp, error) {
++	var ops []xdOp
++	lit := func(a, b int64) {
++		if b <= a {
++			return
++		}
++		if k := len(ops); k > 0 && ops[k-1].base < 0 && ops[k-1].tpos+ops[k-1].n == a {
++			ops[k-1].n += b - a
++			ops[k-1].lit = target[ops[k-1].tpos:b]
++			return
++		}
++		ops = append(ops, xdOp{tpos: a, n: b - a, base: -1, lit: target[a:b]})
++	}
++	at := int64(0)
++	for _, e := range ext {
++		if e.Base < 0 || e.Base >= len(gens) || e.TPos < at || e.N < 1 || e.TPos+e.N > int64(len(target)) ||
++			e.Off < 0 || e.Off+e.N > int64(len(gens[e.Base])) {
++			return nil, errGenResid
++		}
++		lit(at, e.TPos)
++		t, g := target[e.TPos:e.TPos+e.N], gens[e.Base][e.Off:e.Off+e.N]
++		i := 0
++		for i < len(t) {
++			j := i
++			for j < len(t) && t[j] == g[j] {
++				j++
++			}
++			if j-i >= genResidMinCopy {
++				ops = append(ops, xdOp{tpos: e.TPos + int64(i), n: int64(j - i), base: e.Base, off: e.Off + int64(i)})
++			} else {
++				lit(e.TPos+int64(i), e.TPos+int64(j))
++			}
++			if j == len(t) {
++				break
++			}
++			k := j
++			for k < len(t) && t[k] != g[k] {
++				k++
++			}
++			lit(e.TPos+int64(j), e.TPos+int64(k))
++			i = k
++		}
++		at = e.TPos + e.N
++	}
++	lit(at, int64(len(target)))
++	return ops, nil
++}
++
++// labGenResid publishes bucket/key's current version as an XD delta over generated virtual bases. The proof
++// (authProveContext) decodes the envelope over the planned base records and compares the whole result with the
++// object's digest before anything is published; bases are published before the dependent record.
++func (s *Store) labGenResid(ctx context.Context, bucket, key string, sp GenResidSpec) (GenResidResult, error) {
++	var res GenResidResult
++	if len(sp.Bases) < 1 || len(sp.Bases) > xdMaxBases {
++		return res, errGenResid
++	}
++	_, man, err := s.HeadObject(bucket, key)
++	if err != nil {
++		return res, err
++	}
++	osha, err := decodeHexSHA256(man.ObjectSHA256)
++	if err != nil {
++		return res, err
++	}
++	if man.TotalLength < 1 || man.TotalLength > authWindowMin {
++		return res, fmt.Errorf("%w: object of %d bytes (lab bound: in-memory XD, at most %d)", errGenResid, man.TotalLength, authWindowMin)
++	}
++	c0 := labCPU()
++	target, err := s.manifestBytes(man)
++	if err != nil {
++		return res, err
++	}
++	if int64(len(target)) != man.TotalLength || sha256.Sum256(target) != osha {
++		return res, errAuthMismatch
++	}
++	res.ReadCPU = labCPU() - c0
++	c0 = labCPU()
++	gens := make([][]byte, len(sp.Bases))
++	for i, r := range sp.Bases {
++		if err := r.Validate(); err != nil || r.Size < 1 || r.Size > xdMaxObject {
++			return res, fmt.Errorf("%w: base %d: %v", errGenResid, i, err)
++		}
++		src, err := zgNewSource(r)
++		if err != nil {
++			return res, err
++		}
++		gens[i] = make([]byte, r.Size)
++		src.ReadAt(gens[i], 0)
++	}
++	genCPU := labCPU() - c0
++	r2, err := s.labGenResidCore(ctx, target, osha, gens, sp)
++	r2.ReadCPU, r2.GenCPU = res.ReadCPU, r2.GenCPU+genCPU
++	return r2, err
++}
++
++// labGenResidBytes publishes target (digest osha) as a residual over already generated bases, without the
++// admission rule (direct creation has no chunks to fall back to). ext must be non-nil (declared mode).
++func (s *Store) labGenResidBytes(ctx context.Context, target []byte, osha [32]byte, gens [][]byte, bases []*zgRecipe, ext []GenExtent, tier string) (GenResidResult, error) {
++	if ext == nil {
++		ext = []GenExtent{}
++	}
++	return s.labGenResidCore(ctx, target, osha, gens, GenResidSpec{Bases: bases, Declared: ext, Tier: tier, AdmitSaving: -1})
++}
++
++func (s *Store) labGenResidCore(ctx context.Context, target []byte, osha [32]byte, gens [][]byte, sp GenResidSpec) (GenResidResult, error) {
++	var res GenResidResult
++	var err error
++	c0 := labCPU()
++	srcs := make([]xdSrc, len(sp.Bases))
++	pending := map[[32]byte]*authRecord{}
++	var planned []*authRecord
++	var bodies [][]byte
++	maxDepth := byte(0)
++	for i, r := range sp.Bases {
++		g := gens[i]
++		if int64(len(g)) != r.Size {
++			return res, errGenResid
++		}
++		id := sha256.Sum256(g)
++		if id == osha {
++			return res, fmt.Errorf("%w: base %d is the object itself (use labGenAdopt)", errGenResid, i)
++		}
++		srcs[i] = xdSrc{id, g}
++		if pending[id] != nil {
++			continue
++		}
++		rec, err := s.authLoad(id)
++		if err != nil {
++			return res, err
++		}
++		if rec == nil {
++			recipe, err := genSrcRecipe(r)
++			if err != nil {
++				return res, err
++			}
++			rep := &repObject{Kind: repKindGen, Size: r.Size, Recipe: recipe}
++			body, err := rep.marshal()
++			if err != nil {
++				return res, err
++			}
++			rid := sha256.Sum256(body)
++			rec = &authRecord{SHA: id, Size: r.Size, Gen: 1, Form: authFormRep,
++				Root: &repRoot{ManifestUUID: newUUIDv7(), ObjSHA: id, ObjSize: r.Size, Rep: rid}}
++			planned = append(planned, rec)
++			bodies = append(bodies, body)
++		}
++		if rec.Size != r.Size || rec.Depth >= authHardDepth {
++			return res, errAuthLimit
++		}
++		maxDepth = max(maxDepth, rec.Depth)
++		pending[id] = rec
++	}
++	res.GenCPU = labCPU() - c0
++	c0 = labCPU()
++	var ops []xdOp
++	if sp.Declared != nil {
++		ops, err = genResidDeclaredOps(target, gens, sp.Declared)
++	} else {
++		x, xerr := dwDcoreBuildIndex(gens, dwDcoreDefaultParams())
++		if xerr != nil {
++			return res, xerr
++		}
++		ops = xdFromDw(x.Match(target))
++	}
++	if err != nil {
++		return res, err
++	}
++	res.MatchCPU = labCPU() - c0
++	if !slices.ContainsFunc(ops, func(o xdOp) bool { return o.base >= 0 }) {
++		return res, errGenResidNoGain // no copy from any base: nothing generative to record (cheap early exit)
++	}
++	c0 = labCPU()
++	pol := defaultServeOptimizePolicy()
++	pol.AuthPolicy.Tier = sp.Tier
++	pol = pol.norm()
++	blob, refs, err := xdEncodeOpsPol(srcs, ops, target, osha, pol.xdOpts())
++	if err != nil {
++		return res, err
++	}
++	blob = pol.xdPublish(blob, srcs, pol.WholeWeight, pol.ReadWeight)
++	res.EncodeCPU = labCPU() - c0
++	res.BlobBytes = len(blob)
++	newBase := 0
++	for _, b := range bodies {
++		newBase += len(b) + 160 // body + an estimate of its record
++	}
++	if adm := sp.AdmitSaving; adm >= 0 {
++		if adm == 0 {
++			adm = 0.10
++		}
++		var price int64
++		for i := 0; i < len(target); i += 1 << 20 {
++			price += packPriceLen(target[i:min(len(target), i+1<<20)])
++		}
++		res.Price = price
++		if float64(len(blob)+newBase) > (1-adm)*float64(price) {
++			return res, errGenResidNoGain
++		}
++	}
++	if len(refs) == 0 {
++		return res, errGenResidNoGain // no copy from any base: nothing generative left to record
++	}
++	for _, o := range ops {
++		res.Ops++
++		if o.base >= 0 {
++			res.Copies++
++		} else {
++			res.LitBytes += o.n
++		}
++	}
++	// CAS the rep bodies of new bases, then the envelope pieces; nothing is reachable until published.
++	if len(bodies) > 0 {
++		b := s.newCASBatch()
++		defer b.Abort()
++		for i, body := range bodies {
++			id, err := b.Add(body)
++			if err != nil {
++				return res, err
++			}
++			if id != planned[i].Root.Rep {
++				return res, errAuthMismatch
++			}
++		}
++		if err := b.Flush(); err != nil {
++			return res, err
++		}
++	}
++	pieces, err := s.authWritePieces(ctx, blob)
++	if err != nil {
++		return res, err
++	}
++	cur, err := s.authLoad(osha)
++	if err != nil {
++		return res, err
++	}
++	gen := uint64(1)
++	if cur != nil {
++		gen = cur.Gen + 1
++	}
++	rec := &authRecord{SHA: osha, Size: int64(len(target)), Gen: gen, Form: authFormDelta, Depth: maxDepth + 1, Bases: refs, Pieces: pieces}
++	c0 = labCPU()
++	if _, _, err := s.authProveContext(ctx, rec, pending, 0); err != nil {
++		return res, fmt.Errorf("genresid: proof: %w", err)
++	}
++	res.ProveCPU = labCPU() - c0
++	for i, p := range planned {
++		if err := s.authPublish(p); err != nil {
++			return res, err
++		}
++		d, _ := p.marshal()
++		res.BaseRecBytes += len(d) + len(bodies[i])
++	}
++	res.NewBases = len(planned)
++	if labGenCreateHook != nil {
++		if err := labGenCreateHook("before-record"); err != nil {
++			return res, err
++		}
++	}
++	if err := s.authPublish(rec); err != nil {
++		return res, err
++	}
++	d, _ := rec.marshal()
++	res.RecordBytes = len(d)
++	return res, nil
++}
++
++func labCPU() time.Duration {
++	var ru syscall.Rusage
++	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
++	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
++}
++
++// F43 lab: direct creation from a finite producer descriptor (explicit API; Part C seam)
++//
++// The producer sends no object bytes. It sends a descriptor: up to four ZG42 recipes, an ordered piece list
++// (generated extents and literal bytes), sorted byte patches, and the digest and length it expects. The server
++// generates the bases, assembles the object, checks the digest and length, derives the CDC chunk list without
++// writing any chunk, publishes the gensrc base records and the XD residual record (proved before publication,
++// bases first), and only then commits the manifest through the ordinary publication path. A crash before the
++// manifest leaves only unreferenced authority records and pieces, which maintenance reclaims.
++
++// GenPiece is one piece of the target: Base >= 0 copies N bytes of that base's stream at Off; Base < 0 is Lit.
++type GenPiece struct {
++	Base   int
++	Off, N int64
++	Lit    []byte
++}
++
++// GenPatch overwrites target bytes at Pos with Data after assembly (sorted, disjoint).
++type GenPatch struct {
++	Pos  int64
++	Data []byte
++}
++
++type GenCreateSpec struct {
++	Bases       []*zgRecipe
++	Pieces      []GenPiece
++	Patches     []GenPatch
++	Size        int64
++	SHA256      [32]byte
++	ContentType string
++	Tier        string
++}
++
++const (
++	genCreateMaxPieces  = 4096
++	genCreateMaxPatches = 1 << 20
++)
++
++type GenCreateResult struct {
++	GenResidResult
++	Chunks      int
++	WrittenCAS  int64 // bytes written to CAS (envelope pieces + new rep bodies); no object chunk is written
++	DescBytes   int64 // descriptor payload a client would send (recipes + literals + patches + 8 B per piece/patch)
++	AssembleCPU time.Duration
++	ChunkCPU    time.Duration
++	CommitCPU   time.Duration
++}
++
++var labGenCreateHook func(stage string) error // lab fault injection: "before-manifest"
++
++func (s *Store) labGenCreate(ctx context.Context, bucket, key string, sp GenCreateSpec) (GenCreateResult, error) {
++	var res GenCreateResult
++	if len(sp.Bases) < 1 || len(sp.Bases) > xdMaxBases || len(sp.Pieces) < 1 || len(sp.Pieces) > genCreateMaxPieces ||
++		len(sp.Patches) > genCreateMaxPatches || sp.Size < 1 || sp.Size > authWindowMin {
++		return res, errGenResid
++	}
++	if err := s.HeadBucket(bucket); err != nil {
++		return res, err
++	}
++	c0 := labCPU()
++	gens := make([][]byte, len(sp.Bases))
++	for i, r := range sp.Bases {
++		if err := r.Validate(); err != nil || r.Size < 1 || r.Size > xdMaxObject {
++			return res, fmt.Errorf("%w: base %d: %v", errGenResid, i, err)
++		}
++		src, err := zgNewSource(r)
++		if err != nil {
++			return res, err
++		}
++		gens[i] = make([]byte, r.Size)
++		src.ReadAt(gens[i], 0)
++		if m, _ := r.Marshal(); m != nil {
++			res.DescBytes += int64(len(m))
++		}
++	}
++	target := make([]byte, 0, sp.Size)
++	var ext []GenExtent
++	for _, p := range sp.Pieces {
++		if p.Base < 0 {
++			if len(p.Lit) == 0 || int64(len(target)+len(p.Lit)) > sp.Size {
++				return res, errGenResid
++			}
++			target = append(target, p.Lit...)
++			res.DescBytes += int64(len(p.Lit)) + 8
++			continue
++		}
++		if p.Base >= len(gens) || p.N < 1 || p.Off < 0 || p.Off+p.N > int64(len(gens[p.Base])) || int64(len(target))+p.N > sp.Size {
++			return res, errGenResid
++		}
++		ext = append(ext, GenExtent{TPos: int64(len(target)), N: p.N, Base: p.Base, Off: p.Off})
++		target = append(target, gens[p.Base][p.Off:p.Off+p.N]...)
++		res.DescBytes += 8
++	}
++	if int64(len(target)) != sp.Size {
++		return res, fmt.Errorf("%w: pieces make %d bytes, descriptor says %d", errGenResid, len(target), sp.Size)
++	}
++	at := int64(0)
++	for _, q := range sp.Patches {
++		if q.Pos < at || len(q.Data) == 0 || q.Pos+int64(len(q.Data)) > sp.Size {
++			return res, errGenResid
++		}
++		copy(target[q.Pos:], q.Data)
++		at = q.Pos + int64(len(q.Data))
++		res.DescBytes += int64(len(q.Data)) + 8
++	}
++	osha := sha256.Sum256(target)
++	if osha != sp.SHA256 {
++		return res, fmt.Errorf("%w: assembled digest differs from the descriptor's", errAuthMismatch)
++	}
++	res.AssembleCPU = labCPU() - c0
++	// CDC chunk list without writing a chunk: the same chunker as ingest.
++	c0 = labCPU()
++	ch := newCDCChunker(bytes.NewReader(target))
++	var refs []chunkRef
++	for {
++		v, err := ch.nextView()
++		if err == io.EOF {
++			break
++		}
++		if err != nil {
++			ch.release()
++			return res, err
++		}
++		h := sha256.Sum256(v)
++		refs = append(refs, chunkRef{SHA256: hex.EncodeToString(h[:]), Length: int64(len(v))})
++	}
++	ch.release()
++	res.Chunks = len(refs)
++	etag := md5.Sum(target)
++	res.ChunkCPU = labCPU() - c0
++	// Authority first: bases, then the residual record (proved), all keyed by content digest.
++	gr, err := s.labGenResidBytes(ctx, target, osha, gens, sp.Bases, ext, sp.Tier)
++	res.GenResidResult = gr
++	if err != nil {
++		return res, err
++	}
++	res.WrittenCAS = int64(gr.BlobBytes + gr.BaseRecBytes)
++	if labGenCreateHook != nil {
++		if err := labGenCreateHook("before-manifest"); err != nil {
++			return res, err
++		}
++	}
++	c0 = labCPU()
++	ing := ingestResult{chunks: refs, size: sp.Size, objSHA256: osha, etagMD5: etag}
++	if _, err := s.commitIngested(bucket, key, ing, cmp.Or(sp.ContentType, "application/octet-stream"), nil, putCondition{}); err != nil {
++		return res, err
++	}
++	res.CommitCPU = labCPU() - c0
++	return res, nil
++}
