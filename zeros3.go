@@ -115117,7 +115117,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "88682b086985bf2f22d8ad22b16dc0b56acd1c88745f9b0214c2b9959de03b97"
+const rgProducerSource = "06f93a001a037e3712c530986d1e5c87f27e5a4b545998a66e6dd1fc0b49b712"
 
 // END rgProducerSource
 
@@ -147947,6 +147947,55 @@ func repPQDecodeRange(w io.Writer, recipe []byte, get repPQGetter, off, n int64,
 
 // Port source: zeros3-z3/parquetz3/decode.go
 func repPQdecodeRange(w io.Writer, rec *repPQRecipe, get repPQGetter, off, n int64, lim repPQLimits) (repPQRangeStats, error) {
+	return repPQdecodeRangeMemo(w, rec, get, off, n, lim, nil)
+}
+
+// repPQpageMemo keeps the rebuilt bytes of a representation's hard-codec pages (exact Brotli or LZ4 replay) in the
+// read cache as derived structures (DF115). A replay costs a full page encode whatever part of the page a range
+// wants, so a partial read admits its page and the next read of that page (a serial reader's next block, a
+// concurrent reader) copies it instead. Only partial reads admit: a read that consumes whole pages is not
+// followed by another read of them more often than any other page. The bytes depend only on the representation,
+// whose digest is in the key, and on the page index; whole reads still verify the object digest.
+type repPQpageMemo struct {
+	cache *repReadCache
+	id    [32]byte
+}
+
+// repPQpageMemoCost is the bookkeeping charged on top of the page bytes.
+const repPQpageMemoCost = 192
+
+func repPQmemoOf(c *repCall) *repPQpageMemo {
+	if c == nil || c.env == nil || c.env.Cache == nil {
+		return nil
+	}
+	return &repPQpageMemo{cache: c.env.Cache, id: c.ID}
+}
+
+func (m *repPQpageMemo) key(si int) [32]byte {
+	var b [32 + 16 + binary.MaxVarintLen64]byte
+	copy(b[:], "zeros3 pqpage v1")
+	copy(b[16:], m.id[:])
+	k := binary.PutUvarint(b[48:], uint64(si))
+	return sha256.Sum256(b[:48+k])
+}
+
+func (m *repPQpageMemo) get(si int, total int64) []byte {
+	if m == nil {
+		return nil
+	}
+	if b, ok := m.cache.getDerived(m.key(si)).([]byte); ok && int64(len(b)) == total {
+		return b
+	}
+	return nil
+}
+
+func (m *repPQpageMemo) put(si int, b []byte) {
+	if m != nil {
+		m.cache.putDerived(m.key(si), b, int64(len(b))+repPQpageMemoCost)
+	}
+}
+
+func repPQdecodeRangeMemo(w io.Writer, rec *repPQRecipe, get repPQGetter, off, n int64, lim repPQLimits, memo *repPQpageMemo) (repPQRangeStats, error) {
 	if off < 0 || n < 0 || off > rec.Size || n > rec.Size-off {
 		return repPQRangeStats{}, repPQrecipeErr("range [%d,+%d) outside the %d byte file", off, n, rec.Size)
 	}
@@ -148000,7 +148049,24 @@ func repPQdecodeRange(w io.Writer, rec *repPQRecipe, get repPQGetter, off, n int
 			continue
 		}
 		a, z := max(off, s.Off)-s.Off, min(end, s.Off+s.Total)-s.Off
-		if workers > 1 && (s.Kind == repPQSegData || s.Kind == repPQSegDict) && s.Comp >= repPQcompHard {
+		hard := (s.Kind == repPQSegData || s.Kind == repPQSegDict) && s.Comp >= repPQcompHard
+		admit := hard && memo != nil && (a > 0 || z < s.Total)
+		if b := memo.get(si, s.Total); hard && b != nil {
+			if workers > 1 {
+				p := &pending{a: a, z: z, b: b, done: make(chan struct{})}
+				close(p.done)
+				q = append(q, p)
+				continue
+			}
+			if err := drain(0); err != nil {
+				return d.stats, err
+			}
+			if _, err := w.Write(b[a:z]); err != nil {
+				return d.stats, err
+			}
+			continue
+		}
+		if workers > 1 && hard {
 			if err := drain(workers - 1); err != nil {
 				return d.stats, err
 			}
@@ -148020,6 +148086,9 @@ func repPQdecodeRange(w io.Writer, rec *repPQRecipe, get repPQGetter, off, n int
 				b, err := repPQpageFinish(repPQNewCompressor(repPQCodecNone, d.lim), j)
 				if err == nil && int64(len(b)) != total {
 					err = repPQrecipeErr("segment rebuilt as %d bytes, expected %d", len(b), total)
+				}
+				if err == nil && admit {
+					memo.put(si, b)
 				}
 				p.b, p.err = b, err
 			}()
@@ -148047,6 +148116,9 @@ func repPQdecodeRange(w io.Writer, rec *repPQRecipe, get repPQGetter, off, n int
 		}
 		if int64(len(b)) != s.Total {
 			return d.stats, repPQrecipeErr("segment %d rebuilt as %d bytes, expected %d", si, len(b), s.Total)
+		}
+		if admit {
+			memo.put(si, bytes.Clone(b))
 		}
 		if _, err := w.Write(b[a:z]); err != nil {
 			return d.stats, err
@@ -153234,7 +153306,7 @@ func (repSCparquetDecoder) Decode(c *repCall) error {
 	if err != nil {
 		return err
 	}
-	_, err = repPQdecodeRange(c.W, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, 0, rec.Size, repStructuredParquetLimits())
+	_, err = repPQdecodeRangeMemo(c.W, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, 0, rec.Size, repStructuredParquetLimits(), repPQmemoOf(c))
 	return err
 }
 
@@ -153268,7 +153340,7 @@ func repSCParquetRangeTo(c *repCall, w io.Writer, off, n int64) (repPQRangeStats
 	if err != nil {
 		return repPQRangeStats{}, err
 	}
-	return repPQdecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
+	return repPQdecodeRangeMemo(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits(), repPQmemoOf(c))
 }
 
 // Port source: zeros3-z3/repz3/kinds/sst.go
