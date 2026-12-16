@@ -42,11 +42,33 @@ steps 141k-143k) and h-p70 (pythia-70m-deduped fp32 steps 142k/143k), each per-k
    filesystem slack could pay. A pass samples 256 KiB of candidates. c-mix (2 h of quiet simulated by the lab):
    150.8 -> 145.4 MB, 206 of 315 files packed; incompressible files of the same sizes stay loose.
 6. **Large records stage their pieces in packs** (`authPieceSink`, writeBlob, zn7Encode): as an ingest of that size
-   would (packSink keeps a small remainder loose). PENDING MEASUREMENT.
+   would (packSink keeps a small remainder loose; small records stay loose CAS). Same-binary-family A/B, lab quiet
+   time equal (raw/queue6-7): d-pythia 87.6 -> 80.4 MB (planned 76.9), optimize write_bytes 61 -> 52 MB; h-p31x
+   165.5 -> 159.9; h-p70x 216.5 -> 207.7 (planned 206.1); c-mix 145.4 -> 144.6.
 
-Not changed, with evidence: the plan cache budget (above); the d-pythia newest CDC pack (archiveMinBenefit is a
-rewrite-cost choice); exe/library XD admission on c-mix (no sound bound found that separates the 2 selected deltas
-from the 31 rejected trials before encoding; ranking-only admission would need its own regret study).
+Totals, baseline -> candidate (allocated after maintenance; every version read back exactly, verify -deep clean):
+d-pythiax 113.6 -> 80.4 MB; h-p31x 184.0 -> 159.9; h-p70x 337.3 -> 207.7 (optimize CPU 46 -> 78 s); h-p70 hot 332.4 -> 298.5; c-mix 150.8 -> 144.6; c-rand, d-posts, d-papers unchanged;
+d-blogs (Parquet) 5.85 -> 5.72. Read cost the mixed profile accepts for a cross-key family (d-pythiax, p50 over
+all four steps, raw/reads-pythiax.txt): warm 4 KiB 0.18 -> 2.6 ms, 1 MiB 2.6 -> 15.9 ms, whole 17 -> 160 ms; cold
+whole 199 -> 438 ms, as DF110 measured for one key; the hot profile screens these containers out.
+
+Not changed, with evidence: the plan cache budget (above). Residual planned-vs-realized gap of fp16 CDC packs:
+the planner prices current chunks compressed (packPriceLen, 6-8% on fp16) while maintenance rewrites a raw pack only
+for 25% (archiveMinBenefit): h-p31x realized 159.9 vs planned 149.5, d-pythia 2.2 MB; it understates what options
+save against CDC (never overstates it), and changing CDC prices moves every plan, so it is reported, not changed.
+XD trial admission on executables (c-mix: 33 trials, 54 s, 2 selected): under the mixed profile a delta's read
+penalty is ~0.2 MB-equivalent against MB savings, so no sound pre-encode bound exists; the ZN7 screen is the sound
+case (budgets). Duplicate dry+apply ZN7 encodes (d-pythia 3.8 s dry, 2.7 s apply) remain: reuse would stage every
+rejected container's bytes (33 MB of 84 MB written for nothing on d-pythia).
+
+Tests (`zeros3_df116_test.go`): TestDF116ZN7BudgetScreenExact (differential oracle), TestDF116ZN7Family (cross-key
+containers, newest kept, exact reads through reclaim/reopen, idempotent second pass, ahead encode, transfer refused
+without zn7 and exact on a peer, base deletion and replan), TestDF116RawSampleSlices, TestDF116LooseCompressionPays.
+Focused lanes (raw/focused2.txt: DF24/28/32/41/45/53/72/84/85/101/105/109-111/114/116, F39, AuthorityZN7) pass;
+targeted race on the family, ZN7 and loose tests (packSink now stages authority pieces).
+
+Limit: scheduled slices are scoped by key directory, so a one-directory-per-step series forms family containers in
+whole-store passes only (IDEAS).
 
 ## Interfaces for DF115 / integration
 No persistent format change; no plan-cache kind or key change. `rgReplayCost[rgReplayZN7]` (DF115 may refit it)
