@@ -371,10 +371,10 @@ func TestDF112DeltaOverDeltaKeepsRevisitedFrames(t *testing.T) {
 	}
 }
 
-// TestDF112SSTRepReadPricing: the read model prices an SST rep by what its reads measure (DF112, cold F38 SST
-// histories): a whole read pays its members at rgSSTMemberWholeUS each and its exact block replay per byte, not
+// TestAuthorityDF112SSTRepReadPricing (native authority suite: it plans reps over CDC-held objects): the read
+// model prices an SST rep by what its reads measure (DF112, cold F38 SST histories): a whole read pays its members at rgSSTMemberWholeUS each and its exact block replay per byte, not
 // the B6 whole-read record cost per member; a sparse read pays the replay restart (the recipe a cold read fetches).
-func TestDF112SSTRepReadPricing(t *testing.T) {
+func TestAuthorityDF112SSTRepReadPricing(t *testing.T) {
 	raw, err := os.ReadFile("testing-harnesses/z4/testdata/a3-structured/lab-structured.json")
 	mustOK(t, err)
 	var fs []repLabCodecFixture

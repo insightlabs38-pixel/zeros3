@@ -202,7 +202,7 @@ func TestDF113FragmentDamage(t *testing.T) {
 // Store adoption: Parquet representations with fragment directories and repeated levels raise "pqext" before they
 // are published, read exactly through the store after reopen and reclaim, pass deep verify, and the feature is
 // negotiated for transfer.
-func TestDF113Store(t *testing.T) {
+func TestAuthorityDF113Store(t *testing.T) {
 	l := newAuthLab(t)
 	for _, n := range []string{"pa_frag_v1.parquet", "pa_frag_v2.parquet", "pa_nest_v1.parquet", "pa_nest_v2.parquet", "pa_zstd_v1.parquet", "pa_zstd_v2.parquet"} {
 		b, err := os.ReadFile(filepath.Join("testdata", "df113", n))
