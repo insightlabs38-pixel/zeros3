@@ -1,4 +1,5 @@
 """Capture real DuckDB file reads, then price footer placements, not device or HTTP behavior."""
+from datetime import datetime, timezone
 import hashlib
 import io
 import json
@@ -97,6 +98,11 @@ def run(tmp):
             if self._name(path)!="file.parquet":
                 raise FileNotFoundError(path)
             return {"name":"file.parquet","size":len(self.data),"type":"file"}
+        def modified(self,path):
+            self.info(path)
+            return datetime(2026,12,16,tzinfo=timezone.utc)
+        def created(self,path):
+            return self.modified(path)
         def ls(self,path,detail=True,**kwargs):
             return [self.info(path)] if detail else [self.info(path)["name"]]
         def _open(self,path,mode="rb",**kwargs):

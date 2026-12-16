@@ -2,7 +2,7 @@
 
 ## Active audit: DF110/111 native owner; earlier evidence kept pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-16T03:12:56+00:00; expires 2026-12-16T03:57:56+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-16T03:42:18+00:00; expires 2026-12-16T04:27:18+00:00.
 - Recent frontier: [small Pythia pack growth](ma4104/RESULTS.md) disproves the mixed-read explanation; [eligible Pythia/OLMo](ma4106/RESULTS.md) instead save ext4 blocks under unforced ZN7. [Digest reconciliation](ma4130/PLAN.md), [explicit recompression](ma4134/PLAN.md), and [actual serving pack reads](ma4136/PLAN.md) are separate evidence gates. [CLR layout capacity](ma4108/README.md) is independently qualified; [structured allocation](ma4110/RESULTS.md) retains two clean fallbacks. [DF110/111 audit portfolio](DF110111-AUDIT-HANDOFF.md) links clean patches, held trials, and native follow-ups. Do not repeat completed receipts or write outside audit/dot.
 - New read-only upstream owner: `a3312015460ea99e451a681aafd875b38edab760` (DF108/109), tested parent `c6240416f7f059e6feb3982709a5650ada9e9d8d`, engine `e2c932bf3eee8a0f2dc6aff50bfde26d0fc24d47`. MA3782 verified 377 root blobs and passed the independent seven normal/six race/native builds.  Earlier DF106/107 patches remain pinned separately to `4064266c79cff4e8998e370d24894d95fe975aaa`; no older receipt changes owner. Publish only to `audit/dot`.
 - [MA4196](ma4196/README.md) verifies cold top-container range geometry on disjoint model slices. Narrower windows cut archived-read amplification but do not beat CDC; [MA4208](ma4208/PLAN.md) factors actual writer digests and exact top geometry.
