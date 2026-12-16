@@ -1,0 +1,10 @@
+=== RUN   TestMA4468WideBloomIntervals
+=== RUN   TestMA4468WideBloomIntervals/wide-dispersed.parquet
+    shape_test.go:108: MA4468 exact filters=40 signed=80 demand=524944 whole_frame_bytes=20997760 inline_overlap=0 members=40 peak_frame=524944 object=4165306
+=== RUN   TestMA4468WideBloomIntervals/wide-clustered.parquet
+    shape_test.go:108: MA4468 exact filters=40 signed=80 demand=299657 whole_frame_bytes=11986280 inline_overlap=0 members=40 peak_frame=299657 object=3833072
+--- PASS: TestMA4468WideBloomIntervals (4.28s)
+    --- PASS: TestMA4468WideBloomIntervals/wide-dispersed.parquet (2.41s)
+    --- PASS: TestMA4468WideBloomIntervals/wide-clustered.parquet (1.87s)
+PASS
+ok  	command-line-arguments	4.290s
