@@ -21,4 +21,4 @@ roughly 768 KiB and fall below the pristine `zn7MinObject` gate
 checkpoint sizes. Planning objectives, applied kind and file-level
 accounting need attribution before calling this a planner bug.
 MA4104 follows the physical/projection dimensions; a larger,
-row-preserving native ZN7 holdout is under preparation.
+[row-preserving native ZN7 holdout](../ma4106/PLAN.md) is queued.

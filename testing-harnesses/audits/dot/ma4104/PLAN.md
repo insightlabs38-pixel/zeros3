@@ -9,5 +9,7 @@ persistent metadata, physically retained CDC, and pack/layout effects.
 Compare mixed, archive and individual representation/delta ablations.
 Log quoted plan and applied kind, exact file-component allocation,
 and verified archived/direct and current signed bytes.
-No field or policy change. Do not call this a planner bug until
+The mixed search accepts positive modeled read costs while the archive
+profile also guards non-increasing modeled retained bytes; hold all other
+serving knobs fixed in that ablation. No field or policy change. Do not call this a planner bug until
 the actual priced dimensions and physical cause are identified.

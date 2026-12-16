@@ -24,4 +24,8 @@ picked the lowest measured edge price on all nine roles.
 Hold the sampled search when known aligned chronology exists. This result
 does not test cross-family identification at full model width. The count of
 windows is source geometry, not a proof of 16 separate storage reads.
+DF110/111 already sorts eligible ZN7 bases by shared tensor bytes then
+checkpoint proximity. This experiment supports leaving that proximity
+rule alone when timestamps and shared shape are known; it says nothing
+about choosing among unrelated kind-8 catalog candidates.
 Reproduce after LR970/LR972: run screen.py with Python 3.12+.
