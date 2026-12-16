@@ -1,7 +1,7 @@
 # DF115 state
 
-- Status: ACTIVE (odd integrator; partner DF116 construction/admission). Not yet DF115_READY.
-- Owner token: df115-0ebcaca7162a. Lease expires 2026-12-16T12:54:25Z (UTC), renewed by STATE commits.
+- Status: DF115_READY, candidate 6f7679a3 (6f7679a3c19784f4ec7bf14b082968202b925a6d). Integrator lease kept; waiting for DF116_READY.
+- Owner token: df115-0ebcaca7162a. Lease expires 2026-12-16T12:59:18Z (UTC), renewed by STATE commits.
 - Baseline: research/next 19eb389ce10e6dc48ac7e71e9ba50af748287a9d (DF114_COMPLETE; DF112/DF113 integrated at
   748c359b). Proposed shared baseline for DF116; no research/df116 existed at claim (11:11Z) or at 11:39Z.
 - Corpora: dev d-blogs (cfahlgren1/hub-stats blogs.parquet, 6 commits <= 2026-12-01) rewritten as labeled
@@ -12,12 +12,12 @@
   unchanged); toc_check PASS. Lab evidence in raw/lab (memo A/B serial/random/whole, Brotli program economics,
   LZ4 warm-up negative, verified minimal LZ4 restart state).
 - Remaining (in order):
-  1. LZ4_RAW page checkpoints in the engine: minimal restart state (entries accepted after the anchor) in the
-     fragment directory beside ZCk, fenced like DF113's recipe flag; range replay from the checkpoint with early
-     stop at the range end; old-reader refusal, malformed/truncated state, differential and fuzz tests; measure
-     cold first-sight 4 KiB reads (expected bound: the 40% replay share of a cold LZ4 read) and recipe bytes.
-  2. Brotli: program option stays measured (README B); hand DF116 the per-page numbers (program 0.58-0.76 of page
-     bytes, 5.6-10.5x faster replay; memo makes repeat reads ~copy) for read pricing; SST LZ4 blocks: check the
-     memo/early-stop relevance on the in-tree RocksDB fixtures.
-  3. DF115_READY; wait for DF116_READY and released lease; integrate on research/df115-116-integration; regenerate
-     producer identity and toc; validate.sh fast and authority once each; publish by fast-forward.
+  1. Wait for DF116_READY on research/df116 with its contributor lease released (poll every 5 minutes; renew this
+     lease). No research/df116 exists yet; DF116 should start from baseline 19eb389c.
+  2. Integrate on research/df115-116-integration from 6f7679a3 + DF116_READY; resolve shared interfaces (hard-page
+     read prices with the memo, README B/C numbers); regenerate producer identity (ZEROS3_PRODUCER_UPDATE=1
+     TestDF45ProducerIdentity) and check toc; interaction tests only; validate.sh fast and authority once each.
+  3. Publish by non-forced fast-forward of research/next with DF115_COMPLETE DF116_COMPLETE DF115_DF116_INTEGRATED.
+- Closed research (README): Brotli explicit programs measured, not adopted (per-page read pricing is DF116's);
+  LZ4 minimal restart state verified, not adopted (bounded by the 36% replay share; dictionary rebuild limits);
+  SST LZ4 blocks cheap. Adopted: hard-page memo.
