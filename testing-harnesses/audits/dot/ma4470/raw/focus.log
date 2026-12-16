@@ -1,0 +1,22 @@
+=== RUN   TestMA4470BloomFrameChoices
+=== RUN   TestMA4470BloomFrameChoices/wide-dispersed.parquet/0
+    shape_test.go:125: MA4470 case=wide-dispersed.parquet mode=0 requests=80 components=1 recipe=24031 full_source=21969840 tiny_source=21969840 source_calls=160
+=== RUN   TestMA4470BloomFrameChoices/wide-dispersed.parquet/1
+    shape_test.go:125: MA4470 case=wide-dispersed.parquet mode=1 requests=80 components=0 recipe=25066 full_source=1542264 tiny_source=1542264 source_calls=160
+=== RUN   TestMA4470BloomFrameChoices/wide-dispersed.parquet/2
+    shape_test.go:125: MA4470 case=wide-dispersed.parquet mode=2 requests=80 components=0 recipe=24622 full_source=2801136 tiny_source=2308960 source_calls=176
+=== RUN   TestMA4470BloomFrameChoices/wide-clustered.parquet/0
+    shape_test.go:125: MA4470 case=wide-clustered.parquet mode=0 requests=80 components=1 recipe=24064 full_source=12964480 tiny_source=12964480 source_calls=160
+=== RUN   TestMA4470BloomFrameChoices/wide-clustered.parquet/1
+    shape_test.go:125: MA4470 case=wide-clustered.parquet mode=1 requests=80 components=0 recipe=25511 full_source=1340777 tiny_source=1340777 source_calls=160
+=== RUN   TestMA4470BloomFrameChoices/wide-clustered.parquet/2
+    shape_test.go:125: MA4470 case=wide-clustered.parquet mode=2 requests=80 components=0 recipe=24401 full_source=2514683 tiny_source=2247794 source_calls=169
+--- PASS: TestMA4470BloomFrameChoices (11.81s)
+    --- PASS: TestMA4470BloomFrameChoices/wide-dispersed.parquet/0 (2.14s)
+    --- PASS: TestMA4470BloomFrameChoices/wide-dispersed.parquet/1 (2.09s)
+    --- PASS: TestMA4470BloomFrameChoices/wide-dispersed.parquet/2 (1.72s)
+    --- PASS: TestMA4470BloomFrameChoices/wide-clustered.parquet/0 (1.90s)
+    --- PASS: TestMA4470BloomFrameChoices/wide-clustered.parquet/1 (1.98s)
+    --- PASS: TestMA4470BloomFrameChoices/wide-clustered.parquet/2 (1.98s)
+PASS
+ok  	command-line-arguments	11.822s
