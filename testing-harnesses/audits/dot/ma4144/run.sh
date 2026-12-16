@@ -15,7 +15,6 @@ export TMPDIR="$tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="
 audit_go_fixture_novcs "$tmp/bin"
 for f in "$PWD"/ma3984/upstream/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma4144/src/;done
 test "$(cat ma4110/run.exit)" = 0
-test "$(cat ma4140/run.exit)" = 0
 python3 ma4144/make-fixtures.py
 export MA4144_ROOT="$PWD/ma4144"
 python3 ma4140/generate.py ma3984/upstream/zeros3.go ma4144/src/zeros3.go

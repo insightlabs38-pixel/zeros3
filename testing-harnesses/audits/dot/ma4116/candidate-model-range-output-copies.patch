@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
++const rgProducerSource = "122b840a351d1d0c6bd6e4054bdca62d6860ca2477c2a33a2c985b63b91ed0b8"
+ 
+ // END rgProducerSource
+ 
+@@ -143425,6 +143425,11 @@
+ 	if err := c.decodeWork().reserveBytes(n); err != nil {
+ 		return nil, err
+ 	}
++	// Work was reserved above. An exactly covered sole operation
++	// owns the returned slice; no intermediate concatenation is needed.
++	if n > 0 && len(r.Ops) == 1 && r.Ops[0].Size == c.Rep.Size {
++		return repMDreadOp(c, &r.Ops[0], off, n)
++	}
+ 	out := make([]byte, 0, n)
+ 	pos := int64(0)
+ 	for i := range r.Ops {
+@@ -143480,7 +143485,15 @@
+ 		lo, hi := max(off, cs), min(off+n, cs+cn)
+ 		// elements [ea, eb) of this chunk cover the request; each plane is read for those only
+ 		ea, eb := (lo-cs)/w, (hi-cs+w-1)/w
+-		plain := make([]byte, (eb-ea)*w)
++		direct := lo-cs == ea*w && hi-cs == eb*w
++		var plain []byte
++		if direct {
++			first := len(out)
++			out = out[:first+int((eb-ea)*w)]
++			plain = out[first:]
++		} else {
++			plain = make([]byte, (eb-ea)*w)
++		}
+ 		for p := int64(0); p < w; p++ {
+ 			pl, err := repMDreadMemberRange(c, op.Res, cs+p*ne+ea, eb-ea)
+ 			if err != nil {
+@@ -143499,7 +143512,9 @@
+ 				plain[i] ^= bb[i]
+ 			}
+ 		}
+-		out = append(out, plain[lo-cs-ea*w:hi-cs-ea*w]...)
++		if !direct {
++			out = append(out, plain[lo-cs-ea*w:hi-cs-ea*w]...)
++		}
+ 	}
+ 	return out, nil
+ }

@@ -18,10 +18,11 @@ test "$(cat ma4110/run.exit)" = 0
 export ZEROS3_MA4110_DIR="$PWD/ma4110"
 python3 ma4140/generate.py ma3984/upstream/zeros3.go ma4140/src/zeros3.go
 python3 ma4140/probe.py ma4110/ma4110_test.go ma4140/src/audit_history_prune_typed_test.go
+cp ma4140/geometry_test.go ma4140/src/zeros3_ma4140_geometry_test.go
 cd ma4140/src
-gofmt -w zeros3.go audit_history_prune_typed_test.go
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go audit_history_prune_typed_test.go ../../ma4110/manifest.json);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
-targets='^TestMA4140StructuredRangeRecipe$'
+gofmt -w zeros3.go audit_history_prune_typed_test.go zeros3_ma4140_geometry_test.go
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go audit_history_prune_typed_test.go zeros3_ma4140_geometry_test.go ../../ma4110/manifest.json);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d" " -f1)"
+targets='^TestMA4140(StructuredRangeRecipe|SSTFrameGeometry)$'
 run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$targets" -count=1 -timeout=460s
 for p in focus race;do test "$(grep -c 'MA4140 exact' "../raw/$p.log")" -ge 4;done

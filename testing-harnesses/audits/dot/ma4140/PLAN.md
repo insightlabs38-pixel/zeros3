@@ -20,3 +20,10 @@ does not reduce the advertised window or change generic decoding; the
 internal replay receives all block sizes from the already validated
 skeleton and the same plaintext. The complete-frame bound is not safe
 to infer for a restart or an unbounded generic frame reader.
+
+Independent inspection through the installed Zstd 1.5.7 library located
+all three original frame starts at SST offsets 2, 2798 and 4104. Their
+decoded sizes and declared windows are 5,243, 3,893 and 2,505 bytes.
+All three imply an original 2 MiB match-position ring **if** replay
+chooses a modeled block. The dedicated native fixture test verifies
+whether each does and records the true actual capacity of each factor.
