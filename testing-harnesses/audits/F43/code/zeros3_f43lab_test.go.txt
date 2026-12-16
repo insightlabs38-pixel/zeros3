@@ -445,7 +445,7 @@ func TestF43Create(t *testing.T) {
 			f42ms(cr.AssembleCPU), f42ms(cr.ChunkCPU), f42ms(cr.EncodeCPU+cr.MatchCPU), f42ms(cr.ProveCPU), f42ms(cr.CommitCPU))
 	}
 	// refusals on a fresh store: each must return an error and leave no visible object and nothing after settle
-	w, bodies := f43Work1(t, corpus, "pcg-sparse1000")
+	w, bodies := f43Work1(t, corpus, f43Or(os.Getenv("F43_REFUSE"), "pcg-sparse1000"))
 	body := bodies[0]
 	good := f43Desc(w, 0, body)
 	dir := filepath.Join(out, "create-refusals")
@@ -455,7 +455,7 @@ func TestF43Create(t *testing.T) {
 		"wrong-digest": func(sp GenCreateSpec) GenCreateSpec { sp.SHA256[0] ^= 1; return sp },
 		"wrong-recipe": func(sp GenCreateSpec) GenCreateSpec {
 			r := *sp.Bases[0]
-			r.Lo ^= 1
+			r.Off++ // post-freeze: was r.Lo ^= 1, which only changes PCG64 recipes (no-op for Philox)
 			sp.Bases = []*zgRecipe{&r}
 			return sp
 		},

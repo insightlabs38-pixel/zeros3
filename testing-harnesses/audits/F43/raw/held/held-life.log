@@ -1,0 +1,15 @@
+F43ROW	life	built	life	alloc=204800
+F43ROW	life	delete-v0	alloc=204800	base_record=true	live=[v1 v2 v3]
+F43ROW	life	revert-v2	alloc=12746752	base_record=true
+F43ROW	life	delete-v1-v2	alloc=135168	base_record=true	live=[v3]
+F43ROW	life	delete-v3	alloc=114688	base_record=false	live=[]
+F43ROW	life	after-all-deleted	base_record=false
+F43ROW	life	built	life-bundle	alloc=204800
+F43ROW	life	bundle	bundle_bytes=43029843	unique_logical=42977194	import_alloc=47656960	snapshots=1
+F43ROW	life	built	life-corrupt	alloc=204800
+2026/12/16 08:19:22 zeros3: authoritative body of manifest 01a27def-40fb-76a4-98fa-d59615def70f unreadable, trying its CDC chunk list: cas: chunk b7de7ba6a2f9f092f4f7c8fd5243ed5baec2e70f2b98abe63f162871c3d4ba6c is corrupt (content hash mismatch)
+2026/12/16 08:19:22 zeros3: authoritative body of manifest 01a27def-412d-7062-abc3-7cae5090262f unreadable, trying its CDC chunk list: cas: chunk 96484020e54701a418317e19e088c39de5bdf6961a767fcbf0d7dfe990f74df1 is corrupt (content hash mismatch)
+2026/12/16 08:19:22 zeros3: authoritative body of manifest 01a27def-414c-79a0-8555-e2f91c6ef6f7 unreadable, trying its CDC chunk list: cas: chunk 69a5ba0d2383023d64272015d8d583e3bce63c4f6a184f620c5675747396c1c0 is corrupt (content hash mismatch)
+F43ROW	life	corrupt-envelope	tampered=[/chunks/69/a5/69a5ba0d2383023d64272015d8d583e3bce63c4f6a184f620c5675747396c1c0 /chunks/96/48/96484020e54701a418317e19e088c39de5bdf6961a767fcbf0d7dfe990f74df1 /chunks/b7/de/b7de7ba6a2f9f092f4f7c8fd5243ed5baec2e70f2b98abe63f162871c3d4ba6c]	read_errors=3	verify_ok=false	verify_err=<nil>	issues=6
+--- PASS: TestF43Life (4.33s)
+PASS

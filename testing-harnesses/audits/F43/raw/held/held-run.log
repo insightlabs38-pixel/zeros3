@@ -1,0 +1,987 @@
+=== RUN   TestF43Run
+F43ROW	empty	alloc_final=45056
+F43ROW	build	philox-sparse30	synthetic	sparse	cdc	versions=1	bytes=12582915	put_ms=39.1	put_cpu_ms=86.4	alloc_put=12697600	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=12.8	alloc_final=12697600	
+F43ROW	build	philox-sparse30	synthetic	sparse	opt	versions=1	bytes=12582915	put_ms=43.2	put_cpu_ms=90.0	alloc_put=12697600	step_ms=255.2	step_cpu_ms=314.0	maint_cpu_ms=4.0	alloc_final=12873728	applied=0	failed=0
+F43ROW	build	philox-sparse30	synthetic	sparse	opt-arch	versions=1	bytes=12582915	put_ms=41.4	put_cpu_ms=80.2	alloc_put=12697600	step_ms=85.5	step_cpu_ms=155.6	maint_cpu_ms=5.8	alloc_final=12873728	applied=0	failed=0
+F43ROW	genver	philox-sparse30	gen	v0	blob=579	price=12582915	ops=61	copies=31	lit=30	newbases=1	baserec=272	record=121	gen_ms=31.9	match_ms=73.1	enc_ms=0.3	prove_ms=37.0	read_ms=39.6
+F43ROW	build	philox-sparse30	synthetic	sparse	gen	versions=1	bytes=12582915	put_ms=43.2	put_cpu_ms=86.9	alloc_put=12697600	step_ms=202.0	step_cpu_ms=214.5	maint_cpu_ms=5.7	alloc_final=135168	adopted=0	published=1	nogain=0	blobs=579	baserec=272	records=121
+F43ROW	genver	philox-sparse30	gen-hot	v0	blob=579	price=12582915	ops=61	copies=31	lit=30	newbases=1	baserec=272	record=121	gen_ms=104.2	match_ms=120.5	enc_ms=3.1	prove_ms=49.2	read_ms=35.2
+F43ROW	build	philox-sparse30	synthetic	sparse	gen-hot	versions=1	bytes=12582915	put_ms=45.8	put_cpu_ms=84.0	alloc_put=12697600	step_ms=364.2	step_cpu_ms=356.9	maint_cpu_ms=22.3	alloc_final=135168	adopted=0	published=1	nogain=0	blobs=579	baserec=272	records=121
+F43ROW	genver	philox-sparse30	gen-decl	v0	blob=579	price=12582915	ops=61	copies=31	lit=30	newbases=1	baserec=272	record=121	gen_ms=40.7	match_ms=14.8	enc_ms=2.3	prove_ms=41.9	read_ms=70.8
+F43ROW	build	philox-sparse30	synthetic	sparse	gen-decl	versions=1	bytes=12582915	put_ms=64.2	put_cpu_ms=131.5	alloc_put=12697600	step_ms=179.9	step_cpu_ms=215.4	maint_cpu_ms=7.3	alloc_final=135168	adopted=0	published=1	nogain=0	blobs=579	baserec=272	records=121
+F43ROW	genver	philox-sparse30	gen+opt	v0	blob=579	price=12582915	ops=61	copies=31	lit=30	newbases=1	baserec=272	record=121	gen_ms=44.4	match_ms=99.2	enc_ms=0.8	prove_ms=54.6	read_ms=31.6
+F43ROW	build	philox-sparse30	synthetic	sparse	gen+opt	versions=1	bytes=12582915	put_ms=38.2	put_cpu_ms=90.7	alloc_put=12697600	step_ms=400.4	step_cpu_ms=479.4	maint_cpu_ms=6.2	alloc_final=315392	adopted=0	published=1	nogain=0	blobs=579	baserec=272	records=121	applied=0	failed=0
+F43ROW	read	philox-sparse30	cdc	rep=0	whole_all_ms=13.11	whole_all_cpu_ms=32.29	MBps=959	first_range_us=73	r4k_mean_us=111.7	r4k_cpu_mean_us=112.4
+F43ROW	read	philox-sparse30	cdc#AA	rep=0	whole_all_ms=17.95	whole_all_cpu_ms=30.64	MBps=701	first_range_us=79	r4k_mean_us=114.2	r4k_cpu_mean_us=118.9
+F43ROW	read	philox-sparse30	opt	rep=0	whole_all_ms=16.09	whole_all_cpu_ms=40.72	MBps=782	first_range_us=84	r4k_mean_us=111.7	r4k_cpu_mean_us=112.2
+F43ROW	read	philox-sparse30	opt-arch	rep=0	whole_all_ms=11.04	whole_all_cpu_ms=29.36	MBps=1140	first_range_us=69	r4k_mean_us=119.3	r4k_cpu_mean_us=120.2
+F43ROW	read	philox-sparse30	gen	rep=0	whole_all_ms=41.19	whole_all_cpu_ms=44.57	MBps=306	first_range_us=182	r4k_mean_us=39.8	r4k_cpu_mean_us=40.4
+F43ROW	read	philox-sparse30	gen-hot	rep=0	whole_all_ms=38.55	whole_all_cpu_ms=38.95	MBps=326	first_range_us=172	r4k_mean_us=42.4	r4k_cpu_mean_us=43.0
+F43ROW	read	philox-sparse30	gen-decl	rep=0	whole_all_ms=44.16	whole_all_cpu_ms=49.34	MBps=285	first_range_us=213	r4k_mean_us=54.8	r4k_cpu_mean_us=55.2
+F43ROW	read	philox-sparse30	gen+opt	rep=0	whole_all_ms=39.80	whole_all_cpu_ms=44.95	MBps=316	first_range_us=196	r4k_mean_us=50.5	r4k_cpu_mean_us=51.0
+F43ROW	read	philox-sparse30	cdc	rep=1	whole_all_ms=10.24	whole_all_cpu_ms=28.18	MBps=1229	first_range_us=71	r4k_mean_us=115.5	r4k_cpu_mean_us=116.4
+F43ROW	read	philox-sparse30	cdc#AA	rep=1	whole_all_ms=9.24	whole_all_cpu_ms=23.90	MBps=1362	first_range_us=61	r4k_mean_us=106.2	r4k_cpu_mean_us=106.9
+F43ROW	read	philox-sparse30	opt	rep=1	whole_all_ms=7.28	whole_all_cpu_ms=18.29	MBps=1728	first_range_us=76	r4k_mean_us=95.9	r4k_cpu_mean_us=96.4
+F43ROW	read	philox-sparse30	opt-arch	rep=1	whole_all_ms=10.30	whole_all_cpu_ms=20.83	MBps=1221	first_range_us=74	r4k_mean_us=114.5	r4k_cpu_mean_us=115.5
+F43ROW	read	philox-sparse30	gen	rep=1	whole_all_ms=43.70	whole_all_cpu_ms=45.73	MBps=288	first_range_us=203	r4k_mean_us=55.8	r4k_cpu_mean_us=56.6
+F43ROW	read	philox-sparse30	gen-hot	rep=1	whole_all_ms=46.02	whole_all_cpu_ms=49.56	MBps=273	first_range_us=234	r4k_mean_us=49.3	r4k_cpu_mean_us=50.0
+F43ROW	read	philox-sparse30	gen-decl	rep=1	whole_all_ms=34.93	whole_all_cpu_ms=39.11	MBps=360	first_range_us=217	r4k_mean_us=46.0	r4k_cpu_mean_us=46.4
+F43ROW	read	philox-sparse30	gen+opt	rep=1	whole_all_ms=32.66	whole_all_cpu_ms=37.20	MBps=385	first_range_us=195	r4k_mean_us=53.3	r4k_cpu_mean_us=54.0
+F43ROW	read	philox-sparse30	cdc	rep=2	whole_all_ms=14.01	whole_all_cpu_ms=32.34	MBps=898	first_range_us=56	r4k_mean_us=93.3	r4k_cpu_mean_us=93.9
+F43ROW	read	philox-sparse30	cdc#AA	rep=2	whole_all_ms=9.94	whole_all_cpu_ms=23.88	MBps=1266	first_range_us=103	r4k_mean_us=82.2	r4k_cpu_mean_us=82.6
+F43ROW	read	philox-sparse30	opt	rep=2	whole_all_ms=7.15	whole_all_cpu_ms=17.70	MBps=1760	first_range_us=60	r4k_mean_us=88.3	r4k_cpu_mean_us=88.6
+F43ROW	read	philox-sparse30	opt-arch	rep=2	whole_all_ms=11.54	whole_all_cpu_ms=21.33	MBps=1090	first_range_us=54	r4k_mean_us=83.1	r4k_cpu_mean_us=83.6
+F43ROW	read	philox-sparse30	gen	rep=2	whole_all_ms=35.28	whole_all_cpu_ms=38.77	MBps=357	first_range_us=320	r4k_mean_us=47.9	r4k_cpu_mean_us=48.8
+F43ROW	read	philox-sparse30	gen-hot	rep=2	whole_all_ms=34.63	whole_all_cpu_ms=38.85	MBps=363	first_range_us=182	r4k_mean_us=36.7	r4k_cpu_mean_us=37.4
+F43ROW	read	philox-sparse30	gen-decl	rep=2	whole_all_ms=36.42	whole_all_cpu_ms=40.24	MBps=345	first_range_us=229	r4k_mean_us=42.1	r4k_cpu_mean_us=42.8
+F43ROW	read	philox-sparse30	gen+opt	rep=2	whole_all_ms=34.12	whole_all_cpu_ms=37.92	MBps=369	first_range_us=186	r4k_mean_us=37.6	r4k_cpu_mean_us=37.9
+F43ROW	read	philox-sparse30	cdc	rep=3	whole_all_ms=7.54	whole_all_cpu_ms=20.71	MBps=1669	first_range_us=60	r4k_mean_us=88.5	r4k_cpu_mean_us=88.8
+F43ROW	read	philox-sparse30	cdc#AA	rep=3	whole_all_ms=9.88	whole_all_cpu_ms=23.25	MBps=1273	first_range_us=63	r4k_mean_us=88.8	r4k_cpu_mean_us=89.5
+F43ROW	read	philox-sparse30	opt	rep=3	whole_all_ms=7.78	whole_all_cpu_ms=17.64	MBps=1618	first_range_us=77	r4k_mean_us=97.2	r4k_cpu_mean_us=104.2
+F43ROW	read	philox-sparse30	opt-arch	rep=3	whole_all_ms=9.06	whole_all_cpu_ms=18.95	MBps=1388	first_range_us=60	r4k_mean_us=86.7	r4k_cpu_mean_us=87.4
+F43ROW	read	philox-sparse30	gen	rep=3	whole_all_ms=35.66	whole_all_cpu_ms=36.26	MBps=353	first_range_us=186	r4k_mean_us=29.6	r4k_cpu_mean_us=30.2
+F43ROW	read	philox-sparse30	gen-hot	rep=3	whole_all_ms=29.33	whole_all_cpu_ms=32.08	MBps=429	first_range_us=150	r4k_mean_us=36.3	r4k_cpu_mean_us=36.6
+F43ROW	read	philox-sparse30	gen-decl	rep=3	whole_all_ms=39.28	whole_all_cpu_ms=43.74	MBps=320	first_range_us=256	r4k_mean_us=57.5	r4k_cpu_mean_us=58.4
+F43ROW	read	philox-sparse30	gen+opt	rep=3	whole_all_ms=34.59	whole_all_cpu_ms=38.18	MBps=364	first_range_us=243	r4k_mean_us=41.8	r4k_cpu_mean_us=42.4
+F43ROW	read	philox-sparse30	cdc	rep=4	whole_all_ms=10.32	whole_all_cpu_ms=25.68	MBps=1219	first_range_us=54	r4k_mean_us=86.2	r4k_cpu_mean_us=86.6
+F43ROW	read	philox-sparse30	cdc#AA	rep=4	whole_all_ms=7.96	whole_all_cpu_ms=21.44	MBps=1581	first_range_us=52	r4k_mean_us=101.9	r4k_cpu_mean_us=98.8
+F43ROW	read	philox-sparse30	opt	rep=4	whole_all_ms=6.52	whole_all_cpu_ms=16.79	MBps=1931	first_range_us=66	r4k_mean_us=92.7	r4k_cpu_mean_us=93.1
+F43ROW	read	philox-sparse30	opt-arch	rep=4	whole_all_ms=10.88	whole_all_cpu_ms=21.61	MBps=1157	first_range_us=54	r4k_mean_us=90.7	r4k_cpu_mean_us=97.1
+F43ROW	read	philox-sparse30	gen	rep=4	whole_all_ms=99.45	whole_all_cpu_ms=106.36	MBps=127	first_range_us=643	r4k_mean_us=89.1	r4k_cpu_mean_us=89.5
+F43ROW	read	philox-sparse30	gen-hot	rep=4	whole_all_ms=57.18	whole_all_cpu_ms=60.68	MBps=220	first_range_us=165	r4k_mean_us=31.7	r4k_cpu_mean_us=32.2
+F43ROW	read	philox-sparse30	gen-decl	rep=4	whole_all_ms=44.22	whole_all_cpu_ms=47.64	MBps=285	first_range_us=347	r4k_mean_us=30.5	r4k_cpu_mean_us=31.4
+F43ROW	read	philox-sparse30	gen+opt	rep=4	whole_all_ms=30.65	whole_all_cpu_ms=34.68	MBps=411	first_range_us=192	r4k_mean_us=25.4	r4k_cpu_mean_us=26.2
+F43ROW	verify	philox-sparse30	cdc	deep_ok	cpu_ms=70.8
+F43ROW	verify	philox-sparse30	opt	deep_ok	cpu_ms=88.0
+F43ROW	verify	philox-sparse30	opt-arch	deep_ok	cpu_ms=69.7
+F43ROW	verify	philox-sparse30	gen	deep_ok	cpu_ms=193.7
+F43ROW	verify	philox-sparse30	gen-hot	deep_ok	cpu_ms=138.7
+F43ROW	verify	philox-sparse30	gen-decl	deep_ok	cpu_ms=96.2
+F43ROW	verify	philox-sparse30	gen+opt	deep_ok	cpu_ms=81.0
+F43ROW	build	philox-sparse3000	synthetic	sparse	cdc	versions=1	bytes=12582915	put_ms=39.2	put_cpu_ms=84.7	alloc_put=12697600	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=10.8	alloc_final=12697600	
+F43ROW	build	philox-sparse3000	synthetic	sparse	opt	versions=1	bytes=12582915	put_ms=45.1	put_cpu_ms=86.7	alloc_put=12697600	step_ms=98.2	step_cpu_ms=192.7	maint_cpu_ms=5.2	alloc_final=12873728	applied=0	failed=0
+F43ROW	build	philox-sparse3000	synthetic	sparse	opt-arch	versions=1	bytes=12582915	put_ms=49.3	put_cpu_ms=101.5	alloc_put=12697600	step_ms=99.1	step_cpu_ms=176.2	maint_cpu_ms=5.0	alloc_final=12873728	applied=0	failed=0
+F43ROW	genver	philox-sparse3000	gen	v0	blob=23490	price=12582915	ops=5975	copies=2988	lit=3200	newbases=1	baserec=272	record=189	gen_ms=46.5	match_ms=90.6	enc_ms=19.2	prove_ms=48.4	read_ms=45.4
+F43ROW	build	philox-sparse3000	synthetic	sparse	gen	versions=1	bytes=12582915	put_ms=48.2	put_cpu_ms=96.8	alloc_put=12697600	step_ms=268.1	step_cpu_ms=286.2	maint_cpu_ms=7.3	alloc_final=180224	adopted=0	published=1	nogain=0	blobs=23490	baserec=272	records=189
+F43ROW	genver	philox-sparse3000	gen-hot	v0	blob=27870	price=12582915	ops=5975	copies=2988	lit=3200	newbases=1	baserec=272	record=223	gen_ms=42.3	match_ms=72.7	enc_ms=5.1	prove_ms=38.0	read_ms=33.3
+F43ROW	build	philox-sparse3000	synthetic	sparse	gen-hot	versions=1	bytes=12582915	put_ms=39.1	put_cpu_ms=77.3	alloc_put=12697600	step_ms=230.1	step_cpu_ms=239.7	maint_cpu_ms=6.2	alloc_final=196608	adopted=0	published=1	nogain=0	blobs=27870	baserec=272	records=223
+F43ROW	genver	philox-sparse3000	gen-decl	v0	blob=24047	price=12582915	ops=5985	copies=2993	lit=3058	newbases=1	baserec=272	record=189	gen_ms=34.7	match_ms=9.5	enc_ms=14.4	prove_ms=45.0	read_ms=31.0
+F43ROW	build	philox-sparse3000	synthetic	sparse	gen-decl	versions=1	bytes=12582915	put_ms=41.6	put_cpu_ms=82.2	alloc_put=12697600	step_ms=158.5	step_cpu_ms=175.6	maint_cpu_ms=5.8	alloc_final=180224	adopted=0	published=1	nogain=0	blobs=24047	baserec=272	records=189
+F43ROW	genver	philox-sparse3000	gen+opt	v0	blob=23490	price=12582915	ops=5975	copies=2988	lit=3200	newbases=1	baserec=272	record=189	gen_ms=51.4	match_ms=87.5	enc_ms=23.4	prove_ms=72.8	read_ms=36.2
+F43ROW	build	philox-sparse3000	synthetic	sparse	gen+opt	versions=1	bytes=12582915	put_ms=44.3	put_cpu_ms=86.3	alloc_put=12697600	step_ms=443.3	step_cpu_ms=529.5	maint_cpu_ms=8.4	alloc_final=368640	adopted=0	published=1	nogain=0	blobs=23490	baserec=272	records=189	applied=0	failed=0
+F43ROW	read	philox-sparse3000	cdc	rep=0	whole_all_ms=11.43	whole_all_cpu_ms=27.24	MBps=1100	first_range_us=59	r4k_mean_us=97.8	r4k_cpu_mean_us=95.9
+F43ROW	read	philox-sparse3000	cdc#AA	rep=0	whole_all_ms=12.53	whole_all_cpu_ms=22.64	MBps=1004	first_range_us=57	r4k_mean_us=94.9	r4k_cpu_mean_us=91.1
+F43ROW	read	philox-sparse3000	opt	rep=0	whole_all_ms=13.67	whole_all_cpu_ms=26.26	MBps=920	first_range_us=80	r4k_mean_us=106.5	r4k_cpu_mean_us=107.5
+F43ROW	read	philox-sparse3000	opt-arch	rep=0	whole_all_ms=8.79	whole_all_cpu_ms=21.86	MBps=1431	first_range_us=68	r4k_mean_us=113.0	r4k_cpu_mean_us=117.6
+F43ROW	read	philox-sparse3000	gen	rep=0	whole_all_ms=38.80	whole_all_cpu_ms=42.18	MBps=324	first_range_us=279	r4k_mean_us=60.8	r4k_cpu_mean_us=61.4
+F43ROW	read	philox-sparse3000	gen-hot	rep=0	whole_all_ms=40.31	whole_all_cpu_ms=40.51	MBps=312	first_range_us=221	r4k_mean_us=70.5	r4k_cpu_mean_us=71.5
+F43ROW	read	philox-sparse3000	gen-decl	rep=0	whole_all_ms=45.72	whole_all_cpu_ms=46.91	MBps=275	first_range_us=298	r4k_mean_us=81.5	r4k_cpu_mean_us=82.2
+F43ROW	read	philox-sparse3000	gen+opt	rep=0	whole_all_ms=40.56	whole_all_cpu_ms=46.27	MBps=310	first_range_us=226	r4k_mean_us=64.5	r4k_cpu_mean_us=65.2
+F43ROW	read	philox-sparse3000	cdc	rep=1	whole_all_ms=8.95	whole_all_cpu_ms=25.38	MBps=1406	first_range_us=53	r4k_mean_us=83.6	r4k_cpu_mean_us=84.0
+F43ROW	read	philox-sparse3000	cdc#AA	rep=1	whole_all_ms=9.28	whole_all_cpu_ms=21.38	MBps=1355	first_range_us=58	r4k_mean_us=78.9	r4k_cpu_mean_us=79.4
+F43ROW	read	philox-sparse3000	opt	rep=1	whole_all_ms=7.03	whole_all_cpu_ms=17.33	MBps=1789	first_range_us=64	r4k_mean_us=97.1	r4k_cpu_mean_us=97.9
+F43ROW	read	philox-sparse3000	opt-arch	rep=1	whole_all_ms=7.50	whole_all_cpu_ms=17.73	MBps=1678	first_range_us=54	r4k_mean_us=86.4	r4k_cpu_mean_us=86.9
+F43ROW	read	philox-sparse3000	gen	rep=1	whole_all_ms=40.86	whole_all_cpu_ms=43.14	MBps=308	first_range_us=217	r4k_mean_us=67.4	r4k_cpu_mean_us=67.8
+F43ROW	read	philox-sparse3000	gen-hot	rep=1	whole_all_ms=34.90	whole_all_cpu_ms=42.12	MBps=361	first_range_us=259	r4k_mean_us=44.9	r4k_cpu_mean_us=45.2
+F43ROW	read	philox-sparse3000	gen-decl	rep=1	whole_all_ms=33.94	whole_all_cpu_ms=38.99	MBps=371	first_range_us=193	r4k_mean_us=52.5	r4k_cpu_mean_us=53.2
+F43ROW	read	philox-sparse3000	gen+opt	rep=1	whole_all_ms=43.70	whole_all_cpu_ms=46.20	MBps=288	first_range_us=3059	r4k_mean_us=78.4	r4k_cpu_mean_us=83.4
+F43ROW	read	philox-sparse3000	cdc	rep=2	whole_all_ms=9.49	whole_all_cpu_ms=23.85	MBps=1326	first_range_us=92	r4k_mean_us=106.0	r4k_cpu_mean_us=88.6
+F43ROW	read	philox-sparse3000	cdc#AA	rep=2	whole_all_ms=7.31	whole_all_cpu_ms=19.89	MBps=1721	first_range_us=62	r4k_mean_us=84.8	r4k_cpu_mean_us=85.2
+F43ROW	read	philox-sparse3000	opt	rep=2	whole_all_ms=7.28	whole_all_cpu_ms=16.67	MBps=1729	first_range_us=58	r4k_mean_us=89.5	r4k_cpu_mean_us=90.0
+F43ROW	read	philox-sparse3000	opt-arch	rep=2	whole_all_ms=8.49	whole_all_cpu_ms=18.39	MBps=1482	first_range_us=65	r4k_mean_us=84.7	r4k_cpu_mean_us=85.1
+F43ROW	read	philox-sparse3000	gen	rep=2	whole_all_ms=39.55	whole_all_cpu_ms=42.47	MBps=318	first_range_us=256	r4k_mean_us=74.8	r4k_cpu_mean_us=86.0
+F43ROW	read	philox-sparse3000	gen-hot	rep=2	whole_all_ms=36.98	whole_all_cpu_ms=39.96	MBps=340	first_range_us=304	r4k_mean_us=45.7	r4k_cpu_mean_us=46.4
+F43ROW	read	philox-sparse3000	gen-decl	rep=2	whole_all_ms=35.96	whole_all_cpu_ms=40.19	MBps=350	first_range_us=226	r4k_mean_us=52.7	r4k_cpu_mean_us=53.2
+F43ROW	read	philox-sparse3000	gen+opt	rep=2	whole_all_ms=42.46	whole_all_cpu_ms=42.98	MBps=296	first_range_us=273	r4k_mean_us=53.4	r4k_cpu_mean_us=53.9
+F43ROW	read	philox-sparse3000	cdc	rep=3	whole_all_ms=9.93	whole_all_cpu_ms=27.20	MBps=1267	first_range_us=54	r4k_mean_us=87.9	r4k_cpu_mean_us=81.8
+F43ROW	read	philox-sparse3000	cdc#AA	rep=3	whole_all_ms=8.54	whole_all_cpu_ms=23.55	MBps=1473	first_range_us=49	r4k_mean_us=83.7	r4k_cpu_mean_us=84.2
+F43ROW	read	philox-sparse3000	opt	rep=3	whole_all_ms=7.73	whole_all_cpu_ms=19.48	MBps=1628	first_range_us=131	r4k_mean_us=120.4	r4k_cpu_mean_us=117.9
+F43ROW	read	philox-sparse3000	opt-arch	rep=3	whole_all_ms=8.40	whole_all_cpu_ms=18.65	MBps=1499	first_range_us=58	r4k_mean_us=84.8	r4k_cpu_mean_us=85.1
+F43ROW	read	philox-sparse3000	gen	rep=3	whole_all_ms=47.27	whole_all_cpu_ms=52.63	MBps=266	first_range_us=358	r4k_mean_us=90.6	r4k_cpu_mean_us=91.0
+F43ROW	read	philox-sparse3000	gen-hot	rep=3	whole_all_ms=44.78	whole_all_cpu_ms=48.21	MBps=281	first_range_us=266	r4k_mean_us=71.5	r4k_cpu_mean_us=69.6
+F43ROW	read	philox-sparse3000	gen-decl	rep=3	whole_all_ms=39.82	whole_all_cpu_ms=41.53	MBps=316	first_range_us=205	r4k_mean_us=58.4	r4k_cpu_mean_us=59.1
+F43ROW	read	philox-sparse3000	gen+opt	rep=3	whole_all_ms=39.64	whole_all_cpu_ms=45.77	MBps=317	first_range_us=264	r4k_mean_us=71.5	r4k_cpu_mean_us=69.1
+F43ROW	read	philox-sparse3000	cdc	rep=4	whole_all_ms=9.22	whole_all_cpu_ms=25.66	MBps=1364	first_range_us=84	r4k_mean_us=158.6	r4k_cpu_mean_us=290.4
+F43ROW	read	philox-sparse3000	cdc#AA	rep=4	whole_all_ms=9.04	whole_all_cpu_ms=20.01	MBps=1391	first_range_us=93	r4k_mean_us=105.3	r4k_cpu_mean_us=105.9
+F43ROW	read	philox-sparse3000	opt	rep=4	whole_all_ms=8.40	whole_all_cpu_ms=20.71	MBps=1499	first_range_us=73	r4k_mean_us=100.5	r4k_cpu_mean_us=101.2
+F43ROW	read	philox-sparse3000	opt-arch	rep=4	whole_all_ms=9.42	whole_all_cpu_ms=23.05	MBps=1335	first_range_us=59	r4k_mean_us=80.9	r4k_cpu_mean_us=81.2
+F43ROW	read	philox-sparse3000	gen	rep=4	whole_all_ms=37.05	whole_all_cpu_ms=38.45	MBps=340	first_range_us=232	r4k_mean_us=72.7	r4k_cpu_mean_us=73.0
+F43ROW	read	philox-sparse3000	gen-hot	rep=4	whole_all_ms=40.92	whole_all_cpu_ms=43.50	MBps=308	first_range_us=193	r4k_mean_us=53.4	r4k_cpu_mean_us=54.1
+F43ROW	read	philox-sparse3000	gen-decl	rep=4	whole_all_ms=35.61	whole_all_cpu_ms=39.46	MBps=353	first_range_us=205	r4k_mean_us=49.4	r4k_cpu_mean_us=50.0
+F43ROW	read	philox-sparse3000	gen+opt	rep=4	whole_all_ms=41.66	whole_all_cpu_ms=46.90	MBps=302	first_range_us=254	r4k_mean_us=57.5	r4k_cpu_mean_us=57.9
+F43ROW	verify	philox-sparse3000	cdc	deep_ok	cpu_ms=67.7
+F43ROW	verify	philox-sparse3000	opt	deep_ok	cpu_ms=74.0
+F43ROW	verify	philox-sparse3000	opt-arch	deep_ok	cpu_ms=63.9
+F43ROW	verify	philox-sparse3000	gen	deep_ok	cpu_ms=152.0
+F43ROW	verify	philox-sparse3000	gen-hot	deep_ok	cpu_ms=110.8
+F43ROW	verify	philox-sparse3000	gen-decl	deep_ok	cpu_ms=86.0
+F43ROW	verify	philox-sparse3000	gen+opt	deep_ok	cpu_ms=83.6
+F43ROW	build	philox-sparse300000	synthetic	sparse	cdc	versions=1	bytes=12582915	put_ms=36.5	put_cpu_ms=82.6	alloc_put=12697600	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=13.4	alloc_final=12697600	
+F43ROW	build	philox-sparse300000	synthetic	sparse	opt	versions=1	bytes=12582915	put_ms=37.4	put_cpu_ms=81.0	alloc_put=12697600	step_ms=103.9	step_cpu_ms=175.0	maint_cpu_ms=5.2	alloc_final=12873728	applied=0	failed=0
+F43ROW	build	philox-sparse300000	synthetic	sparse	opt-arch	versions=1	bytes=12582915	put_ms=39.9	put_cpu_ms=79.9	alloc_put=12697600	step_ms=92.7	step_cpu_ms=179.6	maint_cpu_ms=4.9	alloc_final=12873728	applied=0	failed=0
+F43ROW	genver	philox-sparse300000	gen	v0	blob=813638	price=12582915	ops=300652	copies=150326	lit=2417327	newbases=1	baserec=272	record=3219	gen_ms=40.4	match_ms=714.9	enc_ms=1913.7	prove_ms=138.1	read_ms=42.5
+F43ROW	build	philox-sparse300000	synthetic	sparse	gen	versions=1	bytes=12582915	put_ms=40.5	put_cpu_ms=84.1	alloc_put=12697600	step_ms=2505.7	step_cpu_ms=2911.0	maint_cpu_ms=14.2	alloc_final=1982464	adopted=0	published=1	nogain=0	blobs=813638	baserec=272	records=3219
+F43ROW	genver	philox-sparse300000	gen-hot	v0	blob=942226	price=12582915	ops=300652	copies=150326	lit=2417327	newbases=1	baserec=272	record=3351	gen_ms=41.4	match_ms=426.1	enc_ms=299.8	prove_ms=74.8	read_ms=30.5
+F43ROW	build	philox-sparse300000	synthetic	sparse	gen-hot	versions=1	bytes=12582915	put_ms=42.1	put_cpu_ms=86.4	alloc_put=12697600	step_ms=699.7	step_cpu_ms=940.3	maint_cpu_ms=13.0	alloc_final=2035712	adopted=0	published=1	nogain=0	blobs=942226	baserec=272	records=3351
+F43ROW	genver	philox-sparse300000	gen-decl	v0	blob=775328	price=12582915	ops=408336	copies=204168	lit=970211	newbases=1	baserec=272	record=1790	gen_ms=28.2	match_ms=84.5	enc_ms=1295.6	prove_ms=146.1	read_ms=38.8
+F43ROW	build	philox-sparse300000	synthetic	sparse	gen-decl	versions=1	bytes=12582915	put_ms=33.2	put_cpu_ms=72.9	alloc_put=12697600	step_ms=1444.3	step_cpu_ms=1644.6	maint_cpu_ms=9.7	alloc_final=1331200	adopted=0	published=1	nogain=0	blobs=775328	baserec=272	records=1790
+F43ROW	genver	philox-sparse300000	gen+opt	v0	blob=813638	price=12582915	ops=300652	copies=150326	lit=2417327	newbases=1	baserec=272	record=3219	gen_ms=27.9	match_ms=230.2	enc_ms=1859.1	prove_ms=141.8	read_ms=35.9
+F43ROW	build	philox-sparse300000	synthetic	sparse	gen+opt	versions=1	bytes=12582915	put_ms=34.7	put_cpu_ms=77.7	alloc_put=12697600	step_ms=2498.7	step_cpu_ms=2741.5	maint_cpu_ms=12.4	alloc_final=2416640	adopted=0	published=1	nogain=0	blobs=813638	baserec=272	records=3219	applied=0	failed=0
+F43ROW	read	philox-sparse300000	cdc	rep=0	whole_all_ms=10.97	whole_all_cpu_ms=26.43	MBps=1147	first_range_us=66	r4k_mean_us=76.0	r4k_cpu_mean_us=85.0
+F43ROW	read	philox-sparse300000	cdc#AA	rep=0	whole_all_ms=6.64	whole_all_cpu_ms=16.27	MBps=1896	first_range_us=46	r4k_mean_us=67.1	r4k_cpu_mean_us=67.8
+F43ROW	read	philox-sparse300000	opt	rep=0	whole_all_ms=8.80	whole_all_cpu_ms=18.36	MBps=1429	first_range_us=50	r4k_mean_us=64.9	r4k_cpu_mean_us=65.1
+F43ROW	read	philox-sparse300000	opt-arch	rep=0	whole_all_ms=10.12	whole_all_cpu_ms=23.49	MBps=1244	first_range_us=132	r4k_mean_us=65.7	r4k_cpu_mean_us=66.4
+F43ROW	read	philox-sparse300000	gen	rep=0	whole_all_ms=100.29	whole_all_cpu_ms=134.64	MBps=125	first_range_us=1019	r4k_mean_us=1617.9	r4k_cpu_mean_us=1688.2
+F43ROW	read	philox-sparse300000	gen-hot	rep=0	whole_all_ms=76.11	whole_all_cpu_ms=89.60	MBps=165	first_range_us=547	r4k_mean_us=830.9	r4k_cpu_mean_us=824.9
+F43ROW	read	philox-sparse300000	gen-decl	rep=0	whole_all_ms=109.52	whole_all_cpu_ms=157.14	MBps=115	first_range_us=1106	r4k_mean_us=1405.8	r4k_cpu_mean_us=2101.1
+F43ROW	read	philox-sparse300000	gen+opt	rep=0	whole_all_ms=99.86	whole_all_cpu_ms=137.22	MBps=126	first_range_us=924	r4k_mean_us=1318.3	r4k_cpu_mean_us=1934.6
+F43ROW	read	philox-sparse300000	cdc	rep=1	whole_all_ms=9.79	whole_all_cpu_ms=25.30	MBps=1285	first_range_us=52	r4k_mean_us=66.0	r4k_cpu_mean_us=66.4
+F43ROW	read	philox-sparse300000	cdc#AA	rep=1	whole_all_ms=10.16	whole_all_cpu_ms=25.25	MBps=1239	first_range_us=70	r4k_mean_us=76.4	r4k_cpu_mean_us=77.1
+F43ROW	read	philox-sparse300000	opt	rep=1	whole_all_ms=7.08	whole_all_cpu_ms=17.90	MBps=1777	first_range_us=53	r4k_mean_us=63.1	r4k_cpu_mean_us=63.8
+F43ROW	read	philox-sparse300000	opt-arch	rep=1	whole_all_ms=8.65	whole_all_cpu_ms=19.49	MBps=1455	first_range_us=52	r4k_mean_us=67.9	r4k_cpu_mean_us=66.8
+F43ROW	read	philox-sparse300000	gen	rep=1	whole_all_ms=106.14	whole_all_cpu_ms=143.84	MBps=119	first_range_us=961	r4k_mean_us=1175.3	r4k_cpu_mean_us=1594.5
+F43ROW	read	philox-sparse300000	gen-hot	rep=1	whole_all_ms=78.00	whole_all_cpu_ms=90.53	MBps=161	first_range_us=508	r4k_mean_us=907.8	r4k_cpu_mean_us=917.1
+F43ROW	read	philox-sparse300000	gen-decl	rep=1	whole_all_ms=104.50	whole_all_cpu_ms=144.55	MBps=120	first_range_us=806	r4k_mean_us=1227.3	r4k_cpu_mean_us=2030.0
+F43ROW	read	philox-sparse300000	gen+opt	rep=1	whole_all_ms=104.77	whole_all_cpu_ms=137.32	MBps=120	first_range_us=850	r4k_mean_us=1306.0	r4k_cpu_mean_us=1777.6
+F43ROW	read	philox-sparse300000	cdc	rep=2	whole_all_ms=8.63	whole_all_cpu_ms=22.21	MBps=1457	first_range_us=80	r4k_mean_us=86.5	r4k_cpu_mean_us=73.2
+F43ROW	read	philox-sparse300000	cdc#AA	rep=2	whole_all_ms=10.84	whole_all_cpu_ms=19.94	MBps=1160	first_range_us=58	r4k_mean_us=63.8	r4k_cpu_mean_us=64.2
+F43ROW	read	philox-sparse300000	opt	rep=2	whole_all_ms=8.88	whole_all_cpu_ms=21.02	MBps=1418	first_range_us=61	r4k_mean_us=134.1	r4k_cpu_mean_us=147.2
+F43ROW	read	philox-sparse300000	opt-arch	rep=2	whole_all_ms=7.86	whole_all_cpu_ms=21.08	MBps=1601	first_range_us=60	r4k_mean_us=71.9	r4k_cpu_mean_us=72.9
+F43ROW	read	philox-sparse300000	gen	rep=2	whole_all_ms=116.89	whole_all_cpu_ms=152.47	MBps=108	first_range_us=1172	r4k_mean_us=1443.4	r4k_cpu_mean_us=2035.0
+F43ROW	read	philox-sparse300000	gen-hot	rep=2	whole_all_ms=75.51	whole_all_cpu_ms=88.03	MBps=167	first_range_us=516	r4k_mean_us=992.8	r4k_cpu_mean_us=1469.0
+F43ROW	read	philox-sparse300000	gen-decl	rep=2	whole_all_ms=120.31	whole_all_cpu_ms=169.32	MBps=105	first_range_us=1134	r4k_mean_us=1298.8	r4k_cpu_mean_us=1792.8
+F43ROW	read	philox-sparse300000	gen+opt	rep=2	whole_all_ms=116.75	whole_all_cpu_ms=159.34	MBps=108	first_range_us=1294	r4k_mean_us=1377.9	r4k_cpu_mean_us=1971.8
+F43ROW	read	philox-sparse300000	cdc	rep=3	whole_all_ms=10.66	whole_all_cpu_ms=24.11	MBps=1181	first_range_us=69	r4k_mean_us=79.1	r4k_cpu_mean_us=80.0
+F43ROW	read	philox-sparse300000	cdc#AA	rep=3	whole_all_ms=10.76	whole_all_cpu_ms=20.94	MBps=1170	first_range_us=63	r4k_mean_us=62.3	r4k_cpu_mean_us=62.8
+F43ROW	read	philox-sparse300000	opt	rep=3	whole_all_ms=8.53	whole_all_cpu_ms=23.53	MBps=1474	first_range_us=77	r4k_mean_us=69.1	r4k_cpu_mean_us=69.8
+F43ROW	read	philox-sparse300000	opt-arch	rep=3	whole_all_ms=9.47	whole_all_cpu_ms=25.29	MBps=1328	first_range_us=59	r4k_mean_us=76.4	r4k_cpu_mean_us=77.1
+F43ROW	read	philox-sparse300000	gen	rep=3	whole_all_ms=124.03	whole_all_cpu_ms=157.85	MBps=101	first_range_us=1374	r4k_mean_us=1387.5	r4k_cpu_mean_us=1936.6
+F43ROW	read	philox-sparse300000	gen-hot	rep=3	whole_all_ms=73.87	whole_all_cpu_ms=86.99	MBps=170	first_range_us=568	r4k_mean_us=694.0	r4k_cpu_mean_us=696.0
+F43ROW	read	philox-sparse300000	gen-decl	rep=3	whole_all_ms=138.34	whole_all_cpu_ms=143.83	MBps=91	first_range_us=1238	r4k_mean_us=1701.1	r4k_cpu_mean_us=2466.1
+F43ROW	read	philox-sparse300000	gen+opt	rep=3	whole_all_ms=125.90	whole_all_cpu_ms=175.41	MBps=100	first_range_us=1143	r4k_mean_us=1373.3	r4k_cpu_mean_us=1969.5
+F43ROW	read	philox-sparse300000	cdc	rep=4	whole_all_ms=9.32	whole_all_cpu_ms=23.07	MBps=1350	first_range_us=68	r4k_mean_us=74.8	r4k_cpu_mean_us=75.5
+F43ROW	read	philox-sparse300000	cdc#AA	rep=4	whole_all_ms=8.85	whole_all_cpu_ms=23.44	MBps=1422	first_range_us=54	r4k_mean_us=71.4	r4k_cpu_mean_us=72.5
+F43ROW	read	philox-sparse300000	opt	rep=4	whole_all_ms=7.29	whole_all_cpu_ms=17.61	MBps=1726	first_range_us=61	r4k_mean_us=81.6	r4k_cpu_mean_us=82.6
+F43ROW	read	philox-sparse300000	opt-arch	rep=4	whole_all_ms=11.82	whole_all_cpu_ms=19.94	MBps=1064	first_range_us=50	r4k_mean_us=65.5	r4k_cpu_mean_us=66.2
+F43ROW	read	philox-sparse300000	gen	rep=4	whole_all_ms=124.12	whole_all_cpu_ms=174.68	MBps=101	first_range_us=1113	r4k_mean_us=1432.6	r4k_cpu_mean_us=2069.8
+F43ROW	read	philox-sparse300000	gen-hot	rep=4	whole_all_ms=87.77	whole_all_cpu_ms=102.83	MBps=143	first_range_us=510	r4k_mean_us=753.5	r4k_cpu_mean_us=771.1
+F43ROW	read	philox-sparse300000	gen-decl	rep=4	whole_all_ms=114.18	whole_all_cpu_ms=151.39	MBps=110	first_range_us=867	r4k_mean_us=1536.2	r4k_cpu_mean_us=2549.4
+F43ROW	read	philox-sparse300000	gen+opt	rep=4	whole_all_ms=120.01	whole_all_cpu_ms=164.57	MBps=105	first_range_us=1226	r4k_mean_us=1820.3	r4k_cpu_mean_us=2437.6
+F43ROW	verify	philox-sparse300000	cdc	deep_ok	cpu_ms=56.4
+F43ROW	verify	philox-sparse300000	opt	deep_ok	cpu_ms=82.5
+F43ROW	verify	philox-sparse300000	opt-arch	deep_ok	cpu_ms=78.6
+F43ROW	verify	philox-sparse300000	gen	deep_ok	cpu_ms=380.4
+F43ROW	verify	philox-sparse300000	gen-hot	deep_ok	cpu_ms=254.6
+F43ROW	verify	philox-sparse300000	gen-decl	deep_ok	cpu_ms=206.1
+F43ROW	verify	philox-sparse300000	gen+opt	deep_ok	cpu_ms=220.9
+F43ROW	build	splitmix-cluster16	synthetic	clustered	cdc	versions=1	bytes=10485760	put_ms=44.5	put_cpu_ms=83.4	alloc_put=10596352	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=6.8	alloc_final=10596352	
+F43ROW	build	splitmix-cluster16	synthetic	clustered	opt	versions=1	bytes=10485760	put_ms=37.1	put_cpu_ms=75.9	alloc_put=10596352	step_ms=93.1	step_cpu_ms=171.7	maint_cpu_ms=5.6	alloc_final=10743808	applied=0	failed=0
+F43ROW	build	splitmix-cluster16	synthetic	clustered	opt-arch	versions=1	bytes=10485760	put_ms=33.8	put_cpu_ms=72.7	alloc_put=10596352	step_ms=85.8	step_cpu_ms=141.3	maint_cpu_ms=5.3	alloc_final=10743808	applied=0	failed=0
+F43ROW	genver	splitmix-cluster16	gen	v0	blob=251493	price=10485760	ops=31	copies=16	lit=251120	newbases=1	baserec=232	record=507	gen_ms=24.8	match_ms=78.7	enc_ms=59.0	prove_ms=24.6	read_ms=34.2
+F43ROW	build	splitmix-cluster16	synthetic	clustered	gen	versions=1	bytes=10485760	put_ms=31.9	put_cpu_ms=67.6	alloc_put=10596352	step_ms=240.6	step_cpu_ms=251.8	maint_cpu_ms=7.9	alloc_final=503808	adopted=0	published=1	nogain=0	blobs=251493	baserec=232	records=507
+F43ROW	genver	splitmix-cluster16	gen-hot	v0	blob=251493	price=10485760	ops=31	copies=16	lit=251120	newbases=1	baserec=232	record=507	gen_ms=20.8	match_ms=63.0	enc_ms=2.4	prove_ms=30.2	read_ms=33.2
+F43ROW	build	splitmix-cluster16	synthetic	clustered	gen-hot	versions=1	bytes=10485760	put_ms=32.6	put_cpu_ms=66.7	alloc_put=10596352	step_ms=171.5	step_cpu_ms=180.3	maint_cpu_ms=14.2	alloc_final=503808	adopted=0	published=1	nogain=0	blobs=251493	baserec=232	records=507
+F43ROW	genver	splitmix-cluster16	gen-decl	v0	blob=251493	price=10485760	ops=31	copies=16	lit=251120	newbases=1	baserec=232	record=507	gen_ms=19.2	match_ms=11.1	enc_ms=84.4	prove_ms=29.8	read_ms=31.4
+F43ROW	build	splitmix-cluster16	synthetic	clustered	gen-decl	versions=1	bytes=10485760	put_ms=32.5	put_cpu_ms=70.4	alloc_put=10596352	step_ms=196.2	step_cpu_ms=210.8	maint_cpu_ms=8.3	alloc_final=503808	adopted=0	published=1	nogain=0	blobs=251493	baserec=232	records=507
+F43ROW	genver	splitmix-cluster16	gen+opt	v0	blob=251493	price=10485760	ops=31	copies=16	lit=251120	newbases=1	baserec=232	record=507	gen_ms=20.0	match_ms=80.7	enc_ms=79.3	prove_ms=27.1	read_ms=32.9
+F43ROW	build	splitmix-cluster16	synthetic	clustered	gen+opt	versions=1	bytes=10485760	put_ms=34.5	put_cpu_ms=69.9	alloc_put=10596352	step_ms=362.4	step_cpu_ms=410.0	maint_cpu_ms=8.8	alloc_final=655360	adopted=0	published=1	nogain=0	blobs=251493	baserec=232	records=507	applied=0	failed=0
+F43ROW	read	splitmix-cluster16	cdc	rep=0	whole_all_ms=8.97	whole_all_cpu_ms=22.51	MBps=1169	first_range_us=52	r4k_mean_us=97.2	r4k_cpu_mean_us=108.9
+F43ROW	read	splitmix-cluster16	cdc#AA	rep=0	whole_all_ms=6.50	whole_all_cpu_ms=13.83	MBps=1613	first_range_us=43	r4k_mean_us=100.5	r4k_cpu_mean_us=106.0
+F43ROW	read	splitmix-cluster16	opt	rep=0	whole_all_ms=6.84	whole_all_cpu_ms=14.78	MBps=1533	first_range_us=46	r4k_mean_us=93.6	r4k_cpu_mean_us=94.1
+F43ROW	read	splitmix-cluster16	opt-arch	rep=0	whole_all_ms=7.93	whole_all_cpu_ms=17.60	MBps=1322	first_range_us=51	r4k_mean_us=94.9	r4k_cpu_mean_us=95.5
+F43ROW	read	splitmix-cluster16	gen	rep=0	whole_all_ms=18.84	whole_all_cpu_ms=24.31	MBps=557	first_range_us=177	r4k_mean_us=54.5	r4k_cpu_mean_us=59.6
+F43ROW	read	splitmix-cluster16	gen-hot	rep=0	whole_all_ms=18.95	whole_all_cpu_ms=23.37	MBps=553	first_range_us=208	r4k_mean_us=64.6	r4k_cpu_mean_us=65.6
+F43ROW	read	splitmix-cluster16	gen-decl	rep=0	whole_all_ms=20.12	whole_all_cpu_ms=24.84	MBps=521	first_range_us=249	r4k_mean_us=48.3	r4k_cpu_mean_us=48.8
+F43ROW	read	splitmix-cluster16	gen+opt	rep=0	whole_all_ms=21.28	whole_all_cpu_ms=25.77	MBps=493	first_range_us=212	r4k_mean_us=52.0	r4k_cpu_mean_us=52.5
+F43ROW	read	splitmix-cluster16	cdc	rep=1	whole_all_ms=7.98	whole_all_cpu_ms=22.03	MBps=1314	first_range_us=53	r4k_mean_us=104.8	r4k_cpu_mean_us=106.4
+F43ROW	read	splitmix-cluster16	cdc#AA	rep=1	whole_all_ms=17.20	whole_all_cpu_ms=27.38	MBps=610	first_range_us=90	r4k_mean_us=133.4	r4k_cpu_mean_us=138.4
+F43ROW	read	splitmix-cluster16	opt	rep=1	whole_all_ms=6.69	whole_all_cpu_ms=15.07	MBps=1567	first_range_us=51	r4k_mean_us=98.8	r4k_cpu_mean_us=99.8
+F43ROW	read	splitmix-cluster16	opt-arch	rep=1	whole_all_ms=8.22	whole_all_cpu_ms=16.47	MBps=1275	first_range_us=56	r4k_mean_us=108.4	r4k_cpu_mean_us=109.0
+F43ROW	read	splitmix-cluster16	gen	rep=1	whole_all_ms=25.17	whole_all_cpu_ms=28.36	MBps=417	first_range_us=196	r4k_mean_us=46.6	r4k_cpu_mean_us=47.0
+F43ROW	read	splitmix-cluster16	gen-hot	rep=1	whole_all_ms=20.94	whole_all_cpu_ms=23.56	MBps=501	first_range_us=353	r4k_mean_us=70.9	r4k_cpu_mean_us=230.9
+F43ROW	read	splitmix-cluster16	gen-decl	rep=1	whole_all_ms=23.03	whole_all_cpu_ms=28.80	MBps=455	first_range_us=227	r4k_mean_us=65.2	r4k_cpu_mean_us=70.8
+F43ROW	read	splitmix-cluster16	gen+opt	rep=1	whole_all_ms=21.61	whole_all_cpu_ms=26.39	MBps=485	first_range_us=231	r4k_mean_us=55.8	r4k_cpu_mean_us=56.2
+F43ROW	read	splitmix-cluster16	cdc	rep=2	whole_all_ms=8.53	whole_all_cpu_ms=21.46	MBps=1229	first_range_us=55	r4k_mean_us=101.2	r4k_cpu_mean_us=102.1
+F43ROW	read	splitmix-cluster16	cdc#AA	rep=2	whole_all_ms=9.24	whole_all_cpu_ms=20.35	MBps=1135	first_range_us=52	r4k_mean_us=97.1	r4k_cpu_mean_us=98.8
+F43ROW	read	splitmix-cluster16	opt	rep=2	whole_all_ms=7.32	whole_all_cpu_ms=14.71	MBps=1432	first_range_us=54	r4k_mean_us=132.8	r4k_cpu_mean_us=133.6
+F43ROW	read	splitmix-cluster16	opt-arch	rep=2	whole_all_ms=7.66	whole_all_cpu_ms=15.76	MBps=1368	first_range_us=46	r4k_mean_us=89.3	r4k_cpu_mean_us=89.8
+F43ROW	read	splitmix-cluster16	gen	rep=2	whole_all_ms=22.12	whole_all_cpu_ms=25.15	MBps=474	first_range_us=183	r4k_mean_us=45.9	r4k_cpu_mean_us=46.5
+F43ROW	read	splitmix-cluster16	gen-hot	rep=2	whole_all_ms=22.23	whole_all_cpu_ms=24.40	MBps=472	first_range_us=180	r4k_mean_us=62.4	r4k_cpu_mean_us=62.8
+F43ROW	read	splitmix-cluster16	gen-decl	rep=2	whole_all_ms=26.16	whole_all_cpu_ms=30.64	MBps=401	first_range_us=311	r4k_mean_us=72.8	r4k_cpu_mean_us=73.9
+F43ROW	read	splitmix-cluster16	gen+opt	rep=2	whole_all_ms=21.32	whole_all_cpu_ms=26.23	MBps=492	first_range_us=231	r4k_mean_us=73.9	r4k_cpu_mean_us=74.8
+F43ROW	read	splitmix-cluster16	cdc	rep=3	whole_all_ms=8.54	whole_all_cpu_ms=22.97	MBps=1228	first_range_us=61	r4k_mean_us=101.4	r4k_cpu_mean_us=102.1
+F43ROW	read	splitmix-cluster16	cdc#AA	rep=3	whole_all_ms=11.33	whole_all_cpu_ms=23.11	MBps=926	first_range_us=87	r4k_mean_us=87.9	r4k_cpu_mean_us=88.6
+F43ROW	read	splitmix-cluster16	opt	rep=3	whole_all_ms=6.05	whole_all_cpu_ms=14.06	MBps=1733	first_range_us=68	r4k_mean_us=107.6	r4k_cpu_mean_us=108.5
+F43ROW	read	splitmix-cluster16	opt-arch	rep=3	whole_all_ms=6.92	whole_all_cpu_ms=15.22	MBps=1515	first_range_us=52	r4k_mean_us=94.0	r4k_cpu_mean_us=94.8
+F43ROW	read	splitmix-cluster16	gen	rep=3	whole_all_ms=21.52	whole_all_cpu_ms=24.73	MBps=487	first_range_us=215	r4k_mean_us=59.2	r4k_cpu_mean_us=60.1
+F43ROW	read	splitmix-cluster16	gen-hot	rep=3	whole_all_ms=20.36	whole_all_cpu_ms=22.84	MBps=515	first_range_us=167	r4k_mean_us=72.6	r4k_cpu_mean_us=78.6
+F43ROW	read	splitmix-cluster16	gen-decl	rep=3	whole_all_ms=22.08	whole_all_cpu_ms=25.55	MBps=475	first_range_us=264	r4k_mean_us=59.9	r4k_cpu_mean_us=60.5
+F43ROW	read	splitmix-cluster16	gen+opt	rep=3	whole_all_ms=21.79	whole_all_cpu_ms=27.11	MBps=481	first_range_us=218	r4k_mean_us=76.5	r4k_cpu_mean_us=77.8
+F43ROW	read	splitmix-cluster16	cdc	rep=4	whole_all_ms=7.65	whole_all_cpu_ms=21.87	MBps=1371	first_range_us=63	r4k_mean_us=100.0	r4k_cpu_mean_us=100.9
+F43ROW	read	splitmix-cluster16	cdc#AA	rep=4	whole_all_ms=8.65	whole_all_cpu_ms=21.35	MBps=1212	first_range_us=58	r4k_mean_us=105.0	r4k_cpu_mean_us=105.8
+F43ROW	read	splitmix-cluster16	opt	rep=4	whole_all_ms=7.03	whole_all_cpu_ms=15.18	MBps=1492	first_range_us=58	r4k_mean_us=97.2	r4k_cpu_mean_us=98.0
+F43ROW	read	splitmix-cluster16	opt-arch	rep=4	whole_all_ms=7.86	whole_all_cpu_ms=16.47	MBps=1334	first_range_us=71	r4k_mean_us=127.4	r4k_cpu_mean_us=128.9
+F43ROW	read	splitmix-cluster16	gen	rep=4	whole_all_ms=23.19	whole_all_cpu_ms=28.05	MBps=452	first_range_us=284	r4k_mean_us=84.8	r4k_cpu_mean_us=85.9
+F43ROW	read	splitmix-cluster16	gen-hot	rep=4	whole_all_ms=22.42	whole_all_cpu_ms=24.29	MBps=468	first_range_us=345	r4k_mean_us=83.2	r4k_cpu_mean_us=230.5
+F43ROW	read	splitmix-cluster16	gen-decl	rep=4	whole_all_ms=22.65	whole_all_cpu_ms=26.47	MBps=463	first_range_us=210	r4k_mean_us=60.8	r4k_cpu_mean_us=61.4
+F43ROW	read	splitmix-cluster16	gen+opt	rep=4	whole_all_ms=20.32	whole_all_cpu_ms=25.23	MBps=516	first_range_us=210	r4k_mean_us=54.5	r4k_cpu_mean_us=54.8
+F43ROW	verify	splitmix-cluster16	cdc	deep_ok	cpu_ms=47.8
+F43ROW	verify	splitmix-cluster16	opt	deep_ok	cpu_ms=60.5
+F43ROW	verify	splitmix-cluster16	opt-arch	deep_ok	cpu_ms=59.6
+F43ROW	verify	splitmix-cluster16	gen	deep_ok	cpu_ms=105.0
+F43ROW	verify	splitmix-cluster16	gen-hot	deep_ok	cpu_ms=106.7
+F43ROW	verify	splitmix-cluster16	gen-decl	deep_ok	cpu_ms=64.1
+F43ROW	verify	splitmix-cluster16	gen+opt	deep_ok	cpu_ms=63.2
+F43ROW	build	splitmix-indel200	synthetic	indel	cdc	versions=1	bytes=10485922	put_ms=31.4	put_cpu_ms=72.7	alloc_put=10596352	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=4.0	alloc_final=10596352	
+F43ROW	build	splitmix-indel200	synthetic	indel	opt	versions=1	bytes=10485922	put_ms=34.9	put_cpu_ms=74.3	alloc_put=10596352	step_ms=83.0	step_cpu_ms=151.3	maint_cpu_ms=4.7	alloc_final=10743808	applied=0	failed=0
+F43ROW	build	splitmix-indel200	synthetic	indel	opt-arch	versions=1	bytes=10485922	put_ms=33.7	put_cpu_ms=74.3	alloc_put=10596352	step_ms=80.2	step_cpu_ms=140.4	maint_cpu_ms=7.8	alloc_final=10743808	applied=0	failed=0
+F43ROW	genver	splitmix-indel200	gen	v0	blob=25392	price=10485922	ops=699	copies=450	lit=20628	newbases=1	baserec=232	record=223	gen_ms=27.4	match_ms=86.7	enc_ms=12.6	prove_ms=27.0	read_ms=26.8
+F43ROW	build	splitmix-indel200	synthetic	indel	gen	versions=1	bytes=10485922	put_ms=35.1	put_cpu_ms=67.4	alloc_put=10596352	step_ms=192.9	step_cpu_ms=200.5	maint_cpu_ms=5.9	alloc_final=196608	adopted=0	published=1	nogain=0	blobs=25392	baserec=232	records=223
+F43ROW	genver	splitmix-indel200	gen-hot	v0	blob=25392	price=10485922	ops=699	copies=450	lit=20628	newbases=1	baserec=232	record=223	gen_ms=18.7	match_ms=82.2	enc_ms=1.2	prove_ms=29.9	read_ms=33.5
+F43ROW	build	splitmix-indel200	synthetic	indel	gen-hot	versions=1	bytes=10485922	put_ms=31.9	put_cpu_ms=66.0	alloc_put=10596352	step_ms=169.3	step_cpu_ms=183.9	maint_cpu_ms=7.1	alloc_final=196608	adopted=0	published=1	nogain=0	blobs=25392	baserec=232	records=223
+F43ROW	genver	splitmix-indel200	gen-decl	v0	blob=25393	price=10485922	ops=699	copies=450	lit=20629	newbases=1	baserec=232	record=223	gen_ms=20.1	match_ms=9.0	enc_ms=8.5	prove_ms=41.7	read_ms=25.1
+F43ROW	build	splitmix-indel200	synthetic	indel	gen-decl	versions=1	bytes=10485922	put_ms=30.7	put_cpu_ms=62.6	alloc_put=10596352	step_ms=112.7	step_cpu_ms=118.8	maint_cpu_ms=7.0	alloc_final=196608	adopted=0	published=1	nogain=0	blobs=25393	baserec=232	records=223
+F43ROW	genver	splitmix-indel200	gen+opt	v0	blob=25392	price=10485922	ops=699	copies=450	lit=20628	newbases=1	baserec=232	record=223	gen_ms=18.6	match_ms=69.3	enc_ms=9.6	prove_ms=33.5	read_ms=24.7
+F43ROW	build	splitmix-indel200	synthetic	indel	gen+opt	versions=1	bytes=10485922	put_ms=35.3	put_cpu_ms=69.2	alloc_put=10596352	step_ms=251.8	step_cpu_ms=299.6	maint_cpu_ms=6.8	alloc_final=348160	adopted=0	published=1	nogain=0	blobs=25392	baserec=232	records=223	applied=0	failed=0
+F43ROW	read	splitmix-indel200	cdc	rep=0	whole_all_ms=8.27	whole_all_cpu_ms=23.13	MBps=1268	first_range_us=49	r4k_mean_us=147.9	r4k_cpu_mean_us=134.4
+F43ROW	read	splitmix-indel200	cdc#AA	rep=0	whole_all_ms=6.06	whole_all_cpu_ms=14.16	MBps=1729	first_range_us=45	r4k_mean_us=89.9	r4k_cpu_mean_us=90.1
+F43ROW	read	splitmix-indel200	opt	rep=0	whole_all_ms=7.26	whole_all_cpu_ms=19.43	MBps=1444	first_range_us=73	r4k_mean_us=96.8	r4k_cpu_mean_us=97.4
+F43ROW	read	splitmix-indel200	opt-arch	rep=0	whole_all_ms=6.51	whole_all_cpu_ms=14.11	MBps=1611	first_range_us=70	r4k_mean_us=89.6	r4k_cpu_mean_us=90.5
+F43ROW	read	splitmix-indel200	gen	rep=0	whole_all_ms=22.45	whole_all_cpu_ms=27.13	MBps=467	first_range_us=223	r4k_mean_us=54.9	r4k_cpu_mean_us=55.2
+F43ROW	read	splitmix-indel200	gen-hot	rep=0	whole_all_ms=25.13	whole_all_cpu_ms=25.45	MBps=417	first_range_us=167	r4k_mean_us=42.0	r4k_cpu_mean_us=42.4
+F43ROW	read	splitmix-indel200	gen-decl	rep=0	whole_all_ms=22.77	whole_all_cpu_ms=29.58	MBps=461	first_range_us=168	r4k_mean_us=41.1	r4k_cpu_mean_us=41.5
+F43ROW	read	splitmix-indel200	gen+opt	rep=0	whole_all_ms=25.43	whole_all_cpu_ms=31.40	MBps=412	first_range_us=170	r4k_mean_us=50.5	r4k_cpu_mean_us=51.1
+F43ROW	read	splitmix-indel200	cdc	rep=1	whole_all_ms=9.61	whole_all_cpu_ms=23.18	MBps=1091	first_range_us=58	r4k_mean_us=93.5	r4k_cpu_mean_us=94.1
+F43ROW	read	splitmix-indel200	cdc#AA	rep=1	whole_all_ms=9.45	whole_all_cpu_ms=22.80	MBps=1110	first_range_us=67	r4k_mean_us=89.4	r4k_cpu_mean_us=93.4
+F43ROW	read	splitmix-indel200	opt	rep=1	whole_all_ms=5.98	whole_all_cpu_ms=14.56	MBps=1753	first_range_us=48	r4k_mean_us=256.6	r4k_cpu_mean_us=137.4
+F43ROW	read	splitmix-indel200	opt-arch	rep=1	whole_all_ms=8.10	whole_all_cpu_ms=16.48	MBps=1295	first_range_us=71	r4k_mean_us=110.2	r4k_cpu_mean_us=111.1
+F43ROW	read	splitmix-indel200	gen	rep=1	whole_all_ms=26.15	whole_all_cpu_ms=26.59	MBps=401	first_range_us=186	r4k_mean_us=55.1	r4k_cpu_mean_us=55.5
+F43ROW	read	splitmix-indel200	gen-hot	rep=1	whole_all_ms=24.50	whole_all_cpu_ms=27.27	MBps=428	first_range_us=172	r4k_mean_us=54.3	r4k_cpu_mean_us=55.0
+F43ROW	read	splitmix-indel200	gen-decl	rep=1	whole_all_ms=26.17	whole_all_cpu_ms=31.44	MBps=401	first_range_us=208	r4k_mean_us=49.0	r4k_cpu_mean_us=49.9
+F43ROW	read	splitmix-indel200	gen+opt	rep=1	whole_all_ms=26.35	whole_all_cpu_ms=31.90	MBps=398	first_range_us=202	r4k_mean_us=51.1	r4k_cpu_mean_us=51.8
+F43ROW	read	splitmix-indel200	cdc	rep=2	whole_all_ms=7.50	whole_all_cpu_ms=20.57	MBps=1398	first_range_us=50	r4k_mean_us=86.2	r4k_cpu_mean_us=86.2
+F43ROW	read	splitmix-indel200	cdc#AA	rep=2	whole_all_ms=9.54	whole_all_cpu_ms=20.98	MBps=1099	first_range_us=96	r4k_mean_us=101.0	r4k_cpu_mean_us=101.8
+F43ROW	read	splitmix-indel200	opt	rep=2	whole_all_ms=7.63	whole_all_cpu_ms=15.30	MBps=1373	first_range_us=57	r4k_mean_us=84.7	r4k_cpu_mean_us=89.1
+F43ROW	read	splitmix-indel200	opt-arch	rep=2	whole_all_ms=10.77	whole_all_cpu_ms=17.05	MBps=974	first_range_us=53	r4k_mean_us=85.2	r4k_cpu_mean_us=85.8
+F43ROW	read	splitmix-indel200	gen	rep=2	whole_all_ms=21.85	whole_all_cpu_ms=24.32	MBps=480	first_range_us=179	r4k_mean_us=30.5	r4k_cpu_mean_us=30.9
+F43ROW	read	splitmix-indel200	gen-hot	rep=2	whole_all_ms=20.08	whole_all_cpu_ms=24.73	MBps=522	first_range_us=134	r4k_mean_us=32.5	r4k_cpu_mean_us=33.1
+F43ROW	read	splitmix-indel200	gen-decl	rep=2	whole_all_ms=21.12	whole_all_cpu_ms=25.89	MBps=497	first_range_us=148	r4k_mean_us=41.1	r4k_cpu_mean_us=41.4
+F43ROW	read	splitmix-indel200	gen+opt	rep=2	whole_all_ms=19.81	whole_all_cpu_ms=24.97	MBps=529	first_range_us=141	r4k_mean_us=33.1	r4k_cpu_mean_us=33.5
+F43ROW	read	splitmix-indel200	cdc	rep=3	whole_all_ms=10.56	whole_all_cpu_ms=22.69	MBps=993	first_range_us=66	r4k_mean_us=99.2	r4k_cpu_mean_us=100.1
+F43ROW	read	splitmix-indel200	cdc#AA	rep=3	whole_all_ms=7.00	whole_all_cpu_ms=17.93	MBps=1499	first_range_us=103	r4k_mean_us=119.6	r4k_cpu_mean_us=103.2
+F43ROW	read	splitmix-indel200	opt	rep=3	whole_all_ms=7.05	whole_all_cpu_ms=15.60	MBps=1487	first_range_us=55	r4k_mean_us=102.3	r4k_cpu_mean_us=102.9
+F43ROW	read	splitmix-indel200	opt-arch	rep=3	whole_all_ms=8.76	whole_all_cpu_ms=16.80	MBps=1198	first_range_us=56	r4k_mean_us=94.3	r4k_cpu_mean_us=94.9
+F43ROW	read	splitmix-indel200	gen	rep=3	whole_all_ms=25.59	whole_all_cpu_ms=22.98	MBps=410	first_range_us=190	r4k_mean_us=39.1	r4k_cpu_mean_us=39.5
+F43ROW	read	splitmix-indel200	gen-hot	rep=3	whole_all_ms=19.41	whole_all_cpu_ms=24.06	MBps=540	first_range_us=154	r4k_mean_us=42.8	r4k_cpu_mean_us=47.6
+F43ROW	read	splitmix-indel200	gen-decl	rep=3	whole_all_ms=22.79	whole_all_cpu_ms=27.09	MBps=460	first_range_us=174	r4k_mean_us=32.5	r4k_cpu_mean_us=33.4
+F43ROW	read	splitmix-indel200	gen+opt	rep=3	whole_all_ms=19.80	whole_all_cpu_ms=25.23	MBps=530	first_range_us=138	r4k_mean_us=49.4	r4k_cpu_mean_us=50.2
+F43ROW	read	splitmix-indel200	cdc	rep=4	whole_all_ms=8.16	whole_all_cpu_ms=20.25	MBps=1284	first_range_us=69	r4k_mean_us=94.1	r4k_cpu_mean_us=95.0
+F43ROW	read	splitmix-indel200	cdc#AA	rep=4	whole_all_ms=8.33	whole_all_cpu_ms=20.11	MBps=1259	first_range_us=64	r4k_mean_us=103.1	r4k_cpu_mean_us=103.5
+F43ROW	read	splitmix-indel200	opt	rep=4	whole_all_ms=5.96	whole_all_cpu_ms=13.95	MBps=1761	first_range_us=54	r4k_mean_us=96.1	r4k_cpu_mean_us=97.1
+F43ROW	read	splitmix-indel200	opt-arch	rep=4	whole_all_ms=8.50	whole_all_cpu_ms=18.90	MBps=1233	first_range_us=59	r4k_mean_us=96.9	r4k_cpu_mean_us=97.8
+F43ROW	read	splitmix-indel200	gen	rep=4	whole_all_ms=24.61	whole_all_cpu_ms=24.75	MBps=426	first_range_us=241	r4k_mean_us=62.1	r4k_cpu_mean_us=62.9
+F43ROW	read	splitmix-indel200	gen-hot	rep=4	whole_all_ms=27.91	whole_all_cpu_ms=31.72	MBps=376	first_range_us=165	r4k_mean_us=63.4	r4k_cpu_mean_us=64.0
+F43ROW	read	splitmix-indel200	gen-decl	rep=4	whole_all_ms=23.88	whole_all_cpu_ms=27.84	MBps=439	first_range_us=307	r4k_mean_us=33.2	r4k_cpu_mean_us=33.8
+F43ROW	read	splitmix-indel200	gen+opt	rep=4	whole_all_ms=20.96	whole_all_cpu_ms=25.47	MBps=500	first_range_us=202	r4k_mean_us=52.8	r4k_cpu_mean_us=53.4
+F43ROW	verify	splitmix-indel200	cdc	deep_ok	cpu_ms=50.3
+F43ROW	verify	splitmix-indel200	opt	deep_ok	cpu_ms=69.8
+F43ROW	verify	splitmix-indel200	opt-arch	deep_ok	cpu_ms=67.4
+F43ROW	verify	splitmix-indel200	gen	deep_ok	cpu_ms=137.3
+F43ROW	verify	splitmix-indel200	gen-hot	deep_ok	cpu_ms=64.2
+F43ROW	verify	splitmix-indel200	gen-decl	deep_ok	cpu_ms=82.9
+F43ROW	verify	splitmix-indel200	gen+opt	deep_ok	cpu_ms=77.6
+F43ROW	build	splitmix-authentic-mid	generated+authentic	authentic-intervals	cdc	versions=1	bytes=10485760	put_ms=31.6	put_cpu_ms=70.0	alloc_put=10596352	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=7.2	alloc_final=10596352	
+F43ROW	build	splitmix-authentic-mid	generated+authentic	authentic-intervals	opt	versions=1	bytes=10485760	put_ms=31.3	put_cpu_ms=66.6	alloc_put=10596352	step_ms=84.6	step_cpu_ms=153.2	maint_cpu_ms=4.2	alloc_final=10743808	applied=0	failed=0
+F43ROW	build	splitmix-authentic-mid	generated+authentic	authentic-intervals	opt-arch	versions=1	bytes=10485760	put_ms=31.8	put_cpu_ms=68.9	alloc_put=10596352	step_ms=92.9	step_cpu_ms=155.2	maint_cpu_ms=4.6	alloc_final=10743808	applied=0	failed=0
+F43ROW	genver	splitmix-authentic-mid	gen	v0	blob=80541	price=10281327	ops=3	copies=2	lit=300000	newbases=1	baserec=232	record=257	gen_ms=17.8	match_ms=95.3	enc_ms=176.7	prove_ms=35.0	read_ms=35.2
+F43ROW	build	splitmix-authentic-mid	generated+authentic	authentic-intervals	gen	versions=1	bytes=10485760	put_ms=57.8	put_cpu_ms=72.6	alloc_put=10596352	step_ms=381.6	step_cpu_ms=399.0	maint_cpu_ms=5.9	alloc_final=253952	adopted=0	published=1	nogain=0	blobs=80541	baserec=232	records=257
+F43ROW	genver	splitmix-authentic-mid	gen-hot	v0	blob=93723	price=10281327	ops=3	copies=2	lit=300000	newbases=1	baserec=232	record=258	gen_ms=26.6	match_ms=76.8	enc_ms=5.3	prove_ms=29.9	read_ms=27.4
+F43ROW	build	splitmix-authentic-mid	generated+authentic	authentic-intervals	gen-hot	versions=1	bytes=10485760	put_ms=34.9	put_cpu_ms=70.9	alloc_put=10596352	step_ms=188.5	step_cpu_ms=198.7	maint_cpu_ms=6.7	alloc_final=262144	adopted=0	published=1	nogain=0	blobs=93723	baserec=232	records=258
+F43ROW	genver	splitmix-authentic-mid	gen-decl	v0	blob=80541	price=10281327	ops=3	copies=2	lit=300000	newbases=1	baserec=232	record=257	gen_ms=17.8	match_ms=7.7	enc_ms=120.2	prove_ms=28.1	read_ms=29.4
+F43ROW	build	splitmix-authentic-mid	generated+authentic	authentic-intervals	gen-decl	versions=1	bytes=10485760	put_ms=33.5	put_cpu_ms=70.9	alloc_put=10596352	step_ms=229.8	step_cpu_ms=237.7	maint_cpu_ms=8.0	alloc_final=253952	adopted=0	published=1	nogain=0	blobs=80541	baserec=232	records=257
+F43ROW	genver	splitmix-authentic-mid	gen+opt	v0	blob=80541	price=10281327	ops=3	copies=2	lit=300000	newbases=1	baserec=232	record=257	gen_ms=17.2	match_ms=65.8	enc_ms=122.6	prove_ms=32.5	read_ms=33.2
+F43ROW	build	splitmix-authentic-mid	generated+authentic	authentic-intervals	gen+opt	versions=1	bytes=10485760	put_ms=39.7	put_cpu_ms=72.0	alloc_put=10596352	step_ms=481.4	step_cpu_ms=454.7	maint_cpu_ms=7.4	alloc_final=405504	adopted=0	published=1	nogain=0	blobs=80541	baserec=232	records=257	applied=0	failed=0
+F43ROW	read	splitmix-authentic-mid	cdc	rep=0	whole_all_ms=8.40	whole_all_cpu_ms=22.42	MBps=1249	first_range_us=50	r4k_mean_us=82.4	r4k_cpu_mean_us=102.4
+F43ROW	read	splitmix-authentic-mid	cdc#AA	rep=0	whole_all_ms=6.40	whole_all_cpu_ms=15.16	MBps=1637	first_range_us=62	r4k_mean_us=84.9	r4k_cpu_mean_us=88.4
+F43ROW	read	splitmix-authentic-mid	opt	rep=0	whole_all_ms=11.49	whole_all_cpu_ms=22.89	MBps=912	first_range_us=91	r4k_mean_us=101.4	r4k_cpu_mean_us=102.6
+F43ROW	read	splitmix-authentic-mid	opt-arch	rep=0	whole_all_ms=6.46	whole_all_cpu_ms=15.39	MBps=1622	first_range_us=67	r4k_mean_us=93.6	r4k_cpu_mean_us=94.2
+F43ROW	read	splitmix-authentic-mid	gen	rep=0	whole_all_ms=24.31	whole_all_cpu_ms=27.88	MBps=431	first_range_us=185	r4k_mean_us=22.3	r4k_cpu_mean_us=22.9
+F43ROW	read	splitmix-authentic-mid	gen-hot	rep=0	whole_all_ms=19.94	whole_all_cpu_ms=18.72	MBps=526	first_range_us=136	r4k_mean_us=22.8	r4k_cpu_mean_us=23.2
+F43ROW	read	splitmix-authentic-mid	gen-decl	rep=0	whole_all_ms=25.15	whole_all_cpu_ms=24.56	MBps=417	first_range_us=185	r4k_mean_us=24.8	r4k_cpu_mean_us=25.1
+F43ROW	read	splitmix-authentic-mid	gen+opt	rep=0	whole_all_ms=23.60	whole_all_cpu_ms=25.77	MBps=444	first_range_us=174	r4k_mean_us=30.8	r4k_cpu_mean_us=31.4
+F43ROW	read	splitmix-authentic-mid	cdc	rep=1	whole_all_ms=7.16	whole_all_cpu_ms=20.86	MBps=1464	first_range_us=54	r4k_mean_us=88.1	r4k_cpu_mean_us=88.8
+F43ROW	read	splitmix-authentic-mid	cdc#AA	rep=1	whole_all_ms=7.36	whole_all_cpu_ms=20.38	MBps=1424	first_range_us=54	r4k_mean_us=303.3	r4k_cpu_mean_us=126.6
+F43ROW	read	splitmix-authentic-mid	opt	rep=1	whole_all_ms=6.61	whole_all_cpu_ms=15.09	MBps=1586	first_range_us=69	r4k_mean_us=102.3	r4k_cpu_mean_us=103.4
+F43ROW	read	splitmix-authentic-mid	opt-arch	rep=1	whole_all_ms=10.29	whole_all_cpu_ms=18.26	MBps=1019	first_range_us=62	r4k_mean_us=86.7	r4k_cpu_mean_us=87.5
+F43ROW	read	splitmix-authentic-mid	gen	rep=1	whole_all_ms=28.92	whole_all_cpu_ms=31.15	MBps=363	first_range_us=185	r4k_mean_us=26.5	r4k_cpu_mean_us=27.4
+F43ROW	read	splitmix-authentic-mid	gen-hot	rep=1	whole_all_ms=20.11	whole_all_cpu_ms=22.80	MBps=521	first_range_us=143	r4k_mean_us=28.7	r4k_cpu_mean_us=29.9
+F43ROW	read	splitmix-authentic-mid	gen-decl	rep=1	whole_all_ms=23.82	whole_all_cpu_ms=27.64	MBps=440	first_range_us=200	r4k_mean_us=46.3	r4k_cpu_mean_us=46.8
+F43ROW	read	splitmix-authentic-mid	gen+opt	rep=1	whole_all_ms=24.24	whole_all_cpu_ms=27.55	MBps=433	first_range_us=141	r4k_mean_us=20.8	r4k_cpu_mean_us=21.4
+F43ROW	read	splitmix-authentic-mid	cdc	rep=2	whole_all_ms=14.58	whole_all_cpu_ms=26.62	MBps=719	first_range_us=52	r4k_mean_us=91.0	r4k_cpu_mean_us=91.5
+F43ROW	read	splitmix-authentic-mid	cdc#AA	rep=2	whole_all_ms=8.90	whole_all_cpu_ms=20.75	MBps=1178	first_range_us=50	r4k_mean_us=87.5	r4k_cpu_mean_us=88.2
+F43ROW	read	splitmix-authentic-mid	opt	rep=2	whole_all_ms=5.88	whole_all_cpu_ms=13.44	MBps=1785	first_range_us=78	r4k_mean_us=98.2	r4k_cpu_mean_us=98.8
+F43ROW	read	splitmix-authentic-mid	opt-arch	rep=2	whole_all_ms=10.84	whole_all_cpu_ms=17.92	MBps=967	first_range_us=96	r4k_mean_us=99.9	r4k_cpu_mean_us=100.4
+F43ROW	read	splitmix-authentic-mid	gen	rep=2	whole_all_ms=29.93	whole_all_cpu_ms=31.79	MBps=350	first_range_us=250	r4k_mean_us=28.0	r4k_cpu_mean_us=28.2
+F43ROW	read	splitmix-authentic-mid	gen-hot	rep=2	whole_all_ms=21.97	whole_all_cpu_ms=24.81	MBps=477	first_range_us=193	r4k_mean_us=43.3	r4k_cpu_mean_us=155.0
+F43ROW	read	splitmix-authentic-mid	gen-decl	rep=2	whole_all_ms=31.95	whole_all_cpu_ms=36.63	MBps=328	first_range_us=220	r4k_mean_us=42.8	r4k_cpu_mean_us=43.5
+F43ROW	read	splitmix-authentic-mid	gen+opt	rep=2	whole_all_ms=26.41	whole_all_cpu_ms=30.60	MBps=397	first_range_us=171	r4k_mean_us=28.2	r4k_cpu_mean_us=28.6
+F43ROW	read	splitmix-authentic-mid	cdc	rep=3	whole_all_ms=13.48	whole_all_cpu_ms=30.35	MBps=778	first_range_us=66	r4k_mean_us=100.4	r4k_cpu_mean_us=101.2
+F43ROW	read	splitmix-authentic-mid	cdc#AA	rep=3	whole_all_ms=8.49	whole_all_cpu_ms=20.59	MBps=1235	first_range_us=69	r4k_mean_us=104.8	r4k_cpu_mean_us=105.6
+F43ROW	read	splitmix-authentic-mid	opt	rep=3	whole_all_ms=6.91	whole_all_cpu_ms=15.13	MBps=1518	first_range_us=59	r4k_mean_us=89.5	r4k_cpu_mean_us=90.1
+F43ROW	read	splitmix-authentic-mid	opt-arch	rep=3	whole_all_ms=8.38	whole_all_cpu_ms=17.10	MBps=1251	first_range_us=60	r4k_mean_us=100.1	r4k_cpu_mean_us=101.5
+F43ROW	read	splitmix-authentic-mid	gen	rep=3	whole_all_ms=31.16	whole_all_cpu_ms=32.55	MBps=337	first_range_us=214	r4k_mean_us=38.0	r4k_cpu_mean_us=38.6
+F43ROW	read	splitmix-authentic-mid	gen-hot	rep=3	whole_all_ms=21.07	whole_all_cpu_ms=23.42	MBps=498	first_range_us=182	r4k_mean_us=23.6	r4k_cpu_mean_us=24.2
+F43ROW	read	splitmix-authentic-mid	gen-decl	rep=3	whole_all_ms=24.40	whole_all_cpu_ms=28.39	MBps=430	first_range_us=136	r4k_mean_us=21.8	r4k_cpu_mean_us=22.1
+F43ROW	read	splitmix-authentic-mid	gen+opt	rep=3	whole_all_ms=28.97	whole_all_cpu_ms=32.51	MBps=362	first_range_us=197	r4k_mean_us=30.9	r4k_cpu_mean_us=31.1
+F43ROW	read	splitmix-authentic-mid	cdc	rep=4	whole_all_ms=11.73	whole_all_cpu_ms=23.57	MBps=894	first_range_us=78	r4k_mean_us=111.1	r4k_cpu_mean_us=134.9
+F43ROW	read	splitmix-authentic-mid	cdc#AA	rep=4	whole_all_ms=9.02	whole_all_cpu_ms=15.95	MBps=1163	first_range_us=52	r4k_mean_us=149.4	r4k_cpu_mean_us=270.8
+F43ROW	read	splitmix-authentic-mid	opt	rep=4	whole_all_ms=7.92	whole_all_cpu_ms=17.42	MBps=1324	first_range_us=54	r4k_mean_us=119.5	r4k_cpu_mean_us=99.1
+F43ROW	read	splitmix-authentic-mid	opt-arch	rep=4	whole_all_ms=8.04	whole_all_cpu_ms=16.57	MBps=1304	first_range_us=71	r4k_mean_us=208.0	r4k_cpu_mean_us=421.5
+F43ROW	read	splitmix-authentic-mid	gen	rep=4	whole_all_ms=33.39	whole_all_cpu_ms=28.68	MBps=314	first_range_us=303	r4k_mean_us=35.0	r4k_cpu_mean_us=35.9
+F43ROW	read	splitmix-authentic-mid	gen-hot	rep=4	whole_all_ms=19.89	whole_all_cpu_ms=24.09	MBps=527	first_range_us=139	r4k_mean_us=22.9	r4k_cpu_mean_us=23.2
+F43ROW	read	splitmix-authentic-mid	gen-decl	rep=4	whole_all_ms=27.96	whole_all_cpu_ms=32.96	MBps=375	first_range_us=180	r4k_mean_us=27.9	r4k_cpu_mean_us=28.4
+F43ROW	read	splitmix-authentic-mid	gen+opt	rep=4	whole_all_ms=23.57	whole_all_cpu_ms=30.32	MBps=445	first_range_us=153	r4k_mean_us=28.9	r4k_cpu_mean_us=30.0
+F43ROW	verify	splitmix-authentic-mid	cdc	deep_ok	cpu_ms=47.7
+F43ROW	verify	splitmix-authentic-mid	opt	deep_ok	cpu_ms=58.0
+F43ROW	verify	splitmix-authentic-mid	opt-arch	deep_ok	cpu_ms=56.0
+F43ROW	verify	splitmix-authentic-mid	gen	deep_ok	cpu_ms=108.7
+F43ROW	verify	splitmix-authentic-mid	gen-hot	deep_ok	cpu_ms=74.7
+F43ROW	verify	splitmix-authentic-mid	gen-decl	deep_ok	cpu_ms=58.0
+F43ROW	verify	splitmix-authentic-mid	gen+opt	deep_ok	cpu_ms=65.7
+F43ROW	build	hist-philox	synthetic	history	cdc	versions=4	bytes=50331660	put_ms=151.6	put_cpu_ms=313.4	alloc_put=43143168	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=11.7	alloc_final=43143168	
+F43ROW	build	hist-philox	synthetic	history	opt	versions=4	bytes=50331660	put_ms=142.9	put_cpu_ms=355.1	alloc_put=43143168	step_ms=862.2	step_cpu_ms=2051.4	maint_cpu_ms=41.6	alloc_final=13524992	applied=3	failed=0
+F43ROW	build	hist-philox	synthetic	history	opt-arch	versions=4	bytes=50331660	put_ms=127.6	put_cpu_ms=299.4	alloc_put=43143168	step_ms=655.8	step_cpu_ms=1565.0	maint_cpu_ms=38.8	alloc_final=13516800	applied=3	failed=0
+F43ROW	genver	hist-philox	gen	v1	blob=3817	price=12582915	ops=601	copies=301	lit=300	newbases=0	baserec=0	record=121	gen_ms=29.5	match_ms=69.2	enc_ms=1.2	prove_ms=60.4	read_ms=28.5
+F43ROW	genver	hist-philox	gen	v2	blob=6739	price=12582915	ops=1201	copies=601	lit=600	newbases=0	baserec=0	record=121	gen_ms=34.0	match_ms=75.1	enc_ms=4.2	prove_ms=44.0	read_ms=30.8
+F43ROW	genver	hist-philox	gen	v3	blob=9322	price=12582915	ops=1801	copies=901	lit=900	newbases=0	baserec=0	record=155	gen_ms=33.9	match_ms=72.7	enc_ms=6.1	prove_ms=40.3	read_ms=33.4
+F43ROW	build	hist-philox	synthetic	history	gen	versions=4	bytes=50331660	put_ms=124.9	put_cpu_ms=304.9	alloc_put=43143168	step_ms=710.2	step_cpu_ms=764.4	maint_cpu_ms=11.7	alloc_final=204800	adopted=1	published=3	nogain=0	blobs=19878	baserec=0	records=397
+F43ROW	genver	hist-philox	gen-hot	v1	blob=3897	price=12582915	ops=601	copies=301	lit=300	newbases=0	baserec=0	record=121	gen_ms=35.3	match_ms=75.5	enc_ms=1.4	prove_ms=52.3	read_ms=64.6
+F43ROW	genver	hist-philox	gen-hot	v2	blob=7278	price=12582915	ops=1201	copies=601	lit=600	newbases=0	baserec=0	record=121	gen_ms=43.6	match_ms=66.4	enc_ms=1.3	prove_ms=44.2	read_ms=42.9
+F43ROW	genver	hist-philox	gen-hot	v3	blob=10548	price=12582915	ops=1801	copies=901	lit=900	newbases=0	baserec=0	record=155	gen_ms=34.6	match_ms=68.2	enc_ms=2.1	prove_ms=61.4	read_ms=36.2
+F43ROW	build	hist-philox	synthetic	history	gen-hot	versions=4	bytes=50331660	put_ms=295.3	put_cpu_ms=472.1	alloc_put=43143168	step_ms=795.9	step_cpu_ms=903.9	maint_cpu_ms=12.4	alloc_final=204800	adopted=1	published=3	nogain=0	blobs=21723	baserec=0	records=397
+F43ROW	genver	hist-philox	gen-decl	v1	blob=3817	price=12582915	ops=601	copies=301	lit=300	newbases=0	baserec=0	record=121	gen_ms=35.1	match_ms=11.4	enc_ms=9.2	prove_ms=37.0	read_ms=32.3
+F43ROW	genver	hist-philox	gen-decl	v2	blob=6739	price=12582915	ops=1201	copies=601	lit=600	newbases=0	baserec=0	record=121	gen_ms=28.6	match_ms=8.7	enc_ms=4.2	prove_ms=45.1	read_ms=31.2
+F43ROW	genver	hist-philox	gen-decl	v3	blob=9322	price=12582915	ops=1801	copies=901	lit=900	newbases=0	baserec=0	record=155	gen_ms=36.7	match_ms=11.4	enc_ms=8.3	prove_ms=48.8	read_ms=30.1
+F43ROW	build	hist-philox	synthetic	history	gen-decl	versions=4	bytes=50331660	put_ms=120.7	put_cpu_ms=296.3	alloc_put=43143168	step_ms=557.5	step_cpu_ms=598.9	maint_cpu_ms=7.7	alloc_final=204800	adopted=1	published=3	nogain=0	blobs=19878	baserec=0	records=397
+F43ROW	genver	hist-philox	gen+opt	v1	blob=3817	price=12582915	ops=601	copies=301	lit=300	newbases=0	baserec=0	record=121	gen_ms=29.3	match_ms=68.9	enc_ms=1.7	prove_ms=48.0	read_ms=45.3
+F43ROW	genver	hist-philox	gen+opt	v2	blob=6739	price=12582915	ops=1201	copies=601	lit=600	newbases=0	baserec=0	record=121	gen_ms=56.1	match_ms=69.0	enc_ms=5.5	prove_ms=41.4	read_ms=87.6
+F43ROW	genver	hist-philox	gen+opt	v3	blob=9322	price=12582915	ops=1801	copies=901	lit=900	newbases=0	baserec=0	record=155	gen_ms=27.4	match_ms=75.7	enc_ms=6.6	prove_ms=154.9	read_ms=38.6
+F43ROW	build	hist-philox	synthetic	history	gen+opt	versions=4	bytes=50331660	put_ms=124.0	put_cpu_ms=292.2	alloc_put=43143168	step_ms=1596.6	step_cpu_ms=2497.4	maint_cpu_ms=12.2	alloc_final=970752	adopted=1	published=3	nogain=0	blobs=19878	baserec=0	records=397	applied=0	failed=0
+F43ROW	read	hist-philox	cdc	rep=0	whole_all_ms=51.84	whole_all_cpu_ms=101.69	MBps=971	first_range_us=75	r4k_mean_us=89.1	r4k_cpu_mean_us=89.8
+F43ROW	read	hist-philox	cdc#AA	rep=0	whole_all_ms=32.06	whole_all_cpu_ms=78.81	MBps=1570	first_range_us=52	r4k_mean_us=88.6	r4k_cpu_mean_us=89.0
+F43ROW	read	hist-philox	opt	rep=0	whole_all_ms=101.18	whole_all_cpu_ms=135.74	MBps=497	first_range_us=172	r4k_mean_us=72.1	r4k_cpu_mean_us=72.6
+F43ROW	read	hist-philox	opt-arch	rep=0	whole_all_ms=94.75	whole_all_cpu_ms=132.66	MBps=531	first_range_us=193	r4k_mean_us=80.3	r4k_cpu_mean_us=80.9
+F43ROW	read	hist-philox	gen	rep=0	whole_all_ms=117.89	whole_all_cpu_ms=134.70	MBps=427	first_range_us=175	r4k_mean_us=44.5	r4k_cpu_mean_us=45.2
+F43ROW	read	hist-philox	gen-hot	rep=0	whole_all_ms=120.03	whole_all_cpu_ms=135.11	MBps=419	first_range_us=265	r4k_mean_us=55.7	r4k_cpu_mean_us=54.8
+F43ROW	read	hist-philox	gen-decl	rep=0	whole_all_ms=122.42	whole_all_cpu_ms=136.01	MBps=411	first_range_us=165	r4k_mean_us=44.5	r4k_cpu_mean_us=45.4
+F43ROW	read	hist-philox	gen+opt	rep=0	whole_all_ms=144.90	whole_all_cpu_ms=158.92	MBps=347	first_range_us=193	r4k_mean_us=40.3	r4k_cpu_mean_us=40.9
+F43ROW	read	hist-philox	cdc	rep=1	whole_all_ms=40.90	whole_all_cpu_ms=89.42	MBps=1230	first_range_us=57	r4k_mean_us=93.3	r4k_cpu_mean_us=102.2
+F43ROW	read	hist-philox	cdc#AA	rep=1	whole_all_ms=27.36	whole_all_cpu_ms=66.79	MBps=1839	first_range_us=46	r4k_mean_us=86.3	r4k_cpu_mean_us=86.8
+F43ROW	read	hist-philox	opt	rep=1	whole_all_ms=88.08	whole_all_cpu_ms=117.90	MBps=571	first_range_us=140	r4k_mean_us=63.6	r4k_cpu_mean_us=64.1
+F43ROW	read	hist-philox	opt-arch	rep=1	whole_all_ms=98.61	whole_all_cpu_ms=130.73	MBps=510	first_range_us=159	r4k_mean_us=66.3	r4k_cpu_mean_us=67.0
+F43ROW	read	hist-philox	gen	rep=1	whole_all_ms=130.38	whole_all_cpu_ms=144.54	MBps=386	first_range_us=191	r4k_mean_us=71.6	r4k_cpu_mean_us=72.1
+F43ROW	read	hist-philox	gen-hot	rep=1	whole_all_ms=123.57	whole_all_cpu_ms=134.37	MBps=407	first_range_us=176	r4k_mean_us=36.4	r4k_cpu_mean_us=37.0
+F43ROW	read	hist-philox	gen-decl	rep=1	whole_all_ms=134.87	whole_all_cpu_ms=148.32	MBps=373	first_range_us=207	r4k_mean_us=63.2	r4k_cpu_mean_us=64.0
+F43ROW	read	hist-philox	gen+opt	rep=1	whole_all_ms=119.93	whole_all_cpu_ms=128.56	MBps=420	first_range_us=164	r4k_mean_us=42.4	r4k_cpu_mean_us=42.9
+F43ROW	read	hist-philox	cdc	rep=2	whole_all_ms=32.46	whole_all_cpu_ms=80.78	MBps=1550	first_range_us=139	r4k_mean_us=93.3	r4k_cpu_mean_us=93.9
+F43ROW	read	hist-philox	cdc#AA	rep=2	whole_all_ms=33.54	whole_all_cpu_ms=80.57	MBps=1501	first_range_us=61	r4k_mean_us=112.8	r4k_cpu_mean_us=113.2
+F43ROW	read	hist-philox	opt	rep=2	whole_all_ms=92.50	whole_all_cpu_ms=120.31	MBps=544	first_range_us=145	r4k_mean_us=54.3	r4k_cpu_mean_us=54.6
+F43ROW	read	hist-philox	opt-arch	rep=2	whole_all_ms=88.62	whole_all_cpu_ms=116.44	MBps=568	first_range_us=143	r4k_mean_us=63.9	r4k_cpu_mean_us=64.4
+F43ROW	read	hist-philox	gen	rep=2	whole_all_ms=123.18	whole_all_cpu_ms=133.24	MBps=409	first_range_us=180	r4k_mean_us=69.1	r4k_cpu_mean_us=69.8
+F43ROW	read	hist-philox	gen-hot	rep=2	whole_all_ms=125.59	whole_all_cpu_ms=136.93	MBps=401	first_range_us=152	r4k_mean_us=46.2	r4k_cpu_mean_us=46.5
+F43ROW	read	hist-philox	gen-decl	rep=2	whole_all_ms=126.55	whole_all_cpu_ms=136.40	MBps=398	first_range_us=195	r4k_mean_us=38.3	r4k_cpu_mean_us=38.9
+F43ROW	read	hist-philox	gen+opt	rep=2	whole_all_ms=136.70	whole_all_cpu_ms=144.59	MBps=368	first_range_us=212	r4k_mean_us=69.8	r4k_cpu_mean_us=70.4
+F43ROW	read	hist-philox	cdc	rep=3	whole_all_ms=32.98	whole_all_cpu_ms=82.98	MBps=1526	first_range_us=57	r4k_mean_us=155.9	r4k_cpu_mean_us=108.5
+F43ROW	read	hist-philox	cdc#AA	rep=3	whole_all_ms=29.90	whole_all_cpu_ms=75.19	MBps=1683	first_range_us=67	r4k_mean_us=136.3	r4k_cpu_mean_us=138.6
+F43ROW	read	hist-philox	opt	rep=3	whole_all_ms=104.06	whole_all_cpu_ms=142.25	MBps=484	first_range_us=246	r4k_mean_us=78.9	r4k_cpu_mean_us=79.6
+F43ROW	read	hist-philox	opt-arch	rep=3	whole_all_ms=110.36	whole_all_cpu_ms=148.12	MBps=456	first_range_us=320	r4k_mean_us=139.8	r4k_cpu_mean_us=141.5
+F43ROW	read	hist-philox	gen	rep=3	whole_all_ms=136.70	whole_all_cpu_ms=149.22	MBps=368	first_range_us=196	r4k_mean_us=44.8	r4k_cpu_mean_us=45.4
+F43ROW	read	hist-philox	gen-hot	rep=3	whole_all_ms=136.50	whole_all_cpu_ms=149.22	MBps=369	first_range_us=459	r4k_mean_us=52.9	r4k_cpu_mean_us=53.5
+F43ROW	read	hist-philox	gen-decl	rep=3	whole_all_ms=129.48	whole_all_cpu_ms=139.46	MBps=389	first_range_us=217	r4k_mean_us=54.6	r4k_cpu_mean_us=55.1
+F43ROW	read	hist-philox	gen+opt	rep=3	whole_all_ms=126.70	whole_all_cpu_ms=132.57	MBps=397	first_range_us=187	r4k_mean_us=41.1	r4k_cpu_mean_us=41.5
+F43ROW	read	hist-philox	cdc	rep=4	whole_all_ms=35.04	whole_all_cpu_ms=82.19	MBps=1436	first_range_us=57	r4k_mean_us=108.6	r4k_cpu_mean_us=109.1
+F43ROW	read	hist-philox	cdc#AA	rep=4	whole_all_ms=31.27	whole_all_cpu_ms=76.94	MBps=1610	first_range_us=68	r4k_mean_us=97.3	r4k_cpu_mean_us=97.5
+F43ROW	read	hist-philox	opt	rep=4	whole_all_ms=99.20	whole_all_cpu_ms=133.66	MBps=507	first_range_us=200	r4k_mean_us=74.6	r4k_cpu_mean_us=75.2
+F43ROW	read	hist-philox	opt-arch	rep=4	whole_all_ms=98.09	whole_all_cpu_ms=132.84	MBps=513	first_range_us=148	r4k_mean_us=117.5	r4k_cpu_mean_us=92.9
+F43ROW	read	hist-philox	gen	rep=4	whole_all_ms=131.97	whole_all_cpu_ms=138.49	MBps=381	first_range_us=153	r4k_mean_us=41.8	r4k_cpu_mean_us=42.5
+F43ROW	read	hist-philox	gen-hot	rep=4	whole_all_ms=115.20	whole_all_cpu_ms=124.84	MBps=437	first_range_us=184	r4k_mean_us=44.9	r4k_cpu_mean_us=41.4
+F43ROW	read	hist-philox	gen-decl	rep=4	whole_all_ms=124.36	whole_all_cpu_ms=133.48	MBps=405	first_range_us=161	r4k_mean_us=54.6	r4k_cpu_mean_us=54.9
+F43ROW	read	hist-philox	gen+opt	rep=4	whole_all_ms=129.03	whole_all_cpu_ms=139.67	MBps=390	first_range_us=151	r4k_mean_us=57.9	r4k_cpu_mean_us=58.8
+F43ROW	verify	hist-philox	cdc	deep_ok	cpu_ms=145.0
+F43ROW	verify	hist-philox	opt	deep_ok	cpu_ms=201.9
+F43ROW	verify	hist-philox	opt-arch	deep_ok	cpu_ms=167.5
+F43ROW	verify	hist-philox	gen	deep_ok	cpu_ms=320.1
+F43ROW	verify	hist-philox	gen-hot	deep_ok	cpu_ms=241.4
+F43ROW	verify	hist-philox	gen-decl	deep_ok	cpu_ms=274.1
+F43ROW	verify	hist-philox	gen+opt	deep_ok	cpu_ms=183.1
+F43ROW	build	hist-urandom-h	control	history	cdc	versions=4	bytes=50331660	put_ms=124.6	put_cpu_ms=293.6	alloc_put=43319296	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=8.7	alloc_final=43319296	
+F43ROW	build	hist-urandom-h	control	history	opt	versions=4	bytes=50331660	put_ms=121.5	put_cpu_ms=305.9	alloc_put=43319296	step_ms=948.9	step_cpu_ms=2123.9	maint_cpu_ms=37.5	alloc_final=13533184	applied=3	failed=0
+F43ROW	build	hist-urandom-h	control	history	opt-arch	versions=4	bytes=50331660	put_ms=127.1	put_cpu_ms=317.2	alloc_put=43319296	step_ms=685.9	step_cpu_ms=1716.9	maint_cpu_ms=33.9	alloc_final=13516800	applied=3	failed=0
+F43ROW	read	hist-urandom-h	cdc	rep=0	whole_all_ms=32.04	whole_all_cpu_ms=78.00	MBps=1571	first_range_us=70	r4k_mean_us=70.7	r4k_cpu_mean_us=71.2
+F43ROW	read	hist-urandom-h	cdc#AA	rep=0	whole_all_ms=30.05	whole_all_cpu_ms=70.23	MBps=1675	first_range_us=56	r4k_mean_us=80.3	r4k_cpu_mean_us=76.5
+F43ROW	read	hist-urandom-h	opt	rep=0	whole_all_ms=87.23	whole_all_cpu_ms=120.46	MBps=577	first_range_us=175	r4k_mean_us=54.4	r4k_cpu_mean_us=62.5
+F43ROW	read	hist-urandom-h	opt-arch	rep=0	whole_all_ms=86.01	whole_all_cpu_ms=121.12	MBps=585	first_range_us=157	r4k_mean_us=52.9	r4k_cpu_mean_us=53.4
+F43ROW	read	hist-urandom-h	cdc	rep=1	whole_all_ms=32.05	whole_all_cpu_ms=76.17	MBps=1570	first_range_us=57	r4k_mean_us=121.3	r4k_cpu_mean_us=85.8
+F43ROW	read	hist-urandom-h	cdc#AA	rep=1	whole_all_ms=29.81	whole_all_cpu_ms=69.56	MBps=1688	first_range_us=44	r4k_mean_us=102.5	r4k_cpu_mean_us=102.9
+F43ROW	read	hist-urandom-h	opt	rep=1	whole_all_ms=87.42	whole_all_cpu_ms=115.45	MBps=576	first_range_us=188	r4k_mean_us=46.5	r4k_cpu_mean_us=47.0
+F43ROW	read	hist-urandom-h	opt-arch	rep=1	whole_all_ms=81.30	whole_all_cpu_ms=107.73	MBps=619	first_range_us=149	r4k_mean_us=54.5	r4k_cpu_mean_us=55.0
+F43ROW	read	hist-urandom-h	cdc	rep=2	whole_all_ms=30.46	whole_all_cpu_ms=76.74	MBps=1652	first_range_us=48	r4k_mean_us=76.1	r4k_cpu_mean_us=76.8
+F43ROW	read	hist-urandom-h	cdc#AA	rep=2	whole_all_ms=27.89	whole_all_cpu_ms=69.45	MBps=1804	first_range_us=42	r4k_mean_us=70.4	r4k_cpu_mean_us=70.8
+F43ROW	read	hist-urandom-h	opt	rep=2	whole_all_ms=92.73	whole_all_cpu_ms=117.90	MBps=543	first_range_us=181	r4k_mean_us=46.4	r4k_cpu_mean_us=46.8
+F43ROW	read	hist-urandom-h	opt-arch	rep=2	whole_all_ms=90.26	whole_all_cpu_ms=127.03	MBps=558	first_range_us=121	r4k_mean_us=45.7	r4k_cpu_mean_us=46.4
+F43ROW	read	hist-urandom-h	cdc	rep=3	whole_all_ms=31.14	whole_all_cpu_ms=73.05	MBps=1616	first_range_us=44	r4k_mean_us=76.3	r4k_cpu_mean_us=76.8
+F43ROW	read	hist-urandom-h	cdc#AA	rep=3	whole_all_ms=27.07	whole_all_cpu_ms=64.88	MBps=1859	first_range_us=58	r4k_mean_us=98.8	r4k_cpu_mean_us=99.9
+F43ROW	read	hist-urandom-h	opt	rep=3	whole_all_ms=82.11	whole_all_cpu_ms=113.34	MBps=613	first_range_us=136	r4k_mean_us=145.1	r4k_cpu_mean_us=361.1
+F43ROW	read	hist-urandom-h	opt-arch	rep=3	whole_all_ms=84.53	whole_all_cpu_ms=116.38	MBps=595	first_range_us=140	r4k_mean_us=47.5	r4k_cpu_mean_us=48.0
+F43ROW	read	hist-urandom-h	cdc	rep=4	whole_all_ms=32.38	whole_all_cpu_ms=82.49	MBps=1555	first_range_us=55	r4k_mean_us=73.7	r4k_cpu_mean_us=74.4
+F43ROW	read	hist-urandom-h	cdc#AA	rep=4	whole_all_ms=36.59	whole_all_cpu_ms=80.70	MBps=1376	first_range_us=60	r4k_mean_us=81.3	r4k_cpu_mean_us=75.2
+F43ROW	read	hist-urandom-h	opt	rep=4	whole_all_ms=82.51	whole_all_cpu_ms=112.46	MBps=610	first_range_us=139	r4k_mean_us=42.8	r4k_cpu_mean_us=43.4
+F43ROW	read	hist-urandom-h	opt-arch	rep=4	whole_all_ms=87.50	whole_all_cpu_ms=115.29	MBps=575	first_range_us=160	r4k_mean_us=54.1	r4k_cpu_mean_us=54.4
+F43ROW	verify	hist-urandom-h	cdc	deep_ok	cpu_ms=132.1
+F43ROW	verify	hist-urandom-h	opt	deep_ok	cpu_ms=176.5
+F43ROW	verify	hist-urandom-h	opt-arch	deep_ok	cpu_ms=159.4
+F43ROW	build	xkey-splitmix-0	synthetic	cross-key	cdc	versions=1	bytes=10485760	put_ms=31.4	put_cpu_ms=66.4	alloc_put=10596352	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=8.9	alloc_final=10596352	
+F43ROW	build	xkey-splitmix-0	synthetic	cross-key	opt	versions=1	bytes=10485760	put_ms=29.2	put_cpu_ms=63.3	alloc_put=10596352	step_ms=69.8	step_cpu_ms=122.0	maint_cpu_ms=3.6	alloc_final=10743808	applied=0	failed=0
+F43ROW	build	xkey-splitmix-0	synthetic	cross-key	opt-arch	versions=1	bytes=10485760	put_ms=29.9	put_cpu_ms=62.7	alloc_put=10596352	step_ms=66.7	step_cpu_ms=115.9	maint_cpu_ms=3.9	alloc_final=10743808	applied=0	failed=0
+F43ROW	genver	xkey-splitmix-0	gen	v0	blob=20898	price=10485760	ops=5945	copies=2973	lit=3473	newbases=1	baserec=232	record=189	gen_ms=15.6	match_ms=72.6	enc_ms=13.5	prove_ms=30.1	read_ms=31.2
+F43ROW	build	xkey-splitmix-0	synthetic	cross-key	gen	versions=1	bytes=10485760	put_ms=29.7	put_cpu_ms=61.4	alloc_put=10596352	step_ms=174.9	step_cpu_ms=184.6	maint_cpu_ms=5.0	alloc_final=180224	adopted=0	published=1	nogain=0	blobs=20898	baserec=232	records=189
+F43ROW	genver	xkey-splitmix-0	gen-hot	v0	blob=24649	price=10485760	ops=5945	copies=2973	lit=3473	newbases=1	baserec=232	record=189	gen_ms=15.5	match_ms=62.4	enc_ms=5.2	prove_ms=24.0	read_ms=29.4
+F43ROW	build	xkey-splitmix-0	synthetic	cross-key	gen-hot	versions=1	bytes=10485760	put_ms=28.2	put_cpu_ms=60.7	alloc_put=10596352	step_ms=150.4	step_cpu_ms=158.0	maint_cpu_ms=4.3	alloc_final=180224	adopted=0	published=1	nogain=0	blobs=24649	baserec=232	records=189
+F43ROW	genver	xkey-splitmix-0	gen-decl	v0	blob=22823	price=10485760	ops=5975	copies=2988	lit=3070	newbases=1	baserec=232	record=189	gen_ms=23.1	match_ms=7.5	enc_ms=16.1	prove_ms=27.5	read_ms=23.6
+F43ROW	build	xkey-splitmix-0	synthetic	cross-key	gen-decl	versions=1	bytes=10485760	put_ms=29.3	put_cpu_ms=62.3	alloc_put=10596352	step_ms=110.5	step_cpu_ms=117.8	maint_cpu_ms=4.6	alloc_final=180224	adopted=0	published=1	nogain=0	blobs=22823	baserec=232	records=189
+F43ROW	genver	xkey-splitmix-0	gen+opt	v0	blob=20898	price=10485760	ops=5945	copies=2973	lit=3473	newbases=1	baserec=232	record=189	gen_ms=16.1	match_ms=70.0	enc_ms=16.0	prove_ms=27.1	read_ms=31.9
+F43ROW	build	xkey-splitmix-0	synthetic	cross-key	gen+opt	versions=1	bytes=10485760	put_ms=29.8	put_cpu_ms=61.8	alloc_put=10596352	step_ms=243.9	step_cpu_ms=295.7	maint_cpu_ms=6.0	alloc_final=339968	adopted=0	published=1	nogain=0	blobs=20898	baserec=232	records=189	applied=0	failed=0
+F43ROW	read	xkey-splitmix-0	cdc	rep=0	whole_all_ms=8.92	whole_all_cpu_ms=20.34	MBps=1175	first_range_us=52	r4k_mean_us=119.2	r4k_cpu_mean_us=125.0
+F43ROW	read	xkey-splitmix-0	cdc#AA	rep=0	whole_all_ms=6.04	whole_all_cpu_ms=13.45	MBps=1735	first_range_us=55	r4k_mean_us=92.6	r4k_cpu_mean_us=93.1
+F43ROW	read	xkey-splitmix-0	opt	rep=0	whole_all_ms=6.92	whole_all_cpu_ms=17.98	MBps=1516	first_range_us=46	r4k_mean_us=82.3	r4k_cpu_mean_us=82.8
+F43ROW	read	xkey-splitmix-0	opt-arch	rep=0	whole_all_ms=7.83	whole_all_cpu_ms=13.12	MBps=1339	first_range_us=54	r4k_mean_us=91.9	r4k_cpu_mean_us=92.5
+F43ROW	read	xkey-splitmix-0	gen	rep=0	whole_all_ms=22.50	whole_all_cpu_ms=27.82	MBps=466	first_range_us=185	r4k_mean_us=49.3	r4k_cpu_mean_us=49.8
+F43ROW	read	xkey-splitmix-0	gen-hot	rep=0	whole_all_ms=18.99	whole_all_cpu_ms=22.76	MBps=552	first_range_us=203	r4k_mean_us=42.8	r4k_cpu_mean_us=43.4
+F43ROW	read	xkey-splitmix-0	gen-decl	rep=0	whole_all_ms=21.13	whole_all_cpu_ms=27.96	MBps=496	first_range_us=210	r4k_mean_us=48.5	r4k_cpu_mean_us=49.1
+F43ROW	read	xkey-splitmix-0	gen+opt	rep=0	whole_all_ms=20.41	whole_all_cpu_ms=25.82	MBps=514	first_range_us=205	r4k_mean_us=65.2	r4k_cpu_mean_us=66.0
+F43ROW	read	xkey-splitmix-0	cdc	rep=1	whole_all_ms=7.42	whole_all_cpu_ms=20.65	MBps=1414	first_range_us=49	r4k_mean_us=293.9	r4k_cpu_mean_us=427.1
+F43ROW	read	xkey-splitmix-0	cdc#AA	rep=1	whole_all_ms=6.57	whole_all_cpu_ms=18.19	MBps=1596	first_range_us=47	r4k_mean_us=82.2	r4k_cpu_mean_us=83.0
+F43ROW	read	xkey-splitmix-0	opt	rep=1	whole_all_ms=5.42	whole_all_cpu_ms=12.70	MBps=1935	first_range_us=38	r4k_mean_us=82.0	r4k_cpu_mean_us=82.5
+F43ROW	read	xkey-splitmix-0	opt-arch	rep=1	whole_all_ms=7.17	whole_all_cpu_ms=14.55	MBps=1463	first_range_us=40	r4k_mean_us=82.8	r4k_cpu_mean_us=83.4
+F43ROW	read	xkey-splitmix-0	gen	rep=1	whole_all_ms=25.23	whole_all_cpu_ms=27.40	MBps=416	first_range_us=194	r4k_mean_us=66.6	r4k_cpu_mean_us=67.1
+F43ROW	read	xkey-splitmix-0	gen-hot	rep=1	whole_all_ms=24.12	whole_all_cpu_ms=26.92	MBps=435	first_range_us=238	r4k_mean_us=46.0	r4k_cpu_mean_us=46.6
+F43ROW	read	xkey-splitmix-0	gen-decl	rep=1	whole_all_ms=22.41	whole_all_cpu_ms=27.13	MBps=468	first_range_us=192	r4k_mean_us=49.9	r4k_cpu_mean_us=53.0
+F43ROW	read	xkey-splitmix-0	gen+opt	rep=1	whole_all_ms=20.29	whole_all_cpu_ms=25.55	MBps=517	first_range_us=421	r4k_mean_us=53.2	r4k_cpu_mean_us=53.8
+F43ROW	read	xkey-splitmix-0	cdc	rep=2	whole_all_ms=8.34	whole_all_cpu_ms=19.73	MBps=1257	first_range_us=47	r4k_mean_us=81.3	r4k_cpu_mean_us=81.8
+F43ROW	read	xkey-splitmix-0	cdc#AA	rep=2	whole_all_ms=5.96	whole_all_cpu_ms=16.93	MBps=1760	first_range_us=43	r4k_mean_us=82.1	r4k_cpu_mean_us=89.5
+F43ROW	read	xkey-splitmix-0	opt	rep=2	whole_all_ms=7.65	whole_all_cpu_ms=13.24	MBps=1371	first_range_us=60	r4k_mean_us=82.2	r4k_cpu_mean_us=82.8
+F43ROW	read	xkey-splitmix-0	opt-arch	rep=2	whole_all_ms=7.21	whole_all_cpu_ms=14.61	MBps=1455	first_range_us=63	r4k_mean_us=90.3	r4k_cpu_mean_us=90.9
+F43ROW	read	xkey-splitmix-0	gen	rep=2	whole_all_ms=23.47	whole_all_cpu_ms=26.60	MBps=447	first_range_us=172	r4k_mean_us=58.6	r4k_cpu_mean_us=59.1
+F43ROW	read	xkey-splitmix-0	gen-hot	rep=2	whole_all_ms=21.99	whole_all_cpu_ms=24.19	MBps=477	first_range_us=162	r4k_mean_us=41.9	r4k_cpu_mean_us=42.6
+F43ROW	read	xkey-splitmix-0	gen-decl	rep=2	whole_all_ms=24.80	whole_all_cpu_ms=30.35	MBps=423	first_range_us=165	r4k_mean_us=49.2	r4k_cpu_mean_us=49.2
+F43ROW	read	xkey-splitmix-0	gen+opt	rep=2	whole_all_ms=18.67	whole_all_cpu_ms=23.86	MBps=562	first_range_us=158	r4k_mean_us=53.1	r4k_cpu_mean_us=53.5
+F43ROW	read	xkey-splitmix-0	cdc	rep=3	whole_all_ms=7.47	whole_all_cpu_ms=19.89	MBps=1404	first_range_us=46	r4k_mean_us=83.0	r4k_cpu_mean_us=83.5
+F43ROW	read	xkey-splitmix-0	cdc#AA	rep=3	whole_all_ms=7.01	whole_all_cpu_ms=17.81	MBps=1495	first_range_us=45	r4k_mean_us=83.0	r4k_cpu_mean_us=83.5
+F43ROW	read	xkey-splitmix-0	opt	rep=3	whole_all_ms=5.97	whole_all_cpu_ms=13.35	MBps=1757	first_range_us=41	r4k_mean_us=76.3	r4k_cpu_mean_us=76.8
+F43ROW	read	xkey-splitmix-0	opt-arch	rep=3	whole_all_ms=7.33	whole_all_cpu_ms=15.80	MBps=1430	first_range_us=49	r4k_mean_us=107.7	r4k_cpu_mean_us=85.4
+F43ROW	read	xkey-splitmix-0	gen	rep=3	whole_all_ms=23.40	whole_all_cpu_ms=26.66	MBps=448	first_range_us=209	r4k_mean_us=51.5	r4k_cpu_mean_us=51.9
+F43ROW	read	xkey-splitmix-0	gen-hot	rep=3	whole_all_ms=20.47	whole_all_cpu_ms=22.66	MBps=512	first_range_us=170	r4k_mean_us=41.2	r4k_cpu_mean_us=41.8
+F43ROW	read	xkey-splitmix-0	gen-decl	rep=3	whole_all_ms=22.30	whole_all_cpu_ms=27.60	MBps=470	first_range_us=169	r4k_mean_us=145.5	r4k_cpu_mean_us=65.2
+F43ROW	read	xkey-splitmix-0	gen+opt	rep=3	whole_all_ms=22.47	whole_all_cpu_ms=26.80	MBps=467	first_range_us=172	r4k_mean_us=58.1	r4k_cpu_mean_us=58.6
+F43ROW	read	xkey-splitmix-0	cdc	rep=4	whole_all_ms=7.24	whole_all_cpu_ms=20.56	MBps=1447	first_range_us=44	r4k_mean_us=77.8	r4k_cpu_mean_us=78.2
+F43ROW	read	xkey-splitmix-0	cdc#AA	rep=4	whole_all_ms=6.26	whole_all_cpu_ms=16.84	MBps=1675	first_range_us=43	r4k_mean_us=81.4	r4k_cpu_mean_us=81.8
+F43ROW	read	xkey-splitmix-0	opt	rep=4	whole_all_ms=5.82	whole_all_cpu_ms=13.18	MBps=1801	first_range_us=90	r4k_mean_us=85.8	r4k_cpu_mean_us=86.2
+F43ROW	read	xkey-splitmix-0	opt-arch	rep=4	whole_all_ms=7.54	whole_all_cpu_ms=14.84	MBps=1391	first_range_us=49	r4k_mean_us=78.0	r4k_cpu_mean_us=78.2
+F43ROW	read	xkey-splitmix-0	gen	rep=4	whole_all_ms=24.25	whole_all_cpu_ms=27.89	MBps=432	first_range_us=172	r4k_mean_us=67.1	r4k_cpu_mean_us=67.6
+F43ROW	read	xkey-splitmix-0	gen-hot	rep=4	whole_all_ms=21.79	whole_all_cpu_ms=24.70	MBps=481	first_range_us=233	r4k_mean_us=60.4	r4k_cpu_mean_us=57.1
+F43ROW	read	xkey-splitmix-0	gen-decl	rep=4	whole_all_ms=23.78	whole_all_cpu_ms=27.37	MBps=441	first_range_us=270	r4k_mean_us=46.8	r4k_cpu_mean_us=47.4
+F43ROW	read	xkey-splitmix-0	gen+opt	rep=4	whole_all_ms=21.27	whole_all_cpu_ms=26.25	MBps=493	first_range_us=170	r4k_mean_us=77.9	r4k_cpu_mean_us=82.0
+F43ROW	verify	xkey-splitmix-0	cdc	deep_ok	cpu_ms=51.6
+F43ROW	verify	xkey-splitmix-0	opt	deep_ok	cpu_ms=61.3
+F43ROW	verify	xkey-splitmix-0	opt-arch	deep_ok	cpu_ms=57.8
+F43ROW	verify	xkey-splitmix-0	gen	deep_ok	cpu_ms=141.0
+F43ROW	verify	xkey-splitmix-0	gen-hot	deep_ok	cpu_ms=70.3
+F43ROW	verify	xkey-splitmix-0	gen-decl	deep_ok	cpu_ms=59.9
+F43ROW	verify	xkey-splitmix-0	gen+opt	deep_ok	cpu_ms=62.8
+F43ROW	build	xkey-splitmix-1	synthetic	cross-key	cdc	versions=1	bytes=10485760	put_ms=32.5	put_cpu_ms=68.4	alloc_put=10596352	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=3.3	alloc_final=10596352	
+F43ROW	build	xkey-splitmix-1	synthetic	cross-key	opt	versions=1	bytes=10485760	put_ms=30.3	put_cpu_ms=67.1	alloc_put=10596352	step_ms=70.9	step_cpu_ms=124.6	maint_cpu_ms=5.0	alloc_final=10743808	applied=0	failed=0
+F43ROW	build	xkey-splitmix-1	synthetic	cross-key	opt-arch	versions=1	bytes=10485760	put_ms=33.5	put_cpu_ms=66.9	alloc_put=10596352	step_ms=70.1	step_cpu_ms=122.3	maint_cpu_ms=6.1	alloc_final=10743808	applied=0	failed=0
+F43ROW	genver	xkey-splitmix-1	gen	v0	blob=21431	price=10485760	ops=5957	copies=2979	lit=3475	newbases=1	baserec=232	record=189	gen_ms=17.5	match_ms=72.0	enc_ms=13.9	prove_ms=31.2	read_ms=33.7
+F43ROW	build	xkey-splitmix-1	synthetic	cross-key	gen	versions=1	bytes=10485760	put_ms=48.4	put_cpu_ms=65.8	alloc_put=10596352	step_ms=173.8	step_cpu_ms=190.0	maint_cpu_ms=4.8	alloc_final=180224	adopted=0	published=1	nogain=0	blobs=21431	baserec=232	records=189
+F43ROW	genver	xkey-splitmix-1	gen-hot	v0	blob=25556	price=10485760	ops=5957	copies=2979	lit=3475	newbases=1	baserec=232	record=223	gen_ms=23.9	match_ms=55.7	enc_ms=4.7	prove_ms=26.2	read_ms=26.9
+F43ROW	build	xkey-splitmix-1	synthetic	cross-key	gen-hot	versions=1	bytes=10485760	put_ms=31.9	put_cpu_ms=64.3	alloc_put=10596352	step_ms=156.0	step_cpu_ms=162.3	maint_cpu_ms=6.7	alloc_final=196608	adopted=0	published=1	nogain=0	blobs=25556	baserec=232	records=223
+F43ROW	genver	xkey-splitmix-1	gen-decl	v0	blob=23052	price=10485760	ops=5985	copies=2993	lit=3052	newbases=1	baserec=232	record=189	gen_ms=32.3	match_ms=10.6	enc_ms=18.1	prove_ms=27.5	read_ms=25.6
+F43ROW	build	xkey-splitmix-1	synthetic	cross-key	gen-decl	versions=1	bytes=10485760	put_ms=28.8	put_cpu_ms=60.6	alloc_put=10596352	step_ms=141.0	step_cpu_ms=146.3	maint_cpu_ms=5.2	alloc_final=180224	adopted=0	published=1	nogain=0	blobs=23052	baserec=232	records=189
+F43ROW	genver	xkey-splitmix-1	gen+opt	v0	blob=21431	price=10485760	ops=5957	copies=2979	lit=3475	newbases=1	baserec=232	record=189	gen_ms=21.0	match_ms=53.9	enc_ms=13.9	prove_ms=29.1	read_ms=25.4
+F43ROW	build	xkey-splitmix-1	synthetic	cross-key	gen+opt	versions=1	bytes=10485760	put_ms=32.8	put_cpu_ms=66.2	alloc_put=10596352	step_ms=237.7	step_cpu_ms=293.6	maint_cpu_ms=4.5	alloc_final=339968	adopted=0	published=1	nogain=0	blobs=21431	baserec=232	records=189	applied=0	failed=0
+F43ROW	read	xkey-splitmix-1	cdc	rep=0	whole_all_ms=11.96	whole_all_cpu_ms=25.94	MBps=877	first_range_us=52	r4k_mean_us=81.0	r4k_cpu_mean_us=81.6
+F43ROW	read	xkey-splitmix-1	cdc#AA	rep=0	whole_all_ms=7.24	whole_all_cpu_ms=15.43	MBps=1448	first_range_us=85	r4k_mean_us=104.8	r4k_cpu_mean_us=105.4
+F43ROW	read	xkey-splitmix-1	opt	rep=0	whole_all_ms=9.95	whole_all_cpu_ms=21.36	MBps=1054	first_range_us=61	r4k_mean_us=104.3	r4k_cpu_mean_us=105.2
+F43ROW	read	xkey-splitmix-1	opt-arch	rep=0	whole_all_ms=6.85	whole_all_cpu_ms=14.52	MBps=1531	first_range_us=49	r4k_mean_us=84.4	r4k_cpu_mean_us=85.1
+F43ROW	read	xkey-splitmix-1	gen	rep=0	whole_all_ms=21.14	whole_all_cpu_ms=25.15	MBps=496	first_range_us=162	r4k_mean_us=58.8	r4k_cpu_mean_us=67.4
+F43ROW	read	xkey-splitmix-1	gen-hot	rep=0	whole_all_ms=21.68	whole_all_cpu_ms=24.50	MBps=484	first_range_us=158	r4k_mean_us=40.9	r4k_cpu_mean_us=41.4
+F43ROW	read	xkey-splitmix-1	gen-decl	rep=0	whole_all_ms=22.59	whole_all_cpu_ms=27.44	MBps=464	first_range_us=259	r4k_mean_us=65.0	r4k_cpu_mean_us=61.0
+F43ROW	read	xkey-splitmix-1	gen+opt	rep=0	whole_all_ms=26.93	whole_all_cpu_ms=31.13	MBps=389	first_range_us=227	r4k_mean_us=86.6	r4k_cpu_mean_us=87.4
+F43ROW	read	xkey-splitmix-1	cdc	rep=1	whole_all_ms=7.91	whole_all_cpu_ms=20.91	MBps=1325	first_range_us=105	r4k_mean_us=108.2	r4k_cpu_mean_us=117.1
+F43ROW	read	xkey-splitmix-1	cdc#AA	rep=1	whole_all_ms=6.64	whole_all_cpu_ms=18.73	MBps=1579	first_range_us=48	r4k_mean_us=79.0	r4k_cpu_mean_us=79.4
+F43ROW	read	xkey-splitmix-1	opt	rep=1	whole_all_ms=6.29	whole_all_cpu_ms=14.06	MBps=1667	first_range_us=47	r4k_mean_us=74.1	r4k_cpu_mean_us=74.5
+F43ROW	read	xkey-splitmix-1	opt-arch	rep=1	whole_all_ms=6.29	whole_all_cpu_ms=14.77	MBps=1666	first_range_us=42	r4k_mean_us=84.7	r4k_cpu_mean_us=85.2
+F43ROW	read	xkey-splitmix-1	gen	rep=1	whole_all_ms=24.39	whole_all_cpu_ms=27.77	MBps=430	first_range_us=183	r4k_mean_us=69.7	r4k_cpu_mean_us=70.4
+F43ROW	read	xkey-splitmix-1	gen-hot	rep=1	whole_all_ms=24.38	whole_all_cpu_ms=28.33	MBps=430	first_range_us=189	r4k_mean_us=53.9	r4k_cpu_mean_us=54.5
+F43ROW	read	xkey-splitmix-1	gen-decl	rep=1	whole_all_ms=23.82	whole_all_cpu_ms=29.75	MBps=440	first_range_us=234	r4k_mean_us=68.5	r4k_cpu_mean_us=69.0
+F43ROW	read	xkey-splitmix-1	gen+opt	rep=1	whole_all_ms=23.76	whole_all_cpu_ms=27.84	MBps=441	first_range_us=181	r4k_mean_us=53.4	r4k_cpu_mean_us=53.8
+F43ROW	read	xkey-splitmix-1	cdc	rep=2	whole_all_ms=8.05	whole_all_cpu_ms=21.14	MBps=1303	first_range_us=55	r4k_mean_us=94.4	r4k_cpu_mean_us=95.1
+F43ROW	read	xkey-splitmix-1	cdc#AA	rep=2	whole_all_ms=9.09	whole_all_cpu_ms=18.63	MBps=1154	first_range_us=59	r4k_mean_us=87.8	r4k_cpu_mean_us=88.2
+F43ROW	read	xkey-splitmix-1	opt	rep=2	whole_all_ms=6.06	whole_all_cpu_ms=13.82	MBps=1730	first_range_us=82	r4k_mean_us=81.4	r4k_cpu_mean_us=81.9
+F43ROW	read	xkey-splitmix-1	opt-arch	rep=2	whole_all_ms=7.40	whole_all_cpu_ms=15.66	MBps=1418	first_range_us=43	r4k_mean_us=95.9	r4k_cpu_mean_us=96.5
+F43ROW	read	xkey-splitmix-1	gen	rep=2	whole_all_ms=25.44	whole_all_cpu_ms=27.97	MBps=412	first_range_us=253	r4k_mean_us=119.5	r4k_cpu_mean_us=120.2
+F43ROW	read	xkey-splitmix-1	gen-hot	rep=2	whole_all_ms=24.83	whole_all_cpu_ms=25.95	MBps=422	first_range_us=170	r4k_mean_us=54.1	r4k_cpu_mean_us=54.6
+F43ROW	read	xkey-splitmix-1	gen-decl	rep=2	whole_all_ms=24.25	whole_all_cpu_ms=28.06	MBps=432	first_range_us=186	r4k_mean_us=54.4	r4k_cpu_mean_us=54.9
+F43ROW	read	xkey-splitmix-1	gen+opt	rep=2	whole_all_ms=20.09	whole_all_cpu_ms=25.44	MBps=522	first_range_us=199	r4k_mean_us=54.3	r4k_cpu_mean_us=55.0
+F43ROW	read	xkey-splitmix-1	cdc	rep=3	whole_all_ms=8.55	whole_all_cpu_ms=22.05	MBps=1226	first_range_us=49	r4k_mean_us=80.8	r4k_cpu_mean_us=81.2
+F43ROW	read	xkey-splitmix-1	cdc#AA	rep=3	whole_all_ms=7.45	whole_all_cpu_ms=18.77	MBps=1407	first_range_us=104	r4k_mean_us=82.9	r4k_cpu_mean_us=83.8
+F43ROW	read	xkey-splitmix-1	opt	rep=3	whole_all_ms=5.87	whole_all_cpu_ms=13.02	MBps=1787	first_range_us=41	r4k_mean_us=75.2	r4k_cpu_mean_us=75.5
+F43ROW	read	xkey-splitmix-1	opt-arch	rep=3	whole_all_ms=8.51	whole_all_cpu_ms=15.99	MBps=1233	first_range_us=51	r4k_mean_us=84.3	r4k_cpu_mean_us=84.9
+F43ROW	read	xkey-splitmix-1	gen	rep=3	whole_all_ms=23.74	whole_all_cpu_ms=27.01	MBps=442	first_range_us=178	r4k_mean_us=68.2	r4k_cpu_mean_us=68.4
+F43ROW	read	xkey-splitmix-1	gen-hot	rep=3	whole_all_ms=21.49	whole_all_cpu_ms=25.25	MBps=488	first_range_us=150	r4k_mean_us=46.8	r4k_cpu_mean_us=47.5
+F43ROW	read	xkey-splitmix-1	gen-decl	rep=3	whole_all_ms=24.77	whole_all_cpu_ms=30.85	MBps=423	first_range_us=255	r4k_mean_us=110.3	r4k_cpu_mean_us=111.2
+F43ROW	read	xkey-splitmix-1	gen+opt	rep=3	whole_all_ms=22.93	whole_all_cpu_ms=27.71	MBps=457	first_range_us=182	r4k_mean_us=63.5	r4k_cpu_mean_us=64.1
+F43ROW	read	xkey-splitmix-1	cdc	rep=4	whole_all_ms=6.94	whole_all_cpu_ms=20.10	MBps=1510	first_range_us=55	r4k_mean_us=79.5	r4k_cpu_mean_us=80.1
+F43ROW	read	xkey-splitmix-1	cdc#AA	rep=4	whole_all_ms=7.40	whole_all_cpu_ms=18.42	MBps=1416	first_range_us=44	r4k_mean_us=76.2	r4k_cpu_mean_us=87.9
+F43ROW	read	xkey-splitmix-1	opt	rep=4	whole_all_ms=6.22	whole_all_cpu_ms=15.63	MBps=1685	first_range_us=52	r4k_mean_us=85.5	r4k_cpu_mean_us=86.2
+F43ROW	read	xkey-splitmix-1	opt-arch	rep=4	whole_all_ms=7.62	whole_all_cpu_ms=15.02	MBps=1376	first_range_us=45	r4k_mean_us=124.3	r4k_cpu_mean_us=208.5
+F43ROW	read	xkey-splitmix-1	gen	rep=4	whole_all_ms=24.06	whole_all_cpu_ms=27.31	MBps=436	first_range_us=162	r4k_mean_us=58.2	r4k_cpu_mean_us=58.5
+F43ROW	read	xkey-splitmix-1	gen-hot	rep=4	whole_all_ms=26.45	whole_all_cpu_ms=27.19	MBps=396	first_range_us=185	r4k_mean_us=52.5	r4k_cpu_mean_us=53.0
+F43ROW	read	xkey-splitmix-1	gen-decl	rep=4	whole_all_ms=24.16	whole_all_cpu_ms=28.04	MBps=434	first_range_us=192	r4k_mean_us=56.0	r4k_cpu_mean_us=56.6
+F43ROW	read	xkey-splitmix-1	gen+opt	rep=4	whole_all_ms=23.07	whole_all_cpu_ms=29.27	MBps=454	first_range_us=234	r4k_mean_us=61.0	r4k_cpu_mean_us=61.5
+F43ROW	verify	xkey-splitmix-1	cdc	deep_ok	cpu_ms=50.4
+F43ROW	verify	xkey-splitmix-1	opt	deep_ok	cpu_ms=60.9
+F43ROW	verify	xkey-splitmix-1	opt-arch	deep_ok	cpu_ms=59.6
+F43ROW	verify	xkey-splitmix-1	gen	deep_ok	cpu_ms=163.1
+F43ROW	verify	xkey-splitmix-1	gen-hot	deep_ok	cpu_ms=93.6
+F43ROW	verify	xkey-splitmix-1	gen-decl	deep_ok	cpu_ms=57.2
+F43ROW	verify	xkey-splitmix-1	gen+opt	deep_ok	cpu_ms=54.2
+F43ROW	build	xkey-splitmix-2	synthetic	cross-key	cdc	versions=1	bytes=10485760	put_ms=31.4	put_cpu_ms=69.2	alloc_put=10596352	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=10.5	alloc_final=10596352	
+F43ROW	build	xkey-splitmix-2	synthetic	cross-key	opt	versions=1	bytes=10485760	put_ms=32.3	put_cpu_ms=68.2	alloc_put=10596352	step_ms=78.7	step_cpu_ms=149.4	maint_cpu_ms=4.9	alloc_final=10743808	applied=0	failed=0
+F43ROW	build	xkey-splitmix-2	synthetic	cross-key	opt-arch	versions=1	bytes=10485760	put_ms=37.6	put_cpu_ms=71.1	alloc_put=10596352	step_ms=80.5	step_cpu_ms=133.4	maint_cpu_ms=4.2	alloc_final=10743808	applied=0	failed=0
+F43ROW	genver	xkey-splitmix-2	gen	v0	blob=22217	price=10485760	ops=5957	copies=2979	lit=3327	newbases=1	baserec=232	record=189	gen_ms=20.5	match_ms=74.4	enc_ms=15.0	prove_ms=31.9	read_ms=33.9
+F43ROW	build	xkey-splitmix-2	synthetic	cross-key	gen	versions=1	bytes=10485760	put_ms=30.5	put_cpu_ms=66.4	alloc_put=10596352	step_ms=183.1	step_cpu_ms=198.2	maint_cpu_ms=4.8	alloc_final=180224	adopted=0	published=1	nogain=0	blobs=22217	baserec=232	records=189
+F43ROW	genver	xkey-splitmix-2	gen-hot	v0	blob=26161	price=10485760	ops=5957	copies=2979	lit=3327	newbases=1	baserec=232	record=223	gen_ms=18.8	match_ms=62.8	enc_ms=4.5	prove_ms=35.3	read_ms=31.6
+F43ROW	build	xkey-splitmix-2	synthetic	cross-key	gen-hot	versions=1	bytes=10485760	put_ms=28.9	put_cpu_ms=62.7	alloc_put=10596352	step_ms=176.8	step_cpu_ms=184.2	maint_cpu_ms=8.5	alloc_final=196608	adopted=0	published=1	nogain=0	blobs=26161	baserec=232	records=223
+F43ROW	genver	xkey-splitmix-2	gen-decl	v0	blob=22742	price=10485760	ops=5971	copies=2986	lit=3087	newbases=1	baserec=232	record=189	gen_ms=24.7	match_ms=8.6	enc_ms=14.6	prove_ms=27.8	read_ms=23.8
+F43ROW	build	xkey-splitmix-2	synthetic	cross-key	gen-decl	versions=1	bytes=10485760	put_ms=33.7	put_cpu_ms=70.1	alloc_put=10596352	step_ms=112.3	step_cpu_ms=120.8	maint_cpu_ms=4.8	alloc_final=180224	adopted=0	published=1	nogain=0	blobs=22742	baserec=232	records=189
+F43ROW	genver	xkey-splitmix-2	gen+opt	v0	blob=22217	price=10485760	ops=5957	copies=2979	lit=3327	newbases=1	baserec=232	record=189	gen_ms=21.7	match_ms=65.1	enc_ms=14.3	prove_ms=28.0	read_ms=31.0
+F43ROW	build	xkey-splitmix-2	synthetic	cross-key	gen+opt	versions=1	bytes=10485760	put_ms=33.6	put_cpu_ms=64.6	alloc_put=10596352	step_ms=254.6	step_cpu_ms=304.7	maint_cpu_ms=7.3	alloc_final=339968	adopted=0	published=1	nogain=0	blobs=22217	baserec=232	records=189	applied=0	failed=0
+F43ROW	read	xkey-splitmix-2	cdc	rep=0	whole_all_ms=8.76	whole_all_cpu_ms=20.09	MBps=1197	first_range_us=48	r4k_mean_us=81.0	r4k_cpu_mean_us=81.8
+F43ROW	read	xkey-splitmix-2	cdc#AA	rep=0	whole_all_ms=6.48	whole_all_cpu_ms=15.08	MBps=1618	first_range_us=61	r4k_mean_us=82.4	r4k_cpu_mean_us=82.9
+F43ROW	read	xkey-splitmix-2	opt	rep=0	whole_all_ms=7.10	whole_all_cpu_ms=17.24	MBps=1477	first_range_us=50	r4k_mean_us=90.8	r4k_cpu_mean_us=91.4
+F43ROW	read	xkey-splitmix-2	opt-arch	rep=0	whole_all_ms=6.46	whole_all_cpu_ms=13.95	MBps=1622	first_range_us=54	r4k_mean_us=92.8	r4k_cpu_mean_us=93.5
+F43ROW	read	xkey-splitmix-2	gen	rep=0	whole_all_ms=22.69	whole_all_cpu_ms=28.15	MBps=462	first_range_us=222	r4k_mean_us=63.2	r4k_cpu_mean_us=63.6
+F43ROW	read	xkey-splitmix-2	gen-hot	rep=0	whole_all_ms=20.45	whole_all_cpu_ms=22.07	MBps=513	first_range_us=160	r4k_mean_us=54.9	r4k_cpu_mean_us=55.5
+F43ROW	read	xkey-splitmix-2	gen-decl	rep=0	whole_all_ms=21.29	whole_all_cpu_ms=28.30	MBps=493	first_range_us=173	r4k_mean_us=60.6	r4k_cpu_mean_us=61.0
+F43ROW	read	xkey-splitmix-2	gen+opt	rep=0	whole_all_ms=21.91	whole_all_cpu_ms=28.16	MBps=479	first_range_us=209	r4k_mean_us=62.5	r4k_cpu_mean_us=63.1
+F43ROW	read	xkey-splitmix-2	cdc	rep=1	whole_all_ms=6.49	whole_all_cpu_ms=18.32	MBps=1615	first_range_us=92	r4k_mean_us=77.4	r4k_cpu_mean_us=84.0
+F43ROW	read	xkey-splitmix-2	cdc#AA	rep=1	whole_all_ms=7.34	whole_all_cpu_ms=19.32	MBps=1429	first_range_us=67	r4k_mean_us=96.9	r4k_cpu_mean_us=97.8
+F43ROW	read	xkey-splitmix-2	opt	rep=1	whole_all_ms=6.08	whole_all_cpu_ms=13.09	MBps=1723	first_range_us=61	r4k_mean_us=94.7	r4k_cpu_mean_us=95.4
+F43ROW	read	xkey-splitmix-2	opt-arch	rep=1	whole_all_ms=8.04	whole_all_cpu_ms=17.57	MBps=1305	first_range_us=50	r4k_mean_us=85.7	r4k_cpu_mean_us=86.4
+F43ROW	read	xkey-splitmix-2	gen	rep=1	whole_all_ms=19.89	whole_all_cpu_ms=20.56	MBps=527	first_range_us=177	r4k_mean_us=66.5	r4k_cpu_mean_us=67.2
+F43ROW	read	xkey-splitmix-2	gen-hot	rep=1	whole_all_ms=21.17	whole_all_cpu_ms=23.98	MBps=495	first_range_us=140	r4k_mean_us=38.7	r4k_cpu_mean_us=39.5
+F43ROW	read	xkey-splitmix-2	gen-decl	rep=1	whole_all_ms=23.20	whole_all_cpu_ms=26.04	MBps=452	first_range_us=241	r4k_mean_us=96.1	r4k_cpu_mean_us=97.0
+F43ROW	read	xkey-splitmix-2	gen+opt	rep=1	whole_all_ms=21.14	whole_all_cpu_ms=26.46	MBps=496	first_range_us=197	r4k_mean_us=54.8	r4k_cpu_mean_us=55.1
+F43ROW	read	xkey-splitmix-2	cdc	rep=2	whole_all_ms=7.58	whole_all_cpu_ms=21.52	MBps=1384	first_range_us=55	r4k_mean_us=87.6	r4k_cpu_mean_us=88.0
+F43ROW	read	xkey-splitmix-2	cdc#AA	rep=2	whole_all_ms=7.48	whole_all_cpu_ms=18.87	MBps=1401	first_range_us=45	r4k_mean_us=90.1	r4k_cpu_mean_us=90.8
+F43ROW	read	xkey-splitmix-2	opt	rep=2	whole_all_ms=5.41	whole_all_cpu_ms=12.54	MBps=1940	first_range_us=45	r4k_mean_us=75.0	r4k_cpu_mean_us=75.5
+F43ROW	read	xkey-splitmix-2	opt-arch	rep=2	whole_all_ms=8.12	whole_all_cpu_ms=14.47	MBps=1291	first_range_us=46	r4k_mean_us=83.4	r4k_cpu_mean_us=83.4
+F43ROW	read	xkey-splitmix-2	gen	rep=2	whole_all_ms=24.41	whole_all_cpu_ms=29.54	MBps=430	first_range_us=252	r4k_mean_us=72.7	r4k_cpu_mean_us=73.1
+F43ROW	read	xkey-splitmix-2	gen-hot	rep=2	whole_all_ms=23.08	whole_all_cpu_ms=26.45	MBps=454	first_range_us=171	r4k_mean_us=40.0	r4k_cpu_mean_us=40.2
+F43ROW	read	xkey-splitmix-2	gen-decl	rep=2	whole_all_ms=26.27	whole_all_cpu_ms=30.72	MBps=399	first_range_us=215	r4k_mean_us=55.0	r4k_cpu_mean_us=55.6
+F43ROW	read	xkey-splitmix-2	gen+opt	rep=2	whole_all_ms=20.20	whole_all_cpu_ms=25.42	MBps=519	first_range_us=193	r4k_mean_us=60.4	r4k_cpu_mean_us=61.0
+F43ROW	read	xkey-splitmix-2	cdc	rep=3	whole_all_ms=8.47	whole_all_cpu_ms=21.48	MBps=1238	first_range_us=48	r4k_mean_us=85.3	r4k_cpu_mean_us=86.1
+F43ROW	read	xkey-splitmix-2	cdc#AA	rep=3	whole_all_ms=6.67	whole_all_cpu_ms=17.26	MBps=1573	first_range_us=65	r4k_mean_us=76.1	r4k_cpu_mean_us=76.6
+F43ROW	read	xkey-splitmix-2	opt	rep=3	whole_all_ms=5.82	whole_all_cpu_ms=12.79	MBps=1802	first_range_us=59	r4k_mean_us=87.1	r4k_cpu_mean_us=87.8
+F43ROW	read	xkey-splitmix-2	opt-arch	rep=3	whole_all_ms=7.52	whole_all_cpu_ms=15.44	MBps=1394	first_range_us=59	r4k_mean_us=84.2	r4k_cpu_mean_us=84.8
+F43ROW	read	xkey-splitmix-2	gen	rep=3	whole_all_ms=26.59	whole_all_cpu_ms=30.31	MBps=394	first_range_us=210	r4k_mean_us=69.9	r4k_cpu_mean_us=74.4
+F43ROW	read	xkey-splitmix-2	gen-hot	rep=3	whole_all_ms=21.63	whole_all_cpu_ms=24.87	MBps=485	first_range_us=164	r4k_mean_us=45.7	r4k_cpu_mean_us=46.1
+F43ROW	read	xkey-splitmix-2	gen-decl	rep=3	whole_all_ms=24.61	whole_all_cpu_ms=28.65	MBps=426	first_range_us=192	r4k_mean_us=59.4	r4k_cpu_mean_us=60.0
+F43ROW	read	xkey-splitmix-2	gen+opt	rep=3	whole_all_ms=20.11	whole_all_cpu_ms=25.75	MBps=522	first_range_us=201	r4k_mean_us=56.2	r4k_cpu_mean_us=56.5
+F43ROW	read	xkey-splitmix-2	cdc	rep=4	whole_all_ms=7.09	whole_all_cpu_ms=19.48	MBps=1479	first_range_us=47	r4k_mean_us=251.3	r4k_cpu_mean_us=101.4
+F43ROW	read	xkey-splitmix-2	cdc#AA	rep=4	whole_all_ms=7.31	whole_all_cpu_ms=18.67	MBps=1435	first_range_us=62	r4k_mean_us=91.6	r4k_cpu_mean_us=88.8
+F43ROW	read	xkey-splitmix-2	opt	rep=4	whole_all_ms=7.68	whole_all_cpu_ms=14.01	MBps=1365	first_range_us=53	r4k_mean_us=86.2	r4k_cpu_mean_us=91.1
+F43ROW	read	xkey-splitmix-2	opt-arch	rep=4	whole_all_ms=9.19	whole_all_cpu_ms=16.61	MBps=1141	first_range_us=56	r4k_mean_us=92.7	r4k_cpu_mean_us=93.4
+F43ROW	read	xkey-splitmix-2	gen	rep=4	whole_all_ms=22.95	whole_all_cpu_ms=26.76	MBps=457	first_range_us=200	r4k_mean_us=66.4	r4k_cpu_mean_us=67.0
+F43ROW	read	xkey-splitmix-2	gen-hot	rep=4	whole_all_ms=21.20	whole_all_cpu_ms=24.76	MBps=495	first_range_us=185	r4k_mean_us=41.4	r4k_cpu_mean_us=41.6
+F43ROW	read	xkey-splitmix-2	gen-decl	rep=4	whole_all_ms=22.97	whole_all_cpu_ms=28.42	MBps=457	first_range_us=212	r4k_mean_us=56.1	r4k_cpu_mean_us=56.8
+F43ROW	read	xkey-splitmix-2	gen+opt	rep=4	whole_all_ms=20.51	whole_all_cpu_ms=26.55	MBps=511	first_range_us=171	r4k_mean_us=63.3	r4k_cpu_mean_us=75.4
+F43ROW	verify	xkey-splitmix-2	cdc	deep_ok	cpu_ms=52.0
+F43ROW	verify	xkey-splitmix-2	opt	deep_ok	cpu_ms=57.5
+F43ROW	verify	xkey-splitmix-2	opt-arch	deep_ok	cpu_ms=49.7
+F43ROW	verify	xkey-splitmix-2	gen	deep_ok	cpu_ms=69.5
+F43ROW	verify	xkey-splitmix-2	gen-hot	deep_ok	cpu_ms=151.9
+F43ROW	verify	xkey-splitmix-2	gen-decl	deep_ok	cpu_ms=55.8
+F43ROW	verify	xkey-splitmix-2	gen+opt	deep_ok	cpu_ms=61.1
+F43ROW	build	framp32-vals3000	synthetic	numeric	cdc	versions=1	bytes=6291456	put_ms=21.0	put_cpu_ms=41.5	alloc_put=6397952	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=104.7	alloc_final=4227072	
+F43ROW	build	framp32-vals3000	synthetic	numeric	opt	versions=1	bytes=6291456	put_ms=21.1	put_cpu_ms=37.7	alloc_put=6397952	step_ms=69.1	step_cpu_ms=97.5	maint_cpu_ms=97.9	alloc_final=4403200	applied=0	failed=0
+F43ROW	build	framp32-vals3000	synthetic	numeric	opt-arch	versions=1	bytes=6291456	put_ms=25.1	put_cpu_ms=47.0	alloc_put=6397952	step_ms=67.3	step_cpu_ms=94.0	maint_cpu_ms=102.8	alloc_final=4403200	applied=0	failed=0
+F43ROW	genver	framp32-vals3000	gen	v0	blob=20485	price=4032272	ops=5925	copies=2963	lit=7900	newbases=1	baserec=241	record=189	gen_ms=13.3	match_ms=67.1	enc_ms=14.2	prove_ms=22.5	read_ms=21.7
+F43ROW	build	framp32-vals3000	synthetic	numeric	gen	versions=1	bytes=6291456	put_ms=22.6	put_cpu_ms=43.0	alloc_put=6397952	step_ms=162.6	step_cpu_ms=174.0	maint_cpu_ms=4.3	alloc_final=176128	adopted=0	published=1	nogain=0	blobs=20485	baserec=241	records=189
+F43ROW	genver	framp32-vals3000	gen-hot	v0	blob=22632	price=4032272	ops=5925	copies=2963	lit=7900	newbases=1	baserec=241	record=189	gen_ms=12.1	match_ms=52.1	enc_ms=4.4	prove_ms=19.1	read_ms=19.6
+F43ROW	build	framp32-vals3000	synthetic	numeric	gen-hot	versions=1	bytes=6291456	put_ms=23.7	put_cpu_ms=41.6	alloc_put=6397952	step_ms=138.1	step_cpu_ms=143.3	maint_cpu_ms=4.1	alloc_final=180224	adopted=0	published=1	nogain=0	blobs=22632	baserec=241	records=189
+F43ROW	genver	framp32-vals3000	gen-decl	v0	blob=21928	price=4032272	ops=5947	copies=2974	lit=7635	newbases=1	baserec=241	record=189	gen_ms=12.7	match_ms=4.0	enc_ms=14.1	prove_ms=21.2	read_ms=18.9
+F43ROW	build	framp32-vals3000	synthetic	numeric	gen-decl	versions=1	bytes=6291456	put_ms=21.7	put_cpu_ms=39.8	alloc_put=6397952	step_ms=106.3	step_cpu_ms=115.2	maint_cpu_ms=4.4	alloc_final=180224	adopted=0	published=1	nogain=0	blobs=21928	baserec=241	records=189
+F43ROW	genver	framp32-vals3000	gen+opt	v0	blob=20485	price=4032272	ops=5925	copies=2963	lit=7900	newbases=1	baserec=241	record=189	gen_ms=17.5	match_ms=55.5	enc_ms=21.3	prove_ms=20.3	read_ms=15.9
+F43ROW	build	framp32-vals3000	synthetic	numeric	gen+opt	versions=1	bytes=6291456	put_ms=20.3	put_cpu_ms=39.1	alloc_put=6397952	step_ms=249.8	step_cpu_ms=277.9	maint_cpu_ms=7.5	alloc_final=364544	adopted=0	published=1	nogain=0	blobs=20485	baserec=241	records=189	applied=0	failed=0
+F43ROW	read	framp32-vals3000	cdc	rep=0	whole_all_ms=21.04	whole_all_cpu_ms=50.45	MBps=299	first_range_us=97	r4k_mean_us=319.2	r4k_cpu_mean_us=319.9
+F43ROW	read	framp32-vals3000	cdc#AA	rep=0	whole_all_ms=14.63	whole_all_cpu_ms=28.92	MBps=430	first_range_us=87	r4k_mean_us=288.9	r4k_cpu_mean_us=289.4
+F43ROW	read	framp32-vals3000	opt	rep=0	whole_all_ms=12.72	whole_all_cpu_ms=24.12	MBps=495	first_range_us=73	r4k_mean_us=288.7	r4k_cpu_mean_us=289.4
+F43ROW	read	framp32-vals3000	opt-arch	rep=0	whole_all_ms=13.82	whole_all_cpu_ms=26.50	MBps=455	first_range_us=87	r4k_mean_us=309.1	r4k_cpu_mean_us=309.9
+F43ROW	read	framp32-vals3000	gen	rep=0	whole_all_ms=15.82	whole_all_cpu_ms=16.68	MBps=398	first_range_us=165	r4k_mean_us=56.7	r4k_cpu_mean_us=57.1
+F43ROW	read	framp32-vals3000	gen-hot	rep=0	whole_all_ms=15.97	whole_all_cpu_ms=15.70	MBps=394	first_range_us=160	r4k_mean_us=61.2	r4k_cpu_mean_us=61.5
+F43ROW	read	framp32-vals3000	gen-decl	rep=0	whole_all_ms=15.86	whole_all_cpu_ms=16.73	MBps=397	first_range_us=166	r4k_mean_us=78.6	r4k_cpu_mean_us=78.9
+F43ROW	read	framp32-vals3000	gen+opt	rep=0	whole_all_ms=18.23	whole_all_cpu_ms=21.34	MBps=345	first_range_us=157	r4k_mean_us=61.0	r4k_cpu_mean_us=61.4
+F43ROW	read	framp32-vals3000	cdc	rep=1	whole_all_ms=13.59	whole_all_cpu_ms=25.48	MBps=463	first_range_us=98	r4k_mean_us=342.4	r4k_cpu_mean_us=311.1
+F43ROW	read	framp32-vals3000	cdc#AA	rep=1	whole_all_ms=11.54	whole_all_cpu_ms=23.46	MBps=545	first_range_us=82	r4k_mean_us=299.1	r4k_cpu_mean_us=299.8
+F43ROW	read	framp32-vals3000	opt	rep=1	whole_all_ms=11.52	whole_all_cpu_ms=23.78	MBps=546	first_range_us=91	r4k_mean_us=296.2	r4k_cpu_mean_us=296.6
+F43ROW	read	framp32-vals3000	opt-arch	rep=1	whole_all_ms=12.66	whole_all_cpu_ms=24.46	MBps=497	first_range_us=97	r4k_mean_us=302.9	r4k_cpu_mean_us=303.4
+F43ROW	read	framp32-vals3000	gen	rep=1	whole_all_ms=18.22	whole_all_cpu_ms=21.08	MBps=345	first_range_us=182	r4k_mean_us=58.1	r4k_cpu_mean_us=58.4
+F43ROW	read	framp32-vals3000	gen-hot	rep=1	whole_all_ms=14.16	whole_all_cpu_ms=14.04	MBps=444	first_range_us=151	r4k_mean_us=50.7	r4k_cpu_mean_us=51.0
+F43ROW	read	framp32-vals3000	gen-decl	rep=1	whole_all_ms=15.18	whole_all_cpu_ms=15.70	MBps=414	first_range_us=191	r4k_mean_us=58.4	r4k_cpu_mean_us=58.8
+F43ROW	read	framp32-vals3000	gen+opt	rep=1	whole_all_ms=15.25	whole_all_cpu_ms=16.07	MBps=412	first_range_us=207	r4k_mean_us=61.3	r4k_cpu_mean_us=61.6
+F43ROW	read	framp32-vals3000	cdc	rep=2	whole_all_ms=16.27	whole_all_cpu_ms=40.97	MBps=387	first_range_us=86	r4k_mean_us=307.7	r4k_cpu_mean_us=314.4
+F43ROW	read	framp32-vals3000	cdc#AA	rep=2	whole_all_ms=14.36	whole_all_cpu_ms=33.70	MBps=438	first_range_us=85	r4k_mean_us=307.5	r4k_cpu_mean_us=308.2
+F43ROW	read	framp32-vals3000	opt	rep=2	whole_all_ms=12.11	whole_all_cpu_ms=24.41	MBps=519	first_range_us=82	r4k_mean_us=302.6	r4k_cpu_mean_us=303.0
+F43ROW	read	framp32-vals3000	opt-arch	rep=2	whole_all_ms=14.12	whole_all_cpu_ms=24.64	MBps=446	first_range_us=73	r4k_mean_us=300.4	r4k_cpu_mean_us=301.0
+F43ROW	read	framp32-vals3000	gen	rep=2	whole_all_ms=16.28	whole_all_cpu_ms=16.27	MBps=387	first_range_us=155	r4k_mean_us=56.7	r4k_cpu_mean_us=57.4
+F43ROW	read	framp32-vals3000	gen-hot	rep=2	whole_all_ms=15.67	whole_all_cpu_ms=14.47	MBps=401	first_range_us=164	r4k_mean_us=71.2	r4k_cpu_mean_us=81.4
+F43ROW	read	framp32-vals3000	gen-decl	rep=2	whole_all_ms=19.97	whole_all_cpu_ms=21.90	MBps=315	first_range_us=179	r4k_mean_us=119.8	r4k_cpu_mean_us=117.0
+F43ROW	read	framp32-vals3000	gen+opt	rep=2	whole_all_ms=15.07	whole_all_cpu_ms=15.71	MBps=417	first_range_us=143	r4k_mean_us=60.5	r4k_cpu_mean_us=60.9
+F43ROW	read	framp32-vals3000	cdc	rep=3	whole_all_ms=11.40	whole_all_cpu_ms=23.08	MBps=552	first_range_us=75	r4k_mean_us=308.9	r4k_cpu_mean_us=319.5
+F43ROW	read	framp32-vals3000	cdc#AA	rep=3	whole_all_ms=12.64	whole_all_cpu_ms=23.48	MBps=498	first_range_us=89	r4k_mean_us=295.7	r4k_cpu_mean_us=296.2
+F43ROW	read	framp32-vals3000	opt	rep=3	whole_all_ms=11.22	whole_all_cpu_ms=23.26	MBps=561	first_range_us=70	r4k_mean_us=326.1	r4k_cpu_mean_us=339.1
+F43ROW	read	framp32-vals3000	opt-arch	rep=3	whole_all_ms=14.13	whole_all_cpu_ms=27.67	MBps=445	first_range_us=90	r4k_mean_us=300.3	r4k_cpu_mean_us=300.9
+F43ROW	read	framp32-vals3000	gen	rep=3	whole_all_ms=15.01	whole_all_cpu_ms=15.31	MBps=419	first_range_us=179	r4k_mean_us=62.3	r4k_cpu_mean_us=62.8
+F43ROW	read	framp32-vals3000	gen-hot	rep=3	whole_all_ms=13.25	whole_all_cpu_ms=13.25	MBps=475	first_range_us=158	r4k_mean_us=44.4	r4k_cpu_mean_us=44.8
+F43ROW	read	framp32-vals3000	gen-decl	rep=3	whole_all_ms=19.77	whole_all_cpu_ms=16.73	MBps=318	first_range_us=205	r4k_mean_us=66.8	r4k_cpu_mean_us=67.4
+F43ROW	read	framp32-vals3000	gen+opt	rep=3	whole_all_ms=16.12	whole_all_cpu_ms=18.77	MBps=390	first_range_us=152	r4k_mean_us=65.0	r4k_cpu_mean_us=65.5
+F43ROW	read	framp32-vals3000	cdc	rep=4	whole_all_ms=11.53	whole_all_cpu_ms=24.84	MBps=545	first_range_us=76	r4k_mean_us=307.6	r4k_cpu_mean_us=302.0
+F43ROW	read	framp32-vals3000	cdc#AA	rep=4	whole_all_ms=12.01	whole_all_cpu_ms=25.67	MBps=524	first_range_us=79	r4k_mean_us=301.3	r4k_cpu_mean_us=301.9
+F43ROW	read	framp32-vals3000	opt	rep=4	whole_all_ms=11.68	whole_all_cpu_ms=25.60	MBps=539	first_range_us=77	r4k_mean_us=303.5	r4k_cpu_mean_us=303.9
+F43ROW	read	framp32-vals3000	opt-arch	rep=4	whole_all_ms=11.51	whole_all_cpu_ms=25.82	MBps=546	first_range_us=77	r4k_mean_us=301.2	r4k_cpu_mean_us=301.9
+F43ROW	read	framp32-vals3000	gen	rep=4	whole_all_ms=16.18	whole_all_cpu_ms=16.98	MBps=389	first_range_us=208	r4k_mean_us=88.0	r4k_cpu_mean_us=92.2
+F43ROW	read	framp32-vals3000	gen-hot	rep=4	whole_all_ms=13.89	whole_all_cpu_ms=15.11	MBps=453	first_range_us=140	r4k_mean_us=42.3	r4k_cpu_mean_us=43.0
+F43ROW	read	framp32-vals3000	gen-decl	rep=4	whole_all_ms=16.86	whole_all_cpu_ms=17.64	MBps=373	first_range_us=180	r4k_mean_us=93.2	r4k_cpu_mean_us=72.4
+F43ROW	read	framp32-vals3000	gen+opt	rep=4	whole_all_ms=17.46	whole_all_cpu_ms=21.36	MBps=360	first_range_us=401	r4k_mean_us=63.8	r4k_cpu_mean_us=64.2
+F43ROW	verify	framp32-vals3000	cdc	deep_ok	cpu_ms=75.2
+F43ROW	verify	framp32-vals3000	opt	deep_ok	cpu_ms=89.3
+F43ROW	verify	framp32-vals3000	opt-arch	deep_ok	cpu_ms=77.1
+F43ROW	verify	framp32-vals3000	gen	deep_ok	cpu_ms=75.8
+F43ROW	verify	framp32-vals3000	gen-hot	deep_ok	cpu_ms=83.9
+F43ROW	verify	framp32-vals3000	gen-decl	deep_ok	cpu_ms=40.9
+F43ROW	verify	framp32-vals3000	gen+opt	deep_ok	cpu_ms=41.2
+F43ROW	build	splitmix-cover50	synthetic	clustered	cdc	versions=1	bytes=10485760	put_ms=29.0	put_cpu_ms=69.0	alloc_put=10596352	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=4.9	alloc_final=10596352	
+F43ROW	build	splitmix-cover50	synthetic	clustered	opt	versions=1	bytes=10485760	put_ms=29.5	put_cpu_ms=65.2	alloc_put=10596352	step_ms=73.3	step_cpu_ms=123.0	maint_cpu_ms=5.0	alloc_final=10743808	applied=0	failed=0
+F43ROW	build	splitmix-cover50	synthetic	clustered	opt-arch	versions=1	bytes=10485760	put_ms=33.4	put_cpu_ms=65.3	alloc_put=10596352	step_ms=64.2	step_cpu_ms=118.0	maint_cpu_ms=4.5	alloc_final=10743808	applied=0	failed=0
+F43ROW	genver	splitmix-cover50	gen	v0	blob=4158371	price=10485760	ops=1585	copies=793	lit=4149105	newbases=1	baserec=232	record=5893	gen_ms=16.5	match_ms=133.9	enc_ms=841.6	prove_ms=35.6	read_ms=33.4
+F43ROW	build	splitmix-cover50	synthetic	clustered	gen	versions=1	bytes=10485760	put_ms=28.8	put_cpu_ms=63.1	alloc_put=10596352	step_ms=1112.8	step_cpu_ms=1136.5	maint_cpu_ms=19.3	alloc_final=5656576	adopted=0	published=1	nogain=0	blobs=4158371	baserec=232	records=5893
+F43ROW	genver	splitmix-cover50	gen-hot	v0	blob=4158371	price=10485760	ops=1585	copies=793	lit=4149105	newbases=1	baserec=232	record=5893	gen_ms=20.6	match_ms=121.8	enc_ms=26.1	prove_ms=45.4	read_ms=25.2
+F43ROW	build	splitmix-cover50	synthetic	clustered	gen-hot	versions=1	bytes=10485760	put_ms=34.4	put_cpu_ms=65.4	alloc_put=10596352	step_ms=288.1	step_cpu_ms=325.5	maint_cpu_ms=20.8	alloc_final=5656576	adopted=0	published=1	nogain=0	blobs=4158371	baserec=232	records=5893
+F43ROW	genver	splitmix-cover50	gen-decl	v0	blob=4158328	price=10485760	ops=1587	copies=794	lit=4149053	newbases=1	baserec=232	record=5893	gen_ms=33.3	match_ms=19.0	enc_ms=901.3	prove_ms=38.7	read_ms=27.1
+F43ROW	build	splitmix-cover50	synthetic	clustered	gen-decl	versions=1	bytes=10485760	put_ms=35.4	put_cpu_ms=66.8	alloc_put=10596352	step_ms=1068.6	step_cpu_ms=1090.3	maint_cpu_ms=17.7	alloc_final=5656576	adopted=0	published=1	nogain=0	blobs=4158328	baserec=232	records=5893
+F43ROW	genver	splitmix-cover50	gen+opt	v0	blob=4158371	price=10485760	ops=1585	copies=793	lit=4149105	newbases=1	baserec=232	record=5893	gen_ms=17.9	match_ms=134.8	enc_ms=986.8	prove_ms=34.0	read_ms=28.6
+F43ROW	build	splitmix-cover50	synthetic	clustered	gen+opt	versions=1	bytes=10485760	put_ms=40.9	put_cpu_ms=66.9	alloc_put=10596352	step_ms=1352.8	step_cpu_ms=1423.4	maint_cpu_ms=19.1	alloc_final=5812224	adopted=0	published=1	nogain=0	blobs=4158371	baserec=232	records=5893	applied=0	failed=0
+F43ROW	read	splitmix-cover50	cdc	rep=0	whole_all_ms=14.02	whole_all_cpu_ms=28.88	MBps=748	first_range_us=56	r4k_mean_us=91.8	r4k_cpu_mean_us=99.4
+F43ROW	read	splitmix-cover50	cdc#AA	rep=0	whole_all_ms=8.21	whole_all_cpu_ms=15.78	MBps=1278	first_range_us=53	r4k_mean_us=96.2	r4k_cpu_mean_us=97.0
+F43ROW	read	splitmix-cover50	opt	rep=0	whole_all_ms=7.84	whole_all_cpu_ms=20.09	MBps=1337	first_range_us=48	r4k_mean_us=93.2	r4k_cpu_mean_us=93.6
+F43ROW	read	splitmix-cover50	opt-arch	rep=0	whole_all_ms=6.39	whole_all_cpu_ms=14.20	MBps=1641	first_range_us=44	r4k_mean_us=100.7	r4k_cpu_mean_us=101.2
+F43ROW	read	splitmix-cover50	gen	rep=0	whole_all_ms=23.82	whole_all_cpu_ms=26.23	MBps=440	first_range_us=230	r4k_mean_us=270.0	r4k_cpu_mean_us=244.5
+F43ROW	read	splitmix-cover50	gen-hot	rep=0	whole_all_ms=30.11	whole_all_cpu_ms=30.83	MBps=348	first_range_us=244	r4k_mean_us=154.8	r4k_cpu_mean_us=155.4
+F43ROW	read	splitmix-cover50	gen-decl	rep=0	whole_all_ms=24.93	whole_all_cpu_ms=30.50	MBps=421	first_range_us=222	r4k_mean_us=336.5	r4k_cpu_mean_us=795.4
+F43ROW	read	splitmix-cover50	gen+opt	rep=0	whole_all_ms=26.87	whole_all_cpu_ms=30.84	MBps=390	first_range_us=176	r4k_mean_us=343.9	r4k_cpu_mean_us=774.4
+F43ROW	read	splitmix-cover50	cdc	rep=1	whole_all_ms=6.92	whole_all_cpu_ms=20.66	MBps=1516	first_range_us=53	r4k_mean_us=91.7	r4k_cpu_mean_us=92.2
+F43ROW	read	splitmix-cover50	cdc#AA	rep=1	whole_all_ms=10.55	whole_all_cpu_ms=23.11	MBps=994	first_range_us=83	r4k_mean_us=106.2	r4k_cpu_mean_us=106.9
+F43ROW	read	splitmix-cover50	opt	rep=1	whole_all_ms=6.48	whole_all_cpu_ms=14.40	MBps=1617	first_range_us=50	r4k_mean_us=94.1	r4k_cpu_mean_us=94.5
+F43ROW	read	splitmix-cover50	opt-arch	rep=1	whole_all_ms=7.49	whole_all_cpu_ms=15.64	MBps=1401	first_range_us=51	r4k_mean_us=99.1	r4k_cpu_mean_us=99.9
+F43ROW	read	splitmix-cover50	gen	rep=1	whole_all_ms=25.30	whole_all_cpu_ms=28.02	MBps=414	first_range_us=231	r4k_mean_us=162.2	r4k_cpu_mean_us=162.9
+F43ROW	read	splitmix-cover50	gen-hot	rep=1	whole_all_ms=26.33	whole_all_cpu_ms=30.81	MBps=398	first_range_us=204	r4k_mean_us=385.5	r4k_cpu_mean_us=784.2
+F43ROW	read	splitmix-cover50	gen-decl	rep=1	whole_all_ms=30.75	whole_all_cpu_ms=34.32	MBps=341	first_range_us=196	r4k_mean_us=269.5	r4k_cpu_mean_us=555.5
+F43ROW	read	splitmix-cover50	gen+opt	rep=1	whole_all_ms=25.56	whole_all_cpu_ms=29.53	MBps=410	first_range_us=201	r4k_mean_us=328.2	r4k_cpu_mean_us=655.5
+F43ROW	read	splitmix-cover50	cdc	rep=2	whole_all_ms=8.01	whole_all_cpu_ms=22.19	MBps=1309	first_range_us=60	r4k_mean_us=111.8	r4k_cpu_mean_us=101.1
+F43ROW	read	splitmix-cover50	cdc#AA	rep=2	whole_all_ms=12.24	whole_all_cpu_ms=23.67	MBps=857	first_range_us=56	r4k_mean_us=98.0	r4k_cpu_mean_us=103.4
+F43ROW	read	splitmix-cover50	opt	rep=2	whole_all_ms=6.15	whole_all_cpu_ms=14.43	MBps=1704	first_range_us=63	r4k_mean_us=110.2	r4k_cpu_mean_us=111.5
+F43ROW	read	splitmix-cover50	opt-arch	rep=2	whole_all_ms=6.43	whole_all_cpu_ms=14.90	MBps=1629	first_range_us=47	r4k_mean_us=96.0	r4k_cpu_mean_us=96.8
+F43ROW	read	splitmix-cover50	gen	rep=2	whole_all_ms=31.77	whole_all_cpu_ms=35.73	MBps=330	first_range_us=254	r4k_mean_us=234.8	r4k_cpu_mean_us=235.2
+F43ROW	read	splitmix-cover50	gen-hot	rep=2	whole_all_ms=25.95	whole_all_cpu_ms=30.57	MBps=404	first_range_us=236	r4k_mean_us=433.2	r4k_cpu_mean_us=1046.9
+F43ROW	read	splitmix-cover50	gen-decl	rep=2	whole_all_ms=24.99	whole_all_cpu_ms=29.93	MBps=420	first_range_us=238	r4k_mean_us=346.6	r4k_cpu_mean_us=831.8
+F43ROW	read	splitmix-cover50	gen+opt	rep=2	whole_all_ms=24.15	whole_all_cpu_ms=30.30	MBps=434	first_range_us=287	r4k_mean_us=306.9	r4k_cpu_mean_us=594.5
+F43ROW	read	splitmix-cover50	cdc	rep=3	whole_all_ms=7.21	whole_all_cpu_ms=19.19	MBps=1453	first_range_us=50	r4k_mean_us=96.0	r4k_cpu_mean_us=96.2
+F43ROW	read	splitmix-cover50	cdc#AA	rep=3	whole_all_ms=10.04	whole_all_cpu_ms=19.09	MBps=1045	first_range_us=49	r4k_mean_us=95.3	r4k_cpu_mean_us=95.8
+F43ROW	read	splitmix-cover50	opt	rep=3	whole_all_ms=5.45	whole_all_cpu_ms=12.84	MBps=1924	first_range_us=107	r4k_mean_us=94.5	r4k_cpu_mean_us=95.0
+F43ROW	read	splitmix-cover50	opt-arch	rep=3	whole_all_ms=7.49	whole_all_cpu_ms=15.77	MBps=1400	first_range_us=59	r4k_mean_us=100.6	r4k_cpu_mean_us=101.5
+F43ROW	read	splitmix-cover50	gen	rep=3	whole_all_ms=33.10	whole_all_cpu_ms=33.48	MBps=317	first_range_us=374	r4k_mean_us=265.6	r4k_cpu_mean_us=266.1
+F43ROW	read	splitmix-cover50	gen-hot	rep=3	whole_all_ms=31.75	whole_all_cpu_ms=33.95	MBps=330	first_range_us=247	r4k_mean_us=311.3	r4k_cpu_mean_us=681.4
+F43ROW	read	splitmix-cover50	gen-decl	rep=3	whole_all_ms=29.12	whole_all_cpu_ms=32.81	MBps=360	first_range_us=220	r4k_mean_us=219.8	r4k_cpu_mean_us=220.8
+F43ROW	read	splitmix-cover50	gen+opt	rep=3	whole_all_ms=25.11	whole_all_cpu_ms=29.07	MBps=418	first_range_us=205	r4k_mean_us=275.1	r4k_cpu_mean_us=607.2
+F43ROW	read	splitmix-cover50	cdc	rep=4	whole_all_ms=5.73	whole_all_cpu_ms=16.62	MBps=1830	first_range_us=47	r4k_mean_us=109.1	r4k_cpu_mean_us=99.1
+F43ROW	read	splitmix-cover50	cdc#AA	rep=4	whole_all_ms=10.78	whole_all_cpu_ms=19.88	MBps=972	first_range_us=52	r4k_mean_us=97.9	r4k_cpu_mean_us=109.4
+F43ROW	read	splitmix-cover50	opt	rep=4	whole_all_ms=6.27	whole_all_cpu_ms=13.66	MBps=1672	first_range_us=58	r4k_mean_us=107.9	r4k_cpu_mean_us=108.8
+F43ROW	read	splitmix-cover50	opt-arch	rep=4	whole_all_ms=10.44	whole_all_cpu_ms=20.02	MBps=1005	first_range_us=76	r4k_mean_us=99.3	r4k_cpu_mean_us=99.9
+F43ROW	read	splitmix-cover50	gen	rep=4	whole_all_ms=25.82	whole_all_cpu_ms=25.96	MBps=406	first_range_us=222	r4k_mean_us=300.0	r4k_cpu_mean_us=551.8
+F43ROW	read	splitmix-cover50	gen-hot	rep=4	whole_all_ms=24.14	whole_all_cpu_ms=27.02	MBps=434	first_range_us=211	r4k_mean_us=157.8	r4k_cpu_mean_us=158.4
+F43ROW	read	splitmix-cover50	gen-decl	rep=4	whole_all_ms=37.06	whole_all_cpu_ms=50.04	MBps=283	first_range_us=248	r4k_mean_us=329.5	r4k_cpu_mean_us=729.4
+F43ROW	read	splitmix-cover50	gen+opt	rep=4	whole_all_ms=27.55	whole_all_cpu_ms=31.85	MBps=381	first_range_us=185	r4k_mean_us=342.0	r4k_cpu_mean_us=878.6
+F43ROW	verify	splitmix-cover50	cdc	deep_ok	cpu_ms=57.7
+F43ROW	verify	splitmix-cover50	opt	deep_ok	cpu_ms=59.6
+F43ROW	verify	splitmix-cover50	opt-arch	deep_ok	cpu_ms=54.7
+F43ROW	verify	splitmix-cover50	gen	deep_ok	cpu_ms=136.6
+F43ROW	verify	splitmix-cover50	gen-hot	deep_ok	cpu_ms=105.8
+F43ROW	verify	splitmix-cover50	gen-decl	deep_ok	cpu_ms=77.2
+F43ROW	verify	splitmix-cover50	gen+opt	deep_ok	cpu_ms=79.1
+F43ROW	build	philox-sparse2000000	synthetic	sparse	cdc	versions=1	bytes=12582915	put_ms=33.8	put_cpu_ms=72.6	alloc_put=12697600	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=8.8	alloc_final=12697600	
+F43ROW	build	philox-sparse2000000	synthetic	sparse	opt	versions=1	bytes=12582915	put_ms=35.7	put_cpu_ms=71.3	alloc_put=12697600	step_ms=73.0	step_cpu_ms=141.1	maint_cpu_ms=4.4	alloc_final=12873728	applied=0	failed=0
+F43ROW	build	philox-sparse2000000	synthetic	sparse	opt-arch	versions=1	bytes=12582915	put_ms=35.6	put_cpu_ms=77.4	alloc_put=12697600	step_ms=73.8	step_cpu_ms=135.8	maint_cpu_ms=5.7	alloc_final=12873728	applied=0	failed=0
+F43ROW	genver	philox-sparse2000000	gen	v0	blob=3949972	price=12582915	ops=73841	copies=36920	lit=11658326	newbases=1	baserec=272	record=6746	gen_ms=28.0	match_ms=247.5	enc_ms=5509.7	prove_ms=113.9	read_ms=37.7
+F43ROW	build	philox-sparse2000000	synthetic	sparse	gen	versions=1	bytes=12582915	put_ms=37.1	put_cpu_ms=78.9	alloc_put=12697600	step_ms=5963.3	step_cpu_ms=6017.7	maint_cpu_ms=36.0	alloc_final=5746688	adopted=0	published=1	nogain=0	blobs=3949972	baserec=272	records=6746
+F43ROW	genver	philox-sparse2000000	gen-hot	v0	blob=3949972	price=12582915	ops=73841	copies=36920	lit=11658326	newbases=1	baserec=272	record=6746	gen_ms=29.4	match_ms=267.7	enc_ms=368.0	prove_ms=101.3	read_ms=36.4
+F43ROW	build	philox-sparse2000000	synthetic	sparse	gen-hot	versions=1	bytes=12582915	put_ms=36.6	put_cpu_ms=82.8	alloc_put=12697600	step_ms=836.1	step_cpu_ms=920.0	maint_cpu_ms=21.2	alloc_final=5746688	adopted=0	published=1	nogain=0	blobs=3949972	baserec=272	records=6746
+F43ROW	genver	philox-sparse2000000	gen-decl	v0	blob=4030433	price=12582915	ops=250516	copies=125258	lit=9918552	newbases=1	baserec=272	record=6746	gen_ms=37.6	match_ms=103.7	enc_ms=5347.6	prove_ms=133.7	read_ms=41.0
+F43ROW	build	philox-sparse2000000	synthetic	sparse	gen-decl	versions=1	bytes=12582915	put_ms=44.4	put_cpu_ms=102.2	alloc_put=12697600	step_ms=5592.5	step_cpu_ms=5768.4	maint_cpu_ms=17.4	alloc_final=5783552	adopted=0	published=1	nogain=0	blobs=4030433	baserec=272	records=6746
+F43ROW	genver	philox-sparse2000000	gen+opt	v0	blob=3949972	price=12582915	ops=73841	copies=36920	lit=11658326	newbases=1	baserec=272	record=6746	gen_ms=31.7	match_ms=241.3	enc_ms=5482.2	prove_ms=100.0	read_ms=37.8
+F43ROW	build	philox-sparse2000000	synthetic	sparse	gen+opt	versions=1	bytes=12582915	put_ms=36.5	put_cpu_ms=72.5	alloc_put=12697600	step_ms=6127.2	step_cpu_ms=6276.8	maint_cpu_ms=22.4	alloc_final=6012928	adopted=0	published=1	nogain=0	blobs=3949972	baserec=272	records=6746	applied=0	failed=0
+F43ROW	read	philox-sparse2000000	cdc	rep=0	whole_all_ms=11.66	whole_all_cpu_ms=26.39	MBps=1079	first_range_us=66	r4k_mean_us=76.6	r4k_cpu_mean_us=70.0
+F43ROW	read	philox-sparse2000000	cdc#AA	rep=0	whole_all_ms=7.25	whole_all_cpu_ms=16.93	MBps=1735	first_range_us=64	r4k_mean_us=81.0	r4k_cpu_mean_us=77.9
+F43ROW	read	philox-sparse2000000	opt	rep=0	whole_all_ms=9.73	whole_all_cpu_ms=17.88	MBps=1293	first_range_us=119	r4k_mean_us=76.9	r4k_cpu_mean_us=77.5
+F43ROW	read	philox-sparse2000000	opt-arch	rep=0	whole_all_ms=10.62	whole_all_cpu_ms=26.24	MBps=1185	first_range_us=63	r4k_mean_us=69.1	r4k_cpu_mean_us=69.8
+F43ROW	read	philox-sparse2000000	gen	rep=0	whole_all_ms=93.21	whole_all_cpu_ms=97.03	MBps=135	first_range_us=728	r4k_mean_us=776.7	r4k_cpu_mean_us=778.1
+F43ROW	read	philox-sparse2000000	gen-hot	rep=0	whole_all_ms=95.39	whole_all_cpu_ms=105.96	MBps=132	first_range_us=558	r4k_mean_us=716.3	r4k_cpu_mean_us=852.4
+F43ROW	read	philox-sparse2000000	gen-decl	rep=0	whole_all_ms=111.39	whole_all_cpu_ms=126.00	MBps=113	first_range_us=810	r4k_mean_us=1139.0	r4k_cpu_mean_us=1158.6
+F43ROW	read	philox-sparse2000000	gen+opt	rep=0	whole_all_ms=94.29	whole_all_cpu_ms=106.01	MBps=133	first_range_us=573	r4k_mean_us=621.2	r4k_cpu_mean_us=627.6
+F43ROW	read	philox-sparse2000000	cdc	rep=1	whole_all_ms=10.38	whole_all_cpu_ms=23.28	MBps=1213	first_range_us=66	r4k_mean_us=64.2	r4k_cpu_mean_us=64.6
+F43ROW	read	philox-sparse2000000	cdc#AA	rep=1	whole_all_ms=9.29	whole_all_cpu_ms=22.02	MBps=1354	first_range_us=55	r4k_mean_us=63.5	r4k_cpu_mean_us=64.2
+F43ROW	read	philox-sparse2000000	opt	rep=1	whole_all_ms=6.93	whole_all_cpu_ms=16.34	MBps=1814	first_range_us=51	r4k_mean_us=64.2	r4k_cpu_mean_us=64.9
+F43ROW	read	philox-sparse2000000	opt-arch	rep=1	whole_all_ms=10.64	whole_all_cpu_ms=20.77	MBps=1183	first_range_us=62	r4k_mean_us=62.8	r4k_cpu_mean_us=65.2
+F43ROW	read	philox-sparse2000000	gen	rep=1	whole_all_ms=95.20	whole_all_cpu_ms=104.35	MBps=132	first_range_us=601	r4k_mean_us=609.9	r4k_cpu_mean_us=608.4
+F43ROW	read	philox-sparse2000000	gen-hot	rep=1	whole_all_ms=88.79	whole_all_cpu_ms=98.70	MBps=142	first_range_us=583	r4k_mean_us=601.9	r4k_cpu_mean_us=607.5
+F43ROW	read	philox-sparse2000000	gen-decl	rep=1	whole_all_ms=107.68	whole_all_cpu_ms=117.02	MBps=117	first_range_us=764	r4k_mean_us=1236.6	r4k_cpu_mean_us=1482.8
+F43ROW	read	philox-sparse2000000	gen+opt	rep=1	whole_all_ms=92.36	whole_all_cpu_ms=106.66	MBps=136	first_range_us=641	r4k_mean_us=640.1	r4k_cpu_mean_us=641.2
+F43ROW	read	philox-sparse2000000	cdc	rep=2	whole_all_ms=9.93	whole_all_cpu_ms=24.87	MBps=1267	first_range_us=124	r4k_mean_us=84.9	r4k_cpu_mean_us=85.5
+F43ROW	read	philox-sparse2000000	cdc#AA	rep=2	whole_all_ms=8.38	whole_all_cpu_ms=22.57	MBps=1501	first_range_us=72	r4k_mean_us=80.1	r4k_cpu_mean_us=81.0
+F43ROW	read	philox-sparse2000000	opt	rep=2	whole_all_ms=7.98	whole_all_cpu_ms=18.05	MBps=1576	first_range_us=71	r4k_mean_us=74.3	r4k_cpu_mean_us=74.6
+F43ROW	read	philox-sparse2000000	opt-arch	rep=2	whole_all_ms=9.05	whole_all_cpu_ms=20.24	MBps=1391	first_range_us=53	r4k_mean_us=66.6	r4k_cpu_mean_us=67.0
+F43ROW	read	philox-sparse2000000	gen	rep=2	whole_all_ms=108.07	whole_all_cpu_ms=114.44	MBps=116	first_range_us=805	r4k_mean_us=720.6	r4k_cpu_mean_us=731.8
+F43ROW	read	philox-sparse2000000	gen-hot	rep=2	whole_all_ms=85.90	whole_all_cpu_ms=96.60	MBps=146	first_range_us=612	r4k_mean_us=611.5	r4k_cpu_mean_us=721.2
+F43ROW	read	philox-sparse2000000	gen-decl	rep=2	whole_all_ms=100.85	whole_all_cpu_ms=114.14	MBps=125	first_range_us=770	r4k_mean_us=1190.1	r4k_cpu_mean_us=1412.5
+F43ROW	read	philox-sparse2000000	gen+opt	rep=2	whole_all_ms=91.95	whole_all_cpu_ms=105.48	MBps=137	first_range_us=601	r4k_mean_us=625.4	r4k_cpu_mean_us=624.4
+F43ROW	read	philox-sparse2000000	cdc	rep=3	whole_all_ms=10.68	whole_all_cpu_ms=25.79	MBps=1178	first_range_us=79	r4k_mean_us=75.7	r4k_cpu_mean_us=76.5
+F43ROW	read	philox-sparse2000000	cdc#AA	rep=3	whole_all_ms=8.80	whole_all_cpu_ms=22.51	MBps=1430	first_range_us=49	r4k_mean_us=59.0	r4k_cpu_mean_us=59.6
+F43ROW	read	philox-sparse2000000	opt	rep=3	whole_all_ms=7.97	whole_all_cpu_ms=17.51	MBps=1578	first_range_us=71	r4k_mean_us=81.5	r4k_cpu_mean_us=82.0
+F43ROW	read	philox-sparse2000000	opt-arch	rep=3	whole_all_ms=14.31	whole_all_cpu_ms=23.14	MBps=879	first_range_us=56	r4k_mean_us=64.6	r4k_cpu_mean_us=65.2
+F43ROW	read	philox-sparse2000000	gen	rep=3	whole_all_ms=112.45	whole_all_cpu_ms=117.78	MBps=112	first_range_us=642	r4k_mean_us=643.3	r4k_cpu_mean_us=645.4
+F43ROW	read	philox-sparse2000000	gen-hot	rep=3	whole_all_ms=88.74	whole_all_cpu_ms=97.84	MBps=142	first_range_us=564	r4k_mean_us=660.5	r4k_cpu_mean_us=678.2
+F43ROW	read	philox-sparse2000000	gen-decl	rep=3	whole_all_ms=107.70	whole_all_cpu_ms=116.36	MBps=117	first_range_us=656	r4k_mean_us=1030.3	r4k_cpu_mean_us=1107.0
+F43ROW	read	philox-sparse2000000	gen+opt	rep=3	whole_all_ms=105.35	whole_all_cpu_ms=113.08	MBps=119	first_range_us=505	r4k_mean_us=673.7	r4k_cpu_mean_us=671.1
+F43ROW	read	philox-sparse2000000	cdc	rep=4	whole_all_ms=13.12	whole_all_cpu_ms=25.71	MBps=959	first_range_us=56	r4k_mean_us=59.2	r4k_cpu_mean_us=59.6
+F43ROW	read	philox-sparse2000000	cdc#AA	rep=4	whole_all_ms=16.72	whole_all_cpu_ms=26.23	MBps=752	first_range_us=52	r4k_mean_us=66.3	r4k_cpu_mean_us=65.5
+F43ROW	read	philox-sparse2000000	opt	rep=4	whole_all_ms=6.43	whole_all_cpu_ms=16.21	MBps=1958	first_range_us=48	r4k_mean_us=67.3	r4k_cpu_mean_us=67.5
+F43ROW	read	philox-sparse2000000	opt-arch	rep=4	whole_all_ms=8.48	whole_all_cpu_ms=18.14	MBps=1483	first_range_us=57	r4k_mean_us=68.4	r4k_cpu_mean_us=68.9
+F43ROW	read	philox-sparse2000000	gen	rep=4	whole_all_ms=97.08	whole_all_cpu_ms=100.90	MBps=130	first_range_us=611	r4k_mean_us=609.0	r4k_cpu_mean_us=614.8
+F43ROW	read	philox-sparse2000000	gen-hot	rep=4	whole_all_ms=91.61	whole_all_cpu_ms=101.12	MBps=137	first_range_us=629	r4k_mean_us=639.8	r4k_cpu_mean_us=641.1
+F43ROW	read	philox-sparse2000000	gen-decl	rep=4	whole_all_ms=122.50	whole_all_cpu_ms=125.27	MBps=103	first_range_us=769	r4k_mean_us=1155.6	r4k_cpu_mean_us=1496.9
+F43ROW	read	philox-sparse2000000	gen+opt	rep=4	whole_all_ms=95.13	whole_all_cpu_ms=105.33	MBps=132	first_range_us=505	r4k_mean_us=609.3	r4k_cpu_mean_us=611.0
+F43ROW	verify	philox-sparse2000000	cdc	deep_ok	cpu_ms=52.8
+F43ROW	verify	philox-sparse2000000	opt	deep_ok	cpu_ms=64.6
+F43ROW	verify	philox-sparse2000000	opt-arch	deep_ok	cpu_ms=68.2
+F43ROW	verify	philox-sparse2000000	gen	deep_ok	cpu_ms=237.8
+F43ROW	verify	philox-sparse2000000	gen-hot	deep_ok	cpu_ms=199.0
+F43ROW	verify	philox-sparse2000000	gen-decl	deep_ok	cpu_ms=171.7
+F43ROW	verify	philox-sparse2000000	gen+opt	deep_ok	cpu_ms=199.2
+F43ROW	build	framp32-allulp	synthetic	numeric-dense	cdc	versions=1	bytes=6291456	put_ms=20.5	put_cpu_ms=38.7	alloc_put=6397952	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=99.7	alloc_final=4186112	
+F43ROW	build	framp32-allulp	synthetic	numeric-dense	opt	versions=1	bytes=6291456	put_ms=27.2	put_cpu_ms=51.5	alloc_put=6397952	step_ms=79.0	step_cpu_ms=112.3	maint_cpu_ms=96.8	alloc_final=4362240	applied=0	failed=0
+F43ROW	build	framp32-allulp	synthetic	numeric-dense	opt-arch	versions=1	bytes=6291456	put_ms=25.2	put_cpu_ms=51.4	alloc_put=6397952	step_ms=76.1	step_cpu_ms=106.3	maint_cpu_ms=104.5	alloc_final=4362240	applied=0	failed=0
+F43ROW	nogain	framp32-allulp	gen	v0	blob=0	price=0
+F43ROW	build	framp32-allulp	synthetic	numeric-dense	gen	versions=1	bytes=6291456	put_ms=25.5	put_cpu_ms=51.1	alloc_put=6397952	step_ms=236.6	step_cpu_ms=256.5	maint_cpu_ms=103.4	alloc_final=4186112	adopted=0	published=0	nogain=1	blobs=0	baserec=0	records=0
+F43ROW	nogain	framp32-allulp	gen-hot	v0	blob=0	price=0
+F43ROW	build	framp32-allulp	synthetic	numeric-dense	gen-hot	versions=1	bytes=6291456	put_ms=22.2	put_cpu_ms=41.7	alloc_put=6397952	step_ms=213.4	step_cpu_ms=223.1	maint_cpu_ms=99.1	alloc_final=4186112	adopted=0	published=0	nogain=1	blobs=0	baserec=0	records=0
+F43ROW	nogain	framp32-allulp	gen-decl	v0	blob=0	price=0
+F43ROW	build	framp32-allulp	synthetic	numeric-dense	gen-decl	versions=1	bytes=6291456	put_ms=23.5	put_cpu_ms=42.6	alloc_put=6397952	step_ms=48.5	step_cpu_ms=58.9	maint_cpu_ms=105.4	alloc_final=4186112	adopted=0	published=0	nogain=1	blobs=0	baserec=0	records=0
+F43ROW	nogain	framp32-allulp	gen+opt	v0	blob=0	price=0
+F43ROW	build	framp32-allulp	synthetic	numeric-dense	gen+opt	versions=1	bytes=6291456	put_ms=31.5	put_cpu_ms=59.5	alloc_put=6397952	step_ms=290.5	step_cpu_ms=330.5	maint_cpu_ms=104.0	alloc_final=4362240	adopted=0	published=0	nogain=1	blobs=0	baserec=0	records=0	applied=0	failed=0
+F43ROW	read	framp32-allulp	cdc	rep=0	whole_all_ms=16.15	whole_all_cpu_ms=39.14	MBps=389	first_range_us=264	r4k_mean_us=271.7	r4k_cpu_mean_us=272.1
+F43ROW	read	framp32-allulp	cdc#AA	rep=0	whole_all_ms=14.42	whole_all_cpu_ms=25.59	MBps=436	first_range_us=295	r4k_mean_us=267.2	r4k_cpu_mean_us=269.1
+F43ROW	read	framp32-allulp	opt	rep=0	whole_all_ms=12.57	whole_all_cpu_ms=26.59	MBps=500	first_range_us=212	r4k_mean_us=271.1	r4k_cpu_mean_us=271.6
+F43ROW	read	framp32-allulp	opt-arch	rep=0	whole_all_ms=12.84	whole_all_cpu_ms=25.85	MBps=490	first_range_us=219	r4k_mean_us=283.0	r4k_cpu_mean_us=283.5
+F43ROW	read	framp32-allulp	gen	rep=0	whole_all_ms=14.04	whole_all_cpu_ms=26.67	MBps=448	first_range_us=355	r4k_mean_us=271.4	r4k_cpu_mean_us=272.0
+F43ROW	read	framp32-allulp	gen-hot	rep=0	whole_all_ms=11.57	whole_all_cpu_ms=24.95	MBps=544	first_range_us=216	r4k_mean_us=276.3	r4k_cpu_mean_us=276.6
+F43ROW	read	framp32-allulp	gen-decl	rep=0	whole_all_ms=13.74	whole_all_cpu_ms=25.29	MBps=458	first_range_us=228	r4k_mean_us=281.6	r4k_cpu_mean_us=282.1
+F43ROW	read	framp32-allulp	gen+opt	rep=0	whole_all_ms=13.57	whole_all_cpu_ms=25.20	MBps=463	first_range_us=228	r4k_mean_us=268.1	r4k_cpu_mean_us=268.8
+F43ROW	read	framp32-allulp	cdc	rep=1	whole_all_ms=12.20	whole_all_cpu_ms=27.33	MBps=516	first_range_us=238	r4k_mean_us=330.6	r4k_cpu_mean_us=347.9
+F43ROW	read	framp32-allulp	cdc#AA	rep=1	whole_all_ms=12.85	whole_all_cpu_ms=24.56	MBps=489	first_range_us=224	r4k_mean_us=283.2	r4k_cpu_mean_us=278.6
+F43ROW	read	framp32-allulp	opt	rep=1	whole_all_ms=12.73	whole_all_cpu_ms=23.29	MBps=494	first_range_us=248	r4k_mean_us=292.3	r4k_cpu_mean_us=275.0
+F43ROW	read	framp32-allulp	opt-arch	rep=1	whole_all_ms=12.85	whole_all_cpu_ms=23.83	MBps=490	first_range_us=276	r4k_mean_us=273.5	r4k_cpu_mean_us=274.2
+F43ROW	read	framp32-allulp	gen	rep=1	whole_all_ms=12.42	whole_all_cpu_ms=25.05	MBps=507	first_range_us=215	r4k_mean_us=274.4	r4k_cpu_mean_us=275.0
+F43ROW	read	framp32-allulp	gen-hot	rep=1	whole_all_ms=11.51	whole_all_cpu_ms=22.98	MBps=547	first_range_us=210	r4k_mean_us=267.6	r4k_cpu_mean_us=268.1
+F43ROW	read	framp32-allulp	gen-decl	rep=1	whole_all_ms=12.56	whole_all_cpu_ms=29.76	MBps=501	first_range_us=216	r4k_mean_us=275.1	r4k_cpu_mean_us=287.2
+F43ROW	read	framp32-allulp	gen+opt	rep=1	whole_all_ms=12.87	whole_all_cpu_ms=30.11	MBps=489	first_range_us=229	r4k_mean_us=273.3	r4k_cpu_mean_us=279.2
+F43ROW	read	framp32-allulp	cdc	rep=2	whole_all_ms=12.54	whole_all_cpu_ms=23.57	MBps=502	first_range_us=225	r4k_mean_us=265.1	r4k_cpu_mean_us=265.6
+F43ROW	read	framp32-allulp	cdc#AA	rep=2	whole_all_ms=12.83	whole_all_cpu_ms=25.21	MBps=490	first_range_us=274	r4k_mean_us=316.4	r4k_cpu_mean_us=317.1
+F43ROW	read	framp32-allulp	opt	rep=2	whole_all_ms=12.60	whole_all_cpu_ms=24.40	MBps=499	first_range_us=247	r4k_mean_us=314.3	r4k_cpu_mean_us=315.5
+F43ROW	read	framp32-allulp	opt-arch	rep=2	whole_all_ms=14.02	whole_all_cpu_ms=31.41	MBps=449	first_range_us=222	r4k_mean_us=275.5	r4k_cpu_mean_us=276.0
+F43ROW	read	framp32-allulp	gen	rep=2	whole_all_ms=14.54	whole_all_cpu_ms=27.86	MBps=433	first_range_us=208	r4k_mean_us=269.0	r4k_cpu_mean_us=269.6
+F43ROW	read	framp32-allulp	gen-hot	rep=2	whole_all_ms=11.58	whole_all_cpu_ms=23.69	MBps=543	first_range_us=215	r4k_mean_us=281.3	r4k_cpu_mean_us=282.0
+F43ROW	read	framp32-allulp	gen-decl	rep=2	whole_all_ms=13.31	whole_all_cpu_ms=25.87	MBps=473	first_range_us=217	r4k_mean_us=268.4	r4k_cpu_mean_us=268.9
+F43ROW	read	framp32-allulp	gen+opt	rep=2	whole_all_ms=12.68	whole_all_cpu_ms=24.38	MBps=496	first_range_us=232	r4k_mean_us=277.7	r4k_cpu_mean_us=281.9
+F43ROW	read	framp32-allulp	cdc	rep=3	whole_all_ms=13.07	whole_all_cpu_ms=25.55	MBps=481	first_range_us=212	r4k_mean_us=273.5	r4k_cpu_mean_us=273.9
+F43ROW	read	framp32-allulp	cdc#AA	rep=3	whole_all_ms=12.08	whole_all_cpu_ms=23.63	MBps=521	first_range_us=438	r4k_mean_us=359.1	r4k_cpu_mean_us=360.8
+F43ROW	read	framp32-allulp	opt	rep=3	whole_all_ms=12.22	whole_all_cpu_ms=24.35	MBps=515	first_range_us=226	r4k_mean_us=275.3	r4k_cpu_mean_us=276.1
+F43ROW	read	framp32-allulp	opt-arch	rep=3	whole_all_ms=13.23	whole_all_cpu_ms=25.24	MBps=476	first_range_us=266	r4k_mean_us=302.1	r4k_cpu_mean_us=304.9
+F43ROW	read	framp32-allulp	gen	rep=3	whole_all_ms=11.74	whole_all_cpu_ms=23.93	MBps=536	first_range_us=206	r4k_mean_us=274.5	r4k_cpu_mean_us=275.0
+F43ROW	read	framp32-allulp	gen-hot	rep=3	whole_all_ms=14.80	whole_all_cpu_ms=25.50	MBps=425	first_range_us=238	r4k_mean_us=256.7	r4k_cpu_mean_us=257.1
+F43ROW	read	framp32-allulp	gen-decl	rep=3	whole_all_ms=12.03	whole_all_cpu_ms=23.45	MBps=523	first_range_us=205	r4k_mean_us=267.1	r4k_cpu_mean_us=267.8
+F43ROW	read	framp32-allulp	gen+opt	rep=3	whole_all_ms=12.40	whole_all_cpu_ms=25.55	MBps=507	first_range_us=270	r4k_mean_us=255.2	r4k_cpu_mean_us=255.8
+F43ROW	read	framp32-allulp	cdc	rep=4	whole_all_ms=12.40	whole_all_cpu_ms=24.18	MBps=507	first_range_us=220	r4k_mean_us=252.5	r4k_cpu_mean_us=253.0
+F43ROW	read	framp32-allulp	cdc#AA	rep=4	whole_all_ms=11.83	whole_all_cpu_ms=23.35	MBps=532	first_range_us=205	r4k_mean_us=261.3	r4k_cpu_mean_us=261.6
+F43ROW	read	framp32-allulp	opt	rep=4	whole_all_ms=11.17	whole_all_cpu_ms=23.75	MBps=563	first_range_us=199	r4k_mean_us=260.6	r4k_cpu_mean_us=263.2
+F43ROW	read	framp32-allulp	opt-arch	rep=4	whole_all_ms=11.55	whole_all_cpu_ms=23.20	MBps=545	first_range_us=220	r4k_mean_us=267.6	r4k_cpu_mean_us=272.9
+F43ROW	read	framp32-allulp	gen	rep=4	whole_all_ms=12.19	whole_all_cpu_ms=23.14	MBps=516	first_range_us=246	r4k_mean_us=259.9	r4k_cpu_mean_us=261.0
+F43ROW	read	framp32-allulp	gen-hot	rep=4	whole_all_ms=12.62	whole_all_cpu_ms=25.82	MBps=498	first_range_us=223	r4k_mean_us=263.1	r4k_cpu_mean_us=263.2
+F43ROW	read	framp32-allulp	gen-decl	rep=4	whole_all_ms=12.32	whole_all_cpu_ms=23.49	MBps=511	first_range_us=241	r4k_mean_us=262.0	r4k_cpu_mean_us=262.2
+F43ROW	read	framp32-allulp	gen+opt	rep=4	whole_all_ms=11.20	whole_all_cpu_ms=23.11	MBps=562	first_range_us=203	r4k_mean_us=261.1	r4k_cpu_mean_us=261.5
+F43ROW	verify	framp32-allulp	cdc	deep_ok	cpu_ms=56.5
+F43ROW	verify	framp32-allulp	opt	deep_ok	cpu_ms=51.9
+F43ROW	verify	framp32-allulp	opt-arch	deep_ok	cpu_ms=60.9
+F43ROW	verify	framp32-allulp	gen	deep_ok	cpu_ms=88.6
+F43ROW	verify	framp32-allulp	gen-hot	deep_ok	cpu_ms=77.0
+F43ROW	verify	framp32-allulp	gen-decl	deep_ok	cpu_ms=84.0
+F43ROW	verify	framp32-allulp	gen+opt	deep_ok	cpu_ms=71.6
+F43ROW	build	mt-sparse300	synthetic	sparse-forward-only	cdc	versions=1	bytes=6291456	put_ms=24.2	put_cpu_ms=42.3	alloc_put=6393856	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=3.3	alloc_final=6393856	
+F43ROW	build	mt-sparse300	synthetic	sparse-forward-only	opt	versions=1	bytes=6291456	put_ms=28.2	put_cpu_ms=42.2	alloc_put=6393856	step_ms=57.6	step_cpu_ms=81.3	maint_cpu_ms=3.8	alloc_final=6569984	applied=0	failed=0
+F43ROW	build	mt-sparse300	synthetic	sparse-forward-only	opt-arch	versions=1	bytes=6291456	put_ms=24.2	put_cpu_ms=40.6	alloc_put=6393856	step_ms=49.6	step_cpu_ms=72.6	maint_cpu_ms=5.1	alloc_final=6569984	applied=0	failed=0
+F43ROW	genver	mt-sparse300	gen	v0	blob=3404	price=6291456	ops=601	copies=301	lit=300	newbases=1	baserec=233	record=121	gen_ms=22.9	match_ms=68.6	enc_ms=2.2	prove_ms=34.2	read_ms=19.5
+F43ROW	build	mt-sparse300	synthetic	sparse-forward-only	gen	versions=1	bytes=6291456	put_ms=24.8	put_cpu_ms=39.4	alloc_put=6393856	step_ms=167.8	step_cpu_ms=175.3	maint_cpu_ms=5.2	alloc_final=131072	adopted=0	published=1	nogain=0	blobs=3404	baserec=233	records=121
+F43ROW	genver	mt-sparse300	gen-hot	v0	blob=3631	price=6291456	ops=601	copies=301	lit=300	newbases=1	baserec=233	record=121	gen_ms=27.7	match_ms=49.4	enc_ms=0.8	prove_ms=26.8	read_ms=15.6
+F43ROW	build	mt-sparse300	synthetic	sparse-forward-only	gen-hot	versions=1	bytes=6291456	put_ms=20.3	put_cpu_ms=38.2	alloc_put=6393856	step_ms=148.8	step_cpu_ms=150.7	maint_cpu_ms=5.5	alloc_final=131072	adopted=0	published=1	nogain=0	blobs=3631	baserec=233	records=121
+F43ROW	genver	mt-sparse300	gen-decl	v0	blob=3404	price=6291456	ops=601	copies=301	lit=300	newbases=1	baserec=233	record=121	gen_ms=31.3	match_ms=4.1	enc_ms=2.1	prove_ms=27.6	read_ms=14.6
+F43ROW	build	mt-sparse300	synthetic	sparse-forward-only	gen-decl	versions=1	bytes=6291456	put_ms=23.1	put_cpu_ms=38.0	alloc_put=6393856	step_ms=106.0	step_cpu_ms=111.3	maint_cpu_ms=4.6	alloc_final=131072	adopted=0	published=1	nogain=0	blobs=3404	baserec=233	records=121
+F43ROW	genver	mt-sparse300	gen+opt	v0	blob=3404	price=6291456	ops=601	copies=301	lit=300	newbases=1	baserec=233	record=121	gen_ms=27.8	match_ms=50.4	enc_ms=2.1	prove_ms=36.0	read_ms=14.6
+F43ROW	build	mt-sparse300	synthetic	sparse-forward-only	gen+opt	versions=1	bytes=6291456	put_ms=25.8	put_cpu_ms=43.3	alloc_put=6393856	step_ms=525.8	step_cpu_ms=556.2	maint_cpu_ms=8.9	alloc_final=311296	adopted=0	published=1	nogain=0	blobs=3404	baserec=233	records=121	applied=0	failed=0
+F43ROW	read	mt-sparse300	cdc	rep=0	whole_all_ms=7.25	whole_all_cpu_ms=13.84	MBps=868	first_range_us=120	r4k_mean_us=101.2	r4k_cpu_mean_us=101.6
+F43ROW	read	mt-sparse300	cdc#AA	rep=0	whole_all_ms=4.25	whole_all_cpu_ms=9.38	MBps=1480	first_range_us=122	r4k_mean_us=122.8	r4k_cpu_mean_us=123.4
+F43ROW	read	mt-sparse300	opt	rep=0	whole_all_ms=6.57	whole_all_cpu_ms=14.64	MBps=957	first_range_us=115	r4k_mean_us=96.7	r4k_cpu_mean_us=97.6
+F43ROW	read	mt-sparse300	opt-arch	rep=0	whole_all_ms=4.41	whole_all_cpu_ms=8.57	MBps=1428	first_range_us=116	r4k_mean_us=91.9	r4k_cpu_mean_us=92.6
+F43ROW	read	mt-sparse300	gen	rep=0	whole_all_ms=358.74	whole_all_cpu_ms=353.57	MBps=18	first_range_us=8584	r4k_mean_us=4016.9	r4k_cpu_mean_us=3869.0
+F43ROW	read	mt-sparse300	gen-hot	rep=0	whole_all_ms=300.02	whole_all_cpu_ms=298.92	MBps=21	first_range_us=8590	r4k_mean_us=4104.9	r4k_cpu_mean_us=4139.0
+F43ROW	read	mt-sparse300	gen-decl	rep=0	whole_all_ms=314.07	whole_all_cpu_ms=317.18	MBps=20	first_range_us=8547	r4k_mean_us=4524.1	r4k_cpu_mean_us=4227.5
+F43ROW	read	mt-sparse300	gen+opt	rep=0	whole_all_ms=331.87	whole_all_cpu_ms=334.71	MBps=19	first_range_us=8259	r4k_mean_us=4619.9	r4k_cpu_mean_us=4641.5
+F43ROW	read	mt-sparse300	cdc	rep=1	whole_all_ms=5.12	whole_all_cpu_ms=13.26	MBps=1228	first_range_us=303	r4k_mean_us=97.4	r4k_cpu_mean_us=92.1
+F43ROW	read	mt-sparse300	cdc#AA	rep=1	whole_all_ms=3.74	whole_all_cpu_ms=10.08	MBps=1682	first_range_us=101	r4k_mean_us=94.3	r4k_cpu_mean_us=101.8
+F43ROW	read	mt-sparse300	opt	rep=1	whole_all_ms=3.94	whole_all_cpu_ms=7.85	MBps=1596	first_range_us=102	r4k_mean_us=93.2	r4k_cpu_mean_us=93.9
+F43ROW	read	mt-sparse300	opt-arch	rep=1	whole_all_ms=4.91	whole_all_cpu_ms=9.37	MBps=1282	first_range_us=115	r4k_mean_us=90.8	r4k_cpu_mean_us=91.2
+F43ROW	read	mt-sparse300	gen	rep=1	whole_all_ms=296.37	whole_all_cpu_ms=300.12	MBps=21	first_range_us=9592	r4k_mean_us=3572.8	r4k_cpu_mean_us=3574.9
+F43ROW	read	mt-sparse300	gen-hot	rep=1	whole_all_ms=320.86	whole_all_cpu_ms=320.86	MBps=20	first_range_us=8522	r4k_mean_us=3746.2	r4k_cpu_mean_us=3761.1
+F43ROW	read	mt-sparse300	gen-decl	rep=1	whole_all_ms=313.95	whole_all_cpu_ms=314.40	MBps=20	first_range_us=8358	r4k_mean_us=3733.1	r4k_cpu_mean_us=3718.4
+F43ROW	read	mt-sparse300	gen+opt	rep=1	whole_all_ms=293.88	whole_all_cpu_ms=299.92	MBps=21	first_range_us=8529	r4k_mean_us=3821.2	r4k_cpu_mean_us=3766.9
+F43ROW	read	mt-sparse300	cdc	rep=2	whole_all_ms=5.78	whole_all_cpu_ms=14.38	MBps=1088	first_range_us=131	r4k_mean_us=93.8	r4k_cpu_mean_us=94.4
+F43ROW	read	mt-sparse300	cdc#AA	rep=2	whole_all_ms=4.85	whole_all_cpu_ms=11.47	MBps=1297	first_range_us=103	r4k_mean_us=89.7	r4k_cpu_mean_us=89.8
+F43ROW	read	mt-sparse300	opt	rep=2	whole_all_ms=3.90	whole_all_cpu_ms=9.20	MBps=1611	first_range_us=117	r4k_mean_us=99.6	r4k_cpu_mean_us=100.0
+F43ROW	read	mt-sparse300	opt-arch	rep=2	whole_all_ms=5.02	whole_all_cpu_ms=9.42	MBps=1254	first_range_us=151	r4k_mean_us=86.7	r4k_cpu_mean_us=87.2
+F43ROW	read	mt-sparse300	gen	rep=2	whole_all_ms=306.00	whole_all_cpu_ms=304.10	MBps=21	first_range_us=8722	r4k_mean_us=3694.1	r4k_cpu_mean_us=3704.2
+F43ROW	read	mt-sparse300	gen-hot	rep=2	whole_all_ms=318.71	whole_all_cpu_ms=325.92	MBps=20	first_range_us=8432	r4k_mean_us=3687.2	r4k_cpu_mean_us=3699.1
+F43ROW	read	mt-sparse300	gen-decl	rep=2	whole_all_ms=318.85	whole_all_cpu_ms=317.10	MBps=20	first_range_us=8551	r4k_mean_us=3724.9	r4k_cpu_mean_us=3754.0
+F43ROW	read	mt-sparse300	gen+opt	rep=2	whole_all_ms=334.13	whole_all_cpu_ms=328.36	MBps=19	first_range_us=9126	r4k_mean_us=4729.5	r4k_cpu_mean_us=4173.2
+F43ROW	read	mt-sparse300	cdc	rep=3	whole_all_ms=6.21	whole_all_cpu_ms=13.64	MBps=1013	first_range_us=149	r4k_mean_us=89.9	r4k_cpu_mean_us=90.1
+F43ROW	read	mt-sparse300	cdc#AA	rep=3	whole_all_ms=3.76	whole_all_cpu_ms=9.86	MBps=1674	first_range_us=140	r4k_mean_us=111.8	r4k_cpu_mean_us=94.0
+F43ROW	read	mt-sparse300	opt	rep=3	whole_all_ms=3.55	whole_all_cpu_ms=8.10	MBps=1774	first_range_us=163	r4k_mean_us=98.0	r4k_cpu_mean_us=98.6
+F43ROW	read	mt-sparse300	opt-arch	rep=3	whole_all_ms=5.62	whole_all_cpu_ms=9.57	MBps=1120	first_range_us=172	r4k_mean_us=100.3	r4k_cpu_mean_us=101.0
+F43ROW	read	mt-sparse300	gen	rep=3	whole_all_ms=429.55	whole_all_cpu_ms=419.59	MBps=15	first_range_us=10788	r4k_mean_us=4669.8	r4k_cpu_mean_us=4707.5
+F43ROW	read	mt-sparse300	gen-hot	rep=3	whole_all_ms=301.92	whole_all_cpu_ms=314.33	MBps=21	first_range_us=8521	r4k_mean_us=3665.7	r4k_cpu_mean_us=3683.5
+F43ROW	read	mt-sparse300	gen-decl	rep=3	whole_all_ms=305.59	whole_all_cpu_ms=304.51	MBps=21	first_range_us=8463	r4k_mean_us=3819.3	r4k_cpu_mean_us=3819.4
+F43ROW	read	mt-sparse300	gen+opt	rep=3	whole_all_ms=307.55	whole_all_cpu_ms=312.09	MBps=20	first_range_us=8807	r4k_mean_us=3802.1	r4k_cpu_mean_us=3795.2
+F43ROW	read	mt-sparse300	cdc	rep=4	whole_all_ms=5.38	whole_all_cpu_ms=13.71	MBps=1170	first_range_us=107	r4k_mean_us=92.6	r4k_cpu_mean_us=93.0
+F43ROW	read	mt-sparse300	cdc#AA	rep=4	whole_all_ms=4.22	whole_all_cpu_ms=11.14	MBps=1492	first_range_us=172	r4k_mean_us=141.8	r4k_cpu_mean_us=134.5
+F43ROW	read	mt-sparse300	opt	rep=4	whole_all_ms=6.03	whole_all_cpu_ms=8.63	MBps=1043	first_range_us=137	r4k_mean_us=91.3	r4k_cpu_mean_us=92.0
+F43ROW	read	mt-sparse300	opt-arch	rep=4	whole_all_ms=5.48	whole_all_cpu_ms=10.05	MBps=1148	first_range_us=114	r4k_mean_us=96.4	r4k_cpu_mean_us=96.9
+F43ROW	read	mt-sparse300	gen	rep=4	whole_all_ms=301.67	whole_all_cpu_ms=298.63	MBps=21	first_range_us=8795	r4k_mean_us=3850.4	r4k_cpu_mean_us=3878.9
+F43ROW	read	mt-sparse300	gen-hot	rep=4	whole_all_ms=305.56	whole_all_cpu_ms=310.59	MBps=21	first_range_us=8926	r4k_mean_us=3643.8	r4k_cpu_mean_us=3677.0
+F43ROW	read	mt-sparse300	gen-decl	rep=4	whole_all_ms=309.28	whole_all_cpu_ms=317.77	MBps=20	first_range_us=8361	r4k_mean_us=3675.9	r4k_cpu_mean_us=3712.9
+F43ROW	read	mt-sparse300	gen+opt	rep=4	whole_all_ms=317.82	whole_all_cpu_ms=309.53	MBps=20	first_range_us=8769	r4k_mean_us=3642.6	r4k_cpu_mean_us=3625.0
+F43ROW	verify	mt-sparse300	cdc	deep_ok	cpu_ms=31.6
+F43ROW	verify	mt-sparse300	opt	deep_ok	cpu_ms=36.4
+F43ROW	verify	mt-sparse300	opt-arch	deep_ok	cpu_ms=35.8
+F43ROW	verify	mt-sparse300	gen	deep_ok	cpu_ms=107.4
+F43ROW	verify	mt-sparse300	gen-hot	deep_ok	cpu_ms=125.1
+F43ROW	verify	mt-sparse300	gen-decl	deep_ok	cpu_ms=64.2
+F43ROW	verify	mt-sparse300	gen+opt	deep_ok	cpu_ms=59.2
+F43ROW	build	git-zeros3go	authentic	history	cdc	versions=4	bytes=20952888	put_ms=51.1	put_cpu_ms=99.1	alloc_put=7024640	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=184.4	alloc_final=2301952	
+F43ROW	build	git-zeros3go	authentic	history	opt	versions=4	bytes=20952888	put_ms=57.8	put_cpu_ms=103.8	alloc_put=7024640	step_ms=501.7	step_cpu_ms=1092.2	maint_cpu_ms=161.1	alloc_final=2424832	applied=2	failed=0
+F43ROW	build	git-zeros3go	authentic	history	opt-arch	versions=4	bytes=20952888	put_ms=53.9	put_cpu_ms=101.8	alloc_put=7024640	step_ms=527.1	step_cpu_ms=1015.6	maint_cpu_ms=145.9	alloc_final=2420736	applied=3	failed=0
+F43ROW	read	git-zeros3go	cdc	rep=0	whole_all_ms=52.31	whole_all_cpu_ms=98.14	MBps=401	first_range_us=299	r4k_mean_us=537.8	r4k_cpu_mean_us=551.0
+F43ROW	read	git-zeros3go	cdc#AA	rep=0	whole_all_ms=43.89	whole_all_cpu_ms=89.58	MBps=477	first_range_us=295	r4k_mean_us=591.3	r4k_cpu_mean_us=567.0
+F43ROW	read	git-zeros3go	opt	rep=0	whole_all_ms=67.33	whole_all_cpu_ms=85.79	MBps=311	first_range_us=60	r4k_mean_us=171.5	r4k_cpu_mean_us=172.5
+F43ROW	read	git-zeros3go	opt-arch	rep=0	whole_all_ms=62.58	whole_all_cpu_ms=59.10	MBps=335	first_range_us=70	r4k_mean_us=156.6	r4k_cpu_mean_us=164.5
+F43ROW	read	git-zeros3go	cdc	rep=1	whole_all_ms=39.88	whole_all_cpu_ms=77.02	MBps=525	first_range_us=321	r4k_mean_us=395.3	r4k_cpu_mean_us=395.9
+F43ROW	read	git-zeros3go	cdc#AA	rep=1	whole_all_ms=42.28	whole_all_cpu_ms=82.19	MBps=496	first_range_us=333	r4k_mean_us=547.3	r4k_cpu_mean_us=552.6
+F43ROW	read	git-zeros3go	opt	rep=1	whole_all_ms=63.63	whole_all_cpu_ms=83.70	MBps=329	first_range_us=71	r4k_mean_us=215.3	r4k_cpu_mean_us=216.9
+F43ROW	read	git-zeros3go	opt-arch	rep=1	whole_all_ms=78.49	whole_all_cpu_ms=79.70	MBps=267	first_range_us=77	r4k_mean_us=216.5	r4k_cpu_mean_us=219.6
+F43ROW	read	git-zeros3go	cdc	rep=2	whole_all_ms=47.55	whole_all_cpu_ms=91.43	MBps=441	first_range_us=395	r4k_mean_us=581.4	r4k_cpu_mean_us=589.1
+F43ROW	read	git-zeros3go	cdc#AA	rep=2	whole_all_ms=44.52	whole_all_cpu_ms=85.31	MBps=471	first_range_us=276	r4k_mean_us=417.7	r4k_cpu_mean_us=420.2
+F43ROW	read	git-zeros3go	opt	rep=2	whole_all_ms=70.66	whole_all_cpu_ms=80.64	MBps=297	first_range_us=44	r4k_mean_us=132.4	r4k_cpu_mean_us=133.1
+F43ROW	read	git-zeros3go	opt-arch	rep=2	whole_all_ms=70.59	whole_all_cpu_ms=74.42	MBps=297	first_range_us=76	r4k_mean_us=211.3	r4k_cpu_mean_us=217.1
+F43ROW	read	git-zeros3go	cdc	rep=3	whole_all_ms=43.96	whole_all_cpu_ms=82.07	MBps=477	first_range_us=322	r4k_mean_us=539.0	r4k_cpu_mean_us=540.4
+F43ROW	read	git-zeros3go	cdc#AA	rep=3	whole_all_ms=42.39	whole_all_cpu_ms=80.45	MBps=494	first_range_us=284	r4k_mean_us=387.1	r4k_cpu_mean_us=387.5
+F43ROW	read	git-zeros3go	opt	rep=3	whole_all_ms=60.46	whole_all_cpu_ms=74.84	MBps=347	first_range_us=51	r4k_mean_us=163.5	r4k_cpu_mean_us=139.1
+F43ROW	read	git-zeros3go	opt-arch	rep=3	whole_all_ms=64.12	whole_all_cpu_ms=65.12	MBps=327	first_range_us=50	r4k_mean_us=160.3	r4k_cpu_mean_us=168.6
+F43ROW	read	git-zeros3go	cdc	rep=4	whole_all_ms=33.68	whole_all_cpu_ms=71.25	MBps=622	first_range_us=407	r4k_mean_us=404.3	r4k_cpu_mean_us=404.9
+F43ROW	read	git-zeros3go	cdc#AA	rep=4	whole_all_ms=43.72	whole_all_cpu_ms=79.25	MBps=479	first_range_us=260	r4k_mean_us=424.4	r4k_cpu_mean_us=414.0
+F43ROW	read	git-zeros3go	opt	rep=4	whole_all_ms=67.98	whole_all_cpu_ms=84.93	MBps=308	first_range_us=59	r4k_mean_us=156.5	r4k_cpu_mean_us=143.2
+F43ROW	read	git-zeros3go	opt-arch	rep=4	whole_all_ms=66.17	whole_all_cpu_ms=62.33	MBps=317	first_range_us=70	r4k_mean_us=206.6	r4k_cpu_mean_us=215.1
+F43ROW	verify	git-zeros3go	cdc	deep_ok	cpu_ms=64.2
+F43ROW	verify	git-zeros3go	opt	deep_ok	cpu_ms=108.2
+F43ROW	verify	git-zeros3go	opt-arch	deep_ok	cpu_ms=133.8
+F43ROW	build	gzip-text	authentic	compressed	cdc	versions=1	bytes=1543835	put_ms=13.7	put_cpu_ms=12.2	alloc_put=1642496	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=3.8	alloc_final=1642496	
+F43ROW	build	gzip-text	authentic	compressed	opt	versions=1	bytes=1543835	put_ms=14.9	put_cpu_ms=14.4	alloc_put=1642496	step_ms=23.2	step_cpu_ms=25.4	maint_cpu_ms=3.0	alloc_final=1814528	applied=0	failed=0
+F43ROW	build	gzip-text	authentic	compressed	opt-arch	versions=1	bytes=1543835	put_ms=15.2	put_cpu_ms=13.3	alloc_put=1642496	step_ms=30.0	step_cpu_ms=38.4	maint_cpu_ms=3.6	alloc_final=1814528	applied=0	failed=0
+F43ROW	read	gzip-text	cdc	rep=0	whole_all_ms=4.57	whole_all_cpu_ms=10.43	MBps=338	first_range_us=72	r4k_mean_us=126.8	r4k_cpu_mean_us=127.4
+F43ROW	read	gzip-text	cdc#AA	rep=0	whole_all_ms=1.75	whole_all_cpu_ms=1.76	MBps=880	first_range_us=25	r4k_mean_us=120.6	r4k_cpu_mean_us=121.2
+F43ROW	read	gzip-text	opt	rep=0	whole_all_ms=3.16	whole_all_cpu_ms=6.88	MBps=488	first_range_us=37	r4k_mean_us=130.1	r4k_cpu_mean_us=130.6
+F43ROW	read	gzip-text	opt-arch	rep=0	whole_all_ms=1.57	whole_all_cpu_ms=1.58	MBps=981	first_range_us=23	r4k_mean_us=131.0	r4k_cpu_mean_us=131.5
+F43ROW	read	gzip-text	cdc	rep=1	whole_all_ms=2.33	whole_all_cpu_ms=5.30	MBps=662	first_range_us=48	r4k_mean_us=122.1	r4k_cpu_mean_us=272.2
+F43ROW	read	gzip-text	cdc#AA	rep=1	whole_all_ms=1.44	whole_all_cpu_ms=1.48	MBps=1071	first_range_us=18	r4k_mean_us=121.1	r4k_cpu_mean_us=121.6
+F43ROW	read	gzip-text	opt	rep=1	whole_all_ms=2.16	whole_all_cpu_ms=5.61	MBps=715	first_range_us=45	r4k_mean_us=129.6	r4k_cpu_mean_us=130.2
+F43ROW	read	gzip-text	opt-arch	rep=1	whole_all_ms=1.67	whole_all_cpu_ms=1.73	MBps=922	first_range_us=25	r4k_mean_us=115.7	r4k_cpu_mean_us=259.5
+F43ROW	read	gzip-text	cdc	rep=2	whole_all_ms=2.26	whole_all_cpu_ms=5.78	MBps=683	first_range_us=30	r4k_mean_us=115.0	r4k_cpu_mean_us=115.2
+F43ROW	read	gzip-text	cdc#AA	rep=2	whole_all_ms=1.55	whole_all_cpu_ms=1.56	MBps=993	first_range_us=19	r4k_mean_us=114.3	r4k_cpu_mean_us=115.1
+F43ROW	read	gzip-text	opt	rep=2	whole_all_ms=2.37	whole_all_cpu_ms=3.91	MBps=652	first_range_us=33	r4k_mean_us=141.6	r4k_cpu_mean_us=244.0
+F43ROW	read	gzip-text	opt-arch	rep=2	whole_all_ms=1.81	whole_all_cpu_ms=1.66	MBps=852	first_range_us=26	r4k_mean_us=119.0	r4k_cpu_mean_us=119.6
+F43ROW	read	gzip-text	cdc	rep=3	whole_all_ms=1.64	whole_all_cpu_ms=1.65	MBps=940	first_range_us=23	r4k_mean_us=240.2	r4k_cpu_mean_us=594.9
+F43ROW	read	gzip-text	cdc#AA	rep=3	whole_all_ms=1.42	whole_all_cpu_ms=1.43	MBps=1085	first_range_us=22	r4k_mean_us=109.7	r4k_cpu_mean_us=110.1
+F43ROW	read	gzip-text	opt	rep=3	whole_all_ms=2.19	whole_all_cpu_ms=5.56	MBps=705	first_range_us=30	r4k_mean_us=117.5	r4k_cpu_mean_us=118.4
+F43ROW	read	gzip-text	opt-arch	rep=3	whole_all_ms=1.68	whole_all_cpu_ms=1.71	MBps=920	first_range_us=36	r4k_mean_us=127.7	r4k_cpu_mean_us=258.4
+F43ROW	read	gzip-text	cdc	rep=4	whole_all_ms=2.54	whole_all_cpu_ms=5.76	MBps=607	first_range_us=27	r4k_mean_us=111.8	r4k_cpu_mean_us=112.4
+F43ROW	read	gzip-text	cdc#AA	rep=4	whole_all_ms=1.54	whole_all_cpu_ms=1.54	MBps=1001	first_range_us=18	r4k_mean_us=109.8	r4k_cpu_mean_us=110.2
+F43ROW	read	gzip-text	opt	rep=4	whole_all_ms=2.54	whole_all_cpu_ms=6.85	MBps=608	first_range_us=37	r4k_mean_us=139.5	r4k_cpu_mean_us=132.5
+F43ROW	read	gzip-text	opt-arch	rep=4	whole_all_ms=1.72	whole_all_cpu_ms=1.72	MBps=899	first_range_us=45	r4k_mean_us=123.0	r4k_cpu_mean_us=123.8
+F43ROW	verify	gzip-text	cdc	deep_ok	cpu_ms=10.0
+F43ROW	verify	gzip-text	opt	deep_ok	cpu_ms=5.2
+F43ROW	verify	gzip-text	opt-arch	deep_ok	cpu_ms=10.6
+F43ROW	build	pcm-audio	authentic	numeric-authentic	cdc	versions=2	bytes=3955628	put_ms=25.8	put_cpu_ms=26.0	alloc_put=2375680	step_ms=0.0	step_cpu_ms=0.0	maint_cpu_ms=83.4	alloc_final=1617920	
+F43ROW	build	pcm-audio	authentic	numeric-authentic	opt	versions=2	bytes=3955628	put_ms=26.6	put_cpu_ms=28.9	alloc_put=2375680	step_ms=271.3	step_cpu_ms=446.6	maint_cpu_ms=74.3	alloc_final=2064384	applied=0	failed=0
+F43ROW	build	pcm-audio	authentic	numeric-authentic	opt-arch	versions=2	bytes=3955628	put_ms=26.2	put_cpu_ms=25.3	alloc_put=2375680	step_ms=289.6	step_cpu_ms=491.8	maint_cpu_ms=86.6	alloc_final=2064384	applied=0	failed=0
+F43ROW	read	pcm-audio	cdc	rep=0	whole_all_ms=22.85	whole_all_cpu_ms=29.81	MBps=173	first_range_us=19	r4k_mean_us=16.0	r4k_cpu_mean_us=16.8
+F43ROW	read	pcm-audio	cdc#AA	rep=0	whole_all_ms=18.23	whole_all_cpu_ms=18.36	MBps=217	first_range_us=14	r4k_mean_us=12.7	r4k_cpu_mean_us=13.4
+F43ROW	read	pcm-audio	opt	rep=0	whole_all_ms=24.80	whole_all_cpu_ms=28.40	MBps=159	first_range_us=21	r4k_mean_us=18.2	r4k_cpu_mean_us=18.9
+F43ROW	read	pcm-audio	opt-arch	rep=0	whole_all_ms=19.60	whole_all_cpu_ms=17.77	MBps=202	first_range_us=17	r4k_mean_us=13.0	r4k_cpu_mean_us=13.4
+F43ROW	read	pcm-audio	cdc	rep=1	whole_all_ms=17.90	whole_all_cpu_ms=19.98	MBps=221	first_range_us=59	r4k_mean_us=23.4	r4k_cpu_mean_us=92.8
+F43ROW	read	pcm-audio	cdc#AA	rep=1	whole_all_ms=16.63	whole_all_cpu_ms=16.51	MBps=238	first_range_us=14	r4k_mean_us=18.5	r4k_cpu_mean_us=18.8
+F43ROW	read	pcm-audio	opt	rep=1	whole_all_ms=17.47	whole_all_cpu_ms=23.47	MBps=226	first_range_us=18	r4k_mean_us=17.8	r4k_cpu_mean_us=18.1
+F43ROW	read	pcm-audio	opt-arch	rep=1	whole_all_ms=17.51	whole_all_cpu_ms=18.39	MBps=226	first_range_us=17	r4k_mean_us=13.5	r4k_cpu_mean_us=14.0
+F43ROW	read	pcm-audio	cdc	rep=2	whole_all_ms=20.61	whole_all_cpu_ms=22.01	MBps=192	first_range_us=17	r4k_mean_us=11.2	r4k_cpu_mean_us=11.2
+F43ROW	read	pcm-audio	cdc#AA	rep=2	whole_all_ms=17.63	whole_all_cpu_ms=17.78	MBps=224	first_range_us=15	r4k_mean_us=15.3	r4k_cpu_mean_us=15.9
+F43ROW	read	pcm-audio	opt	rep=2	whole_all_ms=18.30	whole_all_cpu_ms=20.92	MBps=216	first_range_us=16	r4k_mean_us=11.6	r4k_cpu_mean_us=12.1
+F43ROW	read	pcm-audio	opt-arch	rep=2	whole_all_ms=16.34	whole_all_cpu_ms=16.51	MBps=242	first_range_us=12	r4k_mean_us=16.6	r4k_cpu_mean_us=16.9
+F43ROW	read	pcm-audio	cdc	rep=3	whole_all_ms=17.06	whole_all_cpu_ms=19.56	MBps=232	first_range_us=15	r4k_mean_us=11.7	r4k_cpu_mean_us=12.5
+F43ROW	read	pcm-audio	cdc#AA	rep=3	whole_all_ms=16.57	whole_all_cpu_ms=16.62	MBps=239	first_range_us=13	r4k_mean_us=15.3	r4k_cpu_mean_us=16.0
+F43ROW	read	pcm-audio	opt	rep=3	whole_all_ms=17.72	whole_all_cpu_ms=17.84	MBps=223	first_range_us=13	r4k_mean_us=13.4	r4k_cpu_mean_us=13.8
+F43ROW	read	pcm-audio	opt-arch	rep=3	whole_all_ms=26.67	whole_all_cpu_ms=29.31	MBps=148	first_range_us=30	r4k_mean_us=17.4	r4k_cpu_mean_us=18.0
+F43ROW	read	pcm-audio	cdc	rep=4	whole_all_ms=23.74	whole_all_cpu_ms=34.05	MBps=167	first_range_us=35	r4k_mean_us=11.9	r4k_cpu_mean_us=12.4
+F43ROW	read	pcm-audio	cdc#AA	rep=4	whole_all_ms=17.43	whole_all_cpu_ms=16.93	MBps=227	first_range_us=13	r4k_mean_us=14.1	r4k_cpu_mean_us=14.5
+F43ROW	read	pcm-audio	opt	rep=4	whole_all_ms=24.47	whole_all_cpu_ms=28.93	MBps=162	first_range_us=23	r4k_mean_us=20.8	r4k_cpu_mean_us=21.4
+F43ROW	read	pcm-audio	opt-arch	rep=4	whole_all_ms=24.85	whole_all_cpu_ms=27.26	MBps=159	first_range_us=18	r4k_mean_us=21.6	r4k_cpu_mean_us=22.1
+F43ROW	verify	pcm-audio	cdc	deep_ok	cpu_ms=25.5
+F43ROW	verify	pcm-audio	opt	deep_ok	cpu_ms=27.2
+F43ROW	verify	pcm-audio	opt-arch	deep_ok	cpu_ms=28.6
+--- PASS: TestF43Run (98.92s)
+PASS
+RUN_DONE

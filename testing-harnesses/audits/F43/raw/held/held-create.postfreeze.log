@@ -1,0 +1,25 @@
+F43ROW	create	philox-sparse3000	upload	sent=12582915	cpu_ms=243.2	wall_ms=187.2	peak_alloc=12734464	alloc_final=180224	blob=24047
+F43ROW	create	philox-sparse3000	direct	sent=27060	patches=2999	pieces=1	cpu_ms=173.6	wall_ms=166.3	peak_alloc=131072	alloc_final=180224	blob=24047	cas_written=24319	chunks=186	assemble_ms=38.1	chunk_ms=33.9	encode_ms=27.1	prove_ms=53.8	commit_ms=1.5
+F43ROW	create	philox-sparse300000	upload	sent=12582915	cpu_ms=2020.9	wall_ms=1641.5	peak_alloc=13885440	alloc_final=1331200	blob=775328
+F43ROW	create	philox-sparse300000	direct	sent=2593126	patches=285761	pieces=1	cpu_ms=1763.4	wall_ms=1458.3	peak_alloc=1282048	alloc_final=1331200	blob=775328	cas_written=775600	chunks=182	assemble_ms=37.9	chunk_ms=34.7	encode_ms=1507.8	prove_ms=139.7	commit_ms=2.1
+F43ROW	create	splitmix-indel200	upload	sent=10485922	cpu_ms=172.5	wall_ms=126.9	peak_alloc=10649600	alloc_final=196608	blob=25393
+F43ROW	create	splitmix-indel200	direct	sent=25849	patches=49	pieces=601	cpu_ms=122.4	wall_ms=117.2	peak_alloc=147456	alloc_final=196608	blob=25393	cas_written=25625	chunks=169	assemble_ms=26.0	chunk_ms=27.5	encode_ms=17.0	prove_ms=34.2	commit_ms=0.8
+F43ROW	create	splitmix-authentic-mid	upload	sent=10485760	cpu_ms=261.1	wall_ms=216.8	peak_alloc=10706944	alloc_final=253952	blob=80541
+F43ROW	create	splitmix-authentic-mid	direct	sent=300044	patches=0	pieces=3	cpu_ms=264.7	wall_ms=250.5	peak_alloc=204800	alloc_final=253952	blob=80541	cas_written=80773	chunks=167	assemble_ms=19.8	chunk_ms=25.9	encode_ms=106.6	prove_ms=88.4	commit_ms=4.5
+F43ROW	create	framp32-vals3000	upload	sent=6291456	cpu_ms=126.2	wall_ms=99.5	peak_alloc=6434816	alloc_final=180224	blob=21928
+F43ROW	create	framp32-vals3000	direct	sent=31400	patches=2997	pieces=1	cpu_ms=91.4	wall_ms=91.0	peak_alloc=131072	alloc_final=180224	blob=21928	cas_written=22169	chunks=110	assemble_ms=13.9	chunk_ms=15.7	encode_ms=27.0	prove_ms=20.5	commit_ms=1.0
+F43ROW	create	splitmix-cluster16	upload	sent=10485760	cpu_ms=212.2	wall_ms=174.3	peak_alloc=10956800	alloc_final=503808	blob=251493
+F43ROW	create	splitmix-cluster16	direct	sent=251268	patches=15	pieces=1	cpu_ms=175.3	wall_ms=172.4	peak_alloc=454656	alloc_final=503808	blob=251493	cas_written=251725	chunks=166	assemble_ms=27.0	chunk_ms=28.2	encode_ms=68.8	prove_ms=31.9	commit_ms=0.8
+F43ROW	refuse	base-index	err="genresid: invalid specification"	alloc_after_settle=45056	floor=45056
+F43ROW	refuse	patch-out-of-range	err="genresid: invalid specification"	alloc_after_settle=45056	floor=45056
+F43ROW	refuse	patch-unsorted	err="genresid: invalid specification"	alloc_after_settle=45056	floor=45056
+F43ROW	refuse	piece-past-base	err="genresid: invalid specification"	alloc_after_settle=45056	floor=45056
+F43ROW	refuse	size-mismatch	err="genresid: invalid specification"	alloc_after_settle=45056	floor=45056
+F43ROW	refuse	too-large	err="genresid: invalid specification"	alloc_after_settle=45056	floor=45056
+F43ROW	refuse	wrong-digest	err="authority: reconstruction does not equal the object: assembled digest differs from the descriptor's"	alloc_after_settle=45056	floor=45056
+F43ROW	refuse	wrong-recipe	err="authority: reconstruction does not equal the object: assembled digest differs from the descriptor's"	alloc_after_settle=45056	floor=45056
+F43ROW	interrupt	before-manifest	err="injected crash at before-manifest"	visible=false	base_record_after_crash=true	base_record_after_settle=false	alloc_after_crash=163840	alloc_after_settle=94208	floor=45056
+F43ROW	interrupt	before-record	err="injected crash at before-record"	visible=false	base_record_after_crash=true	base_record_after_settle=false	alloc_after_crash=163840	alloc_after_settle=94208	floor=45056
+F43ROW	create-after-refusals	ok	alloc_final=180224
+--- PASS: TestF43Create (7.57s)
+PASS
