@@ -1,0 +1,98 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135,18 +135,18 @@
+ //    75509    Portable snapshot bundles (`zeros3 bundle`)
+ //    77331    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    78211    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    97780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110171    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   120513    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   121745    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   123197    Verified decoded-window cache (B9)
+-//   125483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   126839    Windowed and estimated similarity deltas (extracted dcore)
+-//   129098    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   137225    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   143497    CLI dispatch, HTTP server/startup, and main
++//    97791    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110182    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118082    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119168    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   120524    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   121756    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123208    Verified decoded-window cache (B9)
++//   125494    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   126850    Windowed and estimated similarity deltas (extracted dcore)
++//   129109    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   137236    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   143508    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -81212,6 +81212,10 @@
+ 
+ // page rebuilds page idx from its entry; dst is reused when large enough.
+ func (rc *sqliteRecipe) page(c *repCall, e sqliteEntry, idx int64) ([]byte, error) {
++	return rc.pageSlice(c, e, idx, 0, int64(rc.pageSize))
++}
++
++func (rc *sqliteRecipe) pageSlice(c *repCall, e sqliteEntry, idx, lo, hi int64) ([]byte, error) {
+ 	body, err := c.getAny(e.id)
+ 	if err != nil {
+ 		return nil, err
+@@ -81220,7 +81224,7 @@
+ 		if len(body) != rc.pageSize {
+ 			return nil, repCorrupt("SQLite page component %d bytes", len(body))
+ 		}
+-		return body, nil
++		return body[lo:hi], nil
+ 	}
+ 	if idx == 0 || len(body) != rc.pageSize-4 {
+ 		return nil, repCorrupt("SQLite split page component %d bytes", len(body))
+@@ -81229,9 +81233,16 @@
+ 	if head < 0 || head > 1<<32-1 {
+ 		return nil, repCorrupt("SQLite page %d head %d out of range", idx, head)
+ 	}
++	// The original prefix must still be validated even when the
++	// HTTP range begins after it. In that case the verified body
++	// already owns exactly the bytes needed by this write.
++	if lo >= 4 {
++		return body[lo-4 : hi-4], nil
++	}
+ 	out := make([]byte, 0, rc.pageSize)
+ 	out = binary.BigEndian.AppendUint32(out, uint32(head))
+-	return append(out, body...), nil
++	out = append(out, body...)
++	return out[lo:hi], nil
+ }
+ 
+ func entryIDs(ents []sqliteEntry) [][32]byte {
+@@ -81314,13 +81325,13 @@
+ 		last := min((end-1)/ps, rc.pages-1, (k+1)*int64(rc.fanout)-1)
+ 		c.prefetch(entryIDs(ents[pg-k*int64(rc.fanout) : last-k*int64(rc.fanout)+1]))
+ 		for ; pg <= last && pos < end; pg++ {
+-			data, err := rc.page(c, ents[pg-k*int64(rc.fanout)], pg)
++			lo := pos - pg*ps
++			hi := min(ps, end-pg*ps)
++			data, err := rc.pageSlice(c, ents[pg-k*int64(rc.fanout)], pg, lo, hi)
+ 			if err != nil {
+ 				return err
+ 			}
+-			lo := pos - pg*ps
+-			hi := min(ps, end-pg*ps)
+-			if _, err := w.Write(data[lo:hi]); err != nil {
++			if _, err := w.Write(data); err != nil {
+ 				return err
+ 			}
+ 			pos = pg*ps + hi
+@@ -116355,7 +116366,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
++const rgProducerSource = "099a8a1cbbb4ba02c83a29b8b840f3b57e030b66bb7eea57667481b5441f9c78"
+ 
+ // END rgProducerSource
+ 
