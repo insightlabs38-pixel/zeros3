@@ -1,0 +1,4 @@
+# MA4544: native packed read-index cold work is duplicated under overlap
+Build a real 768-record raw native pack, hash/derive its genuine offload index, and use the actual local stub loader. The 135,184-byte index has another 30,720 bytes of owned parsed entry-slice storage, a 22.7% addition to wire bytes. Each returned index is exact and SHA-verified.
+
+Across 24 cold clients of the same stub, an unpaced ordinary/race fixture makes two physical source loads. With a 4 ms intentionally overlapping cold-source stage, both make 24 loads (3,244,416 bytes of source data read). The subsequent warm pull makes zero. This is local stub read activity; neither remote data requests, p95 nor prevalence is measured. The verified coalescing experiment and actual large-cache memory accounting are separate.
