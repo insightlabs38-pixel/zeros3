@@ -1,0 +1,21 @@
+=== RUN   TestDF99AuthorityBatchEquivalent
+=== RUN   TestDF99AuthorityBatchEquivalent/base=true
+=== RUN   TestDF99AuthorityBatchEquivalent/base=false
+--- PASS: TestDF99AuthorityBatchEquivalent (6.58s)
+    --- PASS: TestDF99AuthorityBatchEquivalent/base=true (1.33s)
+    --- PASS: TestDF99AuthorityBatchEquivalent/base=false (0.53s)
+=== RUN   TestMA4354NativeSourceProjection
+    zeros3_ma4354_compact_test.go:56: MA4354 exact native discovery control and size
+--- PASS: TestMA4354NativeSourceProjection (0.42s)
+=== RUN   TestListSourceObjects_EmptyBucket
+--- PASS: TestListSourceObjects_EmptyBucket (0.01s)
+=== RUN   TestListSourceObjects_MultiPageOver1000
+--- PASS: TestListSourceObjects_MultiPageOver1000 (0.30s)
+=== RUN   TestListSourceObjects_WeirdKeys
+--- PASS: TestListSourceObjects_WeirdKeys (0.00s)
+=== RUN   TestReplicateNamespace_PrefixMappingEndToEnd
+--- PASS: TestReplicateNamespace_PrefixMappingEndToEnd (0.03s)
+=== RUN   TestReplicateNamespace_MetadataPreservedPerObject
+--- PASS: TestReplicateNamespace_MetadataPreservedPerObject (0.01s)
+PASS
+ok  	zeros3	8.418s

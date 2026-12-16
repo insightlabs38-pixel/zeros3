@@ -1,0 +1,210 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129,24 +129,24 @@
+ //    64738    Remote replication (`zeros3 replicate`)
+ //    66108    Peer-assisted corruption repair (`zeros3 repair`)
+ //    66810    Namespace (prefix/bucket) replication
+-//    69386    Copy-on-write namespace fork (`zeros3 fork`)
+-//    69594    Snapshots and restore
+-//    71867    Structural diff and inspect (introspection)
+-//    74518    Portable snapshot bundles (`zeros3 bundle`)
+-//    76340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    96727    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108984    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116640    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117726    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   119038    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   120270    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121722    Verified decoded-window cache (B9)
+-//   124008    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   125300    Windowed and estimated similarity deltas (extracted dcore)
+-//   127559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141958    CLI dispatch, HTTP server/startup, and main
++//    69401    Copy-on-write namespace fork (`zeros3 fork`)
++//    69609    Snapshots and restore
++//    71882    Structural diff and inspect (introspection)
++//    74533    Portable snapshot bundles (`zeros3 bundle`)
++//    76355    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    77235    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    96742    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   108999    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116655    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117741    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   119053    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   120285    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121737    Verified decoded-window cache (B9)
++//   124023    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   125315    Windowed and estimated similarity deltas (extracted dcore)
++//   127574    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135701    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141973    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -66932,8 +66932,23 @@
+ // side sorted order, and pages are simply appended in the order fetched),
+ // giving M8C-A2's deterministic-order guarantee with no client-side sort
+ // of its own.
+-func listSourceObjects(cfg syncClientConfig, prefix string) ([]xmlContent, error) {
+-	var all []xmlContent
++// Replication only consumes the listed name and size. Body metadata
++// is authenticated and loaded via the same per-object protocol as before.
++type replicationListObject struct {
++	Key  string `xml:"Key"`
++	Size int64  `xml:"Size"`
++}
++type replicationListPage struct {
++	XMLName               xml.Name                `xml:"ListBucketResult"`
++	MaxKeys               int                     `xml:"MaxKeys"`
++	KeyCount              int                     `xml:"KeyCount"`
++	IsTruncated           bool                    `xml:"IsTruncated"`
++	NextContinuationToken string                  `xml:"NextContinuationToken"`
++	Contents              []replicationListObject `xml:"Contents"`
++}
++
++func listSourceObjects(cfg syncClientConfig, prefix string) ([]replicationListObject, error) {
++	var all []replicationListObject
+ 	token := ""
+ 	for {
+ 		q := url.Values{"list-type": {"2"}, "max-keys": {"1000"}}
+@@ -66951,7 +66966,7 @@
+ 		if resp.StatusCode != http.StatusOK {
+ 			return nil, fmt.Errorf("namespace replicate: listing source failed: status %d: %s", resp.StatusCode, body)
+ 		}
+-		var result listBucketResult
++		var result replicationListPage
+ 		if err := xml.Unmarshal(body, &result); err != nil {
+ 			return nil, fmt.Errorf("namespace replicate: listing source: response not understood: %w", err)
+ 		}
+@@ -68130,7 +68145,7 @@
+ 	return projectionScope{cfg.Source.Bucket, cfg.SourcePrefix, boundary}, projectionScope{cfg.Dest.Bucket, cfg.DestPrefix, boundary}
+ }
+ 
+-func namespaceReplicationObjects(cfg namespaceReplicateConfig) ([]xmlContent, projectionReplicationDiscovery, error) {
++func namespaceReplicationObjects(cfg namespaceReplicateConfig) ([]replicationListObject, projectionReplicationDiscovery, error) {
+ 	var d projectionReplicationDiscovery
+ 	if cfg.Mirror && !cfg.Incremental || cfg.DestMustBeAbsent && cfg.Incremental {
+ 		return nil, d, errors.New("incompatible namespace reconciliation options")
+@@ -68147,10 +68162,10 @@
+ 		}
+ 		if err == nil {
+ 			d.plan, d.active = plan, true
+-			objects := make([]xmlContent, 0, len(plan.edits))
++			objects := make([]replicationListObject, 0, len(plan.edits))
+ 			for _, edit := range plan.edits {
+ 				if !edit.remove {
+-					objects = append(objects, xmlContent{Key: srcScope.fullPrefix() + edit.key})
++					objects = append(objects, replicationListObject{Key: srcScope.fullPrefix() + edit.key})
+ 				}
+ 			}
+ 			return objects, d, nil
+@@ -68284,7 +68299,7 @@
+ 
+ // replicateEach replicates objects one at a time through the M8A primitive,
+ // recording each failure and continuing.
+-func replicateEach(cfg namespaceReplicateConfig, session *syncSession, objects []xmlContent, result *nsReplicateResult) {
++func replicateEach(cfg namespaceReplicateConfig, session *syncSession, objects []replicationListObject, result *nsReplicateResult) {
+ 	if cfg.PreferAuthority && authReplLookahead > 1 && len(objects) > 1 && !cfg.partitioned &&
+ 		!(cfg.Source.Endpoint == cfg.Dest.Endpoint && cfg.Source.Bucket == cfg.Dest.Bucket && forkNamespacesOverlap(cfg.SourcePrefix, cfg.DestPrefix)) {
+ 		replicateAuthorityNamespace(cfg, session, objects, result)
+@@ -68335,7 +68350,7 @@
+ // the authoritative ones, and any whose source description failed (so their own path reports it), go
+ // through replicateAuthorityPipelined. Each subset publishes in its own order: native windows as always,
+ // the authority pipeline in listing order; per-object preconditions and outcomes are unchanged.
+-func replicateAuthorityNamespace(cfg namespaceReplicateConfig, session *syncSession, objects []xmlContent, result *nsReplicateResult) {
++func replicateAuthorityNamespace(cfg namespaceReplicateConfig, session *syncSession, objects []replicationListObject, result *nsReplicateResult) {
+ 	src, srcErr := session.discover(cfg.Source)
+ 	dst, dstErr := session.discover(cfg.Dest)
+ 	if srcErr != nil || dstErr != nil || !cfg.NativeBatch || cfg.DestMustBeAbsent || src.NativeBatchVersion != nativeBatchVersion ||
+@@ -68360,7 +68375,7 @@
+ // partitionAuthoritySources splits objects by one batched description of their source: authority holds
+ // those the source serves as authority objects (or could not describe), plain the rest, each in listing
+ // order. Any batch failure keeps its objects in authority.
+-func partitionAuthoritySources(cfg namespaceReplicateConfig, src syncDiscoveryResponse, objects []xmlContent) (authority, plain []xmlContent) {
++func partitionAuthoritySources(cfg namespaceReplicateConfig, src syncDiscoveryResponse, objects []replicationListObject) (authority, plain []replicationListObject) {
+ 	width := min(src.MaxBatchObjects, maxNativeBatchObjects)
+ 	for start := 0; start < len(objects); {
+ 		n := min(width, len(objects)-start)
+@@ -68433,7 +68448,7 @@
+ 
+ // authReplStep is one object of replicateAuthorityPipelined.
+ type authReplStep struct {
+-	obj         xmlContent
++	obj         replicationListObject
+ 	key, dstKey string
+ 	p           replicationPlan
+ 	prep        *authPrepared
+@@ -68455,7 +68470,7 @@
+ // precondition its object observed, checked by the destination at commit. A declined closure falls back to
+ // chunks after negotiating again, since earlier objects may have sent chunks it shares. Legacy peers need
+ // nothing new: prepareAuthorityReplication declines at once and the chunk path runs as before.
+-func replicateAuthorityPipelined(cfg namespaceReplicateConfig, session *syncSession, objects []xmlContent, result *nsReplicateResult) {
++func replicateAuthorityPipelined(cfg namespaceReplicateConfig, session *syncSession, objects []replicationListObject, result *nsReplicateResult) {
+ 	// Discover both peers once (concurrent first plans would each miss the session's cache); a failure here
+ 	// is reported by each object's own plan, as on the sequential path.
+ 	session.discover(cfg.Source)
+@@ -68464,7 +68479,7 @@
+ 	gate.cond.L = &gate.mu
+ 	// A projection (-incremental) plan lists keys without sizes: each such object is charged a quarter of
+ 	// the budget, which keeps those runs at authReplMinAhead objects.
+-	charge := func(obj xmlContent) int64 {
++	charge := func(obj replicationListObject) int64 {
+ 		if cfg.Incremental {
+ 			return authReplSpoolBytes / authReplMinAhead
+ 		}
+@@ -68597,7 +68612,7 @@
+ // declined probe downloaded. It reports false, changing nothing in result, when the window as a whole
+ // failed; the caller then finishes the steps one by one, as replicateNativeNamespace's fallback does.
+ func finishDeclinedRun(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, workers int, run []*authReplStep, result *nsReplicateResult) bool {
+-	w := &nativeReplWindow{objects: make([]xmlContent, len(run))}
++	w := &nativeReplWindow{objects: make([]replicationListObject, len(run))}
+ 	for k, st := range run {
+ 		w.objects[k] = st.obj
+ 	}
+@@ -69056,7 +69071,7 @@
+ // object by object, so one bad object or transfer fails only itself, as on
+ // the per-object path; chunks the failed batch made durable are reused there
+ // through ordinary negotiation, and every commit keeps its preconditions.
+-func replicateNativeNamespace(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, objects []xmlContent, result *nsReplicateResult, session *syncSession) error {
++func replicateNativeNamespace(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, objects []replicationListObject, result *nsReplicateResult, session *syncSession) error {
+ 	width := min(src.MaxBatchObjects, dst.MaxBatchObjects, maxNativeBatchObjects)
+ 	workers, err := resolveTransferWorkers(cfg.Workers)
+ 	if err != nil {
+@@ -69108,7 +69123,7 @@
+ 
+ // replicateNativeWindows replicates objects one window after another,
+ // halving the window when a peer rejects a batch's size.
+-func replicateNativeWindows(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, workers, width int, objects []xmlContent, result *nsReplicateResult, session *syncSession) {
++func replicateNativeWindows(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, workers, width int, objects []replicationListObject, result *nsReplicateResult, session *syncSession) {
+ 	for start := 0; start < len(objects); {
+ 		n := min(width, len(objects)-start)
+ 		w := &nativeReplWindow{objects: objects[start : start+n]}
+@@ -69130,7 +69145,7 @@
+ 	}
+ }
+ 
+-func replicateNativeFallback(cfg namespaceReplicateConfig, session *syncSession, objects []xmlContent, result *nsReplicateResult, err error) {
++func replicateNativeFallback(cfg namespaceReplicateConfig, session *syncSession, objects []replicationListObject, result *nsReplicateResult, err error) {
+ 	if cfg.Out != nil {
+ 		fmt.Fprintf(cfg.Out, "native batch of %d objects failed (%v); replicating them one at a time\n", len(objects), err)
+ 	}
+@@ -69140,7 +69155,7 @@
+ // nativeReplWindow is one window of namespace replication: what its
+ // describes and negotiation decided, before any payload moves.
+ type nativeReplWindow struct {
+-	objects      []xmlContent
++	objects      []replicationListObject
+ 	source, dest []nativeBatchObject
+ 	commits      []syncCommitRequest
+ 	commitIndex  []int
+@@ -114961,7 +114976,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
++const rgProducerSource = "35bc101fa6e92c77bf82c405ba54132df71e0d15c2cb41f1931f73d5225f9bf9"
+ 
+ // END rgProducerSource
+ 
