@@ -1,0 +1,442 @@
+{
+  "repository": "apache/parquet-testing",
+  "commit": "dd09f3582a7aa86ad6cc6d8445972c845b7b9698",
+  "tree": "fd523ccda3e9584d09c9e15ed108f6a7efe1e873",
+  "entries": [
+    {
+      "path": "data/alltypes_dictionary.parquet",
+      "sha": "e6da6ab7bd81008c1686f04a3186265291aacac6",
+      "size": 1698
+    },
+    {
+      "path": "data/alltypes_plain.parquet",
+      "sha": "a63f5dca7c3821909748f34752966a0d7e08d47f",
+      "size": 1851
+    },
+    {
+      "path": "data/alltypes_plain.snappy.parquet",
+      "sha": "9809d67652fd5b01c7bd8b85da27eb8f6d072b85",
+      "size": 1736
+    },
+    {
+      "path": "data/alltypes_tiny_pages.parquet",
+      "sha": "90019d16b4ddfe192c822429ae8ea8782c8df62d",
+      "size": 454233
+    },
+    {
+      "path": "data/alltypes_tiny_pages_plain.parquet",
+      "sha": "68d4dcb2da88c44a0f26f5c1753c876f135bdb7b",
+      "size": 811756
+    },
+    {
+      "path": "data/alp_extended.zstd.parquet",
+      "sha": "56e7a923287e31692e1bc794341e5a92b7a0afeb",
+      "size": 218992
+    },
+    {
+      "path": "data/binary.parquet",
+      "sha": "fc8c04669d126830f81553e8ac446860dd67c78e",
+      "size": 478
+    },
+    {
+      "path": "data/binary_truncated_min_max.parquet",
+      "sha": "d1ce17904b50772e6c2e4e00885e03fd5834c86d",
+      "size": 3070
+    },
+    {
+      "path": "data/bson.parquet",
+      "sha": "5d97a9b0620fe0d3de2c63d8e2f505f04b9cae6b",
+      "size": 412
+    },
+    {
+      "path": "data/byte_array_decimal.parquet",
+      "sha": "798cb2aad4b8ed79528516c7190c84930060c3cb",
+      "size": 324
+    },
+    {
+      "path": "data/byte_stream_split.zstd.parquet",
+      "sha": "631d4928ea7e473e34867140b8897af51b4c905b",
+      "size": 4104
+    },
+    {
+      "path": "data/byte_stream_split_extended.gzip.parquet",
+      "sha": "41f286fcb83c88aa27ea515c6dfa13d27827727a",
+      "size": 15659
+    },
+    {
+      "path": "data/column_chunk_key_value_metadata.parquet",
+      "sha": "bcaf871c2142edb280e24646092f0b225d5c08fd",
+      "size": 400
+    },
+    {
+      "path": "data/concatenated_gzip_members.parquet",
+      "sha": "9cdd999559ff8834d77ad89f39f193e7af1cf7e9",
+      "size": 1647
+    },
+    {
+      "path": "data/data_index_bloom_encoding_stats.parquet",
+      "sha": "14ad1916831cc5548c44a7b3b3cce6af2dd0c058",
+      "size": 1643
+    },
+    {
+      "path": "data/data_index_bloom_encoding_with_length.parquet",
+      "sha": "5b18eb69b7d25187d4ccfe166a56f4bcbc5a5ea0",
+      "size": 2885
+    },
+    {
+      "path": "data/datapage_v1-corrupt-checksum.parquet",
+      "sha": "d832edcf87878034e442c3c110acce837dda00c6",
+      "size": 41421
+    },
+    {
+      "path": "data/datapage_v1-snappy-compressed-checksum.parquet",
+      "sha": "8fe2c86ff28d151af24273b7215f303604bf19cf",
+      "size": 3380
+    },
+    {
+      "path": "data/datapage_v1-uncompressed-checksum.parquet",
+      "sha": "78044f051bdfc1707adff01313e6b1df369dff2a",
+      "size": 41421
+    },
+    {
+      "path": "data/datapage_v2.snappy.parquet",
+      "sha": "2b77bb1e9a20740694fc7b1c391bf06d0b419b07",
+      "size": 1165
+    },
+    {
+      "path": "data/datapage_v2_empty_datapage.snappy.parquet",
+      "sha": "30d6fa7a687beee8264d6405a666320721cfd5ef",
+      "size": 413
+    },
+    {
+      "path": "data/delta_binary_packed.parquet",
+      "sha": "4bb56e90e82340ef52dce2dd1ffedf32ccfa2011",
+      "size": 72971
+    },
+    {
+      "path": "data/delta_byte_array.parquet",
+      "sha": "669e81c24a137fc10987a2d78b375ada6f24d507",
+      "size": 68353
+    },
+    {
+      "path": "data/delta_encoding_optional_column.parquet",
+      "sha": "3b06caae2a4615ea3bd6d9b7b1f58dacdc71da16",
+      "size": 11567
+    },
+    {
+      "path": "data/delta_encoding_required_column.parquet",
+      "sha": "5b63b21d738ec77fe89031081feb1a30b3686635",
+      "size": 13528
+    },
+    {
+      "path": "data/delta_length_byte_array.parquet",
+      "sha": "131c7e4ff96d39c5b5bc5f9cc276e24d1bfb7772",
+      "size": 3072
+    },
+    {
+      "path": "data/dict-page-offset-zero.parquet",
+      "sha": "f9dbd7fd5e286b9b7ab945e9cdb0a0a8ea6ed252",
+      "size": 635
+    },
+    {
+      "path": "data/empty_data_pages_v1.parquet",
+      "sha": "2c60564289485e20179b6c3397ea847a3e435e6f",
+      "size": 238
+    },
+    {
+      "path": "data/empty_data_pages_v2.parquet",
+      "sha": "ad74bf291b00af24bd4ff7adbd4eec71caa43785",
+      "size": 258
+    },
+    {
+      "path": "data/file_reference.parquet",
+      "sha": "fb7e47ae36592a730003dd144835e9b639ff7fac",
+      "size": 2258
+    },
+    {
+      "path": "data/file_reference_shapes.parquet",
+      "sha": "be687ca487016bdb64cfd67597ea4176b5d29ae9",
+      "size": 6729
+    },
+    {
+      "path": "data/finite_vector_v1.parquet",
+      "sha": "1cee3b5f9a6fcd649927ba9e7661975e2441f834",
+      "size": 5833
+    },
+    {
+      "path": "data/finite_vector_v2.parquet",
+      "sha": "ed46c502cce2c2251d8435c521a1d02fd58430a5",
+      "size": 6038
+    },
+    {
+      "path": "data/fixed_length_byte_array.parquet",
+      "sha": "240d002516f7552bcad7c32c1307162ebe2ec64f",
+      "size": 4437
+    },
+    {
+      "path": "data/fixed_length_decimal.parquet",
+      "sha": "69fce531e4d8e40890e28d9bcbb74d835971be75",
+      "size": 677
+    },
+    {
+      "path": "data/fixed_length_decimal_legacy.parquet",
+      "sha": "b0df62a2e1c8f6d543bc320bb1e5c2810338fb7d",
+      "size": 537
+    },
+    {
+      "path": "data/flba12_timestamp.parquet",
+      "sha": "828d70fd8e424507b833725b91ce362bfe85c691",
+      "size": 1119
+    },
+    {
+      "path": "data/float16_nonzeros_and_nans.parquet",
+      "sha": "6a0fc412d4c527fa26f518fa848ddf82ed5aa0d5",
+      "size": 501
+    },
+    {
+      "path": "data/float16_zeros_and_nans.parquet",
+      "sha": "065db4e6fa2567e224b448cdfa25f50807476ca8",
+      "size": 489
+    },
+    {
+      "path": "data/floating_orders_nan_count.parquet",
+      "sha": "2d4a63f0bec87c49396dbc5c3bfe1af26585facb",
+      "size": 6143
+    },
+    {
+      "path": "data/geospatial/crs-arbitrary-value.parquet",
+      "sha": "622049c1ea9e6d17fac2311061ef5d1113f4ab0b",
+      "size": 14867
+    },
+    {
+      "path": "data/geospatial/crs-default.parquet",
+      "sha": "280dc2c2c7b86deaa5b497f817d2e29a4ae814d0",
+      "size": 15944
+    },
+    {
+      "path": "data/geospatial/crs-geography.parquet",
+      "sha": "286e2ec65022071d994c7d8a6d7ea3599381fd9b",
+      "size": 15903
+    },
+    {
+      "path": "data/geospatial/crs-projjson.parquet",
+      "sha": "8d694bc23734cf3f5a4460b55616fc5b3773072b",
+      "size": 15417
+    },
+    {
+      "path": "data/geospatial/crs-srid.parquet",
+      "sha": "0b97a5359f264d0aa3c1ea86abc5cc5202e54af8",
+      "size": 12559
+    },
+    {
+      "path": "data/geospatial/geography-lines.parquet",
+      "sha": "99a5f61652747de5e6f8a43ceb85ae95cab0b320",
+      "size": 35622
+    },
+    {
+      "path": "data/geospatial/geography-points.parquet",
+      "sha": "966e6aafb8ea6d5f7eb41310ae57853b7b05b487",
+      "size": 33026
+    },
+    {
+      "path": "data/geospatial/geography-polygons.parquet",
+      "sha": "b98ac53b5e0fe0c96b878f0a02ce37758577bcd9",
+      "size": 59910
+    },
+    {
+      "path": "data/geospatial/geospatial-with-nan.parquet",
+      "sha": "995139ca981227cf420964d354dc4062472c403e",
+      "size": 1111
+    },
+    {
+      "path": "data/geospatial/geospatial.parquet",
+      "sha": "eb5ed5c70f55dc6e8b16594a42d9d856b39475a8",
+      "size": 48364
+    },
+    {
+      "path": "data/hadoop_lz4_compressed.parquet",
+      "sha": "b5fadcd49c332450a97efd144b3cd7bcd0d6f27f",
+      "size": 702
+    },
+    {
+      "path": "data/hadoop_lz4_compressed_larger.parquet",
+      "sha": "0f133f8972b2ee846a4d7bd1a2a365d4b89628ee",
+      "size": 358859
+    },
+    {
+      "path": "data/incorrect_map_schema.parquet",
+      "sha": "62102f0feee84a668902e75fcee49dbd3cadcf92",
+      "size": 595
+    },
+    {
+      "path": "data/int32_decimal.parquet",
+      "sha": "5bf2d4ea3845820abb3c5e89b486d0211d2c1804",
+      "size": 478
+    },
+    {
+      "path": "data/int32_with_null_pages.parquet",
+      "sha": "82637745ae557f57e509c7abc1ac780913cf3617",
+      "size": 3829
+    },
+    {
+      "path": "data/int32_with_uuid_logical_type.parquet",
+      "sha": "400136461a0eceb28df8092e106e4973d9ec36cb",
+      "size": 353
+    },
+    {
+      "path": "data/int64_decimal.parquet",
+      "sha": "5043bcac5ca3852e8759e12acdcab3da5ba9738b",
+      "size": 591
+    },
+    {
+      "path": "data/int96_from_spark.parquet",
+      "sha": "5b7fbefc0e0df9aed1d88e5dd57e1e5bb57fa415",
+      "size": 495
+    },
+    {
+      "path": "data/int96_timestamp_order.parquet",
+      "sha": "e9e0422f28ba0f6cc26905f99bd70c044e2da1a6",
+      "size": 427
+    },
+    {
+      "path": "data/json.parquet",
+      "sha": "855ddcbb1d98fe7ef49cedd354cee553e33e33a0",
+      "size": 402
+    },
+    {
+      "path": "data/large_string_map.brotli.parquet",
+      "sha": "fc5c8b28f0bf031843eb98a779c555ab37b34d98",
+      "size": 4325
+    },
+    {
+      "path": "data/list_columns.parquet",
+      "sha": "ecd7597e2fbe154c86724136ebc77a2b2f5be496",
+      "size": 2526
+    },
+    {
+      "path": "data/lz4_raw_compressed.parquet",
+      "sha": "4f78711b5ef319320ba8a6a70d1cb748521b07fa",
+      "size": 797
+    },
+    {
+      "path": "data/lz4_raw_compressed_larger.parquet",
+      "sha": "b83c59e5fa82f11d1f3f7b39dcba58a7494cd9ff",
+      "size": 380836
+    },
+    {
+      "path": "data/map_no_value.parquet",
+      "sha": "0cf996ea2dadbed4a149df63f3c047493580da43",
+      "size": 825
+    },
+    {
+      "path": "data/nan_in_stats.parquet",
+      "sha": "28b40443b2d207da2a73ea5f0f2b5abb8d5c7233",
+      "size": 329
+    },
+    {
+      "path": "data/nation.dict-malformed.parquet",
+      "sha": "5008ac0b22b622cbcf37d5e286c749324fc26535",
+      "size": 2850
+    },
+    {
+      "path": "data/nested_lists.snappy.parquet",
+      "sha": "f66ba04b6d3fb8f793b94b13d7caade91d47d2df",
+      "size": 881
+    },
+    {
+      "path": "data/nested_maps.snappy.parquet",
+      "sha": "6645527df4a5718dac1aa4c85531deb98b343ed4",
+      "size": 1324
+    },
+    {
+      "path": "data/nested_structs.rust.parquet",
+      "sha": "1355cff47ba91c621e4e20182f843926af50cc04",
+      "size": 53040
+    },
+    {
+      "path": "data/non_hadoop_lz4_compressed.parquet",
+      "sha": "cfbdc7ef2db3aa70119e5941701a0fb1647e2de3",
+      "size": 1228
+    },
+    {
+      "path": "data/nonnullable.impala.parquet",
+      "sha": "f4be08287fc86b86fa806eb2305f4df30e849416",
+      "size": 3186
+    },
+    {
+      "path": "data/null_list.parquet",
+      "sha": "ae0d0c5d6baa51c314385c5ec8c240a8bafad40e",
+      "size": 502
+    },
+    {
+      "path": "data/nullable.impala.parquet",
+      "sha": "2c72f52f30be891a52e080fb3d1c4e5446b09770",
+      "size": 3896
+    },
+    {
+      "path": "data/nulls.snappy.parquet",
+      "sha": "4046d79b777577db7a0a68cb3d16a5c797c69b80",
+      "size": 461
+    },
+    {
+      "path": "data/old_list_structure.parquet",
+      "sha": "7dcf1bc5c7acdd907d461bfc0c13adccae8060ea",
+      "size": 539
+    },
+    {
+      "path": "data/overflow_i16_page_cnt.parquet",
+      "sha": "fe30131ab3de009859311345864d7c7c1eb3a2ce",
+      "size": 720456
+    },
+    {
+      "path": "data/page_v2_empty_compressed.parquet",
+      "sha": "d9193611cfc551efd222054fcf9ea2f49c6abbb3",
+      "size": 504
+    },
+    {
+      "path": "data/plain-dict-uncompressed-checksum.parquet",
+      "sha": "f49f1c425f922c69243aaefd7bb4f6f9c2f49915",
+      "size": 816
+    },
+    {
+      "path": "data/repeated_no_annotation.parquet",
+      "sha": "02f20a64c8b4a809aafe270ce6a0a91606e57d1d",
+      "size": 662
+    },
+    {
+      "path": "data/repeated_primitive_no_list.parquet",
+      "sha": "e1b29a67731f183da2c7c3a4959b5cd7aa67b191",
+      "size": 1296
+    },
+    {
+      "path": "data/rle-dict-snappy-checksum.parquet",
+      "sha": "4c183d89b4a3c5ee0967fac6257feacd3bbf48ec",
+      "size": 822
+    },
+    {
+      "path": "data/rle-dict-uncompressed-corrupt-checksum.parquet",
+      "sha": "20e23aaabea75cb4db325a77bdc9aa98b23de49d",
+      "size": 814
+    },
+    {
+      "path": "data/rle_boolean_encoding.parquet",
+      "sha": "6a6de0a9422bb42b08139f58a5b18f1df4ed6ed6",
+      "size": 192
+    },
+    {
+      "path": "data/single_nan.parquet",
+      "sha": "84dac10f00da8bf6fb9f57086a8147e63e33781e",
+      "size": 660
+    },
+    {
+      "path": "data/sort_columns.parquet",
+      "sha": "c95fcb76665c047bae4cef9a0f728e6a65fcf317",
+      "size": 1361
+    },
+    {
+      "path": "data/unknown-logical-type.parquet",
+      "sha": "0548911d1ebe4ac9358a23040d6d9abe85b10359",
+      "size": 1051
+    }
+  ]
+}
