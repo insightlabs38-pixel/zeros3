@@ -1,0 +1,20 @@
+=== RUN   TestMA4424Carried
+    shape_test.go:149: MA4424 diagnostic before-prune packs=20 bundles=5 stock_stat_checks=20 chosen=0
+    shape_test.go:149: MA4424 diagnostic pruned-mixed-age packs=20 bundles=5 stock_stat_checks=20 chosen=1
+    shape_test.go:149: MA4424 diagnostic pruned-old packs=20 bundles=5 stock_stat_checks=20 chosen=5
+    shape_test.go:240: MA4424 diagnostic age crossover live=3674802 size=4479083
+    shape_test.go:260: MA4424 exact signed reads before retry: maint-carried
+    shape_test.go:270: MA4424 retry maint-carried objects=5 wrote=0
+    shape_test.go:284: MA4424 exact signed remote reads after retry
+--- PASS: TestMA4424Carried (0.87s)
+=== RUN   TestMA4424Retired
+    shape_test.go:149: MA4424 diagnostic before-prune packs=20 bundles=5 stock_stat_checks=20 chosen=0
+    shape_test.go:149: MA4424 diagnostic pruned-mixed-age packs=20 bundles=5 stock_stat_checks=20 chosen=0
+    shape_test.go:149: MA4424 diagnostic pruned-old packs=20 bundles=5 stock_stat_checks=20 chosen=5
+    shape_test.go:240: MA4424 diagnostic age crossover live=3674802 size=4479083
+    shape_test.go:260: MA4424 exact signed reads before retry: maint-retired
+    shape_test.go:270: MA4424 retry maint-retired objects=0 wrote=0
+    shape_test.go:284: MA4424 exact signed remote reads after retry
+--- PASS: TestMA4424Retired (1.06s)
+PASS
+ok  	command-line-arguments	1.943s
