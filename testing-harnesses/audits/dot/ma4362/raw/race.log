@@ -1,0 +1,40 @@
+=== RUN   TestCMakeNativeDirectoryWalk
+=== RUN   TestCMakeNativeDirectoryWalk/tmpfs
+=== RUN   TestCMakeNativeDirectoryWalk/tmpfs/dot
+=== NAME  TestCMakeNativeDirectoryWalk/tmpfs
+    holdout_test.go:68: MA4362 walk fs=tmpfs round=0 arm=0 keys=29126 alloc=16846984 cpu_ns=465025000 wall_ns=454988807
+    holdout_test.go:68: MA4362 walk fs=tmpfs round=0 arm=1 keys=29126 alloc=16797840 cpu_ns=461442000 wall_ns=441428492
+    holdout_test.go:68: MA4362 walk fs=tmpfs round=1 arm=1 keys=29126 alloc=17044320 cpu_ns=251303000 wall_ns=236988228
+    holdout_test.go:68: MA4362 walk fs=tmpfs round=1 arm=0 keys=29126 alloc=16953600 cpu_ns=408072000 wall_ns=399284148
+    holdout_test.go:68: MA4362 walk fs=tmpfs round=2 arm=0 keys=29126 alloc=16970296 cpu_ns=433556000 wall_ns=419963561
+    holdout_test.go:68: MA4362 walk fs=tmpfs round=2 arm=1 keys=29126 alloc=17167560 cpu_ns=205050000 wall_ns=195408181
+    holdout_test.go:68: MA4362 walk fs=tmpfs round=3 arm=1 keys=29126 alloc=16937248 cpu_ns=203166000 wall_ns=193863019
+    holdout_test.go:68: MA4362 walk fs=tmpfs round=3 arm=0 keys=29126 alloc=16920736 cpu_ns=478685000 wall_ns=462940251
+    holdout_test.go:68: MA4362 walk fs=tmpfs round=4 arm=0 keys=29126 alloc=16953864 cpu_ns=418901000 wall_ns=403721440
+    holdout_test.go:68: MA4362 walk fs=tmpfs round=4 arm=1 keys=29126 alloc=16937624 cpu_ns=224648000 wall_ns=212793556
+    holdout_test.go:68: MA4362 walk fs=tmpfs round=5 arm=1 keys=29126 alloc=16855352 cpu_ns=226936000 wall_ns=214764325
+    holdout_test.go:68: MA4362 walk fs=tmpfs round=5 arm=0 keys=29126 alloc=17298672 cpu_ns=479777000 wall_ns=472074007
+=== RUN   TestCMakeNativeDirectoryWalk/checkout
+=== RUN   TestCMakeNativeDirectoryWalk/checkout/dot
+=== NAME  TestCMakeNativeDirectoryWalk/checkout
+    holdout_test.go:68: MA4362 walk fs=checkout round=0 arm=0 keys=29126 alloc=16815392 cpu_ns=468534000 wall_ns=457245287
+    holdout_test.go:68: MA4362 walk fs=checkout round=0 arm=1 keys=29126 alloc=17094624 cpu_ns=228987000 wall_ns=220094595
+    holdout_test.go:68: MA4362 walk fs=checkout round=1 arm=1 keys=29126 alloc=17267424 cpu_ns=238815000 wall_ns=224787328
+    holdout_test.go:68: MA4362 walk fs=checkout round=1 arm=0 keys=29126 alloc=17151792 cpu_ns=734762000 wall_ns=709177953
+    holdout_test.go:68: MA4362 walk fs=checkout round=2 arm=0 keys=29126 alloc=16929960 cpu_ns=452075000 wall_ns=438320368
+    holdout_test.go:68: MA4362 walk fs=checkout round=2 arm=1 keys=29126 alloc=16700256 cpu_ns=259911000 wall_ns=244666162
+    holdout_test.go:68: MA4362 walk fs=checkout round=3 arm=1 keys=29126 alloc=17029072 cpu_ns=237699000 wall_ns=225803683
+    holdout_test.go:68: MA4362 walk fs=checkout round=3 arm=0 keys=29126 alloc=17044984 cpu_ns=423392000 wall_ns=415295362
+    holdout_test.go:68: MA4362 walk fs=checkout round=4 arm=0 keys=29126 alloc=16930224 cpu_ns=457275000 wall_ns=445010859
+    holdout_test.go:68: MA4362 walk fs=checkout round=4 arm=1 keys=29126 alloc=17217864 cpu_ns=419659000 wall_ns=408996974
+    holdout_test.go:68: MA4362 walk fs=checkout round=5 arm=1 keys=29126 alloc=16815280 cpu_ns=250673000 wall_ns=238278477
+    holdout_test.go:68: MA4362 walk fs=checkout round=5 arm=0 keys=29126 alloc=17111352 cpu_ns=468383000 wall_ns=449767668
+=== NAME  TestCMakeNativeDirectoryWalk
+    holdout_test.go:27: MA4362 exact real CMake path topology
+--- PASS: TestCMakeNativeDirectoryWalk (11.64s)
+    --- PASS: TestCMakeNativeDirectoryWalk/tmpfs (5.54s)
+        --- PASS: TestCMakeNativeDirectoryWalk/tmpfs/dot (0.15s)
+    --- PASS: TestCMakeNativeDirectoryWalk/checkout (6.10s)
+        --- PASS: TestCMakeNativeDirectoryWalk/checkout/dot (0.16s)
+PASS
+ok  	_/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/resume0216/ma4362/src	12.658s

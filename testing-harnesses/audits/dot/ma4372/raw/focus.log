@@ -1,0 +1,12 @@
+=== RUN   TestSQLite4372SingleCold
+    view_test.go:70: cold roster off=0 same_call=false arm=0 alloc=25494528 calls=64
+    view_test.go:70: cold roster off=0 same_call=false arm=1 alloc=305152 calls=64
+    view_test.go:70: cold roster off=33546240 same_call=false arm=0 alloc=25494752 calls=64
+    view_test.go:70: cold roster off=33546240 same_call=false arm=1 alloc=305152 calls=64
+    view_test.go:70: cold roster off=0 same_call=true arm=0 alloc=682352 calls=64
+    view_test.go:70: cold roster off=0 same_call=true arm=1 alloc=288816 calls=64
+    view_test.go:70: cold roster off=33546240 same_call=true arm=0 alloc=682352 calls=64
+    view_test.go:70: cold roster off=33546240 same_call=true arm=1 alloc=288768 calls=64
+--- PASS: TestSQLite4372SingleCold (0.05s)
+PASS
+ok  	command-line-arguments	0.051s
