@@ -13,10 +13,10 @@ def within(name,old,new):
 
 key='slots  []repCLSigSlot\n\tdepth  int'
 assert s.count(key)==1
-s=s.replace(key,'slots []repCLSigSlot\n    countOnly bool\n    count int\n    depth int')
+s=s.replace(key,'slots []repCLSigSlot\n    countOnly bool\n    slotCount int\n    depth int')
 within('(s *repCLsigp) typeRef','if len(s.slots) >= repCLmaxSigSlots {','''if s.countOnly{
-        if s.count>=repCLmaxSigSlots{s.bad=true;return}
-        s.count++
+        if s.slotCount>=repCLmaxSigSlots{s.bad=true;return}
+        s.slotCount++
         return
     }
     if len(s.slots) >= repCLmaxSigSlots {''')
@@ -33,7 +33,7 @@ func repCLCountSig(kind byte,b []byte,strict bool)(int,bool){
     if ma4082Mode&2==0{slots,ok:=repCLParseSig(kind,b,strict);return len(slots),ok}
     p:=repCLsigp{b:b,strict:strict,countOnly:true}
     _,ok:=repCLWalkSig(kind,&p)
-    return p.count,ok
+    return p.slotCount,ok
 }
 
 func repCLWalkSig(kind byte,s *repCLsigp)([]repCLSigSlot,bool){''')

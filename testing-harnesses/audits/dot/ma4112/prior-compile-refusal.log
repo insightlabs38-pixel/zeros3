@@ -1,0 +1,7 @@
+# zeros3 [zeros3.test]
+./zeros3.go:159544:21: field and method with the same name count
+	./zeros3.go:159482:2: other declaration of count
+./zeros3.go:159565:17: invalid operation: s.count >= repCLmaxSigSlots (mismatched types func() int and untyped int)
+./zeros3.go:159569:3: invalid operation: s.count++ (non-numeric type func() int)
+./zeros3.go:159716:9: cannot use p.count (value of type func() int) as int value in return statement
+FAIL	zeros3 [build failed]
