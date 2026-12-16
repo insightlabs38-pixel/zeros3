@@ -1,0 +1,100 @@
+=== RUN   TestMA4188ParquetFooterComponents
+=== RUN   TestMA4188ParquetFooterComponents/duckdb-wide-384.parquet
+=== RUN   TestMA4188ParquetFooterComponents/duckdb-wide-384.parquet/0
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=0 range=tail n=8 stored=162532 components={Components:1 Bytes:61230 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=0 range=start n=512 stored=162532 components={Components:1 Bytes:61230 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=0 range=cross n=64 stored=162532 components={Components:1 Bytes:61230 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=0 range=suffix16 n=16384 stored=162532 components={Components:1 Bytes:61230 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=0 range=suffix64 n=65536 stored=224684 components={Components:2 Bytes:123366 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=0 range=footer-body n=61222 stored=162532 components={Components:1 Bytes:61230 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=0 range=footer-whole n=61230 stored=162532 components={Components:1 Bytes:61230 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=0 range=typed n=1169 stored=111588 components={Components:10 Bytes:10142 Nodes:3 Pages:1}
+    audit_history_prune_typed_test.go:159: MA4188 physical fixture=duckdb-wide-384.parquet width=0 footer=61230 parts=1 external=1 regular=4334903 blocks=4345856 files=10
+=== RUN   TestMA4188ParquetFooterComponents/duckdb-wide-384.parquet/-8
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-8 range=tail n=8 stored=101296 components={Components:0 Bytes:0 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-8 range=start n=512 stored=162534 components={Components:1 Bytes:61222 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-8 range=cross n=64 stored=162534 components={Components:1 Bytes:61222 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-8 range=suffix16 n=16384 stored=162534 components={Components:1 Bytes:61222 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-8 range=suffix64 n=65536 stored=224686 components={Components:2 Bytes:123358 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-8 range=footer-body n=61222 stored=162534 components={Components:1 Bytes:61222 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-8 range=footer-whole n=61230 stored=162534 components={Components:1 Bytes:61222 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-8 range=typed n=1169 stored=111598 components={Components:10 Bytes:10142 Nodes:3 Pages:1}
+    audit_history_prune_typed_test.go:159: MA4188 physical fixture=duckdb-wide-384.parquet width=-8 footer=61230 parts=2 external=1 regular=4334905 blocks=4345856 files=10
+=== RUN   TestMA4188ParquetFooterComponents/duckdb-wide-384.parquet/-16
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-16 range=tail n=8 stored=113506 components={Components:1 Bytes:12078 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-16 range=start n=512 stored=117812 components={Components:1 Bytes:16384 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-16 range=cross n=64 stored=134212 components={Components:2 Bytes:32768 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-16 range=suffix16 n=16384 stored=129906 components={Components:2 Bytes:28462 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-16 range=suffix64 n=65536 stored=224858 components={Components:5 Bytes:123366 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-16 range=footer-body n=61222 stored=162706 components={Components:4 Bytes:61230 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-16 range=footer-whole n=61230 stored=162706 components={Components:4 Bytes:61230 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-16 range=typed n=1169 stored=111714 components={Components:10 Bytes:10142 Nodes:3 Pages:1}
+    audit_history_prune_typed_test.go:159: MA4188 physical fixture=duckdb-wide-384.parquet width=-16 footer=61230 parts=4 external=4 regular=4335233 blocks=4345856 files=10
+=== RUN   TestMA4188ParquetFooterComponents/duckdb-wide-384.parquet/-24
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-24 range=tail n=8 stored=101422 components={Components:0 Bytes:0 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-24 range=start n=512 stored=117822 components={Components:1 Bytes:16384 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-24 range=cross n=64 stored=134222 components={Components:2 Bytes:32768 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-24 range=suffix16 n=16384 stored=129908 components={Components:2 Bytes:28454 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-24 range=suffix64 n=65536 stored=224860 components={Components:5 Bytes:123358 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-24 range=footer-body n=61222 stored=162708 components={Components:4 Bytes:61222 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-24 range=footer-whole n=61230 stored=162708 components={Components:4 Bytes:61222 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-384.parquet width=-24 range=typed n=1169 stored=111724 components={Components:10 Bytes:10142 Nodes:3 Pages:1}
+    audit_history_prune_typed_test.go:159: MA4188 physical fixture=duckdb-wide-384.parquet width=-24 footer=61230 parts=5 external=4 regular=4335234 blocks=4345856 files=10
+=== NAME  TestMA4188ParquetFooterComponents/duckdb-wide-384.parquet
+    audit_history_prune_typed_test.go:162: MA4188 exact: duckdb-wide-384.parquet whole, typed page and footer via native signed range
+=== RUN   TestMA4188ParquetFooterComponents/duckdb-wide-768.parquet
+=== RUN   TestMA4188ParquetFooterComponents/duckdb-wide-768.parquet/0
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=0 range=tail n=8 stored=156415 components={Components:1 Bytes:61359 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=0 range=start n=512 stored=156415 components={Components:1 Bytes:61359 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=0 range=cross n=64 stored=156415 components={Components:1 Bytes:61359 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=0 range=suffix16 n=16384 stored=156415 components={Components:1 Bytes:61359 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=0 range=suffix64 n=65536 stored=156415 components={Components:1 Bytes:61359 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=0 range=footer-body n=61351 stored=156415 components={Components:1 Bytes:61359 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=0 range=footer-whole n=61359 stored=156415 components={Components:1 Bytes:61359 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=0 range=typed n=383 stored=95867 components={Components:4 Bytes:763 Nodes:2 Pages:1}
+    audit_history_prune_typed_test.go:159: MA4188 physical fixture=duckdb-wide-768.parquet width=0 footer=61359 parts=1 external=1 regular=1207951 blocks=1216512 files=10
+=== RUN   TestMA4188ParquetFooterComponents/duckdb-wide-768.parquet/-8
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-8 range=tail n=8 stored=95050 components={Components:0 Bytes:0 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-8 range=start n=512 stored=156417 components={Components:1 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-8 range=cross n=64 stored=156417 components={Components:1 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-8 range=suffix16 n=16384 stored=156417 components={Components:1 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-8 range=suffix64 n=65536 stored=156417 components={Components:1 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-8 range=footer-body n=61351 stored=156417 components={Components:1 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-8 range=footer-whole n=61359 stored=156417 components={Components:1 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-8 range=typed n=383 stored=95877 components={Components:4 Bytes:763 Nodes:2 Pages:1}
+    audit_history_prune_typed_test.go:159: MA4188 physical fixture=duckdb-wide-768.parquet width=-8 footer=61359 parts=2 external=1 regular=1207954 blocks=1216512 files=10
+=== RUN   TestMA4188ParquetFooterComponents/duckdb-wide-768.parquet/-16
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-16 range=tail n=8 stored=107391 components={Components:1 Bytes:12207 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-16 range=start n=512 stored=111568 components={Components:1 Bytes:16384 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-16 range=cross n=64 stored=127968 components={Components:2 Bytes:32768 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-16 range=suffix16 n=16384 stored=123791 components={Components:2 Bytes:28591 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-16 range=suffix64 n=65536 stored=156591 components={Components:4 Bytes:61359 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-16 range=footer-body n=61351 stored=156591 components={Components:4 Bytes:61359 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-16 range=footer-whole n=61359 stored=156591 components={Components:4 Bytes:61359 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-16 range=typed n=383 stored=95995 components={Components:4 Bytes:763 Nodes:2 Pages:1}
+    audit_history_prune_typed_test.go:159: MA4188 physical fixture=duckdb-wide-768.parquet width=-16 footer=61359 parts=4 external=4 regular=1208284 blocks=1216512 files=10
+=== RUN   TestMA4188ParquetFooterComponents/duckdb-wide-768.parquet/-24
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-24 range=tail n=8 stored=95178 components={Components:0 Bytes:0 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-24 range=start n=512 stored=111578 components={Components:1 Bytes:16384 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-24 range=cross n=64 stored=127978 components={Components:2 Bytes:32768 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-24 range=suffix16 n=16384 stored=123793 components={Components:2 Bytes:28583 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-24 range=suffix64 n=65536 stored=156593 components={Components:4 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-24 range=footer-body n=61351 stored=156593 components={Components:4 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-24 range=footer-whole n=61359 stored=156593 components={Components:4 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:150: MA4188 source fixture=duckdb-wide-768.parquet width=-24 range=typed n=383 stored=96005 components={Components:4 Bytes:763 Nodes:2 Pages:1}
+    audit_history_prune_typed_test.go:159: MA4188 physical fixture=duckdb-wide-768.parquet width=-24 footer=61359 parts=5 external=4 regular=1208286 blocks=1216512 files=10
+=== NAME  TestMA4188ParquetFooterComponents/duckdb-wide-768.parquet
+    audit_history_prune_typed_test.go:162: MA4188 exact: duckdb-wide-768.parquet whole, typed page and footer via native signed range
+--- PASS: TestMA4188ParquetFooterComponents (23.98s)
+    --- PASS: TestMA4188ParquetFooterComponents/duckdb-wide-384.parquet (18.41s)
+        --- PASS: TestMA4188ParquetFooterComponents/duckdb-wide-384.parquet/0 (4.59s)
+        --- PASS: TestMA4188ParquetFooterComponents/duckdb-wide-384.parquet/-8 (4.59s)
+        --- PASS: TestMA4188ParquetFooterComponents/duckdb-wide-384.parquet/-16 (4.71s)
+        --- PASS: TestMA4188ParquetFooterComponents/duckdb-wide-384.parquet/-24 (4.52s)
+    --- PASS: TestMA4188ParquetFooterComponents/duckdb-wide-768.parquet (5.57s)
+        --- PASS: TestMA4188ParquetFooterComponents/duckdb-wide-768.parquet/0 (1.42s)
+        --- PASS: TestMA4188ParquetFooterComponents/duckdb-wide-768.parquet/-8 (1.21s)
+        --- PASS: TestMA4188ParquetFooterComponents/duckdb-wide-768.parquet/-16 (1.46s)
+        --- PASS: TestMA4188ParquetFooterComponents/duckdb-wide-768.parquet/-24 (1.45s)
+PASS
+ok  	zeros3	25.002s
