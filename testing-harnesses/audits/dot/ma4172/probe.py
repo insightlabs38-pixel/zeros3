@@ -50,5 +50,6 @@ put('var acc ma4172Reads','acc := ma4172Reads{container:componentIDs}')
 put('loose_calls=%d cache_hits=%d','loose_calls=%d cache_hits=%d container_payload=%d container_records=%d other_payload=%d')
 put('acc.looseCalls.Load(), hitDelta)','acc.looseCalls.Load(), hitDelta,acc.containerPacked.Load(),acc.containerCalls.Load(),acc.otherPacked.Load())')
 put('packBytes, packCalls, looseBytes, looseCalls atomic.Int64','packBytes, packCalls, looseBytes, looseCalls atomic.Int64\n containerPacked,containerCalls,otherPacked atomic.Int64\n container map[[32]byte]bool')
+put('if mode != "stock" && (opts != 0 || containers != 0) {\n\t\t\t\t\t\tt.Fatal("negative control had ZN7")\n\t\t\t\t\t}','if family=="smol"&&containers!=0{t.Fatal("Smol holdout unexpectedly selected ZN7")}\n                    if family!="smol"&&(mode=="stock"||mode=="piece8"||mode=="piece16")&&containers==0{\n                        t.Fatal("missing required same-container physical control")\n                    }')
 s+='\nvar ma4172Piece,ma4172Window atomic.Int32\n'
 b.write_text(s)
