@@ -136,17 +136,17 @@ import (
 //    76340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    96727    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   108984    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   116640    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   117726    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   119038    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   120270    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   121722    Verified decoded-window cache (B9)
-//   124008    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   125300    Windowed and estimated similarity deltas (extracted dcore)
-//   127559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   135686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   141958    CLI dispatch, HTTP server/startup, and main
+//   108987    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   116643    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   117729    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   119041    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   120273    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   121725    Verified decoded-window cache (B9)
+//   124011    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   125303    Windowed and estimated similarity deltas (extracted dcore)
+//   127562    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   135689    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   141961    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -105553,7 +105553,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetFragFeature},
 	}
 }
 
@@ -105753,6 +105753,9 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 			}
 			if need.managed {
 				addFeature(authManagedFeature)
+			}
+			if need.pqFrag {
+				addFeature(parquetFragFeature)
 			}
 		}
 	}
@@ -114961,7 +114964,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+const rgProducerSource = "43ae1e0900acd7ced42a296efd3895e1e7fe6280bab901b5e548c0f7a8a4c500"
 
 // END rgProducerSource
 
@@ -135501,7 +135504,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetFragFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
 			return x
 		}
 	}
@@ -135555,7 +135558,7 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		for _, f := range []struct {
 			on   bool
 			name string
-		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}} {
+		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqFrag, parquetFragFeature}} {
 			if f.on {
 				out = append(out, f.name)
 			}
@@ -144098,6 +144101,7 @@ type repReplayNeeds struct {
 	zipSeek           bool // DF107: ZIP DEFLATE entries carry seek indexes
 	exePcln           bool // DF109: a kind-15 table codes the Go function table
 	managed           bool // DF111: a DEX or CLR representation over a canonical stream
+	pqFrag            bool // DF113: a Parquet recipe carries Snappy fragment directories
 }
 
 func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
@@ -144117,10 +144121,11 @@ func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
 		if err != nil {
 			return need, err
 		}
-		if len(obj.Recipe) > 0 && (obj.Kind == repKindParquet && obj.Recipe[0] >= repPQrecipeVersionHard || obj.Kind == repKindSST && obj.Recipe[0] == repSSrecipeVersionHard) {
+		if len(obj.Recipe) > 0 && (obj.Kind == repKindParquet && obj.Recipe[0]&^repPQrecipeFrag >= repPQrecipeVersionHard || obj.Kind == repKindSST && obj.Recipe[0] == repSSrecipeVersionHard) {
 			need.hard = true
-			need.stream = need.stream || obj.Kind == repKindParquet && obj.Recipe[0] == repPQrecipeVersionStream
+			need.stream = need.stream || obj.Kind == repKindParquet && obj.Recipe[0]&^repPQrecipeFrag == repPQrecipeVersionStream
 		}
+		need.pqFrag = need.pqFrag || len(obj.Recipe) > 0 && obj.Kind == repKindParquet && obj.Recipe[0]&repPQrecipeFrag != 0
 		if id == r.Rep {
 			need.codec = obj.Kind == repKindGzip || obj.Kind == repKindZstd || obj.Kind == repKindZip
 		}
@@ -146937,10 +146942,13 @@ func repPQCompName(id int) string {
 // Port source: zeros3-z3/parquetz3/codec.go
 // CompRec describes how to rebuild a page's compressed payload from its body.
 type repPQCompRec struct {
-	ID    uint8
-	Cmds  []byte // CompSnapCmds: snappyz3.Marshal of the commands
-	Zstd  []byte // CompZstd: uvarint(len skeleton) | skeleton | units
-	LZ4   []byte // repPQCompLZ4Rec: lz4 recipe, marshaled
+	ID   uint8
+	Cmds []byte // CompSnapCmds: snappyz3.Marshal of the commands
+	Zstd []byte // CompZstd: uvarint(len skeleton) | skeleton | units
+	LZ4  []byte // repPQCompLZ4Rec: lz4 recipe, marshaled
+	// Frags (DF113): a predicted Snappy body above one fragment: the encoded size of every 64 KiB fragment
+	// (without a length prefix), as the verified comparison with the original payload found them.
+	Frags []uint32
 	hints int
 }
 
@@ -147030,9 +147038,16 @@ func (c *repPQCompressor) Analyze(payload []byte, want int64) (body []byte, rec 
 			}
 		}
 		for _, id := range order {
-			if id != 0 && bytes.Equal(repSNEncodeFragments(body, repPQsnapEncoder(id)), payload) {
+			if id == 0 {
+				continue
+			}
+			if sizes, ok := repSNMatchFragments(body, payload, repPQsnapEncoder(id)); ok {
 				c.last = id
-				return body, repPQCompRec{ID: id}, nil
+				rec := repPQCompRec{ID: id}
+				if len(sizes) > 1 {
+					rec.Frags = sizes
+				}
+				return body, rec, nil
 			}
 		}
 		return body, repPQCompRec{ID: repPQCompSnapCmds, Cmds: repSNMarshal(cmds)}, nil
@@ -147269,6 +147284,7 @@ type repPQcolState struct {
 	// dictionary page of the column is reached, so memory follows one chunk, not the file
 	dictSeg int
 	dict    *repPQdict
+	build   *repPQdictBuild // DF113: the predicted dictionary of the chunk being read, as far as it is rebuilt
 }
 
 // Port source: zeros3-z3/parquetz3/decode.go
@@ -147280,11 +147296,13 @@ type repPQdecoder struct {
 	cols      []repPQcolState
 	activeCol int // release old-column dictionaries; reconstruct on demand
 	cp        *repPQCompressor
+	fullSeg   int    // DF113: the segment whose whole body fullBody holds (-1: none)
+	fullBody  []byte // a non-PLAIN body rebuilt once for the fragments of one read
 }
 
 // Port source: zeros3-z3/parquetz3/decode.go
 func repPQnewDecoder(rec *repPQRecipe, get repPQGetter, lim repPQLimits) *repPQdecoder {
-	d := &repPQdecoder{activeCol: -1, rec: rec, lim: lim.norm(), cp: repPQNewCompressor(repPQCodecNone, lim)}
+	d := &repPQdecoder{activeCol: -1, fullSeg: -1, rec: rec, lim: lim.norm(), cp: repPQNewCompressor(repPQCodecNone, lim)}
 	d.get = get
 	d.cols = make([]repPQcolState, len(rec.Cols))
 	for i := range rec.Cols {
@@ -147370,7 +147388,7 @@ func (d *repPQdecoder) readValues(cs *repPQcolState, k int) (repPQrecs, error) {
 
 // Port source: zeros3-z3/parquetz3/decode.go
 // dictOf returns the dictionary governing a data page (building it on first use).
-func (d *repPQdecoder) dictOf(si int) (*repPQdict, error) {
+func (d *repPQdecoder) dictOf(si int, upto uint64) (*repPQdict, error) {
 	if si < 0 {
 		return nil, nil
 	}
@@ -147395,29 +147413,16 @@ func (d *repPQdecoder) dictOf(si int) (*repPQdict, error) {
 		}
 		vals = r
 	} else {
-		// the dictionary is the first N distinct values of the chunk's value stream
-		cur := repPQnewCursor(d.get, &d.rec.Cols[s.Col].V, cs.spec.valueParser(), &d.stats)
-		if _, err := cur.seek(s.VPos); err != nil {
+		// the dictionary is the first N distinct values of the chunk's value stream; a data page needs only the
+		// values up to its own end (DF113: their indices are fixed by first occurrence, the width by N)
+		db, err := d.dictBuild(si)
+		if err != nil {
 			return nil, err
 		}
-		vals = repPQnewRecs(cs.spec)
-		seen := make(map[string]struct{}, min(n, 1<<16))
-		for vals.n < n {
-			rec, _, err := cur.next()
-			if errors.Is(err, io.EOF) {
-				return nil, repPQrecipeErr("the value stream holds fewer than %d distinct values", n)
-			}
-			if err != nil {
-				return nil, err
-			}
-			if _, ok := seen[string(rec)]; !ok {
-				seen[string(rec)] = struct{}{}
-				vals.add(rec)
-				if int64(len(vals.buf)) > d.lim.MaxDict {
-					return nil, repPQlimitErr("dictionary above %d bytes", d.lim.MaxDict)
-				}
-			}
+		if err := db.grow(d, n, upto); err != nil {
+			return nil, err
 		}
+		return &db.d, nil
 	}
 	dd := repPQnewDict(vals)
 	cs.dictSeg, cs.dict = si, dd
@@ -147440,7 +147445,7 @@ func (d *repPQdecoder) compRec(s *repPQSeg) (repPQCompRec, error) {
 			rec.Cmds = b
 		case repPQCompLZ4Rec:
 			rec.LZ4 = b
-			if len(b) > 0 && b[0] == repPQbrStreamTag && d.rec.Ver != repPQrecipeVersionStream {
+			if len(b) > 0 && b[0] == repPQbrStreamTag && d.rec.Ver&^repPQrecipeFrag != repPQrecipeVersionStream {
 				return rec, repPQrecipeErr("a streaming-Brotli recipe in a version %d recipe", d.rec.Ver)
 			}
 		default:
@@ -147459,6 +147464,7 @@ func (d *repPQdecoder) pagePrep(si int) (*repPQpageJob, error) {
 			prev := &d.cols[d.activeCol]
 			prev.dict = nil
 			prev.dictSeg = -1
+			prev.build = nil
 		}
 		d.activeCol = s.Col
 	}
@@ -147475,7 +147481,7 @@ func (d *repPQdecoder) pagePrep(si int) (*repPQpageJob, error) {
 				return nil, err
 			}
 		} else {
-			dd, err := d.dictOf(si)
+			dd, err := d.dictOf(si, ^uint64(0))
 			if err != nil {
 				return nil, err
 			}
@@ -147487,7 +147493,7 @@ func (d *repPQdecoder) pagePrep(si int) (*repPQpageJob, error) {
 		if n > repPQMaxPageValues {
 			return nil, repPQlimitErr("page of %d values", n)
 		}
-		dd, err := d.dictOf(s.DictSeg)
+		dd, err := d.dictOf(s.DictSeg, s.VPos+uint64(s.Present))
 		if err != nil {
 			return nil, err
 		}
@@ -147696,6 +147702,13 @@ func repPQdecodeRange(w io.Writer, rec *repPQRecipe, get repPQGetter, off, n int
 		if err := drain(0); err != nil {
 			return d.stats, err
 		}
+		if s.Frags != nil && (a > 0 || z < s.Total) {
+			if err := d.segRange(si, a, z, w); err != nil {
+				return d.stats, err
+			}
+			d.stats.Pages++
+			continue
+		}
 		b, err := d.seg(si)
 		if err != nil {
 			return d.stats, err
@@ -147722,6 +147735,458 @@ func repPQreplayWorkers() int {
 		return min(v, cap(repPQreplayTokens))
 	}
 	return min(4, runtime.NumCPU())
+}
+
+// ---- DF113: Snappy fragment directories and positioned page bodies ----
+//
+// A predicted Snappy page is the reference encoder run over the page body 64 KiB at a time, each fragment with a fresh
+// hash table, so fragment k of the compressed stream is a function of body[k*64K, (k+1)*64K) alone. The recipe keeps
+// the encoded size of every fragment (the verified comparison with the original payload at ingest found them), so a
+// range read locates the fragments it touches and encodes only those. For a PLAIN body (a dictionary page, a PLAIN
+// data page) the recipe also keeps, for every fragment after the first, the first value whose record reaches the
+// fragment and how many of its bytes lie before it, so the read fetches and encodes only that fragment's values.
+// Every rebuilt fragment must have its recorded length and every window its exact span; the object digest and the
+// component digests stay the authority for the bytes.
+
+// repPQckpt is a value checkpoint of a PLAIN body: value Val's record holds the fragment start, Off bytes into it.
+type repPQckpt struct {
+	Val uint32
+	Off uint32
+}
+
+// repPQfragSnappy reports a predicted Snappy compression id (the ids whose output is fragment-local).
+func repPQfragSnappy(id uint8) bool {
+	return id == repPQCompSnapRef || id == repPQCompSnapCPP || id == repPQCompSnapCPP5 || id == repPQCompSnapCRC
+}
+
+// repPQfragShape is the length of the compressed body of a data or dictionary segment (the V2 levels are stored raw
+// before it), whether the segment carries a fragment directory in a flagged recipe, and whether it also carries
+// value checkpoints (a PLAIN body of a type whose records are whole bytes).
+func repPQfragShape(s *repPQSeg, phys int) (body int64, frag, plain bool) {
+	pg := s.Page
+	if pg == nil || (s.Kind != repPQSegData && s.Kind != repPQSegDict) {
+		return 0, false, false
+	}
+	body = int64(pg.Uncomp)
+	if pg.Type == repPQPageDataV2 {
+		body -= int64(pg.DefLen) + int64(pg.RepLen)
+	}
+	frag = repPQfragSnappy(s.Comp) && body > repSNFragmentSize
+	plain = frag && phys != repPQTBoolean && (s.Kind == repPQSegDict || pg.Enc == repPQEncPlain)
+	return body, frag, plain
+}
+
+// repPQfragCount is the number of fragments of a body.
+func repPQfragCount(body int64) int64 { return (body + repSNFragmentSize - 1) / repSNFragmentSize }
+
+// repPQckpts computes the checkpoints of fragments 1..n-1 of a body whose PLAIN value section values starts at body
+// offset valStart (width 0: byte-array records). A fragment that starts inside the levels gets (0, 0).
+func repPQckpts(values []byte, valStart int64, n, width int) []repPQckpt {
+	out := make([]repPQckpt, 0, n-1)
+	vi, rs := 0, valStart // value vi's record starts at body offset rs
+	recLen := func() int64 {
+		if width > 0 {
+			return int64(width)
+		}
+		p := rs - valStart
+		if p+4 > int64(len(values)) {
+			return 1 << 62
+		}
+		return 4 + int64(binary.LittleEndian.Uint32(values[p:]))
+	}
+	for k := 1; k < n; k++ {
+		b := int64(k) * repSNFragmentSize
+		if b < valStart {
+			out = append(out, repPQckpt{})
+			continue
+		}
+		for rs+recLen() <= b {
+			rs += recLen()
+			vi++
+		}
+		out = append(out, repPQckpt{Val: uint32(vi), Off: uint32(b - rs)})
+	}
+	return out
+}
+
+// fragComplete reports whether the recipe is written with the fragment flag: some segment has a directory and every
+// segment that qualifies has one (a recipe is all or nothing, so its parse is deterministic).
+func (r *repPQRecipe) fragComplete() bool {
+	any := false
+	for i := range r.Segs {
+		s := &r.Segs[i]
+		if s.Kind != repPQSegData && s.Kind != repPQSegDict {
+			continue
+		}
+		pg := s.Page
+		if pg == nil {
+			p, err := repPQParsePageHeader(s.Hdr, repPQLimits{}.norm())
+			if err != nil {
+				return false
+			}
+			pg = p
+		}
+		t := *s
+		t.Page = pg
+		body, frag, plain := repPQfragShape(&t, r.Cols[s.Col].Phys)
+		if !frag {
+			continue
+		}
+		if int64(len(s.Frags)) != repPQfragCount(body) || plain && len(s.Ckpt) != len(s.Frags)-1 {
+			return false
+		}
+		any = true
+	}
+	return any
+}
+
+// appendFrags writes a qualifying segment's directory: the sizes of all fragments but the last (its size follows
+// from the payload length), then the checkpoints of a PLAIN body as (value delta, offset).
+func (r *repPQRecipe) appendFrags(b []byte, s *repPQSeg) []byte {
+	pg := s.Page
+	if pg == nil {
+		pg, _ = repPQParsePageHeader(s.Hdr, repPQLimits{}.norm())
+	}
+	t := *s
+	t.Page = pg
+	if _, frag, plain := repPQfragShape(&t, r.Cols[s.Col].Phys); frag {
+		for _, f := range s.Frags[:len(s.Frags)-1] {
+			b = binary.AppendUvarint(b, uint64(f))
+		}
+		if plain {
+			prev := uint32(0)
+			for _, c := range s.Ckpt {
+				b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(c.Val-prev)), uint64(c.Off))
+				prev = c.Val
+			}
+		}
+	}
+	return b
+}
+
+// repSNmaxFragment bounds the encoded size of one fragment (snappy's MaxEncodedLen of 64 KiB).
+const repSNmaxFragment = 32 + repSNFragmentSize + repSNFragmentSize/6
+
+// frags parses a segment's directory when it qualifies (count values: the dictionary entries or present values);
+// it reports whether the segment had one.
+func (r *repPQrrd) frags(s *repPQSeg, phys, count int, lim repPQLimits) bool {
+	body, frag, plain := repPQfragShape(s, phys)
+	if !frag {
+		return false
+	}
+	n := repPQfragCount(body)
+	if n > int64(lim.MaxPage)/repSNFragmentSize+1 {
+		r.fail("fragment directory of %d entries", n)
+		return false
+	}
+	comp := int64(s.Page.Comp)
+	if s.Page.Type == repPQPageDataV2 {
+		comp -= int64(s.Page.DefLen) + int64(s.Page.RepLen)
+	}
+	left := comp - int64(repSNuvLen(uint64(body)))
+	s.Frags = make([]uint32, n)
+	for k := int64(0); k < n-1 && r.err == nil; k++ {
+		f := r.uv(repSNmaxFragment)
+		if f == 0 {
+			r.fail("empty fragment")
+		}
+		s.Frags[k] = uint32(f)
+		left -= int64(f)
+	}
+	if r.err == nil && (left < 1 || left > repSNmaxFragment) {
+		r.fail("fragment directory does not add up to the payload (%d left)", left)
+	}
+	s.Frags[n-1] = uint32(max(left, 0))
+	if plain {
+		s.Ckpt = make([]repPQckpt, 0, n-1)
+		v := uint64(0)
+		for k := int64(1); k < n && r.err == nil; k++ {
+			v += r.uv(uint64(count))
+			off := r.uv(uint64(lim.MaxValue) + 4)
+			if v > uint64(count) {
+				r.fail("checkpoint value %d of %d", v, count)
+			}
+			s.Ckpt = append(s.Ckpt, repPQckpt{Val: uint32(v), Off: uint32(off)})
+		}
+	}
+	return r.err == nil
+}
+
+// repPQdictBuild is a predicted dictionary being rebuilt: the first distinct values of the chunk's value stream, in
+// order, read only as far as a read needs them.
+type repPQdictBuild struct {
+	seg  int
+	cur  *repPQcursor
+	d    repPQdict
+	pos  uint64 // stream position of the next value the cursor returns
+	seen bool   // the cursor has been positioned
+}
+
+// grow reads values until the dictionary holds entries entries or the stream position reaches upto, or it is whole.
+func (b *repPQdictBuild) grow(dec *repPQdecoder, entries int, upto uint64) error {
+	s := &dec.rec.Segs[b.seg]
+	whole := int(s.Page.NumValues)
+	if !b.seen {
+		cs := &dec.cols[s.Col]
+		b.cur = repPQnewCursor(dec.get, &dec.rec.Cols[s.Col].V, cs.spec.valueParser(), &dec.stats)
+		if _, err := b.cur.seek(s.VPos); err != nil {
+			return err
+		}
+		b.pos, b.seen = s.VPos, true
+		b.d.vals = repPQnewRecs(cs.spec)
+		// a dictionary page's body is its entries' records (PLAIN): its header bounds the buffer
+		b.d.vals.buf = make([]byte, 0, min(int64(max(s.Page.Uncomp, 0)), dec.lim.MaxDict))
+		if b.d.vals.fixed == 0 {
+			b.d.vals.ends = make([]int, 0, whole)
+		}
+		b.d.idx = make(map[string]uint32, min(whole, 1<<16))
+		b.d.full = whole
+	}
+	for b.d.vals.n < whole && b.d.vals.n < entries && b.pos < upto {
+		rec, _, err := b.cur.next()
+		if errors.Is(err, io.EOF) {
+			return repPQrecipeErr("the value stream holds fewer than %d distinct values", whole)
+		}
+		if err != nil {
+			return err
+		}
+		b.pos++
+		if _, ok := b.d.idx[string(rec)]; !ok {
+			b.d.idx[string(rec)] = uint32(b.d.vals.n)
+			b.d.vals.add(rec)
+			if int64(len(b.d.vals.buf)) > dec.lim.MaxDict {
+				return repPQlimitErr("dictionary above %d bytes", dec.lim.MaxDict)
+			}
+		}
+	}
+	return nil
+}
+
+// fragEncoder is the encoder a predicted Snappy segment replays per fragment.
+func repPQfragEncoder(id uint8) func([]byte) []byte { return repPQsnapEncoder(id) }
+
+// segRange writes bytes [a, z) of a segment with a fragment directory, encoding only the fragments they touch.
+func (d *repPQdecoder) segRange(si int, a, z int64, w io.Writer) error {
+	s := &d.rec.Segs[si]
+	pg := s.Page
+	col := &d.rec.Cols[s.Col]
+	body, _, _ := repPQfragShape(s, col.Phys)
+	hdr := int64(len(s.Hdr))
+	lv := int64(0)
+	if pg.Type == repPQPageDataV2 {
+		lv = int64(pg.DefLen) + int64(pg.RepLen)
+	}
+	pre := binary.AppendUvarint(nil, uint64(body))
+	put := func(at int64, b []byte) error { // b occupies segment bytes [at, at+len(b))
+		x, y := max(a, at), min(z, at+int64(len(b)))
+		if x >= y {
+			return nil
+		}
+		_, err := w.Write(b[x-at : y-at])
+		return err
+	}
+	if err := put(0, s.Hdr); err != nil {
+		return err
+	}
+	if lv > 0 && a < hdr+lv && z > hdr {
+		lb, err := d.pageLevels(si)
+		if err != nil {
+			return err
+		}
+		if int64(len(lb)) != lv {
+			return repPQrecipeErr("page levels rebuilt as %d bytes, the header says %d", len(lb), lv)
+		}
+		if err := put(hdr, lb); err != nil {
+			return err
+		}
+	}
+	at := hdr + lv
+	if err := put(at, pre); err != nil {
+		return err
+	}
+	at += int64(len(pre))
+	enc := repPQfragEncoder(s.Comp)
+	for k := range s.Frags {
+		f := int64(s.Frags[k])
+		if at < z && at+f > a {
+			bs := int64(k) * repSNFragmentSize
+			win, err := d.bodyWindow(si, k, bs, min(bs+repSNFragmentSize, body))
+			if err != nil {
+				return err
+			}
+			out := enc(win)
+			_, h := binary.Uvarint(out)
+			if int64(len(out)-h) != f {
+				return repPQrecipeErr("fragment %d rebuilt as %d bytes, the directory says %d", k, len(out)-h, f)
+			}
+			if err := put(at, out[h:]); err != nil {
+				return err
+			}
+		}
+		at += f
+	}
+	if at != s.Total {
+		return repPQrecipeErr("fragments end at %d, the segment is %d bytes", at, s.Total)
+	}
+	return nil
+}
+
+// pageLevels rebuilds a data page's encoded definition levels (V1: with the length prefix).
+func (d *repPQdecoder) pageLevels(si int) ([]byte, error) {
+	s := &d.rec.Segs[si]
+	cs := &d.cols[s.Col]
+	col := &d.rec.Cols[s.Col]
+	if col.MaxDef == 0 {
+		return nil, nil
+	}
+	if cs.l == nil {
+		cs.l = &repPQlevelReader{cur: repPQnewCursor(d.get, &col.L, repPQparseRun, &d.stats), maxDef: col.MaxDef}
+		cs.lnext = ^uint64(0)
+	}
+	if cs.lnext != s.LPos {
+		if err := cs.l.seek(s.LPos); err != nil {
+			return nil, err
+		}
+		cs.lnext = s.LPos
+	}
+	n := int(s.Page.NumValues)
+	defs, err := cs.l.read(n)
+	if err != nil {
+		return nil, err
+	}
+	cs.lnext += uint64(n)
+	present := 0
+	for _, v := range defs {
+		if int(v) == col.MaxDef {
+			present++
+		}
+	}
+	if present != s.Present {
+		return nil, repPQrecipeErr("page holds %d non-null values, the recipe says %d", present, s.Present)
+	}
+	lb, ok := repPQencodeLevels(s.Page, cs.spec, defs, s.Lay)
+	if !ok {
+		return nil, repPQrecipeErr("page layout does not apply to its levels")
+	}
+	return lb, nil
+}
+
+// bodyWindow returns body bytes [bs, be) of a segment's compressed body (fragment k). A PLAIN body is built from its
+// checkpoint; any other body is rebuilt whole once per read and sliced.
+func (d *repPQdecoder) bodyWindow(si, k int, bs, be int64) ([]byte, error) {
+	s := &d.rec.Segs[si]
+	if s.Ckpt == nil {
+		if d.fullSeg != si {
+			j, err := d.pagePrep(si)
+			if err != nil {
+				return nil, err
+			}
+			b := j.values
+			if s.Page.Type == repPQPageData && len(j.levels) > 0 {
+				b = append(append(make([]byte, 0, len(j.levels)+len(j.values)), j.levels...), j.values...)
+			} else {
+				b = bytes.Clone(b)
+			}
+			d.fullSeg, d.fullBody = si, b
+		}
+		if be > int64(len(d.fullBody)) {
+			return nil, repPQrecipeErr("page body of %d bytes, fragment ends at %d", len(d.fullBody), be)
+		}
+		return d.fullBody[bs:be], nil
+	}
+	out := make([]byte, 0, be-bs)
+	vi, off := 0, int64(0)
+	if k > 0 {
+		vi, off = int(s.Ckpt[k-1].Val), int64(s.Ckpt[k-1].Off)
+	}
+	cs := &d.cols[s.Col]
+	col := &d.rec.Cols[s.Col]
+	if s.Kind == repPQSegData && s.Page.Type == repPQPageData && col.MaxDef > 0 && vi == 0 && off == 0 {
+		// the window may start inside the levels: they precede the values in a V1 body
+		lb, err := d.pageLevels(si)
+		if err != nil {
+			return nil, err
+		}
+		if bs < int64(len(lb)) {
+			out = append(out, lb[bs:min(be, int64(len(lb)))]...)
+		}
+	}
+	if s.Kind == repPQSegDict {
+		if s.DictExplicit {
+			b, err := d.fetch(s.Member, -1)
+			if err != nil {
+				return nil, err
+			}
+			if be > int64(len(b)) {
+				return nil, repPQrecipeErr("dictionary component of %d bytes, fragment ends at %d", len(b), be)
+			}
+			return b[bs:be], nil
+		}
+		db, err := d.dictBuild(si)
+		if err != nil {
+			return nil, err
+		}
+		for e := vi; int64(len(out)) < be-bs; e++ {
+			if e >= int(s.Page.NumValues) {
+				return nil, repPQrecipeErr("dictionary ends before its fragment %d", k)
+			}
+			if err := db.grow(d, e+1, ^uint64(0)); err != nil {
+				return nil, err
+			}
+			out = repPQwinAppend(out, db.d.vals.at(e), &off, be-bs)
+		}
+	} else {
+		if err := d.position(s.Col, s.VPos+uint64(vi), s.LPos, false); err != nil {
+			return nil, err
+		}
+		for e := vi; int64(len(out)) < be-bs; e++ {
+			if e >= s.Present {
+				return nil, repPQrecipeErr("page values end before its fragment %d", k)
+			}
+			rec, _, err := cs.v.next()
+			if err != nil {
+				if errors.Is(err, io.EOF) {
+					return nil, repPQrecipeErr("the value stream ends before the page does")
+				}
+				return nil, err
+			}
+			cs.vnext++
+			out = repPQwinAppend(out, rec, &off, be-bs)
+		}
+	}
+	if int64(len(out)) != be-bs {
+		return nil, repPQrecipeErr("fragment %d window rebuilt as %d bytes, expected %d", k, len(out), be-bs)
+	}
+	return out, nil
+}
+
+// repPQwinAppend appends record rec to a window of n bytes, skipping *skip leading bytes of it first.
+func repPQwinAppend(out, rec []byte, skip *int64, n int64) []byte {
+	if *skip > 0 {
+		if *skip >= int64(len(rec)) {
+			*skip -= int64(len(rec))
+			return out
+		}
+		rec = rec[*skip:]
+		*skip = 0
+	}
+	return append(out, rec[:min(int64(len(rec)), n-int64(len(out)))]...)
+}
+
+// dictBuild returns the column's dictionary builder for dictionary segment si (a predicted dictionary).
+func (d *repPQdecoder) dictBuild(si int) (*repPQdictBuild, error) {
+	s := &d.rec.Segs[si]
+	cs := &d.cols[s.Col]
+	if cs.build == nil || cs.build.seg != si {
+		if s.DictExplicit {
+			return nil, repPQrecipeErr("segment %d: an explicit dictionary has no builder", si)
+		}
+		if int(s.Page.NumValues) > repPQMaxPageValues {
+			return nil, repPQlimitErr("dictionary of %d entries", s.Page.NumValues)
+		}
+		cs.build = &repPQdictBuild{seg: si}
+	}
+	return cs.build, nil
 }
 
 // Port source: zeros3-z3/parquetz3/decode.go
@@ -148142,6 +148607,21 @@ func (e *repPQencoder) chunk(c *repPQChunk) error {
 		page: func(i int, pi *repPQPageInfo, values []byte, comp repPQCompRec, hdr []byte) error {
 			s := repPQSeg{Col: ci, Hdr: append([]byte(nil), hdr...), Comp: comp.ID, Lay: pi.Lay.retained(), Present: pi.Present}
 			s.Stream = comp.ID == repPQCompLZ4Rec && len(comp.LZ4) > 0 && comp.LZ4[0] == repPQbrStreamTag
+			s.Page, s.Kind = &pi.Page, repPQSegData
+			if pi.Mode == repPQModeDict {
+				s.Kind = repPQSegDict
+			}
+			if body, frag, plain := repPQfragShape(&s, col.Phys); frag && len(comp.Frags) == int(repPQfragCount(body)) {
+				s.Frags = slices.Clone(comp.Frags)
+				if plain {
+					valStart := int64(0)
+					if s.Kind == repPQSegData && pi.Page.Type == repPQPageData {
+						valStart = body - int64(len(values))
+					}
+					s.Ckpt = repPQckpts(values, valStart, len(s.Frags), repPQcolSpec{Phys: col.Phys, TypeLen: col.TypeLen}.width())
+				}
+			}
+			s.Page = nil
 			var err error
 			if repPQcompNeedsMember(comp.ID) {
 				cb := comp.Cmds
@@ -149258,6 +149738,7 @@ type repPQdict struct {
 	vals repPQrecs
 	idx  map[string]uint32
 	dup  bool // two entries are equal: indices cannot be recomputed from values
+	full int  // DF113: entries of the whole dictionary when vals holds only a prefix of it (0: vals is whole)
 }
 
 // Port source: zeros3-z3/parquetz3/page.go
@@ -149275,10 +149756,14 @@ func repPQnewDict(r repPQrecs) *repPQdict {
 
 // Port source: zeros3-z3/parquetz3/page.go
 func (d *repPQdict) indexWidth() int {
-	if d.vals.n <= 1 {
+	n := d.vals.n
+	if d.full > 0 {
+		n = d.full
+	}
+	if n <= 1 {
 		return 0
 	}
-	return bits.Len(uint(d.vals.n - 1))
+	return bits.Len(uint(n - 1))
 }
 
 // Port source: zeros3-z3/parquetz3/page.go
@@ -149659,6 +150144,11 @@ type repPQSeg struct {
 	Present      int  // non-null values of a SegData page
 	DictExplicit bool // SegDict: the dictionary body is a component
 	Stream       bool // the compression member is a streaming-Brotli recipe: the recipe is version 3 (set by the encoder only)
+	// DF113 fragment directory (recipe flag repPQrecipeFrag): Frags is the encoded size of every Snappy fragment of a
+	// predicted body above one fragment; Ckpt (PLAIN bodies) names, for fragments 1.., the first value whose record
+	// reaches the fragment and the bytes of that record before the fragment starts.
+	Frags []uint32
+	Ckpt  []repPQckpt
 
 	// derived by ParseRecipe (never serialized)
 	Page       *repPQPage
@@ -149718,6 +150208,10 @@ const (
 	repPQrecipeVersion       = 1
 	repPQrecipeVersionHard   = 2
 	repPQrecipeVersionStream = 3 // a page whose Brotli stream came from a streaming producer (recipe member tagged repPQbrStreamTag)
+	// repPQrecipeFrag (DF113) is a flag on the version byte: every predicted-Snappy page body above one fragment carries
+	// its fragment directory (and, for a PLAIN body, its value checkpoints), so a range read encodes only the
+	// fragments it touches. The low bits keep their meaning (1 base, 2 hard codecs, 3 streaming Brotli).
+	repPQrecipeFrag = 0x10
 )
 
 // repPQbrStreamTag starts a compression-id-7 member that holds a streaming-Brotli recipe instead of an LZ4 recipe.
@@ -149773,6 +150267,10 @@ func (r *repPQRecipe) Marshal() ([]byte, repPQSizes) {
 		if r.Segs[i].Stream {
 			ver = repPQrecipeVersionStream
 		}
+	}
+	frag := r.fragComplete()
+	if frag {
+		ver |= repPQrecipeFrag
 	}
 	b := []byte{ver}
 	b = binary.AppendUvarint(b, uint64(r.Size))
@@ -149859,6 +150357,9 @@ func (r *repPQRecipe) Marshal() ([]byte, repPQSizes) {
 					b = append(b, byte(s.Lay.ValBW))
 					b = repPQappendExplicit(b, s.Lay.ValHdrs, s.Lay.ValPad, s.Lay.ValBW)
 				}
+			}
+			if frag {
+				b = r.appendFrags(b, s)
 			}
 			sz.Layout += int64(len(b) - m)
 		}
@@ -149959,10 +150460,11 @@ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
 	lim = lim.norm()
 	r := &repPQrrd{b: b}
 	ver := r.byte()
-	if r.err == nil && ver != repPQrecipeVersion && ver != repPQrecipeVersionHard && ver != repPQrecipeVersionStream {
+	base, frag := ver&^repPQrecipeFrag, ver&repPQrecipeFrag != 0
+	if r.err == nil && base != repPQrecipeVersion && base != repPQrecipeVersionHard && base != repPQrecipeVersionStream {
 		return nil, repPQrecipeErr("version %d", ver)
 	}
-	sawHard := false
+	sawHard, sawFrag := false, false
 	out := &repPQRecipe{Size: int64(r.uv(1 << 62)), Ver: ver}
 	ndig := r.uv(1 << 24)
 	ncols := r.uv(uint64(lim.MaxColumns))
@@ -150066,7 +150568,7 @@ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
 			s.Comp = fl >> 2 & 15
 			s.DictExplicit = fl&64 != 0
 			s.Lay.LvlExpl, s.Lay.ValExpl, s.Lay.ValWidth = fl&1 != 0, fl&2 != 0, fl&128 != 0
-			if r.err == nil && (s.Comp > repPQcompMax || s.Comp >= repPQcompHard && ver < repPQrecipeVersionHard || s.Lay.ValExpl && s.Lay.ValWidth) {
+			if r.err == nil && (s.Comp > repPQcompMax || s.Comp >= repPQcompHard && base < repPQrecipeVersionHard || s.Lay.ValExpl && s.Lay.ValWidth) {
 				r.fail("segment %d: flags %02x", i, fl)
 			}
 			sawHard = sawHard || s.Comp >= repPQcompHard
@@ -150083,6 +150585,9 @@ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
 				}
 				if !col.HasV {
 					r.fail("segment %d: dictionary of a column without values", i)
+				}
+				if frag && r.err == nil {
+					sawFrag = r.frags(&s, col.Phys, int(pg.NumValues), lim) || sawFrag
 				}
 				s.VPos = vpos[s.Col]
 				lastDict[s.Col] = int(i)
@@ -150121,6 +150626,9 @@ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
 					r.fail("segment %d: index width %d", i, s.Lay.ValBW)
 				}
 				s.Lay.ValHdrs, s.Lay.ValPad = r.explicit(s.Lay.ValBW, 1<<22)
+			}
+			if frag && r.err == nil {
+				sawFrag = r.frags(&s, col.Phys, s.Present, lim) || sawFrag
 			}
 			s.VPos, s.LPos, s.DictSeg = vpos[s.Col], lpos[s.Col], lastDict[s.Col]
 			vpos[s.Col] += uint64(s.Present)
@@ -150200,8 +150708,11 @@ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
 			}
 		}
 	}
-	if ver >= repPQrecipeVersionHard && !sawHard {
+	if base >= repPQrecipeVersionHard && !sawHard {
 		return nil, repPQrecipeErr("version %d without a Brotli or LZ4 page", ver)
+	}
+	if frag && !sawFrag {
+		return nil, repPQrecipeErr("version %d without a fragment directory", ver)
 	}
 	return out, nil
 }
@@ -150961,6 +151472,31 @@ func repSNEncodeFragments(src []byte, enc func([]byte) []byte) []byte {
 	return out
 }
 
+// repSNMatchFragments (DF113) reports whether enc, run fragment by fragment over src as repSNEncodeFragments runs it,
+// reproduces payload exactly, and the encoded size of every fragment. It stops at the first fragment that differs,
+// so a wrong predictor costs one fragment instead of the whole body.
+func repSNMatchFragments(src, payload []byte, enc func([]byte) []byte) ([]uint32, bool) {
+	v, k := binary.Uvarint(payload)
+	if k <= 0 || v != uint64(len(src)) {
+		return nil, false
+	}
+	pos := k
+	sizes := make([]uint32, 0, (len(src)+repSNFragmentSize-1)/repSNFragmentSize)
+	for len(src) > 0 {
+		n := min(len(src), repSNFragmentSize)
+		b := enc(src[:n])
+		_, h := binary.Uvarint(b)
+		f := b[h:]
+		if len(payload)-pos < len(f) || !bytes.Equal(payload[pos:pos+len(f)], f) {
+			return nil, false
+		}
+		pos += len(f)
+		sizes = append(sizes, uint32(len(f)))
+		src = src[n:]
+	}
+	return sizes, pos == len(payload)
+}
+
 // Port source: zeros3-z3/snappyz3/fragment.go
 // EncodeCPPCRC is the C++ snappy 1.2.x encoder as built with SSE4.2/CRC32 hashing
 // (SNAPPY_HAVE_X86_CRC32: the table index is CRC32C(mask, bytes) instead of the
@@ -151147,6 +151683,14 @@ func repSNhashMask(u uint32, mask uint32, top uint) uint32 {
 // log2(table size) bits. Like EncodeRef it is only a predictor.
 func repSNEncodeCPP(src []byte) []byte { return repSNencodeCPP(src, 14) }
 
+// repSNscratch is the per-call working memory of repSNencodeCPPHash.
+type repSNscratch struct {
+	table []uint16
+	buf   []byte
+}
+
+var repSNscratchPool = sync.Pool{New: func() any { return new(repSNscratch) }}
+
 // Port source: zeros3-z3/snappyz3/predict.go
 // EncodeCPP15 is EncodeCPP with a 15-bit hash, which is what the snappy bundled with
 // RocksDB 9.8.4 (rocksdict 0.3.29) uses: the same algorithm, hashing the top 15 bits of
@@ -151178,8 +151722,15 @@ func repSNencodeCPPHash(src []byte, top uint, hf func(u, mask uint32) uint32) []
 		tableSize *= 2
 	}
 	mask := uint32(tableSize - 1)
-	table := make([]uint16, tableSize)
-	buf := append(append(make([]byte, 0, n+16), src...), make([]byte, 16)...) // loads may run 15 bytes past ip_limit
+	sc := repSNscratchPool.Get().(*repSNscratch) // DF113: the table and padded copy are reused, not reallocated per fragment
+	defer repSNscratchPool.Put(sc)
+	if cap(sc.table) < tableSize {
+		sc.table = make([]uint16, tableSize)
+	}
+	table := sc.table[:tableSize]
+	clear(table)
+	sc.buf = append(append(sc.buf[:0], src...), make([]byte, 16)...) // loads may run 15 bytes past ip_limit
+	buf := sc.buf
 	ipLimit := n - 15
 	ip, nextEmit := 0, 0
 	preload := repSNload32(buf, 1)
@@ -161276,6 +161827,8 @@ func (b *repBuilder) encodeManaged(src io.ReaderAt, size int64, k repKind) (*rep
 const (
 	repMCstreamMagic   = "MGS1"
 	authManagedFeature = "mgdstream"
+	// parquetFragFeature (DF113): Parquet recipes with Snappy fragment directories (recipe version flag 0x10).
+	parquetFragFeature = "pqfrag"
 )
 
 func repMCisStream(r []byte) bool { return len(r) > 4 && string(r[:4]) == repMCstreamMagic }

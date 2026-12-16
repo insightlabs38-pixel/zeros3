@@ -2,8 +2,8 @@
 
 - Owner token: df113-a9e504b776c1 (DF113 odd integrator and sole publisher; DF112 even contributor).
 - Baseline: research/next aad58753eed8bee18da5e77d9fccb7a55d18a853 (DF110_COMPLETE DF111_COMPLETE DF110_DF111_INTEGRATED).
-- Lease: active, expires 2026-12-16T02:27:33Z (UTC).
-- Last checkpoint: corpora and lab harness (code/fetch113.py, gen113.py, zeros3_df113{pq,lab,nov}_test.go.txt).
+- Lease: active, expires 2026-12-16T02:44:20Z (UTC).
+- Last checkpoint: native Snappy fragment directories (recipe flag 0x10, feature pqfrag), positioned PLAIN bodies, partial predicted dictionaries; tests zeros3_df113_test.go, fixture testdata/df113.
 - Corpora: dev authentic d-blogs, d-posts, d-papers (hub-stats daily), d-contents (open-llm-leaderboard); generated
   g-blogs-<writer> (pyarrow zstd/lz4/brotli/plain/v2/delta/bss, polars, duckdb snappy/zstd). Held-out, named before
   any held-out measurement: h-issues (open-source-metrics/issues, 5 keys x 5 commits); hg-issues-duck-zstd and
