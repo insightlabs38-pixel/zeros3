@@ -1,0 +1,18 @@
+=== RUN   TestMA4396AgeBounds
+--- PASS: TestMA4396AgeBounds (0.17s)
+=== RUN   TestMA4396RealStubStat
+    shape_test.go:124: MA4396 round=0 arm=0 stats=9568 wall_ns=38926908 chosen=100
+    shape_test.go:124: MA4396 round=0 arm=1 stats=4768 wall_ns=31768382 chosen=100
+    shape_test.go:124: MA4396 round=1 arm=1 stats=4768 wall_ns=29292851 chosen=100
+    shape_test.go:124: MA4396 round=1 arm=0 stats=9568 wall_ns=47866452 chosen=100
+    shape_test.go:124: MA4396 round=2 arm=0 stats=9568 wall_ns=43113851 chosen=100
+    shape_test.go:124: MA4396 round=2 arm=1 stats=4768 wall_ns=27097191 chosen=100
+    shape_test.go:124: MA4396 round=3 arm=1 stats=4768 wall_ns=35406344 chosen=100
+    shape_test.go:124: MA4396 round=3 arm=0 stats=9568 wall_ns=55691749 chosen=100
+    shape_test.go:124: MA4396 round=4 arm=0 stats=9568 wall_ns=52389739 chosen=100
+    shape_test.go:124: MA4396 round=4 arm=1 stats=4768 wall_ns=28356142 chosen=100
+    shape_test.go:124: MA4396 round=5 arm=1 stats=4768 wall_ns=33684365 chosen=100
+    shape_test.go:124: MA4396 round=5 arm=0 stats=9568 wall_ns=53597782 chosen=100
+--- PASS: TestMA4396RealStubStat (0.55s)
+PASS
+ok  	command-line-arguments	1.743s

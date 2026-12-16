@@ -1,0 +1,22 @@
+=== RUN   TestMA4394RealTierRefold
+=== RUN   TestMA4394RealTierRefold/depth4
+    shape_test.go:141: MA4394 depth=4 round=0 stock=true alloc=1704192 cpu_ns=5882000
+    shape_test.go:141: MA4394 depth=4 round=0 stock=false alloc=1680024 cpu_ns=7021000
+    shape_test.go:141: MA4394 depth=4 round=1 stock=false alloc=1687976 cpu_ns=4767000
+    shape_test.go:141: MA4394 depth=4 round=1 stock=true alloc=1680032 cpu_ns=6958000
+    shape_test.go:141: MA4394 depth=4 round=2 stock=true alloc=1688512 cpu_ns=4107000
+    shape_test.go:141: MA4394 depth=4 round=2 stock=false alloc=1680984 cpu_ns=4015000
+    shape_test.go:141: MA4394 depth=4 round=3 stock=false alloc=1680024 cpu_ns=3514000
+    shape_test.go:141: MA4394 depth=4 round=3 stock=true alloc=1680040 cpu_ns=3751000
+    shape_test.go:141: MA4394 depth=4 round=0 stock=true alloc=1695608 cpu_ns=3579000
+    shape_test.go:141: MA4394 depth=4 round=0 stock=false alloc=1680024 cpu_ns=4035000
+    shape_test.go:141: MA4394 depth=4 round=1 stock=false alloc=1680024 cpu_ns=3797000
+    shape_test.go:141: MA4394 depth=4 round=1 stock=true alloc=1680024 cpu_ns=4229000
+    shape_test.go:141: MA4394 depth=4 round=2 stock=true alloc=1679760 cpu_ns=3810000
+    shape_test.go:141: MA4394 depth=4 round=2 stock=false alloc=1680032 cpu_ns=3337000
+    shape_test.go:141: MA4394 depth=4 round=3 stock=false alloc=1680520 cpu_ns=3596000
+    shape_test.go:141: MA4394 depth=4 round=3 stock=true alloc=1696936 cpu_ns=4229000
+--- PASS: TestMA4394RealTierRefold (0.35s)
+    --- PASS: TestMA4394RealTierRefold/depth4 (0.35s)
+PASS
+ok  	command-line-arguments	0.360s

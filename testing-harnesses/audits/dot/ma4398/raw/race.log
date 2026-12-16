@@ -1,0 +1,8 @@
+=== RUN   TestMA4398RemoteCleaningHoldout
+    shape_test.go:107: MA4398 genuine all-live packs=20 bundles=5 stats=20/0 chosen=5
+    shape_test.go:107: MA4398 genuine pruned-mixed-age packs=20 bundles=5 stats=20/0 chosen=5
+    shape_test.go:107: MA4398 genuine pruned-old packs=20 bundles=5 stats=20/0 chosen=5
+    shape_test.go:145: MA4398 exact signed remote reads after reopen
+--- PASS: TestMA4398RemoteCleaningHoldout (2.86s)
+PASS
+ok  	command-line-arguments	3.895s

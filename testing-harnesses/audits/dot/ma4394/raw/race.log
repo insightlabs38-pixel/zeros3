@@ -1,0 +1,58 @@
+=== RUN   TestMA4394RealTierRefold
+=== RUN   TestMA4394RealTierRefold/depth0
+    shape_test.go:141: MA4394 depth=0 round=0 stock=true alloc=1403608 cpu_ns=16566000
+    shape_test.go:141: MA4394 depth=0 round=0 stock=false alloc=1387392 cpu_ns=16324000
+    shape_test.go:141: MA4394 depth=0 round=1 stock=false alloc=1378912 cpu_ns=15146000
+    shape_test.go:141: MA4394 depth=0 round=1 stock=true alloc=1379176 cpu_ns=16495000
+    shape_test.go:141: MA4394 depth=0 round=2 stock=true alloc=1370960 cpu_ns=16397000
+    shape_test.go:141: MA4394 depth=0 round=2 stock=false alloc=1379176 cpu_ns=16255000
+    shape_test.go:141: MA4394 depth=0 round=3 stock=false alloc=1395608 cpu_ns=16216000
+    shape_test.go:141: MA4394 depth=0 round=3 stock=true alloc=1387392 cpu_ns=16016000
+    shape_test.go:141: MA4394 depth=0 round=0 stock=true alloc=1386792 cpu_ns=16337000
+    shape_test.go:141: MA4394 depth=0 round=0 stock=false alloc=1362744 cpu_ns=18366000
+    shape_test.go:141: MA4394 depth=0 round=1 stock=false alloc=1379176 cpu_ns=23976000
+    shape_test.go:141: MA4394 depth=0 round=1 stock=true alloc=1379176 cpu_ns=19194000
+    shape_test.go:141: MA4394 depth=0 round=2 stock=true alloc=1379176 cpu_ns=17186000
+    shape_test.go:141: MA4394 depth=0 round=2 stock=false alloc=1379176 cpu_ns=16820000
+    shape_test.go:141: MA4394 depth=0 round=3 stock=false alloc=1378912 cpu_ns=16002000
+    shape_test.go:141: MA4394 depth=0 round=3 stock=true alloc=1379184 cpu_ns=16730000
+=== RUN   TestMA4394RealTierRefold/depth1
+    shape_test.go:141: MA4394 depth=1 round=0 stock=true alloc=1492952 cpu_ns=22357000
+    shape_test.go:141: MA4394 depth=1 round=0 stock=false alloc=1477008 cpu_ns=18007000
+    shape_test.go:141: MA4394 depth=1 round=1 stock=false alloc=1468784 cpu_ns=19040000
+    shape_test.go:141: MA4394 depth=1 round=1 stock=true alloc=1485216 cpu_ns=19068000
+    shape_test.go:141: MA4394 depth=1 round=2 stock=true alloc=1468784 cpu_ns=17976000
+    shape_test.go:141: MA4394 depth=1 round=2 stock=false alloc=1477000 cpu_ns=18425000
+    shape_test.go:141: MA4394 depth=1 round=3 stock=false alloc=1477992 cpu_ns=21275000
+    shape_test.go:141: MA4394 depth=1 round=3 stock=true alloc=1461744 cpu_ns=23344000
+    shape_test.go:141: MA4394 depth=1 round=0 stock=true alloc=1492832 cpu_ns=17772000
+    shape_test.go:141: MA4394 depth=1 round=0 stock=false alloc=1460304 cpu_ns=17715000
+    shape_test.go:141: MA4394 depth=1 round=1 stock=false alloc=1485224 cpu_ns=16380000
+    shape_test.go:141: MA4394 depth=1 round=1 stock=true alloc=1468784 cpu_ns=19002000
+    shape_test.go:141: MA4394 depth=1 round=2 stock=true alloc=1477000 cpu_ns=17051000
+    shape_test.go:141: MA4394 depth=1 round=2 stock=false alloc=1468520 cpu_ns=16971000
+    shape_test.go:141: MA4394 depth=1 round=3 stock=false alloc=1468792 cpu_ns=17346000
+    shape_test.go:141: MA4394 depth=1 round=3 stock=true alloc=1468832 cpu_ns=17074000
+=== RUN   TestMA4394RealTierRefold/depth4
+    shape_test.go:141: MA4394 depth=4 round=0 stock=true alloc=1721016 cpu_ns=21510000
+    shape_test.go:141: MA4394 depth=4 round=0 stock=false alloc=1721624 cpu_ns=22477000
+    shape_test.go:141: MA4394 depth=4 round=1 stock=false alloc=1713408 cpu_ns=22765000
+    shape_test.go:141: MA4394 depth=4 round=1 stock=true alloc=1713408 cpu_ns=23239000
+    shape_test.go:141: MA4394 depth=4 round=2 stock=true alloc=1713408 cpu_ns=23578000
+    shape_test.go:141: MA4394 depth=4 round=2 stock=false alloc=1696976 cpu_ns=22163000
+    shape_test.go:141: MA4394 depth=4 round=3 stock=false alloc=1705192 cpu_ns=23499000
+    shape_test.go:141: MA4394 depth=4 round=3 stock=true alloc=1696976 cpu_ns=23187000
+    shape_test.go:141: MA4394 depth=4 round=0 stock=true alloc=1737464 cpu_ns=20560000
+    shape_test.go:141: MA4394 depth=4 round=0 stock=false alloc=1713416 cpu_ns=23274000
+    shape_test.go:141: MA4394 depth=4 round=1 stock=false alloc=1705200 cpu_ns=22768000
+    shape_test.go:141: MA4394 depth=4 round=1 stock=true alloc=1688768 cpu_ns=54510000
+    shape_test.go:141: MA4394 depth=4 round=2 stock=true alloc=1696976 cpu_ns=313913000
+    shape_test.go:141: MA4394 depth=4 round=2 stock=false alloc=1705192 cpu_ns=44939000
+    shape_test.go:141: MA4394 depth=4 round=3 stock=false alloc=1705192 cpu_ns=28056000
+    shape_test.go:141: MA4394 depth=4 round=3 stock=true alloc=1696712 cpu_ns=25272000
+--- PASS: TestMA4394RealTierRefold (3.88s)
+    --- PASS: TestMA4394RealTierRefold/depth0 (0.71s)
+    --- PASS: TestMA4394RealTierRefold/depth1 (1.40s)
+    --- PASS: TestMA4394RealTierRefold/depth4 (1.77s)
+PASS
+ok  	command-line-arguments	4.898s
