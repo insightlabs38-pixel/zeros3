@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"fmt"
 	"math/rand/v2"
 	"net/http"
@@ -28,7 +29,7 @@ func cpu4394(t *testing.T) int64 {
 	return r.Utime.Nano() + r.Stime.Nano()
 }
 func TestMA4394RealTierRefold(t *testing.T) {
-	for _, depth := range []int{0, 1, 6} {
+	for _, depth := range []int{0, 1, authHardDepth} {
 		t.Run(fmt.Sprintf("depth%d", depth), func(t *testing.T) {
 			dir := t.TempDir()
 			s, e := openStoreWith(dir, true, true, true)
@@ -45,6 +46,11 @@ func TestMA4394RealTierRefold(t *testing.T) {
 			}
 			ok4394(t, saveTierPolicy(dir, pol))
 			rs := pol.resolver()
+			creds := Credentials{AccessKeyID: "MA4394", SecretAccessKey: "local-only-signed-fixture"}
+			upload := httptest.NewServer(NewServer(s, creds, "us-east-1"))
+			defer upload.Close()
+			up := syncClientConfig{Endpoint: upload.URL, Creds: creds, Region: "us-east-1", HTTPClient: upload.Client()}
+
 			ownerMask := map[[32]byte]uint8{}
 			for family := range 8 {
 				v := make([]byte, 64<<10)
@@ -56,11 +62,11 @@ func TestMA4394RealTierRefold(t *testing.T) {
 				for d := 0; d <= depth; d++ {
 					x := slices.Clone(v)
 					x[435+d*499] ^= byte(1 + d)
-					rec := &authRecord{SHA: sha256Sum(x), Size: int64(len(x)), Gen: 1, Form: authFormPin}
+					rec := &authRecord{SHA: sha256.Sum256(x), Size: int64(len(x)), Gen: 1, Form: authFormPin}
 					raw := x
 					if d > 0 {
 						var refs []xdBaseRef
-						raw, refs, e = xdEncode([]xdSrc{{sha256Sum(v), v}}, x, 0)
+						raw, refs, e = xdEncode([]xdSrc{{sha256.Sum256(v), v}}, x, 0)
 						ok4394(t, e)
 						rec.Form, rec.Depth, rec.Bases = authFormDelta, byte(d), refs
 					}
@@ -78,12 +84,15 @@ func TestMA4394RealTierRefold(t *testing.T) {
 						use = i % len(tree)
 					}
 					body := tree[use]
-					_, e := s.PutObject(b, k, body, "application/octet-stream", nil)
+					r, data, e := up.signAndDo(t.Context(), http.MethodPut, "/"+b+"/"+k, body, map[string]string{"Content-Type": "application/octet-stream"})
 					ok4394(t, e)
+					if r.StatusCode != 200 {
+						t.Fatal(r.StatusCode, string(data))
+					}
 					entries = append(entries, entry{b, k, body})
 					req := uint8(1) << rs.resolve(scopeCurrent, b, k)
 					for j := 0; j <= use; j++ {
-						ownerMask[sha256Sum(tree[j])] |= req
+						ownerMask[sha256.Sum256(tree[j])] |= req
 					}
 				}
 			}
@@ -134,11 +143,12 @@ func TestMA4394RealTierRefold(t *testing.T) {
 				}
 			}
 			check()
+			upload.Close()
 			ok4394(t, s.Close())
 			s, e = openStoreWith(dir, true, true, true)
 			ok4394(t, e)
 			check()
-			creds := Credentials{AccessKeyID: "MA4394", SecretAccessKey: "local-only-signed-fixture"}
+
 			srv := httptest.NewServer(NewServer(s, creds, "us-east-1"))
 			defer srv.Close()
 			cfg := syncClientConfig{Endpoint: srv.URL, Creds: creds, Region: "us-east-1", HTTPClient: srv.Client()}

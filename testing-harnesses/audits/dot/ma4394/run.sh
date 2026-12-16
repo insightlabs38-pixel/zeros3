@@ -15,7 +15,7 @@ cp ma4394/check.go ma4394/src/shape_test.go
 cd ma4394/src;gofmt -w zeros3.go shape_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go shape_test.go)"
 for p in focus race;do
- args=();if [[ "$p" == race ]];then args+=(-race);fi
- run_phase "$p" "../raw/$p.log" go test "${args[@]}" -count=1 -v zeros3.go shape_test.go
+ args=();testname=TestMA4394RealTierRefold;if [[ "$p" == race ]];then args+=(-race);else testname="TestMA4394RealTierRefold/depth4";fi
+ run_phase "$p" "../raw/$p.log" go test "${args[@]}" -count=1 -run "$testname" -v zeros3.go shape_test.go
 done
 printf '0\n' >../run.exit
