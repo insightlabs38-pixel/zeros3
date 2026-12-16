@@ -900,6 +900,7 @@ func TestDF112Cold(t *testing.T) {
 			tg = append(tg, tgt{k, i})
 		}
 	}
+	shape := map[tgt]string{}
 	read := func(x tgt, off, end int64) float64 {
 		s, err := openStoreWith(dir, true, true, true)
 		mustOK(t, err)
@@ -914,6 +915,18 @@ func TestDF112Cold(t *testing.T) {
 			mustOK(t, err)
 			m, err = s.readVerifiedManifest(old[x.vi].manifestUUID, old[x.vi].manifestSHA256)
 			mustOK(t, err)
+		}
+		if _, ok := shape[x]; !ok {
+			sha, _ := decodeHexSHA256(m.ObjectSHA256)
+			if rec, err := s.authLoad(sha); err == nil && rec != nil {
+				descs := 0
+				if rec.Root != nil {
+					descs = len(rec.Root.Descs)
+				}
+				shape[x] = fmt.Sprintf("form=%d\tdepth=%d\tpieces=%d\tdescs=%d", rec.Form, rec.Depth, len(rec.Pieces), descs)
+			} else {
+				shape[x] = "form=-1\tdepth=0\tpieces=0\tdescs=0" // no authority record: CAS chunks
+			}
 		}
 		drop()
 		t0, c0 := time.Now(), f38CPU()
@@ -950,7 +963,7 @@ func TestDF112Cold(t *testing.T) {
 		w := read(x, 0, size-1)
 		slices.Sort(c4)
 		slices.Sort(c64)
-		fmt.Printf("DF112COLD\t%s\tv%d\tsize=%d\tc4k_p50=%.0f\tc64k_p50=%.0f\twhole=%.0f\n", x.key, x.vi, size, c4[len(c4)/2], c64[len(c64)/2], w)
+		fmt.Printf("DF112COLD\t%s\tv%d\tsize=%d\tc4k_p50=%.0f\tc64k_p50=%.0f\twhole=%.0f\t%s\n", x.key, x.vi, size, c4[len(c4)/2], c64[len(c64)/2], w, shape[x])
 	}
 }
 
