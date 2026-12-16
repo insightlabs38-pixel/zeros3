@@ -25,7 +25,7 @@ mixed-without-representations remain unchanged.
 The observed sink follows the source default: the representation
 builder uses ordinary ingestion for these sizes, which publishes
 direct packs without compression. The planner quotes new candidate
-components with projected compression. Routine reclaim selects
+components with projected compression. This harness's exclusive reclaim selects
 partly or wholly dead packs, leaving fully live raw output here.
 [MA4134](../ma4134/PLAN.md) tests whether the required compression
 is recoverable and counts its rewriting cost. [MA4152](../ma4152/PLAN.md)

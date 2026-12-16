@@ -14,3 +14,11 @@ This tests whether the dry price can be made physically true at bounded
 extra publication work; it does not propose enabling compression on all
 PUTs or relaxing auth validation. Consider larger models and mixed data
 only if native paired traces support the narrow mechanism.
+
+Add a separate CLI-policy control: quote and publish normally, then
+run the existing RawMinBenefit=0.25 compression screen (as exposed
+by CLI archive repack) instead of rewriting every live raw-containing
+pack. The prior test helper left RawMinBenefit at zero, so its
+ordinary reclaim is not evidence that the CLI control also misses
+these packs. Compare physical outcome and writes before recommending
+any new publish-side mechanism.
