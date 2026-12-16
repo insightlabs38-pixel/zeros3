@@ -1,0 +1,23 @@
+=== RUN   TestMA4344PublicCMakeWidths
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=0 url=false round=0 arm=0 threshold=0 rows=256 alloc=1436816 cpu_ns=20051000 wall_ns=19024325
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=0 url=false round=0 arm=1 threshold=64 rows=256 alloc=1434096 cpu_ns=15956000 wall_ns=15836806
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=0 url=false round=0 arm=2 threshold=32 rows=256 alloc=1436688 cpu_ns=17779000 wall_ns=16945579
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=1 url=false round=0 arm=0 threshold=0 rows=256 alloc=1429680 cpu_ns=15643000 wall_ns=15574961
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=1 url=false round=0 arm=1 threshold=64 rows=256 alloc=1430472 cpu_ns=18949000 wall_ns=17924205
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=1 url=false round=0 arm=2 threshold=32 rows=256 alloc=1430088 cpu_ns=20231000 wall_ns=17713306
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=2 url=false round=0 arm=0 threshold=0 rows=256 alloc=1300056 cpu_ns=14636000 wall_ns=13426749
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=2 url=false round=0 arm=1 threshold=64 rows=256 alloc=1301112 cpu_ns=15419000 wall_ns=14223401
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=2 url=false round=0 arm=2 threshold=32 rows=256 alloc=1298416 cpu_ns=12859000 wall_ns=12590327
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=0 url=true round=0 arm=0 threshold=0 rows=256 alloc=1437888 cpu_ns=18163000 wall_ns=19349306
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=0 url=true round=0 arm=1 threshold=64 rows=256 alloc=1438816 cpu_ns=15161000 wall_ns=15094094
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=0 url=true round=0 arm=2 threshold=32 rows=256 alloc=1437880 cpu_ns=17239000 wall_ns=16302613
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=1 url=true round=0 arm=0 threshold=0 rows=256 alloc=1432752 cpu_ns=16051000 wall_ns=15192484
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=1 url=true round=0 arm=1 threshold=64 rows=256 alloc=1430104 cpu_ns=20014000 wall_ns=18219742
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=1 url=true round=0 arm=2 threshold=32 rows=256 alloc=1430304 cpu_ns=17176000 wall_ns=15834492
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=2 url=true round=0 arm=0 threshold=0 rows=256 alloc=1301064 cpu_ns=16639000 wall_ns=15239303
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=2 url=true round=0 arm=1 threshold=64 rows=256 alloc=1300992 cpu_ns=13563000 wall_ns=13491296
+    zeros3_ma4344_cmake_test.go:130: MA4344 cmake scope=2 url=true round=0 arm=2 threshold=32 rows=256 alloc=1302608 cpu_ns=15248000 wall_ns=14344504
+    zeros3_ma4344_cmake_test.go:135: MA4344 exact actual CMake paths and continuations
+--- PASS: TestMA4344PublicCMakeWidths (5.40s)
+PASS
+ok  	zeros3	6.440s
