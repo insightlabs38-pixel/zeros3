@@ -6,7 +6,7 @@ def one(a,b):
     global s
     assert s.count(a)==1,(a,s.count(a))
     s=s.replace(a,b)
-s=s.replace('"sync/atomic"','"reflect"')
+s=s.replace('"sync/atomic"','"reflect"\n"sync"')
 s=s.replace('var ma4176FooterWidth atomic.Int32','').replace('defer ma4176FooterWidth.Store(0)','').replace('ma4176FooterWidth.Store(width)','')
 one('[]int32{0, -8, -32, -64}', '[]int32{0}')
 one('c, e := env.open(root.Rep)\n\t\t\t\t\t\tmustOK(t, e)','''c, e := env.open(root.Rep)
@@ -36,4 +36,19 @@ one('c, e := env.open(root.Rep)\n\t\t\t\t\t\tmustOK(t, e)','''c, e := env.open(r
           t.Fatal("unexpected head trailer accepted")
       }
     }''')
+one('regular, blocks, files := ma4118Footprint(t, d)', """
+     var readers sync.WaitGroup
+     for j:=0;j<12;j++ {
+         readers.Add(1)
+         go func(j int){
+             defer readers.Done()
+             off,n:=len(raw)-4096,4096
+             if j%2==0 {off,n=int(pageOff),int(pageLen)}
+             if got:=signed(f.File,off,n);!bytes.Equal(got,raw[off:off+n]){
+                 t.Errorf("concurrent signed range %d differed",j)
+             }
+         }(j)
+     }
+     readers.Wait()
+     regular, blocks, files := ma4118Footprint(t, d)""")
 b.write_text(s)

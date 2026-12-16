@@ -42,6 +42,10 @@ def parse(p):
     }''')
     return p
 part('func repPQParseRecipe(', 'func repPQappendUv(',parse)
+part('func (r *repPQrrd) take(', 'func (r *repPQrrd) explicit(',lambda p:one(p,
+'p := r.b[r.pos : r.pos+int(n)]',
+'end:=r.pos+int(n)\n\tp:=r.b[r.pos:end:end]'))
+
 part('func repPQComponents(', 'func repPQdeltaLengths(',lambda p:one(p,'for ci := range rec.Cols {','''return repPQcomponentsParsed(rec,get,emit)
     }
     func repPQcomponentsParsed(rec *repPQRecipe,get repPQGetter,emit func(repPQID))error{

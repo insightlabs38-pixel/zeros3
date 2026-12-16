@@ -1,0 +1,34 @@
+=== RUN   TestMA4206FlattenWithLiveSibling
+=== RUN   TestMA4206FlattenWithLiveSibling/olmo
+=== RUN   TestMA4206FlattenWithLiveSibling/olmo/prune-after/flatten-false
+    audit_history_prune_typed_test.go:230: MA4206 family=olmo schedule=prune-after flatten=false publish_delta_file_bytes=0 publish_delta_blocks=0 pre_rewrite_blocks=7712768 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=7712768 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=3778449 shared_records_before=28 shared_records_after=28 shared_payload_before=1573528 shared_payload_after=1573528 union_payload_before=4721662 union_payload_after=4721662
+=== RUN   TestMA4206FlattenWithLiveSibling/olmo/prune-after/flatten-true
+    audit_history_prune_typed_test.go:230: MA4206 family=olmo schedule=prune-after flatten=true publish_delta_file_bytes=1575065 publish_delta_blocks=1576960 pre_rewrite_blocks=7712768 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=7712768 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1779939 shared_records_before=28 shared_records_after=2 shared_payload_before=1573528 shared_payload_after=232 union_payload_before=4721662 union_payload_after=4721449
+=== NAME  TestMA4206FlattenWithLiveSibling/olmo
+    audit_history_prune_typed_test.go:234: MA4206 exact: olmo actual newest checkpoint before and after pruning
+=== RUN   TestMA4206FlattenWithLiveSibling/pythia
+=== RUN   TestMA4206FlattenWithLiveSibling/pythia/prune-after/flatten-false
+    audit_history_prune_typed_test.go:230: MA4206 family=pythia schedule=prune-after flatten=false publish_delta_file_bytes=0 publish_delta_blocks=0 pre_rewrite_blocks=7106560 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=7106560 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=3705640 shared_records_before=21 shared_records_after=21 shared_payload_before=1573528 shared_payload_after=1573528 union_payload_before=4721662 union_payload_after=4721662
+=== RUN   TestMA4206FlattenWithLiveSibling/pythia/prune-after/flatten-true
+    audit_history_prune_typed_test.go:230: MA4206 family=pythia schedule=prune-after flatten=true publish_delta_file_bytes=1575173 publish_delta_blocks=1576960 pre_rewrite_blocks=7106560 suppressed=0 three=9486336 retained_before_new=9486336 two_after_new=12648448 retained_latest=7106560 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1807401 shared_records_before=21 shared_records_after=2 shared_payload_before=1573528 shared_payload_after=232 union_payload_before=4721662 union_payload_after=4721449
+=== NAME  TestMA4206FlattenWithLiveSibling/pythia
+    audit_history_prune_typed_test.go:234: MA4206 exact: pythia actual newest checkpoint before and after pruning
+=== RUN   TestMA4206FlattenWithLiveSibling/smol
+=== RUN   TestMA4206FlattenWithLiveSibling/smol/prune-after/flatten-false
+    audit_history_prune_typed_test.go:230: MA4206 family=smol schedule=prune-after flatten=false publish_delta_file_bytes=0 publish_delta_blocks=0 pre_rewrite_blocks=7483392 suppressed=0 three=9474048 retained_before_new=9474048 two_after_new=12636160 retained_latest=7483392 old_tensors=3 old_depth=2 now_tensors=3 now_depth=2 source_bytes=2699219 shared_records_before=32 shared_records_after=32 shared_payload_before=1571228 shared_payload_after=1571228 union_payload_before=4714754 union_payload_after=4714754
+=== RUN   TestMA4206FlattenWithLiveSibling/smol/prune-after/flatten-true
+    audit_history_prune_typed_test.go:230: MA4206 family=smol schedule=prune-after flatten=true publish_delta_file_bytes=1572793 publish_delta_blocks=1576960 pre_rewrite_blocks=7483392 suppressed=0 three=9474048 retained_before_new=9474048 two_after_new=12636160 retained_latest=7483392 old_tensors=3 old_depth=2 now_tensors=3 now_depth=1 source_bytes=1365563 shared_records_before=32 shared_records_after=2 shared_payload_before=1571228 shared_payload_after=236 union_payload_before=4714754 union_payload_after=4714541
+=== NAME  TestMA4206FlattenWithLiveSibling/smol
+    audit_history_prune_typed_test.go:234: MA4206 exact: smol actual newest checkpoint before and after pruning
+--- PASS: TestMA4206FlattenWithLiveSibling (26.84s)
+    --- PASS: TestMA4206FlattenWithLiveSibling/olmo (7.98s)
+        --- PASS: TestMA4206FlattenWithLiveSibling/olmo/prune-after/flatten-false (4.18s)
+        --- PASS: TestMA4206FlattenWithLiveSibling/olmo/prune-after/flatten-true (3.65s)
+    --- PASS: TestMA4206FlattenWithLiveSibling/pythia (10.04s)
+        --- PASS: TestMA4206FlattenWithLiveSibling/pythia/prune-after/flatten-false (5.30s)
+        --- PASS: TestMA4206FlattenWithLiveSibling/pythia/prune-after/flatten-true (4.65s)
+    --- PASS: TestMA4206FlattenWithLiveSibling/smol (8.81s)
+        --- PASS: TestMA4206FlattenWithLiveSibling/smol/prune-after/flatten-false (4.58s)
+        --- PASS: TestMA4206FlattenWithLiveSibling/smol/prune-after/flatten-true (4.10s)
+PASS
+ok  	zeros3	27.871s
