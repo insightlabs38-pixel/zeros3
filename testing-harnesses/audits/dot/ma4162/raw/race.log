@@ -1,0 +1,34 @@
+=== RUN   TestMA4162ParquetMetadataState
+=== RUN   TestMA4162ParquetMetadataState/duckdb-wide-384.parquet
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-384.parquet cols=384 scope=footer arm=0 round=0 n=1 bytes=499760 calls=40 ns=812285
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-384.parquet cols=384 scope=footer arm=1 round=0 n=1 bytes=471152 calls=41 ns=801879
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-384.parquet cols=384 scope=footer arm=2 round=0 n=1 bytes=499664 calls=41 ns=785375
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-384.parquet cols=384 scope=footer arm=3 round=0 n=1 bytes=470992 calls=40 ns=756091
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-384.parquet cols=384 scope=page arm=0 round=0 n=1 bytes=529216 calls=289 ns=1785664
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-384.parquet cols=384 scope=page arm=1 round=0 n=1 bytes=529280 calls=291 ns=1744712
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-384.parquet cols=384 scope=page arm=2 round=0 n=1 bytes=529280 calls=291 ns=2451398
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-384.parquet cols=384 scope=page arm=3 round=0 n=1 bytes=529280 calls=291 ns=2481504
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-384.parquet cols=384 scope=whole arm=0 round=0 n=1 bytes=50111008 calls=162155 ns=1008934065
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-384.parquet cols=384 scope=whole arm=1 round=0 n=1 bytes=50111072 calls=162157 ns=607003714
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-384.parquet cols=384 scope=whole arm=2 round=0 n=1 bytes=50111072 calls=162157 ns=496568020
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-384.parquet cols=384 scope=whole arm=3 round=0 n=1 bytes=50111184 calls=162158 ns=473759668
+    audit_history_prune_typed_test.go:139: MA4162 exact: native wide writer footer, typed page and whole bytes
+=== RUN   TestMA4162ParquetMetadataState/duckdb-wide-768.parquet
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-768.parquet cols=768 scope=footer arm=0 round=0 n=1 bytes=684200 calls=47 ns=1805384
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-768.parquet cols=768 scope=footer arm=1 round=0 n=1 bytes=626920 calls=48 ns=1592763
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-768.parquet cols=768 scope=footer arm=2 round=0 n=1 bytes=684104 calls=48 ns=1151097
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-768.parquet cols=768 scope=footer arm=3 round=0 n=1 bytes=626760 calls=47 ns=1044216
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-768.parquet cols=768 scope=page arm=0 round=0 n=1 bytes=625384 calls=85 ns=1168113
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-768.parquet cols=768 scope=page arm=1 round=0 n=1 bytes=625448 calls=87 ns=1163776
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-768.parquet cols=768 scope=page arm=2 round=0 n=1 bytes=625448 calls=87 ns=1511932
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-768.parquet cols=768 scope=page arm=3 round=0 n=1 bytes=625448 calls=87 ns=2240361
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-768.parquet cols=768 scope=whole arm=0 round=0 n=1 bytes=9275608 calls=45314 ns=86959173
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-768.parquet cols=768 scope=whole arm=1 round=0 n=1 bytes=9275672 calls=45316 ns=93522107
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-768.parquet cols=768 scope=whole arm=2 round=0 n=1 bytes=9275672 calls=45316 ns=93130491
+    audit_history_prune_typed_test.go:133: MA4162 alloc fixture=duckdb-wide-768.parquet cols=768 scope=whole arm=3 round=0 n=1 bytes=9275672 calls=45316 ns=102594411
+    audit_history_prune_typed_test.go:139: MA4162 exact: native wide writer footer, typed page and whole bytes
+--- PASS: TestMA4162ParquetMetadataState (6.99s)
+    --- PASS: TestMA4162ParquetMetadataState/duckdb-wide-384.parquet (5.64s)
+    --- PASS: TestMA4162ParquetMetadataState/duckdb-wide-768.parquet (1.35s)
+PASS
+ok  	zeros3	8.020s
