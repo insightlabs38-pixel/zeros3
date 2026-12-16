@@ -1,0 +1,13 @@
+=== RUN   TestMA4092Wire
+    audit_history_prune_typed_test.go:38: MA4092 exact: 307200-byte JSON and relocation frame proof
+    audit_history_prune_typed_test.go:38: MA4092 exact: 2097152-byte JSON and relocation frame proof
+--- PASS: TestMA4092Wire (56.62s)
+=== RUN   TestMA4092SignedResidual
+    audit_history_prune_typed_test.go:74: MA4092 exact: durable residual envelope and all signed ranges
+--- PASS: TestMA4092SignedResidual (9.89s)
+=== RUN   TestDF25ResidualRoundTrip
+    zeros3_df25_test.go:260: 307200: exact 72680 -> residual 35033 bytes
+    zeros3_df25_test.go:260: 2097152: exact 568103 -> residual 227953 bytes
+--- PASS: TestDF25ResidualRoundTrip (5.35s)
+PASS
+ok  	zeros3	72.905s
