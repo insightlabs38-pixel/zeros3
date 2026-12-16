@@ -1,0 +1,11 @@
+=== RUN   TestMA4406CleanRemoteCleaning
+    shape_test.go:115: MA4406 clean before-prune packs=20 bundles=5 stock_stat_checks=20 chosen=0
+    shape_test.go:115: MA4406 clean pruned-mixed-age packs=20 bundles=5 stock_stat_checks=20 chosen=1
+    shape_test.go:115: MA4406 clean pruned-old packs=20 bundles=5 stock_stat_checks=20 chosen=5
+    shape_test.go:206: MA4406 clean age crossover live=3674802 size=4479083
+    shape_test.go:212: MA4406 exact signed remote reads after reopen
+--- PASS: TestMA4406CleanRemoteCleaning (2.87s)
+=== RUN   TestMA4396AgeBounds
+--- PASS: TestMA4396AgeBounds (0.18s)
+PASS
+ok  	command-line-arguments	4.078s

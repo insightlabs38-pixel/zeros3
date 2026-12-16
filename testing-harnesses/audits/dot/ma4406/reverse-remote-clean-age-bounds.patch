@@ -1,0 +1,132 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117,36 +117,36 @@
+ //    43287    Pack reclamation and repacking (`zeros3 repack`)
+ //    45432    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+ //    45892    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50073    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    50585    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51098    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    52331    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    56758    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    59281    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    60250    Delta sync client, credentials, and parallel transfer
+-//    63894    Bulk logical-chunk transport (v2)
+-//    64808    Recursive directory sync
+-//    65738    Remote replication (`zeros3 replicate`)
+-//    67108    Peer-assisted corruption repair (`zeros3 repair`)
+-//    67810    Namespace (prefix/bucket) replication
+-//    70386    Copy-on-write namespace fork (`zeros3 fork`)
+-//    70594    Snapshots and restore
+-//    72867    Structural diff and inspect (introspection)
+-//    75518    Portable snapshot bundles (`zeros3 bundle`)
+-//    77340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    78220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    97789    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110180    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118080    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119166    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   120522    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   121754    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   123206    Verified decoded-window cache (B9)
+-//   125492    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   126848    Windowed and estimated similarity deltas (extracted dcore)
+-//   129107    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   137234    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   143506    CLI dispatch, HTTP server/startup, and main
++//    50064    Optimization scheduling: dirty families, bounded slices (DF27)
++//    50576    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51089    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    52322    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    56749    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    59272    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    60241    Delta sync client, credentials, and parallel transfer
++//    63885    Bulk logical-chunk transport (v2)
++//    64799    Recursive directory sync
++//    65729    Remote replication (`zeros3 replicate`)
++//    67099    Peer-assisted corruption repair (`zeros3 repair`)
++//    67801    Namespace (prefix/bucket) replication
++//    70377    Copy-on-write namespace fork (`zeros3 fork`)
++//    70585    Snapshots and restore
++//    72858    Structural diff and inspect (introspection)
++//    75509    Portable snapshot bundles (`zeros3 bundle`)
++//    77331    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    78211    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    97780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110171    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   120513    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   121745    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123197    Verified decoded-window cache (B9)
++//   125483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   126839    Windowed and estimated similarity deltas (extracted dcore)
++//   129098    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   137225    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   143497    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -49902,6 +49902,7 @@
+ 	}
+ 	type object struct {
+ 		size, live int64
++		age        time.Duration
+ 		members    []int32
+ 	}
+ 	objs := map[string]*object{}
+@@ -49913,11 +49914,18 @@
+ 		}
+ 		o := objs[b.side.Key]
+ 		if o == nil {
+-			o = &object{size: b.side.ObjectSize}
++			o = &object{size: b.side.ObjectSize, age: -1}
+ 			objs[b.side.Key] = o
+ 		}
+ 		o.live += b.side.Size // until its usage says otherwise
+ 		o.members = append(o.members, int32(i))
++		age := time.Duration(0) // the stub's time is its offload's; unknown is 0
++		if fi, err := os.Stat(p.path); err == nil {
++			age = max(now.Sub(fi.ModTime()), 0)
++		}
++		if o.age < 0 || age < o.age {
++			o.age = age
++		}
+ 	}
+ 	if len(objs) == 0 {
+ 		return nil
+@@ -49929,24 +49937,7 @@
+ 	}
+ 	out := map[int32]bool{}
+ 	for _, o := range objs {
+-		// The cheapest rewrite opportunity is at saturating age. A
+-		// decision true even at zero, or false even at saturation,
+-		// needs no stub timestamps.
+-		cl := c.clean(o.size, o.live, 0)
+-		if !cl && c.clean(o.size, o.live, time.Duration(1<<63-1)) {
+-			age := time.Duration(1<<63 - 1)
+-			for _, m := range o.members {
+-				a := time.Duration(0)
+-				if fi, err := os.Stat(st.packs[m].path); err == nil {
+-					a = max(now.Sub(fi.ModTime()), 0)
+-				}
+-				age = min(age, a)
+-				if !c.clean(o.size, o.live, age) {
+-					break
+-				}
+-			}
+-			cl = c.clean(o.size, o.live, age)
+-		}
++		cl := c.clean(o.size, o.live, o.age)
+ 		if cl {
+ 			rep.RemoteCleanObjects++
+ 		}
+@@ -116364,7 +116355,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "4299d11b6e0be0c976a58f0760f3827ed0d63ccab99b76eec8fe79408031cdf2"
++const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
+ 
+ // END rgProducerSource
+ 
