@@ -651,6 +651,24 @@ func TestDF113Opts(t *testing.T) {
 	fmt.Printf("DF113ALL\trep\tbytes=%d\tmeta=%d\n", er.bytes, er.meta)
 	es, _ := g.solve(pol.Algorithm, pol.ReadWeight)
 	fmt.Printf("DF113ALL\tsolved\tbytes=%d\tmeta=%d\tsel=%v\n", es.bytes, es.meta, es.sel)
+	for _, x := range []struct {
+		n string
+		e *rgEval
+	}{{"cdc", ec}, {"rep", er}, {"solved", es}} {
+		j := x.e.objective()
+		fmt.Printf("DF113OBJ\t%s\tj=%.0f\tbytes=%d\twrites=%d\tread=%.0f\twhole=%.0f\n", x.n, j, x.e.bytes, x.e.writes, x.e.readSum(), x.e.wsum)
+	}
+	for v := range g.nodes { // single moves from the solved selection
+		for o := range int32(len(g.nodes[v].opts)) {
+			if o == es.sel[v] {
+				continue
+			}
+			old := es.sel[v]
+			es.set(int32(v), o)
+			fmt.Printf("DF113MOVE\tnode=%d\topt=%d\tallowed=%v\tfeasible=%v\tj=%.0f\tbytes=%d\n", v, o, es.allowed(int32(v), o), es.feasible(int32(v)), es.objective(), es.bytes)
+			es.set(int32(v), old)
+		}
+	}
 }
 
 // TestDF113ForceRep (DF113_MANIFEST) admits every structural candidate with the group migrator (MinSaving -100:
@@ -663,6 +681,9 @@ func TestDF113ForceRep(t *testing.T) {
 	}
 	hist := f34LoadHist(t, mf)
 	dir := t.TempDir()
+	if d := os.Getenv("DF113_KEEP"); d != "" { // keep the forced store for TestDF113Read
+		dir = d
+	}
 	s, err := openStoreWith(dir, true, true, true)
 	mustOK(t, err)
 	mustOK(t, s.CreateBucket("b"))

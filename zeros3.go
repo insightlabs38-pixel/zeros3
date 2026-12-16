@@ -137,16 +137,16 @@ import (
 //    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    96727    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   108987    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   116643    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   117729    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   119041    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   120273    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   121725    Verified decoded-window cache (B9)
-//   124011    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   125303    Windowed and estimated similarity deltas (extracted dcore)
-//   127562    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   135689    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   141961    CLI dispatch, HTTP server/startup, and main
+//   116648    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   117734    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   119053    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   120285    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   121737    Verified decoded-window cache (B9)
+//   124023    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   125315    Windowed and estimated similarity deltas (extracted dcore)
+//   127574    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   135701    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   141973    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -109183,6 +109183,7 @@ type rgOpt struct {
 	id          [32]byte   // DF24: identity of the option's immutable part (zero: unknown)
 	prog        []rgProgOp // DF53: the trial's program (no literal bytes), so apply need not re-match; nil: match
 	zn7         bool       // DF110: a ZN7 container predicted from its bases (apply runs the numeric encoder)
+	pq          bool       // DF113: a Parquet representation (kind 10): a sparse read re-encodes its pages
 }
 
 // rgProgOp is one operation of a delta option's retained program: a copy of n bytes from base slot base at off,
@@ -110267,6 +110268,9 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t *rgTouch, depth int) {
 	}
 	if o.replay != rgReplayNone {
 		t.replay += g.replayUS(o, a, b, t.whole)
+	} else if o.pq && !t.whole {
+		c := rgReplayCost[rgReplayParquet]
+		t.replay += c.Fixed + c.Byte*float64(b-a)
 	}
 	if o.canon && len(o.bases) == 1 {
 		g.canonTouch(e, v, o, a, b, t, depth)
@@ -110816,6 +110820,7 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 				return o, g.layoutCompiled(o, r.Root.Rep, frames)
 			}
 			o.structured = k == repKindParquet || k == repKindSST
+			o.pq = k == repKindParquet
 			o.replay, o.plain = rgReplayOf(k), plain
 			if k == repKindSplice {
 				o.splice = true
@@ -112848,7 +112853,7 @@ func (g *rgGraph) repOpts(ctx context.Context, m *authMigrator, eligible []int32
 		v := g.idx[m.order[i].sha]
 		nd := g.nodes[v]
 		o := &rgOpt{kind: rgRep, label: "rep-" + repKindName(rc.kind), rep: rc,
-			structured: rc.kind == repKindParquet || rc.kind == repKindSST}
+			structured: rc.kind == repKindParquet || rc.kind == repKindSST, pq: rc.kind == repKindParquet}
 		if rc.kind == repKindGzip { // B8: the read model prices the replay (zstd groups with gzip)
 			ra := g.s.newManifestReaderAt(nd.obj.man)
 			o.replay = rgReplayOf(canonKind(ra, nd.size))
@@ -114953,8 +114958,8 @@ var rgProducerSums = map[byte]string{
 	'N': "",
 	'O': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
 	'P': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
-	'R': "ccd1034884875d6c7542cecedc1804158dd9cd0a5bb9833472e85686322997bd",
-	'S': "b2168ee4e21c9061b9e6d51c0ef78d1779ef45259e3e042ce2e20085aadcdfdc",
+	'R': "9ec642a122bb294e201cc250f2c9c9a4c8aa3d9b8a63259031327a4fcecd1682",
+	'S': "aff7ecb75315dfc1f955401e50fab30977bf324f75bd0123f68ef0f304db7dc5",
 	'Z': "",
 }
 
@@ -114964,7 +114969,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "43ae1e0900acd7ced42a296efd3895e1e7fe6280bab901b5e548c0f7a8a4c500"
+const rgProducerSource = "9510e85b729dbb1b1e5332215af235d7d74bfd6490707ba081efe9d957413fb2"
 
 // END rgProducerSource
 
@@ -117817,7 +117822,14 @@ var rgReplayCost = [...]struct {
 	// DF110 ZN7 (pythia-14m fp16 steps, 4 vCPU, raw/zn7-reads): a ranged read decodes its windows (4 KiB 2.0 ms,
 	// 64 KiB 2.7 ms, 1 MiB 24 ms CPU), a whole read 12.5 ns/B CPU including the base and container fetches.
 	{1500, 0.02, 0.006, 0},
-	{0, 0, rgManagedDecodeUS, 0}} // DF111 managed stream
+	{0, 0, rgManagedDecodeUS, 0}, // DF111 managed stream
+	// DF113 Parquet (kind 10, fragment directories; 4 vCPU, raw/read-refit): a sparse read decodes the touched
+	// pages, rebuilds the dictionary prefix and re-encodes its Snappy fragments: 1.7-1.8 ms CPU at 4 KiB and
+	// 2.5-4.3 ms at 64 KiB over a CDC read of the same version. Whole reads: the per-record term already prices them.
+	{1650, 0.026, 0, 0}}
+
+// rgReplayParquet prices a Parquet representation's sparse page decode (DF113; o.pq, never an o.replay).
+const rgReplayParquet = rgReplayManaged + 1
 
 // rgManagedDecodeUS is the measured decode of a managed stream per output byte (DF111: 0.05-0.14 µs on genuine
 // DEX and CLR files); every read of it, sparse or whole, decodes the whole file (rfix carries the sparse case).

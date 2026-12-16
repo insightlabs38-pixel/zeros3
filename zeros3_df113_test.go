@@ -241,3 +241,21 @@ func TestDF113FragmentStore(t *testing.T) {
 		t.Fatal("pqfrag is not negotiated")
 	}
 }
+
+// TestDF113ReadPrice: a Parquet representation is priced as a page decode, never as a codec replay (whose
+// canonical path would map its reads onto a base stream).
+func TestDF113ReadPrice(t *testing.T) {
+	if rgReplayOf(repKindParquet) != rgReplayNone {
+		t.Fatal("Parquet must not be a replay kind")
+	}
+	if int(rgReplayParquet) != len(rgReplayCost)-1 || rgReplayCost[rgReplayParquet].Fixed <= 0 || rgReplayCost[rgReplayParquet].Whole != 0 {
+		t.Fatalf("Parquet price row %+v", rgReplayCost[rgReplayParquet])
+	}
+	o := &rgOpt{kind: rgRep, pq: true, structured: true}
+	g := &rgGraph{nodes: []*rgNode{{size: 1 << 20, opts: []*rgOpt{o}}}}
+	t1 := newRGTouch()
+	g.touch(&rgEval{g: g, sel: []int32{0}}, 0, 0, 4096, t1, 0)
+	if want := rgReplayCost[rgReplayParquet].Fixed + 4096*rgReplayCost[rgReplayParquet].Byte; t1.replay != want {
+		t.Fatalf("sparse price %.1f, want %.1f", t1.replay, want)
+	}
+}
