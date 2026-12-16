@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136,17 +136,17 @@
+ //    76340    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    77220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //    96727    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   108986    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   116642    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   117728    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   119040    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   120272    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   121724    Verified decoded-window cache (B9)
+-//   124010    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   125302    Windowed and estimated similarity deltas (extracted dcore)
+-//   127561    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135688    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141960    CLI dispatch, HTTP server/startup, and main
++//   108984    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   116640    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   117726    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   119038    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   120270    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   121722    Verified decoded-window cache (B9)
++//   124008    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   125300    Windowed and estimated similarity deltas (extracted dcore)
++//   127559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   135686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141958    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -97583,12 +97583,10 @@
+ 				mode, best, bestOps = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z, rops
+ 			}
+ 		}
+-		if demote {
+-			if ops := xdDemote(f.ops, tgt, f.tpos); ops != nil {
+-				if p, pops := xdResidProgram(ops, at, size); p != nil {
+-					if z := xdDeflate(p, 6); len(z) < len(best) {
+-						mode, best, bestOps = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z, pops
+-					}
++		if ops := xdDemote(f.ops, tgt, f.tpos); demote && ops != nil {
++			if p, pops := xdResidProgram(ops, at, size); p != nil {
++				if z := xdDeflate(p, 6); len(z) < len(best) {
++					mode, best, bestOps = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z, pops
+ 				}
+ 			}
+ 		}
+@@ -114950,8 +114948,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "82c2750ca89702191adb1be52207f48ac187daea0e73f1ab0423655fe9aae7c2",
+-	'P': "82c2750ca89702191adb1be52207f48ac187daea0e73f1ab0423655fe9aae7c2",
++	'O': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
++	'P': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
+ 	'R': "ccd1034884875d6c7542cecedc1804158dd9cd0a5bb9833472e85686322997bd",
+ 	'S': "b2168ee4e21c9061b9e6d51c0ef78d1779ef45259e3e042ce2e20085aadcdfdc",
+ 	'Z': "",
+@@ -114963,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "77cb5e7e6339260e04fb622cdde0626e5a3cc8b3fa6cd8c56392586a917e2e8c"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 

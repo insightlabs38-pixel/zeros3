@@ -1,0 +1,19 @@
+=== RUN   TestMA4124Wire
+    audit_history_prune_typed_test.go:39: MA4124 exact: 307200-byte JSON and relocation frame proof
+    audit_history_prune_typed_test.go:39: MA4124 exact: 2097152-byte JSON and relocation frame proof
+--- PASS: TestMA4124Wire (91.57s)
+=== RUN   TestMA4124SignedResidual
+    audit_history_prune_typed_test.go:76: MA4124 exact: durable residual envelope and all signed ranges
+--- PASS: TestMA4124SignedResidual (9.00s)
+=== RUN   TestMA4124DisabledTrial
+    audit_history_prune_typed_test.go:107: MA4124 isolated round=0 stock=25023904 candidate=16956384
+    audit_history_prune_typed_test.go:107: MA4124 isolated round=1 stock=26099744 candidate=22335848
+    audit_history_prune_typed_test.go:107: MA4124 isolated round=2 stock=21796120 candidate=16956384
+    audit_history_prune_typed_test.go:107: MA4124 isolated round=3 stock=23947800 candidate=15880544
+--- PASS: TestMA4124DisabledTrial (1.10s)
+=== RUN   TestDF25ResidualRoundTrip
+    zeros3_df25_test.go:260: 307200: exact 72680 -> residual 35033 bytes
+    zeros3_df25_test.go:260: 2097152: exact 568103 -> residual 227953 bytes
+--- PASS: TestDF25ResidualRoundTrip (5.09s)
+PASS
+ok  	zeros3	107.813s

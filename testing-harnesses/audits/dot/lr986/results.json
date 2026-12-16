@@ -1,0 +1,314 @@
+[
+  {
+    "page": 4096,
+    "workload": "hot",
+    "raw": 585072,
+    "frames": 142,
+    "pages": 3,
+    "frame_content_sha256": "b5daa3cb364721e1441f802e47ad17202d91095853d6a70b2e0f46541fe9b245",
+    "commits": 112,
+    "wal_sha256": "3529f3c59144c26a173a48d86aec9eccb2087701a45610ceb76ee6b190366da2",
+    "query_sha256": "2a25010e4b7dc9e843fa10d539cad381b5c9d9c81f4a797cd0b940f43f8a2299",
+    "whole_deflate": 195032,
+    "choices": [
+      {
+        "cap": 0,
+        "wire": 584976,
+        "highest_depth": 0,
+        "deltas": 0,
+        "source_64_isolated_frames": 263639,
+        "latest_per_page_batch": 12363
+      },
+      {
+        "cap": 1,
+        "wire": 495207,
+        "highest_depth": 1,
+        "deltas": 127,
+        "source_64_isolated_frames": 465478,
+        "latest_per_page_batch": 23209
+      },
+      {
+        "cap": 2,
+        "wire": 370039,
+        "highest_depth": 2,
+        "deltas": 127,
+        "source_64_isolated_frames": 501264,
+        "latest_per_page_batch": 25057
+      }
+    ],
+    "sqlite_version": "3.55.0"
+  },
+  {
+    "page": 4096,
+    "workload": "scattered",
+    "raw": 2146552,
+    "frames": 521,
+    "pages": 32,
+    "frame_content_sha256": "b7eda677e6fc8e0c522a32de914a1a793d562d799e939226de9acd7acbafa528",
+    "commits": 112,
+    "wal_sha256": "d73ec18def6814fc09a3fff5977df8d9640ae8262452961bf6e13ce8e62a5ce1",
+    "query_sha256": "c9a7953d771f0d9fe8443ff0ad535393d1d4e288c62ef6196d1f36d7aeb45519",
+    "whole_deflate": 1823463,
+    "choices": [
+      {
+        "cap": 0,
+        "wire": 2146843,
+        "highest_depth": 0,
+        "deltas": 0,
+        "source_64_isolated_frames": 263728,
+        "latest_per_page_batch": 131904
+      },
+      {
+        "cap": 1,
+        "wire": 1663623,
+        "highest_depth": 1,
+        "deltas": 449,
+        "source_64_isolated_frames": 428884,
+        "latest_per_page_batch": 222406
+      },
+      {
+        "cap": 2,
+        "wire": 1336240,
+        "highest_depth": 2,
+        "deltas": 450,
+        "source_64_isolated_frames": 460412,
+        "latest_per_page_batch": 231661
+      }
+    ],
+    "sqlite_version": "3.55.0"
+  },
+  {
+    "page": 4096,
+    "workload": "append",
+    "raw": 922912,
+    "frames": 224,
+    "pages": 58,
+    "frame_content_sha256": "a5656f9665506e89996e3a86a5334a9e3de974ae4cc884835fb3b9a525701a69",
+    "commits": 112,
+    "wal_sha256": "64d6115b1a3deb27260bb7c8092f2abb1cb7eba1998968c359c4a65987b5e460",
+    "query_sha256": "b097703d8817aa70f7f325383a5fccb29be8c8db682eb7679255d496d254347c",
+    "whole_deflate": 239977,
+    "choices": [
+      {
+        "cap": 0,
+        "wire": 586142,
+        "highest_depth": 0,
+        "deltas": 0,
+        "source_64_isolated_frames": 153648,
+        "latest_per_page_batch": 234563
+      },
+      {
+        "cap": 1,
+        "wire": 263475,
+        "highest_depth": 1,
+        "deltas": 166,
+        "source_64_isolated_frames": 163528,
+        "latest_per_page_batch": 243337
+      },
+      {
+        "cap": 2,
+        "wire": 257242,
+        "highest_depth": 2,
+        "deltas": 166,
+        "source_64_isolated_frames": 164918,
+        "latest_per_page_batch": 243337
+      }
+    ],
+    "sqlite_version": "3.55.0"
+  },
+  {
+    "page": 4096,
+    "workload": "recycle",
+    "raw": 1042392,
+    "frames": 253,
+    "pages": 42,
+    "frame_content_sha256": "926baaf68e8fe3e052fb2772b0f9556da252ed0f0e246a066bb114fd8d4c3087",
+    "commits": 112,
+    "wal_sha256": "51f252b9f7a023933e0f9771019eb0c2d67005d2612436d79597072af328771a",
+    "query_sha256": "acad9d5625e7e2ecfdb67c4c38f2a30321bf263a9c007f773a4e5431c4439a99",
+    "whole_deflate": 496376,
+    "choices": [
+      {
+        "cap": 0,
+        "wire": 951323,
+        "highest_depth": 0,
+        "deltas": 0,
+        "source_64_isolated_frames": 243209,
+        "latest_per_page_batch": 163932
+      },
+      {
+        "cap": 1,
+        "wire": 638151,
+        "highest_depth": 1,
+        "deltas": 175,
+        "source_64_isolated_frames": 337933,
+        "latest_per_page_batch": 247129
+      },
+      {
+        "cap": 2,
+        "wire": 554904,
+        "highest_depth": 2,
+        "deltas": 177,
+        "source_64_isolated_frames": 338310,
+        "latest_per_page_batch": 253220
+      }
+    ],
+    "sqlite_version": "3.55.0"
+  },
+  {
+    "page": 16384,
+    "workload": "hot",
+    "raw": 1837728,
+    "frames": 112,
+    "pages": 1,
+    "frame_content_sha256": "7f8c07ab5ba96fa571e6d835ba1925b2e7494fe68e6d10795db45d1a4c597a99",
+    "commits": 112,
+    "wal_sha256": "75d3bd9936b163627abaab4277c22cabd26a45e04001d95184fb4a4ab3530b9e",
+    "query_sha256": "2a25010e4b7dc9e843fa10d539cad381b5c9d9c81f4a797cd0b940f43f8a2299",
+    "whole_deflate": 183053,
+    "choices": [
+      {
+        "cap": 0,
+        "wire": 1810824,
+        "highest_depth": 0,
+        "deltas": 0,
+        "source_64_isolated_frames": 1034810,
+        "latest_per_page_batch": 16169
+      },
+      {
+        "cap": 1,
+        "wire": 1208265,
+        "highest_depth": 1,
+        "deltas": 109,
+        "source_64_isolated_frames": 1675171,
+        "latest_per_page_batch": 26846
+      },
+      {
+        "cap": 2,
+        "wire": 899900,
+        "highest_depth": 2,
+        "deltas": 109,
+        "source_64_isolated_frames": 1822827,
+        "latest_per_page_batch": 26846
+      }
+    ],
+    "sqlite_version": "3.55.0"
+  },
+  {
+    "page": 16384,
+    "workload": "scattered",
+    "raw": 7137512,
+    "frames": 435,
+    "pages": 8,
+    "frame_content_sha256": "9a69cd7bd668686994bd5746c45120324426ae9da662f4fed7310335fcdbaf8c",
+    "commits": 112,
+    "wal_sha256": "661ab4a246bb72f0bd1aaeae9d9fe845433174172276c4623082328deefed9af",
+    "query_sha256": "c9a7953d771f0d9fe8443ff0ad535393d1d4e288c62ef6196d1f36d7aeb45519",
+    "whole_deflate": 7027606,
+    "choices": [
+      {
+        "cap": 0,
+        "wire": 7035794,
+        "highest_depth": 0,
+        "deltas": 0,
+        "source_64_isolated_frames": 1035131,
+        "latest_per_page_batch": 129505
+      },
+      {
+        "cap": 1,
+        "wire": 6361046,
+        "highest_depth": 1,
+        "deltas": 418,
+        "source_64_isolated_frames": 1934462,
+        "latest_per_page_batch": 251575
+      },
+      {
+        "cap": 2,
+        "wire": 4895436,
+        "highest_depth": 2,
+        "deltas": 418,
+        "source_64_isolated_frames": 2154930,
+        "latest_per_page_batch": 267610
+      }
+    ],
+    "sqlite_version": "3.55.0"
+  },
+  {
+    "page": 16384,
+    "workload": "append",
+    "raw": 2297152,
+    "frames": 140,
+    "pages": 16,
+    "frame_content_sha256": "fcffd2406157eb5991847b241db9767ec43a34f797c7b0e95d3e7d1302d3ef4a",
+    "commits": 112,
+    "wal_sha256": "796fe343e8a9483cac4519036cf321f787c016112b32eb00b1b559df76248fdd",
+    "query_sha256": "b097703d8817aa70f7f325383a5fccb29be8c8db682eb7679255d496d254347c",
+    "whole_deflate": 469838,
+    "choices": [
+      {
+        "cap": 0,
+        "wire": 1255731,
+        "highest_depth": 0,
+        "deltas": 0,
+        "source_64_isolated_frames": 571009,
+        "latest_per_page_batch": 242549
+      },
+      {
+        "cap": 1,
+        "wire": 851953,
+        "highest_depth": 1,
+        "deltas": 124,
+        "source_64_isolated_frames": 580963,
+        "latest_per_page_batch": 245475
+      },
+      {
+        "cap": 2,
+        "wire": 599374,
+        "highest_depth": 2,
+        "deltas": 124,
+        "source_64_isolated_frames": 586188,
+        "latest_per_page_batch": 245475
+      }
+    ],
+    "sqlite_version": "3.55.0"
+  },
+  {
+    "page": 16384,
+    "workload": "recycle",
+    "raw": 2198704,
+    "frames": 134,
+    "pages": 12,
+    "frame_content_sha256": "f4406b5c6a9f7bff98892f431d36be977b002a44260d7c622ac8e3665f50d9a4",
+    "commits": 112,
+    "wal_sha256": "24d4bcee777158f47fa60b4b2921f8b72fb84ca4a5df2b2d02933a6a70e51acb",
+    "query_sha256": "acad9d5625e7e2ecfdb67c4c38f2a30321bf263a9c007f773a4e5431c4439a99",
+    "whole_deflate": 744782,
+    "choices": [
+      {
+        "cap": 0,
+        "wire": 2036340,
+        "highest_depth": 0,
+        "deltas": 0,
+        "source_64_isolated_frames": 987245,
+        "latest_per_page_batch": 171439
+      },
+      {
+        "cap": 1,
+        "wire": 1363287,
+        "highest_depth": 1,
+        "deltas": 118,
+        "source_64_isolated_frames": 1476718,
+        "latest_per_page_batch": 271529
+      },
+      {
+        "cap": 2,
+        "wire": 913149,
+        "highest_depth": 2,
+        "deltas": 118,
+        "source_64_isolated_frames": 1499527,
+        "latest_per_page_batch": 278880
+      }
+    ],
+    "sqlite_version": "3.55.0"
+  }
+]

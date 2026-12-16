@@ -1,0 +1,290 @@
+[
+  {
+    "page": 4096,
+    "workload": "hot",
+    "wal_bytes": 585072,
+    "frames": 142,
+    "query_sha256": "2a25010e4b7dc9e843fa10d539cad381b5c9d9c81f4a797cd0b940f43f8a2299",
+    "arms": [
+      {
+        "mode": "chronological",
+        "logical": 228274,
+        "ext4_blocks": 229376,
+        "groups": 10,
+        "control_and_directory": 424,
+        "isolated_64_bytes": 1470306,
+        "latest_batch_bytes": 41356
+      },
+      {
+        "mode": "page-major",
+        "logical": 191731,
+        "ext4_blocks": 192512,
+        "groups": 10,
+        "control_and_directory": 424,
+        "isolated_64_bytes": 1237724,
+        "latest_batch_bytes": 56534
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "logical": 201384,
+        "ext4_blocks": 204800,
+        "groups": 13,
+        "control_and_directory": 448,
+        "isolated_64_bytes": 1176860,
+        "latest_batch_bytes": 12366
+      }
+    ]
+  },
+  {
+    "page": 4096,
+    "workload": "scattered",
+    "wal_bytes": 2146552,
+    "frames": 521,
+    "query_sha256": "c9a7953d771f0d9fe8443ff0ad535393d1d4e288c62ef6196d1f36d7aeb45519",
+    "arms": [
+      {
+        "mode": "chronological",
+        "logical": 1925252,
+        "ext4_blocks": 1929216,
+        "groups": 35,
+        "control_and_directory": 1382,
+        "isolated_64_bytes": 3481527,
+        "latest_batch_bytes": 381295
+      },
+      {
+        "mode": "page-major",
+        "logical": 454325,
+        "ext4_blocks": 454656,
+        "groups": 35,
+        "control_and_directory": 1382,
+        "isolated_64_bytes": 823425,
+        "latest_batch_bytes": 393012
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "logical": 569773,
+        "ext4_blocks": 573440,
+        "groups": 65,
+        "control_and_directory": 1622,
+        "isolated_64_bytes": 829375,
+        "latest_batch_bytes": 131873
+      }
+    ]
+  },
+  {
+    "page": 4096,
+    "workload": "append",
+    "wal_bytes": 922912,
+    "frames": 224,
+    "query_sha256": "b097703d8817aa70f7f325383a5fccb29be8c8db682eb7679255d496d254347c",
+    "arms": [
+      {
+        "mode": "chronological",
+        "logical": 307136,
+        "ext4_blocks": 307200,
+        "groups": 15,
+        "control_and_directory": 628,
+        "isolated_64_bytes": 1309621,
+        "latest_batch_bytes": 306508
+      },
+      {
+        "mode": "page-major",
+        "logical": 261556,
+        "ext4_blocks": 262144,
+        "groups": 15,
+        "control_and_directory": 628,
+        "isolated_64_bytes": 951394,
+        "latest_batch_bytes": 244202
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "logical": 375741,
+        "ext4_blocks": 376832,
+        "groups": 70,
+        "control_and_directory": 1068,
+        "isolated_64_bytes": 586792,
+        "latest_batch_bytes": 234468
+      }
+    ]
+  },
+  {
+    "page": 4096,
+    "workload": "recycle",
+    "wal_bytes": 1042392,
+    "frames": 253,
+    "query_sha256": "acad9d5625e7e2ecfdb67c4c38f2a30321bf263a9c007f773a4e5431c4439a99",
+    "arms": [
+      {
+        "mode": "chronological",
+        "logical": 581885,
+        "ext4_blocks": 585728,
+        "groups": 17,
+        "control_and_directory": 702,
+        "isolated_64_bytes": 2230022,
+        "latest_batch_bytes": 288738
+      },
+      {
+        "mode": "page-major",
+        "logical": 399343,
+        "ext4_blocks": 401408,
+        "groups": 17,
+        "control_and_directory": 702,
+        "isolated_64_bytes": 1498923,
+        "latest_batch_bytes": 393682
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "logical": 529900,
+        "ext4_blocks": 532480,
+        "groups": 57,
+        "control_and_directory": 1022,
+        "isolated_64_bytes": 1321041,
+        "latest_batch_bytes": 163872
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "workload": "hot",
+    "wal_bytes": 1837728,
+    "frames": 112,
+    "query_sha256": "2a25010e4b7dc9e843fa10d539cad381b5c9d9c81f4a797cd0b940f43f8a2299",
+    "arms": [
+      {
+        "mode": "chronological",
+        "logical": 728996,
+        "ext4_blocks": 729088,
+        "groups": 38,
+        "control_and_directory": 588,
+        "isolated_64_bytes": 1231834,
+        "latest_batch_bytes": 16170
+      },
+      {
+        "mode": "page-major",
+        "logical": 728996,
+        "ext4_blocks": 729088,
+        "groups": 38,
+        "control_and_directory": 588,
+        "isolated_64_bytes": 1231834,
+        "latest_batch_bytes": 16170
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "logical": 728996,
+        "ext4_blocks": 729088,
+        "groups": 38,
+        "control_and_directory": 588,
+        "isolated_64_bytes": 1231834,
+        "latest_batch_bytes": 16170
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "workload": "scattered",
+    "wal_bytes": 7137512,
+    "frames": 435,
+    "query_sha256": "c9a7953d771f0d9fe8443ff0ad535393d1d4e288c62ef6196d1f36d7aeb45519",
+    "arms": [
+      {
+        "mode": "chronological",
+        "logical": 7032096,
+        "ext4_blocks": 7032832,
+        "groups": 145,
+        "control_and_directory": 2141,
+        "isolated_64_bytes": 3103155,
+        "latest_batch_bytes": 194134
+      },
+      {
+        "mode": "page-major",
+        "logical": 2635349,
+        "ext4_blocks": 2637824,
+        "groups": 145,
+        "control_and_directory": 2141,
+        "isolated_64_bytes": 1154172,
+        "latest_batch_bytes": 233087
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "logical": 2713794,
+        "ext4_blocks": 2715648,
+        "groups": 151,
+        "control_and_directory": 2189,
+        "isolated_64_bytes": 1121093,
+        "latest_batch_bytes": 129489
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "workload": "append",
+    "wal_bytes": 2297152,
+    "frames": 140,
+    "query_sha256": "b097703d8817aa70f7f325383a5fccb29be8c8db682eb7679255d496d254347c",
+    "arms": [
+      {
+        "mode": "chronological",
+        "logical": 737979,
+        "ext4_blocks": 741376,
+        "groups": 47,
+        "control_and_directory": 716,
+        "isolated_64_bytes": 1000211,
+        "latest_batch_bytes": 311786
+      },
+      {
+        "mode": "page-major",
+        "logical": 598973,
+        "ext4_blocks": 602112,
+        "groups": 47,
+        "control_and_directory": 716,
+        "isolated_64_bytes": 764168,
+        "latest_batch_bytes": 291979
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "logical": 734566,
+        "ext4_blocks": 737280,
+        "groups": 58,
+        "control_and_directory": 804,
+        "isolated_64_bytes": 765489,
+        "latest_batch_bytes": 242519
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "workload": "recycle",
+    "wal_bytes": 2198704,
+    "frames": 134,
+    "query_sha256": "acad9d5625e7e2ecfdb67c4c38f2a30321bf263a9c007f773a4e5431c4439a99",
+    "arms": [
+      {
+        "mode": "chronological",
+        "logical": 1152256,
+        "ext4_blocks": 1155072,
+        "groups": 45,
+        "control_and_directory": 688,
+        "isolated_64_bytes": 1611342,
+        "latest_batch_bytes": 328924
+      },
+      {
+        "mode": "page-major",
+        "logical": 944341,
+        "ext4_blocks": 946176,
+        "groups": 45,
+        "control_and_directory": 688,
+        "isolated_64_bytes": 1377395,
+        "latest_batch_bytes": 308995
+      },
+      {
+        "mode": "page-major-isolate-latest",
+        "logical": 1054478,
+        "ext4_blocks": 1056768,
+        "groups": 53,
+        "control_and_directory": 752,
+        "isolated_64_bytes": 1292092,
+        "latest_batch_bytes": 171434
+      }
+    ]
+  }
+]

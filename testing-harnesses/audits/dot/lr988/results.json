@@ -1,0 +1,410 @@
+[
+  {
+    "page": 4096,
+    "workload": "hot",
+    "frames": 142,
+    "raw": 585072,
+    "pages": 3,
+    "query_sha256": "2a25010e4b7dc9e843fa10d539cad381b5c9d9c81f4a797cd0b940f43f8a2299",
+    "independent": {
+      "wire": 584976,
+      "source_64_isolated_frames": 263639,
+      "latest_per_page_batch": 12363
+    },
+    "extents": [
+      {
+        "mode": "chronological",
+        "extent": 65536,
+        "groups": 10,
+        "directory_bytes": 284,
+        "wire": 228149,
+        "source_64_isolated_frames": 1470203,
+        "latest_per_page_batch": 41347
+      },
+      {
+        "mode": "page-major",
+        "extent": 65536,
+        "groups": 10,
+        "directory_bytes": 284,
+        "wire": 191620,
+        "source_64_isolated_frames": 1237685,
+        "latest_per_page_batch": 56533
+      },
+      {
+        "mode": "chronological",
+        "extent": 262144,
+        "groups": 3,
+        "directory_bytes": 284,
+        "wire": 200892,
+        "source_64_isolated_frames": 5191438,
+        "latest_per_page_batch": 111980
+      },
+      {
+        "mode": "page-major",
+        "extent": 262144,
+        "groups": 3,
+        "directory_bytes": 284,
+        "wire": 171202,
+        "source_64_isolated_frames": 4414556,
+        "latest_per_page_batch": 170885
+      }
+    ]
+  },
+  {
+    "page": 4096,
+    "workload": "scattered",
+    "frames": 521,
+    "raw": 2146552,
+    "pages": 32,
+    "query_sha256": "c9a7953d771f0d9fe8443ff0ad535393d1d4e288c62ef6196d1f36d7aeb45519",
+    "independent": {
+      "wire": 2146843,
+      "source_64_isolated_frames": 263728,
+      "latest_per_page_batch": 131904
+    },
+    "extents": [
+      {
+        "mode": "chronological",
+        "extent": 65536,
+        "groups": 35,
+        "directory_bytes": 1042,
+        "wire": 1924948,
+        "source_64_isolated_frames": 3481539,
+        "latest_per_page_batch": 381296
+      },
+      {
+        "mode": "page-major",
+        "extent": 65536,
+        "groups": 35,
+        "directory_bytes": 1042,
+        "wire": 454017,
+        "source_64_isolated_frames": 823429,
+        "latest_per_page_batch": 393013
+      },
+      {
+        "mode": "chronological",
+        "extent": 262144,
+        "groups": 9,
+        "directory_bytes": 1042,
+        "wire": 1839034,
+        "source_64_isolated_frames": 13858157,
+        "latest_per_page_batch": 511287
+      },
+      {
+        "mode": "page-major",
+        "extent": 262144,
+        "groups": 9,
+        "directory_bytes": 1042,
+        "wire": 364942,
+        "source_64_isolated_frames": 2703801,
+        "latest_per_page_batch": 363867
+      }
+    ]
+  },
+  {
+    "page": 4096,
+    "workload": "append",
+    "frames": 224,
+    "raw": 922912,
+    "pages": 58,
+    "query_sha256": "b097703d8817aa70f7f325383a5fccb29be8c8db682eb7679255d496d254347c",
+    "independent": {
+      "wire": 586142,
+      "source_64_isolated_frames": 153648,
+      "latest_per_page_batch": 234563
+    },
+    "extents": [
+      {
+        "mode": "chronological",
+        "extent": 65536,
+        "groups": 15,
+        "directory_bytes": 448,
+        "wire": 307009,
+        "source_64_isolated_frames": 1309699,
+        "latest_per_page_batch": 306528
+      },
+      {
+        "mode": "page-major",
+        "extent": 65536,
+        "groups": 15,
+        "directory_bytes": 448,
+        "wire": 261431,
+        "source_64_isolated_frames": 951513,
+        "latest_per_page_batch": 244207
+      },
+      {
+        "mode": "chronological",
+        "extent": 262144,
+        "groups": 4,
+        "directory_bytes": 448,
+        "wire": 254961,
+        "source_64_isolated_frames": 4250525,
+        "latest_per_page_batch": 254480
+      },
+      {
+        "mode": "page-major",
+        "extent": 262144,
+        "groups": 4,
+        "directory_bytes": 448,
+        "wire": 244714,
+        "source_64_isolated_frames": 3282261,
+        "latest_per_page_batch": 244233
+      }
+    ]
+  },
+  {
+    "page": 4096,
+    "workload": "recycle",
+    "frames": 253,
+    "raw": 1042392,
+    "pages": 42,
+    "query_sha256": "acad9d5625e7e2ecfdb67c4c38f2a30321bf263a9c007f773a4e5431c4439a99",
+    "independent": {
+      "wire": 951323,
+      "source_64_isolated_frames": 243209,
+      "latest_per_page_batch": 163932
+    },
+    "extents": [
+      {
+        "mode": "chronological",
+        "extent": 65536,
+        "groups": 17,
+        "directory_bytes": 506,
+        "wire": 581730,
+        "source_64_isolated_frames": 2230051,
+        "latest_per_page_batch": 288743
+      },
+      {
+        "mode": "page-major",
+        "extent": 65536,
+        "groups": 17,
+        "directory_bytes": 506,
+        "wire": 399172,
+        "source_64_isolated_frames": 1498906,
+        "latest_per_page_batch": 393675
+      },
+      {
+        "mode": "chronological",
+        "extent": 262144,
+        "groups": 5,
+        "directory_bytes": 506,
+        "wire": 512651,
+        "source_64_isolated_frames": 8192853,
+        "latest_per_page_batch": 272106
+      },
+      {
+        "mode": "page-major",
+        "extent": 262144,
+        "groups": 5,
+        "directory_bytes": 506,
+        "wire": 379459,
+        "source_64_isolated_frames": 6064089,
+        "latest_per_page_batch": 378920
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "workload": "hot",
+    "frames": 112,
+    "raw": 1837728,
+    "pages": 1,
+    "query_sha256": "2a25010e4b7dc9e843fa10d539cad381b5c9d9c81f4a797cd0b940f43f8a2299",
+    "independent": {
+      "wire": 1810824,
+      "source_64_isolated_frames": 1034810,
+      "latest_per_page_batch": 16169
+    },
+    "extents": [
+      {
+        "mode": "chronological",
+        "extent": 65536,
+        "groups": 38,
+        "directory_bytes": 224,
+        "wire": 728676,
+        "source_64_isolated_frames": 1231853,
+        "latest_per_page_batch": 16170
+      },
+      {
+        "mode": "page-major",
+        "extent": 65536,
+        "groups": 38,
+        "directory_bytes": 224,
+        "wire": 728676,
+        "source_64_isolated_frames": 1231853,
+        "latest_per_page_batch": 16170
+      },
+      {
+        "mode": "chronological",
+        "extent": 262144,
+        "groups": 8,
+        "directory_bytes": 224,
+        "wire": 286417,
+        "source_64_isolated_frames": 2311088,
+        "latest_per_page_batch": 25162
+      },
+      {
+        "mode": "page-major",
+        "extent": 262144,
+        "groups": 8,
+        "directory_bytes": 224,
+        "wire": 286417,
+        "source_64_isolated_frames": 2311088,
+        "latest_per_page_batch": 25162
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "workload": "scattered",
+    "frames": 435,
+    "raw": 7137512,
+    "pages": 8,
+    "query_sha256": "c9a7953d771f0d9fe8443ff0ad535393d1d4e288c62ef6196d1f36d7aeb45519",
+    "independent": {
+      "wire": 7035794,
+      "source_64_isolated_frames": 1035131,
+      "latest_per_page_batch": 129505
+    },
+    "extents": [
+      {
+        "mode": "chronological",
+        "extent": 65536,
+        "groups": 145,
+        "directory_bytes": 921,
+        "wire": 7030911,
+        "source_64_isolated_frames": 3103156,
+        "latest_per_page_batch": 194134
+      },
+      {
+        "mode": "page-major",
+        "extent": 65536,
+        "groups": 145,
+        "directory_bytes": 921,
+        "wire": 2634140,
+        "source_64_isolated_frames": 1154168,
+        "latest_per_page_batch": 233083
+      },
+      {
+        "mode": "chronological",
+        "extent": 262144,
+        "groups": 29,
+        "directory_bytes": 870,
+        "wire": 7029306,
+        "source_64_isolated_frames": 15511326,
+        "latest_per_page_batch": 242644
+      },
+      {
+        "mode": "page-major",
+        "extent": 262144,
+        "groups": 29,
+        "directory_bytes": 870,
+        "wire": 820394,
+        "source_64_isolated_frames": 1797096,
+        "latest_per_page_batch": 294824
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "workload": "append",
+    "frames": 140,
+    "raw": 2297152,
+    "pages": 16,
+    "query_sha256": "b097703d8817aa70f7f325383a5fccb29be8c8db682eb7679255d496d254347c",
+    "independent": {
+      "wire": 1255731,
+      "source_64_isolated_frames": 571009,
+      "latest_per_page_batch": 242549
+    },
+    "extents": [
+      {
+        "mode": "chronological",
+        "extent": 65536,
+        "groups": 47,
+        "directory_bytes": 280,
+        "wire": 737572,
+        "source_64_isolated_frames": 1000202,
+        "latest_per_page_batch": 311781
+      },
+      {
+        "mode": "page-major",
+        "extent": 65536,
+        "groups": 47,
+        "directory_bytes": 280,
+        "wire": 598584,
+        "source_64_isolated_frames": 764164,
+        "latest_per_page_batch": 291981
+      },
+      {
+        "mode": "chronological",
+        "extent": 262144,
+        "groups": 10,
+        "directory_bytes": 280,
+        "wire": 500552,
+        "source_64_isolated_frames": 3291978,
+        "latest_per_page_batch": 500239
+      },
+      {
+        "mode": "page-major",
+        "extent": 262144,
+        "groups": 10,
+        "directory_bytes": 280,
+        "wire": 333059,
+        "source_64_isolated_frames": 2198087,
+        "latest_per_page_batch": 332746
+      }
+    ]
+  },
+  {
+    "page": 16384,
+    "workload": "recycle",
+    "frames": 134,
+    "raw": 2198704,
+    "pages": 12,
+    "query_sha256": "acad9d5625e7e2ecfdb67c4c38f2a30321bf263a9c007f773a4e5431c4439a99",
+    "independent": {
+      "wire": 2036340,
+      "source_64_isolated_frames": 987245,
+      "latest_per_page_batch": 171439
+    },
+    "extents": [
+      {
+        "mode": "chronological",
+        "extent": 65536,
+        "groups": 45,
+        "directory_bytes": 268,
+        "wire": 1151873,
+        "source_64_isolated_frames": 1611345,
+        "latest_per_page_batch": 328927
+      },
+      {
+        "mode": "page-major",
+        "extent": 65536,
+        "groups": 45,
+        "directory_bytes": 268,
+        "wire": 943959,
+        "source_64_isolated_frames": 1377394,
+        "latest_per_page_batch": 309001
+      },
+      {
+        "mode": "chronological",
+        "extent": 262144,
+        "groups": 9,
+        "directory_bytes": 268,
+        "wire": 815201,
+        "source_64_isolated_frames": 5733965,
+        "latest_per_page_batch": 528511
+      },
+      {
+        "mode": "page-major",
+        "extent": 262144,
+        "groups": 9,
+        "directory_bytes": 268,
+        "wire": 485773,
+        "source_64_isolated_frames": 3553208,
+        "latest_per_page_batch": 485472
+      }
+    ]
+  }
+]
