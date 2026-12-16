@@ -46564,6 +46564,9 @@ type MaintReport struct {
 	RawCandidateBytes   int64 `json:"raw_candidate_source_bytes,omitempty"`
 	RawProbeBytes       int64 `json:"raw_probe_bytes,omitempty"`
 	RawDeclined         int   `json:"raw_declined,omitempty"`
+	// RemoteCleanObjects counts remote objects the configured cost rule
+	// chose to clean this pass (DF118; 0 without cleaning prices).
+	RemoteCleanObjects int `json:"remote_clean_objects,omitempty"`
 	// OptionalNarrowed counts staging windows of a compress-only pass encoded
 	// by one worker because foreground requests were seen (DF83).
 	OptionalNarrowed   int   `json:"optional_narrowed_windows,omitempty"`
@@ -47859,13 +47862,21 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 	var sel, raw, small []packUsage
 	st := s.packSnap()
 	rawOn := opt.RecompressRaw && opt.Repack && opt.Compress
-	for _, u := range s.maintPackUsages(st, live) {
+	usages := s.maintPackUsages(st, live)
+	remoteClean := s.remoteCleanSelect(st, usages, rep)
+	for _, u := range usages {
 		id := [2]string{u.Tier, u.ID}
 		if !ep.packs0[id] || st.packs[u.idx].open {
 			continue
 		}
 		reclaim := opt.GC && u.fullyDead() || opt.Repack && u.partiallyDead() && u.Utilization*100 < float64(opt.MaxLivePercent)
 		probe := rawOn && !reclaim && u.rawCandidate()
+		if c, ok := remoteClean[u.idx]; ok {
+			// A remote member is rewritten under the cost rule only (DF118):
+			// the raw screen's gain counts its dead bytes but not the read-back.
+			reclaim = opt.GC && u.fullyDead() || opt.Repack && !u.fullyDead() && c
+			probe = false
+		}
 		if rawOn && !reclaim && !held[id] && u.tier == tierHot && u.LiveRecords > 0 && u.Size < archiveConsolidateBelow {
 			small = append(small, u)
 		}
@@ -49220,7 +49231,7 @@ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[
 // offloads, retires the old object whole. A store without usable remote
 // credentials compacts nothing, since carrying would have to read the object.
 func (s *Store) remoteCompactions(st *packState, order []int32, maxLive int) map[int32]bool {
-	if maxLive <= 0 {
+	if maxLive <= 0 || s.remoteCleaning() != nil { // the cost rule selects whole objects (remoteCleanSelect)
 		return nil
 	}
 	if rs, err := remoteStoreFor(s.root); err != nil || rs.creds.AccessKeyID == "" || rs.creds.SecretAccessKey == "" {
@@ -49237,6 +49248,80 @@ func (s *Store) remoteCompactions(st *packState, order []int32, maxLive int) map
 	for _, idx := range order {
 		if b := remoteBodyAt(st.packs[idx].path); b != nil && live[b.side.Key]*100 < int64(maxLive)*size[b.side.Key] {
 			out[idx] = true
+		}
+	}
+	return out
+}
+
+// remoteCleaning is the store's configured remote cost rule, or nil: no
+// remote, no cleaning prices, or no credentials to carry live bytes with.
+func (s *Store) remoteCleaning() *remoteCleaning {
+	cfg, err := readRemoteConfig(s.root)
+	if err != nil || cfg.Cleaning == nil {
+		return nil
+	}
+	if rs, err := remoteStoreFor(s.root); err != nil || rs.creds.AccessKeyID == "" || rs.creds.SecretAccessKey == "" {
+		return nil
+	}
+	return cfg.Cleaning
+}
+
+// remoteCleanSelect applies the configured cost rule (remoteCleaning.clean)
+// to each remote object as a whole: the exact live bytes of an object are
+// its member packs' live records with their framing (livePhysical), a member
+// without a usage counts whole, and a member gone counts nothing. It returns,
+// for every remote member pack, whether its object is to be cleaned; maintSelectPacks
+// then rewrites every live member of a chosen object together, so the object
+// retires whole. Without a cost rule it returns nil and the fixed threshold
+// applies as before.
+func (s *Store) remoteCleanSelect(st *packState, usages []packUsage, rep *MaintReport) map[int32]bool {
+	c := s.remoteCleaning()
+	if c == nil {
+		return nil
+	}
+	type object struct {
+		size, live int64
+		age        time.Duration
+		members    []int32
+	}
+	objs := map[string]*object{}
+	now := time.Now()
+	for i, p := range st.packs {
+		b := remoteBodyAt(p.path)
+		if b == nil || st.isGone(uint32(i)) {
+			continue
+		}
+		o := objs[b.side.Key]
+		if o == nil {
+			o = &object{size: b.side.ObjectSize, age: -1}
+			objs[b.side.Key] = o
+		}
+		o.live += b.side.Size // until its usage says otherwise
+		o.members = append(o.members, int32(i))
+		age := time.Duration(0) // the stub's time is its offload's; unknown is 0
+		if fi, err := os.Stat(p.path); err == nil {
+			age = max(now.Sub(fi.ModTime()), 0)
+		}
+		if o.age < 0 || age < o.age {
+			o.age = age
+		}
+	}
+	if len(objs) == 0 {
+		return nil
+	}
+	for _, u := range usages {
+		if b := remoteBodyAt(st.packs[u.idx].path); b != nil && objs[b.side.Key] != nil {
+			objs[b.side.Key].live += u.livePhysical() - b.side.Size
+		}
+	}
+	out := map[int32]bool{}
+	for _, o := range objs {
+		cl := c.clean(o.size, o.live, o.age)
+		if cl {
+			rep.RemoteCleanObjects++
+		}
+		for _, m := range o.members {
+			out[m] = cl
 		}
 	}
 	return out
@@ -51777,6 +51862,74 @@ type remoteConfig struct {
 	Bucket        string `json:"bucket"`
 	Prefix        string `json:"prefix,omitempty"`
 	Region        string `json:"region"`
+	// Cleaning, when present, replaces the fixed live threshold for remote
+	// objects with remoteCleaning's cost rule (DF118). A reader that predates
+	// it ignores the field and keeps the fixed threshold: it is policy only.
+	Cleaning *remoteCleaning `json:"cleaning,omitempty"`
+}
+
+// remoteCleaning holds a provider's prices, in any one currency, for the
+// remote object cleaner (DF118). Only their ratios matter: reading a byte back
+// (retrieval plus egress) and the requests of a rewrite, each against storing
+// a byte for a week, plus the minimum storage duration a delete forfeits. The
+// store never assumes prices: without this block the fixed threshold
+// (MaintOptions.MaxLivePercent) applies as before.
+type remoteCleaning struct {
+	StorageGBMonth float64 `json:"storage_gb_month"`           // storage per GB-month
+	ReadGB         float64 `json:"read_gb,omitempty"`          // retrieval plus egress per GB read back
+	GetPer1000     float64 `json:"get_per_1000,omitempty"`     // GET/HEAD-class requests
+	PutPer1000     float64 `json:"put_per_1000,omitempty"`     // PUT/POST/LIST-class requests
+	MinStorageDays float64 `json:"min_storage_days,omitempty"` // billed minimum life of an object
+	HorizonDays    float64 `json:"horizon_days,omitempty"`     // longest expected remaining life (default 364)
+}
+
+func (c *remoteCleaning) validate() error {
+	if c == nil {
+		return nil
+	}
+	for _, v := range []float64{c.StorageGBMonth, c.ReadGB, c.GetPer1000, c.PutPer1000, c.MinStorageDays, c.HorizonDays} {
+		if math.IsNaN(v) || math.IsInf(v, 0) || v < 0 {
+			return errors.New("remote: cleaning prices must be finite and not negative")
+		}
+	}
+	switch {
+	case c.StorageGBMonth <= 0:
+		return errors.New("remote: cleaning needs a positive storage_gb_month")
+	case c.MinStorageDays > 3650 || c.HorizonDays > 3650:
+		return errors.New("remote: cleaning durations are limited to 3650 days")
+	}
+	return nil
+}
+
+// remoteRewriteRequests are the requests a cleaning rewrite adds per object:
+// GETs carrying the live bytes and reading the new object back, its HEAD;
+// the PUT and the eventual DELETE (F36's R0).
+const remoteRewriteGets, remoteRewritePuts = 3, 2
+
+// clean reports whether rewriting an object of size bytes, live of them still
+// needed, offloaded age ago, costs less than keeping its dead bytes. In
+// byte-weeks of storage (F36's cb rule, derived there):
+//
+//	dead · min(H, max(age, 1 week)) > 2·K·live + R0 + size · max(0, MinDur − age)
+//
+// K is reading a byte back over storing it a week; the live bytes are read
+// twice, to carry them and to verify the new object. R0 prices the rewrite's
+// requests. The object's age stands in for its remaining life (the longer it
+// has lived, the longer it is expected to), capped at the horizon H. An
+// unknown age is 0: the full minimum duration is charged and one week earned,
+// the cautious side.
+func (c *remoteCleaning) clean(size, live int64, age time.Duration) bool {
+	if c == nil || live >= size || size <= 0 {
+		return false
+	}
+	week := c.StorageGBMonth / 1e9 * 7 / 30.4375 // storing one byte one week
+	k := c.ReadGB / 1e9 / week
+	r0 := (remoteRewriteGets*c.GetPer1000 + remoteRewritePuts*c.PutPer1000) / 1000 / week
+	ageW := max(age.Hours()/168, 0)
+	horizon := cmp.Or(c.HorizonDays, 364) / 7
+	keep := float64(size-live) * min(horizon, max(ageW, 1))
+	rewrite := 2*k*float64(max(live, 0)) + r0 + float64(size)*max(0, c.MinStorageDays/7-ageW)
+	return keep > rewrite
 }
 
 func remoteKeyChars(s string) bool {
@@ -51804,7 +51957,7 @@ func (c remoteConfig) validate() error {
 	case !remoteKeyChars(c.StoreID) || c.StoreID == "" || strings.Contains(c.StoreID, "/"):
 		return fmt.Errorf("remote: invalid store id %q", c.StoreID)
 	}
-	return nil
+	return c.Cleaning.validate()
 }
 
 func readRemoteConfig(root string) (remoteConfig, error) {
@@ -55791,6 +55944,7 @@ func runRemote(args []string) {
 	below := fs.Int64("bundle-below", def.BundleBelow, "bundle cold packs smaller than this (0: never)")
 	target := fs.Int64("bundle-target", def.BundleTarget, "largest bundle")
 	grace := fs.Duration("grace", remoteGrace, "keep unreferenced objects at least this long")
+	cleaning := fs.String("cleaning", "", `init: remote cleaning prices as JSON, e.g. {"storage_gb_month":0.004,"read_gb":0.03,"get_per_1000":0.01,"put_per_1000":0.02,"min_storage_days":90}; "none" removes them (default: keep the configured ones)`)
 	fs.Parse(args[1:])
 	emit := func(v any) {
 		enc := json.NewEncoder(os.Stdout)
@@ -55811,7 +55965,21 @@ func runRemote(args []string) {
 		os.Exit(1)
 	}
 	if cmd == "init" {
-		if err := RemoteInit(*storeDir, remoteConfig{Endpoint: *endpoint, Bucket: *bucket, Prefix: *prefix, Region: *region}); err != nil {
+		cfg := remoteConfig{Endpoint: *endpoint, Bucket: *bucket, Prefix: *prefix, Region: *region}
+		switch *cleaning {
+		case "":
+			if old, err := readRemoteConfig(*storeDir); err == nil {
+				cfg.Cleaning = old.Cleaning
+			}
+		case "none":
+		default:
+			dec := json.NewDecoder(strings.NewReader(*cleaning))
+			dec.DisallowUnknownFields()
+			if err := dec.Decode(&cfg.Cleaning); err != nil {
+				fail(fmt.Errorf("-cleaning: %w", err))
+			}
+		}
+		if err := RemoteInit(*storeDir, cfg); err != nil {
 			fail(err)
 		}
 		fmt.Fprintln(os.Stdout, "ZeroS3 remote init: configured")
