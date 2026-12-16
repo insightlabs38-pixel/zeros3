@@ -1,0 +1,99 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -116355,7 +116355,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
++const rgProducerSource = "419f27ca3262d862063c78c9e267ea8099b5eb9ae012afed80556982e64aa754"
+ 
+ // END rgProducerSource
+ 
+@@ -150385,6 +150385,21 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	if s.Kind == repPQSpanGap && s.Len > 64<<10 && s.Len <= 2<<20 {
++		// Use the existing independently authenticated frame-component
++		// representation. Preserve offsets, framing bytes and decode format.
++		if cuts := e.repPQBloomGapCuts(s); len(cuts) > 2 {
++			for j := 1; j < len(cuts); j++ {
++				p := b[cuts[j-1]:cuts[j]]
++				m, err := e.component("frame", p)
++				if err != nil {
++					return err
++				}
++				e.rec.Segs = append(e.rec.Segs, repPQSeg{Kind: repPQSegFrameComp, Member: m, Len: int64(len(p))})
++			}
++			return nil
++		}
++	}
+ 	if int64(len(b)) <= int64(e.opt.FrameInline) {
+ 		e.rec.Segs = append(e.rec.Segs, repPQSeg{Kind: repPQSegFrame, Frame: b})
+ 		return nil
+@@ -150397,6 +150412,65 @@
+ 	return nil
+ }
+ 
++func (e *repPQencoder) repPQBloomGapCuts(s repPQSpan) []int64 {
++	// Only enable for a genuinely metadata-heavy gap with at least two
++	// complete, disjoint validated Bloom byte ranges.
++	var regions [][2]int64
++	end := s.Off + s.Len
++	for _, rg := range e.f.RowGroups {
++		for _, ch := range rg.Chunks {
++			o, n := ch.Bloom[0], ch.Bloom[1]
++			if n > 0 && o >= s.Off && o < end && n <= end-o {
++				regions = append(regions, [2]int64{o - s.Off, o - s.Off + n})
++				if len(regions) > 128 {
++					return nil
++				}
++			}
++		}
++	}
++	if len(regions) < 2 {
++		return nil
++	}
++	slices.SortFunc(regions, func(x, y [2]int64) int { return cmp.Or(cmp.Compare(x[0], y[0]), cmp.Compare(x[1], y[1])) })
++	compact := regions[:0]
++	for _, r := range regions {
++		if len(compact) > 0 {
++			last := compact[len(compact)-1]
++			if last == r {
++				continue
++			}
++			if r[0] < last[1] {
++				return nil
++			}
++		}
++		compact = append(compact, r)
++	}
++	if len(compact) < 2 {
++		return nil
++	}
++	var bloomBytes int64
++	for _, r := range compact {
++		bloomBytes += r[1] - r[0]
++	}
++	if bloomBytes < s.Len*3/4 {
++		return nil
++	}
++	cut := []int64{0}
++	for _, r := range compact {
++		if r[0] > cut[len(cut)-1] {
++			cut = append(cut, r[0])
++		}
++		cut = append(cut, r[1])
++	}
++	if cut[len(cut)-1] != s.Len {
++		cut = append(cut, s.Len)
++	}
++	if len(cut) > 128 {
++		return nil
++	}
++	return cut
++}
++
+ // Port source: zeros3-z3/parquetz3/encode.go
+ func (e *repPQencoder) streams(ci int) error {
+ 	if e.vs[ci] != nil {

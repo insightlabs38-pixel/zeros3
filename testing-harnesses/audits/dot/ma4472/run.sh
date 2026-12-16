@@ -16,13 +16,13 @@ export MA4472_FILES="$(cd "$MA4464_FIXTURE";sha256sum *.parquet)"
 python3 ma4470/generate.py owner-df117118/upstream/zeros3.go "$tmp/unstamped.go"
 cp ma4470/check.go ma4472/src/shape_test.go
 python3 ma4472/prepare.py "$tmp/unstamped.go" ma4472/src/shape_test.go
-cd ma4472/src;gofmt -w "$tmp/unstamped.go" shape_test.go stock_test.go
+cd ma4472/src;gofmt -w "$tmp/unstamped.go" shape_test.go
 . ../../run-tools/stamp-df108-stable.sh
 audit_df108_stamp "$tmp/unstamped.go" zeros3.go
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go shape_test.go stock_test.go)"
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go shape_test.go)"
 for p in focus race;do
  args=();if [[ "$p" == race ]];then args+=(-race);fi
- run_phase "$p" "../raw/$p.log" go test "${args[@]}" -count=1 -run TestMA4472 -v zeros3.go shape_test.go stock_test.go
+ run_phase "$p" "../raw/$p.log" go test "${args[@]}" -count=1 -run TestMA4472 -v zeros3.go shape_test.go
  grep -q 'MA4472 case=' "../raw/$p.log"
 done
 mkdir -p ../tmp

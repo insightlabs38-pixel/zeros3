@@ -1,0 +1,10 @@
+=== RUN   TestMA4472CleanBloomFrameSplit
+=== RUN   TestMA4472CleanBloomFrameSplit/wide-dispersed.parquet/1
+    shape_test.go:139: MA4472 case=wide-dispersed.parquet mode=1 requests=80 frame_segments=40 recipe=25066 full_source=1542264 tiny_source=1542264 source_calls=160
+=== RUN   TestMA4472CleanBloomFrameSplit/wide-clustered.parquet/1
+    shape_test.go:139: MA4472 case=wide-clustered.parquet mode=1 requests=80 frame_segments=40 recipe=25511 full_source=1340777 tiny_source=1340777 source_calls=160
+--- PASS: TestMA4472CleanBloomFrameSplit (49.14s)
+    --- PASS: TestMA4472CleanBloomFrameSplit/wide-dispersed.parquet/1 (28.32s)
+    --- PASS: TestMA4472CleanBloomFrameSplit/wide-clustered.parquet/1 (20.80s)
+PASS
+ok  	command-line-arguments	50.175s
