@@ -19,5 +19,6 @@ mkdir -p "$O"
 "$S/f37sim" life -inv "$B/inv" -label "$L" > "$O/life-$L.jsonl"
 python3 "$here/stable.py" "$B/inv" "$L" > "$O/stable-$L.jsonl"
 for r in false true; do
+  rm -rf "$S/rep/phys-w" && mkdir -p "$S/rep" && cp -a "$B/store" "$S/rep/phys-w"
   "$S/f37sim" phys -inv "$B/inv" -src "$B/store" -work "$S/rep/phys-w" -arm stream-rs2 -budget 0.25 -lose 2 -seed 7 -range=$r -label "$L" >> "$O/phys-$L.jsonl"
 done
