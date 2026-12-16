@@ -1,0 +1,278 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117,36 +117,36 @@
+ //    43287    Pack reclamation and repacking (`zeros3 repack`)
+ //    45432    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+ //    45892    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50064    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    50576    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51089    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    52322    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    56749    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    59272    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    60241    Delta sync client, credentials, and parallel transfer
+-//    63885    Bulk logical-chunk transport (v2)
+-//    64799    Recursive directory sync
+-//    65729    Remote replication (`zeros3 replicate`)
+-//    67099    Peer-assisted corruption repair (`zeros3 repair`)
+-//    67801    Namespace (prefix/bucket) replication
+-//    70377    Copy-on-write namespace fork (`zeros3 fork`)
+-//    70585    Snapshots and restore
+-//    72858    Structural diff and inspect (introspection)
+-//    75509    Portable snapshot bundles (`zeros3 bundle`)
+-//    77331    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    78211    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    97780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110171    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   120513    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   121745    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   123197    Verified decoded-window cache (B9)
+-//   125483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   126839    Windowed and estimated similarity deltas (extracted dcore)
+-//   129098    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   137225    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   143497    CLI dispatch, HTTP server/startup, and main
++//    50146    Optimization scheduling: dirty families, bounded slices (DF27)
++//    50658    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51171    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    52404    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    56831    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    59354    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    60323    Delta sync client, credentials, and parallel transfer
++//    63967    Bulk logical-chunk transport (v2)
++//    64881    Recursive directory sync
++//    65811    Remote replication (`zeros3 replicate`)
++//    67181    Peer-assisted corruption repair (`zeros3 repair`)
++//    67883    Namespace (prefix/bucket) replication
++//    70459    Copy-on-write namespace fork (`zeros3 fork`)
++//    70667    Snapshots and restore
++//    72940    Structural diff and inspect (introspection)
++//    75591    Portable snapshot bundles (`zeros3 bundle`)
++//    77413    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    78293    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    97862    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110253    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118153    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119239    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   120595    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   121827    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123279    Verified decoded-window cache (B9)
++//   125565    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   126921    Windowed and estimated similarity deltas (extracted dcore)
++//   129180    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   137307    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   143579    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -49638,6 +49638,77 @@
+ 	return tg, tg.observer(pol.resolver())
+ }
+ 
++func placementSelectionOrder(st *packState, known map[[2]string]bool, chosen map[int32]bool) []int32 {
++
++	var order []int32
++	for i, p := range st.packs {
++		if !p.open && !st.isGone(uint32(i)) && !chosen[int32(i)] && known[[2]string{p.tier.String(), p.id}] {
++			order = append(order, int32(i))
++		}
++	}
++	slices.SortFunc(order, func(a, b int32) int {
++		return cmp.Or(cmp.Compare(st.packs[a].tier, st.packs[b].tier), cmp.Compare(st.packs[a].id, st.packs[b].id))
++	})
++	return order
++}
++
++// placementPreOrder is owned by the existing placement cache and describes
++// only sealed, non-retired slots of that immutable snapshot. All epoch and
++// preselected-pack filters are applied again, even when the order is reused.
++type placementPreOrder struct {
++	slots     []int32
++	ambiguous bool
++}
++
++func (s *Store) placementOrders(st *packState, known map[[2]string]bool, chosen map[int32]bool, tg *tierTargets) ([]int32, *placementPreOrder) {
++	var cur *placementPreOrder
++	if c := s.place; c != nil && c.st == st && c.g == tg.g && c.g == s.graph {
++		cur = c.ordering
++	}
++	if cur == nil && tg.g != nil && tg.g == s.graph && len(st.packs) >= 256 &&
++		len(known) >= len(st.packs)/2 && len(chosen) <= len(st.packs)/8 {
++		cur = &placementPreOrder{}
++		for i, p := range st.packs {
++			if !p.open && !st.isGone(uint32(i)) {
++				cur.slots = append(cur.slots, int32(i))
++			}
++		}
++		order := func(a, b int32) int {
++			return cmp.Or(cmp.Compare(st.packs[a].tier, st.packs[b].tier), cmp.Compare(st.packs[a].id, st.packs[b].id))
++		}
++		slices.SortFunc(cur.slots, order)
++		for j := 1; j < len(cur.slots); j++ {
++			if order(cur.slots[j-1], cur.slots[j]) == 0 {
++				cur.slots = nil
++				cur.ambiguous = true
++				break
++			}
++		}
++	}
++	if cur == nil || cur.ambiguous {
++		return placementSelectionOrder(st, known, chosen), cur
++	}
++	var keep []int32
++	borrow := true
++	for j, i := range cur.slots {
++		p := &st.packs[i]
++		if !chosen[i] && known[[2]string{p.tier.String(), p.id}] {
++			if !borrow {
++				keep = append(keep, i)
++			}
++		} else if borrow {
++			borrow = false
++			if j != 0 {
++				keep = append(keep, cur.slots[:j]...)
++			}
++		}
++	}
++	if borrow {
++		return cur.slots, cur
++	}
++	return keep, cur
++}
++
+ // maintSelectPlacement appends the misplaced sealed packs of T0 to sel.
+ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[2]string]bool, sel []packUsage, opt MaintOptions, rep *MaintReport) ([]packUsage, error) {
+ 	pr := rep.Placement
+@@ -49653,19 +49724,14 @@
+ 			srcBytes += u.Size
+ 		}
+ 	}
+-	var order []int32
+-	for i, p := range st.packs {
+-		if !p.open && !st.isGone(uint32(i)) && !chosen[int32(i)] && ep.packs0[[2]string{p.tier.String(), p.id}] {
+-			order = append(order, int32(i))
+-		}
+-	}
+-	slices.SortFunc(order, func(a, b int32) int {
+-		return cmp.Or(cmp.Compare(st.packs[a].tier, st.packs[b].tier), cmp.Compare(st.packs[a].id, st.packs[b].id))
+-	})
++	order, preordered := s.placementOrders(st, ep.packs0, chosen, tg)
+ 	compact := s.remoteCompactions(st, order, opt.MaxLivePercent)
+ 	staged := map[tier]int64{}
+ 	ready := map[tier]bool{tierHot: true}
+ 	classes := s.placeClasses(st, order, tg, pr)
++	if s.place != nil && s.place.st == st {
++		s.place.ordering = preordered
++	}
+ 	for _, idx := range order {
+ 		p := st.packs[idx]
+ 		c, ok := classes[idx]
+@@ -49749,10 +49815,12 @@
+ 
+ // placeCache is the last placement pass's classes and the state they describe.
+ type placeCache struct {
+-	g   *liveGraph
+-	st  *packState
+-	tr  map[[32]byte]tier
+-	cls map[int32]packClass
++	g        *liveGraph
++	st       *packState
++	tr       map[[32]byte]tier
++	cls      map[int32]packClass
++	ordering *placementPreOrder
++	roster   []int32
+ }
+ 
+ // placeClassVerify makes every incremental class be compared with a fresh one (tests); mismatches are counted.
+@@ -49761,6 +49829,15 @@
+ 
+ // placeClasses classifies the packs of order against tg (missing: unreadable).
+ func (s *Store) placeClasses(st *packState, order []int32, tg *tierTargets, pr *PlacementReport) map[int32]packClass {
++	// The sole caller owns the sorted order and does not mutate a
++	// returned class map. Reuse only a complete, identical quiet roster;
++	// absent prior classes must still be retried.
++	if c, g := s.place, tg.g; !placeClassVerify && c != nil && g != nil &&
++		g == c.g && g == s.graph && c.st == st && g.flipP != nil && len(g.flipP) == 0 &&
++		len(c.tr) == 0 && len(tg.tr) == 0 && len(c.cls) == len(order) && slices.Equal(c.roster, order) {
++		placeClassDeltas.Add(1)
++		return c.cls
++	}
+ 	out := make(map[int32]packClass, len(order))
+ 	redo, delta := s.placeRedo(st, tg)
+ 	c := s.place
+@@ -49785,7 +49862,7 @@
+ 	}
+ 	s.place = nil
+ 	if g := tg.g; g != nil && g == s.graph {
+-		s.place = &placeCache{g: g, st: st, tr: tg.tr, cls: out}
++		s.place = &placeCache{g: g, st: st, tr: tg.tr, cls: out, roster: order}
+ 		g.flipP = map[[32]byte]struct{}{}
+ 	}
+ 	if delta {
+@@ -49797,31 +49874,36 @@
+ // placeRedo lists the packs whose class may differ from the cached one; false: classify every pack.
+ func (s *Store) placeRedo(st *packState, tg *tierTargets) (map[int32]bool, bool) {
+ 	c, g := s.place, tg.g
+-	if c == nil || g == nil || c.g != g || g.flipP == nil || len(st.packs) < len(c.st.packs) || !slices.Equal(st.gone, c.st.gone) {
++	if c == nil || g == nil || c.g != g || g.flipP == nil {
+ 		return nil, false
+ 	}
+-	for i := range c.st.packs {
+-		if a, b := &c.st.packs[i], &st.packs[i]; a.id != b.id || a.tier != b.tier || a.open != b.open {
+-			return nil, false
+-		}
+-	}
+-	old := map[*locIndex]bool{}
+-	for _, ix := range c.st.levels {
+-		old[ix] = true
+-	}
+ 	sums := map[[32]byte]struct{}{}
+-	for _, ix := range st.levels {
+-		if old[ix] {
+-			continue
+-		}
+-		if ix.disk != nil || ix.run != nil {
++	if st != c.st {
++		if len(st.packs) < len(c.st.packs) || !slices.Equal(st.gone, c.st.gone) {
+ 			return nil, false
+ 		}
+-		for i := range ix.recs {
+-			sums[ix.recs[i].sum] = struct{}{}
++		for i := range c.st.packs {
++			if a, b := &c.st.packs[i], &st.packs[i]; a.id != b.id || a.tier != b.tier || a.open != b.open {
++				return nil, false
++			}
+ 		}
+-		for i := range ix.dups {
+-			sums[ix.dups[i].sum] = struct{}{}
++		old := map[*locIndex]bool{}
++		for _, ix := range c.st.levels {
++			old[ix] = true
++		}
++		for _, ix := range st.levels {
++			if old[ix] {
++				continue
++			}
++			if ix.disk != nil || ix.run != nil {
++				return nil, false
++			}
++			for i := range ix.recs {
++				sums[ix.recs[i].sum] = struct{}{}
++			}
++			for i := range ix.dups {
++				sums[ix.dups[i].sum] = struct{}{}
++			}
+ 		}
+ 	}
+ 	for sum := range g.flipP {
+@@ -116355,7 +116437,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
++const rgProducerSource = "5baa846ad1063ff7a6d24cb5825cb677156f3907b8bcc183871e7d5b0b90a351"
+ 
+ // END rgProducerSource
+ 
