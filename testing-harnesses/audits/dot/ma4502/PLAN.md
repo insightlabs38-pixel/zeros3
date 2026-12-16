@@ -1,0 +1,2 @@
+# MA4502: physical byte cost of immutable Vortex base plus exact append tail
+Test two actual layouts from the independent LR1098 data: replace a single versioned object, or preserve the identical base and create a separate exact append object. Ext4 occupancy at base, after update and after explicitly pruned histories + ordinary GC, plus exact signed reads and reopened deep verification in ordinary/race. The two-object read path still pays measured extra requests and metadata; scope is reversible dataset layout, not a new format or default.
