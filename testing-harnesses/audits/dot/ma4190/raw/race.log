@@ -1,0 +1,37 @@
+=== RUN   TestMA4190ParquetFooterComponents
+=== RUN   TestMA4190ParquetFooterComponents/duckdb-wide-384.parquet
+=== RUN   TestMA4190ParquetFooterComponents/duckdb-wide-384.parquet/-8
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-384.parquet width=-8 range=tail n=8 stored=101296 components={Components:0 Bytes:0 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-384.parquet width=-8 range=start n=512 stored=162534 components={Components:1 Bytes:61222 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-384.parquet width=-8 range=cross n=64 stored=162534 components={Components:1 Bytes:61222 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-384.parquet width=-8 range=suffix16 n=16384 stored=162534 components={Components:1 Bytes:61222 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-384.parquet width=-8 range=suffix64 n=65536 stored=224686 components={Components:2 Bytes:123358 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-384.parquet width=-8 range=footer-body n=61222 stored=162534 components={Components:1 Bytes:61222 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-384.parquet width=-8 range=footer-whole n=61230 stored=162534 components={Components:1 Bytes:61222 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-384.parquet width=-8 range=typed n=1169 stored=111598 components={Components:10 Bytes:10142 Nodes:3 Pages:1}
+    audit_history_prune_typed_test.go:140: MA4190 physical fixture=duckdb-wide-384.parquet width=-8 footer=61230 parts=2 regular=4334905 blocks=4345856 files=10
+=== NAME  TestMA4190ParquetFooterComponents/duckdb-wide-384.parquet
+    audit_history_prune_typed_test.go:143: MA4190 exact: duckdb-wide-384.parquet whole, typed page and footer via native signed range
+=== RUN   TestMA4190ParquetFooterComponents/duckdb-wide-768.parquet
+=== RUN   TestMA4190ParquetFooterComponents/duckdb-wide-768.parquet/-8
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-768.parquet width=-8 range=tail n=8 stored=95050 components={Components:0 Bytes:0 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-768.parquet width=-8 range=start n=512 stored=156417 components={Components:1 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-768.parquet width=-8 range=cross n=64 stored=156417 components={Components:1 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-768.parquet width=-8 range=suffix16 n=16384 stored=156417 components={Components:1 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-768.parquet width=-8 range=suffix64 n=65536 stored=156417 components={Components:1 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-768.parquet width=-8 range=footer-body n=61351 stored=156417 components={Components:1 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-768.parquet width=-8 range=footer-whole n=61359 stored=156417 components={Components:1 Bytes:61351 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:131: MA4190 source fixture=duckdb-wide-768.parquet width=-8 range=typed n=383 stored=95877 components={Components:4 Bytes:763 Nodes:2 Pages:1}
+    audit_history_prune_typed_test.go:140: MA4190 physical fixture=duckdb-wide-768.parquet width=-8 footer=61359 parts=2 regular=1207954 blocks=1216512 files=10
+=== NAME  TestMA4190ParquetFooterComponents/duckdb-wide-768.parquet
+    audit_history_prune_typed_test.go:143: MA4190 exact: duckdb-wide-768.parquet whole, typed page and footer via native signed range
+--- PASS: TestMA4190ParquetFooterComponents (5.98s)
+    --- PASS: TestMA4190ParquetFooterComponents/duckdb-wide-384.parquet (4.65s)
+        --- PASS: TestMA4190ParquetFooterComponents/duckdb-wide-384.parquet/-8 (4.65s)
+    --- PASS: TestMA4190ParquetFooterComponents/duckdb-wide-768.parquet (1.32s)
+        --- PASS: TestMA4190ParquetFooterComponents/duckdb-wide-768.parquet/-8 (1.32s)
+=== RUN   TestMA4190FooterBoundary
+    audit_history_prune_typed_test.go:192: MA4190 exact: inline threshold, external body and non-footer boundaries
+--- PASS: TestMA4190FooterBoundary (0.00s)
+PASS
+ok  	zeros3	7.020s

@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
++const rgProducerSource = "cb5e5097538659876a260852b11b99066fc97a0ff9d9a1858958e658398ea692"
+ 
+ // END rgProducerSource
+ 
+@@ -148080,6 +148080,18 @@
+ 	case repPQSpanChunk:
+ 		return e.chunk(s.Chunk)
+ 	}
++
++	// A client may read just the terminal length and magic. Keep an
++	// already-external footer body external and store only its trailer
++	// in the authenticated recipe; small and non-footer frames are unchanged.
++	const trailer int64 = 8
++	if s.Kind == repPQSpanFooter && s.Len-trailer > int64(e.opt.FrameInline) {
++		body := s.Len - trailer
++		if err := e.span(repPQSpan{Off: s.Off, Len: body, Kind: repPQSpanGap}); err != nil {
++			return err
++		}
++		return e.span(repPQSpan{Off: s.Off + body, Len: trailer, Kind: repPQSpanGap})
++	}
+ 	b, err := e.read(s.Off, s.Len)
+ 	if err != nil {
+ 		return err
