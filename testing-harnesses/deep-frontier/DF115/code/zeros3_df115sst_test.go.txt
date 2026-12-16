@@ -1,0 +1,46 @@
+//go:build df115lab
+
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+)
+
+// TestDF115SST times exact 4 KiB range reads of the in-tree RocksDB LZ4/LZ4HC fixtures under hard-codec replay.
+func TestDF115SST(t *testing.T) {
+	for _, f := range []string{"rocksdb_lz4_small.sst", "rocksdb_lz4hc_small.sst"} {
+		data, err := os.ReadFile(filepath.Join("testdata", "p7", f))
+		mustOK(t, err)
+		lim := repStructuredSSTLimits()
+		lim.Hard = true
+		mem := map[repSSID][]byte{}
+		raw, _, _, err := repSSEncode(bytes.NewReader(data), int64(len(data)), repSSOptions{Limits: lim}, func(_ string, id repSSID, b []byte) error { mem[id] = bytes.Clone(b); return nil })
+		if err != nil {
+			fmt.Printf("DF115SST\t%s\terr=%v\n", f, err)
+			continue
+		}
+		get := func(id repSSID) ([]byte, error) { return mem[id], nil }
+		r := rand.New(rand.NewSource(115))
+		var lat []float64
+		for i := 0; i < 200; i++ {
+			off := r.Int63n(int64(len(data)) - 4096)
+			var out bytes.Buffer
+			t0 := time.Now()
+			_, err := repSSDecodeRange(&out, raw, get, off, 4096, lim)
+			lat = append(lat, float64(time.Since(t0).Microseconds()))
+			mustOK(t, err)
+			if !bytes.Equal(out.Bytes(), data[off:off+4096]) {
+				t.Fatal("differs")
+			}
+		}
+		slices.Sort(lat)
+		fmt.Printf("DF115SST\t%s\tsize=%d\trecipe=%d\tp50_us=%.0f\tp90_us=%.0f\tmax_us=%.0f\n", f, len(data), len(raw), lat[100], lat[180], lat[199])
+	}
+}

@@ -23,7 +23,12 @@ LZ4 restart (raw/lab/lz4-*): a fresh-table warm-up joins the producer only after
 restart is not cheap. The minimal exact state is far smaller than F39's 16 KiB table: only entries older than the
 anchor that a later lookup accepts matter (absent entries read as position 0, rejected by the window check past
 64 KiB). Measured 205-860 B per checkpoint (p50), 0.6-2.2% of compressed bytes at 128 KiB spacing; all 2869
-restarts reproduced the producer's sequences exactly (TestDF115LZ4State). Engine adoption: see STATE.
+restarts reproduced the producer's sequences exactly (TestDF115LZ4State). Not adopted: on a held-out cold 4 KiB
+read the replay is 36% of CPU, page prep 34% (predicted dictionary rebuild 27%), GC 18% (raw/lab/profile-heldout-
+lz4-4k.txt), so checkpoints bound first-sight gains near a third, need a fenced recipe flag and a new store feature,
+and the memo below already removes the replay from repeat reads. The limiting cost of a cold LZ4 page read after
+checkpoints would be the dictionary/plaintext rebuild, not the codec. SST LZ4/LZ4HC blocks are small: in-tree
+RocksDB fixtures read 4 KiB in 70-138 us p50 (raw/lab/sst-4k.txt); neither memo nor restart is warranted there.
 
 C. Adopted: hard-page memo (zeros3.go repPQdecodeRangeMemo / repPQpageMemo). A partial read of a Brotli/LZ4 page
 admits the rebuilt page to the store's read cache (96 MiB, derived entry keyed by representation digest + page);
@@ -35,4 +40,7 @@ g-blogs Brotli 3.53-3.73 s -> 0.21-0.23 s, LZ4 0.83 -> 0.05 s, DuckDB LZ4 1.83-1
 
 D. Tests: TestDF115PageMemo (admission rule, key binding, wrong-size entry ignored, eviction at 1 KiB budget, 8
 concurrent readers, 1 and 4 replay workers), TestAuthorityDF115HardPageMemo (archive migration, serial and concurrent
-ranged reads hit the memo, reclaim, reopen, verify). Focused regression subset PASS (raw/regress-focused.txt).
+ranged reads hit the memo, reclaim, reopen, verify). Focused regression subset PASS (raw/regress-focused.txt);
+targeted race on both memo tests PASS (raw/race-memo.txt). No persistent format change; read path only (producer
+sums unchanged). For DF116: hard-page planner prices (splFixed/spliceTouch, Brotli 0.05 us/B) still charge a full
+replay per read; with the memo a repeated partial read of a page is a copy, first sight is unchanged.
