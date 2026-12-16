@@ -1,0 +1,2 @@
+# MA4512: native physical retention on independent real ISOLET data
+Use the exact LR1102 same-schema 617-column typed files. Replay the three controlled history changes with both formats through the pristine ordinary CDC engine. Measure physical allocation before/after update and after historical prune plus ordinary GC. Require exact signed reads after restart and deep verification normal/race. Compare findings against MA4490's synthetic 128-column fixture without generalizing either result.

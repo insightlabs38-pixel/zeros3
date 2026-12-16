@@ -1,0 +1,40 @@
+=== RUN   TestMA4508ExistingBenefitGate
+=== RUN   TestMA4508ExistingBenefitGate/update-single/parquet
+    shape_test.go:160: MA4508 shape=update-single layout=parquet benefit=0.02 copied_store_alloc=3784704 final_alloc=3588096 selection=2 rewrites=2 bytes_read=3361793 bytes_written=3364865 skipped=0 probe_bytes=0
+    shape_test.go:160: MA4508 shape=update-single layout=parquet benefit=0.05 copied_store_alloc=3784704 final_alloc=3588096 selection=2 rewrites=2 bytes_read=3361793 bytes_written=3364865 skipped=0 probe_bytes=0
+    shape_test.go:160: MA4508 shape=update-single layout=parquet benefit=0.10 copied_store_alloc=3784704 final_alloc=3784704 selection=1 rewrites=1 bytes_read=1701 bytes_written=1849 skipped=1 probe_bytes=0
+    shape_test.go:171: MA4500 fs=0xef53 changed=1 supplied=3552248 base=3562937/3592192 retained=3757749/3788800 after_prune_gc=3755733/3784704
+=== RUN   TestMA4508ExistingBenefitGate/update-single/vortex
+    shape_test.go:160: MA4508 shape=update-single layout=vortex benefit=0.02 copied_store_alloc=1802240 final_alloc=1642496 selection=2 rewrites=2 bytes_read=1555198 bytes_written=1507076 skipped=0 probe_bytes=0
+    shape_test.go:160: MA4508 shape=update-single layout=vortex benefit=0.05 copied_store_alloc=1802240 final_alloc=1642496 selection=2 rewrites=2 bytes_read=1555198 bytes_written=1507076 skipped=0 probe_bytes=0
+    shape_test.go:160: MA4508 shape=update-single layout=vortex benefit=0.10 copied_store_alloc=1802240 final_alloc=1802240 selection=1 rewrites=1 bytes_read=873 bytes_written=1021 skipped=1 probe_bytes=0
+    shape_test.go:171: MA4500 fs=0xef53 changed=1 supplied=1658944 base=1667236/1695744 retained=1773611/1806336 after_prune_gc=1772424/1802240
+=== RUN   TestMA4508ExistingBenefitGate/update-scattered/parquet
+    shape_test.go:160: MA4508 shape=update-scattered layout=parquet benefit=0.02 copied_store_alloc=4616192 final_alloc=3588096 selection=2 rewrites=2 bytes_read=2531799 bytes_written=2534259 skipped=0 probe_bytes=0
+    shape_test.go:160: MA4508 shape=update-scattered layout=parquet benefit=0.05 copied_store_alloc=4616192 final_alloc=3588096 selection=2 rewrites=2 bytes_read=2531799 bytes_written=2534259 skipped=0 probe_bytes=0
+    shape_test.go:160: MA4508 shape=update-scattered layout=parquet benefit=0.10 copied_store_alloc=4616192 final_alloc=3588096 selection=2 rewrites=2 bytes_read=2531799 bytes_written=2534259 skipped=0 probe_bytes=0
+    shape_test.go:171: MA4500 fs=0xef53 changed=1 supplied=3552277 base=3562937/3592192 retained=4589224/4620288 after_prune_gc=4587208/4616192
+=== RUN   TestMA4508ExistingBenefitGate/update-scattered/vortex
+    shape_test.go:160: MA4508 shape=update-scattered layout=vortex benefit=0.02 copied_store_alloc=3309568 final_alloc=1650688 selection=2 rewrites=2 bytes_read=51430 bytes_written=8128 skipped=0 probe_bytes=0
+    shape_test.go:160: MA4508 shape=update-scattered layout=vortex benefit=0.05 copied_store_alloc=3309568 final_alloc=1650688 selection=2 rewrites=2 bytes_read=51430 bytes_written=8128 skipped=0 probe_bytes=0
+    shape_test.go:160: MA4508 shape=update-scattered layout=vortex benefit=0.10 copied_store_alloc=3309568 final_alloc=1650688 selection=2 rewrites=2 bytes_read=51430 bytes_written=8128 skipped=0 probe_bytes=0
+    shape_test.go:171: MA4500 fs=0xef53 changed=1 supplied=1658944 base=1667236/1695744 retained=3278739/3313664 after_prune_gc=3277552/3309568
+=== RUN   TestMA4508ExistingBenefitGate/append-tail/parquet
+    shape_test.go:160: MA4508 shape=append-tail layout=parquet benefit=0.02 copied_store_alloc=3801088 final_alloc=3801088 selection=1 rewrites=1 bytes_read=1773 bytes_written=1921 skipped=1 probe_bytes=0
+    shape_test.go:160: MA4508 shape=append-tail layout=parquet benefit=0.05 copied_store_alloc=3801088 final_alloc=3801088 selection=1 rewrites=1 bytes_read=1773 bytes_written=1921 skipped=1 probe_bytes=0
+    shape_test.go:160: MA4508 shape=append-tail layout=parquet benefit=0.10 copied_store_alloc=3801088 final_alloc=3801088 selection=1 rewrites=1 bytes_read=1773 bytes_written=1921 skipped=1 probe_bytes=0
+    shape_test.go:171: MA4500 fs=0xef53 changed=1 supplied=3692220 base=3562937/3592192 retained=3773286/3805184 after_prune_gc=3771270/3801088
+=== RUN   TestMA4508ExistingBenefitGate/append-tail/vortex
+    shape_test.go:160: MA4508 shape=append-tail layout=vortex benefit=0.02 copied_store_alloc=1912832 final_alloc=1912832 selection=1 rewrites=1 bytes_read=909 bytes_written=1057 skipped=0 probe_bytes=0
+    shape_test.go:160: MA4508 shape=append-tail layout=vortex benefit=0.05 copied_store_alloc=1912832 final_alloc=1912832 selection=1 rewrites=1 bytes_read=909 bytes_written=1057 skipped=0 probe_bytes=0
+    shape_test.go:160: MA4508 shape=append-tail layout=vortex benefit=0.10 copied_store_alloc=1912832 final_alloc=1912832 selection=1 rewrites=1 bytes_read=909 bytes_written=1057 skipped=0 probe_bytes=0
+    shape_test.go:171: MA4500 fs=0xef53 changed=1 supplied=1877348 base=1667236/1695744 retained=3547872/3579904 after_prune_gc=1886165/1912832
+--- PASS: TestMA4508ExistingBenefitGate (6.89s)
+    --- PASS: TestMA4508ExistingBenefitGate/update-single/parquet (2.18s)
+    --- PASS: TestMA4508ExistingBenefitGate/update-single/vortex (0.78s)
+    --- PASS: TestMA4508ExistingBenefitGate/update-scattered/parquet (2.24s)
+    --- PASS: TestMA4508ExistingBenefitGate/update-scattered/vortex (0.36s)
+    --- PASS: TestMA4508ExistingBenefitGate/append-tail/parquet (0.96s)
+    --- PASS: TestMA4508ExistingBenefitGate/append-tail/vortex (0.37s)
+PASS
+ok  	command-line-arguments	7.911s
