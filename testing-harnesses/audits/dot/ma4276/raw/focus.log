@@ -1,0 +1,41 @@
+=== RUN   TestMA4276WholeRepack
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=cold round=0 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=31846348 alloc=9040928
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=cold round=0 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=32235235 alloc=8549040
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=cold round=1 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=31319142 alloc=8549056
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=cold round=1 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=32919944 alloc=9027000
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=cold round=2 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=30638734 alloc=9026984
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=cold round=2 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=31382793 alloc=8549040
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=cold round=3 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=31671649 alloc=8549040
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=cold round=3 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=28440005 alloc=9026984
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=warm round=0 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=22071451 alloc=9026984
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=warm round=0 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=21604886 alloc=8549040
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=warm round=1 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=19897128 alloc=8549040
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=warm round=1 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=20122739 alloc=9026984
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=warm round=2 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=21629238 alloc=9026984
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=warm round=2 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=23355620 alloc=8549040
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=warm round=3 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=19757562 alloc=8549040
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=warm round=3 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=22656373 alloc=9026984
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=cold round=0 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=34308109 alloc=9026984
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=cold round=0 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=33223572 alloc=8549040
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=cold round=1 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=35505512 alloc=8549040
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=cold round=1 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=32165985 alloc=9026984
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=cold round=2 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=32200522 alloc=9026984
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=cold round=2 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=33062344 alloc=8549040
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=cold round=3 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=31753953 alloc=8549040
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=cold round=3 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=33371455 alloc=9027000
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=warm round=0 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=75107429 alloc=9026984
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=warm round=0 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=26796579 alloc=8549040
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=warm round=1 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=26776895 alloc=8549056
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=warm round=1 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=25286245 alloc=9026984
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=warm round=2 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=26782659 alloc=9026984
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=warm round=2 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=23455199 alloc=8549056
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=warm round=3 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=24391683 alloc=8549040
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=warm round=3 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=27214481 alloc=9026984
+    zeros3_ma4276_whole_test.go:202: MA4276 apply arm=0 calls=0 probe=41346 written=5566825 reclaimed=28618366 ns=337014257 alloc=77665384
+    zeros3_ma4276_whole_test.go:217: MA4276 ext4 arm=0 before=88838144 after=60223488 delta=28614656
+    zeros3_ma4276_whole_test.go:202: MA4276 apply arm=1 calls=3 probe=41346 written=5566825 reclaimed=28618366 ns=355677078 alloc=77121624
+    zeros3_ma4276_whole_test.go:217: MA4276 ext4 arm=1 before=88838144 after=60223488 delta=28614656
+    zeros3_ma4276_whole_test.go:224: MA4276 exact apply and signed bytes on both arms
+--- PASS: TestMA4276WholeRepack (3.75s)
+PASS
+ok  	zeros3	3.766s

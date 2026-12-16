@@ -1,0 +1,17 @@
+=== RUN   TestMA4276WholeRepack
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=cold round=0 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=292619575 alloc=9052008
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=cold round=0 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=485504060 alloc=8560192
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=warm round=0 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=292233642 alloc=9038136
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=default temp=warm round=0 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=264409321 alloc=8560192
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=cold round=0 arm=0 resident=0 pages=21689 calls=0 probe=41346 selected=1 ns=365024594 alloc=9038136
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=cold round=0 arm=1 resident=0 pages=21689 calls=3 probe=41346 selected=1 ns=349231303 alloc=8560192
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=warm round=0 arm=0 resident=21689 pages=21689 calls=0 probe=41346 selected=1 ns=358083244 alloc=9038136
+    zeros3_ma4276_whole_test.go:164: MA4276 dry mode=recompress temp=warm round=0 arm=1 resident=21689 pages=21689 calls=3 probe=41346 selected=1 ns=658762409 alloc=8560192
+    zeros3_ma4276_whole_test.go:202: MA4276 apply arm=0 calls=0 probe=41346 written=5566825 reclaimed=28618366 ns=5084922801 alloc=259146880
+    zeros3_ma4276_whole_test.go:217: MA4276 ext4 arm=0 before=88838144 after=60223488 delta=28614656
+    zeros3_ma4276_whole_test.go:202: MA4276 apply arm=1 calls=3 probe=41346 written=5566825 reclaimed=28618366 ns=5243256411 alloc=247654240
+    zeros3_ma4276_whole_test.go:217: MA4276 ext4 arm=1 before=88838144 after=60223488 delta=28614656
+    zeros3_ma4276_whole_test.go:224: MA4276 exact apply and signed bytes on both arms
+--- PASS: TestMA4276WholeRepack (22.74s)
+PASS
+ok  	zeros3	23.799s

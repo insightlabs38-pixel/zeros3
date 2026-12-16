@@ -1,0 +1,7 @@
+dry mode page_state stockAlloc:maskAlloc stockElapsed_ns:maskElapsed_ns paired_elapsed_wins
+default cold 9026992:8549040 31242541:31527221 1
+default warm 9026984:8549040 21850344:20751007 3
+recompress cold 9026984:8549040 32785988:33142958 2
+recompress warm 9026984:8549048 26998570:25584289 3
+apply 0 calls=0 probe=41346 written=5566825 reclaimed=28618366 ns=337014257 alloc=77665384
+apply 1 calls=3 probe=41346 written=5566825 reclaimed=28618366 ns=355677078 alloc=77121624
