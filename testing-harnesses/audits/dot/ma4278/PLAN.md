@@ -16,3 +16,10 @@ Replay signed 4/128/512 KiB and whole controls against stock; simulate
 broken sink through an early reader close, not an external target.
 Normal/race, one pristine producer stamp, native signed rotated
 comparison, both cross builds and exact inverse before promotion.
+
+Initial ordinary lifecycle checks passed on both frozen fixtures (64
+requests and 32 first-pull admissions per family, exact stock output);
+the combined phase still failed because the separate CWD-sensitive
+producer test was launched from the wrapper directory. Run producer
+identity from candidate source only. Reuse the already authenticated
+native and race binaries; do not recompile finished binary phases.

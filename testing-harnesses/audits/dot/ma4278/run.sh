@@ -36,7 +36,9 @@ cd ma4278/src
 run_executable_phase native ../raw/native.log ../tmp/carry.test bash ../../run-tools/go-fixture-test.sh -c -o ../tmp/carry.test
 run_executable_phase native-race ../raw/native-race.log ../tmp/carry-race.test bash ../../run-tools/go-fixture-test.sh -race -c -o ../tmp/carry-race.test
 )
-run_phase focus ma4278/raw/focus.log ma4278/tmp/carry.test -test.short -test.v -test.run '^Test(MA4278RequestLifetime|DF45ProducerIdentity)$' -test.count 1 -test.timeout 380s
+( cd ma4278/src; run_phase producer ../raw/producer.log ../tmp/carry.test -test.short -test.v -test.run '^TestDF45ProducerIdentity$' -test.count 1 -test.timeout 60s )
+run_phase focus ma4278/raw/focus.log ma4278/tmp/carry.test -test.short -test.v -test.run '^TestMA4278RequestLifetime$' -test.count 1 -test.timeout 380s
+grep -q '^--- PASS: TestDF45ProducerIdentity' ma4278/raw/producer.log
 run_phase race ma4278/raw/race.log ma4278/tmp/carry-race.test -test.short -test.v -test.run '^Test(MA4278RequestLifetime|MA4254Replay)$' -test.count 1 -test.timeout 460s
 test "$(grep -c 'MA4278 lifetime' ma4278/raw/focus.log)" = 2
 test "$(grep -c 'MA4278 lifetime' ma4278/raw/race.log)" = 2
