@@ -1,0 +1,46 @@
+=== RUN   TestMA4094LiteralShareFrameGate
+=== RUN   TestMA4094LiteralShareFrameGate/relocation
+    audit_history_prune_typed_test.go:118: MA4094 relocation round=0 mode=0 target=1048679 literals=124576 ops=58645 ns=463587568 alloc=97926216 calls=12312
+    audit_history_prune_typed_test.go:118: MA4094 relocation round=0 mode=1 target=1048679 literals=124576 ops=58645 ns=446816688 alloc=95691928 calls=12207
+    audit_history_prune_typed_test.go:118: MA4094 relocation round=0 mode=2 target=1048679 literals=124576 ops=58645 ns=812360013 alloc=100077744 calls=12337
+    audit_history_prune_typed_test.go:118: MA4094 relocation round=0 mode=3 target=1048679 literals=124576 ops=58645 ns=454933738 alloc=97925952 calls=12310
+    audit_history_prune_typed_test.go:121: MA4094 exact: relocation
+=== RUN   TestMA4094LiteralShareFrameGate/record-json
+    audit_history_prune_typed_test.go:118: MA4094 record-json round=0 mode=0 target=1099786 literals=12304 ops=7743 ns=91910730 alloc=17204632 calls=2483
+    audit_history_prune_typed_test.go:118: MA4094 record-json round=0 mode=1 target=1099786 literals=12304 ops=7743 ns=95835556 alloc=12741528 calls=2360
+    audit_history_prune_typed_test.go:118: MA4094 record-json round=0 mode=2 target=1099786 literals=12304 ops=7743 ns=94509520 alloc=10749592 calls=2405
+    audit_history_prune_typed_test.go:118: MA4094 record-json round=0 mode=3 target=1099786 literals=12304 ops=7743 ns=98915502 alloc=9673752 calls=2392
+    audit_history_prune_typed_test.go:121: MA4094 exact: record-json
+=== RUN   TestMA4094LiteralShareFrameGate/unrelated-bytes
+    audit_history_prune_typed_test.go:118: MA4094 unrelated-bytes round=0 mode=0 target=1048576 literals=1048576 ops=1 ns=339463252 alloc=19353192 calls=98
+    audit_history_prune_typed_test.go:118: MA4094 unrelated-bytes round=0 mode=1 target=1048576 literals=1048576 ops=1 ns=63502351 alloc=21504840 calls=122
+    audit_history_prune_typed_test.go:118: MA4094 unrelated-bytes round=0 mode=2 target=1048576 literals=1048576 ops=1 ns=50905927 alloc=20429264 calls=111
+    audit_history_prune_typed_test.go:118: MA4094 unrelated-bytes round=0 mode=3 target=1048576 literals=1048576 ops=1 ns=46011618 alloc=21504840 calls=122
+    audit_history_prune_typed_test.go:121: MA4094 exact: unrelated-bytes
+=== RUN   TestMA4094LiteralShareFrameGate/olmo-three-tensor
+    audit_history_prune_typed_test.go:118: MA4094 olmo-three-tensor round=0 mode=0 target=786432 literals=786432 ops=1 ns=28046494 alloc=15374568 calls=105
+    audit_history_prune_typed_test.go:118: MA4094 olmo-three-tensor round=0 mode=1 target=786432 literals=786432 ops=1 ns=52503197 alloc=16450376 calls=116
+    audit_history_prune_typed_test.go:118: MA4094 olmo-three-tensor round=0 mode=2 target=786432 literals=786432 ops=1 ns=32833526 alloc=17526216 calls=129
+    audit_history_prune_typed_test.go:118: MA4094 olmo-three-tensor round=0 mode=3 target=786432 literals=786432 ops=1 ns=37461123 alloc=15374536 calls=103
+    audit_history_prune_typed_test.go:121: MA4094 exact: olmo-three-tensor
+=== RUN   TestMA4094LiteralShareFrameGate/pythia-three-tensor
+    audit_history_prune_typed_test.go:118: MA4094 pythia-three-tensor round=0 mode=0 target=786432 literals=786432 ops=1 ns=743612878 alloc=14527336 calls=195
+    audit_history_prune_typed_test.go:118: MA4094 pythia-three-tensor round=0 mode=1 target=786432 literals=786432 ops=1 ns=794940456 alloc=15603144 calls=206
+    audit_history_prune_typed_test.go:118: MA4094 pythia-three-tensor round=0 mode=2 target=786432 literals=786432 ops=1 ns=756179200 alloc=16678984 calls=219
+    audit_history_prune_typed_test.go:118: MA4094 pythia-three-tensor round=0 mode=3 target=786432 literals=786432 ops=1 ns=1017160555 alloc=15603144 calls=206
+    audit_history_prune_typed_test.go:121: MA4094 exact: pythia-three-tensor
+=== RUN   TestMA4094LiteralShareFrameGate/smol-three-tensor
+    audit_history_prune_typed_test.go:118: MA4094 smol-three-tensor round=0 mode=0 target=786432 literals=786432 ops=1 ns=99524627 alloc=17570152 calls=172
+    audit_history_prune_typed_test.go:118: MA4094 smol-three-tensor round=0 mode=1 target=786432 literals=786432 ops=1 ns=110887829 alloc=17557832 calls=159
+    audit_history_prune_typed_test.go:118: MA4094 smol-three-tensor round=0 mode=2 target=786432 literals=786432 ops=1 ns=102028315 alloc=15406152 calls=133
+    audit_history_prune_typed_test.go:118: MA4094 smol-three-tensor round=0 mode=3 target=786432 literals=786432 ops=1 ns=121455336 alloc=16481992 calls=146
+    audit_history_prune_typed_test.go:121: MA4094 exact: smol-three-tensor
+--- PASS: TestMA4094LiteralShareFrameGate (18.75s)
+    --- PASS: TestMA4094LiteralShareFrameGate/relocation (2.86s)
+    --- PASS: TestMA4094LiteralShareFrameGate/record-json (0.64s)
+    --- PASS: TestMA4094LiteralShareFrameGate/unrelated-bytes (0.83s)
+    --- PASS: TestMA4094LiteralShareFrameGate/olmo-three-tensor (0.59s)
+    --- PASS: TestMA4094LiteralShareFrameGate/pythia-three-tensor (4.11s)
+    --- PASS: TestMA4094LiteralShareFrameGate/smol-three-tensor (0.90s)
+PASS
+ok  	zeros3	19.791s
