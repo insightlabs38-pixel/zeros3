@@ -1,0 +1,16 @@
+=== RUN   TestMA4446QuietAppendInvalidation
+    shape_test.go:135: MA4446 redundant append stock_redo=25 narrow_redo=0 classified=1
+    shape_test.go:135: MA4446 target becomes available stock_redo=26 narrow_redo=2 classified=3
+    shape_test.go:179: MA4446 arm=0 round=0 class_calls=500 wall_ns=6773675 alloc=5571496
+    shape_test.go:179: MA4446 arm=1 round=0 class_calls=20 wall_ns=453506 alloc=470720
+    shape_test.go:179: MA4446 arm=1 round=1 class_calls=20 wall_ns=425563 alloc=470720
+    shape_test.go:179: MA4446 arm=0 round=1 class_calls=500 wall_ns=5779987 alloc=5565920
+    shape_test.go:179: MA4446 arm=0 round=2 class_calls=500 wall_ns=6029916 alloc=5565920
+    shape_test.go:179: MA4446 arm=1 round=2 class_calls=20 wall_ns=576331 alloc=470720
+    shape_test.go:179: MA4446 arm=1 round=3 class_calls=20 wall_ns=532615 alloc=470720
+    shape_test.go:179: MA4446 arm=0 round=3 class_calls=500 wall_ns=6117447 alloc=5565920
+    shape_test.go:179: MA4446 arm=0 round=4 class_calls=500 wall_ns=5831174 alloc=5565920
+    shape_test.go:179: MA4446 arm=1 round=4 class_calls=20 wall_ns=428718 alloc=470720
+--- PASS: TestMA4446QuietAppendInvalidation (0.04s)
+PASS
+ok  	command-line-arguments	0.052s
