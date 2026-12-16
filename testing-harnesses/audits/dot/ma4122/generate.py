@@ -11,7 +11,7 @@ p=p.replace(old,"rid, e := ma4122PlaneStream(b,rd,n)")
 p+='''
 func ma4122PlaneStream(b *repBuilder,r io.Reader,size int64)([32]byte,error){
     block:=int64(ma4122RecordBytes)
-    if block==repModelWindow||block<=0||size<=block||size>repMaxDescSize||1+(size-1)/block>repMaxDescRefs{
+    if block==repModelWindow||block<=0||block>int64(repDirectMax)||size<=block||size>repMaxDescSize||1+(size-1)/block>repMaxDescRefs{
         return b.putStream(r,size)
     }
     h:=sha256.New()
