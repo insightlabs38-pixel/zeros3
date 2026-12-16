@@ -5,6 +5,7 @@ exec 9>native-stage-0329.lock;flock -w 7200 9
 test "$(git hash-object owner-df117118/upstream/zeros3.go)" = b63eed58c66386e6246ed503663f5459e3a4c486
 test ! -f ma4486/run.exit || exit 0
 test "$(cat ma4478/run.exit)" = 0
+python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2100000000 --age-hours .50 >&2
 . ./run-tools/run_phase.sh
 export GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GO111MODULE=off GOFLAGS="-p=1 -buildvcs=false"
 tmp="$(mktemp -d /tmp/zs-sst-size.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
