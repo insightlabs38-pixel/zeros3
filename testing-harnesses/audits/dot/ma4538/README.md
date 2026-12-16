@@ -1,0 +1,4 @@
+# MA4538: overlapping misses reverify the same packed dictionary
+Use two real native LZRC pack dictionaries and 32 verified reads of their identity and model. With no injected delay, ordinary observed three source loads and race observed two, so the unit test does not establish an uncontrolled-path throughput problem. With an explicitly delayed cold source (3 ms), both ordinary and race burst witnesses make 32 cold source calls for two dictionaries; the warmed repeat makes zero source calls. All bytes and digests match.
+
+The extra work is actual cold native dictionary verification in deliberately overlapped local reads. It is not a remote transfer/speed claim or evidence about prevalence. Preserve the ability to retry transient dictionary I/O failures and leave unrelated dictionary loads independent; MA4540 tests that bounded single-flight alternative.
