@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-import json,re,sys,threading
+import json,re,sys,threading,os
 import numpy as np
 import pyarrow as pa
 import vortex as vx
@@ -30,6 +30,8 @@ for w in widths:
     p=root/f'wide-{w}.vortex'
     vx.io.write(table,str(p))
     bodies[str(w)]=p.read_bytes()
+if os.environ.get("LR1080_MATERIALIZE_ONLY"):
+    raise SystemExit(0)
 traces=defaultdict(list)
 lock=threading.Lock()
 class Probe(BaseHTTPRequestHandler):
