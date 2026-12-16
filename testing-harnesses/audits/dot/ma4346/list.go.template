@@ -41,9 +41,14 @@ func TestMA4346SignedURLList(t *testing.T){
  for size:=0;size<1536;size++{
   for p:=0;p<7;p++{
    key:=strings.Repeat("A",p)+string(fixedBytes[p:p+size])
-   if !bytes.Equal(ma4330AppendXMLText(nil,key),xmlAppendText(nil,key)){t.Fatal("XML encoder changed",size,p)}
+   want:=xmlAppendText(nil,key)
+   for k:=uint32(1);k<=3;k++{
+    ma4346Mode.Store(k)
+    if !bytes.Equal(ma4330AppendXMLText(nil,key),want){t.Fatal("XML encoder changed",size,p,k)}
+   }
   }
  }
+ ma4346Mode.Store(0)
  e:=p2New(t)
  fixed:=[]byte("constant object data")
  for _,panel:=range []struct{name,key string}{{"short","plain.txt"},{"ascii",strings.Repeat("package-code.tgz",55)},{"escaped",strings.Repeat("語 % +&",100)},{"mixed",strings.Repeat("a-long-package-n%C3%BCmber-",29)}}{
