@@ -10,3 +10,11 @@ head to dense exactly once before proceeding. Verify that normal and deliberatel
 forced low test caps leave historical predecessor matches intact on genuine
 inert writer captures. Include long, concat/partial restart and no-model
 controls. This is a prototype, not a stacked producer stamp or default patch.
+
+The independent JS oracle `node ma4178/oracle.js` enumerates 131,072
+abstract traces, 1,179,648 insertions and 63,853 sparse-to-dense switches.
+Every previous head and each possible key remains equal to dense.
+No recycled slots or tombstones: successful keys remain within the
+fixed visited prefix. A failed insertion has not changed the table,
+so its same position can be processed by the ordinary dense loop.
+This does not replace genuine frame or restart checks.

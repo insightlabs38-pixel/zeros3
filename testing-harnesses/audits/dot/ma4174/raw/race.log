@@ -1,0 +1,25 @@
+=== RUN   TestMA4174CrossVersionCLR
+=== RUN   TestMA4174CrossVersionCLR/microsoft.codeanalysis.common
+    audit_history_prune_typed_test.go:221: MA4174 family=microsoft.codeanalysis.common mode=generic bodies=17237 exact_shape=0 selected=0 ops=13241 base_refs=1 encoded=1480052 separate=1987085 full_base_price=1983363 program_sha=761f23fc7062089647d86e5e038441117b1b71fd636a6c839cc9d60934655db1
+    audit_history_prune_typed_test.go:221: MA4174 family=microsoft.codeanalysis.common mode=clipped-control bodies=17237 exact_shape=0 selected=0 ops=33940 base_refs=1 encoded=1524010 separate=1987085 full_base_price=1983363 program_sha=5d4469443ff57ab52314b5913d9327104e8311ada12ac08a3419102ceab1d903
+    audit_history_prune_typed_test.go:221: MA4174 family=microsoft.codeanalysis.common mode=raw-method bodies=17237 exact_shape=2768 selected=65 ops=33882 base_refs=1 encoded=1523977 separate=1987085 full_base_price=1983363 program_sha=22a49da1e7bf1b93709be0e087787bc89454f6cdc05d2e2d550accf943a5db14
+    audit_history_prune_typed_test.go:221: MA4174 family=microsoft.codeanalysis.common mode=normalized-method bodies=17237 exact_shape=17079 selected=3414 ops=41971 base_refs=1 encoded=1528569 separate=1987085 full_base_price=1983363 program_sha=7f75e4294e3fe5c0de52a03e200b592f73f4a2df13814e461c608b6a66a37c58
+    audit_history_prune_typed_test.go:224: MA4174 exact: microsoft.codeanalysis.common all full DLLs without execution
+=== RUN   TestMA4174CrossVersionCLR/newtonsoft.json
+    audit_history_prune_typed_test.go:221: MA4174 family=newtonsoft.json mode=generic bodies=4064 exact_shape=0 selected=0 ops=7949 base_refs=1 encoded=20197 separate=277426 full_base_price=277422 program_sha=9346079efab2899fccc9fa1e5794bff58d54c8c710ff06b6fbc57257c613682b
+    audit_history_prune_typed_test.go:221: MA4174 family=newtonsoft.json mode=clipped-control bodies=4064 exact_shape=0 selected=0 ops=12833 base_refs=1 encoded=24737 separate=277426 full_base_price=277422 program_sha=050679e221fcdfcdb42e5e1da569d447432ceb5f7f276914d0179f55a9ae2129
+    audit_history_prune_typed_test.go:221: MA4174 family=newtonsoft.json mode=raw-method bodies=4064 exact_shape=2909 selected=11 ops=12822 base_refs=1 encoded=24752 separate=277426 full_base_price=277422 program_sha=306f660b0195773375bd626e47b545113ecff6a93c05b1a5a2cae51983a08729
+    audit_history_prune_typed_test.go:221: MA4174 family=newtonsoft.json mode=normalized-method bodies=4064 exact_shape=4060 selected=384 ops=12940 base_refs=1 encoded=24470 separate=277426 full_base_price=277422 program_sha=15ce40957aab287e34466906fdd6912bfb1747898fdfc9198878711193ccc959
+    audit_history_prune_typed_test.go:224: MA4174 exact: newtonsoft.json all full DLLs without execution
+=== RUN   TestMA4174CrossVersionCLR/system.text.json
+    audit_history_prune_typed_test.go:221: MA4174 family=system.text.json mode=generic bodies=4124 exact_shape=0 selected=0 ops=5251 base_refs=1 encoded=40336 separate=258029 full_base_price=258094 program_sha=245969d4ceec6fa566eabc41d30bed8d42ab081e9f46063f4e7c89b3d49e59f8
+    audit_history_prune_typed_test.go:221: MA4174 family=system.text.json mode=clipped-control bodies=4124 exact_shape=0 selected=0 ops=10283 base_refs=1 encoded=43516 separate=258029 full_base_price=258094 program_sha=d46b8d3e4cb17fd6954c9d34f420496ca2c5e2589d3deb17c910306b3148ed3f
+    audit_history_prune_typed_test.go:221: MA4174 family=system.text.json mode=raw-method bodies=4124 exact_shape=2915 selected=16 ops=10265 base_refs=1 encoded=43455 separate=258029 full_base_price=258094 program_sha=31424f5d6dcdd0f4c766ff756c2a54d97af1dc25e2e755211496b3777c4d4497
+    audit_history_prune_typed_test.go:221: MA4174 family=system.text.json mode=normalized-method bodies=4124 exact_shape=4121 selected=417 ops=10469 base_refs=1 encoded=43358 separate=258029 full_base_price=258094 program_sha=ad5b774e41a5d706b5fab91da7bbb71e55d75727e3e5353ec8d2fc9c94eafa19
+    audit_history_prune_typed_test.go:224: MA4174 exact: system.text.json all full DLLs without execution
+--- PASS: TestMA4174CrossVersionCLR (26.88s)
+    --- PASS: TestMA4174CrossVersionCLR/microsoft.codeanalysis.common (22.77s)
+    --- PASS: TestMA4174CrossVersionCLR/newtonsoft.json (2.00s)
+    --- PASS: TestMA4174CrossVersionCLR/system.text.json (2.12s)
+PASS
+ok  	zeros3	27.921s
