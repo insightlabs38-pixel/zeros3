@@ -9,7 +9,7 @@ no codec, wire conversion or record identity changes.
 
 Normal/race pass distinct pinned F32, F16/BF16 edge cases, malformed
 payload differential, narrow control, a real affine predictor guard,
-and 44 exact signed reads per lane on each matrix as a whole. The
+and 44 exact signed replay cells per lane. The
 frozen physical records retain their original identity. Both Linux
 amd64/arm64 builds and exact forward/inverse from the original owner
 pass. No release default or other branch changed.
