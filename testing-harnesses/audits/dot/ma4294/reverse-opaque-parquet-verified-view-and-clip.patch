@@ -1,0 +1,166 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "97d1b5090c30a76a40832b3a23445337e53d8024220a1796f2e16dc510ea1aa4"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 
+@@ -147275,7 +147275,6 @@
+ type repPQdecoder struct {
+ 	rec       *repPQRecipe
+ 	get       repPQGetter
+-	opaqueGet repPQGetter // read-only for an immediate bounded writer
+ 	lim       repPQLimits
+ 	stats     repPQRangeStats
+ 	cols      []repPQcolState
+@@ -147298,16 +147297,7 @@
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+ func (d *repPQdecoder) fetch(member int, want int64) ([]byte, error) {
+-	return d.fetchUsing(member, want, d.get)
+-}
+-func (d *repPQdecoder) fetchOpaque(member int, want int64) ([]byte, error) {
+-	if d.opaqueGet == nil {
+-		return d.fetch(member, want)
+-	}
+-	return d.fetchUsing(member, want, d.opaqueGet)
+-}
+-func (d *repPQdecoder) fetchUsing(member int, want int64, get repPQGetter) ([]byte, error) {
+-	b, err := get(d.rec.Digests[member])
++	b, err := d.get(d.rec.Digests[member])
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -147591,7 +147581,7 @@
+ 	case repPQSegFrameComp:
+ 		return d.fetch(s.Member, s.Len)
+ 	case repPQSegOpaque:
+-		b, err := d.fetchOpaque(s.Member, int64(s.Page.Comp))
++		b, err := d.fetch(s.Member, int64(s.Page.Comp))
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -147625,14 +147615,10 @@
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+ func repPQdecodeRange(w io.Writer, rec *repPQRecipe, get repPQGetter, off, n int64, lim repPQLimits) (repPQRangeStats, error) {
+-	return repPQdecodeRangeWithOpaque(w, rec, get, off, n, lim, nil)
+-}
+-func repPQdecodeRangeWithOpaque(w io.Writer, rec *repPQRecipe, get repPQGetter, off, n int64, lim repPQLimits, opaqueGet repPQGetter) (repPQRangeStats, error) {
+ 	if off < 0 || n < 0 || off > rec.Size || n > rec.Size-off {
+ 		return repPQRangeStats{}, repPQrecipeErr("range [%d,+%d) outside the %d byte file", off, n, rec.Size)
+ 	}
+ 	d := repPQnewDecoder(rec, get, lim)
+-	d.opaqueGet = opaqueGet
+ 	end := off + n
+ 	// first overlapping segment by binary search over the derived offsets
+ 	lo, hi := 0, len(rec.Segs)
+@@ -147710,31 +147696,6 @@
+ 		if err := drain(0); err != nil {
+ 			return d.stats, err
+ 		}
+-		// The opaque payload is already authenticated by the normal getter. A
+-		// nonempty range wholly in one half need not concatenate the page.
+-		if s.Kind == repPQSegOpaque && a < z {
+-			h := int64(len(s.Hdr))
+-			clippedCross := a < h && z > h && z-a < s.Total && z-a <= 256<<10
+-			if (z <= h || a >= h || clippedCross) && s.Total == h+int64(s.Page.Comp) {
+-				payload, err := d.fetchOpaque(s.Member, int64(s.Page.Comp))
+-				if err != nil {
+-					return d.stats, err
+-				}
+-				part := s.Hdr
+-				if clippedCross {
+-					part = make([]byte, z-a)
+-					at := copy(part, s.Hdr[a:])
+-					copy(part[at:], payload[:z-h])
+-					a, z = 0, int64(len(part))
+-				} else if a >= h {
+-					part, a, z = payload, a-h, z-h
+-				}
+-				if _, err := w.Write(part[a:z]); err != nil {
+-					return d.stats, err
+-				}
+-				continue
+-			}
+-		}
+ 		b, err := d.seg(si)
+ 		if err != nil {
+ 			return d.stats, err
+@@ -152103,12 +152064,7 @@
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
+ 	}
+-	lim := repStructuredParquetLimits()
+-	parsed, err := repPQParseRecipe(rec, lim)
+-	if err != nil {
+-		return repPQRangeStats{}, err
+-	}
+-	return repPQdecodeRangeWithOpaque(w, parsed, c.structuredGet, off, n, lim, c.structuredOpaqueView)
++	return repPQDecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -152189,58 +152145,6 @@
+ 	return c.get(id)
+ }
+ 
+-// structuredOpaqueView returns an authenticated direct component for read-only,
+-// synchronous range writing. Descriptors and alternative sources stay on the
+-// old getter. Keep both Size checks and the structured component cap.
+-func (c *repCall) structuredOpaqueView(id [32]byte) ([]byte, error) {
+-	src, ok := c.env.Src.(*storeRepSource)
+-	if !ok || id == repEmptySHA || src.mem != nil || src.missing != nil || src.base != nil || src.desc(id) != nil {
+-		return c.structuredGet(id)
+-	}
+-	size, err := src.Size(id)
+-	if err != nil {
+-		return nil, err
+-	}
+-	if size < 0 || size > 32<<20 {
+-		return nil, errRepLimit
+-	}
+-	if c.declared == nil {
+-		c.declared = make(map[[32]byte]int64, len(c.Rep.Members))
+-		for i := range c.Rep.Members {
+-			if m := &c.Rep.Members[i]; m.Role == repStored {
+-				c.declared[m.SHA] = m.Size
+-			}
+-		}
+-	}
+-	decl := int64(-1)
+-	if n, ok := c.declared[id]; ok {
+-		decl = n
+-	}
+-	size, err = src.Size(id)
+-	if err != nil {
+-		return nil, err
+-	}
+-	if size < 0 || decl >= 0 && size != decl {
+-		return nil, fmt.Errorf("%w: %x is %d bytes, recipe says %d", errRepMismatch, id[:6], size, decl)
+-	}
+-	if cap := c.env.Limits.norm().MaxWhole; size > cap {
+-		return nil, fmt.Errorf("%w: %x is %d bytes (cap %d)", errRepLimit, id[:6], size, cap)
+-	}
+-	if size == 0 {
+-		return c.structuredGet(id)
+-	}
+-	src.mu.Lock()
+-	defer src.mu.Unlock()
+-	payload, err := src.chunk(id, -1)
+-	if err != nil {
+-		return nil, fmt.Errorf("representation: reading %x: %w", id[:6], err)
+-	}
+-	if int64(len(payload)) != size {
+-		return nil, fmt.Errorf("%w: %x returned %d of %d bytes at %d", errRepShort, id[:6], len(payload), size, 0)
+-	}
+-	return payload[:len(payload):len(payload)], nil
+-}
+-
+ // The lab Bundle's whole-corpus byte retention is replaced by immediate CAS writes.
+ func (b *repBuilder) encodeStructured(src io.ReaderAt, size int64, k repKind) (*repObject, error) {
+ 	if size < 0 || size > repMaxInspect {

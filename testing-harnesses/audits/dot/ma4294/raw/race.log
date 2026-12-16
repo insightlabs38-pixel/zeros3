@@ -1,0 +1,45 @@
+=== RUN   TestMA4294ViewAndCross
+=== RUN   TestMA4294ViewAndCross/pa_nested.parquet
+    zeros3_ma4294_combined_test.go:117: MA4294 combined exact fixture=pa_nested.parquet direct=true payload=2009
+=== RUN   TestMA4294ViewAndCross/duckdb-thin-list.parquet
+    zeros3_ma4294_combined_test.go:117: MA4294 combined exact fixture=duckdb-thin-list.parquet direct=true payload=98489
+=== RUN   TestMA4294ViewAndCross/duckdb-mixed-list.parquet
+    zeros3_ma4294_combined_test.go:117: MA4294 combined exact fixture=duckdb-mixed-list.parquet direct=false payload=393825
+--- PASS: TestMA4294ViewAndCross (0.71s)
+    --- PASS: TestMA4294ViewAndCross/pa_nested.parquet (0.38s)
+    --- PASS: TestMA4294ViewAndCross/duckdb-thin-list.parquet (0.14s)
+    --- PASS: TestMA4294ViewAndCross/duckdb-mixed-list.parquet (0.20s)
+=== RUN   TestMA4284OpaqueRange
+=== RUN   TestMA4284OpaqueRange/pa_nested.parquet
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=0 arm=0 loops=4 alloc=10496 ns=27251
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=0 arm=1 loops=4 alloc=2304 ns=16504
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=0 arm=0 loops=4 alloc=10496 ns=20401
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=0 arm=1 loops=4 alloc=2304 ns=12168
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=0 arm=0 loops=4 alloc=10496 ns=17326
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=0 arm=1 loops=4 alloc=2368 ns=11317
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=0 arm=0 loops=4 alloc=10496 ns=16976
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=0 arm=1 loops=4 alloc=10496 ns=16175
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=0 arm=0 loops=4 alloc=10496 ns=17437
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=0 arm=1 loops=4 alloc=10496 ns=16755
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=0 arm=0 loops=4 alloc=10496 ns=16555
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=0 arm=1 loops=4 alloc=10496 ns=16104
+    zeros3_ma4294_opaque_test.go:215: MA4284 exact fixture=pa_nested.parquet checks=56 signed=12 typed=true opaque=2 largest=2009
+=== RUN   TestMA4284OpaqueRange/duckdb-mixed-list.parquet
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=0 arm=0 loops=4 alloc=1607936 ns=9802189
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=0 arm=1 loops=4 alloc=2304 ns=17536
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=0 arm=0 loops=4 alloc=1607936 ns=2395064
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=0 arm=1 loops=4 alloc=2304 ns=14412
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=0 arm=0 loops=4 alloc=1607936 ns=2328743
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=0 arm=1 loops=4 alloc=2368 ns=16906
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=0 arm=0 loops=4 alloc=1607936 ns=2442796
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=0 arm=1 loops=4 alloc=18688 ns=39750
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=0 arm=0 loops=4 alloc=1607936 ns=2852514
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=0 arm=1 loops=4 alloc=526592 ns=3534513
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=0 arm=0 loops=4 alloc=1607936 ns=2255853
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=0 arm=1 loops=4 alloc=1607936 ns=3029171
+    zeros3_ma4294_opaque_test.go:215: MA4284 exact fixture=duckdb-mixed-list.parquet checks=56 signed=12 typed=true opaque=4 largest=393825
+--- PASS: TestMA4284OpaqueRange (0.41s)
+    --- PASS: TestMA4284OpaqueRange/pa_nested.parquet (0.03s)
+    --- PASS: TestMA4284OpaqueRange/duckdb-mixed-list.parquet (0.38s)
+PASS
+ok  	zeros3	2.151s
