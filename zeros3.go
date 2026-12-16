@@ -39022,6 +39022,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	seenManifest := make([]bool, len(uniq))
 	rctx := s.newRepReachCtx(&res)
 	actx := s.newAuthReachCtx(&res)
+	actx.refold = obs != nil
 	if o.graph != nil {
 		actx.onBody = o.graph.body
 		rctx.onRoot = o.graph.rep
@@ -101961,6 +101962,32 @@ type authReachCtx struct {
 	depth   map[[32]byte]int
 	// onBody (DF82, the live graph's builder) is told each record the scan found live, with its own chunks.
 	onBody func(rec *authRecord, own []chunkRef)
+	// refold (DF117, set when a root observer is attached): every root reaching a record must see the record's
+	// whole closure, not only the first root to visit it, since roots differ in requested tier. Each visited
+	// record's own chunks and bases are kept so a later root folds the closure without re-reading it.
+	refold  bool
+	closure map[[32]byte]authFold
+}
+
+// authFold is a visited record's own chunks and bases (authReachCtx.refold).
+type authFold struct {
+	own   []chunkRef
+	bases []xdBaseRef
+}
+
+// fold reports the closure of the visited record sha to want, each record once per root (seen).
+func (a *authReachCtx) fold(sha [32]byte, want func([]chunkRef), seen map[[32]byte]bool) {
+	if seen[sha] {
+		return
+	}
+	seen[sha] = true
+	f := a.closure[sha]
+	for _, b := range f.bases {
+		a.fold(b.SHA, want, seen)
+	}
+	if len(f.own) > 0 {
+		want(f.own)
+	}
 }
 
 func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
@@ -102013,6 +102040,9 @@ func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]by
 		return 0, fmt.Errorf("%w: %x", errAuthCorrupt, sha[:6])
 	}
 	if a.visited[sha] {
+		if a.refold {
+			a.fold(sha, want, map[[32]byte]bool{})
+		}
 		return a.depth[sha], nil
 	}
 	if path[sha] {
@@ -102071,6 +102101,12 @@ func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]by
 		a.onBody(rec, own)
 	}
 	a.recs[sha] = &authRecord{SHA: rec.SHA, Size: rec.Size, Depth: rec.Depth, Form: rec.Form} // later lookups need only the summary
+	if a.refold {
+		if a.closure == nil {
+			a.closure = map[[32]byte]authFold{}
+		}
+		a.closure[sha] = authFold{own: own, bases: rec.Bases}
+	}
 	if len(own) > 0 {
 		want(own)
 	}
