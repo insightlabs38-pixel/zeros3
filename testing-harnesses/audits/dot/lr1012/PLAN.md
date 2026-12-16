@@ -18,3 +18,9 @@ alignment even if a real reader instead requests the entire footer. The
 trace is not HTTP or ZeroS3 traffic; the replay holds recipe/data reads constant
 and ignores frame headers, packing, request scheduling and decoder CPU.
 No PAR3 parser or changes to externally supplied Parquet bytes.
+
+The [pinned DuckDB reader source](https://github.com/duckdb/duckdb/blob/v1.4.2/extension/parquet/parquet_reader.cpp#L95-L124)
+first requests 8 bytes, or a 16–256 KiB estimated suffix when client
+prefetch is eligible, then the real footer if the estimate is short.
+Factor default, forced-off and forced-on client prefetch on the same
+fsspec adapter so its local/remote classification is not an assumption.

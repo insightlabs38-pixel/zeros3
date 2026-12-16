@@ -58,7 +58,7 @@ def price(reads, total, foot_len, spans):
                 union_bytes=sum(spans[i][1]-spans[i][0] for i in touched),union_frames=len(touched))
 
 def run(tmp):
-    dm=load(ma/"writer.json")
+    dm=load(Path(sys.argv[1]) if len(sys.argv)>1 else ma/"writer.json")
     fm=load(here/"fsspec.json")
     for m in (dm,fm):
         unpack(tmp,m)
@@ -121,19 +121,24 @@ def run(tmp):
           "wide-all":f"SELECT {agg(range(q))} FROM {{source}}",
           "selective":f"SELECT {agg([q-1])} FROM {{source}} WHERE c0000=3",
         }
-        for name,sql in queries.items():
-            with duckdb.connect() as db:
-                db.execute("SET threads=1")
-                fs=TraceFS(raw)
-                db.register_filesystem(fs)
-                a=db.execute(sql.format(source="read_parquet('auditrange://file.parquet')")).fetchall()
-                b=db.execute(sql.format(source="read_parquet(?)"),[str(f)]).fetchall()
-                assert a==b and fs.log and all(0<=o<o+n<=len(raw) for o,n in fs.log)
-                choices={kind:price(fs.log,len(raw),body,spans) for kind,spans in layouts(body)}
-                assert choices["unsplit"]["demand"]>=8
-                print(json.dumps(dict(fixture=f.name,columns=q,query=name,parquet_footer=body,
-                                      source_bytes=sum(n for _,n in fs.log),source_calls=len(fs.log),source=fs.log,
-                                      output_sha=digest(json.dumps(a).encode()),layouts=choices),separators=(",",":")))
+        for profile in ("default", "prefetch-off", "prefetch-on"):
+            for name,sql in queries.items():
+                with duckdb.connect() as db:
+                    db.execute("SET threads=1")
+                    if profile=="prefetch-off":
+                        db.execute("SET disable_parquet_prefetching=true")
+                    if profile=="prefetch-on":
+                        db.execute("SET prefetch_all_parquet_files=true")
+                    fs=TraceFS(raw)
+                    db.register_filesystem(fs)
+                    a=db.execute(sql.format(source="read_parquet('auditrange://file.parquet')")).fetchall()
+                    b=db.execute(sql.format(source="read_parquet(?)"),[str(f)]).fetchall()
+                    assert a==b and fs.log and all(0<=o<o+n<=len(raw) for o,n in fs.log)
+                    choices={kind:price(fs.log,len(raw),body,spans) for kind,spans in layouts(body)}
+                    assert choices["unsplit"]["demand"]>=8
+                    print(json.dumps(dict(fixture=f.name,columns=q,query=name,profile=profile,parquet_footer=body,
+                                          source_bytes=sum(n for _,n in fs.log),source_calls=len(fs.log),source=fs.log,
+                                          output_sha=digest(json.dumps(a).encode()),layouts=choices),separators=(",",":")))
 
 if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="lr1012-") as tmp:
