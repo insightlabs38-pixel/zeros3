@@ -1,0 +1,28 @@
+=== RUN   TestMA4138ManagedBodyContent
+=== RUN   TestMA4138ManagedBodyContent/microsoft.codeanalysis.common
+    audit_history_prune_typed_test.go:171: MA4138 body fixture=microsoft.codeanalysis.common width=65536 methods=17237 raw=848332 unique=15006 repeated_raw=19147 compressed_control=378609 compressed_pool=416601 excluded_overlap=0 opaque=0 same_off=0
+    audit_history_prune_typed_test.go:171: MA4138 body fixture=microsoft.codeanalysis.common width=262144 methods=17237 raw=848332 unique=14908 repeated_raw=19824 compressed_control=375539 compressed_pool=414845 excluded_overlap=0 opaque=0 same_off=0
+    audit_history_prune_typed_test.go:171: MA4138 body fixture=microsoft.codeanalysis.common width=5050672 methods=17237 raw=848332 unique=14778 repeated_raw=20926 compressed_control=374419 compressed_pool=415062 excluded_overlap=0 opaque=0 same_off=0
+    audit_history_prune_typed_test.go:174: MA4138 exact: per-body reconstructed source bytes and packed ID stream
+=== RUN   TestMA4138ManagedBodyContent/newtonsoft.json
+    audit_history_prune_typed_test.go:171: MA4138 body fixture=newtonsoft.json width=65536 methods=4064 raw=283366 unique=3775 repeated_raw=2385 compressed_control=117239 compressed_pool=127570 excluded_overlap=0 opaque=0 same_off=0
+    audit_history_prune_typed_test.go:171: MA4138 body fixture=newtonsoft.json width=262144 methods=4064 raw=283366 unique=3751 repeated_raw=2557 compressed_control=116133 compressed_pool=126456 excluded_overlap=0 opaque=0 same_off=0
+    audit_history_prune_typed_test.go:171: MA4138 body fixture=newtonsoft.json width=705296 methods=4064 raw=283366 unique=3744 repeated_raw=2596 compressed_control=115853 compressed_pool=126240 excluded_overlap=0 opaque=0 same_off=0
+    audit_history_prune_typed_test.go:174: MA4138 exact: per-body reconstructed source bytes and packed ID stream
+=== RUN   TestMA4138ManagedBodyContent/system.text.json
+    audit_history_prune_typed_test.go:171: MA4138 body fixture=system.text.json width=65536 methods=4125 raw=237605 unique=3818 repeated_raw=3514 compressed_control=88220 compressed_pool=97929 excluded_overlap=0 opaque=0 same_off=0
+    audit_history_prune_typed_test.go:171: MA4138 body fixture=system.text.json width=262144 methods=4125 raw=237605 unique=3799 repeated_raw=3811 compressed_control=86437 compressed_pool=96055 excluded_overlap=0 opaque=0 same_off=0
+    audit_history_prune_typed_test.go:171: MA4138 body fixture=system.text.json width=716592 methods=4125 raw=237605 unique=3799 repeated_raw=3811 compressed_control=86437 compressed_pool=96055 excluded_overlap=0 opaque=0 same_off=0
+    audit_history_prune_typed_test.go:174: MA4138 exact: per-body reconstructed source bytes and packed ID stream
+=== RUN   TestMA4138ManagedBodyContent/roslyn
+    audit_history_prune_typed_test.go:171: MA4138 body fixture=roslyn width=65536 methods=40910 raw=2391609 unique=35203 repeated_raw=42638 compressed_control=1013909 compressed_pool=1101118 excluded_overlap=0 opaque=0 same_off=0
+    audit_history_prune_typed_test.go:171: MA4138 body fixture=roslyn width=262144 methods=40910 raw=2391609 unique=34892 repeated_raw=45471 compressed_control=1000666 compressed_pool=1090149 excluded_overlap=0 opaque=0 same_off=0
+    audit_history_prune_typed_test.go:171: MA4138 body fixture=roslyn width=7074088 methods=40910 raw=2391609 unique=34592 repeated_raw=48564 compressed_control=997208 compressed_pool=1099975 excluded_overlap=0 opaque=0 same_off=0
+    audit_history_prune_typed_test.go:174: MA4138 exact: per-body reconstructed source bytes and packed ID stream
+--- PASS: TestMA4138ManagedBodyContent (10.48s)
+    --- PASS: TestMA4138ManagedBodyContent/microsoft.codeanalysis.common (2.53s)
+    --- PASS: TestMA4138ManagedBodyContent/newtonsoft.json (0.90s)
+    --- PASS: TestMA4138ManagedBodyContent/system.text.json (0.59s)
+    --- PASS: TestMA4138ManagedBodyContent/roslyn (6.46s)
+PASS
+ok  	zeros3	11.520s

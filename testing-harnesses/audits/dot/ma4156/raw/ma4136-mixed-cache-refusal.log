@@ -1,0 +1,82 @@
+=== RUN   TestMA4136RealHistory
+=== RUN   TestMA4136RealHistory/smol
+=== RUN   TestMA4136RealHistory/smol/cdc
+    audit_history_prune_typed_test.go:230: MA4136 load family=smol mode=cdc index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=917627 calls=12 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=smol mode=cdc index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1590775 calls=12 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=smol mode=cdc index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1813313 calls=6 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:228: read path was not observed
+=== RUN   TestMA4136RealHistory/smol/stock-no-zn7
+    audit_history_prune_typed_test.go:230: MA4136 load family=smol mode=stock-no-zn7 index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=917627 calls=12 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=smol mode=stock-no-zn7 index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1590775 calls=12 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=smol mode=stock-no-zn7 index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1813313 calls=6 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:228: read path was not observed
+=== RUN   TestMA4136RealHistory/smol/stock
+    audit_history_prune_typed_test.go:230: MA4136 load family=smol mode=stock index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=917627 calls=12 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=smol mode=stock index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1590775 calls=12 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=smol mode=stock index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1813313 calls=6 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:228: read path was not observed
+=== NAME  TestMA4136RealHistory/smol
+    audit_history_prune_typed_test.go:247: MA4136 exact: smol: all three signed current and direct archived controls
+=== RUN   TestMA4136RealHistory/pythia
+=== RUN   TestMA4136RealHistory/pythia/cdc
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=cdc index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1234994 calls=12 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=cdc index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1523621 calls=10 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=cdc index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=932550 calls=4 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:228: read path was not observed
+=== RUN   TestMA4136RealHistory/pythia/stock-no-zn7
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock-no-zn7 index=0 form=2 depth=0 zn7=false width=4096 n=12 packed=3714401 calls=35 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock-no-zn7 index=0 form=2 depth=0 zn7=false width=131072 n=12 packed=5234352 calls=45 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock-no-zn7 index=0 form=2 depth=0 zn7=false width=524288 n=12 packed=9571604 calls=80 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock-no-zn7 index=0 form=2 depth=0 zn7=false width=1573096 n=1 packed=1573384 calls=8 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock-no-zn7 index=1 form=2 depth=0 zn7=false width=4096 n=12 packed=3088277 calls=41 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock-no-zn7 index=1 form=2 depth=0 zn7=false width=131072 n=12 packed=4732007 calls=56 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock-no-zn7 index=1 form=2 depth=0 zn7=false width=524288 n=12 packed=8951288 calls=91 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock-no-zn7 index=1 form=2 depth=0 zn7=false width=1573096 n=1 packed=1573496 calls=8 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock-no-zn7 index=2 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1424624 calls=12 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock-no-zn7 index=2 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1316725 calls=10 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock-no-zn7 index=2 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1022305 calls=4 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:228: read path was not observed
+=== RUN   TestMA4136RealHistory/pythia/stock
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock index=0 form=2 depth=0 zn7=false width=4096 n=12 packed=3714401 calls=35 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock index=0 form=2 depth=0 zn7=false width=131072 n=12 packed=5234352 calls=45 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock index=0 form=2 depth=0 zn7=false width=524288 n=12 packed=9571604 calls=80 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock index=0 form=2 depth=0 zn7=false width=1573096 n=1 packed=1573384 calls=8 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock index=1 form=3 depth=1 zn7=true width=4096 n=12 packed=2920478 calls=48 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=pythia mode=stock index=1 form=3 depth=1 zn7=true width=131072 n=12 packed=241081 calls=5 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:228: read path was not observed
+=== NAME  TestMA4136RealHistory/pythia
+    audit_history_prune_typed_test.go:247: MA4136 exact: pythia: all three signed current and direct archived controls
+=== RUN   TestMA4136RealHistory/olmo
+=== RUN   TestMA4136RealHistory/olmo/cdc
+    audit_history_prune_typed_test.go:230: MA4136 load family=olmo mode=cdc index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1616128 calls=12 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=olmo mode=cdc index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1376953 calls=9 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=olmo mode=cdc index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1112356 calls=2 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:228: read path was not observed
+=== RUN   TestMA4136RealHistory/olmo/stock-no-zn7
+    audit_history_prune_typed_test.go:230: MA4136 load family=olmo mode=stock-no-zn7 index=0 form=-1 depth=-1 zn7=false width=4096 n=12 packed=1616128 calls=12 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=olmo mode=stock-no-zn7 index=0 form=-1 depth=-1 zn7=false width=131072 n=12 packed=1376953 calls=9 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=olmo mode=stock-no-zn7 index=0 form=-1 depth=-1 zn7=false width=524288 n=12 packed=1112356 calls=2 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:228: read path was not observed
+=== RUN   TestMA4136RealHistory/olmo/stock
+    audit_history_prune_typed_test.go:230: MA4136 load family=olmo mode=stock index=0 form=1 depth=0 zn7=false width=4096 n=12 packed=1239154 calls=11 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=olmo mode=stock index=0 form=1 depth=0 zn7=false width=131072 n=12 packed=334214 calls=6 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:230: MA4136 load family=olmo mode=stock index=0 form=1 depth=0 zn7=false width=524288 n=12 packed=78453 calls=3 loose=0 loose_calls=0
+    audit_history_prune_typed_test.go:228: read path was not observed
+=== NAME  TestMA4136RealHistory/olmo
+    audit_history_prune_typed_test.go:247: MA4136 exact: olmo: all three signed current and direct archived controls
+--- FAIL: TestMA4136RealHistory (4.74s)
+    --- FAIL: TestMA4136RealHistory/smol (1.40s)
+        --- FAIL: TestMA4136RealHistory/smol/cdc (0.08s)
+        --- FAIL: TestMA4136RealHistory/smol/stock-no-zn7 (0.41s)
+        --- FAIL: TestMA4136RealHistory/smol/stock (0.89s)
+    --- FAIL: TestMA4136RealHistory/pythia (2.28s)
+        --- FAIL: TestMA4136RealHistory/pythia/cdc (0.07s)
+        --- FAIL: TestMA4136RealHistory/pythia/stock-no-zn7 (0.76s)
+        --- FAIL: TestMA4136RealHistory/pythia/stock (1.43s)
+    --- FAIL: TestMA4136RealHistory/olmo (1.06s)
+        --- FAIL: TestMA4136RealHistory/olmo/cdc (0.06s)
+        --- FAIL: TestMA4136RealHistory/olmo/stock-no-zn7 (0.36s)
+        --- FAIL: TestMA4136RealHistory/olmo/stock (0.63s)
+FAIL
+exit status 1
+FAIL	zeros3	4.763s
