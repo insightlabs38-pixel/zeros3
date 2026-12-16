@@ -1,0 +1,92 @@
+// LIST timestamp batching experiment: never retain borrowed pack bytes,
+// and leave immutable keys, cache admission and output order untouched.
+type ma4312Timestamps struct {
+	st *packState
+	valid []bool
+	times []time.Time
+}
+
+type ma4312Row struct {
+	i int
+	sum [32]byte
+	loc packLoc
+	from,to int64
+}
+
+func (s *Store) ma4312LoadTimes(page []listedObject) *ma4312Timestamps {
+	st:=s.packSnap()
+	if st==nil||len(st.packs)==0 {return nil}
+	const win=64
+	const capRead=64<<10
+	const capGap=256
+	const capExtra=128<<10
+	var plan *ma4312Timestamps
+	var extra int64
+	var reader *packRunReader
+	defer func(){if reader!=nil{reader.close()}}()
+	for i:=0;i<len(page)&&s.packSnap()==st;i+=win {
+		var buf [win]ma4312Row
+		rows:=buf[:0]
+		for j:=i;j<min(i+win,len(page));j++{
+			o:=page[j].entry
+			if s.mcache.peek(o.manifestSHA256,o.manifestUUID)!=nil || s.chunkRetired(o.manifestSHA256) {
+				continue
+			}
+			sha:=o.manifestSHA256
+			loc,ok:=packPrimary(s,st,nil,sha,-1)
+			if !ok || loc.tier!=tierHot || st.packs[loc.pack].open || st.isGone(uint32(loc.pack)) {
+				continue
+			}
+			a:=int64(loc.off)-st.locEntry(sha,loc).recHdr()
+			z:=int64(loc.off)+int64(loc.stored)
+			if a<0||z<=a||z-a>capRead{continue}
+			rows=append(rows,ma4312Row{i:j,sum:sha,loc:loc,from:a,to:z})
+		}
+		if len(rows)<4{continue}
+		slices.SortFunc(rows,func(a,b ma4312Row)int{
+			if c:=cmp.Compare(a.loc.pack,b.loc.pack);c!=0{return c}
+			return cmp.Compare(a.from,b.from)
+		})
+		for a:=0;a<len(rows)&&s.packSnap()==st; {
+			first:=rows[a]
+			end,more,logical:=first.to,int64(0),int64(first.loc.logical)
+			b:=a+1
+			for ;b<len(rows);b++{
+				row:=rows[b]
+				g:=row.from-end
+				if row.loc.pack!=first.loc.pack||g<0||g>capGap||
+					row.to-first.from>capRead||extra+more+g>capExtra||
+					logical+int64(row.loc.logical)>int64(packRunMaxLogical) {
+					break
+				}
+				end=row.to;more+=g;logical+=int64(row.loc.logical)
+			}
+			if b-a>=4 {
+				if reader==nil {
+					reader=newPackRunReader(st,s.packTrace,&s.fds)
+				}
+				var ids [win][32]byte
+				var loc [win]packLoc
+				for k,row:=range rows[a:b]{ids[k]=row.sum;loc[k]=row.loc}
+				extra+=more
+				out,errs:=reader.readBoundedGap(ids[:b-a],loc[:b-a],capGap)
+				if s.packSnap()!=st{return nil}
+				for k,raw:=range out {
+					if errs[k]!=nil||!isBinaryManifest(raw){continue}
+					m,_,e:=decodeBinaryManifestCore(raw,false,false)
+					if e!=nil || s.chunkRetired(ids[k]){continue}
+					if plan==nil {
+						plan=&ma4312Timestamps{st:st,valid:make([]bool,len(page)),times:make([]time.Time,len(page))}
+					}
+					j:=rows[a+k].i
+					plan.times[j],plan.valid[j]=m.CreatedAt,true
+					ma4312Batched.Add(1)
+				}
+			}
+			a=b
+		}
+	}
+	if s.packSnap()!=st{return nil}
+	return plan
+}
+

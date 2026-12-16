@@ -1,0 +1,93 @@
+package main
+
+import(
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"runtime"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+var ma4312Enable atomic.Bool
+var ma4312Batched atomic.Int64
+var ma4312Scalars atomic.Int64
+
+type ma4312Writer struct{
+	*httptest.ResponseRecorder
+	before func()
+}
+func(w *ma4312Writer) Write(p []byte)(int,error){if w.before!=nil{w.before();w.before=nil};return w.ResponseRecorder.Write(p)}
+func ma4312CPU(t *testing.T)int64{t.Helper();var r syscall.Rusage;mustOK(t,syscall.Getrusage(syscall.RUSAGE_SELF,&r));return r.Utime.Nano()+r.Stime.Nano()}
+
+func TestMA4312SignedManifestBatches(t *testing.T){
+	useProductionLayout(t)
+	defer ma4312Enable.Store(false)
+	e:=p2New(t)
+	/* STOCK_FIXTURE */
+	trace:=&packTrace{}
+	e.s.packTrace=trace
+	inactive:=func(){
+		c:=&e.s.fds
+		c.mu.Lock();defer c.mu.Unlock()
+		for _,d:=range c.m{if d.refs!=0{t.Error("retained cache descriptor during signed output",d.refs)}}
+	}
+	rounds,loops:=6,4
+	if testRace{rounds,loops=1,1}
+	for _,warm:=range []bool{false,true}{
+		for _,p:=range []struct{name,prefix string;limit,keys int;delimiter bool}{
+			{"dense","dense",512,512,false},{"spread","spread",512,512,false},{"gaps","gaps",512,512,false},
+			{"short","dense",8,8,false},{"empty","empty",512,0,false},{"delimiter","",512,0,true},
+		}{
+			if warm&&p.keys==512{
+				for j:=range 64{
+					key:=fmt.Sprintf("%s/k-%03d",p.prefix,j)
+					if p.prefix=="spread"{key=fmt.Sprintf("spread/k-%03d-%02d",j/12,j%12)}
+					_,_,issue:=e.s.HeadObject("b",key);mustOK(t,issue)
+				}
+			}
+			url:=fmt.Sprintf("http://test.invalid/b?list-type=2&max-keys=%d&prefix=%s%%2F",p.limit,p.prefix)
+			if p.delimiter {url="http://test.invalid/b?list-type=2&delimiter=%2F&max-keys=512"}
+			do:=func()[]byte{
+				r:=mustSignedRequest(t,e.signer,http.MethodGet,url,nil)
+				r.RequestURI=r.URL.RequestURI()
+				w:=&ma4312Writer{ResponseRecorder:httptest.NewRecorder(),before:inactive}
+				e.srv.ServeHTTP(w,r)
+				if w.Code!=200||w.before!=nil{t.Fatal("wrong signed listing",p.name,w.Code)}
+				return w.Body.Bytes()
+			}
+			ma4312Enable.Store(false)
+			want:=do()
+			if bytes.Count(want,[]byte("<LastModified>"))!=p.keys {t.Fatal("wrong signed shape",p.name,p.keys)}
+			if p.delimiter&&bytes.Count(want,[]byte("<CommonPrefixes>"))!=3{t.Fatal("missing common prefixes")}
+			cached:=e.s.mcache.stats()
+			for round:=range rounds{
+				for j:=range 2{
+					mode:=(round+j)&1
+					ma4312Enable.Store(mode==1)
+					var b,m runtime.MemStats; runtime.ReadMemStats(&b)
+					c,now:=ma4312CPU(t),time.Now()
+					ba,sc,ra,by:=ma4312Batched.Load(),ma4312Scalars.Load(),trace.ReadAts.Load(),trace.StoredBytes.Load()
+					for range loops{
+						if !bytes.Equal(do(),want){t.Fatal("signed XML changed",p.name,warm,mode)}
+					}
+					ns,cpu:=time.Since(now).Nanoseconds(),ma4312CPU(t)-c
+					runtime.ReadMemStats(&m)
+					hit,fallback:=ma4312Batched.Load()-ba,ma4312Scalars.Load()-sc
+					reads,data:=trace.ReadAts.Load()-ra,trace.StoredBytes.Load()-by
+					if mode==0&&hit!=0||p.keys<128&&hit!=0||p.name=="gaps"&&hit!=0{t.Fatal("unexpected active merge",p.name,hit)}
+					if mode==1&&(p.name=="dense"||p.name=="spread")&&hit==0{t.Fatal("eligible list did not use verified runs",p.name)}
+					cur:=e.s.mcache.stats()
+					if cur.Loads!=cached.Loads||cur.Entries!=cached.Entries{t.Fatal("changed manifest cache admission")}
+					t.Logf("MA4312 list shape=%s warm=%t round=%d arm=%d loops=%d batched=%d scalar=%d batch_calls=%d batch_bytes=%d cpu_ns=%d wall_ns=%d alloc=%d",p.name,warm,round,mode,loops,hit,fallback,reads,data,cpu,ns,m.TotalAlloc-b.TotalAlloc)
+				}
+			}
+		}
+	}
+	t.Log("MA4312 exact signed range-placement listing and release")
+}
