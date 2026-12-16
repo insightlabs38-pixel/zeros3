@@ -1,0 +1,71 @@
+package main
+
+import(
+ "fmt"
+ "runtime"
+ "slices"
+ "testing"
+ "unsafe"
+)
+
+/* OWNER_ROW */
+
+type narrowRow struct{Key string; Size int64}
+
+func heapBytes()uint64{runtime.GC();runtime.GC();var m runtime.MemStats;runtime.ReadMemStats(&m);return m.HeapAlloc}
+
+func retainTail[T any](rows []T, minority int, separate bool)[]T{
+ n:=len(rows);flags:=make([]uint64,(n+63)/64)
+ for i:=0;i<minority;i++{
+  slot:=i*n/minority
+  flags[slot/64]|=1<<uint(slot%64)
+ }
+ if separate{
+  a:=make([]T,0,minority);b:=make([]T,0,n-minority)
+  for i,v:=range rows {
+   if flags[i/64]&(1<<uint(i%64))!=0{a=append(a,v)}else{b=append(b,v)}
+  }
+  runtime.KeepAlive(b)
+  return a
+ }
+ arena:=make([]T,n);lo,hi:=0,n
+ for i,v:=range rows{
+  if flags[i/64]&(1<<uint(i%64))!=0{hi--;arena[hi]=v}else{arena[lo]=v;lo++}
+ }
+ tail:=arena[hi:n:n];slices.Reverse(tail)
+ runtime.KeepAlive(arena)
+ return tail
+}
+
+func ma4340Measure[T comparable](t *testing.T,name string,rows []T,expected []T){
+ t.Helper()
+ for round:=range 4 {
+  for j:=range 2 {
+   mode:=(j+round)&1
+   old:=heapBytes()
+   tail:=retainTail(rows,len(expected),mode==1)
+   after:=heapBytes()
+   if !slices.Equal(tail,expected){t.Fatal("retained authority order differs")}
+   runtime.KeepAlive(rows)
+   t.Logf("MA4340 heap shape=%s round=%d arm=%d rows=%d auth=%d width=%d retained=%d",name,round,mode,len(rows),len(tail),unsafe.Sizeof(tail[0]),int64(after)-int64(old))
+   runtime.KeepAlive(tail)
+  }
+ }
+}
+
+func TestMA4340AfterPlainRelease(t *testing.T){
+ const n=160000
+ const auth=1600
+ rows:=make([]xmlContent,n)
+ narrow:=make([]narrowRow,n)
+ keep:=make([]xmlContent,0,auth)
+ keepNarrow:=make([]narrowRow,0,auth)
+ for i:=range n{
+  rows[i]=xmlContent{Key:"key",LastModified:"timestamp",ETag:"etag",Size:int64(i),StorageClass:"STANDARD"}
+  narrow[i]=narrowRow{Key:"key",Size:int64(i)}
+  if i%(n/auth)==0{keep=append(keep,rows[i]);keepNarrow=append(keepNarrow,narrow[i])}
+ }
+ ma4340Measure(t,"full",rows,keep)
+ ma4340Measure(t,"narrow",narrow,keepNarrow)
+ t.Log(fmt.Sprintf("MA4340 exact active authority rows %d of %d",auth,n))
+}
