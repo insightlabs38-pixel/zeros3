@@ -15,7 +15,8 @@ export TMPDIR="$tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="
 . ./run-tools/go-fixture-no-vcs.sh
 audit_go_fixture_novcs "$tmp/bin"
 for f in "$PWD"/ma3984/upstream/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma4298/src/;done
-ln -sfn "$PWD/ma4290/src/zeros3.go" ma4298/src/zeros3.go
+rm -f ma4298/src/zeros3.go
+cp ma4290/src/zeros3.go ma4298/src/zeros3.go
 cp ma4298/heap_test.go ma4298/src/zeros3_ma4298_heap_test.go
 python3 ma4270/make-fixtures.py >&2
 export ZEROS3_MA4298_ROOT="$PWD/ma4270"

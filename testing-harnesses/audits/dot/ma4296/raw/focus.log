@@ -1,0 +1,189 @@
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: O: 567 declarations, digest 8fbb658a5b323bce, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: P: 568 declarations, digest 8fbb658a5b323bce, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: E: 157 declarations, digest c0f2545202270962, escapes []
+    zeros3_df45_test.go:152: D: 157 declarations, digest c0f2545202270962, escapes []
+    zeros3_df45_test.go:152: L: 3660 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 160 declarations, digest b2168ee4e21c9061, escapes []
+    zeros3_df45_test.go:152: N: 3669 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 69 declarations, digest ccd1034884875d6c, escapes []
+    zeros3_df45_test.go:152: C: 122 declarations, digest d5346f42fc0117b7, escapes []
+    zeros3_df45_test.go:152: Z: 509 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: K: 3660 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4579 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (3.76s)
+=== RUN   TestMA4254Replay
+=== RUN   TestMA4254Replay/pythia
+=== RUN   TestMA4254Replay/pythia/0-1-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=1 width=4096 requests=16 cpu_ns=58226000 elapsed_ns=46436203 alloc_bytes=34104024 alloc_count=6258
+=== RUN   TestMA4254Replay/pythia/0-1-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=1 width=131072 requests=16 cpu_ns=71729000 elapsed_ns=48655331 alloc_bytes=50009216 alloc_count=6952
+=== RUN   TestMA4254Replay/pythia/0-1-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=1 width=524288 requests=16 cpu_ns=204690000 elapsed_ns=112899732 alloc_bytes=119302576 alloc_count=9693
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=pythia cache=0 workers=1 live_heap_delta=753920
+=== RUN   TestMA4254Replay/pythia/0-1-5943532
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=1 width=5943532 requests=16 cpu_ns=1435578000 elapsed_ns=804595746 alloc_bytes=728500792 alloc_count=34885
+=== RUN   TestMA4254Replay/pythia/0-8-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=8 width=4096 requests=16 cpu_ns=45148000 elapsed_ns=22968871 alloc_bytes=34080624 alloc_count=6079
+=== RUN   TestMA4254Replay/pythia/0-8-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=8 width=131072 requests=16 cpu_ns=61158000 elapsed_ns=31727461 alloc_bytes=49980496 alloc_count=6728
+=== RUN   TestMA4254Replay/pythia/0-8-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=8 width=524288 requests=16 cpu_ns=154883000 elapsed_ns=78104454 alloc_bytes=119256264 alloc_count=9309
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=pythia cache=0 workers=8 live_heap_delta=10099944
+=== RUN   TestMA4254Replay/pythia/0-8-5943532
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=8 width=5943532 requests=16 cpu_ns=1038334000 elapsed_ns=520336714 alloc_bytes=728275344 alloc_count=32903
+=== RUN   TestMA4254Replay/pythia/0-32-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=32 width=4096 requests=32 cpu_ns=94910000 elapsed_ns=48233204 alloc_bytes=70499040 alloc_count=12230
+=== RUN   TestMA4254Replay/pythia/0-32-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=32 width=131072 requests=32 cpu_ns=134104000 elapsed_ns=67737644 alloc_bytes=103758736 alloc_count=13537
+=== RUN   TestMA4254Replay/pythia/0-32-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=0 workers=32 width=524288 requests=32 cpu_ns=349144000 elapsed_ns=176488425 alloc_bytes=240517408 alloc_count=18454
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=pythia cache=0 workers=32 live_heap_delta=45451544
+=== RUN   TestMA4254Replay/pythia/32-1-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=1 width=4096 requests=16 cpu_ns=44781000 elapsed_ns=38084322 alloc_bytes=25771448 alloc_count=5402
+=== RUN   TestMA4254Replay/pythia/32-1-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=1 width=131072 requests=16 cpu_ns=62247000 elapsed_ns=40212032 alloc_bytes=38479520 alloc_count=5716
+=== RUN   TestMA4254Replay/pythia/32-1-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=1 width=524288 requests=16 cpu_ns=143139000 elapsed_ns=78960606 alloc_bytes=99223592 alloc_count=7471
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=pythia cache=32 workers=1 live_heap_delta=272848
+=== RUN   TestMA4254Replay/pythia/32-1-5943532
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=1 width=5943532 requests=16 cpu_ns=879457000 elapsed_ns=498127576 alloc_bytes=595677560 alloc_count=20547
+=== RUN   TestMA4254Replay/pythia/32-8-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=8 width=4096 requests=16 cpu_ns=38966000 elapsed_ns=20723758 alloc_bytes=25750168 alloc_count=5242
+=== RUN   TestMA4254Replay/pythia/32-8-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=8 width=131072 requests=16 cpu_ns=50198000 elapsed_ns=26049503 alloc_bytes=38451936 alloc_count=5505
+=== RUN   TestMA4254Replay/pythia/32-8-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=8 width=524288 requests=16 cpu_ns=136873000 elapsed_ns=69396576 alloc_bytes=99220808 alloc_count=7114
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=pythia cache=32 workers=8 live_heap_delta=2274136
+=== RUN   TestMA4254Replay/pythia/32-8-5943532
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=8 width=5943532 requests=16 cpu_ns=1125789000 elapsed_ns=567953599 alloc_bytes=593764624 alloc_count=18307
+=== RUN   TestMA4254Replay/pythia/32-32-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=32 width=4096 requests=32 cpu_ns=79118000 elapsed_ns=40559837 alloc_bytes=55400952 alloc_count=10717
+=== RUN   TestMA4254Replay/pythia/32-32-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=32 width=131072 requests=32 cpu_ns=152863000 elapsed_ns=77353521 alloc_bytes=82511096 alloc_count=11339
+=== RUN   TestMA4254Replay/pythia/32-32-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=pythia cache=32 workers=32 width=524288 requests=32 cpu_ns=268198000 elapsed_ns=135389596 alloc_bytes=202026960 alloc_count=14415
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=pythia cache=32 workers=32 live_heap_delta=9141768
+=== RUN   TestMA4254Replay/olmo
+=== RUN   TestMA4254Replay/olmo/0-1-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=1 width=4096 requests=16 cpu_ns=33651000 elapsed_ns=27347982 alloc_bytes=26572808 alloc_count=6023
+=== RUN   TestMA4254Replay/olmo/0-1-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=1 width=131072 requests=16 cpu_ns=43873000 elapsed_ns=30621231 alloc_bytes=39696688 alloc_count=6649
+=== RUN   TestMA4254Replay/olmo/0-1-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=1 width=524288 requests=16 cpu_ns=82437000 elapsed_ns=51969832 alloc_bytes=92385672 alloc_count=8987
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=olmo cache=0 workers=1 live_heap_delta=766856
+=== RUN   TestMA4254Replay/olmo/0-1-6291692
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=1 width=6291692 requests=16 cpu_ns=782455000 elapsed_ns=447405555 alloc_bytes=675816312 alloc_count=45491
+=== RUN   TestMA4254Replay/olmo/0-8-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=8 width=4096 requests=16 cpu_ns=33836000 elapsed_ns=17501597 alloc_bytes=26552272 alloc_count=5867
+=== RUN   TestMA4254Replay/olmo/0-8-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=8 width=131072 requests=16 cpu_ns=37051000 elapsed_ns=19005506 alloc_bytes=39669224 alloc_count=6436
+=== RUN   TestMA4254Replay/olmo/0-8-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=8 width=524288 requests=16 cpu_ns=84309000 elapsed_ns=42685083 alloc_bytes=92343736 alloc_count=8642
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=olmo cache=0 workers=8 live_heap_delta=10450200
+=== RUN   TestMA4254Replay/olmo/0-8-6291692
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=8 width=6291692 requests=16 cpu_ns=1163201000 elapsed_ns=590116152 alloc_bytes=675497208 alloc_count=42632
+=== RUN   TestMA4254Replay/olmo/0-32-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=32 width=4096 requests=32 cpu_ns=58913000 elapsed_ns=29970090 alloc_bytes=56837752 alloc_count=12284
+=== RUN   TestMA4254Replay/olmo/0-32-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=32 width=131072 requests=32 cpu_ns=81472000 elapsed_ns=41354201 alloc_bytes=86240352 alloc_count=13827
+=== RUN   TestMA4254Replay/olmo/0-32-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=0 workers=32 width=524288 requests=32 cpu_ns=178806000 elapsed_ns=90221786 alloc_bytes=201000688 alloc_count=19724
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=olmo cache=0 workers=32 live_heap_delta=43890824
+=== RUN   TestMA4254Replay/olmo/32-1-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=1 width=4096 requests=16 cpu_ns=24090000 elapsed_ns=19978533 alloc_bytes=19374952 alloc_count=5075
+=== RUN   TestMA4254Replay/olmo/32-1-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=1 width=131072 requests=16 cpu_ns=35187000 elapsed_ns=23984973 alloc_bytes=29016544 alloc_count=5334
+=== RUN   TestMA4254Replay/olmo/32-1-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=1 width=524288 requests=16 cpu_ns=76300000 elapsed_ns=43753495 alloc_bytes=73167856 alloc_count=6789
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=olmo cache=32 workers=1 live_heap_delta=271032
+=== RUN   TestMA4254Replay/olmo/32-1-6291692
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=1 width=6291692 requests=16 cpu_ns=560004000 elapsed_ns=326766882 alloc_bytes=511845224 alloc_count=25779
+=== RUN   TestMA4254Replay/olmo/32-8-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=8 width=4096 requests=16 cpu_ns=23643000 elapsed_ns=12006030 alloc_bytes=19352480 alloc_count=4909
+=== RUN   TestMA4254Replay/olmo/32-8-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=8 width=131072 requests=16 cpu_ns=24693000 elapsed_ns=12949774 alloc_bytes=28991456 alloc_count=5144
+=== RUN   TestMA4254Replay/olmo/32-8-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=8 width=524288 requests=16 cpu_ns=63375000 elapsed_ns=32644769 alloc_bytes=73453728 alloc_count=6445
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=olmo cache=32 workers=8 live_heap_delta=2304776
+=== RUN   TestMA4254Replay/olmo/32-8-6291692
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=8 width=6291692 requests=16 cpu_ns=713822000 elapsed_ns=362408967 alloc_bytes=503509808 alloc_count=21709
+=== RUN   TestMA4254Replay/olmo/32-32-4096
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=32 width=4096 requests=32 cpu_ns=44287000 elapsed_ns=24351781 alloc_bytes=46350488 alloc_count=10703
+=== RUN   TestMA4254Replay/olmo/32-32-131072
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=32 width=131072 requests=32 cpu_ns=65543000 elapsed_ns=33213993 alloc_bytes=68913168 alloc_count=11464
+=== RUN   TestMA4254Replay/olmo/32-32-524288
+    zeros3_ma4254_bench_test.go:208: MA4254 replay family=olmo cache=32 workers=32 width=524288 requests=32 cpu_ns=152213000 elapsed_ns=77128281 alloc_bytes=163307232 alloc_count=14978
+    zeros3_ma4254_bench_test.go:250: MA4254 retain family=olmo cache=32 workers=32 live_heap_delta=9268888
+--- PASS: TestMA4254Replay (10.03s)
+    --- PASS: TestMA4254Replay/pythia (6.01s)
+        --- PASS: TestMA4254Replay/pythia/0-1-4096 (0.08s)
+        --- PASS: TestMA4254Replay/pythia/0-1-131072 (0.08s)
+        --- PASS: TestMA4254Replay/pythia/0-1-524288 (0.18s)
+        --- PASS: TestMA4254Replay/pythia/0-1-5943532 (1.10s)
+        --- PASS: TestMA4254Replay/pythia/0-8-4096 (0.06s)
+        --- PASS: TestMA4254Replay/pythia/0-8-131072 (0.06s)
+        --- PASS: TestMA4254Replay/pythia/0-8-524288 (0.17s)
+        --- PASS: TestMA4254Replay/pythia/0-8-5943532 (0.80s)
+        --- PASS: TestMA4254Replay/pythia/0-32-4096 (0.08s)
+        --- PASS: TestMA4254Replay/pythia/0-32-131072 (0.10s)
+        --- PASS: TestMA4254Replay/pythia/0-32-524288 (0.56s)
+        --- PASS: TestMA4254Replay/pythia/32-1-4096 (0.07s)
+        --- PASS: TestMA4254Replay/pythia/32-1-131072 (0.07s)
+        --- PASS: TestMA4254Replay/pythia/32-1-524288 (0.14s)
+        --- PASS: TestMA4254Replay/pythia/32-1-5943532 (0.77s)
+        --- PASS: TestMA4254Replay/pythia/32-8-4096 (0.05s)
+        --- PASS: TestMA4254Replay/pythia/32-8-131072 (0.06s)
+        --- PASS: TestMA4254Replay/pythia/32-8-524288 (0.15s)
+        --- PASS: TestMA4254Replay/pythia/32-8-5943532 (0.83s)
+        --- PASS: TestMA4254Replay/pythia/32-32-4096 (0.07s)
+        --- PASS: TestMA4254Replay/pythia/32-32-131072 (0.11s)
+        --- PASS: TestMA4254Replay/pythia/32-32-524288 (0.34s)
+    --- PASS: TestMA4254Replay/olmo (4.02s)
+        --- PASS: TestMA4254Replay/olmo/0-1-4096 (0.05s)
+        --- PASS: TestMA4254Replay/olmo/0-1-131072 (0.06s)
+        --- PASS: TestMA4254Replay/olmo/0-1-524288 (0.10s)
+        --- PASS: TestMA4254Replay/olmo/0-1-6291692 (0.66s)
+        --- PASS: TestMA4254Replay/olmo/0-8-4096 (0.04s)
+        --- PASS: TestMA4254Replay/olmo/0-8-131072 (0.05s)
+        --- PASS: TestMA4254Replay/olmo/0-8-524288 (0.11s)
+        --- PASS: TestMA4254Replay/olmo/0-8-6291692 (0.82s)
+        --- PASS: TestMA4254Replay/olmo/0-32-4096 (0.05s)
+        --- PASS: TestMA4254Replay/olmo/0-32-131072 (0.07s)
+        --- PASS: TestMA4254Replay/olmo/0-32-524288 (0.23s)
+        --- PASS: TestMA4254Replay/olmo/32-1-4096 (0.04s)
+        --- PASS: TestMA4254Replay/olmo/32-1-131072 (0.05s)
+        --- PASS: TestMA4254Replay/olmo/32-1-524288 (0.09s)
+        --- PASS: TestMA4254Replay/olmo/32-1-6291692 (0.54s)
+        --- PASS: TestMA4254Replay/olmo/32-8-4096 (0.03s)
+        --- PASS: TestMA4254Replay/olmo/32-8-131072 (0.04s)
+        --- PASS: TestMA4254Replay/olmo/32-8-524288 (0.09s)
+        --- PASS: TestMA4254Replay/olmo/32-8-6291692 (0.56s)
+        --- PASS: TestMA4254Replay/olmo/32-32-4096 (0.05s)
+        --- PASS: TestMA4254Replay/olmo/32-32-131072 (0.06s)
+        --- PASS: TestMA4254Replay/olmo/32-32-524288 (0.19s)
+=== RUN   TestMA4296ResidualModes
+=== RUN   TestMA4296ResidualModes/pythia-f32
+    zeros3_ma4296_replay_test.go:116: MA4296 exact name=pythia-f32 cases=24
+=== RUN   TestMA4296ResidualModes/olmo-f32
+    zeros3_ma4296_replay_test.go:116: MA4296 exact name=olmo-f32 cases=24
+=== RUN   TestMA4296ResidualModes/f16-bit-edges
+    zeros3_ma4296_replay_test.go:116: MA4296 exact name=f16-bit-edges cases=24
+=== RUN   TestMA4296ResidualModes/bf16-bit-edges
+    zeros3_ma4296_replay_test.go:116: MA4296 exact name=bf16-bit-edges cases=24
+=== RUN   TestMA4296ResidualModes/f32-bit-edges
+    zeros3_ma4296_replay_test.go:116: MA4296 exact name=f32-bit-edges cases=24
+--- PASS: TestMA4296ResidualModes (0.07s)
+    --- PASS: TestMA4296ResidualModes/pythia-f32 (0.01s)
+    --- PASS: TestMA4296ResidualModes/olmo-f32 (0.01s)
+    --- PASS: TestMA4296ResidualModes/f16-bit-edges (0.01s)
+    --- PASS: TestMA4296ResidualModes/bf16-bit-edges (0.01s)
+    --- PASS: TestMA4296ResidualModes/f32-bit-edges (0.01s)
+=== RUN   TestMA4296WindowMix
+    zeros3_ma4296_replay_test.go:174: MA4296 mix family=pythia windows=23 nrc=23 exact_dtype_nrc=0 no_predictor=0
+    zeros3_ma4296_replay_test.go:174: MA4296 mix family=olmo windows=24 nrc=22 exact_dtype_nrc=22 no_predictor=22
+--- PASS: TestMA4296WindowMix (0.09s)
+=== RUN   TestMA4296Affine
+--- PASS: TestMA4296Affine (0.00s)
+PASS
+ok  	zeros3	13.964s

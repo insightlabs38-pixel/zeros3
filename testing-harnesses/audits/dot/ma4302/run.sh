@@ -11,7 +11,8 @@ tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
 export TMPDIR="$tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=100 GOFLAGS="-p=1 -buildvcs=false"
 . ./run-tools/go-fixture-no-vcs.sh
 audit_go_fixture_novcs "$tmp/bin"
-for f in "$PWD"/ma3984/upstream/{go.mod,zeros3.go,zeros3*_test.go};do ln -sfn "$f" ma4302/src/;done
+for f in "$PWD"/ma3984/upstream/{go.mod,zeros3*_test.go};do ln -sfn "$f" ma4302/src/;done
+cp ma3984/upstream/zeros3.go ma4302/src/zeros3.go
 cp ma4302/locality_test.go ma4302/src/zeros3_ma4302_locality_test.go
 cd ma4302/src
 gofmt -w zeros3_ma4302_locality_test.go

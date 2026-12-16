@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145,8 +145,8 @@
+ //   124008    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+ //   125300    Windowed and estimated similarity deltas (extracted dcore)
+ //   127559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   135686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   141958    CLI dispatch, HTTP server/startup, and main
++//   135709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   141981    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
++const rgProducerSource = "c9646950bbb4b504b0bd804b2a64af51a217e94cd91bb4b5fedd613882e0791f"
+ 
+ // END rgProducerSource
+ 
+@@ -133135,6 +133135,20 @@
+ 	return out
+ }
+ 
++func ncNumcoreApplyExactKeyInto(w int, resid, pred, dst []byte) {
++	if w == 4 {
++		for i := 0; i < len(resid); i += 4 {
++			r, p := binary.LittleEndian.Uint32(resid[i:]), binary.LittleEndian.Uint32(pred[i:])
++			binary.LittleEndian.PutUint32(dst[i:], ncNumcore_unkey4(ncNumcore_key4(p)+ncNumcore_unzigzag4(r)))
++		}
++		return
++	}
++	for i := 0; i < len(resid); i += 2 {
++		r, p := binary.LittleEndian.Uint16(resid[i:]), binary.LittleEndian.Uint16(pred[i:])
++		binary.LittleEndian.PutUint16(dst[i:], ncNumcore_unkey2(ncNumcore_key2(p)+ncNumcore_unzigzag2(r)))
++	}
++}
++
+ func ncNumcore_key4(b uint32) uint32 {
+ 	if b&0x80000000 != 0 {
+ 		return ^b
+@@ -134699,9 +134713,14 @@
+ 			if e != nil {
+ 				return e
+ 			}
+-			pred, e := ncNumcore_predWindow(t.P, cd, b, k*t.Win, n, t.Cols)
+-			if e != nil {
+-				return e
++			var pred []byte
++			if wd.Mode == ncNumcoreMPred && wd.Coder == ncNumcoreCNRC && wd.Narrow == 0 && t.P == nil && b.DT == cd && len(b.Data) == n*w {
++				pred = b.Data
++			} else {
++				pred, e = ncNumcore_predWindow(t.P, cd, b, k*t.Win, n, t.Cols)
++				if e != nil {
++					return e
++				}
+ 			}
+ 			if wd.Mode == ncNumcoreMCopy {
+ 				words = pred
+@@ -134713,6 +134732,10 @@
+ 					resid, err = ncNumcore_planesUnpack(payload, w, n)
+ 				}
+ 				if err == nil {
++					if wd.Coder == ncNumcoreCNRC && wd.Narrow == 0 && len(resid) == len(dst) && len(pred) == len(dst) && w == u && (w == 2 || w == 4) {
++						ncNumcoreApplyExactKeyInto(w, resid, pred, dst)
++						return nil
++					}
+ 					words = ncNumcoreApplyResidual(ncNumcoreRKey, w, resid, pred)
+ 				}
+ 			}

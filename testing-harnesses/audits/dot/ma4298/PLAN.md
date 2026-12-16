@@ -15,3 +15,7 @@ descriptor wire, authenticated member identity, or root signature.
 Assert identical root admission/residence and cache checks. Its
 measured heap, not the 6× serialized approximation, determines
 whether saving index words matters enough to warrant more work.
+
+The compiler requires the self-embedded source as an ordinary file.
+Use the byte-identical verified MA4290 engine copied to the test
+package, not a local symlink. The first attempt did not reach tests.
