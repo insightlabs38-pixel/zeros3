@@ -1,0 +1,109 @@
+--- a/run_phase_candidate.sh
++++ b/run_phase_candidate.sh
+@@ -79,30 +79,87 @@
+     fi
+ }
+ 
+-# Reuse a successful compiler phase only with its exact executable.
+-# A cold recovery can have the phase receipt without the generated file.
++# Reuse requires exact log, executable and command fingerprints. A temporary
++# same-directory journal is published only after the child returned success
++# and actually refreshed the expected output. No incomplete output can land.
+ run_executable_phase() {
+     local name="${1:?phase name}" log="${2:?phase log}" out="${3:?phase artifact}"
+     shift 3
+     [[ "$name" =~ ^[A-Za-z0-9._-]+$ && -n "${AUDIT_INPUT_KEY:-}" && "$#" -gt 0 ]] || return 2
+-    local phase="$log.$name.sha256" proof="$log.$name-artifact.sha256" sum evidence tmp
+-    if [[ -f "$phase" ]];then
+-        sum=
+-        if [[ -f "$out" && -x "$out" && ! -L "$out" && -s "$proof" ]];then
+-            sum="$(sha256sum -- "$out")" || return
+-            sum="${sum%% *}"
++    local marker="$log.$name.sha256" proof="$log.$name-artifact.sha256"
++    local input oldInput pending="$log.$name.sha256.executable-pending"
++    local hs asl prev now rc tmp x ah lh fp leaf candidate prefix seen
++    input=$(printf '%s\0' "$AUDIT_INPUT_KEY" "$name" artifact-v2 "$out" "$@" | sha256sum) || return
++    input="${input%% *}"
++    oldInput=$(printf '%s\0' "$AUDIT_INPUT_KEY" "$name" "$@" | sha256sum) || return
++    oldInput="${oldInput%% *}"
++    if [[ -f "$out" && -x "$out" && ! -L "$out" ]]; then
++        hs=$(sha256sum -- "$out") || return
++        hs="${hs%% *}"
++        if [[ -f "$marker" && ! -L "$marker" && -f "$log" && ! -L "$log" && -f "$proof" && ! -L "$proof" && $(<"$proof") == "$hs" ]];then
++            x=$(sha256sum -- "$log") || return
++            if [[ ( $(<"$marker") == "$input ${x%% *}" || $(<"$marker") == "$oldInput ${x%% *}" ) ]] && ! audit_missing_runtime_tests "$name" "$log";then
++                printf 'reuse executable %s [%s]\n' "$name" "${input:0:12}" >&2
++                return 0
++            fi
+         fi
+-        if [[ -z "$sum" || "$sum" != "$(<"$proof")" ]];then
+-            evidence="$(sha256sum -- "$phase")" || return
+-            evidence="${evidence%% *}"
+-            cp -- "$phase" "$phase.no-matching-executable.$evidence" || return
+-            rm -- "$phase" || return
++        if [[ -f "$pending" && ! -L "$pending" ]] &&
++           IFS=$'\t' read -r fp lh ah leaf seen <"$pending" &&
++           [[ "$fp" == "$input" && "$ah" == "$hs" && "$lh" =~ ^[0-9a-f]{64}$ && -z "$seen" ]];then
++            prefix="${log##*/}.$name.attempt."
++            if [[ "$leaf" == "$prefix"* && "${leaf#"$prefix"}" =~ ^[A-Za-z0-9]{6}$ ]]; then
++                candidate="${log%/*}/$leaf"
++                [[ "$log" == */* ]] || candidate="$leaf"
++                for x in "$log" "$candidate"; do
++                    [[ -f "$x" && ! -L "$x" ]] || continue
++                    asl=$(sha256sum -- "$x") || return
++                    if [[ "${asl%% *}" != "$lh" ]] || audit_missing_runtime_tests "$name" "$x";then continue;fi
++                    if [[ "$x" != "$log" ]];then mv -- "$x" "$log" || return;fi
++                    audit_commit_executable "$marker" "$proof" "$input" "$lh" "$ah" || return
++                    rm -f -- "$pending" || return
++                    printf 'recover executable %s [%s]\n' "$name" "${input:0:12}" >&2
++                    return 0
++                done
++            fi
+         fi
+     fi
+-    run_phase "$name" "$log" "$@" || return
+-    [[ -f "$out" && -x "$out" && ! -L "$out" ]] || return 1
+-    sum="$(sha256sum -- "$out")" || return
+-    tmp="$(mktemp -- "$proof.XXXXXX")" || return
+-    printf '%s\n' "${sum%% *}" >"$tmp" || return
+-    mv -- "$tmp" "$proof"
++    [[ ! -L "$out" ]] || return 2
++    prev=
++    if [[ -e "$out" ]];then
++        [[ -f "$out" ]] || return 2
++        prev=$(stat -c '%d:%i:%s:%y:%z' -- "$out") || return
++    fi
++    tmp=$(mktemp -- "$log.$name.attempt.XXXXXX") || return
++    if "$@" >"$tmp" 2>&1;then
++        if audit_missing_runtime_tests "$name" "$tmp";then return 3;fi
++        [[ -f "$out" && -x "$out" && ! -L "$out" ]] || return 1
++        now=$(stat -c '%d:%i:%s:%y:%z' -- "$out") || return
++        if [[ -n "$prev" && "$prev" == "$now" ]];then
++            printf 'phase %s produced no fresh executable: %s\n' "$name" "$tmp" >&2
++            return 1
++        fi
++        x=$(sha256sum -- "$tmp") || return
++        lh="${x%% *}"
++        x=$(sha256sum -- "$out") || return
++        ah="${x%% *}"
++        x=$(mktemp -- "$pending.XXXXXX") || return
++        printf '%s\t%s\t%s\t%s\n' "$input" "$lh" "$ah" "${tmp##*/}" >"$x" || return
++        mv -- "$x" "$pending" || return
++        mv -- "$tmp" "$log" || return
++        audit_commit_executable "$marker" "$proof" "$input" "$lh" "$ah" || return
++        rm -f -- "$pending"
++    else
++        rc=$?
++        printf 'phase %s exited %d; partial log: %s\n' "$name" "$rc" "$tmp" >&2
++        return "$rc"
++    fi
++}
++audit_commit_executable() {
++    local marker="$1" proof="$2" input="$3" lh="$4" ah="$5" q
++    q=$(mktemp -- "$proof.XXXXXX") || return
++    printf '%s\n' "$ah" >"$q" || return
++    mv -- "$q" "$proof" || return
++    q=$(mktemp -- "$marker.XXXXXX") || return
++    printf '%s %s\n' "$input" "$lh" >"$q" || return
++    mv -- "$q" "$marker"
+ }
