@@ -1,0 +1,109 @@
+=== RUN   TestMA4266ParquetFooterComponents
+=== RUN   TestMA4266ParquetFooterComponents/duckdb-late-metadata-192.parquet
+=== RUN   TestMA4266ParquetFooterComponents/duckdb-late-metadata-192.parquet/0
+    audit_history_prune_typed_test.go:204: MA4266 scoped fixture=duckdb-late-metadata-192.parquet range=tail eager=10217 scoped=4073
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-192.parquet width=0 range=tail n=8 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-192.parquet width=0 range=start n=512 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:204: MA4266 scoped fixture=duckdb-late-metadata-192.parquet range=cross eager=10217 scoped=4073
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-192.parquet width=0 range=cross n=64 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-192.parquet width=0 range=suffix4 n=4096 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-192.parquet width=0 range=suffix8 n=8192 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-192.parquet width=0 range=suffix16 n=16384 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-192.parquet width=0 range=suffix32 n=32768 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-192.parquet width=0 range=suffix64 n=65536 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-192.parquet width=0 range=footer-body n=136117 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-192.parquet width=0 range=footer-whole n=136125 stored=400880 components={Components:1 Bytes:136125 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:204: MA4266 scoped fixture=duckdb-late-metadata-192.parquet range=typed eager=10217 scoped=4077
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-192.parquet width=0 range=typed n=1169 stored=293871 components={Components:10 Bytes:14406 Nodes:3 Pages:1}
+    audit_history_prune_typed_test.go:240: MA4266 physical fixture=duckdb-late-metadata-192.parquet width=0 footer=136125 parts=1 external=1 regular=11299964 blocks=11313152 files=11
+=== NAME  TestMA4266ParquetFooterComponents/duckdb-late-metadata-192.parquet
+    audit_history_prune_typed_test.go:243: MA4266 exact: duckdb-late-metadata-192.parquet whole, typed page and footer via native signed range
+=== RUN   TestMA4266ParquetFooterComponents/duckdb-late-metadata-768.parquet
+=== RUN   TestMA4266ParquetFooterComponents/duckdb-late-metadata-768.parquet/0
+    audit_history_prune_typed_test.go:204: MA4266 scoped fixture=duckdb-late-metadata-768.parquet range=tail eager=13101 scoped=6957
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-768.parquet width=0 range=tail n=8 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-768.parquet width=0 range=start n=512 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:204: MA4266 scoped fixture=duckdb-late-metadata-768.parquet range=cross eager=13101 scoped=6957
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-768.parquet width=0 range=cross n=64 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-768.parquet width=0 range=suffix4 n=4096 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-768.parquet width=0 range=suffix8 n=8192 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-768.parquet width=0 range=suffix16 n=16384 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-768.parquet width=0 range=suffix32 n=32768 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-768.parquet width=0 range=suffix64 n=65536 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-768.parquet width=0 range=footer-body n=178740 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-768.parquet width=0 range=footer-whole n=178748 stored=487434 components={Components:1 Bytes:178748 Nodes:0 Pages:0}
+    audit_history_prune_typed_test.go:204: MA4266 scoped fixture=duckdb-late-metadata-768.parquet range=typed eager=13101 scoped=6961
+    audit_history_prune_typed_test.go:215: MA4266 source fixture=duckdb-late-metadata-768.parquet width=0 range=typed n=1169 stored=330380 components={Components:10 Bytes:10695 Nodes:3 Pages:1}
+    audit_history_prune_typed_test.go:240: MA4266 physical fixture=duckdb-late-metadata-768.parquet width=0 footer=178748 parts=1 external=1 regular=13610537 blocks=13623296 files=11
+=== NAME  TestMA4266ParquetFooterComponents/duckdb-late-metadata-768.parquet
+    audit_history_prune_typed_test.go:243: MA4266 exact: duckdb-late-metadata-768.parquet whole, typed page and footer via native signed range
+--- PASS: TestMA4266ParquetFooterComponents (34.48s)
+    --- PASS: TestMA4266ParquetFooterComponents/duckdb-late-metadata-192.parquet (16.72s)
+        --- PASS: TestMA4266ParquetFooterComponents/duckdb-late-metadata-192.parquet/0 (16.71s)
+    --- PASS: TestMA4266ParquetFooterComponents/duckdb-late-metadata-768.parquet (17.75s)
+        --- PASS: TestMA4266ParquetFooterComponents/duckdb-late-metadata-768.parquet/0 (17.73s)
+=== RUN   TestMA4266ExplicitBoundaries
+    zeros3_ma4266_matrix_test.go:46: MA4266 pad exact: 990 boundaries
+--- PASS: TestMA4266ExplicitBoundaries (0.07s)
+=== RUN   TestMA4266IndependentParquet
+=== RUN   TestMA4266IndependentParquet/pa_brotli.parquet
+    zeros3_ma4266_matrix_test.go:117: MA4266 hold exact: pa_brotli.parquet
+=== RUN   TestMA4266IndependentParquet/pa_lz4_raw.parquet
+    zeros3_ma4266_matrix_test.go:117: MA4266 hold exact: pa_lz4_raw.parquet
+=== RUN   TestMA4266IndependentParquet/pa_gzip.parquet
+    zeros3_ma4266_matrix_test.go:83: MA4266 hold exact: pa_gzip.parquet unchanged clean fallback
+=== RUN   TestMA4266IndependentParquet/pa_nested.parquet
+    zeros3_ma4266_matrix_test.go:117: MA4266 hold exact: pa_nested.parquet
+--- PASS: TestMA4266IndependentParquet (2.35s)
+    --- PASS: TestMA4266IndependentParquet/pa_brotli.parquet (2.19s)
+    --- PASS: TestMA4266IndependentParquet/pa_lz4_raw.parquet (0.15s)
+    --- PASS: TestMA4266IndependentParquet/pa_gzip.parquet (0.01s)
+    --- PASS: TestMA4266IndependentParquet/pa_nested.parquet (0.01s)
+=== RUN   TestMA4294ViewAndCross
+=== RUN   TestMA4294ViewAndCross/pa_nested.parquet
+    zeros3_ma4294_combined_test.go:117: MA4294 combined exact fixture=pa_nested.parquet direct=true payload=2009
+=== RUN   TestMA4294ViewAndCross/duckdb-thin-list.parquet
+    zeros3_ma4294_combined_test.go:117: MA4294 combined exact fixture=duckdb-thin-list.parquet direct=true payload=98489
+=== RUN   TestMA4294ViewAndCross/duckdb-mixed-list.parquet
+    zeros3_ma4294_combined_test.go:117: MA4294 combined exact fixture=duckdb-mixed-list.parquet direct=false payload=393825
+--- PASS: TestMA4294ViewAndCross (0.28s)
+    --- PASS: TestMA4294ViewAndCross/pa_nested.parquet (0.01s)
+    --- PASS: TestMA4294ViewAndCross/duckdb-thin-list.parquet (0.07s)
+    --- PASS: TestMA4294ViewAndCross/duckdb-mixed-list.parquet (0.20s)
+=== RUN   TestMA4284OpaqueRange
+=== RUN   TestMA4284OpaqueRange/pa_nested.parquet
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=0 arm=0 loops=4 alloc=10496 ns=58047
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=header round=0 arm=1 loops=4 alloc=2304 ns=13410
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=0 arm=0 loops=4 alloc=10496 ns=18467
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=payload round=0 arm=1 loops=4 alloc=2304 ns=10285
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=0 arm=0 loops=4 alloc=10496 ns=16935
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross round=0 arm=1 loops=4 alloc=2368 ns=10977
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=0 arm=0 loops=4 alloc=10496 ns=18007
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross4k round=0 arm=1 loops=4 alloc=10496 ns=17637
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=0 arm=0 loops=4 alloc=10496 ns=16064
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=cross128k round=0 arm=1 loops=4 alloc=10496 ns=15974
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=0 arm=0 loops=4 alloc=10496 ns=26970
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=pa_nested.parquet class=above round=0 arm=1 loops=4 alloc=10496 ns=31668
+    zeros3_ma4294_opaque_test.go:215: MA4284 exact fixture=pa_nested.parquet checks=56 signed=12 typed=true opaque=2 largest=2009
+=== RUN   TestMA4284OpaqueRange/duckdb-mixed-list.parquet
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=0 arm=0 loops=4 alloc=1607936 ns=2431599
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=header round=0 arm=1 loops=4 alloc=2304 ns=25529
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=0 arm=0 loops=4 alloc=1607936 ns=7719777
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=payload round=0 arm=1 loops=4 alloc=2304 ns=25499
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=0 arm=0 loops=4 alloc=1607936 ns=2150675
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross round=0 arm=1 loops=4 alloc=2368 ns=24917
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=0 arm=0 loops=4 alloc=1607936 ns=2408314
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross4k round=0 arm=1 loops=4 alloc=18688 ns=42464
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=0 arm=0 loops=4 alloc=1607936 ns=3272738
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=cross128k round=0 arm=1 loops=4 alloc=526592 ns=2267782
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=0 arm=0 loops=4 alloc=1607936 ns=2377337
+    zeros3_ma4294_opaque_test.go:211: MA4284 trial fixture=duckdb-mixed-list.parquet class=above round=0 arm=1 loops=4 alloc=1607936 ns=2865674
+    zeros3_ma4294_opaque_test.go:215: MA4284 exact fixture=duckdb-mixed-list.parquet checks=56 signed=12 typed=true opaque=4 largest=393825
+--- PASS: TestMA4284OpaqueRange (0.43s)
+    --- PASS: TestMA4284OpaqueRange/pa_nested.parquet (0.04s)
+    --- PASS: TestMA4284OpaqueRange/duckdb-mixed-list.parquet (0.39s)
+=== RUN   TestMA4304MixedTypedAndOpaque
+    zeros3_ma4304_mixed_test.go:109: MA4304 mixed exact columns=193 explicit=1536 skipped=1535 opaque=9 signed=5 crossing_bytes=119
+--- PASS: TestMA4304MixedTypedAndOpaque (10.19s)
+PASS
+ok  	zeros3	48.843s
