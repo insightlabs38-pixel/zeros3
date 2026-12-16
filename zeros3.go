@@ -46859,6 +46859,10 @@ type MaintOptions struct {
 	// packs join the pass's rewrites, then local cold packs are offloaded and
 	// retired remote objects collected when the store has a remote.
 	Placement bool `json:"placement,omitempty"`
+	// MinMisplacedPercent (DF117) is `tier rebalance -min-misplaced-percent` for placement passes: a sealed pack
+	// that also keeps well-placed records is rewritten for placement only once this share of its live bytes is
+	// misplaced (a pack rewritten anyway places all of its records). Zero converges exactly.
+	MinMisplacedPercent int `json:"min_misplaced_percent,omitempty"`
 	// reuse lets the mark take verified manifest closures from the previous mark (DF48). The runner sets it
 	// for scheduled passes; an explicit pass reads every manifest.
 	reuse bool
@@ -46920,7 +46924,7 @@ func (o MaintOptions) encoding() packEncoding {
 }
 
 func defaultMaintOptions() MaintOptions {
-	return MaintOptions{GC: true, Repack: true, MaxSourcePacks: 8, MaxLivePercent: defaultRepackMaxLivePercent, RecompressRaw: true,
+	return MaintOptions{GC: true, Repack: true, MaxSourcePacks: 8, MaxLivePercent: defaultRepackMaxLivePercent, RecompressRaw: true, MinMisplacedPercent: placeMinMisplacedPercent,
 		TargetBytes: defaultPackTargetBytes, Compress: true, MaxDeletes: 1 << 18, Wait: 10 * time.Minute}
 }
 
@@ -47081,9 +47085,18 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 	tg, live := rep.tg, rep.live
 	rep.tg, rep.live = nil, nil
 	if err == nil && rep.Deferred == "" && ctx.Err() == nil {
+		quietOn := opt.RecompressRaw && opt.Repack && opt.Compress
 		if tg != nil {
+			// DF117: a placement pass that did not rotate for placement still seals a quiet segment by the DF85
+			// rule (without it the active segment of a placement store kept its dead and compressible bytes until
+			// it rolled). Both rules judge "quiet" against the previous pass's look.
+			seq, size := s.rotSeq, s.rotSize
 			s.maintRotate(tg, rep.Placement)
-		} else if opt.RecompressRaw && opt.Repack && opt.Compress {
+			if quietOn && rep.Placement.RotatedBytes == 0 && rep.Placement.RotateError == "" {
+				s.rotSeq, s.rotSize = seq, size
+				s.maintRotateQuiet(&rep, live, opt.BlockLog)
+			}
+		} else if quietOn {
 			s.maintRotateQuiet(&rep, live, opt.BlockLog)
 		}
 	}
@@ -49566,7 +49579,10 @@ type PlacementReport struct {
 	SpaceDeferred         int    `json:"space_deferred,omitempty"`
 	Unreadable            int    `json:"unreadable_packs,omitempty"`
 	ClassifyMicros        int64  `json:"classify_us"`
-	Classified            int    `json:"classified_packs,omitempty"` // read and classified (DF117: the others kept their class)
+	Classified            int    `json:"classified_packs,omitempty"`      // read and classified (DF117: the others kept their class)
+	BelowMisplacedShare   int    `json:"below_misplaced_share,omitempty"` // mixed packs left below MinMisplacedPercent
+	// BelowMisplacedLogicalBytes: their misplaced logical bytes (placement debt the share rule leaves).
+	BelowMisplacedLogicalBytes int64 `json:"below_misplaced_logical_bytes,omitempty"`
 	// ActiveEligibleBytes: payload of the active segment whose target tier is
 	// not hot; RotatedBytes: the size of the segment the pass sealed for it.
 	ActiveEligibleBytes int64  `json:"active_eligible_bytes,omitempty"`
@@ -49589,6 +49605,12 @@ type PlacementReport struct {
 // maintOffloadBytes bounds the pack bytes one pass offloads (a single larger
 // pack still goes alone).
 var maintOffloadBytes int64 = 1 << 30
+
+// placeMinMisplacedPercent is online placement's default MinMisplacedPercent (DF117): DF37's quarter rule for the
+// active segment applied to sealed packs, so placing a pack's records copies at most three well-placed bytes per
+// placed one. Exact convergence (0) wrote 2.1-3.0x the device bytes at equal byte-hours on three authentic
+// histories; 50 saved another 5-6% of writes for twice the misplaced byte-hours (DF117 README, part C).
+const placeMinMisplacedPercent = 25
 
 // maintPlacementTargets loads the policy for one pass; a malformed policy or
 // tier root disables placement for the pass, never the rest of it.
@@ -49640,7 +49662,11 @@ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[
 			pr.Unreadable++ // left in place; verify reports it
 			continue
 		}
-		action, _ := s.rebalanceAction(p, c, rebalanceOptions{Compress: opt.Compress})
+		action, _ := s.rebalanceAction(p, c, rebalanceOptions{Compress: opt.Compress, MinMisplacedPercent: opt.MinMisplacedPercent})
+		if action == "deferred" {
+			pr.BelowMisplacedShare++
+			pr.BelowMisplacedLogicalBytes += c.movedLogical
+		}
 		switch {
 		case action != "compliant" && action != "deferred":
 			pr.MisplacedPacks++

@@ -90,6 +90,9 @@ func TestDF37RotateActiveSegmentPlacesHistory(t *testing.T) {
 			tr.run(s, stop, &wg, 3)
 			opt := defaultMaintOptions()
 			opt.Placement, opt.Wait = true, time.Minute
+			// DF117: a placement pass also seals a quiet segment by the DF85 rule (with RecompressRaw); the
+			// control disables both rules.
+			opt.RecompressRaw = rotate
 			// Passes beside the traffic (the writer keeps adding history, so
 			// these need not converge), then convergence once it stops.
 			var reps []MaintReport

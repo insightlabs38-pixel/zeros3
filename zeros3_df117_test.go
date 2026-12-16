@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"maps"
+	"math"
 	"os"
 	"slices"
 	"strings"
@@ -589,5 +590,41 @@ func TestDF117PlacementDamageFailsClosed(t *testing.T) {
 	}
 	if d := df117Diff(df117Oracle(t, s), df117Targets(t, &tierTargets{g: s.graph}), false); len(d) > 0 {
 		t.Fatalf("after repair: %d chunks differ from the oracle", len(d))
+	}
+}
+
+// A placement store that writes less than DF37's rotation threshold: the DF85 quiet rule seals its active segment
+// once a pass sees it unchanged, and the next pass places the history it held (before DF117 the segment kept the
+// history hot, and its dead bytes, until it rolled).
+func TestDF117QuietSegmentPlaced(t *testing.T) {
+	oldRot, oldMin := segRotateMinBytes, segMinSealBytes
+	segRotateMinBytes, segMinSealBytes = math.MaxInt64, 256<<10 // DF37 never fires; a small segment counts as sealable
+	t.Cleanup(func() { segRotateMinBytes, segMinSealBytes = oldRot, oldMin })
+	s, _ := df48Store(t)
+	defer s.Close()
+	for v := range 4 {
+		for k := range 6 {
+			_, err := s.PutObject("b", fmt.Sprintf("k%d", k), b4Body(100*v+k, 40<<10), "application/octet-stream", nil)
+			mustOK(t, err)
+		}
+	}
+	opt := defaultMaintOptions()
+	opt.reuse, opt.Placement = true, true
+	var rotated int64
+	placed := 0
+	for range 6 {
+		rep, err := s.maintainOnline(t.Context(), opt)
+		mustOK(t, err)
+		rotated += rep.RotatedBytes
+		placed += rep.Placement.Packs
+		if rep.Placement.RotatedBytes != 0 {
+			t.Fatalf("DF37 rotation fired below its threshold: %+v", rep.Placement)
+		}
+	}
+	if rotated == 0 || placed == 0 {
+		t.Fatalf("quiet segment: rotated %d bytes, placed %d packs", rotated, placed)
+	}
+	if d := df117Placed(t, s, df117Oracle(t, s)); len(d) > 0 {
+		t.Fatalf("%d live chunks are not in their target tier: %v", len(d), d[:min(len(d), 6)])
 	}
 }

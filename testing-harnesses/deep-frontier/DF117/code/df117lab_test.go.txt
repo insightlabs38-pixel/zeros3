@@ -458,6 +458,9 @@ func (l *f40Lab) pass() MaintReport {
 	opt := l.opt
 	opt.reuse = true
 	opt.Placement = os.Getenv("DF117_PLACE") == "1"
+	if v, err := strconv.Atoi(os.Getenv("DF117_MINMIS")); err == nil {
+		df117SetMinMisplaced(&opt, v)
+	}
 	var m0, m1 runtime.MemStats
 	runtime.ReadMemStats(&m0)
 	c0 := f40CPU()
@@ -471,12 +474,12 @@ func (l *f40Lab) pass() MaintReport {
 	if os.Getenv("DF117_TAUDIT") == "1" {
 		df117LabAudit(l)
 	}
-	var cls, mis, moved int64
+	var cls, mis, moved, misB int64
 	if p := rep.Placement; p != nil {
-		cls, mis, moved = p.ClassifyMicros, int64(p.MisplacedPacks), int64(p.Packs)
+		cls, mis, moved, misB = p.ClassifyMicros, int64(p.MisplacedPacks), int64(p.Packs), p.MisplacedLogicalBytes+df117BelowShare(p)
 	}
-	fmt.Printf("F40PASS\t%d\t%s\tidle=%v\tmark=%q\tscan_ms=%d\tclassify_us=%d\tmisplaced=%d\tplaced=%d\tcpu_ms=%d\talloc=%d\tgraph_bytes=%d\n", l.step, j, rep.foundNothing(),
-		rep.GraphMark, rep.ScanMS, cls, mis, moved, cpu.Milliseconds(), m1.TotalAlloc-m0.TotalAlloc, rep.GraphBytes)
+	fmt.Printf("F40PASS\t%d\t%s\tidle=%v\tmark=%q\tscan_ms=%d\tclassify_us=%d\tmisplaced=%d\tplaced=%d\tcpu_ms=%d\talloc=%d\tgraph_bytes=%d\tmis_bytes=%d\n", l.step, j, rep.foundNothing(),
+		rep.GraphMark, rep.ScanMS, cls, mis, moved, cpu.Milliseconds(), m1.TotalAlloc-m0.TotalAlloc, rep.GraphBytes, misB)
 	return rep
 }
 

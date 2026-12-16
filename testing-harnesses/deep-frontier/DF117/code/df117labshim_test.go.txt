@@ -33,3 +33,7 @@ func df117LabVerify() func() {
 }
 
 func df117Classified(pr *PlacementReport) int { return pr.Classified }
+
+func df117SetMinMisplaced(o *MaintOptions, v int) { o.MinMisplacedPercent = v }
+
+func df117BelowShare(p *PlacementReport) int64 { return p.BelowMisplacedLogicalBytes }
