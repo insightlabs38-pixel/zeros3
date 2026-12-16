@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "4c8eee4069c3f0f55da3be9a5ce341553206e164aa163170459741d085bb1cd1"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 
+@@ -147696,25 +147696,6 @@
+ 		if err := drain(0); err != nil {
+ 			return d.stats, err
+ 		}
+-		// The opaque payload is already authenticated by the normal getter. A
+-		// nonempty range wholly in one half need not concatenate the page.
+-		if s.Kind == repPQSegOpaque && a < z {
+-			h := int64(len(s.Hdr))
+-			if (z <= h || a >= h) && s.Total == h+int64(s.Page.Comp) {
+-				payload, err := d.fetch(s.Member, int64(s.Page.Comp))
+-				if err != nil {
+-					return d.stats, err
+-				}
+-				part := s.Hdr
+-				if a >= h {
+-					part, a, z = payload, a-h, z-h
+-				}
+-				if _, err := w.Write(part[a:z]); err != nil {
+-					return d.stats, err
+-				}
+-				continue
+-			}
+-		}
+ 		b, err := d.seg(si)
+ 		if err != nil {
+ 			return d.stats, err

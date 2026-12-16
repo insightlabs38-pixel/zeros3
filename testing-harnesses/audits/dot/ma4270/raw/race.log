@@ -1,0 +1,22 @@
+=== RUN   TestMA4270OpaqueRange
+=== RUN   TestMA4270OpaqueRange/pa_nested.parquet
+    zeros3_ma4270_opaque_test.go:211: MA4270 trial fixture=pa_nested.parquet class=header round=0 arm=0 loops=4 alloc=10432 ns=27512
+    zeros3_ma4270_opaque_test.go:211: MA4270 trial fixture=pa_nested.parquet class=header round=0 arm=1 loops=4 alloc=2240 ns=14933
+    zeros3_ma4270_opaque_test.go:211: MA4270 trial fixture=pa_nested.parquet class=payload round=0 arm=0 loops=4 alloc=10432 ns=17437
+    zeros3_ma4270_opaque_test.go:211: MA4270 trial fixture=pa_nested.parquet class=payload round=0 arm=1 loops=4 alloc=2240 ns=9915
+    zeros3_ma4270_opaque_test.go:211: MA4270 trial fixture=pa_nested.parquet class=cross round=0 arm=0 loops=4 alloc=10432 ns=18378
+    zeros3_ma4270_opaque_test.go:211: MA4270 trial fixture=pa_nested.parquet class=cross round=0 arm=1 loops=4 alloc=10432 ns=16655
+    zeros3_ma4270_opaque_test.go:215: MA4270 exact fixture=pa_nested.parquet checks=48 signed=10 typed=true opaque=2 largest=2009
+=== RUN   TestMA4270OpaqueRange/duckdb-mixed-list.parquet
+    zeros3_ma4270_opaque_test.go:211: MA4270 trial fixture=duckdb-mixed-list.parquet class=header round=0 arm=0 loops=4 alloc=1607872 ns=2465129
+    zeros3_ma4270_opaque_test.go:211: MA4270 trial fixture=duckdb-mixed-list.parquet class=header round=0 arm=1 loops=4 alloc=2240 ns=15703
+    zeros3_ma4270_opaque_test.go:211: MA4270 trial fixture=duckdb-mixed-list.parquet class=payload round=0 arm=0 loops=4 alloc=1607872 ns=3041058
+    zeros3_ma4270_opaque_test.go:211: MA4270 trial fixture=duckdb-mixed-list.parquet class=payload round=0 arm=1 loops=4 alloc=2240 ns=14161
+    zeros3_ma4270_opaque_test.go:211: MA4270 trial fixture=duckdb-mixed-list.parquet class=cross round=0 arm=0 loops=4 alloc=1607872 ns=6525645
+    zeros3_ma4270_opaque_test.go:211: MA4270 trial fixture=duckdb-mixed-list.parquet class=cross round=0 arm=1 loops=4 alloc=1607872 ns=3983359
+    zeros3_ma4270_opaque_test.go:215: MA4270 exact fixture=duckdb-mixed-list.parquet checks=48 signed=10 typed=true opaque=4 largest=393825
+--- PASS: TestMA4270OpaqueRange (0.34s)
+    --- PASS: TestMA4270OpaqueRange/pa_nested.parquet (0.03s)
+    --- PASS: TestMA4270OpaqueRange/duckdb-mixed-list.parquet (0.31s)
+PASS
+ok  	zeros3	1.376s
