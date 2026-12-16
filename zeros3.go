@@ -117,36 +117,36 @@ import (
 //    42867    Pack reclamation and repacking (`zeros3 repack`)
 //    45012    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    45472    Online maintenance: epochs, pins, live GC and repack (B4)
-//    49334    Optimization scheduling: dirty families, bounded slices (DF27)
-//    49846    Physical tiers: status and pack movement (`zeros3 tier`)
-//    50359    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    51571    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    55853    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    58376    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    59345    Delta sync client, credentials, and parallel transfer
-//    62989    Bulk logical-chunk transport (v2)
-//    63903    Recursive directory sync
-//    64833    Remote replication (`zeros3 replicate`)
-//    66203    Peer-assisted corruption repair (`zeros3 repair`)
-//    66905    Namespace (prefix/bucket) replication
-//    69481    Copy-on-write namespace fork (`zeros3 fork`)
-//    69689    Snapshots and restore
-//    71962    Structural diff and inspect (introspection)
-//    74613    Portable snapshot bundles (`zeros3 bundle`)
-//    76435    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    77315    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    96884    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   109206    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   117102    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   118188    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   119544    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   120776    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   122228    Verified decoded-window cache (B9)
-//   124514    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   125870    Windowed and estimated similarity deltas (extracted dcore)
-//   128129    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   136256    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   142528    CLI dispatch, HTTP server/startup, and main
+//    49335    Optimization scheduling: dirty families, bounded slices (DF27)
+//    49847    Physical tiers: status and pack movement (`zeros3 tier`)
+//    50360    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    51572    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    55854    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    58377    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    59346    Delta sync client, credentials, and parallel transfer
+//    62990    Bulk logical-chunk transport (v2)
+//    63904    Recursive directory sync
+//    64834    Remote replication (`zeros3 replicate`)
+//    66204    Peer-assisted corruption repair (`zeros3 repair`)
+//    66906    Namespace (prefix/bucket) replication
+//    69482    Copy-on-write namespace fork (`zeros3 fork`)
+//    69690    Snapshots and restore
+//    71963    Structural diff and inspect (introspection)
+//    74614    Portable snapshot bundles (`zeros3 bundle`)
+//    76436    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    77316    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    96885    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   109241    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   117141    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   118227    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   119583    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   120815    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   122267    Verified decoded-window cache (B9)
+//   124553    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   125909    Windowed and estimated similarity deltas (extracted dcore)
+//   128168    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   136295    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   142567    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -48302,7 +48302,8 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 	maxBytes := target * int64(max(opt.MaxSourcePacks, 1))
 	now := maintNow()
 	rent := archiveMinBenefit * float64(segMinSealBytes) * segRotateRentHours // byte-hours (DF85)
-	keep := 1.0 // stored fraction of a candidate's bytes in the pack
+	// keep is the stored fraction of a candidate's bytes in the pack.
+	keep := 1.0
 	if opt.Compress && maintLooseSampleOn {
 		sizes := make([]int64, len(cands))
 		sums := make([][32]byte, len(cands))
@@ -101678,15 +101679,33 @@ func (a *authObjAt) close() {
 
 // authPieceWriter stores a streamed blob as fixed-size CAS chunks without holding it.
 type authPieceWriter struct {
-	b   *casBatch
-	buf []byte
-	ps  []authPiece
-	n   int64
-	err error
+	b    *casBatch
+	sink chunkSink // DF116: a large record's pieces (authPieceSink); b is then nil
+	buf  []byte
+	ps   []authPiece
+	n    int64
+	err  error
 }
 
 func (s *Store) newAuthPieceWriter() *authPieceWriter {
 	return &authPieceWriter{b: s.newCASBatch(), buf: make([]byte, 0, xdPieceSize)}
+}
+
+// newAuthPieceWriterFor is newAuthPieceWriter for a record of about size bytes, written through authPieceSink.
+func (s *Store) newAuthPieceWriterFor(size int64) *authPieceWriter {
+	return &authPieceWriter{sink: s.authPieceSink(size), buf: make([]byte, 0, xdPieceSize)}
+}
+
+// authPieceSink is where a record of about size bytes stages its pieces (DF116): packs, as an ordinary ingest
+// of that size would write its chunks (packSink keeps a small remainder loose), else loose CAS files. Pieces
+// are xdPieceSize long, filling their filesystem blocks, so DF101's online packing never pays for them: a
+// model container stayed 1,551 loose 32 KiB files and their shard directories for good (d-pythia: 50.8 MB of
+// pieces allocated 58.1 MB, 7.3 MB of directories) and cost a stat each in every mark.
+func (s *Store) authPieceSink(size int64) chunkSink {
+	if size > 0 && s.packFor(ingestOptions{size: size}) {
+		return s.newPackSink(size)
+	}
+	return looseSink{s.newCASBatch()}
 }
 
 func (w *authPieceWriter) Write(p []byte) (int, error) {
@@ -101719,7 +101738,15 @@ func (w *authPieceWriter) flushPiece() {
 		return
 	}
 	var sum [32]byte
-	if w.b == nil {
+	if w.sink != nil {
+		if w.err = authFaultAt("pieces-write"); w.err != nil {
+			return
+		}
+		sum = sha256.Sum256(w.buf)
+		if w.err = w.sink.Put(sum, w.buf); w.err != nil {
+			return
+		}
+	} else if w.b == nil {
 		// A planning writer uses the same boundaries without publishing
 		// candidate bytes or taking a CAS lease.
 		sum = sha256.Sum256(w.buf)
@@ -101739,13 +101766,21 @@ func (w *authPieceWriter) flushPiece() {
 // finish finalizes the pieces and flushes them when writing to CAS.
 func (w *authPieceWriter) finish() ([]authPiece, error) {
 	w.flushPiece()
-	if w.err == nil && w.b != nil {
+	if w.err == nil && w.sink != nil {
+		w.err = w.sink.Flush()
+	} else if w.err == nil && w.b != nil {
 		w.err = w.b.Flush()
 	}
 	return w.ps, w.err
 }
 
-func (w *authPieceWriter) abort() { w.b.Abort() }
+func (w *authPieceWriter) abort() {
+	if w.sink != nil {
+		w.sink.Abort()
+	} else if w.b != nil {
+		w.b.Abort()
+	}
+}
 
 type authCountWriter struct{ n int64 }
 
@@ -113527,7 +113562,11 @@ func (g *rgGraph) zn7Encode(ctx context.Context, nd *rgNode, o *rgOpt) ([]authPi
 	}
 	tgt, in, cands, done := g.zn7Inputs(ctx, v, o.bases)
 	defer done()
-	pw := g.s.newAuthPieceWriter()
+	var hint int64
+	for _, id := range o.pieces {
+		hint += g.clen[id]
+	}
+	pw := g.s.newAuthPieceWriterFor(hint)
 	defer pw.abort()
 	if _, err := ncNumcoreEncode(ctx, pw, tgt, tinfo.lay, in, cands, nil, ncNumcoreEncOpts{Workers: g.pol.workers()}); err != nil {
 		return nil, cmp.Or(pw.err, ctx.Err(), err)
@@ -115386,7 +115425,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "3731086561d91e17d9e44afce61ed6a20b51dbb91832ba1a7205b3ac4c163ec8"
+const rgProducerSource = "d1c077e1c8f04bdba7fa78fb37da93c01c5a7fe32cbe3fc0f9c66b51d68e2ffb"
 
 // END rgProducerSource
 
@@ -117080,7 +117119,7 @@ func (g *rgGraph) writeBlob(ctx context.Context, blob []byte, ends []int) ([]aut
 	if err := g.s.checkAuthDiskReserve(g.pol.ReserveFreeBytes, uint64(len(blob)), uint64(len(ends)+1)); err != nil {
 		return nil, err
 	}
-	b := g.s.newCASBatch()
+	b := g.s.authPieceSink(int64(len(blob)))
 	defer b.Abort()
 	var ps []authPiece
 	off := 0
@@ -117088,8 +117127,8 @@ func (g *rgGraph) writeBlob(ctx context.Context, blob []byte, ends []int) ([]aut
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		sum, err := b.Add(blob[off:end])
-		if err != nil {
+		sum := sha256.Sum256(blob[off:end])
+		if err := b.Put(sum, blob[off:end]); err != nil {
 			return nil, err
 		}
 		ps = append(ps, authPiece{sum, int64(end - off)})
