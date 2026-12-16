@@ -1,7 +1,7 @@
 # DF118 state
 
 - Status: ACTIVE (even contributor; DF117 integrates and publishes).
-- Owner token: df118-49cab96d2d72. Lease expires 2026-12-16T17:37:35Z (UTC), renewed by STATE commits.
+- Owner token: df118-49cab96d2d72. Lease expires 2026-12-16T17:53:41Z (UTC), renewed by STATE commits.
 - Baseline: research/next 36c8ab2585206a0de010aad79f6c867dce2be12e (DF115_DF116_INTEGRATED, latest qualified
   publication). Same baseline as DF117 claim 338e7611 (confirmed).
 - Latest verified checkpoint: C retirement-grace fix; A cost rule (REMOTE.json "cleaning", remoteCleanSelect);
