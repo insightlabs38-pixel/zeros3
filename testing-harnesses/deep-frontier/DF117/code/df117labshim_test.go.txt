@@ -37,3 +37,47 @@ func df117Classified(pr *PlacementReport) int { return pr.Classified }
 func df117SetMinMisplaced(o *MaintOptions, v int) { o.MinMisplacedPercent = v }
 
 func df117BelowShare(p *PlacementReport) int64 { return p.BelowMisplacedLogicalBytes }
+
+// df117PacksOf counts the distinct pack files holding the records a read of man needs: its CDC chunks, or, when a
+// record serves its object, the record closure's pieces.
+func df117PacksOf(s *Store, man manifestV1) int {
+	st := s.packSnap()
+	packs := map[int32]bool{}
+	add := func(sum [32]byte) {
+		if loc, ok := st.lookup(sum); ok {
+			packs[loc.pack] = true
+		}
+	}
+	obj, err := decodeHexSHA256(man.ObjectSHA256)
+	if rec, _ := s.authLoad(obj); err == nil && rec != nil {
+		seen := map[[32]byte]bool{}
+		var walk func(sha [32]byte)
+		walk = func(sha [32]byte) {
+			if seen[sha] {
+				return
+			}
+			seen[sha] = true
+			r, _ := s.authLoad(sha)
+			if r == nil {
+				return
+			}
+			own, _ := s.authOwnChunks(r)
+			for _, c := range own {
+				if d, err := decodeHexSHA256(c.SHA256); err == nil {
+					add(d)
+				}
+			}
+			for _, b := range r.Bases {
+				walk(b.SHA)
+			}
+		}
+		walk(obj)
+		return len(packs)
+	}
+	for _, c := range man.Chunks {
+		if d, err := decodeHexSHA256(c.SHA256); err == nil {
+			add(d)
+		}
+	}
+	return len(packs)
+}

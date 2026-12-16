@@ -1,0 +1,17 @@
+# Reconstruction-locality arms (code/bqueue.sh, DF117 candidate engine): placement off/on x arrival/recon layout; each
+# run ends with 60 cold GETs of current objects and 60 cold reads of retained historical versions (page cache
+# dropped, store reopened per read). exm = express + weekly authority migration (delta/rep families); co2 = 27 x 9 MB
+# overwrites (multi-chunk); req = requests. One run per arm, sequential.
+family	place	layout	files/obj	cur_amp	cur_p50_us	cur_p90_us	hist_packs	hist_amp	hist_p50_us	hist_p90_us	byte_hours_GBh	writes_MB	pass_cpu_s
+exm	off	arrival	0.856	79.425	969	2113	1.00	24.987	920	1958	968	237.0	19.4
+exm	on	arrival	0.856	79.880	1186	2845	1.00	26.129	1733	2670	1080	266.1	41.7
+exm	on	recon	0.856	80.199	1146	2468	1.00	25.606	1344	2678	1090	539.8	183.5
+exm	off	recon	0.856	79.607	842	1799	1.00	25.180	965	2096	983	386.6	96.8
+co2	off	arrival	1.000	0.298	39895	62858	1.28	0.310	41709	55143	648	320.3	7.2
+co2	on	arrival	1.000	0.298	40690	64465	1.38	0.217	116787	198010	517	362.4	205.8
+co2	on	recon	1.000	0.298	40570	82476	1.38	0.216	105641	189328	517	362.4	194.2
+co2	off	recon	1.000	0.298	39810	69777	1.28	0.310	39046	81006	648	320.2	7.5
+req	off	arrival	0.985	0.986	211	959	1.00	0.757	244	502	878	167.6	12.5
+req	on	arrival	1.000	1.011	221	1433	1.00	1.919	612	2567	855	180.7	104.2
+req	on	recon	1.000	1.011	237	1552	1.00	1.919	548	2350	855	180.8	107.4
+req	off	recon	0.985	1.102	241	869	1.00	0.777	291	873	884	166.8	13.3

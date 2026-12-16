@@ -35,6 +35,7 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
@@ -449,6 +450,63 @@ func (l *f40Lab) cold(n int, tag string) string {
 		float64(rb)/float64(max(logical, 1)), q(0.5), q(0.9))
 }
 
+// histcold (DF117) reads n random retained historical versions cold, as cold does current objects: device read
+// bytes, latency and the pack files the read opened (counted from /proc/self/fd growth is not reliable, so by the
+// distinct pack files holding the version's records: its CDC chunks, or the record closure that serves it).
+func (l *f40Lab) histcold(n int, tag string) string {
+	type hv struct {
+		key string
+		i   int
+	}
+	var all []hv
+	for k, h := range l.hist {
+		old := len(h) - 1
+		if l.deleted[k] {
+			old = len(h)
+		}
+		for i := range old {
+			all = append(all, hv{k, i})
+		}
+	}
+	slices.SortFunc(all, func(a, b hv) int { return cmp.Or(strings.Compare(a.key, b.key), a.i-b.i) })
+	if len(all) == 0 {
+		return ""
+	}
+	r := rand.New(rand.NewSource(117))
+	var lat []float64
+	var rb, logical int64
+	var files float64
+	for range n {
+		v := all[r.Intn(len(all))]
+		mustOK(l.t, l.s.Close())
+		l.dropCache()
+		s, err := openStoreWith(l.dir, true, true, true)
+		mustOK(l.t, err)
+		l.s = s
+		old, _, err := l.s.ListVersions("b", v.key)
+		mustOK(l.t, err)
+		e := old[v.i]
+		r0, _ := f40IO()
+		t0 := time.Now()
+		man, err := l.s.readVerifiedManifest(e.manifestUUID, e.manifestSHA256)
+		mustOK(l.t, err)
+		got, err := l.s.readManifestRange(man, byteRange{0, man.TotalLength - 1})
+		mustOK(l.t, err)
+		lat = append(lat, float64(time.Since(t0).Microseconds()))
+		r1, _ := f40IO()
+		rb += r1 - r0
+		logical += int64(len(got))
+		if !bytes.Equal(got, l.hist[v.key][v.i]) {
+			l.t.Fatalf("%s/%d: differs", v.key, v.i)
+		}
+		files += float64(df117PacksOf(l.s, man))
+	}
+	slices.Sort(lat)
+	q := func(p float64) float64 { return lat[min(len(lat)-1, int(p*float64(len(lat))))] }
+	return fmt.Sprintf("\thistcold=%s\tn=%d\tread_bytes=%d\tlogical=%d\tamp=%.3f\tpacks_mean=%.2f\thist_p50_us=%.0f\thist_p90_us=%.0f", tag, n, rb, logical,
+		float64(rb)/float64(max(logical, 1)), files/float64(n), q(0.5), q(0.9))
+}
+
 func (l *f40Lab) prePass() {}
 
 
@@ -458,6 +516,9 @@ func (l *f40Lab) pass() MaintReport {
 	opt := l.opt
 	opt.reuse = true
 	opt.Placement = os.Getenv("DF117_PLACE") == "1"
+	if os.Getenv("DF117_LAYOUT") == "recon" {
+		opt.Layout = layoutRecon
+	}
 	if v, err := strconv.Atoi(os.Getenv("DF117_MINMIS")); err == nil {
 		df117SetMinMisplaced(&opt, v)
 	}
@@ -672,6 +733,10 @@ func (l *f40Lab) run(step string) {
 		n, tag, _ := strings.Cut(arg, ":")
 		k, _ := strconv.Atoi(n)
 		extra = l.cold(k, tag)
+	case "histcold":
+		n, tag, _ := strings.Cut(arg, ":")
+		k, _ := strconv.Atoi(n)
+		extra = l.histcold(k, tag)
 	case "dissect":
 		extra = l.dissect(arg)
 	case "loop":
