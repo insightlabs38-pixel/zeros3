@@ -1,0 +1,45 @@
+=== RUN   TestMA4194CompleteFrameReserve
+=== RUN   TestMA4194CompleteFrameReserve/curl-tiny.zst
+    audit_history_prune_typed_test.go:98: MA4194 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4194CompleteFrameReserve/curl-short.zst
+    audit_history_prune_typed_test.go:98: MA4194 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4194CompleteFrameReserve/curl-multi.zst
+    audit_history_prune_typed_test.go:98: MA4194 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4194CompleteFrameReserve/curl-long.zst
+    audit_history_prune_typed_test.go:98: MA4194 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4194CompleteFrameReserve/curl-concat.zst
+    audit_history_prune_typed_test.go:98: MA4194 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4194CompleteFrameReserve/nginx-tiny.zst
+    audit_history_prune_typed_test.go:98: MA4194 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4194CompleteFrameReserve/nginx-short.zst
+    audit_history_prune_typed_test.go:98: MA4194 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4194CompleteFrameReserve/nginx-multi.zst
+    audit_history_prune_typed_test.go:98: MA4194 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4194CompleteFrameReserve/nginx-long.zst
+    audit_history_prune_typed_test.go:98: MA4194 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4194CompleteFrameReserve/nginx-concat.zst
+    audit_history_prune_typed_test.go:98: MA4194 exact: official Zstd frame bytes and verified plaintext inventory
+--- PASS: TestMA4194CompleteFrameReserve (18.13s)
+    --- PASS: TestMA4194CompleteFrameReserve/curl-tiny.zst (0.01s)
+    --- PASS: TestMA4194CompleteFrameReserve/curl-short.zst (0.11s)
+    --- PASS: TestMA4194CompleteFrameReserve/curl-multi.zst (0.39s)
+    --- PASS: TestMA4194CompleteFrameReserve/curl-long.zst (4.65s)
+    --- PASS: TestMA4194CompleteFrameReserve/curl-concat.zst (3.99s)
+    --- PASS: TestMA4194CompleteFrameReserve/nginx-tiny.zst (0.02s)
+    --- PASS: TestMA4194CompleteFrameReserve/nginx-short.zst (0.17s)
+    --- PASS: TestMA4194CompleteFrameReserve/nginx-multi.zst (0.47s)
+    --- PASS: TestMA4194CompleteFrameReserve/nginx-long.zst (4.38s)
+    --- PASS: TestMA4194CompleteFrameReserve/nginx-concat.zst (3.92s)
+=== RUN   TestMA4194ForcedFallback
+    audit_history_prune_typed_test.go:137: MA4194 exact: genuine plaintext same migrated head and predecessor links
+--- PASS: TestMA4194ForcedFallback (0.22s)
+=== RUN   TestMA4194RestartBoundaries
+=== RUN   TestMA4194RestartBoundaries/curl-multi.zst
+    zeros3_ma4194_restart_test.go:55: MA4194 genuine restart fixture=curl-multi.zst blocks=5 ranges=15 raw_and_reach_exact
+=== RUN   TestMA4194RestartBoundaries/nginx-concat.zst
+    zeros3_ma4194_restart_test.go:55: MA4194 genuine restart fixture=nginx-concat.zst blocks=46 ranges=18 raw_and_reach_exact
+--- PASS: TestMA4194RestartBoundaries (26.66s)
+    --- PASS: TestMA4194RestartBoundaries/curl-multi.zst (4.23s)
+    --- PASS: TestMA4194RestartBoundaries/nginx-concat.zst (22.43s)
+PASS
+ok  	zeros3	46.056s
