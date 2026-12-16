@@ -128,7 +128,11 @@ def run(tmp):
                     if profile=="prefetch-off":
                         db.execute("SET disable_parquet_prefetching=true")
                     if profile=="prefetch-on":
-                        db.execute("SET prefetch_all_parquet_files=true")
+                        db.execute("SET disable_parquet_prefetching=false")
+                        # v1.4 gates all-file prefetch separately; v2.0 also
+                        # prefetches seekable local files by default.
+                        if db.execute("SELECT count(*) FROM duckdb_settings() WHERE name='prefetch_all_parquet_files'").fetchone()[0]:
+                            db.execute("SET prefetch_all_parquet_files=true")
                     fs=TraceFS(raw)
                     db.register_filesystem(fs)
                     a=db.execute(sql.format(source="read_parquet('auditrange://file.parquet')")).fetchall()
