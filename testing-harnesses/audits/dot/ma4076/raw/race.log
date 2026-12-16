@@ -1,0 +1,43 @@
+=== RUN   TestMA4076RealHistory
+=== RUN   TestMA4076RealHistory/smol
+=== RUN   TestMA4076RealHistory/smol/cdc
+    audit_history_prune_typed_test.go:199: MA4076 family=smol mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=1883236 alloc=1892352 files=4
+=== RUN   TestMA4076RealHistory/smol/stock-no-zn7
+    audit_history_prune_typed_test.go:199: MA4076 family=smol mode=stock-no-zn7 nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=1883236 alloc=1892352 files=4
+=== RUN   TestMA4076RealHistory/smol/stock
+    audit_history_prune_typed_test.go:199: MA4076 family=smol mode=stock nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=1883236 alloc=1892352 files=4
+=== NAME  TestMA4076RealHistory/smol
+    audit_history_prune_typed_test.go:202: MA4076 exact: smol: all three signed current and direct archived controls
+=== RUN   TestMA4076RealHistory/pythia
+=== RUN   TestMA4076RealHistory/pythia/cdc
+    audit_history_prune_typed_test.go:199: MA4076 family=pythia mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=1438281 alloc=1445888 files=4
+=== RUN   TestMA4076RealHistory/pythia/stock-no-zn7
+    audit_history_prune_typed_test.go:199: MA4076 family=pythia mode=stock-no-zn7 nodes=3 options=8 applied=2 zn7_options=0 zn7_containers=0 logical=2059899 alloc=2076672 files=7
+=== RUN   TestMA4076RealHistory/pythia/stock
+    audit_history_prune_typed_test.go:199: MA4076 family=pythia mode=stock nodes=3 options=8 applied=2 zn7_options=0 zn7_containers=0 logical=2059901 alloc=2076672 files=7
+=== NAME  TestMA4076RealHistory/pythia
+    audit_history_prune_typed_test.go:202: MA4076 exact: pythia: all three signed current and direct archived controls
+=== RUN   TestMA4076RealHistory/olmo
+=== RUN   TestMA4076RealHistory/olmo/cdc
+    audit_history_prune_typed_test.go:199: MA4076 family=olmo mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=2254743 alloc=2265088 files=4
+=== RUN   TestMA4076RealHistory/olmo/stock-no-zn7
+    audit_history_prune_typed_test.go:199: MA4076 family=olmo mode=stock-no-zn7 nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=2254741 alloc=2265088 files=4
+=== RUN   TestMA4076RealHistory/olmo/stock
+    audit_history_prune_typed_test.go:199: MA4076 family=olmo mode=stock nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=2254743 alloc=2265088 files=4
+=== NAME  TestMA4076RealHistory/olmo
+    audit_history_prune_typed_test.go:202: MA4076 exact: olmo: all three signed current and direct archived controls
+--- PASS: TestMA4076RealHistory (30.58s)
+    --- PASS: TestMA4076RealHistory/smol (7.93s)
+        --- PASS: TestMA4076RealHistory/smol/cdc (0.91s)
+        --- PASS: TestMA4076RealHistory/smol/stock-no-zn7 (3.62s)
+        --- PASS: TestMA4076RealHistory/smol/stock (3.37s)
+    --- PASS: TestMA4076RealHistory/pythia (15.56s)
+        --- PASS: TestMA4076RealHistory/pythia/cdc (2.36s)
+        --- PASS: TestMA4076RealHistory/pythia/stock-no-zn7 (6.64s)
+        --- PASS: TestMA4076RealHistory/pythia/stock (6.52s)
+    --- PASS: TestMA4076RealHistory/olmo (7.09s)
+        --- PASS: TestMA4076RealHistory/olmo/cdc (0.77s)
+        --- PASS: TestMA4076RealHistory/olmo/stock-no-zn7 (3.42s)
+        --- PASS: TestMA4076RealHistory/olmo/stock (2.88s)
+PASS
+ok  	zeros3	31.618s
