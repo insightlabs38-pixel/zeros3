@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114961,7 +114961,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a60a23c1f4a897483247880d694807a6849f78dafa4622cac61f7306e6efebea"
++const rgProducerSource = "2754e42d35622ba23d286b3ed4beed5a3bb1fb5446ed84096a8637f817b7cf64"
+ 
+ // END rgProducerSource
+ 
+@@ -143039,10 +143039,6 @@
+ 
+ // Port source: zeros3-z3/repz3/kinds/model.go
+ func repMDparseModelRecipe(rep *repObject) (*repMDmodelRecipe, error) {
+-	return repMDparseModelRecipeNames(rep, true)
+-}
+-
+-func repMDparseModelRecipeNames(rep *repObject, keepNames bool) (*repMDmodelRecipe, error) {
+ 	b := rep.Recipe
+ 	bad := func(f string, a ...any) (*repMDmodelRecipe, error) {
+ 		return nil, fmt.Errorf("%w: model recipe: %s", errRepCorrupt, fmt.Sprintf(f, a...))
+@@ -143128,9 +143124,7 @@
+ 		if l, b, ok = repMDuv(b); !ok || l > 4096 || l > uint64(len(b)) {
+ 			return bad("name %d length", i)
+ 		}
+-		if keepNames {
+-			r.Names = append(r.Names, repMDmodelName{int(o), string(b[:l])})
+-		}
++		r.Names = append(r.Names, repMDmodelName{int(o), string(b[:l])})
+ 		b = b[l:]
+ 	}
+ 	if len(b) != 0 {
+@@ -143420,7 +143414,7 @@
+ 	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
+ 		return nil, repMDerrRange
+ 	}
+-	r, err := repMDparseModelRecipeNames(c.Rep, false)
++	r, err := repMDparseModelRecipe(c.Rep)
+ 	if err != nil {
+ 		return nil, err
+ 	}

@@ -1,0 +1,15 @@
+=== RUN   TestMA4182ModelRecipeRange
+=== RUN   TestMA4182ModelRecipeRange/bert
+    audit_history_prune_typed_test.go:127: MA4182 exact: family=bert ops=102 names=100 ranges=19 touch_calls=326
+=== RUN   TestMA4182ModelRecipeRange/llama
+    audit_history_prune_typed_test.go:127: MA4182 exact: family=llama ops=25 names=23 ranges=18 touch_calls=127
+=== RUN   TestMA4182ModelRecipeRange/t5
+    audit_history_prune_typed_test.go:127: MA4182 exact: family=t5 ops=112 names=110 ranges=19 touch_calls=110
+--- PASS: TestMA4182ModelRecipeRange (0.96s)
+    --- PASS: TestMA4182ModelRecipeRange/bert (0.10s)
+    --- PASS: TestMA4182ModelRecipeRange/llama (0.43s)
+    --- PASS: TestMA4182ModelRecipeRange/t5 (0.43s)
+=== RUN   TestModelRangeWorkChargesWindowNotWholeTensor
+--- PASS: TestModelRangeWorkChargesWindowNotWholeTensor (0.56s)
+PASS
+ok  	zeros3	2.567s
