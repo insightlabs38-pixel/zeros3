@@ -1,0 +1,13 @@
+=== RUN   TestMA4460AdaptiveReadAheadFloor
+    shape_test.go:174: MA4442 verified actual remote offload packs=2 bytes=77407484
+    shape_test.go:223: MA4460 link=low-rtt round=0 floor=1048576 logical=134064896 remote_bytes=112043260 gets=195 pref_pages=5405 hits=7935 wall_ns=3114821803 estimate_rtt_ms=20.314 estimate_MBps=101.383
+    shape_test.go:223: MA4460 link=low-rtt round=0 floor=4194304 logical=134064896 remote_bytes=114517244 gets=297 pref_pages=6943 hits=6082 wall_ns=2452108487 estimate_rtt_ms=10.749 estimate_MBps=78.964
+    shape_test.go:223: MA4460 link=low-rtt round=1 floor=4194304 logical=134064896 remote_bytes=111731964 gets=286 pref_pages=6774 hits=6147 wall_ns=2467887590 estimate_rtt_ms=11.879 estimate_MBps=73.035
+    shape_test.go:223: MA4460 link=low-rtt round=1 floor=1048576 logical=134064896 remote_bytes=117941500 gets=289 pref_pages=4753 hits=7398 wall_ns=2259878377 estimate_rtt_ms=16.789 estimate_MBps=116.154
+    shape_test.go:223: MA4460 link=higher-rtt round=0 floor=1048576 logical=134064896 remote_bytes=122234108 gets=173 pref_pages=6877 hits=7346 wall_ns=4241768362 estimate_rtt_ms=41.698 estimate_MBps=61.129
+    shape_test.go:223: MA4460 link=higher-rtt round=0 floor=4194304 logical=134064896 remote_bytes=114500860 gets=179 pref_pages=6937 hits=6220 wall_ns=4030850165 estimate_rtt_ms=33.136 estimate_MBps=59.361
+    shape_test.go:223: MA4460 link=higher-rtt round=1 floor=4194304 logical=134064896 remote_bytes=114533628 gets=182 pref_pages=6939 hits=6200 wall_ns=4075193999 estimate_rtt_ms=39.216 estimate_MBps=59.074
+    shape_test.go:223: MA4460 link=higher-rtt round=1 floor=1048576 logical=134064896 remote_bytes=123200764 gets=183 pref_pages=6833 hits=7386 wall_ns=4042832114 estimate_rtt_ms=37.926 estimate_MBps=62.615
+--- PASS: TestMA4460AdaptiveReadAheadFloor (32.09s)
+PASS
+ok  	command-line-arguments	33.146s
