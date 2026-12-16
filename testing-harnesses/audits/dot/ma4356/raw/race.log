@@ -1,0 +1,22 @@
+=== RUN   TestMA4356PathDiscoveryExact
+=== RUN   TestMA4356PathDiscoveryExact/dot
+=== RUN   TestMA4356PathDiscoveryExact/parent
+=== NAME  TestMA4356PathDiscoveryExact
+    zeros3_ma4356_path_test.go:70: MA4356 exact lexical discovery and filesystem types
+--- PASS: TestMA4356PathDiscoveryExact (0.63s)
+    --- PASS: TestMA4356PathDiscoveryExact/dot (0.02s)
+    --- PASS: TestMA4356PathDiscoveryExact/parent (0.05s)
+=== RUN   TestDirSync_NestedDirectories
+--- PASS: TestDirSync_NestedDirectories (0.03s)
+=== RUN   TestDirSync_DeterministicOrdering
+--- PASS: TestDirSync_DeterministicOrdering (0.00s)
+=== RUN   TestDirSync_UnicodePaths
+--- PASS: TestDirSync_UnicodePaths (0.01s)
+=== RUN   TestDirSync_SymlinkSkippedNotFollowed
+--- PASS: TestDirSync_SymlinkSkippedNotFollowed (0.01s)
+=== RUN   TestDirSync_SpecialFileSkipped
+--- PASS: TestDirSync_SpecialFileSkipped (0.01s)
+=== RUN   TestDirSync_SourcePathTrailingSeparator
+--- PASS: TestDirSync_SourcePathTrailingSeparator (0.02s)
+PASS
+ok  	zeros3	1.824s
