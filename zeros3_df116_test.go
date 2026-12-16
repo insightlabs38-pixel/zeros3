@@ -5,8 +5,10 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"io"
 	"math"
 	"math/rand/v2"
+	"slices"
 	"testing"
 	"time"
 )
@@ -146,6 +148,26 @@ func TestDF116ZN7Family(t *testing.T) {
 	if err != nil || again.Applied != 0 || again.Failed != 0 || zn7Containers(t, l.s) != n {
 		t.Fatalf("second pass: %v applied %d failed %d", err, again.Applied, again.Failed)
 	}
+	// Transfer the oldest step (a container whose bases are other keys' objects) to a peer: refused without
+	// the zn7 feature, exact on a peer with it.
+	sum := sha256.Sum256(vs[0])
+	var wire bytes.Buffer
+	if err := l.s.ExportAuthorityClosureFor(sum, l.s.AuthorityCaps(), nil, &wire); err != nil {
+		t.Fatal(err)
+	}
+	noZN7 := l.s.AuthorityCaps()
+	noZN7.Features = slices.DeleteFunc(slices.Clone(noZN7.Features), func(f string) bool { return f == authZN7Feature })
+	if err := l.s.ExportAuthorityClosureFor(sum, noZN7, nil, io.Discard); err == nil {
+		t.Fatal("a container closure exported to a peer without the zn7 feature")
+	}
+	dst := newAuthLab(t)
+	if err := dst.s.ImportAuthorityClosure(bytes.NewReader(wire.Bytes())); err != nil {
+		t.Fatal(err)
+	}
+	dst.put(keys[0], vs[0])
+	df116ReadAll(t, dst, keys[:1], vs[:1])
+	dst.verifyOK("imported")
+	dst.close()
 	// Delete a middle step: a container naming it keeps it as a base.
 	if err := l.s.DeleteObject("b", keys[1]); err != nil {
 		t.Fatal(err)
