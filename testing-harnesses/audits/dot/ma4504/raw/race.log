@@ -1,0 +1,37 @@
+=== RUN   TestMA4504PhysicalConcatPacking
+=== RUN   TestMA4504PhysicalConcatPacking/0
+    shape_test.go:176: MA4504 wire width=0 variant=update-single raw_noindex=1694494/1673085
+    shape_test.go:180: MA4504 physical width=0 variant=update-single compression=false current=1695744 retained=1720320 packs=1/2
+    shape_test.go:180: MA4504 physical width=0 variant=update-single compression=true current=1638400 retained=1658880 packs=1/2
+    shape_test.go:176: MA4504 wire width=0 variant=update-scattered raw_noindex=3288070/1673085
+    shape_test.go:180: MA4504 physical width=0 variant=update-scattered compression=false current=1695744 retained=3317760 packs=1/2
+    shape_test.go:180: MA4504 physical width=0 variant=update-scattered compression=true current=1638400 retained=3256320 packs=1/2
+    shape_test.go:176: MA4504 wire width=0 variant=append-tail raw_noindex=3564474/1891489
+    shape_test.go:180: MA4504 physical width=0 variant=append-tail compression=false current=1912832 retained=3592192 packs=1/2
+    shape_test.go:180: MA4504 physical width=0 variant=append-tail compression=true current=1712128 retained=3334144 packs=1/2
+=== RUN   TestMA4504PhysicalConcatPacking/1024
+    shape_test.go:176: MA4504 wire width=1024 variant=update-single raw_noindex=1858726/1793949
+    shape_test.go:180: MA4504 physical width=1024 variant=update-single compression=false current=1851392 retained=1916928 packs=1/2
+    shape_test.go:180: MA4504 physical width=1024 variant=update-single compression=true current=1781760 retained=1843200 packs=1/2
+    shape_test.go:176: MA4504 wire width=1024 variant=update-scattered raw_noindex=2006110/1793949
+    shape_test.go:180: MA4504 physical width=1024 variant=update-scattered compression=false current=1851392 retained=2068480 packs=1/2
+    shape_test.go:180: MA4504 physical width=1024 variant=update-scattered compression=true current=1781760 retained=1994752 packs=1/2
+    shape_test.go:176: MA4504 wire width=1024 variant=append-tail raw_noindex=2278952/2023023
+    shape_test.go:180: MA4504 physical width=1024 variant=append-tail compression=false current=2084864 retained=2347008 packs=1/2
+    shape_test.go:180: MA4504 physical width=1024 variant=append-tail compression=true current=1867776 retained=2060288 packs=1/2
+=== RUN   TestMA4504PhysicalConcatPacking/4096
+    shape_test.go:176: MA4504 wire width=4096 variant=update-single raw_noindex=1729402/1702941
+    shape_test.go:180: MA4504 physical width=4096 variant=update-single compression=false current=1732608 retained=1761280 packs=1/2
+    shape_test.go:180: MA4504 physical width=4096 variant=update-single compression=true current=1667072 retained=1691648 packs=1/2
+    shape_test.go:176: MA4504 wire width=4096 variant=update-scattered raw_noindex=2255182/1702941
+    shape_test.go:180: MA4504 physical width=4096 variant=update-scattered compression=false current=1732608 retained=2289664 packs=1/2
+    shape_test.go:180: MA4504 physical width=4096 variant=update-scattered compression=true current=1667072 retained=2220032 packs=1/2
+    shape_test.go:176: MA4504 wire width=4096 variant=append-tail raw_noindex=2134266/1921825
+    shape_test.go:180: MA4504 physical width=4096 variant=append-tail compression=false current=1953792 retained=2170880 packs=1/2
+    shape_test.go:180: MA4504 physical width=4096 variant=append-tail compression=true current=1728512 retained=1880064 packs=1/2
+--- PASS: TestMA4504PhysicalConcatPacking (16.07s)
+    --- PASS: TestMA4504PhysicalConcatPacking/0 (3.84s)
+    --- PASS: TestMA4504PhysicalConcatPacking/1024 (7.12s)
+    --- PASS: TestMA4504PhysicalConcatPacking/4096 (5.07s)
+PASS
+ok  	command-line-arguments	17.097s
