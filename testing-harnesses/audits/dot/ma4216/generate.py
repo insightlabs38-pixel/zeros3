@@ -51,19 +51,20 @@ part('func repPQComponents(', 'func repPQdeltaLengths(',lambda p:one(p,'for ci :
     func repPQcomponentsParsed(rec *repPQRecipe,get repPQGetter,emit func(repPQID))error{
       for ci := range rec.Cols {'''))
 def adapter(p):
-    p=one(p,'func repSCparquetRecipe(c *repCall) ([]byte, error)', 'func repSCparquetRecipe(c *repCall) (*repPQRecipe, error)')
+    original=p
+    p=one(p,'func repSCparquetRecipe(c *repCall) ([]byte, error)', 'func repSCparquetParsedRecipe(c *repCall) (*repPQRecipe, error)')
     p=one(p,'rec := append([]byte(nil), c.Rep.Recipe...)\n\t','')
     p=one(p,'\n\t\trec = append(rec, c.Rep.Members[i].SHA[:]...)','')
     p=one(p,'repPQParseRecipe(rec, repStructuredParquetLimits())','repPQparseRecipeMembers(c.Rep.Recipe,c.Rep.Members,true,repStructuredParquetLimits())')
-    return one(p,'return rec, nil','return parsed, nil')
+    return original+one(p,'return rec, nil','return parsed, nil')
 old=part('func repSCparquetRecipe(', 'func (repSCparquetDecoder) Decode(',adapter)
-part('func (repSCparquetDecoder) Decode(', 'func (repSCparquetDecoder) Expand(',lambda p:one(p,
+part('func (repSCparquetDecoder) Decode(', 'func (repSCparquetDecoder) Expand(',lambda p:one(p.replace('repSCparquetRecipe(c)','repSCparquetParsedRecipe(c)'),
 'return repPQDecode(c.W, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits())',
 '''_,err=repPQdecodeRange(c.W,rec,func(id repPQID)([]byte,error){return c.structuredGet(id)},0,rec.Size,repStructuredParquetLimits())
     return err'''))
-part('func (repSCparquetDecoder) Expand(', 'func repSCReadParquetRange(',lambda p:one(p,
+part('func (repSCparquetDecoder) Expand(', 'func repSCReadParquetRange(',lambda p:one(p.replace('repSCparquetRecipe(c)','repSCparquetParsedRecipe(c)'),
 'repPQComponents(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(),',
 'repPQcomponentsParsed(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) },'))
-part('func repSCParquetRangeTo(', 'type repSCsstDecoder',lambda p:one(p,'return repPQDecodeRange(w, rec,','return repPQdecodeRange(w, rec,'))
+part('func repSCParquetRangeTo(', 'type repSCsstDecoder',lambda p:one(p.replace('repSCparquetRecipe(c)','repSCparquetParsedRecipe(c)'),'return repPQDecodeRange(w, rec,','return repPQdecodeRange(w, rec,'))
 out.write_text(s)
 control.write_text('package main\nimport "fmt"\n'+old.replace('func repSCparquetRecipe(', 'func ma4216StockRecipe('))

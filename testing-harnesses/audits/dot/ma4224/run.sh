@@ -28,7 +28,7 @@ run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short 
 run_phase race ../raw/race.log env MA4106_RACE=1 bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$targets" -count=1 -timeout=460s
 for p in focus race;do
   test "$(grep -c 'MA4224 exact' "../raw/$p.log")" = 2
-  test "$(grep -c 'MA4224 frontier' "../raw/$p.log")" = 66
+  test "$(grep -c 'MA4224 frontier' "../raw/$p.log")" = 120
   test "$(grep -c 'MA4224 base-quotes' "../raw/$p.log")" = 6
   test "$(grep -c '^--- PASS: Test' "../raw/$p.log")" = 1
 done

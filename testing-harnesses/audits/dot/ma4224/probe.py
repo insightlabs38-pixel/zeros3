@@ -6,6 +6,8 @@ def one(a,b):
     global s
     assert s.count(a)==1,(a,s.count(a))
     s=s.replace(a,b)
+one('[]float64{0, 10, 20, 40, 80, 160, 320, 640, 1280, 2560, 5120}',
+    '[]float64{0,10,20,40,80,160,240,280,320,360,400,440,480,520,560,600,640,1280,2560,5120}')
 one('[]string{"stock", "pieces", "layout"}','[]string{"stock","layout","base-layout"}')
 one('ma4208Offers.Store(0)','''if mode=="base-layout"{ma4208Mode.Store(3)}
     ma4224BaseOffers.Store(0)

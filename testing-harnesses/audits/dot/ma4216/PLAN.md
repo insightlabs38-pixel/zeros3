@@ -10,3 +10,8 @@ adapter, including its second parse, on both wide multi-row-group files.
 Measure parsing allocations separately from exact signed response and
 whole/deep verify. Require the split-head count and trailing-byte guards.
 Hold patch with one pristine producer stamp plus race/build/exact inverse.
+
+Two test call sites still consume the serialized helper. Keep that
+helper's name and return type; use the direct parsed sibling only for
+production range, decode, and expand. The initial refused compile is
+preserved; no previously successful tests need to be rerun.

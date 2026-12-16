@@ -1,0 +1,4 @@
+# zeros3 [zeros3.test]
+./audit_history_prune_typed_test.go:77:31: cannot use wire (variable of type *repPQRecipe) as []byte value in argument to repPQParseRecipe
+./zeros3_structured_test.go:143:31: cannot use rec (variable of type *repPQRecipe) as []byte value in argument to repPQParseRecipe
+FAIL	zeros3 [build failed]

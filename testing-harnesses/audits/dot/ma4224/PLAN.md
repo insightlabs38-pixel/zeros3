@@ -16,3 +16,8 @@ base pricing for unsupported permutations, quantization, complex gaps
 or capped work. Clip and check original widths before doing address
 arithmetic. Compare actual default publication, signed/archived bytes
 and normal/race; leave no change active by default.
+
+MA4218's ordinary samples kept ZN7 at weight 320 and dropped it at 640
+under all three top-geometry arms. Add denser intermediate weights
+here without increasing encoder trials. This is a model transition,
+not a measured device cost threshold.

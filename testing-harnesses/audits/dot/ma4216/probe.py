@@ -16,7 +16,7 @@ one('c, e := env.open(root.Rep)\n\t\t\t\t\t\tmustOK(t, e)','''c, e := env.open(r
       mustOK(t,e)
       old,e:=repPQParseRecipe(wire,repStructuredParquetLimits())
       mustOK(t,e)
-      parsed,e:=repSCparquetRecipe(c)
+      parsed,e:=repSCparquetParsedRecipe(c)
       mustOK(t,e)
       if !reflect.DeepEqual(old,parsed){t.Fatal("parsed structure drift")}
       baseAllocs:=testing.AllocsPerRun(12,func(){
@@ -25,7 +25,7 @@ one('c, e := env.open(root.Rep)\n\t\t\t\t\t\tmustOK(t, e)','''c, e := env.open(r
         _,e=repPQParseRecipe(w,repStructuredParquetLimits())
         mustOK(t,e)
       })
-      directAllocs:=testing.AllocsPerRun(12,func(){_,e:=repSCparquetRecipe(c);mustOK(t,e)})
+      directAllocs:=testing.AllocsPerRun(12,func(){_,e:=repSCparquetParsedRecipe(c);mustOK(t,e)})
       if directAllocs>=baseAllocs{t.Fatal("split adapter not cheaper",baseAllocs,directAllocs)}
       t.Logf("MA4216 parse allocs stock=%.0f split=%.0f",baseAllocs,directAllocs)
       if _,e:=repPQparseRecipeMembers(c.Rep.Recipe,c.Rep.Members[:len(c.Rep.Members)-1],true,repStructuredParquetLimits());e==nil{
