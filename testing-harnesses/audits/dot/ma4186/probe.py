@@ -6,13 +6,13 @@ def once(x,y):
     global s
     assert s.count(x)==1,x
     s=s.replace(x,y)
+once('\tvar cur int\n\tvar prev int64', '\tvar cur, scan int\n\tvar prev int64')
 once('func ma4174Match(t *testing.T, old, new []ma4158Body, control []xdOp, target []byte, normalize bool)',
      'func ma4174Match(t *testing.T, old, new []ma4158Body, control []xdOp, target []byte, normalize,overlayOnly bool)')
 once('''		ops = ma4174Clip(ops, control, prev, r.body.Off, &cur, target)
 		baseline := ma4174Clip(nil, control, r.body.Off, r.body.End, &cur, target)''',
      '''        if !overlayOnly {ops=ma4174Clip(ops,control,prev,r.body.Off,&cur,target)}
-        ref:=cur
-        baseline := ma4174Clip(nil, control, r.body.Off, r.body.End, &ref, target)''')
+        baseline := ma4174Clip(nil, control, r.body.Off, r.body.End, &scan, target)''')
 once('''		ops = append(ops, next...)
 		prev = r.body.End''',
      '''        if !overlayOnly||ma4174Price(next)<ma4174Price(baseline){
