@@ -49352,7 +49352,11 @@ func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
 	busy := false
 	start := time.Now()
 	defer func() { pr.RemoteMicros = time.Since(start).Microseconds() }()
-	if s.offloadCandidates() {
+	due, wake := s.offloadCandidates()
+	if !wake.IsZero() {
+		s.maintWakeAt(wake) // an idle store still offloads held packs when due
+	}
+	if due {
 		opt := DefaultRemoteOffloadOptions()
 		opt.Apply, opt.ctx, opt.maxBytes, opt.online = true, ctx, maintOffloadBytes, true
 		r, err := s.remoteOffload(opt)
@@ -49362,6 +49366,9 @@ func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
 			s.remoteRecheck = true // a verified object may be left without a sidecar
 		}
 		busy = r.Packs > 0 || r.PendingPacks > 0 || err != nil
+		if !r.heldDue.IsZero() {
+			s.maintWakeAt(r.heldDue) // an idle store still offloads held packs when due
+		}
 	}
 	if _, err := remoteRoleCheck(s.root, "collect", true); err != nil {
 		if s.remoteCollectDisabled != err.Error() {
@@ -49381,15 +49388,31 @@ func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
 }
 
 // offloadCandidates reports whether a sealed local cold pack exists that an
-// earlier offload did not keep local for its live manifests.
-func (s *Store) offloadCandidates() bool {
+// earlier offload did not keep local for its live manifests. Small packs that
+// an online offload would hold (holdSmallGroups) make it due only once they
+// fill a bundle or the oldest has waited remoteBundleHold; until then wake is
+// when that falls due.
+func (s *Store) offloadCandidates() (due bool, wake time.Time) {
 	st := s.packSnap()
+	def := DefaultRemoteOffloadOptions()
+	var held int64
+	now := maintNow()
 	for i, p := range st.packs {
-		if p.tier == tierCold && !p.open && !st.isGone(uint32(i)) && !s.offloadKept[p.id] && remoteBodyAt(p.path) == nil {
-			return true
+		if p.tier != tierCold || p.open || st.isGone(uint32(i)) || s.offloadKept[p.id] || remoteBodyAt(p.path) != nil {
+			continue
+		}
+		if remoteBundleHold <= 0 || p.size >= def.BundleBelow {
+			return true, time.Time{}
+		}
+		fi, err := os.Stat(p.path)
+		if held += p.size; err != nil || held >= def.BundleTarget || now.Sub(fi.ModTime()) >= remoteBundleHold {
+			return true, time.Time{}
+		}
+		if w := fi.ModTime().Add(remoteBundleHold); wake.IsZero() || w.Before(wake) {
+			wake = w
 		}
 	}
-	return false
+	return false, wake
 }
 
 // remoteCollectDue: first in each process, then once per grace period while
@@ -54843,18 +54866,23 @@ func DefaultRemoteOffloadOptions() RemoteOffloadOptions {
 
 // RemoteOffloadReport describes one offload.
 type RemoteOffloadReport struct {
-	DryRun       bool                `json:"dry_run"`
-	KeptMetadata int                 `json:"kept_metadata_packs"` // cold packs with live manifests stay local
-	Packs        int                 `json:"packs"`
-	Objects      int                 `json:"objects"`
-	Bundles      int                 `json:"bundles"`
-	PackBytes    int64               `json:"pack_bytes"`
-	ObjectBytes  int64               `json:"object_bytes"`
-	VerifyBytes  int64               `json:"verify_bytes"`
-	StubBytes    int64               `json:"stub_allocated_bytes"`
-	PendingPacks int                 `json:"pending_packs,omitempty"` // planned, left for a later offload
-	PendingBytes int64               `json:"pending_bytes,omitempty"`
-	Remote       RemoteStatsSnapshot `json:"remote"`
+	DryRun       bool  `json:"dry_run"`
+	KeptMetadata int   `json:"kept_metadata_packs"` // cold packs with live manifests stay local
+	Packs        int   `json:"packs"`
+	Objects      int   `json:"objects"`
+	Bundles      int   `json:"bundles"`
+	PackBytes    int64 `json:"pack_bytes"`
+	ObjectBytes  int64 `json:"object_bytes"`
+	VerifyBytes  int64 `json:"verify_bytes"`
+	StubBytes    int64 `json:"stub_allocated_bytes"`
+	PendingPacks int   `json:"pending_packs,omitempty"` // planned, left for a later offload
+	PendingBytes int64 `json:"pending_bytes,omitempty"`
+	// HeldPacks are small packs an online offload keeps local until enough
+	// arrive to fill a bundle or the oldest has waited remoteBundleHold (DF118).
+	HeldPacks int                 `json:"held_small_packs,omitempty"`
+	HeldBytes int64               `json:"held_small_bytes,omitempty"`
+	heldDue   time.Time           // when the first held group is due
+	Remote    RemoteStatsSnapshot `json:"remote"`
 }
 
 type offloadMember struct {
@@ -54911,6 +54939,41 @@ func planRemoteObjects(cands []offloadMember, opt RemoteOffloadOptions) [][]offl
 	}
 	flush()
 	return groups
+}
+
+// remoteBundleHold is how long an online offload keeps small cold packs
+// local while they gather into a bundle (DF118); 0 offloads each pass's packs
+// at once. A held group is below BundleTarget bytes, so the local bytes it
+// keeps are bounded by that, not by the hold.
+var remoteBundleHold = 24 * time.Hour
+
+// holdSmallGroups keeps back the group still gathering: planRemoteObjects
+// (arrival order, cohorts ignored) leaves it last, a group a split closed
+// comes before it and goes. It is held while it is made only of packs below
+// BundleBelow, below BundleTarget in all, its oldest member younger than
+// remoteBundleHold, and the cold tier has room to keep it (twice its bytes
+// above the free-space floor); a later pass offloads it, grown.
+func (s *Store) holdSmallGroups(groups [][]offloadMember, opt RemoteOffloadOptions, now time.Time, rep *RemoteOffloadReport) [][]offloadMember {
+	if len(groups) == 0 {
+		return groups
+	}
+	g := groups[len(groups)-1]
+	var bytes int64
+	oldest := now
+	for _, m := range g {
+		if m.info.size >= opt.BundleBelow {
+			return groups
+		}
+		bytes += m.info.size
+		if m.mod.Before(oldest) {
+			oldest = m.mod
+		}
+	}
+	if bytes >= opt.BundleTarget || now.Sub(oldest) >= remoteBundleHold || s.space.spare(tierPackDir(s.root, tierCold), 2*bytes, 1) != nil {
+		return groups
+	}
+	rep.HeldPacks, rep.HeldBytes, rep.heldDue = len(g), bytes, oldest.Add(remoteBundleHold)
+	return groups[:len(groups)-1]
 }
 
 // remoteBundleTrailer is appended to a bundle so the object describes its
@@ -55054,7 +55117,18 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 		}
 		cands = append(cands, offloadMember{info: p, mod: fi.ModTime(), cohort: remoteCohort(owners[int32(i)], opt.ignoreCohorts)})
 	}
+	if opt.online && remoteBundleHold > 0 {
+		// Small packs arrive about one per pass, each from different keys, so
+		// a prune cohort never fills a bundle online: group them by arrival.
+		for i := range cands {
+			cands[i].cohort = ""
+		}
+		opt.BundleSpan = max(opt.BundleSpan, remoteBundleHold)
+	}
 	groups := planRemoteObjects(cands, opt)
+	if opt.online && remoteBundleHold > 0 {
+		groups = s.holdSmallGroups(groups, opt, maintNow(), &rep)
+	}
 	var planned int64
 	for i, g := range groups {
 		var bytes int64

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"math"
 	"math/rand/v2"
@@ -261,5 +262,136 @@ func TestDF118EconomicCleaner(t *testing.T) {
 				t.Fatalf("deep verify: %v %+v", err, res.Issues)
 			}
 		})
+	}
+}
+
+// df118Age moves every cold-tier file's time back by d (packs, stubs,
+// sidecars): the offload hold and the cost rule read ages from them.
+func df118Age(t *testing.T, dir string, d time.Duration) {
+	t.Helper()
+	ents, err := os.ReadDir(tierPackDir(dir, tierCold))
+	mustOK(t, err)
+	for _, e := range ents {
+		fi, err := e.Info()
+		if err != nil || !fi.Mode().IsRegular() {
+			continue
+		}
+		at := fi.ModTime().Add(-d)
+		mustOK(t, os.Chtimes(filepath.Join(tierPackDir(dir, tierCold), e.Name()), at, at))
+	}
+}
+
+// TestDF118OnlineBundleHold: small cold packs that online passes seal one at
+// a time stay local while they gather, the idle runner is woken when the
+// oldest falls due, and then one bundle carries them all. Every body reads
+// back exactly from the bundle and deep verify is clean.
+func TestDF118OnlineBundleHold(t *testing.T) {
+	g1CDCSpecific(t, "layout") // counts the packs each pass seals and offloads
+	r := newDF22Remote(t)
+	if remoteBundleHold != 24*time.Hour {
+		t.Fatalf("remoteBundleHold %v", remoteBundleHold)
+	}
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	mustOK(t, s.Close())
+	df22Init(t, dir, r, "df118/hold")
+	mustOK(t, saveTierPolicy(dir, tierPolicy{rules: []tierPolicyRule{{Scope: "current", Bucket: "b", Tier: "cold"}, {Scope: "history", Bucket: "b", Tier: "cold"}}}))
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer func() { s.Close() }()
+	opt := defaultMaintOptions()
+	opt.Placement, opt.Wait = true, time.Minute
+	rng := rand.New(rand.NewPCG(118, 7))
+	bodies := map[string][]byte{}
+	const passes = 6
+	for p := range passes {
+		for k := range 3 {
+			body := make([]byte, 40_000)
+			for i := range body {
+				body[i] = byte(rng.IntN(256))
+			}
+			key := fmt.Sprintf("p%d-%d", p, k)
+			_, err := s.PutObject("b", key, body, "application/octet-stream", nil)
+			mustOK(t, err)
+			bodies[key] = body
+		}
+		s.sealSegments()
+		for range 2 { // the first places the sealed pack cold, the second would offload it
+			rep, err := s.maintainOnline(context.Background(), opt)
+			mustOK(t, err)
+			if o := rep.Placement.Offload; o != nil && o.Objects > 0 {
+				t.Fatalf("pass %d offloaded %d objects of small packs before the hold", p, o.Objects)
+			}
+		}
+		df118Age(t, dir, time.Hour)
+	}
+	if keys := df38PayloadKeys(t, dir); len(keys) != 0 {
+		t.Fatalf("remote objects while held: %v", keys)
+	}
+	_, cold, _ := df31Census(s)
+	if cold < passes {
+		t.Fatalf("%d local cold packs, want at least %d held", cold, passes)
+	}
+	// A quiet pass records when the oldest held pack falls due.
+	rep, err := s.maintainOnline(context.Background(), opt)
+	mustOK(t, err)
+	if !rep.foundNothing() {
+		t.Fatalf("quiet pass found work: %+v", rep)
+	}
+	_, wake := s.offloadCandidates()
+	if k := s.maintIdleAt.Load(); k == nil || k.due.IsZero() || !k.due.Equal(wake) {
+		t.Fatalf("idle key %+v, want due %v", k, wake)
+	}
+	if d := time.Until(wake); d <= 0 || d > remoteBundleHold-time.Duration(passes-1)*time.Hour {
+		t.Fatalf("wake in %v", d)
+	}
+	df118Age(t, dir, remoteBundleHold)
+	rep, err = s.maintainOnline(context.Background(), opt)
+	mustOK(t, err)
+	o := rep.Placement.Offload
+	if o == nil || o.Objects != 1 || o.Bundles != 1 || o.Packs < passes || o.HeldPacks != 0 {
+		t.Fatalf("offload after the hold: %+v", o)
+	}
+	if keys := df38PayloadKeys(t, dir); len(keys) != 1 || !strings.HasPrefix(keys[0], "bundles/") {
+		t.Fatalf("remote objects: %v", keys)
+	}
+	s.Close()
+	df38Read(t, dir, bodies)
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	if res, err := s.Verify(true); err != nil || !res.OK() {
+		t.Fatalf("deep verify: %v %+v", err, res.Issues)
+	}
+}
+
+// TestDF118HoldSmallGroups: only the last group, still gathering, is held,
+// and only while it is small, below the target and young.
+func TestDF118HoldSmallGroups(t *testing.T) {
+	s := &Store{root: t.TempDir()}
+	opt := DefaultRemoteOffloadOptions()
+	now := time.Now()
+	m := func(size int64, age time.Duration) offloadMember {
+		return offloadMember{info: packInfo{size: size}, mod: now.Add(-age)}
+	}
+	full := []offloadMember{m(4<<20, 3*time.Hour), m(3<<20, 2*time.Hour)}
+	for _, c := range []struct {
+		name   string
+		groups [][]offloadMember
+		held   int
+	}{
+		{"open", [][]offloadMember{full, {m(100_000, time.Hour), m(200_000, 0)}}, 2},
+		{"old", [][]offloadMember{{m(100_000, 25*time.Hour), m(200_000, 0)}}, 0},
+		{"large-member", [][]offloadMember{{m(100_000, time.Hour), m(2<<20, 0)}}, 0},
+		{"full", [][]offloadMember{{m(5<<20, time.Hour), m(3<<20, 0)}}, 0},
+		{"closed-only", [][]offloadMember{full}, 0},
+	} {
+		var rep RemoteOffloadReport
+		n := len(c.groups)
+		got := s.holdSmallGroups(slices.Clone(c.groups), opt, now, &rep)
+		if rep.HeldPacks != c.held || len(got) != n-btoi(c.held > 0) {
+			t.Errorf("%s: held %d packs, %d of %d groups left; want %d held", c.name, rep.HeldPacks, len(got), n, c.held)
+		}
 	}
 }
