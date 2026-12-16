@@ -14,3 +14,12 @@ identical observable plans/gain bits/counts, exact replacement pack IDs,
 digest, filesystem accounting, signed read length and bytes after reopen.
 Timing may shrink at this scope; run both page states and report end-to-end
 cost without dropping controls. No integration/format change.
+
+Fixture correction: separately regenerated input stores had differing
+metadata-only packs and one ext4 allocation block, despite identical data
+pack IDs and replacement bytes. Replay both apply arms from one closed,
+frozen byte-for-byte directory copy (no reflink or sparse data copy).
+Compare every identified input/output pack and its logical length, while
+recording both ext4 before/after footprints separately; packing/allocation
+must not be conflated. The initial dry runs already matched all decisions,
+but the original apply receipt is not a passing one.

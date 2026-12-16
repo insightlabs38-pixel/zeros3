@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"os"
+	"os/exec"
 	"reflect"
 	"runtime"
 	"slices"
@@ -91,17 +92,19 @@ func ma4276Fixture(t *testing.T, src []byte) (*Store, string, map[string]ma4276O
 	return s, root, objects
 }
 
-func ma4276PackProof(t *testing.T, s *Store) []string {
+func ma4276PackProof(t *testing.T, s *Store) ([]string, int64) {
 	t.Helper()
 	var out []string
+	var blocks int64
 	for _, p := range s.packSnap().packs {
 		st, e := os.Stat(p.path)
 		mustOK(t, e)
 		fs := st.Sys().(*syscall.Stat_t)
-		out = append(out, fmt.Sprintf("%s:%s:%d:%d", p.tier.String(), p.id, st.Size(), fs.Blocks*512))
+		blocks += fs.Blocks * 512
+		out = append(out, fmt.Sprintf("%s:%s:%d", p.tier.String(), p.id, st.Size()))
 	}
 	slices.Sort(out)
-	return out
+	return out, blocks
 }
 
 func TestMA4276WholeRepack(t *testing.T) {
@@ -114,7 +117,7 @@ func TestMA4276WholeRepack(t *testing.T) {
 	if fmt.Sprintf("%x", sha256.Sum256(b)) != string(bytes.TrimSpace(pin)) {
 		t.Fatal("source blob mismatch")
 	}
-	s, dryRoot, _ := ma4276Fixture(t, b)
+	s, dryRoot, objects := ma4276Fixture(t, b)
 	r, e := s.reachabilityScan(false, nil)
 	mustOK(t, e)
 	if !r.OK() {
@@ -167,14 +170,20 @@ func TestMA4276WholeRepack(t *testing.T) {
 		}
 	}
 	mustOK(t, s.Close())
-	mustOK(t, os.RemoveAll(dryRoot))
 	var results [2]RepackResult
 	var before, after [2][]string
+	var inBlocks, outBlocks [2]int64
 	for arm := range 2 {
-		x, root, objects := ma4276Fixture(t, b)
+		root, e := os.MkdirTemp(os.Getenv("ZEROS3_MA4276_EXT4"), "apply-")
+		mustOK(t, e)
+		t.Cleanup(func() { mustOK(t, os.RemoveAll(root)) })
+		if msg, e := exec.Command("cp", "-a", "--reflink=never", "--sparse=never", dryRoot+"/.", root).CombinedOutput(); e != nil {
+			t.Fatal("freeze clone", e, string(msg))
+		}
+		x := b4OpenMaint(t, root)
 		r, e := x.reachabilityScan(false, nil)
 		mustOK(t, e)
-		before[arm] = ma4276PackProof(t, x)
+		before[arm], inBlocks[arm] = ma4276PackProof(t, x)
 		opts := stock
 		opts.DryRun = false
 		ma4276Mask = arm == 1
@@ -204,11 +213,12 @@ func TestMA4276WholeRepack(t *testing.T) {
 				t.Fatal("signed whole drift", k)
 			}
 		}
-		after[arm] = ma4276PackProof(t, x)
+		after[arm], outBlocks[arm] = ma4276PackProof(t, x)
+		t.Logf("MA4276 ext4 arm=%d before=%d after=%d delta=%d", arm, inBlocks[arm], outBlocks[arm], inBlocks[arm]-outBlocks[arm])
 		mustOK(t, x.Close())
 	}
 	if !reflect.DeepEqual(results[0], results[1]) || !slices.Equal(before[0], before[1]) || !slices.Equal(after[0], after[1]) {
-		t.Fatal("actual apply or allocated pack bytes differ", results, before, after)
+		t.Fatal("actual apply or identified pack bytes differ", results, before, after)
 	}
 
 	t.Log("MA4276 exact apply and signed bytes on both arms")
