@@ -1,0 +1,62 @@
+=== RUN   TestMA4160CompleteFrameReserve
+=== RUN   TestMA4160CompleteFrameReserve/curl-tiny.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-tiny.zst explicit=false round=0 arm=3 frames=1 model=1 multi=0 alloc=16888584 calls=137 ns=6113534
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/curl-short.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-short.zst explicit=false round=0 arm=3 frames=1 model=1 multi=0 alloc=17829896 calls=370 ns=43124035
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-short.zst explicit=true round=0 arm=3 frames=1 model=0 multi=0 alloc=429992 calls=366 ns=8416469
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/curl-multi.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-multi.zst explicit=false round=0 arm=3 frames=1 model=5 multi=1 alloc=20727936 calls=1500 ns=169937538
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/curl-long.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-long.zst explicit=false round=0 arm=3 frames=1 model=59 multi=1 alloc=65431016 calls=15430 ns=1861739555
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-long.zst explicit=true round=0 arm=3 frames=1 model=0 multi=1 alloc=10249608 calls=15426 ns=288289012
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/curl-concat.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-concat.zst explicit=false round=0 arm=3 frames=2 model=60 multi=1 alloc=83260672 calls=15793 ns=1719079988
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/nginx-tiny.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-tiny.zst explicit=false round=0 arm=3 frames=1 model=1 multi=0 alloc=16909216 calls=230 ns=9404098
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/nginx-short.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-short.zst explicit=false round=0 arm=3 frames=1 model=1 multi=0 alloc=17930064 calls=360 ns=62133775
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-short.zst explicit=true round=0 arm=3 frames=1 model=0 multi=0 alloc=530160 calls=356 ns=11596826
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/nginx-multi.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-multi.zst explicit=false round=0 arm=3 frames=1 model=4 multi=1 alloc=20638536 calls=1073 ns=186968389
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/nginx-long.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-long.zst explicit=false round=0 arm=3 frames=1 model=45 multi=1 alloc=63058072 calls=9992 ns=1444561871
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-long.zst explicit=true round=0 arm=3 frames=1 model=0 multi=1 alloc=7876664 calls=9988 ns=252257424
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/nginx-concat.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-concat.zst explicit=false round=0 arm=3 frames=2 model=46 multi=1 alloc=80987896 calls=10345 ns=1662782171
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+--- PASS: TestMA4160CompleteFrameReserve (20.19s)
+    --- PASS: TestMA4160CompleteFrameReserve/curl-tiny.zst (0.02s)
+    --- PASS: TestMA4160CompleteFrameReserve/curl-short.zst (0.14s)
+    --- PASS: TestMA4160CompleteFrameReserve/curl-multi.zst (0.75s)
+    --- PASS: TestMA4160CompleteFrameReserve/curl-long.zst (5.26s)
+    --- PASS: TestMA4160CompleteFrameReserve/curl-concat.zst (4.25s)
+    --- PASS: TestMA4160CompleteFrameReserve/nginx-tiny.zst (0.04s)
+    --- PASS: TestMA4160CompleteFrameReserve/nginx-short.zst (0.21s)
+    --- PASS: TestMA4160CompleteFrameReserve/nginx-multi.zst (0.50s)
+    --- PASS: TestMA4160CompleteFrameReserve/nginx-long.zst (4.74s)
+    --- PASS: TestMA4160CompleteFrameReserve/nginx-concat.zst (4.28s)
+=== RUN   TestMA4160SSTFrameGeometry
+    audit_history_prune_typed_test.go:171: MA4160 geometry offset=2 decoded=5243 arm=3 ring_bytes=32768 head_bytes=32768 history_bytes=5243
+    audit_history_prune_typed_test.go:171: MA4160 geometry offset=2798 decoded=3893 arm=3 ring_bytes=16384 head_bytes=16384 history_bytes=3893
+    audit_history_prune_typed_test.go:171: MA4160 geometry offset=4104 decoded=2505 arm=3 ring_bytes=16384 head_bytes=16384 history_bytes=2505
+    audit_history_prune_typed_test.go:175: MA4160 SST modeled blocks=3
+--- PASS: TestMA4160SSTFrameGeometry (0.01s)
+=== RUN   TestMA4160RestartBoundaries
+=== RUN   TestMA4160RestartBoundaries/curl-multi.zst
+    zeros3_ma4160_restart_test.go:55: MA4160 genuine restart fixture=curl-multi.zst blocks=5 ranges=15 raw_and_reach_exact
+=== RUN   TestMA4160RestartBoundaries/nginx-concat.zst
+    zeros3_ma4160_restart_test.go:55: MA4160 genuine restart fixture=nginx-concat.zst blocks=46 ranges=18 raw_and_reach_exact
+--- PASS: TestMA4160RestartBoundaries (27.45s)
+    --- PASS: TestMA4160RestartBoundaries/curl-multi.zst (4.12s)
+    --- PASS: TestMA4160RestartBoundaries/nginx-concat.zst (23.33s)
+PASS
+ok  	zeros3	48.699s

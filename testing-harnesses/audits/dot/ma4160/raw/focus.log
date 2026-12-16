@@ -1,0 +1,76 @@
+=== RUN   TestMA4160CompleteFrameReserve
+=== RUN   TestMA4160CompleteFrameReserve/curl-tiny.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-tiny.zst explicit=false round=0 arm=3 frames=1 model=1 multi=0 alloc=16888152 calls=125 ns=3758711
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/curl-short.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-short.zst explicit=false round=0 arm=3 frames=1 model=1 multi=0 alloc=17829448 calls=358 ns=8048914
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-short.zst explicit=true round=0 arm=3 frames=1 model=0 multi=0 alloc=429544 calls=354 ns=641518
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/curl-multi.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-multi.zst explicit=false round=0 arm=3 frames=1 model=5 multi=1 alloc=20726112 calls=1449 ns=9348155
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/curl-long.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-long.zst explicit=false round=0 arm=3 frames=1 model=59 multi=1 alloc=65409144 calls=14803 ns=79175166
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-long.zst explicit=true round=0 arm=3 frames=1 model=0 multi=1 alloc=10227736 calls=14799 ns=22938329
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/curl-concat.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=curl-concat.zst explicit=false round=0 arm=3 frames=2 model=60 multi=1 alloc=83238368 calls=15154 ns=92468800
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/nginx-tiny.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-tiny.zst explicit=false round=0 arm=3 frames=1 model=1 multi=0 alloc=16908768 calls=218 ns=1779585
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/nginx-short.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-short.zst explicit=false round=0 arm=3 frames=1 model=1 multi=0 alloc=17929616 calls=348 ns=2863310
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-short.zst explicit=true round=0 arm=3 frames=1 model=0 multi=0 alloc=529712 calls=344 ns=702961
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/nginx-multi.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-multi.zst explicit=false round=0 arm=3 frames=1 model=4 multi=1 alloc=20636904 calls=1025 ns=10274703
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/nginx-long.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-long.zst explicit=false round=0 arm=3 frames=1 model=45 multi=1 alloc=63041656 calls=9518 ns=66683388
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-long.zst explicit=true round=0 arm=3 frames=1 model=0 multi=1 alloc=7860232 calls=9514 ns=122419660
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+=== RUN   TestMA4160CompleteFrameReserve/nginx-concat.zst
+    audit_history_prune_typed_test.go:109: MA4160 frame file=nginx-concat.zst explicit=false round=0 arm=3 frames=2 model=46 multi=1 alloc=80971032 calls=9859 ns=66900651
+    audit_history_prune_typed_test.go:114: MA4160 exact: official Zstd frame bytes and verified plaintext inventory
+--- PASS: TestMA4160CompleteFrameReserve (1.58s)
+    --- PASS: TestMA4160CompleteFrameReserve/curl-tiny.zst (0.01s)
+    --- PASS: TestMA4160CompleteFrameReserve/curl-short.zst (0.02s)
+    --- PASS: TestMA4160CompleteFrameReserve/curl-multi.zst (0.04s)
+    --- PASS: TestMA4160CompleteFrameReserve/curl-long.zst (0.26s)
+    --- PASS: TestMA4160CompleteFrameReserve/curl-concat.zst (0.22s)
+    --- PASS: TestMA4160CompleteFrameReserve/nginx-tiny.zst (0.01s)
+    --- PASS: TestMA4160CompleteFrameReserve/nginx-short.zst (0.01s)
+    --- PASS: TestMA4160CompleteFrameReserve/nginx-multi.zst (0.03s)
+    --- PASS: TestMA4160CompleteFrameReserve/nginx-long.zst (0.64s)
+    --- PASS: TestMA4160CompleteFrameReserve/nginx-concat.zst (0.33s)
+=== RUN   TestMA4160SSTFrameGeometry
+    audit_history_prune_typed_test.go:171: MA4160 geometry offset=2 decoded=5243 arm=3 ring_bytes=32768 head_bytes=32768 history_bytes=5243
+    audit_history_prune_typed_test.go:171: MA4160 geometry offset=2798 decoded=3893 arm=3 ring_bytes=16384 head_bytes=16384 history_bytes=3893
+    audit_history_prune_typed_test.go:171: MA4160 geometry offset=4104 decoded=2505 arm=3 ring_bytes=16384 head_bytes=16384 history_bytes=2505
+    audit_history_prune_typed_test.go:175: MA4160 SST modeled blocks=3
+--- PASS: TestMA4160SSTFrameGeometry (0.00s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: O: 567 declarations, digest 8fbb658a5b323bce, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 160 declarations, digest b2168ee4e21c9061, escapes []
+    zeros3_df45_test.go:152: D: 157 declarations, digest c0f2545202270962, escapes []
+    zeros3_df45_test.go:152: R: 69 declarations, digest ccd1034884875d6c, escapes []
+    zeros3_df45_test.go:152: L: 3660 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: N: 3669 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4578 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: Z: 508 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: E: 157 declarations, digest c0f2545202270962, escapes []
+    zeros3_df45_test.go:152: C: 122 declarations, digest d5346f42fc0117b7, escapes []
+    zeros3_df45_test.go:152: K: 3660 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 568 declarations, digest 8fbb658a5b323bce, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (3.77s)
+=== RUN   TestMA4160RestartBoundaries
+=== RUN   TestMA4160RestartBoundaries/curl-multi.zst
+    zeros3_ma4160_restart_test.go:55: MA4160 genuine restart fixture=curl-multi.zst blocks=5 ranges=15 raw_and_reach_exact
+=== RUN   TestMA4160RestartBoundaries/nginx-concat.zst
+    zeros3_ma4160_restart_test.go:55: MA4160 genuine restart fixture=nginx-concat.zst blocks=46 ranges=18 raw_and_reach_exact
+--- PASS: TestMA4160RestartBoundaries (2.06s)
+    --- PASS: TestMA4160RestartBoundaries/curl-multi.zst (0.66s)
+    --- PASS: TestMA4160RestartBoundaries/nginx-concat.zst (1.40s)
+PASS
+ok  	zeros3	7.431s
