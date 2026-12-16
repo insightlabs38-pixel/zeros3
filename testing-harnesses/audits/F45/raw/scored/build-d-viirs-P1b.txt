@@ -1,0 +1,14 @@
+F39STAGE	put	cpu=0.266	wall=0.108	versions=4	logical=47443057
+F39STAGE	optimize	cpu=0.866	wall=0.653	applied=0	failed=0	written=0	policy=strong	ctr=
+F39OPT	{"Canon":{"containers":0,"rejected":0,"streams":0,"shared":0,"plain_bytes":0,"recipe_bytes":0,"seconds":0.000997084,"temp_peak":0,"materialized":0},"Splice":{"objects":0,"built":0,"children":0,"pages":0,"refused":0,"kept":0,"plain_bytes":0,"table_bytes":0,"recipe_bytes":0,"seconds":0.0021783},"Planned":{"name":"global","bytes":44524879,"component_bytes":44524879,"meta_bytes":0,"logical_component_bytes":47443057,"components":640,"cold_4k_us":592.42754375,"cold_64k_us":784.8510625,"sparse_us":688.6393031250001,"whole_us":60435.48795,"records_4k":1.0625,"decoded_4k":96780.40625,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas":0,"reps":0,"pins":0,"cdc":4,"required_nodes":4,"write_bytes":0,"objective":44524879,"survivor_bytes":44524879,"survivors":4,"survivor_pinned":0},"HeapMiB":93,"WorkByte":47443057}
+F39STAGE	online	cpu=0.457	wall=0.214	disk=45891584	plan=614400
+F39ONLINEDU	chunks=0 journal=16384 manifests=0 packs=45223936 plan-cache=614400 segments=24576 snapshots=0 tiers=8192 tmp=0
+F39STAGE	maint+compact	cpu=0.460	wall=0.217	disk=45895680	plan=614400
+F39GRAPH	SNPP_VIIRS.20120119.L3m.DAY.SST.sst.4km.nc	v0	size=10207809	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	SNPP_VIIRS.20120120.L3m.DAY.SST.sst.4km.nc	v0	size=12376484	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	SNPP_VIIRS.20120121.L3m.DAY.SST.sst.4km.nc	v0	size=12443168	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	SNPP_VIIRS.20120122.L3m.DAY.SST.sst.4km.nc	v0	size=12415596	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=45895680
+--- PASS: TestF39Build (1.22s)
+F45RSS maxrss_kb=229436 wall=1.24 user=1.82 sys=0.26

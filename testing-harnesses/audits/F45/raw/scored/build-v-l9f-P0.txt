@@ -1,0 +1,14 @@
+F39STAGE	put	cpu=0.380	wall=0.167	versions=4	logical=61434801
+F39STAGE	optimize	cpu=1.247	wall=0.776	applied=0	failed=0	written=0	policy=default	ctr=
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":61285595,"component_bytes":61285595,"meta_bytes":0,"logical_component_bytes":61434801,"components":885,"cold_4k_us":492.43872500000003,"cold_64k_us":698.683175,"sparse_us":595.56095,"whole_us":75891.80660000001,"records_4k":1,"decoded_4k":110444.625,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas":0,"reps":0,"pins":0,"cdc":4,"required_nodes":4,"write_bytes":0,"objective":61636807.102400005,"survivor_bytes":61285595,"survivors":4,"survivor_pinned":0},"HeapMiB":134,"WorkByte":61434801}
+F39STAGE	online	cpu=0.010	wall=0.009	disk=62386176	plan=819200
+F39ONLINEDU	chunks=0 journal=16384 manifests=0 packs=61501440 plan-cache=819200 segments=36864 snapshots=0 tiers=8192 tmp=0
+F39STAGE	maint+compact	cpu=0.013	wall=0.014	disk=62386176	plan=819200
+F39GRAPH	d0.nc	v0	size=12933452	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	d1.nc	v0	size=16071090	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	d2.nc	v0	size=16184963	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	d3.nc	v0	size=16245296	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=62386176
+--- PASS: TestF39Build (1.26s)
+F45RSS maxrss_kb=326044 wall=1.30 user=1.81 sys=0.35

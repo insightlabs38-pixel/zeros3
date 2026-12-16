@@ -1,0 +1,6 @@
+F39STAGE	put	cpu=2.573	wall=0.874	versions=4	logical=447930368
+--- FAIL: TestF39Build (4.72s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+panic({0x2af1d68?, 0x31bba20?})
+	/usr/local/go1.27.5/src/runtime/panic.go:859 +0x125
+F45RSS maxrss_kb=992620 wall=4.79 user=5.61 sys=0.96

@@ -1,0 +1,14 @@
+F39STAGE	put	cpu=0.283	wall=0.122	versions=4	logical=46033058
+F39STAGE	optimize	cpu=37.890	wall=37.341	applied=4	failed=0	written=0	policy=strong	ctr=
+F39OPT	{"Canon":{"containers":0,"rejected":0,"streams":4,"shared":0,"plain_bytes":481412864,"recipe_bytes":0,"seconds":0.000515685,"temp_peak":481412864,"materialized":4},"Splice":{"objects":4,"built":4,"children":0,"pages":1224,"refused":0,"kept":0,"plain_bytes":481412864,"table_bytes":11682,"recipe_bytes":4536,"seconds":13.651635306},"Planned":{"name":"global","bytes":40779475,"component_bytes":40698310,"meta_bytes":81165,"logical_component_bytes":369227262,"components":1839,"cold_4k_us":25192.847800000003,"cold_64k_us":35127.232,"sparse_us":30160.0399,"whole_us":2805175.0072999997,"records_4k":6.40625,"decoded_4k":759015.03125,"max_depth":1,"mean_depth":1,"max_fanout":1,"deltas":0,"local_deltas":0,"reps":4,"pins":0,"cdc":4,"required_nodes":8,"write_bytes":40705142,"objective":40779475.040705144,"survivor_bytes":40779475,"survivors":4,"survivor_pinned":0},"HeapMiB":93,"WorkByte":527445922}
+F39STAGE	online	cpu=0.016	wall=0.031	disk=41443328	plan=614400
+F39ONLINEDU	bodies=81920 chunks=32768 journal=16384 manifests=0 packs=40656896 plan-cache=614400 segments=28672 snapshots=0 tiers=8192 tmp=0
+F39STAGE	maint+compact	cpu=0.025	wall=0.039	disk=41443328	plan=614400
+F39GRAPH	d0.nc	v0	size=9729338	depth=2	closure_recs=2	closure_logical=130082554	segs=C6/R0/P306	segout=C29120/R0/P9700218	kids=map[]	k16[s1 d0 b1 body:pin]
+F39GRAPH	d1.nc	v0	size=12050603	depth=2	closure_recs=2	closure_logical=132403819	segs=C6/R0/P306	segout=C29120/R0/P12021483	kids=map[]	k16[s1 d0 b1 body:pin]
+F39GRAPH	d2.nc	v0	size=12132002	depth=2	closure_recs=2	closure_logical=132485218	segs=C6/R0/P306	segout=C29120/R0/P12102882	kids=map[]	k16[s1 d0 b1 body:pin]
+F39GRAPH	d3.nc	v0	size=12121115	depth=2	closure_recs=2	closure_logical=132474331	segs=C6/R0/P306	segout=C29120/R0/P12091995	kids=map[]	k16[s1 d0 b1 body:pin]
+F39KIND	records=8	logical=527445922	kinds=map[pin:4 rep16:4]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=41443328
+--- PASS: TestF39Build (46.09s)
+F45RSS maxrss_kb=503120 wall=46.13 user=49.42 sys=2.96

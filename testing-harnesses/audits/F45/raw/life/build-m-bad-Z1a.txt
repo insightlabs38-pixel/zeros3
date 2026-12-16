@@ -1,0 +1,7 @@
+F39STAGE	put	cpu=0.153	wall=0.075	versions=6	logical=24181956
+F39STAGE	optimize	cpu=36.115	wall=22.021	applied=6	failed=0	written=6453110	policy=strong	ctr=
+F39OPT	{"Canon":{"containers":1,"rejected":1,"streams":4,"shared":0,"plain_bytes":174668301,"recipe_bytes":0,"seconds":0.097807207,"temp_peak":174668301,"materialized":1},"Splice":{"objects":6,"built":4,"children":0,"pages":29182,"refused":110,"kept":0,"plain_bytes":174668301,"table_bytes":212991,"recipe_bytes":33285,"seconds":7.653788133},"Planned":{"name":"global","bytes":11331027,"component_bytes":11320075,"meta_bytes":10952,"logical_component_bytes":11758884,"components":291,"cold_4k_us":91532.52716666665,"cold_64k_us":92339.56958333333,"sparse_us":91936.048375,"whole_us":116892.91813333333,"records_4k":21.375,"decoded_4k":1665031.3125,"max_depth":4,"mean_depth":1.6666666666666667,"max_fanout":2,"deltas":4,"local_deltas":0,"reps":2,"pins":1,"cdc":1,"required_nodes":8,"write_bytes":6582223,"objective":11331027.006582223,"survivor_bytes":11331027,"survivors":6,"survivor_pinned":0},"HeapMiB":363,"WorkByte":1685160631}
+F39STAGE	online	cpu=0.082	wall=0.087	disk=12980224	plan=1548288
+F39STAGE	maint+compact	cpu=0.092	wall=0.097	disk=12980224	plan=1548288
+F39CHECK	reads=6	exact=6	verify_deep=ok	disk=12980224
+--- PASS: TestF39Build (24.39s)

@@ -1,0 +1,18 @@
+F39READ	edge	cold	capped=false	n=12	bytes=32772	wall_s=0.004	cpu_s=0.005	p50_us=355	p90_us=694	max_us=1086	alloc=1165376	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	edge	warm	capped=false	n=12	bytes=32772	wall_s=0.003	cpu_s=0.003	p50_us=14	p90_us=695	max_us=807	alloc=1085600	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	r4k	cold	capped=false	n=96	bytes=393216	wall_s=0.017	cpu_s=0.018	p50_us=102	p90_us=386	max_us=926	alloc=2349912	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	r4k	warm	capped=false	n=96	bytes=393216	wall_s=0.020	cpu_s=0.021	p50_us=149	p90_us=457	max_us=1111	alloc=9477600	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	rep	cold	capped=false	n=96	bytes=393216	wall_s=0.005	cpu_s=0.005	p50_us=9	p90_us=124	max_us=798	alloc=2232400	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	rep	warm	capped=false	n=96	bytes=393216	wall_s=0.001	cpu_s=0.001	p50_us=13	p90_us=16	max_us=39	alloc=1092696	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	serial	cold	capped=false	n=192	bytes=12582912	wall_s=0.046	cpu_s=0.047	p50_us=199	p90_us=393	max_us=861	alloc=34128504	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	serial	warm	capped=false	n=192	bytes=12582912	wall_s=0.019	cpu_s=0.019	p50_us=38	p90_us=226	max_us=1397	alloc=24726048	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	r64k	cold	capped=false	n=96	bytes=6291456	wall_s=0.023	cpu_s=0.023	p50_us=179	p90_us=401	max_us=719	alloc=14408408	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	r64k	warm	capped=false	n=96	bytes=6291456	wall_s=0.025	cpu_s=0.026	p50_us=232	p90_us=446	max_us=953	alloc=22214320	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	r1m	cold	capped=false	n=12	bytes=12582912	wall_s=0.038	cpu_s=0.040	p50_us=3343	p90_us=3986	max_us=4325	alloc=60830568	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	r1m	warm	capped=false	n=12	bytes=12582912	wall_s=0.028	cpu_s=0.030	p50_us=1955	p90_us=3223	max_us=4522	alloc=68111648	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	conc4	cold	capped=false	n=48	bytes=196608	wall_s=0.005	cpu_s=0.010	p50_us=124	p90_us=412	max_us=826	alloc=2697552	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	conc4	warm	capped=false	n=48	bytes=196608	wall_s=0.006	cpu_s=0.012	p50_us=167	p90_us=440	max_us=831	alloc=5064848	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	whole	cold	capped=false	n=4	bytes=47443057	wall_s=0.151	cpu_s=0.259	p50_us=45395	p90_us=48432	max_us=48432	alloc=309751568	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+F39READ	whole	warm	capped=false	n=4	bytes=47443057	wall_s=0.139	cpu_s=0.264	p50_us=22131	p90_us=76384	max_us=76384	alloc=296235400	chunks=0 stored=0 logical=0 restarts=0 units=0 unit_bytes=0 plain=0 out=0	ctr=
+--- PASS: TestF39Read (0.59s)
+F45RSS maxrss_kb=204808 wall=0.61 user=0.53 sys=0.36

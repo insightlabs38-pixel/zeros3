@@ -1,0 +1,14 @@
+F39STAGE	put	cpu=0.290	wall=0.117	versions=4	logical=47443057
+F39STAGE	optimize	cpu=63.538	wall=57.031	applied=4	failed=0	written=0	policy=strong	ctr=
+F39OPT	{"Canon":{"containers":0,"rejected":0,"streams":4,"shared":0,"plain_bytes":458815857,"recipe_bytes":0,"seconds":0.001179202,"temp_peak":458815857,"materialized":4},"Splice":{"objects":4,"built":4,"children":0,"pages":79200,"refused":0,"kept":0,"plain_bytes":458815857,"table_bytes":591195,"recipe_bytes":104987,"seconds":19.477633681},"Planned":{"name":"global","bytes":43575256,"component_bytes":43496966,"meta_bytes":78290,"logical_component_bytes":434241616,"components":2090,"cold_4k_us":5062.085800000001,"cold_64k_us":26316.557350000003,"sparse_us":15689.321575000002,"whole_us":2762086.4552,"records_4k":3.4375,"decoded_4k":392635.8125,"max_depth":1,"mean_depth":1,"max_fanout":1,"deltas":0,"local_deltas":0,"reps":4,"pins":0,"cdc":4,"required_nodes":8,"write_bytes":43589064,"objective":43575256.04358906,"survivor_bytes":43575256,"survivors":4,"survivor_pinned":0},"HeapMiB":106,"WorkByte":1012517828}
+F39STAGE	online	cpu=0.044	wall=0.062	disk=44904448	plan=794624
+F39ONLINEDU	bodies=81920 chunks=622592 journal=16384 manifests=0 packs=43352064 plan-cache=794624 segments=24576 snapshots=0 tiers=8192 tmp=0
+F39STAGE	maint+compact	cpu=0.078	wall=0.089	disk=44908544	plan=794624
+F39GRAPH	SNPP_VIIRS.20120119.L3m.DAY.SST.sst.4km.nc	v0	size=10207809	depth=2	closure_recs=2	closure_logical=124911545	segs=C340/R0/P19800	segout=C1012136/R0/P9195673	kids=map[]	k16[s2 d0 b1 body:pin]
+F39GRAPH	SNPP_VIIRS.20120120.L3m.DAY.SST.sst.4km.nc	v0	size=12376484	depth=2	closure_recs=2	closure_logical=127080439	segs=C340/R0/P19800	segout=C1012355/R0/P11364129	kids=map[]	k16[s1 d0 b1 body:pin]
+F39GRAPH	SNPP_VIIRS.20120121.L3m.DAY.SST.sst.4km.nc	v0	size=12443168	depth=2	closure_recs=2	closure_logical=127147198	segs=C341/R0/P19800	segout=C1012430/R0/P11430738	kids=map[]	k16[s1 d0 b1 body:pin]
+F39GRAPH	SNPP_VIIRS.20120122.L3m.DAY.SST.sst.4km.nc	v0	size=12415596	depth=2	closure_recs=2	closure_logical=127119732	segs=C341/R0/P19800	segout=C1012536/R0/P11403060	kids=map[]	k16[s1 d0 b1 body:pin]
+F39KIND	records=8	logical=506258914	kinds=map[pin:4 rep16:4]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=44908544
+--- PASS: TestF39Build (68.67s)
+F45RSS maxrss_kb=1268512 wall=68.69 user=77.90 sys=4.75

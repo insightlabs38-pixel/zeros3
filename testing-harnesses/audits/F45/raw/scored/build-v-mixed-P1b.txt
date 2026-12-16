@@ -1,0 +1,14 @@
+F39STAGE	put	cpu=1.137	wall=0.384	versions=4	logical=197506053
+F39STAGE	optimize	cpu=3.242	wall=3.017	applied=0	failed=0	written=0	policy=strong	ctr=
+F39OPT	{"Canon":{"containers":0,"rejected":0,"streams":0,"shared":0,"plain_bytes":0,"recipe_bytes":0,"seconds":0.000695373,"temp_peak":0,"materialized":0},"Splice":{"objects":0,"built":0,"children":0,"pages":0,"refused":0,"kept":0,"plain_bytes":0,"table_bytes":0,"recipe_bytes":0,"seconds":0.001818065},"Planned":{"name":"global","bytes":48538201,"component_bytes":48538201,"meta_bytes":0,"logical_component_bytes":167883781,"components":1193,"cold_4k_us":1634.1190375,"cold_64k_us":1761.2413874999997,"sparse_us":1697.6802125000002,"whole_us":162128.8222,"records_4k":1,"decoded_4k":215848.90625,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas":0,"reps":0,"pins":0,"cdc":4,"required_nodes":4,"write_bytes":0,"objective":48538201,"survivor_bytes":48538201,"survivors":4,"survivor_pinned":0},"HeapMiB":215,"WorkByte":197506053}
+F39STAGE	online	cpu=1.140	wall=0.596	disk=107655168	plan=221184
+F39ONLINEDU	chunks=0 journal=16384 manifests=0 packs=107356160 plan-cache=221184 segments=49152 snapshots=0 tiers=8192 tmp=0
+F39STAGE	maint+compact	cpu=1.145	wall=0.600	disk=107655168	plan=221184
+F39GRAPH	d0.h5	v0	size=47472244	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	d1.h5	v0	size=49954234	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	d2.h5	v0	size=50038824	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	d3.h5	v0	size=50040751	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=107655168
+--- PASS: TestF39Build (5.32s)
+F45RSS maxrss_kb=759488 wall=5.36 user=6.80 sys=1.35

@@ -1,0 +1,21 @@
+F39STAGE	put	cpu=0.032	wall=0.035	versions=11	logical=5206363
+F39STAGE	optimize	cpu=0.320	wall=0.294	applied=0	failed=0	written=0	policy=default	ctr=
+F39OPT	{"Canon":null,"Splice":null,"Planned":{"name":"global","read_weight":20,"bytes":5200252,"component_bytes":5200252,"meta_bytes":0,"logical_component_bytes":5206363,"components":84,"cold_4k_us":421.70004545454555,"cold_64k_us":625.7002772727272,"sparse_us":523.7001613636363,"whole_us":2763.4743636363637,"records_4k":1.0568181818181819,"decoded_4k":62815.318181818184,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas":0,"reps":0,"pins":0,"cdc":11,"required_nodes":11,"write_bytes":0,"objective":5345864.253500001,"survivor_bytes":5200252,"survivors":11,"survivor_pinned":0},"HeapMiB":14,"WorkByte":5204449}
+F39STAGE	online	cpu=0.002	wall=0.002	disk=5808128	plan=561152
+F39ONLINEDU	chunks=0 journal=16384 manifests=0 plan-cache=561152 segments=5218304 snapshots=0 tiers=8192 tmp=0
+F39STAGE	maint+compact	cpu=0.019	wall=0.016	disk=5812224	plan=561152
+F39GRAPH	Tmax/c/0/4/9	v0	size=625884	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	Tmax/c/1/4/9	v0	size=631556	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	Tmax/c/2/4/9	v0	size=641930	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	Tmax/c/3/4/9	v0	size=621902	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	Tmax/zarr.json	v0	size=957	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	Tmin/c/0/4/9	v0	size=664850	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	Tmin/c/1/4/9	v0	size=680206	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	Tmin/c/2/4/9	v0	size=665730	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	Tmin/c/3/4/9	v0	size=655295	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	Tmin/zarr.json	v0	size=957	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	zarr.json	v0	size=17096	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+F39CHECK	reads=11	exact=11	verify_deep=ok	disk=5812224
+--- PASS: TestF39Build (0.38s)
+F45RSS maxrss_kb=60088 wall=0.40 user=0.34 sys=0.10

@@ -735,6 +735,13 @@ func TestF39Delete(t *testing.T) {
 		mustOK(t, s.DeleteObject("b", k))
 		delete(hist, k)
 	}
+	if os.Getenv("F45_PRUNE") != "" { // F45: also prune the retained history (deleted roots stay GC roots until then)
+		keep := 0
+		pr, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &keep})
+		mustOK(t, err)
+		mustOK(t, s.ApplyHistoryPrune(&pr))
+		fmt.Printf("F45PRUNE\tversions=%d\n", len(pr.Versions))
+	}
 	for i := 0; i < 8; i++ {
 		_, err := s.maintainOnline(t.Context(), defaultMaintOptions())
 		mustOK(t, err)
@@ -888,12 +895,9 @@ func TestF45Import(t *testing.T) {
 		} else {
 			rec, err := s.authLoad(sha)
 			mustOK(t, err)
-			got, _, err := s.authProve(rec, 0)
+			n, _, err := s.authProve(rec, 0) // rebuilds the object and checks it against its SHA-256
 			mustOK(t, err)
-			if sha256.Sum256(got) != sha {
-				t.Fatalf("%s: imported closure proves different bytes", f)
-			}
-			res = "imported proved"
+			res = fmt.Sprintf("imported proved size=%d", n)
 		}
 		fmt.Printf("F45IMPORT\t%s\tbytes=%d\t%s\n", filepath.Base(f), len(w), res)
 	}
@@ -956,7 +960,9 @@ func TestF45Snap(t *testing.T) {
 	mustOK(t, err)
 	n := 0
 	for _, e := range d.Entries {
-		m, err := s.readVerifiedManifest(e.ManifestUUID, e.ManifestSHA256)
+		ms, err := decodeHexSHA256(e.ManifestSHA256)
+		mustOK(t, err)
+		m, err := s.readVerifiedManifest(e.ManifestUUID, ms)
 		mustOK(t, err)
 		b, err := s.readManifestRange(m, byteRange{0, m.TotalLength - 1})
 		mustOK(t, err)

@@ -1,0 +1,14 @@
+F39STAGE	put	cpu=0.385	wall=0.162	versions=4	logical=85716344
+F39STAGE	optimize	cpu=9.560	wall=5.745	applied=3	failed=0	written=1239	policy=strong	ctr=
+F39OPT	{"Canon":{"containers":0,"rejected":0,"streams":0,"shared":0,"plain_bytes":0,"recipe_bytes":0,"seconds":0.000381721,"temp_peak":0,"materialized":0},"Splice":{"objects":0,"built":0,"children":0,"pages":0,"refused":0,"kept":0,"plain_bytes":0,"table_bytes":0,"recipe_bytes":0,"seconds":0.000854243},"Planned":{"name":"global","bytes":35440726,"component_bytes":35422293,"meta_bytes":18433,"logical_component_bytes":35452310,"components":500,"cold_4k_us":988.0161124999998,"cold_64k_us":1220.2159000000001,"sparse_us":1104.11600625,"whole_us":233881.0675,"records_4k":2.59375,"decoded_4k":96900.0625,"max_depth":3,"mean_depth":1.5,"max_fanout":1,"deltas":3,"local_deltas":1,"reps":0,"pins":1,"cdc":0,"required_nodes":4,"write_bytes":2648,"objective":35440990.8,"survivor_bytes":35420545,"survivors":1,"survivor_pinned":0},"HeapMiB":463,"WorkByte":790033395}
+F39STAGE	online	cpu=0.008	wall=0.008	disk=37117952	plan=933888
+F39ONLINEDU	bodies=20480 chunks=12288 journal=16384 manifests=0 packs=36077568 plan-cache=933888 segments=45056 snapshots=0 tiers=8192 tmp=0
+F39STAGE	maint+compact	cpu=0.011	wall=0.012	disk=37122048	plan=933888
+F39GRAPH	sst_append.nc	v0	size=7438268	depth=4	closure_recs=4	closure_logical=85716344	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:delta(1:delta(1:pin)))
+F39GRAPH	sst_append.nc	v1	size=16740767	depth=3	closure_recs=3	closure_logical=78278076	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:delta(1:pin))
+F39GRAPH	sst_append.nc	v2	size=26086459	depth=2	closure_recs=2	closure_logical=61537309	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:pin)
+F39GRAPH	sst_append.nc	v3	size=35450850	depth=1	closure_recs=1	closure_logical=35450850	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	pin
+F39KIND	records=4	logical=85716344	kinds=map[delta:6 pin:4]	repkids=map[]
+F39CHECK	reads=4	exact=4	verify_deep=ok	disk=37122048
+--- PASS: TestF39Build (6.45s)
+F45RSS maxrss_kb=1135244 wall=6.47 user=8.87 sys=1.91

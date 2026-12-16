@@ -111,7 +111,7 @@
  			g, err := gzipRecipe(obj)
 --- /dev/null
 +++ b/zeros3_f45zle.go
-@@ -0,0 +1,629 @@
+@@ -0,0 +1,630 @@
 +package main
 +
 +// =============================================================================
@@ -595,6 +595,7 @@
 +
 +// zleInflate parses a raw DEFLATE stream with the engine's parser (bounded): its plaintext and exact length.
 +func zleInflate(b []byte, maxOut int) (*repDFStream, bool) {
++	repDFinitFixed() // the fixed-Huffman tables are built lazily; a stream whose first block is fixed needs them
 +	p := &repDFparser{br: repDFbitReader{data: b}, opt: repDFOptions{MaxOutput: maxOut, MaxBlocks: 1 << 12, AllowTrailing: true}.norm(), s: &repDFStream{}}
 +	if err := p.run(); err != nil {
 +		return nil, false

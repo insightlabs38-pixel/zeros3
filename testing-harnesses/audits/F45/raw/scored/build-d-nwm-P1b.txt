@@ -1,0 +1,42 @@
+F39STAGE	put	cpu=0.016	wall=0.020	versions=32	logical=2048030
+F39STAGE	optimize	cpu=0.853	wall=0.745	applied=7	failed=0	written=652	policy=strong	ctr=
+F39OPT	{"Canon":{"containers":11,"rejected":0,"streams":11,"shared":0,"plain_bytes":3054784,"recipe_bytes":180181,"seconds":0.458179903,"temp_peak":3054784,"materialized":0},"Splice":{"objects":0,"built":0,"children":0,"pages":0,"refused":0,"kept":0,"plain_bytes":0,"table_bytes":0,"recipe_bytes":0,"seconds":0.002402135},"Planned":{"name":"global","bytes":2005587,"component_bytes":2003389,"meta_bytes":2198,"logical_component_bytes":2008068,"components":54,"cold_4k_us":490.80826640624986,"cold_64k_us":548.0740374999999,"sparse_us":519.441151953125,"whole_us":894.0680125000001,"records_4k":1.41796875,"decoded_4k":28172.48828125,"max_depth":2,"mean_depth":0.40625,"max_fanout":6,"deltas":7,"local_deltas":0,"reps":0,"pins":1,"cdc":24,"required_nodes":32,"write_bytes":3389,"objective":2005925.9,"survivor_bytes":300298,"survivors":11,"survivor_pinned":0},"HeapMiB":15,"WorkByte":6216202}
+F39STAGE	online	cpu=0.003	wall=0.003	disk=2641920	plan=512000
+F39ONLINEDU	bodies=4096 chunks=28672 journal=20480 manifests=0 plan-cache=512000 segments=2064384 snapshots=0 tiers=8192 tmp=0
+F39STAGE	maint+compact	cpu=0.011	wall=0.010	disk=2650112	plan=512000
+F39GRAPH	feature_id/c/0	v0	size=16097	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	feature_id/zarr.json	v0	size=661	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	init_time/zarr.json	v0	size=745	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	init_time/zarr.json	v1	size=745	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	init_time/zarr.json	v2	size=745	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	init_time/zarr.json	v3	size=745	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	init_time/zarr.json	v4	size=745	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	init_time/zarr.json	v5	size=745	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	init_time/zarr.json	v6	size=745	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	init_time/zarr.json	v7	size=745	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	lead_day/c/0	v0	size=42	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	lead_day/zarr.json	v0	size=658	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	station/c/0	v0	size=18550	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	station/c/1	v0	size=18152	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	station/zarr.json	v0	size=748	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	streamflow_cfs/c/0/0/0	v0	size=242190	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	streamflow_cfs/c/0/0/0	v1	size=241291	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	streamflow_cfs/c/0/0/0	v2	size=241826	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	streamflow_cfs/c/0/0/0	v3	size=242386	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	streamflow_cfs/c/0/0/0	v4	size=242718	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	streamflow_cfs/c/0/0/0	v5	size=243414	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	streamflow_cfs/c/0/0/0	v6	size=242471	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	streamflow_cfs/c/0/0/0	v7	size=243643	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	streamflow_cfs/zarr.json	v0	size=807	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+F39GRAPH	zarr.json	v0	size=5802	depth=2	closure_recs=2	closure_logical=11604	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:pin)
+F39GRAPH	zarr.json	v1	size=5802	depth=3	closure_recs=3	closure_logical=17406	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:delta(1:pin))
+F39GRAPH	zarr.json	v2	size=5802	depth=3	closure_recs=3	closure_logical=17406	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:delta(1:pin))
+F39GRAPH	zarr.json	v3	size=5802	depth=3	closure_recs=3	closure_logical=17406	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:delta(1:pin))
+F39GRAPH	zarr.json	v4	size=5802	depth=3	closure_recs=3	closure_logical=17406	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:delta(1:pin))
+F39GRAPH	zarr.json	v5	size=5802	depth=3	closure_recs=3	closure_logical=17406	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:delta(1:pin))
+F39GRAPH	zarr.json	v6	size=5802	depth=3	closure_recs=3	closure_logical=17406	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:delta(1:pin))
+F39GRAPH	zarr.json	v7	size=5802	depth=1	closure_recs=1	closure_logical=5802	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	pin
+F39KIND	records=8	logical=46416	kinds=map[delta:13 pin:8]	repkids=map[]
+F39CHECK	reads=32	exact=32	verify_deep=ok	disk=2650112
+--- PASS: TestF39Build (0.80s)
+F45RSS maxrss_kb=70900 wall=0.81 user=0.70 sys=0.23

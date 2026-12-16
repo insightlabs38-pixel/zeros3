@@ -9,10 +9,8 @@ authority (non-race) PASS incl. native lane, receipt DF114/raw/qualification.txt
 Latest fully qualified published research/next at claim; planning anchor aad58753e and F44 pin 748c359bb are its ancestors.
 Predecessor: F44_COMPLETE close 7d171affa (results 52144cf13, freeze 5290f9463), lease released 2026-12-16T10:10:50Z, renewer stopped,
 only testing-harnesses/audits/F44/ changed over 71678f1da, author/committer insightlabs38-pixel, no trailers; verified 2026-12-16T10:13:19Z.
-Checkpoint: claimed. Next: cost map of repBuilder/sniffers/numeric/structured paths for HDF5/NetCDF/Zarr; literature; corpus.
+Checkpoint: results, patches, lifecycle evidence and README written (active). Freeze 58638a9dc.
+Next: close.
 
 ## Remaining obligations
-- A authentic corpus (dev + untouched held-out families, HDF5/NetCDF4 monolithic + Zarr small objects, histories), byte/cost map, access traces.
-- B exact alternatives: CDC/delta/ZN7/byte-plane vs multidim prediction ceilings (fpzip/zfp lossless), container residuals, native candidate.
-- C lifecycle: ingest, range/whole reads, maintenance, reopen, prune/delete, transfer, deep verify, malformed/unsupported cases, Zarr snapshot.
-- Freeze hypotheses/held-out before scored runs; focused tests; README/IDEAS; close.
+- Close: stop renewer, release lease, push F45_COMPLETE, verify remote.
