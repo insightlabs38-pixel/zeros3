@@ -12,3 +12,10 @@ The same logical query result can have different physical footprints;
 client offsets are not a device benchmark. Both versions need to
 clear the tradeoff, including the cost of retaining an extra frame on
 the large fixture, before any default discussion.
+
+Preregister from separate MA4222 suffix/whole probes: on the newer
+overlapping default pair, same two cold scopes should save about
+49 KB of source vs End-64, below the older disjoint pair's 65.5 KB
+because overlap remains. The wider row may open one more footer
+component. Compare with prefetch-off and both parsed cache budgets;
+do not assume an unavailable component cache is warm.
