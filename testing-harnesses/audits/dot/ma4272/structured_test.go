@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,8 +11,10 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 type ma4272Trace struct {
@@ -144,7 +147,7 @@ func TestMA4272NativeTrace(t *testing.T) {
 				var stats [2]*ma4272Trace
 				var emits [2]any
 				for i := range 2 {
-					tr := &ma4272Trace{repSource: src}
+					tr := &ma4272Trace{repSource: src, sizes: make([][32]byte, 0, 256), reads: make([][32]byte, 0, 128)}
 					call := &repCall{env: &repEnv{Src: tr, Limits: repProdLimits}, Rep: rep}
 					out := &bytes.Buffer{}
 					var e error
@@ -203,5 +206,79 @@ func TestMA4272NativeTrace(t *testing.T) {
 	}
 	if counts[repKindSST] < 2 || counts[repKindParquet] < 2 {
 		t.Fatal("insufficient exact typed native coverage", counts, strings.TrimSpace(dir))
+	}
+}
+
+func TestMA4272NativePhysical(t *testing.T) {
+	s := repOpenStore(t, repModePrefer)
+	const n = 128
+	var ids [n][32]byte
+	var payload [n][]byte
+	var members []repMember
+	for i := range n {
+		b := make([]byte, 2048+(i%8)*193)
+		for k := 0; k < len(b); k += 32 {
+			v := sha256.Sum256(binary.LittleEndian.AppendUint64(binary.LittleEndian.AppendUint64(nil, uint64(i)), uint64(k)))
+			copy(b[k:], v[:])
+		}
+		id, e := s.casWrite(b)
+		mustOK(t, e)
+		if _, ok := s.packLookup(id); ok {
+			t.Fatal("not a loose-only control")
+		}
+		ids[i], payload[i] = id, b
+		members = append(members, repMember{Role: repStored, SHA: id, Size: int64(len(b))})
+	}
+	for _, placement := range []string{"loose", "sealed"} {
+		if placement == "sealed" {
+			b, e := s.newPackBuilder(tierHot, nil, n)
+			mustOK(t, e)
+			defer b.Abort()
+			for i, id := range ids {
+				b.Add(id, payload[i])
+			}
+			staged, entries, e := b.Finish()
+			mustOK(t, e)
+			_, e = s.publishPack(tierHot, staged, entries)
+			mustOK(t, e)
+			for _, id := range ids {
+				if _, ok := s.packLookup(id); !ok {
+					t.Fatal("missing sealed control")
+				}
+			}
+		}
+		trials := 6
+		if testRace {
+			trials = 1
+		}
+		for round := range trials {
+			for arm := range 2 {
+				v := (arm + round) & 1
+				src := s.newRepSource(nil, nil)
+				tr := &ma4272Trace{repSource: src, sizes: make([][32]byte, 0, 256), reads: make([][32]byte, 0, 128)}
+				call := &repCall{env: &repEnv{Src: tr, Limits: repProdLimits}, Rep: &repObject{Members: members}}
+				f := call.ma4272StockStructuredGet
+				if v == 1 {
+					f = call.structuredGet
+				}
+				var m0, m1 runtime.MemStats
+				runtime.ReadMemStats(&m0)
+				start := time.Now()
+				for i, id := range ids {
+					b, e := f(id)
+					mustOK(t, e)
+					if !bytes.Equal(b, payload[i]) {
+						t.Fatal("physical bytes differ", i, placement)
+					}
+				}
+				ns := time.Since(start).Nanoseconds()
+				runtime.ReadMemStats(&m1)
+				src.close()
+				if len(tr.sizes) != (2-v)*n || len(tr.reads) != n {
+					t.Fatal("physical calls differ", placement, v, len(tr.sizes), len(tr.reads))
+				}
+				t.Logf("MA4272 physical placement=%s round=%d arm=%d stat=%d reads=%d ns=%d alloc=%d", placement, round, v, len(tr.sizes), len(tr.reads), ns, m1.TotalAlloc-m0.TotalAlloc)
+			}
+		}
 	}
 }

@@ -21,14 +21,16 @@ gofmt -w "$tmp/unstamped.go" zeros3_ma4272_*_test.go
 . ../../run-tools/stamp-df108-clean.sh
 audit_df108_stamp "$tmp/unstamped.go" zeros3.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ../../ma3984/owner-root.json zeros3.go zeros3_ma4272_*_test.go ../../ma4110/manifest.json);$GOMAXPROCS;fixture-build=$(sha256sum "$tmp/bin/go" "$tmp/bin/audit-test-exec" ../../run-tools/go-fixture-test.sh | cut -d' ' -f1)"
-race_targets='^TestMA4270OpaqueRange$'
-targets='^Test(MA4270OpaqueRange|DF45ProducerIdentity)$'
+race_targets='^TestMA4272(ErrorParity|NativeTrace|NativePhysical)$'
+targets='^Test(MA4272(ErrorParity|NativeTrace|NativePhysical)|DF45ProducerIdentity)$'
 run_phase focus ../raw/focus.log bash ../../run-tools/go-fixture-test.sh -short -v -run "$targets" -count=1 -timeout=380s
 run_phase race ../raw/race.log bash ../../run-tools/go-fixture-test.sh -short -race -v -run "$race_targets" -count=1 -timeout=480s
 for p in focus race;do
  test "$(grep -c 'MA4272 exact' "../raw/$p.log")" = 5
  ! grep -q '^--- SKIP: TestMA4272' "../raw/$p.log"
 done
+test "$(grep -c 'MA4272 physical' ../raw/focus.log)" = 24
+test "$(grep -c 'MA4272 physical' ../raw/race.log)" = 4
 for arch in amd64 arm64;do
  run_executable_phase "linux-$arch" "../raw/linux-$arch.log" "../tmp/build-$arch" env GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -o "../tmp/build-$arch" zeros3.go
  test -x "../tmp/build-$arch"
