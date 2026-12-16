@@ -30,7 +30,7 @@ for arm in stock carry;do
 done
 test -x ma4254/tmp/stock.test
 test -x ma4254/tmp/carry.test
-run_phase producer ma4254/raw/producer.log ma4254/tmp/carry.test -test.short -test.v -test.run '^TestDF45ProducerIdentity$' -test.count 1 -test.timeout 60s
+( cd ma4254/carry; run_phase producer ../raw/producer.log ../tmp/carry.test -test.short -test.v -test.run '^TestDF45ProducerIdentity$' -test.count 1 -test.timeout 60s )
 test "$(grep -c '^--- PASS: TestDF45ProducerIdentity' ma4254/raw/producer.log)" = 1
 if [[ ! -f ma4254/tmp/current-store ]];then
     new=
