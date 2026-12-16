@@ -1,0 +1,108 @@
+package main
+
+import(
+ "bytes"
+ "encoding/json"
+ "errors"
+ "fmt"
+ "io"
+ "net/http"
+ "net/http/httptest"
+ "runtime"
+ "strings"
+ "sync"
+ "sync/atomic"
+ "syscall"
+ "testing"
+ "time"
+)
+
+var ma4350Mode atomic.Uint32
+
+func ma4350CPU(t *testing.T)int64{
+ t.Helper();var r syscall.Rusage;mustOK(t,syscall.Getrusage(syscall.RUSAGE_SELF,&r))
+ return r.Utime.Nano()+r.Stime.Nano()
+}
+
+func TestMA4350ExactCommitSizeAndWire(t *testing.T){
+ useProductionLayout(t)
+ defer ma4350Mode.Store(0)
+ base:=make([]syncCommitRequest,32)
+ for i:=range base{
+  chunks:=make([]syncChunkDescriptor,64)
+  for j:=range chunks{chunks[j]=syncChunkDescriptor{SHA256:fmt.Sprintf("%064x",i*len(chunks)+j),Length:8192}}
+  base[i]=syncCommitRequest{Bucket:"b",Key:fmt.Sprintf("k-%02d-é<&",i),Chunks:chunks,ExpectAbsent:true,Metadata:map[string]string{"A":"\n<é&","Z":"abc"}}
+ }
+ for _,size:=range []int{0,1,4,32}{
+  commits:=base[:size]
+  wraps:=nativeBatchEnvelope[syncCommitRequest]{Version:nativeBatchVersion,Items:commits}
+  body,err:=json.Marshal(wraps);mustOK(t,err)
+  var counter ma4350Count
+  mustOK(t,json.NewEncoder(&counter).Encode(wraps))
+  if int(counter)-1!=len(body){t.Fatal("budget not exact",size)}
+  for pad:=-1;pad<=1;pad++{
+   if size!=1{continue}
+   plus:=base[0];plus.ContentType=""
+   sample,err:=json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version:nativeBatchVersion,Items:[]syncCommitRequest{plus}});mustOK(t,err)
+   plus.ContentType=strings.Repeat("x",maxNativeBatchBytes-len(sample)+pad)
+   for arm:=range 3 {
+    ma4350Mode.Store(uint32(arm));w:=&nativeReplWindow{commits:[]syncCommitRequest{plus}}
+    got:=ma4350PriceControl(w)
+    if (pad>0)!=errors.Is(got,errNativeBatchSize)||pad<=0&&got!=nil{t.Fatal("limit changed",pad,arm,got)}
+   }
+  }
+  rounds:=5;if testRace{rounds=1}
+  for rep:=range rounds{
+   for j:=range 3{
+    arm:=(rep+j)%3;ma4350Mode.Store(uint32(arm))
+    var m,n runtime.MemStats;runtime.ReadMemStats(&m);c,now:=ma4350CPU(t),time.Now()
+    for range 16{
+     w:=&nativeReplWindow{commits:commits}
+     mustOK(t,ma4350PriceControl(w))
+     b:=w.ma4350Body
+     if b==nil && len(commits)>0{b,err=json.Marshal(wraps);mustOK(t,err)}
+     if len(commits)>0&&!bytes.Equal(b,body){t.Fatal("different control bytes",arm,size)}
+    }
+    ns,cpu:=time.Since(now).Nanoseconds(),ma4350CPU(t)-c;runtime.ReadMemStats(&n)
+    t.Logf("MA4350 encode size=%d round=%d arm=%d wire=%d alloc=%d cpu_ns=%d wall_ns=%d",size,rep,arm,len(body),n.TotalAlloc-m.TotalAlloc,cpu,ns)
+   }
+  }
+ }
+ e:=p2New(t)
+ for i:=range 24{
+  _,err:=e.s.PutObject("b",fmt.Sprintf("o-%02d",i),bytes.Repeat([]byte{byte(i)},128),"text/plain",nil);mustOK(t,err)
+ }
+ src:=httptest.NewServer(e.srv);defer src.Close()
+ creds:=Credentials{AccessKeyID:e.signer.accessKey,SecretAccessKey:e.signer.secretKey}
+ var want []byte
+ for arm:=range 3{
+  ma4350Mode.Store(uint32(arm))
+  dst:=p2New(t)
+  var mu sync.Mutex
+  var got []byte
+  server:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+   if r.URL.Path==nativeBatchCommit{
+    body,err:=io.ReadAll(r.Body);if err!=nil{http.Error(w,err.Error(),500);return}
+    r.Body.Close();r.Body=io.NopCloser(bytes.NewReader(body))
+    mu.Lock();got=append(got,body...);mu.Unlock()
+   }
+   dst.srv.ServeHTTP(w,r)
+  }))
+  result,err:=replicateNamespace(namespaceReplicateConfig{NativeBatch:true,
+   Source:syncClientConfig{Endpoint:src.URL,Bucket:"b",Creds:creds,Region:e.signer.region,HTTPClient:src.Client()},
+   Dest:syncClientConfig{Endpoint:server.URL,Bucket:"b",Creds:creds,Region:e.signer.region,HTTPClient:server.Client()},
+  })
+  server.Close()
+  mu.Lock();receipt:=bytes.Clone(got);mu.Unlock()
+  mustOK(t,err)
+  if !result.OK()||result.Replicated!=24||len(receipt)==0{t.Fatal("native commit did not run",arm,result)}
+  if arm==0{want=receipt}else if !bytes.Equal(want,receipt){t.Fatal("signed HTTP body changed",arm)}
+  for i:=range 24{
+   r:=mustSignedRequest(t,dst.signer,http.MethodGet,fmt.Sprintf("http://test.invalid/b/o-%02d",i),nil)
+   r.RequestURI=r.URL.RequestURI()
+   w:=httptest.NewRecorder();dst.srv.ServeHTTP(w,r)
+   if w.Code!=200||!bytes.Equal(w.Body.Bytes(),bytes.Repeat([]byte{byte(i)},128)){t.Fatal("signed readback differs",arm,i)}
+  }
+ }
+ t.Log("MA4350 exact native commit wire cap and signed reads")
+}

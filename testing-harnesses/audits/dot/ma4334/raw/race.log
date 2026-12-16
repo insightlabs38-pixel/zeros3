@@ -1,0 +1,35 @@
+=== RUN   TestDF99AuthorityBatchEquivalent
+=== RUN   TestDF99AuthorityBatchEquivalent/base=true
+=== RUN   TestDF99AuthorityBatchEquivalent/base=false
+--- PASS: TestDF99AuthorityBatchEquivalent (6.23s)
+    --- PASS: TestDF99AuthorityBatchEquivalent/base=true (1.37s)
+    --- PASS: TestDF99AuthorityBatchEquivalent/base=false (0.51s)
+=== RUN   TestMA4334NativeNamespacePartition
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=empty round=0 arm=0 cpu_ns=2000 wall_ns=732 alloc=0 plain=0 auth=0 cap_plain=0 cap_auth=0
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=empty round=0 arm=1 cpu_ns=4000 wall_ns=771 alloc=0 plain=0 auth=0 cap_plain=0 cap_auth=0
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=empty round=0 arm=2 cpu_ns=4000 wall_ns=741 alloc=0 plain=0 auth=0 cap_plain=0 cap_auth=0
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=empty round=0 arm=3 cpu_ns=4000 wall_ns=521 alloc=0 plain=0 auth=0 cap_plain=0 cap_auth=0
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=empty round=0 arm=4 cpu_ns=6000 wall_ns=461 alloc=0 plain=0 auth=0 cap_plain=0 cap_auth=0
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=empty round=0 arm=5 cpu_ns=4000 wall_ns=441 alloc=0 plain=0 auth=0 cap_plain=0 cap_auth=0
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=plain round=0 arm=0 cpu_ns=149288000 wall_ns=139183225 alloc=9767304 plain=768 auth=0 cap_plain=1137 cap_auth=0
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=plain round=0 arm=1 cpu_ns=146184000 wall_ns=144254512 alloc=9524272 plain=768 auth=0 cap_plain=768 cap_auth=0
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=plain round=0 arm=2 cpu_ns=148650000 wall_ns=137646897 alloc=9748408 plain=768 auth=0 cap_plain=1137 cap_auth=0
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=plain round=0 arm=3 cpu_ns=148433000 wall_ns=146116332 alloc=9788536 plain=768 auth=0 cap_plain=768 cap_auth=0
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=plain round=0 arm=4 cpu_ns=155734000 wall_ns=145897062 alloc=9780504 plain=768 auth=0 cap_plain=768 cap_auth=0
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=plain round=0 arm=5 cpu_ns=363695000 wall_ns=360982503 alloc=9789480 plain=768 auth=0 cap_plain=768 cap_auth=0
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=roots round=0 arm=0 cpu_ns=4445000 wall_ns=4163969 alloc=237240 plain=0 auth=13 cap_plain=0 cap_auth=17
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=roots round=0 arm=1 cpu_ns=4113000 wall_ns=3965594 alloc=277208 plain=0 auth=13 cap_plain=0 cap_auth=13
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=roots round=0 arm=2 cpu_ns=3907000 wall_ns=3658751 alloc=241672 plain=0 auth=13 cap_plain=0 cap_auth=17
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=roots round=0 arm=3 cpu_ns=4120000 wall_ns=3936715 alloc=272328 plain=0 auth=13 cap_plain=0 cap_auth=13
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=roots round=0 arm=4 cpu_ns=3871000 wall_ns=3659868 alloc=261768 plain=0 auth=13 cap_plain=0 cap_auth=13
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=roots round=0 arm=5 cpu_ns=3920000 wall_ns=3822498 alloc=230416 plain=0 auth=13 cap_plain=0 cap_auth=13
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=mixed round=0 arm=0 cpu_ns=156535000 wall_ns=151419224 alloc=10552656 plain=768 auth=45 cap_plain=1137 cap_auth=74
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=mixed round=0 arm=1 cpu_ns=146507000 wall_ns=145709017 alloc=10455880 plain=768 auth=45 cap_plain=768 cap_auth=45
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=mixed round=0 arm=2 cpu_ns=175605000 wall_ns=166714094 alloc=10478144 plain=768 auth=45 cap_plain=1137 cap_auth=74
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=mixed round=0 arm=3 cpu_ns=157782000 wall_ns=155783078 alloc=10629456 plain=768 auth=45 cap_plain=768 cap_auth=45
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=mixed round=0 arm=4 cpu_ns=148863000 wall_ns=141909879 alloc=10342696 plain=768 auth=45 cap_plain=768 cap_auth=45
+    zeros3_ma4334_partition_test.go:86: MA4334 partition shape=mixed round=0 arm=5 cpu_ns=142271000 wall_ns=141606718 alloc=10310056 plain=768 auth=45 cap_plain=768 cap_auth=45
+    zeros3_ma4334_partition_test.go:90: MA4334 exact signed source partition
+--- PASS: TestMA4334NativeNamespacePartition (6.66s)
+PASS
+ok  	zeros3	13.939s
