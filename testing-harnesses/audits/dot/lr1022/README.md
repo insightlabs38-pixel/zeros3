@@ -10,7 +10,7 @@ the largest two footers needs an avoided RTT of about 6.7–10.1 ms at
 100 Mb/s before its excess bytes pay back under a serialized model.
 Against HEAD/trailer/body there is one more RTT of potential saving.
 
-The transfer time for excess bytes scales with supplied bandwidth, the transfer and latency
+The transfer time for excess bytes scales inversely with bandwidth, the transfer and latency
 model excludes server work, and these eight fixtures are not a fleet mix.
 An 8-byte suffix is the size-discovery control: it removes HEAD without
 large overfetch. Use a saved immutable version or a verified matching
