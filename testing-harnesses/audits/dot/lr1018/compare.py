@@ -15,7 +15,7 @@ for key in sorted(a):
     x,y=a[key],b[key]
     assert x["output_sha"]==y["output_sha"]
     def meta(r):
-        tail=r["layouts"]["end64"]["demand"]
+        tail=r["layouts"]["end65536"]["demand"]
         m={z:(p["cold_bytes"],p["cold_frames"],p["union_bytes"],p["union_frames"]) for z,p in r["layouts"].items()}
         return r["source_bytes"],r["source_calls"],tail,m
     print(json.dumps(dict(fixture=key[0],query=key[1],profile=key[2],old=meta(x),new=meta(y),
