@@ -1,0 +1,52 @@
+=== RUN   TestMA4106RealHistory
+=== RUN   TestMA4106RealHistory/smol
+=== RUN   TestMA4106RealHistory/smol/cdc
+    audit_history_prune_typed_test.go:202: MA4106 ZN7 admission family=smol mode=cdc qualifying_size=1570796 offered=0 failed=0 priced_bytes=0
+    audit_history_prune_typed_test.go:207: MA4106 family=smol mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=4722729 alloc=4734976 files=7
+=== RUN   TestMA4106RealHistory/smol/stock-no-zn7
+    audit_history_prune_typed_test.go:202: MA4106 ZN7 admission family=smol mode=stock-no-zn7 qualifying_size=1570796 offered=0 failed=0 priced_bytes=3725419
+    audit_history_prune_typed_test.go:207: MA4106 family=smol mode=stock-no-zn7 nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=4722729 alloc=4734976 files=7
+=== RUN   TestMA4106RealHistory/smol/stock
+    audit_history_prune_typed_test.go:202: MA4106 ZN7 admission family=smol mode=stock qualifying_size=1570796 offered=2 failed=0 priced_bytes=3725419
+    audit_history_prune_typed_test.go:207: MA4106 family=smol mode=stock nodes=3 options=10 applied=0 zn7_options=2 zn7_containers=0 logical=4722729 alloc=4734976 files=7
+=== NAME  TestMA4106RealHistory/smol
+    audit_history_prune_typed_test.go:210: MA4106 exact: smol: all three signed current and direct archived controls
+=== RUN   TestMA4106RealHistory/pythia
+=== RUN   TestMA4106RealHistory/pythia/cdc
+    audit_history_prune_typed_test.go:202: MA4106 ZN7 admission family=pythia mode=cdc qualifying_size=1573096 offered=0 failed=0 priced_bytes=0
+    audit_history_prune_typed_test.go:207: MA4106 family=pythia mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=4726613 alloc=4743168 files=7
+=== RUN   TestMA4106RealHistory/pythia/stock-no-zn7
+    audit_history_prune_typed_test.go:202: MA4106 ZN7 admission family=pythia mode=stock-no-zn7 qualifying_size=1573096 offered=0 failed=0 priced_bytes=2520131
+    audit_history_prune_typed_test.go:207: MA4106 family=pythia mode=stock-no-zn7 nodes=3 options=9 applied=2 zn7_options=0 zn7_containers=0 logical=4731564 alloc=4747264 files=8
+=== RUN   TestMA4106RealHistory/pythia/stock
+    audit_history_prune_typed_test.go:202: MA4106 ZN7 admission family=pythia mode=stock qualifying_size=1573096 offered=2 failed=0 priced_bytes=2222906
+    audit_history_prune_typed_test.go:207: MA4106 family=pythia mode=stock nodes=3 options=11 applied=2 zn7_options=2 zn7_containers=1 logical=3638594 alloc=3653632 files=8
+=== NAME  TestMA4106RealHistory/pythia
+    audit_history_prune_typed_test.go:210: MA4106 exact: pythia: all three signed current and direct archived controls
+=== RUN   TestMA4106RealHistory/olmo
+=== RUN   TestMA4106RealHistory/olmo/cdc
+    audit_history_prune_typed_test.go:202: MA4106 ZN7 admission family=olmo mode=cdc qualifying_size=1573096 offered=0 failed=0 priced_bytes=0
+    audit_history_prune_typed_test.go:207: MA4106 family=olmo mode=cdc nodes=0 options=0 applied=0 zn7_options=0 zn7_containers=0 logical=4727549 alloc=4743168 files=7
+=== RUN   TestMA4106RealHistory/olmo/stock-no-zn7
+    audit_history_prune_typed_test.go:202: MA4106 ZN7 admission family=olmo mode=stock-no-zn7 qualifying_size=1573096 offered=0 failed=0 priced_bytes=4410904
+    audit_history_prune_typed_test.go:207: MA4106 family=olmo mode=stock-no-zn7 nodes=3 options=8 applied=0 zn7_options=0 zn7_containers=0 logical=4727549 alloc=4743168 files=7
+=== RUN   TestMA4106RealHistory/olmo/stock
+    audit_history_prune_typed_test.go:202: MA4106 ZN7 admission family=olmo mode=stock qualifying_size=1573096 offered=2 failed=0 priced_bytes=3888787
+    audit_history_prune_typed_test.go:207: MA4106 family=olmo mode=stock nodes=3 options=10 applied=1 zn7_options=2 zn7_containers=1 logical=4104125 alloc=4120576 files=8
+=== NAME  TestMA4106RealHistory/olmo
+    audit_history_prune_typed_test.go:210: MA4106 exact: olmo: all three signed current and direct archived controls
+--- PASS: TestMA4106RealHistory (4.66s)
+    --- PASS: TestMA4106RealHistory/smol (1.05s)
+        --- PASS: TestMA4106RealHistory/smol/cdc (0.08s)
+        --- PASS: TestMA4106RealHistory/smol/stock-no-zn7 (0.42s)
+        --- PASS: TestMA4106RealHistory/smol/stock (0.53s)
+    --- PASS: TestMA4106RealHistory/pythia (2.23s)
+        --- PASS: TestMA4106RealHistory/pythia/cdc (0.51s)
+        --- PASS: TestMA4106RealHistory/pythia/stock-no-zn7 (0.70s)
+        --- PASS: TestMA4106RealHistory/pythia/stock (0.99s)
+    --- PASS: TestMA4106RealHistory/olmo (1.38s)
+        --- PASS: TestMA4106RealHistory/olmo/cdc (0.07s)
+        --- PASS: TestMA4106RealHistory/olmo/stock-no-zn7 (0.65s)
+        --- PASS: TestMA4106RealHistory/olmo/stock (0.65s)
+PASS
+ok  	zeros3	4.676s
