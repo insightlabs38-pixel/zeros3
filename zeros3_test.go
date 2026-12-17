@@ -99,14 +99,14 @@ import (
 //    32624    Adaptive pack compression (codec 1, DEFLATE)
 //    33691    Scalable packed-chunk locator (sorted immutable levels)
 //    34177    Z2-07: bulk logical-chunk transport (v2)
-//    35640    Hot/warm/cold physical pack tiers
-//    36426    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
-//    37181    Z2-10: content-aware tier policy and rebalance
-//    38228    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
-//    38915    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
-//    40369    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
-//    41723    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
-//    43146    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
+//    35641    Hot/warm/cold physical pack tiers
+//    36427    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
+//    37182    Z2-10: content-aware tier policy and rebalance
+//    38229    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
+//    38916    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
+//    40370    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
+//    41724    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
+//    43147    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
 // =============================================================================
 
 // TestMain makes the whole suite hermetic against the
@@ -35456,7 +35456,8 @@ func TestBulkReplicate_InterruptedTransferResumesThroughNegotiation(t *testing.T
 	var uploads atomic.Int64
 	src, dst := newBulkTestPair(t, true, true, body, func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path == zeros3BulkUploadPath && uploads.Add(1) == 4 && failing.Load() {
+			// From the fourth upload on, while failing (DF124: one 503 alone is retried).
+			if r.URL.Path == zeros3BulkUploadPath && uploads.Add(1) >= 4 && failing.Load() {
 				writeSyncError(w, http.StatusServiceUnavailable, "Unavailable", "connection lost")
 				return
 			}

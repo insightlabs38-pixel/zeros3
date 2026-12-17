@@ -352,7 +352,25 @@ The built-in `zeros3 sync` can fall back to ordinary PutObject when the target
 does not advertise compatible ZeroS3 discovery.
 
 That fallback transfers the whole object and does not use native chunk
-negotiation.
+negotiation. It follows an HTTP answer only: when discovery gets no answer at
+all (refused, reset or timed out after its retries), the sync fails instead,
+since the endpoint may well be ZeroS3 and an unconditional whole-object PUT
+would bypass the destination precondition.
+
+### Client retries
+
+The built-in client retries a request only when repeating it cannot change what
+the destination publishes: discovery and other reads, chunk negotiation, v1
+chunk PUTs, bulk fetch and upload frames (the digest is the operation's
+identity) and the v3 `describe` and `negotiate` batches. Such a request is sent
+at most three times, after a transport error, a reply cut short, or status 429,
+500, 502, 503 or 504, with full-jitter backoff of about 100 and 200 ms.
+
+Commits are never resent. When a v1 commit's reply is lost, the client reads
+the destination descriptor: if it shows exactly the committed chunk list, type
+and metadata and the commit's precondition (absent, or the expected ETag) no
+longer holds, the commit is reported applied; otherwise the outcome is
+reported unknown. A commit without a precondition is always reported unknown.
 
 A third-party client may adopt the same pattern:
 

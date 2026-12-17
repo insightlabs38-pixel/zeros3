@@ -96,57 +96,57 @@ import (
 //      623    Content-defined chunking (CDC)
 //      900    Content-addressed chunk storage (CAS)
 //     3007    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11548    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14844    Small-object segments (inline manifests, store level 11)
-//    16554    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    17328    Manifests (immutable, JSON)
-//    19057    Visibility journal (append-only, checksummed)
-//    21625    Store: format, namespace, and object CRUD
-//    22490    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28898    Version history/restore, history pruning, ListObjectsV2
-//    29571    SigV4 authentication (header and presigned-URL)
-//    30812    Request payload checksums and S3-shaped XML error/response types
-//    31537    HTTP routing and S3 operation handlers
-//    32404    Conditional operations (PUT/GET/HEAD preconditions)
-//    33666    CopyObject
-//    33952    Multipart upload
-//    35873    Stats and reachability scanning
-//    40444    Verify
-//    41323    Store locking and safe offline GC
-//    41655    Offline compaction (`zeros3 compact`)
-//    43315    Pack reclamation and repacking (`zeros3 repack`)
-//    45646    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    46106    Online maintenance: epochs, pins, live GC and repack (B4)
-//    50278    Optimization scheduling: dirty families, bounded slices (DF27)
-//    50790    Physical tiers: status and pack movement (`zeros3 tier`)
-//    51303    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    52536    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    56963    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    59980    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    60949    Delta sync client, credentials, and parallel transfer
-//    65209    Bulk logical-chunk transport (v2)
-//    66123    Recursive directory sync
-//    67053    Remote replication (`zeros3 replicate`)
-//    68423    Peer-assisted corruption repair (`zeros3 repair`)
-//    69398    Namespace (prefix/bucket) replication
-//    72213    Copy-on-write namespace fork (`zeros3 fork`)
-//    72421    Snapshots and restore
-//    74697    Structural diff and inspect (introspection)
-//    77348    Portable snapshot bundles (`zeros3 bundle`)
-//    79170    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    80050    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    99619    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   112010    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   119910    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   120996    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   122352    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   123584    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   125036    Verified decoded-window cache (B9)
-//   127322    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   128678    Windowed and estimated similarity deltas (extracted dcore)
-//   130937    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   139064    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   145336    CLI dispatch, HTTP server/startup, and main
+//    11556    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14855    Small-object segments (inline manifests, store level 11)
+//    16565    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    17339    Manifests (immutable, JSON)
+//    19068    Visibility journal (append-only, checksummed)
+//    21636    Store: format, namespace, and object CRUD
+//    22501    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28910    Version history/restore, history pruning, ListObjectsV2
+//    29583    SigV4 authentication (header and presigned-URL)
+//    30858    Request payload checksums and S3-shaped XML error/response types
+//    31583    HTTP routing and S3 operation handlers
+//    32450    Conditional operations (PUT/GET/HEAD preconditions)
+//    33928    CopyObject
+//    34214    Multipart upload
+//    36135    Stats and reachability scanning
+//    40706    Verify
+//    41585    Store locking and safe offline GC
+//    41917    Offline compaction (`zeros3 compact`)
+//    43577    Pack reclamation and repacking (`zeros3 repack`)
+//    45908    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    46368    Online maintenance: epochs, pins, live GC and repack (B4)
+//    50540    Optimization scheduling: dirty families, bounded slices (DF27)
+//    51052    Physical tiers: status and pack movement (`zeros3 tier`)
+//    51565    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    52798    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    61211    Delta sync client, credentials, and parallel transfer
+//    65618    Bulk logical-chunk transport (v2)
+//    66559    Recursive directory sync
+//    67489    Remote replication (`zeros3 replicate`)
+//    68859    Peer-assisted corruption repair (`zeros3 repair`)
+//    69834    Namespace (prefix/bucket) replication
+//    72649    Copy-on-write namespace fork (`zeros3 fork`)
+//    72857    Snapshots and restore
+//    75133    Structural diff and inspect (introspection)
+//    77784    Portable snapshot bundles (`zeros3 bundle`)
+//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   125472    Verified decoded-window cache (B9)
+//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   129114    Windowed and estimated similarity deltas (extracted dcore)
+//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   145772    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -64747,6 +64747,9 @@ func (cfg syncClientConfig) signAndDo(ctx context.Context, method, path string, 
 	return cfg.signAndDoLimit(ctx, method, path, body, headers, maxPeerResponseBytes)
 }
 
+// errPeerNoAnswer marks a request that got no HTTP answer from the peer.
+var errPeerNoAnswer = errors.New("no answer from the endpoint")
+
 // maxPeerResponseBytes bounds every buffered response read from a peer: a
 // sync descriptor for the largest object (5 GiB in 16 KiB chunks) is about
 // 31 MB of JSON, so 64 MiB leaves room while a hostile or broken peer can no
@@ -64756,18 +64759,87 @@ const maxPeerResponseBytes = 64 << 20
 // errPeerResponseTooLarge reports a peer response past its read bound.
 var errPeerResponseTooLarge = errors.New("peer response exceeds its size limit")
 
-// signAndDoLimit is signAndDo with an explicit bound on the response body.
+// signAndDoLimit is signAndDo with an explicit bound on the response body. A
+// replay-safe request (peerReplaySafe) whose answer is cut short is asked
+// again, within the same attempt budget as signAndDoBody's.
 func (cfg syncClientConfig) signAndDoLimit(ctx context.Context, method, path string, body []byte, headers map[string]string, limit int64) (*http.Response, []byte, error) {
-	resp, err := cfg.signAndDoStream(ctx, method, path, body, headers)
-	if err != nil {
-		return nil, nil, err
+	safe := peerReplaySafe(method, path)
+	for attempt := 1; ; attempt++ {
+		// body is never recycled here, so the transport may keep reading a copy
+		// after the answer (a server can answer first): no wait, as before.
+		resp, _, err := cfg.signAndDoOnce(ctx, method, path, body, headers, safe)
+		var respBody []byte
+		if err == nil {
+			respBody, err = readPeerBody(resp, limit)
+			resp.Body.Close()
+			if err == nil && !(safe && peerStatusRetryable(resp.StatusCode)) {
+				return resp, respBody, nil
+			}
+		}
+		if !safe || attempt >= peerAttempts || errors.Is(err, errPeerResponseTooLarge) || !peerBackoff(ctx, attempt) {
+			if err != nil {
+				return nil, nil, err
+			}
+			return resp, respBody, nil
+		}
 	}
-	defer resp.Body.Close()
-	respBody, err := readPeerBody(resp, limit)
-	if err != nil {
-		return nil, nil, err
+}
+
+// DF124: a replay-safe peer request is one whose repetition cannot change
+// what any peer publishes or reports: reads (GET, HEAD), negotiation (which
+// only asks which digests are missing) and content-addressed chunk uploads
+// and fetches, where the digest is the operation's identity and the receiver
+// verifies the bytes against it before casWrite publishes them (once, however
+// often they arrive). Of the v3 namespace batch calls only describe (a read)
+// and negotiate (a read that also pins, idempotently) qualify. Commits,
+// imports, batch commits, snapshot and session calls are not: their outcome after a lost reply is settled by their
+// own contracts (preconditions, CommitOutcomeUnknown, reconciliation), never
+// by sending them again. HTTP method alone is not the test: a v1 chunk PUT
+// qualifies, a PUT of an object does not.
+func peerReplaySafe(method, path string) bool {
+	switch method {
+	case http.MethodGet, http.MethodHead:
+		return true
+	case http.MethodPut:
+		return strings.HasPrefix(path, zeros3SyncChunksPrefix)
+	case http.MethodPost:
+		switch path {
+		case zeros3SyncNegotiatePath, zeros3BulkNegotiatePath, zeros3BulkFetchPath, zeros3BulkUploadPath,
+			nativeBatchDescribe, nativeBatchNegotiate:
+			return true
+		}
 	}
-	return resp, respBody, nil
+	return false
+}
+
+// peerAttempts bounds how often one replay-safe request is sent: transport
+// failures, a reply cut short and throttling or unavailable answers (429,
+// 500, 502, 503, 504) are retried twice, after about 100 and 200 ms (full
+// jitter, as the AWS SDKs' standard mode); anything else is final at once.
+const peerAttempts = 3
+
+func peerStatusRetryable(code int) bool {
+	switch code {
+	case http.StatusTooManyRequests, http.StatusInternalServerError, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+		return true
+	}
+	return false
+}
+
+// peerRetryDelay is the backoff unit; tests shorten it.
+var peerRetryDelay = 100 * time.Millisecond
+
+// peerBackoff waits before attempt+1 and reports whether to make it.
+func peerBackoff(ctx context.Context, attempt int) bool {
+	d := time.Duration(rand.Int64N(int64(peerRetryDelay)<<(attempt-1)) + 1)
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return false
+	case <-t.C:
+		return true
+	}
 }
 
 // readPeerBody reads at most limit bytes of resp's body, refusing a declared
@@ -64840,6 +64912,38 @@ func (b *trackedBody) Close() error {
 // the transport is still reading body; a caller that recycles body must wait
 // first.
 func (cfg syncClientConfig) signAndDoBody(ctx context.Context, method, path string, body []byte, headers map[string]string) (*http.Response, func(), error) {
+	safe := peerReplaySafe(method, path)
+	var waits []func()
+	waitAll := func() {
+		for _, w := range waits {
+			w()
+		}
+	}
+	for attempt := 1; ; attempt++ {
+		resp, wait, err := cfg.signAndDoOnce(ctx, method, path, body, headers, safe)
+		waits = append(waits, wait)
+		if !safe || attempt >= peerAttempts || (err == nil && !peerStatusRetryable(resp.StatusCode)) {
+			return resp, waitAll, err
+		}
+		if err == nil {
+			io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
+			resp.Body.Close()
+		}
+		if !peerBackoff(ctx, attempt) {
+			if err == nil {
+				err = ctx.Err()
+			}
+			return nil, waitAll, err
+		}
+	}
+}
+
+// signAndDoOnce sends one signed request. A replay-safe one is marked
+// idempotent for net/http (an Idempotency-Key entry with no value, which is
+// not sent and not signed), so the transport itself resends it when a reused
+// keep-alive connection turns out to be closed: by default it does that only
+// for GET, HEAD, OPTIONS and TRACE.
+func (cfg syncClientConfig) signAndDoOnce(ctx context.Context, method, path string, body []byte, headers map[string]string, safe bool) (*http.Response, func(), error) {
 	var wg sync.WaitGroup
 	newBody := func() io.ReadCloser {
 		wg.Add(1)
@@ -64864,6 +64968,9 @@ func (cfg syncClientConfig) signAndDoBody(ctx context.Context, method, path stri
 	if err := signSigV4Request(req, cfg.Creds, cfg.Region, hex.EncodeToString(payloadHash[:]), time.Now()); err != nil {
 		return nil, func() {}, err
 	}
+	if safe {
+		req.Header["Idempotency-Key"] = nil
+	}
 	resp, err := cfg.client().Do(req)
 	return resp, wg.Wait, err
 }
@@ -64878,7 +64985,7 @@ func (cfg syncClientConfig) signAndDoBody(ctx context.Context, method, path stri
 func discoverZeroS3Sync(cfg syncClientConfig) (syncDiscoveryResponse, error) {
 	resp, body, err := cfg.signAndDo(context.Background(), http.MethodGet, zeros3SyncInfoPath, nil, nil)
 	if err != nil {
-		return syncDiscoveryResponse{}, fmt.Errorf("discovery request failed: %w", err)
+		return syncDiscoveryResponse{}, fmt.Errorf("discovery request failed: %w: %w", errPeerNoAnswer, err)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return syncDiscoveryResponse{}, fmt.Errorf("discovery returned status %d", resp.StatusCode)
@@ -65234,7 +65341,10 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
 	}
 	resp, body, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, reqBody, map[string]string{"Content-Type": "application/json"})
 	if err != nil {
-		return syncCommitResponse{}, fmt.Errorf("commit request failed: %w", err)
+		if cr, ok := reconcileSyncCommit(cfg, chunks, contentType, pre); ok {
+			return cr, nil
+		}
+		return syncCommitResponse{}, fmt.Errorf("%w: %w", errSyncCommitUnknown, err)
 	}
 	switch resp.StatusCode {
 	case http.StatusOK:
@@ -65252,6 +65362,38 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
 		}
 		return syncCommitResponse{}, fmt.Errorf("commit failed: status %d: %s", resp.StatusCode, body)
 	}
+}
+
+// errSyncCommitUnknown: the commit was sent but no complete answer came back, and the destination does not
+// show that it was applied. It may still be applied; a rerun settles it (and may then publish its own version).
+var errSyncCommitUnknown = errors.New("commit outcome unknown (no complete reply; the destination does not show it applied, but it may still be)")
+
+// reconcileSyncCommit settles a commit whose reply was lost (DF124), as the destination now shows it. It
+// reports the commit applied only when the destination's current version is exactly what was committed (the
+// ordered chunk list, size, content type and user metadata) and the precondition the commit carried no longer
+// holds there, so that version arrived after the observation the commit was conditioned on. Anything else,
+// including a failure to read the destination and every witnessed commit, stays unknown: an unreplied commit
+// may still be in flight, so its absence proves nothing, and it is never sent again here.
+func reconcileSyncCommit(cfg syncClientConfig, chunks []syncChunkDescriptor, contentType string, pre syncPrecondition) (syncCommitResponse, bool) {
+	if pre.witness != "" || pre.session != "" || (!pre.expectAbsent && pre.expectedETag == "") {
+		return syncCommitResponse{}, false
+	}
+	d, err := requestSyncDescriptor(cfg, false, false, "")
+	if err != nil || d.Bucket != cfg.Bucket || d.Key != cfg.Key || d.ContentType != contentType ||
+		!slices.Equal(sortedMetadataKV(d.Metadata), sortedMetadataKV(cfg.Metadata)) || len(d.Chunks) != len(chunks) {
+		return syncCommitResponse{}, false
+	}
+	var size int64
+	for i, c := range chunks {
+		if !strings.EqualFold(d.Chunks[i].SHA256, c.SHA256) || d.Chunks[i].Length != c.Length {
+			return syncCommitResponse{}, false
+		}
+		size += c.Length
+	}
+	if d.Size != size || (!pre.expectAbsent && strings.Trim(d.ETag, `"`) == pre.expectedETag) {
+		return syncCommitResponse{}, false
+	}
+	return syncCommitResponse{Bucket: d.Bucket, Key: d.Key, VersionID: d.VersionID, ETag: d.ETag, Size: d.Size}, true
 }
 
 // errSnapshotWitnessFailed: the destination could not read the commit's witness snapshot; nothing was written.
@@ -65370,6 +65512,11 @@ func syncFile(cfg syncClientConfig) (syncStats, error) {
 	}
 
 	discovery, derr := discoverZeroS3Sync(cfg)
+	if errors.Is(derr, errPeerNoAnswer) {
+		// DF124: no answer at all (after the replay-safe retries) says nothing about what the endpoint
+		// speaks; a whole-object PUT without the conflict precondition is not a fallback for that.
+		return syncStats{}, fmt.Errorf("sync: %w", derr)
+	}
 	if derr != nil {
 		if cfg.Out != nil {
 			fmt.Fprintf(cfg.Out, "zeros3 sync: delta sync unavailable (%v); falling back to a full PutObject\n", derr)
@@ -66122,48 +66269,67 @@ func negotiateBulkMissing(cfg syncClientConfig, caps bulkCaps, unique []syncChun
 		if err != nil {
 			return nil, err
 		}
-		resp, err := cfg.signAndDoStream(context.Background(), http.MethodPost, zeros3BulkNegotiatePath, req, map[string]string{"Content-Type": "application/octet-stream"})
-		if err != nil {
-			return nil, fmt.Errorf("bulk negotiate request failed: %w", err)
+		for attempt := 1; ; attempt++ {
+			err = negotiateBulkBatch(cfg, req, batch, missing)
+			if err == nil || !peerCutShort(err) || attempt >= peerAttempts || !peerBackoff(context.Background(), attempt) {
+				break
+			}
 		}
-		err = func() error {
-			defer resp.Body.Close()
-			if resp.StatusCode != http.StatusOK {
-				return bulkStatusError("bulk negotiate", resp)
-			}
-			want := make(map[string]int64, len(batch))
-			for _, d := range batch {
-				want[strings.ToLower(d.SHA256)] = d.Length
-			}
-			br, err := newBulkReader(io.LimitReader(resp.Body, bulkFrameSize(bulkKindMissing, batch)+1), bulkKindMissing,
-				bulkLimits{maxRecords: len(batch), allowEmpty: true})
-			if err != nil {
-				return fmt.Errorf("bulk negotiate response: %w", err)
-			}
-			for {
-				rec, err := br.next(nil)
-				if err == io.EOF {
-					break
-				}
-				if err != nil {
-					return fmt.Errorf("bulk negotiate response: %w", err)
-				}
-				sha := hex.EncodeToString(rec.sum[:])
-				if l, ok := want[sha]; !ok || l != int64(rec.length) {
-					return fmt.Errorf("bulk negotiate response names unrequested chunk %s", sha)
-				}
-				missing[sha] = true
-			}
-			if err := br.finish(); err != nil {
-				return fmt.Errorf("bulk negotiate response: %w", err)
-			}
-			return nil
-		}()
 		if err != nil {
 			return nil, err
 		}
 	}
 	return missing, nil
+}
+
+// peerCutShort reports an answer that broke off while it was being read: a
+// replay-safe request is then asked again (DF124).
+func peerCutShort(err error) bool {
+	return errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, syscall.ECONNRESET)
+}
+
+// negotiateBulkBatch asks for one batch; its missing digests are added to
+// missing only once the whole answer has been read and checked.
+func negotiateBulkBatch(cfg syncClientConfig, req []byte, batch []syncChunkDescriptor, missing map[string]bool) error {
+	resp, err := cfg.signAndDoStream(context.Background(), http.MethodPost, zeros3BulkNegotiatePath, req, map[string]string{"Content-Type": "application/octet-stream"})
+	if err != nil {
+		return fmt.Errorf("bulk negotiate request failed: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return bulkStatusError("bulk negotiate", resp)
+	}
+	want := make(map[string]int64, len(batch))
+	for _, d := range batch {
+		want[strings.ToLower(d.SHA256)] = d.Length
+	}
+	br, err := newBulkReader(io.LimitReader(resp.Body, bulkFrameSize(bulkKindMissing, batch)+1), bulkKindMissing,
+		bulkLimits{maxRecords: len(batch), allowEmpty: true})
+	if err != nil {
+		return fmt.Errorf("bulk negotiate response: %w", err)
+	}
+	var got []string
+	for {
+		rec, err := br.next(nil)
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return fmt.Errorf("bulk negotiate response: %w", err)
+		}
+		sha := hex.EncodeToString(rec.sum[:])
+		if l, ok := want[sha]; !ok || l != int64(rec.length) {
+			return fmt.Errorf("bulk negotiate response names unrequested chunk %s", sha)
+		}
+		got = append(got, sha)
+	}
+	if err := br.finish(); err != nil {
+		return fmt.Errorf("bulk negotiate response: %w", err)
+	}
+	for _, sha := range got {
+		missing[sha] = true
+	}
+	return nil
 }
 
 // fetchBulkChunks requests descs in one batch and independently verifies the
@@ -66257,8 +66423,16 @@ func relayBulkChunks(ctx context.Context, workers int, src, dst syncClientConfig
 				buf := getBulkFrame(size)
 				defer putBulkFrame(buf)
 				frame := bytes.NewBuffer(buf)
-				if err := fetchBulkChunks(ctx, src, batch, nil, frame); err != nil {
-					return fmt.Errorf("%s: fetching %d chunks from source: %w", who, len(batch), err)
+				for attempt := 1; ; attempt++ {
+					frame.Reset()
+					err := fetchBulkChunks(ctx, src, batch, nil, frame)
+					if err == nil {
+						break
+					}
+					// A frame cut short is fetched again whole (DF124); nothing of it was used.
+					if !peerCutShort(err) || attempt >= peerAttempts || !peerBackoff(ctx, attempt) {
+						return fmt.Errorf("%s: fetching %d chunks from source: %w", who, len(batch), err)
+					}
 				}
 				if err := uploadBulkFrame(ctx, dst, frame.Bytes()); err != nil {
 					return fmt.Errorf("%s: uploading %d chunks to destination: %w", who, len(batch), err)
@@ -118456,7 +118630,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "30708faaee9110a4285c27de42479b17151c8f0a4b3fc3c0e7a7154ac79d56c6"
+const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
 
 // END rgProducerSource
 
