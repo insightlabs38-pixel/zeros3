@@ -44,5 +44,25 @@ text=text[:begin]+'''	var biggestGroup int64
 	t.Logf("MA5034 arm=%s physical_sizes=%v max_source_packs=%d max_rewrite_bytes=%d",arm,sizes,base.MaxSourcePacks,base.MaxRewriteBytes)'''+text[finish:]
 one('	"math"\n','')
 one('mr.RewriteSourceBytes > biggestGroup', '(byteBudget && mr.RewriteSourceBytes > biggestGroup)')
+a=text.index('\n\tmustOK(t, s.Close())',text.index('if retired!=') if 'if retired!=' in text else text.index('if retired !='))
+tail="""
+	// Report actual post-replacement remote footprint, not just retirement
+	// of originals while the replacement payloads sit in cold local packs.
+	ship:=DefaultRemoteOffloadOptions()
+	ship.Apply,ship.ignoreCohorts=true,true
+	ship.BundleBelow,ship.BundleTarget=512<<10,1<<20
+	off,e:=s.remoteOffload(ship)
+	mustOK(t,e)
+	if off.Objects==0 || off.ObjectBytes==0 || off.ObjectBytes!=off.VerifyBytes {
+		t.Fatalf("replacement bodies did not authenticate remotely: %+v",off)
+	}
+	finalKeys:=df38PayloadKeys(t,dir)
+	if len(finalKeys)!=off.Objects {t.Fatalf("unexpected final provider roster: %+v",finalKeys)}
+	for _,k:=range finalKeys {
+		if remoteKeys[k]{t.Fatalf("original revived during replacement offload: %s",k)}
+	}
+	t.Logf("MA5034 replacement_provider_objects=%d actual_provider_bytes=%d",off.Objects,off.ObjectBytes)
+"""
+text=text[:a]+tail+text[a:]
 text=text.replace("MA5028","MA5034")
 Path(sys.argv[2]).write_text(text)
