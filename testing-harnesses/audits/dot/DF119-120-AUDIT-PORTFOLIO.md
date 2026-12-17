@@ -54,6 +54,10 @@ or the constituent patches, not both.
   Single-stamp composition of MA4600 and MA4598; apply it instead of
   stacking its components. Two exact plus nine owner checks and both builds.
 
+- [MA4644: registry portfolio](ma4644/README.md) combines MA4594,
+  MA4618 and MA4624 under a single stamp; excludes release retention,
+  encoder and proof alternatives. Thirteen groups normal/race.
+
 ## Tested prototypes, not engine defaults
 
 - [MA4584: signed equal-worker manifest batching](ma4584/README.md).

@@ -24,9 +24,9 @@
 
 ## Current native queue
 
-- [MA4644](ma4644/PLAN.md) is the active standalone registry composition.
-  [MA4628](ma4628/README.md) is the completed real ext4 holdout;
-  the earlier MA4604 tmpfs fixture is not ext4 evidence.
+- [MA4646](ma4646/PLAN.md) real ext4 pack allocation boundary is the
+  active native stage. MA4628 is the completed actual-ext4 backup
+  holdout; the earlier MA4604 tmpfs fixture is not ext4 evidence.
 - [MA4658](ma4658/PLAN.md) prices ordered membership for interrupted
   restore cleanup, keeping exact path ownership and skip decisions.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
@@ -42,10 +42,11 @@
   across balanced runs, keeping process counters and allocated blocks separate.
 - [MA4646](ma4646/PLAN.md) checks real ext4 packing width/byte ceilings from
   [LR1140](lr1140/README.md) on uniform and mixed rows.
-- [MA4644](ma4644/PLAN.md): capacity, roster and insertion composition,
-  excluding release policy and new wire paths.
 
 ## Verified follow-ups and retained controls
+
+- [MA4644](ma4644/README.md) sealed the capacity/roster/insert portfolio
+  under one stamp with 13 normal and race groups and both Linux builds.
 
 - [MA4642](ma4642/README.md) clean exact root reserve: six existing
   signed/owner groups, both Linux and inverse. The reserve-only change
