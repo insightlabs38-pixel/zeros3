@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T13:09:38+00:00; expires 2026-12-17T13:54:38+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T13:46:18+00:00; expires 2026-12-17T14:31:18+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,8 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 13:46 continuation: [MA4996](ma4996/README.md) fully qualified via normal/race, 13 crash cuts each, focused retire-all, Linux amd64/arm64 and exact patch/inverse; reopened arm64 only after final ext4-copy ENOSPC. Prior receipts were reused unchanged. Verified archives recovered 96,065,838 bytes preserving three old binaries and separately preserved 12 closed producer sources. MA5002 signed unchanged-root holdout is active. MA5000 stripped focus earlier hit linker mapping space, not an executed test; retain that receipt and retry after room. [MA4988](ma4988/RECOVERY.md) third attempt exposed real scratch linker pressure; stripped retry queued. MA5004 and compiler-free [MA5006](ma5006/PLAN.md) are waiting serially. [LR1236](lr1236/RESULTS.md) models why a generic singleton guard can discard a beneficial same-tier co-batch. No source-branch or policy writes outside audit/dot.
 
 - 13:29 continuation: [MA4996](ma4996/PLAN.md) passed five ordinary groups, including all existing DF85 crash cuts, and the exact chooser on 20 real packs/160 bodies. Race uses the corrected checked scratch mount; cross-builds and acceptance still required. [MA4988](ma4988/RECOVERY.md) first link finished but final copy failed; no tests ran. Frozen-controller retry is queued without changing the stock fixture. [MA4990](ma4990/RESULTS.md) confirmed exact 13 ext4 cases per lane; on 16,384 entries the isolated due scan measured 9.06→4.93 ms, with [MA5000](ma5000/PLAN.md) signed qualification queued. [MA4992](ma4992/RESULTS.md) held duplicate sidecar memo despite exact results. [MA4994](ma4994/RESULTS.md) isolated exact duplicate-root union went 3.93 MB→1.7 KB per merge with earliest sizes unchanged. [MA5002](ma5002/PLAN.md) signed protection/restore and [MA5004](ma5004/PLAN.md) optional small-merge cap are queued. [LR1234](lr1234/RESULTS.md) held eager merging where it multiplies writes. No approval needed and no modification outside audit/dot.
 
