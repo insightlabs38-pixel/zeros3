@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
+	"path/filepath"
 	"runtime"
 	"testing"
 	"time"
@@ -99,4 +101,30 @@ func TestMA4840OwnerMemo(t *testing.T) {
 	t.Run("page", TestDF89SnapshotMemoRereadsPages)
 	t.Run("graph", TestDF89GraphMarkUsesMemo)
 	t.Run("roots", TestDF93SnapshotRootMemo)
+}
+
+func TestMA4840ScratchHashControls(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "frame")
+	buf := make([]byte, 256<<10)
+	for i, size := range []int{262145, 0, 65537, 65536, 7, 262144, 1, 262143, 65535, 0} {
+		x := make([]byte, size)
+		for j := range x {
+			x[j] = byte(73*j + 31*i)
+		}
+		mustOK(t, os.WriteFile(path, x, 0600))
+		a, an, ae := hashBoundedFile(path, 262144)
+		b, bn, be := hashBoundedFileScratchMA4840(path, 262144, buf)
+		if a != b || an != bn || fmt.Sprint(ae) != fmt.Sprint(be) {
+			t.Fatalf("size=%d descriptor result differs", size)
+		}
+		for _, limit := range []int{64, metaPageLimit} {
+			base, e := hashFileInto(path, make([]byte, limit+1))
+			got, g := hashFileInto(path, buf[:limit+1])
+			if got != base || fmt.Sprint(e) != fmt.Sprint(g) {
+				t.Fatalf("size=%d limit=%d page result differs", size, limit)
+			}
+		}
+	}
+	t.Log("verified zero, boundary, and shrinking reads on one previously used buffer")
 }
