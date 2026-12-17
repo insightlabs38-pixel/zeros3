@@ -13,8 +13,8 @@ and all 90 signed readback bodies per lane exact.
 | Fresh allocation | 28.460 MB | 28.502 MB | 28.534 MB |
 | Rerun allocation | 0.989 MB | 0.941 MB | 1.042 MB |
 
-Fresh stayed between the two stock medians, as it did under race
-except negligible fresh allocation differences. Rerun allocation
+Fresh ordinary stayed between the two stock medians; race also
+showed no reliable fresh speedup. Rerun allocation
 beat both controls in all five rounds in each lane, but the fresh
 target did not improve; this is not a default candidate.
 [MA4714](../ma4714/PLAN.md) profiles stock signed fresh forks to

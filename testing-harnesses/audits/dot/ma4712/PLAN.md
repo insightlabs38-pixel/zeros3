@@ -9,3 +9,9 @@ cold live inline metadata witness that must stay local, and dense
 hot roots. No change to packing, reachability, proof or ownership.
 Do not choose a default from one fixture: sparse-manifest and
 metadata-dense runs are different algorithmic regimes.
+
+The initial fixture is not a disk-resident locator benchmark.
+Direct lookup can trade a streamed primary scan for random lookups.
+If the native result is promising, test persisted/dense controls
+before selection; the engine's existing batched locator lookup is
+a separate alternative, not assumed equivalent in cost.
