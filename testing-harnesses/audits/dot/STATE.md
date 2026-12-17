@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T09:27:58+00:00; expires 2026-12-17T10:12:58+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T10:00:10+00:00; expires 2026-12-17T10:45:10+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,18 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 10:00 continuation: [MA4894](ma4894/README.md) qualified the guarded
+  small-item native envelope coalescer, after an arm64-only capacity
+  retry reusing other phases. [MA4892](ma4892/RESULT.md) held presizing
+  under independent signed/race replay; [MA4896](ma4896/PLAN.md) now
+  tests one pristine composed producer at both byte ceilings. MA4898
+  [post-GC plan liveness](ma4898/RESULT.md) was about 4.2 MB to 9 KB
+  on 15 unchanged objects with no accounting or validation change;
+  [MA4900](ma4900/PLAN.md) is queued for clean qualification. [LR1190](lr1190/RESULT.md)
+  held default gzip on disjoint signed replies, with [LR1194](lr1194/PLAN.md)
+  queued for pooled vs guaranteed-warm writer attribution. [LR1192](lr1192/README.md)
+  is a model, not a protocol change. All production refs remain read-only.
 
 - 09:28 continuation: [MA4880](ma4880/README.md) is qualified: nine
   normal/race, both Linux and exact patches; same original retire-all
