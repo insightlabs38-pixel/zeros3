@@ -1,0 +1,21 @@
+=== RUN   TestMA4904NativeDigestReuse
+    probe_test.go:129: MA4904 n=15 r=0 arm=0 refs=46110 live=8632016 alloc=159312176 cpu_ns=3870375000 ns=2407914333
+    probe_test.go:129: MA4904 n=15 r=0 arm=1 refs=46110 live=1252096 alloc=138342920 cpu_ns=3861129000 ns=2388436337
+    probe_test.go:129: MA4904 n=15 r=0 arm=2 refs=46110 live=3049344 alloc=148349104 cpu_ns=3890195000 ns=2403772165
+    probe_test.go:129: MA4904 n=15 r=0 arm=3 refs=46110 live=8592160 alloc=156655128 cpu_ns=3895722000 ns=2458562742
+    probe_test.go:129: MA4904 n=15 r=1 arm=1 refs=46110 live=5653320 alloc=146978312 cpu_ns=3690269000 ns=2383346963
+    probe_test.go:129: MA4904 n=15 r=1 arm=2 refs=46110 live=5651808 alloc=143833320 cpu_ns=3871072000 ns=2430995949
+    probe_test.go:129: MA4904 n=15 r=1 arm=3 refs=46110 live=8578328 alloc=156654880 cpu_ns=4962093000 ns=3099526923
+    probe_test.go:129: MA4904 n=15 r=1 arm=0 refs=46110 live=4200032 alloc=153686440 cpu_ns=4482879000 ns=2758716821
+    probe_test.go:129: MA4904 n=15 r=2 arm=2 refs=46110 live=5565024 alloc=151909704 cpu_ns=4184741000 ns=2553447583
+    probe_test.go:129: MA4904 n=15 r=2 arm=3 refs=46110 live=4205488 alloc=160872232 cpu_ns=4038947000 ns=2467208563
+    probe_test.go:129: MA4904 n=15 r=2 arm=0 refs=46110 live=4199664 alloc=150049840 cpu_ns=3788094000 ns=2382606398
+    probe_test.go:129: MA4904 n=15 r=2 arm=1 refs=46110 live=1339672 alloc=142931728 cpu_ns=4138016000 ns=2546501928
+    probe_test.go:129: MA4904 n=15 r=3 arm=3 refs=46110 live=4194160 alloc=151427888 cpu_ns=3639387000 ns=2249842249
+    probe_test.go:129: MA4904 n=15 r=3 arm=0 refs=46110 live=4199512 alloc=157412352 cpu_ns=4123044000 ns=2613298949
+    probe_test.go:129: MA4904 n=15 r=3 arm=1 refs=46110 live=1245880 alloc=139261960 cpu_ns=3889196000 ns=2454144033
+    probe_test.go:129: MA4904 n=15 r=3 arm=2 refs=46110 live=3595360 alloc=136314416 cpu_ns=3816741000 ns=2359344210
+--- PASS: TestMA4904NativeDigestReuse (55.49s)
+=== RUN   TestMA4904ExactDigestErrors
+--- PASS: TestMA4904ExactDigestErrors (0.18s)
+PASS

@@ -1,0 +1,21 @@
+=== RUN   TestMA4904NativeDigestReuse
+    probe_test.go:129: MA4904 n=15 r=0 arm=0 refs=46110 live=4199808 alloc=146087776 cpu_ns=131743000 ns=85769978
+    probe_test.go:129: MA4904 n=15 r=0 arm=1 refs=46110 live=9799816 alloc=137252496 cpu_ns=124516000 ns=80345191
+    probe_test.go:129: MA4904 n=15 r=0 arm=2 refs=46110 live=1254032 alloc=132767824 cpu_ns=148245000 ns=90962997
+    probe_test.go:129: MA4904 n=15 r=0 arm=3 refs=46110 live=4200232 alloc=143040040 cpu_ns=166470000 ns=105329794
+    probe_test.go:129: MA4904 n=15 r=1 arm=1 refs=46110 live=6401448 alloc=134843104 cpu_ns=153036000 ns=92439041
+    probe_test.go:129: MA4904 n=15 r=1 arm=2 refs=46110 live=1248520 alloc=131733432 cpu_ns=114610000 ns=73811713
+    probe_test.go:129: MA4904 n=15 r=1 arm=3 refs=46110 live=4198784 alloc=143033040 cpu_ns=147393000 ns=94330817
+    probe_test.go:129: MA4904 n=15 r=1 arm=0 refs=46110 live=9754168 alloc=146179536 cpu_ns=155863000 ns=106351337
+    probe_test.go:129: MA4904 n=15 r=2 arm=2 refs=46110 live=1248168 alloc=130149832 cpu_ns=152518000 ns=96414910
+    probe_test.go:129: MA4904 n=15 r=2 arm=3 refs=46110 live=4198992 alloc=146690192 cpu_ns=144528000 ns=90833692
+    probe_test.go:129: MA4904 n=15 r=2 arm=0 refs=46110 live=4199264 alloc=144530352 cpu_ns=135733000 ns=86191446
+    probe_test.go:129: MA4904 n=15 r=2 arm=1 refs=46110 live=1248520 alloc=133365112 cpu_ns=448441000 ns=259669965
+    probe_test.go:129: MA4904 n=15 r=3 arm=3 refs=46110 live=4203608 alloc=142992088 cpu_ns=167286000 ns=104180033
+    probe_test.go:129: MA4904 n=15 r=3 arm=0 refs=46110 live=8774096 alloc=141968496 cpu_ns=177156000 ns=108931624
+    probe_test.go:129: MA4904 n=15 r=3 arm=1 refs=46110 live=7697760 alloc=131232824 cpu_ns=143978000 ns=90184589
+    probe_test.go:129: MA4904 n=15 r=3 arm=2 refs=46110 live=9695224 alloc=134862072 cpu_ns=158322000 ns=99213853
+--- PASS: TestMA4904NativeDigestReuse (3.28s)
+=== RUN   TestMA4904ExactDigestErrors
+--- PASS: TestMA4904ExactDigestErrors (0.01s)
+PASS

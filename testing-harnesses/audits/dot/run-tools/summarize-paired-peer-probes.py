@@ -59,7 +59,7 @@ for lane in cfg["lanes"]:
         z=10*v["work"]+v["clients"] if cfg["group"]=="work_clients" else v[cfg["group"]]; key=v["r"],v["arm"]
         assert key not in groups[z]
         groups[z][key]=v
-    assert len(groups)>=2
+    assert len(groups)>=(1 if args.stage in {"ma4902","ma4904"} else 2)
     for group,values in sorted(groups.items()):
         count=cfg["rounds"]
         assert set(values)=={(r,a) for r in range(count) for a in cfg["arms"]}

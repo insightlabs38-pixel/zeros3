@@ -1,0 +1,5 @@
+# MA4902: count the commit envelope without materializing it twice
+
+The planner previously marshaled the wide JSON envelope solely to enforce the byte cap. The probe counts serialized metadata and typed lengths against that same cap; the actual sender still marshals once. The real signed 15-object, metadata-only two-peer case delivered exactly 4,302,883 envelope bytes. Normal and race runs also passed nil/empty/escaping and exact byte-cap cases. Median allocation fell 169.257→143.182 MB normally and 178.501→153.369 MB under race. Every paired allocation win beat both rotating controls. Ordinary wall and CPU wins were 3/5, so this is primarily allocation evidence.
+
+The first race executable could not be copied onto ext4. Retained successful ordinary receipts, rebuilt only the missing race executable into scratch via the checked-output fallback, and independently matched its SHA-256 before accepting the race log. The actual stores remained on ext4. This is an exploratory signed probe, not a production patch. Independent small-window and mixed-fanout holdouts are needed before changing the planner.

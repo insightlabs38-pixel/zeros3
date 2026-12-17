@@ -1,0 +1,20 @@
+=== RUN   TestMA4902SignedCommitSizing
+    probe_test.go:143: MA4902 n=15 r=0 arm=0 bytes=4302883 alloc=162014368 cpu_ns=3943663000 ns=2505805818
+    probe_test.go:143: MA4902 n=15 r=0 arm=1 bytes=4302883 alloc=151332672 cpu_ns=3888825000 ns=2446658045
+    probe_test.go:143: MA4902 n=15 r=0 arm=2 bytes=4302883 alloc=185384440 cpu_ns=4138306000 ns=2666859197
+    probe_test.go:143: MA4902 n=15 r=1 arm=1 bytes=4302883 alloc=153368504 cpu_ns=4084335000 ns=2606198158
+    probe_test.go:143: MA4902 n=15 r=1 arm=2 bytes=4302883 alloc=177896992 cpu_ns=4483773000 ns=2907422919
+    probe_test.go:143: MA4902 n=15 r=1 arm=0 bytes=4302883 alloc=178732632 cpu_ns=4838507000 ns=3151133518
+    probe_test.go:143: MA4902 n=15 r=2 arm=2 bytes=4302883 alloc=178269944 cpu_ns=4146100000 ns=2638667661
+    probe_test.go:143: MA4902 n=15 r=2 arm=0 bytes=4302883 alloc=166198448 cpu_ns=3935088000 ns=2495500862
+    probe_test.go:143: MA4902 n=15 r=2 arm=1 bytes=4302883 alloc=156155344 cpu_ns=3865947000 ns=2382243502
+    probe_test.go:143: MA4902 n=15 r=3 arm=0 bytes=4302883 alloc=162520912 cpu_ns=3746914000 ns=2451344906
+    probe_test.go:143: MA4902 n=15 r=3 arm=1 bytes=4302883 alloc=154971712 cpu_ns=3942856000 ns=2422459952
+    probe_test.go:143: MA4902 n=15 r=3 arm=2 bytes=4302883 alloc=180512120 cpu_ns=4446743000 ns=2797349257
+    probe_test.go:143: MA4902 n=15 r=4 arm=1 bytes=4302883 alloc=152328968 cpu_ns=3627015000 ns=2342068858
+    probe_test.go:143: MA4902 n=15 r=4 arm=2 bytes=4302883 alloc=184346192 cpu_ns=4822960000 ns=2971583099
+    probe_test.go:143: MA4902 n=15 r=4 arm=0 bytes=4302883 alloc=181251088 cpu_ns=4404047000 ns=2766265825
+--- PASS: TestMA4902SignedCommitSizing (59.33s)
+=== RUN   TestMA4902EnvelopeAccountingEdges
+--- PASS: TestMA4902EnvelopeAccountingEdges (1.66s)
+PASS
