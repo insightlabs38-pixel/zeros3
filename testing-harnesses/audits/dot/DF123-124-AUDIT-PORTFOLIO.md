@@ -64,3 +64,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
 - [MA4788 live holdout](ma4788/README.md): signed 256 live roots
   864→769 KB ordinary allocation with exact XML/reopen/history.
   Fewer allocations at both sizes; no robust live latency claim.
+- [MA4772 clean descriptor cap](ma4772/README.md): ten ordinary
+  and ten race groups, two focused retire-all, both Linux and
+  exact inverse. Active borrowers unaffected; idle bound holds,
+  but next-hot reopens remain a real tradeoff.

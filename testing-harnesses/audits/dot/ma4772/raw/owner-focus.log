@@ -1,0 +1,47 @@
+=== RUN   TestDF123HeldDescriptorDropsEvicted
+--- PASS: TestDF123HeldDescriptorDropsEvicted (0.01s)
+=== RUN   TestDF123ListReleasesDescriptors
+--- PASS: TestDF123ListReleasesDescriptors (0.01s)
+=== RUN   TestDF124DirectoryWindowRetries
+=== RUN   TestDF124DirectoryWindowRetries//_zeros3/v3/describe
+=== RUN   TestDF124DirectoryWindowRetries//_zeros3/v2/negotiate
+=== RUN   TestDF124DirectoryWindowRetries//_zeros3/v2/chunks/upload
+--- PASS: TestDF124DirectoryWindowRetries (0.08s)
+    --- PASS: TestDF124DirectoryWindowRetries//_zeros3/v3/describe (0.03s)
+    --- PASS: TestDF124DirectoryWindowRetries//_zeros3/v2/negotiate (0.03s)
+    --- PASS: TestDF124DirectoryWindowRetries//_zeros3/v2/chunks/upload (0.02s)
+=== RUN   TestDF68ListObjectsV2ManifestError
+--- PASS: TestDF68ListObjectsV2ManifestError (0.00s)
+=== RUN   TestFB03_PackFDCacheUnit
+--- PASS: TestFB03_PackFDCacheUnit (0.00s)
+=== RUN   TestFB03_PackFDCacheConcurrent
+--- PASS: TestFB03_PackFDCacheConcurrent (0.04s)
+=== RUN   TestFB03_PackFDCacheRetirement
+--- PASS: TestFB03_PackFDCacheRetirement (0.03s)
+=== RUN   TestFB03_PackFDCacheSealAndMove
+--- PASS: TestFB03_PackFDCacheSealAndMove (0.01s)
+=== RUN   TestMA4772QuietOvercommit
+=== RUN   TestMA4772QuietOvercommit/limit0/trimtrue
+    zeros3_ma4772_test.go:96: MA4772 limit=0 trim=true order=forward busy_cached=0 quiet_cached=0 quiet_live=0 next_hot_opens=4
+    zeros3_ma4772_test.go:96: MA4772 limit=0 trim=true order=backward busy_cached=0 quiet_cached=0 quiet_live=0 next_hot_opens=4
+    zeros3_ma4772_test.go:96: MA4772 limit=0 trim=true order=parallel busy_cached=0 quiet_cached=0 quiet_live=0 next_hot_opens=4
+=== RUN   TestMA4772QuietOvercommit/limit1/trimtrue
+    zeros3_ma4772_test.go:96: MA4772 limit=1 trim=true order=forward busy_cached=80 quiet_cached=1 quiet_live=1 next_hot_opens=4
+    zeros3_ma4772_test.go:96: MA4772 limit=1 trim=true order=backward busy_cached=80 quiet_cached=1 quiet_live=1 next_hot_opens=3
+    zeros3_ma4772_test.go:96: MA4772 limit=1 trim=true order=parallel busy_cached=80 quiet_cached=1 quiet_live=1 next_hot_opens=4
+=== RUN   TestMA4772QuietOvercommit/limit4/trimtrue
+    zeros3_ma4772_test.go:96: MA4772 limit=4 trim=true order=forward busy_cached=80 quiet_cached=4 quiet_live=4 next_hot_opens=4
+    zeros3_ma4772_test.go:96: MA4772 limit=4 trim=true order=backward busy_cached=80 quiet_cached=4 quiet_live=4 next_hot_opens=0
+    zeros3_ma4772_test.go:96: MA4772 limit=4 trim=true order=parallel busy_cached=80 quiet_cached=4 quiet_live=4 next_hot_opens=4
+=== RUN   TestMA4772QuietOvercommit/limit16/trimtrue
+    zeros3_ma4772_test.go:96: MA4772 limit=16 trim=true order=forward busy_cached=80 quiet_cached=16 quiet_live=16 next_hot_opens=4
+    zeros3_ma4772_test.go:96: MA4772 limit=16 trim=true order=backward busy_cached=80 quiet_cached=16 quiet_live=16 next_hot_opens=0
+    zeros3_ma4772_test.go:96: MA4772 limit=16 trim=true order=parallel busy_cached=80 quiet_cached=16 quiet_live=16 next_hot_opens=4
+--- PASS: TestMA4772QuietOvercommit (0.02s)
+    --- PASS: TestMA4772QuietOvercommit/limit0/trimtrue (0.01s)
+    --- PASS: TestMA4772QuietOvercommit/limit1/trimtrue (0.00s)
+    --- PASS: TestMA4772QuietOvercommit/limit4/trimtrue (0.00s)
+    --- PASS: TestMA4772QuietOvercommit/limit16/trimtrue (0.00s)
+=== RUN   TestMA4772ReferenceAndEviction
+--- PASS: TestMA4772ReferenceAndEviction (0.00s)
+PASS
