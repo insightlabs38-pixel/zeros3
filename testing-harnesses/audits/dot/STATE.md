@@ -2,7 +2,7 @@
 
 ## Active audit: DF119/120 native owner; earlier evidence kept pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T02:11:45+00:00; expires 2026-12-17T02:56:45+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T02:38:00+00:00; expires 2026-12-17T03:23:00+00:00.
 - Immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -28,6 +28,8 @@
   closure `fe1f3f017942d4dcfe8c014a63dd1c8ed72c7b94`, read-only on
   research/next. Old owner stages finish unchanged. [MA4680](ma4680/PLAN.md)
   is queued for fresh fork-descriptor evidence and focused new owner tests.
+  [LR1144](lr1144/README.md) and [MA4682](ma4682/PLAN.md) separately screen
+  DF122 full verification scratch without skipping proof.
 
 - [MA4666](ma4666/README.md) typed registry codec qualified: five byte-exact
   sizes, signed/owner recovery, both Linux builds and exact inverse.
