@@ -1,0 +1,45 @@
+=== RUN   TestMA4878CompactDescribeContention
+=== RUN   TestMA4878CompactDescribeContention/201326592
+    zeros3_ma4878_test.go:82: MA4878 size=201326592 refs=3073 bytes=286169
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=1 r=0 arm=0 alloc=2981200 cpu_ns=4201000 ns=2692633
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=1 r=0 arm=1 alloc=349480 cpu_ns=1055000 ns=754048
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=1 r=0 arm=2 alloc=1405560 cpu_ns=1592000 ns=1277137
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=1 r=1 arm=1 alloc=358928 cpu_ns=1466000 ns=909012
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=1 r=1 arm=2 alloc=3004176 cpu_ns=2305000 ns=1691613
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=1 r=1 arm=0 alloc=3010080 cpu_ns=2665000 ns=2070745
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=1 r=2 arm=2 alloc=1164584 cpu_ns=1247000 ns=1064356
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=1 r=2 arm=0 alloc=1199400 cpu_ns=1245000 ns=1071132
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=1 r=2 arm=1 alloc=354664 cpu_ns=754000 ns=734369
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=4 r=0 arm=0 alloc=7052144 cpu_ns=12111000 ns=6415556
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=4 r=0 arm=1 alloc=1415272 cpu_ns=4307000 ns=2235073
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=4 r=0 arm=2 alloc=10094144 cpu_ns=9682000 ns=5305681
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=4 r=1 arm=1 alloc=1528024 cpu_ns=2241000 ns=2299310
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=4 r=1 arm=2 alloc=11654592 cpu_ns=17653000 ns=10430080
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=4 r=1 arm=0 alloc=5217224 cpu_ns=7166000 ns=3751482
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=4 r=2 arm=2 alloc=6785728 cpu_ns=8403000 ns=4430105
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=4 r=2 arm=0 alloc=9593800 cpu_ns=14094000 ns=7440979
+    zeros3_ma4878_test.go:143: MA4878 size=201326592 clients=4 r=2 arm=1 alloc=1444488 cpu_ns=3754000 ns=1943993
+=== RUN   TestMA4878CompactDescribeContention/805306368
+    zeros3_ma4878_test.go:82: MA4878 size=805306368 refs=12289 bytes=1143257
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=1 r=0 arm=0 alloc=12191024 cpu_ns=29187000 ns=23540664
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=1 r=0 arm=1 alloc=1238864 cpu_ns=4559000 ns=3081159
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=1 r=0 arm=2 alloc=12309808 cpu_ns=35323000 ns=25441493
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=1 r=1 arm=1 alloc=1230184 cpu_ns=4230000 ns=2911594
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=1 r=1 arm=2 alloc=12217848 cpu_ns=17679000 ns=14952695
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=1 r=1 arm=0 alloc=12319888 cpu_ns=17011000 ns=13596247
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=1 r=2 arm=2 alloc=4520616 cpu_ns=7215000 ns=5402312
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=1 r=2 arm=0 alloc=12311704 cpu_ns=12490000 ns=8624695
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=1 r=2 arm=1 alloc=1231968 cpu_ns=3816000 ns=2062813
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=4 r=0 arm=0 alloc=41392456 cpu_ns=56207000 ns=33059710
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=4 r=0 arm=1 alloc=4847400 cpu_ns=12132000 ns=6362942
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=4 r=0 arm=2 alloc=49170216 cpu_ns=49314000 ns=25635952
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=4 r=1 arm=1 alloc=4837936 cpu_ns=13027000 ns=6430244
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=4 r=1 arm=2 alloc=20328936 cpu_ns=33134000 ns=16909217
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=4 r=1 arm=0 alloc=27145808 cpu_ns=50879000 ns=28102268
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=4 r=2 arm=2 alloc=45801560 cpu_ns=51758000 ns=28353077
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=4 r=2 arm=0 alloc=22511912 cpu_ns=29967000 ns=15362943
+    zeros3_ma4878_test.go:143: MA4878 size=805306368 clients=4 r=2 arm=1 alloc=4855760 cpu_ns=12991000 ns=6627482
+--- PASS: TestMA4878CompactDescribeContention (2.54s)
+    --- PASS: TestMA4878CompactDescribeContention/201326592 (0.41s)
+    --- PASS: TestMA4878CompactDescribeContention/805306368 (2.13s)
+PASS
