@@ -61,6 +61,8 @@ or the constituent patches, not both.
   no persistent repair. [MA4606 grouping](ma4606/README.md) changed
   clustered helper requests 96→24 without reading extra bytes, or
   96→8 with 256 extra bytes; no request reduction on scatter.
+  [MA4640](ma4640/README.md) paced signed validation: the broad scatter
+  arm reversed as bandwidth tightened; no generic bridge rule.
 - [MA4608: early manifest batch admission](ma4608/README.md).
   36.42→1.86 MB batch-source reads with identical requests and fallback;
   [MA4634](ma4634/README.md) also tested indexed sources: 124 packed rows;

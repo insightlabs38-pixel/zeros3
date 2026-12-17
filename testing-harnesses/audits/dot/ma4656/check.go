@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -229,6 +230,113 @@ func TestMA4656ExactPathScanner(t *testing.T) {
 				t.Fatal("fewer real sources", n)
 			}
 			t.Logf("MA4656 path arm=%d round=%d checks=%d alloc=%d ns=%d", arm, round, n, b.TotalAlloc-a.TotalAlloc, dt.Nanoseconds())
+		}
+	}
+}
+
+// Only valid inventory names, which never contain NUL, admit this ordering.
+func compare4656(a, b string) int {
+	n := min(len(a), len(b))
+	for i := 0; i < n; i++ {
+		x, y := a[i], b[i]
+		if x == y {
+			continue
+		}
+		if x == '/' {
+			return -1
+		}
+		if y == '/' {
+			return 1
+		}
+		if x < y {
+			return -1
+		}
+		return 1
+	}
+	if len(a) < len(b) {
+		return -1
+	}
+	if len(a) > len(b) {
+		return 1
+	}
+	return 0
+}
+
+func TestMA4656ExactPathOrder(t *testing.T) {
+	paths := []string{"a", "a/b", "a.b", "a-b", "a0", "a0/foo", "a/b.c", "a/b/c", "a/b-1", "a/b_1"}
+	tree := filepath.Join(runtime.GOROOT(), "src")
+	if e := filepath.WalkDir(tree, func(path string, d fs.DirEntry, e error) error {
+		if e != nil {
+			return e
+		}
+		if d.Type().IsRegular() && filepath.Ext(path) == ".go" && len(paths) < 4096 {
+			rel, e := filepath.Rel(tree, path)
+			if e != nil {
+				return e
+			}
+			paths = append(paths, filepath.ToSlash(rel))
+		}
+		return nil
+	}); e != nil {
+		t.Fatal(e)
+	}
+	for _, p := range paths {
+		if !backupPathOK(p) {
+			t.Fatal("unexpected corpus grammar", p)
+		}
+	}
+	slices.SortFunc(paths, backupPathCompare)
+	check := func(a, b string) {
+		t.Helper()
+		if want, got := backupPathCompare(a, b), compare4656(a, b); want != got {
+			t.Fatal("inventory order changed", a, b, want, got)
+		}
+	}
+	rng := rand.New(rand.NewPCG(4656, 31))
+	for range 65536 {
+		check(paths[rng.IntN(len(paths))], paths[rng.IntN(len(paths))])
+	}
+	for i := 1; i < len(paths); i++ {
+		check(paths[i-1], paths[i])
+		check(paths[i], paths[i-1])
+		check(paths[i], paths[i])
+	}
+	var deep []string
+	prefix := strings.Repeat("behind/same/", 318)
+	for i := range 1024 {
+		deep = append(deep, fmt.Sprintf("%s%04x", prefix, i))
+	}
+	for i := 1; i < len(deep); i++ {
+		check(deep[i-1], deep[i])
+		check(deep[i], deep[i])
+	}
+	f := [2]func(string, string) int{backupPathCompare, compare4656}
+	for _, group := range []struct {
+		name   string
+		root   []string
+		passes int
+	}{{"go-distribution", paths, 16}, {"long-common", deep, 4}} {
+		for round := 0; round < 4; round++ {
+			for k := 0; k < 2; k++ {
+				arm := (k + round) % 2
+				n := 0
+				start := time.Now()
+				for range group.passes {
+					for i := 1; i < len(group.root); i++ {
+						n += f[arm](group.root[i-1], group.root[i])
+					}
+				}
+				dt := time.Since(start)
+				want := 0
+				for i := 1; i < len(group.root); i++ {
+					want += backupPathCompare(group.root[i-1], group.root[i]) * group.passes
+				}
+				// Sorted corpus may contain repeated values only if deliberately seeded twice.
+				if n != want {
+					t.Fatal("bench order changed", n, want)
+				}
+				t.Logf("MA4656 order group=%s arm=%d round=%d checks=%d ns=%d", group.name, arm, round, (len(group.root)-1)*group.passes, dt.Nanoseconds())
+			}
 		}
 	}
 }

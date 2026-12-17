@@ -16,6 +16,6 @@ gofmt -w check_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go check_test.go)"
 for p in focus race;do
  args=();if [[ "$p" == race ]];then args+=(-race);fi
- run_phase "$p" "../raw/$p.log" go test "${args[@]}" -count=1 -v -run '^TestMA4656(ExactInventoryOutput|ExactPathScanner)$' zeros3.go check_test.go
+ run_phase "$p" "../raw/$p.log" go test "${args[@]}" -count=1 -v -run '^TestMA4656(ExactInventoryOutput|ExactPathScanner|ExactPathOrder)$' zeros3.go check_test.go
 done
 printf '0\n' >../run.exit
