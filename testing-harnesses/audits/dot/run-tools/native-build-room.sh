@@ -14,15 +14,18 @@ native_build_room() {
         done
     fi
     if (( avail >= target || avail < 60 || scratch < 120 )); then return 0; fi
-    if (( avail >= 128 && avail < 300 )) &&
-       [[ -f run-tools/pack-closed-panel-binaries.py &&
-          ! -e run-tools/closed-ma2498-2526.test.archive.json &&
-          -x ma2498/tmp/zeros3.test &&
-          -x ma2526/tmp/baseline.test && -x ma2526/tmp/candidate.test ]]; then
-        if ! python3 run-tools/pack-closed-panel-binaries.py --set history-ma; then
-            printf 'Historical panel archive preserved originals on failed verification\n' >&2
-        fi
-        avail="$(df -m . | awk 'NR==2{print $4}')"
+
+    if (( avail >= 75 && avail < 300 )) && [[ -f run-tools/pack-closed-panel-binaries.py &&
+       ! -e run-tools/closed-ma2498-2526.test.archive.json ]]; then
+        for stage in ma2498 ma2526; do
+            if [[ -f "run-tools/closed-$stage.test.archive.json" ]]; then continue; fi
+            if [[ "$stage" == ma2498 && ! -x "$stage/tmp/zeros3.test" ]];then continue;fi
+            if [[ "$stage" == ma2526 && (! -x "$stage/tmp/baseline.test" || ! -x "$stage/tmp/candidate.test") ]];then continue;fi
+            if ! python3 run-tools/pack-closed-panel-binaries.py --set "history-$stage"; then
+                printf 'Historical panel archive preserved originals on failed verification\n' >&2
+            fi
+            avail="$(df -m . | awk 'NR==2 {print $4}')"
+        done
     fi
     for stage in ma4760 ma4764 ma4768 ma4774 ma4780 ma4782 ma4846 ma4848 ma4858 ma4866 ma4868 ma4874 ma4878 ma4880 ma4882 ma4884 ma4886 ma4888 ma4890 ma4892 ma4894 ma4898 ma4908 ma4912 ma4914 ma4916 ma4918 ma4920 ma4924 ma4926 ma4928 ma4930 ma4934 ma4936 ma4942 ma4944 ma4948 ma4950 ma4954 ma4956 ma4960 ma4962 ma4964 ma4910 ma4982; do
         [[ -f "$stage/run.exit" ]] && grep -qx 0 "$stage/run.exit" || continue

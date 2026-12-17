@@ -56,7 +56,7 @@ export MA5000_FS="$out/stores"
    python3 "$root/run-tools/cache-reclaim.py" "$d/cache" --min-free 730000000 --age-hours 0 >&2
    (cd "$root"; . ./run-tools/native-build-room.sh; native_build_room 730)
   fi
-  args=();if [[ "$p" == race ]];then args+=(-race '-ldflags=-s -w');fi
+  args=('-ldflags=-s -w');if [[ "$p" == race ]];then args+=(-race);fi
   phase="owner-$p"
   exe="$(AUDIT_PREARM_TEST_SCRATCH=1 select_test_output "$out/tmp/owner-$p.test" "$out/raw/$p-binary.log" "$p-binary")"
   export AUDIT_INPUT_KEY="$original"

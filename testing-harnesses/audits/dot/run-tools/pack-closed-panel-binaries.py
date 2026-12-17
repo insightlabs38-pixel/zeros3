@@ -87,7 +87,7 @@ def put_blob(staged,path):
 def main():
     global names,archive,record
     parser=argparse.ArgumentParser()
-    parser.add_argument("--set",choices=("history-lr","history-ma"),default="history-lr")
+    parser.add_argument("--set",choices=("history-lr","history-ma","history-ma2498","history-ma2526"),default="history-lr")
     choices=parser.add_mutually_exclusive_group()
     choices.add_argument("--restore",action="store_true")
     choices.add_argument("--verify",action="store_true")
@@ -96,6 +96,12 @@ def main():
         names=["ma2498/tmp/zeros3.test","ma2526/tmp/baseline.test","ma2526/tmp/candidate.test"]
         archive=root/"closed-ma2498-2526.test.tar.zst"
         record=root/"closed-ma2498-2526.test.archive.json"
+    if args.set in ("history-ma2498", "history-ma2526"):
+        stage=args.set.removeprefix("history-")
+        names=([f"{stage}/tmp/zeros3.test"] if stage=="ma2498" else
+               [f"{stage}/tmp/{arm}.test" for arm in ("baseline","candidate")])
+        archive=root/f"closed-{stage}.test.tar.zst"
+        record=root/f"closed-{stage}.test.archive.json"
     for name in names:
         d=Path(name).parent.parent
         assert check_path(d/"run.exit").read_text().strip()=="0"

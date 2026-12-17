@@ -36,10 +36,10 @@ grep -qx ext4 "$out/raw/storage-fstype.txt"
    python3 "$root/run-tools/cache-reclaim.py" "$d/cache" --min-free 730000000 --age-hours 0 >&2
    (cd "$root"; . ./run-tools/native-build-room.sh; native_build_room 730)
   fi
-  args=();if [[ "$p" == race ]];then args+=(-race '-ldflags=-s -w');fi
+  args=('-ldflags=-s -w');if [[ "$p" == race ]];then args+=(-race);fi
   exe="$(AUDIT_PREARM_TEST_SCRATCH=1 select_test_output "$out/tmp/owner-$p.test" "$out/raw/$p-binary.log" "$p-binary")"
   export AUDIT_INPUT_KEY="$original"
-  run_executable_phase "$p-binary" "$out/raw/$p-binary.log" "$exe" env GOGC=30 GOMEMLIMIT=1800MiB go test "${args[@]}" -c -o "$exe" .
+  run_executable_phase "$p-binary" "$out/raw/$p-binary.log" "$exe" bash "$root/run-tools/with-native-receipt-room.sh" "$d/cache" "$out/stores" env GOGC=30 GOMEMLIMIT=1800MiB go test "${args[@]}" -c -o "$exe" .
   if (( $(df -m "$out/stores"|awk 'NR==2{print $4}') < 390 )); then
    python3 "$root/run-tools/cache-reclaim.py" "$d/cache" --min-free 620000000 --age-hours 0 >&2
    (cd "$root"; . ./run-tools/native-build-room.sh; native_build_room 620)
