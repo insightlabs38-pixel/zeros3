@@ -6,6 +6,10 @@ exec 9>native-stage-0329.lock; flock -w 5100 9
 base="$root/owner-df123124/upstream/zeros3.go"
 test "$(git hash-object "$base")" = 9ad1f5781e42094dc7573beacee8df0a469fac7a
 test ! -f ma4986/run.exit || exit 0
+
+if (( $(df -m . | awk 'NR==2{print $4}') < 155 )); then
+ python3 run-tools/cache-reclaim.py "$d/cache" --min-free 225000000 --age-hours 0 >&2
+fi
 out="$root/ma4986"
 t="$(mktemp -d /tmp/zs-quiet-merge.XXXXXX)"
 trap 'rm -rf -- "$t"' EXIT

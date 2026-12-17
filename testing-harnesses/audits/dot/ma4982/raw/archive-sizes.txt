@@ -1,0 +1,7 @@
+Both test executables and cross-builds were archived only after acceptance.
+Original bytes -> gzip bytes, verified against their original phase SHA-256:
+ordinary 65660870 -> 36172335
+race 67830023 -> 28173457
+linux-amd64 34048543 -> 18511290
+linux-arm64 31353925 -> 16877375
+Independent acceptance also passed directly on the archived bytes.
