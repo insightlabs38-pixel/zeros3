@@ -1,0 +1,3 @@
+# MA4960: show shared rewrite headroom using the exact Go selector
+
+Create the normal hot/warm/cold directory paths plus staging paths on actual ext4 and observe their device identity without mounting anything or consuming capacity. Keep the exact pinned Go `maintFitSpace` and `spaceGate.spare`. Inject a deterministic 10 MiB *available above floor* budget for 6 MiB hot/warm outputs (the real disk is not filled). Compare same versus independent domains with a test-only grouping key. Check existing fully-dead behavior, inflight, per-pack/dynamic stat order, asymmetric and failed calls, and stable exact independent plan. No new fallback, no production identity assumption, no actual ENOSPC claim.
