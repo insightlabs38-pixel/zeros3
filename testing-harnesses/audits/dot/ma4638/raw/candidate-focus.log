@@ -1,0 +1,10 @@
+=== RUN   TestMA4638SignedReleaseAtCap
+=== RUN   TestMA4638SignedReleaseAtCap/false
+    zeros3_ma4638_test.go:88: MA4638 cut=false patched=true released=4096 generation=5 protected=20261217-015132-a575ad9bf4d20239
+=== RUN   TestMA4638SignedReleaseAtCap/true
+    zeros3_ma4638_test.go:88: MA4638 cut=true patched=true released=4096 generation=5 protected=20261217-015132-6ae663090c1be1cf
+--- PASS: TestMA4638SignedReleaseAtCap (0.59s)
+    --- PASS: TestMA4638SignedReleaseAtCap/false (0.29s)
+    --- PASS: TestMA4638SignedReleaseAtCap/true (0.29s)
+PASS
+ok  	zeros3	0.600s

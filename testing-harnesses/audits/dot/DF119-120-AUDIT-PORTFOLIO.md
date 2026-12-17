@@ -42,8 +42,8 @@ or the constituent patches, not both.
   validation control, not a whole-operation claim.
 - [MA4620: release retry retention](ma4620/README.md). Keeps the
   just-acknowledged ID with a bounded roster. Existing release/recovery
-  and isolated cap controls passed; the [signed cap holdout](ma4638/PLAN.md)
-  remains pending.
+  and isolated cap controls passed; the [signed cap holdout](ma4638/README.md)
+  passed both modes including actual requester exit.
 - [MA4624: single-copy root insertion](ma4624/README.md). 7.69→3.42 MB
   allocated in the isolated 32,768-root test; unaffected 64-root control.
 

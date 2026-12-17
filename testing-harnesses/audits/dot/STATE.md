@@ -34,11 +34,10 @@
 - [MA4650](ma4650/PLAN.md) qualifies the plain-pack-only verifier
   with short-response retry. [MA4652](ma4652/PLAN.md) independently
   qualifies the genuine bundle ring and wraps its footer on signed input.
-- [MA4638](ma4638/PLAN.md) real cap and requester exit: stock ordinary
-  negative control finished; the remaining gates are active.
+- [MA4640](ma4640/PLAN.md) equal-worker paced signed parity holdout
+  now active after the release-at-cap matrix.
 - [MA4636](ma4636/PLAN.md): typed one-marshal registry seal, requeued after
   its copied mount precheck prevented any test from running.
-- [MA4640](ma4640/PLAN.md): equal-worker paced signed parity holdout.
 - [MA4648](ma4648/PLAN.md) repeats the actual-ext4 accounting holdout
   across balanced runs, keeping process counters and allocated blocks separate.
 - [MA4646](ma4646/PLAN.md) checks real ext4 packing width/byte ceilings from
@@ -48,6 +47,10 @@
   excluding release policy and new wire paths.
 
 ## Verified follow-ups and retained controls
+
+- [MA4638](ma4638/README.md): exact signed release at the real cap.
+  Stock loses retry recognition; the candidate recognizes it without
+  advancing the registry, including after actual requester process exit.
 
 - [MA4634](ma4634/README.md) signed indexed manifest admission: 124 real
   packed rows; 19 requests and seven fallbacks restored at 1.86 MB
