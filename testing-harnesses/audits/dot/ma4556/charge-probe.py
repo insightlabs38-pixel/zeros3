@@ -5,7 +5,6 @@ s=a.read_text()
 assert s.count('c.used+ri.bytes')==1
 assert s.count('c.used -= c.m[v].bytes')==1
 s=s.replace('c.used+ri.bytes','c.used+ma4556Charge(ri)').replace('c.used -= c.m[v].bytes','c.used -= ma4556Charge(c.m[v])')
-s=s.replace('"path/filepath"','"reflect"\n\t"path/filepath"',1)
 s+='''
 var ma4556CorrectCharge bool
 func ma4556Charge(x *remoteReadIndex) int64 {

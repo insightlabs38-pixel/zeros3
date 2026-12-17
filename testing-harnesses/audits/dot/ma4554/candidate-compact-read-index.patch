@@ -1,0 +1,184 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -121,32 +121,32 @@
+ //    50576    Physical tiers: status and pack movement (`zeros3 tier`)
+ //    51089    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    52322    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    56749    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    59272    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    60241    Delta sync client, credentials, and parallel transfer
+-//    63885    Bulk logical-chunk transport (v2)
+-//    64799    Recursive directory sync
+-//    65729    Remote replication (`zeros3 replicate`)
+-//    67099    Peer-assisted corruption repair (`zeros3 repair`)
+-//    67801    Namespace (prefix/bucket) replication
+-//    70377    Copy-on-write namespace fork (`zeros3 fork`)
+-//    70585    Snapshots and restore
+-//    72858    Structural diff and inspect (introspection)
+-//    75509    Portable snapshot bundles (`zeros3 bundle`)
+-//    77331    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    78211    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    97780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110171    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   120513    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   121745    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   123197    Verified decoded-window cache (B9)
+-//   125483    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   126839    Windowed and estimated similarity deltas (extracted dcore)
+-//   129098    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   137225    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   143497    CLI dispatch, HTTP server/startup, and main
++//    56788    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    59311    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    60280    Delta sync client, credentials, and parallel transfer
++//    63924    Bulk logical-chunk transport (v2)
++//    64838    Recursive directory sync
++//    65768    Remote replication (`zeros3 replicate`)
++//    67138    Peer-assisted corruption repair (`zeros3 repair`)
++//    67840    Namespace (prefix/bucket) replication
++//    70416    Copy-on-write namespace fork (`zeros3 fork`)
++//    70624    Snapshots and restore
++//    72897    Structural diff and inspect (introspection)
++//    75548    Portable snapshot bundles (`zeros3 bundle`)
++//    77370    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    78250    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    97819    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110210    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118110    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119196    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   120552    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   121784    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123236    Verified decoded-window cache (B9)
++//   125522    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   126878    Windowed and estimated similarity deltas (extracted dcore)
++//   129137    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   137264    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   143536    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -55108,7 +55108,10 @@
+ type remoteReadIndex struct {
+ 	rawLog  uint8
+ 	align   int64
+-	entries []remoteReadEntry
++	headers []byte
++	payload []byte
++	starts  []int // only present when payload sizes vary
++	width   int
+ 	bytes   int64
+ }
+ 
+@@ -55131,12 +55134,34 @@
+ 	return 1 + (a-g1)>>log
+ }
+ 
++// residentBytes charges both backing arrays, not map or object overhead.
++func (ri *remoteReadIndex) residentBytes() int64 {
++	return ri.bytes + int64(cap(ri.starts))*(strconv.IntSize/8)
++}
++
+ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
+-	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
+-	if !ok {
++	n := len(ri.headers) / remoteReadIndexEntry
++	lo, hi := 0, n
++	for lo < hi {
++		m := lo + (hi-lo)/2
++		if binary.LittleEndian.Uint64(ri.headers[m*remoteReadIndexEntry:]) < off {
++			lo = m + 1
++		} else {
++			hi = m
++		}
++	}
++	if lo == n {
++		return remoteReadEntry{}, false
++	}
++	e := ri.headers[lo*remoteReadIndexEntry:]
++	if binary.LittleEndian.Uint64(e) != off {
+ 		return remoteReadEntry{}, false
+ 	}
+-	return ri.entries[i], true
++	at, size := lo*ri.width, ri.width
++	if ri.starts != nil {
++		at, size = ri.starts[lo], int(binary.LittleEndian.Uint32(e[12:16]))
++	}
++	return remoteReadEntry{off: off, kind: e[8], data: ri.payload[at : at+size : at+size]}, true
+ }
+ 
+ // isBlockedCodec reports a restartable record layout (block header and table first).
+@@ -55240,7 +55265,7 @@
+ 	return append(head, data...), nil
+ }
+ 
+-// parseRemoteReadIndex validates a read index; the entries alias b.
++// parseRemoteReadIndex validates a read index; the verified wire aliases b.
+ func parseRemoteReadIndex(b []byte) (*remoteReadIndex, error) {
+ 	bad := func(why string) (*remoteReadIndex, error) { return nil, fmt.Errorf("read index: %s", why) }
+ 	if len(b) < remoteReadIndexHeader || string(b[:4]) != remoteReadIndexMagic || b[4] != remoteReadIndexVersion {
+@@ -55254,18 +55279,32 @@
+ 	if count == 0 || count > uint64(len(b)-remoteReadIndexHeader)/remoteReadIndexEntry {
+ 		return bad("bad entry count")
+ 	}
+-	at := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
+-	ri.entries = make([]remoteReadEntry, count)
+-	for i := range ri.entries {
+-		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
+-		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
+-		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
++	end := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
++	ri.headers, ri.payload = b[remoteReadIndexHeader:end:end], b[end:]
++	var prev uint64
++	at := 0
++	for i := 0; i < int(count); i++ {
++		e := ri.headers[i*remoteReadIndexEntry:]
++		off, kind, size := binary.LittleEndian.Uint64(e), e[8], binary.LittleEndian.Uint32(e[12:16])
++		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= prev || uint64(size) > uint64(len(ri.payload)-at) {
+ 			return bad(fmt.Sprintf("bad entry %d", i))
+ 		}
+-		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
++		n := int(size)
++		if i == 0 {
++			ri.width = n
++		} else if ri.starts == nil && n != ri.width {
++			ri.starts = make([]int, int(count))
++			for j := 0; j < i; j++ {
++				ri.starts[j] = j * ri.width
++			}
++		}
++		if ri.starts != nil {
++			ri.starts[i] = at
++		}
+ 		at += n
++		prev = off
+ 	}
+-	if at != len(b) {
++	if at != len(ri.payload) {
+ 		return bad("entries do not tile the index")
+ 	}
+ 	return ri, nil
+@@ -55322,11 +55361,11 @@
+ 	if old := c.m[k]; old != nil {
+ 		return old
+ 	}
+-	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.bytes
++	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.residentBytes()
+ 	for c.used > remoteReadIndexCacheBytes && len(c.order) > 1 {
+ 		v := c.order[0]
+ 		c.order = c.order[1:]
+-		c.used -= c.m[v].bytes
++		c.used -= c.m[v].residentBytes()
+ 		delete(c.m, v)
+ 	}
+ 	return ri
+@@ -116355,7 +116394,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5555b6a8e4e19fef7623d12c288218881198e68e3c2caf8284eed0be04f3bd04"
++const rgProducerSource = "1be667fb1a05edc9ee98c76ed27f8fcd8ae8059a73ac4e57b35b7678a10b9171"
+ 
+ // END rgProducerSource
+ 
