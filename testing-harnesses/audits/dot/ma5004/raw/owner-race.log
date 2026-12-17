@@ -1,0 +1,17 @@
+=== RUN   TestMA5004TinyOptionalGroupCap
+=== RUN   TestMA5004TinyOptionalGroupCap/limit-1
+2026/12/17 09:16:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:16:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5004_test.go:89: MA5004 limit=1 epoch=0 candidates=8 merged_selected=8 deferred=7 writes=1 writer_bytes=4477 retired=0 packs=96->96 allocated=786432->786432 identical_ids=true
+    zeros3_ma5004_test.go:89: MA5004 limit=1 epoch=1 candidates=8 merged_selected=8 deferred=7 writes=1 writer_bytes=4502 retired=0 packs=96->96 allocated=786432->786432 identical_ids=true
+    zeros3_ma5004_test.go:89: MA5004 limit=1 epoch=2 candidates=8 merged_selected=8 deferred=7 writes=1 writer_bytes=4495 retired=0 packs=96->96 allocated=786432->786432 identical_ids=true
+=== RUN   TestMA5004TinyOptionalGroupCap/limit-8
+2026/12/17 09:16:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:16:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5004_test.go:89: MA5004 limit=8 epoch=0 candidates=8 merged_selected=8 deferred=0 writes=1 writer_bytes=35383 retired=8 packs=96->89 allocated=786432->757760 identical_ids=false
+    zeros3_ma5004_test.go:89: MA5004 limit=8 epoch=1 candidates=8 merged_selected=8 deferred=0 writes=1 writer_bytes=35399 retired=8 packs=89->82 allocated=757760->729088 identical_ids=false
+    zeros3_ma5004_test.go:89: MA5004 limit=8 epoch=2 candidates=8 merged_selected=8 deferred=0 writes=1 writer_bytes=35497 retired=8 packs=82->75 allocated=729088->700416 identical_ids=false
+--- PASS: TestMA5004TinyOptionalGroupCap (2.62s)
+    --- PASS: TestMA5004TinyOptionalGroupCap/limit-1 (1.58s)
+    --- PASS: TestMA5004TinyOptionalGroupCap/limit-8 (1.04s)
+PASS
