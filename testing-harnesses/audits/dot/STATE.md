@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T04:48:48+00:00; expires 2026-12-17T05:33:48+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T05:25:27+00:00; expires 2026-12-17T06:10:27+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -313,3 +313,26 @@
   the measured allocation experiment. Separate payload dispatch,
   actual journal bytes and sustained throughput; do not attribute
   missing-key timing to live journal writes.
+
+
+## DF123/124 current durable follow-through
+
+- [MA4786](ma4786/RESULTS.md) clean DeleteObjects queue/slab/XML
+  candidate now exact normal/race, focused retire-all, both Linux
+  builds and forward/inverse. The completed arm64 output came from
+  resuming only the interrupted copy lane on alternate storage.
+- [MA4788](ma4788/README.md) authenticated ext4 live deletes
+  confirmed about 11% fewer bytes allocated at 256 live keys
+  and fewer allocation calls in all size/lane rounds; no robust
+  wall-time improvement. The first isolated test compile used
+  a full-suite-only fixture method, fixed with real signed PUT
+  seeding; no completed run repeated.
+- [LR1160](lr1160/README.md) four primary directions and an
+  ordinal queue model. No journal grouping policy change.
+- [MA4772](ma4772/PLAN.md) race and focused authority receipts
+  newly present; check actual executable digests and pending
+  cross-builds before declaring it complete.
+- [MA4790](ma4790/PLAN.md) real live publication-unit tail
+  retention and [MA4792](ma4792/PLAN.md) independent compact
+  archive digest trial queued in the existing serial native
+  controller. No performance claims until ordinary and race.
