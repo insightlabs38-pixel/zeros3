@@ -9,7 +9,7 @@ secret = "MA4798LocalFixtureSecret0123456789"
 actual_line = re.compile(r"zeros3: listening on 127\.0\.0\.1:(\d+) \(")
 
 def args(bin, store, address, tls):
-    cmd = [bin, "serve", "-store", str(store), "-addr", address, "-access-key", access, "-secret-key", secret]
+    cmd = [bin, "serve", "-store", str(store), "-addr", address, "-access-key", access, "-secret-key", secret, "-region", "us-east-1"]
     if tls:
         cmd += ["-tls-cert", str(tls[0]), "-tls-key", str(tls[1])]
     return cmd
@@ -44,7 +44,7 @@ def req(port, tls):
         return b
     finally: c.close()
 
-def positive(bin,name,store,address,tls):
+def positive(bin,name,store,address,tls,stock_prebind=False):
     p=subprocess.Popen(args(bin,store,address,tls),stderr=subprocess.PIPE,stdout=subprocess.DEVNULL,bufsize=0)
     lines=b""
     try:
@@ -60,8 +60,16 @@ def positive(bin,name,store,address,tls):
                 if m:
                     port=int(m.group(1))
                     assert port>0,(name,lines)
-                    # No sleep after the candidate marker; it must already be bound.
-                    body=req(port,tls)
+                    # The candidate gets no retry after the readiness line.
+                    if stock_prebind:
+                        while True:
+                            try:
+                                body=req(port,tls);break
+                            except ConnectionRefusedError:
+                                if p.poll() is not None or time.monotonic() >= deadline: raise
+                                time.sleep(.005)
+                    else:
+                        body=req(port,tls)
                     p.send_signal(signal.SIGTERM)
                     status=p.wait(timeout=8)
                     assert status==0,(name,lines,p.stderr.read())
@@ -87,6 +95,10 @@ with tempfile.TemporaryDirectory(dir=disk,prefix="ready-fixtures-") as w:
     invalid=(root/"missing-cert",root/"missing-key")
     fail(stock,"stock invalid TLS",root/"oldtls",f"{loop}:0",invalid,True)
     fail(candidate,"candidate invalid TLS",root/"newtls",f"{loop}:0",invalid,False)
+    with socket.socket() as probe:
+        probe.bind((loop,0))
+        stock_addr=f"{loop}:{probe.getsockname()[1]}"
+    stock_body=positive(stock,"stock HTTP body control",root/"stock-plain",stock_addr,None,True)
     plain=positive(candidate,"candidate HTTP",root/"plain",f"{loop}:0",None)
     secure=positive(candidate,"candidate TLS",root/"secure",f"{loop}:0",(cert,key))
-    assert plain==secure, (plain,secure)
+    assert stock_body==plain==secure, (stock_body,plain,secure)

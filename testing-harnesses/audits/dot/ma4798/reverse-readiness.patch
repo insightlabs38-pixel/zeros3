@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -77156,13 +77156,6 @@
+ 
+ 	serveErr := make(chan error, 1)
+ 	useTLS := *tlsCert != ""
+-	// Serve calls BaseContext at the registered listener, after bind and
+-	// (for ServeTLS) after certificate and protocol configuration. The
+-	// default background context and both Serve entry points are unchanged.
+-	httpServer.BaseContext = func(listener net.Listener) context.Context {
+-		log.Printf("zeros3: listening on %s (store=%s, tls=%v)", listener.Addr(), *storeDir, useTLS)
+-		return context.Background()
+-	}
+ 	go func() {
+ 		if useTLS {
+ 			// P1-C3: ordinary stdlib ListenAndServeTLS -- same handler,
+@@ -77174,6 +77167,8 @@
+ 		}
+ 	}()
+ 
++	log.Printf("zeros3: listening on %s (store=%s, tls=%v)", *addr, *storeDir, useTLS)
++
+ 	select {
+ 	case err := <-serveErr:
+ 		// B11: http.ErrServerClosed here would only mean Shutdown was

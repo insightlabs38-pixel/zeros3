@@ -9,7 +9,7 @@ def once(sub,s0,s1):
 i=s.index("func restoreNamespace(")
 j=s.index("\n// sameRestoreEndpoint",i)
 m=s[i:j]
-m=once(m,"steps := make([]*restoreStep, n)","steps := make([]*restoreStep, min(n, width))")
+m=once(m,"steps := make([]*restoreStep, n)","steps := restoreWindowSlots(n, width)")
 m=once(m,"steps[j] = st","steps[j%len(steps)] = st")
 m=once(m,"for j := 0; j < min(width, n); j++ {","for j := range steps {")
 m=once(m,"for k, st := range steps {","""for k := range n {
@@ -35,6 +35,12 @@ m=once(m,"""		steps[k] = nil
 		if width < n-k {
 			launch(k+width, k+1)
 		}""")
+m += """
+func restoreWindowSlots(n, width int) []*restoreStep {
+	return make([]*restoreStep, min(n, width))
+}
+
+"""
 s=s[:i]+m+s[j:]
 s=once(s,"""// readable after entry k-1 finished. ahead are the steps from k on; the one entry k-1's completion
 // launched (k-1+width) was described after it.""","""// readable after entry k-1 finished. w is the (possibly missing) step launched by k-1's completion;

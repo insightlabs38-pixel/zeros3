@@ -79,3 +79,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
 - [MA4794 clean suffix](ma4794/README.md): ten ordinary/race
   groups each, three focused retire-all, both Linux and inverse.
   Keeps the exact successor tail with no change to durability.
+- [MA4798 CLI readiness](ma4798/README.md): stock logged
+  listening on occupied bind or invalid TLS; candidate didn't.
+  Actual ephemeral HTTP/TLS addresses gave exact signed bodies
+  and clean SIGTERM. Targeted real-process witness, no broad gate.
