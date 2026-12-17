@@ -1,0 +1,166 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117,36 +117,36 @@
+ //    43577    Pack reclamation and repacking (`zeros3 repack`)
+ //    45908    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+ //    46368    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50540    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    51052    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51565    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    52798    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61211    Delta sync client, credentials, and parallel transfer
+-//    65618    Bulk logical-chunk transport (v2)
+-//    66559    Recursive directory sync
+-//    67489    Remote replication (`zeros3 replicate`)
+-//    68859    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69834    Namespace (prefix/bucket) replication
+-//    72649    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72857    Snapshots and restore
+-//    75133    Structural diff and inspect (introspection)
+-//    77784    Portable snapshot bundles (`zeros3 bundle`)
+-//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125472    Verified decoded-window cache (B9)
+-//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129114    Windowed and estimated similarity deltas (extracted dcore)
+-//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145772    CLI dispatch, HTTP server/startup, and main
++//    50587    Optimization scheduling: dirty families, bounded slices (DF27)
++//    51099    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51612    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    52845    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    57272    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    60289    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    61258    Delta sync client, credentials, and parallel transfer
++//    65665    Bulk logical-chunk transport (v2)
++//    66606    Recursive directory sync
++//    67536    Remote replication (`zeros3 replicate`)
++//    68906    Peer-assisted corruption repair (`zeros3 repair`)
++//    69881    Namespace (prefix/bucket) replication
++//    72696    Copy-on-write namespace fork (`zeros3 fork`)
++//    72904    Snapshots and restore
++//    75180    Structural diff and inspect (introspection)
++//    77831    Portable snapshot bundles (`zeros3 bundle`)
++//    79653    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80533    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100102    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112493    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120393    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121479    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122835    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124067    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125519    Verified decoded-window cache (B9)
++//   127805    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129161    Windowed and estimated similarity deltas (extracted dcore)
++//   131420    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139547    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145819    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -49456,6 +49456,65 @@
+ 	return nil
+ }
+ 
++func collectSwapOrdinals(st *packState, doomed []packUsage, pending map[[2]string]*retireEnt) []int32 {
++	// Use the old straight scan for narrow invocations. The wide path
++	// only collects the current carry set, not unrelated retirees.
++	wide := false
++	if len(st.packs) >= 4096 && len(doomed) >= 32 {
++		n := 0
++		for _, u := range doomed {
++			if pending[[2]string{u.Tier, u.ID}] != nil {
++				n++
++				if n >= 32 {
++					wide = true
++					break
++				}
++			}
++		}
++	}
++	if !wide {
++		var idx []int32
++		for _, u := range doomed {
++			e := pending[[2]string{u.Tier, u.ID}]
++			if e == nil {
++				continue // republished meanwhile: the file is a live pack again
++			}
++			for i, p := range st.packs {
++				if p.tier == u.tier && p.id == u.ID && !st.isGone(uint32(i)) {
++					idx = append(idx, int32(i))
++				}
++			}
++			e.swapped = true
++		}
++		return idx
++	}
++	type identity struct {
++		t  tier
++		id string
++	}
++	// Set e.swapped exactly where the old scan does, even for a pack that
++	// has already disappeared. Only uncancelled current retirees qualify.
++	chosen := make(map[identity]struct{}, len(doomed))
++	for _, u := range doomed {
++		e := pending[[2]string{u.Tier, u.ID}]
++		if e == nil {
++			continue
++		}
++		chosen[identity{u.tier, u.ID}] = struct{}{}
++		e.swapped = true
++	}
++	if len(chosen) == 0 {
++		return nil
++	}
++	var idx []int32
++	for i, p := range st.packs {
++		if _, match := chosen[identity{p.tier, p.id}]; match && !st.isGone(uint32(i)) {
++			idx = append(idx, int32(i))
++		}
++	}
++	return idx
++}
++
+ // maintSwap takes the doomed packs out of the locator. Their condemned records
+ // are held for the moment it takes: a record revived before the hold may have
+ // been found in a doomed pack by a writer, so it is carried first; a pin after
+@@ -49486,20 +49545,8 @@
+ 	ts := time.Now()
+ 	s.packMu.Lock()
+ 	st := s.packSnap()
+-	var idx []int32
+ 	s.retire.mu.Lock()
+-	for _, u := range carry.doomed {
+-		e := s.retire.m[[2]string{u.Tier, u.ID}]
+-		if e == nil {
+-			continue // republished meanwhile: the file is a live pack again
+-		}
+-		for i, p := range st.packs {
+-			if p.tier == u.tier && p.id == u.ID && !st.isGone(uint32(i)) {
+-				idx = append(idx, int32(i))
+-			}
+-		}
+-		e.swapped = true
+-	}
++	idx := collectSwapOrdinals(st, carry.doomed, s.retire.m)
+ 	s.retire.mu.Unlock()
+ 	s.packSt.Store(st.withoutPacks(idx))
+ 	s.packMu.Unlock()
+@@ -118630,7 +118677,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
++const rgProducerSource = "5fdda7519dffe57e0d36f7b6e938049b0dacc3ff3d4a39f08ab7f289629cf594"
+ 
+ // END rgProducerSource
+ 
