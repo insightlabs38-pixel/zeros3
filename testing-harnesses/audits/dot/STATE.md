@@ -35,8 +35,8 @@
   [Recovery](run-tools/df121122-recovery.md) rejects the wrong owner pin.
   [MA4684](ma4684/README.md) measured lower wide-reply heap;
   [MA4690](ma4690/README.md) confirmed the wide-reply savings when initial
-  serialization costs were matched. [MA4700](ma4700/PLAN.md) tests a guarded
-  wide-only canonical-wire reuse candidate without retry-policy changes.
+  serialization costs were matched. [MA4700](ma4700/README.md) qualified canonical
+  replay but does not recommend a width-only retention rule.
   [MA4704](ma4704/README.md) rejected a width-only recommendation using
   shared version strings and snapshot-error bodies. [MA4710](ma4710/PLAN.md)
   tests retention only when actual wire capacity beats the outcome array.

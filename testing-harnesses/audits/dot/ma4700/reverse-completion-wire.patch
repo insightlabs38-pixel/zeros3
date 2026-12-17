@@ -1,0 +1,174 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    56963    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    59980    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    60949    Delta sync client, credentials, and parallel transfer
+-//    65222    Bulk logical-chunk transport (v2)
+-//    66136    Recursive directory sync
+-//    67066    Remote replication (`zeros3 replicate`)
+-//    68436    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69411    Namespace (prefix/bucket) replication
+-//    72226    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72434    Snapshots and restore
+-//    74710    Structural diff and inspect (introspection)
+-//    77361    Portable snapshot bundles (`zeros3 bundle`)
+-//    79183    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80063    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    99632    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112023    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   119923    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121009    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122365    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   123597    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125049    Verified decoded-window cache (B9)
+-//   127335    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   128691    Windowed and estimated similarity deltas (extracted dcore)
+-//   130950    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139077    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145349    CLI dispatch, HTTP server/startup, and main
++//    65209    Bulk logical-chunk transport (v2)
++//    66123    Recursive directory sync
++//    67053    Remote replication (`zeros3 replicate`)
++//    68423    Peer-assisted corruption repair (`zeros3 repair`)
++//    69398    Namespace (prefix/bucket) replication
++//    72213    Copy-on-write namespace fork (`zeros3 fork`)
++//    72421    Snapshots and restore
++//    74697    Structural diff and inspect (introspection)
++//    77348    Portable snapshot bundles (`zeros3 bundle`)
++//    79170    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80050    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    99619    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112010    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   119910    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   120996    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122352    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   123584    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125036    Verified decoded-window cache (B9)
++//   127322    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   128678    Windowed and estimated similarity deltas (extracted dcore)
++//   130937    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139064    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145336    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -63129,7 +63129,7 @@
+ type nsBatchRun struct {
+ 	seq   uint64
+ 	done  chan struct{} // closed once seq's execution ended
+-	reply any           // *nsBatchReply or canonical []byte; nil if no completion
++	reply *nsBatchReply // seq's reply; nil once done means it died without one
+ 	used  time.Time
+ }
+ 
+@@ -63149,12 +63149,12 @@
+ var errNSBatchUnknown = errors.New("the outcome of an earlier attempt of this batch is unknown")
+ 
+ // run admits req and returns its reply: exec's, or the replayed reply of the attempt that ran.
+-func (t *nsBatchTable) run(ctx context.Context, req nsBatchRequest, exec func() nsBatchReply) (any, int, string, error) {
++func (t *nsBatchTable) run(ctx context.Context, req nsBatchRequest, exec func() nsBatchReply) (nsBatchReply, int, string, error) {
+ 	t.mu.Lock()
+ 	epoch := t.epochLocked()
+ 	if req.Attempt > 0 && req.Epoch != epoch {
+ 		t.mu.Unlock()
+-		return nil, http.StatusConflict, "CommitOutcomeUnknown", errNSBatchUnknown
++		return nsBatchReply{}, http.StatusConflict, "CommitOutcomeUnknown", errNSBatchUnknown
+ 	}
+ 	if t.runs == nil {
+ 		t.runs = map[string]*nsBatchRun{}
+@@ -63163,7 +63163,7 @@
+ 	if r == nil {
+ 		if req.Attempt > 0 && t.evicted {
+ 			t.mu.Unlock()
+-			return nil, http.StatusConflict, "CommitOutcomeUnknown", errNSBatchUnknown
++			return nsBatchReply{}, http.StatusConflict, "CommitOutcomeUnknown", errNSBatchUnknown
+ 		}
+ 		if len(t.runs) >= nsBatchRuns {
+ 			var oldest string
+@@ -63179,7 +63179,7 @@
+ 			}
+ 			if oldest == "" {
+ 				t.mu.Unlock()
+-				return nil, http.StatusServiceUnavailable, "SlowDown", errors.New("too many namespace batch runs in flight")
++				return nsBatchReply{}, http.StatusServiceUnavailable, "SlowDown", errors.New("too many namespace batch runs in flight")
+ 			}
+ 			delete(t.runs, oldest)
+ 			t.evicted = true
+@@ -63193,13 +63193,13 @@
+ 		r.seq, r.done, r.reply = req.Seq, make(chan struct{}), nil
+ 		done := r.done
+ 		t.mu.Unlock()
+-		var reply any
++		var reply nsBatchReply
+ 		func() {
+ 			defer func() {
+ 				p := recover()
+ 				t.mu.Lock()
+ 				if p == nil {
+-					r.reply = reply
++					r.reply = &reply
+ 				}
+ 				close(done)
+ 				t.mu.Unlock()
+@@ -63207,14 +63207,7 @@
+ 					panic(p)
+ 				}
+ 			}()
+-			typed := exec()
+-			if len(typed.Items) >= 32 {
+-				if wire, err := json.Marshal(typed); err == nil {
+-					reply = wire
+-					return
+-				}
+-			}
+-			reply = &typed
++			reply = exec()
+ 		}()
+ 		return reply, http.StatusOK, "", nil
+ 	case req.Seq == r.seq && req.Attempt > 0:
+@@ -63223,18 +63216,18 @@
+ 		select {
+ 		case <-done:
+ 		case <-ctx.Done():
+-			return nil, http.StatusServiceUnavailable, "Canceled", ctx.Err()
++			return nsBatchReply{}, http.StatusServiceUnavailable, "Canceled", ctx.Err()
+ 		}
+ 		t.mu.Lock()
+ 		reply := r.reply
+ 		t.mu.Unlock()
+ 		if reply == nil {
+-			return nil, http.StatusConflict, "CommitOutcomeUnknown", errNSBatchUnknown
++			return nsBatchReply{}, http.StatusConflict, "CommitOutcomeUnknown", errNSBatchUnknown
+ 		}
+-		return reply, http.StatusOK, "", nil
++		return *reply, http.StatusOK, "", nil
+ 	default:
+ 		t.mu.Unlock()
+-		return nil, http.StatusConflict, "DuplicateRequest", errors.New("this batch was already admitted")
++		return nsBatchReply{}, http.StatusConflict, "DuplicateRequest", errors.New("this batch was already admitted")
+ 	}
+ }
+ 
+@@ -63253,12 +63246,6 @@
+ 		writeSyncError(w, status, code, err.Error())
+ 		return
+ 	}
+-	if wire, ok := reply.([]byte); ok {
+-		w.Header().Set("Content-Type", "application/json")
+-		w.WriteHeader(http.StatusOK)
+-		_, _ = w.Write(wire)
+-		return
+-	}
+ 	writeSyncJSON(w, http.StatusOK, reply)
+ }
+ 
+@@ -118207,7 +118194,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8399b6b5577181e69aa2ea763483f8ff1e2233ae6f5b0b3d09e0ae8c4cb80f45"
++const rgProducerSource = "30708faaee9110a4285c27de42479b17151c8f0a4b3fc3c0e7a7154ac79d56c6"
+ 
+ // END rgProducerSource
+ 
