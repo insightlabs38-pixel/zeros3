@@ -51,9 +51,9 @@ def main():
     for stage in sorted(Path(".").glob("ma[0-9][0-9][0-9][0-9]")):
         free=shutil.disk_usage("/tmp").free
         if free>=x.min_free or free < 72<<20:break
-        if not (stage/"tmp/owner-race.test.tmpfs-path").is_file() or not (stage/"run.exit").is_file():continue
+        if not (stage/"tmp"/f"owner-{x.lane}.test.tmpfs-path").is_file() or not (stage/"run.exit").is_file():continue
         if checked(stage/"run.exit").strip()!=b"0":continue
-        actual,arch,want=names(stage,"race")
+        actual,arch,want=names(stage,x.lane)
         if not actual.exists():continue
         data=checked(actual)
         if len(data)>100<<20:raise ValueError("unexpected alternate executable size")
@@ -62,5 +62,5 @@ def main():
         if gzip.decompress(checked(arch))!=data or checked(actual)!=data:
             raise ValueError("original retained after failed roundtrip")
         actual.unlink()
-        print(f"{stage}: checked scratch race archive saved {len(data)-arch.stat().st_size} bytes")
+        print(f"{stage}: checked scratch {x.lane} archive saved {len(data)-arch.stat().st_size} bytes")
 if __name__=="__main__":main()

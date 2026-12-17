@@ -27,10 +27,11 @@ for f in "$base"/*;do
 done
 cp "$base/zeros3.go" "$t/zeros3.go"
 cp "$out/check.go" "$t/zeros3_ma4966_test.go"
+cp "$root/ma4968/check.go" "$t/zeros3_ma4968_test.go"
 findmnt -no FSTYPE -T "$out/stores" > "$out/raw/storage-fstype.txt"
 grep -qx ext4 "$out/raw/storage-fstype.txt"
 (cd "$t"
- original="$(go version);$(sha256sum zeros3.go zeros3_ma4966_test.go go.mod "$root/owner-df123124/manifest.json")"
+ original="$(go version);$(sha256sum zeros3.go zeros3_ma4966_test.go zeros3_ma4968_test.go go.mod "$root/owner-df123124/manifest.json")"
  for p in focus race;do
   if (( $(df -m "$out/stores"|awk 'NR==2{print $4}') < 460 )); then
    python3 "$root/run-tools/cache-reclaim.py" "$d/cache" --min-free 730000000 --age-hours 0 >&2
@@ -45,7 +46,7 @@ grep -qx ext4 "$out/raw/storage-fstype.txt"
    (cd "$root"; . ./run-tools/native-build-room.sh; native_build_room 620)
   fi
   export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe")"
-  run_phase "owner-$p" "$out/raw/owner-$p.log" env TMPDIR="$out/stores" "$exe" -test.v -test.count=1 -test.run '^TestMA4966'
+  run_phase "owner-$p" "$out/raw/owner-$p.log" env TMPDIR="$out/stores" "$exe" -test.v -test.count=1 -test.run '^Test(MA4966RealBillableGeometry|MA4968CarryDeferralKeepsDeadWork)$'
  done
 )
 printf '0\n' >"$out/run.exit"

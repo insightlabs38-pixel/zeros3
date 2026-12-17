@@ -1,0 +1,3 @@
+# MA4968: real carry deferral versus dead-only recovery
+
+Exercise the unchanged pinned owner with actual sealed packs and surviving bodies. A 256-byte explicit staging cap lets normal selection see the live and fully dead candidates, then forces the real replacement writer to hit its own cap (not disk filling or quota alteration). Check whether the same pass keeps a fully-dead pack; then run a new explicit GC-only pass with the exact same cap, proving whether zero-staging retirement can proceed independently without losing live data. Close/reopen and deep verify. This is not an injected filesystem ENOSPC, a new retry policy, or a weakening of admission. Reuse MA4966's pristine native test executable and capture exact orthogonal test outcomes.
