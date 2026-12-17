@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T12:14:47+00:00; expires 2026-12-17T12:59:47+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T12:43:15+00:00; expires 2026-12-17T13:28:15+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,8 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 12:43 continuation: [MA4966](ma4966/RESULTS.md) and [MA4968](ma4968/RESULTS.md) passed the shared pristine normal/race executable, with the same exact physical offload and stage-recovery receipts. [MA4974](ma4974/RESULTS.md) held offline hash changes despite exact isolated allocation wins; [LR1222](lr1222/RESULTS.md) seeds a separate lazy-name experiment. [MA4970 ordinary](ma4970/ORDINARY.md) passed; initial race final copy hit ENOSPC and never ran tests, so the serial retry is compiling only the missing race output at checked scratch and retains the exact ordinary fixtures. MA4972 destination probe retry, MA4976 signed apply gate and MA4978 live-reuse holdout are queued. Reclaimed 227,483,537 net bytes by losslessly archiving six old closed test executables. No admission, format, or upstream changes.
 
 - 12:27 continuation: [MA4962](ma4962/README.md) and [MA4956](ma4956/README.md) are independently qualified. MA4956 reused the five matching normal owner groups, rebuilt only the corrected bundle target for normal, then passed all race/retire-all and cross-build receipts. [MA4964](ma4964/RESULTS.md) held registry indexing. [MA4966](ma4966/PLAN.md) and [MA4968](ma4968/PLAN.md) share a pristine owner test executable to check real remote shape and carry deferral. [MA4970](ma4970/PLAN.md) isolates discarded online cohort work; [MA4972](ma4972/PLAN.md) exercises destination readiness. No upstream write or threshold change.
 
