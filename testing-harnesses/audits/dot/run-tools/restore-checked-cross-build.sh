@@ -14,10 +14,15 @@ if [ -e "$dst" ]; then
   exit
 fi
 test ! -L "$dst"
-test -f "$dst.gz" && test ! -L "$dst.gz"
+archive="$dst.gz"
+if [ -L "$archive" ]; then
+    archive="$(readlink -- "$archive")"
+    [[ "$archive" =~ ^/tmp/zeros3-verified-[a-z0-9-]+\.[A-Za-z0-9]{6}(/ma[0-9]{4})?/build-$arch\.gz$ ]]
+fi
+test -f "$archive" && test ! -L "$archive"
 tmp="$(mktemp "$dst.restore.XXXXXX")"
 trap 'rm -f -- "$tmp"' EXIT
-gzip -dc -- "$dst.gz" > "$tmp"
+gzip -dc -- "$archive" > "$tmp"
 test "$(sha256sum "$tmp" | cut -d' ' -f1)" = "$expected"
 chmod 0755 "$tmp"
 ln -- "$tmp" "$dst"

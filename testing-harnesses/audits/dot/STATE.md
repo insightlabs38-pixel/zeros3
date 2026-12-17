@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T05:25:27+00:00; expires 2026-12-17T06:10:27+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T05:54:27+00:00; expires 2026-12-17T06:39:27+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -375,3 +375,27 @@
 - [MA4806](ma4806/PLAN.md) queued independently: reuse
   preparation records within the proven bounded window, while
   keeping notification channels fresh and all witness rules.
+
+
+## Subsequent bounded-window experiments
+
+- [MA4802](ma4802/README.md) both lanes now exact. A late
+  response and cleanup not reaching the peer have different
+  slot consequences. Policy unchanged.
+- [MA4806](ma4806/README.md) independent record-reuse
+  differential exact normal/race. No retained closed channels
+  or broad request speed claim. [MA4810](ma4810/PLAN.md) clean
+  guarded carry in native validation.
+- [LR1164](lr1164/README.md) exhausted bounded native mapping
+  schedules for refusal, skip and partial prefixes. MA4808
+  ordinary signed differential and frontier trace passed.
+  Its race compiler filled scratch before an executable
+  existed; retain the ordinary phase and retry only the
+  missing race phase under the shared serial controller.
+- [MA4812](ma4812/PLAN.md) prices typed key-only inventory
+  against the verbatim pinned response assembly on synthetic
+  disk fixtures. Actual transport and engine behavior unchanged.
+- Old completed Linux artifact archives were proof-checked and
+  compacted in place to free temporary storage. The restore
+  helper now validates the narrowly named archived path and its
+  exact SHA before restoring; no source, fixture or coverage change.
