@@ -44,8 +44,8 @@
   in normal, race and both Linux builds. [MA4696](ma4696/README.md) independently
   found an ordinary fresh cost and a modest no-op allocation gain. [MA4706](ma4706/README.md)
   found no reliable fresh improvement from keeping verified binary refs.
-  [MA4714](ma4714/PLAN.md) profiles the stock signed fresh path before choosing
-  the next target beyond these descriptor variants.
+  [MA4714](ma4714/README.md) found that packed reads drive fresh-fork
+  allocations; [MA4718](ma4718/PLAN.md) tests worker-owned scratch.
   [Curated portfolio](DF121-122-AUDIT-PORTFOLIO.md) tracks evidence and holdouts.
 
 - [MA4666](ma4666/README.md) typed registry codec qualified: five byte-exact

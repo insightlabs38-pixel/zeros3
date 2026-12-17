@@ -1,0 +1,44 @@
+File: zeros3.test
+Build ID: 372153a94597cd736fcc87e110e7db88d649c7a4
+Type: cpu
+Time: 2026-12-16 22:31:00 EST
+Duration: 2.62s, Total samples = 4.81s (183.59%)
+Showing nodes accounting for 4.45s, 92.52% of 4.81s total
+Dropped 180 nodes (cum <= 0.02s)
+Showing top 35 nodes out of 93
+      flat  flat%   sum%        cum   cum%
+     1.74s 36.17% 36.17%      1.74s 36.17%  crypto/internal/fips140/sha256.blockSHANI
+     1.74s 36.17% 72.35%      1.74s 36.17%  crypto/md5.block
+     0.63s 13.10% 85.45%      0.63s 13.10%  internal/runtime/syscall/linux.Syscall6
+     0.25s  5.20% 90.64%      0.25s  5.20%  runtime.memclrNoHeapPointers
+     0.04s  0.83% 91.48%      0.04s  0.83%  runtime.futex
+     0.01s  0.21% 91.68%      0.04s  0.83%  runtime.(*mcentral).cacheSpan
+     0.01s  0.21% 91.89%      0.08s  1.66%  runtime.mallocgcSmallNoscan
+     0.01s  0.21% 92.10%      4.56s 94.80%  zeros3.(*Server).nsVerify.func1
+     0.01s  0.21% 92.31%      0.57s 11.85%  zeros3.(*packFile).ReadAt
+     0.01s  0.21% 92.52%      0.03s  0.62%  zeros3.(*packState).appendLocs
+         0     0% 92.52%      0.03s  0.62%  _.goready.func1
+         0     0% 92.52%      1.75s 36.38%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 92.52%      1.74s 36.17%  crypto/internal/fips140/sha256.block
+         0     0% 92.52%      1.74s 36.17%  crypto/md5.(*digest).Write
+         0     0% 92.52%      0.87s 18.09%  crypto/sha256.Sum256
+         0     0% 92.52%      0.03s  0.62%  encoding/xml.(*Decoder).Decode (inline)
+         0     0% 92.52%      0.03s  0.62%  encoding/xml.(*Decoder).DecodeElement
+         0     0% 92.52%      0.03s  0.62%  encoding/xml.(*Decoder).unmarshal
+         0     0% 92.52%      0.03s  0.62%  encoding/xml.(*Decoder).unmarshalPath
+         0     0% 92.52%      0.04s  0.83%  encoding/xml.Unmarshal
+         0     0% 92.52%      0.56s 11.64%  internal/poll.(*FD).Pread
+         0     0% 92.52%      0.56s 11.64%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 92.52%      0.56s 11.64%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 92.52%      0.11s  2.29%  net/http.(*conn).serve
+         0     0% 92.52%      0.10s  2.08%  net/http.serverHandler.ServeHTTP
+         0     0% 92.52%      0.56s 11.64%  os.(*File).ReadAt
+         0     0% 92.52%      0.56s 11.64%  os.(*File).pread (inline)
+         0     0% 92.52%      0.04s  0.83%  runtime.(*mcache).nextFree
+         0     0% 92.52%      0.04s  0.83%  runtime.(*mcache).refill
+         0     0% 92.52%      0.03s  0.62%  runtime.(*mheap).alloc
+         0     0% 92.52%      0.03s  0.62%  runtime.(*mheap).alloc.func1
+         0     0% 92.52%      0.03s  0.62%  runtime.futexwakeup
+         0     0% 92.52%      0.04s  0.83%  runtime.gcBgMarkWorker
+         0     0% 92.52%      0.03s  0.62%  runtime.gcBgMarkWorker.func2
+         0     0% 92.52%      0.03s  0.62%  runtime.gcDrain

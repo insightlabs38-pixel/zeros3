@@ -1,0 +1,39 @@
+File: zeros3.test
+Build ID: 372153a94597cd736fcc87e110e7db88d649c7a4
+Type: alloc_space
+Time: 2026-12-16 22:31:00 EST
+Showing nodes accounting for 1246.52MB, 95.94% of 1299.24MB total
+Dropped 120 nodes (cum <= 6.50MB)
+      flat  flat%   sum%        cum   cum%
+ 1236.49MB 95.17% 95.17%  1240.99MB 95.52%  zeros3.(*packState).readPackedRecordP
+    4.50MB  0.35% 95.52%        8MB  0.62%  encoding/xml.(*Decoder).Token
+    1.52MB  0.12% 95.63%     7.74MB   0.6%  zeros3.(*Journal).appendFramesWith
+       1MB 0.077% 95.71%     9.50MB  0.73%  encoding/xml.(*Decoder).unmarshal
+    0.51MB 0.039% 95.75%    29.78MB  2.29%  zeros3.(*Server).namespaceBatch
+    0.50MB 0.039% 95.79%    11.54MB  0.89%  zeros3.listSourceObjects
+    0.50MB 0.039% 95.83%    16.27MB  1.25%  zeros3.(*Store).runRootCommits
+    0.50MB 0.038% 95.87%    23.27MB  1.79%  zeros3.(*Server).nsCommit
+    0.50MB 0.038% 95.90%    16.77MB  1.29%  zeros3.(*Store).submitRootCommits
+    0.50MB 0.038% 95.94%  1244.99MB 95.82%  zeros3.(*Server).nsVerify.func1
+         0     0% 95.94%     9.50MB  0.73%  encoding/xml.(*Decoder).Decode (inline)
+         0     0% 95.94%     9.50MB  0.73%  encoding/xml.(*Decoder).DecodeElement
+         0     0% 95.94%     8.50MB  0.65%  encoding/xml.(*Decoder).unmarshalPath
+         0     0% 95.94%     9.50MB  0.73%  encoding/xml.Unmarshal
+         0     0% 95.94%    34.34MB  2.64%  net/http.(*conn).serve
+         0     0% 95.94%    34.34MB  2.64%  net/http.serverHandler.ServeHTTP
+         0     0% 95.94%    17.88MB  1.38%  testing.tRunner
+         0     0% 95.94%    34.34MB  2.64%  zeros3.(*Server).ServeHTTP
+         0     0% 95.94%    30.28MB  2.33%  zeros3.(*Server).handleNamespaceBatch
+         0     0% 95.94%    29.78MB  2.29%  zeros3.(*Server).handleNamespaceBatch.func1
+         0     0% 95.94%    30.28MB  2.33%  zeros3.(*Server).handleNativeBatch
+         0     0% 95.94%  1240.99MB 95.52%  zeros3.(*Store).casReadH
+         0     0% 95.94%  1240.99MB 95.52%  zeros3.(*Store).casReadOrVirtual (inline)
+         0     0% 95.94%  1240.99MB 95.52%  zeros3.(*Store).casReadOrVirtualH
+         0     0% 95.94%    29.78MB  2.29%  zeros3.(*nsBatchTable).run
+         0     0% 95.94%    29.78MB  2.29%  zeros3.(*nsBatchTable).run.func1
+         0     0% 95.94%  1240.99MB 95.52%  zeros3.(*packState).readPackedRecord (inline)
+         0     0% 95.94%  1240.99MB 95.52%  zeros3.(*packState).readPackedT (inline)
+         0     0% 95.94%    17.88MB  1.38%  zeros3.TestMA4714FreshSignedProfile
+         0     0% 95.94%    11.54MB  0.89%  zeros3.namespaceReplicationObjects
+         0     0% 95.94%  1244.99MB 95.82%  zeros3.parallelFor.func1
+         0     0% 95.94%    15.55MB  1.20%  zeros3.replicateNamespace
