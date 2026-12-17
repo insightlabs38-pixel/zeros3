@@ -255,8 +255,12 @@ func TestDF123DeleteObjectsParserMatchesEncodingXML(t *testing.T) {
 	}
 	// The shape AWS SDKs send.
 	sdk := []byte(`<Delete xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Object><Key>a/b c&amp;d</Key></Object><Object><Key>x</Key><VersionId>null</VersionId></Object><Quiet>true</Quiet></Delete>`)
-	if !df123CheckDelete(t, sdk) {
-		t.Fatal("the SDK shape left the plain path")
+	// botocore 1.45 (escapes CR and LF, leaves tab and quote raw).
+	boto := []byte("<Delete xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Object><Key>a&amp;b\tc&#xD;&#xA;\"</Key></Object><Object><Key>x</Key><VersionId>null</VersionId></Object><Quiet>true</Quiet></Delete>")
+	for _, b := range [][]byte{sdk, boto} {
+		if !df123CheckDelete(t, b) {
+			t.Fatalf("a client's shape left the plain path: %q", b)
+		}
 	}
 }
 
