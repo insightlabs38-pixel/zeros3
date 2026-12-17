@@ -1,0 +1,36 @@
+=== RUN   TestMA4856MixedAndLateCatalog
+=== RUN   TestMA4856MixedAndLateCatalog/mixed
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=0 arm=0 checked=459 decodes=459 held=0 alloc=37580096 cpu_ns=250144000 ns=229130907
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=0 arm=1 checked=459 decodes=221 held=571964 alloc=32833448 cpu_ns=231146000 ns=201165079
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=0 arm=2 checked=459 decodes=459 held=0 alloc=37542296 cpu_ns=282344000 ns=248695705
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=1 arm=1 checked=459 decodes=221 held=571964 alloc=32831000 cpu_ns=271924000 ns=229104785
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=1 arm=2 checked=459 decodes=459 held=0 alloc=37542576 cpu_ns=268412000 ns=242977309
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=1 arm=0 checked=459 decodes=459 held=0 alloc=37540440 cpu_ns=868119000 ns=730382023
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=2 arm=2 checked=459 decodes=459 held=0 alloc=37540544 cpu_ns=299658000 ns=267559935
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=2 arm=0 checked=459 decodes=459 held=0 alloc=37543200 cpu_ns=303409000 ns=272548205
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=2 arm=1 checked=459 decodes=221 held=571964 alloc=32831736 cpu_ns=246442000 ns=212809092
+=== RUN   TestMA4856MixedAndLateCatalog/late
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=0 arm=0 checked=474 decodes=474 held=0 alloc=37568928 cpu_ns=254007000 ns=230396104
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=0 arm=1 checked=474 decodes=390 held=663600 alloc=35985088 cpu_ns=289442000 ns=257817229
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=0 arm=2 checked=474 decodes=474 held=0 alloc=37542536 cpu_ns=275557000 ns=242839642
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=1 arm=1 checked=474 decodes=390 held=663600 alloc=35983968 cpu_ns=902220000 ns=791770628
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=1 arm=2 checked=474 decodes=474 held=0 alloc=37542456 cpu_ns=300791000 ns=264928948
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=1 arm=0 checked=474 decodes=474 held=0 alloc=37543504 cpu_ns=282021000 ns=254962330
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=2 arm=2 checked=474 decodes=474 held=0 alloc=37543472 cpu_ns=291674000 ns=259575723
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=2 arm=0 checked=474 decodes=474 held=0 alloc=37541168 cpu_ns=251883000 ns=225869726
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=2 arm=1 checked=474 decodes=390 held=663600 alloc=35984744 cpu_ns=253542000 ns=222709347
+=== RUN   TestMA4856MixedAndLateCatalog/spread
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=0 arm=0 checked=473 decodes=473 held=0 alloc=37577816 cpu_ns=865972000 ns=709303440
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=0 arm=1 checked=473 decodes=473 held=0 alloc=37550776 cpu_ns=284063000 ns=255845954
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=0 arm=2 checked=473 decodes=473 held=0 alloc=37552000 cpu_ns=278639000 ns=253077129
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=1 arm=1 checked=473 decodes=473 held=0 alloc=37550464 cpu_ns=285994000 ns=258392302
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=1 arm=2 checked=473 decodes=473 held=0 alloc=37550752 cpu_ns=273177000 ns=241607861
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=1 arm=0 checked=473 decodes=473 held=0 alloc=37552616 cpu_ns=270981000 ns=242075124
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=2 arm=2 checked=473 decodes=473 held=0 alloc=37552696 cpu_ns=321535000 ns=292410623
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=2 arm=0 checked=473 decodes=473 held=0 alloc=37552696 cpu_ns=276665000 ns=243713307
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=2 arm=1 checked=473 decodes=473 held=0 alloc=37550312 cpu_ns=791618000 ns=667018968
+--- PASS: TestMA4856MixedAndLateCatalog (9.46s)
+    --- PASS: TestMA4856MixedAndLateCatalog/mixed (2.95s)
+    --- PASS: TestMA4856MixedAndLateCatalog/late (3.04s)
+    --- PASS: TestMA4856MixedAndLateCatalog/spread (3.47s)
+PASS

@@ -1,0 +1,36 @@
+=== RUN   TestMA4856MixedAndLateCatalog
+=== RUN   TestMA4856MixedAndLateCatalog/mixed
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=0 arm=0 checked=506 decodes=506 held=0 alloc=37657552 cpu_ns=122503000 ns=99907510
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=0 arm=1 checked=506 decodes=199 held=676540 alloc=32058808 cpu_ns=57265000 ns=43591636
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=0 arm=2 checked=506 decodes=506 held=0 alloc=37623840 cpu_ns=77380000 ns=61540123
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=1 arm=1 checked=506 decodes=199 held=676540 alloc=32059704 cpu_ns=62953000 ns=48027976
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=1 arm=2 checked=506 decodes=506 held=0 alloc=37624352 cpu_ns=85340000 ns=66708231
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=1 arm=0 checked=506 decodes=506 held=0 alloc=37623600 cpu_ns=64471000 ns=50545453
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=2 arm=2 checked=506 decodes=506 held=0 alloc=37623816 cpu_ns=81385000 ns=66241947
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=2 arm=0 checked=506 decodes=506 held=0 alloc=37625704 cpu_ns=80245000 ns=63765634
+    zeros3_ma4856_test.go:93: MA4856 shape=mixed r=2 arm=1 checked=506 decodes=199 held=676540 alloc=32060784 cpu_ns=79238000 ns=63278049
+=== RUN   TestMA4856MixedAndLateCatalog/late
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=0 arm=0 checked=488 decodes=488 held=0 alloc=37548120 cpu_ns=60656000 ns=45817463
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=0 arm=1 checked=488 decodes=384 held=843140 alloc=35542496 cpu_ns=80979000 ns=62368691
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=0 arm=2 checked=488 decodes=488 held=0 alloc=37521608 cpu_ns=104621000 ns=83583564
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=1 arm=1 checked=488 decodes=384 held=843140 alloc=35544272 cpu_ns=75535000 ns=58451659
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=1 arm=2 checked=488 decodes=488 held=0 alloc=37519536 cpu_ns=78149000 ns=57279585
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=1 arm=0 checked=488 decodes=488 held=0 alloc=37521624 cpu_ns=104336000 ns=78959556
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=2 arm=2 checked=488 decodes=488 held=0 alloc=37522120 cpu_ns=71292000 ns=55184133
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=2 arm=0 checked=488 decodes=488 held=0 alloc=37522232 cpu_ns=72611000 ns=53122262
+    zeros3_ma4856_test.go:93: MA4856 shape=late r=2 arm=1 checked=488 decodes=384 held=843140 alloc=35544256 cpu_ns=70631000 ns=54169407
+=== RUN   TestMA4856MixedAndLateCatalog/spread
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=0 arm=0 checked=482 decodes=482 held=0 alloc=37615512 cpu_ns=108116000 ns=89618773
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=0 arm=1 checked=482 decodes=482 held=0 alloc=37589208 cpu_ns=82632000 ns=64510814
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=0 arm=2 checked=482 decodes=482 held=0 alloc=37587120 cpu_ns=72805000 ns=54531669
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=1 arm=1 checked=482 decodes=482 held=0 alloc=37589208 cpu_ns=55771000 ns=42715756
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=1 arm=2 checked=482 decodes=482 held=0 alloc=37589704 cpu_ns=61686000 ns=47396200
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=1 arm=0 checked=482 decodes=482 held=0 alloc=37589320 cpu_ns=59992000 ns=46486878
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=2 arm=2 checked=482 decodes=482 held=0 alloc=37590816 cpu_ns=62722000 ns=51426753
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=2 arm=0 checked=482 decodes=482 held=0 alloc=37587808 cpu_ns=516408000 ns=370117755
+    zeros3_ma4856_test.go:93: MA4856 shape=spread r=2 arm=1 checked=482 decodes=482 held=0 alloc=37589232 cpu_ns=98777000 ns=82180862
+--- PASS: TestMA4856MixedAndLateCatalog (2.21s)
+    --- PASS: TestMA4856MixedAndLateCatalog/mixed (0.66s)
+    --- PASS: TestMA4856MixedAndLateCatalog/late (0.63s)
+    --- PASS: TestMA4856MixedAndLateCatalog/spread (0.92s)
+PASS
