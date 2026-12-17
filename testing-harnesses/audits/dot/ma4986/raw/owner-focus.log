@@ -1,0 +1,60 @@
+=== RUN   TestMA4986Exact
+    clean_test.go:137: MA4986 exact layouts=120 both alternatives; probe counts and order exact
+--- PASS: TestMA4986Exact (0.09s)
+=== RUN   TestMA4986Paired
+    clean_test.go:157: MA4986 n=8 real=false round=0 arm=0 ns=2858 bytes=5736 allocs=12
+    clean_test.go:157: MA4986 n=8 real=false round=0 arm=1 ns=1546 bytes=3384 allocs=12
+    clean_test.go:157: MA4986 n=8 real=false round=0 arm=2 ns=1598 bytes=3384 allocs=12
+    clean_test.go:157: MA4986 n=8 real=false round=1 arm=1 ns=7666 bytes=3384 allocs=12
+    clean_test.go:157: MA4986 n=8 real=false round=1 arm=2 ns=1838 bytes=3384 allocs=12
+    clean_test.go:157: MA4986 n=8 real=false round=1 arm=0 ns=3940 bytes=5736 allocs=12
+    clean_test.go:157: MA4986 n=8 real=false round=2 arm=2 ns=2601 bytes=3384 allocs=12
+    clean_test.go:157: MA4986 n=8 real=false round=2 arm=0 ns=4579 bytes=5736 allocs=12
+    clean_test.go:157: MA4986 n=8 real=false round=2 arm=1 ns=1892 bytes=3384 allocs=12
+    clean_test.go:157: MA4986 n=64 real=false round=0 arm=0 ns=48328 bytes=32144 allocs=18
+    clean_test.go:157: MA4986 n=64 real=false round=0 arm=1 ns=16867 bytes=7352 allocs=15
+    clean_test.go:157: MA4986 n=64 real=false round=0 arm=2 ns=16662 bytes=7352 allocs=15
+    clean_test.go:157: MA4986 n=64 real=false round=1 arm=1 ns=17515 bytes=7352 allocs=15
+    clean_test.go:157: MA4986 n=64 real=false round=1 arm=2 ns=16833 bytes=7352 allocs=15
+    clean_test.go:157: MA4986 n=64 real=false round=1 arm=0 ns=47916 bytes=32144 allocs=18
+    clean_test.go:157: MA4986 n=64 real=false round=2 arm=2 ns=17293 bytes=7352 allocs=15
+    clean_test.go:157: MA4986 n=64 real=false round=2 arm=0 ns=56858 bytes=32144 allocs=18
+    clean_test.go:157: MA4986 n=64 real=false round=2 arm=1 ns=17649 bytes=7352 allocs=15
+    clean_test.go:157: MA4986 n=1024 real=false round=0 arm=0 ns=1703924 bytes=690874 allocs=25
+    clean_test.go:157: MA4986 n=1024 real=false round=0 arm=1 ns=1459140 bytes=122296 allocs=20
+    clean_test.go:157: MA4986 n=1024 real=false round=0 arm=2 ns=481613 bytes=122296 allocs=20
+    clean_test.go:157: MA4986 n=1024 real=false round=1 arm=1 ns=814681 bytes=122296 allocs=20
+    clean_test.go:157: MA4986 n=1024 real=false round=1 arm=2 ns=550120 bytes=122296 allocs=20
+    clean_test.go:157: MA4986 n=1024 real=false round=1 arm=0 ns=1582715 bytes=690872 allocs=25
+    clean_test.go:157: MA4986 n=1024 real=false round=2 arm=2 ns=770426 bytes=122297 allocs=20
+    clean_test.go:157: MA4986 n=1024 real=false round=2 arm=0 ns=1407723 bytes=690872 allocs=25
+    clean_test.go:157: MA4986 n=1024 real=false round=2 arm=1 ns=721497 bytes=122296 allocs=20
+    clean_test.go:157: MA4986 n=8192 real=false round=0 arm=0 ns=19927024 bytes=7695592 allocs=60
+    clean_test.go:157: MA4986 n=8192 real=false round=0 arm=1 ns=6657568 bytes=1105336 allocs=26
+    clean_test.go:157: MA4986 n=8192 real=false round=0 arm=2 ns=8188386 bytes=1105336 allocs=26
+    clean_test.go:157: MA4986 n=8192 real=false round=1 arm=1 ns=9261761 bytes=1105336 allocs=26
+    clean_test.go:157: MA4986 n=8192 real=false round=1 arm=2 ns=9172322 bytes=1105336 allocs=26
+    clean_test.go:157: MA4986 n=8192 real=false round=1 arm=0 ns=37631712 bytes=7695592 allocs=60
+    clean_test.go:157: MA4986 n=8192 real=false round=2 arm=2 ns=7467379 bytes=1105336 allocs=26
+    clean_test.go:157: MA4986 n=8192 real=false round=2 arm=0 ns=142776136 bytes=7695592 allocs=60
+    clean_test.go:157: MA4986 n=8192 real=false round=2 arm=1 ns=11667817 bytes=1105336 allocs=26
+    clean_test.go:157: MA4986 n=64 real=true round=0 arm=0 ns=125241 bytes=53104 allocs=156
+    clean_test.go:157: MA4986 n=64 real=true round=0 arm=1 ns=103520 bytes=28312 allocs=153
+    clean_test.go:157: MA4986 n=64 real=true round=0 arm=2 ns=106136 bytes=28312 allocs=153
+    clean_test.go:157: MA4986 n=64 real=true round=1 arm=1 ns=103337 bytes=28312 allocs=153
+    clean_test.go:157: MA4986 n=64 real=true round=1 arm=2 ns=91119 bytes=28312 allocs=153
+    clean_test.go:157: MA4986 n=64 real=true round=1 arm=0 ns=134534 bytes=53104 allocs=156
+    clean_test.go:157: MA4986 n=64 real=true round=2 arm=2 ns=85077 bytes=28312 allocs=153
+    clean_test.go:157: MA4986 n=64 real=true round=2 arm=0 ns=156430 bytes=53104 allocs=156
+    clean_test.go:157: MA4986 n=64 real=true round=2 arm=1 ns=104949 bytes=28312 allocs=153
+    clean_test.go:157: MA4986 n=1024 real=true round=0 arm=0 ns=2627965 bytes=1025616 allocs=2220
+    clean_test.go:157: MA4986 n=1024 real=true round=0 arm=1 ns=1632458 bytes=457032 allocs=2215
+    clean_test.go:157: MA4986 n=1024 real=true round=0 arm=2 ns=1732093 bytes=457032 allocs=2215
+    clean_test.go:157: MA4986 n=1024 real=true round=1 arm=1 ns=1572750 bytes=457032 allocs=2215
+    clean_test.go:157: MA4986 n=1024 real=true round=1 arm=2 ns=1815513 bytes=457032 allocs=2215
+    clean_test.go:157: MA4986 n=1024 real=true round=1 arm=0 ns=7123764 bytes=1025608 allocs=2220
+    clean_test.go:157: MA4986 n=1024 real=true round=2 arm=2 ns=1839065 bytes=457032 allocs=2215
+    clean_test.go:157: MA4986 n=1024 real=true round=2 arm=0 ns=3048360 bytes=1025608 allocs=2220
+    clean_test.go:157: MA4986 n=1024 real=true round=2 arm=1 ns=1584221 bytes=457032 allocs=2215
+--- PASS: TestMA4986Paired (7.65s)
+PASS
