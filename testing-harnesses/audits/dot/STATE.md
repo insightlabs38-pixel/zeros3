@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 maintenance and pack retirement
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T15:34:00+00:00; expires 2026-12-17T16:19:00+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T15:49:18+00:00; expires 2026-12-17T16:34:18+00:00.
 - Read-only source: `f6020da0439d4ae0cfb017bd66b943afba88cefd`, engine Git blob
   `9ad1f5781e42094dc7573beacee8df0a469fac7a`. Earlier immutable owner and
   qualification history: [previous checkpoint](https://github.com/insightlabs38-pixel/zeros3/blob/2d977b0932f042187b6401fe93798d56c09012e7/testing-harnesses/audits/dot/STATE.md)
@@ -52,3 +52,9 @@
 - Work remains active without a scheduled routine. Continue the serial
   native queue when available and the hosted connector/literature path
   during an interruption. Do not repeat accepted evidence.
+
+## Latest serial handoff
+- [MA5038](ma5038/README.md) ordered unlink and first-error/retry qualified independently. [MA5044](ma5044/PLAN.md) queues a fresh one-stamp five-edit interaction qualification; do not stack standalone stamps.
+- [MA5040](ma5040/README.md) real default online offload produced two actual arrival bundles. With a four-pack source cap, 2+2 stubs retired and neither original was collected; both native lanes passed and all eight signed survivors were exact per lane.
+- [LR1246](lr1246/README.md) checked 1,720,320 bounded cases and established why an append-only route cannot repair a saturated source-only split. No default change.
+- Native queue continues MA5042, MA5044 and [MA5046](ma5046/PLAN.md) under one worker and the original disk floor. No scheduled routine. Reuse checked existing phases when resuming.
