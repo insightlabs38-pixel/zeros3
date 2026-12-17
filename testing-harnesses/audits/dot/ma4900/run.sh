@@ -50,16 +50,18 @@ export MA4900_FS="$out/stores"
  tests='^Test(MA4900SkippedWindowAccounting|DF86ReplicationWindowsOverlap|DF86ReplicationWindowFailureFallsBack|ReplicateNamespace_WholeBucketAllChunksMissing|ReplicateNamespace_DestinationPrepopulatedCASReuse|BulkReplicate_FallsBackToV1WhenEitherEndLacksBulk|DF121RestoreDifferential|DF121RestoreSnapshotReads)$'
  original="$AUDIT_INPUT_KEY"
  for p in focus race;do
-  if (( $(df -m .|awk 'NR==2{print $4}') < 460 )); then
+  if (( $(df -m "$out/stores"|awk 'NR==2{print $4}') < 460 )); then
    python3 "$root/run-tools/cache-reclaim.py" "$d/cache" --min-free 730000000 --age-hours 0 >&2
+   (cd "$root"; . ./run-tools/native-build-room.sh; native_build_room 730)
   fi
   args=();if [[ "$p" == race ]];then args+=(-race '-ldflags=-s -w');fi
   phase="owner-$p"
   exe="$(select_test_output "$out/tmp/owner-$p.test" "$out/raw/$p-binary.log" "$p-binary")"
   export AUDIT_INPUT_KEY="$original"
   run_executable_phase "$p-binary" "$out/raw/$p-binary.log" "$exe" env GOGC=30 GOMEMLIMIT=1800MiB go test "${args[@]}" -c -o "$exe" .
-  if (( $(df -m .|awk 'NR==2{print $4}') < 390 )); then
+  if (( $(df -m "$out/stores"|awk 'NR==2{print $4}') < 390 )); then
    python3 "$root/run-tools/cache-reclaim.py" "$d/cache" --min-free 620000000 --age-hours 0 >&2
+   (cd "$root"; . ./run-tools/native-build-room.sh; native_build_room 620)
   fi
   export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe")"
   run_phase "$phase" "$out/raw/$phase.log" env TMPDIR="$out/stores" "$exe" -test.count=1 -test.v -test.run "$tests"
