@@ -82,3 +82,17 @@ original SHA before retiring each uncompressed copy. Existing
 phase logs and test coverage were preserved. Restore an updater
 from its checked local archive with `restore-checked-aux.sh`;
 do not assume those historical binaries are available on GitHub.
+
+### Stable inputs for newly staged resumable phases
+
+If a fresh launcher renames its scratch source, raw `sha256sum`
+output includes the path as well as the digest and can invalidate
+an unchanged lane. The CLI stage passed both build lanes on its
+first successful run, so this was a workflow inspection, not a
+claim that those tests had to be rerun. Future launchers can use
+`hash-phase-inputs.py` with canonical labels, actual pinned
+source/fixture bytes and explicit toolchain/flags/environment.
+Use stable relative argv after changing into the staging directory;
+run_phase still intentionally hashes actual command arguments. Don't
+relax owner, matching executable, log, or enabled-coverage checks.
+Do not switch the key of a stage that is already in progress.
