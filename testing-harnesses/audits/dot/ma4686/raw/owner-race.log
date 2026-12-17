@@ -1,0 +1,40 @@
+=== RUN   TestMA4686WholeOffloadCohort
+MA4686 hot=0 ignore=false round=0 arm=0 packs=12 groups=7 allocated=604480 ns=5912203
+MA4686 hot=0 ignore=false round=0 arm=1 packs=12 groups=7 allocated=612872 ns=6230734
+MA4686 hot=0 ignore=false round=0 arm=2 packs=12 groups=7 allocated=612712 ns=5782557
+MA4686 hot=0 ignore=false round=1 arm=1 packs=12 groups=7 allocated=620720 ns=5880575
+MA4686 hot=0 ignore=false round=1 arm=2 packs=12 groups=7 allocated=621856 ns=6221139
+MA4686 hot=0 ignore=false round=1 arm=0 packs=12 groups=7 allocated=612312 ns=6167929
+MA4686 hot=0 ignore=false round=2 arm=2 packs=12 groups=7 allocated=613272 ns=5398167
+MA4686 hot=0 ignore=false round=2 arm=0 packs=12 groups=7 allocated=613464 ns=6076270
+MA4686 hot=0 ignore=false round=2 arm=1 packs=12 groups=7 allocated=620544 ns=6203983
+MA4686 hot=0 ignore=true round=0 arm=0 packs=12 groups=3 allocated=608296 ns=6367370
+MA4686 hot=0 ignore=true round=0 arm=1 packs=12 groups=3 allocated=599696 ns=6014968
+MA4686 hot=0 ignore=true round=0 arm=2 packs=12 groups=3 allocated=607624 ns=5336264
+MA4686 hot=0 ignore=true round=1 arm=1 packs=12 groups=3 allocated=616112 ns=5815618
+MA4686 hot=0 ignore=true round=1 arm=2 packs=12 groups=3 allocated=617088 ns=5961157
+MA4686 hot=0 ignore=true round=1 arm=0 packs=12 groups=3 allocated=624712 ns=8740732
+MA4686 hot=0 ignore=true round=2 arm=2 packs=12 groups=3 allocated=607912 ns=5822748
+MA4686 hot=0 ignore=true round=2 arm=0 packs=12 groups=3 allocated=616128 ns=5753023
+MA4686 hot=0 ignore=true round=2 arm=1 packs=12 groups=3 allocated=607672 ns=5928648
+MA4686 hot=1024 ignore=false round=0 arm=0 packs=12 groups=7 allocated=8963200 ns=92250789
+MA4686 hot=1024 ignore=false round=0 arm=1 packs=12 groups=7 allocated=8689296 ns=83518871
+MA4686 hot=1024 ignore=false round=0 arm=2 packs=12 groups=7 allocated=8967088 ns=89593168
+MA4686 hot=1024 ignore=false round=1 arm=1 packs=12 groups=7 allocated=8750696 ns=81688799
+MA4686 hot=1024 ignore=false round=1 arm=2 packs=12 groups=7 allocated=8961624 ns=104344381
+MA4686 hot=1024 ignore=false round=1 arm=0 packs=12 groups=7 allocated=8981152 ns=90844722
+MA4686 hot=1024 ignore=false round=2 arm=2 packs=12 groups=7 allocated=8964872 ns=90901047
+MA4686 hot=1024 ignore=false round=2 arm=0 packs=12 groups=7 allocated=8965448 ns=89268333
+MA4686 hot=1024 ignore=false round=2 arm=1 packs=12 groups=7 allocated=8679848 ns=90406916
+MA4686 hot=1024 ignore=true round=0 arm=0 packs=12 groups=3 allocated=8968496 ns=88474970
+MA4686 hot=1024 ignore=true round=0 arm=1 packs=12 groups=3 allocated=8699504 ns=86726327
+MA4686 hot=1024 ignore=true round=0 arm=2 packs=12 groups=3 allocated=8967784 ns=86857274
+MA4686 hot=1024 ignore=true round=1 arm=1 packs=12 groups=3 allocated=8700080 ns=86635735
+MA4686 hot=1024 ignore=true round=1 arm=2 packs=12 groups=3 allocated=8965128 ns=333533360
+MA4686 hot=1024 ignore=true round=1 arm=0 packs=12 groups=3 allocated=8961992 ns=89055472
+MA4686 hot=1024 ignore=true round=2 arm=2 packs=12 groups=3 allocated=8975808 ns=89777197
+MA4686 hot=1024 ignore=true round=2 arm=0 packs=12 groups=3 allocated=8957304 ns=88847393
+MA4686 hot=1024 ignore=true round=2 arm=1 packs=12 groups=3 allocated=8683456 ns=82735038
+--- PASS: TestMA4686WholeOffloadCohort (4.49s)
+PASS
+ok  	zeros3	5.533s
