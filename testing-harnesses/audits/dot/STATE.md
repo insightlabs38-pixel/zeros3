@@ -266,3 +266,10 @@
   of completed hashed test binaries and exact rehydration. Queue
   capacity repair under native locks; unrelated source review
   continues. Work remains pinned and no outside branch changed.
+
+- Continued native validation after separate filesystem failures:
+  MA4772 race linker mapped output on full temporary storage;
+  MA4776 and MA4778 ran out of destination space at final copy.
+  No failed compile is marked a passed test. Verified older artifacts
+  were losslessly compacted or retained. Future affected launchers
+  reclaim capacity first and reduce race linker debug bytes only.

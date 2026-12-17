@@ -3,9 +3,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 test "$(git hash-object owner-df123124/upstream/zeros3.go)" = 9ad1f5781e42094dc7573beacee8df0a469fac7a
+wait_seconds=0
+if [[ "${1:-}" == --wait ]]; then
+    [[ "${2:-}" =~ ^[0-9]{1,4}$ ]] || { echo "invalid queue wait" >&2; exit 2; }
+    wait_seconds="$2"
+    shift 2
+fi
 (( $# > 0 ))
 exec 7>resume-df123124-queue.lock
-if ! flock -n 7; then echo "DF123/124 native queue already active" >&2; exit 75; fi
+if ! flock -w "$wait_seconds" 7; then
+    echo "DF123/124 native queue already active" >&2
+    exit 75
+fi
 failure=0
 for stage in "$@"; do
     case "$stage" in

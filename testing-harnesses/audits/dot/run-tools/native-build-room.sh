@@ -1,0 +1,17 @@
+# Call after the dedicated compiler cache reclaim, while both native locks are
+# held and before building. Only archive exact completed older test binaries.
+native_build_room() {
+    local target="${1:-760}" avail scratch stage
+    avail="$(df -m . | awk 'NR==2{print $4}')"
+    scratch="$(df -m /tmp | awk 'NR==2{print $4}')"
+    if (( avail >= target || avail < 60 || scratch < 120 )); then return 0; fi
+    for stage in ma4760 ma4764 ma4768 ma4774; do
+        [[ -f "$stage/run.exit" ]] && grep -qx 0 "$stage/run.exit" || continue
+        if ! python3 run-tools/pack-completed-test-binaries.py "$stage"; then
+            printf 'Capacity archive retained originals for %s\n' "$stage" >&2
+        fi
+        avail="$(df -m . | awk 'NR==2{print $4}')"
+        if (( avail >= target )); then break; fi
+    done
+    printf 'Native ext4 capacity before build: %s MiB\n' "$avail" >&2
+}

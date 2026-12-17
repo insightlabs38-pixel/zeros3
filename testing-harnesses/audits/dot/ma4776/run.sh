@@ -6,6 +6,8 @@ exec 9>native-stage-0329.lock; flock -w 7200 9
 pin="$root/owner-df123124/upstream"
 test "$(git hash-object "$pin/zeros3.go")" = 9ad1f5781e42094dc7573beacee8df0a469fac7a
 python3 run-tools/cache-reclaim.py "$d/cache" --min-free 1200000000 --age-hours .14 >&2
+. ./run-tools/native-build-room.sh
+native_build_room 760
 out="$root/ma4776"; mkdir -p "$out/raw" "$out/stores" "$out/tmp"
 findmnt -no FSTYPE -T "$out/stores" >"$out/raw/storage-fstype.txt"
 grep -qx ext4 "$out/raw/storage-fstype.txt"
@@ -28,7 +30,7 @@ gofmt -w zeros3.go zeros3_ma4776_test.go
 base="$(go version);$(sha256sum zeros3.go zeros3_ma4776_test.go "$root/owner-df123124/manifest.json");$(cat "$out/raw/storage-fstype.txt")"
 tests='^TestMA4776DeleteAllocationDecomposition$'
 for lane in focus race;do
-  flags=(); if [[ "$lane" == race ]]; then flags+=(-race); fi
+  flags=(); if [[ "$lane" == race ]]; then flags+=(-race '-ldflags=-s -w'); fi
   exe="$out/tmp/$lane.test"
   export AUDIT_INPUT_KEY="$base"
   run_executable_phase "$lane-binary" "$out/raw/$lane-binary.log" "$exe" go test "${flags[@]}" -c -o "$exe" .

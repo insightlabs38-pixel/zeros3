@@ -30,3 +30,14 @@ python3 run-tools/pack-completed-test-binaries.py --restore maNNNN
 Rehydration verifies the exact decompressed SHA-256. The helper was
 checked on a round trip and incorrect-hash rejection. It does not
 remove failed attempts, pinned source, or user data.
+
+For a bounded serial takeover use `--wait 1200` on the current-owner
+controller; the default still rejects an already-held queue. Capacity
+repair happens after compiler-cache reclamation and before large test
+builds. Focused race executables can omit unused linker debug symbols
+when the linker or final copy runs out of space. Race instrumentation,
+test selection and all recorded ordinary receipts are unchanged.
+This is not a change to the upstream qualification command.
+Completed older Linux builds packed separately can be rehydrated
+with `bash run-tools/restore-checked-cross-build.sh maNNNN arm64`
+or `amd64`; the old cross-build receipt proves the bytes.

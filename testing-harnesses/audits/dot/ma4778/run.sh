@@ -9,6 +9,8 @@ test "$(git hash-object "$base")" = 9ad1f5781e42094dc7573beacee8df0a469fac7a
 test ! -f ma4778/run.exit || exit 0
 python3 run-tools/inspect-checked-phases.py --owner owner-df123124 --require-run-pin --require owner-focus,owner-race ma4770 >/dev/null
 python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2000000000 --age-hours .12 >&2
+. ./run-tools/native-build-room.sh
+native_build_room 760
 . ./run-tools/run_phase.sh
 export GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GO111MODULE=off GOFLAGS="-p=1 -buildvcs=false"
 tooltmp="$(mktemp -d /tmp/zs-peer-replay-payload-digest.XXXXXX)"
@@ -37,7 +39,7 @@ export MA4778_FS="$out/stores"
  tests='^Test(MA4778|DF124|DF100RestoreCommitWitness)'
  original="$AUDIT_INPUT_KEY"
  for p in focus race;do
-  args=();if [[ "$p" == race ]];then args+=(-race);fi
+  args=();if [[ "$p" == race ]];then args+=(-race '-ldflags=-s -w');fi
   phase="owner-$p"
   exe="$out/tmp/owner-$p.test"
   export AUDIT_INPUT_KEY="$original"
