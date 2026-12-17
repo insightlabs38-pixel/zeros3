@@ -1,0 +1,132 @@
+{
+  "clustered16": {
+    "frontier": [
+      {
+        "extra": 0,
+        "final": 24576,
+        "initial": 24576,
+        "live": 16,
+        "logical_write": 0,
+        "loose": 65536,
+        "outputs": 1,
+        "peak": 24576,
+        "width": 0
+      },
+      {
+        "extra": 8192,
+        "final": 8192,
+        "initial": 24576,
+        "live": 16,
+        "logical_write": 6144,
+        "loose": 65536,
+        "outputs": 1,
+        "peak": 32768,
+        "width": 1
+      }
+    ],
+    "units": "regular-file blocks and exact logical output only"
+  },
+  "clustered256": {
+    "frontier": [
+      {
+        "extra": 0,
+        "final": 98304,
+        "initial": 98304,
+        "live": 256,
+        "logical_write": 0,
+        "loose": 1048576,
+        "outputs": 4,
+        "peak": 98304,
+        "width": 0
+      }
+    ],
+    "units": "regular-file blocks and exact logical output only"
+  },
+  "scattered16": {
+    "frontier": [
+      {
+        "extra": 0,
+        "final": 393216,
+        "initial": 393216,
+        "live": 16,
+        "logical_write": 0,
+        "loose": 65536,
+        "outputs": 16,
+        "peak": 393216,
+        "width": 0
+      },
+      {
+        "extra": 4096,
+        "final": 8192,
+        "initial": 393216,
+        "live": 16,
+        "logical_write": 6224,
+        "loose": 65536,
+        "outputs": 2,
+        "peak": 397312,
+        "width": 8
+      },
+      {
+        "extra": 8192,
+        "final": 8192,
+        "initial": 393216,
+        "live": 16,
+        "logical_write": 6144,
+        "loose": 65536,
+        "outputs": 1,
+        "peak": 401408,
+        "width": 16
+      }
+    ],
+    "units": "regular-file blocks and exact logical output only"
+  },
+  "scattered256": {
+    "frontier": [
+      {
+        "extra": 0,
+        "final": 393216,
+        "initial": 393216,
+        "live": 256,
+        "logical_write": 0,
+        "loose": 1048576,
+        "outputs": 16,
+        "peak": 393216,
+        "width": 0
+      },
+      {
+        "extra": 8192,
+        "final": 131072,
+        "initial": 393216,
+        "live": 256,
+        "logical_write": 98304,
+        "loose": 1048576,
+        "outputs": 16,
+        "peak": 401408,
+        "width": 1
+      },
+      {
+        "extra": 12288,
+        "final": 98304,
+        "initial": 393216,
+        "live": 256,
+        "logical_write": 97664,
+        "loose": 1048576,
+        "outputs": 8,
+        "peak": 405504,
+        "width": 2
+      },
+      {
+        "extra": 24576,
+        "final": 98304,
+        "initial": 393216,
+        "live": 256,
+        "logical_write": 97344,
+        "loose": 1048576,
+        "outputs": 4,
+        "peak": 417792,
+        "width": 4
+      }
+    ],
+    "units": "regular-file blocks and exact logical output only"
+  }
+}

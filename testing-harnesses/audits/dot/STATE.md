@@ -30,8 +30,8 @@
 - [MA4650](ma4650/PLAN.md) qualifies the plain-pack-only verifier
   with short-response retry. [MA4652](ma4652/PLAN.md) independently
   qualifies the genuine bundle ring and wraps its footer on signed input.
-- [MA4630](ma4630/PLAN.md): bounded batch replacement and real ext4
-  overlap. [MA4632](ma4632/PLAN.md): exact wide bundle membership.
+- [MA4632](ma4632/PLAN.md): exact wide bundle membership is the
+  active serial stage.
   [MA4634](ma4634/PLAN.md): signed bounded indexed manifest source.
 - [MA4636](ma4636/PLAN.md): typed one-marshal registry seal.
   [MA4638](ma4638/PLAN.md): full signed cap and actual requester exit.
@@ -46,9 +46,13 @@
 
 ## Verified follow-ups and retained controls
 
+- [MA4630](ma4630/README.md): 256 scattered ext4 survivors; four-source
+  batches cut scoped transient blocks 98,304→24,576 B at the same final
+  four packs and exact bytes. Clustered-full no-op stays best.
+
 - [MA4612](ma4612/README.md) bounded genuine bundle tail: one full
   signed GET, identical proof, 14.60→1.15 MB ordinary allocation.
-  MA4630 ext4 replacement scope is now the active native stage.
+  MA4630 ext4 replacement and current proof checks remain separate.
 
 - [MA4610](ma4610/README.md) handled six plain packs at equal full SHA and
   GET bytes; ordinary allocation 38.0→1.91 MB, with genuine bundle control.

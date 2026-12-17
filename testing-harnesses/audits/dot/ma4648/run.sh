@@ -30,10 +30,10 @@ for arm in stock scratch;do (
  cd "$dir";gofmt -w zeros3_ma4648_test.go
  export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go zeros3_ma4648_test.go);$(sha256sum "$root/owner-df119120/manifest.json")"
  phase="build-$arm"
- run_executable_phase "$phase" "$out/raw/$phase.log" "$out/bins/$arm" go test -c -o "$out/bins/$arm" .
+ run_executable_phase "$phase" "$out/raw/$phase.log" "$out/bins/$arm" go test -trimpath -c -o "$out/bins/$arm" .
 );done
 run=0
-for arm in stock scratch stock scratch stock scratch;do
+for arm in stock scratch scratch stock scratch stock stock scratch;do
  run=$((run+1))
  phase="$arm-$run-focus"
  execfile="$out/bins/$arm"

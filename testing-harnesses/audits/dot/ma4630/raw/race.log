@@ -1,0 +1,32 @@
+=== RUN   TestMA4630Ext4BoundedReplacement
+=== RUN   TestMA4630Ext4BoundedReplacement/scattered16
+    check_test.go:192: MA4630 shape=scattered16 width=1 live=16 loose=65536 initial=393216 peak=397312 extra=4096 final=65536 logical_write=7344 outputs=16
+    check_test.go:192: MA4630 shape=scattered16 width=2 live=16 loose=65536 initial=393216 peak=397312 extra=4096 final=32768 logical_write=6704 outputs=8
+    check_test.go:192: MA4630 shape=scattered16 width=4 live=16 loose=65536 initial=393216 peak=397312 extra=4096 final=16384 logical_write=6384 outputs=4
+    check_test.go:192: MA4630 shape=scattered16 width=8 live=16 loose=65536 initial=393216 peak=397312 extra=4096 final=8192 logical_write=6224 outputs=2
+    check_test.go:192: MA4630 shape=scattered16 width=16 live=16 loose=65536 initial=393216 peak=401408 extra=8192 final=8192 logical_write=6144 outputs=1
+=== RUN   TestMA4630Ext4BoundedReplacement/clustered16
+    check_test.go:192: MA4630 shape=clustered16 width=1 live=16 loose=65536 initial=24576 peak=32768 extra=8192 final=8192 logical_write=6144 outputs=1
+    check_test.go:192: MA4630 shape=clustered16 width=2 live=16 loose=65536 initial=24576 peak=32768 extra=8192 final=8192 logical_write=6144 outputs=1
+    check_test.go:192: MA4630 shape=clustered16 width=4 live=16 loose=65536 initial=24576 peak=32768 extra=8192 final=8192 logical_write=6144 outputs=1
+    check_test.go:192: MA4630 shape=clustered16 width=8 live=16 loose=65536 initial=24576 peak=32768 extra=8192 final=8192 logical_write=6144 outputs=1
+    check_test.go:192: MA4630 shape=clustered16 width=16 live=16 loose=65536 initial=24576 peak=32768 extra=8192 final=8192 logical_write=6144 outputs=1
+=== RUN   TestMA4630Ext4BoundedReplacement/scattered256
+    check_test.go:192: MA4630 shape=scattered256 width=1 live=256 loose=1048576 initial=393216 peak=401408 extra=8192 final=131072 logical_write=98304 outputs=16
+    check_test.go:192: MA4630 shape=scattered256 width=2 live=256 loose=1048576 initial=393216 peak=405504 extra=12288 final=98304 logical_write=97664 outputs=8
+    check_test.go:192: MA4630 shape=scattered256 width=4 live=256 loose=1048576 initial=393216 peak=417792 extra=24576 final=98304 logical_write=97344 outputs=4
+    check_test.go:192: MA4630 shape=scattered256 width=8 live=256 loose=1048576 initial=393216 peak=442368 extra=49152 final=98304 logical_write=97344 outputs=4
+    check_test.go:192: MA4630 shape=scattered256 width=16 live=256 loose=1048576 initial=393216 peak=491520 extra=98304 final=98304 logical_write=97344 outputs=4
+=== RUN   TestMA4630Ext4BoundedReplacement/clustered256
+    check_test.go:192: MA4630 shape=clustered256 width=1 live=256 loose=1048576 initial=98304 peak=122880 extra=24576 final=98304 logical_write=97344 outputs=4
+    check_test.go:192: MA4630 shape=clustered256 width=2 live=256 loose=1048576 initial=98304 peak=147456 extra=49152 final=98304 logical_write=97344 outputs=4
+    check_test.go:192: MA4630 shape=clustered256 width=4 live=256 loose=1048576 initial=98304 peak=196608 extra=98304 final=98304 logical_write=97344 outputs=4
+    check_test.go:192: MA4630 shape=clustered256 width=8 live=256 loose=1048576 initial=98304 peak=196608 extra=98304 final=98304 logical_write=97344 outputs=4
+    check_test.go:192: MA4630 shape=clustered256 width=16 live=256 loose=1048576 initial=98304 peak=196608 extra=98304 final=98304 logical_write=97344 outputs=4
+--- PASS: TestMA4630Ext4BoundedReplacement (1.84s)
+    --- PASS: TestMA4630Ext4BoundedReplacement/scattered16 (0.19s)
+    --- PASS: TestMA4630Ext4BoundedReplacement/clustered16 (0.02s)
+    --- PASS: TestMA4630Ext4BoundedReplacement/scattered256 (0.19s)
+    --- PASS: TestMA4630Ext4BoundedReplacement/clustered256 (0.11s)
+PASS
+ok  	command-line-arguments	2.866s
