@@ -1,0 +1,567 @@
+//go:build df124lab
+
+package main
+
+// DF124 lab: process-level lifecycle and client fault receipts. Copy into the root as zeros3_df124lab_test.go and
+// build with -tags df124lab. Every serve/sync run is the real binary named by DF124_BIN (a matching build of the
+// tree under test), driven over loopback; the lab only signs requests and keeps the oracle.
+//
+//   DF124_STORE=dir DF124_MANIFEST=fetch40-manifest|synth:K:V  -run TestDF124Build   store + oracle (dir/../oracle.json)
+//   DF124_BIN=bin DF124_STORE=dir DF124_ROUNDS=n               -run TestDF124Serve   ready/first GET/idle and busy
+//                                                                                    shutdown/SIGKILL/port busy
+//   DF124_BIN=bin DF124_FAULT=mode DF124_ROUNDS=n              -run TestDF124Sync    zeros3 sync through a fault proxy
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math/rand"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+const df124AK, df124SK, df124Region = "df124ak", "df124secretkey0123456789", "us-east-1"
+
+func df124Creds() Credentials { return Credentials{AccessKeyID: df124AK, SecretAccessKey: df124SK} }
+
+type df124Oracle struct {
+	Bucket string            `json:"bucket"`
+	Keys   map[string]string `json:"keys"` // key -> sha256 of the current body
+	Big    string            `json:"big"`  // a large object for streaming reads
+}
+
+func df124Must(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func df124Rows(t *testing.T, spec string) (keys []string, bodies func(i int) []byte) {
+	if s, ok := strings.CutPrefix(spec, "synth:"); ok {
+		f := strings.Split(s, ":")
+		k, _ := strconv.Atoi(f[0])
+		v, _ := strconv.Atoi(f[1])
+		r := rand.New(rand.NewSource(124))
+		for i := 0; i < k*v; i++ {
+			keys = append(keys, fmt.Sprintf("s/%05d.txt", r.Intn(k)))
+		}
+		return keys, func(i int) []byte {
+			rr := rand.New(rand.NewSource(int64(i)))
+			b := make([]byte, 0, 4096)
+			for len(b) < 1024+rr.Intn(6000) {
+				b = strconv.AppendInt(append(b, "word "...), int64(rr.Intn(1e5)), 10)
+			}
+			return b
+		}
+	}
+	data, err := os.ReadFile(spec)
+	df124Must(t, err)
+	var paths []string
+	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		c := strings.Split(line, "\t")
+		if len(c) < 6 || c[4] == "-1" || c[0] == "key" {
+			continue
+		}
+		keys = append(keys, c[0])
+		pth := c[5]
+		if !filepath.IsAbs(pth) {
+			pth = filepath.Join(filepath.Dir(spec), pth)
+		}
+		paths = append(paths, pth)
+	}
+	return keys, func(i int) []byte {
+		b, err := os.ReadFile(paths[i])
+		df124Must(t, err)
+		return b
+	}
+}
+
+func TestDF124Build(t *testing.T) {
+	dir := os.Getenv("DF124_STORE")
+	keys, body := df124Rows(t, os.Getenv("DF124_MANIFEST"))
+	s, err := openStoreWith(dir, true, true, true)
+	df124Must(t, err)
+	df124Must(t, s.CreateBucket("b"))
+	or := df124Oracle{Bucket: "b", Keys: map[string]string{}}
+	for i, k := range keys {
+		b := body(i)
+		_, err := s.PutObject("b", k, b, "application/octet-stream", nil)
+		df124Must(t, err)
+		sum := sha256.Sum256(b)
+		or.Keys[k] = hex.EncodeToString(sum[:])
+	}
+	big := make([]byte, 64<<20)
+	rand.New(rand.NewSource(7)).Read(big)
+	_, err = s.PutObject("b", "big.bin", big, "application/octet-stream", nil)
+	df124Must(t, err)
+	sum := sha256.Sum256(big)
+	or.Keys["big.bin"], or.Big = hex.EncodeToString(sum[:]), "big.bin"
+	df124Must(t, s.Close())
+	out, _ := json.Marshal(or)
+	df124Must(t, os.WriteFile(dir+".oracle.json", out, 0o644))
+	t.Logf("built %d puts, %d keys", len(keys), len(or.Keys))
+}
+
+// ---- signed client helpers ----
+
+func df124Req(method, base, path string, body []byte) *http.Request {
+	req, _ := http.NewRequest(method, base+path, bytes.NewReader(body))
+	if body == nil {
+		req.Body = nil
+	}
+	req.ContentLength = int64(len(body))
+	sum := sha256.Sum256(body)
+	signSigV4Request(req, df124Creds(), df124Region, hex.EncodeToString(sum[:]), time.Now())
+	return req
+}
+
+func df124Get(c *http.Client, base, key string) (string, error) {
+	resp, err := c.Do(df124Req(http.MethodGet, base, "/b/"+key, nil))
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, resp.Body); err != nil {
+		return "", err
+	}
+	if resp.StatusCode != 200 {
+		return "", fmt.Errorf("status %d", resp.StatusCode)
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+func df124FreePort(t *testing.T) string {
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	df124Must(t, err)
+	a := l.Addr().String()
+	l.Close()
+	return a
+}
+
+type df124Proc struct {
+	cmd     *exec.Cmd
+	start   time.Time
+	logLine chan time.Duration // when "listening on" appeared
+	done    chan struct{}
+	exitAt  time.Duration
+	code    int
+	log     bytes.Buffer
+	mu      sync.Mutex
+}
+
+func df124Serve(t *testing.T, bin, store, addr string, extra ...string) *df124Proc {
+	args := append([]string{"serve", "-store", store, "-addr", addr, "-access-key", df124AK, "-secret-key", df124SK, "-region", df124Region}, extra...)
+	p := &df124Proc{cmd: exec.Command(bin, args...), logLine: make(chan time.Duration, 1), done: make(chan struct{})}
+	stderr, _ := p.cmd.StderrPipe()
+	p.start = time.Now()
+	df124Must(t, p.cmd.Start())
+	go func() {
+		sc := bufio.NewScanner(stderr)
+		for sc.Scan() {
+			p.mu.Lock()
+			p.log.WriteString(sc.Text() + "\n")
+			p.mu.Unlock()
+			if strings.Contains(sc.Text(), "listening on") {
+				select {
+				case p.logLine <- time.Since(p.start):
+				default:
+				}
+			}
+		}
+	}()
+	go func() {
+		err := p.cmd.Wait()
+		p.exitAt = time.Since(p.start)
+		p.code = 0
+		if ee, ok := err.(*exec.ExitError); ok {
+			p.code = ee.ExitCode()
+			if ws, ok := ee.Sys().(syscall.WaitStatus); ok && ws.Signaled() {
+				p.code = -int(ws.Signal())
+			}
+		}
+		close(p.done)
+	}()
+	return p
+}
+
+// waitReady polls TCP connect, then a signed GET of key with its expected digest. It returns both times.
+func (p *df124Proc) waitReady(t *testing.T, addr, key, want string) (conn, first time.Duration) {
+	c := &http.Client{Transport: &http.Transport{}}
+	defer c.CloseIdleConnections()
+	for {
+		select {
+		case <-p.done:
+			t.Fatalf("serve exited early (%d): %s", p.code, p.log.String())
+		default:
+		}
+		if conn == 0 {
+			if nc, err := net.DialTimeout("tcp", addr, 50*time.Millisecond); err == nil {
+				nc.Close()
+				conn = time.Since(p.start)
+			} else {
+				time.Sleep(time.Millisecond)
+				continue
+			}
+		}
+		if got, err := df124Get(c, "http://"+addr, key); err == nil && got == want {
+			return conn, time.Since(p.start)
+		}
+		time.Sleep(time.Millisecond)
+	}
+}
+
+func (p *df124Proc) signal(sig syscall.Signal) time.Time {
+	t := time.Now()
+	p.cmd.Process.Signal(sig)
+	return t
+}
+
+func (p *df124Proc) wait(d time.Duration) bool {
+	select {
+	case <-p.done:
+		return true
+	case <-time.After(d):
+		return false
+	}
+}
+
+func df124LoadOracle(t *testing.T, store string) df124Oracle {
+	var or df124Oracle
+	data, err := os.ReadFile(store + ".oracle.json")
+	df124Must(t, err)
+	df124Must(t, json.Unmarshal(data, &or))
+	return or
+}
+
+func df124Sample(or df124Oracle) (string, string) {
+	ks := make([]string, 0, len(or.Keys))
+	for k := range or.Keys {
+		if k != or.Big {
+			ks = append(ks, k)
+		}
+	}
+	sort.Strings(ks)
+	k := ks[len(ks)/2]
+	return k, or.Keys[k]
+}
+
+// busyLoad runs writers PUTting fresh keys (acks recorded) and readers streaming the big object until stop.
+type df124Load struct {
+	mu     sync.Mutex
+	acked  map[string]string // key -> sha of acknowledged PUTs
+	tried  map[string]string // every key attempted
+	errs   atomic.Int64
+	reads  atomic.Int64
+	stop   atomic.Bool
+	wg     sync.WaitGroup
+}
+
+func df124Busy(base string, writers, readers int, big string) *df124Load {
+	l := &df124Load{acked: map[string]string{}, tried: map[string]string{}}
+	c := &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 64}}
+	for w := 0; w < writers; w++ {
+		l.wg.Add(1)
+		go func(w int) {
+			defer l.wg.Done()
+			r := rand.New(rand.NewSource(int64(w)))
+			for i := 0; !l.stop.Load(); i++ {
+				key := fmt.Sprintf("load/w%d/%06d", w, i)
+				b := make([]byte, 4096+r.Intn(256<<10))
+				r.Read(b)
+				sum := sha256.Sum256(b)
+				h := hex.EncodeToString(sum[:])
+				l.mu.Lock()
+				l.tried[key] = h
+				l.mu.Unlock()
+				resp, err := c.Do(df124Req(http.MethodPut, base, "/b/"+key, b))
+				if err != nil {
+					l.errs.Add(1)
+					return
+				}
+				io.Copy(io.Discard, resp.Body)
+				resp.Body.Close()
+				if resp.StatusCode == 200 {
+					l.mu.Lock()
+					l.acked[key] = h
+					l.mu.Unlock()
+				} else {
+					l.errs.Add(1)
+					return
+				}
+			}
+		}(w)
+	}
+	for rd := 0; rd < readers; rd++ {
+		l.wg.Add(1)
+		go func() {
+			defer l.wg.Done()
+			for !l.stop.Load() {
+				if _, err := df124Get(c, base, big); err != nil {
+					return
+				}
+				l.reads.Add(1)
+			}
+		}()
+	}
+	return l
+}
+
+// check reopens through a fresh serve and verifies every acked key exactly; a tried but unacked key must be
+// absent or exact.
+func df124Check(t *testing.T, bin, store string, l *df124Load) (ackOK, ackBad, unackPresent, unackBad int) {
+	addr := df124FreePort(t)
+	p := df124Serve(t, bin, store, addr)
+	or := df124LoadOracle(t, store)
+	k, want := df124Sample(or)
+	p.waitReady(t, addr, k, want)
+	c := &http.Client{}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for key, h := range l.tried {
+		got, err := df124Get(c, "http://"+addr, key)
+		switch acked := l.acked[key] != ""; {
+		case acked && err == nil && got == h:
+			ackOK++
+		case acked:
+			ackBad++
+		case err == nil && got == h:
+			unackPresent++
+		case err == nil:
+			unackBad++
+		}
+	}
+	p.signal(syscall.SIGTERM)
+	p.wait(60 * time.Second)
+	return
+}
+
+func TestDF124Serve(t *testing.T) {
+	bin, store := os.Getenv("DF124_BIN"), os.Getenv("DF124_STORE")
+	rounds, _ := strconv.Atoi(os.Getenv("DF124_ROUNDS"))
+	or := df124LoadOracle(t, store)
+	k, want := df124Sample(or)
+	extra := strings.Fields(os.Getenv("DF124_SERVE_ARGS"))
+	for r := 0; r < max(rounds, 1); r++ {
+		// 1. cold-ish start to first verified GET, idle SIGTERM.
+		addr := df124FreePort(t)
+		p := df124Serve(t, bin, store, addr, extra...)
+		conn, first := p.waitReady(t, addr, k, want)
+		var logAt time.Duration
+		select {
+		case logAt = <-p.logLine:
+		default:
+		}
+		sig := p.signal(syscall.SIGTERM)
+		p.wait(60 * time.Second)
+		t.Logf("RESULT round=%d phase=idle log_ms=%.1f connect_ms=%.1f firstget_ms=%.1f term_exit_ms=%.1f code=%d",
+			r, ms(logAt), ms(conn), ms(first), ms(time.Since(sig)), p.code)
+
+		// 2. port already bound by someone else.
+		hold, err := net.Listen("tcp", "127.0.0.1:0")
+		df124Must(t, err)
+		p = df124Serve(t, bin, store, hold.Addr().String(), extra...)
+		p.wait(120 * time.Second)
+		hold.Close()
+		t.Logf("RESULT round=%d phase=portbusy exit_ms=%.1f code=%d", r, ms(p.exitAt), p.code)
+
+		// 3. busy SIGTERM (writers + streaming readers), then oracle check.
+		addr = df124FreePort(t)
+		p = df124Serve(t, bin, store, addr, extra...)
+		p.waitReady(t, addr, k, want)
+		l := df124Busy("http://"+addr, 8, 4, or.Big)
+		time.Sleep(400 * time.Millisecond)
+		sig = p.signal(syscall.SIGTERM)
+		p.wait(90 * time.Second)
+		termMs := ms(time.Since(sig))
+		l.stop.Store(true)
+		l.wg.Wait()
+		a, b, c, d := df124Check(t, bin, store, l)
+		t.Logf("RESULT round=%d phase=busyterm exit_ms=%.1f code=%d reads=%d acked_ok=%d acked_bad=%d unacked_present=%d unacked_bad=%d",
+			r, termMs, p.code, l.reads.Load(), a, b, c, d)
+
+		// 4. busy SIGKILL, restart to first verified GET, oracle.
+		addr = df124FreePort(t)
+		p = df124Serve(t, bin, store, addr, extra...)
+		p.waitReady(t, addr, k, want)
+		l = df124Busy("http://"+addr, 8, 4, or.Big)
+		time.Sleep(400 * time.Millisecond)
+		p.signal(syscall.SIGKILL)
+		p.wait(30 * time.Second)
+		l.stop.Store(true)
+		l.wg.Wait()
+		addr = df124FreePort(t)
+		p = df124Serve(t, bin, store, addr, extra...)
+		_, first = p.waitReady(t, addr, k, want)
+		p.signal(syscall.SIGTERM)
+		p.wait(60 * time.Second)
+		a, b, c, d = df124Check(t, bin, store, l)
+		t.Logf("RESULT round=%d phase=kill restart_firstget_ms=%.1f acked_ok=%d acked_bad=%d unacked_present=%d unacked_bad=%d",
+			r, ms(first), a, b, c, d)
+	}
+}
+
+func ms(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
+
+// ---- fault proxy for client runs ----
+
+// df124Proxy is an HTTP/1.1 forwarding proxy with injected faults. Modes:
+//   reset:<pathsub>:<n>      the first n requests whose path contains pathsub are dropped (connection aborted)
+//   lost:<pathsub>:<n>       the first n such requests are forwarded, then the reply is dropped (lost reply)
+//   cut:<pathsub>:<n>        the first n such replies are cut after half the body
+//   idle:<ms>                proxy closes client keep-alive connections idle for ms (a short LB idle timeout)
+//   busy:<pathsub>:<n>       the first n such requests get 503 SlowDown without forwarding
+type df124Proxy struct {
+	up        string
+	mode      []string
+	hits      atomic.Int64
+	upBytes   atomic.Int64 // request body bytes forwarded upstream
+	reqs      atomic.Int64
+	srv       *http.Server
+	addr      string
+	tr        *http.Transport
+	seenPaths sync.Map
+}
+
+func df124NewProxy(t *testing.T, up, mode string) *df124Proxy {
+	p := &df124Proxy{up: up, mode: strings.Split(mode, ":"), tr: &http.Transport{MaxIdleConnsPerHost: 64}}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	df124Must(t, err)
+	p.addr = ln.Addr().String()
+	p.srv = &http.Server{Handler: p}
+	if p.mode[0] == "idle" {
+		n, _ := strconv.Atoi(p.mode[1])
+		p.srv.IdleTimeout = time.Duration(n) * time.Millisecond
+	}
+	go p.srv.Serve(ln)
+	return p
+}
+
+func (p *df124Proxy) match(r *http.Request) bool {
+	if len(p.mode) < 3 || !strings.Contains(r.URL.Path, p.mode[1]) {
+		return false
+	}
+	n, _ := strconv.ParseInt(p.mode[2], 10, 64)
+	return p.hits.Add(1) <= n
+}
+
+func (p *df124Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	p.reqs.Add(1)
+	body, _ := io.ReadAll(r.Body)
+	hit := p.match(r)
+	if hit && p.mode[0] == "reset" {
+		panic(http.ErrAbortHandler)
+	}
+	if hit && p.mode[0] == "busy" {
+		w.WriteHeader(http.StatusServiceUnavailable)
+		io.WriteString(w, "<Error><Code>SlowDown</Code></Error>")
+		return
+	}
+	p.upBytes.Add(int64(len(body)))
+	out, _ := http.NewRequest(r.Method, "http://"+p.up+r.URL.RequestURI(), bytes.NewReader(body))
+	out.Header = r.Header.Clone()
+	out.Host = r.Host
+	out.ContentLength = int64(len(body))
+	resp, err := p.tr.RoundTrip(out)
+	if err != nil {
+		panic(http.ErrAbortHandler)
+	}
+	defer resp.Body.Close()
+	rb, _ := io.ReadAll(resp.Body)
+	if hit && p.mode[0] == "lost" {
+		panic(http.ErrAbortHandler)
+	}
+	for k, v := range resp.Header {
+		w.Header()[k] = v
+	}
+	w.WriteHeader(resp.StatusCode)
+	if hit && p.mode[0] == "cut" {
+		w.Write(rb[:len(rb)/2])
+		http.NewResponseController(w).Flush()
+		panic(http.ErrAbortHandler)
+	}
+	w.Write(rb)
+}
+
+// TestDF124Sync runs `zeros3 sync` of local files into a server (through the proxy) and reports exit, transfer
+// and final state. DF124_SYNC_FILE: local file; the destination key is fresh per round unless DF124_SYNC_SAME=1
+// (then the destination already holds the same content: a pure-reuse rerun).
+func TestDF124Sync(t *testing.T) {
+	bin, store := os.Getenv("DF124_BIN"), os.Getenv("DF124_STORE")
+	file := os.Getenv("DF124_SYNC_FILE")
+	rounds, _ := strconv.Atoi(os.Getenv("DF124_ROUNDS"))
+	or := df124LoadOracle(t, store)
+	k, kw := df124Sample(or)
+	addr := df124FreePort(t)
+	srv := df124Serve(t, bin, store, addr)
+	srv.waitReady(t, addr, k, kw)
+	defer func() { srv.signal(syscall.SIGTERM); srv.wait(60 * time.Second) }()
+	for r := 0; r < max(rounds, 1); r++ {
+		key := fmt.Sprintf("sync/k%d-%d", time.Now().UnixNano(), r)
+		if os.Getenv("DF124_SYNC_SAME") == "1" {
+			key = "sync/same"
+		}
+		if mb, _ := strconv.Atoi(os.Getenv("DF124_SYNC_FRESH_MB")); mb > 0 {
+			b := make([]byte, mb<<20)
+			rand.New(rand.NewSource(time.Now().UnixNano())).Read(b)
+			df124Must(t, os.WriteFile(file, b, 0o644))
+		}
+		data, err := os.ReadFile(file)
+		df124Must(t, err)
+		sum := sha256.Sum256(data)
+		want := hex.EncodeToString(sum[:])
+		px := df124NewProxy(t, addr, os.Getenv("DF124_FAULT"))
+		args := []string{"sync", "-endpoint", "http://" + px.addr, "-access-key", df124AK, "-secret-key", df124SK, "-region", df124Region}
+		if w := os.Getenv("DF124_WORKERS"); w != "" {
+			args = append(args, "-workers", w)
+		}
+		cmd := exec.Command(bin, append(args, file, "s3://b/"+key)...)
+		var out bytes.Buffer
+		cmd.Stdout, cmd.Stderr = &out, &out
+		t0 := time.Now()
+		err = cmd.Run()
+		wall := time.Since(t0)
+		code := 0
+		if ee, ok := err.(*exec.ExitError); ok {
+			code = ee.ExitCode()
+		}
+		got, gerr := df124Get(&http.Client{}, "http://"+addr, key)
+		state := "absent"
+		if gerr == nil && got == want {
+			state = "exact"
+		} else if gerr == nil {
+			state = "WRONG"
+		}
+		fell := strings.Contains(out.String(), "falling back to a full PutObject")
+		t.Logf("RESULT fault=%s round=%d code=%d wall_ms=%.1f up_bytes=%d requests=%d fallback=%v state=%s msg=%q",
+			os.Getenv("DF124_FAULT"), r, code, ms(wall), px.upBytes.Load(), px.reqs.Load(), fell, state, lastLine(out.String()))
+		px.srv.Close()
+	}
+}
+
+func lastLine(s string) string {
+	s = strings.TrimSpace(s)
+	if i := strings.LastIndexByte(s, '\n'); i >= 0 {
+		s = s[i+1:]
+	}
+	if len(s) > 200 {
+		s = s[:200]
+	}
+	return s
+}
