@@ -13,7 +13,13 @@ temp="$(mktemp -d /tmp/zs-ma4682.XXXXXX)"
 trap 'rm -rf -- "$temp"' EXIT
 mkdir -p "$temp/src" "$temp/gotmp"
 export TMPDIR="$temp/gotmp" GOTMPDIR="$temp/gotmp"
-for f in "$pin"/*; do ln -s "$f" "$temp/src/${f##*/}"; done
+for f in "$pin"/*; do
+    case "${f##*/}" in
+        zeros3.go) cp -- "$f" "$temp/src/zeros3.go" ;;
+        *) ln -s -- "$f" "$temp/src/${f##*/}" ;;
+    esac
+done
+test "$(git hash-object "$temp/src/zeros3.go")" = 3b2c46962e26fab7be202164469df936a8bc9c11
 cp "$out/check.go" "$temp/src/zeros3_ma4682_test.go"
 python3 "$out/generate.py" "$pin/zeros3.go" "$temp/src/zeros3_ma4682_variant_test.go"
 gofmt -w "$temp"/src/zeros3_ma4682*go
