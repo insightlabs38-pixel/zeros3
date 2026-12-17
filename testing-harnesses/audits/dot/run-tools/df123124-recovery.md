@@ -203,3 +203,23 @@ gate kept the ext4 output at 180/413 MiB; resolved first-match mount
 reporting selected the checked alternate at 118/417 MiB using unchanged
 thresholds and same-device guard. The mocked duplicate-mount gate now
 covers that case. No test-store filesystem or engine admission changed.
+
+## 13:41 capacity recovery: independent historical archives
+
+MA2498 and MA2526 closed test outputs were preserved in two separately
+verified lossless archives. Three original files occupied 184,555,608 bytes;
+the checked archives occupy 88,489,770 bytes, reclaiming 96,065,838 bytes.
+The archives retain SHA-256, mode and length for every original. The first
+attempt to copy a combined archive lacked a safe ext4 margin and left all
+originals intact; the separate archive installs succeeded under the serial
+native locks. Verify or restore with the explicit history-ma2498 or
+history-ma2526 archive set. These are preservation receipts, not new tests.
+
+Keep frozen controller and stage launch snapshots on scratch; an older
+controller could fail copying its own launch script when ext4 was full.
+For fresh pressured compiler commands the optional receipt wrapper captures
+stdout/stderr on scratch, preserves the command status, and releases only
+rebuildable cache after completion before recording a diagnostic on ext4.
+It exposed a real mapping-output link failure rather than falsely marking
+that lane complete. New attempts can strip normal executable debug symbols;
+accepted phases, fixtures, and production disk guards remain unchanged.
