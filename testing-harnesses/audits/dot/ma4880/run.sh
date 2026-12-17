@@ -82,7 +82,18 @@ export MA4880_FS="$out/stores"
  done
  exe="$(select_test_output "$out/tmp/owner-focus.test" "$out/raw/focus-binary.log" focus-binary)"
  export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe");p7=$oldhash"
- run_phase authority-focus "$out/raw/authority-focus.log" env TMPDIR="$out/stores" ZEROS3_G1_RETIRE_ALL=1 "$exe" -test.count=1 -test.v -test.run '^Test(AuthorityClosureSyncReplication|AuthorityReplicationToNewAndOldDestinations|DF121RestoreDifferential)$'
+ run_phase retire-signed "$out/raw/retire-signed.log" env TMPDIR="$out/stores" ZEROS3_G1_RETIRE_ALL=1 "$exe" -test.count=1 -test.v -test.run '^Test(MA4880SignedLengthBoundary|MA4880BoundedWriterAndRefusal)$'
+ # Check the *same* three original test groups on the pristine owner.
+ # Compare candidate to stock on the entire original selection; preserve
+ # raw exits, and do not report a retire-all pass when the fixture fails.
+ stock="$tooltmp/retire-stock"
+ mkdir -p "$stock"
+ for f in "$pin"/*; do ln -s "$f" "$stock/${f##*/}";done
+ stockbin="$(select_test_output "$out/tmp/owner-retire-stock.test" "$out/raw/stock-retire-binary.log" stock-retire-binary)"
+ export AUDIT_INPUT_KEY="$(go version);$(sha256sum "$base" "$root/owner-df123124/manifest.json");no-candidate-tests"
+ (cd "$stock"; run_executable_phase stock-retire-binary "$out/raw/stock-retire-binary.log" "$stockbin" env GOGC=30 GOMEMLIMIT=1800MiB go test -c -o "$stockbin" .)
+ export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe" "$stockbin" "$out/check-retire-parity.py");p7=$oldhash"
+ run_phase authority-differential "$out/raw/authority-differential.log" env TMPDIR="$out/stores" python3 "$out/check-retire-parity.py" "$out/raw" "$stockbin" "$exe"
 
 )
 . "$root/run-tools/select-cross-output.sh"
