@@ -42,3 +42,8 @@ go-test selection. It cannot verify local artifacts, discover unpublished
 progress, reproduce a phase, or check all source blobs against the host.
 It was independently exercised on published MA4618 (five core receipt
 pairs); native resumption still checks and requires the real inputs.
+
+The allowed serial launcher first checks each selected run script's
+syntax and own completion-guard reference. MA4628 was corrected to
+check MA4628 instead of inheriting MA4604's early return. This lint
+is not a substitute for examining exact phase receipts.

@@ -4,7 +4,7 @@ cd "$(dirname "$0")/..";root="$PWD";d="$(dirname "$root")"
 exec 9>native-stage-0329.lock;flock -w 7200 9
 pin="$root/owner-df119120/upstream";base="$pin/zeros3.go"
 test "$(git hash-object "$base")" = dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a
-test ! -f ma4604/run.exit || exit 0
+test ! -f ma4628/run.exit || exit 0
 test "$(cat ma4564/run.exit)" = 0
 python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2200000000 --age-hours .33 >&2
 . ./run-tools/run_phase.sh
