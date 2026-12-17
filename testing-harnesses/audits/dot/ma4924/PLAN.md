@@ -1,0 +1,5 @@
+# MA4924: eliminate unused completion objects, not durability barriers
+
+The submitter listens only to its first mutation's done/lead signals, but current code allocates a done channel for every mutation even in one signed request. Compare original, one pair per submission, and a second arm that omits signals only when the submission immediately becomes leader of an empty queue. Keep the same baton, root-group cuts, panic poison, serial/ordinary order and exact waiter release point. No earlier acknowledgement, no delayed flush. Original callers construct fresh request structs, including ballast retry.
+
+Use real signed HTTP/2 visible DeleteObjects on 1/128/768 existing keys, byte-identical XML, actual namespace disappearance, observed channels and two rotating stock controls. Independently queue simultaneous 3- and 32-request submissions behind blocked serial work and verify every result before release. Clean follow-up, if selected: original max-delete, one-fsync, grouped cut, panic/poison, restart history and race/build checks. No timing or storage change inferred merely from channel counts.
