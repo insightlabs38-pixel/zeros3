@@ -1,0 +1,35 @@
+ho-A-0ms.txt
+  fork               pin    1001.2 [962.7..1101.4] ms  cand     62.5 [58.2..66.3] ms  cand/pin 0.062  A/A 1.02  req/key 4.00->0.01  dbytes +610414->+455614  same-state True
+  restore-s1         pin     530.5 [502.5..535.9] ms  cand     66.5 [61.5..71.2] ms  cand/pin 0.125  A/A 1.09  req/key 4.00->0.01  dbytes +660092->+495101  same-state True
+  restore-s1-rerun   pin     575.2 [524.1..601.3] ms  cand     71.0 [64.8..71.8] ms  cand/pin 0.123  A/A 1.02  req/key 4.00->0.01  dbytes +902694->+738397  same-state True
+  fork-via-snapshot  pin     553.4 [488.4..631.9] ms  cand     59.2 [56.2..63.9] ms  cand/pin 0.107  A/A 0.95  req/key 4.00->0.01  dbytes +620094->+465294  same-state True
+  fork-delete-prune  pin     133.3 [125.4..149.5] ms  cand    117.5 [116.0..136.5] ms  cand/pin 0.882  A/A 0.95  req/key -->-  dbytes +668976->+671396  same-state True
+  reopen             pin      19.0 [18.9..21.1] ms  cand     17.4 [17.2..19.0] ms  cand/pin 0.913  A/A 1.03  req/key -->-  dbytes +0->+0  same-state True
+ho-B-0ms.txt
+  fork               pin    1054.2 [987.1..1118.5] ms  cand     71.6 [70.9..72.8] ms  cand/pin 0.068  A/A 1.08  req/key 4.00->0.01  dbytes +631064->+471362  same-state True
+  restore-s1         pin     556.4 [510.9..557.4] ms  cand     65.1 [59.9..69.2] ms  cand/pin 0.117  A/A 0.96  req/key 4.00->0.01  dbytes +620094->+465294  same-state True
+  restore-s1-rerun   pin     563.9 [538.7..564.1] ms  cand     62.3 [61.6..75.1] ms  cand/pin 0.110  A/A 0.99  req/key 4.00->0.01  dbytes +847120->+693490  same-state True
+  fork-via-snapshot  pin     580.7 [579.0..582.5] ms  cand     62.8 [61.1..74.3] ms  cand/pin 0.108  A/A 0.94  req/key 4.00->0.01  dbytes +641048->+481346  same-state True
+  fork-delete-prune  pin     134.7 [111.6..158.9] ms  cand    152.0 [139.9..156.2] ms  cand/pin 1.129  A/A 1.07  req/key -->-  dbytes +693529->+691033  same-state True
+  reopen             pin      19.3 [17.6..19.6] ms  cand     19.6 [18.2..21.4] ms  cand/pin 1.013  A/A 1.00  req/key -->-  dbytes +0->+0  same-state True
+ho-A-5ms.txt
+  fork               pin   27214.3 [27208.3..27321.2] ms  cand    132.8 [130.9..147.1] ms  cand/pin 0.005  A/A 1.00  req/key 4.00->0.01  dbytes +610414->+455614  same-state True
+  restore-s1         pin    7842.2 [7746.7..8124.6] ms  cand    147.5 [147.0..154.5] ms  cand/pin 0.019  A/A 1.01  req/key 4.00->0.01  dbytes +660092->+495101  same-state True
+  restore-s1-rerun   pin    7834.3 [7726.1..8281.2] ms  cand    148.6 [148.6..151.5] ms  cand/pin 0.019  A/A 1.00  req/key 4.00->0.01  dbytes +902740->+735817  same-state True
+  fork-via-snapshot  pin    7318.0 [7232.5..7629.1] ms  cand    131.2 [130.9..136.5] ms  cand/pin 0.018  A/A 1.00  req/key 4.00->0.01  dbytes +620094->+465294  same-state True
+  fork-delete-prune  pin     133.4 [132.6..146.1] ms  cand    127.9 [113.7..129.4] ms  cand/pin 0.959  A/A 0.93  req/key -->-  dbytes +671396->+671396  same-state True
+  reopen             pin      19.8 [19.7..20.1] ms  cand     18.1 [18.1..19.0] ms  cand/pin 0.918  A/A 0.95  req/key -->-  dbytes +0->+0  same-state True
+ho-B-5ms.txt
+  fork               pin   28146.9 [27985.1..28242.4] ms  cand    135.6 [134.4..135.7] ms  cand/pin 0.005  A/A 1.00  req/key 4.00->0.01  dbytes +631064->+471362  same-state True
+  restore-s1         pin    7310.7 [7231.3..7311.3] ms  cand    135.2 [132.4..135.9] ms  cand/pin 0.019  A/A 1.01  req/key 4.00->0.01  dbytes +620094->+465294  same-state True
+  restore-s1-rerun   pin    7275.5 [7251.1..7453.7] ms  cand    135.9 [134.0..144.1] ms  cand/pin 0.019  A/A 1.02  req/key 4.00->0.01  dbytes +847582->+691838  same-state True
+  fork-via-snapshot  pin    7688.0 [7486.3..7751.2] ms  cand    137.0 [136.7..141.9] ms  cand/pin 0.018  A/A 0.99  req/key 4.00->0.01  dbytes +641048->+481346  same-state True
+  fork-delete-prune  pin     153.9 [145.0..155.4] ms  cand    124.2 [122.7..160.3] ms  cand/pin 0.807  A/A 0.98  req/key -->-  dbytes +693529->+692587  same-state True
+  reopen             pin      19.2 [19.2..19.4] ms  cand     17.8 [17.2..17.9] ms  cand/pin 0.924  A/A 0.96  req/key -->-  dbytes +0->+0  same-state True
+ho-A-20ms.txt
+  fork               pin   50062.3 [50052.2..50065.8] ms  cand    178.9 [174.1..181.6] ms  cand/pin 0.004  A/A 1.01  req/key 4.00->0.01  dbytes +302518->+225763  same-state True
+  restore-s1         pin   12984.7 [12875.2..12987.3] ms  cand    218.3 [212.3..218.9] ms  cand/pin 0.017  A/A 1.00  req/key 4.00->0.01  dbytes +308612->+231857  same-state True
+  restore-s1-rerun   pin   12930.9 [12825.0..12993.3] ms  cand    216.5 [215.2..218.3] ms  cand/pin 0.017  A/A 1.00  req/key 4.00->0.01  dbytes +421436->+345011  same-state True
+  fork-via-snapshot  pin   13014.6 [12874.5..13023.4] ms  cand    216.6 [212.4..216.9] ms  cand/pin 0.017  A/A 1.00  req/key 4.00->0.01  dbytes +307318->+230563  same-state True
+  fork-delete-prune  pin      70.4 [68.8..73.0] ms  cand     81.5 [69.4..94.8] ms  cand/pin 1.157  A/A 0.87  req/key -->-  dbytes +334010->+333020  same-state True
+  reopen             pin      11.9 [11.7..14.0] ms  cand     10.1 [9.8..12.8] ms  cand/pin 0.846  A/A 0.89  req/key -->-  dbytes +0->+0  same-state True

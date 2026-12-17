@@ -498,8 +498,14 @@ func (c *df100CountRT) RoundTrip(r *http.Request) (*http.Response, error) {
 // and conflicting destination, the last with the snapshot deleted mid-run.
 func df100RestoreRun(t *testing.T, width int, paged, commitWitness bool) ([]df89RestoreRound, *df100CountRT) {
 	t.Helper()
+	return df100RestoreRunBatched(t, width, paged, commitWitness, 0) // the per-entry pipeline
+}
+
+// df100RestoreRunBatched is df100RestoreRun with DF121's namespace batches of the given width (0: none).
+func df100RestoreRunBatched(t *testing.T, width int, paged, commitWitness bool, batch int) ([]df89RestoreRound, *df100CountRT) {
+	t.Helper()
 	oldW, oldC, oldB := restoreLookahead, restoreCommitWitness, nsBatchWidth
-	restoreLookahead, restoreCommitWitness, nsBatchWidth = width, commitWitness, 0 // the per-entry pipeline (DF121 batches aside)
+	restoreLookahead, restoreCommitWitness, nsBatchWidth = width, commitWitness, batch
 	defer func() { restoreLookahead, restoreCommitWitness, nsBatchWidth = oldW, oldC, oldB }()
 	srv, _, cfg, closeFn := newSnapshotTestServer(t, "b", "d")
 	defer closeFn()

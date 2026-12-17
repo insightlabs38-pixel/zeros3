@@ -1,0 +1,197 @@
+//go:build f41lab
+
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"net/http"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+
+	"math/rand/v2"
+)
+
+// f41TreeAt reads every regular file under root (sorted walk), at most F41_MAXFILES.
+func f41TreeAt(t testing.TB, root string) []f41File {
+	old := os.Getenv("F41_TREE")
+	os.Setenv("F41_TREE", root)
+	defer os.Setenv("F41_TREE", old)
+	return f41Tree(t)
+}
+
+// f41StateDigest is an arm-independent digest of bucket's visible keys under prefix: key, ETag, size,
+// content type, metadata and the number of retained versions. Version IDs and times are left out.
+func f41StateDigest(t testing.TB, s *Store, bucket, prefix string) (string, int) {
+	var lines []string
+	after := ""
+	for {
+		page, err := s.ListObjectsV2(bucket, prefix, "", after, 1000)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range page.contents {
+			e, m, err := s.HeadObject(bucket, c.key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			vs, _, err := s.ListVersions(bucket, c.key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			lines = append(lines, fmt.Sprintf("%s %s %d %s %v %d", c.key, e.etag, e.size, e.contentType, m.Metadata, len(vs)))
+		}
+		if !page.truncated || len(page.contents) == 0 {
+			break
+		}
+		after = page.lastConsumedKey
+	}
+	sort.Strings(lines)
+	h := sha256.Sum256([]byte(strings.Join(lines, "\n")))
+	return hex.EncodeToString(h[:8]), len(lines)
+}
+
+// TestF41LabLifecycle is the scored lifecycle: load tree F41_TREE (version 1) under b/src, capture S1,
+// evolve it to F41_TREE2 (changed and new files rewritten, removed files deleted), capture S2, fork
+// b/src to f/, change 1% of the fork, capture the fork, restore S1 into r/old, restore S1 again over it
+// (a rerun), delete the fork and prune its history, and reopen. Each phase prints wall, CPU, requests and
+// store delta, and an arm-independent state digest of the buckets it wrote.
+func TestF41LabLifecycle(t *testing.T) {
+	f41Knobs(t)
+	rtt := time.Duration(f41Env("F41_RTT_MS", 0)) * time.Millisecond
+	srv, dir, cfg, closeFn := newSnapshotTestServer(t, "b", "f", "r")
+	defer closeFn()
+	mustOK(t, srv.store.enableSnapshotPages())
+	l := &f41Lab{t: t, dir: dir}
+	v1 := f41Tree(t)
+	var v2 []f41File
+	if root := os.Getenv("F41_TREE2"); root != "" {
+		v2 = f41TreeAt(t, root)
+	} else {
+		rng := rand.New(rand.NewPCG(2, 2))
+		for _, f := range v1 {
+			if rng.IntN(10) == 0 {
+				f.body = append([]byte("v2"), f.body...)
+			}
+			v2 = append(v2, f)
+		}
+	}
+	n := len(v1)
+	l.measure("load", func() string {
+		for _, f := range v1 {
+			_, err := srv.store.PutObject("b", "src/"+f.key, f.body, "application/octet-stream", map[string]string{"v": "1"})
+			mustOK(t, err)
+		}
+		return fmt.Sprintf("n=%d", n)
+	})
+	rt := &f41DelayRT{rtt: rtt, base: cfg.HTTPClient.Transport, reqs: map[string]int{}}
+	c := cfg
+	c.HTTPClient = &http.Client{Transport: rt}
+	src, fdst, rdst := c, c, c
+	src.Bucket, fdst.Bucket, rdst.Bucket = "b", "f", "r"
+	reqs := func(keys int) string {
+		tot, m := rt.take()
+		return fmt.Sprintf("reqs=%d reqs_per_key=%.2f paths=%v", tot, float64(tot)/float64(max(1, keys)), strings.ReplaceAll(fmt.Sprint(m), " ", ";"))
+	}
+	digest := func(bucket, prefix string) string {
+		d, k := f41StateDigest(t, srv.store, bucket, prefix)
+		return fmt.Sprintf("state=%s keys=%d", d, k)
+	}
+	s1, err := createSnapshotRemote(cfg, "b", "src")
+	mustOK(t, err)
+	keep := map[string]bool{}
+	changed := 0
+	l.measure("evolve", func() string {
+		old := map[string][]byte{}
+		for _, f := range v1 {
+			old[f.key] = f.body
+		}
+		for _, f := range v2 {
+			keep[f.key] = true
+			if b, ok := old[f.key]; ok && string(b) == string(f.body) {
+				continue
+			}
+			changed++
+			_, err := srv.store.PutObject("b", "src/"+f.key, f.body, "application/octet-stream", map[string]string{"v": "2"})
+			mustOK(t, err)
+		}
+		removed := 0
+		for _, f := range v1 {
+			if !keep[f.key] {
+				removed++
+				mustOK(t, srv.store.DeleteObject("b", "src/"+f.key))
+			}
+		}
+		return fmt.Sprintf("v2=%d changed_or_new=%d removed=%d", len(v2), changed, removed)
+	})
+	var s2 snapshotSummary
+	l.measure("snap-s2", func() string {
+		s, err := createSnapshotRemote(cfg, "b", "src")
+		mustOK(t, err)
+		s2 = s
+		return fmt.Sprintf("entries=%d", s.ObjectCount)
+	})
+	nf := len(v2)
+	rt.take()
+	l.measure("fork", func() string {
+		res, err := f41Fork(src, fdst, "src", "")
+		mustOK(t, err)
+		return fmt.Sprintf("n=%d rtt=%s forked=%d failed=%d %s %s", nf, rtt, res.Replicated, res.Failed, reqs(nf), digest("f", ""))
+	})
+	l.measure("mutate-fork", func() string {
+		rng := rand.New(rand.NewPCG(3, 3))
+		k := max(1, nf/100)
+		for i := 0; i < k; i++ {
+			f := v2[rng.IntN(nf)]
+			_, err := srv.store.PutObject("f", f.key, append([]byte("fork-edit"), f.body...), "application/octet-stream", nil)
+			mustOK(t, err)
+		}
+		return fmt.Sprintf("changed=%d", k)
+	})
+	l.measure("snap-fork", func() string {
+		s, err := createSnapshotRemote(cfg, "f", "")
+		mustOK(t, err)
+		return fmt.Sprintf("entries=%d", s.ObjectCount)
+	})
+	for round, label := range []string{"restore-s1", "restore-s1-rerun"} {
+		rt.take()
+		l.measure(label, func() string {
+			res, err := restoreNamespace(restoreNamespaceConfig{Snapshot: c, SnapshotID: s1.SnapshotID, Dest: rdst, DestPrefix: "old"})
+			mustOK(t, err)
+			return fmt.Sprintf("n=%d rtt=%s round=%d restored=%d failed=%d %s %s", n, rtt, round, res.Replicated, res.Failed, reqs(n), digest("r", "old/"))
+		})
+	}
+	// A point-in-time fork composed from what exists: restore S2 (the source as it was captured) into
+	// r/via. Same keys and content as the fork, with the snapshot's capture instant as its cut.
+	rt.take()
+	l.measure("fork-via-snapshot", func() string {
+		res, err := restoreNamespace(restoreNamespaceConfig{Snapshot: c, SnapshotID: s2.SnapshotID, Dest: rdst, DestPrefix: "via"})
+		mustOK(t, err)
+		return fmt.Sprintf("n=%d rtt=%s restored=%d failed=%d %s %s", nf, rtt, res.Replicated, res.Failed, reqs(nf), digest("r", "via/"))
+	})
+	l.measure("fork-delete-prune", func() string {
+		for _, f := range v2 {
+			mustOK(t, srv.store.DeleteObject("f", f.key))
+		}
+		zero := 0
+		res, err := srv.store.PlanHistoryPrune(historyPruneOptions{Bucket: "f", KeepLast: &zero})
+		mustOK(t, err)
+		mustOK(t, srv.store.ApplyHistoryPrune(&res))
+		return fmt.Sprintf("pruned=%d %s", len(res.Versions), digest("f", ""))
+	})
+	closeFn()
+	srv.store.Close()
+	l.measure("reopen", func() string {
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		defer s.Close()
+		d, k := f41StateDigest(t, s, "r", "old/")
+		return fmt.Sprintf("state=%s keys=%d", d, k)
+	})
+	_ = filepath.Join
+}
