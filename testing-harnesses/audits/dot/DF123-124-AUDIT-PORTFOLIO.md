@@ -50,3 +50,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
 - [MA4782 signed query results](ma4782/README.md): about five
   allocations saved per small LIST, no robust ordinary timing
   or recommendation to change auth or other handlers.
+- [MA4776 results](ma4776/README.md): four 1,000-key mixed signed
+  DeleteObjects calls 4.46→3.16 MB normally and 5.24→3.94 MB
+  under race. Actual-delete/history correctness also passed;
+  no live-journal performance claim.

@@ -294,3 +294,7 @@
   DeleteObject validation lanes before starting MA4786.
 - The consolidated DF123/124 controller queues MA4776/72/78/86
   behind the live lock. Completed milestones are skipped.
+- [MA4776](ma4776/README.md) is now complete under ordinary and
+  race, including the existing actual-delete/history/prune groups.
+  MA4786 dependency is satisfied. Keep the timed absent-key
+  controls separate from live-journal throughput.
