@@ -1,0 +1,22 @@
+=== RUN   TestMA4566SignedRepairManifest
+=== RUN   TestMA4566SignedRepairManifest/16/known=true
+    check_test.go:80: MA4566 declared=true rows=16 wire=719 iterations=12 alloc=200848 ms=3
+=== RUN   TestMA4566SignedRepairManifest/16/known=false
+    check_test.go:80: MA4566 declared=false rows=16 wire=719 iterations=12 alloc=195800 ms=2
+=== RUN   TestMA4566SignedRepairManifest/8192/known=true
+    check_test.go:80: MA4566 declared=true rows=8192 wire=295056 iterations=12 alloc=11865320 ms=14
+=== RUN   TestMA4566SignedRepairManifest/8192/known=false
+    check_test.go:80: MA4566 declared=false rows=8192 wire=295056 iterations=12 alloc=11860224 ms=12
+=== RUN   TestMA4566SignedRepairManifest/36864/known=true
+    check_test.go:80: MA4566 declared=true rows=36864 wire=1327249 iterations=12 alloc=53279920 ms=454
+=== RUN   TestMA4566SignedRepairManifest/36864/known=false
+    check_test.go:80: MA4566 declared=false rows=36864 wire=1327249 iterations=12 alloc=53291472 ms=53
+--- PASS: TestMA4566SignedRepairManifest (0.58s)
+    --- PASS: TestMA4566SignedRepairManifest/16/known=true (0.01s)
+    --- PASS: TestMA4566SignedRepairManifest/16/known=false (0.00s)
+    --- PASS: TestMA4566SignedRepairManifest/8192/known=true (0.02s)
+    --- PASS: TestMA4566SignedRepairManifest/8192/known=false (0.02s)
+    --- PASS: TestMA4566SignedRepairManifest/36864/known=true (0.47s)
+    --- PASS: TestMA4566SignedRepairManifest/36864/known=false (0.06s)
+PASS
+ok  	command-line-arguments	0.591s
