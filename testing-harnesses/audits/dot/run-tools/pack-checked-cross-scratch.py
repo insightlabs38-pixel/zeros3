@@ -10,7 +10,7 @@ import shutil
 import stat
 import tempfile
 
-CLOSED=("ma4996","ma5000","ma5002","ma5032")
+CLOSED=("ma4996","ma5000","ma5002","ma5032","ma5038")
 ARCH=("amd64","arm64")
 
 def digest(p,compressed=False):

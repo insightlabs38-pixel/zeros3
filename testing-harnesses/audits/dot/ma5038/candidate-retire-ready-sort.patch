@@ -1,0 +1,115 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117,36 +117,36 @@
+ //    43577    Pack reclamation and repacking (`zeros3 repack`)
+ //    45908    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+ //    46368    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50540    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    51052    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51565    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    52798    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61211    Delta sync client, credentials, and parallel transfer
+-//    65618    Bulk logical-chunk transport (v2)
+-//    66559    Recursive directory sync
+-//    67489    Remote replication (`zeros3 replicate`)
+-//    68859    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69834    Namespace (prefix/bucket) replication
+-//    72649    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72857    Snapshots and restore
+-//    75133    Structural diff and inspect (introspection)
+-//    77784    Portable snapshot bundles (`zeros3 bundle`)
+-//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125472    Verified decoded-window cache (B9)
+-//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129114    Windowed and estimated similarity deltas (extracted dcore)
+-//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145772    CLI dispatch, HTTP server/startup, and main
++//    50557    Optimization scheduling: dirty families, bounded slices (DF27)
++//    51069    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51582    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    52815    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    57242    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    60259    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    61228    Delta sync client, credentials, and parallel transfer
++//    65635    Bulk logical-chunk transport (v2)
++//    66576    Recursive directory sync
++//    67506    Remote replication (`zeros3 replicate`)
++//    68876    Peer-assisted corruption repair (`zeros3 repair`)
++//    69851    Namespace (prefix/bucket) replication
++//    72666    Copy-on-write namespace fork (`zeros3 fork`)
++//    72874    Snapshots and restore
++//    75150    Structural diff and inspect (introspection)
++//    77801    Portable snapshot bundles (`zeros3 bundle`)
++//    79623    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80503    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100072    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112463    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120363    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121449    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122805    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124037    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125489    Verified decoded-window cache (B9)
++//   127775    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129131    Windowed and estimated similarity deltas (extracted dcore)
++//   131390    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139517    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145789    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -46933,15 +46933,32 @@
+ // unlinkSwapped removes every retired pack file that left the locator. The
+ // caller holds the reader lease and has drained the operations that could
+ // still name them.
++// compareRetirePathKeys preserves the old concatenated key order.
++// Standard tiers are prefix-free; future tier names may not be.
++func compareRetirePathKeys(a, b [2]string) int {
++	if a[0] == b[0] {
++		return cmp.Compare(a[1], b[1])
++	}
++	if strings.HasPrefix(a[0], b[0]) || strings.HasPrefix(b[0], a[0]) {
++		return cmp.Compare(a[0]+a[1], b[0]+b[1])
++	}
++	return cmp.Compare(a[0], b[0])
++}
++
+ func (r *retireSet) unlinkSwapped(rep *MaintReport, fds *packFDCache) error {
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	dirs := map[string]bool{}
+-	for _, k := range slices.SortedFunc(maps.Keys(r.m), func(a, b [2]string) int { return cmp.Compare(a[0]+a[1], b[0]+b[1]) }) {
+-		e := r.m[k]
+-		if !e.swapped {
+-			continue
++	// Hold retire.mu across readiness, order and unlinks, as before.
++	var ready [][2]string
++	for k, e := range r.m {
++		if e.swapped {
++			ready = append(ready, k)
+ 		}
++	}
++	slices.SortFunc(ready, compareRetirePathKeys)
++	for _, k := range ready {
++		e := r.m[k]
+ 		fireTestHook(hookMaintBeforePackUnlink)
+ 		if err := fds.unlinked(func() error { return os.Remove(e.path) }, e.path); err != nil && !os.IsNotExist(err) {
+ 			return fmt.Errorf("removing pack %s: %w", k[1], err)
+@@ -118630,7 +118647,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
++const rgProducerSource = "692d98f4bc2d0b1f7a1dd389d57347c0c5e3d74ca1f702548461ee699caefe3a"
+ 
+ // END rgProducerSource
+ 

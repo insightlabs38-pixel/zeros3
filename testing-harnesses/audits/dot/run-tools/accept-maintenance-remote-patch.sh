@@ -90,6 +90,14 @@ case "$stage" in
     extra=
     normalbin=owner-focus.test
     ;;
+  ma5044)
+    label=maintenance-verified-portfolio
+    normal=10
+    race=10
+    retire=2
+    extra=
+    normalbin=owner-focus.test
+    ;;
   *) exit 2;;
 esac
 grep -qx 0 "$stage/run.exit"
