@@ -1,8 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"io"
 	"maps"
+	"net/http"
+	"net/http/httptest"
 	"slices"
 	"testing"
 	"time"
@@ -38,6 +42,7 @@ func TestMA5018TwoRealCohortsShadow(t *testing.T) {
 	if len(ids[0]) < 3 || len(ids[0]) != len(ids[1]) {
 		t.Fatalf("need two equal authentic cohorts: %v, %v", len(ids[0]), len(ids[1]))
 	}
+	remoteKeys := map[string]bool{}
 	for i := range ids {
 		of := DefaultRemoteOffloadOptions()
 		of.Apply, of.ignoreCohorts, of.IDs = true, true, ids[i]
@@ -48,6 +53,12 @@ func TestMA5018TwoRealCohortsShadow(t *testing.T) {
 			t.Fatalf("unexpected signed bundle arm %d: %+v", i, rep)
 		}
 		sizes[i] = rep.ObjectBytes
+	}
+	for _, k := range df38PayloadKeys(t, dir) {
+		remoteKeys[k] = true
+	}
+	if len(remoteKeys) != 2 {
+		t.Fatalf("expected two actual provider keys: %v", remoteKeys)
 	}
 	bodies := map[int32][]string{}
 	for _, key := range slices.Sorted(maps.Keys(want)) {
@@ -86,7 +97,7 @@ func TestMA5018TwoRealCohortsShadow(t *testing.T) {
 			geom[body.side.Key] = body.side.ObjectSize
 		}
 	}
-	if len(byObj) != 2 {
+	if len(byObj) != 2 || len(bodies) != len(ids[0])+len(ids[1]) {
 		t.Fatalf("only one remote object at apply boundary: %v", byObj)
 	}
 	base := b4Opts()
@@ -114,13 +125,19 @@ func TestMA5018TwoRealCohortsShadow(t *testing.T) {
 		for _, u := range ranked {
 			have[key[u.idx]]++
 		}
+		if len(ranked) != limit || rep.SpaceDeferred != 0 {
+			t.Fatalf("count-control was confounded by a different budget: %+v", rep)
+		}
 		stockRelease, whole := int64(0), int64(0)
 		for name, n := range byObj {
 			if have[name] == n {
 				stockRelease += geom[name]
 			}
 			if len(group[name]) == n && n <= limit {
-				whole = max(whole, geom[name])
+				var space MaintReport
+				if len(s.maintFitSpace(slices.Clone(group[name]), &space)) == n {
+					whole = max(whole, geom[name])
+				}
 			}
 		}
 		t.Logf("MA5018 limit=%d stock_members=%v stock_release_bound=%d complete_group_bound=%d source_sizes=%v", limit, have, stockRelease, whole, sizes)
@@ -133,7 +150,33 @@ func TestMA5018TwoRealCohortsShadow(t *testing.T) {
 	mustOK(t, e)
 	cr, e := s.remoteCollect(0, true)
 	mustOK(t, e)
-	t.Logf("MA5018 stock apply retired=%d writer_bytes=%d old_objects_deleted=%d provider_remaining=%d", mr.PacksRetired, mr.BytesWritten, len(cr.Deleted), len(df38PayloadKeys(t, dir)))
+	remaining := df38PayloadKeys(t, dir)
+	removed := 0
+	for key := range remoteKeys {
+		if !slices.Contains(remaining, key) {
+			removed++
+		}
+	}
+	if mr.PacksRetired != needs || removed > 1 {
+		t.Fatalf("unexpected actual collection: retired=%d removed=%d", mr.PacksRetired, removed)
+	}
+	t.Logf("MA5018 stock apply retired=%d writer_bytes=%d original_objects_deleted=%d reported_deleted=%d provider_remaining=%d", mr.PacksRetired, mr.BytesWritten, removed, len(cr.Deleted), len(remaining))
 	mustOK(t, s.Close())
-	df38Read(t, dir, want)
+	closeRemoteStore(dir)
+	s, e = OpenStore(dir)
+	mustOK(t, e)
+	defer s.Close()
+	server, signer := newTestServerAndSignerFor(t, s)
+	httpServer := httptest.NewServer(server)
+	defer httpServer.Close()
+	for _, k := range slices.Sorted(maps.Keys(want)) {
+		resp := doSignedRequest(t, httpServer.Client(), httpServer.URL, signer, http.MethodGet, "/b/"+k, nil, nil)
+		got, e := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		mustOK(t, e)
+		if resp.StatusCode != http.StatusOK || !bytes.Equal(got, want[k]) {
+			t.Fatalf("reopened signed body differs: %s", k)
+		}
+	}
+	t.Logf("MA5018 exact signed bodies=%d", len(want))
 }
