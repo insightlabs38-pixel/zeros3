@@ -1,0 +1,49 @@
+=== RUN   TestMA4980OwnerNamesRealOffloadPlan
+=== RUN   TestMA4980OwnerNamesRealOffloadPlan/many-hot
+2026/12/17 08:17:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 08:17:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=0 arm=0 labels=1025 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2922280 cpu_ns=41023000 ns=32539789
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=0 arm=1 labels=256 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2861040 cpu_ns=47671000 ns=33522050
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=0 arm=2 labels=256 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2865472 cpu_ns=46394000 ns=35917437
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=0 arm=3 labels=1025 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2924368 cpu_ns=42460000 ns=35431413
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=1 arm=1 labels=256 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2850720 cpu_ns=35522000 ns=28174970
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=1 arm=2 labels=256 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2847416 cpu_ns=35866000 ns=28269382
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=1 arm=3 labels=1025 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2925672 cpu_ns=76437000 ns=68483073
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=1 arm=0 labels=1025 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2929000 cpu_ns=37881000 ns=31484636
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=2 arm=2 labels=256 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2848720 cpu_ns=40287000 ns=32547540
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=2 arm=3 labels=1025 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2922904 cpu_ns=40628000 ns=32936311
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=2 arm=0 labels=1025 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2924464 cpu_ns=50077000 ns=41305708
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=2 arm=1 labels=256 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2852816 cpu_ns=40829000 ns=32779604
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=3 arm=3 labels=1025 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2929448 cpu_ns=43398000 ns=35833373
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=3 arm=0 labels=1025 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2922368 cpu_ns=41546000 ns=34522940
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=3 arm=1 labels=256 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2857696 cpu_ns=41933000 ns=35198345
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=3 arm=2 labels=256 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2850936 cpu_ns=35898000 ns=29773823
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=4 arm=0 labels=1025 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2927320 cpu_ns=48744000 ns=41409619
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=4 arm=1 labels=256 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2847144 cpu_ns=37721000 ns=30363232
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=4 arm=2 labels=256 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2857664 cpu_ns=33844000 ns=26630453
+    zeros3_ma4980_test.go:122: MA4980 shape=many-hot r=4 arm=3 labels=1025 probes=1025 cold=256 updates=256 packs=15 bundles=0 alloc=2926112 cpu_ns=36087000 ns=28721318
+=== RUN   TestMA4980OwnerNamesRealOffloadPlan/cold-multichunk
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=0 arm=0 labels=149 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=894432 cpu_ns=8002000 ns=7168000
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=0 arm=1 labels=20 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=881264 cpu_ns=12395000 ns=11083604
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=0 arm=2 labels=20 probes=518 cold=389 updates=36 packs=16 bundles=4 alloc=884792 cpu_ns=8654000 ns=7795307
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=0 arm=3 labels=149 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=886240 cpu_ns=10192000 ns=9001838
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=1 arm=1 labels=20 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=883216 cpu_ns=8359000 ns=7288872
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=1 arm=2 labels=20 probes=518 cold=389 updates=36 packs=16 bundles=4 alloc=885576 cpu_ns=9283000 ns=8153262
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=1 arm=3 labels=149 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=885768 cpu_ns=13950000 ns=12953027
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=1 arm=0 labels=149 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=896176 cpu_ns=9457000 ns=8137002
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=2 arm=2 labels=20 probes=518 cold=389 updates=36 packs=16 bundles=4 alloc=876128 cpu_ns=14041000 ns=12599503
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=2 arm=3 labels=149 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=888328 cpu_ns=9996000 ns=8676166
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=2 arm=0 labels=149 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=896384 cpu_ns=9107000 ns=7773353
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=2 arm=1 labels=20 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=886016 cpu_ns=9786000 ns=8578510
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=3 arm=3 labels=149 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=896880 cpu_ns=12517000 ns=10894724
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=3 arm=0 labels=149 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=887728 cpu_ns=9633000 ns=8407480
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=3 arm=1 labels=20 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=885968 cpu_ns=8504000 ns=7290965
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=3 arm=2 labels=20 probes=518 cold=389 updates=36 packs=16 bundles=4 alloc=883552 cpu_ns=9118000 ns=7841506
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=4 arm=0 labels=149 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=887448 cpu_ns=15415000 ns=15027969
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=4 arm=1 labels=20 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=883024 cpu_ns=314321000 ns=281223295
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=4 arm=2 labels=20 probes=518 cold=389 updates=36 packs=16 bundles=4 alloc=886416 cpu_ns=58998000 ns=49662292
+    zeros3_ma4980_test.go:122: MA4980 shape=cold-multichunk r=4 arm=3 labels=149 probes=518 cold=389 updates=389 packs=16 bundles=4 alloc=893120 cpu_ns=19121000 ns=15675047
+--- PASS: TestMA4980OwnerNamesRealOffloadPlan (5.80s)
+    --- PASS: TestMA4980OwnerNamesRealOffloadPlan/many-hot (2.34s)
+    --- PASS: TestMA4980OwnerNamesRealOffloadPlan/cold-multichunk (3.45s)
+PASS
