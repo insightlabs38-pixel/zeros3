@@ -1,0 +1,16 @@
+bin=base fault=none round=0 code=0 wall_ms=1732.1 up_bytes=105603743 requests=36 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=cand fault=none round=0 code=0 wall_ms=1843.5 up_bytes=105603743 requests=36 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=base fault=reset:/v1/info:1 round=0 code=0 wall_ms=24632.5 up_bytes=105287405 requests=34269 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=cand fault=reset:/v1/info:1 round=0 code=0 wall_ms=2147.1 up_bytes=105603743 requests=37 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=base fault=reset:/v2/chunks/upload:1 round=0 code=0 wall_ms=4097.5 up_bytes=106039426 requests=4597 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=cand fault=reset:/v2/chunks/upload:1 round=0 code=0 wall_ms=1812.5 up_bytes=105603743 requests=37 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=base fault=busy:/v2/chunks/upload:3 round=0 code=1 wall_ms=4930.6 up_bytes=105997900 requests=5034 files=6861 synced=6860 failed=1 exact=6860 absent=1 wrong=0 fallback=0
+bin=cand fault=busy:/v2/chunks/upload:3 round=0 code=0 wall_ms=1964.1 up_bytes=105603743 requests=39 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=base fault=lost:/v3/commit:1 round=0 code=0 wall_ms=2634.0 up_bytes=106058399 requests=2036 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=cand fault=lost:/v3/commit:1 round=0 code=0 wall_ms=3258.9 up_bytes=106058399 requests=2036 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=base fault=reset:/v3/commit:1 round=0 code=0 wall_ms=2956.9 up_bytes=105602720 requests=1036 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=cand fault=reset:/v3/commit:1 round=0 code=0 wall_ms=2758.9 up_bytes=105602720 requests=1036 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=base fault=reset:/v3/describe:1 round=0 code=0 wall_ms=5795.1 up_bytes=105921686 requests=5032 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=cand fault=reset:/v3/describe:1 round=0 code=0 wall_ms=1882.9 up_bytes=105603743 requests=37 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=base fault=idle:2 round=0 code=0 wall_ms=4584.8 up_bytes=105829226 requests=4649 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0
+bin=cand fault=idle:2 round=0 code=0 wall_ms=2178.0 up_bytes=105603743 requests=36 files=6861 synced=6861 failed=0 exact=6861 absent=0 wrong=0 fallback=0

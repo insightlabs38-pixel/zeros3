@@ -1,12 +1,9 @@
 # DF124 state
 
-- Status: ACTIVE (even contributor; DF123 integrates, qualifies and publishes).
-- Owner token: df124-0b38eeba80e0. Lease expires 2026-12-17T04:24:50Z (UTC), renewed by STATE commits.
-- Baseline: research/next fe1f3f017942d4dcfe8c014a63dd1c8ed72c7b94 (DF121_DF122_INTEGRATED, newer than the
-  planning snapshot 4b7e0994). DF122 READY and its pair COMPLETE: no recovery. DF123 claims the same pin.
-- Latest verified checkpoint: client replay-safe requests (also v3 describe/negotiate), no-answer discovery,
-  lost-commit reconcile (zeros3.go). Receipts in raw/: serve lifecycle A/B on dev (requests), synthetic and
-  held-out (flask) stores; single-file fault matrix (dev); directory-sync fault matrix, A/A and A/B (held-out).
-- Tests: zeros3_df124_test.go; focused -run set ok in normal and retire-all lanes (raw/tests/).
-- Remaining: rerun candidate lab rows on the fixed build, README with interface notes for DF123,
-  DF124_READY and lease release.
+- Status: DF124_READY (even contributor; DF123 integrates, qualifies and publishes). Lease released.
+- Owner token: df124-0b38eeba80e0 (released 2026-12-17T03:14:16Z).
+- Baseline: research/next fe1f3f017942d4dcfe8c014a63dd1c8ed72c7b94 (DF121_DF122_INTEGRATED).
+- Candidate: this DF124_READY commit on research/df124. Its code (zeros3.go, tests, docs) is identical to
+  08f36e234416397cead3e936171f96a3581b8d57, the tree the focused tests ran on (raw/tests/); later commits add
+  README, IDEAS and receipts only.
+- Not run: validate.sh final gates (DF123 qualifies the integrated tree once).
