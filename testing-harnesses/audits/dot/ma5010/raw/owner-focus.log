@@ -1,0 +1,41 @@
+=== RUN   TestMA5010RemoteCleaningRepeatedLimit
+=== RUN   TestMA5010RemoteCleaningRepeatedLimit/roomy
+2026/12/17 09:19:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:19:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5010_test.go:123: MA5010 arm=roomy epoch=1 retired=7 cumulative=7 source=7 stage=57900 old_present=false gets=8 get_bytes=180619
+    zeros3_ma5010_test.go:135: MA5010 final arm=roomy held=false bytes_carried=57900 gets=8 get_bytes=180619 retired=7 bodies=7
+=== RUN   TestMA5010RemoteCleaningRepeatedLimit/narrow
+2026/12/17 09:19:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:19:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow epoch=1 retired=1 cumulative=1 source=7 stage=8340 old_present=true gets=2 get_bytes=16780
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow epoch=2 retired=1 cumulative=2 source=7 stage=8340 old_present=true gets=2 get_bytes=33164
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow epoch=3 retired=1 cumulative=3 source=7 stage=8340 old_present=true gets=2 get_bytes=16780
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow epoch=4 retired=1 cumulative=4 source=7 stage=8340 old_present=true gets=2 get_bytes=33164
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow epoch=5 retired=1 cumulative=5 source=7 stage=8340 old_present=true gets=2 get_bytes=16780
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow epoch=6 retired=1 cumulative=6 source=7 stage=8340 old_present=true gets=2 get_bytes=33164
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow epoch=7 retired=1 cumulative=7 source=7 stage=8340 old_present=false gets=2 get_bytes=33164
+    zeros3_ma5010_test.go:135: MA5010 final arm=narrow held=false bytes_carried=58380 gets=14 get_bytes=182996 retired=7 bodies=7
+=== RUN   TestMA5010RemoteCleaningRepeatedLimit/narrow-reopen
+2026/12/17 09:19:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:19:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow-reopen epoch=1 retired=1 cumulative=1 source=7 stage=8340 old_present=true gets=2 get_bytes=16787
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow-reopen epoch=2 retired=1 cumulative=2 source=7 stage=8340 old_present=true gets=2 get_bytes=33171
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow-reopen epoch=3 retired=1 cumulative=3 source=7 stage=8340 old_present=true gets=2 get_bytes=16787
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow-reopen epoch=4 retired=1 cumulative=4 source=7 stage=8340 old_present=true gets=2 get_bytes=33171
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow-reopen epoch=5 retired=1 cumulative=5 source=7 stage=8340 old_present=true gets=2 get_bytes=16787
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow-reopen epoch=6 retired=1 cumulative=6 source=7 stage=8340 old_present=true gets=2 get_bytes=33171
+    zeros3_ma5010_test.go:123: MA5010 arm=narrow-reopen epoch=7 retired=1 cumulative=7 source=7 stage=8340 old_present=false gets=2 get_bytes=33171
+    zeros3_ma5010_test.go:135: MA5010 final arm=narrow-reopen held=false bytes_carried=58380 gets=14 get_bytes=183045 retired=7 bodies=7
+--- PASS: TestMA5010RemoteCleaningRepeatedLimit (0.20s)
+    --- PASS: TestMA5010RemoteCleaningRepeatedLimit/roomy (0.06s)
+    --- PASS: TestMA5010RemoteCleaningRepeatedLimit/narrow (0.07s)
+    --- PASS: TestMA5010RemoteCleaningRepeatedLimit/narrow-reopen (0.07s)
+=== RUN   TestMA5012ProtectedRemoteRewrite
+2026/12/17 09:19:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:19:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5010_test.go:173: MA5012 protected=false old_bytes=397784 carried=57900 new_objects=1 new_bytes=57900 kept_old=false
+2026/12/17 09:19:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:19:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5010_test.go:173: MA5012 protected=true old_bytes=397784 carried=57900 new_objects=1 new_bytes=57900 kept_old=true
+--- PASS: TestMA5012ProtectedRemoteRewrite (0.21s)
+PASS
