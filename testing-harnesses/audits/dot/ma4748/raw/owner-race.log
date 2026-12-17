@@ -1,0 +1,76 @@
+=== RUN   TestMA4748PricedReadSpans
+=== RUN   TestMA4748PricedReadSpans/live1/0/contiguous
+    zeros3_ma4748_test.go:174: MA4748 geometry=contiguous live=1 price=0 source_read=6160 gets=1 cost=6160
+=== RUN   TestMA4748PricedReadSpans/live1/0/spread
+    zeros3_ma4748_test.go:174: MA4748 geometry=spread live=1 price=0 source_read=6160 gets=1 cost=6160
+=== RUN   TestMA4748PricedReadSpans/live1/4096/contiguous
+    zeros3_ma4748_test.go:174: MA4748 geometry=contiguous live=1 price=4096 source_read=6160 gets=1 cost=10256
+=== RUN   TestMA4748PricedReadSpans/live1/4096/spread
+    zeros3_ma4748_test.go:174: MA4748 geometry=spread live=1 price=4096 source_read=6160 gets=1 cost=10256
+=== RUN   TestMA4748PricedReadSpans/live1/16384/contiguous
+    zeros3_ma4748_test.go:174: MA4748 geometry=contiguous live=1 price=16384 source_read=6160 gets=1 cost=22544
+=== RUN   TestMA4748PricedReadSpans/live1/16384/spread
+    zeros3_ma4748_test.go:174: MA4748 geometry=spread live=1 price=16384 source_read=6160 gets=1 cost=22544
+=== RUN   TestMA4748PricedReadSpans/live1/65536/contiguous
+    zeros3_ma4748_test.go:174: MA4748 geometry=contiguous live=1 price=65536 source_read=6160 gets=1 cost=71696
+=== RUN   TestMA4748PricedReadSpans/live1/65536/spread
+    zeros3_ma4748_test.go:174: MA4748 geometry=spread live=1 price=65536 source_read=6160 gets=1 cost=71696
+=== RUN   TestMA4748PricedReadSpans/live8/0/contiguous
+    zeros3_ma4748_test.go:174: MA4748 geometry=contiguous live=8 price=0 source_read=49280 gets=8 cost=49280
+=== RUN   TestMA4748PricedReadSpans/live8/0/spread
+    zeros3_ma4748_test.go:174: MA4748 geometry=spread live=8 price=0 source_read=49280 gets=8 cost=49280
+=== RUN   TestMA4748PricedReadSpans/live8/4096/contiguous
+    zeros3_ma4748_test.go:174: MA4748 geometry=contiguous live=8 price=4096 source_read=49280 gets=1 cost=53376
+=== RUN   TestMA4748PricedReadSpans/live8/4096/spread
+    zeros3_ma4748_test.go:174: MA4748 geometry=spread live=8 price=4096 source_read=49280 gets=8 cost=82048
+=== RUN   TestMA4748PricedReadSpans/live8/16384/contiguous
+    zeros3_ma4748_test.go:174: MA4748 geometry=contiguous live=8 price=16384 source_read=49280 gets=1 cost=65664
+=== RUN   TestMA4748PricedReadSpans/live8/16384/spread
+    zeros3_ma4748_test.go:174: MA4748 geometry=spread live=8 price=16384 source_read=49280 gets=8 cost=180352
+=== RUN   TestMA4748PricedReadSpans/live8/65536/contiguous
+    zeros3_ma4748_test.go:174: MA4748 geometry=contiguous live=8 price=65536 source_read=49280 gets=1 cost=114816
+=== RUN   TestMA4748PricedReadSpans/live8/65536/spread
+    zeros3_ma4748_test.go:174: MA4748 geometry=spread live=8 price=65536 source_read=160160 gets=2 cost=291232
+=== RUN   TestMA4748PricedReadSpans/live24/0/contiguous
+    zeros3_ma4748_test.go:174: MA4748 geometry=contiguous live=24 price=0 source_read=147840 gets=24 cost=147840
+=== RUN   TestMA4748PricedReadSpans/live24/0/spread
+    zeros3_ma4748_test.go:174: MA4748 geometry=spread live=24 price=0 source_read=147840 gets=24 cost=147840
+=== RUN   TestMA4748PricedReadSpans/live24/4096/contiguous
+    zeros3_ma4748_test.go:174: MA4748 geometry=contiguous live=24 price=4096 source_read=147840 gets=2 cost=156032
+=== RUN   TestMA4748PricedReadSpans/live24/4096/spread
+    zeros3_ma4748_test.go:174: MA4748 geometry=spread live=24 price=4096 source_read=147840 gets=8 cost=180608
+=== RUN   TestMA4748PricedReadSpans/live24/16384/contiguous
+    zeros3_ma4748_test.go:174: MA4748 geometry=contiguous live=24 price=16384 source_read=147840 gets=2 cost=180608
+=== RUN   TestMA4748PricedReadSpans/live24/16384/spread
+    zeros3_ma4748_test.go:174: MA4748 geometry=spread live=24 price=16384 source_read=184800 gets=2 cost=217568
+=== RUN   TestMA4748PricedReadSpans/live24/65536/contiguous
+    zeros3_ma4748_test.go:174: MA4748 geometry=contiguous live=24 price=65536 source_read=147840 gets=2 cost=278912
+=== RUN   TestMA4748PricedReadSpans/live24/65536/spread
+    zeros3_ma4748_test.go:174: MA4748 geometry=spread live=24 price=65536 source_read=184800 gets=2 cost=315872
+--- PASS: TestMA4748PricedReadSpans (4.31s)
+    --- PASS: TestMA4748PricedReadSpans/live1/0/contiguous (0.18s)
+    --- PASS: TestMA4748PricedReadSpans/live1/0/spread (0.15s)
+    --- PASS: TestMA4748PricedReadSpans/live1/4096/contiguous (0.15s)
+    --- PASS: TestMA4748PricedReadSpans/live1/4096/spread (0.16s)
+    --- PASS: TestMA4748PricedReadSpans/live1/16384/contiguous (0.15s)
+    --- PASS: TestMA4748PricedReadSpans/live1/16384/spread (0.13s)
+    --- PASS: TestMA4748PricedReadSpans/live1/65536/contiguous (0.14s)
+    --- PASS: TestMA4748PricedReadSpans/live1/65536/spread (0.14s)
+    --- PASS: TestMA4748PricedReadSpans/live8/0/contiguous (0.12s)
+    --- PASS: TestMA4748PricedReadSpans/live8/0/spread (0.13s)
+    --- PASS: TestMA4748PricedReadSpans/live8/4096/contiguous (0.55s)
+    --- PASS: TestMA4748PricedReadSpans/live8/4096/spread (0.16s)
+    --- PASS: TestMA4748PricedReadSpans/live8/16384/contiguous (0.15s)
+    --- PASS: TestMA4748PricedReadSpans/live8/16384/spread (0.17s)
+    --- PASS: TestMA4748PricedReadSpans/live8/65536/contiguous (0.16s)
+    --- PASS: TestMA4748PricedReadSpans/live8/65536/spread (0.15s)
+    --- PASS: TestMA4748PricedReadSpans/live24/0/contiguous (0.16s)
+    --- PASS: TestMA4748PricedReadSpans/live24/0/spread (0.16s)
+    --- PASS: TestMA4748PricedReadSpans/live24/4096/contiguous (0.18s)
+    --- PASS: TestMA4748PricedReadSpans/live24/4096/spread (0.15s)
+    --- PASS: TestMA4748PricedReadSpans/live24/16384/contiguous (0.14s)
+    --- PASS: TestMA4748PricedReadSpans/live24/16384/spread (0.14s)
+    --- PASS: TestMA4748PricedReadSpans/live24/65536/contiguous (0.42s)
+    --- PASS: TestMA4748PricedReadSpans/live24/65536/spread (0.16s)
+PASS
+ok  	command-line-arguments	5.337s
