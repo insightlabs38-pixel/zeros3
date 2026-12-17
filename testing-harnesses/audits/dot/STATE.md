@@ -15,6 +15,8 @@
 
 ## Current native queue
 
+- 15:06: [MA5000](ma5000/README.md) fully qualified: retained exact ordinary, missing race now passes all five intended groups including fail-closed provider checks, both retire-all and both Linux binaries plus exact inverse. [MA5028](ma5028/PLAN.md) native byte-budget clustered holdout is active. MA5030 one warmed CPU control, MA5032 real wide retirement, and MA5026 readiness-sort probe remain queued (MA5026 fixed a pre-generation flag error; no accepted tests replayed). Latest read-only research/next still f6020da0; only audit/dot moves.
+
 - 15:02 evidence: [MA5018](ma5018/README.md) genuine two-cohort stock split exact normal/race: cap four retired 2+2, wrote 33,120 reported bytes, released neither original. [MA5022](ma5022/README.md) signed one-kick fixture: stock schedules three further passes and creates four real temp packs; locality proof schedules none and creates zero, retaining identical physical IDs. [MA5020](ma5020/README.md) holds the CPU claim on noisy paired controls, no device-write metric claimed. [MA5024](ma5024/README.md) isolated 109.15→2.48 ms at 65,536/256, but tight controls regress. PAIR pending: [MA5030](ma5030/PLAN.md) one warmed CPU discriminator; [MA5032](ma5032/PLAN.md) wide native retire while an old locator is pinned; [MA5028](ma5028/PLAN.md) real byte-budget two-epoch holdout. MA5000 missing race executable now verified, running protected lifecycle before builds; normal evidence remains untouched.
 
 - **Qualified:** [MA5016](ma5016/README.md) exact single-stamp locality
@@ -33,8 +35,7 @@
   [MA5020](ma5020/PLAN.md) fixed-work signed process CPU/I/O reuses exact
   CLIs and durable completed pairs. [MA5022](ma5022/PLAN.md) probes
   automatic follow-ups without touching scheduling settings.
-- **Queued:** MA5000 missing focused race and both builds after ENOSPC,
-  with exact ordinary saved; [MA5024](ma5024/PLAN.md) swap ordinal scan
+- **Queued:** [MA5024](ma5024/PLAN.md) swap ordinal scan
   and [MA5026](ma5026/PLAN.md) ready-retire ordering run separately.
   Keep the real ext4 floor; verified old cross-build compression recovered
   276,259,629 scratch bytes and 150,114,768 distinct ext4 bytes.
