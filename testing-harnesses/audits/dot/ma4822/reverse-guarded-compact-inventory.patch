@@ -1,0 +1,221 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -131,22 +131,22 @@
+ //    69834    Namespace (prefix/bucket) replication
+ //    72649    Copy-on-write namespace fork (`zeros3 fork`)
+ //    72857    Snapshots and restore
+-//    75203    Structural diff and inspect (introspection)
+-//    77854    Portable snapshot bundles (`zeros3 bundle`)
+-//    79676    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80556    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100125    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112516    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120416    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121502    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122858    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124090    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125542    Verified decoded-window cache (B9)
+-//   127828    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129184    Windowed and estimated similarity deltas (extracted dcore)
+-//   131443    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139570    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145842    CLI dispatch, HTTP server/startup, and main
++//    75133    Structural diff and inspect (introspection)
++//    77784    Portable snapshot bundles (`zeros3 bundle`)
++//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125472    Verified decoded-window cache (B9)
++//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129114    Windowed and estimated similarity deltas (extracted dcore)
++//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145772    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -71554,7 +71554,7 @@
+ }
+ 
+ // restoreNamespaceBatches is forkNamespaceBatches for a snapshot restore into the snapshot's own store.
+-func restoreNamespaceBatches(cfg restoreNamespaceConfig, show restoreInventoryView, session *syncSession, snapSession string, result *nsReplicateResult) int {
++func restoreNamespaceBatches(cfg restoreNamespaceConfig, show snapshotShowResponse, session *syncSession, snapSession string, result *nsReplicateResult) int {
+ 	if nsBatchWidth <= 0 || !sameNamespaceStore(cfg.Snapshot, cfg.Dest) {
+ 		return 0
+ 	}
+@@ -71562,11 +71562,11 @@
+ 	if err != nil || dst.NamespaceBatch <= 0 {
+ 		return 0
+ 	}
+-	n := show.count()
++	n := len(show.Entries)
+ 	sources, dests, errs := make([]string, n), make([]string, n), make([]error, n)
+-	for i := range n {
+-		sources[i] = show.keyAt(i)
+-		dests[i], errs[i] = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, sources[i])
++	for i, e := range show.Entries {
++		sources[i] = e.Key
++		dests[i], errs[i] = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)
+ 		if errs[i] != nil {
+ 			dests[i] = ""
+ 		}
+@@ -74344,7 +74344,7 @@
+ 	return lr.Snapshots, nil
+ }
+ 
+-func snapshotShowBody(cfg syncClientConfig, id string, withEntries bool) ([]byte, error) {
++func showSnapshotRemote(cfg syncClientConfig, id string, withEntries bool) (snapshotShowResponse, error) {
+ 	q := url.Values{"id": {id}}
+ 	if withEntries {
+ 		q.Set("entries", "1")
+@@ -74353,18 +74353,10 @@
+ 	// maxSnapshotPayload bytes, so it gets a proportionally larger bound.
+ 	resp, body, err := cfg.signAndDoLimit(context.Background(), http.MethodGet, zeros3SnapshotShowPath+"?"+q.Encode(), nil, nil, 4*maxSnapshotPayload)
+ 	if err != nil {
+-		return nil, fmt.Errorf("snapshot show request failed: %w", err)
++		return snapshotShowResponse{}, fmt.Errorf("snapshot show request failed: %w", err)
+ 	}
+ 	if resp.StatusCode != http.StatusOK {
+-		return nil, fmt.Errorf("snapshot show failed: status %d: %s", resp.StatusCode, body)
+-	}
+-	return body, nil
+-}
+-
+-func showSnapshotRemote(cfg syncClientConfig, id string, withEntries bool) (snapshotShowResponse, error) {
+-	body, err := snapshotShowBody(cfg, id, withEntries)
+-	if err != nil {
+-		return snapshotShowResponse{}, err
++		return snapshotShowResponse{}, fmt.Errorf("snapshot show failed: status %d: %s", resp.StatusCode, body)
+ 	}
+ 	var s snapshotShowResponse
+ 	if err := json.Unmarshal(body, &s); err != nil {
+@@ -74373,68 +74365,6 @@
+ 	return s, nil
+ }
+ 
+-type restoreIgnoredString struct{}
+-
+-func (*restoreIgnoredString) UnmarshalJSON(b []byte) error {
+-	if len(b) > 0 && (b[0] == '"' || bytes.Equal(b, []byte("null"))) {
+-		return nil
+-	}
+-	return errors.New("snapshot inventory row has a non-string field")
+-}
+-
+-type restoreInventoryEntry struct {
+-	Key            string               `json:"key"`
+-	ManifestUUID   restoreIgnoredString `json:"manifest_uuid"`
+-	ManifestSHA256 restoreIgnoredString `json:"manifest_sha256"`
+-	Size           int64                `json:"size"`
+-	ETag           restoreIgnoredString `json:"etag"`
+-	ContentType    restoreIgnoredString `json:"content_type"`
+-}
+-type restoreKeyReply struct {
+-	snapshotSummary
+-	Entries []restoreInventoryEntry `json:"entries,omitempty"`
+-}
+-type restoreInventoryView struct {
+-	snapshotSummary
+-	keys []restoreInventoryEntry
+-	full []snapshotEntryV1
+-}
+-
+-func (i restoreInventoryView) count() int {
+-	if i.keys != nil {
+-		return len(i.keys)
+-	}
+-	return len(i.full)
+-}
+-func (i restoreInventoryView) keyAt(j int) string {
+-	if i.keys != nil {
+-		return i.keys[j].Key
+-	}
+-	return i.full[j].Key
+-}
+-
+-// Compact only wide restore inventory responses. Keep the existing
+-// buffered response reader and exact same bytes for the stock fallback.
+-const restoreCompactInventoryMin = 64 << 10
+-
+-func readRestoreInventory(cfg syncClientConfig, id string) (restoreInventoryView, error) {
+-	body, err := snapshotShowBody(cfg, id, true)
+-	if err != nil {
+-		return restoreInventoryView{}, err
+-	}
+-	if len(body) >= restoreCompactInventoryMin {
+-		var r restoreKeyReply
+-		if json.Unmarshal(body, &r) == nil {
+-			return restoreInventoryView{snapshotSummary: r.snapshotSummary, keys: r.Entries}, nil
+-		}
+-	}
+-	var legacy snapshotShowResponse
+-	if err := json.Unmarshal(body, &legacy); err != nil {
+-		return restoreInventoryView{}, fmt.Errorf("snapshot show response not understood: %w", err)
+-	}
+-	return restoreInventoryView{snapshotSummary: legacy.snapshotSummary, full: legacy.Entries}, nil
+-}
+-
+ func deleteSnapshotRemote(cfg syncClientConfig, id string) error {
+ 	q := url.Values{"id": {id}}
+ 	resp, body, err := cfg.signAndDo(context.Background(), http.MethodDelete, zeros3SnapshotDeletePath+"?"+q.Encode(), nil, nil)
+@@ -74991,15 +74921,15 @@
+ // the entry that k-1's completion admitted to the window, or else entry k's own describe, repeated.
+ // Outcomes are recorded per entry in snapshot order. No wire change: every request is the per-object one.
+ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
+-	show, err := readRestoreInventory(cfg.Snapshot, cfg.SnapshotID)
++	show, err := showSnapshotRemote(cfg.Snapshot, cfg.SnapshotID, true)
+ 	if err != nil {
+ 		return nsReplicateResult{}, fmt.Errorf("restore: %w", err)
+ 	}
+ 
+-	result := nsReplicateResult{Discovered: show.count()}
++	result := nsReplicateResult{Discovered: len(show.Entries)}
+ 	session := newSyncSession()
+ 	snapSession := ""
+-	if show.count() > 0 {
++	if len(show.Entries) > 0 {
+ 		snapSession = openSnapshotSession(cfg.Snapshot, cfg.SnapshotID)
+ 		defer closeSnapshotSession(cfg.Snapshot, snapSession)
+ 		// Discover both peers once, before concurrent preparations would each miss the session's cache; a
+@@ -75009,21 +74939,21 @@
+ 	}
+ 	// DF121: ordered namespace batches when the destination is the snapshot's own store; any rest (the
+ 	// store refused them before they ran) takes the per-entry pipeline.
+-	settled := restoreNamespaceBatches(cfg, show, session, snapSession, &result)
+-	n, width := show.count()-settled, max(1, restoreLookahead)
++	entries := show.Entries[restoreNamespaceBatches(cfg, show, session, snapSession, &result):]
++	n, width := len(entries), max(1, restoreLookahead)
+ 	steps := make([]*restoreStep, n)
+ 	launch := func(j, finished int) {
+-		key := show.keyAt(settled + j)
+-		st := &restoreStep{key: key, issued: finished, described: make(chan struct{}), ready: make(chan struct{})}
++		e := entries[j]
++		st := &restoreStep{key: e.Key, issued: finished, described: make(chan struct{}), ready: make(chan struct{})}
+ 		steps[j] = st
+-		st.dst, st.err = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, key)
++		st.dst, st.err = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)
+ 		if st.err != nil {
+ 			st.descErr = st.err
+ 			close(st.described)
+ 			close(st.ready)
+ 			return
+ 		}
+-		st.cfg = restoreObjectConfig{Snapshot: cfg.Snapshot, SnapshotID: cfg.SnapshotID, Key: key, Dest: cfg.Dest, session: session, snapshot: snapSession}
++		st.cfg = restoreObjectConfig{Snapshot: cfg.Snapshot, SnapshotID: cfg.SnapshotID, Key: e.Key, Dest: cfg.Dest, session: session, snapshot: snapSession}
+ 		st.cfg.Dest.Key = st.dst
+ 		go func() {
+ 			defer close(st.ready)
+@@ -118700,7 +118630,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "05a2158eed2b0e515d71600e64b6cd27c9b4467281cf2eb42907ad1bca7f0c7c"
++const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
+ 
+ // END rgProducerSource
+ 

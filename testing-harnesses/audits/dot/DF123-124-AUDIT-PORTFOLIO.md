@@ -125,3 +125,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   42 MB exact response without a whole encoder buffer;
   ordinary isolated total allocation ~35 KB versus 168–294 MB.
   Race allocated less, elapsed mixed. Actual HTTP/TLS follow-up.
+- [MA4822 clean wide-only inventory](ma4822/README.md): actual
+  512-entry signed native restore, small-stock route and invalid
+  last row match. Nine ordinary/race, three retire-all,
+  both Linux and exact inverse. Transport remains unchanged.
