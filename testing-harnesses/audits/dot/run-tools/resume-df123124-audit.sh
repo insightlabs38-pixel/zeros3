@@ -57,16 +57,22 @@ for stage in "$@"; do
     fi
     # Snapshot the launcher next to the original. Its relative root stays
     # the same, and later edits cannot alter the active Bash input inode.
-    snapshot="$(mktemp "$stage/.queue-launch.XXXXXX.sh")"
-    cp -- "$stage/run.sh" "$snapshot"
-    bash -n "$snapshot"
+    # A prior stage can leave zero ext4 blocks until cache reclaim. This
+    # snapshot is infrastructure only and can use checked scratch.
+    snapshot="$(mktemp /tmp/zeros3-df123124-stage.XXXXXX.sh)"
+    if ! cp -- "$stage/run.sh" "$snapshot" || ! bash -n "$snapshot"; then
+        rm -f -- "$snapshot"
+        failure=1
+        continue
+    fi
     if ! grep -Fq '9ad1f5781e42094dc7573beacee8df0a469fac7a' "$snapshot"; then
         rm -f -- "$snapshot"
         echo "$stage: snapshotted launcher lost the verified owner" >&2
         failure=1
         continue
     fi
-    if ! bash "$snapshot"; then
+    # Keep the original stage's $0 so its relative root is unchanged.
+    if ! bash -c 'snapshot="$1"; shift; source "$snapshot"' "$stage/run.sh" "$snapshot"; then
         echo "$stage: incomplete; retain successful phases and examine the failed attempt" >&2
         failure=1
     fi
