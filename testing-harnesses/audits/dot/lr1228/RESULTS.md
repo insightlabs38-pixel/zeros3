@@ -1,0 +1,7 @@
+# LR1228: late reuse turns a no-copy retry into a source-witness problem
+
+Grounded in the ordinary [late-reuse holdout](../ma4978/ORDINARY.md): dead at mark does not mean dead at unlink. A static no-write plan can retire a subset only if every late reference still has a verified, tier-compatible source outside that subset. Unknown/hash-unverified source slots do not count. With multiple late references this is a weighted coverage problem, not a rule based on tier or pack age alone.
+
+Replayed 3,072 synthetic 6/9/12-pack worlds. Compare a first-known-copy heuristic, a marginal cost/coverage heuristic with forced unique copies, and an exact subset oracle. Worlds lacking any compatible verified witness park. In the 12-pack overlapping panel, the greedy choice matches the oracle in 169/256 (first-copy 13/256), and preserves 1,307,107 of the 1,314,115 abstract bytes the optimum could reclaim across the panel. The mixed-verification panel correctly parks 39/256 worlds. One four-pack minimal case must keep 20 units by first-copy selection but only 15 when a shared source supplies both digests.
+
+This does not authorize physical retirement. Native admission must still hold the same writer/reader lease, source verification, pin and metadata checks at the correct epoch, handle duplicates and concurrent updates, and preserve bounded work. No source is actually dropped by this model. It records a follow-up if fresh-epoch dead work is important; no automatic retry or changed policy was selected.
