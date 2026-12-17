@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T07:39:50+00:00; expires 2026-12-17T08:24:50+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T08:03:31+00:00; expires 2026-12-17T08:48:31+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,18 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 08:03 continuation: [MA4848](ma4848/README.md) composed writer is
+  qualified with exact legacy/paged replies and both Linux builds.
+  [MA4852](ma4852/RESULT.md) preserved wide allocation gains and
+  skipped over-declared mismatches, but actual missing pages still
+  fail with the bounded reserve; [MA4858](ma4858/PLAN.md) clean normal
+  tests passed, race and cross gates pending. [MA4856](ma4856/RESULT.md)
+  confirmed mixed cold page reuse, not a late-sharing speedup, so
+  [MA4862](ma4862/PLAN.md) holds default until early admission evidence.
+  [MA4854](ma4854/RESULT.md) tested already-sized v1 replies, with
+  [MA4860](ma4860/PLAN.md) queued larger streamed descriptor. [MA4864](ma4864/PLAN.md)
+  records an independently guarded slice-reuse lead. No upstream change.
 
 - 07:40 continuation: [MA4846](ma4846/README.md) catalog scratch
   passed the complete standalone gate and exact inverse. The [MA4842
