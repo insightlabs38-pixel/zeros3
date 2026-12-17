@@ -1,0 +1,517 @@
+{
+  "total": {
+    "cases": 3456,
+    "joint": {
+      "wins": 122,
+      "ties": 3329,
+      "losses": 5,
+      "moreWorkNoRelease": 503
+    },
+    "tail": {
+      "wins": 118,
+      "ties": 3338,
+      "losses": 0,
+      "moreWorkNoRelease": 498
+    },
+    "group": {
+      "wins": 169,
+      "ties": 3287,
+      "losses": 0,
+      "moreWorkNoRelease": 0
+    },
+    "availableOracleGap": 1859,
+    "baselinePreservingOracleGap": 169
+  },
+  "example": {
+    "jointWins": {
+      "g": [
+        {
+          "id": 0,
+          "old": 240,
+          "pinned": true
+        },
+        {
+          "id": 1,
+          "old": 207,
+          "pinned": false
+        },
+        {
+          "id": 2,
+          "old": 293,
+          "pinned": false
+        }
+      ],
+      "items": [
+        {
+          "i": 0,
+          "g": 0,
+          "source": 3,
+          "stage": 3,
+          "dead": false,
+          "benefit": 11
+        },
+        {
+          "i": 1,
+          "g": 1,
+          "source": 5,
+          "stage": 1,
+          "dead": false,
+          "benefit": 15
+        },
+        {
+          "i": 2,
+          "g": 2,
+          "source": 10,
+          "stage": 4,
+          "dead": false,
+          "benefit": 19
+        },
+        {
+          "i": 3,
+          "g": 0,
+          "source": 15,
+          "stage": 9,
+          "dead": false,
+          "benefit": 16
+        },
+        {
+          "i": 4,
+          "g": 1,
+          "source": 8,
+          "stage": 3,
+          "dead": false,
+          "benefit": 8
+        },
+        {
+          "i": 5,
+          "g": 2,
+          "source": 10,
+          "stage": 6,
+          "dead": false,
+          "benefit": 16
+        }
+      ],
+      "mode": "bytes",
+      "cap": 21,
+      "space": 7,
+      "out": {
+        "stock": {
+          "masks": [
+            0,
+            1
+          ],
+          "packs": 2,
+          "source": 8,
+          "stage": 4,
+          "full": 0
+        },
+        "joint": {
+          "masks": [
+            0,
+            1,
+            4
+          ],
+          "packs": 3,
+          "source": 16,
+          "stage": 7,
+          "full": 207
+        },
+        "tail": {
+          "masks": [
+            0,
+            1,
+            4
+          ],
+          "packs": 3,
+          "source": 16,
+          "stage": 7,
+          "full": 207
+        },
+        "group": {
+          "masks": [
+            0,
+            1,
+            4
+          ],
+          "packs": 3,
+          "source": 16,
+          "stage": 7,
+          "full": 207
+        }
+      },
+      "oracle": 207,
+      "dominateOracle": 207
+    },
+    "tailWins": {
+      "g": [
+        {
+          "id": 0,
+          "old": 240,
+          "pinned": true
+        },
+        {
+          "id": 1,
+          "old": 207,
+          "pinned": false
+        },
+        {
+          "id": 2,
+          "old": 293,
+          "pinned": false
+        }
+      ],
+      "items": [
+        {
+          "i": 0,
+          "g": 0,
+          "source": 3,
+          "stage": 3,
+          "dead": false,
+          "benefit": 11
+        },
+        {
+          "i": 1,
+          "g": 1,
+          "source": 5,
+          "stage": 1,
+          "dead": false,
+          "benefit": 15
+        },
+        {
+          "i": 2,
+          "g": 2,
+          "source": 10,
+          "stage": 4,
+          "dead": false,
+          "benefit": 19
+        },
+        {
+          "i": 3,
+          "g": 0,
+          "source": 15,
+          "stage": 9,
+          "dead": false,
+          "benefit": 16
+        },
+        {
+          "i": 4,
+          "g": 1,
+          "source": 8,
+          "stage": 3,
+          "dead": false,
+          "benefit": 8
+        },
+        {
+          "i": 5,
+          "g": 2,
+          "source": 10,
+          "stage": 6,
+          "dead": false,
+          "benefit": 16
+        }
+      ],
+      "mode": "bytes",
+      "cap": 21,
+      "space": 7,
+      "out": {
+        "stock": {
+          "masks": [
+            0,
+            1
+          ],
+          "packs": 2,
+          "source": 8,
+          "stage": 4,
+          "full": 0
+        },
+        "joint": {
+          "masks": [
+            0,
+            1,
+            4
+          ],
+          "packs": 3,
+          "source": 16,
+          "stage": 7,
+          "full": 207
+        },
+        "tail": {
+          "masks": [
+            0,
+            1,
+            4
+          ],
+          "packs": 3,
+          "source": 16,
+          "stage": 7,
+          "full": 207
+        },
+        "group": {
+          "masks": [
+            0,
+            1,
+            4
+          ],
+          "packs": 3,
+          "source": 16,
+          "stage": 7,
+          "full": 207
+        }
+      },
+      "oracle": 207,
+      "dominateOracle": 207
+    },
+    "groupWins": {
+      "g": [
+        {
+          "id": 0,
+          "old": 240,
+          "pinned": true
+        },
+        {
+          "id": 1,
+          "old": 207,
+          "pinned": false
+        },
+        {
+          "id": 2,
+          "old": 293,
+          "pinned": false
+        }
+      ],
+      "items": [
+        {
+          "i": 0,
+          "g": 0,
+          "source": 3,
+          "stage": 3,
+          "dead": false,
+          "benefit": 11
+        },
+        {
+          "i": 1,
+          "g": 1,
+          "source": 5,
+          "stage": 1,
+          "dead": false,
+          "benefit": 15
+        },
+        {
+          "i": 2,
+          "g": 2,
+          "source": 10,
+          "stage": 4,
+          "dead": false,
+          "benefit": 19
+        },
+        {
+          "i": 3,
+          "g": 0,
+          "source": 15,
+          "stage": 9,
+          "dead": false,
+          "benefit": 16
+        },
+        {
+          "i": 4,
+          "g": 1,
+          "source": 8,
+          "stage": 3,
+          "dead": false,
+          "benefit": 8
+        },
+        {
+          "i": 5,
+          "g": 2,
+          "source": 10,
+          "stage": 6,
+          "dead": false,
+          "benefit": 16
+        }
+      ],
+      "mode": "bytes",
+      "cap": 21,
+      "space": 7,
+      "out": {
+        "stock": {
+          "masks": [
+            0,
+            1
+          ],
+          "packs": 2,
+          "source": 8,
+          "stage": 4,
+          "full": 0
+        },
+        "joint": {
+          "masks": [
+            0,
+            1,
+            4
+          ],
+          "packs": 3,
+          "source": 16,
+          "stage": 7,
+          "full": 207
+        },
+        "tail": {
+          "masks": [
+            0,
+            1,
+            4
+          ],
+          "packs": 3,
+          "source": 16,
+          "stage": 7,
+          "full": 207
+        },
+        "group": {
+          "masks": [
+            0,
+            1,
+            4
+          ],
+          "packs": 3,
+          "source": 16,
+          "stage": 7,
+          "full": 207
+        }
+      },
+      "oracle": 207,
+      "dominateOracle": 207
+    },
+    "jointLoses": {
+      "g": [
+        {
+          "id": 0,
+          "old": 83,
+          "pinned": false
+        },
+        {
+          "id": 1,
+          "old": 107,
+          "pinned": false
+        },
+        {
+          "id": 2,
+          "old": 151,
+          "pinned": false
+        }
+      ],
+      "items": [
+        {
+          "i": 0,
+          "g": 0,
+          "source": 17,
+          "stage": 3,
+          "dead": false,
+          "benefit": 8
+        },
+        {
+          "i": 1,
+          "g": 1,
+          "source": 12,
+          "stage": 10,
+          "dead": false,
+          "benefit": 3
+        },
+        {
+          "i": 2,
+          "g": 2,
+          "source": 3,
+          "stage": 2,
+          "dead": true,
+          "benefit": 14
+        },
+        {
+          "i": 3,
+          "g": 0,
+          "source": 15,
+          "stage": 3,
+          "dead": false,
+          "benefit": 9
+        },
+        {
+          "i": 4,
+          "g": 1,
+          "source": 4,
+          "stage": 5,
+          "dead": false,
+          "benefit": 2
+        },
+        {
+          "i": 5,
+          "g": 2,
+          "source": 13,
+          "stage": 1,
+          "dead": false,
+          "benefit": 7
+        },
+        {
+          "i": 6,
+          "g": 0,
+          "source": 8,
+          "stage": 10,
+          "dead": false,
+          "benefit": 11
+        },
+        {
+          "i": 7,
+          "g": 1,
+          "source": 15,
+          "stage": 8,
+          "dead": false,
+          "benefit": 8
+        }
+      ],
+      "mode": "bytes",
+      "cap": 21,
+      "space": 7,
+      "out": {
+        "stock": {
+          "masks": [
+            2,
+            5
+          ],
+          "packs": 2,
+          "source": 13,
+          "stage": 1,
+          "full": 151
+        },
+        "joint": {
+          "masks": [
+            2,
+            3
+          ],
+          "packs": 2,
+          "source": 15,
+          "stage": 3,
+          "full": 0
+        },
+        "tail": {
+          "masks": [
+            2,
+            4,
+            5
+          ],
+          "packs": 3,
+          "source": 17,
+          "stage": 6,
+          "full": 151
+        },
+        "group": {
+          "masks": [
+            2,
+            5
+          ],
+          "packs": 2,
+          "source": 13,
+          "stage": 1,
+          "full": 151
+        }
+      },
+      "oracle": 151,
+      "dominateOracle": 151
+    }
+  }
+}
