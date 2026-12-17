@@ -9952,9 +9952,17 @@ func (h *packHandles) close() {
 
 func (h *packHandles) open(st *packState, pack int32) (*packFile, error) {
 	if h.fds != nil {
-		for _, d := range h.held {
+		for i, d := range h.held {
 			if d.path == st.packs[pack].path {
-				return d.f, nil
+				if !d.dead.Load() {
+					return d.f, nil
+				}
+				// Evicted (its file was removed or replaced) since this
+				// holder got it: read through what the cache has now, as a
+				// fresh get would (DF123: LIST holds these across a page).
+				h.fds.put(d)
+				h.held = append(h.held[:i], h.held[i+1:]...)
+				break
 			}
 		}
 		d, err := h.fds.get(st.packs[pack].path)
@@ -12963,10 +12971,13 @@ type packFDCache struct {
 }
 
 type packFD struct {
-	path       string
-	f          *packFile
-	refs       int
-	dead       bool // out of the cache: the last reader closes it
+	path string
+	f    *packFile
+	refs int
+	// dead: out of the cache, so the last reader closes it. Written under
+	// mu; a holder may load it without mu to give a dropped descriptor back
+	// before its next read (packHandles.open).
+	dead       atomic.Bool
 	prev, next *packFD
 }
 
@@ -13017,13 +13028,13 @@ func (c *packFDCache) get(path string) (*packFD, error) {
 	c.opens.Add(1)
 	d := &packFD{path: path, f: f, refs: 1}
 	if bypass {
-		d.dead = true
+		d.dead.Store(true)
 		return d, nil
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.closed {
-		d.dead = true
+		d.dead.Store(true)
 		return d, nil
 	}
 	if o := c.m[path]; o != nil { // opened concurrently: keep one
@@ -13049,7 +13060,7 @@ func (c *packFDCache) get(path string) (*packFD, error) {
 func (c *packFDCache) put(d *packFD) {
 	c.mu.Lock()
 	d.refs--
-	closeIt := d.dead && d.refs == 0
+	closeIt := d.dead.Load() && d.refs == 0
 	c.mu.Unlock()
 	if closeIt {
 		d.f.Close()
@@ -13060,7 +13071,7 @@ func (c *packFDCache) put(d *packFD) {
 func (c *packFDCache) dropLocked(d *packFD) {
 	delete(c.m, d.path)
 	c.unlink(d)
-	d.dead = true
+	d.dead.Store(true)
 	if d.refs == 0 {
 		d.f.Close()
 	}
@@ -28857,13 +28868,14 @@ func (s *Store) readVerifiedManifestAs(id string, wantSHA [32]byte, h *packHandl
 // manifestCreatedAt is an object's creation time, which only its manifest
 // records. A listing visits many manifests once, so it uses a cached entry when
 // there is one but never inserts: a scan must not evict the working set. h
-// (serving descriptors, reusable across calls) is released before returning.
+// holds serving descriptors across calls; the caller closes it once per page
+// (DF123: per-row close cost two cache-mutex round trips a row, which
+// serialized concurrent LISTs).
 func (s *Store) manifestCreatedAt(obj *objectEntry, h *packHandles) (time.Time, error) {
 	if sm := s.mcache.peek(obj.manifestSHA256, obj.manifestUUID); sm != nil {
 		return sm.man.CreatedAt, nil
 	}
 	man, err := s.readVerifiedManifestAs(obj.manifestUUID, obj.manifestSHA256, h, false, false)
-	h.close()
 	return man.CreatedAt, err
 }
 
@@ -33630,6 +33642,7 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 	for _, obj := range page.contents {
 		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
 		if merr != nil {
+			h.close()
 			writeS3Error(w, "InternalError", merr.Error(), "/"+bucket)
 			return
 		}
@@ -33639,6 +33652,7 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 		b = xmlAppendInt(b, "Size", obj.entry.size)
 		b = append(b, "<StorageClass>STANDARD</StorageClass></Contents>"...)
 	}
+	h.close()
 	for _, cp := range page.commonPrefixes {
 		b = append(xmlAppendListKey(append(b, "<CommonPrefixes>"...), "Prefix", cp, urlKeys), "</CommonPrefixes>"...)
 	}

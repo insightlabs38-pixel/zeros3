@@ -243,6 +243,7 @@ func df68IncumbentListObjectsV2(srv *Server, w http.ResponseWriter, bucket, rawQ
 	for _, obj := range page.contents {
 		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
 		if merr != nil {
+			h.close()
 			writeS3Error(w, "InternalError", merr.Error(), "/"+bucket)
 			return
 		}
@@ -254,6 +255,7 @@ func df68IncumbentListObjectsV2(srv *Server, w http.ResponseWriter, bucket, rawQ
 			StorageClass: "STANDARD",
 		})
 	}
+	h.close()
 	for _, cp := range page.commonPrefixes {
 		result.CommonPrefixes = append(result.CommonPrefixes, xmlCommonPrefix{Prefix: enc(cp)})
 	}
