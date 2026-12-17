@@ -26,8 +26,9 @@
 
 - **New DF121/122 source:** [exact 393-file pin](owner-df121122/README.md),
   closure `fe1f3f017942d4dcfe8c014a63dd1c8ed72c7b94`, read-only on
-  research/next. Old owner stages finish unchanged. [MA4680](ma4680/PLAN.md)
-  is queued for fresh fork-descriptor evidence and focused new owner tests.
+  research/next. Old owner stages finish unchanged. [MA4680](ma4680/README.md)
+  now matches exact fork decisions normally and under race;
+  fresh forks do not gain from the tested allocation reduction.
   [MA4682](ma4682/README.md) measured lower scratch allocations with exact
   stock proof on all four DF122 fixtures; [MA4688](ma4688/PLAN.md) qualifies
   the clean patch independently.
