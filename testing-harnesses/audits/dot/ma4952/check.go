@@ -16,6 +16,7 @@ func TestMA4952RealRemoteSelector(t *testing.T) {
 	mustOK(t, e)
 	opt := DefaultRemoteOffloadOptions()
 	opt.Apply, opt.BundleBelow, opt.BundleTarget = true, 2<<20, 5<<20
+	opt.ignoreCohorts = true // DF22 arrival grouping control; writes real bundles.
 	rep, e := s.remoteOffload(opt)
 	mustOK(t, e)
 	if rep.Packs < 8 || rep.Bundles < 2 || rep.Objects >= rep.Packs {

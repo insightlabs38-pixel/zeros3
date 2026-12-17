@@ -1,0 +1,27 @@
+=== RUN   TestMA4952RealRemoteSelector
+=== RUN   TestMA4952RealRemoteSelector/old
+    zeros3_ma4952_test.go:99: MA4952 mode=old config=0 groups=3 bundled=3 selected=3 stats=12/7/7
+    zeros3_ma4952_test.go:99: MA4952 mode=old config=1 groups=3 bundled=3 selected=0 stats=12/0/0
+    zeros3_ma4952_test.go:99: MA4952 mode=old config=2 groups=3 bundled=3 selected=3 stats=12/12/12
+    zeros3_ma4952_test.go:99: MA4952 mode=old config=3 groups=3 bundled=3 selected=3 stats=12/0/0
+=== RUN   TestMA4952RealRemoteSelector/young-first
+    zeros3_ma4952_test.go:99: MA4952 mode=young-first config=0 groups=3 bundled=3 selected=2 stats=12/7/6
+    zeros3_ma4952_test.go:99: MA4952 mode=young-first config=1 groups=3 bundled=3 selected=0 stats=12/0/0
+    zeros3_ma4952_test.go:99: MA4952 mode=young-first config=2 groups=3 bundled=3 selected=1 stats=12/12/7
+    zeros3_ma4952_test.go:99: MA4952 mode=young-first config=3 groups=3 bundled=3 selected=3 stats=12/0/0
+=== RUN   TestMA4952RealRemoteSelector/young-last
+    zeros3_ma4952_test.go:99: MA4952 mode=young-last config=0 groups=3 bundled=3 selected=2 stats=12/7/7
+    zeros3_ma4952_test.go:99: MA4952 mode=young-last config=1 groups=3 bundled=3 selected=0 stats=12/0/0
+    zeros3_ma4952_test.go:99: MA4952 mode=young-last config=2 groups=3 bundled=3 selected=1 stats=12/12/12
+    zeros3_ma4952_test.go:99: MA4952 mode=young-last config=3 groups=3 bundled=3 selected=3 stats=12/0/0
+=== RUN   TestMA4952RealRemoteSelector/future
+    zeros3_ma4952_test.go:99: MA4952 mode=future config=0 groups=3 bundled=3 selected=2 stats=12/6/6
+    zeros3_ma4952_test.go:99: MA4952 mode=future config=1 groups=3 bundled=3 selected=0 stats=12/0/0
+    zeros3_ma4952_test.go:99: MA4952 mode=future config=2 groups=3 bundled=3 selected=1 stats=12/7/7
+    zeros3_ma4952_test.go:99: MA4952 mode=future config=3 groups=3 bundled=3 selected=3 stats=12/0/0
+--- PASS: TestMA4952RealRemoteSelector (0.38s)
+    --- PASS: TestMA4952RealRemoteSelector/old (0.00s)
+    --- PASS: TestMA4952RealRemoteSelector/young-first (0.00s)
+    --- PASS: TestMA4952RealRemoteSelector/young-last (0.00s)
+    --- PASS: TestMA4952RealRemoteSelector/future (0.00s)
+PASS

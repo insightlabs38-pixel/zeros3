@@ -1,0 +1,3 @@
+# MA4962: qualify immutable tier-path reuse only
+
+Port the selected MA4958 path-string alternative onto a pristine owner and stamp once. Do not modify `spaceGate.spare`, disabled-floor behavior, ballast, tier IDs, aggregate-domain accounting, or check frequency. Verify the entire kept order and deferral report against the independently extracted stock function with changing/failed availability on real tier paths. Verify actual online maintenance retire/rewrites, admission under race, and existing ballast and recall behavior. Ordinary/race plus focused retire-all and both Linux builds. Preserve unsigned source patch and inverse only on audit/dot.
