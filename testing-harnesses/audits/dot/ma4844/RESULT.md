@@ -15,8 +15,8 @@ progressive at cap, stock B.
 | 5,000 present, 32,768 declared, refused | 4.569 / 5.765 / 4.356 / 4.569 | Progressive bounds early waste |
 | 24,000 present, 32,768 declared, refused | 22.667 / 15.564 / 17.039 / 22.667 | Both candidates eventually reach cap |
 
-Ordinary wide timing was mixed. On 24k under race, progressive beat
-neither both-control pair (0/3; elapsed median 878 ms versus 496–530 ms),
+Ordinary wide timing was mixed. On 24k under race, progressive never
+beat both controls (0/3; elapsed median 878 ms versus 496–530 ms),
 while once beat both in 2/3. No default. A promising follow-up is to
 derive a bounded allocation hint from the already digest-checked root
 child counts, then reserve once only if that hint matches the declaration
