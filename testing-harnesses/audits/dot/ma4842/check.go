@@ -60,7 +60,7 @@ func TestMA4842SignedCanonicalRows(t *testing.T) {
 			[]string{"application/json", "text/plain; charset=utf-8", "application/octet-stream"}[i%3], nil)
 		mustOK(t, err)
 	}
-	seeds, err := s.captureSnapshotEntries("b", "seed/")
+	seeds, err := s.captureSnapshotEntries("b", "seed")
 	mustOK(t, err)
 	if len(seeds) != 12 {
 		t.Fatalf("unexpected seed count %d", len(seeds))
