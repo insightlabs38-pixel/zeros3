@@ -1,0 +1,9 @@
+# LR1198: corrected concurrent gzip crossover
+
+All 480 signed bursts (16 rate/client/collector conditions × five arms × six measured rounds) passed the exact decoded hash, encoded size and bound/refusal checks. The published raw receipt reconstructs by concatenating the numbered probe.log parts in order; the concatenation must match the second hash in probe.log.probe.sha256. parts.sha256 checks each part and the executable fingerprint is separate.
+
+At four clients and GOGC 150, 100 Mbit/s pacing gave a raw median of 48.076 ms versus 22.987 ms pooled and 23.261 ms with the writer returned early, both 6/6 paired wins. The compressed bodies were 246,532 bytes against 577,808 raw. At 1 Gbit/s the original raw median was 6.272 ms, versus 8.425 and 7.823 ms for on-demand compression, with 0/6 paired wall wins for either gzip writer strategy. Both also lost in all unpaced cells. The corrected clock therefore reverses LR1196's apparent high-rate wins.
+
+At four clients, 100 Mbit/s and GOGC 150, early release halved observed new writers (24→12) and reduced median allocations versus combined pool (9.260→7.482 MB); raw still allocated 4.236 MB. Writer reuse is not enough to make on-demand compression competitive when raw bodies can be sent quickly. The preencoded arm was faster in several paced cases including 5/6 at 1 Gbit/s with four clients and GOGC 150, but lost unpaced, still added CPU and allocations there, and used prerecorded fixture bytes. It is not a validated mutable descriptor cache. We keep default compression, pool behavior, and production GC unchanged.
+
+This isolates controlled signed HTTP/2 loopback body transport, not actual link congestion or a new independent corpus. A later opt-in test would need measured queue/CPU headroom, an independently frozen immutable corpus, and real traffic controls before interpreting a bandwidth threshold as policy.
