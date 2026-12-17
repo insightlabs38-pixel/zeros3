@@ -24,6 +24,8 @@
 
 ## Current native queue
 
+- 12:03 continuation: [MA4950](ma4950/RESULTS.md) exact normal/race file-inventory geometry and [LR1214](lr1214/RESULTS.md) supported fewer timestamp probes; actual offload/reopen [MA4952](ma4952/PLAN.md) is active with the documented bundle-fixture correction. [MA4954](ma4954/RESULTS.md) holds linked members, selects map presizing only; MA4956 retains five already-passed normal groups while qualifying its corrected target. [MA4958](ma4958/RESULTS.md) preserves every enabled space check with cached path strings. [LR1216](lr1216/RESULTS.md) models same-device headroom, and MA4960 is queued for exact extracted Go. No default changes. Old closed test binaries were losslessly archived (verifying original and decoded checksums); no active tests were deleted.
+
 - 11:50 continuation: [MA4948](ma4948/RESULTS.md) held the sized parser after exact ext4 checkpoint reopens with noisy controls. Retain [MA4934](ma4934/README.md), not MA4946. A fresh [MA4950](ma4950/PLAN.md) remote-cleaner file-inventory probe is active; no default or pricing change.
 
 - 11:35 continuation: [MA4934](ma4934/README.md) is qualified; the exact
