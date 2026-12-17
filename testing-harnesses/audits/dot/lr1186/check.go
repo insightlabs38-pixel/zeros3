@@ -126,7 +126,7 @@ func lr1186Measure(t *testing.T, label string, plain []byte) {
 		mustOK(t, e)
 		var enc, dec []int64
 		wire := 0
-		dst := make([]byte, 0, len(plain))
+		dst := make([]byte, 0, len(plain)+512)
 		for round := -1; round < 11; round++ {
 			b.Reset()
 			w.Reset(&b)

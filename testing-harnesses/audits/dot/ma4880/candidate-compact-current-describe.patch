@@ -1,0 +1,222 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    61211    Delta sync client, credentials, and parallel transfer
+-//    65618    Bulk logical-chunk transport (v2)
+-//    66559    Recursive directory sync
+-//    67489    Remote replication (`zeros3 replicate`)
+-//    68859    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69834    Namespace (prefix/bucket) replication
+-//    72649    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72857    Snapshots and restore
+-//    75133    Structural diff and inspect (introspection)
+-//    77784    Portable snapshot bundles (`zeros3 bundle`)
+-//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125472    Verified decoded-window cache (B9)
+-//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129114    Windowed and estimated similarity deltas (extracted dcore)
+-//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145772    CLI dispatch, HTTP server/startup, and main
++//    65698    Bulk logical-chunk transport (v2)
++//    66639    Recursive directory sync
++//    67569    Remote replication (`zeros3 replicate`)
++//    68939    Peer-assisted corruption repair (`zeros3 repair`)
++//    69914    Namespace (prefix/bucket) replication
++//    72729    Copy-on-write namespace fork (`zeros3 fork`)
++//    72937    Snapshots and restore
++//    75213    Structural diff and inspect (introspection)
++//    77864    Portable snapshot bundles (`zeros3 bundle`)
++//    79686    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80566    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100135    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112526    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120426    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121512    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122868    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124100    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125552    Verified decoded-window cache (B9)
++//   127838    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129194    Windowed and estimated similarity deltas (extracted dcore)
++//   131453    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139580    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145852    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -61642,7 +61642,7 @@
+ 			}
+ 			query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
+ 			var captured nativeBatchWriter
+-			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
++			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}}, false)
+ 			budget -= len(captured.item.Body)
+ 			if budget < 0 {
+ 				writeSyncError(w, http.StatusRequestEntityTooLarge, "BatchTooLarge", "split this batch to fit the descriptor response limit")
+@@ -61954,7 +61954,7 @@
+ 	case rawPath == zeros3SyncInfoPath && r.Method == http.MethodGet:
+ 		srv.handleSyncDiscovery(w)
+ 	case rawPath == zeros3SyncObjectPath && r.Method == http.MethodGet:
+-		srv.handleSyncDescribeObject(w, r)
++		srv.handleSyncDescribeObject(w, r, true)
+ 	case rawPath == zeros3SyncNegotiatePath && r.Method == http.MethodPost:
+ 		srv.handleSyncNegotiate(w, body)
+ 	case strings.HasPrefix(rawPath, zeros3SyncChunksPrefix) && r.Method == http.MethodGet:
+@@ -62012,7 +62012,7 @@
+ // handleSyncCommit's request body already is (see maxSyncBatchDescriptors'
+ // doc comment): a multi-GiB object legitimately has far more than 1024
+ // chunks, and that per-batch negotiate limit doesn't apply here.
+-func (srv *Server) handleSyncDescribeObject(w http.ResponseWriter, r *http.Request) {
++func (srv *Server) handleSyncDescribeObject(w http.ResponseWriter, r *http.Request, allowCompact bool) {
+ 	bucket := r.URL.Query().Get("bucket")
+ 	key := r.URL.Query().Get("key")
+ 	version := r.URL.Query().Get("retained-version")
+@@ -62020,7 +62020,24 @@
+ 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and key query parameters are required")
+ 		return
+ 	}
+-	entry, man, err := srv.store.headReplicaVersion(bucket, key, version)
++	wantComponents := r.URL.Query().Get("closure") == "1"
++	var entry *objectEntry
++	var man manifestV1
++	var compact *servedManifest
++	var err error
++	if allowCompact && version == "" && !wantComponents {
++		entry, compact, err = srv.store.headServed(bucket, key)
++		if err == nil {
++			if compact.chunkCount() >= minCompactSyncDescribeChunks {
++				man = compact.man
++			} else {
++				man = compact.manifest()
++				compact = nil
++			}
++		}
++	} else {
++		entry, man, err = srv.store.headReplicaVersion(bucket, key, version)
++	}
+ 	if err != nil {
+ 		switch {
+ 		case errors.Is(err, errNoSuchBucket):
+@@ -62034,17 +62051,12 @@
+ 		}
+ 		return
+ 	}
+-	chunks := make([]syncChunkDescriptor, len(man.Chunks))
+-	for i, c := range man.Chunks {
+-		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
+-	}
+ 	metadata := make(map[string]string, len(man.Metadata))
+ 	for _, kv := range man.Metadata {
+ 		metadata[kv.Key] = kv.Value
+ 	}
+ 	var authoritative *authRecord
+ 	components := man.Chunks
+-	wantComponents := r.URL.Query().Get("closure") == "1"
+ 	if srv.store.authMay() {
+ 		if digest, err := decodeHexSHA256(man.ObjectSHA256); err == nil {
+ 			rec, err := srv.store.authLoad(digest)
+@@ -62086,15 +62098,83 @@
+ 			}
+ 		}
+ 	}
+-	writeSyncJSON(w, http.StatusOK, syncObjectDescriptor{
++	reply := syncObjectDescriptor{
+ 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: bucket, Key: key, VersionID: entry.manifestUUID,
+ 		RetainedVersion: version,
+ 		ObjectSHA256:    man.ObjectSHA256,
+ 		Authoritative:   authoritative != nil, AuthorityComponents: held, AuthorityBases: bases,
+ 		Size: entry.size, ETag: entry.etag, ContentType: entry.contentType,
+-		Metadata: metadata, Chunks: chunks,
+-	})
++		Metadata: metadata,
++	}
++	if compact != nil {
++		if writeCompactSyncDescribe(w, reply, compact) {
++			return
++		}
++		man = compact.manifest()
++	}
++	reply.Chunks = make([]syncChunkDescriptor, len(man.Chunks))
++	for i, c := range man.Chunks {
++		reply.Chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++	}
++	writeSyncJSON(w, http.StatusOK, reply)
++}
++
++const minCompactSyncDescribeChunks = 1024
++const compactSyncDescribeBuffer = 32 << 10
++
++// writeCompactSyncDescribe streams canonical v1 chunk references from the
++// verified, immutable serving manifest. False means no headers or body were
++// written. Never retry the buffered writer after a response has started.
++func writeCompactSyncDescribe(w http.ResponseWriter, h syncObjectDescriptor, sm *servedManifest) bool {
++	if sm.chunkCount() < minCompactSyncDescribeChunks {
++		return false
++	}
++	h.Chunks = nil // Internal header placeholder; the wire value is an array.
++	head, err := json.Marshal(h)
++	const tail = `,"chunks":null}`
++	if err != nil || !bytes.HasSuffix(head, []byte(tail)) || len(head) > 30<<10 {
++		return false
++	}
++	prefix := head[:len(head)-len("null}")]
++	const first = `{"sha256":"`
++	const middle = `","length":`
++	var digits [24]byte
++	n := len(prefix) + len("[]}") + sm.chunkCount() - 1
++	for i := 0; i < sm.chunkCount(); i++ {
++		n += len(first) + 64 + len(middle) + len(strconv.AppendInt(digits[:0], sm.length(i), 10)) + 1
++		if n > maxPeerResponseBytes {
++			return false
++		}
++	}
++
++	w.Header().Set("Content-Type", "application/json")
++	w.Header().Set("Content-Length", strconv.Itoa(n))
++	w.WriteHeader(http.StatusOK)
++	buf := make([]byte, 0, compactSyncDescribeBuffer)
++	buf = append(buf, prefix...)
++	buf = append(buf, '[')
++	for i := 0; i < sm.chunkCount(); i++ {
++		// Even a 19-digit int64 length plus punctuation fits in 128 bytes,
++		// with spare space for the final array and object terminators.
++		if cap(buf)-len(buf) < 128 {
++			if written, err := w.Write(buf); err != nil || written != len(buf) {
++				return true
++			}
++			buf = buf[:0]
++		}
++		if i != 0 {
++			buf = append(buf, ',')
++		}
++		buf = append(buf, first...)
++		buf = hex.AppendEncode(buf, sm.sums[32*i:32*(i+1)])
++		buf = append(buf, middle...)
++		buf = strconv.AppendInt(buf, sm.length(i), 10)
++		buf = append(buf, '}')
++	}
++	buf = append(buf, ']', '}')
++	_, _ = w.Write(buf)
++	return true
+ }
+ 
+ // rootRef identifies one authoritative GC root -- exactly the same four
+@@ -118630,7 +118710,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
++const rgProducerSource = "b31e854ef6566b1c21e8bd8da1e6f13772296b1dd05c7bd84aa9c48bc6fe335f"
+ 
+ // END rgProducerSource
+ 

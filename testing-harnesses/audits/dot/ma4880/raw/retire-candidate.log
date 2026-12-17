@@ -1,0 +1,12 @@
+=== RUN   TestAuthorityClosureSyncReplication
+    zeros3_authority_test.go:1353: fixture base bytes are missing
+--- FAIL: TestAuthorityClosureSyncReplication (0.21s)
+=== RUN   TestAuthorityReplicationToNewAndOldDestinations
+--- PASS: TestAuthorityReplicationToNewAndOldDestinations (0.48s)
+=== RUN   TestDF121RestoreDifferential
+=== RUN   TestDF121RestoreDifferential/paged=false
+=== RUN   TestDF121RestoreDifferential/paged=true
+--- PASS: TestDF121RestoreDifferential (1.38s)
+    --- PASS: TestDF121RestoreDifferential/paged=false (0.43s)
+    --- PASS: TestDF121RestoreDifferential/paged=true (0.95s)
+FAIL
