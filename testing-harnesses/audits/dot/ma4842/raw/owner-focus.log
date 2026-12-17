@@ -1,0 +1,55 @@
+=== RUN   TestMA4842SignedCanonicalRows
+    zeros3_ma4842_test.go:51: MA4842 go=go1.27.0 files=12017 manifest=52660ca2662b6c895c98fc21ffd3fbab947b3323b879f57a1dc1beaf36cf5e4d
+=== RUN   TestMA4842SignedCanonicalRows/small
+    zeros3_ma4842_test.go:157: MA4842 shape=small n=128 clients=1 round=0 arm=0 bytes=36038 alloc=874096 cpu_ns=2691000 ns=3010505 sha=ea468195f983e95aec06acdf98160a25eececa9fd19c94c0b9fb183a7d786413
+    zeros3_ma4842_test.go:157: MA4842 shape=small n=128 clients=1 round=0 arm=1 bytes=36038 alloc=414616 cpu_ns=662000 ns=620903 sha=ea468195f983e95aec06acdf98160a25eececa9fd19c94c0b9fb183a7d786413
+    zeros3_ma4842_test.go:157: MA4842 shape=small n=128 clients=1 round=0 arm=2 bytes=36038 alloc=525600 cpu_ns=1216000 ns=1099506 sha=ea468195f983e95aec06acdf98160a25eececa9fd19c94c0b9fb183a7d786413
+    zeros3_ma4842_test.go:157: MA4842 shape=small n=128 clients=1 round=1 arm=1 bytes=36038 alloc=507904 cpu_ns=697000 ns=629109 sha=ea468195f983e95aec06acdf98160a25eececa9fd19c94c0b9fb183a7d786413
+    zeros3_ma4842_test.go:157: MA4842 shape=small n=128 clients=1 round=1 arm=2 bytes=36038 alloc=367672 cpu_ns=585000 ns=526535 sha=ea468195f983e95aec06acdf98160a25eececa9fd19c94c0b9fb183a7d786413
+    zeros3_ma4842_test.go:157: MA4842 shape=small n=128 clients=1 round=1 arm=0 bytes=36038 alloc=523360 cpu_ns=579000 ns=528858 sha=ea468195f983e95aec06acdf98160a25eececa9fd19c94c0b9fb183a7d786413
+    zeros3_ma4842_test.go:157: MA4842 shape=small n=128 clients=1 round=2 arm=2 bytes=36038 alloc=325224 cpu_ns=1125000 ns=1017056 sha=ea468195f983e95aec06acdf98160a25eececa9fd19c94c0b9fb183a7d786413
+    zeros3_ma4842_test.go:157: MA4842 shape=small n=128 clients=1 round=2 arm=0 bytes=36038 alloc=325336 cpu_ns=751000 ns=641308 sha=ea468195f983e95aec06acdf98160a25eececa9fd19c94c0b9fb183a7d786413
+    zeros3_ma4842_test.go:157: MA4842 shape=small n=128 clients=1 round=2 arm=1 bytes=36038 alloc=326216 cpu_ns=774000 ns=668649 sha=ea468195f983e95aec06acdf98160a25eececa9fd19c94c0b9fb183a7d786413
+=== RUN   TestMA4842SignedCanonicalRows/source
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=1 round=0 arm=0 bytes=3374860 alloc=23797704 cpu_ns=44023000 ns=34476791 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=1 round=0 arm=1 bytes=3374860 alloc=19720840 cpu_ns=29727000 ns=22730527 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=1 round=0 arm=2 bytes=3374860 alloc=23864928 cpu_ns=41375000 ns=33357492 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=1 round=1 arm=1 bytes=3374860 alloc=19877368 cpu_ns=33767000 ns=24094296 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=1 round=1 arm=2 bytes=3374860 alloc=23721608 cpu_ns=44849000 ns=35278842 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=1 round=1 arm=0 bytes=3374860 alloc=23901320 cpu_ns=37174000 ns=28602863 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=1 round=2 arm=2 bytes=3374860 alloc=23826200 cpu_ns=46310000 ns=35326064 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=1 round=2 arm=0 bytes=3374860 alloc=23924536 cpu_ns=46466000 ns=151809543 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=1 round=2 arm=1 bytes=3374860 alloc=20184000 cpu_ns=30318000 ns=21477236 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=4 round=0 arm=0 bytes=3374860 alloc=95998456 cpu_ns=172122000 ns=87988782 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=4 round=0 arm=1 bytes=3374860 alloc=81010344 cpu_ns=156484000 ns=80203146 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=4 round=0 arm=2 bytes=3374860 alloc=97874360 cpu_ns=135699000 ns=69116449 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=4 round=1 arm=1 bytes=3374860 alloc=82489160 cpu_ns=117226000 ns=59774164 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=4 round=1 arm=2 bytes=3374860 alloc=96929104 cpu_ns=156314000 ns=80536660 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=4 round=1 arm=0 bytes=3374860 alloc=97239640 cpu_ns=173177000 ns=87419641 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=4 round=2 arm=2 bytes=3374860 alloc=97955632 cpu_ns=290220000 ns=177927576 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=4 round=2 arm=0 bytes=3374860 alloc=97776504 cpu_ns=324942000 ns=167581236 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+    zeros3_ma4842_test.go:157: MA4842 shape=source n=12017 clients=4 round=2 arm=1 bytes=3374860 alloc=88103368 cpu_ns=120587000 ns=61466409 sha=f2f249a48e2e93d7b3a18489be7ede56a855421391ab51883aac24398a9b7f24
+=== RUN   TestMA4842SignedCanonicalRows/escaped
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=1 round=0 arm=0 bytes=3462992 alloc=24549872 cpu_ns=48571000 ns=37029936 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=1 round=0 arm=1 bytes=3462992 alloc=23330928 cpu_ns=33422000 ns=23925611 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=1 round=0 arm=2 bytes=3462992 alloc=24843136 cpu_ns=45372000 ns=34246484 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=1 round=1 arm=1 bytes=3462992 alloc=22236104 cpu_ns=29013000 ns=20949599 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=1 round=1 arm=2 bytes=3462992 alloc=24560104 cpu_ns=47867000 ns=39254704 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=1 round=1 arm=0 bytes=3462992 alloc=24478712 cpu_ns=46580000 ns=36775041 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=1 round=2 arm=2 bytes=3462992 alloc=24542880 cpu_ns=51076000 ns=39543611 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=1 round=2 arm=0 bytes=3462992 alloc=24530736 cpu_ns=53906000 ns=39665175 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=1 round=2 arm=1 bytes=3462992 alloc=21350760 cpu_ns=41619000 ns=30961058 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=4 round=0 arm=0 bytes=3462992 alloc=101595664 cpu_ns=245322000 ns=123292100 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=4 round=0 arm=1 bytes=3462992 alloc=85847640 cpu_ns=114912000 ns=58781535 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=4 round=0 arm=2 bytes=3462992 alloc=100889456 cpu_ns=163380000 ns=82557205 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=4 round=1 arm=1 bytes=3462992 alloc=84685352 cpu_ns=133763000 ns=67940298 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=4 round=1 arm=2 bytes=3462992 alloc=101627952 cpu_ns=137927000 ns=69592834 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=4 round=1 arm=0 bytes=3462992 alloc=101970240 cpu_ns=164281000 ns=83153576 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=4 round=2 arm=2 bytes=3462992 alloc=100595136 cpu_ns=182093000 ns=92732483 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=4 round=2 arm=0 bytes=3462992 alloc=99851048 cpu_ns=175463000 ns=89369416 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+    zeros3_ma4842_test.go:157: MA4842 shape=escaped n=12017 clients=4 round=2 arm=1 bytes=3462992 alloc=84043520 cpu_ns=155920000 ns=78950572 sha=2bde0b48c0722cdda8f7ce6fc22f20d8832aabad388c2537e52242597e2f54de
+--- PASS: TestMA4842SignedCanonicalRows (3.00s)
+    --- PASS: TestMA4842SignedCanonicalRows/small (0.02s)
+    --- PASS: TestMA4842SignedCanonicalRows/source (1.65s)
+    --- PASS: TestMA4842SignedCanonicalRows/escaped (1.21s)
+PASS
