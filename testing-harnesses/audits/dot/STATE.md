@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T08:03:31+00:00; expires 2026-12-17T08:48:31+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T08:28:51+00:00; expires 2026-12-17T09:13:51+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,16 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 08:30 continuation: [MA4858](ma4858/README.md) root-hinted row sizing
+  and [MA4866](ma4866/README.md) known length only for wide v1 descriptions
+  are both qualified on the pinned owner, with exact inverse and dual
+  Linux. [MA4862](ma4862/RESULT.md) retained the mixed CPU/alloc wins with
+  early selective admission; [MA4868](ma4868/PLAN.md) catalog-only clean
+  stage is active. [MA4864](ma4864/RESULT.md) proved exact typed views for
+  live/retained/snapshot/session, but not a stable transport speedup.
+  [MA4872](ma4872/PLAN.md) isolates conversion allocation; [MA4870](ma4870/PLAN.md)
+  tests the compact live path separately. Do not stack producer stamps.
 
 - 08:03 continuation: [MA4848](ma4848/README.md) composed writer is
   qualified with exact legacy/paged replies and both Linux builds.
