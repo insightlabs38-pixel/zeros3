@@ -221,3 +221,7 @@
   a test compile typo was corrected; race still running as of 04:29.
 - [MA4762](ma4762/README.md) finished all four hard exits in both
   lanes with one grouped source GET per child and exact retry.
+- [MA4766](ma4766/README.md) confirms the idle-cap issue under the
+  DF123 atomic marker; MA4772 is a separate new-owner candidate.
+  [LR1158](lr1158/README.md) models replay hint timing; no client
+  policy or production default has changed.

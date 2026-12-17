@@ -24,3 +24,10 @@ Do not describe that as an all-green authority gate, change its
 cadence, or use it to infer a new regression. [MA4764](../ma4764/PLAN.md)
 is a new focused baseline, not a full authority run. MA4760/62
 retain the independently pinned DF121/122 owner.
+
+[Exact source delta](source-delta.json) keeps the prior remote
+carry, stage and offload bodies byte-identical across these pins,
+while descriptor release/open and LIST timestamp code changed and
+the replay helper is new. This is a source comparison, not runtime
+qualification of a prior stamp. Prioritize native validation where
+the behavior changed rather than replay every old transport case.

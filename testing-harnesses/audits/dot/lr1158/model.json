@@ -1,0 +1,124 @@
+{
+  "recovery": [
+    {
+      "open": 50,
+      "uncapped": {
+        "success": 0.9412,
+        "expectedAdditionalAttempts": 1.49
+      },
+      "short": {
+        "success": 0.91945,
+        "expectedAdditionalAttempts": 1.46825
+      }
+    },
+    {
+      "open": 150,
+      "uncapped": {
+        "success": 0.5075,
+        "expectedAdditionalAttempts": 2
+      },
+      "short": {
+        "success": 0.3455,
+        "expectedAdditionalAttempts": 1.838
+      }
+    },
+    {
+      "open": 250,
+      "uncapped": {
+        "success": 0.0663,
+        "expectedAdditionalAttempts": 2
+      },
+      "short": {
+        "success": 0,
+        "expectedAdditionalAttempts": 1.838
+      }
+    },
+    {
+      "open": 350,
+      "uncapped": {
+        "success": 0,
+        "expectedAdditionalAttempts": 2
+      },
+      "short": {
+        "success": 0,
+        "expectedAdditionalAttempts": 1.838
+      }
+    },
+    {
+      "open": 800,
+      "uncapped": {
+        "success": 0,
+        "expectedAdditionalAttempts": 2
+      },
+      "short": {
+        "success": 0,
+        "expectedAdditionalAttempts": 1.838
+      }
+    }
+  ],
+  "batches": [
+    {
+      "deadline": 900,
+      "jitter": 1,
+      "eligible": 0,
+      "expectedAccept": 0,
+      "expectedAttempts": 0
+    },
+    {
+      "deadline": 900,
+      "jitter": 20,
+      "eligible": 0,
+      "expectedAccept": 0,
+      "expectedAttempts": 0
+    },
+    {
+      "deadline": 900,
+      "jitter": 100,
+      "eligible": 0,
+      "expectedAccept": 0,
+      "expectedAttempts": 0
+    },
+    {
+      "deadline": 1020,
+      "jitter": 1,
+      "eligible": 1,
+      "expectedAccept": 2,
+      "expectedAttempts": 64
+    },
+    {
+      "deadline": 1020,
+      "jitter": 20,
+      "eligible": 20,
+      "expectedAccept": 35.971092421543204,
+      "expectedAttempts": 64
+    },
+    {
+      "deadline": 1020,
+      "jitter": 100,
+      "eligible": 21,
+      "expectedAccept": 12.78957702660965,
+      "expectedAttempts": 13.44
+    },
+    {
+      "deadline": 1200,
+      "jitter": 1,
+      "eligible": 1,
+      "expectedAccept": 2,
+      "expectedAttempts": 64
+    },
+    {
+      "deadline": 1200,
+      "jitter": 20,
+      "eligible": 20,
+      "expectedAccept": 35.971092421543204,
+      "expectedAttempts": 64
+    },
+    {
+      "deadline": 1200,
+      "jitter": 100,
+      "eligible": 100,
+      "expectedAccept": 60.90274774576023,
+      "expectedAttempts": 64
+    }
+  ]
+}

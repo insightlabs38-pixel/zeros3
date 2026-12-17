@@ -1,0 +1,46 @@
+=== RUN   TestMA4766QuietOvercommit
+=== RUN   TestMA4766QuietOvercommit/limit0/trimfalse
+    zeros3_ma4766_test.go:119: MA4766 limit=0 trim=false order=forward busy_cached=0 quiet_cached=0 quiet_live=0 next_hot_opens=4
+    zeros3_ma4766_test.go:119: MA4766 limit=0 trim=false order=backward busy_cached=0 quiet_cached=0 quiet_live=0 next_hot_opens=4
+    zeros3_ma4766_test.go:119: MA4766 limit=0 trim=false order=parallel busy_cached=0 quiet_cached=0 quiet_live=0 next_hot_opens=4
+=== RUN   TestMA4766QuietOvercommit/limit0/trimtrue
+    zeros3_ma4766_test.go:119: MA4766 limit=0 trim=true order=forward busy_cached=0 quiet_cached=0 quiet_live=0 next_hot_opens=4
+    zeros3_ma4766_test.go:119: MA4766 limit=0 trim=true order=backward busy_cached=0 quiet_cached=0 quiet_live=0 next_hot_opens=4
+    zeros3_ma4766_test.go:119: MA4766 limit=0 trim=true order=parallel busy_cached=0 quiet_cached=0 quiet_live=0 next_hot_opens=4
+=== RUN   TestMA4766QuietOvercommit/limit1/trimfalse
+    zeros3_ma4766_test.go:119: MA4766 limit=1 trim=false order=forward busy_cached=80 quiet_cached=80 quiet_live=80 next_hot_opens=0
+    zeros3_ma4766_test.go:119: MA4766 limit=1 trim=false order=backward busy_cached=80 quiet_cached=80 quiet_live=80 next_hot_opens=0
+    zeros3_ma4766_test.go:119: MA4766 limit=1 trim=false order=parallel busy_cached=80 quiet_cached=80 quiet_live=80 next_hot_opens=0
+=== RUN   TestMA4766QuietOvercommit/limit1/trimtrue
+    zeros3_ma4766_test.go:119: MA4766 limit=1 trim=true order=forward busy_cached=80 quiet_cached=1 quiet_live=1 next_hot_opens=4
+    zeros3_ma4766_test.go:119: MA4766 limit=1 trim=true order=backward busy_cached=80 quiet_cached=1 quiet_live=1 next_hot_opens=3
+    zeros3_ma4766_test.go:119: MA4766 limit=1 trim=true order=parallel busy_cached=80 quiet_cached=1 quiet_live=1 next_hot_opens=4
+=== RUN   TestMA4766QuietOvercommit/limit4/trimfalse
+    zeros3_ma4766_test.go:119: MA4766 limit=4 trim=false order=forward busy_cached=80 quiet_cached=80 quiet_live=80 next_hot_opens=0
+    zeros3_ma4766_test.go:119: MA4766 limit=4 trim=false order=backward busy_cached=80 quiet_cached=80 quiet_live=80 next_hot_opens=0
+    zeros3_ma4766_test.go:119: MA4766 limit=4 trim=false order=parallel busy_cached=80 quiet_cached=80 quiet_live=80 next_hot_opens=0
+=== RUN   TestMA4766QuietOvercommit/limit4/trimtrue
+    zeros3_ma4766_test.go:119: MA4766 limit=4 trim=true order=forward busy_cached=80 quiet_cached=4 quiet_live=4 next_hot_opens=4
+    zeros3_ma4766_test.go:119: MA4766 limit=4 trim=true order=backward busy_cached=80 quiet_cached=4 quiet_live=4 next_hot_opens=0
+    zeros3_ma4766_test.go:119: MA4766 limit=4 trim=true order=parallel busy_cached=80 quiet_cached=4 quiet_live=4 next_hot_opens=4
+=== RUN   TestMA4766QuietOvercommit/limit16/trimfalse
+    zeros3_ma4766_test.go:119: MA4766 limit=16 trim=false order=forward busy_cached=80 quiet_cached=80 quiet_live=80 next_hot_opens=0
+    zeros3_ma4766_test.go:119: MA4766 limit=16 trim=false order=backward busy_cached=80 quiet_cached=80 quiet_live=80 next_hot_opens=0
+    zeros3_ma4766_test.go:119: MA4766 limit=16 trim=false order=parallel busy_cached=80 quiet_cached=80 quiet_live=80 next_hot_opens=0
+=== RUN   TestMA4766QuietOvercommit/limit16/trimtrue
+    zeros3_ma4766_test.go:119: MA4766 limit=16 trim=true order=forward busy_cached=80 quiet_cached=16 quiet_live=16 next_hot_opens=4
+    zeros3_ma4766_test.go:119: MA4766 limit=16 trim=true order=backward busy_cached=80 quiet_cached=16 quiet_live=16 next_hot_opens=0
+    zeros3_ma4766_test.go:119: MA4766 limit=16 trim=true order=parallel busy_cached=80 quiet_cached=16 quiet_live=16 next_hot_opens=4
+--- PASS: TestMA4766QuietOvercommit (0.04s)
+    --- PASS: TestMA4766QuietOvercommit/limit0/trimfalse (0.02s)
+    --- PASS: TestMA4766QuietOvercommit/limit0/trimtrue (0.00s)
+    --- PASS: TestMA4766QuietOvercommit/limit1/trimfalse (0.00s)
+    --- PASS: TestMA4766QuietOvercommit/limit1/trimtrue (0.00s)
+    --- PASS: TestMA4766QuietOvercommit/limit4/trimfalse (0.00s)
+    --- PASS: TestMA4766QuietOvercommit/limit4/trimtrue (0.00s)
+    --- PASS: TestMA4766QuietOvercommit/limit16/trimfalse (0.00s)
+    --- PASS: TestMA4766QuietOvercommit/limit16/trimtrue (0.00s)
+=== RUN   TestMA4766ReferenceAndEviction
+--- PASS: TestMA4766ReferenceAndEviction (0.00s)
+PASS
+ok  	command-line-arguments	1.075s
