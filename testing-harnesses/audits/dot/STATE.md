@@ -44,6 +44,8 @@
   in normal, race and both Linux builds. [MA4696](ma4696/README.md) independently
   found an ordinary fresh cost and a modest no-op allocation gain. [MA4706](ma4706/PLAN.md)
   separately tests carrying authenticated binary source refs into verification.
+  [MA4714](ma4714/PLAN.md) profiles the stock signed fresh path before choosing
+  the next target beyond these descriptor variants.
   [Curated portfolio](DF121-122-AUDIT-PORTFOLIO.md) tracks evidence and holdouts.
 
 - [MA4666](ma4666/README.md) typed registry codec qualified: five byte-exact

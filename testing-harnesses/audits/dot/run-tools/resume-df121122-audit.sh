@@ -10,6 +10,7 @@ failure=0
 for stage in "$@"; do
     case "$stage" in
         ma4684|ma4690|ma4704) labels=native ;;
+        ma4714) labels=profile-focus ;;
         ma4688|ma4694|ma4700) labels=stamp,owner-focus,owner-race,linux-amd64,linux-arm64 ;;
         ma4708) labels=stamp,owner-focus,owner-race,authority-focus,linux-amd64,linux-arm64 ;;
         ma4680|ma4682|ma4686|ma4692|ma4696|ma4698|ma4702|ma4706|ma4710|ma4712) labels=owner-focus,owner-race ;;
