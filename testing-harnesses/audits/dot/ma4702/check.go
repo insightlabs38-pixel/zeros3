@@ -226,10 +226,10 @@ func TestMA4702NativeTinyRepackCollection(t *testing.T) {
 						continue
 					}
 					n, ok := catalog[o.Key]
-					if !ok {
-						t.Fatal("unexpected remaining remote object", o.Key)
+					if !ok || o.Size != n {
+						t.Fatal("unexpected remaining remote object or signed listing size", o.Key, o.Size, n)
 					}
-					retained += n
+					retained += o.Size
 					seen++
 				}
 				if seen != len(catalog) || retained+deletedBytes != rep.ObjectBytes {
