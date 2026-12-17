@@ -1,0 +1,1 @@
+The first native mini-probe compiler invocation exited before its log showed a diagnostic, while ext4 had about 11 MiB free following the preceding large build. No phase was accepted. Leave the original logic and inputs untouched; under its usual native locks, make room only in the dedicated rebuildable Go cache when still below 165 MiB, then retry the missing compilation.
