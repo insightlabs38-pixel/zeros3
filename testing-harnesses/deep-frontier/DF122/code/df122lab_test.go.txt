@@ -1,0 +1,1101 @@
+//go:build df122lab
+
+package main
+
+// DF122 lab: DF117's F40 physical-lifecycle lab plus offline steps (ogc, orepack, ocompact, ocycle, oscan), each run
+// as the CLI runs it (exclusive lock, fresh open, close) and measured (cpu, wall, alloc, mallocs, read/write bytes,
+// optional pprof under DF122_PROF). Copy into the root as zeros3_df122lab_test.go (with the shim) and build -tags df122lab.
+//
+// DF117 lab: the F40 physical-lifecycle lab (audit/f40-lifetime-aware-layout code/zeros3_f40lab_test.go.txt) without
+// the carry-class hook, plus DF117_PLACE=1 (online placement passes) and per-pass mark/classify cost lines.
+// Copy into the engine tree as zeros3_df117lab_test.go and build with -tags df117lab (code/build.sh).
+//
+// F40_MANIFEST: fetch40.py rows (key, version_index, commit, sha256, size, path, epoch; size -1 = delete),
+// or "synth:zipf:<keys>:<versions>:<seed>:<shift>:<gapmin>" (text versions of Zipf(1.1)-chosen keys; at
+// fraction <shift> of the trace the hot set moves to other keys; one version every <gapmin> minutes).
+// F40_SCRIPT: comma-separated steps:
+//   tick:<dur>     put every row dated before clock+dur in order, then advance the clock by dur
+//   putN:<k>       the next k rows regardless of date (clock unchanged)
+//   pass, passN:k  online passes (defaultMaintOptions, reuse; F40_MAXLIVE overrides MaxLivePercent)
+//   conv           passes until two in a row change nothing (at most 12)
+//   prune:<k>      keep the newest k historical versions of every key
+//   snap, dropsnap publish / delete the oldest snapshot
+//   delburst:<k>   delete every k-th live key (history kept)
+//   clock:<dur>    advance the clock only
+//   offline        Close, offline repack (default options), reopen
+//   track          record-level lifecycle tracker (reachability + every pack and segment entry)
+//   frag:<tag>     current-object physical locality (files and runs per object)
+//   cold:<n>:<tag> n cold whole GETs of random current objects (page cache dropped per object)
+//   dissect:<tag>  physical attribution (as DF85)
+//   reopen         timed Close/open
+//   loop:N:a;b     run a;b N times
+//   migrate        authority migration (DF117)
+// F40_CLASS selects the carry lifetime class (needs the hook patch): arrival (default, no hook),
+// oracle (F40_DEATHS: per-record death times from an earlier arrival run of the same trace; hindsight),
+// retain (causal: keep-last depth x per-key cadence, see retainClass), age (causal: record age),
+// curhist (DF101's current/history signal). F40_GUARD_KIB: classes below it share one residual group.
+// F40_RECOUT: per-record lifecycle TSV written at the end (needs track steps).
+// After the script every live current and historical version is read back exactly and verify -deep must pass.
+
+import (
+	"bufio"
+	"cmp"
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func f40CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func f40IO() (rbytes, wbytes int64) {
+	b, err := os.ReadFile("/proc/self/io")
+	if err != nil {
+		return
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		f := strings.Fields(l)
+		if len(f) != 2 {
+			continue
+		}
+		v, _ := strconv.ParseInt(f[1], 10, 64)
+		switch f[0] {
+		case "read_bytes:":
+			rbytes = v
+		case "write_bytes:":
+			wbytes = v
+		}
+	}
+	return
+}
+
+type f40Row struct {
+	key, path string
+	vi        int
+	t         int64 // unix seconds
+	del       bool
+	body      []byte
+}
+
+func f40Rows(t *testing.T, spec string) []f40Row {
+	if k, ok := strings.CutPrefix(spec, "synth:zipf:"); ok {
+		f := strings.Split(k, ":")
+		keys, _ := strconv.Atoi(f[0])
+		n, _ := strconv.Atoi(f[1])
+		seed, _ := strconv.ParseInt(f[2], 10, 64)
+		shift, _ := strconv.ParseFloat(f[3], 64)
+		gap, _ := strconv.Atoi(f[4])
+		r := rand.New(rand.NewSource(seed))
+		words := []string{"alpha", "beta", "gamma", "delta", "func", "return", "if", "else", "for", "range", "{", "}", "(", ")", "\n\t"}
+		z := rand.NewZipf(r, 1.1, 1, uint64(keys-1))
+		perm := r.Perm(keys)
+		perm2 := r.Perm(keys) // the hot set after the shift
+		seen := map[string]int{}
+		var rows []f40Row
+		t0 := int64(1_700_000_000)
+		for i := 0; i < n; i++ {
+			p := perm
+			if shift > 0 && float64(i) >= shift*float64(n) {
+				p = perm2
+			}
+			key := fmt.Sprintf("z%05d", p[z.Uint64()])
+			size := 512 + r.Intn(12<<10)
+			b := make([]byte, 0, size+16)
+			for len(b) < size {
+				b = append(b, words[r.Intn(len(words))]...)
+				b = append(b, ' ')
+				if r.Intn(6) == 0 {
+					b = strconv.AppendInt(b, int64(r.Intn(1e6)), 10)
+				}
+			}
+			rows = append(rows, f40Row{key: key, vi: seen[key], body: b, t: t0 + int64(i*gap*60)})
+			seen[key]++
+		}
+		return rows
+	}
+	raw, err := os.ReadFile(spec)
+	mustOK(t, err)
+	var rows []f40Row
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		vi, _ := strconv.Atoi(f[1])
+		ts, _ := strconv.ParseInt(f[6], 10, 64)
+		rows = append(rows, f40Row{key: f[0], path: f[5], vi: vi, t: ts, del: f[4] == "-1"})
+	}
+	slices.SortStableFunc(rows, func(a, b f40Row) int { return int(a.t - b.t) })
+	return rows
+}
+
+// f40Ver is one put version of a key: its put time and chunk digests (from the published manifest).
+type f40Ver struct {
+	t      int64
+	chunks [][32]byte
+}
+
+type f40Rec struct {
+	born, death       int     // track step index; death -1 = still live
+	freedH            float64 // lab clock hours when no pack or segment holds the record any more (-1: still held)
+	bornH, deathH     float64 // lab clock hours
+	stored, logical   int64
+	ino               uint64
+	files             int
+	copied            int64
+	key               string
+	vi                int
+}
+
+type f40Lab struct {
+	t       *testing.T
+	dir     string
+	s       *Store
+	rows    []f40Row
+	next    int
+	hist    map[string][][]byte // bodies, oldest first (deleted keys keep their history)
+	vers    map[string][]f40Ver // put versions, oldest first, trimmed with hist
+	deleted map[string]bool
+	snaps   []string
+	snapSet map[[32]byte]int // chunks pinned by snapshots (count)
+	snapCh  map[string][][32]byte
+	step    int
+	t0      int64 // clock origin (unix seconds)
+	clock   time.Duration
+	byteT   float64
+	byteC   float64
+	lastPhy int64
+	written int64
+	opt     MaintOptions
+	recs    map[[32]byte]*f40Rec
+	tracks  int
+	chunkOf map[[32]byte][2]string // first (key, vi) that put the chunk
+	deaths  map[[32]byte]float64
+	firstT  map[string]int64 // first put time per key (survives pruning)
+	count   map[string]int   // versions ever put per key
+}
+
+func (l *f40Lab) nowH() float64 { return l.clock.Hours() }
+
+func (l *f40Lab) body(r f40Row) []byte {
+	if r.body != nil {
+		return r.body
+	}
+	b, err := os.ReadFile(r.path)
+	mustOK(l.t, err)
+	return b
+}
+
+func (l *f40Lab) chunksOf(key string) [][32]byte {
+	obj, err := l.s.lookupObject("b", key)
+	mustOK(l.t, err)
+	man, err := l.s.readVerifiedManifest(obj.manifestUUID, obj.manifestSHA256)
+	mustOK(l.t, err)
+	out := make([][32]byte, 0, len(man.Chunks)+1)
+	out = append(out, obj.manifestSHA256)
+	for _, c := range man.Chunks {
+		var sum [32]byte
+		hex.Decode(sum[:], []byte(c.SHA256))
+		out = append(out, sum)
+	}
+	return out
+}
+
+func (l *f40Lab) putRow(r f40Row) {
+	now := l.t0 + int64(l.clock.Seconds())
+	if r.del {
+		if l.deleted[r.key] || len(l.hist[r.key]) == 0 {
+			return
+		}
+		mustOK(l.t, l.s.DeleteObject("b", r.key))
+		l.deleted[r.key] = true
+		return
+	}
+	b := l.body(r)
+	if h := l.hist[r.key]; len(h) > 0 && !l.deleted[r.key] && bytes.Equal(h[len(h)-1], b) {
+		return
+	}
+	l.hist[r.key] = append(l.hist[r.key], b)
+	l.deleted[r.key] = false
+	_, err := l.s.PutObject("b", r.key, b, "application/octet-stream", nil)
+	mustOK(l.t, err)
+	ch := l.chunksOf(r.key)
+	l.vers[r.key] = append(l.vers[r.key], f40Ver{t: now, chunks: ch})
+	for _, c := range ch {
+		if _, ok := l.chunkOf[c]; !ok {
+			l.chunkOf[c] = [2]string{r.key, strconv.Itoa(len(l.hist[r.key]) - 1)}
+		}
+	}
+}
+
+func (l *f40Lab) physical() (app, alloc int64, packs, segs int) {
+	filepath.WalkDir(l.dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		var st syscall.Stat_t
+		if syscall.Stat(p, &st) != nil {
+			return nil
+		}
+		if strings.HasSuffix(p, ".pack") {
+			packs++
+		}
+		if strings.HasSuffix(p, ".seg") || strings.HasSuffix(p, ".sg2") {
+			segs++
+		}
+		app += st.Size
+		alloc += st.Blocks * 512
+		return nil
+	})
+	return
+}
+
+// entries walks every pack and segment: digest -> (inode, offset, stored, logical); each inode once.
+type f40Loc struct {
+	ino             uint64
+	off             uint64
+	stored, logical int64
+	sealed          bool
+}
+
+func (l *f40Lab) entries() map[[32]byte]f40Loc {
+	out := map[[32]byte]f40Loc{}
+	seen := map[uint64]bool{}
+	filepath.WalkDir(l.dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		sealed := strings.HasSuffix(p, ".pack")
+		if !sealed && !strings.HasSuffix(p, ".seg") && !strings.HasSuffix(p, ".sg2") {
+			return nil
+		}
+		var st syscall.Stat_t
+		if syscall.Stat(p, &st) != nil || seen[st.Ino] {
+			return nil
+		}
+		seen[st.Ino] = true
+		var es []packEntry
+		if sealed {
+			_, e, err := loadPackFile(p)
+			if err != nil {
+				return nil
+			}
+			es = e
+		} else {
+			sc, err := scanSegmentFile(p)
+			if err != nil {
+				return nil
+			}
+			es = sc.entries
+		}
+		for _, e := range es {
+			if _, dup := out[e.sha]; dup {
+				continue
+			}
+			out[e.sha] = f40Loc{ino: st.Ino, off: uint64(e.off), stored: int64(e.stored), logical: int64(e.logical), sealed: sealed}
+		}
+		return nil
+	})
+	return out
+}
+
+// track updates the per-record lifecycle: birth, every physical move (a new inode), death.
+func (l *f40Lab) track() {
+	rr, err := l.s.reachabilityScanOpts(reachOpts{})
+	mustOK(l.t, err)
+	live := rr.liveSet()
+	locs := l.entries()
+	for sum, loc := range locs {
+		r := l.recs[sum]
+		if r == nil {
+			if !live.has(sum) {
+				continue // dead before it was ever tracked (overwritten within one tick)
+			}
+			ki := l.chunkOf[sum]
+			vi, _ := strconv.Atoi(ki[1])
+			r = &f40Rec{born: l.tracks, bornH: l.nowH(), death: -1, stored: loc.stored, logical: loc.logical, ino: loc.ino, files: 1, key: ki[0], vi: vi}
+			l.recs[sum] = r
+			continue
+		}
+		if r.death >= 0 {
+			continue // still held after its death: freedH stays unset
+		}
+		if loc.ino != r.ino {
+			r.ino = loc.ino
+			r.files++
+			r.copied += loc.stored
+			r.stored = loc.stored
+		}
+	}
+	for sum, r := range l.recs {
+		if r.death < 0 && !live.has(sum) {
+			r.death, r.deathH, r.freedH = l.tracks, l.nowH(), -1
+		} else if r.death >= 0 && live.has(sum) { // the same content was put again (a revert): one life, counted from birth
+			r.death, r.freedH = -1, 0
+			continue
+		}
+		if r.death >= 0 && r.freedH < 0 {
+			if _, held := locs[sum]; !held {
+				r.freedH = l.nowH()
+			}
+		}
+	}
+	l.tracks++
+}
+
+// frag: physical locality of current objects (files and contiguous runs per object, byte weighted).
+func (l *f40Lab) frag(tag string) string {
+	locs := l.entries()
+	var objs, files, runs, bytesW, filesW, runsW float64
+	var fl []float64
+	for key, vs := range l.vers {
+		if l.deleted[key] || len(vs) == 0 {
+			continue
+		}
+		ch := vs[len(vs)-1].chunks[1:]
+		seenF := map[uint64]bool{}
+		var r int
+		var prev f40Loc
+		var size int64
+		for i, c := range ch {
+			loc, ok := locs[c]
+			if !ok {
+				continue // loose
+			}
+			seenF[loc.ino] = true
+			if i == 0 || loc.ino != prev.ino || loc.off < prev.off {
+				r++
+			}
+			prev = loc
+			size += loc.logical
+		}
+		objs++
+		files += float64(len(seenF))
+		runs += float64(r)
+		bytesW += float64(size)
+		filesW += float64(size) * float64(len(seenF))
+		runsW += float64(size) * float64(r)
+		fl = append(fl, float64(len(seenF)))
+	}
+	slices.Sort(fl)
+	p90 := 0.0
+	if len(fl) > 0 {
+		p90 = fl[min(len(fl)-1, int(0.9*float64(len(fl))))]
+	}
+	if objs == 0 || bytesW == 0 {
+		return ""
+	}
+	return fmt.Sprintf("\tfrag=%s\tobjs=%.0f\tfiles_mean=%.3f\tfiles_p90=%.0f\truns_mean=%.3f\tfiles_bw=%.3f\truns_bw=%.3f",
+		tag, objs, files/objs, p90, runs/objs, filesW/bytesW, runsW/bytesW)
+}
+
+func (l *f40Lab) dropCache() {
+	filepath.WalkDir(l.dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		if f, err := os.Open(p); err == nil {
+			f.Sync() // dirty pages are not dropped
+			syscall.Syscall6(syscall.SYS_FADVISE64, f.Fd(), 0, 0, 4 /* POSIX_FADV_DONTNEED */, 0, 0)
+			f.Close()
+		}
+		return nil
+	})
+}
+
+// cold reads n random current objects, each after dropping the store's page cache and reopening
+// (the engine's own caches start empty), measuring device read bytes and wall.
+func (l *f40Lab) cold(n int, tag string) string {
+	var keys []string
+	for k := range l.hist {
+		if !l.deleted[k] {
+			keys = append(keys, k)
+		}
+	}
+	slices.Sort(keys)
+	r := rand.New(rand.NewSource(40))
+	var lat []float64
+	var rb, logical int64
+	for range n {
+		key := keys[r.Intn(len(keys))]
+		mustOK(l.t, l.s.Close())
+		l.dropCache()
+		s, err := openStoreWith(l.dir, true, true, true)
+		mustOK(l.t, err)
+		l.s = s
+		r0, _ := f40IO()
+		t0 := time.Now()
+		_, got, err := l.s.GetObject("b", key)
+		mustOK(l.t, err)
+		lat = append(lat, float64(time.Since(t0).Microseconds()))
+		r1, _ := f40IO()
+		rb += r1 - r0
+		logical += int64(len(got))
+		if h := l.hist[key]; !bytes.Equal(got, h[len(h)-1]) {
+			l.t.Fatalf("%s: differs", key)
+		}
+	}
+	slices.Sort(lat)
+	q := func(p float64) float64 { return lat[min(len(lat)-1, int(p*float64(len(lat))))] }
+	return fmt.Sprintf("\tcold=%s\tn=%d\tread_bytes=%d\tlogical=%d\tamp=%.3f\tcold_p50_us=%.0f\tcold_p90_us=%.0f", tag, n, rb, logical,
+		float64(rb)/float64(max(logical, 1)), q(0.5), q(0.9))
+}
+
+// histcold (DF117) reads n random retained historical versions cold, as cold does current objects: device read
+// bytes, latency and the pack files the read opened (counted from /proc/self/fd growth is not reliable, so by the
+// distinct pack files holding the version's records: its CDC chunks, or the record closure that serves it).
+func (l *f40Lab) histcold(n int, tag string) string {
+	type hv struct {
+		key string
+		i   int
+	}
+	var all []hv
+	for k, h := range l.hist {
+		old := len(h) - 1
+		if l.deleted[k] {
+			old = len(h)
+		}
+		for i := range old {
+			all = append(all, hv{k, i})
+		}
+	}
+	slices.SortFunc(all, func(a, b hv) int { return cmp.Or(strings.Compare(a.key, b.key), a.i-b.i) })
+	if len(all) == 0 {
+		return ""
+	}
+	r := rand.New(rand.NewSource(117))
+	var lat []float64
+	var rb, logical int64
+	var files float64
+	for range n {
+		v := all[r.Intn(len(all))]
+		mustOK(l.t, l.s.Close())
+		l.dropCache()
+		s, err := openStoreWith(l.dir, true, true, true)
+		mustOK(l.t, err)
+		l.s = s
+		old, _, err := l.s.ListVersions("b", v.key)
+		mustOK(l.t, err)
+		e := old[v.i]
+		r0, _ := f40IO()
+		t0 := time.Now()
+		man, err := l.s.readVerifiedManifest(e.manifestUUID, e.manifestSHA256)
+		mustOK(l.t, err)
+		got, err := l.s.readManifestRange(man, byteRange{0, man.TotalLength - 1})
+		mustOK(l.t, err)
+		lat = append(lat, float64(time.Since(t0).Microseconds()))
+		r1, _ := f40IO()
+		rb += r1 - r0
+		logical += int64(len(got))
+		if !bytes.Equal(got, l.hist[v.key][v.i]) {
+			l.t.Fatalf("%s/%d: differs", v.key, v.i)
+		}
+		files += float64(df117PacksOf(l.s, man))
+	}
+	slices.Sort(lat)
+	q := func(p float64) float64 { return lat[min(len(lat)-1, int(p*float64(len(lat))))] }
+	return fmt.Sprintf("\thistcold=%s\tn=%d\tread_bytes=%d\tlogical=%d\tamp=%.3f\tpacks_mean=%.2f\thist_p50_us=%.0f\thist_p90_us=%.0f", tag, n, rb, logical,
+		float64(rb)/float64(max(logical, 1)), files/float64(n), q(0.5), q(0.9))
+}
+
+func (l *f40Lab) prePass() {}
+
+
+
+func (l *f40Lab) pass() MaintReport {
+	l.prePass()
+	opt := l.opt
+	opt.reuse = true
+	opt.Placement = os.Getenv("DF117_PLACE") == "1"
+	if os.Getenv("DF117_LAYOUT") == "recon" {
+		opt.Layout = layoutRecon
+	}
+	if v, err := strconv.Atoi(os.Getenv("DF117_MINMIS")); err == nil {
+		df117SetMinMisplaced(&opt, v)
+	}
+	var m0, m1 runtime.MemStats
+	runtime.ReadMemStats(&m0)
+	c0 := f40CPU()
+	rep, err := l.s.maintainOnline(l.t.Context(), opt)
+	cpu := f40CPU() - c0
+	runtime.ReadMemStats(&m1)
+	mustOK(l.t, err)
+	j, _ := json.Marshal(struct {
+		W, C, R, Rot, Rec, Cand, Def int64
+	}{int64(rep.PacksWritten), rep.BytesWritten, rep.BytesReclaimed, rep.RotatedBytes, int64(rep.RecordsCopied), int64(rep.CandidatePacks), int64(rep.PacksDeferred)})
+	if os.Getenv("DF117_TAUDIT") == "1" {
+		df117LabAudit(l)
+	}
+	var cls, mis, moved, misB int64
+	if p := rep.Placement; p != nil {
+		cls, mis, moved, misB = p.ClassifyMicros, int64(p.MisplacedPacks), int64(p.Packs), p.MisplacedLogicalBytes+df117BelowShare(p)
+	}
+	fmt.Printf("F40PASS\t%d\t%s\tidle=%v\tmark=%q\tscan_ms=%d\tclassify_us=%d\tmisplaced=%d\tplaced=%d\tcpu_ms=%d\talloc=%d\tgraph_bytes=%d\tmis_bytes=%d\n", l.step, j, rep.foundNothing(),
+		rep.GraphMark, rep.ScanMS, cls, mis, moved, cpu.Milliseconds(), m1.TotalAlloc-m0.TotalAlloc, rep.GraphBytes, misB)
+	return rep
+}
+
+func (l *f40Lab) age(d time.Duration) {
+	seen := map[uint64]bool{}
+	for _, sub := range []string{"segments", "packs", "tiers"} {
+		filepath.WalkDir(filepath.Join(l.dir, sub), func(p string, e fs.DirEntry, err error) error {
+			if err != nil || e.IsDir() {
+				return nil
+			}
+			fi, err := os.Stat(p)
+			if err != nil {
+				return nil
+			}
+			if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+				if seen[st.Ino] {
+					return nil
+				}
+				seen[st.Ino] = true
+			}
+			mustOK(l.t, os.Chtimes(p, fi.ModTime().Add(-d), fi.ModTime().Add(-d)))
+			return nil
+		})
+	}
+}
+
+func (l *f40Lab) reopen() time.Duration {
+	mustOK(l.t, l.s.Close())
+	t0 := time.Now()
+	s, err := openStoreWith(l.dir, true, true, true)
+	mustOK(l.t, err)
+	l.s = s
+	return time.Since(t0)
+}
+
+func (l *f40Lab) advance(d time.Duration) {
+	l.byteC += float64(l.lastPhy) * d.Hours()
+	l.clock += d
+	l.age(d)
+}
+
+func (l *f40Lab) prune(k int) {
+	res, err := l.s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &k})
+	mustOK(l.t, err)
+	mustOK(l.t, l.s.ApplyHistoryPrune(&res))
+	for key, h := range l.hist {
+		keep := k + 1
+		if l.deleted[key] {
+			keep = k
+		}
+		if len(h) > keep {
+			drop := len(h) - keep
+			l.hist[key] = h[drop:]
+			l.vers[key] = l.vers[key][drop:]
+		}
+	}
+}
+
+func (l *f40Lab) run(step string) {
+	t := l.t
+	name, arg, _ := strings.Cut(step, ":")
+	c0, w0 := f40CPU(), time.Now()
+	_, wb0 := f40IO()
+	extra := ""
+	switch name {
+	case "tick":
+		d, err := time.ParseDuration(arg)
+		mustOK(t, err)
+		end := l.t0 + int64((l.clock + d).Seconds())
+		n := 0
+		for ; l.next < len(l.rows) && l.rows[l.next].t < end; l.next++ {
+			l.putRowCounted(l.rows[l.next])
+			n++
+		}
+		_, wb := f40IO()
+		_, alloc, _, _ := l.physical()
+		l.lastPhy = alloc
+		l.written += wb - wb0
+		wb0 = wb
+		l.advance(d)
+		extra = fmt.Sprintf("\trows=%d", n)
+	case "putN":
+		k, _ := strconv.Atoi(arg)
+		for i := 0; i < k && l.next < len(l.rows); i++ {
+			l.putRowCounted(l.rows[l.next])
+			l.next++
+		}
+	case "pass":
+		l.pass()
+	case "passN":
+		k, _ := strconv.Atoi(arg)
+		for range k {
+			l.pass()
+		}
+	case "conv":
+		n, quiet := 0, 0
+		for ; n < 12 && quiet < 2; n++ {
+			if rep := l.pass(); rep.foundNothing() && rep.RotatedBytes == 0 {
+				quiet++
+			} else {
+				quiet = 0
+			}
+		}
+		extra = fmt.Sprintf("\tpasses=%d", n)
+	case "reopen":
+		extra = fmt.Sprintf("\topen_ms=%.2f", float64(l.reopen().Microseconds())/1000)
+	case "prune":
+		k, _ := strconv.Atoi(arg)
+		l.prune(k)
+	case "delburst":
+		every, _ := strconv.Atoi(arg)
+		var keys []string
+		for k := range l.hist {
+			if !l.deleted[k] {
+				keys = append(keys, k)
+			}
+		}
+		slices.Sort(keys)
+		for i, key := range keys {
+			if i%every == every-1 {
+				mustOK(t, l.s.DeleteObject("b", key))
+				l.deleted[key] = true
+			}
+		}
+	case "snap":
+		entries, err := l.s.captureSnapshotEntries("b", "")
+		mustOK(t, err)
+		id := newUUIDv7()
+		mustOK(t, l.s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id,
+			CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}))
+		l.snaps = append(l.snaps, id)
+		var ch [][32]byte
+		for key, vs := range l.vers {
+			if !l.deleted[key] && len(vs) > 0 {
+				ch = append(ch, vs[len(vs)-1].chunks...)
+			}
+		}
+		for _, c := range ch {
+			l.snapSet[c]++
+		}
+		l.snapCh[id] = ch
+	case "dropsnap":
+		if len(l.snaps) > 0 {
+			id := l.snaps[0]
+			mustOK(t, l.s.deleteSnapshot(id))
+			for _, c := range l.snapCh[id] {
+				l.snapSet[c]--
+			}
+			delete(l.snapCh, id)
+			l.snaps = l.snaps[1:]
+		}
+	case "clock":
+		d, err := time.ParseDuration(arg)
+		mustOK(t, err)
+		l.advance(d)
+	case "ogc", "orepack", "ocompact", "oscan", "ocycle":
+		mustOK(t, l.s.Close())
+		phases := []string{name}
+		if name == "ocycle" {
+			phases = []string{"ogc", "orepack", "ocompact"}
+		}
+		for _, ph := range phases {
+			extra += df122Offline(t, l.dir, fmt.Sprintf("%d-%s", l.step, ph), ph)
+		}
+		s, err := openStoreWith(l.dir, true, true, true)
+		mustOK(t, err)
+		l.s = s
+	case "offline":
+		mustOK(t, l.s.Close())
+		_, err := repackStore(l.dir, repackOptions{Tier: "all", TargetBytes: defaultPackTargetBytes, MaxLivePercent: defaultRepackMaxLivePercent,
+			Compress: true, RawMinBenefit: archiveMinBenefit})
+		mustOK(t, err)
+		s, err := openStoreWith(l.dir, true, true, true)
+		mustOK(t, err)
+		l.s = s
+	case "migrate": // DF117: authority migration of version families (delta and rep records)
+		r, err := l.s.AuthorityMigrate(AuthPolicy{MinSaving: 0.01, MaxDepth: 2, Apply: true, AllowRep: true, AllowDelta: true, Order: "oldest"})
+		mustOK(t, err)
+		extra = fmt.Sprintf("\tadmitted=%d", r.Admitted)
+	case "census": // DF117: per tier, sealed packs, bytes, live bytes and small packs (below 1 MiB)
+		rr, err := l.s.computeReachabilityObserved(false, nil)
+		mustOK(t, err)
+		live := rr.liveSet()
+		var n, small [numTiers]int
+		var size, liveB [numTiers]int64
+		for _, u := range packUsagesForState(l.s.packSnap(), live) {
+			n[u.tier]++
+			size[u.tier] += u.Size
+			liveB[u.tier] += u.livePhysical()
+			if u.Size < 1<<20 {
+				small[u.tier]++
+			}
+		}
+		for tr := range numTiers {
+			extra += fmt.Sprintf("\t%v=%d/%d/%d/%d", tr, n[tr], small[tr], size[tr], liveB[tr])
+		}
+	case "track":
+		l.track()
+	case "frag":
+		extra = l.frag(arg)
+	case "cold":
+		n, tag, _ := strings.Cut(arg, ":")
+		k, _ := strconv.Atoi(n)
+		extra = l.cold(k, tag)
+	case "histcold":
+		n, tag, _ := strings.Cut(arg, ":")
+		k, _ := strconv.Atoi(n)
+		extra = l.histcold(k, tag)
+	case "dissect":
+		extra = l.dissect(arg)
+	case "loop":
+		n, body, _ := strings.Cut(arg, ":")
+		k, _ := strconv.Atoi(n)
+		for range k {
+			for _, st := range strings.Split(body, ";") {
+				l.run(st)
+			}
+		}
+		return
+	default:
+		t.Fatalf("unknown step %q", step)
+	}
+	_, wb := f40IO()
+	l.written += wb - wb0
+	app, alloc, packs, segs := l.physical()
+	l.lastPhy = alloc
+	l.byteT += float64(alloc)
+	fmt.Printf("F40STEP\t%d\t%s\tcpu=%.4f\twall=%.4f\twrite_bytes=%d\tapp=%d\talloc=%d\tpacks=%d\tsegs=%d\tclock_h=%.1f%s\n", l.step, step,
+		(f40CPU() - c0).Seconds(), time.Since(w0).Seconds(), wb-wb0, app, alloc, packs, segs, l.nowH(), extra)
+	l.step++
+}
+
+// putRowCounted keeps per-key version counts and first put times that survive pruning (cadence).
+func (l *f40Lab) putRowCounted(r f40Row) {
+	before := len(l.vers[r.key])
+	l.putRow(r)
+	if len(l.vers[r.key]) > before {
+		if _, ok := l.firstT[r.key]; !ok {
+			l.firstT[r.key] = l.vers[r.key][len(l.vers[r.key])-1].t
+		}
+		l.count[r.key]++
+	}
+}
+
+// dissect: live/dead/unit payload in packs and segments (as DF85), byte totals only.
+func (l *f40Lab) dissect(tag string) string {
+	rr, err := l.s.reachabilityScanOpts(reachOpts{})
+	mustOK(l.t, err)
+	live := rr.liveSet()
+	seen := map[[32]byte]bool{}
+	var pkLive, pkDead, sgLive, sgDead, units int64
+	inos := map[uint64]bool{}
+	filepath.WalkDir(l.dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		sealed := strings.HasSuffix(p, ".pack")
+		if !sealed && !strings.HasSuffix(p, ".seg") && !strings.HasSuffix(p, ".sg2") {
+			return nil
+		}
+		var st syscall.Stat_t
+		if syscall.Stat(p, &st) != nil || inos[st.Ino] {
+			return nil
+		}
+		inos[st.Ino] = true
+		var es []packEntry
+		if sealed {
+			_, e, err := loadPackFile(p)
+			if err != nil {
+				return nil
+			}
+			es = e
+		} else {
+			sc, err := scanSegmentFile(p)
+			if err != nil {
+				return nil
+			}
+			es = sc.entries
+		}
+		f, _ := os.Open(p)
+		defer f.Close()
+		for _, e := range es {
+			unit := false
+			if e.codec == packCodecRaw && e.stored >= 4 {
+				var m [4]byte
+				if _, err := f.ReadAt(m[:], int64(e.off)); err == nil && string(m[:]) == txnMagic {
+					unit = true
+				}
+			}
+			isLive := live.has(e.sha) && !seen[e.sha]
+			if isLive {
+				seen[e.sha] = true
+			}
+			switch {
+			case unit:
+				units += int64(e.stored)
+			case isLive && sealed:
+				pkLive += int64(e.stored)
+			case isLive:
+				sgLive += int64(e.stored)
+			case sealed:
+				pkDead += int64(e.stored)
+			default:
+				sgDead += int64(e.stored)
+			}
+		}
+		return nil
+	})
+	return fmt.Sprintf("\tdissect=%s\tpk_live=%d\tpk_dead=%d\tsg_live=%d\tsg_dead=%d\tunits=%d", tag, pkLive, pkDead, sgLive, sgDead, units)
+}
+
+func TestF40Lab(t *testing.T) {
+	spec := os.Getenv("F40_MANIFEST")
+	if spec == "" {
+		t.Skip("set F40_MANIFEST")
+	}
+	dir := t.TempDir()
+	if d := os.Getenv("F40_KEEPDIR"); d != "" {
+		os.RemoveAll(d)
+		mustOK(t, os.MkdirAll(d, 0o755))
+		dir = d
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	rows := f40Rows(t, spec)
+	l := &f40Lab{t: t, dir: dir, s: s, rows: rows, hist: map[string][][]byte{}, vers: map[string][]f40Ver{}, deleted: map[string]bool{},
+		snapSet: map[[32]byte]int{}, snapCh: map[string][][32]byte{}, opt: defaultMaintOptions(), recs: map[[32]byte]*f40Rec{},
+		chunkOf: map[[32]byte][2]string{}, firstT: map[string]int64{}, count: map[string]int{}}
+	if len(rows) > 0 {
+		l.t0 = rows[0].t
+	}
+	if v, err := strconv.Atoi(os.Getenv("F40_MAXLIVE")); err == nil {
+		l.opt.MaxLivePercent = v
+	}
+	if p := os.Getenv("F40_DEATHS"); p != "" {
+		l.deaths = map[[32]byte]float64{}
+		f, err := os.Open(p)
+		mustOK(t, err)
+		sc := bufio.NewScanner(f)
+		for sc.Scan() {
+			fs := strings.Split(sc.Text(), "\t")
+			if len(fs) < 6 || fs[0] == "sha" {
+				continue
+			}
+			var sum [32]byte
+			hex.Decode(sum[:], []byte(fs[0]))
+			d, _ := strconv.ParseFloat(fs[5], 64)
+			l.deaths[sum] = d
+		}
+		f.Close()
+	}
+	if os.Getenv("DF117_VERIFY") == "1" { // every incremental pack class is compared with a fresh one
+		defer df117LabVerify()()
+	}
+	for _, st := range strings.Split(os.Getenv("F40_SCRIPT"), ",") {
+		if st = strings.TrimSpace(st); st != "" {
+			l.run(st)
+		}
+	}
+	var ms runtime.MemStats
+	runtime.ReadMemStats(&ms)
+	if p := os.Getenv("F40_RECOUT"); p != "" {
+		f, err := os.Create(p)
+		mustOK(t, err)
+		w := bufio.NewWriter(f)
+		fmt.Fprintln(w, "sha\tborn\tborn_h\tdeath\tdeath_track\tdeath_h\tstored\tlogical\tfiles\tcopied\tkey\tvi\tfreed_h")
+		for sum, r := range l.recs {
+			dh := r.deathH
+			if r.death < 0 {
+				dh = -1
+			}
+			fh := r.freedH
+			if r.death < 0 {
+				fh = -1
+			}
+			fmt.Fprintf(w, "%x\t%d\t%.2f\t%d\t%d\t%.2f\t%d\t%d\t%d\t%d\t%s\t%d\t%.2f\n", sum, r.born, r.bornH, r.death, r.death, dh, r.stored, r.logical, r.files, r.copied, r.key, r.vi, fh)
+		}
+		mustOK(t, w.Flush())
+		mustOK(t, f.Close())
+	}
+	l.reopen()
+	n := 0
+	for key, vs := range l.hist {
+		if l.deleted[key] {
+			if _, _, err := l.s.GetObject("b", key); err == nil {
+				t.Fatalf("%s: deleted key readable", key)
+			}
+		} else {
+			_, got, err := l.s.GetObject("b", key)
+			mustOK(t, err)
+			if sha256.Sum256(got) != sha256.Sum256(vs[len(vs)-1]) {
+				t.Fatalf("%s: current differs", key)
+			}
+			n++
+		}
+		old, _, err := l.s.ListVersions("b", key)
+		mustOK(t, err)
+		want := len(vs) - 1
+		if l.deleted[key] {
+			want = len(vs)
+		}
+		if len(old) != want {
+			t.Fatalf("%s: %d historical versions, want %d", key, len(old), want)
+		}
+		for i, v := range old {
+			man, err := l.s.readVerifiedManifest(v.manifestUUID, v.manifestSHA256)
+			mustOK(t, err)
+			b, err := l.s.readManifestRange(man, byteRange{0, man.TotalLength - 1})
+			mustOK(t, err)
+			if sha256.Sum256(b) != sha256.Sum256(vs[i]) {
+				t.Fatalf("%s: historical version %d differs", key, i)
+			}
+			n++
+		}
+	}
+	mustOK(t, l.s.Close())
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("verify -deep: %+v", v.Issues)
+	}
+	mustOK(t, s.Close())
+	fmt.Printf("F40CHECK\treads=%d\tverify_deep=ok\tbyte_steps=%.0f\tbyte_hours=%.0f\twrite_bytes=%d\theap_sys=%d\ttracked=%d\n", n, l.byteT, l.byteC, l.written, ms.HeapSys, len(l.recs))
+}
+
+// TestDF117Scale (generated workload, labelled as such): a store of DF117_SCALE="keys:versions:churn:passes" --
+// keys objects each written versions times (all history retained), then passes placement passes, each after
+// churn overwrites of random keys. Prints per-pass mark, classify and pass CPU, allocations and graph bytes, so
+// cost can be compared across store sizes at constant churn (sparse: few keys, many versions; dense: the reverse).
+func TestDF117Scale(t *testing.T) {
+	spec := os.Getenv("DF117_SCALE")
+	if spec == "" {
+		t.Skip("set DF117_SCALE")
+	}
+	var keys, versions, churn, passes int
+	if _, err := fmt.Sscanf(strings.ReplaceAll(spec, ":", " "), "%d %d %d %d", &keys, &versions, &churn, &passes); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer func() { s.Close() }()
+	mustOK(t, s.CreateBucket("b"))
+	rng := rand.New(rand.NewSource(117))
+	body := func(k, v int) []byte {
+		b := make([]byte, 2048+k%3000)
+		r := rand.New(rand.NewSource(int64(k)))
+		r.Read(b)
+		copy(b[(v*131)%(len(b)-16):], fmt.Sprintf("v%08d", v))
+		return b
+	}
+	ver := make([]int, keys)
+	for v := range versions {
+		for k := range keys {
+			_, err := s.PutObject("b", fmt.Sprintf("k%06d", k), body(k, v), "application/octet-stream", nil)
+			mustOK(t, err)
+			ver[k] = v
+		}
+	}
+	opt := defaultMaintOptions()
+	opt.reuse = true
+	opt.Placement = os.Getenv("DF117_PLACE") == "1"
+	for range 3 { // settle: build the graph, place the backlog
+		_, err := s.maintainOnline(t.Context(), opt)
+		mustOK(t, err)
+	}
+	for p := range passes {
+		for range churn {
+			k := rng.Intn(keys)
+			ver[k]++
+			_, err := s.PutObject("b", fmt.Sprintf("k%06d", k), body(k, ver[k]), "application/octet-stream", nil)
+			mustOK(t, err)
+		}
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		c0 := f40CPU()
+		rep, err := s.maintainOnline(t.Context(), opt)
+		cpu := f40CPU() - c0
+		runtime.ReadMemStats(&m1)
+		mustOK(t, err)
+		var cls int64
+		var classified int
+		if rep.Placement != nil {
+			cls, classified = rep.Placement.ClassifyMicros, df117Classified(rep.Placement)
+		}
+		fmt.Printf("DF117SCALE\tpass=%d\tkeys=%d\tversions=%d\tchurn=%d\tmark=%q\tscan_ms=%d\tclassify_us=%d\tclassified=%d\tcpu_ms=%d\talloc=%d\tgraph_bytes=%d\theap=%d\n",
+			p, keys, versions, churn, rep.GraphMark, rep.ScanMS, cls, classified, cpu.Milliseconds(), m1.TotalAlloc-m0.TotalAlloc, rep.GraphBytes, m1.HeapAlloc)
+	}
+	mustOK(t, s.Close())
+	t0 := time.Now()
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	c0 := f40CPU()
+	rep, err := s.maintainOnline(t.Context(), opt)
+	mustOK(t, err)
+	fmt.Printf("DF117REOPEN\topen_ms=%d\tfirst_pass_cpu_ms=%d\tmark=%q\tgraph_bytes=%d\n", time.Since(t0).Milliseconds(), (f40CPU() - c0).Milliseconds(), rep.GraphMark, rep.GraphBytes)
+}
+
+// df122Offline runs one offline command as the CLI does and returns its measurements.
+func df122Offline(t *testing.T, dir, tag, what string) string {
+	runtime.GC()
+	var m0, m1 runtime.MemStats
+	runtime.ReadMemStats(&m0)
+	var cpuf *os.File
+	prof := os.Getenv("DF122_PROF")
+	if prof != "" {
+		os.MkdirAll(prof, 0o755)
+		cpuf, _ = os.Create(filepath.Join(prof, tag+".cpu"))
+		pprof.StartCPUProfile(cpuf)
+	}
+	rb0, wb0 := f40IO()
+	c0, w0 := f40CPU(), time.Now()
+	var res string
+	switch what {
+	case "ogc":
+		r, err := gcCollect(dir, true)
+		mustOK(t, err)
+		res = fmt.Sprintf("chunks_del=%d man_del=%d packs_del=%d bytes_del=%d", r.ChunksDeleted, r.ManifestsDeleted, r.PacksDeleted, r.BytesDeleted)
+	case "orepack":
+		r, err := repackStore(dir, repackOptions{Tier: "all", TargetBytes: defaultPackTargetBytes, MaxLivePercent: defaultRepackMaxLivePercent,
+			Compress: true, RawMinBenefit: archiveMinBenefit})
+		mustOK(t, err)
+		res = fmt.Sprintf("sel=%d rewritten=%d dead=%d written=%d recs=%d bw=%d bdel=%d plain=%d preset=%d transported=%d refused=%d screened=%d raw=%d comp=%d logical=%d",
+			r.PacksSelected, r.PacksRewritten, r.PacksFullyDead, r.PacksWritten, r.RecordsCopied, r.BytesWritten, r.BytesDeleted,
+			r.PlainTransported, r.PresetTransported, r.RecordsTransported, r.KeepRefused, r.KeepScreened, r.RawRecords, r.CompressedRecords, r.LogicalBytes)
+	case "ocompact":
+		opt := defaultCompactOptions()
+		r, err := compactStore(dir, opt)
+		mustOK(t, err)
+		j, _ := json.Marshal(r)
+		res = "res=" + string(j)
+	case "oscan":
+		r, err := gcCollect(dir, false)
+		mustOK(t, err)
+		res = fmt.Sprintf("dry_reclaim=%d", r.ReclaimableDiskBytes)
+	}
+	wall, cpu := time.Since(w0), f40CPU()-c0
+	rb1, wb1 := f40IO()
+	if cpuf != nil {
+		pprof.StopCPUProfile()
+		cpuf.Close()
+		if f, err := os.Create(filepath.Join(prof, tag+".alloc")); err == nil {
+			pprof.Lookup("allocs").WriteTo(f, 0)
+			f.Close()
+		}
+	}
+	runtime.ReadMemStats(&m1)
+	return fmt.Sprintf("\n\tDF122OFF\t%s\tcpu_ms=%d\twall_ms=%d\talloc_mb=%.1f\tmallocs=%d\tread_kb=%d\twrite_kb=%d\t%s", tag, cpu.Milliseconds(),
+		wall.Milliseconds(), float64(m1.TotalAlloc-m0.TotalAlloc)/(1<<20), m1.Mallocs-m0.Mallocs, (rb1-rb0)>>10, (wb1-wb0)>>10, res)
+}

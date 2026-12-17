@@ -1,0 +1,55 @@
+# baseline 4b7e0994, z3 synth:zipf:120000:200000:3:0.5:1, DF122OFF lines
+	DF122OFF	3-ogc	cpu_ms=3712	wall_ms=3690	alloc_mb=405.3	mallocs=2526309	read_kb=834876	write_kb=21256	chunks_del=0 man_del=0 packs_del=0 bytes_del=0
+	DF122OFF	3-orepack	cpu_ms=37625	wall_ms=18058	alloc_mb=5986.3	mallocs=8059592	read_kb=293504	write_kb=470352	sel=43 rewritten=43 dead=0 written=21 recs=400000 bw=481181419 bdel=1450216230 plain=0 preset=0 transported=0 refused=0 screened=0 raw=50230 comp=349812 logical=1350617217
+	DF122OFF	3-ocompact	cpu_ms=1051	wall_ms=652	alloc_mb=450.7	mallocs=2643716	read_kb=0	write_kb=0
+	DF122OFF	6-ogc	cpu_ms=816	wall_ms=648	alloc_mb=361.3	mallocs=1775630	read_kb=0	write_kb=5012	chunks_del=0 man_del=0 packs_del=1 bytes_del=1034138
+	DF122OFF	6-orepack	cpu_ms=6771	wall_ms=3805	alloc_mb=1914.0	mallocs=3131488	read_kb=4	write_kb=121664	sel=21 rewritten=21 dead=0 written=6 recs=103488 bw=124503587 bdel=481181419 plain=36737 preset=0 transported=0 refused=0 screened=0 raw=20818 comp=82682 logical=349262134
+	DF122OFF	6-ocompact	cpu_ms=568	wall_ms=386	alloc_mb=339.6	mallocs=1732194	read_kb=0	write_kb=0
+F40CHECK	reads=51287	verify_deep=ok	byte_steps=4960235520	byte_hours=0	write_bytes=2992148480	heap_sys=3887071232	tracked=0
+
+# pprof -top -cum, 6-orepack (churn repack)
+File: lab-base.test
+Build ID: b23ac98f08777976669afb41aa6bd0a6850e8adc
+Type: cpu
+Time: 2026-12-17 00:37:44 UTC
+Duration: 3.81s, Total samples = 6.66s (174.98%)
+Showing nodes accounting for 5.77s, 86.64% of 6.66s total
+Dropped 296 nodes (cum <= 0.03s)
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      4.30s 64.56%  zeros3.parallelForState[go.shape.*uint8].func1
+         0     0%     0%      3.01s 45.20%  zeros3.decodePackPayloadD
+         0     0%     0%      2.71s 40.69%  zeros3.(*Store).stageRecordsParallel.func2.3
+     0.02s   0.3%   0.3%      2.27s 34.08%  zeros3.inflateInto
+     0.01s  0.15%  0.45%      2.23s 33.48%  zeros3.inflateIn
+     0.02s   0.3%  0.75%      2.19s 32.88%  zeros3.inflateExact
+     1.83s 27.48% 28.23%      1.99s 29.88%  zeros3.infFast
+     0.01s  0.15% 28.38%      1.96s 29.43%  zeros3.(*Store).casReadH
+         0     0% 28.38%      1.77s 26.58%  testing.tRunner
+         0     0% 28.38%      1.77s 26.58%  zeros3.(*f40Lab).run
+         0     0% 28.38%      1.77s 26.58%  zeros3.TestF40Lab
+         0     0% 28.38%      1.77s 26.58%  zeros3.df122Offline
+         0     0% 28.38%      1.77s 26.58%  zeros3.repackStore
+         0     0% 28.38%      1.61s 24.17%  zeros3.(*packState).readPackedRecord (inline)
+     0.01s  0.15% 28.53%      1.61s 24.17%  zeros3.(*packState).readPackedRecordP
+         0     0% 28.53%      1.61s 24.17%  zeros3.(*packState).readPackedT (inline)
+         0     0% 28.53%      1.46s 21.92%  zeros3.(*Store).repack
+         0     0% 28.53%      1.44s 21.62%  zeros3.(*Store).replacePacksLive (inline)
+         0     0% 28.53%      1.44s 21.62%  zeros3.(*Store).replacePacksToLive
+         0     0% 28.53%      1.42s 21.32%  zeros3.(*Store).carryLivePacks
+         0     0% 28.53%      1.42s 21.32%  zeros3.(*Store).carryLivePacksOnce
+     0.06s   0.9% 29.43%      1.34s 20.12%  zeros3.(*pdEncoder).Encode
+         0     0% 29.43%      1.27s 19.07%  zeros3.(*Store).carryLivePacksOnce.func11
+         0     0% 29.43%      1.24s 18.62%  zeros3.(*packCompressor).encode
+         0     0% 29.43%      1.22s 18.32%  zeros3.(*packCompressor).encodePreset
+         0     0% 29.43%      1.02s 15.32%  zeros3.(*Store).publishPack (inline)
+         0     0% 29.43%      1.02s 15.32%  zeros3.(*Store).publishPackExact
+         0     0% 29.43%         1s 15.02%  zeros3.(*packCompressor).carried
+         0     0% 29.43%      0.98s 14.71%  zeros3.verifyPackFile (inline)
+         0     0% 29.43%      0.98s 14.71%  zeros3.verifyPackFileReport (inline)
+         0     0% 29.43%      0.98s 14.71%  zeros3.verifyPackFileSeed
+         0     0% 29.43%      0.98s 14.71%  zeros3.verifyPackFileWhile
+         0     0% 29.43%      0.96s 14.41%  zeros3.(*coldCarry).transportPlain
+         0     0% 29.43%      0.88s 13.21%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 29.43%      0.88s 13.21%  crypto/internal/fips140/sha256.block
+     0.88s 13.21% 42.64%      0.88s 13.21%  crypto/internal/fips140/sha256.blockSHANI
+         0     0% 42.64%      0.88s 13.21%  zeros3.(*coldCarry).decodeCarried

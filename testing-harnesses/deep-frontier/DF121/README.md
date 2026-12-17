@@ -57,6 +57,12 @@ Materializing keeps independent namespaces, per-key history and retained roots e
   lanes, except TestAuthorityRevertRestoresCDC and TestAuthorityBaseRetentionAfterNamespacePruning under
   retire-all, which fail identically at the pin.
 
+## Integration with DF122 (research/df121-122-integration)
+- No textual conflict: DF122 changes only the offline `repack` carry (exclusive store lock); DF121 changes the
+  online fork/restore publication path. Neither touches roots, reachability, gc or formats of the other. Source map
+  regenerated with DF106 tocshift.py against 4b7e0994, rgProducerSource with TestDF45ProducerIdentity.
+- TestDF121*, TestDF122*, TestDF100*, TestFB02_Snapshot* on the combined tree: ok (DF122 also under retire-all).
+
 ## Thin spots
 - The completion table is memory only: after a restart an in-flight batch's entries are "outcome unknown"
   though they committed once (tested); the caller reruns. Cross-store forks and restores stay per-entry.

@@ -1,0 +1,40 @@
+== django
+A   n=4 ok=True repack_cpu=8226 (8095, 8397) repack_wall=3848 (3808, 3922) gc_cpu=565 compact_cpu=440 repack_alloc=2031 recs=43395
+A2  n=4 ok=True repack_cpu=8298 (8000, 8369) repack_wall=3864 (3756, 3947) gc_cpu=556 compact_cpu=427 repack_alloc=2038 recs=43395
+B   n=4 ok=True repack_cpu=6864 (6445, 6905) repack_wall=3526 (3322, 3537) gc_cpu=576 compact_cpu=452 repack_alloc=1312 recs=43395
+B0  n=4 ok=True repack_cpu=8134 (8008, 8350) repack_wall=3804 (3749, 3880) gc_cpu=536 compact_cpu=415 repack_alloc=2038 recs=43395
+   B/A cpu 0.835  A2/A 1.009  B0/A 0.989
+   B/A wall 0.916
+   bytes written identical across arms per round: False
+== req
+A   n=4 ok=True repack_cpu=2304 (2213, 2513) repack_wall=1110 (1066, 1226) gc_cpu=244 compact_cpu=100 repack_alloc=592 recs=16412
+A2  n=4 ok=True repack_cpu=2290 (2237, 2464) repack_wall=1110 (1088, 1212) gc_cpu=241 compact_cpu=97 repack_alloc=587 recs=16327
+B   n=4 ok=True repack_cpu=2035 (1945, 2180) repack_wall=1058 (1014, 1130) gc_cpu=256 compact_cpu=114 repack_alloc=445 recs=16412
+B0  n=4 ok=True repack_cpu=2257 (2211, 2323) repack_wall=1098 (1077, 1116) gc_cpu=237 compact_cpu=96 repack_alloc=586 recs=16327
+   B/A cpu 0.883  A2/A 0.994  B0/A 0.979
+   B/A wall 0.954
+   bytes written identical across arms per round: False
+== sqla
+A   n=4 ok=True repack_cpu=7876 (7714, 8028) repack_wall=3536 (3470, 3590) gc_cpu=270 compact_cpu=248 repack_alloc=1930 recs=22810
+A2  n=4 ok=True repack_cpu=7930 (7784, 7943) repack_wall=3555 (3510, 3573) gc_cpu=272 compact_cpu=243 repack_alloc=1926 recs=22810
+B   n=4 ok=True repack_cpu=6229 (6163, 6338) repack_wall=3096 (3060, 3154) gc_cpu=270 compact_cpu=244 repack_alloc=1151 recs=22810
+B0  n=4 ok=True repack_cpu=7910 (7722, 7987) repack_wall=3560 (3457, 3587) gc_cpu=280 compact_cpu=248 repack_alloc=1928 recs=22810
+   B/A cpu 0.791  A2/A 1.007  B0/A 1.004
+   B/A wall 0.876
+   bytes written identical across arms per round: True
+== z1
+A   n=4 ok=True repack_cpu=10580 (10451, 11059) repack_wall=4565 (4503, 4808) gc_cpu=810 compact_cpu=605 repack_alloc=1973 recs=123272
+A2  n=4 ok=True repack_cpu=10888 (10616, 11217) repack_wall=4688 (4574, 4778) gc_cpu=824 compact_cpu=616 repack_alloc=1974 recs=123272
+B   n=4 ok=True repack_cpu=9152 (9030, 9336) repack_wall=4241 (4200, 4315) gc_cpu=836 compact_cpu=636 repack_alloc=1273 recs=123273
+B0  n=4 ok=True repack_cpu=10464 (10370, 11009) repack_wall=4516 (4486, 4798) gc_cpu=812 compact_cpu=588 repack_alloc=1972 recs=123272
+   B/A cpu 0.865  A2/A 1.029  B0/A 0.989
+   B/A wall 0.929
+   bytes written identical across arms per round: False
+== z4
+A   n=4 ok=True repack_cpu=14612 (14051, 14758) repack_wall=6272 (6053, 6381) gc_cpu=1058 compact_cpu=748 repack_alloc=2669 recs=170116
+A2  n=4 ok=True repack_cpu=14564 (14232, 15211) repack_wall=6278 (6097, 6557) gc_cpu=1036 compact_cpu=754 repack_alloc=2673 recs=170116
+B   n=4 ok=True repack_cpu=12291 (11946, 13331) repack_wall=5746 (5545, 6185) gc_cpu=1064 compact_cpu=808 repack_alloc=1692 recs=170116
+B0  n=4 ok=True repack_cpu=14448 (14138, 15314) repack_wall=6222 (6035, 6650) gc_cpu=1056 compact_cpu=767 repack_alloc=2671 recs=170116
+   B/A cpu 0.841  A2/A 0.997  B0/A 0.989
+   B/A wall 0.916
+   bytes written identical across arms per round: False
