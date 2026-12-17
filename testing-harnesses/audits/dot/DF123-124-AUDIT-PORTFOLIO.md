@@ -145,3 +145,18 @@ producer stamps; compose any chosen changes in a fresh stamp.
   replacing double escaped allocation and re-scanning existing
   validated ID/digest pairs improved isolated ordinary cost.
   Exact codec parity, no actual engine/HTTP claim yet.
+- [MA4832 signed paged views](ma4832/RESULT.md): bounded portable SHA
+  saves 6.77 MB on a 24k-row view; exact portable frames and restore
+  witnesses remain. No reliable latency improvement, no default.
+- [MA4834 exact Content-Length](ma4834/RESULT.md): a second scan buys
+  8.39 MB less allocation at 6.29 MB wire in ordinary and
+  race; timing was inconclusive. [LR1170](lr1170/README.md) isolates
+  the reader geometry and lists the primary literature.
+- [MA4836 verified row replay](ma4836/RESULT.md): removes the sizing
+  prepass and typed row re-encoding for wide paged only; exact signed
+  bodies, 47.32→38.90 MB ordinary, 2/3 ordinary and 3/3 race paired
+  wins. Not additive with MA4832. [HTTP/2 holdout](ma4842/PLAN.md)
+  broadens keys, concurrency, and CPU measurement before selection.
+- [MA4838 bounded row capacity](ma4838/PLAN.md) and
+  [MA4840 catalog scratch](ma4840/PLAN.md) are independent queued
+  allocation experiments. Neither assumes declarations authenticate data.
