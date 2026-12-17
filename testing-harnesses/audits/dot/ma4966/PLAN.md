@@ -1,0 +1,3 @@
+# MA4966: native small-object geometry for LR1220
+
+Two fresh deterministic stores record the same small writes in six sealed arrivals, move sealed packs cold, and offload to the same disposable signed S3-compatible endpoint under different prefixes. Compare the original prune-cohort pass and the existing explicitly test-only arrival grouping control. Count real remote object sizes and byte-exact verified payloads, then calculate an illustrative 128 KiB floor on recorded sizes. Confirm whether actual geometry creates eligible small objects; do not infer provider charges, change grouping rules, or conflate bundling with cleaner rewrites after prune. Log no improvement as a legitimate outcome rather than changing actual thresholds to force one.

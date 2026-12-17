@@ -51,8 +51,18 @@ export MA4956_FS="$out/stores"
  export GO111MODULE=on AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go zeros3_ma4956_test.go zeros3_ma4956_stock_test.go);$(sha256sum "$root/owner-df123124/manifest.json")"
  tests='^Test(MA4956DecisionMapExact|DF118CleanRule|DF118EconomicCleaner|DF118RetireGraceFromRetirement|DF118OnlineBundleHold|DF22RemoteOffloadReadRecallCollect)$' 
  original="$AUDIT_INPUT_KEY"
- export AUDIT_INPUT_KEY="$original;$(sha256sum "$out/recover-focus.py" "$out/raw"/legacy-focus-*)"
- run_phase focus-legacy "$out/raw/focus-legacy.log" python3 "$out/recover-focus.py" "$out"
+ normalbin="$out/tmp/owner-focus.test"
+ focusGroups="$tests"
+ if [[ -f "$out/tmp/owner-focus.test" && -s "$out/raw/legacy-focus-binary.sha256" ]]; then
+    export AUDIT_INPUT_KEY="$original;$(sha256sum "$out/recover-focus.py" "$out/raw"/legacy-focus-*)"
+    run_phase focus-legacy "$out/raw/focus-legacy.log" python3 "$out/recover-focus.py" "$out"
+    normalbin="$out/tmp/focus.test"
+    focusGroups='^TestMA4956DecisionMapExact$'
+    printf 'legacy\n' >"$out/raw/normal-lane.txt"
+ else
+    # A fresh checkout does not have the old executable; run all groups.
+    printf 'full\n' >"$out/raw/normal-lane.txt"
+ fi
  for p in focus race;do
   if (( $(df -m "$out/stores"|awk 'NR==2{print $4}') < 460 )); then
    python3 "$root/run-tools/cache-reclaim.py" "$d/cache" --min-free 730000000 --age-hours 0 >&2
@@ -62,7 +72,7 @@ export MA4956_FS="$out/stores"
   phase="owner-$p"
   localdst="$out/tmp/owner-$p.test"
   groups="$tests"
-  if [[ "$p" == focus ]];then localdst="$out/tmp/focus.test"; groups='^TestMA4956DecisionMapExact$';fi
+  if [[ "$p" == focus ]];then localdst="$normalbin"; groups="$focusGroups";fi
   exe="$(select_test_output "$localdst" "$out/raw/$p-binary.log" "$p-binary")"
   export AUDIT_INPUT_KEY="$original"
   run_executable_phase "$p-binary" "$out/raw/$p-binary.log" "$exe" env GOGC=30 GOMEMLIMIT=1800MiB go test "${args[@]}" -c -o "$exe" .
@@ -73,7 +83,7 @@ export MA4956_FS="$out/stores"
   export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe")"
   run_phase "$phase" "$out/raw/$phase.log" env TMPDIR="$out/stores" "$exe" -test.count=1 -test.v -test.run "$groups"
  done
- exe="$(select_test_output "$out/tmp/focus.test" "$out/raw/focus-binary.log" focus-binary)"
+ exe="$(select_test_output "$normalbin" "$out/raw/focus-binary.log" focus-binary)"
  export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe")"
  run_phase authority-focus "$out/raw/authority-focus.log" env TMPDIR="$out/stores" ZEROS3_G1_RETIRE_ALL=1 "$exe" -test.count=1 -test.v -test.run '^Test(DF118CleanRule|DF22RemoteOffloadReadRecallCollect)$' 
 
