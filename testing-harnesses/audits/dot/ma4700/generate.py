@@ -16,6 +16,7 @@ once("exec func() nsBatchReply) (nsBatchReply, int, string, error)",
 if p.count("return nsBatchReply{},")!=6:raise SystemExit("unexpected failure exits")
 p=p.replace("return nsBatchReply{},","return nil,")
 once("var reply nsBatchReply","var reply any")
+once("r.reply = &reply", "r.reply = reply")
 once("reply = exec()", """typed := exec()
     if len(typed.Items) >= 32 {
         if wire, err := json.Marshal(typed); err == nil {
