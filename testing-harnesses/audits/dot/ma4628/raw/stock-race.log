@@ -1,0 +1,10 @@
+=== RUN   TestMA4628Ext4BackupHoldout
+    zeros3_ma4604_test.go:32: MA4628 actual_store_filesystem_magic=ef53
+    zeros3_ma4604_test.go:94: MA4628 stage=capture corpus_files=1047 corpus_bytes=12593481 packed_files=23 verified_remote_bytes=6678780 alloc=76632992 process_write_bytes=13475840 elapsed_ms=720
+    zeros3_ma4604_test.go:94: MA4628 stage=linked corpus_files=1047 corpus_bytes=12593481 packed_files=23 verified_remote_bytes=6678780 alloc=90693632 process_write_bytes=40960 elapsed_ms=245
+    zeros3_ma4604_test.go:94: MA4628 stage=restore corpus_files=1047 corpus_bytes=12593481 packed_files=23 verified_remote_bytes=6678780 alloc=64830712 process_write_bytes=13451264 elapsed_ms=242
+    zeros3_ma4604_test.go:137: MA4628 mount_file_blocks capture=13459456 capture_inodes=26 generations=13475840 generations_inodes=30 restored=13447168 restored_inodes=23
+    zeros3_ma4604_test.go:138: MA4628 signed_exact=32
+--- PASS: TestMA4628Ext4BackupHoldout (4.13s)
+PASS
+ok  	zeros3	5.173s

@@ -9,8 +9,8 @@
 - 01:34 continuation: [MA4626](ma4626/README.md) seals the exact-consumed
   inventory binding and verifier scratch in one stamp. Two focused plus
   nine owner groups passed normal/race, dual Linux and exact inverse.
-  [MA4628](ma4628/PLAN.md) stock focus passed on real ext4; race and
-  scratch controls remain on the serial runner.
+  [MA4628](ma4628/PLAN.md) stock focus/race and scratch focus passed on
+  real ext4; exact receipts checkpointed. Scratch race remains.
 - [Read the recovery guide](run-tools/df119120-recovery.md). Check exact
   owner and both native locks before resuming anything; do not rerun a
   matching successful phase. [Hosted checker](run-tools/inspect-hosted-phases.js)
