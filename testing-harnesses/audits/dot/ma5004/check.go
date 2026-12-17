@@ -75,10 +75,10 @@ func TestMA5004TinyOptionalGroupCap(t *testing.T) {
 					t.Fatalf("competing candidacy %+v", u)
 				}
 			}
-			in, bytes := inventoryMA5004(t, s)
+			in, initialBytes := inventoryMA5004(t, s)
 			opt := df72TestOpts()
 			opt.MaxSourcePacks = capn
-			prev, oldBytes := in, bytes
+			prev, oldBytes := in, initialBytes
 			attempted := 0
 			for step := range 3 {
 				mr := df85Pass(t, s, opt)
