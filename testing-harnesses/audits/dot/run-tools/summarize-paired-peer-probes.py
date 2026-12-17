@@ -15,6 +15,8 @@ rules={
                  labels={1:"compact capture",2:"compact presized capture"}, rounds=3, lanes=("owner-focus","owner-race")),
     "lr1188":dict(marker="LR1188", group="rate", arms=(0,1,2,3), comparators=(0,3),
                  labels={1:"raw unknown length",2:"gzip automatic decode"}, rounds=4, lanes=("probe",)),
+    "lr1190":dict(marker="LR1190", group="rate", arms=(0,1,2,3), comparators=(0,3),
+                 labels={1:"raw unknown length",2:"gzip automatic decode"}, rounds=4, lanes=("probe",)),
 }
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument("stage",choices=rules)
