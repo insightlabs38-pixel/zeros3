@@ -1,0 +1,201 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -115,38 +115,38 @@
+ //    41323    Store locking and safe offline GC
+ //    41655    Offline compaction (`zeros3 compact`)
+ //    43315    Pack reclamation and repacking (`zeros3 repack`)
+-//    45749    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    46209    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50381    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    50893    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51406    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    52639    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57066    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    60083    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61052    Delta sync client, credentials, and parallel transfer
+-//    65312    Bulk logical-chunk transport (v2)
+-//    66226    Recursive directory sync
+-//    67156    Remote replication (`zeros3 replicate`)
+-//    68526    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69501    Namespace (prefix/bucket) replication
+-//    72316    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72524    Snapshots and restore
+-//    74800    Structural diff and inspect (introspection)
+-//    77451    Portable snapshot bundles (`zeros3 bundle`)
+-//    79273    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80153    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    99722    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112113    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120013    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121099    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122455    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   123687    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125139    Verified decoded-window cache (B9)
+-//   127425    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   128781    Windowed and estimated similarity deltas (extracted dcore)
+-//   131040    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139167    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145439    CLI dispatch, HTTP server/startup, and main
++//    45646    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    46106    Online maintenance: epochs, pins, live GC and repack (B4)
++//    50278    Optimization scheduling: dirty families, bounded slices (DF27)
++//    50790    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51303    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    52536    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    56963    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    59980    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    60949    Delta sync client, credentials, and parallel transfer
++//    65209    Bulk logical-chunk transport (v2)
++//    66123    Recursive directory sync
++//    67053    Remote replication (`zeros3 replicate`)
++//    68423    Peer-assisted corruption repair (`zeros3 repair`)
++//    69398    Namespace (prefix/bucket) replication
++//    72213    Copy-on-write namespace fork (`zeros3 fork`)
++//    72421    Snapshots and restore
++//    74697    Structural diff and inspect (introspection)
++//    77348    Portable snapshot bundles (`zeros3 bundle`)
++//    79170    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80050    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    99619    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112010    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   119910    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   120996    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122352    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   123584    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125036    Verified decoded-window cache (B9)
++//   127322    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   128678    Windowed and estimated similarity deltas (extracted dcore)
++//   130937    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139064    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145336    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -44892,104 +44892,6 @@
+ 	return [32]byte{}
+ }
+ 
+-// remoteRawCarryReader serves one physically contiguous, cold raw,
+-// exclusively staged batch from a sealed remote source. The entire
+-// batch is either eligible or unchanged; regular lookups remain the
+-// source of truth after any mismatch or read failure.
+-func (s *Store) remoteRawCarryReader(batch []compactCandidate, fallback func([32]byte) ([]byte, error)) func([32]byte) ([]byte, error) {
+-	const maxRange = 128 << 10
+-	if len(batch) < 2 {
+-		return fallback
+-	}
+-	type item struct {
+-		entry  packEntry
+-		lo, hi int64
+-	}
+-	st := s.packSnap()
+-	itemAt := func(c compactCandidate) (item, *remoteBody, bool) {
+-		var small [4]packLoc
+-		locs := st.appendLocs(small[:0], c.sum)
+-		if len(locs) != 1 {
+-			return item{}, nil, false
+-		}
+-		l := locs[0]
+-		p := st.packs[l.pack]
+-		if l.tier != tierCold || l.codec != packCodecRaw || p.open || int64(l.stored) != c.size || st.isGone(uint32(l.pack)) {
+-			return item{}, nil, false
+-		}
+-		src := remoteBodyAt(p.path)
+-		if src == nil || s.chunkRetired(c.sum) {
+-			return item{}, nil, false
+-		}
+-		if _, err := os.Lstat(s.chunkPath(c.sum)); !errors.Is(err, fs.ErrNotExist) {
+-			return item{}, nil, false // maintain the standard loose-copy priority
+-		}
+-		e := st.locEntry(c.sum, l)
+-		lo, hi := int64(e.off)-e.recHdr(), int64(e.off)+int64(e.stored)
+-		if lo < packHeaderSize || hi > src.side.IndexOffset || hi-lo > maxRange {
+-			return item{}, nil, false
+-		}
+-		return item{e, src.side.Offset + lo, src.side.Offset + hi}, src, true
+-	}
+-	first, body, ok := itemAt(batch[0])
+-	if !ok {
+-		return fallback
+-	}
+-	want := make([]item, len(batch))
+-	want[0] = first
+-	canGroup := false
+-	for i := 1; i < len(batch); i++ {
+-		r, src, ok := itemAt(batch[i])
+-		if !ok || src != body || r.lo != want[i-1].hi {
+-			return fallback
+-		}
+-		if r.hi-want[i-1].lo <= maxRange {
+-			canGroup = true
+-		}
+-		want[i] = r
+-	}
+-	if !canGroup {
+-		return fallback
+-	}
+-	var at, end int
+-	var base int64
+-	var buf []byte
+-	return func(sum [32]byte) ([]byte, error) {
+-		if at >= len(want) || want[at].entry.sha != sum || s.packSnap() != st || s.chunkRetired(sum) {
+-			at = len(want)
+-			return fallback(sum)
+-		}
+-		if at == end {
+-			end = at + 1
+-			base = want[at].lo
+-			for end < len(want) && want[end].hi-base <= maxRange {
+-				end++
+-			}
+-			n := want[end-1].hi - base
+-			buf = slices.Grow(buf[:0], int(n))[:n]
+-			rs, err := remoteStoreFor(body.root)
+-			if err == nil {
+-				err = rs.readAt(body.side.Key, body.side.ObjectSize, buf, base, false)
+-			}
+-			if err != nil {
+-				at = len(want)
+-				return fallback(sum)
+-			}
+-			for _, r := range want[at:end] {
+-				got := buf[r.lo-base : r.hi-base]
+-				e := r.entry
+-				if !packRecordHeaderOK(got, e) || sha256.Sum256(got[e.recHdr():]) != e.sha {
+-					at = len(want)
+-					return fallback(sum)
+-				}
+-			}
+-		}
+-		r := want[at]
+-		at++
+-		return buf[r.lo+r.entry.recHdr()-base : r.hi-base], nil
+-	}
+-}
+-
+ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func([32]byte) tier, target int64, enc packEncoding, res *RepackResult, bad *[]carryFailure) (*packCarry, error) {
+ 	if len(doomed) == 0 {
+ 		return nil, nil
+@@ -45235,12 +45137,7 @@
+ 			if bad != nil {
+ 				nbad = len(*bad)
+ 			}
+-			batchRead := read
+-			if remoteBodyCount.Load() > 0 && enc.sealProof && !enc.verifiedRaw && dest == nil && comp == nil &&
+-				pl.t == tierCold && enc.checkpoint == nil && len(batch) < 2*stageWindowRecords {
+-				batchRead = s.remoteRawCarryReader(batch, read)
+-			}
+-			path, entries, err := s.stagePackWithin(pl.t, batch, batchRead, abort, comp, stageRemaining, enc.checkpoint, &hash)
++			path, entries, err := s.stagePackWithin(pl.t, batch, read, abort, comp, stageRemaining, enc.checkpoint, &hash)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+@@ -118297,7 +118194,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "7aa0f23ae69627a40ca198ae1dea1ba99ca1b1e802ab71bf4b79e202525ef229"
++const rgProducerSource = "30708faaee9110a4285c27de42479b17151c8f0a4b3fc3c0e7a7154ac79d56c6"
+ 
+ // END rgProducerSource
+ 

@@ -184,14 +184,14 @@ func TestMA4762RemoteRepackProcessCuts(t *testing.T) {
 					}
 					kept, e := s.remoteCollect(time.Hour, true)
 					must(e)
-					n, peak := list()
-					if len(kept.Deleted) != 0 || n != 2 || peak != 248640 {
+					remoteCount, peak := list()
+					if len(kept.Deleted) != 0 || remoteCount != 2 || peak != 248640 {
 						t.Fatalf("old remote copy lost during grace %+v bytes=%d", kept, peak)
 					}
 					retired, e := s.remoteCollect(0, true)
 					must(e)
-					n, remain := list()
-					if len(retired.Deleted) != 1 || n != 1 || remain != 49776 {
+					remoteCount, remain := list()
+					if len(retired.Deleted) != 1 || remoteCount != 1 || remain != 49776 {
 						t.Fatalf("retry collection did not converge %+v bytes=%d", retired, remain)
 					}
 					closeStore()

@@ -1,0 +1,219 @@
+=== RUN   TestDF117QuietPlacementOffloadHold
+--- PASS: TestDF117QuietPlacementOffloadHold (0.09s)
+=== RUN   TestDF118EconomicCleaner
+=== RUN   TestDF118EconomicCleaner/fixed-quarter
+    zeros3_df118_test.go:253: objects 8 -> 5 (changed true); cost rule chose 0
+=== RUN   TestDF118EconomicCleaner/fixed-threequarter
+    zeros3_df118_test.go:253: objects 8 -> 5 (changed true); cost rule chose 0
+=== RUN   TestDF118EconomicCleaner/archive-quarter
+    zeros3_df118_test.go:253: objects 8 -> 8 (changed false); cost rule chose 0
+=== RUN   TestDF118EconomicCleaner/standard-quarter
+    zeros3_df118_test.go:253: objects 8 -> 5 (changed true); cost rule chose 4
+=== RUN   TestDF118EconomicCleaner/standard-threequarter
+    zeros3_df118_test.go:253: objects 8 -> 5 (changed true); cost rule chose 4
+--- PASS: TestDF118EconomicCleaner (1.80s)
+    --- PASS: TestDF118EconomicCleaner/fixed-quarter (0.29s)
+    --- PASS: TestDF118EconomicCleaner/fixed-threequarter (0.33s)
+    --- PASS: TestDF118EconomicCleaner/archive-quarter (0.23s)
+    --- PASS: TestDF118EconomicCleaner/standard-quarter (0.69s)
+    --- PASS: TestDF118EconomicCleaner/standard-threequarter (0.26s)
+=== RUN   TestDF119RemoteProofFaults
+--- PASS: TestDF119RemoteProofFaults (0.79s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 HeldPacks:0 HeldBytes:0 heldDue:{wall:0 ext:0 loc:<nil>} Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.5613619649352509 LinkMBps:884.3923455456999 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0 Hedges:0 HedgeWins:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.51s)
+=== RUN   TestDF22RemoteOffloadCrashes
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-upload
+=== RUN   TestDF22RemoteOffloadCrashes/remote-verified
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-sidecar
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-stub
+--- PASS: TestDF22RemoteOffloadCrashes (1.27s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-upload (0.57s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-verified (0.24s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-sidecar (0.24s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-stub (0.21s)
+=== RUN   TestMA4760CleanRemoteRawCarry
+=== RUN   TestMA4760CleanRemoteRawCarry/live8/clean/contiguous
+    zeros3_ma4760_test.go:239: MA4760 cache=clean geometry=contiguous live=8 old=198864 gets=1 ns=3642781 remote_read=49280 local_write=49776 pack_id=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4760CleanRemoteRawCarry/live8/header/contiguous
+    zeros3_ma4760_test.go:239: MA4760 cache=header geometry=contiguous live=8 old=198864 gets=5 ns=5588956 remote_read=163968 local_write=49776 pack_id=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4760CleanRemoteRawCarry/live8/payload/contiguous
+    zeros3_ma4760_test.go:239: MA4760 cache=payload geometry=contiguous live=8 old=198864 gets=5 ns=3368508 remote_read=163968 local_write=49776 pack_id=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4760CleanRemoteRawCarry/live8/status/contiguous
+    zeros3_ma4760_test.go:239: MA4760 cache=status geometry=contiguous live=8 old=198864 gets=5 ns=3602797 remote_read=114688 local_write=49776 pack_id=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+--- PASS: TestMA4760CleanRemoteRawCarry (0.36s)
+    --- PASS: TestMA4760CleanRemoteRawCarry/live8/clean/contiguous (0.09s)
+    --- PASS: TestMA4760CleanRemoteRawCarry/live8/header/contiguous (0.10s)
+    --- PASS: TestMA4760CleanRemoteRawCarry/live8/payload/contiguous (0.09s)
+    --- PASS: TestMA4760CleanRemoteRawCarry/live8/status/contiguous (0.08s)
+=== RUN   TestRepack_CrashPoints
+=== RUN   TestRepack_CrashPoints/replacement_staging_just_created
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_CrashPoints/partial_pack_write
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_CrashPoints/write_complete,_before_fsync
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_CrashPoints/after_replacement_fsync
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_CrashPoints/after_replacement_validation
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_CrashPoints/before_publish_rename
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_CrashPoints/after_rename,_before_dir_fsync
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_CrashPoints/first_replacement_published
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_CrashPoints/second_replacement_mid-write
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_CrashPoints/second_replacement_published
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_CrashPoints/before_any_obsolete_pack_removal
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_CrashPoints/between_obsolete_pack_removals
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_CrashPoints/removed,_before_dir_fsync
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_CrashPoints/completed,_then_restart
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 23:22:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestRepack_CrashPoints (0.66s)
+    --- PASS: TestRepack_CrashPoints/replacement_staging_just_created (0.05s)
+    --- PASS: TestRepack_CrashPoints/partial_pack_write (0.05s)
+    --- PASS: TestRepack_CrashPoints/write_complete,_before_fsync (0.06s)
+    --- PASS: TestRepack_CrashPoints/after_replacement_fsync (0.04s)
+    --- PASS: TestRepack_CrashPoints/after_replacement_validation (0.04s)
+    --- PASS: TestRepack_CrashPoints/before_publish_rename (0.05s)
+    --- PASS: TestRepack_CrashPoints/after_rename,_before_dir_fsync (0.05s)
+    --- PASS: TestRepack_CrashPoints/first_replacement_published (0.05s)
+    --- PASS: TestRepack_CrashPoints/second_replacement_mid-write (0.05s)
+    --- PASS: TestRepack_CrashPoints/second_replacement_published (0.04s)
+    --- PASS: TestRepack_CrashPoints/before_any_obsolete_pack_removal (0.05s)
+    --- PASS: TestRepack_CrashPoints/between_obsolete_pack_removals (0.04s)
+    --- PASS: TestRepack_CrashPoints/removed,_before_dir_fsync (0.04s)
+    --- PASS: TestRepack_CrashPoints/completed,_then_restart (0.04s)
+PASS

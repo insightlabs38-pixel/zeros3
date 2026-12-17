@@ -10,6 +10,8 @@ failure=0
 for stage in "$@"; do
     case "$stage" in
         ma4764) labels=focus-binary,race-binary,owner-focus,owner-race,authority-focus ;;
+        ma4766) labels=owner-focus,owner-race ;;
+        ma4768) labels=focus-binary,race-binary,owner-focus,owner-race ;;
         *) printf 'Unexpected stage: %s\n' "$stage" >&2; exit 2 ;;
     esac
     test -f "$stage/run.sh" && test ! -L "$stage/run.sh"

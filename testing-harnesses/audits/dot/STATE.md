@@ -208,8 +208,8 @@
   closure `f6020da0439d4ae0cfb017bd66b943afba88cefd`.
   [MA4764](ma4764/PLAN.md) is queued on that source only. Its separate
   recovery controller shares the native inner locks with the old one.
-- [MA4760](ma4760/PLAN.md) old-owner ordinary/race complete; final
-  qualifier/cross builds pending at this checkpoint. [MA4762](ma4762/PLAN.md)
+- [MA4760](ma4760/PLAN.md) old-owner qualifier complete, including final
+  cross builds and exact inverse. [MA4762](ma4762/PLAN.md)
   follows only when exact old-owner patch receipts exist.
 - Continue source/connector work when validation is blocked by
   runner loss. Preserve the authority failure and rerun distinction.
