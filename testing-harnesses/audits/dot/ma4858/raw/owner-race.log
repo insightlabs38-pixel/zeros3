@@ -1,0 +1,52 @@
+=== RUN   TestDF100RestoreCommitWitness
+=== RUN   TestDF100RestoreCommitWitness/paged=false
+=== RUN   TestDF100RestoreCommitWitness/paged=true
+--- PASS: TestDF100RestoreCommitWitness (6.22s)
+    --- PASS: TestDF100RestoreCommitWitness/paged=false (3.30s)
+    --- PASS: TestDF100RestoreCommitWitness/paged=true (2.92s)
+=== RUN   TestDF121RestoreDifferential
+=== RUN   TestDF121RestoreDifferential/paged=false
+=== RUN   TestDF121RestoreDifferential/paged=true
+--- PASS: TestDF121RestoreDifferential (2.52s)
+    --- PASS: TestDF121RestoreDifferential/paged=false (1.42s)
+    --- PASS: TestDF121RestoreDifferential/paged=true (1.10s)
+=== RUN   TestDF121RestoreSnapshotReads
+=== RUN   TestDF121RestoreSnapshotReads/sessions=true
+=== RUN   TestDF121RestoreSnapshotReads/sessions=false
+--- PASS: TestDF121RestoreSnapshotReads (0.17s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=true (0.08s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=false (0.08s)
+=== RUN   TestDF89RestorePipelineMatchesSequential
+=== RUN   TestDF89RestorePipelineMatchesSequential/paged=false
+=== RUN   TestDF89RestorePipelineMatchesSequential/paged=true
+--- PASS: TestDF89RestorePipelineMatchesSequential (4.15s)
+    --- PASS: TestDF89RestorePipelineMatchesSequential/paged=false (2.13s)
+    --- PASS: TestDF89RestorePipelineMatchesSequential/paged=true (2.02s)
+=== RUN   TestFB02_SnapshotSessionRestoreDecodesOnce
+--- PASS: TestFB02_SnapshotSessionRestoreDecodesOnce (0.12s)
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore/sessions=true
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore/sessions=false
+--- PASS: TestFB02_SnapshotSessionDeletedMidRestore (0.06s)
+    --- PASS: TestFB02_SnapshotSessionDeletedMidRestore/sessions=true (0.03s)
+    --- PASS: TestFB02_SnapshotSessionDeletedMidRestore/sessions=false (0.03s)
+=== RUN   TestFB02_SnapshotSessionOldServer
+--- PASS: TestFB02_SnapshotSessionOldServer (0.01s)
+=== RUN   TestMA4858ExactGuardBoundaries
+=== RUN   TestMA4858ExactGuardBoundaries/64
+=== RUN   TestMA4858ExactGuardBoundaries/4095
+=== RUN   TestMA4858ExactGuardBoundaries/4096
+=== RUN   TestMA4858ExactGuardBoundaries/24000
+=== RUN   TestMA4858ExactGuardBoundaries/32768
+=== RUN   TestMA4858ExactGuardBoundaries/32769
+--- PASS: TestMA4858ExactGuardBoundaries (7.08s)
+    --- PASS: TestMA4858ExactGuardBoundaries/64 (0.01s)
+    --- PASS: TestMA4858ExactGuardBoundaries/4095 (0.25s)
+    --- PASS: TestMA4858ExactGuardBoundaries/4096 (0.59s)
+    --- PASS: TestMA4858ExactGuardBoundaries/24000 (1.85s)
+    --- PASS: TestMA4858ExactGuardBoundaries/32768 (2.34s)
+    --- PASS: TestMA4858ExactGuardBoundaries/32769 (2.05s)
+=== RUN   TestMA4858MissingLatePage
+    zeros3_ma4858_test.go:124: MA4858 late missing page: refused after=1313 capacity=5000
+--- PASS: TestMA4858MissingLatePage (0.06s)
+PASS
