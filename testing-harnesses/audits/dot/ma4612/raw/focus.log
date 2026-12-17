@@ -1,0 +1,16 @@
+=== RUN   TestMA4612TailRingExact
+--- PASS: TestMA4612TailRingExact (0.05s)
+=== RUN   TestMA4612RemoteBundleRing
+=== RUN   TestMA4612RemoteBundleRing/bundle
+    zeros3_ma4612_test.go:73: MA4612 shape=bundle variant=false rounds=0 packs=0 bundles=1 verified=6679438 gets=1 alloc=14617552 elapsed_us=15126
+    zeros3_ma4612_test.go:73: MA4612 shape=bundle variant=true rounds=0 packs=0 bundles=1 verified=6679438 gets=1 alloc=1151800 elapsed_us=11743
+    zeros3_ma4612_test.go:73: MA4612 shape=bundle variant=true rounds=1 packs=0 bundles=1 verified=6679438 gets=1 alloc=1156680 elapsed_us=11191
+    zeros3_ma4612_test.go:73: MA4612 shape=bundle variant=false rounds=1 packs=0 bundles=1 verified=6679438 gets=1 alloc=10420368 elapsed_us=16601
+    zeros3_ma4612_test.go:73: MA4612 shape=bundle variant=false rounds=2 packs=0 bundles=1 verified=6679438 gets=1 alloc=14616216 elapsed_us=15137
+    zeros3_ma4612_test.go:73: MA4612 shape=bundle variant=true rounds=2 packs=0 bundles=1 verified=6679438 gets=1 alloc=1152216 elapsed_us=9980
+    zeros3_ma4612_test.go:73: MA4612 shape=bundle variant=true rounds=3 packs=0 bundles=1 verified=6679438 gets=1 alloc=1150920 elapsed_us=9925
+    zeros3_ma4612_test.go:73: MA4612 shape=bundle variant=false rounds=3 packs=0 bundles=1 verified=6679438 gets=1 alloc=14582672 elapsed_us=18885
+--- PASS: TestMA4612RemoteBundleRing (0.29s)
+    --- PASS: TestMA4612RemoteBundleRing/bundle (0.28s)
+PASS
+ok  	zeros3	0.346s

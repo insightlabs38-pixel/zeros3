@@ -2,7 +2,7 @@
 
 ## Active audit: DF119/120 native owner; earlier evidence kept pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T01:14:32+00:00; expires 2026-12-17T01:59:32+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T01:43:19+00:00; expires 2026-12-17T02:28:19+00:00.
 - Immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -27,9 +27,9 @@
 - [MA4628](ma4628/PLAN.md) is the real ext4 packed holdout. MA4604's
   earlier tmpfs fixture was not ext4 evidence. Own-marker guard fixed
   and allowlisted launchers checked. Only one ext4 holdout should run.
-- [MA4612](ma4612/PLAN.md): genuine bundle tail ring; corrected staging
-  now active. [MA4650](ma4650/PLAN.md) qualifies the plain-pack-only
-  change with explicit short-response retry, not the ring.
+- [MA4650](ma4650/PLAN.md) qualifies the plain-pack-only verifier
+  with short-response retry. [MA4652](ma4652/PLAN.md) independently
+  qualifies the genuine bundle ring and wraps its footer on signed input.
 - [MA4630](ma4630/PLAN.md): bounded batch replacement and real ext4
   overlap. [MA4632](ma4632/PLAN.md): exact wide bundle membership.
   [MA4634](ma4634/PLAN.md): signed bounded indexed manifest source.
@@ -45,6 +45,10 @@
   excluding release policy and new wire paths.
 
 ## Verified follow-ups and retained controls
+
+- [MA4612](ma4612/README.md) bounded genuine bundle tail: one full
+  signed GET, identical proof, 14.60→1.15 MB ordinary allocation.
+  MA4630 ext4 replacement scope is now the active native stage.
 
 - [MA4610](ma4610/README.md) handled six plain packs at equal full SHA and
   GET bytes; ordinary allocation 38.0→1.91 MB, with genuine bundle control.
