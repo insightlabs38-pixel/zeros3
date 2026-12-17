@@ -1,0 +1,64 @@
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes/paged=false
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes/paged=true
+--- PASS: TestDF89SnapshotMemoFollowsStoredBytes (0.18s)
+    --- PASS: TestDF89SnapshotMemoFollowsStoredBytes/paged=false (0.09s)
+    --- PASS: TestDF89SnapshotMemoFollowsStoredBytes/paged=true (0.08s)
+=== RUN   TestDF89SnapshotMemoRereadsPages
+--- PASS: TestDF89SnapshotMemoRereadsPages (0.09s)
+=== RUN   TestDF89GraphMarkUsesMemo
+=== RUN   TestDF89GraphMarkUsesMemo/paged=false
+=== RUN   TestDF89GraphMarkUsesMemo/paged=true
+=== NAME  TestDF89GraphMarkUsesMemo
+    zeros3_df49_test.go:57: pack usages: 4 incremental, verified against the full walk
+--- PASS: TestDF89GraphMarkUsesMemo (0.25s)
+    --- PASS: TestDF89GraphMarkUsesMemo/paged=false (0.14s)
+    --- PASS: TestDF89GraphMarkUsesMemo/paged=true (0.12s)
+=== RUN   TestDF89HashFileHelpers
+--- PASS: TestDF89HashFileHelpers (0.00s)
+=== RUN   TestDF93SnapshotRootMemo
+=== RUN   TestDF93SnapshotRootMemo/paged=false
+=== RUN   TestDF93SnapshotRootMemo/paged=true
+--- PASS: TestDF93SnapshotRootMemo (0.43s)
+    --- PASS: TestDF93SnapshotRootMemo/paged=false (0.24s)
+    --- PASS: TestDF93SnapshotRootMemo/paged=true (0.20s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.20s)
+=== RUN   TestMA4846SignedConcurrentCatalog
+=== RUN   TestMA4846SignedConcurrentCatalog/legacy
+    zeros3_ma4846_test.go:85: MA4846 legacy round=0 exact 4× signed catalog
+    zeros3_ma4846_test.go:85: MA4846 legacy round=1 exact 4× signed catalog
+    zeros3_ma4846_test.go:85: MA4846 legacy round=2 exact 4× signed catalog
+=== RUN   TestMA4846SignedConcurrentCatalog/shared
+    zeros3_ma4846_test.go:85: MA4846 shared round=0 exact 4× signed catalog
+    zeros3_ma4846_test.go:85: MA4846 shared round=1 exact 4× signed catalog
+    zeros3_ma4846_test.go:85: MA4846 shared round=2 exact 4× signed catalog
+=== RUN   TestMA4846SignedConcurrentCatalog/spread
+    zeros3_ma4846_test.go:85: MA4846 spread round=0 exact 4× signed catalog
+    zeros3_ma4846_test.go:85: MA4846 spread round=1 exact 4× signed catalog
+    zeros3_ma4846_test.go:85: MA4846 spread round=2 exact 4× signed catalog
+--- PASS: TestMA4846SignedConcurrentCatalog (0.18s)
+    --- PASS: TestMA4846SignedConcurrentCatalog/legacy (0.04s)
+    --- PASS: TestMA4846SignedConcurrentCatalog/shared (0.05s)
+    --- PASS: TestMA4846SignedConcurrentCatalog/spread (0.08s)
+=== RUN   TestMA4846ScratchHashControls
+    zeros3_ma4846_test.go:122: verified zero, boundary, and shrinking reads on one previously used buffer
+--- PASS: TestMA4846ScratchHashControls (0.10s)
+=== RUN   TestMA4868SignedColdAndWarmCatalog
+=== RUN   TestMA4868SignedColdAndWarmCatalog/legacy
+=== RUN   TestMA4868SignedColdAndWarmCatalog/mixed
+=== RUN   TestMA4868SignedColdAndWarmCatalog/late
+=== RUN   TestMA4868SignedColdAndWarmCatalog/spread
+--- PASS: TestMA4868SignedColdAndWarmCatalog (1.36s)
+    --- PASS: TestMA4868SignedColdAndWarmCatalog/legacy (0.59s)
+    --- PASS: TestMA4868SignedColdAndWarmCatalog/mixed (0.23s)
+    --- PASS: TestMA4868SignedColdAndWarmCatalog/late (0.26s)
+    --- PASS: TestMA4868SignedColdAndWarmCatalog/spread (0.27s)
+=== RUN   TestMA4868CurrentPageStillRequired
+--- PASS: TestMA4868CurrentPageStillRequired (0.00s)
+=== RUN   TestSnapshotList_MultipleSnapshotsOrderedByID
+--- PASS: TestSnapshotList_MultipleSnapshotsOrderedByID (0.01s)
+=== RUN   TestSnapshotList_EmptyStore
+--- PASS: TestSnapshotList_EmptyStore (0.00s)
+PASS

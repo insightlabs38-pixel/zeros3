@@ -1,0 +1,397 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103,50 +103,50 @@
+ //    19068    Visibility journal (append-only, checksummed)
+ //    21636    Store: format, namespace, and object CRUD
+ //    22501    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    28910    Version history/restore, history pruning, ListObjectsV2
+-//    29583    SigV4 authentication (header and presigned-URL)
+-//    30858    Request payload checksums and S3-shaped XML error/response types
+-//    31583    HTTP routing and S3 operation handlers
+-//    32450    Conditional operations (PUT/GET/HEAD preconditions)
+-//    33928    CopyObject
+-//    34214    Multipart upload
+-//    36135    Stats and reachability scanning
+-//    40706    Verify
+-//    41585    Store locking and safe offline GC
+-//    41917    Offline compaction (`zeros3 compact`)
+-//    43577    Pack reclamation and repacking (`zeros3 repack`)
+-//    45908    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    46368    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50540    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    51052    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51565    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    52798    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61211    Delta sync client, credentials, and parallel transfer
+-//    65618    Bulk logical-chunk transport (v2)
+-//    66559    Recursive directory sync
+-//    67489    Remote replication (`zeros3 replicate`)
+-//    68859    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69834    Namespace (prefix/bucket) replication
+-//    72649    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72857    Snapshots and restore
+-//    75133    Structural diff and inspect (introspection)
+-//    77784    Portable snapshot bundles (`zeros3 bundle`)
+-//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125472    Verified decoded-window cache (B9)
+-//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129114    Windowed and estimated similarity deltas (extracted dcore)
+-//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145772    CLI dispatch, HTTP server/startup, and main
++//    28921    Version history/restore, history pruning, ListObjectsV2
++//    29594    SigV4 authentication (header and presigned-URL)
++//    30869    Request payload checksums and S3-shaped XML error/response types
++//    31594    HTTP routing and S3 operation handlers
++//    32461    Conditional operations (PUT/GET/HEAD preconditions)
++//    33939    CopyObject
++//    34225    Multipart upload
++//    36153    Stats and reachability scanning
++//    40724    Verify
++//    41603    Store locking and safe offline GC
++//    41935    Offline compaction (`zeros3 compact`)
++//    43595    Pack reclamation and repacking (`zeros3 repack`)
++//    45926    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    46386    Online maintenance: epochs, pins, live GC and repack (B4)
++//    50558    Optimization scheduling: dirty families, bounded slices (DF27)
++//    51070    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51583    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    52816    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    57243    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    60260    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    61229    Delta sync client, credentials, and parallel transfer
++//    65636    Bulk logical-chunk transport (v2)
++//    66577    Recursive directory sync
++//    67507    Remote replication (`zeros3 replicate`)
++//    68877    Peer-assisted corruption repair (`zeros3 repair`)
++//    69852    Namespace (prefix/bucket) replication
++//    72667    Copy-on-write namespace fork (`zeros3 fork`)
++//    72875    Snapshots and restore
++//    75195    Structural diff and inspect (introspection)
++//    77846    Portable snapshot bundles (`zeros3 bundle`)
++//    79668    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80548    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100117    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112508    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120408    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121494    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122850    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124082    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125534    Verified decoded-window cache (B9)
++//   127820    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129176    Windowed and estimated similarity deltas (extracted dcore)
++//   131435    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139562    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145834    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -24197,6 +24197,11 @@
+ }
+ 
+ func walkMetadataTree(root [32]byte, read func([32]byte) ([]byte, error), visit func([]byte, *objectEntry) error) (uint64, int, error) {
++	return walkMetadataTreeWithDecoder(root, read, visit, nil)
++}
++
++func walkMetadataTreeWithDecoder(root [32]byte, read func([32]byte) ([]byte, error), visit func([]byte, *objectEntry) error,
++	decode func([32]byte, []byte) (uint8, []metadataPageEntry, error)) (uint64, int, error) {
+ 	seen := map[[32]byte]bool{}
+ 	var prior []byte
+ 	var walk func([32]byte, int, []byte) (uint64, error)
+@@ -24212,7 +24217,13 @@
+ 		if sha256.Sum256(data) != sum {
+ 			return 0, errors.New("metadata page digest mismatch")
+ 		}
+-		level, rows, err := decodeMetadataPage(data)
++		var level uint8
++		var rows []metadataPageEntry
++		if decode != nil {
++			level, rows, err = decode(sum, data)
++		} else {
++			level, rows, err = decodeMetadataPage(data)
++		}
+ 		if err != nil {
+ 			return 0, err
+ 		}
+@@ -34440,13 +34451,20 @@
+ // hashBoundedFile is the SHA-256 and length of what readBoundedFile would return, read through a fixed
+ // buffer.
+ func hashBoundedFile(path string, limit int64) (sum [32]byte, n int64, err error) {
++	return hashBoundedFileScratch(path, limit, nil)
++}
++
++func hashBoundedFileScratch(path string, limit int64, scratch []byte) (sum [32]byte, n int64, err error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return sum, 0, err
+ 	}
+ 	defer f.Close()
+ 	h := sha256.New()
+-	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), make([]byte, 256<<10))
++	if scratch == nil {
++		scratch = make([]byte, 256<<10)
++	}
++	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), scratch)
+ 	if err != nil {
+ 		return sum, n, err
+ 	}
+@@ -73614,6 +73632,10 @@
+ }
+ 
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
++	return s.decodeStoredSnapshotWithPages(data, notePage, nil)
++}
++
++func (s *Store) decodeStoredSnapshotWithPages(data []byte, notePage func([32]byte), pc *decodedCatalogPages) (snapshotDescriptorV1, []byte, error) {
+ 	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
+ 		d, err := decodeSnapshotDescriptor(data)
+ 		return d, data, err
+@@ -73631,7 +73653,11 @@
+ 		return d, nil, fmt.Errorf("%w: invalid paged snapshot metadata", errSnapshotCorrupt)
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
+-	rows, _, err := walkMetadataTree(i.root, func(sum [32]byte) ([]byte, error) {
++	var hook func([32]byte, []byte) (uint8, []metadataPageEntry, error)
++	if pc != nil {
++		hook = pc.decode
++	}
++	rows, _, err := walkMetadataTreeWithDecoder(i.root, func(sum [32]byte) ([]byte, error) {
+ 		if notePage != nil {
+ 			notePage(sum)
+ 		}
+@@ -73643,7 +73669,7 @@
+ 		d.Entries = append(d.Entries, snapshotEntryV1{Key: string(key), ManifestUUID: entry.manifestUUID,
+ 			ManifestSHA256: hex.EncodeToString(entry.manifestSHA256[:]), Size: entry.size, ETag: entry.etag, ContentType: entry.contentType})
+ 		return nil
+-	})
++	}, hook)
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
+@@ -73757,6 +73783,10 @@
+ // answered from the memo, after its pages are re-read and re-hashed. full == nil decodes every snapshot.
+ // Issues are exactly those of the full scan: a memo is consulted only for bytes it validated.
+ func (s *Store) scanSnapshotCatalog(full func(id string) bool, notePage func([32]byte)) (valid []snapshotCatalogEntry, issues []VerifyIssue) {
++	return s.scanSnapshotCatalogWithPageReuse(full, notePage, false)
++}
++
++func (s *Store) scanSnapshotCatalogWithPageReuse(full func(id string) bool, notePage func([32]byte), reuse bool) (valid []snapshotCatalogEntry, issues []VerifyIssue) {
+ 	dir := filepath.Join(s.root, "snapshots")
+ 	ents, err := os.ReadDir(dir)
+ 	if err != nil {
+@@ -73767,6 +73797,13 @@
+ 	}
+ 	present := make(map[string]bool, len(ents))
+ 	checked := map[[32]byte]bool{} // pages this scan already re-read with their digest
++	var pages *decodedCatalogPages
++	// Neither the buffer nor the decoded pages move between scans.
++	var scratch []byte
++	var slot **decodedCatalogPages
++	if reuse {
++		slot = &pages
++	}
+ 	for _, e := range ents {
+ 		if e.IsDir() {
+ 			issues = append(issues, VerifyIssue{Kind: "invalid", Subject: "snapshots/" + e.Name(), Detail: "unexpected subdirectory in snapshot store"})
+@@ -73779,7 +73816,7 @@
+ 			continue
+ 		}
+ 		present[id] = true
+-		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked)
++		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked, slot, &scratch)
+ 		if rerr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+@@ -73800,14 +73837,21 @@
+ // readSnapshotCatalogEntry reads and validates one stored snapshot, reusing a memo when allowed: the
+ // file is then hashed through a fixed buffer, not held. rerr is a read failure of the descriptor; derr a
+ // validation failure, with detail the issue text the full scan reports for it.
+-func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool) (e snapshotCatalogEntry, detail string, rerr, derr error) {
++func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool, slot **decodedCatalogPages, scratch *[]byte) (e snapshotCatalogEntry, detail string, rerr, derr error) {
+ 	const limit = maxSnapshotPayload + snapshotHeaderSize + 4
+ 	if m := s.snapMemoGet(id); !full && m != nil {
+-		frame, _, err := hashBoundedFile(path, limit)
++		var buf []byte
++		if scratch != nil {
++			if *scratch == nil {
++				*scratch = make([]byte, 256<<10)
++			}
++			buf = *scratch
++		}
++		frame, _, err := hashBoundedFileScratch(path, limit, buf)
+ 		if err != nil {
+ 			return e, "", err, nil
+ 		}
+-		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked) {
++		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked, buf) {
+ 			return snapshotCatalogEntry{id: id, memo: m}, "", nil, nil
+ 		}
+ 	}
+@@ -73815,24 +73859,37 @@
+ 	if err != nil {
+ 		return e, "", err, nil
+ 	}
+-	e, detail, derr = s.decodeSnapshotCatalogEntry(id, data, notePage)
++	var pages *decodedCatalogPages
++	if slot != nil && bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
++		if *slot == nil {
++			*slot = &decodedCatalogPages{enabled: true, probe: true}
++		}
++		if (*slot).enabled {
++			pages = *slot
++		}
++	}
++	e, detail, derr = s.decodeSnapshotCatalogEntryWithPages(id, data, notePage, pages)
+ 	return e, detail, nil, derr
+ }
+ 
+ // decodeSnapshotCatalogEntry fully validates one stored snapshot's bytes and records their memo.
+ func (s *Store) decodeSnapshotCatalogEntry(id string, data []byte, notePage func([32]byte)) (snapshotCatalogEntry, string, error) {
++	return s.decodeSnapshotCatalogEntryWithPages(id, data, notePage, nil)
++}
++
++func (s *Store) decodeSnapshotCatalogEntryWithPages(id string, data []byte, notePage func([32]byte), pc *decodedCatalogPages) (snapshotCatalogEntry, string, error) {
+ 	fireTestHook(hookSnapshotCatalogDecode)
+ 	frame := sha256.Sum256(data)
+ 	paged := bytes.HasPrefix(data, []byte(snapshotPagesMagic))
+ 	var pages [][32]byte
+-	d, _, err := s.decodeStoredSnapshot(data, func(sum [32]byte) {
++	d, _, err := s.decodeStoredSnapshotWithPages(data, func(sum [32]byte) {
+ 		if paged {
+ 			pages = append(pages, sum)
+ 		}
+ 		if notePage != nil {
+ 			notePage(sum)
+ 		}
+-	})
++	}, pc)
+ 	if err != nil {
+ 		return snapshotCatalogEntry{}, err.Error(), err
+ 	}
+@@ -73847,7 +73904,7 @@
+ // snapshotPagesIntact re-reads every page a paged memo names and checks its digest (the walk's own
+ // per-page check), and that the store still declares the paged layout. A legacy memo has no pages.
+ // checked, when not nil, holds pages the same scan already re-read and is extended.
+-func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool) bool {
++func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool, scratch []byte) bool {
+ 	if m.pages == nil {
+ 		return true
+ 	}
+@@ -73855,7 +73912,12 @@
+ 		return false
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
+-	buf := make([]byte, metaPageLimit+1)
++	var buf []byte
++	if scratch != nil {
++		buf = scratch[:metaPageLimit+1]
++	} else {
++		buf = make([]byte, metaPageLimit+1)
++	}
+ 	for _, sum := range m.pages {
+ 		if !checked[sum] {
+ 			got, err := hashFileInto(filepath.Join(dir, hex.EncodeToString(sum[:])), buf)
+@@ -74139,7 +74201,7 @@
+ func (s *Store) listSnapshotSummaries() ([]snapshotSummary, error) {
+ 	s.snapshotMu.RLock()
+ 	defer s.snapshotMu.RUnlock()
+-	valid, issues := s.scanSnapshotCatalog(func(string) bool { return false }, nil)
++	valid, issues := s.scanSnapshotCatalogWithPageReuse(func(string) bool { return false }, nil, true)
+ 	if len(issues) > 0 {
+ 		iss := issues[0]
+ 		return nil, fmt.Errorf("%w: %s: %s (and %d more issue(s))", errSnapshotCorrupt, iss.Subject, iss.Detail, len(issues)-1)
+@@ -74160,7 +74222,7 @@
+ 	}
+ 	s.snapshotMu.RLock()
+ 	defer s.snapshotMu.RUnlock()
+-	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil)
++	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil, nil, nil)
+ 	if err != nil {
+ 		if os.IsNotExist(err) {
+ 			return snapshotSummary{}, errNoSuchSnapshot
+@@ -118630,7 +118692,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
++const rgProducerSource = "4a31c3ac1ef1ad221f92c325c75948e2c904988e65383614818b59b78c184fe0"
+ 
+ // END rgProducerSource
+ 
+@@ -166344,3 +166406,67 @@
+ 	}
+ 	return c.get(id)
+ }
++
++type decodedCatalogPage struct {
++	level uint8
++	rows  []metadataPageEntry
++}
++type decodedCatalogPages struct {
++	enabled, probe  bool
++	probes, repeats int
++	seen            [256][32]byte
++	used            [256]bool
++	cache           map[[32]byte]decodedCatalogPage
++	retained        int
++}
++
++func (pc *decodedCatalogPages) decode(sum [32]byte, fresh []byte) (uint8, []metadataPageEntry, error) {
++	// walkMetadataTree still reads the current file and matches SHA first.
++	if !pc.enabled {
++		return decodeMetadataPage(fresh)
++	}
++	if hit, ok := pc.cache[sum]; ok {
++		return hit.level, hit.rows, nil
++	}
++	level, rows, err := decodeMetadataPage(fresh)
++	if err != nil {
++		return level, rows, err
++	}
++	slot := sum[0]
++	repeat := pc.used[slot] && pc.seen[slot] == sum
++	pc.used[slot] = true
++	pc.seen[slot] = sum
++	if pc.probe {
++		pc.probes++
++		if repeat {
++			pc.repeats++
++		}
++		if pc.repeats >= 8 {
++			pc.probe = false
++		} else {
++			if pc.probes >= 128 {
++				pc.enabled = false
++			}
++			return level, rows, nil
++		}
++	}
++	if repeat {
++		// Conservative requested/estimated footprint, not allocator metrics.
++		size := 1024 + 256*cap(rows)
++		for _, row := range rows {
++			size += 2 * cap(row.key)
++			if row.object != nil {
++				e := row.object
++				size += 2 * (len(e.contentType) + len(e.etag) + len(e.manifestUUID))
++			}
++		}
++		if size <= (1<<20)-pc.retained {
++			if pc.cache == nil {
++				pc.cache = make(map[[32]byte]decodedCatalogPage)
++			}
++			pc.cache[sum] = decodedCatalogPage{level, rows}
++			pc.retained += size
++		}
++	}
++	return level, rows, nil
++}
