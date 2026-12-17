@@ -41,7 +41,8 @@
   width-only recommendation.
   [MA4694](ma4694/README.md) qualified the deferred fork descriptor
   in normal, race and both Linux builds. [MA4696](ma4696/PLAN.md) independently
-  tests signed fresh and no-op rerun phases.
+  tests signed fresh and no-op rerun phases. [MA4706](ma4706/PLAN.md)
+  separately tests carrying authenticated binary source refs into verification.
   [Curated portfolio](DF121-122-AUDIT-PORTFOLIO.md) tracks evidence and holdouts.
 
 - [MA4666](ma4666/README.md) typed registry codec qualified: five byte-exact
