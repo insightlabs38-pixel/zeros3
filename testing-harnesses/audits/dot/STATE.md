@@ -33,7 +33,8 @@
   inventory write formatting controls, not a capture change.
 - [MA4662](ma4662/PLAN.md) conditionally combines the two proof-memory
   changes from pristine only after both standalone qualifications.
-- [MA4654](ma4654/PLAN.md) real wide signed native bundle is active.
+- [MA4664](ma4664/PLAN.md) tests actual ext4 offload residency including
+  sidecars, following the genuine wide-bundle control.
 - [MA4636](ma4636/PLAN.md): typed one-marshal registry seal, requeued after
   its copied mount precheck prevented any test from running.
 - [MA4648](ma4648/PLAN.md) repeats the actual-ext4 accounting holdout (requeued with runtime GOROOT)
@@ -42,6 +43,9 @@
   after the exact fixed-width geometry in MA4646.
 
 ## Verified follow-ups and retained controls
+
+- [MA4654](ma4654/README.md): real 256-pack native offload, exact signed
+  proof and no reliable full verification speedup from roster search.
 
 - [MA4646](ma4646/README.md): exact 10→11-row ext4 block cliff for uniform
   tiny records, reversed on mixed rows. Conservative v1-size caps underfilled

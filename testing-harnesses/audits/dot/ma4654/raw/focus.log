@@ -1,0 +1,13 @@
+=== RUN   TestMA4654ActualWideOffload
+    zeros3_ma4654_test.go:85: MA4654 real_offload_member_count=256 certified_bytes=1685549 stubs=2097152 target=8388608
+    zeros3_ma4654_test.go:98: MA4654 full_proof round=0 variant=false bytes=1685549 elapsed_us=34422
+    zeros3_ma4654_test.go:98: MA4654 full_proof round=0 variant=true bytes=1685549 elapsed_us=6128
+    zeros3_ma4654_test.go:98: MA4654 full_proof round=1 variant=true bytes=1685549 elapsed_us=9855
+    zeros3_ma4654_test.go:98: MA4654 full_proof round=1 variant=false bytes=1685549 elapsed_us=6980
+    zeros3_ma4654_test.go:98: MA4654 full_proof round=2 variant=false bytes=1685549 elapsed_us=3822
+    zeros3_ma4654_test.go:98: MA4654 full_proof round=2 variant=true bytes=1685549 elapsed_us=3768
+    zeros3_ma4654_test.go:98: MA4654 full_proof round=3 variant=true bytes=1685549 elapsed_us=6050
+    zeros3_ma4654_test.go:98: MA4654 full_proof round=3 variant=false bytes=1685549 elapsed_us=6491
+--- PASS: TestMA4654ActualWideOffload (0.80s)
+PASS
+ok  	zeros3	0.810s
