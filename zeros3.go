@@ -43368,6 +43368,45 @@ type packEncoding struct {
 	recode bool
 	// fanout narrows the encoding workers per staging window (packCompressor.fanout).
 	fanout func(workers int) int
+	// sealProof (DF122, exclusive offline repack only): each staged
+	// replacement is verified once, as soon as it is staged, and the published
+	// file proven to be that sealed file (sameSealedPack) stands for the final
+	// carry gate's reread of its records; transported records are not decoded
+	// before staging. See carrySealProof.
+	sealProof bool
+}
+
+// carrySealProof enables packEncoding.sealProof; off only in experiments and
+// in tests that compare it with the full gate.
+var carrySealProof = true
+
+// carrySealRestages counts replacements staged again because a transported
+// payload failed the sealed verification (tests).
+var carrySealRestages atomic.Int64
+
+// sealStagedPack verifies a staged replacement as publishPackExact does
+// (header, footer and every index row against entries, every record decoded
+// against its digest; verifyPackExact for an all-raw pack) and returns the
+// FileInfo that binds the verification to the sealed file.
+func sealStagedPack(path string, entries []packEntry, bodySHA [32]byte) (packInfo, os.FileInfo, error) {
+	proof, err := os.Stat(path)
+	if err != nil {
+		return packInfo{}, nil, err
+	}
+	var info packInfo
+	if !ingestAblate.fullVerify && allRawEntries(entries) {
+		info, err = verifyPackExact(path, entries, bodySHA)
+	} else {
+		var got []packEntry
+		info, got, err = verifyPackFile(path)
+		if err == nil && !slices.Equal(got, entries) {
+			err = errors.New("pack: staged index disagrees with the records written")
+		}
+	}
+	if err == nil && !sameSealedPack(path, proof) {
+		err = errors.New("pack: staged file changed during verification")
+	}
+	return info, proof, err
 }
 
 type repackOptions struct {
@@ -43385,6 +43424,7 @@ type repackOptions struct {
 	Recompress    bool
 	KeepUnchanged bool
 	VerifiedRaw   bool
+	sealProof     bool       // exclusive offline command (packEncoding.sealProof)
 	BlockLog      uint8      // restartable records in replacements (0: none)
 	Layout        packLayout // layoutRecon reorders carried records by reconstruction co-access
 	Prefix        []byte
@@ -43415,6 +43455,7 @@ type repackOptions struct {
 func (o repackOptions) encoding() packEncoding {
 	enc := packEncoding{Compress: o.Compress, BlockLog: o.BlockLog, Prefix: o.Prefix,
 		verifiedRaw:   o.VerifiedRaw,
+		sealProof:     o.sealProof,
 		recode:        o.Recompress,
 		keepUnchanged: o.KeepUnchanged && o.Compress && o.Recompress && o.BlockLog == 0 && len(o.Prefix) == 0}
 	if o.ConsolidateBelow > 0 && o.ConsolidateMin > 0 {
@@ -43428,7 +43469,10 @@ func (o repackOptions) encoding() packEncoding {
 type RepackResult struct {
 	RawCarryWriterSHABytes int64 `json:"raw_carry_writer_sha_bytes,omitempty"`
 	RawCarrySealSHABytes   int64 `json:"raw_carry_seal_sha_bytes,omitempty"`
-	RawCarryFallback       bool  `json:"raw_carry_fallback,omitempty"`
+	// RecordsSealProven counts carried records whose final reread the sealed
+	// replacement's own verification stood for (DF122, offline repack).
+	RecordsSealProven int  `json:"records_seal_proven,omitempty"`
+	RawCarryFallback  bool `json:"raw_carry_fallback,omitempty"`
 
 	// MinBenefit screening: packs left in place, their bytes, and the raw
 	// record bytes compressed to estimate the saving.
@@ -44010,6 +44054,12 @@ type coldCarry struct {
 	dead map[[32]byte][]coldCarryRec
 	// counters (atomic: staging workers)
 	transported, kept, plainMoved, presetMoved, refused, screened atomic.Int64
+	// sealed (DF122): set by the carry between stagings, never during one. A
+	// transported payload is then not decoded before staging; the staged
+	// replacement's own full verification is its check (unchecked counts them,
+	// so a replacement that fails it is staged again with sealed off).
+	sealed    bool
+	unchecked atomic.Int64
 }
 
 type coldCarryRec struct {
@@ -44288,6 +44338,60 @@ func (cc *coldCarry) readCarried(r coldCarryRec) (payload []byte, checked bool, 
 	return payload, false, nil
 }
 
+// damagedTransport reports whether a source record that a sealed staging may
+// have copied into entries (same codec and stored length) fails the check its
+// transport deferred: the carry without sealProof would have refused it at
+// staging. False: the staged file itself is at fault.
+func (cc *coldCarry) damagedTransport(entries []packEntry) bool {
+	for _, e := range entries {
+		var r coldCarryRec
+		var v packDictValue
+		var ok bool
+		if r, ok = cc.plain[e.sha]; ok {
+		} else if r, ok = cc.prec[e.sha]; ok {
+			src := cc.presets[r.dict]
+			if src == nil || src.d == nil {
+				continue
+			}
+			v = packDictValue{data: src.d.data}
+		} else if r, ok = cc.recs[e.sha]; ok {
+			d := cc.dicts[r.dict]
+			if d == nil {
+				continue
+			}
+			v = d.v
+		} else {
+			continue
+		}
+		if r.e.codec != e.codec || r.e.stored != e.stored {
+			continue
+		}
+		payload, _, err := cc.readCarried(r)
+		if err != nil {
+			return true
+		}
+		if _, err := cc.decodeCarried(r, payload, v); err != nil {
+			return true
+		}
+	}
+	return false
+}
+
+// readCarry is readCarried for a record a replacement transports: in a sealed
+// carry its check is deferred to the staged replacement's verification, which
+// decodes every record against its digest (checked true, counted unchecked).
+func (cc *coldCarry) readCarry(r coldCarryRec) ([]byte, bool, error) {
+	if !cc.sealed {
+		return cc.readCarried(r)
+	}
+	payload := make([]byte, r.e.stored)
+	if _, err := r.f.ReadAt(payload, int64(r.e.off)); err != nil {
+		return nil, false, err
+	}
+	cc.unchecked.Add(1)
+	return payload, true, nil
+}
+
 // transport returns the stored payload of a carried cold record that blk (the
 // dictionary of the pack being staged, nil: none) lets it keep, verified by
 // decoding it; ok false sends the record down the ordinary read and encode path.
@@ -44313,7 +44417,7 @@ func (cc *coldCarry) transport(sum [32]byte, blk *packDict, blockLog uint8) ([]b
 	if blk != nil && d.d != blk {
 		return nil, 0, 0, false // only the very dictionary keepDict loaded
 	}
-	payload, checked, err := cc.readCarried(r)
+	payload, checked, err := cc.readCarry(r)
 	if err != nil {
 		return nil, 0, 0, false
 	}
@@ -44410,12 +44514,14 @@ func (cc *coldCarry) transportPlain(sum [32]byte, comp *packCompressor) ([]byte,
 	if comp.blockLog > 0 && n > 1<<comp.blockLog || comp.preset && n <= packPresetMaxRecord {
 		return nil, 0, 0, false
 	}
-	payload, _, err := cc.readCarried(r)
+	payload, _, err := cc.readCarry(r)
 	if err != nil {
 		return nil, 0, 0, false
 	}
-	if _, err := cc.decodeCarried(r, payload, packDictValue{}); err != nil {
-		return nil, 0, 0, false
+	if !cc.sealed {
+		if _, err := cc.decodeCarried(r, payload, packDictValue{}); err != nil {
+			return nil, 0, 0, false
+		}
 	}
 	cc.plainMoved.Add(1)
 	return payload, n, r.e.codec, true
@@ -44502,7 +44608,7 @@ func (cc *coldCarry) transportPreset(sum [32]byte, blk *packDict) ([]byte, int, 
 	if src := cc.presets[r.dict]; src == nil || src.d != blk {
 		return nil, 0, false
 	}
-	payload, checked, err := cc.readCarried(r)
+	payload, checked, err := cc.readCarry(r)
 	if err != nil {
 		return nil, 0, false
 	}
@@ -44851,6 +44957,10 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 		cc = newColdCarry(doomed, byIdx, paths, live, dest, nativeColdRecords, plainCarryEnabled && !enc.recode)
 		defer cc.close()
 	}
+	sealed := enc.sealProof && carrySealProof && !enc.verifiedRaw && dest == nil
+	if cc != nil {
+		cc.sealed = sealed
+	}
 	var need []tieredChunk
 	type tierBatches struct {
 		t       tier
@@ -45017,13 +45127,53 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 				continue
 			}
 			var hash [32]byte
+			var before [4]int64
+			if cc != nil {
+				before = [4]int64{cc.unchecked.Load(), cc.transported.Load(), cc.plainMoved.Load(), cc.presetMoved.Load()}
+			}
+			nbad := 0
+			if bad != nil {
+				nbad = len(*bad)
+			}
 			path, entries, err := s.stagePackWithin(pl.t, batch, read, abort, comp, stageRemaining, enc.checkpoint, &hash)
 			if err != nil {
 				return nil, err
 			}
+			var checked packInfo
+			var proof os.FileInfo
+			if sealed && path != "" {
+				checked, proof, err = sealStagedPack(path, entries, hash)
+				if err != nil && cc != nil && cc.unchecked.Load() > before[0] && cc.damagedTransport(entries) {
+					// A transported source payload is damaged: stage the batch
+					// again, checking each payload first, as the carry without
+					// sealProof does. A fault of the staged file itself fails
+					// the carry as publication would have.
+					os.Remove(path)
+					cc.transported.Store(before[1])
+					cc.plainMoved.Store(before[2])
+					cc.presetMoved.Store(before[3])
+					if bad != nil {
+						*bad = (*bad)[:nbad]
+					}
+					cc.sealed = false
+					carrySealRestages.Add(1)
+					path, entries, err = s.stagePackWithin(pl.t, batch, read, abort, comp, stageRemaining, enc.checkpoint, &hash)
+					cc.sealed = true
+					if err != nil {
+						return nil, err
+					}
+					if path != "" {
+						checked, proof, err = sealStagedPack(path, entries, hash)
+					}
+				}
+				if err != nil {
+					os.Remove(path)
+					return nil, fmt.Errorf("staged pack failed validation: %w; nothing was removed", err)
+				}
+			}
 			if path != "" {
 				staged = append(staged, stagedPack{t: pl.t, path: path, entries: entries,
-					dicts: len(entries) - len(comp.packChunkEntries(entries)), hash: hash})
+					dicts: len(entries) - len(comp.packChunkEntries(entries)), hash: hash, checked: checked, proof: proof})
 				if stageRemaining >= 0 {
 					last := entries[len(entries)-1]
 					stageRemaining -= int64(last.off) + int64(last.stored) + int64(len(entries))*packIndexEntrySize + packFooterSize
@@ -45035,8 +45185,10 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 		return nil, errCarryDamaged
 	}
 	var proven map[[32]byte]bool
-	if enc.verifiedRaw {
+	if enc.verifiedRaw || sealed {
 		proven = make(map[[32]byte]bool, len(need))
+	}
+	if enc.verifiedRaw {
 		for i := range staged {
 			sp := &staged[i]
 			proof, err := os.Stat(sp.path)
@@ -45056,16 +45208,31 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			sp.checked, sp.proof = checked, proof
 		}
 	}
+	type sealedPub struct {
+		path    string
+		proof   os.FileInfo
+		entries []packEntry
+	}
+	var sealedPubs []sealedPub
 	for _, sp := range staged {
 		var info packInfo
 		var err error
-		if enc.verifiedRaw {
+		fresh := false
+		if sealed {
+			// A replacement whose path already exists keeps the reread gate.
+			_, serr := os.Stat(filepath.Join(tierPackDir(s.root, sp.t), sp.checked.id+packFileSuffix))
+			fresh = os.IsNotExist(serr)
+		}
+		if enc.verifiedRaw || sealed {
 			info, err = s.publishCheckedPack(sp.t, sp.path, sp.entries, sp.checked, sp.proof)
 		} else {
 			info, err = s.publishPack(sp.t, sp.path, sp.entries)
 		}
 		if err != nil {
 			return nil, fmt.Errorf("%w; nothing was removed", err)
+		}
+		if fresh {
+			sealedPubs = append(sealedPubs, sealedPub{info.path, sp.proof, sp.entries})
 		}
 		res.PacksWritten++
 		res.BytesWritten += info.size
@@ -45093,6 +45260,24 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 	}
 	if dest != nil {
 		fireTestHook(hookRebalancePublished)
+	}
+	// sealProof: a record of a published replacement that is still the very
+	// file verified when it was staged (decoded against its digest there) and
+	// that the locator holds outside the doomed packs needs no second reread.
+	for _, sp := range sealedPubs {
+		if !sameSealedPack(sp.path, sp.proof) {
+			continue
+		}
+		for _, e := range sp.entries {
+			proven[e.sha] = true
+		}
+	}
+	if sealed {
+		for _, c := range need {
+			if proven[c.sum] {
+				res.RecordsSealProven++
+			}
+		}
 	}
 	// The last gate before anything is removed: every carried chunk must be
 	// readable (and hash to its name) from outside the doomed packs.
@@ -45146,6 +45331,7 @@ func repackStore(storeDir string, opt repackOptions) (_ RepackResult, err error)
 	if err != nil {
 		return RepackResult{}, err
 	}
+	opt.sealProof = true // the store is held exclusively until it closes
 	return store.repack(&rr, opt)
 }
 

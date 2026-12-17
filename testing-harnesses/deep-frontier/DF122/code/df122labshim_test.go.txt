@@ -1,0 +1,83 @@
+//go:build df122lab
+
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+// DF117 lab shims for the DF117 tree (zeros3_df117labbase_test.go: the baseline's stubs).
+
+// df117LabAudit compares the graph's tiers with the observer's full-scan targets after a pass.
+func df117LabAudit(l *f40Lab) {
+	if l.s.graph == nil || l.s.graph.tiers == nil {
+		return
+	}
+	pol, _ := loadTierPolicy(l.s.root)
+	tg := &tierTargets{want: map[string]chunkWant{}}
+	_, err := l.s.computeReachabilityObserved(false, tg.observer(pol.resolver()))
+	mustOK(l.t, err)
+	if why := graphAuditTiers(l.s.graph, nil, tg); why != "" {
+		fmt.Printf("DF117TAUDIT\tstep=%d\t%s\n", l.step, why)
+	}
+	_ = os.Getenv
+}
+
+// df117LabVerify turns on incremental class verification and returns the report printer.
+func df117LabVerify() func() {
+	placeClassVerify = true
+	return func() {
+		fmt.Printf("DF117VERIFY\tclass_mismatches=%d\tincremental=%d\n", placeClassMismatch.Load(), placeClassDeltas.Load())
+	}
+}
+
+func df117Classified(pr *PlacementReport) int { return pr.Classified }
+
+func df117SetMinMisplaced(o *MaintOptions, v int) { o.MinMisplacedPercent = v }
+
+func df117BelowShare(p *PlacementReport) int64 { return p.BelowMisplacedLogicalBytes }
+
+// df117PacksOf counts the distinct pack files holding the records a read of man needs: its CDC chunks, or, when a
+// record serves its object, the record closure's pieces.
+func df117PacksOf(s *Store, man manifestV1) int {
+	st := s.packSnap()
+	packs := map[int32]bool{}
+	add := func(sum [32]byte) {
+		if loc, ok := st.lookup(sum); ok {
+			packs[loc.pack] = true
+		}
+	}
+	obj, err := decodeHexSHA256(man.ObjectSHA256)
+	if rec, _ := s.authLoad(obj); err == nil && rec != nil {
+		seen := map[[32]byte]bool{}
+		var walk func(sha [32]byte)
+		walk = func(sha [32]byte) {
+			if seen[sha] {
+				return
+			}
+			seen[sha] = true
+			r, _ := s.authLoad(sha)
+			if r == nil {
+				return
+			}
+			own, _ := s.authOwnChunks(r)
+			for _, c := range own {
+				if d, err := decodeHexSHA256(c.SHA256); err == nil {
+					add(d)
+				}
+			}
+			for _, b := range r.Bases {
+				walk(b.SHA)
+			}
+		}
+		walk(obj)
+		return len(packs)
+	}
+	for _, c := range man.Chunks {
+		if d, err := decodeHexSHA256(c.SHA256); err == nil {
+			add(d)
+		}
+	}
+	return len(packs)
+}
