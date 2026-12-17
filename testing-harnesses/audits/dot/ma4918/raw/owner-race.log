@@ -1,0 +1,37 @@
+=== RUN   TestMA4918ReachHistoryGroups
+=== RUN   TestMA4918ReachHistoryGroups/1
+    probe_test.go:90: MA4918 versions=1 r=0 arm=0 alloc=1086680 cpu_ns=9970000 ns=7558249
+    probe_test.go:90: MA4918 versions=1 r=0 arm=1 alloc=1087128 cpu_ns=9596000 ns=6956300
+    probe_test.go:90: MA4918 versions=1 r=0 arm=2 alloc=1086680 cpu_ns=9488000 ns=7096631
+    probe_test.go:90: MA4918 versions=1 r=1 arm=1 alloc=1078800 cpu_ns=9359000 ns=7032986
+    probe_test.go:90: MA4918 versions=1 r=1 arm=2 alloc=1087128 cpu_ns=8335000 ns=6430572
+    probe_test.go:90: MA4918 versions=1 r=1 arm=0 alloc=1078464 cpu_ns=7841000 ns=5981564
+    probe_test.go:90: MA4918 versions=1 r=2 arm=2 alloc=1086680 cpu_ns=9777000 ns=8096190
+    probe_test.go:90: MA4918 versions=1 r=2 arm=0 alloc=1078800 cpu_ns=8000000 ns=6151690
+    probe_test.go:90: MA4918 versions=1 r=2 arm=1 alloc=1086680 cpu_ns=9523000 ns=7971452
+    probe_test.go:90: MA4918 versions=1 r=3 arm=0 alloc=1078464 cpu_ns=8165000 ns=6055681
+    probe_test.go:90: MA4918 versions=1 r=3 arm=1 alloc=1078944 cpu_ns=8315000 ns=6447562
+    probe_test.go:90: MA4918 versions=1 r=3 arm=2 alloc=1086680 cpu_ns=8213000 ns=6274055
+    probe_test.go:90: MA4918 versions=1 r=4 arm=1 alloc=1087128 cpu_ns=9846000 ns=7447452
+    probe_test.go:90: MA4918 versions=1 r=4 arm=2 alloc=1087496 cpu_ns=9300000 ns=6979571
+    probe_test.go:90: MA4918 versions=1 r=4 arm=0 alloc=1086680 cpu_ns=7783000 ns=6136813
+=== RUN   TestMA4918ReachHistoryGroups/12
+    probe_test.go:90: MA4918 versions=12 r=0 arm=0 alloc=5843368 cpu_ns=681292000 ns=439571916
+    probe_test.go:90: MA4918 versions=12 r=0 arm=1 alloc=5514824 cpu_ns=95020000 ns=69496610
+    probe_test.go:90: MA4918 versions=12 r=0 arm=2 alloc=5843384 cpu_ns=89757000 ns=59352157
+    probe_test.go:90: MA4918 versions=12 r=1 arm=1 alloc=5514560 cpu_ns=90149000 ns=57878314
+    probe_test.go:90: MA4918 versions=12 r=1 arm=2 alloc=5842904 cpu_ns=77364000 ns=53905507
+    probe_test.go:90: MA4918 versions=12 r=1 arm=0 alloc=5842904 cpu_ns=71788000 ns=52431721
+    probe_test.go:90: MA4918 versions=12 r=2 arm=2 alloc=5842904 cpu_ns=67581000 ns=46539473
+    probe_test.go:90: MA4918 versions=12 r=2 arm=0 alloc=5842904 cpu_ns=65165000 ns=45674672
+    probe_test.go:90: MA4918 versions=12 r=2 arm=1 alloc=5514560 cpu_ns=67253000 ns=46352035
+    probe_test.go:90: MA4918 versions=12 r=3 arm=0 alloc=5842552 cpu_ns=64601000 ns=46308810
+    probe_test.go:90: MA4918 versions=12 r=3 arm=1 alloc=5514560 cpu_ns=93251000 ns=60974121
+    probe_test.go:90: MA4918 versions=12 r=3 arm=2 alloc=5842904 cpu_ns=83150000 ns=62155099
+    probe_test.go:90: MA4918 versions=12 r=4 arm=1 alloc=5514560 cpu_ns=61064000 ns=44697607
+    probe_test.go:90: MA4918 versions=12 r=4 arm=2 alloc=5842904 cpu_ns=69762000 ns=48644826
+    probe_test.go:90: MA4918 versions=12 r=4 arm=0 alloc=5842440 cpu_ns=68531000 ns=48743705
+--- PASS: TestMA4918ReachHistoryGroups (3.28s)
+    --- PASS: TestMA4918ReachHistoryGroups/1 (0.37s)
+    --- PASS: TestMA4918ReachHistoryGroups/12 (2.91s)
+PASS
