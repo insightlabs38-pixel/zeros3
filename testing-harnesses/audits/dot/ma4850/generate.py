@@ -10,13 +10,16 @@ s=once(s,q,q+"""
 }
 
 func walkMetadataTreeWithDecoderMA4850(root [32]byte, read func([32]byte) ([]byte, error), visit func([]byte, *objectEntry) error,
-	decode func([32]byte, []byte) (uint8, []metadataPageEntry, error)) (uint64, int, error) {
-	if decode == nil {
-		decode = func(_ [32]byte, b []byte) (uint8, []metadataPageEntry, error) { return decodeMetadataPage(b) }
-	}""")
+	decode func([32]byte, []byte) (uint8, []metadataPageEntry, error)) (uint64, int, error) {""")
 i=s.index("func walkMetadataTreeWithDecoderMA4850")
 j=s.index("\nfunc verifyMetadataArchive",i)
-s=s[:i]+once(s[i:j],"level, rows, err := decodeMetadataPage(data)","level, rows, err := decode(sum,data)")+s[j:]
+s=s[:i]+once(s[i:j],"level, rows, err := decodeMetadataPage(data)","""var level uint8
+		var rows []metadataPageEntry
+		if decode!=nil {
+			level,rows,err=decode(sum,data)
+		} else {
+			level,rows,err=decodeMetadataPage(data)
+		}""")+s[j:]
 q="func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {"
 s=once(s,q,q+"""
 	return s.decodeStoredSnapshotWithPagesMA4850(data,notePage,nil)
