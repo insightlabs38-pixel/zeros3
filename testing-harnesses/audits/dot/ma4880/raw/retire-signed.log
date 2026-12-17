@@ -1,0 +1,19 @@
+=== RUN   TestMA4880SignedLengthBoundary
+=== RUN   TestMA4880SignedLengthBoundary/0
+    zeros3_ma4880_test.go:139: MA4880 proto=1 size=0 JSON=358 declared=358
+    zeros3_ma4880_test.go:139: MA4880 proto=2 size=0 JSON=358 declared=358
+=== RUN   TestMA4880SignedLengthBoundary/16777216
+    zeros3_ma4880_test.go:139: MA4880 proto=1 size=16777216 JSON=42120 declared=-1
+    zeros3_ma4880_test.go:139: MA4880 proto=2 size=16777216 JSON=42120 declared=-1
+=== RUN   TestMA4880SignedLengthBoundary/134217728
+    zeros3_ma4880_test.go:139: MA4880 proto=1 size=134217728 JSON=340654 declared=-1
+    zeros3_ma4880_test.go:139: MA4880 proto=2 size=134217728 JSON=340654 declared=-1
+    zeros3_ma4880_test.go:180: MA4880 retained proto=1 bytes=334255
+    zeros3_ma4880_test.go:180: MA4880 retained proto=2 bytes=334255
+--- PASS: TestMA4880SignedLengthBoundary (0.83s)
+    --- PASS: TestMA4880SignedLengthBoundary/0 (0.00s)
+    --- PASS: TestMA4880SignedLengthBoundary/16777216 (0.45s)
+    --- PASS: TestMA4880SignedLengthBoundary/134217728 (0.37s)
+=== RUN   TestMA4880BoundedWriterAndRefusal
+--- PASS: TestMA4880BoundedWriterAndRefusal (0.12s)
+PASS

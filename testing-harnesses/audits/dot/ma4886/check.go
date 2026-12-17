@@ -1,0 +1,197 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
+	"testing"
+)
+
+type ma4886Repeat struct {
+	block     []byte
+	remaining int64
+	at        int
+}
+
+func (r *ma4886Repeat) Read(p []byte) (int, error) {
+	if r.remaining == 0 {
+		return 0, io.EOF
+	}
+	n := int(min(int64(len(p)), r.remaining))
+	for done := 0; done < n; {
+		copied := copy(p[done:n], r.block[r.at:])
+		done += copied
+		r.at = (r.at + copied) % len(r.block)
+	}
+	r.remaining -= int64(n)
+	return n, nil
+}
+
+func TestMA4886NativeDescribeFraming(t *testing.T) {
+	srv, _, cfg, cleanup := newSnapshotTestServer(t, "b")
+	defer cleanup()
+	h2 := httptest.NewUnstartedServer(srv)
+	h2.EnableHTTP2 = true
+	h2.StartTLS()
+	defer h2.Close()
+	second := cfg
+	second.Endpoint, second.HTTPClient = h2.URL, h2.Client()
+	s := srv.store
+	reqFor := func(asks []nativeBatchObject) []byte {
+		b, e := json.Marshal(nativeBatchEnvelope[nativeBatchObject]{Version: nativeBatchVersion, Items: asks})
+		mustOK(t, e)
+		return b
+	}
+	key := "bodies/é<&/%/wide"
+	small := "small"
+	for _, v := range []struct {
+		key string
+		n   int64
+	}{{small, 2 << 20}, {key, 192 << 20}} {
+		func() {
+			defer s.beginOp()()
+			p, e := s.ingestStream(&ma4886Repeat{block: genRandomBytes(v.n, 128<<10), remaining: v.n}, true, ingestOptions{size: v.n, overlapFlush: true})
+			mustOK(t, e)
+			_, e = s.commitIngested("b", v.key, p, "application/octet-stream", map[string]string{"meta": "<>&é\u2028\n\t"}, putCondition{})
+			mustOK(t, e)
+		}()
+	}
+	makeExpected := func(asks []nativeBatchObject) []byte {
+		items := make([]nativeBatchItem, len(asks))
+		for i, k := range asks {
+			q := url.Values{"bucket": {k.Bucket}, "key": {k.Key}, "retained-version": {k.RetainedVersion}}
+			res, raw, e := cfg.signAndDo(t.Context(), http.MethodGet, zeros3SyncObjectPath+"?"+q.Encode(), nil, nil)
+			mustOK(t, e)
+			items[i] = nativeBatchItem{Status: res.StatusCode, Body: raw}
+		}
+		out, e := json.Marshal(nativeBatchEnvelope[nativeBatchItem]{Version: nativeBatchVersion, Items: items})
+		mustOK(t, e)
+		return out
+	}
+	miss := nativeBatchObject{Bucket: "b", Key: "absent"}
+	old := nativeBatchObject{Bucket: "b", Key: key}
+	live := []nativeBatchObject{{Bucket: "b", Key: small}, old, miss}
+	verify := func(asks []nativeBatchObject, wide bool) {
+		want := makeExpected(asks)
+		if (len(want) > 128<<10) != wide {
+			t.Fatal("bad threshold fixture")
+		}
+		req := reqFor(asks)
+		for i, c := range []syncClientConfig{cfg, second} {
+			resp, raw, e := c.signAndDo(t.Context(), http.MethodPost, nativeBatchDescribe, req, nil)
+			mustOK(t, e)
+			if resp.StatusCode != 200 || resp.ProtoMajor != i+1 || !bytes.Equal(raw, want) {
+				t.Fatal("exact native bytes or response headers changed")
+			}
+			if wide && resp.ContentLength != int64(len(want)) || !wide && resp.ContentLength != -1 {
+				t.Fatal("wrong buffered/wide framing")
+			}
+			if wide {
+				early, e := c.signAndDoStream(t.Context(), http.MethodPost, nativeBatchDescribe, req, nil)
+				mustOK(t, e)
+				var prefix [333]byte
+				_, e = io.ReadFull(early.Body, prefix[:])
+				_ = early.Body.Close()
+				mustOK(t, e)
+				if !bytes.Equal(prefix[:], want[:len(prefix)]) {
+					t.Fatal("wrong early-close prefix")
+				}
+				res, raw, e := c.signAndDo(t.Context(), http.MethodPost, nativeBatchDescribe, req, nil)
+				mustOK(t, e)
+				if res.StatusCode != 200 || !bytes.Equal(raw, want) {
+					t.Fatal("early close affected follow-up")
+				}
+			}
+		}
+	}
+	verify(live, true)
+	verify([]nativeBatchObject{{Bucket: "b", Key: small}, miss}, false)
+	func() {
+		defer s.beginOp()()
+		p, e := s.ingestStream(bytes.NewReader([]byte("replacement")), true, ingestOptions{size: 11})
+		mustOK(t, e)
+		_, e = s.commitIngested("b", key, p, "text/plain", nil, putCondition{})
+		mustOK(t, e)
+	}()
+	rows, _, e := s.ListVersions("b", key)
+	mustOK(t, e)
+	if len(rows) != 1 {
+		t.Fatal("missing historical version")
+	}
+	old.RetainedVersion = rows[0].versionID
+	verify([]nativeBatchObject{old, miss, {Bucket: "b", Key: small}}, true)
+	// Exercise the original complete-before-writer budget with exact bytes.
+	one := makeExpected([]nativeBatchObject{old})
+	var d nativeBatchEnvelope[nativeBatchItem]
+	mustOK(t, json.Unmarshal(one, &d))
+	width := (maxNativeBatchBytes - 1024) / (len(d.Items[0].Body) + 64)
+	asks := make([]nativeBatchObject, width+1)
+	for i := range asks {
+		asks[i] = old
+	}
+	allowed, e := cfg.signAndDoStream(t.Context(), http.MethodPost, nativeBatchDescribe, reqFor(asks[:width]), nil)
+	mustOK(t, e)
+	exactLength := len(`{"version":3,"items":[]}`) + width*(len(d.Items[0].Body)+len(`{"status":200,"body":}`)) + width - 1
+	var start [333]byte
+	_, e = io.ReadFull(allowed.Body, start[:])
+	_ = allowed.Body.Close()
+	mustOK(t, e)
+	if allowed.StatusCode != 200 || allowed.ContentLength != int64(exactLength) || !bytes.HasPrefix(start[:], []byte(`{"version":3,"items":[{"status":200,"body":`)) {
+		t.Fatal("changed accepted native batch boundary")
+	}
+	r, b, e := cfg.signAndDo(t.Context(), http.MethodPost, nativeBatchDescribe, reqFor(asks), nil)
+	mustOK(t, e)
+	if r.StatusCode != 413 || !bytes.Contains(b, []byte(`"code":"BatchTooLarge"`)) {
+		t.Fatal("changed native batch refusal")
+	}
+}
+
+type ma4886ShortWriter struct {
+	headers           http.Header
+	code, calls, stop int
+	bytes.Buffer
+}
+
+func (w *ma4886ShortWriter) Header() http.Header {
+	if w.headers == nil {
+		w.headers = make(http.Header)
+	}
+	return w.headers
+}
+func (w *ma4886ShortWriter) WriteHeader(c int) {
+	if w.code != 0 {
+		panic("repeated header")
+	}
+	w.code = c
+}
+func (w *ma4886ShortWriter) Write(p []byte) (int, error) {
+	w.calls++
+	if len(p) > 32<<10 {
+		panic("unbounded native envelope write")
+	}
+	if w.calls == w.stop {
+		return w.Buffer.Write(p[:len(p)/2])
+	}
+	return w.Buffer.Write(p)
+}
+func TestMA4886WriterBounds(t *testing.T) {
+	out, _ := json.Marshal(strings.Repeat("é<&", 30000))
+	items := []nativeBatchItem{{Status: 200, Body: out}, {Status: 404, Body: json.RawMessage(`{"code":"missing","message":"not found"}`)}, {Status: 500}}
+	want, e := json.Marshal(nativeBatchEnvelope[nativeBatchItem]{Version: nativeBatchVersion, Items: items})
+	mustOK(t, e)
+	var w ma4886ShortWriter
+	if !writeNativeDescribeEnvelope(&w, items) || !bytes.Equal(w.Bytes(), want) || w.Header().Get("Content-Length") != fmt.Sprint(len(want)) || w.calls < 4 {
+		t.Fatal("typed bytes changed")
+	}
+	for _, stop := range []int{1, 4, w.calls} {
+		short := ma4886ShortWriter{stop: stop}
+		if !writeNativeDescribeEnvelope(&short, items) || short.calls != stop || !bytes.HasPrefix(want, short.Bytes()) {
+			t.Fatal("partial writer received invalid fallback")
+		}
+	}
+}

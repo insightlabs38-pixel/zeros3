@@ -88,7 +88,13 @@ export MA4880_FS="$out/stores"
  # raw exits, and do not report a retire-all pass when the fixture fails.
  stock="$tooltmp/retire-stock"
  mkdir -p "$stock"
- for f in "$pin"/*; do ln -s "$f" "$stock/${f##*/}";done
+ for f in "$pin"/*; do
+  case "${f##*/}" in
+   zeros3.go) cp -- "$f" "$stock/zeros3.go" ;;
+   *) ln -s "$f" "$stock/${f##*/}" ;;
+  esac
+ done
+ test "$(git hash-object "$stock/zeros3.go")" = "$(git hash-object "$base")"
  stockbin="$out/tmp/owner-retire-stock.test"
  export AUDIT_INPUT_KEY="$(go version);$(sha256sum "$base" "$root/owner-df123124/manifest.json");no-candidate-tests"
  (cd "$stock"; run_executable_phase stock-retire-binary "$out/raw/stock-retire-binary.log" "$stockbin" env GOGC=30 GOMEMLIMIT=1800MiB go test -c -o "$stockbin" .)
