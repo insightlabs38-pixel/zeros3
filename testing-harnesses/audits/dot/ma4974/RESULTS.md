@@ -1,0 +1,7 @@
+# MA4974: exact offline cohort key construction; no default yet
+
+The extracted pinned Go classifier matched all 1,382,400 retained result slots per lane (2,764,800 combined) across 240 deterministic vectors replayed at ten owner counts and five arms. Raw UTF-8/NUL content, empty/ignored and 64/65 boundaries stayed exact. Use the paired table for per-burst process results; there are 4,608 hash requests per burst and six rotating rounds. The shared and ignored sentinels remain zero-allocation.
+
+In the ordinary lane, bounded 64-owner keys cut 2,185→117 allocated bytes/request at 64 owners, and 1,129→117 at 32. At one owner stock used 220, digest-stack-only 191, and bounded variants 117; the empty-key constant eliminated the small empty-owner allocation entirely. The 8-key variant helped its bounded shapes but still sorted a heap-backed roster for 9+. Race retained exact output. Timing varied with shape; this is one hash call, not a rewrite or offload result.
+
+Hold a broad default. The wide variant adds a substantial stack array and can matter only where real offline cohort-classified inventory is large enough. The known real MA4970 fixture had 26 eligible packs and an approximately 1.85 MB ordinary offline whole-plan allocation; the isolated reductions do not establish a material whole-plan win there. MA4970/MA4976 tests removing the online arrival-only work rather than optimizing a key it discards. Leave the digest-only and locally bounded choices available for a focused large offline holdout.
