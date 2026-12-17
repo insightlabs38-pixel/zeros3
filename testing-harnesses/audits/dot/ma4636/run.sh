@@ -9,7 +9,6 @@ python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2200000000 --age-hours 
 . ./run-tools/run_phase.sh
 export GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GO111MODULE=off GOFLAGS="-p=1 -buildvcs=false"
 mkdir -p ma4636/{stock,candidate,raw}
-grep -qx ext4 ma4636/raw/storage-fstype.txt
 cp "$base" ma4636/stock/zeros3.go
 cp ma4636/check.go ma4636/stock/check_test.go
 cd ma4636/stock

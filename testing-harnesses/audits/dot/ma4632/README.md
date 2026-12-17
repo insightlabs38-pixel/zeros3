@@ -14,7 +14,7 @@ about 165.1→7.01 ms per 32 repetitions in the ordinary test. One-target
 and small controls were approximately flat. This is roster scan time,
 not full signed verification latency.
 
-Hold clean integration pending a genuine wide offload holdout (not
-a fabricated wide trailer). Measure whether that shape occurs with
+Hold clean integration pending the [genuine wide offload holdout](../ma4654/PLAN.md)
+(not a fabricated wide trailer). Measure whether that shape occurs with
 the real bundle target, pack sizes and cohort rules before choosing
 any threshold or composition.

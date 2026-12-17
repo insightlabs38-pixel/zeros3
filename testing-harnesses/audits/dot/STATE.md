@@ -27,11 +27,14 @@
 - [MA4628](ma4628/PLAN.md) is the real ext4 packed holdout. MA4604's
   earlier tmpfs fixture was not ext4 evidence. Own-marker guard fixed
   and allowlisted launchers checked. Only one ext4 holdout should run.
+- [MA4654](ma4654/PLAN.md) makes a wide group through the real signed
+  offload writer and sidecars before deciding about ordered-roster reuse.
 - [MA4650](ma4650/PLAN.md) qualifies the plain-pack-only verifier
   with short-response retry. [MA4652](ma4652/PLAN.md) independently
   qualifies the genuine bundle ring and wraps its footer on signed input.
-- [MA4634](ma4634/PLAN.md) bounded indexed manifest source is the
-  active serial stage.
+- [MA4638](ma4638/PLAN.md) signed release at the real cap is active.
+  MA4636 had a copied mount precheck in its launcher before any test;
+  that precheck is removed and only the unfinished stage is requeued.
 
 - [MA4636](ma4636/PLAN.md): typed one-marshal registry seal.
   [MA4638](ma4638/PLAN.md): full signed cap and actual requester exit.
@@ -45,6 +48,10 @@
   excluding release policy and new wire paths.
 
 ## Verified follow-ups and retained controls
+
+- [MA4634](ma4634/README.md) signed indexed manifest admission: 124 real
+  packed rows; 19 requests and seven fallbacks restored at 1.86 MB
+  batch-source reads, versus 143 requests with packed-to-point fallback.
 
 - [MA4632](ma4632/README.md): exact ordered wide roster membership;
   prepared wide signed and real small controls pass normal/race.
