@@ -1,0 +1,3 @@
+# LR1212: reuse the admission cursor without restructuring the hot cases
+
+The first one-pass formulation saved work on large accepted groups but increased isolated no-record and singleton cost. Keep the original fast path and consume the byte count/cursor of a submission only on the branch the incumbent already scans. Keep candidate branches and duplicate original controls separate on the same frozen fixture. Use the original extracted Go function and require all 28,812 ordered cut controls. Timing is synthetic queue-lock work only; no application timing, scheduler policy, root cut or durability change.
