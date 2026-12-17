@@ -13,6 +13,14 @@ native_build_room() {
             if (( scratch >= 620 )); then break; fi
         done
     fi
+    if (( scratch >= 180 && scratch < 480 )) &&
+       [[ -d /tmp/zs-cross-reader.VQF8za/go-build2880852467 &&
+          -f run-tools/pack-closed-go-scratch.py ]]; then
+        if ! python3 run-tools/pack-closed-go-scratch.py; then
+            printf 'Closed Go scratch archive preserved original on mismatch\n' >&2
+        fi
+        scratch="$(df -m /tmp | awk 'NR==2{print $4}')"
+    fi
     if (( avail >= target || avail < 60 || scratch < 120 )); then return 0; fi
 
     if (( avail >= 75 && avail < 300 )) && [[ -f run-tools/pack-closed-panel-binaries.py &&
