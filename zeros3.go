@@ -101,52 +101,52 @@ import (
 //    16573    Unified publication units: one-barrier commit groups, journal redo (DF56)
 //    17347    Manifests (immutable, JSON)
 //    19076    Visibility journal (append-only, checksummed)
-//    21644    Store: format, namespace, and object CRUD
-//    22509    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28918    Version history/restore, history pruning, ListObjectsV2
-//    29591    SigV4 authentication (header and presigned-URL)
-//    30866    Request payload checksums and S3-shaped XML error/response types
-//    31591    HTTP routing and S3 operation handlers
-//    32458    Conditional operations (PUT/GET/HEAD preconditions)
-//    33936    CopyObject
-//    34222    Multipart upload
-//    36143    Stats and reachability scanning
-//    40714    Verify
-//    41593    Store locking and safe offline GC
-//    41925    Offline compaction (`zeros3 compact`)
-//    43585    Pack reclamation and repacking (`zeros3 repack`)
-//    45916    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    46376    Online maintenance: epochs, pins, live GC and repack (B4)
-//    50548    Optimization scheduling: dirty families, bounded slices (DF27)
-//    51060    Physical tiers: status and pack movement (`zeros3 tier`)
-//    51573    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    52806    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    57233    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    60250    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    61232    Delta sync client, credentials, and parallel transfer
-//    65639    Bulk logical-chunk transport (v2)
-//    66580    Recursive directory sync
-//    67510    Remote replication (`zeros3 replicate`)
-//    68880    Peer-assisted corruption repair (`zeros3 repair`)
-//    69855    Namespace (prefix/bucket) replication
-//    72670    Copy-on-write namespace fork (`zeros3 fork`)
-//    72878    Snapshots and restore
-//    75154    Structural diff and inspect (introspection)
-//    77805    Portable snapshot bundles (`zeros3 bundle`)
-//    79627    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    80507    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   100300    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   112691    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   120591    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   121677    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   123091    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   124323    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   125778    Verified decoded-window cache (B9)
-//   128064    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   129420    Windowed and estimated similarity deltas (extracted dcore)
-//   131679    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   139841    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   146113    CLI dispatch, HTTP server/startup, and main
+//    21650    Store: format, namespace, and object CRUD
+//    22515    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28935    Version history/restore, history pruning, ListObjectsV2
+//    29608    SigV4 authentication (header and presigned-URL)
+//    30883    Request payload checksums and S3-shaped XML error/response types
+//    31608    HTTP routing and S3 operation handlers
+//    32475    Conditional operations (PUT/GET/HEAD preconditions)
+//    33953    CopyObject
+//    34239    Multipart upload
+//    36167    Stats and reachability scanning
+//    40795    Verify
+//    41674    Store locking and safe offline GC
+//    42006    Offline compaction (`zeros3 compact`)
+//    43666    Pack reclamation and repacking (`zeros3 repack`)
+//    45997    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    46457    Online maintenance: epochs, pins, live GC and repack (B4)
+//    50629    Optimization scheduling: dirty families, bounded slices (DF27)
+//    51141    Physical tiers: status and pack movement (`zeros3 tier`)
+//    51654    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    52887    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    57314    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    60331    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    61313    Delta sync client, credentials, and parallel transfer
+//    65750    Bulk logical-chunk transport (v2)
+//    66691    Recursive directory sync
+//    67621    Remote replication (`zeros3 replicate`)
+//    68991    Peer-assisted corruption repair (`zeros3 repair`)
+//    69966    Namespace (prefix/bucket) replication
+//    72816    Copy-on-write namespace fork (`zeros3 fork`)
+//    73024    Snapshots and restore
+//    75580    Structural diff and inspect (introspection)
+//    78231    Portable snapshot bundles (`zeros3 bundle`)
+//    80053    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    80933    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   100726    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   113172    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   121072    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   122158    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   123572    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   124804    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   126259    Verified decoded-window cache (B9)
+//   128545    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   129901    Windowed and estimated similarity deltas (extracted dcore)
+//   132160    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   140322    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   146594    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -20222,8 +20222,14 @@ func (j *Journal) publishUnit(recs []journalFrameIn, frames []byte, first uint64
 	released = true
 	written(werr == nil)
 	fireTestHook(hookAfterJournalWriteBeforeSync)
-	t := append(append(j.prevTail[:0:0], j.prevTail...), frames...)
-	j.prevTail = t[max(0, len(t)-txnTailBytes):]
+	// Retain only the authenticated successor's predecessor suffix;
+	// do not keep a backing copy of a potentially wide frame group.
+	if len(frames) >= txnTailBytes {
+		j.prevTail = slices.Clone(frames[len(frames)-txnTailBytes:])
+	} else {
+		t := append(append(j.prevTail[:0:0], j.prevTail...), frames...)
+		j.prevTail = t[max(0, len(t)-txnTailBytes):]
+	}
 	j.tailAt = j.writeOffset + int64(len(frames))
 	j.lastFrameOff = j.writeOffset + int64(lastStart)
 	j.writeOffset += int64(len(frames))
@@ -24205,6 +24211,11 @@ type metadataArchiveReport struct {
 }
 
 func walkMetadataTree(root [32]byte, read func([32]byte) ([]byte, error), visit func([]byte, *objectEntry) error) (uint64, int, error) {
+	return walkMetadataTreeWithDecoder(root, read, visit, nil)
+}
+
+func walkMetadataTreeWithDecoder(root [32]byte, read func([32]byte) ([]byte, error), visit func([]byte, *objectEntry) error,
+	decode func([32]byte, []byte) (uint8, []metadataPageEntry, error)) (uint64, int, error) {
 	seen := map[[32]byte]bool{}
 	var prior []byte
 	var walk func([32]byte, int, []byte) (uint64, error)
@@ -24220,7 +24231,13 @@ func walkMetadataTree(root [32]byte, read func([32]byte) ([]byte, error), visit 
 		if sha256.Sum256(data) != sum {
 			return 0, errors.New("metadata page digest mismatch")
 		}
-		level, rows, err := decodeMetadataPage(data)
+		var level uint8
+		var rows []metadataPageEntry
+		if decode != nil {
+			level, rows, err = decode(sum, data)
+		} else {
+			level, rows, err = decodeMetadataPage(data)
+		}
 		if err != nil {
 			return 0, err
 		}
@@ -34448,13 +34465,20 @@ func readBoundedFile(path string, limit int64) ([]byte, error) {
 // hashBoundedFile is the SHA-256 and length of what readBoundedFile would return, read through a fixed
 // buffer.
 func hashBoundedFile(path string, limit int64) (sum [32]byte, n int64, err error) {
+	return hashBoundedFileScratch(path, limit, nil)
+}
+
+func hashBoundedFileScratch(path string, limit int64, scratch []byte) (sum [32]byte, n int64, err error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return sum, 0, err
 	}
 	defer f.Close()
 	h := sha256.New()
-	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), make([]byte, 256<<10))
+	if scratch == nil {
+		scratch = make([]byte, 256<<10)
+	}
+	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), scratch)
 	if err != nil {
 		return sum, n, err
 	}
@@ -40501,6 +40525,49 @@ type StatsResult struct {
 	UniqueToLogicalRatio float64 `json:"unique_to_logical_ratio"`
 }
 
+// Same captured namespace, value validation, iteration and release points
+// as snapshotNamespace. Only the per-row result slice is unnecessary here.
+func (s *Store) statsCurrentBuckets(out map[string]bool) error {
+	s.mu.Lock()
+	v, release, err := s.nsObjectView("")
+	s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	defer release()
+	for v.next() {
+		if _, err := v.value(); err != nil {
+			return s.nsFailed(err)
+		}
+		bucket, _, _ := bytes.Cut(v.key, []byte{0})
+		if !out[string(bucket)] {
+			out[string(bucket)] = true
+		}
+	}
+	return s.nsFailed(v.err)
+}
+
+func (s *Store) statsWholeHistoryTotals() (n, b int64, err error) {
+	s.mu.Lock()
+	v, release, err := s.nsHistoryView("")
+	s.mu.Unlock()
+	if err != nil {
+		return 0, 0, err
+	}
+	defer release()
+	for v.next() {
+		list, err := v.value()
+		if err != nil {
+			return 0, 0, s.nsFailed(err)
+		}
+		n += int64(len(list))
+		for _, e := range list {
+			b += e.size
+		}
+	}
+	return n, b, s.nsFailed(v.err)
+}
+
 // computeStats performs one exact scan/derivation pass over the store's
 // current namespace and on-disk files for the given scope. It never
 // consults or updates any persisted counter -- every field is derived
@@ -40515,13 +40582,19 @@ type StatsResult struct {
 // milestone's Phase F/O requires: a chunk kept alive only by history or an
 // in-progress multipart upload is no longer misreported as reclaimable.
 func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
-	all, err := s.snapshotNamespace()
-	if err != nil {
-		return StatsResult{}, err
-	}
 	bucketSet := map[string]bool{}
-	for _, o := range all {
-		bucketSet[o.bucket] = true
+	if sel.bucket == "" {
+		if err := s.statsCurrentBuckets(bucketSet); err != nil {
+			return StatsResult{}, err
+		}
+	} else {
+		all, err := s.snapshotNamespace()
+		if err != nil {
+			return StatsResult{}, err
+		}
+		for _, o := range all {
+			bucketSet[o.bucket] = true
+		}
 	}
 	// A bucket can be visible with zero objects; make sure it still
 	// counts toward bucket_count even though it contributes no
@@ -40581,14 +40654,22 @@ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
 		return StatsResult{}, scanErr
 	}
 
-	hist, err := s.snapshotHistory()
-	if err != nil {
-		return StatsResult{}, err
-	}
-	for _, o := range hist {
-		if sel.matches(o.bucket, o.key) {
-			res.HistoricalVersionCount++
-			res.HistoricalVersionLogicalBytes += o.entry.size
+	if sel.bucket == "" {
+		count, bytes, err := s.statsWholeHistoryTotals()
+		if err != nil {
+			return StatsResult{}, err
+		}
+		res.HistoricalVersionCount, res.HistoricalVersionLogicalBytes = count, bytes
+	} else {
+		hist, err := s.snapshotHistory()
+		if err != nil {
+			return StatsResult{}, err
+		}
+		for _, o := range hist {
+			if sel.matches(o.bucket, o.key) {
+				res.HistoricalVersionCount++
+				res.HistoricalVersionLogicalBytes += o.entry.size
+			}
 		}
 	}
 	for _, up := range s.snapshotUploads() {
@@ -64023,12 +64104,42 @@ func (srv *Server) handleSnapshotShow(w http.ResponseWriter, r *http.Request) {
 		writeSyncJSON(w, http.StatusOK, snapshotShowResponse{snapshotSummary: summary})
 		return
 	}
-	d, err := srv.store.readSnapshot(id)
+	var checkedRows []byte
+	d, _, _, err := srv.store.readSnapshotFrameStatWithRows(id, &checkedRows)
 	if err != nil {
 		writeSnapshotLookupError(w, err)
 		return
 	}
-	writeSyncJSON(w, http.StatusOK, snapshotShowResponse{snapshotSummary: summarizeSnapshot(d), Entries: d.Entries})
+	summary := summarizeSnapshot(d)
+	if len(d.Entries) >= snapshotShowBoundedRows {
+		head, err := json.Marshal(snapshotShowResponse{snapshotSummary: summary})
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		if checkedRows != nil {
+			prefix := append(head[:len(head)-1], `,"entries":`...)
+			w.Header().Set("Content-Length", strconv.Itoa(len(prefix)+len(checkedRows)+1))
+			w.WriteHeader(http.StatusOK)
+			if _, err := w.Write(prefix); err != nil {
+				return
+			}
+			for len(checkedRows) > 0 {
+				n := min(len(checkedRows), 32<<10)
+				if wrote, err := w.Write(checkedRows[:n]); err != nil || wrote != n {
+					return
+				}
+				checkedRows = checkedRows[n:]
+			}
+			_, _ = io.WriteString(w, "}")
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		_ = emitSnapshotShowRows(w, head, d.Entries)
+		return
+	}
+	writeSyncJSON(w, http.StatusOK, snapshotShowResponse{snapshotSummary: summary, Entries: d.Entries})
 }
 
 // handleSnapshotDelete answers A10's `zeros3 snapshot delete
@@ -71449,41 +71560,76 @@ func (c *nsBatchClient) send(base nsBatchRequest, items []nsBatchEntry) (nsBatch
 // It returns n, or the first entry not yet settled when the peer refused the batches before any ran.
 func runNamespaceBatches(c *nsBatchClient, base nsBatchRequest, width int, sources, dests []string, errs []error,
 	settle func(i int, o nsBatchOutcome), fail func(i int, err error)) int {
-	n := len(sources)
-	for pos := 0; pos < n; {
-		if dests[pos] == "" {
-			fail(pos, errs[pos])
-			pos++
+	return runNamespaceMappedBatches(len(sources), width,
+		func(i int) (nsBatchEntry, error) {
+			return nsBatchEntry{Source: sources[i], Dest: dests[i]}, errs[i]
+		},
+		func(items []nsBatchEntry) (nsBatchReply, error) { return c.send(base, items) },
+		func(i int, _ nsBatchEntry, out nsBatchOutcome) { settle(i, out) },
+		func(i int, _ nsBatchEntry, err error) { fail(i, err) })
+}
+
+// runNamespaceMappedBatches keeps exactly the active mapped prefix. Retain
+// any unattempted suffix from a partial answer, then extend it to the same
+// window the eager planner would have produced. A clean refusal returns the
+// original first unsettled index for the existing individual fallback.
+func runNamespaceMappedBatches(n, width int, mapping func(int) (nsBatchEntry, error),
+	send func([]nsBatchEntry) (nsBatchReply, error),
+	settle func(int, nsBatchEntry, nsBatchOutcome), fail func(int, nsBatchEntry, error)) int {
+	capacity := min(n, width)
+	type row struct {
+		item nsBatchEntry
+		err  error
+	}
+	window := make([]row, 0, capacity)
+	items := make([]nsBatchEntry, 0, capacity)
+	pos := 0
+	consume := func(k int) {
+		copy(window, window[k:])
+		clear(window[len(window)-k:])
+		window = window[:len(window)-k]
+		pos += k
+	}
+	for pos < n {
+		for len(window) < width && len(window) < n-pos && (len(window) == 0 || window[len(window)-1].item.Dest != "") {
+			item, err := mapping(pos + len(window))
+			window = append(window, row{item: item, err: err})
+		}
+		if window[0].item.Dest == "" {
+			fail(pos, window[0].item, window[0].err)
+			consume(1)
 			continue
 		}
-		var items []nsBatchEntry
-		for j := pos; j < n && len(items) < width && dests[j] != ""; j++ {
-			items = append(items, nsBatchEntry{Source: sources[j], Dest: dests[j]})
+		for _, next := range window {
+			if next.item.Dest == "" {
+				break
+			}
+			items = append(items, next.item)
 		}
-		reply, err := c.send(base, items)
+		reply, err := send(items)
 		if errors.Is(err, errNSBatchUnsupported) {
 			return pos
 		}
-		if err != nil {
-			err = fmt.Errorf("namespace batch outcome unknown: %w", err)
-			for k := range items {
-				fail(pos+k, err)
-			}
-			pos += len(items)
-			continue
-		}
 		k := 0
-		for ; k < len(reply.Items) && reply.Items[k].Stage != "skip"; k++ {
-			settle(pos+k, reply.Items[k])
+		if err == nil {
+			for ; k < len(reply.Items) && reply.Items[k].Stage != "skip"; k++ {
+				settle(pos+k, items[k], reply.Items[k])
+			}
 		}
 		if k == 0 {
-			err := errors.New("namespace batch attempted no entry")
-			for k := range items {
-				fail(pos+k, err)
+			if err != nil {
+				err = fmt.Errorf("namespace batch outcome unknown: %w", err)
+			} else {
+				err = errors.New("namespace batch attempted no entry")
+			}
+			for j, item := range items {
+				fail(pos+j, item, err)
 			}
 			k = len(items)
 		}
-		pos += k
+		clear(items)
+		items = items[:0]
+		consume(k)
 	}
 	return n
 }
@@ -71575,7 +71721,7 @@ func forkNamespaceBatches(cfg namespaceReplicateConfig, session *syncSession, ob
 }
 
 // restoreNamespaceBatches is forkNamespaceBatches for a snapshot restore into the snapshot's own store.
-func restoreNamespaceBatches(cfg restoreNamespaceConfig, show snapshotShowResponse, session *syncSession, snapSession string, result *nsReplicateResult) int {
+func restoreNamespaceBatches(cfg restoreNamespaceConfig, show restoreInventoryView, session *syncSession, snapSession string, result *nsReplicateResult) int {
 	if nsBatchWidth <= 0 || !sameNamespaceStore(cfg.Snapshot, cfg.Dest) {
 		return 0
 	}
@@ -71583,32 +71729,32 @@ func restoreNamespaceBatches(cfg restoreNamespaceConfig, show snapshotShowRespon
 	if err != nil || dst.NamespaceBatch <= 0 {
 		return 0
 	}
-	n := len(show.Entries)
-	sources, dests, errs := make([]string, n), make([]string, n), make([]error, n)
-	for i, e := range show.Entries {
-		sources[i] = e.Key
-		dests[i], errs[i] = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)
-		if errs[i] != nil {
-			dests[i] = ""
-		}
-	}
 	c := &nsBatchClient{cfg: cfg.Dest, token: newUUIDv7(), epoch: dst.NamespaceBatchEpoch}
 	base := nsBatchRequest{Op: "restore", Snapshot: cfg.SnapshotID, Session: snapSession, DestBucket: cfg.Dest.Bucket}
-	return runNamespaceBatches(c, base, min(nsBatchWidth, dst.NamespaceBatch), sources, dests, errs,
-		func(i int, o nsBatchOutcome) {
+	return runNamespaceMappedBatches(show.count(), min(nsBatchWidth, dst.NamespaceBatch),
+		func(i int) (nsBatchEntry, error) {
+			src := show.keyAt(i)
+			key, err := namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, src)
+			if err != nil {
+				key = ""
+			}
+			return nsBatchEntry{Source: src, Dest: key}, err
+		},
+		func(items []nsBatchEntry) (nsBatchReply, error) { return c.send(base, items) },
+		func(_ int, item nsBatchEntry, o nsBatchOutcome) {
 			if o.Stage == "done" {
-				result.add(sources[i], dests[i], nsBatchStats(o), nil)
+				result.add(item.Source, item.Dest, nsBatchStats(o), nil)
 			} else {
-				result.add(sources[i], dests[i], syncStats{}, nsRestoreError(o, cfg.Dest.Bucket, dests[i]))
+				result.add(item.Source, item.Dest, syncStats{}, nsRestoreError(o, cfg.Dest.Bucket, item.Dest))
 			}
 		},
-		func(i int, err error) {
-			if dests[i] == "" {
+		func(_ int, item nsBatchEntry, err error) {
+			if item.Dest == "" {
 				result.Failed++
-				result.Failures = append(result.Failures, nsReplicateFailure{Key: sources[i], Err: err})
+				result.Failures = append(result.Failures, nsReplicateFailure{Key: item.Source, Err: err})
 				return
 			}
-			result.add(sources[i], dests[i], syncStats{}, fmt.Errorf("restore: %w", err))
+			result.add(item.Source, item.Dest, syncStats{}, fmt.Errorf("restore: %w", err))
 		})
 }
 
@@ -73635,6 +73781,74 @@ func (s *Store) putSnapshotPage(dir string, sum [32]byte, body []byte) error {
 }
 
 func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
+	return s.decodeStoredSnapshotWithPages(data, notePage, nil)
+}
+
+type decodedCatalogPage struct {
+	level uint8
+	rows  []metadataPageEntry
+}
+type decodedCatalogPages struct {
+	enabled, probe  bool
+	probes, repeats int
+	seen            [256][32]byte
+	used            [256]bool
+	cache           map[[32]byte]decodedCatalogPage
+	retained        int
+}
+
+func (pc *decodedCatalogPages) decode(sum [32]byte, fresh []byte) (uint8, []metadataPageEntry, error) {
+	// walkMetadataTree still reads the current file and matches SHA first.
+	if !pc.enabled {
+		return decodeMetadataPage(fresh)
+	}
+	if hit, ok := pc.cache[sum]; ok {
+		return hit.level, hit.rows, nil
+	}
+	level, rows, err := decodeMetadataPage(fresh)
+	if err != nil {
+		return level, rows, err
+	}
+	slot := sum[0]
+	repeat := pc.used[slot] && pc.seen[slot] == sum
+	pc.used[slot] = true
+	pc.seen[slot] = sum
+	if pc.probe {
+		pc.probes++
+		if repeat {
+			pc.repeats++
+		}
+		if pc.repeats >= 8 {
+			pc.probe = false
+		} else {
+			if pc.probes >= 128 {
+				pc.enabled = false
+			}
+			return level, rows, nil
+		}
+	}
+	if repeat {
+		// Conservative requested/estimated footprint, not allocator metrics.
+		size := 1024 + 256*cap(rows)
+		for _, row := range rows {
+			size += 2 * cap(row.key)
+			if row.object != nil {
+				e := row.object
+				size += 2 * (len(e.contentType) + len(e.etag) + len(e.manifestUUID))
+			}
+		}
+		if size <= (1<<20)-pc.retained {
+			if pc.cache == nil {
+				pc.cache = make(map[[32]byte]decodedCatalogPage)
+			}
+			pc.cache[sum] = decodedCatalogPage{level, rows}
+			pc.retained += size
+		}
+	}
+	return level, rows, nil
+}
+
+func (s *Store) decodeStoredSnapshotWithPages(data []byte, notePage func([32]byte), pc *decodedCatalogPages) (snapshotDescriptorV1, []byte, error) {
 	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
 		d, err := decodeSnapshotDescriptor(data)
 		return d, data, err
@@ -73652,7 +73866,11 @@ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snap
 		return d, nil, fmt.Errorf("%w: invalid paged snapshot metadata", errSnapshotCorrupt)
 	}
 	dir := filepath.Join(s.root, snapshotPagesDir)
-	rows, _, err := walkMetadataTree(i.root, func(sum [32]byte) ([]byte, error) {
+	var hook func([32]byte, []byte) (uint8, []metadataPageEntry, error)
+	if pc != nil {
+		hook = pc.decode
+	}
+	rows, _, err := walkMetadataTreeWithDecoder(i.root, func(sum [32]byte) ([]byte, error) {
 		if notePage != nil {
 			notePage(sum)
 		}
@@ -73664,7 +73882,7 @@ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snap
 		d.Entries = append(d.Entries, snapshotEntryV1{Key: string(key), ManifestUUID: entry.manifestUUID,
 			ManifestSHA256: hex.EncodeToString(entry.manifestSHA256[:]), Size: entry.size, ETag: entry.etag, ContentType: entry.contentType})
 		return nil
-	})
+	}, hook)
 	if err != nil || rows != i.rows {
 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
 	}
@@ -73778,6 +73996,10 @@ type snapshotCatalogEntry struct {
 // answered from the memo, after its pages are re-read and re-hashed. full == nil decodes every snapshot.
 // Issues are exactly those of the full scan: a memo is consulted only for bytes it validated.
 func (s *Store) scanSnapshotCatalog(full func(id string) bool, notePage func([32]byte)) (valid []snapshotCatalogEntry, issues []VerifyIssue) {
+	return s.scanSnapshotCatalogWithPageReuse(full, notePage, false)
+}
+
+func (s *Store) scanSnapshotCatalogWithPageReuse(full func(id string) bool, notePage func([32]byte), reuse bool) (valid []snapshotCatalogEntry, issues []VerifyIssue) {
 	dir := filepath.Join(s.root, "snapshots")
 	ents, err := os.ReadDir(dir)
 	if err != nil {
@@ -73788,6 +74010,13 @@ func (s *Store) scanSnapshotCatalog(full func(id string) bool, notePage func([32
 	}
 	present := make(map[string]bool, len(ents))
 	checked := map[[32]byte]bool{} // pages this scan already re-read with their digest
+	var pages *decodedCatalogPages
+	// Neither the buffer nor the decoded pages move between scans.
+	var scratch []byte
+	var slot **decodedCatalogPages
+	if reuse {
+		slot = &pages
+	}
 	for _, e := range ents {
 		if e.IsDir() {
 			issues = append(issues, VerifyIssue{Kind: "invalid", Subject: "snapshots/" + e.Name(), Detail: "unexpected subdirectory in snapshot store"})
@@ -73800,7 +74029,7 @@ func (s *Store) scanSnapshotCatalog(full func(id string) bool, notePage func([32
 			continue
 		}
 		present[id] = true
-		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked)
+		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked, slot, &scratch)
 		if rerr != nil {
 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
 			continue
@@ -73821,14 +74050,21 @@ func (s *Store) scanSnapshotCatalog(full func(id string) bool, notePage func([32
 // readSnapshotCatalogEntry reads and validates one stored snapshot, reusing a memo when allowed: the
 // file is then hashed through a fixed buffer, not held. rerr is a read failure of the descriptor; derr a
 // validation failure, with detail the issue text the full scan reports for it.
-func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool) (e snapshotCatalogEntry, detail string, rerr, derr error) {
+func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool, slot **decodedCatalogPages, scratch *[]byte) (e snapshotCatalogEntry, detail string, rerr, derr error) {
 	const limit = maxSnapshotPayload + snapshotHeaderSize + 4
 	if m := s.snapMemoGet(id); !full && m != nil {
-		frame, _, err := hashBoundedFile(path, limit)
+		var buf []byte
+		if scratch != nil {
+			if *scratch == nil {
+				*scratch = make([]byte, 256<<10)
+			}
+			buf = *scratch
+		}
+		frame, _, err := hashBoundedFileScratch(path, limit, buf)
 		if err != nil {
 			return e, "", err, nil
 		}
-		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked) {
+		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked, buf) {
 			return snapshotCatalogEntry{id: id, memo: m}, "", nil, nil
 		}
 	}
@@ -73836,24 +74072,37 @@ func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage fu
 	if err != nil {
 		return e, "", err, nil
 	}
-	e, detail, derr = s.decodeSnapshotCatalogEntry(id, data, notePage)
+	var pages *decodedCatalogPages
+	if slot != nil && bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
+		if *slot == nil {
+			*slot = &decodedCatalogPages{enabled: true, probe: true}
+		}
+		if (*slot).enabled {
+			pages = *slot
+		}
+	}
+	e, detail, derr = s.decodeSnapshotCatalogEntryWithPages(id, data, notePage, pages)
 	return e, detail, nil, derr
 }
 
 // decodeSnapshotCatalogEntry fully validates one stored snapshot's bytes and records their memo.
 func (s *Store) decodeSnapshotCatalogEntry(id string, data []byte, notePage func([32]byte)) (snapshotCatalogEntry, string, error) {
+	return s.decodeSnapshotCatalogEntryWithPages(id, data, notePage, nil)
+}
+
+func (s *Store) decodeSnapshotCatalogEntryWithPages(id string, data []byte, notePage func([32]byte), pc *decodedCatalogPages) (snapshotCatalogEntry, string, error) {
 	fireTestHook(hookSnapshotCatalogDecode)
 	frame := sha256.Sum256(data)
 	paged := bytes.HasPrefix(data, []byte(snapshotPagesMagic))
 	var pages [][32]byte
-	d, _, err := s.decodeStoredSnapshot(data, func(sum [32]byte) {
+	d, _, err := s.decodeStoredSnapshotWithPages(data, func(sum [32]byte) {
 		if paged {
 			pages = append(pages, sum)
 		}
 		if notePage != nil {
 			notePage(sum)
 		}
-	})
+	}, pc)
 	if err != nil {
 		return snapshotCatalogEntry{}, err.Error(), err
 	}
@@ -73868,7 +74117,7 @@ func (s *Store) decodeSnapshotCatalogEntry(id string, data []byte, notePage func
 // snapshotPagesIntact re-reads every page a paged memo names and checks its digest (the walk's own
 // per-page check), and that the store still declares the paged layout. A legacy memo has no pages.
 // checked, when not nil, holds pages the same scan already re-read and is extended.
-func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool) bool {
+func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool, scratch []byte) bool {
 	if m.pages == nil {
 		return true
 	}
@@ -73876,7 +74125,12 @@ func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), ch
 		return false
 	}
 	dir := filepath.Join(s.root, snapshotPagesDir)
-	buf := make([]byte, metaPageLimit+1)
+	var buf []byte
+	if scratch != nil {
+		buf = scratch[:metaPageLimit+1]
+	} else {
+		buf = make([]byte, metaPageLimit+1)
+	}
 	for _, sum := range m.pages {
 		if !checked[sum] {
 			got, err := hashFileInto(filepath.Join(dir, hex.EncodeToString(sum[:])), buf)
@@ -74160,7 +74414,7 @@ func (s *Store) listSnapshots() ([]snapshotDescriptorV1, error) {
 func (s *Store) listSnapshotSummaries() ([]snapshotSummary, error) {
 	s.snapshotMu.RLock()
 	defer s.snapshotMu.RUnlock()
-	valid, issues := s.scanSnapshotCatalog(func(string) bool { return false }, nil)
+	valid, issues := s.scanSnapshotCatalogWithPageReuse(func(string) bool { return false }, nil, true)
 	if len(issues) > 0 {
 		iss := issues[0]
 		return nil, fmt.Errorf("%w: %s: %s (and %d more issue(s))", errSnapshotCorrupt, iss.Subject, iss.Detail, len(issues)-1)
@@ -74181,7 +74435,7 @@ func (s *Store) readSnapshotSummary(id string) (snapshotSummary, error) {
 	}
 	s.snapshotMu.RLock()
 	defer s.snapshotMu.RUnlock()
-	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil)
+	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil, nil, nil)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return snapshotSummary{}, errNoSuchSnapshot
@@ -74226,6 +74480,62 @@ func (s *Store) readSnapshotFrame(id string) (snapshotDescriptorV1, []byte, erro
 }
 
 func (s *Store) readSnapshotFrameStat(id string) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+	return s.readSnapshotFrameStatWithRows(id, nil)
+}
+
+// Leave small show responses on the single stock buffer.
+const snapshotShowBoundedRows = 4096
+
+func emitSnapshotShowRows(w io.Writer, header []byte, rows []snapshotEntryV1) error {
+	bw := bufio.NewWriterSize(w, 32<<10)
+	if _, err := bw.Write(header[:len(header)-1]); err != nil {
+		return err
+	}
+	if _, err := bw.WriteString(",\"entries\":["); err != nil {
+		return err
+	}
+	var scratch bytes.Buffer
+	enc := json.NewEncoder(&scratch)
+	for i := range rows {
+		if i > 0 {
+			if err := bw.WriteByte(','); err != nil {
+				return err
+			}
+		}
+		scratch.Reset()
+		if err := enc.Encode(&rows[i]); err != nil {
+			return err
+		}
+		b := scratch.Bytes()
+		if len(b) == 0 || b[len(b)-1] != '\n' {
+			return errors.New("unexpected snapshot row encoding terminator")
+		}
+		if _, err := bw.Write(b[:len(b)-1]); err != nil {
+			return err
+		}
+	}
+	if _, err := bw.WriteString("]}"); err != nil {
+		return err
+	}
+	return bw.Flush()
+}
+
+func canonicalSnapshotShowRows(d snapshotDescriptorV1, frame []byte) []byte {
+	d.Entries = []snapshotEntryV1{}
+	head, err := appendSnapshotJSON(nil, d)
+	if err != nil || !bytes.HasSuffix(head, []byte("[]}")) ||
+		len(frame) < snapshotHeaderSize+len(head)+4 || !bytes.HasPrefix(frame, []byte(snapshotMagic)) {
+		return nil
+	}
+	head = head[:len(head)-3]
+	p := frame[snapshotHeaderSize : len(frame)-4]
+	if !bytes.HasPrefix(p, head) || !bytes.HasSuffix(p, []byte("]}")) || p[len(head)] != '[' {
+		return nil
+	}
+	return p[len(head) : len(p)-1]
+}
+
+func (s *Store) readSnapshotFrameStatWithRows(id string, showRows *[]byte) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
 	if !validSnapshotID(id) {
 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
 	}
@@ -74260,6 +74570,12 @@ func (s *Store) readSnapshotFrameStat(id string) (snapshotDescriptorV1, []byte, 
 		s.snapMemoPut(id, &snapshotMemo{frame: sha256.Sum256(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
 	}
 	fireTestHook(hookSnapshotDecoded)
+	if showRows != nil && paged && len(d.Entries) >= snapshotShowBoundedRows {
+		// Only the paged branch regenerated canonical legacy bytes above
+		// and checked their exact portable SHA. Never assume that raw
+		// legacy frames had the same serialization as these typed rows.
+		*showRows = canonicalSnapshotShowRows(d, legacy)
+	}
 	return d, legacy, fi, nil
 }
 
@@ -74365,7 +74681,7 @@ func listSnapshotsRemote(cfg syncClientConfig) ([]snapshotSummary, error) {
 	return lr.Snapshots, nil
 }
 
-func showSnapshotRemote(cfg syncClientConfig, id string, withEntries bool) (snapshotShowResponse, error) {
+func snapshotShowBody(cfg syncClientConfig, id string, withEntries bool) ([]byte, error) {
 	q := url.Values{"id": {id}}
 	if withEntries {
 		q.Set("entries", "1")
@@ -74374,16 +74690,86 @@ func showSnapshotRemote(cfg syncClientConfig, id string, withEntries bool) (snap
 	// maxSnapshotPayload bytes, so it gets a proportionally larger bound.
 	resp, body, err := cfg.signAndDoLimit(context.Background(), http.MethodGet, zeros3SnapshotShowPath+"?"+q.Encode(), nil, nil, 4*maxSnapshotPayload)
 	if err != nil {
-		return snapshotShowResponse{}, fmt.Errorf("snapshot show request failed: %w", err)
+		return nil, fmt.Errorf("snapshot show request failed: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		return snapshotShowResponse{}, fmt.Errorf("snapshot show failed: status %d: %s", resp.StatusCode, body)
+		return nil, fmt.Errorf("snapshot show failed: status %d: %s", resp.StatusCode, body)
+	}
+	return body, nil
+}
+
+func showSnapshotRemote(cfg syncClientConfig, id string, withEntries bool) (snapshotShowResponse, error) {
+	body, err := snapshotShowBody(cfg, id, withEntries)
+	if err != nil {
+		return snapshotShowResponse{}, err
 	}
 	var s snapshotShowResponse
 	if err := json.Unmarshal(body, &s); err != nil {
 		return snapshotShowResponse{}, fmt.Errorf("snapshot show response not understood: %w", err)
 	}
 	return s, nil
+}
+
+type restoreIgnoredString struct{}
+
+func (*restoreIgnoredString) UnmarshalJSON(b []byte) error {
+	if len(b) > 0 && (b[0] == '"' || bytes.Equal(b, []byte("null"))) {
+		return nil
+	}
+	return errors.New("snapshot inventory row has a non-string field")
+}
+
+type restoreInventoryEntry struct {
+	Key            string               `json:"key"`
+	ManifestUUID   restoreIgnoredString `json:"manifest_uuid"`
+	ManifestSHA256 restoreIgnoredString `json:"manifest_sha256"`
+	Size           int64                `json:"size"`
+	ETag           restoreIgnoredString `json:"etag"`
+	ContentType    restoreIgnoredString `json:"content_type"`
+}
+type restoreKeyReply struct {
+	snapshotSummary
+	Entries []restoreInventoryEntry `json:"entries,omitempty"`
+}
+type restoreInventoryView struct {
+	snapshotSummary
+	keys []restoreInventoryEntry
+	full []snapshotEntryV1
+}
+
+func (i restoreInventoryView) count() int {
+	if i.keys != nil {
+		return len(i.keys)
+	}
+	return len(i.full)
+}
+func (i restoreInventoryView) keyAt(j int) string {
+	if i.keys != nil {
+		return i.keys[j].Key
+	}
+	return i.full[j].Key
+}
+
+// Compact only wide restore inventory responses. Keep the existing
+// buffered response reader and exact same bytes for the stock fallback.
+const restoreCompactInventoryMin = 64 << 10
+
+func readRestoreInventory(cfg syncClientConfig, id string) (restoreInventoryView, error) {
+	body, err := snapshotShowBody(cfg, id, true)
+	if err != nil {
+		return restoreInventoryView{}, err
+	}
+	if len(body) >= restoreCompactInventoryMin {
+		var r restoreKeyReply
+		if json.Unmarshal(body, &r) == nil {
+			return restoreInventoryView{snapshotSummary: r.snapshotSummary, keys: r.Entries}, nil
+		}
+	}
+	var legacy snapshotShowResponse
+	if err := json.Unmarshal(body, &legacy); err != nil {
+		return restoreInventoryView{}, fmt.Errorf("snapshot show response not understood: %w", err)
+	}
+	return restoreInventoryView{snapshotSummary: legacy.snapshotSummary, full: legacy.Entries}, nil
 }
 
 func deleteSnapshotRemote(cfg syncClientConfig, id string) error {
@@ -74942,15 +75328,15 @@ var restoreCommitWitness = true
 // the entry that k-1's completion admitted to the window, or else entry k's own describe, repeated.
 // Outcomes are recorded per entry in snapshot order. No wire change: every request is the per-object one.
 func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
-	show, err := showSnapshotRemote(cfg.Snapshot, cfg.SnapshotID, true)
+	show, err := readRestoreInventory(cfg.Snapshot, cfg.SnapshotID)
 	if err != nil {
 		return nsReplicateResult{}, fmt.Errorf("restore: %w", err)
 	}
 
-	result := nsReplicateResult{Discovered: len(show.Entries)}
+	result := nsReplicateResult{Discovered: show.count()}
 	session := newSyncSession()
 	snapSession := ""
-	if len(show.Entries) > 0 {
+	if show.count() > 0 {
 		snapSession = openSnapshotSession(cfg.Snapshot, cfg.SnapshotID)
 		defer closeSnapshotSession(cfg.Snapshot, snapSession)
 		// Discover both peers once, before concurrent preparations would each miss the session's cache; a
@@ -74960,21 +75346,23 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 	}
 	// DF121: ordered namespace batches when the destination is the snapshot's own store; any rest (the
 	// store refused them before they ran) takes the per-entry pipeline.
-	entries := show.Entries[restoreNamespaceBatches(cfg, show, session, snapSession, &result):]
-	n, width := len(entries), max(1, restoreLookahead)
-	steps := make([]*restoreStep, n)
+	settled := restoreNamespaceBatches(cfg, show, session, snapSession, &result)
+	n, width := show.count()-settled, max(1, restoreLookahead)
+	steps := restoreWindowSlots(n, width)
+	records := restorePrepSlab(n, len(steps))
 	launch := func(j, finished int) {
-		e := entries[j]
-		st := &restoreStep{key: e.Key, issued: finished, described: make(chan struct{}), ready: make(chan struct{})}
-		steps[j] = st
-		st.dst, st.err = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)
+		key := show.keyAt(settled + j)
+		slot := j % len(steps)
+		st := initRestoreWindowRecord(records, slot, key, finished)
+		steps[slot] = st
+		st.dst, st.err = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, key)
 		if st.err != nil {
 			st.descErr = st.err
 			close(st.described)
 			close(st.ready)
 			return
 		}
-		st.cfg = restoreObjectConfig{Snapshot: cfg.Snapshot, SnapshotID: cfg.SnapshotID, Key: e.Key, Dest: cfg.Dest, session: session, snapshot: snapSession}
+		st.cfg = restoreObjectConfig{Snapshot: cfg.Snapshot, SnapshotID: cfg.SnapshotID, Key: key, Dest: cfg.Dest, session: session, snapshot: snapSession}
 		st.cfg.Dest.Key = st.dst
 		go func() {
 			defer close(st.ready)
@@ -74989,17 +75377,27 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 			}
 		}()
 	}
-	for j := 0; j < min(width, n); j++ {
+	for j := range steps {
 		launch(j, 0)
 	}
 	delivered := map[string]bool{}
-	for k, st := range steps {
+	for k := range n {
+		slot := k % len(steps)
+		st := steps[slot]
 		<-st.ready
 		err := st.err
 		if err == nil && st.issued < k {
-			ahead := steps[k:]
+			var candidate *restoreStep
+			if width-1 < n-k {
+				// k+width-1 is the last launched slot before k retires.
+				last := slot - 1
+				if last < 0 {
+					last = len(steps) - 1
+				}
+				candidate = steps[last]
+			}
 			witness := func() error {
-				return restoreWitness(ahead, k, width, func() error {
+				return restoreWitness(candidate, k, func() error {
 					// A summary read is answered from the snapshot store's memo of the bytes it validated.
 					if _, err := showSnapshotRemote(st.cfg.Snapshot, st.cfg.SnapshotID, false); err == nil {
 						return nil
@@ -75028,9 +75426,14 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 		} else {
 			result.add(st.key, st.dst, stats, err)
 		}
-		steps[k] = nil
-		if j := k + width; j < n {
-			launch(j, k+1)
+		if records != nil {
+			// The prepare goroutine's last access precedes closing ready.
+			// Commit and any synchronous rewitness have already returned.
+			*st = restoreStep{}
+		}
+		steps[slot] = nil
+		if width < n-k {
+			launch(k+width, k+1)
 		}
 	}
 
@@ -75038,6 +75441,30 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 		printRestoreSummary(cfg.Out, result)
 	}
 	return result, nil
+}
+
+func restorePrepSlab(n, slots int) []restoreStep {
+	// Small restores may never reuse a slot. Avoid the slab unless
+	// each active slot can retire and be reissued at least once.
+	if slots <= 0 || n-slots <= slots {
+		return nil
+	}
+	return make([]restoreStep, slots)
+}
+
+func initRestoreWindowRecord(records []restoreStep, slot int, key string, issued int) *restoreStep {
+	var st *restoreStep
+	if records == nil {
+		st = new(restoreStep)
+	} else {
+		st = &records[slot]
+	}
+	*st = restoreStep{key: key, issued: issued, described: make(chan struct{}), ready: make(chan struct{})}
+	return st
+}
+
+func restoreWindowSlots(n, width int) []*restoreStep {
+	return make([]*restoreStep, min(n, width))
 }
 
 // sameRestoreEndpoint reports whether a restore's snapshot and destination are one server.
@@ -75058,14 +75485,13 @@ type restoreStep struct {
 }
 
 // restoreWitness decides whether entry k of a pipelined restore may commit: the snapshot must have been
-// readable after entry k-1 finished. ahead are the steps from k on; the one entry k-1's completion
-// launched (k-1+width) was described after it. Its success admits k; a snapshot-wide failure (the
+// readable after entry k-1 finished. w is the (possibly missing) step launched by k-1's completion;
+// when present this step described the snapshot after the earlier entry finished. Its success admits k; a snapshot-wide failure (the
 // snapshot gone, unreadable or invalid) is k's outcome, as k's own sequential describe would have been;
 // anything else (a failure about that entry's own key, a transport error, or no such step at the end of
 // the snapshot) is settled by again: a summary read of the snapshot, else describing k again.
-func restoreWitness(ahead []*restoreStep, k, width int, again func() error) error {
-	if i := width - 1; i < len(ahead) && ahead[i] != nil && ahead[i].issued >= k {
-		w := ahead[i]
+func restoreWitness(w *restoreStep, k int, again func() error) error {
+	if w != nil && w.issued >= k {
 		<-w.described
 		var de *snapshotDescribeError
 		switch {
@@ -105379,12 +105805,14 @@ type authReachCtx struct {
 	// refold (DF117, set when a root observer is attached): every root reaching a record must see the record's
 	// whole closure, not only the first root to visit it, since roots differ in requested tier. Each visited
 	// record's own chunks and bases are kept so a later root folds the closure without re-reading it.
-	refold  bool
-	closure map[[32]byte]authFold
+	refold     bool
+	closure    map[[32]byte]authFold
+	refoldBits []uint64
 }
 
 // authFold is a visited record's own chunks and bases (authReachCtx.refold).
 type authFold struct {
+	ord   int
 	own   []chunkRef
 	bases []xdBaseRef
 }
@@ -105398,6 +105826,53 @@ func (a *authReachCtx) fold(sha [32]byte, want func([]chunkRef), seen map[[32]by
 	f := a.closure[sha]
 	for _, b := range f.bases {
 		a.fold(b.SHA, want, seen)
+	}
+	if len(f.own) > 0 {
+		want(f.own)
+	}
+}
+
+// foldOrdinal visits one already checked closure without hashing twice per node.
+func (a *authReachCtx) foldOrdinal(sha [32]byte, want func([]chunkRef)) {
+	f, ok := a.closure[sha]
+	if !ok {
+		return
+	}
+	if len(f.bases) == 0 {
+		if len(f.own) > 0 {
+			want(f.own)
+		}
+		return
+	}
+	// Bound scratch independently of the number of roots.
+	words := (len(a.closure) + 63) / 64
+	if words > 128 {
+		a.fold(sha, want, map[[32]byte]bool{})
+		return
+	}
+	// Small closure tables stay on the stack.
+	var local [8]uint64
+	bits := local[:]
+	if words > len(local) {
+		if words > len(a.refoldBits) {
+			a.refoldBits = append(a.refoldBits, make([]uint64, words-len(a.refoldBits))...)
+		}
+		bits = a.refoldBits
+		clear(bits)
+	}
+	a.foldOrdinalVisit(f, want, bits)
+}
+
+func (a *authReachCtx) foldOrdinalVisit(f authFold, want func([]chunkRef), bits []uint64) {
+	i, m := f.ord>>6, uint64(1)<<uint(f.ord&63)
+	if bits[i]&m != 0 {
+		return
+	}
+	bits[i] |= m
+	for _, b := range f.bases {
+		if child, ok := a.closure[b.SHA]; ok {
+			a.foldOrdinalVisit(child, want, bits)
+		}
 	}
 	if len(f.own) > 0 {
 		want(f.own)
@@ -105455,7 +105930,13 @@ func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]by
 	}
 	if a.visited[sha] {
 		if a.refold {
-			a.fold(sha, want, map[[32]byte]bool{})
+			// A short chain's stock scratch map fits on the stack.
+			// Bound bitmap clearing to at most one KiB of marks per refold.
+			if a.depth[sha] >= 2 && len(a.closure) <= 8192 {
+				a.foldOrdinal(sha, want)
+			} else {
+				a.fold(sha, want, map[[32]byte]bool{})
+			}
 		}
 		return a.depth[sha], nil
 	}
@@ -105519,7 +106000,7 @@ func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]by
 		if a.closure == nil {
 			a.closure = map[[32]byte]authFold{}
 		}
-		a.closure[sha] = authFold{own: own, bases: rec.Bases}
+		a.closure[sha] = authFold{ord: len(a.closure), own: own, bases: rec.Bases}
 	}
 	if len(own) > 0 {
 		want(own)
@@ -118875,7 +119356,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "fe7ca5fcb267cfe0aceef9dbaf0b49c8f9a9cfe88d2880616fd0892813185643"
+const rgProducerSource = "5c41c101f37ae777c21c39ca49bda91c344c906a3dc3b1e5ecc6da232b0e0620"
 
 // END rgProducerSource
 
