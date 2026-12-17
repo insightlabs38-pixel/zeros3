@@ -1,0 +1,44 @@
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes/paged=false
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes/paged=true
+--- PASS: TestDF89SnapshotMemoFollowsStoredBytes (0.23s)
+    --- PASS: TestDF89SnapshotMemoFollowsStoredBytes/paged=false (0.13s)
+    --- PASS: TestDF89SnapshotMemoFollowsStoredBytes/paged=true (0.10s)
+=== RUN   TestDF89SnapshotMemoRereadsPages
+--- PASS: TestDF89SnapshotMemoRereadsPages (0.10s)
+=== RUN   TestDF89GraphMarkUsesMemo
+=== RUN   TestDF89GraphMarkUsesMemo/paged=false
+=== RUN   TestDF89GraphMarkUsesMemo/paged=true
+=== NAME  TestDF89GraphMarkUsesMemo
+    zeros3_df49_test.go:57: pack usages: 4 incremental, verified against the full walk
+--- PASS: TestDF89GraphMarkUsesMemo (0.27s)
+    --- PASS: TestDF89GraphMarkUsesMemo/paged=false (0.13s)
+    --- PASS: TestDF89GraphMarkUsesMemo/paged=true (0.14s)
+=== RUN   TestDF89HashFileHelpers
+--- PASS: TestDF89HashFileHelpers (0.00s)
+=== RUN   TestDF93SnapshotRootMemo
+=== RUN   TestDF93SnapshotRootMemo/paged=false
+=== RUN   TestDF93SnapshotRootMemo/paged=true
+--- PASS: TestDF93SnapshotRootMemo (0.48s)
+    --- PASS: TestDF93SnapshotRootMemo/paged=false (0.25s)
+    --- PASS: TestDF93SnapshotRootMemo/paged=true (0.23s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.22s)
+=== RUN   TestMA4868SignedColdAndWarmCatalog
+=== RUN   TestMA4868SignedColdAndWarmCatalog/legacy
+=== RUN   TestMA4868SignedColdAndWarmCatalog/mixed
+=== RUN   TestMA4868SignedColdAndWarmCatalog/late
+=== RUN   TestMA4868SignedColdAndWarmCatalog/spread
+--- PASS: TestMA4868SignedColdAndWarmCatalog (1.67s)
+    --- PASS: TestMA4868SignedColdAndWarmCatalog/legacy (0.20s)
+    --- PASS: TestMA4868SignedColdAndWarmCatalog/mixed (0.72s)
+    --- PASS: TestMA4868SignedColdAndWarmCatalog/late (0.41s)
+    --- PASS: TestMA4868SignedColdAndWarmCatalog/spread (0.34s)
+=== RUN   TestMA4868CurrentPageStillRequired
+--- PASS: TestMA4868CurrentPageStillRequired (0.00s)
+=== RUN   TestSnapshotList_MultipleSnapshotsOrderedByID
+--- PASS: TestSnapshotList_MultipleSnapshotsOrderedByID (0.01s)
+=== RUN   TestSnapshotList_EmptyStore
+--- PASS: TestSnapshotList_EmptyStore (0.00s)
+PASS
