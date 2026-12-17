@@ -1,0 +1,56 @@
+=== RUN   TestMA4920DigestInsertionOrder
+--- PASS: TestMA4920DigestInsertionOrder (0.01s)
+=== RUN   TestMA4920ExactStatsDigestGrowth
+=== RUN   TestMA4920ExactStatsDigestGrowth/1
+    probe_test.go:103: MA4920 condition=1 r=0 arm=0 alloc=1857600 cpu_ns=3451000 ns=2535232 grows=0
+    probe_test.go:103: MA4920 condition=1 r=0 arm=1 alloc=1856272 cpu_ns=2961000 ns=2108687 grows=0
+    probe_test.go:103: MA4920 condition=1 r=0 arm=2 alloc=1856272 cpu_ns=3740000 ns=2863191 grows=0
+    probe_test.go:103: MA4920 condition=1 r=1 arm=1 alloc=1872704 cpu_ns=2458000 ns=1738153 grows=0
+    probe_test.go:103: MA4920 condition=1 r=1 arm=2 alloc=1856272 cpu_ns=2197000 ns=1612264 grows=0
+    probe_test.go:103: MA4920 condition=1 r=1 arm=0 alloc=1856272 cpu_ns=2114000 ns=1572725 grows=0
+    probe_test.go:103: MA4920 condition=1 r=2 arm=2 alloc=1856272 cpu_ns=2169000 ns=1605774 grows=0
+    probe_test.go:103: MA4920 condition=1 r=2 arm=0 alloc=1856272 cpu_ns=2183000 ns=1596755 grows=0
+    probe_test.go:103: MA4920 condition=1 r=2 arm=1 alloc=1864600 cpu_ns=2069000 ns=1520756 grows=0
+    probe_test.go:103: MA4920 condition=1 r=3 arm=0 alloc=1864488 cpu_ns=2096000 ns=1565758 grows=0
+    probe_test.go:103: MA4920 condition=1 r=3 arm=1 alloc=1856864 cpu_ns=3338000 ns=2438160 grows=0
+    probe_test.go:103: MA4920 condition=1 r=3 arm=2 alloc=1872704 cpu_ns=2974000 ns=2040835 grows=0
+    probe_test.go:103: MA4920 condition=1 r=4 arm=1 alloc=1856272 cpu_ns=2879000 ns=1988857 grows=0
+    probe_test.go:103: MA4920 condition=1 r=4 arm=2 alloc=1856272 cpu_ns=2819000 ns=1943899 grows=0
+    probe_test.go:103: MA4920 condition=1 r=4 arm=0 alloc=1856272 cpu_ns=2825000 ns=1957130 grows=0
+=== RUN   TestMA4920ExactStatsDigestGrowth/2
+    probe_test.go:103: MA4920 condition=2 r=0 arm=0 alloc=1887720 cpu_ns=4106000 ns=2634677 grows=1
+    probe_test.go:103: MA4920 condition=2 r=0 arm=1 alloc=1879400 cpu_ns=2882000 ns=2011436 grows=0
+    probe_test.go:103: MA4920 condition=2 r=0 arm=2 alloc=1887456 cpu_ns=2250000 ns=1637192 grows=1
+    probe_test.go:103: MA4920 condition=2 r=1 arm=1 alloc=1879288 cpu_ns=2356000 ns=1670271 grows=0
+    probe_test.go:103: MA4920 condition=2 r=1 arm=2 alloc=1887720 cpu_ns=2990000 ns=1984526 grows=1
+    probe_test.go:103: MA4920 condition=2 r=1 arm=0 alloc=1895672 cpu_ns=2157000 ns=1616089 grows=1
+    probe_test.go:103: MA4920 condition=2 r=2 arm=2 alloc=1896152 cpu_ns=2219000 ns=1635999 grows=1
+    probe_test.go:103: MA4920 condition=2 r=2 arm=0 alloc=1888680 cpu_ns=3088000 ns=2013049 grows=1
+    probe_test.go:103: MA4920 condition=2 r=2 arm=1 alloc=1872032 cpu_ns=2268000 ns=1645664 grows=0
+    probe_test.go:103: MA4920 condition=2 r=3 arm=0 alloc=1905112 cpu_ns=3032000 ns=2076199 grows=1
+    probe_test.go:103: MA4920 condition=2 r=3 arm=1 alloc=1871072 cpu_ns=2101000 ns=1537220 grows=0
+    probe_test.go:103: MA4920 condition=2 r=3 arm=2 alloc=1887456 cpu_ns=3216000 ns=2310332 grows=1
+    probe_test.go:103: MA4920 condition=2 r=4 arm=1 alloc=1879552 cpu_ns=2927000 ns=2165458 grows=0
+    probe_test.go:103: MA4920 condition=2 r=4 arm=2 alloc=1895936 cpu_ns=3168000 ns=2188474 grows=1
+    probe_test.go:103: MA4920 condition=2 r=4 arm=0 alloc=1896152 cpu_ns=2388000 ns=1722350 grows=1
+=== RUN   TestMA4920ExactStatsDigestGrowth/3
+    probe_test.go:103: MA4920 condition=3 r=0 arm=0 alloc=1990080 cpu_ns=3297000 ns=2174212 grows=1
+    probe_test.go:103: MA4920 condition=3 r=0 arm=1 alloc=1981880 cpu_ns=3295000 ns=2163176 grows=1
+    probe_test.go:103: MA4920 condition=3 r=0 arm=2 alloc=1990080 cpu_ns=3226000 ns=2143486 grows=1
+    probe_test.go:103: MA4920 condition=3 r=1 arm=1 alloc=1981864 cpu_ns=3206000 ns=2152068 grows=1
+    probe_test.go:103: MA4920 condition=3 r=1 arm=2 alloc=1990080 cpu_ns=3223000 ns=2092528 grows=1
+    probe_test.go:103: MA4920 condition=3 r=1 arm=0 alloc=1990080 cpu_ns=3311000 ns=2131928 grows=1
+    probe_test.go:103: MA4920 condition=3 r=2 arm=2 alloc=1981864 cpu_ns=3774000 ns=2678713 grows=1
+    probe_test.go:103: MA4920 condition=3 r=2 arm=0 alloc=1981864 cpu_ns=3108000 ns=2012478 grows=1
+    probe_test.go:103: MA4920 condition=3 r=2 arm=1 alloc=1981600 cpu_ns=2420000 ns=1830584 grows=1
+    probe_test.go:103: MA4920 condition=3 r=3 arm=0 alloc=1998032 cpu_ns=4259000 ns=3617365 grows=1
+    probe_test.go:103: MA4920 condition=3 r=3 arm=1 alloc=1981600 cpu_ns=3564000 ns=2846977 grows=1
+    probe_test.go:103: MA4920 condition=3 r=3 arm=2 alloc=1981600 cpu_ns=3209000 ns=2225745 grows=1
+    probe_test.go:103: MA4920 condition=3 r=4 arm=1 alloc=1981600 cpu_ns=3061000 ns=2153706 grows=1
+    probe_test.go:103: MA4920 condition=3 r=4 arm=2 alloc=1981600 cpu_ns=2937000 ns=2026354 grows=1
+    probe_test.go:103: MA4920 condition=3 r=4 arm=0 alloc=1981600 cpu_ns=5681000 ns=4803555 grows=1
+--- PASS: TestMA4920ExactStatsDigestGrowth (0.22s)
+    --- PASS: TestMA4920ExactStatsDigestGrowth/1 (0.07s)
+    --- PASS: TestMA4920ExactStatsDigestGrowth/2 (0.07s)
+    --- PASS: TestMA4920ExactStatsDigestGrowth/3 (0.09s)
+PASS
