@@ -14,7 +14,7 @@ for stage in "$@"; do
         ma4688|ma4694|ma4700) labels=stamp,owner-focus,owner-race,linux-amd64,linux-arm64 ;;
         ma4708|ma4724|ma4732|ma4750) labels=stamp,owner-focus,owner-race,authority-focus,linux-amd64,linux-arm64 ;;
         ma4728) labels=owner-focus,race-binary,owner-race ;;
-        ma4680|ma4682|ma4686|ma4692|ma4696|ma4698|ma4702|ma4706|ma4710|ma4712|ma4716|ma4718|ma4720|ma4722|ma4726|ma4730|ma4734|ma4736|ma4738|ma4740|ma4742|ma4744|ma4746|ma4748|ma4752) labels=owner-focus,owner-race ;;
+        ma4680|ma4682|ma4686|ma4692|ma4696|ma4698|ma4702|ma4706|ma4710|ma4712|ma4716|ma4718|ma4720|ma4722|ma4726|ma4730|ma4734|ma4736|ma4738|ma4740|ma4742|ma4744|ma4746|ma4748|ma4752|ma4754) labels=owner-focus,owner-race ;;
         *) printf 'Unexpected stage: %s\n' "$stage" >&2; exit 2 ;;
     esac
     test -f "$stage/run.sh" && test ! -L "$stage/run.sh"

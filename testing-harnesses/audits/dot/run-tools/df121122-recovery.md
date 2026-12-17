@@ -7,7 +7,7 @@ needed; materialize only the self-embedded engine for Go. The DF119/120
 tail keeps its own pin and existing successful receipts.
 
 Check the outer and inner native locks before launching. If no other
-stage owns the runner, invoke the published MA4680–MA4752 (even-numbered qualified or queued stages)
+stage owns the runner, invoke the published MA4680–MA4754 (even-numbered qualified or queued stages)
 launchers only for work not already verified. They serialize using both
 locks. Inspect an exact success first:
 

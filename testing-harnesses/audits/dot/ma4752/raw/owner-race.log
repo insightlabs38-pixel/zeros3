@@ -1,0 +1,31 @@
+=== RUN   TestMA4752ActualGroupedCarry
+=== RUN   TestMA4752ActualGroupedCarry/live8/stock/contiguous
+    zeros3_ma4752_test.go:232: MA4752 cache=stock geometry=contiguous live=8 old=198864 gets=4 ns=12193701 remote_read=114688 local_write=49776 grouped=0 fallback=0 pack_id=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4752ActualGroupedCarry/live8/stock/spread
+    zeros3_ma4752_test.go:232: MA4752 cache=stock geometry=spread live=8 old=198864 gets=8 ns=18870516 remote_read=182480 local_write=49776 grouped=0 fallback=0 pack_id=79c5628a80d657a372c2f126a21cc36a8a0c0a5b581f56f2dc5e283abf563d07 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4752ActualGroupedCarry/live8/grouped/contiguous
+    zeros3_ma4752_test.go:232: MA4752 cache=grouped geometry=contiguous live=8 old=198864 gets=1 ns=8860527 remote_read=49280 local_write=49776 grouped=1 fallback=0 pack_id=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4752ActualGroupedCarry/live8/grouped/spread
+    zeros3_ma4752_test.go:232: MA4752 cache=grouped geometry=spread live=8 old=198864 gets=8 ns=15456555 remote_read=182480 local_write=49776 grouped=0 fallback=0 pack_id=79c5628a80d657a372c2f126a21cc36a8a0c0a5b581f56f2dc5e283abf563d07 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4752ActualGroupedCarry/live8/fallback/contiguous
+    zeros3_ma4752_test.go:232: MA4752 cache=fallback geometry=contiguous live=8 old=198864 gets=5 ns=12079904 remote_read=114688 local_write=49776 grouped=0 fallback=1 pack_id=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4752ActualGroupedCarry/live24/stock/contiguous
+    zeros3_ma4752_test.go:232: MA4752 cache=stock geometry=contiguous live=24 old=198864 gets=5 ns=14898011 remote_read=198864 local_write=149168 grouped=0 fallback=0 pack_id=e637637bfced35c3fa7383e034c66f6a5edeb623da7be99ff6838ced025909b3 upload=149168 verify=149168 overlap=348032 grace=348032 final=149168 pre_offload_reopen=147456
+=== RUN   TestMA4752ActualGroupedCarry/live24/stock/spread
+    zeros3_ma4752_test.go:232: MA4752 cache=stock geometry=spread live=24 old=198864 gets=5 ns=15068308 remote_read=198864 local_write=149168 grouped=0 fallback=0 pack_id=17024d86c69e096f6123c6d86b55c6918131e1f84dfe26696e460073bc3a3241 upload=149168 verify=149168 overlap=348032 grace=348032 final=149168 pre_offload_reopen=147456
+=== RUN   TestMA4752ActualGroupedCarry/live24/grouped/contiguous
+    zeros3_ma4752_test.go:232: MA4752 cache=grouped geometry=contiguous live=24 old=198864 gets=2 ns=12507339 remote_read=147840 local_write=149168 grouped=2 fallback=0 pack_id=e637637bfced35c3fa7383e034c66f6a5edeb623da7be99ff6838ced025909b3 upload=149168 verify=149168 overlap=348032 grace=348032 final=149168 pre_offload_reopen=147456
+=== RUN   TestMA4752ActualGroupedCarry/live24/grouped/spread
+    zeros3_ma4752_test.go:232: MA4752 cache=grouped geometry=spread live=24 old=198864 gets=8 ns=14827074 remote_read=147840 local_write=149168 grouped=8 fallback=0 pack_id=17024d86c69e096f6123c6d86b55c6918131e1f84dfe26696e460073bc3a3241 upload=149168 verify=149168 overlap=348032 grace=348032 final=149168 pre_offload_reopen=147456
+--- PASS: TestMA4752ActualGroupedCarry (2.05s)
+    --- PASS: TestMA4752ActualGroupedCarry/live8/stock/contiguous (0.45s)
+    --- PASS: TestMA4752ActualGroupedCarry/live8/stock/spread (0.21s)
+    --- PASS: TestMA4752ActualGroupedCarry/live8/grouped/contiguous (0.20s)
+    --- PASS: TestMA4752ActualGroupedCarry/live8/grouped/spread (0.20s)
+    --- PASS: TestMA4752ActualGroupedCarry/live8/fallback/contiguous (0.18s)
+    --- PASS: TestMA4752ActualGroupedCarry/live24/stock/contiguous (0.21s)
+    --- PASS: TestMA4752ActualGroupedCarry/live24/stock/spread (0.21s)
+    --- PASS: TestMA4752ActualGroupedCarry/live24/grouped/contiguous (0.20s)
+    --- PASS: TestMA4752ActualGroupedCarry/live24/grouped/spread (0.20s)
+PASS
+ok  	command-line-arguments	3.092s
