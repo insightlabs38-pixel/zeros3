@@ -1,0 +1,122 @@
+{
+  "cases": 105,
+  "groups": 16,
+  "width": 64,
+  "packBytes": 24576,
+  "looseBytes": 4096,
+  "crossover": 96,
+  "rows": [
+    {
+      "live": 1,
+      "loose": 4096,
+      "meanPacks": 1,
+      "expectedRetainedBytes": 24576,
+      "packedBetter": 0,
+      "tied": 0
+    },
+    {
+      "live": 6,
+      "loose": 24576,
+      "meanPacks": 5.147696033784884,
+      "expectedRetainedBytes": 126509.7777262973,
+      "packedBetter": 0,
+      "tied": 7.602189807190083e-7
+    },
+    {
+      "live": 7,
+      "loose": 28672,
+      "meanPacks": 5.829962687849488,
+      "expectedRetainedBytes": 143277.163016589,
+      "packedBetter": 4.331306569911835e-8,
+      "tied": 0
+    },
+    {
+      "live": 16,
+      "loose": 65536,
+      "meanPacks": 10.347615723628392,
+      "expectedRetainedBytes": 254303.00402389135,
+      "packedBetter": 1.8039802426177605e-13,
+      "tied": 0
+    },
+    {
+      "live": 32,
+      "loose": 131072,
+      "meanPacks": 14.037217064261426,
+      "expectedRetainedBytes": 344978.6465712888,
+      "packedBetter": 9.785812977629705e-14,
+      "tied": 0
+    },
+    {
+      "live": 64,
+      "loose": 262144,
+      "meanPacks": 15.775755357752,
+      "expectedRetainedBytes": 387704.9636721132,
+      "packedBetter": 1.9698228218955533e-10,
+      "tied": 0
+    },
+    {
+      "live": 80,
+      "loose": 327680,
+      "meanPacks": 15.926313302287191,
+      "expectedRetainedBytes": 391405.07571701,
+      "packedBetter": 0.000015873230264075807,
+      "tied": 0
+    },
+    {
+      "live": 90,
+      "loose": 368640,
+      "meanPacks": 15.963610199227118,
+      "expectedRetainedBytes": 392321.6842562057,
+      "packedBetter": 0.0003957218449564566,
+      "tied": 0.03559672986969494
+    },
+    {
+      "live": 94,
+      "loose": 385024,
+      "meanPacks": 15.972618110323578,
+      "expectedRetainedBytes": 392543.0626793122,
+      "packedBetter": 0.027161504490096407,
+      "tied": 0
+    },
+    {
+      "live": 95,
+      "loose": 389120,
+      "meanPacks": 15.974502455419591,
+      "expectedRetainedBytes": 392589.3723443919,
+      "packedBetter": 0.02530744740719703,
+      "tied": 0
+    },
+    {
+      "live": 96,
+      "loose": 393216,
+      "meanPacks": 15.976259013926745,
+      "expectedRetainedBytes": 392632.5415262637,
+      "packedBetter": 0.02357704556101839,
+      "tied": 0.9764229544389815
+    },
+    {
+      "live": 97,
+      "loose": 397312,
+      "meanPacks": 15.977896323311107,
+      "expectedRetainedBytes": 392672.7800416938,
+      "packedBetter": 0.9999999999999999,
+      "tied": 0
+    },
+    {
+      "live": 128,
+      "loose": 524288,
+      "meanPacks": 15.99768370156436,
+      "expectedRetainedBytes": 393159.0746496457,
+      "packedBetter": 1.0000000000000004,
+      "tied": 0
+    },
+    {
+      "live": 256,
+      "loose": 1048576,
+      "meanPacks": 15.999999918998894,
+      "expectedRetainedBytes": 393215.9980093168,
+      "packedBetter": 1.000000000000001,
+      "tied": 0
+    }
+  ]
+}
