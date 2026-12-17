@@ -1,0 +1,8 @@
+=== RUN   TestMA4578PackedBackupHoldout
+    zeros3_ma4578_test.go:75: MA4578 stage=capture corpus_files=1047 corpus_bytes=12593481 packed_files=23 verified_remote_bytes=6678780 alloc=74223768 elapsed_ms=555
+    zeros3_ma4578_test.go:75: MA4578 stage=linked corpus_files=1047 corpus_bytes=12593481 packed_files=23 verified_remote_bytes=6678780 alloc=91184544 elapsed_ms=237
+    zeros3_ma4578_test.go:75: MA4578 stage=restore corpus_files=1047 corpus_bytes=12593481 packed_files=23 verified_remote_bytes=6678780 alloc=62499912 elapsed_ms=175
+    zeros3_ma4578_test.go:115: MA4578 signed_exact=32
+--- PASS: TestMA4578PackedBackupHoldout (2.51s)
+PASS
+ok  	zeros3	3.557s
