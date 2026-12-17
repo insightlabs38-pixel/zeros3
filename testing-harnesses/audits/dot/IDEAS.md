@@ -785,3 +785,31 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
   report checkpoint builds and fsync bytes as well as exact reopen
   and independent full replay. Do not relax the test's suffix bound
   or let shutdown start an extra worker.
+
+
+## Resumed audit: metadata-only journal debt and ordered reads
+
+- **Checkpoint capture lock time.** `nsFreeze` currently sorts bucket IDs,
+  session IDs and each part list under both the commit and reader locks.
+  Freeze the same immutable records and sort the owned lists at serialization.
+  Compare byte-identical generations on an unchanged journal, lock-held and
+  full-build latency, heap with few-wide and many-narrow sessions, and a
+  paused-build replacement/abort control. Inference from
+  [CetoFS](https://www.usenix.org/system/files/fast26-jia.pdf):
+  asynchronous checkpointing is not evidence that the capture path is cheap.
+  Keep the original publication barrier and full replay control.
+- **Multipart inventory: price cursor rejection separately from indexing.**
+  Rejecting an already-excluded compound key/ID tuple before sorting could
+  reduce large late-page work without a persistent index. Test first/late,
+  delimiter and same-key cases plus concurrent creates and aborts; moving
+  rejection into the mutex can trade reader allocations for writer p95.
+  [GIGA+](https://static.usenix.org/events/fast11/tech/full_papers/fast11_proceedings.pdf#page=185)
+  is a contrast for large directory mutation scales, not a cursor protocol
+  to port. Defer new indexes until measured read savings repay per-session
+  mutation and memory costs.
+- **Metadata churn beneath a large retained checkpoint.** The new
+  multipart trigger preserves `max(16 MiB, previous checkpoint bytes)`.
+  Examine 16 MiB+ live upload metadata and repeated create/abort bursts;
+  separately record capture time, complete checkpoint bytes written,
+  replayed suffix and unrelated signed PUT tail. Do not replace the full
+  SHA bindings or claim a speedup from fewer replay bytes alone.

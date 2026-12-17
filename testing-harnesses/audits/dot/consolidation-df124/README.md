@@ -1,10 +1,12 @@
 # ZeroS3 post-DF124 consolidation
 
+This describes the initial milestone. See the [current audit checkpoint](../STATE.md) for later additions to the same cumulative patch.
+
 ## Base and replay
 - Complete DF124 source: `f6020da0439d4ae0cfb017bd66b943afba88cefd` (engine `9ad1f5781e42094dc7573beacee8df0a469fac7a`).
 - Separate baseline merge: [425144a3](https://github.com/insightlabs38-pixel/zeros3/commit/425144a325d2a13ae65b659a065b586337495f24). Its first parent is the previous audit, second parent DF124. The complete canonical tree was imported; the audit subtree was preserved byte-for-byte.
 - Native commits, in order: `5a85cb32`, `d13aa64c`, `9c29757c`, `d434ea4f`, `4c963b62`. Final engine blob `af81a8dea69a01b84ea93e6dced379d0d6798139`.
-- [Ordered patch](df124-consolidation.patch) is for a disposable checkout of the exact DF124 base: `git am df124-consolidation.patch`. The [replay receipt](replay.log) verifies identical engine and five test files. Imported history and audit artifacts are not in the portable delta.
+- [Ordered patch](df124-consolidation.patch) is for a disposable checkout of the exact DF124 base: `git am df124-consolidation.patch`. The [original replay receipt](https://github.com/insightlabs38-pixel/zeros3/blob/64dac01cdf816d89cd1cd18a3cc100bdb189bcb7/testing-harnesses/audits/dot/consolidation-df124/replay.log) verifies the original engine and five test files. Imported history and audit artifacts are not in the portable delta.
 
 ## What changed
 - Storage: bound archive/codec scratch and unused cache copies, share SQLite's validating node parser, and remove needless Parquet recipe and opaque-page copies while retaining DF115's verified page memo and fallback.

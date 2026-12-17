@@ -1,0 +1,118 @@
+== Incumbent, expected regression ==
+=== RUN   TestConsolidationMultipartDefaultDebt
+    zeros3_consolidation_multipart_test.go:49: default floor did not publish: total=17039365 bound=1440 suffix=17039365
+--- FAIL: TestConsolidationMultipartDefaultDebt (0.11s)
+FAIL
+FAIL	zeros3	0.116s
+FAIL
+
+== Ordinary ==
+=== RUN   TestNamespaceCheckpointMatchesHistoryMultipartAndTail
+--- PASS: TestNamespaceCheckpointMatchesHistoryMultipartAndTail (0.25s)
+=== RUN   TestConsolidationCheckpointDrainsBusyDebt
+    zeros3_consolidation_checkpoint_test.go:71: busy generation drained: covered=126202 file=1452 suffix=0
+--- PASS: TestConsolidationCheckpointDrainsBusyDebt (0.15s)
+=== RUN   TestConsolidationMultipartDefaultDebt
+    zeros3_consolidation_multipart_test.go:79: multipart exact: default floor, cycles=9252 journal=17041114 suffix=132690 checkpoint=3132
+--- PASS: TestConsolidationMultipartDefaultDebt (0.60s)
+=== RUN   TestConsolidationMultipartLastMutationPublishesDebt
+=== RUN   TestConsolidationMultipartLastMutationPublishesDebt/create
+=== RUN   TestConsolidationMultipartLastMutationPublishesDebt/replace-part
+=== RUN   TestConsolidationMultipartLastMutationPublishesDebt/abort
+--- PASS: TestConsolidationMultipartLastMutationPublishesDebt (0.05s)
+    --- PASS: TestConsolidationMultipartLastMutationPublishesDebt/create (0.00s)
+    --- PASS: TestConsolidationMultipartLastMutationPublishesDebt/replace-part (0.01s)
+    --- PASS: TestConsolidationMultipartLastMutationPublishesDebt/abort (0.03s)
+=== RUN   TestDF104DebtCheckpoint
+=== RUN   TestDF104DebtCheckpoint/bounded_suffix
+    zeros3_df104_test.go:81: 6 checkpoints published over 226977 journal bytes
+=== RUN   TestDF104DebtCheckpoint/large_checkpoint_waits
+    zeros3_df104_test.go:135: checkpoint bytes per journal byte 1.01 (307404 / 304098)
+=== RUN   TestDF104DebtCheckpoint/checkpoints_off
+=== RUN   TestDF104DebtCheckpoint/concurrent_writes
+--- PASS: TestDF104DebtCheckpoint (1.23s)
+    --- PASS: TestDF104DebtCheckpoint/bounded_suffix (0.38s)
+    --- PASS: TestDF104DebtCheckpoint/large_checkpoint_waits (0.35s)
+    --- PASS: TestDF104DebtCheckpoint/checkpoints_off (0.07s)
+    --- PASS: TestDF104DebtCheckpoint/concurrent_writes (0.40s)
+=== RUN   TestDF104DebtCheckpointCuts
+=== RUN   TestDF104DebtCheckpointCuts/namespace-before-freeze
+=== RUN   TestDF104DebtCheckpointCuts/namespace-frozen
+=== RUN   TestDF104DebtCheckpointCuts/namespace-checkpoint-synced
+=== RUN   TestDF104DebtCheckpointCuts/namespace-checkpoint-renamed
+=== RUN   TestDF104DebtCheckpointCuts/namespace-before-swap
+=== RUN   TestDF104DebtCheckpointCuts/namespace-swapped
+--- PASS: TestDF104DebtCheckpointCuts (0.44s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-before-freeze (0.03s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-frozen (0.02s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-checkpoint-synced (0.05s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-checkpoint-renamed (0.20s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-before-swap (0.04s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-swapped (0.10s)
+=== RUN   TestDF20MultipartPartReuse
+--- PASS: TestDF20MultipartPartReuse (2.76s)
+=== RUN   TestDF45ProducerIdentity
+--- PASS: TestDF45ProducerIdentity (7.95s)
+=== RUN   TestFB02_PartRecordBoundary
+    zeros3_fb02_multipart_test.go:161: cap 8388608 bytes = 90198 chunks
+--- PASS: TestFB02_PartRecordBoundary (0.93s)
+=== RUN   TestDirectPack_MultipartPartsAndCompleteAreCanonical
+--- PASS: TestDirectPack_MultipartPartsAndCompleteAreCanonical (0.23s)
+PASS
+ok  	zeros3	14.721s
+
+== ext4 race ==
+=== RUN   TestNamespaceCheckpointMatchesHistoryMultipartAndTail
+--- PASS: TestNamespaceCheckpointMatchesHistoryMultipartAndTail (0.08s)
+=== RUN   TestConsolidationCheckpointDrainsBusyDebt
+    zeros3_consolidation_checkpoint_test.go:71: busy generation drained: covered=125075 file=1455 suffix=0
+--- PASS: TestConsolidationCheckpointDrainsBusyDebt (0.88s)
+=== RUN   TestConsolidationMultipartDefaultDebt
+    zeros3_consolidation_multipart_test.go:79: multipart exact: default floor, cycles=9252 journal=17041148 suffix=261539 checkpoint=1494
+--- PASS: TestConsolidationMultipartDefaultDebt (22.24s)
+=== RUN   TestConsolidationMultipartLastMutationPublishesDebt
+=== RUN   TestConsolidationMultipartLastMutationPublishesDebt/create
+=== RUN   TestConsolidationMultipartLastMutationPublishesDebt/replace-part
+=== RUN   TestConsolidationMultipartLastMutationPublishesDebt/abort
+--- PASS: TestConsolidationMultipartLastMutationPublishesDebt (0.13s)
+    --- PASS: TestConsolidationMultipartLastMutationPublishesDebt/create (0.06s)
+    --- PASS: TestConsolidationMultipartLastMutationPublishesDebt/replace-part (0.03s)
+    --- PASS: TestConsolidationMultipartLastMutationPublishesDebt/abort (0.03s)
+=== RUN   TestDF104DebtCheckpoint
+=== RUN   TestDF104DebtCheckpoint/bounded_suffix
+    zeros3_df104_test.go:81: 6 checkpoints published over 226705 journal bytes
+=== RUN   TestDF104DebtCheckpoint/large_checkpoint_waits
+    zeros3_df104_test.go:135: checkpoint bytes per journal byte 1.03 (315308 / 305278)
+=== RUN   TestDF104DebtCheckpoint/checkpoints_off
+=== RUN   TestDF104DebtCheckpoint/concurrent_writes
+--- PASS: TestDF104DebtCheckpoint (4.00s)
+    --- PASS: TestDF104DebtCheckpoint/bounded_suffix (1.17s)
+    --- PASS: TestDF104DebtCheckpoint/large_checkpoint_waits (1.95s)
+    --- PASS: TestDF104DebtCheckpoint/checkpoints_off (0.32s)
+    --- PASS: TestDF104DebtCheckpoint/concurrent_writes (0.56s)
+=== RUN   TestDF104DebtCheckpointCuts
+=== RUN   TestDF104DebtCheckpointCuts/namespace-before-freeze
+=== RUN   TestDF104DebtCheckpointCuts/namespace-frozen
+=== RUN   TestDF104DebtCheckpointCuts/namespace-checkpoint-synced
+=== RUN   TestDF104DebtCheckpointCuts/namespace-checkpoint-renamed
+=== RUN   TestDF104DebtCheckpointCuts/namespace-before-swap
+=== RUN   TestDF104DebtCheckpointCuts/namespace-swapped
+--- PASS: TestDF104DebtCheckpointCuts (0.75s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-before-freeze (0.17s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-frozen (0.09s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-checkpoint-synced (0.16s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-checkpoint-renamed (0.14s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-before-swap (0.11s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-swapped (0.08s)
+=== RUN   TestDF20MultipartPartReuse
+--- PASS: TestDF20MultipartPartReuse (8.27s)
+=== RUN   TestFB02_PartRecordBoundary
+    zeros3_fb02_multipart_test.go:161: cap 8388608 bytes = 90198 chunks
+--- PASS: TestFB02_PartRecordBoundary (7.32s)
+=== RUN   TestDirectPack_MultipartPartsAndCompleteAreCanonical
+--- PASS: TestDirectPack_MultipartPartsAndCompleteAreCanonical (1.32s)
+PASS
+
+== Linux cross-builds ==
+linux/amd64 build passed
+linux/arm64 build passed

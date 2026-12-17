@@ -1,21 +1,7 @@
 # Audit checkpoint
 
-## Consolidation published; strict authority qualification partial
-
-- [Consolidation report](consolidation-df124/README.md),
-  [replayable ordered patch](consolidation-df124/df124-consolidation.patch)
-  and [exact gate receipts](consolidation-df124/standard-gates.summary.json).
-- Complete DF124 base: `f6020da0439d4ae0cfb017bd66b943afba88cefd`.
-  Audit baseline merge: `425144a325d2a13ae65b659a065b586337495f24`.
-  Last implementation commit: `4c963b627fcec89bdda7ae7c388ec7339c9eaec5`.
-  Final native engine blob: `af81a8dea69a01b84ea93e6dced379d0d6798139`.
-- Standard fast and strict retire-all passed, along with focused race,
-  reopen, crash-cut, signed controls and both Linux builds. The unchanged
-  authority command exited nonzero solely because the host denied child
-  tracing to the native persistence-loss test. No gate or assertion was
-  relaxed. The persistence-loss proof remains outstanding.
-- [IDEAS.md](IDEAS.md) preserves deferred research. The [previous audit
-  checkpoint](https://github.com/insightlabs38-pixel/zeros3/blob/5054e206dff9451dd910eac0b92a151f8e5f9d28/testing-harnesses/audits/dot/STATE.md)
-  and source artifacts are retained; its queue remains suspended.
-- Stopped at the requested handoff. No DF125, no resumed audit, no
-  upstream merge, and no scheduled routine.
+- [Current cumulative patch](consolidation-df124/df124-consolidation.patch) and [byte-exact replay](consolidation-df124/replay.log) from DF124 `f6020da0439d4ae0cfb017bd66b943afba88cefd`.
+- [Multipart-only journal debt](consolidation-df124/checkpoint-multipart.md) qualified with focused ordinary, ext4 race, original cuts and both Linux builds. Last implementation `0783d062c45b808f418adeea868a4a7409053c6d`; engine `e84fd24ea7f770345b701e1f49ae3a06e3c8c671`.
+- Continuing with the independently reproduced bucket-only case, multipart LIST and checkpoint capture cost; only accepted changes go in the cumulative patch. [Research ideas](IDEAS.md).
+- Initial consolidation fast and strict retire-all passed. Native authority persistence-loss proof was blocked by host child tracing. The resumed revision has not had combined qualification; run unchanged gates at the next major stopping point.
+- Publish only to `audit/dot`; keep all upstream and Duet refs read-only.
