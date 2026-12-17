@@ -2,7 +2,7 @@
 # Source from an audit run holding its existing serial execution lock.
 audit_missing_runtime_tests() {
     local name="$1" log="$2"
-    [[ "$name" == focus || "$name" == race ]] &&
+    [[ "$name" == focus || "$name" == race || "$name" == *-focus || "$name" == *-race ]] &&
         grep -qFx 'testing: warning: no tests to run' "$log"
 }
 

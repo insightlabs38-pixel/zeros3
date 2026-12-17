@@ -1,0 +1,10 @@
+=== RUN   TestMA4614Ext4RepairManifestGeometry
+=== RUN   TestMA4614Ext4RepairManifestGeometry/tiny
+    check_test.go:90: MA4614 shape=tiny manifests=1024 manifest_bytes=318464 loose_blocks_bytes=4194304 packed_bytes=388176 packed_blocks_bytes=389120 peak_overlap_blocks_bytes=4583424
+=== RUN   TestMA4614Ext4RepairManifestGeometry/wide
+    check_test.go:90: MA4614 shape=wide manifests=1024 manifest_bytes=4890624 loose_blocks_bytes=8388608 packed_bytes=4960336 packed_blocks_bytes=4964352 peak_overlap_blocks_bytes=13352960
+--- PASS: TestMA4614Ext4RepairManifestGeometry (2.83s)
+    --- PASS: TestMA4614Ext4RepairManifestGeometry/tiny (1.38s)
+    --- PASS: TestMA4614Ext4RepairManifestGeometry/wide (1.45s)
+PASS
+ok  	command-line-arguments	2.834s

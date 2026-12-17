@@ -11,7 +11,16 @@ export GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOM
 tmp="$(mktemp -d /tmp/zs-remote-hash-holdout.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
 export TMPDIR="$tmp" GOTMPDIR="$tmp"
 out="$root/ma4610";mkdir -p "$out/raw" "$tmp/src"
-for f in "$pin"/*;do ln -s "$f" "$tmp/src/${f##*/}";done
+for f in "$pin"/*;do
+ name="${f##*/}"
+ if [[ "$name" == zeros3.go ]];then
+  # The production source embeds itself: Go rejects a symlink as an embed file.
+  cp -- "$f" "$tmp/src/$name"
+ else
+  ln -s -- "$f" "$tmp/src/$name"
+ fi
+done
+test "$(git hash-object "$tmp/src/zeros3.go")" = dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a
 cp "$out/check.go" "$tmp/src/zeros3_ma4610_test.go"
 python3 "$out/prepare.py" "$pin/zeros3.go" "$tmp/src/zeros3_ma4610_variant_test.go"
 cd "$tmp/src"

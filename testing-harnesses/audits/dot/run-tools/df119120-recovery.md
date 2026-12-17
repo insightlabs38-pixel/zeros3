@@ -25,3 +25,8 @@ incomplete or missing evidence, not elapsed runtime or replayed tests.
 The phase runner still checks each original input fingerprint when
 resuming, and a compiler phase requires its exact executable or a
 recovery of the verified artifact. Do not infer a pass from a log alone.
+
+MA4610/MA4612 initially failed before compiling: Go's self-embed rejects
+an irregular (symlinked) zeros3.go. The corrected lab drivers materialize
+and hash-verify that file only; test source and other pinned inputs
+remain unchanged. Their original failed phase attempts are not receipts.
