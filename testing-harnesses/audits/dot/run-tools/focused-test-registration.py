@@ -3,6 +3,9 @@
 import argparse
 from collections import Counter
 import hashlib
+import errno
+import os
+import shutil
 import json
 from pathlib import Path
 import re
@@ -46,7 +49,21 @@ def main():
     remaining=Counter()
     for f in files:
         if f.name not in candidates:
-            (out/f.name).symlink_to(f)
+            # The owner has //go:embed zeros3.go. Go rejects symlinks as
+            # embedded input. A hard link (or exact cross-device copy)
+            # is regular without unnecessarily duplicating the engine.
+            dest=out/f.name
+            if f.name=="zeros3.go":
+                src=f.resolve(strict=True)
+                try:
+                    os.link(src,dest)
+                except OSError as exc:
+                    if exc.errno!=errno.EXDEV:raise
+                    shutil.copyfile(src,dest)
+                assert dest.is_file() and not dest.is_symlink()
+                assert h(dest.read_bytes())==h(f.read_bytes())
+            else:
+                dest.symlink_to(f)
             continue
         data=candidates[f.name]
         names=[]

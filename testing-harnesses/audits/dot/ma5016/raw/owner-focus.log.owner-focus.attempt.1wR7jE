@@ -1,0 +1,73 @@
+=== RUN   TestDF72DefaultPassCompressesRawPacks
+--- PASS: TestDF72DefaultPassCompressesRawPacks (0.06s)
+=== RUN   TestDF85SmallPackMerge
+--- PASS: TestDF85SmallPackMerge (0.18s)
+=== RUN   TestDF85CrashCuts
+=== RUN   TestDF85CrashCuts/rotate/seg-seal-written
+=== RUN   TestDF85CrashCuts/rotate/seg-seal-synced
+=== RUN   TestDF85CrashCuts/rotate/seg-before-rename
+=== RUN   TestDF85CrashCuts/rotate/seg-after-rename
+=== RUN   TestDF85CrashCuts/rotate/seg-sealed
+=== RUN   TestDF85CrashCuts/merge/pack-validated
+=== RUN   TestDF85CrashCuts/merge/pack-after-rename
+=== RUN   TestDF85CrashCuts/merge/maint-carried
+=== RUN   TestDF85CrashCuts/merge/maint-condemned
+=== RUN   TestDF85CrashCuts/merge/maint-swapped
+=== RUN   TestDF85CrashCuts/merge/maint-drained
+=== RUN   TestDF85CrashCuts/merge/maint-before-pack-unlink
+=== RUN   TestDF85CrashCuts/merge/maint-retired
+--- PASS: TestDF85CrashCuts (1.85s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-seal-written (0.06s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-seal-synced (0.05s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-before-rename (0.05s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-after-rename (0.05s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-sealed (0.06s)
+    --- PASS: TestDF85CrashCuts/merge/pack-validated (0.11s)
+    --- PASS: TestDF85CrashCuts/merge/pack-after-rename (0.09s)
+    --- PASS: TestDF85CrashCuts/merge/maint-carried (0.08s)
+    --- PASS: TestDF85CrashCuts/merge/maint-condemned (0.83s)
+    --- PASS: TestDF85CrashCuts/merge/maint-swapped (0.19s)
+    --- PASS: TestDF85CrashCuts/merge/maint-drained (0.11s)
+    --- PASS: TestDF85CrashCuts/merge/maint-before-pack-unlink (0.09s)
+    --- PASS: TestDF85CrashCuts/merge/maint-retired (0.07s)
+=== RUN   TestMA5016KeptSingletonLeavesNoRetirement
+=== RUN   TestMA5016KeptSingletonLeavesNoRetirement/stage-0
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5016_test.go:33: staging behavior true != false: {JournalSeal:<nil> tg:<nil> live:<nil> ExpiredUploads:0 RecordGroups:0x852b7416000 Pass:0 Started:2026-12-17 14:34:01.417506303 +0000 UTC Finished:2026-12-17 14:34:01.419833412 +0000 UTC MarkSeq:97 ReconciledSeq:97 JournalRoots:0 LiveSetOK:true Issues:[] Damage: DamagedChunks:0 HeldPacks:0 Quarantined:[] MarkMicros:43 FreezeMicros:1 SwapMicros:0 WriterWaitMS:0 ReaderWaitMS:0 ScanMS:0 MarkReused:0 GraphMark:rebuild: explicit GraphRoots:0 GraphReads:0 GraphChecks:0 GraphBytes:26368 GraphRecordReads:0 GraphFlips:0 GraphAudit: YieldMicros:0 PaceMicros:0 CandidatePacks:8 RewriteSourceBytes:0 DeferredSourceBytes:31466 DeadSourceBytes:0 RawCandidateBytes:0 RawProbeBytes:0 RawDeclined:0 RemoteCleanObjects:0 OptionalNarrowed:0 PacksDeferred:7 SpaceDeferred:0 PacksWritten:1 RecordsCopied:1 BytesWritten:4477 LateRecords:0 RevivedRecords:0 PacksRetired:0 PackBytesReclaimed:0 RotatedBytes:0 SmallMerged:8 RotateDue:<nil> LoosePacked:0 LooseDropped:0 LooseAllocFreed:0 LooseDue:<nil> ChunksDeleted:0 ManifestsDeleted:0 RepRootsDeleted:0 AuthBodiesDeleted:0 TmpFilesDeleted:0 BrokenRevived:0 InventoryMode:full InventoryDirs:2 InventoryUntracked:0 ShardDirsRemoved:0 ShardDirsPending:0 BytesReclaimed:0 NetBytesReclaimed:-4477 RetainedPinned:0 RetainedPinnedBytes:0 DeferredItems:0 DeferredBytes:0 PendingPacks:0 PendingBytes:0 Pins:0 Recon:<nil> Placement:<nil> Deferred: Canceled:false Error:}
+=== RUN   TestMA5016KeptSingletonLeavesNoRetirement/stage-1048576
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5016_test.go:38: MA5016 epoch=0 stage_cap=1048576 packs=96 bytes_written=4477 pending_retire=0
+    zeros3_ma5016_test.go:38: MA5016 epoch=1 stage_cap=1048576 packs=96 bytes_written=4502 pending_retire=0
+    zeros3_ma5016_test.go:38: MA5016 epoch=2 stage_cap=1048576 packs=96 bytes_written=4495 pending_retire=0
+--- FAIL: TestMA5016KeptSingletonLeavesNoRetirement (0.31s)
+    --- FAIL: TestMA5016KeptSingletonLeavesNoRetirement/stage-0 (0.11s)
+    --- PASS: TestMA5016KeptSingletonLeavesNoRetirement/stage-1048576 (0.20s)
+=== RUN   TestRepack_KeepUnchangedChecksReplacement
+=== RUN   TestRepack_KeepUnchangedChecksReplacement/identical
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_KeepUnchangedChecksReplacement/mixed-unchanged
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_KeepUnchangedChecksReplacement/compressible
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestRepack_KeepUnchangedChecksReplacement/corrupt
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestRepack_KeepUnchangedChecksReplacement (0.25s)
+    --- PASS: TestRepack_KeepUnchangedChecksReplacement/identical (0.05s)
+    --- PASS: TestRepack_KeepUnchangedChecksReplacement/mixed-unchanged (0.09s)
+    --- PASS: TestRepack_KeepUnchangedChecksReplacement/compressible (0.06s)
+    --- PASS: TestRepack_KeepUnchangedChecksReplacement/corrupt (0.02s)
+FAIL
