@@ -1,0 +1,21 @@
+=== RUN   TestDF117QuietPlacementOffloadHold
+--- PASS: TestDF117QuietPlacementOffloadHold (0.09s)
+=== RUN   TestDF119RemoteProofFaults
+--- PASS: TestDF119RemoteProofFaults (0.82s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 HeldPacks:0 HeldBytes:0 heldDue:{wall:0 ext:0 loc:<nil>} Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.5244191896763434 LinkMBps:994.2238692868366 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0 Hedges:0 HedgeWins:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.46s)
+=== RUN   TestDF22RemoteOffloadCrashes
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-upload
+=== RUN   TestDF22RemoteOffloadCrashes/remote-verified
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-sidecar
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-stub
+--- PASS: TestDF22RemoteOffloadCrashes (1.13s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-upload (0.48s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-verified (0.22s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-sidecar (0.22s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-stub (0.20s)
+=== RUN   TestMA4708KeepInlineManifestCold
+--- PASS: TestMA4708KeepInlineManifestCold (0.33s)
+PASS
+ok  	zeros3	2.861s
