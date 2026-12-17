@@ -105,3 +105,19 @@ compiled executable receipts or fixture sources were touched.
 Previously measured CLI readiness was not replayed. The wider
 CLI checks reused their archived verified fixture and product
 executables, and the actual filesystem admission policy stayed on.
+
+### Recovering old generated copies without replay
+For closed stamped stages, `pack-closed-engines.py maNNNN` verifies
+the recorded Git blob and both patch receipts before writing a gzip
+archive of the generated engine. `--restore maNNNN` recreates the exact
+source on demand without a native compile. Never apply to active stages.
+
+For older closed **experimental** stages without a stamp, the narrower
+`pack-closed-experiment-sources.py` admits only an explicit older
+stage range with a passing log, completion marker, and generated
+source launcher. It records the Git blob, SHA-256, and raw size, then
+discards only the redundant uncompressed working copy after byte
+equality. `--restore maNNNN` checks the receipt before recreating it.
+A real restoration matched the pre-archive Git blob; the first
+250-copy batch losslessly reclaimed 820,651,615 bytes. This is an
+archive test and capacity figure, not a benchmark or validation shortcut.
