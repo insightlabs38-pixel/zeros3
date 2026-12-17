@@ -1,0 +1,29 @@
+Qualification uses the exact canonical DF124 tree plus the replayed
+engine/test series, not the older audit checkout. The audit-only archive
+is retained separately in audit/dot and does not change native test inputs.
+
+1. The first shallow worktree lacked pinned historical builds. The
+   missing Git objects and three additional referenced legacy pins were
+   fetched read-only; legacy-blobs.txt records the verified source blobs.
+   Reclaiming only this run's disposable Go compiler cache recovered
+   real scratch. The gate's reserve and disk budget were not changed.
+2. The checkpoint assertion failed twice before the corrective commit.
+   Six baseline and three candidate runs per filesystem of the isolated
+   bounded-suffix case identified a matching intermittent baseline
+   failure. The forced busy-generation regression then failed before the
+   fix (121,920 bytes unpaid), and passed after it (zero). The integrated
+   fast gate passes without a changed assertion or an acknowledgement.
+3. For the six skipped ELF/PE fixture tests, the Go subprocess was trying
+   VCS stamping in an unversioned temporary fixture. A minimal module
+   reproduced exit 128 on ext4 and tmpfs. A disposable GOENV file
+   containing GOFLAGS=-buildvcs=false lets the original fixture command
+   link its intentionally unversioned executable. The source and tests
+   were not changed. All six passed in the scoped retire-all run. The
+   standard fast and authority commands then ran unchanged, using T1's
+   normal completed-result reuse for prior exact binary/selection inputs.
+4. Final commands: bash scripts/validate.sh fast (exit 0);
+   bash scripts/validate.sh authority (exit 1). The latter ran both strict
+   lanes. An independent strace of its own disposable child also received
+   PTRACE_TRACEME: Operation not permitted. No trace test was hidden,
+   disabled or reclassified as a skip. The native persistence-loss test
+   must still run on a host that permits child tracing.

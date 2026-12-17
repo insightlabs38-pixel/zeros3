@@ -1,0 +1,23 @@
+t1run authority (subset, strict): 2671 selected of 2796, 288 fresh, 2383 reused: 2389 pass, 282 skip; 0 unexpected skips, 0 failing; build 0.6s wall 26.2s (test wall 55s, cpu 92s = 40% of 9 jobs, idle slots 0s, peak rss 896 MiB, scratch 69 MiB) bin=3023d855883b id=e734f3ff run=20261217T215820Z-5bdfb15390eb
+FAIL    1.51s TestAuthorityPersistenceLossModel
+--- FAIL TestAuthorityPersistenceLossModel (1.5s)
+        strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted
+        strace: ptrace(PTRACE_TRACEME, ...): Operation not permitted
+        strace: PTRACE_SETOPTIONS: Operation not permitted
+        strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted
+        strace: ptrace(PTRACE_TRACEME, ...): Operation not permitted
+        strace: PTRACE_SETOPTIONS: Operation not permitted
+        strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted
+        strace: ptrace(PTRACE_TRACEME, ...): Operation not permitted
+        strace: PTRACE_SETOPTIONS: Operation not permitted
+        strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted
+        strace: ptrace(PTRACE_TRACEME, ...): Operation not permitted
+        strace: PTRACE_SETOPTIONS: Operation not permitted
+        strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted
+        strace: ptrace(PTRACE_TRACEME, ...): Operation not permitted
+        strace: PTRACE_SETOPTIONS: Operation not permitted
+        strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted
+        strace: ptrace(PTRACE_TRACEME, ...): Operation not permitted
+        strace: PTRACE_SETOPTIONS: Operation not permitted
+--- FAIL: TestAuthorityPersistenceLossModel (1.51s)
+t1run normal (subset, strict): 125 selected of 2796, 12 fresh, 113 reused: 113 pass, 11 skip, 1 fail; 0 unexpected skips, 1 failing; build 0.1s wall 2.5s (test wall 2s, cpu 2s = 8% of 9 jobs, idle slots 0s, peak rss 117 MiB, scratch 5 MiB) bin=3023d855883b id=7b34f7bc run=20261217T215846Z-974ee924667e

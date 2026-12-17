@@ -1,0 +1,14 @@
+=== RUN   TestB9ExeNormalizeExact
+--- PASS: TestB9ExeNormalizeExact (11.13s)
+=== RUN   TestB9ExeMalformed
+--- PASS: TestB9ExeMalformed (5.20s)
+=== RUN   TestB9ExeRepresentation
+    zeros3_b9_test.go:924: planned 1136426 bytes with executables, 1332047 without; 6 normalized records
+--- PASS: TestB9ExeRepresentation (13.79s)
+=== RUN   TestDF109PclnExact
+--- PASS: TestDF109PclnExact (2.02s)
+=== RUN   TestDF109ExeLifecycle
+--- PASS: TestDF109ExeLifecycle (22.69s)
+=== RUN   TestDF109ExeTableBounds
+--- PASS: TestDF109ExeTableBounds (0.86s)
+PASS

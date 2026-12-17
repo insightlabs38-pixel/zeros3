@@ -1,0 +1,46 @@
+2026-12-17T21:25:57Z start build-linux-arm64
+2026-12-17T21:26:25Z finish build-linux-arm64 0
+2026-12-17T21:26:25Z start combined-retire
+2026-12-17T21:26:36Z finish combined-retire 0
+2026-12-17T21:26:36Z start race-build
+2026-12-17T21:28:15Z finish race-build 0
+2026-12-17T21:28:15Z start combined-race
+2026-12-17T21:29:48Z finish combined-race 0
+2026-12-17T21:29:48Z start combined-fuzz
+2026-12-17T21:31:57Z finish combined-fuzz 0
+2026-12-17T21:31:57Z start gate-fast
+2026-12-17T21:33:09Z finish gate-fast 1
+2026-12-17T21:33:09Z start gate-authority
+2026-12-17T21:33:47Z finish gate-authority 1
+2026-12-17T21:35:52Z start fast-recovered
+2026-12-17T21:36:50Z finish fast-recovered 1
+2026-12-17T21:36:50Z start authority-recovered
+2026-12-17T21:38:36Z authority-recovered was interrupted after the repeated fast debt failure; preserve v1 receipts
+2026-12-17T21:41:06Z start final-build-amd64
+2026-12-17T21:41:27Z finish final-build-amd64 0
+2026-12-17T21:41:27Z start final-build-arm64
+2026-12-17T21:41:57Z finish final-build-arm64 0
+2026-12-17T21:41:57Z start checkpoint-retire
+2026-12-17T21:41:59Z finish checkpoint-retire 0
+2026-12-17T21:41:59Z start checkpoint-race-build
+2026-12-17T21:43:38Z finish checkpoint-race-build 0
+2026-12-17T21:43:38Z start checkpoint-race
+2026-12-17T21:43:48Z finish checkpoint-race 0
+2026-12-17T21:43:48Z start final-cli-readiness
+2026-12-17T21:43:49Z finish final-cli-readiness 0
+2026-12-17T21:43:49Z start final-cli-maintenance
+2026-12-17T21:43:51Z finish final-cli-maintenance 0
+2026-12-17T21:43:51Z start final-panel-core
+2026-12-17T21:43:58Z finish final-panel-core 0
+2026-12-17T21:43:58Z start final-panel-store
+2026-12-17T21:43:59Z finish final-panel-store 0
+2026-12-17T21:43:59Z start final-gate-fast
+2026-12-17T21:46:48Z finish final-gate-fast 0
+2026-12-17T21:46:48Z start final-gate-authority
+2026-12-17T21:56:06Z finish final-gate-authority 1
+2026-12-17T21:56:59Z start exe-fixture-recheck
+2026-12-17T21:57:55Z finish exe-fixture-recheck 0
+2026-12-17T21:57:55Z start fast-after-fixture-repair
+2026-12-17T21:58:20Z finish fast-after-fixture-repair 0
+2026-12-17T21:58:20Z start authority-after-fixture-repair
+2026-12-17T21:58:49Z finish authority-after-fixture-repair 1
