@@ -1,0 +1,5 @@
+# MA4916: hold bounded VFS metadata fanout
+
+The normal and race ext4 lanes matched full byte/count totals and lexical classification order, including regular non-followed links and missing roots. The 8,193-entry flat fixture benefited in ordinary wall time (22.808→19.083 ms with two workers, four of five paired wins) but consumed more CPU (25.202→29.277 ms). Four workers were a smaller ordinary median win and lost the flat race median. The 256-way sharded 8,193-entry fixture showed no reliable ordinary wall gain and the race median regressed from 81.187 to 94.931 ms with two workers; the small serial control showed no systematic timing gain.
+
+Keep the serial physical accounting path. This is a warm synthetic directory fixture, not timed store I/O under concurrent publication. A discretionary flat-only maintenance experiment would require a native isolated/cold-directory holdout and cannot assume stat timings/observations remain equivalent under concurrent rename. No default, lock or GC change.

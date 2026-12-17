@@ -23,6 +23,12 @@ rules={
                  labels={1:"IndexAny case check",2:"scalar case check"}, rounds=4, lanes=("owner-focus","owner-race")),
     "ma4914":dict(marker="MA4914", group="scope", arms=(0,1,2,3), comparators=(0,3),
                  labels={1:"stream decoded history",2:"count folded values"}, rounds=5, lanes=("owner-focus","owner-race")),
+    "ma4916":dict(marker="MA4916", group="layout", arms=(0,1,2,3), comparators=(0,3),
+                 labels={1:"two workers",2:"four workers"}, rounds=5, lanes=("owner-focus","owner-race")),
+    "ma4918":dict(marker="MA4918", group="versions", arms=(0,1,2), comparators=(0,2),
+                 labels={1:"grouped history"}, rounds=5, lanes=("owner-focus","owner-race")),
+    "ma4920":dict(marker="MA4920", group="condition", arms=(0,1,2), comparators=(0,2),
+                 labels={1:"grow only on insertion"}, rounds=5, lanes=("owner-focus","owner-race")),
     "lr1188":dict(marker="LR1188", group="rate", arms=(0,1,2,3), comparators=(0,3),
                  labels={1:"raw unknown length",2:"gzip automatic decode"}, rounds=4, lanes=("probe",)),
     "lr1190":dict(marker="LR1190", group="rate", arms=(0,1,2,3), comparators=(0,3),
@@ -37,7 +43,7 @@ args=p.parse_args()
 cfg=rules[args.stage]
 root=args.root/args.stage
 assert (root/"run.exit").read_text().strip()=="0"
-label="exact stats" if args.stage in {"ma4912","ma4914"} else "signed"
+label="exact scan" if args.stage in {"ma4912","ma4914","ma4916","ma4918","ma4920"} else "signed"
 print(f"# {args.stage.upper()}: paired {label} measurements")
 print()
 print("Printed medians are process totals on this fixture. Each win beats both")
