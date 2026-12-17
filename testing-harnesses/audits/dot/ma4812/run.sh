@@ -14,6 +14,9 @@ def extract(p):
     return s[i:s.index("\n}",i)+2]
 assert extract(sys.argv[1]) == extract(sys.argv[2]), "prototype changed the stock baseline"
 PYTHON_CHECK
+# The model creates disk fixtures. Reclaim only the dedicated Go cache
+# under both native locks; don't interfere with another phase.
+python3 run-tools/cache-reclaim.py "$d/cache" --min-free 430000000 --age-hours 0 >&2
 out="$root/ma4812";mkdir -p "$out/raw" "$out/stores"
 findmnt -no FSTYPE -T "$out/stores" >"$out/raw/storage-fstype.txt"
 grep -qx ext4 "$out/raw/storage-fstype.txt"
