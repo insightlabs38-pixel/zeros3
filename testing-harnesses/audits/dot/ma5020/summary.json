@@ -1,0 +1,174 @@
+{
+  "conditions": [
+    {
+      "candidate_cpu_median_ratio_vs_mean_flanks": 0.8743156014835535,
+      "candidate_faster_than_both": 2,
+      "cap": 1,
+      "medians_by_arm": {
+        "A": {
+          "cpu_ns": 115525837,
+          "linux_process_write_bytes": 86016,
+          "proc_wchar": 125875,
+          "writer": 44756
+        },
+        "B": {
+          "cpu_ns": 108789468,
+          "linux_process_write_bytes": 12288,
+          "proc_wchar": 80737,
+          "writer": 0
+        },
+        "C": {
+          "cpu_ns": 127844406,
+          "linux_process_write_bytes": 86016,
+          "proc_wchar": 126111,
+          "writer": 44756
+        }
+      },
+      "rounds": 5,
+      "shape": "periodic-tail",
+      "stage": 0
+    },
+    {
+      "candidate_cpu_median_ratio_vs_mean_flanks": 0.8725730396130894,
+      "candidate_faster_than_both": 2,
+      "cap": 1,
+      "medians_by_arm": {
+        "A": {
+          "cpu_ns": 50073286.0,
+          "linux_process_write_bytes": 36864.0,
+          "proc_wchar": 55604.0,
+          "writer": 19894.0
+        },
+        "B": {
+          "cpu_ns": 44224948.0,
+          "linux_process_write_bytes": 36864.0,
+          "proc_wchar": 55602.0,
+          "writer": 19894.0
+        },
+        "C": {
+          "cpu_ns": 52626628.5,
+          "linux_process_write_bytes": 36864.0,
+          "proc_wchar": 55800.0,
+          "writer": 19894.0
+        }
+      },
+      "rounds": 2,
+      "shape": "periodic-tail",
+      "stage": 1
+    },
+    {
+      "candidate_cpu_median_ratio_vs_mean_flanks": 2.7607749894053213,
+      "candidate_faster_than_both": 0,
+      "cap": 8,
+      "medians_by_arm": {
+        "A": {
+          "cpu_ns": 13225083.0,
+          "linux_process_write_bytes": 20480.0,
+          "proc_wchar": 22205.0,
+          "writer": 19337.0
+        },
+        "B": {
+          "cpu_ns": 52732338.5,
+          "linux_process_write_bytes": 20480.0,
+          "proc_wchar": 22429.0,
+          "writer": 19337.0
+        },
+        "C": {
+          "cpu_ns": 21615734.0,
+          "linux_process_write_bytes": 20480.0,
+          "proc_wchar": 22224.0,
+          "writer": 19337.0
+        }
+      },
+      "rounds": 2,
+      "shape": "periodic-tail",
+      "stage": 0
+    },
+    {
+      "candidate_cpu_median_ratio_vs_mean_flanks": 0.802720629713552,
+      "candidate_faster_than_both": 2,
+      "cap": 1,
+      "medians_by_arm": {
+        "A": {
+          "cpu_ns": 146455449,
+          "linux_process_write_bytes": 159744,
+          "proc_wchar": 207018,
+          "writer": 125607
+        },
+        "B": {
+          "cpu_ns": 112639491,
+          "linux_process_write_bytes": 12288,
+          "proc_wchar": 80873,
+          "writer": 0
+        },
+        "C": {
+          "cpu_ns": 107179707,
+          "linux_process_write_bytes": 159744,
+          "proc_wchar": 206454,
+          "writer": 125607
+        }
+      },
+      "rounds": 5,
+      "shape": "text-mixed",
+      "stage": 0
+    },
+    {
+      "candidate_cpu_median_ratio_vs_mean_flanks": 1.1526964014499823,
+      "candidate_faster_than_both": 0,
+      "cap": 1,
+      "medians_by_arm": {
+        "A": {
+          "cpu_ns": 64171363.5,
+          "linux_process_write_bytes": 69632.0,
+          "proc_wchar": 91609.0,
+          "writer": 55817.0
+        },
+        "B": {
+          "cpu_ns": 77642334.5,
+          "linux_process_write_bytes": 69632.0,
+          "proc_wchar": 91833.0,
+          "writer": 55817.0
+        },
+        "C": {
+          "cpu_ns": 71102440.0,
+          "linux_process_write_bytes": 69632.0,
+          "proc_wchar": 91622.0,
+          "writer": 55817.0
+        }
+      },
+      "rounds": 2,
+      "shape": "text-mixed",
+      "stage": 1
+    },
+    {
+      "candidate_cpu_median_ratio_vs_mean_flanks": 1.3810150925261044,
+      "candidate_faster_than_both": 0,
+      "cap": 8,
+      "medians_by_arm": {
+        "A": {
+          "cpu_ns": 13262836.5,
+          "linux_process_write_bytes": 57344.0,
+          "proc_wchar": 58241.0,
+          "writer": 55354.0
+        },
+        "B": {
+          "cpu_ns": 24050225.0,
+          "linux_process_write_bytes": 57344.0,
+          "proc_wchar": 58284.0,
+          "writer": 55354.0
+        },
+        "C": {
+          "cpu_ns": 22452549.0,
+          "linux_process_write_bytes": 57344.0,
+          "proc_wchar": 58276.0,
+          "writer": 55354.0
+        }
+      },
+      "rounds": 2,
+      "shape": "text-mixed",
+      "stage": 0
+    }
+  ],
+  "exact_signed_bodies": 648,
+  "round_receipts_verified": 18
+}
