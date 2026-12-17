@@ -1,0 +1,52 @@
+=== RUN   TestLR1190PacedPeerTransport
+    probe_test.go:194: LR1190 disjoint=2451 refs=2451 body=229547
+    probe_test.go:226: LR1190 rate=100 r=0 arm=0 bytes=229547 alloc=3004560 cpu_ns=11713000 ns=23806980
+    probe_test.go:226: LR1190 rate=100 r=0 arm=1 bytes=229547 alloc=3225520 cpu_ns=9652000 ns=22311623
+    probe_test.go:226: LR1190 rate=100 r=0 arm=2 bytes=97571 alloc=4380192 cpu_ns=28479000 ns=23890381
+    probe_test.go:226: LR1190 rate=100 r=0 arm=3 bytes=229547 alloc=2929760 cpu_ns=38093000 ns=38002003
+    probe_test.go:226: LR1190 rate=100 r=1 arm=1 bytes=229547 alloc=2107152 cpu_ns=89370000 ns=62578564
+    probe_test.go:226: LR1190 rate=100 r=1 arm=2 bytes=97571 alloc=4378080 cpu_ns=193731000 ns=149045657
+    probe_test.go:226: LR1190 rate=100 r=1 arm=3 bytes=229547 alloc=2950864 cpu_ns=32395000 ns=44583963
+    probe_test.go:226: LR1190 rate=100 r=1 arm=0 bytes=229547 alloc=1684584 cpu_ns=11921000 ns=24833915
+    probe_test.go:226: LR1190 rate=100 r=2 arm=2 bytes=97571 alloc=4317808 cpu_ns=22277000 ns=22995902
+    probe_test.go:226: LR1190 rate=100 r=2 arm=3 bytes=229547 alloc=2962848 cpu_ns=9775000 ns=22788318
+    probe_test.go:226: LR1190 rate=100 r=2 arm=0 bytes=229547 alloc=2929184 cpu_ns=6913000 ns=21005851
+    probe_test.go:226: LR1190 rate=100 r=2 arm=1 bytes=229547 alloc=1962312 cpu_ns=14932000 ns=25034337
+    probe_test.go:226: LR1190 rate=100 r=3 arm=3 bytes=229547 alloc=2951312 cpu_ns=12530000 ns=23586274
+    probe_test.go:226: LR1190 rate=100 r=3 arm=0 bytes=229547 alloc=2947232 cpu_ns=25085000 ns=33561502
+    probe_test.go:226: LR1190 rate=100 r=3 arm=1 bytes=229547 alloc=3194896 cpu_ns=8573000 ns=22780022
+    probe_test.go:226: LR1190 rate=100 r=3 arm=2 bytes=97571 alloc=3125784 cpu_ns=12826000 ns=15073694
+    probe_test.go:226: LR1190 rate=400 r=0 arm=0 bytes=229547 alloc=2984848 cpu_ns=4073000 ns=6860921
+    probe_test.go:226: LR1190 rate=400 r=0 arm=1 bytes=229547 alloc=3242328 cpu_ns=5313000 ns=8317386
+    probe_test.go:226: LR1190 rate=400 r=0 arm=2 bytes=97571 alloc=4337232 cpu_ns=7865000 ns=6348258
+    probe_test.go:226: LR1190 rate=400 r=0 arm=3 bytes=229547 alloc=2998208 cpu_ns=7719000 ns=8235772
+    probe_test.go:226: LR1190 rate=400 r=1 arm=1 bytes=229547 alloc=2073024 cpu_ns=6007000 ns=6088752
+    probe_test.go:226: LR1190 rate=400 r=1 arm=2 bytes=97571 alloc=4342752 cpu_ns=10770000 ns=11711864
+    probe_test.go:226: LR1190 rate=400 r=1 arm=3 bytes=229547 alloc=2995760 cpu_ns=3724000 ns=6525521
+    probe_test.go:226: LR1190 rate=400 r=1 arm=0 bytes=229547 alloc=2999856 cpu_ns=8967000 ns=11966530
+    probe_test.go:226: LR1190 rate=400 r=2 arm=2 bytes=97571 alloc=3161784 cpu_ns=11737000 ns=10725029
+    probe_test.go:226: LR1190 rate=400 r=2 arm=3 bytes=229547 alloc=2962448 cpu_ns=5089000 ns=7088941
+    probe_test.go:226: LR1190 rate=400 r=2 arm=0 bytes=229547 alloc=1731504 cpu_ns=8341000 ns=10804220
+    probe_test.go:226: LR1190 rate=400 r=2 arm=1 bytes=229547 alloc=3227280 cpu_ns=6026000 ns=7987256
+    probe_test.go:226: LR1190 rate=400 r=3 arm=3 bytes=229547 alloc=2960720 cpu_ns=5285000 ns=7954483
+    probe_test.go:226: LR1190 rate=400 r=3 arm=0 bytes=229547 alloc=1772912 cpu_ns=4194000 ns=6529977
+    probe_test.go:226: LR1190 rate=400 r=3 arm=1 bytes=229547 alloc=3183752 cpu_ns=7433000 ns=8787449
+    probe_test.go:226: LR1190 rate=400 r=3 arm=2 bytes=97571 alloc=4377936 cpu_ns=11718000 ns=9018639
+    probe_test.go:226: LR1190 rate=1000 r=0 arm=0 bytes=229547 alloc=3024880 cpu_ns=8064000 ns=8114404
+    probe_test.go:226: LR1190 rate=1000 r=0 arm=1 bytes=229547 alloc=3291456 cpu_ns=4891000 ns=5399085
+    probe_test.go:226: LR1190 rate=1000 r=0 arm=2 bytes=97571 alloc=3186472 cpu_ns=6928000 ns=6373505
+    probe_test.go:226: LR1190 rate=1000 r=0 arm=3 bytes=229547 alloc=2991696 cpu_ns=3225000 ns=4622629
+    probe_test.go:226: LR1190 rate=1000 r=1 arm=1 bytes=229547 alloc=2038880 cpu_ns=4380000 ns=4079423
+    probe_test.go:226: LR1190 rate=1000 r=1 arm=2 bytes=97571 alloc=4375232 cpu_ns=13524000 ns=12346893
+    probe_test.go:226: LR1190 rate=1000 r=1 arm=3 bytes=229547 alloc=3000496 cpu_ns=6874000 ns=5552782
+    probe_test.go:226: LR1190 rate=1000 r=1 arm=0 bytes=229547 alloc=2980560 cpu_ns=3974000 ns=4948940
+    probe_test.go:226: LR1190 rate=1000 r=2 arm=2 bytes=97571 alloc=4377920 cpu_ns=9156000 ns=8143628
+    probe_test.go:226: LR1190 rate=1000 r=2 arm=3 bytes=229547 alloc=2994448 cpu_ns=5234000 ns=4773396
+    probe_test.go:226: LR1190 rate=1000 r=2 arm=0 bytes=229547 alloc=2945504 cpu_ns=3404000 ns=4415004
+    probe_test.go:226: LR1190 rate=1000 r=2 arm=1 bytes=229547 alloc=2025808 cpu_ns=2234000 ns=3136494
+    probe_test.go:226: LR1190 rate=1000 r=3 arm=3 bytes=229547 alloc=2982064 cpu_ns=3364000 ns=4696705
+    probe_test.go:226: LR1190 rate=1000 r=3 arm=0 bytes=229547 alloc=1810560 cpu_ns=2903000 ns=3330718
+    probe_test.go:226: LR1190 rate=1000 r=3 arm=1 bytes=229547 alloc=3295056 cpu_ns=3938000 ns=4944524
+    probe_test.go:226: LR1190 rate=1000 r=3 arm=2 bytes=97571 alloc=3167784 cpu_ns=7356000 ns=6851587
+--- PASS: TestLR1190PacedPeerTransport (2.23s)
+PASS

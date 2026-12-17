@@ -29,3 +29,9 @@ matched rounds against both known-length controls. Keep default
 uncompressed. A slow-link option merits an independent, disjoint-key
 holdout and transport-limit/retry checks; don't use this repeated case
 to set a general throughput cutoff.
+
+Pool-state caveat: the writer can be reset and reused, but
+[Go permits sync.Pool to discard entries](https://pkg.go.dev/sync#Pool)
+and this harness force-GCs before samples. There is no guarantee each
+sample uses a retained writer. Treat the result as an observed
+uncontrolled pool state, not a guaranteed-warm codec bound.
