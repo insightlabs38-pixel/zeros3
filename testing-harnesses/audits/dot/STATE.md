@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 maintenance and pack retirement
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T15:02:51+00:00; expires 2026-12-17T15:47:51+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T15:17:27+00:00; expires 2026-12-17T16:02:27+00:00.
 - Read-only source: `f6020da0439d4ae0cfb017bd66b943afba88cefd`, engine Git blob
   `9ad1f5781e42094dc7573beacee8df0a469fac7a`. Earlier immutable owner and
   qualification history: [previous checkpoint](https://github.com/insightlabs38-pixel/zeros3/blob/2d977b0932f042187b6401fe93798d56c09012e7/testing-harnesses/audits/dot/STATE.md)
@@ -14,6 +14,8 @@
   gates. Publish exclusively with connector CAS on `audit/dot`.
 
 ## Current native queue
+
+- 15:17 continuation: [MA5032 ordinary](ma5032/ORDINARY.md) actual 4,160 ext4 packs; 64 old files stayed through a pinned old reader, then all 64 unlinked with zero replacements. 4,096 deep-verified survivors, 241 exact signed reads, 24 stock crash cuts across two existing groups; focused race active, builds later. [MA5028](ma5028/README.md) gets one genuine 232,035-byte original per byte-capped epoch with clustered grouping, under normal/race; relative geometry/cap effect still confounded until [MA5034](ma5034/PLAN.md) and final provider footprint. [MA5030](ma5030/README.md) warmed CPU rerun fails the paired gate; no further same-host CPU trial. [LR1244](lr1244/README.md) rejects default joint greedy backfill, keeps a stock-preserving whole-group shadow hypothesis. MA5026 extractor invocation recovered, no test repetition. Four already-closed exact cross-build archives reclaimed 61,103,665 additional native ext4 bytes; no floor or suite change. All active work remains native/hosted and serial; no schedule added.
 
 - 15:06: [MA5000](ma5000/README.md) fully qualified: retained exact ordinary, missing race now passes all five intended groups including fail-closed provider checks, both retire-all and both Linux binaries plus exact inverse. [MA5028](ma5028/PLAN.md) native byte-budget clustered holdout is active. MA5030 one warmed CPU control, MA5032 real wide retirement, and MA5026 readiness-sort probe remain queued (MA5026 fixed a pre-generation flag error; no accepted tests replayed). Latest read-only research/next still f6020da0; only audit/dot moves.
 
