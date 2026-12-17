@@ -1,0 +1,69 @@
+=== RUN   TestMA4864SignedChunkViews
+=== RUN   TestMA4864SignedChunkViews/empty
+    zeros3_ma4864_test.go:129: MA4864 empty r=0 arm=0 refs=0 alloc=30312 cpu_ns=626000 ns=603015
+    zeros3_ma4864_test.go:129: MA4864 empty r=0 arm=1 refs=0 alloc=40528 cpu_ns=433000 ns=372277
+    zeros3_ma4864_test.go:129: MA4864 empty r=0 arm=2 refs=0 alloc=24896 cpu_ns=275000 ns=244189
+    zeros3_ma4864_test.go:129: MA4864 empty r=1 arm=1 refs=0 alloc=23936 cpu_ns=397000 ns=288250
+    zeros3_ma4864_test.go:129: MA4864 empty r=1 arm=2 refs=0 alloc=30184 cpu_ns=449000 ns=253743
+    zeros3_ma4864_test.go:129: MA4864 empty r=1 arm=0 refs=0 alloc=19440 cpu_ns=251000 ns=238264
+    zeros3_ma4864_test.go:129: MA4864 empty r=2 arm=2 refs=0 alloc=30184 cpu_ns=287000 ns=254114
+    zeros3_ma4864_test.go:129: MA4864 empty r=2 arm=0 refs=0 alloc=19248 cpu_ns=299000 ns=254574
+    zeros3_ma4864_test.go:129: MA4864 empty r=2 arm=1 refs=0 alloc=24752 cpu_ns=273000 ns=246577
+=== RUN   TestMA4864SignedChunkViews/small
+    zeros3_ma4864_test.go:129: MA4864 small r=0 arm=0 refs=1 alloc=25968 cpu_ns=266000 ns=233748
+    zeros3_ma4864_test.go:129: MA4864 small r=0 arm=1 refs=1 alloc=21704 cpu_ns=293000 ns=263523
+    zeros3_ma4864_test.go:129: MA4864 small r=0 arm=2 refs=1 alloc=19328 cpu_ns=234000 ns=213413
+    zeros3_ma4864_test.go:129: MA4864 small r=1 arm=1 refs=1 alloc=19432 cpu_ns=280000 ns=250778
+    zeros3_ma4864_test.go:129: MA4864 small r=1 arm=2 refs=1 alloc=26184 cpu_ns=294000 ns=261074
+    zeros3_ma4864_test.go:129: MA4864 small r=1 arm=0 refs=1 alloc=30520 cpu_ns=304000 ns=273984
+    zeros3_ma4864_test.go:129: MA4864 small r=2 arm=2 refs=1 alloc=24480 cpu_ns=261000 ns=238395
+    zeros3_ma4864_test.go:129: MA4864 small r=2 arm=0 refs=1 alloc=29928 cpu_ns=284000 ns=254624
+    zeros3_ma4864_test.go:129: MA4864 small r=2 arm=1 refs=1 alloc=26224 cpu_ns=293000 ns=266022
+=== RUN   TestMA4864SignedChunkViews/live
+    zeros3_ma4864_test.go:129: MA4864 live r=0 arm=0 refs=3073 alloc=3554872 cpu_ns=5294000 ns=3545713
+    zeros3_ma4864_test.go:129: MA4864 live r=0 arm=1 refs=3073 alloc=3472232 cpu_ns=2939000 ns=2291585
+    zeros3_ma4864_test.go:129: MA4864 live r=0 arm=2 refs=3073 alloc=3572632 cpu_ns=4975000 ns=3250372
+    zeros3_ma4864_test.go:129: MA4864 live r=1 arm=1 refs=3073 alloc=1666272 cpu_ns=1636000 ns=1391501
+    zeros3_ma4864_test.go:129: MA4864 live r=1 arm=2 refs=3073 alloc=1708656 cpu_ns=1786000 ns=1497535
+    zeros3_ma4864_test.go:129: MA4864 live r=1 arm=0 refs=3073 alloc=3554128 cpu_ns=6025000 ns=4052985
+    zeros3_ma4864_test.go:129: MA4864 live r=2 arm=2 refs=3073 alloc=3558872 cpu_ns=3458000 ns=2594843
+    zeros3_ma4864_test.go:129: MA4864 live r=2 arm=0 refs=3073 alloc=3536088 cpu_ns=3245000 ns=2373067
+    zeros3_ma4864_test.go:129: MA4864 live r=2 arm=1 refs=3073 alloc=1627008 cpu_ns=2601000 ns=1849212
+=== RUN   TestMA4864SignedChunkViews/retained
+    zeros3_ma4864_test.go:129: MA4864 retained r=0 arm=0 refs=3073 alloc=3482640 cpu_ns=6119000 ns=5047095
+    zeros3_ma4864_test.go:129: MA4864 retained r=0 arm=1 refs=3073 alloc=1597776 cpu_ns=1773000 ns=1516885
+    zeros3_ma4864_test.go:129: MA4864 retained r=0 arm=2 refs=3073 alloc=1636552 cpu_ns=1593000 ns=1371796
+    zeros3_ma4864_test.go:129: MA4864 retained r=1 arm=1 refs=3073 alloc=1570808 cpu_ns=1575000 ns=1576059
+    zeros3_ma4864_test.go:129: MA4864 retained r=1 arm=2 refs=3073 alloc=3482544 cpu_ns=3031000 ns=2190402
+    zeros3_ma4864_test.go:129: MA4864 retained r=1 arm=0 refs=3073 alloc=3486112 cpu_ns=2894000 ns=2081333
+    zeros3_ma4864_test.go:129: MA4864 retained r=2 arm=2 refs=3073 alloc=3459240 cpu_ns=4232000 ns=3190933
+    zeros3_ma4864_test.go:129: MA4864 retained r=2 arm=0 refs=3073 alloc=3482544 cpu_ns=4604000 ns=3239967
+    zeros3_ma4864_test.go:129: MA4864 retained r=2 arm=1 refs=3073 alloc=1555384 cpu_ns=2562000 ns=2236011
+=== RUN   TestMA4864SignedChunkViews/snapshot
+    zeros3_ma4864_test.go:129: MA4864 snapshot r=0 arm=0 refs=3073 alloc=3495584 cpu_ns=3319000 ns=2526159
+    zeros3_ma4864_test.go:129: MA4864 snapshot r=0 arm=1 refs=3073 alloc=3404376 cpu_ns=2982000 ns=2067091
+    zeros3_ma4864_test.go:129: MA4864 snapshot r=0 arm=2 refs=3073 alloc=1661632 cpu_ns=1974000 ns=1749151
+    zeros3_ma4864_test.go:129: MA4864 snapshot r=1 arm=1 refs=3073 alloc=1557792 cpu_ns=1604000 ns=1365622
+    zeros3_ma4864_test.go:129: MA4864 snapshot r=1 arm=2 refs=3073 alloc=1640352 cpu_ns=1622000 ns=1401887
+    zeros3_ma4864_test.go:129: MA4864 snapshot r=1 arm=0 refs=3073 alloc=3491008 cpu_ns=2543000 ns=1845346
+    zeros3_ma4864_test.go:129: MA4864 snapshot r=2 arm=2 refs=3073 alloc=3468880 cpu_ns=2987000 ns=2158464
+    zeros3_ma4864_test.go:129: MA4864 snapshot r=2 arm=0 refs=3073 alloc=1663400 cpu_ns=1770000 ns=1593651
+    zeros3_ma4864_test.go:129: MA4864 snapshot r=2 arm=1 refs=3073 alloc=3409168 cpu_ns=3019000 ns=2378827
+=== RUN   TestMA4864SignedChunkViews/session
+    zeros3_ma4864_test.go:129: MA4864 session r=0 arm=0 refs=3073 alloc=3482688 cpu_ns=5862000 ns=4097982
+    zeros3_ma4864_test.go:129: MA4864 session r=0 arm=1 refs=3073 alloc=1598160 cpu_ns=1728000 ns=1511262
+    zeros3_ma4864_test.go:129: MA4864 session r=0 arm=2 refs=3073 alloc=3459136 cpu_ns=2686000 ns=2089084
+    zeros3_ma4864_test.go:129: MA4864 session r=1 arm=1 refs=3073 alloc=3378288 cpu_ns=4067000 ns=2908667
+    zeros3_ma4864_test.go:129: MA4864 session r=1 arm=2 refs=3073 alloc=1677016 cpu_ns=1624000 ns=1417636
+    zeros3_ma4864_test.go:129: MA4864 session r=1 arm=0 refs=3073 alloc=1657944 cpu_ns=1971000 ns=1653577
+    zeros3_ma4864_test.go:129: MA4864 session r=2 arm=2 refs=3073 alloc=3463728 cpu_ns=2490000 ns=1810273
+    zeros3_ma4864_test.go:129: MA4864 session r=2 arm=0 refs=3073 alloc=3482160 cpu_ns=3099000 ns=2074793
+    zeros3_ma4864_test.go:129: MA4864 session r=2 arm=1 refs=3073 alloc=3377840 cpu_ns=3105000 ns=2227823
+--- PASS: TestMA4864SignedChunkViews (0.60s)
+    --- PASS: TestMA4864SignedChunkViews/empty (0.01s)
+    --- PASS: TestMA4864SignedChunkViews/small (0.01s)
+    --- PASS: TestMA4864SignedChunkViews/live (0.03s)
+    --- PASS: TestMA4864SignedChunkViews/retained (0.03s)
+    --- PASS: TestMA4864SignedChunkViews/snapshot (0.03s)
+    --- PASS: TestMA4864SignedChunkViews/session (0.03s)
+PASS
