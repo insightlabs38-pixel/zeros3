@@ -1,0 +1,73 @@
+=== RUN   TestDF121ForkDifferential
+=== RUN   TestDF121ForkDifferential/whole
+    zeros3_df121_test.go:183: discovered=311 replicated=307 failed=4 stats={LogicalBytes:7342948 TotalChunks:412 ChunksReused:412 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:7342948 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0} failures=["diff.bin->diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "meta.bin->meta.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown-diff.bin->unknown-diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown.bin->unknown.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state"]
+         rerun    discovered=311 replicated=307 failed=4 stats={LogicalBytes:7342948 TotalChunks:412 ChunksReused:412 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:7342948 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0} failures=["diff.bin->diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "meta.bin->meta.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown-diff.bin->unknown-diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown.bin->unknown.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state"]
+=== RUN   TestDF121ForkDifferential/if-unchanged
+    zeros3_df121_test.go:183: discovered=311 replicated=307 failed=4 stats={LogicalBytes:7342948 TotalChunks:412 ChunksReused:412 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:7342948 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:1} failures=["diff.bin->diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "meta.bin->meta.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown-diff.bin->unknown-diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown.bin->unknown.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state"]
+         rerun    discovered=311 replicated=307 failed=4 stats={LogicalBytes:7342948 TotalChunks:412 ChunksReused:412 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:7342948 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:307} failures=["diff.bin->diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "meta.bin->meta.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown-diff.bin->unknown-diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown.bin->unknown.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state"]
+=== RUN   TestDF121ForkDifferential/prefixed
+    zeros3_df121_test.go:183: discovered=300 replicated=300 failed=0 stats={LogicalBytes:2890 TotalChunks:300 ChunksReused:300 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:2890 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0} failures=[]
+         rerun    discovered=300 replicated=300 failed=0 stats={LogicalBytes:2890 TotalChunks:300 ChunksReused:300 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:2890 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0} failures=[]
+--- PASS: TestDF121ForkDifferential (3.30s)
+    --- PASS: TestDF121ForkDifferential/whole (1.13s)
+    --- PASS: TestDF121ForkDifferential/if-unchanged (1.34s)
+    --- PASS: TestDF121ForkDifferential/prefixed (0.83s)
+=== RUN   TestDF121ConcurrentWriters
+=== RUN   TestDF121ConcurrentWriters/absent_then_created
+=== RUN   TestDF121ConcurrentWriters/equivalent_then_overwritten
+=== RUN   TestDF121ConcurrentWriters/unknown_then_equivalent
+=== RUN   TestDF121ConcurrentWriters/unknown_then_different
+--- PASS: TestDF121ConcurrentWriters (0.01s)
+    --- PASS: TestDF121ConcurrentWriters/absent_then_created (0.00s)
+    --- PASS: TestDF121ConcurrentWriters/equivalent_then_overwritten (0.00s)
+    --- PASS: TestDF121ConcurrentWriters/unknown_then_equivalent (0.00s)
+    --- PASS: TestDF121ConcurrentWriters/unknown_then_different (0.00s)
+=== RUN   TestDF121LostReplies
+=== RUN   TestDF121LostReplies/replayed
+=== RUN   TestDF121LostReplies/restarted
+=== RUN   TestDF121LostReplies/never_sent
+=== RUN   TestDF121LostReplies/slow_down
+=== RUN   TestDF121LostReplies/old_peer
+--- PASS: TestDF121LostReplies (0.26s)
+    --- PASS: TestDF121LostReplies/replayed (0.06s)
+    --- PASS: TestDF121LostReplies/restarted (0.05s)
+    --- PASS: TestDF121LostReplies/never_sent (0.06s)
+    --- PASS: TestDF121LostReplies/slow_down (0.06s)
+    --- PASS: TestDF121LostReplies/old_peer (0.04s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 HeldPacks:0 HeldBytes:0 heldDue:{wall:0 ext:0 loc:<nil>} Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.5727111784174324 LinkMBps:908.6617388224652 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0 Hedges:0 HedgeWins:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.82s)
+=== RUN   TestFB03_PackFDCacheUnit
+--- PASS: TestFB03_PackFDCacheUnit (0.00s)
+=== RUN   TestFB03_PackFDCacheConcurrent
+--- PASS: TestFB03_PackFDCacheConcurrent (0.03s)
+=== RUN   TestFB03_PackFDCacheRetirement
+--- PASS: TestFB03_PackFDCacheRetirement (0.04s)
+=== RUN   TestFB03_PackFDCacheSealAndMove
+--- PASS: TestFB03_PackFDCacheSealAndMove (0.01s)
+=== RUN   TestMA4750QuietOvercommit
+=== RUN   TestMA4750QuietOvercommit/limit0/trimtrue
+    zeros3_ma4750_test.go:96: MA4750 limit=0 trim=true order=forward busy_cached=0 quiet_cached=0 quiet_live=0 next_hot_opens=4
+    zeros3_ma4750_test.go:96: MA4750 limit=0 trim=true order=backward busy_cached=0 quiet_cached=0 quiet_live=0 next_hot_opens=4
+    zeros3_ma4750_test.go:96: MA4750 limit=0 trim=true order=parallel busy_cached=0 quiet_cached=0 quiet_live=0 next_hot_opens=4
+=== RUN   TestMA4750QuietOvercommit/limit1/trimtrue
+    zeros3_ma4750_test.go:96: MA4750 limit=1 trim=true order=forward busy_cached=80 quiet_cached=1 quiet_live=1 next_hot_opens=4
+    zeros3_ma4750_test.go:96: MA4750 limit=1 trim=true order=backward busy_cached=80 quiet_cached=1 quiet_live=1 next_hot_opens=3
+    zeros3_ma4750_test.go:96: MA4750 limit=1 trim=true order=parallel busy_cached=80 quiet_cached=1 quiet_live=1 next_hot_opens=4
+=== RUN   TestMA4750QuietOvercommit/limit4/trimtrue
+    zeros3_ma4750_test.go:96: MA4750 limit=4 trim=true order=forward busy_cached=80 quiet_cached=4 quiet_live=4 next_hot_opens=4
+    zeros3_ma4750_test.go:96: MA4750 limit=4 trim=true order=backward busy_cached=80 quiet_cached=4 quiet_live=4 next_hot_opens=0
+    zeros3_ma4750_test.go:96: MA4750 limit=4 trim=true order=parallel busy_cached=80 quiet_cached=4 quiet_live=4 next_hot_opens=4
+=== RUN   TestMA4750QuietOvercommit/limit16/trimtrue
+    zeros3_ma4750_test.go:96: MA4750 limit=16 trim=true order=forward busy_cached=80 quiet_cached=16 quiet_live=16 next_hot_opens=4
+    zeros3_ma4750_test.go:96: MA4750 limit=16 trim=true order=backward busy_cached=80 quiet_cached=16 quiet_live=16 next_hot_opens=0
+    zeros3_ma4750_test.go:96: MA4750 limit=16 trim=true order=parallel busy_cached=80 quiet_cached=16 quiet_live=16 next_hot_opens=4
+--- PASS: TestMA4750QuietOvercommit (0.01s)
+    --- PASS: TestMA4750QuietOvercommit/limit0/trimtrue (0.01s)
+    --- PASS: TestMA4750QuietOvercommit/limit1/trimtrue (0.00s)
+    --- PASS: TestMA4750QuietOvercommit/limit4/trimtrue (0.00s)
+    --- PASS: TestMA4750QuietOvercommit/limit16/trimtrue (0.00s)
+=== RUN   TestMA4750ReferenceAndEviction
+--- PASS: TestMA4750ReferenceAndEviction (0.00s)
+PASS
+ok  	zeros3	4.502s
