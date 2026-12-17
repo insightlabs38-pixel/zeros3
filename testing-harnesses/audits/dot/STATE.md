@@ -24,9 +24,9 @@
 
 ## Current native queue
 
-- [MA4646](ma4646/PLAN.md) real ext4 pack allocation boundary is the
-  active native stage. MA4628 is the completed actual-ext4 backup
-  holdout; the earlier MA4604 tmpfs fixture is not ext4 evidence.
+- [MA4648](ma4648/PLAN.md) balanced actual-ext4 accounting check is
+  active. MA4628 is the completed paired backup holdout; the earlier
+  MA4604 tmpfs fixture is not ext4 evidence.
 - [MA4658](ma4658/PLAN.md) prices ordered membership for interrupted
   restore cleanup, keeping exact path ownership and skip decisions.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
@@ -40,10 +40,14 @@
   its copied mount precheck prevented any test from running.
 - [MA4648](ma4648/PLAN.md) repeats the actual-ext4 accounting holdout
   across balanced runs, keeping process counters and allocated blocks separate.
-- [MA4646](ma4646/PLAN.md) checks real ext4 packing width/byte ceilings from
-  [LR1140](lr1140/README.md) on uniform and mixed rows.
+- [MA4660](ma4660/PLAN.md) tests format-aware byte ceilings independently
+  after the exact fixed-width geometry in MA4646.
 
 ## Verified follow-ups and retained controls
+
+- [MA4646](ma4646/README.md): exact 10→11-row ext4 block cliff for uniform
+  tiny records, reversed on mixed rows. Conservative v1-size caps underfilled
+  native v2; new format-aware control queued.
 
 - [MA4644](ma4644/README.md) sealed the capacity/roster/insert portfolio
   under one stamp with 13 normal and race groups and both Linux builds.

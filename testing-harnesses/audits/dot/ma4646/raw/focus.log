@@ -1,0 +1,28 @@
+=== RUN   TestMA4646Ext4PackAlignment
+=== RUN   TestMA4646Ext4PackAlignment/tiny
+    check_test.go:142: MA4646 shape=tiny width=8 budget=0 files=128 records=1024 logical=398336 blocks=524288 oversized_single=0
+    check_test.go:142: MA4646 shape=tiny width=10 budget=0 files=103 records=1024 logical=396336 blocks=421888 oversized_single=0
+    check_test.go:142: MA4646 shape=tiny width=11 budget=0 files=94 records=1024 logical=395616 blocks=765952 oversized_single=0
+    check_test.go:142: MA4646 shape=tiny width=16 budget=0 files=64 records=1024 logical=393216 blocks=524288 oversized_single=0
+    check_test.go:142: MA4646 shape=tiny width=21 budget=0 files=49 records=1024 logical=392016 blocks=401408 oversized_single=0
+    check_test.go:142: MA4646 shape=tiny width=32 budget=0 files=32 records=1024 logical=390656 blocks=393216 oversized_single=0
+    check_test.go:142: MA4646 shape=tiny width=64 budget=0 files=16 records=1024 logical=389376 blocks=393216 oversized_single=0
+    check_test.go:142: MA4646 shape=tiny width=1024 budget=0 files=1 records=1024 logical=388176 blocks=389120 oversized_single=0
+    check_test.go:142: MA4646 shape=tiny width=0 budget=4096 files=114 records=1024 logical=397216 blocks=466944 oversized_single=0
+    check_test.go:142: MA4646 shape=tiny width=0 budget=16384 files=26 records=1024 logical=390176 blocks=421888 oversized_single=0
+=== RUN   TestMA4646Ext4PackAlignment/mixed
+    check_test.go:142: MA4646 shape=mixed width=8 budget=0 files=128 records=1024 logical=1313661 blocks=1363968 oversized_single=0
+    check_test.go:142: MA4646 shape=mixed width=10 budget=0 files=103 records=1024 logical=1311661 blocks=1679360 oversized_single=0
+    check_test.go:142: MA4646 shape=mixed width=11 budget=0 files=94 records=1024 logical=1310941 blocks=1605632 oversized_single=0
+    check_test.go:142: MA4646 shape=mixed width=16 budget=0 files=64 records=1024 logical=1308541 blocks=1363968 oversized_single=0
+    check_test.go:142: MA4646 shape=mixed width=21 budget=0 files=49 records=1024 logical=1307341 blocks=1437696 oversized_single=0
+    check_test.go:142: MA4646 shape=mixed width=32 budget=0 files=32 records=1024 logical=1305981 blocks=1363968 oversized_single=0
+    check_test.go:142: MA4646 shape=mixed width=64 budget=0 files=16 records=1024 logical=1304701 blocks=1363968 oversized_single=0
+    check_test.go:142: MA4646 shape=mixed width=1024 budget=0 files=1 records=1024 logical=1303501 blocks=1306624 oversized_single=0
+    check_test.go:142: MA4646 shape=mixed width=0 budget=4096 files=411 records=1024 logical=1336301 blocks=2523136 oversized_single=205
+    check_test.go:142: MA4646 shape=mixed width=0 budget=16384 files=103 records=1024 logical=1311661 blocks=1679360 oversized_single=0
+--- PASS: TestMA4646Ext4PackAlignment (1.47s)
+    --- PASS: TestMA4646Ext4PackAlignment/tiny (0.48s)
+    --- PASS: TestMA4646Ext4PackAlignment/mixed (0.99s)
+PASS
+ok  	command-line-arguments	1.480s
