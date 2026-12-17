@@ -38,7 +38,7 @@ grep -qx ext4 "$out/raw/storage-fstype.txt"
    (cd "$root"; . ./run-tools/native-build-room.sh; native_build_room 730)
   fi
   args=();if [[ "$p" == race ]];then args+=(-race '-ldflags=-s -w');fi
-  exe="$(select_test_output "$out/tmp/owner-$p.test" "$out/raw/$p-binary.log" "$p-binary")"
+  exe="$(AUDIT_PREARM_TEST_SCRATCH=1 select_test_output "$out/tmp/owner-$p.test" "$out/raw/$p-binary.log" "$p-binary")"
   export AUDIT_INPUT_KEY="$original"
   run_executable_phase "$p-binary" "$out/raw/$p-binary.log" "$exe" env GOGC=30 GOMEMLIMIT=1800MiB go test "${args[@]}" -c -o "$exe" .
   if (( $(df -m "$out/stores"|awk 'NR==2{print $4}') < 390 )); then
