@@ -12,7 +12,12 @@ python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2000000000 --age-hours 
 # A clean full-package compile can exceed 500 MiB of disk churn.
 # Do this only while the serial native locks are held.
 if (( $(df -m . | awk 'NR==2{print $4}') < 600 )); then
- python3 run-tools/cache-reclaim.py "$d/cache" --min-free 900000000 --age-hours 0 >&2
+ opts=()
+ if [[ ! -e ma4848/raw/focus-binary.log.focus-binary.sha256 ]] &&
+    ! compgen -G 'ma4848/raw/focus-binary.log.focus-binary.attempt.*' >/dev/null; then
+     opts=(--large-first)
+ fi
+ python3 run-tools/cache-reclaim.py "$d/cache" --min-free 900000000 --age-hours 0 "${opts[@]}" >&2
 fi
 . ./run-tools/native-build-room.sh
 native_build_room 760
