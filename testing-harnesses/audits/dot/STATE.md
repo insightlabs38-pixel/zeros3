@@ -46,8 +46,9 @@
   found no reliable fresh improvement from keeping verified binary refs.
   [MA4714](ma4714/README.md) found that packed reads drive fresh-fork
   allocations; [MA4718](ma4718/README.md) cut signed fresh allocation about 88%;
-  [MA4722](ma4722/README.md) separated pack opens from the allocation gain and [MA4724](ma4724/PLAN.md)
-  gates the independent clean patch. [MA4726](ma4726/PLAN.md) measures
+  [MA4722](ma4722/README.md) separated pack opens from the allocation gain and [MA4724](ma4724/README.md)
+  qualified the clean patch normally, under race/retire-all, and both Linux builds.
+  [MA4728](ma4728/PLAN.md) tests a real remote-backed signed fork. [MA4726](ma4726/PLAN.md) measures
   exactly adjacent local records before considering larger reads.
   [Curated portfolio](DF121-122-AUDIT-PORTFOLIO.md) tracks evidence and holdouts.
 

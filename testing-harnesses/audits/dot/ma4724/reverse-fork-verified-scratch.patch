@@ -1,0 +1,163 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    56963    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    59980    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    60949    Delta sync client, credentials, and parallel transfer
+-//    65215    Bulk logical-chunk transport (v2)
+-//    66129    Recursive directory sync
+-//    67059    Remote replication (`zeros3 replicate`)
+-//    68429    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69404    Namespace (prefix/bucket) replication
+-//    72219    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72427    Snapshots and restore
+-//    74703    Structural diff and inspect (introspection)
+-//    77354    Portable snapshot bundles (`zeros3 bundle`)
+-//    79176    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80056    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    99625    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112016    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   119916    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121002    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122358    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   123590    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125042    Verified decoded-window cache (B9)
+-//   127328    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   128684    Windowed and estimated similarity deltas (extracted dcore)
+-//   130943    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139070    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145342    CLI dispatch, HTTP server/startup, and main
++//    65209    Bulk logical-chunk transport (v2)
++//    66123    Recursive directory sync
++//    67053    Remote replication (`zeros3 replicate`)
++//    68423    Peer-assisted corruption repair (`zeros3 repair`)
++//    69398    Namespace (prefix/bucket) replication
++//    72213    Copy-on-write namespace fork (`zeros3 fork`)
++//    72421    Snapshots and restore
++//    74697    Structural diff and inspect (introspection)
++//    77348    Portable snapshot bundles (`zeros3 bundle`)
++//    79170    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80050    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    99619    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112010    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   119910    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   120996    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122352    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   123584    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125036    Verified decoded-window cache (B9)
++//   127322    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   128678    Windowed and estimated similarity deltas (extracted dcore)
++//   130937    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139064    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145336    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -63452,55 +63452,49 @@
+ // commitSyncRequest does for the per-entry commit, entries in parallel. An entry that fails is settled.
+ func (srv *Server) nsVerify(entries []*nsEntry, out []nsBatchOutcome) {
+ 	s := srv.store
+-	// Each worker consumes verified packed data before its next read.
+-	// The serving FD mode keeps exactly the previous checks; a virtual
+-	// result still owns a separate buffer for its CAS publication.
+-	parallelForState(len(entries), min(8, maintWorkers()), 1,
+-		func() *packHandles { return &packHandles{fds: &s.fds, scratch: true} },
+-		func(h *packHandles) { h.close() },
+-		func(h *packHandles, k int) {
+-			e := entries[k]
+-			refs := make([]chunkRef, len(e.src.Chunks))
+-			objHash := sha256.New()
+-			etagHash := md5.New() //nolint:gosec // S3-compatible single-part ETag, as commitSyncRequest
+-			var total int64
+-			for i, c := range e.src.Chunks {
+-				fail := func(status int, code, msg string) {
+-					out[e.i] = nsbCapture("commit", func(w http.ResponseWriter) { writeSyncError(w, status, code, msg) })
+-				}
+-				sum, norm, err := normalizedSyncDigest(c.SHA256, c.Length)
+-				if err != nil {
+-					fail(http.StatusBadRequest, "InvalidArgument", err.Error())
+-					return
+-				}
+-				s.mpin(sum)
+-				data, virtual, err := s.casReadOrVirtualH(sum, h)
+-				if err == nil && virtual {
+-					_, err = s.casWriteSum(sum, data)
+-				}
+-				if err != nil {
+-					fail(http.StatusConflict, "MissingChunk", fmt.Sprintf("chunk %s is not available or corrupt: %v", norm, err))
+-					return
+-				}
+-				if int64(len(data)) != c.Length {
+-					fail(http.StatusConflict, "ChunkLengthMismatch", fmt.Sprintf("chunk %s: declared length %d does not match stored length %d", norm, c.Length, len(data)))
+-					return
+-				}
+-				objHash.Write(data)
+-				etagHash.Write(data)
+-				total += c.Length
+-				refs[i] = chunkRef{SHA256: norm, Length: c.Length}
+-			}
+-			var objSHA [32]byte
+-			copy(objSHA[:], objHash.Sum(nil))
+-			metadata := make(map[string]string, len(e.src.Metadata))
+-			for _, kv := range e.src.Metadata {
+-				metadata[kv.Key] = kv.Value
+-			}
+-			e.man = buildManifestV1FromRefs(refs, total, objSHA, hex.EncodeToString(etagHash.Sum(nil)),
+-				cmp.Or(e.contentType, "application/octet-stream"), metadata)
+-			e.verified = true
+-		})
++	parallelFor(len(entries), min(8, maintWorkers()), 1, func(k int) {
++		e := entries[k]
++		refs := make([]chunkRef, len(e.src.Chunks))
++		objHash := sha256.New()
++		etagHash := md5.New() //nolint:gosec // S3-compatible single-part ETag, as commitSyncRequest
++		var total int64
++		for i, c := range e.src.Chunks {
++			fail := func(status int, code, msg string) {
++				out[e.i] = nsbCapture("commit", func(w http.ResponseWriter) { writeSyncError(w, status, code, msg) })
++			}
++			sum, norm, err := normalizedSyncDigest(c.SHA256, c.Length)
++			if err != nil {
++				fail(http.StatusBadRequest, "InvalidArgument", err.Error())
++				return
++			}
++			s.mpin(sum)
++			data, virtual, err := s.casReadOrVirtual(sum)
++			if err == nil && virtual {
++				_, err = s.casWriteSum(sum, data)
++			}
++			if err != nil {
++				fail(http.StatusConflict, "MissingChunk", fmt.Sprintf("chunk %s is not available or corrupt: %v", norm, err))
++				return
++			}
++			if int64(len(data)) != c.Length {
++				fail(http.StatusConflict, "ChunkLengthMismatch", fmt.Sprintf("chunk %s: declared length %d does not match stored length %d", norm, c.Length, len(data)))
++				return
++			}
++			objHash.Write(data)
++			etagHash.Write(data)
++			total += c.Length
++			refs[i] = chunkRef{SHA256: norm, Length: c.Length}
++		}
++		var objSHA [32]byte
++		copy(objSHA[:], objHash.Sum(nil))
++		metadata := make(map[string]string, len(e.src.Metadata))
++		for _, kv := range e.src.Metadata {
++			metadata[kv.Key] = kv.Value
++		}
++		e.man = buildManifestV1FromRefs(refs, total, objSHA, hex.EncodeToString(etagHash.Sum(nil)),
++			cmp.Or(e.contentType, "application/octet-stream"), metadata)
++		e.verified = true
++	})
+ }
+ 
+ // nsCheck is an entry's precondition at the commit point, as publishSyncManifest's intent checks it.
+@@ -118200,7 +118194,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8e6fa89205bcb10c74bb5ea3744c027f3e5da5713244d88d12bbe06bba8b068a"
++const rgProducerSource = "30708faaee9110a4285c27de42479b17151c8f0a4b3fc3c0e7a7154ac79d56c6"
+ 
+ // END rgProducerSource
+ 

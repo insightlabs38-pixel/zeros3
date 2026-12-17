@@ -1,0 +1,20 @@
+=== RUN   TestDF121LostReplies
+=== RUN   TestDF121LostReplies/replayed
+=== RUN   TestDF121LostReplies/restarted
+=== RUN   TestDF121LostReplies/never_sent
+=== RUN   TestDF121LostReplies/slow_down
+=== RUN   TestDF121LostReplies/old_peer
+--- PASS: TestDF121LostReplies (0.24s)
+    --- PASS: TestDF121LostReplies/replayed (0.06s)
+    --- PASS: TestDF121LostReplies/restarted (0.06s)
+    --- PASS: TestDF121LostReplies/never_sent (0.05s)
+    --- PASS: TestDF121LostReplies/slow_down (0.06s)
+    --- PASS: TestDF121LostReplies/old_peer (0.01s)
+=== RUN   TestDF121RestoreSnapshotReads
+=== RUN   TestDF121RestoreSnapshotReads/sessions=true
+=== RUN   TestDF121RestoreSnapshotReads/sessions=false
+--- PASS: TestDF121RestoreSnapshotReads (0.10s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=true (0.05s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=false (0.05s)
+PASS
+ok  	zeros3	0.349s

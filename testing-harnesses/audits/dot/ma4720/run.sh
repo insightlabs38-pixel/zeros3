@@ -22,9 +22,10 @@ for f in "$pin"/*; do
 done
 test "$(git hash-object "$temp/src/zeros3.go")" = 3b2c46962e26fab7be202164469df936a8bc9c11
 cp "$out/check.go" "$temp/src/zeros3_ma4720_test.go"
+cp "$root/run-tools/isolated-store-helpers.go" "$temp/src/zeros3_isolated_store_test.go"
 gofmt -w "$temp"/src/zeros3_ma4720*go
 cd "$temp/src"
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3*.go go.mod | sha256sum);$(sha256sum "$root/owner-df121122/manifest.json")"
-run_phase owner-focus "$out/raw/owner-focus.log" go test -count=1 -v -run '^Test(MA4720)' zeros3.go zeros3_ma4720_test.go
-run_phase owner-race "$out/raw/owner-race.log" go test -race -count=1 -v -run '^Test(MA4720)' zeros3.go zeros3_ma4720_test.go
+run_phase owner-focus "$out/raw/owner-focus.log" go test -count=1 -v -run '^Test(MA4720)' zeros3.go zeros3_ma4720_test.go zeros3_isolated_store_test.go
+run_phase owner-race "$out/raw/owner-race.log" go test -race -count=1 -v -run '^Test(MA4720)' zeros3.go zeros3_ma4720_test.go zeros3_isolated_store_test.go
 printf '0\n' >"$out/run.exit"

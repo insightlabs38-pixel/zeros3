@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/..";root="$PWD";d="$(dirname "$root")"
+exec 8>resume-df103-current.lock;flock -w 7200 8
+exec 9>native-stage-0329.lock;flock -w 7200 9
+pin="$root/owner-df121122/upstream"
+test "$(git hash-object "$pin/zeros3.go")" = 3b2c46962e26fab7be202164469df936a8bc9c11
+python3 run-tools/inspect-checked-phases.py --owner owner-df121122 --require-run-pin --require stamp,owner-focus,owner-race,authority-focus,linux-amd64,linux-arm64 ma4724 >/dev/null
+python3 run-tools/cache-reclaim.py "$d/cache" --min-free 1200000000 --age-hours .20 >&2
+out="$root/ma4728";mkdir -p "$out/raw" "$out/fixtures"
+findmnt -no FSTYPE -T "$out/fixtures" >"$out/raw/storage-fstype.txt"
+grep -qx ext4 "$out/raw/storage-fstype.txt"
+. ./run-tools/run_phase.sh
+export GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOFLAGS="-p=1 -buildvcs=false"
+tmp="$(mktemp -d /tmp/zs-ma4728.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
+mkdir -p "$tmp/src" "$tmp/gotmp";export TMPDIR="$out/fixtures" GOTMPDIR="$tmp/gotmp"
+for f in "$pin"/*;do
+ case "${f##*/}" in zeros3.go) ;; *) ln -s -- "$f" "$tmp/src/${f##*/}";; esac
+done
+patch --batch -o "$tmp/src/zeros3.go" "$pin/zeros3.go" "$root/ma4724/candidate-fork-verified-scratch.patch"
+test "$(git hash-object "$tmp/src/zeros3.go")" = "$(cat "$root/ma4724/raw/engine.blob")"
+cp "$out/check.go" "$tmp/src/zeros3_ma4728_test.go"
+cd "$tmp/src"
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go zeros3_ma4728_test.go "$root/owner-df121122/manifest.json");$(cat "$out/raw/storage-fstype.txt")"
+run_phase owner-focus "$out/raw/owner-focus.log" go test -count=1 -v -run '^TestMA4728SignedScratchFromRemote$' .
+run_phase owner-race "$out/raw/owner-race.log" go test -race -count=1 -v -run '^TestMA4728SignedScratchFromRemote$' .
+printf '0\n' >"$out/run.exit"
