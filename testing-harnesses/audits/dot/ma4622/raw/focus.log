@@ -1,0 +1,28 @@
+=== RUN   TestMA4622RootWireBounds
+    check_test.go:64: MA4622 store_id=1 entries=0 exact=false wire=167 alloc_per=480 ns_per=587
+    check_test.go:64: MA4622 store_id=1 entries=0 exact=true wire=167 alloc_per=176 ns_per=609
+    check_test.go:64: MA4622 store_id=1 entries=16 exact=false wire=1335 alloc_per=3456 ns_per=6884
+    check_test.go:64: MA4622 store_id=1 entries=16 exact=true wire=1335 alloc_per=1408 ns_per=1393
+    check_test.go:64: MA4622 store_id=1 entries=8192 exact=false wire=598183 alloc_per=1359872 ns_per=818322
+    check_test.go:64: MA4622 store_id=1 entries=8192 exact=true wire=598183 alloc_per=606208 ns_per=585143
+    check_test.go:64: MA4622 store_id=1 entries=65536 exact=false wire=4784295 alloc_per=10780678 ns_per=9760994
+    check_test.go:64: MA4622 store_id=1 entries=65536 exact=true wire=4784295 alloc_per=4792320 ns_per=4681832
+    check_test.go:64: MA4622 store_id=32 entries=0 exact=false wire=198 alloc_per=480 ns_per=578
+    check_test.go:64: MA4622 store_id=32 entries=0 exact=true wire=198 alloc_per=208 ns_per=564
+    check_test.go:64: MA4622 store_id=32 entries=16 exact=false wire=1366 alloc_per=3456 ns_per=3991
+    check_test.go:64: MA4622 store_id=32 entries=16 exact=true wire=1366 alloc_per=1408 ns_per=1607
+    check_test.go:64: MA4622 store_id=32 entries=8192 exact=false wire=598214 alloc_per=1359872 ns_per=1047582
+    check_test.go:64: MA4622 store_id=32 entries=8192 exact=true wire=598214 alloc_per=606222 ns_per=652130
+    check_test.go:64: MA4622 store_id=32 entries=65536 exact=false wire=4784326 alloc_per=10780672 ns_per=11562617
+    check_test.go:64: MA4622 store_id=32 entries=65536 exact=true wire=4784326 alloc_per=4792320 ns_per=46603019
+    check_test.go:64: MA4622 store_id=256 entries=0 exact=false wire=422 alloc_per=1152 ns_per=1283
+    check_test.go:64: MA4622 store_id=256 entries=0 exact=true wire=422 alloc_per=448 ns_per=1220
+    check_test.go:64: MA4622 store_id=256 entries=16 exact=false wire=1590 alloc_per=3456 ns_per=4193
+    check_test.go:64: MA4622 store_id=256 entries=16 exact=true wire=1590 alloc_per=1792 ns_per=1639
+    check_test.go:64: MA4622 store_id=256 entries=8192 exact=false wire=598438 alloc_per=1359872 ns_per=1147088
+    check_test.go:64: MA4622 store_id=256 entries=8192 exact=true wire=598438 alloc_per=606208 ns_per=580813
+    check_test.go:64: MA4622 store_id=256 entries=65536 exact=false wire=4784550 alloc_per=10780672 ns_per=5412003
+    check_test.go:64: MA4622 store_id=256 entries=65536 exact=true wire=4784550 alloc_per=4792320 ns_per=5882419
+--- PASS: TestMA4622RootWireBounds (0.85s)
+PASS
+ok  	command-line-arguments	0.855s

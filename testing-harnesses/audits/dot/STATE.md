@@ -3,7 +3,9 @@
 ## Active audit: DF119/120 native owner; earlier evidence kept pinned
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T01:14:32+00:00; expires 2026-12-17T01:59:32+00:00.
+- 01:25 continuation: [MA4622](ma4622/README.md) exact binary root reserve reduces 65,536-entry allocations 10.78→4.79 MB at identical bytes under ordinary/race; timing mixed. [MA4642](ma4642/PLAN.md) stages independent signed integration.
 - 01:24 continuation: [MA4620](ma4620/README.md) passes focused cap/tie, six existing owner groups normal/race, both builds and inverse. The new signed full-cap scenario remains MA4638, not claimed. MA4622 source sizing is now running.
+- 01:25 continuation: [MA4622](ma4622/README.md) exact binary root reserve reduces 65,536-entry allocations 10.78→4.79 MB at identical bytes under ordinary/race; timing mixed. [MA4642](ma4642/PLAN.md) stages independent signed integration.
 - 01:24 continuation: cloud-independent [receipt inspection](run-tools/inspect-hosted-phases.js) matched the pinned owner and five MA4618 receipt/log digests directly on the connector. Stored artifacts and native replay remain separate.
 - 01:23 continuation: [MA4640](ma4640/PLAN.md) stages the signed helper replay with equal eight-worker limits and four independent delay/aggregate-bandwidth loopback controls. Native profile crossovers and WAN limitations will be reported separately.
 - 01:22 continuation: [MA4636](ma4636/PLAN.md) checks typed registry sealing without a second JSON marshal against the exact existing reader. [MA4638](ma4638/PLAN.md) is the stock/candidate signed managed release at the actual 4,096-entry cap, including lost acknowledgment. Neither is claimed before receipts.
