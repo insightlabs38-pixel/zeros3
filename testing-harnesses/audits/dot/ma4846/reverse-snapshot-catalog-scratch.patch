@@ -1,0 +1,191 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110,43 +110,43 @@
+ //    32450    Conditional operations (PUT/GET/HEAD preconditions)
+ //    33928    CopyObject
+ //    34214    Multipart upload
+-//    36142    Stats and reachability scanning
+-//    40713    Verify
+-//    41592    Store locking and safe offline GC
+-//    41924    Offline compaction (`zeros3 compact`)
+-//    43584    Pack reclamation and repacking (`zeros3 repack`)
+-//    45915    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    46375    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50547    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    51059    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51572    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    52805    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57232    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    60249    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61218    Delta sync client, credentials, and parallel transfer
+-//    65625    Bulk logical-chunk transport (v2)
+-//    66566    Recursive directory sync
+-//    67496    Remote replication (`zeros3 replicate`)
+-//    68866    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69841    Namespace (prefix/bucket) replication
+-//    72656    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72864    Snapshots and restore
+-//    75156    Structural diff and inspect (introspection)
+-//    77807    Portable snapshot bundles (`zeros3 bundle`)
+-//    79629    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80509    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100078    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112469    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120369    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121455    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122811    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124043    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125495    Verified decoded-window cache (B9)
+-//   127781    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129137    Windowed and estimated similarity deltas (extracted dcore)
+-//   131396    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139523    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145795    CLI dispatch, HTTP server/startup, and main
++//    36135    Stats and reachability scanning
++//    40706    Verify
++//    41585    Store locking and safe offline GC
++//    41917    Offline compaction (`zeros3 compact`)
++//    43577    Pack reclamation and repacking (`zeros3 repack`)
++//    45908    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    46368    Online maintenance: epochs, pins, live GC and repack (B4)
++//    50540    Optimization scheduling: dirty families, bounded slices (DF27)
++//    51052    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51565    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    52798    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    61211    Delta sync client, credentials, and parallel transfer
++//    65618    Bulk logical-chunk transport (v2)
++//    66559    Recursive directory sync
++//    67489    Remote replication (`zeros3 replicate`)
++//    68859    Peer-assisted corruption repair (`zeros3 repair`)
++//    69834    Namespace (prefix/bucket) replication
++//    72649    Copy-on-write namespace fork (`zeros3 fork`)
++//    72857    Snapshots and restore
++//    75133    Structural diff and inspect (introspection)
++//    77784    Portable snapshot bundles (`zeros3 bundle`)
++//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125472    Verified decoded-window cache (B9)
++//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129114    Windowed and estimated similarity deltas (extracted dcore)
++//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145772    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -34440,20 +34440,13 @@
+ // hashBoundedFile is the SHA-256 and length of what readBoundedFile would return, read through a fixed
+ // buffer.
+ func hashBoundedFile(path string, limit int64) (sum [32]byte, n int64, err error) {
+-	return hashBoundedFileScratch(path, limit, nil)
+-}
+-
+-func hashBoundedFileScratch(path string, limit int64, scratch []byte) (sum [32]byte, n int64, err error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return sum, 0, err
+ 	}
+ 	defer f.Close()
+ 	h := sha256.New()
+-	if scratch == nil {
+-		scratch = make([]byte, 256<<10)
+-	}
+-	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), scratch)
++	n, err = io.CopyBuffer(h, io.LimitReader(f, limit+1), make([]byte, 256<<10))
+ 	if err != nil {
+ 		return sum, n, err
+ 	}
+@@ -73774,10 +73767,6 @@
+ 	}
+ 	present := make(map[string]bool, len(ents))
+ 	checked := map[[32]byte]bool{} // pages this scan already re-read with their digest
+-	// Shared only within this scan. A list may contain many large
+-	// or tiny descriptors; reuse the hashing scratch without sharing
+-	// any verification result across separate requests.
+-	var scratch []byte
+ 	for _, e := range ents {
+ 		if e.IsDir() {
+ 			issues = append(issues, VerifyIssue{Kind: "invalid", Subject: "snapshots/" + e.Name(), Detail: "unexpected subdirectory in snapshot store"})
+@@ -73790,7 +73779,7 @@
+ 			continue
+ 		}
+ 		present[id] = true
+-		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked, &scratch)
++		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked)
+ 		if rerr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+@@ -73811,21 +73800,14 @@
+ // readSnapshotCatalogEntry reads and validates one stored snapshot, reusing a memo when allowed: the
+ // file is then hashed through a fixed buffer, not held. rerr is a read failure of the descriptor; derr a
+ // validation failure, with detail the issue text the full scan reports for it.
+-func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool, scratch *[]byte) (e snapshotCatalogEntry, detail string, rerr, derr error) {
++func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool) (e snapshotCatalogEntry, detail string, rerr, derr error) {
+ 	const limit = maxSnapshotPayload + snapshotHeaderSize + 4
+ 	if m := s.snapMemoGet(id); !full && m != nil {
+-		var buf []byte
+-		if scratch != nil {
+-			if *scratch == nil {
+-				*scratch = make([]byte, 256<<10)
+-			}
+-			buf = *scratch
+-		}
+-		frame, _, err := hashBoundedFileScratch(path, limit, buf)
++		frame, _, err := hashBoundedFile(path, limit)
+ 		if err != nil {
+ 			return e, "", err, nil
+ 		}
+-		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked, buf) {
++		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked) {
+ 			return snapshotCatalogEntry{id: id, memo: m}, "", nil, nil
+ 		}
+ 	}
+@@ -73865,7 +73847,7 @@
+ // snapshotPagesIntact re-reads every page a paged memo names and checks its digest (the walk's own
+ // per-page check), and that the store still declares the paged layout. A legacy memo has no pages.
+ // checked, when not nil, holds pages the same scan already re-read and is extended.
+-func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool, scratch []byte) bool {
++func (s *Store) snapshotPagesIntact(m *snapshotMemo, notePage func([32]byte), checked map[[32]byte]bool) bool {
+ 	if m.pages == nil {
+ 		return true
+ 	}
+@@ -73873,12 +73855,7 @@
+ 		return false
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
+-	var buf []byte
+-	if scratch != nil {
+-		buf = scratch[:metaPageLimit+1]
+-	} else {
+-		buf = make([]byte, metaPageLimit+1)
+-	}
++	buf := make([]byte, metaPageLimit+1)
+ 	for _, sum := range m.pages {
+ 		if !checked[sum] {
+ 			got, err := hashFileInto(filepath.Join(dir, hex.EncodeToString(sum[:])), buf)
+@@ -74183,7 +74160,7 @@
+ 	}
+ 	s.snapshotMu.RLock()
+ 	defer s.snapshotMu.RUnlock()
+-	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil, nil)
++	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil)
+ 	if err != nil {
+ 		if os.IsNotExist(err) {
+ 			return snapshotSummary{}, errNoSuchSnapshot
+@@ -118653,7 +118630,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "f60c9234d737c77ea6ccccc4b61b49ae19dffcf4aa255ad2968b781cb512d47f"
++const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
+ 
+ // END rgProducerSource
+ 
