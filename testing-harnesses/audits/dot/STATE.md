@@ -31,11 +31,12 @@
   [LR1144](lr1144/README.md) and [MA4682](ma4682/PLAN.md) separately screen
   DF122 full verification scratch without skipping proof.
   [Recovery](run-tools/df121122-recovery.md) rejects the wrong owner pin.
+  [MA4684](ma4684/PLAN.md) prices actual Go reply retention independently.
 
 - [MA4666](ma4666/README.md) typed registry codec qualified: five byte-exact
   sizes, signed/owner recovery, both Linux builds and exact inverse.
-- [MA4674](ma4674/PLAN.md) compares exact cold cohort ownership with
-  lazy labels and a shared-set sentinel, no planner or serving change.
+- [MA4674](ma4674/README.md) qualified the exact cohort kernel.
+  [MA4686](ma4686/PLAN.md) tests lazy labels in real offload on DF121/122.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
   inventory write formatting controls, not a capture change.
 - [MA4670](ma4670/README.md) three exact inventory optimizations qualified
