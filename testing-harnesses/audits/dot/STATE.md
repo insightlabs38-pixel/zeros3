@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T13:46:18+00:00; expires 2026-12-17T14:31:18+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T14:20:34+00:00; expires 2026-12-17T15:05:34+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,8 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 14:20 continuation: [MA5010 ordinary](ma5010/ORDINARY.md) signed cap-one eventually released the genuine seven-member bundle at pass seven, including close/reopen between passes: 14 client GETs/58,380 writer bytes versus roomy 8/57,900. [MA5012 ordinary](ma5012/ORDINARY.md) actually kept the old object beside its replacement under a registered backup, restored protected bodies exactly, then collected exactly the released old object. Race in progress, no validated result yet. [MA5004](ma5004/RESULTS.md) 96-pack signed ordinary/race is exact; cap-one still reports 13,474 writer bytes but physical IDs/count/blocks unchanged. Next native MA5014 same-scope CLI keeper, MA5000 missing race/builds after proven normal, and small MA5008 decoder pilot. Deferred [MA5018](ma5018/PLAN.md) tests competing full cohorts plus protected/oversized controls before any priority change; [MA5016](ma5016/PLAN.md) independent holdout only if MA5014 CLI proof wins. No engine work outside audit/dot.
 
 - 14:14 continuation: [MA5002](ma5002/README.md) qualified all signed six-root protect/fail-closed/restore groups normal and race, two retire-all, both Linux outputs and exact inverse; normal reused while completing race after scratch recovery. [MA5004](ma5004/ORDINARY.md) independent 96-pack pristine holdout passed signed normal: cap one reported 13,474 writer bytes across three epochs without changing pack IDs or ext4 blocks, cap eight 96→75 packs. That corroborates [MA5006](ma5006/RESULTS.md), not the effectiveness of a proposed skip. Race is active on native serial queue; then MA5010/12 signed remote cohorts, MA5014 byte-identity CLI proof, MA5000 due-scan missing race/builds, and MA5008 parser screening. [LR1238](lr1238/RESULTS.md) leaves near-prefix parser reuse held where it adds comparisons without saving arrays. All publication audit/dot only; latest read-only owner unchanged.
 
