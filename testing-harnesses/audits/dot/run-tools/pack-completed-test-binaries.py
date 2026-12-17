@@ -70,7 +70,14 @@ def main():
                             shutil.copyfile(scratch,tmp)
                             with gzip.open(tmp,"rb") as src:
                                 if digest(src)!=want:raise ValueError(f"copied archive checksum differs: {tmp}")
+                            with tmp.open("rb") as src:
+                                os.fsync(src.fileno())
                             tmp.rename(archived)
+                            parent = os.open(archived.parent, os.O_RDONLY | os.O_DIRECTORY)
+                            try:
+                                os.fsync(parent)
+                            finally:
+                                os.close(parent)
                         finally:
                             if tmp.exists():tmp.unlink()
 

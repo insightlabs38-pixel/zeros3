@@ -277,3 +277,8 @@
   evidence. The active-launcher edit left no final marker after
   all phases completed; recovered only after fingerprint checks.
   MA4782 uses the now-stable launcher.
+- [MA4782](ma4782/README.md) completed exact signed query reuse
+  with roughly five allocations saved per small LIST, no robust
+  ordinary timing win. Capacity packing ran before this build and
+  preserved four pairs of completed checked executables losslessly.
+  Outstanding clean/race stages continue through the shared queue.

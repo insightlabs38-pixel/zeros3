@@ -47,3 +47,6 @@ producer stamps; compose any chosen changes in a fresh stamp.
 - [MA4786 queue invariant](ma4786/QUEUE-INVARIANT.md) exhaustively
   tests the indivisibility premise in a finite model. The native
   clean patch and multi-submission checks remain independent.
+- [MA4782 signed query results](ma4782/README.md): about five
+  allocations saved per small LIST, no robust ordinary timing
+  or recommendation to change auth or other handlers.
