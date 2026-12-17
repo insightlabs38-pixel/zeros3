@@ -53,7 +53,7 @@ export MA4956_FS="$out/stores"
  original="$AUDIT_INPUT_KEY"
  normalbin="$out/tmp/owner-focus.test"
  focusGroups="$tests"
- if [[ -f "$out/tmp/owner-focus.test" && -s "$out/raw/legacy-focus-binary.sha256" ]]; then
+ if [[ ( -f "$out/tmp/owner-focus.test" || -f "$out/tmp/owner-focus.test.gz" ) && -s "$out/raw/legacy-focus-binary.sha256" ]]; then
     export AUDIT_INPUT_KEY="$original;$(sha256sum "$out/recover-focus.py" "$out/raw"/legacy-focus-*)"
     run_phase focus-legacy "$out/raw/focus-legacy.log" python3 "$out/recover-focus.py" "$out"
     normalbin="$out/tmp/focus.test"

@@ -65,7 +65,7 @@ func TestMA4968CarryDeferralKeepsDeadWork(t *testing.T) {
 	headroom.Repack = false
 	second, e := s.maintainOnline(context.Background(), headroom)
 	mustOK(t, e)
-	if second.Deferred != "" || second.PacksRetired != 1 || second.DeadSourceBytes != dead.size || second.PacksWritten != 0 {
+	if second.Deferred != "" || second.PacksRetired != 1 || second.PackBytesReclaimed != dead.size || second.PacksWritten != 0 {
 		t.Fatalf("same-cap dead-only recovery did not independently reclaim: %+v", second)
 	}
 	if _, e := os.Stat(dead.path); !os.IsNotExist(e) {
@@ -74,7 +74,7 @@ func TestMA4968CarryDeferralKeepsDeadWork(t *testing.T) {
 	if _, e := os.Stat(part.path); e != nil {
 		t.Fatalf("mixed source changed: %v", e)
 	}
-	t.Logf("MA4968 stage_cap=%d first_candidates=%d first_retired=%d second_retired=%d dead_source=%d exact_survivors=%d", headroom.MaxStageBytes, first.CandidatePacks, first.PacksRetired, second.PacksRetired, second.DeadSourceBytes, len(want))
+	t.Logf("MA4968 stage_cap=%d first_candidates=%d first_retired=%d second_retired=%d dead_source=%d exact_survivors=%d", headroom.MaxStageBytes, first.CandidatePacks, first.PacksRetired, second.PacksRetired, second.PackBytesReclaimed, len(want))
 	mustOK(t, s.Close())
 	b4Verify(t, dir, want)
 }

@@ -38,6 +38,12 @@ def main():
                 names=[root/"tmp"/"probe.test"]
             elif lane=="stock-retire-binary":
                 names=[root/"tmp"/"owner-retire-stock.test"]
+            elif (stage=="ma4956" and lane=="focus" and
+                  (root/"raw"/"normal-lane.txt").is_file() and
+                  (root/"raw"/"normal-lane.txt").read_text().strip()=="legacy"):
+                # The regular focus phase binds the new geometry target.
+                # owner-focus.test.gz is separately pinned by the legacy proof.
+                names=[root/"tmp"/"focus.test"]
             else:
                 names=[root/"tmp"/f"owner-{lane}.test",root/"tmp"/f"{lane}.test"]
             present=[x for x in names if x.is_file() or x.with_name(x.name+".gz").is_file()]
