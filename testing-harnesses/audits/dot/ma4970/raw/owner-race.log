@@ -1,0 +1,115 @@
+=== RUN   TestMA4970OffloadDiscardedCohorts
+2026/12/17 07:44:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 07:44:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA4970OffloadDiscardedCohorts/online-hold
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=0 arm=0 roots=512 lookups=512 packs=3 bundles=1 held=2 pending=21 alloc=1892032 cpu_ns=21755000 ns=16643735
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=0 arm=1 roots=512 lookups=0 packs=3 bundles=1 held=2 pending=21 alloc=1784816 cpu_ns=15961000 ns=11644527
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=0 arm=2 roots=0 lookups=0 packs=3 bundles=1 held=2 pending=21 alloc=1714792 cpu_ns=17109000 ns=12589305
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=0 arm=3 roots=512 lookups=512 packs=3 bundles=1 held=2 pending=21 alloc=1895616 cpu_ns=18514000 ns=14108847
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=1 arm=1 roots=512 lookups=0 packs=3 bundles=1 held=2 pending=21 alloc=1785040 cpu_ns=22593000 ns=15928050
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=1 arm=2 roots=0 lookups=0 packs=3 bundles=1 held=2 pending=21 alloc=1715624 cpu_ns=19371000 ns=13043774
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=1 arm=3 roots=512 lookups=512 packs=3 bundles=1 held=2 pending=21 alloc=1900232 cpu_ns=19697000 ns=15589102
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=1 arm=0 roots=512 lookups=512 packs=3 bundles=1 held=2 pending=21 alloc=1891592 cpu_ns=19228000 ns=14661432
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=2 arm=2 roots=0 lookups=0 packs=3 bundles=1 held=2 pending=21 alloc=1706232 cpu_ns=15938000 ns=11701559
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=2 arm=3 roots=512 lookups=512 packs=3 bundles=1 held=2 pending=21 alloc=1903832 cpu_ns=19593000 ns=15518500
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=2 arm=0 roots=512 lookups=512 packs=3 bundles=1 held=2 pending=21 alloc=1899416 cpu_ns=20067000 ns=14822274
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=2 arm=1 roots=512 lookups=0 packs=3 bundles=1 held=2 pending=21 alloc=1792280 cpu_ns=15925000 ns=11840484
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=3 arm=3 roots=512 lookups=512 packs=3 bundles=1 held=2 pending=21 alloc=1900280 cpu_ns=17921000 ns=13923899
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=3 arm=0 roots=512 lookups=512 packs=3 bundles=1 held=2 pending=21 alloc=1899472 cpu_ns=17771000 ns=13795474
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=3 arm=1 roots=512 lookups=0 packs=3 bundles=1 held=2 pending=21 alloc=1792440 cpu_ns=15563000 ns=11842938
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=3 arm=2 roots=0 lookups=0 packs=3 bundles=1 held=2 pending=21 alloc=1714608 cpu_ns=14536000 ns=10520140
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=4 arm=0 roots=512 lookups=512 packs=3 bundles=1 held=2 pending=21 alloc=1900584 cpu_ns=18672000 ns=14720472
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=4 arm=1 roots=512 lookups=0 packs=3 bundles=1 held=2 pending=21 alloc=1784048 cpu_ns=15755000 ns=11626504
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=4 arm=2 roots=0 lookups=0 packs=3 bundles=1 held=2 pending=21 alloc=1705408 cpu_ns=14809000 ns=10635429
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold r=4 arm=3 roots=512 lookups=512 packs=3 bundles=1 held=2 pending=21 alloc=1902872 cpu_ns=17301000 ns=13200236
+=== RUN   TestMA4970OffloadDiscardedCohorts/online-hold-no-cap
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=0 arm=0 roots=512 lookups=512 packs=22 bundles=1 held=4 pending=0 alloc=1906584 cpu_ns=17896000 ns=13657290
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=0 arm=1 roots=512 lookups=0 packs=22 bundles=1 held=4 pending=0 alloc=1797288 cpu_ns=18286000 ns=13516174
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=0 arm=2 roots=0 lookups=0 packs=22 bundles=1 held=4 pending=0 alloc=1719224 cpu_ns=15383000 ns=11370470
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=0 arm=3 roots=512 lookups=512 packs=22 bundles=1 held=4 pending=0 alloc=1909080 cpu_ns=22718000 ns=17598174
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=1 arm=1 roots=512 lookups=0 packs=22 bundles=1 held=4 pending=0 alloc=1797496 cpu_ns=18308000 ns=13861013
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=1 arm=2 roots=0 lookups=0 packs=22 bundles=1 held=4 pending=0 alloc=1719608 cpu_ns=14859000 ns=10757654
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=1 arm=3 roots=512 lookups=512 packs=22 bundles=1 held=4 pending=0 alloc=1910664 cpu_ns=16732000 ns=12869867
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=1 arm=0 roots=512 lookups=512 packs=22 bundles=1 held=4 pending=0 alloc=1906760 cpu_ns=16548000 ns=12600341
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=2 arm=2 roots=0 lookups=0 packs=22 bundles=1 held=4 pending=0 alloc=1719832 cpu_ns=14048000 ns=10175181
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=2 arm=3 roots=512 lookups=512 packs=22 bundles=1 held=4 pending=0 alloc=1907704 cpu_ns=16533000 ns=12553950
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=2 arm=0 roots=512 lookups=512 packs=22 bundles=1 held=4 pending=0 alloc=1907720 cpu_ns=22964000 ns=17890056
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=2 arm=1 roots=512 lookups=0 packs=22 bundles=1 held=4 pending=0 alloc=1789264 cpu_ns=14744000 ns=10921356
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=3 arm=3 roots=512 lookups=512 packs=22 bundles=1 held=4 pending=0 alloc=1900656 cpu_ns=16481000 ns=12639239
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=3 arm=0 roots=512 lookups=512 packs=22 bundles=1 held=4 pending=0 alloc=1911656 cpu_ns=16147000 ns=12446017
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=3 arm=1 roots=512 lookups=0 packs=22 bundles=1 held=4 pending=0 alloc=1789280 cpu_ns=14652000 ns=10789788
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=3 arm=2 roots=0 lookups=0 packs=22 bundles=1 held=4 pending=0 alloc=1711200 cpu_ns=13664000 ns=9978192
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=4 arm=0 roots=512 lookups=512 packs=22 bundles=1 held=4 pending=0 alloc=1909064 cpu_ns=15715000 ns=12072188
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=4 arm=1 roots=512 lookups=0 packs=22 bundles=1 held=4 pending=0 alloc=1797496 cpu_ns=14410000 ns=10698615
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=4 arm=2 roots=0 lookups=0 packs=22 bundles=1 held=4 pending=0 alloc=1711008 cpu_ns=13863000 ns=9960745
+    zeros3_ma4970_test.go:143: MA4970 shape=online-hold-no-cap r=4 arm=3 roots=512 lookups=512 packs=22 bundles=1 held=4 pending=0 alloc=1904440 cpu_ns=15997000 ns=12413329
+=== RUN   TestMA4970OffloadDiscardedCohorts/online-disabled
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=0 arm=0 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1907552 cpu_ns=17045000 ns=13102764
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=0 arm=1 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1912792 cpu_ns=18024000 ns=13564827
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=0 arm=2 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1907856 cpu_ns=17519000 ns=13649098
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=0 arm=3 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1903824 cpu_ns=17554000 ns=13563720
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=1 arm=1 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1912232 cpu_ns=18062000 ns=13854253
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=1 arm=2 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1915528 cpu_ns=16866000 ns=13076820
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=1 arm=3 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1914136 cpu_ns=16582000 ns=12826742
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=1 arm=0 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1907136 cpu_ns=16791000 ns=13011382
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=2 arm=2 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1917208 cpu_ns=16986000 ns=13252540
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=2 arm=3 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1904784 cpu_ns=17398000 ns=13398355
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=2 arm=0 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1912616 cpu_ns=16542000 ns=12697581
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=2 arm=1 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1917784 cpu_ns=16529000 ns=12839502
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=3 arm=3 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1909744 cpu_ns=16105000 ns=12408240
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=3 arm=0 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1916448 cpu_ns=16944000 ns=13194072
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=3 arm=1 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1913368 cpu_ns=16508000 ns=12654397
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=3 arm=2 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1915384 cpu_ns=17375000 ns=13322691
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=4 arm=0 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1913368 cpu_ns=17315000 ns=13411820
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=4 arm=1 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1908992 cpu_ns=16746000 ns=12658418
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=4 arm=2 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1914520 cpu_ns=18229000 ns=14282385
+    zeros3_ma4970_test.go:143: MA4970 shape=online-disabled r=4 arm=3 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1915096 cpu_ns=18796000 ns=14835089
+=== RUN   TestMA4970OffloadDiscardedCohorts/offline-cohorts
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=0 arm=0 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1910952 cpu_ns=18021000 ns=13740026
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=0 arm=1 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1903920 cpu_ns=20417000 ns=15485986
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=0 arm=2 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1914968 cpu_ns=18546000 ns=14144713
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=0 arm=3 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1907872 cpu_ns=19001000 ns=14786285
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=1 arm=1 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1904416 cpu_ns=18762000 ns=14678344
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=1 arm=2 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1914552 cpu_ns=19430000 ns=14996327
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=1 arm=3 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1918296 cpu_ns=17725000 ns=13707278
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=1 arm=0 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1913672 cpu_ns=17042000 ns=13044470
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=2 arm=2 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1915688 cpu_ns=20540000 ns=16068421
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=2 arm=3 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1917816 cpu_ns=18688000 ns=14354993
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=2 arm=0 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1914360 cpu_ns=19420000 ns=15193245
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=2 arm=1 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1913208 cpu_ns=18893000 ns=14574851
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=3 arm=3 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1913768 cpu_ns=21138000 ns=15831222
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=3 arm=0 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1916840 cpu_ns=20987000 ns=15034155
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=3 arm=1 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1914248 cpu_ns=21172000 ns=15194816
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=3 arm=2 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1907104 cpu_ns=20745000 ns=14867062
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=4 arm=0 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1915496 cpu_ns=21902000 ns=15937678
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=4 arm=1 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1906704 cpu_ns=16832000 ns=12867540
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=4 arm=2 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1916856 cpu_ns=17617000 ns=13611712
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-cohorts r=4 arm=3 roots=512 lookups=512 packs=26 bundles=0 held=0 pending=0 alloc=1906512 cpu_ns=20367000 ns=14536524
+=== RUN   TestMA4970OffloadDiscardedCohorts/offline-ignore-control
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=0 arm=0 roots=512 lookups=512 packs=26 bundles=2 held=0 pending=0 alloc=1888264 cpu_ns=20683000 ns=14728944
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=0 arm=1 roots=512 lookups=0 packs=26 bundles=2 held=0 pending=0 alloc=1798104 cpu_ns=19845000 ns=13236690
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=0 arm=2 roots=0 lookups=0 packs=26 bundles=2 held=0 pending=0 alloc=1711664 cpu_ns=15875000 ns=11245430
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=0 arm=3 roots=512 lookups=512 packs=26 bundles=2 held=0 pending=0 alloc=1893848 cpu_ns=17946000 ns=13717922
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=1 arm=1 roots=512 lookups=0 packs=26 bundles=2 held=0 pending=0 alloc=1789712 cpu_ns=20736000 ns=16672699
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=1 arm=2 roots=0 lookups=0 packs=26 bundles=2 held=0 pending=0 alloc=1720280 cpu_ns=14400000 ns=10608102
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=1 arm=3 roots=512 lookups=512 packs=26 bundles=2 held=0 pending=0 alloc=1883232 cpu_ns=24888000 ns=20428198
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=1 arm=0 roots=512 lookups=512 packs=26 bundles=2 held=0 pending=0 alloc=1889608 cpu_ns=21684000 ns=16328137
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=2 arm=2 roots=0 lookups=0 packs=26 bundles=2 held=0 pending=0 alloc=1719880 cpu_ns=18697000 ns=12554251
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=2 arm=3 roots=512 lookups=512 packs=26 bundles=2 held=0 pending=0 alloc=1887304 cpu_ns=21771000 ns=15801472
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=2 arm=0 roots=512 lookups=512 packs=26 bundles=2 held=0 pending=0 alloc=1887320 cpu_ns=21177000 ns=15027424
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=2 arm=1 roots=512 lookups=0 packs=26 bundles=2 held=0 pending=0 alloc=1789712 cpu_ns=18813000 ns=12798029
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=3 arm=3 roots=512 lookups=512 packs=26 bundles=2 held=0 pending=0 alloc=1881600 cpu_ns=21075000 ns=15137490
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=3 arm=0 roots=512 lookups=512 packs=26 bundles=2 held=0 pending=0 alloc=1877904 cpu_ns=228177000 ns=144425689
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=3 arm=1 roots=512 lookups=0 packs=26 bundles=2 held=0 pending=0 alloc=1789984 cpu_ns=104829000 ns=83084843
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=3 arm=2 roots=0 lookups=0 packs=26 bundles=2 held=0 pending=0 alloc=1712320 cpu_ns=249190000 ns=185166088
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=4 arm=0 roots=512 lookups=512 packs=26 bundles=2 held=0 pending=0 alloc=1882240 cpu_ns=62717000 ns=43996955
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=4 arm=1 roots=512 lookups=0 packs=26 bundles=2 held=0 pending=0 alloc=1789520 cpu_ns=18955000 ns=14167656
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=4 arm=2 roots=0 lookups=0 packs=26 bundles=2 held=0 pending=0 alloc=1720264 cpu_ns=16419000 ns=11908567
+    zeros3_ma4970_test.go:143: MA4970 shape=offline-ignore-control r=4 arm=3 roots=512 lookups=512 packs=26 bundles=2 held=0 pending=0 alloc=1892488 cpu_ns=22315000 ns=15905780
+--- PASS: TestMA4970OffloadDiscardedCohorts (3.32s)
+    --- PASS: TestMA4970OffloadDiscardedCohorts/online-hold (0.30s)
+    --- PASS: TestMA4970OffloadDiscardedCohorts/online-hold-no-cap (0.28s)
+    --- PASS: TestMA4970OffloadDiscardedCohorts/online-disabled (0.30s)
+    --- PASS: TestMA4970OffloadDiscardedCohorts/offline-cohorts (0.33s)
+    --- PASS: TestMA4970OffloadDiscardedCohorts/offline-ignore-control (0.79s)
+PASS

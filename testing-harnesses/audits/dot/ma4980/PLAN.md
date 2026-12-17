@@ -1,0 +1,3 @@
+# MA4980: actual owner naming and per-root insertion reuse
+
+Follow LR1222 with two real offline inventories: primed cold leaf packs plus many hot keys/parts, and multi-chunk cold histories plus hot keys, retained snapshot roots and multipart. Keep stock nonnil observer, current binary/hex liveness behavior, data verification, role, registry and planner order. Compare lazy owner-label construction alone and plus one remembered cold pack inside each root. Inspect exact owner sets including cohort caps, complete ordered group keys/IDs and report. Count reference probes, accepted cold visits, labels and insertions. Use two rotating stock controls with dry-run ext4 plans and complete exact reads; no offload policy or default validation from A/B timing alone.
