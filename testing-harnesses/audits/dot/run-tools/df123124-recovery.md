@@ -185,3 +185,21 @@ retain their original path markers and can be rehydrated on demand.
 ## 12:39 capacity recovery: three closed historical panels
 
 A grouped local archive retained the six old LR908/LR912/LR915 test executables exactly. The original total was 379,994,847 bytes, the verified archive 152,511,310 bytes, for 227,483,537 bytes of net reclaimed capacity. These are fresh preservation hashes for old completed generated binaries, not new historical test receipts. Test inputs and result logs were not removed. The archive binary stays in the native workspace; its archive JSON records exact contents and proof. Run pack-closed-panel-binaries.py with --verify to check every archived member without writing its original; use --restore only when native storage comfortably holds all six. The normal/race outputs of the active MA4966, MA4970 and other in-flight stages are not part of that archive.
+
+## Entire queue launch is immutable
+
+Start new root queues through `bash run-tools/launch-df123124-audit.sh`.
+This copies the verified controller before it waits; the controller still
+snapshots each stage launcher and checks required phase receipts. To edit
+live tool inputs, replace files atomically rather than truncating an open
+path. Older queue copies can finish under their own pins. If a controller
+itself reports malformed shell input, inspect each stage and its active lock
+before launching the missing stage through the frozen controller.
+
+The mounted scratch can report two identical tmpfs rows because the paths
+are bind-mounted. The former literal type comparison then disabled alternate
+pre-arming even with enough capacity. On the actual runner, the original
+gate kept the ext4 output at 180/413 MiB; resolved first-match mount
+reporting selected the checked alternate at 118/417 MiB using unchanged
+thresholds and same-device guard. The mocked duplicate-mount gate now
+covers that case. No test-store filesystem or engine admission changed.

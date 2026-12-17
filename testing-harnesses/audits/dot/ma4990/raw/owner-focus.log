@@ -1,0 +1,46 @@
+=== RUN   TestMA4990Exact
+    clean_test.go:65: MA4990 exact filesystem/time cases=13
+--- PASS: TestMA4990Exact (0.01s)
+=== RUN   TestMA4990Paired
+    clean_test.go:105: MA4990 files=32 stubs=0 retired=false round=0 arm=0 ns=13141 bytes=3820 allocs=74
+    clean_test.go:105: MA4990 files=32 stubs=0 retired=false round=0 arm=1 ns=9785 bytes=1768 allocs=42
+    clean_test.go:105: MA4990 files=32 stubs=0 retired=false round=1 arm=1 ns=9460 bytes=1769 allocs=42
+    clean_test.go:105: MA4990 files=32 stubs=0 retired=false round=1 arm=0 ns=9852 bytes=3816 allocs=74
+    clean_test.go:105: MA4990 files=32 stubs=0 retired=false round=2 arm=0 ns=10785 bytes=3819 allocs=74
+    clean_test.go:105: MA4990 files=32 stubs=0 retired=false round=2 arm=1 ns=8650 bytes=1768 allocs=42
+    clean_test.go:105: MA4990 files=32 stubs=0 retired=false round=3 arm=1 ns=8773 bytes=1769 allocs=42
+    clean_test.go:105: MA4990 files=32 stubs=0 retired=false round=3 arm=0 ns=33924 bytes=3822 allocs=74
+    clean_test.go:105: MA4990 files=4096 stubs=0 retired=false round=0 arm=0 ns=2104305 bytes=568151 allocs=8211
+    clean_test.go:105: MA4990 files=4096 stubs=0 retired=false round=0 arm=1 ns=1528581 bytes=208754 allocs=4356
+    clean_test.go:105: MA4990 files=4096 stubs=0 retired=false round=1 arm=1 ns=1031344 bytes=208757 allocs=4356
+    clean_test.go:105: MA4990 files=4096 stubs=0 retired=false round=1 arm=0 ns=2256210 bytes=568280 allocs=8211
+    clean_test.go:105: MA4990 files=4096 stubs=0 retired=false round=2 arm=0 ns=2062422 bytes=568176 allocs=8211
+    clean_test.go:105: MA4990 files=4096 stubs=0 retired=false round=2 arm=1 ns=931668 bytes=208742 allocs=4356
+    clean_test.go:105: MA4990 files=4096 stubs=0 retired=false round=3 arm=1 ns=1185760 bytes=208757 allocs=4356
+    clean_test.go:105: MA4990 files=4096 stubs=0 retired=false round=3 arm=0 ns=2225947 bytes=567957 allocs=8211
+    clean_test.go:105: MA4990 files=16384 stubs=0 retired=false round=0 arm=0 ns=8103671 bytes=2501488 allocs=32794
+    clean_test.go:105: MA4990 files=16384 stubs=0 retired=false round=0 arm=1 ns=3868672 bytes=834260 allocs=17412
+    clean_test.go:105: MA4990 files=16384 stubs=0 retired=false round=1 arm=1 ns=3374943 bytes=833846 allocs=17412
+    clean_test.go:105: MA4990 files=16384 stubs=0 retired=false round=1 arm=0 ns=9147810 bytes=2502309 allocs=32794
+    clean_test.go:105: MA4990 files=16384 stubs=0 retired=false round=2 arm=0 ns=9174980 bytes=2501488 allocs=32794
+    clean_test.go:105: MA4990 files=16384 stubs=0 retired=false round=2 arm=1 ns=13534992 bytes=833850 allocs=17412
+    clean_test.go:105: MA4990 files=16384 stubs=0 retired=false round=3 arm=1 ns=5998692 bytes=834402 allocs=17412
+    clean_test.go:105: MA4990 files=16384 stubs=0 retired=false round=3 arm=0 ns=8965956 bytes=2502400 allocs=32794
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=false round=0 arm=0 ns=2730983 bytes=655830 allocs=9555
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=false round=0 arm=1 ns=2069498 bytes=290544 allocs=5523
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=false round=1 arm=1 ns=1712882 bytes=290543 allocs=5523
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=false round=1 arm=0 ns=2467738 bytes=655780 allocs=9555
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=false round=2 arm=0 ns=2483434 bytes=656001 allocs=9555
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=false round=2 arm=1 ns=1740761 bytes=290698 allocs=5523
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=false round=3 arm=1 ns=1830770 bytes=290545 allocs=5523
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=false round=3 arm=0 ns=2547530 bytes=655840 allocs=9555
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=true round=0 arm=0 ns=2208106 bytes=655609 allocs=9557
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=true round=0 arm=1 ns=210330 bytes=32322 allocs=628
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=true round=1 arm=1 ns=230336 bytes=32344 allocs=628
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=true round=1 arm=0 ns=2809667 bytes=656249 allocs=9557
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=true round=2 arm=0 ns=2647771 bytes=656219 allocs=9557
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=true round=2 arm=1 ns=1277957 bytes=32404 allocs=628
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=true round=3 arm=1 ns=940844 bytes=32322 allocs=628
+    clean_test.go:105: MA4990 files=4096 stubs=192 retired=true round=3 arm=0 ns=3271029 bytes=656488 allocs=9557
+--- PASS: TestMA4990Paired (5.74s)
+PASS

@@ -10,7 +10,16 @@ p="$root/ma9990/tmp/owner-race.test"
 r="$root/ma9990/raw/race-binary.log"
 mock_ext=320
 mock_scratch=530
-findmnt() { if [[ "${@: -1}" == /tmp || "${@: -1}" == "$root/work" ]];then echo tmpfs; else echo ext4;fi; }
+findmnt() {
+    local first=0 arg
+    for arg in "$@";do if [[ "$arg" == -f ]];then first=1;fi;done
+    if [[ "${@: -1}" == /tmp || "${@: -1}" == "$root/work" ]];then
+        printf 'tmpfs\n'
+        if (( !first ));then printf 'tmpfs\n';fi
+    else
+        printf 'ext4\n'
+    fi
+}
 df() {
     echo 'Filesystem 1M-blocks Used Available'
     if [[ "${@: -1}" == /tmp ]];then echo "t 800 200 $mock_scratch"; else echo "d 800 500 $mock_ext"; fi

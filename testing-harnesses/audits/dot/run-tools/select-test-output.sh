@@ -2,6 +2,8 @@
 # destination copy fails. After observed repeated copy failures a NEW lane
 # may explicitly pre-arm the same checked path when the mounts have room.
 # This never moves existing binaries, a test store, or an admission check.
+# Bind-mounted scratch may list the same underlying filesystem twice;
+# use only the resolved first filesystem instead of comparing two lines.
 select_test_output() {
     local default="$1" log="$2" label="$3" record temp path alt=0 ext scratch min_scratch=460
     [[ "$default" =~ /ma[0-9]{4}/tmp/(owner-)?(focus|race)\.test$ ]] || return 2
@@ -15,8 +17,8 @@ select_test_output() {
         if grep -Fqs "to $default: write $default: no space left on device" "$log"."$label".attempt.*; then
             alt=1
         elif [[ "${AUDIT_PREARM_TEST_SCRATCH:-0}" == 1 ]] &&
-             [[ "$(findmnt -no FSTYPE -T "${default%/*}")" == ext4 ]] &&
-             [[ "$(findmnt -no FSTYPE -T /tmp)" == tmpfs ]]; then
+             [[ "$(findmnt -n -f -o FSTYPE -T "${default%/*}")" == ext4 ]] &&
+             [[ "$(findmnt -n -f -o FSTYPE -T /tmp)" == tmpfs ]]; then
             ext="$(df -m "${default%/*}" | awk 'NR==2 {print $4}')"
             scratch="$(df -m /tmp | awk 'NR==2 {print $4}')"
             # The pinned Go moveOrCopyFile normally renames a just-linked
@@ -24,7 +26,7 @@ select_test_output() {
             # Give remaining scratch a conservative reserve even then (a
             # cache-source file may still need a copy).
             if [[ "${GOTMPDIR:-}" == /tmp/* && -d "$GOTMPDIR" && ! -L "$GOTMPDIR" ]] &&
-               [[ "$(findmnt -no FSTYPE -T "$GOTMPDIR")" == tmpfs ]] &&
+               [[ "$(findmnt -n -f -o FSTYPE -T "$GOTMPDIR")" == tmpfs ]] &&
                [[ "$(stat -c %d "$GOTMPDIR")" == "$(stat -c %d /tmp)" ]]; then
                 min_scratch=340
             fi
