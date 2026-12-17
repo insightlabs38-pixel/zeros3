@@ -24,8 +24,10 @@ done
 cd "$tmp/src"
 test "$(git hash-object zeros3.go)" = 3b2c46962e26fab7be202164469df936a8bc9c11
 cp "$out/check.go" zeros3_ma4730_test.go
+cp "$root/run-tools/isolated-store-helpers.go" zeros3_isolated_store_test.go
+cp "$root/run-tools/isolated-remote-helpers.go" zeros3_isolated_remote_test.go
 gofmt -w zeros3_ma4730_test.go
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3_ma4730_test.go "$root/owner-df121122/manifest.json");$(cat "$out/raw/storage-fstype.txt")"
-run_phase owner-focus "$out/raw/owner-focus.log" go test -count=1 -v -run '^TestMA4730PartialExpiryOffload$' .
-run_phase owner-race "$out/raw/owner-race.log" go test -race -count=1 -v -run '^TestMA4730PartialExpiryOffload$' .
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3_ma4730_test.go zeros3_isolated_store_test.go zeros3_isolated_remote_test.go "$root/owner-df121122/manifest.json");$(cat "$out/raw/storage-fstype.txt")"
+run_phase owner-focus "$out/raw/owner-focus.log" go test -count=1 -v -run '^TestMA4730PartialExpiryOffload$' zeros3.go zeros3_ma4730_test.go zeros3_isolated_store_test.go zeros3_isolated_remote_test.go
+run_phase owner-race "$out/raw/owner-race.log" go test -race -count=1 -v -run '^TestMA4730PartialExpiryOffload$' zeros3.go zeros3_ma4730_test.go zeros3_isolated_store_test.go zeros3_isolated_remote_test.go
 printf '0\n' >"$out/run.exit"

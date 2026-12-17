@@ -9,3 +9,8 @@ signed listings to the initial verified catalogue, and deep-verify
 the remaining bodies. Capture allocated cold-directory blocks and
 remote object bytes at the same point. No production or external
 state change; fixture service is managed and in-process.
+
+The first full test-package compile was killed before any phase
+ran. Retry compiles the same complete engine with the fixture and
+the exact small in-process DF22/DF38 helpers from the pinned source,
+so unrelated test source does not contribute to the compiler footprint.
