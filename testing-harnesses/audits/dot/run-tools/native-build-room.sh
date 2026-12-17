@@ -72,5 +72,18 @@ native_build_room() {
         fi
         avail="$(df -m . | awk 'NR==2{print $4}')"
     fi
+    if (( avail < target && avail >= 65 )) && [[ -f run-tools/pack-closed-engines.py ]]; then
+        # A small bounded set of prior even-owner stages. Never archive the
+        # active owner input or today's test subject; exact patches and
+        # accepted production stamps are prerequisites of this helper.
+        for stage in ma4750 ma4760 ma4772 ma4778 ma4786 ma4794 ma4800 ma4810 ma4818 ma4822 ma4828 ma4846; do
+            if (( avail >= target )); then break; fi
+            if [[ ! -f "$stage/src/zeros3.go" || ! -f "$stage/run.exit" ]]; then continue; fi
+            if ! python3 run-tools/pack-closed-engines.py "$stage"; then
+                printf 'Closed engine archive retained source after failed verification: %s\n' "$stage" >&2
+            fi
+            avail="$(df -m . | awk 'NR==2 {print $4}')"
+        done
+    fi
     printf 'Native ext4 capacity before build: %s MiB\n' "$avail" >&2
 }
