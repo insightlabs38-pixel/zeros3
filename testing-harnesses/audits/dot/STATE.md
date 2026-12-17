@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 maintenance and pack retirement
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T14:47:46+00:00; expires 2026-12-17T15:32:46+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T15:02:51+00:00; expires 2026-12-17T15:47:51+00:00.
 - Read-only source: `f6020da0439d4ae0cfb017bd66b943afba88cefd`, engine Git blob
   `9ad1f5781e42094dc7573beacee8df0a469fac7a`. Earlier immutable owner and
   qualification history: [previous checkpoint](https://github.com/insightlabs38-pixel/zeros3/blob/2d977b0932f042187b6401fe93798d56c09012e7/testing-harnesses/audits/dot/STATE.md)
@@ -14,6 +14,8 @@
   gates. Publish exclusively with connector CAS on `audit/dot`.
 
 ## Current native queue
+
+- 15:02 evidence: [MA5018](ma5018/README.md) genuine two-cohort stock split exact normal/race: cap four retired 2+2, wrote 33,120 reported bytes, released neither original. [MA5022](ma5022/README.md) signed one-kick fixture: stock schedules three further passes and creates four real temp packs; locality proof schedules none and creates zero, retaining identical physical IDs. [MA5020](ma5020/README.md) holds the CPU claim on noisy paired controls, no device-write metric claimed. [MA5024](ma5024/README.md) isolated 109.15→2.48 ms at 65,536/256, but tight controls regress. PAIR pending: [MA5030](ma5030/PLAN.md) one warmed CPU discriminator; [MA5032](ma5032/PLAN.md) wide native retire while an old locator is pinned; [MA5028](ma5028/PLAN.md) real byte-budget two-epoch holdout. MA5000 missing race executable now verified, running protected lifecycle before builds; normal evidence remains untouched.
 
 - **Qualified:** [MA5016](ma5016/README.md) exact single-stamp locality
   singleton retained 96 packs and 288 signed bodies per focused lane,
