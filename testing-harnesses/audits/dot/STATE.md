@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T08:28:51+00:00; expires 2026-12-17T09:13:51+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T09:03:09+00:00; expires 2026-12-17T09:48:09+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,17 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 09:03 continuation: [MA4876](ma4876/RESULT.md) verified actual compact
+  writer activation and exact signed replies. [MA4878](ma4878/RESULT.md)
+  reproduced gains concurrently with one and four clients and early close.
+  [MA4880](ma4880/PLAN.md) is the clean, current-only producer; ordinary
+  checks passed after exact [historical compatibility fixture recovery](ma4880/HISTORICAL.md).
+  Race, focused retire-all and cross-builds are in progress; not qualified yet.
+  [LR1176](lr1176/README.md) separates receiver buffering and parse costs.
+  [MA4882](ma4882/PLAN.md) separates v3 capture and outer encoding costs.
+  [LR1178](lr1178/README.md) held wide extrema until [LR1180](lr1180/PLAN.md)
+  compares the frozen Gear implementation on public release holdouts.
 
 - 08:30 continuation: [MA4858](ma4858/README.md) root-hinted row sizing
   and [MA4866](ma4866/README.md) known length only for wide v1 descriptions
