@@ -718,3 +718,60 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 - **DOT-I-REMOTE-07:** Group bounded adjacent prefetch ranges across true bundle members only if their full remote-object identity matches. Compare with tight-cap fallback and separate objects (MA2375). Count gap bytes and request completions, not just issued operations.
 - **DOT-I-REMOTE-08:** The pipelined reader consumes complete verified records even for a partial edge. MA2374 compares its actual consumption with the serial planning rule. A future cancellation control should bound extra prefetched bytes before any adoption.
 - **DOT-I-REMOTE-09:** Dictionary-only access may displace verified slice directories. MA2369 shows both a win when short traffic returns to old packs and an exact reversal when new whole packs become short. Preserve adaptive optional scope and run real signed cross-store traffic (MA2372); no blanket admission policy.
+
+## Post-DF124 consolidation: open leads retained
+
+- **Remote cohort completion under finite work.** [MA5034](ma5034/README.md)
+  and [MA5040](ma5040/README.md) observed the first-release difference
+  on actual signed bundles, including default online grouping. The
+  crossed arms converged to the same final provider footprint. Do not
+  add a general backfill: [LR1246](lr1246/README.md) proves appending
+  cannot repair a saturated source-only cap, and [LR1240](lr1240/README.md)
+  found completion rank could lose even with known pins. Next: replay
+  genuine burst arrivals and repeated low caps with long-lived backup
+  pins and changing survivor distributions; compare time-to-release and
+  starvation, staged ext4 blocks, requests and exact signed live bytes.
+  Any bounded cohort preference must preserve progress on the packs that
+  cannot fit together and must not replace collector authorization.
+- **Age certainty and stale offload metadata hints.** [LR1214](lr1214/RESULTS.md)
+  found fewer stats when age alone decided a group, but extra lifetime
+  proof is needed when stubs change. Separately, `offloadKept` filters pack
+  IDs observed with live manifests; source review suggests that a prune or
+  snapshot deletion could change those roots without replacing the pack.
+  This is not yet a reproduced serving condition. Build an actual mixed
+  cold pack, compare still-pinned vs final-root removal at unchanged ID,
+  and use a forced fresh verified scan as a control. If confirmed,
+  compare narrow epoch/event invalidation with quiet and write-hot
+  rescans; do not turn a stale hint into an offload authorization.
+- **Scope-based verification budgets, not device-wide guesses.**
+  [MA4960](ma4960/RESULTS.md) and [LR1218](lr1218/RESULTS.md) show why
+  same-device tiers cannot safely be treated as a single quota domain.
+  Retain per-path free-space probes. If physical rewrite pressure
+  warrants another pass, use actual project quotas and writer reservations
+  with foreground admission held active; separate estimate rejection
+  from the writer's finite stage cap, including a real ENOSPC control.
+- **Archive ZIP/TAR/CAR windows and retained lifetime.** Keep known
+  sparse CAR/TAR read wins separate from the 2.73x dense TAR fetch
+  reversal ([MA3814](ma3814/README.md)). The right next comparison is
+  mixed cold/warm replay at a fixed authentication-byte and cache
+  budget; then examine the no-delta Git identity stream
+  ([MA3848](ma3848/README.md)) against current delta-heavy and no-delta
+  corpus distributions. Do not reduce verification or assume warm-cache
+  cost improvements for real random reads.
+- **Shared SQLite path instead of a second range decoder.** [MA4390](ma4390/README.md)
+  saw a 49–59% allocation reduction on tiny reads from a real 44.9 MB
+  database, but its one-shot lane duplicates page-range walking. The
+  consolidated scoped parser is the simpler carry. Next, pass a borrowed
+  validated member source to the same range loop; preserve repeated
+  content declarations, tail semantics and nested/repeated cache reuse.
+- **Retire scratch by observed readiness.** [MA5042](ma5042/README.md)
+  showed that stack-eight saved 448 B at 8/8, while two-pass saved over
+  290 KB at 4096/4096 but doubled setup at 4096/8. Keep ready-only order,
+  not a general stack or two-pass default. Use actual durable-retirement
+  incidence and reader age before considering a small-backlog guard.
+- **Replicated proof reuse with physical bounds.** [MA4760](ma4760/README.md)
+  qualified strictly contiguous serial raw overlap; spread regressed.
+  Hold the distinct logic for a real packed offload/recall/repair panel
+  with short remote reads and retries, allocated staging blocks, and
+  exact snapshot/protected controls. Do not infer a global strategy from
+  loopback or reprice provider requests from reported Go allocations.
