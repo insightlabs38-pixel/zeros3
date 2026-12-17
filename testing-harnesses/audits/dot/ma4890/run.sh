@@ -20,7 +20,8 @@ native_build_room 760
 export PATH="$d/toolchain/go/bin:$PATH" GOCACHE="$d/cache" GO111MODULE=on GOTOOLCHAIN=local GOFLAGS="-p=1 -buildvcs=false" GOMAXPROCS=2
 t="$(mktemp -d /tmp/zs-native-fanout.XXXXXX)"
 trap 'rm -rf -- "$t"' EXIT
-export TMPDIR="$t" GOTMPDIR="$t"
+mkdir -p "$t/buildtmp"
+export TMPDIR="$t/buildtmp" GOTMPDIR="$t/buildtmp"
 python3 ma4890/generate.py "$base/zeros3.go" "$t/zeros3.go"
 gofmt -w "$t/zeros3.go"
 python3 run-tools/extract-peer-probe-fixture.py "$base/zeros3_test.go" "$t/fixture_test.go"

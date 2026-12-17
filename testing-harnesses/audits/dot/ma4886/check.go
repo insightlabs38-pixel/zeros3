@@ -52,7 +52,7 @@ func TestMA4886NativeDescribeFraming(t *testing.T) {
 	for _, v := range []struct {
 		key string
 		n   int64
-	}{{small, 2 << 20}, {key, 192 << 20}} {
+	}{{small, 16 << 20}, {key, 192 << 20}} {
 		func() {
 			defer s.beginOp()()
 			p, e := s.ingestStream(&ma4886Repeat{block: genRandomBytes(v.n, 128<<10), remaining: v.n}, true, ingestOptions{size: v.n, overlapFlush: true})
@@ -89,7 +89,7 @@ func TestMA4886NativeDescribeFraming(t *testing.T) {
 				t.Fatal("exact native bytes or response headers changed")
 			}
 			if wide && resp.ContentLength != int64(len(want)) || !wide && resp.ContentLength != -1 {
-				t.Fatal("wrong buffered/wide framing")
+				t.Fatalf("wrong buffered/wide framing: wide=%t proto=%d actual=%d expected body=%d", wide, resp.ProtoMajor, resp.ContentLength, len(want))
 			}
 			if wide {
 				early, e := c.signAndDoStream(t.Context(), http.MethodPost, nativeBatchDescribe, req, nil)
