@@ -1,0 +1,68 @@
+[
+  {
+    "rule": "strict",
+    "expected": 1,
+    "states": 18,
+    "edges": 46,
+    "failures": {}
+  },
+  {
+    "rule": "strict",
+    "expected": 2,
+    "states": 18,
+    "edges": 46,
+    "failures": {}
+  },
+  {
+    "rule": "hint",
+    "expected": 1,
+    "states": 22,
+    "edges": 57,
+    "failures": {}
+  },
+  {
+    "rule": "hint",
+    "expected": 2,
+    "states": 18,
+    "edges": 46,
+    "failures": {}
+  },
+  {
+    "rule": "eager",
+    "expected": 1,
+    "states": 30,
+    "edges": 82,
+    "failures": {
+      "read": [
+        "prepare-intent",
+        "publish-reference",
+        "grace-elapses",
+        "collect-old"
+      ],
+      "reclaim": [
+        "prepare-intent",
+        "publish-reference",
+        "grace-elapses",
+        "collect-old"
+      ]
+    }
+  },
+  {
+    "rule": "eager",
+    "expected": 2,
+    "states": 30,
+    "edges": 82,
+    "failures": {
+      "read": [
+        "prepare-intent",
+        "publish-reference"
+      ],
+      "reclaim": [
+        "prepare-intent",
+        "publish-reference",
+        "grace-elapses",
+        "collect-old"
+      ]
+    }
+  }
+]
