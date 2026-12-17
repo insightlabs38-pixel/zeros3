@@ -1,0 +1,3 @@
+# MA4950: file-backed grouped remote-cleaner age work
+
+Use pinned Go arithmetic in the original selector and an instrumented endpoint-bound clone with two rotating stock controls. Stable-clock ext4 inventory with 2,048 registered member paths and separate 1- and 4-member groups; exercise all-live, clearly cheap/expensive, ambiguous, and one youngest missing/future timestamp. Unknown age must stay conservative. Count decisions, actual attempted file stats, CPU, wall, and allocations; no hidden skipped auth or new remote requests. The test uses synthetic registered inventory and real local metadata, not a completed cloud offload. A separate real offload/reopen/maintenance holdout and ownership proof are needed before adopting any stat reorder.

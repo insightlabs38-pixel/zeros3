@@ -1,0 +1,83 @@
+=== RUN   TestMA4950CleanerFileInventory
+=== RUN   TestMA4950CleanerFileInventory/alllive
+    probe_test.go:107: MA4950 shape=alllive r=0 arm=0 stats=1981 selected=0 members=1981 alloc=806176 cpu_ns=4300000 ns=3674690
+    probe_test.go:107: MA4950 shape=alllive r=0 arm=1 stats=174 selected=0 members=1981 alloc=223456 cpu_ns=669000 ns=665204
+    probe_test.go:107: MA4950 shape=alllive r=0 arm=2 stats=1981 selected=0 members=1981 alloc=806160 cpu_ns=3216000 ns=3212432
+    probe_test.go:107: MA4950 shape=alllive r=1 arm=1 stats=174 selected=0 members=1981 alloc=223456 cpu_ns=566000 ns=562680
+    probe_test.go:107: MA4950 shape=alllive r=1 arm=2 stats=1981 selected=0 members=1981 alloc=806160 cpu_ns=2989000 ns=2693448
+    probe_test.go:107: MA4950 shape=alllive r=1 arm=0 stats=1981 selected=0 members=1981 alloc=806160 cpu_ns=2916000 ns=2903625
+    probe_test.go:107: MA4950 shape=alllive r=2 arm=2 stats=1981 selected=0 members=1981 alloc=806160 cpu_ns=2723000 ns=2719517
+    probe_test.go:107: MA4950 shape=alllive r=2 arm=0 stats=1981 selected=0 members=1981 alloc=806160 cpu_ns=3161000 ns=3128615
+    probe_test.go:107: MA4950 shape=alllive r=2 arm=1 stats=174 selected=0 members=1981 alloc=223456 cpu_ns=2041000 ns=2036831
+    probe_test.go:107: MA4950 shape=alllive r=3 arm=0 stats=1981 selected=0 members=1981 alloc=806160 cpu_ns=3296000 ns=3290900
+    probe_test.go:107: MA4950 shape=alllive r=3 arm=1 stats=174 selected=0 members=1981 alloc=223456 cpu_ns=627000 ns=598594
+    probe_test.go:107: MA4950 shape=alllive r=3 arm=2 stats=1981 selected=0 members=1981 alloc=806160 cpu_ns=3020000 ns=3016525
+    probe_test.go:107: MA4950 shape=alllive r=4 arm=1 stats=174 selected=0 members=1981 alloc=223456 cpu_ns=609000 ns=604693
+    probe_test.go:107: MA4950 shape=alllive r=4 arm=2 stats=1981 selected=0 members=1981 alloc=806160 cpu_ns=2719000 ns=2715841
+    probe_test.go:107: MA4950 shape=alllive r=4 arm=0 stats=1981 selected=0 members=1981 alloc=806160 cpu_ns=2929000 ns=2895693
+    probe_test.go:107: MA4950 shape=alllive r=5 arm=2 stats=1981 selected=0 members=1981 alloc=806160 cpu_ns=2834000 ns=2828401
+    probe_test.go:107: MA4950 shape=alllive r=5 arm=0 stats=1981 selected=0 members=1981 alloc=806160 cpu_ns=3193000 ns=3188985
+    probe_test.go:107: MA4950 shape=alllive r=5 arm=1 stats=174 selected=0 members=1981 alloc=223456 cpu_ns=587000 ns=554557
+=== RUN   TestMA4950CleanerFileInventory/short
+    probe_test.go:107: MA4950 shape=short r=0 arm=0 stats=1981 selected=512 members=1981 alloc=806160 cpu_ns=2751000 ns=2747799
+    probe_test.go:107: MA4950 shape=short r=0 arm=1 stats=0 selected=512 members=1981 alloc=167248 cpu_ns=460000 ns=452744
+    probe_test.go:107: MA4950 shape=short r=0 arm=2 stats=1981 selected=512 members=1981 alloc=806160 cpu_ns=3170000 ns=3178750
+    probe_test.go:107: MA4950 shape=short r=1 arm=1 stats=0 selected=512 members=1981 alloc=167248 cpu_ns=1128000 ns=1123136
+    probe_test.go:107: MA4950 shape=short r=1 arm=2 stats=1981 selected=512 members=1981 alloc=806160 cpu_ns=3727000 ns=3535029
+    probe_test.go:107: MA4950 shape=short r=1 arm=0 stats=1981 selected=512 members=1981 alloc=806160 cpu_ns=3568000 ns=3561208
+    probe_test.go:107: MA4950 shape=short r=2 arm=2 stats=1981 selected=512 members=1981 alloc=806160 cpu_ns=3781000 ns=3733108
+    probe_test.go:107: MA4950 shape=short r=2 arm=0 stats=1981 selected=512 members=1981 alloc=806160 cpu_ns=3194000 ns=3188875
+    probe_test.go:107: MA4950 shape=short r=2 arm=1 stats=0 selected=512 members=1981 alloc=167248 cpu_ns=542000 ns=538614
+    probe_test.go:107: MA4950 shape=short r=3 arm=0 stats=1981 selected=512 members=1981 alloc=806160 cpu_ns=3056000 ns=3051248
+    probe_test.go:107: MA4950 shape=short r=3 arm=1 stats=0 selected=512 members=1981 alloc=167248 cpu_ns=555000 ns=550582
+    probe_test.go:107: MA4950 shape=short r=3 arm=2 stats=1981 selected=512 members=1981 alloc=806160 cpu_ns=3096000 ns=3091549
+    probe_test.go:107: MA4950 shape=short r=4 arm=1 stats=0 selected=512 members=1981 alloc=167248 cpu_ns=504000 ns=498913
+    probe_test.go:107: MA4950 shape=short r=4 arm=2 stats=1981 selected=512 members=1981 alloc=806160 cpu_ns=2724000 ns=2720197
+    probe_test.go:107: MA4950 shape=short r=4 arm=0 stats=1981 selected=512 members=1981 alloc=806160 cpu_ns=2645000 ns=2629671
+    probe_test.go:107: MA4950 shape=short r=5 arm=2 stats=1981 selected=512 members=1981 alloc=806160 cpu_ns=2890000 ns=2885928
+    probe_test.go:107: MA4950 shape=short r=5 arm=0 stats=1981 selected=512 members=1981 alloc=806160 cpu_ns=2331000 ns=2337159
+    probe_test.go:107: MA4950 shape=short r=5 arm=1 stats=0 selected=512 members=1981 alloc=167248 cpu_ns=472000 ns=467606
+=== RUN   TestMA4950CleanerFileInventory/grouped
+    probe_test.go:107: MA4950 shape=grouped r=0 arm=0 stats=1981 selected=104 members=1981 alloc=806160 cpu_ns=2352000 ns=2347716
+    probe_test.go:107: MA4950 shape=grouped r=0 arm=1 stats=1646 selected=104 members=1981 alloc=698480 cpu_ns=3744000 ns=3680187
+    probe_test.go:107: MA4950 shape=grouped r=0 arm=2 stats=1981 selected=104 members=1981 alloc=806160 cpu_ns=3648000 ns=3643172
+    probe_test.go:107: MA4950 shape=grouped r=1 arm=1 stats=1646 selected=104 members=1981 alloc=698480 cpu_ns=2332000 ns=2297610
+    probe_test.go:107: MA4950 shape=grouped r=1 arm=2 stats=1981 selected=104 members=1981 alloc=806160 cpu_ns=2397000 ns=2392253
+    probe_test.go:107: MA4950 shape=grouped r=1 arm=0 stats=1981 selected=104 members=1981 alloc=806160 cpu_ns=2292000 ns=2288567
+    probe_test.go:107: MA4950 shape=grouped r=2 arm=2 stats=1981 selected=104 members=1981 alloc=806160 cpu_ns=2524000 ns=2418883
+    probe_test.go:107: MA4950 shape=grouped r=2 arm=0 stats=1981 selected=104 members=1981 alloc=806160 cpu_ns=2559000 ns=2554588
+    probe_test.go:107: MA4950 shape=grouped r=2 arm=1 stats=1646 selected=104 members=1981 alloc=698480 cpu_ns=1958000 ns=1954432
+    probe_test.go:107: MA4950 shape=grouped r=3 arm=0 stats=1981 selected=104 members=1981 alloc=806160 cpu_ns=2346000 ns=2341987
+    probe_test.go:107: MA4950 shape=grouped r=3 arm=1 stats=1646 selected=104 members=1981 alloc=698480 cpu_ns=1946000 ns=1912378
+    probe_test.go:107: MA4950 shape=grouped r=3 arm=2 stats=1981 selected=104 members=1981 alloc=806160 cpu_ns=2210000 ns=2205511
+    probe_test.go:107: MA4950 shape=grouped r=4 arm=1 stats=1646 selected=104 members=1981 alloc=698480 cpu_ns=2140000 ns=2136146
+    probe_test.go:107: MA4950 shape=grouped r=4 arm=2 stats=1981 selected=104 members=1981 alloc=806160 cpu_ns=2414000 ns=2388837
+    probe_test.go:107: MA4950 shape=grouped r=4 arm=0 stats=1981 selected=104 members=1981 alloc=806160 cpu_ns=2572000 ns=2537111
+    probe_test.go:107: MA4950 shape=grouped r=5 arm=2 stats=1981 selected=104 members=1981 alloc=806160 cpu_ns=2386000 ns=2381707
+    probe_test.go:107: MA4950 shape=grouped r=5 arm=0 stats=1981 selected=104 members=1981 alloc=806160 cpu_ns=2362000 ns=2409019
+    probe_test.go:107: MA4950 shape=grouped r=5 arm=1 stats=1646 selected=104 members=1981 alloc=698480 cpu_ns=2029000 ns=2024498
+=== RUN   TestMA4950CleanerFileInventory/singleton
+    probe_test.go:107: MA4950 shape=singleton r=0 arm=0 stats=1981 selected=746 members=1981 alloc=1044064 cpu_ns=3053000 ns=2882113
+    probe_test.go:107: MA4950 shape=singleton r=0 arm=1 stats=1567 selected=746 members=1981 alloc=910528 cpu_ns=2829000 ns=2835482
+    probe_test.go:107: MA4950 shape=singleton r=0 arm=2 stats=1981 selected=746 members=1981 alloc=1044064 cpu_ns=2875000 ns=2870756
+    probe_test.go:107: MA4950 shape=singleton r=1 arm=1 stats=1567 selected=746 members=1981 alloc=910528 cpu_ns=2407000 ns=2372103
+    probe_test.go:107: MA4950 shape=singleton r=1 arm=2 stats=1981 selected=746 members=1981 alloc=1044064 cpu_ns=3117000 ns=3112119
+    probe_test.go:107: MA4950 shape=singleton r=1 arm=0 stats=1981 selected=746 members=1981 alloc=1044064 cpu_ns=2788000 ns=2783503
+    probe_test.go:107: MA4950 shape=singleton r=2 arm=2 stats=1981 selected=746 members=1981 alloc=1044064 cpu_ns=2634000 ns=2602630
+    probe_test.go:107: MA4950 shape=singleton r=2 arm=0 stats=1981 selected=746 members=1981 alloc=1044064 cpu_ns=3002000 ns=2997627
+    probe_test.go:107: MA4950 shape=singleton r=2 arm=1 stats=1567 selected=746 members=1981 alloc=910528 cpu_ns=2433000 ns=2428908
+    probe_test.go:107: MA4950 shape=singleton r=3 arm=0 stats=1981 selected=746 members=1981 alloc=1044064 cpu_ns=2676000 ns=2660728
+    probe_test.go:107: MA4950 shape=singleton r=3 arm=1 stats=1567 selected=746 members=1981 alloc=910528 cpu_ns=2139000 ns=2135635
+    probe_test.go:107: MA4950 shape=singleton r=3 arm=2 stats=1981 selected=746 members=1981 alloc=1044064 cpu_ns=2476000 ns=2471382
+    probe_test.go:107: MA4950 shape=singleton r=4 arm=1 stats=1567 selected=746 members=1981 alloc=910528 cpu_ns=2550000 ns=2513595
+    probe_test.go:107: MA4950 shape=singleton r=4 arm=2 stats=1981 selected=746 members=1981 alloc=1044064 cpu_ns=2718000 ns=2750023
+    probe_test.go:107: MA4950 shape=singleton r=4 arm=0 stats=1981 selected=746 members=1981 alloc=1044064 cpu_ns=2761000 ns=2755562
+    probe_test.go:107: MA4950 shape=singleton r=5 arm=2 stats=1981 selected=746 members=1981 alloc=1044064 cpu_ns=3175000 ns=3079461
+    probe_test.go:107: MA4950 shape=singleton r=5 arm=0 stats=1981 selected=746 members=1981 alloc=1044064 cpu_ns=2799000 ns=2821832
+    probe_test.go:107: MA4950 shape=singleton r=5 arm=1 stats=1567 selected=746 members=1981 alloc=910528 cpu_ns=2404000 ns=2399293
+--- PASS: TestMA4950CleanerFileInventory (0.29s)
+    --- PASS: TestMA4950CleanerFileInventory/alllive (0.06s)
+    --- PASS: TestMA4950CleanerFileInventory/short (0.06s)
+    --- PASS: TestMA4950CleanerFileInventory/grouped (0.06s)
+    --- PASS: TestMA4950CleanerFileInventory/singleton (0.07s)
+PASS

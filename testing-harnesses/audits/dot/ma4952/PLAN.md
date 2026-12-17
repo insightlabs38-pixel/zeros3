@@ -1,0 +1,3 @@
+# MA4952: independent real remote-offload cleaner holdout
+
+Use engine-built cold packs and durable stubs linked to an in-process signed S3 endpoint. Publish and reopen an authentic remote inventory after pruning one of each pair of keys. Capture the actual reachability and physical usage with the original engine. Give four files in each genuine bundle young-tail/old cohorts, preserving ordinary read integrity. Compare all member-selection booleans and exact request counters across stock, endpoint-only, and additional early failed-upper-bound arms. Confirm remote readback and full verification without running the prior synthetic inventory again. This only tests a stable inventory; it does not license a production change to registration ordering.
