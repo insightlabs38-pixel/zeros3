@@ -1,0 +1,10 @@
+=== RUN   TestMA5028ClusteredByteCohorts
+2026/12/17 10:12:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 10:12:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5028_test.go:162: MA5028 byte_budget=57900 stock_members=map[bundles/1a46cc965f64e8e4e70bd82a02bc0a2352da6c8ed393adf9300a95749b7c3693.zrb:1] actual_source_price=57900 stock_release_bound=0 complete_group_bound=0
+    zeros3_ma5028_test.go:162: MA5028 byte_budget=231600 stock_members=map[bundles/1a46cc965f64e8e4e70bd82a02bc0a2352da6c8ed393adf9300a95749b7c3693.zrb:4] actual_source_price=231600 stock_release_bound=232035 complete_group_bound=232035
+    zeros3_ma5028_test.go:186: MA5028 stock apply epoch=1 retired=4 writer_bytes=33120 original_objects_deleted=1 reported_deleted=1 provider_remaining=1 client_gets=5 client_get_bytes=98703
+    zeros3_ma5028_test.go:186: MA5028 stock apply epoch=2 retired=4 writer_bytes=33120 original_objects_deleted=2 reported_deleted=1 provider_remaining=0 client_gets=5 client_get_bytes=98703
+    zeros3_ma5028_test.go:208: MA5028 exact signed bodies=8
+--- PASS: TestMA5028ClusteredByteCohorts (0.35s)
+PASS
