@@ -125,6 +125,11 @@ export MA4896_FS="$out/stores"
 )
 . "$root/run-tools/select-cross-output.sh"
 for a in amd64 arm64;do
+ if (( $(df -m .|awk 'NR==2{print $4}') < 430 )); then
+  # Both native locks are still held; only rebuildable compiler cache
+  # can be reclaimed between architecture invocations.
+  python3 "$root/run-tools/cache-reclaim.py" "$d/cache" --min-free 620000000 --age-hours 0 >&2
+ fi
  dst="../tmp/build-$a"
  artifact="$(select_cross_output "$a" "$dst")"
  run_executable_phase "linux-$a" "../raw/linux-$a.log" "$artifact" env GOOS=linux GOARCH="$a" CGO_ENABLED=0 go build -o "$artifact" zeros3.go
