@@ -168,3 +168,17 @@ producer stamps; compose any chosen changes in a fresh stamp.
   allocate 32.6→0.6 MB; 18/18 both-control timing wins across three
   layouts and both lanes. No cold or retained-memory claim. [MA4846](ma4846/PLAN.md)
   is the separately scoped standalone qualification.
+
+- [MA4858 qualified root sizing](ma4858/README.md) preserves memory
+  savings with checked root hints. Boundary, early bad count, late
+  missing leaf, signed portable bytes, race/authority and both Linux.
+  No general latency claim. [MA4868](ma4868/PLAN.md) touches the same
+  walker; reconcile rather than stacking producer stamps.
+- [MA4866 qualified v1 describe](ma4866/README.md) sets an already
+  known length for large object descriptors only. [MA4860](ma4860/RESULT.md)
+  measured ~1.05 MB less allocation for 762,296 reply bytes. HTTP/1+2,
+  exact inverse and Linux both passed; latency not established.
+- [MA4862](ma4862/RESULT.md) mixed early admission passed; late sharing
+  intentionally forgoes some allocation savings. Catalog-only clean
+  [MA4868](ma4868/PLAN.md), typed slice [MA4864](ma4864/PLAN.md), and
+  compact streaming [MA4870](ma4870/PLAN.md) remain queued experiments.

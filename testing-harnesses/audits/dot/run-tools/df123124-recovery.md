@@ -120,8 +120,9 @@ discards only the redundant uncompressed working copy after byte
 equality. `--restore maNNNN` checks the receipt before recreating it.
 A real restoration matched the pre-archive Git blob; the first
 250-copy batch losslessly reclaimed 820,651,615 bytes; the second batch
-archived 237 additional copies and reclaimed 807,776,919 bytes. Both
-preserve exact source bytes and the original raw validation receipts.
+archived 237 additional copies and reclaimed 807,776,919 bytes. A third
+92-copy batch reclaimed 319,190,076 bytes. The roughly 1.95 GB in total
+preserves exact source bytes and original raw validation receipts.
 These are capacity figures, not benchmark or validation shortcuts.
 
 ### Prefer evicting large one-off compiler artifacts on fresh stages
