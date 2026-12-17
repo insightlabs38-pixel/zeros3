@@ -63,11 +63,19 @@ func TestMA4788LiveDeleteHoldout(t *testing.T) {
 						}
 					}()
 					must(s.CreateBucket("b"))
+					srv := NewServer(s, c, "us-east-1")
 					rootDeleteShapeMA4776 = 0
 					for i, k := range keys {
 						data := bytes.Repeat([]byte(fmt.Sprintf("%04d/", i)), 1+i%33)
-						_, e = s.PutObject("b", k, data, "text/plain", nil)
-						must(e)
+						put := httptest.NewRequest(http.MethodPut, "/b/"+k, bytes.NewReader(data))
+						put.Header.Set("Content-Type", "text/plain")
+						digest := sha256.Sum256(data)
+						must(signSigV4Request(put, c, "us-east-1", hex.EncodeToString(digest[:]), time.Now()))
+						res := httptest.NewRecorder()
+						srv.ServeHTTP(res, put)
+						if res.Code != http.StatusOK {
+							t.Fatalf("signed seed put status=%d body=%s", res.Code, res.Body.Bytes())
+						}
 					}
 					s.sealSegments()
 					p, e := s.ListObjectsV2("b", "", "", "", 1000)
@@ -78,7 +86,6 @@ func TestMA4788LiveDeleteHoldout(t *testing.T) {
 					journal := filepath.Join(root, "journal", "visibility.log")
 					before, e := os.Stat(journal)
 					must(e)
-					srv := NewServer(s, c, "us-east-1")
 					req := httptest.NewRequest(http.MethodPost, "/b?delete", bytes.NewReader(body))
 					must(signSigV4Request(req, c, "us-east-1", hex.EncodeToString(payloadSHA[:]), time.Now()))
 					w := httptest.NewRecorder()

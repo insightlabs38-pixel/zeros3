@@ -57,3 +57,10 @@ producer stamps; compose any chosen changes in a fresh stamp.
 - [MA4778 clean patch](ma4778/README.md): repeated body digest
   saved without reusing signatures. Ordinary/race, focused
   retire-all, exact inverse and both Linux builds are complete.
+- [MA4786 clean DeleteObjects](ma4786/RESULTS.md): concurrent signed
+  live deletes, replay, journal failure/panic and cut, ten
+  ordinary/race groups each, three retire-all, Linux amd64/arm64
+  and exact inverse. Standalone stamp, no merge.
+- [MA4788 live holdout](ma4788/README.md): signed 256 live roots
+  864→769 KB ordinary allocation with exact XML/reopen/history.
+  Fewer allocations at both sizes; no robust live latency claim.
