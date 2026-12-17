@@ -96,57 +96,57 @@ import (
 //      623    Content-defined chunking (CDC)
 //      900    Content-addressed chunk storage (CAS)
 //     3007    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11564    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14863    Small-object segments (inline manifests, store level 11)
-//    16573    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    17347    Manifests (immutable, JSON)
-//    19076    Visibility journal (append-only, checksummed)
-//    21650    Store: format, namespace, and object CRUD
-//    22515    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28935    Version history/restore, history pruning, ListObjectsV2
-//    29608    SigV4 authentication (header and presigned-URL)
-//    30883    Request payload checksums and S3-shaped XML error/response types
-//    31608    HTTP routing and S3 operation handlers
-//    32475    Conditional operations (PUT/GET/HEAD preconditions)
-//    33953    CopyObject
-//    34239    Multipart upload
-//    36167    Stats and reachability scanning
-//    40795    Verify
-//    41674    Store locking and safe offline GC
-//    42006    Offline compaction (`zeros3 compact`)
-//    43666    Pack reclamation and repacking (`zeros3 repack`)
-//    45997    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    46457    Online maintenance: epochs, pins, live GC and repack (B4)
-//    50629    Optimization scheduling: dirty families, bounded slices (DF27)
-//    51141    Physical tiers: status and pack movement (`zeros3 tier`)
-//    51654    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    52887    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    57314    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    60331    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    61313    Delta sync client, credentials, and parallel transfer
-//    65750    Bulk logical-chunk transport (v2)
-//    66691    Recursive directory sync
-//    67621    Remote replication (`zeros3 replicate`)
-//    68991    Peer-assisted corruption repair (`zeros3 repair`)
-//    69966    Namespace (prefix/bucket) replication
-//    72816    Copy-on-write namespace fork (`zeros3 fork`)
-//    73024    Snapshots and restore
-//    75580    Structural diff and inspect (introspection)
-//    78231    Portable snapshot bundles (`zeros3 bundle`)
-//    80053    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    80933    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   100726    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   113172    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   121072    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   122158    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   123572    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   124804    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   126259    Verified decoded-window cache (B9)
-//   128545    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   129901    Windowed and estimated similarity deltas (extracted dcore)
-//   132160    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   140322    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   146594    CLI dispatch, HTTP server/startup, and main
+//    11565    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14864    Small-object segments (inline manifests, store level 11)
+//    16574    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    17348    Manifests (immutable, JSON)
+//    19077    Visibility journal (append-only, checksummed)
+//    21651    Store: format, namespace, and object CRUD
+//    22516    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28936    Version history/restore, history pruning, ListObjectsV2
+//    29609    SigV4 authentication (header and presigned-URL)
+//    30884    Request payload checksums and S3-shaped XML error/response types
+//    31609    HTTP routing and S3 operation handlers
+//    32476    Conditional operations (PUT/GET/HEAD preconditions)
+//    33954    CopyObject
+//    34240    Multipart upload
+//    36168    Stats and reachability scanning
+//    40796    Verify
+//    41675    Store locking and safe offline GC
+//    42007    Offline compaction (`zeros3 compact`)
+//    43667    Pack reclamation and repacking (`zeros3 repack`)
+//    46001    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    46461    Online maintenance: epochs, pins, live GC and repack (B4)
+//    50742    Optimization scheduling: dirty families, bounded slices (DF27)
+//    51254    Physical tiers: status and pack movement (`zeros3 tier`)
+//    51767    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    53000    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    57433    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    60634    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    61616    Delta sync client, credentials, and parallel transfer
+//    66053    Bulk logical-chunk transport (v2)
+//    66994    Recursive directory sync
+//    67924    Remote replication (`zeros3 replicate`)
+//    69294    Peer-assisted corruption repair (`zeros3 repair`)
+//    70269    Namespace (prefix/bucket) replication
+//    73119    Copy-on-write namespace fork (`zeros3 fork`)
+//    73327    Snapshots and restore
+//    75883    Structural diff and inspect (introspection)
+//    78534    Portable snapshot bundles (`zeros3 bundle`)
+//    80356    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    81236    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   101029    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   113475    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   121375    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   122461    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   123875    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   125107    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   126562    Verified decoded-window cache (B9)
+//   128848    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   130204    Windowed and estimated similarity deltas (extracted dcore)
+//   132463    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   140625    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   146897    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -9549,7 +9549,8 @@ type packUsage struct {
 	gain int64
 	// optional: selected only for its compression gain, with nothing to
 	// reclaim (discretionary work, DF83).
-	optional bool
+	optional  bool
+	mergeOnly bool // added by the small merge, not by raw compression or reclamation
 }
 
 const (
@@ -45457,6 +45458,9 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			})
 			if err == nil && info.id == u.ID {
 				delete(skip, u.idx)
+				if enc.isolate {
+					s.retire.cancel(u.tier, u.ID)
+				}
 				res.PacksKeptUnchanged++
 				res.PacksRewritten--
 				return true
@@ -47022,15 +47026,32 @@ func (r *retireSet) dropUnswapped() {
 // unlinkSwapped removes every retired pack file that left the locator. The
 // caller holds the reader lease and has drained the operations that could
 // still name them.
+// compareRetirePathKeys preserves the old concatenated key order.
+// Standard tiers are prefix-free; future tier names may not be.
+func compareRetirePathKeys(a, b [2]string) int {
+	if a[0] == b[0] {
+		return cmp.Compare(a[1], b[1])
+	}
+	if strings.HasPrefix(a[0], b[0]) || strings.HasPrefix(b[0], a[0]) {
+		return cmp.Compare(a[0]+a[1], b[0]+b[1])
+	}
+	return cmp.Compare(a[0], b[0])
+}
+
 func (r *retireSet) unlinkSwapped(rep *MaintReport, fds *packFDCache) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	dirs := map[string]bool{}
-	for _, k := range slices.SortedFunc(maps.Keys(r.m), func(a, b [2]string) int { return cmp.Compare(a[0]+a[1], b[0]+b[1]) }) {
-		e := r.m[k]
-		if !e.swapped {
-			continue
+	// Hold retire.mu across readiness, order and unlinks, as before.
+	var ready [][2]string
+	for k, e := range r.m {
+		if e.swapped {
+			ready = append(ready, k)
 		}
+	}
+	slices.SortFunc(ready, compareRetirePathKeys)
+	for _, k := range ready {
+		e := r.m[k]
 		fireTestHook(hookMaintBeforePackUnlink)
 		if err := fds.unlinked(func() error { return os.Remove(e.path) }, e.path); err != nil && !os.IsNotExist(err) {
 			return fmt.Errorf("removing pack %s: %w", k[1], err)
@@ -48211,6 +48232,16 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 			return rep, err
 		}
 	}
+	// The ordinary caps may clip a small-merge run to one source. Such a
+	// pass can stage and re-encode the same pack over and over. The
+	// existing verified keep path is allowed to avoid the stage only
+	// after proving the actual replacement bytes equal those on disk.
+	if len(doomed) == 1 && doomed[0].mergeOnly && doomed[0].DeadRecords == 0 &&
+		dest == nil && !opt.Placement && opt.Layout == layoutLocality &&
+		doomed[0].v2 == s.packFormatV2() &&
+		opt.Compress && opt.BlockLog == 0 && opt.MaxStageBytes == 0 {
+		enc.keepUnchanged = true
+	}
 	if dest == nil && opt.Layout != layoutRecon && len(doomed) > 0 && !slices.ContainsFunc(doomed, func(u packUsage) bool { return !u.optional }) {
 		var narrowed int
 		enc.fanout = s.fg.optionalFanout(&narrowed)
@@ -48222,6 +48253,9 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 			s.retire.add(u.tier, u.ID, s.packSnap().packs[u.idx].path, u.Size)
 		}
 		var rres RepackResult
+		if enc.keepUnchanged {
+			rres.PacksRewritten = len(doomed)
+		}
 		carry, err = s.carryLivePacks(doomed, live, dest, opt.TargetBytes, enc, &rres)
 		rep.PacksWritten += rres.PacksWritten
 		rep.RecordsCopied += rres.RecordsCopied
@@ -48988,11 +49022,22 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 // while their stored live bytes fit; the filesystem still arbitrates.
 func (s *Store) maintFitSpace(sel []packUsage, rep *MaintReport) []packUsage {
 	staged := map[tier]int64{}
+	var packDirs [numTiers]string
 	kept := sel[:0]
 	for _, u := range sel {
 		if !u.fullyDead() {
 			need := staged[u.tier] + u.LiveBytes + u.overhead + int64(u.LiveRecords)*packRecordBytes + packHeaderSize + packFooterSize
-			if err := s.space.spare(tierPackDir(s.root, u.tier), need, 4); err != nil {
+			var dir string
+			if u.tier < numTiers {
+				dir = packDirs[u.tier]
+				if dir == "" {
+					dir = tierPackDir(s.root, u.tier)
+					packDirs[u.tier] = dir
+				}
+			} else {
+				dir = tierPackDir(s.root, u.tier)
+			}
+			if err := s.space.spare(dir, need, 4); err != nil {
 				rep.PacksDeferred++
 				rep.DeferredSourceBytes += u.Size
 				rep.RewriteSourceBytes -= min(rep.RewriteSourceBytes, u.Size)
@@ -49082,10 +49127,14 @@ func maintMergeSmall(st *packState, small, sel []packUsage, rep *MaintReport) []
 	for _, u := range sel {
 		chosen[u.idx] = true
 	}
-	byTier := map[tier][]packUsage{}
-	for _, u := range small {
+	type sealEntry struct {
+		pos int
+		mod time.Time
+	}
+	byTier := map[tier][]sealEntry{}
+	for i, u := range small {
 		if !chosen[u.idx] {
-			byTier[u.tier] = append(byTier[u.tier], u)
+			byTier[u.tier] = append(byTier[u.tier], sealEntry{pos: i})
 		}
 	}
 	for _, t := range slices.Sorted(maps.Keys(byTier)) {
@@ -49093,28 +49142,29 @@ func maintMergeSmall(st *packState, small, sel []packUsage, rep *MaintReport) []
 		if len(us) < smallMergeFanIn {
 			continue
 		}
-		at := make(map[int32]time.Time, len(us))
-		for _, u := range us {
-			if fi, err := os.Stat(st.packs[u.idx].path); err == nil {
-				at[u.idx] = fi.ModTime()
+		for i := range us {
+			if fi, err := os.Stat(st.packs[small[us[i].pos].idx].path); err == nil {
+				us[i].mod = fi.ModTime()
 			}
 		}
-		slices.SortStableFunc(us, func(a, b packUsage) int {
-			return cmp.Or(at[a.idx].Compare(at[b.idx]), cmp.Compare(a.ID, b.ID))
+		slices.SortStableFunc(us, func(a, b sealEntry) int {
+			return cmp.Or(a.mod.Compare(b.mod), cmp.Compare(small[a.pos].ID, small[b.pos].ID))
 		})
 		best, bestBytes := 0, int64(math.MaxInt64)
 		for i := 0; i+smallMergeFanIn <= len(us); i++ {
 			var b int64
 			for _, u := range us[i : i+smallMergeFanIn] {
-				b += u.Size
+				b += small[u.pos].Size
 			}
 			if b < bestBytes {
 				best, bestBytes = i, b
 			}
 		}
-		for _, u := range us[best : best+smallMergeFanIn] {
+		for _, e := range us[best : best+smallMergeFanIn] {
+			u := small[e.pos]
 			u.gain = max(u.gain, u.Reclaimable+segPackCost)
 			u.optional = true
+			u.mergeOnly = true
 			sel = append(sel, u)
 			rep.SmallMerged++
 		}
@@ -49545,6 +49595,65 @@ func (s *Store) maintDropRedundantLoose(files []looseRedundant, opt MaintOptions
 	return nil
 }
 
+func collectSwapOrdinals(st *packState, doomed []packUsage, pending map[[2]string]*retireEnt) []int32 {
+	// Use the old straight scan for narrow invocations. The wide path
+	// only collects the current carry set, not unrelated retirees.
+	wide := false
+	if len(st.packs) >= 4096 && len(doomed) >= 32 {
+		n := 0
+		for _, u := range doomed {
+			if pending[[2]string{u.Tier, u.ID}] != nil {
+				n++
+				if n >= 32 {
+					wide = true
+					break
+				}
+			}
+		}
+	}
+	if !wide {
+		var idx []int32
+		for _, u := range doomed {
+			e := pending[[2]string{u.Tier, u.ID}]
+			if e == nil {
+				continue // republished meanwhile: the file is a live pack again
+			}
+			for i, p := range st.packs {
+				if p.tier == u.tier && p.id == u.ID && !st.isGone(uint32(i)) {
+					idx = append(idx, int32(i))
+				}
+			}
+			e.swapped = true
+		}
+		return idx
+	}
+	type identity struct {
+		t  tier
+		id string
+	}
+	// Set e.swapped exactly where the old scan does, even for a pack that
+	// has already disappeared. Only uncancelled current retirees qualify.
+	chosen := make(map[identity]struct{}, len(doomed))
+	for _, u := range doomed {
+		e := pending[[2]string{u.Tier, u.ID}]
+		if e == nil {
+			continue
+		}
+		chosen[identity{u.tier, u.ID}] = struct{}{}
+		e.swapped = true
+	}
+	if len(chosen) == 0 {
+		return nil
+	}
+	var idx []int32
+	for i, p := range st.packs {
+		if _, match := chosen[identity{p.tier, p.id}]; match && !st.isGone(uint32(i)) {
+			idx = append(idx, int32(i))
+		}
+	}
+	return idx
+}
+
 // maintSwap takes the doomed packs out of the locator. Their condemned records
 // are held for the moment it takes: a record revived before the hold may have
 // been found in a doomed pack by a writer, so it is carried first; a pin after
@@ -49575,20 +49684,8 @@ func (s *Store) maintSwap(ep *maintEpoch, carry *packCarry, condemned [][32]byte
 	ts := time.Now()
 	s.packMu.Lock()
 	st := s.packSnap()
-	var idx []int32
 	s.retire.mu.Lock()
-	for _, u := range carry.doomed {
-		e := s.retire.m[[2]string{u.Tier, u.ID}]
-		if e == nil {
-			continue // republished meanwhile: the file is a live pack again
-		}
-		for i, p := range st.packs {
-			if p.tier == u.tier && p.id == u.ID && !st.isGone(uint32(i)) {
-				idx = append(idx, int32(i))
-			}
-		}
-		e.swapped = true
-	}
+	idx := collectSwapOrdinals(st, carry.doomed, s.retire.m)
 	s.retire.mu.Unlock()
 	s.packSt.Store(st.withoutPacks(idx))
 	s.packMu.Unlock()
@@ -50229,7 +50326,7 @@ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[
 	})
 	compact := s.remoteCompactions(st, order, opt.MaxLivePercent)
 	staged := map[tier]int64{}
-	ready := map[tier]bool{tierHot: true}
+	var paths [numTiers]string
 	classes := s.placeClasses(st, order, tg, pr)
 	for _, idx := range order {
 		p := st.packs[idx]
@@ -50272,13 +50369,15 @@ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[
 			if mask&(1<<t) == 0 {
 				continue
 			}
-			if !ready[t] {
-				if err := s.prepareTier(t); err != nil {
-					return sel, fmt.Errorf("maintenance: placement: %w", err)
+			if paths[t] == "" {
+				if t != tierHot {
+					if err := s.prepareTier(t); err != nil {
+						return sel, fmt.Errorf("maintenance: placement: %w", err)
+					}
 				}
-				ready[t] = true
+				paths[t] = tierPackDir(s.root, t)
 			}
-			if s.space.spare(tierPackDir(s.root, t), staged[t]+need, 4) != nil {
+			if s.space.spare(paths[t], staged[t]+need, 4) != nil {
 				fits = false
 			}
 		}
@@ -50472,6 +50571,7 @@ func (s *Store) remoteCleanSelect(st *packState, usages []packUsage, rep *MaintR
 	}
 	objs := map[string]*object{}
 	now := time.Now()
+	members := 0
 	for i, p := range st.packs {
 		b := remoteBodyAt(p.path)
 		if b == nil || st.isGone(uint32(i)) {
@@ -50484,6 +50584,7 @@ func (s *Store) remoteCleanSelect(st *packState, usages []packUsage, rep *MaintR
 		}
 		o.live += b.side.Size // until its usage says otherwise
 		o.members = append(o.members, int32(i))
+		members++
 		age := time.Duration(0) // the stub's time is its offload's; unknown is 0
 		if fi, err := os.Stat(p.path); err == nil {
 			age = max(now.Sub(fi.ModTime()), 0)
@@ -50500,7 +50601,7 @@ func (s *Store) remoteCleanSelect(st *packState, usages []packUsage, rep *MaintR
 			objs[b.side.Key].live += u.livePhysical() - b.side.Size
 		}
 	}
-	out := map[int32]bool{}
+	out := make(map[int32]bool, members)
 	for _, o := range objs {
 		cl := c.clean(o.size, o.live, o.age)
 		if cl {
@@ -50613,16 +50714,28 @@ func (s *Store) remoteCollectDue(now time.Time) bool {
 	if s.remoteRecheck {
 		return true
 	}
-	ents, _ := os.ReadDir(tierPackDir(s.root, tierCold))
-	for _, e := range ents {
-		if strings.HasSuffix(e.Name(), remoteRetiredSuffix) {
-			return true
+	dir := tierPackDir(s.root, tierCold)
+	f, err := os.Open(dir)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	// This is only an existential scheduling hint. The collector itself
+	// still verifies the complete namespace and ownership before deleting.
+	for {
+		names, err := f.Readdirnames(128)
+		for _, name := range names {
+			if strings.HasSuffix(name, remoteRetiredSuffix) {
+				return true
+			}
+			if id, ok := strings.CutSuffix(name, remoteSidecarSuffix); ok && !isRemoteStub(filepath.Join(dir, id+packFileSuffix)) {
+				return true
+			}
 		}
-		if id, ok := strings.CutSuffix(e.Name(), remoteSidecarSuffix); ok && !isRemoteStub(filepath.Join(tierPackDir(s.root, tierCold), id+packFileSuffix)) {
-			return true
+		if err != nil || len(names) == 0 {
+			return false
 		}
 	}
-	return false
 }
 
 // =============================================================================
@@ -56272,8 +56385,14 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	// owning keys is its prune cohort, and only packs of one cohort share a
 	// bundle, so deleting or pruning keys retires whole bundles.
 	st := s.packSnap()
+	// Arrival grouping does not use prune cohorts. Keep the observer so
+	// the reachability walk, metadata checks and authority folding are unchanged.
+	skipCohorts := opt.ignoreCohorts || opt.online && remoteBundleHold > 0
 	owners := map[int32]map[string]struct{}{}
-	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+		if skipCohorts {
+			return
+		}
 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
 		for _, c := range chunks {
 			sum, err := decodeHexSHA256(c.SHA256)
@@ -56301,7 +56420,7 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
 	}
 	metadata := map[string]bool{}
-	for _, u := range s.packUsages(rr.live()) {
+	for _, u := range s.packUsagesLive(rr.liveSet()) {
 		if u.LiveManifestRecords > 0 {
 			metadata[u.ID] = true
 		}
@@ -56322,7 +56441,7 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 		if err != nil {
 			return rep, err
 		}
-		cands = append(cands, offloadMember{info: p, mod: fi.ModTime(), cohort: remoteCohort(owners[int32(i)], opt.ignoreCohorts)})
+		cands = append(cands, offloadMember{info: p, mod: fi.ModTime(), cohort: remoteCohort(owners[int32(i)], skipCohorts)})
 	}
 	if opt.online && remoteBundleHold > 0 {
 		// Small packs arrive about one per pass, each from different keys, so
@@ -57586,6 +57705,43 @@ type remoteReleased struct {
 	Released string `json:"released"`
 }
 
+// trimReleased keeps the recently acknowledged release available for a
+// retry even when its backup ID predates all other release tombstones.
+// The registry retains ID order for binary search, not release time order.
+func trimReleased(owned []remoteReleased, limit int, acknowledged string) []remoteReleased {
+	n := len(owned) - limit
+	if n <= 0 {
+		return owned
+	}
+	older := func(a, b remoteReleased) int {
+		// Keep the just-acknowledged ID through this trim, including when
+		// the clock did not advance or the event timestamps are equal.
+		switch {
+		case a.ID == acknowledged && b.ID != acknowledged:
+			return 1
+		case b.ID == acknowledged && a.ID != acknowledged:
+			return -1
+		}
+		if c := strings.Compare(a.Released, b.Released); c != 0 {
+			return c
+		}
+		return strings.Compare(a.ID, b.ID)
+	}
+	if n == 1 {
+		i := 0
+		for j := 1; j < len(owned); j++ {
+			if older(owned[j], owned[i]) < 0 {
+				i = j
+			}
+		}
+		return slices.Delete(owned, i, i+1)
+	}
+	slices.SortFunc(owned, older)
+	owned = slices.Delete(owned, 0, n)
+	slices.SortFunc(owned, func(a, b remoteReleased) int { return strings.Compare(a.ID, b.ID) })
+	return owned
+}
+
 type remoteRegistry struct {
 	Format     int              `json:"format"`
 	Repository string           `json:"repository_id"`
@@ -57613,7 +57769,6 @@ func (g *remoteRegistry) validate() error {
 	case g.Roots == nil || g.Released == nil:
 		return errors.New("registry lists are missing")
 	}
-	seen := map[string]bool{}
 	for i, r := range g.Roots {
 		if !validBackupID(r.ID) || i > 0 && g.Roots[i-1].ID >= r.ID {
 			return fmt.Errorf("registry root %q is invalid or out of order", r.ID)
@@ -57621,10 +57776,17 @@ func (g *remoteRegistry) validate() error {
 		if !isLowerHex(r.ManifestSHA256, 64) || !isLowerHex(r.InventorySHA256, 64) || r.ManifestBytes <= int64(len(remoteRootMagic)) || r.ManifestBytes > remoteRootMaxBytes || r.Objects < 0 || r.ObjectBytes < 0 {
 			return fmt.Errorf("registry root %s is malformed", r.ID)
 		}
-		seen[r.ID] = true
 	}
+	root := 0
 	for i, r := range g.Released {
-		if !validBackupID(r.ID) || i > 0 && g.Released[i-1].ID >= r.ID || seen[r.ID] {
+		if !validBackupID(r.ID) || i > 0 && g.Released[i-1].ID >= r.ID {
+			return fmt.Errorf("released root %q is invalid, out of order or still listed", r.ID)
+		}
+		for root < len(g.Roots) && g.Roots[root].ID < r.ID {
+			root++
+		}
+		collision := root < len(g.Roots) && g.Roots[root].ID == r.ID
+		if collision {
 			return fmt.Errorf("released root %q is invalid, out of order or still listed", r.ID)
 		}
 	}
@@ -57670,10 +57832,15 @@ func (g *remoteRegistry) bound(cfg remoteConfig, repository string) error {
 
 // next returns a copy for generation+1 chained to cur (whose digest is sum).
 func (g *remoteRegistry) next(sum string) *remoteRegistry {
+	return g.nextWithOwnedRoots(sum, slices.Clone(g.Roots))
+}
+
+// nextWithOwnedRoots takes an independently allocated root slice.
+func (g *remoteRegistry) nextWithOwnedRoots(sum string, roots []remoteRootRef) *remoteRegistry {
 	n := *g
 	n.Generation, n.Prev, n.Sum = g.Generation+1, sum, ""
 	n.Updated = time.Now().UTC().Format(time.RFC3339)
-	n.Roots = slices.Clone(g.Roots)
+	n.Roots = roots
 	n.Released = slices.Clone(g.Released)
 	return &n
 }
@@ -57982,6 +58149,11 @@ func commitRegistry(ctx context.Context, root string, rs *remoteStore, m *remote
 	if err != nil {
 		return err
 	}
+	// The read-back and recovery path use the same metadata limit. Do not
+	// persist an intent or replace the last readable registry if it cannot fit.
+	if len(data) > remoteRegistryMaxBytes {
+		return fmt.Errorf("remote registry: next generation is %d bytes, over the %d-byte read-back limit; registry unchanged", len(data), remoteRegistryMaxBytes)
+	}
 	m.PendingGeneration, m.PendingSHA = next.Generation, next.Sum
 	if err := writeRemoteManaged(root, m); err != nil {
 		return err
@@ -58119,9 +58291,45 @@ func (b *remoteProtectedBuilder) decode(data []byte) (*remoteRootManifest, error
 func (b *remoteProtectedBuilder) finish(roots int) *remoteProtectedSet {
 	p := &remoteProtectedSet{roots: roots}
 	for k := 1; k < len(b.runs); k++ {
-		p.ids[k] = mergeSortedIDs(b.runs[k])
+		p.ids[k] = mergeSortedIDs(coalesceProtectedRuns(b.runs[k]))
 	}
 	return p
+}
+
+// coalesceProtectedRuns only collapses exact duplicate checked rows. It
+// does not compare root metadata or avoid fetching and validating any root.
+// Cap pair testing, and allocate a replacement row of run headers only
+// after establishing an exact duplicate.
+func coalesceProtectedRuns(runs [][]remoteProtID) [][]remoteProtID {
+	if len(runs) < 4 || len(runs) > 32 {
+		return runs
+	}
+	var duplicate uint32
+	for i, r := range runs {
+		if len(r) < 8 {
+			continue
+		}
+		for j, prior := range runs[:i] {
+			if duplicate&(1<<j) != 0 || len(prior) != len(r) ||
+				prior[0].ID != r[0].ID || prior[len(r)-1].ID != r[len(r)-1].ID {
+				continue
+			}
+			if slices.Equal(prior, r) {
+				duplicate |= 1 << i
+				break
+			}
+		}
+	}
+	if duplicate == 0 {
+		return runs
+	}
+	keep := make([][]remoteProtID, 0, len(runs))
+	for i, r := range runs {
+		if duplicate&(1<<i) == 0 {
+			keep = append(keep, r)
+		}
+	}
+	return keep
 }
 
 // mergeSortedIDs is the sorted union of runs, each strictly increasing by ID: a k-way merge over a binary heap of
@@ -58294,7 +58502,14 @@ var zeroPage = make([]byte, 64<<10)
 // the source's holes as holes, and hashes the logical content (holes as
 // zeros) into h. Where the filesystem cannot report holes it copies all.
 func copySparse(dst, src *os.File, size int64, h hash.Hash) error {
-	buf := make([]byte, 1<<20)
+	var scratch []byte
+	return copySparseScratch(dst, src, size, h, &scratch)
+}
+
+// copySparseScratch borrows an operation-local buffer, growing only
+// when there are physical bytes to read. It is never used by sync workers.
+func copySparseScratch(dst, src *os.File, size int64, h hash.Hash, scratch *[]byte) error {
+	const limit = 1 << 20
 	var off int64
 	for off < size {
 		data, err := src.Seek(off, seekData)
@@ -58316,8 +58531,12 @@ func copySparse(dst, src *os.File, size int64, h hash.Hash) error {
 			z -= n
 		}
 		for p := data; p < hole; {
-			n := int(min(int64(len(buf)), hole-p))
-			k, err := src.ReadAt(buf[:n], p)
+			n := int(min(limit, hole-p))
+			if len(*scratch) < n {
+				*scratch = make([]byte, max(n, min(limit, len(*scratch)*2)))
+			}
+			buf := (*scratch)[:n]
+			k, err := src.ReadAt(buf, p)
 			if k < n {
 				if err == nil || err == io.EOF {
 					err = io.ErrUnexpectedEOF
@@ -58431,7 +58650,7 @@ func captureStore(src, dst string, inv io.Writer, managed []byte, base *backupBa
 					}
 					h.Write(managed)
 					size = int64(len(managed))
-				} else if n, sum, linked, err := base.link(r, sp, dp); err != nil {
+				} else if n, sum, linked, err := base.link(r, sp, dp, &batch.scratch); err != nil {
 					return fmt.Errorf("backup: %s: %w", r, err)
 				} else if linked {
 					size, h = n, fixedHash(sum[:])
@@ -58472,9 +58691,10 @@ func captureStore(src, dst string, inv io.Writer, managed []byte, base *backupBa
 // anything that relies on the files is published or acknowledged; close
 // releases what an error left open.
 type durableBatch struct {
-	files []*os.File
-	err   error
-	after func() error // run after each successful flush (a checkpoint)
+	scratch []byte
+	files   []*os.File
+	err     error
+	after   func() error // run after each successful flush (a checkpoint)
 }
 
 var durableBatchFiles, durableBatchWorkers = 256, 4
@@ -58554,7 +58774,7 @@ func copyFileBatched(src, dst string, h hash.Hash, batch *durableBatch) (int64, 
 	if err != nil {
 		return 0, err
 	}
-	if err := copySparse(out, in, fi.Size(), h); err != nil {
+	if err := copySparseScratch(out, in, fi.Size(), h, &batch.scratch); err != nil {
 		out.Close()
 		return 0, err
 	}
@@ -58663,7 +58883,7 @@ func (b *backupBase) close() {
 // its size and digest. n < 0 marks a same-size candidate whose bytes
 // differed; the caller then copies. An error is returned only for a failure
 // that a copy would hit too (the source cannot be read).
-func (b *backupBase) link(rel, src, dst string) (n int64, sum [32]byte, linked bool, err error) {
+func (b *backupBase) link(rel, src, dst string, scratch *[]byte) (n int64, sum [32]byte, linked bool, err error) {
 	if b == nil || rel == remoteManagedName {
 		return 0, sum, false, nil
 	}
@@ -58686,7 +58906,7 @@ func (b *backupBase) link(rel, src, dst string) (n int64, sum [32]byte, linked b
 			return out, false, err
 		}
 		h := sha256.New()
-		if err := copySparse(nil, f, l.size, h); err != nil {
+		if err := copySparseScratch(nil, f, l.size, h, scratch); err != nil {
 			return out, false, err
 		}
 		copy(out[:], h.Sum(nil))
@@ -58746,20 +58966,21 @@ func readBackupInventory(name string, fn func(backupInventoryLine) error) ([32]b
 		if err != nil {
 			return zero, 0, fmt.Errorf("backup inventory: line %d: %v", n+2, err)
 		}
-		s := string(line[:len(line)-1])
-		a, rest, ok1 := strings.Cut(s, " ")
-		sz, p, ok2 := strings.Cut(rest, " ")
+		a, rest, ok1 := bytes.Cut(line[:len(line)-1], []byte(" "))
+		sz, path, ok2 := bytes.Cut(rest, []byte(" "))
+		p := string(path) // neither the digest nor the decimal field may outlive the buffer
 		var l backupInventoryLine
-		size, perr := strconv.ParseInt(sz, 10, 64)
-		l.dir = a == "dir"
-		if !ok1 || !ok2 || !l.dir && !isLowerHex(a, 64) || l.dir && sz != "0" || perr != nil || size < 0 || sz != strconv.FormatInt(size, 10) || !backupPathOK(p) {
+		size, perr := strconv.ParseInt(string(sz), 10, 64)
+		l.dir = bytes.Equal(a, []byte("dir"))
+		canonical := len(sz) > 0 && sz[0] >= '0' && sz[0] <= '9' && (len(sz) == 1 || sz[0] != '0')
+		if !ok1 || !ok2 || !l.dir && !isLowerHex(string(a), 64) || l.dir && !bytes.Equal(sz, []byte("0")) || perr != nil || !canonical || !backupPathOK(p) {
 			return zero, 0, fmt.Errorf("backup inventory: line %d is malformed", n+2)
 		}
 		if prev != "" && backupPathCompare(prev, p) >= 0 {
 			return zero, 0, fmt.Errorf("backup inventory: line %d is out of order or repeated", n+2)
 		}
 		if !l.dir {
-			hex.Decode(l.sum[:], []byte(a))
+			hex.Decode(l.sum[:], a)
 		}
 		l.size, l.path, prev = size, p, p
 		if err := fn(l); err != nil {
@@ -58863,43 +59084,78 @@ func verifyRemoteObjects(ctx context.Context, rs *remoteStore, objs map[string]*
 	return total.Load(), errors.Join(errs...)
 }
 
-type tailWriter struct {
-	h    hash.Hash
-	tail []byte
-	max  int
+type remoteBundleTail struct {
+	h      hash.Hash
+	b      []byte
+	off, n int
 }
 
-func (w *tailWriter) Write(p []byte) (int, error) {
+func (w *remoteBundleTail) Write(p []byte) (int, error) {
 	w.h.Write(p)
-	w.tail = append(w.tail, p...)
-	if len(w.tail) > 2*w.max {
-		w.tail = append(w.tail[:0], w.tail[len(w.tail)-w.max:]...)
+	if len(w.b) == 0 {
+		return len(p), nil
 	}
+	if len(p) >= len(w.b) {
+		copy(w.b, p[len(p)-len(w.b):])
+		w.off, w.n = 0, len(w.b)
+		return len(p), nil
+	}
+	n := copy(w.b[w.off:], p)
+	copy(w.b, p[n:])
+	w.off = (w.off + len(p)) % len(w.b)
+	w.n = min(w.n+len(p), len(w.b))
 	return len(p), nil
 }
 
+func (w *remoteBundleTail) end(n int) []byte {
+	if n <= 0 || n > w.n {
+		return nil
+	}
+	p := w.off - n
+	if p < 0 {
+		p += len(w.b)
+	}
+	if p+n <= len(w.b) {
+		return w.b[p : p+n : p+n]
+	}
+	out := make([]byte, n)
+	k := copy(out, w.b[p:])
+	copy(out[k:], w.b[:n-k])
+	return out
+}
+
 func verifyRemoteObject(ctx context.Context, rs *remoteStore, key string, o *imageObject) error {
-	var w *tailWriter
-	err := rs.stream(ctx, key, o.entry.Size, func() io.Writer { w = &tailWriter{h: sha256.New(), max: 1 << 20}; return w })
+	var w *remoteBundleTail
+	var h hash.Hash
+	err := rs.stream(ctx, key, o.entry.Size, func() io.Writer {
+		h = sha256.New()
+		if o.entry.Kind != 2 {
+			// Only bundles consume trailer bytes; every attempt still uses a fresh hash.
+			return h
+		}
+		w = &remoteBundleTail{h: h, b: make([]byte, min(max(o.entry.Size, 0), 1<<20))}
+		return w
+	})
 	if err != nil {
 		return fmt.Errorf("remote object %s: %w", key, err)
 	}
-	if !bytes.Equal(w.h.Sum(nil), o.entry.SHA256[:]) {
+	if !bytes.Equal(h.Sum(nil), o.entry.SHA256[:]) {
 		return fmt.Errorf("remote object %s has a different SHA-256 than its sidecars record", key)
 	}
 	if o.entry.Kind != 2 {
 		return nil
 	}
-	t := w.tail[max(0, len(w.tail)-w.max):]
-	if len(t) < 16 || string(t[len(t)-8:]) != remoteBundleMagic {
+	footer := w.end(16)
+	if len(footer) != 16 || string(footer[8:]) != remoteBundleMagic {
 		return fmt.Errorf("remote bundle %s has no trailer", key)
 	}
-	n := binary.LittleEndian.Uint64(t[len(t)-16 : len(t)-8])
-	if n > uint64(len(t)-16) {
+	n := binary.LittleEndian.Uint64(footer[:8])
+	if n > uint64(w.n-16) {
 		return fmt.Errorf("remote bundle %s: trailer exceeds the bytes read", key)
 	}
+	t := w.end(int(n) + 16)
 	var tr remoteBundleTrailer
-	if err := json.Unmarshal(t[len(t)-16-int(n):len(t)-16], &tr); err != nil {
+	if err := json.Unmarshal(t[:int(n)], &tr); err != nil {
 		return fmt.Errorf("remote bundle %s: trailer: %w", key, err)
 	}
 	for _, m := range o.members {
@@ -59405,9 +59661,12 @@ func RemoteBackupCreate(root string, opt RemoteBackupOptions) (rep RemoteBackupR
 	msum := sha256.Sum256(body)
 	ref := remoteRootRef{ID: id, ManifestSHA256: hex.EncodeToString(msum[:]), ManifestBytes: int64(len(body)), InventorySHA256: hex.EncodeToString(invSum[:]),
 		Objects: rep.Objects, ObjectBytes: rep.ObjectBytes, Created: man.Created.UTC().Format(time.RFC3339), Source: srcLabel}
-	next := g.next(g.Sum)
-	i, _ := slices.BinarySearchFunc(next.Roots, id, func(r remoteRootRef, id string) int { return strings.Compare(r.ID, id) })
-	next.Roots = slices.Insert(next.Roots, i, ref)
+	i, _ := slices.BinarySearchFunc(g.Roots, id, func(r remoteRootRef, id string) int { return strings.Compare(r.ID, id) })
+	roots := make([]remoteRootRef, len(g.Roots)+1)
+	copy(roots, g.Roots[:i])
+	roots[i] = ref
+	copy(roots[i+1:], g.Roots[i:])
+	next := g.nextWithOwnedRoots(g.Sum, roots)
 	if err := commitRegistry(ctx, root, rs, m, next, etag); err != nil {
 		return rep, fmt.Errorf("backup create: %w", err)
 	}
@@ -59471,7 +59730,7 @@ func resumeBackup(dest string, g *remoteRegistry, rep *RemoteBackupReport) (bool
 			if ref, ok := g.root(man.Backup); ok && ref.ManifestSHA256 == hex.EncodeToString(msum[:]) {
 				// Committed before the interruption: finish this same backup.
 				var st captureStats
-				err := checkBackupImage(dest, func(l backupInventoryLine) {
+				err := checkBackupImage(dest, ref.InventorySHA256, -1, func(l backupInventoryLine) {
 					if !l.dir {
 						st.Files++
 						st.Bytes += l.size
@@ -59502,9 +59761,12 @@ func resumeBackup(dest string, g *remoteRegistry, rep *RemoteBackupReport) (bool
 
 // checkBackupImage hashes every inventoried file of an artifact's image and
 // fails on any difference; fn sees each line.
-func checkBackupImage(artifact string, fn func(backupInventoryLine)) error {
+func checkBackupImage(artifact, inventorySHA string, inventoryBytes int64, fn func(backupInventoryLine)) error {
 	image := filepath.Join(artifact, backupImageDir)
-	_, _, err := readBackupInventory(filepath.Join(artifact, backupInventoryName), func(l backupInventoryLine) error {
+	var scratch []byte
+	h := sha256.New()
+	var sum [32]byte
+	invSum, invSize, err := readBackupInventory(filepath.Join(artifact, backupInventoryName), func(l backupInventoryLine) error {
 		if l.dir {
 			if fi, err := os.Lstat(filepath.Join(image, filepath.FromSlash(l.path))); err != nil || !fi.IsDir() {
 				return fmt.Errorf("%s: directory missing", l.path)
@@ -59523,11 +59785,14 @@ func checkBackupImage(artifact string, fn func(backupInventoryLine)) error {
 		if !fi.Mode().IsRegular() || fi.Size() != l.size {
 			return fmt.Errorf("%s: size %d, inventory %d", l.path, fi.Size(), l.size)
 		}
-		h := sha256.New()
-		if _, err := io.Copy(h, io.LimitReader(f, l.size+1)); err != nil {
+		h.Reset()
+		if scratch == nil {
+			scratch = make([]byte, 32<<10)
+		}
+		if _, err := io.CopyBuffer(h, io.LimitReader(f, l.size+1), scratch); err != nil {
 			return err
 		}
-		if !bytes.Equal(h.Sum(nil), l.sum[:]) {
+		if !bytes.Equal(h.Sum(sum[:0]), l.sum[:]) {
 			return fmt.Errorf("%s: content differs from the inventory", l.path)
 		}
 		if fn != nil {
@@ -59535,7 +59800,13 @@ func checkBackupImage(artifact string, fn func(backupInventoryLine)) error {
 		}
 		return nil
 	})
-	return err
+	if err != nil {
+		return err
+	}
+	if hex.EncodeToString(invSum[:]) != inventorySHA || inventoryBytes >= 0 && invSize != inventoryBytes {
+		return errors.New("the inventory used to verify files differs from the expected one")
+	}
+	return nil
 }
 
 // ---- verify, list, release ---------------------------------------------------------
@@ -59605,7 +59876,7 @@ func artifactCheck(artifact string) (*backupRecord, *remoteRootManifest, map[str
 		return nil, nil, nil, rep, err
 	}
 	rep.Backup = rec.Backup
-	if err := checkBackupImage(artifact, func(l backupInventoryLine) {
+	if err := checkBackupImage(artifact, rec.InventorySHA256, rec.InventoryBytes, func(l backupInventoryLine) {
 		if !l.dir {
 			rep.Files++
 			rep.Bytes += l.size
@@ -59809,11 +60080,7 @@ func RemoteBackupRelease(root, id string, apply bool) (RemoteBackupReleaseReport
 	rel := remoteReleased{ID: id, Released: time.Now().UTC().Format(time.RFC3339)}
 	i, _ := slices.BinarySearchFunc(next.Released, id, func(r remoteReleased, id string) int { return strings.Compare(r.ID, id) })
 	next.Released = slices.Insert(next.Released, i, rel)
-	if n := len(next.Released) - remoteReleasedKeep; n > 0 {
-		// Tombstones only refuse an id's reuse; ids are time-ordered and
-		// random, so the oldest go first and the registry stays bounded.
-		next.Released = slices.Delete(next.Released, 0, n)
-	}
+	next.Released = trimReleased(next.Released, remoteReleasedKeep, id)
 	if err := commitRegistry(ctx, root, rs, m, next, etag); err != nil {
 		return rep, fmt.Errorf("backup release: %w", err)
 	}
@@ -60067,7 +60334,7 @@ func restoreCopy(artifact, tmp string, rec *backupRecord, rep *RemoteRestoreRepo
 			}
 			return os.MkdirAll(to, 0o755)
 		}
-		if i < done && restoreHas(to, l) {
+		if i < done && restoreHas(to, l, &batch.scratch) {
 			rep.Files++
 			rep.Bytes += l.size
 			rep.ReusedFiles++
@@ -60132,7 +60399,7 @@ func restoreCopy(artifact, tmp string, rec *backupRecord, rep *RemoteRestoreRepo
 }
 
 // restoreHas reports whether to is a regular file with l's size and digest.
-func restoreHas(to string, l backupInventoryLine) bool {
+func restoreHas(to string, l backupInventoryLine, scratch *[]byte) bool {
 	f, err := os.Open(to)
 	if err != nil {
 		return false
@@ -60143,7 +60410,7 @@ func restoreHas(to string, l backupInventoryLine) bool {
 		return false
 	}
 	h := sha256.New()
-	if copySparse(nil, f, l.size, h) != nil {
+	if copySparseScratch(nil, f, l.size, h, scratch) != nil {
 		return false
 	}
 	return bytes.Equal(h.Sum(nil), l.sum[:])
@@ -60210,15 +60477,51 @@ func restoreLocal(dir string, rep *RemoteRestoreReport) error {
 }
 
 func syncTree(root string) error {
-	return filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
+	info, err := os.Lstat(root)
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return nil
+	}
+	return syncTreeDirs(root)
+}
+
+// Only directories need to survive the listing, and their lexical order
+// remains the same as the restore's original walk.
+func syncTreeDirs(root string) error {
+	f, err := os.Open(root)
+	if err != nil {
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		f.Close()
+		return err
+	}
+	var dirs []string
+	for {
+		entries, err := f.ReadDir(128)
+		if err != nil && err != io.EOF {
+			f.Close()
 			return err
 		}
-		if d.IsDir() {
-			return syncDir(p)
+		for _, e := range entries {
+			if e.IsDir() {
+				dirs = append(dirs, e.Name())
+			}
 		}
-		return nil
-	})
+		if err == io.EOF {
+			break
+		}
+	}
+	f.Close()
+	slices.Sort(dirs)
+	for _, d := range dirs {
+		if err := syncTreeDirs(filepath.Join(root, d)); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // ---- status -----------------------------------------------------------------
@@ -119356,7 +119659,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "5c41c101f37ae777c21c39ca49bda91c344c906a3dc3b1e5ecc6da232b0e0620"
+const rgProducerSource = "80e3951a341d700b316adcc393691c120a660cd968ca8d0e95d61269c58a187e"
 
 // END rgProducerSource
 
