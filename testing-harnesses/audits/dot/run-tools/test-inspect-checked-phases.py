@@ -25,8 +25,8 @@ with tempfile.TemporaryDirectory() as directory:
     def store(content):
         log.write_bytes(content)
         receipt.write_text("d"*64+" "+hashlib.sha256(content).hexdigest()+"\n")
-    def inspect(expected,labels="stock-focus"):
-        p=subprocess.run([sys.executable,str(checker),"ma0","--require",labels],capture_output=True,check=False)
+    def inspect(expected,labels="stock-focus",*extra):
+        p=subprocess.run([sys.executable,str(checker),"ma0","--require",labels,*extra],capture_output=True,check=False)
         assert p.returncode==expected,(p.returncode,p.stdout,p.stderr)
         return json.loads(p.stdout)
     store(b"--- PASS: TestChosen\nPASS\n");inspect(0)
@@ -34,4 +34,13 @@ with tempfile.TemporaryDirectory() as directory:
     store(b"testing: warning: no tests to run\nPASS\n");assert inspect(1)["bad_receipts"]
     store(b"--- PASS: TestChosen\nPASS\n");assert inspect(1,"stock-focus,race")["missing_required"]==["race"]
     receipt.write_text("truncated marker\n");assert inspect(1)["bad_receipts"]
-    print("recorded success, changed log, empty-pass warning, missing race, and truncated marker: exact")
+    store(b"--- PASS: TestChosen\nPASS\n")
+    assert inspect(1,"stock-focus","--require-run-pin")["launcher_owner_pin"]=="unrecorded"
+    launcher=root/"run.sh"
+    launcher.write_text(f'pin=owner-df121122/upstream; engine={engine}\n')
+    assert inspect(1)["launcher_owner_pin"]=="mismatched"
+    launcher.write_text('pin=owner-df119120/upstream; engine='+'0'*40+'\n')
+    assert inspect(1)["launcher_owner_pin"]=="mismatched"
+    launcher.write_text(f'pin=owner-df119120/upstream; engine={engine}\n')
+    assert inspect(0,"stock-focus","--require-run-pin")["launcher_owner_pin"]=="matched"
+    print("exact log, changed log, empty-pass, missing race, truncated marker, absent pin, wrong owner, wrong engine, matched pin: exact")

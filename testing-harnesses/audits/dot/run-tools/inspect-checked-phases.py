@@ -14,6 +14,7 @@ def main():
     p.add_argument("stage",nargs="+",help="one or more maNNNN stage names")
     p.add_argument("--owner",default="owner-df119120",help="pinned owner directory")
     p.add_argument("--require",default="",help="comma-separated phase labels required for a selected seal")
+    p.add_argument("--require-run-pin",action="store_true",help="require the stage launcher to explicitly name this owner and engine")
     o=p.parse_args()
     if not re.fullmatch(r"owner-df[0-9]+",o.owner):
         raise SystemExit("select a known pinned owner directory")
@@ -35,6 +36,17 @@ def main():
         bad=[]
         if stage.is_symlink() or raw.is_symlink():
             raise SystemExit("stage and receipt directory must not be symlinks")
+        launcher=stage/"run.sh"
+        launcher_pin="unrecorded"
+        owns_stage=False
+        if not launcher.is_symlink() and launcher.is_file():
+            script=launcher.read_text()
+            ids=set(re.findall(r"(?<![a-zA-Z0-9_-])owner-df[0-9]+(?![a-zA-Z0-9_-])",script))
+            if ids:
+                owns_stage=ids=={o.owner} and bool(re.search(r"\b"+re.escape(got)+r"\b",script))
+                launcher_pin="matched" if owns_stage else "mismatched"
+        if launcher_pin=="mismatched" or (o.require_run_pin and not owns_stage):
+            bad.append("launcher-owner-pin")
         for receipt in sorted(raw.glob("*.log.*.sha256")):
             prefix,phase=receipt.name.rsplit(".log.",1)
             label=phase.removesuffix(".sha256")
@@ -66,7 +78,7 @@ def main():
         missing=sorted(labels-ok.keys())
         state="recorded_complete" if exit_ok and ok and not missing and not bad else "needs_review"
         print(json.dumps({"stage":name,"owner_checked":spec["revision"],"result":state,
-                          "phase_receipts":ok,"bad_receipts":bad,"missing_required":missing},sort_keys=True))
+                          "phase_receipts":ok,"bad_receipts":bad,"missing_required":missing,"launcher_owner_pin":launcher_pin},sort_keys=True))
         failed |= state!="recorded_complete"
     return int(failed)
 
