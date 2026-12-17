@@ -1,0 +1,16 @@
+=== RUN   TestMA4616Ext4SurvivorGeometry
+=== RUN   TestMA4616Ext4SurvivorGeometry/scattered16
+    check_test.go:132: MA4616 shape=scattered16 live=16 loose=65536 original_retained=393216 dense_repacked=8192 logical_write=6144 overlap=401408
+=== RUN   TestMA4616Ext4SurvivorGeometry/clustered16
+    check_test.go:132: MA4616 shape=clustered16 live=16 loose=65536 original_retained=24576 dense_repacked=8192 logical_write=6144 overlap=32768
+=== RUN   TestMA4616Ext4SurvivorGeometry/scattered256
+    check_test.go:132: MA4616 shape=scattered256 live=256 loose=1048576 original_retained=393216 dense_repacked=98304 logical_write=97344 overlap=491520
+=== RUN   TestMA4616Ext4SurvivorGeometry/clustered256
+    check_test.go:132: MA4616 shape=clustered256 live=256 loose=1048576 original_retained=98304 dense_repacked=98304 logical_write=97344 overlap=196608
+--- PASS: TestMA4616Ext4SurvivorGeometry (1.58s)
+    --- PASS: TestMA4616Ext4SurvivorGeometry/scattered16 (0.00s)
+    --- PASS: TestMA4616Ext4SurvivorGeometry/clustered16 (0.01s)
+    --- PASS: TestMA4616Ext4SurvivorGeometry/scattered256 (0.01s)
+    --- PASS: TestMA4616Ext4SurvivorGeometry/clustered256 (0.01s)
+PASS
+ok  	command-line-arguments	2.612s
