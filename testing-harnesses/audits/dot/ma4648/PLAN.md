@@ -13,3 +13,6 @@ Linux documents `write_bytes` as page-dirty accounting, not a device
 trace: [proc I/O counters](https://docs.kernel.org/filesystems/proc.html#proc-pid-io-display-the-io-accounting-fields).
 Use the four paired observations, not the one preliminary restore delta,
 to judge whether the process-level difference is repeatable.
+
+Require the same Go 1.27 source walk fingerprint (1,047 files, 12,593,481
+payload bytes) before either repeated arm.

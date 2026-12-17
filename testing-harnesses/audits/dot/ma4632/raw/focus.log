@@ -1,0 +1,40 @@
+=== RUN   TestMA4632RosterExact
+    zeros3_ma4632_test.go:89: MA4632 exact_cases=4096
+    zeros3_ma4632_test.go:107: MA4632 width=32 want=1 arm=0 ns32=742
+    zeros3_ma4632_test.go:107: MA4632 width=32 want=1 arm=1 ns32=791
+    zeros3_ma4632_test.go:107: MA4632 width=32 want=16 arm=0 ns32=8483
+    zeros3_ma4632_test.go:107: MA4632 width=32 want=16 arm=1 ns32=8342
+    zeros3_ma4632_test.go:107: MA4632 width=32 want=32 arm=0 ns32=12088
+    zeros3_ma4632_test.go:107: MA4632 width=32 want=32 arm=1 ns32=12068
+    zeros3_ma4632_test.go:107: MA4632 width=64 want=1 arm=0 ns32=1322
+    zeros3_ma4632_test.go:107: MA4632 width=64 want=1 arm=1 ns32=1362
+    zeros3_ma4632_test.go:107: MA4632 width=64 want=16 arm=0 ns32=17216
+    zeros3_ma4632_test.go:107: MA4632 width=64 want=16 arm=1 ns32=5649
+    zeros3_ma4632_test.go:107: MA4632 width=64 want=64 arm=0 ns32=41803
+    zeros3_ma4632_test.go:107: MA4632 width=64 want=64 arm=1 ns32=18949
+    zeros3_ma4632_test.go:107: MA4632 width=256 want=1 arm=0 ns32=9124
+    zeros3_ma4632_test.go:107: MA4632 width=256 want=1 arm=1 ns32=8473
+    zeros3_ma4632_test.go:107: MA4632 width=256 want=16 arm=0 ns32=122756
+    zeros3_ma4632_test.go:107: MA4632 width=256 want=16 arm=1 ns32=19138
+    zeros3_ma4632_test.go:107: MA4632 width=256 want=256 arm=0 ns32=737333
+    zeros3_ma4632_test.go:107: MA4632 width=256 want=256 arm=1 ns32=134052
+    zeros3_ma4632_test.go:107: MA4632 width=1024 want=1 arm=0 ns32=18268
+    zeros3_ma4632_test.go:107: MA4632 width=1024 want=1 arm=1 ns32=18508
+    zeros3_ma4632_test.go:107: MA4632 width=1024 want=16 arm=0 ns32=287634
+    zeros3_ma4632_test.go:107: MA4632 width=1024 want=16 arm=1 ns32=26029
+    zeros3_ma4632_test.go:107: MA4632 width=1024 want=1024 arm=0 ns32=11354186
+    zeros3_ma4632_test.go:107: MA4632 width=1024 want=1024 arm=1 ns32=642209
+    zeros3_ma4632_test.go:107: MA4632 width=4096 want=1 arm=0 ns32=77026
+    zeros3_ma4632_test.go:107: MA4632 width=4096 want=1 arm=1 ns32=77367
+    zeros3_ma4632_test.go:107: MA4632 width=4096 want=16 arm=0 ns32=1351389
+    zeros3_ma4632_test.go:107: MA4632 width=4096 want=16 arm=1 ns32=82695
+    zeros3_ma4632_test.go:107: MA4632 width=4096 want=4096 arm=0 ns32=165106647
+    zeros3_ma4632_test.go:107: MA4632 width=4096 want=4096 arm=1 ns32=7012092
+--- PASS: TestMA4632RosterExact (1.40s)
+=== RUN   TestMA4632SignedRoster
+    zeros3_ma4632_test.go:181: MA4632 signed shape=ordered roster=2048 full_bytes=468150
+    zeros3_ma4632_test.go:181: MA4632 signed shape=unordered roster=2048 full_bytes=468150
+    zeros3_ma4632_test.go:181: MA4632 signed shape=wrong-local-tuple roster=2048 full_bytes=468150
+--- PASS: TestMA4632SignedRoster (0.30s)
+PASS
+ok  	zeros3	1.707s

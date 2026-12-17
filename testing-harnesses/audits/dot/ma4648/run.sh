@@ -15,6 +15,8 @@ out="$root/ma4648";mkdir -p "$out/raw" "$out/bins"
 export MA4604_STORES="$out/stores";mkdir -p "$MA4604_STORES"
 findmnt -no FSTYPE -T "$MA4604_STORES" >"$out/raw/storage-fstype.txt"
 grep -qx ext4 "$out/raw/storage-fstype.txt"
+python3 "$root/ma4628/fingerprint-corpus.py" "$(go env GOROOT)" >"$out/raw/corpus-fingerprint.json"
+cmp "$root/ma4628/corpus-fingerprint.json" "$out/raw/corpus-fingerprint.json"
 for arm in stock scratch;do (
  dir="$tmp/$arm";mkdir -p "$dir"
  for f in "$pin"/*;do
@@ -28,7 +30,7 @@ for arm in stock scratch;do (
  python3 "$root/ma4628/prepare.py" "$dir/old.input" "$dir/mount.input"
  python3 "$out/prepare.py" "$dir/mount.input" "$dir/zeros3_ma4648_test.go"
  cd "$dir";gofmt -w zeros3_ma4648_test.go
- export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go zeros3_ma4648_test.go);$(sha256sum "$root/owner-df119120/manifest.json")"
+ export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go zeros3_ma4648_test.go);$(sha256sum "$root/owner-df119120/manifest.json");$(sha256sum "$out/raw/corpus-fingerprint.json")"
  phase="build-$arm"
  run_executable_phase "$phase" "$out/raw/$phase.log" "$out/bins/$arm" go test -trimpath -c -o "$out/bins/$arm" .
 );done
@@ -37,7 +39,7 @@ for arm in stock scratch scratch stock scratch stock stock scratch;do
  run=$((run+1))
  phase="$arm-$run-focus"
  execfile="$out/bins/$arm"
- export AUDIT_INPUT_KEY="$(sha256sum "$execfile");ext4;gomaxprocs=2"
+ export AUDIT_INPUT_KEY="$(sha256sum "$execfile" "$out/raw/corpus-fingerprint.json");ext4;gomaxprocs=2"
  run_phase "$phase" "$out/raw/$phase.log" "$execfile" -test.v -test.count=1 -test.run '^TestMA4648Ext4BackupHoldout$'
 done
 printf '0\n' >"$out/run.exit"

@@ -68,6 +68,14 @@ or the constituent patches, not both.
   allocation for loose and packed manifests and after survivor pruning.
   Tiny packs save 3.8 MB before pruning but scattered survivors can pin
   six times the loose allocation. Neither changes the reader.
+- [MA4630: bounded ext4 replacement](ma4630/README.md). At 256 scattered
+  survivors, batches of four cut transient extra blocks 98,304→24,576 B
+  with the same four outputs; keeping four live clustered packs beat all
+  rewrites. Lab only.
+- [MA4610](ma4610/README.md) and [MA4612](ma4612/README.md): full signed
+  proof I/O stayed exact. Plain-pack no-tail allocation 38.0→1.91 MB;
+  genuine bundle ring 14.60→1.15 MB in separate tests. Standalone
+  qualifications are MA4650 and MA4652, not a composed patch.
 - [MA4622: exact root wire capacity](ma4622/README.md). 10.78→4.79 MB
   allocated in a 65,536-entry encode with exact bytes and mixed timing.
   Signed integration is independently staged.

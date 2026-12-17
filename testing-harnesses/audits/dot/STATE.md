@@ -30,9 +30,9 @@
 - [MA4650](ma4650/PLAN.md) qualifies the plain-pack-only verifier
   with short-response retry. [MA4652](ma4652/PLAN.md) independently
   qualifies the genuine bundle ring and wraps its footer on signed input.
-- [MA4632](ma4632/PLAN.md): exact wide bundle membership is the
+- [MA4634](ma4634/PLAN.md) bounded indexed manifest source is the
   active serial stage.
-  [MA4634](ma4634/PLAN.md): signed bounded indexed manifest source.
+
 - [MA4636](ma4636/PLAN.md): typed one-marshal registry seal.
   [MA4638](ma4638/PLAN.md): full signed cap and actual requester exit.
   [MA4640](ma4640/PLAN.md): equal-worker paced signed parity holdout.
@@ -45,6 +45,10 @@
   excluding release policy and new wire paths.
 
 ## Verified follow-ups and retained controls
+
+- [MA4632](ma4632/README.md): exact ordered wide roster membership;
+  prepared wide signed and real small controls pass normal/race.
+  No clean promotion before real wide offload evidence.
 
 - [MA4630](ma4630/README.md): 256 scattered ext4 survivors; four-source
   batches cut scoped transient blocks 98,304→24,576 B at the same final
