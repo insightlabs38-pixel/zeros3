@@ -119,8 +119,10 @@ source launcher. It records the Git blob, SHA-256, and raw size, then
 discards only the redundant uncompressed working copy after byte
 equality. `--restore maNNNN` checks the receipt before recreating it.
 A real restoration matched the pre-archive Git blob; the first
-250-copy batch losslessly reclaimed 820,651,615 bytes. This is an
-archive test and capacity figure, not a benchmark or validation shortcut.
+250-copy batch losslessly reclaimed 820,651,615 bytes; the second batch
+archived 237 additional copies and reclaimed 807,776,919 bytes. Both
+preserve exact source bytes and the original raw validation receipts.
+These are capacity figures, not benchmark or validation shortcuts.
 
 ### Prefer evicting large one-off compiler artifacts on fresh stages
 MA4852's locked preflight first evicted 142,680,064 bytes of stale cache
