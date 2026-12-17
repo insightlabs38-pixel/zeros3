@@ -25,9 +25,9 @@ func TestMA4680ForkDescriptor(t *testing.T) {
 	put("dst", "meta", data, map[string]string{"owner": "two"})
 	put("src", "empty", nil, nil)
 	put("dst", "empty", nil, nil)
-	take := func(req nsBatchRequest, f func(nsBatchRequest, int, *nsBatchOutcome) *nsEntry) (*nsEntry, nsBatchOutcome) {
+	take := func(req nsBatchRequest, f func(nsBatchRequest, *snapshotIndex, int, *nsBatchOutcome) *nsEntry) (*nsEntry, nsBatchOutcome) {
 		var out nsBatchOutcome
-		e := f(req, 0, &out)
+		e := f(req, nil, 0, &out)
 		return e, out
 	}
 	for _, c := range []struct {
@@ -50,7 +50,7 @@ func TestMA4680ForkDescriptor(t *testing.T) {
 		if c.src != "large" {
 			continue
 		}
-		fs := []func(nsBatchRequest, int, *nsBatchOutcome) *nsEntry{srv.nsRead, srv.nsReadMA4680, srv.nsRead}
+		fs := []func(nsBatchRequest, *snapshotIndex, int, *nsBatchOutcome) *nsEntry{srv.nsRead, srv.nsReadMA4680, srv.nsRead}
 		for round := range 3 {
 			for offset := range 3 {
 				index := (offset + round) % 3

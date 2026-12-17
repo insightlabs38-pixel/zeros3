@@ -1,0 +1,49 @@
+=== RUN   TestMA4674ExactColdCohorts
+    check_test.go:129: MA4674 shape=all-hot arm=0 round=0 roots=65536 labels=1024 retained_entries=0 alloc=6685288 ns=399606120
+    check_test.go:129: MA4674 shape=all-hot arm=1 round=0 roots=65536 labels=1024 retained_entries=0 alloc=292224 ns=121731999
+    check_test.go:129: MA4674 shape=all-hot arm=2 round=0 roots=65536 labels=1024 retained_entries=0 alloc=292240 ns=121281128
+    check_test.go:129: MA4674 shape=all-hot arm=1 round=1 roots=65536 labels=1024 retained_entries=0 alloc=292224 ns=102052115
+    check_test.go:129: MA4674 shape=all-hot arm=2 round=1 roots=65536 labels=1024 retained_entries=0 alloc=292224 ns=99644871
+    check_test.go:129: MA4674 shape=all-hot arm=0 round=1 roots=65536 labels=1024 retained_entries=0 alloc=6698600 ns=181935048
+    check_test.go:129: MA4674 shape=all-hot arm=2 round=2 roots=65536 labels=1024 retained_entries=0 alloc=292224 ns=97563139
+    check_test.go:129: MA4674 shape=all-hot arm=0 round=2 roots=65536 labels=1024 retained_entries=0 alloc=6740648 ns=171362501
+    check_test.go:129: MA4674 shape=all-hot arm=1 round=2 roots=65536 labels=1024 retained_entries=0 alloc=292224 ns=109329463
+    check_test.go:129: MA4674 shape=sparse-cold arm=0 round=0 roots=65536 labels=1024 retained_entries=676 alloc=6910416 ns=233596338
+    check_test.go:129: MA4674 shape=sparse-cold arm=1 round=0 roots=65536 labels=1024 retained_entries=676 alloc=581952 ns=102304115
+    check_test.go:129: MA4674 shape=sparse-cold arm=2 round=0 roots=65536 labels=1024 retained_entries=676 alloc=577136 ns=113886938
+    check_test.go:129: MA4674 shape=sparse-cold arm=1 round=1 roots=65536 labels=1024 retained_entries=676 alloc=580192 ns=113256521
+    check_test.go:129: MA4674 shape=sparse-cold arm=2 round=1 roots=65536 labels=1024 retained_entries=676 alloc=579920 ns=107193806
+    check_test.go:129: MA4674 shape=sparse-cold arm=0 round=1 roots=65536 labels=1024 retained_entries=676 alloc=6959024 ns=201086455
+    check_test.go:129: MA4674 shape=sparse-cold arm=2 round=2 roots=65536 labels=1024 retained_entries=676 alloc=579904 ns=116011415
+    check_test.go:129: MA4674 shape=sparse-cold arm=0 round=2 roots=65536 labels=1024 retained_entries=676 alloc=6949120 ns=184015503
+    check_test.go:129: MA4674 shape=sparse-cold arm=1 round=2 roots=65536 labels=1024 retained_entries=676 alloc=577472 ns=112337559
+    check_test.go:129: MA4674 shape=duplicate-root arm=0 round=0 roots=65536 labels=1024 retained_entries=1024 alloc=7050656 ns=195048940
+    check_test.go:129: MA4674 shape=duplicate-root arm=1 round=0 roots=65536 labels=1024 retained_entries=1024 alloc=7046640 ns=200622474
+    check_test.go:129: MA4674 shape=duplicate-root arm=2 round=0 roots=65536 labels=1024 retained_entries=1024 alloc=7058304 ns=210822817
+    check_test.go:129: MA4674 shape=duplicate-root arm=1 round=1 roots=65536 labels=1024 retained_entries=1024 alloc=7054000 ns=202394920
+    check_test.go:129: MA4674 shape=duplicate-root arm=2 round=1 roots=65536 labels=1024 retained_entries=1024 alloc=7047568 ns=196806293
+    check_test.go:129: MA4674 shape=duplicate-root arm=0 round=1 roots=65536 labels=1024 retained_entries=1024 alloc=7079488 ns=214812614
+    check_test.go:129: MA4674 shape=duplicate-root arm=2 round=2 roots=65536 labels=1024 retained_entries=1024 alloc=7031184 ns=472263973
+    check_test.go:129: MA4674 shape=duplicate-root arm=0 round=2 roots=65536 labels=1024 retained_entries=1024 alloc=7074416 ns=225807517
+    check_test.go:129: MA4674 shape=duplicate-root arm=1 round=2 roots=65536 labels=1024 retained_entries=1024 alloc=7059952 ns=187808876
+    check_test.go:129: MA4674 shape=shared arm=0 round=0 roots=65536 labels=1024 retained_entries=8320 alloc=7574752 ns=197827855
+    check_test.go:129: MA4674 shape=shared arm=1 round=0 roots=65536 labels=1024 retained_entries=8320 alloc=1967536 ns=134832906
+    check_test.go:129: MA4674 shape=shared arm=2 round=0 roots=65536 labels=1024 retained_entries=0 alloc=1969008 ns=149048931
+    check_test.go:129: MA4674 shape=shared arm=1 round=1 roots=65536 labels=1024 retained_entries=8320 alloc=1968736 ns=362292638
+    check_test.go:129: MA4674 shape=shared arm=2 round=1 roots=65536 labels=1024 retained_entries=0 alloc=1982848 ns=128371568
+    check_test.go:129: MA4674 shape=shared arm=0 round=1 roots=65536 labels=1024 retained_entries=8320 alloc=7601616 ns=198348251
+    check_test.go:129: MA4674 shape=shared arm=2 round=2 roots=65536 labels=1024 retained_entries=0 alloc=1977552 ns=128261296
+    check_test.go:129: MA4674 shape=shared arm=0 round=2 roots=65536 labels=1024 retained_entries=8320 alloc=7551584 ns=197271160
+    check_test.go:129: MA4674 shape=shared arm=1 round=2 roots=65536 labels=1024 retained_entries=8320 alloc=1966928 ns=123974906
+    check_test.go:129: MA4674 shape=fanned arm=0 round=0 roots=65536 labels=1024 retained_entries=65536 alloc=16089128 ns=259545475
+    check_test.go:129: MA4674 shape=fanned arm=1 round=0 roots=65536 labels=1024 retained_entries=65536 alloc=16127128 ns=273393173
+    check_test.go:129: MA4674 shape=fanned arm=2 round=0 roots=65536 labels=1024 retained_entries=65536 alloc=16122152 ns=259956555
+    check_test.go:129: MA4674 shape=fanned arm=1 round=1 roots=65536 labels=1024 retained_entries=65536 alloc=16086360 ns=252207058
+    check_test.go:129: MA4674 shape=fanned arm=2 round=1 roots=65536 labels=1024 retained_entries=65536 alloc=16092888 ns=251465188
+    check_test.go:129: MA4674 shape=fanned arm=0 round=1 roots=65536 labels=1024 retained_entries=65536 alloc=16096136 ns=568386484
+    check_test.go:129: MA4674 shape=fanned arm=2 round=2 roots=65536 labels=1024 retained_entries=65536 alloc=16126344 ns=261228269
+    check_test.go:129: MA4674 shape=fanned arm=0 round=2 roots=65536 labels=1024 retained_entries=65536 alloc=16116072 ns=251888030
+    check_test.go:129: MA4674 shape=fanned arm=1 round=2 roots=65536 labels=1024 retained_entries=65536 alloc=16082056 ns=255237622
+--- PASS: TestMA4674ExactColdCohorts (15.74s)
+PASS
+ok  	command-line-arguments	16.771s

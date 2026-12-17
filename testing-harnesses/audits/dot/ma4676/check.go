@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"os"
+	"path/filepath"
 	"syscall"
 	"testing"
 	"time"
@@ -167,7 +168,7 @@ func TestMA4676Ext4CoalesceBeforeOffload(t *testing.T) {
 				if after.Gets <= before.Gets {
 					t.Fatal("signed provider never served the reopened native reads")
 				}
-				t.Logf("MA4676 body=%d width=%d originals=%d merged=%d initial_blocks=%d peak_blocks=%d merge_blocks=%d merge_wire=%d final_stub_blocks=%d final_sidecar_blocks=%d signed_remote_bytes=%d reopen_gets=%d",
+				t.Logf("MA4676 body=%d width=%d originals=%d merged=%d initial_blocks=%d pre_offload_peak_blocks=%d merge_blocks=%d merge_wire=%d final_stub_blocks=%d final_sidecar_blocks=%d signed_remote_bytes=%d reopen_gets=%d",
 					bodySize, width, n, len(replacements), initial, peak, localRewritten, logicalRewrite, stubs, sidecars, size, after.Gets-before.Gets)
 			})
 		}
