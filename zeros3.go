@@ -64503,8 +64503,9 @@ var errPeerResponseTooLarge = errors.New("peer response exceeds its size limit")
 func (cfg syncClientConfig) signAndDoLimit(ctx context.Context, method, path string, body []byte, headers map[string]string, limit int64) (*http.Response, []byte, error) {
 	safe := peerReplaySafe(method, path)
 	for attempt := 1; ; attempt++ {
-		resp, wait, err := cfg.signAndDoOnce(ctx, method, path, body, headers, safe)
-		wait()
+		// body is never recycled here, so the transport may keep reading a copy
+		// after the answer (a server can answer first): no wait, as before.
+		resp, _, err := cfg.signAndDoOnce(ctx, method, path, body, headers, safe)
 		var respBody []byte
 		if err == nil {
 			respBody, err = readPeerBody(resp, limit)

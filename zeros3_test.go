@@ -35456,7 +35456,8 @@ func TestBulkReplicate_InterruptedTransferResumesThroughNegotiation(t *testing.T
 	var uploads atomic.Int64
 	src, dst := newBulkTestPair(t, true, true, body, func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path == zeros3BulkUploadPath && uploads.Add(1) == 4 && failing.Load() {
+			// From the fourth upload on, while failing (DF124: one 503 alone is retried).
+			if r.URL.Path == zeros3BulkUploadPath && uploads.Add(1) >= 4 && failing.Load() {
 				writeSyncError(w, http.StatusServiceUnavailable, "Unavailable", "connection lost")
 				return
 			}

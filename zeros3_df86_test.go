@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -208,14 +209,19 @@ func TestDF86DirSyncSharedFailureFallsBackPerFile(t *testing.T) {
 			root := t.TempDir()
 			writeDirSyncTree(t, root, files)
 			p := newDF86Peer(t, "b")
-			var failed sync.Once
+			// The first request to target fails, and so does every replay of it
+			// (DF124: a replay-safe request is retried, so one 500 alone is absorbed).
+			var failed []byte
 			hit := false
 			p.intercept = func(w http.ResponseWriter, r *http.Request) bool {
 				if r.URL.Path != target {
 					return false
 				}
-				fail := false
-				failed.Do(func() { fail, hit = true, true })
+				body := df86ReplayableBody(r)
+				if failed == nil {
+					failed, hit = body, true
+				}
+				fail := bytes.Equal(body, failed)
 				if fail {
 					writeSyncError(w, http.StatusInternalServerError, "InternalError", "injected")
 				}
@@ -456,15 +462,22 @@ func TestDF86ReplicationWindowFailureFallsBack(t *testing.T) {
 		t.Run(strings.TrimPrefix(target, nativeBatchPrefix), func(t *testing.T) {
 			p := newDF86ReplPeers(t, 4)
 			bodies := df86ReplObjects(t, p.src, 12)
+			// The second request to target fails, and so does every replay of it
+			// (DF124: a replay-safe request is retried, so one 500 alone is absorbed).
 			var n int
+			var failed []byte
 			var mu sync.Mutex
 			p.intercept = func(w http.ResponseWriter, r *http.Request) bool {
 				if r.URL.Path != target || r.Host != strings.TrimPrefix(p.cfg.Dest.Endpoint, "http://") {
 					return false
 				}
+				body := df86ReplayableBody(r)
 				mu.Lock()
 				n++
-				fail := n == 2
+				if n == 2 {
+					failed = body
+				}
+				fail := failed != nil && bytes.Equal(body, failed)
 				mu.Unlock()
 				if fail {
 					writeSyncError(w, http.StatusInternalServerError, "InternalError", "injected")
@@ -531,4 +544,12 @@ func TestDF86DirSyncFailuresMatchPerFile(t *testing.T) {
 	if !errors.Is(got.Failures[0].Err, errSyncLocalMutation) || !errors.Is(got.Failures[1].Err, errSyncRemoteConflict) {
 		t.Fatalf("windows: %v / %v", got.Failures[0].Err, got.Failures[1].Err)
 	}
+}
+
+// df86ReplayableBody reads r's body and puts it back, so an intercept can
+// recognize a replay of the same request.
+func df86ReplayableBody(r *http.Request) []byte {
+	b, _ := io.ReadAll(r.Body)
+	r.Body = io.NopCloser(bytes.NewReader(b))
+	return b
 }

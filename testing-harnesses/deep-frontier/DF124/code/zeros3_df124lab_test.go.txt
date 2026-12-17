@@ -264,13 +264,13 @@ func df124Sample(or df124Oracle) (string, string) {
 
 // busyLoad runs writers PUTting fresh keys (acks recorded) and readers streaming the big object until stop.
 type df124Load struct {
-	mu     sync.Mutex
-	acked  map[string]string // key -> sha of acknowledged PUTs
-	tried  map[string]string // every key attempted
-	errs   atomic.Int64
-	reads  atomic.Int64
-	stop   atomic.Bool
-	wg     sync.WaitGroup
+	mu    sync.Mutex
+	acked map[string]string // key -> sha of acknowledged PUTs
+	tried map[string]string // every key attempted
+	errs  atomic.Int64
+	reads atomic.Int64
+	stop  atomic.Bool
+	wg    sync.WaitGroup
 }
 
 func df124Busy(base string, writers, readers int, big string) *df124Load {
@@ -422,11 +422,12 @@ func ms(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
 // ---- fault proxy for client runs ----
 
 // df124Proxy is an HTTP/1.1 forwarding proxy with injected faults. Modes:
-//   reset:<pathsub>:<n>      the first n requests whose path contains pathsub are dropped (connection aborted)
-//   lost:<pathsub>:<n>       the first n such requests are forwarded, then the reply is dropped (lost reply)
-//   cut:<pathsub>:<n>        the first n such replies are cut after half the body
-//   idle:<ms>                proxy closes client keep-alive connections idle for ms (a short LB idle timeout)
-//   busy:<pathsub>:<n>       the first n such requests get 503 SlowDown without forwarding
+//
+//	reset:<pathsub>:<n>      the first n requests whose path contains pathsub are dropped (connection aborted)
+//	lost:<pathsub>:<n>       the first n such requests are forwarded, then the reply is dropped (lost reply)
+//	cut:<pathsub>:<n>        the first n such replies are cut after half the body
+//	idle:<ms>                proxy closes client keep-alive connections idle for ms (a short LB idle timeout)
+//	busy:<pathsub>:<n>       the first n such requests get 503 SlowDown without forwarding
 type df124Proxy struct {
 	up        string
 	mode      []string
@@ -638,6 +639,58 @@ func TestDF124SyncDir(t *testing.T) {
 		t.Logf("RESULT fault=%s round=%d code=%d wall_ms=%.1f up_bytes=%d requests=%d files=%d synced=%s failed=%s exact=%d absent=%d wrong=%d fallback=%d",
 			os.Getenv("DF124_FAULT"), r, code, ms(wall), px.upBytes.Load(), px.reqs.Load(), len(want), synced, failed,
 			exact.Load(), absent.Load(), wrong.Load(), strings.Count(out.String(), "falling back to a full PutObject"))
+		px.srv.Close()
+	}
+}
+
+// TestDF124SyncKill SIGKILLs a `zeros3 sync` client after DF124_KILL_MS, checks the destination key is absent or
+// exact (never partial), then reruns the same sync to completion and reports what the rerun had to send.
+func TestDF124SyncKill(t *testing.T) {
+	bin, store, file := os.Getenv("DF124_BIN"), os.Getenv("DF124_STORE"), os.Getenv("DF124_SYNC_FILE")
+	rounds, _ := strconv.Atoi(os.Getenv("DF124_ROUNDS"))
+	killMS, _ := strconv.Atoi(os.Getenv("DF124_KILL_MS"))
+	mb, _ := strconv.Atoi(os.Getenv("DF124_SYNC_FRESH_MB"))
+	or := df124LoadOracle(t, store)
+	k, kw := df124Sample(or)
+	addr := df124FreePort(t)
+	srv := df124Serve(t, bin, store, addr)
+	srv.waitReady(t, addr, k, kw)
+	defer func() { srv.signal(syscall.SIGTERM); srv.wait(60 * time.Second) }()
+	for r := 0; r < max(rounds, 1); r++ {
+		b := make([]byte, mb<<20)
+		rand.New(rand.NewSource(time.Now().UnixNano())).Read(b)
+		df124Must(t, os.WriteFile(file, b, 0o644))
+		sum := sha256.Sum256(b)
+		want := hex.EncodeToString(sum[:])
+		key := fmt.Sprintf("sync/kill%d-%d", time.Now().UnixNano(), r)
+		px := df124NewProxy(t, addr, "none")
+		args := []string{"sync", "-endpoint", "http://" + px.addr, "-access-key", df124AK, "-secret-key", df124SK, "-region", df124Region, file, "s3://b/" + key}
+		cmd := exec.Command(bin, args...)
+		df124Must(t, cmd.Start())
+		time.Sleep(time.Duration(killMS) * time.Millisecond)
+		cmd.Process.Signal(syscall.SIGKILL)
+		cmd.Wait()
+		sentBefore := px.upBytes.Load()
+		got, gerr := df124Get(&http.Client{}, "http://"+addr, key)
+		mid := "absent"
+		if gerr == nil {
+			mid = map[bool]string{true: "exact", false: "WRONG"}[got == want]
+		}
+		px.upBytes.Store(0)
+		out, err := exec.Command(bin, args...).CombinedOutput()
+		got, gerr = df124Get(&http.Client{}, "http://"+addr, key)
+		final := "absent"
+		if gerr == nil {
+			final = map[bool]string{true: "exact", false: "WRONG"}[got == want]
+		}
+		reuse := ""
+		for _, ln := range strings.Split(string(out), "\n") {
+			if strings.HasPrefix(ln, "Reuse:") {
+				reuse = strings.TrimSpace(strings.TrimPrefix(ln, "Reuse:"))
+			}
+		}
+		t.Logf("RESULT kill_ms=%d round=%d sent_before_kill=%d after_kill=%s rerun_err=%v rerun_sent=%d rerun_reuse=%s final=%s",
+			killMS, r, sentBefore, mid, err, px.upBytes.Load(), reuse, final)
 		px.srv.Close()
 	}
 }
