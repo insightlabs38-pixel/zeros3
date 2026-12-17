@@ -25,6 +25,17 @@ not permission to merge or stack producer stamps.
 5. [MA4786](ma4786/RESULTS.md): fewer allocations for grouped
    DeleteObjects. [Live holdout](ma4788/README.md) supports the
    256-key allocation result, but not a robust elapsed gain.
+6. [MA4818](ma4818/README.md): same-store restore maps only
+   its current native window. Existing fork uses the common
+   runner but retains its eager source map. Exact normal/race
+   outcomes; the giant early-refusal reduction is geometry,
+   not whole-operation wall time.
+7. [MA4822](ma4822/README.md): compact wide inventory after
+   the original buffered response read; small path remains
+   stock. The [signed holdout](ma4816/README.md) confirms
+   lower retained heap, not elapsed improvement. The clean
+   512-object actual restore used native batches and unchanged
+   late-error behavior.
 
 ## Keep optional or defer
 
@@ -39,8 +50,10 @@ not permission to merge or stack producer stamps.
   need compatibility and lifecycle decisions. Keep defaults.
 - [MA4812](ma4812/README.md): streaming inventory retained
   less memory but slowed decode; don't adopt it wholesale.
-  [MA4814](ma4814/README.md) preserves buffering and is a
-  better geometry; rely on real peer holdout before selection.
+  [MA4814](ma4814/README.md) preserves buffering and led
+  to the guarded MA4822 carry above. [MA4820](ma4820/README.md)
+  reduces encoding allocation in isolation; finish the real
+  signed server validation before recommending an encoder carry.
 
 Any carry onto a later owner should produce one freshly computed
 producer stamp and exact forward/inverse. Retain the destination
