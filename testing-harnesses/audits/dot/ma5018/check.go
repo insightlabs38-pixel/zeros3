@@ -5,6 +5,7 @@ import (
 	"context"
 	"io"
 	"maps"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -144,6 +145,48 @@ func TestMA5018TwoRealCohortsShadow(t *testing.T) {
 		if limit == 1 && whole != 0 {
 			t.Fatal("tiny guard would not exercise member-progress fallback")
 		}
+	}
+	var biggestGroup int64
+	lowestMember := int64(math.MaxInt64)
+	sourcePrice := map[string]int64{}
+	for name, members := range group {
+		for _, m := range members {
+			if m.fullyDead() || m.Size <= 0 {
+				t.Fatalf("byte budget needs real positive-cost survivors: %+v", m)
+			}
+			sourcePrice[name] += m.Size // exact price used by selectMaintRewriteBytes
+			lowestMember = min(lowestMember, m.Size)
+		}
+		biggestGroup = max(biggestGroup, sourcePrice[name])
+	}
+	for _, budget := range []int64{lowestMember, biggestGroup} {
+		opt := base
+		opt.MaxSourcePacks, opt.MaxRewriteBytes = 0, budget
+		var rep MaintReport
+		ranked := s.maintSelectPacks(ep, live.liveSet(), nil, opt, &rep)
+		have := map[string]int{}
+		for _, u := range ranked {
+			have[key[u.idx]]++
+		}
+		if len(ranked) == 0 || rep.SpaceDeferred != 0 || rep.RewriteSourceBytes > budget {
+			t.Fatalf("byte-budget comparison violated existing guards: %+v", rep)
+		}
+		var stockRelease, whole int64
+		for name, n := range byObj {
+			if have[name] == n {
+				stockRelease += geom[name]
+			}
+			if len(group[name]) == n && sourcePrice[name] <= budget {
+				var space MaintReport
+				if len(s.maintFitSpace(slices.Clone(group[name]), &space)) == n {
+					whole = max(whole, geom[name])
+				}
+			}
+		}
+		if budget == lowestMember && whole != 0 {
+			t.Fatal("byte budget must have a member-only progress control")
+		}
+		t.Logf("MA5018 byte_budget=%d stock_members=%v actual_source_price=%d stock_release_bound=%d complete_group_bound=%d", budget, have, rep.RewriteSourceBytes, stockRelease, whole)
 	}
 	base.MaxSourcePacks = needs
 	mr, e := s.maintainOnline(context.Background(), base)

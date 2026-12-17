@@ -23,3 +23,9 @@ Only move to signed apply if the shadow plan shows actual saved work and
 admits monotonic progress in all too-small-cap controls. Track actual
 bytes, provider GETs and time to release, then measure concurrent signed
 read tail before advising any scheduling change.
+
+Freeze the ordinary byte budget arms before reading any native result:
+one cheapest positive-cost member and the larger whole cohort's actual
+stock source price (packUsage.Size). Report member ranking, charged
+source bytes, and bounds on release, never promising provider deletion
+from a plan. Only the count-arm stocks apply; both byte arms are shadow.
