@@ -3,6 +3,7 @@
 ## Active audit: DF119/120 native owner; earlier evidence kept pinned
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T01:14:32+00:00; expires 2026-12-17T01:59:32+00:00.
+- 01:19 continuation: [MA4634](ma4634/PLAN.md) extends bounded manifest admission to physical packs, with unchanged authenticated point fallbacks and stored/decoded bounds. Lab only; no result yet.
 - 01:17 continuation: [MA4632](ma4632/PLAN.md) stages a new exact wide bundle membership lane using proven ascending offsets, while retaining legacy verification for unsorted/tied/small trailer rosters. It has no heaping index or proof weakening. Existing native work remains serial; no evidence claimed yet.
 - 01:16 continuation: [ext4 survivor geometry](ma4616/README.md) checks exact old/new record bytes on 16 native packs. With 16 scattered survivors, loose 65,536 B vs retained 393,216 B; 256 clustered holds 98,304 B without any copy savings. [LR1136](lr1136/README.md) is a peak-space bound only; [MA4630](ma4630/PLAN.md) queued for real bounded-batch overlap.
 - 01:15 continuation: [ext4 physical manifests](ma4614/README.md) show 4.194→0.389 MB for tiny records and 8.389→4.964 MB for wide, but copy-before-delete overlap must be retained. Original MA4610/MA4612 never reached a test due to the Go self-embed regular-file rule; corrected drivers wait behind the current serial work. Keep the originals as failed attempts, not evidence.
