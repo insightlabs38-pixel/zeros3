@@ -1,0 +1,27 @@
+=== RUN   TestMA4850ColdCatalog
+=== RUN   TestMA4850ColdCatalog/shared=false
+    zeros3_ma4850_test.go:91: MA4850 shared=false round=0 arm=0 reads=243 decodes=243 alloc=18004624 ns=31364868
+    zeros3_ma4850_test.go:91: MA4850 shared=false round=0 arm=1 reads=243 decodes=243 alloc=17967392 ns=28366192
+    zeros3_ma4850_test.go:91: MA4850 shared=false round=0 arm=2 reads=243 decodes=243 alloc=17967496 ns=29715799
+    zeros3_ma4850_test.go:91: MA4850 shared=false round=1 arm=1 reads=243 decodes=243 alloc=17965608 ns=36320629
+    zeros3_ma4850_test.go:91: MA4850 shared=false round=1 arm=2 reads=243 decodes=243 alloc=17965384 ns=41861792
+    zeros3_ma4850_test.go:91: MA4850 shared=false round=1 arm=0 reads=243 decodes=243 alloc=17967280 ns=34944536
+    zeros3_ma4850_test.go:91: MA4850 shared=false round=2 arm=2 reads=243 decodes=243 alloc=17967280 ns=30756620
+    zeros3_ma4850_test.go:91: MA4850 shared=false round=2 arm=0 reads=243 decodes=243 alloc=17966888 ns=27177293
+    zeros3_ma4850_test.go:91: MA4850 shared=false round=2 arm=1 reads=243 decodes=243 alloc=17967280 ns=32883606
+=== RUN   TestMA4850ColdCatalog/shared=true
+    zeros3_ma4850_test.go:91: MA4850 shared=true round=0 arm=0 reads=256 decodes=256 alloc=18034440 ns=31079018
+    zeros3_ma4850_test.go:91: MA4850 shared=true round=0 arm=1 reads=256 decodes=32 alloc=14104432 ns=20354641
+    zeros3_ma4850_test.go:91: MA4850 shared=true round=0 arm=2 reads=256 decodes=256 alloc=18008312 ns=26820711
+    zeros3_ma4850_test.go:91: MA4850 shared=true round=1 arm=1 reads=256 decodes=32 alloc=14104416 ns=18688527
+    zeros3_ma4850_test.go:91: MA4850 shared=true round=1 arm=2 reads=256 decodes=256 alloc=18006432 ns=23113786
+    zeros3_ma4850_test.go:91: MA4850 shared=true round=1 arm=0 reads=256 decodes=256 alloc=18006624 ns=24530142
+    zeros3_ma4850_test.go:91: MA4850 shared=true round=2 arm=2 reads=256 decodes=256 alloc=18006216 ns=27930400
+    zeros3_ma4850_test.go:91: MA4850 shared=true round=2 arm=0 reads=256 decodes=256 alloc=18006200 ns=23827718
+    zeros3_ma4850_test.go:91: MA4850 shared=true round=2 arm=1 reads=256 decodes=32 alloc=14104744 ns=21068538
+--- PASS: TestMA4850ColdCatalog (0.67s)
+    --- PASS: TestMA4850ColdCatalog/shared=false (0.38s)
+    --- PASS: TestMA4850ColdCatalog/shared=true (0.28s)
+=== RUN   TestMA4850CurrentPageStillRequired
+--- PASS: TestMA4850CurrentPageStillRequired (0.00s)
+PASS
