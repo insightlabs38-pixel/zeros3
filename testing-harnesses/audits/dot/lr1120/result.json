@@ -1,0 +1,42 @@
+{
+  "limit": 16777216,
+  "entryBytes": 314,
+  "tombBytes": 76,
+  "pointerBytes": 184,
+  "releaseTombstoneCap": 4096,
+  "approximateMaxFixtureRootsWithTombstones": 52437,
+  "examples": [
+    {
+      "live": 44,
+      "tomb": 0,
+      "registry": 14234,
+      "threeWholeRegistryTransfers": 42702,
+      "hypotheticalPagePlusPointerWrite": 14733,
+      "hypotheticalCompleteRosterBytes": 14837
+    },
+    {
+      "live": 8192,
+      "tomb": 4096,
+      "registry": 2884001,
+      "threeWholeRegistryTransfers": 8652003,
+      "hypotheticalPagePlusPointerWrite": 18581,
+      "hypotheticalCompleteRosterBytes": 2902084
+    },
+    {
+      "live": 32768,
+      "tomb": 4096,
+      "registry": 10600865,
+      "threeWholeRegistryTransfers": 31802595,
+      "hypotheticalPagePlusPointerWrite": 53909,
+      "hypotheticalCompleteRosterBytes": 10654276
+    },
+    {
+      "live": 64000,
+      "tomb": 4096,
+      "registry": 20407713,
+      "threeWholeRegistryTransfers": 61223139,
+      "hypotheticalPagePlusPointerWrite": 98805,
+      "hypotheticalCompleteRosterBytes": 20506020
+    }
+  ]
+}

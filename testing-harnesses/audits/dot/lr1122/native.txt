@@ -1,0 +1,4 @@
+scope=workspace filesystem=ext2/ext3 unsupported: Operation not supported
+scope=tmp filesystem=tmpfs unsupported: Operation not supported
+
+findmnt: workspace ext4; /tmp tmpfs
