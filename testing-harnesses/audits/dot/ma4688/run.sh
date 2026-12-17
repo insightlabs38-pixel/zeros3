@@ -33,7 +33,7 @@ out="$root/ma4688"
  for p in focus race;do
   args=();if [[ "$p" == race ]];then args+=(-race);fi
   phase="owner-$p"
-  run_phase "$phase" "$out/raw/$phase.log" go test "${args[@]}" -count=1 -v -run '^Test(MA4688SaturatedPackProof|DF122|DF46|DF47|DF64SpanDescriptor|PackCompression_RepackAbortsOnDamagedCompressedData)' .
+  run_phase "$phase" "$out/raw/$phase.log" go test "${args[@]}" -count=1 -v -run '^Test(MA4688SaturatedPackProof|DF122|DF46|DF47|DF64SpanDescriptor|PackCompression_(RepackAbortsOnDamagedCompressedData|DeepVerifyDetectsCompressedPayloadCorruption|RecordIndexCodecDisagreement)|Pack_StatsAndVerifyReportPhysicalLayout|DF119RemoteProofFaults)' .
  done
 )
 for a in amd64 arm64;do
