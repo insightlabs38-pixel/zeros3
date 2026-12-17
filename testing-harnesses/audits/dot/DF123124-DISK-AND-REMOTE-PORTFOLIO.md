@@ -16,11 +16,11 @@ Owner f6020da0439d4ae0cfb017bd66b943afba88cefd read-only. All publication is aud
 
 This is independent of [the stats/replication/transport portfolio](DF123124-RECENT-AUDIT-PORTFOLIO.md). [MA4948](ma4948/RESULTS.md) holds the deeper history parser rather than replacing the already qualified MA4934.
 
-[MA4980](ma4980/RESULTS.md) recovered an interrupted output copy and passed exact ordinary/race dry-run plans; both variants held for marginal whole-plan impact. [LR1230](lr1230/RESULTS.md) examines whole-provider-object release versus an individual pack cap. The [stock budget-split lifecycle probe](ma4988/PLAN.md) is pending after build-capacity recovery.
+[MA4980](ma4980/RESULTS.md) recovered an interrupted output copy and passed exact ordinary/race dry-run plans; both variants held for marginal whole-plan impact. [LR1230](lr1230/RESULTS.md) examines whole-provider-object release versus an individual pack cap. [MA4988](ma4988/RESULTS.md) passed ordinary/race signed loopback: cap one carries one member without releasing the remote object, while roomy collects the entire object. [MA5010/5012](ma5010/PLAN.md) check repeated cap and registered protection before changing priority.
 
 | Additional evidence | Decision |
 |---|---|
-| [MA4996](ma4996/README.md) | Qualified compact quiet-merge ordinals, exact choice and stat order, 13 crash cuts, both Linux builds and inverse. Separate [MA5004](ma5004/PLAN.md) and [MA5006](ma5006/PLAN.md) test clipped optional groups, not a policy patch. |
+| [MA4996](ma4996/README.md) | Qualified compact quiet-merge ordinals, exact choice and stat order, 13 crash cuts, both Linux builds and inverse. The [MA5006](ma5006/RESULTS.md) pristine CLI reproduced three cap-one writes with unchanged pack IDs/blocks; the [MA5004 ordinary](ma5004/ORDINARY.md) 96-pack signed holdout independently agrees. [MA5014](ma5014/PLAN.md) pilots existing exact identity proof only. |
 | [MA4990](ma4990/RESULTS.md), [LR1232](lr1232/RESULTS.md) | Bounded names-only existence scan cut allocation and time on real ext4 layouts. [MA5000](ma5000/PLAN.md) signed qualification pending; negative cache held. |
 | [MA4992](ma4992/RESULTS.md) | Exact second read memo, allocation savings modest and elapsed slower. Held. |
-| [MA4994](ma4994/RESULTS.md), [MA5002 ordinary](ma5002/ORDINARY.md) | Exact duplicate-root coalescing greatly reduced isolated union allocation. Five unchanged plus one changed genuine signed roots gave two distinct runs; old root restored all 72 bodies. Ordinary only so far. [LR1238](lr1238/RESULTS.md) holds speculative broad decoder reuse. |
+| [MA4994](ma4994/RESULTS.md), [MA5002](ma5002/README.md) | Exact duplicate-root coalescing greatly reduced isolated union allocation. Qualified signed six-root restore returned all 72 bodies, with race, exact inverse and both Linux builds; authoritative per-root validation remains. [LR1238](lr1238/RESULTS.md) holds speculative broad decoder reuse. |
