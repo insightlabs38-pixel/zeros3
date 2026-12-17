@@ -75,6 +75,8 @@
   reopened reads. [MA4676](ma4676/README.md) measured the exact scratch
   coalescing alternative; [MA4692](ma4692/README.md) measured distinct-root retention geometry.
   [MA4702](ma4702/README.md) confirmed the effect in signed collection.
+  [MA4730](ma4730/PLAN.md) follows actual local and remote space through
+  five expiry points rather than assuming a single survivor pattern.
 
 - [MA4662](ma4662/README.md) one-stamp complete signed proof memory
   portfolio: ten normal/race groups, both Linux, exact inverse. No
