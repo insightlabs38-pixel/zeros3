@@ -231,3 +231,6 @@
 - MA4772's first native compiler attempt was killed before tests.
   Preserve its exact stamp; retry with a lower compiler heap
   target, not a reduced test set. Independent stages continue.
+- [MA4770](ma4770/README.md) normal/race verifies exact signed
+  attempts with one stable payload digest across a retry only.
+  MA4778 clean candidate queued; request signing stays per attempt.
