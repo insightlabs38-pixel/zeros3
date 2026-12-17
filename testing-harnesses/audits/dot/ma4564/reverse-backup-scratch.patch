@@ -1,0 +1,176 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -122,31 +122,31 @@
+ //    51115    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    52348    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+ //    56775    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    59804    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    60773    Delta sync client, credentials, and parallel transfer
+-//    64426    Bulk logical-chunk transport (v2)
+-//    65340    Recursive directory sync
+-//    66270    Remote replication (`zeros3 replicate`)
+-//    67640    Peer-assisted corruption repair (`zeros3 repair`)
+-//    68615    Namespace (prefix/bucket) replication
+-//    71191    Copy-on-write namespace fork (`zeros3 fork`)
+-//    71399    Snapshots and restore
+-//    73672    Structural diff and inspect (introspection)
+-//    76323    Portable snapshot bundles (`zeros3 bundle`)
+-//    78145    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    79025    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    98594    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110985    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118885    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119971    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   121327    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   122559    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   124011    Verified decoded-window cache (B9)
+-//   126297    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   127653    Windowed and estimated similarity deltas (extracted dcore)
+-//   129912    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   138039    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   144311    CLI dispatch, HTTP server/startup, and main
++//    59792    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    60761    Delta sync client, credentials, and parallel transfer
++//    64414    Bulk logical-chunk transport (v2)
++//    65328    Recursive directory sync
++//    66258    Remote replication (`zeros3 replicate`)
++//    67628    Peer-assisted corruption repair (`zeros3 repair`)
++//    68603    Namespace (prefix/bucket) replication
++//    71179    Copy-on-write namespace fork (`zeros3 fork`)
++//    71387    Snapshots and restore
++//    73660    Structural diff and inspect (introspection)
++//    76311    Portable snapshot bundles (`zeros3 bundle`)
++//    78133    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    79013    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    98582    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110973    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118873    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119959    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   121315    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   122547    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123999    Verified decoded-window cache (B9)
++//   126285    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   127641    Windowed and estimated similarity deltas (extracted dcore)
++//   129900    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   138027    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   144299    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -57755,14 +57755,7 @@
+ // the source's holes as holes, and hashes the logical content (holes as
+ // zeros) into h. Where the filesystem cannot report holes it copies all.
+ func copySparse(dst, src *os.File, size int64, h hash.Hash) error {
+-	var scratch []byte
+-	return copySparseScratch(dst, src, size, h, &scratch)
+-}
+-
+-// copySparseScratch borrows an operation-local buffer, growing only
+-// when there are physical bytes to read. It is never used by sync workers.
+-func copySparseScratch(dst, src *os.File, size int64, h hash.Hash, scratch *[]byte) error {
+-	const limit = 1 << 20
++	buf := make([]byte, 1<<20)
+ 	var off int64
+ 	for off < size {
+ 		data, err := src.Seek(off, seekData)
+@@ -57784,12 +57777,8 @@
+ 			z -= n
+ 		}
+ 		for p := data; p < hole; {
+-			n := int(min(limit, hole-p))
+-			if len(*scratch) < n {
+-				*scratch = make([]byte, max(n, min(limit, len(*scratch)*2)))
+-			}
+-			buf := (*scratch)[:n]
+-			k, err := src.ReadAt(buf, p)
++			n := int(min(int64(len(buf)), hole-p))
++			k, err := src.ReadAt(buf[:n], p)
+ 			if k < n {
+ 				if err == nil || err == io.EOF {
+ 					err = io.ErrUnexpectedEOF
+@@ -57903,7 +57892,7 @@
+ 					}
+ 					h.Write(managed)
+ 					size = int64(len(managed))
+-				} else if n, sum, linked, err := base.link(r, sp, dp, &batch.scratch); err != nil {
++				} else if n, sum, linked, err := base.link(r, sp, dp); err != nil {
+ 					return fmt.Errorf("backup: %s: %w", r, err)
+ 				} else if linked {
+ 					size, h = n, fixedHash(sum[:])
+@@ -57944,10 +57933,9 @@
+ // anything that relies on the files is published or acknowledged; close
+ // releases what an error left open.
+ type durableBatch struct {
+-	scratch []byte
+-	files   []*os.File
+-	err     error
+-	after   func() error // run after each successful flush (a checkpoint)
++	files []*os.File
++	err   error
++	after func() error // run after each successful flush (a checkpoint)
+ }
+ 
+ var durableBatchFiles, durableBatchWorkers = 256, 4
+@@ -58027,7 +58015,7 @@
+ 	if err != nil {
+ 		return 0, err
+ 	}
+-	if err := copySparseScratch(out, in, fi.Size(), h, &batch.scratch); err != nil {
++	if err := copySparse(out, in, fi.Size(), h); err != nil {
+ 		out.Close()
+ 		return 0, err
+ 	}
+@@ -58136,7 +58124,7 @@
+ // its size and digest. n < 0 marks a same-size candidate whose bytes
+ // differed; the caller then copies. An error is returned only for a failure
+ // that a copy would hit too (the source cannot be read).
+-func (b *backupBase) link(rel, src, dst string, scratch *[]byte) (n int64, sum [32]byte, linked bool, err error) {
++func (b *backupBase) link(rel, src, dst string) (n int64, sum [32]byte, linked bool, err error) {
+ 	if b == nil || rel == remoteManagedName {
+ 		return 0, sum, false, nil
+ 	}
+@@ -58159,7 +58147,7 @@
+ 			return out, false, err
+ 		}
+ 		h := sha256.New()
+-		if err := copySparseScratch(nil, f, l.size, h, scratch); err != nil {
++		if err := copySparse(nil, f, l.size, h); err != nil {
+ 			return out, false, err
+ 		}
+ 		copy(out[:], h.Sum(nil))
+@@ -59540,7 +59528,7 @@
+ 			}
+ 			return os.MkdirAll(to, 0o755)
+ 		}
+-		if i < done && restoreHas(to, l, &batch.scratch) {
++		if i < done && restoreHas(to, l) {
+ 			rep.Files++
+ 			rep.Bytes += l.size
+ 			rep.ReusedFiles++
+@@ -59605,7 +59593,7 @@
+ }
+ 
+ // restoreHas reports whether to is a regular file with l's size and digest.
+-func restoreHas(to string, l backupInventoryLine, scratch *[]byte) bool {
++func restoreHas(to string, l backupInventoryLine) bool {
+ 	f, err := os.Open(to)
+ 	if err != nil {
+ 		return false
+@@ -59616,7 +59604,7 @@
+ 		return false
+ 	}
+ 	h := sha256.New()
+-	if copySparseScratch(nil, f, l.size, h, scratch) != nil {
++	if copySparse(nil, f, l.size, h) != nil {
+ 		return false
+ 	}
+ 	return bytes.Equal(h.Sum(nil), l.sum[:])
+@@ -117169,7 +117157,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "99fa4d1a66118d2f25d0421720a70fee71be2e42a0ea3f7e8fcd253dc572a41e"
++const rgProducerSource = "f83cc53a7680db40d5c5b4788b0a363533f8f7b3ca4284260a306363bb350d8a"
+ 
+ // END rgProducerSource
+ 
