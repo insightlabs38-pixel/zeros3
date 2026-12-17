@@ -38,7 +38,8 @@
   serialization costs were matched. [MA4700](ma4700/PLAN.md) tests a guarded
   wide-only canonical-wire reuse candidate without retry-policy changes.
   [MA4704](ma4704/README.md) rejected a width-only recommendation using
-  shared version strings and snapshot-error bodies.
+  shared version strings and snapshot-error bodies. [MA4710](ma4710/PLAN.md)
+  tests retention only when actual wire capacity beats the outcome array.
   [MA4694](ma4694/README.md) qualified the deferred fork descriptor
   in normal, race and both Linux builds. [MA4696](ma4696/README.md) independently
   found an ordinary fresh cost and a modest no-op allocation gain. [MA4706](ma4706/PLAN.md)

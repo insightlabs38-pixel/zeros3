@@ -21,3 +21,6 @@ reply's exclusively owned outcome array and eligible error buffers.
 Do not include version strings in this bound without ownership
 evidence. Such a choice should retain signed wire parity and leave
 run admission, restart durability and expiration unchanged.
+
+[MA4710](../ma4710/PLAN.md) stages this bound with one page of
+headroom and separates initial serialization from the retained form.
