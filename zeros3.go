@@ -103,50 +103,50 @@ import (
 //    19077    Visibility journal (append-only, checksummed)
 //    21651    Store: format, namespace, and object CRUD
 //    22516    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28936    Version history/restore, history pruning, ListObjectsV2
-//    29609    SigV4 authentication (header and presigned-URL)
-//    30884    Request payload checksums and S3-shaped XML error/response types
-//    31609    HTTP routing and S3 operation handlers
-//    32476    Conditional operations (PUT/GET/HEAD preconditions)
-//    33954    CopyObject
-//    34240    Multipart upload
-//    36168    Stats and reachability scanning
-//    40796    Verify
-//    41675    Store locking and safe offline GC
-//    42007    Offline compaction (`zeros3 compact`)
-//    43667    Pack reclamation and repacking (`zeros3 repack`)
-//    46001    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    46461    Online maintenance: epochs, pins, live GC and repack (B4)
-//    50742    Optimization scheduling: dirty families, bounded slices (DF27)
-//    51254    Physical tiers: status and pack movement (`zeros3 tier`)
-//    51767    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    53000    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    57433    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    60634    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    61616    Delta sync client, credentials, and parallel transfer
-//    66053    Bulk logical-chunk transport (v2)
-//    66994    Recursive directory sync
-//    67924    Remote replication (`zeros3 replicate`)
-//    69294    Peer-assisted corruption repair (`zeros3 repair`)
-//    70269    Namespace (prefix/bucket) replication
-//    73119    Copy-on-write namespace fork (`zeros3 fork`)
-//    73327    Snapshots and restore
-//    75883    Structural diff and inspect (introspection)
-//    78534    Portable snapshot bundles (`zeros3 bundle`)
-//    80356    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    81236    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   101029    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   113475    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   121375    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   122461    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   123875    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   125107    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   126562    Verified decoded-window cache (B9)
-//   128848    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   130204    Windowed and estimated similarity deltas (extracted dcore)
-//   132463    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   140625    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   146897    CLI dispatch, HTTP server/startup, and main
+//    28941    Version history/restore, history pruning, ListObjectsV2
+//    29614    SigV4 authentication (header and presigned-URL)
+//    30889    Request payload checksums and S3-shaped XML error/response types
+//    31614    HTTP routing and S3 operation handlers
+//    32481    Conditional operations (PUT/GET/HEAD preconditions)
+//    33993    CopyObject
+//    34279    Multipart upload
+//    36207    Stats and reachability scanning
+//    40835    Verify
+//    41714    Store locking and safe offline GC
+//    42046    Offline compaction (`zeros3 compact`)
+//    43706    Pack reclamation and repacking (`zeros3 repack`)
+//    46040    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    46500    Online maintenance: epochs, pins, live GC and repack (B4)
+//    50781    Optimization scheduling: dirty families, bounded slices (DF27)
+//    51293    Physical tiers: status and pack movement (`zeros3 tier`)
+//    51806    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    53039    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    57472    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    60673    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    61655    Delta sync client, credentials, and parallel transfer
+//    66269    Bulk logical-chunk transport (v2)
+//    67210    Recursive directory sync
+//    68140    Remote replication (`zeros3 replicate`)
+//    69510    Peer-assisted corruption repair (`zeros3 repair`)
+//    70485    Namespace (prefix/bucket) replication
+//    73389    Copy-on-write namespace fork (`zeros3 fork`)
+//    73597    Snapshots and restore
+//    76153    Structural diff and inspect (introspection)
+//    78809    Portable snapshot bundles (`zeros3 bundle`)
+//    80631    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    81511    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   101304    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   113750    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   121650    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   122736    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   124150    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   125382    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   126837    Verified decoded-window cache (B9)
+//   129123    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   130479    Windowed and estimated similarity deltas (extracted dcore)
+//   132738    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   140900    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   147172    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -28462,9 +28462,12 @@ func (s *Store) submitRootCommits(reqs []*rootCommitReq) {
 	}
 	q := &s.commits
 	r := reqs[0]
-	for _, req := range reqs {
-		req.done = make(chan struct{})
+	// A submission is indivisible at rootGroupCut. Only its first
+	// waiter consumes completion, after the leader fills all results.
+	for _, req := range reqs[1:] {
+		req.done = nil
 	}
+	r.done = make(chan struct{})
 	r.lead = make(chan struct{}, 1)
 	q.mu.Lock()
 	q.q = append(q.q, reqs...)
@@ -28499,7 +28502,9 @@ func (s *Store) submitRootCommits(reqs []*rootCommitReq) {
 			}
 		}
 		for _, req := range batch {
-			close(req.done)
+			if req.done != nil {
+				close(req.done)
+			}
 		}
 		q.mu.Lock()
 		if len(q.q) > 0 {
@@ -33690,20 +33695,34 @@ func (srv *Server) handleDeleteObjects(w http.ResponseWriter, bucket string, bod
 		writeS3Error(w, "MalformedXML", fmt.Sprintf("the Delete request must list 1 to %d objects", maxDeleteObjectsKeys), res)
 		return
 	}
+	eligible := 0
 	for _, o := range req.Objects {
 		if o.Key == nil || *o.Key == "" {
 			writeS3Error(w, "MalformedXML", "every Object in the Delete request needs a Key", res)
 			return
+		}
+		if o.VersionID == "" || o.VersionID == "null" {
+			eligible++
 		}
 	}
 	if err := srv.store.HeadBucket(bucket); err != nil {
 		writeS3Error(w, "NoSuchBucket", "the specified bucket does not exist", res)
 		return
 	}
-	mutations := make([]*rootCommitReq, 0, len(req.Objects))
+	mutations := make([]*rootCommitReq, 0, eligible)
+	var records []rootCommitReq
+	if eligible > 1 {
+		records = make([]rootCommitReq, eligible)
+	}
 	for _, o := range req.Objects {
 		if o.VersionID == "" || o.VersionID == "null" {
-			mutations = append(mutations, &rootCommitReq{bucket: bucket, key: *o.Key, deleteRoot: true})
+			if records != nil {
+				r := &records[len(mutations)]
+				r.bucket, r.key, r.deleteRoot = bucket, *o.Key, true
+				mutations = append(mutations, r)
+			} else {
+				mutations = append(mutations, &rootCommitReq{bucket: bucket, key: *o.Key, deleteRoot: true})
+			}
 		}
 	}
 	srv.store.submitRootCommits(mutations)
@@ -33745,7 +33764,18 @@ func (srv *Server) handleDeleteObjects(w http.ResponseWriter, bucket string, bod
 			out.Deleted = append(out.Deleted, deletedXML{Key: key})
 		}
 	}
-	writeXML(w, http.StatusOK, out)
+	if len(out.Deleted)+len(out.Errors) >= 16 {
+		size := 64
+		for _, r := range out.Deleted {
+			size += 34 + len(r.Key)
+		}
+		for _, r := range out.Errors {
+			size += 65 + len(r.Key) + len(r.Code) + len(r.Message)
+		}
+		writeXMLBody(w, http.StatusOK, out.appendXML(make([]byte, 0, size)))
+	} else {
+		writeXML(w, http.StatusOK, out)
+	}
 	fireTestHook(hookAfterAck)
 }
 
@@ -33912,11 +33942,20 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 	if page.truncated {
 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
 	}
-	h := &packHandles{fds: &srv.store.fds}
+	// This page uses each verified manifest only for its timestamp. Reuse
+	// bounded decode scratch without changing DF123's descriptor lifetime.
+	h := &packHandles{fds: &srv.store.fds, scratch: true}
+	closePage := func() {
+		h.close()
+		h.buf, h.out = nil, nil
+	}
 	for _, obj := range page.contents {
 		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
+		if cap(h.buf)+cap(h.out) > 256<<10 {
+			h.buf, h.out = nil, nil
+		}
 		if merr != nil {
-			h.close()
+			closePage()
 			writeS3Error(w, "InternalError", merr.Error(), "/"+bucket)
 			return
 		}
@@ -33926,7 +33965,7 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 		b = xmlAppendInt(b, "Size", obj.entry.size)
 		b = append(b, "<StorageClass>STANDARD</StorageClass></Contents>"...)
 	}
-	h.close()
+	closePage()
 	for _, cp := range page.commonPrefixes {
 		b = append(xmlAppendListKey(append(b, "<CommonPrefixes>"...), "Prefix", cp, urlKeys), "</CommonPrefixes>"...)
 	}
@@ -62040,20 +62079,24 @@ func (srv *Server) handleNativeBatch(w http.ResponseWriter, r *http.Request, raw
 			return
 		}
 		reply := nativeBatchEnvelope[nativeBatchItem]{Version: nativeBatchVersion, Items: make([]nativeBatchItem, len(items))}
-		budget := maxNativeBatchBytes - 1024 - 64*len(items)
+		initialBudget := maxNativeBatchBytes - 1024 - 64*len(items)
+		budget := initialBudget
 		for i, item := range items {
 			if r.Context().Err() != nil {
 				return
 			}
 			query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
 			var captured nativeBatchWriter
-			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
+			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}}, true)
 			budget -= len(captured.item.Body)
 			if budget < 0 {
 				writeSyncError(w, http.StatusRequestEntityTooLarge, "BatchTooLarge", "split this batch to fit the descriptor response limit")
 				return
 			}
 			reply.Items[i] = captured.item
+		}
+		if initialBudget-budget >= 128<<10 && writeNativeDescribeEnvelope(w, reply.Items) {
+			return
 		}
 		writeSyncJSON(w, http.StatusOK, reply)
 	case nativeBatchNegotiate:
@@ -62114,6 +62157,79 @@ func (srv *Server) handleNativeBatch(w http.ResponseWriter, r *http.Request, raw
 	default:
 		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown native batch operation")
 	}
+}
+
+// writeNativeDescribeEnvelope is only called after the existing batch budget
+// has admitted the complete describe response. Every captured body came
+// from the internal typed v1 descriptor/error encoder. No client-provided
+// raw JSON is re-emitted by this helper.
+func writeNativeDescribeEnvelope(w http.ResponseWriter, items []nativeBatchItem) bool {
+	const status = `{"status":`
+	const bodyKey = `,"body":`
+	var prefix [48]byte
+	h := strconv.AppendInt(append(prefix[:0], `{"version":`...), nativeBatchVersion, 10)
+	h = append(h, `,"items":[`...)
+	data := func(body json.RawMessage) []byte {
+		if body == nil {
+			return []byte("null")
+		}
+		return body
+	}
+	var scratch [48]byte
+	n := len(h) + len("]}") + max(len(items)-1, 0)
+	largest := 0
+	for _, item := range items {
+		n += len(status) + len(strconv.AppendInt(scratch[:0], int64(item.Status), 10)) + len(bodyKey) + len(data(item.Body)) + len("}")
+		largest = max(largest, len(item.Body))
+	}
+	if n > maxNativeBatchBytes {
+		return false
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Length", strconv.Itoa(n))
+	w.WriteHeader(http.StatusOK)
+	// A wide envelope of tiny bodies otherwise issues three Write calls
+	// per item. Avoid the extra copy on a handful of already-large bodies.
+	var dst io.Writer = w
+	var group *bufio.Writer
+	if len(items) >= 64 && largest <= 4<<10 {
+		group = bufio.NewWriterSize(w, 32<<10)
+		dst = group
+	}
+	write := func(b []byte) bool {
+		n, err := dst.Write(b)
+		return err == nil && n == len(b)
+	}
+	if !write(h) {
+		return true
+	}
+	for i, item := range items {
+		key := scratch[:0]
+		if i != 0 {
+			key = append(key, ',')
+		}
+		key = append(key, status...)
+		key = strconv.AppendInt(key, int64(item.Status), 10)
+		key = append(key, bodyKey...)
+		if !write(key) {
+			return true
+		}
+		body := data(item.Body)
+		for len(body) > 0 {
+			n := min(len(body), 32<<10)
+			if !write(body[:n]) {
+				return true
+			}
+			body = body[n:]
+		}
+		if !write([]byte("}")) {
+			return true
+		}
+	}
+	if write([]byte("]}")) && group != nil {
+		_ = group.Flush()
+	}
+	return true
 }
 
 const (
@@ -62359,7 +62475,7 @@ func (srv *Server) handleZeroS3Sync(w http.ResponseWriter, r *http.Request, rawP
 	case rawPath == zeros3SyncInfoPath && r.Method == http.MethodGet:
 		srv.handleSyncDiscovery(w)
 	case rawPath == zeros3SyncObjectPath && r.Method == http.MethodGet:
-		srv.handleSyncDescribeObject(w, r)
+		srv.handleSyncDescribeObject(w, r, true)
 	case rawPath == zeros3SyncNegotiatePath && r.Method == http.MethodPost:
 		srv.handleSyncNegotiate(w, body)
 	case strings.HasPrefix(rawPath, zeros3SyncChunksPrefix) && r.Method == http.MethodGet:
@@ -62417,7 +62533,7 @@ func (srv *Server) handleZeroS3Sync(w http.ResponseWriter, r *http.Request, rawP
 // handleSyncCommit's request body already is (see maxSyncBatchDescriptors'
 // doc comment): a multi-GiB object legitimately has far more than 1024
 // chunks, and that per-batch negotiate limit doesn't apply here.
-func (srv *Server) handleSyncDescribeObject(w http.ResponseWriter, r *http.Request) {
+func (srv *Server) handleSyncDescribeObject(w http.ResponseWriter, r *http.Request, allowCompact bool) {
 	bucket := r.URL.Query().Get("bucket")
 	key := r.URL.Query().Get("key")
 	version := r.URL.Query().Get("retained-version")
@@ -62425,7 +62541,24 @@ func (srv *Server) handleSyncDescribeObject(w http.ResponseWriter, r *http.Reque
 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and key query parameters are required")
 		return
 	}
-	entry, man, err := srv.store.headReplicaVersion(bucket, key, version)
+	wantComponents := r.URL.Query().Get("closure") == "1"
+	var entry *objectEntry
+	var man manifestV1
+	var compact *servedManifest
+	var err error
+	if allowCompact && version == "" && !wantComponents {
+		entry, compact, err = srv.store.headServed(bucket, key)
+		if err == nil {
+			if compact.chunkCount() >= minCompactSyncDescribeChunks {
+				man = compact.man
+			} else {
+				man = compact.manifest()
+				compact = nil
+			}
+		}
+	} else {
+		entry, man, err = srv.store.headReplicaVersion(bucket, key, version)
+	}
 	if err != nil {
 		switch {
 		case errors.Is(err, errNoSuchBucket):
@@ -62439,17 +62572,12 @@ func (srv *Server) handleSyncDescribeObject(w http.ResponseWriter, r *http.Reque
 		}
 		return
 	}
-	chunks := make([]syncChunkDescriptor, len(man.Chunks))
-	for i, c := range man.Chunks {
-		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
-	}
 	metadata := make(map[string]string, len(man.Metadata))
 	for _, kv := range man.Metadata {
 		metadata[kv.Key] = kv.Value
 	}
 	var authoritative *authRecord
 	components := man.Chunks
-	wantComponents := r.URL.Query().Get("closure") == "1"
 	if srv.store.authMay() {
 		if digest, err := decodeHexSHA256(man.ObjectSHA256); err == nil {
 			rec, err := srv.store.authLoad(digest)
@@ -62491,15 +62619,90 @@ func (srv *Server) handleSyncDescribeObject(w http.ResponseWriter, r *http.Reque
 			}
 		}
 	}
-	writeSyncJSON(w, http.StatusOK, syncObjectDescriptor{
+	reply := syncObjectDescriptor{
 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
 		Bucket: bucket, Key: key, VersionID: entry.manifestUUID,
 		RetainedVersion: version,
 		ObjectSHA256:    man.ObjectSHA256,
 		Authoritative:   authoritative != nil, AuthorityComponents: held, AuthorityBases: bases,
 		Size: entry.size, ETag: entry.etag, ContentType: entry.contentType,
-		Metadata: metadata, Chunks: chunks,
-	})
+		Metadata: metadata,
+	}
+	if compact != nil {
+		if writeCompactSyncDescribe(w, reply, compact) {
+			return
+		}
+		man = compact.manifest()
+	}
+	reply.Chunks = make([]syncChunkDescriptor, len(man.Chunks))
+	for i, c := range man.Chunks {
+		reply.Chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
+	}
+	writeSyncJSON(w, http.StatusOK, reply)
+}
+
+const minCompactSyncDescribeChunks = 1024
+const compactSyncDescribeBuffer = 32 << 10
+
+// writeCompactSyncDescribe streams canonical v1 chunk references from the
+// verified, immutable serving manifest. False means no headers or body were
+// written. Never retry the buffered writer after a response has started.
+func writeCompactSyncDescribe(w http.ResponseWriter, h syncObjectDescriptor, sm *servedManifest) bool {
+	if sm.chunkCount() < minCompactSyncDescribeChunks {
+		return false
+	}
+	h.Chunks = nil // Internal header placeholder; the wire value is an array.
+	head, err := json.Marshal(h)
+	const tail = `,"chunks":null}`
+	if err != nil || !bytes.HasSuffix(head, []byte(tail)) || len(head) > 30<<10 {
+		return false
+	}
+	prefix := head[:len(head)-len("null}")]
+	const first = `{"sha256":"`
+	const middle = `","length":`
+	var digits [24]byte
+	n := len(prefix) + len("[]}") + sm.chunkCount() - 1
+	for i := 0; i < sm.chunkCount(); i++ {
+		n += len(first) + 64 + len(middle) + len(strconv.AppendInt(digits[:0], sm.length(i), 10)) + 1
+		if n > maxPeerResponseBytes {
+			return false
+		}
+	}
+
+	// The internal native describe caller captures the full item after
+	// this emitter determines its exact canonical length. Reserve only
+	// when that length fits the writer's original limit.
+	if capture, ok := w.(*nativeBatchWriter); ok && capture.item.Status == 0 &&
+		capture.item.Body == nil && n <= maxNativeBatchBytes {
+		capture.item.Body = make(json.RawMessage, 0, n)
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Length", strconv.Itoa(n))
+	w.WriteHeader(http.StatusOK)
+	buf := make([]byte, 0, compactSyncDescribeBuffer)
+	buf = append(buf, prefix...)
+	buf = append(buf, '[')
+	for i := 0; i < sm.chunkCount(); i++ {
+		// Even a 19-digit int64 length plus punctuation fits in 128 bytes,
+		// with spare space for the final array and object terminators.
+		if cap(buf)-len(buf) < 128 {
+			if written, err := w.Write(buf); err != nil || written != len(buf) {
+				return true
+			}
+			buf = buf[:0]
+		}
+		if i != 0 {
+			buf = append(buf, ',')
+		}
+		buf = append(buf, first...)
+		buf = hex.AppendEncode(buf, sm.sums[32*i:32*(i+1)])
+		buf = append(buf, middle...)
+		buf = strconv.AppendInt(buf, sm.length(i), 10)
+		buf = append(buf, '}')
+	}
+	buf = append(buf, ']', '}')
+	_, _ = w.Write(buf)
+	return true
 }
 
 // rootRef identifies one authoritative GC root -- exactly the same four
@@ -64119,49 +64322,55 @@ func nsDescriptorMetadata(kv []metadataKV) []metadataKV {
 // commitSyncRequest does for the per-entry commit, entries in parallel. An entry that fails is settled.
 func (srv *Server) nsVerify(entries []*nsEntry, out []nsBatchOutcome) {
 	s := srv.store
-	parallelFor(len(entries), min(8, maintWorkers()), 1, func(k int) {
-		e := entries[k]
-		refs := make([]chunkRef, len(e.src.Chunks))
-		objHash := sha256.New()
-		etagHash := md5.New() //nolint:gosec // S3-compatible single-part ETag, as commitSyncRequest
-		var total int64
-		for i, c := range e.src.Chunks {
-			fail := func(status int, code, msg string) {
-				out[e.i] = nsbCapture("commit", func(w http.ResponseWriter) { writeSyncError(w, status, code, msg) })
+	// Each worker consumes verified packed data before its next read.
+	// The serving FD mode keeps exactly the previous checks; a virtual
+	// result still owns a separate buffer for its CAS publication.
+	parallelForState(len(entries), min(8, maintWorkers()), 1,
+		func() *packHandles { return &packHandles{fds: &s.fds, scratch: true} },
+		func(h *packHandles) { h.close() },
+		func(h *packHandles, k int) {
+			e := entries[k]
+			refs := make([]chunkRef, len(e.src.Chunks))
+			objHash := sha256.New()
+			etagHash := md5.New() //nolint:gosec // S3-compatible single-part ETag, as commitSyncRequest
+			var total int64
+			for i, c := range e.src.Chunks {
+				fail := func(status int, code, msg string) {
+					out[e.i] = nsbCapture("commit", func(w http.ResponseWriter) { writeSyncError(w, status, code, msg) })
+				}
+				sum, norm, err := normalizedSyncDigest(c.SHA256, c.Length)
+				if err != nil {
+					fail(http.StatusBadRequest, "InvalidArgument", err.Error())
+					return
+				}
+				s.mpin(sum)
+				data, virtual, err := s.casReadOrVirtualH(sum, h)
+				if err == nil && virtual {
+					_, err = s.casWriteSum(sum, data)
+				}
+				if err != nil {
+					fail(http.StatusConflict, "MissingChunk", fmt.Sprintf("chunk %s is not available or corrupt: %v", norm, err))
+					return
+				}
+				if int64(len(data)) != c.Length {
+					fail(http.StatusConflict, "ChunkLengthMismatch", fmt.Sprintf("chunk %s: declared length %d does not match stored length %d", norm, c.Length, len(data)))
+					return
+				}
+				objHash.Write(data)
+				etagHash.Write(data)
+				total += c.Length
+				refs[i] = chunkRef{SHA256: norm, Length: c.Length}
 			}
-			sum, norm, err := normalizedSyncDigest(c.SHA256, c.Length)
-			if err != nil {
-				fail(http.StatusBadRequest, "InvalidArgument", err.Error())
-				return
+			var objSHA [32]byte
+			copy(objSHA[:], objHash.Sum(nil))
+			metadata := make(map[string]string, len(e.src.Metadata))
+			for _, kv := range e.src.Metadata {
+				metadata[kv.Key] = kv.Value
 			}
-			s.mpin(sum)
-			data, virtual, err := s.casReadOrVirtual(sum)
-			if err == nil && virtual {
-				_, err = s.casWriteSum(sum, data)
-			}
-			if err != nil {
-				fail(http.StatusConflict, "MissingChunk", fmt.Sprintf("chunk %s is not available or corrupt: %v", norm, err))
-				return
-			}
-			if int64(len(data)) != c.Length {
-				fail(http.StatusConflict, "ChunkLengthMismatch", fmt.Sprintf("chunk %s: declared length %d does not match stored length %d", norm, c.Length, len(data)))
-				return
-			}
-			objHash.Write(data)
-			etagHash.Write(data)
-			total += c.Length
-			refs[i] = chunkRef{SHA256: norm, Length: c.Length}
-		}
-		var objSHA [32]byte
-		copy(objSHA[:], objHash.Sum(nil))
-		metadata := make(map[string]string, len(e.src.Metadata))
-		for _, kv := range e.src.Metadata {
-			metadata[kv.Key] = kv.Value
-		}
-		e.man = buildManifestV1FromRefs(refs, total, objSHA, hex.EncodeToString(etagHash.Sum(nil)),
-			cmp.Or(e.contentType, "application/octet-stream"), metadata)
-		e.verified = true
-	})
+			e.man = buildManifestV1FromRefs(refs, total, objSHA, hex.EncodeToString(etagHash.Sum(nil)),
+				cmp.Or(e.contentType, "application/octet-stream"), metadata)
+			e.verified = true
+		})
 }
 
 // nsCheck is an entry's precondition at the commit point, as publishSyncManifest's intent checks it.
@@ -65199,10 +65408,11 @@ var errPeerResponseTooLarge = errors.New("peer response exceeds its size limit")
 // again, within the same attempt budget as signAndDoBody's.
 func (cfg syncClientConfig) signAndDoLimit(ctx context.Context, method, path string, body []byte, headers map[string]string, limit int64) (*http.Response, []byte, error) {
 	safe := peerReplaySafe(method, path)
+	var bodyDigest string // callers keep body immutable through transport release
 	for attempt := 1; ; attempt++ {
 		// body is never recycled here, so the transport may keep reading a copy
 		// after the answer (a server can answer first): no wait, as before.
-		resp, _, err := cfg.signAndDoOnce(ctx, method, path, body, headers, safe)
+		resp, _, err := cfg.signAndDoOnce(ctx, method, path, body, headers, safe, &bodyDigest)
 		var respBody []byte
 		if err == nil {
 			respBody, err = readPeerBody(resp, limit)
@@ -65348,6 +65558,7 @@ func (b *trackedBody) Close() error {
 // first.
 func (cfg syncClientConfig) signAndDoBody(ctx context.Context, method, path string, body []byte, headers map[string]string) (*http.Response, func(), error) {
 	safe := peerReplaySafe(method, path)
+	var bodyDigest string // callers keep body immutable through transport release
 	var waits []func()
 	waitAll := func() {
 		for _, w := range waits {
@@ -65355,7 +65566,7 @@ func (cfg syncClientConfig) signAndDoBody(ctx context.Context, method, path stri
 		}
 	}
 	for attempt := 1; ; attempt++ {
-		resp, wait, err := cfg.signAndDoOnce(ctx, method, path, body, headers, safe)
+		resp, wait, err := cfg.signAndDoOnce(ctx, method, path, body, headers, safe, &bodyDigest)
 		waits = append(waits, wait)
 		if !safe || attempt >= peerAttempts || (err == nil && !peerStatusRetryable(resp.StatusCode)) {
 			return resp, waitAll, err
@@ -65378,7 +65589,7 @@ func (cfg syncClientConfig) signAndDoBody(ctx context.Context, method, path stri
 // not sent and not signed), so the transport itself resends it when a reused
 // keep-alive connection turns out to be closed: by default it does that only
 // for GET, HEAD, OPTIONS and TRACE.
-func (cfg syncClientConfig) signAndDoOnce(ctx context.Context, method, path string, body []byte, headers map[string]string, safe bool) (*http.Response, func(), error) {
+func (cfg syncClientConfig) signAndDoOnce(ctx context.Context, method, path string, body []byte, headers map[string]string, safe bool, bodyDigest *string) (*http.Response, func(), error) {
 	var wg sync.WaitGroup
 	newBody := func() io.ReadCloser {
 		wg.Add(1)
@@ -65399,8 +65610,13 @@ func (cfg syncClientConfig) signAndDoOnce(ctx context.Context, method, path stri
 	for k, v := range headers {
 		req.Header.Set(k, v)
 	}
-	payloadHash := sha256.Sum256(body)
-	if err := signSigV4Request(req, cfg.Creds, cfg.Region, hex.EncodeToString(payloadHash[:]), time.Now()); err != nil {
+	// Repeating the same body does not require hashing it again. The
+	// time, canonical request and signature are computed on every attempt.
+	if *bodyDigest == "" {
+		sum := sha256.Sum256(body)
+		*bodyDigest = hex.EncodeToString(sum[:])
+	}
+	if err := signSigV4Request(req, cfg.Creds, cfg.Region, *bodyDigest, time.Now()); err != nil {
 		return nil, func() {}, err
 	}
 	if safe {
@@ -72879,13 +73095,60 @@ type nativeReplWindow struct {
 	commitIndex  []int
 	want         []syncChunkDescriptor
 	missing      map[string]bool
-	skipped      []syncObjectDescriptor
-	failures     []nsReplicateFailure
-	err          error
+	// Unchanged entries are consumed only as accounting after the
+	// other objects in this window have transferred and committed.
+	skippedCount, skippedChunks int
+	skippedBytes                int64
+	failures                    []nsReplicateFailure
+	err                         error
 }
 
 // planNativeReplWindow describes both sides of a window (concurrently),
 // decides each object's commit or skip, and negotiates the distinct chunks.
+func useNativeCommitSizing(items []syncCommitRequest) bool {
+	left := 1024
+	for i := range items {
+		if len(items[i].Chunks) >= left {
+			return true
+		}
+		left -= len(items[i].Chunks)
+	}
+	return false
+}
+
+// The planner already authenticated and normalized every emitted chunk
+// digest and validated its positive length. Only such chunks may enter
+// this accounting path. JSON header, including escapes and omitted
+// fields, goes through the same typed encoder as the original sender.
+func exactNativeCommitEnvelope(items []syncCommitRequest) (int, bool) {
+	if items == nil {
+		return len(`{"version":`) + len(strconv.Itoa(nativeBatchVersion)) + len(`,"items":null}`), true
+	}
+	version := strconv.Itoa(nativeBatchVersion)
+	n := len(`{"version":`) + len(version) + len(`,"items":[]}`) + max(0, len(items)-1)
+	var digits [24]byte
+	for _, item := range items {
+		refs := item.Chunks
+		item.Chunks = nil
+		h, err := json.Marshal(item)
+		if err != nil || !bytes.Contains(h, []byte(`,"chunks":null,`)) {
+			return 0, false
+		}
+		n += len(h)
+		if refs == nil {
+			continue
+		}
+		n += len("[]") - len("null") + max(0, len(refs)-1)
+		for _, c := range refs {
+			if len(c.SHA256) != 64 || c.Length <= 0 || c.Length > maxSyncChunkBytes {
+				return 0, false
+			}
+			n += len(`{"sha256":"`) + 64 + len(`","length":`) + len(strconv.AppendInt(digits[:0], c.Length, 10)) + len("}")
+		}
+	}
+	return n, true
+}
+
 func planNativeReplWindow(cfg namespaceReplicateConfig, w *nativeReplWindow) error {
 	source, dest := make([]nativeBatchObject, len(w.objects)), make([]nativeBatchObject, len(w.objects))
 	for i, item := range w.objects {
@@ -72934,7 +73197,9 @@ func planNativeReplWindow(cfg namespaceReplicateConfig, w *nativeReplWindow) err
 				continue
 			}
 			if same, _ := descriptorIdentity(desc).match(descriptorIdentity(previous)); cfg.IfUnchanged && same {
-				w.skipped = append(w.skipped, desc)
+				w.skippedCount++
+				w.skippedBytes += desc.Size
+				w.skippedChunks += len(desc.Chunks)
 				continue
 			}
 			commit.ExpectedETag = previous.ETag
@@ -72953,11 +73218,18 @@ func planNativeReplWindow(cfg namespaceReplicateConfig, w *nativeReplWindow) err
 		w.commitIndex = append(w.commitIndex, i)
 	}
 	// Bound the commit envelope before transferring any payload for this window.
-	control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: w.commits})
-	if err != nil {
-		return err
+	n, accounted := 0, false
+	if useNativeCommitSizing(w.commits) {
+		n, accounted = exactNativeCommitEnvelope(w.commits)
 	}
-	if len(control) > maxNativeBatchBytes {
+	if !accounted {
+		control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: w.commits})
+		if err != nil {
+			return err
+		}
+		n = len(control)
+	}
+	if n > maxNativeBatchBytes {
 		return errNativeBatchSize
 	}
 	w.missing = make(map[string]bool)
@@ -73056,13 +73328,11 @@ func runNativeReplWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryRes
 			}
 		}
 	}
-	for _, desc := range w.skipped {
-		result.Replicated++
-		result.Stats.LogicalBytes += desc.Size
-		result.Stats.TotalChunks += len(desc.Chunks)
-		result.Stats.ChunksReused += len(desc.Chunks)
-		result.Stats.Unchanged++
-	}
+	result.Replicated += w.skippedCount
+	result.Stats.LogicalBytes += w.skippedBytes
+	result.Stats.TotalChunks += w.skippedChunks
+	result.Stats.ChunksReused += w.skippedChunks
+	result.Stats.Unchanged += w.skippedCount
 	result.Failed += len(failures)
 	result.Failures = append(result.Failures, failures...)
 	result.Stats.BytesAvoided = result.Stats.LogicalBytes - result.Stats.UploadedBytes
@@ -77906,6 +78176,13 @@ func runServe(args []string) {
 
 	serveErr := make(chan error, 1)
 	useTLS := *tlsCert != ""
+	// Serve calls BaseContext at the registered listener, after bind and
+	// (for ServeTLS) after certificate and protocol configuration. The
+	// default background context and both Serve entry points are unchanged.
+	httpServer.BaseContext = func(listener net.Listener) context.Context {
+		log.Printf("zeros3: listening on %s (store=%s, tls=%v)", listener.Addr(), *storeDir, useTLS)
+		return context.Background()
+	}
 	go func() {
 		if useTLS {
 			// P1-C3: ordinary stdlib ListenAndServeTLS -- same handler,
@@ -77916,8 +78193,6 @@ func runServe(args []string) {
 			serveErr <- httpServer.ListenAndServe()
 		}
 	}()
-
-	log.Printf("zeros3: listening on %s (store=%s, tls=%v)", *addr, *storeDir, useTLS)
 
 	select {
 	case err := <-serveErr:
@@ -119659,7 +119934,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "80e3951a341d700b316adcc393691c120a660cd968ca8d0e95d61269c58a187e"
+const rgProducerSource = "14cd2ae2f8ea1715397001d919168e5dbd7c5c862b2ae2767260b40a4ec00449"
 
 // END rgProducerSource
 
