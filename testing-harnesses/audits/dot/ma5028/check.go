@@ -162,21 +162,32 @@ func TestMA5028ClusteredByteCohorts(t *testing.T) {
 		t.Logf("MA5028 byte_budget=%d stock_members=%v actual_source_price=%d stock_release_bound=%d complete_group_bound=%d", budget, have, rep.RewriteSourceBytes, stockRelease, whole)
 	}
 	base.MaxSourcePacks, base.MaxRewriteBytes = 0, biggestGroup
-	mr, e := s.maintainOnline(context.Background(), base)
+	rs, e := remoteStoreFor(dir)
 	mustOK(t, e)
-	cr, e := s.remoteCollect(0, true)
-	mustOK(t, e)
-	remaining := df38PayloadKeys(t, dir)
-	removed := 0
-	for key := range remoteKeys {
-		if !slices.Contains(remaining, key) {
-			removed++
+	var retired, closed int
+	for epoch := 1; epoch <= 2; epoch++ {
+		prior := rs.snapshot()
+		mr, e := s.maintainOnline(context.Background(), base)
+		mustOK(t, e)
+		cr, e := s.remoteCollect(0, true)
+		mustOK(t, e)
+		after := rs.snapshot()
+		remaining := df38PayloadKeys(t, dir)
+		closed = 0
+		for key := range remoteKeys {
+			if !slices.Contains(remaining, key) {
+				closed++
+			}
 		}
+		retired += mr.PacksRetired
+		if mr.PacksRetired != len(ids[0]) || mr.RewriteSourceBytes > biggestGroup || (epoch == 1 && closed > 1) {
+			t.Fatalf("unexpected actual byte-capped collection: epoch=%d retired=%d removed=%d report=%+v", epoch, mr.PacksRetired, closed, mr)
+		}
+		t.Logf("MA5028 stock apply epoch=%d retired=%d writer_bytes=%d original_objects_deleted=%d reported_deleted=%d provider_remaining=%d client_gets=%d client_get_bytes=%d", epoch, mr.PacksRetired, mr.BytesWritten, closed, len(cr.Deleted), len(remaining), after.Gets-prior.Gets, after.GetBytes-prior.GetBytes)
 	}
-	if mr.PacksRetired != len(ids[0]) || removed > 1 || mr.RewriteSourceBytes > biggestGroup {
-		t.Fatalf("unexpected actual collection: retired=%d removed=%d report=%+v", mr.PacksRetired, removed, mr)
+	if retired != len(ids[0])+len(ids[1]) || closed != 2 {
+		t.Fatalf("whole-source byte cap did not clear both original bundles: %d members, %d objects", retired, closed)
 	}
-	t.Logf("MA5028 stock apply retired=%d writer_bytes=%d original_objects_deleted=%d reported_deleted=%d provider_remaining=%d", mr.PacksRetired, mr.BytesWritten, removed, len(cr.Deleted), len(remaining))
 	mustOK(t, s.Close())
 	closeRemoteStore(dir)
 	s, e = OpenStore(dir)

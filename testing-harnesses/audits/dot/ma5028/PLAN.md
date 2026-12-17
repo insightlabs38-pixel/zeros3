@@ -10,3 +10,7 @@ signed reopened survivors, and observe the real provider names rather
 than equating nomination with deletion. No scheduling patch or deletion
 authority changes. A chronological/cohort win on this controlled
 geometry is not a recommendation to change default offload grouping.
+Run two real byte-capped epochs so an early release is not confused with
+a different eventual outcome. Record provider-client GET counts/bytes
+through apply and collect per epoch; they do not establish public
+provider billing or foreground latency.
