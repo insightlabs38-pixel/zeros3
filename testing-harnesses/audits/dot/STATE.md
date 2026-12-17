@@ -24,6 +24,15 @@
 
 ## Current native queue
 
+- 11:35 continuation: [MA4934](ma4934/README.md) is qualified; the exact
+  producer stamp survived the ext4 copy failure and the absent normal output
+  was delivered from checked scratch. Both focused lanes, two retire-all groups,
+  both Linux architectures and inverse are sealed. [MA4936](ma4936/RESULTS.md)
+  independently found a 19% whole-stats allocation improvement from the existing
+  root-reader shape, not yet ported. [MA4938](ma4938/PLAN.md) is active and checks the
+  existing nonnil callback before any such port. The selected environment was
+  reattached; no native stage was duplicated.
+
 - 11:25 continuation: see [compact portfolio](DF123124-RECENT-AUDIT-PORTFOLIO.md).
   [MA4928](ma4928/RESULTS.md) held commit-channel removal after concurrent J2;
   [LR1212](lr1212/RESULT.md) held the broad queue-cut rewrite. [MA4930](ma4930/RESULTS.md)
