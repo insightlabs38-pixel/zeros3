@@ -81,7 +81,8 @@ or the constituent patches, not both.
   qualifications are MA4650 and MA4652, not a composed patch.
 - [MA4622: exact root wire capacity](ma4622/README.md). 10.78→4.79 MB
   allocated in a 65,536-entry encode with exact bytes and mixed timing.
-  Signed integration is independently staged.
+  [MA4642](ma4642/README.md) independently passed signed integration,
+  both Linux builds and the exact inverse.
 
 Every qualified patch names its exact owner, reverse patch and receipts.
 Do not stack independently stamped producer hunks. No patch is merged

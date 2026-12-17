@@ -1,0 +1,26 @@
+=== RUN   TestDF119RemoteProofFaults
+--- PASS: TestDF119RemoteProofFaults (0.79s)
+=== RUN   TestDF119BaseCapture
+--- PASS: TestDF119BaseCapture (0.47s)
+=== RUN   TestDF38OverlappingRootsRelease
+--- PASS: TestDF38OverlappingRootsRelease (0.88s)
+=== RUN   TestDF38ReleaseAndInitCrashes
+=== RUN   TestDF38ReleaseAndInitCrashes/release/managed-intent
+=== RUN   TestDF38ReleaseAndInitCrashes/release/managed-registry-put
+=== RUN   TestDF38ReleaseAndInitCrashes/release/managed-fenced
+=== RUN   TestDF38ReleaseAndInitCrashes/release/backup-released
+=== RUN   TestDF38ReleaseAndInitCrashes/init/managed-intent
+=== RUN   TestDF38ReleaseAndInitCrashes/init/managed-registry-put
+--- PASS: TestDF38ReleaseAndInitCrashes (0.86s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/release/managed-intent (0.20s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/release/managed-registry-put (0.17s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/release/managed-fenced (0.18s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/release/backup-released (0.18s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/init/managed-intent (0.06s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/init/managed-registry-put (0.05s)
+=== RUN   TestDF38RegistryValidation
+--- PASS: TestDF38RegistryValidation (0.20s)
+=== RUN   TestDF43ProtectedSetValidatesEveryRoot
+--- PASS: TestDF43ProtectedSetValidatesEveryRoot (0.00s)
+PASS
+ok  	zeros3	3.198s

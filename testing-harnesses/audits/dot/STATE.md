@@ -34,8 +34,8 @@
 - [MA4650](ma4650/PLAN.md) qualifies the plain-pack-only verifier
   with short-response retry. [MA4652](ma4652/PLAN.md) independently
   qualifies the genuine bundle ring and wraps its footer on signed input.
-- [MA4642](ma4642/PLAN.md) exact binary root capacity is active on
-  the serial runner after the paced parity holdout.
+- Only the missing MA4628 scratch race phase is active in its own
+  replay-safe launcher. Earlier exact ext4 receipts were retained.
 - [MA4636](ma4636/PLAN.md): typed one-marshal registry seal, requeued after
   its copied mount precheck prevented any test from running.
 - [MA4648](ma4648/PLAN.md) repeats the actual-ext4 accounting holdout
@@ -46,6 +46,10 @@
   excluding release policy and new wire paths.
 
 ## Verified follow-ups and retained controls
+
+- [MA4642](ma4642/README.md) clean exact root reserve: six existing
+  signed/owner groups, both Linux and inverse. The reserve-only change
+  preserves all accepted wire bytes; see MA4622 isolated allocation measurements.
 
 - [MA4640](ma4640/README.md): actual paced signed verification.
   Equal-worker cohort wins; broad scatter reverses between nominal
