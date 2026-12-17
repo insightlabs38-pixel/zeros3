@@ -17,6 +17,11 @@ for stage in "$@"; do
     esac
     test -f "$stage/run.sh" && test ! -L "$stage/run.sh"
     bash -n "$stage/run.sh"
+    if ! grep -Fq '3b2c46962e26fab7be202164469df936a8bc9c11' "$stage/run.sh"; then
+        echo "$stage: launch owner digest mismatch; do not start" >&2
+        failure=1
+        continue
+    fi
     if python3 run-tools/inspect-checked-phases.py --owner owner-df121122 \
              --require-run-pin --require "$labels" "$stage" >/dev/null; then
         printf '%s: reused verified phases\n' "$stage" >&2

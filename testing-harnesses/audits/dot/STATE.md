@@ -37,8 +37,8 @@
   [MA4690](ma4690/README.md) confirmed the wide-reply savings when initial
   serialization costs were matched. [MA4700](ma4700/PLAN.md) tests a guarded
   wide-only canonical-wire reuse candidate without retry-policy changes.
-  [MA4704](ma4704/PLAN.md) tests shared version-string lifetime before any
-  width-only recommendation.
+  [MA4704](ma4704/README.md) rejected a width-only recommendation using
+  shared version strings and snapshot-error bodies.
   [MA4694](ma4694/README.md) qualified the deferred fork descriptor
   in normal, race and both Linux builds. [MA4696](ma4696/README.md) independently
   found an ordinary fresh cost and a modest no-op allocation gain. [MA4706](ma4706/PLAN.md)
