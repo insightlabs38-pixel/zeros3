@@ -27,7 +27,7 @@ gofmt -w check_test.go bound_test.go
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go check_test.go bound_test.go)"
 for p in focus race;do
  args=();if [[ "$p" == race ]];then args+=(-race);fi
- run_phase "$p" "../raw/$p.log" go test "${args[@]}" -count=1 -v -run '^TestMA(4626VerifyCopyScratch|4600InventoryBoundVerification)$$' zeros3.go check_test.go bound_test.go
+ run_phase "$p" "../raw/$p.log" go test "${args[@]}" -count=1 -v -run '^TestMA(4626VerifyCopyScratch|4600InventoryBoundVerification)$' zeros3.go check_test.go bound_test.go
 done
 matrix="$tooltmp/full"
 mkdir -p "$matrix"

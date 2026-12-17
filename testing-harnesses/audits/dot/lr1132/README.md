@@ -14,3 +14,9 @@ MA4606 records actual signed read bytes, counts and input intervals;
 feed that interval JSON to model.js to size a separate native timing
 experiment. Compare equal worker counts, proof granularity and
 non-overstated gaps before selecting an automatic policy.
+
+With both native receipt logs present, first run
+`node native-spans.js ../ma4606/raw/focus.log ../ma4606/raw/race.log > native.json`.
+It refuses mismatched shapes or malformed intervals. Then
+`node model.js native.json` prints the cost-model frontier selections,
+which are still hypotheses until a transport-matched holdout.

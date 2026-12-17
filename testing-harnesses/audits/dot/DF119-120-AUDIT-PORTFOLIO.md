@@ -34,6 +34,11 @@ or the constituent patches, not both.
   1.109 -> 0.534 MB retained for 8,192 real paths; no clear CPU win.
   The six affected DF119 ordinary/race groups and Linux builds passed.
 
+- [MA4594: registry capacity guard](ma4594/README.md). Refuse an
+  oversized registry before persisting intent or replacing it.
+- [MA4600: bind consumed inventory](ma4600/README.md). Match the
+  exact verified stream against the recorded digest and size.
+
 ## Tested prototypes, not engine defaults
 
 - [MA4584: signed equal-worker manifest batching](ma4584/README.md).

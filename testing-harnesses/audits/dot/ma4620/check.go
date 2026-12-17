@@ -23,6 +23,8 @@ func TestMA4620TombstoneRetryRetention(t *testing.T){
    // An earlier release of a newer backup loses to the just-acknowledged ID.
    g[1].Released="2026-12-16T11:59:00Z"
    want:=id(0)
+   reference:=slices.Delete(slices.Clone(g),0,extra)
+   if has(reference,want){t.Fatal("legacy ID ordering did not exercise the intended trim")}
    got:=trimReleased(g,remoteReleasedKeep,want)
    if len(got)!=remoteReleasedKeep||!has(got,want)||has(got,id(1))||!has(got,id(len(g)-1)){
     t.Fatal("bounded retry retention",extra,when,len(got))
