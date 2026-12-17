@@ -30,3 +30,15 @@ MA4610/MA4612 initially failed before compiling: Go's self-embed rejects
 an irregular (symlinked) zeros3.go. The corrected lab drivers materialize
 and hash-verify that file only; test source and other pinned inputs
 remain unchanged. Their original failed phase attempts are not receipts.
+
+For cloud detach, `inspect-hosted-phases.js` can check already published
+receipts entirely through the connector, with no filesystem or Node
+runtime required. Load the script from its immutable audit/dot commit,
+evaluate `inspectHosted({commit,stage,phases,owner,engine,fetchText})`
+and make `fetchText(path,commit)` return exact connector text at that
+commit. A missing or incomplete connector response is not a pass. The
+script matches the owner manifest, checks log SHA-256 and rejects empty
+go-test selection. It cannot verify local artifacts, discover unpublished
+progress, reproduce a phase, or check all source blobs against the host.
+It was independently exercised on published MA4618 (five core receipt
+pairs); native resumption still checks and requires the real inputs.

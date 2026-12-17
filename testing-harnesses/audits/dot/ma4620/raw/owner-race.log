@@ -1,0 +1,46 @@
+=== RUN   TestDF119RemoteProofFaults
+--- PASS: TestDF119RemoteProofFaults (6.82s)
+=== RUN   TestDF38OverlappingRootsRelease
+--- PASS: TestDF38OverlappingRootsRelease (3.58s)
+=== RUN   TestDF38CreateCrashTable
+=== RUN   TestDF38CreateCrashTable/backup-captured
+=== RUN   TestDF38CreateCrashTable/backup-staged
+=== RUN   TestDF38CreateCrashTable/backup-manifest
+=== RUN   TestDF38CreateCrashTable/managed-intent
+=== RUN   TestDF38CreateCrashTable/managed-registry-put
+=== RUN   TestDF38CreateCrashTable/managed-fenced
+=== RUN   TestDF38CreateCrashTable/backup-committed
+--- PASS: TestDF38CreateCrashTable (11.74s)
+    --- PASS: TestDF38CreateCrashTable/backup-captured (1.55s)
+    --- PASS: TestDF38CreateCrashTable/backup-staged (1.88s)
+    --- PASS: TestDF38CreateCrashTable/backup-manifest (1.81s)
+    --- PASS: TestDF38CreateCrashTable/managed-intent (1.81s)
+    --- PASS: TestDF38CreateCrashTable/managed-registry-put (1.42s)
+    --- PASS: TestDF38CreateCrashTable/managed-fenced (1.66s)
+    --- PASS: TestDF38CreateCrashTable/backup-committed (1.60s)
+=== RUN   TestDF38ReleaseAndInitCrashes
+=== RUN   TestDF38ReleaseAndInitCrashes/release/managed-intent
+=== RUN   TestDF38ReleaseAndInitCrashes/release/managed-registry-put
+=== RUN   TestDF38ReleaseAndInitCrashes/release/managed-fenced
+=== RUN   TestDF38ReleaseAndInitCrashes/release/backup-released
+=== RUN   TestDF38ReleaseAndInitCrashes/init/managed-intent
+=== RUN   TestDF38ReleaseAndInitCrashes/init/managed-registry-put
+--- PASS: TestDF38ReleaseAndInitCrashes (5.89s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/release/managed-intent (1.37s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/release/managed-registry-put (1.09s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/release/managed-fenced (1.25s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/release/backup-released (1.10s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/init/managed-intent (0.43s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/init/managed-registry-put (0.64s)
+=== RUN   TestDF38RegistryValidation
+--- PASS: TestDF38RegistryValidation (1.33s)
+=== RUN   TestDF38TakeoverCrashes
+=== RUN   TestDF38TakeoverCrashes/managed-intent
+=== RUN   TestDF38TakeoverCrashes/managed-registry-put
+=== RUN   TestDF38TakeoverCrashes/managed-fenced
+--- PASS: TestDF38TakeoverCrashes (3.94s)
+    --- PASS: TestDF38TakeoverCrashes/managed-intent (1.36s)
+    --- PASS: TestDF38TakeoverCrashes/managed-registry-put (1.42s)
+    --- PASS: TestDF38TakeoverCrashes/managed-fenced (1.16s)
+PASS
+ok  	zeros3	34.363s
