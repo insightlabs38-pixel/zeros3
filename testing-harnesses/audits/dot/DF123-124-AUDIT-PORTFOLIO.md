@@ -98,3 +98,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
 - [MA4806 restore record reuse](ma4806/README.md): independent
   experimental ring comparison; signed normal/race outcomes exact.
   Isolated 20,000-record setup 14.72→4.48 MB, no whole-run claim.
+- [MA4810 clean guarded preparation slab](ma4810/README.md):
+  small restores keep ring-only behavior, every notification stays
+  fresh. Eight normal/race groups each, three focused retire-all,
+  both Linux and inverse. One standalone ring+slab stamp.
