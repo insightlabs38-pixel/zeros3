@@ -37,6 +37,12 @@ not permission to merge or stack producer stamps.
    512-object actual restore used native batches and unchanged
    late-error behavior.
 
+8. [MA4828](ma4828/README.md): bounded writer for wide
+   snapshot-show replies after descriptor validation. Exact signed
+   bodies, real ordinary/race holding both layouts, small unchanged,
+   both Linux builds. [Real allocation holdout](ma4824/README.md)
+   supports the larger-response allocation difference; no race timing win.
+
 ## Keep optional or defer
 
 - [MA4772](ma4772/README.md): firm idle FD bound, at a measured
@@ -52,8 +58,16 @@ not permission to merge or stack producer stamps.
   less memory but slowed decode; don't adopt it wholesale.
   [MA4814](ma4814/README.md) preserves buffering and led
   to the guarded MA4822 carry above. [MA4820](ma4820/README.md)
-  reduces encoding allocation in isolation; finish the real
-  signed server validation before recommending an encoder carry.
+  reduces encoding allocation in isolation.
+- [MA4834](ma4834/RESULT.md): declaring exact wide length saves another
+  8.39 MB per measured reply but has no ordinary paired timing wins.
+  [Mechanism model](lr1170/README.md) predicts the same allocation delta
+  before allocator rounding; [MA4836](ma4836/PLAN.md) tests a prepass-free
+  variant restricted to canonically regenerated paged rows, not legacy.
+- [MA4830](ma4830/README.md) bounds temporary portable-frame hashing
+  with no compatibility or validation change; [MA4832](ma4832/PLAN.md)
+  checks that it carries to the actual descriptor-only paged read.
+  These are competing ways to reduce memory, not stackable savings.
 
 Any carry onto a later owner should produce one freshly computed
 producer stamp and exact forward/inverse. Retain the destination
