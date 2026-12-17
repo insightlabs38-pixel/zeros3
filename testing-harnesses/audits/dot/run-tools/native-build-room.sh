@@ -14,12 +14,19 @@ native_build_room() {
         done
     fi
     if (( scratch >= 180 && scratch < 480 )) &&
-       [[ -d /tmp/zs-cross-reader.VQF8za/go-build2880852467 &&
-          -f run-tools/pack-closed-go-scratch.py ]]; then
-        if ! python3 run-tools/pack-closed-go-scratch.py; then
-            printf 'Closed Go scratch archive preserved original on mismatch\n' >&2
-        fi
-        scratch="$(df -m /tmp | awk 'NR==2{print $4}')"
+       [[ -f run-tools/pack-closed-go-scratch.py ]]; then
+        for lane in build small; do
+            if [[ "$lane" == build ]]; then
+                [[ -d /tmp/zs-cross-reader.VQF8za/go-build2880852467 ]] || continue
+            else
+                [[ -d /tmp/zs-cross-reader.VQF8za/small ]] || continue
+            fi
+            if ! python3 run-tools/pack-closed-go-scratch.py --tree "$lane"; then
+                printf 'Closed scratch archive preserved original on mismatch: %s\n' "$lane" >&2
+            fi
+            scratch="$(df -m /tmp | awk 'NR==2{print $4}')"
+            if (( scratch >= 480 )); then break; fi
+        done
     fi
     if (( avail >= target || avail < 60 || scratch < 120 )); then return 0; fi
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preserve one known orphaned Go work tree of an already closed audit."""
+"""Preserve two explicitly pinned scratch trees of an already closed audit."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -52,9 +52,15 @@ def verify(path, members):
         assert proc.wait()==0
 
 def main():
+    global root,archive,receipt
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--verify",action="store_true")
+    p.add_argument("--tree",choices=("build","small"),default="build")
     opt=p.parse_args()
+    if opt.tree=="small":
+        root=parent/"small"
+        archive=parent/"small.tar.zst"
+        receipt=parent/"small.archive.json"
     assert Path("ma4474/run.exit").read_text().strip()=="0"
     assert Path("ma4474/raw/race.log.race.sha256").is_file()
     assert parent.is_dir() and not parent.is_symlink() and parent.stat().st_uid==os.getuid()
