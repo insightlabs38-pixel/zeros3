@@ -36,12 +36,14 @@
   [MA4684](ma4684/README.md) measured lower wide-reply heap;
   [MA4690](ma4690/PLAN.md) balances the initial serialization cost.
   [MA4694](ma4694/PLAN.md) qualifies the deferred fork descriptor only
-  after both MA4680 modes match.
+  after both MA4680 modes match. [MA4696](ma4696/PLAN.md) independently
+  tests signed fresh and no-op rerun phases.
 
 - [MA4666](ma4666/README.md) typed registry codec qualified: five byte-exact
   sizes, signed/owner recovery, both Linux builds and exact inverse.
 - [MA4674](ma4674/README.md) qualified the exact cohort kernel.
-  [MA4686](ma4686/PLAN.md) tests lazy labels in real offload on DF121/122.
+  [MA4686](ma4686/README.md) did not establish a real speedup;
+  [MA4698](ma4698/PLAN.md) tests native binary usage directly.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
   inventory write formatting controls, not a capture change.
 - [MA4670](ma4670/README.md) three exact inventory optimizations qualified

@@ -31,3 +31,10 @@ For a connector-only check, use the immutable published
 publication SHA for all reads. DF121/122 requires its published
 stage success marker. This only authenticates the recorded evidence;
 it cannot recover a missing executable or run a test.
+
+Use `bash run-tools/resume-df121122-audit.sh maNNNN ...` with the
+specific remaining stage names. Its controller lock detects an existing
+native queue even between stages; each stage still takes both native locks.
+If a successful marker conflicts with exact receipt verification, it is
+held for inspection rather than rerun. Independent ready stages continue
+past another stage's failure.
