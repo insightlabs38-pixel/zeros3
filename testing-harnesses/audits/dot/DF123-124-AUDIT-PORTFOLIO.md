@@ -1,0 +1,36 @@
+# DF123/124 audit: verified evidence and scope
+
+[395-file immutable owner](owner-df123124/README.md):
+`f6020da0439d4ae0cfb017bd66b943afba88cefd` read-only, with
+audit artifacts published only on `audit/dot`. Retain individual
+producer stamps; compose any chosen changes in a fresh stamp.
+
+## Verified
+
+- [MA4764](ma4764/README.md) current unmodified baseline, 15 ordinary,
+  15 race and three focused retire-all groups. Upstream's separate
+  full authority check had a DF80 load flake and targeted rerun;
+  this audit does not change its status or coverage.
+- [MA4766](ma4766/README.md) current atomic FD marker still allows
+  80 quiet idle files after an 80-reader burst with limit four.
+  Test-only trim retains four, active concurrency unchanged,
+  with a known hot-reopen cost. MA4772 is a clean candidate.
+- [MA4768](ma4768/README.md), [MA4774](ma4774/README.md): exact signed
+  wide persisted LIST allocations 3.40→3.01 MB. The conditional
+  128-row route reproduces allocation, but not strong ordinary
+  latency. Keep resident, legacy and small pages on stock.
+- [MA4770](ma4770/README.md) exact receiver-verified SigV4 attempts:
+  8 MiB with one replay hashes 16→8 MiB per call. Both reply
+  paths concur. No-fault and WAN claims are out of scope.
+  [MA4778](ma4778/PLAN.md) is the standalone clean candidate.
+
+## Open, not selected
+
+- [MA4776](ma4776/PLAN.md) and [MA4786](ma4786/PLAN.md):
+  isolate submission completion, request slab and XML capacity with
+  signed and durable mixed DeleteObjects cases.
+- [MA4780](ma4780/PLAN.md), [MA4784](ma4784/PLAN.md), [LR1158](lr1158/README.md):
+  exhausted throttle classification versus incompatibility, bounded
+  Retry-After and cancellation. No production policy change.
+- [MA4782](ma4782/PLAN.md): reuse only LIST's already parsed dispatch
+  query, preserving malformed, duplicate and multipart precedence.

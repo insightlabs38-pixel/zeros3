@@ -54,3 +54,30 @@ uses its own named DF119/120 pin.
   from physical placement or cross-restart idempotency claims.
 
 [Native and connector-only recovery](run-tools/df121122-recovery.md).
+
+## Closed carry and offload follow-through
+
+- [MA4732](ma4732/README.md) qualifies guarded manifest-locator use.
+  [MA4738](ma4738/README.md) measures four comparable dry-run plans
+  with 513 live manifests at 44.0→10.8 ms, exact groups; dense use
+  stays on the sweep. No upload or WAN claim.
+- [MA4730](ma4730/README.md) exact partial expiry: aligned versus
+  interleaved 32 KiB groups leave 74.7 versus 186.8 KB remotely at
+  eight survivors. [MA4742](ma4742/README.md) measures actual
+  replacement proof and grace overlap. [MA4746](ma4746/README.md)
+  separates page-rounding, read-ahead and request costs used in
+  [LR1152](lr1152/README.md) and [LR1154](lr1154/README.md).
+- [MA4760](ma4760/README.md) clean carry candidate only for strictly
+  contiguous serial offline raw batches. [MA4762](ma4762/README.md)
+  four hard process exits per lane, one signed grouped GET before
+  each exit, exact signed restart and canonical retry.
+  [MA4754](ma4754/README.md) rules out unguarded spread selection;
+  [MA4758](ma4758/README.md) removes singleton page tails.
+- [MA4750](ma4750/README.md) clean idle descriptor trim after
+  temporary overcommit. Active readers unchanged; next-hot opens
+  can rise. The new DF123 atomic marker requires its own composition.
+- [MA4736](ma4736/README.md) local grouping cuts read calls and wide
+  allocation, not robust elapsed time. [MA4740](ma4740/README.md)
+  unused cohort work is held absent stronger online evidence.
+  [LR1156](lr1156/README.md) separates speculative metadata overlaps
+  from durable reference publication and reclamation.
