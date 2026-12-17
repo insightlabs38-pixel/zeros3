@@ -24,6 +24,15 @@
 
 ## Current native queue
 
+- 10:52 continuation: [MA4910](ma4910/README.md) is sealed on pristine DF123/124:
+  normal/race, focused retire-all, both Linux builds and inverse checked. [MA4912](ma4912/RESULTS.md)
+  matched exact stats with less allocation; [MA4914](ma4914/PLAN.md) tests the reopened
+  decoder. [LR1196](lr1196/RESULT.md) rejected timing from a drifting pace clock;
+  [LR1198](lr1198/PLAN.md) is the corrected native replay. [LR1200](lr1200/README.md)
+  and [LR1202](lr1202/README.md) are hosted models, not filesystem or network results.
+  [MA4916](ma4916/PLAN.md), [MA4918](ma4918/PLAN.md) and [MA4920](ma4920/PLAN.md)
+  are queued exact controls. Catalog ownership and all release refs are unchanged.
+
 - Latest continuation: [MA4896](ma4896/README.md) and [MA4900](ma4900/README.md) qualified
   standalone on the pin. [MA4902](ma4902/RESULTS.md) passed exploratory signed
   sizing and race; [MA4908](ma4908/PLAN.md) independently checks small and mixed
