@@ -1,0 +1,18 @@
+=== RUN   TestMA4898UnchangedNativePlanLiveness
+    probe_test.go:131: MA4898 n=15 r=0 arm=0 refs=46110 live=4204184 alloc=160977424 cpu_ns=4819220000 ns=2996866216
+    probe_test.go:131: MA4898 n=15 r=0 arm=1 refs=46110 live=2664 alloc=156559928 cpu_ns=4531426000 ns=2779195271
+    probe_test.go:131: MA4898 n=15 r=0 arm=2 refs=46110 live=4202104 alloc=153494352 cpu_ns=4981231000 ns=3023516886
+    probe_test.go:131: MA4898 n=15 r=1 arm=1 refs=46110 live=96680 alloc=160897520 cpu_ns=4587407000 ns=2779604447
+    probe_test.go:131: MA4898 n=15 r=1 arm=2 refs=46110 live=4200656 alloc=156845888 cpu_ns=4351875000 ns=2803532363
+    probe_test.go:131: MA4898 n=15 r=1 arm=0 refs=46110 live=4194232 alloc=157212336 cpu_ns=4379749000 ns=2671297471
+    probe_test.go:131: MA4898 n=15 r=2 arm=2 refs=46110 live=4205800 alloc=164687104 cpu_ns=4418182000 ns=2686210110
+    probe_test.go:131: MA4898 n=15 r=2 arm=0 refs=46110 live=4206192 alloc=163677992 cpu_ns=4604246000 ns=2831332844
+    probe_test.go:131: MA4898 n=15 r=2 arm=1 refs=46110 live=8216 alloc=162741952 cpu_ns=4437708000 ns=2785638820
+    probe_test.go:131: MA4898 n=15 r=3 arm=0 refs=46110 live=4201976 alloc=150242264 cpu_ns=4453505000 ns=2731743411
+    probe_test.go:131: MA4898 n=15 r=3 arm=1 refs=46110 live=8592 alloc=154875976 cpu_ns=4526538000 ns=2777141107
+    probe_test.go:131: MA4898 n=15 r=3 arm=2 refs=46110 live=8517288 alloc=154877752 cpu_ns=4380787000 ns=2792278335
+    probe_test.go:131: MA4898 n=15 r=4 arm=1 refs=46110 live=13008 alloc=158606408 cpu_ns=4280156000 ns=2633346170
+    probe_test.go:131: MA4898 n=15 r=4 arm=2 refs=46110 live=4199752 alloc=156497232 cpu_ns=4562609000 ns=2808714042
+    probe_test.go:131: MA4898 n=15 r=4 arm=0 refs=46110 live=5823736 alloc=162566656 cpu_ns=4474479000 ns=2838288814
+--- PASS: TestMA4898UnchangedNativePlanLiveness (63.98s)
+PASS
