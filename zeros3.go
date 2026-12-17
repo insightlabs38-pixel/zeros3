@@ -62862,13 +62862,13 @@ var errSyncConflict = errors.New("sync: destination changed since sync began (sa
 // one store sends its entries in listing order, in batches, to nativeBatchNamespace instead of four
 // requests per entry (describe source, describe destination, negotiate, commit). The server does each
 // entry's work exactly as those requests would (the same descriptor reads, the same chunk verification,
-// object digest and ETag, the same manifest) and decides each entry's precondition at the commit point,
-// inside one root-commit group: a group's members are validated in order under the namespace lock and
-// become visible together after one journal barrier, so every reader sees a prefix of the batch in
-// listing order. An entry whose destination (or, for a fork, source) changed after the server read it
-// stops the group there: it and every later entry are read again and submitted again, so no entry is
-// published out of order and none is decided on a stale observation. Every outcome, error bodies
-// included, is the per-entry path's; the client formats them as that path does.
+// object digest and ETag, the same manifest), derives the precondition the per-entry client derives from
+// what it observed (planReplication, prepareRestoreEntry) and checks it at the commit point as
+// publishSyncManifest does, inside one root-commit group: a group's members are validated in order under
+// the namespace lock and become visible together after one journal barrier, so every reader sees a prefix
+// of the batch in listing order. A failed check fails that entry alone, with no frame. Each outcome is one
+// the per-entry run could produce (its observation and commit points fall where that run's could), and
+// error bodies are its own; the client formats them as that path does.
 //
 // Retries (RIFL-style): a request names its run (token) and its position (seq); requests of one run are
 // sequential. The server remembers, per run, the highest seq it admitted and that request's reply, in
@@ -62881,13 +62881,16 @@ var errSyncConflict = errors.New("sync: destination changed since sync began (sa
 const (
 	nativeBatchNamespace   = nativeBatchPrefix + "namespace"
 	maxNamespaceBatchItems = 512
-	// nsBatchLogicalBudget bounds the object bytes one request verifies before it leaves the remaining
-	// entries unattempted (the client sends them again), so a batch of large objects cannot hold a
-	// request open for minutes.
-	nsBatchLogicalBudget = 256 << 20
-	nsBatchRuns          = 256
-	nsBatchRereads       = 3 // times one entry is read again after the state it was read in changed
+	nsBatchRuns            = 256
+	// nsBatchReadAhead is how many entries are read before their group commits: it bounds how long
+	// an entry's observed destination state waits for its commit point.
+	nsBatchReadAhead = 128
 )
+
+// nsBatchLogicalBudget bounds the object bytes one request verifies before it leaves the remaining
+// entries unattempted (the client sends them again), so a batch of large objects cannot hold a
+// request open for minutes.
+var nsBatchLogicalBudget int64 = 256 << 20
 
 type nsBatchRequest struct {
 	Version      int            `json:"version"`
@@ -63085,26 +63088,24 @@ func (req *nsBatchRequest) validate() error {
 
 // nsEntry is one entry of a namespace batch between its reads and its commit.
 type nsEntry struct {
-	i               int
-	src             manifestV1   // the source (or snapshot-captured) manifest, chunks included
-	srcUUID         string       // fork: the source version read
-	contentType     string       // the descriptor's content type
-	srcID           syncIdentity // the descriptor identity of the source
-	destUUID        string       // the destination version observed; "" when absent
-	destID, destMan syncIdentity // the destination's descriptor and manifest identities
-	probe           bool         // fork: the source was missing; the commit point confirms it
-	man             manifestV1   // the manifest this entry publishes
-	verified        bool
-	unchanged       bool
-	cur             *objectEntry
+	i           int
+	src         manifestV1   // the source (or snapshot-captured) manifest, chunks included
+	contentType string       // the descriptor's content type
+	srcID       syncIdentity // the descriptor identity of the source
+	// The precondition the per-entry client derives from what it observed (planReplication,
+	// prepareRestoreEntry), checked at the commit point as publishSyncManifest checks it.
+	expectAbsent bool
+	expectedETag string
+	idempotent   bool
+	man          manifestV1 // the manifest this entry publishes
+	verified     bool
+	recheck      *objectEntry // idempotent: the destination version found at the commit point
 }
 
-var (
-	errNSChanged   = errors.New("namespace batch: state read for this entry changed before its commit")
-	errNSUnchanged = errors.New("namespace batch: equivalent destination left unchanged")
-	errNSConflict  = errors.New("namespace batch: destination holds different content")
-	errNSMissing   = errors.New("namespace batch: source still missing")
-)
+// errNSRecheck: an idempotent entry found an existing destination at its commit point; whether that
+// version is equivalent (unchanged) or not (a precondition failure) is decided from its manifest after
+// the group, outside the store lock. The version is immutable, so the answer is the commit point's.
+var errNSRecheck = errors.New("namespace batch: destination found at the commit point")
 
 // nsbCapture renders one per-entry answer as the per-entry request would have written it.
 func nsbCapture(stage string, write func(http.ResponseWriter)) nsBatchOutcome {
@@ -63141,39 +63142,20 @@ func (srv *Server) namespaceBatch(ctx context.Context, req nsBatchRequest) nsBat
 			return reply
 		}
 	}
-	rereads := make([]int, len(req.Items))
-	budget := int64(nsBatchLogicalBudget)
+	budget := nsBatchLogicalBudget
 	next := 0 // entries before next are settled
-	var again []int
-	for next < len(req.Items) || len(again) > 0 {
+	for next < len(req.Items) && budget > 0 && ctx.Err() == nil {
 		var entries []*nsEntry
-		todo := again
-		again = nil
-		for ; next < len(req.Items) && budget > 0 && ctx.Err() == nil; next++ {
-			todo = append(todo, next)
+		for read := 0; next < len(req.Items) && budget > 0 && read < nsBatchReadAhead; read++ {
 			budget -= srv.nsSizeHint(req, ix, next)
-		}
-		if len(todo) == 0 {
-			break
-		}
-		for _, i := range todo {
-			if e := srv.nsRead(req, ix, i, &reply.Items[i]); e != nil {
+			if e := srv.nsRead(req, ix, next, &reply.Items[next]); e != nil {
 				entries = append(entries, e)
 			}
+			next++
 		}
 		srv.nsVerify(entries, reply.Items)
-		retry, stop := srv.nsCommit(req, ix, entries, reply.Items)
-		if stop {
+		if srv.nsCommit(req, ix, entries, reply.Items) {
 			return reply // the snapshot is gone: every later entry has its answer
-		}
-		for _, e := range retry {
-			if rereads[e.i]++; rereads[e.i] > nsBatchRereads {
-				reply.Items[e.i] = nsbCapture("commit", func(w http.ResponseWriter) {
-					writeSyncError(w, http.StatusPreconditionFailed, "PreconditionFailed", "destination changed since sync began")
-				})
-				continue
-			}
-			again = append(again, e.i)
 		}
 	}
 	for i := next; i < len(req.Items); i++ {
@@ -63209,13 +63191,9 @@ func (srv *Server) nsRead(req nsBatchRequest, ix *snapshotIndex, i int, out *nsB
 		entry, man, err := s.HeadObject(req.SourceBucket, item.Source)
 		if err != nil {
 			*out = nsbCapture("source", func(w http.ResponseWriter) { writeNSDescribeError(w, err) })
-			if errors.Is(err, errNoSuchKey) || errors.Is(err, errNoSuchBucket) {
-				e.probe = true
-				return e
-			}
 			return nil
 		}
-		e.src, e.srcUUID, e.contentType = man, entry.manifestUUID, entry.contentType
+		e.src, e.contentType = man, entry.contentType
 		e.srcID = newSyncIdentity(man.ObjectSHA256, entry.size, entry.contentType, nsDescriptorMetadata(man.Metadata))
 	} else {
 		j, ok := ix.find(item.Source)
@@ -63238,20 +63216,27 @@ func (srv *Server) nsRead(req nsBatchRequest, ix *snapshotIndex, i int, out *nsB
 	cur, sm, err := s.headServed(req.DestBucket, item.Dest)
 	switch {
 	case errors.Is(err, errNoSuchKey) || errors.Is(err, errNoSuchBucket):
+		e.expectAbsent = true
+		return e
 	case err != nil:
 		*out = nsbCapture("dest", func(w http.ResponseWriter) { writeNSDescribeError(w, err) })
 		return nil
+	}
+	destID := newSyncIdentity(sm.man.ObjectSHA256, cur.size, cur.contentType, nsDescriptorMetadata(sm.man.Metadata))
+	switch equivalent, known := e.srcID.match(destID); {
+	case equivalent && req.Op == "fork" && req.IfUnchanged:
+		// planReplication's skip: nothing is committed
+		*out = nsBatchOutcome{Stage: "done", VersionID: cur.manifestUUID, Size: cur.size, Chunks: len(e.src.Chunks), Unchanged: true}
+		return nil
+	case equivalent:
+		e.expectedETag = cur.etag
+	case !known:
+		e.expectAbsent, e.idempotent = true, true
 	default:
-		e.destUUID = cur.manifestUUID
-		e.destID = newSyncIdentity(sm.man.ObjectSHA256, cur.size, cur.contentType, nsDescriptorMetadata(sm.man.Metadata))
-		e.destMan = manifestIdentity(&sm.man)
-		if equivalent, known := e.srcID.match(e.destID); req.Op == "restore" && known && !equivalent {
-			// restore decides a known conflict from what it observed, before any commit
-			*out = nsbCapture("conflict", func(w http.ResponseWriter) {
-				writeSyncError(w, http.StatusPreconditionFailed, "DestinationConflict", "destination already exists with different content")
-			})
-			return nil
-		}
+		*out = nsbCapture("conflict", func(w http.ResponseWriter) {
+			writeSyncError(w, http.StatusPreconditionFailed, "DestinationConflict", "destination already exists with different content")
+		})
+		return nil
 	}
 	return e
 }
@@ -63283,9 +63268,6 @@ func (srv *Server) nsVerify(entries []*nsEntry, out []nsBatchOutcome) {
 	s := srv.store
 	parallelFor(len(entries), min(8, maintWorkers()), 1, func(k int) {
 		e := entries[k]
-		if e.probe {
-			return
-		}
 		refs := make([]chunkRef, len(e.src.Chunks))
 		objHash := sha256.New()
 		etagHash := md5.New() //nolint:gosec // S3-compatible single-part ETag, as commitSyncRequest
@@ -63329,42 +63311,27 @@ func (srv *Server) nsVerify(entries []*nsEntry, out []nsBatchOutcome) {
 	})
 }
 
-// nsDecide is an entry's precondition at the commit point, where cur is the destination's current version.
-func (e *nsEntry) nsDecide(op string, ifUnchanged bool, cur *objectEntry, exists bool) error {
-	if !exists {
-		if e.destUUID != "" {
-			return errNSChanged
-		}
-		return nil
-	}
-	if cur.manifestUUID != e.destUUID {
-		return errNSChanged
-	}
-	equivalent, known := e.srcID.match(e.destID)
+// nsCheck is an entry's precondition at the commit point, as publishSyncManifest's intent checks it.
+func (e *nsEntry) nsCheck(cur *objectEntry, exists bool) error {
 	switch {
-	case known && equivalent:
-		if ifUnchanged && op == "fork" {
-			e.cur = cur
-			return errNSUnchanged
-		}
-		return nil
-	case known:
-		return errNSConflict
+	case e.idempotent && exists:
+		e.recheck = cur
+		return errNSRecheck
+	case e.expectAbsent && exists:
+		return errSyncConflict
+	case e.expectedETag != "" && (!exists || cur.etag != e.expectedETag):
+		return errSyncConflict
 	}
-	if same, _ := manifestIdentity(&e.man).match(e.destMan); same {
-		e.cur = cur
-		return errNSUnchanged
-	}
-	return errSyncConflict
+	return nil
 }
 
-// nsCommit publishes the verified entries in order, one root-commit group per bounded run of records,
-// and returns the entries to read again: from the first whose read state changed, every later one.
-func (srv *Server) nsCommit(req nsBatchRequest, ix *snapshotIndex, entries []*nsEntry, out []nsBatchOutcome) (retry []*nsEntry, stop bool) {
+// nsCommit publishes the verified entries in order, one root-commit group per bounded run of records.
+// A restore stops when its snapshot became unreadable: every later entry is answered with that.
+func (srv *Server) nsCommit(req nsBatchRequest, ix *snapshotIndex, entries []*nsEntry, out []nsBatchOutcome) (stop bool) {
 	s := srv.store
 	var live []*nsEntry
 	for _, e := range entries {
-		if e.probe || e.verified {
+		if e.verified {
 			live = append(live, e)
 		}
 	}
@@ -63376,19 +63343,19 @@ func (srv *Server) nsCommit(req nsBatchRequest, ix *snapshotIndex, entries []*ns
 				for i := live[start].i; i < len(out); i++ {
 					out[i] = o
 				}
-				return nil, true
+				return true
 			}
 		}
 		var group []*nsEntry
 		var reqs []*rootCommitReq
 		var size int
-		halted := -1
 		for _, e := range live[start:] {
-			r, n, err := srv.nsRootRequest(req, e, &halted, len(group))
+			r, n, err := srv.nsRootRequest(req, e)
 			if err != nil {
 				out[e.i] = nsbCapture("commit", func(w http.ResponseWriter) {
 					writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
 				})
+				group = append(group, nil)
 				continue
 			}
 			if len(reqs) > 0 && txnGroupMaxBytes > 0 && s.txnOn() && size+n > txnGroupMaxBytes {
@@ -63402,43 +63369,21 @@ func (srv *Server) nsCommit(req nsBatchRequest, ix *snapshotIndex, entries []*ns
 			continue
 		}
 		s.submitRootCommits(reqs)
-		if len(group) > 0 {
-			fireTestHook(hookAfterApplyBeforeResponse)
-		}
-		for k, e := range group {
-			r := reqs[k]
-			if halted >= 0 && k >= halted {
-				continue
+		fireTestHook(hookAfterApplyBeforeResponse)
+		k := 0
+		for _, e := range group {
+			if e != nil {
+				srv.nsSettle(req, e, reqs[k], out)
+				k++
 			}
-			srv.nsSettle(req, e, r, out)
-		}
-		if halted >= 0 {
-			retry = slices.Clone(group[halted:])
-			return append(retry, live[start:]...), false
 		}
 	}
-	return nil, false
+	return false
 }
 
-// nsRootRequest is entry e's root-commit request: the destination publication, or for a missing fork
-// source a probe of that source that never writes. n is the bytes of records it carries.
-func (srv *Server) nsRootRequest(req nsBatchRequest, e *nsEntry, halted *int, k int) (*rootCommitReq, int, error) {
+// nsRootRequest is entry e's root-commit request. n is the bytes of records it carries.
+func (srv *Server) nsRootRequest(req nsBatchRequest, e *nsEntry) (*rootCommitReq, int, error) {
 	s := srv.store
-	item := req.Items[e.i]
-	if e.probe {
-		r := &rootCommitReq{bucket: req.SourceBucket, key: item.Source}
-		r.check = func(cur *objectEntry, exists bool) error {
-			if *halted >= 0 {
-				return errNSChanged
-			}
-			if exists {
-				*halted = k
-				return errNSChanged
-			}
-			return errNSMissing
-		}
-		return r, 0, nil
-	}
 	var id string
 	var sum [32]byte
 	var recs []segRecord
@@ -63458,23 +63403,7 @@ func (srv *Server) nsRootRequest(req nsBatchRequest, e *nsEntry, halted *int, k 
 	for _, rec := range recs {
 		n += len(rec.data)
 	}
-	r := &rootCommitReq{bucket: req.DestBucket, key: item.Dest, manUUID: id, manSHA: sum, man: e.man, seg: recs}
-	r.check = func(cur *objectEntry, exists bool) error {
-		if *halted >= 0 {
-			return errNSChanged
-		}
-		if req.Op == "fork" {
-			if src, err := s.objFind(req.SourceBucket, item.Source); err != nil || src == nil || src.manifestUUID != e.srcUUID {
-				*halted = k
-				return errNSChanged
-			}
-		}
-		err := e.nsDecide(req.Op, req.IfUnchanged, cur, exists)
-		if errors.Is(err, errNSChanged) {
-			*halted = k
-		}
-		return err
-	}
+	r := &rootCommitReq{bucket: req.DestBucket, key: req.Items[e.i].Dest, manUUID: id, manSHA: sum, man: e.man, seg: recs, check: e.nsCheck}
 	return r, n, nil
 }
 
@@ -63494,13 +63423,20 @@ func (srv *Server) nsWitness(req nsBatchRequest, ix *snapshotIndex) error {
 // nsSettle records the outcome of one entry whose group ran.
 func (srv *Server) nsSettle(req nsBatchRequest, e *nsEntry, r *rootCommitReq, out []nsBatchOutcome) {
 	s := srv.store
-	switch {
-	case e.probe:
-		if errors.Is(r.err, errNoSuchBucket) {
-			out[e.i] = nsbCapture("source", func(w http.ResponseWriter) { writeNSDescribeError(w, errNoSuchBucket) })
+	err := r.err
+	if errors.Is(err, errNSRecheck) {
+		// the store's idempotent hit: the version found is equivalent to this publication
+		err = errSyncConflict
+		if sm, serr := s.servedManifest(e.recheck.manifestUUID, e.recheck.manifestSHA256); serr == nil {
+			if same, _ := manifestIdentity(&sm.man).match(manifestIdentity(&e.man)); same {
+				fireTestHook(hookAfterAck)
+				out[e.i] = nsBatchOutcome{Stage: "done", VersionID: e.recheck.manifestUUID, Size: e.recheck.size, Chunks: len(e.man.Chunks), Unchanged: true}
+				return
+			}
 		}
-		// errNSMissing: the source read's own answer stands
-	case r.err == nil:
+	}
+	switch {
+	case err == nil:
 		if s.rep.q.Load() != nil {
 			s.repAfterCommit(req.DestBucket, r.key, e.man)
 		} else {
@@ -63508,21 +63444,15 @@ func (srv *Server) nsSettle(req nsBatchRequest, e *nsEntry, r *rootCommitReq, ou
 		}
 		fireTestHook(hookAfterAck)
 		out[e.i] = nsBatchOutcome{Stage: "done", VersionID: r.entry.manifestUUID, Size: r.entry.size, Chunks: len(e.man.Chunks)}
-	case errors.Is(r.err, errNSUnchanged):
-		out[e.i] = nsBatchOutcome{Stage: "done", VersionID: e.cur.manifestUUID, Size: e.cur.size, Chunks: len(e.man.Chunks), Unchanged: true}
-	case errors.Is(r.err, errNSConflict):
-		out[e.i] = nsbCapture("conflict", func(w http.ResponseWriter) {
-			writeSyncError(w, http.StatusPreconditionFailed, "DestinationConflict", "destination already exists with different content")
-		})
 	default:
 		out[e.i] = nsbCapture("commit", func(w http.ResponseWriter) {
 			switch {
-			case errors.Is(r.err, errNoSuchBucket):
+			case errors.Is(err, errNoSuchBucket):
 				writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
-			case errors.Is(r.err, errSyncConflict):
+			case errors.Is(err, errSyncConflict):
 				writeSyncError(w, http.StatusPreconditionFailed, "PreconditionFailed", "destination changed since sync began")
 			default:
-				writeSyncError(w, http.StatusInternalServerError, "InternalError", r.err.Error())
+				writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
 			}
 		})
 	}
