@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lossless solid archive for exactly three old, closed, reproducible LR panels."""
+"""Lossless solid archives for explicitly listed old, reproducible test panels."""
 import argparse
 import hashlib
 import json
@@ -85,11 +85,17 @@ def put_blob(staged,path):
         tmp.unlink(missing_ok=True)
 
 def main():
+    global names,archive,record
     parser=argparse.ArgumentParser()
+    parser.add_argument("--set",choices=("history-lr","history-ma"),default="history-lr")
     choices=parser.add_mutually_exclusive_group()
     choices.add_argument("--restore",action="store_true")
     choices.add_argument("--verify",action="store_true")
     args=parser.parse_args()
+    if args.set=="history-ma":
+        names=["ma2498/tmp/zeros3.test","ma2526/tmp/baseline.test","ma2526/tmp/candidate.test"]
+        archive=root/"closed-ma2498-2526.test.tar.zst"
+        record=root/"closed-ma2498-2526.test.archive.json"
     for name in names:
         d=Path(name).parent.parent
         assert check_path(d/"run.exit").read_text().strip()=="0"

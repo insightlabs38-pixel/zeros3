@@ -11,3 +11,11 @@ sources into fewer packs. Keep all signed bodies exact and deep verify
 after reopen. Treat identity-preserving rewrites, failure and no-op as
 independent outcomes rather than force a regression fixture. No change
 to budget or automatic policy from the first proof.
+
+If repeated one-source work is confirmed, carry a distinct optional-merge
+reason instead of altering the generic optional flag (raw recompression
+also uses it). Only consider skipping a same-tier singleton whose sole
+justification is merging: another admitted rewrite can provide a genuine
+coalescing target, and an independent compression win is not the same
+case. Test source count, source bytes and actual staging separately.
+The first result should document behavior, not pre-select this change.
