@@ -1,0 +1,30 @@
+=== RUN   TestMA4992Exact
+    clean_test.go:72: MA4992 exact inventory observations=7
+--- PASS: TestMA4992Exact (0.00s)
+=== RUN   TestMA4992Paired
+    clean_test.go:130: MA4992 n=48 round=0 arm=0 ns=592103 allocBytes=105838 allocs=818
+    clean_test.go:130: MA4992 n=48 round=0 arm=1 ns=573306 allocBytes=98543 allocs=650
+    clean_test.go:130: MA4992 n=48 round=1 arm=1 ns=2593318 allocBytes=98463 allocs=650
+    clean_test.go:130: MA4992 n=48 round=1 arm=0 ns=828153 allocBytes=105854 allocs=819
+    clean_test.go:130: MA4992 n=48 round=2 arm=0 ns=639447 allocBytes=105744 allocs=818
+    clean_test.go:130: MA4992 n=48 round=2 arm=1 ns=872066 allocBytes=98655 allocs=651
+    clean_test.go:130: MA4992 n=48 round=3 arm=1 ns=517834 allocBytes=98521 allocs=650
+    clean_test.go:130: MA4992 n=48 round=3 arm=0 ns=676790 allocBytes=105671 allocs=818
+    clean_test.go:130: MA4992 n=768 round=0 arm=0 ns=13260675 allocBytes=1756446 allocs=13821
+    clean_test.go:130: MA4992 n=768 round=0 arm=1 ns=11477475 allocBytes=1606306 allocs=10755
+    clean_test.go:130: MA4992 n=768 round=1 arm=1 ns=11870299 allocBytes=1605316 allocs=10752
+    clean_test.go:130: MA4992 n=768 round=1 arm=0 ns=11366200 allocBytes=1757419 allocs=13824
+    clean_test.go:130: MA4992 n=768 round=2 arm=0 ns=10668317 allocBytes=1756438 allocs=13821
+    clean_test.go:130: MA4992 n=768 round=2 arm=1 ns=10527894 allocBytes=1607286 allocs=10759
+    clean_test.go:130: MA4992 n=768 round=3 arm=1 ns=12758116 allocBytes=1605717 allocs=10744
+    clean_test.go:130: MA4992 n=768 round=3 arm=0 ns=11632365 allocBytes=1757419 allocs=13824
+    clean_test.go:130: MA4992 n=4096 round=0 arm=0 ns=76847094 allocBytes=9381616 allocs=73798
+    clean_test.go:130: MA4992 n=4096 round=0 arm=1 ns=111086704 allocBytes=8970592 allocs=65585
+    clean_test.go:130: MA4992 n=4096 round=1 arm=1 ns=84645194 allocBytes=8970672 allocs=65586
+    clean_test.go:130: MA4992 n=4096 round=1 arm=0 ns=478147367 allocBytes=9392320 allocs=73810
+    clean_test.go:130: MA4992 n=4096 round=2 arm=0 ns=58431902 allocBytes=9384148 allocs=73800
+    clean_test.go:130: MA4992 n=4096 round=2 arm=1 ns=57673837 allocBytes=8970820 allocs=65587
+    clean_test.go:130: MA4992 n=4096 round=3 arm=1 ns=68555271 allocBytes=8968000 allocs=65583
+    clean_test.go:130: MA4992 n=4096 round=3 arm=0 ns=65623920 allocBytes=9386992 allocs=73804
+--- PASS: TestMA4992Paired (3.81s)
+PASS
