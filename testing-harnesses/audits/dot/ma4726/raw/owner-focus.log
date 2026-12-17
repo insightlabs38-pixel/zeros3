@@ -1,0 +1,19 @@
+=== RUN   TestMA4726LocalReadSpanCoverage
+MA4726 body=medium-random cap=262144 chunks=44 fallback=0 ideal_reads=14 physical_bytes=3146432
+MA4726 body=medium-random cap=524288 chunks=44 fallback=0 ideal_reads=7 physical_bytes=3146432
+MA4726 body=medium-random cap=1048576 chunks=44 fallback=0 ideal_reads=4 physical_bytes=3146432
+MA4726 body=large-random cap=262144 chunks=379 fallback=0 ideal_reads=114 physical_bytes=25171888
+MA4726 body=large-random cap=524288 chunks=379 fallback=0 ideal_reads=52 physical_bytes=25171888
+MA4726 body=large-random cap=1048576 chunks=379 fallback=0 ideal_reads=26 physical_bytes=25171888
+MA4726 body=text cap=262144 chunks=9 fallback=0 ideal_reads=9 physical_bytes=2293904
+MA4726 body=text cap=524288 chunks=9 fallback=0 ideal_reads=8 physical_bytes=2293904
+MA4726 body=text cap=1048576 chunks=9 fallback=0 ideal_reads=3 physical_bytes=2293904
+MA4726 body=repeated cap=262144 chunks=205 fallback=0 ideal_reads=61 physical_bytes=12586192
+MA4726 body=repeated cap=524288 chunks=205 fallback=0 ideal_reads=36 physical_bytes=12586192
+MA4726 body=repeated cap=1048576 chunks=205 fallback=0 ideal_reads=24 physical_bytes=12586192
+MA4726 body=small cap=262144 chunks=1 fallback=0 ideal_reads=1 physical_bytes=4112
+MA4726 body=small cap=524288 chunks=1 fallback=0 ideal_reads=1 physical_bytes=4112
+MA4726 body=small cap=1048576 chunks=1 fallback=0 ideal_reads=1 physical_bytes=4112
+--- PASS: TestMA4726LocalReadSpanCoverage (0.38s)
+PASS
+ok  	command-line-arguments	0.390s
