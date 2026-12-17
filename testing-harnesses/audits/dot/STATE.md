@@ -1,6 +1,6 @@
 # Audit checkpoint
 
-## Active audit: DF121/122; prior owner receipts stay pinned
+## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T04:13:46+00:00; expires 2026-12-17T04:58:46+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
@@ -201,3 +201,15 @@
 - [MA4756](ma4756/PLAN.md) controlled header/payload fallback and
   [MA4758](ma4758/PLAN.md) bounded singleton tail are pending;
   use verified owner and queue locks, not timing alone.
+
+## 04:24 immutable DF123/124 intake
+
+- [DF123/124 pin](owner-df123124/README.md) verifies 395 root files,
+  closure `f6020da0439d4ae0cfb017bd66b943afba88cefd`.
+  [MA4764](ma4764/PLAN.md) is queued on that source only. Its separate
+  recovery controller shares the native inner locks with the old one.
+- [MA4760](ma4760/PLAN.md) old-owner ordinary/race complete; final
+  qualifier/cross builds pending at this checkpoint. [MA4762](ma4762/PLAN.md)
+  follows only when exact old-owner patch receipts exist.
+- Continue source/connector work when validation is blocked by
+  runner loss. Preserve the authority failure and rerun distinction.

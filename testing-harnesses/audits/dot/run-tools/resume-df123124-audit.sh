@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# This serial controller is distinct from the per-stage native locks.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+test "$(git hash-object owner-df123124/upstream/zeros3.go)" = 9ad1f5781e42094dc7573beacee8df0a469fac7a
+(( $# > 0 ))
+exec 7>resume-df123124-queue.lock
+if ! flock -n 7; then echo "DF123/124 native queue already active" >&2; exit 75; fi
+failure=0
+for stage in "$@"; do
+    case "$stage" in
+        ma4764) labels=focus-binary,race-binary,owner-focus,owner-race,authority-focus ;;
+        *) printf 'Unexpected stage: %s\n' "$stage" >&2; exit 2 ;;
+    esac
+    test -f "$stage/run.sh" && test ! -L "$stage/run.sh"
+    bash -n "$stage/run.sh"
+    if ! grep -Fq '9ad1f5781e42094dc7573beacee8df0a469fac7a' "$stage/run.sh"; then
+        echo "$stage: launch owner digest mismatch; do not start" >&2
+        failure=1
+        continue
+    fi
+    if python3 run-tools/inspect-checked-phases.py --owner owner-df123124 \
+             --require-run-pin --require "$labels" "$stage" >/dev/null; then
+        printf '%s: reused verified phases\n' "$stage" >&2
+        continue
+    fi
+    if [[ -f "$stage/run.exit" ]] && grep -qx 0 "$stage/run.exit"; then
+        echo "$stage: inconsistent marker; inspect rather than replay" >&2
+        failure=1
+        continue
+    fi
+    if ! bash "$stage/run.sh"; then
+        echo "$stage: incomplete; retain successful phases and examine the failed attempt" >&2
+        failure=1
+    fi
+done
+exit "$failure"
