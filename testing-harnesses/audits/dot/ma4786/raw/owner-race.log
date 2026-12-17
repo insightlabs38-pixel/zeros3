@@ -1,0 +1,66 @@
+=== RUN   TestDF75RootGroupCut
+--- PASS: TestDF75RootGroupCut (0.00s)
+=== RUN   TestMA4786ConcurrentDelete
+--- PASS: TestMA4786ConcurrentDelete (0.07s)
+=== RUN   TestP1B_GroupCommit_ConcurrentPutsReplayIdentically
+    zeros3_p1b_test.go:409: 128 commits, 20 journal fsyncs
+--- PASS: TestP1B_GroupCommit_ConcurrentPutsReplayIdentically (0.03s)
+=== RUN   TestP1B_GroupCommit_ConditionalCreateRace
+--- PASS: TestP1B_GroupCommit_ConditionalCreateRace (0.00s)
+=== RUN   TestP1B_GroupCommit_JournalFailureFailsWholeBatch
+--- PASS: TestP1B_GroupCommit_JournalFailureFailsWholeBatch (0.00s)
+=== RUN   TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers
+--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers (0.00s)
+=== RUN   TestP1C_GroupCommitSharesOneWriteAndFsync
+--- PASS: TestP1C_GroupCommitSharesOneWriteAndFsync (0.01s)
+=== RUN   TestDeleteObjects_Table
+=== RUN   TestDeleteObjects_Table/one
+    zeros3_test.go:36533: DeleteObjects of 1 keys took 1.068017ms
+=== RUN   TestDeleteObjects_Table/many
+    zeros3_test.go:36533: DeleteObjects of 10 keys took 955.312µs
+=== RUN   TestDeleteObjects_Table/max1000
+    zeros3_test.go:36533: DeleteObjects of 1000 keys took 17.565785ms
+=== RUN   TestDeleteObjects_Table/1001_rejected
+    zeros3_test.go:36533: DeleteObjects of 1001 keys took 2.346731ms
+=== RUN   TestDeleteObjects_Table/zero_rejected
+    zeros3_test.go:36533: DeleteObjects of 0 keys took 1.132464ms
+=== RUN   TestDeleteObjects_Table/missing_keys_succeed
+    zeros3_test.go:36533: DeleteObjects of 2 keys took 658.784µs
+=== RUN   TestDeleteObjects_Table/duplicates
+    zeros3_test.go:36533: DeleteObjects of 2 keys took 661.924µs
+=== RUN   TestDeleteObjects_Table/quiet
+    zeros3_test.go:36533: DeleteObjects of 3 keys took 877.008µs
+=== RUN   TestDeleteObjects_Table/malformed_xml
+    zeros3_test.go:36533: DeleteObjects of 1 keys took 835.245µs
+=== RUN   TestDeleteObjects_Table/wrong_root
+    zeros3_test.go:36533: DeleteObjects of 0 keys took 617.281µs
+=== RUN   TestDeleteObjects_Table/missing_Key
+    zeros3_test.go:36533: DeleteObjects of 1 keys took 617.257µs
+=== RUN   TestDeleteObjects_Table/empty_Key
+    zeros3_test.go:36533: DeleteObjects of 1 keys took 601.974µs
+=== RUN   TestDeleteObjects_Table/bad_Quiet
+    zeros3_test.go:36533: DeleteObjects of 1 keys took 700.187µs
+--- PASS: TestDeleteObjects_Table (0.36s)
+    --- PASS: TestDeleteObjects_Table/one (0.00s)
+    --- PASS: TestDeleteObjects_Table/many (0.00s)
+    --- PASS: TestDeleteObjects_Table/max1000 (0.18s)
+    --- PASS: TestDeleteObjects_Table/1001_rejected (0.16s)
+    --- PASS: TestDeleteObjects_Table/zero_rejected (0.00s)
+    --- PASS: TestDeleteObjects_Table/missing_keys_succeed (0.00s)
+    --- PASS: TestDeleteObjects_Table/duplicates (0.00s)
+    --- PASS: TestDeleteObjects_Table/quiet (0.00s)
+    --- PASS: TestDeleteObjects_Table/malformed_xml (0.00s)
+    --- PASS: TestDeleteObjects_Table/wrong_root (0.00s)
+    --- PASS: TestDeleteObjects_Table/missing_Key (0.00s)
+    --- PASS: TestDeleteObjects_Table/empty_Key (0.00s)
+    --- PASS: TestDeleteObjects_Table/bad_Quiet (0.00s)
+=== RUN   TestDeleteObjects_BucketVersionAndBounds
+--- PASS: TestDeleteObjects_BucketVersionAndBounds (0.41s)
+=== RUN   TestDeleteObjects_HistoryPruneGC
+2026/12/17 00:09:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 00:09:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 00:09:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 00:09:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 00:09:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDeleteObjects_HistoryPruneGC (0.04s)
+PASS
