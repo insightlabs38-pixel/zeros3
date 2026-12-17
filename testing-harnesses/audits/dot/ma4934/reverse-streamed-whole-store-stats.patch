@@ -1,0 +1,197 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -111,42 +111,42 @@
+ //    33928    CopyObject
+ //    34214    Multipart upload
+ //    36135    Stats and reachability scanning
+-//    40763    Verify
+-//    41642    Store locking and safe offline GC
+-//    41974    Offline compaction (`zeros3 compact`)
+-//    43634    Pack reclamation and repacking (`zeros3 repack`)
+-//    45965    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    46425    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50597    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    51109    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51622    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    52855    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57282    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    60299    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61268    Delta sync client, credentials, and parallel transfer
+-//    65675    Bulk logical-chunk transport (v2)
+-//    66616    Recursive directory sync
+-//    67546    Remote replication (`zeros3 replicate`)
+-//    68916    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69891    Namespace (prefix/bucket) replication
+-//    72706    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72914    Snapshots and restore
+-//    75190    Structural diff and inspect (introspection)
+-//    77841    Portable snapshot bundles (`zeros3 bundle`)
+-//    79663    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80543    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100112    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112503    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120403    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121489    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122845    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124077    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125529    Verified decoded-window cache (B9)
+-//   127815    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129171    Windowed and estimated similarity deltas (extracted dcore)
+-//   131430    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139557    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145829    CLI dispatch, HTTP server/startup, and main
++//    40706    Verify
++//    41585    Store locking and safe offline GC
++//    41917    Offline compaction (`zeros3 compact`)
++//    43577    Pack reclamation and repacking (`zeros3 repack`)
++//    45908    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    46368    Online maintenance: epochs, pins, live GC and repack (B4)
++//    50540    Optimization scheduling: dirty families, bounded slices (DF27)
++//    51052    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51565    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    52798    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    61211    Delta sync client, credentials, and parallel transfer
++//    65618    Bulk logical-chunk transport (v2)
++//    66559    Recursive directory sync
++//    67489    Remote replication (`zeros3 replicate`)
++//    68859    Peer-assisted corruption repair (`zeros3 repair`)
++//    69834    Namespace (prefix/bucket) replication
++//    72649    Copy-on-write namespace fork (`zeros3 fork`)
++//    72857    Snapshots and restore
++//    75133    Structural diff and inspect (introspection)
++//    77784    Portable snapshot bundles (`zeros3 bundle`)
++//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125472    Verified decoded-window cache (B9)
++//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129114    Windowed and estimated similarity deltas (extracted dcore)
++//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145772    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -40493,49 +40493,6 @@
+ 	UniqueToLogicalRatio float64 `json:"unique_to_logical_ratio"`
+ }
+ 
+-// Same captured namespace, value validation, iteration and release points
+-// as snapshotNamespace. Only the per-row result slice is unnecessary here.
+-func (s *Store) statsCurrentBuckets(out map[string]bool) error {
+-	s.mu.Lock()
+-	v, release, err := s.nsObjectView("")
+-	s.mu.Unlock()
+-	if err != nil {
+-		return err
+-	}
+-	defer release()
+-	for v.next() {
+-		if _, err := v.value(); err != nil {
+-			return s.nsFailed(err)
+-		}
+-		bucket, _, _ := bytes.Cut(v.key, []byte{0})
+-		if !out[string(bucket)] {
+-			out[string(bucket)] = true
+-		}
+-	}
+-	return s.nsFailed(v.err)
+-}
+-
+-func (s *Store) statsWholeHistoryTotals() (n, b int64, err error) {
+-	s.mu.Lock()
+-	v, release, err := s.nsHistoryView("")
+-	s.mu.Unlock()
+-	if err != nil {
+-		return 0, 0, err
+-	}
+-	defer release()
+-	for v.next() {
+-		list, err := v.value()
+-		if err != nil {
+-			return 0, 0, s.nsFailed(err)
+-		}
+-		n += int64(len(list))
+-		for _, e := range list {
+-			b += e.size
+-		}
+-	}
+-	return n, b, s.nsFailed(v.err)
+-}
+-
+ // computeStats performs one exact scan/derivation pass over the store's
+ // current namespace and on-disk files for the given scope. It never
+ // consults or updates any persisted counter -- every field is derived
+@@ -40550,19 +40507,13 @@
+ // milestone's Phase F/O requires: a chunk kept alive only by history or an
+ // in-progress multipart upload is no longer misreported as reclaimable.
+ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
++	all, err := s.snapshotNamespace()
++	if err != nil {
++		return StatsResult{}, err
++	}
+ 	bucketSet := map[string]bool{}
+-	if sel.bucket == "" {
+-		if err := s.statsCurrentBuckets(bucketSet); err != nil {
+-			return StatsResult{}, err
+-		}
+-	} else {
+-		all, err := s.snapshotNamespace()
+-		if err != nil {
+-			return StatsResult{}, err
+-		}
+-		for _, o := range all {
+-			bucketSet[o.bucket] = true
+-		}
++	for _, o := range all {
++		bucketSet[o.bucket] = true
+ 	}
+ 	// A bucket can be visible with zero objects; make sure it still
+ 	// counts toward bucket_count even though it contributes no
+@@ -40622,22 +40573,14 @@
+ 		return StatsResult{}, scanErr
+ 	}
+ 
+-	if sel.bucket == "" {
+-		count, bytes, err := s.statsWholeHistoryTotals()
+-		if err != nil {
+-			return StatsResult{}, err
+-		}
+-		res.HistoricalVersionCount, res.HistoricalVersionLogicalBytes = count, bytes
+-	} else {
+-		hist, err := s.snapshotHistory()
+-		if err != nil {
+-			return StatsResult{}, err
+-		}
+-		for _, o := range hist {
+-			if sel.matches(o.bucket, o.key) {
+-				res.HistoricalVersionCount++
+-				res.HistoricalVersionLogicalBytes += o.entry.size
+-			}
++	hist, err := s.snapshotHistory()
++	if err != nil {
++		return StatsResult{}, err
++	}
++	for _, o := range hist {
++		if sel.matches(o.bucket, o.key) {
++			res.HistoricalVersionCount++
++			res.HistoricalVersionLogicalBytes += o.entry.size
+ 		}
+ 	}
+ 	for _, up := range s.snapshotUploads() {
+@@ -118687,7 +118630,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "08cfa182e9222b00a5d9bd5c25c3da1ca79e4e64da8dc61cbc14fd42ad793f79"
++const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
+ 
+ // END rgProducerSource
+ 
