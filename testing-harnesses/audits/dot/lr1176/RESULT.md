@@ -2,7 +2,7 @@
 
 Go 1.27.0 default build exposes encoding/json/v2 (13 files). The controlled
 comparison used the experiment setting for both controls and the stream
-arm; the stream uses the v1 compatibility options. Thirteen canonical/
+arm; the stream uses the v1 compatibility options. Twelve canonical/
 compatibility inputs agreed in all three runs, including duplicate keys,
 case matching, malformed JSON, invalid UTF-8 and trailing values. This was
 typed equality or agreement on acceptance, not error-message equality.
