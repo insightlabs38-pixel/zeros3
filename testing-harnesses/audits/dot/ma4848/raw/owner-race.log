@@ -1,0 +1,43 @@
+=== RUN   TestDF100RestoreCommitWitness
+=== RUN   TestDF100RestoreCommitWitness/paged=false
+=== RUN   TestDF100RestoreCommitWitness/paged=true
+--- PASS: TestDF100RestoreCommitWitness (9.67s)
+    --- PASS: TestDF100RestoreCommitWitness/paged=false (5.13s)
+    --- PASS: TestDF100RestoreCommitWitness/paged=true (4.54s)
+=== RUN   TestDF121RestoreDifferential
+=== RUN   TestDF121RestoreDifferential/paged=false
+=== RUN   TestDF121RestoreDifferential/paged=true
+--- PASS: TestDF121RestoreDifferential (3.04s)
+    --- PASS: TestDF121RestoreDifferential/paged=false (1.71s)
+    --- PASS: TestDF121RestoreDifferential/paged=true (1.33s)
+=== RUN   TestDF121RestoreSnapshotReads
+=== RUN   TestDF121RestoreSnapshotReads/sessions=true
+=== RUN   TestDF121RestoreSnapshotReads/sessions=false
+--- PASS: TestDF121RestoreSnapshotReads (0.19s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=true (0.09s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=false (0.11s)
+=== RUN   TestDF89RestorePipelineMatchesSequential
+=== RUN   TestDF89RestorePipelineMatchesSequential/paged=false
+=== RUN   TestDF89RestorePipelineMatchesSequential/paged=true
+--- PASS: TestDF89RestorePipelineMatchesSequential (5.15s)
+    --- PASS: TestDF89RestorePipelineMatchesSequential/paged=false (2.40s)
+    --- PASS: TestDF89RestorePipelineMatchesSequential/paged=true (2.75s)
+=== RUN   TestFB02_SnapshotSessionRestoreDecodesOnce
+--- PASS: TestFB02_SnapshotSessionRestoreDecodesOnce (0.59s)
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore/sessions=true
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore/sessions=false
+--- PASS: TestFB02_SnapshotSessionDeletedMidRestore (0.09s)
+    --- PASS: TestFB02_SnapshotSessionDeletedMidRestore/sessions=true (0.06s)
+    --- PASS: TestFB02_SnapshotSessionDeletedMidRestore/sessions=false (0.03s)
+=== RUN   TestFB02_SnapshotSessionOldServer
+--- PASS: TestFB02_SnapshotSessionOldServer (0.02s)
+=== RUN   TestMA4848GuardedSnapshotShow
+=== RUN   TestMA4848GuardedSnapshotShow/paged=false
+    zeros3_ma4848_test.go:120: exact bounded HTTP/2 body paged=false bytes=2048194 length=-1
+=== RUN   TestMA4848GuardedSnapshotShow/paged=true
+    zeros3_ma4848_test.go:120: exact bounded HTTP/2 body paged=true bytes=2048194 length=2048194
+--- PASS: TestMA4848GuardedSnapshotShow (3.31s)
+    --- PASS: TestMA4848GuardedSnapshotShow/paged=false (2.63s)
+    --- PASS: TestMA4848GuardedSnapshotShow/paged=true (0.67s)
+PASS

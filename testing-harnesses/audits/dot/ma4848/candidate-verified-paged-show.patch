@@ -1,0 +1,189 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    61211    Delta sync client, credentials, and parallel transfer
+-//    65618    Bulk logical-chunk transport (v2)
+-//    66559    Recursive directory sync
+-//    67489    Remote replication (`zeros3 replicate`)
+-//    68859    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69834    Namespace (prefix/bucket) replication
+-//    72649    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72857    Snapshots and restore
+-//    75133    Structural diff and inspect (introspection)
+-//    77784    Portable snapshot bundles (`zeros3 bundle`)
+-//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125472    Verified decoded-window cache (B9)
+-//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129114    Windowed and estimated similarity deltas (extracted dcore)
+-//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145772    CLI dispatch, HTTP server/startup, and main
++//    65648    Bulk logical-chunk transport (v2)
++//    66589    Recursive directory sync
++//    67519    Remote replication (`zeros3 replicate`)
++//    68889    Peer-assisted corruption repair (`zeros3 repair`)
++//    69864    Namespace (prefix/bucket) replication
++//    72679    Copy-on-write namespace fork (`zeros3 fork`)
++//    72887    Snapshots and restore
++//    75173    Structural diff and inspect (introspection)
++//    77824    Portable snapshot bundles (`zeros3 bundle`)
++//    79646    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80526    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100095    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112486    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120386    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121472    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122828    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124060    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125512    Verified decoded-window cache (B9)
++//   127798    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129154    Windowed and estimated similarity deltas (extracted dcore)
++//   131413    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139540    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145812    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -64002,12 +64002,42 @@
+ 		writeSyncJSON(w, http.StatusOK, snapshotShowResponse{snapshotSummary: summary})
+ 		return
+ 	}
+-	d, err := srv.store.readSnapshot(id)
++	var checkedRows []byte
++	d, _, _, err := srv.store.readSnapshotFrameStatWithRows(id, &checkedRows)
+ 	if err != nil {
+ 		writeSnapshotLookupError(w, err)
+ 		return
+ 	}
+-	writeSyncJSON(w, http.StatusOK, snapshotShowResponse{snapshotSummary: summarizeSnapshot(d), Entries: d.Entries})
++	summary := summarizeSnapshot(d)
++	if len(d.Entries) >= snapshotShowBoundedRows {
++		head, err := json.Marshal(snapshotShowResponse{snapshotSummary: summary})
++		if err != nil {
++			w.WriteHeader(http.StatusInternalServerError)
++			return
++		}
++		w.Header().Set("Content-Type", "application/json")
++		if checkedRows != nil {
++			prefix := append(head[:len(head)-1], `,"entries":`...)
++			w.Header().Set("Content-Length", strconv.Itoa(len(prefix)+len(checkedRows)+1))
++			w.WriteHeader(http.StatusOK)
++			if _, err := w.Write(prefix); err != nil {
++				return
++			}
++			for len(checkedRows) > 0 {
++				n := min(len(checkedRows), 32<<10)
++				if wrote, err := w.Write(checkedRows[:n]); err != nil || wrote != n {
++					return
++				}
++				checkedRows = checkedRows[n:]
++			}
++			_, _ = io.WriteString(w, "}")
++			return
++		}
++		w.WriteHeader(http.StatusOK)
++		_ = emitSnapshotShowRows(w, head, d.Entries)
++		return
++	}
++	writeSyncJSON(w, http.StatusOK, snapshotShowResponse{snapshotSummary: summary, Entries: d.Entries})
+ }
+ 
+ // handleSnapshotDelete answers A10's `zeros3 snapshot delete
+@@ -74205,6 +74235,10 @@
+ }
+ 
+ func (s *Store) readSnapshotFrameStat(id string) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
++	return s.readSnapshotFrameStatWithRows(id, nil)
++}
++
++func (s *Store) readSnapshotFrameStatWithRows(id string, showRows *[]byte) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+ 	if !validSnapshotID(id) {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+ 	}
+@@ -74239,6 +74273,12 @@
+ 		s.snapMemoPut(id, &snapshotMemo{frame: sha256.Sum256(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
+ 	}
+ 	fireTestHook(hookSnapshotDecoded)
++	if showRows != nil && paged && len(d.Entries) >= snapshotShowBoundedRows {
++		// Only the paged branch regenerated canonical legacy bytes above
++		// and checked their exact portable SHA. Never assume that raw
++		// legacy frames had the same serialization as these typed rows.
++		*showRows = canonicalSnapshotShowRows(d, legacy)
++	}
+ 	return d, legacy, fi, nil
+ }
+ 
+@@ -118630,7 +118670,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
++const rgProducerSource = "c72f644e509168445e79626b72935d173776734a1d65eee0b90213e5f56d8aee"
+ 
+ // END rgProducerSource
+ 
+@@ -166344,3 +166384,55 @@
+ 	}
+ 	return c.get(id)
+ }
++
++// Leave small show responses on the single stock buffer.
++const snapshotShowBoundedRows = 4096
++
++func emitSnapshotShowRows(w io.Writer, header []byte, rows []snapshotEntryV1) error {
++	bw := bufio.NewWriterSize(w, 32<<10)
++	if _, err := bw.Write(header[:len(header)-1]); err != nil {
++		return err
++	}
++	if _, err := bw.WriteString(",\"entries\":["); err != nil {
++		return err
++	}
++	var scratch bytes.Buffer
++	enc := json.NewEncoder(&scratch)
++	for i := range rows {
++		if i > 0 {
++			if err := bw.WriteByte(','); err != nil {
++				return err
++			}
++		}
++		scratch.Reset()
++		if err := enc.Encode(&rows[i]); err != nil {
++			return err
++		}
++		b := scratch.Bytes()
++		if len(b) == 0 || b[len(b)-1] != '\n' {
++			return errors.New("unexpected snapshot row encoding terminator")
++		}
++		if _, err := bw.Write(b[:len(b)-1]); err != nil {
++			return err
++		}
++	}
++	if _, err := bw.WriteString("]}"); err != nil {
++		return err
++	}
++	return bw.Flush()
++}
++
++func canonicalSnapshotShowRows(d snapshotDescriptorV1, frame []byte) []byte {
++	d.Entries = []snapshotEntryV1{}
++	head, err := appendSnapshotJSON(nil, d)
++	if err != nil || !bytes.HasSuffix(head, []byte("[]}")) ||
++		len(frame) < snapshotHeaderSize+len(head)+4 || !bytes.HasPrefix(frame, []byte(snapshotMagic)) {
++		return nil
++	}
++	head = head[:len(head)-3]
++	p := frame[snapshotHeaderSize : len(frame)-4]
++	if !bytes.HasPrefix(p, head) || !bytes.HasSuffix(p, []byte("]}")) || p[len(head)] != '[' {
++		return nil
++	}
++	return p[len(head) : len(p)-1]
++}
