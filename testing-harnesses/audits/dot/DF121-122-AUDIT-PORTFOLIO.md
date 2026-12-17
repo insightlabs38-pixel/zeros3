@@ -19,6 +19,8 @@ uses its own named DF119/120 pin.
   the clean method; [MA4696](ma4696/README.md) found ordinary signed fresh copies slower
   in four of five rounds, so default adoption is held. A separate
   [binary-ref holdout](ma4706/README.md) stayed between fresh stock controls.
+  [Signed profiling](ma4714/README.md) instead led to [worker scratch](ma4718/README.md):
+  fresh allocations fell 28.47→3.37 MB without dropping verification.
 - **Reply retention.** [MA4684](ma4684/README.md): wide completed
   replies retained 18.82→12.58 MB for 256 synthetic runs in native
   Go; the narrow one-error case reversed. [MA4690](ma4690/README.md)

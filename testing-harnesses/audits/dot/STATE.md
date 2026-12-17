@@ -45,7 +45,9 @@
   found an ordinary fresh cost and a modest no-op allocation gain. [MA4706](ma4706/README.md)
   found no reliable fresh improvement from keeping verified binary refs.
   [MA4714](ma4714/README.md) found that packed reads drive fresh-fork
-  allocations; [MA4718](ma4718/PLAN.md) tests worker-owned scratch.
+  allocations; [MA4718](ma4718/README.md) cut signed fresh allocation about 88%;
+  [MA4722](ma4722/PLAN.md) splits the effects and [MA4724](ma4724/PLAN.md)
+  gates the independent clean patch.
   [Curated portfolio](DF121-122-AUDIT-PORTFOLIO.md) tracks evidence and holdouts.
 
 - [MA4666](ma4666/README.md) typed registry codec qualified: five byte-exact
