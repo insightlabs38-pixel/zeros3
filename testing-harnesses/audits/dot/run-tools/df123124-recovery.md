@@ -121,3 +121,11 @@ equality. `--restore maNNNN` checks the receipt before recreating it.
 A real restoration matched the pre-archive Git blob; the first
 250-copy batch losslessly reclaimed 820,651,615 bytes. This is an
 archive test and capacity figure, not a benchmark or validation shortcut.
+
+### Prefer evicting large one-off compiler artifacts on fresh stages
+MA4852's locked preflight first evicted 142,680,064 bytes of stale cache
+(806 entries). When more room was required, large-first eviction freed
+467,410,944 bytes from just three rebuildable blobs. It does not touch
+test receipts, stored fixtures, outputs, or sources, and is used only on
+a fresh stage (not a retry that might reuse the large artifact). The
+counts are an observed capacity recovery, not a controlled speed claim.
