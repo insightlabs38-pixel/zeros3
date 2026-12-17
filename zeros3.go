@@ -64527,8 +64527,9 @@ func (cfg syncClientConfig) signAndDoLimit(ctx context.Context, method, path str
 // only asks which digests are missing) and content-addressed chunk uploads
 // and fetches, where the digest is the operation's identity and the receiver
 // verifies the bytes against it before casWrite publishes them (once, however
-// often they arrive). Commits, imports, namespace batches, snapshot and
-// session calls are not: their outcome after a lost reply is settled by their
+// often they arrive). Of the v3 namespace batch calls only describe (a read)
+// and negotiate (a read that also pins, idempotently) qualify. Commits,
+// imports, batch commits, snapshot and session calls are not: their outcome after a lost reply is settled by their
 // own contracts (preconditions, CommitOutcomeUnknown, reconciliation), never
 // by sending them again. HTTP method alone is not the test: a v1 chunk PUT
 // qualifies, a PUT of an object does not.
@@ -64540,7 +64541,8 @@ func peerReplaySafe(method, path string) bool {
 		return strings.HasPrefix(path, zeros3SyncChunksPrefix)
 	case http.MethodPost:
 		switch path {
-		case zeros3SyncNegotiatePath, zeros3BulkNegotiatePath, zeros3BulkFetchPath, zeros3BulkUploadPath:
+		case zeros3SyncNegotiatePath, zeros3BulkNegotiatePath, zeros3BulkFetchPath, zeros3BulkUploadPath,
+			nativeBatchDescribe, nativeBatchNegotiate:
 			return true
 		}
 	}

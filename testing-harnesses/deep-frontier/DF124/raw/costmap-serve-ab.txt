@@ -1,0 +1,54 @@
+== cand syn
+round=0 phase=idle log_ms=82.8 connect_ms=84.1 firstget_ms=86.8 term_exit_ms=1.4 code=0
+round=0 phase=portbusy exit_ms=66.3 code=1
+round=0 phase=busyterm exit_ms=156.9 code=0 reads=12 acked_ok=251 acked_bad=0 unacked_present=5 unacked_bad=0
+round=0 phase=kill restart_firstget_ms=57.9 acked_ok=259 acked_bad=0 unacked_present=4 unacked_bad=0
+round=1 phase=idle log_ms=59.3 connect_ms=60.6 firstget_ms=61.3 term_exit_ms=1.6 code=0
+round=1 phase=portbusy exit_ms=65.7 code=1
+round=1 phase=busyterm exit_ms=85.7 code=0 reads=11 acked_ok=241 acked_bad=0 unacked_present=7 unacked_bad=0
+round=1 phase=kill restart_firstget_ms=62.9 acked_ok=244 acked_bad=0 unacked_present=4 unacked_bad=0
+== cand flask
+round=0 phase=idle log_ms=21.0 connect_ms=22.2 firstget_ms=23.0 term_exit_ms=1.0 code=0
+round=0 phase=portbusy exit_ms=17.7 code=1
+round=0 phase=busyterm exit_ms=101.2 code=0 reads=12 acked_ok=148 acked_bad=0 unacked_present=0 unacked_bad=0
+round=0 phase=kill restart_firstget_ms=26.3 acked_ok=249 acked_bad=0 unacked_present=0 unacked_bad=0
+round=1 phase=idle log_ms=13.4 connect_ms=13.6 firstget_ms=14.7 term_exit_ms=0.9 code=0
+round=1 phase=portbusy exit_ms=15.0 code=1
+round=1 phase=busyterm exit_ms=79.2 code=0 reads=12 acked_ok=212 acked_bad=0 unacked_present=6 unacked_bad=0
+round=1 phase=kill restart_firstget_ms=17.1 acked_ok=240 acked_bad=0 unacked_present=4 unacked_bad=0
+== base syn
+round=0 phase=idle log_ms=77.8 connect_ms=79.2 firstget_ms=80.9 term_exit_ms=1.9 code=0
+round=0 phase=portbusy exit_ms=58.6 code=1
+round=0 phase=busyterm exit_ms=87.7 code=0 reads=12 acked_ok=249 acked_bad=0 unacked_present=5 unacked_bad=0
+round=0 phase=kill restart_firstget_ms=63.2 acked_ok=246 acked_bad=0 unacked_present=7 unacked_bad=0
+round=1 phase=idle log_ms=70.5 connect_ms=71.7 firstget_ms=72.4 term_exit_ms=2.6 code=0
+round=1 phase=portbusy exit_ms=68.6 code=1
+round=1 phase=busyterm exit_ms=154.6 code=0 reads=12 acked_ok=240 acked_bad=0 unacked_present=8 unacked_bad=0
+round=1 phase=kill restart_firstget_ms=67.7 acked_ok=244 acked_bad=0 unacked_present=7 unacked_bad=0
+== base flask
+round=0 phase=idle log_ms=15.8 connect_ms=16.0 firstget_ms=17.2 term_exit_ms=0.9 code=0
+round=0 phase=portbusy exit_ms=18.6 code=1
+round=0 phase=busyterm exit_ms=90.1 code=0 reads=12 acked_ok=207 acked_bad=0 unacked_present=8 unacked_bad=0
+round=0 phase=kill restart_firstget_ms=18.8 acked_ok=211 acked_bad=0 unacked_present=8 unacked_bad=0
+round=1 phase=idle log_ms=16.5 connect_ms=17.7 firstget_ms=18.4 term_exit_ms=1.5 code=0
+round=1 phase=portbusy exit_ms=18.2 code=1
+round=1 phase=busyterm exit_ms=148.0 code=0 reads=12 acked_ok=198 acked_bad=0 unacked_present=8 unacked_bad=0
+round=1 phase=kill restart_firstget_ms=21.3 acked_ok=224 acked_bad=0 unacked_present=7 unacked_bad=0
+== cand syn
+round=0 phase=idle log_ms=59.8 connect_ms=59.9 firstget_ms=60.6 term_exit_ms=2.0 code=0
+round=0 phase=portbusy exit_ms=56.9 code=1
+round=0 phase=busyterm exit_ms=92.2 code=0 reads=12 acked_ok=246 acked_bad=0 unacked_present=7 unacked_bad=0
+round=0 phase=kill restart_firstget_ms=72.6 acked_ok=236 acked_bad=0 unacked_present=8 unacked_bad=0
+round=1 phase=idle log_ms=77.0 connect_ms=77.2 firstget_ms=78.3 term_exit_ms=2.5 code=0
+round=1 phase=portbusy exit_ms=71.4 code=1
+round=1 phase=busyterm exit_ms=168.1 code=0 reads=12 acked_ok=227 acked_bad=0 unacked_present=8 unacked_bad=0
+round=1 phase=kill restart_firstget_ms=70.7 acked_ok=205 acked_bad=0 unacked_present=8 unacked_bad=0
+== cand flask
+round=0 phase=idle log_ms=25.3 connect_ms=26.6 firstget_ms=27.6 term_exit_ms=1.0 code=0
+round=0 phase=portbusy exit_ms=18.5 code=1
+round=0 phase=busyterm exit_ms=154.2 code=0 reads=12 acked_ok=222 acked_bad=0 unacked_present=7 unacked_bad=0
+round=0 phase=kill restart_firstget_ms=29.9 acked_ok=176 acked_bad=0 unacked_present=8 unacked_bad=0
+round=1 phase=idle log_ms=20.6 connect_ms=22.0 firstget_ms=22.8 term_exit_ms=1.7 code=0
+round=1 phase=portbusy exit_ms=22.1 code=1
+round=1 phase=busyterm exit_ms=164.1 code=0 reads=11 acked_ok=224 acked_bad=0 unacked_present=7 unacked_bad=0
+round=1 phase=kill restart_firstget_ms=24.8 acked_ok=179 acked_bad=0 unacked_present=8 unacked_bad=0

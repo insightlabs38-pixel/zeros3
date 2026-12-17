@@ -565,3 +565,79 @@ func lastLine(s string) string {
 	}
 	return s
 }
+
+// TestDF124SyncDir syncs a local directory (DF124_SYNC_DIR) to a fresh prefix through the fault proxy and checks
+// every file by GET (the oracle is the local file's SHA-256): exact, absent or WRONG per file.
+func TestDF124SyncDir(t *testing.T) {
+	bin, store, dir := os.Getenv("DF124_BIN"), os.Getenv("DF124_STORE"), os.Getenv("DF124_SYNC_DIR")
+	rounds, _ := strconv.Atoi(os.Getenv("DF124_ROUNDS"))
+	or := df124LoadOracle(t, store)
+	k, kw := df124Sample(or)
+	addr := df124FreePort(t)
+	srv := df124Serve(t, bin, store, addr)
+	srv.waitReady(t, addr, k, kw)
+	defer func() { srv.signal(syscall.SIGTERM); srv.wait(60 * time.Second) }()
+	want := map[string]string{}
+	filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+		if err == nil && d.Type().IsRegular() {
+			b, _ := os.ReadFile(p)
+			s := sha256.Sum256(b)
+			rel, _ := filepath.Rel(dir, p)
+			want[filepath.ToSlash(rel)] = hex.EncodeToString(s[:])
+		}
+		return nil
+	})
+	for r := 0; r < max(rounds, 1); r++ {
+		prefix := fmt.Sprintf("d%d-%d/", time.Now().UnixNano(), r)
+		px := df124NewProxy(t, addr, os.Getenv("DF124_FAULT"))
+		cmd := exec.Command(bin, "sync", "-endpoint", "http://"+px.addr, "-access-key", df124AK, "-secret-key", df124SK, "-region", df124Region, dir, "s3://b/"+prefix)
+		var out bytes.Buffer
+		cmd.Stdout, cmd.Stderr = &out, &out
+		t0 := time.Now()
+		err := cmd.Run()
+		wall := time.Since(t0)
+		code := 0
+		if ee, ok := err.(*exec.ExitError); ok {
+			code = ee.ExitCode()
+		}
+		var exact, absent, wrong atomic.Int64
+		var wg sync.WaitGroup
+		ch := make(chan string)
+		c := &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 16}}
+		for i := 0; i < 16; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for rel := range ch {
+					got, gerr := df124Get(c, "http://"+addr, prefix+rel)
+					switch {
+					case gerr != nil:
+						absent.Add(1)
+					case got == want[rel]:
+						exact.Add(1)
+					default:
+						wrong.Add(1)
+					}
+				}
+			}()
+		}
+		for rel := range want {
+			ch <- rel
+		}
+		close(ch)
+		wg.Wait()
+		synced, failed := "", ""
+		for _, ln := range strings.Split(out.String(), "\n") {
+			if strings.HasPrefix(ln, "Files synced:") {
+				synced = strings.TrimSpace(strings.TrimPrefix(ln, "Files synced:"))
+			}
+			if strings.HasPrefix(ln, "Files failed:") {
+				failed = strings.TrimSpace(strings.TrimPrefix(ln, "Files failed:"))
+			}
+		}
+		t.Logf("RESULT fault=%s round=%d code=%d wall_ms=%.1f up_bytes=%d requests=%d files=%d synced=%s failed=%s exact=%d absent=%d wrong=%d fallback=%d",
+			os.Getenv("DF124_FAULT"), r, code, ms(wall), px.upBytes.Load(), px.reqs.Load(), len(want), synced, failed,
+			exact.Load(), absent.Load(), wrong.Load(), strings.Count(out.String(), "falling back to a full PutObject"))
+		px.srv.Close()
+	}
+}
