@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T12:43:15+00:00; expires 2026-12-17T13:28:15+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T13:09:38+00:00; expires 2026-12-17T13:54:38+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,8 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 13:09 continuation: [MA4978](ma4978/RESULTS.md) verified cap-dependent late reuse. MA4982/4984 share an executable: six ordinary and six race groups passed, destination observations matched and the fresh GC-only epoch retired the unrelated 49,640-byte pack with zero writes, preserving all 37 bodies. Both native builds and independent acceptance remain before MA4982 qualification. MA4980 retry retains pristine ext4 stores and only recompiles missing output after final-copy ENOSPC. MA4986 quiet-pack merge and MA4988 budget-split lifecycle are queued after it. [LR1230](lr1230/RESULTS.md) models complete remote-object selection, not actual savings.
 
 - 12:54 continuation: [MA4976](ma4976/README.md) is qualified from pristine DF123/124, with exact stock-vs-candidate signed apply, the deleted object's snapshot body, active part, 120 reopened current bodies, five ordinary/race groups, two retire-all and both builds/inverse. [MA4970](ma4970/RESULTS.md) recovered the race copy separately; nil observation stays held. [MA4972](ma4972/RESULTS.md) verified exact destination readiness and observations after making safe cache room. MA4978 is active on the pristine owner's late-reuse holdout; MA4980 offline owner optimization and clean MA4982 destination qualification are queued. No default policy or publication outside audit/dot.
 
