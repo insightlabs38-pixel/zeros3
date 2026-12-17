@@ -1,0 +1,9 @@
+=== RUN   TestMA5018TwoRealCohortsShadow
+2026/12/17 09:57:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:57:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5018_test.go:143: MA5018 limit=1 stock_members=map[bundles/227b0fc20af61db56764cc916007660ab8f363425870d19a940903d2304abb24.zrb:1] stock_release_bound=0 complete_group_bound=0 source_sizes=[232035 232035]
+    zeros3_ma5018_test.go:143: MA5018 limit=4 stock_members=map[bundles/227b0fc20af61db56764cc916007660ab8f363425870d19a940903d2304abb24.zrb:2 bundles/d494baded44702855d16c641a3515e3ac0886303ea2212d8ef0002b512ec8788.zrb:2] stock_release_bound=0 complete_group_bound=232035 source_sizes=[232035 232035]
+    zeros3_ma5018_test.go:163: MA5018 stock apply retired=4 writer_bytes=33120 original_objects_deleted=0 reported_deleted=0 provider_remaining=2
+    zeros3_ma5018_test.go:181: MA5018 exact signed bodies=8
+--- PASS: TestMA5018TwoRealCohortsShadow (0.32s)
+PASS
