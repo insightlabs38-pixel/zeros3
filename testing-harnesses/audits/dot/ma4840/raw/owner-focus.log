@@ -1,0 +1,90 @@
+=== RUN   TestMA4840SignedWarmCatalog
+=== RUN   TestMA4840SignedWarmCatalog/legacy
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=2 round=0 arm=0 alloc=581440 ns=3437318 digest=f99c6557f5e22282debe379f2b92c2134598e93bac4bd45ce8806bcc07fb7d9b
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=2 round=0 arm=1 alloc=278904 ns=300043 digest=f99c6557f5e22282debe379f2b92c2134598e93bac4bd45ce8806bcc07fb7d9b
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=2 round=0 arm=2 alloc=557576 ns=353278 digest=f99c6557f5e22282debe379f2b92c2134598e93bac4bd45ce8806bcc07fb7d9b
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=2 round=1 arm=1 alloc=278120 ns=247984 digest=f99c6557f5e22282debe379f2b92c2134598e93bac4bd45ce8806bcc07fb7d9b
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=2 round=1 arm=2 alloc=552184 ns=221004 digest=f99c6557f5e22282debe379f2b92c2134598e93bac4bd45ce8806bcc07fb7d9b
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=2 round=1 arm=0 alloc=552384 ns=1373283 digest=f99c6557f5e22282debe379f2b92c2134598e93bac4bd45ce8806bcc07fb7d9b
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=2 round=2 arm=2 alloc=552480 ns=275627 digest=f99c6557f5e22282debe379f2b92c2134598e93bac4bd45ce8806bcc07fb7d9b
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=2 round=2 arm=0 alloc=540376 ns=256633 digest=f99c6557f5e22282debe379f2b92c2134598e93bac4bd45ce8806bcc07fb7d9b
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=2 round=2 arm=1 alloc=289968 ns=266052 digest=f99c6557f5e22282debe379f2b92c2134598e93bac4bd45ce8806bcc07fb7d9b
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=96 round=0 arm=0 alloc=25439744 ns=6428066 digest=d89ad84d8a6d4a54e02fec72ed60686ead8d52a35b9bc0372066330769732940
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=96 round=0 arm=1 alloc=533616 ns=1492403 digest=d89ad84d8a6d4a54e02fec72ed60686ead8d52a35b9bc0372066330769732940
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=96 round=0 arm=2 alloc=25438608 ns=6947571 digest=d89ad84d8a6d4a54e02fec72ed60686ead8d52a35b9bc0372066330769732940
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=96 round=1 arm=1 alloc=447352 ns=1568147 digest=d89ad84d8a6d4a54e02fec72ed60686ead8d52a35b9bc0372066330769732940
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=96 round=1 arm=2 alloc=25427992 ns=4795948 digest=d89ad84d8a6d4a54e02fec72ed60686ead8d52a35b9bc0372066330769732940
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=96 round=1 arm=0 alloc=25436632 ns=7267788 digest=d89ad84d8a6d4a54e02fec72ed60686ead8d52a35b9bc0372066330769732940
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=96 round=2 arm=2 alloc=25439400 ns=7171954 digest=d89ad84d8a6d4a54e02fec72ed60686ead8d52a35b9bc0372066330769732940
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=96 round=2 arm=0 alloc=25436728 ns=5848302 digest=d89ad84d8a6d4a54e02fec72ed60686ead8d52a35b9bc0372066330769732940
+    zeros3_ma4840_test.go:85: MA4840 shape=legacy n=96 round=2 arm=1 alloc=533600 ns=1554657 digest=d89ad84d8a6d4a54e02fec72ed60686ead8d52a35b9bc0372066330769732940
+=== RUN   TestMA4840SignedWarmCatalog/shared
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=2 round=0 arm=0 alloc=704832 ns=525193 digest=663c192323167735bb6710ebb4962d15b792db0744426a675f9c8dded9d2473f
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=2 round=0 arm=1 alloc=291448 ns=233678 digest=663c192323167735bb6710ebb4962d15b792db0744426a675f9c8dded9d2473f
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=2 round=0 arm=2 alloc=688464 ns=215075 digest=663c192323167735bb6710ebb4962d15b792db0744426a675f9c8dded9d2473f
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=2 round=1 arm=1 alloc=279088 ns=211644 digest=663c192323167735bb6710ebb4962d15b792db0744426a675f9c8dded9d2473f
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=2 round=1 arm=2 alloc=700536 ns=294640 digest=663c192323167735bb6710ebb4962d15b792db0744426a675f9c8dded9d2473f
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=2 round=1 arm=0 alloc=688464 ns=293763 digest=663c192323167735bb6710ebb4962d15b792db0744426a675f9c8dded9d2473f
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=2 round=2 arm=2 alloc=700200 ns=254274 digest=663c192323167735bb6710ebb4962d15b792db0744426a675f9c8dded9d2473f
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=2 round=2 arm=0 alloc=700200 ns=282787 digest=663c192323167735bb6710ebb4962d15b792db0744426a675f9c8dded9d2473f
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=2 round=2 arm=1 alloc=278864 ns=248830 digest=663c192323167735bb6710ebb4962d15b792db0744426a675f9c8dded9d2473f
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=96 round=0 arm=0 alloc=32526712 ns=9277207 digest=c6d4d267b262585bdaa0f873c00a2a3c84b120d4e9b47530310ccc47a0a78b8b
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=96 round=0 arm=1 alloc=543928 ns=715455 digest=c6d4d267b262585bdaa0f873c00a2a3c84b120d4e9b47530310ccc47a0a78b8b
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=96 round=0 arm=2 alloc=32515464 ns=10018482 digest=c6d4d267b262585bdaa0f873c00a2a3c84b120d4e9b47530310ccc47a0a78b8b
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=96 round=1 arm=1 alloc=544424 ns=1054582 digest=c6d4d267b262585bdaa0f873c00a2a3c84b120d4e9b47530310ccc47a0a78b8b
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=96 round=1 arm=2 alloc=32526000 ns=7359703 digest=c6d4d267b262585bdaa0f873c00a2a3c84b120d4e9b47530310ccc47a0a78b8b
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=96 round=1 arm=0 alloc=32526000 ns=8537876 digest=c6d4d267b262585bdaa0f873c00a2a3c84b120d4e9b47530310ccc47a0a78b8b
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=96 round=2 arm=2 alloc=32524600 ns=8117537 digest=c6d4d267b262585bdaa0f873c00a2a3c84b120d4e9b47530310ccc47a0a78b8b
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=96 round=2 arm=0 alloc=32523912 ns=9355590 digest=c6d4d267b262585bdaa0f873c00a2a3c84b120d4e9b47530310ccc47a0a78b8b
+    zeros3_ma4840_test.go:85: MA4840 shape=shared n=96 round=2 arm=1 alloc=544088 ns=1028857 digest=c6d4d267b262585bdaa0f873c00a2a3c84b120d4e9b47530310ccc47a0a78b8b
+=== RUN   TestMA4840SignedWarmCatalog/spread
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=2 round=0 arm=0 alloc=724720 ns=617417 digest=737202305a5367195aa2d2866151852b5cde56a3402124f12678aca7bec4eeb0
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=2 round=0 arm=1 alloc=279416 ns=296963 digest=737202305a5367195aa2d2866151852b5cde56a3402124f12678aca7bec4eeb0
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=2 round=0 arm=2 alloc=689016 ns=279156 digest=737202305a5367195aa2d2866151852b5cde56a3402124f12678aca7bec4eeb0
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=2 round=1 arm=1 alloc=279416 ns=179021 digest=737202305a5367195aa2d2866151852b5cde56a3402124f12678aca7bec4eeb0
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=2 round=1 arm=2 alloc=700824 ns=220964 digest=737202305a5367195aa2d2866151852b5cde56a3402124f12678aca7bec4eeb0
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=2 round=1 arm=0 alloc=689016 ns=368381 digest=737202305a5367195aa2d2866151852b5cde56a3402124f12678aca7bec4eeb0
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=2 round=2 arm=2 alloc=689016 ns=292037 digest=737202305a5367195aa2d2866151852b5cde56a3402124f12678aca7bec4eeb0
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=2 round=2 arm=0 alloc=689176 ns=211243 digest=737202305a5367195aa2d2866151852b5cde56a3402124f12678aca7bec4eeb0
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=2 round=2 arm=1 alloc=291224 ns=278916 digest=737202305a5367195aa2d2866151852b5cde56a3402124f12678aca7bec4eeb0
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=96 round=0 arm=0 alloc=32588184 ns=10940948 digest=49e943dd97ab62a0feeb88b3896a7256b35a89b09d10e13dc3ad5e368cc11d19
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=96 round=0 arm=1 alloc=518144 ns=1791104 digest=49e943dd97ab62a0feeb88b3896a7256b35a89b09d10e13dc3ad5e368cc11d19
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=96 round=0 arm=2 alloc=32587312 ns=9370413 digest=49e943dd97ab62a0feeb88b3896a7256b35a89b09d10e13dc3ad5e368cc11d19
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=96 round=1 arm=1 alloc=605104 ns=1405391 digest=49e943dd97ab62a0feeb88b3896a7256b35a89b09d10e13dc3ad5e368cc11d19
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=96 round=1 arm=2 alloc=32587472 ns=10030859 digest=49e943dd97ab62a0feeb88b3896a7256b35a89b09d10e13dc3ad5e368cc11d19
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=96 round=1 arm=0 alloc=32586480 ns=12246995 digest=49e943dd97ab62a0feeb88b3896a7256b35a89b09d10e13dc3ad5e368cc11d19
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=96 round=2 arm=2 alloc=32585384 ns=10197770 digest=49e943dd97ab62a0feeb88b3896a7256b35a89b09d10e13dc3ad5e368cc11d19
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=96 round=2 arm=0 alloc=32585384 ns=10915179 digest=49e943dd97ab62a0feeb88b3896a7256b35a89b09d10e13dc3ad5e368cc11d19
+    zeros3_ma4840_test.go:85: MA4840 shape=spread n=96 round=2 arm=1 alloc=605528 ns=1725220 digest=49e943dd97ab62a0feeb88b3896a7256b35a89b09d10e13dc3ad5e368cc11d19
+--- PASS: TestMA4840SignedWarmCatalog (0.26s)
+    --- PASS: TestMA4840SignedWarmCatalog/legacy (0.07s)
+    --- PASS: TestMA4840SignedWarmCatalog/shared (0.09s)
+    --- PASS: TestMA4840SignedWarmCatalog/spread (0.10s)
+=== RUN   TestMA4840OwnerMemo
+=== RUN   TestMA4840OwnerMemo/stored
+=== RUN   TestMA4840OwnerMemo/stored/paged=false
+=== RUN   TestMA4840OwnerMemo/stored/paged=true
+=== RUN   TestMA4840OwnerMemo/page
+=== RUN   TestMA4840OwnerMemo/graph
+=== RUN   TestMA4840OwnerMemo/graph/paged=false
+=== RUN   TestMA4840OwnerMemo/graph/paged=true
+=== NAME  TestMA4840OwnerMemo/graph
+    zeros3_df49_test.go:57: pack usages: 4 incremental, verified against the full walk
+=== RUN   TestMA4840OwnerMemo/roots
+=== RUN   TestMA4840OwnerMemo/roots/paged=false
+=== RUN   TestMA4840OwnerMemo/roots/paged=true
+--- PASS: TestMA4840OwnerMemo (0.25s)
+    --- PASS: TestMA4840OwnerMemo/stored (0.04s)
+        --- PASS: TestMA4840OwnerMemo/stored/paged=false (0.02s)
+        --- PASS: TestMA4840OwnerMemo/stored/paged=true (0.02s)
+    --- PASS: TestMA4840OwnerMemo/page (0.02s)
+    --- PASS: TestMA4840OwnerMemo/graph (0.05s)
+        --- PASS: TestMA4840OwnerMemo/graph/paged=false (0.03s)
+        --- PASS: TestMA4840OwnerMemo/graph/paged=true (0.03s)
+    --- PASS: TestMA4840OwnerMemo/roots (0.14s)
+        --- PASS: TestMA4840OwnerMemo/roots/paged=false (0.06s)
+        --- PASS: TestMA4840OwnerMemo/roots/paged=true (0.07s)
+=== RUN   TestMA4840ScratchHashControls
+    zeros3_ma4840_test.go:129: verified zero, boundary, and shrinking reads on one previously used buffer
+--- PASS: TestMA4840ScratchHashControls (0.01s)
+PASS
