@@ -18,3 +18,17 @@ The old DF119/120 receipts remain pinned to their own owner and are not replayed
 
 [MA4680](../ma4680/PLAN.md) is staged behind the existing native queue.
 This is a verified source inventory, not qualification of any new patch.
+
+## Source triage: hold a tempting group-boundary optimization
+
+Do not cache a prepared overflow manifest just to avoid an apparent second
+preparation at the namespace group's byte cut. In this pin a read-ahead slice
+has at most 128 entries; `prepareDeferred(man, nil)` contributes at most one
+64 KiB inline manifest per entry. A non-inline manifest is written separately
+and contributes no deferred bytes. Thus one slice is at most 8 MiB, equal
+to the normal `txnGroupMaxBytes`; the cut checks strict greater-than.
+Smaller test-only caps and the common root-commit scheduler can still cut
+groups; neither justifies changing preparation order or snapshot witnesses.
+
+[LR1146](../lr1146/README.md) and [MA4684](../ma4684/PLAN.md) independently
+price retained same-epoch replies without changing their lifetime.
