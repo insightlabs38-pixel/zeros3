@@ -1,0 +1,38 @@
+=== RUN   TestMA4716WidePrimaryMetadata
+=== RUN   TestMA4716WidePrimaryMetadata/0
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=0 arm=0 ns=38407781 allocated=10256
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=0 arm=1 ns=7632 allocated=4096
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=0 arm=2 ns=38007622 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=1 arm=1 ns=10366 allocated=4096
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=1 arm=2 ns=35084910 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=1 arm=0 ns=35407968 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=2 arm=2 ns=50470172 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=2 arm=0 ns=87321834 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=2 arm=1 ns=9314 allocated=4096
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=3 arm=0 ns=41090686 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=3 arm=1 ns=12479 allocated=4096
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=3 arm=2 ns=49691812 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=4 arm=1 ns=10626 allocated=4096
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=4 arm=2 ns=238765623 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1 locators=65538 pack_ids=1 round=4 arm=0 ns=47853900 allocated=10240
+=== RUN   TestMA4716WidePrimaryMetadata/1024
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=0 arm=0 ns=41801094 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=0 arm=1 ns=1138145 allocated=4096
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=0 arm=2 ns=41175009 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=1 arm=1 ns=1082021 allocated=4096
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=1 arm=2 ns=41259677 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=1 arm=0 ns=41425367 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=2 arm=2 ns=41471857 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=2 arm=0 ns=40272910 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=2 arm=1 ns=1083723 allocated=4096
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=3 arm=0 ns=39269187 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=3 arm=1 ns=1303305 allocated=4096
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=3 arm=2 ns=40547163 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=4 arm=1 ns=953557 allocated=4096
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=4 arm=2 ns=50600485 allocated=10240
+    zeros3_ma4716_test.go:121: MA4716 roots=1025 locators=68610 pack_ids=1 round=4 arm=0 ns=64087068 allocated=10240
+--- PASS: TestMA4716WidePrimaryMetadata (1.45s)
+    --- PASS: TestMA4716WidePrimaryMetadata/0 (0.80s)
+    --- PASS: TestMA4716WidePrimaryMetadata/1024 (0.65s)
+PASS
+ok  	zeros3	1.456s
