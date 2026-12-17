@@ -1,0 +1,40 @@
+=== RUN   TestMA4656ExactInventoryOutput
+    check_test.go:163: MA4656 format arm=0 round=0 rows=65544 alloc=7312408 ns=12113568
+    check_test.go:163: MA4656 format arm=1 round=0 rows=65544 alloc=5120 ns=3688475
+    check_test.go:163: MA4656 format arm=1 round=1 rows=65544 alloc=5088 ns=3124895
+    check_test.go:163: MA4656 format arm=0 round=1 rows=65544 alloc=7312144 ns=11834782
+    check_test.go:163: MA4656 format arm=0 round=2 rows=65544 alloc=7312424 ns=13059005
+    check_test.go:163: MA4656 format arm=1 round=2 rows=65544 alloc=5088 ns=3226658
+    check_test.go:163: MA4656 format arm=1 round=3 rows=65544 alloc=5088 ns=3200239
+    check_test.go:163: MA4656 format arm=0 round=3 rows=65544 alloc=7307456 ns=12151936
+--- PASS: TestMA4656ExactInventoryOutput (0.09s)
+=== RUN   TestMA4656ExactPathScanner
+    check_test.go:232: MA4656 path arm=0 round=0 checks=131072 alloc=10718224 ns=16123438
+    check_test.go:232: MA4656 path arm=1 round=0 checks=131072 alloc=0 ns=8092881
+    check_test.go:232: MA4656 path arm=1 round=1 checks=131072 alloc=0 ns=7956675
+    check_test.go:232: MA4656 path arm=0 round=1 checks=131072 alloc=10718208 ns=43473436
+    check_test.go:232: MA4656 path arm=0 round=2 checks=131072 alloc=10718208 ns=16636602
+    check_test.go:232: MA4656 path arm=1 round=2 checks=131072 alloc=0 ns=7339284
+    check_test.go:232: MA4656 path arm=1 round=3 checks=131072 alloc=0 ns=7597204
+    check_test.go:232: MA4656 path arm=0 round=3 checks=131072 alloc=10718208 ns=18486253
+--- PASS: TestMA4656ExactPathScanner (0.29s)
+=== RUN   TestMA4656ExactPathOrder
+    check_test.go:338: MA4656 order group=go-distribution arm=0 round=0 checks=65520 ns=4655164
+    check_test.go:338: MA4656 order group=go-distribution arm=1 round=0 checks=65520 ns=1543830
+    check_test.go:338: MA4656 order group=go-distribution arm=1 round=1 checks=65520 ns=1555698
+    check_test.go:338: MA4656 order group=go-distribution arm=0 round=1 checks=65520 ns=4250704
+    check_test.go:338: MA4656 order group=go-distribution arm=0 round=2 checks=65520 ns=4252837
+    check_test.go:338: MA4656 order group=go-distribution arm=1 round=2 checks=65520 ns=1540254
+    check_test.go:338: MA4656 order group=go-distribution arm=1 round=3 checks=65520 ns=1553264
+    check_test.go:338: MA4656 order group=go-distribution arm=0 round=3 checks=65520 ns=4540621
+    check_test.go:338: MA4656 order group=long-common arm=0 round=0 checks=4092 ns=25700749
+    check_test.go:338: MA4656 order group=long-common arm=1 round=0 checks=4092 ns=9208565
+    check_test.go:338: MA4656 order group=long-common arm=1 round=1 checks=4092 ns=8827569
+    check_test.go:338: MA4656 order group=long-common arm=0 round=1 checks=4092 ns=25816574
+    check_test.go:338: MA4656 order group=long-common arm=0 round=2 checks=4092 ns=25677654
+    check_test.go:338: MA4656 order group=long-common arm=1 round=2 checks=4092 ns=9570851
+    check_test.go:338: MA4656 order group=long-common arm=1 round=3 checks=4092 ns=8926138
+    check_test.go:338: MA4656 order group=long-common arm=0 round=3 checks=4092 ns=25731146
+--- PASS: TestMA4656ExactPathOrder (0.27s)
+PASS
+ok  	command-line-arguments	0.659s

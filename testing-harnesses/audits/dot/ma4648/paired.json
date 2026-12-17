@@ -1,0 +1,537 @@
+{
+  "caveat": "process counters and allocated regular-file blocks are not physical device writes",
+  "delta_median": {
+    "capture": {
+      "alloc": -22667272.0,
+      "cancelled_page_bytes": 0.0,
+      "elapsed_ms": -148.5,
+      "process_write_bytes": 0.0,
+      "write_syscall_bytes": -12.5,
+      "write_syscalls": -1.5
+    },
+    "linked": {
+      "alloc": -46607072.0,
+      "cancelled_page_bytes": 0.0,
+      "elapsed_ms": -9.0,
+      "process_write_bytes": 0.0,
+      "write_syscall_bytes": -8.0,
+      "write_syscalls": -1.0
+    },
+    "restore": {
+      "alloc": -24287244.0,
+      "cancelled_page_bytes": 0.0,
+      "elapsed_ms": -53.0,
+      "process_write_bytes": 0.0,
+      "write_syscall_bytes": 4.5,
+      "write_syscalls": 0.5
+    }
+  },
+  "paired_delta": {
+    "capture": [
+      {
+        "alloc": -20906720,
+        "cancelled_page_bytes": 0,
+        "elapsed_ms": -618,
+        "process_write_bytes": 0,
+        "write_syscall_bytes": -24,
+        "write_syscalls": -3
+      },
+      {
+        "alloc": -25309024,
+        "cancelled_page_bytes": 0,
+        "elapsed_ms": 206,
+        "process_write_bytes": 0,
+        "write_syscall_bytes": 18,
+        "write_syscalls": 2
+      },
+      {
+        "alloc": -22021416,
+        "cancelled_page_bytes": 0,
+        "elapsed_ms": -274,
+        "process_write_bytes": 0,
+        "write_syscall_bytes": -7,
+        "write_syscalls": -1
+      },
+      {
+        "alloc": -23313128,
+        "cancelled_page_bytes": 0,
+        "elapsed_ms": -23,
+        "process_write_bytes": 0,
+        "write_syscall_bytes": -18,
+        "write_syscalls": -2
+      }
+    ],
+    "linked": [
+      {
+        "alloc": -46591208,
+        "cancelled_page_bytes": 0,
+        "elapsed_ms": -104,
+        "process_write_bytes": 0,
+        "write_syscall_bytes": -8,
+        "write_syscalls": -1
+      },
+      {
+        "alloc": -47321992,
+        "cancelled_page_bytes": 0,
+        "elapsed_ms": -11,
+        "process_write_bytes": 0,
+        "write_syscall_bytes": -8,
+        "write_syscalls": -1
+      },
+      {
+        "alloc": -46622936,
+        "cancelled_page_bytes": 0,
+        "elapsed_ms": 92,
+        "process_write_bytes": 0,
+        "write_syscall_bytes": -16,
+        "write_syscalls": -2
+      },
+      {
+        "alloc": -44770536,
+        "cancelled_page_bytes": 0,
+        "elapsed_ms": -7,
+        "process_write_bytes": 0,
+        "write_syscall_bytes": 8,
+        "write_syscalls": 1
+      }
+    ],
+    "restore": [
+      {
+        "alloc": -24014896,
+        "cancelled_page_bytes": 0,
+        "elapsed_ms": 6,
+        "process_write_bytes": 0,
+        "write_syscall_bytes": -8,
+        "write_syscalls": -1
+      },
+      {
+        "alloc": -22126904,
+        "cancelled_page_bytes": 0,
+        "elapsed_ms": -279,
+        "process_write_bytes": 0,
+        "write_syscall_bytes": 8,
+        "write_syscalls": 1
+      },
+      {
+        "alloc": -25609944,
+        "cancelled_page_bytes": 0,
+        "elapsed_ms": 169,
+        "process_write_bytes": 0,
+        "write_syscall_bytes": 1,
+        "write_syscalls": 0
+      },
+      {
+        "alloc": -24559592,
+        "cancelled_page_bytes": 0,
+        "elapsed_ms": -112,
+        "process_write_bytes": 0,
+        "write_syscall_bytes": 8,
+        "write_syscalls": 1
+      }
+    ]
+  },
+  "runs": [
+    {
+      "blocks": {
+        "capture": 13455360,
+        "capture_inodes": 26,
+        "generations": 13471744,
+        "generations_inodes": 30,
+        "restored": 13443072,
+        "restored_inodes": 23
+      },
+      "digest": "51f2054290412a4c7fba6ac2a55c6b1da93cd1e63fc136ea6073f5cfb7b142b1",
+      "rows": {
+        "capture": {
+          "alloc": 75416280,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 768,
+          "packed_files": 23,
+          "process_write_bytes": 13475840,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20069071,
+          "write_syscalls": 182
+        },
+        "linked": {
+          "alloc": 89356768,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 167,
+          "packed_files": 23,
+          "process_write_bytes": 40960,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 6699942,
+          "write_syscalls": 140
+        },
+        "restore": {
+          "alloc": 65137784,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 91,
+          "packed_files": 23,
+          "process_write_bytes": 13451264,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20058086,
+          "write_syscalls": 164
+        }
+      }
+    },
+    {
+      "blocks": {
+        "capture": 13455360,
+        "capture_inodes": 26,
+        "generations": 13471744,
+        "generations_inodes": 30,
+        "restored": 13443072,
+        "restored_inodes": 23
+      },
+      "digest": "7a5efc3535819eedf0954e73b89d1e6b197e753f034c7e4559d5c68d4282c1e0",
+      "rows": {
+        "capture": {
+          "alloc": 54509560,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 150,
+          "packed_files": 23,
+          "process_write_bytes": 13475840,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20069047,
+          "write_syscalls": 179
+        },
+        "linked": {
+          "alloc": 42765560,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 63,
+          "packed_files": 23,
+          "process_write_bytes": 40960,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 6699934,
+          "write_syscalls": 139
+        },
+        "restore": {
+          "alloc": 41122888,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 97,
+          "packed_files": 23,
+          "process_write_bytes": 13451264,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20058078,
+          "write_syscalls": 163
+        }
+      }
+    },
+    {
+      "blocks": {
+        "capture": 13455360,
+        "capture_inodes": 26,
+        "generations": 13471744,
+        "generations_inodes": 30,
+        "restored": 13443072,
+        "restored_inodes": 23
+      },
+      "digest": "2b77fdb5f59d849ec164bd7b4e9b41597da1ca4b69eac9bbda19eb31997cf8cd",
+      "rows": {
+        "capture": {
+          "alloc": 51618912,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 376,
+          "packed_files": 23,
+          "process_write_bytes": 13475840,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20069047,
+          "write_syscalls": 179
+        },
+        "linked": {
+          "alloc": 43054200,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 75,
+          "packed_files": 23,
+          "process_write_bytes": 40960,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 6699934,
+          "write_syscalls": 139
+        },
+        "restore": {
+          "alloc": 41876744,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 92,
+          "packed_files": 23,
+          "process_write_bytes": 13451264,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20058094,
+          "write_syscalls": 165
+        }
+      }
+    },
+    {
+      "blocks": {
+        "capture": 13455360,
+        "capture_inodes": 26,
+        "generations": 13471744,
+        "generations_inodes": 30,
+        "restored": 13443072,
+        "restored_inodes": 23
+      },
+      "digest": "eadfa0001925a7fcc96c4a7002e9d3ab0162baf4c1ccdab2485185dad3d43992",
+      "rows": {
+        "capture": {
+          "alloc": 76927936,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 170,
+          "packed_files": 23,
+          "process_write_bytes": 13475840,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20069029,
+          "write_syscalls": 177
+        },
+        "linked": {
+          "alloc": 90376192,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 86,
+          "packed_files": 23,
+          "process_write_bytes": 40960,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 6699942,
+          "write_syscalls": 140
+        },
+        "restore": {
+          "alloc": 64003648,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 371,
+          "packed_files": 23,
+          "process_write_bytes": 13451264,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20058086,
+          "write_syscalls": 164
+        }
+      }
+    },
+    {
+      "blocks": {
+        "capture": 13455360,
+        "capture_inodes": 26,
+        "generations": 13471744,
+        "generations_inodes": 30,
+        "restored": 13443072,
+        "restored_inodes": 23
+      },
+      "digest": "10a40a25b38c2070d43723b7deefb5b2ce19d5807504c787b3d9aa885b19f15d",
+      "rows": {
+        "capture": {
+          "alloc": 53144648,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 81,
+          "packed_files": 23,
+          "process_write_bytes": 13475840,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20069055,
+          "write_syscalls": 180
+        },
+        "linked": {
+          "alloc": 42705968,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 156,
+          "packed_files": 23,
+          "process_write_bytes": 40960,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 6699934,
+          "write_syscalls": 139
+        },
+        "restore": {
+          "alloc": 39509440,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 257,
+          "packed_files": 23,
+          "process_write_bytes": 13451264,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20058102,
+          "write_syscalls": 166
+        }
+      }
+    },
+    {
+      "blocks": {
+        "capture": 13455360,
+        "capture_inodes": 26,
+        "generations": 13471744,
+        "generations_inodes": 30,
+        "restored": 13443072,
+        "restored_inodes": 23
+      },
+      "digest": "373860909d91f2ae2d65280c8d8825b94d245449b32945bdf0d322d540d195d9",
+      "rows": {
+        "capture": {
+          "alloc": 75166064,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 355,
+          "packed_files": 23,
+          "process_write_bytes": 13475840,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20069062,
+          "write_syscalls": 181
+        },
+        "linked": {
+          "alloc": 89328904,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 64,
+          "packed_files": 23,
+          "process_write_bytes": 40960,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 6699950,
+          "write_syscalls": 141
+        },
+        "restore": {
+          "alloc": 65119384,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 88,
+          "packed_files": 23,
+          "process_write_bytes": 13451264,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20058101,
+          "write_syscalls": 166
+        }
+      }
+    },
+    {
+      "blocks": {
+        "capture": 13455360,
+        "capture_inodes": 26,
+        "generations": 13471744,
+        "generations_inodes": 30,
+        "restored": 13443072,
+        "restored_inodes": 23
+      },
+      "digest": "46fd5d5c7b665ed3d93166fb84629e668b2c5f2d639485d23f11c1a2a26d2f04",
+      "rows": {
+        "capture": {
+          "alloc": 76367152,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 107,
+          "packed_files": 23,
+          "process_write_bytes": 13475840,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20069047,
+          "write_syscalls": 179
+        },
+        "linked": {
+          "alloc": 90601384,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 66,
+          "packed_files": 23,
+          "process_write_bytes": 40960,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 6699934,
+          "write_syscalls": 139
+        },
+        "restore": {
+          "alloc": 64864448,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 187,
+          "packed_files": 23,
+          "process_write_bytes": 13451264,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20058078,
+          "write_syscalls": 163
+        }
+      }
+    },
+    {
+      "blocks": {
+        "capture": 13455360,
+        "capture_inodes": 26,
+        "generations": 13471744,
+        "generations_inodes": 30,
+        "restored": 13443072,
+        "restored_inodes": 23
+      },
+      "digest": "b184a64d9e0f7c07d97fc2c9d3b9983ccf4bd59a3836945623d475fded32c003",
+      "rows": {
+        "capture": {
+          "alloc": 53054024,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 84,
+          "packed_files": 23,
+          "process_write_bytes": 13475840,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20069029,
+          "write_syscalls": 177
+        },
+        "linked": {
+          "alloc": 45830848,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 59,
+          "packed_files": 23,
+          "process_write_bytes": 40960,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 6699942,
+          "write_syscalls": 140
+        },
+        "restore": {
+          "alloc": 40304856,
+          "cancelled_page_bytes": 0,
+          "corpus_bytes": 12593481,
+          "corpus_files": 1047,
+          "elapsed_ms": 75,
+          "packed_files": 23,
+          "process_write_bytes": 13451264,
+          "verified_remote_bytes": 6678780,
+          "write_syscall_bytes": 20058086,
+          "write_syscalls": 164
+        }
+      }
+    }
+  ],
+  "schedule": [
+    "stock",
+    "scratch",
+    "scratch",
+    "stock",
+    "scratch",
+    "stock",
+    "stock",
+    "scratch"
+  ]
+}

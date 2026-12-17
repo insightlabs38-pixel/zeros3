@@ -24,25 +24,28 @@
 
 ## Current native queue
 
-- [MA4648](ma4648/PLAN.md) balanced actual-ext4 accounting check is
-  active. MA4628 is the completed paired backup holdout; the earlier
-  MA4604 tmpfs fixture is not ext4 evidence.
-- [MA4658](ma4658/PLAN.md) prices ordered membership for interrupted
-  restore cleanup, keeping exact path ownership and skip decisions.
+- [MA4662](ma4662/PLAN.md) complete stream proof composition is active.
+  MA4648 now seals the balanced actual-ext4 accounting follow-up.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
   inventory write formatting controls, not a capture change.
-- [MA4662](ma4662/PLAN.md) conditionally combines the two proof-memory
-  changes from pristine only after both standalone qualifications.
 - [MA4664](ma4664/PLAN.md) tests actual ext4 offload residency including
   sidecars, following the genuine wide-bundle control.
-- [MA4656](ma4656/PLAN.md) canonical inventory controls are active.
-  [MA4666](ma4666/PLAN.md) clean registry seal is staged from the measured trial.
-- [MA4648](ma4648/PLAN.md) repeats the actual-ext4 accounting holdout (requeued with runtime GOROOT)
-  across balanced runs, keeping process counters and allocated blocks separate.
-- [MA4660](ma4660/PLAN.md) tests format-aware byte ceilings independently
-  after the exact fixed-width geometry in MA4646.
+- [MA4666](ma4666/PLAN.md), [MA4670](ma4670/PLAN.md) and
+  [MA4672](ma4672/PLAN.md) are queued clean metadata/restore follow-ups.
 
 ## Verified follow-ups and retained controls
+
+- [MA4648](ma4648/README.md) four balanced actual-ext4 pairs: all allocate
+  less, retain identical blocks, page-dirty difference did not repeat.
+- [MA4660](ma4660/README.md) exact v1/v2 budgeting on ext4: mixed 4 KiB
+  elastic sheds avoidable file blocks; no production cap change.
+
+- [MA4658](ma4658/README.md) ordered interrupted-restore membership:
+  8,261 names and 387 identical filesystem decisions; construction
+  allocation 1.005→0.617 MB and effectively flat walk timing.
+
+- [MA4656](ma4656/README.md) exact inventory grammar/order/format in
+  normal and race; 65,544 output rows use 7.31 MB→5.1 KB allocated.
 
 - [MA4636](ma4636/README.md) typed registry sealing: exact old-reader
   canonical bytes, 24.84→14.17 MB ordinary allocation at 32,768 live roots.

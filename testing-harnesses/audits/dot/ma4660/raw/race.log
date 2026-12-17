@@ -1,0 +1,64 @@
+=== RUN   TestMA4660FormatAwarePackAlignment
+=== RUN   TestMA4660FormatAwarePackAlignment/v1
+=== RUN   TestMA4660FormatAwarePackAlignment/v1/tiny
+    check_test.go:173: MA4660 format=1 shape=tiny width=8 budget=0 elastic=false files=128 records=1024 logical=427008 blocks=524288 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=tiny width=10 budget=0 elastic=false files=103 records=1024 logical=425008 blocks=839680 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=tiny width=11 budget=0 elastic=false files=94 records=1024 logical=424288 blocks=765952 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=tiny width=16 budget=0 elastic=false files=64 records=1024 logical=421888 blocks=524288 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=tiny width=21 budget=0 elastic=false files=49 records=1024 logical=420688 blocks=598016 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=tiny width=32 budget=0 elastic=false files=32 records=1024 logical=419328 blocks=524288 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=tiny width=64 budget=0 elastic=false files=16 records=1024 logical=418048 blocks=458752 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=tiny width=1024 budget=0 elastic=false files=1 records=1024 logical=416848 blocks=417792 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=tiny width=0 budget=4096 elastic=false files=114 records=1024 logical=425888 blocks=466944 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=tiny width=0 budget=4096 elastic=true files=114 records=1024 logical=425888 blocks=466944 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=tiny width=0 budget=8192 elastic=false files=54 records=1024 logical=421088 blocks=442368 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=tiny width=0 budget=16384 elastic=false files=26 records=1024 logical=418848 blocks=421888 oversized_single=0
+=== RUN   TestMA4660FormatAwarePackAlignment/v1/mixed
+    check_test.go:173: MA4660 format=1 shape=mixed width=8 budget=0 elastic=false files=128 records=1024 logical=1342333 blocks=1363968 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=mixed width=10 budget=0 elastic=false files=103 records=1024 logical=1340333 blocks=1679360 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=mixed width=11 budget=0 elastic=false files=94 records=1024 logical=1339613 blocks=1605632 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=mixed width=16 budget=0 elastic=false files=64 records=1024 logical=1337213 blocks=1363968 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=mixed width=21 budget=0 elastic=false files=49 records=1024 logical=1336013 blocks=1437696 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=mixed width=32 budget=0 elastic=false files=32 records=1024 logical=1334653 blocks=1363968 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=mixed width=64 budget=0 elastic=false files=16 records=1024 logical=1333373 blocks=1363968 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=mixed width=1024 budget=0 elastic=false files=1 records=1024 logical=1332173 blocks=1335296 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=mixed width=0 budget=4096 elastic=false files=411 records=1024 logical=1364973 blocks=2523136 oversized_single=205
+    check_test.go:173: MA4660 format=1 shape=mixed width=0 budget=4096 elastic=true files=206 records=1024 logical=1348573 blocks=1683456 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=mixed width=0 budget=8192 elastic=false files=205 records=1024 logical=1348493 blocks=1679360 oversized_single=0
+    check_test.go:173: MA4660 format=1 shape=mixed width=0 budget=16384 elastic=false files=103 records=1024 logical=1340333 blocks=1679360 oversized_single=0
+=== RUN   TestMA4660FormatAwarePackAlignment/v2
+=== RUN   TestMA4660FormatAwarePackAlignment/v2/tiny
+    check_test.go:173: MA4660 format=2 shape=tiny width=8 budget=0 elastic=false files=128 records=1024 logical=398336 blocks=524288 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=tiny width=10 budget=0 elastic=false files=103 records=1024 logical=396336 blocks=421888 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=tiny width=11 budget=0 elastic=false files=94 records=1024 logical=395616 blocks=765952 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=tiny width=16 budget=0 elastic=false files=64 records=1024 logical=393216 blocks=524288 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=tiny width=21 budget=0 elastic=false files=49 records=1024 logical=392016 blocks=401408 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=tiny width=32 budget=0 elastic=false files=32 records=1024 logical=390656 blocks=393216 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=tiny width=64 budget=0 elastic=false files=16 records=1024 logical=389376 blocks=393216 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=tiny width=1024 budget=0 elastic=false files=1 records=1024 logical=388176 blocks=389120 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=tiny width=0 budget=4096 elastic=false files=103 records=1024 logical=396336 blocks=421888 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=tiny width=0 budget=4096 elastic=true files=103 records=1024 logical=396336 blocks=421888 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=tiny width=0 budget=8192 elastic=false files=49 records=1024 logical=392016 blocks=401408 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=tiny width=0 budget=16384 elastic=false files=24 records=1024 logical=390016 blocks=393216 oversized_single=0
+=== RUN   TestMA4660FormatAwarePackAlignment/v2/mixed
+    check_test.go:173: MA4660 format=2 shape=mixed width=8 budget=0 elastic=false files=128 records=1024 logical=1313661 blocks=1363968 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=mixed width=10 budget=0 elastic=false files=103 records=1024 logical=1311661 blocks=1679360 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=mixed width=11 budget=0 elastic=false files=94 records=1024 logical=1310941 blocks=1605632 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=mixed width=16 budget=0 elastic=false files=64 records=1024 logical=1308541 blocks=1363968 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=mixed width=21 budget=0 elastic=false files=49 records=1024 logical=1307341 blocks=1437696 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=mixed width=32 budget=0 elastic=false files=32 records=1024 logical=1305981 blocks=1363968 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=mixed width=64 budget=0 elastic=false files=16 records=1024 logical=1304701 blocks=1363968 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=mixed width=1024 budget=0 elastic=false files=1 records=1024 logical=1303501 blocks=1306624 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=mixed width=0 budget=4096 elastic=false files=411 records=1024 logical=1336301 blocks=2523136 oversized_single=205
+    check_test.go:173: MA4660 format=2 shape=mixed width=0 budget=4096 elastic=true files=206 records=1024 logical=1319901 blocks=1683456 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=mixed width=0 budget=8192 elastic=false files=205 records=1024 logical=1319821 blocks=1679360 oversized_single=0
+    check_test.go:173: MA4660 format=2 shape=mixed width=0 budget=16384 elastic=false files=103 records=1024 logical=1311661 blocks=1679360 oversized_single=0
+--- PASS: TestMA4660FormatAwarePackAlignment (8.14s)
+    --- PASS: TestMA4660FormatAwarePackAlignment/v1 (3.37s)
+        --- PASS: TestMA4660FormatAwarePackAlignment/v1/tiny (1.23s)
+        --- PASS: TestMA4660FormatAwarePackAlignment/v1/mixed (2.14s)
+    --- PASS: TestMA4660FormatAwarePackAlignment/v2 (4.76s)
+        --- PASS: TestMA4660FormatAwarePackAlignment/v2/tiny (2.11s)
+        --- PASS: TestMA4660FormatAwarePackAlignment/v2/mixed (2.65s)
+PASS
+ok  	command-line-arguments	9.160s

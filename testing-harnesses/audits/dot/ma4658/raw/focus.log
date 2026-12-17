@@ -1,0 +1,12 @@
+=== RUN   TestMA4658InterruptedCleanupPlan
+    check_test.go:152: MA4658 arm=0 round=0 inventory=8261 remove=387 build_alloc=1005184 walk_alloc=1412792 build_us=1271 walk_us=6718
+    check_test.go:152: MA4658 arm=1 round=0 inventory=8261 remove=387 build_alloc=617432 walk_alloc=1421040 build_us=171 walk_us=5854
+    check_test.go:152: MA4658 arm=1 round=1 inventory=8261 remove=387 build_alloc=617432 walk_alloc=1412792 build_us=172 walk_us=5597
+    check_test.go:152: MA4658 arm=0 round=1 inventory=8261 remove=387 build_alloc=1005168 walk_alloc=1421008 build_us=949 walk_us=5104
+    check_test.go:152: MA4658 arm=0 round=2 inventory=8261 remove=387 build_alloc=1005168 walk_alloc=1421008 build_us=759 walk_us=6005
+    check_test.go:152: MA4658 arm=1 round=2 inventory=8261 remove=387 build_alloc=617432 walk_alloc=1412792 build_us=166 walk_us=5266
+    check_test.go:152: MA4658 arm=1 round=3 inventory=8261 remove=387 build_alloc=617432 walk_alloc=1421008 build_us=212 walk_us=5484
+    check_test.go:152: MA4658 arm=0 round=3 inventory=8261 remove=387 build_alloc=1005168 walk_alloc=1412792 build_us=1056 walk_us=4845
+--- PASS: TestMA4658InterruptedCleanupPlan (0.16s)
+PASS
+ok  	command-line-arguments	0.178s
