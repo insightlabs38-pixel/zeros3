@@ -1,0 +1,21 @@
+=== RUN   TestMA5034CrossedRemoteCohorts
+=== RUN   TestMA5034CrossedRemoteCohorts/interleaved-bytes
+2026/12/17 10:31:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 10:31:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5034_test.go:19: MA5034 arm=interleaved-bytes physical_sizes=[232035 232035] max_source_packs=0 max_rewrite_bytes=231600
+    zeros3_ma5034_test.go:19: MA5034 stock apply epoch=1 retired=4 writer_bytes=33120 original_objects_deleted=0 reported_deleted=0 provider_remaining=2 client_gets=5 client_get_bytes=98711
+    zeros3_ma5034_test.go:19: MA5034 stock apply epoch=2 retired=4 writer_bytes=33120 original_objects_deleted=2 reported_deleted=2 provider_remaining=0 client_gets=5 client_get_bytes=98711
+    zeros3_ma5034_test.go:19: MA5034 replacement_provider_objects=1 actual_provider_bytes=66469
+    zeros3_ma5034_test.go:19: MA5034 exact signed bodies=8
+=== RUN   TestMA5034CrossedRemoteCohorts/clustered-count
+2026/12/17 10:31:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 10:31:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5034_test.go:19: MA5034 arm=clustered-count physical_sizes=[232035 232035] max_source_packs=4 max_rewrite_bytes=0
+    zeros3_ma5034_test.go:19: MA5034 stock apply epoch=1 retired=4 writer_bytes=33120 original_objects_deleted=1 reported_deleted=1 provider_remaining=1 client_gets=5 client_get_bytes=98709
+    zeros3_ma5034_test.go:19: MA5034 stock apply epoch=2 retired=4 writer_bytes=33120 original_objects_deleted=2 reported_deleted=1 provider_remaining=0 client_gets=5 client_get_bytes=98709
+    zeros3_ma5034_test.go:19: MA5034 replacement_provider_objects=1 actual_provider_bytes=66469
+    zeros3_ma5034_test.go:19: MA5034 exact signed bodies=8
+--- PASS: TestMA5034CrossedRemoteCohorts (1.67s)
+    --- PASS: TestMA5034CrossedRemoteCohorts/interleaved-bytes (1.24s)
+    --- PASS: TestMA5034CrossedRemoteCohorts/clustered-count (0.43s)
+PASS
