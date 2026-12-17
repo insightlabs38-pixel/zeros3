@@ -1,0 +1,34 @@
+=== RUN   TestMA4696SignedForkHoldout
+MA4696 round=0 arm=0 phase=0 requests=1 ns=201993182 cpu_ns=381539000 alloc_bytes=28956464
+MA4696 round=0 arm=0 phase=1 requests=1 ns=18970349 cpu_ns=20209000 alloc_bytes=1131000
+MA4696 round=0 arm=1 phase=0 requests=1 ns=154107421 cpu_ns=288076000 alloc_bytes=28606064
+MA4696 round=0 arm=1 phase=1 requests=1 ns=17571368 cpu_ns=19165000 alloc_bytes=980216
+MA4696 round=0 arm=2 phase=0 requests=1 ns=150193910 cpu_ns=274565000 alloc_bytes=28657272
+MA4696 round=0 arm=2 phase=1 requests=1 ns=17257865 cpu_ns=18616000 alloc_bytes=1019624
+MA4696 round=1 arm=1 phase=0 requests=1 ns=153669596 cpu_ns=284716000 alloc_bytes=28782736
+MA4696 round=1 arm=1 phase=1 requests=1 ns=17873684 cpu_ns=18305000 alloc_bytes=922592
+MA4696 round=1 arm=2 phase=0 requests=1 ns=165613791 cpu_ns=304109000 alloc_bytes=28632848
+MA4696 round=1 arm=2 phase=1 requests=1 ns=18291854 cpu_ns=19718000 alloc_bytes=1136888
+MA4696 round=1 arm=0 phase=0 requests=1 ns=163942429 cpu_ns=304318000 alloc_bytes=28640368
+MA4696 round=1 arm=0 phase=1 requests=1 ns=18706440 cpu_ns=20104000 alloc_bytes=1089464
+MA4696 round=2 arm=2 phase=0 requests=1 ns=427077210 cpu_ns=638310000 alloc_bytes=28728816
+MA4696 round=2 arm=2 phase=1 requests=1 ns=19119394 cpu_ns=21421000 alloc_bytes=1082256
+MA4696 round=2 arm=0 phase=0 requests=1 ns=155119318 cpu_ns=287569000 alloc_bytes=28561480
+MA4696 round=2 arm=0 phase=1 requests=1 ns=17883622 cpu_ns=18291000 alloc_bytes=1071688
+MA4696 round=2 arm=1 phase=0 requests=1 ns=155995876 cpu_ns=292537000 alloc_bytes=28819760
+MA4696 round=2 arm=1 phase=1 requests=1 ns=17765840 cpu_ns=19338000 alloc_bytes=1019784
+MA4696 round=3 arm=0 phase=0 requests=1 ns=153689416 cpu_ns=286698000 alloc_bytes=28627096
+MA4696 round=3 arm=0 phase=1 requests=1 ns=19514223 cpu_ns=20363000 alloc_bytes=1078704
+MA4696 round=3 arm=1 phase=0 requests=1 ns=148476002 cpu_ns=276940000 alloc_bytes=28753944
+MA4696 round=3 arm=1 phase=1 requests=1 ns=17529204 cpu_ns=18963000 alloc_bytes=962936
+MA4696 round=3 arm=2 phase=0 requests=1 ns=134850892 cpu_ns=248473000 alloc_bytes=28586248
+MA4696 round=3 arm=2 phase=1 requests=1 ns=17767783 cpu_ns=19133000 alloc_bytes=1123224
+MA4696 round=4 arm=1 phase=0 requests=1 ns=138219519 cpu_ns=255929000 alloc_bytes=28626384
+MA4696 round=4 arm=1 phase=1 requests=1 ns=16946084 cpu_ns=18238000 alloc_bytes=1071608
+MA4696 round=4 arm=2 phase=0 requests=1 ns=161081926 cpu_ns=302312000 alloc_bytes=28683032
+MA4696 round=4 arm=2 phase=1 requests=1 ns=18021012 cpu_ns=19101000 alloc_bytes=1108448
+MA4696 round=4 arm=0 phase=0 requests=1 ns=151260803 cpu_ns=281655000 alloc_bytes=28596216
+MA4696 round=4 arm=0 phase=1 requests=1 ns=17420150 cpu_ns=18767000 alloc_bytes=1134648
+--- PASS: TestMA4696SignedForkHoldout (6.92s)
+PASS
+ok  	zeros3	7.957s

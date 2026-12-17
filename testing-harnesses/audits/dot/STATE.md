@@ -40,8 +40,8 @@
   [MA4704](ma4704/PLAN.md) tests shared version-string lifetime before any
   width-only recommendation.
   [MA4694](ma4694/README.md) qualified the deferred fork descriptor
-  in normal, race and both Linux builds. [MA4696](ma4696/PLAN.md) independently
-  tests signed fresh and no-op rerun phases. [MA4706](ma4706/PLAN.md)
+  in normal, race and both Linux builds. [MA4696](ma4696/README.md) independently
+  found an ordinary fresh cost and a modest no-op allocation gain. [MA4706](ma4706/PLAN.md)
   separately tests carrying authenticated binary source refs into verification.
   [Curated portfolio](DF121-122-AUDIT-PORTFOLIO.md) tracks evidence and holdouts.
 
