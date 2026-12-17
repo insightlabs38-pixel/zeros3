@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T14:20:34+00:00; expires 2026-12-17T15:05:34+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T14:47:46+00:00; expires 2026-12-17T15:32:46+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,8 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 14:47 continuation: [MA5010/MA5012](ma5010/RESULTS.md) completed exact focused ordinary/race; cap-one converges on pass seven even with close/reopen, and a registered backup protects the old object until release. [MA5016](ma5016/ORDINARY.md) normal: 96 exact packs, 288 signed bodies and 13 crash points; only default locality avoids 13,474 reported bytes, not digest or finite staging. Race and builds remain active. [Current bounded coverage/findings/patch/literature ledger](index-df123124-late/README.md). Verified old cross-build archives released 276,259,629 scratch bytes and 150,114,768 separate ext4 bytes; no production floor or validation coverage changed. Confirmed all serial native locks held; work continues without a scheduled routine. Only audit/dot is writable.
 
 - 14:42 continuation: [MA5014](ma5014/RESULTS.md) removes 20,898 reported writer bytes across three signed CLI epochs for one proven byte-identical pack; capped stage and count-eight controls remain. [MA5016](ma5016/RECOVERY.md) corrected test layout to the actual CLI locality default and retains digest as a required negative; existing first-run crash/refusal controls passed, no full qualification yet. [LR1240](lr1240/README.md) found 23 adverse cases even with backup-aware greedy completion. [MA5018](ma5018/PLAN.md) probes actual competition only, [MA5020](ma5020/PLAN.md) measures fixed-work CPU, [MA5022](ma5022/PLAN.md) checks follow-up pass behavior, and [MA5024](ma5024/PLAN.md) isolates the wide retirement swap. MA5000 ordinary remains exact and its retry raced the scratch limit at link, before tests; MA5010 race active with ordinary reused. Six old binaries were independently archived losslessly, recovering 122,187,940 scratch bytes; real filesystem floors and coverage remain unchanged. Only audit/dot has been written.
 
