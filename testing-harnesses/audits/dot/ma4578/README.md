@@ -18,3 +18,7 @@ peak RSS or device writes. Capture and restore wall time were
 neutral in the ordinary pair; the linked run was shorter but
 one pair and race are not latency qualification. This pack-heavy
 fixture bounds the scope of MA4564's file-heavy allocation result.
+
+The arenas were backed by the runner's temporary filesystem. This
+is why the allocation comparison is useful but the timing is not
+an ext4 durability or physical-write measurement.

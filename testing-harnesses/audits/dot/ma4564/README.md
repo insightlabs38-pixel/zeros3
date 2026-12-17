@@ -20,3 +20,6 @@ All six DF119 affected proof/backup/restore tests passed normally and
 under race, including interrupted restore and sticky durability errors.
 One producer stamp, exact inverse and both Linux builds passed.
 No claimed production latency, physical write savings or format change.
+
+The controlled 389-file fixture ran on the runner's temporary
+filesystem; it checks sparse allocation there, not ext4 writeback.

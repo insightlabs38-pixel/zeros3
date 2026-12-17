@@ -9,6 +9,9 @@ python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2200000000 --age-hours 
 . ./run-tools/run_phase.sh
 export GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GO111MODULE=off GOFLAGS="-p=1 -buildvcs=false"
 mkdir -p ma4602/{stock,candidate,raw}
+export MA4602_WORKSPACE="$root/ma4602"
+findmnt -no FSTYPE -T "$MA4602_WORKSPACE" >ma4602/raw/workspace-fstype.txt
+findmnt -no FSTYPE -T /tmp >ma4602/raw/tmp-fstype.txt
 cp "$base" ma4602/stock/zeros3.go
 cp ma4602/check.go ma4602/stock/check_test.go
 python3 ma4568/generate.py "$base" ma4602/stock/candidate.input clean

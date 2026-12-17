@@ -1,0 +1,16 @@
+=== RUN   TestMA4584ConcurrentManifestBatch
+=== RUN   TestMA4584ConcurrentManifestBatch/97
+    check_test.go:286: MA4584 miss_every=97 round=0 worker=4 batch=false requests=384 exact=384 fallback=0 paced_loopback_ms=416
+    check_test.go:286: MA4584 miss_every=97 round=0 worker=4 batch=true requests=16 exact=384 fallback=4 paced_loopback_ms=303
+    check_test.go:286: MA4584 miss_every=97 round=1 worker=4 batch=true requests=16 exact=384 fallback=4 paced_loopback_ms=277
+    check_test.go:286: MA4584 miss_every=97 round=1 worker=4 batch=false requests=384 exact=384 fallback=0 paced_loopback_ms=372
+=== RUN   TestMA4584ConcurrentManifestBatch/5
+    check_test.go:286: MA4584 miss_every=5 round=0 worker=4 batch=false requests=384 exact=384 fallback=0 paced_loopback_ms=393
+    check_test.go:286: MA4584 miss_every=5 round=0 worker=4 batch=true requests=89 exact=384 fallback=77 paced_loopback_ms=264
+    check_test.go:286: MA4584 miss_every=5 round=1 worker=4 batch=true requests=89 exact=384 fallback=77 paced_loopback_ms=222
+    check_test.go:286: MA4584 miss_every=5 round=1 worker=4 batch=false requests=384 exact=384 fallback=0 paced_loopback_ms=345
+--- PASS: TestMA4584ConcurrentManifestBatch (3.59s)
+    --- PASS: TestMA4584ConcurrentManifestBatch/97 (1.69s)
+    --- PASS: TestMA4584ConcurrentManifestBatch/5 (1.91s)
+PASS
+ok  	command-line-arguments	4.639s

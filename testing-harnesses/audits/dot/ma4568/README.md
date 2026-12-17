@@ -11,3 +11,6 @@ non-directory roots retained existing behavior. The candidate
 changes no fsync requirement or publication timing. MA4580 supplies
 the uncoupled clean qualification; MA4578 is the pack-heavy holdout
 for the separate copy-scratch improvement.
+
+The staged directory tree was on tmpfs. MA4602 separately checks
+ext4 and tmpfs with alternating same-process trials.

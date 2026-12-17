@@ -9,11 +9,19 @@ import(
  "time"
 )
 func TestMA4602DirectoryMix(t *testing.T){
+	base:=os.Getenv("MA4602_WORKSPACE")
+	if base==""{t.Fatal("missing workspace-backed fixture path")}
+	for _,v:=range []struct{name,path string}{{"workspace-ext4",base},{"temporary",os.TempDir()}}{
+		t.Run(v.name,func(t *testing.T){ma4602OnMount(t,v.path,v.name)})
+	}
+}
+func ma4602OnMount(t *testing.T,mount,label string){
  for _,s:=range []struct{name string;dirs,files int}{
   {"packed",4,23},{"dir-dense",256,300},{"loose-wide",4,8192},
  } {
   t.Run(s.name,func(t *testing.T){
-   root:=t.TempDir()
+   root,e:=os.MkdirTemp(mount,"zs-directory-holdout-");if e!=nil{t.Fatal(e)}
+   defer os.RemoveAll(root)
    must:=func(e error){t.Helper();if e!=nil{t.Fatal(e)}}
    rosters:=make([]string,s.dirs)
    for i:=range rosters {
@@ -44,7 +52,7 @@ func TestMA4602DirectoryMix(t *testing.T){
      for range 4 {must(arms[candidate](root))}
      dt:=time.Since(tick)
      runtime.ReadMemStats(&y)
-     t.Logf("MA4602 shape=%s round=%d candidate=%t files=%d dirs=%d alloc_per=%d us_per=%d",s.name,round,candidate==1,s.files,s.dirs+1,(y.TotalAlloc-x.TotalAlloc)/4,dt.Microseconds()/4)
+     t.Logf("MA4602 fs=%s shape=%s round=%d candidate=%t files=%d dirs=%d alloc_per=%d us_per=%d",label,s.name,round,candidate==1,s.files,s.dirs+1,(y.TotalAlloc-x.TotalAlloc)/4,dt.Microseconds()/4)
     }
    }
   })
