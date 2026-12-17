@@ -7,7 +7,7 @@ corpus. Test original names and a separate escape-heavy perturbation;
 also check unchanged short replies. The exact baseline writer is the
 bounded MA4828 arm in both controls, not an unbounded eager response.
 
-On independent signed HTTP/2 connections test single and four-client
+On signed HTTP/2 with a reused transport, test single and four-request
 batches with rotated duplicate controls, reference Go JSON whole-body
 digest from the typed descriptor, and verify exact wire length where used.
 Report process CPU separately from wall and allocation. The body format,

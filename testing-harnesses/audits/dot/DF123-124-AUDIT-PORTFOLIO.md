@@ -160,3 +160,11 @@ producer stamps; compose any chosen changes in a fresh stamp.
 - [MA4838 bounded row capacity](ma4838/PLAN.md) and
   [MA4840 catalog scratch](ma4840/PLAN.md) are independent queued
   allocation experiments. Neither assumes declarations authenticate data.
+- [MA4838 bounded row capacity](ma4838/RESULT.md): 24k paged allocations
+  minus 7.87 MB, exact portable and signed bytes, exact count refusal;
+  elapsed was inconclusive against legacy placebo. [MA4844](ma4844/PLAN.md)
+  prices incomplete-tree growth before promotion.
+- [MA4840 warm catalog scratch](ma4840/RESULT.md): 96 warm paged entries
+  allocate 32.6→0.6 MB; 18/18 both-control timing wins across three
+  layouts and both lanes. No cold or retained-memory claim. [MA4846](ma4846/PLAN.md)
+  is the separately scoped standalone qualification.
