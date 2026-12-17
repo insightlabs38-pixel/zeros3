@@ -15,6 +15,8 @@ rules={
                  labels={1:"compact capture",2:"compact presized capture"}, rounds=3, lanes=("owner-focus","owner-race")),
     "ma4902":dict(marker="MA4902", group="n", arms=(0,1,2), comparators=(0,2),
                  labels={1:"typed-header sizing"}, rounds=5, lanes=("owner-focus","owner-race")),
+    "ma4904":dict(marker="MA4904", group="n", arms=(0,1,2,3), comparators=(0,3),
+                 labels={1:"IndexAny case check",2:"scalar case check"}, rounds=4, lanes=("owner-focus","owner-race")),
     "lr1188":dict(marker="LR1188", group="rate", arms=(0,1,2,3), comparators=(0,3),
                  labels={1:"raw unknown length",2:"gzip automatic decode"}, rounds=4, lanes=("probe",)),
     "lr1190":dict(marker="LR1190", group="rate", arms=(0,1,2,3), comparators=(0,3),
@@ -34,8 +36,8 @@ print()
 print("Printed medians are process totals on this fixture. Each win beats both")
 print("rotating controls for the same round. The table is not a production SLA.")
 print()
-print("| Lane | Condition | Arm | Writes median | Payload bytes median | Allocated MB | Process CPU ms | Wall ms | Wins (allocation / CPU / wall) |")
-print("|---|---:|---|---:|---:|---:|---:|---:|---|")
+print("| Lane | Condition | Arm | Writes median | Payload bytes median | Allocated MB | Live delta MB | Process CPU ms | Wall ms | Wins (allocation / CPU / wall) |")
+print("|---|---:|---|---:|---:|---:|---:|---:|---:|---|")
 
 def metric_median(xs,n,k):
     if all(k in x for x in xs):
@@ -53,7 +55,7 @@ for lane in cfg["lanes"]:
     for l in text.splitlines():
         if cfg["marker"]+" "+("work" if cfg["group"]=="work_clients" else cfg["group"])+"=" not in l:
             continue
-        v={k:int(x) for k,x in re.findall(r"([a-z][a-z_0-9]*)=(\d+)",l)}
+        v={k:int(x) for k,x in re.findall(r"([a-z][a-z_0-9]*)=(-?\d+)",l)}
         z=10*v["work"]+v["clients"] if cfg["group"]=="work_clients" else v[cfg["group"]]; key=v["r"],v["arm"]
         assert key not in groups[z]
         groups[z][key]=v
@@ -66,6 +68,6 @@ for lane in cfg["lanes"]:
             xs=[values[r,a] for r in range(count) for a in (compare if arm is None else (arm,))]
             wins=" / ".join(f"{sum(values[r,arm][k]<min(values[r,a][k] for a in compare) for r in range(count))}/{count}" for k in ("alloc","cpu_ns","ns")) if arm is not None else "controls"
             table=[metric_median(xs,1,"writes"),metric_median(xs,1,"bytes"),
-                   metric_median(xs,1e6,"alloc"),metric_median(xs,1e6,"cpu_ns"),metric_median(xs,1e6,"ns")]
+                   metric_median(xs,1e6,"alloc"),metric_median(xs,1e6,"live"),metric_median(xs,1e6,"cpu_ns"),metric_median(xs,1e6,"ns")]
             shown=f"work {group//10}, {group%10} clients" if cfg["group"]=="work_clients" else f"{group:,}"
             print(f"| {lane} | {shown} | {label} | {' | '.join(table)} | {wins} |")
