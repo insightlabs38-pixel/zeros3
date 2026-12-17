@@ -1,0 +1,30 @@
+=== RUN   TestMA4820ExactEncoding
+--- PASS: TestMA4820ExactEncoding (0.01s)
+=== RUN   TestMA4820EncodingSetup
+    encoding_test.go:149: MA4820 n=40000 round=0 arm=0 wire=11200206 encode_ns=580685152 allocated=76676888 digest=ec04716337dca0f67b716cde7151151732f3fa36f31e7db668827bbaacbdab80
+    encoding_test.go:149: MA4820 n=40000 round=0 arm=1 wire=11200206 encode_ns=699783997 allocated=13232024 digest=ec04716337dca0f67b716cde7151151732f3fa36f31e7db668827bbaacbdab80
+    encoding_test.go:149: MA4820 n=40000 round=0 arm=2 wire=11200206 encode_ns=552904190 allocated=76675840 digest=ec04716337dca0f67b716cde7151151732f3fa36f31e7db668827bbaacbdab80
+    encoding_test.go:149: MA4820 n=40000 round=1 arm=1 wire=11200206 encode_ns=579772935 allocated=12876744 digest=ec04716337dca0f67b716cde7151151732f3fa36f31e7db668827bbaacbdab80
+    encoding_test.go:149: MA4820 n=40000 round=1 arm=2 wire=11200206 encode_ns=494865950 allocated=76676888 digest=ec04716337dca0f67b716cde7151151732f3fa36f31e7db668827bbaacbdab80
+    encoding_test.go:149: MA4820 n=40000 round=1 arm=0 wire=11200206 encode_ns=698329692 allocated=76677152 digest=ec04716337dca0f67b716cde7151151732f3fa36f31e7db668827bbaacbdab80
+    encoding_test.go:149: MA4820 n=40000 round=2 arm=2 wire=11200206 encode_ns=373995451 allocated=11207144 digest=ec04716337dca0f67b716cde7151151732f3fa36f31e7db668827bbaacbdab80
+    encoding_test.go:149: MA4820 n=40000 round=2 arm=0 wire=11200206 encode_ns=381328532 allocated=11207144 digest=ec04716337dca0f67b716cde7151151732f3fa36f31e7db668827bbaacbdab80
+    encoding_test.go:149: MA4820 n=40000 round=2 arm=1 wire=11200206 encode_ns=582177679 allocated=13157512 digest=ec04716337dca0f67b716cde7151151732f3fa36f31e7db668827bbaacbdab80
+    encoding_test.go:149: MA4820 n=40000 round=3 arm=0 wire=11200206 encode_ns=587883640 allocated=76677152 digest=ec04716337dca0f67b716cde7151151732f3fa36f31e7db668827bbaacbdab80
+    encoding_test.go:149: MA4820 n=40000 round=3 arm=1 wire=11200206 encode_ns=541649784 allocated=13210504 digest=ec04716337dca0f67b716cde7151151732f3fa36f31e7db668827bbaacbdab80
+    encoding_test.go:149: MA4820 n=40000 round=3 arm=2 wire=11200206 encode_ns=535999443 allocated=76677152 digest=ec04716337dca0f67b716cde7151151732f3fa36f31e7db668827bbaacbdab80
+    encoding_test.go:149: MA4820 n=150000 round=0 arm=0 wire=42000208 encode_ns=2676657363 allocated=293560608 digest=fbe4cfcbe26a0204d7fdd286677d6cfdc8d64d6a5935bc73b43f4acd68035245
+    encoding_test.go:149: MA4820 n=150000 round=0 arm=1 wire=42000208 encode_ns=2192279426 allocated=49241448 digest=fbe4cfcbe26a0204d7fdd286677d6cfdc8d64d6a5935bc73b43f4acd68035245
+    encoding_test.go:149: MA4820 n=150000 round=0 arm=2 wire=42000208 encode_ns=2372299713 allocated=293560608 digest=fbe4cfcbe26a0204d7fdd286677d6cfdc8d64d6a5935bc73b43f4acd68035245
+    encoding_test.go:149: MA4820 n=150000 round=1 arm=1 wire=42000208 encode_ns=2260169501 allocated=49819240 digest=fbe4cfcbe26a0204d7fdd286677d6cfdc8d64d6a5935bc73b43f4acd68035245
+    encoding_test.go:149: MA4820 n=150000 round=1 arm=2 wire=42000208 encode_ns=2215753478 allocated=293560608 digest=fbe4cfcbe26a0204d7fdd286677d6cfdc8d64d6a5935bc73b43f4acd68035245
+    encoding_test.go:149: MA4820 n=150000 round=1 arm=0 wire=42000208 encode_ns=1941875456 allocated=293560608 digest=fbe4cfcbe26a0204d7fdd286677d6cfdc8d64d6a5935bc73b43f4acd68035245
+    encoding_test.go:149: MA4820 n=150000 round=2 arm=2 wire=42000208 encode_ns=1394978805 allocated=42000872 digest=fbe4cfcbe26a0204d7fdd286677d6cfdc8d64d6a5935bc73b43f4acd68035245
+    encoding_test.go:149: MA4820 n=150000 round=2 arm=0 wire=42000208 encode_ns=1755301341 allocated=42000872 digest=fbe4cfcbe26a0204d7fdd286677d6cfdc8d64d6a5935bc73b43f4acd68035245
+    encoding_test.go:149: MA4820 n=150000 round=2 arm=1 wire=42000208 encode_ns=2320225037 allocated=49329864 digest=fbe4cfcbe26a0204d7fdd286677d6cfdc8d64d6a5935bc73b43f4acd68035245
+    encoding_test.go:149: MA4820 n=150000 round=3 arm=0 wire=42000208 encode_ns=2150699440 allocated=293559032 digest=fbe4cfcbe26a0204d7fdd286677d6cfdc8d64d6a5935bc73b43f4acd68035245
+    encoding_test.go:149: MA4820 n=150000 round=3 arm=1 wire=42000208 encode_ns=2248975242 allocated=49422768 digest=fbe4cfcbe26a0204d7fdd286677d6cfdc8d64d6a5935bc73b43f4acd68035245
+    encoding_test.go:149: MA4820 n=150000 round=3 arm=2 wire=42000208 encode_ns=2229232500 allocated=293560608 digest=fbe4cfcbe26a0204d7fdd286677d6cfdc8d64d6a5935bc73b43f4acd68035245
+--- PASS: TestMA4820EncodingSetup (43.79s)
+PASS
+ok  	command-line-arguments	44.871s

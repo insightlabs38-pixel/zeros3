@@ -121,3 +121,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   active restore map; shared fork runner preserves eager map.
   Signed fork/restore, loss and simulated cuts checked in both
   lanes, retire-all, Linux pair and exact inverse.
+- [MA4820 bounded server encoding model](ma4820/README.md):
+  42 MB exact response without a whole encoder buffer;
+  ordinary isolated total allocation ~35 KB versus 168–294 MB.
+  Race allocated less, elapsed mixed. Actual HTTP/TLS follow-up.
