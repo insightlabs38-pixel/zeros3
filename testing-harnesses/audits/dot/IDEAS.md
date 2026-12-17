@@ -834,8 +834,7 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
   real maintenance call with a paused publication and concurrent signed
   multipart writes; confirm exact adopt/full replay, zero extra worker
   after failed publication/close, no extra synchronous ACK delay, and
-  separately price writes under the normal floor. Identified by source
-  audit; don't conflate with the two now-qualified metadata triggers.
+  separately price writes under the normal floor. Reproduced and now carried: [online prune checkpoint report](consolidation-df124/checkpoint-online-prune.md). Preserve the distinct production-floor cost and failure/close controls as follow-ups.
 - **Wide unrelated uploads in DeleteBucket.** The empty-bucket check scans
   every open upload. A derived live-session count would avoid this, but
   must remain exact through replay, all checkpoint versions, replacement

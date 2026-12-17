@@ -1,7 +1,7 @@
-From 8943f3267d252701c005143bae019b84c901a454 Mon Sep 17 00:00:00 2001
+From 2275f0e9f52e06905bdd16dad2274b207dcdd624 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:17:41 -0500
-Subject: [PATCH 1/7] Bound native archive reconstruction and verification
+Subject: [PATCH 1/8] Bound native archive reconstruction and verification
  memory
 
 ---
@@ -1501,10 +1501,10 @@ index 000000000..bae823d9f
 +	}
 +}
 
-From 0777d7209ebccf45a9a49eb35f2ae66829103bd1 Mon Sep 17 00:00:00 2001
+From 8fb1edf0f23601d1c2c9b6ff21212aa40ee866b9 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:20:04 -0500
-Subject: [PATCH 2/7] Bound namespace restore and snapshot metadata work
+Subject: [PATCH 2/8] Bound namespace restore and snapshot metadata work
 
 ---
  zeros3.go                              | 783 ++++++++++++++++++++-----
@@ -3113,10 +3113,10 @@ index 000000000..8753cb36c
 +	}
 +}
 
-From 3b711c2ea1eb22b081f45b48e05044e5ff3b61b5 Mon Sep 17 00:00:00 2001
+From 3fbf5287687cd3072fcf3da88e6d441de71f3f39 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:21:58 -0500
-Subject: [PATCH 3/7] Reduce verified backup and remote maintenance work
+Subject: [PATCH 3/8] Reduce verified backup and remote maintenance work
 
 ---
  zeros3.go                                | 629 +++++++++++++++++------
@@ -4659,10 +4659,10 @@ index 000000000..68979f1b7
 +	}
 +}
 
-From fc3da47323b651f0009273bf0dc2df996d1f60f8 Mon Sep 17 00:00:00 2001
+From 653d3b8a57e9f880f2afc1d4e4110d9ad99cd80d Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:23:52 -0500
-Subject: [PATCH 4/7] Consolidate signed serving and peer replication tuning
+Subject: [PATCH 4/8] Consolidate signed serving and peer replication tuning
 
 ---
  zeros3.go                            | 535 ++++++++++++++++++++-------
@@ -5974,10 +5974,10 @@ index 000000000..1cad8f2f6
 +	}
 +}
 
-From f62cd3a8c233afda0549e7f5424828d981f7653f Mon Sep 17 00:00:00 2001
+From 78baa4aaee212cd53203b3fb8c3d1cd2c778f965 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:40:43 -0500
-Subject: [PATCH 5/7] Drain checkpoint debt that arrives during publication
+Subject: [PATCH 5/8] Drain checkpoint debt that arrives during publication
 
 ---
  zeros3.go                               | 117 +++++++++++++-----------
@@ -6225,10 +6225,10 @@ index 000000000..686fe1102
 +	}
 +}
 
-From 9266e24f37952b99f639cafe53b866967cc90a4e Mon Sep 17 00:00:00 2001
+From 0bed435b9af66cb61dd38964ba4e415badc472ec Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 18:10:59 -0500
-Subject: [PATCH 6/7] Checkpoint durable multipart-only journal debt
+Subject: [PATCH 6/8] Checkpoint durable multipart-only journal debt
 
 ---
  zeros3.go                              | 102 +++++++++++---------
@@ -6519,10 +6519,10 @@ index 000000000..40754462c
 +	}
 +}
 
-From e78abd633f1c8e0b60303ae26dc38ed20ef275be Mon Sep 17 00:00:00 2001
+From 710cf9bed41ac3933411788385cbd1d2a846a7e1 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 18:15:55 -0500
-Subject: [PATCH 7/7] Checkpoint durable bucket-only journal debt
+Subject: [PATCH 7/8] Checkpoint durable bucket-only journal debt
 
 ---
  zeros3.go                                | 104 ++++++++++++-----------
@@ -6758,6 +6758,243 @@ index 000000000..4fee6a907
 +			mustOK(t, s.Close())
 +			s = nil
 +			for _, adopt := range []bool{true, false} {
++				reopened, err := openStore(dir, false, adopt)
++				mustOK(t, err)
++				got := nsDump(t, reopened)
++				mustOK(t, reopened.Close())
++				if got != want {
++					t.Fatalf("adopt=%t replay differs", adopt)
++				}
++			}
++		})
++	}
++}
+
+From 14d3cf56baf9ffe778386bbd16d4bbe4a94edbaa Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 17 Dec 2026 18:22:34 -0500
+Subject: [PATCH 8/8] Rearm journal debt after online prune checkpoint
+
+---
+ zeros3.go                               | 93 ++++++++++++------------
+ zeros3_consolidation_prune_debt_test.go | 94 +++++++++++++++++++++++++
+ 2 files changed, 143 insertions(+), 44 deletions(-)
+ create mode 100644 zeros3_consolidation_prune_debt_test.go
+
+diff --git a/zeros3.go b/zeros3.go
+index da1674333..8131c439a 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104,49 +104,49 @@ import (
+ //    21651    Store: format, namespace, and object CRUD
+ //    22516    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+ //    28963    Version history/restore, history pruning, ListObjectsV2
+-//    29636    SigV4 authentication (header and presigned-URL)
+-//    30911    Request payload checksums and S3-shaped XML error/response types
+-//    31636    HTTP routing and S3 operation handlers
+-//    32503    Conditional operations (PUT/GET/HEAD preconditions)
+-//    34015    CopyObject
+-//    34301    Multipart upload
+-//    36232    Stats and reachability scanning
+-//    40860    Verify
+-//    41739    Store locking and safe offline GC
+-//    42071    Offline compaction (`zeros3 compact`)
+-//    43731    Pack reclamation and repacking (`zeros3 repack`)
+-//    46065    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    46525    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50806    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    51318    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51831    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    53064    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57497    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    60698    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61680    Delta sync client, credentials, and parallel transfer
+-//    66294    Bulk logical-chunk transport (v2)
+-//    67235    Recursive directory sync
+-//    68165    Remote replication (`zeros3 replicate`)
+-//    69535    Peer-assisted corruption repair (`zeros3 repair`)
+-//    70510    Namespace (prefix/bucket) replication
+-//    73414    Copy-on-write namespace fork (`zeros3 fork`)
+-//    73622    Snapshots and restore
+-//    76178    Structural diff and inspect (introspection)
+-//    78834    Portable snapshot bundles (`zeros3 bundle`)
+-//    80656    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    81536    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   101329    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   113775    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   121675    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   122761    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   124175    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   125407    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   126862    Verified decoded-window cache (B9)
+-//   129148    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   130504    Windowed and estimated similarity deltas (extracted dcore)
+-//   132763    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   140925    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   147197    CLI dispatch, HTTP server/startup, and main
++//    29641    SigV4 authentication (header and presigned-URL)
++//    30916    Request payload checksums and S3-shaped XML error/response types
++//    31641    HTTP routing and S3 operation handlers
++//    32508    Conditional operations (PUT/GET/HEAD preconditions)
++//    34020    CopyObject
++//    34306    Multipart upload
++//    36237    Stats and reachability scanning
++//    40865    Verify
++//    41744    Store locking and safe offline GC
++//    42076    Offline compaction (`zeros3 compact`)
++//    43736    Pack reclamation and repacking (`zeros3 repack`)
++//    46070    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    46530    Online maintenance: epochs, pins, live GC and repack (B4)
++//    50811    Optimization scheduling: dirty families, bounded slices (DF27)
++//    51323    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51836    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    53069    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    57502    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    60703    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    61685    Delta sync client, credentials, and parallel transfer
++//    66299    Bulk logical-chunk transport (v2)
++//    67240    Recursive directory sync
++//    68170    Remote replication (`zeros3 replicate`)
++//    69540    Peer-assisted corruption repair (`zeros3 repair`)
++//    70515    Namespace (prefix/bucket) replication
++//    73419    Copy-on-write namespace fork (`zeros3 fork`)
++//    73627    Snapshots and restore
++//    76183    Structural diff and inspect (introspection)
++//    78839    Portable snapshot bundles (`zeros3 bundle`)
++//    80661    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    81541    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   101334    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   113780    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   121680    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   122766    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   124180    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   125412    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   126867    Verified decoded-window cache (B9)
++//   129153    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   130509    Windowed and estimated similarity deltas (extracted dcore)
++//   132768    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   140930    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   147202    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -29420,6 +29420,7 @@ func (s *Store) nsPublishNow(rows int) error {
+ 		return nil
+ 	}
+ 	ns.busy = true
++	covered := ns.pubEnd
+ 	ns.wg.Add(1)
+ 	s.mu.Unlock()
+ 	defer ns.wg.Done()
+@@ -29429,6 +29430,10 @@ func (s *Store) nsPublishNow(rows int) error {
+ 	ns.busy = false
+ 	if err != nil {
+ 		ns.retryAfter = time.Now().Add(30 * time.Second)
++	} else if ns.pubEnd > covered && s.nsDebtDue() {
++		// Online pruning uses this synchronous publisher. Later writers
++		// saw it busy; hand their debt to the normal background worker.
++		s.nsMaybeConsolidate()
+ 	}
+ 	s.mu.Unlock()
+ 	return err
+@@ -119959,7 +119964,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6394445edca2126df0090b53769ab3a2a66d1094af51dedc09bbb69fc13b9bb2"
++const rgProducerSource = "f5dc694b9f52ae5ab68a4189dde4c2299da84c7dcd3ae32bf0355f404ce38bf1"
+ 
+ // END rgProducerSource
+ 
+diff --git a/zeros3_consolidation_prune_debt_test.go b/zeros3_consolidation_prune_debt_test.go
+new file mode 100644
+index 000000000..cd3c9b071
+--- /dev/null
++++ b/zeros3_consolidation_prune_debt_test.go
+@@ -0,0 +1,94 @@
++package main
++
++import (
++	"fmt"
++	"strings"
++	"sync"
++	"sync/atomic"
++	"testing"
++	"time"
++)
++
++func TestConsolidationOnlinePruneLateCheckpointDebt(t *testing.T) {
++	useProductionLayout(t)
++	for _, late := range []bool{false, true} {
++		t.Run(fmt.Sprintf("late=%t", late), func(t *testing.T) {
++			df100LowFloor(t)
++			dir := df100PruneSeed(t)
++			s, err := OpenStore(dir)
++			mustOK(t, err)
++			closed := false
++			defer func() {
++				if !closed {
++					s.Close()
++				}
++			}()
++			// First force the online prune caller's row-triggered build,
++			// not the asynchronous byte trigger in an earlier mutation.
++			df104LowDebtFloor(t, 1<<60)
++			s.ns.wg.Wait()
++			before, _ := df104Published(s)
++			frozen, release, done := make(chan struct{}), make(chan struct{}), make(chan struct{})
++			var once, released sync.Once
++			var syncStarts, builds atomic.Int32
++			unblock := func() { released.Do(func() { close(release) }) }
++			old := testHook
++			testHook = func(point string) {
++				if point == hookPruneBeforeCheckpoint {
++					syncStarts.Add(1)
++				}
++				if point == hookNamespaceCheckpointSynced {
++					builds.Add(1)
++					once.Do(func() { close(frozen); <-release })
++				}
++			}
++			defer func() { unblock(); <-done; s.ns.wg.Wait(); testHook = old }()
++			go func() { defer close(done); s.maintPruneHistory(1) }()
++			select {
++			case <-frozen:
++			case <-time.After(5 * time.Second):
++				t.Fatal("online pruning never reached its synchronous checkpoint")
++			}
++			if syncStarts.Load() != 1 {
++				t.Fatal("not the synchronous prune publisher")
++			}
++			if late {
++				// The publisher is paused before replacing the generation;
++				// these valid writes cannot start another publisher yet.
++				df104LowDebtFloor(t, 8<<10)
++				md := map[string]string{"label": strings.Repeat("q", 1024)}
++				for i := 0; i < 32; i++ {
++					key := fmt.Sprintf("late/%03d", i)
++					id, err := s.CreateMultipartUpload("b", key, "", md)
++					mustOK(t, err)
++					mustOK(t, s.AbortMultipartUpload("b", key, id))
++				}
++			}
++			unblock()
++			<-done
++			s.ns.wg.Wait()
++			wantBuilds := int32(1)
++			if late {
++				wantBuilds = 2
++			}
++			off, size := df104Published(s)
++			suffix := s.journal.end.Load() - off
++			t.Logf("synchronous prune: late=%t builds=%d covered=%d suffix=%d", late, builds.Load(), off, suffix)
++			if off <= before || suffix >= max(nsDebtFloor, size) || builds.Load() != wantBuilds {
++				t.Fatalf("expected %d publications and bounded suffix; got %d publications, %d bytes", wantBuilds, builds.Load(), suffix)
++			}
++			want := nsDump(t, s)
++			mustOK(t, s.Close())
++			closed = true
++			for _, adopt := range []bool{false, true} {
 +				reopened, err := openStore(dir, false, adopt)
 +				mustOK(t, err)
 +				got := nsDump(t, reopened)
