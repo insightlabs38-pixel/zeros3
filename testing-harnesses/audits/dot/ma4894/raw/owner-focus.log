@@ -1,0 +1,39 @@
+=== RUN   TestDF121RestoreDifferential
+=== RUN   TestDF121RestoreDifferential/paged=false
+=== RUN   TestDF121RestoreDifferential/paged=true
+--- PASS: TestDF121RestoreDifferential (0.58s)
+    --- PASS: TestDF121RestoreDifferential/paged=false (0.29s)
+    --- PASS: TestDF121RestoreDifferential/paged=true (0.29s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.04s)
+=== RUN   TestDF86ReplicationWindowFailureFallsBack
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/describe
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/negotiate
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/stream
+=== RUN   TestDF86ReplicationWindowFailureFallsBack/commit
+--- PASS: TestDF86ReplicationWindowFailureFallsBack (0.48s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/describe (0.17s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/negotiate (0.27s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/stream (0.02s)
+    --- PASS: TestDF86ReplicationWindowFailureFallsBack/commit (0.01s)
+=== RUN   TestMA4894NativeDescribeFraming
+--- PASS: TestMA4894NativeDescribeFraming (1.14s)
+=== RUN   TestMA4894WriterBounds
+--- PASS: TestMA4894WriterBounds (0.01s)
+=== RUN   TestMA4894SmallBodyGrouping
+--- PASS: TestMA4894SmallBodyGrouping (0.01s)
+=== RUN   TestMA4894SignedSmallFanout
+--- PASS: TestMA4894SignedSmallFanout (0.04s)
+=== RUN   TestReplicateNamespace_WholeBucketAllChunksMissing
+--- PASS: TestReplicateNamespace_WholeBucketAllChunksMissing (0.01s)
+=== RUN   TestReplicateNamespace_DestinationPrepopulatedCASReuse
+--- PASS: TestReplicateNamespace_DestinationPrepopulatedCASReuse (0.04s)
+=== RUN   TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk
+=== RUN   TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/source_lacks_bulk
+=== RUN   TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/destination_lacks_bulk
+=== RUN   TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/neither
+--- PASS: TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk (0.14s)
+    --- PASS: TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/source_lacks_bulk (0.04s)
+    --- PASS: TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/destination_lacks_bulk (0.05s)
+    --- PASS: TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/neither (0.04s)
+PASS
