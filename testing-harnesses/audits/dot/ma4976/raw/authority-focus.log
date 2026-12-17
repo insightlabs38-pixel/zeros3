@@ -1,0 +1,6 @@
+=== RUN   TestDF118CleanRule
+--- PASS: TestDF118CleanRule (0.00s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:17 Objects:5 Bundles:4 PackBytes:35675564 ObjectBytes:35677352 VerifyBytes:35677352 StubBytes:217088 PendingPacks:0 PendingBytes:0 HeldPacks:0 HeldBytes:0 heldDue:{wall:0 ext:0 loc:<nil>} Remote:{Gets:22 GetBytes:36835291 Puts:5 PutBytes:35677352 Heads:5 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.2716050656857845 LinkMBps:616.6540490942089 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0 Hedges:0 HedgeWins:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.39s)
+PASS

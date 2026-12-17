@@ -1,5 +1,5 @@
 #!/bin/bash
-# Validate only two standalone DF123/124 candidates. Does not run tests.
+# Validate named standalone DF123/124 candidates. Does not run tests.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ $# == 1 ]]
@@ -23,6 +23,22 @@ case "$stage" in
     normal=7
     race=7
     retire=3
+    extra=
+    normalbin=owner-focus.test
+    ;;
+  ma4976)
+    label=offload-unused-cohort-observer
+    normal=5
+    race=5
+    retire=2
+    extra=
+    normalbin=owner-focus.test
+    ;;
+  ma4982)
+    label=placement-destination-paths
+    normal=5
+    race=5
+    retire=2
     extra=
     normalbin=owner-focus.test
     ;;

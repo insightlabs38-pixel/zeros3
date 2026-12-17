@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -121,32 +121,32 @@
+ //    51052    Physical tiers: status and pack movement (`zeros3 tier`)
+ //    51565    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    52798    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57231    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    60248    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61217    Delta sync client, credentials, and parallel transfer
+-//    65624    Bulk logical-chunk transport (v2)
+-//    66565    Recursive directory sync
+-//    67495    Remote replication (`zeros3 replicate`)
+-//    68865    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69840    Namespace (prefix/bucket) replication
+-//    72655    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72863    Snapshots and restore
+-//    75139    Structural diff and inspect (introspection)
+-//    77790    Portable snapshot bundles (`zeros3 bundle`)
+-//    79612    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80492    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100061    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112452    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120352    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121438    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122794    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124026    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125478    Verified decoded-window cache (B9)
+-//   127764    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129120    Windowed and estimated similarity deltas (extracted dcore)
+-//   131379    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139506    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145778    CLI dispatch, HTTP server/startup, and main
++//    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    61211    Delta sync client, credentials, and parallel transfer
++//    65618    Bulk logical-chunk transport (v2)
++//    66559    Recursive directory sync
++//    67489    Remote replication (`zeros3 replicate`)
++//    68859    Peer-assisted corruption repair (`zeros3 repair`)
++//    69834    Namespace (prefix/bucket) replication
++//    72649    Copy-on-write namespace fork (`zeros3 fork`)
++//    72857    Snapshots and restore
++//    75133    Structural diff and inspect (introspection)
++//    77784    Portable snapshot bundles (`zeros3 bundle`)
++//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125472    Verified decoded-window cache (B9)
++//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129114    Windowed and estimated similarity deltas (extracted dcore)
++//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145772    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -56183,14 +56183,8 @@
+ 	// owning keys is its prune cohort, and only packs of one cohort share a
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+-	// Arrival grouping does not use prune cohorts. Keep the observer so
+-	// the reachability walk, metadata checks and authority folding are unchanged.
+-	skipCohorts := opt.ignoreCohorts || opt.online && remoteBundleHold > 0
+ 	owners := map[int32]map[string]struct{}{}
+ 	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+-		if skipCohorts {
+-			return
+-		}
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+ 		for _, c := range chunks {
+ 			sum, err := decodeHexSHA256(c.SHA256)
+@@ -56239,7 +56233,7 @@
+ 		if err != nil {
+ 			return rep, err
+ 		}
+-		cands = append(cands, offloadMember{info: p, mod: fi.ModTime(), cohort: remoteCohort(owners[int32(i)], skipCohorts)})
++		cands = append(cands, offloadMember{info: p, mod: fi.ModTime(), cohort: remoteCohort(owners[int32(i)], opt.ignoreCohorts)})
+ 	}
+ 	if opt.online && remoteBundleHold > 0 {
+ 		// Small packs arrive about one per pass, each from different keys, so
+@@ -118636,7 +118630,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d1ab9e17936975dd4965aa0e45e117af367791bf3e71a26c0acfd8e5e917e442"
++const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
+ 
+ // END rgProducerSource
+ 
