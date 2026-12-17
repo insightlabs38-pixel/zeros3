@@ -106,8 +106,10 @@ func full(r io.Reader, declared ...int64) (show, error) {
 
 // This only accepts the local server's canonical top-level shape. No caller
 // consumes an entry until the complete typed response has been accepted.
-func keys(r io.Reader) (inventory, error) {
-	bound := &io.LimitedReader{R: r, N: inventoryWireLimit + 1}
+func keys(r io.Reader) (inventory, error) { return keysLimit(r, inventoryWireLimit) }
+
+func keysLimit(r io.Reader, limit int64) (inventory, error) {
+	bound := &io.LimitedReader{R: r, N: limit + 1}
 	d := json.NewDecoder(bound)
 	tok, e := d.Token()
 	if e != nil || tok != json.Delim('{') {
@@ -245,8 +247,18 @@ func TestMA4812CanonicalInventory(t *testing.T) {
 				t.Fatal("incorrect oracle")
 			}
 		}
+		if _, e = keysLimit(bytes.NewReader(raw), int64(len(raw))); e != nil {
+			t.Fatalf("exact byte limit: %v", e)
+		}
+		if _, e = keysLimit(bytes.NewReader(raw), int64(len(raw)-1)); e == nil {
+			t.Fatal("accepted over-limit canonical response")
+		}
 		if n != 0 {
-			bad := bytes.Replace(raw, []byte("\"size\":19"), []byte("\"size\":\"bad\""), 1)
+			j := bytes.LastIndex(raw, []byte("\"size\":19"))
+			if j < 0 {
+				t.Fatal("missing typed row")
+			}
+			bad := append(bytes.Clone(raw[:j]), bytes.Replace(raw[j:], []byte("\"size\":19"), []byte("\"size\":\"bad\""), 1)...)
 			if _, e = keys(bytes.NewReader(bad)); e == nil {
 				t.Fatal("discarded field did not type-check")
 			}
@@ -274,8 +286,8 @@ func TestMA4812InventoryFootprint(t *testing.T) {
 		}
 		var expect [32]byte
 		for trial := range 4 {
-			for k := range 4 {
-				arm := (trial + k) % 4
+			for k := range 5 {
+				arm := (trial + k) % 5
 				f, e := os.Open(p)
 				if e != nil {
 					t.Fatal(e)
@@ -286,8 +298,18 @@ func TestMA4812InventoryFootprint(t *testing.T) {
 				runtime.ReadMemStats(&a)
 				start := time.Now()
 				var get func(int) string
-				if arm == 1 {
-					inv, e := keys(f)
+				if arm == 1 || arm == 4 {
+					var input io.Reader = f
+					if arm == 4 {
+						// Lower-risk architecture: retain the existing response
+						// read and use the same bytes for any stock fallback.
+						material, err := readPeerBody(&http.Response{Body: io.NopCloser(f), ContentLength: size.Size()}, inventoryWireLimit)
+						if err != nil {
+							t.Fatal(err)
+						}
+						input = bytes.NewReader(material)
+					}
+					inv, e := keys(input)
 					if e != nil || inv.summary != want || len(inv.Keys) != n {
 						t.Fatalf("keys parity %v", e)
 					}
