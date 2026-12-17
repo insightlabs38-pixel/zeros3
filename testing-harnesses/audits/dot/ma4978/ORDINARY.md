@@ -1,0 +1,5 @@
+# Ordinary lane: nominally dead-only work can still need a carry
+
+On the unchanged owner, a genuine acknowledged reuse at the reconciled-epoch hook revived one record of the previously all-dead selected source. In the GC-only pass, a 256-byte explicit staging cap deferred the one late record and retired no source; the old pack still existed. The roomy control carried the one late record and retired the source. In both cases all 31 current bodies matched before/after reopen and deep verification was clean. No disk exhaustion or external fault was used.
+
+This is the distinction from the quiet MA4968 control. An automatic fallback must not assume a dead-at-mark source remains dead. Preserving unaffected dead packs when another pack revives a digest remains a separate issue: any scoped retirement must respect shared duplicates, authoritatively verified copy availability and the last reader/pin gates. Do not infer a safe pack scope from the tier alone. The ordinary receipt is exact; race is still pending.
