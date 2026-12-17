@@ -1,0 +1,35 @@
+=== RUN   TestMA4928J2ConcurrentSignedWaiters
+    probe_test.go:153: MA4928 n=1 r=0 arm=0 alloc=223432 cpu_ns=2350000 ns=1814541 channels=16 units=8
+    probe_test.go:153: MA4928 n=1 r=0 arm=1 alloc=226712 cpu_ns=1177000 ns=614007 channels=16 units=7
+    probe_test.go:153: MA4928 n=1 r=0 arm=2 alloc=210224 cpu_ns=1238000 ns=712135 channels=6 units=7
+    probe_test.go:153: MA4928 n=1 r=0 arm=3 alloc=206208 cpu_ns=3274000 ns=2703618 channels=16 units=5
+    probe_test.go:153: MA4928 n=1 r=1 arm=1 alloc=221536 cpu_ns=1132000 ns=716627 channels=16 units=4
+    probe_test.go:153: MA4928 n=1 r=1 arm=2 alloc=215560 cpu_ns=1300000 ns=682371 channels=6 units=7
+    probe_test.go:153: MA4928 n=1 r=1 arm=3 alloc=199120 cpu_ns=864000 ns=783103 channels=16 units=3
+    probe_test.go:153: MA4928 n=1 r=1 arm=0 alloc=222488 cpu_ns=1623000 ns=941907 channels=16 units=5
+    probe_test.go:153: MA4928 n=1 r=2 arm=2 alloc=222400 cpu_ns=1307000 ns=724775 channels=10 units=4
+    probe_test.go:153: MA4928 n=1 r=2 arm=3 alloc=207488 cpu_ns=1173000 ns=649000 channels=16 units=6
+    probe_test.go:153: MA4928 n=1 r=2 arm=0 alloc=201888 cpu_ns=1216000 ns=671414 channels=16 units=5
+    probe_test.go:153: MA4928 n=1 r=2 arm=1 alloc=198944 cpu_ns=444000 ns=468853 channels=16 units=4
+    probe_test.go:153: MA4928 n=1 r=3 arm=3 alloc=208704 cpu_ns=450000 ns=528793 channels=16 units=4
+    probe_test.go:153: MA4928 n=1 r=3 arm=0 alloc=210536 cpu_ns=886000 ns=503270 channels=16 units=3
+    probe_test.go:153: MA4928 n=1 r=3 arm=1 alloc=204608 cpu_ns=875000 ns=508948 channels=16 units=4
+    probe_test.go:153: MA4928 n=1 r=3 arm=2 alloc=192784 cpu_ns=921000 ns=481577 channels=12 units=4
+    probe_test.go:153: MA4928 n=96 r=0 arm=0 alloc=1759368 cpu_ns=5241000 ns=3219303 channels=396 units=4
+    probe_test.go:153: MA4928 n=96 r=0 arm=1 alloc=1813072 cpu_ns=7478000 ns=4653679 channels=16 units=2
+    probe_test.go:153: MA4928 n=96 r=0 arm=2 alloc=1715960 cpu_ns=5670000 ns=3465464 channels=10 units=6
+    probe_test.go:153: MA4928 n=96 r=0 arm=3 alloc=1999224 cpu_ns=4736000 ns=2883014 channels=396 units=3
+    probe_test.go:153: MA4928 n=96 r=1 arm=1 alloc=2039288 cpu_ns=5008000 ns=3348924 channels=16 units=3
+    probe_test.go:153: MA4928 n=96 r=1 arm=2 alloc=1987840 cpu_ns=3321000 ns=2294229 channels=14 units=2
+    probe_test.go:153: MA4928 n=96 r=1 arm=3 alloc=1878384 cpu_ns=4076000 ns=2741290 channels=396 units=4
+    probe_test.go:153: MA4928 n=96 r=1 arm=0 alloc=1894200 cpu_ns=8194000 ns=4908283 channels=396 units=5
+    probe_test.go:153: MA4928 n=96 r=2 arm=2 alloc=1893576 cpu_ns=4957000 ns=3683934 channels=10 units=6
+    probe_test.go:153: MA4928 n=96 r=2 arm=3 alloc=1740432 cpu_ns=3550000 ns=2578685 channels=396 units=5
+    probe_test.go:153: MA4928 n=96 r=2 arm=0 alloc=1857408 cpu_ns=3750000 ns=2554889 channels=396 units=2
+    probe_test.go:153: MA4928 n=96 r=2 arm=1 alloc=1806016 cpu_ns=4780000 ns=3524117 channels=16 units=2
+    probe_test.go:153: MA4928 n=96 r=3 arm=3 alloc=1831536 cpu_ns=4018000 ns=2894112 channels=396 units=4
+    probe_test.go:153: MA4928 n=96 r=3 arm=0 alloc=1858960 cpu_ns=4012000 ns=2980567 channels=396 units=3
+    probe_test.go:153: MA4928 n=96 r=3 arm=1 alloc=1951928 cpu_ns=3951000 ns=2860194 channels=16 units=3
+    probe_test.go:153: MA4928 n=96 r=3 arm=2 alloc=1708464 cpu_ns=3949000 ns=2692441 channels=10 units=4
+--- PASS: TestMA4928J2ConcurrentSignedWaiters (0.44s)
+PASS
