@@ -1,0 +1,69 @@
+=== RUN   TestMA4942PageValidationWithoutCallbackWork
+=== RUN   TestMA4942PageValidationWithoutCallbackWork/1
+    probe_test.go:77: MA4942 count=1 r=0 arm=0 alloc=0 cpu_ns=1123000 ns=1116195 iters=512
+    probe_test.go:77: MA4942 count=1 r=0 arm=1 alloc=0 cpu_ns=902000 ns=896022 iters=512
+    probe_test.go:77: MA4942 count=1 r=0 arm=2 alloc=0 cpu_ns=757000 ns=747778 iters=512
+    probe_test.go:77: MA4942 count=1 r=0 arm=3 alloc=0 cpu_ns=814000 ns=807179 iters=512
+    probe_test.go:77: MA4942 count=1 r=1 arm=1 alloc=0 cpu_ns=925000 ns=916884 iters=512
+    probe_test.go:77: MA4942 count=1 r=1 arm=2 alloc=0 cpu_ns=996000 ns=987691 iters=512
+    probe_test.go:77: MA4942 count=1 r=1 arm=3 alloc=0 cpu_ns=726000 ns=720067 iters=512
+    probe_test.go:77: MA4942 count=1 r=1 arm=0 alloc=0 cpu_ns=1202000 ns=1195625 iters=512
+    probe_test.go:77: MA4942 count=1 r=2 arm=2 alloc=0 cpu_ns=1462000 ns=1451521 iters=512
+    probe_test.go:77: MA4942 count=1 r=2 arm=3 alloc=0 cpu_ns=1478000 ns=1334044 iters=512
+    probe_test.go:77: MA4942 count=1 r=2 arm=0 alloc=0 cpu_ns=826000 ns=816452 iters=512
+    probe_test.go:77: MA4942 count=1 r=2 arm=1 alloc=0 cpu_ns=1260000 ns=1168393 iters=512
+    probe_test.go:77: MA4942 count=1 r=3 arm=3 alloc=0 cpu_ns=984000 ns=974271 iters=512
+    probe_test.go:77: MA4942 count=1 r=3 arm=0 alloc=0 cpu_ns=809000 ns=800688 iters=512
+    probe_test.go:77: MA4942 count=1 r=3 arm=1 alloc=0 cpu_ns=888000 ns=879407 iters=512
+    probe_test.go:77: MA4942 count=1 r=3 arm=2 alloc=0 cpu_ns=911000 ns=902282 iters=512
+    probe_test.go:77: MA4942 count=1 r=4 arm=0 alloc=0 cpu_ns=1122000 ns=1014941 iters=512
+    probe_test.go:77: MA4942 count=1 r=4 arm=1 alloc=0 cpu_ns=1143000 ns=1134382 iters=512
+    probe_test.go:77: MA4942 count=1 r=4 arm=2 alloc=0 cpu_ns=824000 ns=814900 iters=512
+    probe_test.go:77: MA4942 count=1 r=4 arm=3 alloc=0 cpu_ns=907000 ns=897855 iters=512
+=== RUN   TestMA4942PageValidationWithoutCallbackWork/24
+    probe_test.go:77: MA4942 count=24 r=0 arm=0 alloc=0 cpu_ns=14723000 ns=14669682 iters=512
+    probe_test.go:77: MA4942 count=24 r=0 arm=1 alloc=0 cpu_ns=37934000 ns=40904285 iters=512
+    probe_test.go:77: MA4942 count=24 r=0 arm=2 alloc=0 cpu_ns=31543000 ns=30686707 iters=512
+    probe_test.go:77: MA4942 count=24 r=0 arm=3 alloc=0 cpu_ns=21879000 ns=18953497 iters=512
+    probe_test.go:77: MA4942 count=24 r=1 arm=1 alloc=0 cpu_ns=69808000 ns=63322355 iters=512
+    probe_test.go:77: MA4942 count=24 r=1 arm=2 alloc=0 cpu_ns=113103000 ns=97110946 iters=512
+    probe_test.go:77: MA4942 count=24 r=1 arm=3 alloc=0 cpu_ns=23789000 ns=21706393 iters=512
+    probe_test.go:77: MA4942 count=24 r=1 arm=0 alloc=0 cpu_ns=13396000 ns=13326905 iters=512
+    probe_test.go:77: MA4942 count=24 r=2 arm=2 alloc=0 cpu_ns=13298000 ns=12073433 iters=512
+    probe_test.go:77: MA4942 count=24 r=2 arm=3 alloc=0 cpu_ns=12153000 ns=14658055 iters=512
+    probe_test.go:77: MA4942 count=24 r=2 arm=0 alloc=0 cpu_ns=13423000 ns=13292704 iters=512
+    probe_test.go:77: MA4942 count=24 r=2 arm=1 alloc=0 cpu_ns=18763000 ns=18632408 iters=512
+    probe_test.go:77: MA4942 count=24 r=3 arm=3 alloc=0 cpu_ns=12909000 ns=12694821 iters=512
+    probe_test.go:77: MA4942 count=24 r=3 arm=0 alloc=0 cpu_ns=13291000 ns=13223439 iters=512
+    probe_test.go:77: MA4942 count=24 r=3 arm=1 alloc=0 cpu_ns=13230000 ns=12966812 iters=512
+    probe_test.go:77: MA4942 count=24 r=3 arm=2 alloc=0 cpu_ns=12448000 ns=12272955 iters=512
+    probe_test.go:77: MA4942 count=24 r=4 arm=0 alloc=0 cpu_ns=15222000 ns=15146141 iters=512
+    probe_test.go:77: MA4942 count=24 r=4 arm=1 alloc=0 cpu_ns=13528000 ns=13406255 iters=512
+    probe_test.go:77: MA4942 count=24 r=4 arm=2 alloc=0 cpu_ns=13516000 ns=13439534 iters=512
+    probe_test.go:77: MA4942 count=24 r=4 arm=3 alloc=0 cpu_ns=11839000 ns=11745167 iters=512
+=== RUN   TestMA4942PageValidationWithoutCallbackWork/2048
+    probe_test.go:77: MA4942 count=2048 r=0 arm=0 alloc=0 cpu_ns=78040000 ns=77601309 iters=32
+    probe_test.go:77: MA4942 count=2048 r=0 arm=1 alloc=0 cpu_ns=70501000 ns=70584562 iters=32
+    probe_test.go:77: MA4942 count=2048 r=0 arm=2 alloc=0 cpu_ns=70793000 ns=70379879 iters=32
+    probe_test.go:77: MA4942 count=2048 r=0 arm=3 alloc=0 cpu_ns=70467000 ns=69912202 iters=32
+    probe_test.go:77: MA4942 count=2048 r=1 arm=1 alloc=0 cpu_ns=69532000 ns=69067759 iters=32
+    probe_test.go:77: MA4942 count=2048 r=1 arm=2 alloc=0 cpu_ns=66087000 ns=65687416 iters=32
+    probe_test.go:77: MA4942 count=2048 r=1 arm=3 alloc=0 cpu_ns=68667000 ns=68456425 iters=32
+    probe_test.go:77: MA4942 count=2048 r=1 arm=0 alloc=0 cpu_ns=71020000 ns=70814350 iters=32
+    probe_test.go:77: MA4942 count=2048 r=2 arm=2 alloc=0 cpu_ns=61974000 ns=61610968 iters=32
+    probe_test.go:77: MA4942 count=2048 r=2 arm=3 alloc=0 cpu_ns=73086000 ns=72708678 iters=32
+    probe_test.go:77: MA4942 count=2048 r=2 arm=0 alloc=0 cpu_ns=80094000 ns=79457645 iters=32
+    probe_test.go:77: MA4942 count=2048 r=2 arm=1 alloc=0 cpu_ns=62215000 ns=61963235 iters=32
+    probe_test.go:77: MA4942 count=2048 r=3 arm=3 alloc=0 cpu_ns=68406000 ns=67847125 iters=32
+    probe_test.go:77: MA4942 count=2048 r=3 arm=0 alloc=0 cpu_ns=71398000 ns=70876673 iters=32
+    probe_test.go:77: MA4942 count=2048 r=3 arm=1 alloc=0 cpu_ns=64525000 ns=64344469 iters=32
+    probe_test.go:77: MA4942 count=2048 r=3 arm=2 alloc=0 cpu_ns=69475000 ns=69395193 iters=32
+    probe_test.go:77: MA4942 count=2048 r=4 arm=0 alloc=0 cpu_ns=71580000 ns=71528036 iters=32
+    probe_test.go:77: MA4942 count=2048 r=4 arm=1 alloc=0 cpu_ns=74770000 ns=74711056 iters=32
+    probe_test.go:77: MA4942 count=2048 r=4 arm=2 alloc=0 cpu_ns=71447000 ns=70982057 iters=32
+    probe_test.go:77: MA4942 count=2048 r=4 arm=3 alloc=0 cpu_ns=82305000 ns=82138421 iters=32
+--- PASS: TestMA4942PageValidationWithoutCallbackWork (2.45s)
+    --- PASS: TestMA4942PageValidationWithoutCallbackWork/1 (0.03s)
+    --- PASS: TestMA4942PageValidationWithoutCallbackWork/24 (0.66s)
+    --- PASS: TestMA4942PageValidationWithoutCallbackWork/2048 (1.75s)
+PASS
