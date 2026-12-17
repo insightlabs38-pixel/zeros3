@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T11:49:48+00:00; expires 2026-12-17T12:34:48+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T12:14:47+00:00; expires 2026-12-17T12:59:47+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,8 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 12:14 continuation: [disk and remote portfolio](DF123124-DISK-AND-REMOTE-PORTFOLIO.md). [MA4952](ma4952/RESULTS.md) has exact normal/race on persisted authenticated stubs; reordered age sampling stays experimental. [MA4960](ma4960/RESULTS.md) reproduced shared-budget over-selection under injected headroom, and [LR1218](lr1218/RESULTS.md) held automatic device-only accounting. MA4962 passed seven normal groups (593 observations preserved in each of three configurations), race and builds pending. Serial queue also holds MA4964, legacy-preserving MA4956 target retry, and the pristine MA4966/MA4968 dual holdout. Recent archives verified byte-exact before reclaim. No changes beyond audit/dot.
 
 - 12:03 continuation: [MA4950](ma4950/RESULTS.md) exact normal/race file-inventory geometry and [LR1214](lr1214/RESULTS.md) supported fewer timestamp probes; actual offload/reopen [MA4952](ma4952/PLAN.md) is active with the documented bundle-fixture correction. [MA4954](ma4954/RESULTS.md) holds linked members, selects map presizing only; MA4956 retains five already-passed normal groups while qualifying its corrected target. [MA4958](ma4958/RESULTS.md) preserves every enabled space check with cached path strings. [LR1216](lr1216/RESULTS.md) models same-device headroom, and MA4960 is queued for exact extracted Go. No default changes. Old closed test binaries were losslessly archived (verifying original and decoded checksums); no active tests were deleted.
 
