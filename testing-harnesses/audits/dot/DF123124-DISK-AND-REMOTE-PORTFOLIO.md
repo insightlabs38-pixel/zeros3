@@ -16,4 +16,11 @@ Owner f6020da0439d4ae0cfb017bd66b943afba88cefd read-only. All publication is aud
 
 This is independent of [the stats/replication/transport portfolio](DF123124-RECENT-AUDIT-PORTFOLIO.md). [MA4948](ma4948/RESULTS.md) holds the deeper history parser rather than replacing the already qualified MA4934.
 
-[MA4980](ma4980/RESULTS.md) recovered an interrupted output copy and passed exact ordinary/race dry-run plans; both variants held for marginal whole-plan impact. [LR1230](lr1230/RESULTS.md) examines whole-provider-object release versus an individual pack cap. The [stock native lifecycle probe](ma4988/PLAN.md) is pending, as are the [due-directory scan](ma4990/PLAN.md) and [exact second-read sidecar memo](ma4992/PLAN.md).
+[MA4980](ma4980/RESULTS.md) recovered an interrupted output copy and passed exact ordinary/race dry-run plans; both variants held for marginal whole-plan impact. [LR1230](lr1230/RESULTS.md) examines whole-provider-object release versus an individual pack cap. The [stock budget-split lifecycle probe](ma4988/PLAN.md) is pending after build-capacity recovery.
+
+| Additional evidence | Decision |
+|---|---|
+| [MA4996](ma4996/README.md) | Qualified compact quiet-merge ordinals, exact choice and stat order, 13 crash cuts, both Linux builds and inverse. Separate [MA5004](ma5004/PLAN.md) and [MA5006](ma5006/PLAN.md) test clipped optional groups, not a policy patch. |
+| [MA4990](ma4990/RESULTS.md), [LR1232](lr1232/RESULTS.md) | Bounded names-only existence scan cut allocation and time on real ext4 layouts. [MA5000](ma5000/PLAN.md) signed qualification pending; negative cache held. |
+| [MA4992](ma4992/RESULTS.md) | Exact second read memo, allocation savings modest and elapsed slower. Held. |
+| [MA4994](ma4994/RESULTS.md), [MA5002 ordinary](ma5002/ORDINARY.md) | Exact duplicate-root coalescing greatly reduced isolated union allocation. Five unchanged plus one changed genuine signed roots gave two distinct runs; old root restored all 72 bodies. Ordinary only so far. [LR1238](lr1238/RESULTS.md) holds speculative broad decoder reuse. |
