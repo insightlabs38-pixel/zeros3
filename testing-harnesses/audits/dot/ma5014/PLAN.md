@@ -17,3 +17,10 @@ is relaxed. Do not claim re-encoding CPU improvement from removing
 staging I/O. Use exact stock archived CLI as control and signed whole
 no-op/roomy arms. Later qualify with race, real process-crash cuts, held
 reservation and non-identical or corruption controls.
+
+The reused proof still reads and re-encodes the records to compare stored
+bytes, and its scratch decode allocations may cost more than staging on
+fast storage. An exactly reduced writer counter is an I/O result, not a
+CPU improvement. Follow with paired whole-pass CPU, allocation, filesystem
+write accounting and a cold/warm control. No idle-memo or pressure policy
+change is part of this candidate.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preserve two explicitly pinned scratch trees of an already closed audit."""
+"""Preserve explicitly pinned scratch trees of already closed audits."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -52,18 +52,32 @@ def verify(path, members):
         assert proc.wait()==0
 
 def main():
-    global root,archive,receipt
+    global parent,root,archive,receipt
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--verify",action="store_true")
-    p.add_argument("--tree",choices=("build","small"),default="build")
+    p.add_argument("--tree",choices=("build","small","vendor"),default="build")
     opt=p.parse_args()
     if opt.tree=="small":
         root=parent/"small"
         archive=parent/"small.tar.zst"
         receipt=parent/"small.archive.json"
-    assert Path("ma4474/run.exit").read_text().strip()=="0"
-    assert Path("ma4474/raw/race.log.race.sha256").is_file()
-    assert parent.is_dir() and not parent.is_symlink() and parent.stat().st_uid==os.getuid()
+    if opt.tree=="vendor":
+        work=Path.cwd()
+        assert Path("ma4502/run.exit").read_text().strip()=="0"
+        wheels=Path("/tmp/zs-vx-wheels")
+        assert wheels.is_dir() and not wheels.is_symlink()
+        subprocess.run(["sha256sum","-c",str(work/"lr1080/raw/wheels.sha256"),
+                        str(work/"lr1080/raw/numpy.sha256")],cwd=wheels,check=True,
+                       stdout=subprocess.DEVNULL)
+        parent=Path("/tmp")
+        root=parent/"zs-vx-vendor"
+        archive=parent/"zs-audit-vortex-vendor-closed.tar.zst"
+        receipt=parent/"zs-audit-vortex-vendor-closed.archive.json"
+        assert parent.is_dir() and not parent.is_symlink()
+    else:
+        assert Path("ma4474/run.exit").read_text().strip()=="0"
+        assert Path("ma4474/raw/race.log.race.sha256").is_file()
+        assert parent.is_dir() and not parent.is_symlink() and parent.stat().st_uid==os.getuid()
     if archive.exists() or receipt.exists():
         assert archive.is_file() and not archive.is_symlink()
         assert receipt.is_file() and not receipt.is_symlink()
@@ -75,7 +89,7 @@ def main():
         assert not opt.verify
         members=inventory(root)
         sizes=sum(item[2] for item in members.values() if item[0]=="f")
-        assert 32<<20 <= sizes <= 160<<20
+        assert 32<<20 <= sizes <= (360 if opt.tree=="vendor" else 160)<<20
         assert shutil.disk_usage(parent).free>=180<<20
         with tempfile.TemporaryDirectory(dir=parent,prefix=".packed-go-scratch.") as tmp:
             candidate=Path(tmp)/"archive.zst"

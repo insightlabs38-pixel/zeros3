@@ -28,6 +28,14 @@ native_build_room() {
             if (( scratch >= 480 )); then break; fi
         done
     fi
+    if (( scratch >= 190 && scratch < 430 )) &&
+       [[ -d /tmp/zs-vx-vendor && -d /tmp/zs-vx-wheels &&
+          -f run-tools/pack-closed-go-scratch.py ]]; then
+        if ! python3 run-tools/pack-closed-go-scratch.py --tree vendor; then
+            printf 'Inactive vendor archive kept originals after failed verification\n' >&2
+        fi
+        scratch="$(df -m /tmp | awk 'NR==2 {print $4}')"
+    fi
     if (( avail >= target || avail < 60 || scratch < 120 )); then return 0; fi
 
     if (( avail >= 75 && avail < 300 )) && [[ -f run-tools/pack-closed-panel-binaries.py &&

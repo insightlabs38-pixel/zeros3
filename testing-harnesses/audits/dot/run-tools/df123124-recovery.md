@@ -223,3 +223,16 @@ rebuildable cache after completion before recording a diagnostic on ext4.
 It exposed a real mapping-output link failure rather than falsely marking
 that lane complete. New attempts can strip normal executable debug symbols;
 accepted phases, fixtures, and production disk guards remain unchanged.
+
+## 14:04 scratch recovery: closed generated vendor tree
+
+The inactive Vortex/Parquet Python vendor installation was archived
+losslessly under serial native locks. Every retained source wheel
+(including NumPy) independently matched the previous recorded hash.
+The archive's decompressed inventory verifies path, file type, mode, byte
+length and SHA of every member. Older actual fixture files and wheels
+were not removed. To use the installation again, reconstruct with the
+pinned-wheel restore tool, or verify the exact vendor archive first and
+then restore into an absent scratch destination; never overwrite a newer
+installation. No accepted Go phase or remotely stored user bundle was
+removed. This changes native runner headroom, not ZeroS3 storage capacity.
