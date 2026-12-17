@@ -95,3 +95,6 @@ producer stamps; compose any chosen changes in a fresh stamp.
   response need not extend best-effort cleanup, but cancel
   before dispatch can retain one of four session slots.
   Exact normal/race partial evidence, no default.
+- [MA4806 restore record reuse](ma4806/README.md): independent
+  experimental ring comparison; signed normal/race outcomes exact.
+  Isolated 20,000-record setup 14.72→4.48 MB, no whole-run claim.

@@ -1,0 +1,17 @@
+=== RUN   TestMA4806RestoreSlabExact
+--- PASS: TestMA4806RestoreSlabExact (2.32s)
+=== RUN   TestMA4806RestoreSlabPrice
+    zeros3_ma4806_test.go:53: MA4806 isolated trial=0 arm=0 bytes=14720000 mallocs=60000
+    zeros3_ma4806_test.go:53: MA4806 isolated trial=0 arm=1 bytes=4480000 mallocs=40000
+    zeros3_ma4806_test.go:53: MA4806 isolated trial=0 arm=2 bytes=14720000 mallocs=60000
+    zeros3_ma4806_test.go:53: MA4806 isolated trial=1 arm=1 bytes=4480000 mallocs=40000
+    zeros3_ma4806_test.go:53: MA4806 isolated trial=1 arm=2 bytes=14720000 mallocs=60000
+    zeros3_ma4806_test.go:53: MA4806 isolated trial=1 arm=0 bytes=14720000 mallocs=60000
+    zeros3_ma4806_test.go:53: MA4806 isolated trial=2 arm=2 bytes=14720000 mallocs=60000
+    zeros3_ma4806_test.go:53: MA4806 isolated trial=2 arm=0 bytes=14720000 mallocs=60000
+    zeros3_ma4806_test.go:53: MA4806 isolated trial=2 arm=1 bytes=4480000 mallocs=40000
+    zeros3_ma4806_test.go:53: MA4806 isolated trial=3 arm=0 bytes=14720000 mallocs=60000
+    zeros3_ma4806_test.go:53: MA4806 isolated trial=3 arm=1 bytes=4480000 mallocs=40000
+    zeros3_ma4806_test.go:53: MA4806 isolated trial=3 arm=2 bytes=14720000 mallocs=60000
+--- PASS: TestMA4806RestoreSlabPrice (0.07s)
+PASS
