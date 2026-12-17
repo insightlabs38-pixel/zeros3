@@ -62,6 +62,8 @@ Materializing keeps independent namespaces, per-key history and retained roots e
   online fork/restore publication path. Neither touches roots, reachability, gc or formats of the other. Source map
   regenerated with DF106 tocshift.py against 4b7e0994, rgProducerSource with TestDF45ProducerIdentity.
 - TestDF121*, TestDF122*, TestDF100*, TestFB02_Snapshot* on the combined tree: ok (DF122 also under retire-all).
+- validate.sh fast failed TestDF64SpanDescriptor (an extra open: the pack dictionary the old repack gate cached);
+  test-only fix, then validate.sh authority PASS on be5d0d3c. Receipt: raw/qualification.txt.
 
 ## Thin spots
 - The completion table is memory only: after a restart an in-flight batch's entries are "outcome unknown"
