@@ -23,5 +23,11 @@ cp "$out/check.go" "$tmp/src/zeros3_ma4728_test.go"
 cd "$tmp/src"
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go zeros3_ma4728_test.go "$root/owner-df121122/manifest.json");$(cat "$out/raw/storage-fstype.txt")"
 run_phase owner-focus "$out/raw/owner-focus.log" go test -count=1 -v -run '^TestMA4728SignedScratchFromRemote$' .
-run_phase owner-race "$out/raw/owner-race.log" go test -race -count=1 -v -run '^TestMA4728SignedScratchFromRemote$' .
+# The go test driver sets the child's TMPDIR to its own build temp.
+# Run the verified race executable directly with the ext4 fixture temp.
+mkdir -p "$out/test-bin"
+exe="$out/test-bin/remote-race.test"
+run_executable_phase race-binary "$out/raw/race-binary.log" "$exe" go test -race -c -o "$exe" .
+export AUDIT_INPUT_KEY="$AUDIT_INPUT_KEY;$(sha256sum "$exe")"
+run_phase owner-race "$out/raw/owner-race.log" env TMPDIR="$out/fixtures" "$exe" -test.count=1 -test.v -test.run '^TestMA4728SignedScratchFromRemote$'
 printf '0\n' >"$out/run.exit"

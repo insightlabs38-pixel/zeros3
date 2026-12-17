@@ -7,3 +7,10 @@ server, so successful signed publication must read from remote
 storage. Confirm signed destination bytes, at least one authenticated
 remote read during commit, and verify deep in normal and race.
 This is a correctness control, not a WAN or memory performance claim.
+
+The ordinary phase verified actual authenticated remote GETs. The
+first race attempt ran out of Go temporary storage before the signed
+fork. Preserve the exact ordinary receipt, build and hash the race
+test executable as its own phase, then run that executable directly
+with a separately verified ext4 fixture directory. This prevents the
+Go test wrapper from forcing the fixtures back into compiler tmpfs.
