@@ -159,3 +159,15 @@
   negative. [MA4608](ma4608/README.md) exact signed loose-source
   admission; the packed control was not included. [LR1134](lr1134/README.md)
   is budget geometry only.
+
+## 04:04 recovery tail
+
+- [MA4732](ma4732/README.md) qualified the guarded persisted locator:
+  keep the sweep for dense/small controls. [MA4738](ma4738/PLAN.md) is
+  the balanced full dry-run holdout. Do not transfer earlier loop timing.
+- [MA4730](ma4730/README.md) normal/race partial-expiry receipts
+  distinguish aligned and interleaved 32 KiB targets; [LR1152](lr1152/README.md)
+  tests the separate dwell/overlap decision in an exact model.
+- [MA4736](ma4736/README.md) verified bounded grouped reads; held for
+  inconsistent latency. [MA4740](ma4740/PLAN.md) independently isolates
+  unused cohort work, holding off online behavior changes until tested.
