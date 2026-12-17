@@ -1,0 +1,44 @@
+{
+  "same": {
+    "n": 1024,
+    "stockRows": 2949120,
+    "materializedRows": 245760,
+    "compareRows": 2703360,
+    "aliasRuns": 22528
+  },
+  "nearPrefix": {
+    "n": 1024,
+    "stockRows": 2949120,
+    "materializedRows": 2949120,
+    "compareRows": 2668544,
+    "aliasRuns": 0
+  },
+  "trailing": {
+    "n": 1024,
+    "stockRows": 3084288,
+    "materializedRows": 3084288,
+    "compareRows": 2816000,
+    "aliasRuns": 0
+  },
+  "shorter": {
+    "n": 1024,
+    "stockRows": 2813952,
+    "materializedRows": 245760,
+    "compareRows": 2568192,
+    "aliasRuns": 22528
+  },
+  "disjoint": {
+    "n": 1024,
+    "stockRows": 3047407,
+    "materializedRows": 3047407,
+    "compareRows": 22528,
+    "aliasRuns": 0
+  },
+  "mixed": {
+    "n": 1024,
+    "stockRows": 3047407,
+    "materializedRows": 2374207,
+    "compareRows": 1259919,
+    "aliasRuns": 5520
+  }
+}
