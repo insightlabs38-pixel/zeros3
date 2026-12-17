@@ -1,0 +1,58 @@
+=== RUN   TestMA4746CarryPagePolicy
+=== RUN   TestMA4746CarryPagePolicy/live1/pages/contiguous
+    zeros3_ma4746_test.go:204: MA4746 cache=pages geometry=contiguous live=1 old=198864 gets=1 ns=3020724 remote_read=16384 local_write=6292 upload=6292 verify=6292 overlap=205156 grace=205156 final=6292 pre_offload_reopen=6144
+=== RUN   TestMA4746CarryPagePolicy/live1/pages/spread
+    zeros3_ma4746_test.go:204: MA4746 cache=pages geometry=spread live=1 old=198864 gets=1 ns=6001462 remote_read=18640 local_write=6292 upload=6292 verify=6292 overlap=205156 grace=205156 final=6292 pre_offload_reopen=6144
+=== RUN   TestMA4746CarryPagePolicy/live1/no-read-ahead/contiguous
+    zeros3_ma4746_test.go:204: MA4746 cache=no-read-ahead geometry=contiguous live=1 old=198864 gets=1 ns=3467538 remote_read=16384 local_write=6292 upload=6292 verify=6292 overlap=205156 grace=205156 final=6292 pre_offload_reopen=6144
+=== RUN   TestMA4746CarryPagePolicy/live1/no-read-ahead/spread
+    zeros3_ma4746_test.go:204: MA4746 cache=no-read-ahead geometry=spread live=1 old=198864 gets=1 ns=3015231 remote_read=18640 local_write=6292 upload=6292 verify=6292 overlap=205156 grace=205156 final=6292 pre_offload_reopen=6144
+=== RUN   TestMA4746CarryPagePolicy/live1/direct/contiguous
+    zeros3_ma4746_test.go:204: MA4746 cache=direct geometry=contiguous live=1 old=198864 gets=1 ns=3535685 remote_read=6160 local_write=6292 upload=6292 verify=6292 overlap=205156 grace=205156 final=6292 pre_offload_reopen=6144
+=== RUN   TestMA4746CarryPagePolicy/live1/direct/spread
+    zeros3_ma4746_test.go:204: MA4746 cache=direct geometry=spread live=1 old=198864 gets=1 ns=3109548 remote_read=6160 local_write=6292 upload=6292 verify=6292 overlap=205156 grace=205156 final=6292 pre_offload_reopen=6144
+=== RUN   TestMA4746CarryPagePolicy/live8/pages/contiguous
+    zeros3_ma4746_test.go:204: MA4746 cache=pages geometry=contiguous live=8 old=198864 gets=4 ns=6086376 remote_read=114688 local_write=49776 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4746CarryPagePolicy/live8/pages/spread
+    zeros3_ma4746_test.go:204: MA4746 cache=pages geometry=spread live=8 old=198864 gets=8 ns=5991311 remote_read=182480 local_write=49776 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4746CarryPagePolicy/live8/no-read-ahead/contiguous
+    zeros3_ma4746_test.go:204: MA4746 cache=no-read-ahead geometry=contiguous live=8 old=198864 gets=4 ns=4661895 remote_read=65536 local_write=49776 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4746CarryPagePolicy/live8/no-read-ahead/spread
+    zeros3_ma4746_test.go:204: MA4746 cache=no-read-ahead geometry=spread live=8 old=198864 gets=8 ns=7373448 remote_read=182480 local_write=49776 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4746CarryPagePolicy/live8/direct/contiguous
+    zeros3_ma4746_test.go:204: MA4746 cache=direct geometry=contiguous live=8 old=198864 gets=8 ns=4581019 remote_read=49280 local_write=49776 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4746CarryPagePolicy/live8/direct/spread
+    zeros3_ma4746_test.go:204: MA4746 cache=direct geometry=spread live=8 old=198864 gets=8 ns=28066919 remote_read=49280 local_write=49776 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4746CarryPagePolicy/live24/pages/contiguous
+    zeros3_ma4746_test.go:204: MA4746 cache=pages geometry=contiguous live=24 old=198864 gets=5 ns=6543276 remote_read=198864 local_write=149168 upload=149168 verify=149168 overlap=348032 grace=348032 final=149168 pre_offload_reopen=147456
+=== RUN   TestMA4746CarryPagePolicy/live24/pages/spread
+    zeros3_ma4746_test.go:204: MA4746 cache=pages geometry=spread live=24 old=198864 gets=5 ns=8545556 remote_read=198864 local_write=149168 upload=149168 verify=149168 overlap=348032 grace=348032 final=149168 pre_offload_reopen=147456
+=== RUN   TestMA4746CarryPagePolicy/live24/no-read-ahead/contiguous
+    zeros3_ma4746_test.go:204: MA4746 cache=no-read-ahead geometry=contiguous live=24 old=198864 gets=10 ns=7377725 remote_read=163840 local_write=149168 upload=149168 verify=149168 overlap=348032 grace=348032 final=149168 pre_offload_reopen=147456
+=== RUN   TestMA4746CarryPagePolicy/live24/no-read-ahead/spread
+    zeros3_ma4746_test.go:204: MA4746 cache=no-read-ahead geometry=spread live=24 old=198864 gets=13 ns=7732505 remote_read=198864 local_write=149168 upload=149168 verify=149168 overlap=348032 grace=348032 final=149168 pre_offload_reopen=147456
+=== RUN   TestMA4746CarryPagePolicy/live24/direct/contiguous
+    zeros3_ma4746_test.go:204: MA4746 cache=direct geometry=contiguous live=24 old=198864 gets=24 ns=7122079 remote_read=147840 local_write=149168 upload=149168 verify=149168 overlap=348032 grace=348032 final=149168 pre_offload_reopen=147456
+=== RUN   TestMA4746CarryPagePolicy/live24/direct/spread
+    zeros3_ma4746_test.go:204: MA4746 cache=direct geometry=spread live=24 old=198864 gets=24 ns=7475247 remote_read=147840 local_write=149168 upload=149168 verify=149168 overlap=348032 grace=348032 final=149168 pre_offload_reopen=147456
+--- PASS: TestMA4746CarryPagePolicy (2.42s)
+    --- PASS: TestMA4746CarryPagePolicy/live1/pages/contiguous (0.13s)
+    --- PASS: TestMA4746CarryPagePolicy/live1/pages/spread (0.13s)
+    --- PASS: TestMA4746CarryPagePolicy/live1/no-read-ahead/contiguous (0.12s)
+    --- PASS: TestMA4746CarryPagePolicy/live1/no-read-ahead/spread (0.11s)
+    --- PASS: TestMA4746CarryPagePolicy/live1/direct/contiguous (0.10s)
+    --- PASS: TestMA4746CarryPagePolicy/live1/direct/spread (0.10s)
+    --- PASS: TestMA4746CarryPagePolicy/live8/pages/contiguous (0.10s)
+    --- PASS: TestMA4746CarryPagePolicy/live8/pages/spread (0.10s)
+    --- PASS: TestMA4746CarryPagePolicy/live8/no-read-ahead/contiguous (0.11s)
+    --- PASS: TestMA4746CarryPagePolicy/live8/no-read-ahead/spread (0.10s)
+    --- PASS: TestMA4746CarryPagePolicy/live8/direct/contiguous (0.11s)
+    --- PASS: TestMA4746CarryPagePolicy/live8/direct/spread (0.50s)
+    --- PASS: TestMA4746CarryPagePolicy/live24/pages/contiguous (0.13s)
+    --- PASS: TestMA4746CarryPagePolicy/live24/pages/spread (0.12s)
+    --- PASS: TestMA4746CarryPagePolicy/live24/no-read-ahead/contiguous (0.12s)
+    --- PASS: TestMA4746CarryPagePolicy/live24/no-read-ahead/spread (0.12s)
+    --- PASS: TestMA4746CarryPagePolicy/live24/direct/contiguous (0.10s)
+    --- PASS: TestMA4746CarryPagePolicy/live24/direct/spread (0.12s)
+PASS
+ok  	command-line-arguments	2.425s
