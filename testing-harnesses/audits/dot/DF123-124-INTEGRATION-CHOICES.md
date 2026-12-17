@@ -1,0 +1,47 @@
+# DF123/124 audit carry choices
+
+Pristine owner `f6020da0439d4ae0cfb017bd66b943afba88cefd`.
+Only `audit/dot` changed. These are independent recommendations,
+not permission to merge or stack producer stamps.
+
+## Narrow, useful positive carries
+
+1. [CLI readiness](ma4798/README.md), with [broader lifecycle
+   controls](ma4804/README.md): report the actual bound endpoint
+   only after bind/TLS setup. Valid signed HTTP/TLS and active
+   shutdown checked; route/crypto unchanged. The broader race
+   harness used the identical ordinary CLI subprocess.
+2. [MA4794](ma4794/README.md): the publication unit retains
+   its exact 32-byte predecessor, not a copy of the frame
+   group. Independent producer stamp and recovery checks.
+   This is not a journal-traffic or latency improvement.
+3. [MA4800](ma4800/README.md), **or** its guarded extension
+   [MA4810](ma4810/README.md): bounded restore index, and
+   optionally reuse preparation records only on wrapping
+   windows. Never apply both forwards. Memory gain is isolated
+   from the rest of `restoreNamespace`; signed behavior checked.
+4. [MA4778](ma4778/README.md): reuse body digest only across
+   supported replay-safe peer attempts; sign each one freshly.
+5. [MA4786](ma4786/RESULTS.md): fewer allocations for grouped
+   DeleteObjects. [Live holdout](ma4788/README.md) supports the
+   256-key allocation result, but not a robust elapsed gain.
+
+## Keep optional or defer
+
+- [MA4772](ma4772/README.md): firm idle FD bound, at a measured
+  next-hot reopen cost; decide from descriptor pressure,
+  not LIST throughput.
+- [MA4774](ma4774/README.md), [MA4782](ma4782/README.md) and
+  [MA4792](ma4792/README.md): scoped allocation alternatives
+  without decisive live elapsed evidence.
+- [MA4780](ma4780/README.md), [MA4784](ma4784/README.md) and
+  [MA4802](ma4802/README.md): transport/cleanup policy changes
+  need compatibility and lifecycle decisions. Keep defaults.
+- [MA4812](ma4812/README.md): streaming inventory retained
+  less memory but slowed decode; don't adopt it wholesale.
+  [MA4814](ma4814/README.md) preserves buffering and is a
+  better geometry; rely on real peer holdout before selection.
+
+Any carry onto a later owner should produce one freshly computed
+producer stamp and exact forward/inverse. Retain the destination
+branch's standard test coverage and cadence.
