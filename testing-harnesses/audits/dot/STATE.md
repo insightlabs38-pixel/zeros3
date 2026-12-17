@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T10:00:10+00:00; expires 2026-12-17T10:45:10+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T10:34:01+00:00; expires 2026-12-17T11:19:01+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,13 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- Latest continuation: [MA4896](ma4896/README.md) and [MA4900](ma4900/README.md) qualified
+  standalone on the pin. [MA4902](ma4902/RESULTS.md) passed exploratory signed
+  sizing and race; [MA4908](ma4908/PLAN.md) independently checks small and mixed
+  windows. [MA4904](ma4904/RESULTS.md) held digest reuse. [LR1194](lr1194/RESULT.md)
+  preserved the gzip default after the full paced replay, using exact archived
+  builds to restore ext4 headroom without lowering the floor.
 
 - 10:00 continuation: [MA4894](ma4894/README.md) qualified the guarded
   small-item native envelope coalescer, after an arm64-only capacity

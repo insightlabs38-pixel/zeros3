@@ -1,0 +1,3 @@
+# MA4908: signed small-window and mixed-fanout sizing holdout
+
+Preregistered comparison: two small objects, sixteen small objects, and a sixteen-object mixed window with one high-reference object. Independent stores, data, and signed connections. The first two use the original marshaler even when experimental sizing is enabled. The third must cross a fixed 1,024-reference guard and actually use sizing; a mislabeled fixture fails rather than silently being classified after observing timings. Keep both original controls, five rotated pairs, exact commit bytes, and a real signed commit plus signed range verification outside the planner timer. Track performance separately from exact pass. This is not a production change or timing claim.

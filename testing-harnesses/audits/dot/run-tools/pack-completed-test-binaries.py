@@ -17,6 +17,7 @@ def digest(fd):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--restore",action="store_true")
+    p.add_argument("--lane",action="append",choices=("focus","race","linux-amd64","linux-arm64","stock-retire-binary"))
     p.add_argument("stages",nargs="+")
     cfg=p.parse_args()
     for stage in cfg.stages:
@@ -24,15 +25,21 @@ def main():
         root=Path(stage)
         if (root/"run.exit").read_text().strip()!="0":
             raise ValueError(f"not completed: {stage}")
-        for lane in ("focus","race"):
-            rec=root/"raw"/f"{lane}-binary.log.{lane}-binary-artifact.sha256"
+        for lane in cfg.lane or ("focus","race"):
+            label=lane+"-binary" if lane in ("focus","race") else lane
+            rec=root/"raw"/f"{label}.log.{label}-artifact.sha256"
             want=rec.read_text().strip()
             if not re.fullmatch(r"[0-9a-f]{64}",want):raise ValueError(rec)
-            names=[root/"tmp"/f"owner-{lane}.test",root/"tmp"/f"{lane}.test"]
-            present=[x for x in names if x.is_file() or x.with_suffix(".test.gz").is_file()]
+            if lane.startswith("linux-"):
+                names=[root/"tmp"/("build-"+lane.removeprefix("linux-"))]
+            elif lane=="stock-retire-binary":
+                names=[root/"tmp"/"owner-retire-stock.test"]
+            else:
+                names=[root/"tmp"/f"owner-{lane}.test",root/"tmp"/f"{lane}.test"]
+            present=[x for x in names if x.is_file() or x.with_name(x.name+".gz").is_file()]
             if len(present)!=1:raise ValueError(f"ambiguous or missing binary {stage} {lane}")
             binary=present[0]
-            archived=binary.with_suffix(".test.gz")
+            archived=binary.with_name(binary.name+".gz")
             if binary.is_symlink():raise ValueError(f"not a standalone binary path: {binary}")
             if archived.is_symlink():
                 target=Path(os.readlink(archived))
