@@ -82,7 +82,17 @@ not permission to merge or stack producer stamps.
 - [MA4844](ma4844/RESULT.md): progressive growth bounds early refusal
   cost but adds a wide race regression. Keep experimental while
   [MA4852](ma4852/PLAN.md) evaluates an already-verified root sizing hint.
-- [MA4850](ma4850/PLAN.md) is a cold-decoder trial; no claim or carry yet.
+- [MA4868](ma4868/README.md): selective cold catalog is qualified
+  alone. [MA4862](ma4862/RESULT.md) retained the mixed savings; the
+  early gate deliberately gives up late sharing. [MA4874](ma4874/PLAN.md)
+  checks one composition with MA4846; do not stack their stamped patches.
+- [MA4858](ma4858/README.md): root-hinted storage slice allocation is
+  separately qualified; memory win only. It overlaps the walker used
+  by MA4868, so rebase both into one stamp if selecting both.
+- [MA4866](ma4866/README.md): exact size on wide v1 object descriptions
+  is separately qualified. This does not alter negotiation or normal
+  S3. [MA4870](ma4870/PLAN.md) measures a more ambitious compact writer;
+  do not presume both savings are additive.
 
 Any carry onto a later owner should produce one freshly computed
 producer stamp and exact forward/inverse. Retain the destination
