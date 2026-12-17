@@ -1,0 +1,16 @@
+# LR1132: parity coalescing depends on request waves, not gap alone
+
+For a sorted disjoint set of verified output spans and a fixed number
+of runs, bridging the smallest gaps exactly minimizes bytes. The
+model prices each frontier point as simultaneous request waves plus
+payload at interest-relative offsets on eight helper sources. It
+also includes one full-member range per helper. A single full-width
+read is not accepted as a proof unless the same output SHA is checked.
+
+The two default traces are constructed 16 KiB proof spans, tight or
+spread. No result is a measured WAN time, independent helper bound,
+fair-share guarantee or preservation of request order under faults.
+MA4606 records actual signed read bytes, counts and input intervals;
+feed that interval JSON to model.js to size a separate native timing
+experiment. Compare equal worker counts, proof granularity and
+non-overstated gaps before selecting an automatic policy.
