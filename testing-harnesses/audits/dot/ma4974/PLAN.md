@@ -1,0 +1,3 @@
+# MA4974: offline prune-cohort hashes, exact keys only
+
+Extract the pinned Go cohort classifier and compare the existing sorted-owner allocation with bounded stack-key variants for ≤8 or ≤64 owners. Preserve the exact SHA-256 domain format, raw owner bytes, lexicographic order, ignored and shared sentinels. Include empty/wide/boundary cases, mixed NUL/UTF-8 identifiers and two rotating stock controls. Measure only hash construction with returned strings retained, not whole remote work. This is separate from MA4970, where the accepted online grouping never uses the cohort key. Require real owner plans and actual signed offload if a narrow offline shape justifies a runtime patch.
