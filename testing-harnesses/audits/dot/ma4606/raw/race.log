@@ -1,0 +1,14 @@
+=== RUN   TestMA4606SignedParityCoalescing
+    check_test.go:200: MA4606 shape=cohort proof_spans=[[32 16384] [16384 32768] [32768 49152] [49152 65536] [65536 65568] [65584 81920] [81920 98304] [98304 114688] [114688 131072] [131072 131120] [131136 147456] [147456 163840]]
+    check_test.go:241: MA4606 shape=cohort gap=-1 windows=12 exact=12 output=163776 gets=96 fetched=1310208
+    check_test.go:241: MA4606 shape=cohort gap=0 windows=3 exact=12 output=163776 gets=24 fetched=1310208
+    check_test.go:241: MA4606 shape=cohort gap=16384 windows=1 exact=12 output=163776 gets=8 fetched=1310464
+    check_test.go:241: MA4606 shape=cohort gap=65536 windows=1 exact=12 output=163776 gets=8 fetched=1310464
+    check_test.go:200: MA4606 shape=scatter proof_spans=[[32 16384] [98304 114688] [196608 196672] [278528 294912] [376832 393216] [458896 475136] [557056 573440] [655360 655536] [737280 753664] [835584 851968] [917760 933888] [1032192 1048576]]
+    check_test.go:241: MA4606 shape=scatter gap=-1 windows=12 exact=12 output=163648 gets=96 fetched=1309184
+    check_test.go:241: MA4606 shape=scatter gap=0 windows=12 exact=12 output=163648 gets=96 fetched=1309184
+    check_test.go:241: MA4606 shape=scatter gap=16384 windows=12 exact=12 output=163648 gets=96 fetched=1309184
+    check_test.go:241: MA4606 shape=scatter gap=65536 windows=12 exact=12 output=163648 gets=96 fetched=1309184
+--- PASS: TestMA4606SignedParityCoalescing (0.78s)
+PASS
+ok  	command-line-arguments	1.831s

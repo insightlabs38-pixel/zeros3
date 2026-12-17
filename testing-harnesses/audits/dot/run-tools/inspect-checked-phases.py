@@ -57,6 +57,8 @@ def main():
                 not re.fullmatch(r"[0-9a-f]{64}",key) or
                 not re.fullmatch(r"[0-9a-f]{64}",expected) or digest(f)!=expected):
                 bad.append(receipt.name)
+            elif re.search(r"(?:^|[-_])(?:focus|race)$",label) and "testing: warning: no tests to run" in f.read_text(errors="replace").splitlines():
+                bad.append(receipt.name)
             else:
                 ok[label]={"log":f.name,"input_fingerprint":key,"log_sha256":expected}
         mark=stage/"run.exit"

@@ -20,3 +20,13 @@ With both native receipt logs present, first run
 It refuses mismatched shapes or malformed intervals. Then
 `node model.js native.json` prints the cost-model frontier selections,
 which are still hypotheses until a transport-matched holdout.
+
+## Native input, Dec 17
+
+`native-spans.json` comes from the hash-checked MA4606 logs; ordinary and
+race intervals were identical. Replay with
+`node model.js native-spans.json`. The signed cohort geometry collapses
+to one window for only 256 extra helper bytes. The model's unconstrained
+scattered high-RTT choices approach 8.39 MB, versus the 1.31 MB measured
+independent baseline. That is a bandwidth tradeoff, not a measured
+latency win. Do not select bridge ranges from assumed RTT alone.
