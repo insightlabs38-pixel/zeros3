@@ -1,0 +1,64 @@
+=== RUN   TestB4OldReadersSurviveRetirement
+--- PASS: TestB4OldReadersSurviveRetirement (0.25s)
+=== RUN   TestDF85CrashCuts
+=== RUN   TestDF85CrashCuts/rotate/seg-seal-written
+=== RUN   TestDF85CrashCuts/rotate/seg-seal-synced
+=== RUN   TestDF85CrashCuts/rotate/seg-before-rename
+=== RUN   TestDF85CrashCuts/rotate/seg-after-rename
+=== RUN   TestDF85CrashCuts/rotate/seg-sealed
+=== RUN   TestDF85CrashCuts/merge/pack-validated
+=== RUN   TestDF85CrashCuts/merge/pack-after-rename
+=== RUN   TestDF85CrashCuts/merge/maint-carried
+=== RUN   TestDF85CrashCuts/merge/maint-condemned
+=== RUN   TestDF85CrashCuts/merge/maint-swapped
+=== RUN   TestDF85CrashCuts/merge/maint-drained
+=== RUN   TestDF85CrashCuts/merge/maint-before-pack-unlink
+=== RUN   TestDF85CrashCuts/merge/maint-retired
+--- PASS: TestDF85CrashCuts (1.26s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-seal-written (0.04s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-seal-synced (0.04s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-before-rename (0.04s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-after-rename (0.04s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-sealed (0.08s)
+    --- PASS: TestDF85CrashCuts/merge/pack-validated (0.08s)
+    --- PASS: TestDF85CrashCuts/merge/pack-after-rename (0.09s)
+    --- PASS: TestDF85CrashCuts/merge/maint-carried (0.07s)
+    --- PASS: TestDF85CrashCuts/merge/maint-condemned (0.08s)
+    --- PASS: TestDF85CrashCuts/merge/maint-swapped (0.07s)
+    --- PASS: TestDF85CrashCuts/merge/maint-drained (0.07s)
+    --- PASS: TestDF85CrashCuts/merge/maint-before-pack-unlink (0.07s)
+    --- PASS: TestDF85CrashCuts/merge/maint-retired (0.51s)
+=== RUN   TestFB03_MaintIsolatesCorruptRecord
+    zeros3_fb03_maint_test.go:193: reclaimed 184660 of the control's 1669428 bytes; 0 packs retired (control 1)
+--- PASS: TestFB03_MaintIsolatesCorruptRecord (0.15s)
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass
+    zeros3_fb03_maint_test.go:340: an isolating pass reaches [maint-marked maint-reconciled reach-chunk-check pack-record-written pack-before-sync pack-after-sync maint-carried maint-condemned maint-drained maint-before-file-unlink maint-retired]
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-marked
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-reconciled
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/reach-chunk-check
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/pack-record-written
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/pack-before-sync
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/pack-after-sync
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-carried
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-condemned
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-drained
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-before-file-unlink
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-retired
+--- PASS: TestFB03_MaintCrashDuringIsolatedPass (0.51s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-marked (0.05s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-reconciled (0.04s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/reach-chunk-check (0.05s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/pack-record-written (0.04s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/pack-before-sync (0.04s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/pack-after-sync (0.05s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-carried (0.05s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-condemned (0.04s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-drained (0.04s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-before-file-unlink (0.04s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-retired (0.04s)
+=== RUN   TestMA5032WideReaderAndRetire
+2026/12/17 10:16:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 10:16:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5032_test.go:146: MA5032 packs=4160 retired=64 dead_files_absent=64 signed_survivors=241 all_live_deep_verified=4096
+--- PASS: TestMA5032WideReaderAndRetire (2.01s)
+PASS
