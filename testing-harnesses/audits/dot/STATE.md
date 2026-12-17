@@ -35,14 +35,17 @@
   changes from pristine only after both standalone qualifications.
 - [MA4664](ma4664/PLAN.md) tests actual ext4 offload residency including
   sidecars, following the genuine wide-bundle control.
-- [MA4636](ma4636/PLAN.md): typed one-marshal registry seal, requeued after
-  its copied mount precheck prevented any test from running.
+- [MA4656](ma4656/PLAN.md) canonical inventory controls are active.
+  [MA4666](ma4666/PLAN.md) clean registry seal is staged from the measured trial.
 - [MA4648](ma4648/PLAN.md) repeats the actual-ext4 accounting holdout (requeued with runtime GOROOT)
   across balanced runs, keeping process counters and allocated blocks separate.
 - [MA4660](ma4660/PLAN.md) tests format-aware byte ceilings independently
   after the exact fixed-width geometry in MA4646.
 
 ## Verified follow-ups and retained controls
+
+- [MA4636](ma4636/README.md) typed registry sealing: exact old-reader
+  canonical bytes, 24.84→14.17 MB ordinary allocation at 32,768 live roots.
 
 - [MA4654](ma4654/README.md): real 256-pack native offload, exact signed
   proof and no reliable full verification speedup from roster search.

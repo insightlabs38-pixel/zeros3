@@ -1,0 +1,44 @@
+=== RUN   TestMA4636TypedRegistrySeal
+    check_test.go:104: MA4636 roots=0 rel=0 escape=false round=0 variant=false wire=331 alloc_per=768 ns_per=2999
+    check_test.go:104: MA4636 roots=0 rel=0 escape=false round=0 variant=true wire=331 alloc_per=624 ns_per=1973
+    check_test.go:104: MA4636 roots=0 rel=0 escape=false round=1 variant=true wire=331 alloc_per=624 ns_per=3600
+    check_test.go:104: MA4636 roots=0 rel=0 escape=false round=1 variant=false wire=331 alloc_per=768 ns_per=2486
+    check_test.go:104: MA4636 roots=0 rel=0 escape=false round=2 variant=false wire=331 alloc_per=768 ns_per=2231
+    check_test.go:104: MA4636 roots=0 rel=0 escape=false round=2 variant=true wire=331 alloc_per=624 ns_per=1645
+    check_test.go:104: MA4636 roots=0 rel=0 escape=false round=3 variant=true wire=331 alloc_per=624 ns_per=1842
+    check_test.go:104: MA4636 roots=0 rel=0 escape=false round=3 variant=false wire=331 alloc_per=768 ns_per=2246
+    check_test.go:104: MA4636 roots=1 rel=1 escape=true round=0 variant=false wire=814 alloc_per=1792 ns_per=5082
+    check_test.go:104: MA4636 roots=1 rel=1 escape=true round=0 variant=true wire=814 alloc_per=1168 ns_per=3933
+    check_test.go:104: MA4636 roots=1 rel=1 escape=true round=1 variant=true wire=814 alloc_per=1168 ns_per=3477
+    check_test.go:104: MA4636 roots=1 rel=1 escape=true round=1 variant=false wire=814 alloc_per=1792 ns_per=5042
+    check_test.go:104: MA4636 roots=1 rel=1 escape=true round=2 variant=false wire=814 alloc_per=1792 ns_per=6277
+    check_test.go:104: MA4636 roots=1 rel=1 escape=true round=2 variant=true wire=814 alloc_per=1168 ns_per=9820
+    check_test.go:104: MA4636 roots=1 rel=1 escape=true round=3 variant=true wire=814 alloc_per=1168 ns_per=2969
+    check_test.go:104: MA4636 roots=1 rel=1 escape=true round=3 variant=false wire=814 alloc_per=1792 ns_per=5240
+    check_test.go:104: MA4636 roots=128 rel=8 escape=true round=0 variant=false wire=46939 alloc_per=111688 ns_per=207991
+    check_test.go:104: MA4636 roots=128 rel=8 escape=true round=0 variant=true wire=46939 alloc_per=62680 ns_per=151829
+    check_test.go:104: MA4636 roots=128 rel=8 escape=true round=1 variant=true wire=46939 alloc_per=62680 ns_per=132454
+    check_test.go:104: MA4636 roots=128 rel=8 escape=true round=1 variant=false wire=46939 alloc_per=164700 ns_per=269365
+    check_test.go:104: MA4636 roots=128 rel=8 escape=true round=2 variant=false wire=46939 alloc_per=112346 ns_per=464426
+    check_test.go:104: MA4636 roots=128 rel=8 escape=true round=2 variant=true wire=46939 alloc_per=62680 ns_per=165374
+    check_test.go:104: MA4636 roots=128 rel=8 escape=true round=3 variant=true wire=46939 alloc_per=62680 ns_per=123436
+    check_test.go:104: MA4636 roots=128 rel=8 escape=true round=3 variant=false wire=46939 alloc_per=111688 ns_per=626335
+    check_test.go:104: MA4636 roots=4096 rel=1024 escape=false round=0 variant=false wire=1372489 alloc_per=4850004 ns_per=8156773
+    check_test.go:104: MA4636 roots=4096 rel=1024 escape=false round=0 variant=true wire=1372489 alloc_per=3473760 ns_per=4358846
+    check_test.go:104: MA4636 roots=4096 rel=1024 escape=false round=1 variant=true wire=1372489 alloc_per=1813002 ns_per=4334647
+    check_test.go:104: MA4636 roots=4096 rel=1024 escape=false round=1 variant=false wire=1372489 alloc_per=4850032 ns_per=7728138
+    check_test.go:104: MA4636 roots=4096 rel=1024 escape=false round=2 variant=false wire=1372489 alloc_per=6510696 ns_per=7272802
+    check_test.go:104: MA4636 roots=4096 rel=1024 escape=false round=2 variant=true wire=1372489 alloc_per=5134518 ns_per=5745864
+    check_test.go:104: MA4636 roots=4096 rel=1024 escape=false round=3 variant=true wire=1372489 alloc_per=1813068 ns_per=4260630
+    check_test.go:104: MA4636 roots=4096 rel=1024 escape=false round=3 variant=false wire=1372489 alloc_per=4849938 ns_per=7026592
+    check_test.go:104: MA4636 roots=32768 rel=4096 escape=false round=0 variant=false wire=10666313 alloc_per=24843068 ns_per=104298321
+    check_test.go:104: MA4636 roots=32768 rel=4096 escape=false round=0 variant=true wire=10666313 alloc_per=14169036 ns_per=39149305
+    check_test.go:104: MA4636 roots=32768 rel=4096 escape=false round=1 variant=true wire=10666313 alloc_per=30536416 ns_per=43873469
+    check_test.go:104: MA4636 roots=32768 rel=4096 escape=false round=1 variant=false wire=10666313 alloc_per=24843068 ns_per=52715191
+    check_test.go:104: MA4636 roots=32768 rel=4096 escape=false round=2 variant=false wire=10666313 alloc_per=24843134 ns_per=53618938
+    check_test.go:104: MA4636 roots=32768 rel=4096 escape=false round=2 variant=true wire=10666313 alloc_per=14168970 ns_per=33956338
+    check_test.go:104: MA4636 roots=32768 rel=4096 escape=false round=3 variant=true wire=10666313 alloc_per=14169036 ns_per=34696804
+    check_test.go:104: MA4636 roots=32768 rel=4096 escape=false round=3 variant=false wire=10666313 alloc_per=41210514 ns_per=53002334
+--- PASS: TestMA4636TypedRegistrySeal (2.53s)
+PASS
+ok  	command-line-arguments	2.545s
