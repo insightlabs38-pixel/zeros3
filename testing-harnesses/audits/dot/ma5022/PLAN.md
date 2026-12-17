@@ -9,3 +9,8 @@ stage and digest negative controls, and a roomy merge control. Require
 identical cap-one physical IDs, exact signed bodies after reopen, and
 deep verification. Do not loosen default interval, source cap or floor;
 executable inputs are exactly the already accepted stock and CLI trial.
+
+Watch the real hot staging directory from after readiness to the final
+policy observation. Count pack-*.tmp creation events with an overflow
+check, distinct from reported byte counters. No peeking into other
+stores or tracing child syscalls is needed.
