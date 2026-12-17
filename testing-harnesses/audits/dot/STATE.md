@@ -234,3 +234,8 @@
 - [MA4770](ma4770/README.md) normal/race verifies exact signed
   attempts with one stable payload digest across a retry only.
   MA4778 clean candidate queued; request signing stays per attempt.
+- [MA4774](ma4774/README.md) guarded wide persisted LIST retains
+  the allocation win, not a reliable ordinary latency claim.
+  [MA4780](ma4780/PLAN.md) separates exhausted discovery overload
+  from incompatibility; [MA4782](ma4782/PLAN.md) tests a LIST-only
+  reuse of the dispatch query parser.
