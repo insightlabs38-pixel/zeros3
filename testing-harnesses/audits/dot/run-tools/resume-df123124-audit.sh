@@ -58,7 +58,24 @@ for stage in "$@"; do
         failure=1
         continue
     fi
-    # Snapshot the launcher next to the original. Its relative root stays
+    # Never ask a stage to mkdir receipts on a full ext4 filesystem.
+    # Use the same serial native locks and reclaim only replayable cache
+    # or separately verified closed artifacts, before taking a stage copy.
+    if (( $(df -m . | awk 'NR==2{print $4}') < 72 )); then
+        if ! (
+            exec 8>resume-df103-current.lock; flock -w 240 8 || exit 75
+            exec 9>native-stage-0329.lock; flock -w 240 9 || exit 75
+            python3 run-tools/cache-reclaim.py "$(dirname "$PWD")/cache" --min-free 640000000 --age-hours 0 || exit
+            . ./run-tools/native-build-room.sh
+            native_build_room 520
+            (( $(df -m . | awk 'NR==2 {print $4}') >= 72 ))
+        ); then
+            echo "$stage: receipt filesystem still constrained; no test result" >&2
+            failure=1
+            continue
+        fi
+    fi
+    # Snapshot the launcher on scratch. Its relative root stays
     # the same, and later edits cannot alter the active Bash input inode.
     # A prior stage can leave zero ext4 blocks until cache reclaim. This
     # snapshot is infrastructure only and can use checked scratch.

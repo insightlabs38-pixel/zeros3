@@ -18,7 +18,7 @@ export AUDIT_INPUT_KEY="$(go version);$(sha256sum "$base" ma5026/generate.py ma5
 export GOTMPDIR="$t" TMPDIR="$t"
 (cd "$t"
 run_phase focus "$out/raw/focus.log" go test -count=1 -v .
-run_phase race "$out/raw/race.log" go test -race -count=1 -v .
-run_phase bench "$out/raw/bench.log" go test -run '^$' -bench '^BenchmarkRetireOrder$' -benchtime=60ms -count=5 .
+run_phase race "$out/raw/race.log" bash "$root/run-tools/with-native-receipt-room.sh" "$d/cache" "$out/raw" go test -race -count=1 -v .
+run_phase bench "$out/raw/bench.log" bash "$root/run-tools/with-native-receipt-room.sh" "$d/cache" "$out/raw" go test -run '^$' -bench '^BenchmarkRetireOrder$' -benchtime=60ms -count=5 .
 )
 printf '0\n' >"$out/run.exit"

@@ -17,8 +17,8 @@ cp ma5036/check.go "$t/swap_test.go"
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum "$base" ma5024/generate.py ma5032/generate.py ma5036/check.go owner-df123124/manifest.json)"
 export GOTMPDIR="$t" TMPDIR="$t"
 (cd "$t"
-run_phase focus "$out/raw/focus.log" go test -count=1 -v .
-run_phase race "$out/raw/race.log" go test -race -count=1 -v .
-run_phase bench "$out/raw/bench.log" go test -run '^$' -bench '^BenchmarkMA5036Guard$' -benchtime=60ms -count=5 .
+run_phase focus "$out/raw/focus.log" bash "$root/run-tools/with-native-receipt-room.sh" "$d/cache" "$out/raw" go test -count=1 -v .
+run_phase race "$out/raw/race.log" bash "$root/run-tools/with-native-receipt-room.sh" "$d/cache" "$out/raw" go test -race -count=1 -v .
+run_phase bench "$out/raw/bench.log" bash "$root/run-tools/with-native-receipt-room.sh" "$d/cache" "$out/raw" go test -run '^$' -bench '^BenchmarkMA5036Guard$' -benchtime=60ms -count=5 .
 )
 printf '0\n' >"$out/run.exit"
