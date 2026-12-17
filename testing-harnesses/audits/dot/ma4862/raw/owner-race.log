@@ -1,0 +1,45 @@
+=== RUN   TestMA4862EarlyAdmission
+=== RUN   TestMA4862EarlyAdmission/mixed
+    zeros3_ma4862_test.go:103: MA4862 shape=mixed r=0 arm=0 checked=489 decodes=489 held=0 alloc=37634688 cpu_ns=263039000 ns=241989765
+    zeros3_ma4862_test.go:103: MA4862 shape=mixed r=0 arm=1 checked=489 decodes=197 held=684396 alloc=31999312 cpu_ns=218838000 ns=197015684
+    zeros3_ma4862_test.go:103: MA4862 shape=mixed r=0 arm=2 checked=489 decodes=204 held=684396 alloc=32122344 cpu_ns=208555000 ns=188093274
+    zeros3_ma4862_test.go:103: MA4862 shape=mixed r=0 arm=3 checked=489 decodes=489 held=0 alloc=37601104 cpu_ns=314084000 ns=284622261
+    zeros3_ma4862_test.go:103: MA4862 shape=mixed r=1 arm=1 checked=489 decodes=197 held=684396 alloc=31991896 cpu_ns=713857000 ns=632996618
+    zeros3_ma4862_test.go:103: MA4862 shape=mixed r=1 arm=2 checked=489 decodes=204 held=684396 alloc=32121552 cpu_ns=220354000 ns=200695914
+    zeros3_ma4862_test.go:103: MA4862 shape=mixed r=1 arm=3 checked=489 decodes=489 held=0 alloc=37603104 cpu_ns=265333000 ns=243298656
+    zeros3_ma4862_test.go:103: MA4862 shape=mixed r=1 arm=0 checked=489 decodes=489 held=0 alloc=37601912 cpu_ns=257107000 ns=229311196
+    zeros3_ma4862_test.go:103: MA4862 shape=mixed r=2 arm=2 checked=489 decodes=204 held=684396 alloc=32122904 cpu_ns=208113000 ns=187224542
+    zeros3_ma4862_test.go:103: MA4862 shape=mixed r=2 arm=3 checked=489 decodes=489 held=0 alloc=37600928 cpu_ns=302522000 ns=274345172
+    zeros3_ma4862_test.go:103: MA4862 shape=mixed r=2 arm=0 checked=489 decodes=489 held=0 alloc=37603104 cpu_ns=241214000 ns=218345626
+    zeros3_ma4862_test.go:103: MA4862 shape=mixed r=2 arm=1 checked=489 decodes=197 held=684396 alloc=31990744 cpu_ns=204071000 ns=181599293
+=== RUN   TestMA4862EarlyAdmission/late
+    zeros3_ma4862_test.go:103: MA4862 shape=late r=0 arm=0 checked=482 decodes=482 held=0 alloc=37549552 cpu_ns=516582000 ns=468995331
+    zeros3_ma4862_test.go:103: MA4862 shape=late r=0 arm=1 checked=482 decodes=366 held=893924 alloc=35433192 cpu_ns=232240000 ns=208902424
+    zeros3_ma4862_test.go:103: MA4862 shape=late r=0 arm=2 checked=482 decodes=482 held=0 alloc=37522240 cpu_ns=262224000 ns=235612937
+    zeros3_ma4862_test.go:103: MA4862 shape=late r=0 arm=3 checked=482 decodes=482 held=0 alloc=37523752 cpu_ns=275600000 ns=238237272
+    zeros3_ma4862_test.go:103: MA4862 shape=late r=1 arm=1 checked=482 decodes=366 held=893924 alloc=35433440 cpu_ns=333959000 ns=307829752
+    zeros3_ma4862_test.go:103: MA4862 shape=late r=1 arm=2 checked=482 decodes=482 held=0 alloc=37524736 cpu_ns=264728000 ns=233331453
+    zeros3_ma4862_test.go:103: MA4862 shape=late r=1 arm=3 checked=482 decodes=482 held=0 alloc=37523824 cpu_ns=238566000 ns=214753029
+    zeros3_ma4862_test.go:103: MA4862 shape=late r=1 arm=0 checked=482 decodes=482 held=0 alloc=37524616 cpu_ns=756557000 ns=609444137
+    zeros3_ma4862_test.go:103: MA4862 shape=late r=2 arm=2 checked=482 decodes=482 held=0 alloc=37524464 cpu_ns=300575000 ns=266096861
+    zeros3_ma4862_test.go:103: MA4862 shape=late r=2 arm=3 checked=482 decodes=482 held=0 alloc=37521664 cpu_ns=266641000 ns=239935530
+    zeros3_ma4862_test.go:103: MA4862 shape=late r=2 arm=0 checked=482 decodes=482 held=0 alloc=37522384 cpu_ns=254615000 ns=230438082
+    zeros3_ma4862_test.go:103: MA4862 shape=late r=2 arm=1 checked=482 decodes=366 held=893924 alloc=35434936 cpu_ns=248592000 ns=222749534
+=== RUN   TestMA4862EarlyAdmission/spread
+    zeros3_ma4862_test.go:103: MA4862 shape=spread r=0 arm=0 checked=475 decodes=475 held=0 alloc=37585736 cpu_ns=268408000 ns=243678153
+    zeros3_ma4862_test.go:103: MA4862 shape=spread r=0 arm=1 checked=475 decodes=475 held=0 alloc=37557704 cpu_ns=267570000 ns=239128537
+    zeros3_ma4862_test.go:103: MA4862 shape=spread r=0 arm=2 checked=475 decodes=475 held=0 alloc=37560328 cpu_ns=647761000 ns=564902736
+    zeros3_ma4862_test.go:103: MA4862 shape=spread r=0 arm=3 checked=475 decodes=475 held=0 alloc=37557840 cpu_ns=306595000 ns=272938397
+    zeros3_ma4862_test.go:103: MA4862 shape=spread r=1 arm=1 checked=475 decodes=475 held=0 alloc=37560008 cpu_ns=276252000 ns=237142320
+    zeros3_ma4862_test.go:103: MA4862 shape=spread r=1 arm=2 checked=475 decodes=475 held=0 alloc=37560624 cpu_ns=254944000 ns=221426176
+    zeros3_ma4862_test.go:103: MA4862 shape=spread r=1 arm=3 checked=475 decodes=475 held=0 alloc=37560264 cpu_ns=294214000 ns=262684291
+    zeros3_ma4862_test.go:103: MA4862 shape=spread r=1 arm=0 checked=475 decodes=475 held=0 alloc=37558224 cpu_ns=281525000 ns=256486437
+    zeros3_ma4862_test.go:103: MA4862 shape=spread r=2 arm=2 checked=475 decodes=475 held=0 alloc=37558352 cpu_ns=235282000 ns=214421671
+    zeros3_ma4862_test.go:103: MA4862 shape=spread r=2 arm=3 checked=475 decodes=475 held=0 alloc=37557864 cpu_ns=254307000 ns=222318984
+    zeros3_ma4862_test.go:103: MA4862 shape=spread r=2 arm=0 checked=475 decodes=475 held=0 alloc=37557896 cpu_ns=680301000 ns=559245892
+    zeros3_ma4862_test.go:103: MA4862 shape=spread r=2 arm=1 checked=475 decodes=475 held=0 alloc=37560624 cpu_ns=301203000 ns=271824367
+--- PASS: TestMA4862EarlyAdmission (11.21s)
+    --- PASS: TestMA4862EarlyAdmission/mixed (3.36s)
+    --- PASS: TestMA4862EarlyAdmission/late (3.96s)
+    --- PASS: TestMA4862EarlyAdmission/spread (3.89s)
+PASS
