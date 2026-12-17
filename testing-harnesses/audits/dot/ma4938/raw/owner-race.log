@@ -1,0 +1,69 @@
+=== RUN   TestMA4938ExistingRootConsumer
+=== RUN   TestMA4938ExistingRootConsumer/1
+    probe_test.go:89: MA4938 count=1 r=0 arm=0 alloc=0 cpu_ns=985000 ns=974951 iters=512
+    probe_test.go:89: MA4938 count=1 r=0 arm=1 alloc=0 cpu_ns=956000 ns=947460 iters=512
+    probe_test.go:89: MA4938 count=1 r=0 arm=2 alloc=0 cpu_ns=912000 ns=901401 iters=512
+    probe_test.go:89: MA4938 count=1 r=0 arm=3 alloc=0 cpu_ns=954000 ns=944546 iters=512
+    probe_test.go:89: MA4938 count=1 r=1 arm=1 alloc=0 cpu_ns=899000 ns=889573 iters=512
+    probe_test.go:89: MA4938 count=1 r=1 arm=2 alloc=0 cpu_ns=856000 ns=845676 iters=512
+    probe_test.go:89: MA4938 count=1 r=1 arm=3 alloc=0 cpu_ns=830000 ns=821600 iters=512
+    probe_test.go:89: MA4938 count=1 r=1 arm=0 alloc=0 cpu_ns=885000 ns=876102 iters=512
+    probe_test.go:89: MA4938 count=1 r=2 arm=2 alloc=0 cpu_ns=772000 ns=762952 iters=512
+    probe_test.go:89: MA4938 count=1 r=2 arm=3 alloc=0 cpu_ns=886000 ns=878356 iters=512
+    probe_test.go:89: MA4938 count=1 r=2 arm=0 alloc=0 cpu_ns=1136000 ns=1125229 iters=512
+    probe_test.go:89: MA4938 count=1 r=2 arm=1 alloc=0 cpu_ns=1110000 ns=967681 iters=512
+    probe_test.go:89: MA4938 count=1 r=3 arm=3 alloc=0 cpu_ns=929000 ns=920168 iters=512
+    probe_test.go:89: MA4938 count=1 r=3 arm=0 alloc=0 cpu_ns=948000 ns=937124 iters=512
+    probe_test.go:89: MA4938 count=1 r=3 arm=1 alloc=0 cpu_ns=920000 ns=910904 iters=512
+    probe_test.go:89: MA4938 count=1 r=3 arm=2 alloc=0 cpu_ns=846000 ns=837725 iters=512
+    probe_test.go:89: MA4938 count=1 r=4 arm=0 alloc=0 cpu_ns=1021000 ns=1012238 iters=512
+    probe_test.go:89: MA4938 count=1 r=4 arm=1 alloc=0 cpu_ns=946000 ns=936714 iters=512
+    probe_test.go:89: MA4938 count=1 r=4 arm=2 alloc=0 cpu_ns=2878000 ns=2707697 iters=512
+    probe_test.go:89: MA4938 count=1 r=4 arm=3 alloc=0 cpu_ns=986000 ns=976524 iters=512
+=== RUN   TestMA4938ExistingRootConsumer/24
+    probe_test.go:89: MA4938 count=24 r=0 arm=0 alloc=655360 cpu_ns=22253000 ns=22226598 iters=512
+    probe_test.go:89: MA4938 count=24 r=0 arm=1 alloc=655360 cpu_ns=25942000 ns=25789230 iters=512
+    probe_test.go:89: MA4938 count=24 r=0 arm=2 alloc=655360 cpu_ns=26732000 ns=26228749 iters=512
+    probe_test.go:89: MA4938 count=24 r=0 arm=3 alloc=655360 cpu_ns=24216000 ns=23830994 iters=512
+    probe_test.go:89: MA4938 count=24 r=1 arm=1 alloc=655360 cpu_ns=21487000 ns=21128090 iters=512
+    probe_test.go:89: MA4938 count=24 r=1 arm=2 alloc=655360 cpu_ns=18916000 ns=18842891 iters=512
+    probe_test.go:89: MA4938 count=24 r=1 arm=3 alloc=655360 cpu_ns=23020000 ns=22441903 iters=512
+    probe_test.go:89: MA4938 count=24 r=1 arm=0 alloc=655360 cpu_ns=24683000 ns=24527911 iters=512
+    probe_test.go:89: MA4938 count=24 r=2 arm=2 alloc=655360 cpu_ns=18168000 ns=17708938 iters=512
+    probe_test.go:89: MA4938 count=24 r=2 arm=3 alloc=655360 cpu_ns=30339000 ns=30216232 iters=512
+    probe_test.go:89: MA4938 count=24 r=2 arm=0 alloc=655360 cpu_ns=23416000 ns=23026043 iters=512
+    probe_test.go:89: MA4938 count=24 r=2 arm=1 alloc=655360 cpu_ns=21916000 ns=21763047 iters=512
+    probe_test.go:89: MA4938 count=24 r=3 arm=3 alloc=655360 cpu_ns=20471000 ns=20255543 iters=512
+    probe_test.go:89: MA4938 count=24 r=3 arm=0 alloc=655360 cpu_ns=21906000 ns=21605340 iters=512
+    probe_test.go:89: MA4938 count=24 r=3 arm=1 alloc=655360 cpu_ns=19454000 ns=19352455 iters=512
+    probe_test.go:89: MA4938 count=24 r=3 arm=2 alloc=655360 cpu_ns=15837000 ns=15735400 iters=512
+    probe_test.go:89: MA4938 count=24 r=4 arm=0 alloc=655360 cpu_ns=18087000 ns=17897232 iters=512
+    probe_test.go:89: MA4938 count=24 r=4 arm=1 alloc=655360 cpu_ns=21204000 ns=21097818 iters=512
+    probe_test.go:89: MA4938 count=24 r=4 arm=2 alloc=655360 cpu_ns=20406000 ns=20260970 iters=512
+    probe_test.go:89: MA4938 count=24 r=4 arm=3 alloc=655360 cpu_ns=20541000 ns=20451318 iters=512
+=== RUN   TestMA4938ExistingRootConsumer/1536
+    probe_test.go:89: MA4938 count=1536 r=0 arm=0 alloc=2621440 cpu_ns=85456000 ns=84911798 iters=32
+    probe_test.go:89: MA4938 count=1536 r=0 arm=1 alloc=2621440 cpu_ns=91497000 ns=90434918 iters=32
+    probe_test.go:89: MA4938 count=1536 r=0 arm=2 alloc=2621440 cpu_ns=62029000 ns=61697597 iters=32
+    probe_test.go:89: MA4938 count=1536 r=0 arm=3 alloc=2621440 cpu_ns=76015000 ns=75580032 iters=32
+    probe_test.go:89: MA4938 count=1536 r=1 arm=1 alloc=2621440 cpu_ns=77821000 ns=77366679 iters=32
+    probe_test.go:89: MA4938 count=1536 r=1 arm=2 alloc=2621440 cpu_ns=146985000 ns=149290447 iters=32
+    probe_test.go:89: MA4938 count=1536 r=1 arm=3 alloc=2621440 cpu_ns=501486000 ns=462227655 iters=32
+    probe_test.go:89: MA4938 count=1536 r=1 arm=0 alloc=2621440 cpu_ns=118081000 ns=116222458 iters=32
+    probe_test.go:89: MA4938 count=1536 r=2 arm=2 alloc=2621440 cpu_ns=61850000 ns=61694103 iters=32
+    probe_test.go:89: MA4938 count=1536 r=2 arm=3 alloc=2621440 cpu_ns=85052000 ns=84215837 iters=32
+    probe_test.go:89: MA4938 count=1536 r=2 arm=0 alloc=2621440 cpu_ns=83291000 ns=82140981 iters=32
+    probe_test.go:89: MA4938 count=1536 r=2 arm=1 alloc=2621440 cpu_ns=76689000 ns=75890951 iters=32
+    probe_test.go:89: MA4938 count=1536 r=3 arm=3 alloc=2621440 cpu_ns=80977000 ns=80462907 iters=32
+    probe_test.go:89: MA4938 count=1536 r=3 arm=0 alloc=2621440 cpu_ns=83910000 ns=83459892 iters=32
+    probe_test.go:89: MA4938 count=1536 r=3 arm=1 alloc=2621440 cpu_ns=102663000 ns=101729527 iters=32
+    probe_test.go:89: MA4938 count=1536 r=3 arm=2 alloc=2621440 cpu_ns=71334000 ns=69972944 iters=32
+    probe_test.go:89: MA4938 count=1536 r=4 arm=0 alloc=2621440 cpu_ns=87990000 ns=86684227 iters=32
+    probe_test.go:89: MA4938 count=1536 r=4 arm=1 alloc=2621440 cpu_ns=81794000 ns=81097320 iters=32
+    probe_test.go:89: MA4938 count=1536 r=4 arm=2 alloc=2621440 cpu_ns=73479000 ns=72912396 iters=32
+    probe_test.go:89: MA4938 count=1536 r=4 arm=3 alloc=2621440 cpu_ns=80620000 ns=80080034 iters=32
+--- PASS: TestMA4938ExistingRootConsumer (3.10s)
+    --- PASS: TestMA4938ExistingRootConsumer/1 (0.04s)
+    --- PASS: TestMA4938ExistingRootConsumer/24 (0.55s)
+    --- PASS: TestMA4938ExistingRootConsumer/1536 (2.51s)
+PASS

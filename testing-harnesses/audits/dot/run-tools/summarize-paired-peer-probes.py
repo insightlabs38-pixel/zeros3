@@ -39,6 +39,10 @@ rules={
                  labels={1:"per-entry typed",2:"pointer-loop typed",3:"stack-loop typed",4:"pointer-loop totals",5:"stack-loop totals"}, rounds=5, lanes=("owner-focus","owner-race")),
     "ma4936":dict(marker="MA4936", group="scope", arms=(0,1,2,3,4), comparators=(0,4),
                  labels={1:"stream decoded history",2:"root reader totals",3:"root reader projected totals"}, rounds=5, lanes=("owner-focus","owner-race")),
+    "ma4938":dict(marker="MA4938", group="count", arms=(0,1,2,3), comparators=(0,3),
+                 labels={1:"shared root callback",2:"shared totals"}, rounds=5, lanes=("owner-focus","owner-race")),
+    "ma4942":dict(marker="MA4942", group="count", arms=(0,1,2,3), comparators=(0,3),
+                 labels={1:"shared validator callback",2:"shared totals"}, rounds=5, lanes=("owner-focus","owner-race")),
     "lr1188":dict(marker="LR1188", group="rate", arms=(0,1,2,3), comparators=(0,3),
                  labels={1:"raw unknown length",2:"gzip automatic decode"}, rounds=4, lanes=("probe",)),
     "lr1190":dict(marker="LR1190", group="rate", arms=(0,1,2,3), comparators=(0,3),
@@ -53,7 +57,7 @@ args=p.parse_args()
 cfg=rules[args.stage]
 root=args.root/args.stage
 assert (root/"run.exit").read_text().strip()=="0"
-label="exact scan" if args.stage in {"ma4912","ma4914","ma4916","ma4918","ma4920","ma4926","ma4930","ma4936"} else "signed"
+label="exact scan" if args.stage in {"ma4912","ma4914","ma4916","ma4918","ma4920","ma4926","ma4930","ma4936","ma4938","ma4942"} else "signed"
 print(f"# {args.stage.upper()}: paired {label} measurements")
 print()
 print("Printed medians are process totals on this fixture. Each win beats both")

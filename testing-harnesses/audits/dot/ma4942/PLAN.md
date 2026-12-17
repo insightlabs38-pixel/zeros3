@@ -1,0 +1,3 @@
+# MA4942: guard the no-op root validator used during checkpoint open
+
+The root walker is also called with an empty callback during namespace-generation validation. A nonempty callback benchmark can mask new decoder work there. Reuse the shared-root candidate and compare the original no-op path, generalized no-op path, and totals consumer on independently encoded UTC rows and both compact/inline identities. Keep typed behavior unchanged and compare exact final cursor and totals. This is an isolated parser guard, not a warm/cold open latency claim; original checkpoint recovery and whole-store qualification remain mandatory before any clean publication.
