@@ -75,10 +75,10 @@ not permission to merge or stack producer stamps.
   owner and independent of the show writer. Take it first. The [warm
   signed evidence](ma4840/RESULT.md) is 32.6→0.6 MB on 96 paged snapshots,
   without sharing validation across separate requests.
-- [MA4848](ma4848/PLAN.md): composed writer plus verified paged-row
-  replay. [Independent HTTP/2](ma4842/RESULT.md) showed 18–31% less
-  ordinary CPU. Use the composed patch **instead of** MA4828 if
-  qualified, never on top of it, and not with MA4832's no-frame path.
+- [MA4848](ma4848/README.md): composed writer plus verified paged-row
+  replay is qualified. [Independent HTTP/2](ma4842/RESULT.md) showed
+  18–31% less ordinary CPU. Use it **instead of** MA4828, never on top
+  of it, and not with MA4832's no-frame path.
 - [MA4844](ma4844/RESULT.md): progressive growth bounds early refusal
   cost but adds a wide race regression. Keep experimental while
   [MA4852](ma4852/PLAN.md) evaluates an already-verified root sizing hint.
