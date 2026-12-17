@@ -81,7 +81,7 @@ for a in amd64 arm64;do
   python3 "$root/run-tools/cache-reclaim.py" "$d/cache" --min-free 620000000 --age-hours 0 >&2
  fi
  dst="../tmp/build-$a"
- artifact="$(select_cross_output "$a" "$dst")"
+ artifact="$(AUDIT_PREARM_CROSS_SCRATCH=1 select_cross_output "$a" "$dst")"
  run_executable_phase "linux-$a" "../raw/linux-$a.log" "$artifact" env GOOS=linux GOARCH="$a" CGO_ENABLED=0 go build -o "$artifact" zeros3.go
  if [ "$artifact" != "$dst" ]; then
   if [ -L "$dst" ]; then test "$(readlink "$dst")" = "$artifact"; else ln -s "$artifact" "$dst"; fi

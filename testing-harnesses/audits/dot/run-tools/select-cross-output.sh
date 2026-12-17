@@ -1,11 +1,29 @@
 # Source in a stage's src directory. Choose a regular build output, and keep
 # that choice for recovery if the final ext4 copy had failed.
 select_cross_output() {
-    local arch="$1" dst="$2" record temp
+    local arch="$1" dst="$2" record temp available scratch alt=0
     [[ "$arch" =~ ^(amd64|arm64)$ && "$dst" == "../tmp/build-$arch" ]] || return 2
     record="../tmp/build-$arch.tmpfs-path"
     if [ ! -e "$record" ]; then
-        if [ -e "$dst" ] || ! grep -Fqs "to $dst: write $dst: no space left on device" ../raw/linux-"$arch".log.linux-"$arch".attempt.*; then
+        if [ -e "$dst" ]; then
+            printf '%s\n' "$dst"
+            return 0
+        fi
+        if grep -Fqs "to $dst: write $dst: no space left on device" ../raw/linux-"$arch".log.linux-"$arch".attempt.*; then
+            alt=1
+        elif [[ "${AUDIT_PREARM_CROSS_SCRATCH:-0}" == 1 && "${GOTMPDIR:-}" == /tmp/* &&
+                -d "$GOTMPDIR" && ! -L "$GOTMPDIR" ]] &&
+             [[ "$(findmnt -n -f -o FSTYPE -T ../tmp)" == ext4 ]] &&
+             [[ "$(findmnt -n -f -o FSTYPE -T /tmp)" == tmpfs ]] &&
+             [[ "$(stat -c %d "$GOTMPDIR")" == "$(stat -c %d /tmp)" ]]; then
+            available="$(df -m ../tmp | awk 'NR==2 {print $4}')"
+            scratch="$(df -m /tmp | awk 'NR==2 {print $4}')"
+            if [[ "$available" =~ ^[0-9]+$ && "$scratch" =~ ^[0-9]+$ ]] &&
+               (( available < 180 && scratch >= 225 )); then
+                alt=1
+            fi
+        fi
+        if (( !alt )); then
             printf '%s\n' "$dst"
             return 0
         fi
