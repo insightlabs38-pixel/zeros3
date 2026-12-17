@@ -1,0 +1,52 @@
+=== RUN   TestMA4730PartialExpiryOffload
+=== RUN   TestMA4730PartialExpiryOffload/grouped-false-target-0
+    zeros3_ma4730_test.go:179: MA4730 unique=true target=0 packs_before=32 packs_after=32 initial_blocks=262144 repacked_blocks=262144 final_stub_sidecar=393216 objects=32 proof_bytes=201344 same_remote_object_member_bytes=6292 retained_remote_object_bytes=6292 carry_proven=0
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=0 live=24 local=294912 remote=151008 objects=24 deleted_round=50336
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=0 live=16 local=196608 remote=100672 objects=16 deleted_round=50336
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=0 live=8 local=98304 remote=50336 objects=8 deleted_round=50336
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=0 live=1 local=12288 remote=6292 objects=1 deleted_round=44044
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=0 live=0 local=0 remote=0 objects=0 deleted_round=6292
+=== RUN   TestMA4730PartialExpiryOffload/grouped-false-target-32768
+    zeros3_ma4730_test.go:179: MA4730 unique=true target=32768 packs_before=32 packs_after=6 initial_blocks=262144 repacked_blocks=221184 final_stub_sidecar=73728 objects=6 proof_bytes=199264 same_remote_object_member_bytes=37352 retained_remote_object_bytes=37352 carry_proven=32
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=32768 live=24 local=73728 remote=199264 objects=6 deleted_round=0
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=32768 live=16 local=61440 remote=186760 objects=5 deleted_round=12504
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=32768 live=8 local=61440 remote=186760 objects=5 deleted_round=0
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=32768 live=1 local=12288 remote=37352 objects=1 deleted_round=149408
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=32768 live=0 local=0 remote=0 objects=0 deleted_round=37352
+=== RUN   TestMA4730PartialExpiryOffload/grouped-false-target-524288
+    zeros3_ma4730_test.go:179: MA4730 unique=true target=524288 packs_before=32 packs_after=1 initial_blocks=262144 repacked_blocks=200704 final_stub_sidecar=12288 objects=1 proof_bytes=198864 same_remote_object_member_bytes=198864 retained_remote_object_bytes=198864 carry_proven=32
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=524288 live=24 local=12288 remote=198864 objects=1 deleted_round=0
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=524288 live=16 local=12288 remote=198864 objects=1 deleted_round=0
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=524288 live=8 local=12288 remote=198864 objects=1 deleted_round=0
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=524288 live=1 local=12288 remote=198864 objects=1 deleted_round=0
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=false target=524288 live=0 local=0 remote=0 objects=0 deleted_round=198864
+=== RUN   TestMA4730PartialExpiryOffload/grouped-true-target-0
+    zeros3_ma4730_test.go:179: MA4730 unique=true target=0 packs_before=32 packs_after=32 initial_blocks=262144 repacked_blocks=262144 final_stub_sidecar=393216 objects=32 proof_bytes=201344 same_remote_object_member_bytes=6292 retained_remote_object_bytes=6292 carry_proven=0
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=0 live=24 local=294912 remote=151008 objects=24 deleted_round=50336
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=0 live=16 local=196608 remote=100672 objects=16 deleted_round=50336
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=0 live=8 local=98304 remote=50336 objects=8 deleted_round=50336
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=0 live=1 local=12288 remote=6292 objects=1 deleted_round=44044
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=0 live=0 local=0 remote=0 objects=0 deleted_round=6292
+=== RUN   TestMA4730PartialExpiryOffload/grouped-true-target-32768
+    zeros3_ma4730_test.go:179: MA4730 unique=true target=32768 packs_before=32 packs_after=6 initial_blocks=262144 repacked_blocks=221184 final_stub_sidecar=73728 objects=6 proof_bytes=199264 same_remote_object_member_bytes=37352 retained_remote_object_bytes=37352 carry_proven=32
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=32768 live=24 local=61440 remote=161912 objects=5 deleted_round=37352
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=32768 live=16 local=36864 remote=112056 objects=3 deleted_round=49856
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=32768 live=8 local=24576 remote=74704 objects=2 deleted_round=37352
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=32768 live=1 local=12288 remote=37352 objects=1 deleted_round=37352
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=32768 live=0 local=0 remote=0 objects=0 deleted_round=37352
+=== RUN   TestMA4730PartialExpiryOffload/grouped-true-target-524288
+    zeros3_ma4730_test.go:179: MA4730 unique=true target=524288 packs_before=32 packs_after=1 initial_blocks=262144 repacked_blocks=200704 final_stub_sidecar=12288 objects=1 proof_bytes=198864 same_remote_object_member_bytes=198864 retained_remote_object_bytes=198864 carry_proven=32
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=524288 live=24 local=12288 remote=198864 objects=1 deleted_round=0
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=524288 live=16 local=12288 remote=198864 objects=1 deleted_round=0
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=524288 live=8 local=12288 remote=198864 objects=1 deleted_round=0
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=524288 live=1 local=12288 remote=198864 objects=1 deleted_round=0
+    zeros3_ma4730_test.go:291: MA4730 expiry grouped=true target=524288 live=0 local=0 remote=0 objects=0 deleted_round=198864
+--- PASS: TestMA4730PartialExpiryOffload (4.41s)
+    --- PASS: TestMA4730PartialExpiryOffload/grouped-false-target-0 (0.68s)
+    --- PASS: TestMA4730PartialExpiryOffload/grouped-false-target-32768 (0.46s)
+    --- PASS: TestMA4730PartialExpiryOffload/grouped-false-target-524288 (0.75s)
+    --- PASS: TestMA4730PartialExpiryOffload/grouped-true-target-0 (0.69s)
+    --- PASS: TestMA4730PartialExpiryOffload/grouped-true-target-32768 (0.47s)
+    --- PASS: TestMA4730PartialExpiryOffload/grouped-true-target-524288 (1.35s)
+PASS
+ok  	command-line-arguments	5.442s

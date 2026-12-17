@@ -4,6 +4,7 @@ package main
 import (
 	"bytes"
 	"io"
+	"math/rand/v2"
 	"net/http/httptest"
 	"testing"
 )
@@ -77,4 +78,13 @@ func df38Manage(t *testing.T, dir string) {
 	if _, err := RemoteManage(dir, RemoteManageOptions{Init: true, ConfirmNoCopies: true, Apply: true}); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func df121Rand(seed uint64, n int) []byte {
+	rng := rand.New(rand.NewPCG(seed, 121))
+	b := make([]byte, n)
+	for i := range b {
+		b[i] = byte(rng.IntN(256))
+	}
+	return b
 }
