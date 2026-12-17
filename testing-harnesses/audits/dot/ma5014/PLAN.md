@@ -24,3 +24,9 @@ fast storage. An exactly reduced writer counter is an I/O result, not a
 CPU improvement. Follow with paired whole-pass CPU, allocation, filesystem
 write accounting and a cold/warm control. No idle-memo or pressure policy
 change is part of this candidate.
+
+The CLI compare also keeps a count-one arm with a deliberate 1 MiB staging
+budget. That arm is out of candidate scope and must still follow stock
+staging, while the zero-budget singleton uses the exact keep proof and the
+eight-pack arm still really merges. This is a boundary control, not a new
+budget default.
