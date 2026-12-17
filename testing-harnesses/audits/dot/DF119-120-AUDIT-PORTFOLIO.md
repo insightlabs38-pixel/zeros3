@@ -85,7 +85,8 @@ or the constituent patches, not both.
 - [MA4610](ma4610/README.md) and [MA4612](ma4612/README.md): full signed
   proof I/O stayed exact. Plain-pack no-tail allocation 38.0→1.91 MB;
   genuine bundle ring 14.60→1.15 MB in separate tests. Standalone
-  qualifications are MA4650 and MA4652, not a composed patch.
+  qualifications passed as [MA4650](ma4650/README.md) and
+  [MA4652](ma4652/README.md), not a composed patch.
 - [MA4622: exact root wire capacity](ma4622/README.md). 10.78→4.79 MB
   allocated in a 65,536-entry encode with exact bytes and mixed timing.
   [MA4642](ma4642/README.md) independently passed signed integration,

@@ -1,0 +1,155 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -122,31 +122,31 @@
+ //    51115    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    52348    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+ //    56775    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    59842    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    60811    Delta sync client, credentials, and parallel transfer
+-//    64464    Bulk logical-chunk transport (v2)
+-//    65378    Recursive directory sync
+-//    66308    Remote replication (`zeros3 replicate`)
+-//    67678    Peer-assisted corruption repair (`zeros3 repair`)
+-//    68653    Namespace (prefix/bucket) replication
+-//    71229    Copy-on-write namespace fork (`zeros3 fork`)
+-//    71437    Snapshots and restore
+-//    73710    Structural diff and inspect (introspection)
+-//    76361    Portable snapshot bundles (`zeros3 bundle`)
+-//    78183    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    79063    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    98632    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   111023    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118923    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   120009    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   121365    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   122597    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   124049    Verified decoded-window cache (B9)
+-//   126335    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   127691    Windowed and estimated similarity deltas (extracted dcore)
+-//   129950    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   138077    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   144349    CLI dispatch, HTTP server/startup, and main
++//    59792    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    60761    Delta sync client, credentials, and parallel transfer
++//    64414    Bulk logical-chunk transport (v2)
++//    65328    Recursive directory sync
++//    66258    Remote replication (`zeros3 replicate`)
++//    67628    Peer-assisted corruption repair (`zeros3 repair`)
++//    68603    Namespace (prefix/bucket) replication
++//    71179    Copy-on-write namespace fork (`zeros3 fork`)
++//    71387    Snapshots and restore
++//    73660    Structural diff and inspect (introspection)
++//    76311    Portable snapshot bundles (`zeros3 bundle`)
++//    78133    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    79013    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    98582    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110973    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118873    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119959    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   121315    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   122547    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123999    Verified decoded-window cache (B9)
++//   126285    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   127641    Windowed and estimated similarity deltas (extracted dcore)
++//   129900    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   138027    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   144299    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -58339,78 +58339,28 @@
+ 	return len(p), nil
+ }
+ 
+-type remoteBundleTail struct {
+-	h      hash.Hash
+-	b      []byte
+-	off, n int
+-}
+-
+-func (w *remoteBundleTail) Write(p []byte) (int, error) {
+-	w.h.Write(p)
+-	if len(w.b) == 0 {
+-		return len(p), nil
+-	}
+-	if len(p) >= len(w.b) {
+-		copy(w.b, p[len(p)-len(w.b):])
+-		w.off, w.n = 0, len(w.b)
+-		return len(p), nil
+-	}
+-	n := copy(w.b[w.off:], p)
+-	copy(w.b, p[n:])
+-	w.off = (w.off + len(p)) % len(w.b)
+-	w.n = min(w.n+len(p), len(w.b))
+-	return len(p), nil
+-}
+-
+-func (w *remoteBundleTail) end(n int) []byte {
+-	if n <= 0 || n > w.n {
+-		return nil
+-	}
+-	p := w.off - n
+-	if p < 0 {
+-		p += len(w.b)
+-	}
+-	if p+n <= len(w.b) {
+-		return w.b[p : p+n : p+n]
+-	}
+-	out := make([]byte, n)
+-	k := copy(out, w.b[p:])
+-	copy(out[k:], w.b[:n-k])
+-	return out
+-}
+-
+ func verifyRemoteObject(ctx context.Context, rs *remoteStore, key string, o *imageObject) error {
+-	var w *remoteBundleTail
+-	var h hash.Hash
+-	err := rs.stream(ctx, key, o.entry.Size, func() io.Writer {
+-		h = sha256.New()
+-		if o.entry.Kind != 2 {
+-			// Keep the legacy individual proof path in this bundle-only change.
+-			return &tailWriter{h: h, max: 1 << 20}
+-		}
+-		w = &remoteBundleTail{h: h, b: make([]byte, min(max(o.entry.Size, 0), 1<<20))}
+-		return w
+-	})
++	var w *tailWriter
++	err := rs.stream(ctx, key, o.entry.Size, func() io.Writer { w = &tailWriter{h: sha256.New(), max: 1 << 20}; return w })
+ 	if err != nil {
+ 		return fmt.Errorf("remote object %s: %w", key, err)
+ 	}
+-	if !bytes.Equal(h.Sum(nil), o.entry.SHA256[:]) {
++	if !bytes.Equal(w.h.Sum(nil), o.entry.SHA256[:]) {
+ 		return fmt.Errorf("remote object %s has a different SHA-256 than its sidecars record", key)
+ 	}
+ 	if o.entry.Kind != 2 {
+ 		return nil
+ 	}
+-	footer := w.end(16)
+-	if len(footer) != 16 || string(footer[8:]) != remoteBundleMagic {
++	t := w.tail[max(0, len(w.tail)-w.max):]
++	if len(t) < 16 || string(t[len(t)-8:]) != remoteBundleMagic {
+ 		return fmt.Errorf("remote bundle %s has no trailer", key)
+ 	}
+-	n := binary.LittleEndian.Uint64(footer[:8])
+-	if n > uint64(w.n-16) {
++	n := binary.LittleEndian.Uint64(t[len(t)-16 : len(t)-8])
++	if n > uint64(len(t)-16) {
+ 		return fmt.Errorf("remote bundle %s: trailer exceeds the bytes read", key)
+ 	}
+-	t := w.end(int(n) + 16)
+ 	var tr remoteBundleTrailer
+-	if err := json.Unmarshal(t[:int(n)], &tr); err != nil {
++	if err := json.Unmarshal(t[len(t)-16-int(n):len(t)-16], &tr); err != nil {
+ 		return fmt.Errorf("remote bundle %s: trailer: %w", key, err)
+ 	}
+ 	for _, m := range o.members {
+@@ -117207,7 +117157,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "dfdd6eeddd51f9595bc5cb6dd16e75aef1a4dd1162aeae4488c36ef9b338aac8"
++const rgProducerSource = "f83cc53a7680db40d5c5b4788b0a363533f8f7b3ca4284260a306363bb350d8a"
+ 
+ // END rgProducerSource
+ 

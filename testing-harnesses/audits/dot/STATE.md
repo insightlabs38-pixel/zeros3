@@ -31,12 +31,9 @@
   restore cleanup, keeping exact path ownership and skip decisions.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
   inventory write formatting controls, not a capture change.
-- [MA4654](ma4654/PLAN.md) makes a wide group through the real signed
-  offload writer and sidecars before deciding about ordered-roster reuse.
 - [MA4662](ma4662/PLAN.md) conditionally combines the two proof-memory
   changes from pristine only after both standalone qualifications.
-- [MA4652](ma4652/PLAN.md) genuine bundle ring is active; it is
-  independent of the already qualified plain-pack-only verifier.
+- [MA4654](ma4654/PLAN.md) real wide signed native bundle is active.
 - [MA4636](ma4636/PLAN.md): typed one-marshal registry seal, requeued after
   its copied mount precheck prevented any test from running.
 - [MA4648](ma4648/PLAN.md) repeats the actual-ext4 accounting holdout (requeued with runtime GOROOT)
@@ -80,7 +77,8 @@
 
 - [MA4612](ma4612/README.md) bounded genuine bundle tail: one full
   signed GET, identical proof, 14.60→1.15 MB ordinary allocation.
-  MA4630 ext4 replacement and current proof checks remain separate.
+  [MA4652](ma4652/README.md) qualified the clean independent patch
+  including signed footer wrap, short reply retry and both builds.
 
 - [MA4610](ma4610/README.md) handled six plain packs at equal full SHA and
   GET bytes; ordinary allocation 38.0→1.91 MB, with genuine bundle control.
