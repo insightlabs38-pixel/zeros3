@@ -1,0 +1,82 @@
+=== RUN   TestDF56OneBarrier
+=== RUN   TestDF56OneBarrier/txn=false
+=== RUN   TestDF56OneBarrier/txn=true
+--- PASS: TestDF56OneBarrier (0.02s)
+    --- PASS: TestDF56OneBarrier/txn=false (0.01s)
+    --- PASS: TestDF56OneBarrier/txn=true (0.01s)
+=== RUN   TestDF56RedoLostJournal
+=== RUN   TestDF56RedoLostJournal/lost
+2026/12/17 00:35:02 zeros3: restored 61 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/torn
+2026/12/17 00:35:02 zeros3: restored 31 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/zeros
+2026/12/17 00:35:02 zeros3: restored 61 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/holes
+2026/12/17 00:35:02 zeros3: restored 61 publication unit(s) into the journal
+=== RUN   TestDF56RedoLostJournal/intact
+--- PASS: TestDF56RedoLostJournal (1.57s)
+    --- PASS: TestDF56RedoLostJournal/lost (0.19s)
+    --- PASS: TestDF56RedoLostJournal/torn (0.18s)
+    --- PASS: TestDF56RedoLostJournal/zeros (0.19s)
+    --- PASS: TestDF56RedoLostJournal/holes (0.61s)
+    --- PASS: TestDF56RedoLostJournal/intact (0.19s)
+=== RUN   TestDF56TornInflightUnit
+2026/12/17 00:35:03 zeros3: restored 20 publication unit(s) into the journal
+2026/12/17 00:35:03 zeros3: restored 20 publication unit(s) into the journal
+2026/12/17 00:35:03 zeros3: restored 20 publication unit(s) into the journal
+2026/12/17 00:35:03 zeros3: restored 20 publication unit(s) into the journal
+--- PASS: TestDF56TornInflightUnit (0.03s)
+=== RUN   TestDF56KillDuringPuts
+=== RUN   TestDF56KillDuringPuts/seg-before-write@40
+2026/12/17 00:35:03 zeros3: restored 5 publication unit(s) into the journal
+=== RUN   TestDF56KillDuringPuts/seg-before-sync@55
+2026/12/17 00:35:03 zeros3: restored 1 publication unit(s) into the journal
+2026/12/17 00:35:03 zeros3: restored 4 publication unit(s) into the journal
+=== RUN   TestDF56KillDuringPuts/seg-after-sync@70
+2026/12/17 00:35:04 zeros3: restored 1 publication unit(s) into the journal
+2026/12/17 00:35:04 zeros3: restored 7 publication unit(s) into the journal
+=== RUN   TestDF56KillDuringPuts/after-journal-write-before-sync@33
+2026/12/17 00:35:04 zeros3: restored 33 publication unit(s) into the journal
+=== RUN   TestDF56KillDuringPuts/after-apply-before-response@90
+2026/12/17 00:35:04 zeros3: restored 18 publication unit(s) into the journal
+=== RUN   TestDF56KillDuringPuts/seg-seal-synced@1
+=== RUN   TestDF56KillDuringPuts/seg-before-rename@1
+--- PASS: TestDF56KillDuringPuts (1.40s)
+    --- PASS: TestDF56KillDuringPuts/seg-before-write@40 (0.21s)
+    --- PASS: TestDF56KillDuringPuts/seg-before-sync@55 (0.27s)
+    --- PASS: TestDF56KillDuringPuts/seg-after-sync@70 (0.25s)
+    --- PASS: TestDF56KillDuringPuts/after-journal-write-before-sync@33 (0.16s)
+    --- PASS: TestDF56KillDuringPuts/after-apply-before-response@90 (0.13s)
+    --- PASS: TestDF56KillDuringPuts/seg-seal-synced@1 (0.17s)
+    --- PASS: TestDF56KillDuringPuts/seg-before-rename@1 (0.21s)
+=== RUN   TestDF56SealWaitsForFrames
+--- PASS: TestDF56SealWaitsForFrames (0.21s)
+=== RUN   TestDF56FrameWriteFailure
+2026/12/17 00:35:05 zeros3: sealing segment sg2-0000000000000001 failed: segment tail could not be cut back; left for recovery
+2026/12/17 00:35:05 zeros3: restored 1 publication unit(s) into the journal
+--- PASS: TestDF56FrameWriteFailure (0.01s)
+=== RUN   TestDF56PanicReleasesSegment
+=== RUN   TestDF56PanicReleasesSegment/seg-before-sync
+2026/12/17 00:35:05 zeros3: sealing segment sg2-0000000000000001 failed: segment tail could not be cut back; left for recovery
+2026/12/17 00:35:05 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestDF56PanicReleasesSegment/seg-after-sync
+2026/12/17 00:35:05 zeros3: sealing segment sg2-0000000000000001 failed: segment tail could not be cut back; left for recovery
+2026/12/17 00:35:05 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestDF56PanicReleasesSegment/txn-unit-durable
+2026/12/17 00:35:05 zeros3: sealing segment sg2-0000000000000001 failed: segment tail could not be cut back; left for recovery
+2026/12/17 00:35:05 zeros3: restored 1 publication unit(s) into the journal
+--- PASS: TestDF56PanicReleasesSegment (0.01s)
+    --- PASS: TestDF56PanicReleasesSegment/seg-before-sync (0.00s)
+    --- PASS: TestDF56PanicReleasesSegment/seg-after-sync (0.00s)
+    --- PASS: TestDF56PanicReleasesSegment/txn-unit-durable (0.00s)
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit/same-boot
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit/unproven
+--- PASS: TestDF75SharedOpenConfirmsInflightUnit (0.01s)
+    --- PASS: TestDF75SharedOpenConfirmsInflightUnit/same-boot (0.00s)
+    --- PASS: TestDF75SharedOpenConfirmsInflightUnit/unproven (0.01s)
+=== RUN   TestDF75SharedViewPartialGroup
+--- PASS: TestDF75SharedViewPartialGroup (0.26s)
+=== RUN   TestMA4794ConcurrentDurableSuffix
+--- PASS: TestMA4794ConcurrentDurableSuffix (0.16s)
+PASS

@@ -76,3 +76,6 @@ producer stamps; compose any chosen changes in a fresh stamp.
   raw archive digest reused instead of hex encode/decode, 512
   live-key allocation counts 11,458→9,922 ordinary. Exact
   compact/legacy bytes, signed/reopen and race, no latency claim.
+- [MA4794 clean suffix](ma4794/README.md): ten ordinary/race
+  groups each, three focused retire-all, both Linux and inverse.
+  Keeps the exact successor tail with no change to durability.
