@@ -41,6 +41,12 @@ failure; DeleteObjects parser vs xml.Unmarshal on 200k generated and mutated bod
 client shapes, plus FuzzDF123DeleteObjectsParser (2 min, 1.13M execs, clean); query decoders vs the incumbent
 parser. zeros3_df68_test.go's reference LIST closes its handles once per page like the handler.
 
+## Integration (DF123 + DF124, raw/qualification.txt)
+DF124_READY dbcaba76 merged into DF123_READY 909e8ee8 with no conflict (476742f7); Source map, Test map (DF124's
+test edit had shifted entries 33-40) and rgProducerSource regenerated. validate.sh fast PASS 184 s. validate.sh
+authority FAIL 950 s on one test, TestDF80Readahead/sequential overfetch: the known load flake, failing base and
+candidate 12/72 each under heavy load (raw/readahead-load.txt); strict DF80 rerun passes, acknowledged prior-failure.
+
 ## Thin spots
 Single 4-vCPU host, no PMU; LIST still scales poorly past 2 CPUs (pread syscalls, ~19% of CPU). End-to-end
 throughput over sockets was not separately measured. rclone could not be downloaded here (proxy refused).
