@@ -27,6 +27,8 @@
 - [MA4644](ma4644/PLAN.md) is the active standalone registry composition.
   [MA4628](ma4628/README.md) is the completed real ext4 holdout;
   the earlier MA4604 tmpfs fixture is not ext4 evidence.
+- [MA4658](ma4658/PLAN.md) prices ordered membership for interrupted
+  restore cleanup, keeping exact path ownership and skip decisions.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
   inventory write formatting controls, not a capture change.
 - [MA4654](ma4654/PLAN.md) makes a wide group through the real signed
