@@ -1,0 +1,27 @@
+=== RUN   TestDF117QuietPlacementOffloadHold
+--- PASS: TestDF117QuietPlacementOffloadHold (1.17s)
+=== RUN   TestDF117PlacementLifecycle
+    zeros3_df117_test.go:562: 34 passes placed 8 packs
+    zeros3_df117_test.go:422: pack classes: 33 incremental passes, verified against fresh classes
+    zeros3_df49_test.go:57: pack usages: 33 incremental, verified against the full walk
+--- PASS: TestDF117PlacementLifecycle (2.32s)
+=== RUN   TestDF117PlacementDamageFailsClosed
+2026/12/17 08:08:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF117PlacementDamageFailsClosed (0.08s)
+=== RUN   TestDF31OnlinePlacementLifecycle
+    zeros3_df31_linux_test.go:227: fixture: 3 hot packs
+    zeros3_df31_linux_test.go:255: 4 passes, 3 packs placed, 3 offloaded; 1001 reads, 94 writes; cold local 0, stubs 3
+    zeros3_df31_linux_test.go:300: after delete: 1 of 3 remote objects deleted, 0 uploaded, 2 left (2 referenced, 2 stubs)
+--- PASS: TestDF31OnlinePlacementLifecycle (10.65s)
+=== RUN   TestMA4982PlacementExactDestination
+2026/12/17 08:09:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 08:09:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma4982_test.go:98: MA4982 room=room selected=10 deferred=0 destination_probes=30
+    zeros3_ma4982_test.go:98: MA4982 room=pressure selected=2 deferred=8 destination_probes=30
+--- PASS: TestMA4982PlacementExactDestination (0.19s)
+=== RUN   TestMA4984FreshEpochPreservesRevivedPack
+2026/12/17 08:09:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 08:09:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma4984_test.go:99: MA4984 stage_cap=256 interrupted_candidates=2 late=1 fresh_retired=1 reclaimed=49640 newly_written=0 exact=37
+--- PASS: TestMA4984FreshEpochPreservesRevivedPack (0.17s)
+PASS

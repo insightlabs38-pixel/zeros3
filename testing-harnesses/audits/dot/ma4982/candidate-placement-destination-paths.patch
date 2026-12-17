@@ -1,0 +1,108 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117,36 +117,36 @@
+ //    43577    Pack reclamation and repacking (`zeros3 repack`)
+ //    45908    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+ //    46368    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50540    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    51052    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51565    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    52798    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61211    Delta sync client, credentials, and parallel transfer
+-//    65618    Bulk logical-chunk transport (v2)
+-//    66559    Recursive directory sync
+-//    67489    Remote replication (`zeros3 replicate`)
+-//    68859    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69834    Namespace (prefix/bucket) replication
+-//    72649    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72857    Snapshots and restore
+-//    75133    Structural diff and inspect (introspection)
+-//    77784    Portable snapshot bundles (`zeros3 bundle`)
+-//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125472    Verified decoded-window cache (B9)
+-//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129114    Windowed and estimated similarity deltas (extracted dcore)
+-//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145772    CLI dispatch, HTTP server/startup, and main
++//    50542    Optimization scheduling: dirty families, bounded slices (DF27)
++//    51054    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51567    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    52800    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    57227    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    60244    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    61213    Delta sync client, credentials, and parallel transfer
++//    65620    Bulk logical-chunk transport (v2)
++//    66561    Recursive directory sync
++//    67491    Remote replication (`zeros3 replicate`)
++//    68861    Peer-assisted corruption repair (`zeros3 repair`)
++//    69836    Namespace (prefix/bucket) replication
++//    72651    Copy-on-write namespace fork (`zeros3 fork`)
++//    72859    Snapshots and restore
++//    75135    Structural diff and inspect (introspection)
++//    77786    Portable snapshot bundles (`zeros3 bundle`)
++//    79608    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80488    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100057    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112448    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120348    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121434    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122790    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124022    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125474    Verified decoded-window cache (B9)
++//   127760    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129116    Windowed and estimated similarity deltas (extracted dcore)
++//   131375    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139502    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145774    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -50140,7 +50140,7 @@
+ 	})
+ 	compact := s.remoteCompactions(st, order, opt.MaxLivePercent)
+ 	staged := map[tier]int64{}
+-	ready := map[tier]bool{tierHot: true}
++	var paths [numTiers]string
+ 	classes := s.placeClasses(st, order, tg, pr)
+ 	for _, idx := range order {
+ 		p := st.packs[idx]
+@@ -50183,13 +50183,15 @@
+ 			if mask&(1<<t) == 0 {
+ 				continue
+ 			}
+-			if !ready[t] {
+-				if err := s.prepareTier(t); err != nil {
+-					return sel, fmt.Errorf("maintenance: placement: %w", err)
++			if paths[t] == "" {
++				if t != tierHot {
++					if err := s.prepareTier(t); err != nil {
++						return sel, fmt.Errorf("maintenance: placement: %w", err)
++					}
+ 				}
+-				ready[t] = true
++				paths[t] = tierPackDir(s.root, t)
+ 			}
+-			if s.space.spare(tierPackDir(s.root, t), staged[t]+need, 4) != nil {
++			if s.space.spare(paths[t], staged[t]+need, 4) != nil {
+ 				fits = false
+ 			}
+ 		}
+@@ -118630,7 +118632,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
++const rgProducerSource = "833efd00f040e5edb86dd559743ee74ef587316844633c2d62a5dcc480f1ad57"
+ 
+ // END rgProducerSource
+ 

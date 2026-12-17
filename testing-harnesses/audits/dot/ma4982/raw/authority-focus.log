@@ -1,0 +1,19 @@
+=== RUN   TestDF26SpaceGateAdmission
+--- PASS: TestDF26SpaceGateAdmission (0.00s)
+=== RUN   TestTierPolicy_RuleResolution
+=== RUN   TestTierPolicy_RuleResolution/built-in_defaults
+=== RUN   TestTierPolicy_RuleResolution/scope-wide_override
+=== RUN   TestTierPolicy_RuleResolution/bucket-wide_beats_scope-wide
+=== RUN   TestTierPolicy_RuleResolution/short_and_longer_prefix
+=== RUN   TestTierPolicy_RuleResolution/prefix_beats_bucket-wide_beats_scope-wide
+=== RUN   TestTierPolicy_RuleResolution/same_prefix_in_different_scopes
+=== RUN   TestTierPolicy_RuleResolution/deleted_bucket_history
+--- PASS: TestTierPolicy_RuleResolution (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/built-in_defaults (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/scope-wide_override (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/bucket-wide_beats_scope-wide (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/short_and_longer_prefix (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/prefix_beats_bucket-wide_beats_scope-wide (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/same_prefix_in_different_scopes (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/deleted_bucket_history (0.00s)
+PASS
