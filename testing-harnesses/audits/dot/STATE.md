@@ -33,6 +33,8 @@
   inventory write formatting controls, not a capture change.
 - [MA4654](ma4654/PLAN.md) makes a wide group through the real signed
   offload writer and sidecars before deciding about ordered-roster reuse.
+- [MA4662](ma4662/PLAN.md) conditionally combines the two proof-memory
+  changes from pristine only after both standalone qualifications.
 - [MA4652](ma4652/PLAN.md) genuine bundle ring is active; it is
   independent of the already qualified plain-pack-only verifier.
 - [MA4636](ma4636/PLAN.md): typed one-marshal registry seal, requeued after
