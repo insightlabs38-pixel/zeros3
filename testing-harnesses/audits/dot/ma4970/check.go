@@ -83,10 +83,14 @@ func TestMA4970OffloadDiscardedCohorts(t *testing.T) {
 			remoteBundleHold = c.hold
 			opt := DefaultRemoteOffloadOptions()
 			opt.online, opt.ignoreCohorts, opt.maxBytes = c.online, c.ignore, c.max
+			if c.max > 0 {
+				opt.BundleTarget = 384 << 10
+			}
 			ordinary := c.ignore || c.online && c.hold > 0
-			observe := func(dst *[32]byte) func([][]offloadMember) {
-				return func(groups [][]offloadMember) {
-					h := sha256.New()
+			observe := func(dst *[32]byte) func(string, [][]offloadMember) {
+				h := sha256.New()
+				return func(phase string, groups [][]offloadMember) {
+					_, _ = fmt.Fprintf(h, "%s:%d\n", phase, len(groups))
 					for _, g := range groups {
 						_, _ = fmt.Fprintf(h, "group:%d\n", len(g))
 						for _, x := range g {
@@ -101,6 +105,12 @@ func TestMA4970OffloadDiscardedCohorts(t *testing.T) {
 			var expected ma4970Work
 			wantRep, e := s.ma4970Offload(opt, 0, &expected, observe(&proof))
 			mustOK(t, e)
+			if c.max > 0 && wantRep.PendingPacks == 0 {
+				t.Fatalf("cap control did not defer any older groups: %+v", wantRep)
+			}
+			if proof == ([32]byte{}) {
+				t.Fatal("missing group fingerprint")
+			}
 			if wantRep.Packs+wantRep.HeldPacks+wantRep.PendingPacks < 12 || expected.roots < 384 || expected.lookups < 384 {
 				t.Fatalf("weak real fixture: %+v %+v", wantRep, expected)
 			}

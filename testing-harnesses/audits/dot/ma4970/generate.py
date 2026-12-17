@@ -6,7 +6,7 @@ b=s.index("\n}\n",a)+3
 m=s[a:b]
 old="func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, error) {"
 new="""type ma4970Work struct { roots,lookups int }
-func (s *Store) ma4970Offload(opt RemoteOffloadOptions, mode int, work *ma4970Work, observe func([][]offloadMember)) (RemoteOffloadReport, error) {"""
+func (s *Store) ma4970Offload(opt RemoteOffloadOptions, mode int, work *ma4970Work, observe func(string,[][]offloadMember)) (RemoteOffloadReport, error) {"""
 assert m.count(old)==1
 m=m.replace(old,new)
 a1='''\towners := map[int32]map[string]struct{}{}
@@ -31,5 +31,11 @@ assert m.count(old)==1
 m=m.replace(old,"cohort: remoteCohort(owners[int32(i)], opt.ignoreCohorts || skip)")
 old='\tif !opt.Apply || len(groups) == 0 {'
 assert m.count(old)==1
-m=m.replace(old,'\tobserve(groups)\n'+old)
+m=m.replace(old,'\tobserve("final",groups)\n'+old)
+old="\tgroups := planRemoteObjects(cands, opt)"
+assert m.count(old)==1
+m=m.replace(old,old+'\n\tobserve("before-hold",groups)')
+old="\tvar planned int64"
+assert m.count(old)==1
+m=m.replace(old,'\tobserve("before-cap",groups)\n'+old)
 q.write_text(s[:b]+'\n\n'+m+s[b:])

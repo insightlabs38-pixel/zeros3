@@ -1,0 +1,5 @@
+# Why the no-op and nil observers remain separate
+
+The pinned reachability scanner sorts live namespaces, uploads and retained histories when an observer is set. More importantly `actx.refold = obs != nil`: repeated roots that reach the same authority body refold its own chunk closures for observation. The first authenticated body walk remains necessary in both routes; a nil observer removes later per-root refolds and several materializations, which is not the same experiment as discarding unused cohort bookkeeping.
+
+The normal/race plan comparators exercise current and historical entries but do not on their own qualify this authority-path change. Require separate shared authority-body ancestry, snapshot/part-list, stale/invalid closure and exact readback evidence before proposing nil for runtime. The narrower nonnil no-op keeps the original enumeration, authentication, metadata decisions, representation and error path. The previously qualified DF121/122 binary mark patch (MA4708) was a different change and should not be stacked.
