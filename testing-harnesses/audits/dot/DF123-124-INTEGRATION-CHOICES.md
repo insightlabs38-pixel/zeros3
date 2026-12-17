@@ -71,10 +71,10 @@ not permission to merge or stack producer stamps.
 
 ## Qualification queue
 
-- [MA4846](ma4846/PLAN.md): take this catalog-only candidate first
-  if its race, focused authority, and dual Linux gate passes. The
-  [warm signed evidence](ma4840/RESULT.md) is 32.6→0.6 MB on 96 paged
-  snapshots, without sharing validation across separate requests.
+- [MA4846](ma4846/README.md): catalog-only carry is qualified on this
+  owner and independent of the show writer. Take it first. The [warm
+  signed evidence](ma4840/RESULT.md) is 32.6→0.6 MB on 96 paged snapshots,
+  without sharing validation across separate requests.
 - [MA4848](ma4848/PLAN.md): composed writer plus verified paged-row
   replay. [Independent HTTP/2](ma4842/RESULT.md) showed 18–31% less
   ordinary CPU. Use the composed patch **instead of** MA4828 if
