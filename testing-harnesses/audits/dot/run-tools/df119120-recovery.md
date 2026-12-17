@@ -47,3 +47,8 @@ The allowed serial launcher first checks each selected run script's
 syntax and own completion-guard reference. MA4628 was corrected to
 check MA4628 instead of inheriting MA4604's early return. This lint
 is not a substitute for examining exact phase receipts.
+
+The launcher preflight also rejects an ext4 guard without a preceding
+producer for the same mount report. MA4636's first startup did not
+reach a Go test because of that stale copied check; only MA4636 was
+requeued after correction.

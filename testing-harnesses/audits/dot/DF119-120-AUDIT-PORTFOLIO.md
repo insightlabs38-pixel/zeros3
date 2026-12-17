@@ -63,7 +63,8 @@ or the constituent patches, not both.
   96→8 with 256 extra bytes; no request reduction on scatter.
 - [MA4608: early manifest batch admission](ma4608/README.md).
   36.42→1.86 MB batch-source reads with identical requests and fallback;
-  packed admission remains a separate experiment.
+  [MA4634](ma4634/README.md) also tested indexed sources: 124 packed rows;
+  bounded indexed reads restore 19 requests versus 143 for point fallback.
 - [MA4614](ma4614/README.md) and [MA4616](ma4616/README.md): real ext4
   allocation for loose and packed manifests and after survivor pruning.
   Tiny packs save 3.8 MB before pruning but scattered survivors can pin

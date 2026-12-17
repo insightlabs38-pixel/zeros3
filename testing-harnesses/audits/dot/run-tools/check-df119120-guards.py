@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 import re
 import subprocess
+import shlex
 
 p = argparse.ArgumentParser()
 p.add_argument("stages", nargs="+")
@@ -17,8 +18,21 @@ for stage in a.stages:
     if not run.is_file() or run.is_symlink():
         raise SystemExit(f"{stage}: requires a regular launcher")
     subprocess.run(["bash", "-n", str(run)], check=True)
+    source = run.read_text()
     guards = re.findall(r"^\s*test ! -f (ma\d+)/run\.exit \|\| exit 0\s*$",
-                        run.read_text(), flags=re.MULTILINE)
+                        source, flags=re.MULTILINE)
     if guards != [stage]:
         raise SystemExit(f"{stage}: wrong completion guard {guards!r}")
+    written_mount_reports = set()
+    for line in source.splitlines():
+        if "storage-fstype.txt" not in line:
+            continue
+        line = line.strip()
+        if line.startswith("findmnt ") and ">" in line:
+            written_mount_reports.update(shlex.split(line.split(">", 1)[1]))
+        elif line.startswith("grep -qx ext4 "):
+            target = shlex.split(line)[-1]
+            if target not in written_mount_reports:
+                raise SystemExit(f"{stage}: ext4 guard has no preceding mount-report export")
+
 print(f"verified {len(a.stages)} stage launchers")
