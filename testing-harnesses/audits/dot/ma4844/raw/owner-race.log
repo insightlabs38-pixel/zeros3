@@ -1,0 +1,81 @@
+=== RUN   TestMA4844Progressive
+=== RUN   TestMA4844Progressive/rows=1500
+    zeros3_ma4844_test.go:83: MA4844 complete n=1500 round=0 arm=0 alloc=5051080 ns=33850804
+    zeros3_ma4844_test.go:96: MA4844 partial n=1500 round=0 arm=0 alloc=1255616 cap=1954
+    zeros3_ma4844_test.go:83: MA4844 complete n=1500 round=0 arm=1 alloc=5020184 ns=30068215
+    zeros3_ma4844_test.go:96: MA4844 partial n=1500 round=0 arm=1 alloc=3967832 cap=32768
+    zeros3_ma4844_test.go:83: MA4844 complete n=1500 round=0 arm=2 alloc=5023248 ns=29936156
+    zeros3_ma4844_test.go:96: MA4844 partial n=1500 round=0 arm=2 alloc=1452224 cap=4188
+    zeros3_ma4844_test.go:83: MA4844 complete n=1500 round=0 arm=3 alloc=5019688 ns=381536085
+    zeros3_ma4844_test.go:96: MA4844 partial n=1500 round=0 arm=3 alloc=1256016 cap=1954
+    zeros3_ma4844_test.go:83: MA4844 complete n=1500 round=1 arm=1 alloc=5026432 ns=101596120
+    zeros3_ma4844_test.go:96: MA4844 partial n=1500 round=1 arm=1 alloc=3967832 cap=32768
+    zeros3_ma4844_test.go:83: MA4844 complete n=1500 round=1 arm=2 alloc=5016272 ns=48033542
+    zeros3_ma4844_test.go:96: MA4844 partial n=1500 round=1 arm=2 alloc=1452624 cap=4188
+    zeros3_ma4844_test.go:83: MA4844 complete n=1500 round=1 arm=3 alloc=5022616 ns=38254572
+    zeros3_ma4844_test.go:96: MA4844 partial n=1500 round=1 arm=3 alloc=1255616 cap=1954
+    zeros3_ma4844_test.go:83: MA4844 complete n=1500 round=1 arm=0 alloc=5023152 ns=34102570
+    zeros3_ma4844_test.go:96: MA4844 partial n=1500 round=1 arm=0 alloc=1255616 cap=1954
+    zeros3_ma4844_test.go:83: MA4844 complete n=1500 round=2 arm=2 alloc=5021576 ns=34532002
+    zeros3_ma4844_test.go:96: MA4844 partial n=1500 round=2 arm=2 alloc=1452224 cap=4188
+    zeros3_ma4844_test.go:83: MA4844 complete n=1500 round=2 arm=3 alloc=5015744 ns=46832299
+    zeros3_ma4844_test.go:96: MA4844 partial n=1500 round=2 arm=3 alloc=1255616 cap=1954
+    zeros3_ma4844_test.go:83: MA4844 complete n=1500 round=2 arm=0 alloc=5019096 ns=44953829
+    zeros3_ma4844_test.go:96: MA4844 partial n=1500 round=2 arm=0 alloc=1256016 cap=1954
+    zeros3_ma4844_test.go:83: MA4844 complete n=1500 round=2 arm=1 alloc=5023968 ns=37191531
+    zeros3_ma4844_test.go:96: MA4844 partial n=1500 round=2 arm=1 alloc=3967432 cap=32768
+=== RUN   TestMA4844Progressive/rows=5000
+    zeros3_ma4844_test.go:83: MA4844 complete n=5000 round=0 arm=0 alloc=17407640 ns=117114793
+    zeros3_ma4844_test.go:96: MA4844 partial n=5000 round=0 arm=0 alloc=4580208 cap=6144
+    zeros3_ma4844_test.go:83: MA4844 complete n=5000 round=0 arm=1 alloc=16167024 ns=108654214
+    zeros3_ma4844_test.go:96: MA4844 partial n=5000 round=0 arm=1 alloc=5775840 cap=32768
+    zeros3_ma4844_test.go:83: MA4844 complete n=5000 round=0 arm=2 alloc=16524672 ns=95512983
+    zeros3_ma4844_test.go:96: MA4844 partial n=5000 round=0 arm=2 alloc=4366552 cap=12564
+    zeros3_ma4844_test.go:83: MA4844 complete n=5000 round=0 arm=3 alloc=17409016 ns=127560611
+    zeros3_ma4844_test.go:96: MA4844 partial n=5000 round=0 arm=3 alloc=4580208 cap=6144
+    zeros3_ma4844_test.go:83: MA4844 complete n=5000 round=1 arm=1 alloc=16162336 ns=111404775
+    zeros3_ma4844_test.go:96: MA4844 partial n=5000 round=1 arm=1 alloc=5776240 cap=32768
+    zeros3_ma4844_test.go:83: MA4844 complete n=5000 round=1 arm=2 alloc=16525472 ns=98748567
+    zeros3_ma4844_test.go:96: MA4844 partial n=5000 round=1 arm=2 alloc=4367216 cap=12564
+    zeros3_ma4844_test.go:83: MA4844 complete n=5000 round=1 arm=3 alloc=17402528 ns=109357665
+    zeros3_ma4844_test.go:96: MA4844 partial n=5000 round=1 arm=3 alloc=4579544 cap=6144
+    zeros3_ma4844_test.go:83: MA4844 complete n=5000 round=1 arm=0 alloc=17399736 ns=102622254
+    zeros3_ma4844_test.go:96: MA4844 partial n=5000 round=1 arm=0 alloc=4579808 cap=6144
+    zeros3_ma4844_test.go:83: MA4844 complete n=5000 round=2 arm=2 alloc=16530136 ns=95678403
+    zeros3_ma4844_test.go:96: MA4844 partial n=5000 round=2 arm=2 alloc=4367216 cap=12564
+    zeros3_ma4844_test.go:83: MA4844 complete n=5000 round=2 arm=3 alloc=17411120 ns=103428461
+    zeros3_ma4844_test.go:96: MA4844 partial n=5000 round=2 arm=3 alloc=4580208 cap=6144
+    zeros3_ma4844_test.go:83: MA4844 complete n=5000 round=2 arm=0 alloc=17413448 ns=416729635
+    zeros3_ma4844_test.go:96: MA4844 partial n=5000 round=2 arm=0 alloc=4580208 cap=6144
+    zeros3_ma4844_test.go:83: MA4844 complete n=5000 round=2 arm=1 alloc=16169816 ns=94732705
+    zeros3_ma4844_test.go:96: MA4844 partial n=5000 round=2 arm=1 alloc=5776240 cap=32768
+=== RUN   TestMA4844Progressive/rows=24000
+    zeros3_ma4844_test.go:83: MA4844 complete n=24000 round=0 arm=0 alloc=83800936 ns=562899996
+    zeros3_ma4844_test.go:96: MA4844 partial n=24000 round=0 arm=0 alloc=22680880 cap=26158
+    zeros3_ma4844_test.go:83: MA4844 complete n=24000 round=0 arm=1 alloc=75931280 ns=448683227
+    zeros3_ma4844_test.go:96: MA4844 partial n=24000 round=0 arm=1 alloc=15578416 cap=32768
+    zeros3_ma4844_test.go:83: MA4844 complete n=24000 round=0 arm=2 alloc=77407576 ns=517772442
+    zeros3_ma4844_test.go:96: MA4844 partial n=24000 round=0 arm=2 alloc=17052976 cap=32768
+    zeros3_ma4844_test.go:83: MA4844 complete n=24000 round=0 arm=3 alloc=83806960 ns=456101199
+    zeros3_ma4844_test.go:96: MA4844 partial n=24000 round=0 arm=3 alloc=22680480 cap=26158
+    zeros3_ma4844_test.go:83: MA4844 complete n=24000 round=1 arm=1 alloc=75934296 ns=435379088
+    zeros3_ma4844_test.go:96: MA4844 partial n=24000 round=1 arm=1 alloc=15578416 cap=32768
+    zeros3_ma4844_test.go:83: MA4844 complete n=24000 round=1 arm=2 alloc=77408792 ns=877887710
+    zeros3_ma4844_test.go:96: MA4844 partial n=24000 round=1 arm=2 alloc=17052976 cap=32768
+    zeros3_ma4844_test.go:83: MA4844 complete n=24000 round=1 arm=3 alloc=83821120 ns=495517081
+    zeros3_ma4844_test.go:96: MA4844 partial n=24000 round=1 arm=3 alloc=22680880 cap=26158
+    zeros3_ma4844_test.go:83: MA4844 complete n=24000 round=1 arm=0 alloc=83796680 ns=530388572
+    zeros3_ma4844_test.go:96: MA4844 partial n=24000 round=1 arm=0 alloc=22680880 cap=26158
+    zeros3_ma4844_test.go:83: MA4844 complete n=24000 round=2 arm=2 alloc=77415584 ns=997810960
+    zeros3_ma4844_test.go:96: MA4844 partial n=24000 round=2 arm=2 alloc=17052976 cap=32768
+    zeros3_ma4844_test.go:83: MA4844 complete n=24000 round=2 arm=3 alloc=83798336 ns=523168493
+    zeros3_ma4844_test.go:96: MA4844 partial n=24000 round=2 arm=3 alloc=22680880 cap=26158
+    zeros3_ma4844_test.go:83: MA4844 complete n=24000 round=2 arm=0 alloc=83797376 ns=487571117
+    zeros3_ma4844_test.go:96: MA4844 partial n=24000 round=2 arm=0 alloc=22680880 cap=26158
+    zeros3_ma4844_test.go:83: MA4844 complete n=24000 round=2 arm=1 alloc=75937848 ns=798813361
+    zeros3_ma4844_test.go:96: MA4844 partial n=24000 round=2 arm=1 alloc=15578416 cap=32768
+--- PASS: TestMA4844Progressive (12.91s)
+    --- PASS: TestMA4844Progressive/rows=1500 (1.18s)
+    --- PASS: TestMA4844Progressive/rows=5000 (2.05s)
+    --- PASS: TestMA4844Progressive/rows=24000 (9.67s)
+PASS
