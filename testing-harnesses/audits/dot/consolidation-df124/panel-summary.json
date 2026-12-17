@@ -1,0 +1,74 @@
+{
+  "BenchmarkFB02SnapshotSessionOpen1k": {
+    "candidate_median_ns_allocbytes_allocs": [
+      1049004.0,
+      718056.0,
+      5020.0
+    ],
+    "candidate_timing_wins_against_both": 0,
+    "stock_flank_relative_spread": [
+      0.0798,
+      0.6176,
+      0.2298
+    ],
+    "stock_median_ns_allocbytes_allocs": [
+      887377.5,
+      718056.0,
+      5020.0
+    ]
+  },
+  "BenchmarkP3Stats": {
+    "candidate_median_ns_allocbytes_allocs": [
+      5465634.0,
+      3195264.0,
+      14764.0
+    ],
+    "candidate_timing_wins_against_both": 0,
+    "stock_flank_relative_spread": [
+      0.3625,
+      0.1555,
+      0.2805
+    ],
+    "stock_median_ns_allocbytes_allocs": [
+      6336682.5,
+      3446282.0,
+      14909.5
+    ]
+  },
+  "BenchmarkP3VerifyDeep": {
+    "candidate_median_ns_allocbytes_allocs": [
+      17116454.0,
+      4703428.0,
+      16988.0
+    ],
+    "candidate_timing_wins_against_both": 2,
+    "stock_flank_relative_spread": [
+      0.3565,
+      0.0435,
+      0.0183
+    ],
+    "stock_median_ns_allocbytes_allocs": [
+      16658576.0,
+      4705786.0,
+      16989.0
+    ]
+  },
+  "BenchmarkRepPackedWholeCAR": {
+    "candidate_median_ns_allocbytes_allocs": [
+      18973148.0,
+      20829548.0,
+      14076.0
+    ],
+    "candidate_timing_wins_against_both": 1,
+    "stock_flank_relative_spread": [
+      1.2583,
+      0.1932,
+      0.1063
+    ],
+    "stock_median_ns_allocbytes_allocs": [
+      18964411.5,
+      21196588.0,
+      18089.0
+    ]
+  }
+}

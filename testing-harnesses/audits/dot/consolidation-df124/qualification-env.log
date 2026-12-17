@@ -1,0 +1,8 @@
+go version go1.27.0 linux/amd64
+cpus=9
+MemTotal:       10206448 kB
+focused_store_fs=ext4
+suite_scratch_fs=tmpfs
+tmpfs
+GOMAXPROCS=3 GOFLAGS=-p=2 -buildvcs=false
+dd628355d91f778640b4536f8949badf600d9a7b

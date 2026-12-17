@@ -1,0 +1,7 @@
+stock occupied bind: refused, readiness marker=True
+candidate occupied bind: refused, readiness marker=False
+stock invalid TLS: refused, readiness marker=True
+candidate invalid TLS: refused, readiness marker=False
+stock HTTP body control: reachable assigned port, exact signed 200, clean SIGTERM
+candidate HTTP: reachable assigned port, exact signed 200, clean SIGTERM
+candidate TLS: reachable assigned port, exact signed 200, clean SIGTERM

@@ -1,0 +1,138 @@
+=== RUN   TestConsolidationDueSignedLifecycle
+    zeros3_consolidation_maintenance_test.go:60: MA5000 due states exact; signed bodies=5 provider objects=8 to 5
+--- PASS: TestConsolidationDueSignedLifecycle (0.57s)
+=== RUN   TestConsolidationCoalesceIdenticalSignedRoots
+2026/12/17 16:26:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 16:26:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_consolidation_maintenance_test.go:155: MA5002 roots=6 runs=6 distinct=2 protected_packs=12 owner_bodies=66 restored_bodies=72
+--- PASS: TestConsolidationCoalesceIdenticalSignedRoots (0.15s)
+=== RUN   TestConsolidationKeptSingletonLeavesNoRetirement
+=== RUN   TestConsolidationKeptSingletonLeavesNoRetirement/locality-stage-0
+2026/12/17 16:26:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 16:26:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_consolidation_maintenance_test.go:183: MA5016 epoch=0 layout=locality stage_cap=0 packs=96 bytes_written=0 pending_retire=0
+    zeros3_consolidation_maintenance_test.go:183: MA5016 epoch=1 layout=locality stage_cap=0 packs=96 bytes_written=0 pending_retire=0
+    zeros3_consolidation_maintenance_test.go:183: MA5016 epoch=2 layout=locality stage_cap=0 packs=96 bytes_written=0 pending_retire=0
+=== RUN   TestConsolidationKeptSingletonLeavesNoRetirement/locality-stage-1048576
+2026/12/17 16:26:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 16:26:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_consolidation_maintenance_test.go:183: MA5016 epoch=0 layout=locality stage_cap=1048576 packs=96 bytes_written=4477 pending_retire=0
+    zeros3_consolidation_maintenance_test.go:183: MA5016 epoch=1 layout=locality stage_cap=1048576 packs=96 bytes_written=4502 pending_retire=0
+    zeros3_consolidation_maintenance_test.go:183: MA5016 epoch=2 layout=locality stage_cap=1048576 packs=96 bytes_written=4495 pending_retire=0
+=== RUN   TestConsolidationKeptSingletonLeavesNoRetirement/digest-stage-0
+2026/12/17 16:26:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 16:26:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_consolidation_maintenance_test.go:183: MA5016 epoch=0 layout=digest stage_cap=0 packs=96 bytes_written=4477 pending_retire=0
+    zeros3_consolidation_maintenance_test.go:183: MA5016 epoch=1 layout=digest stage_cap=0 packs=96 bytes_written=4502 pending_retire=0
+    zeros3_consolidation_maintenance_test.go:183: MA5016 epoch=2 layout=digest stage_cap=0 packs=96 bytes_written=4495 pending_retire=0
+--- PASS: TestConsolidationKeptSingletonLeavesNoRetirement (0.30s)
+    --- PASS: TestConsolidationKeptSingletonLeavesNoRetirement/locality-stage-0 (0.11s)
+    --- PASS: TestConsolidationKeptSingletonLeavesNoRetirement/locality-stage-1048576 (0.10s)
+    --- PASS: TestConsolidationKeptSingletonLeavesNoRetirement/digest-stage-0 (0.09s)
+=== RUN   TestConsolidationWideReaderAndRetire
+2026/12/17 16:26:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 16:26:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_consolidation_maintenance_test.go:339: MA5032 packs=4160 retired=64 dead_files_absent=64 signed_survivors=241 all_live_deep_verified=4096
+--- PASS: TestConsolidationWideReaderAndRetire (1.78s)
+=== RUN   TestConsolidationRealUnlinkFailurePrefix
+    zeros3_consolidation_maintenance_test.go:408: MA5038 ordered real failure 1 unlink/7 bytes; retry 2/24; nonready untouched; 121 exact generic key pairs
+--- PASS: TestConsolidationRealUnlinkFailurePrefix (0.00s)
+=== RUN   TestConsolidationReleaseRetainsAcknowledgement
+--- PASS: TestConsolidationReleaseRetainsAcknowledgement (0.00s)
+=== RUN   TestConsolidationConcurrentDurableSuffix
+--- PASS: TestConsolidationConcurrentDurableSuffix (0.01s)
+=== RUN   TestConsolidationRestoreSlabGuard
+--- PASS: TestConsolidationRestoreSlabGuard (0.00s)
+=== RUN   TestConsolidationWindowRetention
+    zeros3_consolidation_namespace_test.go:193: MA4818 actual mapper invoked 64 not one million times on initial clean refusal
+--- PASS: TestConsolidationWindowRetention (0.00s)
+=== RUN   TestConsolidationWideNativeRestore
+--- PASS: TestConsolidationWideNativeRestore (0.03s)
+=== RUN   TestConsolidationWideLateErrorMatchesStock
+--- PASS: TestConsolidationWideLateErrorMatchesStock (0.00s)
+=== RUN   TestConsolidationGuardedSnapshotShow
+=== RUN   TestConsolidationGuardedSnapshotShow/paged=false
+    zeros3_consolidation_namespace_test.go:380: exact bounded HTTP/2 body paged=false bytes=2048194 length=-1
+=== RUN   TestConsolidationGuardedSnapshotShow/paged=true
+    zeros3_consolidation_namespace_test.go:380: exact bounded HTTP/2 body paged=true bytes=2048194 length=2048194
+--- PASS: TestConsolidationGuardedSnapshotShow (0.18s)
+    --- PASS: TestConsolidationGuardedSnapshotShow/paged=false (0.10s)
+    --- PASS: TestConsolidationGuardedSnapshotShow/paged=true (0.08s)
+=== RUN   TestConsolidationExactStatsAcrossReopen
+--- PASS: TestConsolidationExactStatsAcrossReopen (0.02s)
+=== RUN   TestConsolidationReplayPayloadSignature
+    zeros3_consolidation_serving_test.go:103: MA4778 bytes=0 stream=false retry=false exact_attempts=6
+    zeros3_consolidation_serving_test.go:103: MA4778 bytes=0 stream=false retry=true exact_attempts=12
+    zeros3_consolidation_serving_test.go:103: MA4778 bytes=0 stream=true retry=false exact_attempts=6
+    zeros3_consolidation_serving_test.go:103: MA4778 bytes=0 stream=true retry=true exact_attempts=12
+    zeros3_consolidation_serving_test.go:103: MA4778 bytes=8388608 stream=false retry=false exact_attempts=6
+    zeros3_consolidation_serving_test.go:103: MA4778 bytes=8388608 stream=false retry=true exact_attempts=12
+    zeros3_consolidation_serving_test.go:103: MA4778 bytes=8388608 stream=true retry=false exact_attempts=6
+    zeros3_consolidation_serving_test.go:103: MA4778 bytes=8388608 stream=true retry=true exact_attempts=12
+--- PASS: TestConsolidationReplayPayloadSignature (0.14s)
+=== RUN   TestConsolidationConcurrentDelete
+--- PASS: TestConsolidationConcurrentDelete (0.01s)
+=== RUN   TestConsolidationSkippedWindowAccounting
+--- PASS: TestConsolidationSkippedWindowAccounting (1.59s)
+=== RUN   TestConsolidationEnvelopeAccountingEdges
+--- PASS: TestConsolidationEnvelopeAccountingEdges (0.17s)
+=== RUN   TestConsolidationBoundedWriterAndRefusal
+--- PASS: TestConsolidationBoundedWriterAndRefusal (0.01s)
+=== RUN   TestConsolidationWriterBounds
+--- PASS: TestConsolidationWriterBounds (0.00s)
+=== RUN   TestConsolidationSmallBodyGrouping
+--- PASS: TestConsolidationSmallBodyGrouping (0.00s)
+=== RUN   TestConsolidationRootReplacementFIFO
+--- PASS: TestConsolidationRootReplacementFIFO (0.00s)
+=== RUN   TestConsolidationSQLiteNodeScopes
+--- PASS: TestConsolidationSQLiteNodeScopes (0.00s)
+=== RUN   TestConsolidationCARWidths
+--- PASS: TestConsolidationCARWidths (0.00s)
+=== RUN   TestConsolidationSaturatedPackProof
+--- PASS: TestConsolidationSaturatedPackProof (0.00s)
+=== RUN   TestDF100RestoreCommitWitness
+=== RUN   TestDF100RestoreCommitWitness/paged=false
+=== RUN   TestDF100RestoreCommitWitness/paged=true
+--- PASS: TestDF100RestoreCommitWitness (1.99s)
+    --- PASS: TestDF100RestoreCommitWitness/paged=false (0.88s)
+    --- PASS: TestDF100RestoreCommitWitness/paged=true (1.12s)
+=== RUN   TestDF119RestoreResume
+--- PASS: TestDF119RestoreResume (1.21s)
+=== RUN   TestDF123ListReleasesDescriptors
+--- PASS: TestDF123ListReleasesDescriptors (0.03s)
+=== RUN   TestDF38CollectFailsClosed
+=== RUN   TestDF38CollectFailsClosed/registry-missing
+    zeros3_df38_test.go:484: refused: remote collect: remote registry is missing: the repository's protection state is unknown (it is never recreated implicitly); nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-corrupt
+    zeros3_df38_test.go:484: refused: remote collect: remote registry is damaged: digest mismatch; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-rolled-back
+    zeros3_df38_test.go:484: refused: remote collect: remote registry generation 1 is behind this owner's 2: it was rolled back; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-emptied-same-generation
+    zeros3_df38_test.go:484: refused: remote collect: remote registry generation 2 differs from the one this owner wrote; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-advanced-by-another-writer
+    zeros3_df38_test.go:484: refused: remote collect: remote registry generation 3 is ahead of this owner's 2: another process wrote it; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-foreign-repository
+    zeros3_df38_test.go:484: refused: remote collect: remote registry is repository 33462691f43499d458449cb0f55ee9a9, this store expects 659da2f4e2fa5b982dd302e476052f10; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/owner-epoch-moved
+    zeros3_df38_test.go:484: refused: remote collect: remote registry names owner epoch 2 (bbb7f61d), this store holds epoch 1 (8dcc6d7d): ownership moved to another directory; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/manifest-missing
+    zeros3_df38_test.go:484: refused: remote collect: root 20261217-212635-8325dc51897ceaee: remote get meta/roots/20261217-212635-8325dc51897ceaee.zbr: remote object is missing; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/manifest-corrupt
+    zeros3_df38_test.go:484: refused: remote collect: root 20261217-212635-f0808f82dd88969a: manifest differs from its registry entry; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/local-state-damaged
+    zeros3_df38_test.go:484: refused: remote collect refused: remote: REMOTE-MANAGED.json is damaged: digest mismatch
+=== RUN   TestDF38CollectFailsClosed/local-state-missing
+    zeros3_df38_test.go:484: refused: remote collect is disabled: the repository is not managed (run `zeros3 remote manage -init`; see docs/OPERATIONS.md)
+--- PASS: TestDF38CollectFailsClosed (2.43s)
+    --- PASS: TestDF38CollectFailsClosed/registry-missing (0.19s)
+    --- PASS: TestDF38CollectFailsClosed/registry-corrupt (0.20s)
+    --- PASS: TestDF38CollectFailsClosed/registry-rolled-back (0.34s)
+    --- PASS: TestDF38CollectFailsClosed/registry-emptied-same-generation (0.24s)
+    --- PASS: TestDF38CollectFailsClosed/registry-advanced-by-another-writer (0.20s)
+    --- PASS: TestDF38CollectFailsClosed/registry-foreign-repository (0.22s)
+    --- PASS: TestDF38CollectFailsClosed/owner-epoch-moved (0.21s)
+    --- PASS: TestDF38CollectFailsClosed/manifest-missing (0.18s)
+    --- PASS: TestDF38CollectFailsClosed/manifest-corrupt (0.20s)
+    --- PASS: TestDF38CollectFailsClosed/local-state-damaged (0.19s)
+    --- PASS: TestDF38CollectFailsClosed/local-state-missing (0.27s)
+PASS

@@ -1,0 +1,37 @@
+round	arm	benchmark row
+1	a	BenchmarkFB02SnapshotSessionOpen1k-3   	       2	    862222 ns/op	    263196 payload-B	  718056 B/op	    5020 allocs/op
+1	a	BenchmarkRepPackedWholeCAR-3           	       2	  18814823 ns/op	 323.62 MB/s	21331752 B/op	   18089 allocs/op
+1	a	BenchmarkP3Stats-3        	       2	   4819596 ns/op	 3440160 B/op	   14908 allocs/op
+1	a	BenchmarkP3VerifyDeep-3   	       2	  19534314 ns/op	 4704144 B/op	   16989 allocs/op
+1	b	BenchmarkFB02SnapshotSessionOpen1k-3   	       2	   1049004 ns/op	    263196 payload-B	  718056 B/op	    5020 allocs/op
+1	b	BenchmarkRepPackedWholeCAR-3           	       2	  17286688 ns/op	 352.23 MB/s	20829548 B/op	   14076 allocs/op
+1	b	BenchmarkP3Stats-3        	       2	   5336808 ns/op	 3195264 B/op	   14764 allocs/op
+1	b	BenchmarkP3VerifyDeep-3   	       2	  17116454 ns/op	 4711420 B/op	   16989 allocs/op
+1	c	BenchmarkFB02SnapshotSessionOpen1k-3   	       2	    933865 ns/op	    263196 payload-B	  718056 B/op	    5020 allocs/op
+1	c	BenchmarkRepPackedWholeCAR-3           	       2	  82654294 ns/op	  73.67 MB/s	21196592 B/op	   18089 allocs/op
+1	c	BenchmarkP3Stats-3        	       2	   6953696 ns/op	 3439696 B/op	   14907 allocs/op
+1	c	BenchmarkP3VerifyDeep-3   	       2	  28009576 ns/op	 4712140 B/op	   16991 allocs/op
+2	a	BenchmarkFB02SnapshotSessionOpen1k-3   	       2	   1475218 ns/op	    263196 payload-B	  718056 B/op	    5020 allocs/op
+2	a	BenchmarkRepPackedWholeCAR-3           	       2	  20859876 ns/op	 291.89 MB/s	21196584 B/op	   18089 allocs/op
+2	a	BenchmarkP3Stats-3        	       2	   7092454 ns/op	 3444244 B/op	   14910 allocs/op
+2	a	BenchmarkP3VerifyDeep-3   	       2	  17021222 ns/op	 4699836 B/op	   16989 allocs/op
+2	b	BenchmarkFB02SnapshotSessionOpen1k-3   	       2	   1269952 ns/op	    263196 payload-B	  718056 B/op	    5020 allocs/op
+2	b	BenchmarkRepPackedWholeCAR-3           	       2	  18973148 ns/op	 320.92 MB/s	20829584 B/op	   14076 allocs/op
+2	b	BenchmarkP3Stats-3        	       2	   6811149 ns/op	 3193592 B/op	   14764 allocs/op
+2	b	BenchmarkP3VerifyDeep-3   	       2	  16076118 ns/op	 4702984 B/op	   16986 allocs/op
+2	c	BenchmarkFB02SnapshotSessionOpen1k-3   	       2	    779112 ns/op	    263195 payload-B	  718056 B/op	    5020 allocs/op
+2	c	BenchmarkRepPackedWholeCAR-3           	       2	  17185118 ns/op	 354.31 MB/s	21196568 B/op	   18089 allocs/op
+2	c	BenchmarkP3Stats-3        	       2	   6068893 ns/op	 3448792 B/op	   14910 allocs/op
+2	c	BenchmarkP3VerifyDeep-3   	       2	  16295930 ns/op	 4707428 B/op	   16989 allocs/op
+3	a	BenchmarkFB02SnapshotSessionOpen1k-3   	       2	    724458 ns/op	    263196 payload-B	  718056 B/op	    5020 allocs/op
+3	a	BenchmarkRepPackedWholeCAR-3           	       2	  17183986 ns/op	 354.33 MB/s	21196368 B/op	   18088 allocs/op
+3	a	BenchmarkP3Stats-3        	       2	   4979746 ns/op	 3448320 B/op	   14909 allocs/op
+3	a	BenchmarkP3VerifyDeep-3   	       2	  15240613 ns/op	 4708128 B/op	   16990 allocs/op
+3	b	BenchmarkFB02SnapshotSessionOpen1k-3   	       2	    858692 ns/op	    263196 payload-B	  718056 B/op	    5020 allocs/op
+3	b	BenchmarkRepPackedWholeCAR-3           	       2	  19188858 ns/op	 317.31 MB/s	20694184 B/op	   14074 allocs/op
+3	b	BenchmarkP3Stats-3        	       2	   5465634 ns/op	 3195400 B/op	   14763 allocs/op
+3	b	BenchmarkP3VerifyDeep-3   	       2	  17979271 ns/op	 4703428 B/op	   16988 allocs/op
+3	c	BenchmarkFB02SnapshotSessionOpen1k-3   	       2	    912533 ns/op	    263196 payload-B	  718056 B/op	    5020 allocs/op
+3	c	BenchmarkRepPackedWholeCAR-3           	       2	  19114000 ns/op	 318.55 MB/s	21331808 B/op	   18090 allocs/op
+3	c	BenchmarkP3Stats-3        	       2	   6604472 ns/op	 3449044 B/op	   14912 allocs/op
+3	c	BenchmarkP3VerifyDeep-3   	       2	  15522101 ns/op	 4703452 B/op	   16988 allocs/op
