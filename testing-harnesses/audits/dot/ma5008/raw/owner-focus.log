@@ -1,0 +1,46 @@
+=== RUN   TestMA5008Exact
+    clean_test.go:68: MA5008 exact 100 full parsed manifests and 10 damaged controls
+--- PASS: TestMA5008Exact (0.02s)
+=== RUN   TestMA5008Paired
+    clean_test.go:96: MA5008 shape=repeat n=12 r=0 arm=0 ns=2535059 bytes=985538 allocs=48
+    clean_test.go:96: MA5008 shape=repeat n=12 r=0 arm=1 ns=2670317 bytes=84416 allocs=37
+    clean_test.go:96: MA5008 shape=repeat n=12 r=1 arm=1 ns=2366521 bytes=84416 allocs=37
+    clean_test.go:96: MA5008 shape=repeat n=12 r=1 arm=0 ns=2620573 bytes=985540 allocs=48
+    clean_test.go:96: MA5008 shape=repeat n=12 r=2 arm=0 ns=2691058 bytes=985536 allocs=48
+    clean_test.go:96: MA5008 shape=repeat n=12 r=2 arm=1 ns=2518883 bytes=84416 allocs=37
+    clean_test.go:96: MA5008 shape=repeat n=12 r=3 arm=1 ns=2316068 bytes=84416 allocs=37
+    clean_test.go:96: MA5008 shape=repeat n=12 r=3 arm=0 ns=2794347 bytes=985536 allocs=48
+    clean_test.go:96: MA5008 shape=append n=12 r=0 arm=0 ns=2658796 bytes=1075648 allocs=48
+    clean_test.go:96: MA5008 shape=append n=12 r=0 arm=1 ns=3999255 bytes=1165760 allocs=59
+    clean_test.go:96: MA5008 shape=append n=12 r=1 arm=1 ns=46470973 bytes=1165760 allocs=59
+    clean_test.go:96: MA5008 shape=append n=12 r=1 arm=0 ns=2834959 bytes=1075648 allocs=48
+    clean_test.go:96: MA5008 shape=append n=12 r=2 arm=0 ns=2758117 bytes=1075648 allocs=48
+    clean_test.go:96: MA5008 shape=append n=12 r=2 arm=1 ns=2628674 bytes=1165760 allocs=59
+    clean_test.go:96: MA5008 shape=append n=12 r=3 arm=1 ns=3043217 bytes=1165763 allocs=59
+    clean_test.go:96: MA5008 shape=append n=12 r=3 arm=0 ns=2466983 bytes=1075648 allocs=48
+    clean_test.go:96: MA5008 shape=shorter n=12 r=0 arm=0 ns=2877252 bytes=985536 allocs=48
+    clean_test.go:96: MA5008 shape=shorter n=12 r=0 arm=1 ns=2566443 bytes=84416 allocs=37
+    clean_test.go:96: MA5008 shape=shorter n=12 r=1 arm=1 ns=2983735 bytes=84416 allocs=37
+    clean_test.go:96: MA5008 shape=shorter n=12 r=1 arm=0 ns=2487082 bytes=985702 allocs=48
+    clean_test.go:96: MA5008 shape=shorter n=12 r=2 arm=0 ns=2685345 bytes=985536 allocs=48
+    clean_test.go:96: MA5008 shape=shorter n=12 r=2 arm=1 ns=2269637 bytes=84416 allocs=37
+    clean_test.go:96: MA5008 shape=shorter n=12 r=3 arm=1 ns=2596421 bytes=84416 allocs=37
+    clean_test.go:96: MA5008 shape=shorter n=12 r=3 arm=0 ns=3223266 bytes=985536 allocs=48
+    clean_test.go:96: MA5008 shape=disjoint n=12 r=0 arm=0 ns=2736891 bytes=985536 allocs=48
+    clean_test.go:96: MA5008 shape=disjoint n=12 r=0 arm=1 ns=2591103 bytes=985536 allocs=59
+    clean_test.go:96: MA5008 shape=disjoint n=12 r=1 arm=1 ns=2732864 bytes=985536 allocs=59
+    clean_test.go:96: MA5008 shape=disjoint n=12 r=1 arm=0 ns=2938566 bytes=985536 allocs=48
+    clean_test.go:96: MA5008 shape=disjoint n=12 r=2 arm=0 ns=3076156 bytes=985536 allocs=48
+    clean_test.go:96: MA5008 shape=disjoint n=12 r=2 arm=1 ns=3307105 bytes=985536 allocs=59
+    clean_test.go:96: MA5008 shape=disjoint n=12 r=3 arm=1 ns=14107873 bytes=985536 allocs=59
+    clean_test.go:96: MA5008 shape=disjoint n=12 r=3 arm=0 ns=3008448 bytes=985539 allocs=48
+    clean_test.go:96: MA5008 shape=near-tail n=12 r=0 arm=0 ns=2326812 bytes=985539 allocs=48
+    clean_test.go:96: MA5008 shape=near-tail n=12 r=0 arm=1 ns=3288500 bytes=985536 allocs=59
+    clean_test.go:96: MA5008 shape=near-tail n=12 r=1 arm=1 ns=2614368 bytes=985536 allocs=59
+    clean_test.go:96: MA5008 shape=near-tail n=12 r=1 arm=0 ns=2847254 bytes=985536 allocs=48
+    clean_test.go:96: MA5008 shape=near-tail n=12 r=2 arm=0 ns=2657560 bytes=985536 allocs=48
+    clean_test.go:96: MA5008 shape=near-tail n=12 r=2 arm=1 ns=3568618 bytes=985536 allocs=59
+    clean_test.go:96: MA5008 shape=near-tail n=12 r=3 arm=1 ns=2988825 bytes=985536 allocs=59
+    clean_test.go:96: MA5008 shape=near-tail n=12 r=3 arm=0 ns=3149125 bytes=985536 allocs=48
+--- PASS: TestMA5008Paired (4.66s)
+PASS
