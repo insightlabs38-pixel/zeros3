@@ -12,6 +12,9 @@ p.add_argument("cache",type=Path)
 p.add_argument("--min-free",type=int,default=3500<<20)
 p.add_argument("--age-hours",type=float,default=18)
 p.add_argument("--dry-run",action="store_true")
+p.add_argument("--large-first",action="store_true",
+               help="prefer oversized rebuildable blobs while retaining smaller compiler cache entries")
+
 a=p.parse_args()
 root=a.cache.resolve(strict=True)
 if root.name!="cache" or a.cache.is_symlink() or a.min_free<0 or a.age_hours<0:
@@ -48,7 +51,16 @@ if free<a.min_free:
             cand.append((recent,s.st_blocks*512,s.st_dev,s.st_ino,s.st_mtime_ns,f))
     removed=0
     total=0
-    for _,size,dev,ino,mt,f in sorted(cand):
+    # Only callers holding the locks use this for a fresh stage.
+    # A few generated-package blobs dominate disk usage, while the
+    # many small entries can be reusable even across different audit
+    # engine sources. Age, inode and path checks apply in either order.
+    if a.large_first:
+        cand.sort(key=lambda x: (0, -x[1], x[0], x[5]) if x[1]>=(32<<20) and x[5].name.endswith("-d")
+                  else (1, 0, x[0], x[5]))
+    else:
+        cand.sort()
+    for _,size,dev,ino,mt,f in cand:
         if free+total>=a.min_free:
             break
         try:
