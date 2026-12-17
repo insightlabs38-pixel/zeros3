@@ -1,0 +1,126 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    61211    Delta sync client, credentials, and parallel transfer
+-//    65618    Bulk logical-chunk transport (v2)
+-//    66559    Recursive directory sync
+-//    67489    Remote replication (`zeros3 replicate`)
+-//    68859    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69834    Namespace (prefix/bucket) replication
+-//    72649    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72857    Snapshots and restore
+-//    75133    Structural diff and inspect (introspection)
+-//    77784    Portable snapshot bundles (`zeros3 bundle`)
+-//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125472    Verified decoded-window cache (B9)
+-//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129114    Windowed and estimated similarity deltas (extracted dcore)
+-//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145772    CLI dispatch, HTTP server/startup, and main
++//    65630    Bulk logical-chunk transport (v2)
++//    66571    Recursive directory sync
++//    67501    Remote replication (`zeros3 replicate`)
++//    68871    Peer-assisted corruption repair (`zeros3 repair`)
++//    69846    Namespace (prefix/bucket) replication
++//    72661    Copy-on-write namespace fork (`zeros3 fork`)
++//    72869    Snapshots and restore
++//    75145    Structural diff and inspect (introspection)
++//    77796    Portable snapshot bundles (`zeros3 bundle`)
++//    79618    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80498    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100067    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112458    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120358    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121444    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122800    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124032    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125484    Verified decoded-window cache (B9)
++//   127770    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129126    Windowed and estimated similarity deltas (extracted dcore)
++//   131385    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139512    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145784    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -64007,7 +64007,19 @@
+ 		writeSnapshotLookupError(w, err)
+ 		return
+ 	}
+-	writeSyncJSON(w, http.StatusOK, snapshotShowResponse{snapshotSummary: summarizeSnapshot(d), Entries: d.Entries})
++	summary := summarizeSnapshot(d)
++	if len(d.Entries) >= snapshotShowBoundedRows {
++		head, err := json.Marshal(snapshotShowResponse{snapshotSummary: summary})
++		if err != nil {
++			w.WriteHeader(http.StatusInternalServerError)
++			return
++		}
++		w.Header().Set("Content-Type", "application/json")
++		w.WriteHeader(http.StatusOK)
++		_ = emitSnapshotShowRows(w, head, d.Entries)
++		return
++	}
++	writeSyncJSON(w, http.StatusOK, snapshotShowResponse{snapshotSummary: summary, Entries: d.Entries})
+ }
+ 
+ // handleSnapshotDelete answers A10's `zeros3 snapshot delete
+@@ -118630,7 +118642,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
++const rgProducerSource = "acd8e8024eb9413afe0b177573c7de7e7520c7c4a36244f0b813cd05dc1ef124"
+ 
+ // END rgProducerSource
+ 
+@@ -166344,3 +166356,40 @@
+ 	}
+ 	return c.get(id)
+ }
++
++// Leave small show responses on the single stock buffer.
++const snapshotShowBoundedRows = 4096
++
++func emitSnapshotShowRows(w io.Writer, header []byte, rows []snapshotEntryV1) error {
++	bw := bufio.NewWriterSize(w, 32<<10)
++	if _, err := bw.Write(header[:len(header)-1]); err != nil {
++		return err
++	}
++	if _, err := bw.WriteString(",\"entries\":["); err != nil {
++		return err
++	}
++	var scratch bytes.Buffer
++	enc := json.NewEncoder(&scratch)
++	for i := range rows {
++		if i > 0 {
++			if err := bw.WriteByte(','); err != nil {
++				return err
++			}
++		}
++		scratch.Reset()
++		if err := enc.Encode(&rows[i]); err != nil {
++			return err
++		}
++		b := scratch.Bytes()
++		if len(b) == 0 || b[len(b)-1] != '\n' {
++			return errors.New("unexpected snapshot row encoding terminator")
++		}
++		if _, err := bw.Write(b[:len(b)-1]); err != nil {
++			return err
++		}
++	}
++	if _, err := bw.WriteString("]}"); err != nil {
++		return err
++	}
++	return bw.Flush()
++}

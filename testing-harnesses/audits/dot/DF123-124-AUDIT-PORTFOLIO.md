@@ -133,3 +133,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   24k-row 6.29 MB responses exact, combined ordinary allocation
   76.89→37.38 MB legacy and 86.85→47.33 MB paged; race allocation
   wins persisted, elapsed mixed. Clean MA4828 separately queued.
+- [MA4828 clean wide show writer](ma4828/README.md): identical
+  signed body and bounded write shape, real early-close/TLS/H2,
+  eight normal/race, three retire-all, both Linux and inverse.
+  Does not change descriptor or portable hash validation.
