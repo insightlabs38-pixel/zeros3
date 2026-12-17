@@ -1,0 +1,116 @@
+=== RUN   TestMA4602DirectoryMix
+=== RUN   TestMA4602DirectoryMix/workspace-ext4
+=== RUN   TestMA4602DirectoryMix/workspace-ext4/packed
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=0 candidate=false files=23 dirs=5 alloc_per=8994 us_per=75
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=0 candidate=true files=23 dirs=5 alloc_per=7456 us_per=227
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=1 candidate=true files=23 dirs=5 alloc_per=7456 us_per=37
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=1 candidate=false files=23 dirs=5 alloc_per=11048 us_per=39
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=2 candidate=false files=23 dirs=5 alloc_per=11048 us_per=41
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=2 candidate=true files=23 dirs=5 alloc_per=7456 us_per=29
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=3 candidate=true files=23 dirs=5 alloc_per=5402 us_per=191
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=3 candidate=false files=23 dirs=5 alloc_per=8994 us_per=37
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=4 candidate=false files=23 dirs=5 alloc_per=11048 us_per=43
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=4 candidate=true files=23 dirs=5 alloc_per=5402 us_per=30
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=5 candidate=true files=23 dirs=5 alloc_per=5402 us_per=32
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=5 candidate=false files=23 dirs=5 alloc_per=11048 us_per=202
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=6 candidate=false files=23 dirs=5 alloc_per=8994 us_per=33
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=6 candidate=true files=23 dirs=5 alloc_per=5402 us_per=48
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=7 candidate=true files=23 dirs=5 alloc_per=5402 us_per=34
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=packed round=7 candidate=false files=23 dirs=5 alloc_per=8994 us_per=41
+=== RUN   TestMA4602DirectoryMix/workspace-ext4/dir-dense
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=0 candidate=false files=300 dirs=257 alloc_per=238450 us_per=1407
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=0 candidate=true files=300 dirs=257 alloc_per=158218 us_per=1408
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=1 candidate=true files=300 dirs=257 alloc_per=160272 us_per=1191
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=1 candidate=false files=300 dirs=257 alloc_per=240504 us_per=1975
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=2 candidate=false files=300 dirs=257 alloc_per=240504 us_per=1897
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=2 candidate=true files=300 dirs=257 alloc_per=160272 us_per=1389
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=3 candidate=true files=300 dirs=257 alloc_per=160272 us_per=1518
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=3 candidate=false files=300 dirs=257 alloc_per=238450 us_per=1687
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=4 candidate=false files=300 dirs=257 alloc_per=240504 us_per=2802
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=4 candidate=true files=300 dirs=257 alloc_per=160272 us_per=2369
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=5 candidate=true files=300 dirs=257 alloc_per=160272 us_per=1456
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=5 candidate=false files=300 dirs=257 alloc_per=240504 us_per=2398
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=6 candidate=false files=300 dirs=257 alloc_per=240504 us_per=1598
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=6 candidate=true files=300 dirs=257 alloc_per=160272 us_per=1268
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=7 candidate=true files=300 dirs=257 alloc_per=160272 us_per=1212
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=dir-dense round=7 candidate=false files=300 dirs=257 alloc_per=238450 us_per=1720
+=== RUN   TestMA4602DirectoryMix/workspace-ext4/loose-wide
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=0 candidate=false files=8192 dirs=5 alloc_per=2065672 us_per=7232
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=0 candidate=true files=8192 dirs=5 alloc_per=947660 us_per=2415
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=1 candidate=true files=8192 dirs=5 alloc_per=949714 us_per=2314
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=1 candidate=false files=8192 dirs=5 alloc_per=2065644 us_per=14849
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=2 candidate=false files=8192 dirs=5 alloc_per=2063590 us_per=12381
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=2 candidate=true files=8192 dirs=5 alloc_per=949714 us_per=5610
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=3 candidate=true files=8192 dirs=5 alloc_per=949714 us_per=4159
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=3 candidate=false files=8192 dirs=5 alloc_per=2065644 us_per=42007
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=4 candidate=false files=8192 dirs=5 alloc_per=2065644 us_per=28396
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=4 candidate=true files=8192 dirs=5 alloc_per=949714 us_per=3141
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=5 candidate=true files=8192 dirs=5 alloc_per=949714 us_per=3318
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=5 candidate=false files=8192 dirs=5 alloc_per=2065644 us_per=5416
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=6 candidate=false files=8192 dirs=5 alloc_per=2067698 us_per=5475
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=6 candidate=true files=8192 dirs=5 alloc_per=949714 us_per=3261
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=7 candidate=true files=8192 dirs=5 alloc_per=949714 us_per=2455
+    check_test.go:78: MA4602 fs=workspace-ext4 shape=loose-wide round=7 candidate=false files=8192 dirs=5 alloc_per=2065644 us_per=5537
+=== RUN   TestMA4602DirectoryMix/temporary
+=== RUN   TestMA4602DirectoryMix/temporary/packed
+    check_test.go:78: MA4602 fs=temporary shape=packed round=0 candidate=false files=23 dirs=5 alloc_per=6754 us_per=28
+    check_test.go:78: MA4602 fs=temporary shape=packed round=0 candidate=true files=23 dirs=5 alloc_per=6864 us_per=59
+    check_test.go:78: MA4602 fs=temporary shape=packed round=1 candidate=true files=23 dirs=5 alloc_per=4810 us_per=20
+    check_test.go:78: MA4602 fs=temporary shape=packed round=1 candidate=false files=23 dirs=5 alloc_per=8808 us_per=26
+    check_test.go:78: MA4602 fs=temporary shape=packed round=2 candidate=false files=23 dirs=5 alloc_per=8808 us_per=31
+    check_test.go:78: MA4602 fs=temporary shape=packed round=2 candidate=true files=23 dirs=5 alloc_per=4810 us_per=18
+    check_test.go:78: MA4602 fs=temporary shape=packed round=3 candidate=true files=23 dirs=5 alloc_per=4810 us_per=16
+    check_test.go:78: MA4602 fs=temporary shape=packed round=3 candidate=false files=23 dirs=5 alloc_per=8808 us_per=27
+    check_test.go:78: MA4602 fs=temporary shape=packed round=4 candidate=false files=23 dirs=5 alloc_per=8808 us_per=25
+    check_test.go:78: MA4602 fs=temporary shape=packed round=4 candidate=true files=23 dirs=5 alloc_per=4810 us_per=16
+    check_test.go:78: MA4602 fs=temporary shape=packed round=5 candidate=true files=23 dirs=5 alloc_per=6864 us_per=19
+    check_test.go:78: MA4602 fs=temporary shape=packed round=5 candidate=false files=23 dirs=5 alloc_per=6754 us_per=25
+    check_test.go:78: MA4602 fs=temporary shape=packed round=6 candidate=false files=23 dirs=5 alloc_per=6754 us_per=28
+    check_test.go:78: MA4602 fs=temporary shape=packed round=6 candidate=true files=23 dirs=5 alloc_per=4810 us_per=18
+    check_test.go:78: MA4602 fs=temporary shape=packed round=7 candidate=true files=23 dirs=5 alloc_per=4810 us_per=17
+    check_test.go:78: MA4602 fs=temporary shape=packed round=7 candidate=false files=23 dirs=5 alloc_per=6754 us_per=24
+=== RUN   TestMA4602DirectoryMix/temporary/dir-dense
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=0 candidate=false files=300 dirs=257 alloc_per=176808 us_per=1127
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=0 candidate=true files=300 dirs=257 alloc_per=127408 us_per=701
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=1 candidate=true files=300 dirs=257 alloc_per=125354 us_per=684
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=1 candidate=false files=300 dirs=257 alloc_per=176808 us_per=1001
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=2 candidate=false files=300 dirs=257 alloc_per=176808 us_per=957
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=2 candidate=true files=300 dirs=257 alloc_per=125354 us_per=709
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=3 candidate=true files=300 dirs=257 alloc_per=125354 us_per=698
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=3 candidate=false files=300 dirs=257 alloc_per=174754 us_per=926
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=4 candidate=false files=300 dirs=257 alloc_per=174754 us_per=960
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=4 candidate=true files=300 dirs=257 alloc_per=127408 us_per=744
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=5 candidate=true files=300 dirs=257 alloc_per=125354 us_per=652
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=5 candidate=false files=300 dirs=257 alloc_per=174754 us_per=1110
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=6 candidate=false files=300 dirs=257 alloc_per=174754 us_per=1021
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=6 candidate=true files=300 dirs=257 alloc_per=125354 us_per=692
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=7 candidate=true files=300 dirs=257 alloc_per=125354 us_per=686
+    check_test.go:78: MA4602 fs=temporary shape=dir-dense round=7 candidate=false files=300 dirs=257 alloc_per=174754 us_per=981
+=== RUN   TestMA4602DirectoryMix/temporary/loose-wide
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=0 candidate=false files=8192 dirs=5 alloc_per=1582036 us_per=4402
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=0 candidate=true files=8192 dirs=5 alloc_per=949122 us_per=2575
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=1 candidate=true files=8192 dirs=5 alloc_per=947068 us_per=1569
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=1 candidate=false files=8192 dirs=5 alloc_per=1584090 us_per=3111
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=2 candidate=false files=8192 dirs=5 alloc_per=1582036 us_per=2690
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=2 candidate=true files=8192 dirs=5 alloc_per=947068 us_per=1727
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=3 candidate=true files=8192 dirs=5 alloc_per=947068 us_per=1837
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=3 candidate=false files=8192 dirs=5 alloc_per=1584090 us_per=5062
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=4 candidate=false files=8192 dirs=5 alloc_per=1582036 us_per=3627
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=4 candidate=true files=8192 dirs=5 alloc_per=949122 us_per=2370
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=5 candidate=true files=8192 dirs=5 alloc_per=947068 us_per=1870
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=5 candidate=false files=8192 dirs=5 alloc_per=1582036 us_per=2823
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=6 candidate=false files=8192 dirs=5 alloc_per=1584090 us_per=2658
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=6 candidate=true files=8192 dirs=5 alloc_per=947068 us_per=1906
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=7 candidate=true files=8192 dirs=5 alloc_per=949122 us_per=4258
+    check_test.go:78: MA4602 fs=temporary shape=loose-wide round=7 candidate=false files=8192 dirs=5 alloc_per=1582036 us_per=3531
+--- PASS: TestMA4602DirectoryMix (1.55s)
+    --- PASS: TestMA4602DirectoryMix/workspace-ext4 (1.20s)
+        --- PASS: TestMA4602DirectoryMix/workspace-ext4/packed (0.02s)
+        --- PASS: TestMA4602DirectoryMix/workspace-ext4/dir-dense (0.27s)
+        --- PASS: TestMA4602DirectoryMix/workspace-ext4/loose-wide (0.91s)
+    --- PASS: TestMA4602DirectoryMix/temporary (0.35s)
+        --- PASS: TestMA4602DirectoryMix/temporary/packed (0.01s)
+        --- PASS: TestMA4602DirectoryMix/temporary/dir-dense (0.07s)
+        --- PASS: TestMA4602DirectoryMix/temporary/loose-wide (0.27s)
+PASS
+ok  	command-line-arguments	1.552s
