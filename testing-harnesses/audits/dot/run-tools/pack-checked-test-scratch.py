@@ -34,7 +34,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--restore")
     p.add_argument("--lane",choices=("focus","race"),default="race")
-    p.add_argument("--min-free",type=int,default=460<<20)
+    p.add_argument("--min-free",type=int,default=640<<20)
     x=p.parse_args()
     if x.restore:
         stage=Path(x.restore)

@@ -4,7 +4,7 @@ native_build_room() {
     local target="${1:-760}" avail scratch stage lane a b
     avail="$(df -m . | awk 'NR==2{print $4}')"
     scratch="$(df -m /tmp | awk 'NR==2{print $4}')"
-    if (( scratch < 380 )) && [[ -f run-tools/pack-checked-test-scratch.py ]]; then
+    if (( scratch < 620 )) && [[ -f run-tools/pack-checked-test-scratch.py ]]; then
         if ! python3 run-tools/pack-checked-test-scratch.py; then
             printf 'Scratch archive retained original executable on mismatch\n' >&2
         fi
