@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T11:25:37+00:00; expires 2026-12-17T12:10:37+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T11:49:48+00:00; expires 2026-12-17T12:34:48+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,8 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 11:50 continuation: [MA4948](ma4948/RESULTS.md) held the sized parser after exact ext4 checkpoint reopens with noisy controls. Retain [MA4934](ma4934/README.md), not MA4946. A fresh [MA4950](ma4950/PLAN.md) remote-cleaner file-inventory probe is active; no default or pricing change.
 
 - 11:35 continuation: [MA4934](ma4934/README.md) is qualified; the exact
   producer stamp survived the ext4 copy failure and the absent normal output
