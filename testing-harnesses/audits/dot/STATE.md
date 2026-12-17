@@ -3,6 +3,7 @@
 ## Active audit: DF119/120 native owner; earlier evidence kept pinned
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T01:14:32+00:00; expires 2026-12-17T01:59:32+00:00.
+- 01:23 continuation: [MA4640](ma4640/PLAN.md) stages the signed helper replay with equal eight-worker limits and four independent delay/aggregate-bandwidth loopback controls. Native profile crossovers and WAN limitations will be reported separately.
 - 01:22 continuation: [MA4636](ma4636/PLAN.md) checks typed registry sealing without a second JSON marshal against the exact existing reader. [MA4638](ma4638/PLAN.md) is the stock/candidate signed managed release at the actual 4,096-entry cap, including lost acknowledgment. Neither is claimed before receipts.
 - 01:20 continuation: [MA4618](ma4618/README.md) seals sorted live/released registry validation. Ten ordinary and race groups, release and takeover cuts, both Linux builds and exact inverse. No registry wire or mutation change; isolated MA4592 allocated 3.49 MB less.
 - 01:19 continuation: [MA4634](ma4634/PLAN.md) extends bounded manifest admission to physical packs, with unchanged authenticated point fallbacks and stored/decoded bounds. Lab only; no result yet.
