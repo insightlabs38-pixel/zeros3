@@ -35,8 +35,9 @@ uses its own named DF119/120 pin.
 
 - [MA4686](ma4686/README.md): exact whole offload but only 1% lower
   ordinary allocations and no reliable latency benefit from lazy
-  cohort labels. [MA4698](ma4698/PLAN.md) separately tests using the
-  existing binary live tables without a hex-map round trip.
+  cohort labels. [MA4698](ma4698/README.md) separately cut real planning allocations
+  about 29% by retaining existing binary live tables. [MA4708](ma4708/PLAN.md)
+  tests the clean patch and metadata residency.
 - Source triage: the normal namespace transaction cut cannot hit
   the supposed boundary re-preparation case with its current
   128-entry read-ahead and 64 KiB inline manifests. Do not change

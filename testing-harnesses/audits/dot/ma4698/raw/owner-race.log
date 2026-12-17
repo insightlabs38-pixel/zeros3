@@ -1,0 +1,40 @@
+=== RUN   TestMA4698WholeOffloadBinaryUsage
+MA4698 hot=0 ignore=false round=0 arm=0 packs=12 groups=7 allocated=612920 ns=6685644
+MA4698 hot=0 ignore=false round=0 arm=1 packs=12 groups=7 allocated=435128 ns=4560435
+MA4698 hot=0 ignore=false round=0 arm=2 packs=12 groups=7 allocated=605216 ns=5916763
+MA4698 hot=0 ignore=false round=1 arm=1 packs=12 groups=7 allocated=442768 ns=4449448
+MA4698 hot=0 ignore=false round=1 arm=2 packs=12 groups=7 allocated=621840 ns=5421415
+MA4698 hot=0 ignore=false round=1 arm=0 packs=12 groups=7 allocated=606144 ns=5444530
+MA4698 hot=0 ignore=false round=2 arm=2 packs=12 groups=7 allocated=622208 ns=5636841
+MA4698 hot=0 ignore=false round=2 arm=0 packs=12 groups=7 allocated=629656 ns=8349746
+MA4698 hot=0 ignore=false round=2 arm=1 packs=12 groups=7 allocated=442960 ns=4057706
+MA4698 hot=0 ignore=true round=0 arm=0 packs=12 groups=3 allocated=608040 ns=5305771
+MA4698 hot=0 ignore=true round=0 arm=1 packs=12 groups=3 allocated=437824 ns=4283877
+MA4698 hot=0 ignore=true round=0 arm=2 packs=12 groups=3 allocated=608632 ns=5125969
+MA4698 hot=0 ignore=true round=1 arm=1 packs=12 groups=3 allocated=437008 ns=3809291
+MA4698 hot=0 ignore=true round=1 arm=2 packs=12 groups=3 allocated=609208 ns=5118378
+MA4698 hot=0 ignore=true round=1 arm=0 packs=12 groups=3 allocated=600784 ns=5226701
+MA4698 hot=0 ignore=true round=2 arm=2 packs=12 groups=3 allocated=601984 ns=5201624
+MA4698 hot=0 ignore=true round=2 arm=0 packs=12 groups=3 allocated=616848 ns=5336647
+MA4698 hot=0 ignore=true round=2 arm=1 packs=12 groups=3 allocated=429368 ns=4060070
+MA4698 hot=1024 ignore=false round=0 arm=0 packs=12 groups=7 allocated=8964104 ns=88491510
+MA4698 hot=1024 ignore=false round=0 arm=1 packs=12 groups=7 allocated=6452504 ns=70334712
+MA4698 hot=1024 ignore=false round=0 arm=2 packs=12 groups=7 allocated=8955440 ns=93120415
+MA4698 hot=1024 ignore=false round=1 arm=1 packs=12 groups=7 allocated=6440704 ns=74301972
+MA4698 hot=1024 ignore=false round=1 arm=2 packs=12 groups=7 allocated=8953256 ns=88817677
+MA4698 hot=1024 ignore=false round=1 arm=0 packs=12 groups=7 allocated=8968520 ns=88706480
+MA4698 hot=1024 ignore=false round=2 arm=2 packs=12 groups=7 allocated=8966408 ns=89436243
+MA4698 hot=1024 ignore=false round=2 arm=0 packs=12 groups=7 allocated=8955312 ns=97196423
+MA4698 hot=1024 ignore=false round=2 arm=1 packs=12 groups=7 allocated=6429160 ns=78205475
+MA4698 hot=1024 ignore=true round=0 arm=0 packs=12 groups=3 allocated=8960824 ns=92211892
+MA4698 hot=1024 ignore=true round=0 arm=1 packs=12 groups=3 allocated=6442320 ns=83896157
+MA4698 hot=1024 ignore=true round=0 arm=2 packs=12 groups=3 allocated=8948112 ns=164852907
+MA4698 hot=1024 ignore=true round=1 arm=1 packs=12 groups=3 allocated=6460400 ns=88471169
+MA4698 hot=1024 ignore=true round=1 arm=2 packs=12 groups=3 allocated=8963704 ns=87344124
+MA4698 hot=1024 ignore=true round=1 arm=0 packs=12 groups=3 allocated=8955312 ns=88109047
+MA4698 hot=1024 ignore=true round=2 arm=2 packs=12 groups=3 allocated=8956480 ns=86864844
+MA4698 hot=1024 ignore=true round=2 arm=0 packs=12 groups=3 allocated=8956768 ns=84826968
+MA4698 hot=1024 ignore=true round=2 arm=1 packs=12 groups=3 allocated=6439552 ns=71887567
+--- PASS: TestMA4698WholeOffloadBinaryUsage (4.31s)
+PASS
+ok  	zeros3	5.344s

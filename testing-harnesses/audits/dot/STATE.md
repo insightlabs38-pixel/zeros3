@@ -49,7 +49,8 @@
   sizes, signed/owner recovery, both Linux builds and exact inverse.
 - [MA4674](ma4674/README.md) qualified the exact cohort kernel.
   [MA4686](ma4686/README.md) did not establish a real speedup;
-  [MA4698](ma4698/PLAN.md) tests native binary usage directly.
+  [MA4698](ma4698/README.md) cut whole-planning allocations on real packs.
+  [MA4708](ma4708/PLAN.md) qualifies the clean patch independently.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
   inventory write formatting controls, not a capture change.
 - [MA4670](ma4670/README.md) three exact inventory optimizations qualified
