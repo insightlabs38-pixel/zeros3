@@ -16,3 +16,6 @@ A signed-and-deep-verified paired round is persisted atomically before
 the next round. Resume only with the same executable hashes, driver,
 boot, Python version, fixed geometry and options. A partial or stale
 round never enters reported medians; do not pool arms across hosts.
+Record Linux process I/O counters when readable; they include signed
+HTTP and logging and may exclude deferred writeback. Report these
+separately from engine writer bytes and never as device throughput.

@@ -58,6 +58,19 @@ one("            yield port","            yield port,p.pid")
 g={"__name__":"signed_fixture","stores":o.stores}
 exec(compile(src,"ma5006/check.py (reused definitions)","exec"),g)
 
+def io_counters(pid):
+    try:
+        lines=Path(f"/proc/{pid}/io").read_text().splitlines()
+    except (FileNotFoundError,PermissionError):
+        return None
+    keys={"rchar","wchar","syscr","syscw","read_bytes","write_bytes","cancelled_write_bytes"}
+    out={}
+    for line in lines:
+        k,v=line.split(":",1)
+        if k in keys:out[k]=int(v)
+    assert out.keys()==keys
+    return out
+
 
 with g["tempfile"].TemporaryDirectory(dir=o.stores,prefix="ma5020-paired-") as t:
     root=Path(t)
@@ -91,6 +104,7 @@ with g["tempfile"].TemporaryDirectory(dir=o.stores,prefix="ma5020-paired-") as t
                     # worker threads. Verify its advance independently at launch.
                     clock=(~pid<<3)|2
                     previous=0
+                    pre_io=io_counters(pid)
                     cpu0=time.clock_gettime_ns(clock)
                     wall0=time.perf_counter_ns()
                     reports=[]
@@ -99,6 +113,8 @@ with g["tempfile"].TemporaryDirectory(dir=o.stores,prefix="ma5020-paired-") as t
                         reports.append(rep)
                     cpu=time.clock_gettime_ns(clock)-cpu0
                     wall=time.perf_counter_ns()-wall0
+                    post_io=io_counters(pid)
+                    measured_io=None if pre_io is None or post_io is None else {k:post_io[k]-pre_io[k] for k in pre_io}
                     assert cpu>0 and wall>0
                 after=g["packs"](dst)
                 assert reports[0].get("small_merged",0)==8,reports[0]
@@ -108,7 +124,7 @@ with g["tempfile"].TemporaryDirectory(dir=o.stores,prefix="ma5020-paired-") as t
                     for key,v in bodies.items():assert g["request"](port,"GET","/b/"+key)==v,key
                 g["cli"](dst,"verify","-deep","-json")
                 return {"cpu_ns":cpu,"driver_span_ns":wall,"writer":sum(r.get("bytes_written",0) for r in reports),
-                        "retired":sum(r.get("packs_retired",0) for r in reports),"pack_ids":after[0],"alloc":after[1],"arm":nick}
+                        "retired":sum(r.get("packs_retired",0) for r in reports),"pack_ids":after[0],"alloc":after[1],"arm":nick,"proc_io":measured_io}
             finally:g["shutil"].rmtree(dst)
         for cap,stage,rounds,n in ((1,0,5,18),(1,1,2,8),(8,0,2,1)):
             allrows=[]
