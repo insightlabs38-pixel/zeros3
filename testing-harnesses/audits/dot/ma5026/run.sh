@@ -11,7 +11,7 @@ mkdir -p "$out"/{raw,tmp}
 export PATH="$d/toolchain/go/bin:$PATH" GOTOOLCHAIN=local GOCACHE="$d/cache" GOMAXPROCS=2 GO111MODULE=off GOFLAGS='-p=1 -buildvcs=false'
 t="$(mktemp -d /tmp/zs-retire-sorted-probe.XXXXXX)"
 trap 'rm -rf -- "$t"' EXIT
-python3 ma5026/generate.py "$base" "$t/swap.go" --probe
+python3 ma5026/generate.py "$base" "$t/swap.go" --mode probe
 cp ma5026/check.go "$t/swap_test.go"
 . ./run-tools/run_phase.sh
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum "$base" ma5026/generate.py ma5026/check.go owner-df123124/manifest.json)"

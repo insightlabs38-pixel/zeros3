@@ -1,0 +1,114 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117,36 +117,36 @@
+ //    43577    Pack reclamation and repacking (`zeros3 repack`)
+ //    45908    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+ //    46368    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50540    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    51052    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51565    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    52798    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61211    Delta sync client, credentials, and parallel transfer
+-//    65618    Bulk logical-chunk transport (v2)
+-//    66559    Recursive directory sync
+-//    67489    Remote replication (`zeros3 replicate`)
+-//    68859    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69834    Namespace (prefix/bucket) replication
+-//    72649    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72857    Snapshots and restore
+-//    75133    Structural diff and inspect (introspection)
+-//    77784    Portable snapshot bundles (`zeros3 bundle`)
+-//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125472    Verified decoded-window cache (B9)
+-//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129114    Windowed and estimated similarity deltas (extracted dcore)
+-//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145772    CLI dispatch, HTTP server/startup, and main
++//    50552    Optimization scheduling: dirty families, bounded slices (DF27)
++//    51064    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51577    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    52810    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    57237    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    60254    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    61223    Delta sync client, credentials, and parallel transfer
++//    65630    Bulk logical-chunk transport (v2)
++//    66571    Recursive directory sync
++//    67501    Remote replication (`zeros3 replicate`)
++//    68871    Peer-assisted corruption repair (`zeros3 repair`)
++//    69846    Namespace (prefix/bucket) replication
++//    72661    Copy-on-write namespace fork (`zeros3 fork`)
++//    72869    Snapshots and restore
++//    75145    Structural diff and inspect (introspection)
++//    77796    Portable snapshot bundles (`zeros3 bundle`)
++//    79618    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80498    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100067    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112458    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120358    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121444    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122800    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124032    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125484    Verified decoded-window cache (B9)
++//   127770    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129126    Windowed and estimated similarity deltas (extracted dcore)
++//   131385    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139512    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145784    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -50524,16 +50524,28 @@
+ 	if s.remoteRecheck {
+ 		return true
+ 	}
+-	ents, _ := os.ReadDir(tierPackDir(s.root, tierCold))
+-	for _, e := range ents {
+-		if strings.HasSuffix(e.Name(), remoteRetiredSuffix) {
+-			return true
++	dir := tierPackDir(s.root, tierCold)
++	f, err := os.Open(dir)
++	if err != nil {
++		return false
++	}
++	defer f.Close()
++	// This is only an existential scheduling hint. The collector itself
++	// still verifies the complete namespace and ownership before deleting.
++	for {
++		names, err := f.Readdirnames(128)
++		for _, name := range names {
++			if strings.HasSuffix(name, remoteRetiredSuffix) {
++				return true
++			}
++			if id, ok := strings.CutSuffix(name, remoteSidecarSuffix); ok && !isRemoteStub(filepath.Join(dir, id+packFileSuffix)) {
++				return true
++			}
+ 		}
+-		if id, ok := strings.CutSuffix(e.Name(), remoteSidecarSuffix); ok && !isRemoteStub(filepath.Join(tierPackDir(s.root, tierCold), id+packFileSuffix)) {
+-			return true
++		if err != nil || len(names) == 0 {
++			return false
+ 		}
+ 	}
+-	return false
+ }
+ 
+ // =============================================================================
+@@ -118630,7 +118642,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
++const rgProducerSource = "d0e9c8d6675a42ee86b59dd91a2738676db6c9093ecbca4cb72eb2c9e57f1536"
+ 
+ // END rgProducerSource
+ 
