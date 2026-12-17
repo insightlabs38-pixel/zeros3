@@ -82,10 +82,11 @@ not permission to merge or stack producer stamps.
 - [MA4844](ma4844/RESULT.md): progressive growth bounds early refusal
   cost but adds a wide race regression. Keep experimental while
   [MA4852](ma4852/PLAN.md) evaluates an already-verified root sizing hint.
-- [MA4868](ma4868/README.md): selective cold catalog is qualified
-  alone. [MA4862](ma4862/RESULT.md) retained the mixed savings; the
-  early gate deliberately gives up late sharing. [MA4874](ma4874/PLAN.md)
-  checks one composition with MA4846; do not stack their stamped patches.
+- [MA4874](ma4874/README.md) qualifies one stamped composition of the
+  warm and selective cold improvements. Use it **instead of** stacking
+  [MA4846](ma4846/README.md) and [MA4868](ma4868/README.md). The early
+  gate deliberately gives up [late-sharing reuse](ma4862/RESULT.md),
+  and qualification does not imply additive latency wins.
 - [MA4858](ma4858/README.md): root-hinted storage slice allocation is
   separately qualified; memory win only. It overlaps the walker used
   by MA4868, so rebase both into one stamp if selecting both.
