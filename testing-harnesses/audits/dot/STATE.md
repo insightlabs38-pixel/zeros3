@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T05:54:27+00:00; expires 2026-12-17T06:39:27+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T06:28:30+00:00; expires 2026-12-17T07:13:30+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -399,3 +399,23 @@
   compacted in place to free temporary storage. The restore
   helper now validates the narrowly named archived path and its
   exact SHA before restoring; no source, fixture or coverage change.
+
+
+## Signed restore inventory and bounded encoding
+
+- [MA4818](ma4818/README.md) clean mapped batch runner,
+  real fork/restore, partial/lost replies and simulated cuts:
+  eight normal/race, three focused retire-all, Linux pair,
+  inverse. No direct claim about wide restore latency.
+- [MA4822](ma4822/README.md) clean inventory guard: all
+  512 roots landed via native batches, small stock route and
+  zero-publication bad final row. Nine normal/race groups
+  each, three focused retire-all, both Linux and inverse.
+- [MA4820](ma4820/README.md) exact bounded encode model:
+  wires matched and ordinary allocation dropped; race elapsed
+  mixed. [MA4824](ma4824/PLAN.md) ordinary real signed HTTP/TLS
+  completed, race still active at this checkpoint.
+- [LR1168](lr1168/README.md) isolates paged portable-frame
+  verification from wire serialization. [MA4826](ma4826/PLAN.md)
+  separately prices precise bounded hashing; no changes to
+  page authentication, trusted hash or persisted wire.
