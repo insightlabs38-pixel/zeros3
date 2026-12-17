@@ -111,5 +111,6 @@ m=unique(m,"""e := entries[j]
 		st := &restoreStep{key: e.Key,""","""key := show.keyAt(settled+j)
 		st := &restoreStep{key: key,""")
 m=unique(m,"namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)","namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, key)")
+m=unique(m,"Key: e.Key, Dest: cfg.Dest", "Key: key, Dest: cfg.Dest")
 s=s[:i]+m+s[j:]
 b.write_text(s)
