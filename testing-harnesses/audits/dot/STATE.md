@@ -273,3 +273,7 @@
   No failed compile is marked a passed test. Verified older artifacts
   were losslessly compacted or retained. Future affected launchers
   reclaim capacity first and reduce race linker debug bytes only.
+- [MA4780](ma4780/README.md) exact normal/race signed throttle
+  evidence. The active-launcher edit left no final marker after
+  all phases completed; recovered only after fingerprint checks.
+  MA4782 uses the now-stable launcher.

@@ -1,0 +1,33 @@
+=== RUN   TestMA4780ThrottledDiscovery
+=== RUN   TestMA4780ThrottledDiscovery/404/transientfalse/guardfalse
+    zeros3_ma4780_test.go:78: MA4780 status=404 transient=false guard=false discovery=1 full_puts=1 counted_put_bytes=1048576 outcome_busy=false
+=== RUN   TestMA4780ThrottledDiscovery/404/transientfalse/guardtrue
+    zeros3_ma4780_test.go:78: MA4780 status=404 transient=false guard=true discovery=1 full_puts=1 counted_put_bytes=1048576 outcome_busy=false
+=== RUN   TestMA4780ThrottledDiscovery/429/transientfalse/guardfalse
+    zeros3_ma4780_test.go:78: MA4780 status=429 transient=false guard=false discovery=3 full_puts=1 counted_put_bytes=1048576 outcome_busy=false
+=== RUN   TestMA4780ThrottledDiscovery/429/transientfalse/guardtrue
+    zeros3_ma4780_test.go:78: MA4780 status=429 transient=false guard=true discovery=3 full_puts=0 counted_put_bytes=0 outcome_busy=true
+=== RUN   TestMA4780ThrottledDiscovery/429/transienttrue/guardfalse
+    zeros3_ma4780_test.go:78: MA4780 status=429 transient=true guard=false discovery=2 full_puts=0 counted_put_bytes=0 outcome_busy=false
+=== RUN   TestMA4780ThrottledDiscovery/429/transienttrue/guardtrue
+    zeros3_ma4780_test.go:78: MA4780 status=429 transient=true guard=true discovery=2 full_puts=0 counted_put_bytes=0 outcome_busy=false
+=== RUN   TestMA4780ThrottledDiscovery/503/transientfalse/guardfalse
+    zeros3_ma4780_test.go:78: MA4780 status=503 transient=false guard=false discovery=3 full_puts=1 counted_put_bytes=1048576 outcome_busy=false
+=== RUN   TestMA4780ThrottledDiscovery/503/transientfalse/guardtrue
+    zeros3_ma4780_test.go:78: MA4780 status=503 transient=false guard=true discovery=3 full_puts=0 counted_put_bytes=0 outcome_busy=true
+=== RUN   TestMA4780ThrottledDiscovery/503/transienttrue/guardfalse
+    zeros3_ma4780_test.go:78: MA4780 status=503 transient=true guard=false discovery=2 full_puts=0 counted_put_bytes=0 outcome_busy=false
+=== RUN   TestMA4780ThrottledDiscovery/503/transienttrue/guardtrue
+    zeros3_ma4780_test.go:78: MA4780 status=503 transient=true guard=true discovery=2 full_puts=0 counted_put_bytes=0 outcome_busy=false
+--- PASS: TestMA4780ThrottledDiscovery (0.61s)
+    --- PASS: TestMA4780ThrottledDiscovery/404/transientfalse/guardfalse (0.06s)
+    --- PASS: TestMA4780ThrottledDiscovery/404/transientfalse/guardtrue (0.05s)
+    --- PASS: TestMA4780ThrottledDiscovery/429/transientfalse/guardfalse (0.07s)
+    --- PASS: TestMA4780ThrottledDiscovery/429/transientfalse/guardtrue (0.03s)
+    --- PASS: TestMA4780ThrottledDiscovery/429/transienttrue/guardfalse (0.08s)
+    --- PASS: TestMA4780ThrottledDiscovery/429/transienttrue/guardtrue (0.07s)
+    --- PASS: TestMA4780ThrottledDiscovery/503/transientfalse/guardfalse (0.06s)
+    --- PASS: TestMA4780ThrottledDiscovery/503/transientfalse/guardtrue (0.03s)
+    --- PASS: TestMA4780ThrottledDiscovery/503/transienttrue/guardfalse (0.07s)
+    --- PASS: TestMA4780ThrottledDiscovery/503/transienttrue/guardtrue (0.08s)
+PASS
