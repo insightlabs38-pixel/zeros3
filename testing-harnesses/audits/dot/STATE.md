@@ -3,9 +3,11 @@
 ## Active audit: DF119/120 native owner; earlier evidence kept pinned
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T01:14:32+00:00; expires 2026-12-17T01:59:32+00:00.
+- 01:29 continuation: [MA4624](ma4624/README.md) seals one-copy backup root insertion, ten ordinary/race owner groups and both builds/inverse. The isolated wide insertion saved 4.27 MB, the 64-root control was flat. MA4626 proof scratch+binding on the serial runner.
 - 01:26 continuation: changed the MA4628 launcher to check its own completion marker rather than MA4604; an idempotent serial waiter protects against the copied guard already being loaded. Added launcher preflight: 41 allowlisted launchers and one deliberate wrong-stage negative control checked.
 - 01:25 continuation: [MA4622](ma4622/README.md) exact binary root reserve reduces 65,536-entry allocations 10.78→4.79 MB at identical bytes under ordinary/race; timing mixed. [MA4642](ma4642/PLAN.md) stages independent signed integration.
 - 01:24 continuation: [MA4620](ma4620/README.md) passes focused cap/tie, six existing owner groups normal/race, both builds and inverse. The new signed full-cap scenario remains MA4638, not claimed. MA4622 source sizing is now running.
+- 01:29 continuation: [MA4624](ma4624/README.md) seals one-copy backup root insertion, ten ordinary/race owner groups and both builds/inverse. The isolated wide insertion saved 4.27 MB, the 64-root control was flat. MA4626 proof scratch+binding on the serial runner.
 - 01:26 continuation: changed the MA4628 launcher to check its own completion marker rather than MA4604; an idempotent serial waiter protects against the copied guard already being loaded. Added launcher preflight: 41 allowlisted launchers and one deliberate wrong-stage negative control checked.
 - 01:25 continuation: [MA4622](ma4622/README.md) exact binary root reserve reduces 65,536-entry allocations 10.78→4.79 MB at identical bytes under ordinary/race; timing mixed. [MA4642](ma4642/PLAN.md) stages independent signed integration.
 - 01:24 continuation: cloud-independent [receipt inspection](run-tools/inspect-hosted-phases.js) matched the pinned owner and five MA4618 receipt/log digests directly on the connector. Stored artifacts and native replay remain separate.

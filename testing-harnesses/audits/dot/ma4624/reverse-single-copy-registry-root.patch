@@ -1,0 +1,101 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -122,31 +122,31 @@
+ //    51115    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    52348    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+ //    56775    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    59800    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    60769    Delta sync client, credentials, and parallel transfer
+-//    64422    Bulk logical-chunk transport (v2)
+-//    65336    Recursive directory sync
+-//    66266    Remote replication (`zeros3 replicate`)
+-//    67636    Peer-assisted corruption repair (`zeros3 repair`)
+-//    68611    Namespace (prefix/bucket) replication
+-//    71187    Copy-on-write namespace fork (`zeros3 fork`)
+-//    71395    Snapshots and restore
+-//    73668    Structural diff and inspect (introspection)
+-//    76319    Portable snapshot bundles (`zeros3 bundle`)
+-//    78141    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    79021    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    98590    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110981    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118881    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119967    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   121323    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   122555    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   124007    Verified decoded-window cache (B9)
+-//   126293    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   127649    Windowed and estimated similarity deltas (extracted dcore)
+-//   129908    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   138035    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   144307    CLI dispatch, HTTP server/startup, and main
++//    59792    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    60761    Delta sync client, credentials, and parallel transfer
++//    64414    Bulk logical-chunk transport (v2)
++//    65328    Recursive directory sync
++//    66258    Remote replication (`zeros3 replicate`)
++//    67628    Peer-assisted corruption repair (`zeros3 repair`)
++//    68603    Namespace (prefix/bucket) replication
++//    71179    Copy-on-write namespace fork (`zeros3 fork`)
++//    71387    Snapshots and restore
++//    73660    Structural diff and inspect (introspection)
++//    76311    Portable snapshot bundles (`zeros3 bundle`)
++//    78133    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    79013    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    98582    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110973    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118873    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119959    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   121315    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   122547    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123999    Verified decoded-window cache (B9)
++//   126285    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   127641    Windowed and estimated similarity deltas (extracted dcore)
++//   129900    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   138027    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   144299    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -57131,15 +57131,10 @@
+ 
+ // next returns a copy for generation+1 chained to cur (whose digest is sum).
+ func (g *remoteRegistry) next(sum string) *remoteRegistry {
+-	return g.nextWithOwnedRoots(sum, slices.Clone(g.Roots))
+-}
+-
+-// nextWithOwnedRoots takes an independently allocated root slice.
+-func (g *remoteRegistry) nextWithOwnedRoots(sum string, roots []remoteRootRef) *remoteRegistry {
+ 	n := *g
+ 	n.Generation, n.Prev, n.Sum = g.Generation+1, sum, ""
+ 	n.Updated = time.Now().UTC().Format(time.RFC3339)
+-	n.Roots = roots
++	n.Roots = slices.Clone(g.Roots)
+ 	n.Released = slices.Clone(g.Released)
+ 	return &n
+ }
+@@ -58871,12 +58866,9 @@
+ 	msum := sha256.Sum256(body)
+ 	ref := remoteRootRef{ID: id, ManifestSHA256: hex.EncodeToString(msum[:]), ManifestBytes: int64(len(body)), InventorySHA256: hex.EncodeToString(invSum[:]),
+ 		Objects: rep.Objects, ObjectBytes: rep.ObjectBytes, Created: man.Created.UTC().Format(time.RFC3339), Source: srcLabel}
+-	i, _ := slices.BinarySearchFunc(g.Roots, id, func(r remoteRootRef, id string) int { return strings.Compare(r.ID, id) })
+-	roots := make([]remoteRootRef, len(g.Roots)+1)
+-	copy(roots, g.Roots[:i])
+-	roots[i] = ref
+-	copy(roots[i+1:], g.Roots[i:])
+-	next := g.nextWithOwnedRoots(g.Sum, roots)
++	next := g.next(g.Sum)
++	i, _ := slices.BinarySearchFunc(next.Roots, id, func(r remoteRootRef, id string) int { return strings.Compare(r.ID, id) })
++	next.Roots = slices.Insert(next.Roots, i, ref)
+ 	if err := commitRegistry(ctx, root, rs, m, next, etag); err != nil {
+ 		return rep, fmt.Errorf("backup create: %w", err)
+ 	}
+@@ -117165,7 +117157,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "469494036fe607bd65cee4a62404d7a6dee5680c2e6f59397e0922db2dde7e37"
++const rgProducerSource = "f83cc53a7680db40d5c5b4788b0a363533f8f7b3ca4284260a306363bb350d8a"
+ 
+ // END rgProducerSource
+ 

@@ -13,8 +13,6 @@ fresh stamp. All 18 affected owner tests plus a genuine packed holdout
 passed normal/race, both builds and exact inverse. Apply this bundle
 or the constituent patches, not both.
 
-
-
 - [MA4564: sparse backup scratch](ma4564/README.md). Preserves both
   link proofs and the durability barrier. [Packed holdout](ma4578/README.md):
   29% / 51% / 37% less process allocation for capture / linked / restore,
@@ -25,7 +23,8 @@ or the constituent patches, not both.
 - [MA4580: bounded restore directory listing](ma4580/README.md).
   Exact fsync coverage/order and DF119 recovery checks. The standalone
   [wide roster](ma4568/README.md) allocation win is not a packed-store
-  latency claim.
+  latency claim. [Native ext4 control](ma4602/README.md): 8,192 files
+  9.81→3.20 ms median for the directory walk alone, unchanged fsync order.
 - [MA4586: compact offload index + verified overlap sharing](ma4586/README.md).
   Current-owner single stamp, exact signed reads and budget; no prefetch
   policy changes.
@@ -38,6 +37,15 @@ or the constituent patches, not both.
   oversized registry before persisting intent or replacing it.
 - [MA4600: bind consumed inventory](ma4600/README.md). Match the
   exact verified stream against the recorded digest and size.
+- [MA4618: monotonic registry membership](ma4618/README.md). Removes
+  the validation map; 3.49 MB fewer allocations in the wide isolated
+  validation control, not a whole-operation claim.
+- [MA4620: release retry retention](ma4620/README.md). Keeps the
+  just-acknowledged ID with a bounded roster. Existing release/recovery
+  and isolated cap controls passed; the [signed cap holdout](ma4638/PLAN.md)
+  remains pending.
+- [MA4624: single-copy root insertion](ma4624/README.md). 7.69→3.42 MB
+  allocated in the isolated 32,768-root test; unaffected 64-root control.
 
 ## Tested prototypes, not engine defaults
 
@@ -46,7 +54,20 @@ or the constituent patches, not both.
   exact. Loopback only; protocol negotiation/publication not changed.
 - [MA4582: signed parity ranges](ma4582/README.md). 1.31 MB / 96 GETs
   versus 8.39 MB / eight full-stripe helper GETs. Output SHA enforced;
-  no persistent repair. Range grouping is a separate experiment.
+  no persistent repair. [MA4606 grouping](ma4606/README.md) changed
+  clustered helper requests 96→24 without reading extra bytes, or
+  96→8 with 256 extra bytes; no request reduction on scatter.
+- [MA4608: early manifest batch admission](ma4608/README.md).
+  36.42→1.86 MB batch-source reads with identical requests and fallback;
+  packed admission remains a separate experiment.
+- [MA4614](ma4614/README.md) and [MA4616](ma4616/README.md): real ext4
+  allocation for loose and packed manifests and after survivor pruning.
+  Tiny packs save 3.8 MB before pruning but scattered survivors can pin
+  six times the loose allocation. Neither changes the reader.
+- [MA4622: exact root wire capacity](ma4622/README.md). 10.78→4.79 MB
+  allocated in a 65,536-entry encode with exact bytes and mixed timing.
+  Signed integration is independently staged.
+
 Every qualified patch names its exact owner, reverse patch and receipts.
 Do not stack independently stamped producer hunks. No patch is merged
 back, and no auxiliary wire format or upstream policy is adopted.
