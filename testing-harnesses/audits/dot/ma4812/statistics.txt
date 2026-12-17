@@ -1,0 +1,34 @@
+ma4812/raw/owner-focus.log
+rows 40000 decode ns / total allocated bytes / retained delta bytes
+buffered unknown A [73541462.0, 51280960.0, 7505720.0]
+stream keys [88116834.0, 13255708.0, 2024856.0]
+buffered unknown B [66439192.5, 51280960.0, 7505720.0]
+buffered known [72608778.5, 34503536.0, 7505720.0]
+buffer known + keys [85378646.0, 24502448.0, 2046560.0]
+stream keys wins vs all stock (time/bytes/retained) [0, 4, 4]
+buffer known + keys wins vs all stock (time/bytes/retained) [0, 4, 4]
+rows 150000 decode ns / total allocated bytes / retained delta bytes
+buffered unknown A [210251156.5, 202138960.0, 28599368.0]
+stream keys [335243627.0, 52245532.0, 7753824.0]
+buffered unknown B [232761368.0, 202138960.0, 28599368.0]
+buffered known [213442470.0, 135029888.0, 28599368.0]
+buffer known + keys [330857546.5, 94377672.0, 7753816.0]
+stream keys wins vs all stock (time/bytes/retained) [0, 4, 4]
+buffer known + keys wins vs all stock (time/bytes/retained) [0, 4, 4]
+ma4812/raw/owner-race.log
+rows 40000 decode ns / total allocated bytes / retained delta bytes
+buffered unknown A [1147161030.0, 53841016.0, 7505736.0]
+stream keys [2106074239.0, 69057348.0, 2024920.0]
+buffered unknown B [1207651940.0, 53841016.0, 7505784.0]
+buffered known [1333215158.0, 37063568.0, 7500240.0]
+buffer known + keys [1963147233.5, 79773408.0, 2024888.0]
+stream keys wins vs all stock (time/bytes/retained) [0, 0, 4]
+buffer known + keys wins vs all stock (time/bytes/retained) [0, 0, 4]
+rows 150000 decode ns / total allocated bytes / retained delta bytes
+buffered unknown A [4332347796.5, 211739016.0, 28599600.0]
+stream keys [7178813950.5, 261252996.0, 7732400.0]
+buffered unknown B [4315422777.0, 211739016.0, 28599600.0]
+buffered known [4342425838.0, 144629920.0, 28599384.0]
+buffer known + keys [6944735334.0, 303963552.0, 7743448.0]
+stream keys wins vs all stock (time/bytes/retained) [0, 0, 4]
+buffer known + keys wins vs all stock (time/bytes/retained) [0, 0, 4]

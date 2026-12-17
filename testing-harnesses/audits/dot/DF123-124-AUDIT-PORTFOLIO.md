@@ -102,3 +102,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   small restores keep ring-only behavior, every notification stays
   fresh. Eight normal/race groups each, three focused retire-all,
   both Linux and inverse. One standalone ring+slab stamp.
+- [MA4812 inventory memory/time tradeoff](ma4812/README.md):
+  synthetic 150k-row retained heap 28.60→7.75 MB, but slower
+  ordinary decode and more total allocation under race.
+  Exact bounded/typed controls; no production or network claim.
