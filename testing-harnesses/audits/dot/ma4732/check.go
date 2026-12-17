@@ -11,7 +11,7 @@ import (
 )
 
 func TestMA4732WideGuard(t *testing.T) {
-	for _, extra := range []int{0, 1024} {
+	for _, extra := range []int{0, 512, 1024} {
 		t.Run(fmt.Sprint(extra), func(t *testing.T) {
 			root := t.TempDir()
 			s, e := OpenStore(root)
@@ -97,8 +97,9 @@ func TestMA4732WideGuard(t *testing.T) {
 				return out
 			}
 			n := rr.manTbl.len()
-			if !offloadUseManifestLocator(state, n) || offloadUseManifestLocator(state, n+65536) {
-				t.Fatal("expected sparse-only locator guard")
+			wantLocator := extra <= 512
+			if offloadUseManifestLocator(state, n) != wantLocator || offloadUseManifestLocator(state, n+65536) {
+				t.Fatalf("unexpected 1/64 guard for %d manifests (want lookup=%t)", n, wantLocator)
 			}
 			if !maps.Equal(old(), offloadMetadataPacks(state, &rr)) || len(old()) == 0 {
 				t.Fatal("metadata binding differs")
