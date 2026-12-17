@@ -1,0 +1,88 @@
+=== RUN   TestLR1184Digits
+--- PASS: TestLR1184Digits (0.01s)
+=== RUN   TestLR1184Digits
+--- PASS: TestLR1184Digits (0.01s)
+=== RUN   TestLR1184Digits
+--- PASS: TestLR1184Digits (0.01s)
+=== RUN   TestLR1184Digits
+--- PASS: TestLR1184Digits (0.01s)
+=== RUN   TestLR1184Digits
+--- PASS: TestLR1184Digits (0.01s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR1184
+BenchmarkLR1184/cdc/append
+BenchmarkLR1184/cdc/append-2         	     196	    666532 ns/op	1151.16 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/append-2         	     234	    541639 ns/op	1416.60 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/append-2         	     141	    813555 ns/op	 943.13 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/append-2         	     200	    540288 ns/op	1420.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/append-2         	     214	    534486 ns/op	1435.55 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/ladder
+BenchmarkLR1184/cdc/ladder-2         	     248	    461867 ns/op	1661.27 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/ladder-2         	     280	    410424 ns/op	1869.49 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/ladder-2         	     300	    406135 ns/op	1889.23 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/ladder-2         	     290	    486010 ns/op	1578.74 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/ladder-2         	     244	    512274 ns/op	1497.80 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/log
+BenchmarkLR1184/cdc/log-2            	     255	    433725 ns/op	1769.06 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/log-2            	     306	    404179 ns/op	1898.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/log-2            	     284	    410135 ns/op	1870.81 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/log-2            	     267	    441396 ns/op	1738.31 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/log-2            	     289	    431701 ns/op	1777.35 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/append-repeat
+BenchmarkLR1184/cdc/append-repeat-2  	     176	   1376957 ns/op	 557.23 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/append-repeat-2  	     204	    559542 ns/op	1371.27 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/append-repeat-2  	     213	    553014 ns/op	1387.46 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/append-repeat-2  	     219	    539511 ns/op	1422.19 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/cdc/append-repeat-2  	     220	    529540 ns/op	1448.96 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/append
+BenchmarkLR1184/wide/append-2        	     169	    708933 ns/op	1235.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/append-2        	     170	    715807 ns/op	1223.27 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/append-2        	     190	    664421 ns/op	1317.88 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/append-2        	     192	    688263 ns/op	1272.23 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/append-2        	     139	    795917 ns/op	1100.15 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/ladder
+BenchmarkLR1184/wide/ladder-2        	     226	    526364 ns/op	1663.54 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/ladder-2        	     222	    527815 ns/op	1658.97 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/ladder-2        	     154	    707657 ns/op	1237.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/ladder-2        	     182	    575711 ns/op	1520.95 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/ladder-2        	     234	    507732 ns/op	1724.59 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/log
+BenchmarkLR1184/wide/log-2           	     237	    468037 ns/op	1870.85 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/log-2           	     208	    522220 ns/op	1676.74 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/log-2           	     100	   1063837 ns/op	 823.09 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/log-2           	     142	    775199 ns/op	1129.55 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/log-2           	     258	    475168 ns/op	1842.78 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/append-repeat
+BenchmarkLR1184/wide/append-repeat-2 	     136	    908816 ns/op	 963.48 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/append-repeat-2 	     134	    859302 ns/op	1019.00 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/append-repeat-2 	     138	    901623 ns/op	 971.17 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/append-repeat-2 	     164	    726795 ns/op	1204.78 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/wide/append-repeat-2 	     127	    925492 ns/op	 946.12 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/append
+BenchmarkLR1184/zeros/append-2       	     292	    409313 ns/op	1787.27 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/append-2       	     312	    422150 ns/op	1732.92 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/append-2       	     266	    452852 ns/op	1615.43 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/append-2       	     298	    424287 ns/op	1724.19 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/append-2       	     224	    450324 ns/op	1624.50 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/ladder
+BenchmarkLR1184/zeros/ladder-2       	     272	    446490 ns/op	1638.45 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/ladder-2       	     338	    417837 ns/op	1750.81 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/ladder-2       	     259	    514011 ns/op	1423.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/ladder-2       	     296	    392308 ns/op	1864.74 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/ladder-2       	     327	    924564 ns/op	 791.24 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/log
+BenchmarkLR1184/zeros/log-2          	     319	    397313 ns/op	1841.25 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/log-2          	     291	    414948 ns/op	1763.00 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/log-2          	     265	    396027 ns/op	1847.23 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/log-2          	     325	    367658 ns/op	1989.76 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/log-2          	     361	    336676 ns/op	2172.87 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/append-repeat
+BenchmarkLR1184/zeros/append-repeat-2         	     314	    378301 ns/op	1933.79 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/append-repeat-2         	     319	    382669 ns/op	1911.71 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/append-repeat-2         	     284	    388020 ns/op	1885.35 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/append-repeat-2         	     261	    456647 ns/op	1602.01 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR1184/zeros/append-repeat-2         	     285	    407490 ns/op	1795.27 MB/s	       0 B/op	       0 allocs/op
+PASS
+ok  	_/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/resume0216/lr1184	7.895s
