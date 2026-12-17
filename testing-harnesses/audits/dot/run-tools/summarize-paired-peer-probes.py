@@ -43,6 +43,10 @@ rules={
                  labels={1:"shared root callback",2:"shared totals"}, rounds=5, lanes=("owner-focus","owner-race")),
     "ma4942":dict(marker="MA4942", group="count", arms=(0,1,2,3), comparators=(0,3),
                  labels={1:"shared validator callback",2:"shared totals"}, rounds=5, lanes=("owner-focus","owner-race")),
+    "ma4944":dict(marker="MA4944", group="shape", arms=(0,1,2,3), comparators=(0,3),
+                 labels={1:"direct sized callback",2:"direct totals callback"}, rounds=5, lanes=("owner-focus","owner-race")),
+    "ma4948":dict(marker="MA4948", group="rows", arms=(0,1,2), comparators=(0,2),
+                 labels={1:"sized checkpoint validator"}, rounds=6, lanes=("owner-focus","owner-race")),
     "lr1188":dict(marker="LR1188", group="rate", arms=(0,1,2,3), comparators=(0,3),
                  labels={1:"raw unknown length",2:"gzip automatic decode"}, rounds=4, lanes=("probe",)),
     "lr1190":dict(marker="LR1190", group="rate", arms=(0,1,2,3), comparators=(0,3),
@@ -57,7 +61,7 @@ args=p.parse_args()
 cfg=rules[args.stage]
 root=args.root/args.stage
 assert (root/"run.exit").read_text().strip()=="0"
-label="exact scan" if args.stage in {"ma4912","ma4914","ma4916","ma4918","ma4920","ma4926","ma4930","ma4936","ma4938","ma4942"} else "signed"
+label="exact scan" if args.stage in {"ma4912","ma4914","ma4916","ma4918","ma4920","ma4926","ma4930","ma4936","ma4938","ma4942","ma4944","ma4948"} else "signed"
 print(f"# {args.stage.upper()}: paired {label} measurements")
 print()
 print("Printed medians are process totals on this fixture. Each win beats both")
@@ -86,7 +90,7 @@ for lane in cfg["lanes"]:
         z=10*v["work"]+v["clients"] if cfg["group"]=="work_clients" else v[cfg["group"]]; key=v["r"],v["arm"]
         assert key not in groups[z]
         groups[z][key]=v
-    assert len(groups)>=(1 if args.stage in {"ma4902","ma4904"} else 2)
+    assert len(groups)>=(1 if args.stage in {"ma4902","ma4904","ma4948"} else 2)
     for group,values in sorted(groups.items()):
         count=cfg["rounds"]
         assert set(values)=={(r,a) for r in range(count) for a in cfg["arms"]}

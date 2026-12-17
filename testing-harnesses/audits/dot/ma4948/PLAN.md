@@ -1,0 +1,3 @@
+# MA4948: actual checkpoint-open control before using sized history callbacks
+
+Make a new durable folded fixture with 640 live keys and eight retained versions per key. Reopen the identical immutable store read-only in each arm, with original and sized parser passed to the real no-op checkpoint-validation callsite. Count every validated folded history row, check the generation and retained contents, and repeat only the open window with two rotating stock controls. This tests the actual checkpoint path rather than extrapolating isolated parser speed. It leaves on-disk bytes, typed decoding and runtime defaults unchanged. An up-front candidate gate is no material systematic regression of open wall/CPU; ties do not require the old no-op path to get faster.

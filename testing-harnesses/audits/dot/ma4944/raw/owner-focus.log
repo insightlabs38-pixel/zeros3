@@ -1,0 +1,113 @@
+=== RUN   TestMA4944HistorySizeCallback
+=== RUN   TestMA4944HistorySizeCallback/1-0
+    probe_test.go:102: MA4944 shape=1 r=0 arm=0 alloc=0 cpu_ns=201000 ns=160783 iters=512
+    probe_test.go:102: MA4944 shape=1 r=0 arm=1 alloc=0 cpu_ns=163000 ns=137127 iters=512
+    probe_test.go:102: MA4944 shape=1 r=0 arm=2 alloc=0 cpu_ns=195000 ns=163477 iters=512
+    probe_test.go:102: MA4944 shape=1 r=0 arm=3 alloc=0 cpu_ns=189000 ns=158589 iters=512
+    probe_test.go:102: MA4944 shape=1 r=1 arm=1 alloc=0 cpu_ns=190000 ns=161203 iters=512
+    probe_test.go:102: MA4944 shape=1 r=1 arm=2 alloc=0 cpu_ns=117000 ns=96105 iters=512
+    probe_test.go:102: MA4944 shape=1 r=1 arm=3 alloc=0 cpu_ns=122000 ns=95444 iters=512
+    probe_test.go:102: MA4944 shape=1 r=1 arm=0 alloc=0 cpu_ns=220000 ns=184218 iters=512
+    probe_test.go:102: MA4944 shape=1 r=2 arm=2 alloc=0 cpu_ns=120000 ns=94383 iters=512
+    probe_test.go:102: MA4944 shape=1 r=2 arm=3 alloc=0 cpu_ns=225000 ns=187113 iters=512
+    probe_test.go:102: MA4944 shape=1 r=2 arm=0 alloc=0 cpu_ns=115000 ns=93642 iters=512
+    probe_test.go:102: MA4944 shape=1 r=2 arm=1 alloc=0 cpu_ns=116000 ns=94834 iters=512
+    probe_test.go:102: MA4944 shape=1 r=3 arm=3 alloc=0 cpu_ns=117000 ns=96155 iters=512
+    probe_test.go:102: MA4944 shape=1 r=3 arm=0 alloc=0 cpu_ns=162000 ns=108304 iters=512
+    probe_test.go:102: MA4944 shape=1 r=3 arm=1 alloc=0 cpu_ns=119000 ns=97287 iters=512
+    probe_test.go:102: MA4944 shape=1 r=3 arm=2 alloc=0 cpu_ns=190000 ns=157078 iters=512
+    probe_test.go:102: MA4944 shape=1 r=4 arm=0 alloc=0 cpu_ns=134000 ns=93582 iters=512
+    probe_test.go:102: MA4944 shape=1 r=4 arm=1 alloc=0 cpu_ns=115000 ns=92871 iters=512
+    probe_test.go:102: MA4944 shape=1 r=4 arm=2 alloc=0 cpu_ns=119000 ns=95854 iters=512
+    probe_test.go:102: MA4944 shape=1 r=4 arm=3 alloc=0 cpu_ns=116000 ns=110587 iters=512
+=== RUN   TestMA4944HistorySizeCallback/24-0
+    probe_test.go:102: MA4944 shape=24 r=0 arm=0 alloc=0 cpu_ns=801000 ns=695049 iters=512
+    probe_test.go:102: MA4944 shape=24 r=0 arm=1 alloc=0 cpu_ns=727000 ns=644363 iters=512
+    probe_test.go:102: MA4944 shape=24 r=0 arm=2 alloc=0 cpu_ns=747000 ns=649621 iters=512
+    probe_test.go:102: MA4944 shape=24 r=0 arm=3 alloc=0 cpu_ns=958000 ns=835992 iters=512
+    probe_test.go:102: MA4944 shape=24 r=1 arm=1 alloc=0 cpu_ns=1313000 ns=1183907 iters=512
+    probe_test.go:102: MA4944 shape=24 r=1 arm=2 alloc=0 cpu_ns=1019000 ns=850193 iters=512
+    probe_test.go:102: MA4944 shape=24 r=1 arm=3 alloc=0 cpu_ns=1019000 ns=856052 iters=512
+    probe_test.go:102: MA4944 shape=24 r=1 arm=0 alloc=0 cpu_ns=1238000 ns=1067682 iters=512
+    probe_test.go:102: MA4944 shape=24 r=2 arm=2 alloc=0 cpu_ns=1092000 ns=866498 iters=512
+    probe_test.go:102: MA4944 shape=24 r=2 arm=3 alloc=0 cpu_ns=885000 ns=712586 iters=512
+    probe_test.go:102: MA4944 shape=24 r=2 arm=0 alloc=0 cpu_ns=910000 ns=802692 iters=512
+    probe_test.go:102: MA4944 shape=24 r=2 arm=1 alloc=0 cpu_ns=1026000 ns=904286 iters=512
+    probe_test.go:102: MA4944 shape=24 r=3 arm=3 alloc=0 cpu_ns=905000 ns=801971 iters=512
+    probe_test.go:102: MA4944 shape=24 r=3 arm=0 alloc=0 cpu_ns=826000 ns=720197 iters=512
+    probe_test.go:102: MA4944 shape=24 r=3 arm=1 alloc=0 cpu_ns=1299000 ns=913660 iters=512
+    probe_test.go:102: MA4944 shape=24 r=3 arm=2 alloc=0 cpu_ns=912000 ns=792136 iters=512
+    probe_test.go:102: MA4944 shape=24 r=4 arm=0 alloc=0 cpu_ns=820000 ns=771896 iters=512
+    probe_test.go:102: MA4944 shape=24 r=4 arm=1 alloc=0 cpu_ns=898000 ns=868401 iters=512
+    probe_test.go:102: MA4944 shape=24 r=4 arm=2 alloc=0 cpu_ns=823000 ns=777414 iters=512
+    probe_test.go:102: MA4944 shape=24 r=4 arm=3 alloc=0 cpu_ns=852000 ns=847269 iters=512
+=== RUN   TestMA4944HistorySizeCallback/2048-0
+    probe_test.go:102: MA4944 shape=2048 r=0 arm=0 alloc=0 cpu_ns=4664000 ns=4563229 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=0 arm=1 alloc=0 cpu_ns=4280000 ns=4268394 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=0 arm=2 alloc=0 cpu_ns=3954000 ns=3943383 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=0 arm=3 alloc=0 cpu_ns=4976000 ns=4857823 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=1 arm=1 alloc=0 cpu_ns=4276000 ns=4214633 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=1 arm=2 alloc=0 cpu_ns=5370000 ns=4749089 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=1 arm=3 alloc=0 cpu_ns=5726000 ns=5351659 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=1 arm=0 alloc=0 cpu_ns=4266000 ns=4194272 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=2 arm=2 alloc=0 cpu_ns=3712000 ns=3673787 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=2 arm=3 alloc=0 cpu_ns=3276000 ns=3191267 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=2 arm=0 alloc=0 cpu_ns=3907000 ns=3863393 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=2 arm=1 alloc=0 cpu_ns=3510000 ns=3504220 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=3 arm=3 alloc=0 cpu_ns=3233000 ns=3227813 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=3 arm=0 alloc=0 cpu_ns=3302000 ns=3263847 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=3 arm=1 alloc=0 cpu_ns=3144000 ns=3138087 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=3 arm=2 alloc=0 cpu_ns=3168000 ns=3161943 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=4 arm=0 alloc=0 cpu_ns=3214000 ns=3170506 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=4 arm=1 alloc=0 cpu_ns=3525000 ns=3518703 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=4 arm=2 alloc=0 cpu_ns=3649000 ns=3643010 iters=32
+    probe_test.go:102: MA4944 shape=2048 r=4 arm=3 alloc=0 cpu_ns=3174000 ns=3167802 iters=32
+=== RUN   TestMA4944HistorySizeCallback/24-1
+    probe_test.go:102: MA4944 shape=10024 r=0 arm=0 alloc=655360 cpu_ns=1098000 ns=1064177 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=0 arm=1 alloc=655360 cpu_ns=1114000 ns=1109144 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=0 arm=2 alloc=655360 cpu_ns=998000 ns=994051 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=0 arm=3 alloc=655360 cpu_ns=1063000 ns=1058828 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=1 arm=1 alloc=655360 cpu_ns=1266000 ns=1260472 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=1 arm=2 alloc=655360 cpu_ns=968000 ns=964536 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=1 arm=3 alloc=655360 cpu_ns=1809000 ns=1805636 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=1 arm=0 alloc=655360 cpu_ns=921000 ns=884255 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=2 arm=2 alloc=655360 cpu_ns=915000 ns=910685 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=2 arm=3 alloc=655360 cpu_ns=1000000 ns=996835 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=2 arm=0 alloc=655360 cpu_ns=929000 ns=926389 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=2 arm=1 alloc=655360 cpu_ns=998000 ns=995523 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=3 arm=3 alloc=655360 cpu_ns=914000 ns=909383 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=3 arm=0 alloc=655360 cpu_ns=1045000 ns=1039690 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=3 arm=1 alloc=655360 cpu_ns=1117000 ns=1111658 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=3 arm=2 alloc=655360 cpu_ns=1178000 ns=1140612 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=4 arm=0 alloc=655360 cpu_ns=1012000 ns=1007631 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=4 arm=1 alloc=655360 cpu_ns=1275000 ns=1268975 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=4 arm=2 alloc=655360 cpu_ns=1099000 ns=1094132 iters=512
+    probe_test.go:102: MA4944 shape=10024 r=4 arm=3 alloc=655360 cpu_ns=934000 ns=928582 iters=512
+=== RUN   TestMA4944HistorySizeCallback/2048-1
+    probe_test.go:102: MA4944 shape=12048 r=0 arm=0 alloc=3491840 cpu_ns=15849000 ns=14434752 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=0 arm=1 alloc=3491840 cpu_ns=7082000 ns=6698467 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=0 arm=2 alloc=3491840 cpu_ns=5877000 ns=5402681 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=0 arm=3 alloc=3491840 cpu_ns=6555000 ns=5669479 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=1 arm=1 alloc=3491840 cpu_ns=5933000 ns=5448089 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=1 arm=2 alloc=3491840 cpu_ns=7272000 ns=6255514 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=1 arm=3 alloc=3491840 cpu_ns=5753000 ns=5245725 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=1 arm=0 alloc=3491840 cpu_ns=6097000 ns=5634721 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=2 arm=2 alloc=3491840 cpu_ns=6119000 ns=5510604 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=2 arm=3 alloc=3491840 cpu_ns=5583000 ns=5138157 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=2 arm=0 alloc=3491840 cpu_ns=6290000 ns=5493934 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=2 arm=1 alloc=3491840 cpu_ns=6318000 ns=5920678 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=3 arm=3 alloc=3491840 cpu_ns=8089000 ns=6724077 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=3 arm=0 alloc=3491840 cpu_ns=10498000 ns=9489902 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=3 arm=1 alloc=3491952 cpu_ns=6543000 ns=5771272 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=3 arm=2 alloc=3491840 cpu_ns=6243000 ns=5728579 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=4 arm=0 alloc=3491840 cpu_ns=8807000 ns=7664971 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=4 arm=1 alloc=3491840 cpu_ns=7102000 ns=6383562 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=4 arm=2 alloc=3491840 cpu_ns=5735000 ns=5282250 iters=32
+    probe_test.go:102: MA4944 shape=12048 r=4 arm=3 alloc=3491840 cpu_ns=7294000 ns=6060449 iters=32
+--- PASS: TestMA4944HistorySizeCallback (0.84s)
+    --- PASS: TestMA4944HistorySizeCallback/1-0 (0.01s)
+    --- PASS: TestMA4944HistorySizeCallback/24-0 (0.03s)
+    --- PASS: TestMA4944HistorySizeCallback/2048-0 (0.34s)
+    --- PASS: TestMA4944HistorySizeCallback/24-1 (0.04s)
+    --- PASS: TestMA4944HistorySizeCallback/2048-1 (0.42s)
+PASS
