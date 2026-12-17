@@ -24,14 +24,19 @@
 
 ## Current native queue
 
-- [MA4666](ma4666/PLAN.md) typed registry codec is active in the native
-  lane. MA4662 complete stream proof portfolio passed both memory terms.
+- **New DF121/122 source:** [exact 393-file pin](owner-df121122/README.md),
+  closure `fe1f3f017942d4dcfe8c014a63dd1c8ed72c7b94`, read-only on
+  research/next. Old owner stages finish unchanged. [MA4680](ma4680/PLAN.md)
+  is queued for fresh fork-descriptor evidence and focused new owner tests.
+
+- [MA4666](ma4666/README.md) typed registry codec qualified: five byte-exact
+  sizes, signed/owner recovery, both Linux builds and exact inverse.
 - [MA4674](ma4674/PLAN.md) compares exact cold cohort ownership with
   lazy labels and a shared-set sentinel, no planner or serving change.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
   inventory write formatting controls, not a capture change.
-- [MA4666](ma4666/PLAN.md), [MA4670](ma4670/PLAN.md) and
-  [MA4672](ma4672/PLAN.md) are queued clean metadata/restore follow-ups.
+- [MA4670](ma4670/PLAN.md) and [MA4672](ma4672/PLAN.md) are the old-owner
+  clean metadata/restore follow-ups.
 
 ## Verified follow-ups and retained controls
 
