@@ -1,0 +1,14 @@
+=== RUN   TestLR1186PeerCompressibility
+    probe_test.go:97: LR1186 key=distinct refs=1005 unique=1005
+    probe_test.go:98: LR1186 case=v1-distinct level=-2 plain=94020 wire=54191 enc_ns=133972 dec_ns=625594 serial_break_even_mbit=419.49
+    probe_test.go:98: LR1186 case=v1-distinct level=1 plain=94020 wire=39927 enc_ns=619495 dec_ns=508978 serial_break_even_mbit=383.48
+    probe_test.go:98: LR1186 case=v1-distinct level=-1 plain=94020 wire=42140 enc_ns=1479773 dec_ns=705495 serial_break_even_mbit=189.93
+    probe_test.go:97: LR1186 key=repeat refs=513 unique=4
+    probe_test.go:98: LR1186 case=v1-repeat level=-2 plain=48600 wire=27616 enc_ns=74833 dec_ns=283808 serial_break_even_mbit=468.08
+    probe_test.go:98: LR1186 case=v1-repeat level=1 plain=48600 wire=722 enc_ns=20400 dec_ns=42144 serial_break_even_mbit=6124.07
+    probe_test.go:98: LR1186 case=v1-repeat level=-1 plain=48600 wire=704 enc_ns=95714 dec_ns=21743 serial_break_even_mbit=3262.20
+    probe_test.go:118: LR1186 case=v3-mixed level=-2 plain=285355 wire=163814 enc_ns=421647 dec_ns=1702590 serial_break_even_mbit=457.73
+    probe_test.go:118: LR1186 case=v3-mixed level=1 plain=285355 wire=81889 enc_ns=1541306 dec_ns=1067541 serial_break_even_mbit=623.93
+    probe_test.go:118: LR1186 case=v3-mixed level=-1 plain=285355 wire=86125 enc_ns=4015371 dec_ns=1486764 serial_break_even_mbit=289.68
+--- PASS: TestLR1186PeerCompressibility (0.67s)
+PASS
