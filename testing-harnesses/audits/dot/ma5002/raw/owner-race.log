@@ -1,0 +1,47 @@
+=== RUN   TestDF38ManagedBackupSurvivesCollect
+--- PASS: TestDF38ManagedBackupSurvivesCollect (2.45s)
+=== RUN   TestDF38CollectFailsClosed
+=== RUN   TestDF38CollectFailsClosed/registry-missing
+    zeros3_df38_test.go:484: refused: remote collect: remote registry is missing: the repository's protection state is unknown (it is never recreated implicitly); nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-corrupt
+    zeros3_df38_test.go:484: refused: remote collect: remote registry is damaged: digest mismatch; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-rolled-back
+    zeros3_df38_test.go:484: refused: remote collect: remote registry generation 1 is behind this owner's 2: it was rolled back; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-emptied-same-generation
+    zeros3_df38_test.go:484: refused: remote collect: remote registry generation 2 differs from the one this owner wrote; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-advanced-by-another-writer
+    zeros3_df38_test.go:484: refused: remote collect: remote registry generation 3 is ahead of this owner's 2: another process wrote it; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-foreign-repository
+    zeros3_df38_test.go:484: refused: remote collect: remote registry is repository ba4fdcc6f282d5de4155554f8d70d485, this store expects a4bfce5164fbd9dad5271117b9104ce8; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/owner-epoch-moved
+    zeros3_df38_test.go:484: refused: remote collect: remote registry names owner epoch 2 (1ffb0d8e), this store holds epoch 1 (cc5e23f9): ownership moved to another directory; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/manifest-missing
+    zeros3_df38_test.go:484: refused: remote collect: root 20261217-140829-5af0259cc23b3327: remote get meta/roots/20261217-140829-5af0259cc23b3327.zbr: remote object is missing; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/manifest-corrupt
+    zeros3_df38_test.go:484: refused: remote collect: root 20261217-140831-7a40d758b08ead11: manifest differs from its registry entry; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/local-state-damaged
+    zeros3_df38_test.go:484: refused: remote collect refused: remote: REMOTE-MANAGED.json is damaged: digest mismatch
+=== RUN   TestDF38CollectFailsClosed/local-state-missing
+    zeros3_df38_test.go:484: refused: remote collect is disabled: the repository is not managed (run `zeros3 remote manage -init`; see docs/OPERATIONS.md)
+--- PASS: TestDF38CollectFailsClosed (18.37s)
+    --- PASS: TestDF38CollectFailsClosed/registry-missing (1.73s)
+    --- PASS: TestDF38CollectFailsClosed/registry-corrupt (1.32s)
+    --- PASS: TestDF38CollectFailsClosed/registry-rolled-back (1.86s)
+    --- PASS: TestDF38CollectFailsClosed/registry-emptied-same-generation (2.03s)
+    --- PASS: TestDF38CollectFailsClosed/registry-advanced-by-another-writer (1.85s)
+    --- PASS: TestDF38CollectFailsClosed/registry-foreign-repository (1.84s)
+    --- PASS: TestDF38CollectFailsClosed/owner-epoch-moved (1.38s)
+    --- PASS: TestDF38CollectFailsClosed/manifest-missing (1.75s)
+    --- PASS: TestDF38CollectFailsClosed/manifest-corrupt (1.56s)
+    --- PASS: TestDF38CollectFailsClosed/local-state-damaged (1.69s)
+    --- PASS: TestDF38CollectFailsClosed/local-state-missing (1.35s)
+=== RUN   TestDF43ProtectedMergeOracle
+--- PASS: TestDF43ProtectedMergeOracle (1.88s)
+=== RUN   TestDF43ProtectedSetValidatesEveryRoot
+--- PASS: TestDF43ProtectedSetValidatesEveryRoot (0.00s)
+=== RUN   TestMA5002CoalesceIdenticalSignedRoots
+2026/12/17 09:08:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 09:08:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5002_test.go:104: MA5002 roots=6 runs=6 distinct=2 protected_packs=12 owner_bodies=66 restored_bodies=72
+--- PASS: TestMA5002CoalesceIdenticalSignedRoots (0.82s)
+PASS

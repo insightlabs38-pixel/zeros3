@@ -8,13 +8,16 @@ trap 'for p in "${created[@]}";do rmdir -- "$p";done; rm -rf "$d"' EXIT
 mkdir "$d"/{tmp,raw,src,work}
 cd "$d/src"
 x=../tmp/build-arm64
-mock_ext=155;mock_scratch=250
+mock_ext=255;mock_scratch=250
 findmnt() { if [[ "${@: -1}" == /tmp ]];then echo tmpfs;else echo ext4;fi; }
 df() {
   printf 'FS MiB Used Free\n'
   if [[ "${@: -1}" == /tmp ]];then echo "tmpfs 800 200 $mock_scratch";else echo "ext4 800 500 $mock_ext";fi
 }
 test "$(select_cross_output arm64 "$x")" = "$x"
+mock_ext=300
+test "$(AUDIT_PREARM_CROSS_SCRATCH=1 GOTMPDIR="$d/work" select_cross_output arm64 "$x")" = "$x"
+mock_ext=255
 test "$(AUDIT_PREARM_CROSS_SCRATCH=1 GOTMPDIR="$d/work" select_cross_output arm64 "$x" | tee ../first)" != "$x"
 p="$(cat ../first)"
 [[ "$p" == /tmp/zeros3-checked-cross-result.*/build-arm64 ]]

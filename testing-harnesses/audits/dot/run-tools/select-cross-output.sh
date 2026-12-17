@@ -19,7 +19,7 @@ select_cross_output() {
             available="$(df -m ../tmp | awk 'NR==2 {print $4}')"
             scratch="$(df -m /tmp | awk 'NR==2 {print $4}')"
             if [[ "$available" =~ ^[0-9]+$ && "$scratch" =~ ^[0-9]+$ ]] &&
-               (( available < 180 && scratch >= 225 )); then
+               (( available < 300 && scratch >= 225 )); then
                 alt=1
             fi
         fi
