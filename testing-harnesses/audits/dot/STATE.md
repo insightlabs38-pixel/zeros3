@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T07:16:30+00:00; expires 2026-12-17T08:01:30+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T07:39:50+00:00; expires 2026-12-17T08:24:50+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,17 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 07:40 continuation: [MA4846](ma4846/README.md) catalog scratch
+  passed the complete standalone gate and exact inverse. The [MA4842
+  HTTP/2 holdout](ma4842/RESULT.md) verifies 18–31% less median CPU on
+  the two wide sets. Its composed one-stamp carry [MA4848](ma4848/PLAN.md)
+  is in the final Linux/inverse gate; don't stack it with MA4828.
+  [MA4850](ma4850/PLAN.md) cold decoded pages and [MA4852](ma4852/PLAN.md)
+  root-count sizing are serial queued trials. [LR1172](lr1172/README.md)
+  held read-ahead; [LR1174](lr1174/README.md) retained a bounded
+  fresh-digest-first decode hypothesis. Losslessly archived 820.65 MB
+  more of older generated copies with byte-checked restore.
 
 - 07:16 continuation: [MA4840](ma4840/RESULT.md) verified warm catalog
   scratch (~32.6→0.6 MB and every wide timing comparison); clean
