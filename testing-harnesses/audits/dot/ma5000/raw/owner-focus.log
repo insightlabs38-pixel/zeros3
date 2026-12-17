@@ -1,0 +1,60 @@
+=== RUN   TestDF118RetireGraceFromRetirement
+--- PASS: TestDF118RetireGraceFromRetirement (6.45s)
+=== RUN   TestDF118EconomicCleaner
+=== RUN   TestDF118EconomicCleaner/fixed-quarter
+    zeros3_df118_test.go:253: objects 8 -> 5 (changed true); cost rule chose 0
+=== RUN   TestDF118EconomicCleaner/fixed-threequarter
+    zeros3_df118_test.go:253: objects 8 -> 5 (changed true); cost rule chose 0
+=== RUN   TestDF118EconomicCleaner/archive-quarter
+    zeros3_df118_test.go:253: objects 8 -> 8 (changed false); cost rule chose 0
+=== RUN   TestDF118EconomicCleaner/standard-quarter
+    zeros3_df118_test.go:253: objects 8 -> 5 (changed true); cost rule chose 4
+=== RUN   TestDF118EconomicCleaner/standard-threequarter
+    zeros3_df118_test.go:253: objects 8 -> 5 (changed true); cost rule chose 4
+--- PASS: TestDF118EconomicCleaner (2.05s)
+    --- PASS: TestDF118EconomicCleaner/fixed-quarter (0.32s)
+    --- PASS: TestDF118EconomicCleaner/fixed-threequarter (0.89s)
+    --- PASS: TestDF118EconomicCleaner/archive-quarter (0.26s)
+    --- PASS: TestDF118EconomicCleaner/standard-quarter (0.29s)
+    --- PASS: TestDF118EconomicCleaner/standard-threequarter (0.30s)
+=== RUN   TestDF38CollectFailsClosed
+=== RUN   TestDF38CollectFailsClosed/registry-missing
+    zeros3_df38_test.go:484: refused: remote collect: remote registry is missing: the repository's protection state is unknown (it is never recreated implicitly); nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-corrupt
+    zeros3_df38_test.go:484: refused: remote collect: remote registry is damaged: digest mismatch; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-rolled-back
+    zeros3_df38_test.go:484: refused: remote collect: remote registry generation 1 is behind this owner's 2: it was rolled back; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-emptied-same-generation
+    zeros3_df38_test.go:484: refused: remote collect: remote registry generation 2 differs from the one this owner wrote; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-advanced-by-another-writer
+    zeros3_df38_test.go:484: refused: remote collect: remote registry generation 3 is ahead of this owner's 2: another process wrote it; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-foreign-repository
+    zeros3_df38_test.go:484: refused: remote collect: remote registry is repository 06b56f0734af411b24a368243d54ba66, this store expects 11b84cd093f38f6093e095b166627015; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/owner-epoch-moved
+    zeros3_df38_test.go:484: refused: remote collect: remote registry names owner epoch 2 (9bace64f), this store holds epoch 1 (1e4de89d): ownership moved to another directory; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/manifest-missing
+    zeros3_df38_test.go:484: refused: remote collect: root 20261217-140110-a82bcf213ea83e36: remote get meta/roots/20261217-140110-a82bcf213ea83e36.zbr: remote object is missing; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/manifest-corrupt
+    zeros3_df38_test.go:484: refused: remote collect: root 20261217-140110-9e45c0f03e100f49: manifest differs from its registry entry; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/local-state-damaged
+    zeros3_df38_test.go:484: refused: remote collect refused: remote: REMOTE-MANAGED.json is damaged: digest mismatch
+=== RUN   TestDF38CollectFailsClosed/local-state-missing
+    zeros3_df38_test.go:484: refused: remote collect is disabled: the repository is not managed (run `zeros3 remote manage -init`; see docs/OPERATIONS.md)
+--- PASS: TestDF38CollectFailsClosed (3.36s)
+    --- PASS: TestDF38CollectFailsClosed/registry-missing (0.25s)
+    --- PASS: TestDF38CollectFailsClosed/registry-corrupt (0.27s)
+    --- PASS: TestDF38CollectFailsClosed/registry-rolled-back (0.26s)
+    --- PASS: TestDF38CollectFailsClosed/registry-emptied-same-generation (0.88s)
+    --- PASS: TestDF38CollectFailsClosed/registry-advanced-by-another-writer (0.23s)
+    --- PASS: TestDF38CollectFailsClosed/registry-foreign-repository (0.28s)
+    --- PASS: TestDF38CollectFailsClosed/owner-epoch-moved (0.22s)
+    --- PASS: TestDF38CollectFailsClosed/manifest-missing (0.22s)
+    --- PASS: TestDF38CollectFailsClosed/manifest-corrupt (0.25s)
+    --- PASS: TestDF38CollectFailsClosed/local-state-damaged (0.23s)
+    --- PASS: TestDF38CollectFailsClosed/local-state-missing (0.25s)
+=== RUN   TestDF38OnlineMaintenanceCollect
+--- PASS: TestDF38OnlineMaintenanceCollect (0.83s)
+=== RUN   TestMA5000DueSignedLifecycle
+    zeros3_ma5000_test.go:48: MA5000 due states exact; signed bodies=5 provider objects=8 to 5
+--- PASS: TestMA5000DueSignedLifecycle (0.32s)
+PASS
