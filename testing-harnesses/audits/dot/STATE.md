@@ -49,8 +49,8 @@
   [MA4722](ma4722/README.md) separated pack opens from the allocation gain and [MA4724](ma4724/README.md)
   qualified the clean patch normally, under race/retire-all, and both Linux builds.
   [MA4728](ma4728/README.md) verified an actual remote-backed signed fork. [MA4726](ma4726/README.md) matched
-  exact local record geometry; [MA4734](ma4734/PLAN.md) tests verified
-  grouped reads independently.
+  exact local record geometry; [MA4734](ma4734/README.md) cut read calls but not
+  ordinary time; [MA4736](ma4736/PLAN.md) tests why.
   [Curated portfolio](DF121-122-AUDIT-PORTFOLIO.md) tracks evidence and holdouts.
 
 - [MA4666](ma4666/README.md) typed registry codec qualified: five byte-exact

@@ -1,0 +1,49 @@
+=== RUN   TestMA4734ExactLocalGroupedRead
+MA4734 body=small round=0 arm=0 reads=4 verified_record_bytes=16448 ns=79590 alloc=19616
+MA4734 body=small round=0 arm=1 reads=4 verified_record_bytes=16448 ns=126411 alloc=19616
+MA4734 body=small round=0 arm=2 reads=4 verified_record_bytes=16448 ns=121002 alloc=19616
+MA4734 body=small round=1 arm=1 reads=4 verified_record_bytes=16448 ns=109004 alloc=19616
+MA4734 body=small round=1 arm=2 reads=4 verified_record_bytes=16448 ns=96475 alloc=19616
+MA4734 body=small round=1 arm=0 reads=4 verified_record_bytes=16448 ns=51648 alloc=19616
+MA4734 body=small round=2 arm=2 reads=4 verified_record_bytes=16448 ns=52910 alloc=19616
+MA4734 body=small round=2 arm=0 reads=4 verified_record_bytes=16448 ns=47291 alloc=19616
+MA4734 body=small round=2 arm=1 reads=4 verified_record_bytes=16448 ns=48923 alloc=19616
+MA4734 body=small round=3 arm=0 reads=4 verified_record_bytes=16448 ns=44187 alloc=19616
+MA4734 body=small round=3 arm=1 reads=4 verified_record_bytes=16448 ns=47592 alloc=19616
+MA4734 body=small round=3 arm=2 reads=4 verified_record_bytes=16448 ns=58828 alloc=19616
+MA4734 body=small round=4 arm=1 reads=4 verified_record_bytes=16448 ns=48553 alloc=19616
+MA4734 body=small round=4 arm=2 reads=4 verified_record_bytes=16448 ns=46530 alloc=19616
+MA4734 body=small round=4 arm=0 reads=4 verified_record_bytes=16448 ns=47321 alloc=19616
+MA4734 body=mid round=0 arm=0 reads=192 verified_record_bytes=12585984 ns=32843579 alloc=1808416
+MA4734 body=mid round=0 arm=1 reads=28 verified_record_bytes=12585984 ns=32900845 alloc=2097184
+MA4734 body=mid round=0 arm=2 reads=192 verified_record_bytes=12585984 ns=32957181 alloc=1808416
+MA4734 body=mid round=1 arm=1 reads=28 verified_record_bytes=12585984 ns=32744199 alloc=2097184
+MA4734 body=mid round=1 arm=2 reads=192 verified_record_bytes=12585984 ns=31226749 alloc=1808416
+MA4734 body=mid round=1 arm=0 reads=192 verified_record_bytes=12585984 ns=31971714 alloc=1808416
+MA4734 body=mid round=2 arm=2 reads=192 verified_record_bytes=12585984 ns=31738181 alloc=1808416
+MA4734 body=mid round=2 arm=0 reads=192 verified_record_bytes=12585984 ns=35346496 alloc=1808416
+MA4734 body=mid round=2 arm=1 reads=28 verified_record_bytes=12585984 ns=31163965 alloc=2097184
+MA4734 body=mid round=3 arm=0 reads=192 verified_record_bytes=12585984 ns=32940831 alloc=1808416
+MA4734 body=mid round=3 arm=1 reads=28 verified_record_bytes=12585984 ns=32901486 alloc=2097184
+MA4734 body=mid round=3 arm=2 reads=192 verified_record_bytes=12585984 ns=33199235 alloc=1808416
+MA4734 body=mid round=4 arm=1 reads=28 verified_record_bytes=12585984 ns=34218925 alloc=2097184
+MA4734 body=mid round=4 arm=2 reads=192 verified_record_bytes=12585984 ns=34209329 alloc=1808416
+MA4734 body=mid round=4 arm=0 reads=192 verified_record_bytes=12585984 ns=33504827 alloc=1808416
+MA4734 body=wide round=0 arm=0 reads=1476 verified_record_bytes=100686912 ns=261113638 alloc=3946656
+MA4734 body=wide round=0 arm=1 reads=216 verified_record_bytes=100686912 ns=277254410 alloc=8552608
+MA4734 body=wide round=0 arm=2 reads=1476 verified_record_bytes=100686912 ns=263003866 alloc=3946656
+MA4734 body=wide round=1 arm=1 reads=216 verified_record_bytes=100686912 ns=285802343 alloc=8552608
+MA4734 body=wide round=1 arm=2 reads=1476 verified_record_bytes=100686912 ns=337527266 alloc=3946656
+MA4734 body=wide round=1 arm=0 reads=1476 verified_record_bytes=100686912 ns=271192962 alloc=3946656
+MA4734 body=wide round=2 arm=2 reads=1476 verified_record_bytes=100686912 ns=251298840 alloc=3946656
+MA4734 body=wide round=2 arm=0 reads=1476 verified_record_bytes=100686912 ns=268803775 alloc=3946656
+MA4734 body=wide round=2 arm=1 reads=216 verified_record_bytes=100686912 ns=307209003 alloc=8552608
+MA4734 body=wide round=3 arm=0 reads=1476 verified_record_bytes=100686912 ns=265512568 alloc=3946656
+MA4734 body=wide round=3 arm=1 reads=216 verified_record_bytes=100686912 ns=278290380 alloc=8552608
+MA4734 body=wide round=3 arm=2 reads=1476 verified_record_bytes=100686912 ns=409797876 alloc=3946656
+MA4734 body=wide round=4 arm=1 reads=216 verified_record_bytes=100686912 ns=299911376 alloc=8552608
+MA4734 body=wide round=4 arm=2 reads=1476 verified_record_bytes=100686912 ns=259633236 alloc=3946656
+MA4734 body=wide round=4 arm=0 reads=1476 verified_record_bytes=100686912 ns=271092995 alloc=3946656
+--- PASS: TestMA4734ExactLocalGroupedRead (5.62s)
+PASS
+ok  	command-line-arguments	5.626s
