@@ -1,0 +1,3 @@
+# MA4956: qualify decision-map sizing only
+
+On pristine DF123/124, size the transient remote-cleaner output map by the exact active member count already encountered before usage corrections. Preserve the existing age sampling, grouping, price expression, registry lookups, and selector output type. Do not include the endpoint shortcut or linked roster. Run independently generated stock-vs-candidate map assertions on offloaded stubs, then focused economic/retire-grace/offload/reopen and cleanup controls. Preserve both Linux builds, exact forward/inverse and authority-mode coverage suited to this layout. No timing requirement from a tiny real fixture; the scope is the reproducible allocation win and correctness.

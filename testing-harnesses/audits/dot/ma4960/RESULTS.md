@@ -1,0 +1,7 @@
+# MA4960: pinned Go confirms a shared-headroom planning gap under injection
+
+The ordinary hot/warm/cold pack **and staging** paths all reported the same ext4 device. The separate `/tmp` control reported another device. We did not fill either filesystem or change a real quota. The stock Go selector and gate consumed a scripted budget of 10 MiB above its floor; each 6 MiB rewrite belonged to a different logical tier.
+
+Stock accepted both live rewrites (12 MiB total) because planned reservations were tier keyed. The test-only shared-domain comparator deferred one rewrite and still kept the fully-dead unit. Both paths invoked the same two enabled checks in the same order. A modeled distinct-device budget kept both on stock and comparator; moving availability, inflight reservations and stat errors were checked separately. Normal and race passed. A failed stat remains advisory in both arms, so the comparator is not a filesystem capacity guarantee.
+
+No engine patch selected for shared accounting. The [quota ambiguity proof](../lr1218/RESULTS.md) shows why using device ID plus the existing clipped path headroom can defer healthy work. Require an explicitly validated physical-budget source, preserve per-path checks and deferrals, and exercise actual owner maintenance/rewrite to qualify a production fix. This is a reproducible selection gap, not a claim of observed ENOSPC or data loss. Keep it separate from the safe path-allocation alternative.

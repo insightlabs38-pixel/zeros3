@@ -1,0 +1,5 @@
+# Scope
+
+The original `remoteBodies` is process-wide, not persisted. `registerRemoteDir` is reached from `listPackInventory` including read-only refresh; it calls Range even if all live bodies belong to another root. `hasRemoteBodies` can also range globally, but is normally an administrative config path, so hold that independently. Remote endpoint data bytes are irrelevant to this geometric question.
+
+Any replacement must retain `remotePublishing` protection while the verified sidecar and stub are being published. Cold inventories can observe older directory listings, offload uses registration before rename with an explicit failure unregister, and `packFDCache.unlinked` also retires sidecars on replacement. Keep original body identity and read-side lookup path. An eventual writer-side roster may need a critical section for map+roster updates and must not unregister a newer generation solely because it appears in an old roster snapshot. That contract is deliberately **not** solved by a fast steady-state probe.

@@ -1,0 +1,16 @@
+=== RUN   TestMA4960DeviceHeadroom
+    clean_test.go:65: actual test directories: every tier pack/stage path device 65040; /tmp control device 39
+=== RUN   TestMA4960DeviceHeadroom/same
+    clean_test.go:131: MA4960 same stock=3/domain=2 checks=2 stockDeferred=0/domainDeferred=1
+=== RUN   TestMA4960DeviceHeadroom/separate
+    clean_test.go:131: MA4960 separate stock=3/domain=3 checks=2 stockDeferred=0/domainDeferred=0
+=== RUN   TestMA4960DeviceHeadroom/moving
+    clean_test.go:131: MA4960 moving stock=4/domain=3 checks=3 stockDeferred=0/domainDeferred=1
+=== RUN   TestMA4960DeviceHeadroom/error
+    clean_test.go:131: MA4960 error stock=3/domain=2 checks=3 stockDeferred=0/domainDeferred=1
+--- PASS: TestMA4960DeviceHeadroom (0.00s)
+    --- PASS: TestMA4960DeviceHeadroom/same (0.00s)
+    --- PASS: TestMA4960DeviceHeadroom/separate (0.00s)
+    --- PASS: TestMA4960DeviceHeadroom/moving (0.00s)
+    --- PASS: TestMA4960DeviceHeadroom/error (0.00s)
+PASS
