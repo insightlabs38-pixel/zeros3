@@ -2,6 +2,10 @@
 import argparse
 from pathlib import Path
 import statistics
+import hashlib
+import os
+import platform
+import tempfile
 import json
 import time
 
@@ -11,6 +15,31 @@ p.add_argument("candidate")
 p.add_argument("stores")
 o=p.parse_args()
 o.stores=Path(o.stores)
+receipt_dir=o.stores.parent/"raw"/"rounds"
+receipt_dir.mkdir(exist_ok=True)
+run_pin=os.environ["AUDIT_INPUT_KEY"]+";"+platform.python_version()+";"+Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+def encode(obj):
+    return json.dumps(obj,sort_keys=True,separators=(",",":")).encode()
+def key_bytes(pin,result):
+    return hashlib.sha256(encode({"pin":pin,"round":result})).hexdigest()
+def preserve(path,pin,result):
+    item={"pin":pin,"round":result,"sha256":key_bytes(pin,result)}
+    fd,tmp=tempfile.mkstemp(prefix=".passed-round.",dir=receipt_dir)
+    try:
+        with os.fdopen(fd,"wb") as f:
+            f.write(encode(item)+b"\n");f.flush();os.fsync(f.fileno())
+        os.link(tmp,path)
+        d=os.open(receipt_dir,os.O_RDONLY|os.O_DIRECTORY)
+        try:os.fsync(d)
+        finally:os.close(d)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+def already(path,pin):
+    if not path.exists():return None
+    assert path.is_file() and not path.is_symlink(),path
+    x=json.loads(path.read_bytes())
+    assert x["pin"]==pin and x["sha256"]==key_bytes(pin,x["round"]),path
+    return x["round"]
 # Keep protocol, fixture signing and CLI readiness identical to the accepted
 # driver. Execute definitions only, not its earlier accepted run.
 src=Path("ma5006/check.py").read_text()
@@ -84,6 +113,13 @@ with g["tempfile"].TemporaryDirectory(dir=o.stores,prefix="ma5020-paired-") as t
         for cap,stage,rounds,n in ((1,0,5,18),(1,1,2,8),(8,0,2,1)):
             allrows=[]
             for rnd in range(rounds):
+                proof_pin=hashlib.sha256(encode([run_pin,shape,cap,stage,rnd,n,seed_view])).hexdigest()
+                receipt=receipt_dir/f"{proof_pin}.json"
+                reused=already(receipt,proof_pin)
+                if reused is not None:
+                    print(json.dumps(reused,sort_keys=True),flush=True)
+                    allrows.append(reused["rows"])
+                    continue
                 arms=[(o.stock,"A"),(o.candidate,"B"),(o.stock,"C")]
                 if rnd%2:arms.reverse()
                 rows={key:probe(binary,cap,stage,n,key) for binary,key in arms}
@@ -91,7 +127,9 @@ with g["tempfile"].TemporaryDirectory(dir=o.stores,prefix="ma5020-paired-") as t
                 assert rows["A"]["alloc"]==rows["B"]["alloc"]==rows["C"]["alloc"]
                 assert rows["A"]["retired"]==rows["B"]["retired"]==rows["C"]["retired"]
                 if stage or cap!=1:assert rows["A"]["writer"]==rows["B"]["writer"]==rows["C"]["writer"]
-                print(json.dumps({"shape":shape,"cap":cap,"stage":stage,"round":rnd,"epochs":n,"rows":rows},sort_keys=True),flush=True)
+                record={"shape":shape,"cap":cap,"stage":stage,"round":rnd,"epochs":n,"rows":rows}
+                preserve(receipt,proof_pin,record)
+                print(json.dumps(record,sort_keys=True),flush=True)
                 allrows.append(rows)
             summary={key:statistics.median(row[key]["cpu_ns"] for row in allrows) for key in ("A","B","C")}
             print(json.dumps({"shape":shape,"cap":cap,"stage":stage,"cpu_median_ns":summary,

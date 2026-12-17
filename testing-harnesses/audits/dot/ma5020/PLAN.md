@@ -11,3 +11,8 @@ window, not the Python client or startup, and wall span includes status
 polling; do not use it as a request-latency or p95 claim. Recheck finite
 stage cap and count-eight progress. Do not promote if CPU increases or
 the proof seldom succeeds. No filesystem floor changes.
+
+A signed-and-deep-verified paired round is persisted atomically before
+the next round. Resume only with the same executable hashes, driver,
+boot, Python version, fixed geometry and options. A partial or stale
+round never enters reported medians; do not pool arms across hosts.
