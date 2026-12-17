@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T11:01:05+00:00; expires 2026-12-17T11:46:05+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T11:25:37+00:00; expires 2026-12-17T12:10:37+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,16 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 11:25 continuation: see [compact portfolio](DF123124-RECENT-AUDIT-PORTFOLIO.md).
+  [MA4928](ma4928/RESULTS.md) held commit-channel removal after concurrent J2;
+  [LR1212](lr1212/RESULT.md) held the broad queue-cut rewrite. [MA4930](ma4930/RESULTS.md)
+  preserved typed outcomes but did not select a global parser change.
+  [MA4934](ma4934/RECOVERY.md) already stamped; the first normal final output
+  copy failed ext4 ENOSPC. A serial checked-scratch retry is queued while
+  [MA4936](ma4936/PLAN.md) tests root-reader totals. [Archive receipt](run-tools/df123124-recovery.md)
+  records 270,190,297 bytes recovered losslessly from closed precursors, separate
+  from compiler-cache and exact old binary recovery. No tests repeated or floors changed.
 
 - Latest continuation: [LR1198](lr1198/RESULT.md) completed corrected shared pacing
   and kept the gzip default. [MA4916](ma4916/RESULTS.md) and [MA4918](ma4918/RESULTS.md)
