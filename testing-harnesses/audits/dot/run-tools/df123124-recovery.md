@@ -160,3 +160,11 @@ Restore explicitly with:
     python3 run-tools/pack-closed-stamp-precursors.py --restore maNNNN
 The archive/restore test rejects altered bytes and preserves the original
 on mismatch. Never apply this path to an active stage.
+
+A real pressure pass archived 77 closed precursors, reclaiming 270,190,297
+bytes. In the same pass, exact older test executables were compressed and
+only the rebuildable compiler cache was trimmed. Together this left
+569 MiB of ext4 capacity at the next preflight; no ZeroS3 admission
+setting was changed. A real archived precursor was independently
+decompressed and matched to its existing stamp pin and original digest
+without a restamp or prior test re-run.
