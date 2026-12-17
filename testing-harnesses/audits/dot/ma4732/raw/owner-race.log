@@ -1,0 +1,32 @@
+=== RUN   TestDF117QuietPlacementOffloadHold
+--- PASS: TestDF117QuietPlacementOffloadHold (0.59s)
+=== RUN   TestDF119RemoteProofFaults
+--- PASS: TestDF119RemoteProofFaults (6.69s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 HeldPacks:0 HeldBytes:0 heldDue:{wall:0 ext:0 loc:<nil>} Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.9557508536585348 LinkMBps:265.81967679030873 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0 Hedges:0 HedgeWins:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.54s)
+=== RUN   TestDF22RemoteOffloadCrashes
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-upload
+=== RUN   TestDF22RemoteOffloadCrashes/remote-verified
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-sidecar
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-stub
+--- PASS: TestDF22RemoteOffloadCrashes (5.95s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-upload (1.60s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-verified (1.38s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-sidecar (1.44s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-stub (1.53s)
+=== RUN   TestMA4732KeepInlineManifestCold
+--- PASS: TestMA4732KeepInlineManifestCold (2.22s)
+=== RUN   TestMA4732WideGuard
+=== RUN   TestMA4732WideGuard/0
+    zeros3_ma4732_test.go:107: MA4732 guarded real persisted run: manifests=1 locators=65538
+=== RUN   TestMA4732WideGuard/512
+    zeros3_ma4732_test.go:107: MA4732 guarded real persisted run: manifests=513 locators=67074
+=== RUN   TestMA4732WideGuard/1024
+    zeros3_ma4732_test.go:107: MA4732 guarded real persisted run: manifests=1025 locators=68610
+--- PASS: TestMA4732WideGuard (4.18s)
+    --- PASS: TestMA4732WideGuard/0 (1.11s)
+    --- PASS: TestMA4732WideGuard/512 (1.45s)
+    --- PASS: TestMA4732WideGuard/1024 (1.62s)
+PASS
+ok  	zeros3	24.229s

@@ -1,0 +1,156 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -121,32 +121,32 @@
+ //    50790    Physical tiers: status and pack movement (`zeros3 tier`)
+ //    51303    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    52536    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    56963    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    59980    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    60949    Delta sync client, credentials, and parallel transfer
+-//    65209    Bulk logical-chunk transport (v2)
+-//    66123    Recursive directory sync
+-//    67053    Remote replication (`zeros3 replicate`)
+-//    68423    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69398    Namespace (prefix/bucket) replication
+-//    72213    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72421    Snapshots and restore
+-//    74697    Structural diff and inspect (introspection)
+-//    77348    Portable snapshot bundles (`zeros3 bundle`)
+-//    79170    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80050    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    99619    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112010    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   119910    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   120996    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122352    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   123584    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125036    Verified decoded-window cache (B9)
+-//   127322    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   128678    Windowed and estimated similarity deltas (extracted dcore)
+-//   130937    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139064    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145336    CLI dispatch, HTTP server/startup, and main
++//    57014    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    60031    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    61000    Delta sync client, credentials, and parallel transfer
++//    65260    Bulk logical-chunk transport (v2)
++//    66174    Recursive directory sync
++//    67104    Remote replication (`zeros3 replicate`)
++//    68474    Peer-assisted corruption repair (`zeros3 repair`)
++//    69449    Namespace (prefix/bucket) replication
++//    72264    Copy-on-write namespace fork (`zeros3 fork`)
++//    72472    Snapshots and restore
++//    74748    Structural diff and inspect (introspection)
++//    77399    Portable snapshot bundles (`zeros3 bundle`)
++//    79221    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80101    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    99670    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112061    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   119961    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121047    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122403    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   123635    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125087    Verified decoded-window cache (B9)
++//   127373    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   128729    Windowed and estimated similarity deltas (extracted dcore)
++//   130988    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139115    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145387    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -55898,6 +55898,62 @@
+ 
+ // remoteOffload uploads the selected local cold packs (see the section
+ // comment for the publication order).
++// offloadUseManifestLocator keeps the full binary sweep for small or
++// metadata-dense cases. A single live pack's distinct record count is
++// a conservative denominator; summing copies across packs is not.
++func offloadUseManifestLocator(st *packState, n int) bool {
++	largest := 0
++	for i, p := range st.packs {
++		if !p.open && !st.isGone(uint32(i)) {
++			largest = max(largest, p.records-p.dicts)
++		}
++	}
++	return largest >= 32<<10 && n <= largest/64
++}
++
++func offloadMetadataPacks(st *packState, rr *reachabilityResult) map[string]bool {
++	metadata := map[string]bool{}
++	roots := rr.manTbl
++	if roots == nil || !offloadUseManifestLocator(st, roots.len()) {
++		for _, u := range packUsagesForState(st, rr.liveSet()) {
++			if u.LiveManifestRecords > 0 {
++				metadata[u.ID] = true
++			}
++		}
++		return metadata
++	}
++	keep := func(loc packLoc) {
++		if st.isGone(uint32(loc.pack)) {
++			return
++		}
++		p := st.packs[loc.pack]
++		if !p.open && loc.codec != packCodecDict && loc.codec != packCodecNativeDict {
++			metadata[p.id] = true
++		}
++	}
++	if len(roots.keys) >= 32 && slices.ContainsFunc(st.levels, func(ix *locIndex) bool { return ix.run != nil }) {
++		var found [128]*locRec
++		for start := 0; start < len(roots.keys); start += len(found) {
++			group := roots.keys[start:min(start+len(found), len(roots.keys))]
++			matches := found[:len(group)]
++			clear(matches)
++			st.bestMany(group, matches)
++			for _, r := range matches {
++				if r != nil {
++					keep(r.loc())
++				}
++			}
++		}
++		return metadata
++	}
++	for _, sha := range roots.keys {
++		if loc, ok := st.lookup(sha); ok {
++			keep(loc)
++		}
++	}
++	return metadata
++}
++
+ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, error) {
+ 	rep := RemoteOffloadReport{DryRun: !opt.Apply}
+ 	rs, err := remoteStoreFor(s.root)
+@@ -55922,7 +55978,7 @@
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+ 	owners := map[int32]map[string]struct{}{}
+-	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+ 		for _, c := range chunks {
+ 			sum, err := decodeHexSHA256(c.SHA256)
+@@ -55949,12 +56005,7 @@
+ 	if !rr.OK() {
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+-	metadata := map[string]bool{}
+-	for _, u := range s.packUsages(rr.live()) {
+-		if u.LiveManifestRecords > 0 {
+-			metadata[u.ID] = true
+-		}
+-	}
++	metadata := offloadMetadataPacks(s.packSnap(), &rr)
+ 	if opt.online {
+ 		s.offloadKept = metadata
+ 	}
+@@ -118194,7 +118245,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "30708faaee9110a4285c27de42479b17151c8f0a4b3fc3c0e7a7154ac79d56c6"
++const rgProducerSource = "e423fc26c77ed72bfecc3086bff49f35f2e631bf3f3c1e93c5cdaba66dee9eba"
+ 
+ // END rgProducerSource
+ 
