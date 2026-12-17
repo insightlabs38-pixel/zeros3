@@ -1,0 +1,160 @@
+{
+  "hypotheses": {
+    "peers": 8,
+    "MiB": 1048576,
+    "hash": 32,
+    "scope": "one missing member, parity counted as one helper"
+  },
+  "rows": [
+    {
+      "name": "lone",
+      "logical": 4096,
+      "candidates": [
+        {
+          "unit": 1048576,
+          "helperBytes": 8388608,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 256
+        },
+        {
+          "unit": 65536,
+          "helperBytes": 524288,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 4096
+        },
+        {
+          "unit": 16384,
+          "helperBytes": 262144,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 16384
+        },
+        {
+          "unit": 4096,
+          "helperBytes": 65536,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 65536
+        }
+      ]
+    },
+    {
+      "name": "overlap",
+      "logical": 30000,
+      "candidates": [
+        {
+          "unit": 1048576,
+          "helperBytes": 8388608,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 256
+        },
+        {
+          "unit": 65536,
+          "helperBytes": 1048576,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 4096
+        },
+        {
+          "unit": 16384,
+          "helperBytes": 393216,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 16384
+        },
+        {
+          "unit": 4096,
+          "helperBytes": 262144,
+          "callsIfEachRunFetched": 16,
+          "proofBytesPerFullDataStripe": 65536
+        }
+      ]
+    },
+    {
+      "name": "scatter16",
+      "logical": 65536,
+      "candidates": [
+        {
+          "unit": 1048576,
+          "helperBytes": 8388608,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 256
+        },
+        {
+          "unit": 65536,
+          "helperBytes": 8388608,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 4096
+        },
+        {
+          "unit": 16384,
+          "helperBytes": 2097152,
+          "callsIfEachRunFetched": 128,
+          "proofBytesPerFullDataStripe": 16384
+        },
+        {
+          "unit": 4096,
+          "helperBytes": 1048576,
+          "callsIfEachRunFetched": 128,
+          "proofBytesPerFullDataStripe": 65536
+        }
+      ]
+    },
+    {
+      "name": "cluster16",
+      "logical": 65536,
+      "candidates": [
+        {
+          "unit": 1048576,
+          "helperBytes": 8388608,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 256
+        },
+        {
+          "unit": 65536,
+          "helperBytes": 1048576,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 4096
+        },
+        {
+          "unit": 16384,
+          "helperBytes": 655360,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 16384
+        },
+        {
+          "unit": 4096,
+          "helperBytes": 557056,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 65536
+        }
+      ]
+    },
+    {
+      "name": "nearWhole",
+      "logical": 1015808,
+      "candidates": [
+        {
+          "unit": 1048576,
+          "helperBytes": 8388608,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 256
+        },
+        {
+          "unit": 65536,
+          "helperBytes": 8388608,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 4096
+        },
+        {
+          "unit": 16384,
+          "helperBytes": 8126464,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 16384
+        },
+        {
+          "unit": 4096,
+          "helperBytes": 8126464,
+          "callsIfEachRunFetched": 8,
+          "proofBytesPerFullDataStripe": 65536
+        }
+      ]
+    }
+  ]
+}

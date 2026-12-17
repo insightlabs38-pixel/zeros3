@@ -1,8 +1,10 @@
 # Audit checkpoint
 
-## Active audit: DF117/118 native owner; earlier evidence kept pinned
+## Active audit: DF119/120 native owner; earlier evidence kept pinned
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-16T23:56:21+00:00; expires 2026-12-17T00:41:21+00:00.
+- 00:11 owner transition: [closed DF119/120 baseline](ma4562/README.md) independently verified, 391 exact root blobs, 18 normal and race checks, two Linux builds. Active: [backup scratch](ma4564/PLAN.md), then [verified manifest body work](ma4566/PLAN.md). [DF117/118 cache knee](ma4556/README.md) and [resident prefetch pilot](ma4560/README.md) remain on the older pin. [LR1110](lr1110/README.md) is proof geometry only.
+
 - Reconnected: preserved [CMake width results](ma4344/README.md) and resumed only incomplete native phases. New read-only comparison owner DF117/118: ad28b485ba392d39b0d001ebfde469ff54dc1ed3, engine b63eed58c66386e6246ed503663f5459e3a4c486; older DF110/111 stages retain their original baselines.
 - Verified 22:16: [clean quiet classes](ma4422/README.md) and [clean immutable pack order](ma4430/README.md) each have their own stamp, ordinary/race and two Linux builds. [Remote process cuts](ma4424/README.md) retained every signed survivor before any retry. [MA4432](ma4432/README.md) proves same-snapshot active dirty flips; [MA4434](ma4434/README.md) checks actual duplicate-pack invalidation scope; [MA4438](ma4438/README.md) isolates a resident target-role flag helper. Active serial work: [MA4436](ma4436/PLAN.md) single-stamp composition; [MA4440](ma4440/PLAN.md) genuine disk-tag fallback. [LR1060](lr1060/README.md) independently replays a pinned range excerpt hosted, without a native Go slot.
 
