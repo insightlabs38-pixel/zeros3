@@ -1,0 +1,13 @@
+=== RUN   TestMA4988RemoteCleaningBudgetSplit
+=== RUN   TestMA4988RemoteCleaningBudgetSplit/one-source
+2026/12/17 08:54:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 08:54:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma4988_test.go:100: MA4988 arm=one-source members=7 retired=1 deferred=6 carry_bytes=8340 remote_before=397784 old_still_present=true exact=7
+=== RUN   TestMA4988RemoteCleaningBudgetSplit/roomy
+2026/12/17 08:54:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 08:54:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma4988_test.go:100: MA4988 arm=roomy members=7 retired=7 deferred=0 carry_bytes=57900 remote_before=397784 old_still_present=false exact=7
+--- PASS: TestMA4988RemoteCleaningBudgetSplit (0.10s)
+    --- PASS: TestMA4988RemoteCleaningBudgetSplit/one-source (0.06s)
+    --- PASS: TestMA4988RemoteCleaningBudgetSplit/roomy (0.04s)
+PASS
