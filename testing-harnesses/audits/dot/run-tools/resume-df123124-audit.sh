@@ -29,7 +29,7 @@ for stage in "$@"; do
         ma4780) labels=focus-binary,race-binary,owner-focus,owner-race ;;
         ma4782) labels=focus-binary,race-binary,owner-focus,owner-race ;;
         ma4784) labels=owner-focus,owner-race ;;
-        ma4786|ma4794|ma4800|ma4810|ma4818|ma4822|ma4828|ma4846|ma4848|ma4858|ma4866|ma4868) labels=stamp,focus-binary,race-binary,owner-focus,owner-race,authority-focus,linux-amd64,linux-arm64 ;;
+        ma4786|ma4794|ma4800|ma4810|ma4818|ma4822|ma4828|ma4846|ma4848|ma4858|ma4866|ma4868|ma4874) labels=stamp,focus-binary,race-binary,owner-focus,owner-race,authority-focus,linux-amd64,linux-arm64 ;;
         ma4788|ma4790|ma4792|ma4802|ma4804|ma4812|ma4814|ma4820|ma4826|ma4830) labels=owner-focus,owner-race ;;
         ma4806|ma4808|ma4816|ma4824|ma4832|ma4834|ma4836|ma4838|ma4840|ma4842|ma4844|ma4850|ma4852|ma4854|ma4856|ma4860|ma4862|ma4864|ma4870|ma4872) labels=focus-binary,race-binary,owner-focus,owner-race ;;
         ma4798) labels=stock-binary,candidate-binary,live-cli ;;
