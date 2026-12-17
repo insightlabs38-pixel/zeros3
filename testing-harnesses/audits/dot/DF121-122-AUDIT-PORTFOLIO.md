@@ -17,7 +17,8 @@ uses its own named DF119/120 pin.
   same outcomes in normal and race. Fresh forks held allocations
   constant and sometimes took longer. [MA4694](ma4694/README.md) qualified
   the clean method; [MA4696](ma4696/README.md) found ordinary signed fresh copies slower
-  in four of five rounds, so default adoption is held.
+  in four of five rounds, so default adoption is held. A separate
+  [binary-ref holdout](ma4706/README.md) stayed between fresh stock controls.
 - **Reply retention.** [MA4684](ma4684/README.md): wide completed
   replies retained 18.82→12.58 MB for 256 synthetic runs in native
   Go; the narrow one-error case reversed. [MA4690](ma4690/README.md)

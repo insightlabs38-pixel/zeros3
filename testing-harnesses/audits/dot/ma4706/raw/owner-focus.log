@@ -1,0 +1,34 @@
+=== RUN   TestMA4706SignedBinaryForkHoldout
+MA4706 round=0 arm=0 phase=0 requests=1 ns=51601902 cpu_ns=92869000 alloc_bytes=28869096
+MA4706 round=0 arm=0 phase=1 requests=1 ns=134196812 cpu_ns=140483000 alloc_bytes=988656
+MA4706 round=0 arm=1 phase=0 requests=1 ns=50427289 cpu_ns=100693000 alloc_bytes=28499192
+MA4706 round=0 arm=1 phase=1 requests=1 ns=2442432 cpu_ns=2594000 alloc_bytes=942784
+MA4706 round=0 arm=2 phase=0 requests=1 ns=39412105 cpu_ns=76200000 alloc_bytes=28588456
+MA4706 round=0 arm=2 phase=1 requests=1 ns=2493863 cpu_ns=2666000 alloc_bytes=1041568
+MA4706 round=1 arm=1 phase=0 requests=1 ns=38439292 cpu_ns=74217000 alloc_bytes=28501584
+MA4706 round=1 arm=1 phase=1 requests=1 ns=2065452 cpu_ns=2177000 alloc_bytes=940520
+MA4706 round=1 arm=2 phase=0 requests=1 ns=38422447 cpu_ns=73948000 alloc_bytes=28465120
+MA4706 round=1 arm=2 phase=1 requests=1 ns=2567565 cpu_ns=2680000 alloc_bytes=968360
+MA4706 round=1 arm=0 phase=0 requests=1 ns=38436292 cpu_ns=74956000 alloc_bytes=28464848
+MA4706 round=1 arm=0 phase=1 requests=1 ns=2270827 cpu_ns=2376000 alloc_bytes=969744
+MA4706 round=2 arm=2 phase=0 requests=1 ns=38602653 cpu_ns=74884000 alloc_bytes=28595728
+MA4706 round=2 arm=2 phase=1 requests=1 ns=2315304 cpu_ns=2429000 alloc_bytes=1085440
+MA4706 round=2 arm=0 phase=0 requests=1 ns=37742685 cpu_ns=73712000 alloc_bytes=28451112
+MA4706 round=2 arm=0 phase=1 requests=1 ns=2460874 cpu_ns=3364000 alloc_bytes=953976
+MA4706 round=2 arm=1 phase=0 requests=1 ns=38110201 cpu_ns=74227000 alloc_bytes=28563048
+MA4706 round=2 arm=1 phase=1 requests=1 ns=2848409 cpu_ns=4461000 alloc_bytes=853744
+MA4706 round=3 arm=0 phase=0 requests=1 ns=45323721 cpu_ns=87567000 alloc_bytes=28453496
+MA4706 round=3 arm=0 phase=1 requests=1 ns=2480815 cpu_ns=3066000 alloc_bytes=1003712
+MA4706 round=3 arm=1 phase=0 requests=1 ns=42301390 cpu_ns=78226000 alloc_bytes=28538752
+MA4706 round=3 arm=1 phase=1 requests=1 ns=2088442 cpu_ns=2231000 alloc_bytes=849136
+MA4706 round=3 arm=2 phase=0 requests=1 ns=39359155 cpu_ns=76077000 alloc_bytes=28475536
+MA4706 round=3 arm=2 phase=1 requests=1 ns=2183646 cpu_ns=2332000 alloc_bytes=989024
+MA4706 round=4 arm=1 phase=0 requests=1 ns=41856113 cpu_ns=79387000 alloc_bytes=28376216
+MA4706 round=4 arm=1 phase=1 requests=1 ns=2218683 cpu_ns=2319000 alloc_bytes=1022256
+MA4706 round=4 arm=2 phase=0 requests=1 ns=38886231 cpu_ns=75508000 alloc_bytes=28533928
+MA4706 round=4 arm=2 phase=1 requests=1 ns=2172203 cpu_ns=2265000 alloc_bytes=1054816
+MA4706 round=4 arm=0 phase=0 requests=1 ns=42484291 cpu_ns=82664000 alloc_bytes=28459984
+MA4706 round=4 arm=0 phase=1 requests=1 ns=2764928 cpu_ns=3601000 alloc_bytes=1023680
+--- PASS: TestMA4706SignedBinaryForkHoldout (1.43s)
+PASS
+ok  	zeros3	1.445s

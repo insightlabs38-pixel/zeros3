@@ -42,8 +42,8 @@
   tests retention only when actual wire capacity beats the outcome array.
   [MA4694](ma4694/README.md) qualified the deferred fork descriptor
   in normal, race and both Linux builds. [MA4696](ma4696/README.md) independently
-  found an ordinary fresh cost and a modest no-op allocation gain. [MA4706](ma4706/PLAN.md)
-  separately tests carrying authenticated binary source refs into verification.
+  found an ordinary fresh cost and a modest no-op allocation gain. [MA4706](ma4706/README.md)
+  found no reliable fresh improvement from keeping verified binary refs.
   [MA4714](ma4714/PLAN.md) profiles the stock signed fresh path before choosing
   the next target beyond these descriptor variants.
   [Curated portfolio](DF121-122-AUDIT-PORTFOLIO.md) tracks evidence and holdouts.
