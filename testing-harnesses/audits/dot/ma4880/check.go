@@ -60,8 +60,17 @@ func TestMA4880SignedLengthBoundary(t *testing.T) {
 			for i, c := range man.Chunks {
 				routeRefs[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
 			}
+			var auth *authRecord
+			if s.authMay() {
+				digest, err := decodeHexSHA256(man.ObjectSHA256)
+				mustOK(t, err)
+				rec, err := s.authLoad(digest)
+				if err == nil && rec != nil && rec.Size == man.TotalLength {
+					auth = rec
+				}
+			}
 			reference, e := json.Marshal(syncObjectDescriptor{Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat,
-				Hash: zeros3SyncHashAlgorithm, Bucket: "b", Key: key, VersionID: entry.manifestUUID, ObjectSHA256: man.ObjectSHA256,
+				Hash: zeros3SyncHashAlgorithm, Bucket: "b", Key: key, VersionID: entry.manifestUUID, ObjectSHA256: man.ObjectSHA256, Authoritative: auth != nil,
 				Size: entry.size, ETag: entry.etag, ContentType: entry.contentType, Metadata: map[string]string{"special": "é<&"}, Chunks: routeRefs})
 			mustOK(t, e)
 			if (len(man.Chunks) >= minCompactSyncDescribeChunks) != (size >= 128<<20) || size == 16<<20 && len(reference) <= 8192 {
@@ -102,9 +111,19 @@ func TestMA4880SignedLengthBoundary(t *testing.T) {
 					mustOK(t, e)
 					var desc syncObjectDescriptor
 					mustOK(t, json.Unmarshal(body, &desc))
-					want := make([]string, 0, min(len(man.Chunks), maxAuthAdvertisedComponents))
-					for _, chunk := range man.Chunks[:min(len(man.Chunks), maxAuthAdvertisedComponents)] {
-						want = append(want, chunk.SHA256)
+					components := man.Chunks
+					if auth != nil {
+						var err error
+						components, err = s.authRecordChunks(auth)
+						mustOK(t, err)
+					}
+					want := make([]string, 0, min(len(components), maxAuthAdvertisedComponents))
+					for _, chunk := range components[:min(len(components), maxAuthAdvertisedComponents)] {
+						sum, err := decodeHexSHA256(chunk.SHA256)
+						mustOK(t, err)
+						if size, err := s.casStat(sum); err == nil && size == chunk.Length {
+							want = append(want, chunk.SHA256)
+						}
 					}
 					desc.AuthorityComponents = nil
 					exact, e := json.Marshal(desc)

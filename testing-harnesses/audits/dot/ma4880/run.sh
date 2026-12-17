@@ -89,7 +89,7 @@ export MA4880_FS="$out/stores"
  stock="$tooltmp/retire-stock"
  mkdir -p "$stock"
  for f in "$pin"/*; do ln -s "$f" "$stock/${f##*/}";done
- stockbin="$(select_test_output "$out/tmp/owner-retire-stock.test" "$out/raw/stock-retire-binary.log" stock-retire-binary)"
+ stockbin="$out/tmp/owner-retire-stock.test"
  export AUDIT_INPUT_KEY="$(go version);$(sha256sum "$base" "$root/owner-df123124/manifest.json");no-candidate-tests"
  (cd "$stock"; run_executable_phase stock-retire-binary "$out/raw/stock-retire-binary.log" "$stockbin" env GOGC=30 GOMEMLIMIT=1800MiB go test -c -o "$stockbin" .)
  export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe" "$stockbin" "$out/check-retire-parity.py");p7=$oldhash"

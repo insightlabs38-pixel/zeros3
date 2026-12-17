@@ -1,0 +1,37 @@
+=== RUN   TestMA4882NativeBatchCaptureAndEmit
+=== RUN   TestMA4882NativeBatchCaptureAndEmit/work0
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=0 arm=0 bytes=6945 alloc=104504 cpu_ns=616000 ns=495468
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=0 arm=1 bytes=6945 alloc=125528 cpu_ns=571000 ns=539624
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=0 arm=2 bytes=6945 alloc=95616 cpu_ns=677000 ns=442118
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=0 arm=3 bytes=6945 alloc=66064 cpu_ns=693000 ns=548398
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=0 arm=4 bytes=6945 alloc=102920 cpu_ns=434000 ns=365942
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=1 arm=1 bytes=6945 alloc=122040 cpu_ns=504000 ns=457210
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=1 arm=2 bytes=6945 alloc=99024 cpu_ns=375000 ns=312992
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=1 arm=3 bytes=6945 alloc=93488 cpu_ns=417000 ns=344469
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=1 arm=4 bytes=6945 alloc=111352 cpu_ns=584000 ns=481226
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=1 arm=0 bytes=6945 alloc=133272 cpu_ns=396000 ns=331451
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=2 arm=2 bytes=6945 alloc=76352 cpu_ns=524000 ns=445753
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=2 arm=3 bytes=6945 alloc=70064 cpu_ns=321000 ns=288785
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=2 arm=4 bytes=6945 alloc=132584 cpu_ns=977000 ns=814819
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=2 arm=0 bytes=6945 alloc=80856 cpu_ns=398000 ns=310254
+    zeros3_ma4882_test.go:125: MA4882 work=0 r=2 arm=1 bytes=6945 alloc=117840 cpu_ns=459000 ns=407601
+=== RUN   TestMA4882NativeBatchCaptureAndEmit/work1
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=0 arm=0 bytes=1968824 alloc=25402368 cpu_ns=28520000 ns=20796407
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=0 arm=1 bytes=1968824 alloc=18956064 cpu_ns=18750000 ns=14969172
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=0 arm=2 bytes=1968824 alloc=12937304 cpu_ns=12906000 ns=9295289
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=0 arm=3 bytes=1968824 alloc=10253576 cpu_ns=10392000 ns=7584097
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=0 arm=4 bytes=1968824 alloc=25406896 cpu_ns=24321000 ns=17001846
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=1 arm=1 bytes=1968824 alloc=21428304 cpu_ns=24188000 ns=17925884
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=1 arm=2 bytes=1968824 alloc=13353264 cpu_ns=14099000 ns=9615643
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=1 arm=3 bytes=1968824 alloc=11033560 cpu_ns=14455000 ns=9816826
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=1 arm=4 bytes=1968824 alloc=21448456 cpu_ns=16432000 ns=12776904
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=1 arm=0 bytes=1968824 alloc=25403184 cpu_ns=25460000 ns=18694705
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=2 arm=2 bytes=1968824 alloc=13770152 cpu_ns=15316000 ns=10616197
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=2 arm=3 bytes=1968824 alloc=12979456 cpu_ns=15028000 ns=10809820
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=2 arm=4 bytes=1968824 alloc=23422664 cpu_ns=21901000 ns=17056948
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=2 arm=0 bytes=1968824 alloc=23422664 cpu_ns=22687000 ns=16911488
+    zeros3_ma4882_test.go:125: MA4882 work=1 r=2 arm=1 bytes=1968824 alloc=22364296 cpu_ns=19286000 ns=14732295
+--- PASS: TestMA4882NativeBatchCaptureAndEmit (2.29s)
+    --- PASS: TestMA4882NativeBatchCaptureAndEmit/work0 (0.02s)
+    --- PASS: TestMA4882NativeBatchCaptureAndEmit/work1 (0.26s)
+PASS
