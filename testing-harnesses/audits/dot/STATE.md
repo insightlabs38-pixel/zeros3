@@ -27,6 +27,8 @@
 - [MA4628](ma4628/PLAN.md) is the real ext4 packed holdout. MA4604's
   earlier tmpfs fixture was not ext4 evidence. Own-marker guard fixed
   and allowlisted launchers checked. Only one ext4 holdout should run.
+- [MA4656](ma4656/PLAN.md): separate exact path grammar and backup
+  inventory write formatting controls, not a capture change.
 - [MA4654](ma4654/PLAN.md) makes a wide group through the real signed
   offload writer and sidecars before deciding about ordered-roster reuse.
 - [MA4650](ma4650/PLAN.md) qualifies the plain-pack-only verifier
