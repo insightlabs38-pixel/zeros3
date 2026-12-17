@@ -1,0 +1,22 @@
+=== RUN   TestMA4742StockRewriteAfterExpiry
+=== RUN   TestMA4742StockRewriteAfterExpiry/live1/rewritefalse
+    zeros3_ma4742_test.go:184: MA4742 rewrite=false live=1 old=198864 remote_read=0 local_write=0 upload=0 verify=0 overlap=198864 grace=198864 final=198864 pre_offload_reopen=0
+=== RUN   TestMA4742StockRewriteAfterExpiry/live1/rewritetrue
+    zeros3_ma4742_test.go:184: MA4742 rewrite=true live=1 old=198864 remote_read=16384 local_write=6292 upload=6292 verify=6292 overlap=205156 grace=205156 final=6292 pre_offload_reopen=6144
+=== RUN   TestMA4742StockRewriteAfterExpiry/live8/rewritefalse
+    zeros3_ma4742_test.go:184: MA4742 rewrite=false live=8 old=198864 remote_read=0 local_write=0 upload=0 verify=0 overlap=198864 grace=198864 final=198864 pre_offload_reopen=0
+=== RUN   TestMA4742StockRewriteAfterExpiry/live8/rewritetrue
+    zeros3_ma4742_test.go:184: MA4742 rewrite=true live=8 old=198864 remote_read=114688 local_write=49776 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4742StockRewriteAfterExpiry/live24/rewritefalse
+    zeros3_ma4742_test.go:184: MA4742 rewrite=false live=24 old=198864 remote_read=0 local_write=0 upload=0 verify=0 overlap=198864 grace=198864 final=198864 pre_offload_reopen=0
+=== RUN   TestMA4742StockRewriteAfterExpiry/live24/rewritetrue
+    zeros3_ma4742_test.go:184: MA4742 rewrite=true live=24 old=198864 remote_read=198864 local_write=149168 upload=149168 verify=149168 overlap=348032 grace=348032 final=149168 pre_offload_reopen=147456
+--- PASS: TestMA4742StockRewriteAfterExpiry (1.02s)
+    --- PASS: TestMA4742StockRewriteAfterExpiry/live1/rewritefalse (0.16s)
+    --- PASS: TestMA4742StockRewriteAfterExpiry/live1/rewritetrue (0.18s)
+    --- PASS: TestMA4742StockRewriteAfterExpiry/live8/rewritefalse (0.15s)
+    --- PASS: TestMA4742StockRewriteAfterExpiry/live8/rewritetrue (0.18s)
+    --- PASS: TestMA4742StockRewriteAfterExpiry/live24/rewritefalse (0.15s)
+    --- PASS: TestMA4742StockRewriteAfterExpiry/live24/rewritetrue (0.20s)
+PASS
+ok  	command-line-arguments	2.058s
