@@ -38,7 +38,7 @@ for stage in "$@"; do
         ma4798) labels=stock-binary,candidate-binary,live-cli ;;
         ma5006|ma5020|ma5022|ma5030) labels=live-cli ;;
         ma5014) labels=stamp,linux-amd64,live-cli ;;
-        ma5024|ma5026) labels=focus,race,bench ;;
+        ma5024|ma5026|ma5036) labels=focus,race,bench ;;
         *) printf 'Unexpected stage: %s\n' "$stage" >&2; exit 2 ;;
     esac
     test -f "$stage/run.sh" && test ! -L "$stage/run.sh"
