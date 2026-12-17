@@ -108,5 +108,11 @@ native_build_room() {
             avail="$(df -m . | awk 'NR==2 {print $4}')"
         done
     fi
+    if (( scratch < 400 && avail >= 245 )) && [[ -f run-tools/rehome-closed-cross-archives.py ]]; then
+        if ! python3 run-tools/rehome-closed-cross-archives.py; then
+            printf 'Cross archive placement preserved original on failed verification\n' >&2
+        fi
+        avail="$(df -m . | awk 'NR==2{print $4}')"
+    fi
     printf 'Native ext4 capacity before build: %s MiB\n' "$avail" >&2
 }
