@@ -44,6 +44,8 @@ func TestMA4822WideNativeRestore(t *testing.T) {
 		if n == 8 {
 			continue
 		}
+		counts := &df121RT{base: cfg.HTTPClient.Transport, paths: make(map[string]int)}
+		cfg.HTTPClient = &http.Client{Transport: counts}
 		dest := cfg
 		dest.Bucket = "d"
 		save := nsBatchWidth
@@ -52,6 +54,12 @@ func TestMA4822WideNativeRestore(t *testing.T) {
 		nsBatchWidth = save
 		if err != nil || result.Replicated != n || result.Failed != 0 {
 			t.Fatalf("wide signed restore: result=%+v err=%v", result, err)
+		}
+		counts.mu.Lock()
+		nativeBatches, individual := counts.paths[nativeBatchNamespace], counts.paths[zeros3SyncCommitPath]
+		counts.mu.Unlock()
+		if nativeBatches == 0 || individual != 0 {
+			t.Fatalf("wide restore did not use native namespace batches: %d native, %d individual", nativeBatches, individual)
 		}
 		p, err := s.ListObjectsV2("d", "out/", "", "", 1000)
 		if err != nil || len(p.contents) != n {

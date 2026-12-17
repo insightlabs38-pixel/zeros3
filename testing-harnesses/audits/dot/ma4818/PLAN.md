@@ -8,6 +8,6 @@ retains its original eager mapping and passes those results.
 Do not alter the wire, admission, retry fingerprint or first
 untouched fallback index. Check live signed restore **and** fork,
 concurrent writers, reply loss, partial batch mapping/decline,
-actual crash recovery, snapshot reads, normal/race, focused
+simulated publication-cut recovery, snapshot reads, normal/race, focused
 retire-all and both Linux builds. First-refusal geometry is a
 model/control, not a full-operation latency or heap claim.

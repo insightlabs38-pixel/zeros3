@@ -117,3 +117,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   24k-row real signed inventories retain 2.71→1.33 MB in
   legacy/paged controls; combined allocation falls ~6.1 MB.
   Mixed timing, short-retry and late-error exact.
+- [MA4818 clean native mapping](ma4818/README.md): bounded
+  active restore map; shared fork runner preserves eager map.
+  Signed fork/restore, loss and simulated cuts checked in both
+  lanes, retire-all, Linux pair and exact inverse.

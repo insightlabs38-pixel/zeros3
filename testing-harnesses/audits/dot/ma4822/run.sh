@@ -9,6 +9,11 @@ test "$(git hash-object "$base")" = 9ad1f5781e42094dc7573beacee8df0a469fac7a
 test ! -f ma4822/run.exit || exit 0
 python3 run-tools/inspect-checked-phases.py --owner owner-df123124 --require-run-pin --require owner-focus,owner-race ma4816 >/dev/null
 python3 run-tools/cache-reclaim.py "$d/cache" --min-free 2000000000 --age-hours .12 >&2
+# A clean full-package compile can exceed 500 MiB of disk churn.
+# Do this only while the serial native locks are held.
+if (( $(df -m . | awk 'NR==2{print $4}') < 600 )); then
+ python3 run-tools/cache-reclaim.py "$d/cache" --min-free 900000000 --age-hours 0 >&2
+fi
 . ./run-tools/native-build-room.sh
 native_build_room 760
 . ./run-tools/run_phase.sh

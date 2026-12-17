@@ -1,0 +1,224 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129,24 +129,24 @@
+ //    67489    Remote replication (`zeros3 replicate`)
+ //    68859    Peer-assisted corruption repair (`zeros3 repair`)
+ //    69834    Namespace (prefix/bucket) replication
+-//    72649    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72857    Snapshots and restore
+-//    75133    Structural diff and inspect (introspection)
+-//    77784    Portable snapshot bundles (`zeros3 bundle`)
+-//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125472    Verified decoded-window cache (B9)
+-//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129114    Windowed and estimated similarity deltas (extracted dcore)
+-//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145772    CLI dispatch, HTTP server/startup, and main
++//    72619    Copy-on-write namespace fork (`zeros3 fork`)
++//    72827    Snapshots and restore
++//    75103    Structural diff and inspect (introspection)
++//    77754    Portable snapshot bundles (`zeros3 bundle`)
++//    79576    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80456    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100025    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112416    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120316    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121402    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122758    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   123990    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125442    Verified decoded-window cache (B9)
++//   127728    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129084    Windowed and estimated similarity deltas (extracted dcore)
++//   131343    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139470    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145742    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -71428,43 +71428,13 @@
+ // It returns n, or the first entry not yet settled when the peer refused the batches before any ran.
+ func runNamespaceBatches(c *nsBatchClient, base nsBatchRequest, width int, sources, dests []string, errs []error,
+ 	settle func(i int, o nsBatchOutcome), fail func(i int, err error)) int {
+-	n := len(sources)
+-	for pos := 0; pos < n; {
+-		if dests[pos] == "" {
+-			fail(pos, errs[pos])
+-			pos++
+-			continue
+-		}
+-		var items []nsBatchEntry
+-		for j := pos; j < n && len(items) < width && dests[j] != ""; j++ {
+-			items = append(items, nsBatchEntry{Source: sources[j], Dest: dests[j]})
+-		}
+-		reply, err := c.send(base, items)
+-		if errors.Is(err, errNSBatchUnsupported) {
+-			return pos
+-		}
+-		if err != nil {
+-			err = fmt.Errorf("namespace batch outcome unknown: %w", err)
+-			for k := range items {
+-				fail(pos+k, err)
+-			}
+-			pos += len(items)
+-			continue
+-		}
+-		k := 0
+-		for ; k < len(reply.Items) && reply.Items[k].Stage != "skip"; k++ {
+-			settle(pos+k, reply.Items[k])
+-		}
+-		if k == 0 {
+-			err := errors.New("namespace batch attempted no entry")
+-			for k := range items {
+-				fail(pos+k, err)
+-			}
+-			k = len(items)
+-		}
+-		pos += k
+-	}
+-	return n
++	return runNamespaceMappedBatches(len(sources), width,
++		func(i int) (nsBatchEntry, error) {
++			return nsBatchEntry{Source: sources[i], Dest: dests[i]}, errs[i]
++		},
++		func(items []nsBatchEntry) (nsBatchReply, error) { return c.send(base, items) },
++		func(i int, _ nsBatchEntry, out nsBatchOutcome) { settle(i, out) },
++		func(i int, _ nsBatchEntry, err error) { fail(i, err) })
+ }
+ 
+ // nsBatchStats is a committed entry's statistics: the store already held every chunk.
+@@ -71562,32 +71532,32 @@
+ 	if err != nil || dst.NamespaceBatch <= 0 {
+ 		return 0
+ 	}
+-	n := len(show.Entries)
+-	sources, dests, errs := make([]string, n), make([]string, n), make([]error, n)
+-	for i, e := range show.Entries {
+-		sources[i] = e.Key
+-		dests[i], errs[i] = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)
+-		if errs[i] != nil {
+-			dests[i] = ""
+-		}
+-	}
+ 	c := &nsBatchClient{cfg: cfg.Dest, token: newUUIDv7(), epoch: dst.NamespaceBatchEpoch}
+ 	base := nsBatchRequest{Op: "restore", Snapshot: cfg.SnapshotID, Session: snapSession, DestBucket: cfg.Dest.Bucket}
+-	return runNamespaceBatches(c, base, min(nsBatchWidth, dst.NamespaceBatch), sources, dests, errs,
+-		func(i int, o nsBatchOutcome) {
++	return runNamespaceMappedBatches(len(show.Entries), min(nsBatchWidth, dst.NamespaceBatch),
++		func(i int) (nsBatchEntry, error) {
++			src := show.Entries[i].Key
++			key, err := namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, src)
++			if err != nil {
++				key = ""
++			}
++			return nsBatchEntry{Source: src, Dest: key}, err
++		},
++		func(items []nsBatchEntry) (nsBatchReply, error) { return c.send(base, items) },
++		func(_ int, item nsBatchEntry, o nsBatchOutcome) {
+ 			if o.Stage == "done" {
+-				result.add(sources[i], dests[i], nsBatchStats(o), nil)
++				result.add(item.Source, item.Dest, nsBatchStats(o), nil)
+ 			} else {
+-				result.add(sources[i], dests[i], syncStats{}, nsRestoreError(o, cfg.Dest.Bucket, dests[i]))
++				result.add(item.Source, item.Dest, syncStats{}, nsRestoreError(o, cfg.Dest.Bucket, item.Dest))
+ 			}
+ 		},
+-		func(i int, err error) {
+-			if dests[i] == "" {
++		func(_ int, item nsBatchEntry, err error) {
++			if item.Dest == "" {
+ 				result.Failed++
+-				result.Failures = append(result.Failures, nsReplicateFailure{Key: sources[i], Err: err})
++				result.Failures = append(result.Failures, nsReplicateFailure{Key: item.Source, Err: err})
+ 				return
+ 			}
+-			result.add(sources[i], dests[i], syncStats{}, fmt.Errorf("restore: %w", err))
++			result.add(item.Source, item.Dest, syncStats{}, fmt.Errorf("restore: %w", err))
+ 		})
+ }
+ 
+@@ -118630,7 +118600,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
++const rgProducerSource = "026f0afe8d35ab227bd7e056c27908b3fe9b823b8376fe2080acadd37295a496"
+ 
+ // END rgProducerSource
+ 
+@@ -166344,3 +166314,68 @@
+ 	}
+ 	return c.get(id)
+ }
++
++// runNamespaceMappedBatches keeps exactly the active mapped prefix. Retain
++// any unattempted suffix from a partial answer, then extend it to the same
++// window the eager planner would have produced. A clean refusal returns the
++// original first unsettled index for the existing individual fallback.
++func runNamespaceMappedBatches(n, width int, mapping func(int) (nsBatchEntry, error),
++	send func([]nsBatchEntry) (nsBatchReply, error),
++	settle func(int, nsBatchEntry, nsBatchOutcome), fail func(int, nsBatchEntry, error)) int {
++	capacity := min(n, width)
++	type row struct {
++		item nsBatchEntry
++		err  error
++	}
++	window := make([]row, 0, capacity)
++	items := make([]nsBatchEntry, 0, capacity)
++	pos := 0
++	consume := func(k int) {
++		copy(window, window[k:])
++		clear(window[len(window)-k:])
++		window = window[:len(window)-k]
++		pos += k
++	}
++	for pos < n {
++		for len(window) < width && len(window) < n-pos && (len(window) == 0 || window[len(window)-1].item.Dest != "") {
++			item, err := mapping(pos + len(window))
++			window = append(window, row{item: item, err: err})
++		}
++		if window[0].item.Dest == "" {
++			fail(pos, window[0].item, window[0].err)
++			consume(1)
++			continue
++		}
++		for _, next := range window {
++			if next.item.Dest == "" {
++				break
++			}
++			items = append(items, next.item)
++		}
++		reply, err := send(items)
++		if errors.Is(err, errNSBatchUnsupported) {
++			return pos
++		}
++		k := 0
++		if err == nil {
++			for ; k < len(reply.Items) && reply.Items[k].Stage != "skip"; k++ {
++				settle(pos+k, items[k], reply.Items[k])
++			}
++		}
++		if k == 0 {
++			if err != nil {
++				err = fmt.Errorf("namespace batch outcome unknown: %w", err)
++			} else {
++				err = errors.New("namespace batch attempted no entry")
++			}
++			for j, item := range items {
++				fail(pos+j, item, err)
++			}
++			k = len(items)
++		}
++		clear(items)
++		items = items[:0]
++		consume(k)
++	}
++	return n
++}
