@@ -1,0 +1,53 @@
+# measured: d-blogs forced rep:6 store (TestDF113ForceRep), TestDF113Read; before = merge dc63277a (recipe parsed twice per read), after = recipe through repDerivedOf
+# rounds 1-5 cold+warm (r4k,r64k,whole), rounds 6-11 warm interleaved; one 4 vCPU container with drifting load: compare medians
+rc.after.1	r4k	cold	p50_us=1018	cpu_us=1557.8	alloc_b=1761364
+rc.after.1	r4k	warm	p50_us=941	cpu_us=1386.2	alloc_b=1732670
+rc.after.1	r64k	cold	p50_us=2459	cpu_us=3963.6	alloc_b=4557652
+rc.after.1	r64k	warm	p50_us=3156	cpu_us=4245.0	alloc_b=4546566
+rc.after.1	whole	cold	p50_us=44002	cpu_us=55534.5	alloc_b=59223203
+rc.after.1	whole	warm	p50_us=43641	cpu_us=55764.0	alloc_b=59228981
+rc.after.2	r4k	cold	p50_us=932	cpu_us=1407.6	alloc_b=1769285
+rc.after.2	r4k	warm	p50_us=996	cpu_us=1427.2	alloc_b=1743071
+rc.after.2	r64k	cold	p50_us=2547	cpu_us=3724.2	alloc_b=4573159
+rc.after.2	r64k	warm	p50_us=2817	cpu_us=3835.0	alloc_b=4565581
+rc.after.2	whole	cold	p50_us=49639	cpu_us=63127.2	alloc_b=59138303
+rc.after.2	whole	warm	p50_us=44631	cpu_us=55770.3	alloc_b=59273649
+rc.before.1	r4k	cold	p50_us=1284	cpu_us=1714.9	alloc_b=1867725
+rc.before.1	r4k	warm	p50_us=1178	cpu_us=1602.5	alloc_b=1818921
+rc.before.1	r64k	cold	p50_us=2828	cpu_us=4008.9	alloc_b=4662094
+rc.before.1	r64k	warm	p50_us=3078	cpu_us=4196.1	alloc_b=4670142
+rc.before.1	whole	cold	p50_us=41475	cpu_us=54002.5	alloc_b=59414444
+rc.before.1	whole	warm	p50_us=41800	cpu_us=51524.7	alloc_b=59283384
+rc.before.2	r4k	cold	p50_us=1151	cpu_us=1740.6	alloc_b=1851820
+rc.before.2	r4k	warm	p50_us=1210	cpu_us=1700.3	alloc_b=1837981
+rc.before.2	r64k	cold	p50_us=2645	cpu_us=4203.8	alloc_b=4674293
+rc.before.2	r64k	warm	p50_us=2760	cpu_us=4117.5	alloc_b=4638001
+rc.before.2	whole	cold	p50_us=41438	cpu_us=52468.8	alloc_b=59352729
+rc.before.2	whole	warm	p50_us=40517	cpu_us=48579.0	alloc_b=59362928
+rw.after.3	whole	cold	p50_us=58360	cpu_us=70436.2	alloc_b=59429980
+rw.after.3	whole	warm	p50_us=53450	cpu_us=66404.0	alloc_b=59189959
+rw.after.3	r4k	cold	p50_us=1240	cpu_us=2000.9	alloc_b=1986819
+rw.after.3	r4k	warm	p50_us=1042	cpu_us=1814.8	alloc_b=1949482
+rw.after.4	whole	cold	p50_us=45222	cpu_us=55460.5	alloc_b=59504820
+rw.after.4	whole	warm	p50_us=44261	cpu_us=56741.2	alloc_b=59104521
+rw.after.4	r4k	cold	p50_us=1237	cpu_us=1987.6	alloc_b=2000553
+rw.after.4	r4k	warm	p50_us=1175	cpu_us=2028.0	alloc_b=1940426
+rw.after.5	whole	cold	p50_us=40335	cpu_us=46152.8	alloc_b=59434192
+rw.after.5	whole	warm	p50_us=40097	cpu_us=51093.5	alloc_b=59332192
+rw.after.5	r4k	cold	p50_us=1160	cpu_us=1748.8	alloc_b=1990522
+rw.after.5	r4k	warm	p50_us=1051	cpu_us=1596.2	alloc_b=1951192
+rw.before.3	whole	cold	p50_us=41389	cpu_us=53695.0	alloc_b=59469341
+rw.before.3	whole	warm	p50_us=41485	cpu_us=51470.7	alloc_b=59431335
+rw.before.3	r4k	cold	p50_us=1156	cpu_us=1734.8	alloc_b=2074669
+rw.before.3	r4k	warm	p50_us=1132	cpu_us=1819.1	alloc_b=2041770
+rw.before.4	whole	cold	p50_us=43092	cpu_us=53842.2	alloc_b=59471563
+rw.before.4	whole	warm	p50_us=38690	cpu_us=47492.5	alloc_b=59419240
+rw.before.4	r4k	cold	p50_us=1004	cpu_us=1715.4	alloc_b=2062849
+rw.before.4	r4k	warm	p50_us=1107	cpu_us=1576.9	alloc_b=2045453
+rw.before.5	whole	cold	p50_us=39449	cpu_us=48526.8	alloc_b=59428059
+rw.before.5	whole	warm	p50_us=39588	cpu_us=48372.5	alloc_b=59331641
+rw.before.5	r4k	cold	p50_us=1192	cpu_us=2018.7	alloc_b=2078968
+rw.before.5	r4k	warm	p50_us=1297	cpu_us=2260.7	alloc_b=2038330
+# rounds 6-11 warm p50_us sorted: after r4k 1061 1141 1162 1309 1356 1380 (cpu_us 1705-2176); before r4k 1090 1125 1399 1504 1599 1690 (cpu 1769-2445)
+#   after whole 38081 45443 47074 48154 49283 50278; before whole 38859 49135 50729 50741 51254 55380
+# summary: 4 KiB warm p50 median -12..14%, CPU -18%, alloc 2.04 -> 1.95 MB per read; 64 KiB and whole unchanged within noise

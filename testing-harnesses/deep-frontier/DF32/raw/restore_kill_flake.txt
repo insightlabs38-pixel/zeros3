@@ -1,0 +1,13 @@
+DF32 root-qualify run 20261204T054011Z-a8f17da9564a (4 jobs, full suite): one failure outside DF32's code.
+TestCLI_SnapshotRestore_ResumeAcrossRealProcessKill: the resumed restore reported 59 restored, 1 failed:
+  obj-000.bin -> restore: sync: destination changed since sync began (safe-mode conflict)
+The test kills the first restore CLI 5 ms after start; the killed client's PUT of its first object (obj-000) can
+still complete on the server after the resumed restore has recorded the destination state, so safe mode correctly
+refuses that one key. Product behaviour is the documented safe-mode conflict; the race is in the test's timing.
+DF32 touches no snapshot, sync or serve code (diff vs 07639e8: authority optimize, runAuthority, encodeFor/apply).
+Reproduction attempts (same host, after the run):
+  close engine:  0/40 idle, 0/40 with 4 busy-loop CPU hogs
+  incumbent 07639e8: 0/40 idle, 0/40 with 4 hogs
+  incumbent, kill delay swept 5/10/15/20/30/40/60 ms (scratch test edit, not committed): 0/105
+Same command rerun (run 20261204T055540Z-5be82e38ec2b): PASS. Acknowledged as prior-failure in qual-ack.tsv.
+Handoff: a new load-sensitive candidate for the Q-series list (not seen in Q1's runs).

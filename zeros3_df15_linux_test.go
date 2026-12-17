@@ -326,7 +326,7 @@ func TestDF15GearMatchesNative(t *testing.T) {
 	var native []int
 	at := 0
 	for at < len(raw) {
-		at += findCDCBoundary(raw[at:], true)
+		at += findCDCBoundary(raw[at:])
 		native = append(native, at)
 	}
 	if !slices.Equal(native, df15Gear(raw, 16)) {

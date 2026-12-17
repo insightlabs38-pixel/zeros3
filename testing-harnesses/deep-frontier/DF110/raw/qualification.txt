@@ -1,0 +1,13 @@
+# DF110 candidate qualification
+Candidate 7f0625f63b6a4cf07978603ec64db37f68d984c2 (research/df110) on baseline a3312015. Host 4 vCPU, Go 1.27.0.
+Lanes ran on the working tree that commit records (engine and tests identical; only report files differ after it).
+First authority attempt (8239fa45 + uncommitted nothing): FAIL, 1 failing in the retire-all lane: TestDF110ModelRanges
+  ("no model representation admitted": every object is retired onto a delta body first). Fixed by naming it
+  TestAuthorityDF110ModelRanges (native authority suite); raw/authority.txt.
+On the candidate, once each:
+scripts/validate.sh fast -> PASS (102 s) raw/fast2.txt (earlier run on 8239fa45: PASS 147 s, raw/fast.txt)
+scripts/validate.sh authority -> PASS (780 s), strict, both lanes (raw/authority2.txt):
+  t1run authority (retire-all lane): 2568 selected of 2689, 2286 pass, 282 skip; 0 unexpected skips, 0 failing
+  t1run normal (native authority suite): 121 selected of 2689, 110 pass, 11 skip; 0 unexpected skips, 0 failing
+Focused: go test -run 'TestDF110|TestAuthorityDF110' with and without ZEROS3_G1_RETIRE_ALL=1 -> ok.
+Not run: authority-race, race, root-qualify, normal/qualify/all (no concurrency or ownership change).

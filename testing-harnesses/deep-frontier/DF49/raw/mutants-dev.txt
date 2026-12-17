@@ -1,0 +1,14 @@
+M1-no-subtract	KILLED	zeros3_df49_test.go:331: round 0 prune mark 0: live chunks (123) differ from the full scan (111)
+M2-ignore-history-log	KILLED	zeros3_df49_test.go:331: round 0 overwrite mark 0: live chunks (111) differ from the full scan (121)
+M3-overflow-trusted	KILLED	zeros3_df49_test.go:366: after overflow: "delta"
+M4-no-transient	KILLED	zeros3_df49_test.go:495: mark "delta", 0 journal roots
+M5-no-rotation-audit	KILLED	zeros3_df49_test.go:433: damage not found within one rotation
+M6-no-loose-recheck	KILLED	zeros3_df49_test.go:465: missing loose chunk: ok true, "delta"
+M7-snapshot-drop-ignored	KILLED	zeros3_df49_test.go:326: round 0 snapshot-drop mark 0: graph "delta", want rebuild
+M8-old-from-new-capture	KILLED	zeros3_df49_test.go:331: round 0 overwrite mark 0: live chunks (111) differ from the full scan (121)
+M9-seq-gap-trusted	KILLED	zeros3_df49_test.go:376: after a lost capture: "delta"
+unmutated	PASS
+
+[exited with code 0]
+
+[exited with code 0]

@@ -1,0 +1,386 @@
+//go:build f41lab
+
+package main
+
+// F41 lab: fork, snapshot, restore and fork-lifecycle cost map through the real client and a loopback
+// signed server. Copy into the engine root as zeros3_f41lab_test.go (with zeros3_f41knob_test.go) and run:
+//   F41_TREE=/path/to/tree F41_RTT_MS=5 go test -tags f41lab -count=1 -run TestF41LabCost -v -timeout 60m .
+// F41_N/F41_SIZE make a synthetic tree instead. F41_PHASES (comma list) limits the phases; F41_PROF=dir
+// writes CPU profiles. Output lines start with F41 and are key=value, one per measured phase.
+
+import (
+	"fmt"
+	"math/rand/v2"
+	"net/http"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func f41Env(name string, def int) int {
+	if v, err := strconv.Atoi(os.Getenv(name)); err == nil {
+		return v
+	}
+	return def
+}
+
+func f41CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+// f41DirStats groups files under dir by their first two path components.
+func f41DirStats(dir string) map[string][2]int64 {
+	out := map[string][2]int64{}
+	filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {
+		if err != nil || fi.IsDir() {
+			return nil
+		}
+		rel, _ := filepath.Rel(dir, p)
+		parts := strings.SplitN(rel, string(filepath.Separator), 3)
+		g := parts[0]
+		if len(parts) > 2 {
+			g = parts[0] + "/" + parts[1]
+		}
+		v := out[g]
+		v[0]++
+		v[1] += fi.Size()
+		out[g] = v
+		return nil
+	})
+	return out
+}
+
+func f41DirDelta(a, b map[string][2]int64) string {
+	var keys []string
+	for k := range b {
+		keys = append(keys, k)
+	}
+	for k := range a {
+		if _, ok := b[k]; !ok {
+			keys = append(keys, k)
+		}
+	}
+	sort.Strings(keys)
+	var sb strings.Builder
+	var tf, tb int64
+	for _, k := range keys {
+		df, db := b[k][0]-a[k][0], b[k][1]-a[k][1]
+		if df != 0 || db != 0 {
+			fmt.Fprintf(&sb, "%s:%+d/%+d,", k, df, db)
+			tf, tb = tf+df, tb+db
+		}
+	}
+	return fmt.Sprintf("dfiles=%+d dbytes=%+d dirs=[%s]", tf, tb, strings.TrimSuffix(sb.String(), ","))
+}
+
+type f41DelayRT struct {
+	rtt  time.Duration
+	base http.RoundTripper
+	mu   sync.Mutex
+	reqs map[string]int
+}
+
+func (d *f41DelayRT) RoundTrip(r *http.Request) (*http.Response, error) {
+	d.mu.Lock()
+	p := r.URL.Path
+	if strings.HasPrefix(p, "/_zeros3/") {
+		p = strings.TrimPrefix(p, "/_zeros3/")
+	} else {
+		p = "s3"
+	}
+	d.reqs[r.Method+" "+p]++
+	d.mu.Unlock()
+	time.Sleep(d.rtt)
+	return d.base.RoundTrip(r)
+}
+
+func (d *f41DelayRT) take() (int, map[string]int) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	m := d.reqs
+	d.reqs = map[string]int{}
+	n := 0
+	for _, v := range m {
+		n += v
+	}
+	return n, m
+}
+
+type f41File struct {
+	key  string
+	body []byte
+}
+
+// f41Tree reads F41_TREE (every regular file, keyed by its path) or makes F41_N synthetic files.
+func f41Tree(t testing.TB) []f41File {
+	var files []f41File
+	if root := os.Getenv("F41_TREE"); root != "" {
+		filepath.Walk(root, func(p string, fi os.FileInfo, err error) error {
+			if err != nil || !fi.Mode().IsRegular() || fi.Size() > 8<<20 {
+				return nil
+			}
+			b, err := os.ReadFile(p)
+			if err != nil {
+				return nil
+			}
+			rel, _ := filepath.Rel(root, p)
+			files = append(files, f41File{key: filepath.ToSlash(rel), body: b})
+			return nil
+		})
+		if max := f41Env("F41_MAXFILES", 0); max > 0 && len(files) > max {
+			files = files[:max]
+		}
+	} else {
+		n, size := f41Env("F41_N", 2000), f41Env("F41_SIZE", 4096)
+		rng := rand.New(rand.NewPCG(41, 41))
+		for i := range n {
+			b := make([]byte, size)
+			for j := range b {
+				b[j] = byte(rng.IntN(256))
+			}
+			files = append(files, f41File{key: fmt.Sprintf("dir-%03d/obj-%07d", i%97, i), body: b})
+		}
+	}
+	if len(files) == 0 {
+		t.Fatal("empty tree")
+	}
+	return files
+}
+
+type f41Lab struct {
+	t      testing.TB
+	dir    string
+	phases map[string]bool
+}
+
+func (l *f41Lab) want(p string) bool { return len(l.phases) == 0 || l.phases[p] }
+
+// measure runs fn once and prints wall, process CPU, allocation, live heap after and the store's file delta.
+func (l *f41Lab) measure(tag string, fn func() string) {
+	l.t.Helper()
+	runtime.GC()
+	var m0, m1 runtime.MemStats
+	runtime.ReadMemStats(&m0)
+	d0 := f41DirStats(l.dir)
+	var cpuf *os.File
+	if dir := os.Getenv("F41_PROF"); dir != "" {
+		os.MkdirAll(dir, 0o755)
+		cpuf, _ = os.Create(filepath.Join(dir, tag+".cpu"))
+		pprof.StartCPUProfile(cpuf)
+	}
+	c0, w0 := f41CPU(), time.Now()
+	extra := fn()
+	wall, cpu := time.Since(w0), f41CPU()-c0
+	if cpuf != nil {
+		pprof.StopCPUProfile()
+		cpuf.Close()
+	}
+	runtime.ReadMemStats(&m1)
+	d1 := f41DirStats(l.dir)
+	runtime.GC()
+	var m2 runtime.MemStats
+	runtime.ReadMemStats(&m2)
+	fmt.Printf("F41 phase=%s wall_ms=%.2f cpu_ms=%.2f alloc_mb=%.2f mallocs=%d heap_after_mb=%.1f %s %s\n", tag,
+		float64(wall.Microseconds())/1000, float64(cpu.Microseconds())/1000, float64(m1.TotalAlloc-m0.TotalAlloc)/(1<<20),
+		m1.Mallocs-m0.Mallocs, float64(m2.HeapAlloc)/(1<<20), extra, f41DirDelta(d0, d1))
+}
+
+// TestF41LabCost: load a tree, fork it (the incumbent `zeros3 fork` path), capture snapshots (legacy and
+// paged, then siblings after a sparse change), restore, look up and list, then delete the fork, prune
+// its history, collect garbage offline and reopen.
+func TestF41LabCost(t *testing.T) {
+	f41Knobs(t)
+	rtt := time.Duration(f41Env("F41_RTT_MS", 0)) * time.Millisecond
+	srv, dir, cfg, closeFn := newSnapshotTestServer(t, "b", "f", "r", "p")
+	defer closeFn()
+	l := &f41Lab{t: t, dir: dir, phases: map[string]bool{}}
+	for _, p := range strings.Split(os.Getenv("F41_PHASES"), ",") {
+		if p != "" {
+			l.phases[p] = true
+		}
+	}
+	files := f41Tree(t)
+	var logical int64
+	for _, f := range files {
+		logical += int64(len(f.body))
+	}
+	n := len(files)
+	l.measure("load", func() string {
+		for _, f := range files {
+			if _, err := srv.store.PutObject("b", "src/"+f.key, f.body, "application/octet-stream", map[string]string{"t": "1"}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return fmt.Sprintf("n=%d logical=%d", n, logical)
+	})
+	rt := &f41DelayRT{rtt: rtt, base: cfg.HTTPClient.Transport, reqs: map[string]int{}}
+	c := cfg
+	c.HTTPClient = &http.Client{Transport: rt}
+	src, fdst := c, c
+	src.Bucket, fdst.Bucket = "b", "f"
+	reqs := func() string {
+		tot, m := rt.take()
+		return fmt.Sprintf("reqs=%d reqs_per_key=%.2f paths=%v", tot, float64(tot)/float64(n), strings.ReplaceAll(fmt.Sprint(m), " ", ";"))
+	}
+	if l.want("fork") {
+		rt.take()
+		l.measure("fork", func() string {
+			res, err := f41Fork(src, fdst, "src", "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			return fmt.Sprintf("n=%d rtt=%s forked=%d failed=%d unchanged=%d %s", n, rtt, res.Replicated, res.Failed, res.Stats.Unchanged, reqs())
+		})
+	}
+	var snapID string
+	if l.want("snap") {
+		l.measure("snap-legacy", func() string {
+			s, err := createSnapshotRemote(cfg, "b", "src")
+			if err != nil {
+				t.Fatal(err)
+			}
+			snapID = s.SnapshotID
+			return fmt.Sprintf("n=%d entries=%d", n, s.ObjectCount)
+		})
+		if err := srv.store.enableSnapshotPages(); err != nil {
+			t.Fatal(err)
+		}
+		l.measure("snap-paged", func() string {
+			s, err := createSnapshotRemote(cfg, "b", "src")
+			if err != nil {
+				t.Fatal(err)
+			}
+			snapID = s.SnapshotID
+			return fmt.Sprintf("n=%d entries=%d", n, s.ObjectCount)
+		})
+		l.measure("snap-paged-same", func() string {
+			_, err := createSnapshotRemote(cfg, "b", "src")
+			if err != nil {
+				t.Fatal(err)
+			}
+			return fmt.Sprintf("n=%d", n)
+		})
+		// Sparse divergence: change 1% of keys (random), then 1% clustered, capture each sibling.
+		rng := rand.New(rand.NewPCG(7, 7))
+		for _, mode := range []string{"random1", "cluster1"} {
+			k := max(1, n/100)
+			start := rng.IntN(n)
+			for i := 0; i < k; i++ {
+				j := rng.IntN(n)
+				if mode == "cluster1" {
+					j = (start + i) % n
+				}
+				body := append([]byte(mode), files[j].body...)
+				if _, err := srv.store.PutObject("b", "src/"+files[j].key, body, "application/octet-stream", map[string]string{"t": "1"}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			l.measure("snap-sibling-"+mode, func() string {
+				_, err := createSnapshotRemote(cfg, "b", "src")
+				if err != nil {
+					t.Fatal(err)
+				}
+				return fmt.Sprintf("n=%d changed=%d", n, k)
+			})
+		}
+	}
+	if l.want("restore") && snapID != "" {
+		rdst := c
+		rdst.Bucket = "r"
+		for round, label := range []string{"restore-fresh", "restore-rerun"} {
+			rt.take()
+			l.measure(label, func() string {
+				res, err := restoreNamespace(restoreNamespaceConfig{Snapshot: c, SnapshotID: snapID, Dest: rdst, DestPrefix: "out"})
+				if err != nil {
+					t.Fatal(err)
+				}
+				return fmt.Sprintf("n=%d rtt=%s round=%d restored=%d unchanged=%d failed=%d %s", n, rtt, round, res.Replicated, res.Stats.Unchanged, res.Failed, reqs())
+			})
+		}
+	}
+	if l.want("read") {
+		for _, b := range []string{"b", "f"} {
+			pre := map[string]string{"b": "src/", "f": ""}[b]
+			l.measure("head-"+b, func() string {
+				rng := rand.New(rand.NewPCG(9, 9))
+				hit := 0
+				for range 20000 {
+					if e, err := srv.store.lookupObject(b, pre+files[rng.IntN(n)].key); err == nil && e != nil {
+						hit++
+					}
+				}
+				return fmt.Sprintf("lookups=20000 hit=%d", hit)
+			})
+			l.measure("list-"+b, func() string {
+				count, after := 0, ""
+				for {
+					page, err := srv.store.ListObjectsV2(b, pre, "", after, 1000)
+					if err != nil {
+						t.Fatal(err)
+					}
+					count += len(page.contents)
+					if !page.truncated || len(page.contents) == 0 {
+						break
+					}
+					after = page.lastConsumedKey
+				}
+				return fmt.Sprintf("listed=%d", count)
+			})
+		}
+	}
+	if l.want("delete") {
+		l.measure("fork-delete", func() string {
+			for _, f := range files {
+				if err := srv.store.DeleteObject("f", f.key); err != nil {
+					t.Fatal(err)
+				}
+			}
+			return fmt.Sprintf("n=%d", n)
+		})
+		l.measure("fork-prune", func() string {
+			keep := 0
+			res, err := srv.store.PlanHistoryPrune(historyPruneOptions{Bucket: "f", KeepLast: &keep})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := srv.store.ApplyHistoryPrune(&res); err != nil {
+				t.Fatal(err)
+			}
+			return fmt.Sprintf("pruned=%d", len(res.Versions))
+		})
+	}
+	closeFn()
+	srv.store.Close()
+	if l.want("gc") {
+		l.measure("gc", func() string {
+			res, err := gcCollect(dir, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return fmt.Sprintf("manifests_scanned=%d chunks_unreachable=%d snapshot_roots=%d live_ok=%v", res.ManifestsScanned, res.ChunksUnreachable, res.SnapshotRootCount, res.LiveSetOK)
+		})
+	}
+	l.measure("reopen", func() string {
+		s, err := OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.Close()
+		return ""
+	})
+}
+
+// f41Fork is `zeros3 fork` (runFork's configuration) without the CLI.
+func f41Fork(src, dst syncClientConfig, srcPrefix, dstPrefix string) (nsReplicateResult, error) {
+	return replicateNamespace(namespaceReplicateConfig{Source: src, SourcePrefix: srcPrefix, Dest: dst, DestPrefix: dstPrefix, DestMustBeAbsent: true})
+}

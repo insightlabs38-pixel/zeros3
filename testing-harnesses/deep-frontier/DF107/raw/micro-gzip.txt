@@ -1,0 +1,13 @@
+# DF107 micro-profile, gzip/ZIP (same harness). PREDMAX = longest dynamic block (KiB) allowed a predicted header
+# (0 = incumbent: any). skel = skeleton bytes (raw, before pack compression).
+prettier-3.10.0.tgz (3 304 560 B, plain 11 488 256, 490 units, 138 dynamic blocks)
+PREDMAX=0   skel=2388  predicted=138 cold 4 KiB mean 15.59 ms units/read 6.78 | warm env 12.68 ms 5.66
+PREDMAX=64  skel=9432  predicted=41  cold 6.27 ms units 2.22 | 6.87 ms 2.22
+PREDMAX=32  skel=11699 predicted=6   cold 4.88 ms units 1.62 | 4.83 ms 1.62
+whole reconstruct ms (3 each, interleaved): PREDMAX=0 319.7 345.6 339.3 / 274.3 284.2 265.8; =64 259.1 278.2 320.0 / 269.4 296.7 292.2
+pprof (incumbent, cold 4 KiB): repIRwindow.search 69% cum (predictor), gzTokens.decode 91% cum
+ruff-0.9.5.tar.gz (3 634 177 B, plain 27 506 688, 606 units, 73 dynamic blocks)
+PREDMAX=0   skel=8277 predicted=15 cold 8.40 ms units 3.00 | 10.75 ms 4.75
+PREDMAX=64  skel=9516 predicted=0  cold 4.16 ms units 1.62 | 3.94 ms 1.47
+whole ms: =0 386.8 328.5 342.8 / 388.6 413.9 447.2; =64 395.8 357.7 358.8 / 396.3 363.5 328.9
+ruff-0.9.5 manylinux wheel (ZIP, candidate with stored index): cold 4 KiB 9.64 ms (PREDMAX 0) / 10.35 (64), warm env 4.65 / 4.37 ms, units/read 1.56

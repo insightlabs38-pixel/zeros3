@@ -1,0 +1,15 @@
+# candidate e8b8ef33 (zeros3.go a8df57d9…), go test -c binary, -count=1; tests matched per pattern:
+TestDirectPack_: 14
+TestDirectPackLife_: 7
+TestP1A|TestP1B: 38
+TestFB03_CAS|TestFB10_Publication|TestLayout: 6
+TestRepack_|TestP3_|TestCompact: 42
+Pack(Sink|Writer|Builder)|PublishPack|VerifyPack|CASBatch|TestB4: 31
+TestDirectPack_ rc=0 2s pass=0 PASS
+TestDirectPackLife_ rc=0 16s pass=0 PASS
+TestP1A|TestP1B rc=0 81s pass=0 PASS
+TestFB03_CAS|TestFB10_Publication|TestLayout rc=0 4s pass=0 PASS
+TestRepack_|TestP3_|TestCompact rc=0 23s pass=0 PASS
+Pack(Sink|Writer|Builder)|PublishPack|VerifyPack|CASBatch|TestB4 rc=0 22s pass=0 PASS
+^(TestC17|TestDF52|TestAuthorityEquivMaintenanceCrashPoints|TestRep|TestDF5[0-9]|TestDF6[0-4]): 316 tests
+rc=0 270s PASS

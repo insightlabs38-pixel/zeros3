@@ -1,0 +1,20 @@
+DF111BUILD fam=ho-dex pol=arcnorep stages=ogk arm=b bin=dbca2d0eb6d2 start=2026-12-15T20:25:14Z
+DF111STAGE	put	cpu=0.533	wall=0.246	rchar=105408118	wchar=107307517	write_bytes=107503616	keys=8	versions=22	logical=112637976
+DF111BYTES	put	allocated=107425792	apparent=107299948
+DF111SUB	put	4096=FORMAT.json 4096=chunks 24576=journal 4096=manifests 105447424=packs 1892352=segments 0=segments.lock 4096=snapshots 36864=tiers 4096=tmp 
+DF111STAGE	optimize	cpu=77.370	wall=25.913	rchar=1402395809	wchar=22015627	write_bytes=27238400	applied=16	failed=0	written=11258837	policy=arcnorep	heap_mib=346
+DF111OPT	{"Canon":null,"Planned":{"name":"global","bytes":31101219,"component_bytes":31058344,"meta_bytes":42875,"logical_component_bytes":49819033,"components":1091,"cold_4k_us":1825.6976102272727,"cold_64k_us":4742.838688636364,"sparse_us":3284.2681494318185,"whole_us":77760.79134545453,"records_4k":4.034090909090909,"decoded_4k":176748.28977272726,"max_depth":2,"mean_depth":1.0454545454545454,"max_fanout":3,"deltas":16,"local_deltas":0,"reps":0,"pins":6,"cdc":0,"required_nodes":22,"write_bytes":15522458,"objective":32653464.8,"survivor_bytes":18858339,"survivors":8,"survivor_pinned":3}}
+DF111FORMS	map[cdc>delta:done:16]	cdc_only=48357399	planned=31101219	reps=0	deltas=16	cdc=0	encode_s=30.71
+DF111BYTES	o	allocated=133939200	apparent=129313637
+DF111SUB	o	4096=FORMAT.json 53248=bodies 15384576=chunks 24576=journal 4096=manifests 105447424=packs 11079680=plan-cache 1892352=segments 0=segments.lock 4096=snapshots 36864=tiers 4096=tmp 
+DF111STAGE	maint	cpu=0.820	wall=0.415	rchar=66138602	wchar=15265360	write_bytes=15290368
+DF111BYTES	g	allocated=43765760	apparent=39172353
+DF111SUB	g	4096=FORMAT.json 53248=bodies 15384576=chunks 24576=journal 4096=manifests 15273984=packs 11079680=plan-cache 1892352=segments 0=segments.lock 4096=snapshots 36864=tiers 4096=tmp 
+DF111STAGE	compact	cpu=0.108	wall=0.192	rchar=26658709	wchar=11300433	write_bytes=11317248
+DF111BYTES	k	allocated=39690240	apparent=39213909
+DF111SUB	k	4096=FORMAT.json 0=LOCK 53248=bodies 4096=chunks 24576=journal 4096=manifests 28467200=packs 11079680=plan-cache 4096=segments 0=segments.lock 4096=snapshots 36864=tiers 4096=tmp 
+DF111STAGE	verify	cpu=1.499	wall=0.423	rchar=99476609	wchar=24	write_bytes=0
+DF111CHECK	reads=22	exact=22	verify_deep=ok	peak_rss_kib=1380824
+--- PASS: TestDF111Lab (28.58s)
+PASS
+DF111END 2026-12-15T20:25:42Z

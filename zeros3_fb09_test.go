@@ -16,6 +16,8 @@ import (
 )
 
 func TestFB09LegacyCopy(t *testing.T) {
+	splitJournalWriter(t)          // DF75: the exact feature set of a legacy store (no txnpub)
+	g1CDCSpecific(t, "storelevel") // DF39: asserts the exact feature/format set; body records raise the authority level and features
 	for _, mode := range []string{"legacy", "j2"} {
 		t.Run(mode, func(t *testing.T) {
 			t.Setenv("ZEROS3_JOURNAL_FORMAT", mode)
@@ -146,6 +148,7 @@ func TestFB09BinaryManifestGolden(t *testing.T) {
 }
 
 func TestFB09MixedManifestsAndBundle(t *testing.T) {
+	t.Setenv("ZEROS3_MANIFEST_BINARY", "off") // DF40: new stores default to binary; this test switches them on itself
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)

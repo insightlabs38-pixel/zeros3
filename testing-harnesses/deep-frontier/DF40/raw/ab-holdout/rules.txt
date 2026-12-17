@@ -1,0 +1,50 @@
+input	seed	metric	incumbent	candidate	ratio
+H40-json	4040	metadata_bytes	6.61952e+06	2.58384e+06	0.390	(1111.2 -> 433.7 B/mutation)
+H40-json	4040	journal_bytes	3.13754e+06	724992	0.231	(526.7 -> 121.7 B/mutation)
+H40-json	4040	manifest_bytes	3.48198e+06	1.85885e+06	0.534	(584.5 -> 312.0 B/mutation)
+H40-json	4040	store_bytes	1.32264e+08	1.28201e+08	0.969	(22203.1 -> 21521.0 B/mutation)
+H40-json	4040	reopen_s	0.0154843	0.0190235	1.229
+H40-json	4040	replay_s	0.0149494	0.0175296	1.173
+H40-json	4040	write_s	4.56104	4.16365	0.913
+H40-json	4040	gc_s	0.0493443	0.0765988	1.552
+H40-json	4040	verify_s	0.110749	0.100142	0.904
+H40-json	4040	vmhwm	1.77676e+08	1.82018e+08	1.024
+H40-npm	4040	metadata_bytes	2.10764e+06	1.02991e+06	0.489	(1119.9 -> 547.2 B/mutation)
+H40-npm	4040	journal_bytes	991232	434176	0.438	(526.7 -> 230.7 B/mutation)
+H40-npm	4040	manifest_bytes	1.1164e+06	595732	0.534	(593.2 -> 316.5 B/mutation)
+H40-npm	4040	store_bytes	2.34291e+07	2.23437e+07	0.954	(12449.1 -> 11872.3 B/mutation)
+H40-npm	4040	reopen_s	0.00586033	0.00450312	0.768
+H40-npm	4040	replay_s	0.00567415	0.00393354	0.693
+H40-npm	4040	write_s	1.01165	1.0725	1.060
+H40-npm	4040	gc_s	0.0176705	0.0125412	0.710
+H40-npm	4040	verify_s	0.0529209	0.0522643	0.988
+H40-npm	4040	vmhwm	6.49093e+07	6.42499e+07	0.990
+synth:200000:192:4001	4040	metadata_bytes	4.70674e+08	2.17536e+08	0.462	(1124.1 -> 519.5 B/mutation)
+synth:200000:192:4001	4040	journal_bytes	2.27254e+08	8.6442e+07	0.380	(542.7 -> 206.4 B/mutation)
+synth:200000:192:4001	4040	manifest_bytes	2.4342e+08	1.31094e+08	0.539	(581.3 -> 313.1 B/mutation)
+synth:200000:192:4001	4040	store_bytes	6.0176e+08	3.46075e+08	0.575	(1437.1 -> 826.5 B/mutation)
+synth:200000:192:4001	4040	reopen_s	1.02258	0.826216	0.808
+synth:200000:192:4001	4040	replay_s	1.35106	1.18809	0.879
+synth:200000:192:4001	4040	write_s	201.462	178.257	0.885
+synth:200000:192:4001	4040	gc_s	3.87682	4.23605	1.093
+synth:200000:192:4001	4040	verify_s	4.1659	3.96843	0.953
+synth:200000:192:4001	4040	vmhwm	9.16795e+08	9.41437e+08	1.027
+synth:30000:2048:4002	4040	metadata_bytes	6.71008e+07	2.68964e+07	0.401	(1071.4 -> 429.5 B/mutation)
+synth:30000:2048:4002	4040	journal_bytes	3.05807e+07	7.31546e+06	0.239	(488.3 -> 116.8 B/mutation)
+synth:30000:2048:4002	4040	manifest_bytes	3.652e+07	1.95809e+07	0.536	(583.1 -> 312.7 B/mutation)
+synth:30000:2048:4002	4040	store_bytes	1.86929e+08	1.46354e+08	0.783	(2984.8 -> 2336.9 B/mutation)
+synth:30000:2048:4002	4040	reopen_s	0.189844	0.179604	0.946
+synth:30000:2048:4002	4040	replay_s	0.201616	0.184639	0.916
+synth:30000:2048:4002	4040	write_s	36.0475	33.787	0.937
+synth:30000:2048:4002	4040	gc_s	0.57356	0.841785	1.468
+synth:30000:2048:4002	4040	verify_s	0.626407	0.589647	0.941
+synth:30000:2048:4002	4040	vmhwm	2.71983e+08	2.84647e+08	1.047
+
+PASS	R1 exactness	failures: none
+PASS	R2 metadata bytes	geomean 0.434 worst 0.489
+PASS	R3 store bytes	geomean 0.803 worst 0.969
+PASS	R4 reopen	geomean 0.922 worst 1.229
+PASS	R5 full replay	geomean 0.899 worst 1.173
+PASS	R6 write path	geomean 0.947 worst 1.060
+PASS	R7 peak memory	geomean 1.022 worst 1.047
+PASS	R8 gc incl. seal	geomean 1.153 worst 1.552

@@ -1,0 +1,45 @@
+base.test:st-base r1 BenchmarkDF69Open/ckpt=false-4         	      10	  60206343 ns/op	20790112 B/op	  156620 allocs/op
+base.test:st-base r1 BenchmarkDF69Open/ckpt=true-4          	      10	  54718945 ns/op	20790826 B/op	  156627 allocs/op
+base.test:st-base r1 BenchmarkDF69Replay-4                  	      10	  49275840 ns/op	 138.64 MB/s	    892956 frames/s	15860397 B/op	  156355 allocs/op
+baseAA.test:st-base r1 BenchmarkDF69Open/ckpt=false-4         	      10	  55800148 ns/op	20788555 B/op	  156618 allocs/op
+baseAA.test:st-base r1 BenchmarkDF69Open/ckpt=true-4          	      10	  62714576 ns/op	20790831 B/op	  156627 allocs/op
+baseAA.test:st-base r1 BenchmarkDF69Replay-4                  	      10	  53768558 ns/op	 127.06 MB/s	    818344 frames/s	15860397 B/op	  156355 allocs/op
+comb.test:st-comb r1 BenchmarkDF69Open/ckpt=false-4         	      10	  48749020 ns/op	20436236 B/op	  144617 allocs/op
+comb.test:st-comb r1 BenchmarkDF69Open/ckpt=true-4          	      10	  49721336 ns/op	20438077 B/op	  144626 allocs/op
+comb.test:st-comb r1 BenchmarkDF69Replay-4                  	      10	  44179512 ns/op	 120.76 MB/s	    995963 frames/s	15358390 B/op	  144352 allocs/op
+base.test:st-base r2 BenchmarkDF69Open/ckpt=false-4         	      10	  68840345 ns/op	20792054 B/op	  156621 allocs/op
+base.test:st-base r2 BenchmarkDF69Open/ckpt=true-4          	      10	  70660857 ns/op	20790419 B/op	  156627 allocs/op
+base.test:st-base r2 BenchmarkDF69Replay-4                  	      10	  46720535 ns/op	 146.22 MB/s	    941795 frames/s	15859357 B/op	  156354 allocs/op
+baseAA.test:st-base r2 BenchmarkDF69Open/ckpt=false-4         	      10	  69607954 ns/op	20789842 B/op	  156616 allocs/op
+baseAA.test:st-base r2 BenchmarkDF69Open/ckpt=true-4          	      10	  72378056 ns/op	20790822 B/op	  156626 allocs/op
+baseAA.test:st-base r2 BenchmarkDF69Replay-4                  	      10	  50433854 ns/op	 135.46 MB/s	    872453 frames/s	15860982 B/op	  156356 allocs/op
+comb.test:st-comb r2 BenchmarkDF69Open/ckpt=false-4         	      10	  51389460 ns/op	20439285 B/op	  144621 allocs/op
+comb.test:st-comb r2 BenchmarkDF69Open/ckpt=true-4          	      10	  58149210 ns/op	20439675 B/op	  144626 allocs/op
+comb.test:st-comb r2 BenchmarkDF69Replay-4                  	      10	  47401575 ns/op	 112.55 MB/s	    928265 frames/s	15359432 B/op	  144353 allocs/op
+base.test:st-base r3 BenchmarkDF69Open/ckpt=false-4         	      10	  57146988 ns/op	20789586 B/op	  156618 allocs/op
+base.test:st-base r3 BenchmarkDF69Open/ckpt=true-4          	      10	  68014326 ns/op	20789754 B/op	  156627 allocs/op
+base.test:st-base r3 BenchmarkDF69Replay-4                  	      10	  49045769 ns/op	 139.29 MB/s	    897145 frames/s	15860449 B/op	  156355 allocs/op
+baseAA.test:st-base r3 BenchmarkDF69Open/ckpt=false-4         	      10	  62250930 ns/op	20791208 B/op	  156623 allocs/op
+baseAA.test:st-base r3 BenchmarkDF69Open/ckpt=true-4          	      10	  49598238 ns/op	20791365 B/op	  156628 allocs/op
+baseAA.test:st-base r3 BenchmarkDF69Replay-4                  	      10	  43182575 ns/op	 158.20 MB/s	   1018956 frames/s	15859877 B/op	  156355 allocs/op
+comb.test:st-comb r3 BenchmarkDF69Open/ckpt=false-4         	      10	  53344213 ns/op	20436701 B/op	  144618 allocs/op
+comb.test:st-comb r3 BenchmarkDF69Open/ckpt=true-4          	      10	  50009311 ns/op	20438402 B/op	  144627 allocs/op
+comb.test:st-comb r3 BenchmarkDF69Replay-4                  	      10	  40705137 ns/op	 131.06 MB/s	   1080973 frames/s	15358390 B/op	  144352 allocs/op
+base.test:st-base r4 BenchmarkDF69Open/ckpt=false-4         	      10	  55200310 ns/op	20789216 B/op	  156621 allocs/op
+base.test:st-base r4 BenchmarkDF69Open/ckpt=true-4          	      10	  68807267 ns/op	20790396 B/op	  156626 allocs/op
+base.test:st-base r4 BenchmarkDF69Replay-4                  	      10	  61057713 ns/op	 111.89 MB/s	    720649 frames/s	15860344 B/op	  156355 allocs/op
+baseAA.test:st-base r4 BenchmarkDF69Open/ckpt=false-4         	      10	  60136567 ns/op	20792120 B/op	  156622 allocs/op
+baseAA.test:st-base r4 BenchmarkDF69Open/ckpt=true-4          	      10	  59191734 ns/op	20793668 B/op	  156632 allocs/op
+baseAA.test:st-base r4 BenchmarkDF69Replay-4                  	      10	  50167789 ns/op	 136.18 MB/s	    877079 frames/s	15861528 B/op	  156356 allocs/op
+comb.test:st-comb r4 BenchmarkDF69Open/ckpt=false-4         	      10	  54542494 ns/op	20435817 B/op	  144616 allocs/op
+comb.test:st-comb r4 BenchmarkDF69Open/ckpt=true-4          	      10	  52184235 ns/op	20439986 B/op	  144629 allocs/op
+comb.test:st-comb r4 BenchmarkDF69Replay-4                  	      10	  52100163 ns/op	 102.40 MB/s	    844549 frames/s	15358948 B/op	  144353 allocs/op
+base.test:st-base r5 BenchmarkDF69Open/ckpt=false-4         	      10	  63180653 ns/op	20793224 B/op	  156622 allocs/op
+base.test:st-base r5 BenchmarkDF69Open/ckpt=true-4          	      10	  61768963 ns/op	20791422 B/op	  156630 allocs/op
+base.test:st-base r5 BenchmarkDF69Replay-4                  	      10	  48379133 ns/op	 141.21 MB/s	    909507 frames/s	15860451 B/op	  156355 allocs/op
+baseAA.test:st-base r5 BenchmarkDF69Open/ckpt=false-4         	      10	  69705906 ns/op	20792124 B/op	  156621 allocs/op
+baseAA.test:st-base r5 BenchmarkDF69Open/ckpt=true-4          	      10	  54858599 ns/op	20792819 B/op	  156630 allocs/op
+baseAA.test:st-base r5 BenchmarkDF69Replay-4                  	      10	  46079189 ns/op	 148.26 MB/s	    954904 frames/s	15860969 B/op	  156356 allocs/op
+comb.test:st-comb r5 BenchmarkDF69Open/ckpt=false-4         	      10	  50272832 ns/op	20438218 B/op	  144618 allocs/op
+comb.test:st-comb r5 BenchmarkDF69Open/ckpt=true-4          	      10	  51443042 ns/op	20437958 B/op	  144627 allocs/op
+comb.test:st-comb r5 BenchmarkDF69Replay-4                  	      10	  39990633 ns/op	 133.41 MB/s	   1100288 frames/s	15358921 B/op	  144352 allocs/op

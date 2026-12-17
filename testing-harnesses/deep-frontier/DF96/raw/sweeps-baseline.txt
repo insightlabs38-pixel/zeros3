@@ -1,0 +1,26 @@
+# Baseline (research/next 2cb714ae) single-run sweeps, holdout-p0 (339 keys, 107 MB store), lab TestDF96Mix.
+# Transcribed verbatim from the run output (key fields).
+
+## pilot: fg 200 req/s, Zipf 1.1, DUR 15 s
+holdout-p0 none   p50=0.65 p95=1.18 p99=1.44 cc_hits=3234 cc_miss=357 cc_admit=218 cc_evict=0 cc_bytes=19592838 peakheap=34559224
+holdout-p0 opt    bgwall=28.464 cpu=58.189 p50=0.81 p95=15.98 p99=20.76 cc_hits=10774 cc_miss=4961 cc_admit=2840 cc_evict=2407 cc_thr=2 peakheap=998582528 rss_kb=1050784 src_hits=10840 src_miss=2994
+holdout-p1 none   p99=1.72 cc_hits=3338 cc_miss=391 mc_miss=0
+holdout-p1 verify bgwall=0.126 p99=1.84 p999=5.87 cc_hits=3057 cc_miss=631 mc_miss=301   (deep verify purges serving caches: ~300 manifest + ~240 chunk re-reads, a few ms in total)
+holdout-p1 maint  bgwall=0.028 p99=1.96 (nothing to reclaim)
+
+## chunk-cache budget sweep (ZEROS3_CHUNK_CACHE_MIB), same load
+cc=0   none p99=1.74 cpu=1.004 | opt bgwall=28.408 cpu=56.815 p95=15.06 p99=21.24
+cc=32  none p99=1.31 cpu=0.573 | opt bgwall=28.393 cpu=57.497 p95=15.89 p99=21.99 cc_admit=2913 cc_evict=2471 cc_thr=2
+cc=128 none p99=1.50 cpu=0.641 | opt bgwall=26.161 cpu=51.458 p95=15.03 p99=21.51 cc_admit=1357 cc_evict=0 cc_bytes=104703458
+=> fg tail during optimize is CPU contention (equal p99 at 0/32/128 MiB); at the 32 MiB default the optimizer's admissions churn
+   (throttle 2) and give it no CPU back (cc=0 vs 32); only 4x the RAM (128) returns ~10% to the optimizer.
+
+## GOMEMLIMIT sweep, optimize only (DF96_RATE=0.5)
+off    bgwall=27.140 cpu=54.172 peaktotal=1082063368 src_hits=10841 src_miss=2993
+512MiB bgwall=32.242 cpu=71.681 peaktotal=594528664
+384MiB bgwall=55.979 cpu=160.211 peaktotal=589584808 gccpu=59.22 gcs=1215   (off: gccpu=2.95 gcs=124)
+256MiB bgwall=87.469 cpu=261.695 peaktotal=585480616 src_miss=3159
+GOMAXPROCS=2 off    cpu=48.748 peaktotal=1045711352
+GOMAXPROCS=2 384MiB cpu=116.453 gccpu=38.30 gcs=1032 peaktotal=552225176
+GOMAXPROCS=1 384MiB cpu=70.203 gccpu=18.44 gcs=702 peaktotal=568261016
+=> live floor ~470-520 MB whatever the parallelism; written bytes identical in every arm (1502806).

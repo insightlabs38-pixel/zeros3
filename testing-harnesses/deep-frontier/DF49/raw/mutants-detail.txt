@@ -1,0 +1,8 @@
+# DF49 mutants.txt quotes the first test-file line of the output; for M11/M12 that is a t.Logf. Full failure lines
+# (rerun 2026-12-07 on the same final tree, go test -count=1 -run TestDF49):
+M11-usage-ignores-flips / M12-usage-old-liveness-now:
+--- FAIL: TestDF49UsageFollowsFlips (0.22s)
+    zeros3_df49_test.go:627: locator levels 3 -> 4
+    zeros3_df49_test.go:57: pack usages: 5 incremental, verified against the full walk
+    zeros3_df49_test.go:60: 5 incremental pack usages differed from the full walk
+mutants.py exit 1 because M10 survives (LEDGER: no reachable case adds a primary without a parity flip).

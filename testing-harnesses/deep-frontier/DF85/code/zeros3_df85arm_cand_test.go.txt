@@ -1,0 +1,20 @@
+//go:build df85lab
+
+package main
+
+import "time"
+
+// Candidate arm (DF85 engine): same offline defaults; time passes through segment file times only.
+func df85Advance(time.Duration) {}
+
+func runRepackDefault(dir string) (RepackResult, error) {
+	return repackStore(dir, repackOptions{Tier: "all", TargetBytes: defaultPackTargetBytes, MaxLivePercent: defaultRepackMaxLivePercent,
+		Compress: true, RawMinBenefit: archiveMinBenefit})
+}
+
+func df85Due(rep *MaintReport) string {
+	if rep.RotateDue == nil {
+		return ""
+	}
+	return "\tdue_in=" + time.Until(*rep.RotateDue).Round(time.Minute).String()
+}

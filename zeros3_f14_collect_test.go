@@ -3,7 +3,6 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -46,7 +45,7 @@ func TestF14RemoteCollectLostStub(t *testing.T) {
 					moved = append(moved, e.Name())
 				}
 			} else {
-				id := strings.TrimSuffix(filepath.Base(sides[0]), remoteSidecarSuffix)
+				id := liveRemoteStub(t, dir, sides)
 				moved = []string{id + packFileSuffix, id + remoteSidecarSuffix}
 			}
 			aside := t.TempDir()

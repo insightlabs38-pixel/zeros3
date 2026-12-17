@@ -1,0 +1,11 @@
+M1 header check ignores lengths/codec: killed by TestP1A_VerifyPackExactEquivalentToFull
+M2 anchor from digest bytes 1..9: killed by TestDF52NewStoreWritesFormat2,TestDirectPack_BuilderEmitsSpecPackBytes
+M3 contiguity at format 1 header size: killed by TestDF14NativeGC,TestDF14OrdinalExact,TestDF14OrdinalPackRowCorruption,TestDF14UpdateLifecycle
+M4 stub header always format 1: killed by TestDF52RemoteStubKeepsFormat
+M5 migration does not select format 1 packs: killed by TestDF52MigrationMixedPacks
+M6 legacy copy keeps packhdr2: killed by TestFB09LegacyCopy
+M7 locator run loses the format: SURVIVED
+M8 locator generation binding loses the format: killed by TestDF14OrdinalExact,TestDF14OrdinalPackRowCorruption,TestDF14UpdateLifecycle
+M9 header/footer version agreement not required: killed by TestDF52HeaderAndIndexDamage
+M10 new store without the fence (builder then writes format 1): killed by TestDF52HeaderAndIndexDamage,TestDF52NewStoreWritesFormat2,TestDF52RemoteStubKeepsFormat,TestDirectPack_BuilderEmitsSpecPackBytes
+done

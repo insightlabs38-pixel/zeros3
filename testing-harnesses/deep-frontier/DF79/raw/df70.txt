@@ -1,0 +1,14 @@
+DF70 TestDF70PrefetchCachedPieces (accounting equality, prefetch vs none)
+baseline 2cc74ec72, default: 6/30 fail, always the whole-object read, misses only, e.g.
+  k0 {0 3145727}: without {reads:2 bytes:90099 shared:48 fetched:90099 hits:48 misses:2}, with {... misses:4}
+baseline 2cc74ec72, GOMAXPROCS(1): 4/5 fail, misses 3..6 vs 2 (reads, bytes, hits identical)
+cause: prefetchPieces probed the store chunk cache, then left registering the piece's flight to the
+  worker goroutine. Until it ran, ReadAt and later prefetch calls saw the piece neither held nor in
+  flight and probed (and counted a miss) again. No duplicate CAS read: the worker then waited.
+fix: flight registered in prefetchPieces under pmu before the probe; the worker reads as its owner
+  (readPieceOwned / readPieceSpanOwned); a held span covering a span prefetch skips it as the
+  worker used to.
+after: TestDF70PrefetchCachedPieces 0/30 default; TestDF79PrefetchFlightRegistered (GOMAXPROCS 1) 8/8;
+  focused prefetch/span/authority-read set (21 tests) PASS.
+harness: sorted key order; io.EOF is the only accepted terminal, any other error fails.
+B4 InFlightPutAcrossPass after the assertion repair: -race, ZEROS3_G1_RETIRE_ALL=1, 30/30 pass, 0 races.

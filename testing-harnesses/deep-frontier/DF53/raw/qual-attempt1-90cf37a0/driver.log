@@ -1,0 +1,46 @@
+== root-qualify: running (log /tmp/zeros3-validate/root-qualify.log)
+== root-qualify: FAIL rc=1 (581s) -- last lines of /tmp/zeros3-validate/root-qualify.log:
+[2306/2320]
+PASS    0.65s TestCommitHistoryLookupFailsBeforeJournal
+[2307/2320]
+PASS    0.55s TestRepStructuredEncoderLabIdentity
+[2308/2320]
+PASS    0.92s TestRepManagedOrdinaryPutCrashFloor
+[2309/2320]
+PASS    1.31s TestDF22RemoteRangeFaults
+[2310/2320]
+PASS    0.74s TestB5RevertAllKeepsPackFeature
+[2311/2320]
+PASS    0.86s TestBulkRepair_PartialSuccessSurvivesBatchFailure
+[2312/2320]
+PASS    0.67s TestC2ArchiveFinishProcessKill
+[2313/2320]
+PASS    0.77s TestAuthorityReplicationToNewAndOldDestinations
+[2314/2320]
+PASS    1.00s TestLayoutMatrix_GCReclaimsUnreferencedDataKeepsLiveData
+[2315/2320]
+PASS    1.11s TestRepack_ControlledUtilizationMatrix
+[2316/2320]
+PASS    1.08s TestDF30CanonRejectCache
+[2317/2320]
+PASS    0.87s TestRepFailureAfterOutputStartsDoesNotPanic
+[2318/2320]
+PASS    0.64s TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests
+[2319/2320]
+PASS    0.62s TestDF33ColdDictSmallObjects
+[2320/2320]
+t1run: costs not updated: the run has failures
+--- FAIL TestDF45ProducerMutations (55.0s)
+=== RUN   TestDF45ProducerMutations
+    zeros3_df45_test.go:1082: encoder: kind D moved ("c5f2db55cb702eb27432baaa6fc881944b5057d3432b4b2af12ea8c2e097f637" -> "cd49c6957533b13106812f892e1554c428a360504f8c97f0954f428f3fb858f9")
+    zeros3_df45_test.go:1082: encoder: kind E moved ("c5f2db55cb702eb27432baaa6fc881944b5057d3432b4b2af12ea8c2e097f637" -> "cd49c6957533b13106812f892e1554c428a360504f8c97f0954f428f3fb858f9")
+    zeros3_df45_test.go:1082: hook: kind D moved ("c5f2db55cb702eb27432baaa6fc881944b5057d3432b4b2af12ea8c2e097f637" -> "81888dbdf6589bb6a34144c1aad2d9d56ffde78cdbf39fa111edb653d685f7be")
+    zeros3_df45_test.go:1082: hook: kind E moved ("c5f2db55cb702eb27432baaa6fc881944b5057d3432b4b2af12ea8c2e097f637" -> "81888dbdf6589bb6a34144c1aad2d9d56ffde78cdbf39fa111edb653d685f7be")
+--- FAIL: TestDF45ProducerMutations (55.04s)
+
+t1run normal (full, strict): 2320 selected of 2320, 2320 fresh, 0 reused: 2071 pass, 248 skip, 1 fail; 0 unexpected skips, 1 failing; build 0.1s wall 580.5s (test wall 5484s, cpu 2210s = 95% of 4 jobs, idle slots 0s, peak rss 3364 MiB, scratch 2077 MiB) bin=da8f9c032597 id=88d79e1a run=20261208T042129Z-6d4aad08c595
+note: costs not updated: the run has failures
+== summary
+  FAIL  581s  root-qualify
+== FAILED stages: root-qualify
+exit=1

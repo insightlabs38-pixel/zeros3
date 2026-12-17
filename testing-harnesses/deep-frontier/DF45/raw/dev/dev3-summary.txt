@@ -1,0 +1,36 @@
+upgrade epochs: [4, 7, 9, 11, 12]  binaries: ['A', 'A', 'A', 'A', 'B', 'B', 'B', 'C', 'C', 'D', 'D', 'A', 'A2', 'A2']
+plan identity across lanes: ALL EQUAL
+exe-r1: verify_rc=0 missing=0 corrupt=0 plancache=1691648
+exe-r2: verify_rc=0 missing=0 corrupt=0 plancache=1691648
+off-r1: verify_rc=0 missing=0 corrupt=0 plancache=0
+off-r2: verify_rc=0 missing=0 corrupt=0 plancache=0
+prod-r1: verify_rc=0 missing=0 corrupt=0 plancache=1716224
+prod-r2: verify_rc=0 missing=0 corrupt=0 plancache=1716224
+ref1-r1: verify_rc=0 missing=0 corrupt=0 plancache=1048576
+ref1-r2: verify_rc=0 missing=0 corrupt=0 plancache=1048576
+val1-r1: verify_rc=0 missing=0 corrupt=0 plancache=1048576
+val1-r2: verify_rc=0 missing=0 corrupt=0 plancache=1048576
+epoch bin      exe      off     prod     ref1     val1
+    0   A     0.14     0.11     0.16     0.16     0.16
+    1   A     0.21     0.24     0.21     0.23     0.23
+    2   A     1.33     1.20     1.55     1.50     1.57
+    3   A     0.38     0.91     0.42     0.46     0.42
+    4   B     3.34     3.44     3.65     3.51     3.55  <- upgrade
+    5   B     0.41     2.44     0.44     2.37     0.62
+    6   B     3.11     4.26     3.17     3.84     3.93
+    7   C     2.73     3.12     0.65     2.99     2.16  <- upgrade
+    8   C     0.38     3.04     0.39     3.05     0.61
+    9   D     3.04     3.15     3.21     3.23     3.37  <- upgrade
+   10   D     0.39     2.88     0.41     3.06     0.58
+   11   A     2.94     2.86     2.72     3.30     3.33  <- upgrade
+   12  A2     2.66     2.98     0.56     2.92     0.68  <- upgrade
+   13  A2     0.39     3.23     0.33     2.98     0.58
+sum all      exe=21.44 off=33.86 prod=17.89 ref1=33.60 val1=21.80  prod/exe=0.834 prod/off=0.528
+sum upgrade  exe=14.70 off=15.55 prod=10.79 ref1=15.95 val1=13.10  prod/exe=0.734 prod/off=0.694
+exe: final plan-cache bytes [1691648, 1691648], peak [1703936, 1703936], P misses over the timeline [194, 194]
+off: final plan-cache bytes [0, 0], peak [0, 0], P misses over the timeline [0, 0]
+prod: final plan-cache bytes [1716224, 1716224], peak [1724416, 1724416], P misses over the timeline [114, 114]
+ref1: final plan-cache bytes [1048576, 1048576], peak [1048576, 1048576], P misses over the timeline [287, 287]
+val1: final plan-cache bytes [1048576, 1048576], peak [1048576, 1048576], P misses over the timeline [123, 123]
+prod-r1 P hits/misses by epoch: [(0, 0, 0), (1, 0, 0), (2, 0, 4), (3, 4, 0), (4, 4, 14), (5, 18, 0), (6, 18, 20), (7, 38, 0), (8, 38, 0), (9, 0, 38), (10, 38, 0), (11, 0, 38), (12, 38, 0), (13, 38, 0)]
+prod-r2 P hits/misses by epoch: [(0, 0, 0), (1, 0, 0), (2, 0, 4), (3, 4, 0), (4, 4, 14), (5, 18, 0), (6, 18, 20), (7, 38, 0), (8, 38, 0), (9, 0, 38), (10, 38, 0), (11, 0, 38), (12, 38, 0), (13, 38, 0)]

@@ -1,0 +1,83 @@
+# heap at peak live, holdout-p0 optimize (inuse at last GC). base GOMAXPROCS=1 no limit (hp3/h.013):
+      flat  flat%   sum%        cum   cum%
+  106.56MB 20.26% 20.26%   141.89MB 26.98%  zeros3.(*Store).manifestBytes
+   90.50MB 17.21% 37.47%   167.30MB 31.81%  zeros3.(*dwDcoreIndex).MatchLocal
+   76.80MB 14.60% 52.07%    76.80MB 14.60%  zeros3.(*dwDcoreIndex).MatchLocal.func1 (inline)
+   31.32MB  5.96% 58.03%    31.32MB  5.96%  bytes.Clone (inline)
+   28.15MB  5.35% 63.38%    28.15MB  5.35%  zeros3.dwDcoreBuildIndexInto
+   26.30MB  5.00% 68.38%    26.30MB  5.00%  zeros3.rgCompact (inline)
+   23.04MB  4.38% 72.76%    42.81MB  8.14%  compress/flate.NewWriter (inline)
+   20.85MB  3.96% 76.73%    20.85MB  3.96%  compress/flate.(*fastGen).addBlock
+   18.86MB  3.59% 80.31%    19.36MB  3.68%  zeros3.xdResidProgram
+   17.29MB  3.29% 83.60%    17.29MB  3.29%  slices.Grow[go.shape.[]zeros3.rsFeat,go.shape.struct { zeros3.h uint64; zeros3.pos uint32; zeros3.lvl uint8 }] (inline)
+   15.73MB  2.99% 86.59%    43.37MB  8.25%  zeros3.xdEncodeFramed
+   13.96MB  2.65% 89.25%    13.96MB  2.65%  compress/flate.newFastEnc (inline)
+   12.71MB  2.42% 91.66%    12.71MB  2.42%  zeros3.(*rgGraph).layoutDelta.func2 (inline)
+   10.42MB  1.98% 93.64%    10.42MB  1.98%  zeros3.newRSIndex
+    5.32MB  1.01% 94.66%    19.78MB  3.76%  compress/flate.(*compressor).init
+    5.05MB  0.96% 95.62%     5.05MB  0.96%  zeros3.xdDemote
+       4MB  0.76% 96.38%        4MB  0.76%  zeros3.getRunBuf
+    3.01MB  0.57% 96.95%     3.01MB  0.57%  zeros3.(*rsIndex).rank
+    2.50MB  0.48% 97.42%    15.71MB  2.99%  zeros3.(*rgGraph).deltaOpt
+    0.52MB 0.099% 97.52%   523.71MB 99.58%  zeros3.(*rgGraph).generate
+
+# alloc_space, same run:
+      flat  flat%   sum%        cum   cum%
+    0.49GB 11.81% 11.81%     0.49GB 11.81%  compress/flate.(*fastGen).addBlock
+    0.48GB 11.58% 23.39%     0.83GB 20.02%  zeros3.(*dwDcoreIndex).MatchLocal
+    0.41GB  9.84% 33.23%     0.73GB 17.64%  compress/flate.NewWriter
+    0.41GB  9.81% 43.03%     0.41GB  9.81%  zeros3.dwDcoreBuildIndexInto
+    0.35GB  8.43% 51.47%     0.35GB  8.43%  zeros3.(*dwDcoreIndex).MatchLocal.func1 (inline)
+    0.35GB  8.33% 59.80%     0.41GB  9.90%  zeros3.(*Store).manifestBytes
+    0.30GB  7.13% 66.93%     0.69GB 16.73%  zeros3.xdEncodeFramed
+    0.30GB  7.12% 74.05%     0.31GB  7.49%  zeros3.xdResidProgram
+    0.21GB  4.98% 79.03%     0.21GB  4.98%  compress/flate.newFastEnc (inline)
+    0.12GB  2.78% 81.82%     0.12GB  2.78%  encoding/binary.AppendUvarint (inline)
+    0.11GB  2.72% 84.54%     0.11GB  2.72%  zeros3.(*packState).readPackedRecordP
+    0.10GB  2.42% 86.96%     0.32GB  7.80%  compress/flate.(*compressor).init
+    0.06GB  1.40% 88.36%     0.06GB  1.40%  zeros3.rsScan
+    0.06GB  1.40% 89.76%     0.06GB  1.40%  bytes.Clone (inline)
+    0.06GB  1.39% 91.15%     0.06GB  1.39%  zeros3.xdDemote
+    0.06GB  1.39% 92.53%     0.06GB  1.39%  zeros3.xdFromDw
+    0.04GB  1.03% 93.57%     0.04GB  1.03%  zeros3.dwDcore_sampleLiterals
+    0.04GB  0.91% 94.48%     0.04GB  0.91%  bytes.growSlice
+    0.03GB  0.68% 95.16%     0.03GB  0.68%  zeros3.rgCompact
+    0.03GB  0.67% 95.83%     0.03GB  0.67%  zeros3.(*rgGraph).layoutDelta.func2
+
+# base 4 procs no limit, peak (hp/h.018):
+      flat  flat%   sum%        cum   cum%
+  104.06MB 20.23% 20.23%   104.06MB 20.23%  zeros3.dwDcoreBuildIndexInto
+   96.03MB 18.67% 38.90%   128.51MB 24.98%  zeros3.(*Store).manifestBytes
+   67.13MB 13.05% 51.95%    67.13MB 13.05%  zeros3.(*rgGraph).layoutDelta.func2 (inline)
+   53.09MB 10.32% 62.27%    53.09MB 10.32%  zeros3.rgCompact (inline)
+   50.28MB  9.77% 72.05%   100.51MB 19.54%  zeros3.(*dwDcoreIndex).MatchLocal
+   50.24MB  9.77% 81.81%    50.24MB  9.77%  zeros3.(*dwDcoreIndex).MatchLocal.func1 (inline)
+   37.79MB  7.35% 89.16%    37.79MB  7.35%  bytes.Clone (inline)
+   16.59MB  3.23% 92.38%    16.59MB  3.23%  slices.Grow[go.shape.[]zeros3.rsFeat,go.shape.struct { zeros3.h uint64; zeros3.pos uint32; zeros3.lvl uint8 }]
+   10.42MB  2.03% 94.41%    10.42MB  2.03%  zeros3.newRSIndex
+    6.81MB  1.32% 95.73%     6.81MB  1.32%  zeros3.getRunBuf
+       3MB  0.58% 96.32%    72.83MB 14.16%  zeros3.(*rgGraph).deltaOpt
+    2.69MB  0.52% 96.84%     2.69MB  0.52%  compress/flate.(*fastGen).reset
+       1MB  0.19% 97.03%    68.13MB 13.25%  zeros3.(*rgGraph).layoutDelta
+    0.52MB   0.1% 97.14%    22.39MB  4.35%  zeros3.(*rgGraph).warmVerify
+    0.50MB 0.097% 97.23%   269.19MB 52.33%  zeros3.(*rgGraph).warmPass.func1
+    0.50MB 0.097% 97.33%   109.83MB 21.35%  zeros3.(*rgGraph).memOptsPar
+
+# C1+C2 (c12b) GOMEMLIMIT=384MiB peak (hp4/h.006):
+      flat  flat%   sum%        cum   cum%
+  136.20MB 29.36% 29.36%   214.57MB 46.25%  zeros3.(*dwDcoreIndex).MatchLocal
+  117.33MB 25.29% 54.64%   122.78MB 26.46%  zeros3.(*Store).manifestBytes
+   78.37MB 16.89% 71.54%    78.37MB 16.89%  zeros3.(*dwDcoreIndex).MatchLocal.func1 (inline)
+      64MB 13.79% 85.33%       64MB 13.79%  zeros3.dwDcoreBuildIndexInto
+   19.76MB  4.26% 89.59%    19.76MB  4.26%  zeros3.rgCompact (inline)
+   17.84MB  3.84% 93.44%    17.84MB  3.84%  slices.Grow[go.shape.[]zeros3.rsFeat,go.shape.struct { zeros3.h uint64; zeros3.pos uint32; zeros3.lvl uint8 }] (inline)
+   10.42MB  2.25% 95.68%    10.42MB  2.25%  zeros3.newRSIndex
+    5.45MB  1.17% 96.86%     5.45MB  1.17%  zeros3.getRunBuf
+    2.53MB  0.55% 97.40%     2.53MB  0.55%  zeros3.(*rgGraph).rsShare
+    2.50MB  0.54% 97.94%     2.50MB  0.54%  zeros3.(*rsIndex).rank
+    0.53MB  0.11% 98.06%   123.31MB 26.58%  zeros3.(*authWinCache).load
+    0.52MB  0.11% 98.17%    38.68MB  8.34%  zeros3.(*rgGraph).generate
+    0.50MB  0.11% 98.28%   421.71MB 90.89%  zeros3.(*rgGraph).warmPass.func1
+         0     0% 98.28%    17.84MB  3.84%  slices.Concat[go.shape.[]zeros3.rsFeat,go.shape.struct { zeros3.h uint64; zeros3.pos uint32; zeros3.lvl uint8 }] (inline)
+         0     0% 98.28%    40.70MB  8.77%  zeros3.(*Store).AuthorityOptimize
+         0     0% 98.28%   123.31MB 26.58%  zeros3.(*authMigrator).load

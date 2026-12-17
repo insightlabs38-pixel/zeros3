@@ -1,0 +1,94 @@
+diff --git a/zeros3.go b/zeros3.go
+index 6a1189d0b..3541cb541 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89011,7 +89011,7 @@ func (e *repIRstreamEnc) EndBlock(b *repDFBlock, tokens int) error {
+ 		m.NTokens = tokens
+ 		if b.Kind == repDFDynamic {
+ 			m.HLIT, m.HDIST, m.HCLEN, m.CLLens, m.CLSyms = e.cur.HLIT, e.cur.HDIST, e.cur.HCLEN, e.cur.CLLens, e.cur.CLSyms
+-			if !e.cfg.NoHeaderPred && !e.cfg.ExplicitDynamic && !e.over {
++			if !e.cfg.NoHeaderPred && !e.cfg.ExplicitDynamic && !e.over && (df107PredMax == 0 || e.blkPlain <= df107PredMax) {
+ 				blk := e.cur
+ 				blk.Tokens, blk.PlainLen = e.toks, e.blkPlain
+ 				if repIRblockPredicted(&blk) {
+@@ -91554,7 +91554,12 @@ type repZSmatchModel struct {
+ // Port source: zeros3-z3/zstdz3/model.go
+ // newMatchModel returns nil when the window is too large for the model; such frames
+ // keep the explicit coding.
+-func repZSnewMatchModel(window int64) *repZSmatchModel {
++func repZSnewMatchModel(window int64) *repZSmatchModel { return repZSnewMatchModelSpan(window, window) }
++
++// repZSnewMatchModelSpan is newMatchModel for a replay that indexes only positions within span bytes of each other
++// (DF107: a restart): the position ring covers min(window, span) plus two blocks, so no two indexed positions share
++// a slot and every chain is the one a frame-window ring holds. The hash width still follows the window.
++func repZSnewMatchModelSpan(window, span int64) *repZSmatchModel {
+ 	if window <= 0 || window > repZSmodelMaxWindow {
+ 		return nil
+ 	}
+@@ -91563,7 +91568,7 @@ func repZSnewMatchModel(window int64) *repZSmatchModel {
+ 		hb++
+ 	}
+ 	size := uint32(1)
+-	for int64(size) < window+2*repZSmaxBlock {
++	for int64(size) < min(window, max(span, 0))+2*repZSmaxBlock {
+ 		size <<= 1
+ 	}
+ 	return &repZSmatchModel{window: window, hbits: hb, head: make([]uint32, 1<<hb), prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
+@@ -91671,6 +91676,11 @@ func (m *repZSmatchModel) encodeOne(out []byte, v *repZSblockView, pos int64, t
+ 	}
+ 	src := q - int64(t.of-3)
+ 	rank, found := 0, false
++	if df107ZSReach > 0 && q-src > df107ZSReach {
++		out = append(out, repZStagRaw)
++		out = binary.AppendUvarint(out, uint64(t.of))
++		return binary.AppendUvarint(out, uint64(t.ml-3))
++	}
+ 	m.walk(v, q, func(s int64) bool {
+ 		if s == src {
+ 			found = true
+@@ -94804,6 +94814,10 @@ func (c *zsLayoutCheck) Write(p []byte) (int, error) {
+ // zsIgnoreReach makes restarts load the full model window (tests measure against it).
+ var zsIgnoreReach bool
+ 
++var df107ZSReach = func() int64 { v, _ := strconv.Atoi(os.Getenv("DF107_ZS_REACH_KIB")); return int64(v) << 10 }()
++
++var df107PredMax = func() int { v, _ := strconv.Atoi(os.Getenv("DF107_PREDMAX_KIB")); return v << 10 }()
++
+ // zsSeek is the parsed restart structure of a zstd representation with a seek index.
+ type zsSeek struct {
+ 	nTable int
+@@ -94976,20 +94990,31 @@ func (z *zsSeek) enter(c *repCall, pw *repPlainWin, sg zsSeg, at, last int) (*re
+ 			return nil, err
+ 		}
+ 	}
++	model := false
+ 	for j := sg.block; j < len(f.Blocks); j++ {
+ 		if f.Blocks[j].Model {
+-			rf.model = repZSnewMatchModel(fh.window)
++			model = true
+ 			break
+ 		}
+ 	}
+ 	rf.hist.total = sg.plain - fplain
+-	if rf.model != nil && sg.plain > fplain {
+-		wb, err := pw.at(z.windowStart(f, fh, sg, at, last, fplain), sg.plain)
++	if !model {
++		return rf, nil
++	}
++	from := sg.plain
++	if sg.plain > fplain {
++		from = z.windowStart(f, fh, sg, at, last, fplain)
++		wb, err := pw.at(from, sg.plain)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+ 		rf.hist.buf = append([]byte(nil), wb...)
+ 	}
++	// DF107: the replay indexes only positions in [from, the end of the requested segments), so the model's
++	// position ring need only span those (same hash width: identical chains); a frame-window ring cost a 64 MiB
++	// zeroed allocation per restart of an 8 MiB-window frame
++	lastSeg := z.segs[min(last, len(z.segs))-1]
++	rf.model = repZSnewMatchModelSpan(fh.window, lastSeg.plain+repZSsegPlain(z.s, lastSeg)-from)
+ 	return rf, nil
+ }
+ 

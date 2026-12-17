@@ -1,0 +1,20 @@
+DF108BUILD fam=d-sdist pol=norep stages=ogk arm=a.norep bin=1b9ced85aad2 start=2026-12-15T15:15:12Z
+DF108STAGE	put	cpu=0.144	wall=0.061	rchar=24700742	wchar=24715970	write_bytes=24809472	keys=1	versions=4	logical=25722880
+DF108BYTES	put	allocated=24809472	apparent=24717617
+DF108STAGE	optimize	cpu=2.995	wall=1.834	rchar=195657796	wchar=848249	write_bytes=1093632	applied=3	failed=0	written=150511	policy=norep	heap_mib=70
+DF108OPT	{"Canon":null,"Planned":{"name":"global","read_weight":20,"bytes":1602331,"component_bytes":1598604,"meta_bytes":3727,"logical_component_bytes":6469644,"components":81,"cold_4k_us":1821.99113125,"cold_64k_us":2210.6942375,"sparse_us":2016.3426843750003,"whole_us":66299.224,"records_4k":2.625,"decoded_4k":194246.78125,"max_depth":1,"mean_depth":0.75,"max_fanout":3,"deltas":3,"local_deltas":3,"reps":0,"pins":1,"cdc":0,"required_nodes":4,"write_bytes":154315,"objective":2044266.8107500002,"survivor_bytes":1445600,"survivors":1,"survivor_pinned":0}}
+DF108CHANGE	a5c9f473cf2c	setuptools.tar	cdc->delta-local32	d1	done
+DF108CHANGE	2a38402ae689	setuptools.tar	cdc->delta-local32	d1	done
+DF108CHANGE	2cec5120ca87	setuptools.tar	cdc->delta-local32	d1	done
+DF108STATE	cdc=5487188/5487188	planned=1602331/1598604	reps=0	deltas=3	components=81	meta=3727	options=31
+DF108FORMS	map[delta-local32:3]
+DF108BYTES	o	allocated=25858048	apparent=25564696
+DF108STAGE	maint	cpu=0.103	wall=0.102	rchar=9516093	wchar=1443832	write_bytes=1445888
+DF108BYTES	g	allocated=2596864	apparent=2308243
+DF108STAGE	compact	cpu=0.003	wall=0.003	rchar=75060	wchar=480	write_bytes=4096
+DF108BYTES	k	allocated=2596864	apparent=2308723
+DF108STAGE	verify	cpu=0.118	wall=0.034	rchar=7326657	wchar=24	write_bytes=0
+DF108CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=262084
+--- PASS: TestDF108Lab (2.16s)
+PASS
+DF108END 2026-12-15T15:15:15Z

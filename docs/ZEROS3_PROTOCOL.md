@@ -314,6 +314,22 @@ Servers that honour it advertise `"commit_if_unchanged": true` in `/info`.
 Older servers ignore the field and publish as usual. Without the field a commit
 publishes a new version, as before.
 
+### Snapshot witness (`witness_snapshot`, `witness_session`)
+
+An optional `"witness_snapshot": "<snapshot id>"` makes the commit first read
+that snapshot on this server: through the snapshot session named by the
+optional `"witness_session"` while it still matches the snapshot file (as a
+snapshot describe naming the session does), otherwise by a full validated read.
+The read happens after request validation and before any chunk is read, any
+precondition is checked or anything is written. If it fails, the server writes
+nothing and answers 409 with code `SnapshotWitnessFailed`. A same-store
+namespace restore uses it to prove that the snapshot still existed after the
+previous entry finished, without a separate request.
+
+Servers that honour it advertise `"commit_snapshot_witness": true` in `/info`.
+Clients send the fields only to such servers, since an older server would
+ignore them.
+
 ## Basic client flow
 
 For a local file:
@@ -336,7 +352,25 @@ The built-in `zeros3 sync` can fall back to ordinary PutObject when the target
 does not advertise compatible ZeroS3 discovery.
 
 That fallback transfers the whole object and does not use native chunk
-negotiation.
+negotiation. It follows an HTTP answer only: when discovery gets no answer at
+all (refused, reset or timed out after its retries), the sync fails instead,
+since the endpoint may well be ZeroS3 and an unconditional whole-object PUT
+would bypass the destination precondition.
+
+### Client retries
+
+The built-in client retries a request only when repeating it cannot change what
+the destination publishes: discovery and other reads, chunk negotiation, v1
+chunk PUTs, bulk fetch and upload frames (the digest is the operation's
+identity) and the v3 `describe` and `negotiate` batches. Such a request is sent
+at most three times, after a transport error, a reply cut short, or status 429,
+500, 502, 503 or 504, with full-jitter backoff of about 100 and 200 ms.
+
+Commits are never resent. When a v1 commit's reply is lost, the client reads
+the destination descriptor: if it shows exactly the committed chunk list, type
+and metadata and the commit's precondition (absent, or the expected ETag) no
+longer holds, the commit is reported applied; otherwise the outcome is
+reported unknown. A commit without a precondition is always reported unknown.
 
 A third-party client may adopt the same pattern:
 

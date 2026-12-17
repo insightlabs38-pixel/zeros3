@@ -1,0 +1,45 @@
+# Cost map, incumbent 1c40934a engine (zeros3.go = DF59 final), BenchmarkDF60Compute (CDC + digests, discard sink, 64 KiB reads), 1 run, 1s
+BenchmarkDF60Compute/2MiB/md5=true/c1/serial-4        5093161 ns/op   411.76 MB/s    5114137 cpu-ns       5130 B/op 61 allocs
+BenchmarkDF60Compute/2MiB/md5=true/c1/pipe-4          2861581 ns/op   732.86 MB/s    6093357 cpu-ns      10900 B/op 112 allocs
+BenchmarkDF60Compute/2MiB/md5=true/c2/serial-4        2551179 ns/op   822.03 MB/s    5106149 cpu-ns       7355 B/op 61 allocs
+BenchmarkDF60Compute/2MiB/md5=true/c2/pipe-4          1521033 ns/op  1378.77 MB/s    5666232 cpu-ns       8917 B/op 112 allocs
+BenchmarkDF60Compute/2MiB/md5=true/c4/serial-4        1260778 ns/op  1663.38 MB/s    5017828 cpu-ns       5129 B/op 61 allocs
+BenchmarkDF60Compute/2MiB/md5=true/c4/pipe-4          1326959 ns/op  1580.42 MB/s    5298005 cpu-ns       8866 B/op 112 allocs
+BenchmarkDF60Compute/2MiB/md5=false/c1/serial-4       2667503 ns/op   786.19 MB/s    2674518 cpu-ns       5129 B/op 61 allocs
+BenchmarkDF60Compute/2MiB/md5=false/c1/pipe-4         1857871 ns/op  1128.79 MB/s    3751219 cpu-ns       8515 B/op 105 allocs
+BenchmarkDF60Compute/2MiB/md5=false/c2/serial-4       1373589 ns/op  1526.77 MB/s    2750918 cpu-ns       5129 B/op 61 allocs
+BenchmarkDF60Compute/2MiB/md5=false/c2/pipe-4          926026 ns/op  2264.68 MB/s    3339521 cpu-ns       9719 B/op 105 allocs
+BenchmarkDF60Compute/2MiB/md5=false/c4/serial-4        678067 ns/op  3092.84 MB/s    2705279 cpu-ns       5129 B/op 61 allocs
+BenchmarkDF60Compute/2MiB/md5=false/c4/pipe-4          727968 ns/op  2880.83 MB/s    2900956 cpu-ns       8513 B/op 105 allocs
+BenchmarkDF60Compute/8MiB/md5=true/c1/serial-4       20383198 ns/op   411.55 MB/s   20560722 cpu-ns      34944 B/op 285 allocs
+BenchmarkDF60Compute/8MiB/md5=true/c1/pipe-4         10294507 ns/op   814.86 MB/s   23742870 cpu-ns      31253 B/op 393 allocs
+BenchmarkDF60Compute/8MiB/md5=true/c2/serial-4       10562832 ns/op   794.16 MB/s   21119351 cpu-ns      29829 B/op 285 allocs
+BenchmarkDF60Compute/8MiB/md5=true/c2/pipe-4          5589769 ns/op  1500.71 MB/s   21823276 cpu-ns      35006 B/op 393 allocs
+BenchmarkDF60Compute/8MiB/md5=true/c4/serial-4        5054585 ns/op  1659.60 MB/s   20102224 cpu-ns      25228 B/op 285 allocs
+BenchmarkDF60Compute/8MiB/md5=true/c4/pipe-4          5319678 ns/op  1576.90 MB/s   21171088 cpu-ns      31249 B/op 393 allocs
+BenchmarkDF60Compute/8MiB/md5=false/c1/serial-4      11429947 ns/op   733.91 MB/s   11543800 cpu-ns      25230 B/op 285 allocs
+BenchmarkDF60Compute/8MiB/md5=false/c1/pipe-4         6113851 ns/op  1372.07 MB/s   14550431 cpu-ns      30781 B/op 377 allocs
+BenchmarkDF60Compute/8MiB/md5=false/c2/serial-4       5458362 ns/op  1536.84 MB/s   10804786 cpu-ns      27567 B/op 285 allocs
+BenchmarkDF60Compute/8MiB/md5=false/c2/pipe-4         3220366 ns/op  2604.86 MB/s   12235344 cpu-ns      32811 B/op 377 allocs
+BenchmarkDF60Compute/8MiB/md5=false/c4/serial-4       2675770 ns/op  3135.03 MB/s   10619089 cpu-ns      25227 B/op 285 allocs
+BenchmarkDF60Compute/8MiB/md5=false/c4/pipe-4         2898693 ns/op  2893.93 MB/s   11574247 cpu-ns      30748 B/op 377 allocs
+BenchmarkDF60Compute/32MiB/md5=true/c1/serial-4      84327516 ns/op   397.91 MB/s   84470615 cpu-ns     140483 B/op 1073 allocs
+BenchmarkDF60Compute/32MiB/md5=true/c1/pipe-4        41344557 ns/op   811.58 MB/s  100389556 cpu-ns     144256 B/op 1319 allocs
+BenchmarkDF60Compute/32MiB/md5=true/c2/serial-4      41005657 ns/op   818.29 MB/s   81750357 cpu-ns     118854 B/op 1073 allocs
+BenchmarkDF60Compute/32MiB/md5=true/c2/pipe-4        22462558 ns/op  1493.79 MB/s   88465673 cpu-ns     130231 B/op 1319 allocs
+BenchmarkDF60Compute/32MiB/md5=true/c4/serial-4      21676436 ns/op  1547.97 MB/s   83135280 cpu-ns     100122 B/op 1073 allocs
+BenchmarkDF60Compute/32MiB/md5=true/c4/pipe-4        20941228 ns/op  1602.31 MB/s   83536125 cpu-ns     115114 B/op 1319 allocs
+BenchmarkDF60Compute/32MiB/md5=false/c1/serial-4     44283482 ns/op   757.72 MB/s   44628231 cpu-ns     100127 B/op 1073 allocs
+BenchmarkDF60Compute/32MiB/md5=false/c1/pipe-4       23392401 ns/op  1434.42 MB/s   59620269 cpu-ns     129189 B/op 1269 allocs
+BenchmarkDF60Compute/32MiB/md5=false/c2/serial-4     22869424 ns/op  1467.22 MB/s   44946137 cpu-ns     120679 B/op 1073 allocs
+BenchmarkDF60Compute/32MiB/md5=false/c2/pipe-4       16150709 ns/op  2077.58 MB/s   61173822 cpu-ns     114063 B/op 1269 allocs
+BenchmarkDF60Compute/32MiB/md5=false/c4/serial-4     11221884 ns/op  2990.09 MB/s   44693707 cpu-ns     100113 B/op 1073 allocs
+BenchmarkDF60Compute/32MiB/md5=false/c4/pipe-4       11973711 ns/op  2802.34 MB/s   47303327 cpu-ns     114059 B/op 1269 allocs
+BenchmarkDF60Compute/128MiB/md5=true/c1/serial-4    332023188 ns/op   404.24 MB/s  332246500 cpu-ns     542504 B/op 3977 allocs
+BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4      163612798 ns/op   820.34 MB/s  396899429 cpu-ns     445859 B/op 4758 allocs
+BenchmarkDF60Compute/128MiB/md5=false/c1/serial-4   179796045 ns/op   746.50 MB/s  180580833 cpu-ns     498760 B/op 3976 allocs
+BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4      96482452 ns/op  1391.11 MB/s  247300583 cpu-ns     395768 B/op 4573 allocs
+
+# pprof 128MiB md5 c1, 20x: serial vs pipe flat seconds (same work)
+md5.block 3.03 -> 3.48; sha256 blockSHANI 2.99 -> 3.51; cdcScan 0.69 -> 1.05; memmove 0.30 -> 0.67; scheduler (futex/findRunnable/park) ~0.13 s (1.4%)
+# serial 32MiB md5 c1 with 0/1/2/3 busy-spinning cores: 83.9/82.3/84.2/83.0 ms CPU (no clock/co-runner effect)

@@ -1,0 +1,50 @@
+# server B (destination) CPU profile, 12 s over five identical gosrc namespace reruns, unshaped (zeros3 candidate 8d5adc2d + net/http/pprof shim)
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      4.14s 63.79%  main.parallelFor.func1
+     0.01s  0.15%  0.15%      4.11s 63.33%  main.(*Server).handleNativeBatch.func1
+     0.02s  0.31%  0.46%      4.10s 63.17%  main.(*Server).commitSyncRequest
+     0.01s  0.15%  0.62%         2s 30.82%  main.(*Server).publishSyncManifest
+     0.02s  0.31%  0.92%      1.92s 29.58%  main.(*Store).publish
+     0.02s  0.31%  1.23%      1.88s 28.97%  main.(*Store).publishNew
+         0     0%  1.23%      1.78s 27.43%  main.(*Store).submitRootCommit (inline)
+         0     0%  1.23%      1.78s 27.43%  main.(*Store).submitRootCommits
+         0     0%  1.23%      1.44s 22.19%  main.(*Store).runRootCommits
+     1.30s 20.03% 21.26%      1.30s 20.03%  internal/runtime/syscall/linux.Syscall6
+         0     0% 21.26%      1.30s 20.03%  syscall.RawSyscall6
+     0.01s  0.15% 21.42%      1.22s 18.80%  main.(*Journal).appendFramesWith
+         0     0% 21.42%      1.21s 18.64%  main.(*Journal).publishUnit
+     0.01s  0.15% 21.57%      1.18s 18.18%  runtime.systemstack
+     0.01s  0.15% 21.73%      1.09s 16.80%  main.(*Store).commitTxn
+         0     0% 21.73%      1.09s 16.80%  main.(*Store).runRootCommits.func2
+         0     0% 21.73%      1.07s 16.49%  main.(*segMgr).commit
+         0     0% 21.73%      1.07s 16.49%  main.(*segMgr).lead
+     0.01s  0.15% 21.88%      1.06s 16.33%  main.(*segMgr).runBatch
+         0     0% 21.88%      1.01s 15.56%  main.(*Store).casReadH
+         0     0% 21.88%      0.99s 15.25%  net/http.(*conn).serve
+         0     0% 21.88%      0.98s 15.10%  main.(*Server).ServeHTTP
+         0     0% 21.88%      0.98s 15.10%  main.(*Server).handleNativeBatch
+         0     0% 21.88%      0.98s 15.10%  net/http.serverHandler.ServeHTTP
+         0     0% 21.88%      0.92s 14.18%  main.(*Store).casReadOrVirtual (inline)
+         0     0% 21.88%      0.92s 14.18%  main.(*Store).casReadOrVirtualH
+     0.01s  0.15% 22.03%      0.92s 14.18%  syscall.Syscall
+     0.01s  0.15% 22.19%      0.90s 13.87%  main.(*Store).casReadH.func1
+         0     0% 22.19%      0.74s 11.40%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 22.19%      0.74s 11.40%  runtime.gcBgMarkWorker
+
+# client CPU profile, one identical rerun
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      110ms 34.38%  main.main
+         0     0%     0%      110ms 34.38%  main.planNativeReplWindow
+         0     0%     0%      110ms 34.38%  main.replicateNamespace
+         0     0%     0%      110ms 34.38%  main.replicateNativeNamespace.func1
+         0     0%     0%      110ms 34.38%  main.runReplicate
+         0     0%     0%      110ms 34.38%  main.zeros3Main
+         0     0%     0%      110ms 34.38%  runtime.main
+         0     0%     0%       90ms 28.12%  encoding/json.Unmarshal (inline)
+         0     0%     0%       90ms 28.12%  encoding/json/v2.Unmarshal
+         0     0%     0%       90ms 28.12%  encoding/json/v2.unmarshalDecode
+         0     0%     0%       80ms 25.00%  main.listSourceObjects
+         0     0%     0%       80ms 25.00%  main.namespaceReplicationObjects
+         0     0%     0%       70ms 21.88%  encoding/xml.(*Decoder).Decode (inline)
+         0     0%     0%       70ms 21.88%  encoding/xml.(*Decoder).DecodeElement
+      10ms  3.12%  3.12%       70ms 21.88%  encoding/xml.(*Decoder).unmarshal

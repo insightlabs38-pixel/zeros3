@@ -1,0 +1,38 @@
+File: lab51.test
+Build ID: 3e065fc07dca0443f351c631e8291372812ce244
+Type: cpu
+Time: 2026-12-08 03:22:21 UTC
+Duration: 833.11ms, Total samples = 1740ms (208.86%)
+Showing nodes accounting for 840ms, 48.28% of 1740ms total
+Showing top 30 nodes out of 163
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     1230ms 70.69%  zeros3.(*lzrcEncoder).encodeBlock
+         0     0%     0%     1170ms 67.24%  zeros3.parallelForState[go.shape.*uint8].func1
+     390ms 22.41% 22.41%     1130ms 64.94%  zeros3.(*lzrcEncoder).parse
+         0     0% 22.41%     1100ms 63.22%  zeros3.(*Store).stageRecordsParallel.func2.3
+         0     0% 22.41%     1070ms 61.49%  zeros3.(*packCompressor).encode
+         0     0% 22.41%      970ms 55.75%  zeros3.(*packCompressor).encodeNative
+     410ms 23.56% 45.98%      500ms 28.74%  zeros3.(*lzrcEncoder).find
+         0     0% 45.98%      380ms 21.84%  testing.tRunner
+         0     0% 45.98%      380ms 21.84%  zeros3.TestDF51ColdLab
+         0     0% 45.98%      380ms 21.84%  zeros3.tierRebalance
+         0     0% 45.98%      370ms 21.26%  zeros3.(*Store).rebalance
+         0     0% 45.98%      370ms 21.26%  zeros3.(*Store).rebalance.func6
+         0     0% 45.98%      370ms 21.26%  zeros3.(*Store).replacePacksTo
+         0     0% 45.98%      370ms 21.26%  zeros3.(*Store).replacePacksToLive
+         0     0% 45.98%      360ms 20.69%  zeros3.(*Store).carryLivePacks
+         0     0% 45.98%      360ms 20.69%  zeros3.(*Store).carryLivePacksOnce
+         0     0% 45.98%      260ms 14.94%  zeros3.(*Store).stagePackWithin
+         0     0% 45.98%      260ms 14.94%  zeros3.selectNativeDict (inline)
+         0     0% 45.98%      260ms 14.94%  zeros3.selectNativeDictKeep
+         0     0% 45.98%      260ms 14.94%  zeros3.stageNativeDict
+         0     0% 45.98%      180ms 10.34%  sync.(*WaitGroup).Go.func1
+         0     0% 45.98%      180ms 10.34%  zeros3.selectNativeDictKeep.func1
+         0     0% 45.98%      170ms  9.77%  zeros3.decodePackPayloadD
+         0     0% 45.98%      160ms  9.20%  zeros3.selectNativeDictKeep.func3.func1
+      40ms  2.30% 48.28%      140ms  8.05%  zeros3.lzrcDecode
+         0     0% 48.28%      130ms  7.47%  zeros3.newNativeDict
+         0     0% 48.28%      120ms  6.90%  zeros3.(*packBlocks).decodeBlock
+         0     0% 48.28%      120ms  6.90%  zeros3.(*packCompressor).encodeIndependentBelow
+         0     0% 48.28%      120ms  6.90%  zeros3.(*packState).readPackedRecord
+         0     0% 48.28%      120ms  6.90%  zeros3.(*packState).readPackedT (inline)

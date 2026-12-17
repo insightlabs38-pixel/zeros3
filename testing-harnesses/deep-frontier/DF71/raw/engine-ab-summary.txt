@@ -1,0 +1,6 @@
+# BenchmarkDF57Engine, 4 rounds interleaved base/cand/base2 (A/A copy of base), -benchtime 1s -cpu 4; medians
+get/4KiB     | base       6908ns     3050B    20al | base2       6686ns     3050B    20al | cand       6688ns     3050B    20al | cand/base 0.968 A/A 0.968
+head         | base       7153ns     3349B    21al | base2       6746ns     3349B    21al | cand       6497ns     3349B    21al | cand/base 0.908 A/A 0.943
+list/1000    | base    2934038ns  1065109B  4047al | base2    2914786ns  1065094B  4047al | cand    2090052ns   857059B  4047al | cand/base 0.712 A/A 0.993
+open/2000    | base    6927952ns  2644796B  6407al | base2    6992673ns  2656523B  6404al | cand    6431462ns  2609109B  6402al | cand/base 0.928 A/A 1.009
+put/4KiB     | base     382200ns    14901B   140al | base2     383134ns    14859B   140al | cand     348378ns    14490B   140al | cand/base 0.912 A/A 1.002

@@ -121,5 +121,11 @@ func f8RemoteKeys(t *testing.T, dir string) int {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return len(objs)
+	n := 0
+	for _, o := range objs {
+		if remoteObjectKeyOK(o.Key) { // payload only; a managed repository also holds meta/ (DF38)
+			n++
+		}
+	}
+	return n
 }

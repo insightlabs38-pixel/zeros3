@@ -1,0 +1,8 @@
+# DF82 ideas (future research beyond the completed scope)
+
+| ID | Idea | Rationale (measured) | Constraint / first experiment |
+|---|---|---|---|
+| D82-I1 | Change-proportional dead-file discovery | With the authority graph, the largest remaining cost of a quiet scheduled pass is `maintDeadFiles` walking `chunks/` and `manifests/` (57% of a 20k quiet pass; the mark is 17%). Dead loose files arise from graph zero crossings, from writes that never became roots, and from earlier deferrals. | A reclamation-protocol change (not live-set construction): candidates from zero crossings plus a writer-side log, with a full walk on the DF48 rotation for stray files; measure reclaim latency of stray files and the quiet pass. |
+| D82-I2 | Pack loose authority pieces | `authWritePieces` leaves record pieces as loose files, so every pass stats each live piece (the DF48 loose-check contract): ~45% of the mark at 20k records. | Let a scheduled pass consolidate loose pieces into packs (a pack lookup then replaces the stat); price the rewrite against the per-pass stats with DF83's admission economics. |
+| D82-I3 | Placement observer from the graph | A tier plan (`-maintenance-placement`) still forces the full scan, because the observer wants every root's ordered chunk list. | Tier targets that depend only on per-object closures could be kept per manifest and recomputed for changed roots; first measure how often policies change versus roots. |
+| D82-I4 | Pointer-free record nodes | Record nodes are a map of pointers (~240 B per record with one piece and one base: 44 MiB graph at 100k objects + 100k records). | Index records in an `rcTable` with edge vectors in one arena (as `digestTable` does for chunks); measure heap and GC mark time at 1M records. |

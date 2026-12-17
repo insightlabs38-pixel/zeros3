@@ -953,6 +953,7 @@ func p4BuildBase(t *testing.T) string {
 // components share the segment, larger ones in packs) is read, verified deeply and
 // collected by the pre-P4 binary, and keeps working when the new binary resumes it.
 func TestP4_PreP4BinaryUnderstandsDeferredStore(t *testing.T) {
+	df40LegacyForms(t, "an older build opens or reads this store; the DF40 forms fail closed in it")
 	if testing.Short() {
 		t.Skip("builds two binaries")
 	}

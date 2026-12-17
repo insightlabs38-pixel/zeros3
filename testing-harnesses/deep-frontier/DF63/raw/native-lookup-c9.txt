@@ -1,0 +1,91 @@
+# TestDF63Native lookups + publication (16 x 4096-record packs onto the opened snapshot), alternating inc / c9 / inc2 (A/A). c9 = c6 + interleaved run spans in bestMany, branch-free bucket scan, batched publish clash probes.
+r16m inc DF63OPEN cpu_us=123558 wall_us=135169
+r16m inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=481 best_cpu_ns=484 rows_per=0.000 many_ns=396 many_cpu_ns=397 par4_ns=110
+r16m inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=60125 best_ns=1244 best_cpu_ns=1197 rows_per=0.300 many_ns=603 many_cpu_ns=607 par4_ns=213
+r16m inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=200000 best_ns=1444 best_cpu_ns=1483 rows_per=0.996 many_ns=1519 many_cpu_ns=1544 par4_ns=549
+r16m inc DF63PUBLISH records=16000000 pub_ns_per_rec=1019 pub_cpu_ns_per_rec=1023
+r16m c9 DF63OPEN cpu_us=147444 wall_us=139818
+r16m c9 DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=515 best_cpu_ns=517 rows_per=0.000 many_ns=235 many_cpu_ns=237 par4_ns=189
+r16m c9 DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=60171 best_ns=693 best_cpu_ns=680 rows_per=0.301 many_ns=437 many_cpu_ns=438 par4_ns=186
+r16m c9 DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=200000 best_ns=932 best_cpu_ns=936 rows_per=1.000 many_ns=720 many_cpu_ns=737 par4_ns=260
+r16m c9 DF63PUBLISH records=16000000 pub_ns_per_rec=635 pub_cpu_ns_per_rec=709
+r16m inc2 DF63OPEN cpu_us=129549 wall_us=125564
+r16m inc2 DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=587 best_cpu_ns=591 rows_per=0.000 many_ns=373 many_cpu_ns=375 par4_ns=118
+r16m inc2 DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=59787 best_ns=838 best_cpu_ns=846 rows_per=0.299 many_ns=539 many_cpu_ns=541 par4_ns=199
+r16m inc2 DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=200000 best_ns=1797 best_cpu_ns=1799 rows_per=0.996 many_ns=1533 many_cpu_ns=1561 par4_ns=599
+r16m inc2 DF63PUBLISH records=16000000 pub_ns_per_rec=1018 pub_cpu_ns_per_rec=1024
+r16m inc DF63OPEN cpu_us=125836 wall_us=119930
+r16m inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=448 best_cpu_ns=445 rows_per=0.000 many_ns=366 many_cpu_ns=364 par4_ns=121
+r16m inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=60259 best_ns=728 best_cpu_ns=728 rows_per=0.301 many_ns=528 many_cpu_ns=529 par4_ns=217
+r16m inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=200000 best_ns=1448 best_cpu_ns=1480 rows_per=0.996 many_ns=1426 many_cpu_ns=1462 par4_ns=608
+r16m inc DF63PUBLISH records=16000000 pub_ns_per_rec=838 pub_cpu_ns_per_rec=844
+r16m c9 DF63OPEN cpu_us=136923 wall_us=133048
+r16m c9 DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=529 best_cpu_ns=530 rows_per=0.000 many_ns=316 many_cpu_ns=287 par4_ns=126
+r16m c9 DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=59997 best_ns=602 best_cpu_ns=606 rows_per=0.300 many_ns=411 many_cpu_ns=407 par4_ns=164
+r16m c9 DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=200000 best_ns=915 best_cpu_ns=916 rows_per=1.000 many_ns=776 many_cpu_ns=793 par4_ns=285
+r16m c9 DF63PUBLISH records=16000000 pub_ns_per_rec=678 pub_cpu_ns_per_rec=753
+r16m inc2 DF63OPEN cpu_us=127235 wall_us=125208
+r16m inc2 DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=445 best_cpu_ns=438 rows_per=0.000 many_ns=351 many_cpu_ns=353 par4_ns=130
+r16m inc2 DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=59997 best_ns=768 best_cpu_ns=776 rows_per=0.300 many_ns=693 many_cpu_ns=672 par4_ns=216
+r16m inc2 DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=200000 best_ns=1396 best_cpu_ns=1435 rows_per=0.996 many_ns=1323 many_cpu_ns=1350 par4_ns=618
+r16m inc2 DF63PUBLISH records=16000000 pub_ns_per_rec=994 pub_cpu_ns_per_rec=950
+r16m inc DF63OPEN cpu_us=130491 wall_us=126255
+r16m inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=493 best_cpu_ns=492 rows_per=0.000 many_ns=377 many_cpu_ns=380 par4_ns=114
+r16m inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=59973 best_ns=878 best_cpu_ns=877 rows_per=0.299 many_ns=568 many_cpu_ns=572 par4_ns=181
+r16m inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=200000 best_ns=1524 best_cpu_ns=1548 rows_per=0.996 many_ns=1491 many_cpu_ns=1493 par4_ns=591
+r16m inc DF63PUBLISH records=16000000 pub_ns_per_rec=857 pub_cpu_ns_per_rec=863
+r16m c9 DF63OPEN cpu_us=132619 wall_us=129520
+r16m c9 DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=424 best_cpu_ns=427 rows_per=0.000 many_ns=219 many_cpu_ns=221 par4_ns=116
+r16m c9 DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=59962 best_ns=596 best_cpu_ns=602 rows_per=0.300 many_ns=560 many_cpu_ns=563 par4_ns=212
+r16m c9 DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=200000 best_ns=1052 best_cpu_ns=1049 rows_per=1.000 many_ns=701 many_cpu_ns=724 par4_ns=238
+r16m c9 DF63PUBLISH records=16000000 pub_ns_per_rec=648 pub_cpu_ns_per_rec=707
+r16m inc2 DF63OPEN cpu_us=127453 wall_us=123044
+r16m inc2 DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=478 best_cpu_ns=481 rows_per=0.000 many_ns=384 many_cpu_ns=384 par4_ns=107
+r16m inc2 DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=60040 best_ns=884 best_cpu_ns=892 rows_per=0.300 many_ns=597 many_cpu_ns=597 par4_ns=197
+r16m inc2 DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=200000 best_ns=1531 best_cpu_ns=1569 rows_per=0.996 many_ns=1415 many_cpu_ns=1440 par4_ns=549
+r16m inc2 DF63PUBLISH records=16000000 pub_ns_per_rec=815 pub_cpu_ns_per_rec=834
+r2m inc DF63OPEN cpu_us=333269 wall_us=180754
+r2m inc DF63LOOKUP records=2000000 levels=2 runs=1 hit=0 found=0 best_ns=118 best_cpu_ns=118 rows_per=0.000 many_ns=121 many_cpu_ns=121 par4_ns=35
+r2m inc DF63LOOKUP records=2000000 levels=2 runs=1 hit=30 found=60156 best_ns=367 best_cpu_ns=367 rows_per=0.151 many_ns=249 many_cpu_ns=250 par4_ns=68
+r2m inc DF63LOOKUP records=2000000 levels=2 runs=1 hit=100 found=200000 best_ns=769 best_cpu_ns=769 rows_per=0.486 many_ns=696 many_cpu_ns=723 par4_ns=269
+r2m inc DF63PUBLISH records=2000000 pub_ns_per_rec=649 pub_cpu_ns_per_rec=655
+r2m c9 DF63OPEN cpu_us=183991 wall_us=111140
+r2m c9 DF63LOOKUP records=2000000 levels=2 runs=1 hit=0 found=0 best_ns=86 best_cpu_ns=86 rows_per=0.000 many_ns=75 many_cpu_ns=76 par4_ns=28
+r2m c9 DF63LOOKUP records=2000000 levels=2 runs=1 hit=30 found=60171 best_ns=270 best_cpu_ns=251 rows_per=0.154 many_ns=213 many_cpu_ns=210 par4_ns=66
+r2m c9 DF63LOOKUP records=2000000 levels=2 runs=1 hit=100 found=200000 best_ns=535 best_cpu_ns=529 rows_per=0.510 many_ns=411 many_cpu_ns=417 par4_ns=165
+r2m c9 DF63PUBLISH records=2000000 pub_ns_per_rec=641 pub_cpu_ns_per_rec=645
+r2m inc2 DF63OPEN cpu_us=341376 wall_us=190991
+r2m inc2 DF63LOOKUP records=2000000 levels=2 runs=1 hit=0 found=0 best_ns=109 best_cpu_ns=110 rows_per=0.000 many_ns=102 many_cpu_ns=102 par4_ns=49
+r2m inc2 DF63LOOKUP records=2000000 levels=2 runs=1 hit=30 found=60161 best_ns=478 best_cpu_ns=486 rows_per=0.153 many_ns=246 many_cpu_ns=251 par4_ns=63
+r2m inc2 DF63LOOKUP records=2000000 levels=2 runs=1 hit=100 found=200000 best_ns=748 best_cpu_ns=754 rows_per=0.485 many_ns=643 many_cpu_ns=666 par4_ns=312
+r2m inc2 DF63PUBLISH records=2000000 pub_ns_per_rec=951 pub_cpu_ns_per_rec=938
+r2m inc DF63OPEN cpu_us=359115 wall_us=201690
+r2m inc DF63LOOKUP records=2000000 levels=2 runs=1 hit=0 found=0 best_ns=101 best_cpu_ns=101 rows_per=0.000 many_ns=94 many_cpu_ns=95 par4_ns=45
+r2m inc DF63LOOKUP records=2000000 levels=2 runs=1 hit=30 found=59796 best_ns=430 best_cpu_ns=432 rows_per=0.152 many_ns=221 many_cpu_ns=222 par4_ns=102
+r2m inc DF63LOOKUP records=2000000 levels=2 runs=1 hit=100 found=200000 best_ns=974 best_cpu_ns=984 rows_per=0.487 many_ns=632 many_cpu_ns=656 par4_ns=327
+r2m inc DF63PUBLISH records=2000000 pub_ns_per_rec=574 pub_cpu_ns_per_rec=576
+r2m c9 DF63OPEN cpu_us=243719 wall_us=145240
+r2m c9 DF63LOOKUP records=2000000 levels=2 runs=1 hit=0 found=0 best_ns=123 best_cpu_ns=123 rows_per=0.000 many_ns=106 many_cpu_ns=106 par4_ns=42
+r2m c9 DF63LOOKUP records=2000000 levels=2 runs=1 hit=30 found=60081 best_ns=283 best_cpu_ns=285 rows_per=0.155 many_ns=194 many_cpu_ns=195 par4_ns=81
+r2m c9 DF63LOOKUP records=2000000 levels=2 runs=1 hit=100 found=200000 best_ns=516 best_cpu_ns=519 rows_per=0.511 many_ns=382 many_cpu_ns=397 par4_ns=157
+r2m c9 DF63PUBLISH records=2000000 pub_ns_per_rec=666 pub_cpu_ns_per_rec=656
+r2m inc2 DF63OPEN cpu_us=353879 wall_us=197036
+r2m inc2 DF63LOOKUP records=2000000 levels=2 runs=1 hit=0 found=0 best_ns=112 best_cpu_ns=112 rows_per=0.000 many_ns=107 many_cpu_ns=107 par4_ns=42
+r2m inc2 DF63LOOKUP records=2000000 levels=2 runs=1 hit=30 found=59799 best_ns=368 best_cpu_ns=363 rows_per=0.151 many_ns=222 many_cpu_ns=223 par4_ns=85
+r2m inc2 DF63LOOKUP records=2000000 levels=2 runs=1 hit=100 found=200000 best_ns=782 best_cpu_ns=796 rows_per=0.484 many_ns=673 many_cpu_ns=699 par4_ns=260
+r2m inc2 DF63PUBLISH records=2000000 pub_ns_per_rec=621 pub_cpu_ns_per_rec=625
+r2m inc DF63OPEN cpu_us=333429 wall_us=190207
+r2m inc DF63LOOKUP records=2000000 levels=2 runs=1 hit=0 found=0 best_ns=102 best_cpu_ns=102 rows_per=0.000 many_ns=95 many_cpu_ns=96 par4_ns=36
+r2m inc DF63LOOKUP records=2000000 levels=2 runs=1 hit=30 found=60042 best_ns=320 best_cpu_ns=324 rows_per=0.151 many_ns=207 many_cpu_ns=207 par4_ns=67
+r2m inc DF63LOOKUP records=2000000 levels=2 runs=1 hit=100 found=200000 best_ns=744 best_cpu_ns=753 rows_per=0.485 many_ns=676 many_cpu_ns=692 par4_ns=254
+r2m inc DF63PUBLISH records=2000000 pub_ns_per_rec=598 pub_cpu_ns_per_rec=602
+r2m c9 DF63OPEN cpu_us=180596 wall_us=109881
+r2m c9 DF63LOOKUP records=2000000 levels=2 runs=1 hit=0 found=0 best_ns=98 best_cpu_ns=99 rows_per=0.000 many_ns=81 many_cpu_ns=82 par4_ns=29
+r2m c9 DF63LOOKUP records=2000000 levels=2 runs=1 hit=30 found=60191 best_ns=242 best_cpu_ns=243 rows_per=0.155 many_ns=211 many_cpu_ns=211 par4_ns=65
+r2m c9 DF63LOOKUP records=2000000 levels=2 runs=1 hit=100 found=200000 best_ns=517 best_cpu_ns=520 rows_per=0.510 many_ns=365 many_cpu_ns=383 par4_ns=160
+r2m c9 DF63PUBLISH records=2000000 pub_ns_per_rec=618 pub_cpu_ns_per_rec=616
+r2m inc2 DF63OPEN cpu_us=346547 wall_us=187758
+r2m inc2 DF63LOOKUP records=2000000 levels=2 runs=1 hit=0 found=0 best_ns=138 best_cpu_ns=138 rows_per=0.000 many_ns=129 many_cpu_ns=131 par4_ns=46
+r2m inc2 DF63LOOKUP records=2000000 levels=2 runs=1 hit=30 found=59716 best_ns=431 best_cpu_ns=395 rows_per=0.151 many_ns=241 many_cpu_ns=242 par4_ns=64
+r2m inc2 DF63LOOKUP records=2000000 levels=2 runs=1 hit=100 found=200000 best_ns=798 best_cpu_ns=802 rows_per=0.485 many_ns=636 many_cpu_ns=661 par4_ns=252
+r2m inc2 DF63PUBLISH records=2000000 pub_ns_per_rec=680 pub_cpu_ns_per_rec=684

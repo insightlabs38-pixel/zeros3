@@ -1,0 +1,137 @@
+tree a76bc21b16dbb7ad00c7ab82dfb7bfb62cb29a6c (first frozen candidate; fd69d774 differs only by the maintDropBrokenRevived lock fix, docs and receipts)
+t1run normal -fresh, focused set (the 11, FB12, DF87, DF40Compat, DF45, B9*, B10*, DF91*, C2*, GF2*, DF82*):
+t1run normal (subset, non-strict): 64 selected of 2593, 64 fresh, 0 reused: 60 pass, 4 skip; 0 unexpected skips, 0 failing; build 0.1s wall 177.1s (test wall 603s, cpu 495s = 70% of 4 jobs, idle slots 0s, peak rss 1410 MiB, scratch 98 MiB) bin=a94027bac63b id=335fe16d run=20261213T224502Z-d740df2efde9
+pass	TestAuthorityCopyAndRestoreOfBodyOnlyContent	0.99
+pass	TestAuthorityGCFailsClosedOnMissingBase	1.46
+pass	TestAuthorityNestedRangeExecution	5.84
+pass	TestAuthorityObjectRepairPreservesRecordUntilExactReplacement	0.16
+pass	TestAuthorityPartialReadBinding	1.71
+pass	TestAuthorityRecoverPeerClosure	3.09
+pass	TestAuthorityRecoverPeerWithExactCDCFallback	2.83
+pass	TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds	36.85
+pass	TestB10GroupStaleViews	1.58
+pass	TestB10GroupedDamagedRecordRefusesGC	1.50
+pass	TestB10GroupedMissingBase	1.21
+pass	TestB10IncumbentNoWorse	35.18
+pass	TestB10SSTKindRanges	1.30
+pass	TestB10SpliceConcurrentReads	15.61
+pass	TestB10SpliceCrashMatrix	176.35
+pass	TestB10SpliceDamage	18.78
+pass	TestB10SpliceExact	16.81
+pass	TestB10SpliceOptimize	64.01
+pass	TestB10SpliceRefusals	1.22
+pass	TestB10SpliceSharedChild	6.43
+pass	TestB10SpliceTableFuzz	0.62
+pass	TestB10SpliceWindowCache	9.82
+pass	TestB8RecordShape	2.90
+pass	TestB9ActiveGroupReclaimed	0.16
+pass	TestB9ConcurrentGrouped	1.87
+pass	TestB9CrashMatrix	30.02
+pass	TestB9CrossProcess	0.37
+pass	TestB9ExeMalformed	19.88
+pass	TestB9ExeNormalizeExact	5.15
+pass	TestB9ExeRepresentation	49.59
+pass	TestB9ExeRestoreEdges	0.00
+pass	TestB9FrameScan	0.00
+pass	TestB9GroupFaults	0.34
+pass	TestB9GroupedLifecycle	1.57
+pass	TestB9MixedLegacyAndGrouped	1.23
+pass	TestB9OldBinaryRefuses	0.23
+pass	TestB9OnlineMaintenance	1.28
+pass	TestB9WindowCache	52.28
+pass	TestC2ArchiveFinishFailsClosed	0.47
+pass	TestC2ArchiveFinishProcessKill	1.34
+pass	TestC2ArchiveFinishReopensAndRepeats	0.52
+pass	TestC2BoundedTargetsPreserveCurrent	0.23
+pass	TestC2CurrentPricingChargesLooseBlocks	0.26
+pass	TestC2GenericIncumbentWithSharedComponents	0.59
+pass	TestC2NoChangeMemoInvalidates	0.83
+pass	TestC2SpliceWindowReuseAndExactFailure	0.01
+pass	TestC2StructuredDeltaBasesUseNativeRanges	0.05
+pass	TestDF40Compat	1.21
+pass	TestDF45ProducerIdentity	15.37
+pass	TestDF82GraphAuthorityMatchesFullScan	2.21
+pass	TestDF82GraphConcurrentAuthority	2.41
+pass	TestDF82GraphRepresentationRoots	1.05
+pass	TestDF82GraphTransientRecords	0.06
+pass	TestDF87BodiesEqualIncumbent	2.03
+pass	TestDF91GroupedDefault	1.47
+pass	TestFB12WindowedDryAllocationMatchesPublication	0.04
+skip	TestGF2BudgetedOverlay	0.00
+pass	TestGF2FastWitness	0.41
+pass	TestGF2NativeAuthority	0.90
+skip	TestGF2NativeAuthorityPanel	0.00
+pass	TestGF2NativeCrashBoundaries	1.24
+skip	TestGF2NativePatchPanel	0.00
+pass	TestGF2ShiftedProgram	0.08
+skip	TestGF2WitnessPanel	0.00
+
+go test -v, adapted tests with grouped/legacy subtests:
+--- PASS: TestAuthorityGCFailsClosedOnMissingBase (0.39s)
+    --- PASS: TestAuthorityGCFailsClosedOnMissingBase/grouped (0.20s)
+    --- PASS: TestAuthorityGCFailsClosedOnMissingBase/legacy (0.19s)
+--- PASS: TestAuthorityObjectRepairPreservesRecordUntilExactReplacement (0.06s)
+    --- PASS: TestAuthorityObjectRepairPreservesRecordUntilExactReplacement/grouped (0.03s)
+    --- PASS: TestAuthorityObjectRepairPreservesRecordUntilExactReplacement/legacy (0.03s)
+--- PASS: TestAuthorityRecoverPeerClosure (0.95s)
+    --- PASS: TestAuthorityRecoverPeerClosure/grouped (0.49s)
+    --- PASS: TestAuthorityRecoverPeerClosure/legacy (0.46s)
+--- PASS: TestAuthorityRecoverPeerWithExactCDCFallback (1.28s)
+    --- PASS: TestAuthorityRecoverPeerWithExactCDCFallback/grouped (0.67s)
+        --- PASS: TestAuthorityRecoverPeerWithExactCDCFallback/grouped/legacy-peer=false (0.30s)
+        --- PASS: TestAuthorityRecoverPeerWithExactCDCFallback/grouped/legacy-peer=true (0.37s)
+    --- PASS: TestAuthorityRecoverPeerWithExactCDCFallback/legacy (0.61s)
+        --- PASS: TestAuthorityRecoverPeerWithExactCDCFallback/legacy/legacy-peer=false (0.31s)
+        --- PASS: TestAuthorityRecoverPeerWithExactCDCFallback/legacy/legacy-peer=true (0.31s)
+--- PASS: TestAuthorityCopyAndRestoreOfBodyOnlyContent (0.39s)
+    --- PASS: TestAuthorityCopyAndRestoreOfBodyOnlyContent/grouped (0.20s)
+    --- PASS: TestAuthorityCopyAndRestoreOfBodyOnlyContent/legacy (0.19s)
+--- PASS: TestAuthorityNestedRangeExecution (1.70s)
+    --- PASS: TestAuthorityNestedRangeExecution/grouped (0.79s)
+        --- PASS: TestAuthorityNestedRangeExecution/grouped/zw1 (0.26s)
+        --- PASS: TestAuthorityNestedRangeExecution/grouped/zw2 (0.25s)
+        --- PASS: TestAuthorityNestedRangeExecution/grouped/zw3 (0.28s)
+    --- PASS: TestAuthorityNestedRangeExecution/legacy (0.91s)
+        --- PASS: TestAuthorityNestedRangeExecution/legacy/zw1 (0.26s)
+        --- PASS: TestAuthorityNestedRangeExecution/legacy/zw2 (0.32s)
+        --- PASS: TestAuthorityNestedRangeExecution/legacy/zw3 (0.34s)
+--- PASS: TestAuthorityPartialReadBinding (0.54s)
+    --- PASS: TestAuthorityPartialReadBinding/grouped (0.28s)
+        --- PASS: TestAuthorityPartialReadBinding/grouped/substituted-envelope (0.00s)
+        --- PASS: TestAuthorityPartialReadBinding/grouped/substituted-base (0.00s)
+        --- PASS: TestAuthorityPartialReadBinding/grouped/inconsistent-segment-directory (0.01s)
+    --- PASS: TestAuthorityPartialReadBinding/legacy (0.26s)
+        --- PASS: TestAuthorityPartialReadBinding/legacy/substituted-envelope (0.00s)
+        --- PASS: TestAuthorityPartialReadBinding/legacy/substituted-base (0.00s)
+        --- PASS: TestAuthorityPartialReadBinding/legacy/inconsistent-segment-directory (0.01s)
+--- PASS: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds (30.22s)
+    --- PASS: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/hardstream (6.03s)
+    --- PASS: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/zn7iq3s (6.71s)
+    --- PASS: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/zw2 (0.33s)
+    --- PASS: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/zw3 (10.49s)
+    --- PASS: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/cxseek (6.61s)
+--- PASS: TestB10SpliceDamage (4.71s)
+    --- PASS: TestB10SpliceDamage/grouped (2.34s)
+    --- PASS: TestB10SpliceDamage/legacy (2.37s)
+--- PASS: TestB8RecordShape (0.89s)
+    --- PASS: TestB8RecordShape/grouped (0.43s)
+    --- PASS: TestB8RecordShape/legacy (0.46s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.42s)
+--- PASS: TestDF40Compat (13.33s)
+    --- PASS: TestDF40Compat/fresh-no-puts (0.02s)
+    --- PASS: TestDF40Compat/compact (0.06s)
+    --- PASS: TestDF40Compat/compact-sealed (0.06s)
+    --- PASS: TestDF40Compat/json-sealed (0.07s)
+    --- PASS: TestDF40Compat/off (0.07s)
+--- PASS: TestDF87BodiesEqualIncumbent (0.81s)
+    --- PASS: TestDF87BodiesEqualIncumbent/none (0.24s)
+    --- PASS: TestDF87BodiesEqualIncumbent/base-chunk (0.19s)
+    --- PASS: TestDF87BodiesEqualIncumbent/base-record (0.19s)
+    --- PASS: TestDF87BodiesEqualIncumbent/base-record-file (0.18s)
+--- PASS: TestDF91GroupedDefault (0.51s)
+    --- PASS: TestDF91GroupedDefault/new-store (0.15s)
+    --- PASS: TestDF91GroupedDefault/legacy-store (0.36s)
+--- PASS: TestFB12WindowedDryAllocationMatchesPublication (0.01s)
+    --- PASS: TestFB12WindowedDryAllocationMatchesPublication/grouped (0.01s)
+    --- PASS: TestFB12WindowedDryAllocationMatchesPublication/legacy (0.01s)
+ok  	zeros3	56.221s

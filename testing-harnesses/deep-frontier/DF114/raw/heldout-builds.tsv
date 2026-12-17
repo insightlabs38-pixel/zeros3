@@ -1,0 +1,82 @@
+# measured builds (TestF39Build): optimize, maint+compact, graph shapes; base and cand arms; cand3 = lab3 pricing, h-pb default only
+base	h-pb	default	F39STAGE	put	cpu=0.037	wall=0.035	versions=4	logical=4141568
+base	h-pb	default	F39STAGE	optimize	cpu=9.744	wall=3.603	applied=2	failed=0	written=0	policy=default	ctr=
+base	h-pb	default	F39STAGE	maint+compact	cpu=0.109	wall=0.065	disk=4272128	plan=524288
+base	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v0	size=972800	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+base	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v1	size=1056256	depth=1	closure_recs=1	closure_logical=1056256	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[1:2 6:2]	k1[s5 d2 b0 1xk6[s1 d1 b0 1xk1[s1 d0 b0]] 1xk6[s1 d1 b0 1xk1[s139 d
+base	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v2	size=1056256	depth=1	closure_recs=1	closure_logical=1056256	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[1:2 6:2]	k1[s5 d2 b0 1xk6[s1 d1 b0 1xk1[s1 d0 b0]] 1xk6[s1 d1 b0 1xk1[s139 d
+base	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v3	size=1056256	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+base	h-pb	default	F39KIND	records=2	logical=2112512	kinds=map[rep1:6 rep6:4]	repkids=map[1:4 6:4]
+base	h-pb	default	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=4272128
+base	h-pb	strong	F39STAGE	put	cpu=0.036	wall=0.031	versions=4	logical=4141568
+base	h-pb	strong	F39STAGE	optimize	cpu=17.583	wall=6.778	applied=7	failed=0	written=449994	policy=strong	ctr=
+base	h-pb	strong	F39STAGE	maint+compact	cpu=0.035	wall=0.035	disk=6594560	plan=557056
+base	h-pb	strong	F39GRAPH	google-protobuf-x86_64-linux.gem	v0	size=972800	depth=3	closure_recs=2	closure_logical=4322581	segs=C2/R1/P0	segout=C4885/R967915/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:pin]
+base	h-pb	strong	F39GRAPH	google-protobuf-x86_64-linux.gem	v1	size=1056256	depth=3	closure_recs=3	closure_logical=8007774	segs=C2/R1/P0	segout=C4937/R1051319/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:delta(1:pin)]
+base	h-pb	strong	F39GRAPH	google-protobuf-x86_64-linux.gem	v2	size=1056256	depth=4	closure_recs=4	closure_logical=11609503	segs=C2/R1/P0	segout=C4929/R1051327/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:delta(1:delta(1:p
+base	h-pb	strong	F39GRAPH	google-protobuf-x86_64-linux.gem	v3	size=1056256	depth=5	closure_recs=5	closure_logical=15211237	segs=C2/R1/P0	segout=C4934/R1051322/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:delta(1:delta(1:d
+base	h-pb	strong	F39KIND	records=8	logical=18296549	kinds=map[delta:6 pin:4 rep16:4 rep6:4]	repkids=map[6:4]
+base	h-pb	strong	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=6594560
+base	h-jetty	default	F39STAGE	put	cpu=0.688	wall=0.236	versions=4	logical=140450882
+base	h-jetty	default	F39STAGE	optimize	cpu=23.258	wall=12.921	applied=0	failed=0	written=0	policy=default	ctr=
+base	h-jetty	default	F39STAGE	maint+compact	cpu=0.009	wall=0.009	disk=141967360	plan=1261568
+base	h-jetty	default	F39GRAPH	jetty-home.tar.gz	v0	size=35046346	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+base	h-jetty	default	F39GRAPH	jetty-home.tar.gz	v1	size=35089512	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+base	h-jetty	default	F39GRAPH	jetty-home.tar.gz	v2	size=35138960	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+base	h-jetty	default	F39GRAPH	jetty-home.tar.gz	v3	size=35176064	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+base	h-jetty	default	F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+base	h-jetty	default	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=141967360
+base	h-jetty	strong	F39STAGE	put	cpu=0.650	wall=0.239	versions=4	logical=140450882
+base	h-jetty	strong	F39STAGE	optimize	cpu=173.155	wall=90.121	applied=8	failed=0	written=6434202	policy=strong	ctr=
+base	h-jetty	strong	F39STAGE	maint+compact	cpu=0.063	wall=0.111	disk=42774528	plan=1617920
+base	h-jetty	strong	F39GRAPH	jetty-home.tar.gz	v0	size=35046346	depth=2	closure_recs=2	closure_logical=75934666	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s2 d0 b1 body:k1[s1246 d0 b0]]
+base	h-jetty	strong	F39GRAPH	jetty-home.tar.gz	v1	size=35089512	depth=3	closure_recs=3	closure_logical=116911208	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:delta(1:k1[s1246 d0 b0])]
+base	h-jetty	strong	F39GRAPH	jetty-home.tar.gz	v2	size=35138960	depth=4	closure_recs=4	closure_logical=157995920	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:delta(1:delta(1:k1[s1246 d0 b0]))]
+base	h-jetty	strong	F39GRAPH	jetty-home.tar.gz	v3	size=35176064	depth=5	closure_recs=5	closure_logical=199106176	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s2 d0 b1 body:delta(1:delta(1:delta(1:k1[s1246 d0 b0])))]
+base	h-jetty	strong	F39KIND	records=8	logical=304380994	kinds=map[delta:6 rep1:4 rep6:4]	repkids=map[]
+base	h-jetty	strong	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=42774528
+cand	h-pb	default	F39STAGE	put	cpu=0.026	wall=0.028	versions=4	logical=4141568
+cand	h-pb	default	F39STAGE	optimize	cpu=7.809	wall=3.959	applied=2	failed=0	written=0	policy=default	ctr=
+cand	h-pb	default	F39STAGE	maint+compact	cpu=0.126	wall=0.079	disk=4272128	plan=524288
+cand	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v0	size=972800	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+cand	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v1	size=1056256	depth=1	closure_recs=1	closure_logical=1056256	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[1:2 6:2]	k1[s5 d2 b0 1xk6[s1 d1 b0 1xk1[s1 d0 b0]] 1xk6[s1 d1 b0 1xk1[s139 d
+cand	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v2	size=1056256	depth=1	closure_recs=1	closure_logical=1056256	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[1:2 6:2]	k1[s5 d2 b0 1xk6[s1 d1 b0 1xk1[s1 d0 b0]] 1xk6[s1 d1 b0 1xk1[s139 d
+cand	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v3	size=1056256	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+cand	h-pb	default	F39KIND	records=2	logical=2112512	kinds=map[rep1:6 rep6:4]	repkids=map[1:4 6:4]
+cand	h-pb	default	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=4272128
+cand	h-pb	strong	F39STAGE	put	cpu=0.030	wall=0.032	versions=4	logical=4141568
+cand	h-pb	strong	F39STAGE	optimize	cpu=16.107	wall=9.095	applied=7	failed=0	written=449994	policy=strong	ctr=
+cand	h-pb	strong	F39STAGE	maint+compact	cpu=0.034	wall=0.050	disk=6594560	plan=557056
+cand	h-pb	strong	F39GRAPH	google-protobuf-x86_64-linux.gem	v0	size=972800	depth=3	closure_recs=2	closure_logical=4322581	segs=C2/R1/P0	segout=C4885/R967915/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:pin]
+cand	h-pb	strong	F39GRAPH	google-protobuf-x86_64-linux.gem	v1	size=1056256	depth=3	closure_recs=3	closure_logical=8007774	segs=C2/R1/P0	segout=C4937/R1051319/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:delta(1:pin)]
+cand	h-pb	strong	F39GRAPH	google-protobuf-x86_64-linux.gem	v2	size=1056256	depth=4	closure_recs=4	closure_logical=11609503	segs=C2/R1/P0	segout=C4929/R1051327/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:delta(1:delta(1:p
+cand	h-pb	strong	F39GRAPH	google-protobuf-x86_64-linux.gem	v3	size=1056256	depth=5	closure_recs=5	closure_logical=15211237	segs=C2/R1/P0	segout=C4934/R1051322/P0	kids=map[6:1]	k16[s1 d1 b1 1xk6[s1 d0 b1 body:slice] body:delta(1:delta(1:d
+cand	h-pb	strong	F39KIND	records=8	logical=18296549	kinds=map[delta:6 pin:4 rep16:4 rep6:4]	repkids=map[6:4]
+cand	h-pb	strong	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=6594560
+cand	h-jetty	default	F39STAGE	put	cpu=0.684	wall=0.519	versions=4	logical=140450882
+cand	h-jetty	default	F39STAGE	optimize	cpu=20.294	wall=13.834	applied=0	failed=0	written=0	policy=default	ctr=
+cand	h-jetty	default	F39STAGE	maint+compact	cpu=0.009	wall=0.009	disk=141967360	plan=1261568
+cand	h-jetty	default	F39GRAPH	jetty-home.tar.gz	v0	size=35046346	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+cand	h-jetty	default	F39GRAPH	jetty-home.tar.gz	v1	size=35089512	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+cand	h-jetty	default	F39GRAPH	jetty-home.tar.gz	v2	size=35138960	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+cand	h-jetty	default	F39GRAPH	jetty-home.tar.gz	v3	size=35176064	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+cand	h-jetty	default	F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+cand	h-jetty	default	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=141967360
+cand	h-jetty	strong	F39STAGE	put	cpu=0.662	wall=0.398	versions=4	logical=140450882
+cand	h-jetty	strong	F39STAGE	optimize	cpu=170.357	wall=101.080	applied=8	failed=0	written=6434202	policy=strong	ctr=
+cand	h-jetty	strong	F39STAGE	maint+compact	cpu=0.073	wall=0.134	disk=42774528	plan=1617920
+cand	h-jetty	strong	F39GRAPH	jetty-home.tar.gz	v0	size=35046346	depth=2	closure_recs=2	closure_logical=75934666	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s2 d0 b1 body:k1[s1246 d0 b0]]
+cand	h-jetty	strong	F39GRAPH	jetty-home.tar.gz	v1	size=35089512	depth=3	closure_recs=3	closure_logical=116911208	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:delta(1:k1[s1246 d0 b0])]
+cand	h-jetty	strong	F39GRAPH	jetty-home.tar.gz	v2	size=35138960	depth=4	closure_recs=4	closure_logical=157995920	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s1 d0 b1 body:delta(1:delta(1:k1[s1246 d0 b0]))]
+cand	h-jetty	strong	F39GRAPH	jetty-home.tar.gz	v3	size=35176064	depth=5	closure_recs=5	closure_logical=199106176	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k6[s2 d0 b1 body:delta(1:delta(1:delta(1:k1[s1246 d0 b0])))]
+cand	h-jetty	strong	F39KIND	records=8	logical=304380994	kinds=map[delta:6 rep1:4 rep6:4]	repkids=map[]
+cand	h-jetty	strong	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=42774528
+cand3	h-pb	default	F39STAGE	put	cpu=0.027	wall=0.024	versions=4	logical=4141568
+cand3	h-pb	default	F39STAGE	optimize	cpu=5.819	wall=2.368	applied=1	failed=0	written=876481	policy=default	ctr=
+cand3	h-pb	default	F39STAGE	maint+compact	cpu=0.015	wall=0.014	disk=4550656	plan=528384
+cand3	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v0	size=972800	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+cand3	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v1	size=1056256	depth=1	closure_recs=1	closure_logical=1056256	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	pin
+cand3	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v2	size=1056256	depth=2	closure_recs=3	closure_logical=3168768	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(2:pin,pin)
+cand3	h-pb	default	F39GRAPH	google-protobuf-x86_64-linux.gem	v3	size=1056256	depth=1	closure_recs=1	closure_logical=1056256	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	pin
+cand3	h-pb	default	F39KIND	records=3	logical=3168768	kinds=map[delta:1 pin:4]	repkids=map[]
+cand3	h-pb	default	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=4550656

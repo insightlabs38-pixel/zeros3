@@ -171,11 +171,16 @@ func df27Store(t *testing.T, dir string, settle, maxDelay time.Duration, work in
 }
 
 // df27Drain waits until nothing is pending or running. It fails when no slice
-// finishes within limit (a stall), or after 10× limit in all (no convergence),
-// so a slow host (-race) is not mistaken for a stuck scheduler.
+// finishes within limit (a stall), or when the whole drain exceeds limit
+// (no convergence; 10x limit under the race detector, where a progressing
+// drain is that much slower, so an instrumented build is not mistaken for a
+// stuck scheduler and a normal build keeps its original bound).
 func df27Drain(t *testing.T, s *Store, q *optSched, limit time.Duration) OptSchedStatus {
 	t.Helper()
-	end := time.Now().Add(10 * limit)
+	end := time.Now().Add(limit)
+	if testRace {
+		end = time.Now().Add(10 * limit)
+	}
 	deadline, slices := time.Now().Add(limit), ^uint64(0)
 	for time.Now().Before(deadline) && time.Now().Before(end) {
 		st := q.status()
@@ -199,6 +204,7 @@ func df27Drain(t *testing.T, s *Store, q *optSched, limit time.Duration) OptSche
 // key reads back its last acknowledged version, deep verify passes, and a
 // restart re-checks the whole store once without changing anything.
 func TestDF27OnlineOptimizeChurn(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the hook publishes a body record at every commit, racing the serving optimizer's transitions of the same content (stale generation, depth refusals); production has no commit-time publisher
 	dir := t.TempDir()
 	s, q := df27Store(t, dir, 30*time.Millisecond, 150*time.Millisecond, 8<<20)
 	mustOK(t, s.CreateBucket("b"))
@@ -452,7 +458,7 @@ func TestDF27SweepRemoteStaging(t *testing.T) {
 		mustOK(t, os.WriteFile(p, []byte("x"), 0o644))
 		mustOK(t, os.Chtimes(p, old, old))
 	}
-	if n := s.maintSweepTmp(time.Now()); n != 2 {
+	if n, _ := s.maintSweepTmp(time.Now()); n != 2 {
 		t.Fatalf("swept %d", n)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "keep-1.tmp")); err != nil {

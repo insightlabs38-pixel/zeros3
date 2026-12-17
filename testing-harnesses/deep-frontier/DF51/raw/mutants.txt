@@ -1,0 +1,12 @@
+KILLED M1 memo ignores the parse generation | TestDF51TrialReuseExact TestDF51EncoderGolden
+SURVIVED M2 reuse ignores the block size | 
+KILLED M3 lazy reset one node short | 
+KILLED M4 stage 1 skips no dictionary | TestDF33SelectNativeDict TestDF33ColdDictSmallObjects TestDF33BigDictLifecycle TestDF33BigDictDamage
+SURVIVED M5 reuse codings of a dropped candidate | 
+SURVIVED M6 staging drops the kept dictionary | 
+# engine a9881da2, tests b876bb9f. M3 killed by a test failure without a --- FAIL line (non-zero exit).
+# M2 equivalent: a block coding does not depend on the block size; a 64 KiB trial digest can only match a
+# record's block 0 at another size when that block is the whole record, whose coding is the same.
+# M5 equivalent in output: it only frees dropped candidates' codings earlier (memory bound).
+# M6 survived: the kept-dictionary protection under staging is observable only when stage-0 and full rankings
+# of a kept dictionary disagree; no fixture reaches it (coverage gap, LEDGER).

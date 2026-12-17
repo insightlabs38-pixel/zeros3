@@ -57,7 +57,15 @@ func TestFB10JournalCursorAndBenignX14(t *testing.T) {
 				for _, cut := range cuts {
 					broken := bytes.Clone(full[:int(before.Offset)+cut])
 					if stale {
-						broken = append(broken, bytes.Repeat([]byte{0xa5}, width-cut)...)
+						// Stale bytes differ from the group's own at every position (DF103: a constant 0xa5 fill
+						// recreated the intact journal whenever the group's last byte was 0xa5, 1 run in 256, and
+						// the store rightly recovered the complete overwrite).
+						for _, b := range full[int(before.Offset)+cut : int(after.Offset)] {
+							broken = append(broken, b^0xa5) // nonzero xor: never the original byte
+						}
+						if bytes.Equal(broken[int(before.Offset):], full[int(before.Offset):int(after.Offset)]) {
+							t.Fatalf("premise: the stale tail at cut=%d recreates the group", cut)
+						}
 					}
 					mustOK(t, os.WriteFile(path, broken, 0600))
 					v, err := OpenStore(dir)

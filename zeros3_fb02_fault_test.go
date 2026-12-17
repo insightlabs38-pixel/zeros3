@@ -11,6 +11,7 @@ package main
 import (
 	"bytes"
 	"errors"
+	"os"
 	"sort"
 	"sync"
 	"syscall"
@@ -179,6 +180,9 @@ func TestFB02_FaultIfUnchangedCommit(t *testing.T) {
 		}, syscall.EIO},
 	} {
 		t.Run(c.name, func(t *testing.T) {
+			// The split writer's journal barrier. With units an idempotent commit publishes through
+			// its unit (DF105); its faults are the txn cases below.
+			df56Writer(t, false)
 			f := newFB02CommitFixture(t)
 			testJournalFault = c.fault
 			code, _, body := fb02Commit(t, f.srv, f.creds, f.region, syncCommitRequest{Bucket: "b", Key: "k", Chunks: f.cb, IfUnchanged: true})
@@ -192,6 +196,50 @@ func TestFB02_FaultIfUnchangedCommit(t *testing.T) {
 			}
 		})
 	}
+	// Units (DF105): a failed unit fsync whose batch was durably cut is refused and never lands; a
+	// failed frame write after a durable unit is refused with its outcome unknown, and the next open
+	// restores it (TestDF56FrameWriteFailure); either way the retry lands b exactly once (check).
+	t.Run("EIO unit fsync (txn)", func(t *testing.T) {
+		df56Writer(t, true)
+		f := newFB02CommitFixture(t)
+		oldS := segSync
+		fails := 1
+		segSync = func(file *os.File) error {
+			if fails > 0 {
+				fails--
+				return syscall.EIO
+			}
+			return file.Sync()
+		}
+		code, _, body := fb02Commit(t, f.srv, f.creds, f.region, syncCommitRequest{Bucket: "b", Key: "k", Chunks: f.cb, IfUnchanged: true})
+		segSync = oldS
+		if code == 200 {
+			t.Fatalf("a faulted commit was acknowledged: %s", body)
+		}
+		f.reopen(t)
+		if f.check(t) {
+			t.Fatalf("a durably cut commit landed after reopen")
+		}
+	})
+	t.Run("frame write failure (txn)", func(t *testing.T) {
+		df56Writer(t, true)
+		f := newFB02CommitFixture(t)
+		testJournalFault = func(p string, n int) (int, error) {
+			if p == faultJournalWrite {
+				return 0, syscall.EIO
+			}
+			return 0, nil
+		}
+		code, _, body := fb02Commit(t, f.srv, f.creds, f.region, syncCommitRequest{Bucket: "b", Key: "k", Chunks: f.cb, IfUnchanged: true})
+		testJournalFault = nil
+		if code == 200 {
+			t.Fatalf("a commit whose frames were not written was acknowledged: %s", body)
+		}
+		f.reopen(t)
+		if !f.check(t) {
+			t.Fatalf("the durable unit was not restored at reopen")
+		}
+	})
 }
 
 func TestFB02_FaultPartRecordAtCap(t *testing.T) {

@@ -1,0 +1,7 @@
+	if hcBrotliz3_labTap != nil {
+		hcBrotliz3_labTap(e, lin, bytes, isLast)
+	}
+
+----
+var hcBrotliz3_labTap func(e *hcBrotliz3_encoder, lin []byte, bytes int, isLast bool) // DF115 lab instrumentation
+

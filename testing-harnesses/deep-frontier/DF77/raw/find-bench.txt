@@ -1,0 +1,7 @@
+# BenchmarkDF77Find (40k-key DF69 store, cached pages; pageFor + cache + parse + scan), ns/op, 3 runs, same binary
+hit  find 602.1 573.1 566.4 | ref (materializing) 717.2 687.5 663.6  -> ~0.85x
+miss find 523.7 510.4 493.9 | ref                 718.2 631.2 646.0  -> ~0.79x
+# profile after the change (hit): binary.Uvarint 31%, nsCmpBS 26% (directory + restart search), find 12%, cache get 10%
+# rejected: 8-byte big-endian word nsCmpBS (MOVQ+BSWAPQ confirmed in -S), interleaved 3 runs:
+hit  cand2 566.5 573.2 633.5 | word 581.6 646.1 683.7
+miss cand2 534.0 548.2 565.5 | word 494.8 496.8 538.1   (mixed, within ~10% noise: not adopted)

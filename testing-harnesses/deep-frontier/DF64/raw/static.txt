@@ -1,0 +1,22 @@
+# DF64 static checks 2026-12-10T01:27:23Z at 69b16370
+go version go1.27.0 linux/amd64
+zeros3.go sha256: 72712a9530bacd21004268b67669e1e258862c9d75e7d1b8c43ac55eacc04f2d
+== gofmt -l
+exit 0
+== go vet .
+exit 0
+== imports vs ed7845db
+imports unchanged
+== go.mod require lines: 0
+standalone linux/amd64 OK
+standalone linux/arm64 OK
+== reproducible build
+
+REPRODUCIBLE: both builds are byte-for-byte identical.
+== toc
+PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+== identity
+identity ok: 5 commits in ed7845db..HEAD (69b16370) by insightlabs38-pixel <insightlabs38@gmail.com> (scripts/check_identity.sh ed7845db)
+trailers:
+0

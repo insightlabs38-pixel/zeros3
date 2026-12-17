@@ -1,0 +1,46 @@
+TestDF80Readahead, retire-all (ZEROS3_G1_RETIRE_ALL=1), interleaved base/candidate, compiled test binaries.
+base fe1f3f01 (DF121/DF122 published pin), candidate 476742f7 (DF123+DF124 merge). code/df80load.sh, code/df80heavy.sh.
+
+6 concurrent copies x -count 5 per round, 6 rounds each:
+base sequential pass=30 fail=0
+cand sequential pass=30 fail=0
+base sequential pass=30 fail=0
+cand sequential pass=29 fail=1
+    zeros3_df80_test.go:253: readahead true: 6125146 bytes fetched for 5011034
+base sequential pass=30 fail=0
+cand sequential pass=30 fail=0
+base sequential pass=30 fail=0
+cand sequential pass=29 fail=1
+    zeros3_df80_test.go:253: readahead true: 5469786 bytes fetched for 5011034
+base sequential pass=30 fail=0
+cand sequential pass=30 fail=0
+base sequential pass=30 fail=0
+cand sequential pass=30 fail=0
+  totals: base 0/180, candidate 2/180 failing
+
+12 concurrent copies x -count 3 per round, 2 rounds each:
+base-heavy sequential pass=30 fail=6
+    zeros3_df80_test.go:253: readahead true: 5781082 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 5797466 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 5240410 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 5125722 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 6092378 bytes fetched for 5011034
+cand-heavy sequential pass=29 fail=7
+    zeros3_df80_test.go:253: readahead true: 5518938 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 5502554 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 5092954 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 5240410 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 6665818 bytes fetched for 5011034
+base-heavy sequential pass=30 fail=6
+    zeros3_df80_test.go:253: readahead true: 5060186 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 5535322 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 5584474 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 5781082 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 6223450 bytes fetched for 5011034
+cand-heavy sequential pass=31 fail=5
+    zeros3_df80_test.go:253: readahead true: 5797466 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 5731930 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 5043802 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 5060186 bytes fetched for 5011034
+    zeros3_df80_test.go:253: readahead true: 5486170 bytes fetched for 5011034
+  totals: base 12/72, candidate 12/72 failing (same overfetch failure as the gate)

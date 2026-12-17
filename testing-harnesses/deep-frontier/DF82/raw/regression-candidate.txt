@@ -1,0 +1,8 @@
+# focused regression on the candidate source (a676ca129 engine), one process per lane, go test binary, -timeout 90m
+# -run 'Maint|GC|FB03|B4|DF39|DF4[0-9]|DF79|DF72|Authority|Retire|Prune|Snapshot|DF82|Revert|Orphan|^TestRep|^TestP4'
+ZEROS3_G1_RETIRE_ALL=1, -skip '^(TestAuthority|FuzzAuth|FuzzXDelta|TestXDelta)' (the authority lane's split): pass=523 skip=31 fail=1 TestRepZ4ModelModelGiBBounded (peak heap growth 330.69 MiB > 192 MiB)
+native (authority suite included): pass=629 skip=42 fail=0
+TestRepZ4ModelModelGiBBounded relevance: a model encoder heap bound measured process-wide; it calls no maintenance or graph code.
+  alone, retire-all, candidate: 81.59 MiB, 79.09 MiB (PASS x2)
+  after the whole ^TestRep sequence, retire-all: pin 4074ce8c 92.99 MiB, candidate 94.47 MiB (PASS both)
+  the 330 MiB came from other families' stores still active in the shared 90-minute process; not attributable to DF82

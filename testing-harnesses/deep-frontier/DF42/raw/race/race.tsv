@@ -1,0 +1,45 @@
+# t1run t1run-v4 mode=race scope=subset strict=false run=20261206T020402Z-ab24b62dc550 identity=21b9a2d49bd0e6fe58afd519 test_binary=0005c3ab7f7610fd577f79141120d29de51e80fd6e41dbc54a44af413b6b686f production_binary=4302d736101fafb15fbe2ea02a2e2cc68d206830ac0a50a78019a4e644e386ef git=cefd65e1c916474b40cb692446dd63f9031f2067 selection=4c919784a2a52908 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestB8ConcurrentReads	181.65	1	20261206T020402Z-ab24b62dc550		
+pass	TestB8OnlineMaintenance	108.81	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF16NativePrimedLifecycle	73.10	1	20261206T020402Z-ab24b62dc550		
+skip	TestDF19Build	0.00	1	20261206T020402Z-ab24b62dc550		set ZEROS3_DF19_BUILD and ZEROS3_DF19_ROOT
+pass	TestDF19InflateCorruptAgrees	35.12	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF19InflateMatchesFlate	15.31	1	20261206T020402Z-ab24b62dc550		
+skip	TestDF19InflateStoreRecords	0.00	1	20261206T020402Z-ab24b62dc550		set ZEROS3_DF19_PACKS to a store directory
+skip	TestDF19Load	0.00	1	20261206T020402Z-ab24b62dc550		set ZEROS3_DF19_STORE and ZEROS3_DF19_ROOT
+pass	TestDF19YieldExactConcurrent	7.70	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF21ConsolidateSmallPacks	0.00	1	20261206T020402Z-ab24b62dc550		
+skip	TestDF21LocatorCorpusDedup	0.00	1	20261206T020402Z-ab24b62dc550		set ZEROS3_DF21_CORPUS to the DF20 fetch.py output
+pass	TestDF21LocatorRunRowFormat	0.00	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF21LocatorRunsCrashBeforeRename	0.74	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF21LocatorRunsDifferential	7.13	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF21LocatorRunsHostilePrefixes	0.08	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF21LocatorRunsLifecycle	50.92	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF21LocatorRunsStalePack	0.56	1	20261206T020402Z-ab24b62dc550		
+skip	TestDF21ReadPanel	0.00	1	20261206T020402Z-ab24b62dc550		the child process of df21TraceReads
+skip	TestDF21Scale	0.00	1	20261206T020402Z-ab24b62dc550		set ZEROS3_DF21_DIR (outside Git) and ZEROS3_DF18_RECORDS for the native scale panel
+pass	TestDF25NativeLifecycle	21.76	1	20261206T020402Z-ab24b62dc550		
+skip	TestDF29BlockDecodePanel	0.00	1	20261206T020402Z-ab24b62dc550		DF29_DIR not set (DF29 block decode panel)
+skip	TestDF29CodecPanel	0.00	1	20261206T020402Z-ab24b62dc550		DF29_DIR not set (DF29 codec panel)
+pass	TestDF29EncoderBlocksIndependent	7.43	1	20261206T020402Z-ab24b62dc550		
+skip	TestDF29FrameGains	0.00	1	20261206T020402Z-ab24b62dc550		DF29_FRAMES not set
+pass	TestDF29LZRCFrameLifecycle	24.69	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF29LZRCFrameRejectsMalformed	6.10	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF29LZRCFrameRoundTrip	26.42	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF29ParallelBlockDecode	2.95	1	20261206T020402Z-ab24b62dc550		
+skip	TestDF29ReplayPanel	0.00	1	20261206T020402Z-ab24b62dc550		DF29_REPLAY not set
+pass	TestDF30WindowedLifecycle	81.00	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF36AuthRangeReader	1.33	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF36DecodeHexSHA256Parity	0.06	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF36PrefetchChargesResidentBytes	0.18	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF36RepCachedHitLength	0.00	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF42Admission	0.02	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF42CompileMatchesDecoder	2.91	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF42Flight	0.02	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF42KeyIdentity	0.00	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF42PrimedAndResidualFrames	82.89	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF42ScanAdmission	0.01	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF42ServedReadsExact	6.41	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF42VerifyIgnoresProgramCache	4.19	1	20261206T020402Z-ab24b62dc550		
+pass	TestDF42WindowedShared	84.96	1	20261206T020402Z-ab24b62dc550		

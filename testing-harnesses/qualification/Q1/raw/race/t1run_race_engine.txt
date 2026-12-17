@@ -1,0 +1,19 @@
+t1run: 5 of 9 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-race.json (refresh: -update-costs on a full run)
+PASS    6.02s TestFB08NativeWireSelection
+[1/9]
+PASS    0.03s TestXDHeaderRejectsWrappedSizes
+[2/9]
+PASS    0.03s FuzzAuthRecord
+PASS    0.15s FuzzAuthWindowRecord
+PASS    0.06s FuzzXDeltaEnvelope
+PASS    0.81s TestBulkReplicate_ThroughStandardReverseProxy
+[6/9]
+PASS    9.30s TestDF27ShutdownDuringSlice
+[7/9]
+PASS   51.02s TestF12PriceMemoPlansIdentical
+[8/9]
+PASS   58.54s TestDF27OnlineOptimizeChurn
+[9/9]
+t1run race (subset, strict): 9 selected of 2143, 9 fresh, 0 reused: 9 pass; 0 unexpected skips, 0 failing; build 53.4s wall 114.7s (test wall 126s, cpu 125s = 51% of 4 jobs, idle slots 0s, peak rss 1150 MiB, scratch 23 MiB) bin=a98d9c8a62a3 id=27c15547 run=20261204T040241Z-599af6c2a600
+note: ambient credentials withheld from the tests: AWS_SECRET_ACCESS_KEY,AWS_ACCESS_KEY_ID,AWS_CA_BUNDLE
+exit 0 wall 115s

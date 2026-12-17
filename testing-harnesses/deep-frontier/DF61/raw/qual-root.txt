@@ -1,0 +1,4 @@
+# final engine zeros3.go sha256 8068e9778500c420 at df59e97b
+  PASS  640s  root-qualify
+t1run normal (full, strict): 2387 selected of 2387, 2387 fresh, 0 reused: 2134 pass, 253 skip; 0 unexpected skips, 0 failing; build 13.1s wall 639.3s (test wall 5781s, cpu 2433s = 97% of 4 jobs, idle slots 0s, peak rss 2906 MiB, scratch 1200 MiB) bin=b40277089da0 id=1bfc48d6 run=20261209T192527Z-3ff09b7fa3b3
+# attempt 1 (before producer table regeneration): 2130 pass, 3 fail TestDF45ProducerIdentity/ProducerChangeInvalidates/UpgradeKeepsProducerKinds, TestDF50GuardFallsBack skip (stale rgProducerSource)

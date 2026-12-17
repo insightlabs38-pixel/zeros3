@@ -1,0 +1,133 @@
+// DF76 model replay lab: needs a lab-only hook in rcEnc.bit (var rcTrace func(p *uint16, b uint32); called first when non-nil).
+//go:build df76lab
+
+package main
+
+import (
+	"fmt"
+	"math"
+	"os"
+	"strings"
+	"testing"
+	"unsafe"
+)
+
+// TestDF76ModelSim records every modelled bit the encoder codes (context =
+// probability slot) and replays the sequence under alternative adaptation
+// rules, block by block from a reset model, reporting the ideal code length.
+func TestDF76ModelSim(t *testing.T) {
+	in := os.Getenv("DF76_IN")
+	if in == "" {
+		t.Skip()
+	}
+	type ev struct {
+		ctx uint32
+		b   uint8
+	}
+	for _, f := range strings.Split(in, ",") {
+		data, _ := os.ReadFile(f)
+		e := newLZRCEncoder()
+		base := uintptr(unsafe.Pointer(&e.p))
+		var blocks [][]ev
+		var cur []ev
+		var actual int
+		rcTrace = func(p *uint16, b uint32) {
+			cur = append(cur, ev{uint32((uintptr(unsafe.Pointer(p)) - base) / 2), uint8(b)})
+		}
+		var direct float64
+		for i := 0; i < len(data); i += 1 << 16 {
+			blk := data[i:min(len(data), i+1<<16)]
+			cur = cur[:0]
+			out, ok := e.encodeBlock(nil, blk, len(blk)-1)
+			if !ok {
+				continue
+			}
+			actual += len(out)
+			blocks = append(blocks, append([]ev(nil), cur...))
+		}
+		rcTrace = nil
+		nctx := int(unsafe.Sizeof(e.p) / 2)
+		type model func(ctx []uint32, cnt []uint32, c uint32, b uint8) float64
+		run := func(m model) float64 {
+			var total float64
+			for _, bl := range blocks {
+				ctx := make([]uint32, nctx*2)
+				cnt := make([]uint32, nctx)
+				for i := range ctx {
+					ctx[i] = 1 << 15
+				}
+				for _, x := range bl {
+					total += m(ctx, cnt, x.ctx, x.b)
+				}
+			}
+			return total / 8
+		}
+		cost := func(p uint32, b uint8) float64 { // p = P(bit 0) in 1/65536
+			q := float64(p) / 65536
+			if b == 1 {
+				q = 1 - q
+			}
+			return -math.Log2(q)
+		}
+		// M0: LZMA 11-bit, shift 5 (as coded)
+		m0 := func(ctx []uint32, cnt []uint32, c uint32, b uint8) float64 {
+			p := ctx[c] >> 5 // 11-bit
+			r := cost(p<<5, b)
+			if b == 0 {
+				p += (2048 - p) >> 5
+			} else {
+				p -= p >> 5
+			}
+			ctx[c] = p << 5
+			return r
+		}
+		shiftModel := func(sched []uint32) model {
+			return func(ctx []uint32, cnt []uint32, c uint32, b uint8) float64 {
+				p := ctx[c]
+				r := cost(min(max(p, 32), 65536-32), b)
+				n := cnt[c]
+				sh := sched[min(int(n), len(sched)-1)]
+				if b == 0 {
+					p += (65536 - p) >> sh
+				} else {
+					p -= p >> sh
+				}
+				cnt[c] = n + 1
+				ctx[c] = p
+				return r
+			}
+		}
+		dual := func(s1, s2 uint32) model {
+			return func(ctx []uint32, cnt []uint32, c uint32, b uint8) float64 {
+				a, d := ctx[2*c], ctx[2*c+1]
+				if cnt[c] == 0 {
+					a, d = 1<<15, 1<<15
+				}
+				p := (a + d) / 2
+				r := cost(min(max(p, 32), 65536-32), b)
+				if b == 0 {
+					a += (65536 - a) >> s1
+					d += (65536 - d) >> s2
+				} else {
+					a -= a >> s1
+					d -= d >> s2
+				}
+				ctx[2*c], ctx[2*c+1] = a, d
+				cnt[c]++
+				return r
+			}
+		}
+		_ = direct
+		res := []string{fmt.Sprintf("actual=%d", actual), fmt.Sprintf("M0=%.0f", run(m0))}
+		res = append(res, fmt.Sprintf("s5_16bit=%.0f", run(shiftModel([]uint32{5}))))
+		res = append(res, fmt.Sprintf("s4=%.0f", run(shiftModel([]uint32{4}))))
+		res = append(res, fmt.Sprintf("s6=%.0f", run(shiftModel([]uint32{6}))))
+		res = append(res, fmt.Sprintf("ad1-5=%.0f", run(shiftModel([]uint32{1, 2, 3, 3, 4, 4, 4, 4, 5}))))
+		res = append(res, fmt.Sprintf("ad1-6=%.0f", run(shiftModel([]uint32{1, 2, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 6}))))
+		res = append(res, fmt.Sprintf("ad2-6=%.0f", run(shiftModel([]uint32{2, 2, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6}))))
+		res = append(res, fmt.Sprintf("dual4-7=%.0f", run(dual(4, 7))))
+		res = append(res, fmt.Sprintf("dual4-6=%.0f", run(dual(4, 6))))
+		res = append(res, fmt.Sprintf("dual5-7=%.0f", run(dual(5, 7))))
+		fmt.Printf("DF76SIM\t%s\t%s\n", f, strings.Join(res, " "))
+	}
+}

@@ -1,0 +1,377 @@
+//go:build df115lab
+
+package main
+
+// DF115 LZ4 restart lab: for every LZ4_RAW page of DF115_FILES that the default fast predictor reproduces, run the
+// same predictor from a fresh table at anchors Q (every DF115_STEP KiB) and report where its sequences join the
+// producer's for good (the common suffix), i.e. the warm-up a table-free restart needs.
+
+import (
+	"bytes"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// df115warmSeqs is hcLz4z3_fastSeqs (u32 table, 5-byte hash) started at q with an empty table.
+func df115warmSeqs(src []byte, q int) []hcLz4z3Seq {
+	n := len(src)
+	var seqs []hcLz4z3Seq
+	anchor := q
+	mflimitPlusOne := n - hcLz4z3_mfLimit + 1
+	matchlimit := n - hcLz4z3_lastLiterals
+	var pos [1 << (hcLz4z3_hashLog + 1)]uint32
+	hashAt := func(p int) uint32 { return hcLz4z3_hash5(binary.LittleEndian.Uint64(src[p:]), hcLz4z3_hashLog) }
+	get := func(h uint32) int { return int(pos[h]) }
+	put := func(h uint32, p int) { pos[h] = uint32(p) }
+	ip := q
+	put(hashAt(ip), ip)
+	ip++
+	forwardH := hashAt(ip)
+outer:
+	for {
+		var match int
+		forwardIp, step, search := ip, 1, 1<<hcLz4z3_skipTrigger
+		for {
+			h := forwardH
+			cur := forwardIp
+			mi := get(h)
+			ip = forwardIp
+			forwardIp += step
+			step = search >> hcLz4z3_skipTrigger
+			search++
+			if forwardIp > mflimitPlusOne {
+				break outer
+			}
+			match = mi
+			forwardH = hashAt(forwardIp)
+			put(h, cur)
+			if mi+hcLz4z3_maxOff < cur {
+				continue
+			}
+			if binary.LittleEndian.Uint32(src[match:]) == binary.LittleEndian.Uint32(src[ip:]) {
+				break
+			}
+		}
+		for ip > anchor && match > 0 && src[ip-1] == src[match-1] {
+			ip--
+			match--
+		}
+		lit := ip - anchor
+		for {
+			ml := hcLz4z3_count(src, ip+hcLz4z3_minMatch, match+hcLz4z3_minMatch, matchlimit)
+			seqs = append(seqs, hcLz4z3Seq{Lit: lit, Match: ml + hcLz4z3_minMatch, Off: ip - match})
+			ip += ml + hcLz4z3_minMatch
+			anchor = ip
+			if ip >= mflimitPlusOne {
+				break outer
+			}
+			put(hashAt(ip-2), ip-2)
+			h := hashAt(ip)
+			cur := ip
+			mi := get(h)
+			put(h, cur)
+			if mi+hcLz4z3_maxOff >= cur && binary.LittleEndian.Uint32(src[mi:]) == binary.LittleEndian.Uint32(src[ip:]) {
+				match, lit = mi, 0
+				continue
+			}
+			break
+		}
+		ip++
+		forwardH = hashAt(ip)
+	}
+	return append(seqs, hcLz4z3Seq{Lit: n - anchor})
+}
+
+func TestDF115LZ4Warm(t *testing.T) {
+	files := os.Getenv("DF115_FILES")
+	if files == "" {
+		t.Skip("set DF115_FILES")
+	}
+	step := df115Env("DF115_STEP", 32) << 10
+	var joins []int
+	var tried, failed int
+	for _, path := range strings.Split(files, ",") {
+		data, err := os.ReadFile(path)
+		mustOK(t, err)
+		lim := repStructuredParquetLimits()
+		lim.Hard = true
+		raw, _, _, err := repPQEncode(bytes.NewReader(data), int64(len(data)), repPQOptions{Limits: lim, Target: 4 << 10}, func(string, repPQID, []byte) error { return nil })
+		if err != nil {
+			continue
+		}
+		rec, err := repPQParseRecipe(raw, lim)
+		mustOK(t, err)
+		for i := range rec.Segs {
+			s := &rec.Segs[i]
+			if s.Page == nil || s.Comp != repPQCompLZ4Def || s.Page.Type != repPQPageData && s.Page.Type != repPQPageDict {
+				continue
+			}
+			payload := data[s.Off+int64(len(s.Hdr)) : s.Off+s.Total]
+			plain, seqs, err := hcLz4z3Decode(payload, int(s.Page.Uncomp), hcLz4z3Limits{})
+			if err != nil || len(plain) < 65547 {
+				continue
+			}
+			// anchors of the producer's sequences
+			anch := make([]int, len(seqs))
+			a := 0
+			for k, sq := range seqs {
+				anch[k] = a
+				a += sq.Lit + sq.Match
+			}
+			for q := 65536; q+step <= len(plain); q += step {
+				w := df115warmSeqs(plain, q)
+				// common suffix
+				i, j := len(w)-1, len(seqs)-1
+				for i >= 0 && j >= 0 && w[i] == seqs[j] {
+					i--
+					j--
+				}
+				tried++
+				if j+1 >= len(seqs) || anch[j+1] < q {
+					failed++
+					continue
+				}
+				joins = append(joins, anch[j+1]-q)
+			}
+			fmt.Printf("DF115LZ4PAGE\t%s\tseg=%d\tplain=%d\tcomp=%d\tseqs=%d\n", path, i, len(plain), len(payload), len(seqs))
+		}
+	}
+	slices.Sort(joins)
+	if len(joins) > 0 {
+		q := func(p float64) int { return joins[min(len(joins)-1, int(p*float64(len(joins))))] }
+		fmt.Printf("DF115LZ4WARM\ttried=%d\tnever=%d\tjoin_p50=%d\tp90=%d\tp99=%d\tmax=%d\n", tried, failed, q(.5), q(.9), q(.99), joins[len(joins)-1])
+	}
+}
+
+// df115lookups replays the u32 fast predictor from 0 and returns the anchors at which the main loop restarts its
+// search (sequence starts after a failed immediate-match test) and every accepted lookup (cur, entry position).
+func df115lookups(src []byte) (anchors []int, cur, ent []int) {
+	n := len(src)
+	mflimitPlusOne := n - hcLz4z3_mfLimit + 1
+	matchlimit := n - hcLz4z3_lastLiterals
+	var pos [1 << (hcLz4z3_hashLog + 1)]uint32
+	hashAt := func(p int) uint32 { return hcLz4z3_hash5(binary.LittleEndian.Uint64(src[p:]), hcLz4z3_hashLog) }
+	anchor, ip := 0, 0
+	pos[hashAt(ip)] = 0
+	ip++
+	forwardH := hashAt(ip)
+outer:
+	for {
+		var match int
+		forwardIp, step, search := ip, 1, 1<<hcLz4z3_skipTrigger
+		for {
+			h := forwardH
+			c := forwardIp
+			mi := int(pos[h])
+			ip = forwardIp
+			forwardIp += step
+			step = search >> hcLz4z3_skipTrigger
+			search++
+			if forwardIp > mflimitPlusOne {
+				break outer
+			}
+			match = mi
+			forwardH = hashAt(forwardIp)
+			pos[h] = uint32(c)
+			if mi+hcLz4z3_maxOff < c {
+				continue
+			}
+			if binary.LittleEndian.Uint32(src[match:]) == binary.LittleEndian.Uint32(src[ip:]) {
+				cur, ent = append(cur, c), append(ent, mi)
+				break
+			}
+		}
+		for ip > anchor && match > 0 && src[ip-1] == src[match-1] {
+			ip--
+			match--
+		}
+		for {
+			ml := hcLz4z3_count(src, ip+hcLz4z3_minMatch, match+hcLz4z3_minMatch, matchlimit)
+			ip += ml + hcLz4z3_minMatch
+			anchor = ip
+			if ip >= mflimitPlusOne {
+				break outer
+			}
+			pos[hashAt(ip-2)] = uint32(ip - 2)
+			h := hashAt(ip)
+			mi := int(pos[h])
+			pos[h] = uint32(ip)
+			if mi+hcLz4z3_maxOff >= ip && binary.LittleEndian.Uint32(src[mi:]) == binary.LittleEndian.Uint32(src[ip:]) {
+				cur, ent = append(cur, ip), append(ent, mi)
+				match = mi
+				continue
+			}
+			break
+		}
+		anchors = append(anchors, anchor)
+		ip++
+		forwardH = hashAt(ip)
+	}
+	return anchors, cur, ent
+}
+
+// TestDF115LZ4State sizes the minimal exact restart state of the fast predictor: at an anchor P (>= 64 KiB, every
+// DF115_STEP KiB of plaintext) only table entries older than P that a later lookup accepts matter (an absent entry
+// reads as position 0, which the window check rejects past 64 KiB, exactly like any entry that fails the compare).
+func TestDF115LZ4State(t *testing.T) {
+	files := os.Getenv("DF115_FILES")
+	if files == "" {
+		t.Skip("set DF115_FILES")
+	}
+	step := df115Env("DF115_STEP", 64) << 10
+	var counts, sizes []int
+	var plainTot, compTot, ckTot, stateTot int
+	for _, path := range strings.Split(files, ",") {
+		data, err := os.ReadFile(path)
+		mustOK(t, err)
+		lim := repStructuredParquetLimits()
+		lim.Hard = true
+		raw, _, _, err := repPQEncode(bytes.NewReader(data), int64(len(data)), repPQOptions{Limits: lim, Target: 4 << 10}, func(string, repPQID, []byte) error { return nil })
+		if err != nil {
+			continue
+		}
+		rec, err := repPQParseRecipe(raw, lim)
+		mustOK(t, err)
+		for i := range rec.Segs {
+			s := &rec.Segs[i]
+			if s.Page == nil || s.Comp != repPQCompLZ4Def {
+				continue
+			}
+			payload := data[s.Off+int64(len(s.Hdr)) : s.Off+s.Total]
+			plain, _, err := hcLz4z3Decode(payload, int(s.Page.Uncomp), hcLz4z3Limits{})
+			if err != nil || len(plain) < 65547 {
+				continue
+			}
+			plainTot += len(plain)
+			compTot += len(payload)
+			anchors, cur, ent := df115lookups(plain)
+			next := 65536
+			for _, p := range anchors {
+				if p < next {
+					continue
+				}
+				next = p + step
+				need := map[int]bool{}
+				for k := range cur {
+					if cur[k] > p && ent[k] <= p {
+						need[ent[k]] = true
+					}
+				}
+				ps := make([]int, 0, len(need))
+				for q := range need {
+					ps = append(ps, q)
+				}
+				slices.Sort(ps)
+				b := binary.AppendUvarint(nil, uint64(p))
+				prev := p
+				for k := len(ps) - 1; k >= 0; k-- {
+					b = binary.AppendUvarint(b, uint64(prev-ps[k]))
+					prev = ps[k]
+				}
+				if !df115restartOK(plain, p, ps, seqsOf(payload, len(plain))) {
+					t.Fatalf("%s seg %d: restart at %d differs", path, i, p)
+				}
+				counts, sizes = append(counts, len(ps)), append(sizes, len(b))
+				ckTot++
+				stateTot += len(b)
+			}
+		}
+	}
+	slices.Sort(counts)
+	slices.Sort(sizes)
+	if len(counts) > 0 {
+		q := func(v []int, p float64) int { return v[min(len(v)-1, int(p*float64(len(v))))] }
+		fmt.Printf("DF115LZ4STATE\tstep_kib=%d\tplain=%d\tcomp=%d\tcheckpoints=%d\tstate_bytes=%d\tentries_p50=%d\tp90=%d\tmax=%d\tbytes_p50=%d\tp90=%d\tmax=%d\tstate/comp=%.4f\n",
+			step>>10, plainTot, compTot, ckTot, stateTot, q(counts, .5), q(counts, .9), counts[len(counts)-1], q(sizes, .5), q(sizes, .9), sizes[len(sizes)-1], float64(stateTot)/float64(compTot))
+	}
+}
+
+func seqsOf(payload []byte, n int) []hcLz4z3Seq {
+	_, s, err := hcLz4z3Decode(payload, n, hcLz4z3Limits{})
+	if err != nil {
+		panic(err)
+	}
+	return s
+}
+
+// df115restartOK runs the fast predictor from anchor p (search resuming at p+1) with only the entries ps in its
+// table and checks that its sequences equal the producer's from p to the end of the block.
+func df115restartOK(src []byte, p int, ps []int, orig []hcLz4z3Seq) bool {
+	a, k := 0, 0
+	for k < len(orig) && a < p {
+		a += orig[k].Lit + orig[k].Match
+		k++
+	}
+	if a != p {
+		return false
+	}
+	n := len(src)
+	mflimitPlusOne := n - hcLz4z3_mfLimit + 1
+	matchlimit := n - hcLz4z3_lastLiterals
+	var pos [1 << (hcLz4z3_hashLog + 1)]uint32
+	hashAt := func(q int) uint32 { return hcLz4z3_hash5(binary.LittleEndian.Uint64(src[q:]), hcLz4z3_hashLog) }
+	for _, q := range ps {
+		pos[hashAt(q)] = uint32(q)
+	}
+	var seqs []hcLz4z3Seq
+	anchor := p
+	ip := p + 1
+	forwardH := hashAt(ip)
+outer:
+	for {
+		var match int
+		forwardIp, step, search := ip, 1, 1<<hcLz4z3_skipTrigger
+		for {
+			h := forwardH
+			c := forwardIp
+			mi := int(pos[h])
+			ip = forwardIp
+			forwardIp += step
+			step = search >> hcLz4z3_skipTrigger
+			search++
+			if forwardIp > mflimitPlusOne {
+				break outer
+			}
+			match = mi
+			forwardH = hashAt(forwardIp)
+			pos[h] = uint32(c)
+			if mi+hcLz4z3_maxOff < c {
+				continue
+			}
+			if binary.LittleEndian.Uint32(src[match:]) == binary.LittleEndian.Uint32(src[ip:]) {
+				break
+			}
+		}
+		for ip > anchor && match > 0 && src[ip-1] == src[match-1] {
+			ip--
+			match--
+		}
+		lit := ip - anchor
+		for {
+			ml := hcLz4z3_count(src, ip+hcLz4z3_minMatch, match+hcLz4z3_minMatch, matchlimit)
+			seqs = append(seqs, hcLz4z3Seq{Lit: lit, Match: ml + hcLz4z3_minMatch, Off: ip - match})
+			ip += ml + hcLz4z3_minMatch
+			anchor = ip
+			if ip >= mflimitPlusOne {
+				break outer
+			}
+			pos[hashAt(ip-2)] = uint32(ip - 2)
+			h := hashAt(ip)
+			mi := int(pos[h])
+			pos[h] = uint32(ip)
+			if mi+hcLz4z3_maxOff >= ip && binary.LittleEndian.Uint32(src[mi:]) == binary.LittleEndian.Uint32(src[ip:]) {
+				match, lit = mi, 0
+				continue
+			}
+			break
+		}
+		ip++
+		forwardH = hashAt(ip)
+	}
+	seqs = append(seqs, hcLz4z3Seq{Lit: n - anchor})
+	return slices.Equal(seqs, orig[k:])
+}

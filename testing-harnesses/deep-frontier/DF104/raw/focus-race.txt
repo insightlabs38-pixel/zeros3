@@ -1,0 +1,10 @@
+# go test -race -count=1 -v -run 'TestDF104|TestDF75Shared' . (final code; targeted only)
+--- PASS: TestDF104DebtCheckpoint (2.33s)
+--- PASS: TestDF104DebtCheckpointCuts (0.41s)
+--- PASS: TestDF104ScanSnapshotTables (0.76s)
+--- PASS: TestDF104SharedUnits (0.27s)
+--- SKIP: TestDF75SharedOpenAgainstLiveWriter (0.00s)
+--- PASS: TestDF75SharedOpenConfirmsInflightUnit (0.03s)
+--- PASS: TestDF75SharedOpenUnconfirmedUnitDegraded (0.21s)
+--- PASS: TestDF75SharedViewPartialGroup (0.21s)
+ok  	zeros3	5.375s

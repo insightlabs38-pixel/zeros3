@@ -1,0 +1,28 @@
+DF34 qualification. Final engine zeros3.go sha256 07c18cfa2da81a819c3743725065efcc9f8803ea84597067e89fb61c879abafe
+(commit d4168f1, frozen; later commits are evidence/report/heartbeat only). Go 1.27.0 linux/amd64, 4 vCPU, 15 GiB.
+
+Fast: scripts/validate.sh fast PASS (gofmt, vet, toc_check zeros3.go 54/54 after renumbering, fast tests).
+Root suite: Q_OUT=testing-harnesses/deep-frontier/DF34/raw/qual T1_TIMEOUT=40m Q_UPDATE_COSTS=1
+  scripts/validate.sh root-qualify (AWS_* unset) -> PASS (full, strict), 2163 of 2163 fresh: 1919 pass, 244 skip,
+  0 fail, no acknowledgement. DF33 2161 (1917/244): added TestDF34RootCandidate, TestDF34GraceKeepsTimedOutEpoch;
+  none removed; no PASS->SKIP. Run 20261204T113247Z-5d949e4b9d24, wall 609 s; test_binary_sha256
+  e406cddb6f0dcb25c706dc79b41905fd82c35aaa8cc51fc58f8d8f2cd1b8c1b4, production binary
+  74625c66b677402dfc8f0c0796561b03a2a5d5acfe7ae98848298745fe032b70. Costs refreshed by the runner from this full run
+  (z4/t1/costs-normal.json + .meta.json); summary.tsv copied to z4/t1/baseline-normal.tsv.
+  TestFB08NativeStreamKeepsVerifiedPrefix (DF33's acknowledged flake) passed; its test race is still open (DF33 hand-off).
+Targeted race: cd testing-harnesses && go run ./harness/t1run -mode race -run '^(TestDF34|TestDF32|TestDF24|TestDF28|
+  TestDF27|TestB7|TestB4OpGate|TestB4ServeMaintenanceWorkflow|TestB4ConcurrentWorkloadDuringPasses|TestB4CancelledPass|
+  TestB5MaintUnderLoad|TestB8OnlineMaintenance|TestB9OnlineMaintenance|TestFB03_Maint)' -test-timeout 50m:
+  55 selected, 49 pass, 6 skip (env-gated scale/profile lanes), 0 fail, 0 data races (raw/race/,
+  run 20261204T114319Z-a4e257fa06). Covers parallel planning with the new candidates, plan cache, online scheduler,
+  maintenance gate waits under load and cancellation.
+Authority gate (planner selection changed): scripts/validate.sh authority FAIL, 151 failures, all pre-existing
+  G1-hook failures; per-test comparison with the DF33 engine differs only in one flaky test and one G1 hook artefact
+  (raw/authority_gate.txt). Stage 2 did not start (authority suite passed in normal mode in root-qualify).
+Fuzz 30 s each: FuzzDF24PlanEntry (270,759 execs), FuzzAuthRecord (222,975) PASS (raw/fuzz.txt). No decoder,
+  format or arithmetic changed; these cover the plan-cache entry and record parsers the changed planner feeds.
+Mutation: 3 mutants (root candidate disabled, wrong versions offered, pending grace drain disabled), all killed.
+Standalone: CGO_ENABLED=0 go build zeros3.go OK, standard library only; two builds identical (raw/build.txt).
+Old reader: no format or feature change. The DF33 binary deep-verifies a store optimized by the DF34 engine
+  (24 changes applied), and so does DF34 (raw/oldreader.txt).
+Crash/publication: publication code unchanged; root suite crash tests pass. Real power loss, real cloud: NOT RUN.

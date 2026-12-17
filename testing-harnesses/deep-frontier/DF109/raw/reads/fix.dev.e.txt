@@ -1,0 +1,9 @@
+DF109RREAD store=dev.exearc.e arm=f bin=be239ee14a9b env=DF109_PASSES=cold,warm DF109_DROP=1 DF109_MAXOPS=48 DF109_CLASSES=r4k,edge  start=2026-12-15T16:24:05Z
+DF109RUN	store=/tmp/df109/scratch/read.29955/store	targets=24	classes=r4k,edge	seed=3434	maxops=48	gomaxprocs=4
+DF109READ	r4k	cold	n=48	p50_us=2892	p95_us=11776	p99_us=42823	max_us=42823	mean_us=4609.8	cpu_us=4760.3	alloc_b=1547449	mallocs=228	stored_b=452	logical_b=564	chunks=0.58	units=0.00	unit_b=0	plain_b=0	out_b=0	restarts=0.00	sources=48	rchar_b=163534	read_b=0	bytes_out=4096	hwm_kib=403160	wall_s=0.222	heap_inuse=400244736
+DF109READ	r4k	warm	n=48	p50_us=1362	p95_us=5658	p99_us=23888	max_us=23888	mean_us=2140.2	cpu_us=2196.0	alloc_b=1093607	mallocs=164	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0	out_b=0	restarts=0.00	sources=48	rchar_b=97272	read_b=0	bytes_out=4096	hwm_kib=446084	wall_s=0.103	heap_inuse=452509696
+DF109READ	edge	cold	n=96	p50_us=967	p95_us=4387	p99_us=9228	max_us=9228	mean_us=1508.5	cpu_us=1568.4	alloc_b=776126	mallocs=165	stored_b=242	logical_b=302	chunks=0.31	units=0.00	unit_b=0	plain_b=0	out_b=0	restarts=0.00	sources=85	rchar_b=49431	read_b=0	bytes_out=2048	hwm_kib=458184	wall_s=0.145	heap_inuse=401956864
+DF109READ	edge	warm	n=96	p50_us=295	p95_us=2779	p99_us=3418	max_us=3418	mean_us=715.3	cpu_us=742.3	alloc_b=393495	mallocs=122	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0	out_b=0	restarts=0.00	sources=85	rchar_b=13973	read_b=0	bytes_out=2048	hwm_kib=464184	wall_s=0.069	heap_inuse=439148544
+--- PASS: TestDF109Read (0.86s)
+PASS
+DF109END 2026-12-15T16:24:06Z

@@ -1,0 +1,46 @@
+== root-qualify: running (log /tmp/claude-0/s/531895914632/scratchpad/vlog/root-qualify.log)
+== root-qualify: FAIL rc=1 (742s) -- last lines of /tmp/claude-0/s/531895914632/scratchpad/vlog/root-qualify.log:
+PASS    1.35s TestFB03_CasStatCost
+[2282/2295]
+PASS    0.73s TestP4DeferredConcurrentWritersRace
+[2283/2295]
+PASS    1.29s TestHardBrotliConcurrentEncodersAreIndependent
+[2284/2295]
+PASS    0.93s TestBundle_CorruptBundleNeverPublishesSnapshot
+[2285/2295]
+PASS    1.50s TestB5BlockedCorruption
+[2286/2295]
+PASS    0.83s TestBundle_ImportUsesGroupedCASPublication
+[2287/2295]
+PASS    0.82s TestCLI_Fork_ResumeAcrossRealProcessKill
+[2288/2295]
+PASS    0.75s TestDF38CollectLostUnprotectedStub
+[2289/2295]
+PASS    0.96s TestC13PresetPackPublication
+[2290/2295]
+PASS    1.33s TestDF33ColdDictSmallObjects
+[2291/2295]
+PASS    1.04s TestB6OracleGap
+[2292/2295]
+PASS    0.67s TestRepair_MixedCorruptAndMissing_Concurrent
+[2293/2295]
+PASS    0.97s TestB7DiscoveryDeterministic
+[2294/2295]
+PASS  740.24s TestB10SpliceCrashMatrix
+[2295/2295]
+t1run: costs not updated: the run has failures
+--- FAIL TestP3_RealKillDuringMaintenance (27.5s)
+=== RUN   TestP3_RealKillDuringMaintenance
+=== RUN   TestP3_RealKillDuringMaintenance/repack
+    zeros3_p3_test.go:1095: repack: uninterrupted run 1.043s; 3 of 24 child runs were killed in flight
+    zeros3_p3_test.go:1097: only 3 of 24 runs were killed in flight: the test is not exercising interruption
+=== RUN   TestP3_RealKillDuringMaintenance/gc
+    zeros3_p3_test.go:1095: gc: uninterrupted run 49ms; 24 of 24 child runs were killed in flight
+--- FAIL: TestP3_RealKillDuringMaintenance (27.52s)
+
+t1run normal (full, strict): 2295 selected of 2295, 2295 fresh, 0 reused: 2046 pass, 248 skip, 1 fail; 0 unexpected skips, 1 failing; build 0.1s wall 741.4s (test wall 6991s, cpu 2796s = 94% of 4 jobs, idle slots 0s, peak rss 2801 MiB, scratch 1341 MiB) bin=2a9669e0cd74 id=1831ac37 run=20261207T094610Z-868e681d0756
+note: costs not updated: the run has failures
+== summary
+  FAIL  742s  root-qualify
+== FAILED stages: root-qualify
+exit 1

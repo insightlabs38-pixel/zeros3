@@ -1,0 +1,28 @@
+# TestDF60Memory, DF60_MEMORY=16: 16 concurrent pack-route ingests (MD5) paused at half body; per-request KiB (HeapInuse deltas; negatives = store/pool state freed vs the primed baseline)
+== inc
+memory n=16 size=2MiB repeat held    519.5 KiB/req  alloc    518.0 KiB/req  inuse after 1 GC    387.5, 2 GC   -128.0 KiB/req
+memory n=16 size=2MiB novel  held   2637.0 KiB/req  alloc   3029.3 KiB/req  inuse after 1 GC    882.5, 2 GC  -2033.5 KiB/req
+memory n=16 size=8MiB repeat held    518.0 KiB/req  alloc    537.1 KiB/req  inuse after 1 GC      1.5, 2 GC   -512.5 KiB/req
+memory n=16 size=8MiB novel  held   2636.5 KiB/req  alloc   3204.5 KiB/req  inuse after 1 GC  -5218.5, 2 GC  -8172.0 KiB/req
+== final
+memory n=16 size=2MiB repeat held   1033.0 KiB/req  alloc   1030.7 KiB/req  inuse after 1 GC    899.5, 2 GC   -126.5 KiB/req
+memory n=16 size=2MiB novel  held   2885.5 KiB/req  alloc   3496.1 KiB/req  inuse after 1 GC   1346.5, 2 GC  -2034.0 KiB/req
+memory n=16 size=8MiB repeat held   1032.5 KiB/req  alloc   1049.9 KiB/req  inuse after 1 GC    515.5, 2 GC   -512.0 KiB/req
+memory n=16 size=8MiB novel  held   2884.0 KiB/req  alloc   3746.7 KiB/req  inuse after 1 GC  -4684.5, 2 GC  -8173.0 KiB/req
+
+== lazy buffer acquisition (adopted)
+memory n=16 size=2MiB repeat held    649.0 KiB/req  alloc    646.4 KiB/req  inuse after 1 GC    514.0, 2 GC   -128.0 KiB/req
+memory n=16 size=2MiB novel  held   2503.5 KiB/req  alloc   3109.1 KiB/req  inuse after 1 GC    957.0, 2 GC  -2036.0 KiB/req
+memory n=16 size=8MiB repeat held    650.5 KiB/req  alloc   1049.8 KiB/req  inuse after 1 GC    517.0, 2 GC   -512.0 KiB/req
+memory n=16 size=8MiB novel  held   2499.0 KiB/req  alloc   3543.6 KiB/req  inuse after 1 GC  -4881.0, 2 GC  -8172.5 KiB/req
+
+# perf: eager (A) vs lazy (B), 3 rounds
+# medians: ns/op (B/A), cpu-ns/op (B/A), B/op A->B, allocs/op A->B
+BenchmarkDF60Store/2MiB/novel/c1             ns     4653453     4328652 0.930 | cpu     9421668     8707183 0.924 | B/op 151368->127650 allocs 252->224 n=3
+BenchmarkDF60Store/2MiB/novel/c2             ns     2103328     2178401 1.036 | cpu     7145471     7149825 1.001 | B/op 101198->81508 allocs 193->173 n=3
+BenchmarkDF60Store/2MiB/repeat/c1            ns     3066050     2938899 0.959 | cpu     6210137     6018661 0.969 | B/op 8849->9562 allocs 110->96 n=3
+BenchmarkDF60Store/2MiB/repeat/c2            ns     1604328     1568210 0.977 | cpu     5878605     5731214 0.975 | B/op 15563->11603 allocs 110->96 n=3
+BenchmarkDF60Store/8MiB/novel/c1             ns    13061269    12455405 0.954 | cpu    30832951    29098793 0.944 | B/op 328615->301079 allocs 609->555 n=3
+BenchmarkDF60Store/8MiB/novel/c2             ns     7836335     7074600 0.903 | cpu    27598845    26113870 0.946 | B/op 243682->226498 allocs 497->467 n=3
+BenchmarkDF60Store/8MiB/repeat/c1            ns    10849518    10789680 0.994 | cpu    24758620    23856748 0.964 | B/op 29438->54058 allocs 370->336 n=3
+BenchmarkDF60Store/8MiB/repeat/c2            ns     6342923     5971036 0.941 | cpu    23419527    22814011 0.974 | B/op 52342->42189 allocs 370->335 n=3

@@ -1,0 +1,48 @@
+== I.go.int.jsonl
+{"label": "full_export", "rc": 0, "wall_s": 0.785, "cpu_s": 2.289, "user_s": 2.18, "sys_s": 0.109, "maxrss_mb": 52.7, "inblk": 0, "outblk": 82480, "vcsw": 1432, "ivcsw": 145, "err": ""}
+{"label": "full_export_base", "rc": 0, "wall_s": 0.809, "cpu_s": 2.484, "user_s": 2.358, "sys_s": 0.126, "maxrss_mb": 47.7, "inblk": 0, "outblk": 75000, "vcsw": 1192, "ivcsw": 104, "err": ""}
+{"label": "full_verify", "rc": 0, "wall_s": 0.308, "cpu_s": 0.736, "user_s": 0.641, "sys_s": 0.095, "maxrss_mb": 33.0, "inblk": 0, "outblk": 8, "vcsw": 1778, "ivcsw": 12, "err": ""}
+{"label": "import_empty", "rc": 0, "wall_s": 0.392, "cpu_s": 0.89, "user_s": 0.743, "sys_s": 0.147, "maxrss_mb": 54.2, "inblk": 0, "outblk": 81968, "vcsw": 1632, "ivcsw": 25, "err": ""}
+{"label": "import_populated", "rc": 0, "wall_s": 0.403, "cpu_s": 0.994, "user_s": 0.812, "sys_s": 0.182, "maxrss_mb": 66.7, "inblk": 0, "outblk": 46720, "vcsw": 1519, "ivcsw": 22, "err": ""}
+{"label": "thin_export", "rc": 0, "wall_s": 0.801, "cpu_s": 1.899, "user_s": 1.699, "sys_s": 0.199, "maxrss_mb": 67.4, "inblk": 0, "outblk": 48416, "vcsw": 854, "ivcsw": 51, "err": ""}
+{"label": "changes_export", "rc": 0, "wall_s": 0.768, "cpu_s": 1.682, "user_s": 1.462, "sys_s": 0.221, "maxrss_mb": 75.7, "inblk": 0, "outblk": 49136, "vcsw": 936, "ivcsw": 94, "err": ""}
+{"label": "thin_verify", "rc": 0, "wall_s": 0.439, "cpu_s": 0.813, "user_s": 0.669, "sys_s": 0.144, "maxrss_mb": 57.4, "inblk": 0, "outblk": 8, "vcsw": 2723, "ivcsw": 12, "err": ""}
+{"label": "changes_verify", "rc": 0, "wall_s": 0.465, "cpu_s": 0.871, "user_s": 0.698, "sys_s": 0.173, "maxrss_mb": 78.2, "inblk": 0, "outblk": 8, "vcsw": 2690, "ivcsw": 6, "err": ""}
+{"label": "thin_import", "rc": 0, "wall_s": 0.449, "cpu_s": 0.89, "user_s": 0.757, "sys_s": 0.133, "maxrss_mb": 62.4, "inblk": 0, "outblk": 46864, "vcsw": 1519, "ivcsw": 57, "err": ""}
+{"label": "changes_import", "rc": 0, "wall_s": 0.507, "cpu_s": 0.94, "user_s": 0.789, "sys_s": 0.151, "maxrss_mb": 67.1, "inblk": 0, "outblk": 46936, "vcsw": 1610, "ivcsw": 29, "err": ""}
+{"label":"sizes","full":42188320,"thin":24754097,"changes":25125347,"d1_kb":40956,"d2_kb":60536,"d3_kb":60536,"d1_files":12,"d3_files":15}
+== I.py13.int.jsonl
+{"label": "full_export", "rc": 0, "wall_s": 0.259, "cpu_s": 0.906, "user_s": 0.854, "sys_s": 0.052, "maxrss_mb": 30.9, "inblk": 0, "outblk": 36032, "vcsw": 357, "ivcsw": 32, "err": ""}
+{"label": "full_export_base", "rc": 0, "wall_s": 0.262, "cpu_s": 0.897, "user_s": 0.834, "sys_s": 0.063, "maxrss_mb": 31.7, "inblk": 0, "outblk": 32504, "vcsw": 343, "ivcsw": 83, "err": ""}
+{"label": "full_verify", "rc": 0, "wall_s": 0.083, "cpu_s": 0.243, "user_s": 0.231, "sys_s": 0.012, "maxrss_mb": 28.9, "inblk": 0, "outblk": 8, "vcsw": 430, "ivcsw": 9, "err": ""}
+{"label": "import_empty", "rc": 0, "wall_s": 0.115, "cpu_s": 0.29, "user_s": 0.244, "sys_s": 0.045, "maxrss_mb": 33.5, "inblk": 0, "outblk": 36128, "vcsw": 389, "ivcsw": 10, "err": ""}
+{"label": "import_populated", "rc": 0, "wall_s": 0.122, "cpu_s": 0.315, "user_s": 0.273, "sys_s": 0.043, "maxrss_mb": 36.5, "inblk": 0, "outblk": 34856, "vcsw": 416, "ivcsw": 12, "err": ""}
+{"label": "thin_export", "rc": 0, "wall_s": 0.303, "cpu_s": 1.017, "user_s": 0.94, "sys_s": 0.077, "maxrss_mb": 32.5, "inblk": 0, "outblk": 34872, "vcsw": 376, "ivcsw": 129, "err": ""}
+{"label": "changes_export", "rc": 0, "wall_s": 0.313, "cpu_s": 1.039, "user_s": 0.943, "sys_s": 0.096, "maxrss_mb": 33.9, "inblk": 0, "outblk": 35048, "vcsw": 274, "ivcsw": 33, "err": ""}
+{"label": "thin_verify", "rc": 0, "wall_s": 0.107, "cpu_s": 0.278, "user_s": 0.254, "sys_s": 0.024, "maxrss_mb": 33.0, "inblk": 0, "outblk": 8, "vcsw": 446, "ivcsw": 31, "err": ""}
+{"label": "changes_verify", "rc": 0, "wall_s": 0.11, "cpu_s": 0.271, "user_s": 0.218, "sys_s": 0.054, "maxrss_mb": 33.3, "inblk": 0, "outblk": 8, "vcsw": 418, "ivcsw": 3, "err": ""}
+{"label": "thin_import", "rc": 0, "wall_s": 0.127, "cpu_s": 0.317, "user_s": 0.287, "sys_s": 0.031, "maxrss_mb": 35.5, "inblk": 0, "outblk": 34960, "vcsw": 364, "ivcsw": 9, "err": ""}
+{"label": "changes_import", "rc": 0, "wall_s": 0.136, "cpu_s": 0.322, "user_s": 0.278, "sys_s": 0.045, "maxrss_mb": 35.9, "inblk": 0, "outblk": 34976, "vcsw": 575, "ivcsw": 116, "err": ""}
+{"label":"sizes","full":18421296,"thin":17826221,"changes":17915842,"d1_kb":18052,"d2_kb":33660,"d3_kb":33660,"d1_files":11,"d3_files":13}
+== I.go.int.sums
+f5c08d7d3bacd6618e2432cae3a2c7ba848eec350b2a52acc76ed43db6e35273  t.zs3b
+8897a0d654dc9a6dfcd40832248e1cc50450167b2a27b0cc23c70e22b3dd43e3  t.zs3d
+419462b17ba899811d1e3aebfa675bd42e0e03b07968817d78040741bc607629  c.zs3d
+21499fa1fff97432d9f7ee7b7d4c1776ec4f96aa60adaa2da978d8045d7f6c68  snapshots/01a26e95-9396-7428-83d1-a7aea9f2b5cf.snap
+df3a5391767c78a705c6e5e8f6cdeed6defdd1558e6393de3790ce75244b7006  snapshots/01a26e95-88f2-7f32-bada-46a4b42d3e25.snap
+21499fa1fff97432d9f7ee7b7d4c1776ec4f96aa60adaa2da978d8045d7f6c68  snapshots/01a26e95-9396-7428-83d1-a7aea9f2b5cf.snap
+df3a5391767c78a705c6e5e8f6cdeed6defdd1558e6393de3790ce75244b7006  snapshots/01a26e95-88f2-7f32-bada-46a4b42d3e25.snap
+21499fa1fff97432d9f7ee7b7d4c1776ec4f96aa60adaa2da978d8045d7f6c68  snapshots/01a26e95-9396-7428-83d1-a7aea9f2b5cf.snap
+df3a5391767c78a705c6e5e8f6cdeed6defdd1558e6393de3790ce75244b7006  snapshots/01a26e95-88f2-7f32-bada-46a4b42d3e25.snap
+21499fa1fff97432d9f7ee7b7d4c1776ec4f96aa60adaa2da978d8045d7f6c68  snapshots/01a26e95-9396-7428-83d1-a7aea9f2b5cf.snap
+== I.py13.int.sums
+9edc028719e3405ea14212609fdf089bb3fc91ab23d5ba35ef36651c113b5c30  t.zs3b
+828b7c596d5856778193deef3e720fe6a4b382a8b8ad6c6bc1add270785b3b90  t.zs3d
+5e59a2188d1389d8a4131f37635c005d0500d4a4fceddffa258cacca380a2a6e  c.zs3d
+2014b6d47d507fe3a1be057814598028ec2bd2e4525cb3a329ed3dbed18e1a3e  snapshots/01a26e95-9a50-7a40-ac9a-ba826d7ad693.snap
+29d807b14e1f0275ef19a1e004764b3f3b86cce3d59f9aaa12e4d8fefb00e481  snapshots/01a26e95-96ed-7af3-9e7d-a4e6a2ed0e81.snap
+2014b6d47d507fe3a1be057814598028ec2bd2e4525cb3a329ed3dbed18e1a3e  snapshots/01a26e95-9a50-7a40-ac9a-ba826d7ad693.snap
+29d807b14e1f0275ef19a1e004764b3f3b86cce3d59f9aaa12e4d8fefb00e481  snapshots/01a26e95-96ed-7af3-9e7d-a4e6a2ed0e81.snap
+2014b6d47d507fe3a1be057814598028ec2bd2e4525cb3a329ed3dbed18e1a3e  snapshots/01a26e95-9a50-7a40-ac9a-ba826d7ad693.snap
+29d807b14e1f0275ef19a1e004764b3f3b86cce3d59f9aaa12e4d8fefb00e481  snapshots/01a26e95-96ed-7af3-9e7d-a4e6a2ed0e81.snap
+2014b6d47d507fe3a1be057814598028ec2bd2e4525cb3a329ed3dbed18e1a3e  snapshots/01a26e95-9a50-7a40-ac9a-ba826d7ad693.snap

@@ -1,0 +1,12 @@
+//go:build df49life && df49base
+
+package main
+
+import "testing"
+
+// The incumbent (DF48 close) has no live graph.
+func df49LifeGraphCheck(t *testing.T, s *Store, name string) {}
+
+func df49LifeGraph(rep *MaintReport) string { return "-" }
+
+func df49LifeExplicit(r *maintRunner, t *testing.T) { r.passWith(t.Context(), false) }

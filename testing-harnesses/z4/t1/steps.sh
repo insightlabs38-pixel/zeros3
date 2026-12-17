@@ -5,10 +5,10 @@ MANDATORY=(gofmt vet vet_harness t1run_negative_controls qualify_negative_contro
   scale_1m large_3x256mib large_3x1gib large_3x2gib real_models zn7_decode_w1 zn7_decode_w2 zn7_decode_w4
   z3_producers g1_coverage_executed economics_pqchain conventional_root conventional_race t1_equivalence)
 
-# the real-model test has its own steps below: it must not ride along in the timed suites
-t1() { local mode=$1; shift; env -u ZEROS3_C1_MODELS -u ZEROS3_C1_PQCHAIN "$S/t1run" -mode "$mode" -fresh -v -allow-skip "$allowskip" -cache "$S/t1cache" -evidence "$O/t1-$CURSTEP.json" "$@"; }
-# tests that skip unless an environment switch selects them; each one that matters has its own mandatory step below
-allowskip='^(TestAuthority(FiveGenerationMatrix|HardCorpusEconomics|Large(Check|Fixture|Profile)|ScaleFixture|ZN7DecodeScaling|ZN7RealModels)|TestB2(Economics|RepBreakdown)|TestP8(Matcher|Migration|Rep)|TestLocalityBench_(CompactOverhead|RunWindows)|TestLocatorScale|TestP1B_PopulatedStoreThroughput|TestP1C_(RecoveryLatency|StoreLayerPutThroughput)|TestP3_(ChurnFixture|HistoryFixture|MaintHelper)|TestP4(Interference|Probe)|TestRep(CodecEconomics|CodecLargeStreaming|GitRealReexports|Measure|OCIRealRegistryComposition))$'
+# the real-model test has its own steps below: it must not ride along in the timed suites. Skips are judged by the exact
+# skip policy (z4/t1/skip-policy.tsv, -strict); QUALIFY_FRESH= (empty) resumes from identity-bound cached passes.
+fresh=${QUALIFY_FRESH-1}
+t1() { local mode=$1; shift; env -u ZEROS3_C1_MODELS -u ZEROS3_C1_PQCHAIN "$S/t1run" -mode "$mode" ${fresh:+-fresh} -v -strict -cache "$S/t1cache" -evidence "$O/t1-$CURSTEP.json" "$@"; }
 authskip='^(TestAuthority|FuzzAuth|FuzzXDelta|TestXDelta)'
 
 run_steps() {

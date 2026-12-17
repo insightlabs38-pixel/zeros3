@@ -1,0 +1,58 @@
+// Research test for lifetime-cover.patch (apply the patch first).
+package main
+
+import (
+	"bytes"
+	"slices"
+	"testing"
+)
+
+// TestDF51SharedCover: with holders > 0 every dictionary byte lies in a
+// ctxCoverWindow-byte window, wholly inside one run, that at least holders
+// sample records contain (checked by substring search); runs start at the
+// returned cuts; holders 0 is DF33's selection.
+func TestDF51SharedCover(t *testing.T) {
+	recs := df33Values(df33BigObjects(300))
+	plain, cuts0 := coverPackDictShared(recs, 64<<10, 0)
+	if cuts0 != nil || !bytes.Equal(plain, coverPackDict(recs, 64<<10)) {
+		t.Fatal("holders 0 is not DF33's selection")
+	}
+	for _, h := range []int{2, 4} {
+		dict, cuts := coverPackDictShared(recs, 64<<10, h)
+		if len(dict) < 1<<10 || len(cuts) == 0 || cuts[0] != 0 || !slices.IsSorted(cuts) {
+			t.Fatalf("holders %d: %d bytes, cuts %v", h, len(dict), cuts[:min(3, len(cuts))])
+		}
+		ends := append(cuts[1:len(cuts):len(cuts)], len(dict))
+		holds := func(w []byte) int {
+			n := 0
+			for _, r := range recs {
+				if bytes.Contains(r, w) {
+					n++
+				}
+			}
+			return n
+		}
+		for r, a := range cuts {
+			run := dict[a:ends[r]]
+			covered := make([]bool, len(run))
+			for i := 0; i+ctxCoverWindow <= len(run); i++ {
+				if holds(run[i:i+ctxCoverWindow]) >= h {
+					for j := i; j < i+ctxCoverWindow; j++ {
+						covered[j] = true
+					}
+				}
+			}
+			if i := slices.Index(covered, false); i >= 0 {
+				t.Fatalf("holders %d: run %d byte %d is in no window %d records hold", h, r, i, h)
+			}
+		}
+	}
+	// unshared records: nothing qualifies
+	var rnd [][]byte
+	for i := range 20 {
+		rnd = append(rnd, b5Text(uint64(7000+i), 8<<10))
+	}
+	if d, _ := coverPackDictShared(rnd, 32<<10, 4); len(d) > 0 && len(d) < 1<<10 {
+		t.Fatalf("a dictionary under 1 KiB: %d", len(d))
+	}
+}

@@ -1,0 +1,15 @@
+91310:		rd.async = os.Getenv("ZEROS3_DF70_NOASYNC") == "" && (ctx.prefetch || os.Getenv("ZEROS3_DF70_ASYNCALWAYS") != "") && runtime.GOMAXPROCS(0) > 1 && man.TotalLength > authReadPiece
+pf: BenchmarkDF70Par/auth4m-4 wall 3562032 cpu 5737510 B 1878375 | BenchmarkDF70Par/authtxt4m-4 wall 3502686 cpu 5184587 B 1541401 | 
+pf noasync: BenchmarkDF70Par/auth4m-4 wall 4349425 cpu 5343877 B 1352193 | BenchmarkDF70Par/authtxt4m-4 wall 4145308 cpu 4871487 B 1015861 | 
+nopf: BenchmarkDF70Par/auth4m-4 wall 4123519 cpu 4187623 B 1338084 | BenchmarkDF70Par/authtxt4m-4 wall 3882178 cpu 3955463 B 1004587 | 
+nopf asyncalways: BenchmarkDF70Par/auth4m-4 wall 3539281 cpu 5110330 B 1862890 | BenchmarkDF70Par/authtxt4m-4 wall 3490620 cpu 4766017 B 1529841 | 
+pf: BenchmarkDF70Par/auth4m-4 wall 3436739 cpu 5611713 B 1877920 | BenchmarkDF70Par/authtxt4m-4 wall 3409716 cpu 5135883 B 1540806 | 
+pf noasync: BenchmarkDF70Par/auth4m-4 wall 4417357 cpu 5437460 B 1352320 | BenchmarkDF70Par/authtxt4m-4 wall 4074454 cpu 4784693 B 1015516 | 
+nopf: BenchmarkDF70Par/auth4m-4 wall 4153688 cpu 4218200 B 1338159 | BenchmarkDF70Par/authtxt4m-4 wall 3712844 cpu 3830470 B 1004515 | 
+nopf asyncalways: BenchmarkDF70Par/auth4m-4 wall 3629030 cpu 5220160 B 1864122 | BenchmarkDF70Par/authtxt4m-4 wall 3508884 cpu 4771130 B 1529958 | 
+pf: BenchmarkDF70Par/auth4m-4 wall 3488870 cpu 5693943 B 1877585 | BenchmarkDF70Par/authtxt4m-4 wall 3488251 cpu 5181467 B 1541050 | 
+pf noasync: BenchmarkDF70Par/auth4m-4 wall 4508145 cpu 5482443 B 1352340 | BenchmarkDF70Par/authtxt4m-4 wall 4025753 cpu 4757670 B 1015842 | 
+nopf: BenchmarkDF70Par/auth4m-4 wall 4000999 cpu 4096077 B 1337865 | BenchmarkDF70Par/authtxt4m-4 wall 3691621 cpu 3803607 B 1004515 | 
+nopf asyncalways: BenchmarkDF70Par/auth4m-4 wall 3625756 cpu 5187650 B 1864076 | BenchmarkDF70Par/authtxt4m-4 wall 3534330 cpu 4780497 B 1529812 | 
+
+[exited with code 0]

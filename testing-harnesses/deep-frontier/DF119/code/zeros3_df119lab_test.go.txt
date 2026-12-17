@@ -1,0 +1,400 @@
+//go:build df119lab
+
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// DF119 lab: managed backup lifecycle on authentic source-tree histories.
+// DF119_FAMILY=go (dev: Go 1.24.7 -> 1.25.1 -> 1.27.0, src/{crypto,net,go,
+// cmd/compile}) or py (held out: CPython 3.11 -> 3.12 -> 3.13 stdlib .py).
+// Steps: G0 ingest+cold+offload, B0; B1 quiet; G1 sparse edit (generated:
+// every 97th file gets a trailing comment line), B2; G2 next release, B3;
+// G3 next release + prune keep-last 1 + gc + offload, B4; V verify -remote;
+// RR reader restore; RL local restore; release b0..b3; collect; Vb.
+// Every step prints one JSON line: wall, cpu, /proc/self/io deltas, remote
+// requests counted at the in-process endpoint, artifact allocation.
+// The arm is the compiled tree; df119LabBase (df119lab_arm_test.go) says
+// whether the arm passes the previous artifact as a base.
+
+type df119Count struct {
+	gets, getBytes, heads, lists, puts, putBytes, dels atomic.Int64
+}
+
+type df119Counter struct {
+	h http.Handler
+	c *df119Count
+}
+
+type df119CW struct {
+	http.ResponseWriter
+	n *atomic.Int64
+}
+
+func (w df119CW) Write(p []byte) (int, error) { w.n.Add(int64(len(p))); return w.ResponseWriter.Write(p) }
+
+func (c df119Counter) ServeHTTP(w http.ResponseWriter, q *http.Request) {
+	switch {
+	case q.Method == http.MethodGet && (q.URL.Query().Has("list-type") || q.URL.RawQuery == "" && strings.Count(strings.Trim(q.URL.Path, "/"), "/") == 0):
+		c.c.lists.Add(1)
+	case q.Method == http.MethodGet:
+		c.c.gets.Add(1)
+		w = df119CW{w, &c.c.getBytes}
+	case q.Method == http.MethodHead:
+		c.c.heads.Add(1)
+	case q.Method == http.MethodPut:
+		c.c.puts.Add(1)
+		c.c.putBytes.Add(max(0, q.ContentLength))
+	case q.Method == http.MethodDelete:
+		c.c.dels.Add(1)
+	}
+	c.h.ServeHTTP(w, q)
+}
+
+func df119Remote(t *testing.T) (*df22Remote, *df119Count) {
+	oldDisk := remoteDiskCacheBytes
+	remoteDiskCacheBytes = 0
+	t.Cleanup(func() { remoteDiskCacheBytes = oldDisk })
+	store, err := OpenStore(t.TempDir())
+	mustOK(t, err)
+	t.Cleanup(func() { store.Close() })
+	mustOK(t, store.CreateBucket("remote-packs"))
+	creds := Credentials{AccessKeyID: "AKIADF22REMOTEACCESS1", SecretAccessKey: "DF22RemoteSecretKeyForZeroS3Tests012345"}
+	c := &df119Count{}
+	ts := httptest.NewServer(df119Counter{NewServer(store, creds, "us-east-1"), c})
+	t.Cleanup(ts.Close)
+	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", creds.AccessKeyID)
+	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", creds.SecretAccessKey)
+	return &df22Remote{url: ts.URL, store: store, bucket: "remote-packs"}, c
+}
+
+type df119IO struct{ rchar, wchar, rb, wb int64 }
+
+func df119ReadIO() df119IO {
+	data, _ := os.ReadFile("/proc/self/io")
+	var r df119IO
+	for _, l := range strings.Split(string(data), "\n") {
+		k, v, _ := strings.Cut(l, ": ")
+		n, _ := strconv.ParseInt(v, 10, 64)
+		switch k {
+		case "rchar":
+			r.rchar = n
+		case "wchar":
+			r.wchar = n
+		case "read_bytes":
+			r.rb = n
+		case "write_bytes":
+			r.wb = n
+		}
+	}
+	return r
+}
+
+func df119CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+// df119Alloc sums allocated bytes under dirs, each inode once.
+func df119Alloc(dirs ...string) (alloc, apparent int64) {
+	seen := map[[2]uint64]bool{}
+	for _, d := range dirs {
+		filepath.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
+			if err != nil {
+				return nil
+			}
+			fi, err := os.Lstat(p)
+			if err != nil {
+				return nil
+			}
+			st := fi.Sys().(*syscall.Stat_t)
+			k := [2]uint64{st.Dev, st.Ino}
+			if seen[k] {
+				return nil
+			}
+			seen[k] = true
+			alloc += st.Blocks * 512
+			if fi.Mode().IsRegular() {
+				apparent += fi.Size()
+			}
+			return nil
+		})
+	}
+	return
+}
+
+func df119Gens(t *testing.T) [][2]string { // (root, label)
+	switch os.Getenv("DF119_FAMILY") {
+	case "py":
+		return [][2]string{{"/usr/lib/python3.11", "py3.11"}, {"/usr/lib/python3.12", "py3.12"}, {"/usr/lib/python3.13", "py3.13"}}
+	default:
+		home, _ := os.UserHomeDir()
+		return [][2]string{{"/usr/local/go1.24.7/src", "go1.24.7"}, {"/usr/local/go1.25.1/src", "go1.25.1"},
+			{filepath.Join(home, "go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src"), "go1.27.0"}}
+	}
+}
+
+// df119Tree reads the family's files of one generation (key -> body).
+func df119Tree(t *testing.T, root string) map[string][]byte {
+	out := map[string][]byte{}
+	py := os.Getenv("DF119_FAMILY") == "py"
+	sub := []string{"crypto", "net", "go", "cmd/compile"}
+	if os.Getenv("DF119_SCALE") == "full" {
+		sub = []string{""}
+	}
+	if py {
+		sub = []string{""}
+	}
+	for _, s := range sub {
+		filepath.WalkDir(filepath.Join(root, s), func(p string, e fs.DirEntry, err error) error {
+			if err != nil {
+				return nil
+			}
+			if e.IsDir() {
+				if n := e.Name(); n == "__pycache__" || n == "site-packages" || n == "dist-packages" || n == "testdata" && py {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if !e.Type().IsRegular() || py && !strings.HasSuffix(p, ".py") {
+				return nil
+			}
+			b, err := os.ReadFile(p)
+			if err != nil || len(b) == 0 || len(b) > 8<<20 {
+				return nil
+			}
+			rel, _ := filepath.Rel(root, p)
+			out[filepath.ToSlash(rel)] = b
+			return nil
+		})
+	}
+	return out
+}
+
+// df119Apply makes the store's bucket b equal tree (puts changed, deletes gone).
+func df119Apply(t *testing.T, dir string, cur, next map[string][]byte) {
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	if len(cur) == 0 {
+		mustOK(t, s.CreateBucket("b"))
+	}
+	for _, k := range slices.Sorted(func(y func(string) bool) {
+		for k := range next {
+			if !y(k) {
+				return
+			}
+		}
+	}) {
+		if b, ok := cur[k]; ok && bytes.Equal(b, next[k]) {
+			continue
+		}
+		_, err := s.PutObject("b", k, next[k], "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	for k := range cur {
+		if _, ok := next[k]; !ok {
+			mustOK(t, s.DeleteObject("b", k))
+		}
+	}
+	mustOK(t, s.Close())
+}
+
+func df119Offload(t *testing.T, dir string) {
+	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
+		t.Fatal(err)
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	opt := DefaultRemoteOffloadOptions()
+	opt.Apply = true
+	_, err = s.remoteOffload(opt)
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	closeRemoteStore(dir)
+}
+
+func df119Check(t *testing.T, dir string, want map[string][]byte) {
+	closeRemoteStore(dir)
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer func() { s.Close(); closeRemoteStore(dir) }()
+	df22ReadAll(t, s, want)
+}
+
+func TestDF119LabLifecycle(t *testing.T) {
+	r, cnt := df119Remote(t)
+	work := os.Getenv("DF119_WORK")
+	if work != "" {
+		os.RemoveAll(work)
+	}
+	if work == "" {
+		work = t.TempDir()
+	}
+	gens := df119Gens(t)
+	trees := make([]map[string][]byte, len(gens))
+	for i, g := range gens {
+		trees[i] = df119Tree(t, g[0])
+	}
+	// a sparse edit of generation 0 (generated)
+	edit := map[string][]byte{}
+	i := 0
+	for _, k := range slices.Sorted(func(y func(string) bool) {
+		for k := range trees[0] {
+			if !y(k) {
+				return
+			}
+		}
+	}) {
+		edit[k] = trees[0][k]
+		if i%97 == 0 {
+			edit[k] = append(slices.Clip(trees[0][k]), []byte("\n// df119 edit\n")...)
+		}
+		i++
+	}
+	dir := filepath.Join(work, "store")
+	arts := filepath.Join(work, "arts")
+	mustOK(t, os.MkdirAll(dir, 0o755))
+	mustOK(t, os.MkdirAll(arts, 0o755))
+	out := bufio.NewWriter(os.Stdout)
+	defer out.Flush()
+	fam := os.Getenv("DF119_FAMILY")
+	arm := df119LabArm
+	type step struct {
+		name string
+		fn   func() map[string]any
+	}
+	var made []string
+	backup := func(n int) func() map[string]any {
+		return func() map[string]any {
+			dest := filepath.Join(arts, fmt.Sprintf("b%d", n))
+			opt := RemoteBackupOptions{Dest: dest}
+			if len(made) > 0 {
+				df119LabBase(&opt, made[len(made)-1])
+			}
+			rep, err := RemoteBackupCreate(dir, opt)
+			mustOK(t, err)
+			made = append(made, dest)
+			a, _ := df119Alloc(dest)
+			all, _ := df119Alloc(arts)
+			var m map[string]any
+			b, _ := json.Marshal(rep)
+			json.Unmarshal(b, &m)
+			m["artifact_alloc"], m["all_artifacts_alloc"] = a, all
+			return m
+		}
+	}
+	cur := map[string][]byte{}
+	steps := []step{
+		{"G0", func() map[string]any {
+			df119Apply(t, dir, cur, trees[0])
+			cur = trees[0]
+			df22Init(t, dir, r, "lab")
+			df119Offload(t, dir)
+			return nil
+		}},
+		{"B0", backup(0)},
+		{"B1quiet", backup(1)},
+		{"G1edit", func() map[string]any { df119Apply(t, dir, cur, edit); cur = edit; df119Offload(t, dir); return nil }},
+		{"B2", backup(2)},
+		{"G2", func() map[string]any { df119Apply(t, dir, cur, trees[1]); cur = trees[1]; df119Offload(t, dir); return nil }},
+		{"B3", backup(3)},
+		{"G3prune", func() map[string]any {
+			df119Apply(t, dir, cur, trees[2])
+			cur = trees[2]
+			one := 1
+			_, err := pruneHistoryStore(dir, historyPruneOptions{Bucket: "b", KeepLast: &one}, true)
+			mustOK(t, err)
+			_, err = gcCollect(dir, true)
+			mustOK(t, err)
+			df119Offload(t, dir)
+			return nil
+		}},
+		{"B4", backup(4)},
+		{"V4", func() map[string]any {
+			rep, err := RemoteBackupVerify(made[4], true)
+			mustOK(t, err)
+			return map[string]any{"verified_bytes": rep.VerifiedBytes, "files": rep.Files}
+		}},
+		{"RR4", func() map[string]any {
+			rep, err := RemoteBackupRestore(RemoteRestoreOptions{Artifact: made[4], Dest: filepath.Join(work, "rr"), Mode: remoteRoleReader})
+			mustOK(t, err)
+			return map[string]any{"verified_bytes": rep.VerifiedBytes, "bytes": rep.Bytes}
+		}},
+		{"FR4", func() map[string]any { // first verified read from the reader restore
+			rr := filepath.Join(work, "rr")
+			closeRemoteStore(rr)
+			s, err := OpenStore(rr)
+			mustOK(t, err)
+			defer func() { s.Close(); closeRemoteStore(rr) }()
+			k := slices.Sorted(func(y func(string) bool) {
+				for k := range cur {
+					if !y(k) {
+						return
+					}
+				}
+			})[len(cur)/2]
+			df22ReadAll(t, s, map[string][]byte{k: cur[k]})
+			return map[string]any{"key": k}
+		}},
+		{"RL4", func() map[string]any {
+			rep, err := RemoteBackupRestore(RemoteRestoreOptions{Artifact: made[4], Dest: filepath.Join(work, "rl"), Mode: "local"})
+			mustOK(t, err)
+			return map[string]any{"recalled_bytes": rep.RecalledBytes, "bytes": rep.Bytes}
+		}},
+		{"REL", func() map[string]any {
+			for _, m := range made[:4] {
+				rec, err := readBackupRecord(m)
+				mustOK(t, err)
+				_, err = RemoteBackupRelease(dir, rec.Backup, true)
+				mustOK(t, err)
+			}
+			rep, err := df38Collect(t, dir)
+			mustOK(t, err)
+			b, _ := json.Marshal(rep)
+			var m map[string]any
+			json.Unmarshal(b, &m)
+			return m
+		}},
+		{"Vb4", func() map[string]any {
+			rep, err := RemoteBackupVerify(made[4], true)
+			mustOK(t, err)
+			return map[string]any{"verified_bytes": rep.VerifiedBytes}
+		}},
+	}
+	for _, s := range steps {
+		g0, gb0, h0, l0, p0, pb0 := cnt.gets.Load(), cnt.getBytes.Load(), cnt.heads.Load(), cnt.lists.Load(), cnt.puts.Load(), cnt.putBytes.Load()
+		io0, cpu0, t0 := df119ReadIO(), df119CPU(), time.Now()
+		extra := s.fn()
+		wall, cpu, io1 := time.Since(t0), df119CPU()-cpu0, df119ReadIO()
+		line := map[string]any{"family": fam, "arm": arm, "step": s.name, "wall_s": wall.Seconds(), "cpu_s": cpu.Seconds(),
+			"rchar": io1.rchar - io0.rchar, "wchar": io1.wchar - io0.wchar, "read_bytes": io1.rb - io0.rb, "write_bytes": io1.wb - io0.wb,
+			"gets": cnt.gets.Load() - g0, "get_bytes": cnt.getBytes.Load() - gb0, "heads": cnt.heads.Load() - h0, "lists": cnt.lists.Load() - l0,
+			"puts": cnt.puts.Load() - p0, "put_bytes": cnt.putBytes.Load() - pb0}
+		if extra != nil {
+			line["rep"] = extra
+		}
+		b, _ := json.Marshal(line)
+		fmt.Fprintln(out, string(b))
+		out.Flush()
+	}
+	// exact oracle: both restores read every current object of the last generation
+	df119Check(t, filepath.Join(work, "rr"), cur)
+	df119Check(t, filepath.Join(work, "rl"), cur)
+}

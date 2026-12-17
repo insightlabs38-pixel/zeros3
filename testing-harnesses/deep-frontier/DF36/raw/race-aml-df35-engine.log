@@ -1,0 +1,122 @@
+==================
+WARNING: DATA RACE
+Write at 0x00c0005c8d20 by goroutine 9:
+  zeros3.(*agLog).reset()
+      /home/user/w36/wt-base/zeros3.go:94711 +0x256
+  zeros3.(*Store).authLowerFloor()
+      /home/user/w36/wt-base/zeros3.go:82196 +0x3d7
+  zeros3.(*Store).AuthorityRevertAll()
+      /home/user/w36/wt-base/zeros3.go:82167 +0x9aa
+  zeros3.TestAuthorityMixedLifecycle()
+      /home/user/w36/wt-base/zeros3_authority_test.go:4856 +0xe84
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+
+Previous read at 0x00c0005c8d20 by goroutine 4557:
+  zeros3.(*Store).authLoad()
+      /home/user/w36/wt-base/zeros3.go:77409 +0x1f3
+  zeros3.(*Store).authOpenReader()
+      /home/user/w36/wt-base/zeros3.go:79275 +0xd6
+  zeros3.(*Store).openServedReader()
+      /home/user/w36/wt-base/zeros3.go:63992 +0x12c
+  zeros3.(*Store).openObjectReader()
+      /home/user/w36/wt-base/zeros3.go:63986 +0x3dc
+  zeros3.TestAuthorityMixedLifecycle.func2()
+      /home/user/w36/wt-base/zeros3_authority_test.go:4835 +0x488
+  zeros3.TestAuthorityMixedLifecycle.gowrap1()
+      /home/user/w36/wt-base/zeros3_authority_test.go:4852 +0x38
+
+Goroutine 9 (running) created at:
+  testing.(*T).Run()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0xb12
+  testing.runTests.func1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2742 +0x84
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.runTests()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2740 +0x9e9
+  testing.(*M).Run()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2600 +0xf44
+  zeros3.TestMain()
+      /home/user/w36/wt-base/zeros3_test.go:135 +0xb9
+  main.main()
+      _testmain.go:4486 +0x171
+
+Goroutine 4557 (running) created at:
+  zeros3.TestAuthorityMixedLifecycle()
+      /home/user/w36/wt-base/zeros3_authority_test.go:4818 +0xb12
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0005c8d20 by goroutine 4560:
+  zeros3.(*agLog).reset()
+      /home/user/w36/wt-base/zeros3.go:94711 +0x256
+  zeros3.(*Store).agReloadLocked()
+      /home/user/w36/wt-base/zeros3.go:94717 +0x4e
+  zeros3.(*Store).agTailLocked()
+      /home/user/w36/wt-base/zeros3.go:94809 +0x12c6
+  zeros3.(*Store).agRefresh()
+      /home/user/w36/wt-base/zeros3.go:94781 +0x2fe
+  zeros3.(*Store).agLookup()
+      /home/user/w36/wt-base/zeros3.go:94830 +0x31
+  zeros3.(*Store).agLoadRecord()
+      /home/user/w36/wt-base/zeros3.go:94864 +0x69
+  zeros3.(*Store).authLoad()
+      /home/user/w36/wt-base/zeros3.go:77401 +0xda
+  zeros3.(*Store).authOpenReader()
+      /home/user/w36/wt-base/zeros3.go:79275 +0xd6
+  zeros3.(*Store).openServedReader()
+      /home/user/w36/wt-base/zeros3.go:63992 +0x12c
+  zeros3.(*Store).openObjectReader()
+      /home/user/w36/wt-base/zeros3.go:63986 +0x3dc
+  zeros3.TestAuthorityMixedLifecycle.func2()
+      /home/user/w36/wt-base/zeros3_authority_test.go:4835 +0x488
+  zeros3.TestAuthorityMixedLifecycle.gowrap1()
+      /home/user/w36/wt-base/zeros3_authority_test.go:4852 +0x38
+
+Previous read at 0x00c0005c8d20 by goroutine 4559:
+  zeros3.(*Store).authLoad()
+      /home/user/w36/wt-base/zeros3.go:77409 +0x1f3
+  zeros3.(*Store).authOpenReader()
+      /home/user/w36/wt-base/zeros3.go:79275 +0xd6
+  zeros3.(*Store).openServedReader()
+      /home/user/w36/wt-base/zeros3.go:63992 +0x12c
+  zeros3.(*Store).openObjectReader()
+      /home/user/w36/wt-base/zeros3.go:63986 +0x3dc
+  zeros3.TestAuthorityMixedLifecycle.func2()
+      /home/user/w36/wt-base/zeros3_authority_test.go:4835 +0x488
+  zeros3.TestAuthorityMixedLifecycle.gowrap1()
+      /home/user/w36/wt-base/zeros3_authority_test.go:4852 +0x38
+
+Goroutine 4560 (running) created at:
+  zeros3.TestAuthorityMixedLifecycle()
+      /home/user/w36/wt-base/zeros3_authority_test.go:4818 +0xb12
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+
+Goroutine 4559 (running) created at:
+  zeros3.TestAuthorityMixedLifecycle()
+      /home/user/w36/wt-base/zeros3_authority_test.go:4818 +0xb12
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+==================
+2026/12/04 18:31:16 zeros3: authoritative body of manifest 01a24252-d7c7-7695-babb-19a182da9902 unreadable, trying its CDC chunk list: pack: chunk 4bd28aea2bad01546e690f66a7381a56b329fbe07c4cb30b586a51d18491361b is corrupt (content hash mismatch)
+2026/12/04 18:31:16 zeros3: authoritative body of manifest 01a24252-d7e5-78ef-a8f1-37554b5ed61d unreadable, trying its CDC chunk list: pack: chunk 4bd28aea2bad01546e690f66a7381a56b329fbe07c4cb30b586a51d18491361b is corrupt (content hash mismatch)
+2026/12/04 18:31:16 zeros3: authoritative body of manifest 01a24252-d804-74cb-9ece-8115fb6d0edb unreadable, trying its CDC chunk list: pack: chunk 4bd28aea2bad01546e690f66a7381a56b329fbe07c4cb30b586a51d18491361b is corrupt (content hash mismatch)
+2026/12/04 18:31:16 zeros3: authoritative body of manifest 01a24252-d821-7f70-ab31-f2e218bd8bfc unreadable, trying its CDC chunk list: pack: chunk 4bd28aea2bad01546e690f66a7381a56b329fbe07c4cb30b586a51d18491361b is corrupt (content hash mismatch)
+2026/12/04 18:31:16 zeros3: authoritative body of manifest 01a24252-d83e-7695-b515-4f24b2687e87 unreadable, trying its CDC chunk list: pack: chunk 4bd28aea2bad01546e690f66a7381a56b329fbe07c4cb30b586a51d18491361b is corrupt (content hash mismatch)
+--- FAIL: TestAuthorityMixedLifecycle (21.94s)
+    testing.go:1865: race detected during execution of test
+FAIL
+FAIL	zeros3	21.977s
+FAIL

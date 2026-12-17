@@ -1,0 +1,18 @@
+//go:build f16cost
+
+package main
+
+import "os"
+
+// DF51 experiment arms (DF47's; the lifetime-cover knobs live in lifetime-cover.patch).
+func init() {
+	if os.Getenv("F16_NOPLAIN") == "1" {
+		plainCarryEnabled = false
+	}
+	if os.Getenv("F16_NOCARRY") == "1" {
+		coldCarryEnabled = false
+	}
+	if os.Getenv("F16_NOGUARD") == "1" {
+		liveCoverCheck = false
+	}
+}

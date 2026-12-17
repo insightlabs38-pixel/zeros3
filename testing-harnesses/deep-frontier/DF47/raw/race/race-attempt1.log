@@ -1,0 +1,104 @@
+t1run: 43 of 64 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-race.json (refresh: -update-costs on a full run)
+FAIL    0.33s TestDF35SmallContextFallsBackWithoutMembers
+--- FAIL TestDF35SmallContextFallsBackWithoutMembers (0.3s)
+=== RUN   TestDF35SmallContextFallsBackWithoutMembers
+==================
+WARNING: DATA RACE
+Read at 0x00c00020ae78 by goroutine 29:
+  zeros3.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /home/user/zeros3/zeros3_df35_test.go:199 +0x44
+  zeros3.(*Store).stageRecordsParallel.func2.3()
+      /home/user/zeros3/zeros3.go:33789 +0x2ae
+  zeros3.parallelForState[go.shape.*uint8].func1()
+      /home/user/zeros3/zeros3.go:31639 +0x1cb
+
+Previous write at 0x00c00020ae78 by goroutine 28:
+  zeros3.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /home/user/zeros3/zeros3_df35_test.go:199 +0x56
+  zeros3.(*Store).stageRecordsParallel.func2.3()
+      /home/user/zeros3/zeros3.go:33789 +0x2ae
+  zeros3.parallelForState[go.shape.*uint8].func1()
+      /home/user/zeros3/zeros3.go:31639 +0x1cb
+
+Goroutine 29 (running) created at:
+  zeros3.parallelForState[go.shape.*uint8]()
+      /home/user/zeros3/zeros3.go:31629 +0x125
+  zeros3.(*Store).stageRecordsParallel.func2()
+      /home/user/zeros3/zeros3.go:33768 +0x232
+  zeros3.(*Store).stageRecordsParallel.func3.1()
+      /home/user/zeros3/zeros3.go:33810 +0x4f
+
+Goroutine 28 (running) created at:
+  zeros3.parallelForState[go.shape.*uint8]()
+      /home/user/zeros3/zeros3.go:31629 +0x125
+  zeros3.(*Store).stageRecordsParallel.func2()
+      /home/user/zeros3/zeros3.go:33768 +0x232
+  zeros3.(*Store).stageRecordsParallel.func3.1()
+      /home/user/zeros3/zeros3.go:33810 +0x4f
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c00020ae78 by goroutine 29:
+  zeros3.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /home/user/zeros3/zeros3_df35_test.go:199 +0x56
+  zeros3.(*Store).stageRecordsParallel.func2.3()
+      /home/user/zeros3/zeros3.go:33789 +0x2ae
+  zeros3.parallelForState[go.shape.*uint8].func1()
+      /home/user/zeros3/zeros3.go:31639 +0x1cb
+
+Previous write at 0x00c00020ae78 by goroutine 28:
+  zeros3.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /home/user/zeros3/zeros3_df35_test.go:19
+...[output truncated]...
+      /home/user/zeros3/zeros3.go:33768 +0x232
+  zeros3.(*Store).stageRecordsParallel.func3.1()
+      /home/user/zeros3/zeros3.go:33810 +0x4f
+
+Goroutine 28 (running) created at:
+  zeros3.parallelForState[go.shape.*uint8]()
+      /home/user/zeros3/zeros3.go:31629 +0x125
+  zeros3.(*Store).stageRecordsParallel.func2()
+      /home/user/zeros3/zeros3.go:33768 +0x232
+  zeros3.(*Store).stageRecordsParallel.func3.1()
+      /home/user/zeros3/zeros3.go:33810 +0x4f
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c00020ae78 by goroutine 38:
+  zeros3.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /home/user/zeros3/zeros3_df35_test.go:199 +0x56
+  zeros3.(*Store).stageRecordsParallel.func2.3()
+      /home/user/zeros3/zeros3.go:33789 +0x2ae
+  zeros3.parallelForState[go.shape.*uint8].func1()
+      /home/user/zeros3/zeros3.go:31639 +0x1cb
+
+Previous read at 0x00c00020ae78 by goroutine 36:
+  zeros3.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /home/user/zeros3/zeros3_df35_test.go:201 +0xb0
+  zeros3.(*Store).stageRecordsParallel.func2.3()
+      /home/user/zeros3/zeros3.go:33789 +0x2ae
+  zeros3.parallelForState[go.shape.*uint8].func1()
+      /home/user/zeros3/zeros3.go:31639 +0x1cb
+
+Goroutine 38 (running) created at:
+  zeros3.parallelForState[go.shape.*uint8]()
+      /home/user/zeros3/zeros3.go:31629 +0x125
+  zeros3.(*Store).stageRecordsParallel.func2()
+      /home/user/zeros3/zeros3.go:33768 +0x232
+  zeros3.(*Store).stageRecordsParallel.func3.1()
+      /home/user/zeros3/zeros3.go:33810 +0x4f
+
+Goroutine 36 (running) created at:
+  zeros3.parallelForState[go.shape.*uint8]()
+      /home/user/zeros3/zeros3.go:31629 +0x125
+  zeros3.(*Store).stageRecordsParallel.func2()
+      /home/user/zeros3/zeros3.go:33768 +0x232
+  zeros3.(*Store).stageRecordsParallel.func3.1()
+      /home/user/zeros3/zeros3.go:33810 +0x4f
+==================
+    testing.go:1865: race detected during execution of test
+--- FAIL: TestDF35SmallContextFallsBackWithoutMembers (0.33s)
+
+t1run race (subset, non-strict): 64 selected of 2280, 64 fresh, 0 reused: 62 pass, 1 skip, 1 fail; 0 unexpected skips, 1 failing; build 78.8s wall 170.1s (test wall 316s, cpu 310s = 85% of 4 jobs, idle slots 0s, peak rss 648 MiB, scratch 24 MiB) bin=b2c5451b8cf9 id=87468c7c run=20261207T020951Z-2ebe2947d8be
+note: ambient credentials withheld from the tests: AWS_SECRET_ACCESS_KEY,AWS_ACCESS_KEY_ID,AWS_CA_BUNDLE
+exit status 1

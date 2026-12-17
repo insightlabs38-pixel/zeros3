@@ -1,0 +1,7 @@
+# authority attempt 1 failures (hook lane; t1 results ids: 0415029f = authority normal, 047fedb2 = authority-race); first assertion line
+0415029f	TestB4InFlightPutAcrossPass	20261209T041850Z-b2370c0f964b	2026-12-09T04:29:54Z	zeros3_b4_test.go:354: G1 returned while an operation older than the mark was running
+047fedb2	TestB4InFlightPutAcrossPass	20261209T043813Z-ff889f349d3c	2026-12-09T05:07:09Z	zeros3_b4_test.go:354: G1 returned while an operation older than the mark was running
+047fedb2	TestDF46ColdCarryRefusesDamage	20261209T043813Z-ff889f349d3c	2026-12-09T06:24:23Z	zeros3_df46_test.go:248: intact dictionary not kept: <nil> false
+047fedb2	TestDF55ScanWindowSeekAndCancel	20261209T043813Z-ff889f349d3c	2026-12-09T06:31:34Z	zeros3_df55_scan_test.go:220: goroutines 13 after closing scans, 10 before
+047fedb2	TestFB02_PeerResponsesAreBounded	20261209T043813Z-ff889f349d3c	2026-12-09T06:36:37Z	zeros3_fb02_checksum_test.go:799: reading an endless answer allocated 330887760 bytes
+047fedb2	TestFB03_ConcurrentSinksLinearizable	20261209T043813Z-ff889f349d3c	2026-12-09T06:37:02Z	zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retired packs: open /tmp/claude-0/s/608597858066/scratchpad

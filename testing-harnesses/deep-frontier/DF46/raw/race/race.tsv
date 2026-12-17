@@ -1,0 +1,25 @@
+# t1run t1run-v4 mode=race scope=subset strict=false run=20261206T231109Z-9270bb7079bc identity=aee355ae89199eaa0ec554c9 test_binary=125b697a63282c55803fda10c124d7363c53cec89c64fcb127526f3adf90279c production_binary=2435708488e8d12d5fbdfb54f54c9d91013c3df37ac2c506a33e126650f8cf80 git=9975cbb88998721619267a4b6edda10cc79c2244 selection=b0ba61e8b6455d59 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestDF23NativeColdRoundTrip	40.94	1	20261206T231109Z-9270bb7079bc		
+pass	TestDF33BigDictLifecycle	43.02	1	20261206T231109Z-9270bb7079bc		
+pass	TestDF33ColdDictSmallObjects	6.41	1	20261206T231109Z-9270bb7079bc		
+pass	TestDF33SelectNativeDict	41.55	1	20261206T231109Z-9270bb7079bc		
+pass	TestDF46ColdCarryKill	66.46	1	20261206T231109Z-9270bb7079bc		
+pass	TestDF46ColdCarryRefusesDamage	5.35	1	20261206T231109Z-9270bb7079bc		
+pass	TestDF46ColdCarryTransports	36.06	1	20261206T231109Z-9270bb7079bc		
+pass	TestDF46ColdLayoutDeterministic	16.70	1	20261206T231109Z-9270bb7079bc		
+pass	TestDF46ConsolidationNotSplit	23.32	1	20261206T231109Z-9270bb7079bc		
+pass	TestDF46Families	0.00	1	20261206T231109Z-9270bb7079bc		
+pass	TestDF46PackLead	0.00	1	20261206T231109Z-9270bb7079bc		
+pass	TestDF46SelectKeep	32.26	1	20261206T231109Z-9270bb7079bc		
+pass	TestLocality_CompactLayoutsEndToEnd	0.88	1	20261206T231109Z-9270bb7079bc		
+pass	TestLocality_DeterministicAcrossBuildOrder	0.82	1	20261206T231109Z-9270bb7079bc		
+pass	TestLocality_FirstReferenceRanking	0.00	1	20261206T231109Z-9270bb7079bc		
+pass	TestLocality_PackBoundariesAndTailFolding	0.27	1	20261206T231109Z-9270bb7079bc		
+pass	TestLocality_RebalanceSplitKeepsSourceOrderPerTier	0.05	1	20261206T231109Z-9270bb7079bc		
+pass	TestLocality_RepackCombinesPacksInPackOrderAndDedups	0.08	1	20261206T231109Z-9270bb7079bc		
+pass	TestLocality_RepackKeepsSurvivorsInSourceOrder	0.11	1	20261206T231109Z-9270bb7079bc		
+pass	TestLocality_RootObservationOrder	0.37	1	20261206T231109Z-9270bb7079bc		
+pass	TestLocality_SingleChunkEmptyAndSharedObjects	0.09	1	20261206T231109Z-9270bb7079bc		
+pass	TestRepack_KeepUnchangedChecksReplacement	3.13	1	20261206T231109Z-9270bb7079bc		
+pass	TestTierRebalance_WholePackMoveKeepsBytes	0.42	1	20261206T231109Z-9270bb7079bc		

@@ -1,0 +1,47 @@
+# measured builds, lab3 (DF114 tree before the ZIP window fix; builds unaffected). h-xfmt held-out: jetty-home 12.0.41/42 .zip (Maven Central) + the same versions' .tar.gz (h-jetty); arm = which objects one store holds
+x-both-default	F39STAGE	put	cpu=0.622	wall=0.218	versions=4	logical=141062372
+x-both-default	F39STAGE	optimize	cpu=13.588	wall=8.660	applied=1	failed=0	written=8345514	policy=default	ctr=
+x-both-default	F39STAGE	maint+compact	cpu=0.180	wall=0.106	disk=109158400	plan=794624
+x-both-default	F39KIND	records=2	logical=70747348	kinds=map[delta:1 pin:2]	repkids=map[]
+x-both-default	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=109158400
+x-both-default	F39GRAPH	jetty-home.tar.gz	v0	size=35138960	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+x-both-default	F39GRAPH	jetty-home.tar.gz	v1	size=35176064	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+x-both-default	F39GRAPH	jetty-home.zip	v0	size=35355769	depth=2	closure_recs=2	closure_logical=70747348	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:pin)
+x-both-default	F39GRAPH	jetty-home.zip	v1	size=35391579	depth=1	closure_recs=1	closure_logical=35391579	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	pin
+x-both-strong	F39STAGE	put	cpu=0.680	wall=0.237	versions=4	logical=141062372
+x-both-strong	F39STAGE	optimize	cpu=157.798	wall=67.075	applied=9	failed=0	written=359740	policy=strong	ctr=
+x-both-strong	F39STAGE	maint+compact	cpu=0.922	wall=0.763	disk=30613504	plan=1146880
+x-both-strong	F39KIND	records=10	logical=408181187	kinds=map[delta:4 pin:4 rep14:486 rep16:4 rep6:2]	repkids=map[14:242]
+x-both-strong	F39CHECK	reads=4	exact=4	verify_deep=ok	disk=30613504
+x-both-strong	F39GRAPH	jetty-home.tar.gz	v0	size=35138960	depth=4	closure_recs=3	closure_logical=128085654	segs=C122/R121/P0	segout=C30839012/R10196252/P0	kids=map[14:121]	k6[s1 d0 b1 body:k16[s1 d121 b1 117xk14[s1 d0 b1 body:slice] 3xk14[s2 d0 b1 body:slice] 1xk14[s3 d0 b1 body:slice] body:pin]]
+x-both-strong	F39GRAPH	jetty-home.tar.gz	v1	size=35176064	depth=4	closure_recs=4	closure_logical=180146323	segs=C122/R121/P0	segout=C30839898/R10233254/P0	kids=map[14:121]	k6[s2 d0 b1 body:k16[s1 d121 b1 119xk14[s1 d0 b1 body:slice] 1xk14[s2 d0 b1 body:slice] 1xk14[s3 d0 b1 body:slice] body:delta(1:pin)]]
+x-both-strong	F39GRAPH	jetty-home.zip	v0	size=35355769	depth=5	closure_recs=4	closure_logical=168840343	segs=C122/R121/P0	segout=C30839012/R10196252/P0	kids=map[14:121]	k14[s5 d0 b1 body:delta(1:k16[s1 d121 b1 117xk14[s1 d0 b1 body:slice] 3xk14[s2 d0 b1 body:slice] 1xk14[s3 d0 b1 body:slice] body:pin])]
+x-both-strong	F39GRAPH	jetty-home.zip	v1	size=35391579	depth=5	closure_recs=5	closure_logical=220937250	segs=C122/R121/P0	segout=C30839898/R10233254/P0	kids=map[14:121]	k14[s5 d0 b1 body:delta(1:k16[s1 d121 b1 119xk14[s1 d0 b1 body:slice] 1xk14[s2 d0 b1 body:slice] 1xk14[s3 d0 b1 body:slice] body:delta(1:pin)])]
+x-tgz-default	F39STAGE	put	cpu=0.343	wall=0.122	versions=2	logical=70315024
+x-tgz-default	F39STAGE	optimize	cpu=5.307	wall=3.070	applied=0	failed=0	written=0	policy=default	ctr=
+x-tgz-default	F39STAGE	maint+compact	cpu=0.006	wall=0.007	disk=70864896	plan=405504
+x-tgz-default	F39KIND	records=0	logical=0	kinds=map[]	repkids=map[]
+x-tgz-default	F39CHECK	reads=2	exact=2	verify_deep=ok	disk=70864896
+x-tgz-default	F39GRAPH	jetty-home.tar.gz	v0	size=35138960	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+x-tgz-default	F39GRAPH	jetty-home.tar.gz	v1	size=35176064	depth=1	closure_recs=0	closure_logical=0	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	cdc
+x-tgz-strong	F39STAGE	put	cpu=0.346	wall=0.134	versions=2	logical=70315024
+x-tgz-strong	F39STAGE	optimize	cpu=107.399	wall=46.959	applied=5	failed=0	written=335481	policy=strong	ctr=
+x-tgz-strong	F39STAGE	maint+compact	cpu=0.866	wall=0.659	disk=30031872	plan=860160
+x-tgz-strong	F39KIND	records=6	logical=256320547	kinds=map[delta:1 pin:2 rep14:242 rep16:2 rep6:2]	repkids=map[14:242]
+x-tgz-strong	F39CHECK	reads=2	exact=2	verify_deep=ok	disk=30031872
+x-tgz-strong	F39GRAPH	jetty-home.tar.gz	v0	size=35138960	depth=4	closure_recs=3	closure_logical=128085654	segs=C122/R121/P0	segout=C30839012/R10196252/P0	kids=map[14:121]	k6[s1 d0 b1 body:k16[s1 d121 b1 117xk14[s1 d0 b1 body:slice] 3xk14[s2 d0 b1 body:slice] 1xk14[s3 d0 b1 body:slice] body:pin]]
+x-tgz-strong	F39GRAPH	jetty-home.tar.gz	v1	size=35176064	depth=4	closure_recs=4	closure_logical=180146323	segs=C122/R121/P0	segout=C30839898/R10233254/P0	kids=map[14:121]	k6[s2 d0 b1 body:k16[s1 d121 b1 119xk14[s1 d0 b1 body:slice] 1xk14[s2 d0 b1 body:slice] 1xk14[s3 d0 b1 body:slice] body:delta(1:pin)]]
+x-zip-default	F39STAGE	put	cpu=0.303	wall=0.118	versions=2	logical=70747348
+x-zip-default	F39STAGE	optimize	cpu=4.412	wall=3.494	applied=1	failed=0	written=8345514	policy=default	ctr=
+x-zip-default	F39STAGE	maint+compact	cpu=0.155	wall=0.101	disk=38178816	plan=241664
+x-zip-default	F39KIND	records=2	logical=70747348	kinds=map[delta:1 pin:2]	repkids=map[]
+x-zip-default	F39CHECK	reads=2	exact=2	verify_deep=ok	disk=38178816
+x-zip-default	F39GRAPH	jetty-home.zip	v0	size=35355769	depth=2	closure_recs=2	closure_logical=70747348	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	delta(1:pin)
+x-zip-default	F39GRAPH	jetty-home.zip	v1	size=35391579	depth=1	closure_recs=1	closure_logical=35391579	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	pin
+x-zip-strong	F39STAGE	put	cpu=0.286	wall=0.113	versions=2	logical=70747348
+x-zip-strong	F39STAGE	optimize	cpu=37.475	wall=14.829	applied=3	failed=0	written=1390959	policy=strong	ctr=
+x-zip-strong	F39STAGE	maint+compact	cpu=0.547	wall=0.434	disk=31645696	plan=290816
+x-zip-strong	F39KIND	records=4	logical=151860640	kinds=map[delta:1 pin:2 rep14:2]	repkids=map[]
+x-zip-strong	F39CHECK	reads=2	exact=2	verify_deep=ok	disk=31645696
+x-zip-strong	F39GRAPH	jetty-home.zip	v0	size=35355769	depth=2	closure_recs=2	closure_logical=75893649	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k14[s5 d0 b1 body:pin]
+x-zip-strong	F39GRAPH	jetty-home.zip	v1	size=35391579	depth=3	closure_recs=3	closure_logical=116504871	segs=C0/R0/P0	segout=C0/R0/P0	kids=map[]	k14[s5 d0 b1 body:delta(1:pin)]

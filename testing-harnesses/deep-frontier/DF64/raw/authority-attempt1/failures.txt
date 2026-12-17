@@ -1,0 +1,5 @@
+# authority attempt 1 (engine 72712a95, test bin 0aa2c91acefe, run 20261210T013744Z-a68a28271991): 2029 pass, 247 skip, 2 fail
+fail TestDF64HandlesBounded: "o/0015: chunk not packed"  -- the hook lane retires every manifest onto delta bodies; the new tests read CDC chunks from packs
+fail TestDF64SpanDescriptor: "o/0018: chunk not packed"  -- same cause. Fix: g1CDCSpecific(t, "layout") like the FB03 descriptor tests; both pass under ZEROS3_G1_RETIRE_ALL=1
+note TestB8CrashMatrix, TestB9ExeRepresentation "ended FAIL in run 20261210T013735Z-fcb28736dfcc": that run was the first launch, stopped by the owner seconds after it began (relaunched detached because of the 2 h background limit); both PASS in a68a2827
+authority-native lane: PASS. authority-race (started 01:57Z) stopped: it ran the same failing test binary.

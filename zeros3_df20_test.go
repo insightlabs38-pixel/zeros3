@@ -90,6 +90,8 @@ func TestDF20OnlineCompactionShardReadiness(t *testing.T) {
 // selection rewrites it on every pass) and still compresses a raw pack of
 // compressible records. Every object stays exact and the store verifies.
 func TestDF20RepackMinBenefit(t *testing.T) {
+	t.Setenv("ZEROS3_MANIFEST_BINARY", "off") // DF40: the fixture counts packs whose JSON manifest records compress
+	g1CDCSpecific(t, "layout")                // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)
@@ -109,7 +111,7 @@ func TestDF20RepackMinBenefit(t *testing.T) {
 		t.Helper()
 		rr, err := s.reachabilityScan(false, nil)
 		mustOK(t, err)
-		res, err := s.repack(rr, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: true, MinBenefit: minBenefit})
+		res, err := s.repack(&rr, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: true, MinBenefit: minBenefit})
 		mustOK(t, err)
 		return res
 	}
@@ -119,7 +121,8 @@ func TestDF20RepackMinBenefit(t *testing.T) {
 	if res := repack(0); res.PacksRewritten == 0 {
 		t.Fatalf("legacy selection no longer rewrites the mixed pack: %+v", res)
 	}
-	if res := repack(0.25); res.PacksRewritten != 0 || res.BytesWritten != 0 || res.BenefitSkipped != 1 || res.BenefitProbeBytes == 0 {
+	// DF72: the pack's writer coded records, so its raw ones were tried and it is skipped unsampled.
+	if res := repack(0.25); res.PacksRewritten != 0 || res.BytesWritten != 0 || res.BenefitSkipped != 1 || res.BenefitProbeBytes != 0 {
 		t.Fatalf("min benefit rewrote an incompressible remainder: %+v", res)
 	}
 	fresh := text("b", 1<<20)

@@ -1,0 +1,49 @@
+# t1run t1run-v3 mode=race scope=subset strict=false run=20261204T055618Z-ec78020f78dc identity=b0029b9a13c0d66f5d55b9bc test_binary=1f70ffb442152d51e8fbc457833557422a4e2d2f4352b889d6b2d344ca79c562 production_binary=fd216cd590892d641c4faded334de757c43e47cd3352caacadadcdfe6550fe2f git=f2a63b28ed52e1fd5eb2648c403d8fb81fb439a8 selection=06868502dc4b5a02 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestDF24IncrementalLifecycle	39.06	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF24PlanCacheApplyEquivalent	9.06	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF24PlanCacheCannotHideRot	7.38	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF24PlanCacheDamage	11.78	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF24PlanCacheEvict	6.55	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF24PlanCacheExact	25.84	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF24PlanCacheIncremental	19.86	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF24PlanCacheParams	8.83	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF24PlanCacheRestart	4.25	1	20261204T055618Z-ec78020f78dc		
+skip	TestDF24Scale	0.00	1	20261204T055618Z-ec78020f78dc		set ZEROS3_DF24_SCALE
+pass	TestDF24WorkBudget	9.36	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF25FeatureFence	0.00	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF25NativeLifecycle	15.18	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF25ResidualNeverLarger	12.01	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF25ResidualRejectsMalformed	0.70	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF25ResidualRoundTrip	8.58	1	20261204T055618Z-ec78020f78dc		
+skip	TestDF27Foreground	0.00	1	20261204T055618Z-ec78020f78dc		set ZEROS3_DF27_ROOT
+pass	TestDF27KeptRecordDepth	38.99	1	20261204T055618Z-ec78020f78dc		
+skip	TestDF27Lifecycle	0.00	1	20261204T055618Z-ec78020f78dc		set ZEROS3_DF27_ROOT
+pass	TestDF27OnlineOptimizeChurn	54.46	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF27SchedulerRules	0.00	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF27ShutdownDuringSlice	6.66	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF27SweepRemoteStaging	0.01	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF28PlanCacheRetention	20.65	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF28PlanCacheScopedKeeps	13.16	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF28PlanCacheUpgrade	70.49	1	20261204T055618Z-ec78020f78dc		
+skip	TestDF28PlanCacheYieldsToPayload	0.00	1	20261204T055618Z-ec78020f78dc		set ZEROS3_DF26_FULL to an empty small filesystem
+pass	TestDF28RSIndexExact	0.15	1	20261204T055618Z-ec78020f78dc		
+skip	TestDF28Scale	0.00	1	20261204T055618Z-ec78020f78dc		set ZEROS3_DF28_SCALE
+pass	TestDF28SpaceGateTrimsPlanCache	0.01	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF28WarmVerifyExact	66.16	1	20261204T055618Z-ec78020f78dc		
+skip	TestDF30ApproxProbe	0.00	1	20261204T055618Z-ec78020f78dc		DF30_PAIRS not set (lab probe)
+pass	TestDF30CanonCache	132.96	1	20261204T055618Z-ec78020f78dc		
+skip	TestDF30CanonPasses	0.00	1	20261204T055618Z-ec78020f78dc		DF30_CANON not set (lab)
+pass	TestDF30CanonRejectCache	13.44	1	20261204T055618Z-ec78020f78dc		
+skip	TestDF30WindowPanel	0.00	1	20261204T055618Z-ec78020f78dc		DF30_PAIRS not set (lab panel)
+pass	TestDF30WindowedAblation	13.48	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF30WindowedLifecycle	83.83	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF30ZW3Malformed	11.22	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF30ZW3RoundTrip	9.14	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF32OnlineSerial	0.00	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF32ParallelApplyExact	55.61	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF32ParallelCancel	2.41	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF32ParallelGenerateExact	192.43	1	20261204T055618Z-ec78020f78dc		
+skip	TestDF32Profile	0.00	1	20261204T055618Z-ec78020f78dc		set ZEROS3_DF32_PROFILE_STORE to a scratch store
+pass	TestDF32ResidualCopyBound	0.00	1	20261204T055618Z-ec78020f78dc		
+pass	TestDF32SoftLimitPolicy	0.00	1	20261204T055618Z-ec78020f78dc		

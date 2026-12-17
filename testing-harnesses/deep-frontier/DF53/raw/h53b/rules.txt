@@ -1,0 +1,7 @@
+R1 exactness	PASS	all outcomes equal, deep verify and reads PASS
+R2 first-pass optimize CPU	PASS	geomean 0.755; react-dom=0.777 bootstrap=0.741 axios=0.729 rxjs=0.668 markdown-it=0.871
+R3 first-pass optimize wall	PASS	geomean 0.814; react-dom=0.833 bootstrap=0.796 axios=0.791 rxjs=0.756 markdown-it=0.901
+R4 peak RSS	PASS	geomean 0.806; react-dom=0.804 bootstrap=1.019 axios=0.811 rxjs=0.677 markdown-it=0.705 syn:5312,1=0.762 p1:5314,1=0.764 syn:5311,1=0.713 ml:5315,1=1.008 syn:5313,2=0.872
+R5 synthetic DF39 lanes CPU	PASS	geomean 0.740; syn:5312,1=0.708 p1:5314,1=0.810 syn:5311,1=0.738 ml:5315,1=0.709 syn:5313,2=0.741
+R6 store bytes	PASS	react-dom=1.001 bootstrap=1.000 axios=0.999 rxjs=1.000 markdown-it=1.000
+R7 warm second pass CPU	FAIL	geomean 1.072; react-dom=1.011 bootstrap=1.026 axios=1.026 rxjs=0.990 markdown-it=1.345

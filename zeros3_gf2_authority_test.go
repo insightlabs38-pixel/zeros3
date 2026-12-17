@@ -97,6 +97,7 @@ func gf2SignedReader(t *testing.T, l *authLab) func(string, int, int) []byte {
 }
 
 func TestGF2NativeAuthority(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	l := newAuthLab(t)
 	// The exact same bytes moved by an integer number of bits generate
 	// both compressed literal and shifted COPY instructions across chunks.
@@ -305,6 +306,7 @@ func gf2CrashChild(t *testing.T, dir string) {
 }
 
 func TestGF2NativeCrashBoundaries(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: counts publication boundaries of a cut matrix; the hook's commit adds its own record publication
 	root := newAuthLab(t)
 	base := genRandomBytes(721, 256<<10)
 	target := slices.Clone(base)

@@ -1,0 +1,8 @@
+# curhist vs the arrival MaxLivePercent frontier (50/75/90), interpolated at equal device write_bytes
+trace	ml	curhist_write	curhist_bh	arrival_bh_at_same_write	delta	packs_ratio	cpu_ratio
+agA	50	227741696	5.583e+09	5.562e+09	+0.4%	2.24	1.20
+agA	75	247304192	5.26e+09	5.267e+09	-0.1%	1.87	1.06
+agA	90	276381696	5.082e+09	5.085e+09	-0.1%	1.99	1.10
+agB	50	436822016	2.341e+10	2.302e+10	+1.7%	2.36	1.22
+agB	75	467718144	2.134e+10	2.148e+10	-0.6%	1.97	1.29
+agB	90	518909952	2.064e+10	2.083e+10	-0.9%	2.00	1.09

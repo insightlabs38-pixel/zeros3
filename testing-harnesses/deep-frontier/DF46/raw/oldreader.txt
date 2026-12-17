@@ -1,0 +1,21 @@
+store A: H46-tz after DF46 cold + two lifecycle rounds (cand.test 6183fcfa; transported records: 100)
+== DF45 (04e574d, zeros3-04e574d) verify -deep A
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+exit 0
+store B: H46-tz after DF45 maintenance + cold (base.test e7cd9eac)
+store B (DF45-written cold packs), then DF46 code (throwaway test, not committed): delete every 10th key,
+history prune, gc, repack MaxLivePercent 95 -> deleted 9; packs rewritten 2, records transported 123 (copied from
+DF45-written packs), dictionaries kept 1
+== DF46 (38adf399) verify -deep B
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+exit 0
+== DF45 (04e574d) verify -deep B
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+exit 0
+(note: the 'exit' lines above are the status of tail in the pipeline; the verify outcome is the 'result' line)

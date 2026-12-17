@@ -1,0 +1,150 @@
+runtime: pointer 0x31c930069860 to unallocated span span.base()=0x31c930068000 span.limit=0x31c930069f80 span.state=0
+fatal error: found bad pointer in Go heap (incorrect use of unsafe or cgo?)
+
+runtime stack:
+runtime.throw({0x19b01bd?, 0xf0f0000f0f3?})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/panic.go:1243 +0x48 fp=0x7f8f22ffeb38 sp=0x7f8f22ffeb08 pc=0x48f748
+runtime.badPointer(0x7f8f28c3d3e0, 0x31c930069860, 0x0, 0x0)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mbitmap.go:1336 +0x165 fp=0x7f8f22ffeb88 sp=0x7f8f22ffeb38 pc=0x428485
+runtime.findObject(0x31c9305b2000?, 0x0?, 0x0?)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mbitmap.go:1388 +0xab fp=0x7f8f22ffebc0 sp=0x7f8f22ffeb88 pc=0x48db6b
+runtime.scanObjectsSmall(0x31c930152000, 0x30, 0xa5, 0x31c92fec5260, 0x7f8f22ffecb8)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcmark_greenteagc.go:1056 +0x318 fp=0x7f8f22ffec78 sp=0x7f8f22ffebc0 pc=0x438bd8
+runtime.scanSpan(0x31c92fec5260?, 0x31c92fec5260)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcmark_greenteagc.go:897 +0x2be fp=0x7f8f22ffed80 sp=0x7f8f22ffec78 pc=0x43841e
+runtime.gcDrain(0x31c92fec5260, 0x7)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcmark.go:1347 +0x299 fp=0x7f8f22ffedf0 sp=0x7f8f22ffed80 pc=0x435c39
+runtime.gcDrainMarkWorkerIdle(...)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcmark.go:1182
+runtime.gcBgMarkWorker.func2()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:1897 +0x67 fp=0x7f8f22ffee40 sp=0x7f8f22ffedf0 pc=0x4850e7
+runtime.systemstack(0x800000)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/asm_amd64.s:531 +0x4a fp=0x7f8f22ffee50 sp=0x7f8f22ffee40 pc=0x49526a
+
+goroutine 20 gp=0x31c92ff04780 m=3 mp=0x31c92fed1008 [GC worker (active)]:
+runtime.systemstack_switch()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/asm_amd64.s:481 +0x8 fp=0x31c92fec9740 sp=0x31c92fec9730 pc=0x495208
+runtime.gcBgMarkWorker(0x31c92ff12070)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:1863 +0x1df fp=0x31c92fec97c8 sp=0x31c92fec9740 pc=0x431e7f
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:1711 +0x17 fp=0x31c92fec97e0 sp=0x31c92fec97c8 pc=0x485057
+runtime.goexit({})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x31c92fec97e8 sp=0x31c92fec97e0 pc=0x496d41
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 1 gp=0x31c92fe5a1e0 m=nil [chan receive]:
+runtime.gopark(0x7f8f72615bf0?, 0x7f8f7222f728?, 0xa8?, 0xea?, 0x274d1c0?)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:474 +0xca fp=0x31c92ff778d0 sp=0x31c92ff778b0 pc=0x48f86a
+runtime.chanrecv(0x31c92ff35580, 0x31c9300e59b7, 0x1)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/chan.go:667 +0x4ae fp=0x31c92ff77948 sp=0x31c92ff778d0 pc=0x41aace
+runtime.chanrecv1(0x18?, 0x27cae98?)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/chan.go:509 +0x12 fp=0x31c92ff77970 sp=0x31c92ff77948 pc=0x41a5f2
+testing.(*T).Run(0x31c92ff71448, {0x1979070?, 0x31c9300e5a68?}, 0x289dde8)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2266 +0x4f2 fp=0x31c92ff77a48 sp=0x31c92ff77970 pc=0x54ad52
+testing.runTests.func1(0x31c92ff71448)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2742 +0x37 fp=0x31c92ff77a88 sp=0x31c92ff77a48 pc=0x551817
+testing.tRunner(0x31c92ff71448, 0x31c9300e5b90)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0xea fp=0x31c92ff77ad8 sp=0x31c92ff77a88 pc=0x54a7ea
+testing.runTests({0x18f64c0, 0x6}, {0x18f64c0, 0x6}, 0x31c92ff3cf18, {0x2db7770, 0x90d, 0x90d}, {0x0, 0x0, ...})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2740 +0x510 fp=0x31c92ff77bc0 sp=0x31c92ff77ad8 pc=0x54cdb0
+testing.(*M).Run(0x31c9300c2960)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2600 +0x6af fp=0x31c92ff77e00 sp=0x31c92ff77bc0 pc=0x54b96f
+zeros3.TestMain(0x31c9300c2960)
+	/home/user/zeros3/zeros3_test.go:135 +0xa5 fp=0x31c92ff77e28 sp=0x31c92ff77e00 pc=0x12be1e5
+main.main()
+	_testmain.go:4986 +0xa5 fp=0x31c92ff77eb8 sp=0x31c92ff77e28 pc=0x187fc85
+runtime.main()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:302 +0x427 fp=0x31c92ff77fe0 sp=0x31c92ff77eb8 pc=0x454f67
+runtime.goexit({})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x31c92ff77fe8 sp=0x31c92ff77fe0 pc=0x496d41
+
+goroutine 2 gp=0x31c92fe5ad20 m=nil [force gc (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:474 +0xca fp=0x31c92feccfa8 sp=0x31c92feccf88 pc=0x48f86a
+runtime.goparkunlock(...)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:480
+runtime.forcegchelper()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:387 +0xb3 fp=0x31c92feccfe0 sp=0x31c92feccfa8 pc=0x455233
+runtime.goexit({})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x31c92feccfe8 sp=0x31c92feccfe0 pc=0x496d41
+created by runtime.init.7 in goroutine 1
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:375 +0x1a
+
+goroutine 3 gp=0x31c92fe5b2c0 m=nil [GC sweep wait]:
+runtime.gopark(0x2dc6c01?, 0x2dc6c40?, 0x8?, 0x9?, 0x1?)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:474 +0xca fp=0x31c92fecd788 sp=0x31c92fecd768 pc=0x48f86a
+runtime.goparkunlock(...)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:480
+runtime.bgsweep(0x31c92fef4000)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcsweep.go:324 +0x151 fp=0x31c92fecd7c8 sp=0x31c92fecd788 pc=0x43d8f1
+runtime.gcenable.gowrap1()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:214 +0x17 fp=0x31c92fecd7e0 sp=0x31c92fecd7c8 pc=0x484b57
+runtime.goexit({})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x31c92fecd7e8 sp=0x31c92fecd7e0 pc=0x496d41
+created by runtime.gcenable in goroutine 1
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:214 +0x66
+
+goroutine 4 gp=0x31c92fe5b4a0 m=nil [GC scavenge wait]:
+runtime.gopark(0x10000?, 0x3b9aca00?, 0x0?, 0x0?, 0x0?)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:474 +0xca fp=0x31c92fecdf78 sp=0x31c92fecdf58 pc=0x48f86a
+runtime.goparkunlock(...)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:480
+runtime.(*scavengerState).park(0x2dc81e0)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcscavenge.go:425 +0x49 fp=0x31c92fecdfa8 sp=0x31c92fecdf78 pc=0x43b3e9
+runtime.bgscavenge(0x31c92fef4000)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcscavenge.go:658 +0x59 fp=0x31c92fecdfc8 sp=0x31c92fecdfa8 pc=0x43b959
+runtime.gcenable.gowrap2()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:215 +0x17 fp=0x31c92fecdfe0 sp=0x31c92fecdfc8 pc=0x484b17
+runtime.goexit({})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x31c92fecdfe8 sp=0x31c92fecdfe0 pc=0x496d41
+created by runtime.gcenable in goroutine 1
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:215 +0xa5
+
+goroutine 18 gp=0x31c92ff043c0 m=nil [GOMAXPROCS updater (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:474 +0xca fp=0x31c92fec8788 sp=0x31c92fec8768 pc=0x48f86a
+runtime.goparkunlock(...)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:480
+runtime.updateMaxProcsGoroutine()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:7146 +0xe7 fp=0x31c92fec87e0 sp=0x31c92fec8788 pc=0x462827
+runtime.goexit({})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x31c92fec87e8 sp=0x31c92fec87e0 pc=0x496d41
+created by runtime.defaultGOMAXPROCSUpdateEnable in goroutine 1
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:7134 +0x37
+
+goroutine 19 gp=0x31c92ff045a0 m=nil [GC worker (idle)]:
+runtime.gopark(0x18fba246ee9?, 0x3?, 0x82?, 0xf0?, 0x0?)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:474 +0xca fp=0x31c92fec8f40 sp=0x31c92fec8f20 pc=0x48f86a
+runtime.gcBgMarkWorker(0x31c92ff12070)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:1807 +0xeb fp=0x31c92fec8fc8 sp=0x31c92fec8f40 pc=0x431d8b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:1711 +0x17 fp=0x31c92fec8fe0 sp=0x31c92fec8fc8 pc=0x485057
+runtime.goexit({})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x31c92fec8fe8 sp=0x31c92fec8fe0 pc=0x496d41
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 5 gp=0x31c92fe5ba40 m=nil [GC worker (idle)]:
+runtime.gopark(0x18fba2123a0?, 0x3?, 0x4c?, 0x15?, 0x0?)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:474 +0xca fp=0x31c92fecc740 sp=0x31c92fecc720 pc=0x48f86a
+runtime.gcBgMarkWorker(0x31c92ff12070)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:1807 +0xeb fp=0x31c92fecc7c8 sp=0x31c92fecc740 pc=0x431d8b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:1711 +0x17 fp=0x31c92fecc7e0 sp=0x31c92fecc7c8 pc=0x485057
+runtime.goexit({})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x31c92fecc7e8 sp=0x31c92fecc7e0 pc=0x496d41
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 34 gp=0x31c930004000 m=nil [GC worker (idle)]:
+runtime.gopark(0x18fba244840?, 0x3?, 0x9a?, 0x8a?, 0x0?)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/proc.go:474 +0xca fp=0x31c93000a740 sp=0x31c93000a720 pc=0x48f86a
+runtime.gcBgMarkWorker(0x31c92ff12070)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:1807 +0xeb fp=0x31c93000a7c8 sp=0x31c93000a740 pc=0x431d8b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:1711 +0x17 fp=0x31c93000a7e0 sp=0x31c93000a7c8 pc=0x485057
+runtime.goexit({})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x31c93000a7e8 sp=0x31c93000a7e0 pc=0x496d41
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgc.go:1711 +0xfc

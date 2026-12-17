@@ -114,6 +114,8 @@ func TestFB02_SnapshotSessionDescribeEqualsFresh(t *testing.T) {
 // A restore decodes the snapshot twice (show, then the session), not once
 // per object, and lands exactly what a sessionless restore lands.
 func TestFB02_SnapshotSessionRestoreDecodesOnce(t *testing.T) {
+	defer func(w int) { nsBatchWidth = w }(nsBatchWidth)
+	nsBatchWidth = 0 // the per-entry describes (DF121's batches: TestDF121RestoreSnapshotReads)
 	srv, _, cfg, id, closeFn := fb02SnapshotFixture(t, 30)
 	defer closeFn()
 	dest := cfg
@@ -154,6 +156,8 @@ func TestFB02_SnapshotSessionRestoreDecodesOnce(t *testing.T) {
 // NoSuchSnapshot, the session is gone, and a restore under way records every
 // later object as failed, exactly as a sessionless restore does.
 func TestFB02_SnapshotSessionDeletedMidRestore(t *testing.T) {
+	defer func(w int) { nsBatchWidth = w }(nsBatchWidth)
+	nsBatchWidth = 0 // the per-entry pipeline (DF121's batches: TestDF121RestoreDifferential)
 	for _, sessions := range []bool{true, false} {
 		t.Run(fmt.Sprintf("sessions=%v", sessions), func(t *testing.T) {
 			srv, _, cfg, id, closeFn := fb02SnapshotFixture(t, 12)

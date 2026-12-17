@@ -233,6 +233,7 @@ func FuzzDF30ZW3(f *testing.F) {
 // reads, reopen, reclamation, transfer (and refusal to a peer without zw3), repair, tier relocation,
 // retirement, prune and replanning all stay exact.
 func TestDF30WindowedLifecycle(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	defer func(a, b, c int64) { authWindowMin, authWindowSize, authSegmentSize = a, b, c }(authWindowMin, authWindowSize, authSegmentSize)
 	authWindowMin, authWindowSize, authSegmentSize = 1<<20, 256<<10, 32<<10
 	v0, v1 := df25Reloc(33, 3<<20)

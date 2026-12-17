@@ -1,0 +1,120 @@
+# t1run t1run-v4 mode=race scope=subset strict=true run=20261205T184957Z-865fe5b7ba4a identity=029b4b3fe9fa2e65d953f120 test_binary=849db62888f5ba236f5f4996975b36ada672def422cc47f4ed2ec9e8b7c161a0 production_binary=c800104fed9d7014f05e8ca40fc42b55bfc5e9896f9c08ddddf77da5abf64d66 git=d37a408cfc1b1e5759daa48d2c92e8c1d4a59d19 selection=497d7379da4b356e exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestAuthorityBundleExportToOldBinary	4.16	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestAuthorityClosureSyncExport	3.78	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestAuthorityClosureSyncImportRejectsBadPayload	3.73	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestAuthorityClosureSyncReplication	2.92	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestAuthorityRevertAllLowersFloorAndOldBinaryReopens	6.14	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestAuthorityRevertAllRefusesIncompleteNamespace	12.96	1	20261205T184957Z-865fe5b7ba4a		
+skip	TestB3AdmissionProbe	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:18	set ZEROS3_B3_TGZ
+skip	TestB3AppendFixture	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:19	set ZEROS3_B3_APPEND
+skip	TestB3BuildFixture	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:20	set ZEROS3_B3_BUILD
+skip	TestB3Probe	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:21	set ZEROS3_B3_PROBE
+skip	TestB3ReachProbe	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:22	set ZEROS3_B3_ZST
+skip	TestB3RootsProbe	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:23	set ZEROS3_B3_ROOTS
+pass	TestB9ActiveGroupReclaimed	0.49	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9ConcurrentGrouped	2.32	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9CrashMatrix	108.02	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9CrossProcess	2.39	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9ExeMalformed	35.72	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9ExeNormalizeExact	4.46	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9ExeRepresentation	274.19	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9ExeRestoreEdges	0.00	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9FrameScan	0.02	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9GroupFaults	1.12	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9GroupedLifecycle	6.27	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9MixedLegacyAndGrouped	4.40	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9OldBinaryRefuses	0.78	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9OnlineMaintenance	3.66	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestB9WindowCache	298.57	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestCrash_JournalReplay_HistoryRecordTypesDeterministic	0.02	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestDF20RepackMinBenefit	3.74	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestDF40CompactFrames	0.60	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestDF40Compat	2.08	1	20261205T184957Z-865fe5b7ba4a		
+skip	TestDF40IntegratedProfile	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:252	set DF40_PROFILE to an input for the integrated A/B profile
+pass	TestDF40ManagedBackupSealed	4.13	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestDF40PrefeatureBinaryManifests	0.15	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestDF40ReopenReadsLittle	11.45	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestDF40SealConcurrent	4.08	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestDF40SealDamageRefuses	8.97	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestDF40SealKill	18.19	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestDF40SealRoundTrip	2.81	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestDF40SealWriteFault	9.43	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01CleanJournalReopensUnchanged	0.11	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01ConflictingCheckpoint	0.85	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01FaultSeams	0.13	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01FlipSweep	22.20	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01InspectReportsEvidence	0.04	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01PartialMultiframeGroup	0.20	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RDegradedViews	4.32	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RDesignBMatrix	0.31	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RDesignBWriter	0.05	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RHelperProcess	0.00	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RInspect	0.06	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RInterruptedGroupMatrix	1.68	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RKill	8.77	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RKillHelper	0.00	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RKillWithoutWatermark	0.12	1	20261205T184957Z-865fe5b7ba4a		
+skip	TestFB01RMeasure	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:179	set FB01R_MEASURE=1 to measure
+skip	TestFB01RMeasureHelper	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:180	helper process
+pass	TestFB01RTailDiscardInterrupted	0.11	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RWatermarkEncoding	0.01	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RWatermarkLifecycle	0.04	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RWatermarkWriteFailure	0.08	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RWithoutWatermark	0.09	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01RX14Engine	3.59	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01ReproF4JNL01	1.14	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01ReproF6JNL01	0.20	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01ReproFlipAfterCheckpoint	0.17	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01SalvageNeedsOfflineStore	0.06	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01SharedOpenDuringWrites	3.32	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01WriterRollback	0.64	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB01X14Engine	1.83	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB09BinaryManifestGolden	0.00	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB09LegacyCopy	0.75	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB09LegacyCopyRefusesHistory	0.04	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB09MetadataBranchGolden	0.00	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB09MetadataLeafGolden	0.00	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB09MetadataPageCanonicalOrderAndLimit	0.13	1	20261205T184957Z-865fe5b7ba4a		
+skip	TestFB09MetadataPageScale	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:193	set ZEROS3_TEST_METADATA_SCALE=1 for generated metadata scaling
+pass	TestFB09MetadataPagesMatchCheckpoint	0.25	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB09MixedManifestsAndBundle	0.68	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB15CheckedJournalSuffix	0.12	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestFB15ExactCandidateModel	0.19	1	20261205T184957Z-865fe5b7ba4a		
+skip	TestFB15GeneratedMarkScale	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:207	set ZEROS3_FB15_SCALE to between 1M and 25M roots
+skip	TestFB15NativeJournalTrace	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:208	set ZEROS3_FB15_X9 to the X9 tree-series directory
+skip	TestFB15ReconstructedX10Trace	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:209	set ZEROS3_FB15_X10 to the F6 corpus and ZEROS3_FB15_TOOLS to regenerated toolchain archives
+skip	TestGF2BudgetedOverlay	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:217	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGF2FastWitness	3.71	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestGF2NativeAuthority	1.42	1	20261205T184957Z-865fe5b7ba4a		
+skip	TestGF2NativeAuthorityPanel	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:218	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGF2NativeCrashBoundaries	2.16	1	20261205T184957Z-865fe5b7ba4a		
+skip	TestGF2NativePatchPanel	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:219	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGF2ShiftedProgram	0.11	1	20261205T184957Z-865fe5b7ba4a		
+skip	TestGF2WitnessPanel	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:220	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF7NativeTranslationPanel	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:226	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGF7PublicationCuts	1.57	1	20261205T184957Z-865fe5b7ba4a		
+skip	TestGF7SignedAuthorityPanel	0.00	1	20261205T184957Z-865fe5b7ba4a	skip-policy.tsv:227	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGF7TranslatedAuthority	0.73	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestGF7TranslatedControl	1.11	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_CRC32C	0.00	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_CorruptionInEarlierFrameFails	0.01	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_CreateBucketReplay	0.00	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_DeleteBucketReplay	0.01	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_DeleteObjectRootReplay	0.01	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_FrameEncodeDecodeRoundTrip	0.00	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_GenuinelyUnknownRecordTypeStillFailsClosed	0.00	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_IncompleteFinalFrameIsTornTail	0.01	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_InvalidVersionAndTypeRejected	0.00	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_MixedCreatePutDeleteRecreateSequence	0.02	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_MultiFrameReplay	0.01	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_PayloadLengthBound	0.01	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_PoisonedAfterWriteFailure	0.02	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_PutObjectRootReplay	0.01	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestJournal_SequenceEnforcement	0.01	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestP3_ReachabilityMatchesReference_Damage	10.89	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestP3_ReachabilityMatchesReference_Healthy	2.95	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestP3_ReadOnlyToolsAgainstALiveWriterNeverLoseAcknowledgedFrames	8.07	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestP4_PreP4BinaryUnderstandsDeferredStore	2.30	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestRepCodecCrashAndOptionalFailure	9.83	1	20261205T184957Z-865fe5b7ba4a		
+pass	TestRepOptionalFailureNeverFailsPut	2.78	1	20261205T184957Z-865fe5b7ba4a		

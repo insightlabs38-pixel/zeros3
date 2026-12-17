@@ -1,0 +1,5 @@
+# DF38 serialization (binary): backup create and collect while serve holds the store, 2026-12-04T23:52:35Z
+zeros3: remote create: store is currently in use by another process
+ls: cannot access '/tmp/df38-e2m-1s/b2': No such file or directory
+zeros3: remote collect: store is currently in use by another process -- it requires exclusive access; stop `zeros3 serve` first
+(engine message label later fixed to 'remote backup create')

@@ -1,0 +1,54 @@
+# t1run t1run-v4 mode=race scope=subset strict=false run=20261206T051527Z-a72b3da29804 identity=c56a843121832963ba1ad95a test_binary=e81bb781f272e293a3ee2fff9cc560c1b0d98f969d61cef35921f136706820ad production_binary=c2c67a38c6c2abd15889451015d4da98fc0e13dc097eaa8ad0cfc8beb52aa432 git=813a6164e4314bc012a11f9137686051688a39c6 selection=c19c4c185f1c0fc2 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	FuzzDF38RootManifest	0.00	1	20261206T051527Z-a72b3da29804		
+pass	FuzzDF43ProtectedDecode	0.00	1	20261206T051527Z-a72b3da29804		
+pass	TestDF24PlanCacheApplyEquivalent	8.51	1	20261206T051527Z-a72b3da29804		
+pass	TestDF24PlanCacheCannotHideRot	7.31	1	20261206T051527Z-a72b3da29804		
+pass	TestDF24PlanCacheDamage	11.93	1	20261206T051527Z-a72b3da29804		
+pass	TestDF24PlanCacheEvict	7.13	1	20261206T051527Z-a72b3da29804		
+pass	TestDF24PlanCacheExact	26.38	1	20261206T051527Z-a72b3da29804		
+pass	TestDF24PlanCacheIncremental	18.83	1	20261206T051527Z-a72b3da29804		
+pass	TestDF24PlanCacheParams	9.24	1	20261206T051527Z-a72b3da29804		
+pass	TestDF24PlanCacheRestart	4.65	1	20261206T051527Z-a72b3da29804		
+pass	TestDF28PlanCacheRetention	19.67	1	20261206T051527Z-a72b3da29804		
+pass	TestDF28PlanCacheScopedKeeps	14.40	1	20261206T051527Z-a72b3da29804		
+pass	TestDF28PlanCacheUpgrade	61.62	1	20261206T051527Z-a72b3da29804		
+skip	TestDF28PlanCacheYieldsToPayload	0.00	1	20261206T051527Z-a72b3da29804		set ZEROS3_DF26_FULL to an empty small filesystem
+pass	TestDF28RSIndexExact	0.13	1	20261206T051527Z-a72b3da29804		
+skip	TestDF28Scale	0.00	1	20261206T051527Z-a72b3da29804		set ZEROS3_DF28_SCALE
+pass	TestDF28SpaceGateTrimsPlanCache	0.00	1	20261206T051527Z-a72b3da29804		
+pass	TestDF28WarmVerifyExact	69.72	1	20261206T051527Z-a72b3da29804		
+pass	TestDF32OnlineSerial	0.00	1	20261206T051527Z-a72b3da29804		
+pass	TestDF32ParallelApplyExact	49.64	1	20261206T051527Z-a72b3da29804		
+pass	TestDF32ParallelCancel	2.46	1	20261206T051527Z-a72b3da29804		
+pass	TestDF32ParallelGenerateExact	212.57	1	20261206T051527Z-a72b3da29804		
+skip	TestDF32Profile	0.00	1	20261206T051527Z-a72b3da29804		set ZEROS3_DF32_PROFILE_STORE to a scratch store
+pass	TestDF32ResidualCopyBound	0.00	1	20261206T051527Z-a72b3da29804		
+pass	TestDF32SoftLimitPolicy	0.00	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38ArtifactTamper	1.39	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38BundleRetainedWhole	4.00	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38CollectFailsClosed	21.77	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38CollectLostUnprotectedStub	1.73	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38CollectRemoteFaults	9.09	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38CreateCrashTable	14.92	1	20261206T051527Z-a72b3da29804		
+skip	TestDF38Economics	0.00	1	20261206T051527Z-a72b3da29804		set ZEROS3_DF38_ECON=1 (DF38 economics lane)
+pass	TestDF38LegacyAdoption	2.11	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38ManagedBackupSurvivesCollect	2.82	1	20261206T051527Z-a72b3da29804		
+skip	TestDF38MetadataScale	0.00	1	20261206T051527Z-a72b3da29804		set ZEROS3_DF38_SCALE=1 (DF38 metadata scale lane)
+pass	TestDF38OnlineMaintenanceCollect	2.02	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38OverlappingRootsRelease	3.89	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38OwnerRestore	3.24	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38ProbeRefusesUnconditionalEndpoint	0.38	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38RegistryValidation	1.63	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38ReleaseAndInitCrashes	7.75	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38RolesAndCopies	1.97	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38TakeoverCrashes	5.05	1	20261206T051527Z-a72b3da29804		
+pass	TestDF38UnmanagedRefusesCollect	1.20	1	20261206T051527Z-a72b3da29804		
+pass	TestDF39BatchedIndexEqualsSerial	1.38	1	20261206T051527Z-a72b3da29804		
+pass	TestDF43BaseMajorCanceled	110.06	1	20261206T051527Z-a72b3da29804		
+pass	TestDF43BaseMajorTrialsExact	46.71	1	20261206T051527Z-a72b3da29804		
+pass	TestDF43OptimizeOutcomeExact	17.40	1	20261206T051527Z-a72b3da29804		
+pass	TestDF43ProtectedMergeOracle	2.02	1	20261206T051527Z-a72b3da29804		
+pass	TestDF43ProtectedSetValidatesEveryRoot	0.00	1	20261206T051527Z-a72b3da29804		
+pass	TestDF43RecycledIndexEqualsFresh	1.17	1	20261206T051527Z-a72b3da29804		
+pass	TestDF43TableAdmission	1.06	1	20261206T051527Z-a72b3da29804		

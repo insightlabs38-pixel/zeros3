@@ -1,0 +1,2634 @@
+t1run: 6 of 2258 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+PASS   68.43s TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive
+[1/2258]
+PASS   71.37s TestAuthorityPersistenceLossModel
+[2/2258]
+PASS   81.77s TestP2_RangeReadsMatchReferenceOnEveryLayout
+[3/2258]
+PASS   89.91s TestDF33BigDictDamage
+[4/2258]
+PASS  110.14s TestB10SpliceOptimize
+[5/2258]
+PASS   62.76s TestP4_RealKill_DeferredBuildsNeverHurtAcknowledgedData
+[6/2258]
+PASS  132.24s TestFB02_LargePartsHTTP
+[7/2258]
+PASS   66.32s TestDF23RecodeCrashCuts
+[8/2258]
+PASS   98.86s TestB9ExeRepresentation
+[9/2258]
+PASS   63.21s TestB9WindowCache
+[10/2258]
+PASS   46.26s TestP1B_CrashMatrix_ConcurrentGroups
+[11/2258]
+PASS   47.76s TestDF32ParallelGenerateExact
+[12/2258]
+PASS   48.84s TestFB03_LocMergeModel
+[13/2258]
+PASS  183.23s TestZstdReachRestartsAreExact
+[14/2258]
+PASS   42.35s TestB9CrashMatrix
+[15/2258]
+PASS   40.13s TestRepZ4ModelModelGiBBounded
+[16/2258]
+PASS   43.62s TestAuthorityCrashMatrix
+[17/2258]
+PASS   43.77s TestB8CanonicalCrossFormat
+[18/2258]
+PASS   36.09s TestP1B_RealKill_AckedObjectsSurviveConcurrentKill
+[19/2258]
+PASS   37.08s TestAuthorityRepairCrashQualification
+[20/2258]
+PASS   37.17s TestB10IncumbentNoWorse
+[21/2258]
+PASS   25.37s TestB5CrashCutsRecover
+[22/2258]
+PASS   41.31s TestDF16PrimedRoundTrip
+[23/2258]
+PASS   29.80s TestDF13Audit
+[24/2258]
+PASS   32.12s TestServe_SIGTERM_SlowRequestExceedsGrace_RealProcess
+[25/2258]
+PASS   30.28s TestB8ConcurrentReads
+[26/2258]
+PASS   34.09s TestDF27OnlineOptimizeChurn
+[27/2258]
+PASS   35.68s TestBundleDeltaLife_CheckpointChain
+[28/2258]
+PASS   33.28s TestP1A_VerifyPackExactEquivalentToFull
+[29/2258]
+PASS   27.29s TestDF42WindowedShared
+[30/2258]
+PASS   33.15s TestHardBrotliMatchesPinnedProducerOutput
+[31/2258]
+PASS   25.50s TestDF30WindowedLifecycle
+[32/2258]
+PASS   30.05s TestP1C_CrashMatrix_Segments
+[33/2258]
+PASS   30.13s TestRepCrashMatrix
+[34/2258]
+PASS   27.63s TestP3_RealKillDuringMaintenance
+[35/2258]
+PASS   23.95s TestFB01FlipSweep
+[36/2258]
+PASS   24.85s TestDF28WarmVerifyExact
+[37/2258]
+PASS   28.67s TestP3_JournalReplayMatchesReference
+[38/2258]
+PASS   32.59s TestDF42PrimedAndResidualFrames
+[39/2258]
+PASS   34.36s TestDF30CanonCache
+[40/2258]
+PASS   32.77s TestDF23NativeDamage
+[41/2258]
+PASS   17.62s TestP3_RepackCrashPointsWithPipelinedStaging
+[42/2258]
+PASS   20.75s TestDF13Development
+[43/2258]
+PASS   25.16s TestB8IncumbentAndProfiles
+[44/2258]
+PASS   19.32s TestDF27KeptRecordDepth
+[45/2258]
+PASS  114.47s TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds
+[46/2258]
+PASS   21.60s TestDF16NativePrimedLifecycle
+[47/2258]
+PASS   36.06s TestDF43BaseMajorCanceled
+[48/2258]
+PASS   20.54s TestB8OnlineMaintenance
+[49/2258]
+PASS   20.27s TestCASBatch_InterruptionMatrix
+[50/2258]
+PASS   17.92s TestAuthorityTierGateOnHardCodecs
+[51/2258]
+PASS   18.51s TestB10SpliceExact
+[52/2258]
+PASS   21.56s TestDF33BigDictPublicationKill
+[53/2258]
+PASS   21.69s TestB9ExeMalformed
+[54/2258]
+PASS   20.86s TestB8ZipExact
+[55/2258]
+PASS   17.54s TestDF28PlanCacheUpgrade
+[56/2258]
+PASS   20.52s TestAuthorityEquivMaintenanceCrashPoints
+[57/2258]
+PASS   21.63s TestBundleDeltaLife_RealProcessKillDuringDeltaImport
+[58/2258]
+PASS   18.94s TestDF38CollectFailsClosed
+[59/2258]
+PASS   24.23s TestRepLiveRootFaultsFailClosed
+[60/2258]
+PASS   16.11s TestB10SpliceConcurrentReads
+[61/2258]
+PASS   22.09s TestBundleLife_RealProcessKillDuringImport
+[62/2258]
+PASS   23.78s TestP1C_CrashStateModel
+[63/2258]
+PASS   15.19s TestF12PriceMemoPlansIdentical
+[64/2258]
+PASS   13.39s TestDF21LocatorRunsLifecycle
+[65/2258]
+PASS   13.23s TestB4CrashCutsRecover
+[66/2258]
+PASS   20.07s TestP4DeferredCrashImagesAtEveryPhase
+[67/2258]
+PASS   14.51s TestDF38CreateCrashTable
+[68/2258]
+PASS   13.63s TestGF6ShapedSignedNegotiation
+[69/2258]
+PASS   16.51s TestDF40SealKill
+[70/2258]
+PASS   15.59s TestDF32ParallelApplyExact
+[71/2258]
+PASS   15.44s TestDF13NativeSkew
+[72/2258]
+PASS   12.64s TestB7LazyRepCandidates
+[73/2258]
+PASS   11.30s TestDF39_G1HookOracleSequence
+[74/2258]
+PASS   11.31s TestTierRebalance_CrashPointsConverge
+[75/2258]
+PASS   12.00s TestP3_ReachabilityMatchesReference_Damage
+[76/2258]
+PASS   10.14s TestDF40SealDamageRefuses
+[77/2258]
+PASS   13.43s TestDF24IncrementalLifecycle
+[78/2258]
+PASS   15.53s TestStreamingPut_LargeObjectBoundedMemory
+[79/2258]
+PASS   15.21s TestDF23ColdManifestsSeparate
+[80/2258]
+PASS   10.79s TestRepMerkleRevisionChainSections
+[81/2258]
+PASS   10.22s TestDirectPack_ManyPublishedPacksKeepLocatorBounded
+[82/2258]
+PASS   13.99s TestAuthorityMixedLifecycle
+[83/2258]
+PASS   15.79s TestDF43BaseMajorTrialsExact
+[84/2258]
+PASS   11.23s TestAuthoritySeekableCodecReplay
+[85/2258]
+PASS   11.12s TestB10SpliceWindowCache
+[86/2258]
+PASS    9.51s TestAuthorityConcurrentOperations
+[87/2258]
+PASS   10.67s TestAuthorityRetiredEquivalents
+[88/2258]
+PASS   13.12s TestDF33BigDictLifecycle
+[89/2258]
+PASS   10.33s TestDF19InflateCorruptAgrees
+[90/2258]
+PASS   10.18s TestDF40ReopenReadsLittle
+[91/2258]
+PASS   10.77s TestFB08NativeNamespaceThousandObjects
+[92/2258]
+PASS    8.13s TestP3_ReadOnlyToolsAgainstALiveWriterNeverLoseAcknowledgedFrames
+[93/2258]
+PASS   12.33s TestB10SpliceDamage
+[94/2258]
+PASS   12.76s TestDF0Diagnostics
+[95/2258]
+PASS    8.52s TestServe_SIGTERM_ActivePUT_CompletesWithinGrace_RealProcess
+[96/2258]
+PASS    9.77s TestFork_PaginationBoundary_1500Objects
+[97/2258]
+PASS    8.14s TestLayoutMatrix_ConcurrentPutGetSameAndDifferentKeys
+[98/2258]
+PASS    8.66s TestAuthorityRepeatedCrashLoops
+[99/2258]
+PASS    8.74s TestDF29LZRCFrameLifecycle
+[100/2258]
+PASS    6.11s TestDF40SealWriteFault
+[101/2258]
+PASS    7.17s TestAuthorityRetireEverythingSubprocess
+[102/2258]
+PASS    9.26s TestDF23RebalanceRecodeOffload
+[103/2258]
+PASS    9.37s TestHardBrotliStreamingProducers
+[104/2258]
+PASS    5.91s TestSnapshotRestore_OverOneThousandObjects
+[105/2258]
+PASS    7.02s TestB10SpliceSharedChild
+[106/2258]
+PASS    6.74s TestDF38ReleaseAndInitCrashes
+[107/2258]
+PASS    6.88s TestBulkUpload_PublishesThroughCASAndIsIdempotent
+[108/2258]
+PASS    9.24s TestGF3NativeDiscoveryOracle
+[109/2258]
+PASS    6.79s TestRepack_CrashPoints
+[110/2258]
+PASS    7.52s TestP3_RepackPipelineWritesIdenticalPacks
+[111/2258]
+PASS    5.16s TestDirectPackLife_RealProcessKillAfterFirstPackBeforeRoot
+[112/2258]
+PASS    5.68s TestDF38CollectRemoteFaults
+[113/2258]
+PASS    0.23s TestPack_GCNeverTouchesPacks
+PASS    0.20s TestPack_LogicalFeaturesOverPackedStore
+PASS    0.52s TestPack_MalformedPacksRejectedSafely
+PASS    0.27s TestPack_MixedManifestSpansLooseAndPacked
+PASS    0.92s TestPack_ParityRestoresExactPackAndRefusesMultipleLoss
+PASS    0.27s TestPack_PayloadAndRecordHeaderDamageFailSafely
+PASS    0.93s TestPack_PhysicalMatrix
+PASS    0.00s TestPack_PlanBatchesBoundaries
+PASS    0.15s TestPack_RepairReplacesCorruptPackedChunkFromPeer
+PASS    0.26s TestPack_StatsAndVerifyReportPhysicalLayout
+PASS    0.10s TestPack_StoreFormatVersionGate
+PASS    0.05s TestPack_UnpublishedArtifactsIgnored
+PASS    0.00s TestParseCopySource_TrickyKeys
+PASS    0.00s TestPayloadMode_ClassifySigV4Payload
+PASS    0.02s TestPayloadMode_ExcludedModesRejectCleanly
+PASS    0.03s TestPayloadMode_FixedSHA256_CorrectDigestAndBodyAccepted
+PASS    0.04s TestPayloadMode_FixedSHA256_EmptyBodyCorrectDigestAccepted
+PASS    0.04s TestPayloadMode_FixedSHA256_EmptyBodyDigestWithNonEmptyBodyRejected
+PASS    0.02s TestPayloadMode_FixedSHA256_WrongDigestRejected
+PASS    0.01s TestPayloadMode_LowercaseOrMisspelledSentinelsRejected
+PASS    0.02s TestPayloadMode_MalformedDigestVariantsRejected
+PASS    0.03s TestPayloadMode_PresignedBehaviorUnchanged
+PASS    0.03s TestPayloadMode_TrailerModesNeedChunkedFraming
+PASS    0.01s TestPayloadMode_UnsignedPayload_ModifiedBodyAloneDoesNotInvalidateSignature
+PASS    0.03s TestPayloadMode_UnsignedPayload_TamperedAuthorizationRejected
+PASS    0.05s TestPayloadMode_UnsignedPayload_ValidSigButWrongCRC32Fails
+PASS    0.03s TestPayloadMode_UnsignedPayload_ValidSigButWrongContentMD5Fails
+PASS    0.03s TestPayloadMode_UnsignedPayload_ValidSignedPUTAccepted
+PASS    0.05s TestPresignAuth_CaseChangedParamNameNotAuthenticated
+PASS    0.02s TestPresignAuth_DuplicateQueryParameterRejected
+PASS    0.01s TestPresignAuth_ExactExpiryBoundaryAccepted
+PASS    0.03s TestPresignAuth_ExpiresBoundsAccepted
+PASS    0.11s TestPresignAuth_ExpiresMalformedRejected
+PASS    0.03s TestPresignAuth_ExtraUnsignedQueryParamAfterGenerationRejected
+PASS    0.01s TestPresignAuth_FutureDateBeyondSkewRejected
+PASS    0.01s TestPresignAuth_HostNotSignedRejected
+PASS    0.00s TestPresignAuth_ImmediatelyPastExpiryRejected
+PASS    0.01s TestPresignAuth_LongLivedButUnexpiredAccepted
+PASS    0.02s TestPresignAuth_MalformedCredentialScopeRejected
+PASS    0.03s TestPresignAuth_MalformedTimestampRejected
+PASS    0.06s TestPresignAuth_MissingRequiredParameterRejected
+PASS    0.01s TestPresignAuth_MissingSignatureFallsThroughToHeaderPathAndFails
+PASS    0.02s TestPresignAuth_ModifiedBucketAfterGenerationRejected
+PASS    0.02s TestPresignAuth_ModifiedHostAfterGenerationRejected
+PASS    0.04s TestPresignAuth_ModifiedPathAfterGenerationRejected
+PASS    0.03s TestPresignAuth_ModifiedSignedQueryParameterRejected
+PASS    0.02s TestPresignAuth_SecurityTokenRejected
+PASS    0.02s TestPresignAuth_TamperedSignatureRejected
+PASS    0.03s TestPresignAuth_TrickyPathsAccepted
+PASS    0.01s TestPresignAuth_UnsupportedAlgorithmRejected
+PASS    0.01s TestPresignAuth_ValidAccepted
+PASS    0.01s TestPresignAuth_ValidPUTAccepted
+PASS    0.03s TestPresignAuth_WrongAccessKeyRejected
+PASS    0.03s TestPresignAuth_WrongRegionRejected
+PASS    0.03s TestPresignAuth_WrongServiceRejected
+PASS    0.00s TestPresign_BucketAndKeyRequired
+PASS    0.00s TestPresign_ExpiresOutOfRangeRejectedAtGenerationTime
+PASS    0.12s TestPresign_GeneratedURLPassesServerVerifier
+PASS    0.00s TestPresign_NeverLogsOrEmbedsSecretKey
+PASS    0.11s TestPresign_TrickyKeysRoundTripThroughServerVerifier
+PASS    0.00s TestPresign_UnsupportedMethodRejected
+PASS    0.07s TestPresignedGET_TamperedSignatureRejectedOverRealHTTP
+PASS    0.05s TestPresignedPUT_ExpiredURLLeavesNoVisibleObject
+PASS    0.02s TestPresignedPUT_MissingDestinationBucketLeavesNoMutation
+PASS    0.04s TestPresignedPUT_TamperedSignatureLeavesNoVisibleObject
+PASS    0.00s TestProbe
+PASS    0.20s TestPrune_ApplyBatchedFramesMatchReplay
+PASS    0.11s TestPrune_DeletedBucketHistoryIsPruneable
+PASS    0.06s TestPrune_DryRunMakesNoChange
+PASS    0.04s TestPrune_ExclusiveStoreOwnership
+PASS    0.35s TestPrune_PackedHistoryReclaimedByRepack
+PASS    0.00s TestPrune_ParseRetentionAge
+PASS    0.07s TestPrune_PlanScopeAndValidation
+PASS    0.64s TestPrune_ReplayRejectsMalformedAndToleratesAbsent
+PASS    0.00s TestPrune_SelectTable
+PASS    0.18s TestPrune_SharedAndRestoredRootsStayPinned
+PASS    0.24s TestPrune_SnapshotSurvivesPruneThenGC
+PASS    0.17s TestPrune_StoreFormatVersions
+PASS    0.04s TestRange_EmptyObjectUnsatisfiable
+PASS    0.03s TestRange_MalformedHeaderIgnoredServesFullObject
+PASS    0.08s TestRange_MultiRangeUnsupportedIgnoredServesFullObject
+PASS    0.07s TestRange_ReadsOnlyOverlappingChunks
+PASS    0.02s TestRange_Unsatisfiable
+PASS    0.06s TestRange_VariousForms
+PASS    0.25s TestReachability_CoversAllThreeRootCategories
+PASS    0.63s TestReachability_DetectsCorruptionAmongLiveRoots
+[199/2258]
+PASS    0.31s TestTierRebalance_MinMisplacedDefersCostlyRewrites
+PASS    0.39s TestTierRebalance_MixedPacksAreRewritten
+PASS    0.17s TestTierRebalance_MultipartRootsStaySafe
+PASS    0.54s TestTierRebalance_RefusesUnsafeStates
+PASS    0.22s TestTierRebalance_SharedCheckpointBlocksStayHot
+PASS    0.73s TestTierRebalance_WholeMoveCrashConverges
+PASS    0.15s TestTierRebalance_WholePackMoveKeepsBytes
+PASS    0.29s TestTier_CLI
+PASS    0.19s TestTier_ColdOnlyStoreMovesToHot
+PASS    0.14s TestTier_FallbackAcrossTiers
+PASS    0.33s TestTier_GCRemovesDeadPackFromItsTier
+PASS    1.78s TestTier_LifecycleCompactMoveReads
+PASS    0.00s TestTier_LocatorPreferenceDifferential
+PASS    0.42s TestTier_MoveExistingTarget
+PASS    0.73s TestTier_RepackGCPreserveTiersAndPaths
+PASS    0.63s TestTier_RootSafety
+PASS    0.18s TestTier_TransferFromColdSource
+PASS    0.00s TestTransferHTTPTransport_PoolSizedForMaxWorkers
+PASS    0.00s TestUUID_CanonicalStringForm
+PASS    0.00s TestUUID_IsVersion7Variant10
+PASS    0.00s TestUUID_RoundTripsThroughStdlibParse
+PASS    0.13s TestUUID_SuitableAsManifestAndVersionID
+PASS    0.00s TestUUID_Unique
+PASS    0.05s TestUploadPartCopy_ProtocolAndFailures
+PASS    0.00s TestVHost_BucketFromHost
+PASS    0.00s TestVHost_DisabledByDefaultFallsBackToPathStyle
+PASS    0.07s TestVHost_EndToEndCreateBucketPutGetListDelete
+PASS    0.06s TestVHost_ListBucketsStillWorksOnBareHost
+PASS    0.05s TestVHost_PathStyleStillWorksWhenVHostConfigured
+PASS    0.02s TestVHost_PresignedURLWithVHostAddressing
+PASS    0.00s TestValidSnapshotID
+PASS    0.00s TestValidateWorkers_Range
+PASS    0.00s TestVectors_Presign
+PASS    0.00s TestVectors_SigV4
+PASS    0.03s TestVectors_WireShapes
+PASS    0.08s TestVerify_CleanStoreOK
+[235/2258]
+PASS    1.35s TestNamespaceGenerationAgainstModel
+PASS    0.32s TestNamespaceGenerationBlockHashes
+PASS    0.12s TestNamespaceGenerationHashChain
+PASS    0.84s TestNamespaceOnlinePublicationCuts
+SKIP    0.00s TestNamespaceOpenLiveHeap
+PASS    0.23s TestNamespaceReplaySpills
+PASS    0.00s TestNewHardenedHTTPServer_FieldsExact
+PASS    0.01s TestNoInsecureSkipVerifyInSource
+PASS    0.04s TestObjectDiff_AuthFailure
+PASS    0.00s TestObjectDiff_CrossCheckAgainstIndependentComputation
+PASS    0.00s TestObjectDiff_EmptyObjects
+PASS    0.00s TestObjectDiff_IdenticalObjects_ExactMatch
+PASS    0.00s TestObjectDiff_LocalizedDeletion
+PASS    0.00s TestObjectDiff_LocalizedInsertion
+PASS    0.00s TestObjectDiff_LocalizedMutation
+PASS    0.00s TestObjectDiff_MetadataOnlyDifference
+PASS    0.01s TestObjectDiff_MissingObjectA
+PASS    0.09s TestObjectDiff_MissingObjectB
+PASS    0.00s TestObjectDiff_PartialOverlap_ExactAccounting
+PASS    0.00s TestObjectDiff_RepeatedIdenticalChunks_DuplicateHandling
+PASS    0.00s TestObjectDiff_SameChunkSetDifferentOrder_NotExactMatch
+PASS    0.05s TestObjectDiff_SameServer_TwoKeys
+PASS    0.05s TestObjectDiff_TwoServers
+PASS    0.05s TestObjectDiff_WeirdKeys
+PASS    0.00s TestObjectDiff_WhollyUnrelatedObjects
+PASS    0.68s TestOrdinaryOpenUsesNamespaceCheckpoint
+PASS    0.26s TestP1A_BackgroundJobCrashPropagatesToRequest
+PASS    0.91s TestP1A_CDCBoundaryMatchesReference
+PASS    1.54s TestP1A_ConcurrentPipelinedPutsRoundTrip
+PASS    0.05s TestP1A_PackPublishFailureFailsRequestAndCleansUp
+PASS    0.06s TestP1A_PackWriterEarlySyncErrorIsSticky
+PASS    0.11s TestP1A_PipelinedCancellationMidChunk
+PASS    0.22s TestP1A_PipelinedIngestReadErrorAndCleanup
+PASS    0.36s TestP1A_PipelinedPrematureEOFAndSlowReaders
+PASS    0.45s TestP1A_PipelinedSinkFailureStopsEverything
+PASS    0.21s TestP1A_RepeatedChunksAcrossInFlightPacksWrittenOnce
+PASS    0.17s TestP1A_StagedPackCorruptionIsCaughtByBackgroundVerify
+PASS    0.02s TestP1A_VerifyPackExactRejectsOtherValidPack
+[273/2258]
+PASS    0.88s TestFB09LegacyCopy
+PASS    0.03s TestFB09LegacyCopyRefusesHistory
+PASS    0.00s TestFB09MetadataBranchGolden
+PASS    0.00s TestFB09MetadataLeafGolden
+PASS    0.04s TestFB09MetadataPageCanonicalOrderAndLimit
+SKIP    0.00s TestFB09MetadataPageScale
+PASS    0.16s TestFB09MetadataPagesMatchCheckpoint
+PASS    0.28s TestFB09MixedManifestsAndBundle
+SKIP    0.00s TestFB10JournalBinCutWorker
+PASS    0.00s TestFB10JournalBinGolden
+PASS    0.26s TestFB10JournalBinProcessCuts
+PASS    0.08s TestFB10JournalBinUpgradeReplay
+PASS    0.63s TestFB10JournalCursorAndBenignX14
+SKIP    0.00s TestFB10JournalSignedMixed
+PASS    0.38s TestFB10MultipartCopyProvenance
+PASS    0.35s TestFB10MultipartFrontierExact
+PASS    0.31s TestFB10MultipartReplacedPredecessorUsesReader
+PASS    0.00s TestFB10MultipartVerifiedManifestGolden
+PASS    0.00s TestFB10PartPageGoldens
+PASS    0.02s TestFB10PartPageMultipleLeaves
+PASS    0.56s TestFB10PartPageReplayAndReconciliation
+SKIP    0.00s TestFB10PartPagesScale
+PASS    0.14s TestFB10PublishExactlyOnce
+PASS    0.12s TestFB11BundlePreservesBinaryProvenanceMarker
+PASS    0.60s TestFB11DeltaMetadataScalesWithChanges
+PASS    0.00s TestFB11SnapshotDeltaGolden
+PASS    0.00s TestFB11SnapshotPageIndexGolden
+PASS    0.60s TestFB11SnapshotPageSweepRandomized
+SKIP    0.00s TestFB11SnapshotPagesPhysicalScale
+SKIP    0.00s TestFB12ExportRecordCorpora
+SKIP    0.00s TestFB12NativeDeltaMatcherMatrix
+PASS    0.00s TestFB12SharedWindowConfiguration
+SKIP    0.00s TestFB12StructuralAllocation
+PASS    0.01s TestFB12WindowedDryAllocationMatchesPublication
+PASS    0.00s TestFB13FrozenCDCControl
+SKIP    0.00s TestFB13NativeChunkEconomics
+SKIP    0.00s TestFB13X9RetentionReplay
+SKIP    0.00s TestFB14ChunkDeltaDepth
+SKIP    0.00s TestFB14ChunkDeltaPanel
+SKIP    0.00s TestFB14NativeOptimizedBaselines
+PASS    0.02s TestFB14PatchBounds
+SKIP    0.00s TestFB14WindowedMigrationControl
+PASS    0.08s TestFB15CheckedJournalSuffix
+PASS    0.08s TestFB15ExactCandidateModel
+SKIP    0.00s TestFB15GeneratedMarkScale
+SKIP    0.00s TestFB15NativeJournalTrace
+SKIP    0.00s TestFB15ReconstructedX10Trace
+SKIP    0.00s TestFB16ActualOlderPeer
+PASS    0.48s TestFB16ProjectionRandomized
+PASS    0.02s TestFB16ProjectionShortHintCollision
+PASS    0.10s TestFB16ProjectionTransportTamperAndOldPeer
+SKIP    0.00s TestFB16ProjectionWireScale
+PASS    0.13s TestFB16SignedProjectionReplication
+PASS    0.03s TestFBJ2GroupedCheckpointAheadRefuses
+PASS    0.02s TestFBJ2GroupedDamageRefuses
+PASS    0.04s TestFBJ2GroupedFeatureGate
+PASS    0.00s TestFBJ2GroupedGolden
+PASS    0.18s TestFBJ2GroupedReplay
+PASS    0.04s TestFBJ2GroupedSyncFailure
+PASS    0.11s TestFBJ2IncompleteWatermarkEvidence
+SKIP    0.00s TestFBJ2JournalMicro
+PASS    0.05s TestFBJ2PrototypeRecovery
+SKIP    0.00s TestFBJ2SignedEngine
+PASS    0.01s TestFetchRepairChunk_AuthFailureRejected
+PASS    0.01s TestFetchRepairChunk_MalformedDigestRejected
+PASS    0.00s TestFetchRepairChunk_OversizedResponseRejected
+PASS    0.01s TestFetchRepairChunk_PeerHasChunkSucceeds
+PASS    0.00s TestFetchRepairChunk_PeerMissingChunkFailsClearly
+PASS    0.00s TestFetchRepairChunk_TruncatedBytesRejected
+PASS    0.00s TestFetchRepairChunk_WrongBytesRejectedBeforePublication
+PASS    0.00s TestFirstTransferError_FallsBackToCancellationWhenNoGenuineError
+PASS    0.00s TestFirstTransferError_LowestIndexGenuineErrorWins
+PASS    0.00s TestFirstTransferError_NoErrorsReturnsNil
+PASS    0.14s TestFixtureImageEqualsBuildingInPlace
+PASS    0.00s TestForkNamespacesOverlap_BothWholeBucketOverlaps
+PASS    0.00s TestForkNamespacesOverlap_DeeplyNestedSiblingsDoNotOverlap
+PASS    0.00s TestForkNamespacesOverlap_DestNestedInsideSource
+PASS    0.00s TestForkNamespacesOverlap_EqualPrefixesOverlap
+PASS    0.00s TestForkNamespacesOverlap_SharedStringPrefixDifferentBoundaryDoesNotOverlap
+PASS    0.00s TestForkNamespacesOverlap_SiblingPrefixesDoNotOverlap
+PASS    0.00s TestForkNamespacesOverlap_SourceNestedInsideDest
+PASS    0.00s TestForkNamespacesOverlap_WholeBucketDestAlwaysOverlaps
+PASS    0.00s TestForkNamespacesOverlap_WholeBucketSourceAlwaysOverlaps
+PASS    0.04s TestFork_DeepVerifyGreenAfterFork
+PASS    0.01s TestFork_DestinationConflictOneObjectFailsOthersSucceed
+PASS    0.03s TestFork_DestinationDeletedAfterFork_SourceSurvives
+PASS    0.07s TestFork_DestinationEditedAfterFork_SourceUnchanged_OnlyNewChunksAdded
+PASS    0.02s TestFork_DestinationKeyCreatedConcurrentlyDuringOperationIsNotOverwritten
+PASS    0.01s TestFork_DestinationOnlyObjectSurvives
+PASS    0.02s TestFork_ETagContentEqualityAndIndependentLastModified
+PASS    0.00s TestFork_EmptySourceNamespace
+[364/2258]
+PASS    0.45s TestP3_FastJournalDecodeMatchesJSON
+PASS    1.40s TestP3_GCFailsClosedOnCorruptManifest
+SKIP    0.00s TestP3_HistoryFixture
+PASS    0.03s TestP3_JournalApplyErrorYieldsToJournalError
+SKIP    0.00s TestP3_MaintHelper
+PASS    0.49s TestP3_ManifestJudgementMatchesReference
+PASS    0.17s TestP3_SharedOpenerFindsSegmentDuringSeal
+PASS    0.09s TestP3_SharedOpenerNeverTruncatesALiveJournal
+PASS    0.17s TestP4DeferredCoalescesIdenticalContent
+PASS    0.87s TestP4DeferredConcurrentWritersRace
+PASS    0.16s TestP4DeferredNeverPublishesForAnotherVersion
+PASS    0.39s TestP4DeferredQueueIsBoundedAndNeverBlocksPuts
+PASS    0.23s TestP4DeferredShutdownAbandonsWorkWithoutLeaks
+PASS    0.05s TestP4DeferredSkipsManifestsThatLeftTheNamespace
+PASS    0.67s TestP4DeferredYieldsToForegroundThenRuns
+PASS    0.06s TestP4FSEInverseEqualsBinarySearch
+SKIP    0.00s TestP4Interference
+PASS    0.02s TestP4PrefixIndexMatchesReference
+SKIP    0.00s TestP4Probe
+PASS    0.65s TestP4SmallObjectComponentsShareTheSegmentAndSurviveMaintenance
+PASS    0.02s TestP8IndexCacheConcurrentEviction
+SKIP    0.00s TestP8Matcher
+SKIP    0.00s TestP8Migration
+SKIP    0.00s TestP8Rep
+PASS    0.35s TestP8SharedMatcherExactAndDeterministic
+PASS    0.24s TestP8SketchSlicedEqualsSequential
+PASS    0.01s TestP8WinCache
+[391/2258]
+PASS    1.41s TestDirectPack_ExistingCopiesInAnyTierAreReused
+PASS    0.43s TestDirectPack_IdenticalAndShiftedUploadsWriteNoPayload
+PASS    0.81s TestDirectPack_MultipartPartsAndCompleteAreCanonical
+PASS    0.29s TestDirectPack_MultiplePacksAndPackSizes
+PASS    0.15s TestDirectPack_RecordOrderFollowsObjectAndRepeatsWriteOnce
+PASS    1.20s TestDirectPack_SelectionByKnownSize
+PASS    0.03s TestDirectPack_SinkRepeatedDigestWrittenOnce
+PASS    0.28s TestDirectPack_TailBelowMinimumStaysLoose
+PASS    0.05s TestDryRun_CLI_SingleObject_EndToEnd
+PASS    0.42s TestDryRun_PredictionMatchesActualExecution
+PASS    0.16s TestDryRun_PredictionMatchesActualExecution_Recursive
+PASS    0.10s TestDryRun_ReadOnly_FullStoreFingerprintUnchanged
+PASS    0.03s TestDryRun_Recursive_EmptyPrefix
+PASS    0.12s TestDryRun_Recursive_PartialConflicts
+PASS    0.04s TestDryRun_Recursive_SeveralObjectsAndCrossObjectReuse
+PASS    0.13s TestDryRun_SingleObject_AllChunksMissing
+PASS    0.11s TestDryRun_SingleObject_AllChunksPresent_AlreadyEquivalent
+PASS    0.07s TestDryRun_SingleObject_DestinationConflict
+PASS    0.04s TestDryRun_SingleObject_DuplicateChunkReferences
+PASS    0.04s TestDryRun_SingleObject_EmptyObject
+PASS    0.09s TestDryRun_SingleObject_PartialOverlap_ExactAccounting
+PASS    0.05s TestDryRun_SingleObject_WeirdKeys
+PASS    0.13s TestE2E_BinaryObject
+PASS    0.02s TestE2E_FailedPutNeverVisible
+PASS    0.04s TestE2E_FullLifecycle
+PASS    0.06s TestE2E_OverwriteThenRestart
+PASS    0.06s TestE2E_ZeroByteObject
+PASS    0.02s TestEnvCredentials_Inspect_ExplicitFlagOverridesWrongEnv
+PASS    0.03s TestEnvCredentials_Inspect_UsesEnvWhenFlagsOmitted
+PASS    0.08s TestEnvCredentials_Presign_UsesEnvWhenFlagsOmitted
+PASS    0.13s TestEnvCredentials_Replicate_FromToFlagsNeverFallBackToEnv_RealProcess
+PASS    0.06s TestEnvCredentials_Replicate_RegionFromEnvButFromToNeverFallBack
+PASS    0.08s TestEnvCredentials_Serve_AuthenticatesFromEnv
+PASS    0.00s TestEnvOverride_DefaultWhenBothAbsent
+PASS    0.00s TestEnvOverride_EmptyEnvIsASetOverride
+PASS    0.00s TestEnvOverride_EnvUsedWhenFlagAbsent
+PASS    0.00s TestEnvOverride_FlagExplicitWinsOverEnv
+PASS    0.00s TestEnvOverride_RegionDefaultWhenBothAbsent
+PASS    0.00s TestEnvOverride_UnsetEnvNeverOverridesExplicitFlagEitherWay
+PASS    0.00s TestEnvOverride_UsageStringNeverContainsEnvValue
+PASS    0.71s TestF12RemoteDiskCacheHandleBound
+PASS    0.27s TestF15DictWindowPool
+PASS    0.18s TestFB01CleanJournalReopensUnchanged
+[434/2258]
+PASS    1.00s TestFB01ConflictingCheckpoint
+PASS    0.08s TestFB01FaultSeams
+PASS    0.06s TestFB01InspectReportsEvidence
+PASS    0.16s TestFB01PartialMultiframeGroup
+PASS    0.17s TestFB01RDesignBMatrix
+PASS    0.08s TestFB01RDesignBWriter
+PASS    0.00s TestFB01RHelperProcess
+PASS    0.11s TestFB01RInspect
+PASS    0.00s TestFB01RKillHelper
+PASS    0.09s TestFB01RKillWithoutWatermark
+SKIP    0.00s TestFB01RMeasure
+SKIP    0.00s TestFB01RMeasureHelper
+PASS    0.16s TestFB01RTailDiscardInterrupted
+PASS    0.01s TestFB01RWatermarkEncoding
+PASS    0.06s TestFB01RWatermarkLifecycle
+PASS    0.07s TestFB01RWatermarkWriteFailure
+PASS    0.24s TestFB01RWithoutWatermark
+PASS    1.06s TestFB01ReproF4JNL01
+PASS    0.25s TestFB01ReproF6JNL01
+PASS    0.14s TestFB01ReproFlipAfterCheckpoint
+PASS    0.03s TestFB01SalvageNeedsOfflineStore
+PASS    0.60s TestFB01WriterRollback
+SKIP    0.00s TestFB02SnapshotProfile
+PASS    0.72s TestFB02_AuthorityImportRetryWritesNoManifest
+PASS    0.04s TestFB02_BulkRequiresSignedPayload
+PASS    0.01s TestFB02_CRC64NVMEMatchesBitwiseReference
+PASS    0.00s TestFB02_ChecksumCheckValues
+PASS    0.10s TestFB02_ChecksumHeaderRules
+PASS    0.14s TestFB02_CommitIfUnchanged
+PASS    0.08s TestFB02_ConcurrentIfUnchangedCommits
+PASS    0.13s TestFB02_CreateOnlyRefusesETagEqualContentDifferent
+PASS    0.09s TestFB02_DeleteObjectsBodyChecksum
+PASS    1.64s TestFB02_FaultIfUnchangedCommit
+PASS    0.16s TestFB02_IfUnchangedCrashCuts
+[468/2258]
+PASS    0.71s TestRepack_AbortsWhenReplacementFailsValidation
+PASS    0.47s TestRepack_CLI
+PASS    0.26s TestRepack_ConflictingPackedCopiesBlockDestructiveWork
+PASS    0.26s TestRepack_CorruptPrimaryFallsBackToDuplicate
+PASS    0.60s TestRepack_DuplicatePackedLocations
+PASS    0.36s TestRepack_FullyRedundantPackRemovedByGC
+PASS    0.29s TestRepack_GCCrashDuringDeadPackRemoval
+PASS    0.32s TestRepack_GCReportsAndRemovesDeadPacks
+PASS    0.37s TestRepack_IsolatesCorruptLiveSource
+PASS    0.91s TestRepack_KeepUnchangedChecksReplacement
+PASS    0.38s TestRepack_LiveDataSpanningPacksAndMultipleOutputs
+PASS    0.54s TestRepack_LooseCopyCountsAsSurvivingCopy
+PASS    0.05s TestRepack_NoPacksAndLooseOnlyStores
+PASS    0.15s TestRepack_RefusesUnsafeLiveSet
+PASS    0.10s TestRepack_RefusesWhileStoreInUse
+PASS    0.05s TestRepack_RejectsBadOptions
+PASS    0.64s TestRepack_RespectsEveryLiveRootType
+[485/2258]
+PASS    0.62s TestC2ArchiveFinishReopensAndRepeats
+PASS    0.09s TestFork_GCPreservesBothNamespacesAfterDivergence
+PASS    0.31s TestC2BoundedTargetsPreserveCurrent
+PASS    0.10s TestC2CurrentPricingChargesLooseBlocks
+PASS    0.30s TestFork_LargeMultiChunkObject_ZeroPayload
+PASS    0.77s TestC2GenericIncumbentWithSharedComponents
+PASS    0.07s TestFork_MetadataAndContentTypePreserved
+PASS    0.77s TestC2NoChangeMemoInvalidates
+PASS    0.05s TestFork_OneObject_ZeroPayload
+PASS    0.00s TestC2SpliceWindowReuseAndExactFailure
+PASS    0.22s TestFork_PrefixToPrefix_SameBucketNonOverlapping
+PASS    0.10s TestC2StructuredDeltaBasesUseNativeRanges
+PASS    0.11s TestFork_RepairComposesAcrossSharedCorruptChunk
+PASS    0.12s TestFork_SeveralObjectsSharingChunks_ZeroPayload
+PASS    0.04s TestCASBatch_BatchLocalDuplicatesStageOnce
+PASS    0.03s TestFork_SourceDeletedAfterFork_DestinationSurvives
+PASS    0.88s TestCASBatch_BulkUploadPublishesFullBatchesOnly
+PASS    0.04s TestFork_SourceEditedAfterFork_DestinationUnchanged
+PASS    0.13s TestCASBatch_ConcurrentWritersOfOneDigest
+PASS    0.03s TestFork_SourceObjectChangesAfterListingBeforeFetch_ForksOneCleanRevisionNotMixed
+PASS    0.21s TestCASBatch_ExistingChunksInAnyTierStageNothing
+PASS    0.04s TestCASBatch_FlushFailureLeavesNothingPublished
+PASS    0.05s TestFork_SourceObjectDisappearsBetweenListingAndFetch_ReportsFailureContinues
+PASS    0.45s TestCASBatch_IngestDuplicateAndLocalizedEdit
+PASS    0.11s TestFork_UnrelatedObjects_ZeroPayload
+PASS    0.02s TestCASBatch_PublicationBarrier
+PASS    0.73s TestCASShardDirs_ConcurrentFirstUseOfOneShard
+PASS    0.09s TestFork_WeirdKeysUnicodePercentHashQuestionSpacesRepeatedSlashesPreserved
+PASS    0.01s TestCASShardDirs_FailedPublishRemovesItsNewDirs
+PASS    0.08s TestCASShardDirs_ParentDurabilityOrdering
+PASS    0.11s TestFork_WholeBucketToWholeBucket_DifferentBuckets
+PASS    0.01s TestCAS_ChunkPathMatchesSHA256
+PASS    0.29s TestGC_AbortedMultipartBecomesCollectible
+PASS    0.01s TestCAS_CorruptExistingChunkDetected
+PASS    0.43s TestGC_AdversarialMatrix_K1toK5
+PASS    0.01s TestCAS_DedupNoDuplication
+PASS    0.09s TestGC_DryRunDeletesNothing
+PASS    0.00s TestCAS_RoundTrip
+PASS    0.02s TestGC_ExclusivityRefusesWhileStoreInUse
+PASS    0.02s TestCDC_Deterministic
+PASS    0.12s TestGC_InterruptedSweep_K6
+PASS    0.04s TestCDC_EditLocalityBeatsFixedSizeChunking
+PASS    0.06s TestGC_MissingLiveChunkKeepsLiveData_K7
+PASS    0.00s TestCDC_EmptyInput
+PASS    0.42s TestGC_MultipartSurvivesGC_ThenCompletes
+SKIP    0.00s TestGF0NativeBaseline
+SKIP    0.00s TestGF1NativeCatalog
+SKIP    0.00s TestGF1PhysicalCompiledSelection
+PASS    0.01s TestCDC_ExactBoundarySizeInputs
+PASS    0.00s TestGF1SharedClosureOracle
+SKIP    0.00s TestGF2BudgetedOverlay
+PASS    0.43s TestCDC_ForcedMaximumOccurs
+PASS    0.48s TestGF2FastWitness
+PASS    0.06s TestCDC_MeanChunkSizePlausible
+PASS    0.57s TestGF2NativeAuthority
+SKIP    0.00s TestGF2NativeAuthorityPanel
+PASS    0.07s TestCDC_MinMaxBounds
+PASS    1.47s TestGF2NativeCrashBoundaries
+SKIP    0.00s TestGF2NativePatchPanel
+PASS    0.05s TestGF2ShiftedProgram
+SKIP    0.00s TestGF2WitnessPanel
+SKIP    0.00s TestGF3SmallBankSweep
+SKIP    0.00s TestGF4NativePolicyReplay
+PASS    0.03s TestCDC_RepetitiveData
+PASS    0.00s TestGF4OfflineOptimality
+PASS    0.00s TestCDC_TinyInput
+PASS    0.04s TestGF4WorkloadReplay
+SKIP    0.00s TestGF5CheckpointIncumbent
+SKIP    0.00s TestGF5CheckpointPanel
+PASS    0.69s TestCDC_V1GoldenBoundaries
+PASS    0.13s TestGF5LayoutAndDTypeControls
+PASS    0.10s TestCLI_Fork_DestinationConflictNonzeroExit
+PASS    0.06s TestCLI_Fork_OverlapRejectedNonzeroExitNoObjectsTouched
+PASS    0.00s TestGF5TensorResiduals
+SKIP    0.00s TestGF7NativeTranslationPanel
+PASS    0.72s TestGF7PublicationCuts
+SKIP    0.00s TestGF7SignedAuthorityPanel
+PASS    0.13s TestCLI_Fork_RestartThenDeepVerifyGreen
+PASS    1.05s TestCLI_Fork_ResumeAcrossRealProcessKill
+PASS    0.40s TestGF7TranslatedAuthority
+PASS    0.08s TestCLI_Fork_WholeBucketToWholeBucket
+PASS    0.31s TestGF7TranslatedControl
+PASS    0.00s TestGF8BitPatchBoundaries
+SKIP    0.00s TestGF8SignedMixed
+PASS    0.18s TestCLI_Repair_EndToEndSmoke
+PASS    0.04s TestGetBucketLocation
+[522/2258]
+PASS    0.05s TestGetObject_MetadataAndContentTypeRoundTrip
+PASS    1.12s TestHardBrotliConcurrentEncodersAreIndependent
+PASS    0.69s TestHardLZ4MatchesPinnedProducerOutput
+PASS    0.02s TestHeadBucket_PresentMissing
+PASS    0.05s TestHeadObject_HeadersNoBody
+PASS    0.01s TestHeadObject_Missing
+[577/2258]
+PASS    1.06s TestServe_SIGTERM_ActiveGET_CompletesWithinGrace_RealProcess
+PASS    0.06s TestServe_SIGTERM_IdleGracefulShutdown_RealProcess
+PASS    0.03s TestServe_TLS_BadCertKeyFails_RealProcess
+PASS    0.11s TestServe_TLS_HTTPS_SigV4_PresignAndGracefulShutdown_RealProcess
+PASS    0.03s TestServe_TLS_MissingCertOrKeyFails_RealProcess
+PASS    0.45s TestServe_TLS_Replicate_RealProcess
+PASS    0.01s TestSigV4_AlteredPayloadRejected
+PASS    0.00s TestSigV4_CanonicalQuery
+PASS    0.00s TestSigV4_CanonicalQueryExcludingSignature
+PASS    0.00s TestSigV4_CanonicalURI
+PASS    0.01s TestSigV4_IncorrectSecretRejected
+PASS    0.01s TestSigV4_MissingSignedHeaderRejected
+PASS    0.01s TestSigV4_QueryEdgeCases
+PASS    0.01s TestSigV4_RawPathIsNotCleaned
+PASS    0.02s TestSigV4_ValidSignedRequestsAcrossRawPathShapes
+PASS    0.01s TestSigV4_WrongAccessKeyRejected
+PASS    0.01s TestSigV4_WrongRegionServiceScopeRejected
+PASS    0.05s TestSnapshotCreate_CapturedRootsMatchLiveManifest
+PASS    0.13s TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot
+PASS    0.02s TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot
+PASS    0.01s TestSnapshotCreate_EmptyBucketZeroObjects
+PASS    0.04s TestSnapshotCreate_EmptyPrefix_WholeBucket
+PASS    0.01s TestSnapshotCreate_IncompleteTempFileNeverObservedAsPublished
+PASS    0.21s TestSnapshotCreate_ManyObjects
+PASS    0.02s TestSnapshotCreate_MutationAfterCaptureNotReflected
+PASS    0.02s TestSnapshotCreate_NoStrayTempFilesLeftInSnapshotsDir
+PASS    0.02s TestSnapshotCreate_NoSuchBucket
+PASS    0.02s TestSnapshotCreate_ObjectAddedAfterCaptureExcluded
+PASS    0.06s TestSnapshotCreate_OneObject
+PASS    0.07s TestSnapshotCreate_PrefixScoping
+PASS    0.07s TestSnapshotCreate_WeirdKeys
+PASS    0.11s TestSnapshotCreate_WritesZeroNewCASPayload
+PASS    0.02s TestSnapshotDelete_ConcurrentDeletesOneWinsOneGetsCleanError
+PASS    0.01s TestSnapshotDelete_InvalidID
+PASS    0.04s TestSnapshotDelete_RemovesDescriptorOnly
+PASS    0.02s TestSnapshotDelete_SurvivesRestart
+PASS    0.01s TestSnapshotDelete_UnknownID
+PASS    0.00s TestSnapshotFormat_BadCRC
+PASS    0.00s TestSnapshotFormat_BadMagic
+PASS    0.00s TestSnapshotFormat_DeterministicEncode
+PASS    0.00s TestSnapshotFormat_DuplicateEntryKey
+PASS    0.00s TestSnapshotFormat_EmptyEntriesValid
+PASS    0.00s TestSnapshotFormat_InvalidSnapshotID
+PASS    0.00s TestSnapshotFormat_MalformedLength
+PASS    0.00s TestSnapshotFormat_MalformedManifestSHA256
+PASS    0.00s TestSnapshotFormat_MalformedManifestUUID
+PASS    0.00s TestSnapshotFormat_OversizedDeclaredLength
+PASS    0.00s TestSnapshotFormat_Truncated
+PASS    0.00s TestSnapshotFormat_UnsortedEntries
+PASS    0.00s TestSnapshotFormat_UnsupportedVersion
+PASS    0.00s TestSnapshotFormat_ValidRoundTrip
+PASS    0.08s TestSnapshotGC_CorruptDescriptorRefusesToSweep
+PASS    0.07s TestSnapshotGC_DeleteFinalSnapshotAllowsEventualCollection
+PASS    0.10s TestSnapshotGC_MultipleSnapshotsSharingChunks_DeleteOneKeepsOther
+PASS    0.02s TestSnapshotGC_NoSnapshotsUnchangedBehavior
+PASS    0.11s TestSnapshotGC_PinsContentWithNoOtherRoot
+PASS    0.09s TestSnapshotGC_PinsOtherwiseUnreachableChunks
+PASS    0.07s TestSnapshotGC_UnexpectedFileNameInSnapshotsDirCausesRefusal
+PASS    0.01s TestSnapshotList_EmptyStore
+PASS    0.06s TestSnapshotList_MultipleSnapshotsOrderedByID
+PASS    0.12s TestSnapshotRestore_DeepVerifyGreenAfterRestore
+PASS    0.04s TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy
+PASS    0.04s TestSnapshotRestore_DestinationBucketMissingFailsClearly
+PASS    0.02s TestSnapshotRestore_EmptySnapshot
+PASS    0.03s TestSnapshotRestore_LaterObjectsContinueAfterOneConflict
+PASS    0.03s TestSnapshotRestore_MetadataAndContentTypePreserved
+PASS    0.05s TestSnapshotRestore_NestedPrefix
+PASS    0.05s TestSnapshotRestore_OneObject
+PASS    0.03s TestSnapshotRestore_PreexistingDifferentDestinationConflict
+PASS    0.03s TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot
+PASS    0.02s TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot
+PASS    0.09s TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp
+PASS    0.04s TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace
+PASS    0.09s TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly
+PASS    0.04s TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion
+PASS    0.02s TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations
+PASS    0.09s TestSnapshotRestore_WeirdKeys
+PASS    0.16s TestSnapshotRestore_ZeroNewCASPayload
+PASS    0.04s TestSnapshotShow_EntriesOmittedByDefault
+PASS    0.05s TestSnapshotShow_InvalidID
+PASS    0.02s TestSnapshotShow_UnknownID
+PASS    0.06s TestSnapshot_SurvivesRestart
+PASS    0.06s TestSnapshot_VerifyReportsCorruptSnapshot
+PASS    0.13s TestStats_ExactSharingArrangement
+PASS    0.03s TestStats_JSONFieldNamesMatchSpec
+PASS    0.09s TestStats_ReclaimableAfterDelete
+PASS    0.14s TestStorageEfficiencyProof_VersionHistoryIsCheap
+PASS    0.02s TestStore_FormatJSONContents
+PASS    0.03s TestStore_NewInitialization
+PASS    0.00s TestStore_StableV1Constants
+PASS    0.02s TestStore_UnsupportedFormatRejected
+PASS    0.56s TestStreamingGet_Corruption
+PASS    0.04s TestStreamingGet_HeadAndConditionalsSkipPayload
+PASS    1.01s TestStreamingGet_Matrix
+PASS    0.36s TestStreamingMultipart_UploadPart
+PASS    0.10s TestStreamingPut_ConcurrentCreateOnly
+PASS    0.13s TestStreamingPut_ConditionalHistory
+[674/2258]
+PASS    0.52s TestIngestCrash_Matrix
+PASS    0.28s TestIngest_StreamsLazily
+PASS    0.03s TestInspect_CLI_EndToEnd
+PASS    0.04s TestInspect_ChunksListing_OffsetsAndDigestsExact
+PASS    0.00s TestInspect_ChunksListing_TruncatedByDefault
+PASS    0.04s TestInspect_CopyObjectSharing
+PASS    0.03s TestInspect_CurrentVersionSemantics
+PASS    0.02s TestInspect_DeletionChangesReachabilityCorrectly
+PASS    0.07s TestInspect_EmptyObject
+PASS    0.08s TestInspect_ForkSharing_BeforeAndAfter
+PASS    0.06s TestInspect_ForkThenLocalizedMutation_HistoricalRootStillShares
+PASS    0.08s TestInspect_GCDoesNotChangeValidReportedSemantics
+PASS    0.21s TestInspect_ManyChunks_MinAvgMaxExact
+PASS    0.06s TestInspect_ObjectUniqueInStore_SolelyReachable
+PASS    0.07s TestInspect_OneChunk
+PASS    0.03s TestInspect_PartialChunkSharing_ExactSplit
+PASS    0.04s TestInspect_ReadOnly_NoStoreMutation
+PASS    0.04s TestInspect_RepeatedChunkIDs_ExactDedup
+PASS    0.03s TestInspect_RetainedVersionSharing
+PASS    0.04s TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion
+PASS    0.06s TestInspect_TwoKeysIdenticalContent_FullySharedElsewhere
+PASS    0.06s TestInspect_WeirdKeys
+PASS    0.00s TestJournal_CRC32C
+PASS    0.02s TestJournal_CorruptionInEarlierFrameFails
+PASS    0.02s TestJournal_CreateBucketReplay
+PASS    0.02s TestJournal_DeleteBucketReplay
+PASS    0.09s TestJournal_DeleteObjectRootReplay
+PASS    0.01s TestJournal_FrameEncodeDecodeRoundTrip
+PASS    0.02s TestJournal_GenuinelyUnknownRecordTypeStillFailsClosed
+PASS    0.00s TestJournal_IncompleteFinalFrameIsTornTail
+PASS    0.01s TestJournal_InvalidVersionAndTypeRejected
+PASS    0.12s TestJournal_MixedCreatePutDeleteRecreateSequence
+PASS    0.06s TestJournal_MultiFrameReplay
+PASS    0.01s TestJournal_PayloadLengthBound
+PASS    0.04s TestJournal_PoisonedAfterWriteFailure
+PASS    0.05s TestJournal_PutObjectRootReplay
+PASS    0.01s TestJournal_SequenceEnforcement
+PASS    0.91s TestLayoutMatrix_RepairFindingsClassifyMissingAndCorrupt
+PASS    0.64s TestLayoutMatrix_RestartDurabilityAndUncleanReopen
+PASS    0.03s TestListBuckets_EmptyNonEmptyOrder
+PASS    0.02s TestListMultipartUploads_Delimiter_Dedup
+PASS    0.02s TestListMultipartUploads_Delimiter_DeterministicOrdering
+PASS    0.01s TestListMultipartUploads_Delimiter_DocumentedFixture
+PASS    0.03s TestListMultipartUploads_Delimiter_EmptyPreservesFlatListing
+PASS    0.02s TestListMultipartUploads_Delimiter_MultiCharacter
+PASS    0.01s TestListMultipartUploads_Delimiter_NestedGrouping
+PASS    0.02s TestListMultipartUploads_Delimiter_NoMatch
+PASS    0.03s TestListMultipartUploads_Delimiter_UnicodeAndRepeatedSlashes
+PASS    0.05s TestListMultipartUploads_Pagination_CommonPrefixBoundary
+PASS    0.08s TestListMultipartUploads_Pagination_CompletedAndAbortedAreAbsent
+PASS    0.05s TestListMultipartUploads_Pagination_MarkerNearCommonPrefixBoundary
+PASS    0.05s TestListMultipartUploads_Pagination_Matrix
+PASS    0.04s TestListMultipartUploads_Pagination_NoUploads
+PASS    0.02s TestListMultipartUploads_Pagination_OneUpload
+PASS    0.02s TestListMultipartUploads_Pagination_PrefixMarkerPositions
+PASS    0.01s TestListMultipartUploads_Pagination_RestartStableOrdering
+PASS    0.04s TestListMultipartUploads_Pagination_SameKeyBehindGroup
+PASS    0.01s TestListMultipartUploads_Pagination_SameKeyMultipleUploadIDs_PageSplit
+PASS    0.04s TestListMultipartUploads_Prefix_Basic
+PASS    0.02s TestListMultipartUploads_Prefix_PartialKeyBoundary
+PASS    0.03s TestListMultipartUploads_Prefix_UnusualCharacters
+PASS    0.02s TestListMultipartUploads_Prefix_WithPagination
+PASS    0.03s TestListMultipartUploads_ReadOnly_NoStorageMutation
+PASS    0.35s TestListMultipartUploads_Scale_1200Traversal
+PASS    0.02s TestListMultipartUploads_XMLSpecialCharactersAndLongKeys
+PASS    0.02s TestListObjectsV2_DefaultAndLargeMaxKeysClamped
+PASS    0.02s TestListObjectsV2_Empty
+PASS    0.09s TestListObjectsV2_EncodingTypeURL
+PASS    0.03s TestListObjectsV2_InvalidContinuationToken
+PASS    0.08s TestListObjectsV2_LexicalOrderingAndUnicode
+PASS    0.06s TestListObjectsV2_MaxKeysOnePagination
+PASS    0.04s TestListObjectsV2_MaxKeysZero
+PASS    0.06s TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter
+PASS    0.06s TestListObjectsV2_PrefixDelimiterCommonPrefixes
+PASS    0.07s TestListObjectsV2_XMLEscaping
+PASS    0.11s TestListParts_Pagination
+PASS    0.04s TestListParts_Pagination_InvalidQueryValues
+PASS    0.05s TestListParts_Pagination_OverwrittenPartNoDuplicate
+PASS    0.02s TestListParts_Pagination_RestartThenPaginate
+PASS    0.80s TestListSmallPagesOverLargeOverlay
+PASS    0.06s TestListSourceObjects_EmptyBucket
+PASS    1.12s TestListSourceObjects_MultiPageOver1000
+PASS    0.04s TestListSourceObjects_MultipleDeterministicOrder
+PASS    0.04s TestListSourceObjects_OneObject
+PASS    0.04s TestListSourceObjects_PrefixFiltering
+[759/2258]
+PASS    0.95s TestAuthPriceIsThePackWritersChoice
+PASS    0.63s TestAuthPriceMatchesPackedBytes
+PASS    0.01s TestAuthRangeExecutor
+PASS    0.15s TestAuthRootsSortAndStream
+PASS    0.14s TestAuthWindowedProgramValidation
+PASS    0.74s TestAuthorityBaseRetentionAfterNamespacePruning
+PASS    1.10s TestAuthorityBundleExportToOldBinary
+PASS    1.07s TestAuthorityCLIWorkflowAndHTTPReads
+PASS    0.00s TestAuthorityClosureNegotiatesVersionFeaturesAndDepth
+PASS    0.61s TestAuthorityClosureRejectsReversedRecordsBeforeData
+PASS    1.16s TestAuthorityClosureSyncExport
+PASS    1.10s TestAuthorityClosureSyncImportRejectsBadPayload
+PASS    1.09s TestAuthorityClosureSyncReplication
+SKIP    0.00s TestAuthorityColumnarHistory
+[773/2258]
+PASS    0.67s TestAuthorityEquivRetirementIsPhysical
+SKIP    0.00s TestAuthorityErofsExactRecipeEconomics
+SKIP    0.00s TestAuthorityFiveGenerationMatrix
+PASS    0.52s TestAuthorityGCFailsClosedOnMissingBase
+PASS    0.37s TestAuthorityGraphLimits
+SKIP    0.00s TestAuthorityHardCorpusEconomics
+SKIP    0.00s TestAuthorityLargeCheck
+SKIP    0.00s TestAuthorityLargeFixture
+SKIP    0.00s TestAuthorityLargeProfile
+PASS    0.36s TestAuthorityMalformedRecordsAndEnvelopes
+PASS    0.98s TestAuthorityMigrationCancellationBeforePublication
+PASS    0.20s TestAuthorityMigrationChargesChunksRetainedByPins
+PASS    0.48s TestAuthorityMigrationDiskReserve
+PASS    1.76s TestAuthorityMultiBasePortfolioEconomics
+PASS    1.79s TestAuthorityNativeClosureTransferAndInterruption
+SKIP    0.00s TestAuthorityONNXCrossFormatEconomics
+PASS    0.13s TestAuthorityObjectRepairPreservesRecordUntilExactReplacement
+PASS    0.82s TestAuthorityOldBinaryRefusesAndLeavesStoreUntouched
+PASS    0.79s TestAuthorityPartialReadBinding
+[792/2258]
+PASS  473.77s TestRepCodecSeekableRanges
+[793/2258]
+PASS    0.64s TestP1B_ConcurrentOverlappingBatches
+PASS    0.05s TestP1B_DirSync_CoalescesAndOrders
+PASS    0.05s TestP1B_DirSync_ErrorReachesEveryRoundMember
+PASS    0.03s TestP1B_DirSync_PanicDoesNotStrandJoiners
+PASS    0.07s TestP1B_DuplicateWriterTakesOverAfterFailure
+PASS    0.11s TestP1B_GroupCommit_ConcurrentPutsReplayIdentically
+PASS    0.06s TestP1B_GroupCommit_ConditionalCreateRace
+PASS    0.05s TestP1B_GroupCommit_JournalFailureFailsWholeBatch
+PASS    0.07s TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers
+PASS    0.25s TestP1B_MediumPack_DeadPacksCollectedByGC
+PASS    0.20s TestP1B_MediumPack_DedupAndRevisions
+PASS    1.02s TestP1B_MediumPack_MultipartPartsAndCompletion
+PASS    0.63s TestP1B_MediumPack_RestartKeepsEverything
+PASS    1.54s TestP1B_MediumPack_SameManifestAsLoose
+PASS    0.15s TestP1B_MediumPack_ValveFallsBackToLoose
+PASS    0.13s TestP1B_ObserverWaitsForDuplicateWriter
+SKIP    0.00s TestP1B_PopulatedStoreThroughput
+PASS    0.00s TestP1B_PubRegistry_ClaimWaitRelease
+PASS    0.49s TestP1B_ShardDirsCreatedOnceUnderConcurrency
+PASS    0.03s TestP1B_StaleShardCacheRecovers
+PASS    0.21s TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState
+PASS    0.22s TestP1C_BundleExportRefusesCorruptChunk
+PASS    0.30s TestP1C_CLIReadersAgainstALiveServer
+PASS    0.06s TestP1C_DuplicateContentWrittenOnce
+PASS    0.07s TestP1C_FailedBatchFailsEveryMemberAndOnlyThem
+PASS    0.34s TestP1C_FormatRaiseIsRaceFreeAgainstReaders
+PASS    0.12s TestP1C_Format_FirstSmallWriteRaisesLevelPolicyOffDoesNot
+[820/2258]
+PASS    0.83s TestB7FeaturesDeterministic
+PASS    0.42s TestB7IndexReference
+PASS    0.22s TestB7NegativeControls
+PASS    0.28s TestB7UnionProgramsExact
+PASS    1.03s TestB8RecordShape
+PASS    0.40s TestB8ZipTableFuzz
+PASS    0.46s TestB9ActiveGroupReclaimed
+PASS    0.43s TestB9CrossProcess
+PASS    0.00s TestB9ExeRestoreEdges
+PASS    0.01s TestB9FrameScan
+PASS    0.57s TestB9GroupFaults
+PASS    1.12s TestB9MixedLegacyAndGrouped
+PASS    0.30s TestB9OldBinaryRefuses
+PASS    1.41s TestB9OnlineMaintenance
+PASS    0.06s TestBulkBudget_BoundsConcurrentBytesRegardlessOfWorkers
+PASS    0.28s TestBulkDiscovery_AdvertisedAdditivelyAndWithdrawable
+[836/2258]
+PASS  480.20s TestB8CrashMatrix
+[837/2258]
+PASS    0.58s TestDF0LiveReadCostProbe
+SKIP    0.00s TestDF0LoadAndProfile
+SKIP    0.00s TestDF0TailSamples
+SKIP    0.00s TestDF10ArchiveScheduleProfile
+SKIP    0.00s TestDF10ArchiveSparseGeometry
+SKIP    0.00s TestDF10ArchiveUnitFailure
+SKIP    0.00s TestDF10Confirmation
+PASS    0.53s TestDF10ExactChainDifferential
+SKIP    0.00s TestDF10ExplicitArchiveHeaders
+SKIP    0.00s TestDF10IncumbentProfile
+SKIP    0.00s TestDF10LargeStreamingControl
+SKIP    0.00s TestDF11Confirmation
+SKIP    0.00s TestDF11Development
+SKIP    0.00s TestDF11NativeConfiguration
+SKIP    0.00s TestDF12CatalogInventory
+PASS    0.01s TestDF12ClosureOracle
+SKIP    0.00s TestDF12Confirmation
+SKIP    0.00s TestDF12Development
+PASS    0.02s TestDF12LandmarkNeighborhood
+SKIP    0.00s TestDF12RangePathCost
+PASS    0.00s TestDF12TreeRangeDisjointDamage
+SKIP    0.00s TestDF13Cohort
+SKIP    0.00s TestDF13Confirmation
+PASS    0.01s TestDF13ContextualSignature
+SKIP    0.00s TestDF13DiagnosedQuery
+PASS    0.00s TestDF13ResidualCoverage
+SKIP    0.00s TestDF13RetentionRecovery
+PASS    0.06s TestDF13Scale
+PASS    0.08s TestDF13ThresholdOracle
+SKIP    0.00s TestDF14Alternatives
+SKIP    0.00s TestDF14Confirmation
+SKIP    0.00s TestDF14Inventory
+SKIP    0.00s TestDF14MDNOpportunity
+PASS    0.41s TestDF14NamespaceAccounting
+PASS    0.25s TestDF14NativeGC
+PASS    0.43s TestDF14OrdinalExact
+PASS    0.24s TestDF14OrdinalFallbackAndPublication
+PASS    0.19s TestDF14OrdinalInterrupted
+SKIP    0.00s TestDF14OrdinalOldReader
+PASS    0.02s TestDF14OrdinalPackRowCorruption
+SKIP    0.00s TestDF14Scale
+PASS    0.95s TestDF14UpdateLifecycle
+SKIP    0.00s TestDF15AlignedDelta
+SKIP    0.00s TestDF15Catalog
+SKIP    0.00s TestDF15Confirmation
+SKIP    0.00s TestDF15ContextModel
+SKIP    0.00s TestDF15Decomposition
+SKIP    0.00s TestDF15FramePlans
+PASS    0.01s TestDF15GearMatchesNative
+PASS    0.00s TestDF15MemberBytes
+SKIP    0.00s TestDF15NativeDevelopment
+SKIP    0.00s TestDF15OracleNative
+SKIP    0.00s TestDF15Replan
+SKIP    0.00s TestDF15RetentionGranularity
+SKIP    0.00s TestDF15SyntheticCatalog
+SKIP    0.00s TestDF16Anatomy
+SKIP    0.00s TestDF16CDCContext
+SKIP    0.00s TestDF16Combined
+SKIP    0.00s TestDF16Confirmation
+SKIP    0.00s TestDF16Dump
+SKIP    0.00s TestDF16EncodeCost
+PASS    0.00s TestDF16FeatureFence
+SKIP    0.00s TestDF16FramingEquivalence
+SKIP    0.00s TestDF16NativeDevelopment
+SKIP    0.00s TestDF16Oracle
+SKIP    0.00s TestDF16PlanProfile
+SKIP    0.00s TestDF16Program
+SKIP    0.00s TestDF16Select
+SKIP    0.00s TestDF16Shared
+PASS    0.68s TestDF17DefaultPlanUnchanged
+SKIP    0.00s TestDF17Frontier
+SKIP    0.00s TestDF17Native
+PASS    0.14s TestDF17ReadMemoExact
+SKIP    0.00s TestDF17Store
+PASS    0.36s TestDF17SurvivorFamilies
+PASS    0.31s TestDF17SurvivorMaskCoversClosure
+PASS    0.19s TestDF17SurvivorShadow
+SKIP    0.00s TestDF18Admission
+PASS    0.21s TestDF18RunsHostilePrefixes
+PASS    0.49s TestDF18RunsIntegrity
+SKIP    0.00s TestDF18Scale
+SKIP    0.00s TestDF19Build
+SKIP    0.00s TestDF19InflateStoreRecords
+SKIP    0.00s TestDF19Load
+PASS    0.75s TestDF19YieldExactConcurrent
+PASS    0.01s TestDF1BitWriterEquivalent
+PASS    0.00s TestDF1CanonicalVarintNoAllocation
+[924/2258]
+PASS    0.89s TestBundleDelta_ImportUsesGroupedCASPublication
+PASS    0.32s TestBundleDelta_ParserMutationMatrix
+PASS    0.42s TestBundleDelta_PayloadRepairsCorruptDestinationCopyAndReusesExisting
+PASS    0.00s TestBundleDelta_PlannerClassification
+PASS    0.22s TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot
+PASS    0.45s TestBundleLife_BundleSurvivesSourceDeletionAndGC
+PASS    0.97s TestBundleLife_CheckpointSharesChunksOnce
+PASS    0.27s TestBundle_CLI
+PASS    0.17s TestBundle_CorruptExistingChunkIsRepairedFromVerifiedPayload
+PASS    0.67s TestBundle_ExportIndependentOfPhysicalRepresentation
+PASS    0.19s TestBundle_ExportIsDeterministicAndAtomic
+PASS    0.00s TestBundle_FormatValidSyntheticBundle
+PASS    0.33s TestBundle_ImportIsIdempotentAndCollisionsFail
+PASS    0.24s TestBundle_ImportNeverTouchesNamespaceOrFormat
+PASS    0.14s TestBundle_ImportRequiresExclusiveStore
+PASS    0.76s TestBundle_ImportUsesGroupedCASPublication
+PASS    0.11s TestBundle_InspectDistinguishesParsedFromVerified
+PASS    0.20s TestBundle_ParserMutationMatrix
+[942/2258]
+PASS    0.93s TestB6ClosureIncremental
+PASS    0.83s TestB6DeterministicPlan
+PASS    0.01s TestB6EdmondsBruteForce
+PASS    0.49s TestB6JointMoveOnly
+PASS    0.26s TestB6NoBenefitKeepsCDC
+PASS    1.08s TestB6OracleGap
+PASS    0.87s TestB6RebaseRaisesBase
+PASS    0.70s TestB6ScopedRun
+PASS    0.02s TestB7ComplementaryRetrieval
+PASS    0.67s TestB7DiscoveryDeterministic
+PASS    0.28s TestB7FeaturesBounded
+[953/2258]
+PASS    0.09s TestCLI_Repair_ExitCodeNonzeroWhenUnresolved
+PASS    0.10s TestCLI_Replicate_NonRecursiveSingleObjectUnaffectedByM8C
+PASS    0.15s TestCLI_Replicate_RecursiveExitCodeNonzeroOnPartialFailure
+PASS    0.11s TestCLI_Replicate_RecursiveWholeBucket
+PASS    0.08s TestCLI_SnapshotRestore_EndToEnd
+PASS    0.42s TestCLI_SnapshotRestore_ResumeAcrossRealProcessKill
+PASS    0.11s TestCLI_Snapshot_CreateListShowDelete
+PASS    0.15s TestCLI_Snapshot_GC_PinsAcrossRestart
+PASS    0.18s TestCLI_Sync_DirectoryAndSingleFile_Smoke
+PASS    0.22s TestCLI_VerifyRepairFrom_OneCommandDetectRepairReverify
+PASS    0.08s TestCLI_VerifyRepairFrom_UnsetPreservesOrdinaryVerifyBehavior
+PASS    0.15s TestCLI_VersionsRestoreGCDoctor_Smoke
+PASS    0.15s TestCLI_WorkersFlagValidation
+PASS    0.06s TestCRC32_FailedChecksumLeavesNoVisibleObject
+PASS    0.00s TestCRC32_InvalidRejected
+PASS    0.00s TestCRC32_ValidAccepted
+PASS    0.08s TestConcurrency_GetDuringOverwriteSeesCompleteObject
+PASS    0.04s TestConcurrency_RestoreRacingCopyObject
+PASS    0.09s TestConcurrency_RestoreRacingDelete
+PASS    0.10s TestConcurrency_RestoreRacingPut
+PASS    0.09s TestConcurrency_SameKeyPutPutSerializesToOneCompleteVersion
+PASS    0.08s TestConcurrency_SameKeyPutVsDeleteNeverMixed
+PASS    0.22s TestConcurrency_StatsDuringWrites
+PASS    0.06s TestConcurrency_TwoOverwritesSameKey_HistoryDeterministic
+PASS    0.25s TestConcurrency_VerifyDuringWrites
+PASS    0.03s TestConditionalGetHTTP_HistoricalETagIsNotCurrentForIfMatch
+PASS    0.01s TestConditionalGetHTTP_IfMatch_MatchSucceeds
+PASS    0.02s TestConditionalGetHTTP_IfMatch_MismatchFailsWith412
+PASS    0.04s TestConditionalGetHTTP_IfNoneMatch_MatchReturns304
+PASS    0.05s TestConditionalGetHTTP_IfNoneMatch_MismatchServesNormally
+PASS    0.04s TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected
+PASS    0.01s TestConditionalGetHTTP_MissingObjectIgnoresCondition
+PASS    0.18s TestConditionalGetHTTP_MultipartCurrentETag
+PASS    0.03s TestConditionalGetHTTP_QuotedUnquotedAndCaseInsensitive
+PASS    0.03s TestConditionalGetHTTP_RangeInteraction
+PASS    0.02s TestConditionalHeadHTTP_IfMatch_MatchAndMismatch
+PASS    0.02s TestConditionalHeadHTTP_IfNoneMatch_MatchAndMismatch
+PASS    0.05s TestConditionalPutHTTP_ConcurrentCreateOnly_ExactlyOneWinnerOverRealHTTP
+PASS    0.05s TestConditionalPutHTTP_IfMatch_CASUpdateThenStaleRejectWith412
+PASS    0.23s TestConditionalPutHTTP_IfMatch_MultipartCurrentETag
+PASS    0.06s TestConditionalPutHTTP_IfMatch_QuotedUnquotedAndCaseInsensitive
+PASS    0.04s TestConditionalPutHTTP_IfNoneMatchStar_CreateThenRejectWith412
+PASS    0.05s TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected
+PASS    0.05s TestConditionalPutHTTP_UnconditionalPUTUnaffectedByM8F
+PASS    0.06s TestConditionalPutHTTP_WhitespaceAroundStarTolerated
+PASS    0.02s TestConditionalPut_ConcurrentCreateOnly_ExactlyOneWinner
+PASS    0.04s TestConditionalPut_ConcurrentIfMatchSameOldETag_ExactlyOneWinner
+PASS    0.04s TestConditionalPut_IfMatch_ABASameETagAfterDeleteRecreateSucceeds
+PASS    0.04s TestConditionalPut_IfMatch_AbsentKeyFails
+PASS    0.02s TestConditionalPut_IfMatch_HistoricalETagDoesNotMatchCurrent
+PASS    0.03s TestConditionalPut_IfMatch_MatchingETagSucceeds
+PASS    0.03s TestConditionalPut_IfMatch_MismatchingETagFails
+PASS    0.07s TestConditionalPut_IfMatch_SpeculativeCASBecomesGCCollectibleAfterFailure
+PASS    0.02s TestConditionalPut_IfNoneMatchStar_AbsentKeySucceeds
+PASS    0.03s TestConditionalPut_IfNoneMatchStar_DeletedKeySucceeds
+PASS    0.02s TestConditionalPut_IfNoneMatchStar_ExistingKeyFails
+PASS    0.04s TestConditionalPut_IfNoneMatchStar_FailedWriteLeavesContentMetadataAndVersionsUnchanged
+PASS    0.03s TestConditionalPut_StaleIfMatchLosesAfterDeleteRecreate
+PASS    0.02s TestConditionalPut_StaleIfMatchLosesAfterInterveningOrdinaryPut
+PASS    0.00s TestContentMD5_CoexistsWithValidCRC32
+PASS    0.04s TestContentMD5_FailedDigestLeavesNoVisibleObjectOverRealHTTP
+PASS    0.00s TestContentMD5_MalformedBase64RejectedAsInvalidDigest
+PASS    0.00s TestContentMD5_MismatchedRejectedAsBadDigest
+PASS    0.00s TestContentMD5_MissingHeaderUnchangedBehavior
+PASS    0.00s TestContentMD5_ValidAccepted
+PASS    0.09s TestContentMD5_ValidPUTOverRealHTTPSucceedsAndETagUnaffected
+PASS    0.00s TestContentMD5_WrongLengthDecodedDigestRejectedAsInvalidDigest
+PASS    0.03s TestCopyObjectHTTP_SourceConditionMalformedRejected
+PASS    0.05s TestCopyObjectHTTP_SourceIfMatch_MatchSucceeds
+PASS    0.03s TestCopyObjectHTTP_SourceIfMatch_MismatchFailsWith412
+PASS    0.02s TestCopyObjectHTTP_SourceIfMatch_SupersededHistoricalETagFails
+PASS    0.04s TestCopyObjectHTTP_SourceIfMatch_WithMetadataReplaceDirective
+PASS    0.03s TestCopyObjectHTTP_SourceIfNoneMatch_MatchFailsWith412
+PASS    0.02s TestCopyObjectHTTP_SourceIfNoneMatch_MismatchSucceeds
+PASS    0.08s TestCopyObject_CrossBucket
+PASS    0.11s TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp
+PASS    0.07s TestCopyObject_MetadataDirectiveCopyPreservesSourceMetadata
+PASS    0.11s TestCopyObject_MetadataDirectiveReplaceUsesNewMetadataZeroNewChunkBytes
+PASS    0.09s TestCopyObject_MissingDestinationBucket
+PASS    0.02s TestCopyObject_MissingSource
+PASS    0.08s TestCopyObject_OverwritesExistingDestination
+PASS    0.28s TestCopyObject_SameBucketZeroNewCASChunkBytes
+PASS    0.04s TestCopyObject_SourceConditionUsesAtomicallyCapturedRevision
+PASS    0.10s TestCopyObject_TrickySourceKeys
+PASS    0.08s TestCrash_AfterAck
+PASS    0.05s TestCrash_AfterChunksBeforeManifest
+PASS    0.06s TestCrash_AfterJournalSyncBeforeResponse
+PASS    0.05s TestCrash_AfterJournalWriteBeforeSync
+PASS    0.08s TestCrash_AfterManifestBeforeJournal
+PASS    0.12s TestCrash_CopyObjectAfterJournalSyncIsDurable
+PASS    0.05s TestCrash_CopyObjectReplaceBeforeJournalLeavesOldState
+PASS    0.03s TestCrash_DuringChunkStaging
+PASS    0.14s TestCrash_DuringPartialJournalFrame
+PASS    0.07s TestCrash_JournalReplay_HistoryRecordTypesDeterministic
+PASS    0.19s TestCrash_Restart_MultipartOverwritePreviousVersionPreserved
+PASS    0.06s TestCrash_SyncFailureRecoveryIsHonest
+PASS    0.41s TestDF0GenericRepairDiscovery
+SKIP    0.00s TestDF0Independent
+[1051/2258]
+PASS    1.27s TestRepFailureAfterOutputStartsDoesNotPanic
+PASS    0.27s TestRepGitHostileFallback
+PASS    0.02s TestRepGitLabWireAndReaderAt
+SKIP    0.00s TestRepGitRealReexports
+PASS    0.00s TestRepGitRecipeBoundaries
+PASS    1.17s TestRepHostileObjectsNeverFailPut
+PASS    0.00s TestRepIRMatchLengthBoundaries
+PASS    0.56s TestRepLateCreationAndRetirementLeaveNamespaceUntouched
+PASS    0.00s TestRepManagedComponentLengthOverflow
+PASS    0.87s TestRepManagedCumulativeCompatibility
+PASS    0.04s TestRepManagedDependencyAndWriterFailures
+PASS    0.75s TestRepManagedNestedPublicationFloor
+SKIP    0.00s TestRepMeasure
+PASS    1.43s TestRepMerkleVirtualSectionReuse
+PASS    0.27s TestRepModesAndFallbackCounters
+PASS    0.12s TestRepNegativeFormatControls
+SKIP    0.00s TestRepOCIRealRegistryComposition
+PASS    0.00s TestRepONNXInlineTensorLayout
+PASS    0.45s TestRepOffModeMaintenanceKeepsRoots
+PASS    0.13s TestRepOversizedRootReadBounded
+PASS    0.23s TestRepPackedCopyFallback
+PASS    0.00s TestRepReconstructFraming
+PASS    0.00s TestRepRootFormatAndCorruptionMatrix
+PASS    0.00s TestRepRootNamesAndTemp
+PASS    0.39s TestRepSharedChildAcrossFormatsAndRootLifecycle
+PASS    0.00s TestRepSharedChildHeightIndependentOfRootOrder
+PASS    0.00s TestRepSharedChildStoredOnceAndLiveness
+PASS    0.26s TestRepSharedVirtualComponentAcrossRoots
+[1079/2258]
+PASS    0.38s TestFB03_PresenceWaitsForPublication
+PASS    0.23s TestFB03_RetiredPackIsAbsent
+SKIP    0.00s TestFB04Bench_ReadTailUnderMutations
+PASS    0.36s TestFB04ConcurrentRootLinearizability
+PASS    1.02s TestFB04DeleteGroupPublication
+PASS    0.06s TestFB04DeleteGroupSyncError
+PASS    0.10s TestFB04SerialMutationSyncLeavesReadersUnlocked
+PASS    0.77s TestFB04X_LinearizableMixedHistories
+PASS    0.69s TestFB04X_NoJournalFsyncUnderStoreMu
+SKIP    0.00s TestFB05MixedCorpusDebt
+PASS    0.12s TestFB05MultipartExpiryScopeAndRetry
+PASS    0.38s TestFB05RawCompressionAdmission
+SKIP    0.00s TestFB05ReplayX9
+PASS    0.37s TestFB05RewriteBudgetRetiresDeadSeparately
+PASS    0.02s TestFB05StageCheckpointCancelsLargePack
+SKIP    0.00s TestFB06DedupIngest
+PASS    0.22s TestFB06GenerationCannotResurrectRetiredPacks
+PASS    0.12s TestFB06GenerationPublishCut
+PASS    0.38s TestFB06GenerationRoundTripAndFallback
+SKIP    0.00s TestFB06ScaleOpen
+PASS    0.24s TestFB06TagLevelCollisionAndReadFailure
+PASS    0.06s TestFB07PhysicalRepairPublicationCut
+PASS    0.07s TestFB07PhysicalRepairRecode
+PASS    0.13s TestFB07ScrubPhysicalDamageAndResume
+PASS    0.21s TestFB07SealedRawCarry
+PASS    0.15s TestFB07TargetedPhysicalRepair
+PASS    0.06s TestFB08NativeControlSignedAndBounded
+PASS    0.08s TestFB08NativeNegotiationFallsBackToOldPeer
+PASS    0.00s TestFB08NativeResumeWaitsForMatchingStream
+PASS    0.02s TestFB08NativeStreamKeepsVerifiedPrefix
+PASS    0.09s TestFB08NativeStreamRejectsMalformedFrames
+PASS    0.00s TestFB09BinaryManifestGolden
+[1111/2258]
+PASS    0.25s TestP1C_GCAndRepackReclaimDeadRecordsAndKeepLiveOnes
+PASS    0.05s TestP1C_GroupCommitSharesOneWriteAndFsync
+PASS    0.13s TestP1C_HardCapRollsBeforeWriting
+PASS    0.07s TestP1C_LargeManifestStaysAFile
+PASS    0.29s TestP1C_MaintenanceRefusesCorruptLiveRecord
+PASS    0.07s TestP1C_MultipartCopyAndBundleRoundTripThroughSegments
+PASS    0.16s TestP1C_OldStoreAndPolicyChangesCoexist
+PASS    0.56s TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords
+PASS    0.08s TestP1C_RecoveryDropsUnusedAndBadSegments
+SKIP    0.00s TestP1C_RecoveryLatency
+PASS    0.33s TestP1C_RolloverSealsIntoVerifiablePacks
+PASS    0.16s TestP1C_SharedOpenerNeverDisturbsALiveWriter
+PASS    0.10s TestP1C_SharedReaderSurvivesSealByOwner
+PASS    0.06s TestP1C_SmallPutUsesSegmentAndSurvivesRestart
+SKIP    0.00s TestP1C_StoreLayerPutThroughput
+PASS    0.12s TestP1C_TierMoveAllSealsAndSkipsOpenSegments
+PASS    0.26s TestP1C_TierMoveCarriesInlineManifests
+PASS    0.00s TestP2_CacheClockKeepsReferencedEntries
+PASS    0.00s TestP2_CacheDisabledAndNilAreTransparent
+PASS    0.00s TestP2_CacheIsBoundedAndEvictsWithClock
+PASS    0.00s TestP2_CacheNameMismatchAndPurgeFence
+PASS    0.05s TestP2_CacheSingleFlightAndErrorsAreNotCached
+PASS    0.58s TestP2_CachedEntriesAreRevalidatedAgainstStorage
+PASS    0.18s TestP2_CachedManifestSurvivesSegmentSealAndRepack
+PASS    0.37s TestP2_ChunkCacheAdmissionAdaptsToTheWorkingSet
+PASS    0.00s TestP2_ChunkCacheBoundedAndScanResistant
+PASS    0.26s TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics
+PASS    0.11s TestP2_ConcurrentFirstLoadsShareOneRead
+PASS    0.10s TestP2_ConditionalAndVersionSemanticsWithWarmCache
+PASS    0.15s TestP2_DamagedOrMissingManifestBeforeFirstLoad
+PASS    0.09s TestP2_IndexHandlesOffsetsBeyond32Bits
+PASS    0.04s TestP2_ListingUsesCachedManifestsWithoutFillingTheCache
+PASS    0.00s TestP2_LocateMatchesLinearScan
+PASS    0.12s TestP2_ManifestCacheIntegrityContract
+PASS    0.04s TestP2_ParseServedAgreesOnMutations
+PASS    0.01s TestP2_ParseServedMatchesEncodingJSON
+PASS    0.17s TestP2_PipeReaderCloseSemantics
+PASS    0.27s TestP2_PipeliningIsAdaptiveToActiveStreams
+PASS    0.00s TestP2_ServedManifestRejectsInvalid
+SKIP    0.00s TestP3_ChurnFixture
+PASS    0.50s TestP3_DeepVerifyFindsCorruptionBetweenPasses
+PASS    0.86s TestP3_DeepVerifyFindsCorruptionInjectedMidScan
+[1153/2258]
+PASS    1.06s TestDF38LegacyAdoption
+PASS    1.31s TestDF38ManagedBackupSurvivesCollect
+SKIP    0.00s TestDF38MetadataScale
+PASS    1.10s TestDF38OnlineMaintenanceCollect
+PASS    0.18s TestDF38ProbeRefusesUnconditionalEndpoint
+PASS    0.83s TestDF38RegistryValidation
+PASS    0.58s TestDF38UnmanagedRefusesCollect
+PASS    0.35s TestDF39BatchedIndexEqualsSerial
+SKIP    0.00s TestDF39IntegratedProfile
+PASS    0.32s TestDF39_G1HookKeepsChunksOfCDCAuthoritativeVersions
+PASS    0.01s TestDF39_NativeWireChooserBudget
+PASS    0.34s TestDF39_PublishJoinsOverlappedFlushOnCrash
+PASS    0.00s TestDF3AllocationThreshold
+SKIP    0.00s TestDF3CmarkLoosePlacement
+PASS    0.40s TestDF3CompiledOptimizer
+SKIP    0.00s TestDF3FixedBaselines
+SKIP    0.00s TestDF3NativePanel
+SKIP    0.00s TestDF3PlacementOrder
+SKIP    0.00s TestDF3ReadMatchedControls
+SKIP    0.00s TestDF3RetentionSequence
+SKIP    0.00s TestDF3Scale
+SKIP    0.00s TestDF3ServiceControls
+[1175/2258]
+PASS    0.43s TestRepack_SourcePackLimitAcrossReopen
+PASS    0.20s TestRepack_StatsExposePackLiveness
+PASS    0.03s TestRepairFromPeer_IncompatiblePeerFailsClearly
+PASS    0.07s TestRepair_CorruptChunkContentMismatchDetected
+PASS    0.13s TestRepair_CorruptExistingChunkAtomicallyReplaced
+PASS    0.15s TestRepair_HealthyChunkNeverRewritten
+PASS    0.05s TestRepair_HealthyStoreNoFindings
+PASS    0.49s TestRepair_HighWorkerCount_RaceAndCorrectness
+PASS    0.16s TestRepair_LocalRestartResumesNaturally
+PASS    0.69s TestRepair_ManyMissingChunks_Concurrent
+PASS    0.10s TestRepair_MissingChunkDetected
+PASS    0.15s TestRepair_MissingChunkRestoredEndToEnd
+PASS    0.49s TestRepair_MixedCorruptAndMissing_Concurrent
+PASS    0.12s TestRepair_MultipartInProgressPartChunkRepaired
+PASS    0.20s TestRepair_MultipleCorruptChunksDetected
+PASS    0.41s TestRepair_OnePeerFailureAmongManySuccesses_Concurrent
+PASS    0.12s TestRepair_PartialRepairPeerMissingSomeChunksReportsHonestly
+PASS    0.14s TestRepair_PeerRestartBetweenAttempts
+PASS    0.18s TestRepair_RestartThenGetExact
+PASS    0.14s TestRepair_ResumeAfterPartialRunOnlyFetchesRemaining
+PASS    0.14s TestRepair_RetainedHistoricalVersionChunkRepaired
+PASS    0.10s TestRepair_SharedCorruptDigestAffectsAllReferencingObjects
+PASS    0.06s TestRepair_SharedDigestSingleRepairJob_Concurrent
+PASS    0.15s TestRepair_StatsExactAccounting
+PASS    0.06s TestRepair_UnreachableOrphanChunkNeverTriggersRepair
+PASS    0.16s TestRepair_VersionsMetadataAndETagUnchanged
+PASS    0.05s TestRepair_WrongLengthChunkDetectedAsCorrupt
+PASS    0.25s TestRepair_WrongPeerBytesAmongMany_Concurrent
+PASS    0.12s TestReplicateNamespace_DestinationConflictOneObjectFailsOthersSucceed
+PASS    0.09s TestReplicateNamespace_DestinationOnlyObjectSurvives
+PASS    0.17s TestReplicateNamespace_DestinationPrepopulatedCASReuse
+PASS    0.13s TestReplicateNamespace_DestinationRestartThenRerunIsCleanAndDeepVerifies
+PASS    0.11s TestReplicateNamespace_EmptyObject
+PASS    0.13s TestReplicateNamespace_MetadataPreservedPerObject
+PASS    0.11s TestReplicateNamespace_PrefixMappingEndToEnd
+[1210/2258]
+PASS    0.17s TestReplicateNamespace_SharedChunksAcrossObjectsAccountingExact
+PASS    0.09s TestReplicateNamespace_SourceChunkCorruptOneObjectFailsOthersSucceed
+PASS    0.07s TestReplicateNamespace_SourceObjectDisappearsBetweenListingAndFetchReportsFailureContinues
+PASS    0.06s TestReplicateNamespace_SourceRemovalAfterReplicationDoesNotRemoveDestination
+PASS    0.11s TestReplicateNamespace_StatsExactAccounting
+PASS    0.10s TestReplicateNamespace_WholeBucketAllChunksMissing
+PASS    0.02s TestReplicate_AuthFailureDestinationRejected
+PASS    0.03s TestReplicate_AuthFailureSourceRejected
+PASS    0.15s TestReplicate_CancellationStopsUnnecessaryWorkOnFailure
+PASS    0.00s TestReplicate_ClientRehashDetectsSourceReturningWrongBytes
+PASS    0.32s TestReplicate_ConcurrentChunkFetchesActuallyOverlap
+PASS    0.10s TestReplicate_ConnectionResetOnOneChunkIsHandledAsFailure
+PASS    0.10s TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication
+PASS    0.05s TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+PASS    0.36s TestReplicate_DestinationServerRestartBetweenAttempts
+PASS    0.23s TestReplicate_DestinationUploadRejectsAmongMany
+PASS    0.12s TestReplicate_DuplicateDigestReferencesTransferOnce
+PASS    0.41s TestReplicate_EndToEnd_NewDestinationOrdinaryObject
+PASS    0.44s TestReplicate_FailureLeavesUploadedChunksReusable_RerunTransfersOnlyRemaining
+PASS    0.04s TestReplicate_IncompatibleDestinationFailsClearly
+PASS    0.01s TestReplicate_IncompatibleSourceFailsClearly
+PASS    0.23s TestReplicate_Negotiate_AllMissing
+PASS    0.27s TestReplicate_Negotiate_MixedPartialReuseExactStats
+PASS    0.15s TestReplicate_Negotiate_ZeroMissingFullReuse
+PASS    0.01s TestReplicate_NewEndpointsRejectUnauthenticatedRequests
+PASS    0.10s TestReplicate_OrdinaryS3AndM6SyncUnaffected
+PASS    0.50s TestReplicate_ParallelTransferFasterThanSequentialUnderLatency
+[1237/2258]
+PASS    3.87s TestFB01RKill
+[1238/2258]
+PASS    4.79s TestSyncNegotiate_MultiBatchViaClient
+[1239/2258]
+PASS    0.72s TestFB03_IdleRecheckHorizon
+PASS    0.01s TestFB03_LocForcedCollision
+PASS    0.25s TestFB03_LocMergeLinear
+PASS    0.69s TestFB03_LocMergeSegments
+PASS    0.07s TestFB03_LocOpenAllocs
+PASS    0.41s TestFB03_LocOpenEquivalence
+PASS    0.04s TestFB03_LocPlanQuietPurge
+PASS    1.48s TestFB03_MaintAuthorityDamageIsReference
+PASS    0.37s TestFB03_MaintIsolatesCorruptRecord
+PASS    0.61s TestFB03_MaintProceedsAroundMissingLeaf
+PASS    0.14s TestFB03_PackFDCacheConcurrent
+PASS    0.25s TestFB03_PackFDCacheRetirement
+PASS    0.25s TestFB03_PackFDCacheSealAndMove
+PASS    0.01s TestFB03_PackFDCacheUnit
+[1253/2258]
+PASS    0.70s TestStreamingPut_HTTPMatrix
+PASS    0.11s TestStreamingPut_InterruptedBodies
+PASS    0.53s TestStreamingPut_RejectedBeforeIngest
+PASS    0.14s TestStreamingPut_RestartCompatibility
+PASS    0.02s TestSyncChunkUpload_DigestMismatchRejected
+PASS    0.06s TestSyncChunkUpload_IdempotentRetry
+PASS    0.01s TestSyncChunkUpload_InvalidDigestInURLRejected
+PASS    0.04s TestSyncChunkUpload_OversizedBodyRejected
+PASS    0.03s TestSyncChunkUpload_Success
+PASS    0.02s TestSyncCommit_CorruptChunkRejected
+PASS    0.02s TestSyncCommit_MalformedJSONRejected
+PASS    0.04s TestSyncCommit_MissingBucketOrKeyRejected
+PASS    0.01s TestSyncCommit_MissingChunkRejected
+PASS    0.03s TestSyncCommit_UnknownBucketRejected
+PASS    0.02s TestSyncCommit_UnsupportedProtocolCDCHash
+PASS    0.01s TestSyncCommit_WrongLengthRejected
+PASS    0.01s TestSyncNegotiate_AllMissing
+PASS    0.12s TestSyncNegotiate_BatchSizeBoundary
+PASS    0.01s TestSyncNegotiate_DuplicatedDigestsReportedOnce
+PASS    0.02s TestSyncNegotiate_InvalidDigest
+PASS    0.01s TestSyncNegotiate_InvalidLength
+PASS    0.02s TestSyncNegotiate_MalformedJSONRejected
+PASS    0.02s TestSyncNegotiate_NeverMutatesStore
+PASS    0.05s TestSyncNegotiate_OneMissingAmongMany
+PASS    0.02s TestSyncNegotiate_OversizedRequestRejected
+PASS    0.05s TestSyncNegotiate_SomeMissing
+PASS    0.01s TestSyncNegotiate_UnsupportedProtocolCDCHash
+PASS    0.09s TestSyncNegotiate_ZeroMissing
+PASS    0.10s TestSyncStats_FirstSyncAllNew
+PASS    0.12s TestSyncStats_ResyncIdenticalContentToNewKeyIsFullyReused
+PASS    0.03s TestSync_AllEndpointsRejectUnauthenticatedRequests
+PASS    0.02s TestSync_CDCEquivalenceWithOrdinaryPut
+PASS    0.09s TestSync_ConcurrentNormalPutAndSyncDifferentKeys
+PASS    0.09s TestSync_ConflictAbsentDestinationStaysAbsentUntilCommit
+PASS    0.06s TestSync_ConflictConcurrentPUTDuringSyncCausesCommitConflict
+PASS    0.05s TestSync_ConflictRetryAfterConflictSucceeds
+PASS    0.07s TestSync_ConflictTwoConcurrentSyncsToSameKeySecondFails
+PASS    0.08s TestSync_ConflictUnchangedDestinationCommitsCleanly
+PASS    0.27s TestSync_CriticalAcceptanceProof
+PASS    0.02s TestSync_Discovery_AuthFailureRejected
+PASS    0.01s TestSync_Discovery_Supported
+PASS    0.01s TestSync_Discovery_UnknownExtensionPathNotBucketParsed
+PASS    0.01s TestSync_KeyWithHashCharacterDoesNotMisroute
+PASS    0.00s TestSync_KeyWithPercentCharacterFallsBackCorrectly
+PASS    0.11s TestSync_KeyWithQuestionMarkResyncsCleanly
+PASS    0.12s TestSync_LocalMutationDuringConcurrentUploadStillDetected
+PASS    0.02s TestSync_LocalMutationDuringOperationAborts
+PASS    0.60s TestSync_M6ADemonstrationFixture
+PASS    0.00s TestSync_NonZeroS3Endpoint_FallsBackToPlainPut
+PASS    0.03s TestSync_NormalS3RoutesUnaffectedByExtension
+PASS    0.16s TestSync_ParallelChunkUploadWithWorkers
+PASS    0.09s TestSync_RepeatedCommitFailsCleanlyRatherThanDuplicating
+PASS    0.10s TestSync_RepeatedFullSyncOfIdenticalContentUploadsNothing
+PASS    0.11s TestSync_ResumeAfterPartialPriorUpload
+PASS    0.13s TestSync_ServerRestartAfterPartialUploadThenResume
+PASS    0.09s TestSync_TwoConcurrentSyncsToDifferentKeysBothSucceed
+PASS    0.05s TestSync_UnmodifiedFileCommitsNormally
+PASS    0.07s TestSync_WorkersOneMatchesSequentialBaseline
+PASS    0.03s TestTierPolicy_DeletedBucketHistoryKeepsPolicy
+PASS    0.35s TestTierPolicy_HottestReferenceWins
+PASS    0.60s TestTierPolicy_MalformedFileOnlyBlocksAdministration
+PASS    0.07s TestTierPolicy_MutationNeedsExclusiveStore
+PASS    0.04s TestTierPolicy_Persistence
+PASS    0.00s TestTierPolicy_RuleResolution
+PASS    0.21s TestTierRebalance_CLI
+PASS    0.31s TestTierRebalance_DriftAndDuplicatesConverge
+PASS    0.22s TestTierRebalance_DryRunThenApplyOnLooseChunks
+PASS    0.21s TestTierRebalance_HistoryPruneChangesTargets
+[1321/2258]
+PASS    3.58s TestDF30ZW3Malformed
+[1322/2258]
+PASS    0.23s TestBulkFetch_ClientRejectsDishonestResponses
+PASS    0.16s TestBulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation
+PASS    0.46s TestBulkFraming_BoundaryBatchesParse
+PASS    0.00s TestBulkFraming_RejectsMalformedFrames
+PASS    0.13s TestBulkNegotiate_MatchesV1ForEveryPhysicalState
+PASS    0.20s TestBulkNegotiate_SplitsLargeSetsAndStaysReadOnly
+PASS    0.00s TestBulkPlanner_BoundsBothAxesAndKeepsOrder
+PASS    0.57s TestBulkReplicate_AdvertisedBulkFailureIsReportedNotHidden
+PASS    0.59s TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk
+PASS    0.69s TestBulkReplicate_InterruptedTransferResumesThroughNegotiation
+PASS    0.81s TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests
+PASS    0.31s TestBulkReplicate_PhysicalSourceRepresentationDoesNotChangeWireBytes
+PASS    0.43s TestBulkReplicate_ThroughStandardReverseProxy
+PASS    0.26s TestBulkRestore_UsesBulkAcrossServers
+PASS    0.07s TestBulkSync_ChunkChangedAfterScanIsNeverSent
+[1337/2258]
+PASS    5.10s TestFB08NativeWireSelection
+[1338/2258]
+PASS    3.00s TestFB02_MultipartChecksums
+[1339/2258]
+PASS    0.01s TestListSourceObjects_WeirdKeys
+SKIP    0.00s TestLocalityBench_CompactOverhead
+SKIP    0.00s TestLocalityBench_RunWindows
+PASS    0.65s TestLocality_CompactLayoutsEndToEnd
+PASS    0.40s TestLocality_DeterministicAcrossBuildOrder
+PASS    0.00s TestLocality_FirstReferenceRanking
+PASS    0.20s TestLocality_PackBoundariesAndTailFolding
+PASS    0.19s TestLocality_RebalanceSplitKeepsSourceOrderPerTier
+PASS    0.11s TestLocality_RepackCombinesPacksInPackOrderAndDedups
+PASS    0.13s TestLocality_RepackKeepsSurvivorsInSourceOrder
+PASS    0.14s TestLocality_RootObservationOrder
+PASS    0.08s TestLocality_SingleChunkEmptyAndSharedObjects
+SKIP    0.00s TestLocatorScale
+PASS    0.25s TestLocator_DifferentialAgainstReferenceMap
+PASS    0.07s TestLocator_PackedOnlyChunksDeduplicateAfterRestart
+PASS    0.06s TestLocator_PublishedLevelsStayBounded
+PASS    0.30s TestLocator_ReloadNeverExposesPartialIndex
+PASS    0.02s TestLocator_TableCases
+PASS    0.04s TestM8G_CredentialSeparation_Diff
+PASS    0.02s TestM8G_HostileAudit_CombinedFingerprint
+PASS    0.02s TestM8G_HostileAudit_NoMutatingHTTPMethods
+PASS    0.00s TestM8G_HostileEndpoint_MalformedDescriptorDoesNotPanic
+PASS    0.07s TestManifest_ByteSHA256MatchesJournalReference
+PASS    0.04s TestManifest_CorruptOrMissingDetected
+PASS    0.00s TestManifest_MetadataDeterministicOrdering
+PASS    0.01s TestManifest_RoundTrip
+PASS    0.00s TestModelAggregateByteReservationOverflow
+PASS    0.74s TestModelAggregateZeroReplayBound
+PASS    0.00s TestModelEmptyMembersStillVerifyDependencies
+PASS    0.08s TestModelNestedPublicationRaisesFloor
+PASS    0.50s TestModelOrdinaryPutCrashPublication
+PASS    0.12s TestModelRangeWorkChargesWindowNotWholeTensor
+PASS    0.27s TestMultipart_CompletedObjectDedupsAgainstOrdinaryPutOfSameBytes
+PASS    0.02s TestMultipart_Concurrency_AbortRacingUploadPartIsRaceFree
+PASS    0.18s TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree
+PASS    0.28s TestMultipart_Concurrency_DifferentPartNumbersAllSurvive
+[1375/2258]
+PASS    0.31s TestReplicate_PartialAndZeroMissing_WithWorkers
+PASS    0.81s TestReplicate_RepeatedTransfersDoNotLeakGoroutines
+PASS    0.30s TestReplicate_ResumeAfterPartialPriorUpload
+PASS    0.01s TestReplicate_SourceChunkDownload_CorruptChunkOnDiskDetected
+PASS    0.03s TestReplicate_SourceChunkDownload_MalformedDigest
+PASS    0.02s TestReplicate_SourceChunkDownload_MissingChunk
+PASS    0.02s TestReplicate_SourceChunkDownload_Valid
+PASS    0.05s TestReplicate_SourceDescriptor_EmptyObjectEndToEnd
+PASS    0.07s TestReplicate_SourceDescriptor_MetadataAndContentTypePreserved
+PASS    0.02s TestReplicate_SourceDescriptor_MissingBucket
+PASS    0.03s TestReplicate_SourceDescriptor_MissingObject
+PASS    0.01s TestReplicate_SourceDescriptor_MissingQueryParamsRejected
+PASS    0.03s TestReplicate_SourceDescriptor_ObjectExists
+PASS    0.12s TestReplicate_SourceDescriptor_WeirdKeyCharacters
+PASS    0.11s TestReplicate_SourceMissingOneChunkAmongMany
+PASS    0.09s TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision
+PASS    0.63s TestReplicate_SourceReturnsWrongDigestAmongMany
+PASS    0.17s TestReplicate_SourceServerRestartBetweenDescriptorAndChunkFetch
+PASS    0.09s TestReplicate_StatsExactAccounting
+PASS    0.05s TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted
+PASS    0.18s TestReplicate_SuccessfulTransferCommitsExactlyOnce
+PASS    0.01s TestReplicate_UnknownExtensionPathStillNotBucketParsed
+PASS    0.08s TestReplicate_WorkersGreaterThanChunkCount
+PASS    0.00s TestResolveTransferWorkers_ZeroMeansDefault
+PASS    0.01s TestRestore_AfterCurrentObjectDeletion
+PASS    0.03s TestRestore_CorruptedHistoricalManifest_NoPartialMutation
+PASS    0.02s TestRestore_InvalidVersionID
+PASS    0.07s TestRestore_MissingHistoricalChunk_NoPartialMutation
+PASS    0.03s TestRestore_WrongBucketOrKey
+PASS    0.14s TestRestore_ZeroCopy_OverExistingCurrent
+PASS    0.13s TestRunTransferWorkers_BoundedConcurrency
+PASS    0.20s TestRunTransferWorkers_CancelOnErrorStopsUnstartedWork
+PASS    0.00s TestRunTransferWorkers_ExternalContextCancellationSkipsEveryItem
+PASS    0.00s TestRunTransferWorkers_NoCancelOnErrorRunsEveryItem
+PASS    0.11s TestRunTransferWorkers_ResultsPreserveInputOrderRegardlessOfCompletionOrder
+PASS    0.00s TestRunTransferWorkers_ZeroItems
+PASS    0.80s TestServe_GracefulShutdown_ReplicateWorkersTerminateCleanly_RealProcess
+PASS    0.10s TestServe_SIGINT_IdleGracefulShutdown_RealProcess
+[1413/2258]
+PASS    3.51s TestRepKindLifecycleMatrix
+[1414/2258]
+PASS    0.29s TestDF40CompactFrames
+PASS    1.44s TestDF40Compat
+SKIP    0.00s TestDF40IntegratedProfile
+PASS    0.14s TestDF40PrefeatureBinaryManifests
+PASS    1.09s TestDF40SealRoundTrip
+PASS    0.20s TestDF41PruneNotes
+PASS    0.32s TestDF41ReleaseAfterCollection
+PASS    0.00s TestDF41ReleaseRules
+PASS    0.04s TestDF41SharedOpenAfterFormatRaise
+PASS    0.01s TestDF42Admission
+PASS    0.40s TestDF42CompileMatchesDecoder
+PASS    0.00s TestDF42Flight
+PASS    0.00s TestDF42KeyIdentity
+PASS    0.00s TestDF42ScanAdmission
+PASS    0.96s TestDF42ServedReadsExact
+PASS    0.61s TestDF42VerifyIgnoresProgramCache
+PASS    0.88s TestDF43ProtectedMergeOracle
+PASS    0.00s TestDF43ProtectedSetValidatesEveryRoot
+PASS    0.12s TestDF43RecycledIndexEqualsFresh
+PASS    0.24s TestDF43TableAdmission
+SKIP    0.00s TestDF4Confirmation
+SKIP    0.00s TestDF4DeferredFinalization
+PASS    0.00s TestDF4HindsightOracle
+PASS    0.00s TestDF4OverlayChargePinnedReader
+PASS    0.28s TestDF4RangeReuseTracksSignedRevision
+SKIP    0.00s TestDF4ShiftPanel
+SKIP    0.00s TestDF4TransitionCosts
+PASS    0.00s TestDF4VerifiedTierLimits
+SKIP    0.00s TestDF5AuthenticConfirmation
+PASS    0.48s TestDF5DiscoveryMatchesBruteClosure
+SKIP    0.00s TestDF5DiscoveryScale
+[1445/2258]
+PASS    3.39s TestFB01RX14Engine
+[1446/2258]
+PASS    3.93s TestBundleDeltaLife_CDCShiftResynchronises
+[1447/2258]
+PASS    0.31s TestPackCompression_CLI
+PASS    0.09s TestPackCompression_CompactOffWritesRawAndRerunIsStable
+PASS    0.24s TestPackCompression_CorruptCompressedRecordsFailSafely
+PASS    0.21s TestPackCompression_DeepVerifyDetectsCompressedPayloadCorruption
+PASS    0.20s TestPackCompression_InvalidRecordLengthsRejectedAtOpen
+PASS    0.36s TestPackCompression_MixedObjectReadsAndRanges
+PASS    0.06s TestPackCompression_MixedRepresentationsOfOneChunk
+PASS    0.12s TestPackCompression_PhysicalAccounting
+PASS    0.02s TestPackCompression_RecordIndexCodecDisagreement
+PASS    0.88s TestPackCompression_RepackAbortsOnDamagedCompressedData
+PASS    0.19s TestPackCompression_RepackSelectionUsesPhysicalBytes
+PASS    0.33s TestPackCompression_StoreFormatBoundary
+PASS    0.01s TestPackCompressor_EncodeRule
+PASS    0.08s TestPackRun_BadPackStopsFurtherRuns
+PASS    0.59s TestPackRun_BoundsAndFileReuse
+PASS    0.18s TestPackRun_ConcurrentReadersAndHTTP
+PASS    0.09s TestPackRun_HTTPCorruptionNeverReachesClient
+PASS    0.37s TestPackRun_LocalityCoalescesDigestDoesNot
+PASS    0.15s TestPackRun_NoncontiguousAndSingleChunk
+PASS    0.08s TestPackRun_RangeFetchesOnlyNeededChunks
+PASS    0.97s TestPackRun_RangesMatchOrdinaryReads
+PASS    0.27s TestPackRun_TiersAndLooseCopyPreference
+PASS    0.20s TestPack_CompactCLI
+PASS    0.38s TestPack_CompactIsDeterministicAndRepeatedHashesPackOnce
+PASS    0.37s TestPack_CompactPreservesLogicalState
+PASS    0.01s TestPack_CompactRefusesWhileStoreInUse
+PASS    0.05s TestPack_DryRunAndZeroCandidatesWriteNothing
+PASS    0.04s TestPack_DuplicateCopiesCorruptionPreference
+[1475/2258]
+PASS    0.79s TestB4DeadDigestReusedDuringPass
+PASS    0.00s TestB4HelperProcess
+PASS    0.56s TestB4InFlightPutAcrossPass
+SKIP    0.00s TestB4LatencyUnderMaintenance
+PASS    0.57s TestB4OldReadersSurviveRetirement
+PASS    0.47s TestB4OnlineReclaimsDeadData
+PASS    0.03s TestB4OpGateWaitsForEarlierOperations
+PASS    0.02s TestB4PinTableCondemnReviveHold
+PASS    0.32s TestB4ServeMaintenanceWorkflow
+PASS    0.33s TestB4SharedReaderProcessDefersUnlink
+PASS    0.10s TestB4WriterExclusion
+PASS    0.60s TestB5BlockedRoundTrip
+PASS    0.15s TestB5DamagedStagedPackRefused
+PASS    0.30s TestB5DictionaryCopy
+PASS    0.01s TestB5EncodeBlockedRule
+PASS    0.20s TestB5FeatureGate
+PASS    0.00s TestB5HelperProcess
+PASS    0.00s TestB5RecordBlocksFlag
+PASS    0.23s TestB5RepeatedSpanAdmits
+PASS    0.84s TestB5RepeatedSpanAdmitsAuthority
+PASS    0.96s TestB6BridgedTransition
+[1496/2258]
+PASS    0.59s TestAuthorityPeerAssistedComponentRepair
+PASS    0.36s TestAuthorityPlanCacheNeverHidesPhysicalCorruption
+PASS    0.43s TestAuthorityProgramCacheBound
+PASS    0.02s TestAuthorityPublishRefusesIncompleteClosure
+PASS    0.92s TestAuthorityRecoverPeerClosure
+PASS    0.24s TestAuthorityRejectedCandidateDoesNotPublishPins
+PASS    0.81s TestAuthorityRepairPaths
+PASS    1.24s TestAuthorityReplicationToNewAndOldDestinations
+PASS    0.05s TestAuthorityRepresentationChargesComponentsRetainedFromCDC
+PASS    0.01s TestAuthorityRepresentationStagingHonorsDiskReserve
+PASS    0.93s TestAuthorityRevertRestoresCDC
+SKIP    0.00s TestAuthorityScaleFixture
+PASS    0.61s TestAuthorityScopedMigration
+PASS    0.13s TestAuthoritySimilarityCompaction
+PASS    0.00s TestAuthoritySimilarityHotPostingsAcrossRuns
+[1511/2258]
+PASS    0.10s TestRepAnalysisBudgets
+PASS    0.12s TestRepBundleBackfillFailureAndCLI
+PASS    0.24s TestRepBundleBackfillFullDeltaAndReuse
+PASS    0.00s TestRepCatalogAmbiguityAndOrderIndependence
+PASS    0.00s TestRepChildCausePreserved
+PASS    0.06s TestRepCodecAnalysisDepth
+PASS    0.06s TestRepCodecConcurrentFirstUse
+SKIP    0.00s TestRepCodecEconomics
+PASS    0.10s TestRepCodecLabWireFidelity
+SKIP    0.00s TestRepCodecLargeStreaming
+PASS    0.00s TestRepCodecMetadataCountsBounded
+PASS    0.33s TestRepCodecMissingChildFailsClosed
+PASS    0.77s TestRepCodecNestedProduction
+PASS    0.59s TestRepCodecSeekIndexIntegrity
+PASS    0.01s TestRepCodecTemporaryWritesRespectDiskReserve
+PASS    0.48s TestRepCodecUnsupportedFallsBack
+PASS    0.11s TestRepConcurrentPutsAndReads
+PASS    0.82s TestRepConcurrentReadsMixedTiers
+PASS    0.47s TestRepCopyObjectAndMultipart
+PASS    0.53s TestRepCrashAfterFormatRaiseBeforeFirstRoot
+PASS    0.00s TestRepCyclesTerminate
+PASS    0.00s TestRepDepthConsistentAcrossSubsystems
+PASS    0.08s TestRepELFSectionsPreserveGapsAndOverlaps
+[1534/2258]
+PASS    0.24s TestDF1CanonicalVarints
+PASS    0.02s TestDF1HuffmanRefillEquivalent
+PASS    0.06s TestDF1PackedTokensEquivalent
+SKIP    0.00s TestDF1SignedReplay
+SKIP    0.00s TestDF20DiskFull
+SKIP    0.00s TestDF20Ingest
+SKIP    0.00s TestDF20Lifecycle
+PASS    0.00s TestDF20MultipartSpans
+PASS    0.03s TestDF20OnlineCompactionShardReadiness
+PASS    0.34s TestDF20RepackMinBenefit
+PASS    0.00s TestDF21ConsolidateSmallPacks
+SKIP    0.00s TestDF21LocatorCorpusDedup
+PASS    0.00s TestDF21LocatorRunRowFormat
+PASS    0.13s TestDF21LocatorRunsCrashBeforeRename
+PASS    1.55s TestDF21LocatorRunsDifferential
+PASS    0.01s TestDF21LocatorRunsHostilePrefixes
+PASS    0.16s TestDF21LocatorRunsStalePack
+SKIP    0.00s TestDF21ReadPanel
+SKIP    0.00s TestDF21Scale
+SKIP    0.00s TestDF22BenchOpen
+SKIP    0.00s TestDF22BenchRemoteReads
+SKIP    0.00s TestDF22BenchReplication
+SKIP    0.00s TestDF22BenchSizing
+PASS    0.60s TestDF22NativeWindowFallsBackPerObject
+PASS    0.82s TestDF22RemoteRetireThroughGC
+SKIP    0.00s TestDF23BenchCodecs
+SKIP    0.00s TestDF23BenchCold
+SKIP    0.00s TestDF23BenchConcurrent
+SKIP    0.00s TestDF23BenchDict
+SKIP    0.00s TestDF23BenchDiskCache
+SKIP    0.00s TestDF23BenchEntropy
+PASS    0.67s TestDF23DiskCacheCorruption
+PASS    0.70s TestDF23DiskCacheEviction
+PASS    0.66s TestDF23DiskCacheRestart
+PASS    0.59s TestDF23DiskCacheTorn
+PASS    0.00s TestDF23HelperProcess
+PASS    0.24s TestDF23LZRCRoundTrip
+SKIP    0.00s TestDF23MakeStore
+[1572/2258]
+PASS    0.00s FuzzAuthRecord
+PASS    0.06s FuzzAuthWindowRecord
+PASS    0.01s FuzzDF10BucketReplay
+PASS    0.00s FuzzDF13Threshold
+PASS    0.01s FuzzDF14OrdinalFile
+PASS    0.06s FuzzDF16Frame
+PASS    0.03s FuzzDF19Inflate
+PASS    0.00s FuzzDF1CanonicalVarintCompatibility
+PASS    0.01s FuzzDF21LocatorRun
+PASS    0.00s FuzzDF22ContentRange
+PASS    0.00s FuzzDF22Sidecar
+PASS    0.02s FuzzDF23LZRCDecode
+PASS    0.00s FuzzDF23ReadIndex
+PASS    0.00s FuzzDF24PlanEntry
+PASS    0.01s FuzzDF25ResidualFrame
+PASS    0.01s FuzzDF29XDLZRC
+PASS    0.00s FuzzDF2RelativeFrame
+PASS    0.04s FuzzDF30ZW3
+PASS    0.15s FuzzDF33NativeDict
+PASS    0.18s FuzzDF33SelectNativeDict
+PASS    0.13s FuzzDF35SmallContext
+PASS    0.24s FuzzDF36AuthRange
+PASS    0.00s FuzzDF36DecodeHexSHA256
+PASS    0.00s FuzzDF37ContinueGap
+PASS    0.00s FuzzDF38BackupRecord
+PASS    0.00s FuzzDF38Inventory
+PASS    0.00s FuzzDF38Registry
+PASS    0.00s FuzzDF38RootManifest
+PASS    0.00s FuzzDF40SealBlock
+PASS    0.09s FuzzDF40SealDesc
+PASS    0.12s FuzzDF40SealSegment
+PASS    0.00s FuzzDF42Compile
+PASS    0.00s FuzzDF43ProtectedDecode
+PASS    0.08s FuzzFB01CheckpointReaders
+PASS    0.07s FuzzFB01JournalScan
+PASS    0.02s FuzzFB01RDesignBRecover
+PASS    0.03s FuzzFB01RJudgeTail
+PASS    0.00s FuzzFB01RWatermarkSlot
+PASS    0.00s FuzzFB02AWSChunkTrailer
+PASS    0.00s FuzzFB02PayloadCheck
+PASS    0.00s FuzzFB02SnapshotIndex
+PASS    0.00s FuzzFB02SyncIdentity
+PASS    0.00s FuzzFB08NativeStreamPlan
+PASS    0.00s FuzzFB09BinaryManifest
+PASS    0.00s FuzzFB09MetadataPage
+PASS    0.00s FuzzFB10JournalBinPut
+PASS    0.00s FuzzFB10PartPage
+PASS    0.00s FuzzFB11SnapshotDelta
+PASS    0.00s FuzzFB11SnapshotPageIndex
+PASS    0.00s FuzzFB14ChunkDeltaRecord
+PASS    0.01s FuzzFB16ProjectionQuery
+PASS    0.00s FuzzFBJ2GroupedDecode
+PASS    0.00s FuzzGF2FrameProgram
+PASS    0.00s FuzzGF5TensorWire
+PASS    0.00s FuzzGF7TranslatedFrame
+PASS    0.00s FuzzGF8TranslateIndex
+PASS    0.00s FuzzModelMetadata
+PASS    0.00s FuzzNSPage
+PASS    0.00s FuzzNSPayload
+PASS    0.54s FuzzRepCodecAnalysis
+PASS    0.07s FuzzRepCodecDecode
+PASS    0.61s FuzzRepDecoders
+PASS    0.00s FuzzRepGitDecode
+PASS    0.02s FuzzRepGitReaderAt
+PASS    0.14s FuzzRepHardRecipes
+PASS    0.00s FuzzRepRootUnmarshal
+PASS    0.01s FuzzRepStructuredRecipes
+PASS    0.00s FuzzRepUnmarshal
+PASS    0.01s FuzzRepZ4ManagedDecode
+PASS    0.02s FuzzRepZ4ModelDecode
+PASS    0.00s FuzzServedManifestParse
+PASS    0.03s FuzzXDeltaEnvelope
+PASS    0.22s TestA4QualificationForkCommitRace
+PASS    0.02s TestAWSChunkReader_Fragmentation
+PASS    0.02s TestAWSChunked_AWSDocumentationVector
+PASS    0.13s TestAWSChunked_ConditionalHistoryRestart
+PASS    0.07s TestAWSChunked_FailureKeepsExistingObject
+PASS    0.69s TestAWSChunked_Matrix
+PASS    0.08s TestAWSChunked_UploadPart
+PASS    0.00s TestApplyCredentialEnvFallback_AllThreeFromEnv
+PASS    0.00s TestApplyCredentialEnvFallback_ExplicitFlagsWinOverEnvForAllThree
+PASS    0.00s TestApplyCredentialEnvFallback_MissingAccessKeyLeavesAccessAtDefault
+PASS    0.00s TestApplyCredentialEnvFallback_PartialPairLeavesOtherFlagAtDefault
+PASS    0.02s TestAuthDigestTable
+PASS    0.40s TestAuthGroupEconomicsAreReported
+PASS    0.00s TestAuthHelperProcess
+[1658/2258]
+PASS    0.69s TestRepSmokeSQLiteRoundTrip
+PASS    0.12s TestRepSnapshotRetainsRepresentation
+PASS    0.20s TestRepSourceCorruptionClassified
+PASS    0.14s TestRepStatsFields
+PASS    0.02s TestRepStreamWriterBatching
+PASS    0.35s TestRepStructuredCumulativeModelCompatibility
+PASS    0.14s TestRepStructuredLabWireFidelity
+PASS    0.00s TestRepStructuredLayoutDetachesPageBacking
+PASS    0.00s TestRepStructuredNodeItemTotalOverflow
+PASS    0.02s TestRepStructuredPreallocationAndRecipeGuards
+PASS    0.14s TestRepStructuredPrefixExpansionBudget
+PASS    0.08s TestRepStructuredRetainedMetadataBudget
+PASS    0.00s TestRepStructuredZstdAdmissionBounds
+PASS    0.00s TestRepStructuredZstdWindowBeforeAllocation
+PASS    0.17s TestRepSubstrateStoreRoundTrip
+PASS    0.16s TestRepTempFilesAreNeverRootsOrLiveness
+PASS    0.76s TestRepTransferBackfill
+PASS    0.77s TestRepTransferCrashAfterAuthoritativeCommit
+PASS    0.21s TestRepVirtualComponentDescriptor
+PASS    0.01s TestRepWireCorruptionMatrix
+PASS    0.00s TestRepWireGoldenAndRoundTrip
+PASS    0.00s TestRepWireKindNumbers
+PASS    0.00s TestRepWriterFailureIsNotCorruption
+PASS    0.10s TestRepZ4ManagedDefaultAndMalformedFallback
+PASS    0.18s TestRepZ4ManagedEncoderFidelity
+PASS    0.02s TestRepZ4ManagedLabWireFidelity
+PASS    0.40s TestRepZ4ManagedLifecycleAndCapability
+PASS    0.15s TestRepZ4ModelBaseSurvivesRootRetirement
+PASS    0.03s TestRepZ4ModelGGUFAndUnsupportedModel
+PASS    0.01s TestRepZ4ModelLabWireFidelity
+PASS    0.00s TestRepZ4ModelShortWriterAndAmbiguousNames
+PASS    0.59s TestRepZ4ModelStreamingModelLifecycle
+PASS    0.33s TestRepack_AbortsWhenASourcePackIsUnusable
+[1691/2258]
+PASS    0.35s TestAuthoritySimilarityHotPostingsRetainOlderScopedBase
+PASS    0.03s TestAuthoritySimilarityIndexInventory
+PASS    0.06s TestAuthoritySimilarityIndexedCandidatesScopeAndFallback
+PASS    0.07s TestAuthoritySimilarityMultipartAndCopy
+PASS    0.27s TestAuthoritySimilarityOneTargetUsesPriorGeneration
+PASS    0.79s TestAuthoritySimilarityPhysicalMaintenance
+PASS    0.08s TestAuthoritySimilarityPrunePreservesCurrentAcrossInterruption
+PASS    0.50s TestAuthoritySimilarityPublicationRecovery
+PASS    0.03s TestAuthoritySimilarityQueryBoundsResidentDirectories
+PASS    0.05s TestAuthoritySimilarityRebuildAfterIndexLoss
+PASS    0.13s TestAuthoritySimilarityRefresh
+PASS    0.00s TestAuthoritySimilarityRunCorruption
+PASS    0.01s TestAuthoritySimilarityRunLookup
+PASS    0.08s TestAuthoritySimilaritySnapshotPinsAndReactivation
+PASS    0.18s TestAuthoritySimilarityStage
+PASS    0.21s TestAuthoritySimilarityUsesScopedAliasForIndexedDiscovery
+PASS    0.10s TestAuthorityStaleGenerationRejected
+PASS    0.02s TestAuthorityStorageCostModelsAccountForRawChunks
+PASS    0.46s TestAuthorityStorageDiagnostics
+PASS    0.57s TestAuthoritySyncIntoBodyOnlyDestination
+PASS    0.80s TestAuthorityThinClosureUsesDestinationBasesAndFallsBack
+PASS    0.78s TestAuthorityThinImportNamespaceCrashCuts
+PASS    0.00s TestAuthorityTierDepthFiltersBeforeEncoding
+PASS    0.00s TestAuthorityTierRefusalTable
+PASS    0.39s TestAuthorityWindowedMigrationReportsStagingENOSPC
+SKIP    0.00s TestAuthorityZN7DecodeScaling
+PASS    0.25s TestAuthorityZN7LlamaCrossFormatAliases
+SKIP    0.00s TestAuthorityZN7RealModels
+[1719/2258]
+PASS    0.28s TestBundle_PartialOverlapImportsOnlyMissingContent
+PASS    0.20s TestBundle_RoundTripPreservesIdentityAndDeduplicates
+PASS    0.00s TestC11BackgroundYield
+PASS    0.18s TestC11GzipProofCheckpoint
+PASS    0.73s TestC12FastReencodeMatchesAndPublishes
+PASS    0.00s TestC12FastReencodeRejectsLargeGap
+PASS    0.01s TestC12RetainedPlanBudget
+PASS    0.00s TestC12RetainedPlanPrunesAlternates
+PASS    0.04s TestC13PresetPackAdmissionAndReopen
+PASS    0.70s TestC13PresetPackPublication
+PASS    0.01s TestC13PresetPackRejectsUnpaidContext
+PASS    0.00s TestC14SparseXDDenseAndZeroControls
+PASS    0.72s TestC14SparseXDInNativeGraph
+PASS    0.14s TestC15SimilarityRunGeometry
+PASS    0.55s TestC16NamedBaseChecksScopeAndFrame
+PASS    0.16s TestC16NamedBaseDecodedBudget
+PASS    0.06s TestC16NamedBaseDiscoveryAuthentication
+PASS    0.72s TestC16NamedBaseReplication
+PASS    0.01s TestC17CanonicalBudgetAndDigest
+PASS    0.14s TestC17FusedIngestKeepsFailedPacksPrivate
+PASS    0.46s TestC18PackDictionaryRepair
+PASS    0.31s TestC18PackDictionaryRepairCuts
+PASS    0.44s TestC2ArchiveFinishFailsClosed
+[1742/2258]
+PASS    1.01s TestDF27ShutdownDuringSlice
+PASS    0.01s TestDF27SweepRemoteStaging
+SKIP    0.00s TestDF28PlanCacheYieldsToPayload
+PASS    0.05s TestDF28RSIndexExact
+SKIP    0.00s TestDF28Scale
+PASS    0.00s TestDF28SpaceGateTrimsPlanCache
+SKIP    0.00s TestDF29BlockDecodePanel
+SKIP    0.00s TestDF29CodecPanel
+PASS    0.60s TestDF29EncoderBlocksIndependent
+SKIP    0.00s TestDF29FrameGains
+PASS    0.80s TestDF29LZRCFrameRejectsMalformed
+PASS    0.41s TestDF29ParallelBlockDecode
+SKIP    0.00s TestDF29ReplayPanel
+PASS    0.39s TestDF2CompactAuthorityEdges
+PASS    0.02s TestDF2CompactBasis
+SKIP    0.00s TestDF2ComposedBasis
+PASS    0.00s TestDF2Corrections
+SKIP    0.00s TestDF2ExternalControls
+PASS    0.51s TestDF2LargeLegalFrame
+SKIP    0.00s TestDF2NativeHistory
+SKIP    0.00s TestDF2ProgramPanel
+SKIP    0.00s TestDF2RelativeAuthorityNegotiation
+PASS    0.00s TestDF2RelativeDistanceCodes
+PASS    0.00s TestDF2RelativeFrames
+SKIP    0.00s TestDF30ApproxProbe
+SKIP    0.00s TestDF30CanonPasses
+SKIP    0.00s TestDF30WindowPanel
+SKIP    0.00s TestDF31BenchServiceContinuity
+PASS    0.33s TestDF31SharedOpenerDefersStubs
+PASS    0.00s TestDF32OnlineSerial
+PASS    0.65s TestDF32ParallelCancel
+SKIP    0.00s TestDF32Profile
+PASS    0.00s TestDF32ResidualCopyBound
+PASS    0.00s TestDF32SoftLimitPolicy
+PASS    1.50s TestDF33ColdDictSmallObjects
+PASS    0.21s TestDF33CoverPackDict
+PASS    0.00s TestDF33NativeDictLengthRule
+PASS    0.01s TestDF34GraceKeepsTimedOutEpoch
+[1780/2258]
+PASS    0.63s TestB10GroupedMissingBase
+PASS    0.95s TestB10SSTKindRanges
+PASS    0.85s TestB10SpliceRefusals
+PASS    0.40s TestB10SpliceTableFuzz
+SKIP    0.00s TestB2Economics
+SKIP    0.00s TestB2RepBreakdown
+SKIP    0.00s TestB3AdmissionProbe
+SKIP    0.00s TestB3AppendFixture
+SKIP    0.00s TestB3BuildFixture
+SKIP    0.00s TestB3Probe
+SKIP    0.00s TestB3ReachProbe
+SKIP    0.00s TestB3RootsProbe
+PASS    0.76s TestB4AuthorityClosuresSurvivePasses
+PASS    0.29s TestB4BadReplacementRemovesNothing
+PASS    0.74s TestB4CancelledPass
+PASS    1.47s TestB4ConcurrentWorkloadDuringPasses
+[1796/2258]
+PASS    0.47s TestDF5ScopedMultiBaseSnapshot
+PASS    0.35s TestDF5ScopedStreamRefusesInvalidBody
+SKIP    0.00s TestDF6AnchoredWireCandidates
+SKIP    0.00s TestDF6DevelopmentHistories
+SKIP    0.00s TestDF6IndependentHistories
+SKIP    0.00s TestDF6ModeledUnitChunking
+SKIP    0.00s TestDF6NativeParsePanel
+SKIP    0.00s TestDF6NormalizedDecisionResiduals
+SKIP    0.00s TestDF6ProjectedAuthority
+SKIP    0.00s TestDF6ProjectedEntropyRefusal
+SKIP    0.00s TestDF6ProjectedOldReader
+SKIP    0.00s TestDF6ProjectedOptimizerEligibility
+SKIP    0.00s TestDF6RepackPairFrontier
+SKIP    0.00s TestDF6UnwrappedProjectionControl
+PASS    0.07s TestDF6WindowProjectionBounds
+PASS    0.00s TestDF7CompactNumericSlots
+SKIP    0.00s TestDF7CompactedOldReader
+PASS    0.20s TestDF7DetachedNumericPublication
+SKIP    0.00s TestDF7DevelopmentClosure
+SKIP    0.00s TestDF7DevelopmentControls
+SKIP    0.00s TestDF7DevelopmentNumericLanes
+PASS    0.48s TestDF7ExactCoarsePlanes
+SKIP    0.00s TestDF7IndependentHistories
+PASS    0.00s TestDF8CatalogRejectsMalformedRecords
+SKIP    0.00s TestDF8CrossBlockSensitivity
+SKIP    0.00s TestDF8DetachedTapeDevelopment
+SKIP    0.00s TestDF8DetachedTapeExactTransfer
+SKIP    0.00s TestDF8DevelopmentCatalog
+SKIP    0.00s TestDF8DevelopmentCharacterization
+SKIP    0.00s TestDF8DevelopmentClosureCut
+SKIP    0.00s TestDF8DevelopmentDistanceConditioning
+SKIP    0.00s TestDF8DevelopmentNativeControls
+PASS    0.00s TestDF8ExactTokenFactoring
+PASS    0.01s TestDF8FixedClosureCut
+SKIP    0.00s TestDF8FrozenConfirmation
+SKIP    0.00s TestDF8NativeDetachedCompilerEquivalence
+SKIP    0.00s TestDF8NativeDetachedLimits
+SKIP    0.00s TestDF8NativeDetachedReserve
+SKIP    0.00s TestDF8PriorBytePhrasesConfirmation
+SKIP    0.00s TestDF8PriorBytePhrasesDevelopment
+SKIP    0.00s TestDF8ReserveConfirmation
+SKIP    0.00s TestDF9BoundedPublication
+PASS    0.00s TestDF9CatalogPageDiagnostics
+PASS    0.04s TestDF9ClosureExhaustive
+SKIP    0.00s TestDF9IsolatedReadHeap
+SKIP    0.00s TestDF9PageAwareConfirmation
+SKIP    0.00s TestDF9PageAwareDevelopment
+SKIP    0.00s TestDF9PerTargetParseFallback
+SKIP    0.00s TestDF9SelectedClosureTransfer
+PASS    0.00s TestDF9SharedPageRebate
+PASS    0.01s TestDFSatChannelAdmissionCancellation
+PASS    0.01s TestDFSatFlightCancellationAndCapacity
+PASS    0.00s TestDFSatReplayContextBeforeFetch
+SKIP    0.00s TestDFSatSigned
+PASS    0.28s TestDFSatSignedScopeAndCorruption
+PASS    0.15s TestDedup_EditedObjectReuseBeatsFixedSizeChunking
+PASS    0.09s TestDedup_IdenticalObjectReuseAcrossBuckets
+PASS    0.15s TestDedup_IdenticalObjectReuseAcrossKeys
+PASS    0.01s TestDeleteBucket_EmptySucceeds
+PASS    0.01s TestDeleteBucket_MissingIsNoSuchBucket
+PASS    0.01s TestDeleteBucket_NonEmptyFails
+PASS    0.01s TestDeleteBucket_SurvivesRestartAndRecreate
+PASS    0.03s TestDeleteObject_ExistingThenMissingIdempotent
+PASS    0.01s TestDeleteObject_MissingBucketErrors
+PASS    0.08s TestDeleteObject_SharedChunksRemainReadableThroughAnotherObject
+PASS    0.02s TestDeleteObject_SurvivesRestart
+PASS    0.11s TestDeleteObjects_BucketVersionAndBounds
+PASS    0.05s TestDeleteObjects_HistoryPruneGC
+PASS    0.02s TestDiff_CLI_SameServer_EndToEnd
+PASS    0.14s TestDirSync_AggregateStatsExactMatchSumOfPerFileStats
+PASS    0.00s TestDirSync_DeterministicOrdering
+PASS    0.05s TestDirSync_DuplicateLookingPathsRemainDistinct
+PASS    0.01s TestDirSync_EmptyDirectory
+PASS    0.05s TestDirSync_ExistingIdenticalRemoteFile
+PASS    0.03s TestDirSync_FileDisappearsBeforeBeingProcessed
+PASS    0.05s TestDirSync_HiddenDotPrefixedFiles
+PASS    0.04s TestDirSync_LocalDeletionDoesNotDeleteRemoteObject
+PASS    0.05s TestDirSync_NestedDirectories
+PASS    0.04s TestDirSync_NewlyAddedFileAfterInitialSync
+PASS    0.07s TestDirSync_OneFile
+PASS    0.10s TestDirSync_OneModifiedFileAmongMany
+PASS    0.04s TestDirSync_PartialFailureMultipleFailureModesSuccessfulSiblingsRetained
+PASS    0.10s TestDirSync_PrefixNormalization
+PASS    0.00s TestDirSync_PrintSummaryFormat
+PASS    0.03s TestDirSync_RemoteConflictForOneFileOthersSucceed
+PASS    0.00s TestDirSync_ResultOKReflectsFailureCount
+PASS    0.09s TestDirSync_ResumeAfterPartialPriorUploadOfOneFile
+PASS    0.06s TestDirSync_SameBasenameInDifferentDirectories
+PASS    0.07s TestDirSync_ServerRestart
+PASS    0.06s TestDirSync_SourcePathTrailingSeparator
+PASS    0.08s TestDirSync_SpacesInPaths
+PASS    0.02s TestDirSync_SpecialFileSkipped
+PASS    0.03s TestDirSync_SymlinkSkippedNotFollowed
+PASS    0.05s TestDirSync_UnicodePaths
+PASS    0.14s TestDirectPackLife_AbortedMultipartLeavesGCableDeadPacks
+PASS    0.11s TestDirectPackLife_BodyReadFailureCleansStagingKeepsPublishedPacks
+PASS    0.19s TestDirectPackLife_RepackCompressesRawDirectPacksPreservingOrder
+PASS    0.27s TestDirectPackLife_RequestFailuresPublishNoObjectAndOrphansAreGCSafe
+PASS    0.57s TestDirectPackLife_TierRebalanceBundlesAndLogicalHistoryUnchanged
+PASS    0.20s TestDirectPack_AWSChunkedUsesDecodedSize
+PASS    0.11s TestDirectPack_AdaptiveCompressionOptionStillValidPackV1
+PASS    0.00s TestDirectPack_BuilderAbortRemovesStaging
+PASS    0.01s TestDirectPack_BuilderEmitsSpecPackBytes
+PASS    0.53s TestDirectPack_ConcurrentPutsAndIdenticalDuplicates
+[1900/2258]
+PASS    0.40s TestAuthorityCopyAndRestoreOfBodyOnlyContent
+PASS    0.32s TestAuthorityCorruptComponentFailsClosedNeverWrongBytes
+PASS    0.88s TestAuthorityCrossKeyHints
+PASS    0.06s TestAuthorityCycleRejected
+PASS    0.41s TestAuthorityDefaultOrderKeepsNewestInCDC
+PASS    0.62s TestAuthorityEquivAccounting
+PASS    0.51s TestAuthorityEquivDifferential
+PASS    0.07s TestAuthorityEquivHostileObjectsStayExact
+PASS    0.40s TestAuthorityEquivMaintenanceKeepsFormat
+PASS    0.63s TestAuthorityEquivPhysicalLayouts
+PASS    0.48s TestAuthorityEquivRangeReadsFetchOnlyWhatTheyNeed
+[1911/2258]
+PASS    0.53s TestFB02_MultipartOriginEquivalence
+PASS    0.74s TestFB02_NamespaceRerunWritesNothing
+PASS    0.73s TestFB02_PartRecordBoundary
+PASS    0.26s TestFB02_PeerResponsesAreBounded
+PASS    0.30s TestFB02_SnapshotDescribeAndRestoreEquivalence
+PASS    0.07s TestFB02_SnapshotSessionBounds
+PASS    0.06s TestFB02_SnapshotSessionCorruptDescriptor
+PASS    0.25s TestFB02_SnapshotSessionCost
+PASS    0.16s TestFB02_SnapshotSessionDeletedMidRestore
+PASS    0.17s TestFB02_SnapshotSessionDescribeEqualsFresh
+PASS    0.07s TestFB02_SnapshotSessionMissingManifest
+PASS    0.03s TestFB02_SnapshotSessionOldServer
+PASS    0.27s TestFB02_SnapshotSessionRestoreDecodesOnce
+PASS    0.07s TestFB02_TrailerAWSDocumentationVector
+SKIP    0.00s TestFB03Scale_Get
+SKIP    0.00s TestFB03Scale_Growth
+SKIP    0.00s TestFB03Scale_Lookup
+SKIP    0.00s TestFB03Scale_MergeCost
+SKIP    0.00s TestFB03Scale_Open
+SKIP    0.00s TestFB03Scale_Retire
+PASS    1.09s TestFB03_CasStatCost
+[1932/2258]
+PASS    1.01s TestDF34RootCandidate
+PASS    0.05s TestDF35SmallContextFallsBackWithoutMembers
+PASS    0.20s TestDF35SmallContextRefusesUnpaid
+PASS    0.13s TestDF35SmallContextStagesPaidContext
+PASS    0.31s TestDF36AuthRangeReader
+PASS    0.00s TestDF36DecodeHexSHA256Parity
+PASS    0.04s TestDF36PrefetchChargesResidentBytes
+PASS    0.00s TestDF36RepCachedHitLength
+PASS    0.42s TestDF37ClassifyOneWalk
+PASS    0.00s TestDF37ContinuationRule
+PASS    0.58s TestDF37RotateConcurrentCommits
+PASS    0.30s TestDF37RotateCrash
+PASS    0.15s TestDF37RotateQuarterRule
+PASS    0.05s TestDF37RotateSealFailure
+PASS    0.22s TestDF37RotateThreshold
+PASS    0.60s TestDF37RotateWaitsForQuiet
+PASS    0.78s TestDF37RunnerContinuesBacklog
+PASS    0.00s TestDF37SealedPackKeyFNV
+PASS    0.74s TestDF38ArtifactTamper
+PASS    0.67s TestDF38CollectLostUnprotectedStub
+SKIP    0.00s TestDF38Economics
+[1953/2258]
+PASS    3.12s TestC17RetainedCanonicalPlan
+[1954/2258]
+PASS    0.47s TestMultipart_Concurrency_SamePartNumberRaceIsDeterministicAndRaceFree
+PASS    0.01s TestMultipart_Concurrency_TwoAbortCallsOnlyOneWins
+PASS    0.04s TestMultipart_Concurrency_TwoCompleteCallsOnlyOneWins
+PASS    0.47s TestMultipart_Crash_G1_RestartMidUploadThenResumeAndComplete
+PASS    0.30s TestMultipart_Crash_G2_ReplacePartThenRestartThenComplete
+PASS    0.06s TestMultipart_Crash_G3_AbortThenRestartUploadIDStaysInvalid
+PASS    0.04s TestMultipart_Crash_G4_CompleteThenRestartObjectVisibleSessionGone
+PASS    0.12s TestMultipart_Crash_G5_CrashAfterJournalCommitLeavesFullyCommittedObject
+PASS    0.15s TestMultipart_Crash_G5_CrashBeforeJournalCommitLeavesOldStateResumable
+PASS    0.32s TestMultipart_DeepVerifyAfterCompletion
+PASS    0.01s TestMultipart_DeleteBucketRefusedWithActiveUpload
+PASS    0.02s TestMultipart_ETag_DiffersFromOrdinarySinglePutETag
+PASS    0.40s TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy
+PASS    0.01s TestMultipart_IncompleteUploadInvisibleToOrdinaryOperations
+PASS    0.01s TestMultipart_InvalidPartNumberRejected
+PASS    0.14s TestMultipart_LifecycleAfterAbortOrComplete
+PASS    0.01s TestMultipart_ListMultipartUploads
+PASS    0.00s TestMultipart_NonexistentUploadIDRejected
+PASS    0.02s TestMultipart_ReplacedPartUsesLatestUpload
+PASS    0.05s TestMultipart_SinglePart
+PASS    0.01s TestMultipart_UploadIDForWrongBucketOrKeyRejected
+PASS    0.03s TestNSGenerationEncodesEveryRowShape
+PASS    0.01s TestNSOverlayMatchesMap
+PASS    0.12s TestNSOverlaySnapshotsAreImmutable
+PASS    0.00s TestNSPageRejectsMalformedStructure
+PASS    0.00s TestNSPayloadDecodersAgree
+PASS    0.00s TestNSPrefixEnd
+PASS    0.25s TestNamespaceAutoConsolidation
+PASS    0.08s TestNamespaceCheckpointCompactHistoryAndLegacyFallback
+PASS    0.07s TestNamespaceCheckpointMatchesHistoryMultipartAndTail
+PASS    0.34s TestNamespaceCheckpointPublicationCuts
+PASS    0.40s TestNamespaceCheckpointRejectsInvalidFramesAndPrefix
+SKIP    0.00s TestNamespaceCheckpointScaleState
+PASS    0.09s TestNamespaceCloseDuringConsolidation
+PASS    0.37s TestNamespaceConcurrentConsolidation
+PASS    0.10s TestNamespaceConsolidationFailureKeepsState
+PASS    0.00s TestNamespaceDestKey_KeyExactlyEqualsPrefixMapsToEmptyRelative
+PASS    0.00s TestNamespaceDestKey_KeyNotCarryingPrefixRejected
+PASS    0.00s TestNamespaceDestKey_NestedRelative
+PASS    0.00s TestNamespaceDestKey_PrefixSourceWholeBucketDest
+PASS    0.00s TestNamespaceDestKey_PrefixToPrefix
+PASS    0.00s TestNamespaceDestKey_RepeatedSlashesInRelativeSuffixPreserved
+PASS    0.00s TestNamespaceDestKey_SpacesAndUnicodePreserved
+PASS    0.00s TestNamespaceDestKey_TwoDistinctSourceKeysNeverCollide
+PASS    0.00s TestNamespaceDestKey_WeirdCharactersPassedThroughUnaltered
+PASS    0.00s TestNamespaceDestKey_WholeBucket
+PASS    0.00s TestNamespaceDestKey_WholeBucketSourcePrefixDest
+[2001/2258]
+PASS    3.86s TestDF16TransferTierRepair
+[2002/2258]
+PASS    0.98s TestDF23NativeFeatureGate
+PASS    0.17s TestDF23NativePricedByDeflate
+PASS    3.93s TestFB04X_FaultMatrix
+PASS    0.00s TestDF23ReadIndexParse
+[2003/2258]
+PASS    0.90s TestDF23RemoteSpanBlocked
+PASS    0.73s TestDF23RemoteSpanFaults
+PASS    0.96s TestDF23RemoteSpanRaw
+PASS    1.28s TestDF24PlanCacheCannotHideRot
+PASS    1.18s TestDF24PlanCacheEvict
+PASS    1.16s TestDF24PlanCacheRestart
+SKIP    0.00s TestDF24Scale
+PASS    0.00s TestDF25FeatureFence
+PASS    0.19s TestDF25ResidualRejectsMalformed
+SKIP    0.00s TestDF26DiskFullRecovery
+SKIP    0.00s TestDF26FullChurn
+PASS    0.15s TestDF26InsufficientStorage
+SKIP    0.00s TestDF26MemoryBound
+SKIP    0.00s TestDF26RemoteLowDisk
+PASS    0.07s TestDF26SlotGate
+PASS    0.00s TestDF26SpaceGateAdmission
+PASS    0.00s TestDF26SpaceGateConcurrent
+SKIP    0.00s TestDF27Foreground
+SKIP    0.00s TestDF27Lifecycle
+PASS    0.00s TestDF27SchedulerRules
+[2026/2258]
+PASS    1.24s TestBulkSync_UsesBulkAndMatchesV1Stats
+PASS    0.21s TestBulkUpload_FailuresPublishNoPartialBatchAndNeverCommit
+PASS    1.36s TestBulkUpload_NearByteLimit
+PASS    0.21s TestBulkUpload_PresentAndPackedChunksAreNoOps
+PASS    0.11s TestBulkUpload_WaitsForTransportToReleaseFrame
+PASS    0.81s TestBundleDeltaLife_BrowserSiteRevision
+PASS    0.75s TestBundleDelta_BaseIdentityFailsClosed
+PASS    0.43s TestBundleDelta_CLI
+PASS    0.68s TestBundleDelta_ChainOfDeltasAndOutOfOrderFailure
+PASS    0.68s TestBundleDelta_CorruptBaseReferenceFailsThenConverges
+PASS    0.38s TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation
+PASS    0.46s TestBundleDelta_ExportImportRestoresTargetOverBase
+PASS    0.01s TestBundleDelta_FormatValidSyntheticDelta
+PASS    0.24s TestBundleDelta_ImportIsIdempotentAndNeverTouchesNamespaceOrFormat
+[2040/2258]
+PASS    4.38s TestP4DeepVerifyParallelEqualsSerial
+[2041/2258]
+PASS    5.41s TestDF23NativeRemoteSpans
+[2042/2258]
+PASS    6.34s TestDF23NativeColdRoundTrip
+[2043/2258]
+PASS    4.66s TestAuthorityEquivStreamingPutAndReadBoundedMemory
+[2044/2258]
+PASS    4.45s TestP1A_PipelinedIngestMatchesSerial
+[2045/2258]
+PASS    5.18s TestDF25ResidualRoundTrip
+[2046/2258]
+PASS    5.20s TestGF6SignedNegotiation
+[2047/2258]
+PASS    6.33s TestB6InterruptedRecovers
+[2048/2258]
+PASS    6.92s TestDF29LZRCFrameRoundTrip
+[2049/2258]
+PASS    4.20s TestDirectPackLife_CrashMatrixConverges
+[2050/2258]
+PASS    5.94s TestFB16IntegratedSignedProjectionScoreboard
+[2051/2258]
+PASS    6.44s TestDF28PlanCacheRetention
+[2052/2258]
+PASS    4.00s TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal
+[2053/2258]
+PASS    6.77s TestCASBatch_RealProcessKillMidIngest
+[2054/2258]
+PASS    2.92s TestAuthorityRevertAllRefusesIncompleteNamespace
+[2055/2258]
+PASS    5.78s TestAuthorityZN7ModelHistory
+[2056/2258]
+PASS    0.00s FuzzDF44PreparedDeflate
+[2057/2258]
+PASS    0.03s TestDF44HuffmanLengthsComplete
+[2058/2258]
+PASS    0.18s TestDF44PackCompressorPreparedContext
+[2059/2258]
+PASS    5.48s TestDF25NativeLifecycle
+[2060/2258]
+PASS    4.63s TestB9ExeNormalizeExact
+[2061/2258]
+PASS    0.00s TestDF44SingleDistanceCode
+[2062/2258]
+PASS    0.24s TestDF44TranslationAtNativePrices
+[2063/2258]
+PASS    3.86s TestNamespaceGenerationOpensLazily
+[2064/2258]
+PASS    4.00s TestCLI_Repair_RealProcessKillThenResume
+[2065/2258]
+PASS    6.33s TestDF22RemoteOffloadCrashes
+[2066/2258]
+PASS    4.18s TestP4DeferredBuildsAfterAcknowledgement
+[2067/2258]
+PASS    4.20s TestFB03_MaintModel
+[2068/2258]
+PASS    4.76s TestDF20MultipartPartReuse
+[2069/2258]
+PASS    3.16s TestRepStructuredOrdinaryPutCrashFloor
+[2070/2258]
+PASS    4.33s TestPackCompression_CrashPoints
+[2071/2258]
+PASS    3.41s TestLocalityScale_Planner
+[2072/2258]
+PASS    6.37s TestDF44PreparedDeflateRoundtrip
+[2073/2258]
+PASS    4.89s TestB8EvalCycles
+[2074/2258]
+PASS    3.98s TestDF24PlanCacheIncremental
+[2075/2258]
+PASS    3.11s TestRepKindMatrixRoundTrip
+[2076/2258]
+PASS    5.26s TestDF24PlanCacheExact
+[2077/2258]
+PASS    3.03s TestDF28PlanCacheScopedKeeps
+[2078/2258]
+PASS    4.04s TestRepUpgradeLevelsDoNotMoveUntilFirstRoot
+[2079/2258]
+PASS    3.59s TestDF31OnlinePlacementLifecycle
+[2080/2258]
+PASS    4.35s TestAuthorityRepFormAcrossStructuralKinds
+[2081/2258]
+PASS    3.70s TestFB13LocalizedRebaseRecovery
+[2082/2258]
+PASS    4.08s TestAuthorityPlannerRepGroupsExact
+[2083/2258]
+PASS    3.62s TestP1B_PackLocatorPublishDoesNotCopyAllPacks
+[2084/2258]
+PASS    3.96s TestDF16DefaultEnvelopeUnchanged
+[2085/2258]
+PASS    4.66s TestDF33RemoteIndexCitedDict
+[2086/2258]
+PASS    3.79s TestB5OnlineRelayoutUnderLoad
+[2087/2258]
+PASS    3.29s TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes
+[2088/2258]
+PASS    4.41s TestRepair_ManyCorruptChunks_WorkerCountsProduceIdenticalStats
+[2089/2258]
+PASS    4.31s TestFB03_MaintCrashDuringIsolatedPass
+[2090/2258]
+PASS    3.07s TestDF25ResidualNeverLarger
+[2091/2258]
+PASS    4.78s TestDF33SelectNativeDict
+[2092/2258]
+PASS    3.30s TestM8G_HugeNamespace_1500Objects_RecursiveDryRun
+[2093/2258]
+PASS    2.32s TestP3_ReachabilityMatchesReference_Healthy
+[2094/2258]
+PASS    5.44s TestDF31OffloadCuts
+[2095/2258]
+PASS    3.09s TestDF38TakeoverCrashes
+[2096/2258]
+PASS    4.44s TestDF43OptimizeOutcomeExact
+[2097/2258]
+PASS    3.87s TestDF7CompactedNumericRetainsImportanceMatrix
+[2098/2258]
+PASS    3.41s TestTier_MoveCrashPoints
+[2099/2258]
+PASS    5.10s TestDF16PrimedRejectsCorruption
+[2100/2258]
+PASS    2.80s TestAuthorityFeatureUpgradeMarksReach
+[2101/2258]
+PASS    2.76s TestPackCompression_RepackMatrix
+[2102/2258]
+PASS    3.08s TestFB01SharedOpenDuringWrites
+[2103/2258]
+PASS    5.08s TestDF23LZRCRefusesDamage
+[2104/2258]
+PASS    3.58s TestAuthorityEquivCorruptionClasses
+[2105/2258]
+PASS    3.74s TestAuthorityNestedRangeExecution
+[2106/2258]
+PASS    1.44s TestDF35SmallContextStoreLifecycle
+[2107/2258]
+PASS    4.33s TestFB03_LocBackgroundMerge
+[2108/2258]
+PASS    3.78s TestAuthorityZN7BaseRetentionRevertAndFeature
+[2109/2258]
+PASS    3.75s TestPack_CompactCrashPoints
+[2110/2258]
+PASS    3.22s TestAuthorityHardCodecsAdmissionAndExactness
+[2111/2258]
+PASS    3.98s TestF7FeatureFloorTransientRead
+[2112/2258]
+PASS    3.92s TestTier_CompactIntoColdCrashPoints
+[2113/2258]
+PASS    3.27s TestZstdReachTableIsProven
+[2114/2258]
+PASS    3.27s TestBundleDelta_ImportCrashMatrix
+[2115/2258]
+PASS    3.80s TestFB02_FaultPartRecordAtCap
+[2116/2258]
+PASS    2.31s TestDF24PlanCacheDamage
+[2117/2258]
+PASS    2.27s TestFB01X14Engine
+[2118/2258]
+PASS    2.27s TestP2_ReadsDuringWritesSealsAndOverwrites
+[2119/2258]
+PASS    2.85s TestNamespaceCheckpointJournalFaultModel
+[2120/2258]
+PASS    3.52s TestF12ScopedSliceReusesPrices
+[2121/2258]
+PASS    3.79s TestAWSChunked_LargeObjectBoundedMemory
+[2122/2258]
+PASS    3.17s TestNamespaceCheckpointRejectsInvalidInterior
+[2123/2258]
+PASS    2.77s TestB6HistoryApplyConverges
+[2124/2258]
+PASS    4.55s TestRepManagedNestedGroupWorkBudget
+[2125/2258]
+PASS    3.93s TestB7OptimizeMultiBase
+[2126/2258]
+PASS    4.15s TestRepOptionalFailureNeverFailsPut
+[2127/2258]
+PASS    3.14s TestAuthorityClosureDiscardsStagedTailAfterFlush
+[2128/2258]
+PASS    3.63s TestRepCodecCrashAndOptionalFailure
+[2129/2258]
+PASS    3.88s TestRepStructuredFallbackAndLifecycle
+[2130/2258]
+PASS    2.47s TestDF24WorkBudget
+[2131/2258]
+PASS    4.32s TestRepLargeObjectComponentsGoToPacks
+[2132/2258]
+PASS    4.15s TestAuthorityConcurrentRangedReadsSharedCaches
+[2133/2258]
+PASS    4.14s TestDeleteObjects_Table
+[2134/2258]
+PASS    4.10s TestCASBatch_IngestIsBoundedAndHandlesTinyObjects
+[2135/2258]
+PASS    3.68s TestF12CloseReleasesRemoteClient
+[2136/2258]
+PASS    2.72s TestDF30CanonRejectCache
+[2137/2258]
+PASS    3.39s TestDF31RemoteCompaction
+[2138/2258]
+PASS    2.20s TestB9ConcurrentGrouped
+[2139/2258]
+PASS    3.06s TestRepBundlesCarryOnlyAuthoritativeState
+[2140/2258]
+PASS    2.34s TestRepManagedOrdinaryPutCrashFloor
+[2141/2258]
+PASS    2.59s TestBundle_ImportCrashMatrix
+[2142/2258]
+PASS    3.25s TestFB03_SegmentDedupAgainstLooseChunks
+[2143/2258]
+PASS    2.87s TestDF40ManagedBackupSealed
+[2144/2258]
+PASS    2.75s TestDF40SealConcurrent
+[2145/2258]
+PASS    2.50s TestTier_InitSafety
+[2146/2258]
+PASS    2.29s TestRepParquetParallelReplayIsExact
+[2147/2258]
+PASS    3.05s TestP1A_PackWriterMatchesReferenceAndReportsErrors
+[2148/2258]
+PASS    2.15s TestFB11DeltaChangesOnly
+[2149/2258]
+PASS    1.39s TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance
+[2150/2258]
+PASS   14.10s TestP4_PreP4BinaryUnderstandsDeferredStore
+[2151/2258]
+PASS   16.14s TestAuthorityHardCodecsFeatureLifecycle
+[2152/2258]
+PASS    1.82s TestAuthorityPlannerReusesPlansAndReverts
+[2153/2258]
+PASS    1.87s TestDF22RemoteOffloadReadRecallCollect
+[2154/2258]
+PASS    1.82s TestF8RemoteCollectFailsClosed
+[2155/2258]
+PASS    1.57s TestServe_SIGTERM_SecondSignalForcesImmediateExit_RealProcess
+[2156/2258]
+PASS    1.12s TestRepGitProductionPackAndIdx
+[2157/2258]
+PASS    1.59s TestRepack_UtilizationProfiles
+[2158/2258]
+PASS    1.35s TestDF5ScopedRepairProcessCuts
+[2159/2258]
+PASS    0.90s TestReplicate_M8ADemonstrationFixture
+[2160/2258]
+PASS    1.45s TestDF30ZW3RoundTrip
+[2161/2258]
+PASS    1.70s TestDF38OwnerRestore
+[2162/2258]
+PASS    1.18s TestDF24PlanCacheParams
+[2163/2258]
+PASS    1.80s TestB9GroupedLifecycle
+[2164/2258]
+PASS    1.33s TestSnapshotCreate_OverOneThousandObjects
+[2165/2258]
+PASS    1.68s TestDF30WindowedAblation
+[2166/2258]
+PASS    1.45s TestRepS3TranscriptIdenticalInEveryMode
+[2167/2258]
+PASS    1.77s TestFB01RInterruptedGroupMatrix
+[2168/2258]
+SKIP    3.18s TestGF3NativePhrasePanel
+[2169/2258]
+PASS    1.67s TestDF38OverlappingRootsRelease
+[2170/2258]
+PASS    1.23s TestFB02_TrailerModes
+[2171/2258]
+PASS    1.52s TestFB03_IdleStoreRunsNoMark
+[2172/2258]
+PASS    1.66s TestDF22RemoteRangeFaults
+[2173/2258]
+PASS    1.00s TestPrune_CrashBoundaries
+[2174/2258]
+PASS    0.98s TestMultipart_CompletionValidation
+[2175/2258]
+PASS    1.41s TestRepLifecycleChain
+[2176/2258]
+PASS    1.49s TestReplicateNamespace_ResumeAcrossRealProcessInterruption
+[2177/2258]
+PASS    1.28s TestFB04_DeleteObjectsSyncCount
+[2178/2258]
+PASS  605.54s TestB10SpliceCrashMatrix
+[2179/2258]
+PASS    1.56s TestFB02_ReplicateEquivalenceCases
+[2180/2258]
+PASS    1.25s TestB10GroupStaleViews
+[2181/2258]
+PASS    1.21s TestB6JointSelection
+[2182/2258]
+PASS    1.49s TestReplicate_WorkerCountsProduceByteIdenticalStats
+[2183/2258]
+PASS    1.17s TestDF12NativeTreeClosure
+[2184/2258]
+PASS    1.27s TestP2_PipelinedStreamsFailSafeAndLeakNothing
+[2185/2258]
+PASS    0.05s TestVerify_DeepWholeObjectDigest_EmptyObject
+PASS    0.03s TestVerify_DeepWholeObjectDigest_MalformedReportedInvalid
+PASS    0.08s TestVerify_DeepWholeObjectDigest_MismatchDetected
+PASS    0.06s TestVerify_DeepWholeObjectDigest_MultiChunkObject
+PASS    0.06s TestVerify_DetectsChunkLengthMismatch
+PASS    0.04s TestVerify_DetectsCorruptChunkOnlyUnderDeep
+PASS    0.04s TestVerify_DetectsCorruptManifestHashMismatch
+PASS    0.05s TestVerify_DetectsManifestLengthSumMismatch
+PASS    0.05s TestVerify_DetectsMissingChunk
+PASS    0.01s TestVerify_DetectsUnparsableManifestJSON
+PASS    0.05s TestVerify_PerRootManifestHashCheckedEvenWhenUUIDCached
+PASS    0.06s TestVersionGC_Interaction
+PASS    0.02s TestVersions_CopyObjectOverwriteCreatesHistory
+PASS    0.05s TestVersions_DeleteArchivesHistoryGetNotFound
+PASS    0.04s TestVersions_FirstPutCreatesNoHistory
+PASS    0.04s TestVersions_FullLifecycleAcrossRestart
+PASS    0.14s TestVersions_MultipartOverwriteCreatesHistory
+PASS    0.03s TestVersions_PutOverwriteCreatesHistory
+PASS    0.01s TestXDHeaderRejectsWrappedSizes
+PASS    0.10s TestXDeltaRoundTripAndRejection
+PASS    0.00s TestZN7EncoderStoresNonportableWindowsAsBytes
+[2206/2258]
+PASS    1.24s TestBulkFetch_ServerSideFailures
+[2207/2258]
+PASS    1.28s TestAuthorityDeltaLifecycleAndReclaim
+[2208/2258]
+PASS    0.73s TestRepair_ConcurrentGetOnUnrelatedObjectDuringRepair
+[2209/2258]
+PASS    1.08s TestZstdReachIsAStoreFeature
+[2210/2258]
+PASS    1.06s TestNamespaceGenerationDamage
+[2211/2258]
+PASS    0.94s TestC16DerivedBaseImportCuts
+[2212/2258]
+PASS    1.25s TestDF38BundleRetainedWhole
+[2213/2258]
+PASS    1.29s TestDF5IncumbentCompiledRepair
+[2214/2258]
+PASS    0.97s TestDF39OrphanBodyReusedDuringPass
+[2215/2258]
+PASS    1.39s TestRepack_ControlledUtilizationMatrix
+[2216/2258]
+PASS    0.88s TestRepack_DefaultPolicyLeavesHealthyPacksAlone
+[2217/2258]
+PASS    0.89s TestFB02_HeaderChecksumMatrix
+[2218/2258]
+PASS    0.95s TestDF5MetadataLastControl
+[2219/2258]
+PASS    1.57s TestP4ReadCacheServesExactBytesAndStillVerifiesData
+[2220/2258]
+PASS    1.17s TestFB01RDegradedViews
+[2221/2258]
+PASS    1.40s TestBulkRepair_PartialSuccessSurvivesBatchFailure
+PASS    0.92s TestDF22RemoteMultipartAndCredentials
+[2222/2258]
+[2223/2258]
+PASS    0.72s TestAuthorityEquivStoreLevel
+[2224/2258]
+PASS    1.06s TestF14RemoteCollectLostStub
+[2225/2258]
+PASS    1.09s TestFB11SnapshotPagesAndPortableCompatibility
+[2226/2258]
+PASS    1.14s TestB6MaintenanceAndBlocks
+[2227/2258]
+PASS    1.20s TestIngest_Matrix
+[2228/2258]
+PASS    1.09s TestReplicate_ResumeAcrossRealProcessInterruption
+[2229/2258]
+PASS    0.75s TestB5BlockedCorruption
+[2230/2258]
+PASS    1.10s TestAuthorityRecoverPeerWithExactCDCFallback
+[2231/2258]
+PASS    0.91s TestB6LocalityMatcherExact
+[2232/2258]
+PASS    0.98s TestBundleScale_PlannerOneMillionChunks
+[2233/2258]
+PASS    1.11s TestDF37RotateActiveSegmentPlacesHistory
+[2234/2258]
+PASS    0.85s TestPackCompression_AdaptivePolicyByDataClass
+[2235/2258]
+PASS    0.95s TestAuthorityOptInCodecReplay
+[2236/2258]
+PASS    1.31s TestDF5ScopedCompiledRepair
+[2237/2258]
+PASS    0.66s TestBundle_CorruptBundleNeverPublishesSnapshot
+[2238/2258]
+PASS    1.01s TestB5RevertAllKeepsPackFeature
+[2239/2258]
+PASS    1.24s TestAuthorityInjectedIOFailuresKeepLastValidState
+[2240/2258]
+PASS    0.81s TestC2ArchiveFinishProcessKill
+[2241/2258]
+PASS    0.89s TestB5ReconRelayout
+[2242/2258]
+PASS    1.00s TestCommitHistoryLookupFailsBeforeJournal
+[2243/2258]
+PASS    0.89s TestAuthorityRevertAllLowersFloorAndOldBinaryReopens
+[2244/2258]
+PASS    0.80s TestB10GroupedDamagedRecordRefusesGC
+[2245/2258]
+PASS    0.71s TestListSourceObjects_ExactlyPageLimit
+[2246/2258]
+PASS    1.27s TestDF24PlanCacheApplyEquivalent
+PASS    1.37s TestAuthorityWindowedDelta
+[2247/2258]
+[2248/2258]
+PASS    0.96s TestDF19InflateMatchesFlate
+[2249/2258]
+PASS    0.56s TestBundleLife_BrowserSiteRoundTrip
+[2250/2258]
+PASS    1.19s TestLayoutMatrix_GCReclaimsUnreferencedDataKeepsLiveData
+[2251/2258]
+PASS    0.80s TestLayoutMatrix_VerifyDetectsMissingAndCorruptChunks
+[2252/2258]
+PASS    0.64s TestConcurrency_DeleteBucketVsPutObjectResolvesCoherently
+[2253/2258]
+PASS    1.03s TestBundleDeltaScale_MergeOneMillionChunks
+[2254/2258]
+PASS    0.95s TestGF8CompiledSnapshotRepair
+[2255/2258]
+PASS    0.87s TestRepStructuredEncoderLabIdentity
+[2256/2258]
+PASS    0.48s TestFB03_ConcurrentSinksLinearizable
+[2257/2258]
+PASS    0.67s TestDF38RolesAndCopies
+[2258/2258]
+t1run normal (full, strict): 2258 selected of 2258, 2258 fresh, 0 reused: 2010 pass, 248 skip; 0 unexpected skips, 0 failing; build 0.1s wall 621.4s (test wall 5645s, cpu 2358s = 95% of 4 jobs, idle slots 0s, peak rss 2564 MiB, scratch 1527 MiB) bin=05f2440bb024 id=33c2ce9a run=20261206T071043Z-b8ceae5bf4f7

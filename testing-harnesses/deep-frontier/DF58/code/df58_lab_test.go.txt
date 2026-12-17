@@ -1,0 +1,918 @@
+package main
+
+// DF58 scanner lab: exact variants of the CDC v1 boundary search (orig = the
+// incumbent, prod = the selected engine code, F/Fr its lab form), checked
+// against a byte-at-a-time oracle, timed in rotated interleaved rounds
+// (DF58_LAB=rounds DF58_ORDER=corpus), plus the chunker bytes-moved replay.
+// Copy to the repository root as zeros3_df58_lab_test.go to run.
+
+import (
+	"bytes"
+	"cmp"
+	"fmt"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+// labOracleCut is the CDC v1 definition, one byte at a time from the chunk
+// start with the full 64-bit state.
+func labOracleCut(d []byte, eof bool) int {
+	var h uint64
+	for i := 0; i < len(d) && i < cdcMaxChunkSize; i++ {
+		h = h<<1 + gearTable[d[i]]
+		n := i + 1
+		if n >= cdcMinChunkSize && (n < cdcTargetChunkSize && h&cdcMaskS == 0 || n >= cdcTargetChunkSize && h&cdcMaskL == 0) {
+			return n
+		}
+	}
+	return min(len(d), cdcMaxChunkSize)
+}
+
+type labScan func(d []byte, i, end int, hash uint64, mask uint64) (int, uint64)
+
+func labFind(scan labScan) func([]byte, bool) int {
+	return func(data []byte, eof bool) int {
+		d := data[:min(len(data), cdcMaxChunkSize)]
+		i := cdcMinChunkSize - cdcMaskLookback
+		if i >= len(d) {
+			return len(d)
+		}
+		var hash uint64
+		for ; i < cdcMinChunkSize-1 && i < len(d); i++ {
+			hash = (hash << 1) + gearTable[d[i]]
+		}
+		pos, hash := scan(d, i, min(cdcTargetChunkSize-1, len(d)), hash, cdcMaskS)
+		if pos >= 0 {
+			return pos + 1
+		}
+		if pos, _ = scan(d, -pos-1, len(d), hash, cdcMaskL); pos >= 0 {
+			return pos + 1
+		}
+		return len(d)
+	}
+}
+
+// MA276 as selected by dot.
+func labScanMA276(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+	for ; i+4 <= end; i += 4 {
+		b := d[i : i+4 : i+4]
+		a, b1, c, d1 := gearTable[b[0]], gearTable[b[1]], gearTable[b[2]], gearTable[b[3]]
+		pair := (a << 1) + b1
+		h0 := (hash << 1) + a
+		h1 := (hash << 2) + pair
+		h2 := (h1 << 1) + c
+		h3 := (hash << 4) + (pair << 2) + (c << 1) + d1
+		if h0&mask == 0 {
+			return i, h0
+		}
+		if h1&mask == 0 {
+			return i + 1, h1
+		}
+		if h2&mask == 0 {
+			return i + 2, h2
+		}
+		if h3&mask == 0 {
+			return i + 3, h3
+		}
+		hash = h3
+	}
+	for ; i < end; i++ {
+		hash = (hash << 1) + gearTable[d[i]]
+		if hash&mask == 0 {
+			return i, hash
+		}
+	}
+	return -(end + 1), hash
+}
+
+// B: reassociated, every hit state off the loop chain, slice-walk with no
+// per-step bounds checks.
+func labScanB(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+	p := d[i:end]
+	for len(p) >= 4 {
+		g0, g1, g2, g3 := gearTable[p[0]], gearTable[p[1]], gearTable[p[2]], gearTable[p[3]]
+		t1 := g0<<1 + g1
+		t2 := t1<<1 + g2
+		t3 := t2<<1 + g3
+		h0 := hash<<1 + g0
+		h1 := hash<<2 + t1
+		h2 := hash<<3 + t2
+		h3 := hash<<4 + t3
+		if h0&mask == 0 {
+			return end - len(p), h0
+		}
+		if h1&mask == 0 {
+			return end - len(p) + 1, h1
+		}
+		if h2&mask == 0 {
+			return end - len(p) + 2, h2
+		}
+		if h3&mask == 0 {
+			return end - len(p) + 3, h3
+		}
+		hash = h3
+		p = p[4:]
+	}
+	for k, c := range p {
+		hash = hash<<1 + gearTable[c]
+		if hash&mask == 0 {
+			return end - len(p) + k, hash
+		}
+	}
+	return -(end + 1), hash
+}
+
+// C: B with the loop counting an index (one induction variable).
+func labScanC(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+	d = d[:end]
+	for ; i < len(d)-3; i += 4 {
+		g0, g1, g2, g3 := gearTable[d[i]], gearTable[d[i+1]], gearTable[d[i+2]], gearTable[d[i+3]]
+		t1 := g0<<1 + g1
+		t2 := t1<<1 + g2
+		t3 := t2<<1 + g3
+		h0 := hash<<1 + g0
+		h1 := hash<<2 + t1
+		h2 := hash<<3 + t2
+		h3 := hash<<4 + t3
+		if h0&mask == 0 {
+			return i, h0
+		}
+		if h1&mask == 0 {
+			return i + 1, h1
+		}
+		if h2&mask == 0 {
+			return i + 2, h2
+		}
+		if h3&mask == 0 {
+			return i + 3, h3
+		}
+		hash = h3
+	}
+	for ; i < len(d); i++ {
+		hash = hash<<1 + gearTable[d[i]]
+		if hash&mask == 0 {
+			return i, hash
+		}
+	}
+	return -(end + 1), hash
+}
+
+// D: B with masks as 16-bit truncation tests (mask specialisation by width).
+func labScanD(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+	if mask != cdcMaskS {
+		return labScanB(d, i, end, hash, mask)
+	}
+	p := d[i:end]
+	for len(p) >= 4 {
+		g0, g1, g2, g3 := gearTable[p[0]], gearTable[p[1]], gearTable[p[2]], gearTable[p[3]]
+		t1 := g0<<1 + g1
+		t2 := t1<<1 + g2
+		t3 := t2<<1 + g3
+		h0 := hash<<1 + g0
+		h1 := hash<<2 + t1
+		h2 := hash<<3 + t2
+		h3 := hash<<4 + t3
+		if uint16(h0) == 0 {
+			return end - len(p), h0
+		}
+		if uint16(h1) == 0 {
+			return end - len(p) + 1, h1
+		}
+		if uint16(h2) == 0 {
+			return end - len(p) + 2, h2
+		}
+		if uint16(h3) == 0 {
+			return end - len(p) + 3, h3
+		}
+		hash = h3
+		p = p[4:]
+	}
+	for k, c := range p {
+		hash = hash<<1 + gearTable[c]
+		if hash&cdcMaskS == 0 {
+			return end - len(p) + k, hash
+		}
+	}
+	return -(end + 1), hash
+}
+
+// E: two-byte steps, reassociated (fewer tests per group, shorter body).
+func labScanE(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+	p := d[i:end]
+	for len(p) >= 2 {
+		g0, g1 := gearTable[p[0]], gearTable[p[1]]
+		h0 := hash<<1 + g0
+		h1 := hash<<2 + (g0<<1 + g1)
+		if h0&mask == 0 {
+			return end - len(p), h0
+		}
+		if h1&mask == 0 {
+			return end - len(p) + 1, h1
+		}
+		hash = h1
+		p = p[2:]
+	}
+	for k, c := range p {
+		hash = hash<<1 + gearTable[c]
+		if hash&mask == 0 {
+			return end - len(p) + k, hash
+		}
+	}
+	return -(end + 1), hash
+}
+
+var labVariants = []struct {
+	name string
+	find func([]byte, bool) int
+}{
+	{"orig", labFind(labScanOrig)},
+	{"prod", func(d []byte, _ bool) int { return findCDCBoundary(d) }},
+	{"ma276", labFind(labScanMA276)},
+	{"B", labFind(labScanB)},
+	{"C", labFind(labScanC)},
+	{"D", labFind(labScanD)},
+	{"E", labFind(labScanE)},
+	{"F", labFind(labScanF)},
+	{"G", labFind(labScanG)},
+	{"I", labFind(labScanI)},
+	{"Fr", labFind(labScanFr)},
+	{"K", labFind(labRel(labScanKrel))},
+	{"J", labFind(labRel(labScanJrel))},
+	{"M", labFind(labRel(labScanMrel))},
+	{"MS", labFind(labRel(labScanMSrel))},
+	{"N", labFind(labRel(labScanNrel))},
+}
+
+func labEnumerate(find func([]byte, bool) int, data []byte) (n int, last int) {
+	for off := 0; off < len(data); n++ {
+		c := find(data[off:], true)
+		off += c
+		last = c
+	}
+	return
+}
+
+func labCorpora() map[string][]byte {
+	m := map[string][]byte{
+		"random": genRandomBytes(58, 32<<20),
+		"zeros":  bytes.Repeat([]byte{0}, 32<<20),
+	}
+	src, _ := os.ReadFile("zeros3.go")
+	m["source"] = bytes.Repeat(src, (32<<20)/len(src)+1)[:32<<20]
+	return m
+}
+
+func TestDF58LabExact(t *testing.T) {
+	data := genRandomBytes(7, 4<<20)
+	src, _ := os.ReadFile("zeros3.go")
+	inputs := [][]byte{data, make([]byte, 1<<20), src[:3<<20], bytes.Repeat([]byte{1, 2, 3}, 400000)}
+	for _, in := range inputs {
+		for off := 0; off < len(in); {
+			want := labOracleCut(in[off:], true)
+			for _, v := range labVariants {
+				for _, end := range []int{len(in), off + want, off + want + 1, off + cdcTargetChunkSize, off + cdcMinChunkSize - 1} {
+					if end > len(in) || end < off {
+						continue
+					}
+					if got, w := v.find(in[off:end], true), labOracleCut(in[off:end], true); got != w {
+						t.Fatalf("%s off %d end %d: %d want %d", v.name, off, end, got, w)
+					}
+				}
+			}
+			off += want
+		}
+	}
+}
+
+func BenchmarkDF58Lab(b *testing.B) {
+	corp := labCorpora()
+	for _, name := range []string{"random", "source", "zeros"} {
+		data := corp[name]
+		for _, v := range labVariants {
+			b.Run(fmt.Sprintf("%s/%s", name, v.name), func(b *testing.B) {
+				b.SetBytes(int64(len(data)))
+				for range b.N {
+					labEnumerate(v.find, data)
+				}
+			})
+		}
+	}
+	dst := make([]byte, 32<<20)
+	b.Run("memmove", func(b *testing.B) {
+		b.SetBytes(int64(len(dst)))
+		for range b.N {
+			copy(dst, corp["random"])
+		}
+	})
+	b.Run("bytesum", func(b *testing.B) {
+		b.SetBytes(int64(len(dst)))
+		var s uint64
+		for range b.N {
+			for _, c := range corp["random"] {
+				s += uint64(c)
+			}
+		}
+		_ = s
+	})
+}
+
+// TestDF58LabTime: interleaved rounds, rotated variant order, median and min
+// ns/byte per variant and corpus. DF58_LAB=rounds.
+func TestDF58LabTime(t *testing.T) {
+	rounds := 0
+	fmt.Sscan(os.Getenv("DF58_LAB"), &rounds)
+	if rounds == 0 {
+		t.Skip("DF58_LAB unset")
+	}
+	corp := labCorpora()
+	for _, name := range strings.Fields(cmp.Or(os.Getenv("DF58_ORDER"), "random source zeros")) {
+		data := corp[name][:4<<20]
+		res := make([][]float64, len(labVariants))
+		for r := range rounds {
+			for k := range labVariants {
+				v := (k + r) % len(labVariants)
+				st := nowNS()
+				labEnumerate(labVariants[v].find, data)
+				res[v] = append(res[v], float64(nowNS()-st)/float64(len(data)))
+			}
+		}
+		base := labMedian(res[0])
+		for v, xs := range res {
+			fmt.Printf("%-7s %-6s med %.4f ns/B  min %.4f  ratio %.3f\n", name, labVariants[v].name, labMedian(xs), slicesMin(xs), labMedian(xs)/base)
+		}
+	}
+}
+
+func nowNS() int64 { return time.Now().UnixNano() }
+
+func labMedian(xs []float64) float64 {
+	s := slices.Clone(xs)
+	slices.Sort(s)
+	return s[len(s)/2]
+}
+
+func slicesMin(xs []float64) float64 { return slices.Min(xs) }
+
+// F: C indexed from zero over the resliced window so every load is proven.
+func labScanF(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+	p := d[i:end]
+	j := 0
+	for ; j < len(p)-3; j += 4 {
+		g0, g1, g2, g3 := gearTable[p[j]], gearTable[p[j+1]], gearTable[p[j+2]], gearTable[p[j+3]]
+		t1 := g0<<1 + g1
+		t2 := t1<<1 + g2
+		t3 := t2<<1 + g3
+		h0 := hash<<1 + g0
+		h1 := hash<<2 + t1
+		h2 := hash<<3 + t2
+		h3 := hash<<4 + t3
+		if h0&mask == 0 {
+			return i + j, h0
+		}
+		if h1&mask == 0 {
+			return i + j + 1, h1
+		}
+		if h2&mask == 0 {
+			return i + j + 2, h2
+		}
+		if h3&mask == 0 {
+			return i + j + 3, h3
+		}
+		hash = h3
+	}
+	for ; j < len(p); j++ {
+		hash = hash<<1 + gearTable[p[j]]
+		if hash&mask == 0 {
+			return i + j, hash
+		}
+	}
+	return -(end + 1), hash
+}
+
+// G: F with the hit tests in MA276's serial form (h_{k+1} from h_k) to isolate
+// the reassociation from the loop shape.
+func labScanG(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+	p := d[i:end]
+	j := 0
+	for ; j < len(p)-3; j += 4 {
+		h0 := hash<<1 + gearTable[p[j]]
+		h1 := h0<<1 + gearTable[p[j+1]]
+		h2 := h1<<1 + gearTable[p[j+2]]
+		h3 := h2<<1 + gearTable[p[j+3]]
+		if h0&mask == 0 {
+			return i + j, h0
+		}
+		if h1&mask == 0 {
+			return i + j + 1, h1
+		}
+		if h2&mask == 0 {
+			return i + j + 2, h2
+		}
+		if h3&mask == 0 {
+			return i + j + 3, h3
+		}
+		hash = h3
+	}
+	for ; j < len(p); j++ {
+		hash = hash<<1 + gearTable[p[j]]
+		if hash&mask == 0 {
+			return i + j, hash
+		}
+	}
+	return -(end + 1), hash
+}
+
+// I: hash->h2 is one LEA (t2 off the chain), h3 = 2*h2+g3: carried chain three
+// cycles per four bytes with three fewer operations than F. Positions are
+// returned relative to p so the caller's offset is not live in the loop.
+func labScanIrel(p []byte, hash uint64, mask uint64) (int, uint64) {
+	j := 0
+	for ; j < len(p)-3; j += 4 {
+		g0 := gearTable[p[j]]
+		t1 := g0<<1 + gearTable[p[j+1]]
+		t2 := t1<<1 + gearTable[p[j+2]]
+		h0 := hash<<1 + g0
+		h1 := hash<<2 + t1
+		h2 := hash<<3 + t2
+		h3 := h2<<1 + gearTable[p[j+3]]
+		if h0&mask == 0 {
+			return j, h0
+		}
+		if h1&mask == 0 {
+			return j + 1, h1
+		}
+		if h2&mask == 0 {
+			return j + 2, h2
+		}
+		if h3&mask == 0 {
+			return j + 3, h3
+		}
+		hash = h3
+	}
+	for ; j < len(p); j++ {
+		hash = hash<<1 + gearTable[p[j]]
+		if hash&mask == 0 {
+			return j, hash
+		}
+	}
+	return -1, hash
+}
+
+func labScanI(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+	j, h := labScanIrel(d[i:end], hash, mask)
+	if j < 0 {
+		return -(end + 1), h
+	}
+	return i + j, h
+}
+
+// Frel: F's arithmetic with relative positions.
+func labScanFrel(p []byte, hash uint64, mask uint64) (int, uint64) {
+	j := 0
+	for ; j < len(p)-3; j += 4 {
+		g0, g1, g2, g3 := gearTable[p[j]], gearTable[p[j+1]], gearTable[p[j+2]], gearTable[p[j+3]]
+		t1 := g0<<1 + g1
+		t2 := t1<<1 + g2
+		t3 := t2<<1 + g3
+		h0 := hash<<1 + g0
+		h1 := hash<<2 + t1
+		h2 := hash<<3 + t2
+		h3 := hash<<4 + t3
+		if h0&mask == 0 {
+			return j, h0
+		}
+		if h1&mask == 0 {
+			return j + 1, h1
+		}
+		if h2&mask == 0 {
+			return j + 2, h2
+		}
+		if h3&mask == 0 {
+			return j + 3, h3
+		}
+		hash = h3
+	}
+	for ; j < len(p); j++ {
+		hash = hash<<1 + gearTable[p[j]]
+		if hash&mask == 0 {
+			return j, hash
+		}
+	}
+	return -1, hash
+}
+
+func labScanFr(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+	j, h := labScanFrel(d[i:end], hash, mask)
+	if j < 0 {
+		return -(end + 1), h
+	}
+	return i + j, h
+}
+
+// K: two F groups per iteration (shared loop control).
+func labScanKrel(p []byte, hash uint64, mask uint64) (int, uint64) {
+	j := 0
+	for ; j < len(p)-7; j += 8 {
+		g0, g1, g2, g3 := gearTable[p[j]], gearTable[p[j+1]], gearTable[p[j+2]], gearTable[p[j+3]]
+		t1 := g0<<1 + g1
+		t2 := t1<<1 + g2
+		t3 := t2<<1 + g3
+		h0 := hash<<1 + g0
+		h1 := hash<<2 + t1
+		h2 := hash<<3 + t2
+		h3 := hash<<4 + t3
+		if h0&mask == 0 {
+			return j, h0
+		}
+		if h1&mask == 0 {
+			return j + 1, h1
+		}
+		if h2&mask == 0 {
+			return j + 2, h2
+		}
+		if h3&mask == 0 {
+			return j + 3, h3
+		}
+		g0, g1, g2, g3 = gearTable[p[j+4]], gearTable[p[j+5]], gearTable[p[j+6]], gearTable[p[j+7]]
+		t1 = g0<<1 + g1
+		t2 = t1<<1 + g2
+		t3 = t2<<1 + g3
+		h0 = h3<<1 + g0
+		h1 = h3<<2 + t1
+		h2 = h3<<3 + t2
+		hash = h3<<4 + t3
+		if h0&mask == 0 {
+			return j + 4, h0
+		}
+		if h1&mask == 0 {
+			return j + 5, h1
+		}
+		if h2&mask == 0 {
+			return j + 6, h2
+		}
+		if hash&mask == 0 {
+			return j + 7, hash
+		}
+	}
+	for ; j < len(p); j++ {
+		hash = hash<<1 + gearTable[p[j]]
+		if hash&mask == 0 {
+			return j, hash
+		}
+	}
+	return -1, hash
+}
+
+// J: Frel reading the table through a local pointer.
+func labScanJrel(p []byte, hash uint64, mask uint64) (int, uint64) {
+	tab := &gearTable
+	j := 0
+	for ; j < len(p)-3; j += 4 {
+		g0, g1, g2, g3 := tab[p[j]], tab[p[j+1]], tab[p[j+2]], tab[p[j+3]]
+		t1 := g0<<1 + g1
+		t2 := t1<<1 + g2
+		t3 := t2<<1 + g3
+		h0 := hash<<1 + g0
+		h1 := hash<<2 + t1
+		h2 := hash<<3 + t2
+		h3 := hash<<4 + t3
+		if h0&mask == 0 {
+			return j, h0
+		}
+		if h1&mask == 0 {
+			return j + 1, h1
+		}
+		if h2&mask == 0 {
+			return j + 2, h2
+		}
+		if h3&mask == 0 {
+			return j + 3, h3
+		}
+		hash = h3
+	}
+	for ; j < len(p); j++ {
+		hash = hash<<1 + tab[p[j]]
+		if hash&mask == 0 {
+			return j, hash
+		}
+	}
+	return -1, hash
+}
+
+func labRel(f func([]byte, uint64, uint64) (int, uint64)) labScan {
+	return func(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+		j, h := f(d[i:end], hash, mask)
+		if j < 0 {
+			return -(end + 1), h
+		}
+		return i + j, h
+	}
+}
+
+// TestDF58LabZeros: same-content timing on a buffer rewritten before every
+// round versus one left untouched (host page merging check).
+func TestDF58LabZeros(t *testing.T) {
+	if os.Getenv("DF58_LAB") == "" {
+		t.Skip()
+	}
+	for _, v := range []byte{0, 1} {
+		stale := bytes.Repeat([]byte{v}, 8<<20)
+		fresh := make([]byte, 8<<20)
+		var a, b []float64
+		for r := range 21 {
+			_ = r
+			for i := range fresh {
+				fresh[i] = v
+			}
+			st := nowNS()
+			labEnumerate(func(d []byte, _ bool) int { return findCDCBoundary(d) }, fresh)
+			a = append(a, float64(nowNS()-st)/float64(len(fresh)))
+			st = nowNS()
+			labEnumerate(func(d []byte, _ bool) int { return findCDCBoundary(d) }, stale)
+			b = append(b, float64(nowNS()-st)/float64(len(stale)))
+		}
+		fmt.Printf("byte %d fresh med %.3f stale med %.3f\n", v, labMedian(a), labMedian(b))
+	}
+}
+
+func TestDF58LabPattern(t *testing.T) {
+	if os.Getenv("DF58_LAB") == "" {
+		t.Skip()
+	}
+	rnd := genRandomBytes(3, 8<<20)
+	pats := map[string][]byte{
+		"const":   bytes.Repeat([]byte{7}, 8<<20),
+		"period2": bytes.Repeat([]byte{7, 9}, 4<<20),
+		"period4": bytes.Repeat([]byte{7, 9, 11, 13}, 2<<20),
+		"period5": bytes.Repeat([]byte{7, 9, 11, 13, 15}, 2<<20)[:8<<20],
+		"rand2":   make([]byte, 8<<20),
+		"random":  rnd,
+	}
+	for i := range pats["rand2"] {
+		pats["rand2"][i] = 7 + 2*(rnd[i]&1)
+	}
+	for _, name := range []string{"const", "period2", "period4", "period5", "rand2", "random"} {
+		var a []float64
+		for range 15 {
+			st := nowNS()
+			labEnumerate(func(d []byte, _ bool) int { return findCDCBoundary(d) }, pats[name])
+			a = append(a, float64(nowNS()-st)/float64(8<<20))
+		}
+		fmt.Printf("%-8s med %.3f min %.3f\n", name, labMedian(a), slices.Min(a))
+	}
+}
+
+var labG2, labG4, labG8 = func() (a, b, c [256]uint64) {
+	for i, v := range gearTable {
+		a[i], b[i], c[i] = v<<1, v<<2, v<<3
+	}
+	return
+}()
+
+// M: every test value is (hash<<4) + u_k, u a prefix sum over shifted tables,
+// tested against mask<<(3-k): h_k<<(3-k) has the same masked bits.
+func labScanMrel(p []byte, hash, mask uint64) (int, uint64) {
+	m1, m2, m3 := mask<<1, mask<<2, mask<<3
+	j := 0
+	for ; j < len(p)-3; j += 4 {
+		x := hash << 4
+		u0 := labG8[p[j]]
+		u1 := u0 + labG4[p[j+1]]
+		u2 := u1 + labG2[p[j+2]]
+		u3 := u2 + gearTable[p[j+3]]
+		hash = x + u3
+		if (x+u0)&m3 == 0 {
+			return j, 0
+		}
+		if (x+u1)&m2 == 0 {
+			return j + 1, 0
+		}
+		if (x+u2)&m1 == 0 {
+			return j + 2, 0
+		}
+		if hash&mask == 0 {
+			return j + 3, 0
+		}
+	}
+	for ; j < len(p); j++ {
+		hash = hash<<1 + gearTable[p[j]]
+		if hash&mask == 0 {
+			return j, hash
+		}
+	}
+	return -1, hash
+}
+
+// MS: M specialised to the frozen masks (immediate test operands).
+func labScanMSrel(p []byte, hash, mask uint64) (int, uint64) {
+	if mask != cdcMaskS {
+		return labScanMLrel(p, hash)
+	}
+	j := 0
+	for ; j < len(p)-3; j += 4 {
+		x := hash << 4
+		u0 := labG8[p[j]]
+		u1 := u0 + labG4[p[j+1]]
+		u2 := u1 + labG2[p[j+2]]
+		hash = x + u2 + gearTable[p[j+3]]
+		if (x+u0)&(cdcMaskS<<3) == 0 {
+			return j, 0
+		}
+		if (x+u1)&(cdcMaskS<<2) == 0 {
+			return j + 1, 0
+		}
+		if (x+u2)&(cdcMaskS<<1) == 0 {
+			return j + 2, 0
+		}
+		if hash&cdcMaskS == 0 {
+			return j + 3, 0
+		}
+	}
+	for ; j < len(p); j++ {
+		hash = hash<<1 + gearTable[p[j]]
+		if hash&cdcMaskS == 0 {
+			return j, hash
+		}
+	}
+	return -1, hash
+}
+
+func labScanMLrel(p []byte, hash uint64) (int, uint64) {
+	j := 0
+	for ; j < len(p)-3; j += 4 {
+		x := hash << 4
+		u0 := labG8[p[j]]
+		u1 := u0 + labG4[p[j+1]]
+		u2 := u1 + labG2[p[j+2]]
+		hash = x + u2 + gearTable[p[j+3]]
+		if (x+u0)&(cdcMaskL<<3) == 0 {
+			return j, 0
+		}
+		if (x+u1)&(cdcMaskL<<2) == 0 {
+			return j + 1, 0
+		}
+		if (x+u2)&(cdcMaskL<<1) == 0 {
+			return j + 2, 0
+		}
+		if hash&cdcMaskL == 0 {
+			return j + 3, 0
+		}
+	}
+	for ; j < len(p); j++ {
+		hash = hash<<1 + gearTable[p[j]]
+		if hash&cdcMaskL == 0 {
+			return j, hash
+		}
+	}
+	return -1, hash
+}
+
+var labGX = func() (t [4][256]uint64) {
+	for i, v := range gearTable {
+		t[0][i], t[1][i], t[2][i], t[3][i] = v<<3, v<<2, v<<1, v
+	}
+	return
+}()
+
+// N: M over one [4][256] table (one base, constant displacements).
+func labScanNrel(p []byte, hash, mask uint64) (int, uint64) {
+	m1, m2, m3 := mask<<1, mask<<2, mask<<3
+	j := 0
+	for ; j < len(p)-3; j += 4 {
+		x := hash << 4
+		u0 := labGX[0][p[j]]
+		u1 := u0 + labGX[1][p[j+1]]
+		u2 := u1 + labGX[2][p[j+2]]
+		hash = x + u2 + labGX[3][p[j+3]]
+		if (x+u0)&m3 == 0 {
+			return j, 0
+		}
+		if (x+u1)&m2 == 0 {
+			return j + 1, 0
+		}
+		if (x+u2)&m1 == 0 {
+			return j + 2, 0
+		}
+		if hash&mask == 0 {
+			return j + 3, 0
+		}
+	}
+	for ; j < len(p); j++ {
+		hash = hash<<1 + gearTable[p[j]]
+		if hash&mask == 0 {
+			return j, hash
+		}
+	}
+	return -1, hash
+}
+
+// labMoveModel replays both chunker designs' buffer management exactly over a
+// stream's cut sequence: bytes moved by compaction or tail carry, read calls,
+// and input bytes consumed before the first chunk is emitted.
+func labMoveModel(cuts []int, total, frag int, candidate bool) (moved, reads, first int) {
+	const B, M = 2 * cdcMaxChunkSize, cdcMaxChunkSize
+	start, end, in, eof, k := 0, 0, 0, false, 0 // buffer offsets; in = stream bytes read
+	base := 0                                   // stream offset of buf[0]
+	read := func() {
+		n := min(B-end, total-in)
+		if frag > 0 {
+			n = min(n, frag)
+		}
+		reads++
+		if n == 0 {
+			eof = true
+			return
+		}
+		end += n
+		in += n
+	}
+	for k < len(cuts) {
+		cut := cuts[k] - base // buffer offset just after the next chunk
+		if candidate {
+			for cut > end && !eof {
+				if end == B {
+					moved += end - start
+					base += start
+					end -= start
+					cut -= start
+					start = 0
+				}
+				read()
+			}
+		} else {
+			if end-start < M && !eof {
+				if B-end < M-(end-start) {
+					moved += end - start
+					base += start
+					end -= start
+					cut -= start
+					start = 0
+				}
+				for !eof && end-start < M {
+					read()
+				}
+			}
+		}
+		if k == 0 {
+			first = in
+		}
+		start = cut
+		k++
+	}
+	return
+}
+
+func TestDF58LabMoves(t *testing.T) {
+	if os.Getenv("DF58_LAB") == "" {
+		t.Skip()
+	}
+	corp := labCorpora()
+	for _, name := range []string{"random", "source"} {
+		data := corp[name]
+		cuts := []int{}
+		for off := 0; off < len(data); {
+			off += labOracleCut(data[off:], true)
+			cuts = append(cuts, off)
+		}
+		for _, frag := range []int{0, 1 << 10, 16 << 10, 64 << 10} {
+			m0, r0, f0 := labMoveModel(cuts, len(data), frag, false)
+			m1, r1, f1 := labMoveModel(cuts, len(data), frag, true)
+			fmt.Printf("%-6s %d MiB read%-6d moved/B inc %.3f cand %.3f  reads inc %d cand %d  first-chunk input inc %d cand %d (cut %d)\n",
+				name, len(data)>>20, frag, float64(m0)/float64(len(data)), float64(m1)/float64(len(data)), r0, r1, f0, f1, cuts[0])
+		}
+	}
+}
+
+// orig: the incumbent (6ee7ae05) four-step scan, verbatim.
+func labScanOrig(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+	for ; i+4 <= end; i += 4 {
+		b := d[i : i+4 : i+4]
+		h0 := (hash << 1) + gearTable[b[0]]
+		h1 := (h0 << 1) + gearTable[b[1]]
+		h2 := (h1 << 1) + gearTable[b[2]]
+		h3 := (h2 << 1) + gearTable[b[3]]
+		if h0&mask == 0 {
+			return i, h0
+		}
+		if h1&mask == 0 {
+			return i + 1, h1
+		}
+		if h2&mask == 0 {
+			return i + 2, h2
+		}
+		if h3&mask == 0 {
+			return i + 3, h3
+		}
+		hash = h3
+	}
+	for ; i < end; i++ {
+		hash = (hash << 1) + gearTable[d[i]]
+		if hash&mask == 0 {
+			return i, hash
+		}
+	}
+	return -(end + 1), hash
+}

@@ -1,0 +1,35 @@
+# GENERATED workload (TestDF117Scale, code/scale.sh): keys x versions retained, 20 random overwrites per pass, 30 placement
+# passes per run, two runs per arm interleaved (base3 = baseline 36c8ab25, new3 = DF117). Medians per pass.
+keys	versions	roots	arm	scan_ms	classify_ms	classified	pass_cpu_ms	alloc_MB	graph_KB
+200	50	10000	base	24	5.1	0	418	93.1	0
+200	50	10000	new	9	3.6	14	253	80.0	2142
+2000	5	10000	base	26	5.4	0	714	100.2	0
+2000	5	10000	new	7	4.3	16	714	92.1	2214
+20000	1	20000	base	48	8.9	0	3714	345.0	0
+20000	1	20000	new	12	7.2	16	3778	325.2	4948
+1000	50	50000	base	158	38.3	0	544	105.4	0
+1000	50	50000	new	45	26.4	20	413	70.4	10180
+20000	5	100000	base	396	79.2	0	6524	730.6	0
+20000	5	100000	new	86	82.0	22	5162	526.6	20968
+
+# reopen (first pass rebuilds the graph):
+base3	DF117REOPEN	open_ms=88	first_pass_cpu_ms=104	mark=""	graph_bytes=0
+new3	DF117REOPEN	open_ms=81	first_pass_cpu_ms=102	mark="rebuild: no graph"	graph_bytes=2334464
+new3	DF117REOPEN	open_ms=87	first_pass_cpu_ms=110	mark="rebuild: no graph"	graph_bytes=2334464
+base3	DF117REOPEN	open_ms=73	first_pass_cpu_ms=89	mark=""	graph_bytes=0
+base3	DF117REOPEN	open_ms=91	first_pass_cpu_ms=107	mark=""	graph_bytes=0
+new3	DF117REOPEN	open_ms=104	first_pass_cpu_ms=126	mark="rebuild: no graph"	graph_bytes=2406656
+new3	DF117REOPEN	open_ms=118	first_pass_cpu_ms=147	mark="rebuild: no graph"	graph_bytes=2406656
+base3	DF117REOPEN	open_ms=105	first_pass_cpu_ms=125	mark=""	graph_bytes=0
+base3	DF117REOPEN	open_ms=385	first_pass_cpu_ms=669	mark=""	graph_bytes=0
+new3	DF117REOPEN	open_ms=515	first_pass_cpu_ms=881	mark="rebuild: no graph"	graph_bytes=4960192
+new3	DF117REOPEN	open_ms=437	first_pass_cpu_ms=780	mark="rebuild: no graph"	graph_bytes=4960192
+base3	DF117REOPEN	open_ms=354	first_pass_cpu_ms=653	mark=""	graph_bytes=0
+base3	DF117REOPEN	open_ms=459	first_pass_cpu_ms=548	mark=""	graph_bytes=0
+new3	DF117REOPEN	open_ms=504	first_pass_cpu_ms=571	mark="rebuild: no graph"	graph_bytes=10192768
+new3	DF117REOPEN	open_ms=534	first_pass_cpu_ms=640	mark="rebuild: no graph"	graph_bytes=10192768
+base3	DF117REOPEN	open_ms=406	first_pass_cpu_ms=504	mark=""	graph_bytes=0
+base3	DF117REOPEN	open_ms=1256	first_pass_cpu_ms=2113	mark=""	graph_bytes=0
+new3	DF117REOPEN	open_ms=1466	first_pass_cpu_ms=2365	mark="rebuild: no graph"	graph_bytes=20981056
+new3	DF117REOPEN	open_ms=1317	first_pass_cpu_ms=2163	mark="rebuild: no graph"	graph_bytes=20981056
+base3	DF117REOPEN	open_ms=1053	first_pass_cpu_ms=1798	mark=""	graph_bytes=0

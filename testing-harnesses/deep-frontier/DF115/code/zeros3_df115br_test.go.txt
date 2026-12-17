@@ -1,0 +1,140 @@
+//go:build df115lab
+
+package main
+
+// DF115 Brotli explicit-program lab: for every Brotli page of DF115_FILES reproduced by a one-shot quality, capture
+// the encoder's commands at its meta-block, then (a) price an explicit command program (uvarint commands, DEFLATE-9)
+// against the page's compressed size and (b) time the replay kernel that skips the match search (context
+// decision, greedy meta-block, bit writer) against the full re-encode, checking the bytes are identical.
+
+import (
+	"bytes"
+	"compress/flate"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+type df115brSnap struct {
+	q, hint        int
+	lin            []byte
+	n              int
+	last           bool
+	prev1, prev2   byte
+	cmds           []hcBrotliz3_command
+	buf            []byte
+	acc            uint64
+	nacc           uint
+}
+
+func TestDF115BrotliProgram(t *testing.T) {
+	files := os.Getenv("DF115_FILES")
+	if files == "" {
+		t.Skip("set DF115_FILES")
+	}
+	mustOK(t, hcBrotliEnsureDict())
+	var snaps []df115brSnap
+	hcBrotliz3_labTap = func(e *hcBrotliz3_encoder, lin []byte, n int, last bool) {
+		snaps = append(snaps, df115brSnap{q: e.quality, hint: int(e.hint), lin: bytes.Clone(lin), n: n, last: last, prev1: e.prev1, prev2: e.prev2,
+			cmds: slices.Clone(e.cmds), buf: bytes.Clone(e.w.buf), acc: e.w.acc, nacc: e.w.nacc})
+	}
+	defer func() { hcBrotliz3_labTap = nil }()
+	var totC, totP, totPlain, totProg int
+	var tFull, tProg time.Duration
+	type pg struct{ prog, comp, plain []byte }
+	prev := map[int]pg{}
+	var dProg, dComp, dPlain, nPair int
+	for _, path := range strings.Split(files, ",") {
+		data, err := os.ReadFile(path)
+		mustOK(t, err)
+		lim := repStructuredParquetLimits()
+		lim.Hard = true
+		hcBrotliz3_labTap = nil
+		raw, _, _, err := repPQEncode(bytes.NewReader(data), int64(len(data)), repPQOptions{Limits: lim, Target: 4 << 10}, func(string, repPQID, []byte) error { return nil })
+		if err != nil {
+			continue
+		}
+		rec, err := repPQParseRecipe(raw, lim)
+		mustOK(t, err)
+		cur := map[int]pg{}
+		for i := range rec.Segs {
+			s := &rec.Segs[i]
+			if s.Page == nil || s.Comp < repPQCompBrotli5 || s.Comp > repPQCompBrotli9 || s.Page.Type != repPQPageData && s.Page.Type != repPQPageDict {
+				continue
+			}
+			q := int(s.Comp) - repPQCompBrotli5 + 5
+			payload := data[s.Off+int64(len(s.Hdr)) : s.Off+s.Total]
+			plain, err := hcBrotliz3Decode(payload, int(s.Page.Uncomp))
+			mustOK(t, err)
+			snaps = snaps[:0]
+			hcBrotliz3_labTap = func(e *hcBrotliz3_encoder, lin []byte, n int, last bool) {
+				snaps = append(snaps, df115brSnap{q: e.quality, hint: int(e.hint), lin: bytes.Clone(lin), n: n, last: last, prev1: e.prev1, prev2: e.prev2,
+					cmds: slices.Clone(e.cmds), buf: bytes.Clone(e.w.buf), acc: e.w.acc, nacc: e.w.nacc})
+			}
+			t0 := time.Now()
+			out, err := hcBrotliz3Encode(plain, q, 22)
+			full := time.Since(t0)
+			hcBrotliz3_labTap = nil
+			mustOK(t, err)
+			if !bytes.Equal(out, payload) {
+				t.Fatalf("page %d not reproduced", i)
+			}
+			if len(snaps) != 1 {
+				fmt.Printf("DF115BRSKIP\t%s\tseg=%d\tmetablocks=%d\n", path, i, len(snaps))
+				continue
+			}
+			sn := snaps[0]
+			// explicit program: ins, copy (with code delta), distance prefix, distance extra
+			var prog []byte
+			for _, c := range sn.cmds {
+				prog = binary.AppendUvarint(prog, uint64(c.insertLen))
+				prog = binary.AppendUvarint(prog, uint64(c.copyLen))
+				prog = binary.AppendUvarint(prog, uint64(c.distPrefix))
+				prog = binary.AppendUvarint(prog, uint64(c.distExtra))
+			}
+			var zb bytes.Buffer
+			fw, _ := flate.NewWriter(&zb, 9)
+			fw.Write(prog)
+			fw.Close()
+			// replay kernel without the search
+			t1 := time.Now()
+			w := hcBrotliz3_bitWriter{buf: bytes.Clone(sn.buf), acc: sn.acc, nacc: sn.nacc}
+			nctx, ctxMap := hcBrotliz3_decideLiteralContexts(sn.lin, 2, sn.n, sn.q, sn.hint)
+			mb := hcBrotliz3_buildMetaBlockGreedy(sn.lin, 2, sn.prev1, sn.prev2, nctx, ctxMap, sn.cmds)
+			w.storeMetaBlock(sn.lin, 2, sn.n, sn.prev1, sn.prev2, sn.last, sn.cmds, mb)
+			pt := time.Since(t1)
+			if w.nacc != 0 || !bytes.Equal(w.buf, payload) {
+				fmt.Printf("DF115BRDIFF\t%s\tseg=%d\tnacc=%d\tlen=%d/%d\n", path, i, w.nacc, len(w.buf), len(payload))
+				continue
+			}
+			if p, ok := prev[i]; ok {
+				dp, _, e1 := xdEncode([]xdSrc{{data: p.prog}}, prog, 0)
+				dc, _, e2 := xdEncode([]xdSrc{{data: p.comp}}, payload, 0)
+				dl, _, e3 := xdEncode([]xdSrc{{data: p.plain}}, plain, 0)
+				if e1 == nil && e2 == nil && e3 == nil {
+					dProg, dComp, dPlain, nPair = dProg+len(dp), dComp+len(dc), dPlain+len(dl), nPair+1
+					fmt.Printf("DF115BRDELTA\t%s\tseg=%d\tcomp=%d\tprog_deflate=%d\td_prog=%d\td_comp=%d\td_plain=%d\n", path, i, len(payload), zb.Len(), len(dp), len(dc), len(dl))
+				}
+			}
+			cur[i] = pg{prog, bytes.Clone(payload), plain}
+			totC += len(payload)
+			totP += zb.Len()
+			totPlain += len(plain)
+			totProg += len(prog)
+			tFull += full
+			tProg += pt
+			fmt.Printf("DF115BRPAGE\t%s\tseg=%d\tq=%d\tplain=%d\tcomp=%d\tcmds=%d\tprog_raw=%d\tprog_deflate=%d\tratio=%.3f\tfull_us=%d\tprog_us=%d\n",
+				path, i, q, len(plain), len(payload), len(sn.cmds), len(prog), zb.Len(), float64(zb.Len())/float64(len(payload)), full.Microseconds(), pt.Microseconds())
+		}
+		prev = cur
+	}
+	fmt.Printf("DF115BRDELTASUM\tpairs=%d\td_prog=%d\td_comp=%d\td_plain=%d\n", nPair, dProg, dComp, dPlain)
+	if totC > 0 {
+		fmt.Printf("DF115BRSUM\tplain=%d\tcomp=%d\tprog_raw=%d\tprog_deflate=%d\tratio=%.3f\tfull_ms=%.1f\tprog_ms=%.1f\tspeedup=%.1f\n",
+			totPlain, totC, totProg, totP, float64(totP)/float64(totC), tFull.Seconds()*1e3, tProg.Seconds()*1e3, tFull.Seconds()/tProg.Seconds())
+	}
+}

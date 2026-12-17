@@ -1,0 +1,46 @@
+== root-qualify: running (log /tmp/zeros3-validate/root-qualify.log)
+== root-qualify: FAIL rc=1 (602s) -- last lines of /tmp/zeros3-validate/root-qualify.log:
+        2026/12/05 08:42:50 zeros3: failed to open store: store: journal replay failed: seq 2: invalid character 'Z' looking for beginning of value
+--- FAIL: TestP4_PreP4BinaryUnderstandsDeferredStore (11.25s)
+
+--- FAIL TestRepCodecCrashAndOptionalFailure (3.2s)
+=== RUN   TestRepCodecCrashAndOptionalFailure
+=== RUN   TestRepCodecCrashAndOptionalFailure/zstd/rep-analysis-started
+=== RUN   TestRepCodecCrashAndOptionalFailure/zstd/rep-components-flushed
+=== RUN   TestRepCodecCrashAndOptionalFailure/zstd/rep-object-published
+=== RUN   TestRepCodecCrashAndOptionalFailure/zstd/rep-root-written
+=== RUN   TestRepCodecCrashAndOptionalFailure/zstd/rep-root-after-rename
+=== RUN   TestRepCodecCrashAndOptionalFailure/zstd/rep-root-published
+=== RUN   TestRepCodecCrashAndOptionalFailure/zstd/optional_failure
+2026/12/05 08:42:40 zeros3: optional representation for manifest 01a2455e-a721-77c9-9a85-f9cd4f2a5ae2 skipped: open /tmp/zeros3-validate/t1/tmp/24891/253/TestRepCodecCrashAndOptionalFailurezstdoptional_failure3676815637/001/tmp/rep-codec-105634813.tmp: no such file or directory
+    zeros3_codec_test.go:361: open /tmp/zeros3-validate/t1/tmp/24891/253/TestRepCodecCrashAndOptionalFailurezstdoptional_failure3676815637/001/tmp/zs3-55475118.tmp: no such file or directory
+=== RUN   TestRepCodecCrashAndOptionalFailure/gzip/rep-analysis-started
+=== RUN   TestRepCodecCrashAndOptionalFailure/gzip/rep-components-flushed
+=== RUN   TestRepCodecCrashAndOptionalFailure/gzip/rep-object-published
+=== RUN   TestRepCodecCrashAndOptionalFailure/gzip/rep-root-written
+=== RUN   TestRepCodecCrashAndOptionalFailure/gzip/rep-root-after-rename
+=== RUN   TestRepCodecCrashAndOptionalFailure/gzip/rep-root-published
+=== RUN   TestRepCodecCrashAndOptionalFailure/gzip/optional_failure
+2026/12/05 08:42:42 zeros3: optional representation for manifest 01a2455e-abcb-7115-a539-6811c9c92da0 skipped: open /tmp/zeros3-validate/t1/tmp/24891/253/TestRepCodecCrashAndOptionalFailuregzipoptional_failure118812000/001/tmp/rep-codec-1927772868.tmp: no such file or directory
+    zeros3_codec_test.go:361: open /tmp/zeros3-validate/t1/tmp/24891/253/TestRepCodecCrashAndOptionalFailuregzipoptional_failure118812000/001/tmp/zs3-4056976281.tmp: no such file or directory
+--- FAIL: TestRepCodecCrashAndOptionalFailure (3.24s)
+
+--- FAIL TestRepOptionalFailureNeverFailsPut (2.4s)
+=== RUN   TestRepOptionalFailureNeverFailsPut
+=== RUN   TestRepOptionalFailureNeverFailsPut/root_directory_blocked:_fail_closed_until_cleared
+2026/12/05 08:42:43 zeros3: optional representation for manifest 01a2455e-b112-77a0-9b97-840b0af7584f skipped: mkdir /tmp/zeros3-validate/t1/tmp/24891/265/TestRepOptionalFailureNeverFailsPutroot_directory_blocked_fail998044670/001/representations: not a directory
+=== RUN   TestRepOptionalFailureNeverFailsPut/root_staging_fails
+2026/12/05 08:42:44 zeros3: optional representation for manifest 01a2455e-b4e3-7ce7-95d0-621298dc1059 skipped: open /tmp/zeros3-validate/t1/tmp/24891/265/TestRepOptionalFailureNeverFailsPutroot_staging_fails104913156/001/tmp/rep-1639217527.tmp: no such file or directory
+    zeros3_rep_test.go:1640: open /tmp/zeros3-validate/t1/tmp/24891/265/TestRepOptionalFailureNeverFailsPutroot_staging_fails104913156/001/tmp/zs3-34477678.tmp: no such file or directory
+=== RUN   TestRepOptionalFailureNeverFailsPut/proof_failure
+    zeros3_rep_test.go:1581: invalid character 'Z' looking for beginning of value
+=== RUN   TestRepOptionalFailureNeverFailsPut/mode_off_creates_nothing
+--- FAIL: TestRepOptionalFailureNeverFailsPut (2.44s)
+
+t1run normal (full, strict): 2230 selected of 2230, 2230 fresh, 0 reused: 1972 pass, 248 skip, 10 fail; 1 unexpected skips, 11 failing; build 0.1s wall 601.5s (test wall 5496s, cpu 2267s = 94% of 4 jobs, idle slots 0s, peak rss 3850 MiB, scratch 1190 MiB) bin=1889cc90d3ac id=d45ae04c run=20261205T083330Z-45c88383c9b6
+note: unexpected skip of TestDF40IntegratedProfile: not in the skip policy (printed: set DF40_PROFILE)
+note: costs not updated: the run has failures
+== summary
+  FAIL  602s  root-qualify
+== FAILED stages: root-qualify
+rc=1

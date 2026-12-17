@@ -1,0 +1,2000 @@
+=== RUN   TestAuthorityRevertRestoresCDC
+    zeros3_authority_test.go:364: records remain after full revert: {Records:1 Pins:0 Reps:0 Deltas:0 ByForm:map[pin:1] RecordBytes:83 MaxDepth:0 FormatVersion:12 AdmissionTiers:map[cold:{ReplayMiBs:4 RelativeAmp:16 Depth:4 MemoryMiB:1024 HardCodecs:true} hot:{ReplayMiBs:100 RelativeAmp:1.5 Depth:1 MemoryMiB:64 HardCodecs:false} warm:{ReplayMiBs:20 RelativeAmp:4 Depth:2 MemoryMiB:256 HardCodecs:false}] RangeProbe:<nil>}
+--- FAIL: TestAuthorityRevertRestoresCDC (0.34s)
+=== RUN   TestAuthorityBundleExportToOldBinary
+    zeros3_authority_test.go:1173: bundle 3787005 bytes for 4 objects
+--- PASS: TestAuthorityBundleExportToOldBinary (4.36s)
+=== RUN   TestAuthorityCopyAndRestoreOfBodyOnlyContent
+--- PASS: TestAuthorityCopyAndRestoreOfBodyOnlyContent (0.23s)
+=== RUN   TestAuthorityZN7ModelHistory
+    zeros3_authority_test.go:6385: no ZN7 container admitted (plans [])
+--- FAIL: TestAuthorityZN7ModelHistory (0.55s)
+=== RUN   TestNSOverlaySnapshotsAreImmutable
+--- PASS: TestNSOverlaySnapshotsAreImmutable (0.03s)
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal/put
+2026/12/13 06:25:45 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/13 06:25:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal/put-serial
+2026/12/13 06:25:45 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/13 06:25:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal/delete
+2026/12/13 06:25:45 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/13 06:25:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal/multipart
+2026/12/13 06:25:45 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/13 06:25:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal/prune
+2026/12/13 06:25:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/13 06:25:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal/grouped
+2026/12/13 06:25:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/13 06:25:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/13 06:25:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/13 06:25:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/13 06:25:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/13 06:25:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/13 06:25:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+--- PASS: TestCommitHistoryLookupFailsBeforeJournal (0.23s)
+    --- PASS: TestCommitHistoryLookupFailsBeforeJournal/put (0.03s)
+    --- PASS: TestCommitHistoryLookupFailsBeforeJournal/put-serial (0.02s)
+    --- PASS: TestCommitHistoryLookupFailsBeforeJournal/delete (0.02s)
+    --- PASS: TestCommitHistoryLookupFailsBeforeJournal/multipart (0.02s)
+    --- PASS: TestCommitHistoryLookupFailsBeforeJournal/prune (0.02s)
+    --- PASS: TestCommitHistoryLookupFailsBeforeJournal/grouped (0.11s)
+=== RUN   TestB6HistoryApplyConverges
+--- PASS: TestB6HistoryApplyConverges (0.76s)
+=== RUN   TestB9ExeRestoreEdges
+--- PASS: TestB9ExeRestoreEdges (0.00s)
+=== RUN   TestC12RetainedPlanPrunesAlternates
+--- PASS: TestC12RetainedPlanPrunesAlternates (0.00s)
+=== RUN   TestNamespaceCheckpointMatchesHistoryMultipartAndTail
+--- PASS: TestNamespaceCheckpointMatchesHistoryMultipartAndTail (0.02s)
+=== RUN   TestNamespaceCheckpointCompactHistoryAndLegacyFallback
+--- PASS: TestNamespaceCheckpointCompactHistoryAndLegacyFallback (0.02s)
+=== RUN   TestAuthorityColumnarHistory
+    zeros3_columnar_history_test.go:21: set ZEROS3_C5_COLUMNAR to the derived corpus directory
+--- SKIP: TestAuthorityColumnarHistory (0.00s)
+=== RUN   TestDF2NativeHistory
+    zeros3_df2_history_linux_test.go:307: set ZEROS3_DF0_INPUT to the DF0 fixture directory
+--- SKIP: TestDF2NativeHistory (0.00s)
+=== RUN   TestDF37RotateActiveSegmentPlacesHistory
+=== RUN   TestDF37RotateActiveSegmentPlacesHistory/rotate=false
+    zeros3_df37_linux_test.go:116: 5 passes, rotated 0 B, placed 0 packs, cold 0; first pass eligible 6456000 B; 7 reads 1 writes
+=== RUN   TestDF37RotateActiveSegmentPlacesHistory/rotate=true
+    zeros3_df37_linux_test.go:116: 7 passes, rotated 16120591 B, placed 3 packs, cold 3; first pass eligible 6456000 B; 1747 reads 32 writes
+--- PASS: TestDF37RotateActiveSegmentPlacesHistory (0.51s)
+    --- PASS: TestDF37RotateActiveSegmentPlacesHistory/rotate=false (0.14s)
+    --- PASS: TestDF37RotateActiveSegmentPlacesHistory/rotate=true (0.36s)
+=== RUN   TestDF38BundleRetainedWhole
+--- PASS: TestDF38BundleRetainedWhole (2.66s)
+=== RUN   TestDF38OwnerRestore
+--- PASS: TestDF38OwnerRestore (2.02s)
+=== RUN   TestDF41PruneNotes
+2026/12/13 06:25:52 zeros3: optimize slice: {"started":"2026-01-01T01:00:00Z","seconds":0.034709811,"families":1,"waited_seconds":3600,"nodes":4,"changes":3,"applied":3,"retired":0,"failed":0,"work_bytes":2883584,"deferred":0,"maintenance_pass":true,"reuse":{"feature_hits":0,"feature_misses":3,"shortlist_hits":0,"shortlist_misses":2,"estimate_hits":0,"estimate_misses":0,"option_hits":0,"option_misses":4,"layout_hits":0,"layout_misses":3,"settled_partitions":0,"read_hits":0,"read_misses":21,"written":13,"written_bytes":80888,"bytes":126976,"files":13}}
+2026/12/13 06:25:52 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":1,"started":"2026-12-13T06:25:52.203717095Z","finished":"2026-12-13T06:25:52.206596788Z","mark_seq":4,"reconciled_seq":4,"journal_roots":0,"live_set_ok":true,"mark_us":18,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"graph_mark":"rebuild: no graph","graph_bytes":1592,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"rotate_due":"2026-12-13T10:27:21.115296715Z","chunks_deleted":23,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":1,"tmp_files_deleted":0,"bytes_reclaimed":614786,"net_bytes_reclaimed":614786,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/13 06:25:52 zeros3: optimize slice: {"started":"2026-01-01T02:00:00Z","seconds":0.004158721,"families":0,"whole_store":true,"waited_seconds":3600,"nodes":1,"changes":1,"applied":0,"retired":0,"failed":0,"work_bytes":0,"deferred":0,"reuse":{"feature_hits":1,"feature_misses":0,"shortlist_hits":0,"shortlist_misses":0,"estimate_hits":0,"estimate_misses":0,"option_hits":0,"option_misses":0,"layout_hits":0,"layout_misses":0,"settled_partitions":0,"read_hits":1,"read_misses":1,"written":1,"written_bytes":671,"evicted":11,"bytes":32768,"files":2}}
+2026/12/13 06:25:52 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":2,"started":"2026-12-13T06:25:52.211593089Z","finished":"2026-12-13T06:25:52.212511509Z","mark_seq":5,"reconciled_seq":5,"journal_roots":0,"live_set_ok":true,"mark_us":15,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"mark_reused":1,"graph_mark":"delta","graph_root_changes":2,"graph_manifest_reads":2,"graph_bytes":1080,"graph_record_reads":1,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"rotate_due":"2026-12-13T10:27:11.722887278Z","chunks_deleted":2,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":2,"tmp_files_deleted":0,"bytes_reclaimed":2000,"net_bytes_reclaimed":2000,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+--- PASS: TestDF41PruneNotes (0.10s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (1.69s)
+=== RUN   TestDF48MemoDamageDetectedWithinRotation
+2026/12/13 06:25:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF48MemoDamageDetectedWithinRotation (0.62s)
+=== RUN   TestDF48MemoForgetsPrunedVersions
+--- PASS: TestDF48MemoForgetsPrunedVersions (0.18s)
+=== RUN   TestDF48MemoBudget
+--- PASS: TestDF48MemoBudget (0.37s)
+=== RUN   TestDF48GateOutOfJournalInputs
+--- PASS: TestDF48GateOutOfJournalInputs (0.02s)
+=== RUN   TestDF49GraphMatchesFullScan
+    zeros3_df49_test.go:57: pack usages: 374 incremental, verified against the full walk
+--- PASS: TestDF49GraphMatchesFullScan (0.60s)
+=== RUN   TestDF49GraphRebuildsOnBrokenPremise
+    zeros3_df49_test.go:57: pack usages: 0 incremental, verified against the full walk
+--- PASS: TestDF49GraphRebuildsOnBrokenPremise (0.02s)
+=== RUN   TestDF49GraphDamageWithinRotation
+2026/12/13 06:25:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF49GraphDamageWithinRotation (0.09s)
+=== RUN   TestDF49GraphLooseChunkCheckedEveryMark
+2026/12/13 06:25:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF49GraphLooseChunkCheckedEveryMark (0.03s)
+=== RUN   TestDF49GraphSnapshotDelete
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphSnapshotDelete (0.02s)
+=== RUN   TestDF49UsageFollowsFlips
+    zeros3_df49_test.go:634: locator levels 3 -> 4
+    zeros3_df49_test.go:57: pack usages: 5 incremental, verified against the full walk
+--- PASS: TestDF49UsageFollowsFlips (0.10s)
+=== RUN   TestDF49ExplicitAuditCatchesDrift
+2026/12/13 06:25:55 zeros3: live graph: audit: chunk missing against the full scan; dropped
+2026/12/13 06:25:55 zeros3: live graph: audit: extra chunks against the full scan; dropped
+2026/12/13 06:25:55 zeros3: live graph: audit: extra manifests against the full scan; dropped
+--- PASS: TestDF49ExplicitAuditCatchesDrift (0.02s)
+=== RUN   TestDF49GraphTransientRoots
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphTransientRoots (0.02s)
+=== RUN   TestDF49GraphConcurrentWrites
+    zeros3_df49_test.go:57: pack usages: 30 incremental, verified against the full walk
+--- PASS: TestDF49GraphConcurrentWrites (0.15s)
+=== RUN   TestDF50PrecisePurgeOnPrune
+=== RUN   TestDF50PrecisePurgeOnPrune/precise
+=== RUN   TestDF50PrecisePurgeOnPrune/wholesale
+--- PASS: TestDF50PrecisePurgeOnPrune (0.22s)
+    --- PASS: TestDF50PrecisePurgeOnPrune/precise (0.11s)
+    --- PASS: TestDF50PrecisePurgeOnPrune/wholesale (0.11s)
+=== RUN   TestDF50PurgePointsKeepUnrelated
+--- PASS: TestDF50PurgePointsKeepUnrelated (0.10s)
+=== RUN   TestDF50PurgeFences
+--- PASS: TestDF50PurgeFences (0.00s)
+=== RUN   TestDF50ProgramsAcrossPrune
+--- PASS: TestDF50ProgramsAcrossPrune (0.24s)
+=== RUN   TestDF50RestoreSharesDigest
+--- PASS: TestDF50RestoreSharesDigest (0.06s)
+=== RUN   TestDF50SourceDigest
+--- PASS: TestDF50SourceDigest (0.63s)
+=== RUN   TestDF50ConcurrentPurge
+--- PASS: TestDF50ConcurrentPurge (0.37s)
+=== RUN   TestDF50GuardFallsBack
+    zeros3_df50_test.go:528: this test binary is not trusted (modified checkout or stale table)
+--- SKIP: TestDF50GuardFallsBack (0.00s)
+=== RUN   TestDF50AuthorityAndPresence
+--- PASS: TestDF50AuthorityAndPresence (0.04s)
+=== RUN   TestDF5ScopedMultiBaseSnapshot
+DF5MULTIBASE {"case":0,"form":"delta","scope":{"candidates":2,"roots":2,"authority_records":3,"edges":2,"components":17,"metadata_faults":0,"preserved":0,"recovered_digests":0,"digest_requests":0,"requests":2,"locally_proven":0,"streamed":1,"peer_bytes":524288},"target_generation":1}
+DF5MULTIBASE {"case":1,"form":"pin","scope":{"candidates":1,"roots":2,"authority_records":3,"edges":2,"components":17,"metadata_faults":0,"preserved":0,"recovered_digests":0,"digest_requests":0,"requests":2,"locally_proven":0,"streamed":1,"peer_bytes":524288},"target_generation":2}
+--- PASS: TestDF5ScopedMultiBaseSnapshot (0.15s)
+=== RUN   TestDF82GraphAuthorityMatchesFullScan
+    zeros3_df82_test.go:447: delta marks 204, side moves 1, record reads 1344; live records 0
+    zeros3_df49_test.go:57: pack usages: 227 incremental, verified against the full walk
+--- PASS: TestDF82GraphAuthorityMatchesFullScan (1.27s)
+=== RUN   TestDF82GraphTransientRecords
+    zeros3_df49_test.go:57: pack usages: 2 incremental, verified against the full walk
+--- PASS: TestDF82GraphTransientRecords (0.09s)
+=== RUN   TestDF82GraphConcurrentAuthority
+    zeros3_df82_test.go:609: pass 0: rebuild: no graph
+    zeros3_df82_test.go:609: pass 1: delta
+    zeros3_df82_test.go:609: pass 2: delta
+    zeros3_df82_test.go:609: pass 3: delta
+    zeros3_df82_test.go:609: pass 4: audit
+    zeros3_df82_test.go:609: pass 5: delta
+    zeros3_df82_test.go:609: pass 6: delta
+    zeros3_df82_test.go:609: pass 7: delta
+    zeros3_df82_test.go:609: pass 8: delta
+    zeros3_df82_test.go:609: pass 9: audit
+    zeros3_df82_test.go:609: pass 10: delta
+    zeros3_df82_test.go:609: pass 11: delta
+    zeros3_df82_test.go:609: pass 12: delta
+    zeros3_df82_test.go:609: pass 13: delta
+    zeros3_df82_test.go:609: pass 14: audit
+    zeros3_df82_test.go:609: pass 15: delta
+    zeros3_df82_test.go:609: pass 16: delta
+    zeros3_df82_test.go:609: pass 17: delta
+    zeros3_df82_test.go:609: pass 18: delta
+    zeros3_df82_test.go:609: pass 19: audit
+    zeros3_df82_test.go:609: pass 20: delta
+    zeros3_df82_test.go:609: pass 21: delta
+    zeros3_df82_test.go:609: pass 22: delta
+    zeros3_df82_test.go:609: pass 23: delta
+    zeros3_df82_test.go:609: pass 24: audit
+    zeros3_df82_test.go:609: pass 25: delta
+    zeros3_df82_test.go:609: pass 26: delta
+    zeros3_df82_test.go:609: pass 27: delta
+    zeros3_df82_test.go:609: pass 28: delta
+    zeros3_df82_test.go:609: pass 29: audit
+    zeros3_df82_test.go:658: 23 delta marks, 6 explicit audits inconclusive (records changed during the scan)
+    zeros3_df49_test.go:57: pack usages: 30 incremental, verified against the full walk
+--- PASS: TestDF82GraphConcurrentAuthority (2.46s)
+=== RUN   TestDF82GraphRepresentationRoots
+    zeros3_df82_test.go:737: none: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: add: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: overwrite: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: retire-root: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: rebuild-root: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: snapshot: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: delete: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: prune: delta, 7 live roots, 1 orphan roots
+    zeros3_df82_test.go:737: snapshot-drop: delta, 6 live roots, 2 orphan roots
+    zeros3_df82_test.go:737: gc: delta, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: reopen: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: after-reopen: delta, 7 live roots, 0 orphan roots
+    zeros3_df49_test.go:57: pack usages: 117 incremental, verified against the full walk
+--- PASS: TestDF82GraphRepresentationRoots (0.32s)
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes/paged=false
+=== RUN   TestDF89SnapshotMemoFollowsStoredBytes/paged=true
+--- PASS: TestDF89SnapshotMemoFollowsStoredBytes (0.10s)
+    --- PASS: TestDF89SnapshotMemoFollowsStoredBytes/paged=false (0.05s)
+    --- PASS: TestDF89SnapshotMemoFollowsStoredBytes/paged=true (0.06s)
+=== RUN   TestDF89SnapshotMemoRereadsPages
+--- PASS: TestDF89SnapshotMemoRereadsPages (0.05s)
+=== RUN   TestDF89GraphMarkUsesMemo
+=== RUN   TestDF89GraphMarkUsesMemo/paged=false
+=== RUN   TestDF89GraphMarkUsesMemo/paged=true
+=== NAME  TestDF89GraphMarkUsesMemo
+    zeros3_df49_test.go:57: pack usages: 4 incremental, verified against the full walk
+--- PASS: TestDF89GraphMarkUsesMemo (0.11s)
+    --- PASS: TestDF89GraphMarkUsesMemo/paged=false (0.05s)
+    --- PASS: TestDF89GraphMarkUsesMemo/paged=true (0.05s)
+=== RUN   TestDF89HashFileHelpers
+--- PASS: TestDF89HashFileHelpers (0.00s)
+=== RUN   TestDF89RestorePipelineMatchesSequential
+=== RUN   TestDF89RestorePipelineMatchesSequential/paged=false
+=== RUN   TestDF89RestorePipelineMatchesSequential/paged=true
+--- PASS: TestDF89RestorePipelineMatchesSequential (1.52s)
+    --- PASS: TestDF89RestorePipelineMatchesSequential/paged=false (0.81s)
+    --- PASS: TestDF89RestorePipelineMatchesSequential/paged=true (0.71s)
+=== RUN   TestFB02_ChecksumCheckValues
+--- PASS: TestFB02_ChecksumCheckValues (0.00s)
+=== RUN   TestFB02_CRC64NVMEMatchesBitwiseReference
+--- PASS: TestFB02_CRC64NVMEMatchesBitwiseReference (0.00s)
+=== RUN   TestFB02_HeaderChecksumMatrix
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32--match
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32--match-sdk-algorithm
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32--match-with-mode-and-type
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32--mismatch
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32--short-value
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32--not-base64
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32--composite-on-put
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-match
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-match-sdk-algorithm
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-match-with-mode-and-type
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-mismatch
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-short-value
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-not-base64
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-composite-on-put
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c--match
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c--match-sdk-algorithm
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c--match-with-mode-and-type
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c--mismatch
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c--short-value
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c--not-base64
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c--composite-on-put
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-match
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-match-sdk-algorithm
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-match-with-mode-and-type
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-mismatch
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-short-value
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-not-base64
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-composite-on-put
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--match
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--match-sdk-algorithm
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--match-with-mode-and-type
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--mismatch
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--short-value
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--not-base64
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--composite-on-put
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-match
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-match-sdk-algorithm
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-match-with-mode-and-type
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-mismatch
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-short-value
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-not-base64
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-composite-on-put
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1--match
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1--match-sdk-algorithm
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1--match-with-mode-and-type
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1--mismatch
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1--short-value
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1--not-base64
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1--composite-on-put
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-match
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-match-sdk-algorithm
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-match-with-mode-and-type
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-mismatch
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-short-value
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-not-base64
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-composite-on-put
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256--match
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256--match-sdk-algorithm
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256--match-with-mode-and-type
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256--mismatch
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256--short-value
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256--not-base64
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256--composite-on-put
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-match
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-match-sdk-algorithm
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-match-with-mode-and-type
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-mismatch
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-short-value
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-not-base64
+=== RUN   TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-composite-on-put
+=== RUN   TestFB02_HeaderChecksumMatrix/chunked-crc32-true
+=== RUN   TestFB02_HeaderChecksumMatrix/chunked-crc32-false
+=== RUN   TestFB02_HeaderChecksumMatrix/chunked-crc32c-true
+=== RUN   TestFB02_HeaderChecksumMatrix/chunked-crc32c-false
+=== RUN   TestFB02_HeaderChecksumMatrix/chunked-crc64nvme-true
+=== RUN   TestFB02_HeaderChecksumMatrix/chunked-crc64nvme-false
+=== RUN   TestFB02_HeaderChecksumMatrix/chunked-sha1-true
+=== RUN   TestFB02_HeaderChecksumMatrix/chunked-sha1-false
+=== RUN   TestFB02_HeaderChecksumMatrix/chunked-sha256-true
+=== RUN   TestFB02_HeaderChecksumMatrix/chunked-sha256-false
+--- PASS: TestFB02_HeaderChecksumMatrix (0.77s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32--match (0.02s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32--match-sdk-algorithm (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32--match-with-mode-and-type (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32--mismatch (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32--short-value (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32--not-base64 (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32--composite-on-put (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-match (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-match-sdk-algorithm (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-match-with-mode-and-type (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-mismatch (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-short-value (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-not-base64 (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32-unsigned-payload-composite-on-put (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c--match (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c--match-sdk-algorithm (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c--match-with-mode-and-type (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c--mismatch (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c--short-value (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c--not-base64 (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c--composite-on-put (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-match (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-match-sdk-algorithm (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-match-with-mode-and-type (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-mismatch (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-short-value (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-not-base64 (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc32c-unsigned-payload-composite-on-put (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--match (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--match-sdk-algorithm (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--match-with-mode-and-type (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--mismatch (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--short-value (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--not-base64 (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme--composite-on-put (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-match (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-match-sdk-algorithm (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-match-with-mode-and-type (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-mismatch (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-short-value (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-not-base64 (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-crc64nvme-unsigned-payload-composite-on-put (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1--match (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1--match-sdk-algorithm (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1--match-with-mode-and-type (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1--mismatch (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1--short-value (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1--not-base64 (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1--composite-on-put (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-match (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-match-sdk-algorithm (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-match-with-mode-and-type (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-mismatch (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-short-value (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-not-base64 (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha1-unsigned-payload-composite-on-put (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256--match (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256--match-sdk-algorithm (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256--match-with-mode-and-type (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256--mismatch (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256--short-value (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256--not-base64 (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256--composite-on-put (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-match (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-match-sdk-algorithm (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-match-with-mode-and-type (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-mismatch (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-short-value (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-not-base64 (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/hdr-sha256-unsigned-payload-composite-on-put (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/chunked-crc32-true (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/chunked-crc32-false (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/chunked-crc32c-true (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/chunked-crc32c-false (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/chunked-crc64nvme-true (0.01s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/chunked-crc64nvme-false (0.02s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/chunked-sha1-true (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/chunked-sha1-false (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/chunked-sha256-true (0.00s)
+    --- PASS: TestFB02_HeaderChecksumMatrix/chunked-sha256-false (0.00s)
+=== RUN   TestFB02_ChecksumHeaderRules
+=== RUN   TestFB02_ChecksumHeaderRules/two-algorithms
+=== RUN   TestFB02_ChecksumHeaderRules/unknown-algorithm
+=== RUN   TestFB02_ChecksumHeaderRules/unknown-plus-known
+=== RUN   TestFB02_ChecksumHeaderRules/sdk-algorithm-mismatch
+=== RUN   TestFB02_ChecksumHeaderRules/sdk-algorithm-alone
+=== RUN   TestFB02_ChecksumHeaderRules/sdk-algorithm-unknown
+=== RUN   TestFB02_ChecksumHeaderRules/trailer-without-chunked-body
+=== RUN   TestFB02_ChecksumHeaderRules/trailer-unknown
+=== RUN   TestFB02_ChecksumHeaderRules/trailer-two-names
+=== RUN   TestFB02_ChecksumHeaderRules/header-and-trailer
+=== RUN   TestFB02_ChecksumHeaderRules/type-and-mode-only
+=== RUN   TestFB02_ChecksumHeaderRules/md5-and-crc-both-good
+=== RUN   TestFB02_ChecksumHeaderRules/md5-bad-crc-good
+--- PASS: TestFB02_ChecksumHeaderRules (0.01s)
+    --- PASS: TestFB02_ChecksumHeaderRules/two-algorithms (0.00s)
+    --- PASS: TestFB02_ChecksumHeaderRules/unknown-algorithm (0.00s)
+    --- PASS: TestFB02_ChecksumHeaderRules/unknown-plus-known (0.00s)
+    --- PASS: TestFB02_ChecksumHeaderRules/sdk-algorithm-mismatch (0.00s)
+    --- PASS: TestFB02_ChecksumHeaderRules/sdk-algorithm-alone (0.00s)
+    --- PASS: TestFB02_ChecksumHeaderRules/sdk-algorithm-unknown (0.00s)
+    --- PASS: TestFB02_ChecksumHeaderRules/trailer-without-chunked-body (0.00s)
+    --- PASS: TestFB02_ChecksumHeaderRules/trailer-unknown (0.00s)
+    --- PASS: TestFB02_ChecksumHeaderRules/trailer-two-names (0.00s)
+    --- PASS: TestFB02_ChecksumHeaderRules/header-and-trailer (0.00s)
+    --- PASS: TestFB02_ChecksumHeaderRules/type-and-mode-only (0.00s)
+    --- PASS: TestFB02_ChecksumHeaderRules/md5-and-crc-both-good (0.00s)
+    --- PASS: TestFB02_ChecksumHeaderRules/md5-bad-crc-good (0.00s)
+=== RUN   TestFB02_TrailerModes
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-ok
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-ok-one-chunk
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-ok-uneven-chunks
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-wrong-value
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-value-wrong-length
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-value-not-base64
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-missing-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-other-algorithm-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-duplicate-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-extra-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-line-without-colon
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-bare-lf-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-cut-before-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-cut-inside-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-no-blank-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-garbage-after-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-x-amz-trailer-omitted
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-x-amz-trailer-names-other
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-sdk-algorithm-matches
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-signature-line-in-unsigned-mode
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32-chunk-signature-in-unsigned-mode
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-ok
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-ok-one-chunk
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-ok-uneven-chunks
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-wrong-value
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-value-wrong-length
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-value-not-base64
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-missing-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-other-algorithm-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-duplicate-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-extra-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-line-without-colon
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-bare-lf-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-cut-before-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-cut-inside-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-no-blank-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-garbage-after-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-x-amz-trailer-omitted
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-x-amz-trailer-names-other
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-sdk-algorithm-matches
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-signature-line-in-unsigned-mode
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc32c-chunk-signature-in-unsigned-mode
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-ok
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-ok-one-chunk
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-ok-uneven-chunks
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-wrong-value
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-value-wrong-length
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-value-not-base64
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-missing-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-other-algorithm-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-duplicate-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-extra-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-line-without-colon
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-bare-lf-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-cut-before-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-cut-inside-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-no-blank-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-garbage-after-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-x-amz-trailer-omitted
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-x-amz-trailer-names-other
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-sdk-algorithm-matches
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-signature-line-in-unsigned-mode
+=== RUN   TestFB02_TrailerModes/tr-unsigned-crc64nvme-chunk-signature-in-unsigned-mode
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-ok
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-ok-one-chunk
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-ok-uneven-chunks
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-wrong-value
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-value-wrong-length
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-value-not-base64
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-missing-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-other-algorithm-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-duplicate-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-extra-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-line-without-colon
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-bare-lf-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-cut-before-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-cut-inside-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-no-blank-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-garbage-after-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-x-amz-trailer-omitted
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-x-amz-trailer-names-other
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-sdk-algorithm-matches
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-signature-line-in-unsigned-mode
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha1-chunk-signature-in-unsigned-mode
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-ok
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-ok-one-chunk
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-ok-uneven-chunks
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-wrong-value
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-value-wrong-length
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-value-not-base64
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-missing-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-other-algorithm-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-duplicate-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-extra-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-line-without-colon
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-bare-lf-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-cut-before-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-cut-inside-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-no-blank-line
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-garbage-after-trailer
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-x-amz-trailer-omitted
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-x-amz-trailer-names-other
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-sdk-algorithm-matches
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-signature-line-in-unsigned-mode
+=== RUN   TestFB02_TrailerModes/tr-unsigned-sha256-chunk-signature-in-unsigned-mode
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-ok
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-ok-one-chunk
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-ok-uneven-chunks
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-wrong-value
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-value-wrong-length
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-value-not-base64
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-missing-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-other-algorithm-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-duplicate-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-extra-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-line-without-colon
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-bare-lf-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-cut-before-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-cut-inside-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-no-blank-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-garbage-after-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-x-amz-trailer-omitted
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-x-amz-trailer-names-other
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-sdk-algorithm-matches
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-trailer-signature-wrong
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-trailer-signature-over-other-value
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-trailer-signature-missing
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-trailer-signature-first
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32-chunk-signature-dropped
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-ok
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-ok-one-chunk
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-ok-uneven-chunks
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-wrong-value
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-value-wrong-length
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-value-not-base64
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-missing-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-other-algorithm-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-duplicate-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-extra-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-line-without-colon
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-bare-lf-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-cut-before-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-cut-inside-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-no-blank-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-garbage-after-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-x-amz-trailer-omitted
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-x-amz-trailer-names-other
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-sdk-algorithm-matches
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-trailer-signature-wrong
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-trailer-signature-over-other-value
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-trailer-signature-missing
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-trailer-signature-first
+=== RUN   TestFB02_TrailerModes/tr-signed-crc32c-chunk-signature-dropped
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-ok
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-ok-one-chunk
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-ok-uneven-chunks
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-wrong-value
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-value-wrong-length
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-value-not-base64
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-missing-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-other-algorithm-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-duplicate-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-extra-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-line-without-colon
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-bare-lf-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-cut-before-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-cut-inside-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-no-blank-line
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-garbage-after-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-x-amz-trailer-omitted
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-x-amz-trailer-names-other
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-sdk-algorithm-matches
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-trailer-signature-wrong
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-trailer-signature-over-other-value
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-trailer-signature-missing
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-trailer-signature-first
+=== RUN   TestFB02_TrailerModes/tr-signed-crc64nvme-chunk-signature-dropped
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-ok
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-ok-one-chunk
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-ok-uneven-chunks
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-wrong-value
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-value-wrong-length
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-value-not-base64
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-missing-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-other-algorithm-line
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-duplicate-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-extra-line
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-line-without-colon
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-bare-lf-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-cut-before-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-cut-inside-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-no-blank-line
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-garbage-after-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-x-amz-trailer-omitted
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-x-amz-trailer-names-other
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-sdk-algorithm-matches
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-trailer-signature-wrong
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-trailer-signature-over-other-value
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-trailer-signature-missing
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-trailer-signature-first
+=== RUN   TestFB02_TrailerModes/tr-signed-sha1-chunk-signature-dropped
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-ok
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-ok-one-chunk
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-ok-uneven-chunks
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-wrong-value
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-value-wrong-length
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-value-not-base64
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-missing-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-other-algorithm-line
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-duplicate-checksum-line
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-extra-line
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-line-without-colon
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-bare-lf-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-cut-before-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-cut-inside-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-no-blank-line
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-garbage-after-trailer
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-x-amz-trailer-omitted
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-x-amz-trailer-names-other
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-sdk-algorithm-matches
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-trailer-signature-wrong
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-trailer-signature-over-other-value
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-trailer-signature-missing
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-trailer-signature-first
+=== RUN   TestFB02_TrailerModes/tr-signed-sha256-chunk-signature-dropped
+=== RUN   TestFB02_TrailerModes/empty-payload
+--- PASS: TestFB02_TrailerModes (0.64s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-ok (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-ok-one-chunk (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-ok-uneven-chunks (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-wrong-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-value-wrong-length (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-value-not-base64 (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-missing-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-other-algorithm-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-duplicate-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-extra-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-line-without-colon (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-bare-lf-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-cut-before-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-cut-inside-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-no-blank-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-garbage-after-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-x-amz-trailer-omitted (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-x-amz-trailer-names-other (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-sdk-algorithm-matches (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-signature-line-in-unsigned-mode (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32-chunk-signature-in-unsigned-mode (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-ok (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-ok-one-chunk (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-ok-uneven-chunks (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-wrong-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-value-wrong-length (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-value-not-base64 (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-missing-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-other-algorithm-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-duplicate-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-extra-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-line-without-colon (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-bare-lf-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-cut-before-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-cut-inside-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-no-blank-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-garbage-after-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-x-amz-trailer-omitted (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-x-amz-trailer-names-other (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-sdk-algorithm-matches (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-signature-line-in-unsigned-mode (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc32c-chunk-signature-in-unsigned-mode (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-ok (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-ok-one-chunk (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-ok-uneven-chunks (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-wrong-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-value-wrong-length (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-value-not-base64 (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-missing-checksum-line (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-other-algorithm-line (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-duplicate-checksum-line (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-extra-line (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-line-without-colon (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-bare-lf-trailer (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-cut-before-trailer (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-cut-inside-trailer (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-no-blank-line (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-garbage-after-trailer (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-x-amz-trailer-omitted (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-x-amz-trailer-names-other (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-sdk-algorithm-matches (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-signature-line-in-unsigned-mode (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-crc64nvme-chunk-signature-in-unsigned-mode (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-ok (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-ok-one-chunk (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-ok-uneven-chunks (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-wrong-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-value-wrong-length (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-value-not-base64 (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-missing-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-other-algorithm-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-duplicate-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-extra-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-line-without-colon (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-bare-lf-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-cut-before-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-cut-inside-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-no-blank-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-garbage-after-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-x-amz-trailer-omitted (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-x-amz-trailer-names-other (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-sdk-algorithm-matches (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-signature-line-in-unsigned-mode (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha1-chunk-signature-in-unsigned-mode (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-ok (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-ok-one-chunk (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-ok-uneven-chunks (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-wrong-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-value-wrong-length (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-value-not-base64 (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-missing-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-other-algorithm-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-duplicate-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-extra-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-line-without-colon (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-bare-lf-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-cut-before-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-cut-inside-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-no-blank-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-garbage-after-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-x-amz-trailer-omitted (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-x-amz-trailer-names-other (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-sdk-algorithm-matches (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-signature-line-in-unsigned-mode (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-unsigned-sha256-chunk-signature-in-unsigned-mode (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-ok (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-ok-one-chunk (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-ok-uneven-chunks (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-wrong-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-value-wrong-length (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-value-not-base64 (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-missing-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-other-algorithm-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-duplicate-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-extra-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-line-without-colon (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-bare-lf-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-cut-before-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-cut-inside-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-no-blank-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-garbage-after-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-x-amz-trailer-omitted (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-x-amz-trailer-names-other (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-sdk-algorithm-matches (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-trailer-signature-wrong (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-trailer-signature-over-other-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-trailer-signature-missing (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-trailer-signature-first (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32-chunk-signature-dropped (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-ok (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-ok-one-chunk (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-ok-uneven-chunks (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-wrong-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-value-wrong-length (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-value-not-base64 (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-missing-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-other-algorithm-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-duplicate-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-extra-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-line-without-colon (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-bare-lf-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-cut-before-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-cut-inside-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-no-blank-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-garbage-after-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-x-amz-trailer-omitted (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-x-amz-trailer-names-other (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-sdk-algorithm-matches (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-trailer-signature-wrong (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-trailer-signature-over-other-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-trailer-signature-missing (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-trailer-signature-first (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc32c-chunk-signature-dropped (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-ok (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-ok-one-chunk (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-ok-uneven-chunks (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-wrong-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-value-wrong-length (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-value-not-base64 (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-missing-checksum-line (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-other-algorithm-line (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-duplicate-checksum-line (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-extra-line (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-line-without-colon (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-bare-lf-trailer (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-cut-before-trailer (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-cut-inside-trailer (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-no-blank-line (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-garbage-after-trailer (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-x-amz-trailer-omitted (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-x-amz-trailer-names-other (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-sdk-algorithm-matches (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-trailer-signature-wrong (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-trailer-signature-over-other-value (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-trailer-signature-missing (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-trailer-signature-first (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-crc64nvme-chunk-signature-dropped (0.01s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-ok (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-ok-one-chunk (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-ok-uneven-chunks (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-wrong-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-value-wrong-length (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-value-not-base64 (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-missing-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-other-algorithm-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-duplicate-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-extra-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-line-without-colon (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-bare-lf-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-cut-before-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-cut-inside-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-no-blank-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-garbage-after-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-x-amz-trailer-omitted (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-x-amz-trailer-names-other (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-sdk-algorithm-matches (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-trailer-signature-wrong (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-trailer-signature-over-other-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-trailer-signature-missing (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-trailer-signature-first (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha1-chunk-signature-dropped (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-ok (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-ok-one-chunk (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-ok-uneven-chunks (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-wrong-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-value-wrong-length (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-value-not-base64 (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-missing-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-other-algorithm-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-duplicate-checksum-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-extra-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-line-without-colon (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-bare-lf-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-cut-before-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-cut-inside-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-no-blank-line (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-garbage-after-trailer (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-x-amz-trailer-omitted (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-x-amz-trailer-names-other (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-sdk-algorithm-matches (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-trailer-signature-wrong (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-trailer-signature-over-other-value (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-trailer-signature-missing (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-trailer-signature-first (0.00s)
+    --- PASS: TestFB02_TrailerModes/tr-signed-sha256-chunk-signature-dropped (0.00s)
+    --- PASS: TestFB02_TrailerModes/empty-payload (0.00s)
+=== RUN   TestFB02_TrailerAWSDocumentationVector
+--- PASS: TestFB02_TrailerAWSDocumentationVector (0.01s)
+=== RUN   TestFB02_MultipartChecksums
+=== RUN   TestFB02_MultipartChecksums/part-claim-mismatch
+=== RUN   TestFB02_MultipartChecksums/full-object-crc32
+=== RUN   TestFB02_MultipartChecksums/full-object-crc32c
+=== RUN   TestFB02_MultipartChecksums/full-object-crc64nvme
+=== RUN   TestFB02_MultipartChecksums/full-object-sha1
+=== RUN   TestFB02_MultipartChecksums/full-object-sha256
+=== RUN   TestFB02_MultipartChecksums/composite-claim-not-implemented
+=== RUN   TestFB02_MultipartChecksums/complete-body-md5-still-checks-xml
+--- PASS: TestFB02_MultipartChecksums (1.94s)
+    --- PASS: TestFB02_MultipartChecksums/part-claim-mismatch (0.01s)
+    --- PASS: TestFB02_MultipartChecksums/full-object-crc32 (0.35s)
+    --- PASS: TestFB02_MultipartChecksums/full-object-crc32c (0.21s)
+    --- PASS: TestFB02_MultipartChecksums/full-object-crc64nvme (0.53s)
+    --- PASS: TestFB02_MultipartChecksums/full-object-sha1 (0.21s)
+    --- PASS: TestFB02_MultipartChecksums/full-object-sha256 (0.20s)
+    --- PASS: TestFB02_MultipartChecksums/composite-claim-not-implemented (0.19s)
+    --- PASS: TestFB02_MultipartChecksums/complete-body-md5-still-checks-xml (0.18s)
+=== RUN   TestFB02_DeleteObjectsBodyChecksum
+--- PASS: TestFB02_DeleteObjectsBodyChecksum (0.01s)
+=== RUN   TestFB02_BulkRequiresSignedPayload
+--- PASS: TestFB02_BulkRequiresSignedPayload (0.01s)
+=== RUN   TestFB02_PeerResponsesAreBounded
+=== RUN   TestFB02_PeerResponsesAreBounded/declared-length-refused-before-reading
+=== RUN   TestFB02_PeerResponsesAreBounded/endless-stream-stops-at-limit
+=== RUN   TestFB02_PeerResponsesAreBounded/chunk-fetch-bound-is-one-chunk
+=== RUN   TestFB02_PeerResponsesAreBounded/limit-is-inclusive
+--- PASS: TestFB02_PeerResponsesAreBounded (0.03s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/declared-length-refused-before-reading (0.00s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/endless-stream-stops-at-limit (0.03s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/chunk-fetch-bound-is-one-chunk (0.00s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/limit-is-inclusive (0.00s)
+=== RUN   TestFB02_ReplicateEquivalenceCases
+=== RUN   TestFB02_ReplicateEquivalenceCases/absent/if-unchanged=true
+=== RUN   TestFB02_ReplicateEquivalenceCases/absent/if-unchanged=false
+=== RUN   TestFB02_ReplicateEquivalenceCases/equivalent/if-unchanged=true
+=== RUN   TestFB02_ReplicateEquivalenceCases/equivalent/if-unchanged=false
+=== RUN   TestFB02_ReplicateEquivalenceCases/metadata-only/if-unchanged=true
+=== RUN   TestFB02_ReplicateEquivalenceCases/metadata-only/if-unchanged=false
+=== RUN   TestFB02_ReplicateEquivalenceCases/content-type-only/if-unchanged=true
+=== RUN   TestFB02_ReplicateEquivalenceCases/content-type-only/if-unchanged=false
+=== RUN   TestFB02_ReplicateEquivalenceCases/content-only/if-unchanged=true
+=== RUN   TestFB02_ReplicateEquivalenceCases/content-only/if-unchanged=false
+=== RUN   TestFB02_ReplicateEquivalenceCases/etag-equal-content-different/if-unchanged=true
+=== RUN   TestFB02_ReplicateEquivalenceCases/etag-equal-content-different/if-unchanged=false
+--- PASS: TestFB02_ReplicateEquivalenceCases (1.09s)
+    --- PASS: TestFB02_ReplicateEquivalenceCases/absent/if-unchanged=true (0.07s)
+    --- PASS: TestFB02_ReplicateEquivalenceCases/absent/if-unchanged=false (0.06s)
+    --- PASS: TestFB02_ReplicateEquivalenceCases/equivalent/if-unchanged=true (0.08s)
+    --- PASS: TestFB02_ReplicateEquivalenceCases/equivalent/if-unchanged=false (0.09s)
+    --- PASS: TestFB02_ReplicateEquivalenceCases/metadata-only/if-unchanged=true (0.09s)
+    --- PASS: TestFB02_ReplicateEquivalenceCases/metadata-only/if-unchanged=false (0.09s)
+    --- PASS: TestFB02_ReplicateEquivalenceCases/content-type-only/if-unchanged=true (0.09s)
+    --- PASS: TestFB02_ReplicateEquivalenceCases/content-type-only/if-unchanged=false (0.09s)
+    --- PASS: TestFB02_ReplicateEquivalenceCases/content-only/if-unchanged=true (0.11s)
+    --- PASS: TestFB02_ReplicateEquivalenceCases/content-only/if-unchanged=false (0.10s)
+    --- PASS: TestFB02_ReplicateEquivalenceCases/etag-equal-content-different/if-unchanged=true (0.10s)
+    --- PASS: TestFB02_ReplicateEquivalenceCases/etag-equal-content-different/if-unchanged=false (0.10s)
+=== RUN   TestFB02_MultipartOriginEquivalence
+--- PASS: TestFB02_MultipartOriginEquivalence (0.44s)
+=== RUN   TestFB02_CreateOnlyRefusesETagEqualContentDifferent
+--- PASS: TestFB02_CreateOnlyRefusesETagEqualContentDifferent (0.06s)
+=== RUN   TestFB02_NamespaceRerunWritesNothing
+    zeros3_fb02_equivalence_test.go:362: idempotent rerun of 25 objects: source map[GET /_zeros3/v1/info:1 GET /_zeros3/v1/object:25 GET /src:1] destination map[GET /_zeros3/v1/info:1 GET /_zeros3/v1/object:25]
+    zeros3_fb02_equivalence_test.go:369: ordinary rerun of 25 objects: source map[GET /_zeros3/v1/info:1 GET /_zeros3/v1/object:25 GET /src:1] destination map[GET /_zeros3/v1/info:1 GET /_zeros3/v1/object:25 POST /_zeros3/v1/commit:25 POST /_zeros3/v2/negotiate:25]
+--- PASS: TestFB02_NamespaceRerunWritesNothing (0.67s)
+=== RUN   TestFB02_CommitIfUnchanged
+--- PASS: TestFB02_CommitIfUnchanged (0.08s)
+=== RUN   TestFB02_ConcurrentIfUnchangedCommits
+--- PASS: TestFB02_ConcurrentIfUnchangedCommits (0.04s)
+=== RUN   TestFB02_IfUnchangedCrashCuts
+=== RUN   TestFB02_IfUnchangedCrashCuts/after-manifest-published
+2026/12/13 06:26:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestFB02_IfUnchangedCrashCuts/after-ack
+2026/12/13 06:26:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestFB02_IfUnchangedCrashCuts (0.11s)
+    --- PASS: TestFB02_IfUnchangedCrashCuts/after-manifest-published (0.06s)
+    --- PASS: TestFB02_IfUnchangedCrashCuts/after-ack (0.06s)
+=== RUN   TestFB02_SnapshotDescribeAndRestoreEquivalence
+--- PASS: TestFB02_SnapshotDescribeAndRestoreEquivalence (0.51s)
+=== RUN   TestFB02_AuthorityImportRetryWritesNoManifest
+--- PASS: TestFB02_AuthorityImportRetryWritesNoManifest (0.24s)
+=== RUN   TestFB02_FaultIfUnchangedCommit
+    zeros3_fb02_fault_test.go:142: writing idempotent commit reaches [cas-after-stage cas-before-stage-sync cas-after-stage-sync cas-before-rename cas-before-dir-sync cas-after-dir-sync cas-after-flush publication-prepared seg-before-write seg-after-write seg-before-sync seg-after-sync seg-published after-manifest-published after-journal-write-before-sync after-journal-sync after-apply-before-response after-ack]
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=cas-after-stage
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=cas-before-stage-sync
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=cas-after-stage-sync
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=cas-before-rename
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=cas-before-dir-sync
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=cas-after-dir-sync
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=cas-after-flush
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=publication-prepared
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=seg-before-write
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=seg-after-write
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=seg-before-sync
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=seg-after-sync
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=seg-published
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=after-manifest-published
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=after-journal-write-before-sync
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=after-journal-sync
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=after-apply-before-response
+=== RUN   TestFB02_FaultIfUnchangedCommit/crash=after-ack
+=== NAME  TestFB02_FaultIfUnchangedCommit
+    zeros3_fb02_fault_test.go:161: crash cuts: 14 left the old state, 4 the new
+=== RUN   TestFB02_FaultIfUnchangedCommit/ENOSPC_short_journal_write
+=== RUN   TestFB02_FaultIfUnchangedCommit/EIO_journal_fsync
+--- PASS: TestFB02_FaultIfUnchangedCommit (1.51s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=cas-after-stage (0.07s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=cas-before-stage-sync (0.07s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=cas-after-stage-sync (0.07s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=cas-before-rename (0.07s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=cas-before-dir-sync (0.07s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=cas-after-dir-sync (0.07s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=cas-after-flush (0.07s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=publication-prepared (0.08s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=seg-before-write (0.08s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=seg-after-write (0.07s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=seg-before-sync (0.08s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=seg-after-sync (0.08s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=seg-published (0.08s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=after-manifest-published (0.07s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=after-journal-write-before-sync (0.06s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=after-journal-sync (0.06s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=after-apply-before-response (0.06s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/crash=after-ack (0.06s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/ENOSPC_short_journal_write (0.06s)
+    --- PASS: TestFB02_FaultIfUnchangedCommit/EIO_journal_fsync (0.07s)
+=== RUN   TestFB02_FaultPartRecordAtCap
+    zeros3_fb02_fault_test.go:237: at-cap part record (90198 chunks) reaches [after-journal-write-before-sync after-journal-sync after-apply-before-response]
+=== RUN   TestFB02_FaultPartRecordAtCap/crash=after-apply-before-response
+=== RUN   TestFB02_FaultPartRecordAtCap/crash=after-journal-sync
+=== RUN   TestFB02_FaultPartRecordAtCap/crash=after-journal-write-before-sync
+=== RUN   TestFB02_FaultPartRecordAtCap/ENOSPC_short_journal_write
+=== RUN   TestFB02_FaultPartRecordAtCap/EIO_journal_fsync
+--- PASS: TestFB02_FaultPartRecordAtCap (0.73s)
+    --- PASS: TestFB02_FaultPartRecordAtCap/crash=after-apply-before-response (0.11s)
+    --- PASS: TestFB02_FaultPartRecordAtCap/crash=after-journal-sync (0.09s)
+    --- PASS: TestFB02_FaultPartRecordAtCap/crash=after-journal-write-before-sync (0.11s)
+    --- PASS: TestFB02_FaultPartRecordAtCap/ENOSPC_short_journal_write (0.06s)
+    --- PASS: TestFB02_FaultPartRecordAtCap/EIO_journal_fsync (0.06s)
+=== RUN   TestFB02_PartRecordBoundary
+    zeros3_fb02_multipart_test.go:161: cap 8388608 bytes = 90198 chunks
+--- PASS: TestFB02_PartRecordBoundary (0.32s)
+=== RUN   TestFB02_LargePartsHTTP
+    zeros3_fb02_multipart_test.go:319: largest journal payload 8370186 of 8388608
+--- PASS: TestFB02_LargePartsHTTP (16.38s)
+=== RUN   TestFB02SnapshotProfile
+    zeros3_fb02_snapshot_bench_test.go:164: set FB02_PROFILE='mode=fresh|session n=N case=ok|deleted|corrupt|describe|heap'
+--- SKIP: TestFB02SnapshotProfile (0.00s)
+=== RUN   TestFB02_SnapshotSessionDescribeEqualsFresh
+--- PASS: TestFB02_SnapshotSessionDescribeEqualsFresh (0.25s)
+=== RUN   TestFB02_SnapshotSessionRestoreDecodesOnce
+--- PASS: TestFB02_SnapshotSessionRestoreDecodesOnce (0.27s)
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore/sessions=true
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore/sessions=false
+--- PASS: TestFB02_SnapshotSessionDeletedMidRestore (0.16s)
+    --- PASS: TestFB02_SnapshotSessionDeletedMidRestore/sessions=true (0.08s)
+    --- PASS: TestFB02_SnapshotSessionDeletedMidRestore/sessions=false (0.08s)
+=== RUN   TestFB02_SnapshotSessionCorruptDescriptor
+--- PASS: TestFB02_SnapshotSessionCorruptDescriptor (0.04s)
+=== RUN   TestFB02_SnapshotSessionMissingManifest
+2026/12/13 06:26:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestFB02_SnapshotSessionMissingManifest (0.02s)
+=== RUN   TestFB02_SnapshotSessionBounds
+--- PASS: TestFB02_SnapshotSessionBounds (0.04s)
+=== RUN   TestFB02_SnapshotSessionCost
+    zeros3_fb02_snapshot_session_test.go:343: 200 entries: descriptor file 48596 B, index cost 24200 B (0.50x)
+--- PASS: TestFB02_SnapshotSessionCost (1.30s)
+=== RUN   TestFB02_SnapshotSessionOldServer
+--- PASS: TestFB02_SnapshotSessionOldServer (0.04s)
+=== RUN   TestFB09LegacyCopyRefusesHistory
+--- PASS: TestFB09LegacyCopyRefusesHistory (0.01s)
+=== RUN   TestFB09MixedManifestsAndBundle
+    zeros3_fb09_test.go:222: mixed JSON and binary manifests survived current reads, a range, exact mark, and verified bundle import
+--- PASS: TestFB09MixedManifestsAndBundle (0.18s)
+=== RUN   TestFB11DeltaChangesOnly
+    zeros3_fb11_delta_test.go:121: 512-key v1 delta=224181 bytes, v2=1524, zero-change=527; changed=3 transferred manifests=2 reused payload refs=510
+--- PASS: TestFB11DeltaChangesOnly (0.40s)
+=== RUN   TestFB11SnapshotDeltaGolden
+--- PASS: TestFB11SnapshotDeltaGolden (0.00s)
+=== RUN   TestFB11DeltaMetadataScalesWithChanges
+    zeros3_fb11_delta_test.go:200: keys=1000 changed=3 full_descriptor=219234 delta_metadata=1132
+    zeros3_fb11_delta_test.go:200: keys=100000 changed=3 full_descriptor=21900235 delta_metadata=1137
+--- PASS: TestFB11DeltaMetadataScalesWithChanges (0.37s)
+=== RUN   TestFB11BundlePreservesBinaryProvenanceMarker
+--- PASS: TestFB11BundlePreservesBinaryProvenanceMarker (0.01s)
+=== RUN   TestFB11SnapshotPageIndexGolden
+--- PASS: TestFB11SnapshotPageIndexGolden (0.00s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.21s)
+=== RUN   TestFB11SnapshotPagesPhysicalScale
+    zeros3_fb11_test.go:186: set ZEROS3_TEST_SNAPSHOT_PAGES_SCALE=1 for generated one-million-entry metadata
+--- SKIP: TestFB11SnapshotPagesPhysicalScale (0.00s)
+=== RUN   TestFB11SnapshotPageSweepRandomized
+    zeros3_fb11_test.go:340: 12 randomized snapshots, 432 mutations, 1135 exact retained roots; swept 13 orphan pages, kept 27
+--- PASS: TestFB11SnapshotPageSweepRandomized (0.11s)
+=== RUN   TestGF8CompiledSnapshotRepair
+=== RUN   TestGF8CompiledSnapshotRepair/bit-patch
+=== RUN   TestGF8CompiledSnapshotRepair/translate
+--- PASS: TestGF8CompiledSnapshotRepair (0.29s)
+    --- PASS: TestGF8CompiledSnapshotRepair/bit-patch (0.22s)
+    --- PASS: TestGF8CompiledSnapshotRepair/translate (0.08s)
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/8192
+2026/12/13 06:26:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/122880
+2026/12/13 06:26:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/716800
+2026/12/13 06:26:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/2097152
+2026/12/13 06:26:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/8192
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/122880
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/716800
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/2097152
+--- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance (1.01s)
+    --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose (0.52s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/8192 (0.02s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/122880 (0.04s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/716800 (0.14s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/2097152 (0.31s)
+    --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production (0.49s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/8192 (0.02s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/122880 (0.04s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/716800 (0.12s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/2097152 (0.30s)
+=== RUN   TestP1C_MultipartCopyAndBundleRoundTripThroughSegments
+--- PASS: TestP1C_MultipartCopyAndBundleRoundTripThroughSegments (0.02s)
+=== RUN   TestP1C_BundleExportRefusesCorruptChunk
+--- PASS: TestP1C_BundleExportRefusesCorruptChunk (0.04s)
+=== RUN   TestP3_HistoryFixture
+    zeros3_p3_bench_test.go:150: fixture tool
+--- SKIP: TestP3_HistoryFixture (0.00s)
+=== RUN   TestRepBundleBackfillFullDeltaAndReuse
+=== RUN   TestRepBundleBackfillFullDeltaAndReuse/off
+=== RUN   TestRepBundleBackfillFullDeltaAndReuse/shadow
+=== RUN   TestRepBundleBackfillFullDeltaAndReuse/prefer
+--- PASS: TestRepBundleBackfillFullDeltaAndReuse (0.07s)
+    --- PASS: TestRepBundleBackfillFullDeltaAndReuse/off (0.01s)
+    --- PASS: TestRepBundleBackfillFullDeltaAndReuse/shadow (0.02s)
+    --- PASS: TestRepBundleBackfillFullDeltaAndReuse/prefer (0.02s)
+=== RUN   TestRepBundleBackfillFailureAndCLI
+=== RUN   TestRepBundleBackfillFailureAndCLI/optional_failure
+2026/12/13 06:26:34 zeros3: optional representation for manifest 01a26e14-eae7-7173-a80d-a53a90c8251a skipped: segments: upgrading store format: open /tmp/TestRepBundleBackfillFailureAndCLIoptional_failure909205306/001/tmp/zs3-2356619193.tmp: no such file or directory
+2026/12/13 06:26:34 g1: manifest 01a26e14-eae7-7173-a80d-a53a90c8251a stays CDC: open /tmp/TestRepBundleBackfillFailureAndCLIoptional_failure909205306/001/tmp/cas-2865023742.tmp: no such file or directory
+=== RUN   TestRepBundleBackfillFailureAndCLI/CLI_mode
+--- PASS: TestRepBundleBackfillFailureAndCLI (0.92s)
+    --- PASS: TestRepBundleBackfillFailureAndCLI/optional_failure (0.01s)
+    --- PASS: TestRepBundleBackfillFailureAndCLI/CLI_mode (0.89s)
+=== RUN   TestRepSnapshotRetainsRepresentation
+--- PASS: TestRepSnapshotRetainsRepresentation (0.09s)
+=== RUN   TestRepBundlesCarryOnlyAuthoritativeState
+2026/12/13 06:26:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestRepBundlesCarryOnlyAuthoritativeState (0.84s)
+=== RUN   TestAuthoritySimilaritySnapshotPinsAndReactivation
+--- PASS: TestAuthoritySimilaritySnapshotPinsAndReactivation (0.04s)
+=== RUN   TestAuthoritySimilarityPrunePreservesCurrentAcrossInterruption
+--- PASS: TestAuthoritySimilarityPrunePreservesCurrentAcrossInterruption (0.05s)
+=== RUN   TestVersions_FirstPutCreatesNoHistory
+--- PASS: TestVersions_FirstPutCreatesNoHistory (0.01s)
+=== RUN   TestVersions_PutOverwriteCreatesHistory
+--- PASS: TestVersions_PutOverwriteCreatesHistory (0.01s)
+=== RUN   TestVersions_CopyObjectOverwriteCreatesHistory
+--- PASS: TestVersions_CopyObjectOverwriteCreatesHistory (0.01s)
+=== RUN   TestVersions_MultipartOverwriteCreatesHistory
+--- PASS: TestVersions_MultipartOverwriteCreatesHistory (0.26s)
+=== RUN   TestVersions_DeleteArchivesHistoryGetNotFound
+--- PASS: TestVersions_DeleteArchivesHistoryGetNotFound (0.01s)
+=== RUN   TestVersions_FullLifecycleAcrossRestart
+--- PASS: TestVersions_FullLifecycleAcrossRestart (0.01s)
+=== RUN   TestRestore_ZeroCopy_OverExistingCurrent
+--- PASS: TestRestore_ZeroCopy_OverExistingCurrent (0.09s)
+=== RUN   TestRestore_AfterCurrentObjectDeletion
+--- PASS: TestRestore_AfterCurrentObjectDeletion (0.01s)
+=== RUN   TestRestore_InvalidVersionID
+--- PASS: TestRestore_InvalidVersionID (0.01s)
+=== RUN   TestRestore_WrongBucketOrKey
+--- PASS: TestRestore_WrongBucketOrKey (0.01s)
+=== RUN   TestRestore_CorruptedHistoricalManifest_NoPartialMutation
+--- PASS: TestRestore_CorruptedHistoricalManifest_NoPartialMutation (0.01s)
+=== RUN   TestRestore_MissingHistoricalChunk_NoPartialMutation
+--- PASS: TestRestore_MissingHistoricalChunk_NoPartialMutation (0.01s)
+=== RUN   TestStorageEfficiencyProof_VersionHistoryIsCheap
+    zeros3_test.go:9629: storage-efficiency proof: total logical version bytes=6291456, unique reachable CAS bytes=2130223, ratio=0.3386
+--- PASS: TestStorageEfficiencyProof_VersionHistoryIsCheap (0.23s)
+=== RUN   TestCrash_JournalReplay_HistoryRecordTypesDeterministic
+--- PASS: TestCrash_JournalReplay_HistoryRecordTypesDeterministic (0.01s)
+=== RUN   TestPrune_SelectTable
+=== RUN   TestPrune_SelectTable/empty
+=== RUN   TestPrune_SelectTable/one,_keep_0
+=== RUN   TestPrune_SelectTable/one,_keep_1
+=== RUN   TestPrune_SelectTable/several,_keep_0
+=== RUN   TestPrune_SelectTable/several,_keep_1
+=== RUN   TestPrune_SelectTable/keep_==_len
+=== RUN   TestPrune_SelectTable/keep_>_len
+=== RUN   TestPrune_SelectTable/age_none_eligible
+=== RUN   TestPrune_SelectTable/age_all_eligible
+=== RUN   TestPrune_SelectTable/age_exact_boundary_is_protected
+=== RUN   TestPrune_SelectTable/age_one_ns_past_boundary
+=== RUN   TestPrune_SelectTable/combined:_keep_protects_newer
+=== RUN   TestPrune_SelectTable/combined:_age_protects_newer
+=== RUN   TestPrune_SelectTable/combined:_both_protect
+--- PASS: TestPrune_SelectTable (0.00s)
+    --- PASS: TestPrune_SelectTable/empty (0.00s)
+    --- PASS: TestPrune_SelectTable/one,_keep_0 (0.00s)
+    --- PASS: TestPrune_SelectTable/one,_keep_1 (0.00s)
+    --- PASS: TestPrune_SelectTable/several,_keep_0 (0.00s)
+    --- PASS: TestPrune_SelectTable/several,_keep_1 (0.00s)
+    --- PASS: TestPrune_SelectTable/keep_==_len (0.00s)
+    --- PASS: TestPrune_SelectTable/keep_>_len (0.00s)
+    --- PASS: TestPrune_SelectTable/age_none_eligible (0.00s)
+    --- PASS: TestPrune_SelectTable/age_all_eligible (0.00s)
+    --- PASS: TestPrune_SelectTable/age_exact_boundary_is_protected (0.00s)
+    --- PASS: TestPrune_SelectTable/age_one_ns_past_boundary (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_keep_protects_newer (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_age_protects_newer (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_both_protect (0.00s)
+=== RUN   TestPrune_PlanScopeAndValidation
+--- PASS: TestPrune_PlanScopeAndValidation (0.01s)
+=== RUN   TestPrune_DeletedBucketHistoryIsPruneable
+--- PASS: TestPrune_DeletedBucketHistoryIsPruneable (0.01s)
+=== RUN   TestPrune_DryRunMakesNoChange
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_DryRunMakesNoChange (0.01s)
+=== RUN   TestPrune_ApplyBatchedFramesMatchReplay
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_ApplyBatchedFramesMatchReplay (0.06s)
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/trailing_value
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/not_json
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_bucket
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_key
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/unknown_field
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_entries
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_ids
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/bad_id
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/upper-case_id
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/absent_version_and_bucket_are_no-ops
+--- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent (0.11s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/trailing_value (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/not_json (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_bucket (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_key (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/unknown_field (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_entries (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_ids (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/bad_id (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/upper-case_id (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/absent_version_and_bucket_are_no-ops (0.01s)
+=== RUN   TestPrune_ExclusiveStoreOwnership
+--- PASS: TestPrune_ExclusiveStoreOwnership (0.01s)
+=== RUN   TestPrune_ParseRetentionAge
+--- PASS: TestPrune_ParseRetentionAge (0.00s)
+=== RUN   TestPrune_CrashBoundaries
+=== RUN   TestPrune_CrashBoundaries/before_format
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/after_format
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/before_first_frame
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/after_first_frame
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/between_frames
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/after_all_frames
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/frame_written,_outcome_unknown
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/torn_frame
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: journal: recovered automatically: an incomplete final frame past the last completed fsync (offset 2956), in the boot that wrote the watermark: an interrupted write, never acknowledged; moved 78 bytes past offset 2956 (incomplete-frame) to /tmp/TestPrune_CrashBoundariestorn_frame2709609879/001/journal/quarantine/tail-20261213T062637.461206025Z
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_CrashBoundaries (0.29s)
+    --- PASS: TestPrune_CrashBoundaries/before_format (0.04s)
+    --- PASS: TestPrune_CrashBoundaries/after_format (0.03s)
+    --- PASS: TestPrune_CrashBoundaries/before_first_frame (0.04s)
+    --- PASS: TestPrune_CrashBoundaries/after_first_frame (0.03s)
+    --- PASS: TestPrune_CrashBoundaries/between_frames (0.03s)
+    --- PASS: TestPrune_CrashBoundaries/after_all_frames (0.03s)
+    --- PASS: TestPrune_CrashBoundaries/frame_written,_outcome_unknown (0.03s)
+    --- PASS: TestPrune_CrashBoundaries/torn_frame (0.04s)
+=== RUN   TestPrune_SnapshotSurvivesPruneThenGC
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_SnapshotSurvivesPruneThenGC (0.03s)
+=== RUN   TestPrune_SharedAndRestoredRootsStayPinned
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_SharedAndRestoredRootsStayPinned (0.03s)
+=== RUN   TestPrune_PackedHistoryReclaimedByRepack
+--- PASS: TestPrune_PackedHistoryReclaimedByRepack (0.05s)
+=== RUN   TestPrune_StoreFormatVersions
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_StoreFormatVersions (0.03s)
+=== RUN   TestConcurrency_TwoOverwritesSameKey_HistoryDeterministic
+--- PASS: TestConcurrency_TwoOverwritesSameKey_HistoryDeterministic (0.01s)
+=== RUN   TestConcurrency_RestoreRacingDelete
+--- PASS: TestConcurrency_RestoreRacingDelete (0.01s)
+=== RUN   TestConcurrency_RestoreRacingPut
+--- PASS: TestConcurrency_RestoreRacingPut (0.01s)
+=== RUN   TestConcurrency_RestoreRacingCopyObject
+--- PASS: TestConcurrency_RestoreRacingCopyObject (0.01s)
+=== RUN   TestCLI_VersionsRestoreGCDoctor_Smoke
+--- PASS: TestCLI_VersionsRestoreGCDoctor_Smoke (0.93s)
+=== RUN   TestRepair_MissingChunkRestoredEndToEnd
+--- PASS: TestRepair_MissingChunkRestoredEndToEnd (0.03s)
+=== RUN   TestSnapshotFormat_ValidRoundTrip
+--- PASS: TestSnapshotFormat_ValidRoundTrip (0.00s)
+=== RUN   TestSnapshotFormat_DeterministicEncode
+--- PASS: TestSnapshotFormat_DeterministicEncode (0.00s)
+=== RUN   TestSnapshotFormat_BadMagic
+--- PASS: TestSnapshotFormat_BadMagic (0.00s)
+=== RUN   TestSnapshotFormat_UnsupportedVersion
+--- PASS: TestSnapshotFormat_UnsupportedVersion (0.00s)
+=== RUN   TestSnapshotFormat_Truncated
+--- PASS: TestSnapshotFormat_Truncated (0.00s)
+=== RUN   TestSnapshotFormat_BadCRC
+--- PASS: TestSnapshotFormat_BadCRC (0.00s)
+=== RUN   TestSnapshotFormat_MalformedLength
+--- PASS: TestSnapshotFormat_MalformedLength (0.00s)
+=== RUN   TestSnapshotFormat_OversizedDeclaredLength
+--- PASS: TestSnapshotFormat_OversizedDeclaredLength (0.00s)
+=== RUN   TestSnapshotFormat_InvalidSnapshotID
+--- PASS: TestSnapshotFormat_InvalidSnapshotID (0.00s)
+=== RUN   TestSnapshotFormat_DuplicateEntryKey
+--- PASS: TestSnapshotFormat_DuplicateEntryKey (0.00s)
+=== RUN   TestSnapshotFormat_UnsortedEntries
+--- PASS: TestSnapshotFormat_UnsortedEntries (0.00s)
+=== RUN   TestSnapshotFormat_MalformedManifestSHA256
+--- PASS: TestSnapshotFormat_MalformedManifestSHA256 (0.00s)
+=== RUN   TestSnapshotFormat_MalformedManifestUUID
+--- PASS: TestSnapshotFormat_MalformedManifestUUID (0.00s)
+=== RUN   TestSnapshotFormat_EmptyEntriesValid
+--- PASS: TestSnapshotFormat_EmptyEntriesValid (0.00s)
+=== RUN   TestValidSnapshotID
+--- PASS: TestValidSnapshotID (0.00s)
+=== RUN   TestSnapshotCreate_EmptyPrefix_WholeBucket
+--- PASS: TestSnapshotCreate_EmptyPrefix_WholeBucket (0.01s)
+=== RUN   TestSnapshotCreate_OneObject
+--- PASS: TestSnapshotCreate_OneObject (0.01s)
+=== RUN   TestSnapshotCreate_EmptyBucketZeroObjects
+--- PASS: TestSnapshotCreate_EmptyBucketZeroObjects (0.00s)
+=== RUN   TestSnapshotCreate_ManyObjects
+--- PASS: TestSnapshotCreate_ManyObjects (0.04s)
+=== RUN   TestSnapshotCreate_OverOneThousandObjects
+--- PASS: TestSnapshotCreate_OverOneThousandObjects (0.18s)
+=== RUN   TestSnapshotCreate_WeirdKeys
+--- PASS: TestSnapshotCreate_WeirdKeys (0.01s)
+=== RUN   TestSnapshotCreate_PrefixScoping
+--- PASS: TestSnapshotCreate_PrefixScoping (0.01s)
+=== RUN   TestSnapshotCreate_NoSuchBucket
+--- PASS: TestSnapshotCreate_NoSuchBucket (0.00s)
+=== RUN   TestSnapshotCreate_WritesZeroNewCASPayload
+--- PASS: TestSnapshotCreate_WritesZeroNewCASPayload (0.04s)
+=== RUN   TestSnapshotCreate_CapturedRootsMatchLiveManifest
+--- PASS: TestSnapshotCreate_CapturedRootsMatchLiveManifest (0.01s)
+=== RUN   TestSnapshotCreate_MutationAfterCaptureNotReflected
+--- PASS: TestSnapshotCreate_MutationAfterCaptureNotReflected (0.01s)
+=== RUN   TestSnapshotCreate_ObjectAddedAfterCaptureExcluded
+--- PASS: TestSnapshotCreate_ObjectAddedAfterCaptureExcluded (0.01s)
+=== RUN   TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot
+--- PASS: TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot (0.01s)
+=== RUN   TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot
+--- PASS: TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot (0.01s)
+=== RUN   TestSnapshotList_MultipleSnapshotsOrderedByID
+--- PASS: TestSnapshotList_MultipleSnapshotsOrderedByID (0.01s)
+=== RUN   TestSnapshotList_EmptyStore
+--- PASS: TestSnapshotList_EmptyStore (0.00s)
+=== RUN   TestSnapshotShow_EntriesOmittedByDefault
+--- PASS: TestSnapshotShow_EntriesOmittedByDefault (0.01s)
+=== RUN   TestSnapshotShow_UnknownID
+--- PASS: TestSnapshotShow_UnknownID (0.00s)
+=== RUN   TestSnapshotShow_InvalidID
+--- PASS: TestSnapshotShow_InvalidID (0.00s)
+=== RUN   TestSnapshot_SurvivesRestart
+--- PASS: TestSnapshot_SurvivesRestart (0.01s)
+=== RUN   TestSnapshotGC_PinsOtherwiseUnreachableChunks
+--- PASS: TestSnapshotGC_PinsOtherwiseUnreachableChunks (0.02s)
+=== RUN   TestSnapshotGC_MultipleSnapshotsSharingChunks_DeleteOneKeepsOther
+--- PASS: TestSnapshotGC_MultipleSnapshotsSharingChunks_DeleteOneKeepsOther (0.04s)
+=== RUN   TestSnapshotGC_PinsContentWithNoOtherRoot
+--- PASS: TestSnapshotGC_PinsContentWithNoOtherRoot (0.01s)
+=== RUN   TestSnapshotGC_CorruptDescriptorRefusesToSweep
+--- PASS: TestSnapshotGC_CorruptDescriptorRefusesToSweep (0.02s)
+=== RUN   TestSnapshotGC_UnexpectedFileNameInSnapshotsDirCausesRefusal
+--- PASS: TestSnapshotGC_UnexpectedFileNameInSnapshotsDirCausesRefusal (0.01s)
+=== RUN   TestSnapshotGC_DeleteFinalSnapshotAllowsEventualCollection
+--- PASS: TestSnapshotGC_DeleteFinalSnapshotAllowsEventualCollection (0.01s)
+=== RUN   TestSnapshotGC_NoSnapshotsUnchangedBehavior
+--- PASS: TestSnapshotGC_NoSnapshotsUnchangedBehavior (0.00s)
+=== RUN   TestSnapshotDelete_RemovesDescriptorOnly
+--- PASS: TestSnapshotDelete_RemovesDescriptorOnly (0.01s)
+=== RUN   TestSnapshotDelete_UnknownID
+--- PASS: TestSnapshotDelete_UnknownID (0.00s)
+=== RUN   TestSnapshotDelete_InvalidID
+--- PASS: TestSnapshotDelete_InvalidID (0.00s)
+=== RUN   TestSnapshotDelete_SurvivesRestart
+--- PASS: TestSnapshotDelete_SurvivesRestart (0.01s)
+=== RUN   TestSnapshotDelete_ConcurrentDeletesOneWinsOneGetsCleanError
+--- PASS: TestSnapshotDelete_ConcurrentDeletesOneWinsOneGetsCleanError (0.01s)
+=== RUN   TestSnapshotCreate_NoStrayTempFilesLeftInSnapshotsDir
+--- PASS: TestSnapshotCreate_NoStrayTempFilesLeftInSnapshotsDir (0.01s)
+=== RUN   TestSnapshotCreate_IncompleteTempFileNeverObservedAsPublished
+--- PASS: TestSnapshotCreate_IncompleteTempFileNeverObservedAsPublished (0.00s)
+=== RUN   TestSnapshot_VerifyReportsCorruptSnapshot
+--- PASS: TestSnapshot_VerifyReportsCorruptSnapshot (0.01s)
+=== RUN   TestCLI_Snapshot_CreateListShowDelete
+--- PASS: TestCLI_Snapshot_CreateListShowDelete (0.92s)
+=== RUN   TestCLI_Snapshot_GC_PinsAcrossRestart
+--- PASS: TestCLI_Snapshot_GC_PinsAcrossRestart (0.90s)
+=== RUN   TestSnapshotRestore_OneObject
+--- PASS: TestSnapshotRestore_OneObject (0.01s)
+=== RUN   TestSnapshotRestore_EmptySnapshot
+--- PASS: TestSnapshotRestore_EmptySnapshot (0.01s)
+=== RUN   TestSnapshotRestore_NestedPrefix
+--- PASS: TestSnapshotRestore_NestedPrefix (0.01s)
+=== RUN   TestSnapshotRestore_OverOneThousandObjects
+--- PASS: TestSnapshotRestore_OverOneThousandObjects (0.74s)
+=== RUN   TestSnapshotRestore_WeirdKeys
+--- PASS: TestSnapshotRestore_WeirdKeys (0.02s)
+=== RUN   TestSnapshotRestore_MetadataAndContentTypePreserved
+--- PASS: TestSnapshotRestore_MetadataAndContentTypePreserved (0.01s)
+=== RUN   TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion
+--- PASS: TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion (0.01s)
+=== RUN   TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly
+--- PASS: TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly (0.04s)
+=== RUN   TestSnapshotRestore_ZeroNewCASPayload
+--- PASS: TestSnapshotRestore_ZeroNewCASPayload (0.07s)
+=== RUN   TestSnapshotRestore_PreexistingDifferentDestinationConflict
+--- PASS: TestSnapshotRestore_PreexistingDifferentDestinationConflict (0.01s)
+=== RUN   TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp
+--- PASS: TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp (0.01s)
+=== RUN   TestSnapshotRestore_LaterObjectsContinueAfterOneConflict
+--- PASS: TestSnapshotRestore_LaterObjectsContinueAfterOneConflict (0.01s)
+=== RUN   TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot
+--- PASS: TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot (0.01s)
+=== RUN   TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot
+--- PASS: TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot (0.01s)
+=== RUN   TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace
+--- PASS: TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace (0.01s)
+=== RUN   TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy
+--- PASS: TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy (0.01s)
+=== RUN   TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations
+--- PASS: TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations (0.01s)
+=== RUN   TestSnapshotRestore_DeepVerifyGreenAfterRestore
+--- PASS: TestSnapshotRestore_DeepVerifyGreenAfterRestore (0.18s)
+=== RUN   TestSnapshotRestore_DestinationBucketMissingFailsClearly
+--- PASS: TestSnapshotRestore_DestinationBucketMissingFailsClearly (0.01s)
+=== RUN   TestCLI_SnapshotRestore_EndToEnd
+--- PASS: TestCLI_SnapshotRestore_EndToEnd (0.91s)
+=== RUN   TestCLI_SnapshotRestore_ResumeAcrossRealProcessKill
+--- PASS: TestCLI_SnapshotRestore_ResumeAcrossRealProcessKill (0.99s)
+=== RUN   TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion
+--- PASS: TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion (0.02s)
+=== RUN   TestStreamingPut_ConditionalHistory
+--- PASS: TestStreamingPut_ConditionalHistory (0.11s)
+=== RUN   TestAWSChunked_ConditionalHistoryRestart
+--- PASS: TestAWSChunked_ConditionalHistoryRestart (0.11s)
+=== RUN   TestPack_ParityRestoresExactPackAndRefusesMultipleLoss
+--- PASS: TestPack_ParityRestoresExactPackAndRefusesMultipleLoss (0.36s)
+=== RUN   TestBulkRestore_UsesBulkAcrossServers
+--- PASS: TestBulkRestore_UsesBulkAcrossServers (0.28s)
+=== RUN   TestDeleteObjects_HistoryPruneGC
+2026/12/13 06:26:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDeleteObjects_HistoryPruneGC (0.02s)
+=== RUN   TestTierPolicy_DeletedBucketHistoryKeepsPolicy
+--- PASS: TestTierPolicy_DeletedBucketHistoryKeepsPolicy (0.08s)
+=== RUN   TestTierRebalance_HistoryPruneChangesTargets
+--- PASS: TestTierRebalance_HistoryPruneChangesTargets (0.17s)
+=== RUN   TestBundle_FormatValidSyntheticBundle
+--- PASS: TestBundle_FormatValidSyntheticBundle (0.00s)
+=== RUN   TestBundle_ParserMutationMatrix
+=== RUN   TestBundle_ParserMutationMatrix/bad_magic
+=== RUN   TestBundle_ParserMutationMatrix/unsupported_version
+=== RUN   TestBundle_ParserMutationMatrix/invalid_flags
+=== RUN   TestBundle_ParserMutationMatrix/truncated_header
+=== RUN   TestBundle_ParserMutationMatrix/oversized_descriptor_length
+=== RUN   TestBundle_ParserMutationMatrix/bad_snapshot_descriptor
+=== RUN   TestBundle_ParserMutationMatrix/impossible_manifest_count
+=== RUN   TestBundle_ParserMutationMatrix/impossible_chunk_count
+=== RUN   TestBundle_ParserMutationMatrix/duplicate_manifest
+=== RUN   TestBundle_ParserMutationMatrix/unknown_manifest
+=== RUN   TestBundle_ParserMutationMatrix/missing_manifest
+=== RUN   TestBundle_ParserMutationMatrix/manifest_sha_mismatch
+=== RUN   TestBundle_ParserMutationMatrix/manifest_malformed
+=== RUN   TestBundle_ParserMutationMatrix/manifest_wrong_version
+=== RUN   TestBundle_ParserMutationMatrix/manifest_uuid_disagrees_with_record
+=== RUN   TestBundle_ParserMutationMatrix/contradictory_chunk_lengths
+=== RUN   TestBundle_ParserMutationMatrix/duplicate_chunk
+=== RUN   TestBundle_ParserMutationMatrix/unknown_chunk
+=== RUN   TestBundle_ParserMutationMatrix/missing_chunk
+=== RUN   TestBundle_ParserMutationMatrix/wrong_logical_length
+=== RUN   TestBundle_ParserMutationMatrix/unknown_codec
+=== RUN   TestBundle_ParserMutationMatrix/truncated_raw_payload
+=== RUN   TestBundle_ParserMutationMatrix/truncated_compressed_payload
+=== RUN   TestBundle_ParserMutationMatrix/deflate_bomb
+=== RUN   TestBundle_ParserMutationMatrix/deflate_trailing_garbage
+=== RUN   TestBundle_ParserMutationMatrix/chunk_digest_mismatch
+=== RUN   TestBundle_ParserMutationMatrix/wrong_record_count
+=== RUN   TestBundle_ParserMutationMatrix/wrong_total_bytes
+=== RUN   TestBundle_ParserMutationMatrix/missing_footer
+=== RUN   TestBundle_ParserMutationMatrix/truncated_footer_hash
+=== RUN   TestBundle_ParserMutationMatrix/footer_hash_mismatch
+=== RUN   TestBundle_ParserMutationMatrix/trailing_garbage
+=== RUN   TestBundle_ParserMutationMatrix/flipped_payload_byte_under_valid_framing
+--- PASS: TestBundle_ParserMutationMatrix (0.03s)
+    --- PASS: TestBundle_ParserMutationMatrix/bad_magic (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unsupported_version (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/invalid_flags (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_header (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/oversized_descriptor_length (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/bad_snapshot_descriptor (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/impossible_manifest_count (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/impossible_chunk_count (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/duplicate_manifest (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unknown_manifest (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/missing_manifest (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_sha_mismatch (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_malformed (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_wrong_version (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_uuid_disagrees_with_record (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/contradictory_chunk_lengths (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/duplicate_chunk (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unknown_chunk (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/missing_chunk (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/wrong_logical_length (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unknown_codec (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_raw_payload (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_compressed_payload (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/deflate_bomb (0.01s)
+    --- PASS: TestBundle_ParserMutationMatrix/deflate_trailing_garbage (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/chunk_digest_mismatch (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/wrong_record_count (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/wrong_total_bytes (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/missing_footer (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_footer_hash (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/footer_hash_mismatch (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/trailing_garbage (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/flipped_payload_byte_under_valid_framing (0.00s)
+=== RUN   TestBundle_RoundTripPreservesIdentityAndDeduplicates
+--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.10s)
+=== RUN   TestBundle_ExportIsDeterministicAndAtomic
+2026/12/13 06:26:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBundle_ExportIsDeterministicAndAtomic (0.04s)
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation
+2026/12/13 06:26:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation/packed_compressed_cold
+2026/12/13 06:26:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation/mixed_packed_hot+cold_plus_loose
+2026/12/13 06:26:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation/packed_raw_hot
+2026/12/13 06:26:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation/packed_compressed_warm
+2026/12/13 06:26:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation (0.12s)
+    --- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation/packed_compressed_cold (0.04s)
+    --- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation/mixed_packed_hot+cold_plus_loose (0.02s)
+    --- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation/packed_raw_hot (0.02s)
+    --- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation/packed_compressed_warm (0.02s)
+=== RUN   TestBundle_ImportNeverTouchesNamespaceOrFormat
+--- PASS: TestBundle_ImportNeverTouchesNamespaceOrFormat (0.10s)
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision
+--- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail (0.11s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor (0.01s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision (0.01s)
+=== RUN   TestBundle_ImportRequiresExclusiveStore
+--- PASS: TestBundle_ImportRequiresExclusiveStore (0.07s)
+=== RUN   TestBundle_PartialOverlapImportsOnlyMissingContent
+--- PASS: TestBundle_PartialOverlapImportsOnlyMissingContent (0.07s)
+=== RUN   TestBundle_CorruptExistingChunkIsRepairedFromVerifiedPayload
+2026/12/13 06:26:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBundle_CorruptExistingChunkIsRepairedFromVerifiedPayload (0.03s)
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/footer_hash
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/trailing_bytes
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/truncated
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/payload_flip
+--- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot (0.22s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/footer_hash (0.04s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/trailing_bytes (0.04s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/truncated (0.04s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/payload_flip (0.04s)
+=== RUN   TestBundle_InspectDistinguishesParsedFromVerified
+--- PASS: TestBundle_InspectDistinguishesParsedFromVerified (0.07s)
+=== RUN   TestBundle_CLI
+--- PASS: TestBundle_CLI (0.97s)
+=== RUN   TestBundle_ImportCrashMatrix
+=== RUN   TestBundle_ImportCrashMatrix/bundle-chunk
+=== RUN   TestBundle_ImportCrashMatrix/cas-after-flush
+=== RUN   TestBundle_ImportCrashMatrix/bundle-chunks-done
+=== RUN   TestBundle_ImportCrashMatrix/bundle-manifest-published
+=== RUN   TestBundle_ImportCrashMatrix/bundle-manifests-done
+=== RUN   TestBundle_ImportCrashMatrix/bundle-before-snapshot
+=== RUN   TestBundle_ImportCrashMatrix/bundle-snapshot-written
+=== RUN   TestBundle_ImportCrashMatrix/bundle-snapshot-published
+--- PASS: TestBundle_ImportCrashMatrix (0.49s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-chunk (0.05s)
+    --- PASS: TestBundle_ImportCrashMatrix/cas-after-flush (0.05s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-chunks-done (0.05s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-manifest-published (0.05s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-manifests-done (0.05s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-before-snapshot (0.05s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-snapshot-written (0.05s)
+    --- PASS: TestBundle_ImportCrashMatrix/bundle-snapshot-published (0.05s)
+=== RUN   TestBundle_ImportUsesGroupedCASPublication
+--- PASS: TestBundle_ImportUsesGroupedCASPublication (0.95s)
+=== RUN   TestBundleLife_BrowserSiteRoundTrip
+    zeros3_test.go:40130: site v1 bundle: snapshot 3.31 MiB, unique 2.39 MiB, bundle file 0.79 MiB, deduplicated 0.92 MiB, compression 3.04x
+--- PASS: TestBundleLife_BrowserSiteRoundTrip (0.40s)
+=== RUN   TestBundleLife_CheckpointSharesChunksOnce
+    zeros3_test.go:40184: checkpoints: snapshot 14.00 MiB, unique 8.09 MiB (dedup 1.73x), bundle 8.10 MiB
+--- PASS: TestBundleLife_CheckpointSharesChunksOnce (0.96s)
+=== RUN   TestBundleLife_BundleSurvivesSourceDeletionAndGC
+--- PASS: TestBundleLife_BundleSurvivesSourceDeletionAndGC (0.12s)
+=== RUN   TestBundleLife_RealProcessKillDuringImport
+--- PASS: TestBundleLife_RealProcessKillDuringImport (5.32s)
+=== RUN   TestBundleScale_PlannerOneMillionChunks
+    zeros3_test.go:40347: planned 1000000 unique descriptors in 451.668123ms; plan heap 38.5 MiB = 40.3 bytes/descriptor (36-byte descriptors incl. append slack)
+--- PASS: TestBundleScale_PlannerOneMillionChunks (0.61s)
+=== RUN   TestBundleDelta_FormatValidSyntheticDelta
+--- PASS: TestBundleDelta_FormatValidSyntheticDelta (0.00s)
+=== RUN   TestBundleDelta_ParserMutationMatrix
+=== RUN   TestBundleDelta_ParserMutationMatrix/bad_magic
+=== RUN   TestBundleDelta_ParserMutationMatrix/unsupported_version
+=== RUN   TestBundleDelta_ParserMutationMatrix/invalid_flags
+=== RUN   TestBundleDelta_ParserMutationMatrix/malformed_base_id
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_header
+=== RUN   TestBundleDelta_ParserMutationMatrix/oversized_descriptor_length
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_target_descriptor
+=== RUN   TestBundleDelta_ParserMutationMatrix/bad_target_descriptor
+=== RUN   TestBundleDelta_ParserMutationMatrix/impossible_manifest_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/impossible_chunk_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/impossible_payload_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/payload_bytes_beyond_target_bytes
+=== RUN   TestBundleDelta_ParserMutationMatrix/duplicate_manifest
+=== RUN   TestBundleDelta_ParserMutationMatrix/unknown_manifest
+=== RUN   TestBundleDelta_ParserMutationMatrix/missing_manifest
+=== RUN   TestBundleDelta_ParserMutationMatrix/manifest_sha_mismatch
+=== RUN   TestBundleDelta_ParserMutationMatrix/manifest_malformed
+=== RUN   TestBundleDelta_ParserMutationMatrix/duplicate_chunk
+=== RUN   TestBundleDelta_ParserMutationMatrix/missing_target_chunk
+=== RUN   TestBundleDelta_ParserMutationMatrix/extra_unknown_chunk
+=== RUN   TestBundleDelta_ParserMutationMatrix/out_of_order_chunks
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_logical_length
+=== RUN   TestBundleDelta_ParserMutationMatrix/unknown_codec
+=== RUN   TestBundleDelta_ParserMutationMatrix/raw_payload_with_zero_stored_length
+=== RUN   TestBundleDelta_ParserMutationMatrix/base_reference_with_stored_bytes
+=== RUN   TestBundleDelta_ParserMutationMatrix/base_reference_with_declared_stored_length_only
+=== RUN   TestBundleDelta_ParserMutationMatrix/base_reference_not_held_by_the_base
+=== RUN   TestBundleDelta_ParserMutationMatrix/base_reference_with_the_wrong_base_length
+=== RUN   TestBundleDelta_ParserMutationMatrix/payload_for_a_chunk_the_base_holds
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_raw_payload
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_compressed_payload
+=== RUN   TestBundleDelta_ParserMutationMatrix/deflate_bomb
+=== RUN   TestBundleDelta_ParserMutationMatrix/deflate_trailing_garbage
+=== RUN   TestBundleDelta_ParserMutationMatrix/payload_digest_mismatch
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_payload_chunk_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_payload_byte_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_target_chunk_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_target_byte_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/footer_stored_bytes
+=== RUN   TestBundleDelta_ParserMutationMatrix/footer_raw_records
+=== RUN   TestBundleDelta_ParserMutationMatrix/footer_deflate_records
+=== RUN   TestBundleDelta_ParserMutationMatrix/footer_base-reference_records
+=== RUN   TestBundleDelta_ParserMutationMatrix/missing_footer
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_footer_hash
+=== RUN   TestBundleDelta_ParserMutationMatrix/whole-file_hash_mismatch
+=== RUN   TestBundleDelta_ParserMutationMatrix/trailing_garbage
+=== RUN   TestBundleDelta_ParserMutationMatrix/flipped_payload_byte_under_valid_framing
+--- PASS: TestBundleDelta_ParserMutationMatrix (0.04s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/bad_magic (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/unsupported_version (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/invalid_flags (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/malformed_base_id (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_header (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/oversized_descriptor_length (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_target_descriptor (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/bad_target_descriptor (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/impossible_manifest_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/impossible_chunk_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/impossible_payload_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/payload_bytes_beyond_target_bytes (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/duplicate_manifest (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/unknown_manifest (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/missing_manifest (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/manifest_sha_mismatch (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/manifest_malformed (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/duplicate_chunk (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/missing_target_chunk (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/extra_unknown_chunk (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/out_of_order_chunks (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_logical_length (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/unknown_codec (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/raw_payload_with_zero_stored_length (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/base_reference_with_stored_bytes (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/base_reference_with_declared_stored_length_only (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/base_reference_not_held_by_the_base (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/base_reference_with_the_wrong_base_length (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/payload_for_a_chunk_the_base_holds (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_raw_payload (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_compressed_payload (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/deflate_bomb (0.01s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/deflate_trailing_garbage (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/payload_digest_mismatch (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_payload_chunk_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_payload_byte_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_target_chunk_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_target_byte_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/footer_stored_bytes (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/footer_raw_records (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/footer_deflate_records (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/footer_base-reference_records (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/missing_footer (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_footer_hash (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/whole-file_hash_mismatch (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/trailing_garbage (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/flipped_payload_byte_under_valid_framing (0.00s)
+=== RUN   TestBundleDelta_PlannerClassification
+=== RUN   TestBundleDelta_PlannerClassification/empty_base
+=== RUN   TestBundleDelta_PlannerClassification/empty_target
+=== RUN   TestBundleDelta_PlannerClassification/identical
+=== RUN   TestBundleDelta_PlannerClassification/disjoint
+=== RUN   TestBundleDelta_PlannerClassification/interleaved_overlap
+=== RUN   TestBundleDelta_PlannerClassification/contradictory_length
+--- PASS: TestBundleDelta_PlannerClassification (0.00s)
+    --- PASS: TestBundleDelta_PlannerClassification/empty_base (0.00s)
+    --- PASS: TestBundleDelta_PlannerClassification/empty_target (0.00s)
+    --- PASS: TestBundleDelta_PlannerClassification/identical (0.00s)
+    --- PASS: TestBundleDelta_PlannerClassification/disjoint (0.00s)
+    --- PASS: TestBundleDelta_PlannerClassification/interleaved_overlap (0.00s)
+    --- PASS: TestBundleDelta_PlannerClassification/contradictory_length (0.00s)
+=== RUN   TestBundleDelta_ExportImportRestoresTargetOverBase
+    zeros3_test.go:42189: delta 0.29 MiB vs full 1.05 MiB; payload 0.29 MiB, base-reused 0.76 MiB (72.7%)
+--- PASS: TestBundleDelta_ExportImportRestoresTargetOverBase (0.24s)
+=== RUN   TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot
+--- PASS: TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot (0.10s)
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/missing_base_fails_before_any_payload_is_imported
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/destination_already_holding_every_target_chunk_cannot_stand_in_for_the_base
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/same_snapshot_id_with_a_different_descriptor
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/declared_base_descriptor_hash_is_wrong
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/declared_base_id_names_another_snapshot
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/base_manifest_damaged_in_the_destination
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/verify_names_the_base_requirement
+--- PASS: TestBundleDelta_BaseIdentityFailsClosed (0.25s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/missing_base_fails_before_any_payload_is_imported (0.00s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/destination_already_holding_every_target_chunk_cannot_stand_in_for_the_base (0.03s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/same_snapshot_id_with_a_different_descriptor (0.01s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/declared_base_descriptor_hash_is_wrong (0.03s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/declared_base_id_names_another_snapshot (0.04s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/base_manifest_damaged_in_the_destination (0.03s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/verify_names_the_base_requirement (0.00s)
+=== RUN   TestBundleDelta_ChainOfDeltasAndOutOfOrderFailure
+--- PASS: TestBundleDelta_ChainOfDeltasAndOutOfOrderFailure (0.24s)
+=== RUN   TestBundleDelta_CorruptBaseReferenceFailsThenConverges
+--- PASS: TestBundleDelta_CorruptBaseReferenceFailsThenConverges (0.18s)
+=== RUN   TestBundleDelta_PayloadRepairsCorruptDestinationCopyAndReusesExisting
+2026/12/13 06:26:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 06:26:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBundleDelta_PayloadRepairsCorruptDestinationCopyAndReusesExisting (0.08s)
+=== RUN   TestBundleDelta_ImportIsIdempotentAndNeverTouchesNamespaceOrFormat
+--- PASS: TestBundleDelta_ImportIsIdempotentAndNeverTouchesNamespaceOrFormat (0.15s)
+=== RUN   TestBundleDelta_ImportCrashMatrix
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-chunk
+=== RUN   TestBundleDelta_ImportCrashMatrix/cas-after-flush
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-chunks-done
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-manifest-published
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-manifests-done
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-before-snapshot
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-snapshot-written
+=== RUN   TestBundleDelta_ImportCrashMatrix/bundle-snapshot-published
+--- PASS: TestBundleDelta_ImportCrashMatrix (0.61s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-chunk (0.06s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/cas-after-flush (0.06s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-chunks-done (0.06s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-manifest-published (0.06s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-manifests-done (0.06s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-before-snapshot (0.06s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-snapshot-written (0.07s)
+    --- PASS: TestBundleDelta_ImportCrashMatrix/bundle-snapshot-published (0.07s)
+=== RUN   TestBundleDelta_ImportUsesGroupedCASPublication
+--- PASS: TestBundleDelta_ImportUsesGroupedCASPublication (0.99s)
+=== RUN   TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation
+=== RUN   TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation/packed_compressed_cold
+=== RUN   TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation/mixed_packed_hot+cold
+--- PASS: TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation (0.24s)
+    --- PASS: TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation/packed_compressed_cold (0.06s)
+    --- PASS: TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation/mixed_packed_hot+cold (0.04s)
+=== RUN   TestBundleDelta_CLI
+--- PASS: TestBundleDelta_CLI (1.03s)
+=== RUN   TestBundleDeltaLife_BrowserSiteRevision
+    zeros3_test.go:42839: site v2: full 0.88 MiB, delta 0.09 MiB (89.3% smaller); base-reused 1.86 MiB, payload 0.62 MiB; delta export 9ms (rss 16 MiB) vs full export 14ms; delta import 14ms (rss 18 MiB)
+--- PASS: TestBundleDeltaLife_BrowserSiteRevision (1.30s)
+=== RUN   TestBundleDeltaLife_CheckpointChain
+    zeros3_test.go:42931: checkpoint S1->S2: full 128.15 MiB, delta 3.56 MiB (97.23% smaller); payload 3.41 MiB of 128.00 MiB target (2.66%), base reuse 97.34%; export 23ms (5613 MiB/s of target, rss 22 MiB), import 156ms (822 MiB/s of target, rss 21 MiB)
+    zeros3_test.go:42931: checkpoint S2->S3: full 128.15 MiB, delta 2.41 MiB (98.12% smaller); payload 2.26 MiB of 128.00 MiB target (1.76%), base reuse 98.24%; export 17ms (7320 MiB/s of target, rss 20 MiB), import 147ms (873 MiB/s of target, rss 21 MiB)
+    zeros3_test.go:42940: full S1 import 497ms (rss 20 MiB)
+--- PASS: TestBundleDeltaLife_CheckpointChain (8.63s)
+=== RUN   TestBundleDeltaLife_CDCShiftResynchronises
+    zeros3_test.go:42996: shift 1: 1 payload chunks, 0.09 MiB payload of 64.00 MiB (0.143%), base reuse 99.857%
+    zeros3_test.go:42996: shift 2: 1 payload chunks, 0.11 MiB payload of 64.00 MiB (0.179%), base reuse 99.821%
+--- PASS: TestBundleDeltaLife_CDCShiftResynchronises (1.52s)
+=== RUN   TestBundleDeltaLife_RealProcessKillDuringDeltaImport
+--- PASS: TestBundleDeltaLife_RealProcessKillDuringDeltaImport (5.22s)
+=== RUN   TestBundleDeltaScale_MergeOneMillionChunks
+    zeros3_test.go:43120: classified 1000000 target vs 1000000 base descriptors in 24.284838ms: 50000 payload, 950000 base-ref; inventories 68.6 MiB (36.0 B/descriptor), merge allocated 0 bytes
+--- PASS: TestBundleDeltaScale_MergeOneMillionChunks (0.83s)
+=== RUN   TestDirectPackLife_TierRebalanceBundlesAndLogicalHistoryUnchanged
+--- PASS: TestDirectPackLife_TierRebalanceBundlesAndLogicalHistoryUnchanged (0.17s)
+=== RUN   FuzzDF48BinaryManifestRows
+=== RUN   FuzzDF48BinaryManifestRows/seed#0
+=== RUN   FuzzDF48BinaryManifestRows/seed#1
+=== RUN   FuzzDF48BinaryManifestRows/seed#2
+--- PASS: FuzzDF48BinaryManifestRows (0.00s)
+    --- PASS: FuzzDF48BinaryManifestRows/seed#0 (0.00s)
+    --- PASS: FuzzDF48BinaryManifestRows/seed#1 (0.00s)
+    --- PASS: FuzzDF48BinaryManifestRows/seed#2 (0.00s)
+=== RUN   FuzzFB02AWSChunkTrailer
+=== RUN   FuzzFB02AWSChunkTrailer/seed#0
+=== RUN   FuzzFB02AWSChunkTrailer/seed#1
+=== RUN   FuzzFB02AWSChunkTrailer/seed#2
+=== RUN   FuzzFB02AWSChunkTrailer/seed#3
+=== RUN   FuzzFB02AWSChunkTrailer/seed#4
+=== RUN   FuzzFB02AWSChunkTrailer/seed#5
+=== RUN   FuzzFB02AWSChunkTrailer/seed#6
+=== RUN   FuzzFB02AWSChunkTrailer/seed#7
+=== RUN   FuzzFB02AWSChunkTrailer/seed#8
+=== RUN   FuzzFB02AWSChunkTrailer/seed#9
+=== RUN   FuzzFB02AWSChunkTrailer/seed#10
+=== RUN   FuzzFB02AWSChunkTrailer/seed#11
+=== RUN   FuzzFB02AWSChunkTrailer/seed#12
+=== RUN   FuzzFB02AWSChunkTrailer/seed#13
+=== RUN   FuzzFB02AWSChunkTrailer/seed#14
+=== RUN   FuzzFB02AWSChunkTrailer/seed#15
+=== RUN   FuzzFB02AWSChunkTrailer/seed#16
+=== RUN   FuzzFB02AWSChunkTrailer/seed#17
+=== RUN   FuzzFB02AWSChunkTrailer/seed#18
+=== RUN   FuzzFB02AWSChunkTrailer/seed#19
+=== RUN   FuzzFB02AWSChunkTrailer/seed#20
+=== RUN   FuzzFB02AWSChunkTrailer/seed#21
+=== RUN   FuzzFB02AWSChunkTrailer/seed#22
+=== RUN   FuzzFB02AWSChunkTrailer/seed#23
+=== RUN   FuzzFB02AWSChunkTrailer/seed#24
+=== RUN   FuzzFB02AWSChunkTrailer/seed#25
+=== RUN   FuzzFB02AWSChunkTrailer/seed#26
+=== RUN   FuzzFB02AWSChunkTrailer/seed#27
+=== RUN   FuzzFB02AWSChunkTrailer/seed#28
+=== RUN   FuzzFB02AWSChunkTrailer/seed#29
+=== RUN   FuzzFB02AWSChunkTrailer/seed#30
+=== RUN   FuzzFB02AWSChunkTrailer/seed#31
+--- PASS: FuzzFB02AWSChunkTrailer (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#0 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#1 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#2 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#3 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#4 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#5 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#6 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#7 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#8 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#9 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#10 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#11 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#12 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#13 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#14 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#15 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#16 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#17 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#18 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#19 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#20 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#21 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#22 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#23 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#24 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#25 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#26 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#27 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#28 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#29 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#30 (0.00s)
+    --- PASS: FuzzFB02AWSChunkTrailer/seed#31 (0.00s)
+=== RUN   FuzzFB02PayloadCheck
+=== RUN   FuzzFB02PayloadCheck/seed#0
+=== RUN   FuzzFB02PayloadCheck/seed#1
+=== RUN   FuzzFB02PayloadCheck/seed#2
+=== RUN   FuzzFB02PayloadCheck/seed#3
+=== RUN   FuzzFB02PayloadCheck/seed#4
+=== RUN   FuzzFB02PayloadCheck/seed#5
+--- PASS: FuzzFB02PayloadCheck (0.00s)
+    --- PASS: FuzzFB02PayloadCheck/seed#0 (0.00s)
+    --- PASS: FuzzFB02PayloadCheck/seed#1 (0.00s)
+    --- PASS: FuzzFB02PayloadCheck/seed#2 (0.00s)
+    --- PASS: FuzzFB02PayloadCheck/seed#3 (0.00s)
+    --- PASS: FuzzFB02PayloadCheck/seed#4 (0.00s)
+    --- PASS: FuzzFB02PayloadCheck/seed#5 (0.00s)
+=== RUN   FuzzFB02SnapshotIndex
+=== RUN   FuzzFB02SnapshotIndex/seed#0
+=== RUN   FuzzFB02SnapshotIndex/seed#1
+=== RUN   FuzzFB02SnapshotIndex/seed#2
+--- PASS: FuzzFB02SnapshotIndex (0.00s)
+    --- PASS: FuzzFB02SnapshotIndex/seed#0 (0.00s)
+    --- PASS: FuzzFB02SnapshotIndex/seed#1 (0.00s)
+    --- PASS: FuzzFB02SnapshotIndex/seed#2 (0.00s)
+=== RUN   FuzzFB02SyncIdentity
+=== RUN   FuzzFB02SyncIdentity/seed#0
+=== RUN   FuzzFB02SyncIdentity/seed#1
+--- PASS: FuzzFB02SyncIdentity (0.00s)
+    --- PASS: FuzzFB02SyncIdentity/seed#0 (0.00s)
+    --- PASS: FuzzFB02SyncIdentity/seed#1 (0.00s)
+=== RUN   FuzzFB11SnapshotDelta
+=== RUN   FuzzFB11SnapshotDelta/seed#0
+=== RUN   FuzzFB11SnapshotDelta/seed#1
+=== RUN   FuzzFB11SnapshotDelta/seed#2
+--- PASS: FuzzFB11SnapshotDelta (0.00s)
+    --- PASS: FuzzFB11SnapshotDelta/seed#0 (0.00s)
+    --- PASS: FuzzFB11SnapshotDelta/seed#1 (0.00s)
+    --- PASS: FuzzFB11SnapshotDelta/seed#2 (0.00s)
+=== RUN   FuzzFB11SnapshotPageIndex
+=== RUN   FuzzFB11SnapshotPageIndex/seed#0
+=== RUN   FuzzFB11SnapshotPageIndex/seed#1
+=== RUN   FuzzFB11SnapshotPageIndex/seed#2
+=== RUN   FuzzFB11SnapshotPageIndex/seed#3
+--- PASS: FuzzFB11SnapshotPageIndex (0.00s)
+    --- PASS: FuzzFB11SnapshotPageIndex/seed#0 (0.00s)
+    --- PASS: FuzzFB11SnapshotPageIndex/seed#1 (0.00s)
+    --- PASS: FuzzFB11SnapshotPageIndex/seed#2 (0.00s)
+    --- PASS: FuzzFB11SnapshotPageIndex/seed#3 (0.00s)
+FAIL
+FAIL	zeros3	97.505s
+FAIL
+EXIT 1

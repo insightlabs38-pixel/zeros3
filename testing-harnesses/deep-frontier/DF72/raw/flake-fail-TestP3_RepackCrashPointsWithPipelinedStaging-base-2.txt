@@ -1,0 +1,14 @@
+runtime: pointer 0x9101878c780 to unused region of span span.base()=0x9101877e000 span.limit=0x9101878c73c span.state=1
+fatal error: found bad pointer in Go heap (incorrect use of unsafe or cgo?)
+
+runtime stack:
+runtime.throw({0x19de746?, 0x3c3c0003?})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/panic.go:1243 +0x48 fp=0x7fd3be7fbb38 sp=0x7fd3be7fbb08 pc=0x48f748
+runtime.badPointer(0x7fd3c42e0da8, 0x9101878c780, 0x0, 0x0)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mbitmap.go:1336 +0x165 fp=0x7fd3be7fbb88 sp=0x7fd3be7fbb38 pc=0x428485
+runtime.findObject(0x9101877e000?, 0x0?, 0x0?)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mbitmap.go:1388 +0xab fp=0x7fd3be7fbbc0 sp=0x7fd3be7fbb88 pc=0x48db6b
+runtime.scanObjectsSmall(0x9101847c000, 0x30, 0xa5, 0x910183ff260, 0x7fd3be7fbcb8)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcmark_greenteagc.go:1056 +0x318 fp=0x7fd3be7fbc78 sp=0x7fd3be7fbbc0 pc=0x438bd8
+runtime.scanSpan(0x910183ff260?, 0x910183ff260)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcmark_greenteagc.go:897 +0x2be fp=0x7fd3be7fbd80 sp=0x7fd3be7fbc78 pc=0x43841e

@@ -1,0 +1,54 @@
+File: cand.test
+Build ID: ce3abf3d69213f6b6dcf6c451407758d940eeefd
+Type: cpu
+Time: 2026-12-12 09:36:06 UTC
+Duration: 3.28s, Total samples = 4.62s (140.70%)
+Showing nodes accounting for 1.71s, 37.01% of 4.62s total
+Dropped 309 nodes (cum <= 0.02s)
+Showing top 45 nodes out of 212
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      2.69s 58.23%  testing.tRunner
+         0     0%     0%      2.69s 58.23%  zeros3.TestDF83Foreground
+         0     0%     0%      2.22s 48.05%  zeros3.(*Store).maintainOnline
+         0     0%     0%      2.22s 48.05%  zeros3.(*Store).maintainPass
+         0     0%     0%      2.12s 45.89%  zeros3.(*Store).carryLivePacks
+     0.01s  0.22%  0.22%      2.12s 45.89%  zeros3.(*Store).carryLivePacksOnce
+         0     0%  0.22%      1.74s 37.66%  zeros3.(*Store).stagePackWithin
+         0     0%  0.22%      1.69s 36.58%  zeros3.(*Store).stageRecordsParallel
+         0     0%  0.22%      1.67s 36.15%  zeros3.(*Store).stageRecordsParallel.func2
+     0.01s  0.22%  0.43%      1.67s 36.15%  zeros3.(*Store).stageRecordsParallel.func2.3
+         0     0%  0.43%      1.67s 36.15%  zeros3.(*Store).stageRecordsParallel.func3
+         0     0%  0.43%      1.67s 36.15%  zeros3.parallelForState[go.shape.*uint8]
+         0     0%  0.43%      1.32s 28.57%  zeros3.(*packCompressor).encode
+         0     0%  0.43%      1.09s 23.59%  zeros3.(*packCompressor).encodeIndependent
+         0     0%  0.43%      1.09s 23.59%  zeros3.(*packCompressor).encodeIndependentBelow
+     0.01s  0.22%  0.65%      1.08s 23.38%  compress/flate.(*compressor).deflateFast
+         0     0%  0.65%      1.01s 21.86%  zeros3.decodePackPayloadD
+         0     0%  0.65%      0.95s 20.56%  zeros3.TestDF83Foreground.func2
+         0     0%  0.65%      0.94s 20.35%  zeros3.(*Store).PutObject (inline)
+         0     0%  0.65%      0.94s 20.35%  zeros3.(*Store).PutObjectChecked
+     0.01s  0.22%  0.87%      0.87s 18.83%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s  0.22%  1.08%      0.86s 18.61%  crypto/internal/fips140/sha256.block
+     0.85s 18.40% 19.48%      0.85s 18.40%  crypto/internal/fips140/sha256.blockSHANI
+         0     0% 19.48%      0.81s 17.53%  compress/flate.(*Writer).Close (inline)
+         0     0% 19.48%      0.81s 17.53%  compress/flate.(*compressor).close
+         0     0% 19.48%      0.79s 17.10%  zeros3.(*Store).casReadH
+     0.39s  8.44% 27.92%      0.77s 16.67%  compress/flate.(*fastEncL6).encode
+         0     0% 27.92%      0.71s 15.37%  zeros3.(*packState).readPackedRecord
+         0     0% 27.92%      0.71s 15.37%  zeros3.(*packState).readPackedT (inline)
+         0     0% 27.92%      0.64s 13.85%  zeros3.(*Store).ingestStream
+         0     0% 27.92%      0.61s 13.20%  crypto/sha256.Sum256
+         0     0% 27.92%      0.44s  9.52%  zeros3.parallelForState[go.shape.*uint8].func1
+     0.41s  8.87% 36.80%      0.41s  8.87%  internal/runtime/syscall/linux.Syscall6
+         0     0% 36.80%      0.41s  8.87%  syscall.RawSyscall6
+         0     0% 36.80%      0.39s  8.44%  zeros3.(*Store).GetObject
+         0     0% 36.80%      0.38s  8.23%  zeros3.(*Store).carryLivePacksOnce.func11
+         0     0% 36.80%      0.37s  8.01%  zeros3.inflateExact
+     0.01s  0.22% 37.01%      0.37s  8.01%  zeros3.inflateIn
+         0     0% 37.01%      0.37s  8.01%  zeros3.inflateInto
+         0     0% 37.01%      0.36s  7.79%  zeros3.(*Store).publishPack (inline)
+         0     0% 37.01%      0.36s  7.79%  zeros3.(*Store).publishPackExact
+         0     0% 37.01%      0.35s  7.58%  zeros3.(*Store).carryLivePacksOnce.func5
+         0     0% 37.01%      0.35s  7.58%  zeros3.(*Store).casReadExcluding (inline)
+         0     0% 37.01%      0.35s  7.58%  zeros3.verifyPackFile (inline)
+         0     0% 37.01%      0.35s  7.58%  zeros3.verifyPackFileReport (inline)

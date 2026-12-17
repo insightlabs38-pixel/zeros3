@@ -1,0 +1,184 @@
+# Q60-1 TestP3_RepackCrashPointsWithPipelinedStaging, alternating base(12935983)/final, GOGC as shown
+## batch a (12 rounds GOGC=5, 12 GOGC=100)
+GOGC=5 round=1 base.test pass
+GOGC=5 round=1 final.test pass
+GOGC=5 round=2 base.test pass
+GOGC=5 round=2 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=3 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=3 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=4 base.test pass
+GOGC=5 round=4 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=5 base.test pass
+GOGC=5 round=5 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=6 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=6 final.test pass
+GOGC=5 round=7 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=7 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=8 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=8 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=9 base.test pass
+GOGC=5 round=9 final.test pass
+GOGC=5 round=10 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=10 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=11 base.test pass
+GOGC=5 round=11 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=12 base.test fault:fatal error: found bad pointer in Go heap (incorrect use of 
+GOGC=5 round=12 final.test fault:fatal error: found pointer to free object
+GOGC=100 round=1 base.test pass
+GOGC=100 round=1 final.test pass
+GOGC=100 round=2 base.test pass
+GOGC=100 round=2 final.test pass
+GOGC=100 round=3 base.test pass
+GOGC=100 round=3 final.test pass
+GOGC=100 round=4 base.test pass
+GOGC=100 round=4 final.test fault:fatal error: found pointer to free object
+GOGC=100 round=5 base.test pass
+GOGC=100 round=5 final.test pass
+GOGC=100 round=6 base.test pass
+GOGC=100 round=6 final.test pass
+GOGC=100 round=7 base.test pass
+GOGC=100 round=7 final.test pass
+GOGC=100 round=8 base.test pass
+GOGC=100 round=8 final.test pass
+GOGC=100 round=9 base.test pass
+GOGC=100 round=9 final.test pass
+GOGC=100 round=10 base.test pass
+GOGC=100 round=10 final.test pass
+GOGC=100 round=11 base.test pass
+GOGC=100 round=11 final.test pass
+GOGC=100 round=12 base.test pass
+GOGC=100 round=12 final.test pass
+## batch b (24 rounds GOGC=5; overlapped other experiments)
+GOGC=5 round=1 base.test pass
+GOGC=5 round=1 final.test pass
+GOGC=5 round=2 base.test pass
+GOGC=5 round=2 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=3 base.test pass
+GOGC=5 round=3 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=4 base.test pass
+GOGC=5 round=4 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=5 base.test pass
+GOGC=5 round=5 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=6 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=6 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=7 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=7 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=8 base.test pass
+GOGC=5 round=8 final.test pass
+GOGC=5 round=9 base.test pass
+GOGC=5 round=9 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=10 base.test pass
+GOGC=5 round=10 final.test fail
+GOGC=5 round=11 base.test pass
+GOGC=5 round=11 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=12 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=12 final.test pass
+GOGC=5 round=13 base.test pass
+GOGC=5 round=13 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=14 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=14 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=15 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=15 final.test fault:fatal error: found bad pointer in Go heap (incorrect use of 
+GOGC=5 round=16 base.test pass
+GOGC=5 round=16 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=17 base.test pass
+GOGC=5 round=17 final.test pass
+GOGC=5 round=18 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=18 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=19 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=19 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=20 base.test pass
+GOGC=5 round=20 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=21 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=21 final.test pass
+GOGC=5 round=22 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=22 final.test pass
+GOGC=5 round=23 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=23 final.test pass
+GOGC=5 round=24 base.test pass
+GOGC=5 round=24 final.test pass
+## batch c (30 rounds GOGC=5; quiet host)
+GOGC=5 round=1 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=1 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=2 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=2 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=3 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=3 final.test pass
+GOGC=5 round=4 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=4 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=5 base.test fault:fatal error: found bad pointer in Go heap (incorrect use of 
+GOGC=5 round=5 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=6 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=6 final.test pass
+GOGC=5 round=7 base.test pass
+GOGC=5 round=7 final.test pass
+GOGC=5 round=8 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=8 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=9 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=9 final.test pass
+GOGC=5 round=10 base.test pass
+GOGC=5 round=10 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=11 base.test fail
+GOGC=5 round=11 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=12 base.test pass
+GOGC=5 round=12 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=13 base.test pass
+GOGC=5 round=13 final.test pass
+GOGC=5 round=14 base.test pass
+GOGC=5 round=14 final.test pass
+GOGC=5 round=15 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=15 final.test fault:fatal error: found bad pointer in Go heap (incorrect use of 
+GOGC=5 round=16 base.test pass
+GOGC=5 round=16 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=17 base.test pass
+GOGC=5 round=17 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=18 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=18 final.test pass
+GOGC=5 round=19 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=19 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=20 base.test fault:fatal error: found bad pointer in Go heap (incorrect use of 
+GOGC=5 round=20 final.test pass
+GOGC=5 round=21 base.test pass
+GOGC=5 round=21 final.test pass
+GOGC=5 round=22 base.test pass
+GOGC=5 round=22 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=23 base.test fault:fatal error: found bad pointer in Go heap (incorrect use of 
+GOGC=5 round=23 final.test pass
+GOGC=5 round=24 base.test fault:fatal error: found bad pointer in Go heap (incorrect use of 
+GOGC=5 round=24 final.test pass
+GOGC=5 round=25 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=25 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=26 base.test pass
+GOGC=5 round=26 final.test pass
+GOGC=5 round=27 base.test pass
+GOGC=5 round=27 final.test fail
+GOGC=5 round=28 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=28 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=29 base.test pass
+GOGC=5 round=29 final.test fault:fatal error: found pointer to free object
+GOGC=5 round=30 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=30 final.test pass
+## controls on final: mapRows disabled (10 rounds)
+GOGC=5 round=1 nommap.test pass
+GOGC=5 round=2 nommap.test pass
+GOGC=5 round=3 nommap.test fault:fatal error: found pointer to free object
+GOGC=5 round=4 nommap.test fault:fatal error: found bad pointer in Go heap (incorrect use of 
+GOGC=5 round=5 nommap.test pass
+GOGC=5 round=6 nommap.test fault:fatal error: found pointer to free object
+GOGC=5 round=7 nommap.test pass
+GOGC=5 round=8 nommap.test fault:fatal error: found pointer to free object
+GOGC=5 round=9 nommap.test fault:fatal error: found bad pointer in Go heap (incorrect use of 
+GOGC=5 round=10 nommap.test fault:fatal error: found pointer to free object
+## controls on final: GOEXPERIMENT=nogreenteagc (12 rounds)
+GOGC=5 round=1 final-nogt.test fault:fatal error: found pointer to free object
+GOGC=5 round=2 final-nogt.test pass
+GOGC=5 round=3 final-nogt.test pass
+GOGC=5 round=4 final-nogt.test fault:fatal error: found pointer to free object
+GOGC=5 round=5 final-nogt.test fault:fatal error: found bad pointer in Go heap (incorrect use of 
+GOGC=5 round=6 final-nogt.test pass
+GOGC=5 round=7 final-nogt.test fault:fatal error: found pointer to free object
+GOGC=5 round=8 final-nogt.test pass
+GOGC=5 round=9 final-nogt.test fault:fatal error: found pointer to free object
+GOGC=5 round=10 final-nogt.test fault:fatal error: found pointer to free object
+GOGC=5 round=11 final-nogt.test pass
+GOGC=5 round=12 final-nogt.test fault:fatal error: found pointer to free object

@@ -1,0 +1,22 @@
+--- zeros3.go
++++ zeros3.go
+@@ -102502,6 +102502,8 @@
+ 
+ // layoutDelta derives an envelope's read layout (header pieces, per-frame or per-segment pieces) and its
+ // COPY spans. Piece k of o.pieces covers blob bytes [ends[k-1], ends[k]).
++var df81LayCheck func(dec, enc []xdOp, err error)
++
+ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64, fcopies [][]xdOp) error {
+ 	ends := make([]int64, len(o.pieces))
+ 	var acc int64
+@@ -102602,6 +102604,10 @@
+ 			// DF81: a frame the encoder just wrote comes with the copies its payload decodes to; a primed
+ 			// frame is still decoded, for its dictionary's reads
+ 			if len(fcopies) == len(h.frames) && f.mode&xdModeDict == 0 {
++				if df81LayCheck != nil {
++					ops, err := xdDecodeFrameWith(&h, i, blob[f.poff:f.poff+f.plen], dict)
++					df81LayCheck(ops, fcopies[i], err)
++				}
+ 				add(fcopies[i])
+ 				continue
+ 			}

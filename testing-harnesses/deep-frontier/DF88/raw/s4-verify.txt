@@ -1,0 +1,114 @@
+DF88 section 4 -- DF87 deep verify: proof timing, memory bounds
+================================================================
+
+1. Proof equivalence (hook placement)
+   DF87 fired every manifest's hookVerifyWholeObj before any whole-pass read, so no test could put damage
+   between two reads of the pass. Freshness itself held: every chunk a reference uses is read by casReadH
+   after the scan, and a kept read is bytes this pass read and verified (never a serving, memo, locator or
+   page-cache verdict). Sharing one fresh read among the references the plan assigns it is the same
+   obligation the incumbent's per-manifest re-read meets: in both, a manifest is judged on bytes read
+   after the scan; with budget 0 every reference has its own read.
+   DF88: member hooks fire just before each member's earliest read is issued (non-members first, as
+   their verdict is settled by metadata); in the parallel path under the claim lock, so no later read is
+   issued before an earlier read's hooks ran.
+   TestDF88WholeDamageBetweenReads (every layout; budgets 0/300 KiB/64 MiB; workers 1 and 4; one plan
+   and one-group windows): damage at the middle member's hook to the chunk with references on both sides.
+   Workers 1: exactly the members with a reference served by a read issued after the damage report it.
+   Workers 4: those, plus at most members whose reads were claimed earlier (superset bounded by namers).
+   On the pin (DF87): fails -- the damage lands before every read, so members served before it report
+   too ("reported without a read after the damage"): the timing could not be expressed.
+
+2. Whole-pass plan state (wholePlanRefs)
+   Plan arrays and execution state grew with all references at once (seqM/seqR/seqC/next 16 B/ref; per
+   read 45 B; per member 40 B; plus a digest-sized owner array). Groups share no chunk, so Belady keeps
+   nothing across a group boundary: the pass now plans and runs windows of whole groups of about 2^18
+   references (one larger group alone) in the same order -- identical reads, uses, keeps and hook order.
+   Aux state is bounded by the window (or largest group); member collection (4 B/ref) and the scan's own
+   metadata (>= 40 B/ref) remain proportional to the store. One digest-sized scratch array is reused
+   across windows (dense, as before; no per-window table).
+   TestDF88WholeWindowsEqualOnePlan: windows of 1, 7 and 2^18 references equal one plan and the incumbent
+   under logical (length, digest) and physical damage, budgets 0/300K/64M, workers 1/4, every layout.
+
+3. Body proofs (verifyBodiesDeep)
+   Synthetic authority store (code/genversions.py 200 files x 5 versions + two 40 MiB files; DF87 lab
+   build, optimize -deep: 265 applied, 424 live bodies). Peak RSS by phase (pin): scan 70 MiB, whole 39,
+   bodies 141. Bodies with 1 worker still reach 104 MiB: the pool's 32 MiB of kept pieces plus one large
+   proof's caches, times GC headroom (GOGC 50: 97, 25: 85). Allocation profile: 106 of 368 MB of the
+   phase was verifyBodyIn's fresh 256 KiB read buffer per body.
+   DF88:
+   - read buffers come from a pass-local pool: phase allocation 368 -> 257 MB, phase CPU equal or up to 6% lower;
+   - contexts are admitted against one byte budget (verifyReuseBudget: 64 MiB, an eighth of a memory
+     limit), charging each body its cache caps clipped to its size (pieces, delta frames, window cache);
+     a body above the budget runs alone. Body-proof cache memory is now at most pool (budget/2) + budget
+     whatever the worker count. On this store the budget does not bind at 4-16 workers: peak and wall
+     equal the pin (below). TestDF88BodyProofsWithinBudget: incumbent-equal results (healthy, shared base
+     chunk damaged), gate peak <= max(budget, largest body), serialized at 3 MiB, parallel at 64 MiB.
+   - A first estimate charging full caps regardless of size serialized deltas under GOMEMLIMIT=256MiB
+     (phase wall 0.125 -> 0.177 s); replaced by the size-clipped estimate (0.111-0.116 s).
+
+   bodies phase, rotated (DF87_PHASES=1; cpu s, wall s, peak KiB, phase alloc bytes):
+     ZEROS3_MAINT_WORKERS=4 pin cpu=0.412 wall=0.115 hwm_kib=113648 alloc=368511760 
+     ZEROS3_MAINT_WORKERS=4 cand cpu=0.412 wall=0.118 hwm_kib=115540 alloc=258444120 
+     ZEROS3_MAINT_WORKERS=16 pin cpu=0.427 wall=0.119 hwm_kib=125064 alloc=363941608 
+     ZEROS3_MAINT_WORKERS=16 cand cpu=0.430 wall=0.120 hwm_kib=123800 alloc=260555504 
+     GOMEMLIMIT=256MiB ZEROS3_MAINT_WORKERS=16 pin cpu=0.462 wall=0.128 hwm_kib=96944 alloc=382934464 
+     GOMEMLIMIT=256MiB ZEROS3_MAINT_WORKERS=16 cand cpu=0.416 wall=0.111 hwm_kib=94248 alloc=276859912 
+     ZEROS3_MAINT_WORKERS=4 pin cpu=0.425 wall=0.121 hwm_kib=117808 alloc=368520952 
+     ZEROS3_MAINT_WORKERS=4 cand cpu=0.400 wall=0.109 hwm_kib=118056 alloc=258871192 
+     ZEROS3_MAINT_WORKERS=16 pin cpu=0.417 wall=0.114 hwm_kib=124868 alloc=365546768 
+     ZEROS3_MAINT_WORKERS=16 cand cpu=0.397 wall=0.113 hwm_kib=126960 alloc=255819080 
+     GOMEMLIMIT=256MiB ZEROS3_MAINT_WORKERS=16 pin cpu=0.428 wall=0.119 hwm_kib=93068 alloc=381789104 
+     GOMEMLIMIT=256MiB ZEROS3_MAINT_WORKERS=16 cand cpu=0.418 wall=0.116 hwm_kib=95304 alloc=275685480 
+
+   full deep verify, rotated A/B/A (first gate estimate; peak noise +-10 MiB between identical runs):
+     pin cpu=1.482 wall=1.150 hwm_kib=147536 auth=424/424 issues=0 dig=e3b0c44298fc 
+     cand cpu=1.471 wall=1.109 hwm_kib=143712 auth=424/424 issues=0 dig=e3b0c44298fc 
+     pin cpu=1.505 wall=1.138 hwm_kib=136268 auth=424/424 issues=0 dig=e3b0c44298fc 
+     cand cpu=1.468 wall=1.124 hwm_kib=134264 auth=424/424 issues=0 dig=e3b0c44298fc 
+     pin cpu=1.526 wall=0.944 hwm_kib=142536 auth=424/424 issues=0 dig=e3b0c44298fc 
+     pin cpu=1.395 wall=0.608 hwm_kib=135336 auth=424/424 issues=0 dig=e3b0c44298fc 
+     pin cpu=1.382 wall=0.634 hwm_kib=146028 auth=424/424 issues=0 dig=e3b0c44298fc 
+     cand cpu=1.379 wall=0.643 hwm_kib=137664 auth=424/424 issues=0 dig=e3b0c44298fc 
+     pin cpu=1.432 wall=0.536 hwm_kib=114604 auth=424/424 issues=0 dig=e3b0c44298fc 
+     cand cpu=1.492 wall=0.479 hwm_kib=114684 auth=424/424 issues=0 dig=e3b0c44298fc 
+     pin cpu=1.450 wall=0.486 hwm_kib=117556 auth=424/424 issues=0 dig=e3b0c44298fc 
+     pin cpu=1.393 wall=0.446 hwm_kib=110612 auth=424/424 issues=0 dig=e3b0c44298fc 
+
+4. Reachability-scan allocations (DF87: ~6.5 KB per manifest at 120k objects)
+   Profile (20,000 objects of 100 B-40 KB, flat store, deep scan, 1 worker; alloc_space): 89% of the
+   scan's 467 MB is readPackedRecord -- one fresh buffer per chunk the deep chunk check reads, verifies and
+   drops. Manifest metadata (analyzeManifest) is ~750 B per manifest. DF87's per-manifest figure was
+   chunk payload, not metadata.
+   DF88: the deep chunk check's handles read records into per-worker buffers (packHandles.scratch;
+   blocked/deflate payloads decode into a reused buffer; native-dictionary output is never reused). Every
+   record is still read from storage, its header checked and its decoded digest verified at its own
+   check, in the same order (TestP3_DeepVerifyFindsCorruptionDuringScan passes). Other readers are
+   unchanged (their bytes outlive the read).
+   Full deep verify, rotated A/B/A x3 (cpu s, wall s, peak KiB, bytes allocated, GCs; issue digests equal):
+     mstore pin cpu=1.444 wall=0.742 hwm_kib=76876 alloc=547282096 gcs=26 issues=0 dig=e3b0c44298fc 
+     mstore cand cpu=0.663 wall=0.225 hwm_kib=78716 alloc=116158136 gcs=6 issues=0 dig=e3b0c44298fc 
+     mstore pin cpu=0.894 wall=0.291 hwm_kib=83676 alloc=549446440 gcs=23 issues=0 dig=e3b0c44298fc 
+     mstore cand cpu=0.693 wall=0.246 hwm_kib=78684 alloc=115995808 gcs=6 issues=0 dig=e3b0c44298fc 
+     mstore pin cpu=0.913 wall=0.289 hwm_kib=120900 alloc=547122200 gcs=20 issues=0 dig=e3b0c44298fc 
+     mstore pin cpu=0.894 wall=0.294 hwm_kib=88360 alloc=547233592 gcs=22 issues=0 dig=e3b0c44298fc 
+     mstore pin cpu=0.943 wall=0.317 hwm_kib=92696 alloc=549454464 gcs=23 issues=0 dig=e3b0c44298fc 
+     mstore pin cpu=0.921 wall=0.303 hwm_kib=90584 alloc=548331912 gcs=22 issues=0 dig=e3b0c44298fc 
+     mstore cand cpu=0.669 wall=0.221 hwm_kib=76412 alloc=115694520 gcs=6 issues=0 dig=e3b0c44298fc 
+     astore pin cpu=1.648 wall=0.618 hwm_kib=107352 alloc=780981848 gcs=111 issues=0 dig=e3b0c44298fc 
+     astore cand cpu=1.382 wall=0.428 hwm_kib=109836 alloc=473313728 gcs=61 issues=0 dig=e3b0c44298fc 
+     astore pin cpu=1.492 wall=0.476 hwm_kib=110480 alloc=780384312 gcs=90 issues=0 dig=e3b0c44298fc 
+     astore cand cpu=1.345 wall=0.413 hwm_kib=107524 alloc=471981608 gcs=61 issues=0 dig=e3b0c44298fc 
+     astore pin cpu=1.557 wall=0.494 hwm_kib=120132 alloc=781757488 gcs=101 issues=0 dig=e3b0c44298fc 
+     astore pin cpu=1.536 wall=0.500 hwm_kib=114228 alloc=780229816 gcs=101 issues=0 dig=e3b0c44298fc 
+     astore pin cpu=1.539 wall=0.483 hwm_kib=108892 alloc=780681128 gcs=103 issues=0 dig=e3b0c44298fc 
+     astore pin cpu=1.552 wall=0.499 hwm_kib=109924 alloc=781079152 gcs=94 issues=0 dig=e3b0c44298fc 
+     astore cand cpu=1.349 wall=0.418 hwm_kib=110692 alloc=473467648 gcs=60 issues=0 dig=e3b0c44298fc 
+   mstore: CPU 0.91 -> 0.67 s (-26%), wall 0.30 -> 0.23 s, alloc 548 -> 116 MB, GCs 22 -> 6.
+   astore: CPU 1.54 -> 1.36 s (-12%), wall 0.49 -> 0.42 s, alloc 781 -> 473 MB. Peak RSS unchanged.
+   TestDF88DeepChunkCheckScratchReads: three damaged chunks (pack start, middle, end) flagged exactly as
+   independent fresh reads reject them, workers 1/4, repeated, every layout. 93 verify-path tests pass.
+
+5. Not done
+   - Physically sorted remote issue and dependency-ordered body proofs: not attempted; windowing keeps
+     the plan's order, so either can be added per window. Batched chunk-pass reads stay out
+     (TestP3_DeepVerifyFindsCorruptionDuringScan's contract); DF88's buffer reuse keeps one read per check.

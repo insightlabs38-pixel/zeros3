@@ -1,0 +1,781 @@
+//go:build df113lab
+
+package main
+
+// DF113 lab harness (research; DF110 harness adapted: derived from F34 TestF34Lab/TestF34Read). Copied into a disposable engine worktree
+// (baseline or candidate) and built with -tags df113lab; it uses only APIs present in both.
+//
+// TestDF113Lab (DF113_MANIFEST, DF113_KEEP, DF113_POLICY=default|strong, DF113_STAGES of o=optimize, k=offline compact,
+// g=online maintenance) PUTs every version of the manifest, runs the stages, reads every version back exactly and
+// runs verify -deep; it prints DF113STAGE (cpu, wall, io), DF113OPT (report) and DF113BYTES (allocated store bytes).
+// TestDF113Read (DF113_STORE, DF113_MANIFEST) times read classes against the original files (byte-exact oracle):
+// classes r1 r4k r4ka r64k r1m edge rep near seq whole conc4; passes cold (fresh open), warm (same requests),
+// fresh (new requests on the warm store).
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"math/rand"
+	"os"
+	"os/exec"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df113Range(s *Store, man manifestV1, off, end int64) ([]byte, error) {
+	rd := s.openObjectReader(man, byteRange{off, end})
+	defer rd.close()
+	out := make([]byte, 0, end-off+1)
+	for {
+		b, err := rd.next()
+		out = append(out, b...)
+		if err != nil {
+			if err.Error() == "EOF" {
+				return out, nil
+			}
+			return out, err
+		}
+	}
+}
+
+func f34CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func f34IO() [4]int64 {
+	var out [4]int64
+	b, err := os.ReadFile("/proc/self/io")
+	if err != nil {
+		return out
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		f := strings.Fields(l)
+		if len(f) != 2 {
+			continue
+		}
+		v, _ := strconv.ParseInt(f[1], 10, 64)
+		switch f[0] {
+		case "rchar:":
+			out[0] = v
+		case "wchar:":
+			out[1] = v
+		case "read_bytes:":
+			out[2] = v
+		case "write_bytes:":
+			out[3] = v
+		}
+	}
+	return out
+}
+
+type f34Row struct {
+	key, path string
+	vi        int
+}
+
+func df113Policy(name string) OptimizePolicy {
+	repPQnoNest = os.Getenv("DF113_NONEST") == "1" // A/B: repeated columns opaque, as before DF113
+	p := defaultServeOptimizePolicy()
+	switch name {
+	case "", "default":
+	case "strong": // archive profile plus B8 canonical, B9 executables, B10 splice, hard codecs (F34 "strong")
+		p.Profile, p.Order = "archive", "oldest"
+		p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
+		p.Canonical, p.Executables, p.Splice, p.HardCodecs = true, true, true, true
+	case "archive": // the archive profile (read weights 0) with the default options
+		p.Profile, p.Order = "archive", "oldest"
+	case "hot": // the serving default under the hot (read-latency) profile
+		p.Profile = "hot"
+	case "nozn7": // DF113 ablation: the serving default without ZN7 options
+		p.NoZN7 = true
+	case "norep": // control: the serving default without structural representations
+		p.AllowRep = false
+	case "nodelta": // diagnostic: structural representations only
+		p.AllowDelta = false
+	default:
+		panic("policy " + name)
+	}
+	return p
+}
+
+func df113Stage(name string, c0 time.Duration, w0 time.Time, io0 [4]int64, extra string) {
+	io := f34IO()
+	fmt.Printf("DF113STAGE\t%s\tcpu=%.3f\twall=%.3f\trchar=%d\twchar=%d\twrite_bytes=%d%s\n", name, (f34CPU() - c0).Seconds(),
+		time.Since(w0).Seconds(), io[0]-io0[0], io[1]-io0[1], io[3]-io0[3], extra)
+}
+
+func df113Bytes(dir, stage string) {
+	out, _ := exec.Command("du", "-sB1", dir).Output()
+	app, _ := exec.Command("du", "-sb", dir).Output()
+	fmt.Printf("DF113BYTES\t%s\tallocated=%s\tapparent=%s\n", stage, strings.Fields(string(out))[0], strings.Fields(string(app))[0])
+}
+
+func TestDF113Lab(t *testing.T) {
+	mf := os.Getenv("DF113_MANIFEST")
+	if mf == "" {
+		t.Skip("set DF113_MANIFEST")
+	}
+	hist := f34LoadHist(t, mf)
+	if v, err := strconv.Atoi(os.Getenv("DF113_SEALMIN_KIB")); err == nil && v > 0 {
+		segMinSealBytes = int64(v) << 10 // let a quiet small segment seal (steady-state variant, as F38)
+	}
+	dir := t.TempDir()
+	if d := os.Getenv("DF113_KEEP"); d != "" {
+		dir = d
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	reuse := os.Getenv("DF113_REUSE") == "1" // run the stages on an existing store built from the same manifest
+	if !reuse {
+		mustOK(t, s.CreateBucket("b"))
+	}
+	c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+	var logical int64
+	nver := 0
+	for _, k := range slices.Sorted(maps.Keys(hist)) {
+		for _, b := range hist[k] {
+			if reuse {
+				break
+			}
+			_, err = s.PutObject("b", k, b, "application/octet-stream", nil)
+			mustOK(t, err)
+			logical += int64(len(b))
+			nver++
+		}
+	}
+	df113Stage("put", c0, w0, io0, fmt.Sprintf("\tkeys=%d\tversions=%d\tlogical=%d", len(hist), nver, logical))
+	mustOK(t, s.Close())
+	df113Bytes(dir, "put")
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	for _, stage := range os.Getenv("DF113_STAGES") {
+		switch stage {
+		case 'o':
+			pol := df113Policy(os.Getenv("DF113_POLICY"))
+			var hwm0 runtime.MemStats
+			runtime.ReadMemStats(&hwm0)
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			if pp := os.Getenv("DF113_PPROF"); pp != "" {
+				pf, err := os.Create(pp)
+				mustOK(t, err)
+				mustOK(t, pprof.StartCPUProfile(pf))
+			}
+			rep, err := s.AuthorityOptimize(t.Context(), pol)
+			if os.Getenv("DF113_PPROF") != "" {
+				pprof.StopCPUProfile()
+			}
+			mustOK(t, err)
+			df113Stage("optimize", c0, w0, io0, fmt.Sprintf("\tapplied=%d\tfailed=%d\twritten=%d\tpolicy=%s\theap_mib=%d", rep.Applied, rep.Failed, rep.Written, os.Getenv("DF113_POLICY"), rep.HeapMiB))
+			r2 := rep // both engines: the whole report without its per-object lists
+			r2.Changes = nil
+			j, _ := json.Marshal(r2)
+			fmt.Printf("DF113OPT\t%s\n", j)
+			forms := map[string]int{}
+			for _, ch := range rep.Changes {
+				forms[ch.To]++
+				fmt.Printf("DF113CHANGE\t%s\t%s\t%s->%s\td%d\t%s\n", ch.SHA[:12], ch.Key, ch.From, ch.To, ch.Depth, ch.Status)
+			}
+			fmt.Printf("DF113STATE\tcdc=%d/%d\tplanned=%d/%d\treps=%d\tdeltas=%d\tcomponents=%d\tmeta=%d\toptions=%d\n", rep.CDCOnly.Bytes, rep.CDCOnly.ComponentBytes, rep.Planned.Bytes, rep.Planned.ComponentBytes, rep.Planned.Reps, rep.Planned.Deltas, rep.Planned.Components, rep.Planned.MetaBytes, rep.Options)
+			fmt.Printf("DF113FORMS\t%v\n", forms)
+		case 'z': // DF113: the legacy group migrator (offers ZN7 containers), as TestAuthorityZN7ModelHistory runs it
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			rep, err := s.AuthorityMigrateContext(t.Context(), AuthPolicy{Order: "oldest", MinSaving: 0.05, MaxDepth: 2, MaxBases: 2, MaxReadAmp: -1, AllowDelta: true, AllowRep: true, Workers: 2, Apply: true})
+			mustOK(t, err)
+			reasons := map[string]int{}
+			for _, p := range rep.Plans {
+				reasons[p.Reason]++
+				fmt.Printf("DF113PLAN\t%.12s\tform=%s\treason=%q\tsaving=%.3f\tadded=%d\tcdc=%d\tbases=%v\n", p.SHA, p.Form, p.Reason, p.Saving, p.AddedBytes, p.CDCBytes, p.Bases)
+			}
+			df113Stage("migrate", c0, w0, io0, fmt.Sprintf("\treasons=%v", reasons))
+		case 'r': // DF113: force structural representations only (kind 8 for models), as TestDF113ForceRep
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			rep, err := s.AuthorityMigrateContext(t.Context(), AuthPolicy{AllowRep: true, MinSaving: -100, Apply: true, Workers: 2, NoZN7: true})
+			mustOK(t, err)
+			forms := map[string]int{}
+			for _, p := range rep.Plans {
+				forms[p.Form]++
+			}
+			df113Stage("forcerep", c0, w0, io0, fmt.Sprintf("\tforms=%v", forms))
+		case 'g':
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			for range 4 {
+				_, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+				mustOK(t, err)
+			}
+			df113Stage("maint", c0, w0, io0, "")
+		case 'k':
+			mustOK(t, s.Close())
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			co := defaultCompactOptions()
+			if v, err := strconv.Atoi(os.Getenv("DF113_PACKMIN_KIB")); err == nil && v > 0 {
+				co.MinBytes = int64(v) << 10 // small-store variant: pack loose components below the 8 MiB batch floor
+			}
+			_, err := compactStore(dir, co)
+			mustOK(t, err)
+			df113Stage("compact", c0, w0, io0, "")
+			s, err = openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+		}
+		mustOK(t, s.Close())
+		df113Bytes(dir, string(stage))
+		s, err = openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+	}
+	nread := 0
+	for key, vs := range hist {
+		old, _, err := s.ListVersions("b", key)
+		mustOK(t, err)
+		for i := range vs {
+			var man manifestV1
+			if i == len(vs)-1 {
+				_, man, err = s.HeadObject("b", key)
+			} else {
+				man, err = s.readVerifiedManifest(old[i].manifestUUID, old[i].manifestSHA256)
+			}
+			mustOK(t, err)
+			b, err := df113Range(s, man, 0, man.TotalLength-1)
+			mustOK(t, err)
+			if !bytes.Equal(b, vs[i]) {
+				t.Fatalf("%s v%d differs", key, i)
+			}
+			nread++
+		}
+	}
+	mustOK(t, s.Close())
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	c0, w0, io0 = f34CPU(), time.Now(), f34IO()
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("verify -deep: %+v", v.Issues)
+	}
+	df113Stage("verify", c0, w0, io0, "")
+	mustOK(t, s.Close())
+	fmt.Printf("DF113CHECK\treads=%d\texact=%d\tverify_deep=ok\tpeak_rss_kib=%d\n", nread, nread, f34HWM())
+}
+
+func f34LoadHist(t *testing.T, mf string) map[string][][]byte {
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	var rows []f34Row
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		vi, _ := strconv.Atoi(f[1])
+		rows = append(rows, f34Row{f[0], f[5], vi})
+	}
+	slices.SortStableFunc(rows, func(a, b f34Row) int { return a.vi - b.vi })
+	hist := map[string][][]byte{}
+	for _, r := range rows {
+		b, err := os.ReadFile(r.path)
+		mustOK(t, err)
+		hist[r.key] = append(hist[r.key], b)
+	}
+	return hist
+}
+
+func f34Env(name string, def int) int {
+	if v, err := strconv.Atoi(os.Getenv(name)); err == nil {
+		return v
+	}
+	return def
+}
+
+func f34HWMReset() { os.WriteFile("/proc/self/clear_refs", []byte("5"), 0) }
+
+func f34HWM() int64 {
+	b, _ := os.ReadFile("/proc/self/status")
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(l, "VmHWM:") {
+			f := strings.Fields(l)
+			v, _ := strconv.ParseInt(f[1], 10, 64)
+			return v
+		}
+	}
+	return 0
+}
+
+type f34Tgt struct {
+	key string
+	vi  int
+}
+
+type f34Req struct {
+	x        f34Tgt
+	off, end int64 // inclusive end
+}
+
+func f34Requests(class string, seed int64, tg []f34Tgt, hist map[string][][]byte, maxOps int) []f34Req {
+	r := rand.New(rand.NewSource(seed))
+	size := func(x f34Tgt) int64 { return int64(len(hist[x.key][x.vi])) }
+	pick := func() f34Tgt { return tg[r.Intn(len(tg))] }
+	rnd := func(x f34Tgt, n int64) f34Req {
+		sz := size(x)
+		n = min(n, sz)
+		off := int64(0)
+		if sz > n {
+			off = r.Int63n(sz - n + 1)
+		}
+		return f34Req{x, off, off + n - 1}
+	}
+	var out []f34Req
+	switch class {
+	case "r1":
+		for range maxOps {
+			out = append(out, rnd(pick(), 1))
+		}
+	case "r4k", "conc4":
+		for range maxOps {
+			out = append(out, rnd(pick(), 4096))
+		}
+	case "r4ka":
+		for range maxOps {
+			x := pick()
+			sz := size(x)
+			off := int64(0)
+			if sz > 4096 {
+				off = r.Int63n(sz/4096) * 4096
+			}
+			out = append(out, f34Req{x, off, min(off+4095, sz-1)})
+		}
+	case "r64k":
+		for range maxOps {
+			out = append(out, rnd(pick(), 64<<10))
+		}
+	case "r1m":
+		for range max(1, maxOps/4) {
+			out = append(out, rnd(pick(), 1<<20))
+		}
+	case "edge":
+		for _, x := range tg {
+			sz := size(x)
+			out = append(out, f34Req{x, 0, 0}, f34Req{x, sz - 1, sz - 1}, f34Req{x, max(0, sz-4096), sz - 1})
+			if sz > 8192 {
+				out = append(out, f34Req{x, sz/2 - 2048, sz/2 + 2047})
+			}
+		}
+	case "rep":
+		for range max(1, maxOps/8) {
+			q := rnd(pick(), 4096)
+			for range 8 {
+				out = append(out, q)
+			}
+		}
+	case "near":
+		for range max(1, maxOps/8) {
+			x := pick()
+			sz := size(x)
+			a := int64(0)
+			if sz > 8*32<<10 {
+				a = r.Int63n(sz - 8*32<<10)
+			}
+			for i := range int64(8) {
+				off := min(a+i*32<<10, max(0, sz-4096))
+				out = append(out, f34Req{x, off, min(off+4095, sz-1)})
+			}
+		}
+	case "seq":
+		for range max(1, maxOps/16) {
+			x := pick()
+			sz := size(x)
+			a := int64(0)
+			if sz > 16*64<<10 {
+				a = r.Int63n(sz - 16*64<<10)
+			}
+			for i := range int64(16) {
+				off := a + i*64<<10
+				if off >= sz {
+					break
+				}
+				out = append(out, f34Req{x, off, min(off+64<<10-1, sz-1)})
+			}
+		}
+	case "whole":
+		for _, x := range tg {
+			out = append(out, f34Req{x, 0, size(x) - 1})
+		}
+	default:
+		if kib, err := strconv.Atoi(strings.TrimPrefix(class, "rk")); strings.HasPrefix(class, "rk") && err == nil { // DF113: rkN, N KiB
+			for range max(1, maxOps/4) {
+				out = append(out, rnd(pick(), int64(kib)<<10))
+			}
+			break
+		}
+		panic("class " + class)
+	}
+	return out
+}
+
+func TestDF113Read(t *testing.T) {
+	store, mf := os.Getenv("DF113_STORE"), os.Getenv("DF113_MANIFEST")
+	if store == "" || mf == "" {
+		t.Skip("set DF113_STORE and DF113_MANIFEST")
+	}
+	hist := f34LoadHist(t, mf)
+	var tg []f34Tgt
+	for _, k := range slices.Sorted(maps.Keys(hist)) {
+		for i := range hist[k] {
+			tg = append(tg, f34Tgt{k, i})
+		}
+	}
+	classes := strings.Split(f34Or(os.Getenv("DF113_CLASSES"), "r1,r4k,r4ka,r64k,r1m,edge,rep,near,seq,whole,conc4"), ",")
+	seed := int64(f34Env("DF113_SEED", 3434))
+	maxOps := f34Env("DF113_MAXOPS", 64)
+	maxSec := float64(f34Env("DF113_MAXSEC", 90))
+	passes := strings.Split(f34Or(os.Getenv("DF113_PASSES"), "cold,warm"), ",")
+	fmt.Printf("DF113RUN\tstore=%s\ttargets=%d\tclasses=%s\tseed=%d\tmaxops=%d\tgomaxprocs=%d\n", store, len(tg), strings.Join(classes, ","), seed, maxOps, runtime.GOMAXPROCS(0))
+
+	var obsMu sync.Mutex
+	var obsRS repReadStats
+	var obsCT repCodecTrace
+	var obsN int64
+	repSourceObserver = func(st repReadStats, cw repCodecTrace) {
+		obsMu.Lock()
+		obsRS.Chunks += st.Chunks
+		obsRS.StoredBytes += st.StoredBytes
+		obsRS.LogicalBytes += st.LogicalBytes
+		obsCT.add(cw)
+		obsN++
+		obsMu.Unlock()
+	}
+	defer func() { repSourceObserver = nil }()
+
+	for ci, class := range classes {
+		reqs := f34Requests(class, seed+int64(ci)*7919, tg, hist, maxOps)
+		s, err := openStoreWith(store, true, true, false)
+		mustOK(t, err)
+		mans := map[f34Tgt]manifestV1{}
+		for _, x := range tg {
+			vs := hist[x.key]
+			if x.vi == len(vs)-1 {
+				_, m, err := s.HeadObject("b", x.key)
+				mustOK(t, err)
+				mans[x] = m
+				continue
+			}
+			old, _, err := s.ListVersions("b", x.key)
+			mustOK(t, err)
+			m, err := s.readVerifiedManifest(old[x.vi].manifestUUID, old[x.vi].manifestSHA256)
+			mustOK(t, err)
+			mans[x] = m
+		}
+		check := func(q f34Req, b []byte) {
+			want := hist[q.x.key][q.x.vi][q.off : q.end+1]
+			if !bytes.Equal(b, want) {
+				t.Fatalf("DF113EXACT FAIL class=%s key=%s v%d range %d-%d: got %d bytes, sha %x want %x", class, q.x.key, q.x.vi, q.off, q.end, len(b), sha256.Sum256(b), sha256.Sum256(want))
+			}
+		}
+		for _, pass := range passes {
+			reqs := reqs
+			if pass == "fresh" { // warm process and page caches, different requests (seeded apart)
+				reqs = f34Requests(class, seed+int64(ci)*7919+104729, tg, hist, maxOps)
+			}
+			if pass == "cold" && os.Getenv("DF113_DROP") == "1" {
+				runtime.GC()
+				os.WriteFile("/proc/sys/vm/drop_caches", []byte("1"), 0)
+			}
+			var prof *os.File
+			if pp := os.Getenv("DF113_PROF"); pp != "" && (os.Getenv("DF113_PROFPASS") == "" || os.Getenv("DF113_PROFPASS") == pass+":"+class) {
+				prof, err = os.Create(fmt.Sprintf("%s.%s.%s.pprof", pp, class, pass))
+				mustOK(t, err)
+				mustOK(t, pprof.StartCPUProfile(prof))
+			}
+			obsMu.Lock()
+			obsRS, obsCT, obsN = repReadStats{}, repCodecTrace{}, 0
+			obsMu.Unlock()
+			var m0, m1 runtime.MemStats
+			runtime.ReadMemStats(&m0)
+			f34HWMReset()
+			io0 := f34IO()
+			c0 := f34CPU()
+			w0 := time.Now()
+			var lat []float64
+			var latMu sync.Mutex
+			var outBytes int64
+			deadline := w0.Add(time.Duration(maxSec * float64(time.Second)))
+			if class == "conc4" {
+				var wg sync.WaitGroup
+				for g := range 4 {
+					wg.Add(1)
+					go func(g int) {
+						defer wg.Done()
+						for i := g; i < len(reqs); i += 4 {
+							if time.Now().After(deadline) {
+								return
+							}
+							q := reqs[i]
+							t0 := time.Now()
+							b, err := df113Range(s, mans[q.x], q.off, q.end)
+							d := float64(time.Since(t0).Microseconds())
+							if err != nil {
+								t.Errorf("DF113READERR class=%s: %v", class, err)
+								return
+							}
+							check(q, b)
+							latMu.Lock()
+							lat = append(lat, d)
+							outBytes += int64(len(b))
+							latMu.Unlock()
+						}
+					}(g)
+				}
+				wg.Wait()
+			} else {
+				for _, q := range reqs {
+					if time.Now().After(deadline) && len(lat) > 0 {
+						break
+					}
+					t0 := time.Now()
+					b, err := df113Range(s, mans[q.x], q.off, q.end)
+					d := float64(time.Since(t0).Microseconds())
+					mustOK(t, err)
+					check(q, b)
+					lat = append(lat, d)
+					outBytes += int64(len(b))
+				}
+			}
+			wall := time.Since(w0).Seconds()
+			cpu := f34CPU() - c0
+			io1 := f34IO()
+			runtime.ReadMemStats(&m1)
+			hwm := f34HWM()
+			if prof != nil {
+				pprof.StopCPUProfile()
+				prof.Close()
+			}
+			if len(lat) == 0 {
+				fmt.Printf("DF113READ\t%s\t%s\tn=0\n", class, pass)
+				continue
+			}
+			obsMu.Lock()
+			rs, ct, on := obsRS, obsCT, obsN
+			obsMu.Unlock()
+			n := float64(len(lat))
+			slices.Sort(lat)
+			qf := func(p float64) float64 { return lat[min(len(lat)-1, int(p*n))] }
+			fmt.Printf("DF113READ\t%s\t%s\tn=%d\tp50_us=%.0f\tp95_us=%.0f\tp99_us=%.0f\tmax_us=%.0f\tmean_us=%.1f\tcpu_us=%.1f\talloc_b=%.0f\tmallocs=%.0f\tstored_b=%.0f\tlogical_b=%.0f\tchunks=%.2f\tunits=%.2f\tunit_b=%.0f\tplain_b=%.0f\tout_b=%.0f\trestarts=%.2f\tsources=%d\trchar_b=%.0f\tread_b=%.0f\tbytes_out=%.0f\thwm_kib=%d\twall_s=%.3f\theap_inuse=%d\n",
+				class, pass, len(lat), qf(0.5), qf(0.95), qf(0.99), lat[len(lat)-1], func() float64 {
+					s := 0.0
+					for _, v := range lat {
+						s += v
+					}
+					return s / n
+				}(),
+				float64(cpu.Microseconds())/n, float64(m1.TotalAlloc-m0.TotalAlloc)/n, float64(m1.Mallocs-m0.Mallocs)/n,
+				float64(rs.StoredBytes)/n, float64(rs.LogicalBytes)/n, float64(rs.Chunks)/n, float64(ct.Units)/n, float64(ct.UnitBytes)/n,
+				float64(ct.PlainBytes)/n, float64(ct.OutBytes)/n, float64(ct.Restarts)/n, on, float64(io1[0]-io0[0])/n, float64(io1[2]-io0[2])/n,
+				float64(outBytes)/n, hwm, wall, m1.HeapInuse)
+		}
+		mustOK(t, s.Close())
+	}
+}
+
+func f34Or(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+// TestDF113Opts (DF113_MANIFEST, DF113_POLICY) PUTs the history and dumps every node's options: label, record
+// meta, distinct component bytes, component bytes no other node's CDC option holds, read and whole cost when
+// selected alone (the others CDC), and the plans' total store bytes with all-CDC, all-rep and the solved plan.
+func TestDF113Opts(t *testing.T) {
+	mf := os.Getenv("DF113_MANIFEST")
+	if mf == "" {
+		t.Skip("set DF113_MANIFEST")
+	}
+	hist := f34LoadHist(t, mf)
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	for _, k := range slices.Sorted(maps.Keys(hist)) {
+		for _, b := range hist[k] {
+			_, err = s.PutObject("b", k, b, "application/octet-stream", nil)
+			mustOK(t, err)
+		}
+	}
+	pol := df113Policy(os.Getenv("DF113_POLICY")).norm()
+	t0 := time.Now()
+	g, err := s.rgBuild(t.Context(), pol)
+	mustOK(t, err)
+	defer g.close()
+	mustOK(t, g.generate(t.Context()))
+	fmt.Printf("DF113GEN\t%.3fs\n", time.Since(t0).Seconds())
+	g.markSurvivors()
+	g.partition()
+	cdc := g.currentSel()
+	for i, nd := range g.nodes {
+		for o, opt := range nd.opts {
+			if opt.kind == rgCDC {
+				cdc[i] = int32(o)
+			}
+		}
+	}
+	ec := newRGEval(g, cdc)
+	fmt.Printf("DF113ALL\tcdc\tbytes=%d\tmeta=%d\n", ec.bytes, ec.meta)
+	allRep := slices.Clone(cdc)
+	for i, nd := range g.nodes {
+		if !nd.live {
+			continue
+		}
+		for o, opt := range nd.opts {
+			if opt.rep != nil && opt.kind == rgRep {
+				allRep[i] = int32(o)
+			}
+			sel := slices.Clone(cdc)
+			sel[i] = int32(o)
+			e := newRGEval(g, sel)
+			var cb, rawN, rawB, cmpL, cmpB int64
+			for _, c := range opt.comps {
+				cb += g.cphys[c]
+				if g.cphys[c] >= g.clen[c] {
+					rawN, rawB = rawN+1, rawB+g.clen[c]
+				} else {
+					cmpL, cmpB = cmpL+g.clen[c], cmpB+g.cphys[c]
+				}
+			}
+			fmt.Printf("DF113COMPS\tnode=%d\t%s\traw=%d/%d\tcompressed=%d->%d\n", i, opt.label, rawN, rawB, cmpL, cmpB)
+			fmt.Printf("DF113OPTION\tnode=%d\tsize=%d\t%s\tkind=%d\tmeta=%d\tcomps=%d\tcompbytes=%d\tplanbytes=%d\tdelta=%d\tread=%.0f\twhole=%.0f\n",
+				i, nd.size, opt.label, opt.kind, opt.meta, len(opt.comps), cb, e.bytes, e.bytes-ec.bytes, e.readCost(int32(i)), g.wholeCost(e, int32(i)))
+		}
+	}
+	er := newRGEval(g, allRep)
+	fmt.Printf("DF113ALL\trep\tbytes=%d\tmeta=%d\n", er.bytes, er.meta)
+	es, _ := g.solve(pol.Algorithm, pol.ReadWeight)
+	fmt.Printf("DF113ALL\tsolved\tbytes=%d\tmeta=%d\tsel=%v\n", es.bytes, es.meta, es.sel)
+	for _, x := range []struct {
+		n string
+		e *rgEval
+	}{{"cdc", ec}, {"rep", er}, {"solved", es}} {
+		j := x.e.objective()
+		fmt.Printf("DF113OBJ\t%s\tj=%.0f\tbytes=%d\twrites=%d\tread=%.0f\twhole=%.0f\n", x.n, j, x.e.bytes, x.e.writes, x.e.readSum(), x.e.wsum)
+	}
+	for v := range g.nodes { // single moves from the solved selection
+		for o := range int32(len(g.nodes[v].opts)) {
+			if o == es.sel[v] {
+				continue
+			}
+			old := es.sel[v]
+			es.set(int32(v), o)
+			fmt.Printf("DF113MOVE\tnode=%d\topt=%d\tallowed=%v\tfeasible=%v\tj=%.0f\tbytes=%d\n", v, o, es.allowed(int32(v), o), es.feasible(int32(v)), es.objective(), es.bytes)
+			es.set(int32(v), old)
+		}
+	}
+}
+
+// TestDF113ForceRep (DF113_MANIFEST) admits every structural candidate with the group migrator (MinSaving -100:
+// a diagnostic that forces representation records), then times cold and warm 4 KiB / 64 KiB / whole reads of each
+// version against the original bytes and reports the rep cache, materializations and bytes fetched.
+func TestDF113ForceRep(t *testing.T) {
+	mf := os.Getenv("DF113_MANIFEST")
+	if mf == "" {
+		t.Skip("set DF113_MANIFEST")
+	}
+	hist := f34LoadHist(t, mf)
+	dir := t.TempDir()
+	if d := os.Getenv("DF113_KEEP"); d != "" { // keep the forced store for TestDF113Read
+		dir = d
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	keys := slices.Sorted(maps.Keys(hist))
+	late := os.Getenv("DF113_LATE") == "1" // the newest version arrives after the forced migration, then the default optimizer runs
+	for _, k := range keys {
+		for i, b := range hist[k] {
+			if late && i == len(hist[k])-1 {
+				continue
+			}
+			_, err = s.PutObject("b", k, b, "application/octet-stream", nil)
+			mustOK(t, err)
+		}
+	}
+	shift := os.Getenv("DF113_SHIFT") == "1" // a non-container near-copy of the newest version: only a delta over a rep base
+	if shift {
+		for _, k := range keys {
+			v := hist[k][len(hist[k])-1]
+			hist["shifted-"+k] = [][]byte{append([]byte("Z"), v...)}
+			_, err = s.PutObject("b", "shifted-"+k, hist["shifted-"+k][0], "application/octet-stream", nil)
+			mustOK(t, err)
+		}
+		keys = slices.Sorted(maps.Keys(hist))
+	}
+	c0 := f34CPU()
+	rep, err := s.AuthorityMigrate(AuthPolicy{AllowRep: true, MinSaving: -100, Apply: true, Workers: 2})
+	if shift && err == nil {
+		pol := df113Policy(os.Getenv("DF113_POLICY"))
+		pol.Prefix = "shifted-"
+		r2, err := s.AuthorityOptimize(t.Context(), pol)
+		mustOK(t, err)
+		for _, ch := range r2.Changes {
+			fmt.Printf("DF113CHANGE\t%s\t%s\t%s->%s\td%d\tbases=%v\n", ch.SHA[:12], ch.Key, ch.From, ch.To, ch.Depth, ch.Bases)
+		}
+	}
+	mustOK(t, err)
+	forms := map[string]int{}
+	for _, p := range rep.Plans {
+		forms[p.Form]++
+	}
+	fmt.Printf("DF113FORCE\tcpu=%.3f\tforms=%v\n", (f34CPU() - c0).Seconds(), forms)
+	for _, p := range rep.Plans {
+		fmt.Printf("DF113FPLAN\t%s\t%d\t%s\tbases=%d\t%s\n", p.SHA[:12], p.Size, p.Form, len(p.Bases), p.Reason)
+	}
+	if late {
+		for _, k := range keys {
+			_, err = s.PutObject("b", k, hist[k][len(hist[k])-1], "application/octet-stream", nil)
+			mustOK(t, err)
+		}
+		orep, err := s.AuthorityOptimize(t.Context(), df113Policy(os.Getenv("DF113_POLICY")))
+		mustOK(t, err)
+		for _, ch := range orep.Changes {
+			fmt.Printf("DF113CHANGE\t%s\t%s\t%s->%s\td%d\tbases=%d\n", ch.SHA[:12], ch.Key, ch.From, ch.To, ch.Depth, len(ch.Bases))
+		}
+	}
+	mustOK(t, s.Close())
+	for pass := range 2 {
+		s, err = openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		for _, k := range keys {
+			old, _, err := s.ListVersions("b", k)
+			mustOK(t, err)
+			vs := hist[k]
+			for i := range vs {
+				var man manifestV1
+				if i == len(vs)-1 {
+					_, man, err = s.HeadObject("b", k)
+				} else {
+					man, err = s.readVerifiedManifest(old[i].manifestUUID, old[i].manifestSHA256)
+				}
+				mustOK(t, err)
+				want := vs[i]
+				for _, n := range []int64{4096, 65536, int64(len(want))} {
+					off := (int64(len(want)) - n) / 3
+					off -= off % 512
+					off = max(off, 0)
+					end := min(off+n, int64(len(want))) - 1
+					w0, cpu0, m0 := time.Now(), f34CPU(), s.auth.cacheMisses.Load()
+					got, err := df113Range(s, man, off, end)
+					mustOK(t, err)
+					if !bytes.Equal(got, want[off:end+1]) {
+						t.Fatalf("%s v%d [%d,%d] differs", k, i, off, end)
+					}
+					fmt.Printf("DF113FREAD\tmiss=%d\tpass=%d\t%s\tv%d\tn=%d\twall_us=%d\tcpu_us=%d\n", s.auth.cacheMisses.Load()-m0, pass, k, i, n, time.Since(w0).Microseconds(), (f34CPU() - cpu0).Microseconds())
+				}
+			}
+		}
+		mustOK(t, s.Close())
+	}
+}

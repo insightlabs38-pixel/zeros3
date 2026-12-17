@@ -1,0 +1,9 @@
+gofmt -l: 0 files
+vet ok
+standalone linux/amd64 ok
+standalone linux/arm64 ok
+go.mod requires: 0
+PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+identity ok: 9 commits in 097a411a83bf7e7a323ddc16d3c9f05e929b0b40..HEAD by insightlabs38-pixel <insightlabs38@gmail.com>
+engine zeros3.go sha256 a7a48485a178afb24cc44d20bcfc421cda5d1016726acfa8fa7a90e9c0e11234

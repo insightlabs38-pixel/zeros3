@@ -1,0 +1,11 @@
+DF100 phase=hist-reopen-before-prune wall_ms=1035.71 cpu_ms=1061.28 alloc_mb=266.25 mallocs=3121148 read_kb=114680 write_kb=0 
+DF100 phase=hist-apply wall_ms=656.96 cpu_ms=722.99 alloc_mb=244.52 mallocs=1566006 read_kb=0 write_kb=16213 frames=69 pruned=360000 ckpt=none
+DF100 phase=hist-reopen-after-prune wall_ms=1296.89 cpu_ms=1378.19 alloc_mb=437.05 mallocs=4485318 read_kb=130948 write_kb=0 ckpt=none journal_bytes=108183857
+DF100 phase=hist-ckpt-pre wall_ms=567.03 cpu_ms=623.36 alloc_mb=10.99 mallocs=1101 read_kb=89464 write_kb=41892 
+DF100 phase=hist-reopen-before-prune wall_ms=163.28 cpu_ms=330.87 alloc_mb=72.46 mallocs=15053 read_kb=198465 write_kb=0 
+DF100 phase=hist-apply wall_ms=755.14 cpu_ms=832.10 alloc_mb=430.86 mallocs=3299322 read_kb=41802 write_kb=16213 frames=69 pruned=360000 ckpt=pre
+DF100 phase=hist-reopen-after-prune wall_ms=706.12 cpu_ms=870.86 alloc_mb=401.04 mallocs=3103278 read_kb=226646 write_kb=0 ckpt=pre journal_bytes=151080840
+DF100 phase=hist-reopen-before-prune wall_ms=657.62 cpu_ms=674.12 alloc_mb=266.26 mallocs=3121150 read_kb=114682 write_kb=0 
+DF100 phase=hist-apply wall_ms=510.16 cpu_ms=579.54 alloc_mb=244.51 mallocs=1565992 read_kb=0 write_kb=16213 frames=69 pruned=360000 ckpt=post
+DF100 phase=hist-ckpt-post wall_ms=139.96 cpu_ms=220.20 alloc_mb=7.26 mallocs=873 read_kb=105643 write_kb=7347 
+DF100 phase=hist-reopen-after-prune wall_ms=130.74 cpu_ms=238.74 alloc_mb=44.33 mallocs=4057 read_kb=145644 write_kb=0 ckpt=post journal_bytes=115707193

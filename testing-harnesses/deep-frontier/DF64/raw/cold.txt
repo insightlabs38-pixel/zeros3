@@ -1,0 +1,10 @@
+# TestDF64Cold (incumbent e1378436), packs evicted with POSIX_FADV_DONTNEED on the fixture's own files; read_bytes = block-device traffic
+raw1k random: 2000 reads, wall 56ms (28.1 us/read, p50 35.249µs p99 83.281µs), syscr 2004, requested 2077217 B, logical 2048000 B, device 8515584 B (4.10x requested)   [8.6 MB pack: almost every page touched]
+raw1k sequential: 2000 reads, wall 5ms (2.4 us/read, p50 1.249µs p99 49.078µs), syscr 2004, requested 2077217 B, logical 2048000 B, device 10067968 B (4.85x requested)
+raw16k random: 2000 reads, wall 107ms (53.6 us/read, p50 54.287µs p99 100.292µs), syscr 2004, requested 32800000 B, logical 32768000 B, device 42332160 B (1.29x requested)
+raw16k sequential: 2000 reads, wall 31ms (15.4 us/read, p50 12.284µs p99 37.277µs), syscr 2004, requested 32800000 B, logical 32768000 B, device 50987008 B (1.55x requested)
+txt16k random: 2000 reads, wall 204ms (101.8 us/read, p50 105.771µs p99 239.696µs), syscr 2004, requested 11503790 B, logical 32768000 B, device 17166336 B (1.49x requested)
+txt16k sequential: 2000 reads, wall 129ms (64.5 us/read, p50 61.688µs p99 113.204µs), syscr 2004, requested 11503790 B, logical 32768000 B, device 18333696 B (1.59x requested)
+# ZEROS3_DF64_OBJS=40000 (41 MB pack, sparse sample)
+raw1k random: 2000 reads, wall 75ms (37.6 us/read, p50 33.648µs p99 116.495µs), syscr 2004, requested 2079793 B, logical 2048000 B, device 9834496 B (4.73x requested; 4.9 KB/read = the touched page, 1.25 pages per 1 KiB record)
+raw1k sequential (every ~20th record, sorted): 2000 reads, wall 29ms (14.3 us/read, p50 1.502µs p99 78.648µs), device 40173568 B (kernel readahead read the whole pack)

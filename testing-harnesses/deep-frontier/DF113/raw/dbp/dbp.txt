@@ -1,0 +1,9 @@
+# DuckDB 2.0.1 PARQUET_VERSION V2 rewrite of d-blogs v0/v5 (generated): DBP INT64 chunks stay opaque; ranges exact
+DF113ENC	v0.dk2.parquet	size=1289870	enc_ms=189	recipe=37723	comps=796	comp_bytes=4029321	comp_price=1144770	segs=28	pages=25	logical=23	opaque=2/51027	why=map[encoding DELTA_BINARY_PACKED:51027]	comp=map[snappy-cpp-crc15:23]	compbytes=map[snappy-cpp-crc15:1233103]	dict=7/0	lay=2/6/12/0
+DF113RANGE	v0.dk2.parquet	n=64	size=4096	p50_us=1934	p90_us=15694	max_us=30431	cpu_us=8512	alloc_kib=8709	comps=144.9	fetched_kib=736.8	pages=2.02
+DF113RANGE	v0.dk2.parquet	n=64	size=65536	p50_us=5059	p90_us=22474	max_us=33189	cpu_us=14810	alloc_kib=14640	comps=235.2	fetched_kib=1228.6	pages=3.97
+DF113ENC	v5.dk2.parquet	size=1278655	enc_ms=231	recipe=38927	comps=795	comp_bytes=4064932	comp_price=1139622	segs=28	pages=25	logical=23	opaque=2/51239	why=map[encoding DELTA_BINARY_PACKED:51239]	comp=map[snappy-cpp-crc15:23]	compbytes=map[snappy-cpp-crc15:1221639]	dict=7/0	lay=2/6/12/0
+DF113RANGE	v5.dk2.parquet	n=64	size=4096	p50_us=2205	p90_us=21177	max_us=35648	cpu_us=11061	alloc_kib=11057	comps=163.9	fetched_kib=873.9	pages=2.16
+DF113RANGE	v5.dk2.parquet	n=64	size=65536	p50_us=5231	p90_us=26106	max_us=36394	cpu_us=17764	alloc_kib=14890	comps=220.8	fetched_kib=1161.5	pages=4.22
+# writer census (d-blogs v0): pyarrow 26 default/v2 pages, polars 2.2.0, duckdb 2.0.1 default: no DELTA_BINARY_PACKED; duckdb V2: INT64 non-dict columns DBP
+# 6-version d-blogs duckdb V2: history 7847146 B, DBP chunk bytes 306102, distinct 306102 (v0 51027): native DBP saves <= 255075 B (3.3% of logical); DBP chunk 25.5 KB vs deflate(plain int64) 25.4-31.0 KB per column

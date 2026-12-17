@@ -1,0 +1,13 @@
+# scripts/validate.sh authority on integration tree 9ab97cc35 (lane run once): retire-all 2228 pass/282 skip/1 fail (TestDF92LooseInventoryConcurrentPublish, pre-existing load flake: see integration-fast.txt isolation), native 109/11/0
+FAIL    0.02s TestDF92LooseInventoryConcurrentPublish
+--- FAIL TestDF92LooseInventoryConcurrentPublish (0.0s)
+t1run authority (subset, strict): 2511 selected of 2631, 2511 fresh, 0 reused: 2228 pass, 282 skip, 1 fail; 0 unexpected skips, 1 failing; build 1.6s wall 1122.2s (test wall 8970s, cpu 4359s = 97% of 4 jobs, idle slots 0s, peak rss 2910 MiB, scratch 1310 MiB) bin=7094931b7038 id=87f19056 run=20261214T184500Z-d9b80e2d1b27
+t1run normal (subset, strict): 120 selected of 2631, 49 fresh, 71 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 54.0s (test wall 391s, cpu 194s = 90% of 4 jobs, idle slots 0s, peak rss 1819 MiB, scratch 246 MiB) bin=7094931b7038 id=aadb56cb run=20261214T190343Z-40487bdfff2e
+t1run normal (subset, strict): 120 selected of 2631, 49 fresh, 71 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 54.0s (test wall 391s, cpu 194s = 90% of 4 jobs, idle slots 0s, peak rss 1819 MiB, scratch 246 MiB) bin=7094931b7038 id=aadb56cb run=20261214T190343Z-40487bdfff2e
+== summary
+  FAIL  1177s  authority
+== FAILED stages: authority
+
+real	19m36.706s
+user	65m53.723s
+sys	10m9.733s

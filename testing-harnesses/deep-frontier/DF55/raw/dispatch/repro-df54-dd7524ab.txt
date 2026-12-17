@@ -1,0 +1,32 @@
+status=200 len=0 sha=e3b0c44298fc1c14 etag="af1097592bef70cf1acfdb1182f5d8f3"
+status=200 len=0 sha=e3b0c44298fc1c14 etag="57a89372505d334830e7c5592feb234a"
+status=200 len=0 sha=e3b0c44298fc1c14 etag="af1097592bef70cf1acfdb1182f5d8f3"
+status=200 len=0 sha=e3b0c44298fc1c14 etag="af1097592bef70cf1acfdb1182f5d8f3"
+status=200 len=0 sha=e3b0c44298fc1c14 etag="af1097592bef70cf1acfdb1182f5d8f3"
+--- -m DELETE -p /vb/obj -q versionId=nonexistent-0000
+status=204 len=0 sha=e3b0c44298fc1c14 etag=
+--- -m GET -p /vb/obj
+status=404 len=155 sha=49ebf0c3fb22ebf4 etag=
+--- -m DELETE -p /vb/t1 -q tagging=
+status=204 len=0 sha=e3b0c44298fc1c14 etag=
+--- -m GET -p /vb/t1
+status=404 len=154 sha=b29cc49ce8f2ba7e etag=
+--- -m PUT -p /vb/t2 -q tagging= -body /tmp/claude-0/-home-user-zeros3/fbf199c4-5edf-5ae8-a1fd-425ebd17fa1c/scratchpad/w1/tag.xml
+status=200 len=0 sha=e3b0c44298fc1c14 etag="8eaccf2f708fd71a9337c6e572b5f782"
+--- -m GET -p /vb/t2
+status=200 len=75 sha=592d1788cd34f957 etag="8eaccf2f708fd71a9337c6e572b5f782"
+--- -m DELETE -p /vb/t3 -q versionId=%zz
+status=204 len=0 sha=e3b0c44298fc1c14 etag=
+--- -m GET -p /vb/t3
+status=404 len=154 sha=28db537fcf21e8a6 etag=
+--- -m DELETE -p /empty1 -q cors=
+status=204 len=0 sha=e3b0c44298fc1c14 etag=
+--- -m HEAD -p /empty1
+status=404 len=0 sha=e3b0c44298fc1c14 etag=
+--- -m PUT -p /empty2 -q versioning= -body /tmp/claude-0/-home-user-zeros3/fbf199c4-5edf-5ae8-a1fd-425ebd17fa1c/scratchpad/w1/tag.xml
+status=200 len=0 sha=e3b0c44298fc1c14 etag=
+--- -m GET -p /vb -q versions=
+status=400 len=170 sha=33090bb91a4981ab etag=
+status=200 len=0 sha=e3b0c44298fc1c14 etag="57a89372505d334830e7c5592feb234a"
+--- history of obj after passes (keep-versions 0)
+zeros3: no current or historical versions for this key

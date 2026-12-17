@@ -1,0 +1,30 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"strconv"
+	"sync"
+	"time"
+)
+
+func work() {
+	b := make([]byte, 1<<20)
+	for i := 0; i < 400; i++ {
+		s := sha256.Sum256(b)
+		b[i%len(b)] = s[0]
+	}
+}
+
+func main() {
+	n, _ := strconv.Atoi(os.Args[1])
+	t := time.Now()
+	var wg sync.WaitGroup
+	for range n {
+		wg.Add(1)
+		go func() { defer wg.Done(); work() }()
+	}
+	wg.Wait()
+	fmt.Printf("threads=%d wall=%.3fs\n", n, time.Since(t).Seconds())
+}

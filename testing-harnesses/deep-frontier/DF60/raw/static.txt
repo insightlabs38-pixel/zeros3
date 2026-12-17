@@ -1,0 +1,41 @@
+# DF60 static checks 2026-12-09T11:52:46Z at e4d55324de5563d3fa888e23c3ac9fb28b8566b2
+go: go version go1.27.0 linux/amd64
+zeros3.go sha256: d24a489d38535c7bdf055e92bd235975783d1ca5b90761c4cb13871808584635
+zeros3_df60_test.go sha256: ece7b48da19d78218c18fe485044dce6bce38c51b8cd86a66f5c0f4682d98696
+zeros3_df60_bench_test.go sha256: faa92c673c3958d643014c52626c7d49cc71c4aa333e3224c68b9b93b7bccd3f
+== gofmt -l (root *.go)
+exit 0
+== go vet .
+exit 0
+== imports of zeros3.go (non-stdlib = dot in first path element)
+non-stdlib count: 0
+imports added vs DF59: [] removed: []
+== cgo
+0
+== go.mod require lines: 0
+standalone linux/amd64: DF60 OK | DF59 OK
+standalone linux/arm64: DF60 OK | DF59 OK
+standalone darwin/arm64: DF60 ./zeros3.go:24033:18: undefined: syscall.Fallocate | DF59 ./zeros3.go:23989:18: undefined: syscall.Fallocate
+standalone windows/amd64: DF60 ./zeros3.go:14230:20: undefined: syscall.Flock | DF59 ./zeros3.go:14186:20: undefined: syscall.Flock
+standalone linux/386: DF60 ./zeros3.go:5312:14: math.MaxUint32 (untyped int constant 4294967295) overflows int | DF59 ./zeros3.go:5268:14: math.MaxUint32 (untyped int constant 4294967295) overflows int
+== scripts/reproducible_build.sh
+Go toolchain: go version go1.27.0 linux/amd64
+Building copy A (/tmp/tmp.iIBoVnjlnK/src-a) -> /tmp/tmp.iIBoVnjlnK/out-a/zeros3
+Building copy B (/tmp/tmp.iIBoVnjlnK/src-b) -> /tmp/tmp.iIBoVnjlnK/out-b/zeros3
+
+SHA-256 (copy A): f0dea11e995154114835f9ba70890ab7b790ece105144241ea8ac6d05edd0568
+SHA-256 (copy B): f0dea11e995154114835f9ba70890ab7b790ece105144241ea8ac6d05edd0568
+
+REPRODUCIBLE: both builds are byte-for-byte identical.
+exit 0
+== source map
+PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+exit 0
+== producer identity
+ok  	zeros3	2.677s
+== scripts/check_identity.sh 9fae41d3 (DF60 range)
+identity ok: 2 commits in 9fae41d3..HEAD by insightlabs38-pixel <insightlabs38@gmail.com>
+exit 0
+commits in range: 2; authors/committers: insightlabs38-pixel <insightlabs38@gmail.com>|insightlabs38-pixel <insightlabs38@gmail.com> 
+trailer lines in range: 0

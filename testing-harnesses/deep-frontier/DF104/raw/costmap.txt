@@ -1,0 +1,35 @@
+# DF104 workstream A: metadata cost map (baseline fd67455d unless marked), from the lab in code/ and pprof
+# profiles of the lab phases. Units: per item where stated; otherwise one pass on the named store.
+
+## Reachability pass (verify / gc / stats / deep), s20k: 20k current, hist 2, 4 snapshots, 858 MPU parts
+pass                     baseline                          what paid it
+warm verify/gc           ~300 ms, 132 MB, 732k mallocs     each snapshot fully decoded although the DF89/DF93 memo
+                                                           already held a validated root table for gc stats only;
+                                                           per-session multipart clone; steps grown by append
+warm stats               77.6 MB                           steps + manifest text
+cold stats               137 MB                            snapshot frame decode and memo fill
+deep                     140 MB                            as verify, plus body reads (independent; untouched)
+per step                 ~112 B (reachStep)                one per current/history object, upload, snapshot root
+per distinct manifest    analyzeManifest 1396 ns, 728 B,   compact decode with text=true: 340 ns, 192 B, 1 alloc
+                         7 allocs                          (one materialized string); text=false: 55 ns, 0 B
+multipart, 65,536 sessions all empty          56.5 MB, ~115 ms CPU (clone of every session map)
+multipart, 1 in 7 populated (28k parts)       79 MB, ~250 ms CPU
+multipart, all populated (196k parts)         222.7 MB, ~1040 ms CPU
+
+## Namespace recovery (journal replay), 128-byte PUTs
+workload                 baseline checkpoints  reopen                      residual
+uniform 40k keys,440k PUT 0 (rows trigger:      ~0.58 s, 270 MB alloc,      replay of every frame; each key's
+                          overlay stays 40k)    91.6 MB journal             first touch decodes its history
+manual checkpoint at end  (43 MB, 0.51 s write) 0.13-0.16 s, 76 MB          = checkpoint load cost
+first-touch merge         ~5 us/key: applyRecord 55%, histFindCK 29% of replay CPU on top of a checkpoint
+adoption                  hashes the whole journal prefix and the checkpoint (sequential read; ~free next to replay)
+
+## Shared (read-only) open, 40k unit-published objects
+txnSharedView            75% of the shared open: every record of every segment read whole; one HMAC allocated
+                         per unit; each covered unit compared with one journal pread
+txnUnitsOf alone         ~145 ms, 96 MB, 281k mallocs
+scanSegmentFile          entry slice grown per record (~50 MB transient), shared with segment loading
+
+## Not paid per pass (resident)
+live graph               ~240 B per authority record node (map of *graphBody with two slices; DF82 measured
+                         44 MiB at 100k objects + 100k records): resident, GC-marked; see IDEAS

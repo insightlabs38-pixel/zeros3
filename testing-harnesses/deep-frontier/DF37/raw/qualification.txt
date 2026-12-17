@@ -1,0 +1,42 @@
+# DF37 qualification receipts (host: 4 vCPU, 15 GiB, Go 1.27.0 linux/amd64)
+tested revision: d168103a8cfccac9ca1e5a5ae8bb4426bd7b6356 (sources frozen; later commits are docs/receipts only)
+zeros3.go sha256: 24a0756aa5f1af7bba90a06d34e568363ca84052a280a5da12542ac1ceabdad1
+zeros3_df37_linux_test.go sha256: ebb9a783cf35d672748d0dce474abd96ab217f1e325e249240210c33fe882568
+
+## Root suite (Q1 canonical runner)
+command: Q_OUT=testing-harnesses/deep-frontier/DF37/raw/qual T1_TIMEOUT=40m Q_UPDATE_COSTS=1 scripts/validate.sh root-qualify
+  (run 1 20261204T210757Z: 1 FAIL TestP3_RealKillDuringMaintenance/repack, load-sensitive calibration, raw/p3_realkill_flake.txt;
+   run 2: same command, only it reran, PASS; strict gate refused the pass-after-fail without an acknowledgement;
+   run 3: same command + Q_ACK=testing-harnesses/deep-frontier/DF37/raw/qual-ack.tsv (one exact prior-failure line): PASS)
+final: run 20261204T211834Z-07740b194724, strict full, exit 0
+test_binary_sha256 048fe19feefde649e0ff8ae60bd7420425bad4b65e06ff17a5ac8f823cb4a416
+production_binary_sha256 b4bb983f2e2d96c9bb647b79055f020d45cb70dd8ead88ac08cb848d44de6775
+counts: 2186 tests: 1942 pass, 244 policy skip, 0 fail/timeout/canceled/not run
+vs DF36 baseline (2174: 1930 pass, 244 skip): +12 added (TestDF37* x11, FuzzDF37ContinueGap seeds), 0 removed, 0 PASS->SKIP
+costs: testing-harnesses/z4/t1/costs-normal.json + .meta.json refreshed from this full failure-free run; baseline-normal.tsv = raw/qual/summary.tsv
+fast check (scripts/validate.sh fast) PASS on the frozen tree (71 s); an earlier fast run hit TestFB10JournalCursorAndBenignX14,
+  pre-existing and load-sensitive on DF36 too (raw/fb10_flake.txt); it passed in the root suite.
+
+## Targeted race (T1 runner)
+command: cd testing-harnesses && go run ./harness/t1run -mode race -run '^(TestDF37|TestDF31|TestDF22|TestDF27|TestF8|TestF14|TestB4|TestP1C)' -test-timeout 30m -evidence ../testing-harnesses/deep-frontier/DF37/raw/t1-race.json -summary ../testing-harnesses/deep-frontier/DF37/raw/race.tsv
+t1run race (subset, non-strict): 78 selected of 2186, 78 fresh, 0 reused: 68 pass, 10 skip; 0 unexpected skips, 0 failing; build 62.5s wall 145.9s (test wall 237s, cpu 244s = 73% of 4 jobs, idle slots 0s, peak rss 1048 MiB, scratch 55 MiB) bin=98ccca2528c4 id=06a49ba3 run=20261204T211851Z-4e52db67daef
+skips are the env-gated benchmark lanes (raw/race.tsv), same as normal mode. Race costs not refreshed (subset).
+
+## Fuzz
+FuzzDF37ContinueGap (continuation gap arithmetic, saturation): fuzz: elapsed: 30s, execs: 340058 (0/sec), new interesting: 1 (total: 10); 5 seeds incl. the overflow seed.
+Earlier 20 s window: 180,935 execs. No changed decoder/parser/format: no other target applies.
+
+## Mutants (raw/mutants.txt): 5 of 6 killed by DF37 tests; M6 (classify refactor) uncovered by fixture, exact by construction.
+
+## Build
+CGO_ENABLED=0 go build -trimpath zeros3.go: twice, identical sha256 038b9d4970ce9faec54696ec524843eabb03a52a83e05ddd234bb7ad2c453e58
+non-standard dependencies (go list -deps): none
+
+## Old reader / real binary (raw/smoke-oldreader.txt, smoke.sh)
+DF37 binary serve -maintenance all -maintenance-placement: signed PUTs, rotation + continuation, reads exact (0 mismatches);
+DF36 binary (690c264) verify -deep OK and tier rebalance dry run: 2/2 packs compliant.
+
+## Not run / not applicable
+authority gate: not applicable (no authority selection or publication change). Full race, lab/milestone multi-lane: not
+required by the contract for this change; NOT RUN. Real cloud provider, real media, power loss: NOT RUN. In-process panics
+(TestDF37RotateCrash) are process-death models, not power loss.

@@ -1,0 +1,49 @@
+File: lab.test
+Build ID: 0edca4565303204d5cea495aa91f94a7c3d19a50
+Type: cpu
+Time: 2026-12-08 05:46:34 UTC
+Duration: 3.08s, Total samples = 3.74s (121.30%)
+Showing nodes accounting for 2.85s, 76.20% of 3.74s total
+Dropped 93 nodes (cum <= 0.02s)
+Showing top 40 nodes out of 157
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      2.72s 72.73%  testing.tRunner
+         0     0%     0%      2.72s 72.73%  zeros3.TestDF54ReadLab
+         0     0%     0%      1.89s 50.53%  zeros3.(*authObjReader).next
+         0     0%     0%      1.80s 48.13%  zeros3.(*primedReader).next
+         0     0%     0%      1.64s 43.85%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%     0%      1.64s 43.85%  crypto/internal/fips140/sha256.block
+     1.64s 43.85% 43.85%      1.64s 43.85%  crypto/internal/fips140/sha256.blockSHANI
+     0.01s  0.27% 44.12%      1.26s 33.69%  zeros3.(*authDeltaBody).ReadAt
+         0     0% 44.12%      1.08s 28.88%  zeros3.(*authCtx).readPiece
+         0     0% 44.12%      0.96s 25.67%  zeros3.(*Store).casRead
+         0     0% 44.12%      0.96s 25.67%  zeros3.(*Store).casReadExcluding (inline)
+         0     0% 44.12%      0.96s 25.67%  zeros3.(*Store).casReadH
+         0     0% 44.12%      0.96s 25.67%  zeros3.(*Store).casReadWin
+     0.01s  0.27% 44.39%      0.92s 24.60%  zeros3.(*packState).readPackedRecord
+         0     0% 44.39%      0.92s 24.60%  zeros3.(*packState).readPackedT (inline)
+         0     0% 44.39%      0.90s 24.06%  zeros3.decodePackPayloadD
+     0.01s  0.27% 44.65%      0.88s 23.53%  zeros3.(*authExecState).exec
+         0     0% 44.65%      0.76s 20.32%  zeros3.authReadFull
+         0     0% 44.65%      0.62s 16.58%  zeros3.(*authCtx).prefetchPieces.func2
+         0     0% 44.65%      0.61s 16.31%  zeros3.(*authDeltaBody).execShared (inline)
+     0.01s  0.27% 44.92%      0.61s 16.31%  zeros3.(*pieceSeq).ReadAt
+         0     0% 44.92%      0.61s 16.31%  zeros3.xdExecShared
+     0.45s 12.03% 56.95%      0.59s 15.78%  zeros3.inflateInto
+         0     0% 56.95%      0.58s 15.51%  zeros3.(*authPinBody).ReadAt
+         0     0% 56.95%      0.57s 15.24%  zeros3.inflateExact
+     0.01s  0.27% 57.22%      0.47s 12.57%  zeros3.xdDecodeFrameWith
+         0     0% 57.22%      0.39s 10.43%  zeros3.xdLZRCDecode
+     0.23s  6.15% 63.37%      0.38s 10.16%  zeros3.lzrcDecode
+         0     0% 63.37%      0.35s  9.36%  zeros3.(*authDeltaBody).prefetchFrames.func1 (partial-inline)
+         0     0% 63.37%      0.29s  7.75%  crypto/sha256.Sum256
+         0     0% 63.37%      0.28s  7.49%  zeros3.(*authDeltaBody).prefetchFrames
+     0.26s  6.95% 70.32%      0.26s  6.95%  runtime.memmove
+         0     0% 70.32%      0.23s  6.15%  runtime.systemstack
+     0.21s  5.61% 75.94%      0.21s  5.61%  runtime.futex
+     0.01s  0.27% 76.20%      0.19s  5.08%  runtime.wakep
+         0     0% 76.20%      0.18s  4.81%  runtime.futexwakeup
+         0     0% 76.20%      0.18s  4.81%  runtime.notewakeup
+         0     0% 76.20%      0.18s  4.81%  runtime.startm
+         0     0% 76.20%      0.14s  3.74%  runtime.mallocgc
+         0     0% 76.20%      0.13s  3.48%  sync.(*WaitGroup).Go.func1

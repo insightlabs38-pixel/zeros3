@@ -1,0 +1,49 @@
+File: labcand.test
+Build ID: 82720746f8bfa710faf5a137696bbfcd291de4a1
+Type: cpu
+Time: 2026-12-08 03:07:45 UTC
+Duration: 13.24s, Total samples = 27.68s (209.08%)
+Showing nodes accounting for 15.88s, 57.37% of 27.68s total
+Dropped 466 nodes (cum <= 0.14s)
+Showing top 40 nodes out of 160
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     20.63s 74.53%  zeros3.rgParallel.func1
+         0     0%     0%     10.43s 37.68%  zeros3.(*rgGraph).memOptsPar.func2
+     0.01s 0.036% 0.036%      8.96s 32.37%  zeros3.dwDcoreBuildIndexInto
+     0.24s  0.87%   0.9%      8.25s 29.80%  zeros3.(*dwDcoreIndex).indexBase
+         0     0%   0.9%      7.74s 27.96%  zeros3.dwDcoreBuildIndex (inline)
+     2.17s  7.84%  8.74%      7.71s 27.85%  zeros3.(*dwDcoreIndex).insertMixed
+     0.42s  1.52% 10.26%      6.80s 24.57%  zeros3.(*dwDcoreIndex).MatchLocal
+         0     0% 10.26%      6.71s 24.24%  zeros3.(*rgGraph).memOptsPar.func1
+         0     0% 10.26%      6.04s 21.82%  sync.(*Once).Do (inline)
+         0     0% 10.26%      6.04s 21.82%  sync.(*Once).doSlow
+         0     0% 10.26%      5.94s 21.46%  zeros3.(*authIdxCache).get
+         0     0% 10.26%      5.94s 21.46%  zeros3.(*authIdxCache).get.func1
+     5.48s 19.80% 30.06%      5.51s 19.91%  zeros3.(*dwDcoreIndex).insertM
+     3.97s 14.34% 44.40%      5.39s 19.47%  zeros3.(*dwDcoreIndex).bestNear
+         0     0% 44.40%      5.11s 18.46%  testing.tRunner
+         0     0% 44.40%      5.11s 18.46%  zeros3.(*Store).AuthorityOptimize
+         0     0% 44.40%      5.11s 18.46%  zeros3.TestDF53OptLab
+     0.09s  0.33% 44.73%      4.98s 17.99%  zeros3.xdEncodeExt
+         0     0% 44.73%      4.98s 17.99%  zeros3.xdEncodeOpsPol
+         0     0% 44.73%      4.58s 16.55%  zeros3.xdFramePayload
+         0     0% 44.73%      4.23s 15.28%  compress/flate.(*compressor).deflateFast
+         0     0% 44.73%      3.50s 12.64%  zeros3.xdDeflate
+         0     0% 44.73%      3.20s 11.56%  compress/flate.(*Writer).Close (inline)
+         0     0% 44.73%      3.20s 11.56%  compress/flate.(*compressor).close
+         0     0% 44.73%      2.65s  9.57%  zeros3.(*rgGraph).warmVerify.func2
+     1.60s  5.78% 50.51%      2.59s  9.36%  compress/flate.(*fastEncL6).encode
+         0     0% 50.51%      2.46s  8.89%  zeros3.(*rgGraph).generate
+     0.01s 0.036% 50.54%      1.87s  6.76%  runtime.mallocgc
+         0     0% 50.54%      1.85s  6.68%  zeros3.(*rgGraph).solve
+     0.42s  1.52% 52.06%      1.82s  6.58%  zeros3.(*rgGraph).touch
+         0     0% 52.06%      1.81s  6.54%  zeros3.(*rgEval).localSearch
+         0     0% 52.06%      1.81s  6.54%  zeros3.(*rgEval).objective
+     0.01s 0.036% 52.10%      1.81s  6.54%  zeros3.(*rgEval).readSum
+         0     0% 52.10%      1.81s  6.54%  zeros3.(*rgGraph).searchB7
+     0.01s 0.036% 52.13%      1.80s  6.50%  zeros3.(*rgEval).readCost
+         0     0% 52.13%      1.77s  6.39%  runtime.systemstack
+     0.01s 0.036% 52.17%      1.46s  5.27%  compress/flate.(*huffmanBitWriter).writeBlockDynamic
+     1.41s  5.09% 57.26%      1.41s  5.09%  runtime.memclrNoHeapPointers
+     0.01s 0.036% 57.30%      1.34s  4.84%  runtime.growslice
+     0.02s 0.072% 57.37%      1.28s  4.62%  runtime.mallocgcLarge

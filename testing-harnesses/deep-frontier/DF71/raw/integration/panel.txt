@@ -1,0 +1,97 @@
+# Combined panel, same host, sequential/interleaved. Arms: base 08fcb4bc, DF71 cand 0837a12c, DF72 cand c8e15e92, integrated (final test binary, engine zeros3.go 3ae25f55).
+## cost map: TestDF61CostMap, ZEROS3_DF61_MAINT=1, N=5000; allocated bytes of the whole store; vs base
+synth 5000x1KiB        after-put   base   7376896 | cand   6397952 (-13.27%) | d72   7376896 (+0.00%) | int2   6397952 (-13.27%)
+synth 5000x1KiB        after-maint base   7401472 | cand   6926336 (-6.42%) | d72   7401472 (+0.00%) | int2   6926336 (-6.42%)
+GOROOT/src 5000 files  after-put   base  65212416 | cand  64237568 (-1.49%) | d72  65216512 (+0.01%) | int2  64245760 (-1.48%)
+GOROOT/src 5000 files  after-maint base  17031168 | cand  16478208 (-3.25%) | d72  17051648 (+0.12%) | int2  16486400 (-3.20%)
+## engine: BenchmarkDF57Engine, 4 interleaved rounds base/integrated/base A/A copy, -benchtime 1s -cpu 4; medians (cand = integrated)
+get/4KiB     | base       5902ns     3050B    20al | base2       6020ns     3049B    20al | cand       6098ns     3050B    20al | cand/base 1.033 A/A 1.020
+head         | base       5992ns     3349B    21al | base2       6198ns     3349B    21al | cand       5705ns     3349B    21al | cand/base 0.952 A/A 1.034
+list/1000    | base    2614129ns  1065095B  4047al | base2    2511798ns  1065084B  4047al | cand    1767011ns   857055B  4047al | cand/base 0.676 A/A 0.961
+open/2000    | base    6548023ns  2723638B  6407al | base2    6544728ns  2730895B  6407al | cand    6152698ns  2738895B  6408al | cand/base 0.940 A/A 0.999
+put/4KiB     | base     347034ns    15001B   140al | base2     365330ns    14859B   140al | cand     321872ns    15055B   140al | cand/base 0.927 A/A 1.053
+## raw
+== base synth:5000:1024
+after-put  files=7 alloc=7376896 apparent=7349665 packs=0 segs=1 records=10000 payload=6524430 rechdr=160000 idx=0 fixed=16 FORMAT.json=319/4096 journal=664692/675840 segments.lock=0/0 tiers=208/8192
+after-maint files=14 alloc=7401472 apparent=7363387 packs=7 segs=0 records=10012 payload=6016771 rechdr=160192 idx=520624 fixed=560 FORMAT.json=340/4096 LOCK=0/0 journal=664692/675840 segments.lock=0/0 tiers=208/8192
+== cand synth:5000:1024
+after-put  files=7 alloc=6397952 apparent=6370239 packs=0 segs=1 records=10000 payload=5545000 rechdr=160000 idx=0 fixed=16 FORMAT.json=323/4096 journal=664692/675840 segments.lock=0/0 tiers=208/8192
+after-maint files=13 alloc=6926336 apparent=6890703 packs=6 segs=0 records=10000 payload=5545000 rechdr=160000 idx=520000 fixed=480 FORMAT.json=323/4096 LOCK=0/0 journal=664692/675840 segments.lock=0/0 tiers=208/8192
+== d72 synth:5000:1024
+after-put  files=7 alloc=7376896 apparent=7349675 packs=0 segs=1 records=10000 payload=6524440 rechdr=160000 idx=0 fixed=16 FORMAT.json=319/4096 journal=664692/675840 segments.lock=0/0 tiers=208/8192
+after-maint files=14 alloc=7401472 apparent=7363046 packs=7 segs=0 records=10012 payload=6016430 rechdr=160192 idx=520624 fixed=560 FORMAT.json=340/4096 LOCK=0/0 journal=664692/675840 segments.lock=0/0 tiers=208/8192
+== int2 synth:5000:1024
+after-put  files=7 alloc=6397952 apparent=6370239 packs=0 segs=1 records=10000 payload=5545000 rechdr=160000 idx=0 fixed=16 FORMAT.json=323/4096 journal=664692/675840 segments.lock=0/0 tiers=208/8192
+after-maint files=13 alloc=6926336 apparent=6890703 packs=6 segs=0 records=10000 payload=5545000 rechdr=160000 idx=520000 fixed=480 FORMAT.json=323/4096 LOCK=0/0 journal=664692/675840 segments.lock=0/0 tiers=208/8192
+== base /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src
+after-put  files=12 alloc=65212416 apparent=65175714 packs=6 segs=0 records=10221 payload=63635298 rechdr=163536 idx=531492 fixed=480 FORMAT.json=319/4096 journal=844381/851968 segments.lock=0/0 tiers=208/8192
+after-maint files=66 alloc=17031168 apparent=16878505 packs=59 segs=0 records=10233 payload=15333012 rechdr=163728 idx=532116 fixed=4720 FORMAT.json=340/4096 LOCK=0/0 journal=844381/851968 segments.lock=0/0 tiers=208/8192
+== cand /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src
+after-put  files=12 alloc=64237568 apparent=64200077 packs=6 segs=0 records=10221 payload=62659657 rechdr=163536 idx=531492 fixed=480 FORMAT.json=323/4096 journal=844381/851968 segments.lock=0/0 tiers=208/8192
+after-maint files=65 alloc=16478208 apparent=16338455 packs=58 segs=0 records=10229 payload=14793310 rechdr=163664 idx=531908 fixed=4640 FORMAT.json=344/4096 LOCK=0/0 journal=844381/851968 segments.lock=0/0 tiers=208/8192
+== d72 /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src
+after-put  files=12 alloc=65216512 apparent=65175736 packs=6 segs=0 records=10221 payload=63635321 rechdr=163536 idx=531492 fixed=480 FORMAT.json=319/4096 journal=844380/856064 segments.lock=0/0 tiers=208/8192
+after-maint files=66 alloc=17051648 apparent=16893318 packs=59 segs=0 records=10231 payload=15347962 rechdr=163696 idx=532012 fixed=4720 FORMAT.json=340/4096 LOCK=0/0 journal=844380/856064 segments.lock=0/0 tiers=208/8192
+== int2 /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src
+after-put  files=12 alloc=64245760 apparent=64200077 packs=6 segs=0 records=10221 payload=62659657 rechdr=163536 idx=531492 fixed=480 FORMAT.json=323/4096 journal=844381/856064 segments.lock=0/0 tiers=208/8192
+after-maint files=65 alloc=16486400 apparent=16340426 packs=58 segs=0 records=10229 payload=14795281 rechdr=163664 idx=531908 fixed=4640 FORMAT.json=344/4096 LOCK=0/0 journal=844381/856064 segments.lock=0/0 tiers=208/8192
+base r1 BenchmarkDF57Engine/list/1000-4         	     436	   2655830 ns/op	 1065095 B/op	    4047 allocs/op
+base r1 BenchmarkDF57Engine/put/4KiB-4         	    3373	    400728 ns/op	  10.22 MB/s	   15001 B/op	     140 allocs/op
+base r1 BenchmarkDF57Engine/get/4KiB-4         	  186876	      5975 ns/op	 685.51 MB/s	    3050 B/op	      20 allocs/op
+base r1 BenchmarkDF57Engine/head-4         	  182922	      6141 ns/op	    3349 B/op	      21 allocs/op
+base r1 BenchmarkDF57Engine/open/2000-4         	     186	   6434391 ns/op	 2723638 B/op	    6407 allocs/op
+int2 r1 BenchmarkDF57Engine/list/1000-4         	     649	   1882979 ns/op	  857055 B/op	    4047 allocs/op
+int2 r1 BenchmarkDF57Engine/put/4KiB-4         	    3840	    408973 ns/op	  10.02 MB/s	   15055 B/op	     140 allocs/op
+int2 r1 BenchmarkDF57Engine/get/4KiB-4         	  191658	      6108 ns/op	 670.61 MB/s	    3050 B/op	      20 allocs/op
+int2 r1 BenchmarkDF57Engine/head-4         	  204338	      5684 ns/op	    3349 B/op	      21 allocs/op
+int2 r1 BenchmarkDF57Engine/open/2000-4         	     194	   6147112 ns/op	 2738895 B/op	    6408 allocs/op
+baseAA r1 BenchmarkDF57Engine/list/1000-4         	     488	   2516493 ns/op	 1065084 B/op	    4047 allocs/op
+baseAA r1 BenchmarkDF57Engine/put/4KiB-4         	    3147	    346561 ns/op	  11.82 MB/s	   14859 B/op	     140 allocs/op
+baseAA r1 BenchmarkDF57Engine/get/4KiB-4         	  202610	      6042 ns/op	 677.89 MB/s	    3049 B/op	      20 allocs/op
+baseAA r1 BenchmarkDF57Engine/head-4         	  188270	      6730 ns/op	    3349 B/op	      21 allocs/op
+baseAA r1 BenchmarkDF57Engine/open/2000-4         	     187	   6660071 ns/op	 2730895 B/op	    6407 allocs/op
+base r2 BenchmarkDF57Engine/list/1000-4         	     451	   2625801 ns/op	 1065091 B/op	    4047 allocs/op
+base r2 BenchmarkDF57Engine/put/4KiB-4         	    3022	    367955 ns/op	  11.13 MB/s	   14927 B/op	     140 allocs/op
+base r2 BenchmarkDF57Engine/get/4KiB-4         	  204811	      6000 ns/op	 682.62 MB/s	    3049 B/op	      20 allocs/op
+base r2 BenchmarkDF57Engine/head-4         	  185059	      5749 ns/op	    3349 B/op	      21 allocs/op
+base r2 BenchmarkDF57Engine/open/2000-4         	     181	   6665654 ns/op	 2733234 B/op	    6407 allocs/op
+int2 r2 BenchmarkDF57Engine/list/1000-4         	     602	   1815945 ns/op	  857060 B/op	    4047 allocs/op
+int2 r2 BenchmarkDF57Engine/put/4KiB-4         	    3781	    329243 ns/op	  12.44 MB/s	   15067 B/op	     140 allocs/op
+int2 r2 BenchmarkDF57Engine/get/4KiB-4         	  200948	      6088 ns/op	 672.81 MB/s	    3049 B/op	      20 allocs/op
+int2 r2 BenchmarkDF57Engine/head-4         	  183780	      6177 ns/op	    3349 B/op	      21 allocs/op
+int2 r2 BenchmarkDF57Engine/open/2000-4         	     189	   6332119 ns/op	 2720337 B/op	    6408 allocs/op
+baseAA r2 BenchmarkDF57Engine/list/1000-4         	     482	   2507103 ns/op	 1065085 B/op	    4047 allocs/op
+baseAA r2 BenchmarkDF57Engine/put/4KiB-4         	    3914	    384098 ns/op	  10.66 MB/s	   15243 B/op	     140 allocs/op
+baseAA r2 BenchmarkDF57Engine/get/4KiB-4         	  185916	      6648 ns/op	 616.14 MB/s	    3050 B/op	      20 allocs/op
+baseAA r2 BenchmarkDF57Engine/head-4         	  177670	      6649 ns/op	    3349 B/op	      21 allocs/op
+baseAA r2 BenchmarkDF57Engine/open/2000-4         	     176	   6919816 ns/op	 2712964 B/op	    6407 allocs/op
+base r3 BenchmarkDF57Engine/list/1000-4         	     436	   2602457 ns/op	 1065096 B/op	    4047 allocs/op
+base r3 BenchmarkDF57Engine/put/4KiB-4         	    3546	    326114 ns/op	  12.56 MB/s	   15019 B/op	     140 allocs/op
+base r3 BenchmarkDF57Engine/get/4KiB-4         	  210622	      5823 ns/op	 703.40 MB/s	    3049 B/op	      20 allocs/op
+base r3 BenchmarkDF57Engine/head-4         	  204682	      5843 ns/op	    3349 B/op	      21 allocs/op
+base r3 BenchmarkDF57Engine/open/2000-4         	     188	   6536892 ns/op	 2726995 B/op	    6407 allocs/op
+int2 r3 BenchmarkDF57Engine/list/1000-4         	     655	   1718077 ns/op	  857054 B/op	    4047 allocs/op
+int2 r3 BenchmarkDF57Engine/put/4KiB-4         	    4111	    314501 ns/op	  13.02 MB/s	   15373 B/op	     140 allocs/op
+int2 r3 BenchmarkDF57Engine/get/4KiB-4         	  172232	      6168 ns/op	 664.06 MB/s	    3050 B/op	      20 allocs/op
+int2 r3 BenchmarkDF57Engine/head-4         	  204457	      5726 ns/op	    3349 B/op	      21 allocs/op
+int2 r3 BenchmarkDF57Engine/open/2000-4         	     199	   6058814 ns/op	 2735089 B/op	    6407 allocs/op
+baseAA r3 BenchmarkDF57Engine/list/1000-4         	     469	   2732821 ns/op	 1065088 B/op	    4047 allocs/op
+baseAA r3 BenchmarkDF57Engine/put/4KiB-4         	    3426	    395558 ns/op	  10.36 MB/s	   14926 B/op	     140 allocs/op
+baseAA r3 BenchmarkDF57Engine/get/4KiB-4         	  203023	      5999 ns/op	 682.74 MB/s	    3049 B/op	      20 allocs/op
+baseAA r3 BenchmarkDF57Engine/head-4         	  206666	      5637 ns/op	    3349 B/op	      21 allocs/op
+baseAA r3 BenchmarkDF57Engine/open/2000-4         	     186	   6429386 ns/op	 2718065 B/op	    6407 allocs/op
+base r4 BenchmarkDF57Engine/list/1000-4         	     489	   2480241 ns/op	 1065085 B/op	    4047 allocs/op
+base r4 BenchmarkDF57Engine/put/4KiB-4         	    3182	    323381 ns/op	  12.67 MB/s	   14952 B/op	     140 allocs/op
+base r4 BenchmarkDF57Engine/get/4KiB-4         	  182692	      5828 ns/op	 702.76 MB/s	    3050 B/op	      20 allocs/op
+base r4 BenchmarkDF57Engine/head-4         	  198848	      6205 ns/op	    3349 B/op	      21 allocs/op
+base r4 BenchmarkDF57Engine/open/2000-4         	     183	   6559154 ns/op	 2739340 B/op	    6408 allocs/op
+int2 r4 BenchmarkDF57Engine/list/1000-4         	     654	   1670732 ns/op	  857053 B/op	    4047 allocs/op
+int2 r4 BenchmarkDF57Engine/put/4KiB-4         	    4507	    296027 ns/op	  13.84 MB/s	   15356 B/op	     140 allocs/op
+int2 r4 BenchmarkDF57Engine/get/4KiB-4         	  210973	      5943 ns/op	 689.25 MB/s	    3049 B/op	      20 allocs/op
+int2 r4 BenchmarkDF57Engine/head-4         	  206774	      5647 ns/op	    3349 B/op	      21 allocs/op
+int2 r4 BenchmarkDF57Engine/open/2000-4         	     192	   6158285 ns/op	 2671403 B/op	    6404 allocs/op
+baseAA r4 BenchmarkDF57Engine/list/1000-4         	     495	   2406630 ns/op	 1065080 B/op	    4047 allocs/op
+baseAA r4 BenchmarkDF57Engine/put/4KiB-4         	    4633	    320426 ns/op	  12.78 MB/s	   15370 B/op	     140 allocs/op
+baseAA r4 BenchmarkDF57Engine/get/4KiB-4         	  202118	      5915 ns/op	 692.49 MB/s	    3049 B/op	      20 allocs/op
+baseAA r4 BenchmarkDF57Engine/head-4         	  213422	      5747 ns/op	    3349 B/op	      21 allocs/op
+baseAA r4 BenchmarkDF57Engine/open/2000-4         	     193	   6344840 ns/op	 2717991 B/op	    6408 allocs/op

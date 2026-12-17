@@ -1,0 +1,48 @@
+Root normal suite cost (Q1 baseline: pre-Q1 runner, fresh, 2142 tests, 4 jobs, 4 vCPU, binary 839db4fb...)
+wall 612.9 s; test CPU (rusage of test processes) 2494.7 s; runner-tree CPU 2016.8 s -> CPU floor ~504 s at 4 cores.
+
+Largest tests (wall s, CPU s; started at s into the run):
+  TestB10SpliceCrashMatrix        304.3  293.5  start 178.6
+  TestB8CrashMatrix               204.4  182.8  start 237.4
+  TestRepCodecSeekableRanges      113.9  158.9  start 499.0   <- last to finish, ends the run at 612.9
+  TestAuthorityStreamAndIQ3...     55.0   68.4
+  TestB10SpliceOptimize            52.6   53.7
+Together B10+B8 are ~476 CPU-s (~19 % of test CPU).
+
+Scheduling defect: costs-normal.json predated these tests' growth, so the three longest started late (178-499 s)
+instead of first; the run ended ~109 s above the CPU floor. Fix: refreshed costs (L-04); the final run measures it.
+
+Where B10 spends CPU (go test -cpuprofile, TestB10SpliceCrashMatrix alone, 183.7 s, 35 process-kill cuts):
+        flat  flat%   sum%        cum   cum%
+       7.66s  4.18%  4.18%     80.81s 44.14%  zeros3.(*repIRpredictor).token
+       0.97s  0.53%  4.71%     71.31s 38.95%  zeros3.(*repIRpredictor).decodeUnitMode
+           0     0%  4.71%     63.76s 34.83%  testing.tRunner
+           0     0%  4.71%     63.73s 34.81%  zeros3.TestB10SpliceCrashMatrix
+           0     0%  4.71%     58.71s 32.07%  zeros3.(*Store).AuthorityOptimize
+           0     0%  4.71%     58.71s 32.07%  zeros3.(*authLab).optimize
+           0     0%  4.71%     58.71s 32.07%  zeros3.b8Optimize
+      29.47s 16.10% 20.81%     55.97s 30.57%  zeros3.(*repIRwindow).search
+       0.01s 0.0055% 20.82%     51.75s 28.27%  zeros3.repIRReconstructStream.func2.1
+           0     0% 20.82%     50.30s 27.47%  zeros3.repIRReconstructStream.func2.2
+           0     0% 20.82%     49.61s 27.10%  zeros3.(*rgGraph).generate
+           0     0% 20.82%     31.03s 16.95%  zeros3.startRepStream.func1
+           0     0% 20.82%     31.01s 16.94%  zeros3.(*Store).repOpenEnvReader.func4
+           0     0% 20.82%     30.48s 16.65%  zeros3.(*rgGraph).memOpts
+           0     0% 20.82%     30.48s 16.65%  zeros3.(*rgGraph).pairOpts
+           0     0% 20.82%     28.64s 15.64%  zeros3.splWrite
+           0     0% 20.82%     26.96s 14.73%  zeros3.(*rgGraph).memOpts.func3
+           0     0% 20.82%     24.82s 13.56%  zeros3.(*gzSeek).readRange
+       0.29s  0.16% 20.97%     24.79s 13.54%  zeros3.(*gzSeek).deflate
+           0     0% 20.97%     24.62s 13.45%  zeros3.repSeekRead
+       0.27s  0.15% 21.12%     22.29s 12.18%  zeros3.(*gzTokens).at
+       0.27s  0.15% 21.27%     22.02s 12.03%  zeros3.(*gzTokens).decode
+  Reading: ~44 % in rep-IR prediction (repIRpredictor.token / window search) during reconstruction, ~32 % in
+  AuthorityOptimize (graph generation), ~14 % in DEFLATE seek reads. Fixture setup and process spawning are not
+  visible above 1 %. The cost is the engine work the crash matrix exists to exercise after each cut.
+
+Options weighed (F11 rows 5-6):
+  shard B10/B8 by cut into processes: no CPU saved; on 4 vCPU the suite is CPU-bound once costs are fresh, and B10
+    (184-304 s) is shorter than the CPU floor (~504 s) -> ~0 s wall. Useful only on >= 8 cores. NO_CHANGE.
+  occurrence tiering (first/last cut in normal, all in extended): ~300 CPU-s less (F11 estimate) but removes coverage
+    of middle cuts; not allowed without a mutation argument and owner approval. NO_CHANGE (IDEAS.md).
+  caching reconstruction across a cut's passes: changes what is tested. Rejected.

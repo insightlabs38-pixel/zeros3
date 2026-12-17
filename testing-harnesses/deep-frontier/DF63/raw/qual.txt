@@ -1,0 +1,17 @@
+# DF63 qualification, final engine zeros3.go e1378436…
+== validate.sh fast: PASS (117s)
+== root-qualify strict: PASS, 2138 pass 256 skip 0 unexpected 0 failing (raw/qual-root.txt)
+== go test -race -run 'TestDF63|TestDF62|TestDF21|TestDF18|TestFB03|TestLocator_|TestP1A|TestP1C|Seal|TestPack_|TestSeg'
+data races: 0
+ok  	zeros3	339.370s
+exit=0
+== runs forced on: ZEROS3_LOCATOR_RESIDENT=512 go test -run 'TestDF63|TestDF21|TestDF18|TestFB03|TestLocator_|TestP1A|TestP1C|TestPack_|Seal|Verify|Repack|Compact|TestDF14'
+ok  	zeros3	151.201s
+exit=0
+== index-scale (validate.sh stage, ZEROS3_LOCATOR_SCALE=5000000 TestLocatorScale), alternating with 9e8b6d6d:
+inc n=5000000 build=1.401s heap=267.3MiB (56.0 B/digest) lookup hit=863ns miss=108ns fallback=1621ns iterate=138.588ms
+final n=5000000 build=1.137s heap=267.3MiB (56.0 B/digest) lookup hit=825ns miss=106ns fallback=1322ns iterate=115.027ms
+inc n=5000000 build=1.511s heap=267.3MiB (56.0 B/digest) lookup hit=797ns miss=107ns fallback=1639ns iterate=133.532ms
+final n=5000000 build=1.091s heap=267.3MiB (56.0 B/digest) lookup hit=843ns miss=121ns fallback=1560ns iterate=138.597ms
+== fuzz: not run; no persistent parsing changed (run header/row/pack-table parsing unchanged; mapped rows feed the same getLocRunRow + checkRow)
+== static: raw/static.txt

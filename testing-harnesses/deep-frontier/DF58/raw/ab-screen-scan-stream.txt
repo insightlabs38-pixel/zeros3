@@ -1,0 +1,14 @@
+# medians (ns/op, B/op, allocs/op) and B/A
+BenchmarkDF58Scan/exe                    A      4216534 B      3682083  B/A 0.873  B/op 0->0  allocs 0->0  n=5
+BenchmarkDF58Scan/periodic               A      4516337 B      3615558  B/A 0.801  B/op 0->0  allocs 0->0  n=5
+BenchmarkDF58Scan/random                 A      3860883 B      2307802  B/A 0.598  B/op 1->1  allocs 0->0  n=5
+BenchmarkDF58Scan/source                 A      4328700 B      3102828  B/A 0.717  B/op 0->0  allocs 0->0  n=5
+BenchmarkDF58Scan/zeros                  A      4944428 B      4488755  B/A 0.908  B/op 0->0  allocs 0->0  n=5
+BenchmarkDF58Stream/random/read0         A      4399844 B      3628000  B/A 0.825  B/op 186->35156  allocs 3->3  n=5
+BenchmarkDF58Stream/random/read1024      A      4545499 B      4087092  B/A 0.899  B/op 186->202  allocs 3->3  n=5
+BenchmarkDF58Stream/random/read16384     A      4527664 B      3592961  B/A 0.794  B/op 35140->202  allocs 3->3  n=5
+BenchmarkDF58Stream/random/read65536     A      4134708 B      3036531  B/A 0.734  B/op 186->35156  allocs 3->3  n=5
+BenchmarkDF58Stream/source/read0         A      5039635 B      4385670  B/A 0.870  B/op 186->35156  allocs 3->3  n=5
+BenchmarkDF58Stream/source/read1024      A      4749511 B      3830731  B/A 0.807  B/op 35140->35156  allocs 3->3  n=5
+BenchmarkDF58Stream/source/read16384     A      4751804 B      3160629  B/A 0.665  B/op 186->35156  allocs 3->3  n=5
+BenchmarkDF58Stream/source/read65536     A      4371157 B      2700129  B/A 0.618  B/op 35140->35156  allocs 3->3  n=5

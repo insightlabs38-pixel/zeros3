@@ -1,0 +1,49 @@
+File: inc.test
+Build ID: 7160f4998ee8a244edae7550cbf697e4c358ecfd
+Type: cpu
+Time: 2026-12-06 21:16:46 UTC
+Duration: 3.29s, Total samples = 10.17s (309.06%)
+Showing nodes accounting for 9.33s, 91.74% of 10.17s total
+Dropped 158 nodes (cum <= 0.05s)
+Showing top 40 nodes out of 90
+      flat  flat%   sum%        cum   cum%
+     3.79s 37.27% 37.27%      7.53s 74.04%  zeros3.(*lzrcEncoder).parse
+     1.64s 16.13% 53.39%      2.22s 21.83%  zeros3.(*lzrcEncoder).find
+     0.40s  3.93% 57.33%      0.45s  4.42%  zeros3.lzrcCommon (inline)
+     0.37s  3.64% 60.96%      0.67s  6.59%  zeros3.(*lzrcEncoder).insert
+     0.28s  2.75% 63.72%      0.28s  2.75%  crypto/internal/fips140/sha256.blockSHANI
+     0.26s  2.56% 66.27%      0.30s  2.95%  zeros3.coverPackDict
+     0.24s  2.36% 68.63%      0.43s  4.23%  zeros3.(*lzrcEncoder).repLen
+     0.23s  2.26% 70.89%      0.36s  3.54%  compress/flate.(*fastEncL6).encode
+     0.22s  2.16% 73.06%      0.22s  2.16%  zeros3.(*lzrcEncoder).headPos (inline)
+     0.22s  2.16% 75.22%      0.22s  2.16%  zeros3.rcPrice1 (inline)
+     0.20s  1.97% 77.19%      0.42s  4.13%  zeros3.(*lzrcEncoder).litPrice
+     0.18s  1.77% 78.96%      0.19s  1.87%  zeros3.(*rcDec).bit
+     0.14s  1.38% 80.33%      0.14s  1.38%  runtime.memmove
+     0.13s  1.28% 81.61%      0.15s  1.47%  zeros3.lzrcH4 (inline)
+     0.13s  1.28% 82.89%      0.13s  1.28%  zeros3.rcPrice0 (inline)
+     0.12s  1.18% 84.07%      0.18s  1.77%  zeros3.rcTreePrice (inline)
+     0.11s  1.08% 85.15%      0.12s  1.18%  zeros3.(*rcEnc).bit
+     0.09s  0.88% 86.04%      0.34s  3.34%  zeros3.rcPrice (inline)
+     0.08s  0.79% 86.82%      0.10s  0.98%  zeros3.(*lzrcEncoder).distPrice (inline)
+     0.08s  0.79% 87.61%      0.08s  0.79%  zeros3.(*rcDec).direct
+     0.08s  0.79% 88.40%      0.45s  4.42%  zeros3.lzrcDecode
+     0.06s  0.59% 88.99%      0.19s  1.87%  zeros3.(*rcDec).tree
+     0.06s  0.59% 89.58%      0.12s  1.18%  zeros3.rcReversePrice (inline)
+     0.05s  0.49% 90.07%      0.42s  4.13%  zeros3.(*lzrcEncoder).updatePrices
+     0.04s  0.39% 90.46%      0.06s  0.59%  zeros3.(*lzrcEncoder).repSelPrice
+     0.03s  0.29% 90.76%      0.24s  2.36%  zeros3.(*lzrcEncoder).emit
+     0.02s   0.2% 90.95%      0.12s  1.18%  zeros3.(*rcEnc).tree
+     0.02s   0.2% 91.15%      0.09s  0.88%  zeros3.inflateInto
+     0.02s   0.2% 91.35%      0.07s  0.69%  zeros3.lenPriceTable
+     0.01s 0.098% 91.45%      0.50s  4.92%  zeros3.(*packBlocks).decodeBlock
+     0.01s 0.098% 91.54%      0.06s  0.59%  zeros3.(*pdEncoder).Encode
+     0.01s 0.098% 91.64%      0.14s  1.38%  zeros3.(*rcDec).length
+     0.01s 0.098% 91.74%      0.65s  6.39%  zeros3.decodePackPayloadD
+         0     0% 91.74%      0.07s  0.69%  compress/flate.(*Writer).Close
+         0     0% 91.74%      0.33s  3.24%  compress/flate.(*Writer).Write
+         0     0% 91.74%      0.07s  0.69%  compress/flate.(*compressor).close
+         0     0% 91.74%      0.40s  3.93%  compress/flate.(*compressor).deflateFast
+         0     0% 91.74%      0.33s  3.24%  compress/flate.(*compressor).write
+         0     0% 91.74%      0.28s  2.75%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 91.74%      0.28s  2.75%  crypto/internal/fips140/sha256.block

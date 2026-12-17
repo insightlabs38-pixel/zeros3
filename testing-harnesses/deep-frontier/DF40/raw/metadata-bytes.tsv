@@ -1,0 +1,19 @@
+# DF40 metadata-byte accounting: medians over the A/B runs, allocated bytes per mutation (journal dir incl. checkpoint and sealed history; manifests as the engine counts them)
+# ab-holdout: final engine c33bf091 (frozen holdout). ab-dev: development inputs, engine before the readahead and seal-buffer fixes. H40-npm stays below the 1 MiB seal minimum, so its journal is unsealed compact frames.
+set	input	arm	mutations	versions	journal_B_per_mut	manifest_B_per_mut	metadata_B_per_mut	store_B_per_mut	metadata_share_of_store
+ab-holdout	H40-json	DF39	5957	5504	526.7	584.5	1111.2	22203.1	0.050
+ab-holdout	H40-npm	DF39	1882	1725	526.7	593.2	1119.9	12449.1	0.090
+ab-holdout	synth:200000:192:4001	DF39	418724	386029	542.7	581.3	1124.1	1437.1	0.782
+ab-holdout	synth:30000:2048:4002	DF39	62627	57813	488.3	583.1	1071.4	2984.8	0.359
+ab-holdout	H40-json	DF40	5957	5504	121.7	312.0	433.7	21521.0	0.020
+ab-holdout	H40-npm	DF40	1882	1725	230.7	316.5	547.2	11872.3	0.046
+ab-holdout	synth:200000:192:4001	DF40	418724	386029	206.4	313.1	519.5	826.5	0.629
+ab-holdout	synth:30000:2048:4002	DF40	62627	57813	116.8	312.7	429.5	2336.9	0.184
+ab-dev	jsonA	DF39	1220	1126	547.3	583.3	1130.5	11599.7	0.097
+ab-dev	npmA	DF39	5167	4785	505.8	586.0	1091.8	4928.4	0.222
+ab-dev	synth:100000:256:1	DF39	209096	192966	486.9	581.7	1068.6	1436.9	0.744
+ab-dev	synth:20000:1024:7	DF39	41589	38381	487.1	582.0	1069.1	2099.7	0.509
+ab-dev	jsonA	DF40	1220	1126	248.4	311.0	559.4	11022.3	0.051
+ab-dev	npmA	DF40	5167	4785	123.7	313.8	437.4	4270.4	0.102
+ab-dev	synth:100000:256:1	DF40	209096	192966	116.0	313.1	429.2	791.5	0.542
+ab-dev	synth:20000:1024:7	DF40	41589	38381	116.6	312.5	429.1	1453.6	0.295

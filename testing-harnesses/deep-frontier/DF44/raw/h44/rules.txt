@@ -1,0 +1,8 @@
+R1	PASS	verify_deep after maint and cold, 3 reps each arm: {'H44-svg': (3, 3), 'H44-ant': (3, 3), 'H44-estk': (3, 3), 'synth:30000:768:44': (3, 3), 'H44-units': (3, 3), 'H44-wasm': (3, 3), 'H44-rnd': (3, 3)}
+R2	PASS	geomean 0.341 H44-svg=0.432 H44-ant=0.292 H44-estk=0.350 synth:30000:768:44=0.307
+R3	PASS	aggregate small 0.9865 H44-svg=0.9943 H44-ant=0.9679 H44-estk=0.9877 synth:30000:768:44=0.9868 H44-units=0.9994 H44-wasm=1.0000 H44-rnd=1.0000
+R4	FAIL	H44-units: cpu 0.674 alloc 0.9994 cold 1.0259 H44-wasm: cpu 0.981 alloc 1.0000 cold 1.0015 H44-rnd: cpu 0.954 alloc 1.0000 cold 1.0000
+R5	PASS	GET geomean 1.062 HEAD geomean 1.031; GET H44-svg=1.047 H44-ant=1.002 H44-estk=1.155 synth:30000:768:44=1.020 H44-units=1.008 H44-wasm=1.018 H44-rnd=1.199
+R6	FAIL	cold CPU geomean 0.802; alloc after cold max 1.0259; H44-svg=0.858 H44-ant=0.592 H44-estk=0.692 synth:30000:768:44=0.675 H44-units=0.967 H44-wasm=0.977 H44-rnd=0.953
+R7	PASS	PUT CPU geomean 1.040
+SOME RULE FAILED

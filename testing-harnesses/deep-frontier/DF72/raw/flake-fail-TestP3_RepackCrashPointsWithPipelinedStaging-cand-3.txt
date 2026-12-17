@@ -1,0 +1,15 @@
+0x18b29d42be90 free  unmarked
+0x18b29d42bec0 free  unmarked
+fatal error: found pointer to free object
+
+goroutine 1766 gp=0x18b29d3043c0 m=4 mp=0x18b29d180008 [running]:
+runtime.throw({0x1973390?, 0x18b29d54ba98?})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/panic.go:1243 +0x48 fp=0x18b29d54ba28 sp=0x18b29d54b9f8 pc=0x48f748
+runtime.(*mspan).reportZombies(0x7f13c8469b20)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcsweep.go:893 +0x325 fp=0x18b29d54baa8 sp=0x18b29d54ba28 pc=0x43f0a5
+runtime.(*sweepLocked).sweep(0x2e399a0?, 0x0)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcsweep.go:673 +0xc54 fp=0x18b29d54bbd0 sp=0x18b29d54baa8 pc=0x43e9d4
+runtime.sweepone()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcsweep.go:396 +0xdd fp=0x18b29d54bc20 sp=0x18b29d54bbd0 pc=0x43dabd
+runtime.deductSweepCredit(0x2000, 0x0)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcsweep.go:951 +0x16d fp=0x18b29d54bc60 sp=0x18b29d54bc20 pc=0x43f22d

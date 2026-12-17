@@ -26,7 +26,11 @@ deployment shape, and persistent-format versions. For usage, start with
   physical tiers, content-aware placement, and cold pack bodies offloaded to
   an S3-compatible bucket behind local index stubs (`zeros3 remote`, DF22),
   restartable LZRC records for cold packs, authenticated partial remote reads,
-  a persistent remote page cache and rebalance-driven offload (DF23).
+  a persistent remote page cache and rebalance-driven offload (DF23), and
+  managed remote repositories with protected backups (`zeros3 remote manage`,
+  `zeros3 remote backup`, DF38): only a managed owner collects remote objects,
+  and never one a registered backup root names. A filesystem copy of a store
+  with offloaded packs is not a backup.
 - **Experimental, default off:** optional structured representations
   (`zeros3 serve -representations shadow|prefer`) for tar, SQLite, CAR,
   Merkle snapshots, Git, Gzip/Zstd Safetensors/GGUF models, supported RocksDB/Pebble SST and Parquet pages, DEX and CLR assemblies. The ordinary CDC object stays authoritative; see
@@ -102,11 +106,11 @@ understand a required format must refuse the store instead of guessing.
 | Format | Current version | Notes |
 |---|---:|---|
 | CDC | 1 | deterministic Gear/FastCDC-style boundaries; 16 KiB min, 64 KiB target, 256 KiB max |
-| Manifest | 1 | immutable JSON logical object description |
+| Manifest | 1 | immutable logical object description, bound by the SHA-256 of its bytes; encodings JSON, binary `ZMF2` (feature `manifestbin`) and compact binary `ZMF4` (DF71, feature `manifestbin4`, written by new stores: raw UUID/MD5, elided version, Unix-time creation, content-type table, derived length; readers accept all three) |
 | Visibility journal | 1 framing | append-only, checksummed namespace authority; later record kinds remain versioned/fail-closed |
 | Store format | 1..12 | feature floor recorded in `FORMAT.json`; 10 authority, 11 segments, 12 both; see below |
 | Authority body record | 1 | optional content-keyed body (`bodies/<hh>/<sha256>.body`, magic `ZS3B`): pin, representation or delta |
-| Grouped authority records | 1 | B9, feature `recgroup`: `bodies/groups/<seq>.zrg` (magic `ZRG1`), CRC-framed record and tomb frames, sealed by an index frame and `ZRGE` trailer; the latest frame of a content decides it, a content the log never names falls back to its record file |
+| Grouped authority records | 1 | B9, feature `recgroup`: `bodies/groups/<seq>.zrg` (magic `ZRG1`), CRC-framed record and tomb frames, sealed by an index frame and `ZRGE` trailer; the latest frame of a content decides it, a content the log never names falls back to its record file; the native publication default since DF91 (`ZEROS3_RECORD_GROUPS=0` keeps record files on a store without `recgroup`) |
 | Authority delta envelope | 1..3 | `ZS3D` (in-memory, up to 256 MiB; version 2 frame flags (DF16, `xd2`); version 3 adds residual copies, a COPY whose bytes are the base range plus a stored bytewise residual, chosen per frame only when smaller (DF25, `xd3`, written by default)), `ZW1` (windowed single base, any size), `ZW2` (ZW1 whose frame programs are restartable 128 KiB segments; the default for new windowed records) and `ZN7\x01` (windowed model container: float histories, quantized derivations) |
 | Store features | 1 | `FORMAT.json` records `zn7` for model containers, `zn7iq3s` for derived IQ3_S blocks, `hardcodec` for exact Brotli or LZ4 replay, `hardstream` for streaming Brotli recipes, `zw2` for segmented windowed deltas, `cxseek` for gzip/zstd recipes with a seek index, `cxreach` for zstd recipes that also carry per-block model reach, `packblk` for packs holding restartable records (pack codecs 2 and 3, B5), `canon` for B8 canonical streams, `recgroup` for grouped authority records and `exenorm` for normalized executable representations (kind 15) (B9). `remotepack` marks a store with offloaded cold pack bodies (DF22). `packlzrc` marks packs holding LZRC records (pack codecs 6 and 7, DF23). `xd2` and `xd3` mark version-2 and version-3 delta envelopes (DF16, DF25). Unknown required features cause an open to fail. `authority revert -all` clears the authority features once their records are retired; `packblk` stays. |
 | Parquet recipe | 1..3 | Version 2 adds hard-codec pages. Version 3 adds exact streaming Brotli replay. Readers refuse unknown recipe versions. |
@@ -116,6 +120,7 @@ understand a required format must refuse the store instead of guessing.
 | Pack | 1 | immutable packed CAS records and index; record codecs raw, deflate, restartable blocked (2) and its dictionary (3) |
 | Segment | 1 | open pack-v1 prefix (`segments/<seq>.seg`) holding small chunk and manifest records; sealed into an ordinary pack |
 | Remote pack body | 1 | DF22: `REMOTE.json` (endpoint, bucket, prefix, region; no secret), sidecar `<id>.remote` (object key, extent, object SHA-256), sparse stub with header magic `ZSRB`; bundles `bundles/<sha256>.zrb` end with a JSON member table, its length and `ZSRBNDL1`. DF23: optional sidecar fields `read_index_bytes`/`read_index_sha256` name a `ZSRI` read index stored at stub offset 16; `remote-cache/*.rpc` page files are disposable |
+| Managed remote repository | 1 | DF38: store feature `remotemanaged`; local `REMOTE-MANAGED.json` (role owner/reader/artifact, owner fence, location binding, collection hold); remote `meta/registry.json` (sealed canonical JSON, generation chain, owner epoch, root list, release tombstones; conditional writes only) and immutable root manifests `meta/roots/<backup-id>.zbr` (magic `ZS3BKRT1`, sorted 73-byte entries, SHA-256 trailer); backup artifacts `INVENTORY` (`zeros3-backup-inventory 1`), `ROOT.zbr`, `BACKUP.json` |
 | Snapshot descriptor | 1 | immutable namespace snapshot descriptor |
 | Full snapshot bundle | 1 | `.zs3b`, magic `ZS3BNDL1` |
 | Delta snapshot bundle | 1 | `.zs3d`, magic `ZS3DLTA1` |

@@ -1,0 +1,15 @@
+0x130309055f40 free  unmarked
+0x130309055f60 free  unmarked
+fatal error: found pointer to free object
+
+runtime stack:
+runtime.throw({0x1973390?, 0x0?})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/panic.go:1243 +0x48 fp=0x7ffc896c2ff0 sp=0x7ffc896c2fc0 pc=0x48f748
+runtime.(*mspan).reportZombies(0x7f89fcfcd8a8)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcsweep.go:893 +0x325 fp=0x7ffc896c3070 sp=0x7ffc896c2ff0 pc=0x43f0a5
+runtime.(*sweepLocked).sweep(0x0?, 0x0)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcsweep.go:673 +0xc54 fp=0x7ffc896c3198 sp=0x7ffc896c3070 pc=0x43e9d4
+runtime.(*mcentral).uncacheSpan(0x0?, 0x0?)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mcentral.go:237 +0xb3 fp=0x7ffc896c31c0 sp=0x7ffc896c3198 pc=0x429ad3
+runtime.(*mcache).releaseAll(0x7f8a46659a00)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mcache.go:322 +0x12b fp=0x7ffc896c3218 sp=0x7ffc896c31c0 pc=0x4293cb

@@ -1,0 +1,11 @@
+c-df55 put n=200 conc=1 verify=map[bad:0 bytes:600000 errors:0 keys:200] phases=4
+ok: DF55 store has no txnpub
+c-txn put n=200 conc=1 verify=map[bad:0 bytes:600000 errors:0 keys:200] phases=4
+ok: txnpub fence present after the DF56 txn owner
+DF55 verify on the fenced store: exit 1: 2026/12/08 21:12:06 zeros3: failed to open store: store: the store requires the "txnpub" feature, which this build does not support
+ok: older binary refuses
+DF55 serve: requires the "txnpub" feature, which this build does not support
+DF56 (split writer) verify -deep: exit 0: result           OK
+c-get-m1 get mode=whole verify=map[bad:0]
+c-get-m2 get mode=whole verify=map[bad:0]
+binary f35fcba6 (engine 58e6e3de), DF55 09168c9f

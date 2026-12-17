@@ -1,0 +1,9 @@
+# DF38 C12 mutants (code/mutants.py), whole TestDF38 suite per mutant, 2026-12-04T23:58:18Z
+# tree: zeros3.go sha256 0baac9c6d1665ca1..., zeros3_df38_test.go 8cb894e15fbe86d7...
+# protected-set: collector keeps keys the protected set names; registry-validation: decodeRemoteRegistry's validate();
+# owner-fence: ownerRegistry's epoch/generation/digest checks; artifact-role: remoteRoleCheck's owner-role check; f14: reachability gate
+protected-set: KILLED by 10 tests: TestDF38BundleRetainedWhole TestDF38CollectFailsClosed TestDF38CollectRemoteFaults TestDF38CreateCrashTable TestDF38LegacyAdoption TestDF38ManagedBackupSurvivesCollect TestDF38OnlineMaintenanceCollect TestDF38OverlappingRootsRelease TestDF38ReleaseAndInitCrashes TestDF38TakeoverCrashes (subtests: TestDF38CollectFailsClosed/local-state-damaged TestDF38CollectFailsClosed/local-state-missing TestDF38CollectFailsClosed/manifest-corrupt TestDF38CollectFailsClosed/manifest-missing TestDF38CollectFailsClosed/owner-epoch-moved TestDF38CollectFailsClosed/registry-advanced-by-another-writer)
+registry-validation: KILLED by 1 tests: TestDF38RegistryValidation
+owner-fence: KILLED by 4 tests: TestDF38CollectFailsClosed TestDF38OwnerRestore TestDF38RolesAndCopies TestDF38TakeoverCrashes (subtests: TestDF38CollectFailsClosed/owner-epoch-moved TestDF38CollectFailsClosed/registry-advanced-by-another-writer TestDF38CollectFailsClosed/registry-emptied-same-generation TestDF38CollectFailsClosed/registry-rolled-back TestDF38TakeoverCrashes/managed-fenced TestDF38TakeoverCrashes/managed-intent)
+artifact-role: KILLED by 1 tests: TestDF38RolesAndCopies
+f14-reachability: KILLED by 1 tests: TestDF38CollectLostUnprotectedStub

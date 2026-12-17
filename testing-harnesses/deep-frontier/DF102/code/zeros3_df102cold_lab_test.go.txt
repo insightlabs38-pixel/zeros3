@@ -1,0 +1,365 @@
+//go:build df102lab
+
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"fmt"
+	"io/fs"
+	"math"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+// TestDF102ColdBuild stores every file under ZEROS3_DF102_COLD as one object in
+// a fresh store at ZEROS3_DF102_KEEP and runs a compressing cold rebalance.
+func TestDF102ColdBuild(t *testing.T) {
+	src, dir := os.Getenv("ZEROS3_DF102_COLD"), os.Getenv("ZEROS3_DF102_KEEP")
+	if src == "" || dir == "" {
+		t.Skip("set ZEROS3_DF102_COLD and ZEROS3_DF102_KEEP")
+	}
+	os.RemoveAll(dir)
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	var logical int64
+	mustOK(t, filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		k, _ := filepath.Rel(src, p)
+		logical += int64(len(b))
+		_, err = s.PutObject("b", k, b, "application/octet-stream", nil)
+		return err
+	}))
+	s.Close()
+	_, err = tierInit(dir, tierCold)
+	mustOK(t, err)
+	_, err = tierPolicySet(dir, tierPolicyRule{Scope: "current", Tier: "cold"})
+	mustOK(t, err)
+	c0, w0 := df72CPU(), time.Now()
+	_, err = tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: int64(df19EnvInt("ZEROS3_DF102_TARGET", defaultPackTargetBytes)), Compress: true})
+	mustOK(t, err)
+	_, al, _ := df72Phys(t, dir)
+	t.Logf(`{"corpus":%q,"logical":%d,"alloc":%d,"pass_cpu_s":%.3f,"wall_s":%.3f}`, filepath.Base(src), logical, al, (df72CPU() - c0).Seconds(), time.Since(w0).Seconds())
+}
+
+// lzrcRepeatsSeeded is lzrcRepeats over dict‖b with the table first seeded
+// from dict positions at the given stride; only b's bytes count as coverage.
+func lzrcRepeatsSeeded(dict, b []byte, stride int, win *[]byte) bool {
+	var tab [1 << 12]int32
+	w := append(append((*win)[:0], dict...), b...)
+	*win = w
+	for i := 0; i+8 <= len(dict); i += stride {
+		v := binary.LittleEndian.Uint64(w[i:])
+		tab[uint32(v*0x9E3779B97F4A7C15>>52)&(1<<12-1)] = int32(i + 1)
+	}
+	need, covered := len(b)/16, 0
+	for i := len(dict); i+8 <= len(w); {
+		v := binary.LittleEndian.Uint64(w[i:])
+		h := uint32(v*0x9E3779B97F4A7C15>>52) & (1<<12 - 1)
+		c := int(tab[h]) - 1
+		tab[h] = int32(i + 1)
+		if c < 0 || binary.LittleEndian.Uint64(w[c:]) != v {
+			i++
+			continue
+		}
+		n := 8 + lzrcCommon(w[c+8:], w[i+8:], len(w)-i-8)
+		if covered += n; covered >= need {
+			return true
+		}
+		i += n
+	}
+	return false
+}
+
+// lzrcWorthTryingMM is lzrcWorthTrying with the Miller-Madow correction of
+// the plug-in entropy: n random bytes estimate 8 - 255/(2 n ln 2) bits per
+// byte, so short random blocks no longer pass the 7.9 bar by sampling bias.
+func lzrcWorthTryingMM(b []byte) bool {
+	if len(b) < 512 {
+		return true
+	}
+	var h [256]uint32
+	for _, c := range b {
+		h[c]++
+	}
+	n := float64(len(b))
+	var bitsTotal float64
+	k := 0
+	for _, c := range h {
+		if c > 0 {
+			bitsTotal -= float64(c) * math.Log2(float64(c)/n)
+			k++
+		}
+	}
+	return bitsTotal/n+float64(k-1)/(2*n*math.Ln2) < 7.9 || lzrcRepeats(b)
+}
+
+// TestDF102ColdScreen (D76-S): for every block of every LZRC record in the cold
+// packs of each store, the incumbent screen, a dictionary-seeded screen
+// (ZEROS3_DF102_STRIDE) and the oracle (LZRC with the pack dictionary, no
+// screen): decisions, bytes, and the time each spends.
+func TestDF102ColdScreen(t *testing.T) {
+	stride := df19EnvInt("ZEROS3_DF102_STRIDE", 16)
+	for _, st := range df102Stores(t) {
+		type agg struct {
+			blocks, bytes, dictBlocks         int
+			s0, s1, orc                       int // blocks passed / oracle-shrinking
+			fn0, fn1, fp0, fp1                int // misses and false passes
+			fn0Save, fn1Save, orcSave         int // bytes the oracle saves on missed / all blocks
+			s0ns, s1ns, orcNS, fp1NS, fn1Gain int64
+			fp0NS, mmFN, mmFNSave, mmFP       int64
+			mmSavedNS                         int64
+		}
+		var a agg
+		var win []byte
+		enc := newLZRCEncoder()
+		filepath.WalkDir(st[1], func(path string, d fs.DirEntry, err error) error {
+			if err != nil || filepath.Ext(path) != ".pack" {
+				return err
+			}
+			raw, err := os.ReadFile(path)
+			mustOK(t, err)
+			var dict *packDictValue
+			type ent struct {
+				p     []byte
+				n     uint32
+				sum   [32]byte
+				codec byte
+			}
+			var recs []ent
+			scanPackLayout(bytes.NewReader(raw), int64(len(raw)), nil, nil, func(_ uint64, e *packEntry) error {
+				p := raw[e.off : e.off+uint64(e.stored)]
+				switch e.codec {
+				case packCodecNativeDict:
+					if dict == nil {
+						r, err := decodeNativeDict(p, e.logical, e.sha)
+						mustOK(t, err)
+						dict = &r.value
+					}
+				case packCodecNative, packCodecRaw, packCodecDeflate:
+					recs = append(recs, ent{p, e.logical, e.sha, e.codec})
+				}
+				return nil
+			})
+			if len(recs) == 0 {
+				return nil
+			}
+			var dd []byte
+			if dict != nil {
+				enc.setDict(dict.data, dict.model)
+				dd = dict.data
+			} else {
+				enc.setDict(nil, nil)
+			}
+			df := func([32]byte) (packDictValue, error) {
+				if dict == nil {
+					return packDictValue{}, nil
+				}
+				return *dict, nil
+			}
+			for _, r := range recs {
+				plain, err := decodePackPayloadD(r.codec, r.p, r.n, r.sum, nil, packDictFunc(df), false)
+				mustOK(t, err)
+				bs := 1 << nativeBlockLog
+				if r.codec == packCodecNative {
+					bs = 1 << int(r.p[0])
+				}
+				if dict != nil {
+					a.dictBlocks += (len(plain) + bs - 1) / bs
+				}
+				for i := 0; i < len(plain); i += bs {
+					b := plain[i:min(len(plain), i+bs)]
+					a.blocks++
+					a.bytes += len(b)
+					t0 := time.Now()
+					p0 := lzrcWorthTrying(b)
+					a.s0ns += time.Since(t0).Nanoseconds()
+					t0 = time.Now()
+					p1 := p0
+					if !p0 && dd != nil {
+						p1 = lzrcRepeatsSeeded(dd, b, stride, &win)
+					}
+					a.s1ns += time.Since(t0).Nanoseconds()
+					t0 = time.Now()
+					o, ok := enc.encodeBlock(nil, b, len(b)-1)
+					ns := time.Since(t0).Nanoseconds()
+					a.orcNS += ns
+					save := 0
+					if ok {
+						save = len(b) - len(o)
+						a.orc++
+						a.orcSave += save
+					}
+					if p0 {
+						a.s0++
+					}
+					if p1 {
+						a.s1++
+					}
+					switch {
+					case ok && !p0:
+						a.fn0++
+						a.fn0Save += save
+					case !ok && p0:
+						a.fp0++
+						a.fp0NS += ns
+					}
+					if pm := lzrcWorthTryingMM(b); ok && !pm {
+						a.mmFN++
+						a.mmFNSave += int64(save)
+					} else if !ok && pm {
+						a.mmFP++
+					} else if !pm && p0 {
+						a.mmSavedNS += ns
+					}
+					switch {
+					case ok && !p1:
+						a.fn1++
+						a.fn1Save += save
+					case !ok && p1 && !p0:
+						a.fp1++
+						a.fp1NS += ns
+					case ok && p1 && !p0:
+						a.fn1Gain += int64(save)
+					}
+				}
+			}
+			return nil
+		})
+		t.Logf(`{"store":%q,"stride":%d,"dict_blocks":%d,"blocks":%d,"bytes":%d,"pass_incumbent":%d,"pass_seeded":%d,"oracle_shrinks":%d,"oracle_saving":%d,"missed_incumbent":%d,"missed_incumbent_saving":%d,"missed_seeded":%d,"missed_seeded_saving":%d,"false_pass_incumbent":%d,"false_pass_seeded_new":%d,"new_pass_gain":%d,"screen_incumbent_ms":%.2f,"screen_seeded_ms":%.2f,"parse_all_ms":%.1f,"false_pass_parse_ms":%.2f,"false_pass_incumbent_parse_ms":%.1f,"mm_missed":%d,"mm_missed_saving":%d,"mm_false_pass":%d,"mm_parse_avoided_ms":%.1f}`,
+			st[0], stride, a.dictBlocks, a.blocks, a.bytes, a.s0, a.s1, a.orc, a.orcSave, a.fn0, a.fn0Save, a.fn1, a.fn1Save, a.fp0, a.fp1, a.fn1Gain,
+			float64(a.s0ns)/1e6, float64(a.s1ns)/1e6, float64(a.orcNS)/1e6, float64(a.fp1NS)/1e6, float64(a.fp0NS)/1e6, a.mmFN, a.mmFNSave, a.mmFP, float64(a.mmSavedNS)/1e6)
+	}
+}
+
+var _ = fmt.Sprint
+var _ = strings.Cut
+
+// TestDF102ColdScreenRecords is TestDF102ColdScreen at record level, with the
+// engine's exact fallback: an LZRC record (block table included) must save
+// 1/16; otherwise, and when DEFLATE is shorter, the record is DEFLATE when that
+// saves 1/16, else raw. For each screen: final stored bytes and LZRC parse time
+// spent on blocks it passes.
+func TestDF102ColdScreenRecords(t *testing.T) {
+	stride := df19EnvInt("ZEROS3_DF102_STRIDE", 8)
+	names := []string{"incumbent", "seeded", "mm", "none"}
+	for _, st := range df102Stores(t) {
+		var final [4]int64
+		var parseNS [4]int64
+		var screenNS [4]int64
+		var logical int64
+		var win []byte
+		enc := newLZRCEncoder()
+		pc := newPackCompressor()
+		filepath.WalkDir(st[1], func(path string, d fs.DirEntry, err error) error {
+			if err != nil || filepath.Ext(path) != ".pack" {
+				return err
+			}
+			raw, err := os.ReadFile(path)
+			mustOK(t, err)
+			var dict *packDictValue
+			type ent struct {
+				p     []byte
+				n     uint32
+				sum   [32]byte
+				codec byte
+			}
+			var recs []ent
+			scanPackLayout(bytes.NewReader(raw), int64(len(raw)), nil, nil, func(_ uint64, e *packEntry) error {
+				p := raw[e.off : e.off+uint64(e.stored)]
+				switch e.codec {
+				case packCodecNativeDict:
+					if dict == nil {
+						r, err := decodeNativeDict(p, e.logical, e.sha)
+						mustOK(t, err)
+						dict = &r.value
+					}
+				case packCodecNative, packCodecRaw, packCodecDeflate:
+					recs = append(recs, ent{p, e.logical, e.sha, e.codec})
+				}
+				return nil
+			})
+			var dd []byte
+			if dict != nil {
+				enc.setDict(dict.data, dict.model)
+				dd = dict.data
+			} else {
+				enc.setDict(nil, nil)
+			}
+			df := func([32]byte) (packDictValue, error) {
+				if dict == nil {
+					return packDictValue{}, nil
+				}
+				return *dict, nil
+			}
+			for _, r := range recs {
+				plain, err := decodePackPayloadD(r.codec, r.p, r.n, r.sum, nil, packDictFunc(df), false)
+				mustOK(t, err)
+				if len(plain) == 0 {
+					continue
+				}
+				logical += int64(len(plain))
+				bs := 1 << nativeBlockLog
+				nb := (len(plain) + bs - 1) / bs
+				var size [4]int
+				for k := range size {
+					size[k] = packBlockHeader + nb*packBlockEntry
+				}
+				for i := 0; i < len(plain); i += bs {
+					b := plain[i:min(len(plain), i+bs)]
+					t0 := time.Now()
+					p0 := lzrcWorthTrying(b)
+					screenNS[0] += time.Since(t0).Nanoseconds()
+					t0 = time.Now()
+					p1 := p0 || dd != nil && lzrcRepeatsSeeded(dd, b, stride, &win)
+					screenNS[1] += time.Since(t0).Nanoseconds()
+					t0 = time.Now()
+					p2 := lzrcWorthTryingMM(b)
+					screenNS[2] += time.Since(t0).Nanoseconds()
+					t0 = time.Now()
+					o, ok := enc.encodeBlock(nil, b, len(b)-1)
+					ns := time.Since(t0).Nanoseconds()
+					for k, pass := range [4]bool{p0, p1, p2, true} {
+						if pass {
+							parseNS[k] += ns
+						}
+						if pass && ok {
+							size[k] += len(o)
+						} else {
+							size[k] += len(b)
+						}
+					}
+				}
+				limit := len(plain) - max(1, len(plain)/16)
+				dfl, codec := pc.encodeIndependent(plain)
+				alt := len(plain)
+				if codec == packCodecDeflate {
+					alt = len(dfl)
+				}
+				for k := range size {
+					if size[k] <= limit && size[k] < alt {
+						final[k] += int64(size[k])
+					} else {
+						final[k] += int64(alt)
+					}
+				}
+			}
+			return nil
+		})
+		var b strings.Builder
+		for k, n := range names {
+			fmt.Fprintf(&b, `,"%s_bytes":%d,"%s_parse_ms":%.1f,"%s_screen_ms":%.2f`, n, final[k], n, float64(parseNS[k])/1e6, n, float64(screenNS[k])/1e6)
+		}
+		t.Logf(`{"store":%q,"stride":%d,"logical":%d%s}`, st[0], stride, logical, b.String())
+	}
+}

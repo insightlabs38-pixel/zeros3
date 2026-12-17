@@ -1,0 +1,33 @@
+DF33 qualification. Final engine zeros3.go sha256 f1fcbb9ccdbb77b76fe5268f005cdfe966f730c2aa1a88945c21fa6c9f5bf805
+(selector race fix a215479; tested at 0905867, later commits are report/evidence only). Go 1.27.0 linux/amd64,
+4 vCPU, 15 GiB. Previous qualified engine b3970da8 (f68e8f6) passed root-qualify (raw/qual-first/) but failed
+targeted race (raw/race-first/: one data race in the new selector, 13 tests); it is superseded, not reported as qualified.
+
+Fast: scripts/validate.sh fast PASS (gofmt, vet, toc_check zeros3.go 54/54 and zeros3_test.go 40/40, fast tests).
+Root suite: Q_ACK=testing-harnesses/deep-frontier/DF33/raw/qual-ack.tsv Q_OUT=testing-harnesses/deep-frontier/DF33/raw/qual
+  T1_TIMEOUT=40m Q_UPDATE_COSTS=1 scripts/validate.sh root-qualify -> PASS (full, strict), 2161 of 2161:
+  1917 pass, 244 skip, 0 fail (DF32 2150: 1906/244; added 11: eight TestDF33*, FuzzDF33NativeDict, FuzzDF33SelectNativeDict, TestF15DictWindowPool;
+  none removed; no PASS->SKIP). test_binary_sha256 28b3230344a6b476c5a143212b4e82aae0b2835f5114539d44feeed96add3467,
+  production binary 8d1dd049c2069d5bb5b8bb78a173f915a798c24a7eba7494f82f35adcedce69d.
+  Runs: 20261204T094541Z-2d037f36ff24 (fresh, 1 fail), 20261204T095919Z-4077c0e0b2ef (rerun of the same command,
+  PASS, flagged prior-failure), 20261204T095934Z-d5969af2255b (with the acknowledgement, exit 0).
+  One acknowledgement: prior-failure TestFB08NativeStreamKeepsVerifiedPrefix: pre-existing test race, same rate
+  on the DF32 binary (raw/fb08_stream_flake.txt); not Q1's L-20 test; fix handed off. Costs refreshed by the runner
+  (z4/t1/costs-normal.json + .meta.json); summary.tsv copied to z4/t1/baseline-normal.tsv.
+Targeted race: t1run -mode race -run '^(TestDF33|TestF15|TestDF23|TestDF29|TestDF22|TestDF31|TestF8|TestF14|
+  TestC13Preset|TestDF30Windowed)' -test-timeout 30m: 66 selected, 50 pass, 16 skip (env-gated bench/panel lanes),
+  0 fail, 0 data races (raw/race/, run 20261204T095945Z-0c423b7dca4e). Covers the selector's workers, the window
+  pool (8 concurrent decoders), parallel block decode, remote spans, offload/collect, kill tests.
+Fuzz 30 s each: FuzzDF33NativeDict, FuzzDF33SelectNativeDict (final engine), FuzzDF23LZRCDecode, FuzzDF23ReadIndex
+  (b3970da8; decoder and read-index code unchanged by the fix) PASS, no failing inputs (raw/fuzz.txt).
+Mutation: 7 mutants of the new invariants, all killed (raw/mutants.txt; M2/M6 rechecked on the final engine).
+Standalone: CGO_ENABLED=0 go build zeros3.go OK; go list -deps: standard library only. Reproducible: two builds
+  identical (raw/build.txt). Old reader (raw/oldreader.txt): the DF32 binary (fd216cd5, DF32's qualified build)
+  deep-verifies a DF33 store whose dictionaries stay <= 32 KiB and refuses a packndict2 store by name; the DF33
+  binary deep-verifies DF32-written stores.
+Crash: TestDF33BigDictPublicationKill (SIGKILL before and after the pack rename; fence already durable; converges).
+Authority gate: NOT RUN. DF33 changes no authority record, plan, selection or publication code (pack staging only;
+  the feature fence is covered by the kill test and the root pack crash suites). DF32 found the gate failing
+  identically on its incumbent.
+Real power loss, real media, real cloud: NOT RUN. Remote lanes use a local S3 endpoint behind an emulator.
+Ambient cloud credentials were withheld from tests by t1run.

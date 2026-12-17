@@ -150,8 +150,10 @@ func TestRepStructuredFallbackAndLifecycle(t *testing.T) {
 						opaque = true
 					}
 				}
-				if !opaque {
-					t.Fatal("nested payload not preserved opaque")
+				// DF113: a list column's levels fit the level stream, so it is logical (the recipe is nested); the
+				// opaque fallback for repeated columns is kept for those that do not fit (TestDF113Nested).
+				if opaque || pr.Ver&repPQrecipeNest == 0 {
+					t.Fatalf("nested payload: opaque %v, recipe version %#x", opaque, pr.Ver)
 				}
 			} else {
 				if !errors.Is(err, os.ErrNotExist) {
@@ -219,7 +221,7 @@ func TestRepStructuredPreallocationAndRecipeGuards(t *testing.T) {
 		if r.Kind == repKindSST {
 			_, err = repSCsstRecipe(call)
 		} else {
-			_, err = repSCparquetRecipe(call)
+			_, err = repSCparquetParsed(call) // the size check moved with the parse (DF112+DF113 recipe cache)
 		}
 		if !errors.Is(err, errRepCorrupt) {
 			t.Fatalf("mismatched outer size %s: %v", f.Name, err)
@@ -252,7 +254,7 @@ func FuzzRepStructuredRecipes(f *testing.F) {
 		case repKindSST:
 			_, _ = repSCsstRecipe(c)
 		case repKindParquet:
-			_, _ = repSCparquetRecipe(c)
+			_, _ = repSCparquetParsed(c)
 		}
 	})
 }

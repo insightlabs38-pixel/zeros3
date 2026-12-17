@@ -1,0 +1,12 @@
+# TestDF74Encode / TestDF74EncodeSweep (records > 4 KiB of the DF72-compressed stores; min of 3; same host, 4 vCPU Xeon 2.1 GHz)
+# compress/flate levels (go1.27 fast encoders L1-L6), ns per logical byte, ratio = stored/logical
+src  L1 .2831 9.43 | L2 .2760 8.94 | L3 .2679 11.57 | L4 .2583 12.66 | L5 .2484 13.42 | L6 .2448 14.74 | L9 .2370 64.53   (all records incl. small)
+big  L1 .2073 5.43 | L2 .1999 5.68 | L3 .1963 6.31  | L4 .1870 8.00  | L5 .1759 8.69  | L6 .1722 9.33  | L9 .1645 59.11
+# engine pdEncoder (DF44 small-record coder) on the same records, chain,dictChain,nice,lazy; 12-bit record hash (as shipped)
+src  flate6 .2225 10.95 | pd16,16,128,32 .2188 17.19 | pd8,8,64,16 .2221 14.47 | pd4,4,32,8 .2279 12.48 | pd2,2,16,4 .2410 10.67
+big  flate6 .1722 9.19  | pd16 .1695 15.83 | pd8 .1735 12.03 | pd4 .1800 10.35 | pd2 .1943 8.14
+json flate6 .1434 7.95  | pd16 .1391 13.67 | pd8 .1440 10.49 | pd4 .1524 9.64  | pd2 .1668 8.21
+# pdRecHashBits 15 (probe, not kept): src pd16 .2186 14.88, pd4 .2264 11.04; big pd16 .1691 13.38, pd4 .1778 8.95 (flate6 9.50)
+# pprof (big, pd16, 15-bit): find 64% (chain-walk loads of candidate bytes), pdMatchLen 15%
+# decode speed of each coder's output (new decoder, min of 5): src flate6 1.88 vs pd16 2.04 vs pd8 1.87; json 1.29 vs 1.23 vs 1.32 ns/B (noise level)
+# verdict: flate-6 stays for records > 4 KiB; pd needs a faster matcher to dominate

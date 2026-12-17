@@ -1,0 +1,77 @@
+DF88 section 2 -- bounded directory-sync windows: receipts
+==========================================================
+
+Binaries: zeros3-pin = 3031590e (published predecessor); zeros3-cand = research/df88 window rewrite (built
+before two refinements: the first holder inlined in its map value, and the window hook; neither changes
+what a window holds). Server for every run: zeros3-pin, own store, loopback. Tree: N files of 512 KiB
+hardlinked from a 256-file random pool (64 dirs), so tree size scales without disk. Client peak RSS from
+wait4 rusage (code/meas.py); content checked by s3tool after every step. code/syncscale.sh.
+
+1. Client peak RSS / wall / CPU, unconstrained (scale-pin.jsonl, scale-cand.jsonl)
+  client        files step     RSS MiB   wall s    cpu s check
+  zeros3-pin     2048 fresh       40.6     2.72     1.53 ok
+  zeros3-pin     2048 ident       30.3     1.35     1.15 ok
+  zeros3-pin     8192 fresh       53.3     7.42     4.52 ok
+  zeros3-pin     8192 ident       53.3     5.38     4.43 ok
+  zeros3-pin    32768 fresh      135.0    25.72    17.70 ok
+  zeros3-pin    32768 ident      150.5    21.06    16.96 ok
+  zeros3-cand    2048 fresh       37.4     2.51     1.33 ok
+  zeros3-cand    2048 ident       24.4     1.31     1.11 ok
+  zeros3-cand    8192 fresh       35.6     7.13     4.37 ok
+  zeros3-cand    8192 ident       25.3     5.13     4.30 ok
+  zeros3-cand   32768 fresh       40.3    23.94    16.51 ok
+  zeros3-cand   32768 ident       30.6    21.22    17.17 ok
+
+   The pin's per-file plans stay live for the whole run (RSS grows with the tree: 40 -> 135 MiB fresh,
+   30 -> 150 MiB identical); the candidate releases each window's state as it completes (37-40 MiB
+   fresh, 24-31 MiB identical, flat from 2048 to 32768 files). Wall and CPU equal within noise.
+
+2. Client GOMEMLIMIT=48MiB (server unconstrained), 32768 files (scale-lim2.jsonl)
+  zeros3-pin    32768 fresh       96.8    27.17    27.17 ok
+  zeros3-pin    32768 ident       98.4    46.18    26.68 ok
+  zeros3-cand   32768 fresh       41.2    24.70    16.64 ok
+  zeros3-cand   32768 ident       30.2    30.81    17.72 ok
+
+   Under a limit below its live set the pin's GC runs continuously: CPU 17.7 -> 27.2 s fresh and wall
+   21 -> 46 s identical, RSS still 97-98 MiB (the limit is soft). The candidate's live set is under the
+   limit and its numbers do not move (16.6 CPU-s, 41 MiB fresh; 17.7 CPU-s, 30 MiB identical).
+   An earlier run that also limited the server (scale-lim.jsonl, not kept) confounded identical-rerun
+   wall times and is not used.
+
+3. Chunk-holder lookup, one 1000-file window of 8 chunks/file (code/zeros3_df88lab_test.go.txt)
+   Pin: for each unique chunk, a scan of the window's files' plans (O(unique x files)). Candidate: a
+   holder index built once per window in O(references).
+     unique-heavy  47-49 ms, 4.0M probes  ->  2-4 ms, 8k probes
+     mixed         25 ms                  ->  2.0-2.7 ms
+     shared        ~1 ms                  ->  0.55-0.62 ms
+   Inlining the first holder in the map value: 6080 -> 98 allocations per window. Presizing the map
+   was tried and reverted (shared windows 0.28 -> 1.33 MB allocated).
+
+4. Correctness A/B: DF88 tests on the pin (tests copied alone into the pin worktree)
+       zeros3_df88s2_test.go:81: d00/f0000.bin: 2 versions, content equal true
+       zeros3_df88s2_test.go:81: d04/s0004.txt: 2 versions, content equal true
+       zeros3_df88s2_test.go:91: stats {LogicalBytes:1249245 TotalChunks:29 ChunksReused:29 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:1249245 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}, a clean run {LogicalBytes:1249245 TotalChunks:29 ChunksReused:3 MissingChunkOccur:26 UniqueChunksUploaded:26 UploadedBytes:1240245 BytesAvoided:9000 Fell
+   --- FAIL: TestDF88DirSyncAmbiguousCommit (0.21s)
+       --- FAIL: TestDF88DirSyncAmbiguousCommit/committed-reply-lost (0.05s)
+       --- FAIL: TestDF88DirSyncAmbiguousCommit/partial-other-writer (0.06s)
+       --- FAIL: TestDF88DirSyncAmbiguousCommit/never-arrived (0.06s)
+       zeros3_df88s2_test.go:122: uploads 26; stats {LogicalBytes:1249245 TotalChunks:29 ChunksReused:5 MissingChunkOccur:24 UniqueChunksUploaded:24 UploadedBytes:1110068 BytesAvoided:139177 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}, a clean run {LogicalBytes:1249245 TotalChunks:29 ChunksReused:3 MissingChunkOccur:26 UniqueChunksUploaded:26 UploadedBytes:1240245 Byt
+   --- FAIL: TestDF88DirSyncUploadFailureAccounting (0.09s)
+   FAIL
+   FAIL	zeros3	0.335s
+   FAIL
+   committed-reply-lost / partial-other-writer: on a batch commit error the pin re-runs syncFile for each
+   file, which observes the destination afresh and takes that as its precondition: it publishes a second
+   version of every file the lost batch committed, and would replace a version another writer published
+   after the window described it. The candidate retries with the window's original precondition and, on
+   412, accepts only a destination equal to its own commit (resolveDirSyncCommit). never-arrived: the pin's stats claim
+   0 uploaded bytes. Upload failure: the pin credits only the chunks its fallback re-sent. All pass on
+   the candidate.
+
+5. In-flight upload cancellation (found by the targeted race run, then fixed)
+   The first -race run of the candidate failed TestDF88DirSyncUploadFailureAccounting (no data race):
+   under race-detector timing another batch was in flight when the third failed; cancel-on-error made its
+   outcome unknown although it had arrived, so its chunks lost their credit (1005731 of 1240245 bytes).
+   Fix: the first failure stops batches not yet started and lets those in flight finish, so every outcome
+   is definite. The test now holds the fourth upload in flight across the third's failure; with
+   cancel-on-error restored it fails 3 of 3 runs (1127071-1163822 bytes); with the fix it passes.

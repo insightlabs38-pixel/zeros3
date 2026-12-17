@@ -1,0 +1,3 @@
+# go test -run '^$' -fuzz FuzzDF61SegmentScan -fuzztime 120s . (final engine)
+fuzz: elapsed: 2m1s, execs: 216767, new interesting: 17 (total: 20)
+PASS

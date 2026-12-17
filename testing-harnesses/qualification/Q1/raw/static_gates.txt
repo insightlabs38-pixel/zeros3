@@ -1,0 +1,25 @@
+Static gates at d56e80c (source frozen; later commits are docs/evidence only). go: go version go1.27.0 linux/amd64
+== gofmt -l . testing-harnesses
+<empty>
+== go vet .
+ok
+== (testing-harnesses) go vet ./...
+ok
+== toc_check zeros3.go / zeros3_test.go
+PASS: Source map in ../zeros3.go -- all 54 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+== deps stdlib only
+ok
+== go.mod/go.sum unchanged vs origin/main
+ok
+== standalone: zeros3.go alone in an empty module, CGO_ENABLED=0
+ok fba9966321f4ec8b 0 non-std deps
+== reproducible build
+
+REPRODUCIBLE: both builds are byte-for-byte identical.
+== identity check vs origin/main (scripts/check_identity.sh): FAILS, 20 lines, all on pre-Q1 commits
+   29866c9da729 3291438276d8 4e7e6b0ad57e 78829622de8c 9a12e09e5a76 a9a7147c8519 abe8ee405f4d ca9bc2316226 d9c4a3057a69 f5ce8087c889
+   (research/next history from 2026-11-22 authored/committed as a generic assistant identity; all are ancestors of
+   the Q1 claim 14ee09b and cannot be rewritten: no force push). Every Q1 commit 14ee09b..HEAD is author and
+   committer insightlabs38-pixel <insightlabs38@gmail.com> with no trailers (git log check). HANDOFF to the owner.
+   The harness module (testing-harnesses/go.mod) has its own pinned third-party deps; the root module has none.

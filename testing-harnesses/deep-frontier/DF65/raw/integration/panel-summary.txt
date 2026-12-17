@@ -1,0 +1,23 @@
+# combined panel: A = 3089901d engine, I = integrated b57a988c5 (engine 971ed414…), A2 = copy of A; 3 alternating rounds
+BenchmarkDF57Engine/list/1000 A                  wall     5.129ms cpu     0.000ms B/op   2027783 allocs  11076 (n=3)
+BenchmarkDF57Engine/list/1000 A2                 wall     4.956ms cpu     0.000ms B/op   2027782 allocs  11076 (n=3)
+BenchmarkDF57Engine/list/1000 I                  wall     4.843ms cpu     0.000ms B/op   1539786 allocs   6076 (n=3)
+BenchmarkDF59Put/4KiB/novel A                    wall     0.235ms cpu     0.131ms B/op     12622 allocs    105 (n=3)
+BenchmarkDF59Put/4KiB/novel A2                   wall     0.229ms cpu     0.136ms B/op     12626 allocs    105 (n=3)
+BenchmarkDF59Put/4KiB/novel I                    wall     0.229ms cpu     0.134ms B/op     12497 allocs    103 (n=3)
+BenchmarkDF60Store/8MiB/novel/c1 A               wall    15.694ms cpu    36.558ms B/op    330213 allocs    609 (n=3)
+BenchmarkDF60Store/8MiB/novel/c1 A2              wall    15.598ms cpu    36.550ms B/op    323726 allocs    606 (n=3)
+BenchmarkDF60Store/8MiB/novel/c1 I               wall    15.734ms cpu    36.836ms B/op    294676 allocs    597 (n=3)
+BenchmarkDF65Large/70MiB A                       wall   170.289ms cpu   447.381ms B/op  12347381 allocs  12920 (n=3)
+BenchmarkDF65Large/70MiB A2                      wall   183.156ms cpu   459.422ms B/op  12306828 allocs  12921 (n=3)
+BenchmarkDF65Large/70MiB I                       wall   161.311ms cpu   434.622ms B/op   5004209 allocs  12371 (n=3)
+BenchmarkDF65Publish/1MiB/16KiB/c1 A             wall     2.482ms cpu     2.991ms B/op    158578 allocs    120 (n=3)
+BenchmarkDF65Publish/1MiB/16KiB/c1 A2            wall     2.452ms cpu     2.948ms B/op    159069 allocs    120 (n=3)
+BenchmarkDF65Publish/1MiB/16KiB/c1 I             wall     2.435ms cpu     2.915ms B/op    159039 allocs    102 (n=3)
+
+== A
+memory n=32 size=2MiB novel  held   2562.2 KiB/req  alloc   2919.4 KiB/req  inuse after 1 GC    771.2, 2 GC  -2035.5 KiB/req
+memory n=32 size=8MiB novel  held   2561.8 KiB/req  alloc   3254.6 KiB/req  inuse after 1 GC  -5154.8, 2 GC  -8173.5 KiB/req
+== I
+memory n=32 size=2MiB novel  held   1076.8 KiB/req  alloc   2485.6 KiB/req  inuse after 1 GC    396.5, 2 GC  -2038.0 KiB/req
+memory n=32 size=8MiB novel  held   1078.8 KiB/req  alloc   3041.0 KiB/req  inuse after 1 GC  -5300.5, 2 GC  -8177.0 KiB/req

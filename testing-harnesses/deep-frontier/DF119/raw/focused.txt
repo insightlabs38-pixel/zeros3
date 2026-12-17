@@ -1,0 +1,11 @@
+# DF119 focused receipts on candidate tree (go test, this host, 2026-12-16T21:44:37Z)
+## normal: -run 'Remote|Backup|Restore|Managed|DF38|DF119|DF22|DF45ProducerIdentity|DF106'
+    118 PASS:
+      7 SKIP:
+ok  	zeros3	76.874s
+## ZEROS3_G1_RETIRE_ALL=1: -run 'Remote|Backup|Restore|Managed|DF38|DF119|DF22'
+--- FAIL: TestAuthorityRevertRestoresCDC (0.45s)
+TestAuthorityRevertRestoresCDC is an authority-suite test (runs natively in validate.sh authority); it fails identically on baseline ad28b485 under RETIRE_ALL=1 (forced here only by the name filter). All other selected tests pass.
+## recovery owner df119-85f89e933910, 2026-12-16T23:00:03Z: -run TestDF119 (normal and ZEROS3_G1_RETIRE_ALL=1)
+      5 PASS (TestDF119RemoteProofFaults, BaseCapture, RestoreResume, DurableBatchError, BaseCaptureCrash), both lanes
+TestDF119RemoteProofFaults fails with the restore-side verifyArtifactRemote call disabled (reader restore accepted)

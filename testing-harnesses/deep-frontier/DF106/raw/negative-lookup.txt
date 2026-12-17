@@ -1,0 +1,2 @@
+DF106NEG holdout: DF106NEG	cdc_contents=315	lookup_ns=3398	gets=13850	get4k_ns=5462
+DF106NEG holdout (earlier run, idle host): lookup_ns=2403 get4k_ns=5432; the lookup is 3 syscalls (log refresh stat, ENOENT open of the loose record path, re-check)

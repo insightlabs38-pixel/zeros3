@@ -1,0 +1,11 @@
+# DF114 qualification on research/df114
+tested SHA: 903ddc9d74d6b1fce6af03b778d94a14bab15892 (the closing commit changes only DF114 STATE and this file)
+
+validate.sh fast: PASS (140 s), one attempt
+t1run: 53 of 2340 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 2340 selected of 2713, 2340 fresh, 0 reused: 2048 pass, 292 skip; 0 unexpected skips, 0 failing; build 12.4s wall 138.3s (test wall 482s, cpu 425s = 84% of 4 jobs, idle slots 0s, peak rss 2279 MiB, scratch 388 MiB) bin=6e7025691ea1 id=96152a06 run=20261216T090720Z-1e367aefbcaf
+validate.sh authority (non-race): PASS (860 s), one attempt
+t1run: 49 of 2589 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run authority (subset, strict): 2589 selected of 2713, 2589 fresh, 0 reused: 2307 pass, 282 skip; 0 unexpected skips, 0 failing; build 1.8s wall 803.1s (test wall 6813s, cpu 3006s = 94% of 4 jobs, idle slots 0s, peak rss 3320 MiB, scratch 1238 MiB) bin=6e7025691ea1 id=7032142c run=20261216T090942Z-766a2803f9ed
+t1run: 4 of 124 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+native authority lane: t1run normal (subset, strict): 124 selected of 2713, 49 fresh, 75 reused: 113 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 56.3s (test wall 411s, cpu 202s = 90% of 4 jobs, idle slots 0s, peak rss 1775 MiB, scratch 272 MiB) bin=6e7025691ea1 id=96152a06 run=20261216T092305Z-e981f830e656

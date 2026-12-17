@@ -1,0 +1,48 @@
+# combined DF77+DF78 (C, research/df77-78-integration) vs frozen baseline df6dafb73 (B) with both harnesses; 3 interleaved rounds, median ns/op
+BenchmarkDF58Put/4KiB-4                                 B     1.171 ms  C     1.310 ms  wall 1.119
+BenchmarkDF78CompleteOnly/parts=2/data=novel-4          B    20.543 ms  C    10.858 ms  wall 0.529  cpu 0.392
+BenchmarkDF78CompleteOnly/parts=8/data=novel-4          B    73.066 ms  C    14.912 ms  wall 0.204  cpu 0.140
+BenchmarkDF78Lifecycle/parts=2/payload=signed/conc=1/data=novel-4 B    54.033 ms  C    47.431 ms  wall 0.878  cpu 0.932
+BenchmarkDF78Lifecycle/parts=2/payload=signed/conc=1/data=repeat-4 B    52.374 ms  C    44.813 ms  wall 0.856  cpu 0.913
+BenchmarkDF78Lifecycle/parts=2/payload=signed/conc=4/data=novel-4 B    39.541 ms  C    37.320 ms  wall 0.944  cpu 0.947
+BenchmarkDF78Lifecycle/parts=2/payload=signed/conc=4/data=repeat-4 B    39.967 ms  C    35.527 ms  wall 0.889  cpu 0.921
+BenchmarkDF78Lifecycle/parts=2/payload=unsigned/conc=1/data=novel-4 B    43.630 ms  C    30.984 ms  wall 0.710  cpu 0.811
+BenchmarkDF78Lifecycle/parts=2/payload=unsigned/conc=1/data=repeat-4 B    41.188 ms  C    29.230 ms  wall 0.710  cpu 0.812
+BenchmarkDF78Lifecycle/parts=2/payload=unsigned/conc=4/data=novel-4 B    35.193 ms  C    31.564 ms  wall 0.897  cpu 0.826
+BenchmarkDF78Lifecycle/parts=2/payload=unsigned/conc=4/data=repeat-4 B    33.846 ms  C    29.297 ms  wall 0.866  cpu 0.827
+BenchmarkDF78Lifecycle/parts=8/payload=signed/conc=1/data=novel-4 B   211.361 ms  C   158.473 ms  wall 0.750  cpu 0.912
+BenchmarkDF78Lifecycle/parts=8/payload=signed/conc=1/data=repeat-4 B   200.471 ms  C   146.296 ms  wall 0.730  cpu 0.916
+BenchmarkDF78Lifecycle/parts=8/payload=signed/conc=4/data=novel-4 B   136.513 ms  C   107.646 ms  wall 0.789  cpu 0.940
+BenchmarkDF78Lifecycle/parts=8/payload=signed/conc=4/data=repeat-4 B   134.433 ms  C   102.796 ms  wall 0.765  cpu 0.937
+BenchmarkDF78Lifecycle/parts=8/payload=unsigned/conc=1/data=novel-4 B   165.954 ms  C   100.697 ms  wall 0.607  cpu 0.813
+BenchmarkDF78Lifecycle/parts=8/payload=unsigned/conc=1/data=repeat-4 B   158.773 ms  C    97.998 ms  wall 0.617  cpu 0.805
+BenchmarkDF78Lifecycle/parts=8/payload=unsigned/conc=4/data=novel-4 B   128.014 ms  C    87.110 ms  wall 0.680  cpu 0.817
+BenchmarkDF78Lifecycle/parts=8/payload=unsigned/conc=4/data=repeat-4 B   125.617 ms  C    83.150 ms  wall 0.662  cpu 0.802
+open-a                                                  B    36.310 ms  C    35.600 ms  wall 0.980
+open-l                                                  B    82.750 ms  C    78.460 ms  wall 0.948
+
+# BenchmarkDF58Put recheck, 2s x 4 interleaved rounds, ns/op (B, B2 = baseline A/A; C = combined)
+B BenchmarkDF58Put/256KiB-4 1220554
+B BenchmarkDF58Put/256KiB-4 1286385
+B BenchmarkDF58Put/256KiB-4 1337481
+B BenchmarkDF58Put/256KiB-4 1501253
+B2 BenchmarkDF58Put/256KiB-4 1252426
+B2 BenchmarkDF58Put/256KiB-4 1290530
+B2 BenchmarkDF58Put/256KiB-4 1352131
+B2 BenchmarkDF58Put/256KiB-4 1378431
+C BenchmarkDF58Put/256KiB-4 1183411
+C BenchmarkDF58Put/256KiB-4 1286403
+C BenchmarkDF58Put/256KiB-4 1388217
+C BenchmarkDF58Put/256KiB-4 1438999
+B BenchmarkDF58Put/4KiB-4 213565
+B BenchmarkDF58Put/4KiB-4 243090
+B BenchmarkDF58Put/4KiB-4 264020
+B BenchmarkDF58Put/4KiB-4 315391
+B2 BenchmarkDF58Put/4KiB-4 188693
+B2 BenchmarkDF58Put/4KiB-4 211776
+B2 BenchmarkDF58Put/4KiB-4 257175
+B2 BenchmarkDF58Put/4KiB-4 287349
+C BenchmarkDF58Put/4KiB-4 208622
+C BenchmarkDF58Put/4KiB-4 212232
+C BenchmarkDF58Put/4KiB-4 261106
+C BenchmarkDF58Put/4KiB-4 272887

@@ -1,0 +1,23 @@
+DF111BUILD fam=ho-dex pol=exearc stages=ogkK arm=i bin=618dc99647de start=2026-12-15T21:34:51Z
+DF111STAGE	put	cpu=0.547	wall=0.255	rchar=105408118	wchar=107307517	write_bytes=107618304	keys=8	versions=22	logical=112637976
+DF111BYTES	put	allocated=107425792	apparent=107299948
+DF111SUB	put	4096=FORMAT.json 4096=chunks 24576=journal 4096=manifests 105447424=packs 1892352=segments 0=segments.lock 4096=snapshots 36864=tiers 4096=tmp 
+DF111STAGE	optimize	cpu=255.946	wall=134.052	rchar=59270294842	wchar=342889370	write_bytes=355893248	applied=32	failed=0	written=8971486	policy=exearc	heap_mib=470
+DF111OPT	{"Canon":{"containers":22,"rejected":0,"streams":22,"shared":0,"plain_bytes":154152119,"recipe_bytes":68588,"seconds":31.455405359,"temp_peak":154152119,"materialized":5},"Planned":{"name":"global","bytes":27932160,"component_bytes":27892004,"meta_bytes":40156,"logical_component_bytes":54422540,"components":947,"cold_4k_us":400430.6729840908,"cold_64k_us":400801.7357227273,"sparse_us":400616.2043534091,"whole_us":457103.8796818181,"records_4k":91.17613636363636,"decoded_4k":6412283.034090909,"max_depth":3,"mean_depth":1.6818181818181819,"max_fanout":4,"deltas":15,"local_deltas":3,"reps":17,"pins":6,"cdc":1,"required_nodes":39,"write_bytes":24117178,"objective":30343877.8,"survivor_bytes":26121864,"survivors":8,"survivor_pinned":0}}
+DF111FORMS	map[cdc>canon-dex:done:17 cdc>delta-local32:done:3 cdc>delta:done:12]	cdc_only=47986437	planned=27932160	reps=17	deltas=15	cdc=1	encode_s=74.71
+DF111BYTES	o	allocated=169975808	apparent=163737191
+DF111SUB	o	4096=FORMAT.json 49152=bodies 50049024=chunks 24576=journal 4096=manifests 105447424=packs 12447744=plan-cache 1892352=segments 0=segments.lock 4096=snapshots 36864=tiers 12288=tmp 
+DF111STAGE	maint	cpu=0.241	wall=0.260	rchar=15730373	wchar=3513603	write_bytes=3551232
+DF111BYTES	g	allocated=68046848	apparent=61844174
+DF111SUB	g	4096=FORMAT.json 49152=bodies 50049024=chunks 24576=journal 4096=manifests 3518464=packs 12447744=plan-cache 1892352=segments 0=segments.lock 4096=snapshots 36864=tiers 12288=tmp 
+DF111STAGE	compact	cpu=0.724	wall=0.487	rchar=70929717	wchar=22439913	write_bytes=26865664
+DF111BYTES	k	allocated=40443904	apparent=39891761
+DF111SUB	k	4096=FORMAT.json 0=LOCK 49152=bodies 4096=chunks 24576=journal 4096=manifests 27848704=packs 12447744=plan-cache 4096=segments 0=segments.lock 4096=snapshots 36864=tiers 12288=tmp 
+DF111STAGE	compact	cpu=0.002	wall=0.002	rchar=187977	wchar=0	write_bytes=0
+DF111BYTES	K	allocated=40443904	apparent=39891761
+DF111SUB	K	4096=FORMAT.json 0=LOCK 49152=bodies 4096=chunks 24576=journal 4096=manifests 27848704=packs 12447744=plan-cache 4096=segments 0=segments.lock 4096=snapshots 36864=tiers 12288=tmp 
+DF111STAGE	verify	cpu=5.556	wall=1.485	rchar=88599379	wchar=16	write_bytes=0
+DF111CHECK	reads=22	exact=22	verify_deep=ok	peak_rss_kib=2109436
+--- PASS: TestDF111Lab (141.91s)
+PASS
+DF111END 2026-12-15T21:37:13Z

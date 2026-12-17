@@ -1,0 +1,18 @@
+phase arm n_runs | GET n p50 p99 p999 max (ms, medians over runs)
+('before', 'aa') 3 | 20 0.662 2.68 2.68 3.119   p99s [2.68, 2.55, 3.73]
+('before', 'base') 3 | 19 0.586 2.644 2.644 3.086   p99s [4.36, 2.52, 2.64]
+('before', 'cand') 3 | 21 0.75 3.322 3.322 3.79   p99s [3.32, 3.83, 2.48]
+('gap', 'aa') 3 | 60250 0.563 1.171 2.545 10.942   p99s [1.16, 1.17, 1.19]
+('gap', 'base') 3 | 60171 0.565 1.173 2.487 14.111   p99s [1.18, 1.15, 1.17]
+('gap', 'cand') 3 | 56626 0.564 1.176 2.679 11.869   p99s [1.17, 1.18, 1.18]
+('p0:pass', 'aa') 3 | 1453 0.432 6.024 8.856 9.671   p99s [4.42, 6.02, 18.32]
+('p0:pass', 'base') 3 | 1504 0.443 5.103 9.675 10.624   p99s [3.3, 9.48, 5.1]
+('p0:pass', 'cand') 3 | 1524 0.416 4.426 9.145 10.134   p99s [4.43, 4.24, 5.22]
+('p1:pass', 'aa') 3 | 433 0.579 1.162 1.22 1.275   p99s [1.13, 1.16, 1.25]
+('p1:pass', 'base') 3 | 450 0.582 1.182 1.235 1.376   p99s [1.19, 1.16, 1.18]
+('p1:pass', 'cand') 3 | 4007 0.56 1.203 2.054 2.714   p99s [1.21, 1.2, 1.19]
+pass arm | wall cpu packed narrowed dropped rmdirs written alloc_freed (medians)
+runner aa [(2, 0, 4, 5761, 17251, 15203), (2, 0, 4, 6301, 17251, 15203), (2, 0, 4, 6886, 17251, 15203)] (passes continued skipped cpu_ms dirs0 dirs_left) drained at ms None
+runner base [(2, 0, 4, 6777, 17251, 15203), (2, 0, 4, 5389, 17251, 15203), (2, 0, 4, 6366, 17251, 15203)] (passes continued skipped cpu_ms dirs0 dirs_left) drained at ms None
+runner cand [(11, 7, 2, 7200, 17251, 0), (11, 7, 2, 7227, 17251, 0), (11, 7, 2, 6936, 17251, 0)] (passes continued skipped cpu_ms dirs0 dirs_left) drained at ms [13968, 14012, 13858]
+generator lag max ms {'base': 8.07, 'cand': 9.83, 'aa': 9.47}

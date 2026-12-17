@@ -1,0 +1,23 @@
+# t1run t1run-v4 mode=authority scope=subset strict=false run=20261208T100525Z-1923857c8086 identity=68d0d0b3b669abf1482fd285 test_binary=40a716f92ff97e14a1042bff9e2868ff493fd1933f2b7a1ec176fd709433c793 production_binary=19fb4d2cf98d9785ac85a4780520c7b0bba864cbc731c60d701f0528249eab16 git=12cbde6708a492efa192088532919eb1d2651e3a selection=3a5b8c5ad9bdf440 exit=130
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestDF38ReleaseAndInitCrashes	2.29	1	20261208T100525Z-1923857c8086		
+pass	TestDF55AbandonedPackStagingRemovedAtOpen	0.03	1	20261208T100525Z-1923857c8086		
+canceled	TestDF55DeepVerifyFaults	0.00	0			
+pass	TestDF55DeepVerifyFewGetsAndExact	20.20	1	20261208T100525Z-1923857c8086		
+pass	TestDF55DeepVerifyIndependentOfRemoteCache	3.94	1	20261208T100525Z-1923857c8086		
+fail	TestDF55DeepVerifyPayloadColdControl	3.84	1	20261208T100525Z-1923857c8086		
+fail	TestDF55DeepVerifyPayloadIndependentOfRemoteCache	4.02	1	20261208T100525Z-1923857c8086		
+pass	TestDF55DeepVerifySeedsDiskCache	2.54	1	20261208T100525Z-1923857c8086		
+fail	TestDF55DeepVerifyWarmMemoryCache	3.67	1	20261208T100525Z-1923857c8086		
+pass	TestDF55ForwardReaderAnyOrder	1.50	1	20261208T100525Z-1923857c8086		
+pass	TestDF55MalformedQueryRefused	0.00	1	20261208T100525Z-1923857c8086		
+pass	TestDF55ManifestReadsReuseDescriptors	0.03	1	20261208T100525Z-1923857c8086		
+pass	TestDF55ObjectVersionIDRefused	0.04	1	20261208T100525Z-1923857c8086		
+pass	TestDF55OfflineSealFailureFails	0.02	1	20261208T100525Z-1923857c8086		
+pass	TestDF55ResourceLimitNotCorruption	0.00	1	20261208T100525Z-1923857c8086		
+pass	TestDF55ScanBudgetBounded	2.98	1	20261208T100525Z-1923857c8086		
+pass	TestDF55ScanWindowFaults	24.20	1	20261208T100525Z-1923857c8086		
+pass	TestDF55ScanWindowRecallExactAndFewGets	24.67	1	20261208T100525Z-1923857c8086		
+pass	TestDF55ScanWindowSeekAndCancel	2.52	1	20261208T100525Z-1923857c8086		
+pass	TestDF55SpaceBallastLifecycle	0.01	1	20261208T100525Z-1923857c8086		
+pass	TestDF55UnsupportedSubresourcesRefused	0.04	1	20261208T100525Z-1923857c8086		

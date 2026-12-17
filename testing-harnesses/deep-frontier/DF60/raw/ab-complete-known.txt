@@ -1,0 +1,13 @@
+# BenchmarkDF60Complete: 64 MiB in 8 MiB unchained parts; incumbent (A) vs pipeline with known spans + fused (B), 5 rounds x 8 ops
+arm=A BenchmarkDF60Complete-4   	       8	  99802508 ns/op	 672.42 MB/s	 207543125 cpu-ns/op	73273056 B/op	    8928 allocs/op
+arm=B BenchmarkDF60Complete-4   	       8	 102448135 ns/op	 655.05 MB/s	 158485750 cpu-ns/op	73413900 B/op	    8940 allocs/op
+arm=B BenchmarkDF60Complete-4   	       8	  93405279 ns/op	 718.47 MB/s	 141095875 cpu-ns/op	73177975 B/op	    8938 allocs/op
+arm=A BenchmarkDF60Complete-4   	       8	  88275406 ns/op	 760.22 MB/s	 174397125 cpu-ns/op	73166512 B/op	    8927 allocs/op
+arm=A BenchmarkDF60Complete-4   	       8	  95150399 ns/op	 705.29 MB/s	 184844000 cpu-ns/op	73118121 B/op	    8931 allocs/op
+arm=B BenchmarkDF60Complete-4   	       8	  97203717 ns/op	 690.39 MB/s	 153188500 cpu-ns/op	73346984 B/op	    8935 allocs/op
+arm=B BenchmarkDF60Complete-4   	       8	 108886534 ns/op	 616.32 MB/s	 161109750 cpu-ns/op	73225054 B/op	    8937 allocs/op
+arm=A BenchmarkDF60Complete-4   	       8	 111803813 ns/op	 600.24 MB/s	 221417500 cpu-ns/op	73102463 B/op	    8932 allocs/op
+arm=A BenchmarkDF60Complete-4   	       8	  98914890 ns/op	 678.45 MB/s	 196730750 cpu-ns/op	73241210 B/op	    8930 allocs/op
+arm=B BenchmarkDF60Complete-4   	       8	  97205312 ns/op	 690.38 MB/s	 152605500 cpu-ns/op	73110462 B/op	    8936 allocs/op
+# medians: ns/op (B/A), cpu-ns/op (B/A), B/op A->B, allocs/op A->B
+BenchmarkDF60Complete                        ns    98914890    97205312 0.983 | cpu   196730750   153188500 0.779 | B/op 73241210->73110462 allocs 8930->8936 n=5

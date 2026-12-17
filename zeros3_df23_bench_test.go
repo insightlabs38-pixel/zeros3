@@ -54,7 +54,7 @@ func df23Corpus(t *testing.T) []df23Object {
 func df23Chunks(data []byte) [][]byte {
 	var out [][]byte
 	for len(data) > 0 {
-		n := findCDCBoundary(data, true)
+		n := findCDCBoundary(data)
 		out, data = append(out, data[:n]), data[n:]
 	}
 	return out

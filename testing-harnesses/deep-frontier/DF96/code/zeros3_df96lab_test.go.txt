@@ -1,0 +1,316 @@
+//go:build df96lab
+
+package main
+
+// DF96 cache/resource lab (research harness; copied into the repository root for a run, never committed there).
+// TestDF96Build: DF96_MANIFEST (fetch53.py manifest) -> DF96_OUT store: every version PUT in release order; with
+// DF96_OPT=1 one AuthorityOptimize pass follows. Writes DF96_OUT/keys.txt (current keys).
+// TestDF96Mix: DF96_DIR (a fresh copy of a built store). Open-loop foreground reads through the serving path
+// (headServed + openServedReader, as streamObject does) at DF96_RATE req/s, Zipf(1.1) over the current keys,
+// 70% whole objects, 30% 64 KiB ranges, latency from intended arrival. After DF96_WARM seconds a background job
+// DF96_BG (none|opt|verify|maint) starts; the foreground is measured until it ends (at least DF96_DUR s).
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"math"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/metrics"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df96CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func df96RSS() int64 {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return ru.Maxrss
+}
+
+func df96Env(k string, d float64) float64 {
+	if v, err := strconv.ParseFloat(os.Getenv(k), 64); err == nil {
+		return v
+	}
+	return d
+}
+
+func TestDF96Build(t *testing.T) {
+	mf, out := os.Getenv("DF96_MANIFEST"), os.Getenv("DF96_OUT")
+	if mf == "" || out == "" {
+		t.Skip("set DF96_MANIFEST and DF96_OUT")
+	}
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	type row struct {
+		key, path string
+		vi        int
+	}
+	var rows []row
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		vi, _ := strconv.Atoi(f[1])
+		rows = append(rows, row{f[0], f[5], vi})
+	}
+	slices.SortStableFunc(rows, func(a, b row) int { return a.vi - b.vi })
+	s, err := openStoreWith(out, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	cur := map[string][]byte{}
+	for _, r := range rows {
+		b, err := os.ReadFile(r.path)
+		mustOK(t, err)
+		if prev, ok := cur[r.key]; ok && string(prev) == string(b) {
+			continue
+		}
+		cur[r.key] = b
+		_, err = s.PutObject("b", r.key, b, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	if os.Getenv("DF96_OPT") != "" {
+		rep, err := s.AuthorityOptimize(t.Context(), defaultServeOptimizePolicy())
+		mustOK(t, err)
+		fmt.Printf("DF96BUILDOPT\tapplied=%d\twritten=%d\n", rep.Applied, rep.Written)
+	}
+	b4Check(t, s, cur)
+	mustOK(t, s.Close())
+	var keys []string
+	for k := range cur {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	mustOK(t, os.WriteFile(filepath.Join(out, "keys.txt"), []byte(strings.Join(keys, "\n")+"\n"), 0o644))
+	fmt.Printf("DF96BUILD\tkeys=%d\tstore=%d\n", len(keys), dirBytes(t, out))
+}
+
+type df96Sample struct {
+	heap, peakHeap, peakTotal int64
+}
+
+func TestDF96Mix(t *testing.T) {
+	dir := os.Getenv("DF96_DIR")
+	if dir == "" {
+		t.Skip("set DF96_DIR")
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "keys.txt"))
+	mustOK(t, err)
+	keys := strings.Fields(string(raw))
+	rng := rand.New(rand.NewSource(int64(df96Env("DF96_SEED", 1))))
+	rng.Shuffle(len(keys), func(i, j int) { keys[i], keys[j] = keys[j], keys[i] })
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	sizes := make([]int64, len(keys))
+	for i, k := range keys {
+		e, _, err := s.HeadObject("b", k)
+		mustOK(t, err)
+		sizes[i] = e.size
+	}
+	rate, warm, dur := df96Env("DF96_RATE", 100), df96Env("DF96_WARM", 3), df96Env("DF96_DUR", 10)
+	bg := os.Getenv("DF96_BG")
+	zipf := rand.NewZipf(rng, df96Env("DF96_ZIPF", 1.1), 1, uint64(len(keys)-1))
+
+	var recording atomic.Bool
+	// memory sampler
+	var peakHeap, peakTotal atomic.Int64
+	samp := []metrics.Sample{{Name: "/memory/classes/heap/objects:bytes"}, {Name: "/memory/classes/total:bytes"}, {Name: "/memory/classes/heap/released:bytes"}}
+	stopSamp := make(chan struct{})
+	if hp := os.Getenv("DF96_HEAPPROF"); hp != "" { // every 1 s while measuring: hp.N (inuse at the last GC)
+		go func() {
+			for n := 0; ; n++ {
+				select {
+				case <-stopSamp:
+					return
+				case <-time.After(time.Second):
+				}
+				if recording.Load() {
+					if f, err := os.Create(fmt.Sprintf("%s.%03d", hp, n)); err == nil {
+						pprof.Lookup("heap").WriteTo(f, 0)
+						f.Close()
+					}
+				}
+			}
+		}()
+	}
+	go func() {
+		tk := time.NewTicker(20 * time.Millisecond)
+		defer tk.Stop()
+		for {
+			select {
+			case <-stopSamp:
+				return
+			case <-tk.C:
+			}
+			metrics.Read(samp)
+			h, tot := int64(samp[0].Value.Uint64()), int64(samp[1].Value.Uint64()-samp[2].Value.Uint64())
+			if h > peakHeap.Load() {
+				peakHeap.Store(h)
+			}
+			if tot > peakTotal.Load() {
+				peakTotal.Store(tot)
+			}
+		}
+	}()
+
+	type req struct {
+		at  time.Time
+		i   int
+		lo  int64
+		hi  int64
+		rec bool
+	}
+	work := make(chan req, 4096)
+	var mu sync.Mutex
+	var lats, big []time.Duration
+	var fgBytes, fgErr atomic.Int64
+	var wg sync.WaitGroup
+	for range 16 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for r := range work {
+				end := s.beginRead()
+				_, sm, err := s.headServed("b", keys[r.i])
+				if err == nil {
+					rd := s.openServedReader(sm, byteRange{r.lo, r.hi})
+					for {
+						b, e := rd.next()
+						fgBytes.Add(int64(len(b)))
+						if e == io.EOF {
+							break
+						}
+						if e != nil {
+							err = e
+							break
+						}
+					}
+					rd.close()
+				}
+				end()
+				if err != nil {
+					fgErr.Add(1)
+				}
+				if r.rec {
+					d := time.Since(r.at)
+					mu.Lock()
+					lats = append(lats, d)
+					if r.hi-r.lo+1 >= pipeMinRange {
+						big = append(big, d)
+					}
+					mu.Unlock()
+				}
+			}
+		}()
+	}
+	stopGen := make(chan struct{})
+	genDone := make(chan struct{})
+	var dropped atomic.Int64
+	go func() {
+		defer close(genDone)
+		next := time.Now()
+		for {
+			next = next.Add(time.Duration(rng.ExpFloat64() / rate * float64(time.Second)))
+			if d := time.Until(next); d > 0 {
+				select {
+				case <-stopGen:
+					return
+				case <-time.After(d):
+				}
+			}
+			select {
+			case <-stopGen:
+				return
+			default:
+			}
+			i := int(zipf.Uint64())
+			lo, hi := int64(0), sizes[i]-1
+			if rng.Float64() < 0.3 && sizes[i] > 64<<10 {
+				lo = rng.Int63n(sizes[i] - 64<<10)
+				hi = lo + 64<<10 - 1
+			}
+			select {
+			case work <- req{at: next, i: i, lo: lo, hi: hi, rec: recording.Load()}:
+			default:
+				dropped.Add(1)
+			}
+		}
+	}()
+	time.Sleep(time.Duration(warm * float64(time.Second)))
+	cs0 := s.ccache.stats()
+	ms0 := s.mcache.stats()
+	recording.Store(true)
+	c0, w0 := df96CPU(), time.Now()
+	var bgCPU, bgWall time.Duration
+	bgInfo := ""
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		b0 := time.Now()
+		switch bg {
+		case "opt":
+			rep, err := s.AuthorityOptimize(context.Background(), defaultServeOptimizePolicy())
+			if err != nil {
+				bgInfo = "err=" + err.Error()
+			} else {
+				bgInfo = fmt.Sprintf("applied=%d\twritten=%d\tsrc_hits=%d\tsrc_miss=%d", rep.Applied, rep.Written, rep.SourceHits, rep.SourceMisses)
+			}
+		case "verify":
+			res, err := s.Verify(true)
+			bgInfo = fmt.Sprintf("ok=%v\terr=%v", res.OK(), err)
+		case "maint":
+			rep, err := s.maintainOnline(context.Background(), MaintOptions{GC: true})
+			_ = rep; bgInfo = fmt.Sprintf("err=%v", err)
+		}
+		bgWall = time.Since(b0)
+	}()
+	<-done
+	csB := s.ccache.stats()
+	time.Sleep(time.Duration(df96Env("DF96_POST", 5) * float64(time.Second)))
+	csP := s.ccache.stats()
+	if rest := time.Duration(dur*float64(time.Second)) - time.Since(w0); rest > 0 {
+		time.Sleep(rest)
+	}
+	recording.Store(false)
+	wall := time.Since(w0)
+	bgCPU = df96CPU() - c0
+	cs1 := s.ccache.stats()
+	ms1 := s.mcache.stats()
+	close(stopGen)
+	<-genDone
+	close(work)
+	wg.Wait()
+	close(stopSamp)
+	slices.Sort(lats)
+	slices.Sort(big)
+	qq := func(l []time.Duration, p float64) float64 {
+		if len(l) == 0 {
+			return math.NaN()
+		}
+		return float64(l[min(len(l)-1, int(p*float64(len(l))))].Microseconds()) / 1000
+	}
+	q := func(p float64) float64 { return qq(lats, p) }
+	gcInfo0 := fmt.Sprintf("big_n=%d\tbig_p50=%.2f\tbig_p95=%.2f\tbig_max=%.2f", len(big), qq(big, .5), qq(big, .95), qq(big, 1))
+	gcm := []metrics.Sample{{Name: "/cpu/classes/gc/total:cpu-seconds"}, {Name: "/gc/cycles/total:gc-cycles"}}
+	metrics.Read(gcm)
+	gcInfo := gcInfo0 + fmt.Sprintf("\tgccpu=%.2f\tgcs=%d", gcm[0].Value.Float64(), gcm[1].Value.Uint64())
+	runtime.GC()
+	fmt.Printf("DF96MIX\tbg=%s\tbgwall=%.3f\tcpu=%.3f\twall=%.3f\tn=%d\tdrop=%d\terr=%d\tp50=%.2f\tp95=%.2f\tp99=%.2f\tp999=%.2f\tfgMB=%.1f\tcc_hits=%d\tcc_miss=%d\tcc_admit=%d\tcc_evict=%d\tcc_bytes=%d\tcc_thr=%d\tmc_hits=%d\tmc_miss=%d\tpost_hit=%d\tpost_miss=%d\tpeakheap=%d\tpeaktotal=%d\trss_kb=%d\t%s\t%s\n",
+		bg, bgWall.Seconds(), bgCPU.Seconds(), wall.Seconds(), len(lats), dropped.Load(), fgErr.Load(), q(.5), q(.95), q(.99), q(.999), float64(fgBytes.Load())/1e6,
+		cs1.Hits-cs0.Hits, cs1.Misses-cs0.Misses, cs1.Admits-cs0.Admits, cs1.Evictions-cs0.Evictions, cs1.Bytes, cs1.MaxThrottle,
+		ms1.Hits-ms0.Hits, ms1.Misses-ms0.Misses, csP.Hits-csB.Hits, csP.Misses-csB.Misses, peakHeap.Load(), peakTotal.Load(), df96RSS(), gcInfo, bgInfo)
+}

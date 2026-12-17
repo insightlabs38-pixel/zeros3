@@ -1,0 +1,19 @@
+# DF123+DF124 integration qualification (host: 4 vCPU). Lanes once each on the combined tree.
+Merge 476742f7 = DF123_READY 909e8ee8 + DF124_READY dbcaba76 (no conflict); Source map, Test map and
+rgProducerSource/rgProducerSums regenerated from the combined source; gofmt, vet, toc_check ok.
+
+scripts/validate.sh fast on 476742f7: PASS 184 s
+  t1run normal (subset, non-strict): 2398 selected of 2771, 2398 fresh, 0 reused: 2106 pass, 292 skip; 0 unexpected skips, 0 failing; build 15.3s wall 175.8s (test wall 632s, cpu 545s = 85% of 4 jobs, idle slots 0s, peak rss 2405 MiB, scratch 458 MiB) bin=852270123283 id=2a9d428d run=20261217T032031Z-77cb46fa5727
+
+scripts/validate.sh authority (standard, non-race) on 476742f7: FAIL 950 s (one attempt)
+  authority lane: t1run authority (subset, strict): 2646 selected of 2771, 2646 fresh, 0 reused: 2363 pass, 282 skip, 1 fail; 0 unexpected skips, 1 failing; build 2.4s wall 884.8s (test wall 7370s, cpu 3301s = 94% of 4 jobs, idle slots 0s, peak rss 2813 MiB, scratch 1316 MiB) bin=852270123283 id=7e288e0f run=20261217T032332Z-f6ab7336e97d
+    failing: TestDF80Readahead/sequential "readahead true: 5404250 bytes fetched for 5011034" (overfetch past
+    size+remotePageBytes). The known load-induced read-ahead overfetch (DF98 raw/readahead-load.txt, DF118 README).
+    No DF123/DF124 hunk reaches the remote read-ahead or hedge path; the remote fixture's server GET only gains one
+    atomic load per held descriptor. Under heavy load it fails base fe1f3f01 12/72 and 476742f7 12/72; at 6 copies
+    base 0/180, candidate 2/180; alone 5/5 pass (raw/readahead-load.txt). Not a DF123/DF124 regression; no fix.
+  native lane: t1run normal (subset, strict): 125 selected of 2771, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 64.6s (test wall 447s, cpu 227s = 88% of 4 jobs, idle slots 0s, peak rss 1694 MiB, scratch 218 MiB) bin=852270123283 id=2a9d428d run=20261217T033817Z-59618fba3b78
+Invalidated coverage rerun with the lane's runner on 476742f7 (strict, fresh), -run '^TestDF80':
+  t1run authority (subset, strict): 5 selected of 2771, 5 fresh, 0 reused: 5 pass; 0 unexpected skips, 1 failing (the runner's prior-failure note) run=20261217T040930Z-724f633afa99
+  with -ack raw/qual-ack.tsv (prior-failure TestDF80Readahead): 5 selected, 5 reused: 5 pass; 0 failing, exit 0 run=20261217T040957Z-9ac82ad0bd9e
+Result: failed gate plus diagnosis and acknowledged rerun, not a green authority gate.

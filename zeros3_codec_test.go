@@ -325,6 +325,7 @@ func TestRepCodecMissingChildFailsClosed(t *testing.T) {
 }
 
 func TestRepCodecCrashAndOptionalFailure(t *testing.T) {
+	df40LegacyForms(t, "the fixture removes tmp/ mid-PUT; the lazy DF40 feature fence would fail that PUT first")
 	plain, zst := repCodecFixtureBytes(t)
 	for name, data := range map[string][]byte{"gzip": repCodecGzip(t, plain), "zstd": zst} {
 		for _, point := range []string{hookRepAnalysisStarted, hookRepComponentsFlushed, hookRepObjectPublished, hookRepRootWritten, hookRepRootAfterRename, hookRepRootPublished} {

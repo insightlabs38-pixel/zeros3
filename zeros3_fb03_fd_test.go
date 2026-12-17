@@ -208,6 +208,7 @@ func fb03Get(t *testing.T, srv *Server, creds Credentials, bucket, key string) [
 // retires packs online, and requires every retired pack's file closed once
 // it is unlinked (its space reclaimed) while the remaining objects still read.
 func TestFB03_PackFDCacheRetirement(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	dir, want := b4Fixture(t, 16, 90<<10)
 	s := b4OpenMaint(t, dir)
 	defer s.Close()
@@ -260,6 +261,7 @@ func TestFB03_PackFDCacheRetirement(t *testing.T) {
 // seal, and a tier move removes the source pack. Descriptors cached while
 // serving must not outlive either name.
 func TestFB03_PackFDCacheSealAndMove(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	useProductionLayout(t)
 	setSegTarget(t, 64<<10, 16<<10)
 	s, dir := p1cOpen(t)

@@ -168,6 +168,7 @@ func TestB4PinTableCondemnReviveHold(t *testing.T) {
 // upload left behind, keeps every live object, multipart part and snapshot
 // root, and the store reopens and deep-verifies.
 func TestB4OnlineReclaimsDeadData(t *testing.T) {
+	g1CDCSpecific(t, "accounting") // DF39: asserts exact reclaim or remote object counts; the hook's records retire CDC chunks between the counted steps
 	dir, want := b4Fixture(t, 24, 96<<10)
 	old := smallObjectSegments
 	smallObjectSegments = false // online writes go loose: loose garbage too
@@ -349,8 +350,12 @@ func TestB4InFlightPutAcrossPass(t *testing.T) {
 						<-release
 					}
 				case hookMaintReconciled: // after G1: the PUT is tracked from its start
+					// G1 releases when the operation ends, which is just before PutObject
+					// returns and putDone is stored (DF49); an ended operation has committed.
 					if early && !putDone.Load() {
-						t.Error("G1 returned while an operation older than the mark was running")
+						if _, _, err := s.HeadObject("b", "inflight"); err != nil {
+							t.Error("G1 returned while an operation older than the mark was running")
+						}
 					}
 					if !early {
 						startPut()
@@ -1005,6 +1010,7 @@ func TestB4ServeMaintenanceWorkflow(t *testing.T) {
 // redundant are reclaimed, and a delta whose only base lies in rewritten packs
 // (its visible object deleted and pruned) stays exact through repeated passes.
 func TestB4AuthorityClosuresSurvivePasses(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l := newAuthLab(t)
 	hist := authHistory(31, 4, 1_500_000)
 	for i, v := range hist {

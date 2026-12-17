@@ -98,7 +98,8 @@ records fell from 367.0 to 3.2 and mean fetched logical bytes from
 0.70–0.73 ms, with 17.7 mean fetched records under descent.
 
 Set `ZEROS3_CONCAT_TREE_RANGES=1` to enable the native reader for exact
-unframed concat trees. It reuses the existing representation, authority
+unframed concat trees (DF114 later made a framed generalisation the
+default and removed the toggle). It reuses the existing representation, authority
 proof, source authentication and depth limits. Unsupported derived
 shapes still use the normal path. The syntax and ordinary reads keep
 their existing defaults. The candidate builders remain in the research

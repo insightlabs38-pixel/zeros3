@@ -1,0 +1,14 @@
+DF107BUILD fam=h-jar pol=strong stages=ogk arm=a bin=3d7385feae3f start=2026-12-15T12:52:15Z
+DF107STAGE	put	cpu=0.087	wall=0.101	rchar=12161858	wchar=12173628	write_bytes=12267520	keys=1	versions=4	logical=12200667
+DF107BYTES	put	allocated=12271616	apparent=12175275
+DF107STAGE	optimize	cpu=85.860	wall=54.047	rchar=6368031811	wchar=65010535	write_bytes=67182592	applied=7	failed=0	written=518021	policy=strong	heap_mib=103
+DF107BYTES	o	allocated=24137728	apparent=22942501
+DF107STAGE	maint	cpu=0.076	wall=0.128	rchar=4740474	wchar=734109	write_bytes=761856
+DF107BYTES	g	allocated=10678272	apparent=9506095
+DF107STAGE	compact	cpu=0.003	wall=0.009	rchar=64749	wchar=480	write_bytes=20480
+DF107BYTES	k	allocated=10682368	apparent=9506575
+DF107STAGE	verify	cpu=9.522	wall=5.931	rchar=17313804	wchar=72	write_bytes=0
+DF107CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=787364
+--- PASS: TestDF107Lab (67.54s)
+PASS
+DF107END 2026-12-15T12:53:22Z

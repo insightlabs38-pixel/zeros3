@@ -1,0 +1,13 @@
+# Single-key and batched negatives at 16M (r16m, 1M probes, hit=0), inc / fin (final) / inc2 alternating
+inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=637 best_cpu_ns=589 rows_per=0.000 many_ns=512 many_cpu_ns=503 par4_ns=155
+fin DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=524 best_cpu_ns=521 rows_per=0.000 many_ns=222 many_cpu_ns=223 par4_ns=133
+inc2 DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=588 best_cpu_ns=580 rows_per=0.000 many_ns=419 many_cpu_ns=419 par4_ns=112
+inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=736 best_cpu_ns=741 rows_per=0.000 many_ns=586 many_cpu_ns=592 par4_ns=164
+fin DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=605 best_cpu_ns=599 rows_per=0.000 many_ns=252 many_cpu_ns=253 par4_ns=135
+inc2 DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=682 best_cpu_ns=680 rows_per=0.000 many_ns=455 many_cpu_ns=453 par4_ns=134
+inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=538 best_cpu_ns=529 rows_per=0.000 many_ns=522 many_cpu_ns=501 par4_ns=118
+fin DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=639 best_cpu_ns=643 rows_per=0.000 many_ns=310 many_cpu_ns=303 par4_ns=133
+inc2 DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=720 best_cpu_ns=723 rows_per=0.000 many_ns=448 many_cpu_ns=450 par4_ns=119
+inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=642 best_cpu_ns=644 rows_per=0.000 many_ns=668 many_cpu_ns=674 par4_ns=165
+fin DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=491 best_cpu_ns=495 rows_per=0.000 many_ns=251 many_cpu_ns=253 par4_ns=134
+inc2 DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=546 best_cpu_ns=537 rows_per=0.000 many_ns=456 many_cpu_ns=458 par4_ns=113

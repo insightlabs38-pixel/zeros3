@@ -1,0 +1,13 @@
+1 1 2026-12-04T21:24:30.151651429Z None True 0 0
+2 2 2026-12-04T21:24:31.169739227Z 18051575 None 0 0
+3 2 None None None 1 1
+4 2 None None None 0 0
+== DF36 binary verify -deep
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+== DF36 binary tier rebalance (dry run)
+{'packs_total': 2, 'packs_compliant': 2, 'packs_rewrite': 0, 'packs_whole_move': 0, 'misplaced_chunks': 0}
+== DF37 binary verify -deep
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK

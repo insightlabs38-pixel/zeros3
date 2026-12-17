@@ -304,6 +304,7 @@ func TestFB15GeneratedMarkScale(t *testing.T) {
 }
 
 func TestFB15CheckedJournalSuffix(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: asserts on the CDC chunk list of a manifest (copy reuse of source chunk ids, root counts over manifest chunks)
 	for _, format := range []string{"v1", "j2"} {
 		t.Run(format, func(t *testing.T) {
 			if format == "j2" {

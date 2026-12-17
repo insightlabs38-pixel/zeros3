@@ -1,0 +1,11 @@
+TestP1C_CrashStateModel (found by the Q60 detector sweep: 75 crash tests, 827 subtests, no GC violation)
+failure once: "txn redo: the journal ends at 499, before the first missing unit at 1941"; did not reproduce in
+  6 default and 8 GOGC=5 runs.
+cause: copyStoreLive (test harness) copied a live unit store non-atomically. A unit segment sealed during the
+  copy (txnBeforeSeal: hard link into packs/, segment removed) was absent from both copied directories, so the
+  copy's journal referenced units that no copy holds: a state no crash of the engine produces.
+evidence: with the copy window widened to 300 ms the precondition (a segment listed before the copy, missing
+  from the copied segments/) occurred 8 times; the engine's redo refusal matched the copy, never the store.
+repair (test only): list segments/ first, copy journal and the rest, then segments, then packs; retake the
+  copy (up to 100 attempts, else t.Fatal) when a listed segment is missing. Both crash models and all their
+  assertions unchanged. After: P1C set PASS (default-paths.txt, -count=3, both lanes).

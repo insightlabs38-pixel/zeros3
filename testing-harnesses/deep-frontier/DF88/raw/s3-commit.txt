@@ -1,0 +1,107 @@
+DF88 section 3a -- destination commit work (commitSyncRequest): measured floor
+==============================================================================
+
+Harness: code/commitprof.sh (server built with the DF86 pprof shim, code/build_prof.sh; client zeros3-pin;
+loopback). Phases on one store: fresh sync (profiled), identical reruns for 15 s, a 5%-mutated tree.
+srv_cpu_s_per_run from /proc. Arms run A B A (pin, candidate, pin) per tree as an A/A control.
+Trees: ctree 1024 files 8 KiB-1 MiB, 520 MiB (multi-chunk); stree 4096 files 2-120 KiB, 250 MiB;
+ttree 8192 files 1-15 KiB (every object one chunk).
+
+1. Where an identical rerun's commit CPU goes (ctree, pin server, quiet run; pprof flat/cum share)
+   == ctree fresh (pin server, quiet run)
+   Duration: 20.02s, Total samples = 4.76s (23.78%)
+        1.85s 38.87% 38.87%      1.85s 38.87%  internal/runtime/syscall/linux.Syscall6
+        1.46s 30.67% 69.54%      1.46s 30.67%  crypto/internal/fips140/sha256.blockSHANI
+        0.70s 14.71% 84.24%      0.70s 14.71%  crypto/md5.block
+        0.06s  1.26% 87.61%      0.06s  1.26%  runtime.memclrNoHeapPointers
+            0     0% 92.65%      1.84s 38.66%  syscall.RawSyscall6
+            0     0% 92.65%      0.63s 13.24%  syscall.Syscall6
+            0     0%     0%      1.88s 39.50%  main.(*Server).commitSyncRequest
+            0     0% 38.87%      1.69s 35.50%  main.(*Server).handleBulkUpload
+            0     0% 69.54%      0.71s 14.92%  crypto/sha256.Sum256
+            0     0% 84.24%      0.63s 13.24%  main.(*Store).casReadH
+        0.01s  0.21% 84.66%      0.33s  6.93%  os.ReadFile
+            0     0% 85.08%      0.16s  3.36%  runtime.gcBgMarkWorker
+        0.01s  0.21% 85.29%      0.10s  2.10%  main.(*Server).publishSyncManifest
+   == ctree ident (pin server, quiet run)
+   Duration: 15s, Total samples = 36.03s (240.18%)
+       13.15s 36.50% 36.50%     13.15s 36.50%  crypto/md5.block
+       11.81s 32.78% 69.28%     11.81s 32.78%  crypto/internal/fips140/sha256.blockSHANI
+        3.56s  9.88% 79.16%      3.56s  9.88%  internal/runtime/syscall/linux.Syscall6
+        1.13s  3.14% 82.29%      1.13s  3.14%  runtime.memclrNoHeapPointers
+            0     0% 89.98%      3.46s  9.60%  syscall.RawSyscall6
+            0     0% 89.98%      0.84s  2.33%  syscall.Syscall6
+        0.02s 0.056%  0.11%     31.80s 88.26%  main.(*Server).commitSyncRequest
+        0.01s 0.028% 69.47%     10.70s 29.70%  main.(*Store).casReadH
+            0     0% 69.50%      5.92s 16.43%  crypto/sha256.Sum256
+        0.01s 0.028% 69.53%      4.67s 12.96%  os.ReadFile
+            0     0% 79.43%      2.41s  6.69%  runtime.gcBgMarkWorker
+        0.01s 0.028% 79.57%      1.75s  4.86%  main.(*Server).publishSyncManifest
+   == ctree changed (pin server, quiet run)
+   Duration: 15.01s, Total samples = 1.74s (11.59%)
+        0.67s 38.51% 38.51%      0.67s 38.51%  crypto/internal/fips140/sha256.blockSHANI
+        0.64s 36.78% 75.29%      0.64s 36.78%  crypto/md5.block
+        0.19s 10.92% 86.21%      0.19s 10.92%  internal/runtime/syscall/linux.Syscall6
+        0.05s  2.87% 89.08%      0.05s  2.87%  runtime.memclrNoHeapPointers
+            0     0%   100%      0.18s 10.34%  syscall.RawSyscall6
+            0     0%   100%      0.06s  3.45%  syscall.Syscall6
+            0     0%     0%      1.59s 91.38%  main.(*Server).commitSyncRequest
+            0     0% 75.29%      0.55s 31.61%  main.(*Store).casReadH
+            0     0% 75.29%      0.29s 16.67%  crypto/sha256.Sum256
+            0     0% 75.29%      0.25s 14.37%  os.ReadFile
+            0     0% 86.78%      0.08s  4.60%  runtime.gcBgMarkWorker
+            0     0% 91.95%      0.03s  1.72%  main.(*Server).handleBulkUpload
+            0     0% 91.95%      0.03s  1.72%  main.(*Server).publishSyncManifest
+
+   Every commit re-reads each chunk and checks its SHA-256 (casReadH: 30%; Sum256 16%), hashes the
+   object again for its SHA-256 (~16%) and computes the S3 single-part ETag (MD5: 36%). An ordinary
+   rerun publishes a new version (ADR-POL-01), so an identical destination costs what a changed one does.
+   Hashing the contract requires (chunk check + object digest + ETag) is 69% of commit CPU; reading 13%;
+   publication 5%; GC and allocation ~7-10%.
+
+2. A/B receipts (srv CPU s per run; A = pin, B = candidate)
+   stree {"server":"zeros3-pin-prof","phase":"fresh","runs":1,"srv_cpu_s_per_run":2.970,"wall_s_per_run":1.594,"check":"ok"}
+   stree {"server":"zeros3-pin-prof","phase":"ident","runs":20,"srv_cpu_s_per_run":1.252,"wall_s_per_run":.702,"check":"ok"}
+   stree {"server":"zeros3-pin-prof","phase":"changed","runs":1,"srv_cpu_s_per_run":1.270,"wall_s_per_run":.692,"check":"ok"}
+   stree {"server":"zeros3-cand3-prof","phase":"fresh","runs":1,"srv_cpu_s_per_run":2.950,"wall_s_per_run":1.579,"check":"ok"}
+   stree {"server":"zeros3-cand3-prof","phase":"ident","runs":23,"srv_cpu_s_per_run":1.208,"wall_s_per_run":.634,"check":"ok"}
+   stree {"server":"zeros3-cand3-prof","phase":"changed","runs":1,"srv_cpu_s_per_run":1.260,"wall_s_per_run":.687,"check":"ok"}
+   stree {"server":"zeros3-pin-prof","phase":"fresh","runs":1,"srv_cpu_s_per_run":3.150,"wall_s_per_run":1.614,"check":"ok"}
+   stree {"server":"zeros3-pin-prof","phase":"ident","runs":22,"srv_cpu_s_per_run":1.310,"wall_s_per_run":.666,"check":"ok"}
+   stree {"server":"zeros3-pin-prof","phase":"changed","runs":1,"srv_cpu_s_per_run":1.350,"wall_s_per_run":.712,"check":"ok"}
+   ctree {"server":"zeros3-pin-prof","phase":"fresh","runs":1,"srv_cpu_s_per_run":5.270,"wall_s_per_run":2.495,"check":"ok"}
+   ctree {"server":"zeros3-pin-prof","phase":"ident","runs":19,"srv_cpu_s_per_run":1.932,"wall_s_per_run":.772,"check":"ok"}
+   ctree {"server":"zeros3-pin-prof","phase":"changed","runs":1,"srv_cpu_s_per_run":1.820,"wall_s_per_run":.714,"check":"ok"}
+   ctree {"server":"zeros3-cand3-prof","phase":"fresh","runs":1,"srv_cpu_s_per_run":5.520,"wall_s_per_run":2.623,"check":"ok"}
+   ctree {"server":"zeros3-cand3-prof","phase":"ident","runs":19,"srv_cpu_s_per_run":1.907,"wall_s_per_run":.752,"check":"ok"}
+   ctree {"server":"zeros3-cand3-prof","phase":"changed","runs":1,"srv_cpu_s_per_run":1.830,"wall_s_per_run":.701,"check":"ok"}
+   ctree {"server":"zeros3-pin-prof","phase":"fresh","runs":1,"srv_cpu_s_per_run":5.130,"wall_s_per_run":2.411,"check":"ok"}
+   ctree {"server":"zeros3-pin-prof","phase":"ident","runs":19,"srv_cpu_s_per_run":1.947,"wall_s_per_run":.769,"check":"ok"}
+   ctree {"server":"zeros3-pin-prof","phase":"changed","runs":1,"srv_cpu_s_per_run":1.790,"wall_s_per_run":.725,"check":"ok"}
+   ttree {"server":"zeros3-pin-prof","phase":"fresh","runs":1,"srv_cpu_s_per_run":2.900,"wall_s_per_run":2.107,"check":"ok"}
+   ttree {"server":"zeros3-pin-prof","phase":"ident","runs":19,"srv_cpu_s_per_run":1.000,"wall_s_per_run":.754,"check":"ok"}
+   ttree {"server":"zeros3-pin-prof","phase":"changed","runs":1,"srv_cpu_s_per_run":1.050,"wall_s_per_run":.840,"check":"ok"}
+   ttree {"server":"zeros3-cand3-prof","phase":"fresh","runs":1,"srv_cpu_s_per_run":2.900,"wall_s_per_run":1.982,"check":"ok"}
+   ttree {"server":"zeros3-cand3-prof","phase":"ident","runs":19,"srv_cpu_s_per_run":.943,"wall_s_per_run":.746,"check":"ok"}
+   ttree {"server":"zeros3-cand3-prof","phase":"changed","runs":1,"srv_cpu_s_per_run":.990,"wall_s_per_run":.793,"check":"ok"}
+   ttree {"server":"zeros3-pin-prof","phase":"fresh","runs":1,"srv_cpu_s_per_run":2.790,"wall_s_per_run":2.027,"check":"ok"}
+   ttree {"server":"zeros3-pin-prof","phase":"ident","runs":20,"srv_cpu_s_per_run":.933,"wall_s_per_run":.719,"check":"ok"}
+   ttree {"server":"zeros3-pin-prof","phase":"changed","runs":1,"srv_cpu_s_per_run":1.020,"wall_s_per_run":.794,"check":"ok"}
+   ttree {"server":"zeros3-cand3-prof","phase":"fresh","runs":1,"srv_cpu_s_per_run":2.670,"wall_s_per_run":1.894,"check":"ok"}
+   ttree {"server":"zeros3-cand3-prof","phase":"ident","runs":20,"srv_cpu_s_per_run":.932,"wall_s_per_run":.734,"check":"ok"}
+   ttree {"server":"zeros3-cand3-prof","phase":"changed","runs":1,"srv_cpu_s_per_run":.980,"wall_s_per_run":.782,"check":"ok"}
+
+   The candidate measured here skipped the second SHA-256 pass for one-chunk objects (the object digest
+   is the chunk digest, just checked over the bytes read). ctree/stree: equal within A/A (stree ident
+   pin 1.252/1.310, cand 1.208). ttree, where every object is one chunk: pin 1.000/0.933, cand
+   0.943/0.932 -- not separable from noise (small objects are dominated by per-request work). Reverted:
+   the commit path is byte-identical to the pin.
+
+3. Not done, by the brief's rules or by measurement
+   - Reusing an earlier version's ETag or object digest for identical bytes would remove 36-52% of an
+     identical rerun's CPU, but it accepts an old object hash; the brief forbids it.
+   - Serving-cache or locator verdicts instead of the re-read: forbidden (physical checks are kept).
+   - Pooled read buffers (ReadFile allocates per loose chunk): bounded by the ~7-10% GC share; left
+     in IDEAS.md.
+   Result: a measured floor. The irreducible part is two SHA-256 passes and one MD5 pass over the object
+   (~1.3 s of 1.9 s per 520 MiB identical rerun on this machine).

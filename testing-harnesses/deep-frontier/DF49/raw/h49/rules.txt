@@ -1,0 +1,13 @@
+R1 exactness (all runs PASS: full scan sound and graph == oracle after every pass, reads, reopen, verify -deep): PASS
+R2 identical work per epoch: PASS
+history: low cpu 1665 -> 687 ms (0.413); low alloc 0.424; all scheduled cpu 0.542; explicit 608 -> 651 ms; heavy cpu 0.781; heap max 100 -> 95 MiB; delta marks 1.00
+media: low cpu 519 -> 365 ms (0.704); low alloc 0.616; all scheduled cpu 0.906; explicit 210 -> 208 ms; heavy cpu 1.151; heap max 60 -> 42 MiB; delta marks 1.00
+tiny: low cpu 7563 -> 2537 ms (0.335); low alloc 0.380; all scheduled cpu 0.604; explicit 2788 -> 2753 ms; heavy cpu 1.073; heap max 376 -> 344 MiB; delta marks 1.00
+R3 low-change scheduled CPU geomean 0.460 (<=0.60, each <=0.80): PASS
+R4 low-change scheduled alloc each <= 0.70: PASS
+R5 all scheduled CPU (epochs 1-14, heavy included) each <= 1.00: PASS
+R6 explicit CPU each <= 1.10 or +50 ms: PASS
+R7 heavy epochs (restart, snapshot drop, bulk rewrite) CPU each <= 1.50: PASS
+R8 max live heap each <= 1.30 or +64 MiB: PASS
+R9 low-change candidate marks by delta >= 0.90 per family: PASS
+R10 scale: tiny (150k objects) low-change scheduled CPU <= 0.45: PASS

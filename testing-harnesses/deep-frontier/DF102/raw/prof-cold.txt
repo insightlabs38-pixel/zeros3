@@ -1,0 +1,86 @@
+== cold src
+Duration: 1.93s, Total samples = 4.63s (240.11%)
+Showing nodes accounting for 2.91s, 62.85% of 4.63s total
+Dropped 129 nodes (cum <= 0.02s)
+Showing top 40 nodes out of 125
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      3.50s 75.59%  zeros3.(*lzrcEncoder).encodeBlock
+         0     0%     0%      3.37s 72.79%  zeros3.parallelForState[go.shape.*uint8].func1
+     0.83s 17.93% 17.93%      3.24s 69.98%  zeros3.(*lzrcEncoder).parse
+     0.01s  0.22% 18.14%      3.23s 69.76%  zeros3.(*Store).stageRecordsParallel.func2.3
+         0     0% 18.14%      3.20s 69.11%  zeros3.(*packCompressor).encode
+         0     0% 18.14%      3.02s 65.23%  zeros3.(*packCompressor).encodeNative
+     1.27s 27.43% 45.57%      1.52s 32.83%  zeros3.(*lzrcEncoder).find
+         0     0% 45.57%      0.78s 16.85%  testing.tRunner
+         0     0% 45.57%      0.78s 16.85%  zeros3.TestDF102ColdBuild
+         0     0% 45.57%      0.68s 14.69%  zeros3.(*Store).carryLivePacks
+         0     0% 45.57%      0.68s 14.69%  zeros3.(*Store).carryLivePacksOnce
+         0     0% 45.57%      0.68s 14.69%  zeros3.(*Store).rebalance
+         0     0% 45.57%      0.68s 14.69%  zeros3.(*Store).rebalance.func6
+         0     0% 45.57%      0.68s 14.69%  zeros3.(*Store).replacePacksTo
+         0     0% 45.57%      0.68s 14.69%  zeros3.(*Store).replacePacksToLive
+         0     0% 45.57%      0.68s 14.69%  zeros3.tierRebalance
+         0     0% 45.57%      0.54s 11.66%  zeros3.(*Store).stagePackWithin
+         0     0% 45.57%      0.52s 11.23%  zeros3.selectNativeDict (inline)
+         0     0% 45.57%      0.52s 11.23%  zeros3.selectNativeDictKeep
+         0     0% 45.57%      0.52s 11.23%  zeros3.stageNativeDict
+         0     0% 45.57%      0.40s  8.64%  sync.(*WaitGroup).Go.func1
+         0     0% 45.57%      0.40s  8.64%  zeros3.selectNativeDictKeep.func1
+         0     0% 45.57%      0.36s  7.78%  zeros3.selectNativeDictKeep.func3.func1
+     0.18s  3.89% 49.46%      0.29s  6.26%  zeros3.(*lzrcEncoder).tail
+     0.13s  2.81% 52.27%      0.28s  6.05%  zeros3.(*lzrcEncoder).litPrice
+     0.17s  3.67% 55.94%      0.28s  6.05%  zeros3.(*lzrcEncoder).repLen
+     0.25s  5.40% 61.34%      0.28s  6.05%  zeros3.coverPackDict
+         0     0% 61.34%      0.26s  5.62%  zeros3.decodePackPayloadD
+     0.02s  0.43% 61.77%      0.23s  4.97%  zeros3.(*lzrcEncoder).emit
+         0     0% 61.77%      0.23s  4.97%  zeros3.(*packBlocks).decodeBlock
+         0     0% 61.77%      0.23s  4.97%  zeros3.decodeBlockedPayload
+         0     0% 61.77%      0.22s  4.75%  zeros3.(*packCompressor).encodeIndependentBelow
+         0     0% 61.77%      0.21s  4.54%  compress/flate.(*compressor).deflateFast
+     0.02s  0.43% 62.20%      0.21s  4.54%  zeros3.(*lzrcEncoder).emitOp
+     0.03s  0.65% 62.85%      0.21s  4.54%  zeros3.lzrcDecode
+         0     0% 62.85%      0.20s  4.32%  zeros3.(*packState).readPackedRecord (inline)
+         0     0% 62.85%      0.20s  4.32%  zeros3.(*packState).readPackedRecordP
+== cold bin
+Duration: 4.47s, Total samples = 12.95s (289.58%)
+Showing nodes accounting for 9.34s, 72.12% of 12.95s total
+Dropped 153 nodes (cum <= 0.06s)
+Showing top 40 nodes out of 91
+      flat  flat%   sum%        cum   cum%
+     0.01s 0.077% 0.077%     10.86s 83.86%  zeros3.(*lzrcEncoder).encodeBlock
+     1.91s 14.75% 14.83%      9.66s 74.59%  zeros3.(*lzrcEncoder).parse
+         0     0% 14.83%      7.96s 61.47%  zeros3.parallelForState[go.shape.*uint8].func1
+         0     0% 14.83%      7.54s 58.22%  zeros3.(*Store).stageRecordsParallel.func2.3
+         0     0% 14.83%      7.49s 57.84%  zeros3.(*packCompressor).encode
+         0     0% 14.83%      7.18s 55.44%  zeros3.(*packCompressor).encodeNative
+     4.10s 31.66% 46.49%      5.28s 40.77%  zeros3.(*lzrcEncoder).find
+         0     0% 46.49%      3.71s 28.65%  sync.(*WaitGroup).Go.func1
+         0     0% 46.49%      3.59s 27.72%  zeros3.selectNativeDictKeep.func1
+         0     0% 46.49%      3.22s 24.86%  zeros3.selectNativeDictKeep.func3.func1
+         0     0% 46.49%      1.15s  8.88%  testing.tRunner
+         0     0% 46.49%      1.15s  8.88%  zeros3.TestDF102ColdBuild
+         0     0% 46.49%      1.10s  8.49%  zeros3.(*Store).carryLivePacks
+         0     0% 46.49%      1.10s  8.49%  zeros3.(*Store).carryLivePacksOnce
+         0     0% 46.49%      1.10s  8.49%  zeros3.(*Store).rebalance
+         0     0% 46.49%      1.10s  8.49%  zeros3.(*Store).rebalance.func6
+         0     0% 46.49%      1.10s  8.49%  zeros3.(*Store).replacePacksTo
+         0     0% 46.49%      1.10s  8.49%  zeros3.(*Store).replacePacksToLive
+         0     0% 46.49%      1.10s  8.49%  zeros3.tierRebalance
+     0.13s  1.00% 47.49%      0.98s  7.57%  zeros3.(*lzrcEncoder).emit
+     0.32s  2.47% 49.96%      0.89s  6.87%  zeros3.(*lzrcEncoder).tail
+     0.06s  0.46% 50.42%      0.85s  6.56%  zeros3.(*lzrcEncoder).emitOp
+     0.16s  1.24% 51.66%      0.85s  6.56%  zeros3.lzrcDecode
+         0     0% 51.66%      0.81s  6.25%  zeros3.decodePackPayloadD
+     0.40s  3.09% 54.75%      0.80s  6.18%  zeros3.(*lzrcEncoder).litPrice
+     0.56s  4.32% 59.07%      0.80s  6.18%  zeros3.(*lzrcEncoder).repLen
+         0     0% 59.07%      0.80s  6.18%  zeros3.(*packBlocks).decodeBlock
+     0.73s  5.64% 64.71%      0.74s  5.71%  zeros3.(*lzrcEncoder).headPos (inline)
+         0     0% 64.71%      0.74s  5.71%  zeros3.decodeBlockedPayload
+         0     0% 64.71%      0.71s  5.48%  zeros3.(*Store).stagePackWithin
+         0     0% 64.71%      0.71s  5.48%  zeros3.selectNativeDict (inline)
+         0     0% 64.71%      0.71s  5.48%  zeros3.selectNativeDictKeep
+         0     0% 64.71%      0.71s  5.48%  zeros3.stageNativeDict
+         0     0% 64.71%      0.68s  5.25%  zeros3.(*packBlocks).decodeParallel.func1 (partial-inline)
+         0     0% 64.71%      0.56s  4.32%  zeros3.(*packBlocks).decodeParallel
+     0.52s  4.02% 68.73%      0.54s  4.17%  zeros3.(*rcEnc).bit
+         0     0% 68.73%      0.49s  3.78%  zeros3.(*packState).readPackedRecord (inline)

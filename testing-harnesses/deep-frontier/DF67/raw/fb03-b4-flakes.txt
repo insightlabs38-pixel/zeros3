@@ -1,0 +1,549 @@
+# TestFB03_ConcurrentSinksLinearizable, race binaries, ZEROS3_G1_RETIRE_ALL=1 (authority hook). base = 097a411a, race-cand = DF67 candidate; 691cca2 / 9a2afdb = DF67 checkpoints (bisect).
+# every failure: zeros3_fb03_cas_test.go:541 maintenance: chunk X is not readable outside the retired packs (no packed copy outside the doomed set at maintCarryExtra's final check; loose fallback ENOENT) - DF53-DF64 signature
+## paired, base launched first (code/flake-pair.sh 40, twice)
+race-base.test 1 pass
+race-cand.test 1 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 2 pass
+race-cand.test 2 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b82dea9f0e28fd720ed817c5cdc022ecefcad5a82419ef89a723aa30c1806ad2 is not readable outside the retir
+race-base.test 3 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-cand.test 3 pass
+race-base.test 4 pass
+race-cand.test 4 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-base.test 5 pass
+race-cand.test 5 pass
+race-base.test 6 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-cand.test 6 pass
+race-base.test 7 pass
+race-cand.test 7 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-base.test 8 pass
+race-cand.test 8 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b82dea9f0e28fd720ed817c5cdc022ecefcad5a82419ef89a723aa30c1806ad2 is not readable outside the retir
+race-base.test 9 pass
+race-cand.test 9 pass
+race-base.test 10 pass
+race-cand.test 10 pass
+race-base.test 11 pass
+race-cand.test 11 pass
+race-base.test 12 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b4efb18666b9bdab2ae84403670fc114687a732bb6c92d363d9f5d02c36bc118 is not readable outside the retir
+race-cand.test 12 pass
+race-base.test 13 pass
+race-cand.test 13 pass
+race-base.test 14 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-cand.test 14 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-base.test 15 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-cand.test 15 pass
+race-base.test 16 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b4efb18666b9bdab2ae84403670fc114687a732bb6c92d363d9f5d02c36bc118 is not readable outside the retir
+race-cand.test 16 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-base.test 17 pass
+race-cand.test 17 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk e9d8b7bec0e2ab4417a805e4e6bd50673f2075fb98f5a2c62cdee28fed35ff56 is not readable outside the retir
+race-base.test 18 pass
+race-cand.test 18 pass
+race-base.test 19 pass
+race-cand.test 19 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 0ae0f8de8f9432d9419c0e29e102d1bf1a23c316ae2869ab68837ebc3e0e5a6d is not readable outside the retir
+race-base.test 20 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-cand.test 20 pass
+race-base.test 21 pass
+race-cand.test 21 pass
+race-base.test 22 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b82dea9f0e28fd720ed817c5cdc022ecefcad5a82419ef89a723aa30c1806ad2 is not readable outside the retir
+race-cand.test 22 pass
+race-base.test 23 pass
+race-cand.test 23 pass
+race-base.test 24 pass
+race-cand.test 24 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retir
+race-base.test 25 pass
+race-cand.test 25 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 33a57e3f8f57cc2da528b708aebe6ee6c7e0ce44ab297608f7f1c6e8ac823c3d is not readable outside the retir
+race-base.test 26 pass
+race-cand.test 26 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 27 pass
+race-cand.test 27 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-base.test 28 pass
+race-cand.test 28 pass
+race-base.test 29 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-cand.test 29 pass
+race-base.test 30 pass
+race-cand.test 30 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 31 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3b98e7a12531ee5acdfa0c672dbd83e1d9c0cfb196a9993835cd276c763e1aea is not readable outside the retir
+race-cand.test 31 pass
+race-base.test 32 pass
+race-cand.test 32 pass
+race-base.test 33 pass
+race-cand.test 33 pass
+race-base.test 34 pass
+race-cand.test 34 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b82dea9f0e28fd720ed817c5cdc022ecefcad5a82419ef89a723aa30c1806ad2 is not readable outside the retir
+race-base.test 35 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-cand.test 35 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-base.test 36 pass
+race-cand.test 36 pass
+race-base.test 37 pass
+race-cand.test 37 pass
+race-base.test 38 pass
+race-cand.test 38 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-base.test 39 pass
+race-cand.test 39 pass
+race-base.test 40 pass
+race-cand.test 40 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 1 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-cand.test 1 pass
+race-base.test 2 pass
+race-cand.test 2 pass
+race-base.test 3 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retir
+race-cand.test 3 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 4 pass
+race-cand.test 4 pass
+race-base.test 5 pass
+race-cand.test 5 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b82dea9f0e28fd720ed817c5cdc022ecefcad5a82419ef89a723aa30c1806ad2 is not readable outside the retir
+race-base.test 6 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b9cea7546e018945f8695895dd32c6b63e99aff4df5904446200591af5daa646 is not readable outside the retir
+race-cand.test 6 pass
+race-base.test 7 pass
+race-cand.test 7 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-base.test 8 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b82dea9f0e28fd720ed817c5cdc022ecefcad5a82419ef89a723aa30c1806ad2 is not readable outside the retir
+race-cand.test 8 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-base.test 9 pass
+race-cand.test 9 pass
+race-base.test 10 pass
+race-cand.test 10 pass
+race-base.test 11 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 33be858114d81a0a5d3d8bfe5363e364bd71262b7c3fecc7dc8e54b330bdc533 is not readable outside the retir
+race-cand.test 11 pass
+race-base.test 12 pass
+race-cand.test 12 pass
+race-base.test 13 pass
+race-cand.test 13 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 14 pass
+race-cand.test 14 pass
+race-base.test 15 pass
+race-cand.test 15 pass
+race-base.test 16 pass
+race-cand.test 16 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-base.test 17 pass
+race-cand.test 17 pass
+race-base.test 18 pass
+race-cand.test 18 pass
+race-base.test 19 pass
+race-cand.test 19 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 022d09a147d3430ba7b6354d8d4f59406b9003a20096529bd4fb3ad42ddebd79 is not readable outside the retir
+race-base.test 20 pass
+race-cand.test 20 pass
+race-base.test 21 pass
+race-cand.test 21 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-base.test 22 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-cand.test 22 pass
+race-base.test 23 pass
+race-cand.test 23 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retir
+race-base.test 24 pass
+race-cand.test 24 pass
+race-base.test 25 pass
+race-cand.test 25 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 26 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-cand.test 26 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retir
+race-base.test 27 pass
+race-cand.test 27 pass
+race-base.test 28 pass
+race-cand.test 28 pass
+race-base.test 29 pass
+race-cand.test 29 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 30 pass
+race-cand.test 30 pass
+race-base.test 31 pass
+race-cand.test 31 pass
+race-base.test 32 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-cand.test 32 pass
+race-base.test 33 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-cand.test 33 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-base.test 34 pass
+race-cand.test 34 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 35 pass
+race-cand.test 35 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retir
+race-base.test 36 pass
+race-cand.test 36 pass
+race-base.test 37 pass
+race-cand.test 37 pass
+race-base.test 38 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-cand.test 38 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 39 pass
+race-cand.test 39 pass
+race-base.test 40 pass
+race-cand.test 40 pass
+## sequential alternating, 4 binaries (bisect, code/flake.sh 30)
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test pass
+race-691cca2.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-9a2afdb.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retired packs: 
+race-691cca2.test pass
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-691cca2.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-9a2afdb.test pass
+race-cand.test pass
+race-base.test pass
+race-691cca2.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retired packs: 
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 35502c4ca8e726f4e6ad4439e8afc858edc135d19355b491a014bd5b57c3d23c is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-691cca2.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retired packs: 
+race-9a2afdb.test pass
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-691cca2.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-9a2afdb.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test pass
+race-691cca2.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-9a2afdb.test pass
+race-cand.test pass
+race-base.test pass
+race-691cca2.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-9a2afdb.test pass
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-691cca2.test pass
+race-9a2afdb.test pass
+race-cand.test pass
+race-base.test pass
+race-691cca2.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-691cca2.test pass
+race-9a2afdb.test pass
+race-cand.test pass
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b0545fb7eef3637750b7c8567f47e8dee4be959e47d04388fa55b374445b598c is not readable outside the retired packs: 
+race-691cca2.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk ca04e78c715e62a2102e1445e9eda6a88900199a0dc5fd5d83a1f3f1809d96ef is not readable outside the retired packs: 
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retired packs: 
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retired packs: 
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test pass
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk e87f7254c683cd5546bfc4102d996ac9354b657dfebdb6e88fa0e7463cdd49a7 is not readable outside the retired packs: 
+race-691cca2.test pass
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test pass
+race-691cca2.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-9a2afdb.test pass
+race-cand.test pass
+race-base.test pass
+race-691cca2.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b4efb18666b9bdab2ae84403670fc114687a732bb6c92d363d9f5d02c36bc118 is not readable outside the retired packs: 
+race-9a2afdb.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b82dea9f0e28fd720ed817c5cdc022ecefcad5a82419ef89a723aa30c1806ad2 is not readable outside the retired packs: 
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retired packs: 
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test pass
+race-cand.test pass
+race-base.test pass
+race-691cca2.test pass
+race-9a2afdb.test pass
+race-cand.test pass
+## sequential alternating (code/flake.sh 50)
+race-cand.test pass
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b4efb18666b9bdab2ae84403670fc114687a732bb6c92d363d9f5d02c36bc118 is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retired packs: 
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retired packs: 
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b4efb18666b9bdab2ae84403670fc114687a732bb6c92d363d9f5d02c36bc118 is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 33be858114d81a0a5d3d8bfe5363e364bd71262b7c3fecc7dc8e54b330bdc533 is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 2d124e4bb794b2b16a0ca45d77b3f6dfdb9a7f913d3695684b7d4a18d79f321c is not readable outside the retired packs: 
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 289efb9484d4e9f9fde8b099f37f06e2361644b75bb9d07f4d69125ce5582eeb is not readable outside the retired packs: 
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retired packs: 
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b82dea9f0e28fd720ed817c5cdc022ecefcad5a82419ef89a723aa30c1806ad2 is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b9cea7546e018945f8695895dd32c6b63e99aff4df5904446200591af5daa646 is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 2d124e4bb794b2b16a0ca45d77b3f6dfdb9a7f913d3695684b7d4a18d79f321c is not readable outside the retired packs: 
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 2cc0d1b0f783ca318c89bfe8f2818568900d5c2d68bad5d746ec8b5e0ceb7188 is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b0545fb7eef3637750b7c8567f47e8dee4be959e47d04388fa55b374445b598c is not readable outside the retired packs: 
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 289efb9484d4e9f9fde8b099f37f06e2361644b75bb9d07f4d69125ce5582eeb is not readable outside the retired packs: 
+race-cand.test pass
+race-base.test pass
+race-cand.test pass
+race-base.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retired packs: 
+race-cand.test FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retired packs: 
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+## paired, candidate launched first (code/flake-pair.sh 40)
+race-cand.test 1 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-base.test 1 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk b82dea9f0e28fd720ed817c5cdc022ecefcad5a82419ef89a723aa30c1806ad2 is not readable outside the retir
+race-cand.test 2 pass
+race-base.test 2 pass
+race-cand.test 3 pass
+race-base.test 3 pass
+race-cand.test 4 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-base.test 4 pass
+race-cand.test 5 pass
+race-base.test 5 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-cand.test 6 pass
+race-base.test 6 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-cand.test 7 pass
+race-base.test 7 pass
+race-cand.test 8 pass
+race-base.test 8 pass
+race-cand.test 9 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-base.test 9 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-cand.test 10 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-base.test 10 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-cand.test 11 pass
+race-base.test 11 pass
+race-cand.test 12 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 12 pass
+race-cand.test 13 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-base.test 13 pass
+race-cand.test 14 pass
+race-base.test 14 pass
+race-cand.test 15 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-base.test 15 pass
+race-cand.test 16 pass
+race-base.test 16 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk ca04e78c715e62a2102e1445e9eda6a88900199a0dc5fd5d83a1f3f1809d96ef is not readable outside the retir
+race-cand.test 17 pass
+race-base.test 17 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-cand.test 18 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 18 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-cand.test 19 pass
+race-base.test 19 pass
+race-cand.test 20 pass
+race-base.test 20 pass
+race-cand.test 21 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 21 pass
+race-cand.test 22 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retir
+race-base.test 22 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-cand.test 23 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 3046c3c5f1d34fb4fb478a45f3793262da296ef1ab6937c7c949d59bcbb0c785 is not readable outside the retir
+race-base.test 23 pass
+race-cand.test 24 pass
+race-base.test 24 pass
+race-cand.test 25 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-base.test 25 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc2b22556df68dbdd4eb3da8840d3d0bed2e5bd2def5c43185f9ae is not readable outside the retir
+race-cand.test 26 pass
+race-base.test 26 pass
+race-cand.test 27 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-base.test 27 pass
+race-cand.test 28 pass
+race-base.test 28 pass
+race-cand.test 29 pass
+race-base.test 29 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-cand.test 30 pass
+race-base.test 30 pass
+race-cand.test 31 pass
+race-base.test 31 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-cand.test 32 pass
+race-base.test 32 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 33a57e3f8f57cc2da528b708aebe6ee6c7e0ce44ab297608f7f1c6e8ac823c3d is not readable outside the retir
+race-cand.test 33 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-base.test 33 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-cand.test 34 pass
+race-base.test 34 pass
+race-cand.test 35 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe38486431a1f5506121546fcbd4c61005133a13e22e6e97c9b2b3c is not readable outside the retir
+race-base.test 35 pass
+race-cand.test 36 pass
+race-base.test 36 FAIL     zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e323549f90a8f2b171080da3604cf382e9a1cf2c6e63e9be3f98a6 is not readable outside the retir
+race-cand.test 37 pass
+race-base.test 37 pass
+race-cand.test 38 pass
+race-base.test 38 pass
+race-cand.test 39 pass
+race-base.test 39 pass
+race-cand.test 40 pass
+race-base.test 40 pass
+## totals base 63/200, cand 81/200; after the first two paired batches: base 42/120, cand 47/120
+
+# TestB4InFlightPutAcrossPass, same conditions, paired 40: base 0/40, cand 0/40
+race-base.test 1 pass
+race-cand.test 1 pass
+race-base.test 2 pass
+race-cand.test 2 pass
+race-base.test 3 pass
+race-cand.test 3 pass
+race-base.test 4 pass
+race-cand.test 4 pass
+race-base.test 5 pass
+race-cand.test 5 pass
+race-base.test 6 pass
+race-cand.test 6 pass
+race-base.test 7 pass
+race-cand.test 7 pass
+race-base.test 8 pass
+race-cand.test 8 pass
+race-base.test 9 pass
+race-cand.test 9 pass
+race-base.test 10 pass
+race-cand.test 10 pass
+race-base.test 11 pass
+race-cand.test 11 pass
+race-base.test 12 pass
+race-cand.test 12 pass
+race-base.test 13 pass
+race-cand.test 13 pass
+race-base.test 14 pass
+race-cand.test 14 pass
+race-base.test 15 pass
+race-cand.test 15 pass
+race-base.test 16 pass
+race-cand.test 16 pass
+race-base.test 17 pass
+race-cand.test 17 pass
+race-base.test 18 pass
+race-cand.test 18 pass
+race-base.test 19 pass
+race-cand.test 19 pass
+race-base.test 20 pass
+race-cand.test 20 pass
+race-base.test 21 pass
+race-cand.test 21 pass
+race-base.test 22 pass
+race-cand.test 22 pass
+race-base.test 23 pass
+race-cand.test 23 pass
+race-base.test 24 pass
+race-cand.test 24 pass
+race-base.test 25 pass
+race-cand.test 25 pass
+race-base.test 26 pass
+race-cand.test 26 pass
+race-base.test 27 pass
+race-cand.test 27 pass
+race-base.test 28 pass
+race-cand.test 28 pass
+race-base.test 29 pass
+race-cand.test 29 pass
+race-base.test 30 pass
+race-cand.test 30 pass
+race-base.test 31 pass
+race-cand.test 31 pass
+race-base.test 32 pass
+race-cand.test 32 pass
+race-base.test 33 pass
+race-cand.test 33 pass
+race-base.test 34 pass
+race-cand.test 34 pass
+race-base.test 35 pass
+race-cand.test 35 pass
+race-base.test 36 pass
+race-cand.test 36 pass
+race-base.test 37 pass
+race-cand.test 37 pass
+race-base.test 38 pass
+race-cand.test 38 pass
+race-base.test 39 pass
+race-cand.test 39 pass
+race-base.test 40 pass
+race-cand.test 40 pass

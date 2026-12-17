@@ -1,0 +1,46 @@
+# code/flake.sh: rounds x (4 concurrent A, then 4 concurrent B) under ZEROS3_G1_RETIRE_ALL=1 + 2 CPU hogs; A = DF58 close test binary (a040e351, normal a7dd19d1 / race dde5623d), B = DF59 final (normal 08648a70 / race 09e065cc)
+## b4
+     10 A fail zeros3_b4_test.go:354: G1 returned while an operation older than the mark was running
+     90 A pass
+      6 B fail zeros3_b4_test.go:354: G1 returned while an operation older than the mark was running
+     94 B pass
+## df46
+      2 A fail zeros3_df46_test.go:248: intact dictionary not kept: <nil> false
+     58 A pass
+      7 B fail zeros3_df46_test.go:248: intact dictionary not kept: <nil> false
+     53 B pass
+## df46b
+      6 A fail zeros3_df46_test.go:248: intact dictionary not kept: <nil> false
+    154 A pass
+      9 B fail zeros3_df46_test.go:248: intact dictionary not kept: <nil> false
+    151 B pass
+## fb03
+      1 A fail zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc… is not readable outside the retired packs
+      1 A fail zeros3_fb03_cas_test.go:541: maintenance: chunk 0ae0f8de8f94… is not readable outside the retired packs
+      1 A fail zeros3_fb03_cas_test.go:541: maintenance: chunk 3b98e7a12531… is not readable outside the retired packs
+      1 A fail zeros3_fb03_cas_test.go:541: maintenance: chunk 78d81d0f3ab8… is not readable outside the retired packs
+      1 A fail zeros3_fb03_cas_test.go:541: maintenance: chunk 7d56dce9b7b7… is not readable outside the retired packs
+      1 A fail zeros3_fb03_cas_test.go:541: maintenance: chunk b82dea9f0e28… is not readable outside the retired packs
+      5 A fail zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe3… is not readable outside the retired packs
+     29 A pass
+      1 B fail zeros3_fb03_cas_test.go:541: maintenance: chunk 022d09a147d3… is not readable outside the retired packs
+      3 B fail zeros3_fb03_cas_test.go:541: maintenance: chunk 05048717e5dc… is not readable outside the retired packs
+      2 B fail zeros3_fb03_cas_test.go:541: maintenance: chunk 38f1e4c1c6e3… is not readable outside the retired packs
+      1 B fail zeros3_fb03_cas_test.go:541: maintenance: chunk 3b98e7a12531… is not readable outside the retired packs
+      1 B fail zeros3_fb03_cas_test.go:541: maintenance: chunk b82dea9f0e28… is not readable outside the retired packs
+      2 B fail zeros3_fb03_cas_test.go:541: maintenance: chunk dcdfba805fe3… is not readable outside the retired packs
+      1 B fail zeros3_fb03_cas_test.go:541: maintenance: chunk e9d8b7bec0e2… is not readable outside the retired packs
+     29 B pass
+## df55scan-race
+      8 A fail zeros3_df55_scan_test.go:220: goroutines 13 after closing scans, 10 before
+      1 A fail zeros3_df55_scan_test.go:220: goroutines 13 after closing scans, 9 before
+     31 A pass
+      4 B fail zeros3_df55_scan_test.go:220: goroutines 13 after closing scans, 10 before
+      1 B fail zeros3_df55_scan_test.go:220: goroutines 13 after closing scans, 9 before
+     35 B pass
+## fb02-race
+     80 A fail zeros3_fb02_checksum_test.go:799: reading an endless answer allocated ~331 MB
+     80 B fail zeros3_fb02_checksum_test.go:799: reading an endless answer allocated ~331 MB
+## FB02 on DF56 close race binary (f8b0db08), no hook, 3 runs
+      3 fail zeros3_fb02_checksum_test.go:799: reading an endless answer allocated ~331 MB
+## FB02 without the hook: DF58 race fail, DF59 race fail, DF59 normal PASS

@@ -1,0 +1,8 @@
+R1 exactness/oracle/verify	PASS	3 reps; failures in logs: 0
+R2 hot read CPU	PASS	geomean 0.801; H1-cdc-mixed 0.696, H2-xd-text 0.831, H4-large 0.888
+R3 hot p99	PASS	H1-cdc-mixed 1940->1410 us (0.727), H2-xd-text 1122->836 us (0.745), H4-large 4161->3299 us (0.793)
+R4 neutral H3	PASS	ratio 0.917; per-rep diff s [-0.062, -0.052, -0.054]
+R5 purge cost	PASS	H1-cdc-mixed 0.19->0.24 ms, H2-xd-text 0.23->0.22 ms, H3-scan 0.15->0.15 ms, H4-large 0.20->0.23 ms
+R6 memory	PASS	H1-cdc-mixed alloc 0.855, H2-xd-text alloc 0.750, H3-scan alloc 0.982, H4-large alloc 0.963
+R7 source guard	PASS	A misses 114; A2 (114, 0, True); M (0, 114, True); MR (0, 114, True)
+OVERALL	PASS

@@ -1,0 +1,11 @@
+//go:build df122lab
+
+package main
+
+import "os"
+
+func init() {
+	if os.Getenv("DF122_SEAL") == "0" {
+		carrySealProof = false
+	}
+}

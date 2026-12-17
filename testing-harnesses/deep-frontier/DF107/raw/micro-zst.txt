@@ -1,0 +1,15 @@
+# DF107 micro-profile (code/zeros3_df107prof_test.go; one canonical representation, timed repRangeReader 4 KiB reads;
+# "cold" = new env + read cache per request, N reads seed 107). Engine: research/df107 + code/lab-knobs.patch
+# (DF107_PREDMAX_KIB, DF107_ZS_REACH_KIB are lab-only). Run while store builds used ~1 core: single process, noisy.
+# zstd-1.5.7.tar.zst (1 862 563 B, plain 8 919 040 B, 115 model-coded blocks, reach table)
+c  (frame-window ring)   cold n=48 mean_ms=65.05 / 59.70   warmenv 58.54 / 58.58
+c2 (span-sized ring)     cold n=48 mean_ms=58.04 / 59.09   warmenv 53.92 / 55.82
+pprof c:  repZSmatchModel.advance 59% cum, memclrNoHeapPointers 28% (repZSnewMatchModel 24%), rebuild rest
+pprof c2: advance 70% cum, memclr 13.7%
+reach cap R (encoder writes matches farther than R as raw offsets; readers unchanged):
+R=0 (incumbent) unit_b=1211818 cold mean 61.19 ms plain/read 3 506 750
+R=4096K         unit_b=1221714 (+0.8%)  47.71 ms  2 637 628
+R=1024K         unit_b=1267428 (+4.6%)  28.53 ms  1 049 320
+R=256K          unit_b=1334728 (+10.1%) 19.15 ms    471 444
+R=64K           unit_b=1413389 (+16.6%) 13.46 ms    304 341
+explicit (NoSeqModel) unit_b=1628186 (+34.4%) 1.75 ms   259 541

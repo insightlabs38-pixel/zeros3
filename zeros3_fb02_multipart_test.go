@@ -32,7 +32,7 @@ func fb02MinCutBlock(t testing.TB) []byte {
 	t.Helper()
 	for seed := int64(1); seed < 1<<20; seed++ {
 		block := genRandomBytes(seed, 1024)
-		if findCDCBoundary(bytes.Repeat(block, cdcMinChunkSize/1024+1), false) == cdcMinChunkSize {
+		if findCDCBoundary(bytes.Repeat(block, cdcMinChunkSize/1024+1)) == cdcMinChunkSize {
 			sum := sha256.Sum256(block)
 			if got := hex.EncodeToString(sum[:]); got != fb02MinCutBlockSHA256 {
 				t.Fatalf("min-cut block is seed %d with sha256 %s, want %s", seed, got, fb02MinCutBlockSHA256)

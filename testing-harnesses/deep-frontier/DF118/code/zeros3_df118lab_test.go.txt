@@ -1,0 +1,198 @@
+//go:build df118lab
+
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"math/rand/v2"
+	"maps"
+	"os"
+	"slices"
+	"strings"
+	"path/filepath"
+	"strconv"
+	"testing"
+	"time"
+)
+
+// DF118 lab: online remote object formation under small steady writes.
+// Workload (generated, labelled as such): every pass writes DF118_NEW keys of
+// DF118_SIZE random bytes and overwrites DF118_EDIT earlier keys; the tier
+// policy places current and history cold; one maintainOnline pass follows.
+// Prints one JSON line of counted remote requests, bytes and objects.
+
+func df118Env(k string, d int) int {
+	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return v
+	}
+	return d
+}
+
+func TestDF118LabOnline(t *testing.T) {
+	passes, nnew, nedit, size := df118Env("DF118_PASSES", 40), df118Env("DF118_NEW", 3), df118Env("DF118_EDIT", 2), df118Env("DF118_SIZE", 50_000)
+	r := newDF22Remote(t)
+	oldGrace := remoteGrace
+	remoteGrace = 0
+	t.Cleanup(func() { remoteGrace = oldGrace })
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	mustOK(t, s.Close())
+	df22Init(t, dir, r, "lab")
+	switch os.Getenv("DF118_PRICES") {
+	case "standard":
+		cfg, err := readRemoteConfig(dir)
+		mustOK(t, err)
+		cfg.Cleaning = df118Standard
+		mustOK(t, RemoteInit(dir, cfg))
+	case "archive":
+		cfg, err := readRemoteConfig(dir)
+		mustOK(t, err)
+		cfg.Cleaning = df118Archive
+		mustOK(t, RemoteInit(dir, cfg))
+	}
+	mustOK(t, saveTierPolicy(dir, tierPolicy{rules: []tierPolicyRule{{Scope: "current", Bucket: "b", Tier: "cold"}, {Scope: "history", Bucket: "b", Tier: "cold"}}}))
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer func() { s.Close() }()
+	if h, err := time.ParseDuration(os.Getenv("DF118_HOLD")); err == nil {
+		old := remoteBundleHold
+		remoteBundleHold = h
+		t.Cleanup(func() { remoteBundleHold = old })
+	}
+	// One hour per pass (the online cadence): after each pass every cold-tier
+	// file is aged an hour, as the offload hold and the cost rule read ages
+	// from file times.
+	step := time.Hour
+	if d, err := time.ParseDuration(os.Getenv("DF118_STEP")); err == nil {
+		step = d
+	}
+	age := func() {
+		ents, _ := os.ReadDir(tierPackDir(dir, tierCold))
+		for _, e := range ents {
+			if fi, err := e.Info(); err == nil && fi.Mode().IsRegular() {
+				p := filepath.Join(tierPackDir(dir, tierCold), e.Name())
+				os.Chtimes(p, fi.ModTime().Add(-step), fi.ModTime().Add(-step))
+			}
+		}
+	}
+	idle := df118Env("DF118_IDLE", 30)
+	rng := rand.New(rand.NewPCG(118, uint64(df118Env("DF118_SEED", 1))))
+	opt := defaultMaintOptions()
+	opt.Placement, opt.Wait = true, time.Minute
+	bodies := map[string][]byte{}
+	nkeys := 0
+	var cpu time.Duration
+	var remoteBH, localBH float64 // byte-hours (one pass is an hour)
+	var maxLocal int64
+	type histOp struct {
+		Put [][2]string `json:"put"`
+		Del []string    `json:"del"`
+	}
+	var hist []histOp
+	if f := os.Getenv("DF118_OPS"); f != "" { // an authentic history (code/gen_hist.py)
+		data, err := os.ReadFile(f)
+		mustOK(t, err)
+		for _, l := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+			var h histOp
+			mustOK(t, json.Unmarshal([]byte(l), &h))
+			hist = append(hist, h)
+		}
+		passes, nnew, nedit = len(hist), 0, 0
+	}
+	keep := df118Env("DF118_KEEP", 1)
+	for p := range passes + idle {
+		if p < len(hist) {
+			for _, kv := range hist[p].Put {
+				body, err := os.ReadFile(kv[1])
+				mustOK(t, err)
+				if _, err := s.PutObject("b", kv[0], body, "application/octet-stream", nil); err != nil {
+					t.Fatal(err)
+				}
+				bodies[kv[0]] = body
+			}
+			for _, k := range hist[p].Del {
+				if _, ok := bodies[k]; ok {
+					mustOK(t, s.DeleteObject("b", k))
+					delete(bodies, k)
+				}
+			}
+		}
+		for range nnew + nedit {
+			if p >= passes {
+				break
+			}
+			key := fmt.Sprintf("k%05d", nkeys)
+			if nkeys > 0 && len(bodies) > 0 && rng.IntN(nnew+nedit) < nedit {
+				key = fmt.Sprintf("k%05d", rng.IntN(nkeys))
+			} else {
+				nkeys++
+			}
+			body := make([]byte, size)
+			for i := range body {
+				body[i] = byte(rng.IntN(256))
+			}
+			if _, err := s.PutObject("b", key, body, "application/octet-stream", nil); err != nil {
+				t.Fatal(err)
+			}
+			bodies[key] = body
+		}
+		if p < passes {
+			// A seal burst (F36's cadence): the pass's writes become one small sealed pack.
+			s.sealSegments()
+			if del := df118Env("DF118_DEL", 1); hist == nil && del > 0 && len(bodies) > 20 {
+				for range del {
+					k := slices.Min(slices.Collect(maps.Keys(bodies)))
+					mustOK(t, s.DeleteObject("b", k))
+					delete(bodies, k)
+				}
+			}
+			s.maintPruneHistory(keep)
+		}
+		st := time.Now()
+		rep, err := s.maintainOnline(context.Background(), opt)
+		if err != nil {
+			t.Fatalf("pass %d: %v", p, err)
+		}
+		if os.Getenv("DF118_DEBUG") != "" && rep.Placement != nil {
+			pl := rep.Placement
+			o := pl.Offload
+			if o == nil {
+				o = &RemoteOffloadReport{}
+			}
+			nd := 0
+			if pl.Collect != nil {
+				nd = len(pl.Collect.Deleted)
+			}
+			t.Logf("pass %d: cand %d written %d misplaced %d compact %d placed %d | offload packs %d (%d B) objects %d bundles %d held %d (%d B) | deleted %d", p, rep.CandidatePacks, rep.PacksWritten, pl.MisplacedPacks, pl.CompactPacks, pl.Packs, o.Packs, o.PackBytes, o.Objects, o.Bundles, o.HeldPacks, o.HeldBytes, nd)
+		}
+		cpu += time.Since(st)
+		age()
+		rst := s.remoteStatus()
+		remoteBH += float64(rst.RemoteBytes+rst.DeadMemberBytes) * step.Hours()
+		var lc int64
+		for i, pk := range s.packSnap().packs {
+			if pk.tier == tierCold && remoteBodyAt(pk.path) == nil && !s.packSnap().isGone(uint32(i)) {
+				lc += pk.size
+			}
+		}
+		localBH += float64(lc) * step.Hours()
+		maxLocal = max(maxLocal, lc)
+	}
+	rs, err := remoteStoreFor(dir)
+	mustOK(t, err)
+	stats := rs.snapshot()
+	status := s.remoteStatus()
+	_, cold, stubs := df31Census(s)
+	keys := df38PayloadKeys(t, dir)
+	out, _ := json.Marshal(map[string]any{"passes": passes, "new": nnew, "edit": nedit, "size": size,
+		"objects": len(keys), "remote_packs": status.RemotePacks, "remote_bytes": status.RemoteBytes, "dead_member_bytes": status.DeadMemberBytes,
+		"local_cold": cold, "stubs": stubs, "puts": stats.Puts, "put_bytes": stats.PutBytes, "gets": stats.Gets, "get_bytes": stats.GetBytes,
+		"heads": stats.Heads, "deletes": stats.Deletes, "lists": stats.Lists, "posts": stats.Posts, "maint_s": cpu.Seconds(), "hold": remoteBundleHold.String(), "idle": idle, "live_keys": len(bodies), "prices": os.Getenv("DF118_PRICES"),
+		"remote_byte_hours": remoteBH, "local_cold_byte_hours": localBH, "max_local_cold_bytes": maxLocal, "step": step.String(), "ops": os.Getenv("DF118_OPS"), "keep": keep})
+	fmt.Printf("DF118LAB %s\n", out)
+	df22ReadAll(t, s, bodies)
+}

@@ -1,0 +1,9 @@
+# c3.test zeros3.go 5d9272d9b33f; -count=1
+Manifest: run=87 pass=44 skip=0 fail=0 rc=0 10s
+TestDF71|TestDF57|TestP2_|TestDF48|TestDF61|TestDF66|TestFB09|TestDF40|TestFB11|TestDF52: run=137 pass=76 skip=4 fail=1 rc=1 98s
+--- FAIL: TestDF40Compat (14.80s)
+List: run=126 pass=64 skip=0 fail=0 rc=0 14s
+Copy|Version|Sync|Bundle|Snapshot|Restore|Fork: run=574 pass=368 skip=2 fail=0 rc=0 88s
+Multipart|Replicat|Repair|Legacy|Prefeature|Prune|History: run=479 pass=259 skip=4 fail=0 rc=0 70s
+Tier|Repack|GC|Maint|Verify: run=422 pass=172 skip=3 fail=0 rc=0 121s
+# after fixing TestDF40Compat (ZMF2 pin): c4 binary: TestDF40Compat, TestDF40PrefeatureBinaryManifests, TestDF52OldBuildRefuses, TestDF61MixedSegmentsAndUpgrade, TestB9OldBinaryRefuses, 6 TestAuthority old-binary tests, TestDF71* (6): all PASS

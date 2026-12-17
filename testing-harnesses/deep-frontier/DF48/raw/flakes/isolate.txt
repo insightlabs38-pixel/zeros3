@@ -1,0 +1,11 @@
+z47 TestB4InFlightPutAcrossPass hook fails=0/6
+z47 TestDF46ColdCarryRefusesDamage hook fails=0/6
+z48 TestB4InFlightPutAcrossPass hook fails=0/6
+z48 TestDF46ColdCarryRefusesDamage hook fails=2/6
+z47 DF46ColdCarryRefusesDamage hook fails=1/16
+z48 DF46ColdCarryRefusesDamage hook fails=0/16
+z47 B4InFlightPutAcrossPass hook, 2 binaries concurrently, 4x10 each: fails=0/40
+z48 B4InFlightPutAcrossPass hook, 2 binaries concurrently, 4x10 each: fails=0/40
+(z47 = DF47 close 7c4bd244 test binary, z48 = DF48 2c18b77d test binary before the DF48 test fix; ZEROS3_G1_RETIRE_ALL=1)
+TestDF48MemoDamageDetectedWithinRotation attempt-1 failure: test premise (manifest CDC chunks are not live when a
+body roots the object under the hook); test now compares reuse marks with the intact store's fresh mark.

@@ -1,0 +1,16 @@
+# DF120 B: repair phase timings (wall ms), packs:1 seeds 101-103, rtt 1 ms, 8 workers, 2026-12-16 ~22:55Z.
+# Scratch binaries with stderr phase timers only: "phase" = 0f5df777, "phase2" = 0f5df777 + the batch barrier
+# (the change in 6bf9e0ba). Chunks = bulk fetch, publish, re-read of the chunk findings.
+store  seed  findings  chunks(phase)  chunks(phase2)  wall(phase)  wall(phase2)
+redis  101   278       251.0          67.2            597          398
+redis  102   278       336.6          64.4            643          366
+redis  103   693       777.2          165.4           1366         703
+nginx  101   131       422.0          45.4            550          176
+nginx  102   806       679.5          187.7           1145         653
+nginx  103   131       228.5          48.9            360          172
+curl   101   1204      517.2          169.5           1478         1084
+curl   102   2632      695.8          235.4           2109         1657
+curl   103   1500      779.9          323.8           1857         1449
+# curl 102 phases (phase2): locate 165, manifests 2643 860, rescan 167, chunks 235, post-verify 227.
+# Manifest step split (summed over 8 workers): fetch 5315 ms, durable write 1275 ms: one request per
+# manifest dominates; see README gaps (digest-only bulk manifest fetch would need a protocol extension).

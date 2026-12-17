@@ -1,0 +1,6 @@
+DF109RREAD store=ho.exearc.e arm=f bin=be239ee14a9b env=DF109_PROFPASS=cold:r64k DF109_PASSES=cold DF109_PROF=/tmp/df109/prof/g DF109_DROP=1 DF109_MAXOPS=96 DF109_CLASSES=r64k  start=2026-12-15T16:29:17Z
+DF109RUN	store=/tmp/df109/scratch/read.32581/store	targets=6	classes=r64k	seed=3434	maxops=96	gomaxprocs=4
+DF109READ	r64k	cold	n=96	p50_us=4012	p95_us=13472	p99_us=38655	max_us=38655	mean_us=5562.7	cpu_us=5467.2	alloc_b=4878800	mallocs=308	stored_b=570	logical_b=834	chunks=0.12	units=0.00	unit_b=0	plain_b=0	out_b=0	restarts=0.00	sources=96	rchar_b=231568	read_b=25643	bytes_out=65536	hwm_kib=994072	wall_s=0.535	heap_inuse=1016373248
+--- PASS: TestDF109Read (0.87s)
+PASS
+DF109END 2026-12-15T16:29:18Z

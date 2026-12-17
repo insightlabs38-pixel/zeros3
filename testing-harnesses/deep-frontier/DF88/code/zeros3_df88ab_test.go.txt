@@ -1,0 +1,152 @@
+//go:build df88ab
+
+package main
+
+// DF88 A/B for section 1, runnable on the pin 3031590e and on the candidate (copy into the root as
+// zeros3_df88ab_test.go; go test -tags df88ab -run TestDF88AB). Uses only APIs present in both trees.
+
+import (
+	"fmt"
+	"math/rand/v2"
+	"net/http"
+	"net/http/httptest"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+type abOrigin struct {
+	data []byte
+	gate chan struct{}
+	hit  chan struct{}
+	gets atomic.Int64
+}
+
+func (o *abOrigin) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	var a, b int64
+	fmt.Sscanf(r.Header.Get("Range"), "bytes=%d-%d", &a, &b)
+	o.gets.Add(1)
+	select {
+	case o.hit <- struct{}{}:
+	default:
+	}
+	select {
+	case <-o.gate:
+	case <-r.Context().Done():
+		return
+	}
+	w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", a, b, len(o.data)))
+	w.Header().Set("Content-Length", fmt.Sprint(b-a+1))
+	w.WriteHeader(http.StatusPartialContent)
+	w.Write(o.data[a : b+1])
+}
+
+// TestDF88ABCloseWithFillInFlight: a prefetch fill is in flight when the client closes (the trailing,
+// non-demanded pages of a run still arriving). Reports whether close waited and whether a warm restart
+// that repeats the prefetch needs a GET.
+func TestDF88ABCloseWithFillInFlight(t *testing.T) {
+	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", "AKIADF88LIFECYCLE001")
+	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", "DF88LifecycleSecretKeyForZeroS3Tests0123")
+	data := make([]byte, 256<<10)
+	for i := range data {
+		data[i] = byte(rand.IntN(256))
+	}
+	o := &abOrigin{data: data, gate: make(chan struct{}), hit: make(chan struct{}, 8)}
+	ts := httptest.NewServer(o)
+	defer ts.Close()
+	dir := t.TempDir()
+	cfg := remoteConfig{StoreID: "ab", Endpoint: ts.URL, Bucket: "b", Region: "us-east-1"}
+	open := func() *remoteStore {
+		rs := newRemoteStore(cfg)
+		rs.disk = openRemoteDiskCache(dir, 64<<20, &rs.stats)
+		rs.noteObject(remoteSidecar{Key: "k", ObjectSHA256: "ab"})
+		return rs
+	}
+	rs := open()
+	rs.prefetch("k", int64(len(data)), [][2]int64{{0, 64 << 10}})
+	<-o.hit
+	var once sync.Once
+	go func() { time.Sleep(100 * time.Millisecond); once.Do(func() { close(o.gate) }) }()
+	start := time.Now()
+	rs.close()
+	waited := time.Since(start)
+	time.Sleep(200 * time.Millisecond) // the fill finishes either way
+	gets := o.gets.Load()
+	rs2 := open()
+	rs2.prefetch("k", int64(len(data)), [][2]int64{{0, 64 << 10}})
+	buf := make([]byte, 64<<10)
+	if err := rs2.readAt("k", int64(len(data)), buf, 0, true); err != nil {
+		t.Fatal(err)
+	}
+	rs2.close()
+	t.Logf("RESULT close waited %v; warm restart GETs %d; writes after close persisted: %v", waited.Round(time.Millisecond), o.gets.Load()-gets, o.gets.Load() == gets)
+}
+
+// TestDF88ABScanCounter: the scan-window counter under 8 concurrent windowed scans of a 1-window budget, sampled
+// continuously: the largest value any reader saw.
+func TestDF88ABScanCounter(t *testing.T) {
+	oldW, oldB := remoteScanWindow, remoteScanBudget
+	remoteScanWindow, remoteScanBudget = 256<<10, 256<<10
+	t.Cleanup(func() { remoteScanWindow, remoteScanBudget = oldW, oldB })
+	s, _, _, _, _ := df55Offloaded(t, 4, 2_500_000)
+	var paths []string
+	for _, p := range s.packSnap().packs {
+		if remoteBodyAt(p.path) != nil {
+			paths = append(paths, p.path)
+		}
+	}
+	stop := make(chan struct{})
+	var max, over atomic.Int64
+	go func() {
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			v := remoteScanHeld.Load()
+			if v > remoteScanBudget {
+				over.Add(1)
+			}
+			if v > max.Load() {
+				max.Store(v)
+			}
+		}
+	}()
+	var wg sync.WaitGroup
+	for k := range 8 * len(paths) {
+		wg.Add(1)
+		go func() { defer wg.Done(); verifyPackFile(paths[k%len(paths)]) }()
+	}
+	wg.Wait()
+	close(stop)
+	t.Logf("RESULT budget %d: max observed %d, samples over budget %d, final %d", remoteScanBudget, max.Load(), over.Load(), remoteScanHeld.Load())
+}
+
+// BenchmarkDF88ABReserve: admission cost under 8-way contention, old Add-then-refund vs reserveBudget, with a
+// budget that always fits (fast path) and one that fits about half the requests (contended limit).
+func BenchmarkDF88ABReserve(b *testing.B) {
+	addRefund := func(c *atomic.Int64, n, limit int64) bool {
+		if c.Add(n) > limit {
+			c.Add(-n)
+			return false
+		}
+		return true
+	}
+	for _, lim := range []int64{1 << 40, 4 << 20} {
+		for name, f := range map[string]func(*atomic.Int64, int64, int64) bool{"addrefund": addRefund, "cas": reserveBudget} {
+			b.Run(fmt.Sprintf("%s/limit=%d", name, lim), func(b *testing.B) {
+				var c atomic.Int64
+				b.SetParallelism(2)
+				b.RunParallel(func(pb *testing.PB) {
+					for pb.Next() {
+						if f(&c, 1<<20, lim) {
+							c.Add(-(1 << 20))
+						}
+					}
+				})
+			})
+		}
+	}
+}

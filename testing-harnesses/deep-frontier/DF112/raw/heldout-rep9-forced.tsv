@@ -1,0 +1,13 @@
+# h-sst-univ (held-out, LZ4, universal) forced rep-sst options: TestDF112Opts F38_POLICY=repohard (deltas withheld, hard codecs)
+DF112ALL	cdc	bytes=8503248	meta=0
+DF112OPTION	node=0	size=4218053	rep-sst	kind=2	bases=[]	meta=346	comps=1442	compbytes=2939621	planbytes=8594584	delta=91336	read=3639	whole=95978
+DF112OPTION	node=1	size=4216137	rep-sst	kind=2	bases=[]	meta=346	comps=1336	compbytes=2900020	planbytes=8559319	delta=56071	read=3854	whole=93075
+DF112OPTION	node=2	size=2452126	rep-sst	kind=2	bases=[]	meta=346	comps=802	compbytes=1700716	planbytes=8548103	delta=44855	read=3665	whole=54875
+DF112OPTION	node=3	size=168033	rep-sst	kind=2	bases=[]	meta=344	comps=60	compbytes=117815	planbytes=8506564	delta=3316	read=3954	whole=4048
+DF112OPTION	node=4	size=171524	rep-sst	kind=2	bases=[]	meta=344	comps=44	compbytes=115579	planbytes=8502216	delta=-1032	read=3453	whole=3660
+DF112OPTION	node=5	size=166272	rep-sst	kind=2	bases=[]	meta=344	comps=49	compbytes=112964	planbytes=8502807	delta=-441	read=3233	whole=3725
+DF112OPTION	node=6	size=338257	rep-sst	kind=2	bases=[]	meta=344	comps=101	compbytes=232137	planbytes=8506347	delta=3099	read=3549	whole=7446
+DF112OPTION	node=7	size=668127	rep-sst	kind=2	bases=[]	meta=344	comps=207	compbytes=460303	planbytes=8505958	delta=2710	read=3728	whole=14748
+DF112OPTION	node=8	size=174623	rep-sst	kind=2	bases=[]	meta=344	comps=55	compbytes=119272	planbytes=8501615	delta=-1633	read=3564	whole=4002
+DF112ALL	rep	bytes=8371890	meta=3102
+DF112ALL	solved	bytes=8503248	meta=0	sel=[cdc cdc cdc cdc cdc cdc cdc cdc cdc]

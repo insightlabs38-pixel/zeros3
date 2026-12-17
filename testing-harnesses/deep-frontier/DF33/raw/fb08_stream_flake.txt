@@ -1,0 +1,8 @@
+TestFB08NativeStreamKeepsVerifiedPrefix: one failure in DF33 root run 20261204T094541Z-2d037f36ff24 ('incorrect resume bitmap {Count:3 Bits:[7]}').
+Cause (test race, not DF33 code): the test negotiates the resume bitmap right after the client sees its truncated
+stream fail, but waits for the server handler's verified-prefix flush only afterwards (zeros3_fb08_test.go:250-258).
+Pre-existing at the same rate on the DF32 incumbent binary (195bb29, same test source):
+  isolated -count 300:  DF33 0 failures, DF32 5 failures
+  q-new loaded 4x200: 43 failures
+  q-base loaded 4x200: 49 failures
+Suggested fix (handed off, not applied: outside DF33): receive from done before nativeBatchNegotiate.

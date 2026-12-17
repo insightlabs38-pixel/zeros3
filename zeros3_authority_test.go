@@ -334,6 +334,7 @@ func TestAuthorityDeltaLifecycleAndReclaim(t *testing.T) {
 	// A restart (fresh store object) resolves everything.
 	l.offline(func() {})
 	l.exact("reopened")
+	g1Cover(t, "admission-from-cdc-exact")
 }
 
 func TestAuthorityRevertRestoresCDC(t *testing.T) {
@@ -368,35 +369,38 @@ func TestAuthorityRevertRestoresCDC(t *testing.T) {
 }
 
 func TestAuthorityGCFailsClosedOnMissingBase(t *testing.T) {
-	// Removes, renames or substitutes record files: the legacy one-file-per-record layout (B10 has the grouped analogues).
-	authLegacyLayout(t)
-	l := newAuthLab(t)
-	hist := authHistory(41, 3, 1_000_000)
-	for i, v := range hist {
-		l.put("k"+string(rune('0'+i)), v)
-	}
-	l.migrate(AuthPolicy{MinSaving: 0.05})
-	files, _ := l.s.authFiles()
-	var victim [32]byte
-	for _, f := range files {
-		if r, _ := l.s.authLoad(f); r != nil && r.Form == authFormPin {
-			victim = f
+	// The base record is dropped without the retirement checks: its file unlinked (legacy), or a tomb frame
+	// appended (grouped, the native default). B10 also covers a damaged frame and a lost group file.
+	authEachLayout(t, func(t *testing.T) {
+		l := newAuthLab(t)
+		hist := authHistory(41, 3, 1_000_000)
+		for i, v := range hist {
+			l.put("k"+string(rune('0'+i)), v)
 		}
-	}
-	if victim == ([32]byte{}) {
-		t.Fatal("no pin record to remove")
-	}
-	if err := os.Remove(l.s.authPath(victim)); err != nil {
-		t.Fatal(err)
-	}
-	rr, err := l.s.computeReachability(false)
-	if err != nil || rr.OK() {
-		t.Fatalf("missing base must fail reachability closed: ok=%v err=%v", rr.OK(), err)
-	}
-	l.offline(func() {
-		if _, err := gcCollect(l.dir, true); err == nil {
-			t.Fatal("gc applied despite a dangling authority dependency")
+		l.migrate(AuthPolicy{MinSaving: 0.05})
+		files, _ := l.s.authFiles()
+		var victim [32]byte
+		for _, f := range files {
+			if r, _ := l.s.authLoad(f); r != nil && r.Form == authFormPin {
+				victim = f
+			}
 		}
+		if victim == ([32]byte{}) {
+			t.Fatal("no pin record to remove")
+		}
+		if authInLog(t, l.s, victim) != agWanted {
+			t.Fatalf("record layout: in log %v, grouped %v", !agWanted, agWanted)
+		}
+		authDropRecord(t, l.s, victim)
+		rr, err := l.s.computeReachability(false)
+		if err != nil || rr.OK() {
+			t.Fatalf("missing base must fail reachability closed: ok=%v err=%v", rr.OK(), err)
+		}
+		l.offline(func() {
+			if _, err := gcCollect(l.dir, true); err == nil {
+				t.Fatal("gc applied despite a dangling authority dependency")
+			}
+		})
 	})
 }
 
@@ -558,6 +562,10 @@ func TestAuthHelperProcess(t *testing.T) {
 		if _, err := repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true}); err != nil {
 			t.Fatal(err)
 		}
+	case "df52migrate": // DF52: pack format 2 migration, small replacement packs
+		if _, err := repackStore(dir, repackOptions{TargetBytes: 24 << 10, MaxLivePercent: 0, Compress: true, PackFormat: 2}); err != nil {
+			t.Fatal(err)
+		}
 	case "gc":
 		if _, err := gcCollect(dir, true); err != nil {
 			t.Fatal(err)
@@ -581,7 +589,9 @@ func runKilled(t *testing.T, scenario, dir, point string, occ int) (killed bool)
 func runHelper(t *testing.T, scenario, dir, point string, occ int, extra ...string) (killed bool, stdout string) {
 	t.Helper()
 	cmd := exec.Command(os.Args[0], "-test.run=^TestAuthHelperProcess$", "-test.timeout=1800s")
-	cmd.Env = append(append(os.Environ(), "ZS3_AUTH_HELPER="+scenario, "ZS3_AUTH_DIR="+dir, "ZS3_AUTH_POINT="+point, "ZS3_AUTH_OCC="+strconv.Itoa(occ)), extra...)
+	// The child publishes in the record layout this test pinned (extra may override it).
+	groups := map[bool]string{true: "1", false: "0"}[agWanted]
+	cmd.Env = append(append(os.Environ(), "ZS3_AUTH_HELPER="+scenario, "ZS3_AUTH_DIR="+dir, "ZS3_AUTH_POINT="+point, "ZS3_AUTH_OCC="+strconv.Itoa(occ), "ZEROS3_RECORD_GROUPS="+groups), extra...)
 	var so, se bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &so, &se
 	err := cmd.Run()
@@ -1078,6 +1088,10 @@ func TestAuthorityOldBinaryRefusesAndLeavesStoreUntouched(t *testing.T) {
 		t.Fatal("an old binary mutated an authority store while refusing it")
 	}
 	// A store that never used authority keeps its old floor and stays usable by old binaries.
+	// DF40: compact journal frames and binary manifests fence new stores from old binaries
+	// (TestDF40Compat), as do format 2 packs and segments (DF52, DF61), so this authority claim
+	// is checked on a store created with the legacy forms.
+	df40LegacyForms(t, "an old binary must serve this store")
 	plain := newAuthLab(t)
 	plain.put("x", genRandomBytes(5, 100_000))
 	plain.close()
@@ -1104,6 +1118,7 @@ func readFormatVersion(t *testing.T, dir string) (storeFormat, int) {
 // A snapshot of body-backed objects exports an ordinary, self-contained bundle
 // that an old binary imports and serves with exact bytes.
 func TestAuthorityBundleExportToOldBinary(t *testing.T) {
+	df40LegacyForms(t, "an older build opens or reads this store; the DF40 forms fail closed in it")
 	old := buildOldBinary(t)
 	l := authMigratedLab(t)
 	entries, _ := l.s.captureSnapshotEntries("b", "")
@@ -1317,6 +1332,7 @@ func TestAuthorityClosureSyncExport(t *testing.T) {
 }
 
 func TestAuthorityClosureSyncReplication(t *testing.T) {
+	df40LegacyForms(t, "an older build opens or reads this store; the DF40 forms fail closed in it")
 	src, dst := authMigratedLab(t), newAuthLab(t)
 	src.reclaim()
 	want := src.want["k3"]
@@ -1703,8 +1719,11 @@ func TestAuthorityRepairPaths(t *testing.T) {
 }
 
 func TestAuthorityObjectRepairPreservesRecordUntilExactReplacement(t *testing.T) {
-	// Removes, renames or substitutes record files: the legacy one-file-per-record layout (B10 has the grouped analogues).
-	authLegacyLayout(t)
+	// The record is damaged in place (junk file, or a flipped frame byte) in both layouts.
+	authEachLayout(t, authObjectRepairPreservesRecord)
+}
+
+func authObjectRepairPreservesRecord(t *testing.T) {
 	setSmallObjectPolicyForTest(t, false)
 	l := newAuthLab(t)
 	exact := genRandomBytes(622, 196_608)
@@ -1712,10 +1731,9 @@ func TestAuthorityObjectRepairPreservesRecordUntilExactReplacement(t *testing.T)
 	sha := sha256.Sum256(exact)
 	mustOK(t, l.s.AuthorityRepairObject(sha, exact))
 	chunk := mustLoad(t, l.s, sha).Pieces[0].SHA
-	recordPath, chunkPath := l.s.authPath(sha), l.s.chunkPath(chunk)
+	chunkPath := l.s.chunkPath(chunk)
+	intact := authGarbleRecord(t, l.s, sha, []byte("damaged authority record"))
 	l.close()
-	badRecord := []byte("damaged authority record")
-	mustOK(t, os.WriteFile(recordPath, badRecord, 0o600))
 	mustOK(t, os.WriteFile(chunkPath, []byte("damaged CDC chunk"), 0o600))
 	l.open()
 	if _, err := l.s.casRead(chunk); !errors.Is(err, errChunkCorrupt) {
@@ -1735,16 +1753,14 @@ func TestAuthorityObjectRepairPreservesRecordUntilExactReplacement(t *testing.T)
 	if !errors.Is(err, writeFailed) {
 		t.Fatalf("repair did not reach injected record failure: %v", err)
 	}
-	retained, err := os.ReadFile(recordPath)
-	mustOK(t, err)
-	if !bytes.Equal(retained, badRecord) {
+	if !intact() {
 		t.Fatal("failed replacement changed existing record")
 	}
 	mustOK(t, l.s.AuthorityRepairObject(sha, exact))
 	l.close()
 	l.open()
 	l.exact("after retry")
-	l.verifyOK("after retry")
+	l.verifyRepaired("after retry")
 }
 
 // ---- concurrency ------------------------------------------------------------------
@@ -2139,6 +2155,15 @@ func FuzzXDeltaEnvelope(f *testing.F) {
 	b := authVersion(a, 4)
 	blob, _, _ := xdEncode([]xdSrc{{sha256.Sum256(a), a}}, b, 8<<10)
 	f.Add(blob)
+	// Small valid seeds keep each mutation cheap (every exec parses and decodes all frames of the 60 KB seed) and
+	// give the fuzzer the current envelope versions to mutate from: classic DEFLATE, DF25 residual, DF29 LZRC.
+	sa := genRandomBytes(7, 4<<10)
+	small, _, _ := xdEncode([]xdSrc{{sha256.Sum256(sa), sa}}, authVersion(sa, 5), 1<<10)
+	f.Add(small)
+	rb, rt := df25Reloc(9, 4<<10)
+	f.Add(df25Encode(f, [][]byte{rb}, rt, true))
+	_, jb, jt := df16History(11, 16<<10)
+	f.Add(df29Encode(f, [][]byte{jb}, jt, true))
 	f.Fuzz(func(t *testing.T, raw []byte) {
 		h, more, err := xdParseHeader(raw)
 		if err != nil || more {
@@ -2388,8 +2413,11 @@ func TestAuthorityStorageDiagnostics(t *testing.T) {
 }
 
 func TestAuthorityRecoverPeerClosure(t *testing.T) {
-	// Removes, renames or substitutes record files: the legacy one-file-per-record layout (B10 has the grouped analogues).
-	authLegacyLayout(t)
+	// A base record dropped and the root record damaged, in both layouts.
+	authEachLayout(t, authRecoverPeerClosure)
+}
+
+func authRecoverPeerClosure(t *testing.T) {
 	local, peer := authMigratedLab(t), authMigratedLab(t)
 	local.offline(func() {
 		if _, err := gcCollect(local.dir, true); err != nil {
@@ -2401,18 +2429,15 @@ func TestAuthorityRecoverPeerClosure(t *testing.T) {
 	if len(root.Bases) == 0 || len(root.Pieces) == 0 {
 		t.Fatal("fixture has no shared base or component")
 	}
-	basePath := local.s.authPath(root.Bases[0].SHA)
-	rootPath := local.s.authPath(rootSHA)
+	if authInLog(t, local.s, rootSHA) != agWanted {
+		t.Fatalf("record layout: grouped %v", agWanted)
+	}
 	component := local.s.chunkPath(root.Pieces[0].SHA)
-	local.close()
-	if err := os.Remove(basePath); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(component, []byte("corrupt component"), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	authDropRecord(t, local.s, root.Bases[0].SHA)
 	corrupt := []byte("corrupt root record")
-	if err := os.WriteFile(rootPath, corrupt, 0o644); err != nil {
+	intact := authGarbleRecord(t, local.s, rootSHA, corrupt)
+	local.close()
+	if err := os.WriteFile(component, []byte("corrupt component"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	local.open()
@@ -2455,8 +2480,8 @@ func TestAuthorityRecoverPeerClosure(t *testing.T) {
 	if !errors.Is(err, fail) {
 		t.Fatalf("recovery did not expose the injected failure after restoring the base: %v", err)
 	}
-	if got, err := os.ReadFile(rootPath); err != nil || !bytes.Equal(got, corrupt) {
-		t.Fatalf("failed recovery changed the previous root record: %v", err)
+	if !intact() {
+		t.Fatal("failed recovery changed the previous root record")
 	}
 	if err := local.s.recoverAuthorityFromPeer("b", "k3", "", cfg); err != nil {
 		t.Fatal(err)
@@ -2464,7 +2489,7 @@ func TestAuthorityRecoverPeerClosure(t *testing.T) {
 	local.close()
 	local.open()
 	local.exact("peer closure recovery covers all live dependents")
-	local.verifyOK("peer closure recovery reopened")
+	local.verifyRepaired("peer closure recovery reopened")
 
 	peer.put("k3", []byte("different source revision"))
 	if err := local.s.recoverAuthorityFromPeer("b", "k3", "", cfg); !errors.Is(err, errAuthMismatch) {
@@ -2476,14 +2501,16 @@ func TestAuthorityRecoverPeerClosure(t *testing.T) {
 		t.Fatal("the exact source was not retained")
 	}
 	peerVersion := versions[len(versions)-1].versionID
-	local.offline(func() { mustOK(t, os.WriteFile(rootPath, corrupt, 0o600)) })
+	authGarbleRecord(t, local.s, rootSHA, corrupt)
+	local.close()
+	local.open()
 	if err := local.s.recoverAuthorityFromPeer("b", "k3", "missing-version", cfg); err == nil || !strings.Contains(err.Error(), "NoSuchVersion") {
 		t.Fatalf("unknown retained version was not refused: %v", err)
 	}
 	mustOK(t, local.s.recoverAuthorityFromPeer("b", "k3", peerVersion, cfg))
 	local.offline(func() {})
 	local.exact("peer closure recovered from retained revision")
-	local.verifyOK("peer closure recovered from retained revision")
+	local.verifyRepaired("peer closure recovered from retained revision")
 	server.Close()
 	if err := local.s.recoverAuthorityFromPeer("b", "k3", "", cfg); err == nil || !strings.Contains(err.Error(), "recover peer discovery") {
 		t.Fatalf("offline peer was not diagnosed: %v", err)
@@ -2491,10 +2518,13 @@ func TestAuthorityRecoverPeerClosure(t *testing.T) {
 }
 
 func TestAuthorityRecoverPeerWithExactCDCFallback(t *testing.T) {
-	// Removes, renames or substitutes record files: the legacy one-file-per-record layout (B10 has the grouped analogues).
-	authLegacyLayout(t)
+	// The record is damaged in place in both record layouts; legacy=true is a peer without authority export.
+	authEachLayout(t, authRecoverPeerWithExactCDCFallback)
+}
+
+func authRecoverPeerWithExactCDCFallback(t *testing.T) {
 	for _, legacy := range []bool{false, true} {
-		t.Run(fmt.Sprintf("legacy=%t", legacy), func(t *testing.T) {
+		t.Run(fmt.Sprintf("legacy-peer=%t", legacy), func(t *testing.T) {
 			local := authMigratedLab(t)
 			local.reclaim()
 			const key = "k3"
@@ -2503,8 +2533,8 @@ func TestAuthorityRecoverPeerWithExactCDCFallback(t *testing.T) {
 			if got := mustLoad(t, local.s, sum); got.Form != authFormDelta {
 				t.Fatalf("expected authoritative delta, got %+v", got)
 			}
-			path := local.s.authPath(sum)
-			local.offline(func() { mustOK(t, os.WriteFile(path, []byte("damaged record"), 0o600)) })
+			authGarbleRecord(t, local.s, sum, []byte("damaged record"))
+			local.offline(func() {})
 			peer := newAuthLab(t)
 			const remoteBucket, remoteKey = "backup", "data/%# version"
 			mustOK(t, peer.s.CreateBucket(remoteBucket))
@@ -2558,7 +2588,7 @@ func TestAuthorityRecoverPeerWithExactCDCFallback(t *testing.T) {
 			}
 			local.offline(func() {})
 			local.exact("reopened after exact CDC fallback")
-			local.verifyOK("reopened after exact CDC fallback")
+			local.verifyRepaired("reopened after exact CDC fallback")
 		})
 	}
 }
@@ -2665,8 +2695,11 @@ func TestAuthorityBaseRetentionAfterNamespacePruning(t *testing.T) {
 // materializing chunks, produce a second manifest served by the same record, and a copy
 // whose source closure is broken is refused before anything becomes visible.
 func TestAuthorityCopyAndRestoreOfBodyOnlyContent(t *testing.T) {
-	// Removes, renames or substitutes record files: the legacy one-file-per-record layout (B10 has the grouped analogues).
-	authLegacyLayout(t)
+	// The closure is broken by dropping the base records, in both record layouts.
+	authEachLayout(t, authCopyAndRestoreOfBodyOnlyContent)
+}
+
+func authCopyAndRestoreOfBodyOnlyContent(t *testing.T) {
 	l := newAuthLab(t)
 	hist := authHistory(181, 4, 800_000)
 	for _, v := range hist { // one key: older revisions only in history
@@ -2704,7 +2737,7 @@ func TestAuthorityCopyAndRestoreOfBodyOnlyContent(t *testing.T) {
 	sha, _ := decodeHexSHA256(l.man("doc-copy").ObjectSHA256)
 	rec := mustLoad(t, l.s, sha)
 	for _, b := range rec.Bases {
-		os.Remove(l.s.authPath(b.SHA))
+		authDropRecord(t, l.s, b.SHA)
 	}
 	if len(rec.Bases) > 0 {
 		if _, _, err := l.s.CopyObject(CopyObjectRequest{SrcBucket: "b", SrcKey: "doc-copy", DstBucket: "b", DstKey: "doc-copy2"}); err == nil {
@@ -2777,16 +2810,63 @@ func TestAuthorityPlannerRepGroupsExact(t *testing.T) {
 // fail at any path that reads chunks around the authority.
 
 type g1Store struct {
-	mu    sync.Mutex
-	comps map[[32]byte]bool // chunks that are components of a body: never retired
-	keep  map[[32]byte]bool // chunks of objects the hook skipped or could not retire: live in CDC
+	mu      sync.Mutex // one retirement at a time per store
+	epochs  int        // maintenance epochs open (maintEpochHook), under mu
+	pending []chunkRef // candidates of commits made while an epoch was open
+}
+
+// g1Epoch tracks a store's maintenance epochs. An epoch starts only once a retirement in progress finished
+// (mu), so a pass never marks or pins around a half-done stand-in gc, and never finds maintMu taken by one.
+func g1Epoch(s *Store, begin bool) {
+	st := g1For(s)
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	if begin {
+		st.epochs++
+	} else {
+		st.epochs--
+	}
 }
 
 var g1Stores sync.Map
 
 func g1For(s *Store) *g1Store {
-	v, _ := g1Stores.LoadOrStore(s, &g1Store{comps: map[[32]byte]bool{}, keep: map[[32]byte]bool{}})
+	v, _ := g1Stores.LoadOrStore(s, &g1Store{})
 	return v.(*g1Store)
+}
+
+// g1RetireUnreachable stands in for a gc that ran right after the commit: of the candidate chunks it retires
+// exactly those that production reachability (every live root: current, history, snapshot and multipart, with
+// authority-served manifests replaced by their body closures and representation chunks included) no longer
+// references. DF34 traced its authority-mode failures to the earlier rule, which retired every chunk of the
+// committed object except body components and chunks of objects the hook had skipped, so a chunk still named by
+// an older CDC-authoritative version became unreadable. g1NoReach restores that rule for the mutation check.
+var g1NoReach atomic.Bool
+
+func g1RetireUnreachable(s *Store, cand []chunkRef) (int, error) {
+	r := retiredChunks.Load()
+	if g1NoReach.Load() {
+		for _, c := range cand {
+			if sum, err := decodeHexSHA256(c.SHA256); err == nil {
+				r.Store(retiredKey{s.root, sum}, struct{}{})
+			}
+		}
+		return len(cand), nil
+	}
+	rr, err := s.computeReachability(false)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, c := range cand {
+		sum, err := decodeHexSHA256(c.SHA256)
+		if err != nil || rr.ReferencedChunks[c.SHA256] {
+			continue
+		}
+		r.Store(retiredKey{s.root, sum}, struct{}{})
+		n++
+	}
+	return n, nil
 }
 
 // g1Exempt is set by tests whose assertions are about the CDC chunk layout itself (the damage they
@@ -2805,7 +2885,7 @@ func g1CDCSpecific(t *testing.T, class string) {
 
 func g1Install() {
 	retiredChunks.Store(&sync.Map{})
-	authCommitHook = g1Hook
+	authCommitHook, maintEpochHook = g1Hook, g1Epoch
 	if os.Getenv("ZEROS3_G1_STACKS") != "" {
 		retiredNote = g1NoteStack
 	}
@@ -2873,45 +2953,14 @@ func g1DumpStacks() {
 	}
 }
 
-func g1Components(s *Store, st *g1Store, sha [32]byte) error {
-	recs, err := s.authClosureOrder(sha, func([32]byte) bool { return false })
-	if err != nil {
-		return err
-	}
-	for _, r := range recs {
-		cs, err := s.authRecordChunks(r)
-		if err != nil {
-			return err
-		}
-		for _, c := range cs {
-			sum, _ := decodeHexSHA256(c.SHA256)
-			st.comps[sum] = true
-		}
-	}
-	return nil
-}
-
 func g1Hook(s *Store, man manifestV1) {
 	st := g1For(s)
 	st.mu.Lock()
 	defer st.mu.Unlock()
-	keepCDC := func() {
-		for _, c := range man.Chunks {
-			if sum, err := decodeHexSHA256(c.SHA256); err == nil {
-				st.keep[sum] = true
-			}
-		}
+	if g1Exempt.Load() || man.TotalLength < 64 || man.TotalLength > 32<<20 {
+		return // stays in CDC: reachability keeps its chunks whatever later commits retire
 	}
-	if g1Exempt.Load() {
-		keepCDC()
-		return
-	}
-	if man.TotalLength < 64 || man.TotalLength > 32<<20 {
-		keepCDC()
-		return
-	}
-	if err := g1Retire(s, st, man); err != nil {
-		keepCDC()
+	if err := g1Retire(s, man); err != nil {
 		log.Printf("g1: manifest %s stays CDC: %v", man.ManifestUUID, err)
 	}
 }
@@ -2941,7 +2990,7 @@ func g1Pin(s *Store, data []byte) ([32]byte, error) {
 	return sha, s.authPublish(&authRecord{SHA: sha, Size: int64(len(data)), Gen: 1, Form: authFormPin, Pieces: ps})
 }
 
-func g1Retire(s *Store, st *g1Store, man manifestV1) error {
+func g1Retire(s *Store, man manifestV1) error {
 	sha, err := decodeHexSHA256(man.ObjectSHA256)
 	if err != nil {
 		return err
@@ -2977,23 +3026,31 @@ func g1Retire(s *Store, st *g1Store, man manifestV1) error {
 			return err
 		}
 	}
-	if err := g1Components(s, st, sha); err != nil {
-		return err
-	}
 	if s.fg.n.Load() > 1 {
 		return nil // another request is in flight: it may have skipped writing a shared chunk
 	}
-	r := retiredChunks.Load()
-	for _, c := range man.Chunks {
-		if sum, err := decodeHexSHA256(c.SHA256); err == nil && !st.comps[sum] && !st.keep[sum] {
-			r.Store(retiredKey{s.root, sum}, struct{}{})
-		}
+	if !s.authClosureHeld(sha, nil) {
+		return nil // as production reclaim: a body that cannot be served leaves the chunks as roots
 	}
-	return nil
+	// Production reclaims only inside a maintenance epoch, and an online pass never reclaims a chunk it pinned
+	// or revived. A gc "right after the commit" therefore cannot run inside an epoch: the candidates wait for
+	// the first commit after it and are judged by reachability then. Retiring during the pass hid chunks the
+	// pass had already decided to keep, and its final availability check failed (FB03 in the retire-all lane).
+	// The stand-in never takes maintMu: a commit must not make a pass report another one running (DF79).
+	st := g1For(s) // the caller holds st.mu
+	cand := append(st.pending, man.Chunks...)
+	if st.epochs > 0 {
+		st.pending = cand
+		return nil
+	}
+	st.pending = nil
+	_, err = g1RetireUnreachable(s, cand)
+	return err
 }
 
 // G7: revert everything, lower the floor, and let a pre-authority binary reopen and verify.
 func TestAuthorityRevertAllLowersFloorAndOldBinaryReopens(t *testing.T) {
+	df40LegacyForms(t, "an older build opens or reads this store; the DF40 forms fail closed in it")
 	old := buildOldBinary(t)
 	l := authHistoryLab(t, 131, 5, 1_000_000)
 	l.put("plain", genRandomBytes(9, 200_000))
@@ -3565,11 +3622,12 @@ func TestAuthWindowedProgramValidation(t *testing.T) {
 // A depth-2 windowed history serves arbitrary ranges by executing only the operations that produce them,
 // through gc, repack and reopen, concurrently, and never returns bytes from damaged or missing dependencies.
 func TestAuthorityNestedRangeExecution(t *testing.T) {
-	// Removes, renames or substitutes record files: the legacy one-file-per-record layout (B10 has the grouped analogues).
-	authLegacyLayout(t)
-	t.Run("zw1", func(t *testing.T) { authNestedRangeExecution(t, 0, false) })
-	t.Run("zw2", func(t *testing.T) { authNestedRangeExecution(t, 16<<10, true) })
-	t.Run("zw3", func(t *testing.T) { authNestedRangeExecution(t, 16<<10, false) })
+	// The parent record is dropped in both record layouts.
+	authEachLayout(t, func(t *testing.T) {
+		t.Run("zw1", func(t *testing.T) { authNestedRangeExecution(t, 0, false) })
+		t.Run("zw2", func(t *testing.T) { authNestedRangeExecution(t, 16<<10, true) })
+		t.Run("zw3", func(t *testing.T) { authNestedRangeExecution(t, 16<<10, false) })
+	})
 }
 
 // authNestedLab is a three-revision history whose newest object is a depth-2 windowed delta (ZW3 when
@@ -3704,7 +3762,10 @@ func authNestedRangeExecution(t *testing.T, segment int64, zw2 bool) {
 		t.Fatalf("deep verification missed the damaged parent: %v", err)
 	}
 	// A missing parent record refuses the dependent's body; reads fall back only to verified CDC chunks.
-	mustOK(t, os.Remove(l.s.authPath(parent.SHA)))
+	if authInLog(t, l.s, parent.SHA) != agWanted {
+		t.Fatalf("record layout: grouped %v", agWanted)
+	}
+	authDropRecord(t, l.s, parent.SHA)
 	l.close()
 	l.open()
 	if _, _, err := l.s.newAuthCtx().body(rec.SHA, 0, 1); !errors.Is(err, errAuthMissing) {
@@ -3723,8 +3784,11 @@ func authNestedRangeExecution(t *testing.T, segment int64, zw2 bool) {
 // a pin record's chunk list is. Substitutions and inconsistent metadata must fail closed; a forgery that is internally
 // consistent is found by whole reads and deep verification, which check the content digest.
 func TestAuthorityPartialReadBinding(t *testing.T) {
-	// Removes, renames or substitutes record files: the legacy one-file-per-record layout (B10 has the grouped analogues).
-	authLegacyLayout(t)
+	// Forged records are substituted in both record layouts (a rewritten file, or a superseding frame).
+	authEachLayout(t, authPartialReadBinding)
+}
+
+func authPartialReadBinding(t *testing.T) {
 	l, key, rec := authNestedLab(t, 16<<10)
 	want := l.want[key]
 	off := int64(len(want)/2 + 999)
@@ -3747,7 +3811,7 @@ func TestAuthorityPartialReadBinding(t *testing.T) {
 	put := func(r authRecord) {
 		data, err := r.marshal()
 		mustOK(t, err)
-		mustOK(t, os.WriteFile(l.s.authPath(rec.SHA), data, 0o644))
+		authSetRecord(t, l.s, rec.SHA, data)
 		l.close()
 		l.open()
 	}
@@ -7106,6 +7170,7 @@ func TestAuthorityHardCodecsAdmissionAndExactness(t *testing.T) {
 // The hardcodec feature lifecycle: builds that predate the replay refuse the store, an imported closure
 // brings the feature along, and revert -all clears it so every older build opens the store again.
 func TestAuthorityHardCodecsFeatureLifecycle(t *testing.T) {
+	df40LegacyForms(t, "the older build must refuse by this test's feature, not by a DF40 one")
 	c1 := buildBinaryAt(t, "b1d5e555c03ade67671bc16e3e89c906cf25f1af") // Z4-C1: authority and zn7, no hardcodec
 	pre := buildOldBinary(t)                                           // before authority
 	l := hardLab(t)
@@ -7184,8 +7249,11 @@ func TestAuthorityHardCodecsFeatureLifecycle(t *testing.T) {
 // (Parquet recipes with streaming-Brotli pages). A build that predates either refuses the store and names the
 // feature, nothing changes on disk, and revert -all clears the feature.
 func TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds(t *testing.T) {
-	// The feature under test must be the only one the older build lacks, so no "recgroup".
-	authLegacyLayout(t)
+	df40LegacyForms(t, "the older build must refuse by this test's feature, not by a DF40 one")
+	// The feature under test must be the only one the older build lacks: a case whose older build predates
+	// "recgroup" (B9) uses the legacy record layout fixture; one whose older build reads grouped records runs
+	// on the grouped native default.
+	readsGroups := map[string]bool{"89cf2f4aa700d6db8748e8fdde39de115e260e43": true} // DF29 close (after B9)
 	cases := []struct {
 		name, feature string
 		lab           func() *authLab
@@ -7239,6 +7307,11 @@ func TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			if readsGroups[c.prev] {
+				authGroupedLayout(t)
+			} else {
+				authLegacyLayout(t)
+			}
 			prev := buildBinaryAt(t, cmp.Or(c.prev, "d0391eb203b939ceb26fd9009d859abaaa5ae045"))
 			l := c.lab()
 			l.close()
@@ -7280,8 +7353,8 @@ func TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds(t *testing.T) {
 			}
 			peer.close()
 			l.close()
-			if f := readFeatures(t, l.dir); !slices.Contains(f, c.feature) {
-				t.Fatalf("features %v: %s missing", f, c.feature)
+			if f := readFeatures(t, l.dir); !slices.Contains(f, c.feature) || slices.Contains(f, agFeature) != agWanted {
+				t.Fatalf("features %v: %s missing, or %s not %v", f, c.feature, agFeature, agWanted)
 			}
 			digest := treeDigest(t, l.dir)
 			for _, args := range [][]string{{"stats", "-store", l.dir}, {"verify", "-store", l.dir}, {"gc", "-store", l.dir, "-apply"}} {

@@ -1,0 +1,14 @@
+## A/B ingest repeat (CPU-bound), 8 rounds
+BenchmarkDF58Ingest/loose/8MiB-repeat    A     25241694 B     24276816  B/A 0.962  B/op 175921->175937  allocs 1366->1366  n=8
+## A/A
+BenchmarkDF58Ingest/loose/8MiB-repeat    A     24480510 B     25366956  B/A 1.036  B/op 175921->175921  allocs 1366->1366  n=6
+## A/B pipelined novel 48 MiB, 6 rounds
+BenchmarkDF58Ingest/pipe/48MiB           A     78538120 B     73708337  B/A 0.939  B/op 5353123->5301113  allocs 6599->6520  n=6
+## A/B seg novel, 6 rounds
+BenchmarkDF58Ingest/seg/4KiB             A       211788 B       199790  B/A 0.943  B/op 8248->8656  allocs 43->42  n=6
+BenchmarkDF58Ingest/seg/64KiB            A       564174 B       537438  B/A 0.953  B/op 79346->84322  allocs 50->48  n=6
+BenchmarkDF58Ingest/seg/768KiB           A      2625485 B      2676790  B/A 1.020  B/op 163751->1071734  allocs 56->55  n=6
+## A/B signed PUT novel, 6 rounds
+BenchmarkDF58Put/4KiB                    A       452250 B       450358  B/A 0.996  B/op 18520->16422  allocs 109->108  n=6
+BenchmarkDF58Put/256KiB                  A      1867714 B      1818892  B/A 0.974  B/op 319111->316040  allocs 148->144  n=6
+BenchmarkDF58Put/4096KiB                 A     19216177 B     17703910  B/A 0.921  B/op 2967028->2967211  allocs 781->777  n=6

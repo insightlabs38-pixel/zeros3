@@ -1,0 +1,17 @@
+# DF121+DF122 integration qualification (host: 4 vCPU). Lanes once each on the combined tree.
+
+scripts/validate.sh fast on 651514cc (merge): FAIL 149 s
+  t1run normal (subset, non-strict): 2386 selected of 2759, 2386 fresh, 0 reused: 2093 pass, 292 skip, 1 fail; 0 unexpected skips, 1 failing; build 15.7s wall 146.6s (test wall 512s, cpu 452s = 86% of 4 jobs, idle slots 0s, peak rss 2185 MiB, scratch 461 MiB) bin=1a4d969166d6 id=f13b1939 run=20261217T013711Z-53a9da8ad53f
+    failing: TestDF64SpanDescriptor ("spans opened 1 pack files outside the cache"): the extra open is the pack
+    dictionary load in the first whole read. The repack gate used to reread every carried record, which cached
+    that dictionary process-wide; DF122's sealed carry skips the reread. Fails on DF122_READY 8c5410a8 alone,
+    passes at 4b7e0994 and DF121_READY 56d796d8. Not a DF121 interaction.
+Fix (test-only, zeros3_df64_test.go be5d0d3c): one whole read warms the dictionary before opens are counted.
+Invalidated coverage rerun with the lane's runner on be5d0d3c (strict, fresh), -run '^TestDF64':
+  normal 4 selected: 2 pass, 2 skip, 0 failing; authority 4 selected: 2 pass, 2 skip, 0 failing.
+  Also ok: gofmt, vet, toc_check (Source map 55 entries, Test map 40 entries).
+
+scripts/validate.sh authority (standard, non-race) on be5d0d3c: PASS 831 s (one attempt)
+  authority lane: t1run authority (subset, strict): 2634 selected of 2759, 2632 fresh, 2 reused: 2352 pass, 282 skip; 0 unexpected skips, 0 failing; build 0.1s wall 769.8s (test wall 6413s, cpu 2871s = 93% of 4 jobs, idle slots 0s, peak rss 2958 MiB, scratch 1230 MiB) bin=dba7c958a1d9 id=0935b266 run=20261217T014838Z-e13e15475503
+  native lane: t1run normal (subset, strict): 125 selected of 2759, 125 fresh, 0 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 60.2s (test wall 444s, cpu 218s = 91% of 4 jobs, idle slots 0s, peak rss 1595 MiB, scratch 323 MiB) bin=dba7c958a1d9 id=8ba5fddb run=20261217T020128Z-5c5dcf15cda6
+  (the 2 reused are the strict TestDF64 authority results above, same binary)

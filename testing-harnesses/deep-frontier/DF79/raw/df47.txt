@@ -1,0 +1,13 @@
+DF47 TestDF47PresetKeep and the D71-K recompression re-selection
+current tree (cb802aad4, with DF71's benefit-screened setup): 100/100 native, 20/20 ZEROS3_G1_RETIRE_ALL=1.
+D71-K reproduced deterministically (probe, not kept): 100 compact objects + one 3000-byte random object,
+  explicit repack Compress+Recompress x4 -> every pass: selected 1, written 1, deleted 0, 75708 bytes,
+  pack 5d787f8554e6 republished identical. DF47's two-phase setup without the screen: 2/200 runs leave
+  3 raw records and then rewrite one 205708-byte pack on each of 5 passes (KeepUnchanged refuses preset codecs).
+engine candidate tried and reverted: Recompress selecting only fully raw packs (rawCandidate). It stops the
+  rewrite (regression failed on the old tree, passed after) but breaks the pinned explicit semantics:
+  TestDF20RepackMinBenefit ("legacy selection rewrites the mixed pack"), TestRepack_KeepUnchangedChecksReplacement/
+  mixed-unchanged (Recompress selects the mixed pack, the proof keeps it). Not kept: explicit recompression
+  semantics preserved; the screen stays MinBenefit (opt-in), as DF20 designed.
+default path: maintainOnline x5 on the same D71-K shape plus a raw random object, both lanes: pass 0 writes 0
+  (hook lane probes 1360 B once), passes 1-4 found nothing, idle. No default-path no-progress loop.

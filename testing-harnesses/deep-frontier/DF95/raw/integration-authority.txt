@@ -1,0 +1,21 @@
+# scripts/validate.sh authority on integration tree dffa1404 (engine = e46fcf6f) (lane run once): retire-all lane 2216 pass/282 skip/1 fail, native lane 109/11/0
+FAIL    0.04s TestDF92LooseInventoryConcurrentPublish
+=== RUN   TestDF92LooseInventoryConcurrentPublish
+t1run authority (subset, strict): 2499 selected of 2619, 2499 fresh, 0 reused: 2216 pass, 282 skip, 1 fail; 0 unexpected skips, 1 failing; build 1.8s wall 1232.4s (test wall 10011s, cpu 4737s = 96% of 4 jobs, idle slots 1s, peak rss 2953 MiB, scratch 1232 MiB) bin=665d66cb810b id=346e3b73 run=20261214T102627Z-2fbdb063d855
+t1run normal (subset, strict): 120 selected of 2619, 49 fresh, 71 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 60.6s (test wall 432s, cpu 215s = 89% of 4 jobs, idle slots 0s, peak rss 1657 MiB, scratch 236 MiB) bin=665d66cb810b id=5840ff03 run=20261214T104700Z-ef250b9f7d14
+== authority: running (log /tmp/zeros3-validate/authority.log)
+== authority: FAIL rc=1 (1293s) -- last lines of /tmp/zeros3-validate/authority.log:
+t1run normal (subset, strict): 120 selected of 2619, 49 fresh, 71 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 60.6s (test wall 432s, cpu 215s = 89% of 4 jobs, idle slots 0s, peak rss 1657 MiB, scratch 236 MiB) bin=665d66cb810b id=5840ff03 run=20261214T104700Z-ef250b9f7d14
+== summary
+== FAILED stages: authority
+--- FAIL TestDF92LooseInventoryConcurrentPublish (0.0s)
+=== RUN   TestDF92LooseInventoryConcurrentPublish
+2026/12/14 10:43:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df92_test.go:378: no loose chunk reclaimed by the scheduled passes
+--- FAIL: TestDF92LooseInventoryConcurrentPublish (0.04s)
+
+
+# Isolation of the one failure, TestDF92LooseInventoryConcurrentPublish (ZEROS3_G1_RETIRE_ALL=1), integration tree (int) vs baseline 2cb714ae5 (bl):
+#  isolated -count=40: int 0/40, bl 0/40
+#  6 concurrent processes x -count=40, two rounds: int 34+49 = 83/480, bl 38+47 = 85/480
+# Pre-existing load-sensitive flake (DF94 raw/validate-fast.txt recorded the same on its baseline), not worsened; not DF95/DF96 scope; no lane rerun.

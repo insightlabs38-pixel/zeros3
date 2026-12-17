@@ -1,0 +1,17 @@
+family	cold_cpu(base/m1/cand)	life_cpu(base/m1/cand)	alloc_cold(base/m1/cand)	alloc_life2(base/m1/cand)	coldpacks_life2(base/m1/cand)	get_p50_life2(base/m1/cand)	maint_cpu(base/m1/cand)	rebalance_again(base/m1/cand)	transported(base/m1/cand)
+H46b-biome	41.94/39.93/39.52	43.41/28.41/27.11	2.611e+07/2.612e+07/2.612e+07	8.827e+06/8.909e+06/8.909e+06	1/2/2	2.723e+05/3.167e+05/3.291e+05	2.265/2.29/2.119	0.004342/0.003708/0.003745	0/0/0
+H46b-cjs	1.097/1.12/1.257	1.086/1.153/1.085	2.662e+05/2.662e+05/2.703e+05	2.54e+05/2.54e+05/2.54e+05	1/1/1	36.31/38.59/40.24	0.1049/0.1286/0.128	0.007255/0.005301/0.004941	0/0/0
+H46b-rnd	0.071/0.06009/0.0639	0.01386/0.01434/0.01467	6.337e+06/6.337e+06/6.337e+06	6.337e+06/6.337e+06/6.337e+06	1/1/1	3.816e+04/3.424e+04/2.808e+04	0.0668/0.06245/0.06273	0.004175/0.003262/0.002566	0/0/0
+H46b-roboto	0.2701/0.2686/0.2444	0.2948/0.2825/0.2774	1.892e+06/1.892e+06/1.892e+06	1.565e+06/1.565e+06/1.565e+06	1/1/1	9.853/9.488/11.03	0.115/0.113/0.116	0.01013/0.00904/0.008913	0/0/0
+synth:20000:768:4647	8.579/9.513/8.273	9.046/9.635/3.557	1.541e+07/1.54e+07/1.541e+07	1.32e+07/1.32e+07/1.323e+07	1/1/1	24.4/23.7/23.09	3.342/3.273/3.622	0.3335/0.2991/0.2648	0/0/1.6e+04
+R1 exactness	PASS	runs {'base': 15, 'm1': 15, 'cand': 15}, harness failures 0 (every GET by SHA-256, verify -deep at every stage)
+R2 deterministic cold packs (cand, every rep)	PASS	H46b-biome:cold=1 H46b-biome:life2=1 H46b-cjs:cold=1 H46b-cjs:life2=1 H46b-rnd:cold=1 H46b-rnd:life2=1 H46b-roboto:cold=1 H46b-roboto:life2=1 synth:20000:768:4647:cold=1 synth:20000:768:4647:life2=1
+R3 repeat cold maintenance CPU geomean <= 0.50, each <= 0.80	FAIL	geomean 0.626 H46b-biome=0.625 H46b-cjs=0.999 synth:20000:768:4647=0.393
+R4 bytes after repeat maintenance: each <= 1.010, aggregate <= 1.002	FAIL	aggregate 1.0037 H46b-biome=1.0093 H46b-cjs=1.0000 H46b-rnd=1.0000 H46b-roboto=1.0000 synth:20000:768:4647=1.0022
+R5 first cold placement CPU geomean <= 1.05, each <= 1.20	PASS	geomean 1.014 H46b-biome=0.942 H46b-cjs=1.146 synth:20000:768:4647=0.964
+R6 bytes after first cold: each <= 1.010, aggregate <= 1.005	FAIL	aggregate 1.0002 H46b-biome=1.0002 H46b-cjs=1.0154 H46b-rnd=1.0000 H46b-roboto=1.0000 synth:20000:768:4647=1.0000
+R7 GET p50 after repeat maintenance geomean <= 1.10	PASS	geomean 1.009
+R8 cold packs after repeat maintenance <= base + 2	PASS	H46b-biome=2/1 H46b-cjs=1/1 H46b-rnd=1/1 H46b-roboto=1/1 synth:20000:768:4647=1/1
+R9 maintenance CPU geomean <= 1.10	PASS	geomean 1.007
+R10 unchanged rebalance CPU <= 1.25 x base + 0.05 s	PASS	H46b-biome=0.004/0.004 H46b-cjs=0.005/0.007 H46b-rnd=0.003/0.004 H46b-roboto=0.009/0.010 synth:20000:768:4647=0.265/0.333
+NOT ALL PASS

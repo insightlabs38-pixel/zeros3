@@ -1,0 +1,2 @@
+prior-failure	TestFB03_ConcurrentSinksLinearizable	pre-existing G1-hook-only flake, engine-independent: DF42 3/12, DF43 4/12 under ZEROS3_G1_RETIRE_ALL=1 (DF43/raw/flakes; DF42 ack); CAS sink and maintenance code unchanged by DF43
+prior-failure	TestFB10JournalCursorAndBenignX14	pre-existing load-sensitive test (DF37 LEDGER): hook lane under 8-way load fails 2/160 on DF42 and 2/160 on DF43, same signature, 0/12 isolated (DF43/raw/flakes); journal/checkpoint code unchanged by DF43

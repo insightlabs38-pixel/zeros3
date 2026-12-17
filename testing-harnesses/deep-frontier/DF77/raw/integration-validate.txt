@@ -1,0 +1,15 @@
+# DF77-78 integration validation (research/df77-78-integration, go1.27.0, 4 vCPU)
+merge: DF77_READY 46a680e8a + DF78_READY 7254f38f4 on df6dafb73; only the source map and rgProducerSource conflicted (regenerated); skip-policy entries for env-gated DF77/DF78 tests
+t1run normal (subset, non-strict): 2183 selected of 2505, 2183 fresh, 0 reused: 1896 pass, 287 skip; 0 unexpected skips, 0 failing; build 15.7s wall 121.9s (test wall 402s, cpu 354s = 83% of 4 jobs, i
+validate.sh fast: PASS
+affected regression (namespace/replay/LIST/history + multipart families):
+ok  	zeros3	111.127s
+t1run authority (subset, strict): 2385 selected of 2505, 2385 fresh, 0 reused: 2103 pass, 277 skip, 5 fail; 0 unexpected skips, 5 failing; build 1.8s wall 1465.6s (test wall 12265s, cpu 5611s = 96% of
+t1run normal (subset, strict): 120 selected of 2505, 49 fresh, 71 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 66.8s (test wall 482s, cpu 238s = 89% of 4 jobs, idle slots 
+FAIL    2.18s TestFB03_ConcurrentSinksLinearizable
+FAIL    5.91s TestDF78AssemblyCanonical
+FAIL    5.85s TestDF78Prefix
+FAIL    1.91s TestDF78ReopenPagedParts
+FAIL    2.85s TestDF78PrefixRaces
+fix: the four DF78 tests assert on CDC chunks of assembled objects and parts; under the retire-everything lane those chunks are retired. They now declare g1CDCSpecific(t, "layout") like the other CDC-layout tests; rerun with ZEROS3_G1_RETIRE_ALL=1 and natively: PASS
+TestFB03_ConcurrentSinksLinearizable (retire-all, 'not readable outside the retired packs', D67-Q signature): 12 reruns each, combined 2/12 fail, baseline df6dafb73 5/12 fail -> pre-existing, not worsened, not investigated (policy)

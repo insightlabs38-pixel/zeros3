@@ -1,0 +1,40 @@
+== base synth:20000:1024
+objects=20000 logical=20480000 putCPU=2.486s putWall=4.76s openCPU=20.961ms openWall=20.964ms getCPU=168ms getWall=145ms
+after-put  files=7 alloc=32612352 apparent=32583037 packs=1 segs=0 records=40000 payload=26097753 rechdr=1760000 idx=2080000 fixed=80 FORMAT.json=304/4096 journal=2644692/2654208 segments.lock=0/0 tiers=208/8192
+online-maint scan=68ms files=7 alloc=32612352 apparent=32583037 packs=1 segs=0 records=40000 payload=26097753 rechdr=1760000 idx=2080000 fixed=80 FORMAT.json=304/4096 journal=2644692/2654208 segments.lock=0/0 tiers=208/8192
+after-maint files=34 alloc=29446144 apparent=29373304 packs=27 segs=0 records=40052 payload=24002383 rechdr=640832 idx=2082704 fixed=2160 FORMAT.json=325/4096 LOCK=0/0 journal=2644692/2654208 segments.lock=0/0 tiers=208/8192
+== base /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/go
+objects=558 logical=2638469 putCPU=85ms putWall=151ms openCPU=6.24ms openWall=6.243ms getCPU=10ms getWall=8ms
+after-put  files=7 alloc=2932736 apparent=2913336 packs=0 segs=1 records=1090 payload=2775783 rechdr=47960 idx=0 fixed=16 FORMAT.json=304/4096 journal=89065/94208 segments.lock=0/0 tiers=208/8192
+online-maint scan=1ms files=7 alloc=2932736 apparent=2913336 packs=0 segs=1 records=1090 payload=2775783 rechdr=47960 idx=0 fixed=16 FORMAT.json=304/4096 journal=89065/94208 segments.lock=0/0 tiers=208/8192
+after-maint files=10 alloc=1159168 apparent=1135806 packs=3 segs=0 records=1092 payload=971712 rechdr=17472 idx=56784 fixed=240 FORMAT.json=325/4096 LOCK=0/0 journal=89065/94208 segments.lock=0/0 tiers=208/8192
+== base /usr/include
+objects=4294 logical=43116675 putCPU=763ms putWall=1.198s openCPU=6.774ms openWall=6.794ms getCPU=98ms getWall=92ms
+after-put  files=9 alloc=45584384 apparent=45562476 packs=3 segs=0 records=8623 payload=44080825 rechdr=379160 idx=448396 fixed=240 FORMAT.json=304/4096 journal=653343/659456 segments.lock=0/0 tiers=208/8192
+online-maint scan=17ms files=9 alloc=45584384 apparent=45562476 packs=3 segs=0 records=8623 payload=44080825 rechdr=379160 idx=448396 fixed=240 FORMAT.json=304/4096 journal=653343/659456 segments.lock=0/0 tiers=208/8192
+after-maint files=49 alloc=12263424 apparent=12161195 packs=42 segs=0 records=8637 payload=10916643 rechdr=138192 idx=449124 fixed=3360 FORMAT.json=325/4096 LOCK=0/0 journal=653343/659456 segments.lock=0/0 tiers=208/8192
+== base /usr/share/zoneinfo
+objects=454 logical=646395 putCPU=64ms putWall=100ms openCPU=2.412ms openWall=2.45ms getCPU=7ms getWall=4ms
+after-put  files=7 alloc=909312 apparent=882112 packs=0 segs=1 records=909 payload=773958 rechdr=39996 idx=0 fixed=16 FORMAT.json=304/4096 journal=67630/77824 segments.lock=0/0 tiers=208/8192
+online-maint scan=1ms files=7 alloc=909312 apparent=882112 packs=0 segs=1 records=909 payload=773958 rechdr=39996 idx=0 fixed=16 FORMAT.json=304/4096 journal=67630/77824 segments.lock=0/0 tiers=208/8192
+after-maint files=8 alloc=462848 apparent=440738 packs=1 segs=0 records=911 payload=310547 rechdr=14576 idx=47372 fixed=80 FORMAT.json=325/4096 LOCK=0/0 journal=67630/77824 segments.lock=0/0 tiers=208/8192
+== cand synth:20000:1024
+objects=20000 logical=20480000 putCPU=2.249s putWall=4.341s openCPU=26.049ms openWall=26.325ms getCPU=166ms getWall=131ms
+after-put  files=7 alloc=31490048 apparent=31463030 packs=1 segs=0 records=40000 payload=26097731 rechdr=640000 idx=2080000 fixed=80 FORMAT.json=319/4096 journal=2644692/2654208 segments.lock=0/0 tiers=208/8192
+online-maint scan=64ms files=7 alloc=31490048 apparent=31463030 packs=1 segs=0 records=40000 payload=26097731 rechdr=640000 idx=2080000 fixed=80 FORMAT.json=319/4096 journal=2644692/2654208 segments.lock=0/0 tiers=208/8192
+after-maint files=34 alloc=29446144 apparent=29372287 packs=27 segs=0 records=40052 payload=24001351 rechdr=640832 idx=2082704 fixed=2160 FORMAT.json=340/4096 LOCK=0/0 journal=2644692/2654208 segments.lock=0/0 tiers=208/8192
+== cand /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/go
+objects=558 logical=2638469 putCPU=74ms putWall=144ms openCPU=7.661ms openWall=6.39ms getCPU=8ms getWall=7ms
+after-put  files=7 alloc=2908160 apparent=2882819 packs=0 segs=1 records=1090 payload=2775771 rechdr=17440 idx=0 fixed=16 FORMAT.json=319/4096 journal=89065/98304 segments.lock=0/0 tiers=208/8192
+online-maint scan=2ms files=7 alloc=2908160 apparent=2882819 packs=0 segs=1 records=1090 payload=2775771 rechdr=17440 idx=0 fixed=16 FORMAT.json=319/4096 journal=89065/98304 segments.lock=0/0 tiers=208/8192
+after-maint files=10 alloc=1163264 apparent=1135012 packs=3 segs=0 records=1092 payload=970903 rechdr=17472 idx=56784 fixed=240 FORMAT.json=340/4096 LOCK=0/0 journal=89065/98304 segments.lock=0/0 tiers=208/8192
+== cand /usr/include
+objects=4294 logical=43116675 putCPU=730ms putWall=1.195s openCPU=7.427ms openWall=6.409ms getCPU=96ms getWall=89ms
+after-put  files=9 alloc=45350912 apparent=45321253 packs=3 segs=0 records=8623 payload=44080779 rechdr=137968 idx=448396 fixed=240 FORMAT.json=319/4096 journal=653343/663552 segments.lock=0/0 tiers=208/8192
+online-maint scan=13ms files=9 alloc=45350912 apparent=45321253 packs=3 segs=0 records=8623 payload=44080779 rechdr=137968 idx=448396 fixed=240 FORMAT.json=319/4096 journal=653343/663552 segments.lock=0/0 tiers=208/8192
+after-maint files=49 alloc=12259328 apparent=12169984 packs=42 segs=0 records=8635 payload=10925553 rechdr=138160 idx=449020 fixed=3360 FORMAT.json=340/4096 LOCK=0/0 journal=653343/663552 segments.lock=0/0 tiers=208/8192
+== cand /usr/share/zoneinfo
+objects=454 logical=646395 putCPU=62ms putWall=107ms openCPU=2.352ms openWall=2.384ms getCPU=5ms getWall=5ms
+after-put  files=7 alloc=884736 apparent=856662 packs=0 segs=1 records=909 payload=773945 rechdr=14544 idx=0 fixed=16 FORMAT.json=319/4096 journal=67630/77824 segments.lock=0/0 tiers=208/8192
+online-maint scan=1ms files=7 alloc=884736 apparent=856662 packs=0 segs=1 records=909 payload=773945 rechdr=14544 idx=0 fixed=16 FORMAT.json=319/4096 journal=67630/77824 segments.lock=0/0 tiers=208/8192
+after-maint files=8 alloc=466944 apparent=441879 packs=1 segs=0 records=911 payload=311673 rechdr=14576 idx=47372 fixed=80 FORMAT.json=340/4096 LOCK=0/0 journal=67630/77824 segments.lock=0/0 tiers=208/8192

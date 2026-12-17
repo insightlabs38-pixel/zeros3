@@ -1,0 +1,26 @@
+== H1: exclusive x2, online-quiet x2, runner x2, runner-off x2
+  exclusive     alloc    4.04 MB  wall    2.5 s  passes  0.0  p99   0.29 ms  stall  2481 ms  fail 912  written   1.28 MB  put   1.10 MB  objs 1.0
+  online-quiet  alloc    4.17 MB  wall    3.0 s  passes  4.0  p99   2.20 ms  stall    22 ms  fail 0  written   1.28 MB  put   1.09 MB  objs 1.0
+  runner        alloc    1.95 MB  wall   15.0 s  passes  4.0  p99   0.96 ms  stall    56 ms  fail 0  written   1.29 MB  put   1.12 MB  objs 1.0
+  runner-off    alloc    7.26 MB  wall    0.2 s  passes  1.0  p99  36.77 ms  stall    92 ms  fail 0  written   0.00 MB  put   0.00 MB  objs 0.0
+  R1 exactness   PASS  inadmissible 0, failed online 0
+  R2 storage     PASS  runner/exclusive 0.482 (<= 1.10), runner/off 0.268 (<= 0.90)
+  R3 drain       FAIL  off needs 1.0 passes: runner 15.0 <= off 0.2 + 2
+  R4 foreground  PASS  p99 0.96 vs off 36.77; stall 56 ms
+  R5 work        FAIL  written 1287151.000x, remote put 1118021.000x
+  R6 remote      PASS  bucket objects == referenced in every lane
+== H2: exclusive x2, online-quiet x2, runner x2, runner-off x2
+  exclusive     alloc    4.65 MB  wall    1.8 s  passes  0.0  p99  27.44 ms  stall  1816 ms  fail 685  written   1.88 MB  put   0.74 MB  objs 1.0
+  online-quiet  alloc    8.73 MB  wall    0.2 s  passes  1.0  p99  70.51 ms  stall    36 ms  fail 0  written   0.00 MB  put   0.00 MB  objs 0.0
+  runner        alloc    8.78 MB  wall    0.1 s  passes  1.0  p99  84.28 ms  stall    50 ms  fail 0  written   0.00 MB  put   0.00 MB  objs 0.0
+  runner-off    alloc    8.81 MB  wall    0.1 s  passes  1.0  p99   8.10 ms  stall     4 ms  fail 0  written   0.00 MB  put   0.00 MB  objs 0.0
+  R1 exactness   PASS  inadmissible 0, failed online 0
+  R2 storage     FAIL  runner/exclusive 1.888 (<= 1.10), runner/off 0.996 (<= 0.90)
+  R3 drain       PASS  off needs 1.0 passes: runner 0.1 <= off 0.1 + 2
+  R4 foreground  FAIL  p99 84.28 vs off 8.10; stall 50 ms
+  R5 work        PASS  written 0.000x, remote put 0.000x
+  R6 remote      PASS  bucket objects == referenced in every lane
+NOT ALL PASS
+holdout binary: zeros3.go sha256 prefix / test binary prefix:
+11b3c2031b33d09c
+a3eae26a370b742e

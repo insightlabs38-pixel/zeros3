@@ -1,0 +1,17 @@
+family	n	seed	epoch	kind	class	changed	cpu_ms	wall_ms	alloc_mib	heap_mib	scan_ms	chunks_deleted	manifests_deleted	packs_retired	packs_written	bytes_reclaimed	live_chunks	graph
+tiny	30000	4993	0	scheduled	first	0	323.4	222.5	87.2	59.8	117	0	0	0	0	0	30000	rebuild:_no_graph
+tiny	30000	4993	1	scheduled	low	300	61.5	52.5	14.5	44.0	26	0	0	0	0	0	30030	delta
+tiny	30000	4993	2	scheduled	low	0	35.5	13.7	13.5	39.1	13	0	0	0	0	0	30030	delta
+tiny	30000	4993	3	scheduled	low	300	45.0	22.2	16.3	45.3	15	0	0	0	0	0	30060	delta
+tiny	30000	4993	4	explicit	explicit	300	182.1	94.0	69.9	63.2	91	0	0	0	0	0	30090	audit
+tiny	30000	4993	5	scheduled	low	300	44.3	21.1	15.2	66.9	17	0	0	0	0	0	30203	delta
+tiny	30000	4993	6	scheduled	low	0	31.3	12.1	13.5	39.7	11	0	0	0	0	0	30203	delta
+tiny	30000	4993	7	scheduled	low	300	36.7	16.4	15.4	45.0	13	0	0	0	0	0	30233	delta
+tiny	30000	4993	8	scheduled	heavy	300	243.3	134.4	90.6	72.7	114	0	0	0	0	0	30263	rebuild:_no_graph
+tiny	30000	4993	9	scheduled	heavy	300	239.3	122.9	96.9	69.9	113	0	0	0	0	0	30293	rebuild:_snapshot_dropped
+tiny	30000	4993	10	scheduled	low	0	39.3	21.1	13.3	45.4	11	0	0	0	0	0	30293	delta
+tiny	30000	4993	11	explicit	explicit	300	206.4	109.2	71.8	73.0	105	0	0	0	0	0	30323	audit
+tiny	30000	4993	12	scheduled	heavy	10500	481.5	316.9	104.7	36.2	147	0	0	0	0	0	30323	delta
+tiny	30000	4993	13	scheduled	low	300	77.7	35.1	22.8	83.7	30	0	0	0	0	0	30353	delta
+tiny	30000	4993	14	scheduled	low	299	75.7	33.5	23.0	59.2	28	0	0	0	0	0	30384	delta
+PASS

@@ -1,0 +1,8 @@
+Frozen rule (FROZEN.md) applied to raw/holdout.jsonl, medians of 2 alternating reps per lane:
+R1 exactness: 28/28 lanes verify -deep ok; every current and retained version read back by SHA-256 locally
+   and after offload (harness fails otherwise) -> PASS
+R2 cold bytes: aggregate 0.808x (27,315,982 -> 22,078,463); no family grows (h-rnd equal) -> PASS
+R3 allocation: aggregate 0.860x (37,449,728 -> 32,215,040); no family grows -> PASS
+R4 remote: local+remote 0.879x; sparse 4 KiB GET bytes 0.874x, GETs 0.897x -> PASS
+R5 maintenance: rebalance CPU 1.103x, wall 1.044x -> PASS
+R6 reads: whole-read CPU 0.769x; 4 KiB range latency 0.899x; max peak RSS 172.7 MiB -> PASS

@@ -1,0 +1,78 @@
+t1run: 41 of 43 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-race.json (refresh: -update-costs on a full run)
+FAIL   46.59s TestP3_RepackCrashPointsWithPipelinedStaging
+--- FAIL TestP3_RepackCrashPointsWithPipelinedStaging (46.6s)
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_record_appended
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/inside_the_second_window
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/validated
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/after_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_replacement_published
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/second_replacement_mid-write
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_obsolete_removal
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/between_removals
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/removed,_before_dir_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/completed
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_record_appended
+==================
+WARNING: DATA RACE
+Read at 0x00c000408f40 by goroutine 230:
+  zeros3.(*Store).stageRecordsParallel.func2.1()
+      /home/user/zeros3/zeros3.go:36125 +0xbb
+  zeros3.parallelForState[go.shape.*uint8].func1()
+      /home/user/zeros3/zeros3.go:33955 +0xda
+
+Previous write at 0x00c000408f40 by goroutine 211:
+  zeros3.(*Store).stagePackWithin.func2()
+      /home/user/zeros3/zeros3.go:35754 +0x44
+  runtime.gopanic()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/panic.go:859 +0x124
+  zeros3.fireTestHook()
+      /home/user/zeros3/zeros3.go:500 +0x4e1
+  zeros3.(*packBuilder).addEncoded()
+      /home/user/zeros3/zeros3.go:35635 +0x4a5
+  zeros3.(*Store).stageRecordsParallel()
+      /home/user/zeros3/zeros3.go:36192 +0x625
+  zeros3.(*Store).stagePackWithin()
+      /home/user/zeros3/zeros3.go:3
+...[output truncated]...
+rc/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+
+Goroutine 383 (running) created at:
+  zeros3.parallelForState[go.shape.*uint8]()
+      /home/user/zeros3/zeros3.go:33953 +0x125
+  zeros3.(*Store).stageRecordsParallel.func2()
+      /home/user/zeros3/zeros3.go:36117 +0x232
+  zeros3.(*Store).stageRecordsParallel.func3.1()
+      /home/user/zeros3/zeros3.go:36159 +0x4f
+
+Goroutine 358 (running) created at:
+  testing.(*T).Run()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0xb12
+  zeros3.TestP3_RepackCrashPointsWithPipelinedStaging()
+      /home/user/zeros3/zeros3_p3_test.go:994 +0x2b7
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+==================
+    testing.go:1865: race detected during execution of test
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/validated
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/after_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_replacement_published
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/second_replacement_mid-write
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_obsolete_removal
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/between_removals
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/removed,_before_dir_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/completed
+--- FAIL: TestP3_RepackCrashPointsWithPipelinedStaging (46.59s)
+
+t1run race (subset, non-strict): 43 selected of 2343, 43 fresh, 0 reused: 42 pass, 1 fail; 0 unexpected skips, 1 failing; build 71.9s wall 174.7s (test wall 290s, cpu 238s = 58% of 4 jobs, idle slots 0s, peak rss 2069 MiB, scratch 54 MiB) bin=56e6b4d2ea41 id=32f929b6 run=20261208T105822Z-ef53ba0da9b8
+note: ambient credentials withheld from the tests: AWS_SECRET_ACCESS_KEY,AWS_ACCESS_KEY_ID,AWS_CA_BUNDLE
+exit status 1
+exit 1

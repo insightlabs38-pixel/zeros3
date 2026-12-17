@@ -598,7 +598,6 @@ func df12Native(t *testing.T, family string, objects []df0Object, lanes []string
 				}
 			default:
 				mode = "custom-detached"
-				t.Setenv("ZEROS3_CONCAT_TREE_RANGES", "1")
 				install = func(ctx context.Context, l *authLab) { df12Install(t, ctx, l, family, lane, objects) }
 			}
 			t.Setenv("ZEROS3_DF8_HEAP", "1")
@@ -954,7 +953,7 @@ func TestDF12TreeRangeDisjointDamage(t *testing.T) {
 }
 
 func TestDF12NativeTreeClosure(t *testing.T) {
-	t.Setenv("ZEROS3_CONCAT_TREE_RANGES", "1")
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	objects := df12Generated()["synthetic-edit-move"]
 	l := df12SignedIngress(t, "qualification", objects)
 	last := objects[len(objects)-1]
@@ -1020,13 +1019,12 @@ func TestDF12RangePathCost(t *testing.T) {
 	_, err := l.s.finishAuthorityArchivePlacement(t.Context(), 0, true, 0)
 	mustOK(t, err)
 	for _, kind := range []string{"range4", "range64"} {
-		for round, enable := range []string{"0", "1", "1", "0"} {
-			t.Setenv("ZEROS3_CONCAT_TREE_RANGES", enable)
+		for round := range 4 { // DF114: the tree descent is always on (the toggle and the A/B it served are gone)
 			l.offline(func() {})
 			df10WarmFiles(t, l.dir)
 			runtime.GC()
 			row := df10Signed(t, l, objects, df10ClassTrace(objects, kind, 32, false), 1, true)
-			row["family"], row["class"], row["subtree_descent"], row["round"] = "lua-tar", kind, enable, round
+			row["family"], row["class"], row["subtree_descent"], row["round"] = "lua-tar", kind, "1", round
 			df0Log(t, "DF12_RANGE_PATH", row)
 		}
 	}

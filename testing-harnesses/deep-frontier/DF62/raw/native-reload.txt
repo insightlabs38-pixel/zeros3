@@ -1,0 +1,25 @@
+# TestDF62Native reload mode: 200k x 512 B objects (400k records, 5 packs), 10 reloadPacks per process, 6 alternating rounds
+inc DF62NATIVE mode=reload records=400000 cpu_us=145399 wall_us=103675 alloc_B=25326432 mallocs=182 heap_after_gc_B=72852224 vmhwm=247240kB
+c1 DF62NATIVE mode=reload records=400000 cpu_us=153392 wall_us=109999 alloc_B=24275489 mallocs=175 heap_after_gc_B=72847448 vmhwm=230144kB
+c2 DF62NATIVE mode=reload records=400000 cpu_us=131325 wall_us=85303 alloc_B=22867205 mallocs=185 heap_after_gc_B=72857784 vmhwm=211252kB
+inc2 DF62NATIVE mode=reload records=400000 cpu_us=163325 wall_us=113948 alloc_B=25324909 mallocs=181 heap_after_gc_B=72832840 vmhwm=219980kB
+inc DF62NATIVE mode=reload records=400000 cpu_us=158346 wall_us=115377 alloc_B=25327100 mallocs=182 heap_after_gc_B=72834504 vmhwm=220848kB
+c1 DF62NATIVE mode=reload records=400000 cpu_us=143437 wall_us=101450 alloc_B=24279044 mallocs=176 heap_after_gc_B=72859144 vmhwm=246996kB
+c2 DF62NATIVE mode=reload records=400000 cpu_us=121640 wall_us=81863 alloc_B=22868008 mallocs=187 heap_after_gc_B=72853200 vmhwm=211508kB
+inc2 DF62NATIVE mode=reload records=400000 cpu_us=157825 wall_us=114511 alloc_B=25328152 mallocs=182 heap_after_gc_B=72861112 vmhwm=231836kB
+inc DF62NATIVE mode=reload records=400000 cpu_us=168278 wall_us=123681 alloc_B=25325675 mallocs=182 heap_after_gc_B=72852784 vmhwm=231876kB
+c1 DF62NATIVE mode=reload records=400000 cpu_us=138955 wall_us=100166 alloc_B=24277759 mallocs=175 heap_after_gc_B=72854336 vmhwm=216872kB
+c2 DF62NATIVE mode=reload records=400000 cpu_us=126168 wall_us=82849 alloc_B=22868754 mallocs=186 heap_after_gc_B=72851888 vmhwm=225984kB
+inc2 DF62NATIVE mode=reload records=400000 cpu_us=161088 wall_us=116178 alloc_B=25324828 mallocs=180 heap_after_gc_B=72828000 vmhwm=220068kB
+inc DF62NATIVE mode=reload records=400000 cpu_us=147704 wall_us=109024 alloc_B=25324853 mallocs=181 heap_after_gc_B=72858072 vmhwm=232100kB
+c1 DF62NATIVE mode=reload records=400000 cpu_us=145002 wall_us=100909 alloc_B=24279087 mallocs=176 heap_after_gc_B=72859800 vmhwm=232688kB
+c2 DF62NATIVE mode=reload records=400000 cpu_us=123438 wall_us=78414 alloc_B=22867301 mallocs=186 heap_after_gc_B=72845432 vmhwm=225448kB
+inc2 DF62NATIVE mode=reload records=400000 cpu_us=151761 wall_us=110376 alloc_B=25325707 mallocs=181 heap_after_gc_B=72849904 vmhwm=231428kB
+inc DF62NATIVE mode=reload records=400000 cpu_us=144242 wall_us=102953 alloc_B=25325939 mallocs=181 heap_after_gc_B=72847864 vmhwm=220368kB
+c1 DF62NATIVE mode=reload records=400000 cpu_us=134019 wall_us=91214 alloc_B=24277498 mallocs=176 heap_after_gc_B=72856648 vmhwm=232176kB
+c2 DF62NATIVE mode=reload records=400000 cpu_us=123637 wall_us=80287 alloc_B=22868064 mallocs=186 heap_after_gc_B=72854224 vmhwm=211700kB
+inc2 DF62NATIVE mode=reload records=400000 cpu_us=150008 wall_us=116220 alloc_B=25326602 mallocs=181 heap_after_gc_B=72851728 vmhwm=231816kB
+inc DF62NATIVE mode=reload records=400000 cpu_us=158946 wall_us=115006 alloc_B=25326372 mallocs=182 heap_after_gc_B=72852064 vmhwm=232164kB
+c1 DF62NATIVE mode=reload records=400000 cpu_us=153223 wall_us=107852 alloc_B=24277036 mallocs=175 heap_after_gc_B=72848408 vmhwm=216548kB
+c2 DF62NATIVE mode=reload records=400000 cpu_us=121249 wall_us=80019 alloc_B=22867252 mallocs=185 heap_after_gc_B=72858584 vmhwm=211344kB
+inc2 DF62NATIVE mode=reload records=400000 cpu_us=145425 wall_us=104956 alloc_B=25326256 mallocs=181 heap_after_gc_B=72849632 vmhwm=246220kB

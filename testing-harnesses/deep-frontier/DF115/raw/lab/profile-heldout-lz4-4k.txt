@@ -1,0 +1,33 @@
+Time: 2026-12-16 11:41:08 UTC
+Duration: 2.07s, Total samples = 2.89s (139.32%)
+Showing nodes accounting for 1.34s, 46.37% of 2.89s total
+Dropped 97 nodes (cum <= 0.01s)
+Showing top 30 nodes out of 139
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      1.06s 36.68%  zeros3.repPQdecodeRangeMemo.func3
+     0.02s  0.69%  0.69%      1.05s 36.33%  zeros3.repPQpageFinish
+         0     0%  0.69%      1.03s 35.64%  zeros3.(*repPQCompressor).Replay
+         0     0%  0.69%      1.03s 35.64%  zeros3.(*repPQCompressor).replayLZ4
+         0     0%  0.69%      1.03s 35.64%  zeros3.hcLz4z3Recipe.Replay
+         0     0%  0.69%      1.01s 34.95%  testing.tRunner
+         0     0%  0.69%      1.01s 34.95%  zeros3.TestDF115PQ
+         0     0%  0.69%         1s 34.60%  zeros3.TestDF115PQ.func3 (inline)
+         0     0%  0.69%         1s 34.60%  zeros3.repPQdecodeRangeMemo
+         0     0%  0.69%      0.97s 33.56%  zeros3.(*repPQdecoder).pagePrep
+         0     0%  0.69%      0.81s 28.03%  runtime.systemstack
+         0     0%  0.69%      0.79s 27.34%  zeros3.(*repPQdecoder).dictOf
+     0.01s  0.35%  1.04%      0.79s 27.34%  zeros3.(*repPQdictBuild).grow
+         0     0%  1.04%      0.77s 26.64%  zeros3.hcLz4z3Predict
+     0.17s  5.88%  6.92%      0.77s 26.64%  zeros3.hcLz4z3_fastSeqs
+         0     0%  6.92%      0.53s 18.34%  runtime.gcBgMarkWorker
+         0     0%  6.92%      0.52s 17.99%  runtime.gcBgMarkWorker.func2
+         0     0%  6.92%      0.52s 17.99%  runtime.gcDrain
+         0     0%  6.92%      0.51s 17.65%  runtime.growslice
+     0.46s 15.92% 22.84%      0.46s 15.92%  runtime.memmove
+     0.05s  1.73% 24.57%      0.32s 11.07%  runtime.mapassign_faststr
+         0     0% 24.57%      0.30s 10.38%  runtime.gcDrainMarkWorkerIdle (inline)
+     0.04s  1.38% 25.95%      0.30s 10.38%  runtime.scanObject
+     0.27s  9.34% 35.29%      0.27s  9.34%  internal/runtime/maps.memHashAES
+     0.03s  1.04% 36.33%      0.27s  9.34%  runtime.mapaccess2_faststr
+     0.13s  4.50% 40.83%      0.26s  9.00%  runtime.tryDeferToSpanScan
+     0.16s  5.54% 46.37%      0.26s  9.00%  zeros3.hcLz4z3BuildH

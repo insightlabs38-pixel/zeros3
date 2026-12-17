@@ -1,0 +1,13 @@
+PASS put tricky keys
+PASS list v2 paged, LastModified on every row
+PASS list v2 url encoding with delimiter
+PASS presigned GET of every key
+PASS presigned GET refuses a tampered or repeated signature
+PASS presigned PUT
+PASS conditional HEAD/GET/PUT
+PASS CopyObject special keys and copy-source-if-match
+PASS multipart create/upload/list/abort/complete
+PASS DeleteObjects tricky keys, missing key, versions
+PASS DeleteObjects quiet, 300 keys
+PASS DeleteObjects over 1000 keys refused
+boto3 1.45.2 botocore 1.45.2 passed=12 failed=0

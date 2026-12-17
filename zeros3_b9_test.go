@@ -26,9 +26,9 @@ import (
 
 // b9Grouped turns grouped publication on with small groups (several seals per test) for one test.
 func b9Grouped(t testing.TB, target int64) {
-	old, oldT := agWanted, agTargetBytes
-	agWanted, agTargetBytes = true, target
-	t.Cleanup(func() { agWanted, agTargetBytes = old, oldT })
+	old, oldE, oldT := agWanted, agExplicit, agTargetBytes
+	agWanted, agExplicit, agTargetBytes = true, true, target // as ZEROS3_RECORD_GROUPS=1
+	t.Cleanup(func() { agWanted, agExplicit, agTargetBytes = old, oldE, oldT })
 }
 
 // b9SmallHistory puts versions of many small text files (4-40 KB, small edits per version) under one
@@ -162,6 +162,7 @@ func TestB9FrameScan(t *testing.T) {
 // reads exactly through reopen, gc and compaction; deleted contents are retired by tombs and their
 // groups reclaimed; a retired identity is published again; revert, ungroup and regroup keep it exact.
 func TestB9GroupedLifecycle(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	b9Grouped(t, 8<<10)
 	l := newAuthLab(t)
 	b9SmallHistory(l, 3, 24, 3)
@@ -249,7 +250,8 @@ func TestB9GroupedLifecycle(t *testing.T) {
 // TestB9MixedLegacyAndGrouped: records published as files before grouping keep reading beside grouped
 // ones; a grouped generation supersedes its file; repack regroups the rest.
 func TestB9MixedLegacyAndGrouped(t *testing.T) {
-	authLegacyLayout(t) // the first phase must write record files whatever ZEROS3_RECORD_GROUPS says
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
+	authLegacyLayout(t)             // legacy compatibility fixture: the first phase writes record files (a store from before grouping)
 	l := newAuthLab(t)
 	b9SmallHistory(l, 5, 12, 2)
 	l.reclaim()
@@ -301,6 +303,7 @@ func TestB9MixedLegacyAndGrouped(t *testing.T) {
 // cuts the torn tail; a damaged frame fails its own content closed (never another record's bytes) and
 // verify reports it; damaged seals fall back to the scan; a foreign group header refuses the open.
 func TestB9GroupFaults(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	b9Grouped(t, 1<<20)
 	l := newAuthLab(t)
 	b9SmallHistory(l, 7, 10, 2)
@@ -550,6 +553,7 @@ func TestB9ConcurrentGrouped(t *testing.T) {
 // TestB9CrossProcess: records another process publishes into groups are seen by an open store (the
 // tail refresh), and its compaction (another process unlinking groups) is followed by a reload.
 func TestB9CrossProcess(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	b9Grouped(t, 4<<10)
 	l := newAuthLab(t)
 	b9SmallHistory(l, 13, 10, 2)
@@ -582,6 +586,7 @@ func TestB9CrossProcess(t *testing.T) {
 // of gc/repack compaction (frames copied, groups unlinked, legacy files unlinked by regroup) and of
 // ungrouping. After each: every acknowledged object is exact, reclamation converges, deep verify passes.
 func TestB9CrashMatrix(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	if testing.Short() {
 		t.Skip("process-kill matrix")
 	}
@@ -659,6 +664,10 @@ func TestB9OldBinaryRefuses(t *testing.T) {
 		t.Skip("builds the B8 binary")
 	}
 	old := buildBinaryAt(t, "1e261c299e52478f736ba88b803c53eed8298489")
+	t.Setenv("ZEROS3_JOURNAL_COMPACT", "off") // DF40: keep this test's fence (ag) the first unknown feature
+	t.Setenv("ZEROS3_MANIFEST_BINARY", "off")
+	t.Setenv("ZEROS3_PACK_FORMAT", "1")     // DF52: likewise keep pack format 1 (packhdr2 would be the first unknown feature)
+	t.Setenv("ZEROS3_PUBLICATION", "split") // DF75: likewise no publication units (txnpub)
 	b9Grouped(t, 4<<10)
 	l := newAuthLab(t)
 	b9SmallHistory(l, 17, 8, 2)
@@ -851,7 +860,9 @@ func TestB9ExeMalformed(t *testing.T) {
 			mustOK(t, err)
 			tb.units = m
 			for ri, r := range tb.regions {
-				if r.code {
+				if r.columns() {
+					mustOK(t, tb.restorePcln(ri, canon[r.off:r.off+r.size], exePclnState{}, r.size))
+				} else if r.code {
 					mustOK(t, tb.exeRestore(ri, canon[r.off:r.off+r.size], 0, 0, r.size))
 				} else {
 					tb.restorePtrs(ri, canon[r.off:r.off+r.size], 0, 0, r.size)
@@ -1054,6 +1065,7 @@ func TestB9WindowCache(t *testing.T) {
 // TestB9ActiveGroupReclaimed: records retired while their group is still the active (unsealed) one are
 // reclaimed too: compaction seals a mostly dead active group above 64 KiB and rewrites it.
 func TestB9ActiveGroupReclaimed(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	b9Grouped(t, 1<<20)
 	l := newAuthLab(t)
 	l.put("x", genRandomBytes(7, 200_000))
@@ -1089,7 +1101,7 @@ func TestB9ActiveGroupReclaimed(t *testing.T) {
 // TestB9ExeRestoreEdges: a decode window that ends inside an opcode (0F, E8, a ModRM byte) never reads
 // past its buffer, and restores nothing it cannot see whole.
 func TestB9ExeRestoreEdges(t *testing.T) {
-	tb := &exeTables{regions: []exeRegion{{0, 64, 0x1000, true}}, units: map[uint32]uint64{0x11223344: 0x1000}, except: map[int64]bool{}}
+	tb := &exeTables{regions: []exeRegion{{off: 0, size: 64, va: 0x1000, code: true}}, units: map[uint32]uint64{0x11223344: 0x1000}, except: map[int64]bool{}}
 	for _, tail := range [][]byte{{0x0F}, {0x0F, 0x85}, {0xE8, 0x44, 0x33}, {0x8B, 0x05}, {0x48, 0x8D, 0x05, 0x44}} {
 		buf := append(make([]byte, 20), tail...)
 		want := slices.Clone(buf)

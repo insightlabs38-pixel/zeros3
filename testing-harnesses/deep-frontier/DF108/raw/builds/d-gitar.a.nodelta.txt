@@ -1,0 +1,17 @@
+DF108BUILD fam=d-gitar pol=nodelta stages=ogk arm=a.nodelta bin=1b9ced85aad2 start=2026-12-15T15:17:04Z
+DF108STAGE	put	cpu=0.092	wall=0.043	rchar=14040446	wchar=14054424	write_bytes=14159872	keys=1	versions=4	logical=19517440
+DF108BYTES	put	allocated=14147584	apparent=14056071
+DF108STAGE	optimize	cpu=0.593	wall=0.560	rchar=103691902	wchar=335806	write_bytes=352256	applied=0	failed=0	written=0	policy=nodelta	heap_mib=42
+DF108OPT	{"Canon":null,"Planned":{"name":"global","read_weight":20,"bytes":3988393,"component_bytes":3988393,"meta_bytes":0,"logical_component_bytes":14029129,"components":155,"cold_4k_us":1064.1239375000002,"cold_64k_us":1601.876,"sparse_us":1332.99996875,"whole_us":28024.534200000002,"records_4k":1.09375,"decoded_4k":118993.625,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas":0,"reps":0,"pins":0,"cdc":4,"required_nodes":4,"write_bytes":0,"objective":4207131.1343,"survivor_bytes":1477352,"survivors":1,"survivor_pinned":0}}
+DF108STATE	cdc=3988393/3988393	planned=3988393/3988393	reps=0	deltas=0	components=155	meta=0	options=8
+DF108FORMS	map[]
+DF108BYTES	o	allocated=14499840	apparent=14391877
+DF108STAGE	maint	cpu=0.254	wall=0.115	rchar=23140617	wchar=3984157	write_bytes=3985408
+DF108BYTES	g	allocated=4440064	apparent=4336021
+DF108STAGE	compact	cpu=0.002	wall=0.003	rchar=53558	wchar=480	write_bytes=4096
+DF108BYTES	k	allocated=4440064	apparent=4336501
+DF108STAGE	verify	cpu=0.095	wall=0.026	rchar=11747906	wchar=0	write_bytes=0
+DF108CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=142256
+--- PASS: TestDF108Lab (0.82s)
+PASS
+DF108END 2026-12-15T15:17:05Z

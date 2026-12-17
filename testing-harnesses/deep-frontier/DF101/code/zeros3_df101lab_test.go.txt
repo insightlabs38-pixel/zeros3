@@ -1,0 +1,511 @@
+//go:build df101lab
+
+package main
+
+// DF101 lab (build tag df101lab; copy to the repository root as zeros3_df101lab_test.go).
+// Physical census by st_blocks and lifecycle traces for authority pieces, transaction units and placement.
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"math/rand"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type df101Class struct {
+	Dirs, Files     int
+	Apparent, Alloc int64
+}
+
+type df101Census struct {
+	Total df101Class
+	By    map[string]*df101Class
+}
+
+// df101Classify names the physical class of a store path (relative).
+func df101Classify(rel string, dir bool) string {
+	parts := strings.Split(rel, string(filepath.Separator))
+	top := parts[0]
+	switch top {
+	case "chunks", "manifests", "packs", "segments", "journal", "tiers", "tmp":
+		return top
+	}
+	if strings.HasPrefix(top, "auth") || strings.Contains(top, "record") {
+		return "authority:" + top
+	}
+	return "other:" + top
+}
+
+func df101Count(root string) df101Census {
+	c := df101Census{By: map[string]*df101Class{}}
+	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || p == root {
+			return nil
+		}
+		rel, _ := filepath.Rel(root, p)
+		k := df101Classify(rel, d.IsDir())
+		v := c.By[k]
+		if v == nil {
+			v = &df101Class{}
+			c.By[k] = v
+		}
+		var st syscall.Stat_t
+		if syscall.Lstat(p, &st) != nil {
+			return nil
+		}
+		for _, x := range []*df101Class{v, &c.Total} {
+			if d.IsDir() {
+				x.Dirs++
+			} else {
+				x.Files++
+				x.Apparent += st.Size
+			}
+			x.Alloc += st.Blocks * 512
+		}
+		return nil
+	})
+	return c
+}
+
+func df101Env(k string, d int) int {
+	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return v
+	}
+	return d
+}
+
+func df101CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+// df101IO is /proc/self/io write_bytes and syscw.
+func df101IO() (wb, syscw int64) {
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		if v, ok := strings.CutPrefix(l, "write_bytes: "); ok {
+			wb, _ = strconv.ParseInt(v, 10, 64)
+		}
+		if v, ok := strings.CutPrefix(l, "syscw: "); ok {
+			syscw, _ = strconv.ParseInt(v, 10, 64)
+		}
+	}
+	return
+}
+
+func df101Print(tag string, v any) {
+	b, _ := json.Marshal(v)
+	fmt.Println(tag, string(b))
+}
+
+type df101Obj struct {
+	g int
+	b []byte
+}
+
+// df101BodiesSeed gives each object a delta record against one of a few shared base pins (DF82/DF92 lab).
+func df101BodiesSeed(t *testing.T, s *Store, bodies []df101Obj, groups, seed int) {
+	bases := make([][]byte, groups)
+	bshas := make([][32]byte, groups)
+	for g := range groups {
+		bases[g] = b4Body(seed+g, 6000)
+		sha, err := g1Pin(s, bases[g])
+		mustOK(t, err)
+		bshas[g] = sha
+	}
+	for _, o := range bodies {
+		g, target := o.g, o.b
+		if cur, err := s.authLoad(sha256Sum(target)); err != nil || cur != nil {
+			continue
+		}
+		blob, refs, err := xdEncode([]xdSrc{{bshas[g], bases[g]}}, target, 0)
+		if err != nil || len(refs) == 0 {
+			t.Fatalf("encode: %v", err)
+		}
+		rec := &authRecord{SHA: sha256Sum(target), Size: int64(len(target)), Gen: 1, Form: authFormDelta, Depth: 1, Bases: refs}
+		if rec.Pieces, err = s.authWritePieces(context.Background(), blob); err != nil {
+			t.Fatal(err)
+		}
+		mustOK(t, s.authPublish(rec))
+	}
+}
+
+// TestDF101LabAuth: the DF82/DF92 authority trace (N objects, each a delta record against one of 64 shared base
+// pins) with a census by st_blocks and per-pass cost rows. DF101_FIXTURE=dir is built once and copied per run.
+func TestDF101LabAuth(t *testing.T) {
+	fix := os.Getenv("DF101_FIXTURE")
+	if fix == "" {
+		t.Skip("lab: set DF101_FIXTURE=dir")
+	}
+	n := df101Env("DF101_N", 20000)
+	seed := 900000
+	if _, err := os.Stat(fix); os.IsNotExist(err) {
+		s, err := openStoreWith(fix, true, true, true)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		var bodies []df101Obj
+		for i := range n {
+			g := i % 64
+			b := append([]byte(nil), b4Body(seed+g, 6000)...)
+			b[i%5000] ^= byte(i)
+			b[(i*7)%5900+50] ^= byte(i>>8) | 1
+			_, err := s.PutObject("b", fmt.Sprintf("k%07d", i), b, "application/octet-stream", nil)
+			mustOK(t, err)
+			bodies = append(bodies, df101Obj{g, b})
+		}
+		df101BodiesSeed(t, s, bodies, 64, seed)
+		_, err = s.maintainOnline(t.Context(), defaultMaintOptions())
+		mustOK(t, err)
+		mustOK(t, s.Close())
+	}
+	dir := t.TempDir()
+	if k := os.Getenv("DF101_KEEP"); k != "" { // keep the maintained store (old-binary compatibility checks)
+		os.RemoveAll(k)
+		mustOK(t, os.MkdirAll(k, 0o755))
+		dir = k
+	}
+	mustOK(t, exec.Command("cp", "-a", fix+"/.", dir).Run())
+	df101Print("DF101CENSUS", df101Count(dir))
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer func() { s.Close() }()
+	seq := 0
+	change := func(k int) {
+		for j := range k {
+			seq++
+			i := (seq * 7919) % n
+			g := i % 64
+			b := append([]byte(nil), b4Body(seed+g, 6000)...)
+			b[(i+seq)%5000] ^= byte(seq) | 1
+			b[100] = byte(seq >> 8)
+			_, err := s.PutObject("b", fmt.Sprintf("k%07d", i), b, "application/octet-stream", nil)
+			mustOK(t, err)
+			if j%2 == 0 {
+				df101BodiesSeed(t, s, []df101Obj{{g, b}}, 64, seed)
+			}
+		}
+	}
+	type row struct {
+		Epoch               string
+		CPU, Wall, AllocMiB float64
+		HeapMiB             uint64
+		Graph               string
+		Reclaimed, Written  int64
+		PacksWritten        int
+		WriteB, SysCW       int64
+		Inv                 string
+	}
+	pass := func(epoch string) {
+		opt := defaultMaintOptions()
+		opt.reuse = true
+		runtime.GC()
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		if pp := os.Getenv("DF101_PROF"); pp != "" && strings.HasPrefix(epoch, os.Getenv("DF101_PROF_EPOCH")) {
+			f, _ := os.Create(pp + "." + epoch)
+			pprof.StartCPUProfile(f)
+			defer func() { pprof.StopCPUProfile(); f.Close() }()
+		}
+		fg := df101Foreground(t, s, n, epoch)
+		wb0, sc0 := df101IO()
+		c0, w0 := df101CPU(), time.Now()
+		rep, err := s.maintainOnline(t.Context(), opt)
+		mustOK(t, err)
+		fg()
+		cpu, w := df101CPU()-c0, time.Since(w0)
+		wb1, sc1 := df101IO()
+		runtime.ReadMemStats(&m1)
+		df101Print("DF101ROW", row{epoch, cpu.Seconds() * 1000, w.Seconds() * 1000, float64(m1.TotalAlloc-m0.TotalAlloc) / (1 << 20),
+			m1.HeapAlloc >> 20, rep.GraphMark, rep.BytesReclaimed, rep.BytesWritten, rep.PacksWritten, wb1 - wb0, sc1 - sc0, rep.InventoryMode})
+	}
+	pass("warm")
+	for e := range df101Env("DF101_QUIET", 4) {
+		pass(fmt.Sprintf("quiet%d", e))
+	}
+	for e := range 4 {
+		change(n / 200)
+		pass(fmt.Sprintf("low%d", e))
+	}
+	prune := func() {
+		one := 1
+		res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &one})
+		mustOK(t, err)
+		mustOK(t, s.ApplyHistoryPrune(&res))
+	}
+	for e := range 3 {
+		change(n / 200)
+		prune()
+		pass(fmt.Sprintf("reclaim%d", e))
+	}
+	pass("after-reclaim")
+	mustOK(t, s.Close())
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	pass("restart")
+	pass("after-restart")
+	change(n / 5)
+	pass("churn20")
+	pass("after-churn")
+	t0 := time.Now()
+	vr, err := s.Verify(true)
+	df101Print("DF101VERIFY", map[string]any{"ms": time.Since(t0).Milliseconds(), "ok": err == nil && vr.OK(), "err": fmt.Sprint(err)})
+	mustOK(t, s.Close())
+	df101Print("DF101CENSUS-END", df101Count(dir))
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+}
+
+// df101Foreground (DF101_FG=1) runs one GET loop over random keys while a pass runs and prints DF101FG with the
+// latency quantiles when the returned stop is called; "idle" rows (no pass) are the reference. Pass CPU rows then
+// include the reader's CPU, so foreground runs are kept apart from the cost runs.
+func df101Foreground(t *testing.T, s *Store, n int, epoch string) func() {
+	if os.Getenv("DF101_FG") == "" {
+		return func() {}
+	}
+	run := func(stop <-chan struct{}) []float64 {
+		r := rand.New(rand.NewSource(101))
+		var lat []float64
+		for {
+			select {
+			case <-stop:
+				return lat
+			default:
+			}
+			t0 := time.Now()
+			if _, _, err := s.GetObject("b", fmt.Sprintf("k%07d", r.Intn(n))); err != nil {
+				t.Error(err)
+				return lat
+			}
+			lat = append(lat, float64(time.Since(t0).Microseconds()))
+		}
+	}
+	report := func(tag string, lat []float64) {
+		slices.Sort(lat)
+		q := func(p float64) float64 { return lat[min(len(lat)-1, int(p*float64(len(lat))))] }
+		if len(lat) > 0 {
+			df101Print("DF101FG", map[string]any{"Epoch": tag, "N": len(lat), "P50us": q(0.5), "P99us": q(0.99), "Maxus": lat[len(lat)-1]})
+		}
+	}
+	idle := make(chan struct{})
+	go func() { time.Sleep(300 * time.Millisecond); close(idle) }()
+	report("idle-"+epoch, run(idle))
+	stop, done := make(chan struct{}), make(chan []float64)
+	go func() { done <- run(stop) }()
+	return func() { close(stop); report(epoch, <-done) }
+}
+
+// ---- D75-F: transaction-unit footprint attribution ----
+
+func df101Body(content string, seed, n int) []byte {
+	if content == "text" {
+		return df72Text(seed, n)
+	}
+	return df85Random(seed, n)
+}
+
+// TestDF101LabTxnPut writes DF101_TXN_N objects of DF101_TXN_SIZE bytes (DF101_TXN_CONTENT rand|text) with
+// DF101_TXN_CONC writers into a fresh store DF101_TXN_DIR, publishing with DF101_TXN_ARM (split|txn), then closes.
+// DF101_TXN_VERSIONS > 1 overwrites every key that many times in rounds.
+func TestDF101LabTxnPut(t *testing.T) {
+	dir := os.Getenv("DF101_TXN_DIR")
+	if dir == "" {
+		t.Skip("lab: set DF101_TXN_DIR")
+	}
+	txnPublicationForce = os.Getenv("DF101_TXN_ARM")
+	defer func() { txnPublicationForce = "" }()
+	n, size, conc := df101Env("DF101_TXN_N", 1000), df101Env("DF101_TXN_SIZE", 4096), df101Env("DF101_TXN_CONC", 4)
+	vers := df101Env("DF101_TXN_VERSIONS", 1)
+	content := os.Getenv("DF101_TXN_CONTENT")
+	var files []string // DF101_TXN_CONTENT=dir:<path>: every regular file below path, one object each (authentic sizes)
+	if root, ok := strings.CutPrefix(content, "dir:"); ok {
+		filepath.WalkDir(root, func(p string, e fs.DirEntry, err error) error {
+			if err == nil && e.Type().IsRegular() {
+				files = append(files, p)
+			}
+			return nil
+		})
+		n = len(files)
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	for v := range vers {
+		var wg sync.WaitGroup
+		next := atomic.Int64{}
+		for range conc {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for {
+					i := int(next.Add(1)) - 1
+					if i >= n {
+						return
+					}
+					var body []byte
+					if files != nil {
+						body, _ = os.ReadFile(files[i])
+					} else {
+						body = df101Body(content, v*1000003+i, size)
+					}
+					if _, err := s.PutObject("b", fmt.Sprintf("k%06d", i), body, "application/octet-stream", nil); err != nil {
+						t.Error(err)
+						return
+					}
+				}
+			}()
+		}
+		wg.Wait()
+	}
+	if os.Getenv("DF101_TXN_ONLINE") != "" { // scheduled passes after a long quiet period (DF85 rent), then close
+		mustOK(t, s.Close())
+		es, _ := os.ReadDir(filepath.Join(dir, "segments"))
+		for _, e := range es {
+			p := filepath.Join(dir, "segments", e.Name())
+			old := time.Now().Add(-1000 * time.Hour)
+			os.Chtimes(p, old, old)
+		}
+		s, err = openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		for range 4 {
+			rep, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+			mustOK(t, err)
+			df101Print("DF101TXNPASS", map[string]any{"rotated": rep.RotatedBytes, "written": rep.BytesWritten, "reclaimed": rep.BytesReclaimed, "declined": rep.RawDeclined, "due": rep.RotateDue})
+		}
+	}
+	mustOK(t, s.Close())
+}
+
+type df101Attr struct {
+	Files                                            map[string]int
+	Apparent, Alloc                                  map[string]int64
+	LiveChunk, LiveManifest, DeadUnit, DeadChunk     int64 // stored payload bytes of records
+	DeadManifest, DeadOther, Dict                    int64
+	NLiveChunk, NLiveManifest, NDeadUnit, NDeadChunk int
+	NDeadManifest, NDeadOther                        int
+	RecHdr, Index, PackFixed, SegTail                int64
+	Packs, Segments                                  int
+	PackSizes                                        []int64
+	UnitPacks                                        map[string]int64 // pack id -> dead unit bytes
+	UnitPackLive                                     map[string]float64
+}
+
+// TestDF101LabAttr attributes every byte of DF101_ATTR_DIR (opened shared: nothing is written) by st_blocks and by
+// record: live chunks and manifests (the store's own reachability scan), dead publication units (ZTXN payload), dead
+// chunks and manifests, record headers, index, pack header/footer, unsealed segment tails, and filesystem slack.
+func TestDF101LabAttr(t *testing.T) {
+	dir := os.Getenv("DF101_ATTR_DIR")
+	if dir == "" {
+		t.Skip("lab: set DF101_ATTR_DIR")
+	}
+	s, err := OpenStoreShared(dir)
+	mustOK(t, err)
+	defer s.Close()
+	rr, err := s.reachabilityScan(false, nil)
+	mustOK(t, err)
+	live := rr.liveSet()
+	man := map[[32]byte]bool{}
+	for _, sha := range rr.ManifestSHA {
+		man[sha] = true
+	}
+	a := df101Attr{Files: map[string]int{}, Apparent: map[string]int64{}, Alloc: map[string]int64{}, UnitPacks: map[string]int64{}, UnitPackLive: map[string]float64{}}
+	classify := func(path string, entries []packEntry, pack bool, id string) {
+		f, err := os.Open(path)
+		mustOK(t, err)
+		defer f.Close()
+		var liveB, all int64
+		for _, e := range entries {
+			a.RecHdr += e.recHdr()
+			st := int64(e.stored)
+			all += st
+			switch {
+			case e.codec == packCodecDict || e.codec == packCodecNativeDict || e.codec == packCodecPresetDict:
+				a.Dict += st
+			case live.has(e.sha):
+				a.LiveChunk += st
+				a.NLiveChunk++
+				liveB += st
+			case man[e.sha]:
+				a.LiveManifest += st
+				a.NLiveManifest++
+				liveB += st
+			default:
+				var head [4]byte
+				f.ReadAt(head[:], int64(e.off))
+				switch {
+				case string(head[:]) == txnMagic && e.codec == packCodecRaw:
+					a.DeadUnit += st
+					a.NDeadUnit++
+					a.UnitPacks[id] += st
+				case e.logical > 0:
+					// a manifest record decodes as a manifest; anything else is a dead chunk
+					var m manifestV1
+					if data, err := s.casRead(e.sha); err == nil && unmarshalManifest(data, &m) == nil {
+						a.DeadManifest += st
+						a.NDeadManifest++
+					} else {
+						a.DeadChunk += st
+						a.NDeadChunk++
+					}
+				default:
+					a.DeadOther += st
+					a.NDeadOther++
+				}
+			}
+		}
+		if _, ok := a.UnitPacks[id]; ok && all > 0 {
+			a.UnitPackLive[id] = float64(liveB) / float64(all)
+		}
+		if pack {
+			a.Index += int64(len(entries)) * packIndexEntrySize
+			a.PackFixed += packHeaderSize + packFooterSize
+		}
+	}
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || p == dir {
+			return nil
+		}
+		rel, _ := filepath.Rel(dir, p)
+		k := df101Classify(rel, d.IsDir())
+		var st syscall.Stat_t
+		if syscall.Lstat(p, &st) != nil {
+			return nil
+		}
+		a.Alloc[k] += st.Blocks * 512
+		if d.IsDir() {
+			return nil
+		}
+		a.Files[k]++
+		a.Apparent[k] += st.Size
+		switch {
+		case strings.HasSuffix(p, packFileSuffix):
+			_, es, err := loadPackFile(p)
+			mustOK(t, err)
+			a.Packs++
+			a.PackSizes = append(a.PackSizes, st.Size)
+			classify(p, es, true, strings.TrimSuffix(filepath.Base(p), packFileSuffix))
+		case strings.HasSuffix(p, ".seg") || strings.HasSuffix(p, ".sg2"):
+			sc, err := scanSegmentFile(p)
+			mustOK(t, err)
+			a.Segments++
+			a.SegTail += sc.size - sc.valid
+			classify(p, sc.entries, false, filepath.Base(p))
+		}
+		return nil
+	})
+	df101Print("DF101ATTR", a)
+}

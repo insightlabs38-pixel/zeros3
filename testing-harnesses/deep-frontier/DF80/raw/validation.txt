@@ -1,0 +1,17 @@
+# DF80/DF81 integration validation, once each on the frozen tree b285df1b82a4c42a111d274a7cb2b179179fd903
+# (research/next 22ab85f5 + DF80_READY 15641ae3 (candidate f0cf7552) + DF81_READY 7963d68d (candidate 515897da));
+# merge conflicts only in generated text: Source map lines and rgProducerSource, both regenerated; rgProducerSums = DF81's.
+
+## scripts/validate.sh fast: PASS (140 s)
+t1run normal (subset, non-strict): 2195 selected of 2517, 2195 fresh, 0 reused: 1908 pass, 287 skip; 0 unexpected skips, 0 failing; build 18.1s wall 135.0s (test wall 450s, cpu 405s = 87% of 4 jobs, idle slots 0s, peak rss 1596 MiB, scratch 606 MiB) bin=6f3964648313 id=6b3c1c11 run=20261212T063000Z-eeeca2e966ab
+
+## combined affected-subsystem regression: go test -count=1 -v -run 'TestDF80|TestDF55|TestDF22|TestDF23|TestF12|TestF8|TestDF26Remote|TestDF26.*Recall|TestDF38|TestDF52|TestDF16|TestDF24|TestDF25|TestDF27|TestDF28|TestDF29|TestDF30|TestDF32|TestDF43|TestDF45|TestDF50|TestDF53|TestDF54|TestB7|TestXDelta|TestDF81' . (211 tests)
+native: pass=171 skip=40 fail=0; ok  	zeros3	292.262s
+ZEROS3_G1_RETIRE_ALL=1: the invocation lacked -timeout and hit go test's default 10 m after 175 of 211 tests
+  (pass=135 skip=40 fail=0; running TestDF53PredictedTrialsExact, 1 s in). Diagnosis: harness timeout, no test failure.
+  Affected coverage only, the 36 tests not reached, rerun retired with -timeout 60m: pass=36 fail=0 (ok  	zeros3	247.566s).
+  The same 36 also passed in the authority stage's retired-everything lane below.
+
+## scripts/validate.sh authority (non-race): PASS (1427 s)
+t1run authority (subset, strict): 2397 selected of 2517, 2397 fresh, 0 reused: 2120 pass, 277 skip; 0 unexpected skips, 0 failing; build 2.0s wall 1361.3s (test wall 11128s, cpu 5251s = 97% of 4 jobs, idle slots 0s, peak rss 2802 MiB, scratch 1272 MiB) bin=6f3964648313 id=a164b8d7 run=20261212T064710Z-3eb178cece66
+t1run normal (subset, strict): 120 selected of 2517, 49 fresh, 71 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 65.4s (test wall 457s, cpu 232s = 89% of 4 jobs, idle slots 0s, peak rss 1729 MiB, scratch 290 MiB) bin=6f3964648313 id=6b3c1c11 run=20261212T070952Z-0f749c5d713a

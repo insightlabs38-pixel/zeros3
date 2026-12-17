@@ -1,0 +1,17 @@
+M1-empty-versionid KILLED (TestDF55ObjectVersionIDRefused)
+M2-no-subresources KILLED (TestDF55UnsupportedSubresourcesRefused)
+M3-malformed-dispatched KILLED (TestDF55MalformedQueryRefused)
+M4-seal-fail-ignored KILLED (TestDF55OfflineSealFailureFails)
+M5-emfile-as-internal KILLED (TestDF55ResourceLimitNotCorruption)
+M6-release-not-idempotent KILLED (TestDF38ReleaseAndInitCrashes)
+M7-staging-no-age KILLED (TestDF55AbandonedPackStagingRemovedAtOpen)
+M8-prove-without-verify KILLED (TestDF55DeepVerifyPayloadIndependentOfRemoteCache)
+M9-no-invalidate SURVIVED (TestDF55DeepVerifyPayloadIndependentOfRemoteCache)
+M10-budget-leak KILLED (TestDF55ScanBudgetBounded)
+M11-no-seed KILLED (TestDF55DeepVerifyFewGetsAndExact)
+M12-no-disk-seed KILLED (TestDF55DeepVerifySeedsDiskCache)
+M13-ballast-never-released KILLED (TestDF55SpaceBallastLifecycle)
+M14-manifest-no-fds KILLED (TestDF55ManifestReadsReuseDescriptors)
+M15-window-gap-download SURVIVED (TestDF55ForwardReaderAnyOrder|TestDF55ScanWindow)
+M9-no-invalidate rerun after adding TestDF55DeepVerifyWarmMemoryCache: KILLED
+M15 survivor: equivalent in practice (gap > 4 MiB window needs a record wider than cdcMaxChunkSize); no test added

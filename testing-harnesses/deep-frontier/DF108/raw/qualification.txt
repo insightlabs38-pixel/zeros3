@@ -1,0 +1,10 @@
+# DF108 candidate qualification (once each)
+Candidate: a0117097d73a471de777cab72afb81849d10fd5b on baseline 4064266c79cf (later commits change DF108 report files only).
+Host 4 vCPU, Go 1.27.0.
+Focused: go test -run 'TestDF108GitInflaterReuse|TestRepGit|Git' (incl. FuzzRepGit* seeds) -> ok; TestDF45ProducerIdentity -> ok.
+scripts/validate.sh fast -> PASS (161 s): gofmt, vet, source/test maps;
+  t1run normal (subset, non-strict): 2308 selected of 2681, 2308 fresh, 0 reused: 2016 pass, 292 skip; 0 unexpected skips, 0 failing; build 23.2s wall 143.5s (test wall 451s, cpu 308s = 64% of 4 jobs, i
+scripts/validate.sh authority -> PASS (849 s), strict, both lanes:
+  t1run authority (subset, strict): 2561 selected of 2681, 2561 fresh, 0 reused: 2279 pass, 282 skip; 0 unexpected skips, 0 failing; build 1.6s wall 793.2s (test wall 6748s, cpu 2932s = 93% of 4 jobs, i
+  t1run normal (subset, strict): 120 selected of 2681, 49 fresh, 71 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 55.3s (test wall 393s, cpu 197s = 89% of 4 jobs, idle slots 
+Not run: authority-race, broad race (no concurrency or ownership change: a pooled reader stays single-owner), root-qualify.

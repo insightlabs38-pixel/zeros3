@@ -1,0 +1,10 @@
+# TestDF77Open medians of per-run medians (ms), 6 interleaved runs x 7 opens; A/A = base77 vs base77b
+suffix=   20 ckpt=True  base   22.79 A/A 1.047 cand   23.34 ratio 1.024  allocs 2094 -> 2523
+suffix=   20 ckpt=False base   50.44 A/A 1.057 cand   51.02 ratio 1.012  allocs 145534 -> 145527
+   page reads/overlay: base {'gen_page_reads': 31, 'overlay_rows': 38} cand {'gen_page_reads': 0, 'overlay_rows': 38}
+suffix= 2000 ckpt=True  base   41.74 A/A 0.978 cand   38.81 ratio 0.930  allocs 33247 -> 29621
+suffix= 2000 ckpt=False base   59.62 A/A 1.017 cand   61.36 ratio 1.029  allocs 172599 -> 172596
+   page reads/overlay: base {'gen_page_reads': 196, 'overlay_rows': 3570} cand {'gen_page_reads': 0, 'overlay_rows': 3570}
+suffix=20000 ckpt=True  base   88.11 A/A 1.024 cand   83.25 ratio 0.945  allocs 155809 -> 130743
+suffix=20000 ckpt=False base   84.49 A/A 1.014 cand   86.47 ratio 1.023  allocs 273643 -> 273640
+   page reads/overlay: base {'gen_page_reads': 196, 'overlay_rows': 29327} cand {'gen_page_reads': 0, 'overlay_rows': 29327}

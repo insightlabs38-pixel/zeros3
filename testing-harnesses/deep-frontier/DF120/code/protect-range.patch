@@ -1,0 +1,193 @@
+diff -ru testing-harnesses/audits/F37/code/protect/cmd/f37sim/main.go testing-harnesses/audits/F37/code/protect/cmd/f37sim/main.go
+--- testing-harnesses/audits/F37/code/protect/cmd/f37sim/main.go
++++ testing-harnesses/audits/F37/code/protect/cmd/f37sim/main.go
+@@ -28,22 +28,23 @@
+ )
+ 
+ var (
+-	invDir  = flag.String("inv", "", "inventory directory (NN.json.gz per step)")
+-	step    = flag.Int("step", -1, "step to analyse (-1: last)")
+-	offload = flag.Float64("offload", 0, "fraction of pack bytes, oldest first, whose body lives in the bucket domain")
+-	budgets = flag.String("budgets", "0.125,0.25,0.5,1", "redundancy budgets (fraction of pack bytes)")
+-	arms    = flag.String("arms", strings.Join(protect.Arms, ","), "arms")
+-	seed    = flag.Uint64("seed", 1, "seed")
+-	trials  = flag.Int("trials", 200, "trials per class")
+-	classes = flag.String("classes", "single,multi2,multi3,multi5,sector64,meta,cohort,parity+1,local,bucket", "failure classes")
+-	years   = flag.Int("years", 2000, "simulated years")
+-	risk    = flag.String("risk", "mid", "risk parameter set")
+-	label   = flag.String("label", "", "free label copied to every row")
+-	srcDir  = flag.String("src", "", "phys: original store directory (read only)")
+-	workDir = flag.String("work", "", "phys: disposable copy of the store to damage and rebuild")
+-	physArm = flag.String("arm", "stream-rs2", "phys: arm")
+-	physB   = flag.Float64("budget", 0.25, "phys: budget")
+-	lose    = flag.Int("lose", 1, "phys: packs to delete")
++	invDir    = flag.String("inv", "", "inventory directory (NN.json.gz per step)")
++	step      = flag.Int("step", -1, "step to analyse (-1: last)")
++	offload   = flag.Float64("offload", 0, "fraction of pack bytes, oldest first, whose body lives in the bucket domain")
++	budgets   = flag.String("budgets", "0.125,0.25,0.5,1", "redundancy budgets (fraction of pack bytes)")
++	arms      = flag.String("arms", strings.Join(protect.Arms, ","), "arms")
++	seed      = flag.Uint64("seed", 1, "seed")
++	trials    = flag.Int("trials", 200, "trials per class")
++	classes   = flag.String("classes", "single,multi2,multi3,multi5,sector64,meta,cohort,parity+1,local,bucket", "failure classes")
++	years     = flag.Int("years", 2000, "simulated years")
++	risk      = flag.String("risk", "mid", "risk parameter set")
++	label     = flag.String("label", "", "free label copied to every row")
++	srcDir    = flag.String("src", "", "phys: original store directory (read only)")
++	workDir   = flag.String("work", "", "phys: disposable copy of the store to damage and rebuild")
++	physArm   = flag.String("arm", "stream-rs2", "phys: arm")
++	physB     = flag.Float64("budget", 0.25, "phys: budget")
++	lose      = flag.Int("lose", 1, "phys: packs to delete")
++	rangeOnly = flag.Bool("range", false, "phys: range-only repair (DF120): read only the shard ranges each lost range needs")
+ )
+ 
+ func main() {
+diff -ru testing-harnesses/audits/F37/code/protect/cmd/f37sim/phys.go testing-harnesses/audits/F37/code/protect/cmd/f37sim/phys.go
+--- testing-harnesses/audits/F37/code/protect/cmd/f37sim/phys.go
++++ testing-harnesses/audits/F37/code/protect/cmd/f37sim/phys.go
+@@ -85,7 +85,7 @@
+ 	}
+ 	readWork := reader(*workDir) // a read of a deleted pack fails: rebuild may not depend on it
+ 	t1 := time.Now()
+-	var readBytes int64
++	var readBytes, parRead int64
+ 	unrecovered := 0
+ 	for si := range l.Stripes {
+ 		lost := protect.ShardLoss(l, si, ls)
+@@ -96,10 +96,20 @@
+ 		if !any {
+ 			continue
+ 		}
+-		un, rb, err := protect.RepairStripe(&l.Stripes[si], lost, readWork, par[si][:], func(u int, off int64, p []byte) error {
++		wr := func(u int, off int64, p []byte) error {
+ 			_, err := out[u].WriteAt(p, off)
+ 			return err
+-		})
++		}
++		var un [][]protect.Interval
++		var rb int64
++		var err error
++		if *rangeOnly {
++			var pb int64
++			un, rb, pb, err = protect.RepairStripeRange(&l.Stripes[si], lost, readWork, par[si][:], wr)
++			parRead += pb
++		} else {
++			un, rb, err = protect.RepairStripe(&l.Stripes[si], lost, readWork, par[si][:], wr)
++		}
+ 		if err != nil {
+ 			fail(fmt.Errorf("stripe %d: %w", si, err))
+ 		}
+@@ -149,7 +159,7 @@
+ 		"parity_bytes": parBytes, "overhead": float64(parBytes) / float64(m.TotalBytes()),
+ 		"predicted_unrecovered_bytes": predUnrec, "predicted_recovered_bytes": pred.Recovered, "unrecovered_shard_ranges": unrecovered,
+ 		"rebuilt_identical": identical, "rebuilt_differ": differ, "repair_read_bytes": readBytes, "predicted_read_bytes": pred.ReadBytes,
+-		"encode_ms": encMs, "repair_ms": repMs})
++		"range_only": *rangeOnly, "parity_read_bytes": parRead, "encode_ms": encMs, "repair_ms": repMs})
+ }
+ 
+ func fail(err error) {
+diff -ru testing-harnesses/audits/F37/code/protect/physical.go testing-harnesses/audits/F37/code/protect/physical.go
+--- testing-harnesses/audits/F37/code/protect/physical.go
++++ testing-harnesses/audits/F37/code/protect/physical.go
+@@ -142,3 +142,102 @@
+ 	}
+ 	return out
+ }
++
++// gatherRange fills buf with bytes [a, a+len(buf)) of data shard i of st (zero where no unit piece lies).
++func gatherRange(st *Stripe, i int, a int64, read UnitReader, buf []byte) (int64, error) {
++	clear(buf)
++	b := a + int64(len(buf))
++	var n int64
++	for _, p := range st.Shards[i].Pieces {
++		x, y := max(a, p.ShardOff), min(b, p.ShardOff+p.Len)
++		if x >= y {
++			continue
++		}
++		if err := read(p.Unit, p.UnitOff+x-p.ShardOff, buf[x-a:y-a]); err != nil {
++			return n, err
++		}
++		n += y - x
++	}
++	return n, nil
++}
++
++// RepairStripeRange is RepairStripe reading only the shard ranges the decode of each lost range needs
++// (DF120 range-only repair): for a lost range [a,b) every source shard contributes bytes [a,b) only, data
++// and parity alike, instead of whole shards. It returns the unrecovered ranges, the data bytes read and the
++// parity bytes read (parity is held in memory here; on a disk deployment those are reads too).
++func RepairStripeRange(st *Stripe, lost [][]Interval, read UnitReader, par [][]byte,
++	write func(u int, off int64, p []byte) error) (unrec [][]Interval, readBytes, parityBytes int64, err error) {
++	c := st.Code
++	n := c.N()
++	unrec = make([][]Interval, n)
++	var pts []int64
++	for i := range lost {
++		for _, iv := range lost[i] {
++			pts = append(pts, iv.A, iv.B)
++		}
++	}
++	if len(pts) == 0 {
++		return unrec, 0, 0, nil
++	}
++	sort.Slice(pts, func(a, b int) bool { return pts[a] < pts[b] })
++	pts = uniq(pts)
++	for pi := 0; pi+1 < len(pts); pi++ {
++		a, b := pts[pi], pts[pi+1]
++		var mask uint64
++		for i := range lost {
++			for _, iv := range lost[i] {
++				if iv.A <= a && b <= iv.B {
++					mask |= 1 << i
++					break
++				}
++			}
++		}
++		if mask == 0 {
++			continue
++		}
++		plan := c.Plan(mask)
++		src := map[int][]byte{}
++		load := func(s int) ([]byte, error) {
++			if v, ok := src[s]; ok {
++				return v, nil
++			}
++			if s >= c.K {
++				v := par[s-c.K][a:b]
++				parityBytes += b - a
++				src[s] = v
++				return v, nil
++			}
++			v := make([]byte, b-a)
++			got, err := gatherRange(st, s, a, read, v)
++			readBytes += got
++			src[s] = v
++			return v, err
++		}
++		for i := 0; i < c.K; i++ {
++			if mask&(1<<i) == 0 {
++				continue
++			}
++			if plan.Src[i] == nil {
++				unrec[i] = append(unrec[i], Interval{a, b})
++				continue
++			}
++			out := make([]byte, b-a)
++			for j, s := range plan.Src[i] {
++				v, err := load(s)
++				if err != nil {
++					return nil, readBytes, parityBytes, err
++				}
++				mulAdd(out, v, plan.Coef[i][j])
++			}
++			for _, p := range st.Shards[i].Pieces {
++				x, y := max(a, p.ShardOff), min(b, p.ShardOff+p.Len)
++				if x < y {
++					if err := write(p.Unit, x-p.ShardOff+p.UnitOff, out[x-a:y-a]); err != nil {
++						return nil, readBytes, parityBytes, err
++					}
++				}
++			}
++		}
++	}
++	return unrec, readBytes, parityBytes, nil
++}

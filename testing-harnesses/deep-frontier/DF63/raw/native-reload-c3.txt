@@ -1,0 +1,13 @@
+# TestDF62Native reload, 200k x 512 B objects (400k records, 5 packs), 10 reloadPacks/process; inc=9e8b6d6d engine, inc2=A/A copy, c3=two-level radix group sort (locGroupBits 8)
+inc cpu_us=134862 wall_us=87273 alloc_B=22888524 mallocs=399 heap_peak_B=185826944 heap_after_gc_B=72868896 vmhwm=225960kB
+c3 cpu_us=80930 wall_us=59572 alloc_B=22849464 mallocs=337 heap_peak_B=185939872 heap_after_gc_B=72873504 vmhwm=212548kB
+inc2 cpu_us=134930 wall_us=87195 alloc_B=22886885 mallocs=393 heap_peak_B=185957192 heap_after_gc_B=72865464 vmhwm=211676kB
+inc cpu_us=127382 wall_us=80544 alloc_B=22885956 mallocs=380 heap_peak_B=185814248 heap_after_gc_B=72867272 vmhwm=226740kB
+c3 cpu_us=80079 wall_us=58977 alloc_B=22847999 mallocs=331 heap_peak_B=185945648 heap_after_gc_B=72862472 vmhwm=213176kB
+inc2 cpu_us=138026 wall_us=87203 alloc_B=22888516 mallocs=395 heap_peak_B=185977176 heap_after_gc_B=72871680 vmhwm=212000kB
+inc cpu_us=131348 wall_us=84182 alloc_B=22886807 mallocs=385 heap_peak_B=185786536 heap_after_gc_B=72863480 vmhwm=226316kB
+c3 cpu_us=76420 wall_us=55962 alloc_B=22847234 mallocs=326 heap_peak_B=185770208 heap_after_gc_B=72876264 vmhwm=227520kB
+inc2 cpu_us=132929 wall_us=84941 alloc_B=22885604 mallocs=388 heap_peak_B=185790416 heap_after_gc_B=72864632 vmhwm=211780kB
+inc cpu_us=134690 wall_us=85518 alloc_B=22887548 mallocs=394 heap_peak_B=185969800 heap_after_gc_B=72872464 vmhwm=211988kB
+c3 cpu_us=80098 wall_us=58533 alloc_B=22845722 mallocs=327 heap_peak_B=185936328 heap_after_gc_B=72865448 vmhwm=211976kB
+inc2 cpu_us=131129 wall_us=83519 alloc_B=22886393 mallocs=383 heap_peak_B=185807456 heap_after_gc_B=72872816 vmhwm=228840kB

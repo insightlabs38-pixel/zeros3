@@ -1,0 +1,6 @@
+M1-no-rotation-b killed: --- FAIL: TestDF37RotateActiveSegmentPlacesHistory (0.35s)
+M2-no-continuation killed: --- FAIL: TestDF37RunnerContinuesBacklog (60.13s)
+M3-no-growth-rule killed: --- FAIL: TestDF37RotateWaitsForQuiet (0.12s)
+M4-no-saturation killed: --- FAIL: FuzzDF37ContinueGap (0.00s)
+M5-rotate-without-quarter-rule SURVIVED, then killed by TestDF37RotateQuarterRule (added)
+M6-classify-first-any-tier SURVIVED (no fixture holds same-tier duplicate copies; the refactor is exact when target tier == pack tier, Dot MA19 evidence)

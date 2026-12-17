@@ -68,45 +68,45 @@ import (
 //   Lines    Area
 //   -----    ----
 //      144    Test helpers, fixtures, and TestMain
-//      278    Storage engine core: format, CDC, CAS, UUIDs, manifests, journal
-//     1309    SigV4 authentication (header and payload-mode)
-//     1705    Checksums: CRC32 and Content-MD5
-//     2218    End-to-end HTTP and crash/recovery tests
-//     2908    M2: bucket/object/listing/journal protocol compatibility
-//     4132    M3: CDC/dedup evidence, stats, verify
-//     5262    M3: CopyObject
-//     5810    M3: single-range GET
-//     6011    M5-B: multipart upload
-//     7289    Presigned URLs and virtual-hosted-style addressing
-//     8318    M5-C: version history, restore, GC, storage-efficiency proof
-//     9798    Z2-08: history retention (prune)
-//    10929    M5-D/P2: ListParts and ListMultipartUploads pagination
-//    12648    M6: delta sync (`zeros3 sync`)
-//    14390    M6C: recursive directory sync
-//    15450    M8A: remote-to-remote delta replication (`zeros3 replicate`)
-//    16816    M8B: peer-assisted corruption repair (`zeros3 repair`)
-//    18175    M8C: namespace (prefix/bucket) replication
-//    19216    M8D: copy-on-write namespace fork (`zeros3 fork`)
-//    20311    M8E: durable namespace snapshots and restore
-//    22390    M8F: conditional operations (Put/Get/Copy preconditions)
-//    23800    M8G: introspection (dry-run planning, diff, inspect)
-//    25752    M8H: bounded parallel chunk transfer
-//    27163    P1: environment credentials, HTTP hardening/shutdown, TLS
-//    28479    Streaming ingest: PutObject/UploadPart, CDC golden, large objects
-//    29419    Streaming reads and aws-chunked SigV4
-//    30278    Packed CAS: pack format, mixed reads, compaction, crash points
-//    31400    Pack-aware gc and immutable repacking (`zeros3 repack`)
-//    32610    Adaptive pack compression (codec 1, DEFLATE)
-//    33672    Scalable packed-chunk locator (sorted immutable levels)
-//    34158    Z2-07: bulk logical-chunk transport (v2)
-//    35609    Hot/warm/cold physical pack tiers
-//    36395    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
-//    37150    Z2-10: content-aware tier policy and rebalance
-//    38196    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
-//    38883    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
-//    40336    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
-//    41690    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
-//    43113    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
+//      279    Storage engine core: format, CDC, CAS, UUIDs, manifests, journal
+//     1310    SigV4 authentication (header and payload-mode)
+//     1706    Checksums: CRC32 and Content-MD5
+//     2219    End-to-end HTTP and crash/recovery tests
+//     2912    M2: bucket/object/listing/journal protocol compatibility
+//     4136    M3: CDC/dedup evidence, stats, verify
+//     5267    M3: CopyObject
+//     5816    M3: single-range GET
+//     6017    M5-B: multipart upload
+//     7295    Presigned URLs and virtual-hosted-style addressing
+//     8324    M5-C: version history, restore, GC, storage-efficiency proof
+//     9804    Z2-08: history retention (prune)
+//    10936    M5-D/P2: ListParts and ListMultipartUploads pagination
+//    12655    M6: delta sync (`zeros3 sync`)
+//    14397    M6C: recursive directory sync
+//    15457    M8A: remote-to-remote delta replication (`zeros3 replicate`)
+//    16823    M8B: peer-assisted corruption repair (`zeros3 repair`)
+//    18182    M8C: namespace (prefix/bucket) replication
+//    19223    M8D: copy-on-write namespace fork (`zeros3 fork`)
+//    20322    M8E: durable namespace snapshots and restore
+//    22402    M8F: conditional operations (Put/Get/Copy preconditions)
+//    23812    M8G: introspection (dry-run planning, diff, inspect)
+//    25764    M8H: bounded parallel chunk transfer
+//    27175    P1: environment credentials, HTTP hardening/shutdown, TLS
+//    28491    Streaming ingest: PutObject/UploadPart, CDC golden, large objects
+//    29431    Streaming reads and aws-chunked SigV4
+//    30290    Packed CAS: pack format, mixed reads, compaction, crash points
+//    31412    Pack-aware gc and immutable repacking (`zeros3 repack`)
+//    32624    Adaptive pack compression (codec 1, DEFLATE)
+//    33691    Scalable packed-chunk locator (sorted immutable levels)
+//    34177    Z2-07: bulk logical-chunk transport (v2)
+//    35641    Hot/warm/cold physical pack tiers
+//    36427    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
+//    37182    Z2-10: content-aware tier policy and rebalance
+//    38229    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
+//    38916    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
+//    40370    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
+//    41724    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
+//    43147    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
 // =============================================================================
 
 // TestMain makes the whole suite hermetic against the
@@ -152,16 +152,17 @@ type chunkPiece struct {
 
 func chunkData(r io.Reader) ([]chunkPiece, error) {
 	c := newCDCChunker(r)
+	defer c.release()
 	var pieces []chunkPiece
 	for {
-		chunk, err := c.next()
+		chunk, err := c.nextView()
 		if err == io.EOF {
 			return pieces, nil
 		}
 		if err != nil {
 			return nil, err
 		}
-		pieces = append(pieces, chunkPiece{data: chunk, sha: sha256.Sum256(chunk)})
+		pieces = append(pieces, chunkPiece{data: bytes.Clone(chunk), sha: sha256.Sum256(chunk)})
 	}
 }
 
@@ -2636,6 +2637,7 @@ func TestCrash_DuringPartialJournalFrame(t *testing.T) {
 // again -- a further mutation must be rejected outright, without ever
 // touching the file, until the store is reopened.
 func TestCrash_AfterJournalWriteBeforeSync(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	dir := t.TempDir()
 	store, err := OpenStore(dir)
 	if err != nil {
@@ -2685,6 +2687,7 @@ func TestCrash_AfterJournalWriteBeforeSync(t *testing.T) {
 // the same contract: if the raw WriteAt() itself fails (not just the
 // later Sync()), the journal must poison the same way.
 func TestJournal_PoisonedAfterWriteFailure(t *testing.T) {
+	df56Writer(t, false) // the split writer's journal path; with units a failed frame write after a durable unit is reported, outcome unknown (TestDF56FrameWriteFailure)
 	dir := t.TempDir()
 	store, err := OpenStore(dir)
 	if err != nil {
@@ -2760,6 +2763,7 @@ func TestJournal_PoisonedAfterWriteFailure(t *testing.T) {
 // vanishes, because nothing in-process can prove that one way or the
 // other (see the comment on TestCrash_AfterJournalWriteBeforeSync).
 func TestCrash_SyncFailureRecoveryIsHonest(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	dir := t.TempDir()
 	store, err := OpenStore(dir)
 	if err != nil {
@@ -4158,6 +4162,7 @@ func TestDedup_IdenticalObjectReuseAcrossKeys(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	unitsBefore := s.txnUnitBytes.Load() // DF75: the second PUT's publication unit is a record, not payload
 
 	if _, err := s.PutObject("b", "second", body, "application/octet-stream", nil); err != nil {
 		t.Fatal(err)
@@ -4190,8 +4195,8 @@ func TestDedup_IdenticalObjectReuseAcrossKeys(t *testing.T) {
 	if after2.ScopeUniqueChunkCount != after1.ScopeUniqueChunkCount {
 		t.Fatalf("expected unique chunk count unchanged, got %d vs %d", after2.ScopeUniqueChunkCount, after1.ScopeUniqueChunkCount)
 	}
-	if after2.ChunkStoreFileBytes != after1.ChunkStoreFileBytes {
-		t.Fatalf("expected actual CAS chunk file bytes on disk unchanged (chunks rewritten/duplicated), got %d vs %d", after2.ChunkStoreFileBytes, after1.ChunkStoreFileBytes)
+	if units := s.txnUnitBytes.Load() - unitsBefore; after2.ChunkStoreFileBytes != after1.ChunkStoreFileBytes+units {
+		t.Fatalf("expected actual CAS chunk file bytes on disk unchanged but for %d unit bytes (chunks rewritten/duplicated), got %d vs %d", units, after2.ChunkStoreFileBytes, after1.ChunkStoreFileBytes)
 	}
 	if after2.DedupAvoidedBytes <= 0 {
 		t.Fatalf("expected a positive dedup_avoided_bytes for a duplicate upload, got %d", after2.DedupAvoidedBytes)
@@ -4455,8 +4460,8 @@ func TestStats_ExactSharingArrangement(t *testing.T) {
 	if whole.UniqueReachableChunkBytes != 6000 {
 		t.Fatalf("unique_reachable_chunk_bytes: got %d want 6000", whole.UniqueReachableChunkBytes)
 	}
-	if whole.ChunkStoreFileBytes != 6000 {
-		t.Fatalf("chunk_store_file_bytes: got %d want 6000 (each of A/B/C published exactly once)", whole.ChunkStoreFileBytes)
+	if units := s.txnUnitBytes.Load(); whole.ChunkStoreFileBytes != 6000+units { // DF75: publication units are records, not chunks
+		t.Fatalf("chunk_store_file_bytes: got %d want 6000 + %d unit bytes (each of A/B/C published exactly once)", whole.ChunkStoreFileBytes, units)
 	}
 	if whole.DedupAvoidedBytes != 5000 {
 		t.Fatalf("dedup_avoided_bytes: got %d want 5000", whole.DedupAvoidedBytes)
@@ -5469,6 +5474,7 @@ func TestCopyObject_MetadataDirectiveReplaceUsesNewMetadataZeroNewChunkBytes(t *
 	})
 	put.Body.Close()
 
+	unitsBefore := srv.store.txnUnitBytes.Load() // DF75: the copy's unit is a record, not payload
 	before, err := srv.store.computeStats(statsScope{})
 	if err != nil {
 		t.Fatal(err)
@@ -5489,8 +5495,8 @@ func TestCopyObject_MetadataDirectiveReplaceUsesNewMetadataZeroNewChunkBytes(t *
 	if err != nil {
 		t.Fatal(err)
 	}
-	if after.ChunkStoreFileBytes != before.ChunkStoreFileBytes {
-		t.Fatalf("REPLACE metadata directive must not touch chunk payload bytes: before=%d after=%d", before.ChunkStoreFileBytes, after.ChunkStoreFileBytes)
+	if units := srv.store.txnUnitBytes.Load() - unitsBefore; after.ChunkStoreFileBytes != before.ChunkStoreFileBytes+units {
+		t.Fatalf("REPLACE metadata directive must not touch chunk payload bytes: before=%d after=%d (publication units %d)", before.ChunkStoreFileBytes, after.ChunkStoreFileBytes, units)
 	}
 
 	head := doHeadObject(t, client, ts.URL, signer, "/b/dst")
@@ -10463,8 +10469,9 @@ func TestPrune_PackedHistoryReclaimedByRepack(t *testing.T) {
 	s.Close()
 	compactTestDir(t, dir)
 	before, err := gcCollect(dir, false)
-	if err != nil || before.PackedDeadChunkCount != 0 || before.PackedLiveChunkCount == 0 {
-		t.Fatalf("history should pin every packed record: %+v %v", before, err)
+	units := df75UnitRecords(t, dir) // DF75: publication units are dead records from the start
+	if err != nil || before.PackedDeadChunkCount != units || before.PackedLiveChunkCount == 0 {
+		t.Fatalf("history should pin every packed record but the %d units: %+v %v", units, before, err)
 	}
 	if res, err := pruneHistoryStore(dir, historyPruneOptions{Bucket: "b", KeepLast: pruneKeep(0)}, true); err != nil || res.VersionsPruned != 3 {
 		t.Fatalf("%+v %v", res, err)
@@ -19420,6 +19427,7 @@ func TestFork_OneObject_ZeroPayload(t *testing.T) {
 	putObj(t, srv, "src", "a.bin", genRandomBytes(1, 50_000))
 
 	beforeFiles := countChunkFiles(t, dir)
+	unitsBefore := srv.store.txnUnitBytes.Load() // DF75: each forked root's publication unit is a record, not payload
 	beforeStats, err := srv.store.computeStats(statsScope{})
 	if err != nil {
 		t.Fatal(err)
@@ -19441,8 +19449,8 @@ func TestFork_OneObject_ZeroPayload(t *testing.T) {
 	if afterFiles != beforeFiles {
 		t.Fatalf("countChunkFiles: before=%d after=%d, want unchanged", beforeFiles, afterFiles)
 	}
-	if afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes {
-		t.Fatalf("ChunkStoreFileBytes: before=%d after=%d, want unchanged", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes)
+	if units := srv.store.txnUnitBytes.Load() - unitsBefore; afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes+units {
+		t.Fatalf("ChunkStoreFileBytes: before=%d after=%d (+%d unit bytes), want unchanged", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes, units)
 	}
 }
 
@@ -19455,6 +19463,7 @@ func TestFork_SeveralObjectsSharingChunks_ZeroPayload(t *testing.T) {
 	putObj(t, srv, "src", "three.bin", genRandomBytes(3, 90_000))
 
 	beforeFiles := countChunkFiles(t, dir)
+	unitsBefore := srv.store.txnUnitBytes.Load() // DF75: publication units are records, not payload
 	beforeStats, _ := srv.store.computeStats(statsScope{})
 
 	result, err := replicateNamespace(namespaceReplicateConfig{Source: cfgFor("src"), Dest: cfgFor("dst"), DestMustBeAbsent: true})
@@ -19470,8 +19479,8 @@ func TestFork_SeveralObjectsSharingChunks_ZeroPayload(t *testing.T) {
 	if afterFiles != beforeFiles {
 		t.Fatalf("countChunkFiles: before=%d after=%d", beforeFiles, afterFiles)
 	}
-	if afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes {
-		t.Fatalf("ChunkStoreFileBytes: before=%d after=%d", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes)
+	if units := srv.store.txnUnitBytes.Load() - unitsBefore; afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes+units {
+		t.Fatalf("ChunkStoreFileBytes: before=%d after=%d (+%d unit bytes)", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes, units)
 	}
 }
 
@@ -19482,6 +19491,7 @@ func TestFork_UnrelatedObjects_ZeroPayload(t *testing.T) {
 		putObj(t, srv, "src", fmt.Sprintf("obj%d.bin", i), genRandomBytes(int64(1000+i), 20_000+i*1000))
 	}
 	beforeFiles := countChunkFiles(t, dir)
+	unitsBefore := srv.store.txnUnitBytes.Load() // DF75: publication units are records, not payload
 	beforeStats, _ := srv.store.computeStats(statsScope{})
 
 	result, err := replicateNamespace(namespaceReplicateConfig{Source: cfgFor("src"), Dest: cfgFor("dst"), DestMustBeAbsent: true})
@@ -19493,7 +19503,7 @@ func TestFork_UnrelatedObjects_ZeroPayload(t *testing.T) {
 	}
 	afterFiles := countChunkFiles(t, dir)
 	afterStats, _ := srv.store.computeStats(statsScope{})
-	if afterFiles != beforeFiles || afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes {
+	if afterFiles != beforeFiles || afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes+srv.store.txnUnitBytes.Load()-unitsBefore {
 		t.Fatalf("payload moved: files before=%d after=%d bytes before=%d after=%d",
 			beforeFiles, afterFiles, beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes)
 	}
@@ -19509,6 +19519,7 @@ func TestFork_LargeMultiChunkObject_ZeroPayload(t *testing.T) {
 	putObj(t, srv, "src", "big.bin", big)
 
 	beforeFiles := countChunkFiles(t, dir)
+	unitsBefore := srv.store.txnUnitBytes.Load() // DF75: publication units are records, not payload
 	beforeStats, _ := srv.store.computeStats(statsScope{})
 	if beforeFiles < 5 {
 		t.Fatalf("fixture too small to prove multi-chunk zero-payload: only %d chunk files", beforeFiles)
@@ -19530,8 +19541,8 @@ func TestFork_LargeMultiChunkObject_ZeroPayload(t *testing.T) {
 	if afterFiles != beforeFiles {
 		t.Fatalf("countChunkFiles: before=%d after=%d", beforeFiles, afterFiles)
 	}
-	if afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes {
-		t.Fatalf("ChunkStoreFileBytes: before=%d after=%d", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes)
+	if units := srv.store.txnUnitBytes.Load() - unitsBefore; afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes+units {
+		t.Fatalf("ChunkStoreFileBytes: before=%d after=%d (+%d unit bytes)", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes, units)
 	}
 
 	_, gotBody, err := srv.store.GetObject("dst", "big.bin")
@@ -21994,6 +22005,7 @@ func TestSnapshotRestore_ZeroNewCASPayload(t *testing.T) {
 	}
 
 	beforeFiles := countChunkFiles(t, dir)
+	unitsBefore := srv.store.txnUnitBytes.Load() // DF75: restored roots commit through units (records, not payload)
 	beforeStats, err := srv.store.computeStats(statsScope{})
 	if err != nil {
 		t.Fatal(err)
@@ -22015,8 +22027,8 @@ func TestSnapshotRestore_ZeroNewCASPayload(t *testing.T) {
 	if afterFiles != beforeFiles {
 		t.Fatalf("chunk file count changed by restore: before=%d after=%d", beforeFiles, afterFiles)
 	}
-	if afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes {
-		t.Fatalf("ChunkStoreFileBytes changed by restore: before=%d after=%d", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes)
+	if units := srv.store.txnUnitBytes.Load() - unitsBefore; afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes+units {
+		t.Fatalf("ChunkStoreFileBytes changed by restore: before=%d after=%d (publication units %d)", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes, units)
 	}
 }
 
@@ -31771,14 +31783,14 @@ func TestRepack_ControlledUtilizationMatrix(t *testing.T) {
 			rr := reachabilityResult{ReferencedChunks: ref, JournalOK: true}
 			before := hashDirs(t, s.root, "packs")
 
-			dry, err := s.repack(rr, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50, DryRun: true})
+			dry, err := s.repack(&rr, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50, DryRun: true})
 			if err != nil || dry.PacksSelected != c.wantSel || dry.PacksFullyDead != c.wantFully || (dry.PacksWritten > 0) != c.wantWrite {
 				t.Fatalf("dry-run: %+v %v", dry, err)
 			}
 			if hashDirs(t, s.root, "packs") != before {
 				t.Fatal("dry-run changed packs")
 			}
-			res, err := s.repack(rr, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50})
+			res, err := s.repack(&rr, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50})
 			if err != nil || res.PacksDeleted != c.wantSel || (res.PacksWritten > 0) != c.wantWrite {
 				t.Fatalf("apply: %+v %v", res, err)
 			}
@@ -31793,7 +31805,7 @@ func TestRepack_ControlledUtilizationMatrix(t *testing.T) {
 			}
 			after, _ := reclaimState(t, s.root)
 			_ = after
-			again, err := s.repack(rr, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50})
+			again, err := s.repack(&rr, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50})
 			if err != nil || again.PacksSelected != 0 {
 				t.Fatalf("not converged: %+v %v", again, err)
 			}
@@ -31807,7 +31819,7 @@ func TestRepack_SourcePackLimitAcrossReopen(t *testing.T) {
 	rr := reachabilityResult{ReferencedChunks: ref, JournalOK: true}
 	opt := repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50, MaxSourcePacks: 1, DryRun: true}
 	before := hashDirs(t, dir, "packs")
-	dry, err := s.repack(rr, opt)
+	dry, err := s.repack(&rr, opt)
 	mustOK(t, err)
 	if dry.PacksSelected != 1 || dry.PacksDeferred != 2 || len(dry.Selected) != 1 || dry.Selected[0].Utilization > 0.2 {
 		t.Fatalf("dry run did not prioritize the most reclaimable pack: %+v", dry)
@@ -31817,7 +31829,7 @@ func TestRepack_SourcePackLimitAcrossReopen(t *testing.T) {
 	}
 	opt.DryRun = false
 	for remaining := 3; remaining > 0; remaining-- {
-		got, err := s.repack(rr, opt)
+		got, err := s.repack(&rr, opt)
 		mustOK(t, err)
 		if got.PacksSelected != 1 || got.PacksDeleted != 1 || got.PacksDeferred != remaining-1 {
 			t.Fatalf("bounded pass with %d remaining: %+v", remaining, got)
@@ -31836,7 +31848,7 @@ func TestRepack_SourcePackLimitAcrossReopen(t *testing.T) {
 			}
 		}
 	}
-	done, err := s.repack(rr, opt)
+	done, err := s.repack(&rr, opt)
 	mustOK(t, err)
 	if done.PacksSelected != 0 || done.PacksDeferred != 0 {
 		t.Fatalf("bounded passes did not converge: %+v", done)
@@ -31848,7 +31860,7 @@ func TestRepack_LiveDataSpanningPacksAndMultipleOutputs(t *testing.T) {
 	rr := reachabilityResult{ReferencedChunks: ref, JournalOK: true}
 	// A target well below the combined live bytes forces several new packs,
 	// the last one undersized.
-	res, err := s.repack(rr, repackOptions{TargetBytes: 20 << 10, MaxLivePercent: 50})
+	res, err := s.repack(&rr, repackOptions{TargetBytes: 20 << 10, MaxLivePercent: 50})
 	if err != nil || res.PacksDeleted != 5 || res.PacksWritten < 3 {
 		t.Fatalf("%+v %v", res, err)
 	}
@@ -32031,7 +32043,7 @@ func TestRepack_LooseCopyCountsAsSurvivingCopy(t *testing.T) {
 	if err := s.casRepairPublish(live[0], data); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.repack(rr, repackTestOpt); err != nil {
+	if _, err := s.repack(&rr, repackTestOpt); err != nil {
 		t.Fatal(err)
 	}
 	if len(s.packLocs(live[0])) != 0 {
@@ -32427,6 +32439,7 @@ func TestRepack_AbortsWhenASourcePackIsUnusable(t *testing.T) {
 // the repack (FB-03 M-A7): the pack stays byte for byte, its copy is
 // quarantined, nothing is laundered and the rest of the repack runs.
 func TestRepack_IsolatesCorruptLiveSource(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF39: injects damage into a CDC chunk, pack record or cached page that the authority-served content no longer reads
 	useLooseLayout(t, "fixture is loose chunks that compact/repack convert (the packed default is covered by the direct-pack and TestLayoutMatrix tests)")
 	fx := buildDeadPackStore(t, 1_500_000, 1_500_000, 82)
 	s, _ := OpenStore(fx.dir)
@@ -32501,6 +32514,7 @@ func TestRepack_AbortsWhenReplacementFailsValidation(t *testing.T) {
 }
 
 func TestRepack_ConflictingPackedCopiesBlockDestructiveWork(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF39: injects damage into a CDC chunk, pack record or cached page that the authority-served content no longer reads
 	useLooseLayout(t, "fixture is loose chunks that compact/repack convert (the packed default is covered by the direct-pack and TestLayoutMatrix tests)")
 	fx := buildDeadPackStore(t, 1_000_000, 1_000_000, 84)
 	s, _ := OpenStore(fx.dir)
@@ -33315,17 +33329,22 @@ func TestPackCompression_PhysicalAccounting(t *testing.T) {
 		if u.LiveBytes != uLive || u.DeadBytes != uDead || u.LiveLogicalBytes != uLiveLogical {
 			t.Fatalf("pack %.8s: live=%d dead=%d liveLogical=%d, want %d/%d/%d", u.ID, u.LiveBytes, u.DeadBytes, u.LiveLogicalBytes, uLive, uDead, uLiveLogical)
 		}
+		// Framing per record follows the pack's own format (DF52: 16 or 44 B headers).
+		recordBytes := int64(packRecordBytes)
+		if len(entries) > 0 && entries[0].v2 {
+			recordBytes = packRecordHeaderSizeV2 + packIndexEntrySize
+		}
 		wantPhys := int64(0)
 		if u.LiveRecords > 0 {
-			wantPhys = packFixedBytes + uLive + int64(u.LiveRecords)*packRecordBytes
+			wantPhys = packFixedBytes + uLive + int64(u.LiveRecords)*recordBytes
 		}
-		if u.Reclaimable != u.Size-wantPhys || u.Size != packFixedBytes+uAll+int64(u.Records)*packRecordBytes {
+		if u.Reclaimable != u.Size-wantPhys || u.Size != packFixedBytes+uAll+int64(u.Records)*recordBytes {
 			t.Fatalf("pack %.8s: size=%d reclaimable=%d want physical %d", u.ID, u.Size, u.Reclaimable, wantPhys)
 		}
 		liveStored += uLive
 		deadStored += uDead
 		liveLogical += uLiveLogical
-		allRecords += int64(u.Records)
+		allRecords += int64(u.Records) * recordBytes
 	}
 	if sum.PackedLiveBytes != liveStored || sum.PackedDeadBytes != deadStored || sum.PackedLiveLogicalBytes != liveLogical {
 		t.Fatalf("summary %+v disagrees with per-record totals", sum)
@@ -33334,7 +33353,7 @@ func TestPackCompression_PhysicalAccounting(t *testing.T) {
 		t.Fatalf("want a mix of raw and compressed records: %+v", sum)
 	}
 	if sum.PackCompressionSaved != sum.PackedLogicalBytes-sum.PackedStoredBytes || sum.PackCompressionSaved <= 0 ||
-		sum.PackFileBytes != int64(sum.PackCount)*packFixedBytes+allRecords*packRecordBytes+sum.PackedStoredBytes {
+		sum.PackFileBytes != int64(sum.PackCount)*packFixedBytes+allRecords+sum.PackedStoredBytes {
 		t.Fatalf("physical/stored/logical identities broken: %+v", sum)
 	}
 	if want := float64(sum.PackedLogicalBytes) / float64(sum.PackedStoredBytes); sum.PackCompressionRatio != want || want <= 1 {
@@ -35304,7 +35323,19 @@ func TestBulkReplicate_ThroughStandardReverseProxy(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		px := httptest.NewServer(httputil.NewSingleHostReverseProxy(u))
+		// DF103: the proxy's inbound requests are full duplex. Without that, net/http closes the inbound request
+		// body as the proxy writes its first response bytes, racing the transport's final read of that body
+		// (its check for bytes past Content-Length); a lost race closes the backend connection mid-response
+		// ("ReverseProxy read error during body copy: use of closed network connection", then a truncated
+		// frame). The race is the standard library proxy's, reproduced deterministically by forcing that order
+		// (DF103/code), and it is independent of what the backend sends.
+		rp := httputil.NewSingleHostReverseProxy(u)
+		px := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if err := http.NewResponseController(w).EnableFullDuplex(); err != nil {
+				t.Error(err)
+			}
+			rp.ServeHTTP(w, r)
+		}))
 		t.Cleanup(px.Close)
 		n.cfg.Endpoint = px.URL
 	}
@@ -35425,7 +35456,8 @@ func TestBulkReplicate_InterruptedTransferResumesThroughNegotiation(t *testing.T
 	var uploads atomic.Int64
 	src, dst := newBulkTestPair(t, true, true, body, func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path == zeros3BulkUploadPath && uploads.Add(1) == 4 && failing.Load() {
+			// From the fourth upload on, while failing (DF124: one 503 alone is retried).
+			if r.URL.Path == zeros3BulkUploadPath && uploads.Add(1) >= 4 && failing.Load() {
 				writeSyncError(w, http.StatusServiceUnavailable, "Unavailable", "connection lost")
 				return
 			}
@@ -37752,6 +37784,7 @@ func TestTierRebalance_DryRunThenApplyOnLooseChunks(t *testing.T) {
 func tierPackedStore(t *testing.T, dir string) { t.Helper(); compactTestDir(t, dir) }
 
 func TestTierRebalance_WholePackMoveKeepsBytes(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	useLooseLayout(t, "asserts exact tier plan counts over chunk records; sealed segments add inline manifest records to every plan (tier moves of segment packs: TestP1C_TierMoveCarriesInlineManifests)")
 	dir := t.TempDir()
 	s, _ := OpenStore(dir)
@@ -39775,6 +39808,7 @@ func TestBundle_ImportRequiresExclusiveStore(t *testing.T) {
 }
 
 func TestBundle_PartialOverlapImportsOnlyMissingContent(t *testing.T) {
+	useLooseLayout(t, "counts loose chunk files the import adds (packed-import twin: TestDF90ImportPacksOnlyMissingContent)")
 	g1CDCSpecific(t, "revive")
 	bodies := map[string][]byte{}
 	for i := 0; i < 5; i++ {
@@ -43195,6 +43229,18 @@ func dpPackSets(t *testing.T, dir string) [][][32]byte {
 }
 
 func TestDirectPack_BuilderEmitsSpecPackBytes(t *testing.T) {
+	// DF52: a new store writes pack format 2; with ZEROS3_PACK_FORMAT=1, format 1.
+	for _, v2 := range []bool{false, true} {
+		t.Run(fmt.Sprint("format-v2=", v2), func(t *testing.T) {
+			if !v2 {
+				t.Setenv("ZEROS3_PACK_FORMAT", "1")
+			}
+			directPackSpecBytes(t, v2)
+		})
+	}
+}
+
+func directPackSpecBytes(t *testing.T, v2 bool) {
 	s := newTestStore(t)
 	chunks := [][]byte{genRandomBytes(1, 5000), bytes.Repeat([]byte("a"), 3000), genRandomBytes(2, 17)}
 	b, err := s.newPackBuilder(tierHot, nil, len(chunks))
@@ -43204,7 +43250,11 @@ func TestDirectPack_BuilderEmitsSpecPackBytes(t *testing.T) {
 	for _, c := range chunks {
 		b.Add(sha256.Sum256(c), c)
 	}
-	if b.Records() != 3 || b.LogicalBytes() != 5000+3000+17+3*packRecordHeaderSize {
+	hdrSize, version := 44, byte(1)
+	if v2 {
+		hdrSize, version = 16, 2
+	}
+	if b.Records() != 3 || b.LogicalBytes() != int64(5000+3000+17+3*hdrSize) {
 		t.Fatalf("records=%d logical=%d", b.Records(), b.LogicalBytes())
 	}
 	path, _, err := b.Finish()
@@ -43213,18 +43263,25 @@ func TestDirectPack_BuilderEmitsSpecPackBytes(t *testing.T) {
 	}
 	got, _ := os.ReadFile(path)
 
-	// An independent encoding of the documented pack-v1 layout.
+	// An independent encoding of the documented pack layout (format 1, or format 2:
+	// 8-byte digest anchor, u24 logical, u24 stored, codec, zero byte).
 	var want bytes.Buffer
 	want.WriteString("ZSPK")
-	want.Write([]byte{1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
+	want.Write([]byte{version, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
 	var index bytes.Buffer
 	for _, c := range chunks {
 		sum := sha256.Sum256(c)
 		le32 := func(v uint32) []byte { return binary.LittleEndian.AppendUint32(nil, v) }
-		want.Write(sum[:])
-		want.Write(le32(uint32(len(c))))
-		want.Write(le32(uint32(len(c))))
-		want.Write([]byte{0, 0, 0, 0})
+		if v2 {
+			n := len(c)
+			want.Write(sum[:8])
+			want.Write([]byte{byte(n), byte(n >> 8), byte(n >> 16), byte(n), byte(n >> 8), byte(n >> 16), 0, 0})
+		} else {
+			want.Write(sum[:])
+			want.Write(le32(uint32(len(c))))
+			want.Write(le32(uint32(len(c))))
+			want.Write([]byte{0, 0, 0, 0})
+		}
 		index.Write(sum[:])
 		index.Write(binary.LittleEndian.AppendUint64(nil, uint64(want.Len())))
 		index.Write(le32(uint32(len(c))))
@@ -43237,7 +43294,7 @@ func TestDirectPack_BuilderEmitsSpecPackBytes(t *testing.T) {
 	body := sha256.Sum256(want.Bytes())
 	foot := make([]byte, 0, 64)
 	foot = append(foot, "ZSPF"...)
-	foot = append(foot, 1, 0, 0, 0)
+	foot = append(foot, version, 0, 0, 0)
 	foot = binary.LittleEndian.AppendUint64(foot, 3)
 	foot = binary.LittleEndian.AppendUint64(foot, uint64(indexOff))
 	foot = append(foot, body[:]...)
@@ -43819,25 +43876,35 @@ func TestDirectPackLife_CrashMatrixConverges(t *testing.T) {
 }
 
 func TestDirectPackLife_BodyReadFailureCleansStagingKeepsPublishedPacks(t *testing.T) {
-	setDirectPack(t, 1<<20, 1<<20, false)
-	s, dir := dpOpenStore(t)
-	body := genRandomBytes(81, 3<<20)
-	boom := errors.New("client went away")
-	_, err := s.ingestStream(io.MultiReader(bytes.NewReader(body[:2<<20+100<<10]), iotest.ErrReader(boom)), true, ingestOptions{size: int64(len(body))})
-	if !errors.Is(err, boom) {
-		t.Fatalf("error %v", err)
+	// The pipelined route writes a batch or two behind its reads, so its body
+	// fails later for a pack to have completed by then.
+	old := ingestAblate.noPipe
+	t.Cleanup(func() { ingestAblate.noPipe = old })
+	for _, route := range []struct {
+		pipe       bool
+		size, fail int
+	}{{false, 3 << 20, 2<<20 + 100<<10}, {true, 6 << 20, 4<<20 + 100<<10}} {
+		ingestAblate.noPipe = !route.pipe
+		setDirectPack(t, 1<<20, 1<<20, false)
+		s, dir := dpOpenStore(t)
+		body := genRandomBytes(81, route.size)
+		boom := errors.New("client went away")
+		_, err := s.ingestStream(io.MultiReader(bytes.NewReader(body[:route.fail]), iotest.ErrReader(boom)), true, ingestOptions{size: int64(len(body))})
+		if !errors.Is(err, boom) {
+			t.Fatalf("pipe=%v: error %v", route.pipe, err)
+		}
+		if m, _ := filepath.Glob(filepath.Join(dir, "tmp", "*")); len(m) != 0 {
+			t.Fatalf("pipe=%v: unfinished pack staging left behind: %v", route.pipe, m)
+		}
+		if _, packs := dpCounts(t, dir); packs == 0 {
+			t.Fatalf("pipe=%v: packs completed before the failure should stay published", route.pipe)
+		}
+		dpVerify(t, s, "body failure")
+		if _, err := s.PutObject("b", "k", body, "", nil); err != nil {
+			t.Fatal(err)
+		}
+		dpVerify(t, s, "retry")
 	}
-	if m, _ := filepath.Glob(filepath.Join(dir, "tmp", "*")); len(m) != 0 {
-		t.Fatalf("unfinished pack staging left behind: %v", m)
-	}
-	if _, packs := dpCounts(t, dir); packs == 0 {
-		t.Fatal("packs completed before the failure should stay published")
-	}
-	dpVerify(t, s, "body failure")
-	if _, err := s.PutObject("b", "k", body, "", nil); err != nil {
-		t.Fatal(err)
-	}
-	dpVerify(t, s, "retry")
 }
 
 func TestDirectPackLife_RequestFailuresPublishNoObjectAndOrphansAreGCSafe(t *testing.T) {
@@ -44341,6 +44408,7 @@ func TestUploadPartCopy_ProtocolAndFailures(t *testing.T) {
 }
 
 func TestRepack_KeepUnchangedChecksReplacement(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	useLooseLayout(t, "stage the pack layout before testing recompression")
 	for _, scenario := range []struct {
 		name    string

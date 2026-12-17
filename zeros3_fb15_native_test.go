@@ -37,7 +37,7 @@ func fb15ChangedKeys(f io.ReaderAt, from, to fb15Cursor) (map[fb15Key]bool, int,
 	end, seq, n, applyErr, err := replayJournalRange(f, from.offset, to.offset, from.sequence, false, func(r journalRecord) error {
 		switch r.recType {
 		case recordTypePutObjectRootV2:
-			if bytes.HasPrefix(r.payload, []byte(journalBinPut)) {
+			if journalIsBinPut(r.payload) {
 				var p journalPutPayloadV2
 				if _, err := decodeJournalBinPut(r.payload, &p); err != nil {
 					return err
@@ -47,6 +47,14 @@ func fb15ChangedKeys(f io.ReaderAt, from, to fb15Cursor) (map[fb15Key]bool, int,
 			}
 			fallthrough
 		case recordTypePutObjectRoot, recordTypeDeleteObjectRoot, recordTypeDeleteObjectRootV2:
+			if r.recType == recordTypeDeleteObjectRootV2 && bytes.HasPrefix(r.payload, []byte(journalBinDelete)) { // DF73
+				p, err := decodeJournalBinDelete(r.payload)
+				if err != nil {
+					return err
+				}
+				keys[fb15Key{p.Bucket, p.Key}] = true
+				return nil
+			}
 			var p struct{ Bucket, Key string }
 			if err := json.Unmarshal(r.payload, &p); err != nil {
 				return err

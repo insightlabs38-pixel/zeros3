@@ -162,6 +162,7 @@ func fb04xMutations(f *fb04xFixture) []struct {
 }
 
 func TestFB04X_NoJournalFsyncUnderStoreMu(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	names := fb04xMutations(&fb04xFixture{})
 	for i := range names {
 		name := names[i].name

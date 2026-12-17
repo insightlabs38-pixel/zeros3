@@ -1,0 +1,11 @@
+# baseline a3312015 binary against a DF111 exearc store (features: ['packhdr2', 'seghdr2', 'txnpub', 'manifestbin4', 'journalcompact2', 'recgroup', 'canon', 'mgdstream', 'xd4'])
+$ zeros3-base verify -store /tmp/df111/oldreader
+2026/12/15 20:57:45 zeros3: failed to open store: store: the store requires the "mgdstream" feature, which this build does not support
+exit=0
+$ zeros3-base gc -store /tmp/df111/oldreader
+zeros3: gc failed: store: the store requires the "mgdstream" feature, which this build does not support
+exit=0
+store files unchanged: yes
+$ zeros3-candidate verify
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK

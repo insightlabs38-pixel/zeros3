@@ -1,0 +1,7 @@
+# ZEROS3_DF63_MERGE=1 TestDF63Native: one merge of all 3 runs of r16m (16M rows), output discarded. c9 vs c10 (cursor row buffer no longer escapes; pack numbering by slice).
+c9 DF63MERGE runs=3 rows=16000000 cpu_ns_per_row=280 wall_ns_per_row=291 alloc_B=1067694048
+c10 DF63MERGE runs=3 rows=16000000 cpu_ns_per_row=233 wall_ns_per_row=250 alloc_B=43626176
+c9 DF63MERGE runs=3 rows=16000000 cpu_ns_per_row=295 wall_ns_per_row=306 alloc_B=1067694160
+c10 DF63MERGE runs=3 rows=16000000 cpu_ns_per_row=224 wall_ns_per_row=239 alloc_B=43625848
+c9 DF63MERGE runs=3 rows=16000000 cpu_ns_per_row=267 wall_ns_per_row=275 alloc_B=1067693936
+c10 DF63MERGE runs=3 rows=16000000 cpu_ns_per_row=225 wall_ns_per_row=242 alloc_B=43626064

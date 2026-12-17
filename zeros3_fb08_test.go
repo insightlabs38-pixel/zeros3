@@ -247,15 +247,17 @@ func TestFB08NativeStreamKeepsVerifiedPrefix(t *testing.T) {
 	if err == nil {
 		t.Fatal("truncated signed stream was acknowledged")
 	}
-	reply, err := nativeBatchCall[syncChunkDescriptor, nativeBatchMissing](cfg, nativeBatchNegotiate, descs)
-	mustOK(t, err)
-	if reply.Count != 3 || !bytes.Equal(reply.Bits, []byte{0b110}) {
-		t.Fatalf("destination advertised an incorrect resume bitmap: %+v", reply)
-	}
+	// The client sees the error before the handler returns; negotiate only after
+	// the handler's verified-prefix flush (DF33 hand-off: the bitmap raced it).
 	select {
 	case <-done:
 	case <-time.After(3 * time.Second):
 		t.Fatal("truncated stream did not finish its verified-prefix flush")
+	}
+	reply, err := nativeBatchCall[syncChunkDescriptor, nativeBatchMissing](cfg, nativeBatchNegotiate, descs)
+	mustOK(t, err)
+	if reply.Count != 3 || !bytes.Equal(reply.Bits, []byte{0b110}) {
+		t.Fatalf("destination advertised an incorrect resume bitmap: %+v", reply)
 	}
 	emitted := 0
 	err = postNativeStream(t.Context(), cfg, records[1:], func(_ context.Context, emit func(int, []byte) error) error {
@@ -493,7 +495,14 @@ func TestFB08NativeWireSelection(t *testing.T) {
 			t.Logf("wire pair=%d case=%s raw_bytes=%d selected_bytes=%d raw_ms=%.3f selected_ms=%.3f",
 				repeat, stimulus.name, raw, chosen, float64(rawTime)/float64(time.Millisecond), float64(chosenTime)/float64(time.Millisecond))
 			if stimulus.name == "text-slow" {
-				if chosen >= raw/2 || chosenTime >= 8*rawTime/10 {
+				// The selector weighs measured compression time against the link budget. Under the race detector
+				// compression is several times slower, so choosing the raw format there is correct; what must hold
+				// in every build is that selection never inflates the wire nor stalls the transfer.
+				if testRace {
+					if chosen > raw || chosenTime > 2*rawTime+100*time.Millisecond {
+						t.Fatalf("race build: selection inflated or stalled the transfer (raw %d/%v, selected %d/%v)", raw, rawTime, chosen, chosenTime)
+					}
+				} else if chosen >= raw/2 || chosenTime >= 8*rawTime/10 {
 					t.Fatal("selected text compression did not improve the throttled transfer")
 				}
 			} else if chosen != raw {

@@ -61,7 +61,7 @@ func df31Read(s *Store, key string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	rd := s.newStreamReader(sm, byteRange{0, entry.size - 1})
+	rd := s.openServedReader(sm, byteRange{0, entry.size - 1})
 	defer rd.close()
 	var got []byte
 	for {
@@ -202,13 +202,20 @@ func df31RemoteKeys(t *testing.T, r *df22Remote) int {
 	t.Helper()
 	page, err := r.store.ListObjectsV2(r.bucket, "", "", "", 10000)
 	mustOK(t, err)
-	return len(page.contents)
+	n := 0
+	for _, c := range page.contents {
+		if !strings.Contains(c.key, "/meta/") { // payload only: DF38's registry lives in meta/
+			n++
+		}
+	}
+	return n
 }
 
 // TestDF31OnlinePlacementLifecycle: with traffic running, passes move history
 // to cold, offload it, keep reads exact; after deletion and pruning they
 // retire the stubs and collect the remote objects. No pass needs exclusivity.
 func TestDF31OnlinePlacementLifecycle(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	r := newDF22Remote(t)
 	dir, cur := df31Fixture(t, r, 8)
 	oldGrace := remoteGrace
@@ -304,6 +311,7 @@ func TestDF31OnlinePlacementLifecycle(t *testing.T) {
 // reader lease; a pass must not publish stubs it cannot see, and nothing it
 // uploaded is left live.
 func TestDF31SharedOpenerDefersStubs(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	r := newDF22Remote(t)
 	dir, cur := df31Fixture(t, r, 3)
 	s, err := openStoreWith(dir, true, true, true)
@@ -353,6 +361,7 @@ func TestDF31SharedOpenerDefersStubs(t *testing.T) {
 // boundary while readers run, then reopens: reads are exact, verify passes,
 // and the next passes converge with nothing stranded.
 func TestDF31OffloadCuts(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	for _, point := range []string{hookRemoteAfterUpload, hookRemoteVerified, hookRemoteAfterSidecar, hookRemoteAfterStub} {
 		t.Run(point, func(t *testing.T) {
 			r := newDF22Remote(t)
@@ -438,14 +447,17 @@ var _ = os.Remove
 // to pruning (F8-004). Online passes carry its live member into a new object,
 // retire the bundle and collect it; nothing live is lost.
 func TestDF31RemoteCompaction(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	r := newDF22Remote(t)
 	dir, bodies := df22Store(t, 16, 1_200_000)
 	df22Init(t, dir, r, "compact")
 	// Everything stays cold: this test is about the remote objects only.
 	mustOK(t, saveTierPolicy(dir, tierPolicy{rules: []tierPolicyRule{{Scope: "current", Bucket: "b", Tier: "cold"}, {Scope: "history", Bucket: "b", Tier: "cold"}}}))
-	oldGrace := remoteGrace
-	remoteGrace = 0
-	t.Cleanup(func() { remoteGrace = oldGrace })
+	oldGrace, oldHold := remoteGrace, remoteBundleHold
+	// DF118: compaction's small output offloads in the pass that wrote it, as
+	// df31Converge expects (the online bundle hold has its own test).
+	remoteGrace, remoteBundleHold = 0, 0
+	t.Cleanup(func() { remoteGrace, remoteBundleHold = oldGrace, oldHold })
 	s, err := openStoreWith(dir, true, true, true)
 	mustOK(t, err)
 	defer s.Close()

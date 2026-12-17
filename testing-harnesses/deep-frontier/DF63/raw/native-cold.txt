@@ -1,0 +1,25 @@
+# Cold rows: ZEROS3_DF63_COLD=1 evicts run files (fsync + POSIX_FADV_DONTNEED) before open; 20k probes per mix on r16m; inc vs c10 alternating.
+cold inc DF63OPEN cpu_us=139067 wall_us=134979
+cold inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=785 best_cpu_ns=832 rows_per=0.000 many_ns=608 many_cpu_ns=614 par4_ns=148
+cold inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=5972 best_ns=15258 best_cpu_ns=7536 rows_per=0.299 many_ns=482 many_cpu_ns=488 par4_ns=141
+cold inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=20000 best_ns=44769 best_cpu_ns=22498 rows_per=0.999 many_ns=747 many_cpu_ns=753 par4_ns=202
+cold c10 DF63OPEN cpu_us=135108 wall_us=134574
+cold c10 DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=491 best_cpu_ns=458 rows_per=0.000 many_ns=206 many_cpu_ns=206 par4_ns=104
+cold c10 DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=6025 best_ns=18533 best_cpu_ns=7787 rows_per=0.302 many_ns=582 many_cpu_ns=584 par4_ns=219
+cold c10 DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=20000 best_ns=35267 best_cpu_ns=17642 rows_per=1.000 many_ns=725 many_cpu_ns=731 par4_ns=326
+cold inc DF63OPEN cpu_us=162499 wall_us=161062
+cold inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=575 best_cpu_ns=556 rows_per=0.000 many_ns=412 many_cpu_ns=417 par4_ns=166
+cold inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=6027 best_ns=16222 best_cpu_ns=8257 rows_per=0.302 many_ns=453 many_cpu_ns=486 par4_ns=176
+cold inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=20000 best_ns=53337 best_cpu_ns=25659 rows_per=0.999 many_ns=1214 many_cpu_ns=1226 par4_ns=229
+cold c10 DF63OPEN cpu_us=160559 wall_us=160051
+cold c10 DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=599 best_cpu_ns=544 rows_per=0.000 many_ns=332 many_cpu_ns=291 par4_ns=140
+cold c10 DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=6010 best_ns=13338 best_cpu_ns=6609 rows_per=0.301 many_ns=460 many_cpu_ns=464 par4_ns=178
+cold c10 DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=20000 best_ns=47493 best_cpu_ns=21383 rows_per=1.000 many_ns=1311 many_cpu_ns=1316 par4_ns=342
+cold inc DF63OPEN cpu_us=148474 wall_us=153325
+cold inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=695 best_cpu_ns=667 rows_per=0.000 many_ns=580 many_cpu_ns=586 par4_ns=152
+cold inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=6004 best_ns=15285 best_cpu_ns=7564 rows_per=0.300 many_ns=721 many_cpu_ns=727 par4_ns=187
+cold inc DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=20000 best_ns=41522 best_cpu_ns=22104 rows_per=0.999 many_ns=1085 many_cpu_ns=1091 par4_ns=231
+cold c10 DF63OPEN cpu_us=161890 wall_us=160842
+cold c10 DF63LOOKUP records=16000000 levels=3 runs=3 hit=0 found=0 best_ns=937 best_cpu_ns=965 rows_per=0.000 many_ns=355 many_cpu_ns=355 par4_ns=169
+cold c10 DF63LOOKUP records=16000000 levels=3 runs=3 hit=30 found=5974 best_ns=15873 best_cpu_ns=8011 rows_per=0.299 many_ns=569 many_cpu_ns=571 par4_ns=223
+cold c10 DF63LOOKUP records=16000000 levels=3 runs=3 hit=100 found=20000 best_ns=43849 best_cpu_ns=20773 rows_per=1.000 many_ns=771 many_cpu_ns=775 par4_ns=351

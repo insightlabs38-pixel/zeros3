@@ -1,0 +1,67 @@
+R1 PASS exact: 80 lane receipts; failures: none
+R2 PASS h80 recall wall CAND 15.00 s / INC 228.63 s = 0.066 (<= 0.20)
+R2 PASS h80 restore wall CAND 16.41 s / INC 230.35 s = 0.071 (<= 0.25)
+R3 FAIL h80 verifydeep wall CAND 76.05 s / INC 78.06 s = 0.974 (<= 0.50)
+R4 PASS h80 tiermove wall CAND 15.08 s / INC 20.33 s = 0.742 (<= 0.90)
+R4 PASS h80 scrub wall CAND 7.89 s / INC 10.69 s = 0.738 (<= 0.90)
+R5 PASS h0 recall wall 4.11 / 5.54 = 0.742 (<= 1.15)
+R5 PASS h0 tiermove wall 4.15 / 4.16 = 0.999 (<= 1.15)
+R5 PASS h0 scrub wall 1.62 / 1.65 = 0.983 (<= 1.15)
+R5 PASS h0 verifydeep wall 6.60 / 6.27 = 1.053 (<= 1.15)
+R5 PASS h0 backup wall 0.20 / 0.21 = 0.952 (<= 1.15)
+R5 PASS h0 restore wall 5.71 / 7.48 = 0.764 (<= 1.15)
+R5 PASS hj recall wall 11.17 / 135.20 = 0.083 (<= 1.00, one rep)
+R5 FAIL hj verifydeep wall 69.38 / 47.41 = 1.463 (<= 1.00, one rep)
+R5 PASS hj restore wall 13.00 / 136.85 = 0.095 (<= 1.00, one rep)
+R6 PASS h80 recall GETs 24 / 2606 = 0.0092 (<= 0.05)
+R6 FAIL h80 verifydeep GETs 1280 / 3045 = 0.4204 (<= 0.10)
+R7 PASS h0 backup peak RSS CAND 37.7 MiB / INC 37.0 MiB (+0.6, <= +64)
+R7 PASS h0 recall peak RSS CAND 52.8 MiB / INC 23.1 MiB (+29.6, <= +64)
+R7 PASS h0 restore peak RSS CAND 52.0 MiB / INC 29.4 MiB (+22.6, <= +64)
+R7 PASS h0 scrub peak RSS CAND 72.4 MiB / INC 37.4 MiB (+35.1, <= +64)
+R7 PASS h0 tiermove peak RSS CAND 48.5 MiB / INC 22.7 MiB (+25.8, <= +64)
+R7 PASS h0 verifydeep peak RSS CAND 240.5 MiB / INC 185.3 MiB (+55.2, <= +64)
+R7 PASS h80 backup peak RSS CAND 38.6 MiB / INC 38.6 MiB (+-0.0, <= +64)
+R7 PASS h80 recall peak RSS CAND 43.9 MiB / INC 23.4 MiB (+20.5, <= +64)
+R7 PASS h80 restore peak RSS CAND 47.2 MiB / INC 30.7 MiB (+16.5, <= +64)
+R7 PASS h80 scrub peak RSS CAND 71.8 MiB / INC 36.3 MiB (+35.5, <= +64)
+R7 PASS h80 tiermove peak RSS CAND 46.9 MiB / INC 23.1 MiB (+23.9, <= +64)
+R7 PASS h80 verifydeep peak RSS CAND 215.2 MiB / INC 176.3 MiB (+38.9, <= +64)
+R7 PASS hj backup peak RSS CAND 36.4 MiB / INC 40.3 MiB (+-3.9, <= +64)
+R7 PASS hj recall peak RSS CAND 47.4 MiB / INC 23.3 MiB (+24.1, <= +64)
+R7 PASS hj restore peak RSS CAND 49.8 MiB / INC 29.1 MiB (+20.7, <= +64)
+R7 PASS hj verifydeep peak RSS CAND 234.5 MiB / INC 188.4 MiB (+46.2, <= +64)
+
+per lane medians (wall s, peak RSS MiB, GETs, GET MB):
+h0   backup     CAND n=3 wall     0.20 rss   37.7 gets 10 bytes 85.4  walls=[0.22, 0.2, 0.2]
+h0   backup     INC  n=3 wall     0.21 rss   37.0 gets 10 bytes 85.4  walls=[0.24, 0.19, 0.21]
+h0   recall     CAND n=3 wall     4.11 rss   52.8 gets 24 bytes 85.2  walls=[4.01, 4.11, 4.35]
+h0   recall     INC  n=3 wall     5.54 rss   23.1 gets 2606 bytes 85.2  walls=[5.52, 5.54, 5.69]
+h0   restore    CAND n=3 wall     5.71 rss   52.0 gets 24 bytes 85.2  walls=[5.71, 5.71, 5.77]
+h0   restore    INC  n=3 wall     7.48 rss   29.4 gets 2606 bytes 85.2  walls=[7.74, 6.47, 7.48]
+h0   scrub      CAND n=3 wall     1.62 rss   72.4 gets 30 bytes 85.7  walls=[1.62, 1.63, 1.55]
+h0   scrub      INC  n=3 wall     1.65 rss   37.4 gets 94 bytes 85.7  walls=[1.66, 1.63, 1.65]
+h0   tiermove   CAND n=3 wall     4.15 rss   48.5 gets 24 bytes 85.2  walls=[4.15, 4.1, 4.36]
+h0   tiermove   INC  n=3 wall     4.16 rss   22.7 gets 88 bytes 85.2  walls=[4.23, 4.16, 4.16]
+h0   verifydeep CAND n=3 wall     6.60 rss  240.5 gets 1741 bytes 140.4  walls=[6.6, 6.44, 6.94]
+h0   verifydeep INC  n=3 wall     6.27 rss  185.3 gets 3046 bytes 162.8  walls=[6.27, 5.93, 6.34]
+h80  backup     CAND n=3 wall     7.67 rss   38.6 gets 10 bytes 85.4  walls=[7.67, 7.61, 7.68]
+h80  backup     INC  n=3 wall     7.77 rss   38.6 gets 10 bytes 85.4  walls=[7.77, 7.67, 7.77]
+h80  recall     CAND n=3 wall    15.00 rss   43.9 gets 24 bytes 85.2  walls=[15.0, 15.1, 14.93]
+h80  recall     INC  n=3 wall   228.63 rss   23.4 gets 2606 bytes 85.2  walls=[228.63, 228.81, 228.48]
+h80  restore    CAND n=3 wall    16.41 rss   47.2 gets 24 bytes 85.2  walls=[16.41, 16.06, 16.46]
+h80  restore    INC  n=3 wall   230.35 rss   30.7 gets 2606 bytes 85.2  walls=[230.79, 230.35, 230.14]
+h80  scrub      CAND n=3 wall     7.89 rss   71.8 gets 30 bytes 85.7  walls=[7.89, 7.84, 7.92]
+h80  scrub      INC  n=3 wall    10.69 rss   36.3 gets 94 bytes 85.7  walls=[10.69, 11.01, 10.21]
+h80  tiermove   CAND n=3 wall    15.08 rss   46.9 gets 24 bytes 85.2  walls=[15.09, 15.08, 15.03]
+h80  tiermove   INC  n=3 wall    20.33 rss   23.1 gets 88 bytes 85.2  walls=[21.99, 20.33, 20.19]
+h80  verifydeep CAND n=3 wall    76.05 rss  215.2 gets 1280 bytes 126.7  walls=[76.08, 75.92, 76.05]
+h80  verifydeep INC  n=3 wall    78.06 rss  176.3 gets 3045 bytes 162.8  walls=[80.34, 78.06, 77.81]
+hj   backup     CAND n=1 wall     4.10 rss   36.4 gets 10 bytes 85.4  walls=[4.1]
+hj   backup     INC  n=1 wall     4.11 rss   40.3 gets 10 bytes 85.4  walls=[4.11]
+hj   recall     CAND n=1 wall    11.17 rss   47.4 gets 24 bytes 85.2  walls=[11.17]
+hj   recall     INC  n=1 wall   135.20 rss   23.3 gets 2606 bytes 85.2  walls=[135.2]
+hj   restore    CAND n=1 wall    13.00 rss   49.8 gets 24 bytes 85.2  walls=[13.0]
+hj   restore    INC  n=1 wall   136.85 rss   29.1 gets 2606 bytes 85.2  walls=[136.85]
+hj   verifydeep CAND n=1 wall    69.38 rss  234.5 gets 1743 bytes 140.4  walls=[69.38]
+hj   verifydeep INC  n=1 wall    47.41 rss  188.4 gets 3045 bytes 162.8  walls=[47.41]

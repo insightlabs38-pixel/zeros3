@@ -495,7 +495,7 @@ func df18OpenIndex(root, dir string, format int) (*df18RunIndex, error) {
 	where := map[df18PackName]uint32{}
 	for i, f := range files {
 		where[df18PackName{f.t, f.name}] = uint32(i)
-		ix.st.packs = append(ix.st.packs, packInfo{id: strings.TrimSuffix(f.name, packFileSuffix), tier: f.t, path: f.path})
+		ix.st.packs = append(ix.st.packs, packInfo{id: strings.TrimSuffix(f.name, packFileSuffix), tier: f.t, path: f.path, v2: df52PackV2(f.path)})
 	}
 	covered := make([]bool, len(files))
 	for _, name := range m.Runs {

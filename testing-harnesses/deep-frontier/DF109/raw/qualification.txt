@@ -1,0 +1,15 @@
+# DF108+DF109 combined candidate qualification
+Tested SHA: c6240416f7f059e6feb3982709a5650ada9e9d8d (research/df108-109-integration): merge 10ed24cf8 of DF109_READY
+ffefcaee5 (engine 61830ea8c) and DF108_READY 312a51a1f (candidate a0117097d), generated sections regenerated, plus
+c6240416f moving the env-gated corpus exactness test into the df109lab harness. Host 4 vCPU, Go 1.27.0.
+Interaction tests on 10ed24cf8: go test -run 'TestDF108|TestDF109|TestB9Exe|TestDF45|TestB8' -> ok (207 s).
+First attempt on 10ed24cf8: validate.sh fast PASS (188 s); validate.sh authority FAIL (944 s): retire-all lane 2284 pass,
+  283 skip, 1 unexpected skip = 1 failing (TestDF109PclnCorpus skipped without DF109_EXE_FILES, not in the skip
+  policy); native suite 109 pass. Fixed by c6240416f (test moved out of routine discovery; no engine change).
+On the tested SHA, once each:
+scripts/validate.sh fast -> PASS (109 s): gofmt, vet, source/test maps;
+  t1run normal (subset, non-strict): 2313 selected of 2686, 2021 pass, 292 skip; 0 unexpected skips, 0 failing
+scripts/validate.sh authority -> PASS (884 s), strict, both lanes:
+  t1run authority (retire-all lane): 2566 selected of 2686, 2284 pass, 282 skip; 0 unexpected skips, 0 failing
+  t1run normal (native authority suite): 120 selected of 2686, 109 pass, 11 skip; 0 unexpected skips, 0 failing
+Not run: authority-race, broad race, root-qualify/full root, qualify/all/normal. No concurrency or ownership changed.

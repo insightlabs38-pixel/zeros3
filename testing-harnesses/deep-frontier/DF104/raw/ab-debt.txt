@@ -1,0 +1,47 @@
+# TestDF104LabDebt (code/, tag df104lab), 128-byte PUTs into one bucket; pin = baseline fd67455d binary, cand2 = candidate
+# round 1 order pin,cand2; round 2 (fill and reopen1 only) order cand2,pin. reopen-replay ignores the checkpoint (full replay).
+# workloads: uniform40k DF104_KEYS=40000 DF104_PUTS=440000; hot1-prune1000 KEYS=1 PUTS=200000 PRUNE=1000 KEEP=1; 4k-prune5000 KEYS=4000 PUTS=200000 PRUNE=5000
+r=1 w=uniform40k arm=pin DF104 phase=debt-fill wall_ms=67427.82 cpu_ms=46542.07 alloc_mb=8040.12 mallocs=39283376 read_kb=290921 write_kb=676772 keys=40000 puts=440000 prune=0 pruned=0
+r=1 w=uniform40k arm=pin DF104 phase=debt-state ckpts=0 covered=-1 journal_end=91608937 suffix=91608937 table_rows=0 overlay=80000 ckpt_bytes=0 journal_dir_bytes=91613577
+r=1 w=uniform40k arm=pin DF104 phase=debt-reopen0 wall_ms=570.63 cpu_ms=582.24 alloc_mb=266.92 mallocs=3121164 read_kb=114676 write_kb=0 
+r=1 w=uniform40k arm=pin DF104 phase=debt-reopen1 wall_ms=563.09 cpu_ms=579.33 alloc_mb=266.76 mallocs=3121153 read_kb=114676 write_kb=0 
+r=1 w=uniform40k arm=pin DF104 phase=debt-reopen-shared wall_ms=516.23 cpu_ms=526.93 alloc_mb=266.91 mallocs=3121091 read_kb=114676 write_kb=0 
+r=1 w=uniform40k arm=pin DF104 phase=debt-reopen-replay wall_ms=603.08 cpu_ms=609.73 alloc_mb=267.00 mallocs=3121161 read_kb=114676 write_kb=0 
+r=1 w=uniform40k arm=cand2 DF104 phase=debt-fill wall_ms=66280.58 cpu_ms=45512.09 alloc_mb=8437.65 mallocs=42557883 read_kb=456670 write_kb=759712 keys=40000 puts=440000 prune=0 pruned=0
+r=1 w=uniform40k arm=cand2 DF104 phase=debt-state ckpts=4 covered=74522885 journal_end=91611660 suffix=17088775 table_rows=80000 overlay=80000 ckpt_bytes=35148094 journal_dir_bytes=126764394
+r=1 w=uniform40k arm=cand2 DF104 phase=debt-reopen0 wall_ms=543.09 cpu_ms=673.04 alloc_mb=259.43 mallocs=1938056 read_kb=206953 write_kb=0 
+r=1 w=uniform40k arm=cand2 DF104 phase=debt-reopen1 wall_ms=537.27 cpu_ms=633.28 alloc_mb=258.14 mallocs=1937661 read_kb=205718 write_kb=0 
+r=1 w=uniform40k arm=cand2 DF104 phase=debt-reopen-shared wall_ms=544.54 cpu_ms=654.45 alloc_mb=258.00 mallocs=1937547 read_kb=205553 write_kb=0 
+r=1 w=uniform40k arm=cand2 DF104 phase=debt-reopen-replay wall_ms=559.19 cpu_ms=574.95 alloc_mb=266.45 mallocs=3121652 read_kb=114754 write_kb=0 
+r=1 w=hot1-prune1000 arm=pin DF104 phase=debt-fill wall_ms=29050.09 cpu_ms=18727.60 alloc_mb=4017.05 mallocs=17844668 read_kb=124273 write_kb=291402 keys=1 puts=200000 prune=1000 pruned=199998
+r=1 w=hot1-prune1000 arm=pin DF104 phase=debt-state ckpts=0 covered=-1 journal_end=51164220 suffix=51164220 table_rows=0 overlay=2 ckpt_bytes=0 journal_dir_bytes=51168860
+r=1 w=hot1-prune1000 arm=pin DF104 phase=debt-reopen0 wall_ms=392.99 cpu_ms=418.44 alloc_mb=224.48 mallocs=1810882 read_kb=80477 write_kb=0 
+r=1 w=hot1-prune1000 arm=pin DF104 phase=debt-reopen1 wall_ms=382.00 cpu_ms=409.99 alloc_mb=224.57 mallocs=1810897 read_kb=80477 write_kb=0 
+r=1 w=hot1-prune1000 arm=pin DF104 phase=debt-reopen-shared wall_ms=387.33 cpu_ms=420.56 alloc_mb=224.46 mallocs=1810817 read_kb=80477 write_kb=0 
+r=1 w=hot1-prune1000 arm=pin DF104 phase=debt-reopen-replay wall_ms=367.96 cpu_ms=401.76 alloc_mb=224.48 mallocs=1810873 read_kb=80477 write_kb=0 
+r=1 w=hot1-prune1000 arm=cand2 DF104 phase=debt-fill wall_ms=30710.72 cpu_ms=19643.44 alloc_mb=4026.71 mallocs=17846169 read_kb=173600 write_kb=291579 keys=1 puts=200000 prune=1000 pruned=199998
+r=1 w=hot1-prune1000 arm=cand2 DF104 phase=debt-state ckpts=3 covered=50335841 journal_end=51167111 suffix=831270 table_rows=2 overlay=2 ckpt_bytes=87066 journal_dir_bytes=51258817
+r=1 w=hot1-prune1000 arm=cand2 DF104 phase=debt-reopen0 wall_ms=151.56 cpu_ms=205.28 alloc_mb=44.61 mallocs=34691 read_kb=80650 write_kb=0 
+r=1 w=hot1-prune1000 arm=cand2 DF104 phase=debt-reopen1 wall_ms=126.11 cpu_ms=177.19 alloc_mb=44.61 mallocs=34686 read_kb=80650 write_kb=0 
+r=1 w=hot1-prune1000 arm=cand2 DF104 phase=debt-reopen-shared wall_ms=154.81 cpu_ms=204.55 alloc_mb=44.59 mallocs=34616 read_kb=80650 write_kb=0 
+r=1 w=hot1-prune1000 arm=cand2 DF104 phase=debt-reopen-replay wall_ms=375.16 cpu_ms=402.55 alloc_mb=225.01 mallocs=1811389 read_kb=80481 write_kb=0 
+r=1 w=4k-prune5000 arm=pin DF104 phase=debt-fill wall_ms=30365.14 cpu_ms=19311.33 alloc_mb=3955.39 mallocs=19695366 read_kb=124364 write_kb=299880 keys=4000 puts=200000 prune=5000 pruned=192000
+r=1 w=4k-prune5000 arm=pin DF104 phase=debt-state ckpts=0 covered=-1 journal_end=60164819 suffix=60164819 table_rows=0 overlay=8000 ckpt_bytes=0 journal_dir_bytes=60169459
+r=1 w=4k-prune5000 arm=pin DF104 phase=debt-reopen0 wall_ms=654.62 cpu_ms=680.40 alloc_mb=310.34 mallocs=2668314 read_kb=89251 write_kb=0 
+r=1 w=4k-prune5000 arm=pin DF104 phase=debt-reopen1 wall_ms=575.06 cpu_ms=614.80 alloc_mb=310.18 mallocs=2668311 read_kb=89251 write_kb=0 
+r=1 w=4k-prune5000 arm=pin DF104 phase=debt-reopen-shared wall_ms=553.92 cpu_ms=595.50 alloc_mb=310.35 mallocs=2668256 read_kb=89251 write_kb=0 
+r=1 w=4k-prune5000 arm=pin DF104 phase=debt-reopen-replay wall_ms=541.77 cpu_ms=580.12 alloc_mb=310.36 mallocs=2668307 read_kb=89251 write_kb=0 
+r=1 w=4k-prune5000 arm=cand2 DF104 phase=debt-fill wall_ms=32676.47 cpu_ms=20426.27 alloc_mb=3987.92 mallocs=19943326 read_kb=177015 write_kb=303383 keys=4000 puts=200000 prune=5000 pruned=192000
+r=1 w=4k-prune5000 arm=cand2 DF104 phase=debt-state ckpts=3 covered=50336153 journal_end=60166358 suffix=9830205 table_rows=8000 overlay=8000 ckpt_bytes=1168482 journal_dir_bytes=61339480
+r=1 w=4k-prune5000 arm=cand2 DF104 phase=debt-reopen0 wall_ms=344.88 cpu_ms=391.24 alloc_mb=96.44 mallocs=492994 read_kb=91534 write_kb=0 
+r=1 w=4k-prune5000 arm=cand2 DF104 phase=debt-reopen1 wall_ms=195.86 cpu_ms=245.24 alloc_mb=96.29 mallocs=492987 read_kb=91534 write_kb=0 
+r=1 w=4k-prune5000 arm=cand2 DF104 phase=debt-reopen-shared wall_ms=207.10 cpu_ms=261.43 alloc_mb=96.19 mallocs=492913 read_kb=91534 write_kb=0 
+r=1 w=4k-prune5000 arm=cand2 DF104 phase=debt-reopen-replay wall_ms=685.95 cpu_ms=700.11 alloc_mb=309.52 mallocs=2668802 read_kb=89256 write_kb=0 
+r=2 w=hot1-prune1000 arm=cand2 DF104 phase=debt-fill wall_ms=27966.38 cpu_ms=17898.97 alloc_mb=4031.98 mallocs=17846220 read_kb=173601 write_kb=291574 keys=1 puts=200000 prune=1000 pruned=199998
+r=2 w=hot1-prune1000 arm=cand2 DF104 phase=debt-reopen1 wall_ms=162.12 cpu_ms=213.79 alloc_mb=44.68 mallocs=34667 read_kb=80648 write_kb=0 
+r=2 w=hot1-prune1000 arm=pin DF104 phase=debt-fill wall_ms=29333.31 cpu_ms=18598.51 alloc_mb=4014.86 mallocs=17844356 read_kb=124271 write_kb=291407 keys=1 puts=200000 prune=1000 pruned=199998
+r=2 w=hot1-prune1000 arm=pin DF104 phase=debt-reopen1 wall_ms=366.28 cpu_ms=396.43 alloc_mb=224.47 mallocs=1810863 read_kb=80480 write_kb=0 
+r=2 w=4k-prune5000 arm=cand2 DF104 phase=debt-fill wall_ms=28933.47 cpu_ms=18938.74 alloc_mb=3986.98 mallocs=19944566 read_kb=177010 write_kb=303380 keys=4000 puts=200000 prune=5000 pruned=192000
+r=2 w=4k-prune5000 arm=cand2 DF104 phase=debt-reopen1 wall_ms=238.31 cpu_ms=290.30 alloc_mb=96.21 mallocs=492978 read_kb=91532 write_kb=0 
+r=2 w=4k-prune5000 arm=pin DF104 phase=debt-fill wall_ms=30082.75 cpu_ms=19259.90 alloc_mb=3956.42 mallocs=19695474 read_kb=124363 write_kb=299884 keys=4000 puts=200000 prune=5000 pruned=192000
+r=2 w=4k-prune5000 arm=pin DF104 phase=debt-reopen1 wall_ms=565.09 cpu_ms=606.01 alloc_mb=310.27 mallocs=2668312 read_kb=89252 write_kb=0 

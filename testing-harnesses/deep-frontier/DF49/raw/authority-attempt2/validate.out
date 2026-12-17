@@ -1,0 +1,46 @@
+== authority: running (log /tmp/claude-0/s/531895914632/scratchpad/vlog/authority.log)
+== authority: FAIL rc=1 (1300s) -- last lines of /tmp/claude-0/s/531895914632/scratchpad/vlog/authority.log:
+PASS    0.04s TestSnapshot_SurvivesRestart
+PASS    0.02s TestSnapshot_VerifyReportsCorruptSnapshot
+PASS    0.07s TestStats_ExactSharingArrangement
+PASS    0.01s TestStats_JSONFieldNamesMatchSpec
+PASS    0.08s TestStats_ReclaimableAfterDelete
+PASS    1.09s TestStorageEfficiencyProof_VersionHistoryIsCheap
+PASS    0.02s TestStore_FormatJSONContents
+PASS    0.04s TestStore_NewInitialization
+PASS    0.00s TestStore_StableV1Constants
+PASS    0.01s TestStore_UnsupportedFormatRejected
+PASS    0.16s TestStreamingGet_Corruption
+PASS    0.07s TestStreamingGet_HeadAndConditionalsSkipPayload
+PASS  714.80s TestStreamingGet_Matrix
+PASS    1.63s TestStreamingMultipart_UploadPart
+PASS    0.14s TestStreamingPut_ConcurrentCreateOnly
+PASS    0.58s TestStreamingPut_ConditionalHistory
+PASS    1.27s TestStreamingPut_HTTPMatrix
+PASS    0.36s TestStreamingPut_InterruptedBodies
+[2075/2075]
+--- FAIL TestFB03_ConcurrentSinksLinearizable (4.1s)
+=== RUN   TestFB03_ConcurrentSinksLinearizable
+=== RUN   TestFB03_ConcurrentSinksLinearizable/seed-loose
+=== NAME  TestFB03_ConcurrentSinksLinearizable
+    zeros3_fb03_cas_test.go:541: maintenance: chunk 8cc840fe6ef6eb05898d2be5ba9442e6b35206ecf2ed1a58d553ede44cc34390 is not readable outside the retired packs: open /tmp/claude-0/s/531895914632/scratchpad/vlog/t1/tmp/620/76/TestFB03_ConcurrentSinksLinearizable632024153/001/chunks/8c/c8/8cc840fe6ef6eb05898d2be5ba9442e6b35206ecf2ed1a58d553ede44cc34390: file does not exist
+--- FAIL: TestFB03_ConcurrentSinksLinearizable (4.09s)
+
+t1run authority (subset, strict): 2175 selected of 2295, 2075 fresh, 100 reused: 1937 pass, 237 skip, 1 fail; 0 unexpected skips, 1 failing; build 2.3s wall 1289.7s (test wall 10078s, cpu 4784s = 93% of 4 jobs, idle slots 0s, peak rss 1762 MiB, scratch 641 MiB) bin=2a9669e0cd74 id=4ce6a4e9 run=20261207T091922Z-007783f59434
+SKIP    0.00s TestAuthorityColumnarHistory
+SKIP    0.00s TestAuthorityErofsExactRecipeEconomics
+SKIP    0.00s TestAuthorityFiveGenerationMatrix
+SKIP    0.00s TestAuthorityHardCorpusEconomics
+SKIP    0.00s TestAuthorityLargeCheck
+SKIP    0.00s TestAuthorityLargeFixture
+SKIP    0.00s TestAuthorityLargeProfile
+SKIP    0.00s TestAuthorityONNXCrossFormatEconomics
+SKIP    0.00s TestAuthorityScaleFixture
+SKIP    0.00s TestAuthorityZN7DecodeScaling
+SKIP    0.00s TestAuthorityZN7RealModels
+[11/11]
+t1run normal (subset, strict): 120 selected of 2295, 11 fresh, 109 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 1.1s wall 2.3s (test wall 0s, cpu 0s = 0% of 4 jobs, idle slots 0s, peak rss 0 MiB, scratch 0 MiB) bin=2a9669e0cd74 id=54deb894 run=20261207T094052Z-0a0f635c5988
+== summary
+  FAIL  1300s  authority
+== FAILED stages: authority
+exit 1

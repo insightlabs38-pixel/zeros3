@@ -1,0 +1,643 @@
+//go:build df116lab
+
+package main
+
+// DF116 lab harness (research; derived from F34 TestF34Lab/TestF34Read). Copied into a disposable engine worktree
+// (baseline or candidate) and built with -tags df116lab; it uses only APIs present in both.
+//
+// TestDF116Lab (DF116_MANIFEST, DF116_KEEP, DF116_POLICY=default|strong, DF116_STAGES of o=optimize, k=offline compact,
+// g=online maintenance) PUTs every version of the manifest, runs the stages, reads every version back exactly and
+// runs verify -deep; it prints DF116STAGE (cpu, wall, io), DF116OPT (report) and DF116BYTES (allocated store bytes).
+// TestDF116Read (DF116_STORE, DF116_MANIFEST) times read classes against the original files (byte-exact oracle):
+// classes r1 r4k r4ka r64k r1m edge rep near seq whole conc4; passes cold (fresh open), warm (same requests),
+// fresh (new requests on the warm store).
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	_ "io"
+	"maps"
+	"math/rand"
+	"os"
+	"io/fs"
+	"path/filepath"
+	"os/exec"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df116Range(s *Store, man manifestV1, off, end int64) ([]byte, error) {
+	rd := s.openObjectReader(man, byteRange{off, end})
+	defer rd.close()
+	out := make([]byte, 0, end-off+1)
+	for {
+		b, err := rd.next()
+		out = append(out, b...)
+		if err != nil {
+			if err.Error() == "EOF" {
+				return out, nil
+			}
+			return out, err
+		}
+	}
+}
+
+func f34CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func f34IO() [4]int64 {
+	var out [4]int64
+	b, err := os.ReadFile("/proc/self/io")
+	if err != nil {
+		return out
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		f := strings.Fields(l)
+		if len(f) != 2 {
+			continue
+		}
+		v, _ := strconv.ParseInt(f[1], 10, 64)
+		switch f[0] {
+		case "rchar:":
+			out[0] = v
+		case "wchar:":
+			out[1] = v
+		case "read_bytes:":
+			out[2] = v
+		case "write_bytes:":
+			out[3] = v
+		}
+	}
+	return out
+}
+
+type f34Row struct {
+	key, path string
+	vi        int
+}
+
+func df116Policy(name string) OptimizePolicy {
+	p := defaultServeOptimizePolicy()
+	switch name {
+	case "", "default":
+	case "strong": // archive profile plus B8 canonical, B9 executables, B10 splice, hard codecs (F34 "strong")
+		p.Profile, p.Order = "archive", "oldest"
+		p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
+		p.Canonical, p.Executables, p.Splice, p.HardCodecs = true, true, true, true
+	case "hot": // DF116: the serving default under the hot (read-latency) profile
+		p.Profile = "hot"
+	case "nozn7": // DF116 ablation: the serving default without ZN7 options
+		p.NoZN7 = true
+	case "norep": // control: the serving default without structural representations
+		p.AllowRep = false
+	case "nodelta": // diagnostic: structural representations only
+		p.AllowDelta = false
+	default:
+		panic("policy " + name)
+	}
+	return p
+}
+
+func df116Stage(name string, c0 time.Duration, w0 time.Time, io0 [4]int64, extra string) {
+	io := f34IO()
+	fmt.Printf("DF116STAGE\t%s\tcpu=%.3f\twall=%.3f\trchar=%d\twchar=%d\twrite_bytes=%d%s\n", name, (f34CPU() - c0).Seconds(),
+		time.Since(w0).Seconds(), io[0]-io0[0], io[1]-io0[1], io[3]-io0[3], extra)
+}
+
+func df116Bytes(dir, stage string) {
+	out, _ := exec.Command("du", "-sB1", dir).Output()
+	app, _ := exec.Command("du", "-sb", dir).Output()
+	fmt.Printf("DF116BYTES\t%s\tallocated=%s\tapparent=%s\n", stage, strings.Fields(string(out))[0], strings.Fields(string(app))[0])
+}
+
+func TestDF116Lab(t *testing.T) {
+	mf := os.Getenv("DF116_MANIFEST")
+	if mf == "" {
+		t.Skip("set DF116_MANIFEST")
+	}
+	hist := f34LoadHist(t, mf)
+	// (no ablations)
+	dir := t.TempDir()
+	if d := os.Getenv("DF116_KEEP"); d != "" {
+		dir = d
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	reuse := os.Getenv("DF116_REUSE") == "1" // run the stages on an existing store built from the same manifest
+	if !reuse {
+		mustOK(t, s.CreateBucket("b"))
+	}
+	c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+	var logical int64
+	nver := 0
+	for _, k := range slices.Sorted(maps.Keys(hist)) {
+		for _, b := range hist[k] {
+			if reuse {
+				break
+			}
+			_, err = s.PutObject("b", k, b, "application/octet-stream", nil)
+			mustOK(t, err)
+			logical += int64(len(b))
+			nver++
+		}
+	}
+	df116Stage("put", c0, w0, io0, fmt.Sprintf("\tkeys=%d\tversions=%d\tlogical=%d", len(hist), nver, logical))
+	mustOK(t, s.Close())
+	df116Bytes(dir, "put")
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	for _, stage := range os.Getenv("DF116_STAGES") {
+		switch stage {
+		case 'o':
+			pol := df116Policy(os.Getenv("DF116_POLICY"))
+			var hwm0 runtime.MemStats
+			runtime.ReadMemStats(&hwm0)
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			if pp := os.Getenv("DF116_PPROF"); pp != "" {
+				pf, err := os.Create(pp)
+				mustOK(t, err)
+				mustOK(t, pprof.StartCPUProfile(pf))
+			}
+			rep, err := s.AuthorityOptimize(t.Context(), pol)
+			if os.Getenv("DF116_PPROF") != "" {
+				pprof.StopCPUProfile()
+			}
+			mustOK(t, err)
+			df116Stage("optimize", c0, w0, io0, fmt.Sprintf("\tapplied=%d\tfailed=%d\twritten=%d\tpolicy=%s\theap_mib=%d", rep.Applied, rep.Failed, rep.Written, os.Getenv("DF116_POLICY"), rep.HeapMiB))
+			r2 := rep // both engines: the whole report without its per-object lists
+			r2.Changes = nil
+			j, _ := json.Marshal(r2)
+			fmt.Printf("DF116OPT\t%s\n", j)
+			forms := map[string]int{}
+			for _, ch := range rep.Changes {
+				forms[ch.To]++
+				fmt.Printf("DF116CHANGE\t%s\t%s\t%s->%s\td%d\t%s\n", ch.SHA[:12], ch.Key, ch.From, ch.To, ch.Depth, ch.Status)
+			}
+			fmt.Printf("DF116STATE\tcdc=%d/%d\tplanned=%d/%d\treps=%d\tdeltas=%d\tcomponents=%d\tmeta=%d\toptions=%d\n", rep.CDCOnly.Bytes, rep.CDCOnly.ComponentBytes, rep.Planned.Bytes, rep.Planned.ComponentBytes, rep.Planned.Reps, rep.Planned.Deltas, rep.Planned.Components, rep.Planned.MetaBytes, rep.Options)
+			fmt.Printf("DF116FORMS\t%v\n", forms)
+		case 'z': // DF116: the legacy group migrator (offers ZN7 containers), as TestAuthorityZN7ModelHistory runs it
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			rep, err := s.AuthorityMigrateContext(t.Context(), AuthPolicy{Order: "oldest", MinSaving: 0.05, MaxDepth: 2, MaxBases: 2, MaxReadAmp: -1, AllowDelta: true, AllowRep: true, Workers: 2, Apply: true})
+			mustOK(t, err)
+			reasons := map[string]int{}
+			for _, p := range rep.Plans {
+				reasons[p.Reason]++
+				fmt.Printf("DF116PLAN\t%.12s\tform=%s\treason=%q\tsaving=%.3f\tadded=%d\tcdc=%d\tbases=%v\n", p.SHA, p.Form, p.Reason, p.Saving, p.AddedBytes, p.CDCBytes, p.Bases)
+			}
+			df116Stage("migrate", c0, w0, io0, fmt.Sprintf("\treasons=%v", reasons))
+		case 'r': // DF116: force structural representations only (kind 8 for models), as TestDF116ForceRep
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			rep, err := s.AuthorityMigrateContext(t.Context(), AuthPolicy{AllowRep: true, MinSaving: -100, Apply: true, Workers: 2, NoZN7: true})
+			mustOK(t, err)
+			forms := map[string]int{}
+			for _, p := range rep.Plans {
+				forms[p.Form]++
+			}
+			df116Stage("forcerep", c0, w0, io0, fmt.Sprintf("\tforms=%v", forms))
+		case 'g':
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			if h := f34Env("DF116_MAINT_LATER_H", 0); h > 0 { // lab: the passes run as if h hours of quiet had passed
+				later := time.Now().Add(time.Duration(h) * time.Hour)
+				maintNow = func() time.Time { return later }
+				defer func() { maintNow = time.Now }()
+			}
+			for range f34Env("DF116_MAINT_PASSES", 4) {
+				mr, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+				mustOK(t, err)
+				fmt.Printf("DF116MAINT\traw_candidate=%d\traw_declined=%d\tdeferred=%d\tdeferred_bytes=%d\tcandidates=%d\trewritten=%d\tloose_packed=%d\tloose_due=%v\n", mr.RawCandidateBytes, mr.RawDeclined, mr.PacksDeferred, mr.DeferredSourceBytes, mr.CandidatePacks, mr.RewriteSourceBytes, mr.LoosePacked, mr.LooseDue)
+			}
+			df116Stage("maint", c0, w0, io0, "")
+		case 'k':
+			mustOK(t, s.Close())
+			c0, w0, io0 := f34CPU(), time.Now(), f34IO()
+			_, err := compactStore(dir, defaultCompactOptions())
+			mustOK(t, err)
+			df116Stage("compact", c0, w0, io0, "")
+			s, err = openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+		}
+		mustOK(t, s.Close())
+		df116Bytes(dir, string(stage))
+		s, err = openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+	}
+	nread := 0
+	for key, vs := range hist {
+		old, _, err := s.ListVersions("b", key)
+		mustOK(t, err)
+		for i := range vs {
+			var man manifestV1
+			if i == len(vs)-1 {
+				_, man, err = s.HeadObject("b", key)
+			} else {
+				man, err = s.readVerifiedManifest(old[i].manifestUUID, old[i].manifestSHA256)
+			}
+			mustOK(t, err)
+			b, err := df116Range(s, man, 0, man.TotalLength-1)
+			mustOK(t, err)
+			if !bytes.Equal(b, vs[i]) {
+				t.Fatalf("%s v%d differs", key, i)
+			}
+			nread++
+		}
+	}
+	mustOK(t, s.Close())
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	c0, w0, io0 = f34CPU(), time.Now(), f34IO()
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("verify -deep: %+v", v.Issues)
+	}
+	df116Stage("verify", c0, w0, io0, "")
+	mustOK(t, s.Close())
+	fmt.Printf("DF116CHECK\treads=%d\texact=%d\tverify_deep=ok\tpeak_rss_kib=%d\n", nread, nread, f34HWM())
+}
+
+func f34LoadHist(t *testing.T, mf string) map[string][][]byte {
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	var rows []f34Row
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		vi, _ := strconv.Atoi(f[1])
+		rows = append(rows, f34Row{f[0], f[5], vi})
+	}
+	slices.SortStableFunc(rows, func(a, b f34Row) int { return a.vi - b.vi })
+	hist := map[string][][]byte{}
+	for _, r := range rows {
+		b, err := os.ReadFile(r.path)
+		mustOK(t, err)
+		hist[r.key] = append(hist[r.key], b)
+	}
+	return hist
+}
+
+func f34Env(name string, def int) int {
+	if v, err := strconv.Atoi(os.Getenv(name)); err == nil {
+		return v
+	}
+	return def
+}
+
+func f34HWMReset() { os.WriteFile("/proc/self/clear_refs", []byte("5"), 0) }
+
+func f34HWM() int64 {
+	b, _ := os.ReadFile("/proc/self/status")
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(l, "VmHWM:") {
+			f := strings.Fields(l)
+			v, _ := strconv.ParseInt(f[1], 10, 64)
+			return v
+		}
+	}
+	return 0
+}
+
+type f34Tgt struct {
+	key string
+	vi  int
+}
+
+type f34Req struct {
+	x        f34Tgt
+	off, end int64 // inclusive end
+}
+
+
+
+
+func f34Requests(class string, seed int64, tg []f34Tgt, hist map[string][][]byte, maxOps int) []f34Req {
+	r := rand.New(rand.NewSource(seed))
+	size := func(x f34Tgt) int64 { return int64(len(hist[x.key][x.vi])) }
+	pick := func() f34Tgt { return tg[r.Intn(len(tg))] }
+	rnd := func(x f34Tgt, n int64) f34Req {
+		sz := size(x)
+		n = min(n, sz)
+		off := int64(0)
+		if sz > n {
+			off = r.Int63n(sz - n + 1)
+		}
+		return f34Req{x, off, off + n - 1}
+	}
+	var out []f34Req
+	switch class {
+	case "r1":
+		for range maxOps {
+			out = append(out, rnd(pick(), 1))
+		}
+	case "r4k", "conc4":
+		for range maxOps {
+			out = append(out, rnd(pick(), 4096))
+		}
+	case "r4ka":
+		for range maxOps {
+			x := pick()
+			sz := size(x)
+			off := int64(0)
+			if sz > 4096 {
+				off = r.Int63n(sz/4096) * 4096
+			}
+			out = append(out, f34Req{x, off, min(off+4095, sz-1)})
+		}
+	case "r64k":
+		for range maxOps {
+			out = append(out, rnd(pick(), 64<<10))
+		}
+	case "r1m":
+		for range max(1, maxOps/4) {
+			out = append(out, rnd(pick(), 1<<20))
+		}
+	case "edge":
+		for _, x := range tg {
+			sz := size(x)
+			out = append(out, f34Req{x, 0, 0}, f34Req{x, sz - 1, sz - 1}, f34Req{x, max(0, sz-4096), sz - 1})
+			if sz > 8192 {
+				out = append(out, f34Req{x, sz/2 - 2048, sz/2 + 2047})
+			}
+		}
+	case "rep":
+		for range max(1, maxOps/8) {
+			q := rnd(pick(), 4096)
+			for range 8 {
+				out = append(out, q)
+			}
+		}
+	case "near":
+		for range max(1, maxOps/8) {
+			x := pick()
+			sz := size(x)
+			a := int64(0)
+			if sz > 8*32<<10 {
+				a = r.Int63n(sz - 8*32<<10)
+			}
+			for i := range int64(8) {
+				off := min(a+i*32<<10, max(0, sz-4096))
+				out = append(out, f34Req{x, off, min(off+4095, sz-1)})
+			}
+		}
+	case "seq":
+		for range max(1, maxOps/16) {
+			x := pick()
+			sz := size(x)
+			a := int64(0)
+			if sz > 16*64<<10 {
+				a = r.Int63n(sz - 16*64<<10)
+			}
+			for i := range int64(16) {
+				off := a + i*64<<10
+				if off >= sz {
+					break
+				}
+				out = append(out, f34Req{x, off, min(off+64<<10-1, sz-1)})
+			}
+		}
+	case "whole":
+		for _, x := range tg {
+			out = append(out, f34Req{x, 0, size(x) - 1})
+		}
+	default:
+		if kib, err := strconv.Atoi(strings.TrimPrefix(class, "rk")); strings.HasPrefix(class, "rk") && err == nil { // DF116: rkN, N KiB
+			for range max(1, maxOps/4) {
+				out = append(out, rnd(pick(), int64(kib)<<10))
+			}
+			break
+		}
+		panic("class " + class)
+	}
+	return out
+}
+
+func TestDF116Read(t *testing.T) {
+	store, mf := os.Getenv("DF116_STORE"), os.Getenv("DF116_MANIFEST")
+	if store == "" || mf == "" {
+		t.Skip("set DF116_STORE and DF116_MANIFEST")
+	}
+	hist := f34LoadHist(t, mf)
+	var tg []f34Tgt
+	for _, k := range slices.Sorted(maps.Keys(hist)) {
+		for i := range hist[k] {
+			tg = append(tg, f34Tgt{k, i})
+		}
+	}
+	classes := strings.Split(f34Or(os.Getenv("DF116_CLASSES"), "r1,r4k,r4ka,r64k,r1m,edge,rep,near,seq,whole,conc4"), ",")
+	seed := int64(f34Env("DF116_SEED", 3434))
+	maxOps := f34Env("DF116_MAXOPS", 64)
+	maxSec := float64(f34Env("DF116_MAXSEC", 90))
+	passes := strings.Split(f34Or(os.Getenv("DF116_PASSES"), "cold,warm"), ",")
+	fmt.Printf("DF116RUN\tstore=%s\ttargets=%d\tclasses=%s\tseed=%d\tmaxops=%d\tgomaxprocs=%d\n", store, len(tg), strings.Join(classes, ","), seed, maxOps, runtime.GOMAXPROCS(0))
+
+	var obsMu sync.Mutex
+	var obsRS repReadStats
+	var obsCT repCodecTrace
+	var obsN int64
+	repSourceObserver = func(st repReadStats, cw repCodecTrace) {
+		obsMu.Lock()
+		obsRS.Chunks += st.Chunks
+		obsRS.StoredBytes += st.StoredBytes
+		obsRS.LogicalBytes += st.LogicalBytes
+		obsCT.add(cw)
+		obsN++
+		obsMu.Unlock()
+	}
+	defer func() { repSourceObserver = nil }()
+
+	for ci, class := range classes {
+		reqs := f34Requests(class, seed+int64(ci)*7919, tg, hist, maxOps)
+		s, err := openStoreWith(store, true, true, false)
+		mustOK(t, err)
+		mans := map[f34Tgt]manifestV1{}
+		for _, x := range tg {
+			vs := hist[x.key]
+			if x.vi == len(vs)-1 {
+				_, m, err := s.HeadObject("b", x.key)
+				mustOK(t, err)
+				mans[x] = m
+				continue
+			}
+			old, _, err := s.ListVersions("b", x.key)
+			mustOK(t, err)
+			m, err := s.readVerifiedManifest(old[x.vi].manifestUUID, old[x.vi].manifestSHA256)
+			mustOK(t, err)
+			mans[x] = m
+		}
+		check := func(q f34Req, b []byte) {
+			want := hist[q.x.key][q.x.vi][q.off : q.end+1]
+			if !bytes.Equal(b, want) {
+				t.Fatalf("DF116EXACT FAIL class=%s key=%s v%d range %d-%d: got %d bytes, sha %x want %x", class, q.x.key, q.x.vi, q.off, q.end, len(b), sha256.Sum256(b), sha256.Sum256(want))
+			}
+		}
+		for _, pass := range passes {
+			reqs := reqs
+			if pass == "fresh" { // warm process and page caches, different requests (seeded apart)
+				reqs = f34Requests(class, seed+int64(ci)*7919+104729, tg, hist, maxOps)
+			}
+			if pass == "cold" && os.Getenv("DF116_DROP") == "1" {
+				runtime.GC()
+				os.WriteFile("/proc/sys/vm/drop_caches", []byte("1"), 0)
+			}
+			var prof *os.File
+			if pp := os.Getenv("DF116_PROF"); pp != "" && (os.Getenv("DF116_PROFPASS") == "" || os.Getenv("DF116_PROFPASS") == pass+":"+class) {
+				prof, err = os.Create(fmt.Sprintf("%s.%s.%s.pprof", pp, class, pass))
+				mustOK(t, err)
+				mustOK(t, pprof.StartCPUProfile(prof))
+			}
+			obsMu.Lock()
+			obsRS, obsCT, obsN = repReadStats{}, repCodecTrace{}, 0
+			obsMu.Unlock()
+			var m0, m1 runtime.MemStats
+			runtime.ReadMemStats(&m0)
+			f34HWMReset()
+			io0 := f34IO()
+			c0 := f34CPU()
+			w0 := time.Now()
+			var lat []float64
+			var latMu sync.Mutex
+			var outBytes int64
+			deadline := w0.Add(time.Duration(maxSec * float64(time.Second)))
+			if class == "conc4" {
+				var wg sync.WaitGroup
+				for g := range 4 {
+					wg.Add(1)
+					go func(g int) {
+						defer wg.Done()
+						for i := g; i < len(reqs); i += 4 {
+							if time.Now().After(deadline) {
+								return
+							}
+							q := reqs[i]
+							t0 := time.Now()
+							b, err := df116Range(s, mans[q.x], q.off, q.end)
+							d := float64(time.Since(t0).Microseconds())
+							if err != nil {
+								t.Errorf("DF116READERR class=%s: %v", class, err)
+								return
+							}
+							check(q, b)
+							latMu.Lock()
+							lat = append(lat, d)
+							outBytes += int64(len(b))
+							latMu.Unlock()
+						}
+					}(g)
+				}
+				wg.Wait()
+			} else {
+				for _, q := range reqs {
+					if time.Now().After(deadline) && len(lat) > 0 {
+						break
+					}
+					t0 := time.Now()
+					b, err := df116Range(s, mans[q.x], q.off, q.end)
+					d := float64(time.Since(t0).Microseconds())
+					mustOK(t, err)
+					check(q, b)
+					lat = append(lat, d)
+					outBytes += int64(len(b))
+				}
+			}
+			wall := time.Since(w0).Seconds()
+			cpu := f34CPU() - c0
+			io1 := f34IO()
+			runtime.ReadMemStats(&m1)
+			hwm := f34HWM()
+			if prof != nil {
+				pprof.StopCPUProfile()
+				prof.Close()
+			}
+			if len(lat) == 0 {
+				fmt.Printf("DF116READ\t%s\t%s\tn=0\n", class, pass)
+				continue
+			}
+			obsMu.Lock()
+			rs, ct, on := obsRS, obsCT, obsN
+			obsMu.Unlock()
+			n := float64(len(lat))
+			slices.Sort(lat)
+			qf := func(p float64) float64 { return lat[min(len(lat)-1, int(p*n))] }
+			fmt.Printf("DF116READ\t%s\t%s\tn=%d\tp50_us=%.0f\tp95_us=%.0f\tp99_us=%.0f\tmax_us=%.0f\tmean_us=%.1f\tcpu_us=%.1f\talloc_b=%.0f\tmallocs=%.0f\tstored_b=%.0f\tlogical_b=%.0f\tchunks=%.2f\tunits=%.2f\tunit_b=%.0f\tplain_b=%.0f\tout_b=%.0f\trestarts=%.2f\tsources=%d\trchar_b=%.0f\tread_b=%.0f\tbytes_out=%.0f\thwm_kib=%d\twall_s=%.3f\theap_inuse=%d\n",
+				class, pass, len(lat), qf(0.5), qf(0.95), qf(0.99), lat[len(lat)-1], func() float64 {
+					s := 0.0
+					for _, v := range lat {
+						s += v
+					}
+					return s / n
+				}(),
+				float64(cpu.Microseconds())/n, float64(m1.TotalAlloc-m0.TotalAlloc)/n, float64(m1.Mallocs-m0.Mallocs)/n,
+				float64(rs.StoredBytes)/n, float64(rs.LogicalBytes)/n, float64(rs.Chunks)/n, float64(ct.Units)/n, float64(ct.UnitBytes)/n,
+				float64(ct.PlainBytes)/n, float64(ct.OutBytes)/n, float64(ct.Restarts)/n, on, float64(io1[0]-io0[0])/n, float64(io1[2]-io0[2])/n,
+				float64(outBytes)/n, hwm, wall, m1.HeapInuse)
+		}
+		mustOK(t, s.Close())
+	}
+}
+
+func f34Or(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+// TestDF116Opts (DF116_MANIFEST, DF116_POLICY) PUTs the history and dumps every node's options: label, record
+// meta, distinct component bytes, component bytes no other node's CDC option holds, read and whole cost when
+// selected alone (the others CDC), and the plans' total store bytes with all-CDC, all-rep and the solved plan.
+
+// TestDF116Dissect (DF116_STORE): every pack record of a store, by codec and logical size class: count, logical,
+// stored and the planner's price of the same bytes (packPriceLen), the physical-vs-priced gap of what is stored.
+func TestDF116Dissect(t *testing.T) {
+	dir := os.Getenv("DF116_STORE")
+	if dir == "" {
+		t.Skip("set DF116_STORE")
+	}
+	type agg struct{ n, logical, stored, price int64 }
+	by := map[string]*agg{}
+	var packs []string
+	filepath.WalkDir(filepath.Join(dir, "packs"), func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.HasSuffix(p, ".pack") {
+			packs = append(packs, p)
+		}
+		return nil
+	})
+	for _, p := range packs {
+		_, _, err := verifyPackFileWhile(p, func(e packEntry, logical, stored []byte) bool {
+			cls := "<64K"
+			switch {
+			case e.logical >= 1<<20:
+				cls = ">=1M"
+			case e.logical >= 64<<10:
+				cls = "64K-1M"
+			}
+			k := fmt.Sprintf("codec=%d\t%s", e.codec, cls)
+			a := by[k]
+			if a == nil {
+				a = &agg{}
+				by[k] = a
+			}
+			a.n++
+			a.logical += int64(e.logical)
+			a.stored += int64(e.stored)
+			a.price += packPriceLen(logical)
+			return true
+		})
+		mustOK(t, err)
+	}
+	for _, k := range slices.Sorted(maps.Keys(by)) {
+		a := by[k]
+		fmt.Printf("DF116DISSECT\t%s\tn=%d\tlogical=%d\tstored=%d\tprice=%d\n", k, a.n, a.logical, a.stored, a.price)
+	}
+}
+

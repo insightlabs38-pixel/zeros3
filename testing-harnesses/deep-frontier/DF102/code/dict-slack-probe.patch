@@ -1,0 +1,44 @@
+--- /tmp/claude-0/s/735421600938/scratchpad/zeros3.go.keep	2026-12-15 00:23:38.519587793 +0000
++++ zeros3.go	2026-12-15 00:24:41.091396079 +0000
+@@ -14484,7 +14484,6 @@
+ 	// block is within 1/nativeDictStageSlack of the batch's estimated coded
+ 	// size of the best candidate's.
+ 	nativeDictStageMin   = 8
+-	nativeDictStageSlack = 32
+ 	nativeDictProbeMin   = 256 << 10
+ 	nativeDictProbeMax   = 2 << 20
+ )
+@@ -14707,6 +14706,22 @@
+ 	var bestNet int64
+ 	bi := -1
+ 	n := int64(len(probe))
++	if dbgDict != nil {
++		nal := 0
++		for i := range cands {
++			if alive[i] && cands[i] != nil {
++				nal++
++			}
++		}
++		nc := 0
++		for _, d := range cands {
++			if d != nil {
++				nc++
++			}
++		}
++		dbgDict(len(probe), nc, nal, bytes.Count(stage, []byte{1}))
++		defer func() { dbgDict(-1, bi, 0, 0) }()
++	}
+ 	for i, d := range cands {
+ 		if !alive[i] {
+ 			continue
+@@ -43642,6 +43657,10 @@
+ // variable for research arms and tests.
+ var nativeDictStaged = true
+ 
++var nativeDictStageSlack int64 = 32
++
++var dbgDict func(probe, cands, alive, stage1 int)
++
+ // plainCarryEnabled lets a carry copy self-contained DEFLATE records and keep
+ // small-record contexts (DF47); off only in experiments.
+ var plainCarryEnabled = true

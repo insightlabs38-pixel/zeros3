@@ -43,6 +43,7 @@ func TestFB05StageCheckpointCancelsLargePack(t *testing.T) {
 }
 
 func TestFB05RewriteBudgetRetiresDeadSeparately(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	original := b4FixturePackBytes
 	b4FixturePackBytes = 48 << 10
 	dir, want := func() (string, map[string][]byte) {
@@ -180,6 +181,7 @@ func TestFB05MultipartExpiryScopeAndRetry(t *testing.T) {
 }
 
 func TestFB05RawCompressionAdmission(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	for _, mode := range []string{"compressible", "entropy"} {
 		t.Run(mode, func(t *testing.T) {
 			dir := t.TempDir()

@@ -1,0 +1,387 @@
+//go:build df89lab
+
+package main
+
+// DF89 lab: snapshot, history and restore lifecycle cost map. Copy into the root as
+// zeros3_df89lab_test.go and run, e.g.
+//   DF89_N=20000 go test -tags df89lab -count=1 -run TestDF89LabSnapshot -v -timeout 60m .
+// DF89_PROF=dir writes a CPU and an allocation profile per phase. Output lines start with DF89 and are
+// key=value, one per measured phase. Runs only against APIs present on the pin and the candidate.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df89Env(name string, def int) int {
+	if v, err := strconv.Atoi(os.Getenv(name)); err == nil {
+		return v
+	}
+	return def
+}
+
+func df89CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+// df89Measure runs fn once and prints wall, process CPU, allocation and live heap after.
+func df89Measure(t testing.TB, tag string, fn func() string) {
+	t.Helper()
+	runtime.GC()
+	var m0, m1 runtime.MemStats
+	runtime.ReadMemStats(&m0)
+	var cpuf *os.File
+	if dir := os.Getenv("DF89_PROF"); dir != "" {
+		os.MkdirAll(dir, 0o755)
+		cpuf, _ = os.Create(filepath.Join(dir, tag+".cpu"))
+		pprof.StartCPUProfile(cpuf)
+	}
+	c0, w0 := df89CPU(), time.Now()
+	extra := fn()
+	wall, cpu := time.Since(w0), df89CPU()-c0
+	if cpuf != nil {
+		pprof.StopCPUProfile()
+		cpuf.Close()
+		if f, err := os.Create(filepath.Join(os.Getenv("DF89_PROF"), tag+".alloc")); err == nil {
+			pprof.Lookup("allocs").WriteTo(f, 0)
+			f.Close()
+		}
+	}
+	runtime.ReadMemStats(&m1)
+	runtime.GC()
+	var m2 runtime.MemStats
+	runtime.ReadMemStats(&m2)
+	fmt.Printf("DF89 phase=%s wall_ms=%.2f cpu_ms=%.2f alloc_mb=%.2f mallocs=%d heap_after_mb=%.1f %s\n", tag,
+		float64(wall.Microseconds())/1000, float64(cpu.Microseconds())/1000, float64(m1.TotalAlloc-m0.TotalAlloc)/(1<<20),
+		m1.Mallocs-m0.Mallocs, float64(m2.HeapAlloc)/(1<<20), extra)
+}
+
+func df89DirBytes(dir string) (files int, bytes int64) {
+	filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {
+		if err == nil && !fi.IsDir() {
+			files++
+			bytes += fi.Size()
+		}
+		return nil
+	})
+	return
+}
+
+// df89Fill writes n small objects src/dir-XXX/obj-NNNNNNN under bucket b.
+func df89Fill(t testing.TB, s *Store, n, size int, salt int64) {
+	t.Helper()
+	body := make([]byte, size)
+	for i := 0; i < n; i++ {
+		copy(body, fmt.Sprintf("%d-%d-", salt, i))
+		if _, err := s.PutObject("b", df89Key(i), body, "application/octet-stream", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func df89Key(i int) string { return fmt.Sprintf("src/dir-%03d/obj-%07d", i%997, i) }
+
+// TestDF89LabSnapshot: capture, publish, catalog reads and repeated snapshots at 0/1/5/100% change.
+func TestDF89LabSnapshot(t *testing.T) {
+	n, k := df89Env("DF89_N", 5000), df89Env("DF89_K", 8)
+	paged := os.Getenv("DF89_PAGES") == "1"
+	dir := t.TempDir()
+	s, err := openStoreWith(dir, true, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	if paged {
+		if err := s.enableSnapshotPages(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	df89Fill(t, s, n, 256, 0)
+	mode := map[bool]string{false: "legacy", true: "paged"}[paged]
+	var ids []string
+	create := func(tag string) {
+		var d snapshotDescriptorV1
+		df89Measure(t, tag+"-capture", func() string {
+			e, err := s.captureSnapshotEntries("b", "src")
+			if err != nil {
+				t.Fatal(err)
+			}
+			d = snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(),
+				SourceBucket: "b", SourcePrefix: "src", Entries: e}
+			return fmt.Sprintf("n=%d mode=%s", len(e), mode)
+		})
+		f0, b0 := df89DirBytes(filepath.Join(dir, snapshotPagesDir))
+		df89Measure(t, tag+"-publish", func() string {
+			if err := s.publishSnapshot(d); err != nil {
+				t.Fatal(err)
+			}
+			fi, _ := os.Stat(s.snapshotPath(d.SnapshotID))
+			f1, b1 := df89DirBytes(filepath.Join(dir, snapshotPagesDir))
+			return fmt.Sprintf("n=%d mode=%s descriptor_bytes=%d new_pages=%d new_page_bytes=%d", len(d.Entries), mode, fi.Size(), f1-f0, b1-b0)
+		})
+		ids = append(ids, d.SnapshotID)
+	}
+	create("snap0")
+	for i := 1; i < k; i++ {
+		pct := []int{0, 1, 5, 100}[(i-1)%4]
+		changed := n * pct / 100
+		for j := 0; j < changed; j++ {
+			key := df89Key((j * 7919) % n)
+			if _, err := s.PutObject("b", key, []byte(fmt.Sprintf("v%d-%d", i, j)), "application/octet-stream", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		create(fmt.Sprintf("snap%d-chg%d", i, pct))
+	}
+	df89Measure(t, "read-one", func() string {
+		d, err := s.readSnapshot(ids[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fmt.Sprintf("n=%d mode=%s", len(d.Entries), mode)
+	})
+	df89Measure(t, "list", func() string {
+		l, err := s.listSnapshots()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fmt.Sprintf("snaps=%d mode=%s", len(l), mode)
+	})
+	df89Measure(t, "scan", func() string {
+		v, iss := s.scanSnapshots()
+		return fmt.Sprintf("snaps=%d issues=%d mode=%s", len(v), len(iss), mode)
+	})
+	srv := NewServer(s, Credentials{AccessKeyID: "AK", SecretAccessKey: "SK"}, "us-east-1")
+	for _, path := range []string{zeros3SnapshotListPath, zeros3SnapshotShowPath + "?id=" + ids[0]} {
+		for rep := 0; rep < 2; rep++ {
+			df89Measure(t, fmt.Sprintf("http-%s-%d", strings.ReplaceAll(strings.Trim(strings.SplitN(path, "?", 2)[0], "/"), "/", "_"), rep), func() string {
+				req := httptest.NewRequest(http.MethodGet, path, nil)
+				empty := sha256.Sum256(nil)
+				if err := signSigV4Request(req, Credentials{AccessKeyID: "AK", SecretAccessKey: "SK"}, "us-east-1", hex.EncodeToString(empty[:]), time.Now()); err != nil {
+					t.Fatal(err)
+				}
+				rec := httptest.NewRecorder()
+				srv.ServeHTTP(rec, req)
+				if rec.Code != 200 {
+					t.Fatalf("%s: %d %s", path, rec.Code, rec.Body.String())
+				}
+				return fmt.Sprintf("mode=%s body=%d", mode, rec.Body.Len())
+			})
+		}
+	}
+	df89Measure(t, "session-open", func() string {
+		tok, ix, err := srv.snapSessions.open(s, ids[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		srv.snapSessions.close(tok)
+		return fmt.Sprintf("n=%d cost=%d mode=%s", len(ix.keys), ix.cost, mode)
+	})
+	for i, reuse := range []bool{false, true, true} {
+		df89Measure(t, fmt.Sprintf("maint-%d-reuse%v", i, reuse), func() string {
+			rep, err := s.maintainOnline(context.Background(), MaintOptions{GC: true, reuse: reuse})
+			if err != nil {
+				t.Fatal(err)
+			}
+			_ = rep
+			return "mode=" + mode
+		})
+	}
+	files, b := df89DirBytes(filepath.Join(dir, "snapshots"))
+	pf, pb := df89DirBytes(filepath.Join(dir, snapshotPagesDir))
+	fmt.Printf("DF89 phase=space mode=%s n=%d snaps=%d descriptor_files=%d descriptor_bytes=%d page_files=%d page_bytes=%d\n", mode, n, len(ids), files, b, pf, pb)
+}
+
+// TestDF89LabHistory: lookup, plan, apply and reopen over shallow/deep/skewed histories.
+func TestDF89LabHistory(t *testing.T) {
+	keys, depth := df89Env("DF89_KEYS", 2000), df89Env("DF89_DEPTH", 10)
+	skew := os.Getenv("DF89_SKEW") == "1" // one key carries keys*depth/2 versions
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	body := make([]byte, 128)
+	put := func(key string, v int) {
+		copy(body, fmt.Sprintf("%s-%d-", key, v))
+		if _, err := s.PutObject("b", key, body, "application/octet-stream", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	df89Measure(t, "hist-fill", func() string {
+		for v := 0; v <= depth; v++ {
+			for i := 0; i < keys; i++ {
+				put(df89Key(i), v)
+			}
+		}
+		if skew {
+			for v := 0; v < keys*depth/2; v++ {
+				put("hot/key", v)
+			}
+		}
+		return fmt.Sprintf("keys=%d depth=%d skew=%v", keys, depth, skew)
+	})
+	hot := df89Key(keys / 2)
+	if skew {
+		hot = "hot/key"
+	}
+	vs, _, err := s.ListVersions("b", hot)
+	if err != nil || len(vs) == 0 {
+		t.Fatal(err)
+	}
+	df89Measure(t, "hist-list-versions", func() string {
+		for i := 0; i < 100; i++ {
+			s.ListVersions("b", hot)
+		}
+		return fmt.Sprintf("x100 versions=%d", len(vs))
+	})
+	df89Measure(t, "hist-find", func() string {
+		for i := 0; i < 100; i++ {
+			if _, err := s.findHistoryVersion("b", hot, vs[i%len(vs)].versionID); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return "x100"
+	})
+	df89Measure(t, "hist-restore-version", func() string {
+		for i := 0; i < 20; i++ {
+			if _, _, err := s.RestoreObjectVersion("b", hot, vs[i%len(vs)].versionID); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return "x20"
+	})
+	keep := df89Env("DF89_KEEP", 2)
+	var res HistoryPruneResult
+	df89Measure(t, "hist-plan", func() string {
+		res, err = s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &keep})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fmt.Sprintf("examined=%d selected=%d", res.HistoricalExamined, res.HistoricalSelected)
+	})
+	j0, jb0 := df89DirBytes(filepath.Join(dir, "journal"))
+	df89Measure(t, "hist-apply", func() string {
+		if err := s.ApplyHistoryPrune(&res); err != nil {
+			t.Fatal(err)
+		}
+		j1, jb1 := df89DirBytes(filepath.Join(dir, "journal"))
+		return fmt.Sprintf("frames=%d pruned=%d journal_files=%d journal_bytes=%d", res.JournalFrames, res.VersionsPruned, j1-j0, jb1-jb0)
+	})
+	s.Close()
+	df89Measure(t, "hist-reopen", func() string {
+		s, err = OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ""
+	})
+	vs2, _, _ := s.ListVersions("b", hot)
+	fmt.Printf("DF89 phase=hist-after versions_hot=%d\n", len(vs2))
+	s.Close()
+}
+
+type df89DelayRT struct {
+	rtt  time.Duration
+	base http.RoundTripper
+	mu   sync.Mutex
+	reqs map[string]int
+}
+
+func (d *df89DelayRT) RoundTrip(r *http.Request) (*http.Response, error) {
+	d.mu.Lock()
+	p := r.URL.Path
+	if strings.HasPrefix(p, "/_zeros3/") {
+		p = strings.TrimPrefix(p, "/_zeros3/")
+	} else {
+		p = "s3"
+	}
+	d.reqs[r.Method+" "+p]++
+	d.mu.Unlock()
+	time.Sleep(d.rtt)
+	return d.base.RoundTrip(r)
+}
+
+// TestDF89LabRestore: namespace snapshot restore through the real client and loopback server.
+func TestDF89LabRestore(t *testing.T) {
+	n := df89Env("DF89_N", 1000)
+	rtt := time.Duration(df89Env("DF89_RTT_MS", 0)) * time.Millisecond
+	srv, _, cfg, closeFn := newSnapshotTestServer(t, "b", "dst")
+	defer closeFn()
+	df89Fill(t, srv.store, n, df89Env("DF89_SIZE", 2048), 1)
+	snap, err := createSnapshotRemote(cfg, "b", "src")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rt := &df89DelayRT{rtt: rtt, base: cfg.HTTPClient.Transport, reqs: map[string]int{}}
+	c := cfg
+	c.HTTPClient = &http.Client{Transport: rt}
+	dest := c
+	dest.Bucket = "dst"
+	for round, prefix := range []string{"out", "out", "out"} {
+		if round == 2 { // half of the destination keys gone again, one conflicting
+			for i := 0; i < n; i += 2 {
+				if err := srv.store.DeleteObject("dst", "out/"+strings.TrimPrefix(df89Key(i), "src/")); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := srv.store.PutObject("dst", "out/"+strings.TrimPrefix(df89Key(1), "src/"), []byte("other"), "text/plain", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		rt.mu.Lock()
+		rt.reqs = map[string]int{}
+		rt.mu.Unlock()
+		var res nsReplicateResult
+		df89Measure(t, fmt.Sprintf("restore-r%d", round), func() string {
+			res, err = restoreNamespace(restoreNamespaceConfig{Snapshot: c, SnapshotID: snap.SnapshotID, Dest: dest, DestPrefix: prefix})
+			if err != nil {
+				t.Fatal(err)
+			}
+			total := 0
+			for _, v := range rt.reqs {
+				total += v
+			}
+			return fmt.Sprintf("n=%d rtt=%s restored=%d unchanged=%d failed=%d reqs=%d reqs_per_key=%.2f paths=%v", n, rtt, res.Replicated,
+				res.Stats.Unchanged, res.Failed, total, float64(total)/float64(n), rt.reqs)
+		})
+		vs, _, _ := srv.store.ListVersions("dst", "out/"+strings.TrimPrefix(df89Key(3), "src/"))
+		fmt.Printf("DF89 phase=restore-r%d-history dst_versions_key3=%d\n", round, len(vs))
+	}
+	// exact logical bytes for a sample
+	for i := 0; i < n; i += max(1, n/50) {
+		if i == 1 { // the conflicting key keeps its other content
+			continue
+		}
+		a, _ := srv.store.lookupObject("b", df89Key(i))
+		b, _ := srv.store.lookupObject("dst", "out/"+strings.TrimPrefix(df89Key(i), "src/"))
+		if a == nil || b == nil || a.etag != b.etag || a.size != b.size {
+			t.Fatalf("mismatch at %d", i)
+		}
+	}
+	_ = bytes.Equal
+	_ = httptest.NewServer
+}

@@ -1,0 +1,23 @@
+# incumbent 3089901d, 4 KiB PUT (DF59Put/4KiB, 20000x novel+repeat): manifest-related cum CPU
+Duration: 10.05s, Total samples = 5.52s (54.91%)
+         0     0% 51.09%         2s 36.23%  zeros3.(*Store).publishManifestJoined
+         0     0% 76.81%      0.04s  0.72%  encoding/hex.EncodeToString (inline)
+         0     0% 81.52%      0.03s  0.54%  zeros3.buildManifestV1FromRefs
+
+# incumbent, LIST v2 1000 keys (DF57Engine/list/1000, 200x incl. setup): manifest share
+Duration: 1.38s, Total samples = 1.41s (102.00%)
+     0.01s  0.71%  1.42%      0.93s 65.96%  zeros3.(*Server).handleListObjectsV2
+     0.05s  3.55%  4.96%      0.48s 34.04%  zeros3.(*Store).manifestCreatedAt
+     0.01s  0.71%  5.67%      0.42s 29.79%  zeros3.(*Store).readVerifiedManifestH
+         0     0%  7.09%      0.38s 26.95%  zeros3.writeXML
+         0     0%  7.80%      0.22s 15.60%  zeros3.(*Store).loadManifestBytesV
+         0     0%  7.80%      0.20s 14.18%  zeros3.(*Store).casReadH
+     0.02s  1.42% 24.82%      0.16s 11.35%  zeros3.decodeBinaryManifestCore
+     0.01s  0.71%  1.42%      0.93s 65.96%  zeros3.(*Server).handleListObjectsV2
+     0.05s  3.55%  4.96%      0.48s 34.04%  zeros3.(*Store).manifestCreatedAt
+     0.01s  0.71%  5.67%      0.42s 29.79%  zeros3.(*Store).readVerifiedManifestH
+         0     0%  7.09%      0.38s 26.95%  zeros3.writeXML
+         0     0%  7.80%      0.22s 15.60%  zeros3.(*Store).loadManifestBytesV
+         0     0%  7.80%      0.20s 14.18%  zeros3.(*Store).casReadH
+     0.02s  1.42% 24.82%      0.16s 11.35%  zeros3.decodeBinaryManifestCore
+encodeBinaryManifest / marshalManifest (pprof -list): 20 ms of 5.52 s = 0.36% of the 4 KiB PUT profile

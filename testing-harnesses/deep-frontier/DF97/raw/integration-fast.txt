@@ -1,0 +1,30 @@
+# scripts/validate.sh fast on integration tree 9ab97cc35 (lane run once)
+== fast: running (log /tmp/zeros3-validate/fast.log)
+== fast: FAIL rc=1 (150s) -- last lines of /tmp/zeros3-validate/fast.log:
+PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+t1run: 233 of 2309 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+FAIL    0.01s TestDF92LooseInventoryConcurrentPublish
+--- FAIL TestDF92LooseInventoryConcurrentPublish (0.0s)
+=== RUN   TestDF92LooseInventoryConcurrentPublish
+2026/12/14 18:20:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df92_test.go:378: no loose chunk reclaimed by the scheduled passes
+--- FAIL: TestDF92LooseInventoryConcurrentPublish (0.01s)
+
+t1run normal (subset, non-strict): 2309 selected of 2631, 2309 fresh, 0 reused: 2016 pass, 292 skip, 1 fail; 0 unexpected skips, 1 failing; build 16.1s wall 145.0s (test wall 504s, cpu 438s = 85% of 4 jobs, idle slots 0s, peak rss 1542 MiB, scratch 980 MiB) bin=7094931b7038 id=aadb56cb run=20261214T181752Z-982a7d89b512
+== summary
+  FAIL  150s  fast
+== FAILED stages: fast
+
+real	2m30.990s
+user	6m20.596s
+sys	1m49.121s
+## isolation (TestDF92LooseInventoryConcurrentPublish; same binaries for integrated 9ab97cc35 and baseline e2a62797)
+isolated: integrated 0/40, baseline 0/40
+round 1 integrated loaded: 31/80 failed
+round 1 baseline loaded: 35/80 failed
+round 2 integrated loaded: 36/80 failed
+round 2 baseline loaded: 37/80 failed
+round 3 integrated loaded: 30/80 failed
+round 3 baseline loaded: 36/80 failed
+loaded totals: integrated 97/240, baseline 108/240 (4 concurrent copies + 4 CPU hogs, interleaved)

@@ -1,0 +1,128 @@
+//go:build df54lab
+
+package main
+
+// DF54 read lab (research harness; copied into the repository root for a run, never committed there).
+// DF54_STORE: an existing store (opened read-mostly, no maintenance). Whole-reads every current object of bucket
+// DF54_BUCKET DF54_REPS times through the served reader; prints per-key median ms and writes a CPU profile.
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"os"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func TestDF54ReadLab(t *testing.T) {
+	dir := os.Getenv("DF54_STORE")
+	if dir == "" {
+		t.Skip("set DF54_STORE")
+	}
+	s, err := openStoreWith(dir, true, true, false)
+	mustOK(t, err)
+	defer s.Close()
+	bucket := os.Getenv("DF54_BUCKET")
+	keys := []string{}
+	kb, err := os.ReadFile(os.Getenv("DF54_KEYS"))
+	mustOK(t, err)
+	for _, k := range strings.Fields(string(kb)) {
+		keys = append(keys, k)
+	}
+	if p := os.Getenv("DF54_PROF"); p != "" {
+		f, _ := os.Create(p)
+		pprof.StartCPUProfile(f)
+		defer pprof.StopCPUProfile()
+	}
+	reps := 3
+	lat := map[string][]time.Duration{}
+	var total time.Duration
+	for range reps {
+		for _, k := range keys {
+			t0 := time.Now()
+			e, err := s.lookupObject(bucket, k)
+			mustOK(t, err)
+			sm, err := s.servedManifest(e.manifestUUID, e.manifestSHA256)
+			mustOK(t, err)
+			rd := s.openServedReader(sm, byteRange{0, sm.man.TotalLength - 1})
+			h := sha256.New()
+			for {
+				d, err := rd.next()
+				h.Write(d)
+				if err == io.EOF {
+					break
+				}
+				mustOK(t, err)
+			}
+			rd.close()
+			lat[k] = append(lat[k], time.Since(t0))
+			total += time.Since(t0)
+		}
+	}
+	slices.SortFunc(keys, func(a, b string) int { return int(slices.Max(lat[b]) - slices.Max(lat[a])) })
+	for _, k := range keys[:min(12, len(keys))] {
+		l := slices.Clone(lat[k])
+		slices.Sort(l)
+		fmt.Printf("DF54READ %s med_ms=%.2f max_ms=%.2f\n", k, float64(l[len(l)/2].Microseconds())/1e3, float64(l[len(l)-1].Microseconds())/1e3)
+	}
+	fmt.Printf("DF54READ total_ms=%.1f per_rep\n", float64(total.Milliseconds())/float64(reps))
+}
+
+// TestDF54OptLab: online-policy optimize of an existing store (DF54_STORE, a copy), history pruned to
+// DF54_KEEP first, in bounded slices (DF54_WORK MiB, 0 unbounded) until nothing is deferred. CPU profile to
+// DF54_PROF; prints per-slice report counters and total process CPU.
+func TestDF54OptLab(t *testing.T) {
+	dir := os.Getenv("DF54_STORE")
+	if dir == "" {
+		t.Skip("set DF54_STORE")
+	}
+	s, err := openStoreWith(dir, true, true, false)
+	mustOK(t, err)
+	defer s.Close()
+	keep, _ := strconv.Atoi(os.Getenv("DF54_KEEP"))
+	work, _ := strconv.Atoi(os.Getenv("DF54_WORK"))
+	s.maintPruneHistory(keep)
+	if p := os.Getenv("DF54_PROF"); p != "" {
+		f, _ := os.Create(p)
+		pprof.StartCPUProfile(f)
+		defer pprof.StopCPUProfile()
+	}
+	cpu := func() time.Duration {
+		var ru syscall.Rusage
+		syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+		return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+	}
+	c0, t0 := cpu(), time.Now()
+	for i := range 20 {
+		pol := defaultServeOptimizePolicy()
+		pol.WorkBudget = int64(work) << 20
+		c1 := cpu()
+		or, err := s.AuthorityOptimize(t.Context(), pol)
+		mustOK(t, err)
+		fmt.Printf("DF54OPT slice=%d cpu_s=%.2f nodes=%d changes=%d applied=%d deferred=%d work=%d reuse=%+v\n", i, (cpu() - c1).Seconds(), or.Nodes, len(or.Changes), or.Applied, or.Deferred, or.WorkBytes, or.Reuse)
+		if or.Deferred == 0 {
+			break
+		}
+	}
+	fmt.Printf("DF54OPT total_cpu_s=%.2f wall_s=%.2f\n", (cpu() - c0).Seconds(), time.Since(t0).Seconds())
+}
+
+// TestDF54Serve runs the server (DF54_SERVE_ARGS) under a CPU profile (DF54_PROF) until SIGTERM.
+func TestDF54Serve(t *testing.T) {
+	args := os.Getenv("DF54_SERVE_ARGS")
+	if args == "" {
+		t.Skip("set DF54_SERVE_ARGS")
+	}
+	if p := os.Getenv("DF54_PROF"); p != "" {
+		f, _ := os.Create(p)
+		pprof.StartCPUProfile(f)
+		defer pprof.StopCPUProfile()
+	}
+	runServe(strings.Fields(args))
+}

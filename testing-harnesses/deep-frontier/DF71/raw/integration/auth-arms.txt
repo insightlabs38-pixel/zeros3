@@ -1,0 +1,25 @@
+== base
+PASS
+== cand
+--- FAIL: TestDF33ColdDictSmallObjects (3.97s)
+--- FAIL: TestDF46ColdCarryRefusesDamage (3.88s)
+--- FAIL: TestDF71FencesAndOlderBuilds (19.47s)
+FAIL
+== d72
+--- FAIL: TestDF72DefaultPassCompressesRawPacks (0.85s)
+--- FAIL: TestDF72IncompressibleSampledOnce (0.50s)
+--- FAIL: TestDF72OptOutAndBudgets (0.67s)
+--- FAIL: TestDF72RepackRawMinBenefit (1.71s)
+--- FAIL: TestDF72ScreenMixtures (4.18s)
+FAIL
+== int1
+--- FAIL: TestDF33ColdDictSmallObjects (5.39s)
+--- FAIL: TestDF46ColdCarryRefusesDamage (4.80s)
+--- FAIL: TestDF71FencesAndOlderBuilds (22.82s)
+--- FAIL: TestDF72DefaultPassCompressesRawPacks (1.84s)
+--- FAIL: TestDF72IncompressibleSampledOnce (1.16s)
+--- FAIL: TestDF72OptOutAndBudgets (1.03s)
+--- FAIL: TestDF72RepackRawMinBenefit (1.74s)
+--- FAIL: TestDF72ScreenMixtures (3.75s)
+--- FAIL: TestDF72CompressCrashCuts (5.22s)
+FAIL

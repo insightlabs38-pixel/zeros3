@@ -1,0 +1,10 @@
+# DF40 old/new binary matrix (TestDF40Compat, TestDF40PrefeatureBinaryManifests, TestB9OldBinaryRefuses, TestFB09LegacyCopy); every refusal leaves the store byte-identical (tree digest)
+store_written_by_DF40	DF39_a87a40f	prefeature_build_dfbb	DF40
+fresh, no PUTs (markers auto only)	opens: stats, verify, gc -apply	not exercised (no fenced record)	opens, deep verify
+compact frames (journalcompact) + binary manifests	refuses: names journalcompact; no byte changed	refuses: JSON error at replay, no truncation; no byte changed	opens, deep verify, oracle-equal
+compact frames, sealed (journalseal)	refuses: names journalcompact; no byte changed	refuses: bad magic at offset 0; no byte changed	opens, deep verify, oracle-equal
+JSON frames, sealed (compact off)	refuses: names journalseal; no byte changed	refuses: bad magic at offset 0; no byte changed	opens, deep verify, oracle-equal
+binary manifests only (compact off)	refuses: names manifestbin (observed in raw/qual-run1, TestAuthorityHardCodecsFeatureLifecycle)	stats fails; gc refuses to delete anything; contents intact	opens, deep verify
+all off switches (ZEROS3_*=off)	opens: stats, verify, gc -apply	opens (legacy forms)	opens, deep verify
+marker-free store (made by any earlier build)	opens after DF40 writes to it	not exercised by DF40 tests	writes the old shapes; never seals or upgrades implicitly
+under retire-all (authority format level)	refuses by format level	refuses by format level (v12 > v9)	opens

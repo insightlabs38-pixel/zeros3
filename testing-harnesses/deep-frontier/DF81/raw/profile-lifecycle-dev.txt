@@ -1,0 +1,49 @@
+File: base.test
+Build ID: d261cb65df16f3e758000154305ecccaa9615ba2
+Type: cpu
+Time: 2026-12-12 03:33:11 UTC
+Duration: 89.68s, Total samples = 120.38s (134.24%)
+Showing nodes accounting for 92.59s, 76.91% of 120.38s total
+Dropped 953 nodes (cum <= 0.60s)
+Showing top 40 nodes out of 207
+      flat  flat%   sum%        cum   cum%
+     8.61s  7.15%  7.15%     18.12s 15.05%  compress/flate.(*fastEncL6).encode
+     7.33s  6.09% 13.24%      7.33s  6.09%  crypto/internal/fips140/sha256.blockSHANI
+     6.10s  5.07% 18.31%      7.05s  5.86%  zeros3.infFast
+     5.26s  4.37% 22.68%      5.26s  4.37%  runtime.memmove
+     4.96s  4.12% 26.80%      5.25s  4.36%  zeros3.dwDcore_commonPrefix (inline)
+     3.92s  3.26% 30.05%      3.92s  3.26%  runtime.memclrNoHeapPointers
+     3.37s  2.80% 32.85%      7.62s  6.33%  zeros3.(*dwDcoreIndex).bestNear
+     3.13s  2.60% 35.45%      3.19s  2.65%  zeros3.(*dwDcoreIndex).insertM
+     3.06s  2.54% 38.00%     16.20s 13.46%  zeros3.(*rgGraph).touch
+     2.79s  2.32% 40.31%      3.41s  2.83%  slices.BinarySearchFunc[go.shape.[]zeros3.rgUnit,go.shape.struct { zeros3.tpos int64; zeros3.tend int64; zeros3.p0 int32; zeros3.p1 int32 },go.shape.int64]
+     2.65s  2.20% 42.52%      3.83s  3.18%  compress/flate.(*huffmanBitWriter).writeTokens
+     2.62s  2.18% 44.69%      3.57s  2.97%  slices.BinarySearchFunc[go.shape.[]zeros3.rgCopy,go.shape.struct { zeros3.tpos int64; zeros3.n int64; zeros3.off int64; zeros3.base int32 },go.shape.int64]
+     2.49s  2.07% 46.76%      2.53s  2.10%  zeros3.(*dwDcoreIndex).sampled (inline)
+     2.48s  2.06% 48.82%      2.59s  2.15%  zeros3.xdResidReach
+     2.47s  2.05% 50.87%      2.54s  2.11%  compress/flate.loadLE64[go.shape.int32] (inline)
+     2.24s  1.86% 52.73%      2.30s  1.91%  compress/flate.(*huffmanEncoder).bitCounts
+     2.21s  1.84% 54.57%     16.72s 13.89%  zeros3.(*dwDcoreIndex).MatchLocal
+     1.92s  1.59% 56.16%      4.20s  3.49%  zeros3.(*dwDcoreIndex).near
+     1.87s  1.55% 57.72%      1.87s  1.55%  runtime.asyncPreempt
+     1.82s  1.51% 59.23%      9.18s  7.63%  zeros3.(*dwDcoreIndex).indexBase
+     1.73s  1.44% 60.67%      1.75s  1.45%  compress/flate.loadLE32[go.shape.int32] (inline)
+     1.73s  1.44% 62.10%      2.30s  1.91%  compress/flate.matchLen
+     1.28s  1.06% 63.17%      1.42s  1.18%  compress/flate.(*decompressor).huffSym
+     1.28s  1.06% 64.23%      3.56s  2.96%  runtime.mapassign_fast32
+     1.24s  1.03% 65.26%      1.26s  1.05%  zeros3.dwDcore_rollNext (inline)
+     1.20s     1% 66.26%      4.36s  3.62%  zeros3.(*lzrcEncoder).parse
+     1.19s  0.99% 67.25%      1.19s  0.99%  internal/runtime/syscall/linux.Syscall6
+     1.18s  0.98% 68.23%      6.12s  5.08%  zeros3.xdResidProgram
+     1.10s  0.91% 69.14%      1.73s  1.44%  zeros3.(*lzrcEncoder).find
+     1.05s  0.87% 70.01%      1.05s  0.87%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     1.02s  0.85% 70.86%      1.03s  0.86%  compress/flate.hashLen (inline)
+     0.95s  0.79% 71.65%      4.17s  3.46%  zeros3.(*dwDcoreIndex).insertMixed
+     0.92s  0.76% 72.41%      0.92s  0.76%  runtime.madvise
+     0.88s  0.73% 73.14%      0.88s  0.73%  zeros3.(*rgEval).opt (inline)
+     0.86s  0.71% 73.86%      0.86s  0.71%  internal/runtime/maps.memHash32AES
+     0.81s  0.67% 74.53%      0.81s  0.67%  internal/runtime/maps.(*groupReference).key (inline)
+     0.75s  0.62% 75.15%      1.77s  1.47%  zeros3.authFeatures.func1
+     0.71s  0.59% 75.74%      0.93s  0.77%  zeros3.(*rgGraph).touch.func2
+     0.71s  0.59% 76.33%      0.95s  0.79%  zeros3.dwDcore_commonSuffix
+     0.70s  0.58% 76.91%      0.96s   0.8%  slices.partitionCmpFunc[go.shape.struct { compress/flate.literal uint16; compress/flate.freq uint16 }]

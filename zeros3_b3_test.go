@@ -393,6 +393,19 @@ func TestNamespaceGenerationOpensLazily(t *testing.T) {
 	if g.reads.Load() != 0 || s.ns.objMut.n != 0 {
 		t.Fatalf("open read %d pages and replayed %d rows", g.reads.Load(), s.ns.objMut.n)
 	}
+	// DF77: adoption's check seeds the page cache with the pages it validated,
+	// so a first lookup reads nothing more.
+	if _, err := s.lookupObject("b", "dir07/key0007"); err != nil || g.reads.Load() != 0 {
+		t.Fatalf("a lookup after a seeded open read %d pages: %v", g.reads.Load(), err)
+	}
+	// Without those pages, a lookup reads exactly one page on demand.
+	for i := range g.cache.shards {
+		sh := &g.cache.shards[i]
+		sh.mu.Lock()
+		sh.m, sh.bytes = nil, 0
+		sh.lru.Init()
+		sh.mu.Unlock()
+	}
 	if _, err := s.lookupObject("b", "dir07/key0007"); err != nil {
 		t.Fatal(err)
 	}
@@ -646,8 +659,9 @@ func TestNamespaceConcurrentConsolidation(t *testing.T) {
 // A journal larger than one hash block: published blocks are reused, the last
 // partial block is rehashed, and any changed byte anywhere in the prefix is caught.
 func TestNamespaceGenerationBlockHashes(t *testing.T) {
+	splitJournalWriter(t) // DF75: damages the split writer's journal; with units, redo restores unsealed frames from their units
 	old := nsHashBlock
-	nsHashBlock = 4096
+	nsHashBlock = 1024 // DF40: compact frames; keep several blocks per round
 	t.Cleanup(func() { nsHashBlock = old })
 	dir := t.TempDir()
 	s := b3Store(t, dir, true)
@@ -1031,6 +1045,7 @@ func TestB3ReachProbe(t *testing.T) {
 // The planner prices a not yet packed component as the pack writer will store it: the
 // level it used to price at (BestSpeed) overstated compressible components by far more.
 func TestAuthPriceMatchesPackedBytes(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	l := newAuthLab(t)
 	rng := rand.New(rand.NewPCG(11, 12))
 	words := make([]string, 400)
@@ -1095,6 +1110,7 @@ func TestAuthPriceMatchesPackedBytes(t *testing.T) {
 // A representation group's economics are reported next to the per-object ones, and
 // the estimate does not depend on the policy threshold that accepts or refuses it.
 func TestAuthGroupEconomicsAreReported(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	files := seekFixtures(t)
 	run := func(minSaving float64) AuthReport {
 		l := newAuthLab(t)
@@ -1967,6 +1983,13 @@ func TestOrdinaryOpenUsesNamespaceCheckpoint(t *testing.T) {
 		t.Fatal("checkpoint open differs from the journal state")
 	}
 	suffix := s.ns.objMut.n + s.ns.histMut.n
+	// The overlay is near the limit: a background consolidation started by
+	// the next mutations could publish a newer checkpoint before Close
+	// (likelier with publication units, DF75), and the count below expects
+	// this checkpoint. Keep the overlay below the limit for this step.
+	s.mu.Lock()
+	s.ns.limit = 1 << 30
+	s.mu.Unlock()
 	for i := range 10 {
 		mustPutObject(t, s, "b", fmt.Sprintf("s%02d", i), []byte("v"), "text/plain", nil)
 	}
@@ -2176,6 +2199,7 @@ func TestNamespaceCloseDuringConsolidation(t *testing.T) {
 // staged chunks and raw records at the recompressed end state, current-storage
 // pricing at what is on disk, across text, model-like, structured and random data.
 func TestAuthPriceIsThePackWritersChoice(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	rng := rand.New(rand.NewPCG(21, 22))
 	var text, csv strings.Builder
 	for text.Len() < 1<<20 {

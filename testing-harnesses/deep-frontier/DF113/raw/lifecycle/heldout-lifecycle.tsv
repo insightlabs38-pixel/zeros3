@@ -1,0 +1,9 @@
+# measured: TestDF113Lab stages o,g(4 online passes),k(offline compact); DF113_SEALMIN_KIB=256 DF113_PACKMIN_KIB=256 (small-store steady state)
+family	policy	logical	alloc_put	alloc_after_opt	alloc_converged	plan_cache_alloc	alloc_conv_noplan	planned_bytes	opt_cpu_s	forms
+h-issues	archive	13675344	6909952	9818112	4780032	2400256	2379776	2022206	6.303	map[delta:17,delta-local32:3]
+h-issues	default	13675344	6905856	9658368	4653056	2187264	2465792	2064915	6.330	map[delta:13,delta-local256:2,delta-local32:5]
+h-issues	strong	13675344	6909952	18149376	5107712	3289088	1818624	1721407	22.241	map[delta:16,delta-local32:4,splice:8]
+hg-issues-duck-zstd	default	6104304	3903488	6053888	3297280	1114112	2183168	2071902	10.351	map[delta:15,delta-local256:3,delta-local32:1]
+hg-issues-duck-zstd	strong	6104304	3903488	6283264	3338240	1200128	2138112	2025069	17.709	map[delta:18,delta-local32:2]
+hg-issues-polars	default	6957677	4460544	6594560	3923968	1208320	2715648	2600398	12.056	map[delta:12,delta-local256:2,delta-local32:4]
+hg-issues-polars	strong	6957677	4460544	7315456	3878912	1294336	2584576	2476075	23.684	map[delta:18,delta-local32:2]

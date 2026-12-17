@@ -1,0 +1,56 @@
+== h-p70x default cand5
+DF116STAGE	optimize	cpu=69.996	wall=56.757	rchar=9507628934	wchar=353924997	write_bytes=367808512	applied=2	failed=0	written=71493837	policy=default	heap_mib=565
+DF116BYTES	g	allocated=216453120	apparent=206480561
+DF116CHECK	reads=2	exact=2	verify_deep=ok	peak_rss_kib=2675152
+== h-p70 hot cand5
+DF116STAGE	optimize	cpu=41.713	wall=40.438	rchar=3459795918	wchar=282356725	write_bytes=282566656	applied=1	failed=0	written=0	policy=hot	heap_mib=564
+DF116BYTES	g	allocated=298450944	apparent=298317437
+DF116CHECK	reads=2	exact=2	verify_deep=ok	peak_rss_kib=2150864
+== h-p70x hot cand5
+DF116STAGE	optimize	cpu=45.853	wall=43.439	rchar=5152035210	wchar=564454396	write_bytes=564744192	applied=2	failed=0	written=0	policy=hot	heap_mib=568
+DF116BYTES	g	allocated=269389824	apparent=269261785
+DF116CHECK	reads=2	exact=2	verify_deep=ok	peak_rss_kib=2323464
+== h-p70 default cand5
+DF116STAGE	optimize	cpu=56.005	wall=43.779	rchar=5728712882	wchar=71939687	write_bytes=84635648	applied=1	failed=0	written=71493837	policy=default	heap_mib=545
+DF116BYTES	g	allocated=245628928	apparent=235656201
+DF116CHECK	reads=2	exact=2	verify_deep=ok	peak_rss_kib=1879776
+== h-p31 default cand5
+DF116STAGE	optimize	cpu=30.849	wall=19.349	rchar=4249752649	wchar=38053874	write_bytes=44507136	applied=1	failed=0	written=36803467	policy=default	heap_mib=483
+DF116BYTES	g	allocated=166035456	apparent=160271009
+DF116CHECK	reads=3	exact=3	verify_deep=ok	peak_rss_kib=1484184
+== h-p31x default cand5
+DF116STAGE	optimize	cpu=16.771	wall=11.230	rchar=4154101010	wchar=37529043	write_bytes=44707840	applied=1	failed=0	written=36803467	policy=default	heap_mib=179
+DF116BYTES	g	allocated=165507072	apparent=159746060
+DF116CHECK	reads=3	exact=3	verify_deep=ok	peak_rss_kib=648680
+== h-p31 hot cand5
+DF116STAGE	optimize	cpu=18.026	wall=11.579	rchar=822551154	wchar=1147644	write_bytes=1200128	applied=0	failed=0	written=0	policy=hot	heap_mib=498
+DF116BYTES	g	allocated=184532992	apparent=184425041
+DF116CHECK	reads=3	exact=3	verify_deep=ok	peak_rss_kib=1427792
+== d-pythia default cand5
+DF116STAGE	optimize	cpu=22.628	wall=11.931	rchar=4339223569	wchar=51870058	write_bytes=61599744	applied=3	failed=0	written=50756161	policy=default	heap_mib=236
+DF116BYTES	g	allocated=87568384	apparent=80107294
+DF116CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=791964
+== d-pythiax default cand5
+DF116STAGE	optimize	cpu=16.497	wall=8.912	rchar=4207076618	wchar=51580570	write_bytes=61165568	applied=3	failed=0	written=50756161	policy=default	heap_mib=219
+DF116BYTES	g	allocated=87273472	apparent=79817366
+DF116CHECK	reads=4	exact=4	verify_deep=ok	peak_rss_kib=639908
+== c-mix default cand5
+DF116STAGE	optimize	cpu=152.588	wall=95.529	rchar=1457647263	wchar=16616242	write_bytes=19341312	applied=2	failed=0	written=6070762	policy=default	heap_mib=866
+DF116BYTES	g	allocated=150790144	apparent=148151260
+DF116CHECK	reads=9	exact=9	verify_deep=ok	peak_rss_kib=2319896
+== c-rand default cand5
+DF116STAGE	optimize	cpu=1.445	wall=0.752	rchar=159106140	wchar=264934	write_bytes=286720	applied=0	failed=0	written=0	policy=default	heap_mib=95
+DF116BYTES	g	allocated=40439808	apparent=40333370
+DF116CHECK	reads=2	exact=2	verify_deep=ok	peak_rss_kib=360232
+== d-pythia hot base r1
+DF116STAGE	optimize	cpu=17.600	wall=9.792	rchar=2970252283	wchar=1043509	write_bytes=1134592	applied=0	failed=0	written=0	policy=hot	heap_mib=237
+== d-pythia hot cand5 r1
+DF116STAGE	optimize	cpu=10.135	wall=5.803	rchar=319471208	wchar=1042873	write_bytes=1081344	applied=0	failed=0	written=0	policy=hot	heap_mib=237
+== d-pythia hot base r2
+DF116STAGE	optimize	cpu=17.017	wall=9.640	rchar=2968556936	wchar=1043245	write_bytes=1134592	applied=0	failed=0	written=0	policy=hot	heap_mib=237
+== d-pythia hot cand5 r2
+DF116STAGE	optimize	cpu=10.315	wall=6.023	rchar=318238789	wchar=1042897	write_bytes=1101824	applied=0	failed=0	written=0	policy=hot	heap_mib=237
+== d-pythia hot base r3
+DF116STAGE	optimize	cpu=16.816	wall=9.301	rchar=2940205424	wchar=1043677	write_bytes=1105920	applied=0	failed=0	written=0	policy=hot	heap_mib=237
+== d-pythia hot cand5 r3
+DF116STAGE	optimize	cpu=9.420	wall=5.272	rchar=317307962	wchar=1042881	write_bytes=1101824	applied=0	failed=0	written=0	policy=hot	heap_mib=237

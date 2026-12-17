@@ -66,6 +66,46 @@ func TestEnv(t *testing.T) {
 		t.Fatal("env says fail")
 	}
 }
+func TestNegFixMode(t *testing.T) {
+	if os.Getenv("NEGFIX_MODE") == "bad" {
+		t.Fatal("NEGFIX_MODE=bad")
+	}
+}
+func TestGated(t *testing.T) {
+	if os.Getenv("ZEROS3_NEG_FIXTURE") == "" {
+		t.Skip("ZEROS3_NEG_FIXTURE not set: lab fixture absent")
+	}
+}
+func TestFlaky(t *testing.T) {
+	if _, err := os.Stat(os.Getenv(instr("FLAKY"))); err == nil {
+		t.Fatal("flaky failure")
+	}
+}
+func TestA(t *testing.T)    { mark(t) }
+func TestAB(t *testing.T)   { mark(t) }
+func TestÜber(t *testing.T) { mark(t) }
+func TestLong1(t *testing.T) { mark(t); time.Sleep(time.Second) }
+func TestLong2(t *testing.T) { mark(t); time.Sleep(time.Second) }
+func TestLong3(t *testing.T) { mark(t); time.Sleep(time.Second) }
+func TestLong4(t *testing.T) { mark(t); time.Sleep(time.Second) }
+func TestHang(t *testing.T)  { mark(t); time.Sleep(time.Hour) }
+func Example_hello() {
+	fmt.Println("hello")
+	// Output: hello
+}
+
+// instr names the fixture's instrumentation variables without a literal, so the runner's source scan does not make
+// them part of the identity (a log that grows would otherwise be a changed input on every run).
+func instr(s string) string { return "T1_NEG_" + s }
+
+// mark appends the test name and the run that started it to $T1_NEG_LOG.
+func mark(t *testing.T) {
+	if p := os.Getenv(instr("LOG")); p != "" {
+		f, _ := os.OpenFile(p, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+		fmt.Fprintf(f, "%s %s\n", t.Name(), os.Getenv("T1RUN_RUN"))
+		f.Close()
+	}
+}
 `
 
 var (
@@ -302,7 +342,7 @@ func TestJudge(t *testing.T) {
 		{"clean pass", []string{"TestA"}, pass("TestA") + "PASS\n", ok, map[string]string{"TestA": "pass"}, 0},
 		{"pass lines then exit 1", []string{"TestA"}, pass("TestA") + "PASS\n", outcome{Exit: 1}, map[string]string{"TestA": "fail"}, 0},
 		{"pass lines then signal", []string{"TestA"}, pass("TestA") + "PASS\n", outcome{Exit: -1, Signal: "killed"}, map[string]string{"TestA": "fail"}, 0},
-		{"pass lines then timeout", []string{"TestA"}, pass("TestA") + "PASS\n", outcome{Exit: -1, TimedOut: true}, map[string]string{"TestA": "fail"}, 0},
+		{"pass lines then timeout", []string{"TestA"}, pass("TestA") + "PASS\n", outcome{Exit: -1, TimedOut: true}, map[string]string{"TestA": "timeout"}, 0},
 		{"exit 0 without PASS trailer", []string{"TestA"}, pass("TestA"), ok, map[string]string{"TestA": "fail"}, 0},
 		{"exit 0 with truncated output", []string{"TestA"}, "=== RUN   TestA\n", ok, map[string]string{"TestA": "fail"}, 0},
 		{"parent PASS with failed subtest", []string{"TestA"}, "=== RUN   TestA\n    --- FAIL: TestA/x (0.00s)\n--- PASS: TestA (0.01s)\nPASS\n", ok, map[string]string{"TestA": "fail"}, 0},
@@ -310,7 +350,7 @@ func TestJudge(t *testing.T) {
 		{"duplicate result", []string{"TestA"}, pass("TestA") + pass("TestA") + "PASS\n", ok, map[string]string{"TestA": "fail"}, 0},
 		{"FAIL trailer without failing test", []string{"TestA"}, pass("TestA") + "FAIL\n", outcome{Exit: 1}, map[string]string{"TestA": "fail"}, 0},
 		{"launch failure of a batch is retried alone", []string{"TestA", "TestB"}, "", outcome{StartErr: os.ErrNotExist, Exit: -1}, map[string]string{}, 2},
-		{"launch failure alone fails", []string{"TestA"}, "", outcome{StartErr: os.ErrNotExist, Exit: -1}, map[string]string{"TestA": "fail"}, 0},
+		{"launch failure alone is an infrastructure error", []string{"TestA"}, "", outcome{StartErr: os.ErrNotExist, Exit: -1}, map[string]string{"TestA": "infra"}, 0},
 		{"crash keeps earlier passes, fails the running test, retries the rest", []string{"TestA", "TestB", "TestC"}, pass("TestA") + "=== RUN   TestB\npanic: x\n", outcome{Exit: 2}, map[string]string{"TestA": "pass", "TestB": "fail"}, 1},
 		{"cancellation records nothing as failed", []string{"TestA", "TestB"}, pass("TestA"), outcome{Exit: -1, Canceled: true}, map[string]string{"TestA": "pass"}, 0},
 		{"skip is a skip", []string{"TestA"}, "=== RUN   TestA\n    x_test.go:1: nope\n--- SKIP: TestA (0.00s)\nPASS\n", ok, map[string]string{"TestA": "skip"}, 0},

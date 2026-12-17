@@ -1,0 +1,129 @@
+# DF80 development receipts on h55b (3 remote packs, 31.99 MB): per lane label, proxy GETs/bytes/span
+# and, for CLI lanes, the process receipt (meas.py). vdsm8*: ZEROS3_REMOTE_CACHE_MIB=8 ZEROS3_REMOTE_DISK_CACHE_MIB=8.
+# Variants: base 22ab85f50; c1 pipelined windows; c2 +rate timer; c3 +recall x4; c4 +demand slots;
+# c5 +readahead (bdp/4 first window); c6 first window 2x run; c7/c8 +256 KiB run threshold; c9 3-miss or 256 KiB; c10 +slow-reader depth.
+b80-base-recall gets=9 get_bytes=31955377 span_ms=3740 wall_s=4.6926 user_s=0.894 maxrss_kb=34692 rc=0
+b80-base-verifydeep gets=14 get_bytes=32119910 span_ms=3457 wall_s=3.9136 user_s=1.742 maxrss_kb=132356 rc=0
+b80s-base-recall gets=9 get_bytes=31955377 span_ms=3024 wall_s=3.8868 user_s=0.888 maxrss_kb=35208 rc=0
+b80s-base-verifydeep gets=14 get_bytes=32119910 span_ms=3118 wall_s=3.5758 user_s=1.798 maxrss_kb=119364 rc=0
+s-2-1000-recall-base-r1 gets=9 get_bytes=31955377 span_ms=283 wall_s=0.9208 user_s=0.869 maxrss_kb=37192 rc=0
+s-2-1000-verifydeep-base-r1 gets=14 get_bytes=32119910 span_ms=737 wall_s=1.1284 user_s=1.753 maxrss_kb=110152 rc=0
+s-2-1000-whole-base-r1 gets=71 get_bytes=31732912 span_ms=920
+s-2-1000-sparse-base-r1 gets=130 get_bytes=3620864 span_ms=666
+s-2-1000-clustered-base-r1 gets=369 get_bytes=11583488 span_ms=1760
+s-2-1000-range-base-r1 gets=67 get_bytes=15876096 span_ms=784
+s-80-100-recall-base-r1 gets=9 get_bytes=31955377 span_ms=3024 wall_s=3.977 user_s=0.972 maxrss_kb=35208 rc=0
+s-80-100-verifydeep-base-r1 gets=14 get_bytes=32119910 span_ms=3106 wall_s=3.5632 user_s=1.853 maxrss_kb=107464 rc=0
+s-80-100-whole-base-r1 gets=24 get_bytes=31732912 span_ms=3274
+s-80-100-sparse-base-r1 gets=130 get_bytes=3620864 span_ms=10345
+s-80-100-clustered-base-r1 gets=369 get_bytes=11583488 span_ms=24380
+s-80-100-range-base-r1 gets=48 get_bytes=15876096 span_ms=4711
+s-80-1000-recall-base-r1 gets=9 get_bytes=31955377 span_ms=914 wall_s=1.6977 user_s=1.012 maxrss_kb=39176 rc=0
+s-80-1000-verifydeep-base-r1 gets=14 get_bytes=32119910 span_ms=1088 wall_s=1.5731 user_s=1.924 maxrss_kb=100680 rc=0
+s-80-1000-whole-base-r1 gets=22 get_bytes=31732912 span_ms=1694
+s-80-1000-sparse-base-r1 gets=130 get_bytes=3620864 span_ms=10340
+s-80-1000-clustered-base-r1 gets=369 get_bytes=11583488 span_ms=24300
+s-80-1000-range-base-r1 gets=48 get_bytes=15876096 span_ms=4219
+c1-80-1000-recall-base-r1 gets=9 get_bytes=31955377 span_ms=913 wall_s=1.616 user_s=0.852 maxrss_kb=34884 rc=0
+c1-80-1000-recall-c1-r1 gets=9 get_bytes=31955377 span_ms=744 wall_s=1.4998 user_s=0.951 maxrss_kb=36696 rc=0
+c1-80-1000-verifydeep-base-r1 gets=14 get_bytes=32119910 span_ms=990 wall_s=1.4633 user_s=1.801 maxrss_kb=122776 rc=0
+c1-80-1000-verifydeep-c1-r1 gets=14 get_bytes=32119910 span_ms=989 wall_s=1.4562 user_s=1.837 maxrss_kb=104980 rc=0
+c1-80-1000-tiermove-base-r1 gets=9 get_bytes=31955377 span_ms=912 wall_s=1.6555 user_s=0.916 maxrss_kb=34696 rc=0
+c1-80-1000-tiermove-c1-r1 gets=9 get_bytes=31955377 span_ms=739 wall_s=1.4566 user_s=0.890 maxrss_kb=34456 rc=0
+c1-80-100-recall-base-r1 gets=9 get_bytes=31955377 span_ms=3026 wall_s=3.9264 user_s=0.936 maxrss_kb=31432 rc=0
+c1-80-100-recall-c1-r1 gets=9 get_bytes=31955377 span_ms=2548 wall_s=3.4315 user_s=0.935 maxrss_kb=32536 rc=0
+c1-80-100-verifydeep-base-r1 gets=14 get_bytes=32119910 span_ms=3138 wall_s=3.6177 user_s=1.839 maxrss_kb=111560 rc=0
+c1-80-100-verifydeep-c1-r1 gets=14 get_bytes=32119910 span_ms=2846 wall_s=3.2941 user_s=1.767 maxrss_kb=119092 rc=0
+c1-80-100-tiermove-base-r1 gets=9 get_bytes=31955377 span_ms=3026 wall_s=3.9306 user_s=0.898 maxrss_kb=35080 rc=0
+c1-80-100-tiermove-c1-r1 gets=9 get_bytes=31955377 span_ms=2546 wall_s=3.4412 user_s=0.934 maxrss_kb=34328 rc=0
+c1-2-1000-recall-base-r1 gets=9 get_bytes=31955377 span_ms=280 wall_s=0.8811 user_s=0.853 maxrss_kb=39368 rc=0
+c1-2-1000-recall-c1-r1 gets=9 get_bytes=31955377 span_ms=266 wall_s=0.8981 user_s=0.893 maxrss_kb=39512 rc=0
+c1-2-1000-verifydeep-base-r1 gets=14 get_bytes=32119910 span_ms=731 wall_s=1.1033 user_s=1.705 maxrss_kb=117976 rc=0
+c1-2-1000-verifydeep-c1-r1 gets=14 get_bytes=32119910 span_ms=753 wall_s=1.1571 user_s=1.815 maxrss_kb=117064 rc=0
+c1-2-1000-tiermove-base-r1 gets=9 get_bytes=31955377 span_ms=285 wall_s=0.8963 user_s=0.837 maxrss_kb=39816 rc=0
+c1-2-1000-tiermove-c1-r1 gets=9 get_bytes=31955377 span_ms=264 wall_s=0.9223 user_s=0.897 maxrss_kb=39704 rc=0
+c2-80-1000-recall-c1-r1 gets=9 get_bytes=31955377 span_ms=742 wall_s=1.4585 user_s=0.896 maxrss_kb=31448 rc=0
+c2-80-1000-recall-c2-r1 gets=9 get_bytes=31955377 span_ms=570 wall_s=1.3268 user_s=0.895 maxrss_kb=34020 rc=0
+c2-80-1000-verifydeep-c1-r1 gets=14 get_bytes=32119910 span_ms=1032 wall_s=1.5343 user_s=1.924 maxrss_kb=117656 rc=0
+c2-80-1000-verifydeep-c2-r1 gets=14 get_bytes=32119910 span_ms=1011 wall_s=1.478 user_s=1.852 maxrss_kb=115292 rc=0
+c2-80-100-recall-c1-r1 gets=9 get_bytes=31955377 span_ms=2545 wall_s=3.4681 user_s=0.933 maxrss_kb=32400 rc=0
+c2-80-100-recall-c2-r1 gets=9 get_bytes=31955377 span_ms=2544 wall_s=3.4428 user_s=0.912 maxrss_kb=34916 rc=0
+c2-80-100-verifydeep-c1-r1 gets=14 get_bytes=32119910 span_ms=2847 wall_s=3.3397 user_s=1.865 maxrss_kb=113476 rc=0
+c2-80-100-verifydeep-c2-r1 gets=14 get_bytes=32119910 span_ms=2850 wall_s=3.3111 user_s=1.792 maxrss_kb=124536 rc=0
+c3-80-1000-recall-c2-r1 gets=9 get_bytes=31955377 span_ms=568 wall_s=1.2857 user_s=0.865 maxrss_kb=34592 rc=0
+c3-80-1000-recall-c3-r1 gets=9 get_bytes=31955377 span_ms=344 wall_s=1.1238 user_s=0.952 maxrss_kb=43648 rc=0
+c3-80-100-recall-c2-r1 gets=9 get_bytes=31955377 span_ms=2546 wall_s=3.4485 user_s=0.920 maxrss_kb=31332 rc=0
+c3-80-100-recall-c3-r1 gets=9 get_bytes=31955377 span_ms=2389 wall_s=3.3268 user_s=0.907 maxrss_kb=43888 rc=0
+c3-2-1000-recall-c2-r1 gets=9 get_bytes=31955377 span_ms=265 wall_s=0.9298 user_s=0.909 maxrss_kb=34404 rc=0
+c3-2-1000-recall-c3-r1 gets=9 get_bytes=31955377 span_ms=220 wall_s=0.9334 user_s=0.942 maxrss_kb=43888 rc=0
+mx-80-100-bg0-base gets=71 get_bytes=1900544 span_ms=10904
+mx-80-100-bg2-base gets=212 get_bytes=113185472 span_ms=10444
+mx2-80-100-c3-r1 gets=231 get_bytes=132001184 span_ms=12050
+mx2-80-100-c4-r1 gets=228 get_bytes=124808336 span_ms=11242
+mx2-80-100-c3-r2 gets=215 get_bytes=120820416 span_ms=10842
+mx2-80-100-c4-r2 gets=213 get_bytes=112972480 span_ms=10508
+mxd-80-100 gets=199 get_bytes=105599680 span_ms=9719
+dj-80-100-c3-r1 gets=270 get_bytes=153321472 span_ms=13856
+dj-80-100-c4-r1 gets=274 get_bytes=153862144 span_ms=14067
+dj-80-100-c3-r2 gets=278 get_bytes=157106176 span_ms=14623
+dj-80-100-c4-r2 gets=277 get_bytes=150618112 span_ms=14332
+rs-80-100-base-cold gets=23 get_bytes=31732912 span_ms=1896
+rs-80-100-c4-cold gets=23 get_bytes=31732912 span_ms=1910
+prof gets=14 get_bytes=32119910 span_ms=661
+vdsmall-base gets=14 get_bytes=32119910 span_ms=1016 wall_s=1.4732 user_s=1.752 maxrss_kb=110216 rc=0
+vdsmall8-base gets=659 get_bytes=63102054 span_ms=33616 wall_s=33.7108 user_s=2.223 maxrss_kb=88404 rc=0
+vdsmall-c4 gets=14 get_bytes=32119910 span_ms=982 wall_s=1.4439 user_s=1.775 maxrss_kb=121860 rc=0
+vdsmall8-c4 gets=659 get_bytes=63102054 span_ms=33534 wall_s=33.628 user_s=2.096 maxrss_kb=87168 rc=0
+vdsm8b-c4 gets=659 get_bytes=63102054 span_ms=33545 wall_s=33.6432 user_s=2.220 maxrss_kb=89080 rc=0
+vdsmb-c4 gets=14 get_bytes=32119910 span_ms=1000 wall_s=1.4699 user_s=1.844 maxrss_kb=119744 rc=0
+vdsm8b-c5 gets=48 get_bytes=63952543 span_ms=2775 wall_s=2.8767 user_s=1.795 maxrss_kb=93860 rc=0
+vdsmb-c5 gets=14 get_bytes=32119910 span_ms=959 wall_s=1.4324 user_s=1.785 maxrss_kb=124264 rc=0
+r5-80-1000-whole-c4-r1 gets=22 get_bytes=31732912 span_ms=3097
+r5-80-1000-whole-c5-r1 gets=22 get_bytes=31732912 span_ms=1607
+r5-80-1000-sparse-c4-r1 gets=130 get_bytes=3620864 span_ms=10281
+r5-80-1000-sparse-c5-r1 gets=130 get_bytes=3620864 span_ms=10278
+r5-80-1000-clustered-c4-r1 gets=369 get_bytes=11583488 span_ms=24114
+r5-80-1000-clustered-c5-r1 gets=316 get_bytes=14139392 span_ms=20098
+r5-80-1000-range-c4-r1 gets=48 get_bytes=15876096 span_ms=4150
+r5-80-1000-range-c5-r1 gets=48 get_bytes=15876096 span_ms=4150
+r5-2-1000-whole-c4-r1 gets=72 get_bytes=31732912 span_ms=783
+r5-2-1000-whole-c5-r1 gets=67 get_bytes=31878889 span_ms=874
+r5-2-1000-sparse-c4-r1 gets=130 get_bytes=3620864 span_ms=682
+r5-2-1000-sparse-c5-r1 gets=130 get_bytes=3620864 span_ms=676
+r5-2-1000-clustered-c4-r1 gets=369 get_bytes=11583488 span_ms=1761
+r5-2-1000-clustered-c5-r1 gets=317 get_bytes=14139392 span_ms=1581
+r5-2-1000-range-c4-r1 gets=68 get_bytes=15876096 span_ms=781
+r5-2-1000-range-c5-r1 gets=66 get_bytes=15876096 span_ms=769
+vdsm8c-c5 gets=48 get_bytes=63952543 span_ms=2802 wall_s=2.9051 user_s=1.764 maxrss_kb=94008 rc=0
+cl6-c5 gets=316 get_bytes=14139392 span_ms=20096
+vdsm8c-c6 gets=57 get_bytes=63952543 span_ms=3153 wall_s=3.255 user_s=1.822 maxrss_kb=90804 rc=0
+cl6-c6 gets=326 get_bytes=13916624 span_ms=20460
+clra gets=326 get_bytes=13916624 span_ms=20541
+vdsm8c-c7 gets=66 get_bytes=63936159 span_ms=3500 wall_s=3.6048 user_s=1.910 maxrss_kb=92784 rc=0
+vdsm8c100-c7 gets=68 get_bytes=63915941 span_ms=6283 wall_s=6.4452 user_s=1.996 maxrss_kb=98996 rc=0
+cl6-c7 gets=366 get_bytes=11878400 span_ms=23835
+vdsm8d-c8 gets=65 get_bytes=63952543 span_ms=3490 wall_s=3.5964 user_s=1.864 maxrss_kb=92088 rc=0
+vdsm8d100-c8 gets=69 get_bytes=63915601 span_ms=6380 wall_s=6.5368 user_s=1.986 maxrss_kb=99516 rc=0
+vdsm8d-c5 gets=48 get_bytes=63952543 span_ms=2824 wall_s=2.9298 user_s=1.881 maxrss_kb=96392 rc=0
+vdsm8d100-c5 gets=59 get_bytes=63912377 span_ms=5882 wall_s=6.025 user_s=2.032 maxrss_kb=95284 rc=0
+cl8-c8 gets=366 get_bytes=11878400 span_ms=23842
+vdra gets=65 get_bytes=63952543 span_ms=3534 wall_s=3.6368 user_s=1.958 maxrss_kb=94200 rc=0
+vdsm8e-c9 gets=51 get_bytes=63952543 span_ms=2992 wall_s=3.0987 user_s=1.897 maxrss_kb=92896 rc=0
+vdsm8e100-c9 gets=58 get_bytes=63898906 span_ms=6031 wall_s=6.0827 user_s=2.082 maxrss_kb=94192 rc=0
+cl9-c9 gets=363 get_bytes=12409296 span_ms=23651
+r10-80-1000-recall-c9-r1 gets=9 get_bytes=31955377 span_ms=353 wall_s=1.1682 user_s=0.999 maxrss_kb=47300 rc=0
+r10-80-1000-recall-c10-r1 gets=9 get_bytes=31955377 span_ms=348 wall_s=1.1327 user_s=0.956 maxrss_kb=52092 rc=0
+r10-80-1000-verifydeep-c9-r1 gets=14 get_bytes=32119910 span_ms=1045 wall_s=1.5635 user_s=1.945 maxrss_kb=120836 rc=0
+r10-80-1000-verifydeep-c10-r1 gets=14 get_bytes=32119910 span_ms=1016 wall_s=1.4916 user_s=1.828 maxrss_kb=119420 rc=0
+r10-80-100-recall-c9-r1 gets=9 get_bytes=31955377 span_ms=2399 wall_s=3.3112 user_s=0.938 maxrss_kb=46020 rc=0
+r10-80-100-recall-c10-r1 gets=9 get_bytes=31955377 span_ms=2398 wall_s=3.3163 user_s=0.933 maxrss_kb=48252 rc=0
+r10-80-100-verifydeep-c9-r1 gets=14 get_bytes=32119910 span_ms=2848 wall_s=3.372 user_s=2.086 maxrss_kb=121096 rc=0
+r10-80-100-verifydeep-c10-r1 gets=14 get_bytes=32119910 span_ms=2857 wall_s=3.3296 user_s=2.002 maxrss_kb=123320 rc=0
+r10-80-1000-recall-c9-r2 gets=9 get_bytes=31955377 span_ms=355 wall_s=1.1169 user_s=0.935 maxrss_kb=45632 rc=0
+r10-80-1000-recall-c10-r2 gets=9 get_bytes=31955377 span_ms=353 wall_s=1.0773 user_s=0.898 maxrss_kb=50428 rc=0
+r10-80-1000-verifydeep-c9-r2 gets=14 get_bytes=32119910 span_ms=969 wall_s=1.4667 user_s=1.833 maxrss_kb=120964 rc=0
+r10-80-1000-verifydeep-c10-r2 gets=14 get_bytes=32119910 span_ms=1132 wall_s=1.6584 user_s=2.116 maxrss_kb=125432 rc=0
+r10-80-100-recall-c9-r2 gets=9 get_bytes=31955377 span_ms=2419 wall_s=3.4449 user_s=1.064 maxrss_kb=47492 rc=0
+r10-80-100-recall-c10-r2 gets=9 get_bytes=31955377 span_ms=2398 wall_s=3.3262 user_s=0.986 maxrss_kb=46068 rc=0
+r10-80-100-verifydeep-c9-r2 gets=14 get_bytes=32119910 span_ms=2851 wall_s=3.3998 user_s=2.133 maxrss_kb=120836 rc=0
+r10-80-100-verifydeep-c10-r2 gets=14 get_bytes=32119910 span_ms=2865 wall_s=3.4617 user_s=2.348 maxrss_kb=121880 rc=0

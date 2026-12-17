@@ -1,0 +1,40 @@
+//go:build df112lab
+
+package main
+
+import (
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+)
+
+// TestDF112ZBuild (F38_MANIFEST): build each object's structured representation directly and report the
+// outcome, recipe and component sizes (why a table gets, or does not get, a rep option).
+func TestDF112ZBuild(t *testing.T) {
+	raw, err := os.ReadFile(os.Getenv("F38_MANIFEST"))
+	mustOK(t, err)
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	s.rep.hardCodecs.Store(os.Getenv("DF112_HARD") == "1")
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		b, err := os.ReadFile(f[5])
+		mustOK(t, err)
+		_, err = s.PutObject("b", f[0]+"@"+f[2], b, "application/octet-stream", nil)
+		mustOK(t, err)
+		_, man := repManifestOf(t, s, "b", f[0]+"@"+f[2])
+		mem := map[[32]byte][]byte{}
+		root, _, err := s.repConstructMem(man, nil, func() bool { return true }, 0, true, mem)
+		if err != nil {
+			fmt.Printf("DF112Z\t%s\t%s\terr=%v\n", f[0], f[2], err)
+			continue
+		}
+		var cb int64
+		for _, d := range mem {
+			cb += int64(len(d))
+		}
+		fmt.Printf("DF112Z\t%s\t%s\tok\troot=%T\tmem=%d\tmembytes=%d\n", f[0], f[2], root, len(mem), cb)
+	}
+}

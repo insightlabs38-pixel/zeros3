@@ -1,0 +1,42 @@
+# DF54 static checks 2026-12-08T07:46:05Z at a42270414c6e70ac26bc100f71e30ccdda539117
+go: go version go1.27.0 linux/amd64
+zeros3.go sha256: dd7524ab0582e2f72ddbe6318a5dd3e5a3406815cd2d1bcd35f2714e834bf0f3
+zeros3_df54_test.go sha256: 206bbc65c28a6ee91e6b04826ede7ac54efaf38fc07a5f7bcf81048e839c5ced
+zeros3_df45_test.go sha256: bf6cb71951e50d9f2d1350b9fd332b1961dcab8af2384ac840cd7e0447398f0b
+== gofmt -l (root *.go)
+exit 0
+== go vet .
+exit 0
+== imports of zeros3.go (non-stdlib = contains a dot in first path element)
+non-stdlib count: 0
+new imports vs DF53 (empty = none): 
+== cgo
+0
+== go.mod
+module zeros3
+
+go 1.27.0
+require lines: 0
+== CGO_ENABLED=0 go build -trimpath zeros3.go
+exit 0
+117df56c2f4d0561a9f93c53e5612b2b9ca191e6ee78409b129c46ecc6343f78
+size 31188470
+== scripts/reproducible_build.sh
+Go toolchain: go version go1.27.0 linux/amd64
+Building copy A (/tmp/tmp.GC4VRo6Hvz/src-a) -> /tmp/tmp.GC4VRo6Hvz/out-a/zeros3
+Building copy B (/tmp/tmp.GC4VRo6Hvz/src-b) -> /tmp/tmp.GC4VRo6Hvz/out-b/zeros3
+
+SHA-256 (copy A): 84847fb888461dbfb1d4e7d7c387b5ef50a835f9f92a65291d8b346d9689ae0e
+SHA-256 (copy B): 84847fb888461dbfb1d4e7d7c387b5ef50a835f9f92a65291d8b346d9689ae0e
+
+REPRODUCIBLE: both builds are byte-for-byte identical.
+exit 0
+== source map
+PASS: Source map in ../zeros3.go -- all 54 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+exit 0
+== scripts/check_identity.sh 8d660e0d (DF54 range)
+identity ok: 11 commits in 8d660e0d..HEAD by insightlabs38-pixel <insightlabs38@gmail.com>
+exit 0
+commits in range: 11
+trailers in range: 0

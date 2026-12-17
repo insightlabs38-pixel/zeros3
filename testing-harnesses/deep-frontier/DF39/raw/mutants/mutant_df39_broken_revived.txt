@@ -1,0 +1,7 @@
+--- FAIL: TestDF39OrphanBodyReusedDuringPass (0.63s)
+    --- FAIL: TestDF39OrphanBodyReusedDuringPass/maint-swapped (0.17s)
+        zeros3_df39_test.go:459: pass did not exercise the case: {tg:<nil> ExpiredUploads:0 RecordGroups:0x3f5256c6a3c0 Pass:0 Started:2026-12-05 01:33:07.25720386 +0000 UTC Finished:2026-12-05 01:33:07.278304138 +0000 UTC MarkSeq:19 ReconciledSeq:19 JournalRoots:0 LiveSetOK:true Issues:[] Damage: DamagedChunks:0 HeldPacks:0 Quarantined:[] MarkMicros:17 FreezeMicros:29 SwapMicros:27 WriterWaitMS:0 ReaderWaitMS:0 ScanMS:0 YieldMicros:0 PaceMicros:0 CandidatePacks:1 RewriteSourceBytes:0 DeferredSourceBytes:0 DeadSourceBytes:0 RawCandidateBytes:0 RawProbeBytes:0 RawDeclined:0 PacksDeferred:0 SpaceDeferred:0 PacksWritten:1 RecordsCopied:21 BytesWritten:1015856 LateRecords:0 RevivedRecords:0 PacksRetired:1 PackBytesReclaimed:1108597 ChunksDeleted:0 ManifestsDeleted:1 RepRootsDeleted:0 AuthBodiesDeleted:1 TmpFilesDeleted:0 BrokenRevived:0 BytesReclaimed:1109310 NetBytesReclaimed:93454 RetainedPinned:3 RetainedPinnedBytes:92382 DeferredItems:0 DeferredBytes:0 PendingPacks:0 PendingBytes:0 Pins:4 Recon:<nil> Placement:<nil> Deferred: Canceled:false Error:}
+FAIL
+FAIL	zeros3	0.643s
+FAIL
+rc=1

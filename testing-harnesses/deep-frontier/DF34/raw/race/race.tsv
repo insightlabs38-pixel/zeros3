@@ -1,0 +1,57 @@
+# t1run t1run-v3 mode=race scope=subset strict=false run=20261204T114319Z-a4e257fa0646 identity=d40031bf5bbbdc1bbed4961c test_binary=64451291d783563ec4763b8a46b1057b22c10fd34a83a450356cd548707a77e9 production_binary=74625c66b677402dfc8f0c0796561b03a2a5d5acfe7ae98848298745fe032b70 git=dd4f4c893abf90e2262866a9d87b4a225886d3eb selection=85c073341d0ae721 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestB4CancelledPass	1.15	1	20261204T114319Z-a4e257fa0646		
+pass	TestB4ConcurrentWorkloadDuringPasses	5.70	1	20261204T114319Z-a4e257fa0646		
+pass	TestB4OpGateWaitsForEarlierOperations	0.03	1	20261204T114319Z-a4e257fa0646		
+pass	TestB4ServeMaintenanceWorkflow	0.41	1	20261204T114319Z-a4e257fa0646		
+pass	TestB7ComplementaryRetrieval	0.31	1	20261204T114319Z-a4e257fa0646		
+pass	TestB7DiscoveryDeterministic	5.30	1	20261204T114319Z-a4e257fa0646		
+pass	TestB7FeaturesBounded	2.70	1	20261204T114319Z-a4e257fa0646		
+pass	TestB7FeaturesDeterministic	9.64	1	20261204T114319Z-a4e257fa0646		
+pass	TestB7IndexReference	0.88	1	20261204T114319Z-a4e257fa0646		
+pass	TestB7LazyRepCandidates	46.76	1	20261204T114319Z-a4e257fa0646		
+pass	TestB7NegativeControls	0.37	1	20261204T114319Z-a4e257fa0646		
+pass	TestB7OptimizeMultiBase	18.07	1	20261204T114319Z-a4e257fa0646		
+pass	TestB7UnionProgramsExact	2.34	1	20261204T114319Z-a4e257fa0646		
+pass	TestB8OnlineMaintenance	105.33	1	20261204T114319Z-a4e257fa0646		
+pass	TestB9OnlineMaintenance	3.42	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF24IncrementalLifecycle	54.43	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF24PlanCacheApplyEquivalent	13.42	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF24PlanCacheCannotHideRot	10.60	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF24PlanCacheDamage	14.96	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF24PlanCacheEvict	8.83	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF24PlanCacheExact	33.34	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF24PlanCacheIncremental	24.70	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF24PlanCacheParams	11.59	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF24PlanCacheRestart	6.14	1	20261204T114319Z-a4e257fa0646		
+skip	TestDF24Scale	0.00	1	20261204T114319Z-a4e257fa0646		set ZEROS3_DF24_SCALE
+pass	TestDF24WorkBudget	11.44	1	20261204T114319Z-a4e257fa0646		
+skip	TestDF27Foreground	0.00	1	20261204T114319Z-a4e257fa0646		set ZEROS3_DF27_ROOT
+pass	TestDF27KeptRecordDepth	56.45	1	20261204T114319Z-a4e257fa0646		
+skip	TestDF27Lifecycle	0.00	1	20261204T114319Z-a4e257fa0646		set ZEROS3_DF27_ROOT
+pass	TestDF27OnlineOptimizeChurn	53.42	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF27SchedulerRules	0.00	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF27ShutdownDuringSlice	8.06	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF27SweepRemoteStaging	0.01	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF28PlanCacheRetention	25.42	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF28PlanCacheScopedKeeps	16.83	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF28PlanCacheUpgrade	78.57	1	20261204T114319Z-a4e257fa0646		
+skip	TestDF28PlanCacheYieldsToPayload	0.00	1	20261204T114319Z-a4e257fa0646		set ZEROS3_DF26_FULL to an empty small filesystem
+pass	TestDF28RSIndexExact	0.29	1	20261204T114319Z-a4e257fa0646		
+skip	TestDF28Scale	0.00	1	20261204T114319Z-a4e257fa0646		set ZEROS3_DF28_SCALE
+pass	TestDF28SpaceGateTrimsPlanCache	0.02	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF28WarmVerifyExact	67.15	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF32OnlineSerial	0.00	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF32ParallelApplyExact	58.09	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF32ParallelCancel	2.98	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF32ParallelGenerateExact	212.51	1	20261204T114319Z-a4e257fa0646		
+skip	TestDF32Profile	0.00	1	20261204T114319Z-a4e257fa0646		set ZEROS3_DF32_PROFILE_STORE to a scratch store
+pass	TestDF32ResidualCopyBound	0.00	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF32SoftLimitPolicy	0.00	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF34GraceKeepsTimedOutEpoch	0.01	1	20261204T114319Z-a4e257fa0646		
+pass	TestDF34RootCandidate	5.79	1	20261204T114319Z-a4e257fa0646		
+pass	TestFB03_MaintAuthorityDamageIsReference	5.91	1	20261204T114319Z-a4e257fa0646		
+pass	TestFB03_MaintCrashDuringIsolatedPass	5.29	1	20261204T114319Z-a4e257fa0646		
+pass	TestFB03_MaintIsolatesCorruptRecord	0.77	1	20261204T114319Z-a4e257fa0646		
+pass	TestFB03_MaintModel	3.24	1	20261204T114319Z-a4e257fa0646		
+pass	TestFB03_MaintProceedsAroundMissingLeaf	1.03	1	20261204T114319Z-a4e257fa0646		

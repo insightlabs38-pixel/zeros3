@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // DF23 phase A: authenticated partial reads of remote pack bodies.
@@ -73,6 +74,7 @@ func df23Ranges(t *testing.T, s *Store, bodies map[string][]byte, n int, size in
 // from the covered 16 KiB blocks, verified against the stub's read index,
 // instead of fetching whole chunks; a stub without one reads whole records.
 func TestDF23RemoteSpanRaw(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	r := newDF22Remote(t)
 	dir, bodies := df22Store(t, 6, 1_200_000)
 	s := df23Offload(t, dir, r, "")
@@ -126,6 +128,7 @@ func TestDF23RemoteSpanRaw(t *testing.T) {
 // the page is dropped and the whole-record path refetches it. A damaged local
 // read index is refused by its digest and reads fall back to whole records.
 func TestDF23RemoteSpanFaults(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF39: injects damage into a CDC chunk, pack record or cached page that the authority-served content no longer reads
 	r := newDF22Remote(t)
 	fault := &df22Fault{upstream: r.url}
 	proxy := httptest.NewServer(fault)
@@ -183,6 +186,7 @@ func TestDF23RemoteSpanFaults(t *testing.T) {
 // TestDF23RemoteSpanBlocked: restartable records of an offloaded pack read
 // their table from the stub, never from the object.
 func TestDF23RemoteSpanBlocked(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	r := newDF22Remote(t)
 	old := smallObjectSegments
 	smallObjectSegments = false // manifests stay files, so the packs are offloadable
@@ -300,6 +304,7 @@ func df23History(t *testing.T) (string, map[string][]byte) {
 // it as LZRC records and, with a remote configured, offloads the cold packs;
 // without credentials it refuses before changing anything.
 func TestDF23RebalanceRecodeOffload(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	r := newDF22Remote(t)
 	dir, cur := df23History(t)
 	if err := RemoteInit(dir, remoteConfig{Endpoint: r.url, Bucket: r.bucket, Region: "us-east-1"}); err != nil {
@@ -365,7 +370,7 @@ func TestDF23RebalanceRecodeOffload(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		rd := s.newStreamReader(sm, byteRange{0, vers[0].size - 1})
+		rd := s.openServedReader(sm, byteRange{0, vers[0].size - 1})
 		var got []byte
 		for {
 			d, err := rd.next()
@@ -393,6 +398,7 @@ func TestDF23RebalanceRecodeOffload(t *testing.T) {
 // packs of their own, so the data packs remain offloadable. (A rebalance keeps
 // manifests hot and never mixes them into cold packs.)
 func TestDF23ColdManifestsSeparate(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	if err != nil {
@@ -493,6 +499,14 @@ func TestDF23DiskCacheRestart(t *testing.T) {
 	if first.Gets == 0 || first.DiskWrites == 0 || first.DiskBytes == 0 {
 		t.Fatalf("first pass: %+v", first)
 	}
+	// The warm pass reads demand-driven (DF91): sequential readahead sizes its
+	// window from the measured link and from which reads hit, so a warm pass
+	// can read ahead past every page the cold pass fetched and issue one
+	// speculative GET (seen: 55 pages, PrefetchPages 248 against 188). The
+	// cold pass keeps it, so its read-ahead pages must come back from disk too.
+	old := remoteReadahead
+	remoteReadahead = false
+	t.Cleanup(func() { remoteReadahead = old })
 	s, rs = df23Restart(t, dir)
 	defer s.Close()
 	df22ReadAll(t, s, bodies)
@@ -507,6 +521,7 @@ func TestDF23DiskCacheRestart(t *testing.T) {
 // fetched again; a page rewritten with a valid CRC but wrong bytes fails the
 // record digest, is dropped from both caches and fetched again. Reads stay exact.
 func TestDF23DiskCacheCorruption(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF39: injects damage into a CDC chunk, pack record or cached page that the authority-served content no longer reads
 	dir, bodies, _ := df23DiskStore(t, 64<<20)
 	s, _ := df23Restart(t, dir)
 	df22ReadAll(t, s, bodies)
@@ -547,6 +562,7 @@ func TestDF23DiskCacheCorruption(t *testing.T) {
 // TestDF23DiskCacheEviction: a bound far below the data keeps the cache under
 // it by evicting whole object files; reads stay exact.
 func TestDF23DiskCacheEviction(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	dir, bodies, _ := df23DiskStore(t, 1<<20)
 	s, rs := df23Restart(t, dir)
 	defer s.Close()
@@ -579,6 +595,7 @@ func TestDF23HelperProcess(t *testing.T) {
 // rebalance that recodes history into cold LZRC packs leaves a store that
 // reopens, deep-verifies and reads exactly; the next rebalance converges.
 func TestDF23RecodeCrashCuts(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	for _, point := range []string{hookRebalanceBeforeStage, hookPackValidated, hookPackAfterRename, hookPackAfterDirSync, hookBeforePackDelete, hookPackDeleted} {
 		t.Run(point, func(t *testing.T) {
 			dir, cur := df23History(t)
@@ -630,6 +647,12 @@ func TestDF23DiskCacheTorn(t *testing.T) {
 	s, rs := df23Restart(t, dir)
 	defer s.Close()
 	df22ReadAll(t, s, bodies)
+	// A GET is counted once its whole range has arrived, but its pages are
+	// served as they arrive: let a read-ahead window still streaming (DF80)
+	// finish before counting.
+	for deadline := time.Now().Add(5 * time.Second); (len(rs.sem) > 0 || rs.ahead.Load() != 0) && time.Now().Before(deadline); {
+		time.Sleep(5 * time.Millisecond)
+	}
 	st := rs.snapshot()
 	if st.DiskHits == 0 || st.Gets == 0 {
 		t.Fatalf("torn cache: %+v", st)

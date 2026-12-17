@@ -1,0 +1,19 @@
+DF109BUILD fam=dev pol=exearc stages=ogk arm=c bin=4cd060bffa7f start=2026-12-15T16:04:58Z
+DF109STAGE	put	cpu=1.552	wall=0.617	rchar=314509866	wchar=314663517	write_bytes=315015168	keys=8	versions=24	logical=321965047
+DF109BYTES	put	allocated=314789888	apparent=314654923
+DF109SUB	put	4096=FORMAT.json 4096=chunks 24576=journal 4096=manifests 314556416=packs 147456=segments 0=segments.lock 4096=snapshots 36864=tiers 4096=tmp 
+DF109STAGE	optimize	cpu=276.712	wall=126.949	rchar=17084468886	wchar=621909641	write_bytes=639832064	applied=31	failed=0	written=20109110	policy=exearc	heap_mib=1093
+DF109OPT	{"Canon":{"containers":24,"rejected":0,"streams":24,"shared":0,"plain_bytes":324011838,"recipe_bytes":35861,"seconds":6.450679797,"temp_peak":324011838,"materialized":3},"Planned":{"name":"global","bytes":54305563,"component_bytes":54220626,"meta_bytes":84937,"logical_component_bytes":101505301,"components":2170,"cold_4k_us":6691.718467708334,"cold_64k_us":29676.638468749985,"sparse_us":18184.178468229165,"whole_us":291394.66119166673,"records_4k":9.265625,"decoded_4k":453061.1458333333,"max_depth":3,"mean_depth":1.5833333333333333,"max_fanout":5,"deltas":18,"local_deltas":2,"reps":13,"pins":5,"cdc":1,"required_nodes":37,"write_bytes":36262021,"objective":57931765.1,"survivor_bytes":31257363,"survivors":8,"survivor_pinned":0}}
+DF109BYTES	o	allocated=402534400	apparent=391770140
+DF109SUB	o	4096=FORMAT.json 94208=bodies 63127552=chunks 24576=journal 4096=manifests 314556416=packs 24518656=plan-cache 147456=segments 0=segments.lock 4096=snapshots 36864=tiers 12288=tmp 
+DF109STAGE	maint	cpu=1.053	wall=0.650	rchar=82140730	wchar=18000431	write_bytes=18182144
+DF109BYTES	g	allocated=105984000	apparent=95262595
+DF109SUB	g	4096=FORMAT.json 94208=bodies 63127552=chunks 24576=journal 4096=manifests 18006016=packs 24518656=plan-cache 147456=segments 0=segments.lock 4096=snapshots 36864=tiers 12288=tmp 
+DF109STAGE	compact	cpu=0.821	wall=0.749	rchar=85529769	wchar=31633352	write_bytes=40202240
+DF109BYTES	k	allocated=74498048	apparent=74027458
+DF109SUB	k	4096=FORMAT.json 0=LOCK 94208=bodies 4096=chunks 24576=journal 4096=manifests 49786880=packs 24518656=plan-cache 4096=segments 0=segments.lock 4096=snapshots 36864=tiers 12288=tmp 
+DF109STAGE	verify	cpu=4.522	wall=1.245	rchar=212346426	wchar=24	write_bytes=0
+DF109CHECK	reads=24	exact=24	verify_deep=ok	peak_rss_kib=4162000
+--- PASS: TestDF109Lab (133.47s)
+PASS
+DF109END 2026-12-15T16:07:11Z

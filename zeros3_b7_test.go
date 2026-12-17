@@ -296,6 +296,7 @@ func b7Files(dir string) (n int, size int64) {
 // TestB7LazyRepCandidates: representation candidates are priced without staging anything, at the
 // prices the staged build gives, and a selected lazy candidate is constructed and proven at apply.
 func TestB7LazyRepCandidates(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l := newAuthLab(t)
 	for _, f := range repFixtures(t) {
 		l.put(f.name, f.data)

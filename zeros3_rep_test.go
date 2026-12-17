@@ -1283,6 +1283,7 @@ func repSmallCompact() compactOptions {
 }
 
 func TestRepELFSectionsPreserveGapsAndOverlaps(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	body := genRandomBytes(946, 320_000)
 	copy(body[:7], "\x7fELF\x02\x01\x01")
 	order := binary.LittleEndian
@@ -1584,6 +1585,7 @@ func repNewestManifest(t testing.TB, dir string) manifestV1 {
 
 // C6: building or publishing the optional root fails; the namespace commit still succeeds.
 func TestRepOptionalFailureNeverFailsPut(t *testing.T) {
+	df40LegacyForms(t, "the fixture removes tmp/ mid-PUT, which would fail the lazy DF40 fence first, and reads JSON manifests")
 	g1CDCSpecific(t, "storelevel")
 	useLooseLayout(t, "derived-representation fixture inspects and removes loose chunk files")
 	db := repTestSQLite(300, 4096, 91)
@@ -3595,36 +3597,43 @@ func TestRepStreamWriterBatching(t *testing.T) {
 		chunks = append(chunks, b)
 		want = append(want, b...)
 	}
-	rd := startRepStream(&storeRepSource{}, func(w io.Writer) error {
-		for _, c := range chunks {
-			if _, err := w.Write(c); err != nil {
-				return err
+	// DF112: the size hint (bytes the request expects) only sizes pieces; none, exact, short and tiny hints
+	// deliver the same bytes
+	for _, hint := range []int64{0, int64(len(want)), int64(len(want)) / 3, 5} {
+		rd := startRepStream(&storeRepSource{}, hint, func(w io.Writer) error {
+			for _, c := range chunks {
+				if _, err := w.Write(c); err != nil {
+					return err
+				}
 			}
-		}
-		return nil
-	})
-	var got []byte
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		for {
-			b, err := rd.next()
-			if err != nil {
-				return
+			return nil
+		})
+		var got []byte
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			for {
+				b, err := rd.next()
+				if err != nil {
+					return
+				}
+				if len(b) > repStreamPiece {
+					t.Errorf("hint %d: piece of %d bytes", hint, len(b))
+				}
+				got = append(got, b...)
 			}
-			got = append(got, b...)
+		}()
+		select {
+		case <-done:
+		case <-time.After(20 * time.Second):
+			t.Fatal("stream stalled")
 		}
-	}()
-	select {
-	case <-done:
-	case <-time.After(20 * time.Second):
-		t.Fatal("stream stalled")
-	}
-	if !bytes.Equal(got, want) {
-		t.Fatalf("stream differs: %d of %d bytes", len(got), len(want))
+		if !bytes.Equal(got, want) {
+			t.Fatalf("hint %d: stream differs: %d of %d bytes", hint, len(got), len(want))
+		}
 	}
 	// cancellation: closing early stops a producer that has more to say
-	rd = startRepStream(&storeRepSource{}, func(w io.Writer) error {
+	rd := startRepStream(&storeRepSource{}, 0, func(w io.Writer) error {
 		for i := 0; i < 1000; i++ {
 			if _, err := w.Write(make([]byte, repStreamPiece)); err != nil {
 				return err

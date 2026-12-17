@@ -86,6 +86,13 @@ func df22Store(t *testing.T, objects int, size int) (string, map[string][]byte) 
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}
+	// Under the retire-everything hook the live data are body pieces, written loose; pack them, as maintenance
+	// would, so the remote lanes hold live data in authority mode too (DF39: they held only dead CDC packs).
+	if authCommitHook != nil && !g1Exempt.Load() {
+		if _, err := compactStore(dir, authCompactOpts()); err != nil {
+			t.Fatal(err)
+		}
+	}
 	// Medium objects arrive in packs of their own, hot; move them all cold.
 	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
 		t.Fatal(err)
@@ -100,7 +107,7 @@ func df22ReadAll(t *testing.T, s *Store, bodies map[string][]byte) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		rd := s.newStreamReader(sm, byteRange{0, entry.size - 1})
+		rd := s.openServedReader(sm, byteRange{0, entry.size - 1})
 		var got []byte
 		for {
 			d, err := rd.next()
@@ -125,6 +132,7 @@ func df22Init(t *testing.T, dir string, r *df22Remote, prefix string) {
 	if err := RemoteInit(dir, remoteConfig{Endpoint: r.url, Bucket: r.bucket, Prefix: prefix, Region: "us-east-1"}); err != nil {
 		t.Fatal(err)
 	}
+	df38Manage(t, dir) // collection needs a managed repository (DF38)
 }
 
 func TestDF22RemoteOffloadReadRecallCollect(t *testing.T) {
@@ -346,7 +354,7 @@ func TestDF22RemoteRangeFaults(t *testing.T) {
 	fault.set("corrupt", 1<<20)
 	for key, want := range bodies {
 		entry, sm, _ := s.headServed("b", key)
-		rd := s.newServedReader(sm, byteRange{0, entry.size - 1})
+		rd := s.openServedReader(sm, byteRange{0, entry.size - 1})
 		var got []byte
 		var rerr error
 		for {
@@ -532,7 +540,7 @@ func TestDF22RemoteMultipartAndCredentials(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		rd := s.newServedReader(sm, byteRange{0, entry.size - 1})
+		rd := s.openServedReader(sm, byteRange{0, entry.size - 1})
 		_, err = rd.next()
 		rd.close()
 		if err == nil || !strings.Contains(err.Error(), "ZEROS3_REMOTE") {

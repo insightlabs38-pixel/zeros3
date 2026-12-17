@@ -228,8 +228,13 @@ func TestFB11BundlePreservesBinaryProvenanceMarker(t *testing.T) {
 	_, err = dst.importBundle(bytes.NewReader(bundle.Bytes()))
 	mustOK(t, err)
 	format := dst.formatSnapshot()
-	if !slices.Contains(format.Features, multipartAdoptFeature) || !slices.Contains(format.Features, manifestBinFeature) {
+	if !slices.Contains(format.Features, multipartAdoptFeature) {
 		t.Fatal("import failed to persist the binary manifest extension marker")
+	}
+	for _, f := range []string{manifestBinFeature, manifestCompactFeature} { // DF71: the source's binary generation
+		if slices.Contains(src.formatSnapshot().Features, f) != slices.Contains(format.Features, f) {
+			t.Fatalf("import did not carry the %s feature of its manifests: %v", f, format.Features)
+		}
 	}
 	verified, err := dst.Verify(true)
 	mustOK(t, err)

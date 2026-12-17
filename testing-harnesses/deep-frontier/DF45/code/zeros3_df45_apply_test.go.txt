@@ -1,0 +1,64 @@
+//go:build df45app
+
+package main
+
+// DF45 lifecycle applier (research, not a regression test; F20's applier reduced to puts). Applies one epoch of
+// a trace (make_trace.py) through PutObject and closes the store; maintenance runs afterwards as separate CLI
+// processes of the lane's binary for that epoch.
+//
+//	DF45_TRACE DF45_CORPUS DF45_STORE DF45_EPOCH
+//
+// go test -tags df45app -run '^TestDF45Apply$' -count=1
+
+import (
+	"bufio"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+func TestDF45Apply(t *testing.T) {
+	root := os.Getenv("DF45_STORE")
+	if root == "" {
+		t.Skip("DF45_STORE unset")
+	}
+	epoch, err := strconv.Atoi(os.Getenv("DF45_EPOCH"))
+	if err != nil {
+		t.Fatal("DF45_EPOCH")
+	}
+	_, statErr := os.Stat(root)
+	s, err := OpenStore(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if os.IsNotExist(statErr) {
+		if err := s.CreateBucket("b"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f, err := os.Open(os.Getenv("DF45_TRACE"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	sc.Scan()
+	for sc.Scan() {
+		r := strings.Split(sc.Text(), "\t")
+		if e, _ := strconv.Atoi(r[1]); e != epoch || r[2] != "put" {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(os.Getenv("DF45_CORPUS"), r[4], r[5]))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.PutObject("b", r[3], data, "application/octet-stream", nil); err != nil {
+			t.Fatalf("%s: %v", r[3], err)
+		}
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+}

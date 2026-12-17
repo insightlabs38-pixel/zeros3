@@ -1,0 +1,5 @@
+# t1run t1run-v4 mode=authority scope=subset strict=false run=20261208T100742Z-6698120e7780 identity=1247d8f88c97a3e2ad355a46 test_binary=bd2ce1b870af617b8c5c8289a6430c4121871948be18b5709c7721a1a673222b production_binary=19fb4d2cf98d9785ac85a4780520c7b0bba864cbc731c60d701f0528249eab16 git=12cbde6708a492efa192088532919eb1d2651e3a selection=222c4ec6ae2c042b exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestDF55DeepVerifyPayloadColdControl	0.43	1	20261208T100742Z-6698120e7780		
+pass	TestDF55DeepVerifyPayloadIndependentOfRemoteCache	0.40	1	20261208T100742Z-6698120e7780		
+pass	TestDF55DeepVerifyWarmMemoryCache	0.43	1	20261208T100742Z-6698120e7780		

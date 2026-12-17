@@ -1,0 +1,10 @@
+# DF54 ideas (stable IDs)
+
+| ID | Mechanism | Evidence / opportunity | Limits / dependencies | Next experiment | Owner |
+|---|---|---|---|---|---|
+| D54-I1 | Cheaper option-trial pricing (= D53-I2) | steady-state online profile (D2 in place): option trials 45% of server CPU; DEFLATE envelope pricing ~26%, MatchLocal ~20% (raw/dev/serve5-d2-profile-top.txt) | exact selection prices the real envelope; any bound changes plans only with measured regret | price loc>0 trials only when the loc-0 program's literal/copy estimate is within x% of the best; regret and CPU on DF20 dev + h54 | DF55 |
+| D54-I2 | Trial reuse across epochs in reverse-delta ("newest") order | every new release turns the previous whole version into a delta: ~100 fresh options per 5-family epoch | inherent to newest-whole; options keyed by (target, bases) | count options whose (target, base) pair existed in the previous epoch; only new pairs are irreducible | DF55 |
+| D54-I3 | Read tail after maintenance: depth-2 reverse chains | DF28 lane whole p99 16 -> 72 ms (DF28: 15 -> 70); grep/sed tars 130-350 MB/s; digest overlap only 5-8% (D54-D1) | read budget policy (WholeBudget) owns the tradeoff | price whole p99 per family: MaxDepth 1 for >8 MiB objects vs bytes; or cache the decoded newest base per family | later |
+| D54-I4 | Peak RSS of online maintenance | 976 MB base, 750-790 MB with D2/D3 (dev); RustFS 181 MB | trial tables and block verification scratch | per-slice memory admission tied to the work budget; measure hwm vs CPU | DF55 |
+| D54-I5 | Slice re-entry cost | a 5-family epoch converges in ~5 slices of ~260 MB work each; each re-runs generate/shortlists | work budget bounds latency of other requests | carry the slice's ranked state to the continuation slice (in memory, generation-checked) | later |
+| D54-I6 | Sweep cost on very large stores | sweep = one whole-store lookup pass after removals; cheap at 450 nodes | O(live contents) per removal pass; DF49 low-change concern | measure on synthetic 100k-object store with daily prunes; rate-limit to optimize-max-delay if needed | DF55 |

@@ -1,0 +1,7 @@
+# medians (ns/op, B/op, allocs/op) and B/A
+BenchmarkDF58Ingest/seg/4KiB             A       217638 B       228548  B/A 1.050  B/op 9480->10010  allocs 43->42  n=4
+BenchmarkDF58Ingest/seg/64KiB            A       577058 B       575087  B/A 0.997  B/op 79858->84903  allocs 50->48  n=4
+BenchmarkDF58Ingest/seg/768KiB           A      2514410 B      2523462  B/A 1.004  B/op 110548->809833  allocs 48->47  n=4
+BenchmarkDF58Ingest/loose/8MiB           A     83770286 B     82913929  B/A 0.990  B/op 661224->661034  allocs 7661->7662  n=4
+BenchmarkDF58Ingest/loose/8MiB-repeat    A     25199307 B     23592988  B/A 0.936  B/op 175922->175938  allocs 1366->1366  n=4
+BenchmarkDF58Ingest/pipe/48MiB           A     77958418 B     78976767  B/A 1.013  B/op 5300752->5302286  allocs 6599->6522  n=4

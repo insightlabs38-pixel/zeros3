@@ -219,6 +219,7 @@ func assertCheckpointRebuilt(t *testing.T, dir string) {
 }
 
 func TestNamespaceCheckpointRejectsInvalidFramesAndPrefix(t *testing.T) {
+	splitJournalWriter(t) // DF75: damages the split writer's journal; with units, redo restores unsealed frames from their units
 	dir, _ := checkpointTestSeed(t)
 	ck := filepath.Join(dir, "journal", nsGenName)
 	journal := filepath.Join(dir, "journal", "visibility.log")

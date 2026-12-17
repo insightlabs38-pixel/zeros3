@@ -1,0 +1,14 @@
+DF95 C1b: coalesced whole/sparse span traversal (code/coalesce-spans.diff, on top of the dense touch set), dev family,
+3 replays of current+local+global on the same graph, read memos cleared, no plan cache. Selection digest identical
+(380e092a9b84, objective 9352041.186) in every arm: the traversal is exact.
+
+arm                         solve CPU s (first, replay0..2)
+base (map touch set)        2.041 2.067 2.258 2.369
+dense touch set (C1)        1.558 1.825 1.791 1.774
+C1 + coalesced, full sort   3.168 2.903 2.860 2.878
+C1 + coalesced, sorted check + galloping cursors   2.368 2.607 2.485 2.290
+
+Span counts (instrumented first solve): 34,592,757 requested spans over 383,551 node visits, 29,854,189 after merging
+(-13.7%). COPY spans of a delta rarely overlap or adjoin in their base (the encoder already joins adjacent copies) and
+arrive out of base order, so the merge saves 14% of the recursion and the sort it needs costs more (pdqsort 59% of
+the replay profile). Rejected; DF84's whole-read coalescing idea is a measured negative on these histories.

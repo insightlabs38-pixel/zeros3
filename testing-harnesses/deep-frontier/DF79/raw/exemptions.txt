@@ -1,0 +1,55 @@
+# Layout/storelevel exemptions kept (item 2): the 10 DF71-integration tests run under ZEROS3_G1_RETIRE_ALL=1 with
+# g1CDCSpecific made a no-op in a disposable probe (f1298e151). Every failure is a physical or store-level assertion:
+# DF33 codecs/dictionaries, DF46 kept dictionary, DF71 store format 12 (pre-feature build refuses), DF72 raw-pack
+# compression/decline/recovery. No logical (read-back) failure. DF72CompressNearFullDisk skips without ZEROS3_DF26_FULL.
+# Logical counterpart restored instead: TestDF79DefaultPassConvergesOnRetiredContent (hook lane: 67 retired chunks, 2 passes).
+# The 4 DF78 tests now run in the authority lane (df78AuthorityLane; physical casRead check split off for retired chunks).
+    zeros3_df33_test.go:213: cold packs hold codecs map[0:300], want LZRC records and both dictionary copies
+--- FAIL: TestDF33ColdDictSmallObjects (2.55s)
+    zeros3_df46_test.go:249: intact dictionary not kept: <nil> false
+--- FAIL: TestDF46ColdCarryRefusesDamage (2.65s)
+--- FAIL: TestDF71FencesAndOlderBuilds (14.84s)
+    zeros3_df72_test.go:79: raw pack not compressed: {JournalSeal ...}
+--- FAIL: TestDF72DefaultPassCompressesRawPacks (0.40s)
+    zeros3_df72_test.go:103: round 0: incompressible pack not declined: {JournalSeal ...}
+--- FAIL: TestDF72IncompressibleSampledOnce (0.23s)
+    zeros3_df72_test.go:175: opt-out rewrote raw packs: {JournalSeal ...}
+--- FAIL: TestDF72OptOutAndBudgets (0.34s)
+    zeros3_df72_test.go:268: rewrite true, want true: {RawCarry ...}
+    zeros3_df72_test.go:268: rewrite true, want false: {RawCarry ...}
+    zeros3_df72_test.go:268: rewrite true, want false: {RawCarry ...}
+--- FAIL: TestDF72RepackRawMinBenefit (0.86s)
+    --- FAIL: TestDF72RepackRawMinBenefit/text (0.29s)
+    --- FAIL: TestDF72RepackRawMinBenefit/text-off (0.33s)
+    --- FAIL: TestDF72RepackRawMinBenefit/entropy (0.25s)
+    zeros3_df72_test.go:297: admitted true, want false: {JournalSeal ...}
+    zeros3_df72_test.go:297: admitted true, want false: {JournalSeal ...}
+--- FAIL: TestDF72ScreenMixtures (2.71s)
+    --- FAIL: TestDF72ScreenMixtures/0 (0.52s)
+    --- FAIL: TestDF72ScreenMixtures/1 (0.53s)
+    --- PASS: TestDF72ScreenMixtures/6 (0.84s)
+    --- PASS: TestDF72ScreenMixtures/10 (0.82s)
+    zeros3_df72_test.go:418: raw pack left after recovery: {idx ...}
+    zeros3_df72_test.go:418: raw pack left after recovery: {idx ...}
+    zeros3_df72_test.go:418: raw pack left after recovery: {idx ...}
+    zeros3_df72_test.go:418: raw pack left after recovery: {idx ...}
+    zeros3_df72_test.go:418: raw pack left after recovery: {idx ...}
+    zeros3_df72_test.go:418: raw pack left after recovery: {idx ...}
+    zeros3_df72_test.go:418: raw pack left after recovery: {idx ...}
+    zeros3_df72_test.go:418: raw pack left after recovery: {idx ...}
+    zeros3_df72_test.go:418: raw pack left after recovery: {idx ...}
+--- FAIL: TestDF72CompressCrashCuts (3.46s)
+    --- FAIL: TestDF72CompressCrashCuts/maint-marked (0.47s)
+    --- FAIL: TestDF72CompressCrashCuts/pack-validated (0.39s)
+    --- FAIL: TestDF72CompressCrashCuts/pack-after-rename (0.38s)
+    --- FAIL: TestDF72CompressCrashCuts/maint-carried (0.37s)
+    --- FAIL: TestDF72CompressCrashCuts/maint-condemned (0.36s)
+    --- FAIL: TestDF72CompressCrashCuts/maint-swapped (0.36s)
+    --- FAIL: TestDF72CompressCrashCuts/maint-drained (0.43s)
+    --- FAIL: TestDF72CompressCrashCuts/maint-before-pack-unlink (0.35s)
+    --- FAIL: TestDF72CompressCrashCuts/maint-retired (0.34s)
+    zeros3_df72_test.go:434: set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem
+--- SKIP: TestDF72CompressNearFullDisk (0.00s)
+    zeros3_df71_test.go:464: pre-feature gc: code=1 "zeros3: gc failed: store: unsupported store format version 12 (this build supports versions 1 through 9)"
+--- FAIL: TestDF71FencesAndOlderBuilds (13.20s)
+## B4InFlightPutAcrossPass after the assertion repair: -race, ZEROS3_G1_RETIRE_ALL=1, 30/30 pass, 0 races

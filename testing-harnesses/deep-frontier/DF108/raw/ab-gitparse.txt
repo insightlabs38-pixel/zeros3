@@ -1,0 +1,17 @@
+# TestDF108GitParse (parse+resolve, GOMAXPROCS=1), arms interleaved a b a b; a=baseline 4064266c, b=candidate a0117097
+a pk-jq-1.8.2.pack	DF108GITPARSE	entries=11402	full=3984	delta=7418	wall_ms=541.6	cpu_ms=516.7	alloc_mib=1057.1	mallocs=396843	gc=71
+a pk-jq-1.8.2.pack	DF108GITPARSE	entries=11402	full=3984	delta=7418	wall_ms=533.6	cpu_ms=535.4	alloc_mib=1057.0	mallocs=396839	gc=70
+a rg-14.1.1.pack	DF108GITPARSE	entries=11893	full=3476	delta=8417	wall_ms=420.6	cpu_ms=398.0	alloc_mib=1059.0	mallocs=405637	gc=90
+a rg-14.1.1.pack	DF108GITPARSE	entries=11893	full=3476	delta=8417	wall_ms=396.6	cpu_ms=384.8	alloc_mib=1059.0	mallocs=405637	gc=89
+b pk-jq-1.8.2.pack	DF108GITPARSE	entries=11402	full=3984	delta=7418	wall_ms=380.0	cpu_ms=378.3	alloc_mib=150.7	mallocs=259961	gc=10
+b pk-jq-1.8.2.pack	DF108GITPARSE	entries=11402	full=3984	delta=7418	wall_ms=371.5	cpu_ms=366.8	alloc_mib=150.6	mallocs=259957	gc=10
+b rg-14.1.1.pack	DF108GITPARSE	entries=11893	full=3476	delta=8417	wall_ms=291.6	cpu_ms=280.6	alloc_mib=120.8	mallocs=262847	gc=10
+b rg-14.1.1.pack	DF108GITPARSE	entries=11893	full=3476	delta=8417	wall_ms=301.2	cpu_ms=287.7	alloc_mib=120.8	mallocs=262851	gc=11
+a pk-jq-1.8.2.pack	DF108GITPARSE	entries=11402	full=3984	delta=7418	wall_ms=583.0	cpu_ms=572.5	alloc_mib=1057.0	mallocs=396839	gc=71
+a pk-jq-1.8.2.pack	DF108GITPARSE	entries=11402	full=3984	delta=7418	wall_ms=593.2	cpu_ms=578.0	alloc_mib=1057.0	mallocs=396837	gc=70
+a rg-14.1.1.pack	DF108GITPARSE	entries=11893	full=3476	delta=8417	wall_ms=436.5	cpu_ms=421.1	alloc_mib=1059.0	mallocs=405637	gc=90
+a rg-14.1.1.pack	DF108GITPARSE	entries=11893	full=3476	delta=8417	wall_ms=454.7	cpu_ms=456.6	alloc_mib=1059.0	mallocs=405635	gc=90
+b pk-jq-1.8.2.pack	DF108GITPARSE	entries=11402	full=3984	delta=7418	wall_ms=396.2	cpu_ms=388.7	alloc_mib=150.6	mallocs=259957	gc=10
+b pk-jq-1.8.2.pack	DF108GITPARSE	entries=11402	full=3984	delta=7418	wall_ms=366.4	cpu_ms=363.5	alloc_mib=150.5	mallocs=259954	gc=11
+b rg-14.1.1.pack	DF108GITPARSE	entries=11893	full=3476	delta=8417	wall_ms=285.4	cpu_ms=284.6	alloc_mib=120.8	mallocs=262847	gc=10
+b rg-14.1.1.pack	DF108GITPARSE	entries=11893	full=3476	delta=8417	wall_ms=281.9	cpu_ms=281.5	alloc_mib=120.8	mallocs=262847	gc=10

@@ -1,0 +1,250 @@
+package main
+
+// DF123 lab panel (copied into the root as zeros3_df123_lab_test.go only for
+// lab builds; not part of ordinary test discovery). Signed requests served in
+// process by the real handler, one sub-benchmark per S3 request/control path:
+//
+//	go test -run '^$' -bench 'DF123Ctl' -benchmem -count 5 -cpuprofile cpu.out
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+type df123Rig struct{ *df57Rig }
+
+func newDF123Rig(b *testing.B) df123Rig {
+	return df123Rig{newDF57Rig(b)}
+}
+
+func (r df123Rig) signed(b *testing.B, method, target string, body []byte, hdr map[string]string) *http.Request {
+	sum := sha256.Sum256(body)
+	q := httptest.NewRequest(method, target, bytes.NewReader(body))
+	for k, v := range hdr {
+		q.Header.Set(k, v)
+	}
+	if err := signSigV4Request(q, r.creds, "us-east-1", hex.EncodeToString(sum[:]), r.now); err != nil {
+		b.Fatal(err)
+	}
+	return q
+}
+
+func (r df123Rig) serve(b *testing.B, q *http.Request, body []byte, want int) *df57Discard {
+	d := &df57Discard{h: http.Header{}}
+	r.srv.ServeHTTP(d, df57Clone(q, body))
+	code := d.code
+	if code == 0 {
+		code = http.StatusOK
+	}
+	if code != want {
+		b.Fatalf("%s %s: %d want %d", q.Method, q.URL, code, want)
+	}
+	return d
+}
+
+func (r df123Rig) put(b *testing.B, key string, body []byte) string {
+	d := r.serve(b, r.signed(b, http.MethodPut, "/bkt/"+key, body, nil), body, http.StatusOK)
+	return d.h.Get("Etag")
+}
+
+func BenchmarkDF123Ctl(b *testing.B) {
+	run := func(name string, setup func(b *testing.B, r df123Rig) (q *http.Request, body []byte, want int)) {
+		b.Run(name, func(b *testing.B) {
+			r := newDF123Rig(b)
+			q, body, want := setup(b, r)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				r.serve(b, q, body, want)
+			}
+		})
+	}
+	small := df57Body(7, 1000)
+	run("headbucket", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		return r.signed(b, http.MethodHead, "/bkt", nil, nil), nil, 200
+	})
+	run("listbuckets", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		return r.signed(b, http.MethodGet, "/", nil, nil), nil, 200
+	})
+	run("head", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		r.put(b, "dir/obj.bin", small)
+		return r.signed(b, http.MethodHead, "/bkt/dir/obj.bin", nil, nil), nil, 200
+	})
+	run("head-meta", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		q := r.signed(b, http.MethodPut, "/bkt/m", small, map[string]string{"X-Amz-Meta-Alpha": "one", "X-Amz-Meta-Beta": "two", "Content-Type": "text/plain"})
+		r.serve(b, q, small, 200)
+		return r.signed(b, http.MethodHead, "/bkt/m", nil, nil), nil, 200
+	})
+	run("head-304", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		etag := r.put(b, "k", small)
+		return r.signed(b, http.MethodHead, "/bkt/k", nil, map[string]string{"If-None-Match": etag}), nil, 304
+	})
+	run("head-missing", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		return r.signed(b, http.MethodHead, "/bkt/nope", nil, nil), nil, 404
+	})
+	run("get-1KB", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		r.put(b, "k", small)
+		return r.signed(b, http.MethodGet, "/bkt/k", nil, nil), nil, 200
+	})
+	run("get-range", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		r.put(b, "k", df57Body(3, 256<<10))
+		return r.signed(b, http.MethodGet, "/bkt/k", nil, map[string]string{"Range": "bytes=1000-1999"}), nil, 206
+	})
+	run("get-presigned", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		r.put(b, "dir/k%20v", small)
+		u, err := GeneratePresignedURL(r.creds, "us-east-1", PresignRequest{Method: "GET", Endpoint: "http://example.com", Bucket: "bkt", Key: "dir/k v", Expires: time.Hour}, time.Now())
+		if err != nil {
+			b.Fatal(err)
+		}
+		pu, _ := url.Parse(u)
+		return httptest.NewRequest(http.MethodGet, pu.RequestURI(), nil), nil, 200
+	})
+	run("put-1KB", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		return r.signed(b, http.MethodPut, "/bkt/k", small, nil), small, 200
+	})
+	run("put-1KB-unsigned", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		q := httptest.NewRequest(http.MethodPut, "/bkt/k", bytes.NewReader(small))
+		if err := signSigV4Request(q, r.creds, "us-east-1", "UNSIGNED-PAYLOAD", r.now); err != nil {
+			b.Fatal(err)
+		}
+		return q, small, 200
+	})
+	run("put-ifnonematch-412", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		r.put(b, "k", small)
+		return r.signed(b, http.MethodPut, "/bkt/k", small, map[string]string{"If-None-Match": "*"}), small, 412
+	})
+	run("delete-missing", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		return r.signed(b, http.MethodDelete, "/bkt/nope", nil, nil), nil, 204
+	})
+	run("copy-1KB", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		r.put(b, "src", small)
+		return r.signed(b, http.MethodPut, "/bkt/dst", nil, map[string]string{"X-Amz-Copy-Source": "/bkt/src"}), nil, 200
+	})
+	run("copy-64MiB", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		r.put(b, "src", df57Body(5, 64<<20))
+		return r.signed(b, http.MethodPut, "/bkt/dst", nil, map[string]string{"X-Amz-Copy-Source": "/bkt/src"}), nil, 200
+	})
+	run("copy-ifmatch-412", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		r.put(b, "src", small)
+		return r.signed(b, http.MethodPut, "/bkt/dst", nil, map[string]string{"X-Amz-Copy-Source": "/bkt/src", "X-Amz-Copy-Source-If-Match": "\"0123\""}), nil, 412
+	})
+	for _, n := range []int{10, 100, 1000} {
+		run("deleteobjects-missing/"+strconv.Itoa(n), func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+			var x strings.Builder
+			x.WriteString("<Delete><Quiet>true</Quiet>")
+			for i := range n {
+				fmt.Fprintf(&x, "<Object><Key>gone/%05d</Key></Object>", i)
+			}
+			x.WriteString("</Delete>")
+			body := []byte(x.String())
+			return r.signed(b, http.MethodPost, "/bkt?delete", body, nil), body, 200
+		})
+	}
+	for _, n := range []int{100, 1000} {
+		run("list/"+strconv.Itoa(n), func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+			for i := range n {
+				r.put(b, fmt.Sprintf("d%02d/k%05d", i%10, i), []byte(strconv.Itoa(i)))
+			}
+			return r.signed(b, http.MethodGet, "/bkt?list-type=2&max-keys=1000", nil, nil), nil, 200
+		})
+	}
+	run("list-delim/1000", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		for i := range 1000 {
+			r.put(b, fmt.Sprintf("d%03d/k%05d", i%100, i), []byte(strconv.Itoa(i)))
+		}
+		return r.signed(b, http.MethodGet, "/bkt?delimiter=%2F&list-type=2&prefix=", nil, nil), nil, 200
+	})
+	run("mpu-create", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		return r.signed(b, http.MethodPost, "/bkt/mp?uploads", nil, nil), nil, 200
+	})
+	run("mpu-listparts/100", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		id := df123Create(b, r, "mp")
+		for i := 1; i <= 100; i++ {
+			body := df57Body(uint64(i), 2048)
+			r.serve(b, r.signed(b, http.MethodPut, fmt.Sprintf("/bkt/mp?partNumber=%d&uploadId=%s", i, id), body, nil), body, 200)
+		}
+		return r.signed(b, http.MethodGet, "/bkt/mp?uploadId="+id, nil, nil), nil, 200
+	})
+	run("mpu-uploadpart-64KiB", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		id := df123Create(b, r, "mp")
+		body := df57Body(9, 64<<10)
+		return r.signed(b, http.MethodPut, "/bkt/mp?partNumber=1&uploadId="+id, body, nil), body, 200
+	})
+	run("mpu-listuploads/50", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		for i := range 50 {
+			df123Create(b, r, fmt.Sprintf("u/%03d", i))
+		}
+		return r.signed(b, http.MethodGet, "/bkt?uploads", nil, nil), nil, 200
+	})
+	b.Run("mpu-create-abort", func(b *testing.B) {
+		r := newDF123Rig(b)
+		b.ReportAllocs()
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			id := df123Create(b, r, "mp")
+			r.serve(b, r.signed(b, http.MethodDelete, "/bkt/mp?uploadId="+id, nil, nil), nil, 204)
+		}
+	})
+}
+
+func df123Create(b *testing.B, r df123Rig, key string) string {
+	q := r.signed(b, http.MethodPost, "/bkt/"+key+"?uploads", nil, nil)
+	w := httptest.NewRecorder()
+	r.srv.ServeHTTP(w, df57Clone(q, nil))
+	if w.Code != 200 {
+		b.Fatal(w.Code, w.Body.String())
+	}
+	s := w.Body.String()
+	i := strings.Index(s, "<UploadId>")
+	j := strings.Index(s, "</UploadId>")
+	return s[i+len("<UploadId>") : j]
+}
+
+var _ = io.Discard
+
+// BenchmarkDF123Par runs the same signed in-process requests from parallel
+// goroutines (RunParallel, GOMAXPROCS workers): shared-counter and lock
+// contention on the request path.
+func BenchmarkDF123Par(b *testing.B) {
+	par := func(name string, setup func(b *testing.B, r df123Rig) (q *http.Request, body []byte, want int)) {
+		b.Run(name, func(b *testing.B) {
+			r := newDF123Rig(b)
+			q, body, want := setup(b, r)
+			b.ReportAllocs()
+			b.ResetTimer()
+			b.RunParallel(func(pb *testing.PB) {
+				for pb.Next() {
+					r.serve(b, q, body, want)
+				}
+			})
+		})
+	}
+	small := df57Body(7, 1000)
+	par("head", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		r.put(b, "k", small)
+		return r.signed(b, http.MethodHead, "/bkt/k", nil, nil), nil, 200
+	})
+	par("get-1KB", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		r.put(b, "k", small)
+		return r.signed(b, http.MethodGet, "/bkt/k", nil, nil), nil, 200
+	})
+	par("list/100", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		for i := range 100 {
+			r.put(b, fmt.Sprintf("d%02d/k%05d", i%10, i), []byte(strconv.Itoa(i)))
+		}
+		return r.signed(b, http.MethodGet, "/bkt?list-type=2", nil, nil), nil, 200
+	})
+	par("put-samekey-1KB", func(b *testing.B, r df123Rig) (*http.Request, []byte, int) {
+		return r.signed(b, http.MethodPut, "/bkt/k", small, nil), small, 200
+	})
+}

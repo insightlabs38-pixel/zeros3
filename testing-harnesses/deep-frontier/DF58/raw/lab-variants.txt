@@ -1,0 +1,58 @@
+# DF58 lab: ns/byte of whole-buffer boundary enumeration, 4 MiB, 31 rotated interleaved rounds per corpus, pinned to one CPU; ratio = median / orig median
+random  orig   med 0.4077 ns/B  min 0.3937  ratio 1.000
+random  prod   med 0.2330 ns/B  min 0.2188  ratio 0.572
+random  ma276  med 0.3634 ns/B  min 0.3500  ratio 0.891
+random  B      med 0.3162 ns/B  min 0.3071  ratio 0.776
+random  C      med 0.2420 ns/B  min 0.2346  ratio 0.594
+random  D      med 0.3085 ns/B  min 0.3023  ratio 0.757
+random  E      med 0.3283 ns/B  min 0.3190  ratio 0.805
+random  F      med 0.2301 ns/B  min 0.2220  ratio 0.564
+random  G      med 0.4075 ns/B  min 0.3981  ratio 1.000
+random  I      med 0.2548 ns/B  min 0.2464  ratio 0.625
+random  Fr     med 0.2324 ns/B  min 0.2250  ratio 0.570
+random  K      med 0.2274 ns/B  min 0.2165  ratio 0.558
+random  J      med 0.2352 ns/B  min 0.2247  ratio 0.577
+random  M      med 0.2496 ns/B  min 0.2448  ratio 0.612
+random  MS     med 0.2535 ns/B  min 0.2492  ratio 0.622
+random  N      med 0.2547 ns/B  min 0.2491  ratio 0.625
+source  orig   med 0.4466 ns/B  min 0.4296  ratio 1.000
+source  prod   med 0.3027 ns/B  min 0.2583  ratio 0.678
+source  ma276  med 0.3980 ns/B  min 0.3860  ratio 0.891
+source  B      med 0.3555 ns/B  min 0.3451  ratio 0.796
+source  C      med 0.3078 ns/B  min 0.2615  ratio 0.689
+source  D      med 0.3530 ns/B  min 0.3378  ratio 0.790
+source  E      med 0.3721 ns/B  min 0.3553  ratio 0.833
+source  F      med 0.2906 ns/B  min 0.2530  ratio 0.651
+source  G      med 0.4499 ns/B  min 0.4355  ratio 1.007
+source  I      med 0.3102 ns/B  min 0.2734  ratio 0.695
+source  Fr     med 0.3011 ns/B  min 0.2513  ratio 0.674
+source  K      med 0.2929 ns/B  min 0.2494  ratio 0.656
+source  J      med 0.2972 ns/B  min 0.2485  ratio 0.665
+source  M      med 0.3105 ns/B  min 0.2700  ratio 0.695
+source  MS     med 0.3054 ns/B  min 0.2857  ratio 0.684
+source  N      med 0.2770 ns/B  min 0.2733  ratio 0.620
+zeros   orig   med 0.5114 ns/B  min 0.4981  ratio 1.000
+zeros   prod   med 0.3833 ns/B  min 0.2999  ratio 0.750
+zeros   ma276  med 0.4560 ns/B  min 0.4395  ratio 0.892
+zeros   B      med 0.4190 ns/B  min 0.3962  ratio 0.819
+zeros   C      med 0.3576 ns/B  min 0.2987  ratio 0.699
+zeros   D      med 0.4150 ns/B  min 0.3999  ratio 0.812
+zeros   E      med 0.4196 ns/B  min 0.4060  ratio 0.820
+zeros   F      med 0.3142 ns/B  min 0.2885  ratio 0.614
+zeros   G      med 0.5196 ns/B  min 0.5059  ratio 1.016
+zeros   I      med 0.3619 ns/B  min 0.3230  ratio 0.708
+zeros   Fr     med 0.3581 ns/B  min 0.2950  ratio 0.700
+zeros   K      med 0.3364 ns/B  min 0.2908  ratio 0.658
+zeros   J      med 0.3539 ns/B  min 0.3010  ratio 0.692
+zeros   M      med 0.3503 ns/B  min 0.3222  ratio 0.685
+zeros   MS     med 0.3379 ns/B  min 0.3150  ratio 0.661
+zeros   N      med 0.3580 ns/B  min 0.3187  ratio 0.700
+# pattern probe (8 MiB, prod scanner, 15 rounds)
+byte 0 fresh med 0.496 stale med 0.621
+byte 1 fresh med 0.530 stale med 0.642
+const    med 0.382 min 0.354
+period2  med 0.364 min 0.349
+period4  med 0.367 min 0.349
+period5  med 0.359 min 0.343
+rand2    med 0.299 min 0.272
+random   med 0.284 min 0.270

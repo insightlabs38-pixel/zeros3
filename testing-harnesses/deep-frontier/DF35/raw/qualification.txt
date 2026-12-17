@@ -1,0 +1,40 @@
+DF35 qualification. Final engine zeros3.go sha256 fa8c935ae581f7d349893ad573a74911fea8b3ecb6662da86287a1f3c596e254
+(engine unchanged since ec0ecf2a; tests frozen at 76524ba1; later commits are evidence/report/heartbeat only).
+Go 1.27.0 linux/amd64, 4 vCPU, 15 GiB. Ambient AWS_* credentials were withheld from tests by the runner.
+
+Fast: scripts/validate.sh fast PASS (gofmt, vet, toc_check zeros3.go 54/54 after renumbering, fast tests).
+  The first fast run hung in TestDF23NativeFeatureGate: a pre-commit refactor marked the cold LZRC
+  dictionary as a preset and the member-less fallback recursed. Fixed before the first engine commit.
+Root suite: Q_OUT=testing-harnesses/deep-frontier/DF35/raw/qual T1_TIMEOUT=40m Q_UPDATE_COSTS=1
+  scripts/validate.sh root-qualify (+ Q_ACK=raw/qual-ack.tsv on the last resume).
+  Run 1 (20261204T150225Z, tests before the FB08 fix and fuzz target): 1 fail, TestFB08NativeStreamKeepsVerifiedPrefix,
+    the DF33-handed-off test race (negotiate before the handler flush). Fixed in the test (wait on done first);
+    0/400 failures under 4 CPU hogs after (DF33 measured 43/800 before). Kept in raw/qual-first/.
+  Run 2 (identity 57e2269f, frozen 76524ba1, fresh 20261204T151951Z-a949c07d6f10): 2167 pass/skip, 1 fail:
+    TestFB08NativeWireSelection (Q1 L-20 wall-clock probe; text-slow 298115 B, raw/qual-run2-tail.txt).
+    Same-command rerun (20261204T153046Z): PASS. Acknowledged exactly as prior-failure (raw/qual-ack.tsv).
+  Final (20261204T153057Z-500c77748787): PASS full strict, 2168 of 2168: 1924 pass, 244 skip, 0 fail.
+    vs DF34 2163 (1919/244): added TestDF35SmallContext{StagesPaidContext,RefusesUnpaid,FallsBackWithoutMembers,
+    StoreLifecycle}, FuzzDF35SmallContext (seed run); none removed; no PASS->SKIP.
+    test_binary_sha256 2e513b143942e198580c16f185098fd1d0120c7aaaa34a47da4376237968247c
+    production_binary_sha256 f81c4da1119e4091833b4dc6d09fd4d3f421086a5b3ce741a69347253b592b91
+  Costs refreshed from the full run (z4/t1/costs-normal.json + .meta.json); summary.tsv -> z4/t1/baseline-normal.tsv.
+Targeted race: cd testing-harnesses && go run ./harness/t1run -mode race -run '^(TestDF35|TestC13|TestDF23|TestRepack|
+  TestCompact|TestDF27|TestDF31|TestB4ServeMaintenanceWorkflow|TestB4ConcurrentWorkloadDuringPasses|TestB4CancelledPass|
+  TestB5MaintUnderLoad|TestB8OnlineMaintenance|TestB9OnlineMaintenance|TestFB03_Maint|TestFB08NativeStream)'
+  -test-timeout 50m: 81 selected, 71 pass, 10 skip (env-gated bench/fixture lanes), 0 fail, 0 data races
+  (raw/race/, run 20261204T153118Z-751a85f3c7ed). Covers parallel staging with the context, preset publication
+  cuts (C13), cold/remote packs (DF23), online maintenance under load and cancellation.
+Fuzz: go test -run '^$' -fuzz '^FuzzDF35SmallContext$' -fuzztime 60s -fuzzminimizetime 1x: 8,717 execs, 549
+  interesting, PASS (raw/fuzz35.txt). Stages arbitrary small-record batches and decodes every staged record.
+  No decoder or format changed (codecs 4/5 and their layout check predate DF35).
+Mutation (raw: commands in LEDGER): fallback disabled -> FallsBackWithoutMembers fails; price gate removed,
+  size bound removed, record floor removed -> RefusesUnpaid fails. 4/4 killed.
+Crash/publication: no publication code changed; preset publication SIGKILL cuts (TestC13PresetPackPublication)
+  and lifecycle (TestDF35SmallContextStoreLifecycle: gc, repack, compact, gc, fresh process, deep verify,
+  every current and historical version) pass. Real power loss, real cloud: NOT RUN.
+Authority gate: NOT RUN (no authority selection or publication change; DF34's run documents its 151 pre-existing
+  G1-hook failures).
+Standalone: CGO_ENABLED=0 go build -trimpath zeros3.go twice -> identical c37c3280...; deps standard library only.
+Old reader: the DF34 binary (07c18cfa) deep-verifies a DF35-maintained D-npm store with packlocaldict packs
+  (raw/oldreader.txt). Builds older than the packlocaldict feature refuse it through the existing feature gate.

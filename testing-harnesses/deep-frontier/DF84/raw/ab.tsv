@@ -1,0 +1,249 @@
+# interleaved A/B, fresh process per run (code/zeros3_df84lab_test.go.txt; DF84_STAGES=ow). base=0796cc9ed; c4=candidate before the per-pair GC restore; c5=final candidate. Medians:
+family	variant	n	cpu_s	wall_s	rss_mib	read_GB	warm_cpu_s	digest
+blk48	base	2	42.2	27.1	717	3.15	0.10	4b81321693f9a489bec8e4be
+blk48	c4	2	23.9	17.5	800	1.65	0.14	4b81321693f9a489bec8e4be
+blk48	c5	1	26.6	19.5	801	1.65	0.17	4b81321693f9a489bec8e4be
+c-node	base	2	147.0	95.4	1672	3.78	7.00	71bae9ff884e420895083d6d
+c-node	c4	2	122.9	83.8	1832	2.81	8.00	71bae9ff884e420895083d6d
+c-node	c5	1	121.3	82.9	1800	2.81	7.80	71bae9ff884e420895083d6d
+c-pg	base	2	192.5	94.5	816	141.45	7.61	78de79ec5e04d2b0999ccc1b
+c-pg	c4	2	55.0	41.0	1250	9.89	7.39	78de79ec5e04d2b0999ccc1b
+c-pg	c5	1	54.1	40.5	1247	9.88	7.29	78de79ec5e04d2b0999ccc1b
+c-tf	base	2	184.0	117.0	2158	3.48	11.54	3614333c590d65e822c737a7
+c-tf	c4	2	150.2	100.2	2340	2.23	12.19	3614333c590d65e822c737a7
+c-tf	c5	1	142.1	95.5	2325	2.23	12.76	3614333c590d65e822c737a7
+go	c5	1	277.9	219.2	2855	17.46	nan	e81efae5f242794f84aac40b
+gotgz	base	2	32.8	17.6	821	1.16	0.09	e3b0c44298fc1c149afbf4c8
+gotgz	c4	2	32.3	17.6	1320	1.16	0.11	e3b0c44298fc1c149afbf4c8
+gotgz	c5	1	30.1	16.6	1372	1.16	0.09	e3b0c44298fc1c149afbf4c8
+kub	base	2	88.1	56.4	1296	2.01	4.77	28b0d9096aa907b7d4c7b32d
+kub	c4	2	69.6	47.8	1480	1.14	5.47	28b0d9096aa907b7d4c7b32d
+kub	c5	1	68.3	45.9	1477	1.14	5.34	28b0d9096aa907b7d4c7b32d
+py	base	2	50.3	32.4	1084	8.47	0.52	ef56b26589e7290c36c759ae
+py	c4	2	35.1	24.8	1152	7.17	0.53	ef56b26589e7290c36c759ae
+py	c5	1	35.2	25.0	1148	7.14	0.59	ef56b26589e7290c36c759ae
+# rss probe (c5, gotgz control, DF84_WIN_MIB=128):
+DF84STAGE	o-optimize	cpu=32.695	wall=17.903	rchar=1161128924	read_bytes=0	minflt=774042	majflt=0	rss_peak_mib=995	heap_peak_mib=956	gc=166	gc_cpu=1.363	applied=0	failed=0	written=0	nodes=4	options=13	encodes=9	encode_s=11.66	apply_s=0.00	planned=315203723
+DF84WIN	o	{"budget":134217728,"peak_bytes":224183682,"source_decodes":6,"source_hits":0,"streamed":0,"index_builds":3,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":8}
+# per run:
+base-blk48-1	DF84STAGE	o-optimize	cpu=42.940	wall=27.582	rchar=3146834182	read_bytes=0	minflt=3210620	majflt=0	rss_peak_mib=718	heap_peak_mib=678	gc=188	gc_cpu=0.392	applied=7	failed=0	written=661545	nodes=10	options=64	encodes=54	encode_s=3.85	apply_s=6.11	planned=44133829
+base-blk48-1	DF84OUT	o	records=10	forms=map[1:3 3:7]	digest=4b81321693f9a489bec8e4be	phys=154741513
+base-blk48-1	DF84STAGE	w-optimize	cpu=0.096	wall=0.085	rchar=3071867	read_bytes=0	minflt=31	majflt=0	rss_peak_mib=675	heap_peak_mib=64	gc=2	gc_cpu=0.003	applied=0	failed=0	written=0	nodes=10	options=74	encodes=0	encode_s=0.00	apply_s=0.00	planned=44093741
+base-blk48-1	DF84OUT	w	records=10	forms=map[1:3 3:7]	digest=4b81321693f9a489bec8e4be	phys=154792302
+base-blk48-1	DF84CHECK	reads=10	exact=10	verify_deep=ok
+base-blk48-2	DF84STAGE	o-optimize	cpu=41.418	wall=26.687	rchar=3146197676	read_bytes=0	minflt=3216075	majflt=0	rss_peak_mib=716	heap_peak_mib=641	gc=186	gc_cpu=0.372	applied=7	failed=0	written=661545	nodes=10	options=64	encodes=54	encode_s=3.80	apply_s=6.50	planned=44133829
+base-blk48-2	DF84OUT	o	records=10	forms=map[1:3 3:7]	digest=4b81321693f9a489bec8e4be	phys=154741514
+base-blk48-2	DF84STAGE	w-optimize	cpu=0.096	wall=0.086	rchar=3071875	read_bytes=0	minflt=37	majflt=0	rss_peak_mib=671	heap_peak_mib=62	gc=2	gc_cpu=0.004	applied=0	failed=0	written=0	nodes=10	options=74	encodes=0	encode_s=0.00	apply_s=0.00	planned=44093741
+base-blk48-2	DF84OUT	w	records=10	forms=map[1:3 3:7]	digest=4b81321693f9a489bec8e4be	phys=154792303
+base-blk48-2	DF84CHECK	reads=10	exact=10	verify_deep=ok
+base-c-node-1	DF84STAGE	o-optimize	cpu=148.665	wall=96.679	rchar=3778613283	read_bytes=0	minflt=2676129	majflt=0	rss_peak_mib=1615	heap_peak_mib=1568	gc=309	gc_cpu=0.752	applied=4	failed=0	written=22090952	nodes=5	options=29	encodes=24	encode_s=36.01	apply_s=34.65	planned=82911812
+base-c-node-1	DF84OUT	o	records=5	forms=map[1:1 3:4]	digest=71bae9ff884e420895083d6d	phys=473356844
+base-c-node-1	DF84STAGE	w-optimize	cpu=6.953	wall=6.553	rchar=64944019	read_bytes=0	minflt=88415	majflt=0	rss_peak_mib=1008	heap_peak_mib=767	gc=49	gc_cpu=0.222	applied=0	failed=0	written=0	nodes=5	options=34	encodes=0	encode_s=0.00	apply_s=0.00	planned=74372002
+base-c-node-1	DF84OUT	w	records=5	forms=map[1:1 3:4]	digest=71bae9ff884e420895083d6d	phys=476920949
+base-c-node-1	DF84CHECK	reads=5	exact=5	verify_deep=ok
+base-c-node-2	DF84STAGE	o-optimize	cpu=145.258	wall=94.152	rchar=3778579694	read_bytes=0	minflt=2669136	majflt=0	rss_peak_mib=1729	heap_peak_mib=1568	gc=311	gc_cpu=0.765	applied=4	failed=0	written=22090952	nodes=5	options=29	encodes=24	encode_s=35.45	apply_s=33.00	planned=82911812
+base-c-node-2	DF84OUT	o	records=5	forms=map[1:1 3:4]	digest=71bae9ff884e420895083d6d	phys=473356843
+base-c-node-2	DF84STAGE	w-optimize	cpu=7.044	wall=6.604	rchar=64944006	read_bytes=0	minflt=83626	majflt=0	rss_peak_mib=1052	heap_peak_mib=768	gc=49	gc_cpu=0.223	applied=0	failed=0	written=0	nodes=5	options=34	encodes=0	encode_s=0.00	apply_s=0.00	planned=74372002
+base-c-node-2	DF84OUT	w	records=5	forms=map[1:1 3:4]	digest=71bae9ff884e420895083d6d	phys=476920948
+base-c-node-2	DF84CHECK	reads=5	exact=5	verify_deep=ok
+base-c-pg-1	DF84STAGE	o-optimize	cpu=200.289	wall=97.201	rchar=143124717843	read_bytes=0	minflt=1029791	majflt=0	rss_peak_mib=931	heap_peak_mib=869	gc=407	gc_cpu=1.042	applied=3	failed=0	written=1305552	nodes=4	options=26	encodes=18	encode_s=46.84	apply_s=17.01	planned=46783652
+base-c-pg-1	DF84OUT	o	records=4	forms=map[1:1 3:3]	digest=78de79ec5e04d2b0999ccc1b	phys=552042394
+base-c-pg-1	DF84STAGE	w-optimize	cpu=7.923	wall=7.665	rchar=6492701	read_bytes=0	minflt=12	majflt=0	rss_peak_mib=507	heap_peak_mib=133	gc=11	gc_cpu=0.027	applied=0	failed=0	written=0	nodes=4	options=26	encodes=0	encode_s=0.00	apply_s=0.00	planned=46532411
+base-c-pg-1	DF84OUT	w	records=4	forms=map[1:1 3:3]	digest=78de79ec5e04d2b0999ccc1b	phys=552543695
+base-c-pg-1	DF84CHECK	reads=4	exact=4	verify_deep=ok
+base-c-pg-2	DF84STAGE	o-optimize	cpu=184.686	wall=91.808	rchar=139774212269	read_bytes=41271296	minflt=1053898	majflt=2	rss_peak_mib=700	heap_peak_mib=655	gc=403	gc_cpu=0.949	applied=3	failed=0	written=1305552	nodes=4	options=26	encodes=18	encode_s=44.27	apply_s=17.25	planned=46783652
+base-c-pg-2	DF84OUT	o	records=4	forms=map[1:1 3:3]	digest=78de79ec5e04d2b0999ccc1b	phys=552042390
+base-c-pg-2	DF84STAGE	w-optimize	cpu=7.303	wall=7.128	rchar=6492685	read_bytes=0	minflt=13	majflt=0	rss_peak_mib=500	heap_peak_mib=134	gc=11	gc_cpu=0.021	applied=0	failed=0	written=0	nodes=4	options=26	encodes=0	encode_s=0.00	apply_s=0.00	planned=46532411
+base-c-pg-2	DF84OUT	w	records=4	forms=map[1:1 3:3]	digest=78de79ec5e04d2b0999ccc1b	phys=552543691
+base-c-pg-2	DF84CHECK	reads=4	exact=4	verify_deep=ok
+base-c-tf-1	DF84STAGE	o-optimize	cpu=181.304	wall=115.603	rchar=3477466264	read_bytes=12288	minflt=2988473	majflt=0	rss_peak_mib=2173	heap_peak_mib=2119	gc=444	gc_cpu=1.169	applied=4	failed=0	written=15528157	nodes=6	options=36	encodes=30	encode_s=49.87	apply_s=29.51	planned=83426427
+base-c-tf-1	DF84OUT	o	records=6	forms=map[1:2 3:4]	digest=3614333c590d65e822c737a7	phys=504078927
+base-c-tf-1	DF84STAGE	w-optimize	cpu=11.728	wall=10.806	rchar=57463721	read_bytes=0	minflt=331649	majflt=0	rss_peak_mib=1873	heap_peak_mib=1562	gc=99	gc_cpu=0.530	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=77068826
+base-c-tf-1	DF84OUT	w	records=6	forms=map[1:2 3:4]	digest=3614333c590d65e822c737a7	phys=507865607
+base-c-tf-1	DF84CHECK	reads=6	exact=6	verify_deep=ok
+base-c-tf-2	DF84STAGE	o-optimize	cpu=186.599	wall=118.415	rchar=3477730844	read_bytes=0	minflt=3009706	majflt=0	rss_peak_mib=2142	heap_peak_mib=2089	gc=451	gc_cpu=1.235	applied=4	failed=0	written=15528157	nodes=6	options=36	encodes=30	encode_s=51.73	apply_s=30.19	planned=83426427
+base-c-tf-2	DF84OUT	o	records=6	forms=map[1:2 3:4]	digest=3614333c590d65e822c737a7	phys=504078923
+base-c-tf-2	DF84STAGE	w-optimize	cpu=11.356	wall=10.273	rchar=57463729	read_bytes=0	minflt=357229	majflt=0	rss_peak_mib=1892	heap_peak_mib=1620	gc=100	gc_cpu=0.751	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=77068826
+base-c-tf-2	DF84OUT	w	records=6	forms=map[1:2 3:4]	digest=3614333c590d65e822c737a7	phys=507865603
+base-c-tf-2	DF84CHECK	reads=6	exact=6	verify_deep=ok
+base-gotgz-1	DF84STAGE	o-optimize	cpu=32.222	wall=17.242	rchar=1161011626	read_bytes=0	minflt=895105	majflt=0	rss_peak_mib=849	heap_peak_mib=751	gc=178	gc_cpu=1.654	applied=0	failed=0	written=0	nodes=4	options=13	encodes=9	encode_s=11.19	apply_s=0.00	planned=315203723
+base-gotgz-1	DF84OUT	o	records=0	forms=map[]	digest=e3b0c44298fc1c149afbf4c8	phys=316009770
+base-gotgz-1	DF84STAGE	w-optimize	cpu=0.085	wall=0.060	rchar=1726192	read_bytes=0	minflt=1062	majflt=0	rss_peak_mib=131	heap_peak_mib=14	gc=12	gc_cpu=0.015	applied=0	failed=0	written=0	nodes=4	options=13	encodes=0	encode_s=0.00	apply_s=0.00	planned=315203723
+base-gotgz-1	DF84OUT	w	records=0	forms=map[]	digest=e3b0c44298fc1c149afbf4c8	phys=316009770
+base-gotgz-1	DF84CHECK	reads=4	exact=4	verify_deep=ok
+base-gotgz-2	DF84STAGE	o-optimize	cpu=33.280	wall=17.878	rchar=1161011605	read_bytes=0	minflt=867670	majflt=0	rss_peak_mib=793	heap_peak_mib=752	gc=175	gc_cpu=1.313	applied=0	failed=0	written=0	nodes=4	options=13	encodes=9	encode_s=11.79	apply_s=0.00	planned=315203723
+base-gotgz-2	DF84OUT	o	records=0	forms=map[]	digest=e3b0c44298fc1c149afbf4c8	phys=316009773
+base-gotgz-2	DF84STAGE	w-optimize	cpu=0.098	wall=0.066	rchar=1726195	read_bytes=0	minflt=345	majflt=0	rss_peak_mib=132	heap_peak_mib=12	gc=11	gc_cpu=0.016	applied=0	failed=0	written=0	nodes=4	options=13	encodes=0	encode_s=0.00	apply_s=0.00	planned=315203723
+base-gotgz-2	DF84OUT	w	records=0	forms=map[]	digest=e3b0c44298fc1c149afbf4c8	phys=316009773
+base-gotgz-2	DF84CHECK	reads=4	exact=4	verify_deep=ok
+base-kub-1	DF84STAGE	o-optimize	cpu=87.769	wall=55.929	rchar=2009693775	read_bytes=41492480	minflt=2445925	majflt=2	rss_peak_mib=1293	heap_peak_mib=1239	gc=305	gc_cpu=0.722	applied=4	failed=0	written=5509840	nodes=6	options=36	encodes=30	encode_s=22.72	apply_s=13.14	planned=44355150
+base-kub-1	DF84OUT	o	records=6	forms=map[1:2 3:4]	digest=28b0d9096aa907b7d4c7b32d	phys=267333674
+base-kub-1	DF84STAGE	w-optimize	cpu=4.978	wall=4.325	rchar=23691091	read_bytes=0	minflt=138086	majflt=0	rss_peak_mib=1209	heap_peak_mib=740	gc=62	gc_cpu=0.453	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=42308011
+base-kub-1	DF84OUT	w	records=6	forms=map[1:2 3:4]	digest=28b0d9096aa907b7d4c7b32d	phys=268894333
+base-kub-1	DF84CHECK	reads=6	exact=6	verify_deep=ok
+base-kub-2	DF84STAGE	o-optimize	cpu=88.518	wall=56.819	rchar=2009781511	read_bytes=0	minflt=2435149	majflt=0	rss_peak_mib=1298	heap_peak_mib=1242	gc=299	gc_cpu=0.696	applied=4	failed=0	written=5509840	nodes=6	options=36	encodes=30	encode_s=22.99	apply_s=13.51	planned=44355150
+base-kub-2	DF84OUT	o	records=6	forms=map[1:2 3:4]	digest=28b0d9096aa907b7d4c7b32d	phys=267333674
+base-kub-2	DF84STAGE	w-optimize	cpu=4.564	wall=4.103	rchar=23691084	read_bytes=0	minflt=129444	majflt=0	rss_peak_mib=1226	heap_peak_mib=644	gc=61	gc_cpu=0.283	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=42308011
+base-kub-2	DF84OUT	w	records=6	forms=map[1:2 3:4]	digest=28b0d9096aa907b7d4c7b32d	phys=268894333
+base-kub-2	DF84CHECK	reads=6	exact=6	verify_deep=ok
+base-py-1	DF84STAGE	o-optimize	cpu=49.474	wall=31.852	rchar=8446756724	read_bytes=0	minflt=2141510	majflt=0	rss_peak_mib=1086	heap_peak_mib=996	gc=224	gc_cpu=0.384	applied=4	failed=0	written=2676751	nodes=5	options=34	encodes=24	encode_s=5.78	apply_s=6.79	planned=38903870
+base-py-1	DF84OUT	o	records=5	forms=map[1:1 3:4]	digest=ef56b26589e7290c36c759ae	phys=444990946
+base-py-1	DF84STAGE	w-optimize	cpu=0.526	wall=0.482	rchar=8912543	read_bytes=0	minflt=17	majflt=0	rss_peak_mib=943	heap_peak_mib=113	gc=8	gc_cpu=0.016	applied=0	failed=0	written=0	nodes=5	options=34	encodes=0	encode_s=0.00	apply_s=0.00	planned=38576579
+base-py-1	DF84OUT	w	records=5	forms=map[1:1 3:4]	digest=ef56b26589e7290c36c759ae	phys=445392702
+base-py-1	DF84CHECK	reads=5	exact=5	verify_deep=ok
+base-py-2	DF84STAGE	o-optimize	cpu=51.177	wall=32.867	rchar=8487698685	read_bytes=0	minflt=2171945	majflt=0	rss_peak_mib=1083	heap_peak_mib=998	gc=225	gc_cpu=0.426	applied=4	failed=0	written=2676751	nodes=5	options=34	encodes=24	encode_s=6.29	apply_s=6.95	planned=38903870
+base-py-2	DF84OUT	o	records=5	forms=map[1:1 3:4]	digest=ef56b26589e7290c36c759ae	phys=444990946
+base-py-2	DF84STAGE	w-optimize	cpu=0.516	wall=0.474	rchar=8912551	read_bytes=0	minflt=14	majflt=0	rss_peak_mib=946	heap_peak_mib=113	gc=8	gc_cpu=0.015	applied=0	failed=0	written=0	nodes=5	options=34	encodes=0	encode_s=0.00	apply_s=0.00	planned=38576579
+base-py-2	DF84OUT	w	records=5	forms=map[1:1 3:4]	digest=ef56b26589e7290c36c759ae	phys=445392702
+base-py-2	DF84CHECK	reads=5	exact=5	verify_deep=ok
+c4-blk48-1	DF84STAGE	o-optimize	cpu=23.653	wall=17.201	rchar=1651675776	read_bytes=0	minflt=1920648	majflt=0	rss_peak_mib=798	heap_peak_mib=762	gc=94	gc_cpu=0.141	applied=7	failed=0	written=661545	nodes=10	options=64	encodes=54	encode_s=1.82	apply_s=1.25	planned=44133829
+c4-blk48-1	DF84OUT	o	records=10	forms=map[1:3 3:7]	digest=4b81321693f9a489bec8e4be	phys=154741732
+c4-blk48-1	DF84WIN	o	{"budget":402653184,"peak_bytes":391584896,"source_decodes":10,"source_hits":17,"streamed":0,"index_builds":18,"index_hits":0,"plans_kept":54,"plan_hits":7,"evicted":22}
+c4-blk48-1	DF84STAGE	w-optimize	cpu=0.137	wall=0.089	rchar=3072237	read_bytes=0	minflt=293	majflt=0	rss_peak_mib=789	heap_peak_mib=18	gc=12	gc_cpu=0.016	applied=0	failed=0	written=0	nodes=10	options=74	encodes=0	encode_s=0.00	apply_s=0.00	planned=44093741
+c4-blk48-1	DF84OUT	w	records=10	forms=map[1:3 3:7]	digest=4b81321693f9a489bec8e4be	phys=154792315
+c4-blk48-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-blk48-1	DF84CHECK	reads=10	exact=10	verify_deep=ok
+c4-blk48-2	DF84STAGE	o-optimize	cpu=24.194	wall=17.860	rchar=1651675779	read_bytes=0	minflt=1942791	majflt=0	rss_peak_mib=801	heap_peak_mib=767	gc=94	gc_cpu=0.117	applied=7	failed=0	written=661545	nodes=10	options=64	encodes=54	encode_s=1.86	apply_s=1.29	planned=44133829
+c4-blk48-2	DF84OUT	o	records=10	forms=map[1:3 3:7]	digest=4b81321693f9a489bec8e4be	phys=154741731
+c4-blk48-2	DF84WIN	o	{"budget":402653184,"peak_bytes":391584896,"source_decodes":10,"source_hits":17,"streamed":0,"index_builds":18,"index_hits":0,"plans_kept":54,"plan_hits":7,"evicted":22}
+c4-blk48-2	DF84STAGE	w-optimize	cpu=0.134	wall=0.091	rchar=3072120	read_bytes=0	minflt=317	majflt=0	rss_peak_mib=776	heap_peak_mib=16	gc=12	gc_cpu=0.017	applied=0	failed=0	written=0	nodes=10	options=74	encodes=0	encode_s=0.00	apply_s=0.00	planned=44093741
+c4-blk48-2	DF84OUT	w	records=10	forms=map[1:3 3:7]	digest=4b81321693f9a489bec8e4be	phys=154792314
+c4-blk48-2	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-blk48-2	DF84CHECK	reads=10	exact=10	verify_deep=ok
+c4-c-node-1	DF84STAGE	o-optimize	cpu=126.590	wall=86.501	rchar=2807524126	read_bytes=0	minflt=2698646	majflt=0	rss_peak_mib=1853	heap_peak_mib=1566	gc=273	gc_cpu=0.616	applied=4	failed=0	written=22090952	nodes=5	options=29	encodes=24	encode_s=30.32	apply_s=30.43	planned=82911812
+c4-c-node-1	DF84OUT	o	records=5	forms=map[1:1 3:4]	digest=71bae9ff884e420895083d6d	phys=473356844
+c4-c-node-1	DF84WIN	o	{"budget":402653184,"peak_bytes":402536032,"source_decodes":11,"source_hits":5,"streamed":0,"index_builds":10,"index_hits":0,"plans_kept":24,"plan_hits":2,"evicted":33}
+c4-c-node-1	DF84STAGE	w-optimize	cpu=8.027	wall=7.207	rchar=64944006	read_bytes=0	minflt=154033	majflt=0	rss_peak_mib=1526	heap_peak_mib=659	gc=114	gc_cpu=0.576	applied=0	failed=0	written=0	nodes=5	options=34	encodes=0	encode_s=0.00	apply_s=0.00	planned=74372002
+c4-c-node-1	DF84OUT	w	records=5	forms=map[1:1 3:4]	digest=71bae9ff884e420895083d6d	phys=476920855
+c4-c-node-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-c-node-1	DF84CHECK	reads=5	exact=5	verify_deep=ok
+c4-c-node-2	DF84STAGE	o-optimize	cpu=119.152	wall=81.114	rchar=2807524150	read_bytes=0	minflt=2652104	majflt=0	rss_peak_mib=1812	heap_peak_mib=1607	gc=283	gc_cpu=0.648	applied=4	failed=0	written=22090952	nodes=5	options=29	encodes=24	encode_s=28.75	apply_s=27.39	planned=82911812
+c4-c-node-2	DF84OUT	o	records=5	forms=map[1:1 3:4]	digest=71bae9ff884e420895083d6d	phys=473356844
+c4-c-node-2	DF84WIN	o	{"budget":402653184,"peak_bytes":402536032,"source_decodes":11,"source_hits":5,"streamed":0,"index_builds":10,"index_hits":0,"plans_kept":24,"plan_hits":2,"evicted":33}
+c4-c-node-2	DF84STAGE	w-optimize	cpu=7.977	wall=7.019	rchar=64944006	read_bytes=0	minflt=178434	majflt=0	rss_peak_mib=1561	heap_peak_mib=620	gc=116	gc_cpu=0.673	applied=0	failed=0	written=0	nodes=5	options=34	encodes=0	encode_s=0.00	apply_s=0.00	planned=74372002
+c4-c-node-2	DF84OUT	w	records=5	forms=map[1:1 3:4]	digest=71bae9ff884e420895083d6d	phys=476920855
+c4-c-node-2	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-c-node-2	DF84CHECK	reads=5	exact=5	verify_deep=ok
+c4-c-pg-1	DF84STAGE	o-optimize	cpu=54.280	wall=40.726	rchar=9879906555	read_bytes=0	minflt=1513440	majflt=0	rss_peak_mib=1232	heap_peak_mib=1192	gc=199	gc_cpu=0.295	applied=3	failed=0	written=1305552	nodes=4	options=26	encodes=18	encode_s=4.26	apply_s=5.14	planned=46783652
+c4-c-pg-1	DF84OUT	o	records=4	forms=map[1:1 3:3]	digest=78de79ec5e04d2b0999ccc1b	phys=552042830
+c4-c-pg-1	DF84WIN	o	{"budget":402653184,"peak_bytes":402613248,"source_decodes":11,"source_hits":2,"streamed":0,"index_builds":8,"index_hits":0,"plans_kept":18,"plan_hits":1,"evicted":28}
+c4-c-pg-1	DF84STAGE	w-optimize	cpu=7.552	wall=7.352	rchar=6493147	read_bytes=0	minflt=1219	majflt=0	rss_peak_mib=911	heap_peak_mib=133	gc=11	gc_cpu=0.019	applied=0	failed=0	written=0	nodes=4	options=26	encodes=0	encode_s=0.00	apply_s=0.00	planned=46532411
+c4-c-pg-1	DF84OUT	w	records=4	forms=map[1:1 3:3]	digest=78de79ec5e04d2b0999ccc1b	phys=552544512
+c4-c-pg-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-c-pg-1	DF84CHECK	reads=4	exact=4	verify_deep=ok
+c4-c-pg-2	DF84STAGE	o-optimize	cpu=55.646	wall=41.324	rchar=9891680923	read_bytes=0	minflt=1567816	majflt=0	rss_peak_mib=1267	heap_peak_mib=1197	gc=199	gc_cpu=0.320	applied=3	failed=0	written=1305552	nodes=4	options=26	encodes=18	encode_s=4.30	apply_s=5.59	planned=46783652
+c4-c-pg-2	DF84OUT	o	records=4	forms=map[1:1 3:3]	digest=78de79ec5e04d2b0999ccc1b	phys=552042830
+c4-c-pg-2	DF84WIN	o	{"budget":402653184,"peak_bytes":402613248,"source_decodes":11,"source_hits":2,"streamed":0,"index_builds":8,"index_hits":0,"plans_kept":18,"plan_hits":1,"evicted":28}
+c4-c-pg-2	DF84STAGE	w-optimize	cpu=7.219	wall=7.063	rchar=6493090	read_bytes=0	minflt=1139	majflt=0	rss_peak_mib=911	heap_peak_mib=133	gc=11	gc_cpu=0.019	applied=0	failed=0	written=0	nodes=4	options=26	encodes=0	encode_s=0.00	apply_s=0.00	planned=46532411
+c4-c-pg-2	DF84OUT	w	records=4	forms=map[1:1 3:3]	digest=78de79ec5e04d2b0999ccc1b	phys=552544512
+c4-c-pg-2	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-c-pg-2	DF84CHECK	reads=4	exact=4	verify_deep=ok
+c4-c-tf-1	DF84STAGE	o-optimize	cpu=154.294	wall=102.423	rchar=2232978512	read_bytes=0	minflt=2517953	majflt=0	rss_peak_mib=2353	heap_peak_mib=2304	gc=390	gc_cpu=1.343	applied=4	failed=0	written=15528157	nodes=6	options=36	encodes=30	encode_s=45.79	apply_s=20.70	planned=83426427
+c4-c-tf-1	DF84OUT	o	records=6	forms=map[1:2 3:4]	digest=3614333c590d65e822c737a7	phys=504078927
+c4-c-tf-1	DF84WIN	o	{"budget":402653184,"peak_bytes":399860016,"source_decodes":9,"source_hits":6,"streamed":0,"index_builds":9,"index_hits":1,"plans_kept":30,"plan_hits":4,"evicted":18}
+c4-c-tf-1	DF84STAGE	w-optimize	cpu=12.353	wall=10.780	rchar=57463981	read_bytes=0	minflt=375578	majflt=0	rss_peak_mib=2262	heap_peak_mib=1425	gc=179	gc_cpu=1.240	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=77068826
+c4-c-tf-1	DF84OUT	w	records=6	forms=map[1:2 3:4]	digest=3614333c590d65e822c737a7	phys=507865721
+c4-c-tf-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-c-tf-1	DF84CHECK	reads=6	exact=6	verify_deep=ok
+c4-c-tf-2	DF84STAGE	o-optimize	cpu=146.086	wall=97.993	rchar=2232978391	read_bytes=0	minflt=2533236	majflt=0	rss_peak_mib=2326	heap_peak_mib=2272	gc=387	gc_cpu=1.329	applied=4	failed=0	written=15528157	nodes=6	options=36	encodes=30	encode_s=42.75	apply_s=20.79	planned=83426427
+c4-c-tf-2	DF84OUT	o	records=6	forms=map[1:2 3:4]	digest=3614333c590d65e822c737a7	phys=504078925
+c4-c-tf-2	DF84WIN	o	{"budget":402653184,"peak_bytes":399860016,"source_decodes":9,"source_hits":6,"streamed":0,"index_builds":9,"index_hits":1,"plans_kept":30,"plan_hits":4,"evicted":18}
+c4-c-tf-2	DF84STAGE	w-optimize	cpu=12.029	wall=10.481	rchar=57463748	read_bytes=0	minflt=383539	majflt=0	rss_peak_mib=2282	heap_peak_mib=1454	gc=175	gc_cpu=1.237	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=77068826
+c4-c-tf-2	DF84OUT	w	records=6	forms=map[1:2 3:4]	digest=3614333c590d65e822c737a7	phys=507865719
+c4-c-tf-2	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-c-tf-2	DF84CHECK	reads=6	exact=6	verify_deep=ok
+c4-gotgz-1	DF84STAGE	o-optimize	cpu=33.118	wall=17.812	rchar=1161131172	read_bytes=0	minflt=883818	majflt=0	rss_peak_mib=1355	heap_peak_mib=1248	gc=154	gc_cpu=1.290	applied=0	failed=0	written=0	nodes=4	options=13	encodes=9	encode_s=11.92	apply_s=0.00	planned=315203723
+c4-gotgz-1	DF84OUT	o	records=0	forms=map[]	digest=e3b0c44298fc1c149afbf4c8	phys=316009772
+c4-gotgz-1	DF84WIN	o	{"budget":402653184,"peak_bytes":392223362,"source_decodes":6,"source_hits":0,"streamed":0,"index_builds":3,"index_hits":0,"plans_kept":5,"plan_hits":0,"evicted":10}
+c4-gotgz-1	DF84STAGE	w-optimize	cpu=0.120	wall=0.085	rchar=1726184	read_bytes=0	minflt=1431	majflt=0	rss_peak_mib=369	heap_peak_mib=16	gc=11	gc_cpu=0.019	applied=0	failed=0	written=0	nodes=4	options=13	encodes=0	encode_s=0.00	apply_s=0.00	planned=315203723
+c4-gotgz-1	DF84OUT	w	records=0	forms=map[]	digest=e3b0c44298fc1c149afbf4c8	phys=316009772
+c4-gotgz-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-gotgz-1	DF84CHECK	reads=4	exact=4	verify_deep=ok
+c4-gotgz-2	DF84STAGE	o-optimize	cpu=31.455	wall=17.304	rchar=1161131196	read_bytes=41455616	minflt=857497	majflt=2	rss_peak_mib=1284	heap_peak_mib=1152	gc=148	gc_cpu=1.337	applied=0	failed=0	written=0	nodes=4	options=13	encodes=9	encode_s=11.28	apply_s=0.00	planned=315203723
+c4-gotgz-2	DF84OUT	o	records=0	forms=map[]	digest=e3b0c44298fc1c149afbf4c8	phys=316009772
+c4-gotgz-2	DF84WIN	o	{"budget":402653184,"peak_bytes":392223362,"source_decodes":6,"source_hits":0,"streamed":0,"index_builds":3,"index_hits":0,"plans_kept":5,"plan_hits":0,"evicted":10}
+c4-gotgz-2	DF84STAGE	w-optimize	cpu=0.094	wall=0.061	rchar=1726192	read_bytes=0	minflt=1550	majflt=0	rss_peak_mib=371	heap_peak_mib=12	gc=12	gc_cpu=0.017	applied=0	failed=0	written=0	nodes=4	options=13	encodes=0	encode_s=0.00	apply_s=0.00	planned=315203723
+c4-gotgz-2	DF84OUT	w	records=0	forms=map[]	digest=e3b0c44298fc1c149afbf4c8	phys=316009772
+c4-gotgz-2	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-gotgz-2	DF84CHECK	reads=4	exact=4	verify_deep=ok
+c4-kub-1	DF84STAGE	o-optimize	cpu=66.283	wall=44.878	rchar=1143726450	read_bytes=0	minflt=1987028	majflt=0	rss_peak_mib=1483	heap_peak_mib=1439	gc=237	gc_cpu=0.556	applied=4	failed=0	written=5509840	nodes=6	options=36	encodes=30	encode_s=18.56	apply_s=8.02	planned=44355150
+c4-kub-1	DF84OUT	o	records=6	forms=map[1:2 3:4]	digest=28b0d9096aa907b7d4c7b32d	phys=267333674
+c4-kub-1	DF84WIN	o	{"budget":402653184,"peak_bytes":402343008,"source_decodes":6,"source_hits":9,"streamed":0,"index_builds":10,"index_hits":0,"plans_kept":30,"plan_hits":4,"evicted":12}
+c4-kub-1	DF84STAGE	w-optimize	cpu=5.493	wall=4.562	rchar=23691086	read_bytes=0	minflt=175150	majflt=0	rss_peak_mib=1440	heap_peak_mib=650	gc=140	gc_cpu=0.712	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=42308011
+c4-kub-1	DF84OUT	w	records=6	forms=map[1:2 3:4]	digest=28b0d9096aa907b7d4c7b32d	phys=268894338
+c4-kub-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-kub-1	DF84CHECK	reads=6	exact=6	verify_deep=ok
+c4-kub-2	DF84STAGE	o-optimize	cpu=72.976	wall=50.631	rchar=1143726455	read_bytes=0	minflt=1977599	majflt=0	rss_peak_mib=1476	heap_peak_mib=1404	gc=237	gc_cpu=0.608	applied=4	failed=0	written=5509840	nodes=6	options=36	encodes=30	encode_s=20.90	apply_s=8.69	planned=44355150
+c4-kub-2	DF84OUT	o	records=6	forms=map[1:2 3:4]	digest=28b0d9096aa907b7d4c7b32d	phys=267333674
+c4-kub-2	DF84WIN	o	{"budget":402653184,"peak_bytes":402343008,"source_decodes":6,"source_hits":9,"streamed":0,"index_builds":10,"index_hits":0,"plans_kept":30,"plan_hits":4,"evicted":12}
+c4-kub-2	DF84STAGE	w-optimize	cpu=5.439	wall=5.676	rchar=23691083	read_bytes=0	minflt=217326	majflt=0	rss_peak_mib=1376	heap_peak_mib=601	gc=126	gc_cpu=0.625	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=42308011
+c4-kub-2	DF84OUT	w	records=6	forms=map[1:2 3:4]	digest=28b0d9096aa907b7d4c7b32d	phys=268894338
+c4-kub-2	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-kub-2	DF84CHECK	reads=6	exact=6	verify_deep=ok
+c4-py-1	DF84STAGE	o-optimize	cpu=35.507	wall=25.066	rchar=7152658429	read_bytes=0	minflt=1538699	majflt=0	rss_peak_mib=1162	heap_peak_mib=1123	gc=184	gc_cpu=0.262	applied=4	failed=0	written=2676751	nodes=5	options=34	encodes=24	encode_s=3.96	apply_s=2.52	planned=38903870
+c4-py-1	DF84OUT	o	records=5	forms=map[1:1 3:4]	digest=ef56b26589e7290c36c759ae	phys=444990946
+c4-py-1	DF84WIN	o	{"budget":402653184,"peak_bytes":358973184,"source_decodes":9,"source_hits":3,"streamed":0,"index_builds":8,"index_hits":0,"plans_kept":24,"plan_hits":4,"evicted":14}
+c4-py-1	DF84STAGE	w-optimize	cpu=0.547	wall=0.509	rchar=8912551	read_bytes=0	minflt=14	majflt=0	rss_peak_mib=1036	heap_peak_mib=112	gc=9	gc_cpu=0.016	applied=0	failed=0	written=0	nodes=5	options=34	encodes=0	encode_s=0.00	apply_s=0.00	planned=38576579
+c4-py-1	DF84OUT	w	records=5	forms=map[1:1 3:4]	digest=ef56b26589e7290c36c759ae	phys=445392612
+c4-py-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-py-1	DF84CHECK	reads=5	exact=5	verify_deep=ok
+c4-py-2	DF84STAGE	o-optimize	cpu=34.652	wall=24.593	rchar=7189095126	read_bytes=0	minflt=1563811	majflt=0	rss_peak_mib=1143	heap_peak_mib=1105	gc=186	gc_cpu=0.269	applied=4	failed=0	written=2676751	nodes=5	options=34	encodes=24	encode_s=3.85	apply_s=2.36	planned=38903870
+c4-py-2	DF84OUT	o	records=5	forms=map[1:1 3:4]	digest=ef56b26589e7290c36c759ae	phys=444990946
+c4-py-2	DF84WIN	o	{"budget":402653184,"peak_bytes":358973184,"source_decodes":9,"source_hits":3,"streamed":0,"index_builds":8,"index_hits":0,"plans_kept":24,"plan_hits":4,"evicted":14}
+c4-py-2	DF84STAGE	w-optimize	cpu=0.516	wall=0.474	rchar=8912551	read_bytes=0	minflt=20	majflt=0	rss_peak_mib=1027	heap_peak_mib=108	gc=9	gc_cpu=0.015	applied=0	failed=0	written=0	nodes=5	options=34	encodes=0	encode_s=0.00	apply_s=0.00	planned=38576579
+c4-py-2	DF84OUT	w	records=5	forms=map[1:1 3:4]	digest=ef56b26589e7290c36c759ae	phys=445392612
+c4-py-2	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c4-py-2	DF84CHECK	reads=5	exact=5	verify_deep=ok
+c5-blk48-1	DF84STAGE	o-optimize	cpu=26.633	wall=19.470	rchar=1651673577	read_bytes=0	minflt=1928262	majflt=0	rss_peak_mib=801	heap_peak_mib=765	gc=94	gc_cpu=0.138	applied=7	failed=0	written=661545	nodes=10	options=64	encodes=54	encode_s=1.92	apply_s=1.36	planned=44133829
+c5-blk48-1	DF84OUT	o	records=10	forms=map[1:3 3:7]	digest=4b81321693f9a489bec8e4be	phys=154741528
+c5-blk48-1	DF84WIN	o	{"budget":402653184,"peak_bytes":391584896,"source_decodes":10,"source_hits":17,"streamed":0,"index_builds":18,"index_hits":0,"plans_kept":54,"plan_hits":7,"evicted":22}
+c5-blk48-1	DF84STAGE	w-optimize	cpu=0.175	wall=0.125	rchar=3072067	read_bytes=0	minflt=4866	majflt=0	rss_peak_mib=786	heap_peak_mib=15	gc=27	gc_cpu=0.026	applied=0	failed=0	written=0	nodes=10	options=74	encodes=0	encode_s=0.00	apply_s=0.00	planned=44093741
+c5-blk48-1	DF84OUT	w	records=10	forms=map[1:3 3:7]	digest=4b81321693f9a489bec8e4be	phys=154792351
+c5-blk48-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c5-blk48-1	DF84CHECK	reads=10	exact=10	verify_deep=ok
+c5-c-node-1	DF84STAGE	o-optimize	cpu=121.280	wall=82.878	rchar=2807522036	read_bytes=16384	minflt=2793051	majflt=0	rss_peak_mib=1800	heap_peak_mib=1574	gc=277	gc_cpu=0.697	applied=4	failed=0	written=22090952	nodes=5	options=29	encodes=24	encode_s=28.94	apply_s=28.24	planned=82911812
+c5-c-node-1	DF84OUT	o	records=5	forms=map[1:1 3:4]	digest=71bae9ff884e420895083d6d	phys=473356842
+c5-c-node-1	DF84WIN	o	{"budget":402653184,"peak_bytes":402536032,"source_decodes":11,"source_hits":5,"streamed":0,"index_builds":10,"index_hits":0,"plans_kept":24,"plan_hits":2,"evicted":33}
+c5-c-node-1	DF84STAGE	w-optimize	cpu=7.803	wall=7.097	rchar=64944035	read_bytes=0	minflt=429398	majflt=0	rss_peak_mib=1552	heap_peak_mib=578	gc=124	gc_cpu=0.454	applied=0	failed=0	written=0	nodes=5	options=34	encodes=0	encode_s=0.00	apply_s=0.00	planned=74372002
+c5-c-node-1	DF84OUT	w	records=5	forms=map[1:1 3:4]	digest=71bae9ff884e420895083d6d	phys=476920861
+c5-c-node-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c5-c-node-1	DF84CHECK	reads=5	exact=5	verify_deep=ok
+c5-c-pg-1	DF84STAGE	o-optimize	cpu=54.131	wall=40.452	rchar=9882649111	read_bytes=0	minflt=1679389	majflt=0	rss_peak_mib=1247	heap_peak_mib=1202	gc=205	gc_cpu=0.310	applied=3	failed=0	written=1305552	nodes=4	options=26	encodes=18	encode_s=4.36	apply_s=4.78	planned=46783652
+c5-c-pg-1	DF84OUT	o	records=4	forms=map[1:1 3:3]	digest=78de79ec5e04d2b0999ccc1b	phys=552042828
+c5-c-pg-1	DF84WIN	o	{"budget":402653184,"peak_bytes":402613248,"source_decodes":11,"source_hits":2,"streamed":0,"index_builds":8,"index_hits":0,"plans_kept":18,"plan_hits":1,"evicted":28}
+c5-c-pg-1	DF84STAGE	w-optimize	cpu=7.294	wall=7.231	rchar=6492619	read_bytes=0	minflt=44516	majflt=0	rss_peak_mib=909	heap_peak_mib=109	gc=13	gc_cpu=0.022	applied=0	failed=0	written=0	nodes=4	options=26	encodes=0	encode_s=0.00	apply_s=0.00	planned=46532411
+c5-c-pg-1	DF84OUT	w	records=4	forms=map[1:1 3:3]	digest=78de79ec5e04d2b0999ccc1b	phys=552543694
+c5-c-pg-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c5-c-pg-1	DF84CHECK	reads=4	exact=4	verify_deep=ok
+c5-c-tf-1	DF84STAGE	o-optimize	cpu=142.061	wall=95.520	rchar=2232976189	read_bytes=0	minflt=2750244	majflt=0	rss_peak_mib=2325	heap_peak_mib=2269	gc=392	gc_cpu=1.015	applied=4	failed=0	written=15528157	nodes=6	options=36	encodes=30	encode_s=41.74	apply_s=20.16	planned=83426427
+c5-c-tf-1	DF84OUT	o	records=6	forms=map[1:2 3:4]	digest=3614333c590d65e822c737a7	phys=504078925
+c5-c-tf-1	DF84WIN	o	{"budget":402653184,"peak_bytes":399860016,"source_decodes":9,"source_hits":6,"streamed":0,"index_builds":9,"index_hits":1,"plans_kept":30,"plan_hits":4,"evicted":18}
+c5-c-tf-1	DF84STAGE	w-optimize	cpu=12.763	wall=11.428	rchar=57463761	read_bytes=0	minflt=1041958	majflt=0	rss_peak_mib=2255	heap_peak_mib=1211	gc=184	gc_cpu=0.992	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=77068826
+c5-c-tf-1	DF84OUT	w	records=6	forms=map[1:2 3:4]	digest=3614333c590d65e822c737a7	phys=507865610
+c5-c-tf-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c5-c-tf-1	DF84CHECK	reads=6	exact=6	verify_deep=ok
+c5-go-1	DF84STAGE	o-optimize	cpu=277.928	wall=219.239	rchar=17462239340	read_bytes=0	minflt=4494943	majflt=0	rss_peak_mib=2855	heap_peak_mib=2685	gc=386	gc_cpu=1.015	applied=3	failed=0	written=15809309	nodes=4	options=26	encodes=18	encode_s=33.97	apply_s=39.27	planned=116045870
+c5-go-1	DF84OUT	o	records=4	forms=map[1:1 3:3]	digest=e81efae5f242794f84aac40b	phys=940896963
+c5-go-1	DF84WIN	o	{"budget":402653184,"peak_bytes":662792192,"source_decodes":15,"source_hits":0,"streamed":0,"index_builds":9,"index_hits":0,"plans_kept":18,"plan_hits":0,"evicted":41}
+c5-go-1	DF84CHECK	reads=4	exact=4	verify_deep=ok
+c5-gotgz-1	DF84STAGE	o-optimize	cpu=30.127	wall=16.604	rchar=1161128956	read_bytes=40927232	minflt=873154	majflt=2	rss_peak_mib=1372	heap_peak_mib=1149	gc=147	gc_cpu=1.013	applied=0	failed=0	written=0	nodes=4	options=13	encodes=9	encode_s=10.56	apply_s=0.00	planned=315203723
+c5-gotgz-1	DF84OUT	o	records=0	forms=map[]	digest=e3b0c44298fc1c149afbf4c8	phys=316009772
+c5-gotgz-1	DF84WIN	o	{"budget":402653184,"peak_bytes":392223362,"source_decodes":6,"source_hits":0,"streamed":0,"index_builds":3,"index_hits":0,"plans_kept":5,"plan_hits":0,"evicted":10}
+c5-gotgz-1	DF84STAGE	w-optimize	cpu=0.089	wall=0.067	rchar=1726215	read_bytes=0	minflt=4496	majflt=0	rss_peak_mib=371	heap_peak_mib=10	gc=12	gc_cpu=0.013	applied=0	failed=0	written=0	nodes=4	options=13	encodes=0	encode_s=0.00	apply_s=0.00	planned=315203723
+c5-gotgz-1	DF84OUT	w	records=0	forms=map[]	digest=e3b0c44298fc1c149afbf4c8	phys=316009772
+c5-gotgz-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c5-gotgz-1	DF84CHECK	reads=4	exact=4	verify_deep=ok
+c5-kub-1	DF84STAGE	o-optimize	cpu=68.272	wall=45.912	rchar=1143724352	read_bytes=8192	minflt=2056900	majflt=0	rss_peak_mib=1477	heap_peak_mib=1431	gc=243	gc_cpu=0.519	applied=4	failed=0	written=5509840	nodes=6	options=36	encodes=30	encode_s=19.24	apply_s=8.06	planned=44355150
+c5-kub-1	DF84OUT	o	records=6	forms=map[1:2 3:4]	digest=28b0d9096aa907b7d4c7b32d	phys=267333674
+c5-kub-1	DF84WIN	o	{"budget":402653184,"peak_bytes":402343008,"source_decodes":6,"source_hits":9,"streamed":0,"index_builds":10,"index_hits":0,"plans_kept":30,"plan_hits":4,"evicted":12}
+c5-kub-1	DF84STAGE	w-optimize	cpu=5.338	wall=4.657	rchar=23691083	read_bytes=0	minflt=422337	majflt=0	rss_peak_mib=1466	heap_peak_mib=577	gc=144	gc_cpu=0.459	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=42308011
+c5-kub-1	DF84OUT	w	records=6	forms=map[1:2 3:4]	digest=28b0d9096aa907b7d4c7b32d	phys=268894329
+c5-kub-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c5-kub-1	DF84CHECK	reads=6	exact=6	verify_deep=ok
+c5-py-1	DF84STAGE	o-optimize	cpu=35.247	wall=25.015	rchar=7139847638	read_bytes=0	minflt=1639874	majflt=0	rss_peak_mib=1148	heap_peak_mib=1112	gc=187	gc_cpu=0.225	applied=4	failed=0	written=2676751	nodes=5	options=34	encodes=24	encode_s=3.97	apply_s=2.50	planned=38903870
+c5-py-1	DF84OUT	o	records=5	forms=map[1:1 3:4]	digest=ef56b26589e7290c36c759ae	phys=444990946
+c5-py-1	DF84WIN	o	{"budget":402653184,"peak_bytes":358973184,"source_decodes":9,"source_hits":3,"streamed":0,"index_builds":8,"index_hits":0,"plans_kept":24,"plan_hits":4,"evicted":14}
+c5-py-1	DF84STAGE	w-optimize	cpu=0.588	wall=0.546	rchar=8912564	read_bytes=0	minflt=30459	majflt=0	rss_peak_mib=1033	heap_peak_mib=83	gc=15	gc_cpu=0.021	applied=0	failed=0	written=0	nodes=5	options=34	encodes=0	encode_s=0.00	apply_s=0.00	planned=38576579
+c5-py-1	DF84OUT	w	records=5	forms=map[1:1 3:4]	digest=ef56b26589e7290c36c759ae	phys=445392702
+c5-py-1	DF84WIN	w	{"budget":402653184,"peak_bytes":0,"source_decodes":0,"source_hits":0,"streamed":0,"index_builds":0,"index_hits":0,"plans_kept":0,"plan_hits":0,"evicted":0}
+c5-py-1	DF84CHECK	reads=5	exact=5	verify_deep=ok

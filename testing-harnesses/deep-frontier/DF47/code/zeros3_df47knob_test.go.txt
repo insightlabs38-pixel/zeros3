@@ -1,0 +1,20 @@
+//go:build f16cost
+
+package main
+
+import "os"
+
+// DF47 experiment arms: F16_NOPLAIN=1 turns off plain carry and preset keep,
+// F16_NOCARRY=1 every carry (DF46 cold carry too), F16_NOGUARD=1 the live cover
+// check (DF46's unchecked keep).
+func init() {
+	if os.Getenv("F16_NOPLAIN") == "1" {
+		plainCarryEnabled = false
+	}
+	if os.Getenv("F16_NOCARRY") == "1" {
+		coldCarryEnabled = false
+	}
+	if os.Getenv("F16_NOGUARD") == "1" {
+		liveCoverCheck = false
+	}
+}

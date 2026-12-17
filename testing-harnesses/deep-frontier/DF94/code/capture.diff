@@ -1,0 +1,23 @@
+diff --git a/zeros3.go b/zeros3.go
+index bcdd97365..5f4357e12 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -122250,6 +122250,8 @@ func dwDcore_commonSuffix(a, b []byte) int {
+ 
+ // Match encodes t as COPY/ADD ops against the indexed bases. The result
+ // always reconstructs t exactly when ops are applied to the same bases.
++var dwDcoreMatchHook func(x *dwDcoreIndex, t []byte, loc int)
++
+ func (x *dwDcoreIndex) Match(t []byte) []dwDcoreOp { return x.MatchLocal(t, 0) }
+ 
+ // dwDcoreNearRadius is the base distance within which a COPY source counts as near the previous one (B6).
+@@ -122259,6 +122261,9 @@ const dwDcoreNearRadius = 128 << 10
+ // offsets that continue the previous COPY (aligned and resumed), takes a near match unless a far one is
+ // loc bytes longer, and drops far matches shorter than loc. loc = 0 is Match exactly.
+ func (x *dwDcoreIndex) MatchLocal(t []byte, loc int) []dwDcoreOp {
++	if dwDcoreMatchHook != nil {
++		dwDcoreMatchHook(x, t, loc)
++	}
+ 	w := x.p.Window
+ 	var ops []dwDcoreOp
+ 	start := 0

@@ -1,0 +1,5 @@
+# DF75 recovery (DF77 odd owner), candidate on 6a060cad0, go1.27.0, 4 vCPU
+go test -count=1 -run 'TestDF75|TestDF56|TestP1C_|TestFB01R|TestFB01Salvage|TestCrash_|TestJournal_|TestDF40Compat|TestDF49GraphSnapshotDelete|TestDF52OldBuildRefuses|TestDF61|TestDF73|TestB9OldBinaryRefuses|TestFB07PhysicalRepairPublicationCut|TestCopyObject_MetadataDirective|TestPrune_PackedHistoryReclaimedByRepack|TestSnapshotRestore_ZeroNewCASPayload|TestStats_ExactSharingArrangement|TestFB04|TestFB06|TestFB09|TestFBJ2|TestDF26' .
+ok  	zeros3	89.687s
+go test -race -count=1 -run 'TestDF75|TestDF56|TestP1C_Group|TestP1C_Failed|TestP1C_Duplicate' .
+ok  	zeros3	8.860s

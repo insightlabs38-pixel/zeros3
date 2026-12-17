@@ -1,0 +1,37 @@
+TestDF23DiskCacheRestart, the one failure of validate.sh authority on fd69d774 (retire-all lane)
+"warm restart fetched remotely: Gets:1"; pre-existing (DF86 raw/validation.txt, DF88 raw/s1-ab.txt).
+
+Layout independent, fd69d774, 4 loops x 40 concurrent, ZEROS3_G1_RETIRE_ALL=1:
+  grouped default 4/160 fail; ZEROS3_RECORD_GROUPS=0 3/160 fail.
+
+Mechanism: an instrumented build (failure message printing the cold-pass stats; not committed),
+6 loops x 60 concurrent, retire-all: 13/360 fail, every one the same shape:
+  warm = second pass after restart, cold = first pass (Miss = PageMisses, Pref = PrefetchPages)
+  warm Gets=1 GetBytes=901120 Miss=253 Pref=248 DiskHits=198 | cold Gets=20 Miss=198 Pref=188 DiskWrites=198 DiskSkips=0 Evictions=0
+  warm Gets=1 GetBytes=901120 Miss=253 Pref=248 DiskHits=198 | cold Gets=15 Miss=198 Pref=188 DiskWrites=198 DiskSkips=0 Evictions=0
+  warm Gets=1 GetBytes=901120 Miss=253 Pref=248 DiskHits=198 | cold Gets=18 Miss=198 Pref=188 DiskWrites=198 DiskSkips=0 Evictions=0
+  warm Gets=1 GetBytes=901120 Miss=253 Pref=248 DiskHits=198 | cold Gets=16 Miss=198 Pref=188 DiskWrites=198 DiskSkips=0 Evictions=0
+  warm Gets=1 GetBytes=901120 Miss=253 Pref=248 DiskHits=198 | cold Gets=17 Miss=198 Pref=188 DiskWrites=198 DiskSkips=0 Evictions=0
+  warm Gets=1 GetBytes=851968 Miss=253 Pref=248 DiskHits=201 | cold Gets=19 Miss=201 Pref=191 DiskWrites=198 DiskSkips=0 Evictions=0
+  warm Gets=1 GetBytes=901120 Miss=253 Pref=248 DiskHits=198 | cold Gets=16 Miss=198 Pref=188 DiskWrites=198 DiskSkips=0 Evictions=0
+  warm Gets=1 GetBytes=901120 Miss=253 Pref=248 DiskHits=198 | cold Gets=19 Miss=198 Pref=188 DiskWrites=198 DiskSkips=0 Evictions=0
+  warm Gets=1 GetBytes=901120 Miss=253 Pref=248 DiskHits=198 | cold Gets=14 Miss=198 Pref=188 DiskWrites=198 DiskSkips=0 Evictions=0
+  warm Gets=1 GetBytes=901120 Miss=253 Pref=248 DiskHits=198 | cold Gets=18 Miss=198 Pref=188 DiskWrites=198 DiskSkips=0 Evictions=0
+  warm Gets=1 GetBytes=835584 Miss=253 Pref=248 DiskHits=202 | cold Gets=19 Miss=202 Pref=192 DiskWrites=198 DiskSkips=0 Evictions=0
+  warm Gets=1 GetBytes=819200 Miss=253 Pref=248 DiskHits=203 | cold Gets=15 Miss=203 Pref=193 DiskWrites=203 DiskSkips=0 Evictions=0
+  warm Gets=1 GetBytes=901120 Miss=253 Pref=248 DiskHits=198 | cold Gets=16 Miss=198 Pref=188 DiskWrites=198 DiskSkips=0 Evictions=0
+Warm DiskHits equals cold PageMisses in all 13: every page the cold pass fetched was persisted and came back
+from disk (no skip, no eviction), so it is not the close race DF86 suspected (DF88 fenced close). The warm
+pass missed 253 pages against 198-203 and prefetched 248 against 188-193: its sequential readahead
+(remoteStore.readahead) ran past every page the cold pass touched, and the remainder, 50-55 pages, was one
+speculative GET. The window is sized from the measured link (bdp) and from which reads hit or waited, so a
+warm pass whose reads are fast disk hits can read further ahead; planned prefetch (prefetchRemote) stops at
+the read range and cannot. Production behaviour is correct (a speculative read past the reader); the exact
+"Gets == 0" claim holds only for what the reader needs.
+
+Fix (test only, zeros3_df23_test.go): the warm pass runs with remoteReadahead off, restored at cleanup; the
+cold pass keeps readahead, so its read-ahead pages must still be served from disk. Assertions unchanged
+(warm Gets == 0, DiskHits > 0; cold Gets, DiskWrites, DiskBytes > 0).
+
+Corrected test, same load: 6 loops x 60 concurrent retire-all plus 1 loop x 40 native: 400/400 PASS.
+ZEROS3_RECORD_GROUPS=0 retire-all: 30/30 PASS. -race -count=3 retire-all: ok. All TestDF23* retire-all: PASS.

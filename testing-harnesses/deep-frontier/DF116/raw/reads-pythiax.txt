@@ -1,0 +1,20 @@
+== d-pythiax.default.base
+DF116RUN	store=/home/user/df116/stores/d-pythiax.default.base	targets=4	classes=r4k,r64k,r1m,whole	seed=3434	maxops=16	gomaxprocs=4
+DF116READ	r4k	cold	n=16	p50_us=3609	p95_us=14662	p99_us=14662	max_us=14662	mean_us=4044.6	cpu_us=507.5	alloc_b=52766	mallocs=22	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0	out_b=0
+DF116READ	r4k	warm	n=16	p50_us=179	p95_us=1721	p99_us=1721	max_us=1721	mean_us=285.3	cpu_us=201.6	alloc_b=111242	mallocs=23	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0	out_b=0	res
+DF116READ	r64k	cold	n=16	p50_us=4062	p95_us=14465	p99_us=14465	max_us=14465	mean_us=4730.2	cpu_us=637.4	alloc_b=84187	mallocs=24	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0	out_b=
+DF116READ	r64k	warm	n=16	p50_us=301	p95_us=763	p99_us=763	max_us=763	mean_us=336.3	cpu_us=350.6	alloc_b=234946	mallocs=29	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0	out_b=0	resta
+DF116READ	r1m	cold	n=4	p50_us=8921	p95_us=10706	p99_us=10706	max_us=10706	mean_us=9158.8	cpu_us=2706.2	alloc_b=1401402	mallocs=45	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0	out_b
+DF116READ	r1m	warm	n=4	p50_us=2622	p95_us=2710	p99_us=2710	max_us=2710	mean_us=2451.2	cpu_us=2635.8	alloc_b=2177142	mallocs=91	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0	out_b=0	
+DF116READ	whole	cold	n=4	p50_us=199024	p95_us=382202	p99_us=382202	max_us=382202	mean_us=233097.2	cpu_us=85669.2	alloc_b=31181266	mallocs=448	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	pla
+DF116READ	whole	warm	n=4	p50_us=17416	p95_us=18896	p99_us=18896	max_us=18896	mean_us=17099.2	cpu_us=48693.5	alloc_b=28234622	mallocs=434	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=
+== d-pythiax.default.cand5
+DF116RUN	store=/home/user/df116/stores/d-pythiax.default.cand5	targets=4	classes=r4k,r64k,r1m,whole	seed=3434	maxops=16	gomaxprocs=4
+DF116READ	r4k	cold	n=16	p50_us=12965	p95_us=44718	p99_us=44718	max_us=44718	mean_us=14387.5	cpu_us=4481.4	alloc_b=1770682	mallocs=1604	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0	
+DF116READ	r4k	warm	n=16	p50_us=2644	p95_us=5047	p99_us=5047	max_us=5047	mean_us=2569.8	cpu_us=2601.8	alloc_b=1326500	mallocs=1565	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0	out_b
+DF116READ	r64k	cold	n=16	p50_us=14134	p95_us=23191	p99_us=23191	max_us=23191	mean_us=13344.6	cpu_us=4427.5	alloc_b=2081041	mallocs=1506	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0
+DF116READ	r64k	warm	n=16	p50_us=2216	p95_us=4694	p99_us=4694	max_us=4694	mean_us=2256.5	cpu_us=2662.1	alloc_b=1631866	mallocs=1465	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0	out_
+DF116READ	r1m	cold	n=4	p50_us=39074	p95_us=55611	p99_us=55611	max_us=55611	mean_us=41102.0	cpu_us=35850.8	alloc_b=21278352	mallocs=3128	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0
+DF116READ	r1m	warm	n=4	p50_us=15900	p95_us=19789	p99_us=19789	max_us=19789	mean_us=14157.0	cpu_us=32201.5	alloc_b=19074952	mallocs=2906	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0	plain_b=0
+DF116READ	whole	cold	n=4	p50_us=437836	p95_us=448698	p99_us=448698	max_us=448698	mean_us=310083.2	cpu_us=476290.8	alloc_b=244069158	mallocs=14490	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0
+DF116READ	whole	warm	n=4	p50_us=159887	p95_us=204803	p99_us=204803	max_us=204803	mean_us=138462.0	cpu_us=407978.2	alloc_b=222761860	mallocs=12457	stored_b=0	logical_b=0	chunks=0.00	units=0.00	unit_b=0

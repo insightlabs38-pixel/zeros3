@@ -1,0 +1,106 @@
+package main
+
+// DF105 lab seam (research only, never shipped; added by mklab.sh to a scratch copy).
+// df105Sync counts syncs by caller and, when df105Flush.S > 0, adds a modelled
+// flush service time with block-layer style merging (F35's D1 model): a request
+// is served by the first flush cycle that starts after it arrives.
+
+import (
+	"runtime"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+var (
+	df105SyncN   atomic.Int64
+	df105SyncNs  atomic.Int64
+	df105ByPC    sync.Map // caller chain -> *atomic.Int64
+	df105PhaseFn func(id int, d time.Duration)
+)
+
+func df105Phase(id int, d time.Duration) {
+	if h := df105PhaseFn; h != nil {
+		h(id, d)
+	}
+}
+
+var df105Flush struct {
+	mu            sync.Mutex
+	cond          *sync.Cond
+	S             time.Duration
+	started, done uint64
+	running       bool
+	cycles        uint64
+}
+
+func df105FlushWait() {
+	m := &df105Flush
+	m.mu.Lock()
+	if m.cond == nil {
+		m.cond = sync.NewCond(&m.mu)
+	}
+	need := m.started + 1
+	for m.done < need {
+		if !m.running {
+			m.running = true
+			m.started++
+			my := m.started
+			m.cycles++
+			m.mu.Unlock()
+			time.Sleep(m.S)
+			m.mu.Lock()
+			m.done = my
+			m.running = false
+			m.cond.Broadcast()
+			continue
+		}
+		m.cond.Wait()
+	}
+	m.mu.Unlock()
+}
+
+func df105Sync(f interface{ Sync() error }) error {
+	t := time.Now()
+	err := f.Sync()
+	if err == nil && df105Flush.S > 0 {
+		df105FlushWait()
+	}
+	df105SyncN.Add(1)
+	df105SyncNs.Add(int64(time.Since(t)))
+	var pcs [12]uintptr
+	k := runtime.Callers(2, pcs[:])
+	key := ""
+	fr := runtime.CallersFrames(pcs[:k])
+	for i := 0; i < 9; i++ {
+		f, more := fr.Next()
+		n := f.Function
+		if j := strings.LastIndex(n, "."); j >= 0 && strings.HasPrefix(n, "main.") {
+			n = n[5:]
+		}
+		key += n + "<"
+		if !more {
+			break
+		}
+	}
+	v, _ := df105ByPC.LoadOrStore(key, new(atomic.Int64))
+	v.(*atomic.Int64).Add(1)
+	return err
+}
+
+// df105SyncSites returns counts by calling function since the last reset.
+func df105SyncSites(reset bool) map[string]int64 {
+	out := map[string]int64{}
+	df105ByPC.Range(func(k, v any) bool {
+		name := k.(string)
+		c := v.(*atomic.Int64)
+		if reset {
+			out[name] += c.Swap(0)
+		} else {
+			out[name] += c.Load()
+		}
+		return true
+	})
+	return out
+}

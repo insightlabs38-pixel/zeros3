@@ -1,0 +1,23 @@
+# DF112+DF113 qualification on research/df112-113-integration
+tested SHA: 871b634a3b9ccfa04964baf259e12a6a6299e567 (later commits change only DF112/DF113 state and report files)
+
+## first attempt on de2368844e4997da62d02aa54cca41b1cc8f3550
+validate.sh fast: PASS (162 s)
+t1run normal (subset, non-strict): 2333 selected of 2706, 2333 fresh, 0 reused: 2041 pass, 292 skip; 0 unexpected skips, 0 failing; build 17.2s wall 159.1s (test wall 543s, cpu 489s = 86% of 4 jobs, idle slots 0s, peak rss 2287 MiB, scratch 460 MiB) bin=6bd696c4fcb5 id=2a69fb48 run=20261216T070651Z-232b0a891634
+validate.sh authority: FAIL (963 s): retire-everything lane 2 failing, both new in this batch: TestDF112SSTRepReadPricing
+('no SST rep option among the fixtures') and TestDF113Store ('forced migration forms map[]'): they plan or force reps
+over CDC-held objects, which that lane has already retired to delta bodies. Fixed in 871b634a by moving both into the
+native authority suite (TestAuthority prefix, as DF110's model-range test); assertions unchanged.
+t1run authority (subset, strict): 2585 selected of 2706, 2585 fresh, 0 reused: 2301 pass, 282 skip, 2 fail; 0 unexpected skips, 2 failing; build 2.2s wall 904.3s (test wall 7627s, cpu 3382s = 94% of 4 jobs, idle slots 0s, peak rss 2713 MiB, scratch 1268 MiB) bin=6bd696c4fcb5 id=cf5a7d76 run=20261216T070936Z-4531a4316ac7
+
+## validate.sh fast on 871b634a: PASS (126 s)
+PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+t1run: 46 of 2333 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 2333 selected of 2706, 2333 fresh, 0 reused: 2041 pass, 292 skip; 0 unexpected skips, 0 failing; build 2.7s wall 119.1s (test wall 443s, cpu 390s = 84% of 4 jobs, idle slots 0s, peak rss 2303 MiB, scratch 384 MiB) bin=9612e0ea7b19 id=5f4eb794 run=20261216T073007Z-9d1776c84601
+
+## validate.sh authority on 871b634a: PASS (896 s)
+t1run: 43 of 2583 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run authority (subset, strict): 2583 selected of 2706, 2583 fresh, 0 reused: 2301 pass, 282 skip; 0 unexpected skips, 0 failing; build 1.7s wall 836.4s (test wall 7009s, cpu 3104s = 93% of 4 jobs, idle slots 0s, peak rss 3226 MiB, scratch 1292 MiB) bin=9612e0ea7b19 id=73601eb8 run=20261216T073209Z-7462dd837dd3
+t1run: 3 of 123 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, strict): 123 selected of 2706, 49 fresh, 74 reused: 112 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 58.9s (test wall 422s, cpu 208s = 89% of 4 jobs, idle slots 0s, peak rss 1639 MiB, scratch 239 MiB) bin=9612e0ea7b19 id=5f4eb794 run=20261216T074606Z-8b907396e113

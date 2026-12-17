@@ -1,0 +1,46 @@
+== root-qualify: running (log /tmp/zeros3-validate/root-qualify.log)
+== root-qualify: FAIL rc=1 (571s) -- last lines of /tmp/zeros3-validate/root-qualify.log:
+[2235/2251]
+PASS    0.58s TestPack_ParityRestoresExactPackAndRefusesMultipleLoss
+[2236/2251]
+PASS    0.79s TestB9MixedLegacyAndGrouped
+[2237/2251]
+PASS    1.13s TestRepMerkleVirtualSectionReuse
+[2238/2251]
+PASS    1.00s TestP3_GCFailsClosedOnCorruptManifest
+[2239/2251]
+PASS    0.95s TestRepGitProductionPackAndIdx
+[2240/2251]
+PASS    0.75s TestB9OnlineMaintenance
+[2241/2251]
+PASS    1.11s TestBulkFetch_ServerSideFailures
+[2242/2251]
+PASS    1.07s TestB6MaintenanceAndBlocks
+[2243/2251]
+PASS    1.23s TestDF24PlanCacheApplyEquivalent
+[2244/2251]
+PASS    1.01s TestBundleScale_PlannerOneMillionChunks
+[2245/2251]
+PASS    0.65s TestDF23RemoteSpanBlocked
+[2246/2251]
+PASS    0.86s TestB5ReconRelayout
+[2247/2251]
+PASS    0.69s TestCLI_Fork_ResumeAcrossRealProcessKill
+[2248/2251]
+PASS    0.96s TestC16DerivedBaseImportCuts
+[2249/2251]
+PASS    0.71s TestDF38LegacyAdoption
+[2250/2251]
+PASS    0.87s TestDF24PlanCacheParams
+[2251/2251]
+t1run: costs not updated: the run has failures
+--- FAIL TestDF32ParallelCancel (0.7s)
+=== RUN   TestDF32ParallelCancel
+--- FAIL: TestDF32ParallelCancel (0.67s)
+
+t1run normal (full, strict): 2251 selected of 2251, 2251 fresh, 0 reused: 2002 pass, 248 skip, 1 fail; 0 unexpected skips, 1 failing; build 0.1s wall 569.6s (test wall 5188s, cpu 2159s = 95% of 4 jobs, idle slots 0s, peak rss 2544 MiB, scratch 1571 MiB) bin=668055823b1e id=1f7e85c2 run=20261206T035308Z-d942f31970f1
+note: costs not updated: the run has failures
+== summary
+  FAIL  571s  root-qualify
+== FAILED stages: root-qualify
+exit 1

@@ -1,0 +1,57 @@
+# t1run -mode normal -tests <262 tests without a recorded cost> -jobs 3 -add-costs (tree 8f87269b + runner change); outliers before-arm ran beside it (~1 core)
+t1run: 262 of 262 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 262 selected of 2660, 262 fresh, 0 reused: 227 pass, 35 skip; 0 unexpected skips, 0 failing; build 2.9s wall 100.4s (test wall 284s, cpu 231s = 79% of 3 jobs, idle slots 0s, peak rss 1536 MiB, scratch 740 MiB) bin=ffa4da09de08 id=039c61ce run=20261215T035802Z-47cc3fccc205
+note: ambient credentials withheld from the tests: AWS_SECRET_ACCESS_KEY,AWS_ACCESS_KEY_ID,AWS_CA_BUNDLE
+note: 262 cost entries added to /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (existing entries unchanged)
+# entries over 1 s (leave the fast selection under its recorded-cost contract): 51, 239.8 s / 201.3 CPU-s; 211 stay (44.6 s)
+  29.29   38.98 TestDF71FencesAndOlderBuilds
+  26.48   29.69 TestDF84WindowedReuseExact
+  21.90   14.33 TestDF78AssemblyCanonical
+  12.03    6.97 TestDF74InflateAgrees
+   9.38    6.46 TestDF88WholeDamageBetweenReads
+   9.18    7.05 TestDF87WholeDamageAfterScanEqualsIncumbent
+   8.03    0.16 TestDF85IdleGateWakesWhenDue
+   7.90    7.15 TestDF97WholeRemoteBatchesEqualIncumbent
+   7.87    7.78 TestDF94PlanSrcLimitOutcomeExact
+   6.78    6.12 TestDF84RetainedEnvelopeChecked
+   5.23    2.95 TestDF90ImportCrashMatrix
+   5.18    5.12 TestDF90RealProcessKillDuringPackedImport
+   5.07    3.42 TestDF89DF90SnapshotBundleRestoreLifecycle
+   4.29    3.24 TestDF94WIndexBuildBatched
+   4.10    3.44 TestDF81LayoutCopiesMatchDecode
+   4.08    3.94 TestDF67ScanDifferential
+   4.07    3.23 TestDF80RecallConcurrentAndSpace
+   3.94    2.59 TestDF80Readahead
+   3.67    3.21 TestDF81LeanPayloadAgainstFull
+   3.54    2.89 TestDF97BodiesSharedFramesEqualIncumbent
+   3.36    3.11 TestDF102FixedBlockOnByteTie
+   3.23    1.77 TestDF85CrashCuts
+   3.06    2.86 TestDF100RestoreCommitWitness
+   2.91    2.35 TestDF88WholeWindowsEqualOnePlan
+   2.63    1.59 TestDF76DecodeDifferential
+   2.58    1.67 TestDF99AuthorityBatchEquivalent
+   2.55    1.39 TestDF78Prefix
+   2.13    1.94 TestDF71CompactDifferential
+   2.10    0.96 TestDF80ScanPipelineExactBounded
+   2.08    1.35 TestDF89RestorePipelineMatchesSequential
+   2.01    2.04 TestDF84FrameSumsMemo
+   1.97    1.24 TestDF101CrashCuts
+   1.96    1.46 TestDF78PrefixRaces
+   1.92    0.75 TestDF77SuffixMatchesReplay
+   1.69    1.59 TestDF7374SealBlockDecodeMatchesReference
+   1.65    1.47 TestDF82GraphConcurrentAuthority
+   1.56    1.43 TestDF81LeanDeterministic
+   1.56    0.81 TestDF100PagedPublishCut
+   1.54    1.17 TestDF90ImportFormatEffects
+   1.48    1.11 TestDF96OptimizeLeavesServingCache
+   1.46    1.01 TestDF72CompressCrashCuts
+   1.46    0.81 TestDF91GroupedDefault
+   1.43    1.17 TestDF93ReachabilityConcurrent
+   1.43    1.15 TestDF87WholePlanCoversEveryReference
+   1.24    1.08 TestDF87BodiesEqualIncumbent
+   1.22    1.09 TestDF90ImportPublishesPacks
+   1.19    1.01 TestDF82GraphAuthorityMatchesFullScan
+   1.19    0.89 TestDF99AuthorityBatchPartialFailure
+   1.14    1.11 TestDF96ProbeOnlyContext
+   1.06    0.62 TestDF86DirSyncWindowsShareDeliveredChunks
+   1.01    0.62 TestDF99AuthorityBatchLostReply

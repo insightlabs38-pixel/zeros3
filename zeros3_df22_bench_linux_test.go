@@ -788,6 +788,7 @@ func TestDF22BenchSizing(t *testing.T) {
 			if err := RemoteInit(dir, remoteConfig{Endpoint: proxy.URL, Bucket: r.bucket, Region: "us-east-1"}); err != nil {
 				t.Fatal(err)
 			}
+			df38Manage(t, dir)
 			s, _ = OpenStore(dir)
 			opt := RemoteOffloadOptions{Apply: true, BundleBelow: p.below, BundleTarget: p.target, BundleSpan: 24 * time.Hour, ignoreCohorts: p.mixed}
 			off, err := s.remoteOffload(opt)

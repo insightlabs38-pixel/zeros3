@@ -395,6 +395,7 @@ func gf3NativePhraseCase(t *testing.T, family string, input [][]byte, budget int
 }
 
 func TestGF3NativePhrasePanel(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	lanes := []string{"cdc", "single-xd", "multi-xd", "archive", "phrase-digest", "phrase-locality"}
 	t.Run("controlled-cohort", func(t *testing.T) {
 		gf3NativePhraseCase(t, "controlled-cohort", gf3ControlledCohort(), gf3PhraseBudget, lanes)

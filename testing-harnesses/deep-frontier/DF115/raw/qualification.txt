@@ -1,0 +1,9 @@
+# DF115+DF116 qualification on research/df115-116-integration
+tested SHA: 6b9d6732f3aea044a92d41ec718196c0e179a7c9 (the closing commit changes only DF115/DF116 STATE and this file)
+
+validate.sh fast: PASS (164s), one attempt
+t1run normal (subset, non-strict): 2346 selected of 2719, 2346 fresh, 0 reused: 2054 pass, 292 skip; 0 unexpected skips, 0 failing; build 16.6s wall 157.9s (test wall 543s, cpu 484s = 86% of 4 jobs, idle slots 0s, peak rss 2345 MiB, scratch 448 MiB) bin=7ea60efd29ae id=ce5a1dfc run=20261216T125835Z-5743a2bb09dd
+validate.sh authority (non-race): PASS (853s), one attempt
+t1run authority (subset, strict): 2594 selected of 2719, 2594 fresh, 0 reused: 2312 pass, 282 skip; 0 unexpected skips, 0 failing; build 1.6s wall 799.1s (test wall 6788s, cpu 3007s = 94% of 4 jobs, idle slots 0s, peak rss 2884 MiB, scratch 1234 MiB) bin=7ea60efd29ae id=5f6ba405 run=20261216T130113Z-0848b3b3c27f
+native authority lane: t1run normal (subset, strict): 125 selected of 2719, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 53.6s (test wall 393s, cpu 193s = 90% of 4 jobs, idle slots 0s, peak rss 1667 MiB, scratch 221 MiB) bin=7ea60efd29ae id=ce5a1dfc run=20261216T131433Z-d071e21e83e3
+TestAuthorityDF115HardPageMemo pass (native lane); TestDF115PageMemo pass (authority lane)

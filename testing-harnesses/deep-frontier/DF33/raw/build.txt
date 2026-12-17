@@ -1,0 +1,17 @@
+standalone: CGO_ENABLED=0 go build zeros3.go
+OK
+deps (non-std):
+(end)
+#!/bin/sh
+# reproducible_build.sh — proves ZeroS3's release build is byte-for-byte
+# reproducible.
+#
+# Builds zeros3.go twice, from two independent copies of the source tree
+SHA-256 (copy A): 5d7eb7f170d97969a0a2befb90be0c2add20455889c79432d0d47ae266ca69e5
+SHA-256 (copy B): 5d7eb7f170d97969a0a2befb90be0c2add20455889c79432d0d47ae266ca69e5
+REPRODUCIBLE: both builds are byte-for-byte identical.
+final engine:
+standalone OK
+non-std deps: 0
+SHA-256 (copy B): ae03fd0ec6af39d4ef6ba5c48215309f72f833fc97628613d1e98e3059612617
+REPRODUCIBLE: both builds are byte-for-byte identical.

@@ -1,0 +1,13 @@
+//go:build f16cost
+
+package main
+
+import "os"
+
+// DF46 experiment arm: F16_NOCARRY=1 runs the candidate without cold carry
+// (dictionary keep, record transport, family batching): the M1-only arm.
+func init() {
+	if os.Getenv("F16_NOCARRY") == "1" {
+		coldCarryEnabled = false
+	}
+}

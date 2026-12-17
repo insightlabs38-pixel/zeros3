@@ -1,0 +1,6 @@
+--- FAIL: TestDF45ProducerIdentity (4.91s)
+--- FAIL: TestDF45UpgradeKeepsProducerKinds (0.45s)
+--- FAIL: TestDF45ProducerChangeInvalidates (0.32s)
+FAIL
+EXIT 1
+pass 589 skip 90 (run -test.run 'Maint|Repack|Compact|FB03|FB05|B4|G1|P3|P1C|Seg|Seal|Tier|Recompress|Raw|DF19|DF23|DF26|DF29|DF3[0-9]|DF4[0-9]|DF5[0-9]|DF6[0-9]|DF7[0-9]|DF8[0-3]|GC' on 64a31ea61 before the DF45 producer-sum regeneration; DF45 family rerun after: ok)

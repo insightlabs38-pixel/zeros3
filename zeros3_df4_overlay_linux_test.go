@@ -192,6 +192,7 @@ func TestDF4VerifiedTierLimits(t *testing.T) {
 }
 
 func TestDF4RangeReuseTracksSignedRevision(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	raw := gf2TarFixture(t, false)
 	base := gf2GzipFixture(t, raw, 1, 65<<10, "basis.tar")
 	target := gf2GzipFixture(t, raw, 9, 83<<10, "target.tar")

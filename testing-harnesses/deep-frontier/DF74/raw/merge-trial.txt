@@ -1,0 +1,7 @@
+# Trial merge (local, not pushed): DF74 candidate tree + origin/research/df73 87ee6074 (DF73_READY d30d1351)
+# conflicts: zeros3.go source map block and rgProducerSums only (generated). Resolution: keep either side, then
+#   python3 testing-harnesses/z4/c1/srcmap.py zeros3.go
+#   ZEROS3_PRODUCER_UPDATE=1 go test -run 'TestDF45ProducerIdentity$' .
+# after which: go vet ok; toc_check PASS (55 entries); go test TestDF45ProducerIdentity, TestDF74InflateAgrees,
+# TestDF74BuildAgrees, TestDF19InflateMatchesFlate, TestDF19InflateCorruptAgrees, TestB5BlockedRoundTrip, TestDF44*: ok (28.5s)
+# DF73 does not touch section 4b (its seal/journal edits are near inflateSealBlockInto, which DF74 leaves on compress/flate).

@@ -1,0 +1,10 @@
+tree a76bc21b16dbb7ad00c7ab82dfb7bfb62cb29a6c: go test -race
+--- PASS: TestAuthorityGCFailsClosedOnMissingBase (2.62s)
+--- PASS: TestB10GroupStaleViews (6.58s)
+--- PASS: TestB10SpliceDamage (55.38s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.20s)
+--- PASS: TestDF87BodiesEqualIncumbent (5.98s)
+--- PASS: TestDF88BodyProofsWithinBudget (3.28s)
+--- PASS: TestDF91GroupedDefault (3.40s)
+ok  	zeros3	80.489s
+tree fd69d774 (lock fix): go test -race -run '^(TestDF39OrphanBodyReusedDuringPass|TestDF39.*Maint.*)$': ok, no DATA RACE

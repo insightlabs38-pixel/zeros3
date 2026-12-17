@@ -1,0 +1,64 @@
+# store-src uniform
+{"store":"store-src","round":0,"n":8078,"cpu_us_per_get":64.0,"p50_us":14.1,"p99_us":195.5}
+{"store":"store-src","round":1,"n":8078,"cpu_us_per_get":64.7,"p50_us":13.5,"p99_us":191.6}
+{"store":"store-src","round":2,"n":8078,"cpu_us_per_get":71.2,"p50_us":16.1,"p99_us":201.8}
+# pass-src uniform
+{"store":"pass-src","round":0,"n":8078,"cpu_us_per_get":88.2,"p50_us":25.2,"p99_us":425.7}
+{"store":"pass-src","round":1,"n":8078,"cpu_us_per_get":89.7,"p50_us":26.3,"p99_us":474.3}
+{"store":"pass-src","round":2,"n":8078,"cpu_us_per_get":88.7,"p50_us":26.7,"p99_us":443.7}
+# store-json uniform
+{"store":"store-json","round":0,"n":24000,"cpu_us_per_get":31.3,"p50_us":9.2,"p99_us":34.7}
+{"store":"store-json","round":1,"n":24000,"cpu_us_per_get":33.3,"p50_us":11.1,"p99_us":32.9}
+{"store":"store-json","round":2,"n":24000,"cpu_us_per_get":29.6,"p50_us":8.8,"p99_us":30.5}
+# pass-json uniform
+{"store":"pass-json","round":0,"n":24000,"cpu_us_per_get":31.5,"p50_us":10.5,"p99_us":35.8}
+{"store":"pass-json","round":1,"n":24000,"cpu_us_per_get":32.9,"p50_us":10.8,"p99_us":37.5}
+{"store":"pass-json","round":2,"n":24000,"cpu_us_per_get":32.8,"p50_us":11.0,"p99_us":37.9}
+# store-src zipf 1.1
+{"store":"store-src","round":0,"n":8078,"cpu_us_per_get":38.8,"p50_us":10.8,"p99_us":94.2}
+{"store":"store-src","round":1,"n":8078,"cpu_us_per_get":31.6,"p50_us":8.9,"p99_us":77.9}
+{"store":"store-src","round":2,"n":8078,"cpu_us_per_get":30.9,"p50_us":8.9,"p99_us":76.7}
+# pass-src zipf 1.1
+{"store":"pass-src","round":0,"n":8078,"cpu_us_per_get":39.6,"p50_us":9.6,"p99_us":145.7}
+{"store":"pass-src","round":1,"n":8078,"cpu_us_per_get":35.1,"p50_us":9.1,"p99_us":118.1}
+{"store":"pass-src","round":2,"n":8078,"cpu_us_per_get":31.4,"p50_us":8.6,"p99_us":92.0}
+# store-src zipf 1.4
+{"store":"store-src","round":0,"n":8078,"cpu_us_per_get":31.5,"p50_us":7.7,"p99_us":70.0}
+{"store":"store-src","round":1,"n":8078,"cpu_us_per_get":30.1,"p50_us":7.9,"p99_us":67.4}
+{"store":"store-src","round":2,"n":8078,"cpu_us_per_get":29.1,"p50_us":7.7,"p99_us":60.1}
+# pass-src zipf 1.4
+{"store":"pass-src","round":0,"n":8078,"cpu_us_per_get":38.5,"p50_us":9.3,"p99_us":108.7}
+{"store":"pass-src","round":1,"n":8078,"cpu_us_per_get":30.5,"p50_us":7.7,"p99_us":76.3}
+{"store":"pass-src","round":2,"n":8078,"cpu_us_per_get":30.6,"p50_us":8.0,"p99_us":71.7}
+# store-big range=
+{"store":"store-big","mode":"warm","round":0,"objects":24,"bytes":50331648,"wall_ms":165.8,"cpu_ms":236.4,"p50_us":5059.9,"p99_us":17458.6,"p999_us":17458.6}
+{"store":"store-big","mode":"warm","round":1,"objects":24,"bytes":50331648,"wall_ms":89.6,"cpu_ms":114.8,"p50_us":3010.5,"p99_us":12646.7,"p999_us":12646.7}
+{"store":"store-big","mode":"warm","round":2,"objects":24,"bytes":50331648,"wall_ms":79.1,"cpu_ms":93.5,"p50_us":3027.0,"p99_us":6122.4,"p999_us":6122.4}
+# store-big range=1
+{"store":"store-big","mode":"warm","round":0,"objects":24,"bytes":98304,"wall_ms":6.9,"cpu_ms":10.5,"p50_us":256.8,"p99_us":968.0,"p999_us":968.0}
+{"store":"store-big","mode":"warm","round":1,"objects":24,"bytes":98304,"wall_ms":4.7,"cpu_ms":5.7,"p50_us":188.3,"p99_us":493.0,"p999_us":493.0}
+{"store":"store-big","mode":"warm","round":2,"objects":24,"bytes":98304,"wall_ms":3.8,"cpu_ms":3.9,"p50_us":141.6,"p99_us":386.6,"p999_us":386.6}
+# pass-big range=
+{"store":"pass-big","mode":"warm","round":0,"objects":24,"bytes":50331648,"wall_ms":256.6,"cpu_ms":335.0,"p50_us":8957.6,"p99_us":22467.2,"p999_us":22467.2}
+{"store":"pass-big","mode":"warm","round":1,"objects":24,"bytes":50331648,"wall_ms":199.7,"cpu_ms":222.9,"p50_us":7616.3,"p99_us":19321.3,"p999_us":19321.3}
+{"store":"pass-big","mode":"warm","round":2,"objects":24,"bytes":50331648,"wall_ms":178.6,"cpu_ms":191.7,"p50_us":6889.4,"p99_us":20181.9,"p999_us":20181.9}
+# pass-big range=1
+{"store":"pass-big","mode":"warm","round":0,"objects":24,"bytes":98304,"wall_ms":11.6,"cpu_ms":12.5,"p50_us":473.6,"p99_us":955.1,"p999_us":955.1}
+{"store":"pass-big","mode":"warm","round":1,"objects":24,"bytes":98304,"wall_ms":7.9,"cpu_ms":8.0,"p50_us":352.6,"p99_us":680.2,"p999_us":680.2}
+{"store":"pass-big","mode":"warm","round":2,"objects":24,"bytes":98304,"wall_ms":9.0,"cpu_ms":9.9,"p50_us":412.5,"p99_us":865.7,"p999_us":865.7}
+# pass14-big range=
+{"store":"pass14-big","mode":"warm","round":0,"objects":24,"bytes":50331648,"wall_ms":221.7,"cpu_ms":258.3,"p50_us":8172.6,"p99_us":19595.3,"p999_us":19595.3}
+{"store":"pass14-big","mode":"warm","round":1,"objects":24,"bytes":50331648,"wall_ms":203.6,"cpu_ms":233.7,"p50_us":7838.9,"p99_us":22226.2,"p999_us":22226.2}
+{"store":"pass14-big","mode":"warm","round":2,"objects":24,"bytes":50331648,"wall_ms":188.5,"cpu_ms":217.1,"p50_us":7833.4,"p99_us":13381.9,"p999_us":13381.9}
+# pass14-big range=1
+{"store":"pass14-big","mode":"warm","round":0,"objects":24,"bytes":98304,"wall_ms":13.9,"cpu_ms":14.8,"p50_us":546.1,"p99_us":1295.3,"p999_us":1295.3}
+{"store":"pass14-big","mode":"warm","round":1,"objects":24,"bytes":98304,"wall_ms":8.9,"cpu_ms":8.9,"p50_us":378.4,"p99_us":817.5,"p999_us":817.5}
+{"store":"pass14-big","mode":"warm","round":2,"objects":24,"bytes":98304,"wall_ms":7.7,"cpu_ms":7.7,"p50_us":201.4,"p99_us":1044.4,"p999_us":1044.4}
+# pass16-big range=
+{"store":"pass16-big","mode":"warm","round":0,"objects":24,"bytes":50331648,"wall_ms":209.8,"cpu_ms":244.3,"p50_us":8428.2,"p99_us":16580.7,"p999_us":16580.7}
+{"store":"pass16-big","mode":"warm","round":1,"objects":24,"bytes":50331648,"wall_ms":177.6,"cpu_ms":209.3,"p50_us":7251.7,"p99_us":16414.3,"p999_us":16414.3}
+{"store":"pass16-big","mode":"warm","round":2,"objects":24,"bytes":50331648,"wall_ms":166.9,"cpu_ms":187.3,"p50_us":7066.0,"p99_us":11789.8,"p999_us":11789.8}
+# pass16-big range=1
+{"store":"pass16-big","mode":"warm","round":0,"objects":24,"bytes":98304,"wall_ms":14.4,"cpu_ms":17.6,"p50_us":549.8,"p99_us":1186.0,"p999_us":1186.0}
+{"store":"pass16-big","mode":"warm","round":1,"objects":24,"bytes":98304,"wall_ms":8.2,"cpu_ms":7.9,"p50_us":348.7,"p99_us":1032.9,"p999_us":1032.9}
+{"store":"pass16-big","mode":"warm","round":2,"objects":24,"bytes":98304,"wall_ms":7.3,"cpu_ms":7.4,"p50_us":219.9,"p99_us":831.3,"p999_us":831.3}

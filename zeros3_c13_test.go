@@ -108,6 +108,7 @@ func TestC13PresetPackAdmissionAndReopen(t *testing.T) {
 }
 
 func TestC13PresetPackPublication(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	prefix := genRandomBytes(13092, 8192)
 	opt := repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 100, Compress: true, Recompress: true, Prefix: prefix}
 	if cut := os.Getenv("ZEROS3_C13_TEST_KILL"); cut != "" {

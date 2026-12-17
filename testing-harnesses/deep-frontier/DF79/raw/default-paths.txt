@@ -1,0 +1,9 @@
+Item 4: default paths (compact journal gen 2 = DF73 ZJP2/ZJD1, transactional units = DF75 section 4e,
+multipart background prefix digest = DF78 mpPrefix). Tree cb802aad4 (+ producer digest only).
+focused set ^(TestDF73.*|TestDF7374.*|TestDF75.*|TestDF56.*|TestP1C.*|TestDF78.*|TestDF79.*)$: 78 tests, -count=3
+  native: PASS (87 s)        ZEROS3_G1_RETIRE_ALL=1: PASS (261 s), 0 skips
+checked in source: F27 P4 (J2 sealed group with an unknown record type fails closed) is present
+  (journalGroupUnknownType); F27 P2 (txn inapplicable is reported at open) is present; DF75's
+  representation ordering repair (prepare follows the unit commit) is present in publishNew.
+no concrete failure reproduced on these paths: no engine change for item 4.
+rgProducerSource regenerated (ZEROS3_PRODUCER_UPDATE=1): source digest only; rgProducerSums unchanged.

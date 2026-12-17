@@ -1,0 +1,432 @@
+# t1run t1run-v3 mode=race scope=subset strict=false run=20261204T180836Z-17f8c4ab63a6 identity=01130f19c55a88e330d0b541 test_binary=d02017b5f6be9edd24fce07d7f8aa7d9616cc9e48aec12360f625a4a597093a3 production_binary=2d8d3aea4e897f02dcddb35239938086f0c78390857fa2cd08bd5efab72bfead git=d34588c5d05fe36b72df880593fc723928dd8372 selection=9f7e3a73573d4120 exit=1
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	FuzzDF36AuthRange	1.20	1	20261204T180836Z-17f8c4ab63a6		
+pass	FuzzDF36DecodeHexSHA256	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthDigestTable	0.05	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthGroupEconomicsAreReported	3.01	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthHelperProcess	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthPriceIsThePackWritersChoice	4.73	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthPriceMatchesPackedBytes	4.53	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthRangeExecutor	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthRootsSortAndStream	0.09	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthWindowedProgramValidation	0.20	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityBaseRetentionAfterNamespacePruning	2.37	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityBundleExportToOldBinary	3.10	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityCLIWorkflowAndHTTPReads	1.02	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityClosureDiscardsStagedTailAfterFlush	2.65	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityClosureNegotiatesVersionFeaturesAndDepth	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityClosureRejectsReversedRecordsBeforeData	1.91	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityClosureSyncExport	2.29	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityClosureSyncImportRejectsBadPayload	2.25	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityClosureSyncReplication	2.08	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestAuthorityColumnarHistory	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_C5_COLUMNAR to the derived corpus directory
+pass	TestAuthorityConcurrentOperations	19.98	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityConcurrentRangedReadsSharedCaches	16.06	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityCopyAndRestoreOfBodyOnlyContent	1.62	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityCorruptComponentFailsClosedNeverWrongBytes	1.24	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityCrashMatrix	125.37	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityCrossKeyHints	2.38	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityCycleRejected	0.08	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityDefaultOrderKeepsNewestInCDC	1.63	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityDeltaLifecycleAndReclaim	9.78	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityEquivAccounting	3.01	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityEquivCorruptionClasses	12.44	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityEquivDifferential	2.57	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityEquivHostileObjectsStayExact	0.08	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityEquivMaintenanceCrashPoints	49.48	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityEquivMaintenanceKeepsFormat	1.51	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityEquivPhysicalLayouts	4.50	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityEquivRangeReadsFetchOnlyWhatTheyNeed	2.45	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityEquivRetirementIsPhysical	2.51	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityEquivStoreLevel	6.10	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityEquivStreamingPutAndReadBoundedMemory	12.64	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestAuthorityErofsExactRecipeEconomics	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_C5_EROFS to the verified image and recipe directory
+pass	TestAuthorityFeatureUpgradeMarksReach	15.64	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestAuthorityFiveGenerationMatrix	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_C1_MATRIX=1 (builds five historical binaries)
+pass	TestAuthorityGCFailsClosedOnMissingBase	1.34	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityGraphLimits	0.81	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityHardCodecsAdmissionAndExactness	17.16	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityHardCodecsFeatureLifecycle	11.97	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestAuthorityHardCorpusEconomics	0.00	1	20261204T180836Z-17f8c4ab63a6		economics: set ZEROS3_C1_PQCHAIN to the generated corpus
+pass	TestAuthorityInjectedIOFailuresKeepLastValidState	12.61	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestAuthorityLargeCheck	0.00	1	20261204T180836Z-17f8c4ab63a6		fixture tool
+skip	TestAuthorityLargeFixture	0.00	1	20261204T180836Z-17f8c4ab63a6		fixture tool
+skip	TestAuthorityLargeProfile	0.00	1	20261204T180836Z-17f8c4ab63a6		profiling tool
+pass	TestAuthorityMalformedRecordsAndEnvelopes	1.18	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityMigrationCancellationBeforePublication	2.57	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityMigrationChargesChunksRetainedByPins	0.55	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityMigrationDiskReserve	0.84	1	20261204T180836Z-17f8c4ab63a6		
+fail	TestAuthorityMixedLifecycle	34.20	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityMultiBasePortfolioEconomics	7.78	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityNativeClosureTransferAndInterruption	3.22	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityNestedRangeExecution	9.80	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestAuthorityONNXCrossFormatEconomics	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_C5_TENSOR_EXPORTS and ZEROS3_C5_TENSOR_SOURCE for the pinned export corpus
+pass	TestAuthorityObjectRepairPreservesRecordUntilExactReplacement	0.05	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityOldBinaryRefusesAndLeavesStoreUntouched	1.84	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityOptInCodecReplay	7.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityPartialReadBinding	3.07	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityPeerAssistedComponentRepair	2.33	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityPersistenceLossModel	166.22	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityPlanCacheNeverHidesPhysicalCorruption	1.23	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityPlannerRepGroupsExact	17.96	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityPlannerReusesPlansAndReverts	9.16	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityProgramCacheBound	3.12	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityPublishRefusesIncompleteClosure	0.07	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRecoverPeerClosure	3.96	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRecoverPeerWithExactCDCFallback	3.86	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRejectedCandidateDoesNotPublishPins	1.14	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRepFormAcrossStructuralKinds	12.32	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRepairCrashQualification	169.05	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRepairPaths	2.41	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRepeatedCrashLoops	26.44	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityReplicationToNewAndOldDestinations	3.53	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRepresentationChargesComponentsRetainedFromCDC	0.05	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRepresentationStagingHonorsDiskReserve	0.01	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRetireEverythingSubprocess	5.63	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRetiredEquivalents	21.96	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRevertAllLowersFloorAndOldBinaryReopens	7.65	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRevertAllRefusesIncompleteNamespace	10.18	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityRevertRestoresCDC	2.33	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestAuthorityScaleFixture	0.00	1	20261204T180836Z-17f8c4ab63a6		fixture tool
+pass	TestAuthorityScopedMigration	1.89	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySeekableCodecReplay	27.25	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityCompaction	0.12	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityHotPostingsAcrossRuns	0.08	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityHotPostingsRetainOlderScopedBase	1.01	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityIndexInventory	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityIndexedCandidatesScopeAndFallback	0.09	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityMultipartAndCopy	0.06	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityOneTargetUsesPriorGeneration	1.29	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityPhysicalMaintenance	3.07	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityPrunePreservesCurrentAcrossInterruption	0.16	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityPublicationRecovery	0.80	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityQueryBoundsResidentDirectories	0.02	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityRebuildAfterIndexLoss	0.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityRefresh	0.08	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityRunCorruption	0.02	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityRunLookup	0.02	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilaritySnapshotPinsAndReactivation	0.12	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityStage	0.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySimilarityUsesScopedAliasForIndexedDiscovery	0.50	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityStaleGenerationRejected	0.33	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityStorageCostModelsAccountForRawChunks	0.13	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityStorageDiagnostics	1.82	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds	141.33	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthoritySyncIntoBodyOnlyDestination	2.38	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityThinClosureUsesDestinationBasesAndFallsBack	1.92	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityThinImportNamespaceCrashCuts	2.44	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityTierDepthFiltersBeforeEncoding	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityTierGateOnHardCodecs	73.28	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityTierRefusalTable	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityWindowedDelta	6.90	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityWindowedMigrationReportsStagingENOSPC	1.34	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityZN7BaseRetentionRevertAndFeature	15.82	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestAuthorityZN7DecodeScaling	0.00	1	20261204T180836Z-17f8c4ab63a6		decode benchmark: set ZEROS3_C1_MODELS and ZEROS3_C1_DECODE_BENCH
+pass	TestAuthorityZN7LlamaCrossFormatAliases	0.70	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityZN7ModelHistory	23.79	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive	284.96	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestAuthorityZN7RealModels	0.00	1	20261204T180836Z-17f8c4ab63a6		real-model qualification: set ZEROS3_C1_MODELS
+skip	TestDF19Build	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF19_BUILD and ZEROS3_DF19_ROOT
+pass	TestDF19InflateCorruptAgrees	25.10	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF19InflateMatchesFlate	11.82	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestDF19InflateStoreRecords	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF19_PACKS to a store directory
+skip	TestDF19Load	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF19_STORE and ZEROS3_DF19_ROOT
+pass	TestDF19YieldExactConcurrent	5.32	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF21ConsolidateSmallPacks	0.00	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestDF21LocatorCorpusDedup	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF21_CORPUS to the DF20 fetch.py output
+pass	TestDF21LocatorRunRowFormat	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF21LocatorRunsCrashBeforeRename	0.33	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF21LocatorRunsDifferential	5.41	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF21LocatorRunsHostilePrefixes	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF21LocatorRunsLifecycle	38.98	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF21LocatorRunsStalePack	0.45	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestDF21ReadPanel	0.00	1	20261204T180836Z-17f8c4ab63a6		the child process of df21TraceReads
+skip	TestDF21Scale	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF21_DIR (outside Git) and ZEROS3_DF18_RECORDS for the native scale panel
+skip	TestDF22BenchOpen	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchRemoteReads	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchReplication	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchSizing	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF22_BENCH=1 and ZEROS3_DF22_CORPUS
+pass	TestDF22NativeWindowFallsBackPerObject	0.68	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF22RemoteMultipartAndCredentials	3.31	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF22RemoteOffloadCrashes	8.32	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF22RemoteOffloadReadRecallCollect	4.68	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF22RemoteRangeFaults	2.70	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF22RemoteRetireThroughGC	1.50	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestDF23BenchCodecs	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF23_BENCH=1
+skip	TestDF23BenchCold	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF23_COLD=1
+skip	TestDF23BenchConcurrent	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF23_CONC=1
+skip	TestDF23BenchDict	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF23_BENCH=1
+skip	TestDF23BenchDiskCache	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF23_DISK=1
+skip	TestDF23BenchEntropy	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_DF23_BENCH=1
+pass	TestDF23ColdManifestsSeparate	53.12	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23DiskCacheCorruption	1.69	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23DiskCacheEviction	1.68	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23DiskCacheRestart	1.90	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23DiskCacheTorn	1.67	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23HelperProcess	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23LZRCRefusesDamage	13.71	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23LZRCRoundTrip	3.43	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestDF23MakeStore	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZS3_DF23_MAKE
+pass	TestDF23NativeColdRoundTrip	29.57	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23NativeDamage	83.86	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23NativeFeatureGate	6.81	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23NativePricedByDeflate	0.83	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23NativeRemoteSpans	28.79	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23ReadIndexParse	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23RebalanceRecodeOffload	30.36	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23RecodeCrashCuts	177.98	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23RemoteSpanBlocked	6.36	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23RemoteSpanFaults	1.30	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF23RemoteSpanRaw	1.19	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestDF29BlockDecodePanel	0.00	1	20261204T180836Z-17f8c4ab63a6		DF29_DIR not set (DF29 block decode panel)
+skip	TestDF29CodecPanel	0.00	1	20261204T180836Z-17f8c4ab63a6		DF29_DIR not set (DF29 codec panel)
+pass	TestDF29EncoderBlocksIndependent	4.34	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestDF29FrameGains	0.00	1	20261204T180836Z-17f8c4ab63a6		DF29_FRAMES not set
+pass	TestDF29LZRCFrameLifecycle	19.53	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF29LZRCFrameRejectsMalformed	4.92	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF29LZRCFrameRoundTrip	17.85	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF29ParallelBlockDecode	1.97	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestDF29ReplayPanel	0.00	1	20261204T180836Z-17f8c4ab63a6		DF29_REPLAY not set
+pass	TestDF35SmallContextFallsBackWithoutMembers	0.43	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF35SmallContextRefusesUnpaid	1.17	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF35SmallContextStagesPaidContext	2.21	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF35SmallContextStoreLifecycle	9.67	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF36AuthRangeReader	1.54	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF36DecodeHexSHA256Parity	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF36PrefetchChargesResidentBytes	0.06	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestDF36RepCachedHitLength	0.00	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestLocalityBench_CompactOverhead	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_LOCALITY_BENCH=1
+skip	TestLocalityBench_RunWindows	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_LOCALITY_BENCH=1
+pass	TestLocalityScale_Planner	15.38	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestLocality_CompactLayoutsEndToEnd	1.56	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestLocality_DeterministicAcrossBuildOrder	0.87	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestLocality_FirstReferenceRanking	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestLocality_PackBoundariesAndTailFolding	0.48	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestLocality_RebalanceSplitKeepsSourceOrderPerTier	0.15	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestLocality_RepackCombinesPacksInPackOrderAndDedups	0.08	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestLocality_RepackKeepsSurvivorsInSourceOrder	0.12	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestLocality_RootObservationOrder	0.26	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestLocality_SingleChunkEmptyAndSharedObjects	0.13	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestLocatorScale	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_LOCATOR_SCALE to a comma-separated list of record counts
+pass	TestLocator_DifferentialAgainstReferenceMap	0.76	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestLocator_PackedOnlyChunksDeduplicateAfterRestart	0.26	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestLocator_PublishedLevelsStayBounded	0.19	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestLocator_ReloadNeverExposesPartialIndex	0.43	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestLocator_TableCases	0.02	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepAnalysisBudgets	0.34	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepBundleBackfillFailureAndCLI	0.10	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepBundleBackfillFullDeltaAndReuse	0.26	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepBundlesCarryOnlyAuthoritativeState	1.86	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCatalogAmbiguityAndOrderIndependence	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepChildCausePreserved	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCodecAnalysisDepth	0.06	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCodecConcurrentFirstUse	0.20	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCodecCrashAndOptionalFailure	10.85	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestRepCodecEconomics	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_Z3_I1B_MEASURE=1
+pass	TestRepCodecLabWireFidelity	0.16	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestRepCodecLargeStreaming	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_Z3_I1B_MEASURE=1
+pass	TestRepCodecMetadataCountsBounded	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCodecMissingChildFailsClosed	1.63	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCodecNestedProduction	6.47	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCodecSeekIndexIntegrity	5.98	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCodecSeekableRanges	1348.85	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCodecTemporaryWritesRespectDiskReserve	0.01	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCodecUnsupportedFallsBack	3.20	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepConcurrentPutsAndReads	0.41	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepConcurrentReadsMixedTiers	4.46	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCopyObjectAndMultipart	1.54	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCrashAfterFormatRaiseBeforeFirstRoot	0.46	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCrashMatrix	26.76	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepCyclesTerminate	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepDepthConsistentAcrossSubsystems	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepELFSectionsPreserveGapsAndOverlaps	0.18	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepFailureAfterOutputStartsDoesNotPanic	1.09	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepGitHostileFallback	0.09	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepGitLabWireAndReaderAt	0.02	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepGitProductionPackAndIdx	1.80	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestRepGitRealReexports	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_Z3_I1C_REAL_GIT to cached public Git reexports
+pass	TestRepGitRecipeBoundaries	0.01	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepHostileObjectsNeverFailPut	1.88	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepIRMatchLengthBoundaries	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepKindLifecycleMatrix	16.66	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepKindMatrixRoundTrip	7.87	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepLargeObjectComponentsGoToPacks	8.08	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepLateCreationAndRetirementLeaveNamespaceUntouched	0.65	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepLifecycleChain	3.54	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepLiveRootFaultsFailClosed	20.35	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepManagedComponentLengthOverflow	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepManagedCumulativeCompatibility	1.33	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepManagedDependencyAndWriterFailures	0.09	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepManagedNestedGroupWorkBudget	8.10	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepManagedNestedPublicationFloor	0.50	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepManagedOrdinaryPutCrashFloor	1.94	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestRepMeasure	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_Z3_I0_MEASURE=1
+pass	TestRepMerkleRevisionChainSections	15.42	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepMerkleVirtualSectionReuse	5.94	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepModesAndFallbackCounters	0.19	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepNegativeFormatControls	0.12	1	20261204T180836Z-17f8c4ab63a6		
+skip	TestRepOCIRealRegistryComposition	0.00	1	20261204T180836Z-17f8c4ab63a6		set ZEROS3_Z3_I1C_REAL_OCI to the hash-verified registry cache
+pass	TestRepONNXInlineTensorLayout	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepOffModeMaintenanceKeepsRoots	0.85	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepOptionalFailureNeverFailsPut	1.82	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepOversizedRootReadBounded	0.05	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepPackedCopyFallback	0.31	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepParquetParallelReplayIsExact	23.08	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepReconstructFraming	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepRootFormatAndCorruptionMatrix	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepRootNamesAndTemp	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepS3TranscriptIdenticalInEveryMode	5.19	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepSharedChildAcrossFormatsAndRootLifecycle	0.49	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepSharedChildHeightIndependentOfRootOrder	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepSharedChildStoredOnceAndLiveness	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepSharedVirtualComponentAcrossRoots	0.23	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepSmokeSQLiteRoundTrip	0.58	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepSnapshotRetainsRepresentation	0.18	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepSourceCorruptionClassified	0.20	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStatsFields	0.15	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStreamWriterBatching	0.16	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStructuredCumulativeModelCompatibility	0.98	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStructuredEncoderLabIdentity	2.36	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStructuredFallbackAndLifecycle	6.23	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStructuredLabWireFidelity	1.13	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStructuredLayoutDetachesPageBacking	0.01	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStructuredNodeItemTotalOverflow	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStructuredOrdinaryPutCrashFloor	3.61	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStructuredPreallocationAndRecipeGuards	0.40	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStructuredPrefixExpansionBudget	0.89	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStructuredRetainedMetadataBudget	0.35	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStructuredZstdAdmissionBounds	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepStructuredZstdWindowBeforeAllocation	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepSubstrateStoreRoundTrip	0.23	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepTempFilesAreNeverRootsOrLiveness	0.12	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepTransferBackfill	0.66	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepTransferCrashAfterAuthoritativeCommit	0.72	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepUpgradeLevelsDoNotMoveUntilFirstRoot	4.87	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepVirtualComponentDescriptor	0.38	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepWireCorruptionMatrix	0.01	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepWireGoldenAndRoundTrip	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepWireKindNumbers	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepWriterFailureIsNotCorruption	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepZ4ManagedDefaultAndMalformedFallback	0.09	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepZ4ManagedEncoderFidelity	0.31	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepZ4ManagedLabWireFidelity	0.11	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepZ4ManagedLifecycleAndCapability	0.96	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepZ4ModelBaseSurvivesRootRetirement	0.41	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepZ4ModelGGUFAndUnsupportedModel	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepZ4ModelLabWireFidelity	0.07	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepZ4ModelModelGiBBounded	104.78	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepZ4ModelShortWriterAndAmbiguousNames	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepZ4ModelStreamingModelLifecycle	2.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_AbortsWhenASourcePackIsUnusable	0.58	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_AbortsWhenReplacementFailsValidation	0.64	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_CLI	0.44	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_ConflictingPackedCopiesBlockDestructiveWork	0.24	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_ControlledUtilizationMatrix	1.11	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_CorruptPrimaryFallsBackToDuplicate	0.46	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_CrashPoints	8.44	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_DefaultPolicyLeavesHealthyPacksAlone	2.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_DuplicatePackedLocations	1.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_FullyRedundantPackRemovedByGC	0.73	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_GCCrashDuringDeadPackRemoval	0.48	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_GCReportsAndRemovesDeadPacks	0.65	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_IsolatesCorruptLiveSource	0.33	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_KeepUnchangedChecksReplacement	2.10	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_LiveDataSpanningPacksAndMultipleOutputs	0.55	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_LooseCopyCountsAsSurvivingCopy	0.96	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_NoPacksAndLooseOnlyStores	0.16	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_RefusesUnsafeLiveSet	0.23	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_RefusesWhileStoreInUse	0.15	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_RejectsBadOptions	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_RespectsEveryLiveRootType	1.06	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_SourcePackLimitAcrossReopen	0.17	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_StatsExposePackLiveness	0.43	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepack_UtilizationProfiles	2.23	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepairFromPeer_IncompatiblePeerFailsClearly	0.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_ConcurrentGetOnUnrelatedObjectDuringRepair	1.53	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_CorruptChunkContentMismatchDetected	0.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_CorruptExistingChunkAtomicallyReplaced	0.25	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_HealthyChunkNeverRewritten	0.13	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_HealthyStoreNoFindings	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_HighWorkerCount_RaceAndCorrectness	0.55	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_LocalRestartResumesNaturally	0.17	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_ManyCorruptChunks_WorkerCountsProduceIdenticalStats	3.11	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_ManyMissingChunks_Concurrent	0.87	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_MissingChunkDetected	0.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_MissingChunkRestoredEndToEnd	0.24	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_MixedCorruptAndMissing_Concurrent	0.86	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_MultipartInProgressPartChunkRepaired	0.09	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_MultipleCorruptChunksDetected	0.16	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_OnePeerFailureAmongManySuccesses_Concurrent	0.74	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_PartialRepairPeerMissingSomeChunksReportsHonestly	0.09	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_PeerRestartBetweenAttempts	0.12	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_RestartThenGetExact	0.21	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_ResumeAfterPartialRunOnlyFetchesRemaining	0.12	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_RetainedHistoricalVersionChunkRepaired	0.11	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_SharedCorruptDigestAffectsAllReferencingObjects	0.11	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_SharedDigestSingleRepairJob_Concurrent	0.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_StatsExactAccounting	0.12	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_UnreachableOrphanChunkNeverTriggersRepair	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_VersionsMetadataAndETagUnchanged	0.14	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_WrongLengthChunkDetectedAsCorrupt	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestRepair_WrongPeerBytesAmongMany_Concurrent	0.51	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_DestinationConflictOneObjectFailsOthersSucceed	0.07	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_DestinationOnlyObjectSurvives	0.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_DestinationPrepopulatedCASReuse	0.30	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_DestinationRestartThenRerunIsCleanAndDeepVerifies	0.07	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_EmptyObject	0.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_MetadataPreservedPerObject	0.05	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_PrefixMappingEndToEnd	0.07	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_ResumeAcrossRealProcessInterruption	1.58	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_SharedChunksAcrossObjectsAccountingExact	0.11	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_SourceChunkCorruptOneObjectFailsOthersSucceed	0.06	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_SourceObjectDisappearsBetweenListingAndFetchReportsFailureContinues	0.07	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_SourceRemovalAfterReplicationDoesNotRemoveDestination	0.07	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_StatsExactAccounting	0.05	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicateNamespace_WholeBucketAllChunksMissing	0.10	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_AuthFailureDestinationRejected	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_AuthFailureSourceRejected	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_CancellationStopsUnnecessaryWorkOnFailure	0.26	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_ClientRehashDetectsSourceReturningWrongBytes	0.00	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_ConcurrentChunkFetchesActuallyOverlap	0.48	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_ConnectionResetOnOneChunkIsHandledAsFailure	0.12	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication	0.07	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely	0.07	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_DestinationServerRestartBetweenAttempts	0.42	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_DestinationUploadRejectsAmongMany	0.26	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_DuplicateDigestReferencesTransferOnce	0.05	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_EndToEnd_NewDestinationOrdinaryObject	0.66	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_FailureLeavesUploadedChunksReusable_RerunTransfersOnlyRemaining	0.51	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_IncompatibleDestinationFailsClearly	0.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_IncompatibleSourceFailsClearly	0.02	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_M8ADemonstrationFixture	2.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_Negotiate_AllMissing	0.22	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_Negotiate_MixedPartialReuseExactStats	0.68	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_Negotiate_ZeroMissingFullReuse	0.37	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_NewEndpointsRejectUnauthenticatedRequests	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_OrdinaryS3AndM6SyncUnaffected	0.19	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_ParallelTransferFasterThanSequentialUnderLatency	0.44	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_PartialAndZeroMissing_WithWorkers	0.52	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_RepeatedTransfersDoNotLeakGoroutines	0.69	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_ResumeAcrossRealProcessInterruption	1.53	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_ResumeAfterPartialPriorUpload	0.55	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceChunkDownload_CorruptChunkOnDiskDetected	0.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceChunkDownload_MalformedDigest	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceChunkDownload_MissingChunk	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceChunkDownload_Valid	0.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceDescriptor_EmptyObjectEndToEnd	0.09	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceDescriptor_MetadataAndContentTypePreserved	0.12	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceDescriptor_MissingBucket	0.03	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceDescriptor_MissingObject	0.04	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceDescriptor_MissingQueryParamsRejected	0.02	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceDescriptor_ObjectExists	0.07	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceDescriptor_WeirdKeyCharacters	0.21	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceMissingOneChunkAmongMany	0.33	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision	0.30	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceReturnsWrongDigestAmongMany	0.23	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SourceServerRestartBetweenDescriptorAndChunkFetch	0.26	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_StatsExactAccounting	0.28	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted	0.13	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_SuccessfulTransferCommitsExactlyOnce	0.18	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_UnknownExtensionPathStillNotBucketParsed	0.02	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_WorkerCountsProduceByteIdenticalStats	1.56	1	20261204T180836Z-17f8c4ab63a6		
+pass	TestReplicate_WorkersGreaterThanChunkCount	0.03	1	20261204T180836Z-17f8c4ab63a6		

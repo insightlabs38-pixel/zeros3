@@ -1,0 +1,11 @@
+# t1run t1run-v3 mode=race scope=subset strict=true run=20261204T040241Z-599af6c2a600 identity=27c1554711a95648f0f5e333 test_binary=a98d9c8a62a3619eb89ddce5919d7f1b5b9dd2af9627bafd73ddfb987aee4f7b production_binary=37a04f470caea7dd6c94425d00f3c4fd047fb27fd8a0ccd140dd3c01f21b2a8f git=f740003df2ecebb64d6eafeefb1176f5accd09a6 selection=18306d2ed2a72391 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	FuzzAuthRecord	0.03	1	20261204T040241Z-599af6c2a600		
+pass	FuzzAuthWindowRecord	0.15	1	20261204T040241Z-599af6c2a600		
+pass	FuzzXDeltaEnvelope	0.06	1	20261204T040241Z-599af6c2a600		
+pass	TestBulkReplicate_ThroughStandardReverseProxy	0.81	1	20261204T040241Z-599af6c2a600		
+pass	TestDF27OnlineOptimizeChurn	58.54	1	20261204T040241Z-599af6c2a600		
+pass	TestDF27ShutdownDuringSlice	9.30	1	20261204T040241Z-599af6c2a600		
+pass	TestF12PriceMemoPlansIdentical	51.02	1	20261204T040241Z-599af6c2a600		
+pass	TestFB08NativeWireSelection	6.02	1	20261204T040241Z-599af6c2a600		
+pass	TestXDHeaderRejectsWrappedSizes	0.03	1	20261204T040241Z-599af6c2a600		

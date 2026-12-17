@@ -1,0 +1,72 @@
+# C2 engine, dev family cold optimize (TestDF94OptLab), pprof -top -cum, 16.57 CPU-s
+Showing nodes accounting for 13.89s, 83.83% of 16.57s total
+Dropped 459 nodes (cum <= 0.08s)
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     10.50s 63.37%  zeros3.rgParallel.func1
+         0     0%     0%      4.78s 28.85%  zeros3.(*rgGraph).memOptsPar.func2
+         0     0%     0%      4.68s 28.24%  testing.tRunner
+         0     0%     0%      4.68s 28.24%  zeros3.(*Store).AuthorityOptimize
+         0     0%     0%      4.68s 28.24%  zeros3.TestDF94OptLab
+         0     0%     0%      4.58s 27.64%  zeros3.(*rgGraph).warmPass.func1
+     0.12s  0.72%  0.72%      3.86s 23.30%  zeros3.xdEncodeFramed
+         0     0%  0.72%      3.86s 23.30%  zeros3.xdEncodeOpsPol
+         0     0%  0.72%      3.37s 20.34%  zeros3.xdFramePayload
+     0.61s  3.68%  4.41%      3.30s 19.92%  zeros3.(*dwDcoreIndex).MatchLocal
+         0     0%  4.41%      3.28s 19.79%  zeros3.dwDcoreBuildIndexInto
+     0.13s  0.78%  5.19%      3.05s 18.41%  zeros3.(*dwDcoreIndex).indexBase
+         0     0%  5.19%      3.01s 18.17%  compress/flate.(*compressor).deflateFast
+     1.03s  6.22% 11.41%      2.67s 16.11%  zeros3.(*dwDcoreIndex).insertMixed
+         0     0% 11.41%      2.24s 13.52%  zeros3.xdDeflate
+         0     0% 11.41%      2.19s 13.22%  compress/flate.(*Writer).Close (inline)
+         0     0% 11.41%      2.19s 13.22%  compress/flate.(*compressor).close
+         0     0% 11.41%      1.99s 12.01%  zeros3.(*rgGraph).generate
+         0     0% 11.41%      1.94s 11.71%  zeros3.(*rgGraph).solve
+         0     0% 11.41%      1.89s 11.41%  zeros3.(*rgEval).localSearch
+         0     0% 11.41%      1.89s 11.41%  zeros3.(*rgEval).objective
+         0     0% 11.41%      1.89s 11.41%  zeros3.(*rgEval).readCost
+         0     0% 11.41%      1.89s 11.41%  zeros3.(*rgEval).readSum
+         0     0% 11.41%      1.89s 11.41%  zeros3.(*rgGraph).searchB7
+     0.40s  2.41% 13.82%      1.89s 11.41%  zeros3.(*rgGraph).touch
+     1.03s  6.22% 20.04%      1.83s 11.04%  compress/flate.(*fastEncL6).encode
+     1.38s  8.33% 28.36%      1.74s 10.50%  zeros3.(*dwDcoreIndex).bestNear
+     1.61s  9.72% 38.08%      1.64s  9.90%  zeros3.(*dwDcoreIndex).insertM
+         0     0% 38.08%      1.35s  8.15%  zeros3.(*rgGraph).sparseCost
+         0     0% 38.08%      1.30s  7.85%  runtime.mallocgc
+         0     0% 38.08%      1.27s  7.66%  zeros3.dwDcoreBuildIndex (inline)
+         0     0% 38.08%      1.21s  7.30%  runtime.systemstack
+         0     0% 38.08%      1.13s  6.82%  zeros3.(*dwDcoreIndex).Match (inline)
+     0.01s  0.06% 38.14%      1.12s  6.76%  runtime.growslice
+     1.07s  6.46% 44.60%      1.07s  6.46%  runtime.memclrNoHeapPointers
+         0     0% 44.60%      1.07s  6.46%  zeros3.(*rgGraph).regionCands
+         0     0% 44.60%      1.04s  6.28%  zeros3.(*rgGraph).verifyShortlist
+         0     0% 44.60%      0.98s  5.91%  zeros3.(*rgGraph).encodeBlob
+         0     0% 44.60%      0.98s  5.91%  zeros3.(*rgGraph).prepareDeltas.func1
+     0.24s  1.45% 46.05%      0.98s  5.91%  zeros3.xdResidProgram
+     0.01s  0.06% 46.11%      0.94s  5.67%  compress/flate.(*huffmanBitWriter).writeBlockDynamic
+     0.02s  0.12% 46.23%      0.93s  5.61%  runtime.mallocgcLarge
+         0     0% 46.23%      0.86s  5.19%  runtime.gcBgMarkWorker
+         0     0% 46.23%      0.85s  5.13%  runtime.gcBgMarkWorker.func2
+         0     0% 46.23%      0.85s  5.13%  runtime.gcDrain
+         0     0% 46.23%      0.84s  5.07%  compress/flate.(*Writer).Write (inline)
+         0     0% 46.23%      0.84s  5.07%  compress/flate.(*compressor).write
+     0.46s  2.78% 49.00%      0.81s  4.89%  runtime.scanObject
+         0     0% 49.00%      0.80s  4.83%  zeros3.(*rgEval).try
+         0     0% 49.00%      0.78s  4.71%  runtime.memclrNoHeapPointersChunked
+     0.01s  0.06% 49.06%      0.62s  3.74%  zeros3.(*rgEval).cascade
+     0.56s  3.38% 52.44%      0.56s  3.38%  runtime.memmove
+
+# callers of index builds
+      flat  flat%   sum%        cum   cum%   calls calls% + context 	 	 
+----------------------------------------------------------+-------------
+                                             0.87s 68.50% |   zeros3.(*rgGraph).verifyShortlist (inline)
+                                             0.40s 31.50% |   zeros3.(*authIdxCache).get.func1 (inline)
+         0     0%     0%      1.27s  7.66%                | zeros3.dwDcoreBuildIndex
+                                             1.27s   100% |   zeros3.dwDcoreBuildIndexInto
+----------------------------------------------------------+-------------
+                                             2.01s 61.28% |   zeros3.(*rgGraph).warmPass.func1
+                                             1.27s 38.72% |   zeros3.dwDcoreBuildIndex
+         0     0%     0%      3.28s 19.79%                | zeros3.dwDcoreBuildIndexInto
+                                             3.05s 92.99% |   zeros3.(*dwDcoreIndex).indexBase
+                                             0.14s  4.27% |   runtime.makeslice
+                                             0.09s  2.74% |   runtime.memclrNoHeapPointers
+----------------------------------------------------------+-------------

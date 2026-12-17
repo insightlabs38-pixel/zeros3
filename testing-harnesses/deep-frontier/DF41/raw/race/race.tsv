@@ -1,0 +1,14 @@
+# t1run t1run-v4 mode=race scope=subset strict=false run=20261205T224340Z-fdc609eda3e8 identity=5a1852413a30f96dc71e8922 test_binary=1744b161543e3dabf75d1511771357553eb96db0700239b38722f2b8947e854c production_binary=bc41807a6a31b482e31f48df4fde23c5fa40dd6149c34ea48bd09ea25b9c92a9 git=c7e6bd7c4ee906850627d2006e8139fecfd8b887 selection=4e123f446a0ab566 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+skip	TestDF27Foreground	0.00	1	20261205T224340Z-fdc609eda3e8		set ZEROS3_DF27_ROOT
+pass	TestDF27KeptRecordDepth	49.03	1	20261205T224115Z-fa018049b523		
+skip	TestDF27Lifecycle	0.00	1	20261205T224340Z-fdc609eda3e8		set ZEROS3_DF27_ROOT
+pass	TestDF27OnlineOptimizeChurn	61.25	1	20261205T224115Z-fa018049b523		
+pass	TestDF27SchedulerRules	0.00	1	20261205T224115Z-fa018049b523		
+pass	TestDF27ShutdownDuringSlice	7.70	1	20261205T224115Z-fa018049b523		
+pass	TestDF27SweepRemoteStaging	0.01	1	20261205T224115Z-fa018049b523		
+pass	TestDF41PruneNotes	0.98	1	20261205T224115Z-fa018049b523		
+pass	TestDF41ReleaseAfterCollection	0.93	1	20261205T224115Z-fa018049b523		
+pass	TestDF41ReleaseRules	0.00	1	20261205T224115Z-fa018049b523		
+pass	TestDF41SharedOpenAfterFormatRaise	0.05	1	20261205T224115Z-fa018049b523		
+pass	TestFB01SharedOpenDuringWrites	3.17	1	20261205T224115Z-fa018049b523		

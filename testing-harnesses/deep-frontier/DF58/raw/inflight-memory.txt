@@ -1,0 +1,9 @@
+# DF58_INFLIGHT=256 <bin> -test.run TestDF58InflightMemory -test.v (heap held while 256 small PUTs are paused mid-body; inc = 6ee7ae05, cand = final)
+== inc
+inflight n=256 size=4096 heapinuse_delta=134463488 B (512.9 KiB/request) total_alloc_delta=134469464 B
+inflight n=256 size=65536 heapinuse_delta=134340608 B (512.5 KiB/request) total_alloc_delta=134381488 B
+--- PASS: TestDF58InflightMemory (0.15s)
+== final
+inflight n=256 size=4096 heapinuse_delta=1556480 B (5.9 KiB/request) total_alloc_delta=1466528 B
+inflight n=256 size=65536 heapinuse_delta=19054592 B (72.7 KiB/request) total_alloc_delta=19067056 B
+--- PASS: TestDF58InflightMemory (0.11s)

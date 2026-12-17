@@ -1,0 +1,25 @@
+# Q60-1 at GOGC=5, alternating base(12935983)/combined
+GOGC=5 round=1 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=1 comb.test fault:fatal error: found pointer to free object
+GOGC=5 round=2 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=2 comb.test fault:fatal error: found pointer to free object
+GOGC=5 round=3 base.test pass
+GOGC=5 round=3 comb.test fault:fatal error: found bad pointer in Go heap (incorrect use of 
+GOGC=5 round=4 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=4 comb.test pass
+GOGC=5 round=5 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=5 comb.test fault:fatal error: found pointer to free object
+GOGC=5 round=6 base.test fail
+GOGC=5 round=6 comb.test fault:fatal error: found pointer to free object
+GOGC=5 round=7 base.test pass
+GOGC=5 round=7 comb.test pass
+GOGC=5 round=8 base.test pass
+GOGC=5 round=8 comb.test pass
+GOGC=5 round=9 base.test pass
+GOGC=5 round=9 comb.test fault:fatal error: found pointer to free object
+GOGC=5 round=10 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=10 comb.test pass
+GOGC=5 round=11 base.test fault:fatal error: found pointer to free object
+GOGC=5 round=11 comb.test pass
+GOGC=5 round=12 base.test pass
+GOGC=5 round=12 comb.test pass

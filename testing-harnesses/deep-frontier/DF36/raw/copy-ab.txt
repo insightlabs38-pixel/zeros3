@@ -1,0 +1,8 @@
+# Dot MA5-003 (DEFLATE infCopy) + MA6-002 (lzrcDecode) overlap copy, engine-only whole reads, warm, 15 reads/row.
+# p1 = DF36 candidate without them, p2 = with both. 3 alternating repetitions. CPU per whole read (us).
+store         p1 (3 reps)               p2 (3 reps)
+esb-elf-cold  220447 220818 235349      219032 225392 252228
+esb-elf-hot    35716  36058  39847       35305  35652  38160
+ts-js-cold    100123 101345  98517      101161 102190  94807
+ts-js-hot      20519  20637  25662       20234  20624  25373
+# verdict: within run-to-run noise; not adopted.

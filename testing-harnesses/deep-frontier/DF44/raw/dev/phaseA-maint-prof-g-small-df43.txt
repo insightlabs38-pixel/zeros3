@@ -1,0 +1,39 @@
+File: cur.test
+Build ID: befb5e9e6df154150c781ee048b35a6dbf7eeab0
+Type: cpu
+Time: 2026-12-06 06:27:27 UTC
+Duration: 856ms, Total samples = 2.49s (290.89%)
+Showing nodes accounting for 2.20s, 88.35% of 2.49s total
+Dropped 137 nodes (cum <= 0.01s)
+Showing top 30 nodes out of 131
+      flat  flat%   sum%        cum   cum%
+     0.92s 36.95% 36.95%      1.65s 66.27%  compress/flate.(*fastEncL6).encode
+     0.26s 10.44% 47.39%      0.26s 10.44%  compress/flate.loadLE32[go.shape.int32] (inline)
+     0.18s  7.23% 54.62%      0.18s  7.23%  compress/flate.loadLE64[go.shape.int32] (inline)
+     0.10s  4.02% 58.63%      0.10s  4.02%  compress/flate.(*huffmanEncoder).bitCounts
+     0.10s  4.02% 62.65%      0.10s  4.02%  compress/flate.hashLen (inline)
+     0.08s  3.21% 65.86%      0.08s  3.21%  internal/runtime/syscall/linux.Syscall6
+     0.07s  2.81% 68.67%      0.10s  4.02%  compress/flate.matchLen
+     0.06s  2.41% 71.08%      0.06s  2.41%  compress/flate.(*tokens).AddMatchLong
+     0.06s  2.41% 73.49%      0.06s  2.41%  crypto/internal/fips140/sha256.blockSHANI
+     0.05s  2.01% 75.50%      0.05s  2.01%  runtime.memclrNoHeapPointers
+     0.05s  2.01% 77.51%      0.05s  2.01%  zeros3.infBuild
+     0.04s  1.61% 79.12%      0.04s  1.61%  compress/flate.(*huffmanBitWriter).writeTokens
+     0.04s  1.61% 80.72%      0.05s  2.01%  slices.partitionCmpFunc[go.shape.struct { compress/flate.literal uint16; compress/flate.freq uint16 }]
+     0.03s  1.20% 81.93%      0.03s  1.20%  compress/flate.(*huffmanEncoder).generate.func1
+     0.03s  1.20% 83.13%      0.03s  1.20%  compress/flate.loadLE64[go.shape.int] (inline)
+     0.02s   0.8% 83.94%      0.02s   0.8%  cmpbody
+     0.02s   0.8% 84.74%      0.02s   0.8%  compress/flate.(*huffmanEncoder).bitLength (inline)
+     0.02s   0.8% 85.54%      0.09s  3.61%  zeros3.inflateInto
+     0.01s   0.4% 85.94%      0.07s  2.81%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s   0.4% 86.35%      0.02s   0.8%  slices.insertionSortCmpFunc[go.shape.struct { compress/flate.literal uint16; compress/flate.freq uint16 }] (inline)
+     0.01s   0.4% 86.75%      0.02s   0.8%  slices.medianCmpFunc[go.shape.struct { compress/flate.literal uint16; compress/flate.freq uint16 }]
+     0.01s   0.4% 87.15%      0.10s  4.02%  slices.pdqsortCmpFunc[go.shape.struct { compress/flate.literal uint16; compress/flate.freq uint16 }]
+     0.01s   0.4% 87.55%      0.09s  3.61%  zeros3.(*Store).analyzeManifest
+     0.01s   0.4% 87.95%      0.15s  6.02%  zeros3.decodePackPayloadD
+     0.01s   0.4% 88.35%      0.02s   0.8%  zeros3.infCopy
+         0     0% 88.35%      0.47s 18.88%  compress/flate.(*Writer).Close
+         0     0% 88.35%      1.22s 49.00%  compress/flate.(*Writer).Reset
+         0     0% 88.35%      0.47s 18.88%  compress/flate.(*compressor).close
+         0     0% 88.35%      0.47s 18.88%  compress/flate.(*compressor).deflateFast
+         0     0% 88.35%      1.46s 58.63%  compress/flate.(*compressor).fillWindow

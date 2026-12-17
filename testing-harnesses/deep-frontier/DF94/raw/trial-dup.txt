@@ -1,0 +1,26 @@
+# memOptsPar trials (TestDF94OptLab, C4 engine instrumented): per job kind (m single / u union), locality index, whether the trial's program equals an earlier locality's, count, encode seconds
+## dev
+m 0 false	n=922	enc_s=1.43
+m 1 false	n=873	enc_s=1.30
+m 1 true	n=49	enc_s=0.00
+m 2 false	n=832	enc_s=1.21
+m 2 true	n=90	enc_s=0.00
+total enc_s=4.08
+u 0 false	n=71	enc_s=0.05
+u 1 false	n=70	enc_s=0.06
+u 1 true	n=1	enc_s=0.00
+u 2 false	n=70	enc_s=0.04
+u 2 true	n=1	enc_s=0.00
+## holdout
+m 0 false	n=2484	enc_s=2.43
+m 1 false	n=2444	enc_s=2.22
+m 1 true	n=40	enc_s=0.00
+m 2 false	n=2379	enc_s=2.08
+m 2 true	n=105	enc_s=0.00
+total enc_s=7.27
+u 0 false	n=227	enc_s=0.21
+u 1 false	n=217	enc_s=0.17
+u 1 true	n=10	enc_s=0.00
+u 2 false	n=223	enc_s=0.16
+u 2 true	n=4	enc_s=0.00
+# every duplicate is an empty program (not encoded, enc 0 s): an exact cross-locality encode memo saves nothing

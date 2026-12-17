@@ -1,0 +1,48 @@
+File: cand.test
+Build ID: 23951c23705bc4c8863a6b2452ca419fa92f9a4c
+Type: cpu
+Time: 2026-12-06 06:46:08 UTC
+Duration: 752.24ms, Total samples = 1.85s (245.93%)
+Showing nodes accounting for 0.87s, 47.03% of 1.85s total
+Showing top 40 nodes out of 227
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      1.43s 77.30%  zeros3.parallelForState[go.shape.*uint8].func1
+         0     0%     0%      1.27s 68.65%  zeros3.(*Store).stageRecordsParallel.func2.3
+         0     0%     0%      1.20s 64.86%  zeros3.(*lzrcEncoder).encodeBlock
+         0     0%     0%      1.19s 64.32%  zeros3.(*packCompressor).encode
+     0.23s 12.43% 12.43%      1.08s 58.38%  zeros3.(*lzrcEncoder).parse
+         0     0% 12.43%      1.06s 57.30%  zeros3.(*packCompressor).encodeNative
+     0.52s 28.11% 40.54%      0.68s 36.76%  zeros3.(*lzrcEncoder).find
+         0     0% 40.54%      0.33s 17.84%  testing.tRunner
+         0     0% 40.54%      0.33s 17.84%  zeros3.TestF16Cost
+         0     0% 40.54%      0.33s 17.84%  zeros3.tierRebalance
+         0     0% 40.54%      0.32s 17.30%  zeros3.(*Store).carryLivePacks
+         0     0% 40.54%      0.32s 17.30%  zeros3.(*Store).carryLivePacksOnce
+         0     0% 40.54%      0.32s 17.30%  zeros3.(*Store).rebalance
+         0     0% 40.54%      0.32s 17.30%  zeros3.(*Store).rebalance.func5
+         0     0% 40.54%      0.32s 17.30%  zeros3.(*Store).replacePacksTo
+         0     0% 40.54%      0.32s 17.30%  zeros3.(*Store).replacePacksToLive
+         0     0% 40.54%      0.23s 12.43%  zeros3.decodePackPayloadD
+         0     0% 40.54%      0.22s 11.89%  zeros3.(*Store).stagePackWithin
+         0     0% 40.54%      0.21s 11.35%  zeros3.(*packState).readPackedRecord
+         0     0% 40.54%      0.21s 11.35%  zeros3.(*packState).readPackedT (inline)
+         0     0% 40.54%      0.19s 10.27%  zeros3.selectNativeDict
+         0     0% 40.54%      0.19s 10.27%  zeros3.stageNativeDict
+     0.05s  2.70% 43.24%      0.17s  9.19%  zeros3.lzrcDecode
+     0.01s  0.54% 43.78%      0.16s  8.65%  zeros3.(*pdEncoder).Encode
+         0     0% 43.78%      0.15s  8.11%  zeros3.decodeBlockedPayload
+         0     0% 43.78%      0.14s  7.57%  zeros3.(*Store).copyAtTier
+         0     0% 43.78%      0.13s  7.03%  zeros3.(*packBlocks).decodeBlock
+         0     0% 43.78%      0.12s  6.49%  zeros3.(*Store).carryLivePacksOnce.func9
+         0     0% 43.78%      0.12s  6.49%  zeros3.(*packCompressor).encodeIndependentBelow
+         0     0% 43.78%      0.12s  6.49%  zeros3.(*packState).readPacked (inline)
+         0     0% 43.78%      0.12s  6.49%  zeros3.(*packState).readPackedH
+         0     0% 43.78%      0.11s  5.95%  zeros3.newNativeDict
+         0     0% 43.78%      0.10s  5.41%  zeros3.(*Store).carryLivePacksOnce.func4
+         0     0% 43.78%      0.10s  5.41%  zeros3.(*Store).casReadExcluding (inline)
+         0     0% 43.78%      0.10s  5.41%  zeros3.(*Store).casReadH
+     0.06s  3.24% 47.03%      0.10s  5.41%  zeros3.(*pdEncoder).write
+         0     0% 47.03%      0.09s  4.86%  zeros3.(*Store).publishPack (inline)
+         0     0% 47.03%      0.09s  4.86%  zeros3.(*Store).publishPackExact
+         0     0% 47.03%      0.09s  4.86%  zeros3.verifyPackFile
+         0     0% 47.03%      0.09s  4.86%  zeros3.verifyPackFileReport

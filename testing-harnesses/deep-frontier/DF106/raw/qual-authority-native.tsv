@@ -1,0 +1,122 @@
+# t1run t1run-v4 mode=normal scope=subset strict=true run=20261215T112647Z-3a52efca875e identity=fda7392b5bdc8c4ed7e04061 test_binary=9fa09b5a645b85a9da45530462483b7e9d2a617f418181a5ce7ce1bfe3190a31 production_binary=dcde7371e5b597fc840375714f009cf5825abddf1e33561f69cbc6615d6163f2 git=52f2bf7d921513bf264ca864107b8c64dbc0db7d selection=793003c05cf8ef45 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	FuzzAuthRecord	0.01	1	20261215T112647Z-3a52efca875e		
+pass	FuzzAuthWindowRecord	0.05	1	20261215T112647Z-3a52efca875e		
+pass	FuzzXDeltaEnvelope	0.02	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityBaseRetentionAfterNamespacePruning	1.31	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityBundleExportToOldBinary	0.98	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityCLIWorkflowAndHTTPReads	2.08	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityClosureDiscardsStagedTailAfterFlush	2.00	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityClosureNegotiatesVersionFeaturesAndDepth	0.00	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityClosureRejectsReversedRecordsBeforeData	0.78	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityClosureSyncExport	1.16	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityClosureSyncImportRejectsBadPayload	1.47	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityClosureSyncReplication	1.50	1	20261215T112647Z-3a52efca875e		
+skip	TestAuthorityColumnarHistory	0.00	1	20261215T112647Z-3a52efca875e	skip-policy.tsv:5	set ZEROS3_C5_COLUMNAR to the derived corpus directory
+pass	TestAuthorityConcurrentOperations	9.70	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityConcurrentRangedReadsSharedCaches	2.86	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityCopyAndRestoreOfBodyOnlyContent	1.78	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityCorruptComponentFailsClosedNeverWrongBytes	0.77	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityCrashMatrix	41.32	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityCrossKeyHints	1.34	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityCycleRejected	0.06	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityDefaultOrderKeepsNewestInCDC	0.91	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityDeltaLifecycleAndReclaim	3.97	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityEquivAccounting	0.86	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityEquivCorruptionClasses	4.04	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityEquivDifferential	0.47	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityEquivHostileObjectsStayExact	0.04	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityEquivMaintenanceCrashPoints	16.79	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityEquivMaintenanceKeepsFormat	0.38	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityEquivPhysicalLayouts	1.36	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityEquivRangeReadsFetchOnlyWhatTheyNeed	0.87	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityEquivRetirementIsPhysical	1.08	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityEquivStoreLevel	1.20	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityEquivStreamingPutAndReadBoundedMemory	3.41	1	20261215T112647Z-3a52efca875e		
+skip	TestAuthorityErofsExactRecipeEconomics	0.00	1	20261215T112647Z-3a52efca875e	skip-policy.tsv:6	set ZEROS3_C5_EROFS to the verified image and recipe directory
+pass	TestAuthorityFeatureUpgradeMarksReach	7.03	1	20261215T112647Z-3a52efca875e		
+skip	TestAuthorityFiveGenerationMatrix	0.00	1	20261215T112647Z-3a52efca875e	skip-policy.tsv:7	set ZEROS3_C1_MATRIX=1 (builds five historical binaries)
+pass	TestAuthorityGCFailsClosedOnMissingBase	1.63	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityGraphLimits	0.28	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityHardCodecsAdmissionAndExactness	3.01	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityHardCodecsFeatureLifecycle	19.47	1	20261215T112647Z-3a52efca875e		
+skip	TestAuthorityHardCorpusEconomics	0.00	1	20261215T112647Z-3a52efca875e	skip-policy.tsv:8	economics: set ZEROS3_C1_PQCHAIN to the generated corpus
+pass	TestAuthorityInjectedIOFailuresKeepLastValidState	2.10	1	20261215T112647Z-3a52efca875e		
+skip	TestAuthorityLargeCheck	0.00	1	20261215T112647Z-3a52efca875e	skip-policy.tsv:9	fixture tool
+skip	TestAuthorityLargeFixture	0.00	1	20261215T112647Z-3a52efca875e	skip-policy.tsv:10	fixture tool
+skip	TestAuthorityLargeProfile	0.00	1	20261215T112647Z-3a52efca875e	skip-policy.tsv:11	profiling tool
+pass	TestAuthorityMalformedRecordsAndEnvelopes	0.45	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityMigrationCancellationBeforePublication	1.10	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityMigrationChargesChunksRetainedByPins	0.25	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityMigrationDiskReserve	0.60	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityMixedLifecycle	12.65	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityMultiBasePortfolioEconomics	2.54	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityNativeClosureTransferAndInterruption	1.06	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityNestedRangeExecution	7.45	1	20261215T112647Z-3a52efca875e		
+skip	TestAuthorityONNXCrossFormatEconomics	0.00	1	20261215T112647Z-3a52efca875e	skip-policy.tsv:12	set ZEROS3_C5_TENSOR_EXPORTS and ZEROS3_C5_TENSOR_SOURCE for the pinned export corpus
+pass	TestAuthorityObjectRepairPreservesRecordUntilExactReplacement	0.10	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityOldBinaryRefusesAndLeavesStoreUntouched	0.80	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityOptInCodecReplay	1.98	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityPartialReadBinding	2.28	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityPeerAssistedComponentRepair	0.99	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityPersistenceLossModel	53.76	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityPlanCacheNeverHidesPhysicalCorruption	0.39	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityPlannerRepGroupsExact	6.99	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityPlannerReusesPlansAndReverts	3.37	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityProgramCacheBound	0.82	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityPublishRefusesIncompleteClosure	0.06	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRecoverPeerClosure	4.32	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRecoverPeerWithExactCDCFallback	3.69	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRejectedCandidateDoesNotPublishPins	0.56	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRepFormAcrossStructuralKinds	5.56	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRepairCrashQualification	35.24	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRepairPaths	0.92	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRepeatedCrashLoops	9.32	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityReplicationToNewAndOldDestinations	1.22	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRepresentationChargesComponentsRetainedFromCDC	0.05	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRepresentationStagingHonorsDiskReserve	0.06	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRetireEverythingSubprocess	7.20	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRetiredEquivalents	9.09	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRevertAllLowersFloorAndOldBinaryReopens	1.47	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRevertAllRefusesIncompleteNamespace	1.43	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityRevertRestoresCDC	1.11	1	20261215T112647Z-3a52efca875e		
+skip	TestAuthorityScaleFixture	0.00	1	20261215T112647Z-3a52efca875e	skip-policy.tsv:13	fixture tool
+pass	TestAuthorityScopedMigration	0.51	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySeekableCodecReplay	10.25	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityCompaction	0.08	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityHotPostingsAcrossRuns	0.00	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityHotPostingsRetainOlderScopedBase	0.41	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityIndexInventory	0.20	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityIndexedCandidatesScopeAndFallback	0.08	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityMultipartAndCopy	0.16	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityOneTargetUsesPriorGeneration	0.82	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityPhysicalMaintenance	0.95	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityPrunePreservesCurrentAcrossInterruption	0.09	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityPublicationRecovery	0.52	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityQueryBoundsResidentDirectories	0.08	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityRebuildAfterIndexLoss	0.03	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityRefresh	0.10	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityRunCorruption	0.00	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityRunLookup	0.00	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilaritySnapshotPinsAndReactivation	0.06	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityStage	0.14	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySimilarityUsesScopedAliasForIndexedDiscovery	0.34	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityStaleGenerationRejected	0.14	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityStorageCostModelsAccountForRawChunks	0.02	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityStorageDiagnostics	0.52	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds	69.88	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthoritySyncIntoBodyOnlyDestination	0.77	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityThinClosureUsesDestinationBasesAndFallsBack	0.58	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityThinImportNamespaceCrashCuts	1.31	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityTierDepthFiltersBeforeEncoding	0.00	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityTierGateOnHardCodecs	17.03	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityTierRefusalTable	0.00	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityWindowedDelta	2.47	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityWindowedMigrationReportsStagingENOSPC	0.54	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityZN7BaseRetentionRevertAndFeature	5.17	1	20261215T112647Z-3a52efca875e		
+skip	TestAuthorityZN7DecodeScaling	0.00	1	20261215T112647Z-3a52efca875e	skip-policy.tsv:14	decode benchmark: set ZEROS3_C1_MODELS and ZEROS3_C1_DECODE_BENCH
+pass	TestAuthorityZN7LlamaCrossFormatAliases	0.36	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityZN7ModelHistory	6.11	1	20261215T112647Z-3a52efca875e		
+pass	TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive	58.59	1	20261215T112647Z-3a52efca875e		
+skip	TestAuthorityZN7RealModels	0.00	1	20261215T112647Z-3a52efca875e	skip-policy.tsv:15	real-model qualification: set ZEROS3_C1_MODELS
+pass	TestXDeltaRoundTripAndRejection	0.22	1	20261215T112647Z-3a52efca875e		

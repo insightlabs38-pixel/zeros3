@@ -1,0 +1,14 @@
+# go test -race, DF78 + multipart completion/copy + FB10 multipart
+--- PASS: TestDF78AssemblyCanonical (52.75s)
+--- PASS: TestDF78Prefix (5.61s)
+--- PASS: TestDF78PrefixRaces (6.41s)
+--- PASS: TestDF78ReopenPagedParts (1.24s)
+--- SKIP: TestDF78SeamStats (0.00s)
+--- SKIP: TestDF78PhysicalParity (0.00s)
+--- PASS: TestFB10MultipartFrontierExact (1.27s)
+--- PASS: TestFB10MultipartCopyProvenance (0.87s)
+--- PASS: TestFB10MultipartReplacedPredecessorUsesReader (1.17s)
+--- PASS: TestFB10MultipartVerifiedManifestGolden (0.00s)
+--- PASS: TestUploadPartCopy_ProtocolAndFailures (0.03s)
+PASS
+ok  	zeros3	70.633s

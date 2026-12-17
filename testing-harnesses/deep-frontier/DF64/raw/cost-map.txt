@@ -1,0 +1,13 @@
+BenchmarkDF64Read/raw1k/casRead-4         	   20000	      3258 ns/op	 314.32 MB/s	         1.000 opens/op	         1.000 syscr/op	    1471 B/op	       6 allocs/op
+BenchmarkDF64Read/raw1k/fdHandle-4        	   20000	      1770 ns/op	 578.54 MB/s	         0 opens/op	         1.000 syscr/op	    1194 B/op	       2 allocs/op
+BenchmarkDF64Read/raw1k/run1-4            	   20000	      1341 ns/op	 763.72 MB/s	         0 opens/op	         1.000 syscr/op	      56 B/op	       2 allocs/op
+BenchmarkDF64Read/raw1k/getObject-4       	   20000	      4309 ns/op	 237.62 MB/s	         0 opens/op	         1.000 syscr/op	    2369 B/op	      23 allocs/op
+BenchmarkDF64Read/txt16k/casRead-4        	   20000	     67362 ns/op	 243.22 MB/s	         1.000 opens/op	         1.000 syscr/op	   22870 B/op	       7 allocs/op
+BenchmarkDF64Read/txt16k/fdHandle-4       	   20000	     68526 ns/op	 239.09 MB/s	         0 opens/op	         1.000 syscr/op	   22590 B/op	       3 allocs/op
+BenchmarkDF64Read/txt16k/run1-4           	   20000	     61401 ns/op	 266.84 MB/s	         0 opens/op	         1.000 syscr/op	      40 B/op	       2 allocs/op
+BenchmarkDF64Read/txt16k/getObject-4      	   20000	     67819 ns/op	 241.59 MB/s	         0 opens/op	         1.000 syscr/op	   17778 B/op	      24 allocs/op
+BenchmarkDF64Read/raw64k/casRead-4        	   20000	     38098 ns/op	1051.75 MB/s	         1.000 opens/op	         1.000 syscr/op	   44474 B/op	       6 allocs/op
+BenchmarkDF64Read/raw64k/fdHandle-4       	   20000	     37583 ns/op	1066.16 MB/s	         0 opens/op	         1.000 syscr/op	   44217 B/op	       2 allocs/op
+BenchmarkDF64Read/raw64k/run1-4           	   20000	     31287 ns/op	1280.71 MB/s	         0 opens/op	         1.000 syscr/op	      60 B/op	       2 allocs/op
+BenchmarkDF64Read/raw64k/getObject-4      	   20000	     66539 ns/op	 984.92 MB/s	         0 opens/op	         1.000 syscr/op	   93191 B/op	      26 allocs/op
+PASS

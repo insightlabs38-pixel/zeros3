@@ -1,0 +1,95 @@
+# alternating A/B, 7 rounds, BenchmarkDF62{StatPack,WorkerLoad} 64 B records; cols: bench binary ns/rec B/op
+# inc = c4525522 engine + DF62 bench file; c1 = slab scan + packDigestSet (uint64 slot) + in-place locRec
+## n=1024
+BenchmarkDF62WorkerLoad-4 inc 50.56 629
+BenchmarkDF62StatPack-4 inc 135.1 197704
+BenchmarkDF62WorkerLoad-4 c1 27.99 559
+BenchmarkDF62StatPack-4 c1 76.82 131880
+BenchmarkDF62WorkerLoad-4 inc 58.62 632
+BenchmarkDF62StatPack-4 inc 142.7 197705
+BenchmarkDF62WorkerLoad-4 c1 29.61 558
+BenchmarkDF62StatPack-4 c1 76.79 131880
+BenchmarkDF62WorkerLoad-4 inc 47.89 613
+BenchmarkDF62StatPack-4 inc 163.2 197704
+BenchmarkDF62WorkerLoad-4 c1 32.55 542
+BenchmarkDF62StatPack-4 c1 80.20 131880
+BenchmarkDF62WorkerLoad-4 inc 54.10 628
+BenchmarkDF62StatPack-4 inc 148.4 197704
+BenchmarkDF62WorkerLoad-4 c1 27.26 558
+BenchmarkDF62StatPack-4 c1 75.44 131880
+BenchmarkDF62WorkerLoad-4 inc 58.74 612
+BenchmarkDF62StatPack-4 inc 151.5 197705
+BenchmarkDF62WorkerLoad-4 c1 31.58 559
+BenchmarkDF62StatPack-4 c1 75.53 131880
+BenchmarkDF62WorkerLoad-4 inc 48.79 612
+BenchmarkDF62StatPack-4 inc 158.4 197704
+BenchmarkDF62WorkerLoad-4 c1 26.64 559
+BenchmarkDF62StatPack-4 c1 79.94 131880
+BenchmarkDF62WorkerLoad-4 inc 52.89 632
+BenchmarkDF62StatPack-4 inc 148.7 197704
+BenchmarkDF62WorkerLoad-4 c1 33.86 560
+BenchmarkDF62StatPack-4 c1 76.37 131880
+# BenchmarkDF62StatPack-4 inc med 148.7 (n=7) ratio 1.000  c1 med 76.8 (n=7) ratio 0.516
+# BenchmarkDF62WorkerLoad-4 inc med 52.9 (n=7) ratio 1.000  c1 med 29.6 (n=7) ratio 0.560
+## n=32768
+BenchmarkDF62WorkerLoad-4 inc 85.33 3673
+BenchmarkDF62StatPack-4 inc 193.6 4722181
+BenchmarkDF62WorkerLoad-4 c1 36.31 1373
+BenchmarkDF62StatPack-4 c1 100.2 2622256
+BenchmarkDF62WorkerLoad-4 inc 83.41 3465
+BenchmarkDF62StatPack-4 inc 184.4 4722172
+BenchmarkDF62WorkerLoad-4 c1 44.01 1492
+BenchmarkDF62StatPack-4 c1 87.87 2622267
+BenchmarkDF62WorkerLoad-4 inc 108.5 6227
+BenchmarkDF62StatPack-4 inc 184.6 4722182
+BenchmarkDF62WorkerLoad-4 c1 49.22 1316
+BenchmarkDF62StatPack-4 c1 109.7 2622251
+BenchmarkDF62WorkerLoad-4 inc 72.82 4487
+BenchmarkDF62StatPack-4 inc 213.4 4722172
+BenchmarkDF62WorkerLoad-4 c1 55.03 1533
+BenchmarkDF62StatPack-4 c1 96.76 2622253
+BenchmarkDF62WorkerLoad-4 inc 104.4 5903
+BenchmarkDF62StatPack-4 inc 196.5 4722174
+BenchmarkDF62WorkerLoad-4 c1 47.73 1512
+BenchmarkDF62StatPack-4 c1 101.4 2622255
+BenchmarkDF62WorkerLoad-4 inc 64.22 4008
+BenchmarkDF62StatPack-4 inc 205.1 4722179
+BenchmarkDF62WorkerLoad-4 c1 40.62 1490
+BenchmarkDF62StatPack-4 c1 89.15 2622255
+BenchmarkDF62WorkerLoad-4 inc 73.46 4228
+BenchmarkDF62StatPack-4 inc 179.3 4722175
+BenchmarkDF62WorkerLoad-4 c1 38.83 1315
+BenchmarkDF62StatPack-4 c1 84.32 2622255
+# BenchmarkDF62StatPack-4 inc med 193.6 (n=7) ratio 1.000  c1 med 96.8 (n=7) ratio 0.500
+# BenchmarkDF62WorkerLoad-4 inc med 83.4 (n=7) ratio 1.000  c1 med 44.0 (n=7) ratio 0.528
+## n=262144
+BenchmarkDF62WorkerLoad-4 inc 214.6 612289
+BenchmarkDF62StatPack-4 inc 356.7 35936398
+BenchmarkDF62WorkerLoad-4 c1 82.42 73610
+BenchmarkDF62StatPack-4 c1 109.9 19137320
+BenchmarkDF62WorkerLoad-4 inc 158.4 459371
+BenchmarkDF62StatPack-4 inc 352.1 35936002
+BenchmarkDF62WorkerLoad-4 c1 94.59 97433
+BenchmarkDF62StatPack-4 c1 107.9 19137333
+BenchmarkDF62WorkerLoad-4 inc 153.3 514406
+BenchmarkDF62StatPack-4 inc 334.6 35936456
+BenchmarkDF62WorkerLoad-4 c1 101.2 117829
+BenchmarkDF62StatPack-4 c1 114.1 19137500
+BenchmarkDF62WorkerLoad-4 inc 212.1 535835
+BenchmarkDF62StatPack-4 inc 332.0 35935992
+BenchmarkDF62WorkerLoad-4 c1 103.0 89682
+BenchmarkDF62StatPack-4 c1 122.6 19137323
+BenchmarkDF62WorkerLoad-4 inc 226.3 514422
+BenchmarkDF62StatPack-4 inc 360.4 35936012
+BenchmarkDF62WorkerLoad-4 c1 84.14 71274
+BenchmarkDF62StatPack-4 c1 115.2 19137322
+BenchmarkDF62WorkerLoad-4 inc 212.3 428787
+BenchmarkDF62StatPack-4 inc 352.6 35936456
+BenchmarkDF62WorkerLoad-4 c1 106.3 66073
+BenchmarkDF62StatPack-4 c1 112.6 19137322
+BenchmarkDF62WorkerLoad-4 inc 191.8 612289
+BenchmarkDF62StatPack-4 inc 322.7 35936001
+BenchmarkDF62WorkerLoad-4 c1 114.3 72415
+BenchmarkDF62StatPack-4 c1 112.2 19137462
+# BenchmarkDF62StatPack-4 inc med 352.1 (n=7) ratio 1.000  c1 med 112.6 (n=7) ratio 0.320
+# BenchmarkDF62WorkerLoad-4 inc med 212.1 (n=7) ratio 1.000  c1 med 101.2 (n=7) ratio 0.477

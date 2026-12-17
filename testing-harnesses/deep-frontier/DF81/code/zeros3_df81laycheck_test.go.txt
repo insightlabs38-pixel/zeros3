@@ -1,0 +1,35 @@
+//go:build df81lab
+
+package main
+
+import (
+	"os"
+	"slices"
+	"sync/atomic"
+	"testing"
+)
+
+var df81LayN, df81LayBad, df81LayFrames atomic.Int64
+
+func init() {
+	if os.Getenv("DF81_LAYCHECK") == "" {
+		return
+	}
+	df81LayCheck = func(dec, enc []xdOp, err error) {
+		df81LayFrames.Add(1)
+		var c []xdOp
+		for _, op := range dec {
+			if op.base >= 0 {
+				c = append(c, xdOp{tpos: op.tpos, n: op.n, base: op.base, off: op.off})
+			}
+		}
+		df81LayN.Add(int64(len(c)))
+		if err != nil || !slices.EqualFunc(c, enc, func(a, b xdOp) bool { return a.tpos == b.tpos && a.n == b.n && a.base == b.base && a.off == b.off && a.lit == nil && b.lit == nil && a.res == nil && b.res == nil }) {
+			df81LayBad.Add(1)
+		}
+	}
+}
+
+func TestDF81LayReport(t *testing.T) {
+	t.Logf("DF81LAY frames=%d copies=%d bad=%d", df81LayFrames.Load(), df81LayN.Load(), df81LayBad.Load())
+}

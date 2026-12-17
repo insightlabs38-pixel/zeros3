@@ -1,0 +1,34 @@
+# measured: remote GET bytes per operation / object bytes the artifact names (arm new, round 0)
+B0       objects   6  object_bytes   11130558  get_bytes   11131713  ratio 1.0001
+B1quiet  objects   6  object_bytes   11130558  get_bytes   11132416  ratio 1.0002
+B2       objects   6  object_bytes   11130558  get_bytes   11133056  ratio 1.0002
+B3       objects   8  object_bytes   13482387  get_bytes   13485525  ratio 1.0002
+B4       objects  11  object_bytes   21188726  get_bytes   21192506  ratio 1.0002
+V4       get_bytes   21191782
+RR4      get_bytes   21191782
+RL4      get_bytes   21176250
+Vb4      get_bytes   21190806
+
+# model: one damaged object among N (d=1) or d damaged, fraction f checked per cycle
+# cols: N d f | sample: P(detect in 1 cycle) E[cycles to detect] P(missed after 10 cycles) | rolling: worst cycles to detect, max proof age (cycles)
+N=    11 d=1 f=0.01 | sample p=0.091 E=   11.0 miss10=0.386 | rolling worst=  11 age=  11
+N=    11 d=1 f=0.10 | sample p=0.091 E=   11.0 miss10=0.386 | rolling worst=  11 age=  11
+N=    11 d=1 f=0.25 | sample p=0.273 E=    3.7 miss10=0.041 | rolling worst=   4 age=   4
+N=    11 d=3 f=0.01 | sample p=0.273 E=    3.7 miss10=0.041 | rolling worst=  11 age=  11
+N=    11 d=3 f=0.10 | sample p=0.273 E=    3.7 miss10=0.041 | rolling worst=  11 age=  11
+N=    11 d=3 f=0.25 | sample p=0.661 E=    1.5 miss10=0.000 | rolling worst=   4 age=   4
+N=  1000 d=1 f=0.01 | sample p=0.010 E=  100.0 miss10=0.904 | rolling worst= 100 age= 100
+N=  1000 d=1 f=0.10 | sample p=0.100 E=   10.0 miss10=0.349 | rolling worst=  10 age=  10
+N=  1000 d=1 f=0.25 | sample p=0.250 E=    4.0 miss10=0.056 | rolling worst=   4 age=   4
+N=  1000 d=3 f=0.01 | sample p=0.030 E=   33.6 miss10=0.739 | rolling worst= 100 age= 100
+N=  1000 d=3 f=0.10 | sample p=0.271 E=    3.7 miss10=0.042 | rolling worst=  10 age=  10
+N=  1000 d=3 f=0.25 | sample p=0.579 E=    1.7 miss10=0.000 | rolling worst=   4 age=   4
+N=100000 d=1 f=0.01 | sample p=0.010 E=  100.0 miss10=0.904 | rolling worst= 100 age= 100
+N=100000 d=1 f=0.10 | sample p=0.100 E=   10.0 miss10=0.349 | rolling worst=  10 age=  10
+N=100000 d=1 f=0.25 | sample p=0.250 E=    4.0 miss10=0.056 | rolling worst=   4 age=   4
+N=100000 d=3 f=0.01 | sample p=0.030 E=   33.7 miss10=0.740 | rolling worst= 100 age= 100
+N=100000 d=3 f=0.10 | sample p=0.271 E=    3.7 miss10=0.042 | rolling worst=  10 age=  10
+N=100000 d=3 f=0.25 | sample p=0.578 E=    1.7 miss10=0.000 | rolling worst=   4 age=   4
+
+# bytes over a span of 1/f cycles are the same for rolling and full-once;
+# neither proves an individual unread object now: only a full read does (restore/verify keep it).

@@ -1,0 +1,8 @@
+# go test -race -count=1 -run 'TestP1C|TestDF52|TestDF56|TestDF61|TestP3_' . on the final engine (zeros3.go 8068e977…), 8 runs
+DATA RACE reports: 0 in all runs
+run 1 (go test): FAIL, output not retained (tail only); runs 2-5, 7: PASS
+run 6: fatal error: found pointer to free object in TestP3_RepackCrashPointsWithPipelinedStaging
+  (stack: repack -> carryLivePacks -> packBuilder.addEncoded crash hook -> purgeServingCaches), = DF60 Q60-1 / DF55 Q55-1
+# independence: GOGC=5 -test.run '^TestP3_RepackCrashPointsWithPipelinedStaging$', 8 runs each, non-race binaries
+incumbent d2351551 (DF60 close): 5/8 runtime faults
+DF61 final:                      5/8 runtime faults

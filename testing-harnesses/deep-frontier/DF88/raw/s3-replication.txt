@@ -1,0 +1,57 @@
+DF88 section 3b -- recursive authority replication: pipelined prefix, imports in listing order
+===============================================================================================
+
+Lab: code/zeros3_df88repl_test.go.txt (tag df88lab). Source: N authority histories (3 older revisions
+under hist/, the newest at cur/cNN), migrated. Destination: cur/cNN holds, as authority, the revision the
+source body is based on (the case the authority path exists for), or nothing (DF88_FRESH=1: every closure
+is declined and the chunk path runs). Latency: the client transport sleeps DF88_RTT before every request
+to either peer. 300 KB objects. "la" = authReplLookahead (1 is the sequential loop, byte for byte the
+pin's path). Each "update" round is followed by an identical "rerun". Request counts are per path.
+
+Sequential, per object: source descriptor, destination describe, negotiate, destination descriptor,
+export, import (6.19 requests/object incl. listing and discovery). Only the import publishes.
+  la=1 DF88REPL round=update objects=16 bases=16 rtt=5ms wall=0.606s per_obj_ms=37.9 reqs=99 reqs_per_obj=6.19 authority_bytes=230238 probe=0 uploaded=230238 unchanged
+  la=1 DF88REPL round=rerun objects=16 bases=16 rtt=5ms wall=0.367s per_obj_ms=23.0 reqs=67 reqs_per_obj=4.19 authority_bytes=0 probe=0 uploaded=0 unchanged=16 paths=m
+  la=1 DF88REPL round=update objects=16 bases=16 rtt=20ms wall=2.131s per_obj_ms=133.2 reqs=99 reqs_per_obj=6.19 authority_bytes=230238 probe=0 uploaded=230238 unchang
+  la=1 DF88REPL round=rerun objects=16 bases=16 rtt=20ms wall=1.378s per_obj_ms=86.1 reqs=67 reqs_per_obj=4.19 authority_bytes=0 probe=0 uploaded=0 unchanged=16 paths=
+  la=1 DF88REPL round=update objects=16 bases=16 rtt=50ms wall=5.101s per_obj_ms=318.8 reqs=99 reqs_per_obj=6.19 authority_bytes=230238 probe=0 uploaded=230238 unchang
+  la=1 DF88REPL round=rerun objects=16 bases=16 rtt=50ms wall=3.413s per_obj_ms=213.3 reqs=67 reqs_per_obj=4.19 authority_bytes=0 probe=0 uploaded=0 unchanged=16 paths
+  la=4 DF88REPL round=update objects=16 bases=16 rtt=5ms wall=0.198s per_obj_ms=12.4 reqs=99 reqs_per_obj=6.19 authority_bytes=230238 probe=0 uploaded=230238 unchanged
+  la=4 DF88REPL round=rerun objects=16 bases=16 rtt=5ms wall=0.105s per_obj_ms=6.6 reqs=67 reqs_per_obj=4.19 authority_bytes=0 probe=0 uploaded=0 unchanged=16 paths=ma
+  la=4 DF88REPL round=update objects=16 bases=16 rtt=20ms wall=0.651s per_obj_ms=40.7 reqs=99 reqs_per_obj=6.19 authority_bytes=230238 probe=0 uploaded=230238 unchange
+  la=4 DF88REPL round=rerun objects=16 bases=16 rtt=20ms wall=0.392s per_obj_ms=24.5 reqs=67 reqs_per_obj=4.19 authority_bytes=0 probe=0 uploaded=0 unchanged=16 paths=
+  la=4 DF88REPL round=update objects=16 bases=16 rtt=50ms wall=1.562s per_obj_ms=97.6 reqs=99 reqs_per_obj=6.19 authority_bytes=230238 probe=0 uploaded=230238 unchange
+  la=4 DF88REPL round=rerun objects=16 bases=16 rtt=50ms wall=0.968s per_obj_ms=60.5 reqs=67 reqs_per_obj=4.19 authority_bytes=0 probe=0 uploaded=0 unchanged=16 paths=
+  fresh la=1 DF88REPL round=update objects=16 bases=0 rtt=20ms wall=2.460s per_obj_ms=153.7 reqs=115 reqs_per_obj=7.19 authority_bytes=0 probe=0 uploaded=4857953 unchanged=0 paths=map[/_zeros3/v1/authority/export:16 /_zeros3/v1/commit:16 /_zer
+  fresh la=1 DF88REPL round=rerun objects=16 bases=0 rtt=20ms wall=1.740s per_obj_ms=108.8 reqs=83 reqs_per_obj=5.19 authority_bytes=0 probe=0 uploaded=0 unchanged=0 paths=map[/_zeros3/v1/commit:16 /_zeros3/v1/info:2 /_zeros3/v1/object:48 /_ze
+  fresh la=4 DF88REPL round=update objects=16 bases=0 rtt=20ms wall=1.207s per_obj_ms=75.4 reqs=115 reqs_per_obj=7.19 authority_bytes=0 probe=0 uploaded=4857953 unchanged=0 paths=map[/_zeros3/v1/authority/export:16 /_zeros3/v1/commit:16 /_zero
+  fresh la=4 DF88REPL round=rerun objects=16 bases=0 rtt=20ms wall=0.553s per_obj_ms=34.5 reqs=83 reqs_per_obj=5.19 authority_bytes=0 probe=0 uploaded=0 unchanged=0 paths=map[/_zeros3/v1/commit:16 /_zeros3/v1/info:2 /_zeros3/v1/object:48 /_zer
+
+Result at lookahead 4: update 3.3x (20 ms: 133 -> 41 ms/object; 50 ms: 319 -> 98), identical rerun
+3.5x, fresh destination (chunk fallback) 2.0x update / 3.2x rerun; requests and bytes per object
+identical to the sequential loop (6.19, 230238 authority bytes). Lookahead 8 at 8 objects: 45 vs 50
+ms/object (diminishing; 4 kept: at most 4 closures spooled).
+
+Design (replicateAuthorityPipelined):
+- Objects are prepared (planReplication + prepareAuthorityReplication: everything up to the import)
+  up to authReplLookahead ahead; imports and every fallback commit run one at a time in listing order
+  (M8H-B: transport may be concurrent, publication not). Each import carries its own precondition.
+- No wire change: legacy peers decline at prepare and take the unchanged chunk path. Not used when the
+  source can read the destination namespace (same endpoint and bucket, overlapping prefixes).
+- An object planned while earlier ones were in flight renegotiates only if an object finished since
+  carried a chunk its plan found missing; it then makes the sequential choice (closure only if smaller
+  than the chunks still missing). Without that check cur/c00same (a copy of cur/c00 planned while
+  c00 was in flight) sent a 6 KB closure where the sequential loop committed by reference.
+
+Tests (zeros3_df88_test.go): TestDF88AuthorityPipelineEquivalent (same stats, contents and one new
+version per key as the sequential loop; imports in listing order; with and without bases; identical
+rerun), ...LegacyDestination (no authority import advertised), ...ConflictAndFailure (another writer
+after observation keeps its version and reports a conflict; a failed import fails only its key).
+Mutations: renegotiation disabled -> Equivalent fails; stale check disabled -> Equivalent fails;
+always renegotiating -> passes (the check is an optimisation that saves a round trip).
+Regression: 255 replicate/fork/authority tests pass; targeted -race clean (raw/s3-race.txt).
+
+Not done: a batched authority protocol (one export and one import for many objects). With the prefix
+overlapped, the serial path is one import per object; batching imports would need new endpoints,
+capability negotiation and per-object partial failure in one request. That is a protocol change for the
+remaining ~1 RTT/object; IDEAS.md.

@@ -1,0 +1,34 @@
+File: A.test
+Build ID: eb65611e331ff4ed3ed1ebf587269be30f5fe436
+Type: cpu
+Time: 2026-12-10 06:10:53 UTC
+Duration: 4.65s, Total samples = 6.14s (132.02%)
+Showing nodes accounting for 6.04s, 98.37% of 6.14s total
+Dropped 36 nodes (cum <= 0.03s)
+Showing top 25 nodes out of 80
+      flat  flat%   sum%        cum   cum%
+     3.93s 64.01% 64.01%      3.93s 64.01%  crypto/internal/fips140/sha256.blockSHANI
+     1.26s 20.52% 84.53%      1.26s 20.52%  internal/runtime/syscall/linux.Syscall6
+     0.33s  5.37% 89.90%      0.33s  5.37%  runtime.memmove
+     0.23s  3.75% 93.65%      0.23s  3.75%  runtime.futex
+     0.23s  3.75% 97.39%      0.26s  4.23%  zeros3.df57Body
+     0.01s  0.16% 97.56%      3.94s 64.17%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s  0.16% 97.72%      0.13s  2.12%  runtime.chansend
+     0.01s  0.16% 97.88%      0.12s  1.95%  runtime.send
+     0.01s  0.16% 98.05%      0.12s  1.95%  runtime.systemstack
+     0.01s  0.16% 98.21%      0.21s  3.42%  runtime.wakep
+     0.01s  0.16% 98.37%      1.27s 20.68%  syscall.RawSyscall6
+         0     0% 98.37%      0.11s  1.79%  _.goready.func1
+         0     0% 98.37%      3.93s 64.01%  crypto/internal/fips140/sha256.block
+         0     0% 98.37%         2s 32.57%  crypto/sha256.Sum256
+         0     0% 98.37%      0.06s  0.98%  internal/poll.(*FD).Fsync
+         0     0% 98.37%      0.06s  0.98%  internal/poll.(*FD).Fsync.func1 (inline)
+         0     0% 98.37%      0.35s  5.70%  internal/poll.(*FD).Pread
+         0     0% 98.37%      0.35s  5.70%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 98.37%      0.75s 12.21%  internal/poll.(*FD).Write
+         0     0% 98.37%      0.06s  0.98%  internal/poll.ignoringEINTR (inline)
+         0     0% 98.37%      0.35s  5.70%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 98.37%      0.76s 12.38%  internal/poll.ignoringEINTRIO (inline)
+         0     0% 98.37%      0.10s  1.63%  internal/syscall/unix.Unlinkat
+         0     0% 98.37%      0.35s  5.70%  os.(*File).ReadAt
+         0     0% 98.37%      0.06s  0.98%  os.(*File).Sync
