@@ -56,3 +56,11 @@ that regular file, not a symlink. A final checked link provides
 the usual artifact path for the patch receipt. The choice is
 saved for exact retry. Unchanged builds still use the original
 path and reuse their existing fingerprints.
+
+The same regular alternate-output mechanism handles a test
+executable's final ext4 copy failure. `select-test-output.sh`
+records only the selected binary location; `run_executable_phase`
+still fingerprints the actual file and reruns only that missing
+compiler/test phase. Fingerprinted older test archives may be
+linked from a verified temporary archive; restoration verifies
+their decompressed bytes and fails closed if the target vanished.

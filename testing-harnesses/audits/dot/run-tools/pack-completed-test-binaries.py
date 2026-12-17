@@ -33,7 +33,13 @@ def main():
             if len(present)!=1:raise ValueError(f"ambiguous or missing binary {stage} {lane}")
             binary=present[0]
             archived=binary.with_suffix(".test.gz")
-            if binary.is_symlink() or archived.is_symlink():raise ValueError(f"not a standalone archive path: {binary}")
+            if binary.is_symlink():raise ValueError(f"not a standalone binary path: {binary}")
+            if archived.is_symlink():
+                target=Path(os.readlink(archived))
+                base=re.escape(archived.name)
+                if (not re.fullmatch(r"/tmp/zeros3-fingerprinted-tests\.[A-Za-z0-9]{6}/"+base,str(target))
+                or target.is_symlink() or not target.is_file()):
+                    raise ValueError(f"missing or unexpected exact archive target: {archived}")
             if cfg.restore:
                 if binary.exists():
                     with binary.open("rb") as src:

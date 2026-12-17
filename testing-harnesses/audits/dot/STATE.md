@@ -303,3 +303,13 @@
   arm64 output. MA4786 clean DeleteObjects qualification active.
   MA4772 recovered ordinary earlier; its remaining race executable
   will use regular alternate storage after the final-copy ENOSPC.
+
+## 05:07 live-delete holdout
+
+- MA4786 standalone DeleteObjects candidate passed ten ordinary
+  groups, including concurrent signed delete/reopen and journal
+  group failure. Race, retire-all and Linux artifacts remain pending.
+- [MA4788](ma4788/PLAN.md) queues a fresh live-object holdout for
+  the measured allocation experiment. Separate payload dispatch,
+  actual journal bytes and sustained throughput; do not attribute
+  missing-key timing to live journal writes.

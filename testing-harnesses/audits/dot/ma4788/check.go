@@ -1,0 +1,141 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/xml"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestMA4788LiveDeleteHoldout(t *testing.T) {
+	mount := os.Getenv("MA4788_FS")
+	if mount == "" {
+		t.Fatal("missing ext4 fixture directory")
+	}
+	old := rootDeleteShapeMA4776
+	defer func() { rootDeleteShapeMA4776 = old }()
+	type obs struct {
+		code int
+		body []byte
+	}
+	c := Credentials{AccessKeyID: "AKIAMA4788FIXTURE", SecretAccessKey: "MA4788LocalSignedDeleteFixture123456"}
+	for _, n := range []int{64, 256} {
+		var xmlBody strings.Builder
+		xmlBody.WriteString("<Delete>")
+		keys := make([]string, n)
+		for i := range n {
+			keys[i] = fmt.Sprintf("live/%05d-é", i)
+			fmt.Fprintf(&xmlBody, "<Object><Key>%s</Key></Object>", keys[i])
+		}
+		xmlBody.WriteString("</Delete>")
+		body := []byte(xmlBody.String())
+		payloadSHA := sha256.Sum256(body)
+		var canon obs
+		for round := range 6 {
+			for k := range 3 {
+				arm := (round + k) % 3
+				a := []int{0, 7, 0}[arm]
+				name := fmt.Sprintf("n%d/round%d/arm%d", n, round, arm)
+				t.Run(name, func(t *testing.T) {
+					must := func(e error) {
+						t.Helper()
+						if e != nil {
+							t.Fatal(e)
+						}
+					}
+					root, e := os.MkdirTemp(mount, "ma4788-fresh-")
+					must(e)
+					defer os.RemoveAll(root)
+					s, e := OpenStore(root)
+					must(e)
+					defer func() {
+						if s != nil {
+							s.Close()
+						}
+					}()
+					must(s.CreateBucket("b"))
+					rootDeleteShapeMA4776 = 0
+					for i, k := range keys {
+						data := bytes.Repeat([]byte(fmt.Sprintf("%04d/", i)), 1+i%33)
+						_, e = s.PutObject("b", k, data, "text/plain", nil)
+						must(e)
+					}
+					s.sealSegments()
+					p, e := s.ListObjectsV2("b", "", "", "", 1000)
+					must(e)
+					if len(p.contents) != n {
+						t.Fatal("fixture missing live objects")
+					}
+					journal := filepath.Join(root, "journal", "visibility.log")
+					before, e := os.Stat(journal)
+					must(e)
+					srv := NewServer(s, c, "us-east-1")
+					req := httptest.NewRequest(http.MethodPost, "/b?delete", bytes.NewReader(body))
+					must(signSigV4Request(req, c, "us-east-1", hex.EncodeToString(payloadSHA[:]), time.Now()))
+					w := httptest.NewRecorder()
+					rootDeleteShapeMA4776 = a
+					runtime.GC()
+					var a0, a1 runtime.MemStats
+					runtime.ReadMemStats(&a0)
+					stamp := time.Now()
+					srv.ServeHTTP(w, req)
+					ns := time.Since(stamp).Nanoseconds()
+					runtime.ReadMemStats(&a1)
+					after, e := os.Stat(journal)
+					must(e)
+					delta := after.Size() - before.Size()
+					if delta <= 0 {
+						t.Fatalf("did not measure durable delete frames: %d bytes", delta)
+					}
+					var result deleteResultXML
+					must(xml.Unmarshal(w.Body.Bytes(), &result))
+					if w.Code != 200 || len(result.Deleted) != n || len(result.Errors) != 0 {
+						t.Fatalf("unexpected signed delete response %d %+v", w.Code, result)
+					}
+					for i, d := range result.Deleted {
+						if d.Key != keys[i] {
+							t.Fatal("order differs", i)
+						}
+					}
+					if canon.code == 0 {
+						canon = obs{w.Code, bytes.Clone(w.Body.Bytes())}
+					}
+					if w.Code != canon.code || !bytes.Equal(w.Body.Bytes(), canon.body) {
+						t.Fatal("wire result differs across fresh stores")
+					}
+					must(s.Close())
+					s = nil
+					s, e = OpenStore(root)
+					must(e)
+					p, e = s.ListObjectsV2("b", "", "", "", 1000)
+					must(e)
+					if len(p.contents) != 0 {
+						t.Fatal("acknowledged delete lost after reopen")
+					}
+					for _, i := range []int{0, n / 2, n - 1} {
+						hist, _, e := s.ListVersions("b", keys[i])
+						must(e)
+						if len(hist) != 1 {
+							t.Fatalf("history for %s has %d versions", keys[i], len(hist))
+						}
+					}
+					v, e := s.Verify(true)
+					must(e)
+					if !v.OK() {
+						t.Fatalf("reopened deep verify %+v", v)
+					}
+					t.Logf("MA4788 n=%d round=%d arm=%d ns=%d bytes=%d mallocs=%d journal_bytes=%d", n, round, arm, ns, a1.TotalAlloc-a0.TotalAlloc, a1.Mallocs-a0.Mallocs, delta)
+				})
+			}
+		}
+	}
+}
