@@ -136,3 +136,10 @@ writes phase receipts. If a path uses an alternate mount, the tool
 preserves it rather than dereferencing it and removing a target. Reuse
 existing successful phases; do not invoke an entire closed launcher
 just to restore its binary. This capacity step holds all three locks.
+
+The routine planner skips archive-only and alternate-symlink paths
+because they offer no native bytes to reclaim. This only avoids
+revalidating old archives during a capacity search; the explicit
+restore and any archive/new-original retirement still verify every
+byte. The fake-filesystem dispatch test covers archive-only files,
+existing originals, and alternate-mount links.

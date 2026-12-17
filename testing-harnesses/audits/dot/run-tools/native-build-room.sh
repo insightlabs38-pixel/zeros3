@@ -1,24 +1,36 @@
-# Call after the dedicated compiler cache reclaim, while both native locks are
-# held and before building. Only archive exact completed older test binaries.
+# Call after dedicated compiler-cache reclaim, while serial native locks
+# are held and before running a pressure-prone phase.
 native_build_room() {
-    local target="${1:-760}" avail scratch stage
+    local target="${1:-760}" avail scratch stage lane a b
     avail="$(df -m . | awk 'NR==2{print $4}')"
     scratch="$(df -m /tmp | awk 'NR==2{print $4}')"
     if (( avail >= target || avail < 60 || scratch < 120 )); then return 0; fi
     for stage in ma4760 ma4764 ma4768 ma4774 ma4780 ma4782 ma4846 ma4848 ma4858 ma4866 ma4868 ma4874 ma4878 ma4880 ma4882 ma4884 ma4886 ma4888 ma4890 ma4892 ma4894 ma4898 ma4908 ma4912 ma4910; do
         [[ -f "$stage/run.exit" ]] && grep -qx 0 "$stage/run.exit" || continue
-        if ! python3 run-tools/pack-completed-test-binaries.py "$stage"; then
-            printf 'Capacity archive retained originals for %s\n' "$stage" >&2
-        fi
-        avail="$(df -m . | awk 'NR==2{print $4}')"
-        if (( avail >= target )); then break; fi
+        for lane in focus race; do
+            a="$stage/tmp/owner-$lane.test"; b="$stage/tmp/$lane.test"
+            # No native original means nothing to reclaim. Rehydration still
+            # verifies the entire archive using the existing explicit tool.
+            if [[ ( -f "$a" && ! -L "$a" ) || ( -f "$b" && ! -L "$b" ) ]]; then
+                if ! python3 run-tools/pack-completed-test-binaries.py --lane "$lane" "$stage"; then
+                    printf 'Capacity archive retained originals for %s %s\n' "$stage" "$lane" >&2
+                fi
+                avail="$(df -m . | awk 'NR==2{print $4}')"
+            fi
+            if (( avail >= target )); then break 2; fi
+        done
     done
     if (( avail < target )) && [[ -f ma4910/accepted-phases.json ]] && grep -qx 0 ma4910/run.exit; then
-        if ! python3 run-tools/pack-completed-test-binaries.py --lane linux-amd64 --lane linux-arm64 ma4910; then
-            printf 'Capacity archive retained remaining cross-build originals
-' >&2
-        fi
-        avail="$(df -m . | awk 'NR==2{print $4}')"
+        for lane in linux-amd64 linux-arm64; do
+            a="ma4910/tmp/build-${lane#linux-}"
+            if [[ -f "$a" && ! -L "$a" ]]; then
+                if ! python3 run-tools/pack-completed-test-binaries.py --lane "$lane" ma4910; then
+                    printf 'Capacity archive retained %s original\n' "$lane" >&2
+                fi
+                avail="$(df -m . | awk 'NR==2{print $4}')"
+            fi
+            if (( avail >= target )); then break; fi
+        done
     fi
     printf 'Native ext4 capacity before build: %s MiB\n' "$avail" >&2
 }
