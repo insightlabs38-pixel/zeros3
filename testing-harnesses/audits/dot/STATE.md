@@ -32,7 +32,10 @@
   stock proof on all four DF122 fixtures; [MA4688](ma4688/PLAN.md) qualifies
   the clean patch independently.
   [Recovery](run-tools/df121122-recovery.md) rejects the wrong owner pin.
-  [MA4684](ma4684/PLAN.md) prices actual Go reply retention independently.
+  [MA4684](ma4684/README.md) measured lower wide-reply heap;
+  [MA4690](ma4690/PLAN.md) balances the initial serialization cost.
+  [MA4694](ma4694/PLAN.md) qualifies the deferred fork descriptor only
+  after both MA4680 modes match.
 
 - [MA4666](ma4666/README.md) typed registry codec qualified: five byte-exact
   sizes, signed/owner recovery, both Linux builds and exact inverse.

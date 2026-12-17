@@ -150,17 +150,20 @@ func TestMA4692NativeTinyRepackOffload(t *testing.T) {
 					t.Fatal("missing retained chunk")
 				}
 				remote := remoteBodyAt(st.packs[loc.pack].path)
-				if remote == nil || remote.side.Size == 0 {
+				if remote == nil || remote.side.Size == 0 || remote.side.ObjectSize == 0 {
 					t.Fatal("missing remote sidecar")
 				}
 				var keptObjectBytes int64
 				for _, p := range st.packs {
 					peer := remoteBodyAt(p.path)
 					if p.tier == tierCold && peer != nil && peer.side.Key == remote.side.Key {
+						if peer.side.ObjectSize != remote.side.ObjectSize {
+							t.Fatal("inconsistent remote object sizes")
+						}
 						keptObjectBytes += peer.side.Size
 					}
 				}
-				if keptObjectBytes == 0 {
+				if keptObjectBytes == 0 || keptObjectBytes > remote.side.ObjectSize {
 					t.Fatal("missing authenticated constituent geometry")
 				}
 				if unique {
@@ -169,7 +172,7 @@ func TestMA4692NativeTinyRepackOffload(t *testing.T) {
 						t.Fatal("survivor mismatch", e)
 					}
 				}
-				t.Logf("MA4692 unique=%t target=%d packs_before=%d packs_after=%d initial_blocks=%d repacked_blocks=%d final_stub_sidecar=%d objects=%d proof_bytes=%d same_remote_object_member_bytes=%d carry_proven=%d", unique, target, count, merged, initial, after, local, rep.Objects, rep.VerifyBytes, keptObjectBytes, repack.RecordsSealProven)
+				t.Logf("MA4692 unique=%t target=%d packs_before=%d packs_after=%d initial_blocks=%d repacked_blocks=%d final_stub_sidecar=%d objects=%d proof_bytes=%d same_remote_object_member_bytes=%d retained_remote_object_bytes=%d carry_proven=%d", unique, target, count, merged, initial, after, local, rep.Objects, rep.VerifyBytes, keptObjectBytes, remote.side.ObjectSize, repack.RecordsSealProven)
 			})
 		}
 	}
