@@ -17,6 +17,9 @@ or the constituent patches, not both.
   link proofs and the durability barrier. [Packed holdout](ma4578/README.md):
   29% / 51% / 37% less process allocation for capture / linked / restore,
   unchanged verified bytes; tmpfs and no general latency improvement.
+  [MA4628 actual ext4](ma4628/README.md) reproduces the allocation
+  direction in both modes, with mixed timing and retained blocks at parity
+  to within one 4 KiB block.
 - [MA4576: guarded manifest reply sizing](ma4576/README.md). Declared
   295 kB replies cut allocation 37%; unknown and large replies stay on
   the old path. No SHA or publication change.

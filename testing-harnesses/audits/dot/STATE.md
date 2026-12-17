@@ -9,9 +9,9 @@
 - 01:34 continuation: [MA4626](ma4626/README.md) seals the exact-consumed
   inventory binding and verifier scratch in one stamp. Two focused plus
   nine owner groups passed normal/race, dual Linux and exact inverse.
-  [MA4628](ma4628/PLAN.md) stock focus/race and scratch focus passed on
-  real ext4 with the exact fixtures and signed reads. Scratch race was
-  refused with 507 in fixture setup and is queued for idempotent retry.
+- 02:00 continuation: [MA4628](ma4628/README.md) actual-ext4 packed
+  holdout passed both arms normally and under race, reusing three phases.
+  Allocations fell; no stable device-write or timing claim.
 - [Read the recovery guide](run-tools/df119120-recovery.md). Check exact
   owner and both native locks before resuming anything; do not rerun a
   matching successful phase. [Hosted checker](run-tools/inspect-hosted-phases.js)
@@ -24,9 +24,9 @@
 
 ## Current native queue
 
-- [MA4628](ma4628/PLAN.md) is the real ext4 packed holdout. MA4604's
-  earlier tmpfs fixture was not ext4 evidence. Own-marker guard fixed
-  and allowlisted launchers checked. Only one ext4 holdout should run.
+- [MA4644](ma4644/PLAN.md) is the active standalone registry composition.
+  [MA4628](ma4628/README.md) is the completed real ext4 holdout;
+  the earlier MA4604 tmpfs fixture is not ext4 evidence.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
   inventory write formatting controls, not a capture change.
 - [MA4654](ma4654/PLAN.md) makes a wide group through the real signed
@@ -34,8 +34,6 @@
 - [MA4650](ma4650/PLAN.md) qualifies the plain-pack-only verifier
   with short-response retry. [MA4652](ma4652/PLAN.md) independently
   qualifies the genuine bundle ring and wraps its footer on signed input.
-- Only the missing MA4628 scratch race phase is active in its own
-  replay-safe launcher. Earlier exact ext4 receipts were retained.
 - [MA4636](ma4636/PLAN.md): typed one-marshal registry seal, requeued after
   its copied mount precheck prevented any test from running.
 - [MA4648](ma4648/PLAN.md) repeats the actual-ext4 accounting holdout
