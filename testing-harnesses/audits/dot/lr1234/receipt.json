@@ -1,0 +1,122 @@
+{
+  "identical/3": {
+    "trials": 48,
+    "stockPeak": 73728,
+    "skipPeak": 24576,
+    "mergePeak": 24576,
+    "mergeNoExactPeak": 36864,
+    "stockWrites": 12288,
+    "mergeWrites": 0,
+    "mergeComparisons": 0
+  },
+  "identical/12": {
+    "trials": 48,
+    "stockPeak": 294912,
+    "skipPeak": 24576,
+    "mergePeak": 49152,
+    "mergeNoExactPeak": 61440,
+    "stockWrites": 12288,
+    "mergeWrites": 0,
+    "mergeComparisons": 0
+  },
+  "identical/48": {
+    "trials": 48,
+    "stockPeak": 1179648,
+    "skipPeak": 24576,
+    "mergePeak": 73728,
+    "mergeNoExactPeak": 86016,
+    "stockWrites": 12288,
+    "mergeWrites": 0,
+    "mergeComparisons": 0
+  },
+  "near/3": {
+    "trials": 48,
+    "stockPeak": 73728,
+    "skipPeak": 73728,
+    "mergePeak": 38880,
+    "mergeNoExactPeak": 38880,
+    "stockWrites": 13632,
+    "mergeWrites": 26592,
+    "mergeComparisons": 52992
+  },
+  "near/12": {
+    "trials": 48,
+    "stockPeak": 294912,
+    "skipPeak": 294912,
+    "mergePeak": 67488,
+    "mergeNoExactPeak": 67488,
+    "stockWrites": 19680,
+    "mergeWrites": 157344,
+    "mergeComparisons": 312768
+  },
+  "near/48": {
+    "trials": 48,
+    "stockPeak": 1179648,
+    "skipPeak": 1179648,
+    "mergePeak": 114912,
+    "mergeNoExactPeak": 114912,
+    "stockWrites": 43872,
+    "mergeWrites": 728736,
+    "mergeComparisons": 1445184
+  },
+  "disjoint/3": {
+    "trials": 48,
+    "stockPeak": 73728,
+    "skipPeak": 73728,
+    "mergePeak": 73728,
+    "mergeNoExactPeak": 73728,
+    "stockWrites": 36864,
+    "mergeWrites": 61440,
+    "mergeComparisons": 122688
+  },
+  "disjoint/12": {
+    "trials": 48,
+    "stockPeak": 294912,
+    "skipPeak": 294912,
+    "mergePeak": 294912,
+    "mergeNoExactPeak": 294912,
+    "stockWrites": 147456,
+    "mergeWrites": 540672,
+    "mergeComparisons": 1079424
+  },
+  "disjoint/48": {
+    "trials": 48,
+    "stockPeak": 1179648,
+    "skipPeak": 1179648,
+    "mergePeak": 1179648,
+    "mergeNoExactPeak": 1179648,
+    "stockWrites": 589824,
+    "mergeWrites": 3342336,
+    "mergeComparisons": 6672384
+  },
+  "mixed/3": {
+    "trials": 48,
+    "stockPeak": 47248,
+    "skipPeak": 47248,
+    "mergePeak": 32154,
+    "mergeNoExactPeak": 32154,
+    "stockWrites": 13028,
+    "mergeWrites": 24157,
+    "mergeComparisons": 46336
+  },
+  "mixed/12": {
+    "trials": 48,
+    "stockPeak": 185600,
+    "skipPeak": 185600,
+    "mergePeak": 60767,
+    "mergeNoExactPeak": 60767,
+    "stockWrites": 24700,
+    "mergeWrites": 154611,
+    "mergeComparisons": 299156
+  },
+  "mixed/48": {
+    "trials": 48,
+    "stockPeak": 730368,
+    "skipPeak": 730368,
+    "mergePeak": 139893,
+    "mergeNoExactPeak": 139893,
+    "stockWrites": 64178,
+    "mergeWrites": 750197,
+    "mergeComparisons": 1459800
+  }
+}

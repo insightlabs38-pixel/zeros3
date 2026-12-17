@@ -1,0 +1,7 @@
+# LR1234: early protected-run coalescing vs repeating union writes
+
+The pinned DF123/124 collector validates every registry-bound root, keeps every sorted ID run, then allocates the merged backing slice by total input rows. The exact earliest root's Size wins on duplicate IDs. This hosted experiment compares the implied peak row slots with two alternatives while keeping that ordering, not Go RSS or network cost.
+
+`node oracle.js` checks 576 synthetic orders (four overlap families, three root counts, 48 seeds), preserving every sorted ID and its earliest size. At 48 roots, early exact duplicate removal used 1/48 of stock peak row slots on identical backups. Balanced two-pass unions reduced modeled peak slots to about 9.7% on near-overlap and 19% on mixed roots, but wrote 16.6× and 11.7× as many output rows. Disjoint roots gained no modeled peak reduction and wrote 5.7× more. The copy count excludes byte reads and first-root decoding; item comparison charges include both count and emission passes. Do not claim a whole remote collect win.
+
+The favorable low-risk lead is exact duplicate elimination after each root has passed its full registry/hash binding. Near-overlap merge remains experimental. MA4994 measures actual Go memory/convergence; MA4998 leaves the signed caller, protected read and later invalid-root refusal as explicit gates. The deletion predicate and provider authority remain unchanged.
