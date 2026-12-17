@@ -1,0 +1,25 @@
+=== RUN   TestDF123ListReleasesDescriptors
+--- PASS: TestDF123ListReleasesDescriptors (0.04s)
+=== RUN   TestDF124SyncRetriesReplaySafeFaults
+=== RUN   TestDF124SyncRetriesReplaySafeFaults/reset/_zeros3/v1/info
+=== RUN   TestDF124SyncRetriesReplaySafeFaults/reset/_zeros3/v2/chunks/upload
+=== RUN   TestDF124SyncRetriesReplaySafeFaults/lost/_zeros3/v2/chunks/upload
+=== RUN   TestDF124SyncRetriesReplaySafeFaults/busy/_zeros3/v2/chunks/upload
+=== RUN   TestDF124SyncRetriesReplaySafeFaults/cut/_zeros3/v2/negotiate
+=== RUN   TestDF124SyncRetriesReplaySafeFaults/reset/_zeros3/v2/negotiate
+--- PASS: TestDF124SyncRetriesReplaySafeFaults (0.76s)
+    --- PASS: TestDF124SyncRetriesReplaySafeFaults/reset/_zeros3/v1/info (0.06s)
+    --- PASS: TestDF124SyncRetriesReplaySafeFaults/reset/_zeros3/v2/chunks/upload (0.04s)
+    --- PASS: TestDF124SyncRetriesReplaySafeFaults/lost/_zeros3/v2/chunks/upload (0.05s)
+    --- PASS: TestDF124SyncRetriesReplaySafeFaults/busy/_zeros3/v2/chunks/upload (0.52s)
+    --- PASS: TestDF124SyncRetriesReplaySafeFaults/cut/_zeros3/v2/negotiate (0.06s)
+    --- PASS: TestDF124SyncRetriesReplaySafeFaults/reset/_zeros3/v2/negotiate (0.04s)
+=== RUN   TestDF124DirectoryWindowRetries
+=== RUN   TestDF124DirectoryWindowRetries//_zeros3/v3/describe
+=== RUN   TestDF124DirectoryWindowRetries//_zeros3/v2/negotiate
+=== RUN   TestDF124DirectoryWindowRetries//_zeros3/v2/chunks/upload
+--- PASS: TestDF124DirectoryWindowRetries (0.07s)
+    --- PASS: TestDF124DirectoryWindowRetries//_zeros3/v3/describe (0.02s)
+    --- PASS: TestDF124DirectoryWindowRetries//_zeros3/v2/negotiate (0.02s)
+    --- PASS: TestDF124DirectoryWindowRetries//_zeros3/v2/chunks/upload (0.03s)
+PASS

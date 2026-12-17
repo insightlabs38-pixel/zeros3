@@ -213,3 +213,9 @@
   follows only when exact old-owner patch receipts exist.
 - Continue source/connector work when validation is blocked by
   runner loss. Preserve the authority failure and rerun distinction.
+
+- [MA4764](ma4764/README.md) new-owner intake passed 15+15 groups
+  and three focused retire-all. [MA4770](ma4770/PLAN.md) is the bounded
+  signed replay-digest experiment; MA4766/68 cover descriptors and
+  LIST locators. Old-owner MA4762 process-child normal passed after
+  a test compile typo was corrected; race still running as of 04:29.
