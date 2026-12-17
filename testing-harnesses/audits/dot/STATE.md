@@ -55,7 +55,8 @@
   [MA4698](ma4698/README.md) cut whole-planning allocations on real packs.
   [MA4708](ma4708/README.md) qualified the clean patch, including cold
   inline metadata residency, retire-all controls and both Linux builds.
-  [MA4716](ma4716/README.md) isolated a large resident-lookup win;
+  [MA4712](ma4712/README.md) proved direct metadata lookup exact in
+  real offload; [MA4716](ma4716/README.md) isolated a resident-index win;
   [MA4720](ma4720/PLAN.md) tests persisted lookup separately.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
   inventory write formatting controls, not a capture change.

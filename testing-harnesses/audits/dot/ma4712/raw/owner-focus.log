@@ -1,0 +1,42 @@
+=== RUN   TestMA4712KeepInlineManifestCold
+--- PASS: TestMA4712KeepInlineManifestCold (0.34s)
+=== RUN   TestMA4712WholeOffloadLocatorUsage
+MA4712 hot=0 ignore=false round=0 arm=0 packs=12 groups=7 allocated=428360 ns=905127
+MA4712 hot=0 ignore=false round=0 arm=1 packs=12 groups=7 allocated=421352 ns=1086140
+MA4712 hot=0 ignore=false round=0 arm=2 packs=12 groups=7 allocated=428360 ns=1553906
+MA4712 hot=0 ignore=false round=1 arm=1 packs=12 groups=7 allocated=421352 ns=627838
+MA4712 hot=0 ignore=false round=1 arm=2 packs=12 groups=7 allocated=436752 ns=594677
+MA4712 hot=0 ignore=false round=1 arm=0 packs=12 groups=7 allocated=436800 ns=751314
+MA4712 hot=0 ignore=false round=2 arm=2 packs=12 groups=7 allocated=428360 ns=1019118
+MA4712 hot=0 ignore=false round=2 arm=0 packs=12 groups=7 allocated=428360 ns=784724
+MA4712 hot=0 ignore=false round=2 arm=1 packs=12 groups=7 allocated=429744 ns=637011
+MA4712 hot=0 ignore=true round=0 arm=0 packs=12 groups=3 allocated=432240 ns=812917
+MA4712 hot=0 ignore=true round=0 arm=1 packs=12 groups=3 allocated=425232 ns=700848
+MA4712 hot=0 ignore=true round=0 arm=2 packs=12 groups=3 allocated=432240 ns=672536
+MA4712 hot=0 ignore=true round=1 arm=1 packs=12 groups=3 allocated=416840 ns=584402
+MA4712 hot=0 ignore=true round=1 arm=2 packs=12 groups=3 allocated=432240 ns=852547
+MA4712 hot=0 ignore=true round=1 arm=0 packs=12 groups=3 allocated=423848 ns=635400
+MA4712 hot=0 ignore=true round=2 arm=2 packs=12 groups=3 allocated=423848 ns=789041
+MA4712 hot=0 ignore=true round=2 arm=0 packs=12 groups=3 allocated=423848 ns=678935
+MA4712 hot=0 ignore=true round=2 arm=1 packs=12 groups=3 allocated=425232 ns=639175
+MA4712 hot=1024 ignore=false round=0 arm=0 packs=12 groups=7 allocated=6239872 ns=11170134
+MA4712 hot=1024 ignore=false round=0 arm=1 packs=12 groups=7 allocated=6239752 ns=15636497
+MA4712 hot=1024 ignore=false round=0 arm=2 packs=12 groups=7 allocated=6248552 ns=15065755
+MA4712 hot=1024 ignore=false round=1 arm=1 packs=12 groups=7 allocated=6239768 ns=8674743
+MA4712 hot=1024 ignore=false round=1 arm=2 packs=12 groups=7 allocated=6239696 ns=8610010
+MA4712 hot=1024 ignore=false round=1 arm=0 packs=12 groups=7 allocated=6247912 ns=15130002
+MA4712 hot=1024 ignore=false round=2 arm=2 packs=12 groups=7 allocated=6248104 ns=30855374
+MA4712 hot=1024 ignore=false round=2 arm=0 packs=12 groups=7 allocated=6231480 ns=21309502
+MA4712 hot=1024 ignore=false round=2 arm=1 packs=12 groups=7 allocated=6231360 ns=7229374
+MA4712 hot=1024 ignore=true round=0 arm=0 packs=12 groups=3 allocated=6226792 ns=15301541
+MA4712 hot=1024 ignore=true round=0 arm=1 packs=12 groups=3 allocated=6226848 ns=10343537
+MA4712 hot=1024 ignore=true round=0 arm=2 packs=12 groups=3 allocated=6243224 ns=7583619
+MA4712 hot=1024 ignore=true round=1 arm=1 packs=12 groups=3 allocated=6227040 ns=8684802
+MA4712 hot=1024 ignore=true round=1 arm=2 packs=12 groups=3 allocated=6243224 ns=8119488
+MA4712 hot=1024 ignore=true round=1 arm=0 packs=12 groups=3 allocated=6226792 ns=9606874
+MA4712 hot=1024 ignore=true round=2 arm=2 packs=12 groups=3 allocated=6235360 ns=11389240
+MA4712 hot=1024 ignore=true round=2 arm=0 packs=12 groups=3 allocated=6235360 ns=10141882
+MA4712 hot=1024 ignore=true round=2 arm=1 packs=12 groups=3 allocated=6235688 ns=9020749
+--- PASS: TestMA4712WholeOffloadLocatorUsage (0.88s)
+PASS
+ok  	zeros3	1.237s
