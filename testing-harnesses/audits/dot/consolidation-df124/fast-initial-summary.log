@@ -1,0 +1,16 @@
+t1run: 135 of 2422 selected tests have no recorded cost in <candidate worktree>/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+    zeros3_authority_test.go:1045: git show dfbbc8b95a25814840a124df0b88be3d1ad44008:zeros3.go: exit status 128
+--- FAIL: TestAuthorityBundleExportToOldBinary (0.02s)
+    zeros3_authority_test.go:1045: git show dfbbc8b95a25814840a124df0b88be3d1ad44008:zeros3.go: exit status 128
+--- FAIL: TestAuthorityClosureSyncReplication (0.45s)
+    zeros3_b9_test.go:666: git show 1e261c299e52478f736ba88b803c53eed8298489:zeros3.go: exit status 128
+--- FAIL: TestB9OldBinaryRefuses (0.00s)
+    zeros3_df104_test.go:78: round 1: suffix 20227 bytes, checkpoint 2243 bytes
+--- FAIL: TestDF104DebtCheckpoint (0.32s)
+    zeros3_authority_test.go:1045: git show dfbbc8b95a25814840a124df0b88be3d1ad44008:zeros3.go: exit status 128
+--- FAIL: TestDF40PrefeatureBinaryManifests (0.01s)
+    zeros3_df52_test.go:469: git show e4958a4f35ee7c9386f7c76e807488dd503b74d1:zeros3.go: exit status 128
+--- FAIL: TestDF52OldBuildRefuses (0.01s)
+    zeros3_df61_test.go:136: git show da792220ec1425b42bd2203f9610422e2a2f6865:zeros3.go: exit status 128
+--- FAIL: TestDF61MixedSegmentsAndUpgrade (0.01s)
+t1run normal (subset, non-strict): 2422 selected of 2795, 2422 fresh, 0 reused: 2120 pass, 295 skip, 7 fail; 0 unexpected skips, 7 failing; build 3.1s wall 59.2s (test wall 425s, cpu 357s = 71% of 9 jobs, idle slots 15s, peak rss 1023 MiB, scratch 183 MiB) bin=11717bc60ac4 id=680022d2 run=20261217T213210Z-2ab156b6c881

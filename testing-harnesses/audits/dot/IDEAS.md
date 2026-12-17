@@ -775,3 +775,13 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
   with short remote reads and retries, allocated staging blocks, and
   exact snapshot/protected controls. Do not infer a global strategy from
   loopback or reprice provider requests from reported Go allocations.
+- **Checkpoint cost under sustained late writes.** The consolidation
+  adopts the successful-build recheck from [MA3388](ma3388/README.md):
+  forced quiet-after-busy debt went from 121,920 B to zero. This does
+  not establish the cost of continuous writes at the real 16 MiB
+  floor or provide a trigger for multipart-only writes when idle.
+  For the latter, keep the separate [MA3392](ma3392/README.md) carry.
+  Next: paired sustained and bursty journals at the real threshold,
+  report checkpoint builds and fsync bytes as well as exact reopen
+  and independent full replay. Do not relax the test's suffix bound
+  or let shutdown start an extra worker.

@@ -1,0 +1,7 @@
+=== RUN   TestConsolidationCheckpointDrainsBusyDebt
+    zeros3_consolidation_checkpoint_test.go:71: busy generation drained: covered=9407 file=5771 suffix=121920
+    zeros3_consolidation_checkpoint_test.go:73: quiet suffix still owes a checkpoint: 121920 bytes
+--- FAIL: TestConsolidationCheckpointDrainsBusyDebt (0.11s)
+FAIL
+FAIL	zeros3	0.122s
+FAIL

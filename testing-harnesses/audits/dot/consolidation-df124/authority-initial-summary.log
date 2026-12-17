@@ -1,0 +1,35 @@
+t1run: 130 of 2670 selected tests have no recorded cost in <candidate worktree>/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run: insufficient scratch space for TestRepZ4ModelModelGiBBounded: needs 2048 MiB, budget 2020 MiB (free 2532 MiB under <gate scratch>/t1)
+t1run: 5 of 125 selected tests have no recorded cost in <candidate worktree>/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+    zeros3_authority_test.go:1045: git show dfbbc8b95a25814840a124df0b88be3d1ad44008:zeros3.go: exit status 128
+--- FAIL: TestAuthorityBundleExportToOldBinary (0.01s)
+    zeros3_authority_test.go:1045: git show dfbbc8b95a25814840a124df0b88be3d1ad44008:zeros3.go: exit status 128
+--- FAIL: TestAuthorityClosureSyncReplication (1.21s)
+    zeros3_authority_test.go:7174: git show b1d5e555c03ade67671bc16e3e89c906cf25f1af:zeros3.go: exit status 128
+--- FAIL: TestAuthorityHardCodecsFeatureLifecycle (0.01s)
+    zeros3_authority_test.go:1045: git show dfbbc8b95a25814840a124df0b88be3d1ad44008:zeros3.go: exit status 128
+--- FAIL: TestAuthorityOldBinaryRefusesAndLeavesStoreUntouched (0.00s)
+        strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted
+        strace: ptrace(PTRACE_TRACEME, ...): Operation not permitted
+        strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted
+        strace: ptrace(PTRACE_TRACEME, ...): Operation not permitted
+        strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted
+        strace: ptrace(PTRACE_TRACEME, ...): Operation not permitted
+        strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted
+        strace: ptrace(PTRACE_TRACEME, ...): Operation not permitted
+        strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted
+        strace: ptrace(PTRACE_TRACEME, ...): Operation not permitted
+        strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted
+        strace: ptrace(PTRACE_TRACEME, ...): Operation not permitted
+--- FAIL: TestAuthorityPersistenceLossModel (5.28s)
+    zeros3_authority_test.go:1045: git show dfbbc8b95a25814840a124df0b88be3d1ad44008:zeros3.go: exit status 128
+--- FAIL: TestAuthorityReplicationToNewAndOldDestinations (0.01s)
+    zeros3_authority_test.go:1045: git show dfbbc8b95a25814840a124df0b88be3d1ad44008:zeros3.go: exit status 128
+--- FAIL: TestAuthorityRevertAllLowersFloorAndOldBinaryReopens (0.01s)
+    zeros3_authority_test.go:7315: git show d0391eb203b939ceb26fd9009d859abaaa5ae045:zeros3.go: exit status 128
+    zeros3_authority_test.go:7315: git show d0391eb203b939ceb26fd9009d859abaaa5ae045:zeros3.go: exit status 128
+    zeros3_authority_test.go:7315: git show d0391eb203b939ceb26fd9009d859abaaa5ae045:zeros3.go: exit status 128
+    zeros3_authority_test.go:7315: git show 89cf2f4aa700d6db8748e8fdde39de115e260e43:zeros3.go: exit status 128
+    zeros3_authority_test.go:7315: git show b2cde270f688037642045107c16f187db421e72a:zeros3.go: exit status 128
+--- FAIL: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds (0.04s)
+t1run normal (subset, strict): 125 selected of 2795, 60 fresh, 65 reused: 106 pass, 11 skip, 8 fail; 0 unexpected skips, 8 failing; build 0.1s wall 33.7s (test wall 250s, cpu 138s = 46% of 9 jobs, idle slots 0s, peak rss 2283 MiB, scratch 146 MiB) bin=11717bc60ac4 id=680022d2 run=20261217T213313Z-1bcb7d9e081c

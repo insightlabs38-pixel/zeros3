@@ -17,3 +17,4 @@ serving	MA4724, MA4778, MA4786, MA4798	Private fork scratch without weakening pr
 serving	MA4896, MA4900, MA4910	Bound wide wire-identical peer descriptions, drop unneeded equivalent descriptors, and size canonical wide commits without a discard marshal. Sender, fallback and compatibility remain.
 hold	MA4772, MA4760, MA5042, MA5046	FD cap vs reopen overhead, narrowly proven contiguous remote carry, and two-pass sorting remain evidence only. MA5046's path reuse overlaps MA4962; fixed array extension not needed.
 hold	MA5034, MA5040, LR1240, LR1246	Provider release under a saturated source cap is a policy trade, not idle backfill. Keep physical, staging, request, and retention measures separate.
+checkpoint	MA3388	Resume an overdue checkpoint after successful advancement, without a fresh foreground request. Keep the exact debt trigger, shutdown/failed-build guards and both recovery paths; MPU-only triggering remains separate.
