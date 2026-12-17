@@ -1,0 +1,38 @@
+=== RUN   TestDF124PeerReplaySafe
+--- PASS: TestDF124PeerReplaySafe (0.00s)
+=== RUN   TestDF124SyncRetriesReplaySafeFaults
+=== RUN   TestDF124SyncRetriesReplaySafeFaults/reset/_zeros3/v1/info
+=== RUN   TestDF124SyncRetriesReplaySafeFaults/reset/_zeros3/v2/chunks/upload
+=== RUN   TestDF124SyncRetriesReplaySafeFaults/lost/_zeros3/v2/chunks/upload
+=== RUN   TestDF124SyncRetriesReplaySafeFaults/busy/_zeros3/v2/chunks/upload
+=== RUN   TestDF124SyncRetriesReplaySafeFaults/cut/_zeros3/v2/negotiate
+=== RUN   TestDF124SyncRetriesReplaySafeFaults/reset/_zeros3/v2/negotiate
+--- PASS: TestDF124SyncRetriesReplaySafeFaults (1.74s)
+    --- PASS: TestDF124SyncRetriesReplaySafeFaults/reset/_zeros3/v1/info (0.26s)
+    --- PASS: TestDF124SyncRetriesReplaySafeFaults/reset/_zeros3/v2/chunks/upload (0.20s)
+    --- PASS: TestDF124SyncRetriesReplaySafeFaults/lost/_zeros3/v2/chunks/upload (0.20s)
+    --- PASS: TestDF124SyncRetriesReplaySafeFaults/busy/_zeros3/v2/chunks/upload (0.64s)
+    --- PASS: TestDF124SyncRetriesReplaySafeFaults/cut/_zeros3/v2/negotiate (0.21s)
+    --- PASS: TestDF124SyncRetriesReplaySafeFaults/reset/_zeros3/v2/negotiate (0.23s)
+=== RUN   TestDF124RetryIsBounded
+--- PASS: TestDF124RetryIsBounded (0.05s)
+=== RUN   TestDF59ReadPeerBody
+    zeros3_df59_test.go:285: 2800 cases
+--- PASS: TestDF59ReadPeerBody (0.91s)
+=== RUN   TestFB02_SnapshotSessionDescribeEqualsFresh
+--- PASS: TestFB02_SnapshotSessionDescribeEqualsFresh (0.03s)
+=== RUN   TestMA4866SignedLengthBoundary
+=== RUN   TestMA4866SignedLengthBoundary/0
+    zeros3_ma4866_test.go:86: MA4866 proto=1 size=0 JSON=358 declared=358
+    zeros3_ma4866_test.go:86: MA4866 proto=2 size=0 JSON=358 declared=358
+=== RUN   TestMA4866SignedLengthBoundary/16777216
+    zeros3_ma4866_test.go:86: MA4866 proto=1 size=16777216 JSON=42099 declared=-1
+    zeros3_ma4866_test.go:86: MA4866 proto=2 size=16777216 JSON=42099 declared=-1
+=== RUN   TestMA4866SignedLengthBoundary/134217728
+    zeros3_ma4866_test.go:86: MA4866 proto=1 size=134217728 JSON=334197 declared=334197
+    zeros3_ma4866_test.go:86: MA4866 proto=2 size=134217728 JSON=334197 declared=334197
+--- PASS: TestMA4866SignedLengthBoundary (2.52s)
+    --- PASS: TestMA4866SignedLengthBoundary/0 (0.01s)
+    --- PASS: TestMA4866SignedLengthBoundary/16777216 (0.25s)
+    --- PASS: TestMA4866SignedLengthBoundary/134217728 (2.25s)
+PASS

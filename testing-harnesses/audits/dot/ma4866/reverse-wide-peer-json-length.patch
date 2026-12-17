@@ -1,0 +1,102 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    61211    Delta sync client, credentials, and parallel transfer
+-//    65625    Bulk logical-chunk transport (v2)
+-//    66566    Recursive directory sync
+-//    67496    Remote replication (`zeros3 replicate`)
+-//    68866    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69841    Namespace (prefix/bucket) replication
+-//    72656    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72864    Snapshots and restore
+-//    75140    Structural diff and inspect (introspection)
+-//    77791    Portable snapshot bundles (`zeros3 bundle`)
+-//    79613    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80493    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100062    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112453    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120353    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121439    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122795    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124027    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125479    Verified decoded-window cache (B9)
+-//   127765    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129121    Windowed and estimated similarity deltas (extracted dcore)
+-//   131380    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139507    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145779    CLI dispatch, HTTP server/startup, and main
++//    65618    Bulk logical-chunk transport (v2)
++//    66559    Recursive directory sync
++//    67489    Remote replication (`zeros3 replicate`)
++//    68859    Peer-assisted corruption repair (`zeros3 repair`)
++//    69834    Namespace (prefix/bucket) replication
++//    72649    Copy-on-write namespace fork (`zeros3 fork`)
++//    72857    Snapshots and restore
++//    75133    Structural diff and inspect (introspection)
++//    77784    Portable snapshot bundles (`zeros3 bundle`)
++//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125472    Verified decoded-window cache (B9)
++//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129114    Windowed and estimated similarity deltas (extracted dcore)
++//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145772    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -61518,19 +61518,12 @@
+ // deliberately distinct, ZeroS3-specific namespace -- never an XML S3
+ // error shape pretending to be a real AWS error.
+ func writeSyncJSON(w http.ResponseWriter, status int, v any) {
+-	writeSyncJSONWithLength(w, status, v, false)
+-}
+-
+-func writeSyncJSONWithLength(w http.ResponseWriter, status int, v any, known bool) {
+ 	data, err := json.Marshal(v)
+ 	if err != nil {
+ 		w.WriteHeader(http.StatusInternalServerError)
+ 		return
+ 	}
+ 	w.Header().Set("Content-Type", "application/json")
+-	if known && status == http.StatusOK && len(data) >= 64<<10 && len(data) <= maxPeerResponseBytes {
+-		w.Header().Set("Content-Length", strconv.Itoa(len(data)))
+-	}
+ 	w.WriteHeader(status)
+ 	_, _ = w.Write(data)
+ }
+@@ -62093,7 +62086,7 @@
+ 			}
+ 		}
+ 	}
+-	writeSyncJSONWithLength(w, http.StatusOK, syncObjectDescriptor{
++	writeSyncJSON(w, http.StatusOK, syncObjectDescriptor{
+ 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: bucket, Key: key, VersionID: entry.manifestUUID,
+ 		RetainedVersion: version,
+@@ -62101,7 +62094,7 @@
+ 		Authoritative:   authoritative != nil, AuthorityComponents: held, AuthorityBases: bases,
+ 		Size: entry.size, ETag: entry.etag, ContentType: entry.contentType,
+ 		Metadata: metadata, Chunks: chunks,
+-	}, true)
++	})
+ }
+ 
+ // rootRef identifies one authoritative GC root -- exactly the same four
+@@ -118637,7 +118630,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e1a959b4ff35d7f2cf98797e48a8baf5e1cc13c8c843f76f7303abc19374a60"
++const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
+ 
+ // END rgProducerSource
+ 
