@@ -15,3 +15,10 @@ Direct lookup can trade a streamed primary scan for random lookups.
 If the native result is promising, test persisted/dense controls
 before selection; the engine's existing batched locator lookup is
 a separate alternative, not assumed equivalent in cost.
+
+The original ordinary run passed. The first race attempt hit HTTP
+507 during the managed mock endpoint's conditional-create setup,
+before the experiment phases. The retry keeps that ordinary receipt
+and gives only the race fixture an ext4 temp directory distinct from
+the Go compiler's temporary directory. Compare racing arms within
+that retry; do not pool its timing with the ordinary fixture.

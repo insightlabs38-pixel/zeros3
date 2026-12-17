@@ -28,5 +28,10 @@ gofmt -w "$temp"/src/zeros3_ma4712*go
 cd "$temp/src"
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3*.go go.mod | sha256sum);$(sha256sum "$root/owner-df121122/manifest.json")"
 run_phase owner-focus "$out/raw/owner-focus.log" go test -count=1 -v -run '^Test(MA4712)' .
-run_phase owner-race "$out/raw/owner-race.log" go test -race -count=1 -v -run '^Test(MA4712)' .
+# Keep the compiler in GOTMPDIR, but give the signed mock endpoint a
+# separate local fixture directory; the first race run got HTTP 507.
+mkdir -p "$out/native-temp"
+findmnt -no FSTYPE -T "$out/native-temp" >"$out/raw/race-storage-fstype.txt"
+grep -qx ext4 "$out/raw/race-storage-fstype.txt"
+run_phase owner-race "$out/raw/owner-race.log" env TMPDIR="$out/native-temp" go test -race -count=1 -v -run '^Test(MA4712)' .
 printf '0\n' >"$out/run.exit"
