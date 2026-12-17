@@ -1,0 +1,71 @@
+=== RUN   TestMA4816ExistingSignedRestore
+=== RUN   TestMA4816ExistingSignedRestore/remote-ordered-conflict-and-delete
+=== RUN   TestMA4816ExistingSignedRestore/remote-ordered-conflict-and-delete/paged=false
+=== RUN   TestMA4816ExistingSignedRestore/remote-ordered-conflict-and-delete/paged=true
+=== RUN   TestMA4816ExistingSignedRestore/current-inline-witness
+=== RUN   TestMA4816ExistingSignedRestore/current-inline-witness/paged=false
+=== RUN   TestMA4816ExistingSignedRestore/current-inline-witness/paged=true
+=== RUN   TestMA4816ExistingSignedRestore/same-store-native-batches
+=== RUN   TestMA4816ExistingSignedRestore/same-store-native-batches/paged=false
+=== RUN   TestMA4816ExistingSignedRestore/same-store-native-batches/paged=true
+=== RUN   TestMA4816ExistingSignedRestore/snapshot-session-compatibility
+=== RUN   TestMA4816ExistingSignedRestore/snapshot-session-compatibility/sessions=true
+=== RUN   TestMA4816ExistingSignedRestore/snapshot-session-compatibility/sessions=false
+--- PASS: TestMA4816ExistingSignedRestore (3.32s)
+    --- PASS: TestMA4816ExistingSignedRestore/remote-ordered-conflict-and-delete (0.94s)
+        --- PASS: TestMA4816ExistingSignedRestore/remote-ordered-conflict-and-delete/paged=false (0.50s)
+        --- PASS: TestMA4816ExistingSignedRestore/remote-ordered-conflict-and-delete/paged=true (0.43s)
+    --- PASS: TestMA4816ExistingSignedRestore/current-inline-witness (1.79s)
+        --- PASS: TestMA4816ExistingSignedRestore/current-inline-witness/paged=false (0.65s)
+        --- PASS: TestMA4816ExistingSignedRestore/current-inline-witness/paged=true (1.14s)
+    --- PASS: TestMA4816ExistingSignedRestore/same-store-native-batches (0.56s)
+        --- PASS: TestMA4816ExistingSignedRestore/same-store-native-batches/paged=false (0.30s)
+        --- PASS: TestMA4816ExistingSignedRestore/same-store-native-batches/paged=true (0.25s)
+    --- PASS: TestMA4816ExistingSignedRestore/snapshot-session-compatibility (0.03s)
+        --- PASS: TestMA4816ExistingSignedRestore/snapshot-session-compatibility/sessions=true (0.01s)
+        --- PASS: TestMA4816ExistingSignedRestore/snapshot-session-compatibility/sessions=false (0.02s)
+=== RUN   TestMA4816LateTypedErrorAndRetry
+--- PASS: TestMA4816LateTypedErrorAndRetry (0.12s)
+=== RUN   TestMA4816RealSignedInventory
+=== RUN   TestMA4816RealSignedInventory/paged=false
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=64 round=0 arm=0 ns=637938 process_alloc=248648 retained=-603112
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=64 round=0 arm=1 ns=450655 process_alloc=238040 retained=40016
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=64 round=0 arm=2 ns=652089 process_alloc=238904 retained=38560
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=64 round=1 arm=1 ns=396564 process_alloc=237600 retained=41192
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=64 round=1 arm=2 ns=405127 process_alloc=246160 retained=45208
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=64 round=1 arm=0 ns=513800 process_alloc=245472 retained=45208
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=64 round=2 arm=2 ns=748389 process_alloc=246160 retained=45240
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=64 round=2 arm=0 ns=497841 process_alloc=245472 retained=45208
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=64 round=2 arm=1 ns=660382 process_alloc=237856 retained=41320
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=24000 round=0 arm=0 ns=135161440 process_alloc=87273944 retained=2705824
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=24000 round=0 arm=1 ns=100905688 process_alloc=81185496 retained=1333528
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=24000 round=0 arm=2 ns=101109390 process_alloc=87273608 retained=2705536
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=24000 round=1 arm=1 ns=91188267 process_alloc=81185800 retained=1331056
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=24000 round=1 arm=2 ns=415498293 process_alloc=87273928 retained=2705536
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=24000 round=1 arm=0 ns=98297136 process_alloc=87273928 retained=2705536
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=24000 round=2 arm=2 ns=90658252 process_alloc=87274344 retained=2705536
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=24000 round=2 arm=0 ns=83140908 process_alloc=87273928 retained=2705536
+    zeros3_ma4816_test.go:156: MA4816 paged=false n=24000 round=2 arm=1 ns=91893607 process_alloc=81186120 retained=1331056
+=== RUN   TestMA4816RealSignedInventory/paged=true
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=64 round=0 arm=0 ns=824760 process_alloc=279720 retained=-22712
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=64 round=0 arm=1 ns=548513 process_alloc=257160 retained=35048
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=64 round=0 arm=2 ns=719251 process_alloc=265448 retained=38968
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=64 round=1 arm=1 ns=649545 process_alloc=257160 retained=34952
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=64 round=1 arm=2 ns=534742 process_alloc=264776 retained=38840
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=64 round=1 arm=0 ns=761134 process_alloc=265032 retained=38968
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=64 round=2 arm=2 ns=521462 process_alloc=264776 retained=38840
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=64 round=2 arm=0 ns=503200 process_alloc=265464 retained=38840
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=64 round=2 arm=1 ns=512549 process_alloc=257576 retained=34952
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=24000 round=0 arm=0 ns=97191677 process_alloc=96511432 retained=2719936
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=24000 round=0 arm=1 ns=104241822 process_alloc=90424536 retained=1333528
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=24000 round=0 arm=2 ns=117290164 process_alloc=96511496 retained=2703952
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=24000 round=1 arm=1 ns=86305343 process_alloc=90424136 retained=1333432
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=24000 round=1 arm=2 ns=103733415 process_alloc=96511192 retained=2703952
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=24000 round=1 arm=0 ns=84148097 process_alloc=96511456 retained=2703952
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=24000 round=2 arm=2 ns=91157140 process_alloc=96511472 retained=2703952
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=24000 round=2 arm=0 ns=97932635 process_alloc=96510792 retained=2706328
+    zeros3_ma4816_test.go:156: MA4816 paged=true n=24000 round=2 arm=1 ns=113160867 process_alloc=90425240 retained=1331056
+--- PASS: TestMA4816RealSignedInventory (2.32s)
+    --- PASS: TestMA4816RealSignedInventory/paged=false (1.31s)
+    --- PASS: TestMA4816RealSignedInventory/paged=true (1.01s)
+PASS

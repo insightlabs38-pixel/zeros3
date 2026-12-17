@@ -113,3 +113,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   synthetic 150k ordinary allocations 135→77 MB and after-GC
   retention 28.6→9.1 MB, cheaper than both stock controls in
   3/4 wide decode timing rounds. Real owner replay is MA4816.
+- [MA4816 signed compact inventory](ma4816/README.md):
+  24k-row real signed inventories retain 2.71→1.33 MB in
+  legacy/paged controls; combined allocation falls ~6.1 MB.
+  Mixed timing, short-retry and late-error exact.
