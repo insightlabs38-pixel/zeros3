@@ -30,6 +30,7 @@
   is queued for fresh fork-descriptor evidence and focused new owner tests.
   [LR1144](lr1144/README.md) and [MA4682](ma4682/PLAN.md) separately screen
   DF122 full verification scratch without skipping proof.
+  [Recovery](run-tools/df121122-recovery.md) rejects the wrong owner pin.
 
 - [MA4666](ma4666/README.md) typed registry codec qualified: five byte-exact
   sizes, signed/owner recovery, both Linux builds and exact inverse.
@@ -38,7 +39,8 @@
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
   inventory write formatting controls, not a capture change.
 - [MA4670](ma4670/README.md) three exact inventory optimizations qualified
-  together. [MA4672](ma4672/PLAN.md) remains the clean restore follow-up.
+  together. [MA4672](ma4672/README.md) independently qualifies ordered
+  resumed-restore membership. Both retain exact signed behavior.
 
 ## Verified follow-ups and retained controls
 

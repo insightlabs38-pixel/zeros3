@@ -1,0 +1,117 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -122,31 +122,31 @@
+ //    51115    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    52348    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+ //    56775    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    59798    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    60767    Delta sync client, credentials, and parallel transfer
+-//    64420    Bulk logical-chunk transport (v2)
+-//    65334    Recursive directory sync
+-//    66264    Remote replication (`zeros3 replicate`)
+-//    67634    Peer-assisted corruption repair (`zeros3 repair`)
+-//    68609    Namespace (prefix/bucket) replication
+-//    71185    Copy-on-write namespace fork (`zeros3 fork`)
+-//    71393    Snapshots and restore
+-//    73666    Structural diff and inspect (introspection)
+-//    76317    Portable snapshot bundles (`zeros3 bundle`)
+-//    78139    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    79019    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    98588    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110979    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118879    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119965    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   121321    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   122553    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   124005    Verified decoded-window cache (B9)
+-//   126291    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   127647    Windowed and estimated similarity deltas (extracted dcore)
+-//   129906    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   138033    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   144305    CLI dispatch, HTTP server/startup, and main
++//    59792    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    60761    Delta sync client, credentials, and parallel transfer
++//    64414    Bulk logical-chunk transport (v2)
++//    65328    Recursive directory sync
++//    66258    Remote replication (`zeros3 replicate`)
++//    67628    Peer-assisted corruption repair (`zeros3 repair`)
++//    68603    Namespace (prefix/bucket) replication
++//    71179    Copy-on-write namespace fork (`zeros3 fork`)
++//    71387    Snapshots and restore
++//    73660    Structural diff and inspect (introspection)
++//    76311    Portable snapshot bundles (`zeros3 bundle`)
++//    78133    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    79013    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    98582    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110973    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118873    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119959    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   121315    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   122547    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123999    Verified decoded-window cache (B9)
++//   126285    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   127641    Windowed and estimated similarity deltas (extracted dcore)
++//   129900    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   138027    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   144299    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -59495,7 +59495,10 @@
+ 	}
+ 	image := filepath.Join(artifact, backupImageDir)
+ 	var line int64
+-	var named []string
++	var named map[string]bool
++	if done > 0 {
++		named = map[string]bool{restoreProgressName: true}
++	}
+ 	batch := &durableBatch{}
+ 	defer batch.close()
+ 	batch.after = func() error {
+@@ -59514,8 +59517,8 @@
+ 		i := line
+ 		line++
+ 		to := filepath.Join(tmp, filepath.FromSlash(l.path))
+-		if done > 0 {
+-			named = append(named, l.path)
++		if named != nil {
++			named[l.path] = true
+ 		}
+ 		if l.dir {
+ 			if fi, err := os.Lstat(to); err == nil && !fi.IsDir() {
+@@ -59561,23 +59564,14 @@
+ 	if hex.EncodeToString(invSum[:]) != rec.InventorySHA256 {
+ 		return errors.New("backup restore: the inventory changed while it was read")
+ 	}
+-	if done > 0 {
+-		// Both the parser and WalkDir use component-wise lexical order.
++	if named != nil {
+ 		// A resumed directory holds nothing the inventory does not name.
+-		next := 0
+ 		err := filepath.WalkDir(tmp, func(p string, d fs.DirEntry, err error) error {
+ 			if err != nil || p == tmp {
+ 				return err
+ 			}
+ 			rel, _ := filepath.Rel(tmp, p)
+-			path := filepath.ToSlash(rel)
+-			if path == restoreProgressName {
+-				return nil
+-			}
+-			for next < len(named) && backupPathCompare(named[next], path) < 0 {
+-				next++
+-			}
+-			if next < len(named) && named[next] == path {
++			if named[filepath.ToSlash(rel)] {
+ 				return nil
+ 			}
+ 			if err := os.RemoveAll(p); err != nil {
+@@ -117163,7 +117157,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "04b7d66cd77adb881d78bac61b7c77b45657425d25f865c447f667af31d5f826"
++const rgProducerSource = "f83cc53a7680db40d5c5b4788b0a363533f8f7b3ca4284260a306363bb350d8a"
+ 
+ // END rgProducerSource
+ 
