@@ -1,0 +1,22 @@
+=== RUN   TestMA4692NativeTinyRepackOffload
+=== RUN   TestMA4692NativeTinyRepackOffload/unique-false-target-0
+    zeros3_ma4692_test.go:175: MA4692 unique=false target=0 packs_before=32 packs_after=32 initial_blocks=262144 repacked_blocks=262144 final_stub_sidecar=393216 objects=1 proof_bytes=204616 same_remote_object_member_bytes=201344 retained_remote_object_bytes=204616 carry_proven=0
+=== RUN   TestMA4692NativeTinyRepackOffload/unique-false-target-32768
+    zeros3_ma4692_test.go:175: MA4692 unique=false target=32768 packs_before=32 packs_after=6 initial_blocks=262144 repacked_blocks=221184 final_stub_sidecar=73728 objects=1 proof_bytes=199904 same_remote_object_member_bytes=199264 retained_remote_object_bytes=199904 carry_proven=32
+=== RUN   TestMA4692NativeTinyRepackOffload/unique-false-target-524288
+    zeros3_ma4692_test.go:175: MA4692 unique=false target=524288 packs_before=32 packs_after=1 initial_blocks=262144 repacked_blocks=200704 final_stub_sidecar=12288 objects=1 proof_bytes=198864 same_remote_object_member_bytes=198864 retained_remote_object_bytes=198864 carry_proven=32
+=== RUN   TestMA4692NativeTinyRepackOffload/unique-true-target-0
+    zeros3_ma4692_test.go:175: MA4692 unique=true target=0 packs_before=32 packs_after=32 initial_blocks=262144 repacked_blocks=262144 final_stub_sidecar=393216 objects=32 proof_bytes=201344 same_remote_object_member_bytes=6292 retained_remote_object_bytes=6292 carry_proven=0
+=== RUN   TestMA4692NativeTinyRepackOffload/unique-true-target-32768
+    zeros3_ma4692_test.go:175: MA4692 unique=true target=32768 packs_before=32 packs_after=6 initial_blocks=262144 repacked_blocks=221184 final_stub_sidecar=73728 objects=6 proof_bytes=199264 same_remote_object_member_bytes=37352 retained_remote_object_bytes=37352 carry_proven=32
+=== RUN   TestMA4692NativeTinyRepackOffload/unique-true-target-524288
+    zeros3_ma4692_test.go:175: MA4692 unique=true target=524288 packs_before=32 packs_after=1 initial_blocks=262144 repacked_blocks=200704 final_stub_sidecar=12288 objects=1 proof_bytes=198864 same_remote_object_member_bytes=198864 retained_remote_object_bytes=198864 carry_proven=32
+--- PASS: TestMA4692NativeTinyRepackOffload (1.82s)
+    --- PASS: TestMA4692NativeTinyRepackOffload/unique-false-target-0 (0.31s)
+    --- PASS: TestMA4692NativeTinyRepackOffload/unique-false-target-32768 (0.20s)
+    --- PASS: TestMA4692NativeTinyRepackOffload/unique-false-target-524288 (0.54s)
+    --- PASS: TestMA4692NativeTinyRepackOffload/unique-true-target-0 (0.36s)
+    --- PASS: TestMA4692NativeTinyRepackOffload/unique-true-target-32768 (0.23s)
+    --- PASS: TestMA4692NativeTinyRepackOffload/unique-true-target-524288 (0.18s)
+PASS
+ok  	zeros3	2.848s

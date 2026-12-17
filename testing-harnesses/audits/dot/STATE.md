@@ -56,7 +56,8 @@
 - [MA4664](ma4664/README.md) actual ext4: 32 tiny packs use 128 KiB
   more local blocks after offload once sidecars are counted; exact signed
   reopened reads. [MA4676](ma4676/README.md) measured the exact scratch
-  coalescing alternative; [MA4692](ma4692/PLAN.md) tests live roots.
+  coalescing alternative; [MA4692](ma4692/README.md) measured distinct-root retention geometry.
+  [MA4702](ma4702/PLAN.md) is queued for actual collection.
 
 - [MA4662](ma4662/README.md) one-stamp complete signed proof memory
   portfolio: ten normal/race groups, both Linux, exact inverse. No

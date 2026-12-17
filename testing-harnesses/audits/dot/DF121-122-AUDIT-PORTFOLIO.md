@@ -26,8 +26,9 @@ uses its own named DF119/120 pin.
 - **Offload after coalescing.** [MA4676](ma4676/README.md), earlier
   owner: 6 KiB scratch packs fell from 384 KiB of retained blocks
   after direct offload to 96 KiB with fan-in four, with 28 KiB extra
-  scoped pre-offload overlap. [MA4692](ma4692/PLAN.md) measures
-  real live roots and same-object retention; no peak or policy claim.
+  scoped pre-offload overlap. [MA4692](ma4692/README.md) reproduced
+  local savings with live roots but enlarged independent survivors’
+  remote units. [MA4702](ma4702/PLAN.md) tests actual collection.
   [LR1148](lr1148/README.md) separates shared from independent lifetimes.
 
 ## Held or deliberately left unchanged
