@@ -1,0 +1,3 @@
+# MA4938: independent existing root-consumer and compact totals checks
+
+Do not launch until MA4936 matches exact native normal/race outputs. Use independently generated dictionary rows mixing alternate identities, inline IDs, timezone encodings and independent depth. The incumbent and generalized reader must deliver identical UUID/digest sequence to the normal nonnil callback; both use the same stage scratch shape. Measure their exact CPU and allocations alongside the totals-only caller. This is the existing authority reader guard, not a whole-store performance claim; MA4936 is the full stats holdout. A shared reader may only be proposed if the nonnil original consumer remains acceptable. No new typed decoder, wire format, or skipped prefix error.

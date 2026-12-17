@@ -31,7 +31,7 @@ for stage in "$@"; do
         ma4784) labels=owner-focus,owner-race ;;
         ma4786|ma4794|ma4800|ma4810|ma4818|ma4822|ma4828|ma4846|ma4848|ma4858|ma4866|ma4868|ma4874|ma4886|ma4894|ma4900|ma4910|ma4934) labels=stamp,focus-binary,race-binary,owner-focus,owner-race,authority-focus,linux-amd64,linux-arm64 ;;
         ma4788|ma4790|ma4792|ma4802|ma4804|ma4812|ma4814|ma4820|ma4826|ma4830) labels=owner-focus,owner-race ;;
-        ma4806|ma4808|ma4816|ma4824|ma4832|ma4834|ma4836|ma4838|ma4840|ma4842|ma4844|ma4850|ma4852|ma4854|ma4856|ma4860|ma4862|ma4864|ma4870|ma4872|ma4876|ma4878|ma4882|ma4884|ma4888|ma4890|ma4892|ma4898|ma4902|ma4904|ma4908|ma4912|ma4914|ma4916|ma4918|ma4920|ma4924|ma4926|ma4928|ma4930|ma4936) labels=focus-binary,race-binary,owner-focus,owner-race ;;
+        ma4806|ma4808|ma4816|ma4824|ma4832|ma4834|ma4836|ma4838|ma4840|ma4842|ma4844|ma4850|ma4852|ma4854|ma4856|ma4860|ma4862|ma4864|ma4870|ma4872|ma4876|ma4878|ma4882|ma4884|ma4888|ma4890|ma4892|ma4898|ma4902|ma4904|ma4908|ma4912|ma4914|ma4916|ma4918|ma4920|ma4924|ma4926|ma4928|ma4930|ma4936|ma4938) labels=focus-binary,race-binary,owner-focus,owner-race ;;
         ma4880|ma4896) labels=historic-binary,stamp,focus-binary,race-binary,owner-focus,owner-race,retire-signed,stock-retire-binary,authority-differential,linux-amd64,linux-arm64 ;;
         ma4798) labels=stock-binary,candidate-binary,live-cli ;;
         *) printf 'Unexpected stage: %s\n' "$stage" >&2; exit 2 ;;

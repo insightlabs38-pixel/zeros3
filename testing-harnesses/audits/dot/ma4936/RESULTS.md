@@ -1,0 +1,5 @@
+# MA4936: existing root-reader shape is the strongest totals probe
+
+The same reopened checkpoint stayed exact at every scope in normal/race. Existing root callbacks retained UUID/digest sequence and truncation behavior in the focused control; totals matched the existing typed decode and retained its first error fallback. No typed reader changed in this experiment. The reader still consumed all validation bytes of both matching and nonmatching history rows.
+
+Using the root-reader shape with existing UUID scratch produced 4.888 MB versus 6.062 MB ordinary and 5.187 versus 6.357 MB race for exact whole-store stats, five of five paired allocation wins in both lanes. Whole-store ordinary wall won four of five; most prefix/exact ordinary timing was mixed. The additional projected UUID/ETag arm was noisier and saved no meaningful extra allocation. Advance only the simpler root-reader approach to the independently generated existing-consumer guard, not the extra skip-identity arm. No production parser or default changed here.
