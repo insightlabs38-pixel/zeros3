@@ -1,0 +1,7 @@
+=== RUN   TestMA4564BackupScratch
+    check_test.go:85: MA4564 stage=capture files=389 total_alloc=409151712 mallocs=11098 elapsed_ms=124
+    check_test.go:85: MA4564 stage=linked files=389 total_alloc=817533648 mallocs=15238 elapsed_ms=116
+    check_test.go:85: MA4564 stage=restore files=389 total_alloc=408683824 mallocs=7807 elapsed_ms=58
+--- PASS: TestMA4564BackupScratch (0.43s)
+PASS
+ok  	command-line-arguments	0.433s

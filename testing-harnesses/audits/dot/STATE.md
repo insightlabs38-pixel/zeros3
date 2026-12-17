@@ -2,7 +2,9 @@
 
 ## Active audit: DF119/120 native owner; earlier evidence kept pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-16T23:56:21+00:00; expires 2026-12-17T00:41:21+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T00:15:33+00:00; expires 2026-12-17T01:00:33+00:00.
+- 00:15 serial queue: [backup scratch](ma4564/PLAN.md) ordinary/race measurement and DF119 ordinary passed; affected race and Linux builds remain. [Verified body](ma4566/PLAN.md), [durable directory walk](ma4568/PLAN.md), [raw output-proof recovery](ma4570/PLAN.md), and [signed manifest batching lab](ma4572/PLAN.md) are staged. Verify each run.exit and phase receipt before claiming completion. [LR1112](lr1112/README.md) is an isolated scheduling bound.
+
 - 00:11 owner transition: [closed DF119/120 baseline](ma4562/README.md) independently verified, 391 exact root blobs, 18 normal and race checks, two Linux builds. Active: [backup scratch](ma4564/PLAN.md), then [verified manifest body work](ma4566/PLAN.md). [DF117/118 cache knee](ma4556/README.md) and [resident prefetch pilot](ma4560/README.md) remain on the older pin. [LR1110](lr1110/README.md) is proof geometry only.
 
 - Reconnected: preserved [CMake width results](ma4344/README.md) and resumed only incomplete native phases. New read-only comparison owner DF117/118: ad28b485ba392d39b0d001ebfde469ff54dc1ed3, engine b63eed58c66386e6246ed503663f5459e3a4c486; older DF110/111 stages retain their original baselines.

@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 test "$(git hash-object owner-df119120/upstream/zeros3.go)" = dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a
 (( $# > 0 ))
 for s in "$@";do
- case "$s" in ma4562|ma4564|ma4566) ;; *) printf 'Unexpected stage: %s\n' "$s" >&2;exit 2;; esac
+ case "$s" in ma4562|ma4564|ma4566|ma4568|ma4570|ma4572) ;; *) printf 'Unexpected stage: %s\n' "$s" >&2;exit 2;; esac
  test -f "$s/run.sh" && test ! -L "$s/run.sh"
 done
 exec 8>resume-df103-current.lock
