@@ -3,6 +3,8 @@
 ## Active audit: DF119/120 native owner; earlier evidence kept pinned
 
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T00:15:33+00:00; expires 2026-12-17T01:00:33+00:00.
+- 00:23 continuation: [MA4564 backup scratch](ma4564/README.md) sealed; [body-allocation crossover](ma4566/README.md) and [directory walk pilot](ma4568/README.md) verified; [raw parity output proof](ma4570/README.md) and [signed digest batching](ma4572/README.md) exact in ordinary/race. Current native queue: [path ownership](ma4574/PLAN.md), [guarded body reader](ma4576/PLAN.md), [packed backup holdout](ma4578/PLAN.md), [directory clean patch](ma4580/PLAN.md), [signed parity](ma4582/PLAN.md) and [equal-worker batching](ma4584/PLAN.md). [LR1116](lr1116/README.md) is algebra only.
+
 - 00:15 serial queue: [backup scratch](ma4564/PLAN.md) ordinary/race measurement and DF119 ordinary passed; affected race and Linux builds remain. [Verified body](ma4566/PLAN.md), [durable directory walk](ma4568/PLAN.md), [raw output-proof recovery](ma4570/PLAN.md), and [signed manifest batching lab](ma4572/PLAN.md) are staged. Verify each run.exit and phase receipt before claiming completion. [LR1112](lr1112/README.md) is an isolated scheduling bound.
 
 - 00:11 owner transition: [closed DF119/120 baseline](ma4562/README.md) independently verified, 391 exact root blobs, 18 normal and race checks, two Linux builds. Active: [backup scratch](ma4564/PLAN.md), then [verified manifest body work](ma4566/PLAN.md). [DF117/118 cache knee](ma4556/README.md) and [resident prefetch pilot](ma4560/README.md) remain on the older pin. [LR1110](lr1110/README.md) is proof geometry only.

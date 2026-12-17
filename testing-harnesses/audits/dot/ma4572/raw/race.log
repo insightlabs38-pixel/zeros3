@@ -1,0 +1,6 @@
+=== RUN   TestMA4572BatchManifestPrototype
+    check_test.go:229: MA4572 batch=false requests=384 exact=384 fallback=0 paced_loopback_ms=780
+    check_test.go:229: MA4572 batch=true requests=16 exact=384 fallback=4 paced_loopback_ms=436
+--- PASS: TestMA4572BatchManifestPrototype (1.51s)
+PASS
+ok  	command-line-arguments	2.539s
