@@ -1,0 +1,201 @@
+{
+  "checks": 45,
+  "rows": [
+    {
+      "shape": "cohort",
+      "profile": "far-bound",
+      "gap": -1,
+      "observed_ms": 203.942,
+      "queue_ms": 192.122,
+      "additive_ms": 300.189
+    },
+    {
+      "shape": "cohort",
+      "profile": "far-bound",
+      "gap": 0,
+      "observed_ms": 169.622,
+      "queue_ms": 168.189,
+      "additive_ms": 192.189
+    },
+    {
+      "shape": "cohort",
+      "profile": "far-bound",
+      "gap": 1048576,
+      "observed_ms": 169.747,
+      "queue_ms": 168.219,
+      "additive_ms": 168.219
+    },
+    {
+      "shape": "cohort",
+      "profile": "far-fast",
+      "gap": -1,
+      "observed_ms": 164.795,
+      "queue_ms": 146.075,
+      "additive_ms": 153.762
+    },
+    {
+      "shape": "cohort",
+      "profile": "far-fast",
+      "gap": 0,
+      "observed_ms": 47.498,
+      "queue_ms": 40.638,
+      "additive_ms": 45.762
+    },
+    {
+      "shape": "cohort",
+      "profile": "far-fast",
+      "gap": 1048576,
+      "observed_ms": 24.856,
+      "queue_ms": 21.764,
+      "additive_ms": 21.764
+    },
+    {
+      "shape": "cohort",
+      "profile": "near-bound",
+      "gap": -1,
+      "observed_ms": 167.181,
+      "queue_ms": 159.122,
+      "additive_ms": 168.189
+    },
+    {
+      "shape": "cohort",
+      "profile": "near-bound",
+      "gap": 0,
+      "observed_ms": 159.198,
+      "queue_ms": 157.189,
+      "additive_ms": 159.189
+    },
+    {
+      "shape": "cohort",
+      "profile": "near-bound",
+      "gap": 1048576,
+      "observed_ms": 158.594,
+      "queue_ms": 157.219,
+      "additive_ms": 157.219
+    },
+    {
+      "shape": "cohort",
+      "profile": "near-fast",
+      "gap": -1,
+      "observed_ms": 31.29,
+      "queue_ms": 14.075,
+      "additive_ms": 21.762
+    },
+    {
+      "shape": "cohort",
+      "profile": "near-fast",
+      "gap": 0,
+      "observed_ms": 12.179,
+      "queue_ms": 10.762,
+      "additive_ms": 12.762
+    },
+    {
+      "shape": "cohort",
+      "profile": "near-fast",
+      "gap": 1048576,
+      "observed_ms": 12.088,
+      "queue_ms": 10.764,
+      "additive_ms": 10.764
+    },
+    {
+      "shape": "scatter",
+      "profile": "far-bound",
+      "gap": -1,
+      "observed_ms": 202.76,
+      "queue_ms": 191.867,
+      "additive_ms": 300.067
+    },
+    {
+      "shape": "scatter",
+      "profile": "far-bound",
+      "gap": 0,
+      "observed_ms": 201.194,
+      "queue_ms": 191.867,
+      "additive_ms": 300.067
+    },
+    {
+      "shape": "scatter",
+      "profile": "far-bound",
+      "gap": 1048576,
+      "observed_ms": 1020.266,
+      "queue_ms": 1011.969,
+      "additive_ms": 1011.969
+    },
+    {
+      "shape": "scatter",
+      "profile": "far-fast",
+      "gap": -1,
+      "observed_ms": 165.346,
+      "queue_ms": 146.074,
+      "additive_ms": 153.754
+    },
+    {
+      "shape": "scatter",
+      "profile": "far-fast",
+      "gap": 0,
+      "observed_ms": 167.589,
+      "queue_ms": 146.074,
+      "additive_ms": 153.754
+    },
+    {
+      "shape": "scatter",
+      "profile": "far-fast",
+      "gap": 1048576,
+      "observed_ms": 77.9,
+      "queue_ms": 74.498,
+      "additive_ms": 74.498
+    },
+    {
+      "shape": "scatter",
+      "profile": "near-bound",
+      "gap": -1,
+      "observed_ms": 162.822,
+      "queue_ms": 158.867,
+      "additive_ms": 168.067
+    },
+    {
+      "shape": "scatter",
+      "profile": "near-bound",
+      "gap": 0,
+      "observed_ms": 162.69,
+      "queue_ms": 158.867,
+      "additive_ms": 168.067
+    },
+    {
+      "shape": "scatter",
+      "profile": "near-bound",
+      "gap": 1048576,
+      "observed_ms": 1024.261,
+      "queue_ms": 1000.969,
+      "additive_ms": 1000.969
+    },
+    {
+      "shape": "scatter",
+      "profile": "near-fast",
+      "gap": -1,
+      "observed_ms": 28.729,
+      "queue_ms": 14.074,
+      "additive_ms": 21.754
+    },
+    {
+      "shape": "scatter",
+      "profile": "near-fast",
+      "gap": 0,
+      "observed_ms": 29.092,
+      "queue_ms": 14.074,
+      "additive_ms": 21.754
+    },
+    {
+      "shape": "scatter",
+      "profile": "near-fast",
+      "gap": 1048576,
+      "observed_ms": 66.891,
+      "queue_ms": 63.498,
+      "additive_ms": 63.498
+    }
+  ],
+  "mean_absolute_ms": {
+    "queue": 8.821,
+    "additive": 18.123
+  }
+}

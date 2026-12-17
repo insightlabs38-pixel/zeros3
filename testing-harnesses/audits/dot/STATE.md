@@ -50,6 +50,7 @@
 - [MA4640](ma4640/README.md): actual paced signed verification.
   Equal-worker cohort wins; broad scatter reverses between nominal
   128 and 8 MiB/s. Exact proof normal/race, no WAN or default claim.
+  [LR1142](lr1142/README.md) separates worker delay from serialized wire time.
 
 - [MA4638](ma4638/README.md): exact signed release at the real cap.
   Stock loses retry recognition; the candidate recognizes it without
