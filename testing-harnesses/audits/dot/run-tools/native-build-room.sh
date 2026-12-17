@@ -45,6 +45,13 @@ native_build_room() {
             if (( scratch >= 600 )); then break; fi
         done
     fi
+    if (( scratch >= 125 && scratch < 530 )) &&
+       [[ -f run-tools/pack-checked-cross-scratch.py ]]; then
+        if ! python3 run-tools/pack-checked-cross-scratch.py; then
+            printf 'Checked scratch cross archive kept original after failed verification\n' >&2
+        fi
+        scratch="$(df -m /tmp | awk 'NR==2{print $4}')"
+    fi
     if (( scratch >= 190 && scratch < 430 )) &&
        [[ -d /tmp/zs-vx-vendor && -d /tmp/zs-vx-wheels &&
           -f run-tools/pack-closed-go-scratch.py ]]; then
