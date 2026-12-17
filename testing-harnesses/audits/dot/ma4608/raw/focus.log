@@ -1,0 +1,6 @@
+=== RUN   TestMA4608BoundBeforeReading
+    check_test.go:233: MA4608 bounded=false exact=384 requests=19 fallback=7 batch_source_bytes=36420267
+    check_test.go:233: MA4608 bounded=true exact=384 requests=19 fallback=7 batch_source_bytes=1859687
+--- PASS: TestMA4608BoundBeforeReading (0.39s)
+PASS
+ok  	command-line-arguments	0.398s
