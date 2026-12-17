@@ -1,0 +1,22 @@
+=== RUN   TestMA4802SnapshotCloseBudget
+=== RUN   TestMA4802SnapshotCloseBudget/healthy/false
+    zeros3_ma4802_test.go:150: MA4802 mode=healthy limited=false elapsed=540.246µs applied=true retained=false
+=== RUN   TestMA4802SnapshotCloseBudget/healthy/true
+    zeros3_ma4802_test.go:150: MA4802 mode=healthy limited=true elapsed=602.511µs applied=true retained=false
+=== RUN   TestMA4802SnapshotCloseBudget/reply-delayed/false
+    zeros3_ma4802_test.go:150: MA4802 mode=reply-delayed limited=false elapsed=221.232118ms applied=true retained=false
+=== RUN   TestMA4802SnapshotCloseBudget/reply-delayed/true
+    zeros3_ma4802_test.go:150: MA4802 mode=reply-delayed limited=true elapsed=65.774121ms applied=true retained=false
+=== RUN   TestMA4802SnapshotCloseBudget/before-dispatch/false
+    zeros3_ma4802_test.go:150: MA4802 mode=before-dispatch limited=false elapsed=260.308786ms applied=true retained=false
+=== RUN   TestMA4802SnapshotCloseBudget/before-dispatch/true
+    zeros3_ma4802_test.go:150: MA4802 mode=before-dispatch limited=true elapsed=66.446527ms applied=false retained=true
+--- PASS: TestMA4802SnapshotCloseBudget (0.70s)
+    --- PASS: TestMA4802SnapshotCloseBudget/healthy/false (0.00s)
+    --- PASS: TestMA4802SnapshotCloseBudget/healthy/true (0.00s)
+    --- PASS: TestMA4802SnapshotCloseBudget/reply-delayed/false (0.22s)
+    --- PASS: TestMA4802SnapshotCloseBudget/reply-delayed/true (0.07s)
+    --- PASS: TestMA4802SnapshotCloseBudget/before-dispatch/false (0.28s)
+    --- PASS: TestMA4802SnapshotCloseBudget/before-dispatch/true (0.08s)
+PASS
+ok  	command-line-arguments	1.719s

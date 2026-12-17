@@ -91,3 +91,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   nine real-process tests in each lane against the exact MA4798
   CLI, including active PUT/GET, presign and TLS replication.
   The race harness is instrumented, the reused CLI child is not.
+- [MA4802 close deadline tradeoff](ma4802/README.md): a late
+  response need not extend best-effort cleanup, but cancel
+  before dispatch can retain one of four session slots.
+  Exact normal/race partial evidence, no default.
