@@ -24,7 +24,7 @@ func TestMA4592RegistryRoster(t *testing.T){
   {"merge",(*remoteRegistry).validate_merge4592},
   {"adaptive",(*remoteRegistry).validate_adaptive4592},
  }
- for _,c:=range [][2]int{{256,0},{4096,1},{4096,4096},{32768,0},{32768,1},{32768,32768}}{
+ for _,c:=range [][2]int{{256,0},{4096,1},{4096,4096},{32768,0},{32768,1},{32768,4096},{32768,32768}}{
   g:=newSet(c[0],c[1])
   wire,e:=g.encode();if e!=nil||len(wire)>remoteRegistryMaxBytes{t.Fatal("fixture",e,len(wire))}
   back,e:=decodeRemoteRegistry(wire);if e!=nil{t.Fatal(e)}

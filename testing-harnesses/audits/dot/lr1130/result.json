@@ -1,0 +1,55 @@
+{
+  "block": 4096,
+  "total": 1024,
+  "group": 64,
+  "recordBytes": 420,
+  "perRecordPackMetadata": 64,
+  "packHeader": 96,
+  "rows": [
+    {
+      "label": "all",
+      "survivors": 1024,
+      "liveGroups": 16,
+      "looseBlocks": 4194304,
+      "packWithoutRepack": 524288,
+      "fullyRepacked": 524288,
+      "peakIfAllLooseAndInitialPacksCoexist": 4718592
+    },
+    {
+      "label": "scatteredSurvivors",
+      "survivors": 16,
+      "liveGroups": 16,
+      "looseBlocks": 65536,
+      "packWithoutRepack": 524288,
+      "fullyRepacked": 8192,
+      "peakIfAllLooseAndInitialPacksCoexist": 4718592
+    },
+    {
+      "label": "clusteredSurvivors",
+      "survivors": 16,
+      "liveGroups": 1,
+      "looseBlocks": 65536,
+      "packWithoutRepack": 32768,
+      "fullyRepacked": 8192,
+      "peakIfAllLooseAndInitialPacksCoexist": 4718592
+    },
+    {
+      "label": "scatteredQuarter",
+      "survivors": 256,
+      "liveGroups": 16,
+      "looseBlocks": 1048576,
+      "packWithoutRepack": 524288,
+      "fullyRepacked": 131072,
+      "peakIfAllLooseAndInitialPacksCoexist": 4718592
+    },
+    {
+      "label": "clusteredQuarter",
+      "survivors": 256,
+      "liveGroups": 4,
+      "looseBlocks": 1048576,
+      "packWithoutRepack": 131072,
+      "fullyRepacked": 131072,
+      "peakIfAllLooseAndInitialPacksCoexist": 4718592
+    }
+  ]
+}
