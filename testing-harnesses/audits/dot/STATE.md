@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 maintenance and pack retirement
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T15:17:27+00:00; expires 2026-12-17T16:02:27+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T15:34:00+00:00; expires 2026-12-17T16:19:00+00:00.
 - Read-only source: `f6020da0439d4ae0cfb017bd66b943afba88cefd`, engine Git blob
   `9ad1f5781e42094dc7573beacee8df0a469fac7a`. Earlier immutable owner and
   qualification history: [previous checkpoint](https://github.com/insightlabs38-pixel/zeros3/blob/2d977b0932f042187b6401fe93798d56c09012e7/testing-harnesses/audits/dot/STATE.md)
@@ -14,6 +14,8 @@
   gates. Publish exclusively with connector CAS on `audit/dot`.
 
 ## Current native queue
+
+- 15:33 continuation: [MA5034](ma5034/README.md) closed both added crossed cases under normal/race: first epoch clustered 1 vs interleaved 0 in both budget modes; two new arms each re-offloaded to one verified 66,469-byte provider object. [MA5036](ma5036/README.md) full SHA-256 native isolated screen confirms wide gain and the sparse-guard caveat, 54 exact cases normal/race. [MA5026](ma5026/README.md) closed 252 exact setup controls per lane after the receipt-filesystem fix, all-ready 4,096-key prep 6.88→1.08ms isolated. [MA5038](ma5038/PLAN.md) is in native focus compile and keeps generic prefix-compatible order; [MA5040](ma5040/PLAN.md) queued for actual default online arrival-wave grouping. Preserve all matching phases after any cloud interruption; hosted research and connector remain available. No new routine, no source-branch writes.
 
 - 15:25: [MA5032](ma5032/README.md) fully qualified on its standalone stamp: exact wide pinned-reader retirement, 24 existing crash cuts per ordinary/race panel, retire-all, both Linux builds and inverse. Full-digest timing guard [MA5036](ma5036/PLAN.md) is independent; do not generalize the shared-prefix benchmark. The ext4 receipt filesystem briefly hit zero during the small MA5026 compiler task, blocking two startups before tests. Recovered only dedicated rebuildable cache and verified closed test artifacts under the serial locks; MA5026 reuses the successful normal receipt and its missing race now passes. Bench, [MA5034](ma5034/PLAN.md) and MA5036 are back in the same native queue. Main, research/next and Duet remain read-only; no scheduled routine.
 
