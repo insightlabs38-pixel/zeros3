@@ -27,9 +27,9 @@
 - [MA4628](ma4628/PLAN.md) is the real ext4 packed holdout. MA4604's
   earlier tmpfs fixture was not ext4 evidence. Own-marker guard fixed
   and allowlisted launchers checked. Only one ext4 holdout should run.
-- [MA4610](ma4610/PLAN.md) and [MA4612](ma4612/PLAN.md): corrected
-  self-embed staging for individual proof tail and bundle ring. First
-  attempts did not reach a test; retain failure logs, not passes.
+- [MA4612](ma4612/PLAN.md): genuine bundle tail ring; corrected staging
+  now active. [MA4650](ma4650/PLAN.md) qualifies the plain-pack-only
+  change with explicit short-response retry, not the ring.
 - [MA4630](ma4630/PLAN.md): bounded batch replacement and real ext4
   overlap. [MA4632](ma4632/PLAN.md): exact wide bundle membership.
   [MA4634](ma4634/PLAN.md): signed bounded indexed manifest source.
@@ -45,6 +45,10 @@
   excluding release policy and new wire paths.
 
 ## Verified follow-ups and retained controls
+
+- [MA4610](ma4610/README.md) handled six plain packs at equal full SHA and
+  GET bytes; ordinary allocation 38.0→1.91 MB, with genuine bundle control.
+  No standalone promotion before MA4650.
 
 - [Audit portfolio](DF119-120-AUDIT-PORTFOLIO.md) indexes qualified
   patches, source owner and held experiments. [MA4624](ma4624/README.md)

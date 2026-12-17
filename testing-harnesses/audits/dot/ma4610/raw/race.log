@@ -1,0 +1,24 @@
+=== RUN   TestMA4610RemoteProofTail
+=== RUN   TestMA4610RemoteProofTail/individual
+    zeros3_ma4610_test.go:73: MA4610 shape=individual variant=false rounds=0 packs=6 bundles=0 verified=6678780 gets=6 alloc=36750752 elapsed_us=83061
+    zeros3_ma4610_test.go:73: MA4610 shape=individual variant=true rounds=0 packs=6 bundles=0 verified=6678780 gets=6 alloc=1951232 elapsed_us=15269
+    zeros3_ma4610_test.go:73: MA4610 shape=individual variant=true rounds=1 packs=6 bundles=0 verified=6678780 gets=6 alloc=1710592 elapsed_us=14271
+    zeros3_ma4610_test.go:73: MA4610 shape=individual variant=false rounds=1 packs=6 bundles=0 verified=6678780 gets=6 alloc=36789240 elapsed_us=74805
+    zeros3_ma4610_test.go:73: MA4610 shape=individual variant=false rounds=2 packs=6 bundles=0 verified=6678780 gets=6 alloc=36788112 elapsed_us=77382
+    zeros3_ma4610_test.go:73: MA4610 shape=individual variant=true rounds=2 packs=6 bundles=0 verified=6678780 gets=6 alloc=2017640 elapsed_us=14356
+    zeros3_ma4610_test.go:73: MA4610 shape=individual variant=true rounds=3 packs=6 bundles=0 verified=6678780 gets=6 alloc=367784 elapsed_us=13338
+    zeros3_ma4610_test.go:73: MA4610 shape=individual variant=false rounds=3 packs=6 bundles=0 verified=6678780 gets=6 alloc=36829976 elapsed_us=78817
+=== RUN   TestMA4610RemoteProofTail/bundle
+    zeros3_ma4610_test.go:73: MA4610 shape=bundle variant=false rounds=0 packs=0 bundles=1 verified=6679438 gets=1 alloc=11989528 elapsed_us=58026
+    zeros3_ma4610_test.go:73: MA4610 shape=bundle variant=true rounds=0 packs=0 bundles=1 verified=6679438 gets=1 alloc=10406520 elapsed_us=69202
+    zeros3_ma4610_test.go:73: MA4610 shape=bundle variant=true rounds=1 packs=0 bundles=1 verified=6679438 gets=1 alloc=12529824 elapsed_us=143785
+    zeros3_ma4610_test.go:73: MA4610 shape=bundle variant=false rounds=1 packs=0 bundles=1 verified=6679438 gets=1 alloc=11715936 elapsed_us=139810
+    zeros3_ma4610_test.go:73: MA4610 shape=bundle variant=false rounds=2 packs=0 bundles=1 verified=6679438 gets=1 alloc=11991728 elapsed_us=53118
+    zeros3_ma4610_test.go:73: MA4610 shape=bundle variant=true rounds=2 packs=0 bundles=1 verified=6679438 gets=1 alloc=11749488 elapsed_us=64235
+    zeros3_ma4610_test.go:73: MA4610 shape=bundle variant=true rounds=3 packs=0 bundles=1 verified=6679438 gets=1 alloc=13840848 elapsed_us=66743
+    zeros3_ma4610_test.go:73: MA4610 shape=bundle variant=false rounds=3 packs=0 bundles=1 verified=6679438 gets=1 alloc=13570568 elapsed_us=64397
+--- PASS: TestMA4610RemoteProofTail (3.19s)
+    --- PASS: TestMA4610RemoteProofTail/individual (1.35s)
+    --- PASS: TestMA4610RemoteProofTail/bundle (1.84s)
+PASS
+ok  	zeros3	4.249s
