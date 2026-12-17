@@ -68,3 +68,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   and ten race groups, two focused retire-all, both Linux and
   exact inverse. Active borrowers unaffected; idle bound holds,
   but next-hot reopens remain a real tradeoff.
+- [MA4790 publication-unit retention](ma4790/README.md):
+  the 32-byte exact predecessor no longer pins a copied wide
+  frame group; 512-key allocation reductions survived both lanes,
+  elapsed did not settle. MA4794 will qualify the clean patch.

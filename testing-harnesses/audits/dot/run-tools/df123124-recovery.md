@@ -64,3 +64,21 @@ still fingerprints the actual file and reruns only that missing
 compiler/test phase. Fingerprinted older test archives may be
 linked from a verified temporary archive; restoration verifies
 their decompressed bytes and fails closed if the target vanished.
+
+## Keep storage admission intact during live signed fixtures
+
+An isolated Go build can fill ext4 enough for the **real** ZeroS3
+space floor to decline the signed seed PUTs. MA4790 race and the
+first MA4792 ordinary fixture attempts met this 507 response
+before any timed delete. Do not lower the store floor or treat
+these attempts as timings, architecture regressions, or passing
+tests. Reuse other verified lanes and retry only incomplete ones.
+
+The audited workspace recovered headroom by packing completed
+MA4772/78/86 executables and losslessly deduplicating identical
+auxiliary updater copies from five old completed stages. The
+archives were first checked by decompressing and verifying the
+original SHA before retiring each uncompressed copy. Existing
+phase logs and test coverage were preserved. Restore an updater
+from its checked local archive with `restore-checked-aux.sh`;
+do not assume those historical binaries are available on GitHub.
