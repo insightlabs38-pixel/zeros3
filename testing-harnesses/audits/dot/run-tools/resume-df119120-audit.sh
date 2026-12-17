@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+test "$(git hash-object owner-df119120/upstream/zeros3.go)" = dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a
+(( $# > 0 ))
+for s in "$@";do
+ case "$s" in ma4562) ;; *) printf 'Unexpected stage: %s\n' "$s" >&2;exit 2;; esac
+ test -f "$s/run.sh" && test ! -L "$s/run.sh"
+done
+exec 8>resume-df103-current.lock
+flock -n 8 || { echo "Another native stage owns the runner" >&2; exit 75; }
+r=0
+for s in "$@";do bash "$s/run.sh" || r=$?;done
+exit "$r"

@@ -1,0 +1,8 @@
+=== RUN   TestMA4556CacheKnee
+    knee_test.go:60: MA4556 mode=compact roster=199 hit=[0 199 199] resident=199 owned=26901616 charged=26901616 reread_bytes=26901616
+    knee_test.go:60: MA4556 mode=compact roster=225 hit=[0 225 225] resident=225 owned=30416400 charged=30416400 reread_bytes=30416400
+    knee_test.go:60: MA4556 mode=compact roster=242 hit=[0 242 242] resident=242 owned=32714528 charged=32714528 reread_bytes=32714528
+    knee_test.go:60: MA4556 mode=compact roster=249 hit=[0 0 0] resident=248 owned=33525632 charged=33525632 reread_bytes=100982448
+--- PASS: TestMA4556CacheKnee (1.61s)
+PASS
+ok  	command-line-arguments	2.642s

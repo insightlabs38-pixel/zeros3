@@ -28,11 +28,11 @@ func TestMA4560WarmRejectedAhead(t *testing.T){
   srv:=httptest.NewServer(NewServer(dst,creds,"us-east-1"))
   defer srv.Close()
   cfg:=syncClientConfig{Endpoint:srv.URL,Bucket:"remote",Creds:creds,Region:"us-east-1",HTTPClient:srv.Client()}
-  resp,raw,e:=cfg.signAndDo(t.Context(),http.MethodPut,"/remote/object",data,nil)
+  resp,raw,e:=cfg.signAndDo(t.Context(),http.MethodPut,"/remote/test4560/object",data,nil)
   if e!=nil||resp.StatusCode!=200{t.Fatal("signed fixture put",e,string(raw))}
   for _,shape:=range []string{"warm","one-hole","cold"}{
    t.Run(shape,func(t *testing.T){
-    remote:=newRemoteStore(remoteConfig{Endpoint:srv.URL,Bucket:"remote",Region:"us-east-1"})
+    remote:=newRemoteStore(remoteConfig{Endpoint:srv.URL,Bucket:"remote",Region:"us-east-1",StoreID:"test4560"})
     defer remote.close()
     demand:=func(lo,hi int64){
      t.Helper()
