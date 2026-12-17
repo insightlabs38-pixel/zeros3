@@ -1,0 +1,54 @@
+=== RUN   TestMA4908SignedCommitSizing
+=== RUN   TestMA4908SignedCommitSizing/1
+    probe_test.go:161: MA4908 condition=1 n=2 r=0 arm=0 bytes=933 alloc=122696 cpu_ns=3235000 ns=2143215
+    probe_test.go:161: MA4908 condition=1 n=2 r=0 arm=1 bytes=933 alloc=129744 cpu_ns=3780000 ns=2479652
+    probe_test.go:161: MA4908 condition=1 n=2 r=0 arm=2 bytes=933 alloc=112848 cpu_ns=3798000 ns=2581227
+    probe_test.go:161: MA4908 condition=1 n=2 r=1 arm=1 bytes=933 alloc=115400 cpu_ns=3397000 ns=2266461
+    probe_test.go:161: MA4908 condition=1 n=2 r=1 arm=2 bytes=933 alloc=142080 cpu_ns=3712000 ns=2429547
+    probe_test.go:161: MA4908 condition=1 n=2 r=1 arm=0 bytes=933 alloc=113552 cpu_ns=3337000 ns=2216135
+    probe_test.go:161: MA4908 condition=1 n=2 r=2 arm=2 bytes=933 alloc=135056 cpu_ns=3283000 ns=2071417
+    probe_test.go:161: MA4908 condition=1 n=2 r=2 arm=0 bytes=933 alloc=113368 cpu_ns=4372000 ns=3258298
+    probe_test.go:161: MA4908 condition=1 n=2 r=2 arm=1 bytes=933 alloc=115736 cpu_ns=3301000 ns=2222274
+    probe_test.go:161: MA4908 condition=1 n=2 r=3 arm=0 bytes=933 alloc=140240 cpu_ns=3015000 ns=1936142
+    probe_test.go:161: MA4908 condition=1 n=2 r=3 arm=1 bytes=933 alloc=117288 cpu_ns=3263000 ns=2148783
+    probe_test.go:161: MA4908 condition=1 n=2 r=3 arm=2 bytes=933 alloc=118328 cpu_ns=5372000 ns=3173610
+    probe_test.go:161: MA4908 condition=1 n=2 r=4 arm=1 bytes=933 alloc=125288 cpu_ns=4610000 ns=3715573
+    probe_test.go:161: MA4908 condition=1 n=2 r=4 arm=2 bytes=933 alloc=129744 cpu_ns=4164000 ns=2780918
+    probe_test.go:161: MA4908 condition=1 n=2 r=4 arm=0 bytes=933 alloc=120328 cpu_ns=3058000 ns=2026519
+=== RUN   TestMA4908SignedCommitSizing/2
+    probe_test.go:161: MA4908 condition=2 n=16 r=0 arm=0 bytes=7309 alloc=535792 cpu_ns=9459000 ns=6712461
+    probe_test.go:161: MA4908 condition=2 n=16 r=0 arm=1 bytes=7309 alloc=520368 cpu_ns=9306000 ns=6234570
+    probe_test.go:161: MA4908 condition=2 n=16 r=0 arm=2 bytes=7309 alloc=521608 cpu_ns=10435000 ns=7355843
+    probe_test.go:161: MA4908 condition=2 n=16 r=1 arm=1 bytes=7309 alloc=532928 cpu_ns=10493000 ns=6952895
+    probe_test.go:161: MA4908 condition=2 n=16 r=1 arm=2 bytes=7309 alloc=541432 cpu_ns=9990000 ns=6614373
+    probe_test.go:161: MA4908 condition=2 n=16 r=1 arm=0 bytes=7309 alloc=535104 cpu_ns=9463000 ns=6493260
+    probe_test.go:161: MA4908 condition=2 n=16 r=2 arm=2 bytes=7309 alloc=516736 cpu_ns=8858000 ns=5879275
+    probe_test.go:161: MA4908 condition=2 n=16 r=2 arm=0 bytes=7309 alloc=551072 cpu_ns=9053000 ns=6144329
+    probe_test.go:161: MA4908 condition=2 n=16 r=2 arm=1 bytes=7309 alloc=533432 cpu_ns=9802000 ns=6686102
+    probe_test.go:161: MA4908 condition=2 n=16 r=3 arm=0 bytes=7309 alloc=549104 cpu_ns=8434000 ns=5747790
+    probe_test.go:161: MA4908 condition=2 n=16 r=3 arm=1 bytes=7309 alloc=511480 cpu_ns=9663000 ns=6576421
+    probe_test.go:161: MA4908 condition=2 n=16 r=3 arm=2 bytes=7309 alloc=526312 cpu_ns=9553000 ns=6801515
+    probe_test.go:161: MA4908 condition=2 n=16 r=4 arm=1 bytes=7309 alloc=477672 cpu_ns=11139000 ns=7226257
+    probe_test.go:161: MA4908 condition=2 n=16 r=4 arm=2 bytes=7309 alloc=510208 cpu_ns=10271000 ns=6647683
+    probe_test.go:161: MA4908 condition=2 n=16 r=4 arm=0 bytes=7309 alloc=558104 cpu_ns=10187000 ns=7296332
+=== RUN   TestMA4908SignedCommitSizing/3
+    probe_test.go:161: MA4908 condition=3 n=16 r=0 arm=0 bytes=162197 alloc=6861000 cpu_ns=163880000 ns=105865958
+    probe_test.go:161: MA4908 condition=3 n=16 r=0 arm=1 bytes=162197 alloc=6766360 cpu_ns=165561000 ns=100585807
+    probe_test.go:161: MA4908 condition=3 n=16 r=0 arm=2 bytes=162197 alloc=6879728 cpu_ns=142803000 ns=91960554
+    probe_test.go:161: MA4908 condition=3 n=16 r=1 arm=1 bytes=162197 alloc=6849304 cpu_ns=145447000 ns=95914287
+    probe_test.go:161: MA4908 condition=3 n=16 r=1 arm=2 bytes=162197 alloc=6983624 cpu_ns=171499000 ns=106088950
+    probe_test.go:161: MA4908 condition=3 n=16 r=1 arm=0 bytes=162197 alloc=6194344 cpu_ns=144287000 ns=92202977
+    probe_test.go:161: MA4908 condition=3 n=16 r=2 arm=2 bytes=162197 alloc=6878288 cpu_ns=167080000 ns=104413679
+    probe_test.go:161: MA4908 condition=3 n=16 r=2 arm=0 bytes=162197 alloc=7004296 cpu_ns=165109000 ns=102409669
+    probe_test.go:161: MA4908 condition=3 n=16 r=2 arm=1 bytes=162197 alloc=6038848 cpu_ns=148488000 ns=95458062
+    probe_test.go:161: MA4908 condition=3 n=16 r=3 arm=0 bytes=162197 alloc=6899376 cpu_ns=146419000 ns=94377654
+    probe_test.go:161: MA4908 condition=3 n=16 r=3 arm=1 bytes=162197 alloc=6729880 cpu_ns=147747000 ns=99416231
+    probe_test.go:161: MA4908 condition=3 n=16 r=3 arm=2 bytes=162197 alloc=6897224 cpu_ns=158894000 ns=110886694
+    probe_test.go:161: MA4908 condition=3 n=16 r=4 arm=1 bytes=162197 alloc=6755024 cpu_ns=146746000 ns=95739250
+    probe_test.go:161: MA4908 condition=3 n=16 r=4 arm=2 bytes=162197 alloc=7581496 cpu_ns=166649000 ns=107886972
+    probe_test.go:161: MA4908 condition=3 n=16 r=4 arm=0 bytes=162197 alloc=6884672 cpu_ns=140190000 ns=91849910
+--- PASS: TestMA4908SignedCommitSizing (6.04s)
+    --- PASS: TestMA4908SignedCommitSizing/1 (0.11s)
+    --- PASS: TestMA4908SignedCommitSizing/2 (0.23s)
+    --- PASS: TestMA4908SignedCommitSizing/3 (5.71s)
+PASS

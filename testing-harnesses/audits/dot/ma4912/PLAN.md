@@ -1,0 +1,3 @@
+# MA4912: avoid temporary full-roster copies in exact stats
+
+Try independent current-bucket and history-total streamed consumers of the existing pinned namespace views. Preserve order of both reads, all value validation and namespace error propagation, and release each view at the same boundary. Neither hypothesis skips verification, changes lock scope, touches the reachability or storage scans, nor substitutes a persisted counter. Include current, history, deleted history, sharing, empty/missing buckets, active upload, whole-store, prefix and point scope on real ext4. Compare byte-identical JSON and rotate two unchanged controls. Benchmark allocation separately from process CPU and wall; qualify or hold the arms separately before composition.
