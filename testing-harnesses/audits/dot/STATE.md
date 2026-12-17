@@ -164,10 +164,14 @@
 
 - [MA4732](ma4732/README.md) qualified the guarded persisted locator:
   keep the sweep for dense/small controls. [MA4738](ma4738/PLAN.md) is
-  the balanced full dry-run holdout. Do not transfer earlier loop timing.
+  the balanced full dry-run holdout: four 513-root plans 44 to 10.8 ms.
 - [MA4730](ma4730/README.md) normal/race partial-expiry receipts
   distinguish aligned and interleaved 32 KiB targets; [LR1152](lr1152/README.md)
   tests the separate dwell/overlap decision in an exact model.
 - [MA4736](ma4736/README.md) verified bounded grouped reads; held for
   inconsistent latency. [MA4740](ma4740/PLAN.md) independently isolates
   unused cohort work, holding off online behavior changes until tested.
+- Queue tail: [MA4742](ma4742/PLAN.md) stock rewrite after expiry,
+  and [MA4744](ma4744/PLAN.md) idle pack-FD overcommit versus hot reuse.
+  Let the single native controller finish in order; during a gap, use
+  completed checked logs and continue hosted analysis independently.

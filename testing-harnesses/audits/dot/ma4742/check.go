@@ -7,7 +7,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
+	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -26,7 +30,7 @@ func TestMA4742StockRewriteAfterExpiry(t *testing.T) {
 						t.Fatal(e)
 					}
 				}
-				r := newDF22Remote(t)
+				r, wire := remoteMA4742(t)
 				root, e := os.MkdirTemp(mount, "ma4742-")
 				must(e)
 				defer os.RemoveAll(root)
@@ -113,13 +117,12 @@ func TestMA4742StockRewriteAfterExpiry(t *testing.T) {
 				}
 				var peak, after, graceBytes, read, upload, writes, proof, afterReopen int64
 				if rewrite {
-					start := rs.snapshot()
+					start := wire.Load()
 					closeStore()
 					ro := repackOptions{Tier: "cold", TargetBytes: 512 << 10, MaxLivePercent: 100}
 					rep, e := repackStore(root, ro)
 					must(e)
-					middle := rs.snapshot()
-					read = remoteStatsDelta(middle, start).GetBytes
+					read = wire.Load() - start
 					writes = rep.BytesWritten
 					if read <= 0 || writes <= 0 || rep.PacksRewritten != 1 || rep.RecordsCopied != survivors {
 						t.Fatalf("repack did not fetch and copy exactly the live records read=%d report=%+v", read, rep)
@@ -127,8 +130,7 @@ func TestMA4742StockRewriteAfterExpiry(t *testing.T) {
 					reopen()
 					// The new pack must already serve after a restart, even though it is not offloaded yet.
 					for k, p := range bodies {
-						_, got, e := s.GetObject("b", k)
-						must(e)
+						got := signedMA4742(t, s, k)
 						if !bytes.Equal(got, p) {
 							t.Fatal("repack changed before re-offload", k)
 						}
@@ -169,7 +171,11 @@ func TestMA4742StockRewriteAfterExpiry(t *testing.T) {
 				}
 				closeStore()
 				reopen()
-				df22ReadAll(t, s, bodies)
+				for k, p := range bodies {
+					if !bytes.Equal(signedMA4742(t, s, k), p) {
+						t.Fatal("post-offload signed body differs", k)
+					}
+				}
 				v, e := s.Verify(true)
 				must(e)
 				if !v.OK() {
@@ -179,4 +185,60 @@ func TestMA4742StockRewriteAfterExpiry(t *testing.T) {
 			})
 		}
 	}
+}
+
+type countMA4742 struct {
+	http.ResponseWriter
+	n *atomic.Int64
+}
+
+func (w countMA4742) Unwrap() http.ResponseWriter { return w.ResponseWriter }
+func (w countMA4742) Write(p []byte) (int, error) {
+	n, e := w.ResponseWriter.Write(p)
+	w.n.Add(int64(n))
+	return n, e
+}
+
+func remoteMA4742(t *testing.T) (*df22Remote, *atomic.Int64) {
+	t.Helper()
+	oldDisk := remoteDiskCacheBytes
+	remoteDiskCacheBytes = 0
+	t.Cleanup(func() { remoteDiskCacheBytes = oldDisk })
+	s, e := OpenStore(t.TempDir())
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() { s.Close() })
+	if e = s.CreateBucket("remote-packs"); e != nil {
+		t.Fatal(e)
+	}
+	c := Credentials{AccessKeyID: "AKIAMA4742REMOTEACCESS", SecretAccessKey: "MA4742LocalFixtureSecret01234567890"}
+	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", c.AccessKeyID)
+	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", c.SecretAccessKey)
+	handler := NewServer(s, c, "us-east-1")
+	var n atomic.Int64
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && (strings.Contains(r.URL.Path, "/packs/") || strings.Contains(r.URL.Path, "/bundles/")) {
+			w = countMA4742{w, &n}
+		}
+		handler.ServeHTTP(w, r)
+	}))
+	t.Cleanup(srv.Close)
+	return &df22Remote{url: srv.URL, store: s, bucket: "remote-packs"}, &n
+}
+
+func signedMA4742(t *testing.T, s *Store, k string) []byte {
+	t.Helper()
+	c := Credentials{AccessKeyID: "AKIAMA4742LOCALFIXTURE", SecretAccessKey: "MA4742SignedServingFixture1234567890"}
+	req := httptest.NewRequest(http.MethodGet, "/b/"+k, nil)
+	empty := sha256.Sum256(nil)
+	if e := signSigV4Request(req, c, "us-east-1", hex.EncodeToString(empty[:]), time.Now()); e != nil {
+		t.Fatal(e)
+	}
+	w := httptest.NewRecorder()
+	NewServer(s, c, "us-east-1").ServeHTTP(w, req)
+	if w.Code != 200 {
+		t.Fatalf("signed GET %s returned %d", k, w.Code)
+	}
+	return w.Body.Bytes()
 }

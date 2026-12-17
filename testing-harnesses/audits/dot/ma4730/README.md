@@ -1,8 +1,8 @@
 # MA4730 complete: partial expiry through real offload and collection
 
-DF121/122 exact owner. Signed staged expiry leaves 24, 16, 8, 1
+DF121/122 exact owner. Staged expiry leaves 24, 16, 8, 1
 and 0 of 32 roots. Actual history prune, local GC, remote collection,
-signed listing and live-object readback. Compare separated packs,
+signed remote listing and exact local live-object readback. Compare separated packs,
 bounded 32 KiB grouping and one 512 KiB target, with expiration
 cohorts either adjacent or interleaved. All six cells passed normally
 and under race on ext4, with identical allocation and retention rows.
