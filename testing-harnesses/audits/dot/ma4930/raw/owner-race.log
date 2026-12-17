@@ -1,0 +1,116 @@
+=== RUN   TestMA4930ExactSharedDecoderErrors
+--- PASS: TestMA4930ExactSharedDecoderErrors (0.65s)
+=== RUN   TestMA4930SharedParserAllocations
+=== RUN   TestMA4930SharedParserAllocations/1
+    probe_test.go:120: MA4930 count=1 r=0 arm=0 alloc=56320 cpu_ns=397000 ns=388326 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=0 arm=1 alloc=56320 cpu_ns=626000 ns=615899 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=0 arm=2 alloc=56320 cpu_ns=446000 ns=437120 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=0 arm=3 alloc=56320 cpu_ns=695000 ns=456739 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=0 arm=4 alloc=55296 cpu_ns=610000 ns=523851 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=0 arm=5 alloc=34816 cpu_ns=563000 ns=431951 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=0 arm=6 alloc=56320 cpu_ns=552000 ns=476509 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=1 arm=1 alloc=56320 cpu_ns=518000 ns=461406 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=1 arm=2 alloc=56320 cpu_ns=464000 ns=435837 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=1 arm=3 alloc=56320 cpu_ns=918000 ns=830733 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=1 arm=4 alloc=55296 cpu_ns=453000 ns=419503 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=1 arm=5 alloc=34816 cpu_ns=465000 ns=458142 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=1 arm=6 alloc=56320 cpu_ns=470000 ns=459613 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=1 arm=0 alloc=56320 cpu_ns=454000 ns=449528 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=2 arm=2 alloc=56320 cpu_ns=396000 ns=389077 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=2 arm=3 alloc=56320 cpu_ns=545000 ns=540115 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=2 arm=4 alloc=55296 cpu_ns=401000 ns=395107 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=2 arm=5 alloc=34816 cpu_ns=382000 ns=374065 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=2 arm=6 alloc=56320 cpu_ns=436000 ns=428576 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=2 arm=0 alloc=56320 cpu_ns=400000 ns=392202 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=2 arm=1 alloc=56320 cpu_ns=489000 ns=452903 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=3 arm=3 alloc=56320 cpu_ns=458000 ns=450389 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=3 arm=4 alloc=55296 cpu_ns=525000 ns=516209 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=3 arm=5 alloc=34816 cpu_ns=408000 ns=401516 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=3 arm=6 alloc=56320 cpu_ns=426000 ns=417310 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=3 arm=0 alloc=56320 cpu_ns=467000 ns=458622 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=3 arm=1 alloc=56320 cpu_ns=428000 ns=420775 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=3 arm=2 alloc=56320 cpu_ns=429000 ns=421226 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=4 arm=4 alloc=55296 cpu_ns=546000 ns=538172 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=4 arm=5 alloc=34816 cpu_ns=412000 ns=405292 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=4 arm=6 alloc=56320 cpu_ns=454000 ns=447185 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=4 arm=0 alloc=56320 cpu_ns=418000 ns=409889 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=4 arm=1 alloc=56320 cpu_ns=513000 ns=473334 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=4 arm=2 alloc=56320 cpu_ns=430000 ns=423058 rows=1 iters=128
+    probe_test.go:120: MA4930 count=1 r=4 arm=3 alloc=56320 cpu_ns=524000 ns=516179 rows=1 iters=128
+=== RUN   TestMA4930SharedParserAllocations/64
+    probe_test.go:120: MA4930 count=64 r=0 arm=0 alloc=2707456 cpu_ns=18375000 ns=18268331 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=0 arm=1 alloc=2707456 cpu_ns=19357000 ns=19242291 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=0 arm=2 alloc=2707456 cpu_ns=17605000 ns=17456377 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=0 arm=3 alloc=2707456 cpu_ns=17401000 ns=17299390 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=0 arm=4 alloc=1351680 cpu_ns=17342000 ns=17192348 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=0 arm=5 alloc=1331200 cpu_ns=22048000 ns=21499928 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=0 arm=6 alloc=2707456 cpu_ns=20016000 ns=19870068 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=1 arm=1 alloc=2707456 cpu_ns=18677000 ns=18571800 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=1 arm=2 alloc=2707456 cpu_ns=20786000 ns=20713631 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=1 arm=3 alloc=2707456 cpu_ns=23046000 ns=22888682 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=1 arm=4 alloc=1351680 cpu_ns=18364000 ns=18223755 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=1 arm=5 alloc=1331200 cpu_ns=51023000 ns=50751119 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=1 arm=6 alloc=2707456 cpu_ns=19108000 ns=19021838 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=1 arm=0 alloc=2707456 cpu_ns=20708000 ns=20562152 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=2 arm=2 alloc=2707456 cpu_ns=19417000 ns=19307339 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=2 arm=3 alloc=2707456 cpu_ns=17207000 ns=17154421 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=2 arm=4 alloc=1351680 cpu_ns=19573000 ns=19406664 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=2 arm=5 alloc=1331200 cpu_ns=16911000 ns=16439232 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=2 arm=6 alloc=2707456 cpu_ns=20131000 ns=19807163 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=2 arm=0 alloc=2707456 cpu_ns=19291000 ns=19170583 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=2 arm=1 alloc=2707456 cpu_ns=20846000 ns=20557566 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=3 arm=3 alloc=2707456 cpu_ns=18199000 ns=18149702 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=3 arm=4 alloc=1351680 cpu_ns=17522000 ns=17473963 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=3 arm=5 alloc=1331200 cpu_ns=16615000 ns=16122263 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=3 arm=6 alloc=2707456 cpu_ns=19788000 ns=19609830 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=3 arm=0 alloc=2707456 cpu_ns=18490000 ns=18401903 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=3 arm=1 alloc=2707456 cpu_ns=18221000 ns=18139407 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=3 arm=2 alloc=2707456 cpu_ns=18745000 ns=18650708 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=4 arm=4 alloc=1351680 cpu_ns=18786000 ns=18631981 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=4 arm=5 alloc=1331200 cpu_ns=18648000 ns=18072606 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=4 arm=6 alloc=2707456 cpu_ns=19882000 ns=19780972 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=4 arm=0 alloc=2707456 cpu_ns=20230000 ns=20140991 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=4 arm=1 alloc=2707456 cpu_ns=17848000 ns=17765625 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=4 arm=2 alloc=2707456 cpu_ns=18311000 ns=18178988 rows=64 iters=128
+    probe_test.go:120: MA4930 count=64 r=4 arm=3 alloc=2707456 cpu_ns=16555000 ns=16411340 rows=64 iters=128
+=== RUN   TestMA4930SharedParserAllocations/4096
+    probe_test.go:120: MA4930 count=4096 r=0 arm=0 alloc=8176048 cpu_ns=355532000 ns=321484366 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=0 arm=1 alloc=8175936 cpu_ns=72582000 ns=66458369 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=0 arm=2 alloc=8175936 cpu_ns=65868000 ns=58613928 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=0 arm=3 alloc=8175936 cpu_ns=71017000 ns=63253782 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=0 arm=4 alloc=4048128 cpu_ns=68485000 ns=64764471 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=0 arm=5 alloc=4047168 cpu_ns=60031000 ns=56684452 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=0 arm=6 alloc=8175936 cpu_ns=75454000 ns=68733642 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=1 arm=1 alloc=8175936 cpu_ns=73919000 ns=67696196 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=1 arm=2 alloc=8175936 cpu_ns=72433000 ns=65106318 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=1 arm=3 alloc=8175936 cpu_ns=61923000 ns=56487649 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=1 arm=4 alloc=4048128 cpu_ns=62884000 ns=57608771 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=1 arm=5 alloc=4047168 cpu_ns=54789000 ns=51561950 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=1 arm=6 alloc=8175936 cpu_ns=71229000 ns=63675072 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=1 arm=0 alloc=8175936 cpu_ns=76221000 ns=68941372 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=2 arm=2 alloc=8175936 cpu_ns=66313000 ns=58955694 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=2 arm=3 alloc=8175936 cpu_ns=65466000 ns=57939430 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=2 arm=4 alloc=4048128 cpu_ns=160983000 ns=144999750 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=2 arm=5 alloc=4047168 cpu_ns=360652000 ns=349502464 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=2 arm=6 alloc=8175936 cpu_ns=108310000 ns=99435102 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=2 arm=0 alloc=8175936 cpu_ns=80073000 ns=74073342 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=2 arm=1 alloc=8176048 cpu_ns=85558000 ns=76785680 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=3 arm=3 alloc=8175936 cpu_ns=71070000 ns=64557589 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=3 arm=4 alloc=4048128 cpu_ns=63857000 ns=60154133 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=3 arm=5 alloc=4047168 cpu_ns=66171000 ns=63972180 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=3 arm=6 alloc=8175936 cpu_ns=70659000 ns=65069166 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=3 arm=0 alloc=8175936 cpu_ns=69290000 ns=64021936 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=3 arm=1 alloc=8175936 cpu_ns=71490000 ns=65679989 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=3 arm=2 alloc=8175936 cpu_ns=79241000 ns=71737717 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=4 arm=4 alloc=4048128 cpu_ns=66682000 ns=62592729 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=4 arm=5 alloc=4047168 cpu_ns=63614000 ns=59980546 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=4 arm=6 alloc=8175936 cpu_ns=75224000 ns=67724504 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=4 arm=0 alloc=8175936 cpu_ns=78507000 ns=71383072 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=4 arm=1 alloc=8175936 cpu_ns=71935000 ns=63647004 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=4 arm=2 alloc=8175936 cpu_ns=491754000 ns=399098717 rows=4096 iters=6
+    probe_test.go:120: MA4930 count=4096 r=4 arm=3 alloc=8175936 cpu_ns=90053000 ns=81731816 rows=4096 iters=6
+--- PASS: TestMA4930SharedParserAllocations (7.17s)
+    --- PASS: TestMA4930SharedParserAllocations/1 (0.04s)
+    --- PASS: TestMA4930SharedParserAllocations/64 (0.90s)
+    --- PASS: TestMA4930SharedParserAllocations/4096 (6.22s)
+PASS

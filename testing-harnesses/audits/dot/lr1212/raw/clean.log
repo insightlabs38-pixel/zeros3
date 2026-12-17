@@ -1,0 +1,116 @@
+=== RUN   TestLR1212CutOnceParity
+--- PASS: TestLR1212CutOnceParity (0.01s)
+=== RUN   TestLR1212CutOnceParity
+--- PASS: TestLR1212CutOnceParity (0.00s)
+=== RUN   TestLR1212CutOnceParity
+--- PASS: TestLR1212CutOnceParity (0.01s)
+=== RUN   TestLR1212CutOnceParity
+--- PASS: TestLR1212CutOnceParity (0.01s)
+=== RUN   TestLR1212CutOnceParity
+--- PASS: TestLR1212CutOnceParity (0.01s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR1212Cut
+BenchmarkLR1212Cut/single
+BenchmarkLR1212Cut/single/0
+BenchmarkLR1212Cut/single/0-2       	17780674	         4.794 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/0-2       	18916777	         5.263 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/0-2       	17999632	         4.860 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/0-2       	18320434	         5.200 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/0-2       	19090454	         4.927 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/1
+BenchmarkLR1212Cut/single/1-2       	16032548	         5.737 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/1-2       	18742414	         5.463 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/1-2       	17964387	         5.881 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/1-2       	16224679	         5.939 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/1-2       	15774744	         7.446 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/2
+BenchmarkLR1212Cut/single/2-2       	18366948	         5.669 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/2-2       	18374446	         5.499 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/2-2       	19593492	         5.055 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/2-2       	18849074	         5.511 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/2-2       	18754995	         5.265 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/3
+BenchmarkLR1212Cut/single/3-2       	18850851	         4.950 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/3-2       	20019146	         4.834 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/3-2       	17794471	         5.293 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/3-2       	19748136	         5.107 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/single/3-2       	20165796	         5.023 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit
+BenchmarkLR1212Cut/wide-fit/0
+BenchmarkLR1212Cut/wide-fit/0-2     	   65553	      1531 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/0-2     	   59926	      1461 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/0-2     	   72612	      1385 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/0-2     	   74601	      1357 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/0-2     	   72016	      1346 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/1
+BenchmarkLR1212Cut/wide-fit/1-2     	  121879	       814.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/1-2     	  120097	       842.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/1-2     	  121742	       848.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/1-2     	  116660	       871.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/1-2     	  108643	       878.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/2
+BenchmarkLR1212Cut/wide-fit/2-2     	  126721	       772.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/2-2     	  122313	       770.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/2-2     	  125562	       812.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/2-2     	  125132	       833.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/2-2     	  126958	       800.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/3
+BenchmarkLR1212Cut/wide-fit/3-2     	   61779	      1495 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/3-2     	   59421	      1475 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/3-2     	   64132	      1422 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/3-2     	   69787	      1400 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-fit/3-2     	   70744	      1520 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut
+BenchmarkLR1212Cut/wide-cut/0
+BenchmarkLR1212Cut/wide-cut/0-2     	 2033089	        46.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/0-2     	 2023473	        49.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/0-2     	 2033421	        48.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/0-2     	 1944058	        48.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/0-2     	 2143730	        44.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/1
+BenchmarkLR1212Cut/wide-cut/1-2     	 1996587	        51.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/1-2     	 1982126	        48.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/1-2     	 2079170	        47.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/1-2     	 1993987	        49.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/1-2     	 2022784	        51.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/2
+BenchmarkLR1212Cut/wide-cut/2-2     	 1469412	        60.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/2-2     	 2115019	        44.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/2-2     	 2266351	        43.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/2-2     	 1932009	        48.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/2-2     	 1775745	        51.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/3
+BenchmarkLR1212Cut/wide-cut/3-2     	 1860578	        48.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/3-2     	 1944140	        48.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/3-2     	 1933879	        47.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/3-2     	 2062741	        55.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/wide-cut/3-2     	 2084564	        44.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero
+BenchmarkLR1212Cut/zero/0
+BenchmarkLR1212Cut/zero/0-2         	  762242	       141.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/0-2         	  722006	       132.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/0-2         	  770155	       145.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/0-2         	  735513	       156.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/0-2         	  711060	       126.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/1
+BenchmarkLR1212Cut/zero/1-2         	  704733	       140.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/1-2         	  633069	       139.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/1-2         	  620774	       137.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/1-2         	  667482	       140.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/1-2         	  669944	       142.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/2
+BenchmarkLR1212Cut/zero/2-2         	  625698	       146.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/2-2         	  632940	       168.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/2-2         	  583752	       166.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/2-2         	  575743	       167.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/2-2         	  637053	       153.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/3
+BenchmarkLR1212Cut/zero/3-2         	  733027	       130.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/3-2         	  808105	       141.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/3-2         	  645054	       150.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/3-2         	  777526	       134.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR1212Cut/zero/3-2         	  789606	       135.9 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	command-line-arguments	8.042s

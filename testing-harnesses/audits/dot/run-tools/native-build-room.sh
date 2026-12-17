@@ -5,7 +5,7 @@ native_build_room() {
     avail="$(df -m . | awk 'NR==2{print $4}')"
     scratch="$(df -m /tmp | awk 'NR==2{print $4}')"
     if (( avail >= target || avail < 60 || scratch < 120 )); then return 0; fi
-    for stage in ma4760 ma4764 ma4768 ma4774 ma4780 ma4782 ma4846 ma4848 ma4858 ma4866 ma4868 ma4874 ma4878 ma4880 ma4882 ma4884 ma4886 ma4888 ma4890 ma4892 ma4894 ma4898 ma4908 ma4912 ma4914 ma4916 ma4918 ma4920 ma4924 ma4910; do
+    for stage in ma4760 ma4764 ma4768 ma4774 ma4780 ma4782 ma4846 ma4848 ma4858 ma4866 ma4868 ma4874 ma4878 ma4880 ma4882 ma4884 ma4886 ma4888 ma4890 ma4892 ma4894 ma4898 ma4908 ma4912 ma4914 ma4916 ma4918 ma4920 ma4924 ma4926 ma4928 ma4910; do
         [[ -f "$stage/run.exit" ]] && grep -qx 0 "$stage/run.exit" || continue
         for lane in focus race; do
             a="$stage/tmp/owner-$lane.test"; b="$stage/tmp/$lane.test"
@@ -42,5 +42,11 @@ native_build_room() {
             avail="$(df -m . | awk 'NR==2{print $4}')"
         fi
     done
+    if (( avail < target )) && [[ -f run-tools/pack-closed-stamp-precursors.py ]]; then
+        if ! python3 run-tools/pack-closed-stamp-precursors.py --min-free "$((target << 20))"; then
+            printf 'Capacity archive retained the nonmatching precursor original\n' >&2
+        fi
+        avail="$(df -m . | awk 'NR==2{print $4}')"
+    fi
     printf 'Native ext4 capacity before build: %s MiB\n' "$avail" >&2
 }

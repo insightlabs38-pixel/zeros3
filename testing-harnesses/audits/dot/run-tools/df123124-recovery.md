@@ -150,3 +150,13 @@ probe with:
     python3 run-tools/pack-completed-test-binaries.py --restore --lane probe lr1198
 Existing raw logs (or verified numbered parts) remain unchanged, so
 re-evaluating statistics does not need to restore or rerun the binary.
+
+Under sustained ext4 pressure, the planner may also archive redundant
+producer-precursor scratch inputs for already-closed MA4300–4919 stages.
+These are generated files, not pristine inputs or accepted engines. The
+archive retains each exact byte and an original SHA-256/Git blob receipt
+tied to the unchanged accepted stamp and its log. No new stamp is made.
+Restore explicitly with:
+    python3 run-tools/pack-closed-stamp-precursors.py --restore maNNNN
+The archive/restore test rejects altered bytes and preserves the original
+on mismatch. Never apply this path to an active stage.
