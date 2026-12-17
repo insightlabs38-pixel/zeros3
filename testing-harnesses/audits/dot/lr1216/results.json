@@ -1,0 +1,129 @@
+{
+  "results": [
+    {
+      "name": "same",
+      "steps": "local",
+      "cases": 532224,
+      "unsafeStock": 258660,
+      "unsafeDomain": 0,
+      "conservativeDomain": 0,
+      "changedPlans": 258660,
+      "maxStockOver": 14,
+      "stockMore": 253431,
+      "domainMore": 0
+    },
+    {
+      "name": "same",
+      "steps": "moved",
+      "cases": 532224,
+      "unsafeStock": 221958,
+      "unsafeDomain": 0,
+      "conservativeDomain": 0,
+      "changedPlans": 221958,
+      "maxStockOver": 12,
+      "stockMore": 213975,
+      "domainMore": 0
+    },
+    {
+      "name": "splitWarm",
+      "steps": "local",
+      "cases": 532224,
+      "unsafeStock": 94203,
+      "unsafeDomain": 0,
+      "conservativeDomain": 0,
+      "changedPlans": 94203,
+      "maxStockOver": 12,
+      "stockMore": 91926,
+      "domainMore": 0
+    },
+    {
+      "name": "splitWarm",
+      "steps": "moved",
+      "cases": 532224,
+      "unsafeStock": 66711,
+      "unsafeDomain": 0,
+      "conservativeDomain": 84327,
+      "changedPlans": 101340,
+      "maxStockOver": 11,
+      "stockMore": 96765,
+      "domainMore": 87
+    },
+    {
+      "name": "splitCold",
+      "steps": "local",
+      "cases": 532224,
+      "unsafeStock": 108000,
+      "unsafeDomain": 0,
+      "conservativeDomain": 0,
+      "changedPlans": 108000,
+      "maxStockOver": 12,
+      "stockMore": 105471,
+      "domainMore": 0
+    },
+    {
+      "name": "splitCold",
+      "steps": "moved",
+      "cases": 532224,
+      "unsafeStock": 75927,
+      "unsafeDomain": 0,
+      "conservativeDomain": 80184,
+      "changedPlans": 112095,
+      "maxStockOver": 10,
+      "stockMore": 107610,
+      "domainMore": 30
+    },
+    {
+      "name": "separate",
+      "steps": "local",
+      "cases": 532224,
+      "unsafeStock": 0,
+      "unsafeDomain": 0,
+      "conservativeDomain": 0,
+      "changedPlans": 0,
+      "maxStockOver": 0,
+      "stockMore": 0,
+      "domainMore": 0
+    },
+    {
+      "name": "separate",
+      "steps": "moved",
+      "cases": 532224,
+      "unsafeStock": 0,
+      "unsafeDomain": 0,
+      "conservativeDomain": 82190,
+      "changedPlans": 0,
+      "maxStockOver": 0,
+      "stockMore": 0,
+      "domainMore": 0
+    }
+  ],
+  "minimal": {
+    "split": {
+      "kept": 2,
+      "accepted": [
+        true,
+        true
+      ],
+      "over": false,
+      "excess": 0
+    },
+    "sameStock": {
+      "kept": 2,
+      "accepted": [
+        true,
+        true
+      ],
+      "over": true,
+      "excess": 2
+    },
+    "sameDomain": {
+      "kept": 1,
+      "accepted": [
+        true,
+        false
+      ],
+      "over": false,
+      "excess": 0
+    }
+  }
+}
