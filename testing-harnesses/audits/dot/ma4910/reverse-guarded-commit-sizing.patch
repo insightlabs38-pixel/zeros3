@@ -1,0 +1,128 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129,24 +129,24 @@
+ //    67489    Remote replication (`zeros3 replicate`)
+ //    68859    Peer-assisted corruption repair (`zeros3 repair`)
+ //    69834    Namespace (prefix/bucket) replication
+-//    72700    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72908    Snapshots and restore
+-//    75184    Structural diff and inspect (introspection)
+-//    77835    Portable snapshot bundles (`zeros3 bundle`)
+-//    79657    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80537    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100106    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112497    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120397    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121483    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122839    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124071    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125523    Verified decoded-window cache (B9)
+-//   127809    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129165    Windowed and estimated similarity deltas (extracted dcore)
+-//   131424    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139551    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145823    CLI dispatch, HTTP server/startup, and main
++//    72649    Copy-on-write namespace fork (`zeros3 fork`)
++//    72857    Snapshots and restore
++//    75133    Structural diff and inspect (introspection)
++//    77784    Portable snapshot bundles (`zeros3 bundle`)
++//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125472    Verified decoded-window cache (B9)
++//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129114    Windowed and estimated similarity deltas (extracted dcore)
++//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145772    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -72416,50 +72416,6 @@
+ 
+ // planNativeReplWindow describes both sides of a window (concurrently),
+ // decides each object's commit or skip, and negotiates the distinct chunks.
+-func useNativeCommitSizing(items []syncCommitRequest) bool {
+-	left := 1024
+-	for i := range items {
+-		if len(items[i].Chunks) >= left {
+-			return true
+-		}
+-		left -= len(items[i].Chunks)
+-	}
+-	return false
+-}
+-
+-// The planner already authenticated and normalized every emitted chunk
+-// digest and validated its positive length. Only such chunks may enter
+-// this accounting path. JSON header, including escapes and omitted
+-// fields, goes through the same typed encoder as the original sender.
+-func exactNativeCommitEnvelope(items []syncCommitRequest) (int, bool) {
+-	if items == nil {
+-		return len(`{"version":`) + len(strconv.Itoa(nativeBatchVersion)) + len(`,"items":null}`), true
+-	}
+-	version := strconv.Itoa(nativeBatchVersion)
+-	n := len(`{"version":`) + len(version) + len(`,"items":[]}`) + max(0, len(items)-1)
+-	var digits [24]byte
+-	for _, item := range items {
+-		refs := item.Chunks
+-		item.Chunks = nil
+-		h, err := json.Marshal(item)
+-		if err != nil || !bytes.Contains(h, []byte(`,"chunks":null,`)) {
+-			return 0, false
+-		}
+-		n += len(h)
+-		if refs == nil {
+-			continue
+-		}
+-		n += len("[]") - len("null") + max(0, len(refs)-1)
+-		for _, c := range refs {
+-			if len(c.SHA256) != 64 || c.Length <= 0 || c.Length > maxSyncChunkBytes {
+-				return 0, false
+-			}
+-			n += len(`{"sha256":"`) + 64 + len(`","length":`) + len(strconv.AppendInt(digits[:0], c.Length, 10)) + len("}")
+-		}
+-	}
+-	return n, true
+-}
+-
+ func planNativeReplWindow(cfg namespaceReplicateConfig, w *nativeReplWindow) error {
+ 	source, dest := make([]nativeBatchObject, len(w.objects)), make([]nativeBatchObject, len(w.objects))
+ 	for i, item := range w.objects {
+@@ -72527,18 +72483,11 @@
+ 		w.commitIndex = append(w.commitIndex, i)
+ 	}
+ 	// Bound the commit envelope before transferring any payload for this window.
+-	n, accounted := 0, false
+-	if useNativeCommitSizing(w.commits) {
+-		n, accounted = exactNativeCommitEnvelope(w.commits)
+-	}
+-	if !accounted {
+-		control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: w.commits})
+-		if err != nil {
+-			return err
+-		}
+-		n = len(control)
++	control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: w.commits})
++	if err != nil {
++		return err
+ 	}
+-	if n > maxNativeBatchBytes {
++	if len(control) > maxNativeBatchBytes {
+ 		return errNativeBatchSize
+ 	}
+ 	w.missing = make(map[string]bool)
+@@ -118681,7 +118630,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "252c6c3136d4f94c476bd707f1edb9b539eab28e6d4200d3f9feca0bfaac745e"
++const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
+ 
+ // END rgProducerSource
+ 

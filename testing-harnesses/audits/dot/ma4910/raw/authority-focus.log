@@ -1,0 +1,23 @@
+=== RUN   TestDF121RestoreDifferential
+=== RUN   TestDF121RestoreDifferential/paged=false
+=== RUN   TestDF121RestoreDifferential/paged=true
+--- PASS: TestDF121RestoreDifferential (0.80s)
+    --- PASS: TestDF121RestoreDifferential/paged=false (0.43s)
+    --- PASS: TestDF121RestoreDifferential/paged=true (0.38s)
+=== RUN   TestDF121RestoreSnapshotReads
+=== RUN   TestDF121RestoreSnapshotReads/sessions=true
+=== RUN   TestDF121RestoreSnapshotReads/sessions=false
+--- PASS: TestDF121RestoreSnapshotReads (0.10s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=true (0.05s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=false (0.06s)
+=== RUN   TestMA4910SignedCommitSizing
+=== RUN   TestMA4910SignedCommitSizing/1
+=== RUN   TestMA4910SignedCommitSizing/2
+=== RUN   TestMA4910SignedCommitSizing/3
+--- PASS: TestMA4910SignedCommitSizing (1.11s)
+    --- PASS: TestMA4910SignedCommitSizing/1 (0.03s)
+    --- PASS: TestMA4910SignedCommitSizing/2 (0.03s)
+    --- PASS: TestMA4910SignedCommitSizing/3 (1.05s)
+=== RUN   TestMA4910EnvelopeAccountingEdges
+--- PASS: TestMA4910EnvelopeAccountingEdges (0.24s)
+PASS
