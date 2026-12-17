@@ -1,0 +1,152 @@
+{
+  "total": 1024,
+  "block": 4096,
+  "record": 379,
+  "fixed": 80,
+  "topCount": 28,
+  "controls": [
+    {
+      "size": 1,
+      "files": 1024,
+      "initial": 4194304,
+      "survivors": [
+        65536,
+        262144,
+        1048576
+      ],
+      "minOneBlock": true
+    },
+    {
+      "size": 4,
+      "files": 256,
+      "initial": 1048576,
+      "survivors": [
+        64107.714013746,
+        238893.09111746453,
+        717449.0919770272
+      ],
+      "minOneBlock": true
+    },
+    {
+      "size": 8,
+      "files": 128,
+      "initial": 524288,
+      "survivors": [
+        62263.40749574428,
+        212007.8142967012,
+        472278.9505877713
+      ],
+      "minOneBlock": true
+    },
+    {
+      "size": 10,
+      "files": 103,
+      "initial": 421888,
+      "survivors": [
+        61376.97788843006,
+        200254.90574319972,
+        397411.7970282148
+      ],
+      "minOneBlock": true
+    },
+    {
+      "size": 11,
+      "files": 94,
+      "initial": 765952,
+      "survivors": [
+        121792.63769029989,
+        388869.7756640762,
+        731278.4227303034
+      ],
+      "minOneBlock": false
+    },
+    {
+      "size": 16,
+      "files": 64,
+      "initial": 524288,
+      "survivors": [
+        117542.29673275164,
+        339070.67203185556,
+        519236.9335736895
+      ],
+      "minOneBlock": false
+    },
+    {
+      "size": 21,
+      "files": 49,
+      "initial": 401408,
+      "survivors": [
+        113493.06503242922,
+        298512.3243979404,
+        400456.5899319785
+      ],
+      "minOneBlock": false
+    },
+    {
+      "size": 32,
+      "files": 32,
+      "initial": 393216,
+      "survivors": [
+        157515.84920691012,
+        344978.64657128905,
+        393182.5229915119
+      ],
+      "minOneBlock": false
+    },
+    {
+      "size": 64,
+      "files": 16,
+      "initial": 393216,
+      "survivors": [
+        254303.00402389138,
+        387704.9636721133,
+        393215.9980093165
+      ],
+      "minOneBlock": false
+    },
+    {
+      "size": 128,
+      "files": 8,
+      "initial": 393216,
+      "survivors": [
+        347569.2463462287,
+        393159.07464964554,
+        393216
+      ],
+      "minOneBlock": false
+    },
+    {
+      "size": 1024,
+      "files": 1,
+      "initial": 389120,
+      "survivors": [
+        389120,
+        389120,
+        389120
+      ],
+      "minOneBlock": false
+    }
+  ],
+  "cheapest16For430KiB": {
+    "size": 10,
+    "files": 103,
+    "initial": 421888,
+    "survivors": [
+      61376.97788843006,
+      200254.90574319972,
+      397411.7970282148
+    ],
+    "minOneBlock": true
+  },
+  "cheapest16Under410KiB": {
+    "size": 21,
+    "files": 49,
+    "initial": 401408,
+    "survivors": [
+      113493.06503242922,
+      298512.3243979404,
+      400456.5899319785
+    ],
+    "minOneBlock": false
+  }
+}

@@ -9,7 +9,8 @@
 - 01:34 continuation: [MA4626](ma4626/README.md) seals the exact-consumed
   inventory binding and verifier scratch in one stamp. Two focused plus
   nine owner groups passed normal/race, dual Linux and exact inverse.
-  [MA4628](ma4628/PLAN.md) stock focus is active on the serial runner.
+  [MA4628](ma4628/PLAN.md) stock focus passed on real ext4; race and
+  scratch controls remain on the serial runner.
 - [Read the recovery guide](run-tools/df119120-recovery.md). Check exact
   owner and both native locks before resuming anything; do not rerun a
   matching successful phase. [Hosted checker](run-tools/inspect-hosted-phases.js)
@@ -34,6 +35,8 @@
 - [MA4636](ma4636/PLAN.md): typed one-marshal registry seal.
   [MA4638](ma4638/PLAN.md): full signed cap and actual requester exit.
   [MA4640](ma4640/PLAN.md): equal-worker paced signed parity holdout.
+- [MA4646](ma4646/PLAN.md) checks real ext4 packing width/byte ceilings from
+  [LR1140](lr1140/README.md) on uniform and mixed rows.
 - [MA4642](ma4642/PLAN.md): standalone exact binary root reserve.
   [MA4644](ma4644/PLAN.md): capacity, roster and insertion composition,
   excluding release policy and new wire paths.
