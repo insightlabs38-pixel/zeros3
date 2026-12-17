@@ -106,3 +106,10 @@ producer stamps; compose any chosen changes in a fresh stamp.
   synthetic 150k-row retained heap 28.60→7.75 MB, but slower
   ordinary decode and more total allocation under race.
   Exact bounded/typed controls; no production or network claim.
+- [MA4808 bounded native mapping](ma4808/README.md): actual
+  signed native order plus refusal frontier passed normal and
+  race; synthetic first refusal mapped 64 of 1M rows, not 1M.
+- [MA4814 compact buffered inventory](ma4814/README.md):
+  synthetic 150k ordinary allocations 135→77 MB and after-GC
+  retention 28.6→9.1 MB, cheaper than both stock controls in
+  3/4 wide decode timing rounds. Real owner replay is MA4816.

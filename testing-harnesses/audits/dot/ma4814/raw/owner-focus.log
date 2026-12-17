@@ -1,0 +1,30 @@
+=== RUN   TestMA4814BufferedCompatibility
+--- PASS: TestMA4814BufferedCompatibility (0.00s)
+=== RUN   TestMA4814BufferedFootprint
+    buffered_test.go:154: MA4814 n=40000 round=0 arm=0 wire=11240206 decode_ns=64272579 heap_allocated=34503536 retained_delta=7499272 keysha=b6577373dc0df114b795b8a5720b414e4398303d8462a65d77d2012be9a00a0a
+    buffered_test.go:154: MA4814 n=40000 round=0 arm=1 wire=11240206 decode_ns=45316853 heap_allocated=20027056 retained_delta=2382600 keysha=b6577373dc0df114b795b8a5720b414e4398303d8462a65d77d2012be9a00a0a
+    buffered_test.go:154: MA4814 n=40000 round=0 arm=2 wire=11240206 decode_ns=48532189 heap_allocated=34503536 retained_delta=7500224 keysha=b6577373dc0df114b795b8a5720b414e4398303d8462a65d77d2012be9a00a0a
+    buffered_test.go:154: MA4814 n=40000 round=1 arm=1 wire=11240206 decode_ns=44455033 heap_allocated=20027072 retained_delta=2382616 keysha=b6577373dc0df114b795b8a5720b414e4398303d8462a65d77d2012be9a00a0a
+    buffered_test.go:154: MA4814 n=40000 round=1 arm=2 wire=11240206 decode_ns=51134560 heap_allocated=34503536 retained_delta=7500208 keysha=b6577373dc0df114b795b8a5720b414e4398303d8462a65d77d2012be9a00a0a
+    buffered_test.go:154: MA4814 n=40000 round=1 arm=0 wire=11240206 decode_ns=48917029 heap_allocated=34503536 retained_delta=7500208 keysha=b6577373dc0df114b795b8a5720b414e4398303d8462a65d77d2012be9a00a0a
+    buffered_test.go:154: MA4814 n=40000 round=2 arm=2 wire=11240206 decode_ns=47571875 heap_allocated=34503536 retained_delta=7505720 keysha=b6577373dc0df114b795b8a5720b414e4398303d8462a65d77d2012be9a00a0a
+    buffered_test.go:154: MA4814 n=40000 round=2 arm=0 wire=11240206 decode_ns=45280108 heap_allocated=34503536 retained_delta=7505736 keysha=b6577373dc0df114b795b8a5720b414e4398303d8462a65d77d2012be9a00a0a
+    buffered_test.go:154: MA4814 n=40000 round=2 arm=1 wire=11240206 decode_ns=42393983 heap_allocated=20027056 retained_delta=2382600 keysha=b6577373dc0df114b795b8a5720b414e4398303d8462a65d77d2012be9a00a0a
+    buffered_test.go:154: MA4814 n=40000 round=3 arm=0 wire=11240206 decode_ns=45928772 heap_allocated=34503536 retained_delta=7505720 keysha=b6577373dc0df114b795b8a5720b414e4398303d8462a65d77d2012be9a00a0a
+    buffered_test.go:154: MA4814 n=40000 round=3 arm=1 wire=11240206 decode_ns=44943771 heap_allocated=20027056 retained_delta=2382600 keysha=b6577373dc0df114b795b8a5720b414e4398303d8462a65d77d2012be9a00a0a
+    buffered_test.go:154: MA4814 n=40000 round=3 arm=2 wire=11240206 decode_ns=51122522 heap_allocated=34503536 retained_delta=7505720 keysha=b6577373dc0df114b795b8a5720b414e4398303d8462a65d77d2012be9a00a0a
+    buffered_test.go:154: MA4814 n=150000 round=0 arm=0 wire=42150208 decode_ns=239357280 heap_allocated=135029888 retained_delta=28596976 keysha=248ba98e315e7b30fb5b3f691da183082baf7c3beb19bab367137787e5d65508
+    buffered_test.go:154: MA4814 n=150000 round=0 arm=1 wire=42150208 decode_ns=153406773 heap_allocated=77265072 retained_delta=9100176 keysha=248ba98e315e7b30fb5b3f691da183082baf7c3beb19bab367137787e5d65508
+    buffered_test.go:154: MA4814 n=150000 round=0 arm=2 wire=42150208 decode_ns=215472440 heap_allocated=135029888 retained_delta=28599368 keysha=248ba98e315e7b30fb5b3f691da183082baf7c3beb19bab367137787e5d65508
+    buffered_test.go:154: MA4814 n=150000 round=1 arm=1 wire=42150208 decode_ns=154612172 heap_allocated=77265072 retained_delta=9100176 keysha=248ba98e315e7b30fb5b3f691da183082baf7c3beb19bab367137787e5d65508
+    buffered_test.go:154: MA4814 n=150000 round=1 arm=2 wire=42150208 decode_ns=170863388 heap_allocated=135029888 retained_delta=28599368 keysha=248ba98e315e7b30fb5b3f691da183082baf7c3beb19bab367137787e5d65508
+    buffered_test.go:154: MA4814 n=150000 round=1 arm=0 wire=42150208 decode_ns=192214267 heap_allocated=135029888 retained_delta=28599368 keysha=248ba98e315e7b30fb5b3f691da183082baf7c3beb19bab367137787e5d65508
+    buffered_test.go:154: MA4814 n=150000 round=2 arm=2 wire=42150208 decode_ns=170507156 heap_allocated=135029888 retained_delta=28599368 keysha=248ba98e315e7b30fb5b3f691da183082baf7c3beb19bab367137787e5d65508
+    buffered_test.go:154: MA4814 n=150000 round=2 arm=0 wire=42150208 decode_ns=168079003 heap_allocated=135029888 retained_delta=28599368 keysha=248ba98e315e7b30fb5b3f691da183082baf7c3beb19bab367137787e5d65508
+    buffered_test.go:154: MA4814 n=150000 round=2 arm=1 wire=42150208 decode_ns=436944312 heap_allocated=77265072 retained_delta=9100176 keysha=248ba98e315e7b30fb5b3f691da183082baf7c3beb19bab367137787e5d65508
+    buffered_test.go:154: MA4814 n=150000 round=3 arm=0 wire=42150208 decode_ns=201052018 heap_allocated=135029888 retained_delta=28599368 keysha=248ba98e315e7b30fb5b3f691da183082baf7c3beb19bab367137787e5d65508
+    buffered_test.go:154: MA4814 n=150000 round=3 arm=1 wire=42150208 decode_ns=159007617 heap_allocated=77265072 retained_delta=9100176 keysha=248ba98e315e7b30fb5b3f691da183082baf7c3beb19bab367137787e5d65508
+    buffered_test.go:154: MA4814 n=150000 round=3 arm=2 wire=42150208 decode_ns=177413596 heap_allocated=135029888 retained_delta=28599384 keysha=248ba98e315e7b30fb5b3f691da183082baf7c3beb19bab367137787e5d65508
+--- PASS: TestMA4814BufferedFootprint (4.08s)
+PASS
+ok  	command-line-arguments	4.090s

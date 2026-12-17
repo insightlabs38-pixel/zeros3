@@ -1,0 +1,18 @@
+=== RUN   TestMA4808SignedNativeRestore
+=== RUN   TestMA4808SignedNativeRestore/paged-and-legacy-conflict-and-delete
+=== RUN   TestMA4808SignedNativeRestore/paged-and-legacy-conflict-and-delete/paged=false
+=== RUN   TestMA4808SignedNativeRestore/paged-and-legacy-conflict-and-delete/paged=true
+=== RUN   TestMA4808SignedNativeRestore/existing-snapshot-session-controls
+=== RUN   TestMA4808SignedNativeRestore/existing-snapshot-session-controls/sessions=true
+=== RUN   TestMA4808SignedNativeRestore/existing-snapshot-session-controls/sessions=false
+--- PASS: TestMA4808SignedNativeRestore (2.64s)
+    --- PASS: TestMA4808SignedNativeRestore/paged-and-legacy-conflict-and-delete (2.49s)
+        --- PASS: TestMA4808SignedNativeRestore/paged-and-legacy-conflict-and-delete/paged=false (1.02s)
+        --- PASS: TestMA4808SignedNativeRestore/paged-and-legacy-conflict-and-delete/paged=true (1.47s)
+    --- PASS: TestMA4808SignedNativeRestore/existing-snapshot-session-controls (0.15s)
+        --- PASS: TestMA4808SignedNativeRestore/existing-snapshot-session-controls/sessions=true (0.07s)
+        --- PASS: TestMA4808SignedNativeRestore/existing-snapshot-session-controls/sessions=false (0.09s)
+=== RUN   TestMA4808WindowRetention
+    zeros3_ma4808_test.go:71: MA4808 actual mapper invoked 64 not one million times on initial clean refusal
+--- PASS: TestMA4808WindowRetention (0.00s)
+PASS

@@ -1,0 +1,22 @@
+ma4814/raw/owner-focus.log
+rows 40000 decode ns / total allocated bytes / retained delta bytes
+buffered stock A [47422900.5, 34503536.0, 7502964.0]
+buffered compact [44699402.0, 20027056.0, 2382600.0]
+buffered stock B [49827355.5, 34503536.0, 7502972.0]
+buffered compact wins vs all stock (time/bytes/retained) [4, 4, 4]
+rows 150000 decode ns / total allocated bytes / retained delta bytes
+buffered stock A [196633142.5, 135029888.0, 28599368.0]
+buffered compact [156809894.5, 77265072.0, 9100176.0]
+buffered stock B [174138492.0, 135029888.0, 28599368.0]
+buffered compact wins vs all stock (time/bytes/retained) [3, 4, 4]
+ma4814/raw/owner-race.log
+rows 40000 decode ns / total allocated bytes / retained delta bytes
+buffered stock A [1347177359.5, 37063304.0, 7500256.0]
+buffered compact [1088252723.0, 22587352.0, 2382632.0]
+buffered stock B [1080490639.5, 37063304.0, 7500472.0]
+buffered compact wins vs all stock (time/bytes/retained) [2, 4, 4]
+rows 150000 decode ns / total allocated bytes / retained delta bytes
+buffered stock A [4075192291.5, 144629920.0, 28599384.0]
+buffered compact [3931506606.5, 86865368.0, 9105704.0]
+buffered stock B [3989017937.5, 144629656.0, 28593904.0]
+buffered compact wins vs all stock (time/bytes/retained) [2, 4, 4]
