@@ -61,7 +61,8 @@
   inline metadata residency, retire-all controls and both Linux builds.
   [MA4712](ma4712/README.md) proved direct metadata lookup exact in
   real offload; [MA4716](ma4716/README.md) isolated a resident-index win;
-  [MA4720](ma4720/PLAN.md) tests persisted lookup separately.
+  [MA4720](ma4720/README.md) also verified persisted lookup.
+  [MA4732](ma4732/PLAN.md) qualifies the conservative sparse guard.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
   inventory write formatting controls, not a capture change.
 - [MA4670](ma4670/README.md) three exact inventory optimizations qualified

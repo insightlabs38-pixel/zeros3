@@ -12,7 +12,7 @@ for stage in "$@"; do
         ma4684|ma4690|ma4704) labels=native ;;
         ma4714) labels=profile-focus ;;
         ma4688|ma4694|ma4700) labels=stamp,owner-focus,owner-race,linux-amd64,linux-arm64 ;;
-        ma4708|ma4724) labels=stamp,owner-focus,owner-race,authority-focus,linux-amd64,linux-arm64 ;;
+        ma4708|ma4724|ma4732) labels=stamp,owner-focus,owner-race,authority-focus,linux-amd64,linux-arm64 ;;
         ma4728) labels=owner-focus,race-binary,owner-race ;;
         ma4680|ma4682|ma4686|ma4692|ma4696|ma4698|ma4702|ma4706|ma4710|ma4712|ma4716|ma4718|ma4720|ma4722|ma4726|ma4730) labels=owner-focus,owner-race ;;
         *) printf 'Unexpected stage: %s\n' "$stage" >&2; exit 2 ;;
