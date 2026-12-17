@@ -1,0 +1,7 @@
+# MA4956: pre-size the remote-cleaner decision map
+
+Standalone from immutable DF123/124 owner f6020da0439d4ae0cfb017bd66b943afba88cefd. The map hint is the exact number of live registered member slots already being appended. No extra registry pass, no changed member order, no stale age caching, and no change to price decisions or fallback. Kept/not-kept/absent outputs are still represented by the original type. The linked roster and endpoint/early-age alternatives were not adopted.
+
+The independent MA4954 probe preserved all stat calls and selection. It saved roughly 0.609 MB on 32,478 members in wide bundles and 0.153 MB on 8,119 members in 13-member bundles; sparse savings were about 4 KB. Timing was not uniformly better in race. The clean regression uses eight verified offloaded stub members, compares both candidate and original maps under two actual mtime patterns, and reads every surviving object after reopen and deep verification. Existing economic-cleaner controls separately exercise positive rewrite cases.
+
+The first normal target missed the required bundle geometry, but the five independent normal groups passed on the identical engine. Recovery preserves the original executable, log and fingerprints and runs only the corrected normal target. The clean publication gate is the one target plus those five ordinary receipts, all six race groups, two focused retire-all groups, both Linux builds, and exact patch/reverse checks. Fresh checkouts without the original binary run all normal groups from scratch.
