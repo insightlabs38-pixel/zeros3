@@ -44,7 +44,7 @@ func TestMA4696SignedForkHoldout(t *testing.T) {
 		for offset := range 3 {
 			arm := (offset + round) % 3
 			ma4696Lazy.Store(arm == 1)
-			prefix := fmt.Sprintf("trial/%d/%d/", round, arm)
+			prefix := fmt.Sprintf("trial/%d/%d", round, arm)
 			for phase := range 2 {
 				counter := &df100CountRT{base: cfg0("src").HTTPClient.Transport, paths: map[string]int{}}
 				cfg := func(bucket string) syncClientConfig {
@@ -57,7 +57,7 @@ func TestMA4696SignedForkHoldout(t *testing.T) {
 				runtime.ReadMemStats(&m0)
 				before := cpu()
 				start := time.Now()
-				got, e := replicateNamespace(namespaceReplicateConfig{Source: cfg("src"), Dest: cfg("dst"), SourcePrefix: "mix/", DestPrefix: prefix, DestMustBeAbsent: true, IfUnchanged: true})
+				got, e := replicateNamespace(namespaceReplicateConfig{Source: cfg("src"), Dest: cfg("dst"), SourcePrefix: "mix", DestPrefix: prefix, DestMustBeAbsent: true, IfUnchanged: true})
 				elapsed := time.Since(start)
 				work := cpu() - before
 				runtime.ReadMemStats(&m1)
@@ -85,7 +85,7 @@ func TestMA4696SignedForkHoldout(t *testing.T) {
 				fmt.Printf("MA4696 round=%d arm=%d phase=%d requests=%d ns=%d cpu_ns=%d alloc_bytes=%d\n", round, arm, phase, requests, elapsed.Nanoseconds(), work, m1.TotalAlloc-m0.TotalAlloc)
 			}
 			for _, i := range []int{0, 1, 32, 63, 112, 127} {
-				status, got := doSyncRequest(t, end.HTTPClient, end.Endpoint, signer, http.MethodGet, fmt.Sprintf("/dst/%s%03d", prefix, i), nil)
+				status, got := doSyncRequest(t, end.HTTPClient, end.Endpoint, signer, http.MethodGet, fmt.Sprintf("/dst/%s/%03d", prefix, i), nil)
 				if status != 200 || !bytes.Equal(got, expect[i]) {
 					t.Fatalf("signed GET %s%d: status %d bytes %d", prefix, i, status, len(got))
 				}

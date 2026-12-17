@@ -1,0 +1,133 @@
+=== RUN   TestDF119RemoteProofFaults
+--- PASS: TestDF119RemoteProofFaults (1.04s)
+=== RUN   TestDF122SealedCarryMatchesGate
+=== RUN   TestDF122SealedCarryMatchesGate/plain
+=== RUN   TestDF122SealedCarryMatchesGate/cold
+=== RUN   TestDF122SealedCarryMatchesGate/raw
+=== RUN   TestDF122SealedCarryMatchesGate/mixed
+--- PASS: TestDF122SealedCarryMatchesGate (0.90s)
+    --- PASS: TestDF122SealedCarryMatchesGate/plain (0.09s)
+    --- PASS: TestDF122SealedCarryMatchesGate/cold (0.62s)
+    --- PASS: TestDF122SealedCarryMatchesGate/raw (0.04s)
+    --- PASS: TestDF122SealedCarryMatchesGate/mixed (0.15s)
+=== RUN   TestDF122SealedCarryRestagesDamage
+=== RUN   TestDF122SealedCarryRestagesDamage/plain
+    zeros3_df122_test.go:238: plain: 1 replacement(s) staged again
+=== RUN   TestDF122SealedCarryRestagesDamage/cold
+    zeros3_df122_test.go:238: cold: 1 replacement(s) staged again
+--- PASS: TestDF122SealedCarryRestagesDamage (0.84s)
+    --- PASS: TestDF122SealedCarryRestagesDamage/plain (0.07s)
+    --- PASS: TestDF122SealedCarryRestagesDamage/cold (0.78s)
+=== RUN   TestDF122SealedCarryFaultCuts
+=== RUN   TestDF122SealedCarryFaultCuts/pack-before-publish
+=== RUN   TestDF122SealedCarryFaultCuts/pack-after-rename
+=== RUN   TestDF122SealedCarryFaultCuts/pack-published
+--- PASS: TestDF122SealedCarryFaultCuts (0.55s)
+    --- PASS: TestDF122SealedCarryFaultCuts/pack-before-publish (0.18s)
+    --- PASS: TestDF122SealedCarryFaultCuts/pack-after-rename (0.17s)
+    --- PASS: TestDF122SealedCarryFaultCuts/pack-published (0.20s)
+=== RUN   TestDF46ColdCarryTransports
+=== RUN   TestDF46ColdCarryTransports/carry=true,heavy=false
+=== RUN   TestDF46ColdCarryTransports/carry=false,heavy=false
+=== RUN   TestDF46ColdCarryTransports/carry=true,heavy=true
+--- PASS: TestDF46ColdCarryTransports (2.15s)
+    --- PASS: TestDF46ColdCarryTransports/carry=true,heavy=false (0.52s)
+    --- PASS: TestDF46ColdCarryTransports/carry=false,heavy=false (0.69s)
+    --- PASS: TestDF46ColdCarryTransports/carry=true,heavy=true (0.94s)
+=== RUN   TestDF46ColdCarryRefusesDamage
+--- PASS: TestDF46ColdCarryRefusesDamage (0.33s)
+=== RUN   TestDF46Families
+--- PASS: TestDF46Families (0.00s)
+=== RUN   TestDF46PackLead
+--- PASS: TestDF46PackLead (0.00s)
+=== RUN   TestDF46ColdLayoutDeterministic
+--- PASS: TestDF46ColdLayoutDeterministic (0.91s)
+=== RUN   TestDF46ColdCarryKill
+=== RUN   TestDF46ColdCarryKill/pack-record-written
+=== RUN   TestDF46ColdCarryKill/pack-before-publish
+=== RUN   TestDF46ColdCarryKill/pack-after-rename
+=== RUN   TestDF46ColdCarryKill/before-pack-delete
+--- PASS: TestDF46ColdCarryKill (3.13s)
+    --- PASS: TestDF46ColdCarryKill/pack-record-written (0.94s)
+    --- PASS: TestDF46ColdCarryKill/pack-before-publish (0.70s)
+    --- PASS: TestDF46ColdCarryKill/pack-after-rename (0.62s)
+    --- PASS: TestDF46ColdCarryKill/before-pack-delete (0.87s)
+=== RUN   TestDF46ConsolidationNotSplit
+--- PASS: TestDF46ConsolidationNotSplit (1.08s)
+=== RUN   TestDF46SelectKeep
+--- PASS: TestDF46SelectKeep (2.33s)
+=== RUN   TestDF47PlainCarry
+=== RUN   TestDF47PlainCarry/carry
+=== RUN   TestDF47PlainCarry/recompress
+=== RUN   TestDF47PlainCarry/off
+--- PASS: TestDF47PlainCarry (0.21s)
+    --- PASS: TestDF47PlainCarry/carry (0.07s)
+    --- PASS: TestDF47PlainCarry/recompress (0.07s)
+    --- PASS: TestDF47PlainCarry/off (0.08s)
+=== RUN   TestDF47PlainCarryRefusesDamage
+--- PASS: TestDF47PlainCarryRefusesDamage (0.04s)
+=== RUN   TestDF47RawCarry
+--- PASS: TestDF47RawCarry (0.07s)
+=== RUN   TestDF47PresetKeep
+--- PASS: TestDF47PresetKeep (0.38s)
+=== RUN   TestDF47KeepRefusedForDeletedBytes
+=== RUN   TestDF47KeepRefusedForDeletedBytes/cold=true
+=== RUN   TestDF47KeepRefusedForDeletedBytes/cold=false
+--- PASS: TestDF47KeepRefusedForDeletedBytes (1.16s)
+    --- PASS: TestDF47KeepRefusedForDeletedBytes/cold=true (0.88s)
+    --- PASS: TestDF47KeepRefusedForDeletedBytes/cold=false (0.28s)
+=== RUN   TestDF47CtxCover
+--- PASS: TestDF47CtxCover (0.00s)
+=== RUN   TestDF47PlainCarryKill
+=== RUN   TestDF47PlainCarryKill/pack-record-written
+=== RUN   TestDF47PlainCarryKill/pack-before-publish
+=== RUN   TestDF47PlainCarryKill/pack-after-rename
+=== RUN   TestDF47PlainCarryKill/before-pack-delete
+--- PASS: TestDF47PlainCarryKill (1.10s)
+    --- PASS: TestDF47PlainCarryKill/pack-record-written (0.26s)
+    --- PASS: TestDF47PlainCarryKill/pack-before-publish (0.26s)
+    --- PASS: TestDF47PlainCarryKill/pack-after-rename (0.33s)
+    --- PASS: TestDF47PlainCarryKill/before-pack-delete (0.26s)
+=== RUN   TestDF64SpanDescriptor
+--- PASS: TestDF64SpanDescriptor (0.08s)
+=== RUN   TestMA4688SaturatedPackProof
+--- PASS: TestMA4688SaturatedPackProof (0.01s)
+=== RUN   TestPack_StatsAndVerifyReportPhysicalLayout
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPack_StatsAndVerifyReportPhysicalLayout (0.04s)
+=== RUN   TestPackCompression_RecordIndexCodecDisagreement
+--- PASS: TestPackCompression_RecordIndexCodecDisagreement (0.00s)
+=== RUN   TestPackCompression_DeepVerifyDetectsCompressedPayloadCorruption
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPackCompression_DeepVerifyDetectsCompressedPayloadCorruption (0.03s)
+=== RUN   TestPackCompression_RepackAbortsOnDamagedCompressedData
+=== RUN   TestPackCompression_RepackAbortsOnDamagedCompressedData/damaged_live_source
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackCompression_RepackAbortsOnDamagedCompressedData/damaged_replacement/truncate
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackCompression_RepackAbortsOnDamagedCompressedData/damaged_replacement/flip-compressed-payload
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 21:54:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPackCompression_RepackAbortsOnDamagedCompressedData (0.19s)
+    --- PASS: TestPackCompression_RepackAbortsOnDamagedCompressedData/damaged_live_source (0.06s)
+    --- PASS: TestPackCompression_RepackAbortsOnDamagedCompressedData/damaged_replacement/truncate (0.07s)
+    --- PASS: TestPackCompression_RepackAbortsOnDamagedCompressedData/damaged_replacement/flip-compressed-payload (0.06s)
+PASS
+ok  	zeros3	16.589s

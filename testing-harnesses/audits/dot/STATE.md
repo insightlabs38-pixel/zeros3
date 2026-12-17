@@ -30,11 +30,12 @@
   now matches exact fork decisions normally and under race;
   fresh forks do not gain from the tested allocation reduction.
   [MA4682](ma4682/README.md) measured lower scratch allocations with exact
-  stock proof on all four DF122 fixtures; [MA4688](ma4688/PLAN.md) qualifies
-  the clean patch independently.
+  stock proof on all four DF122 fixtures; [MA4688](ma4688/README.md) qualified
+  the clean patch in 25 ordinary/race groups and both Linux builds.
   [Recovery](run-tools/df121122-recovery.md) rejects the wrong owner pin.
   [MA4684](ma4684/README.md) measured lower wide-reply heap;
-  [MA4690](ma4690/PLAN.md) balances the initial serialization cost.
+  [MA4690](ma4690/README.md) confirmed the wide-reply savings when initial
+  serialization costs were matched.
   [MA4694](ma4694/PLAN.md) qualifies the deferred fork descriptor only
   after both MA4680 modes match. [MA4696](ma4696/PLAN.md) independently
   tests signed fresh and no-op rerun phases.

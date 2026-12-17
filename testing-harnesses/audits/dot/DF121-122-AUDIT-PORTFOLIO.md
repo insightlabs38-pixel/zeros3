@@ -10,8 +10,8 @@ uses its own named DF119/120 pin.
 - **Full offline verification scratch.** [MA4682](ma4682/README.md):
   same stock proof on real plain, cold, mixed and raw-control packs.
   Cold allocations fell 10.49→5.89 MB per six pack-set scans, and
-  mixed 4.85→1.96 MB. Wall results are mixed. [MA4688](ma4688/PLAN.md)
-  separately checks the clean patch and maximum valid record sizes.
+  mixed 4.85→1.96 MB. Wall results are mixed. [MA4688](ma4688/README.md)
+  qualified the clean patch at maximum record sizes and crash cuts.
 - **No-write fork descriptors.** [MA4680](ma4680/README.md):
   7.342→0.206 MB per 250 real warm unchanged 12 MiB decisions, with
   same outcomes in normal and race. Fresh forks held allocations
@@ -20,8 +20,8 @@ uses its own named DF119/120 pin.
   fresh and unchanged forks separately before any recommendation.
 - **Reply retention.** [MA4684](ma4684/README.md): wide completed
   replies retained 18.82→12.58 MB for 256 synthetic runs in native
-  Go; the narrow one-error case reversed. [MA4690](ma4690/PLAN.md)
-  balances initial serialization. No change to admission, retry,
+  Go; the narrow one-error case reversed. [MA4690](ma4690/README.md)
+  independently matched initial serialization costs. No change to admission, retry,
   retention lifetime or durability.
 - **Offload after coalescing.** [MA4676](ma4676/README.md), earlier
   owner: 6 KiB scratch packs fell from 384 KiB of retained blocks
