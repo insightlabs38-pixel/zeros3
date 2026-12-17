@@ -1,0 +1,19 @@
+=== RUN   TestServe_SIGINT_IdleGracefulShutdown_RealProcess
+--- PASS: TestServe_SIGINT_IdleGracefulShutdown_RealProcess (0.08s)
+=== RUN   TestServe_SIGTERM_IdleGracefulShutdown_RealProcess
+--- PASS: TestServe_SIGTERM_IdleGracefulShutdown_RealProcess (0.06s)
+=== RUN   TestServe_SIGTERM_SecondSignalForcesImmediateExit_RealProcess
+--- PASS: TestServe_SIGTERM_SecondSignalForcesImmediateExit_RealProcess (1.55s)
+=== RUN   TestServe_SIGTERM_ActivePUT_CompletesWithinGrace_RealProcess
+--- PASS: TestServe_SIGTERM_ActivePUT_CompletesWithinGrace_RealProcess (8.53s)
+=== RUN   TestServe_SIGTERM_ActiveGET_CompletesWithinGrace_RealProcess
+--- PASS: TestServe_SIGTERM_ActiveGET_CompletesWithinGrace_RealProcess (1.03s)
+=== RUN   TestServe_TLS_MissingCertOrKeyFails_RealProcess
+--- PASS: TestServe_TLS_MissingCertOrKeyFails_RealProcess (0.06s)
+=== RUN   TestServe_TLS_BadCertKeyFails_RealProcess
+--- PASS: TestServe_TLS_BadCertKeyFails_RealProcess (0.02s)
+=== RUN   TestServe_TLS_HTTPS_SigV4_PresignAndGracefulShutdown_RealProcess
+--- PASS: TestServe_TLS_HTTPS_SigV4_PresignAndGracefulShutdown_RealProcess (0.06s)
+=== RUN   TestServe_TLS_Replicate_RealProcess
+--- PASS: TestServe_TLS_Replicate_RealProcess (0.41s)
+PASS

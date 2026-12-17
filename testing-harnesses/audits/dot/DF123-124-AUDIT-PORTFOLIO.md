@@ -87,3 +87,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   one pointer slot per lookahead member. Existing live signed
   restore exact under eight normal/race groups each, three
   retire-all, both Linux and inverse; synthetic index only result.
+- [MA4804 broader readiness controls](ma4804/README.md):
+  nine real-process tests in each lane against the exact MA4798
+  CLI, including active PUT/GET, presign and TLS replication.
+  The race harness is instrumented, the reused CLI child is not.
