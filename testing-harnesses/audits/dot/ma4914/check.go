@@ -69,7 +69,7 @@ func TestMA4914ExactStatsViews(t *testing.T) {
 		scope                   statsScope
 		count, history, buckets int
 	}{
-		{statsScope{}, rows, rows*3 + 1, 3},
+		{statsScope{}, rows, rows*8 + 1, 3},
 		{statsScope{bucket: "sets", prefix: "g1/"}, 24, 192, 1},
 		{statsScope{bucket: "sets", key: "g1/001"}, 1, 8, 1},
 		{statsScope{bucket: "empty"}, 0, 0, 1},
