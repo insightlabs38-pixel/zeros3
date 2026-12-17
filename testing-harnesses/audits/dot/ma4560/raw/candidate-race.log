@@ -1,0 +1,13 @@
+=== RUN   TestMA4560WarmRejectedAhead
+=== RUN   TestMA4560WarmRejectedAhead/warm
+    check_test.go:83: MA4560 warm planned_gets=1 demand_gets=0 exact_bytes=65536
+=== RUN   TestMA4560WarmRejectedAhead/one-hole
+    check_test.go:83: MA4560 one-hole planned_gets=0 demand_gets=1 exact_bytes=65536
+=== RUN   TestMA4560WarmRejectedAhead/cold
+    check_test.go:83: MA4560 cold planned_gets=0 demand_gets=1 exact_bytes=65536
+--- PASS: TestMA4560WarmRejectedAhead (0.07s)
+    --- PASS: TestMA4560WarmRejectedAhead/warm (0.01s)
+    --- PASS: TestMA4560WarmRejectedAhead/one-hole (0.01s)
+    --- PASS: TestMA4560WarmRejectedAhead/cold (0.00s)
+PASS
+ok  	command-line-arguments	1.099s
