@@ -1,0 +1,13 @@
+=== RUN   TestMA4978DeadOnlyLateReuseCanStage
+=== RUN   TestMA4978DeadOnlyLateReuseCanStage/tight
+2026/12/17 08:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 08:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma4978_test.go:97: MA4978 mode=tight cap=256 candidates=1 retired=0 late=1 deferral="replacement packs exceed the online staging byte budget" exact=31
+=== RUN   TestMA4978DeadOnlyLateReuseCanStage/roomy
+2026/12/17 08:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 08:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma4978_test.go:97: MA4978 mode=roomy cap=0 candidates=1 retired=1 late=1 deferral="" exact=31
+--- PASS: TestMA4978DeadOnlyLateReuseCanStage (0.22s)
+    --- PASS: TestMA4978DeadOnlyLateReuseCanStage/tight (0.11s)
+    --- PASS: TestMA4978DeadOnlyLateReuseCanStage/roomy (0.11s)
+PASS
