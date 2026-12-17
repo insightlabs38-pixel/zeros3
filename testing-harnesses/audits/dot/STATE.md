@@ -239,3 +239,17 @@
   [MA4780](ma4780/PLAN.md) separates exhausted discovery overload
   from incompatibility; [MA4782](ma4782/PLAN.md) tests a LIST-only
   reuse of the dispatch query parser.
+
+## 04:43 recovery checkpoint
+
+- MA4776 already has preserved verified ordinary receipts. Its
+  first race binary compiled but failed the final copy with
+  ENOSPC. Reserve retry for the missing race binary/test and
+  combined signed-delete checks; do not replay ordinary.
+- [MA4784](ma4784/PLAN.md) tests bounded signed Retry-After
+  independently from compatibility fallback. [MA4786](ma4786/PLAN.md)
+  is a candidate only after MA4776 completes; no stamp stacking.
+- Lower-memory MA4772 compile retry is active/queued, not complete.
+  MA4778 clean peer digest and MA4780/82 signed control-path tests
+  remain separate. Use the dual owner controllers and shared native
+  locks; prefer verified hosted evidence during disconnects.
