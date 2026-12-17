@@ -36,8 +36,8 @@ case "$stage" in
     ;;
   ma4982)
     label=placement-destination-paths
-    normal=5
-    race=5
+    normal=6
+    race=6
     retire=2
     extra=
     normalbin=owner-focus.test

@@ -40,6 +40,7 @@ for f in "$pin"/*;do
 done
 cp zeros3.go "$matrix/zeros3.go"
 cp "$root/ma4982/check.go" "$matrix/zeros3_ma4982_test.go"
+cp "$root/ma4984/check.go" "$matrix/zeros3_ma4984_test.go"
 cp "$tooltmp/stock_test.go" "$matrix/zeros3_ma4982_stock_test.go"
 out="$root/ma4982"
 . "$root/run-tools/select-test-output.sh"
@@ -48,8 +49,8 @@ findmnt -no FSTYPE -T "$out/stores" > "$out/raw/storage-fstype.txt"
 grep -qx ext4 "$out/raw/storage-fstype.txt"
 export MA4982_FS="$out/stores"
 (cd "$matrix"
- export GO111MODULE=on AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go zeros3_ma4982_test.go zeros3_ma4982_stock_test.go);$(sha256sum "$root/owner-df123124/manifest.json")"
- tests='^Test(MA4982PlacementExactDestination|DF117PlacementLifecycle|DF117PlacementDamageFailsClosed|DF31OnlinePlacementLifecycle|DF117QuietPlacementOffloadHold)$' 
+ export GO111MODULE=on AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go zeros3_ma4982_test.go zeros3_ma4982_stock_test.go zeros3_ma4984_test.go);$(sha256sum "$root/owner-df123124/manifest.json")"
+ tests='^Test(MA4984FreshEpochPreservesRevivedPack|MA4982PlacementExactDestination|DF117PlacementLifecycle|DF117PlacementDamageFailsClosed|DF31OnlinePlacementLifecycle|DF117QuietPlacementOffloadHold)$' 
  original="$AUDIT_INPUT_KEY"
  for p in focus race;do
   if (( $(df -m "$out/stores"|awk 'NR==2{print $4}') < 460 )); then
