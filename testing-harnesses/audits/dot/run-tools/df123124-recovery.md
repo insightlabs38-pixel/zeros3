@@ -168,3 +168,11 @@ only the rebuildable compiler cache was trimmed. Together this left
 setting was changed. A real archived precursor was independently
 decompressed and matched to its existing stamp pin and original digest
 without a restamp or prior test re-run.
+
+When scratch (not ext4) is tight, the planner separately preserves and
+compresses older completed alternate race outputs in scratch. It verifies
+their published artifact fingerprint and preserves the original on any
+mismatch. Restore one with:
+    python3 run-tools/pack-checked-test-scratch.py --restore maNNNN
+Do not reuse a missing alternate output before restoration; a log
+receipt alone is not a test-binary identity.
