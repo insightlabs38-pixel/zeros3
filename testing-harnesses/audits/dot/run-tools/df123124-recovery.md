@@ -1,0 +1,32 @@
+# Recover DF123/124 without repeating completed work
+
+Use exact `audit/dot` ref, STATE and the 395-file
+[immutable owner](../owner-df123124/README.md). Rebuild only changed
+root blobs with `restore-root-delta.py`, which checks Git hashes even
+for reused files. The native queue controller is
+`bash run-tools/resume-df123124-audit.sh maNNNN ...`. Earlier
+DF121/122 stages continue under their controller and separate pin;
+both controllers use the same native locks before doing compiler work.
+
+Read `run.exit`, current-owner phase fingerprints and real receipt
+logs. A compile failure cannot invalidate an exact prior test
+receipt, and a new launch must not treat a zero-byte failed attempt
+as success. Check executable artifact hashes before resuming a
+phase. The hosted checker validates receipt/log bytes via immutable
+connector refs, not the local executables or a test replay.
+
+A narrow compiler memory setting can be passed to the build only;
+it is not a change to test coverage or cadence. If an output copy
+runs out of disk, preserve the recorded input and passed lanes.
+With both native locks held, the archive helper can gzip completed
+focused/race binaries only after fingerprint verification. Pack
+sources, build logs, patch hashes and proof receipts remain intact.
+To rehydrate before an artifact reuse/check, run:
+
+```sh
+python3 run-tools/pack-completed-test-binaries.py --restore maNNNN
+```
+
+Rehydration verifies the exact decompressed SHA-256. The helper was
+checked on a round trip and incorrect-hash rejection. It does not
+remove failed attempts, pinned source, or user data.

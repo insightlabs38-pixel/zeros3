@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Losslessly pack only fingerprinted, completed audit test executables."""
+import argparse
+import gzip
+import hashlib
+import os
+import re
+import shutil
+from pathlib import Path
+
+def digest(fd):
+    h=hashlib.sha256()
+    for part in iter(lambda:fd.read(131072), b""):h.update(part)
+    return h.hexdigest()
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--restore",action="store_true")
+    p.add_argument("stages",nargs="+")
+    cfg=p.parse_args()
+    for stage in cfg.stages:
+        if not re.fullmatch(r"ma[0-9]{4}",stage):raise ValueError(stage)
+        root=Path(stage)
+        if (root/"run.exit").read_text().strip()!="0":
+            raise ValueError(f"not completed: {stage}")
+        for lane in ("focus","race"):
+            rec=root/"raw"/f"{lane}-binary.log.{lane}-binary-artifact.sha256"
+            want=rec.read_text().strip()
+            if not re.fullmatch(r"[0-9a-f]{64}",want):raise ValueError(rec)
+            names=[root/"tmp"/f"owner-{lane}.test",root/"tmp"/f"{lane}.test"]
+            present=[x for x in names if x.is_file() or x.with_suffix(".test.gz").is_file()]
+            if len(present)!=1:raise ValueError(f"ambiguous or missing binary {stage} {lane}")
+            binary=present[0]
+            archived=binary.with_suffix(".test.gz")
+            if binary.is_symlink() or archived.is_symlink():raise ValueError(f"not a standalone archive path: {binary}")
+            if cfg.restore:
+                if binary.exists():
+                    with binary.open("rb") as src:
+                        if digest(src)!=want:raise ValueError(f"binary differs: {binary}")
+                    continue
+                tmp=binary.with_suffix(".restore")
+                with gzip.open(archived,"rb") as src,tmp.open("xb") as dst:shutil.copyfileobj(src,dst)
+                with tmp.open("rb") as src:
+                    if digest(src)!=want:raise ValueError(f"restored checksum differs: {tmp}")
+                tmp.chmod(0o755)
+                tmp.rename(binary)
+                print(f"restored {binary} at {want}")
+            else:
+                if archived.exists():
+                    with gzip.open(archived,"rb") as src:
+                        if digest(src)!=want:raise ValueError(f"existing archive differs: {archived}")
+                else:
+                    with binary.open("rb") as src:
+                        if digest(src)!=want:raise ValueError(f"original checksum differs: {binary}")
+                    tmp=archived.with_suffix(".gz.part")
+                    with binary.open("rb") as src,tmp.open("xb") as out:
+                        with gzip.GzipFile(filename="",fileobj=out,mode="wb",compresslevel=1,mtime=0) as dst:
+                            shutil.copyfileobj(src,dst)
+                    with gzip.open(tmp,"rb") as src:
+                        if digest(src)!=want:raise ValueError(f"archive checksum differs: {tmp}")
+                    tmp.rename(archived)
+                if binary.exists():
+                    old=binary.stat().st_size
+                    binary.unlink()
+                    print(f"packed {binary}: {old} to {archived.stat().st_size} bytes at {want}")
+
+if __name__=="__main__":main()

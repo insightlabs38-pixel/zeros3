@@ -31,3 +31,6 @@ while descriptor release/open and LIST timestamp code changed and
 the replay helper is new. This is a source comparison, not runtime
 qualification of a prior stamp. Prioritize native validation where
 the behavior changed rather than replay every old transport case.
+
+[Native and connector recovery](../run-tools/df123124-recovery.md)
+uses shared locks, exact source restoration and verified artifact reuse.
