@@ -36,7 +36,7 @@ for stage in "$@"; do
                 if grep -qx legacy ma4956/raw/normal-lane.txt 2>/dev/null; then labels=focus-legacy,$labels; fi ;;
         ma4880|ma4896) labels=historic-binary,stamp,focus-binary,race-binary,owner-focus,owner-race,retire-signed,stock-retire-binary,authority-differential,linux-amd64,linux-arm64 ;;
         ma4798) labels=stock-binary,candidate-binary,live-cli ;;
-        ma5006|ma5020) labels=live-cli ;;
+        ma5006|ma5020|ma5022) labels=live-cli ;;
         ma5014) labels=stamp,linux-amd64,live-cli ;;
         *) printf 'Unexpected stage: %s\n' "$stage" >&2; exit 2 ;;
     esac

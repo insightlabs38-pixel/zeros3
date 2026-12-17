@@ -28,6 +28,23 @@ native_build_room() {
             if (( scratch >= 480 )); then break; fi
         done
     fi
+    if (( scratch >= 125 && scratch < 540 )) &&
+       [[ -f run-tools/pack-sealed-cross-2305.py ]]; then
+        local set marker
+        for set in 2305 2219 2208; do
+            case "$set" in
+                2305) marker=/tmp/zeros3-sealed-2305.xLBmYT/ma4452-amd64 ;;
+                2219) marker=/tmp/zeros3-sealed-2219.U7j8uY/ma4422-amd64 ;;
+                2208) marker=/tmp/zeros3-sealed-2208.OrtEcW/ma4390-amd64 ;;
+            esac
+            [[ -x "$marker" ]] || continue
+            if ! python3 run-tools/pack-sealed-cross-2305.py --set "$set"; then
+                printf 'Old cross-build archive retained binaries on mismatch (%s)\n' "$set" >&2
+            fi
+            scratch="$(df -m /tmp | awk 'NR==2{print $4}')"
+            if (( scratch >= 600 )); then break; fi
+        done
+    fi
     if (( scratch >= 190 && scratch < 430 )) &&
        [[ -d /tmp/zs-vx-vendor && -d /tmp/zs-vx-wheels &&
           -f run-tools/pack-closed-go-scratch.py ]]; then
