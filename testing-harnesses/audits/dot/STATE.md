@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T09:03:09+00:00; expires 2026-12-17T09:48:09+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T09:27:58+00:00; expires 2026-12-17T10:12:58+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,17 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 09:28 continuation: [MA4880](ma4880/README.md) is qualified: nine
+  normal/race, both Linux and exact patches; same original retire-all
+  fixture failure on stock and candidate, with two new signed/writer
+  retire-all groups passing. [MA4884](ma4884/RESULT.md) selected a
+  native v3 envelope-only guarded carry; [MA4886](ma4886/PLAN.md) runs
+  first clean tests. [MA4890](ma4890/PLAN.md) checks the many-small-item
+  branch. [LR1186](lr1186/RESULT.md) verified contrasting compressibility
+  on actual signed bytes, but only modeled link crossover. [LR1184](lr1184/RESULT.md)
+  justified [MA4888](ma4888/PLAN.md)'s same-sender sizing check; do not
+  upgrade the clean MA4880 patch without independent native evidence.
 
 - 09:03 continuation: [MA4876](ma4876/RESULT.md) verified actual compact
   writer activation and exact signed replies. [MA4878](ma4878/RESULT.md)
