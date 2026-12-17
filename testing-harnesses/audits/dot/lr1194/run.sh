@@ -29,6 +29,9 @@ grep -qx ext4 "$out/raw/storage-fstype.txt"
  if (( $(df -m "$out/stores"|awk 'NR==2{print $4}') < 620 )); then
   python3 "$root/run-tools/cache-reclaim.py" "$d/cache" --min-free 760000000 --age-hours 0 >&2
  fi
+ if (( $(df -m "$out/stores"|awk 'NR==2{print $4}') < 560 )); then
+  (cd "$root"; . ./run-tools/native-build-room.sh; native_build_room 680)
+ fi
  test "$(df -m "$out/stores"|awk 'NR==2{print $4}')" -ge 560
  export AUDIT_INPUT_KEY="$AUDIT_INPUT_KEY;$(sha256sum "$out/tmp/probe.test")"
  run_phase probe "$out/raw/probe.log" env TMPDIR="$out/stores" "$out/tmp/probe.test" -test.v -test.count=1 -test.run '^TestLR1194PacedPeerTransport$'

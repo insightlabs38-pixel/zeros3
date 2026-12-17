@@ -9,3 +9,9 @@ single-client experiment. Check exact decoded bytes and inherited
 reader byte-limit refusal. Do not generalize this retained, serialized
 test writer to a concurrently shared production writer or admit any
 new protocol mode.
+
+First binary receipt completed; no runtime sample was admitted because
+real ext4 stayed below the pre-registered 560 MiB fixture reserve even
+after trimming old Go cache. Retry reuses the binary and may losslessly
+archive earlier checked executable copies under the native locks. The
+reserve and the 160 MiB disjoint workload remain unchanged.
