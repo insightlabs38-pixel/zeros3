@@ -1,0 +1,8 @@
+=== RUN   TestMA4550NativeIndexShape
+    shape_test.go:51: MA4550 stride=0 owned=30720 wire=135184 exact_queries=2306 timed_lookup_ns=[71 74 74 75 75 76 76 79] median_ns=75
+    shape_test.go:51: MA4550 stride=1 owned=6144 wire=135184 exact_queries=2306 timed_lookup_ns=[68 69 69 69 70 72 74 80] median_ns=69
+    shape_test.go:51: MA4550 stride=4 owned=1536 wire=135184 exact_queries=2306 timed_lookup_ns=[69 70 71 72 76 77 84 93] median_ns=74
+    shape_test.go:51: MA4550 stride=16 owned=384 wire=135184 exact_queries=2306 timed_lookup_ns=[70 70 72 72 74 75 77 88] median_ns=73
+--- PASS: TestMA4550NativeIndexShape (0.68s)
+PASS
+ok  	command-line-arguments	0.690s
