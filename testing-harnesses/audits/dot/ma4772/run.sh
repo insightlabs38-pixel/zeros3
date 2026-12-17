@@ -30,6 +30,7 @@ done
 cp zeros3.go "$matrix/zeros3.go"
 cp "$root/ma4772/check.go" "$matrix/zeros3_ma4772_test.go"
 out="$root/ma4772"
+. "$root/run-tools/select-test-output.sh"
 mkdir -p "$out/stores"
 findmnt -no FSTYPE -T "$out/stores" > "$out/raw/storage-fstype.txt"
 grep -qx ext4 "$out/raw/storage-fstype.txt"
@@ -41,13 +42,13 @@ export MA4772_FS="$out/stores"
  for p in focus race;do
   args=();if [[ "$p" == race ]];then args+=(-race '-ldflags=-s -w');fi
   phase="owner-$p"
-  exe="$out/tmp/owner-$p.test"
+  exe="$(select_test_output "$out/tmp/owner-$p.test" "$out/raw/$p-binary.log" "$p-binary")"
   export AUDIT_INPUT_KEY="$original"
   run_executable_phase "$p-binary" "$out/raw/$p-binary.log" "$exe" env GOGC=30 GOMEMLIMIT=1800MiB go test "${args[@]}" -c -o "$exe" .
   export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe")"
   run_phase "$phase" "$out/raw/$phase.log" env TMPDIR="$out/stores" "$exe" -test.count=1 -test.v -test.run "$tests"
  done
- exe="$out/tmp/owner-focus.test"
+ exe="$(select_test_output "$out/tmp/owner-focus.test" "$out/raw/focus-binary.log" focus-binary)"
  export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe")"
  run_phase authority-focus "$out/raw/authority-focus.log" env TMPDIR="$out/stores" ZEROS3_G1_RETIRE_ALL=1 "$exe" -test.count=1 -test.v -test.run '^Test(DF123ListReleasesDescriptors|DF124DirectoryWindowRetries)$'
 

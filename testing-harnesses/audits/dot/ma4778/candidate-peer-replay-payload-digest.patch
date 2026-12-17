@@ -1,0 +1,119 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    57225    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    60242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    61211    Delta sync client, credentials, and parallel transfer
+-//    65618    Bulk logical-chunk transport (v2)
+-//    66559    Recursive directory sync
+-//    67489    Remote replication (`zeros3 replicate`)
+-//    68859    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69834    Namespace (prefix/bucket) replication
+-//    72649    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72857    Snapshots and restore
+-//    75133    Structural diff and inspect (introspection)
+-//    77784    Portable snapshot bundles (`zeros3 bundle`)
+-//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125472    Verified decoded-window cache (B9)
+-//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129114    Windowed and estimated similarity deltas (extracted dcore)
+-//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145772    CLI dispatch, HTTP server/startup, and main
++//    65625    Bulk logical-chunk transport (v2)
++//    66566    Recursive directory sync
++//    67496    Remote replication (`zeros3 replicate`)
++//    68866    Peer-assisted corruption repair (`zeros3 repair`)
++//    69841    Namespace (prefix/bucket) replication
++//    72656    Copy-on-write namespace fork (`zeros3 fork`)
++//    72864    Snapshots and restore
++//    75140    Structural diff and inspect (introspection)
++//    77791    Portable snapshot bundles (`zeros3 bundle`)
++//    79613    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80493    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100062    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112453    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120353    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121439    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122795    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124027    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125479    Verified decoded-window cache (B9)
++//   127765    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129121    Windowed and estimated similarity deltas (extracted dcore)
++//   131380    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139507    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145779    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -64764,10 +64764,11 @@
+ // again, within the same attempt budget as signAndDoBody's.
+ func (cfg syncClientConfig) signAndDoLimit(ctx context.Context, method, path string, body []byte, headers map[string]string, limit int64) (*http.Response, []byte, error) {
+ 	safe := peerReplaySafe(method, path)
++	var bodyDigest string // callers keep body immutable through transport release
+ 	for attempt := 1; ; attempt++ {
+ 		// body is never recycled here, so the transport may keep reading a copy
+ 		// after the answer (a server can answer first): no wait, as before.
+-		resp, _, err := cfg.signAndDoOnce(ctx, method, path, body, headers, safe)
++		resp, _, err := cfg.signAndDoOnce(ctx, method, path, body, headers, safe, &bodyDigest)
+ 		var respBody []byte
+ 		if err == nil {
+ 			respBody, err = readPeerBody(resp, limit)
+@@ -64913,6 +64914,7 @@
+ // first.
+ func (cfg syncClientConfig) signAndDoBody(ctx context.Context, method, path string, body []byte, headers map[string]string) (*http.Response, func(), error) {
+ 	safe := peerReplaySafe(method, path)
++	var bodyDigest string // callers keep body immutable through transport release
+ 	var waits []func()
+ 	waitAll := func() {
+ 		for _, w := range waits {
+@@ -64920,7 +64922,7 @@
+ 		}
+ 	}
+ 	for attempt := 1; ; attempt++ {
+-		resp, wait, err := cfg.signAndDoOnce(ctx, method, path, body, headers, safe)
++		resp, wait, err := cfg.signAndDoOnce(ctx, method, path, body, headers, safe, &bodyDigest)
+ 		waits = append(waits, wait)
+ 		if !safe || attempt >= peerAttempts || (err == nil && !peerStatusRetryable(resp.StatusCode)) {
+ 			return resp, waitAll, err
+@@ -64943,7 +64945,7 @@
+ // not sent and not signed), so the transport itself resends it when a reused
+ // keep-alive connection turns out to be closed: by default it does that only
+ // for GET, HEAD, OPTIONS and TRACE.
+-func (cfg syncClientConfig) signAndDoOnce(ctx context.Context, method, path string, body []byte, headers map[string]string, safe bool) (*http.Response, func(), error) {
++func (cfg syncClientConfig) signAndDoOnce(ctx context.Context, method, path string, body []byte, headers map[string]string, safe bool, bodyDigest *string) (*http.Response, func(), error) {
+ 	var wg sync.WaitGroup
+ 	newBody := func() io.ReadCloser {
+ 		wg.Add(1)
+@@ -64964,8 +64966,13 @@
+ 	for k, v := range headers {
+ 		req.Header.Set(k, v)
+ 	}
+-	payloadHash := sha256.Sum256(body)
+-	if err := signSigV4Request(req, cfg.Creds, cfg.Region, hex.EncodeToString(payloadHash[:]), time.Now()); err != nil {
++	// Repeating the same body does not require hashing it again. The
++	// time, canonical request and signature are computed on every attempt.
++	if *bodyDigest == "" {
++		sum := sha256.Sum256(body)
++		*bodyDigest = hex.EncodeToString(sum[:])
++	}
++	if err := signSigV4Request(req, cfg.Creds, cfg.Region, *bodyDigest, time.Now()); err != nil {
+ 		return nil, func() {}, err
+ 	}
+ 	if safe {
+@@ -118630,7 +118637,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
++const rgProducerSource = "08cfd049bb7059788052e524e959d616ac0bc813b8fcdf49f8f6b782cb62b5c9"
+ 
+ // END rgProducerSource
+ 

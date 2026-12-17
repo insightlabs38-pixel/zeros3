@@ -298,3 +298,8 @@
   race, including the existing actual-delete/history/prune groups.
   MA4786 dependency is satisfied. Keep the timed absent-key
   controls separate from live-journal throughput.
+- [MA4778](ma4778/README.md) clean replay digest candidate complete
+  on DF123/124; reused verified tests and rebuilt only the missing
+  arm64 output. MA4786 clean DeleteObjects qualification active.
+  MA4772 recovered ordinary earlier; its remaining race executable
+  will use regular alternate storage after the final-copy ENOSPC.

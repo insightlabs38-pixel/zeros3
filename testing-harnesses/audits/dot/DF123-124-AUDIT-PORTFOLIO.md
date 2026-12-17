@@ -54,3 +54,6 @@ producer stamps; compose any chosen changes in a fresh stamp.
   DeleteObjects calls 4.46→3.16 MB normally and 5.24→3.94 MB
   under race. Actual-delete/history correctness also passed;
   no live-journal performance claim.
+- [MA4778 clean patch](ma4778/README.md): repeated body digest
+  saved without reusing signatures. Ordinary/race, focused
+  retire-all, exact inverse and both Linux builds are complete.
