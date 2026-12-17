@@ -1,0 +1,54 @@
+=== RUN   TestMA4830ExactQuoteLength
+--- PASS: TestMA4830ExactQuoteLength (0.05s)
+=== RUN   TestMA4830ExactLengthCost
+    length_test.go:231: MA4830 mode=0 round=0 arm=0 hash_ns=49633389 allocated=19742768 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=0 arm=1 hash_ns=34832221 allocated=34304 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=0 arm=2 hash_ns=50255388 allocated=34336 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=0 arm=3 hash_ns=29303867 allocated=34304 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=1 arm=1 hash_ns=34312486 allocated=34304 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=1 arm=2 hash_ns=49806626 allocated=34304 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=1 arm=3 hash_ns=29769289 allocated=34304 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=1 arm=0 hash_ns=87124579 allocated=19742880 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=2 arm=2 hash_ns=133490016 allocated=34304 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=2 arm=3 hash_ns=28668357 allocated=34304 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=2 arm=0 hash_ns=54269506 allocated=19742768 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=2 arm=1 hash_ns=34501592 allocated=34304 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=3 arm=3 hash_ns=26943365 allocated=34304 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=3 arm=0 hash_ns=31138026 allocated=19742768 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=3 arm=1 hash_ns=34334900 allocated=34304 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=0 round=3 arm=2 hash_ns=49167696 allocated=34304 digest=78236e9f40a31edcce5d1b7e75f6c92140689444752ff207162ea05e208069a3
+    length_test.go:231: MA4830 mode=1 round=0 arm=0 hash_ns=40146782 allocated=19943416 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=0 arm=1 hash_ns=37206404 allocated=384624 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=0 arm=2 hash_ns=50380677 allocated=209968 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=0 arm=3 hash_ns=27671574 allocated=209584 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=1 arm=1 hash_ns=37577975 allocated=384624 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=1 arm=2 hash_ns=50070639 allocated=209968 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=1 arm=3 hash_ns=27704393 allocated=209968 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=1 arm=0 hash_ns=50309750 allocated=19943032 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=2 arm=2 hash_ns=49002817 allocated=209968 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=2 arm=3 hash_ns=27421286 allocated=209584 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=2 arm=0 hash_ns=29110495 allocated=19943032 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=2 arm=1 hash_ns=36620570 allocated=384624 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=3 arm=3 hash_ns=27978046 allocated=209584 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=3 arm=0 hash_ns=32271746 allocated=19943032 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=3 arm=1 hash_ns=37090028 allocated=385008 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=1 round=3 arm=2 hash_ns=55636079 allocated=209968 digest=7816779d8a6e7e280c0c0bdb5dd0e30aca090cfaf54f091486b566e78581a18b
+    length_test.go:231: MA4830 mode=2 round=0 arm=0 hash_ns=48453684 allocated=25974200 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=0 arm=1 hash_ns=64826059 allocated=11234544 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=0 arm=2 hash_ns=63477194 allocated=5634544 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=0 arm=3 hash_ns=42023714 allocated=5634544 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=1 arm=1 hash_ns=63163339 allocated=11234928 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=1 arm=2 hash_ns=73132696 allocated=5634928 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=1 arm=3 hash_ns=45272738 allocated=5634928 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=1 arm=0 hash_ns=52836899 allocated=25974312 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=2 arm=2 hash_ns=66433326 allocated=5634928 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=2 arm=3 hash_ns=45157915 allocated=5634928 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=2 arm=0 hash_ns=42324864 allocated=25974200 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=2 arm=1 hash_ns=73216096 allocated=11235312 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=3 arm=3 hash_ns=41896723 allocated=5634544 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=3 arm=0 hash_ns=45451728 allocated=25974200 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=3 arm=1 hash_ns=83672553 allocated=11234544 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+    length_test.go:231: MA4830 mode=2 round=3 arm=2 hash_ns=63567350 allocated=5634544 digest=277bccd82de46d3964622d2ed0a4b79b7ac60263954b557309ad305d55ea7fa7
+--- PASS: TestMA4830ExactLengthCost (2.48s)
+PASS
+ok  	command-line-arguments	2.529s

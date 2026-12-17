@@ -33,7 +33,11 @@ func canonicalQuotedSize(s string) int {
 			} else if c >= utf8.RuneSelf {
 				r, k := utf8.DecodeRuneInString(s[i:])
 				if k == 1 {
-					n += 5
+					// Invalid input is not expected in paged rows.
+					// Keep the actual stdlib's replacement representation
+					// for arbitrary codec tests or fallback inputs.
+					wire, _ := json.Marshal(s)
+					return len(wire)
 				} else if r == '\u2028' || r == '\u2029' {
 					n += 3
 				}

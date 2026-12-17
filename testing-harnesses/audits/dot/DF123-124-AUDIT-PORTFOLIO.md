@@ -141,3 +141,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   isolated plain SHA/CRC exact, 19.74 MB→34 KB but slower;
   sparse/dense escape cases explain different tradeoffs.
   MA4830 prices exact length counting before any engine change.
+- [MA4830 exact portable length/certified fields](ma4830/README.md):
+  replacing double escaped allocation and re-scanning existing
+  validated ID/digest pairs improved isolated ordinary cost.
+  Exact codec parity, no actual engine/HTTP claim yet.
