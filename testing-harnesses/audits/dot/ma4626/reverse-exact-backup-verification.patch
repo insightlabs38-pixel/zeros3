@@ -1,0 +1,134 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -122,31 +122,31 @@
+ //    51115    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    52348    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+ //    56775    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    59804    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    60773    Delta sync client, credentials, and parallel transfer
+-//    64426    Bulk logical-chunk transport (v2)
+-//    65340    Recursive directory sync
+-//    66270    Remote replication (`zeros3 replicate`)
+-//    67640    Peer-assisted corruption repair (`zeros3 repair`)
+-//    68615    Namespace (prefix/bucket) replication
+-//    71191    Copy-on-write namespace fork (`zeros3 fork`)
+-//    71399    Snapshots and restore
+-//    73672    Structural diff and inspect (introspection)
+-//    76323    Portable snapshot bundles (`zeros3 bundle`)
+-//    78145    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    79025    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    98594    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110985    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118885    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119971    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   121327    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   122559    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   124011    Verified decoded-window cache (B9)
+-//   126297    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   127653    Windowed and estimated similarity deltas (extracted dcore)
+-//   129912    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   138039    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   144311    CLI dispatch, HTTP server/startup, and main
++//    59792    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    60761    Delta sync client, credentials, and parallel transfer
++//    64414    Bulk logical-chunk transport (v2)
++//    65328    Recursive directory sync
++//    66258    Remote replication (`zeros3 replicate`)
++//    67628    Peer-assisted corruption repair (`zeros3 repair`)
++//    68603    Namespace (prefix/bucket) replication
++//    71179    Copy-on-write namespace fork (`zeros3 fork`)
++//    71387    Snapshots and restore
++//    73660    Structural diff and inspect (introspection)
++//    76311    Portable snapshot bundles (`zeros3 bundle`)
++//    78133    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    79013    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    98582    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110973    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118873    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119959    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   121315    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   122547    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   123999    Verified decoded-window cache (B9)
++//   126285    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   127641    Windowed and estimated similarity deltas (extracted dcore)
++//   129900    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   138027    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   144299    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -58932,7 +58932,7 @@
+ 			if ref, ok := g.root(man.Backup); ok && ref.ManifestSHA256 == hex.EncodeToString(msum[:]) {
+ 				// Committed before the interruption: finish this same backup.
+ 				var st captureStats
+-				err := checkBackupImage(dest, ref.InventorySHA256, -1, func(l backupInventoryLine) {
++				err := checkBackupImage(dest, func(l backupInventoryLine) {
+ 					if !l.dir {
+ 						st.Files++
+ 						st.Bytes += l.size
+@@ -58963,12 +58963,9 @@
+ 
+ // checkBackupImage hashes every inventoried file of an artifact's image and
+ // fails on any difference; fn sees each line.
+-func checkBackupImage(artifact, inventorySHA string, inventoryBytes int64, fn func(backupInventoryLine)) error {
++func checkBackupImage(artifact string, fn func(backupInventoryLine)) error {
+ 	image := filepath.Join(artifact, backupImageDir)
+-	var scratch []byte
+-	h := sha256.New()
+-	var sum [32]byte
+-	invSum, invSize, err := readBackupInventory(filepath.Join(artifact, backupInventoryName), func(l backupInventoryLine) error {
++	_, _, err := readBackupInventory(filepath.Join(artifact, backupInventoryName), func(l backupInventoryLine) error {
+ 		if l.dir {
+ 			if fi, err := os.Lstat(filepath.Join(image, filepath.FromSlash(l.path))); err != nil || !fi.IsDir() {
+ 				return fmt.Errorf("%s: directory missing", l.path)
+@@ -58987,14 +58984,11 @@
+ 		if !fi.Mode().IsRegular() || fi.Size() != l.size {
+ 			return fmt.Errorf("%s: size %d, inventory %d", l.path, fi.Size(), l.size)
+ 		}
+-		h.Reset()
+-		if scratch == nil {
+-			scratch = make([]byte, 32<<10)
+-		}
+-		if _, err := io.CopyBuffer(h, io.LimitReader(f, l.size+1), scratch); err != nil {
++		h := sha256.New()
++		if _, err := io.Copy(h, io.LimitReader(f, l.size+1)); err != nil {
+ 			return err
+ 		}
+-		if !bytes.Equal(h.Sum(sum[:0]), l.sum[:]) {
++		if !bytes.Equal(h.Sum(nil), l.sum[:]) {
+ 			return fmt.Errorf("%s: content differs from the inventory", l.path)
+ 		}
+ 		if fn != nil {
+@@ -59002,13 +58996,7 @@
+ 		}
+ 		return nil
+ 	})
+-	if err != nil {
+-		return err
+-	}
+-	if hex.EncodeToString(invSum[:]) != inventorySHA || inventoryBytes >= 0 && invSize != inventoryBytes {
+-		return errors.New("the inventory used to verify files differs from the expected one")
+-	}
+-	return nil
++	return err
+ }
+ 
+ // ---- verify, list, release ---------------------------------------------------------
+@@ -59078,7 +59066,7 @@
+ 		return nil, nil, nil, rep, err
+ 	}
+ 	rep.Backup = rec.Backup
+-	if err := checkBackupImage(artifact, rec.InventorySHA256, rec.InventoryBytes, func(l backupInventoryLine) {
++	if err := checkBackupImage(artifact, func(l backupInventoryLine) {
+ 		if !l.dir {
+ 			rep.Files++
+ 			rep.Bytes += l.size
+@@ -117169,7 +117157,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "dbbc311d22509d0ef308328737f907b63671fdf2e2fa8e8ded2a534a2b8f32a9"
++const rgProducerSource = "f83cc53a7680db40d5c5b4788b0a363533f8f7b3ca4284260a306363bb350d8a"
+ 
+ // END rgProducerSource
+ 

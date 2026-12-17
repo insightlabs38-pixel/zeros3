@@ -47,6 +47,10 @@ or the constituent patches, not both.
 - [MA4624: single-copy root insertion](ma4624/README.md). 7.69→3.42 MB
   allocated in the isolated 32,768-root test; unaffected 64-root control.
 
+- [MA4626: exact inventory and verification scratch](ma4626/README.md).
+  Single-stamp composition of MA4600 and MA4598; apply it instead of
+  stacking its components. Two exact plus nine owner checks and both builds.
+
 ## Tested prototypes, not engine defaults
 
 - [MA4584: signed equal-worker manifest batching](ma4584/README.md).

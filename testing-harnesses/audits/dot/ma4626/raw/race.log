@@ -1,0 +1,10 @@
+=== RUN   TestMA4626VerifyCopyScratch
+    check_test.go:102: MA4598 valid_files=513 logical=12572456 alloc=545480 mallocs=5201 wall_us=24129
+    check_test.go:102: MA4598 valid_files=513 logical=12572456 alloc=544816 mallocs=5192 wall_us=22835
+    check_test.go:102: MA4598 valid_files=513 logical=12572456 alloc=545120 mallocs=5197 wall_us=20522
+    check_test.go:102: MA4598 valid_files=513 logical=12572456 alloc=545216 mallocs=5199 wall_us=21746
+--- PASS: TestMA4626VerifyCopyScratch (0.18s)
+=== RUN   TestMA4600InventoryBoundVerification
+--- PASS: TestMA4600InventoryBoundVerification (0.00s)
+PASS
+ok  	command-line-arguments	1.206s

@@ -1,0 +1,46 @@
+=== RUN   TestDF119RemoteProofFaults
+--- PASS: TestDF119RemoteProofFaults (7.60s)
+=== RUN   TestDF119RepairRestoredLinkedArtifact
+--- PASS: TestDF119RepairRestoredLinkedArtifact (4.49s)
+=== RUN   TestDF119BaseCapture
+--- PASS: TestDF119BaseCapture (3.50s)
+=== RUN   TestDF119RestoreResume
+--- PASS: TestDF119RestoreResume (2.71s)
+=== RUN   TestDF119DurableBatchError
+--- PASS: TestDF119DurableBatchError (0.00s)
+=== RUN   TestDF119BaseCaptureCrash
+--- PASS: TestDF119BaseCaptureCrash (3.59s)
+=== RUN   TestDF38ManagedBackupSurvivesCollect
+--- PASS: TestDF38ManagedBackupSurvivesCollect (2.09s)
+=== RUN   TestDF38CreateCrashTable
+=== RUN   TestDF38CreateCrashTable/backup-captured
+=== RUN   TestDF38CreateCrashTable/backup-staged
+=== RUN   TestDF38CreateCrashTable/backup-manifest
+=== RUN   TestDF38CreateCrashTable/managed-intent
+=== RUN   TestDF38CreateCrashTable/managed-registry-put
+=== RUN   TestDF38CreateCrashTable/managed-fenced
+=== RUN   TestDF38CreateCrashTable/backup-committed
+--- PASS: TestDF38CreateCrashTable (11.52s)
+    --- PASS: TestDF38CreateCrashTable/backup-captured (1.52s)
+    --- PASS: TestDF38CreateCrashTable/backup-staged (1.75s)
+    --- PASS: TestDF38CreateCrashTable/backup-manifest (1.84s)
+    --- PASS: TestDF38CreateCrashTable/managed-intent (1.74s)
+    --- PASS: TestDF38CreateCrashTable/managed-registry-put (1.64s)
+    --- PASS: TestDF38CreateCrashTable/managed-fenced (1.38s)
+    --- PASS: TestDF38CreateCrashTable/backup-committed (1.64s)
+=== RUN   TestDF38ArtifactTamper
+=== RUN   TestDF38ArtifactTamper/file-content
+=== RUN   TestDF38ArtifactTamper/file-missing
+=== RUN   TestDF38ArtifactTamper/inventory-line
+=== RUN   TestDF38ArtifactTamper/record
+=== RUN   TestDF38ArtifactTamper/root
+=== RUN   TestDF38ArtifactTamper/sidecar-removed
+--- PASS: TestDF38ArtifactTamper (0.88s)
+    --- PASS: TestDF38ArtifactTamper/file-content (0.00s)
+    --- PASS: TestDF38ArtifactTamper/file-missing (0.00s)
+    --- PASS: TestDF38ArtifactTamper/inventory-line (0.00s)
+    --- PASS: TestDF38ArtifactTamper/record (0.00s)
+    --- PASS: TestDF38ArtifactTamper/root (0.00s)
+    --- PASS: TestDF38ArtifactTamper/sidecar-removed (0.01s)
+PASS
+ok  	zeros3	37.434s
