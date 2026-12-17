@@ -83,3 +83,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   listening on occupied bind or invalid TLS; candidate didn't.
   Actual ephemeral HTTP/TLS addresses gave exact signed bodies
   and clean SIGTERM. Targeted real-process witness, no broad gate.
+- [MA4800 bounded restore index](ma4800/README.md): retains
+  one pointer slot per lookahead member. Existing live signed
+  restore exact under eight normal/race groups each, three
+  retire-all, both Linux and inverse; synthetic index only result.

@@ -26,7 +26,7 @@ test "$(git hash-object zeros3.go)" = 9ad1f5781e42094dc7573beacee8df0a469fac7a
 python3 "$root/ma4802/generate.py" "$pin/zeros3.go" zeros3.go
 cp "$out/check.go" zeros3_ma4802_test.go
 gofmt -w zeros3_ma4802_test.go
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go zeros3_ma4802_test.go "$root/owner-df123124/manifest.json");$(cat "$out/raw/storage-fstype.txt")"
+export AUDIT_INPUT_KEY="$(python3 "$root/run-tools/hash-phase-inputs.py"  --file engine=zeros3.go --file fixtures=zeros3_ma4802_test.go  --file "owner=$root/owner-df123124/manifest.json" --file "go-executable=$(command -v go)"  --value "toolchain=$(go version)" --value "go-flags=$GOFLAGS" --value "gomaxprocs=$GOMAXPROCS"  --value "storage=$(cat "$out/raw/storage-fstype.txt")")"
 run_phase owner-focus "$out/raw/owner-focus.log" go test -count=1 -v -run '^TestMA4802' zeros3.go zeros3_ma4802_test.go
 run_phase owner-race "$out/raw/owner-race.log" go test -race -count=1 -v -run '^TestMA4802' zeros3.go zeros3_ma4802_test.go
 printf '0\n' >"$out/run.exit"

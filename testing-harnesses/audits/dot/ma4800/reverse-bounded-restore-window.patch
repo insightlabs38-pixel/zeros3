@@ -1,0 +1,139 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -131,22 +131,22 @@
+ //    69834    Namespace (prefix/bucket) replication
+ //    72649    Copy-on-write namespace fork (`zeros3 fork`)
+ //    72857    Snapshots and restore
+-//    75146    Structural diff and inspect (introspection)
+-//    77797    Portable snapshot bundles (`zeros3 bundle`)
+-//    79619    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80499    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100068    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112459    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120359    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121445    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122801    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124033    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125485    Verified decoded-window cache (B9)
+-//   127771    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129127    Windowed and estimated similarity deltas (extracted dcore)
+-//   131386    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139513    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145785    CLI dispatch, HTTP server/startup, and main
++//    75133    Structural diff and inspect (introspection)
++//    77784    Portable snapshot bundles (`zeros3 bundle`)
++//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125472    Verified decoded-window cache (B9)
++//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129114    Windowed and estimated similarity deltas (extracted dcore)
++//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145772    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -74941,11 +74941,11 @@
+ 	// store refused them before they ran) takes the per-entry pipeline.
+ 	entries := show.Entries[restoreNamespaceBatches(cfg, show, session, snapSession, &result):]
+ 	n, width := len(entries), max(1, restoreLookahead)
+-	steps := restoreWindowSlots(n, width)
++	steps := make([]*restoreStep, n)
+ 	launch := func(j, finished int) {
+ 		e := entries[j]
+ 		st := &restoreStep{key: e.Key, issued: finished, described: make(chan struct{}), ready: make(chan struct{})}
+-		steps[j%len(steps)] = st
++		steps[j] = st
+ 		st.dst, st.err = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)
+ 		if st.err != nil {
+ 			st.descErr = st.err
+@@ -74968,27 +74968,17 @@
+ 			}
+ 		}()
+ 	}
+-	for j := range steps {
++	for j := 0; j < min(width, n); j++ {
+ 		launch(j, 0)
+ 	}
+ 	delivered := map[string]bool{}
+-	for k := range n {
+-		slot := k % len(steps)
+-		st := steps[slot]
++	for k, st := range steps {
+ 		<-st.ready
+ 		err := st.err
+ 		if err == nil && st.issued < k {
+-			var candidate *restoreStep
+-			if width-1 < n-k {
+-				// k+width-1 is the last launched slot before k retires.
+-				last := slot - 1
+-				if last < 0 {
+-					last = len(steps) - 1
+-				}
+-				candidate = steps[last]
+-			}
++			ahead := steps[k:]
+ 			witness := func() error {
+-				return restoreWitness(candidate, k, func() error {
++				return restoreWitness(ahead, k, width, func() error {
+ 					// A summary read is answered from the snapshot store's memo of the bytes it validated.
+ 					if _, err := showSnapshotRemote(st.cfg.Snapshot, st.cfg.SnapshotID, false); err == nil {
+ 						return nil
+@@ -75017,9 +75007,9 @@
+ 		} else {
+ 			result.add(st.key, st.dst, stats, err)
+ 		}
+-		steps[slot] = nil
+-		if width < n-k {
+-			launch(k+width, k+1)
++		steps[k] = nil
++		if j := k + width; j < n {
++			launch(j, k+1)
+ 		}
+ 	}
+ 
+@@ -75029,10 +75019,6 @@
+ 	return result, nil
+ }
+ 
+-func restoreWindowSlots(n, width int) []*restoreStep {
+-	return make([]*restoreStep, min(n, width))
+-}
+-
+ // sameRestoreEndpoint reports whether a restore's snapshot and destination are one server.
+ func sameRestoreEndpoint(a, b syncClientConfig) bool {
+ 	return a.Endpoint != "" && strings.TrimRight(a.Endpoint, "/") == strings.TrimRight(b.Endpoint, "/")
+@@ -75051,13 +75037,14 @@
+ }
+ 
+ // restoreWitness decides whether entry k of a pipelined restore may commit: the snapshot must have been
+-// readable after entry k-1 finished. w is the (possibly missing) step launched by k-1's completion;
+-// when present this step described the snapshot after the earlier entry finished. Its success admits k; a snapshot-wide failure (the
++// readable after entry k-1 finished. ahead are the steps from k on; the one entry k-1's completion
++// launched (k-1+width) was described after it. Its success admits k; a snapshot-wide failure (the
+ // snapshot gone, unreadable or invalid) is k's outcome, as k's own sequential describe would have been;
+ // anything else (a failure about that entry's own key, a transport error, or no such step at the end of
+ // the snapshot) is settled by again: a summary read of the snapshot, else describing k again.
+-func restoreWitness(w *restoreStep, k int, again func() error) error {
+-	if w != nil && w.issued >= k {
++func restoreWitness(ahead []*restoreStep, k, width int, again func() error) error {
++	if i := width - 1; i < len(ahead) && ahead[i] != nil && ahead[i].issued >= k {
++		w := ahead[i]
+ 		<-w.described
+ 		var de *snapshotDescribeError
+ 		switch {
+@@ -118643,7 +118630,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "998bf3c437be09f65ff36762770efd85ab64471f6a3e18aaa10419edf681d274"
++const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
+ 
+ // END rgProducerSource
+ 
