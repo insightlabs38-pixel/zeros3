@@ -189,3 +189,15 @@
 - [MA4752](ma4752/PLAN.md) is queued: narrow serial raw offline carry
   prototype, exact output IDs, signed readback and forced range-error
   fallback. One controller; choose only matching unfinished phases.
+
+## 04:19 native continuation
+
+- [MA4750](ma4750/README.md) pack-FD trim is fully qualified; note
+  the next-hot tradeoff and do not stack producer stamps.
+- [MA4752](ma4752/README.md) actual grouped raw carry checked
+  canonical packs, signed reads and a forced range error.
+  [MA4754](ma4754/README.md) strict contiguous gate rejected the
+  many-request spread case on a distinct pinned corpus.
+- [MA4756](ma4756/PLAN.md) controlled header/payload fallback and
+  [MA4758](ma4758/PLAN.md) bounded singleton tail are pending;
+  use verified owner and queue locks, not timing alone.
