@@ -1,0 +1,5 @@
+# MA4968: real staging cap can defer otherwise eligible dead-pack collection
+
+Unmodified engine, genuine pack layout and exact reusable source bytes. On a quiet store, a 256-byte explicit replacement staging cap admitted two planning candidates but deferred before retiring either. An independent, fresh GC-only epoch under the same cap retired one fully dead pack (49,640 physical bytes) and wrote zero packs; the partially live source remained in place. All 29 surviving bodies matched immediately, after reopen, and under deep verification. Normal and race returned the identical receipt.
+
+The test does not fill ext4 or simulate a real ENOSPC. It distinguishes a later writer cap from an earlier rewrite-selection budget. The original partial attempt asserted the wrong metric (DeadSourceBytes is not populated when no source-selection budget is active); corrected validation checks PackBytesReclaimed and both actual paths. No automatic retry selected: a revived record can turn a nominally dead-only epoch into a staging operation. MA4978 explicitly tests that control before considering any scheduling change.

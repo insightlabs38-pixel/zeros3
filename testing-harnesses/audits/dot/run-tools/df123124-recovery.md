@@ -181,3 +181,7 @@ A real scratch pressure pass reclaimed 95,849,396 bytes from three
 previously qualified alternate race executables. Their decoded SHA-256
 hashes independently matched the original artifact receipts. All three
 retain their original path markers and can be rehydrated on demand.
+
+## 12:39 capacity recovery: three closed historical panels
+
+A grouped local archive retained the six old LR908/LR912/LR915 test executables exactly. The original total was 379,994,847 bytes, the verified archive 152,511,310 bytes, for 227,483,537 bytes of net reclaimed capacity. These are fresh preservation hashes for old completed generated binaries, not new historical test receipts. Test inputs and result logs were not removed. The archive binary stays in the native workspace; its archive JSON records exact contents and proof. Run pack-closed-panel-binaries.py with --verify to check every archived member without writing its original; use --restore only when native storage comfortably holds all six. The normal/race outputs of the active MA4966, MA4970 and other in-flight stages are not part of that archive.

@@ -1,0 +1,15 @@
+=== RUN   TestMA4966RealBillableGeometry
+    zeros3_ma4966_test.go:99: MA4966 arm=inline-metadata-control pack_count=0 pack_bytes=0 objects=0 sizes=[] physical=0 illustrative_floor=0 exact_bodies=18
+2026/12/17 07:36:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 07:36:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma4966_test.go:100: MA4966 arm=cohorts pack_count=6 pack_bytes=472016 objects=6 sizes=[63556 81692 81692 81692 81692 81692] physical=472016 illustrative_floor=786432 exact_bodies=52
+2026/12/17 07:36:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 07:36:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma4966_test.go:101: MA4966 arm=arrival-control pack_count=6 pack_bytes=472016 objects=1 sizes=[472657] physical=472657 illustrative_floor=472657 exact_bodies=52
+--- PASS: TestMA4966RealBillableGeometry (0.11s)
+=== RUN   TestMA4968CarryDeferralKeepsDeadWork
+2026/12/17 07:36:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 07:36:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma4968_test.go:77: MA4968 stage_cap=256 first_candidates=2 first_retired=0 second_retired=1 dead_source=49640 exact_survivors=29
+--- PASS: TestMA4968CarryDeferralKeepsDeadWork (0.01s)
+PASS

@@ -1,0 +1,3 @@
+# MA4978: a GC-only retry can also need staging when a writer revives a record
+
+Follow up MA4968's quiet-store dead-only retry. Build a real all-dead pack (among other live packs), inject an ordinary PUT reusing one old body at the pinned reconciled-epoch hook, and let the original GC-only planner proceed under a tiny explicit stage ceiling and a roomy control. No malicious input, disk filling, modified timing gate, or runtime patch. Confirm classification, old pack physical state, acknowledged current bytes plus deep reopen. Do not assume "no planned live rewrites" means "no possible late carry" or implement an automatic retry that weakens revival/lease protections.
