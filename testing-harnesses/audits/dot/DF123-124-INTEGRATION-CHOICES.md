@@ -69,6 +69,21 @@ not permission to merge or stack producer stamps.
   checks that it carries to the actual descriptor-only paged read.
   These are competing ways to reduce memory, not stackable savings.
 
+## Qualification queue
+
+- [MA4846](ma4846/PLAN.md): take this catalog-only candidate first
+  if its race, focused authority, and dual Linux gate passes. The
+  [warm signed evidence](ma4840/RESULT.md) is 32.6→0.6 MB on 96 paged
+  snapshots, without sharing validation across separate requests.
+- [MA4848](ma4848/PLAN.md): composed writer plus verified paged-row
+  replay. [Independent HTTP/2](ma4842/RESULT.md) showed 18–31% less
+  ordinary CPU. Use the composed patch **instead of** MA4828 if
+  qualified, never on top of it, and not with MA4832's no-frame path.
+- [MA4844](ma4844/RESULT.md): progressive growth bounds early refusal
+  cost but adds a wide race regression. Keep experimental while
+  [MA4852](ma4852/PLAN.md) evaluates an already-verified root sizing hint.
+- [MA4850](ma4850/PLAN.md) is a cold-decoder trial; no claim or carry yet.
+
 Any carry onto a later owner should produce one freshly computed
 producer stamp and exact forward/inverse. Retain the destination
 branch's standard test coverage and cadence.
