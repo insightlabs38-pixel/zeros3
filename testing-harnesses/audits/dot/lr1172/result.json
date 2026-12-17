@@ -1,0 +1,100 @@
+{
+  "sizes": {
+    "tiny": {
+      "fixed64": {
+        "syscall": 192,
+        "alloc": 65537,
+        "cap": 65537
+      },
+      "fixed256": {
+        "syscall": 192,
+        "alloc": 262144,
+        "cap": 262144
+      },
+      "adaptive": {
+        "syscall": 192,
+        "alloc": 65537,
+        "cap": 65537
+      }
+    },
+    "mixed": {
+      "fixed64": {
+        "syscall": 696,
+        "alloc": 65537,
+        "cap": 65537
+      },
+      "fixed256": {
+        "syscall": 312,
+        "alloc": 262144,
+        "cap": 262144
+      },
+      "adaptive": {
+        "syscall": 312,
+        "alloc": 327681,
+        "cap": 262144
+      }
+    },
+    "singleWide": {
+      "fixed64": {
+        "syscall": 97,
+        "alloc": 65537,
+        "cap": 65537
+      },
+      "fixed256": {
+        "syscall": 25,
+        "alloc": 262144,
+        "cap": 262144
+      },
+      "adaptive": {
+        "syscall": 25,
+        "alloc": 262144,
+        "cap": 262144
+      }
+    },
+    "boundary": {
+      "fixed64": {
+        "syscall": 20,
+        "alloc": 65537,
+        "cap": 65537
+      },
+      "fixed256": {
+        "syscall": 14,
+        "alloc": 262144,
+        "cap": 262144
+      },
+      "adaptive": {
+        "syscall": 14,
+        "alloc": 327681,
+        "cap": 262144
+      }
+    }
+  },
+  "pageWaves": {
+    "cases": 2040,
+    "worstWaste": 3,
+    "allWarm8": {
+      "one": {
+        "failed": -1,
+        "time": 200,
+        "issued": 8
+      },
+      "four": {
+        "failed": -1,
+        "time": 50,
+        "issued": 8
+      }
+    },
+    "firstRefusal": {
+      "one": {
+        "failed": 0,
+        "time": 25,
+        "issued": 1
+      },
+      "four": {
+        "failed": 0,
+        "time": 25,
+        "issued": 4
+      }
+    }
+  }
+}
