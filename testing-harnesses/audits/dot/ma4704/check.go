@@ -24,6 +24,10 @@ func marshal(v any) []byte {
 
 func fixture(run, width int, mode string, shared []string) nsBatchReply {
 	p := nsBatchReply{Version: 3, Epoch: "0123456789abcdef0123456789abcdef", Items: make([]nsBatchOutcome, width)}
+	var sharedError []byte
+	if mode == "shared-errors" {
+		sharedError = marshal(syncErrorBody{Code: "NoSuchSnapshot", Message: "the named snapshot is unavailable; exact shared reply fixture"})
+	}
 	for i := range p.Items {
 		var id string
 		if shared != nil {
@@ -33,6 +37,8 @@ func fixture(run, width int, mode string, shared []string) nsBatchReply {
 		}
 		x := nsBatchOutcome{Stage: "done", VersionID: id, Size: int64(4096 + i), Chunks: 1}
 		switch {
+		case mode == "shared-errors":
+			x = nsBatchOutcome{Stage: "snapshot", Status: 404, Body: sharedError}
 		case mode == "unchanged":
 			x.Unchanged = true
 		case mode == "sparse" && i%32 != 0:
@@ -87,7 +93,7 @@ func main() {
 	for _, s := range []struct {
 		width int
 		mode  string
-	}{{512, "done"}, {512, "unchanged"}, {512, "sparse"}, {512, "mixed"}, {512, "errors"}, {32, "done"}, {1, "mixed"}} {
+	}{{512, "done"}, {512, "unchanged"}, {512, "sparse"}, {512, "mixed"}, {512, "errors"}, {512, "shared-errors"}, {32, "done"}, {1, "mixed"}} {
 		for r := range 3 {
 			p := fixture(r, s.width, s.mode, nil)
 			original := marshal(p)

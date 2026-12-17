@@ -39,8 +39,8 @@
   wide-only canonical-wire reuse candidate without retry-policy changes.
   [MA4704](ma4704/PLAN.md) tests shared version-string lifetime before any
   width-only recommendation.
-  [MA4694](ma4694/PLAN.md) qualifies the deferred fork descriptor only
-  after both MA4680 modes match. [MA4696](ma4696/PLAN.md) independently
+  [MA4694](ma4694/README.md) qualified the deferred fork descriptor
+  in normal, race and both Linux builds. [MA4696](ma4696/PLAN.md) independently
   tests signed fresh and no-op rerun phases.
   [Curated portfolio](DF121-122-AUDIT-PORTFOLIO.md) tracks evidence and holdouts.
 

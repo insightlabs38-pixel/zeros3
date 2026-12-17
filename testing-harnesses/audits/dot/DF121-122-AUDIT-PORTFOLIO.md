@@ -15,7 +15,7 @@ uses its own named DF119/120 pin.
 - **No-write fork descriptors.** [MA4680](ma4680/README.md):
   7.342→0.206 MB per 250 real warm unchanged 12 MiB decisions, with
   same outcomes in normal and race. Fresh forks held allocations
-  constant and sometimes took longer. [MA4694](ma4694/PLAN.md) tests
+  constant and sometimes took longer. [MA4694](ma4694/README.md) qualified
   the clean method; [MA4696](ma4696/PLAN.md) measures full signed
   fresh and unchanged forks separately before any recommendation.
 - **Reply retention.** [MA4684](ma4684/README.md): wide completed

@@ -1,0 +1,190 @@
+=== RUN   TestDF100SnapshotCodecMatchesJSON
+--- PASS: TestDF100SnapshotCodecMatchesJSON (1.02s)
+=== RUN   TestDF100PruneCheckpoint
+=== RUN   TestDF100PruneCheckpoint/large
+=== RUN   TestDF100PruneCheckpoint/below_floor
+=== RUN   TestDF100PruneCheckpoint/checkpoints_off
+=== RUN   TestDF100PruneCheckpoint/concurrent_writes
+=== RUN   TestDF100PruneCheckpoint/damaged_checkpoint
+    zeros3_df100_test.go:286: damaged checkpoint: refused: store: failed to open journal: namespace checkpoint journal/namespace-v4.zck damaged: refused with the covered offset and frame seq unreadable, cause checkpoint-damaged: namespace generation: unrecognized trailer; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+2026/12/16 22:04:47 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 63121, frame seq 302, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+    zeros3_df100_test.go:284: damaged checkpoint: served the oracle
+--- PASS: TestDF100PruneCheckpoint (1.07s)
+    --- PASS: TestDF100PruneCheckpoint/large (0.54s)
+    --- PASS: TestDF100PruneCheckpoint/below_floor (0.13s)
+    --- PASS: TestDF100PruneCheckpoint/checkpoints_off (0.12s)
+    --- PASS: TestDF100PruneCheckpoint/concurrent_writes (0.14s)
+    --- PASS: TestDF100PruneCheckpoint/damaged_checkpoint (0.13s)
+=== RUN   TestDF100PruneCheckpointCuts
+=== RUN   TestDF100PruneCheckpointCuts/prune-before-checkpoint
+=== RUN   TestDF100PruneCheckpointCuts/namespace-before-freeze
+=== RUN   TestDF100PruneCheckpointCuts/namespace-frozen
+=== RUN   TestDF100PruneCheckpointCuts/namespace-checkpoint-synced
+=== RUN   TestDF100PruneCheckpointCuts/namespace-checkpoint-renamed
+=== RUN   TestDF100PruneCheckpointCuts/namespace-before-swap
+=== RUN   TestDF100PruneCheckpointCuts/namespace-swapped
+--- PASS: TestDF100PruneCheckpointCuts (1.04s)
+    --- PASS: TestDF100PruneCheckpointCuts/prune-before-checkpoint (0.18s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-before-freeze (0.15s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-frozen (0.15s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-checkpoint-synced (0.15s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-checkpoint-renamed (0.13s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-before-swap (0.14s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-swapped (0.14s)
+=== RUN   TestDF100PagedPublishWriters
+--- PASS: TestDF100PagedPublishWriters (1.00s)
+=== RUN   TestDF100PagedPublishCut
+--- PASS: TestDF100PagedPublishCut (2.01s)
+=== RUN   TestDF100RestoreCommitWitness
+=== RUN   TestDF100RestoreCommitWitness/paged=false
+=== RUN   TestDF100RestoreCommitWitness/paged=true
+--- PASS: TestDF100RestoreCommitWitness (5.52s)
+    --- PASS: TestDF100RestoreCommitWitness/paged=false (2.77s)
+    --- PASS: TestDF100RestoreCommitWitness/paged=true (2.75s)
+=== RUN   TestDF121ForkDifferential
+=== RUN   TestDF121ForkDifferential/whole
+    zeros3_df121_test.go:183: discovered=311 replicated=307 failed=4 stats={LogicalBytes:7342948 TotalChunks:412 ChunksReused:412 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:7342948 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0} failures=["diff.bin->diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "meta.bin->meta.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown-diff.bin->unknown-diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown.bin->unknown.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state"]
+         rerun    discovered=311 replicated=307 failed=4 stats={LogicalBytes:7342948 TotalChunks:412 ChunksReused:412 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:7342948 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0} failures=["diff.bin->diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "meta.bin->meta.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown-diff.bin->unknown-diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown.bin->unknown.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state"]
+=== RUN   TestDF121ForkDifferential/if-unchanged
+    zeros3_df121_test.go:183: discovered=311 replicated=307 failed=4 stats={LogicalBytes:7342948 TotalChunks:412 ChunksReused:412 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:7342948 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:1} failures=["diff.bin->diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "meta.bin->meta.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown-diff.bin->unknown-diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown.bin->unknown.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state"]
+         rerun    discovered=311 replicated=307 failed=4 stats={LogicalBytes:7342948 TotalChunks:412 ChunksReused:412 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:7342948 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:307} failures=["diff.bin->diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "meta.bin->meta.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown-diff.bin->unknown-diff.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state" "unknown.bin->unknown.bin: replicate: sync: destination changed since sync began (safe-mode conflict); rerun sync to retry against the new state"]
+=== RUN   TestDF121ForkDifferential/prefixed
+    zeros3_df121_test.go:183: discovered=300 replicated=300 failed=0 stats={LogicalBytes:2890 TotalChunks:300 ChunksReused:300 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:2890 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0} failures=[]
+         rerun    discovered=300 replicated=300 failed=0 stats={LogicalBytes:2890 TotalChunks:300 ChunksReused:300 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:2890 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0} failures=[]
+--- PASS: TestDF121ForkDifferential (17.24s)
+    --- PASS: TestDF121ForkDifferential/whole (6.93s)
+    --- PASS: TestDF121ForkDifferential/if-unchanged (5.32s)
+    --- PASS: TestDF121ForkDifferential/prefixed (4.99s)
+=== RUN   TestDF121RestoreDifferential
+=== RUN   TestDF121RestoreDifferential/paged=false
+=== RUN   TestDF121RestoreDifferential/paged=true
+--- PASS: TestDF121RestoreDifferential (2.25s)
+    --- PASS: TestDF121RestoreDifferential/paged=false (1.16s)
+    --- PASS: TestDF121RestoreDifferential/paged=true (1.08s)
+=== RUN   TestDF121ConcurrentWriters
+=== RUN   TestDF121ConcurrentWriters/absent_then_created
+=== RUN   TestDF121ConcurrentWriters/equivalent_then_overwritten
+=== RUN   TestDF121ConcurrentWriters/unknown_then_equivalent
+=== RUN   TestDF121ConcurrentWriters/unknown_then_different
+--- PASS: TestDF121ConcurrentWriters (0.06s)
+    --- PASS: TestDF121ConcurrentWriters/absent_then_created (0.01s)
+    --- PASS: TestDF121ConcurrentWriters/equivalent_then_overwritten (0.01s)
+    --- PASS: TestDF121ConcurrentWriters/unknown_then_equivalent (0.01s)
+    --- PASS: TestDF121ConcurrentWriters/unknown_then_different (0.01s)
+=== RUN   TestDF121LostReplies
+=== RUN   TestDF121LostReplies/replayed
+=== RUN   TestDF121LostReplies/restarted
+=== RUN   TestDF121LostReplies/never_sent
+=== RUN   TestDF121LostReplies/slow_down
+=== RUN   TestDF121LostReplies/old_peer
+--- PASS: TestDF121LostReplies (0.36s)
+    --- PASS: TestDF121LostReplies/replayed (0.07s)
+    --- PASS: TestDF121LostReplies/restarted (0.07s)
+    --- PASS: TestDF121LostReplies/never_sent (0.07s)
+    --- PASS: TestDF121LostReplies/slow_down (0.07s)
+    --- PASS: TestDF121LostReplies/old_peer (0.08s)
+=== RUN   TestDF121BatchProtocol
+--- PASS: TestDF121BatchProtocol (0.01s)
+=== RUN   TestDF121Crash
+=== RUN   TestDF121Crash/after-manifest-published
+=== RUN   TestDF121Crash/after-apply-before-response
+--- PASS: TestDF121Crash (0.03s)
+    --- PASS: TestDF121Crash/after-manifest-published (0.01s)
+    --- PASS: TestDF121Crash/after-apply-before-response (0.02s)
+=== RUN   TestDF121RestoreSnapshotReads
+=== RUN   TestDF121RestoreSnapshotReads/sessions=true
+=== RUN   TestDF121RestoreSnapshotReads/sessions=false
+--- PASS: TestDF121RestoreSnapshotReads (0.15s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=true (0.07s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=false (0.08s)
+=== RUN   TestFB02_SnapshotDescribeAndRestoreEquivalence
+--- PASS: TestFB02_SnapshotDescribeAndRestoreEquivalence (0.48s)
+=== RUN   TestFB02_SnapshotSessionDescribeEqualsFresh
+--- PASS: TestFB02_SnapshotSessionDescribeEqualsFresh (0.03s)
+=== RUN   TestFB02_SnapshotSessionRestoreDecodesOnce
+--- PASS: TestFB02_SnapshotSessionRestoreDecodesOnce (0.11s)
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore/sessions=true
+=== RUN   TestFB02_SnapshotSessionDeletedMidRestore/sessions=false
+--- PASS: TestFB02_SnapshotSessionDeletedMidRestore (0.06s)
+    --- PASS: TestFB02_SnapshotSessionDeletedMidRestore/sessions=true (0.03s)
+    --- PASS: TestFB02_SnapshotSessionDeletedMidRestore/sessions=false (0.03s)
+=== RUN   TestFB02_SnapshotSessionCorruptDescriptor
+--- PASS: TestFB02_SnapshotSessionCorruptDescriptor (0.01s)
+=== RUN   TestFB02_SnapshotSessionMissingManifest
+2026/12/16 22:05:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestFB02_SnapshotSessionMissingManifest (0.01s)
+=== RUN   TestFB02_SnapshotSessionBounds
+--- PASS: TestFB02_SnapshotSessionBounds (0.01s)
+=== RUN   TestFB02_SnapshotSessionCost
+    zeros3_fb02_snapshot_session_test.go:347: 200 entries: descriptor file 48596 B, index cost 24200 B (0.50x)
+--- PASS: TestFB02_SnapshotSessionCost (0.05s)
+=== RUN   TestFB02_SnapshotSessionOldServer
+--- PASS: TestFB02_SnapshotSessionOldServer (0.01s)
+=== RUN   TestMA4694ForkDescriptor
+MA4694 source=large dest=same skip=true round=0 arm=0 ns=42786429 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=true round=0 arm=1 ns=1587576 alloc_bytes=208000 alloc_count=1500
+MA4694 source=large dest=same skip=true round=0 arm=2 ns=41292534 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=true round=1 arm=1 ns=1429448 alloc_bytes=208000 alloc_count=1500
+MA4694 source=large dest=same skip=true round=1 arm=2 ns=43327916 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=true round=1 arm=0 ns=42795984 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=true round=2 arm=2 ns=42455299 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=true round=2 arm=0 ns=43842878 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=true round=2 arm=1 ns=1620076 alloc_bytes=208000 alloc_count=1500
+MA4694 source=large dest=different skip=true round=0 arm=0 ns=94034649 alloc_bytes=7561784 alloc_count=96596
+MA4694 source=large dest=different skip=true round=0 arm=1 ns=4486372 alloc_bytes=421448 alloc_count=3807
+MA4694 source=large dest=different skip=true round=0 arm=2 ns=47952636 alloc_bytes=7561240 alloc_count=96591
+MA4694 source=large dest=different skip=true round=1 arm=1 ns=3278799 alloc_bytes=423080 alloc_count=3822
+MA4694 source=large dest=different skip=true round=1 arm=2 ns=48316500 alloc_bytes=7561784 alloc_count=96596
+MA4694 source=large dest=different skip=true round=1 arm=0 ns=46257257 alloc_bytes=7561240 alloc_count=96591
+MA4694 source=large dest=different skip=true round=2 arm=2 ns=46715950 alloc_bytes=7558520 alloc_count=96566
+MA4694 source=large dest=different skip=true round=2 arm=0 ns=53010545 alloc_bytes=7559784 alloc_count=96578
+MA4694 source=large dest=different skip=true round=2 arm=1 ns=3225839 alloc_bytes=422536 alloc_count=3817
+MA4694 source=large dest=meta skip=true round=0 arm=0 ns=47074331 alloc_bytes=7545624 alloc_count=96521
+MA4694 source=large dest=meta skip=true round=0 arm=1 ns=3509518 alloc_bytes=413992 alloc_count=3812
+MA4694 source=large dest=meta skip=true round=0 arm=2 ns=44992122 alloc_bytes=7555416 alloc_count=96611
+MA4694 source=large dest=meta skip=true round=1 arm=1 ns=3670671 alloc_bytes=419976 alloc_count=3867
+MA4694 source=large dest=meta skip=true round=1 arm=2 ns=49389591 alloc_bytes=7546712 alloc_count=96531
+MA4694 source=large dest=meta skip=true round=1 arm=0 ns=44552469 alloc_bytes=7553240 alloc_count=96591
+MA4694 source=large dest=meta skip=true round=2 arm=2 ns=48429546 alloc_bytes=7554328 alloc_count=96601
+MA4694 source=large dest=meta skip=true round=2 arm=0 ns=52250844 alloc_bytes=7548888 alloc_count=96551
+MA4694 source=large dest=meta skip=true round=2 arm=1 ns=3571401 alloc_bytes=409640 alloc_count=3772
+MA4694 source=large dest=absent skip=true round=0 arm=0 ns=43077714 alloc_bytes=7328000 alloc_count=94000
+MA4694 source=large dest=absent skip=true round=0 arm=1 ns=50746363 alloc_bytes=7328000 alloc_count=94000
+MA4694 source=large dest=absent skip=true round=0 arm=2 ns=64007214 alloc_bytes=7328000 alloc_count=94000
+MA4694 source=large dest=absent skip=true round=1 arm=1 ns=43133969 alloc_bytes=7328000 alloc_count=94000
+MA4694 source=large dest=absent skip=true round=1 arm=2 ns=45603927 alloc_bytes=7328000 alloc_count=94000
+MA4694 source=large dest=absent skip=true round=1 arm=0 ns=42618831 alloc_bytes=7328000 alloc_count=94000
+MA4694 source=large dest=absent skip=true round=2 arm=2 ns=40957673 alloc_bytes=7328000 alloc_count=94000
+MA4694 source=large dest=absent skip=true round=2 arm=0 ns=40480699 alloc_bytes=7328000 alloc_count=94000
+MA4694 source=large dest=absent skip=true round=2 arm=1 ns=43624324 alloc_bytes=7328000 alloc_count=94000
+MA4694 source=large dest=same skip=false round=0 arm=0 ns=44354080 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=false round=0 arm=1 ns=42768437 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=false round=0 arm=2 ns=45368642 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=false round=1 arm=1 ns=44666327 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=false round=1 arm=2 ns=46679741 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=false round=1 arm=0 ns=48055602 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=false round=2 arm=2 ns=43037308 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=false round=2 arm=0 ns=40155368 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=large dest=same skip=false round=2 arm=1 ns=43210519 alloc_bytes=7344000 alloc_count=94250
+MA4694 source=tiny dest=tiny skip=true round=0 arm=0 ns=1427104 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny skip=true round=0 arm=1 ns=1139660 alloc_bytes=176000 alloc_count=1000
+MA4694 source=tiny dest=tiny skip=true round=0 arm=2 ns=1697592 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny skip=true round=1 arm=1 ns=1532303 alloc_bytes=176000 alloc_count=1000
+MA4694 source=tiny dest=tiny skip=true round=1 arm=2 ns=1908731 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny skip=true round=1 arm=0 ns=1498651 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny skip=true round=2 arm=2 ns=1677482 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny skip=true round=2 arm=0 ns=2138938 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny skip=true round=2 arm=1 ns=1408667 alloc_bytes=176000 alloc_count=1000
+MA4694 source=tiny dest=tiny-absent skip=true round=0 arm=0 ns=1083445 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny-absent skip=true round=0 arm=1 ns=1194834 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny-absent skip=true round=0 arm=2 ns=1488617 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny-absent skip=true round=1 arm=1 ns=1312601 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny-absent skip=true round=1 arm=2 ns=1029724 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny-absent skip=true round=1 arm=0 ns=1101102 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny-absent skip=true round=2 arm=2 ns=1182835 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny-absent skip=true round=2 arm=0 ns=1219831 alloc_bytes=214000 alloc_count=1750
+MA4694 source=tiny dest=tiny-absent skip=true round=2 arm=1 ns=1052139 alloc_bytes=214000 alloc_count=1750
+--- PASS: TestMA4694ForkDescriptor (3.10s)
+PASS
+ok  	zeros3	36.706s

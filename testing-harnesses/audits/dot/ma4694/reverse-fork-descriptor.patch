@@ -1,0 +1,125 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124,29 +124,29 @@
+ //    56963    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+ //    59980    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    60949    Delta sync client, credentials, and parallel transfer
+-//    65223    Bulk logical-chunk transport (v2)
+-//    66137    Recursive directory sync
+-//    67067    Remote replication (`zeros3 replicate`)
+-//    68437    Peer-assisted corruption repair (`zeros3 repair`)
+-//    69412    Namespace (prefix/bucket) replication
+-//    72227    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72435    Snapshots and restore
+-//    74711    Structural diff and inspect (introspection)
+-//    77362    Portable snapshot bundles (`zeros3 bundle`)
+-//    79184    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80064    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    99633    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112024    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   119924    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121010    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122366    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   123598    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125050    Verified decoded-window cache (B9)
+-//   127336    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   128692    Windowed and estimated similarity deltas (extracted dcore)
+-//   130951    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139078    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145350    CLI dispatch, HTTP server/startup, and main
++//    65209    Bulk logical-chunk transport (v2)
++//    66123    Recursive directory sync
++//    67053    Remote replication (`zeros3 replicate`)
++//    68423    Peer-assisted corruption repair (`zeros3 repair`)
++//    69398    Namespace (prefix/bucket) replication
++//    72213    Copy-on-write namespace fork (`zeros3 fork`)
++//    72421    Snapshots and restore
++//    74697    Structural diff and inspect (introspection)
++//    77348    Portable snapshot bundles (`zeros3 bundle`)
++//    79170    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80050    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    99619    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112010    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   119910    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   120996    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122352    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   123584    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125036    Verified decoded-window cache (B9)
++//   127322    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   128678    Windowed and estimated similarity deltas (extracted dcore)
++//   130937    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139064    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145336    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -63373,15 +63373,13 @@
+ 	s := srv.store
+ 	item := req.Items[i]
+ 	e := &nsEntry{i: i}
+-	var compact *servedManifest
+ 	if req.Op == "fork" {
+-		entry, sm, err := s.headServed(req.SourceBucket, item.Source)
++		entry, man, err := s.HeadObject(req.SourceBucket, item.Source)
+ 		if err != nil {
+ 			*out = nsbCapture("source", func(w http.ResponseWriter) { writeNSDescribeError(w, err) })
+ 			return nil
+ 		}
+-		compact, e.contentType = sm, entry.contentType
+-		man := &sm.man
++		e.src, e.contentType = man, entry.contentType
+ 		e.srcID = newSyncIdentity(man.ObjectSHA256, entry.size, entry.contentType, nsDescriptorMetadata(man.Metadata))
+ 	} else {
+ 		j, ok := ix.find(item.Source)
+@@ -63401,23 +63399,11 @@
+ 		e.src, e.contentType = man, man.ContentType
+ 		e.srcID = newSyncIdentity(man.ObjectSHA256, man.TotalLength, man.ContentType, nsDescriptorMetadata(man.Metadata))
+ 	}
+-	chunkCount := func() int {
+-		if compact != nil {
+-			return compact.chunkCount()
+-		}
+-		return len(e.src.Chunks)
+-	}
+-	finish := func() *nsEntry {
+-		if compact != nil {
+-			e.src = compact.manifest()
+-		}
+-		return e
+-	}
+ 	cur, sm, err := s.headServed(req.DestBucket, item.Dest)
+ 	switch {
+ 	case errors.Is(err, errNoSuchKey) || errors.Is(err, errNoSuchBucket):
+ 		e.expectAbsent = true
+-		return finish()
++		return e
+ 	case err != nil:
+ 		*out = nsbCapture("dest", func(w http.ResponseWriter) { writeNSDescribeError(w, err) })
+ 		return nil
+@@ -63426,7 +63412,7 @@
+ 	switch equivalent, known := e.srcID.match(destID); {
+ 	case equivalent && req.Op == "fork" && req.IfUnchanged:
+ 		// planReplication's skip: nothing is committed
+-		*out = nsBatchOutcome{Stage: "done", VersionID: cur.manifestUUID, Size: cur.size, Chunks: chunkCount(), Unchanged: true}
++		*out = nsBatchOutcome{Stage: "done", VersionID: cur.manifestUUID, Size: cur.size, Chunks: len(e.src.Chunks), Unchanged: true}
+ 		return nil
+ 	case equivalent:
+ 		e.expectedETag = cur.etag
+@@ -63438,7 +63424,7 @@
+ 		})
+ 		return nil
+ 	}
+-	return finish()
++	return e
+ }
+ 
+ // writeNSDescribeError answers a failed descriptor read as handleSyncDescribeObject does.
+@@ -118208,7 +118194,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e3d737892927610a747bfc621f7df3b7cb3429b27b61191afac5c76c3ea9c334"
++const rgProducerSource = "30708faaee9110a4285c27de42479b17151c8f0a4b3fc3c0e7a7154ac79d56c6"
+ 
+ // END rgProducerSource
+ 
