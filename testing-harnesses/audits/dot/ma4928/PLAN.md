@@ -1,0 +1,3 @@
+# MA4928: signed concurrent J2 holdout for completion metadata
+
+Repeat the two MA4924 channel strategies on four concurrent actual deletes mixed with four unrelated signed HTTP/2 PUTs using publication units. New fixture and simultaneous arrivals, not a re-run of the serial case. Verify all acknowledged objects, exact signed XML and readback bytes, actual transaction units and a read-only reopen. Compare one and 96 keys per submission, record channels and total process measurements separately. Leave the durability and notification boundary intact. No production selection until original one-fsync, failure/poison, unsupported version, grouped-cut, both Linux and signature controls pass.

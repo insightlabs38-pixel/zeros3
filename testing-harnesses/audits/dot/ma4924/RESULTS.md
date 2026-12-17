@@ -1,0 +1,5 @@
+# MA4924: channel allocation follows submissions, not keys
+
+Signed HTTP/2 DeleteObjects on 1, 128 and 768 real keys returned byte-identical responses normally and under race. All tested queue followers observed their whole results before release. In the 768-key single-request fixture, the stock created 769 channels, one-pair-per-submission created two, and the direct-leader arm needed none. Whole-process ordinary allocation was 2.441 MB stock, 2.343 MB with one pair and 2.358 MB for direct leaders; race 2.546→2.502 or 2.459 MB. Timing did not show a stable ranking, and the pair-only race timing at 768 went in the wrong direction.
+
+The channel counts are instrumentation, not a network or durability gain. Hold deployment until multiple simultaneous signed publication-unit writers, real reopen and owner panic/one-fsync/maximum-size checks. Direct-leader elision adds a queue-lock allocation on follower paths, so a single cold leader cannot establish a default. The existing root cut, fsync, order and deferred release code remain unchanged in the probes.

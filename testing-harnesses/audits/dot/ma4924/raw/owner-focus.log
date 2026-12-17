@@ -1,0 +1,59 @@
+=== RUN   TestMA4924SignedDeleteChannels
+=== RUN   TestMA4924SignedDeleteChannels/1
+    probe_test.go:99: MA4924 n=1 r=0 arm=0 alloc=22496 cpu_ns=402000 ns=308105 channels=2
+    probe_test.go:99: MA4924 n=1 r=0 arm=1 alloc=88344 cpu_ns=392000 ns=311180 channels=2
+    probe_test.go:99: MA4924 n=1 r=0 arm=2 alloc=31312 cpu_ns=521000 ns=393384 channels=0
+    probe_test.go:99: MA4924 n=1 r=0 arm=3 alloc=26736 cpu_ns=334000 ns=263298 channels=2
+    probe_test.go:99: MA4924 n=1 r=1 arm=1 alloc=28072 cpu_ns=309000 ns=241995 channels=2
+    probe_test.go:99: MA4924 n=1 r=1 arm=2 alloc=22872 cpu_ns=167000 ns=258090 channels=0
+    probe_test.go:99: MA4924 n=1 r=1 arm=3 alloc=28168 cpu_ns=361000 ns=266883 channels=2
+    probe_test.go:99: MA4924 n=1 r=1 arm=0 alloc=27312 cpu_ns=365000 ns=269336 channels=2
+    probe_test.go:99: MA4924 n=1 r=2 arm=2 alloc=27368 cpu_ns=418000 ns=287954 channels=0
+    probe_test.go:99: MA4924 n=1 r=2 arm=3 alloc=92512 cpu_ns=433000 ns=328476 channels=2
+    probe_test.go:99: MA4924 n=1 r=2 arm=0 alloc=92480 cpu_ns=521000 ns=331311 channels=2
+    probe_test.go:99: MA4924 n=1 r=2 arm=1 alloc=31080 cpu_ns=365000 ns=282607 channels=2
+    probe_test.go:99: MA4924 n=1 r=3 arm=3 alloc=27080 cpu_ns=396000 ns=281014 channels=2
+    probe_test.go:99: MA4924 n=1 r=3 arm=0 alloc=103808 cpu_ns=372000 ns=262356 channels=2
+    probe_test.go:99: MA4924 n=1 r=3 arm=1 alloc=27416 cpu_ns=310000 ns=235275 channels=2
+    probe_test.go:99: MA4924 n=1 r=3 arm=2 alloc=26824 cpu_ns=509000 ns=336308 channels=0
+=== RUN   TestMA4924SignedDeleteChannels/128
+    probe_test.go:99: MA4924 n=128 r=0 arm=0 alloc=479224 cpu_ns=736000 ns=641638 channels=129
+    probe_test.go:99: MA4924 n=128 r=0 arm=1 alloc=447352 cpu_ns=1113000 ns=917766 channels=2
+    probe_test.go:99: MA4924 n=128 r=0 arm=2 alloc=384976 cpu_ns=701000 ns=603711 channels=0
+    probe_test.go:99: MA4924 n=128 r=0 arm=3 alloc=406944 cpu_ns=758000 ns=636380 channels=129
+    probe_test.go:99: MA4924 n=128 r=1 arm=1 alloc=471784 cpu_ns=856000 ns=724062 channels=2
+    probe_test.go:99: MA4924 n=128 r=1 arm=2 alloc=384224 cpu_ns=887000 ns=736722 channels=0
+    probe_test.go:99: MA4924 n=128 r=1 arm=3 alloc=401440 cpu_ns=876000 ns=754168 channels=129
+    probe_test.go:99: MA4924 n=128 r=1 arm=0 alloc=397376 cpu_ns=859000 ns=705916 channels=129
+    probe_test.go:99: MA4924 n=128 r=2 arm=2 alloc=381744 cpu_ns=919000 ns=764183 channels=0
+    probe_test.go:99: MA4924 n=128 r=2 arm=3 alloc=420696 cpu_ns=2350000 ns=1285491 channels=129
+    probe_test.go:99: MA4924 n=128 r=2 arm=0 alloc=486856 cpu_ns=1650000 ns=931666 channels=129
+    probe_test.go:99: MA4924 n=128 r=2 arm=1 alloc=414280 cpu_ns=1248000 ns=752821 channels=2
+    probe_test.go:99: MA4924 n=128 r=3 arm=3 alloc=517096 cpu_ns=1769000 ns=1005237 channels=129
+    probe_test.go:99: MA4924 n=128 r=3 arm=0 alloc=420200 cpu_ns=1971000 ns=1256578 channels=129
+    probe_test.go:99: MA4924 n=128 r=3 arm=1 alloc=471576 cpu_ns=1997000 ns=1146471 channels=2
+    probe_test.go:99: MA4924 n=128 r=3 arm=2 alloc=406856 cpu_ns=2190000 ns=1210338 channels=0
+=== RUN   TestMA4924SignedDeleteChannels/768
+    probe_test.go:99: MA4924 n=768 r=0 arm=0 alloc=2486072 cpu_ns=5989000 ns=3999287 channels=769
+    probe_test.go:99: MA4924 n=768 r=0 arm=1 alloc=2331376 cpu_ns=5167000 ns=3518552 channels=2
+    probe_test.go:99: MA4924 n=768 r=0 arm=2 alloc=2356680 cpu_ns=2637000 ns=2429759 channels=0
+    probe_test.go:99: MA4924 n=768 r=0 arm=3 alloc=2436800 cpu_ns=2491000 ns=2317859 channels=769
+    probe_test.go:99: MA4924 n=768 r=1 arm=1 alloc=2440904 cpu_ns=3700000 ns=3033519 channels=2
+    probe_test.go:99: MA4924 n=768 r=1 arm=2 alloc=2359088 cpu_ns=2484000 ns=2265571 channels=0
+    probe_test.go:99: MA4924 n=768 r=1 arm=3 alloc=2462216 cpu_ns=3419000 ns=3043605 channels=769
+    probe_test.go:99: MA4924 n=768 r=1 arm=0 alloc=2410008 cpu_ns=5000000 ns=3717136 channels=769
+    probe_test.go:99: MA4924 n=768 r=2 arm=2 alloc=2331592 cpu_ns=3297000 ns=3061051 channels=0
+    probe_test.go:99: MA4924 n=768 r=2 arm=3 alloc=2331512 cpu_ns=4251000 ns=3955573 channels=769
+    probe_test.go:99: MA4924 n=768 r=2 arm=0 alloc=2441192 cpu_ns=2859000 ns=2639114 channels=769
+    probe_test.go:99: MA4924 n=768 r=2 arm=1 alloc=2322744 cpu_ns=3104000 ns=2619230 channels=2
+    probe_test.go:99: MA4924 n=768 r=3 arm=3 alloc=2516760 cpu_ns=3642000 ns=3333867 channels=769
+    probe_test.go:99: MA4924 n=768 r=3 arm=0 alloc=2441192 cpu_ns=2886000 ns=2678053 channels=769
+    probe_test.go:99: MA4924 n=768 r=3 arm=1 alloc=2355208 cpu_ns=2783000 ns=2449483 channels=2
+    probe_test.go:99: MA4924 n=768 r=3 arm=2 alloc=2359224 cpu_ns=2548000 ns=2314794 channels=0
+--- PASS: TestMA4924SignedDeleteChannels (0.45s)
+    --- PASS: TestMA4924SignedDeleteChannels/1 (0.02s)
+    --- PASS: TestMA4924SignedDeleteChannels/128 (0.07s)
+    --- PASS: TestMA4924SignedDeleteChannels/768 (0.35s)
+=== RUN   TestMA4924WaitForWholeQueuedSubmissions
+--- PASS: TestMA4924WaitForWholeQueuedSubmissions (0.00s)
+PASS
