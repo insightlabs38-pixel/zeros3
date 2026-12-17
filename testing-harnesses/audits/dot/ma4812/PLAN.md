@@ -14,6 +14,8 @@ shape needs stock fallback, not narrower wire behavior.
 
 Compare controlled 40k/150k row disk fixtures under normal/race
 and measure both total heap allocated and retained heap after GC.
+Use the pinned readPeerBody loop exactly, with two unknown-length
+controls and an explicit, cheaper known-length stock control.
 This has no real HTTP, tree migration or engine change. Full
 integration needs preserved response-size and retry semantics
 and tests for fallback, transfer failure, and no partial commit.

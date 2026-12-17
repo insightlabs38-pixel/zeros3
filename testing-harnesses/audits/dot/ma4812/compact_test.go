@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -40,8 +42,60 @@ type inventory struct {
 	Keys []string
 }
 
-func full(r io.Reader) (show, error) {
-	b, e := io.ReadAll(r)
+// Exact pinned owner's bounded response assembly, not io.ReadAll.
+var errPeerResponseTooLarge = errors.New("peer response exceeds its size limit")
+
+const inventoryWireLimit = 4 * 256 * 1024 * 1024
+
+func readPeerBody(resp *http.Response, limit int64) ([]byte, error) {
+	if resp.ContentLength > limit {
+		return nil, fmt.Errorf("%w (%d > %d bytes)", errPeerResponseTooLarge, resp.ContentLength, limit)
+	}
+	// DF59 (D59-T): chunks that double up to the bound, at most limit+1 bytes in
+	// all, so a refused answer costs about the limit and is never concatenated; a
+	// complete answer is copied once into an exact slice (a single chunk, such as
+	// a declared length with its spare byte for EOF, is returned as is).
+	// io.ReadAll over a LimitReader allocated about 2.4x the limit to refuse an
+	// endless answer (4.9x in race builds).
+	size := int64(512)
+	if resp.ContentLength >= 0 {
+		size = resp.ContentLength + 1
+	}
+	var chunks [][]byte
+	var total int64 // bytes in chunks
+	b := make([]byte, 0, min(size, limit+1))
+	for {
+		if len(b) == cap(b) {
+			chunks, total = append(chunks, b), total+int64(len(b))
+			b = make([]byte, 0, min(2*int64(cap(b)), limit+1-total))
+		}
+		n, err := resp.Body.Read(b[len(b):cap(b)])
+		b = b[:len(b)+n]
+		if err != nil && err != io.EOF {
+			return nil, err
+		}
+		if total+int64(len(b)) > limit {
+			return nil, fmt.Errorf("%w (%d bytes)", errPeerResponseTooLarge, limit)
+		}
+		if err == io.EOF {
+			if chunks == nil {
+				return b, nil
+			}
+			out := make([]byte, 0, total+int64(len(b)))
+			for _, c := range chunks {
+				out = append(out, c...)
+			}
+			return append(out, b...), nil
+		}
+	}
+}
+
+func full(r io.Reader, declared ...int64) (show, error) {
+	n := int64(-1)
+	if len(declared) > 0 {
+		n = declared[0]
+	}
+	b, e := readPeerBody(&http.Response{Body: io.NopCloser(r), ContentLength: n}, inventoryWireLimit)
 	if e != nil {
 		return show{}, e
 	}
@@ -53,7 +107,8 @@ func full(r io.Reader) (show, error) {
 // This only accepts the local server's canonical top-level shape. No caller
 // consumes an entry until the complete typed response has been accepted.
 func keys(r io.Reader) (inventory, error) {
-	d := json.NewDecoder(r)
+	bound := &io.LimitedReader{R: r, N: inventoryWireLimit + 1}
+	d := json.NewDecoder(bound)
 	tok, e := d.Token()
 	if e != nil || tok != json.Delim('{') {
 		return inventory{}, fmt.Errorf("canonical object expected: %v", e)
@@ -96,7 +151,7 @@ func keys(r io.Reader) (inventory, error) {
 	if e != nil || tok != json.Delim('}') || len(out.Keys) != out.ObjectCount {
 		return inventory{}, fmt.Errorf("summary/entries mismatch: %v", e)
 	}
-	if tok, e = d.Token(); e != io.EOF {
+	if tok, e = d.Token(); e != io.EOF || bound.N <= 0 {
 		return inventory{}, fmt.Errorf("not at EOF: %v %v", tok, e)
 	}
 	return out, nil
@@ -219,8 +274,8 @@ func TestMA4812InventoryFootprint(t *testing.T) {
 		}
 		var expect [32]byte
 		for trial := range 4 {
-			for k := range 3 {
-				arm := (trial + k) % 3
+			for k := range 4 {
+				arm := (trial + k) % 4
 				f, e := os.Open(p)
 				if e != nil {
 					t.Fatal(e)
@@ -239,7 +294,11 @@ func TestMA4812InventoryFootprint(t *testing.T) {
 					sink = inv
 					get = func(i int) string { return inv.Keys[i] }
 				} else {
-					sh, e := full(f)
+					length := int64(-1)
+					if arm == 3 {
+						length = size.Size()
+					}
+					sh, e := full(f, length)
 					if e != nil || sh.summary != want || len(sh.Entries) != n {
 						t.Fatalf("stock parity %v", e)
 					}
