@@ -1,9 +1,9 @@
 # Audit checkpoint
 
-## Active audit: DF119/120 native owner; earlier evidence kept pinned
+## Active audit: DF121/122; prior owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T02:36:56+00:00; expires 2026-12-17T03:21:56+00:00.
-- Immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T03:03:24+00:00; expires 2026-12-17T03:48:24+00:00.
+- Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
 - 01:34 continuation: [MA4626](ma4626/README.md) seals the exact-consumed
@@ -35,10 +35,12 @@
   [Recovery](run-tools/df121122-recovery.md) rejects the wrong owner pin.
   [MA4684](ma4684/README.md) measured lower wide-reply heap;
   [MA4690](ma4690/README.md) confirmed the wide-reply savings when initial
-  serialization costs were matched.
+  serialization costs were matched. [MA4700](ma4700/PLAN.md) tests a guarded
+  wide-only canonical-wire reuse candidate without retry-policy changes.
   [MA4694](ma4694/PLAN.md) qualifies the deferred fork descriptor only
   after both MA4680 modes match. [MA4696](ma4696/PLAN.md) independently
   tests signed fresh and no-op rerun phases.
+  [Curated portfolio](DF121-122-AUDIT-PORTFOLIO.md) tracks evidence and holdouts.
 
 - [MA4666](ma4666/README.md) typed registry codec qualified: five byte-exact
   sizes, signed/owner recovery, both Linux builds and exact inverse.
