@@ -28,8 +28,9 @@
   closure `fe1f3f017942d4dcfe8c014a63dd1c8ed72c7b94`, read-only on
   research/next. Old owner stages finish unchanged. [MA4680](ma4680/PLAN.md)
   is queued for fresh fork-descriptor evidence and focused new owner tests.
-  [LR1144](lr1144/README.md) and [MA4682](ma4682/PLAN.md) separately screen
-  DF122 full verification scratch without skipping proof.
+  [MA4682](ma4682/README.md) measured lower scratch allocations with exact
+  stock proof on all four DF122 fixtures; [MA4688](ma4688/PLAN.md) qualifies
+  the clean patch independently.
   [Recovery](run-tools/df121122-recovery.md) rejects the wrong owner pin.
   [MA4684](ma4684/PLAN.md) prices actual Go reply retention independently.
 

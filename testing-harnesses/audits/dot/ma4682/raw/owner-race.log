@@ -1,0 +1,48 @@
+=== RUN   TestMA4682PackProofScratch
+=== RUN   TestMA4682PackProofScratch/plain
+MA4682 shape=plain round=0 arm=0 packs=1 coverage=map[0:36 1:39] decoded_and_stored=7085700 ns=305541473 alloc_bytes=7034312 alloc_count=278
+MA4682 shape=plain round=0 arm=1 packs=1 coverage=map[0:36 1:39] decoded_and_stored=7085700 ns=287568324 alloc_bytes=4600776 alloc_count=287
+MA4682 shape=plain round=0 arm=2 packs=1 coverage=map[0:36 1:39] decoded_and_stored=7085700 ns=274568533 alloc_bytes=7534048 alloc_count=295
+MA4682 shape=plain round=1 arm=1 packs=1 coverage=map[0:36 1:39] decoded_and_stored=7085700 ns=268249641 alloc_bytes=4862824 alloc_count=288
+MA4682 shape=plain round=1 arm=2 packs=1 coverage=map[0:36 1:39] decoded_and_stored=7085700 ns=272071401 alloc_bytes=7558600 alloc_count=294
+MA4682 shape=plain round=1 arm=0 packs=1 coverage=map[0:36 1:39] decoded_and_stored=7085700 ns=575743343 alloc_bytes=7312792 alloc_count=283
+MA4682 shape=plain round=2 arm=2 packs=1 coverage=map[0:36 1:39] decoded_and_stored=7085700 ns=292156830 alloc_bytes=7378424 alloc_count=292
+MA4682 shape=plain round=2 arm=0 packs=1 coverage=map[0:36 1:39] decoded_and_stored=7085700 ns=269967211 alloc_bytes=7099848 alloc_count=280
+MA4682 shape=plain round=2 arm=1 packs=1 coverage=map[0:36 1:39] decoded_and_stored=7085700 ns=293989385 alloc_bytes=4354968 alloc_count=276
+=== RUN   TestMA4682PackProofScratch/cold
+MA4682 shape=cold round=0 arm=0 packs=2 coverage=map[0:380 6:380 7:2] decoded_and_stored=7778664 ns=811278512 alloc_bytes=63313672 alloc_count=13120
+MA4682 shape=cold round=0 arm=1 packs=2 coverage=map[0:380 6:380 7:2] decoded_and_stored=7778664 ns=809216099 alloc_bytes=63546632 alloc_count=13214
+MA4682 shape=cold round=0 arm=2 packs=2 coverage=map[0:380 6:380 7:2] decoded_and_stored=7778664 ns=1162002294 alloc_bytes=67075024 alloc_count=13204
+MA4682 shape=cold round=1 arm=1 packs=2 coverage=map[0:380 6:380 7:2] decoded_and_stored=7778664 ns=802381889 alloc_bytes=62088192 alloc_count=13189
+MA4682 shape=cold round=1 arm=2 packs=2 coverage=map[0:380 6:380 7:2] decoded_and_stored=7778664 ns=1072108570 alloc_bytes=66886880 alloc_count=13204
+MA4682 shape=cold round=1 arm=0 packs=2 coverage=map[0:380 6:380 7:2] decoded_and_stored=7778664 ns=829338762 alloc_bytes=65886912 alloc_count=13178
+MA4682 shape=cold round=2 arm=2 packs=2 coverage=map[0:380 6:380 7:2] decoded_and_stored=7778664 ns=782283484 alloc_bytes=64206840 alloc_count=13140
+MA4682 shape=cold round=2 arm=0 packs=2 coverage=map[0:380 6:380 7:2] decoded_and_stored=7778664 ns=1110787236 alloc_bytes=67059432 alloc_count=13206
+MA4682 shape=cold round=2 arm=1 packs=2 coverage=map[0:380 6:380 7:2] decoded_and_stored=7778664 ns=822750595 alloc_bytes=59399880 alloc_count=13122
+=== RUN   TestMA4682PackProofScratch/raw
+MA4682 shape=raw round=0 arm=0 packs=1 coverage=map[0:55] decoded_and_stored=6169956 ns=13757789 alloc_bytes=4801656 alloc_count=214
+MA4682 shape=raw round=0 arm=1 packs=1 coverage=map[0:55] decoded_and_stored=6169956 ns=14150872 alloc_bytes=3425400 alloc_count=214
+MA4682 shape=raw round=0 arm=2 packs=1 coverage=map[0:55] decoded_and_stored=6169956 ns=14914224 alloc_bytes=4809872 alloc_count=216
+MA4682 shape=raw round=1 arm=1 packs=1 coverage=map[0:55] decoded_and_stored=6169956 ns=12160273 alloc_bytes=3400752 alloc_count=208
+MA4682 shape=raw round=1 arm=2 packs=1 coverage=map[0:55] decoded_and_stored=6169956 ns=11615922 alloc_bytes=4801656 alloc_count=214
+MA4682 shape=raw round=1 arm=0 packs=1 coverage=map[0:55] decoded_and_stored=6169956 ns=10828549 alloc_bytes=4793440 alloc_count=212
+MA4682 shape=raw round=2 arm=2 packs=1 coverage=map[0:55] decoded_and_stored=6169956 ns=10443697 alloc_bytes=4826304 alloc_count=220
+MA4682 shape=raw round=2 arm=0 packs=1 coverage=map[0:55] decoded_and_stored=6169956 ns=10619783 alloc_bytes=4826304 alloc_count=220
+MA4682 shape=raw round=2 arm=1 packs=1 coverage=map[0:55] decoded_and_stored=6169956 ns=11548835 alloc_bytes=3425400 alloc_count=214
+=== RUN   TestMA4682PackProofScratch/mixed
+MA4682 shape=mixed round=0 arm=0 packs=1 coverage=map[1:19 4:211 5:2] decoded_and_stored=4208310 ns=163870526 alloc_bytes=17120392 alloc_count=1914
+MA4682 shape=mixed round=0 arm=1 packs=1 coverage=map[1:19 4:211 5:2] decoded_and_stored=4208310 ns=165917560 alloc_bytes=13453032 alloc_count=1873
+MA4682 shape=mixed round=0 arm=2 packs=1 coverage=map[1:19 4:211 5:2] decoded_and_stored=4208310 ns=166951265 alloc_bytes=15833600 alloc_count=1862
+MA4682 shape=mixed round=1 arm=1 packs=1 coverage=map[1:19 4:211 5:2] decoded_and_stored=4208310 ns=156735141 alloc_bytes=13011248 alloc_count=1867
+MA4682 shape=mixed round=1 arm=2 packs=1 coverage=map[1:19 4:211 5:2] decoded_and_stored=4208310 ns=163339839 alloc_bytes=16816640 alloc_count=1892
+MA4682 shape=mixed round=1 arm=0 packs=1 coverage=map[1:19 4:211 5:2] decoded_and_stored=4208310 ns=167543228 alloc_bytes=17070832 alloc_count=1900
+MA4682 shape=mixed round=2 arm=2 packs=1 coverage=map[1:19 4:211 5:2] decoded_and_stored=4208310 ns=361440863 alloc_bytes=16375120 alloc_count=1888
+MA4682 shape=mixed round=2 arm=0 packs=1 coverage=map[1:19 4:211 5:2] decoded_and_stored=4208310 ns=184631955 alloc_bytes=17111552 alloc_count=1901
+MA4682 shape=mixed round=2 arm=1 packs=1 coverage=map[1:19 4:211 5:2] decoded_and_stored=4208310 ns=175271808 alloc_bytes=13305624 alloc_count=1872
+--- PASS: TestMA4682PackProofScratch (22.16s)
+    --- PASS: TestMA4682PackProofScratch/plain (4.21s)
+    --- PASS: TestMA4682PackProofScratch/cold (14.60s)
+    --- PASS: TestMA4682PackProofScratch/raw (0.32s)
+    --- PASS: TestMA4682PackProofScratch/mixed (3.02s)
+PASS
+ok  	zeros3	23.186s
