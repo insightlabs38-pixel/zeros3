@@ -34,3 +34,13 @@ including authenticated remote read and rewrite bytes, old and new
 peak, safe publication/grace, signed reads and actual collection.
 Keep behind an experiment until the overlap cost and expiry prediction
 are both independently credible.
+
+The pinned engine already has the opt-in DF118 economic cleaner
+(`remoteCleaning.clean`, `remoteCleanSelect`), which uses elapsed
+object age as a bounded estimate of remaining lifetime and prices
+two nominal live-byte reads and fixed requests, plus minimum-age
+liability. This exercise does not discover a missing cleaner. It
+separates the observed future-release and publish-overlap questions
+from that age proxy. MA4742 is a manual exact transport holdout;
+counted source ranges should be compared to the existing pricing
+assumptions, not to a hypothetical no-rewrite implementation.
