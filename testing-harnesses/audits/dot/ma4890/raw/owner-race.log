@@ -1,0 +1,57 @@
+=== RUN   TestMA4890NativeFanout
+=== RUN   TestMA4890NativeFanout/40
+    probe_test.go:123: MA4890 n=40 r=0 arm=0 bytes=26010 writes=1 alloc=564696 cpu_ns=5805000 ns=5326961
+    probe_test.go:123: MA4890 n=40 r=0 arm=1 bytes=26010 writes=1 alloc=502568 cpu_ns=6130000 ns=5378062
+    probe_test.go:123: MA4890 n=40 r=0 arm=2 bytes=26010 writes=1 alloc=484744 cpu_ns=5063000 ns=4746885
+    probe_test.go:123: MA4890 n=40 r=0 arm=3 bytes=26010 writes=1 alloc=449400 cpu_ns=5107000 ns=4598656
+    probe_test.go:123: MA4890 n=40 r=1 arm=1 bytes=26010 writes=1 alloc=506376 cpu_ns=5416000 ns=5019406
+    probe_test.go:123: MA4890 n=40 r=1 arm=2 bytes=26010 writes=1 alloc=515584 cpu_ns=5119000 ns=4630954
+    probe_test.go:123: MA4890 n=40 r=1 arm=3 bytes=26010 writes=1 alloc=498768 cpu_ns=5182000 ns=4667614
+    probe_test.go:123: MA4890 n=40 r=1 arm=0 bytes=26010 writes=1 alloc=494184 cpu_ns=5867000 ns=5439520
+    probe_test.go:123: MA4890 n=40 r=2 arm=2 bytes=26010 writes=1 alloc=495968 cpu_ns=4989000 ns=4557740
+    probe_test.go:123: MA4890 n=40 r=2 arm=3 bytes=26010 writes=1 alloc=478944 cpu_ns=6743000 ns=6388433
+    probe_test.go:123: MA4890 n=40 r=2 arm=0 bytes=26010 writes=1 alloc=498296 cpu_ns=6171000 ns=5125967
+    probe_test.go:123: MA4890 n=40 r=2 arm=1 bytes=26010 writes=1 alloc=494512 cpu_ns=5206000 ns=4830992
+    probe_test.go:123: MA4890 n=40 r=3 arm=3 bytes=26010 writes=1 alloc=479808 cpu_ns=4577000 ns=4205257
+    probe_test.go:123: MA4890 n=40 r=3 arm=0 bytes=26010 writes=1 alloc=500160 cpu_ns=5128000 ns=4766424
+    probe_test.go:123: MA4890 n=40 r=3 arm=1 bytes=26010 writes=1 alloc=460048 cpu_ns=5132000 ns=4632922
+    probe_test.go:123: MA4890 n=40 r=3 arm=2 bytes=26010 writes=1 alloc=484560 cpu_ns=5668000 ns=5314652
+=== RUN   TestMA4890NativeFanout/320
+    probe_test.go:123: MA4890 n=320 r=0 arm=0 bytes=207308 writes=1 alloc=3574120 cpu_ns=36194000 ns=33560909
+    probe_test.go:123: MA4890 n=320 r=0 arm=1 bytes=207308 writes=962 alloc=2444960 cpu_ns=165682000 ns=124689912
+    probe_test.go:123: MA4890 n=320 r=0 arm=2 bytes=207308 writes=7 alloc=2474936 cpu_ns=273834000 ns=254060128
+    probe_test.go:123: MA4890 n=320 r=0 arm=3 bytes=207308 writes=1 alloc=3503560 cpu_ns=51623000 ns=47752355
+    probe_test.go:123: MA4890 n=320 r=1 arm=1 bytes=207308 writes=962 alloc=2411720 cpu_ns=31150000 ns=25065478
+    probe_test.go:123: MA4890 n=320 r=1 arm=2 bytes=207308 writes=7 alloc=2474680 cpu_ns=33891000 ns=28470982
+    probe_test.go:123: MA4890 n=320 r=1 arm=3 bytes=207308 writes=1 alloc=3571976 cpu_ns=38343000 ns=35634700
+    probe_test.go:123: MA4890 n=320 r=1 arm=0 bytes=207308 writes=1 alloc=3521224 cpu_ns=33733000 ns=31280343
+    probe_test.go:123: MA4890 n=320 r=2 arm=2 bytes=207308 writes=7 alloc=2459304 cpu_ns=24779000 ns=21603477
+    probe_test.go:123: MA4890 n=320 r=2 arm=3 bytes=207308 writes=1 alloc=3528320 cpu_ns=43625000 ns=40336112
+    probe_test.go:123: MA4890 n=320 r=2 arm=0 bytes=207308 writes=1 alloc=3525216 cpu_ns=36013000 ns=32729742
+    probe_test.go:123: MA4890 n=320 r=2 arm=1 bytes=207308 writes=962 alloc=2459904 cpu_ns=35139000 ns=27137375
+    probe_test.go:123: MA4890 n=320 r=3 arm=3 bytes=207308 writes=1 alloc=3535576 cpu_ns=38054000 ns=34451440
+    probe_test.go:123: MA4890 n=320 r=3 arm=0 bytes=207308 writes=1 alloc=3530664 cpu_ns=35567000 ns=32732355
+    probe_test.go:123: MA4890 n=320 r=3 arm=1 bytes=207308 writes=962 alloc=2381096 cpu_ns=35601000 ns=27891313
+    probe_test.go:123: MA4890 n=320 r=3 arm=2 bytes=207308 writes=7 alloc=2449480 cpu_ns=29128000 ns=24359062
+=== RUN   TestMA4890NativeFanout/768
+    probe_test.go:123: MA4890 n=768 r=0 arm=0 bytes=498114 writes=1 alloc=8840536 cpu_ns=90259000 ns=82492206
+    probe_test.go:123: MA4890 n=768 r=0 arm=1 bytes=498114 writes=2306 alloc=5860040 cpu_ns=75473000 ns=60424538
+    probe_test.go:123: MA4890 n=768 r=0 arm=2 bytes=498114 writes=16 alloc=5501232 cpu_ns=68601000 ns=58887107
+    probe_test.go:123: MA4890 n=768 r=0 arm=3 bytes=498114 writes=1 alloc=8786680 cpu_ns=98781000 ns=92008009
+    probe_test.go:123: MA4890 n=768 r=1 arm=1 bytes=498114 writes=2306 alloc=5700488 cpu_ns=85424000 ns=67180309
+    probe_test.go:123: MA4890 n=768 r=1 arm=2 bytes=498114 writes=16 alloc=5526688 cpu_ns=70568000 ns=57487469
+    probe_test.go:123: MA4890 n=768 r=1 arm=3 bytes=498114 writes=1 alloc=8808064 cpu_ns=86556000 ns=78925878
+    probe_test.go:123: MA4890 n=768 r=1 arm=0 bytes=498114 writes=1 alloc=8818368 cpu_ns=121307000 ns=94517621
+    probe_test.go:123: MA4890 n=768 r=2 arm=2 bytes=498114 writes=16 alloc=5827008 cpu_ns=62338000 ns=53861476
+    probe_test.go:123: MA4890 n=768 r=2 arm=3 bytes=498114 writes=1 alloc=8833728 cpu_ns=87714000 ns=79791364
+    probe_test.go:123: MA4890 n=768 r=2 arm=0 bytes=498114 writes=1 alloc=8828536 cpu_ns=89703000 ns=81463032
+    probe_test.go:123: MA4890 n=768 r=2 arm=1 bytes=498114 writes=2306 alloc=5773032 cpu_ns=73185000 ns=59412300
+    probe_test.go:123: MA4890 n=768 r=3 arm=3 bytes=498114 writes=1 alloc=8815808 cpu_ns=81938000 ns=74534399
+    probe_test.go:123: MA4890 n=768 r=3 arm=0 bytes=498114 writes=1 alloc=8778888 cpu_ns=110344000 ns=88589934
+    probe_test.go:123: MA4890 n=768 r=3 arm=1 bytes=498114 writes=2306 alloc=5727352 cpu_ns=75944000 ns=61587538
+    probe_test.go:123: MA4890 n=768 r=3 arm=2 bytes=498114 writes=16 alloc=5729816 cpu_ns=67979000 ns=56789907
+--- PASS: TestMA4890NativeFanout (2.36s)
+    --- PASS: TestMA4890NativeFanout/40 (0.11s)
+    --- PASS: TestMA4890NativeFanout/320 (0.91s)
+    --- PASS: TestMA4890NativeFanout/768 (1.31s)
+PASS
