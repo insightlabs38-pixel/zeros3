@@ -49,9 +49,21 @@ for stage in "$@"; do
         failure=1
         continue
     fi
-    if ! bash "$stage/run.sh"; then
+    # Snapshot the launcher next to the original. Its relative root stays
+    # the same, and later edits cannot alter the active Bash input inode.
+    snapshot="$(mktemp "$stage/.queue-launch.XXXXXX.sh")"
+    cp -- "$stage/run.sh" "$snapshot"
+    bash -n "$snapshot"
+    if ! grep -Fq '9ad1f5781e42094dc7573beacee8df0a469fac7a' "$snapshot"; then
+        rm -f -- "$snapshot"
+        echo "$stage: snapshotted launcher lost the verified owner" >&2
+        failure=1
+        continue
+    fi
+    if ! bash "$snapshot"; then
         echo "$stage: incomplete; retain successful phases and examine the failed attempt" >&2
         failure=1
     fi
+    rm -f -- "$snapshot"
 done
 exit "$failure"

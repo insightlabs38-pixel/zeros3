@@ -34,3 +34,16 @@ producer stamps; compose any chosen changes in a fresh stamp.
   Retry-After and cancellation. No production policy change.
 - [MA4782](ma4782/PLAN.md): reuse only LIST's already parsed dispatch
   query, preserving malformed, duplicate and multipart precedence.
+
+## Additional qualified experiments, held as policy choices
+
+- [MA4780](ma4780/README.md) confirms a persistent 429/503 can send
+  a full object PUT on stock, while the experimental busy handling
+  retains the existing destination. True 404 and single-throttle
+  recovery still work. Preserve third-party compatibility concerns.
+- [MA4784](ma4784/README.md) real minimum hint waits and declined
+  deadline/cap waits were exact in the local signed tests; commits
+  not retried. The staged hint cap is not a production default.
+- [MA4786 queue invariant](ma4786/QUEUE-INVARIANT.md) exhaustively
+  tests the indivisibility premise in a finite model. The native
+  clean patch and multi-submission checks remain independent.

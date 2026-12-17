@@ -41,3 +41,10 @@ This is not a change to the upstream qualification command.
 Completed older Linux builds packed separately can be rehydrated
 with `bash run-tools/restore-checked-cross-build.sh maNNNN arm64`
 or `amd64`; the old cross-build receipt proves the bytes.
+
+Use atomic replacement for launcher or controller revisions; do not
+edit an inode that an active Bash process is reading. The controller
+checks and runs a per-stage launcher snapshot, so later edits affect
+only a later invocation. If an invocation ends after the test phases,
+check all file hashes and local executable artifacts before restoring
+a missing completion marker. Do not infer success from empty output.
