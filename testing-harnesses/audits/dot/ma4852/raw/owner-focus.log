@@ -1,0 +1,86 @@
+=== RUN   TestMA4852RootHint
+=== RUN   TestMA4852RootHint/rows=1500
+    zeros3_ma4852_test.go:85: MA4852 complete n=1500 round=0 arm=0 alloc=5021296 ns=5695602
+    zeros3_ma4852_test.go:98: MA4852 partial n=1500 round=0 arm=0 alloc=1250664 cap=1954
+    zeros3_ma4852_test.go:85: MA4852 complete n=1500 round=0 arm=1 alloc=4985160 ns=5714025
+    zeros3_ma4852_test.go:98: MA4852 partial n=1500 round=0 arm=1 alloc=3962216 cap=32768
+    zeros3_ma4852_test.go:85: MA4852 complete n=1500 round=0 arm=2 alloc=4985288 ns=5744425
+    zeros3_ma4852_test.go:98: MA4852 partial n=1500 round=0 arm=2 alloc=1250264 cap=1954
+    zeros3_ma4852_test.go:85: MA4852 complete n=1500 round=0 arm=3 alloc=4985048 ns=5258696
+    zeros3_ma4852_test.go:98: MA4852 partial n=1500 round=0 arm=3 alloc=1250264 cap=1954
+    zeros3_ma4852_test.go:85: MA4852 complete n=1500 round=1 arm=1 alloc=4984936 ns=4891813
+    zeros3_ma4852_test.go:98: MA4852 partial n=1500 round=1 arm=1 alloc=3962216 cap=32768
+    zeros3_ma4852_test.go:85: MA4852 complete n=1500 round=1 arm=2 alloc=4984896 ns=4388463
+    zeros3_ma4852_test.go:98: MA4852 partial n=1500 round=1 arm=2 alloc=1250264 cap=1954
+    zeros3_ma4852_test.go:85: MA4852 complete n=1500 round=1 arm=3 alloc=4985168 ns=4399999
+    zeros3_ma4852_test.go:98: MA4852 partial n=1500 round=1 arm=3 alloc=1250664 cap=1954
+    zeros3_ma4852_test.go:85: MA4852 complete n=1500 round=1 arm=0 alloc=4984616 ns=3689156
+    zeros3_ma4852_test.go:98: MA4852 partial n=1500 round=1 arm=0 alloc=1250264 cap=1954
+    zeros3_ma4852_test.go:85: MA4852 complete n=1500 round=2 arm=2 alloc=4985048 ns=4509100
+    zeros3_ma4852_test.go:98: MA4852 partial n=1500 round=2 arm=2 alloc=1250488 cap=1954
+    zeros3_ma4852_test.go:85: MA4852 complete n=1500 round=2 arm=3 alloc=4985048 ns=4113407
+    zeros3_ma4852_test.go:98: MA4852 partial n=1500 round=2 arm=3 alloc=1250264 cap=1954
+    zeros3_ma4852_test.go:85: MA4852 complete n=1500 round=2 arm=0 alloc=4984936 ns=3992565
+    zeros3_ma4852_test.go:98: MA4852 partial n=1500 round=2 arm=0 alloc=1250488 cap=1954
+    zeros3_ma4852_test.go:85: MA4852 complete n=1500 round=2 arm=1 alloc=4985160 ns=4290354
+    zeros3_ma4852_test.go:98: MA4852 partial n=1500 round=2 arm=1 alloc=3962216 cap=32768
+=== RUN   TestMA4852RootHint/rows=5000
+    zeros3_ma4852_test.go:85: MA4852 complete n=5000 round=0 arm=0 alloc=17293616 ns=16646140
+    zeros3_ma4852_test.go:98: MA4852 partial n=5000 round=0 arm=0 alloc=4561272 cap=6144
+    zeros3_ma4852_test.go:85: MA4852 complete n=5000 round=0 arm=1 alloc=16047424 ns=12618416
+    zeros3_ma4852_test.go:98: MA4852 partial n=5000 round=0 arm=1 alloc=5757304 cap=32768
+    zeros3_ma4852_test.go:85: MA4852 complete n=5000 round=0 arm=2 alloc=16047440 ns=14812911
+    zeros3_ma4852_test.go:98: MA4852 partial n=5000 round=0 arm=2 alloc=4561272 cap=6144
+    zeros3_ma4852_test.go:85: MA4852 complete n=5000 round=0 arm=3 alloc=17292944 ns=17008296
+    zeros3_ma4852_test.go:98: MA4852 partial n=5000 round=0 arm=3 alloc=4561672 cap=6144
+    zeros3_ma4852_test.go:85: MA4852 complete n=5000 round=1 arm=1 alloc=16047760 ns=17634407
+    zeros3_ma4852_test.go:98: MA4852 partial n=5000 round=1 arm=1 alloc=5757304 cap=32768
+    zeros3_ma4852_test.go:85: MA4852 complete n=5000 round=1 arm=2 alloc=16047424 ns=13348419
+    zeros3_ma4852_test.go:98: MA4852 partial n=5000 round=1 arm=2 alloc=4561008 cap=6144
+    zeros3_ma4852_test.go:85: MA4852 complete n=5000 round=1 arm=3 alloc=17292496 ns=13655819
+    zeros3_ma4852_test.go:98: MA4852 partial n=5000 round=1 arm=3 alloc=4561672 cap=6144
+    zeros3_ma4852_test.go:85: MA4852 complete n=5000 round=1 arm=0 alloc=17292992 ns=15300542
+    zeros3_ma4852_test.go:98: MA4852 partial n=5000 round=1 arm=0 alloc=4561672 cap=6144
+    zeros3_ma4852_test.go:85: MA4852 complete n=5000 round=2 arm=2 alloc=16047424 ns=12682613
+    zeros3_ma4852_test.go:98: MA4852 partial n=5000 round=2 arm=2 alloc=4561272 cap=6144
+    zeros3_ma4852_test.go:85: MA4852 complete n=5000 round=2 arm=3 alloc=17292736 ns=16573330
+    zeros3_ma4852_test.go:98: MA4852 partial n=5000 round=2 arm=3 alloc=4561672 cap=6144
+    zeros3_ma4852_test.go:85: MA4852 complete n=5000 round=2 arm=0 alloc=17292608 ns=16731323
+    zeros3_ma4852_test.go:98: MA4852 partial n=5000 round=2 arm=0 alloc=4561672 cap=6144
+    zeros3_ma4852_test.go:85: MA4852 complete n=5000 round=2 arm=1 alloc=16047376 ns=16981066
+    zeros3_ma4852_test.go:98: MA4852 partial n=5000 round=2 arm=1 alloc=5757304 cap=32768
+=== RUN   TestMA4852RootHint/rows=24000
+    zeros3_ma4852_test.go:85: MA4852 complete n=24000 round=0 arm=0 alloc=83324576 ns=597687753
+    zeros3_ma4852_test.go:98: MA4852 partial n=24000 round=0 arm=0 alloc=22664176 cap=26158
+    zeros3_ma4852_test.go:85: MA4852 complete n=24000 round=0 arm=1 alloc=75451456 ns=72757043
+    zeros3_ma4852_test.go:98: MA4852 partial n=24000 round=0 arm=1 alloc=15561296 cap=32768
+    zeros3_ma4852_test.go:85: MA4852 complete n=24000 round=0 arm=2 alloc=75451440 ns=61045030
+    zeros3_ma4852_test.go:98: MA4852 partial n=24000 round=0 arm=2 alloc=22664176 cap=26158
+    zeros3_ma4852_test.go:85: MA4852 complete n=24000 round=0 arm=3 alloc=83323528 ns=83711841
+    zeros3_ma4852_test.go:98: MA4852 partial n=24000 round=0 arm=3 alloc=22664160 cap=26158
+    zeros3_ma4852_test.go:85: MA4852 complete n=24000 round=1 arm=1 alloc=75451008 ns=57519646
+    zeros3_ma4852_test.go:98: MA4852 partial n=24000 round=1 arm=1 alloc=15561712 cap=32768
+    zeros3_ma4852_test.go:85: MA4852 complete n=24000 round=1 arm=2 alloc=75451408 ns=72891872
+    zeros3_ma4852_test.go:98: MA4852 partial n=24000 round=1 arm=2 alloc=22664160 cap=26158
+    zeros3_ma4852_test.go:85: MA4852 complete n=24000 round=1 arm=3 alloc=83323960 ns=97056870
+    zeros3_ma4852_test.go:98: MA4852 partial n=24000 round=1 arm=3 alloc=22664160 cap=26158
+    zeros3_ma4852_test.go:85: MA4852 complete n=24000 round=1 arm=0 alloc=83324528 ns=67815325
+    zeros3_ma4852_test.go:98: MA4852 partial n=24000 round=1 arm=0 alloc=22664176 cap=26158
+    zeros3_ma4852_test.go:85: MA4852 complete n=24000 round=2 arm=2 alloc=75451016 ns=73367915
+    zeros3_ma4852_test.go:98: MA4852 partial n=24000 round=2 arm=2 alloc=22663776 cap=26158
+    zeros3_ma4852_test.go:85: MA4852 complete n=24000 round=2 arm=3 alloc=83324232 ns=90883908
+    zeros3_ma4852_test.go:98: MA4852 partial n=24000 round=2 arm=3 alloc=22664160 cap=26158
+    zeros3_ma4852_test.go:85: MA4852 complete n=24000 round=2 arm=0 alloc=83324352 ns=60521980
+    zeros3_ma4852_test.go:98: MA4852 partial n=24000 round=2 arm=0 alloc=22664160 cap=26158
+    zeros3_ma4852_test.go:85: MA4852 complete n=24000 round=2 arm=1 alloc=75451464 ns=72313503
+    zeros3_ma4852_test.go:98: MA4852 partial n=24000 round=2 arm=1 alloc=15561712 cap=32768
+--- PASS: TestMA4852RootHint (2.13s)
+    --- PASS: TestMA4852RootHint/rows=1500 (0.09s)
+    --- PASS: TestMA4852RootHint/rows=5000 (0.27s)
+    --- PASS: TestMA4852RootHint/rows=24000 (1.75s)
+=== RUN   TestMA4852MissingLatePage
+    zeros3_ma4852_test.go:169: MA4852 late missing mode=0 refused after=1393 capacity=1396
+    zeros3_ma4852_test.go:169: MA4852 late missing mode=1 refused after=1393 capacity=5000
+    zeros3_ma4852_test.go:169: MA4852 late missing mode=2 refused after=1393 capacity=5000
+--- PASS: TestMA4852MissingLatePage (0.02s)
+PASS
