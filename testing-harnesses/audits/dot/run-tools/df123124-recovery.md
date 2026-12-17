@@ -96,3 +96,12 @@ Use stable relative argv after changing into the staging directory;
 run_phase still intentionally hashes actual command arguments. Don't
 relax owner, matching executable, log, or enabled-coverage checks.
 Do not switch the key of a stage that is already in progress.
+
+At one point the already-built CLI compatibility harness and a
+new isolated session test hit ext4's real 507 floor. With both
+native locks and the serial queue lock held, trimming only the
+dedicated rebuildable Go cache recovered about 989 MB; no
+compiled executable receipts or fixture sources were touched.
+Previously measured CLI readiness was not replayed. The wider
+CLI checks reused their archived verified fixture and product
+executables, and the actual filesystem admission policy stayed on.

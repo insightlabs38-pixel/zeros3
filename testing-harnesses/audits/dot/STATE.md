@@ -357,3 +357,21 @@
   tradeoff: preserve healthy release; a close canceled before
   dispatch can leave a real index for existing lazy idle pruning.
   Queued behind MA4800. Nothing promoted based on model only.
+
+## Native restore and CLI evidence
+
+- [MA4800](ma4800/README.md) complete: eight ordinary and
+  eight race groups, three focused retire-all, dual Linux,
+  forward/reverse exact. Six isolated million-index allocations
+  48,021,504→384 bytes; the rest of restore is not included.
+- [MA4804](ma4804/README.md) completed nine owner CLI fixtures
+  in each lane with the exact original MA4798 child binary;
+  only the race harness is instrumented. No recompilation of
+  those completed binaries. An initial real 507 stopped the
+  first active-PUT control; cache-only recovery held the floor.
+- [MA4802](ma4802/PLAN.md) normal healthy/slow/undispatched
+  session close verified; race is active when recorded here.
+  No configured timeout promoted.
+- [MA4806](ma4806/PLAN.md) queued independently: reuse
+  preparation records within the proven bounded window, while
+  keeping notification channels fresh and all witness rules.
