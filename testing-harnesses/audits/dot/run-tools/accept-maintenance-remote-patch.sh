@@ -44,8 +44,13 @@ for lane in focus race; do
         sum="$(gzip -dc "$b.gz"|sha256sum|cut -d' ' -f1)"
     else
         checked="$(<"$b.tmpfs-path")"
-        [[ "$checked" == /tmp/zeros3-checked-test-output.*/"$(basename "$b")" && -f "$checked" && ! -L "$checked" ]]
-        sum="$(sha256sum "$checked"|cut -d' ' -f1)"
+        [[ "$checked" == /tmp/zeros3-checked-test-output.*/"$(basename "$b")" && ! -L "$checked" ]]
+        if [[ -f "$checked" ]]; then
+            sum="$(sha256sum "$checked"|cut -d' ' -f1)"
+        else
+            [[ -f "$checked.gz" && ! -L "$checked.gz" ]]
+            sum="$(gzip -dc "$checked.gz"|sha256sum|cut -d' ' -f1)"
+        fi
     fi
     grep -qxF "$sum" "$stage/raw/$lane-binary.log.$lane-binary-artifact.sha256"
 done
@@ -55,7 +60,20 @@ for spec in "owner-focus:$normal" "owner-race:$race" "authority-focus:$retire"; 
     ! grep -qE '^--- (SKIP|FAIL): Test' "$log"
     grep -qx PASS "$log"
 done
-(cd "$stage/raw"; sha256sum -c build-patches.sha256)
+(
+  cd "$stage/raw"
+  for f in ../tmp/build-amd64 ../tmp/build-arm64 "../candidate-$label.patch" "../reverse-$label.patch";do
+    want="$(awk -v f="$f" '$2==f {print $1}' build-patches.sha256)"
+    [[ "$want" =~ ^[0-9a-f]{64}$ ]]
+    if [[ ! -f "$f" && "$f" == ../tmp/build-* ]]; then
+      got="$(gzip -dc "$f.gz"|sha256sum|cut -d' ' -f1)"
+    else
+      got="$(sha256sum "$f"|cut -d' ' -f1)"
+    fi
+    [[ "$got" == "$want" ]]
+    printf '%s: OK\n' "$f"
+  done
+)
 t="$(mktemp -d /tmp/zs-independent-maintenance-proof.XXXXXX)"
 trap 'rm -rf -- "$t"' EXIT
 patch -s --batch -o "$t/fwd.go" "$base" "$stage/candidate-$label.patch"

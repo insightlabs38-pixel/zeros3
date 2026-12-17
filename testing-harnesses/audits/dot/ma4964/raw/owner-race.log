@@ -1,0 +1,133 @@
+=== RUN   TestMA4964RegistrationSweep
+=== RUN   TestMA4964RegistrationSweep/quiet_128
+    clean_test.go:80: MA4964 shape=quiet_128 r=0 arm=0 visits=128 retired=0 alloc=0 cpu_ns=85000 ns=78909
+    clean_test.go:80: MA4964 shape=quiet_128 r=0 arm=1 visits=0 retired=0 alloc=0 cpu_ns=2000 ns=1032
+    clean_test.go:80: MA4964 shape=quiet_128 r=0 arm=2 visits=128 retired=0 alloc=0 cpu_ns=117000 ns=95414
+    clean_test.go:80: MA4964 shape=quiet_128 r=1 arm=1 visits=0 retired=0 alloc=0 cpu_ns=2000 ns=972
+    clean_test.go:80: MA4964 shape=quiet_128 r=1 arm=2 visits=128 retired=0 alloc=0 cpu_ns=40000 ns=37206
+    clean_test.go:80: MA4964 shape=quiet_128 r=1 arm=0 visits=128 retired=0 alloc=0 cpu_ns=32000 ns=29484
+    clean_test.go:80: MA4964 shape=quiet_128 r=2 arm=2 visits=128 retired=0 alloc=0 cpu_ns=40000 ns=27551
+    clean_test.go:80: MA4964 shape=quiet_128 r=2 arm=0 visits=128 retired=0 alloc=0 cpu_ns=30000 ns=27381
+    clean_test.go:80: MA4964 shape=quiet_128 r=2 arm=1 visits=0 retired=0 alloc=0 cpu_ns=3000 ns=1021
+    clean_test.go:80: MA4964 shape=quiet_128 r=3 arm=0 visits=128 retired=0 alloc=16 cpu_ns=90000 ns=45599
+    clean_test.go:80: MA4964 shape=quiet_128 r=3 arm=1 visits=0 retired=0 alloc=0 cpu_ns=2000 ns=831
+    clean_test.go:80: MA4964 shape=quiet_128 r=3 arm=2 visits=128 retired=0 alloc=0 cpu_ns=38000 ns=27802
+    clean_test.go:80: MA4964 shape=quiet_128 r=4 arm=1 visits=0 retired=0 alloc=0 cpu_ns=1000 ns=521
+    clean_test.go:80: MA4964 shape=quiet_128 r=4 arm=2 visits=128 retired=0 alloc=0 cpu_ns=30000 ns=27922
+    clean_test.go:80: MA4964 shape=quiet_128 r=4 arm=0 visits=128 retired=0 alloc=0 cpu_ns=30000 ns=26810
+    clean_test.go:80: MA4964 shape=quiet_128 r=5 arm=2 visits=128 retired=0 alloc=0 cpu_ns=29000 ns=26160
+    clean_test.go:80: MA4964 shape=quiet_128 r=5 arm=0 visits=128 retired=0 alloc=0 cpu_ns=38000 ns=28202
+    clean_test.go:80: MA4964 shape=quiet_128 r=5 arm=1 visits=0 retired=0 alloc=0 cpu_ns=2000 ns=701
+    clean_test.go:80: MA4964 shape=quiet_128 r=6 arm=0 visits=128 retired=0 alloc=0 cpu_ns=36000 ns=26991
+    clean_test.go:80: MA4964 shape=quiet_128 r=6 arm=1 visits=0 retired=0 alloc=0 cpu_ns=2000 ns=661
+    clean_test.go:80: MA4964 shape=quiet_128 r=6 arm=2 visits=128 retired=0 alloc=0 cpu_ns=61000 ns=35834
+    clean_test.go:80: MA4964 shape=quiet_128 r=7 arm=1 visits=0 retired=0 alloc=0 cpu_ns=1000 ns=460
+    clean_test.go:80: MA4964 shape=quiet_128 r=7 arm=2 visits=128 retired=0 alloc=0 cpu_ns=29000 ns=27922
+    clean_test.go:80: MA4964 shape=quiet_128 r=7 arm=0 visits=128 retired=0 alloc=0 cpu_ns=30000 ns=26380
+=== RUN   TestMA4964RegistrationSweep/quiet_4096
+    clean_test.go:80: MA4964 shape=quiet_4096 r=0 arm=0 visits=4096 retired=0 alloc=0 cpu_ns=3075000 ns=3025840
+    clean_test.go:80: MA4964 shape=quiet_4096 r=0 arm=1 visits=4 retired=0 alloc=0 cpu_ns=6000 ns=2945
+    clean_test.go:80: MA4964 shape=quiet_4096 r=0 arm=2 visits=4096 retired=0 alloc=0 cpu_ns=2751000 ns=2745276
+    clean_test.go:80: MA4964 shape=quiet_4096 r=1 arm=1 visits=4 retired=0 alloc=0 cpu_ns=6000 ns=2724
+    clean_test.go:80: MA4964 shape=quiet_4096 r=1 arm=2 visits=4096 retired=0 alloc=0 cpu_ns=2405000 ns=2401486
+    clean_test.go:80: MA4964 shape=quiet_4096 r=1 arm=0 visits=4096 retired=0 alloc=0 cpu_ns=2622000 ns=2599326
+    clean_test.go:80: MA4964 shape=quiet_4096 r=2 arm=2 visits=4096 retired=0 alloc=0 cpu_ns=2345000 ns=2340224
+    clean_test.go:80: MA4964 shape=quiet_4096 r=2 arm=0 visits=4096 retired=0 alloc=0 cpu_ns=3440000 ns=3394706
+    clean_test.go:80: MA4964 shape=quiet_4096 r=2 arm=1 visits=4 retired=0 alloc=0 cpu_ns=8000 ns=3926
+    clean_test.go:80: MA4964 shape=quiet_4096 r=3 arm=0 visits=4096 retired=0 alloc=0 cpu_ns=2308000 ns=2302978
+    clean_test.go:80: MA4964 shape=quiet_4096 r=3 arm=1 visits=4 retired=0 alloc=0 cpu_ns=8000 ns=3956
+    clean_test.go:80: MA4964 shape=quiet_4096 r=3 arm=2 visits=4096 retired=0 alloc=0 cpu_ns=2527000 ns=2521397
+    clean_test.go:80: MA4964 shape=quiet_4096 r=4 arm=1 visits=4 retired=0 alloc=0 cpu_ns=23000 ns=21502
+    clean_test.go:80: MA4964 shape=quiet_4096 r=4 arm=2 visits=4096 retired=0 alloc=0 cpu_ns=2696000 ns=2690944
+    clean_test.go:80: MA4964 shape=quiet_4096 r=4 arm=0 visits=4096 retired=0 alloc=0 cpu_ns=2133000 ns=2127864
+    clean_test.go:80: MA4964 shape=quiet_4096 r=5 arm=2 visits=4096 retired=0 alloc=0 cpu_ns=1918000 ns=1912748
+    clean_test.go:80: MA4964 shape=quiet_4096 r=5 arm=0 visits=4096 retired=0 alloc=0 cpu_ns=2139000 ns=2102865
+    clean_test.go:80: MA4964 shape=quiet_4096 r=5 arm=1 visits=4 retired=0 alloc=0 cpu_ns=7000 ns=2784
+    clean_test.go:80: MA4964 shape=quiet_4096 r=6 arm=0 visits=4096 retired=0 alloc=0 cpu_ns=1610000 ns=1604403
+    clean_test.go:80: MA4964 shape=quiet_4096 r=6 arm=1 visits=4 retired=0 alloc=0 cpu_ns=7000 ns=3135
+    clean_test.go:80: MA4964 shape=quiet_4096 r=6 arm=2 visits=4096 retired=0 alloc=0 cpu_ns=1886000 ns=1880580
+    clean_test.go:80: MA4964 shape=quiet_4096 r=7 arm=1 visits=4 retired=0 alloc=0 cpu_ns=8000 ns=2904
+    clean_test.go:80: MA4964 shape=quiet_4096 r=7 arm=2 visits=4096 retired=0 alloc=0 cpu_ns=1658000 ns=1598134
+    clean_test.go:80: MA4964 shape=quiet_4096 r=7 arm=0 visits=4096 retired=0 alloc=0 cpu_ns=1889000 ns=1884255
+=== RUN   TestMA4964RegistrationSweep/quiet_65536
+    clean_test.go:80: MA4964 shape=quiet_65536 r=0 arm=0 visits=65536 retired=25 alloc=0 cpu_ns=97047000 ns=96587004
+    clean_test.go:80: MA4964 shape=quiet_65536 r=0 arm=1 visits=128 retired=25 alloc=0 cpu_ns=35000 ns=27041
+    clean_test.go:80: MA4964 shape=quiet_65536 r=0 arm=2 visits=65536 retired=25 alloc=0 cpu_ns=109950000 ns=109475041
+    clean_test.go:80: MA4964 shape=quiet_65536 r=1 arm=1 visits=128 retired=25 alloc=0 cpu_ns=30000 ns=24808
+    clean_test.go:80: MA4964 shape=quiet_65536 r=1 arm=2 visits=65536 retired=25 alloc=0 cpu_ns=90249000 ns=89590052
+    clean_test.go:80: MA4964 shape=quiet_65536 r=1 arm=0 visits=65536 retired=25 alloc=0 cpu_ns=130342000 ns=129494283
+    clean_test.go:80: MA4964 shape=quiet_65536 r=2 arm=2 visits=65536 retired=25 alloc=0 cpu_ns=121460000 ns=120695565
+    clean_test.go:80: MA4964 shape=quiet_65536 r=2 arm=0 visits=65536 retired=25 alloc=0 cpu_ns=94590000 ns=94034524
+    clean_test.go:80: MA4964 shape=quiet_65536 r=2 arm=1 visits=128 retired=25 alloc=0 cpu_ns=37000 ns=31427
+    clean_test.go:80: MA4964 shape=quiet_65536 r=3 arm=0 visits=65536 retired=25 alloc=0 cpu_ns=102350000 ns=101728092
+    clean_test.go:80: MA4964 shape=quiet_65536 r=3 arm=1 visits=128 retired=25 alloc=0 cpu_ns=39000 ns=32459
+    clean_test.go:80: MA4964 shape=quiet_65536 r=3 arm=2 visits=65536 retired=25 alloc=0 cpu_ns=92866000 ns=92489111
+    clean_test.go:80: MA4964 shape=quiet_65536 r=4 arm=1 visits=128 retired=25 alloc=0 cpu_ns=35000 ns=29174
+    clean_test.go:80: MA4964 shape=quiet_65536 r=4 arm=2 visits=65536 retired=25 alloc=0 cpu_ns=422557000 ns=415549283
+    clean_test.go:80: MA4964 shape=quiet_65536 r=4 arm=0 visits=65536 retired=25 alloc=0 cpu_ns=105964000 ns=105243151
+    clean_test.go:80: MA4964 shape=quiet_65536 r=5 arm=2 visits=65536 retired=25 alloc=0 cpu_ns=104187000 ns=103525316
+    clean_test.go:80: MA4964 shape=quiet_65536 r=5 arm=0 visits=65536 retired=25 alloc=0 cpu_ns=109167000 ns=108263792
+    clean_test.go:80: MA4964 shape=quiet_65536 r=5 arm=1 visits=128 retired=25 alloc=0 cpu_ns=41000 ns=34582
+    clean_test.go:80: MA4964 shape=quiet_65536 r=6 arm=0 visits=65536 retired=25 alloc=0 cpu_ns=133934000 ns=132986146
+    clean_test.go:80: MA4964 shape=quiet_65536 r=6 arm=1 visits=128 retired=25 alloc=0 cpu_ns=39000 ns=32800
+    clean_test.go:80: MA4964 shape=quiet_65536 r=6 arm=2 visits=65536 retired=25 alloc=0 cpu_ns=105667000 ns=105037740
+    clean_test.go:80: MA4964 shape=quiet_65536 r=7 arm=1 visits=128 retired=25 alloc=0 cpu_ns=42000 ns=35003
+    clean_test.go:80: MA4964 shape=quiet_65536 r=7 arm=2 visits=65536 retired=25 alloc=0 cpu_ns=116162000 ns=114903038
+    clean_test.go:80: MA4964 shape=quiet_65536 r=7 arm=0 visits=65536 retired=25 alloc=0 cpu_ns=100346000 ns=99807737
+=== RUN   TestMA4964RegistrationSweep/all_local
+    clean_test.go:80: MA4964 shape=all_local r=0 arm=0 visits=4096 retired=819 alloc=0 cpu_ns=5105000 ns=4035314
+    clean_test.go:80: MA4964 shape=all_local r=0 arm=1 visits=4096 retired=819 alloc=0 cpu_ns=663000 ns=656902
+    clean_test.go:80: MA4964 shape=all_local r=0 arm=2 visits=4096 retired=819 alloc=0 cpu_ns=3859000 ns=3854370
+    clean_test.go:80: MA4964 shape=all_local r=1 arm=1 visits=4096 retired=819 alloc=0 cpu_ns=637000 ns=627708
+    clean_test.go:80: MA4964 shape=all_local r=1 arm=2 visits=4096 retired=819 alloc=0 cpu_ns=5917000 ns=5907952
+    clean_test.go:80: MA4964 shape=all_local r=1 arm=0 visits=4096 retired=819 alloc=0 cpu_ns=11974000 ns=10869454
+    clean_test.go:80: MA4964 shape=all_local r=2 arm=2 visits=4096 retired=819 alloc=0 cpu_ns=4228000 ns=4220544
+    clean_test.go:80: MA4964 shape=all_local r=2 arm=0 visits=4096 retired=819 alloc=0 cpu_ns=4098000 ns=4157799
+    clean_test.go:80: MA4964 shape=all_local r=2 arm=1 visits=4096 retired=819 alloc=0 cpu_ns=449000 ns=445964
+    clean_test.go:80: MA4964 shape=all_local r=3 arm=0 visits=4096 retired=819 alloc=0 cpu_ns=3704000 ns=3698375
+    clean_test.go:80: MA4964 shape=all_local r=3 arm=1 visits=4096 retired=819 alloc=0 cpu_ns=423000 ns=419483
+    clean_test.go:80: MA4964 shape=all_local r=3 arm=2 visits=4096 retired=819 alloc=0 cpu_ns=2932000 ns=2926739
+    clean_test.go:80: MA4964 shape=all_local r=4 arm=1 visits=4096 retired=819 alloc=0 cpu_ns=398000 ns=391592
+    clean_test.go:80: MA4964 shape=all_local r=4 arm=2 visits=4096 retired=819 alloc=0 cpu_ns=3270000 ns=3264440
+    clean_test.go:80: MA4964 shape=all_local r=4 arm=0 visits=4096 retired=819 alloc=0 cpu_ns=3665000 ns=3656647
+    clean_test.go:80: MA4964 shape=all_local r=5 arm=2 visits=4096 retired=819 alloc=0 cpu_ns=3189000 ns=2971548
+    clean_test.go:80: MA4964 shape=all_local r=5 arm=0 visits=4096 retired=819 alloc=0 cpu_ns=4977000 ns=4795681
+    clean_test.go:80: MA4964 shape=all_local r=5 arm=1 visits=4096 retired=819 alloc=0 cpu_ns=460000 ns=455388
+    clean_test.go:80: MA4964 shape=all_local r=6 arm=0 visits=4096 retired=819 alloc=0 cpu_ns=3264000 ns=3259291
+    clean_test.go:80: MA4964 shape=all_local r=6 arm=1 visits=4096 retired=819 alloc=0 cpu_ns=383000 ns=378832
+    clean_test.go:80: MA4964 shape=all_local r=6 arm=2 visits=4096 retired=819 alloc=0 cpu_ns=3744000 ns=3699116
+    clean_test.go:80: MA4964 shape=all_local r=7 arm=1 visits=4096 retired=819 alloc=0 cpu_ns=479000 ns=474417
+    clean_test.go:80: MA4964 shape=all_local r=7 arm=2 visits=4096 retired=819 alloc=0 cpu_ns=3653000 ns=3646387
+    clean_test.go:80: MA4964 shape=all_local r=7 arm=0 visits=4096 retired=819 alloc=0 cpu_ns=4538000 ns=4445184
+=== RUN   TestMA4964RegistrationSweep/almost_empty
+    clean_test.go:80: MA4964 shape=almost_empty r=0 arm=0 visits=4 retired=0 alloc=0 cpu_ns=13000 ns=7732
+    clean_test.go:80: MA4964 shape=almost_empty r=0 arm=1 visits=4 retired=0 alloc=0 cpu_ns=4000 ns=1642
+    clean_test.go:80: MA4964 shape=almost_empty r=0 arm=2 visits=4 retired=0 alloc=0 cpu_ns=5000 ns=4477
+    clean_test.go:80: MA4964 shape=almost_empty r=1 arm=1 visits=4 retired=0 alloc=0 cpu_ns=3000 ns=2294
+    clean_test.go:80: MA4964 shape=almost_empty r=1 arm=2 visits=4 retired=0 alloc=0 cpu_ns=7000 ns=4487
+    clean_test.go:80: MA4964 shape=almost_empty r=1 arm=0 visits=4 retired=0 alloc=0 cpu_ns=5000 ns=4667
+    clean_test.go:80: MA4964 shape=almost_empty r=2 arm=2 visits=4 retired=0 alloc=0 cpu_ns=7000 ns=4206
+    clean_test.go:80: MA4964 shape=almost_empty r=2 arm=0 visits=4 retired=0 alloc=0 cpu_ns=5000 ns=2494
+    clean_test.go:80: MA4964 shape=almost_empty r=2 arm=1 visits=4 retired=0 alloc=0 cpu_ns=4000 ns=1773
+    clean_test.go:80: MA4964 shape=almost_empty r=3 arm=0 visits=4 retired=0 alloc=0 cpu_ns=4000 ns=2664
+    clean_test.go:80: MA4964 shape=almost_empty r=3 arm=1 visits=4 retired=0 alloc=0 cpu_ns=2000 ns=1182
+    clean_test.go:80: MA4964 shape=almost_empty r=3 arm=2 visits=4 retired=0 alloc=0 cpu_ns=4000 ns=2123
+    clean_test.go:80: MA4964 shape=almost_empty r=4 arm=1 visits=4 retired=0 alloc=0 cpu_ns=4000 ns=1743
+    clean_test.go:80: MA4964 shape=almost_empty r=4 arm=2 visits=4 retired=0 alloc=0 cpu_ns=5000 ns=2604
+    clean_test.go:80: MA4964 shape=almost_empty r=4 arm=0 visits=4 retired=0 alloc=0 cpu_ns=7000 ns=3746
+    clean_test.go:80: MA4964 shape=almost_empty r=5 arm=2 visits=4 retired=0 alloc=0 cpu_ns=4000 ns=2123
+    clean_test.go:80: MA4964 shape=almost_empty r=5 arm=0 visits=4 retired=0 alloc=0 cpu_ns=6000 ns=3215
+    clean_test.go:80: MA4964 shape=almost_empty r=5 arm=1 visits=4 retired=0 alloc=0 cpu_ns=3000 ns=1443
+    clean_test.go:80: MA4964 shape=almost_empty r=6 arm=0 visits=4 retired=0 alloc=0 cpu_ns=5000 ns=2594
+    clean_test.go:80: MA4964 shape=almost_empty r=6 arm=1 visits=4 retired=0 alloc=0 cpu_ns=22000 ns=19850
+    clean_test.go:80: MA4964 shape=almost_empty r=6 arm=2 visits=4 retired=0 alloc=0 cpu_ns=10000 ns=6089
+    clean_test.go:80: MA4964 shape=almost_empty r=7 arm=1 visits=4 retired=0 alloc=0 cpu_ns=22000 ns=1923
+    clean_test.go:80: MA4964 shape=almost_empty r=7 arm=2 visits=4 retired=0 alloc=0 cpu_ns=8000 ns=4627
+    clean_test.go:80: MA4964 shape=almost_empty r=7 arm=0 visits=4 retired=0 alloc=0 cpu_ns=7000 ns=3566
+--- PASS: TestMA4964RegistrationSweep (3.08s)
+    --- PASS: TestMA4964RegistrationSweep/quiet_128 (0.01s)
+    --- PASS: TestMA4964RegistrationSweep/quiet_4096 (0.09s)
+    --- PASS: TestMA4964RegistrationSweep/quiet_65536 (2.80s)
+    --- PASS: TestMA4964RegistrationSweep/all_local (0.17s)
+    --- PASS: TestMA4964RegistrationSweep/almost_empty (0.01s)
+PASS
