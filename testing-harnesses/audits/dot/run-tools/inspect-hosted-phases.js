@@ -51,14 +51,21 @@ function validatePhase(label,marker,log){
  }
  return {inputFingerprint:m[1],logSHA256:m[2]};
 }
-async function inspectHosted({commit,stage,phases,owner,engine,fetchText}){
+function validateLauncher(script,ownerPath,engine){
+ const ids=new Set(script.match(/(?<![A-Za-z0-9_-])owner-df[0-9]+(?![A-Za-z0-9_-])/g)??[]);
+ if(ids.size!==1||!ids.has(ownerPath)||!new RegExp("\\b"+engine+"\\b").test(script))throw Error("launcher owner mismatch");
+}
+async function inspectHosted({commit,stage,phases,owner,engine,ownerPath="owner-df119120",requireExit=ownerPath!=="owner-df119120",fetchText}){
  if(![commit,owner,engine].every(x=>/^[0-9a-f]{40}$/.test(x))||!/^ma[0-9]+$/.test(stage)
+ ||!/^owner-df[0-9]+$/.test(ownerPath)
  ||!Array.isArray(phases)||phases.length===0||phases.length>24
  ||new Set(phases).size!==phases.length||phases.some(x=>!/^[A-Za-z0-9_-]+$/.test(x)))throw Error("bad immutable audit identifiers");
- const manifest=JSON.parse(await fetchText("owner-df119120/manifest.json",commit));
+ const manifest=JSON.parse(await fetchText(ownerPath+"/manifest.json",commit));
  if(manifest.revision!==owner||manifest.engine!==engine
  ||!manifest.files.some(x=>x.path==="zeros3.go"&&x.git_blob===engine))throw Error("pinned owner mismatch");
- const result={commit,stage,owner,engine,phaseReceipts:{},unverified:{},note:"recorded evidence only; no phase was rerun"};
+ validateLauncher(await fetchText(stage+"/run.sh",commit),ownerPath,engine);
+ if(requireExit&&!/^0\n?$/.test(await fetchText(stage+"/run.exit",commit)))throw Error("stage completion marker missing or failed");
+ const result={commit,stage,owner,engine,ownerPath,phaseReceipts:{},unverified:{},note:"recorded evidence only; no phase was rerun"};
  for(const p of phases){
   try{
    const d=stage+"/raw/"+p+".log";
@@ -69,4 +76,4 @@ async function inspectHosted({commit,stage,phases,owner,engine,fetchText}){
  result.status=Object.keys(result.unverified).length?"incomplete":"recorded_complete";
  return result;
 }
-if(typeof module!=="undefined")module.exports={inspectHosted,sha256Text,validatePhase};
+if(typeof module!=="undefined")module.exports={inspectHosted,sha256Text,validatePhase,validateLauncher};

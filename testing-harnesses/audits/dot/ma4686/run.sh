@@ -5,6 +5,7 @@ exec 8>resume-df103-current.lock; flock -w 7200 8
 exec 9>native-stage-0329.lock; flock -w 7200 9
 pin="$root/owner-df121122/upstream"
 test "$(git hash-object "$pin/zeros3.go")" = 3b2c46962e26fab7be202164469df936a8bc9c11
+python3 run-tools/cache-reclaim.py "$d/cache" --min-free 1200000000 --age-hours .20 >&2
 out="$root/ma4686"
 mkdir -p "$out/raw"
 . ./run-tools/run_phase.sh

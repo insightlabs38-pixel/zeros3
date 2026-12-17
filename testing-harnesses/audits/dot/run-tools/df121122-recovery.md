@@ -24,3 +24,10 @@ still binds the phase input and exact log; the phase runner recomputes
 its fingerprint before reuse. Do not mark a logged but failed/empty
 attempt complete. Reconstruct scripts and completed receipts via the
 connector; during a disconnect, continue hosted/source/literature work.
+
+For a connector-only check, use the immutable published
+`run-tools/inspect-hosted-phases.js` with
+`ownerPath: "owner-df121122"`, the exact owner and engine, and a pinned
+publication SHA for all reads. DF121/122 requires its published
+stage success marker. This only authenticates the recorded evidence;
+it cannot recover a missing executable or run a test.
