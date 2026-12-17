@@ -1,0 +1,100 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129,24 +129,24 @@
+ //    67489    Remote replication (`zeros3 replicate`)
+ //    68859    Peer-assisted corruption repair (`zeros3 repair`)
+ //    69834    Namespace (prefix/bucket) replication
+-//    72652    Copy-on-write namespace fork (`zeros3 fork`)
+-//    72860    Snapshots and restore
+-//    75136    Structural diff and inspect (introspection)
+-//    77787    Portable snapshot bundles (`zeros3 bundle`)
+-//    79609    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    80489    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   100058    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   112449    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   120349    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   121435    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   122791    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   124023    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   125475    Verified decoded-window cache (B9)
+-//   127761    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   129117    Windowed and estimated similarity deltas (extracted dcore)
+-//   131376    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   139503    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   145775    CLI dispatch, HTTP server/startup, and main
++//    72649    Copy-on-write namespace fork (`zeros3 fork`)
++//    72857    Snapshots and restore
++//    75133    Structural diff and inspect (introspection)
++//    77784    Portable snapshot bundles (`zeros3 bundle`)
++//    79606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    80486    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   100055    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   112446    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   120346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   121432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   122788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   124020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   125472    Verified decoded-window cache (B9)
++//   127758    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   129114    Windowed and estimated similarity deltas (extracted dcore)
++//   131373    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   139500    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   145772    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -72409,12 +72409,9 @@
+ 	commitIndex  []int
+ 	want         []syncChunkDescriptor
+ 	missing      map[string]bool
+-	// Unchanged entries are consumed only as accounting after the
+-	// other objects in this window have transferred and committed.
+-	skippedCount, skippedChunks int
+-	skippedBytes                int64
+-	failures                    []nsReplicateFailure
+-	err                         error
++	skipped      []syncObjectDescriptor
++	failures     []nsReplicateFailure
++	err          error
+ }
+ 
+ // planNativeReplWindow describes both sides of a window (concurrently),
+@@ -72467,9 +72464,7 @@
+ 				continue
+ 			}
+ 			if same, _ := descriptorIdentity(desc).match(descriptorIdentity(previous)); cfg.IfUnchanged && same {
+-				w.skippedCount++
+-				w.skippedBytes += desc.Size
+-				w.skippedChunks += len(desc.Chunks)
++				w.skipped = append(w.skipped, desc)
+ 				continue
+ 			}
+ 			commit.ExpectedETag = previous.ETag
+@@ -72591,11 +72586,13 @@
+ 			}
+ 		}
+ 	}
+-	result.Replicated += w.skippedCount
+-	result.Stats.LogicalBytes += w.skippedBytes
+-	result.Stats.TotalChunks += w.skippedChunks
+-	result.Stats.ChunksReused += w.skippedChunks
+-	result.Stats.Unchanged += w.skippedCount
++	for _, desc := range w.skipped {
++		result.Replicated++
++		result.Stats.LogicalBytes += desc.Size
++		result.Stats.TotalChunks += len(desc.Chunks)
++		result.Stats.ChunksReused += len(desc.Chunks)
++		result.Stats.Unchanged++
++	}
+ 	result.Failed += len(failures)
+ 	result.Failures = append(result.Failures, failures...)
+ 	result.Stats.BytesAvoided = result.Stats.LogicalBytes - result.Stats.UploadedBytes
+@@ -118633,7 +118630,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e1be451ad9ed97d243383656862bf403e2023c2f8190704d2c8c8cd172b20173"
++const rgProducerSource = "9f385842e35f7e6ba25a00aa321863ed3d7b00a6c2cd71c7835c0f2eb607f219"
+ 
+ // END rgProducerSource
+ 

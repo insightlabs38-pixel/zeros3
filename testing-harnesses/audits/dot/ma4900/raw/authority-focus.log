@@ -1,0 +1,15 @@
+=== RUN   TestDF121RestoreDifferential
+=== RUN   TestDF121RestoreDifferential/paged=false
+=== RUN   TestDF121RestoreDifferential/paged=true
+--- PASS: TestDF121RestoreDifferential (0.84s)
+    --- PASS: TestDF121RestoreDifferential/paged=false (0.45s)
+    --- PASS: TestDF121RestoreDifferential/paged=true (0.39s)
+=== RUN   TestDF121RestoreSnapshotReads
+=== RUN   TestDF121RestoreSnapshotReads/sessions=true
+=== RUN   TestDF121RestoreSnapshotReads/sessions=false
+--- PASS: TestDF121RestoreSnapshotReads (0.11s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=true (0.05s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=false (0.06s)
+=== RUN   TestMA4900SkippedWindowAccounting
+--- PASS: TestMA4900SkippedWindowAccounting (1.99s)
+PASS
