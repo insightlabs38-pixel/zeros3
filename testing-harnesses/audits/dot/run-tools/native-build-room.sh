@@ -82,7 +82,7 @@ native_build_room() {
             if (( avail >= target )); then break 2; fi
         done
     done
-    for stage in ma4910 ma4934 ma4982; do
+    for stage in ma4848 ma4858 ma4866 ma4868 ma4874 ma4910 ma4934 ma4982; do
         if (( avail >= target )); then break; fi
         [[ -f "$stage/accepted-phases.json" ]] && grep -qx 0 "$stage/run.exit" || continue
         for lane in linux-amd64 linux-arm64; do
