@@ -13,6 +13,8 @@ rules={
                  labels={1:"direct envelope",2:"coalesced envelope"}, rounds=4, lanes=("owner-focus","owner-race")),
     "ma4892":dict(marker="MA4884", group="work_clients", arms=(0,1,2,3), comparators=(0,3),
                  labels={1:"compact capture",2:"compact presized capture"}, rounds=3, lanes=("owner-focus","owner-race")),
+    "ma4902":dict(marker="MA4902", group="n", arms=(0,1,2), comparators=(0,2),
+                 labels={1:"typed-header sizing"}, rounds=5, lanes=("owner-focus","owner-race")),
     "lr1188":dict(marker="LR1188", group="rate", arms=(0,1,2,3), comparators=(0,3),
                  labels={1:"raw unknown length",2:"gzip automatic decode"}, rounds=4, lanes=("probe",)),
     "lr1190":dict(marker="LR1190", group="rate", arms=(0,1,2,3), comparators=(0,3),

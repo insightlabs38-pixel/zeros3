@@ -125,8 +125,8 @@ export MA4896_FS="$out/stores"
  else
   (cd "$stock"; run_executable_phase stock-retire-binary "$out/raw/stock-retire-binary.log" "$stockbin" env GOGC=30 GOMEMLIMIT=1800MiB go test -c -o "$stockbin" .)
  fi
- export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe" "$stockbin" $root/ma4880/check-retire-parity.py);p7=$oldhash"
- run_phase authority-differential "$out/raw/authority-differential.log" env TMPDIR="$out/stores" python3 $root/ma4880/check-retire-parity.py "$out/raw" "$stockbin" "$exe"
+ export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe" "$stockbin" "$root/ma4880/check-retire-parity.py");p7=$oldhash"
+ run_phase authority-differential "$out/raw/authority-differential.log" env TMPDIR="$out/stores" python3 "$root/ma4880/check-retire-parity.py" "$out/raw" "$stockbin" "$exe"
 
 )
 . "$root/run-tools/select-cross-output.sh"
