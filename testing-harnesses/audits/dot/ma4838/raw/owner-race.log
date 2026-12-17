@@ -1,0 +1,59 @@
+=== RUN   TestMA4838DescriptorAndSignedView
+=== RUN   TestMA4838DescriptorAndSignedView/paged=false
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=64 round=0 arm=0 ns=5307735 allocated=221208 digest=5d9f2f57fda914dd87a11dc60970b4b51d93955ee41bf4467bbafeb7dab3653a
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=64 round=0 arm=1 ns=3410061 allocated=178824 digest=5d9f2f57fda914dd87a11dc60970b4b51d93955ee41bf4467bbafeb7dab3653a
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=64 round=0 arm=2 ns=3991744 allocated=177848 digest=5d9f2f57fda914dd87a11dc60970b4b51d93955ee41bf4467bbafeb7dab3653a
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=64 round=1 arm=1 ns=2782474 allocated=174800 digest=5d9f2f57fda914dd87a11dc60970b4b51d93955ee41bf4467bbafeb7dab3653a
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=64 round=1 arm=2 ns=2565617 allocated=178312 digest=5d9f2f57fda914dd87a11dc60970b4b51d93955ee41bf4467bbafeb7dab3653a
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=64 round=1 arm=0 ns=2557526 allocated=108200 digest=5d9f2f57fda914dd87a11dc60970b4b51d93955ee41bf4467bbafeb7dab3653a
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=64 round=2 arm=2 ns=2425044 allocated=107128 digest=5d9f2f57fda914dd87a11dc60970b4b51d93955ee41bf4467bbafeb7dab3653a
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=64 round=2 arm=0 ns=3079217 allocated=108240 digest=5d9f2f57fda914dd87a11dc60970b4b51d93955ee41bf4467bbafeb7dab3653a
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=64 round=2 arm=1 ns=2648597 allocated=106728 digest=5d9f2f57fda914dd87a11dc60970b4b51d93955ee41bf4467bbafeb7dab3653a
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=24000 round=0 arm=0 ns=1313887180 allocated=73874032 digest=ab73dbef1d738bf16207a9af4d6452041debc8f0685e1197855460774110d80e
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=24000 round=0 arm=1 ns=826255119 allocated=73867424 digest=ab73dbef1d738bf16207a9af4d6452041debc8f0685e1197855460774110d80e
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=24000 round=0 arm=2 ns=1171911517 allocated=73868312 digest=ab73dbef1d738bf16207a9af4d6452041debc8f0685e1197855460774110d80e
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=24000 round=1 arm=1 ns=894190909 allocated=73868288 digest=ab73dbef1d738bf16207a9af4d6452041debc8f0685e1197855460774110d80e
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=24000 round=1 arm=2 ns=1300715594 allocated=73868400 digest=ab73dbef1d738bf16207a9af4d6452041debc8f0685e1197855460774110d80e
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=24000 round=1 arm=0 ns=910487354 allocated=73867152 digest=ab73dbef1d738bf16207a9af4d6452041debc8f0685e1197855460774110d80e
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=24000 round=2 arm=2 ns=1265064300 allocated=73866936 digest=ab73dbef1d738bf16207a9af4d6452041debc8f0685e1197855460774110d80e
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=24000 round=2 arm=0 ns=846989850 allocated=73867880 digest=ab73dbef1d738bf16207a9af4d6452041debc8f0685e1197855460774110d80e
+    zeros3_ma4838_test.go:73: MA4838 paged=false n=24000 round=2 arm=1 ns=951228367 allocated=73868072 digest=ab73dbef1d738bf16207a9af4d6452041debc8f0685e1197855460774110d80e
+=== RUN   TestMA4838DescriptorAndSignedView/paged=true
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=64 round=0 arm=0 ns=2815369 allocated=219472 digest=2a9041b2a0c27625c7666473a545ccb131737ababc7b86b585a927dccab31ac1
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=64 round=0 arm=1 ns=4291907 allocated=130736 digest=2a9041b2a0c27625c7666473a545ccb131737ababc7b86b585a927dccab31ac1
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=64 round=0 arm=2 ns=1886312 allocated=128656 digest=2a9041b2a0c27625c7666473a545ccb131737ababc7b86b585a927dccab31ac1
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=64 round=1 arm=1 ns=2012197 allocated=194288 digest=2a9041b2a0c27625c7666473a545ccb131737ababc7b86b585a927dccab31ac1
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=64 round=1 arm=2 ns=2047615 allocated=194136 digest=2a9041b2a0c27625c7666473a545ccb131737ababc7b86b585a927dccab31ac1
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=64 round=1 arm=0 ns=1519002 allocated=194856 digest=2a9041b2a0c27625c7666473a545ccb131737ababc7b86b585a927dccab31ac1
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=64 round=2 arm=2 ns=1615518 allocated=195464 digest=2a9041b2a0c27625c7666473a545ccb131737ababc7b86b585a927dccab31ac1
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=64 round=2 arm=0 ns=1516438 allocated=192296 digest=2a9041b2a0c27625c7666473a545ccb131737ababc7b86b585a927dccab31ac1
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=64 round=2 arm=1 ns=2240587 allocated=193832 digest=2a9041b2a0c27625c7666473a545ccb131737ababc7b86b585a927dccab31ac1
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=24000 round=0 arm=0 ns=519162776 allocated=82746216 digest=f1e663498dd9f5f95d22503574c9a9aba7af94c069b175adbea7e73e82effb7b
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=24000 round=0 arm=1 ns=803581778 allocated=74866456 digest=f1e663498dd9f5f95d22503574c9a9aba7af94c069b175adbea7e73e82effb7b
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=24000 round=0 arm=2 ns=449038431 allocated=82744344 digest=f1e663498dd9f5f95d22503574c9a9aba7af94c069b175adbea7e73e82effb7b
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=24000 round=1 arm=1 ns=453086555 allocated=74879576 digest=f1e663498dd9f5f95d22503574c9a9aba7af94c069b175adbea7e73e82effb7b
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=24000 round=1 arm=2 ns=625491110 allocated=82743224 digest=f1e663498dd9f5f95d22503574c9a9aba7af94c069b175adbea7e73e82effb7b
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=24000 round=1 arm=0 ns=485613536 allocated=82735280 digest=f1e663498dd9f5f95d22503574c9a9aba7af94c069b175adbea7e73e82effb7b
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=24000 round=2 arm=2 ns=471918538 allocated=82742896 digest=f1e663498dd9f5f95d22503574c9a9aba7af94c069b175adbea7e73e82effb7b
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=24000 round=2 arm=0 ns=464781191 allocated=82740992 digest=f1e663498dd9f5f95d22503574c9a9aba7af94c069b175adbea7e73e82effb7b
+    zeros3_ma4838_test.go:73: MA4838 paged=true n=24000 round=2 arm=1 ns=430803941 allocated=74876016 digest=f1e663498dd9f5f95d22503574c9a9aba7af94c069b175adbea7e73e82effb7b
+    zeros3_ma4838_test.go:111: same signed count refusal count=1024
+    zeros3_ma4838_test.go:111: same signed count refusal count=24001
+--- PASS: TestMA4838DescriptorAndSignedView (17.46s)
+    --- PASS: TestMA4838DescriptorAndSignedView/paged=false (11.18s)
+    --- PASS: TestMA4838DescriptorAndSignedView/paged=true (6.28s)
+=== RUN   TestMA4838SignedRestoreViews
+=== RUN   TestMA4838SignedRestoreViews/restore-differential
+=== RUN   TestMA4838SignedRestoreViews/restore-differential/paged=false
+=== RUN   TestMA4838SignedRestoreViews/restore-differential/paged=true
+=== RUN   TestMA4838SignedRestoreViews/snapshot-witness
+=== RUN   TestMA4838SignedRestoreViews/snapshot-witness/paged=false
+=== RUN   TestMA4838SignedRestoreViews/snapshot-witness/paged=true
+--- PASS: TestMA4838SignedRestoreViews (8.84s)
+    --- PASS: TestMA4838SignedRestoreViews/restore-differential (2.56s)
+        --- PASS: TestMA4838SignedRestoreViews/restore-differential/paged=false (1.07s)
+        --- PASS: TestMA4838SignedRestoreViews/restore-differential/paged=true (1.48s)
+    --- PASS: TestMA4838SignedRestoreViews/snapshot-witness (6.28s)
+        --- PASS: TestMA4838SignedRestoreViews/snapshot-witness/paged=false (3.01s)
+        --- PASS: TestMA4838SignedRestoreViews/snapshot-witness/paged=true (3.28s)
+PASS
