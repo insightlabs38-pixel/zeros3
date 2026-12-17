@@ -31571,6 +31571,8 @@ type Server struct {
 	// snapSessions holds the decoded snapshot indexes of open restore
 	// sessions (FB-02 M-A6); nil disables them.
 	snapSessions *snapshotSessionTable
+	// nsBatches remembers the namespace batches of runs in progress (DF121).
+	nsBatches nsBatchTable
 	// vhostBase is the configured base domain for virtual-hosted-style
 	// addressing ("bucket.<vhostBase>"); empty (the default) disables it
 	// entirely and every request is parsed path-style, exactly as before
@@ -60911,6 +60913,10 @@ type syncDiscoveryResponse struct {
 	AuthorityImportBatchBytes int64 `json:"authority_import_batch_bytes,omitempty"`
 	// CommitSnapshotWitness: the commit honours syncCommitRequest.WitnessSnapshot (DF100).
 	CommitSnapshotWitness bool `json:"commit_snapshot_witness,omitempty"`
+	// NamespaceBatch (DF121) bounds the entries of one ordered namespace batch (nativeBatchNamespace);
+	// NamespaceBatchEpoch names this server instance for its retries. Absent: per-entry forks and restores.
+	NamespaceBatch      int    `json:"namespace_batch,omitempty"`
+	NamespaceBatchEpoch string `json:"namespace_batch_epoch,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -61250,6 +61256,8 @@ func (srv *Server) handleNativeBatch(w http.ResponseWriter, r *http.Request, raw
 			reply.Items[i] = captured.item
 		})
 		writeSyncJSON(w, http.StatusOK, reply)
+	case nativeBatchNamespace:
+		srv.handleNamespaceBatch(w, r, body)
 	default:
 		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown native batch operation")
 	}
@@ -62039,6 +62047,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.NativeStream = true
 	d.AuthorityImportBatch, d.AuthorityImportBatchBytes = maxAuthImportBatchItems, maxAuthImportBatchBytes
 	d.CommitSnapshotWitness = true
+	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	writeSyncJSON(w, http.StatusOK, d)
 }
 
@@ -62848,6 +62857,676 @@ func (srv *Server) publishSyncManifest(w http.ResponseWriter, req syncCommitRequ
 // errSyncConflict is commitObjectRootChecked's check-function sentinel
 // for a failed safe-mode sync precondition (see handleSyncCommit above).
 var errSyncConflict = errors.New("sync: destination changed since sync began (safe-mode conflict)")
+
+// Ordered namespace batches (DF121). A fork or a snapshot restore whose source and destination are this
+// one store sends its entries in listing order, in batches, to nativeBatchNamespace instead of four
+// requests per entry (describe source, describe destination, negotiate, commit). The server does each
+// entry's work exactly as those requests would (the same descriptor reads, the same chunk verification,
+// object digest and ETag, the same manifest) and decides each entry's precondition at the commit point,
+// inside one root-commit group: a group's members are validated in order under the namespace lock and
+// become visible together after one journal barrier, so every reader sees a prefix of the batch in
+// listing order. An entry whose destination (or, for a fork, source) changed after the server read it
+// stops the group there: it and every later entry are read again and submitted again, so no entry is
+// published out of order and none is decided on a stale observation. Every outcome, error bodies
+// included, is the per-entry path's; the client formats them as that path does.
+//
+// Retries (RIFL-style): a request names its run (token) and its position (seq); requests of one run are
+// sequential. The server remembers, per run, the highest seq it admitted and that request's reply, in
+// memory for this server instance (epoch). A retry (attempt > 0) of the admitted seq waits for and
+// replays its reply; a retry of a seq never admitted runs; a retry naming another epoch (the server
+// restarted) or a run the table forgot is refused as CommitOutcomeUnknown, and so is a retry whose
+// original died without a reply. A delayed original arriving after its retry was admitted is refused.
+// Nothing is ever executed twice.
+
+const (
+	nativeBatchNamespace   = nativeBatchPrefix + "namespace"
+	maxNamespaceBatchItems = 512
+	// nsBatchLogicalBudget bounds the object bytes one request verifies before it leaves the remaining
+	// entries unattempted (the client sends them again), so a batch of large objects cannot hold a
+	// request open for minutes.
+	nsBatchLogicalBudget = 256 << 20
+	nsBatchRuns          = 256
+	nsBatchRereads       = 3 // times one entry is read again after the state it was read in changed
+)
+
+type nsBatchRequest struct {
+	Version      int            `json:"version"`
+	Op           string         `json:"op"` // "fork" or "restore"
+	Token        string         `json:"token"`
+	Seq          uint64         `json:"seq"`
+	Attempt      int            `json:"attempt,omitempty"`
+	Epoch        string         `json:"epoch,omitempty"`
+	SourceBucket string         `json:"source_bucket,omitempty"`
+	Snapshot     string         `json:"snapshot,omitempty"`
+	Session      string         `json:"session,omitempty"`
+	DestBucket   string         `json:"dest_bucket"`
+	IfUnchanged  bool           `json:"if_unchanged,omitempty"`
+	Items        []nsBatchEntry `json:"items"`
+}
+
+type nsBatchEntry struct {
+	Source string `json:"source"`
+	Dest   string `json:"dest"`
+}
+
+// nsBatchOutcome is one entry's outcome. Stage names the per-entry request whose answer it is: "done"
+// (committed, or left unchanged), "skip" (not attempted: send it again), "source"/"snapshot" (the source
+// or snapshot describe), "dest" (the destination describe), "conflict" (the destination holds different
+// content) or "commit"; Status and Body are that request's answer.
+type nsBatchOutcome struct {
+	Stage     string          `json:"stage"`
+	Status    int             `json:"status,omitempty"`
+	Body      json.RawMessage `json:"body,omitempty"`
+	VersionID string          `json:"version_id,omitempty"`
+	Size      int64           `json:"size,omitempty"`
+	Chunks    int             `json:"chunks,omitempty"`
+	Unchanged bool            `json:"unchanged,omitempty"`
+}
+
+type nsBatchReply struct {
+	Version int              `json:"version"`
+	Epoch   string           `json:"epoch"`
+	Items   []nsBatchOutcome `json:"items"`
+}
+
+// nsBatchTable is the per-run completion table.
+type nsBatchTable struct {
+	mu      sync.Mutex
+	epoch   string
+	runs    map[string]*nsBatchRun
+	evicted bool
+}
+
+type nsBatchRun struct {
+	seq   uint64
+	done  chan struct{} // closed once seq's execution ended
+	reply *nsBatchReply // seq's reply; nil once done means it died without one
+	used  time.Time
+}
+
+func (t *nsBatchTable) epochLocked() string {
+	if t.epoch == "" {
+		t.epoch = randomHex(16)
+	}
+	return t.epoch
+}
+
+func (t *nsBatchTable) currentEpoch() string {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.epochLocked()
+}
+
+var errNSBatchUnknown = errors.New("the outcome of an earlier attempt of this batch is unknown")
+
+// run admits req and returns its reply: exec's, or the replayed reply of the attempt that ran.
+func (t *nsBatchTable) run(ctx context.Context, req nsBatchRequest, exec func() nsBatchReply) (nsBatchReply, int, string, error) {
+	t.mu.Lock()
+	epoch := t.epochLocked()
+	if req.Attempt > 0 && req.Epoch != epoch {
+		t.mu.Unlock()
+		return nsBatchReply{}, http.StatusConflict, "CommitOutcomeUnknown", errNSBatchUnknown
+	}
+	if t.runs == nil {
+		t.runs = map[string]*nsBatchRun{}
+	}
+	r := t.runs[req.Token]
+	if r == nil {
+		if req.Attempt > 0 && t.evicted {
+			t.mu.Unlock()
+			return nsBatchReply{}, http.StatusConflict, "CommitOutcomeUnknown", errNSBatchUnknown
+		}
+		if len(t.runs) >= nsBatchRuns {
+			var oldest string
+			for token, o := range t.runs {
+				select {
+				case <-o.done:
+				default:
+					continue // never forget a run while it executes
+				}
+				if oldest == "" || o.used.Before(t.runs[oldest].used) {
+					oldest = token
+				}
+			}
+			if oldest == "" {
+				t.mu.Unlock()
+				return nsBatchReply{}, http.StatusServiceUnavailable, "SlowDown", errors.New("too many namespace batch runs in flight")
+			}
+			delete(t.runs, oldest)
+			t.evicted = true
+		}
+		r = &nsBatchRun{}
+		t.runs[req.Token] = r
+	}
+	r.used = time.Now()
+	switch {
+	case req.Seq > r.seq:
+		r.seq, r.done, r.reply = req.Seq, make(chan struct{}), nil
+		done := r.done
+		t.mu.Unlock()
+		var reply nsBatchReply
+		func() {
+			defer func() {
+				p := recover()
+				t.mu.Lock()
+				if p == nil {
+					r.reply = &reply
+				}
+				close(done)
+				t.mu.Unlock()
+				if p != nil {
+					panic(p)
+				}
+			}()
+			reply = exec()
+		}()
+		return reply, http.StatusOK, "", nil
+	case req.Seq == r.seq && req.Attempt > 0:
+		done := r.done
+		t.mu.Unlock()
+		select {
+		case <-done:
+		case <-ctx.Done():
+			return nsBatchReply{}, http.StatusServiceUnavailable, "Canceled", ctx.Err()
+		}
+		t.mu.Lock()
+		reply := r.reply
+		t.mu.Unlock()
+		if reply == nil {
+			return nsBatchReply{}, http.StatusConflict, "CommitOutcomeUnknown", errNSBatchUnknown
+		}
+		return *reply, http.StatusOK, "", nil
+	default:
+		t.mu.Unlock()
+		return nsBatchReply{}, http.StatusConflict, "DuplicateRequest", errors.New("this batch was already admitted")
+	}
+}
+
+func (srv *Server) handleNamespaceBatch(w http.ResponseWriter, r *http.Request, body []byte) {
+	var req nsBatchRequest
+	if err := json.Unmarshal(body, &req); err != nil {
+		writeSyncError(w, http.StatusBadRequest, "InvalidBatch", err.Error())
+		return
+	}
+	if err := req.validate(); err != nil {
+		writeSyncError(w, http.StatusBadRequest, "InvalidBatch", err.Error())
+		return
+	}
+	reply, status, code, err := srv.nsBatches.run(r.Context(), req, func() nsBatchReply { return srv.namespaceBatch(r.Context(), req) })
+	if err != nil {
+		writeSyncError(w, status, code, err.Error())
+		return
+	}
+	writeSyncJSON(w, http.StatusOK, reply)
+}
+
+func (req *nsBatchRequest) validate() error {
+	switch {
+	case req.Version != nativeBatchVersion:
+		return errors.New("unsupported namespace batch version")
+	case req.Op != "fork" && req.Op != "restore":
+		return fmt.Errorf("unknown namespace batch operation %q", req.Op)
+	case req.Token == "" || req.Seq == 0 || req.Attempt < 0:
+		return errors.New("a namespace batch names its run and position")
+	case len(req.Items) == 0 || len(req.Items) > maxNamespaceBatchItems:
+		return errors.New("invalid namespace batch item count")
+	case req.DestBucket == "" || req.Op == "fork" && req.SourceBucket == "" || req.Op == "restore" && req.Snapshot == "":
+		return errors.New("a namespace batch names its source and destination")
+	}
+	seen := make(map[string]bool, len(req.Items))
+	for _, e := range req.Items {
+		if e.Source == "" || e.Dest == "" || seen[e.Dest] {
+			return errors.New("every batch destination must be unique and named")
+		}
+		seen[e.Dest] = true
+	}
+	return nil
+}
+
+// nsEntry is one entry of a namespace batch between its reads and its commit.
+type nsEntry struct {
+	i               int
+	src             manifestV1   // the source (or snapshot-captured) manifest, chunks included
+	srcUUID         string       // fork: the source version read
+	contentType     string       // the descriptor's content type
+	srcID           syncIdentity // the descriptor identity of the source
+	destUUID        string       // the destination version observed; "" when absent
+	destID, destMan syncIdentity // the destination's descriptor and manifest identities
+	probe           bool         // fork: the source was missing; the commit point confirms it
+	man             manifestV1   // the manifest this entry publishes
+	verified        bool
+	unchanged       bool
+	cur             *objectEntry
+}
+
+var (
+	errNSChanged   = errors.New("namespace batch: state read for this entry changed before its commit")
+	errNSUnchanged = errors.New("namespace batch: equivalent destination left unchanged")
+	errNSConflict  = errors.New("namespace batch: destination holds different content")
+	errNSMissing   = errors.New("namespace batch: source still missing")
+)
+
+// nsbCapture renders one per-entry answer as the per-entry request would have written it.
+func nsbCapture(stage string, write func(http.ResponseWriter)) nsBatchOutcome {
+	var captured nativeBatchWriter
+	write(&captured)
+	return nsBatchOutcome{Stage: stage, Status: captured.item.Status, Body: captured.item.Body}
+}
+
+// nsSnapshotIndex is the restore's snapshot index: its session's, or one read in full.
+func (srv *Server) nsSnapshotIndex(req nsBatchRequest) (*snapshotIndex, error) {
+	ix, err := srv.snapSessions.lookup(srv.store, req.Session, req.Snapshot)
+	if err != nil || ix != nil {
+		return ix, err
+	}
+	d, fi, err := srv.store.readSnapshotStat(req.Snapshot)
+	if err != nil {
+		return nil, err
+	}
+	return newSnapshotIndex(req.Snapshot, d, fi)
+}
+
+// namespaceBatch runs one admitted batch: entries are read, verified and committed in order; those past
+// the request's byte budget are left unattempted.
+func (srv *Server) namespaceBatch(ctx context.Context, req nsBatchRequest) nsBatchReply {
+	reply := nsBatchReply{Version: nativeBatchVersion, Epoch: srv.nsBatches.currentEpoch(), Items: make([]nsBatchOutcome, len(req.Items))}
+	var ix *snapshotIndex
+	if req.Op == "restore" {
+		var err error
+		if ix, err = srv.nsSnapshotIndex(req); err != nil {
+			o := nsbCapture("snapshot", func(w http.ResponseWriter) { writeSnapshotLookupError(w, err) })
+			for i := range reply.Items {
+				reply.Items[i] = o
+			}
+			return reply
+		}
+	}
+	rereads := make([]int, len(req.Items))
+	budget := int64(nsBatchLogicalBudget)
+	next := 0 // entries before next are settled
+	var again []int
+	for next < len(req.Items) || len(again) > 0 {
+		var entries []*nsEntry
+		todo := again
+		again = nil
+		for ; next < len(req.Items) && budget > 0 && ctx.Err() == nil; next++ {
+			todo = append(todo, next)
+			budget -= srv.nsSizeHint(req, ix, next)
+		}
+		if len(todo) == 0 {
+			break
+		}
+		for _, i := range todo {
+			if e := srv.nsRead(req, ix, i, &reply.Items[i]); e != nil {
+				entries = append(entries, e)
+			}
+		}
+		srv.nsVerify(entries, reply.Items)
+		retry, stop := srv.nsCommit(req, ix, entries, reply.Items)
+		if stop {
+			return reply // the snapshot is gone: every later entry has its answer
+		}
+		for _, e := range retry {
+			if rereads[e.i]++; rereads[e.i] > nsBatchRereads {
+				reply.Items[e.i] = nsbCapture("commit", func(w http.ResponseWriter) {
+					writeSyncError(w, http.StatusPreconditionFailed, "PreconditionFailed", "destination changed since sync began")
+				})
+				continue
+			}
+			again = append(again, e.i)
+		}
+	}
+	for i := next; i < len(req.Items); i++ {
+		reply.Items[i] = nsBatchOutcome{Stage: "skip"}
+	}
+	return reply
+}
+
+// nsSizeHint is entry i's logical size as the namespace currently records it (0 when unknown), for the
+// request's byte budget.
+func (srv *Server) nsSizeHint(req nsBatchRequest, ix *snapshotIndex, i int) int64 {
+	if req.Op == "fork" {
+		if obj, err := srv.store.lookupObject(req.SourceBucket, req.Items[i].Source); err == nil {
+			return obj.size
+		}
+		return 0
+	}
+	if j, ok := ix.find(req.Items[i].Source); ok {
+		if sm, err := srv.store.servedManifest(ix.mans[j], ix.sums[j]); err == nil {
+			return sm.man.TotalLength
+		}
+	}
+	return 0
+}
+
+// nsRead reads entry i's source and observes its destination, as the per-entry describes do. A nil result
+// is settled in out.
+func (srv *Server) nsRead(req nsBatchRequest, ix *snapshotIndex, i int, out *nsBatchOutcome) *nsEntry {
+	s := srv.store
+	item := req.Items[i]
+	e := &nsEntry{i: i}
+	if req.Op == "fork" {
+		entry, man, err := s.HeadObject(req.SourceBucket, item.Source)
+		if err != nil {
+			*out = nsbCapture("source", func(w http.ResponseWriter) { writeNSDescribeError(w, err) })
+			if errors.Is(err, errNoSuchKey) || errors.Is(err, errNoSuchBucket) {
+				e.probe = true
+				return e
+			}
+			return nil
+		}
+		e.src, e.srcUUID, e.contentType = man, entry.manifestUUID, entry.contentType
+		e.srcID = newSyncIdentity(man.ObjectSHA256, entry.size, entry.contentType, nsDescriptorMetadata(man.Metadata))
+	} else {
+		j, ok := ix.find(item.Source)
+		if !ok {
+			*out = nsbCapture("snapshot", func(w http.ResponseWriter) {
+				writeSyncError(w, http.StatusNotFound, "NoSuchKey", "the specified key is not present in this snapshot")
+			})
+			return nil
+		}
+		man, err := s.readVerifiedManifest(ix.mans[j], ix.sums[j])
+		if err != nil {
+			*out = nsbCapture("snapshot", func(w http.ResponseWriter) {
+				writeSyncError(w, http.StatusConflict, "SnapshotContentUnavailable", fmt.Sprintf("snapshot-referenced manifest is unavailable or corrupt: %v", err))
+			})
+			return nil
+		}
+		e.src, e.contentType = man, man.ContentType
+		e.srcID = newSyncIdentity(man.ObjectSHA256, man.TotalLength, man.ContentType, nsDescriptorMetadata(man.Metadata))
+	}
+	cur, sm, err := s.headServed(req.DestBucket, item.Dest)
+	switch {
+	case errors.Is(err, errNoSuchKey) || errors.Is(err, errNoSuchBucket):
+	case err != nil:
+		*out = nsbCapture("dest", func(w http.ResponseWriter) { writeNSDescribeError(w, err) })
+		return nil
+	default:
+		e.destUUID = cur.manifestUUID
+		e.destID = newSyncIdentity(sm.man.ObjectSHA256, cur.size, cur.contentType, nsDescriptorMetadata(sm.man.Metadata))
+		e.destMan = manifestIdentity(&sm.man)
+		if equivalent, known := e.srcID.match(e.destID); req.Op == "restore" && known && !equivalent {
+			// restore decides a known conflict from what it observed, before any commit
+			*out = nsbCapture("conflict", func(w http.ResponseWriter) {
+				writeSyncError(w, http.StatusPreconditionFailed, "DestinationConflict", "destination already exists with different content")
+			})
+			return nil
+		}
+	}
+	return e
+}
+
+// writeNSDescribeError answers a failed descriptor read as handleSyncDescribeObject does.
+func writeNSDescribeError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, errNoSuchBucket):
+		writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
+	case errors.Is(err, errNoSuchKey):
+		writeSyncError(w, http.StatusNotFound, "NoSuchKey", "the specified key does not exist")
+	default:
+		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+	}
+}
+
+// nsDescriptorMetadata is a manifest's metadata as a descriptor carries it.
+func nsDescriptorMetadata(kv []metadataKV) []metadataKV {
+	m := make(map[string]string, len(kv))
+	for _, p := range kv {
+		m[p.Key] = p.Value
+	}
+	return sortedMetadataKV(m)
+}
+
+// nsVerify reads and verifies every chunk of each entry and builds the manifest it publishes, as
+// commitSyncRequest does for the per-entry commit, entries in parallel. An entry that fails is settled.
+func (srv *Server) nsVerify(entries []*nsEntry, out []nsBatchOutcome) {
+	s := srv.store
+	parallelFor(len(entries), min(8, maintWorkers()), 1, func(k int) {
+		e := entries[k]
+		if e.probe {
+			return
+		}
+		refs := make([]chunkRef, len(e.src.Chunks))
+		objHash := sha256.New()
+		etagHash := md5.New() //nolint:gosec // S3-compatible single-part ETag, as commitSyncRequest
+		var total int64
+		for i, c := range e.src.Chunks {
+			fail := func(status int, code, msg string) {
+				out[e.i] = nsbCapture("commit", func(w http.ResponseWriter) { writeSyncError(w, status, code, msg) })
+			}
+			sum, norm, err := normalizedSyncDigest(c.SHA256, c.Length)
+			if err != nil {
+				fail(http.StatusBadRequest, "InvalidArgument", err.Error())
+				return
+			}
+			s.mpin(sum)
+			data, virtual, err := s.casReadOrVirtual(sum)
+			if err == nil && virtual {
+				_, err = s.casWriteSum(sum, data)
+			}
+			if err != nil {
+				fail(http.StatusConflict, "MissingChunk", fmt.Sprintf("chunk %s is not available or corrupt: %v", norm, err))
+				return
+			}
+			if int64(len(data)) != c.Length {
+				fail(http.StatusConflict, "ChunkLengthMismatch", fmt.Sprintf("chunk %s: declared length %d does not match stored length %d", norm, c.Length, len(data)))
+				return
+			}
+			objHash.Write(data)
+			etagHash.Write(data)
+			total += c.Length
+			refs[i] = chunkRef{SHA256: norm, Length: c.Length}
+		}
+		var objSHA [32]byte
+		copy(objSHA[:], objHash.Sum(nil))
+		metadata := make(map[string]string, len(e.src.Metadata))
+		for _, kv := range e.src.Metadata {
+			metadata[kv.Key] = kv.Value
+		}
+		e.man = buildManifestV1FromRefs(refs, total, objSHA, hex.EncodeToString(etagHash.Sum(nil)),
+			cmp.Or(e.contentType, "application/octet-stream"), metadata)
+		e.verified = true
+	})
+}
+
+// nsDecide is an entry's precondition at the commit point, where cur is the destination's current version.
+func (e *nsEntry) nsDecide(op string, ifUnchanged bool, cur *objectEntry, exists bool) error {
+	if !exists {
+		if e.destUUID != "" {
+			return errNSChanged
+		}
+		return nil
+	}
+	if cur.manifestUUID != e.destUUID {
+		return errNSChanged
+	}
+	equivalent, known := e.srcID.match(e.destID)
+	switch {
+	case known && equivalent:
+		if ifUnchanged && op == "fork" {
+			e.cur = cur
+			return errNSUnchanged
+		}
+		return nil
+	case known:
+		return errNSConflict
+	}
+	if same, _ := manifestIdentity(&e.man).match(e.destMan); same {
+		e.cur = cur
+		return errNSUnchanged
+	}
+	return errSyncConflict
+}
+
+// nsCommit publishes the verified entries in order, one root-commit group per bounded run of records,
+// and returns the entries to read again: from the first whose read state changed, every later one.
+func (srv *Server) nsCommit(req nsBatchRequest, ix *snapshotIndex, entries []*nsEntry, out []nsBatchOutcome) (retry []*nsEntry, stop bool) {
+	s := srv.store
+	var live []*nsEntry
+	for _, e := range entries {
+		if e.probe || e.verified {
+			live = append(live, e)
+		}
+	}
+	for start := 0; start < len(live); {
+		if req.Op == "restore" {
+			// DF100: the snapshot must be readable after the previous group finished.
+			if err := srv.nsWitness(req, ix); err != nil {
+				o := nsbCapture("snapshot", func(w http.ResponseWriter) { writeSnapshotLookupError(w, err) })
+				for i := live[start].i; i < len(out); i++ {
+					out[i] = o
+				}
+				return nil, true
+			}
+		}
+		var group []*nsEntry
+		var reqs []*rootCommitReq
+		var size int
+		halted := -1
+		for _, e := range live[start:] {
+			r, n, err := srv.nsRootRequest(req, e, &halted, len(group))
+			if err != nil {
+				out[e.i] = nsbCapture("commit", func(w http.ResponseWriter) {
+					writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+				})
+				continue
+			}
+			if len(reqs) > 0 && txnGroupMaxBytes > 0 && s.txnOn() && size+n > txnGroupMaxBytes {
+				break
+			}
+			size += n
+			group, reqs = append(group, e), append(reqs, r)
+		}
+		start += len(group)
+		if len(reqs) == 0 {
+			continue
+		}
+		s.submitRootCommits(reqs)
+		if len(group) > 0 {
+			fireTestHook(hookAfterApplyBeforeResponse)
+		}
+		for k, e := range group {
+			r := reqs[k]
+			if halted >= 0 && k >= halted {
+				continue
+			}
+			srv.nsSettle(req, e, r, out)
+		}
+		if halted >= 0 {
+			retry = slices.Clone(group[halted:])
+			return append(retry, live[start:]...), false
+		}
+	}
+	return nil, false
+}
+
+// nsRootRequest is entry e's root-commit request: the destination publication, or for a missing fork
+// source a probe of that source that never writes. n is the bytes of records it carries.
+func (srv *Server) nsRootRequest(req nsBatchRequest, e *nsEntry, halted *int, k int) (*rootCommitReq, int, error) {
+	s := srv.store
+	item := req.Items[e.i]
+	if e.probe {
+		r := &rootCommitReq{bucket: req.SourceBucket, key: item.Source}
+		r.check = func(cur *objectEntry, exists bool) error {
+			if *halted >= 0 {
+				return errNSChanged
+			}
+			if exists {
+				*halted = k
+				return errNSChanged
+			}
+			return errNSMissing
+		}
+		return r, 0, nil
+	}
+	var id string
+	var sum [32]byte
+	var recs []segRecord
+	ok := false
+	var err error
+	if s.txnOn() {
+		id, sum, recs, ok, err = s.prepareDeferred(e.man, nil)
+	}
+	if err == nil && !ok {
+		id, sum, err = s.publishManifest(e.man)
+	}
+	if err != nil {
+		return nil, 0, fmt.Errorf("manifest publish failed: %w", err)
+	}
+	fireTestHook(hookAfterManifestPublished)
+	n := 0
+	for _, rec := range recs {
+		n += len(rec.data)
+	}
+	r := &rootCommitReq{bucket: req.DestBucket, key: item.Dest, manUUID: id, manSHA: sum, man: e.man, seg: recs}
+	r.check = func(cur *objectEntry, exists bool) error {
+		if *halted >= 0 {
+			return errNSChanged
+		}
+		if req.Op == "fork" {
+			if src, err := s.objFind(req.SourceBucket, item.Source); err != nil || src == nil || src.manifestUUID != e.srcUUID {
+				*halted = k
+				return errNSChanged
+			}
+		}
+		err := e.nsDecide(req.Op, req.IfUnchanged, cur, exists)
+		if errors.Is(err, errNSChanged) {
+			*halted = k
+		}
+		return err
+	}
+	return r, n, nil
+}
+
+// nsWitness confirms the restore's snapshot is still readable, as the per-entry commit's witness does.
+func (srv *Server) nsWitness(req nsBatchRequest, ix *snapshotIndex) error {
+	fi, err := srv.store.snapshotStat(req.Snapshot)
+	if err != nil {
+		return err
+	}
+	if ix.file != nil && fi.Size() == ix.file.Size() && fi.ModTime().Equal(ix.file.ModTime()) && os.SameFile(fi, ix.file) {
+		return nil
+	}
+	_, err = srv.store.readSnapshotSummary(req.Snapshot)
+	return err
+}
+
+// nsSettle records the outcome of one entry whose group ran.
+func (srv *Server) nsSettle(req nsBatchRequest, e *nsEntry, r *rootCommitReq, out []nsBatchOutcome) {
+	s := srv.store
+	switch {
+	case e.probe:
+		if errors.Is(r.err, errNoSuchBucket) {
+			out[e.i] = nsbCapture("source", func(w http.ResponseWriter) { writeNSDescribeError(w, errNoSuchBucket) })
+		}
+		// errNSMissing: the source read's own answer stands
+	case r.err == nil:
+		if s.rep.q.Load() != nil {
+			s.repAfterCommit(req.DestBucket, r.key, e.man)
+		} else {
+			s.tryBuildRep(e.man)
+		}
+		fireTestHook(hookAfterAck)
+		out[e.i] = nsBatchOutcome{Stage: "done", VersionID: r.entry.manifestUUID, Size: r.entry.size, Chunks: len(e.man.Chunks)}
+	case errors.Is(r.err, errNSUnchanged):
+		out[e.i] = nsBatchOutcome{Stage: "done", VersionID: e.cur.manifestUUID, Size: e.cur.size, Chunks: len(e.man.Chunks), Unchanged: true}
+	case errors.Is(r.err, errNSConflict):
+		out[e.i] = nsbCapture("conflict", func(w http.ResponseWriter) {
+			writeSyncError(w, http.StatusPreconditionFailed, "DestinationConflict", "destination already exists with different content")
+		})
+	default:
+		out[e.i] = nsbCapture("commit", func(w http.ResponseWriter) {
+			switch {
+			case errors.Is(r.err, errNoSuchBucket):
+				writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
+			case errors.Is(r.err, errSyncConflict):
+				writeSyncError(w, http.StatusPreconditionFailed, "PreconditionFailed", "destination changed since sync began")
+			default:
+				writeSyncError(w, http.StatusInternalServerError, "InternalError", r.err.Error())
+			}
+		})
+	}
+}
 
 // snapshotCreateRequest is POST /_zeros3/v1/snapshot/create's JSON body
 // (A6): the source scope to capture. Prefix is trimmed of leading/
@@ -70057,6 +70736,9 @@ func replicateNamespace(cfg namespaceReplicateConfig) (nsReplicateResult, error)
 		return result, nil
 	}
 	session := newSyncSession()
+	if k := forkNamespaceBatches(cfg, session, objects, &result); k > 0 {
+		objects = objects[k:] // DF121; any rest: the peer refused the batches before they ran
+	}
 	if cfg.NativeBatch && !cfg.PreferAuthority && !cfg.DestMustBeAbsent && len(objects) != 0 {
 		src, srcErr := session.discover(cfg.Source)
 		dst, dstErr := session.discover(cfg.Dest)
@@ -70119,6 +70801,242 @@ func (result *nsReplicateResult) add(key, dstKey string, stats syncStats, err er
 	result.Stats.AuthorityBytes += stats.AuthorityBytes
 	result.Stats.AuthorityProbeBytes += stats.AuthorityProbeBytes
 	result.Stats.Unchanged += stats.Unchanged
+}
+
+// nsBatchWidth is how many entries one ordered namespace batch carries (DF121): a fork or a snapshot
+// restore within one store sends its entries in listing order through nativeBatchNamespace when the
+// store advertises it. 0 keeps the per-entry path.
+var nsBatchWidth = 128
+
+var errNSBatchUnsupported = errors.New("namespace batches are not available at this peer")
+
+// nsBatchClient sends one run's namespace batches, one at a time.
+type nsBatchClient struct {
+	cfg   syncClientConfig
+	token string
+	seq   uint64
+	epoch string
+}
+
+// nsBatchBackoff spaces the attempts of one batch after a lost or refused answer.
+var nsBatchBackoff = []time.Duration{0, 50 * time.Millisecond, 250 * time.Millisecond, time.Second}
+
+// send runs one batch. A request the server never admitted is sent again as new; once an attempt may
+// have been admitted (its answer was lost) later attempts ask for that attempt's outcome, which the
+// server replays or reports unknown, never running the batch twice. errNSBatchUnsupported: nothing ran.
+func (c *nsBatchClient) send(base nsBatchRequest, items []nsBatchEntry) (nsBatchReply, error) {
+	c.seq++
+	req := base
+	req.Version, req.Token, req.Seq, req.Items = nativeBatchVersion, c.token, c.seq, items
+	admitted := false // an earlier attempt may have run
+	lastErr := errors.New("no attempt was answered")
+	for n, wait := range nsBatchBackoff {
+		time.Sleep(wait)
+		req.Attempt, req.Epoch = 0, c.epoch
+		if admitted {
+			req.Attempt = n
+		}
+		body, err := json.Marshal(req)
+		if err != nil {
+			return nsBatchReply{}, err
+		}
+		if len(body) > maxNativeBatchBytes {
+			return nsBatchReply{}, errNSBatchUnsupported
+		}
+		resp, data, err := c.cfg.signAndDoLimit(context.Background(), http.MethodPost, nativeBatchNamespace, body,
+			map[string]string{"Content-Type": "application/json"}, maxNativeBatchBytes)
+		if err != nil {
+			admitted, lastErr = true, err
+			continue
+		}
+		switch {
+		case resp.StatusCode == http.StatusOK:
+			var reply nsBatchReply
+			if err := json.Unmarshal(data, &reply); err != nil || reply.Version != nativeBatchVersion || len(reply.Items) != len(items) {
+				return nsBatchReply{}, fmt.Errorf("namespace batch reply not understood: %v", err)
+			}
+			c.epoch = reply.Epoch
+			return reply, nil
+		case resp.StatusCode == http.StatusServiceUnavailable:
+			lastErr = fmt.Errorf("namespace batch returned status %d: %s", resp.StatusCode, data)
+		case !admitted:
+			return nsBatchReply{}, errNSBatchUnsupported // refused before it was admitted: nothing ran
+		default:
+			return nsBatchReply{}, fmt.Errorf("namespace batch returned status %d: %s", resp.StatusCode, data)
+		}
+	}
+	if !admitted {
+		return nsBatchReply{}, errNSBatchUnsupported
+	}
+	return nsBatchReply{}, lastErr
+}
+
+// runNamespaceBatches settles entries 0..n-1 in order through c. A mapping failure (dests[i] == "") is
+// settled by fail with errs[i]; an entry of a batch whose outcome is unknown by fail with that error.
+// It returns n, or the first entry not yet settled when the peer refused the batches before any ran.
+func runNamespaceBatches(c *nsBatchClient, base nsBatchRequest, width int, sources, dests []string, errs []error,
+	settle func(i int, o nsBatchOutcome), fail func(i int, err error)) int {
+	n := len(sources)
+	for pos := 0; pos < n; {
+		if dests[pos] == "" {
+			fail(pos, errs[pos])
+			pos++
+			continue
+		}
+		var items []nsBatchEntry
+		for j := pos; j < n && len(items) < width && dests[j] != ""; j++ {
+			items = append(items, nsBatchEntry{Source: sources[j], Dest: dests[j]})
+		}
+		reply, err := c.send(base, items)
+		if errors.Is(err, errNSBatchUnsupported) {
+			return pos
+		}
+		if err != nil {
+			err = fmt.Errorf("namespace batch outcome unknown: %w", err)
+			for k := range items {
+				fail(pos+k, err)
+			}
+			pos += len(items)
+			continue
+		}
+		k := 0
+		for ; k < len(reply.Items) && reply.Items[k].Stage != "skip"; k++ {
+			settle(pos+k, reply.Items[k])
+		}
+		if k == 0 {
+			err := errors.New("namespace batch attempted no entry")
+			for k := range items {
+				fail(pos+k, err)
+			}
+			k = len(items)
+		}
+		pos += k
+	}
+	return n
+}
+
+// nsBatchStats is a committed entry's statistics: the store already held every chunk.
+func nsBatchStats(o nsBatchOutcome) syncStats {
+	return syncStats{LogicalBytes: o.Size, TotalChunks: o.Chunks, ChunksReused: o.Chunks, BytesAvoided: o.Size, Unchanged: btoi(o.Unchanged)}
+}
+
+// nsForkError is a fork entry's failure as replicateObject reports it.
+func nsForkError(o nsBatchOutcome) error {
+	switch {
+	case o.Stage == "source" && o.Status == http.StatusNotFound:
+		return fmt.Errorf("replicate: %w", fmt.Errorf("%w: status %d: %s", errSyncDescriptorMissing, o.Status, o.Body))
+	case o.Stage == "source":
+		return fmt.Errorf("replicate: source object descriptor failed: status %d: %s", o.Status, o.Body)
+	case o.Stage == "dest":
+		return fmt.Errorf("replicate: describe destination failed: source object descriptor failed: status %d: %s", o.Status, o.Body)
+	case o.Stage == "conflict", o.Stage == "commit" && o.Status == http.StatusPreconditionFailed:
+		return fmt.Errorf("replicate: %w", errSyncRemoteConflict)
+	case o.Stage == "commit":
+		return fmt.Errorf("replicate: commit failed: status %d: %s", o.Status, o.Body)
+	}
+	return fmt.Errorf("replicate: namespace batch answered %q", o.Stage)
+}
+
+// nsRestoreError is a restore entry's failure as restoreObject reports it.
+func nsRestoreError(o nsBatchOutcome, bucket, key string) error {
+	switch {
+	case o.Stage == "snapshot":
+		var eb syncErrorBody
+		_ = json.Unmarshal(o.Body, &eb)
+		return fmt.Errorf("restore: %w", &snapshotDescribeError{status: o.Status, code: eb.Code, body: string(o.Body)})
+	case o.Stage == "dest":
+		return fmt.Errorf("restore: describe destination failed: source object descriptor failed: status %d: %s", o.Status, o.Body)
+	case o.Stage == "conflict":
+		return fmt.Errorf("restore: destination %s/%s already exists with different content (conflict)", bucket, key)
+	case o.Stage == "commit" && o.Status == http.StatusPreconditionFailed:
+		return fmt.Errorf("restore: %w", errSyncRemoteConflict)
+	case o.Stage == "commit":
+		return fmt.Errorf("restore: commit failed: status %d: %s", o.Status, o.Body)
+	}
+	return fmt.Errorf("restore: namespace batch answered %q", o.Stage)
+}
+
+// sameNamespaceStore reports whether two peers are one store reached with one identity.
+func sameNamespaceStore(a, b syncClientConfig) bool {
+	return sameRestoreEndpoint(a, b) && a.Creds == b.Creds && a.Region == b.Region
+}
+
+// forkNamespaceBatches forks objects through ordered namespace batches (DF121). It returns how many
+// objects it settled: fewer than all when the store refused the batches, and the rest take the
+// per-object path.
+func forkNamespaceBatches(cfg namespaceReplicateConfig, session *syncSession, objects []xmlContent, result *nsReplicateResult) int {
+	if nsBatchWidth <= 0 || !cfg.DestMustBeAbsent || cfg.PreferAuthority || !sameNamespaceStore(cfg.Source, cfg.Dest) {
+		return 0
+	}
+	dst, err := session.discover(cfg.Dest)
+	if err != nil || dst.NamespaceBatch <= 0 {
+		return 0
+	}
+	n := len(objects)
+	sources, dests, errs := make([]string, n), make([]string, n), make([]error, n)
+	for i, obj := range objects {
+		sources[i] = obj.Key
+		dests[i], errs[i] = namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, obj.Key)
+		if errs[i] != nil {
+			dests[i] = ""
+		}
+	}
+	c := &nsBatchClient{cfg: cfg.Dest, token: newUUIDv7(), epoch: dst.NamespaceBatchEpoch}
+	base := nsBatchRequest{Op: "fork", SourceBucket: cfg.Source.Bucket, DestBucket: cfg.Dest.Bucket, IfUnchanged: cfg.IfUnchanged}
+	return runNamespaceBatches(c, base, min(nsBatchWidth, dst.NamespaceBatch), sources, dests, errs,
+		func(i int, o nsBatchOutcome) {
+			if o.Stage == "done" {
+				result.add(sources[i], dests[i], nsBatchStats(o), nil)
+			} else {
+				result.add(sources[i], dests[i], syncStats{}, nsForkError(o))
+			}
+		},
+		func(i int, err error) {
+			if dests[i] == "" {
+				result.Failed++
+				result.Failures = append(result.Failures, nsReplicateFailure{Key: sources[i], Err: err})
+				return
+			}
+			result.add(sources[i], dests[i], syncStats{}, fmt.Errorf("replicate: %w", err))
+		})
+}
+
+// restoreNamespaceBatches is forkNamespaceBatches for a snapshot restore into the snapshot's own store.
+func restoreNamespaceBatches(cfg restoreNamespaceConfig, show snapshotShowResponse, session *syncSession, snapSession string, result *nsReplicateResult) int {
+	if nsBatchWidth <= 0 || !sameNamespaceStore(cfg.Snapshot, cfg.Dest) {
+		return 0
+	}
+	dst, err := session.discover(cfg.Dest)
+	if err != nil || dst.NamespaceBatch <= 0 {
+		return 0
+	}
+	n := len(show.Entries)
+	sources, dests, errs := make([]string, n), make([]string, n), make([]error, n)
+	for i, e := range show.Entries {
+		sources[i] = e.Key
+		dests[i], errs[i] = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)
+		if errs[i] != nil {
+			dests[i] = ""
+		}
+	}
+	c := &nsBatchClient{cfg: cfg.Dest, token: newUUIDv7(), epoch: dst.NamespaceBatchEpoch}
+	base := nsBatchRequest{Op: "restore", Snapshot: cfg.SnapshotID, Session: snapSession, DestBucket: cfg.Dest.Bucket}
+	return runNamespaceBatches(c, base, min(nsBatchWidth, dst.NamespaceBatch), sources, dests, errs,
+		func(i int, o nsBatchOutcome) {
+			if o.Stage == "done" {
+				result.add(sources[i], dests[i], nsBatchStats(o), nil)
+			} else {
+				result.add(sources[i], dests[i], syncStats{}, nsRestoreError(o, cfg.Dest.Bucket, dests[i]))
+			}
+		},
+		func(i int, err error) {
+			if dests[i] == "" {
+				result.Failed++
+				result.Failures = append(result.Failures, nsReplicateFailure{Key: sources[i], Err: err})
+				return
+			}
+			result.add(sources[i], dests[i], syncStats{}, fmt.Errorf("restore: %w", err))
+		})
 }
 
 // replicateAuthorityNamespace is replicateEach for -authority namespaces whose destination cannot be read
@@ -73467,10 +74385,13 @@ func restoreNamespace(cfg restoreNamespaceConfig) (nsReplicateResult, error) {
 		session.discover(cfg.Snapshot)
 		session.discover(cfg.Dest)
 	}
-	n, width := len(show.Entries), max(1, restoreLookahead)
+	// DF121: ordered namespace batches when the destination is the snapshot's own store; any rest (the
+	// store refused them before they ran) takes the per-entry pipeline.
+	entries := show.Entries[restoreNamespaceBatches(cfg, show, session, snapSession, &result):]
+	n, width := len(entries), max(1, restoreLookahead)
 	steps := make([]*restoreStep, n)
 	launch := func(j, finished int) {
-		e := show.Entries[j]
+		e := entries[j]
 		st := &restoreStep{key: e.Key, issued: finished, described: make(chan struct{}), ready: make(chan struct{})}
 		steps[j] = st
 		st.dst, st.err = namespaceDestKey(show.SourcePrefix, cfg.DestPrefix, e.Key)
