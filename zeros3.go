@@ -33379,12 +33379,226 @@ const (
 )
 
 type deleteObjectsRequestXML struct {
-	XMLName xml.Name `xml:"Delete"`
-	Quiet   bool     `xml:"Quiet"`
-	Objects []struct {
-		Key       *string `xml:"Key"`
-		VersionID string  `xml:"VersionId"`
-	} `xml:"Object"`
+	XMLName xml.Name          `xml:"Delete"`
+	Quiet   bool              `xml:"Quiet"`
+	Objects []deleteObjectXML `xml:"Object"`
+}
+
+type deleteObjectXML struct {
+	Key       *string `xml:"Key"`
+	VersionID string  `xml:"VersionId"`
+}
+
+// parseDeleteObjects decodes a DeleteObjects body exactly as xml.Unmarshal
+// into deleteObjectsRequestXML does. The plain shape every client sends (an
+// optional UTF-8 declaration, <Delete> with at most a default namespace,
+// Quiet and Object members of only Key and VersionId, the predefined and
+// numeric character references) is read directly; anything else -- comments,
+// CDATA, unknown or repeated members, self-closing tags, a raw CR, "]]>", a
+// character XML forbids -- goes to xml.Unmarshal, so the fast path only ever
+// accepts what encoding/xml accepts and yields the same value (DF123: the
+// reflective decoder was 80% of a 1000-key request's handler time).
+func parseDeleteObjects(body []byte) (deleteObjectsRequestXML, error) {
+	if req, ok := parseDeleteObjectsPlain(body); ok {
+		return req, nil
+	}
+	var req deleteObjectsRequestXML
+	err := xml.Unmarshal(body, &req)
+	return req, err
+}
+
+func parseDeleteObjectsPlain(b []byte) (req deleteObjectsRequestXML, ok bool) {
+	for _, d := range [...]string{`<?xml version="1.0" encoding="UTF-8"?>`, `<?xml version="1.0" encoding="utf-8"?>`, `<?xml version="1.0"?>`} {
+		if len(b) >= len(d) && string(b[:len(d)]) == d {
+			b = b[len(d):]
+			break
+		}
+	}
+	b = xmlSkipSpace(b)
+	if b, ok = xmlCut(b, "<Delete"); !ok {
+		return req, false
+	}
+	if rest, ok := xmlCut(b, ` xmlns="`); ok {
+		i := 0
+		for i < len(rest) && rest[i] >= 0x20 && rest[i] < utf8.RuneSelf && rest[i] != '"' && rest[i] != '&' && rest[i] != '<' {
+			i++
+		}
+		if i == len(rest) || rest[i] != '"' {
+			return req, false
+		}
+		req.XMLName.Space, b = string(rest[:i]), rest[i+1:]
+	}
+	if b, ok = xmlCut(b, ">"); !ok {
+		return req, false
+	}
+	req.XMLName.Local = "Delete"
+	quiet := false
+	for {
+		b = xmlSkipSpace(b)
+		var text string
+		switch {
+		case xmlHas(b, "</Delete>"):
+			return req, true // what follows the root is not read, as in xml.Unmarshal
+		case xmlHas(b, "<Quiet>"):
+			if quiet {
+				return req, false
+			}
+			quiet = true
+			if text, b, ok = xmlPlainElem(b[len("<Quiet>"):], "</Quiet>"); !ok {
+				return req, false
+			}
+			if text != "" {
+				v, err := strconv.ParseBool(strings.TrimSpace(text))
+				if err != nil {
+					return req, false
+				}
+				req.Quiet = v
+			}
+		case xmlHas(b, "<Object>"):
+			b = b[len("<Object>"):]
+			var o deleteObjectXML
+			hasVersion := false
+		members:
+			for {
+				b = xmlSkipSpace(b)
+				switch {
+				case xmlHas(b, "</Object>"):
+					b = b[len("</Object>"):]
+					break members
+				case xmlHas(b, "<Key>") && o.Key == nil:
+					if text, b, ok = xmlPlainElem(b[len("<Key>"):], "</Key>"); !ok {
+						return req, false
+					}
+					o.Key = &text
+				case xmlHas(b, "<VersionId>") && !hasVersion:
+					hasVersion = true
+					if o.VersionID, b, ok = xmlPlainElem(b[len("<VersionId>"):], "</VersionId>"); !ok {
+						return req, false
+					}
+				default:
+					return req, false
+				}
+			}
+			req.Objects = append(req.Objects, o)
+		default:
+			return req, false
+		}
+	}
+}
+
+func xmlHas(b []byte, s string) bool { return len(b) >= len(s) && string(b[:len(s)]) == s }
+
+func xmlCut(b []byte, s string) ([]byte, bool) {
+	if !xmlHas(b, s) {
+		return b, false
+	}
+	return b[len(s):], true
+}
+
+// xmlSkipSpace skips the whitespace a plain document puts between elements
+// (a CR is left for xml.Unmarshal, which rewrites it).
+func xmlSkipSpace(b []byte) []byte {
+	for len(b) > 0 && (b[0] == ' ' || b[0] == '\t' || b[0] == '\n') {
+		b = b[1:]
+	}
+	return b
+}
+
+// xmlPlainElem decodes the character data of an element whose start tag was
+// consumed, up to its end tag, and returns what follows that tag. ok is false
+// for anything encoding/xml would treat otherwise or reject.
+func xmlPlainElem(b []byte, end string) (string, []byte, bool) {
+	i := 0
+	for i < len(b) && b[i] != '<' && b[i] != '&' && b[i] != '\r' && b[i] >= 0x20 && b[i] < utf8.RuneSelf && !(b[i] == '>' && i >= 2 && b[i-1] == ']' && b[i-2] == ']') {
+		i++
+	}
+	if i < len(b) && b[i] == '<' { // the common case: plain ASCII text
+		if !xmlHas(b[i:], end) {
+			return "", b, false
+		}
+		return string(b[:i]), b[i+len(end):], true
+	}
+	var out []byte
+	out = append(out, b[:i]...)
+	raw := 0 // where the current run of unescaped bytes began (for "]]>")
+	for i < len(b) {
+		c := b[i]
+		switch {
+		case c == '<':
+			if !xmlHas(b[i:], end) {
+				return "", b, false
+			}
+			return string(out), b[i+len(end):], true
+		case c == '&':
+			j := i + 1
+			var r rune
+			if j < len(b) && b[j] == '#' {
+				j++
+				base := 10
+				if j < len(b) && b[j] == 'x' {
+					base, j = 16, j+1
+				}
+				k := j
+				for j < len(b) && j-k < 8 && (b[j] >= '0' && b[j] <= '9' || base == 16 && (b[j]|0x20 >= 'a' && b[j]|0x20 <= 'f')) {
+					j++
+				}
+				if j == k || j >= len(b) || b[j] != ';' {
+					return "", b, false
+				}
+				n, err := strconv.ParseUint(string(b[k:j]), base, 32)
+				if err != nil || !xmlCharOK(rune(n)) {
+					return "", b, false
+				}
+				r = rune(n)
+			} else {
+				k := j
+				for j < len(b) && j-k < 4 && b[j] >= 'a' && b[j] <= 'z' {
+					j++
+				}
+				if j >= len(b) || b[j] != ';' {
+					return "", b, false
+				}
+				switch string(b[k:j]) {
+				case "lt":
+					r = '<'
+				case "gt":
+					r = '>'
+				case "amp":
+					r = '&'
+				case "apos":
+					r = '\''
+				case "quot":
+					r = '"'
+				default:
+					return "", b, false
+				}
+			}
+			out = utf8.AppendRune(out, r)
+			i, raw = j+1, j+1
+		case c == '\r':
+			return "", b, false
+		case c < utf8.RuneSelf:
+			if c < 0x20 && c != '\t' && c != '\n' || c == '>' && i-raw >= 2 && b[i-1] == ']' && b[i-2] == ']' {
+				return "", b, false
+			}
+			out = append(out, c)
+			i++
+		default:
+			r, size := utf8.DecodeRune(b[i:])
+			if r == utf8.RuneError && size == 1 || !xmlCharOK(r) {
+				return "", b, false
+			}
+			out = append(out, b[i:i+size]...)
+			i += size
+		}
+	}
+	return "", b, false
+}
+
+// xmlCharOK is the XML 1.0 Char production (encoding/xml isInCharacterRange).
+func xmlCharOK(r rune) bool {
+	return r == 0x09 || r == 0x0A || r == 0x0D || r >= 0x20 && r <= 0xD7FF ||
+		r >= 0xE000 && r <= 0xFFFD || r >= 0x10000 && r <= 0x10FFFF
 }
 
 type deletedXML struct {
@@ -33407,8 +33621,8 @@ type deleteResultXML struct {
 // together. Per-key errors and the quiet response are unchanged.
 func (srv *Server) handleDeleteObjects(w http.ResponseWriter, bucket string, body []byte) {
 	res := "/" + bucket
-	var req deleteObjectsRequestXML
-	if err := xml.Unmarshal(body, &req); err != nil {
+	req, err := parseDeleteObjects(body)
+	if err != nil {
 		writeS3Error(w, "MalformedXML", "the Delete request body could not be parsed", res)
 		return
 	}
