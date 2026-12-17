@@ -1,0 +1,28 @@
+=== RUN   TestMA4702NativeTinyRepackCollection
+=== RUN   TestMA4702NativeTinyRepackCollection/unique-false-target-0
+    zeros3_ma4702_test.go:176: MA4702 unique=false target=0 packs_before=32 packs_after=32 initial_blocks=262144 repacked_blocks=262144 final_stub_sidecar=393216 objects=1 proof_bytes=204616 same_remote_object_member_bytes=201344 retained_remote_object_bytes=204616 carry_proven=0
+    zeros3_ma4702_test.go:248: MA4702 collect unique=false target=0 deleted=0 retained=204616 objects=1 local_packs_removed=0
+=== RUN   TestMA4702NativeTinyRepackCollection/unique-false-target-32768
+    zeros3_ma4702_test.go:176: MA4702 unique=false target=32768 packs_before=32 packs_after=6 initial_blocks=262144 repacked_blocks=221184 final_stub_sidecar=73728 objects=1 proof_bytes=199904 same_remote_object_member_bytes=199264 retained_remote_object_bytes=199904 carry_proven=32
+    zeros3_ma4702_test.go:248: MA4702 collect unique=false target=32768 deleted=0 retained=199904 objects=1 local_packs_removed=0
+=== RUN   TestMA4702NativeTinyRepackCollection/unique-false-target-524288
+    zeros3_ma4702_test.go:176: MA4702 unique=false target=524288 packs_before=32 packs_after=1 initial_blocks=262144 repacked_blocks=200704 final_stub_sidecar=12288 objects=1 proof_bytes=198864 same_remote_object_member_bytes=198864 retained_remote_object_bytes=198864 carry_proven=32
+    zeros3_ma4702_test.go:248: MA4702 collect unique=false target=524288 deleted=0 retained=198864 objects=1 local_packs_removed=0
+=== RUN   TestMA4702NativeTinyRepackCollection/unique-true-target-0
+    zeros3_ma4702_test.go:176: MA4702 unique=true target=0 packs_before=32 packs_after=32 initial_blocks=262144 repacked_blocks=262144 final_stub_sidecar=393216 objects=32 proof_bytes=201344 same_remote_object_member_bytes=6292 retained_remote_object_bytes=6292 carry_proven=0
+    zeros3_ma4702_test.go:248: MA4702 collect unique=true target=0 deleted=195052 retained=6292 objects=1 local_packs_removed=32
+=== RUN   TestMA4702NativeTinyRepackCollection/unique-true-target-32768
+    zeros3_ma4702_test.go:176: MA4702 unique=true target=32768 packs_before=32 packs_after=6 initial_blocks=262144 repacked_blocks=221184 final_stub_sidecar=73728 objects=6 proof_bytes=199264 same_remote_object_member_bytes=37352 retained_remote_object_bytes=37352 carry_proven=32
+    zeros3_ma4702_test.go:248: MA4702 collect unique=true target=32768 deleted=161912 retained=37352 objects=1 local_packs_removed=6
+=== RUN   TestMA4702NativeTinyRepackCollection/unique-true-target-524288
+    zeros3_ma4702_test.go:176: MA4702 unique=true target=524288 packs_before=32 packs_after=1 initial_blocks=262144 repacked_blocks=200704 final_stub_sidecar=12288 objects=1 proof_bytes=198864 same_remote_object_member_bytes=198864 retained_remote_object_bytes=198864 carry_proven=32
+    zeros3_ma4702_test.go:248: MA4702 collect unique=true target=524288 deleted=0 retained=198864 objects=1 local_packs_removed=1
+--- PASS: TestMA4702NativeTinyRepackCollection (2.15s)
+    --- PASS: TestMA4702NativeTinyRepackCollection/unique-false-target-0 (0.35s)
+    --- PASS: TestMA4702NativeTinyRepackCollection/unique-false-target-32768 (0.19s)
+    --- PASS: TestMA4702NativeTinyRepackCollection/unique-false-target-524288 (0.17s)
+    --- PASS: TestMA4702NativeTinyRepackCollection/unique-true-target-0 (0.85s)
+    --- PASS: TestMA4702NativeTinyRepackCollection/unique-true-target-32768 (0.31s)
+    --- PASS: TestMA4702NativeTinyRepackCollection/unique-true-target-524288 (0.27s)
+PASS
+ok  	zeros3	3.179s

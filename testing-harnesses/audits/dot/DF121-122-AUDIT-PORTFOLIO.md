@@ -28,7 +28,7 @@ uses its own named DF119/120 pin.
   after direct offload to 96 KiB with fan-in four, with 28 KiB extra
   scoped pre-offload overlap. [MA4692](ma4692/README.md) reproduced
   local savings with live roots but enlarged independent survivors’
-  remote units. [MA4702](ma4702/PLAN.md) tests actual collection.
+  remote units. [MA4702](ma4702/README.md) confirmed it in actual collection.
   [LR1148](lr1148/README.md) separates shared from independent lifetimes.
 
 ## Held or deliberately left unchanged
