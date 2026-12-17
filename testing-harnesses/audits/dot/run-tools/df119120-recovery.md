@@ -6,7 +6,7 @@ Neither the owner branch nor any other working branch is writable.
 
 Do not duplicate a live native run. The current explicitly named
 tail is MA4600, MA4602, MA4604, MA4606, MA4608, MA4610, MA4612,
-MA4614, MA4616, MA4618, MA4620, MA4622, MA4624 and MA4626.
+MA4614, MA4616, MA4618, MA4620, MA4622, MA4624, MA4626 and MA4628.
 Read STATE.md for newer receipt links before choosing the remaining subset.
 Check for later checkpoints before using this list. Verify the
 exact owner and both locks; verify existing phase receipts and
@@ -16,3 +16,12 @@ a complete input phase because a later independent stage failed.
 If a prerequisite is blocked, other ready lanes can continue.
 Only the verified GitHub connector writes audit/dot. Preserve
 private analysis and local generated inputs during any attach gap.
+
+An optional read-only view is
+`python3 run-tools/inspect-checked-phases.py --require focus,race maNNNN`
+for stages with those labels (use the actual labels for each gate).
+It checks the pinned engine and receipt log digests and reports
+incomplete or missing evidence, not elapsed runtime or replayed tests.
+The phase runner still checks each original input fingerprint when
+resuming, and a compiler phase requires its exact executable or a
+recovery of the verified artifact. Do not infer a pass from a log alone.
