@@ -1,0 +1,3 @@
+# MA4920: avoid a digest slot rehash on duplicate-only hits at half-full
+
+A duplicate still needs the existing lookup and exact first/last-length rules but no new slot. Probe the guarded reorder, preserving slot seed, collision handling, insertion indexes, and capacity on genuinely new insertions. Check mixed add/put state and exact whole stats on 1,000/1,024/1,048 unique live chunks with duplicates rotated through stock controls. The middle case can avoid a needless slot doubling; the flanking controls test whether it shifts cost elsewhere. Actual ordinary/race resource checks govern whether a future clean patch is worth the complexity. No claim of broad benefit based on a capacity cliff alone.
