@@ -2,7 +2,7 @@
 
 ## Active audit: DF119/120 native owner; earlier evidence kept pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T01:43:19+00:00; expires 2026-12-17T02:28:19+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T02:11:45+00:00; expires 2026-12-17T02:56:45+00:00.
 - Immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -33,9 +33,8 @@
   inventory write formatting controls, not a capture change.
 - [MA4654](ma4654/PLAN.md) makes a wide group through the real signed
   offload writer and sidecars before deciding about ordered-roster reuse.
-- [MA4650](ma4650/PLAN.md) qualifies the plain-pack-only verifier
-  with short-response retry. [MA4652](ma4652/PLAN.md) independently
-  qualifies the genuine bundle ring and wraps its footer on signed input.
+- [MA4652](ma4652/PLAN.md) genuine bundle ring is active; it is
+  independent of the already qualified plain-pack-only verifier.
 - [MA4636](ma4636/PLAN.md): typed one-marshal registry seal, requeued after
   its copied mount precheck prevented any test from running.
 - [MA4648](ma4648/PLAN.md) repeats the actual-ext4 accounting holdout (requeued with runtime GOROOT)
@@ -83,7 +82,8 @@
 
 - [MA4610](ma4610/README.md) handled six plain packs at equal full SHA and
   GET bytes; ordinary allocation 38.0→1.91 MB, with genuine bundle control.
-  No standalone promotion before MA4650.
+  [MA4650](ma4650/README.md) now qualifies the clean patch, including
+  exact signed partial-body retry, both builds and inverse.
 
 - [Audit portfolio](DF119-120-AUDIT-PORTFOLIO.md) indexes qualified
   patches, source owner and held experiments. [MA4624](ma4624/README.md)

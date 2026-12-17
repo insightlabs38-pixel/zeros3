@@ -1,0 +1,40 @@
+=== RUN   TestDF119RemoteProofFaults
+--- PASS: TestDF119RemoteProofFaults (3.61s)
+=== RUN   TestDF119RepairRestoredLinkedArtifact
+--- PASS: TestDF119RepairRestoredLinkedArtifact (3.91s)
+=== RUN   TestDF119BaseCapture
+--- PASS: TestDF119BaseCapture (2.20s)
+=== RUN   TestDF119RestoreResume
+--- PASS: TestDF119RestoreResume (2.13s)
+=== RUN   TestDF119DurableBatchError
+--- PASS: TestDF119DurableBatchError (0.00s)
+=== RUN   TestDF119BaseCaptureCrash
+--- PASS: TestDF119BaseCaptureCrash (2.00s)
+=== RUN   TestDF38ManagedBackupSurvivesCollect
+--- PASS: TestDF38ManagedBackupSurvivesCollect (1.74s)
+=== RUN   TestDF38CreateCrashTable
+=== RUN   TestDF38CreateCrashTable/backup-captured
+=== RUN   TestDF38CreateCrashTable/backup-staged
+=== RUN   TestDF38CreateCrashTable/backup-manifest
+=== RUN   TestDF38CreateCrashTable/managed-intent
+=== RUN   TestDF38CreateCrashTable/managed-registry-put
+=== RUN   TestDF38CreateCrashTable/managed-fenced
+=== RUN   TestDF38CreateCrashTable/backup-committed
+--- PASS: TestDF38CreateCrashTable (8.29s)
+    --- PASS: TestDF38CreateCrashTable/backup-captured (1.20s)
+    --- PASS: TestDF38CreateCrashTable/backup-staged (1.25s)
+    --- PASS: TestDF38CreateCrashTable/backup-manifest (1.28s)
+    --- PASS: TestDF38CreateCrashTable/managed-intent (1.05s)
+    --- PASS: TestDF38CreateCrashTable/managed-registry-put (1.18s)
+    --- PASS: TestDF38CreateCrashTable/managed-fenced (1.03s)
+    --- PASS: TestDF38CreateCrashTable/backup-committed (1.30s)
+=== RUN   TestMA4650IndividualAndBundleRetry
+=== RUN   TestMA4650IndividualAndBundleRetry/individual
+    zeros3_ma4650_test.go:64: MA4650 kind=individual full_verified=1201236 attempts=2 retries=1
+=== RUN   TestMA4650IndividualAndBundleRetry/bundle
+    zeros3_ma4650_test.go:64: MA4650 kind=bundle full_verified=6679438 attempts=2 retries=1
+--- PASS: TestMA4650IndividualAndBundleRetry (2.37s)
+    --- PASS: TestMA4650IndividualAndBundleRetry/individual (0.98s)
+    --- PASS: TestMA4650IndividualAndBundleRetry/bundle (1.38s)
+PASS
+ok  	zeros3	27.319s

@@ -22,3 +22,10 @@ motivates making padding an explicit part of the cost. Its alignment
 policy works on separate EC pools and is not borrowed here. Replay
 with `node frontier.js`; the candidate widths go to native ext4 checks
 in MA4646. No packing default is inferred.
+
+After the native MA4646 cliff, \`node format-budget.js\` reproduced both
+legacy-header-on-v2 cap controls. The exact v2 model predicts 2.523 MB
+with a hard 4 KiB cap plus oversized singletons on the mixed fixture,
+versus 1.683 MB if those oversized rows can use their pre-paid second
+block for following tiny records. Both are hypothetical policies;
+the format-aware native follow-up tests them along with an 8 KiB cap.
