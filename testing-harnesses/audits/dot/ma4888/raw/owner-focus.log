@@ -1,0 +1,45 @@
+=== RUN   TestMA4888KnownLengthSizing
+=== RUN   TestMA4888KnownLengthSizing/201326592
+    probe_test.go:76: MA4888 fixture=201326592 refs=3072 wire=286081
+    probe_test.go:101: MA4888 size=201326592 r=0 arm=0 alloc=371680 cpu_ns=1422000 ns=1041772
+    probe_test.go:101: MA4888 size=201326592 r=0 arm=1 alloc=542352 cpu_ns=2731000 ns=1463234
+    probe_test.go:101: MA4888 size=201326592 r=0 arm=2 alloc=354472 cpu_ns=1065000 ns=771329
+    probe_test.go:101: MA4888 size=201326592 r=1 arm=1 alloc=348864 cpu_ns=1199000 ns=849693
+    probe_test.go:101: MA4888 size=201326592 r=1 arm=2 alloc=406688 cpu_ns=945000 ns=659616
+    probe_test.go:101: MA4888 size=201326592 r=1 arm=0 alloc=348720 cpu_ns=1109000 ns=827078
+    probe_test.go:101: MA4888 size=201326592 r=2 arm=2 alloc=436256 cpu_ns=931000 ns=648775
+    probe_test.go:101: MA4888 size=201326592 r=2 arm=0 alloc=474648 cpu_ns=1543000 ns=1562083
+    probe_test.go:101: MA4888 size=201326592 r=2 arm=1 alloc=374504 cpu_ns=1167000 ns=789988
+    probe_test.go:101: MA4888 size=201326592 r=3 arm=0 alloc=375752 cpu_ns=1411000 ns=992118
+    probe_test.go:101: MA4888 size=201326592 r=3 arm=1 alloc=481152 cpu_ns=1447000 ns=1074292
+    probe_test.go:101: MA4888 size=201326592 r=3 arm=2 alloc=354632 cpu_ns=1743000 ns=1243632
+    probe_test.go:101: MA4888 size=201326592 r=4 arm=1 alloc=557304 cpu_ns=1271000 ns=763327
+    probe_test.go:101: MA4888 size=201326592 r=4 arm=2 alloc=379272 cpu_ns=1539000 ns=1061357
+    probe_test.go:101: MA4888 size=201326592 r=4 arm=0 alloc=396560 cpu_ns=1051000 ns=727118
+    probe_test.go:101: MA4888 size=201326592 r=5 arm=2 alloc=367144 cpu_ns=1681000 ns=1309342
+    probe_test.go:101: MA4888 size=201326592 r=5 arm=0 alloc=363464 cpu_ns=1748000 ns=1336698
+    probe_test.go:101: MA4888 size=201326592 r=5 arm=1 alloc=419152 cpu_ns=978000 ns=688784
+=== RUN   TestMA4888KnownLengthSizing/738197504
+    probe_test.go:76: MA4888 fixture=738197504 refs=11264 wire=1051692
+    probe_test.go:101: MA4888 size=738197504 r=0 arm=0 alloc=1609136 cpu_ns=15741000 ns=10466453
+    probe_test.go:101: MA4888 size=738197504 r=0 arm=1 alloc=1120928 cpu_ns=47393000 ns=26824575
+    probe_test.go:101: MA4888 size=738197504 r=0 arm=2 alloc=1143040 cpu_ns=8039000 ns=5656197
+    probe_test.go:101: MA4888 size=738197504 r=1 arm=1 alloc=1253656 cpu_ns=4489000 ns=2680140
+    probe_test.go:101: MA4888 size=738197504 r=1 arm=2 alloc=1134920 cpu_ns=2849000 ns=2056824
+    probe_test.go:101: MA4888 size=738197504 r=1 arm=0 alloc=1318568 cpu_ns=2822000 ns=1785560
+    probe_test.go:101: MA4888 size=738197504 r=2 arm=2 alloc=1121848 cpu_ns=3659000 ns=2359061
+    probe_test.go:101: MA4888 size=738197504 r=2 arm=0 alloc=1119168 cpu_ns=4056000 ns=2974429
+    probe_test.go:101: MA4888 size=738197504 r=2 arm=1 alloc=1156800 cpu_ns=6035000 ns=4452060
+    probe_test.go:101: MA4888 size=738197504 r=3 arm=0 alloc=1184976 cpu_ns=2919000 ns=1840032
+    probe_test.go:101: MA4888 size=738197504 r=3 arm=1 alloc=1158712 cpu_ns=2363000 ns=1654932
+    probe_test.go:101: MA4888 size=738197504 r=3 arm=2 alloc=1744672 cpu_ns=5885000 ns=3780471
+    probe_test.go:101: MA4888 size=738197504 r=4 arm=1 alloc=1120448 cpu_ns=3335000 ns=2489577
+    probe_test.go:101: MA4888 size=738197504 r=4 arm=2 alloc=1223296 cpu_ns=9705000 ns=6772142
+    probe_test.go:101: MA4888 size=738197504 r=4 arm=0 alloc=1128144 cpu_ns=3247000 ns=1934044
+    probe_test.go:101: MA4888 size=738197504 r=5 arm=2 alloc=1526632 cpu_ns=7069000 ns=4479151
+    probe_test.go:101: MA4888 size=738197504 r=5 arm=0 alloc=1125736 cpu_ns=4073000 ns=2397499
+    probe_test.go:101: MA4888 size=738197504 r=5 arm=1 alloc=1305248 cpu_ns=2741000 ns=1508162
+--- PASS: TestMA4888KnownLengthSizing (1.96s)
+    --- PASS: TestMA4888KnownLengthSizing/201326592 (0.40s)
+    --- PASS: TestMA4888KnownLengthSizing/738197504 (1.55s)
+PASS

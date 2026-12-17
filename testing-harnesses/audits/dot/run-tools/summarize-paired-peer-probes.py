@@ -52,7 +52,7 @@ for lane in cfg["lanes"]:
     for group,values in sorted(groups.items()):
         count=cfg["rounds"]
         assert set(values)=={(r,a) for r in range(count) for a in cfg["arms"]}
-        for arm,label in [(None,"buffered controls"),*cfg["labels"].items()]:
+        for arm,label in [(None,"compact + append sizing" if args.stage=="ma4888" else "buffered controls"),*cfg["labels"].items()]:
             compare=cfg["comparators"]
             xs=[values[r,a] for r in range(count) for a in (compare if arm is None else (arm,))]
             wins=" / ".join(f"{sum(values[r,arm][k]<min(values[r,a][k] for a in compare) for r in range(count))}/{count}" for k in ("alloc","cpu_ns","ns")) if arm is not None else "controls"
