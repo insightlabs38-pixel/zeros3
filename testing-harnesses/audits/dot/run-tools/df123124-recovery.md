@@ -176,3 +176,8 @@ mismatch. Restore one with:
     python3 run-tools/pack-checked-test-scratch.py --restore maNNNN
 Do not reuse a missing alternate output before restoration; a log
 receipt alone is not a test-binary identity.
+
+A real scratch pressure pass reclaimed 95,849,396 bytes from three
+previously qualified alternate race executables. Their decoded SHA-256
+hashes independently matched the original artifact receipts. All three
+retain their original path markers and can be rehydrated on demand.
