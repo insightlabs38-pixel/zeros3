@@ -1,0 +1,21 @@
+=== RUN   TestMA4948IndependentCheckpointOpen
+    probe_test.go:69: MA4948 rows=640 r=0 arm=0 alloc=14679120 cpu_ns=93917000 ns=79450098 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=0 arm=1 alloc=14680488 cpu_ns=93166000 ns=79011404 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=0 arm=2 alloc=14673640 cpu_ns=99344000 ns=84822804 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=1 arm=1 alloc=14683096 cpu_ns=86856000 ns=75508642 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=1 arm=2 alloc=14686440 cpu_ns=92797000 ns=80521320 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=1 arm=0 alloc=14692216 cpu_ns=106985000 ns=88929924 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=2 arm=2 alloc=14693968 cpu_ns=101661000 ns=87305285 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=2 arm=0 alloc=14685536 cpu_ns=106465000 ns=94758747 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=2 arm=1 alloc=14686472 cpu_ns=334868000 ns=299359412 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=3 arm=0 alloc=14685752 cpu_ns=235507000 ns=183893244 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=3 arm=1 alloc=14689000 cpu_ns=108425000 ns=92588358 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=3 arm=2 alloc=14672784 cpu_ns=91449000 ns=78418438 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=4 arm=1 alloc=14677744 cpu_ns=97383000 ns=86088322 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=4 arm=2 alloc=14678048 cpu_ns=98724000 ns=86313191 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=4 arm=0 alloc=14685744 cpu_ns=106626000 ns=93554337 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=5 arm=2 alloc=14699232 cpu_ns=100832000 ns=84075545 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=5 arm=0 alloc=14678160 cpu_ns=92139000 ns=80089613 decoded=640
+    probe_test.go:69: MA4948 rows=640 r=5 arm=1 alloc=14680696 cpu_ns=94708000 ns=82644103 decoded=640
+--- PASS: TestMA4948IndependentCheckpointOpen (3.59s)
+PASS
