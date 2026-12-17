@@ -27,6 +27,9 @@ s=s[:j]+'''	var candidates []struct {lo,hi int64; sum [32]byte}
 			if shape=="scatter"{k=i*(len(candidates)-1)/11}
 			selected=append(selected,candidates[k])
 		}
+		spans:=make([][2]int64,len(selected))
+		for i,q:=range selected{spans[i]=[2]int64{q.lo,q.hi}}
+		t.Logf("MA4606 shape=%s proof_spans=%v",shape,spans)
 		for _,gap:=range []int64{-1,0,16<<10,64<<10}{
 			var windows [][2]int64
 			for _,q:=range selected{

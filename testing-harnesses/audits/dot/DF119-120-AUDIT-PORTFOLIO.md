@@ -7,6 +7,14 @@ and under race; two Linux builds. This is not a full authority run.
 
 ## Qualified standalone patches
 
+[MA4590](ma4590/README.md) combines the three independent backup
+changes below (scratch, directory walk and inventory paths) in one
+fresh stamp. All 18 affected owner tests plus a genuine packed holdout
+passed normal/race, both builds and exact inverse. Apply this bundle
+or the constituent patches, not both.
+
+
+
 - [MA4564: sparse backup scratch](ma4564/README.md). Preserves both
   link proofs and the durability barrier. [Packed holdout](ma4578/README.md):
   29% / 51% / 37% less process allocation for capture / linked / restore,
