@@ -2,7 +2,7 @@
 
 ## Active audit: DF121/122; prior owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T03:03:24+00:00; expires 2026-12-17T03:48:24+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T03:42:42+00:00; expires 2026-12-17T04:27:42+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -47,7 +47,8 @@
   [MA4714](ma4714/README.md) found that packed reads drive fresh-fork
   allocations; [MA4718](ma4718/README.md) cut signed fresh allocation about 88%;
   [MA4722](ma4722/README.md) separated pack opens from the allocation gain and [MA4724](ma4724/PLAN.md)
-  gates the independent clean patch.
+  gates the independent clean patch. [MA4726](ma4726/PLAN.md) measures
+  exactly adjacent local records before considering larger reads.
   [Curated portfolio](DF121-122-AUDIT-PORTFOLIO.md) tracks evidence and holdouts.
 
 - [MA4666](ma4666/README.md) typed registry codec qualified: five byte-exact
