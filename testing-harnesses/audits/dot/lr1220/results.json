@@ -1,0 +1,116 @@
+{
+  "minBytes": 131072,
+  "totals": [
+    {
+      "name": "free-requests",
+      "cases": 18018,
+      "stock": 18018,
+      "floorSized": 9009,
+      "minBoth": 9009,
+      "floorReversed": 9009,
+      "extraMinReversed": 0,
+      "onlyLargeFloorReversals": 0,
+      "subfloorReversals": 9009
+    },
+    {
+      "name": "small-req",
+      "cases": 18018,
+      "stock": 8772,
+      "floorSized": 4238,
+      "minBoth": 4222,
+      "floorReversed": 4534,
+      "extraMinReversed": 16,
+      "onlyLargeFloorReversals": 905,
+      "subfloorReversals": 3629
+    },
+    {
+      "name": "ia-shape",
+      "cases": 18018,
+      "stock": 757,
+      "floorSized": 691,
+      "minBoth": 691,
+      "floorReversed": 66,
+      "extraMinReversed": 0,
+      "onlyLargeFloorReversals": 66,
+      "subfloorReversals": 0
+    },
+    {
+      "name": "archive-shape",
+      "cases": 18018,
+      "stock": 63,
+      "floorSized": 63,
+      "minBoth": 63,
+      "floorReversed": 0,
+      "extraMinReversed": 0,
+      "onlyLargeFloorReversals": 0,
+      "subfloorReversals": 0
+    }
+  ],
+  "examples": [
+    {
+      "profile": "free-requests",
+      "size": 8192,
+      "live": 81,
+      "ageDays": 0
+    },
+    {
+      "profile": "free-requests",
+      "size": 8192,
+      "live": 81,
+      "ageDays": 1
+    },
+    {
+      "profile": "free-requests",
+      "size": 8192,
+      "live": 81,
+      "ageDays": 6
+    },
+    {
+      "profile": "free-requests",
+      "size": 8192,
+      "live": 81,
+      "ageDays": 7
+    },
+    {
+      "profile": "free-requests",
+      "size": 8192,
+      "live": 81,
+      "ageDays": 14
+    },
+    {
+      "profile": "free-requests",
+      "size": 8192,
+      "live": 81,
+      "ageDays": 29
+    },
+    {
+      "profile": "free-requests",
+      "size": 8192,
+      "live": 81,
+      "ageDays": 30
+    },
+    {
+      "profile": "free-requests",
+      "size": 8192,
+      "live": 81,
+      "ageDays": 31
+    },
+    {
+      "profile": "free-requests",
+      "size": 8192,
+      "live": 81,
+      "ageDays": 60
+    },
+    {
+      "profile": "free-requests",
+      "size": 8192,
+      "live": 81,
+      "ageDays": 90
+    }
+  ],
+  "siblings": {
+    "before": 1048576,
+    "isolated": 1048576,
+    "bundled": 131072
+  }
+}
