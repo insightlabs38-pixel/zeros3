@@ -41,7 +41,7 @@ export MA4772_FS="$out/stores"
   phase="owner-$p"
   exe="$out/tmp/owner-$p.test"
   export AUDIT_INPUT_KEY="$original"
-  run_executable_phase "$p-binary" "$out/raw/$p-binary.log" "$exe" go test "${args[@]}" -c -o "$exe" .
+  run_executable_phase "$p-binary" "$out/raw/$p-binary.log" "$exe" env GOGC=30 GOMEMLIMIT=1800MiB go test "${args[@]}" -c -o "$exe" .
   export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe")"
   run_phase "$phase" "$out/raw/$phase.log" env TMPDIR="$out/stores" "$exe" -test.count=1 -test.v -test.run "$tests"
  done

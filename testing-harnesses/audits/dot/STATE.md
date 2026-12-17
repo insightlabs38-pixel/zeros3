@@ -225,3 +225,9 @@
   DF123 atomic marker; MA4772 is a separate new-owner candidate.
   [LR1158](lr1158/README.md) models replay hint timing; no client
   policy or production default has changed.
+- [MA4768](ma4768/README.md) shows the one-locator candidate
+  helps wide persisted LIST; resident/legacy are held. MA4774
+  guards that shape, MA4776 isolates DeleteObjects allocations.
+- MA4772's first native compiler attempt was killed before tests.
+  Preserve its exact stamp; retry with a lower compiler heap
+  target, not a reduced test set. Independent stages continue.
