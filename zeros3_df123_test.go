@@ -267,3 +267,82 @@ func FuzzDF123DeleteObjectsParser(f *testing.F) {
 	}
 	f.Fuzz(func(t *testing.T, body []byte) { df123CheckDelete(t, body) })
 }
+
+// df123IncumbentRawQueryParams is parseRawQueryParams as of fe1f3f01.
+func df123IncumbentRawQueryParams(rawQuery string) (map[string]string, error) {
+	out := map[string]string{}
+	if rawQuery == "" {
+		return out, nil
+	}
+	for _, p := range strings.Split(rawQuery, "&") {
+		if p == "" {
+			continue
+		}
+		rawK, rawV := p, ""
+		if idx := strings.IndexByte(p, '='); idx >= 0 {
+			rawK, rawV = p[:idx], p[idx+1:]
+		}
+		dk, err := percentDecodeToBytes(rawK)
+		if err != nil {
+			return nil, err
+		}
+		dv, err := percentDecodeToBytes(rawV)
+		if err != nil {
+			return nil, err
+		}
+		key := string(dk)
+		if _, dup := out[key]; dup {
+			return nil, fmt.Errorf("duplicate query parameter %q", key)
+		}
+		out[key] = string(dv)
+	}
+	return out, nil
+}
+
+func df123QueryText(r *rand.Rand, n int) string {
+	const alpha = "%%%0123456789aAfFgG+/=&-_.~ zX"
+	b := make([]byte, r.IntN(n+1))
+	for i := range b {
+		b[i] = alpha[r.IntN(len(alpha))]
+		if r.IntN(40) == 0 {
+			b[i] = byte(r.IntN(256))
+		}
+	}
+	return string(b)
+}
+
+// TestDF123QueryDecoding: the allocation-free decoders agree with
+// percentDecodeToBytes and the incumbent presign parameter parser, errors
+// included, and the canonical query still excludes exactly the decoded name.
+func TestDF123QueryDecoding(t *testing.T) {
+	r := rand.New(rand.NewPCG(123, 3))
+	for range 300000 {
+		s := df123QueryText(r, 12)
+		want, werr := percentDecodeToBytes(s)
+		got, gerr := percentDecodeString(s)
+		if fmt.Sprint(werr) != fmt.Sprint(gerr) || werr == nil && got != string(want) {
+			t.Fatalf("%q: %q %v, want %q %v", s, got, gerr, want, werr)
+		}
+		for _, w := range []string{string(want), string(want) + "x", strings.TrimSuffix(string(want), string(want[len(want)-min(1, len(want)):])), "", df123QueryText(r, 3)} {
+			if eq := percentDecodesTo(s, w); eq != (werr == nil && string(want) == w) {
+				t.Fatalf("percentDecodesTo(%q, %q) = %v (decoded %q %v)", s, w, eq, want, werr)
+			}
+		}
+		q := df123QueryText(r, 40)
+		if r.IntN(3) == 0 {
+			q += "&X-Amz-Signature=" + df123QueryText(r, 8)
+		}
+		pm, perr := parseRawQueryParams(q)
+		im, ierr := df123IncumbentRawQueryParams(q)
+		if fmt.Sprint(perr) != fmt.Sprint(ierr) || perr == nil && !reflect.DeepEqual(pm, im) {
+			t.Fatalf("%q: %v %v, incumbent %v %v", q, pm, perr, im, ierr)
+		}
+	}
+	for _, q := range []string{"X-Amz-Signature=s&a=1", "X-Amz-%53ignature=s&a=1", "X-Amz-Signaturex=s&a=1", "x-amz-signature=s"} {
+		c, err := sigv4CanonicalQueryExcluding(q, "X-Amz-Signature")
+		mustOK(t, err)
+		if want := strings.Contains(q, "Signaturex") || strings.HasPrefix(q, "x-"); strings.Contains(c, "ignature") != want {
+			t.Fatalf("%q -> %q", q, c)
+		}
+	}
+}

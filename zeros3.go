@@ -29782,6 +29782,41 @@ func percentDecodeToBytes(s string) ([]byte, error) {
 	return out, nil
 }
 
+// percentDecodeString is percentDecodeToBytes as a string; text without a
+// '%' is returned as is (DF123: a presigned request decoded every query
+// name and value into fresh buffers).
+func percentDecodeString(s string) (string, error) {
+	if strings.IndexByte(s, '%') < 0 {
+		return s, nil
+	}
+	b, err := percentDecodeToBytes(s)
+	return string(b), err
+}
+
+// percentDecodesTo reports whether s percent-decodes (as
+// percentDecodeToBytes) to exactly want; malformed s matches nothing.
+func percentDecodesTo(s, want string) bool {
+	j := 0
+	for i := 0; i < len(s); i, j = i+1, j+1 {
+		c := s[i]
+		if c == '%' {
+			if i+2 >= len(s) {
+				return false
+			}
+			hi, lo := hexVal(s[i+1]), hexVal(s[i+2])
+			if hi < 0 || lo < 0 {
+				return false
+			}
+			c = byte(hi<<4 | lo)
+			i += 2
+		}
+		if j >= len(want) || want[j] != c {
+			return false
+		}
+	}
+	return j == len(want)
+}
+
 // sigv4CanonicalURI rebuilds the canonical URI from a raw, unnormalized
 // request path. Each '/'-delimited segment (including empty segments from
 // repeated slashes, and the empty segments at a leading/trailing slash)
@@ -29848,7 +29883,7 @@ func sigv4CanonicalQueryExcluding(rawQuery, excludeKey string) (string, error) {
 			return "", err
 		}
 		if excludeKey != "" {
-			if dk, _ := percentDecodeToBytes(rawK); string(dk) == excludeKey {
+			if percentDecodesTo(rawK, excludeKey) {
 				buf = buf[:k]
 				continue
 			}
@@ -30587,11 +30622,11 @@ func (c *awsChunkReader) readTrailer() error {
 // picking one of several conflicting values would be an unsafe guess a
 // verifier must never make.
 func parseRawQueryParams(rawQuery string) (map[string]string, error) {
-	out := map[string]string{}
 	if rawQuery == "" {
-		return out, nil
+		return map[string]string{}, nil
 	}
-	for _, p := range strings.Split(rawQuery, "&") {
+	out := make(map[string]string, strings.Count(rawQuery, "&")+1)
+	for p := range strings.SplitSeq(rawQuery, "&") {
 		if p == "" {
 			continue
 		}
@@ -30599,19 +30634,18 @@ func parseRawQueryParams(rawQuery string) (map[string]string, error) {
 		if idx := strings.IndexByte(p, '='); idx >= 0 {
 			rawK, rawV = p[:idx], p[idx+1:]
 		}
-		dk, err := percentDecodeToBytes(rawK)
+		key, err := percentDecodeString(rawK)
 		if err != nil {
 			return nil, err
 		}
-		dv, err := percentDecodeToBytes(rawV)
+		val, err := percentDecodeString(rawV)
 		if err != nil {
 			return nil, err
 		}
-		key := string(dk)
 		if _, dup := out[key]; dup {
 			return nil, fmt.Errorf("duplicate query parameter %q", key)
 		}
-		out[key] = string(dv)
+		out[key] = val
 	}
 	return out, nil
 }
