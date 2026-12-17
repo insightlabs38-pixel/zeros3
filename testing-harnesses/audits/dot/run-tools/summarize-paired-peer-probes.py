@@ -33,6 +33,10 @@ rules={
                  labels={1:"signals per submission",2:"signals only for waiters"}, rounds=4, lanes=("owner-focus","owner-race")),
     "ma4926":dict(marker="MA4926", group="count", arms=(0,1,2,3), comparators=(0,3),
                  labels={1:"shared typed decoder",2:"shared totals decoder"}, rounds=5, lanes=("owner-focus","owner-race")),
+    "ma4928":dict(marker="MA4928", group="n", arms=(0,1,2,3), comparators=(0,3),
+                 labels={1:"signals per submission",2:"signals only for waiters"}, rounds=4, lanes=("owner-focus","owner-race")),
+    "ma4930":dict(marker="MA4930", group="count", arms=(0,1,2,3,4,5,6), comparators=(0,6),
+                 labels={1:"per-entry typed",2:"pointer-loop typed",3:"stack-loop typed",4:"pointer-loop totals",5:"stack-loop totals"}, rounds=5, lanes=("owner-focus","owner-race")),
     "lr1188":dict(marker="LR1188", group="rate", arms=(0,1,2,3), comparators=(0,3),
                  labels={1:"raw unknown length",2:"gzip automatic decode"}, rounds=4, lanes=("probe",)),
     "lr1190":dict(marker="LR1190", group="rate", arms=(0,1,2,3), comparators=(0,3),
@@ -47,7 +51,7 @@ args=p.parse_args()
 cfg=rules[args.stage]
 root=args.root/args.stage
 assert (root/"run.exit").read_text().strip()=="0"
-label="exact scan" if args.stage in {"ma4912","ma4914","ma4916","ma4918","ma4920"} else "signed"
+label="exact scan" if args.stage in {"ma4912","ma4914","ma4916","ma4918","ma4920","ma4926","ma4930"} else "signed"
 print(f"# {args.stage.upper()}: paired {label} measurements")
 print()
 print("Printed medians are process totals on this fixture. Each win beats both")
@@ -80,7 +84,7 @@ for lane in cfg["lanes"]:
     for group,values in sorted(groups.items()):
         count=cfg["rounds"]
         assert set(values)=={(r,a) for r in range(count) for a in cfg["arms"]}
-        for arm,label in [(None,"compact + append sizing" if args.stage=="ma4888" else "typed capture controls" if args.stage=="ma4892" else "buffered controls"),*cfg["labels"].items()]:
+        for arm,label in [(None,"compact + append sizing" if args.stage=="ma4888" else "typed capture controls" if args.stage=="ma4892" else "buffered controls" if args.stage.startswith("lr") else "stock controls"),*cfg["labels"].items()]:
             compare=cfg["comparators"]
             xs=[values[r,a] for r in range(count) for a in (compare if arm is None else (arm,))]
             wins=" / ".join(f"{sum(values[r,arm][k]<min(values[r,a][k] for a in compare) for r in range(count))}/{count}" for k in ("alloc","cpu_ns","ns")) if arm is not None else "controls"
