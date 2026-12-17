@@ -2,7 +2,7 @@
 
 ## Active audit: DF121/122; prior owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T03:42:42+00:00; expires 2026-12-17T04:27:42+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T04:13:46+00:00; expires 2026-12-17T04:58:46+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -175,3 +175,17 @@
   and [MA4744](ma4744/PLAN.md) idle pack-FD overcommit versus hot reuse.
   Let the single native controller finish in order; during a gap, use
   completed checked logs and continue hosted analysis independently.
+
+
+## 04:13 recovery tail
+
+- [MA4742](ma4742/README.md) measures source bytes and old/new grace
+  overlap. [MA4746](ma4746/README.md) separates page, direct and
+  readahead transport. [MA4748](ma4748/README.md) validates a bounded
+  exact range replay, not a writer patch.
+- [MA4744](ma4744/README.md) proves 80 idle handles survive the stock
+  burst despite a 4 limit; test-only trim closes 76. [MA4750](ma4750/PLAN.md)
+  is the clean candidate, with normal complete and race/build pending.
+- [MA4752](ma4752/PLAN.md) is queued: narrow serial raw offline carry
+  prototype, exact output IDs, signed readback and forced range-error
+  fallback. One controller; choose only matching unfinished phases.
