@@ -4,7 +4,7 @@ DF121 retains one in-memory typed completion reply per run, up to 256 runs,
 for current-epoch recovery. [RIFL, SOSP 2015](https://web.stanford.edu/~ouster/cgi-bin/papers/rifl.pdf)
 separates completion-record durability, rendezvous and reclamation. [FoundationDB
 Automatic Idempotency](https://apple.github.io/foundationdb/automatic-idempotency.html)
-makes the completion effect transactional, yet still reports ambiguity under
+documents an experimental transactional option that still reports ambiguity under
 specific conditions. Neither justifies claiming cross-restart exactly-once in
 DF121 or attaching a new durability write to every batch.
 

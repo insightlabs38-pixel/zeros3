@@ -1,0 +1,16 @@
+=== RUN   TestMA4676Ext4CoalesceBeforeOffload
+=== RUN   TestMA4676Ext4CoalesceBeforeOffload/6144-4
+    zeros3_ma4676_test.go:171: MA4676 body=6144 width=4 originals=32 merged=8 initial_blocks=262144 pre_offload_peak_blocks=290816 merge_blocks=229376 merge_wire=199424 final_stub_blocks=65536 final_sidecar_blocks=32768 signed_remote_bytes=200268 reopen_gets=5
+=== RUN   TestMA4676Ext4CoalesceBeforeOffload/6144-32
+    zeros3_ma4676_test.go:171: MA4676 body=6144 width=32 originals=32 merged=1 initial_blocks=262144 pre_offload_peak_blocks=462848 merge_blocks=200704 merge_wire=198864 final_stub_blocks=8192 final_sidecar_blocks=4096 signed_remote_bytes=198864 reopen_gets=5
+=== RUN   TestMA4676Ext4CoalesceBeforeOffload/32768-4
+    zeros3_ma4676_test.go:171: MA4676 body=32768 width=4 originals=32 merged=8 initial_blocks=1179648 pre_offload_peak_blocks=1314816 merge_blocks=1081344 merge_wire=1051392 final_stub_blocks=65536 final_sidecar_blocks=32768 signed_remote_bytes=1052248 reopen_gets=8
+=== RUN   TestMA4676Ext4CoalesceBeforeOffload/32768-32
+    zeros3_ma4676_test.go:171: MA4676 body=32768 width=32 originals=32 merged=1 initial_blocks=1179648 pre_offload_peak_blocks=2232320 merge_blocks=1052672 merge_wire=1050832 final_stub_blocks=8192 final_sidecar_blocks=4096 signed_remote_bytes=1050832 reopen_gets=7
+--- PASS: TestMA4676Ext4CoalesceBeforeOffload (0.82s)
+    --- PASS: TestMA4676Ext4CoalesceBeforeOffload/6144-4 (0.21s)
+    --- PASS: TestMA4676Ext4CoalesceBeforeOffload/6144-32 (0.14s)
+    --- PASS: TestMA4676Ext4CoalesceBeforeOffload/32768-4 (0.29s)
+    --- PASS: TestMA4676Ext4CoalesceBeforeOffload/32768-32 (0.18s)
+PASS
+ok  	zeros3	1.852s
