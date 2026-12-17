@@ -1,0 +1,133 @@
+=== RUN   TestMA4972DestinationPaths
+=== RUN   TestMA4972DestinationPaths/empty
+    clean_test.go:119: MA4972 shape=empty r=0 arm=0 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=8000 ns=4327
+    clean_test.go:119: MA4972 shape=empty r=0 arm=1 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=8000 ns=3876
+    clean_test.go:119: MA4972 shape=empty r=0 arm=2 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=8000 ns=4577
+    clean_test.go:119: MA4972 shape=empty r=1 arm=1 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=5000 ns=3866
+    clean_test.go:119: MA4972 shape=empty r=1 arm=2 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=17000 ns=4687
+    clean_test.go:119: MA4972 shape=empty r=1 arm=0 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=15000 ns=4256
+    clean_test.go:119: MA4972 shape=empty r=2 arm=2 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=6000 ns=3044
+    clean_test.go:119: MA4972 shape=empty r=2 arm=0 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=6000 ns=4667
+    clean_test.go:119: MA4972 shape=empty r=2 arm=1 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=6000 ns=2784
+    clean_test.go:119: MA4972 shape=empty r=3 arm=0 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=7000 ns=5368
+    clean_test.go:119: MA4972 shape=empty r=3 arm=1 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=18000 ns=2954
+    clean_test.go:119: MA4972 shape=empty r=3 arm=2 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=5000 ns=3866
+    clean_test.go:119: MA4972 shape=empty r=4 arm=1 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=5000 ns=2704
+    clean_test.go:119: MA4972 shape=empty r=4 arm=2 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=4000 ns=2754
+    clean_test.go:119: MA4972 shape=empty r=4 arm=0 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=21000 ns=10275
+    clean_test.go:119: MA4972 shape=empty r=5 arm=2 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=34000 ns=28353
+    clean_test.go:119: MA4972 shape=empty r=5 arm=0 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=9000 ns=4136
+    clean_test.go:119: MA4972 shape=empty r=5 arm=1 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=4000 ns=2043
+    clean_test.go:119: MA4972 shape=empty r=6 arm=0 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=5000 ns=3375
+    clean_test.go:119: MA4972 shape=empty r=6 arm=1 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=3000 ns=1773
+    clean_test.go:119: MA4972 shape=empty r=6 arm=2 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=8000 ns=3926
+    clean_test.go:119: MA4972 shape=empty r=7 arm=1 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=7000 ns=2734
+    clean_test.go:119: MA4972 shape=empty r=7 arm=2 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=6000 ns=4336
+    clean_test.go:119: MA4972 shape=empty r=7 arm=0 calls=0 kept=0 deferred=0 prepares=0 alloc=160 cpu_ns=6000 ns=3846
+=== RUN   TestMA4972DestinationPaths/tiny
+    clean_test.go:119: MA4972 shape=tiny r=0 arm=0 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=37000 ns=26400
+    clean_test.go:119: MA4972 shape=tiny r=0 arm=1 calls=3 kept=3 deferred=0 prepares=0 alloc=352 cpu_ns=14000 ns=12689
+    clean_test.go:119: MA4972 shape=tiny r=0 arm=2 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=62000 ns=37536
+    clean_test.go:119: MA4972 shape=tiny r=1 arm=1 calls=3 kept=3 deferred=0 prepares=0 alloc=352 cpu_ns=14000 ns=10386
+    clean_test.go:119: MA4972 shape=tiny r=1 arm=2 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=44000 ns=38738
+    clean_test.go:119: MA4972 shape=tiny r=1 arm=0 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=54000 ns=26230
+    clean_test.go:119: MA4972 shape=tiny r=2 arm=2 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=22000 ns=19229
+    clean_test.go:119: MA4972 shape=tiny r=2 arm=0 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=37000 ns=32910
+    clean_test.go:119: MA4972 shape=tiny r=2 arm=1 calls=3 kept=3 deferred=0 prepares=0 alloc=352 cpu_ns=15000 ns=12028
+    clean_test.go:119: MA4972 shape=tiny r=3 arm=0 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=35000 ns=31498
+    clean_test.go:119: MA4972 shape=tiny r=3 arm=1 calls=3 kept=3 deferred=0 prepares=0 alloc=352 cpu_ns=13000 ns=10856
+    clean_test.go:119: MA4972 shape=tiny r=3 arm=2 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=20000 ns=18548
+    clean_test.go:119: MA4972 shape=tiny r=4 arm=1 calls=3 kept=3 deferred=0 prepares=0 alloc=352 cpu_ns=30000 ns=14802
+    clean_test.go:119: MA4972 shape=tiny r=4 arm=2 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=62000 ns=46451
+    clean_test.go:119: MA4972 shape=tiny r=4 arm=0 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=38000 ns=23916
+    clean_test.go:119: MA4972 shape=tiny r=5 arm=2 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=22000 ns=18308
+    clean_test.go:119: MA4972 shape=tiny r=5 arm=0 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=23000 ns=19430
+    clean_test.go:119: MA4972 shape=tiny r=5 arm=1 calls=3 kept=3 deferred=0 prepares=0 alloc=352 cpu_ns=25000 ns=11106
+    clean_test.go:119: MA4972 shape=tiny r=6 arm=0 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=20000 ns=17726
+    clean_test.go:119: MA4972 shape=tiny r=6 arm=1 calls=3 kept=3 deferred=0 prepares=0 alloc=352 cpu_ns=23000 ns=19389
+    clean_test.go:119: MA4972 shape=tiny r=6 arm=2 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=41000 ns=28092
+    clean_test.go:119: MA4972 shape=tiny r=7 arm=1 calls=3 kept=3 deferred=0 prepares=0 alloc=352 cpu_ns=15000 ns=11497
+    clean_test.go:119: MA4972 shape=tiny r=7 arm=2 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=33000 ns=30396
+    clean_test.go:119: MA4972 shape=tiny r=7 arm=0 calls=3 kept=3 deferred=0 prepares=0 alloc=608 cpu_ns=42000 ns=26150
+=== RUN   TestMA4972DestinationPaths/dense
+    clean_test.go:119: MA4972 shape=dense r=0 arm=0 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=85778000 ns=85325472
+    clean_test.go:119: MA4972 shape=dense r=0 arm=1 calls=10800 kept=40 deferred=3560 prepares=2 alloc=1840 cpu_ns=835000 ns=808100
+    clean_test.go:119: MA4972 shape=dense r=0 arm=2 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305216 cpu_ns=89622000 ns=88396579
+    clean_test.go:119: MA4972 shape=dense r=1 arm=1 calls=10800 kept=40 deferred=3560 prepares=2 alloc=1840 cpu_ns=881000 ns=874991
+    clean_test.go:119: MA4972 shape=dense r=1 arm=2 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=84440000 ns=83307484
+    clean_test.go:119: MA4972 shape=dense r=1 arm=0 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=194233000 ns=178914717
+    clean_test.go:119: MA4972 shape=dense r=2 arm=2 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=93391000 ns=92753650
+    clean_test.go:119: MA4972 shape=dense r=2 arm=0 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=91637000 ns=91264401
+    clean_test.go:119: MA4972 shape=dense r=2 arm=1 calls=10800 kept=40 deferred=3560 prepares=2 alloc=1840 cpu_ns=936000 ns=932767
+    clean_test.go:119: MA4972 shape=dense r=3 arm=0 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=83723000 ns=82334726
+    clean_test.go:119: MA4972 shape=dense r=3 arm=1 calls=10800 kept=40 deferred=3560 prepares=2 alloc=1840 cpu_ns=814000 ns=810564
+    clean_test.go:119: MA4972 shape=dense r=3 arm=2 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=94589000 ns=93302974
+    clean_test.go:119: MA4972 shape=dense r=4 arm=1 calls=10800 kept=40 deferred=3560 prepares=2 alloc=1840 cpu_ns=1019000 ns=1011417
+    clean_test.go:119: MA4972 shape=dense r=4 arm=2 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=94048000 ns=92183841
+    clean_test.go:119: MA4972 shape=dense r=4 arm=0 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=88884000 ns=88381454
+    clean_test.go:119: MA4972 shape=dense r=5 arm=2 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=93994000 ns=93042801
+    clean_test.go:119: MA4972 shape=dense r=5 arm=0 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=78835000 ns=78589093
+    clean_test.go:119: MA4972 shape=dense r=5 arm=1 calls=10800 kept=40 deferred=3560 prepares=2 alloc=1840 cpu_ns=850000 ns=845787
+    clean_test.go:119: MA4972 shape=dense r=6 arm=0 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=81984000 ns=81104635
+    clean_test.go:119: MA4972 shape=dense r=6 arm=1 calls=10800 kept=40 deferred=3560 prepares=2 alloc=1840 cpu_ns=936000 ns=929903
+    clean_test.go:119: MA4972 shape=dense r=6 arm=2 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=91355000 ns=90296065
+    clean_test.go:119: MA4972 shape=dense r=7 arm=1 calls=10800 kept=40 deferred=3560 prepares=2 alloc=1840 cpu_ns=925000 ns=919238
+    clean_test.go:119: MA4972 shape=dense r=7 arm=2 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=75799000 ns=74664488
+    clean_test.go:119: MA4972 shape=dense r=7 arm=0 calls=10800 kept=40 deferred=3560 prepares=2 alloc=2305200 cpu_ns=77932000 ns=77528321
+=== RUN   TestMA4972DestinationPaths/mixed
+    clean_test.go:119: MA4972 shape=mixed r=0 arm=0 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=123516000 ns=121643049
+    clean_test.go:119: MA4972 shape=mixed r=0 arm=1 calls=14042 kept=339 deferred=7853 prepares=2 alloc=9008 cpu_ns=1293000 ns=1287273
+    clean_test.go:119: MA4972 shape=mixed r=0 arm=2 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=106834000 ns=104415148
+    clean_test.go:119: MA4972 shape=mixed r=1 arm=1 calls=14042 kept=339 deferred=7853 prepares=2 alloc=9008 cpu_ns=1283000 ns=1250437
+    clean_test.go:119: MA4972 shape=mixed r=1 arm=2 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=118015000 ns=115868723
+    clean_test.go:119: MA4972 shape=mixed r=1 arm=0 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=109736000 ns=109313062
+    clean_test.go:119: MA4972 shape=mixed r=2 arm=2 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=110907000 ns=111383447
+    clean_test.go:119: MA4972 shape=mixed r=2 arm=0 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=108777000 ns=108278871
+    clean_test.go:119: MA4972 shape=mixed r=2 arm=1 calls=14042 kept=339 deferred=7853 prepares=2 alloc=9008 cpu_ns=1581000 ns=1543911
+    clean_test.go:119: MA4972 shape=mixed r=3 arm=0 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=250677000 ns=244921692
+    clean_test.go:119: MA4972 shape=mixed r=3 arm=1 calls=14042 kept=339 deferred=7853 prepares=2 alloc=9008 cpu_ns=2026000 ns=2018336
+    clean_test.go:119: MA4972 shape=mixed r=3 arm=2 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=147953000 ns=145951459
+    clean_test.go:119: MA4972 shape=mixed r=4 arm=1 calls=14042 kept=339 deferred=7853 prepares=2 alloc=9008 cpu_ns=1902000 ns=1820888
+    clean_test.go:119: MA4972 shape=mixed r=4 arm=2 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=111638000 ns=110044415
+    clean_test.go:119: MA4972 shape=mixed r=4 arm=0 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=100527000 ns=100071121
+    clean_test.go:119: MA4972 shape=mixed r=5 arm=2 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=112160000 ns=111684371
+    clean_test.go:119: MA4972 shape=mixed r=5 arm=0 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=106947000 ns=106434837
+    clean_test.go:119: MA4972 shape=mixed r=5 arm=1 calls=14042 kept=339 deferred=7853 prepares=2 alloc=9008 cpu_ns=1250000 ns=1246001
+    clean_test.go:119: MA4972 shape=mixed r=6 arm=0 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=110312000 ns=109269165
+    clean_test.go:119: MA4972 shape=mixed r=6 arm=1 calls=14042 kept=339 deferred=7853 prepares=2 alloc=9008 cpu_ns=1427000 ns=1386874
+    clean_test.go:119: MA4972 shape=mixed r=6 arm=2 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=110708000 ns=109451530
+    clean_test.go:119: MA4972 shape=mixed r=7 arm=1 calls=14042 kept=339 deferred=7853 prepares=2 alloc=9008 cpu_ns=1223000 ns=1191119
+    clean_test.go:119: MA4972 shape=mixed r=7 arm=2 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=145573000 ns=143385114
+    clean_test.go:119: MA4972 shape=mixed r=7 arm=0 calls=14042 kept=339 deferred=7853 prepares=2 alloc=3003952 cpu_ns=103612000 ns=102980843
+=== RUN   TestMA4972DestinationPaths/prepare-failure
+    clean_test.go:119: MA4972 shape=prepare-failure r=0 arm=0 calls=4 kept=3 deferred=0 prepares=2 alloc=1896 cpu_ns=52000 ns=48333
+    clean_test.go:119: MA4972 shape=prepare-failure r=0 arm=1 calls=4 kept=3 deferred=0 prepares=2 alloc=1512 cpu_ns=37000 ns=33250
+    clean_test.go:119: MA4972 shape=prepare-failure r=0 arm=2 calls=4 kept=3 deferred=0 prepares=2 alloc=1496 cpu_ns=87000 ns=86150
+    clean_test.go:119: MA4972 shape=prepare-failure r=1 arm=1 calls=4 kept=3 deferred=0 prepares=2 alloc=1112 cpu_ns=65000 ns=45158
+    clean_test.go:119: MA4972 shape=prepare-failure r=1 arm=2 calls=4 kept=3 deferred=0 prepares=2 alloc=1896 cpu_ns=68000 ns=63966
+    clean_test.go:119: MA4972 shape=prepare-failure r=1 arm=0 calls=4 kept=3 deferred=0 prepares=2 alloc=1896 cpu_ns=65000 ns=61784
+    clean_test.go:119: MA4972 shape=prepare-failure r=2 arm=2 calls=4 kept=3 deferred=0 prepares=2 alloc=1496 cpu_ns=63000 ns=60332
+    clean_test.go:119: MA4972 shape=prepare-failure r=2 arm=0 calls=4 kept=3 deferred=0 prepares=2 alloc=2064 cpu_ns=63000 ns=60451
+    clean_test.go:119: MA4972 shape=prepare-failure r=2 arm=1 calls=4 kept=3 deferred=0 prepares=2 alloc=1512 cpu_ns=43000 ns=39700
+    clean_test.go:119: MA4972 shape=prepare-failure r=3 arm=0 calls=4 kept=3 deferred=0 prepares=2 alloc=1496 cpu_ns=64000 ns=60782
+    clean_test.go:119: MA4972 shape=prepare-failure r=3 arm=1 calls=4 kept=3 deferred=0 prepares=2 alloc=1112 cpu_ns=40000 ns=37788
+    clean_test.go:119: MA4972 shape=prepare-failure r=3 arm=2 calls=4 kept=3 deferred=0 prepares=2 alloc=2064 cpu_ns=64000 ns=60621
+    clean_test.go:119: MA4972 shape=prepare-failure r=4 arm=1 calls=4 kept=3 deferred=0 prepares=2 alloc=1112 cpu_ns=42000 ns=38678
+    clean_test.go:119: MA4972 shape=prepare-failure r=4 arm=2 calls=4 kept=3 deferred=0 prepares=2 alloc=2064 cpu_ns=64000 ns=60492
+    clean_test.go:119: MA4972 shape=prepare-failure r=4 arm=0 calls=4 kept=3 deferred=0 prepares=2 alloc=2064 cpu_ns=62000 ns=58778
+    clean_test.go:119: MA4972 shape=prepare-failure r=5 arm=2 calls=4 kept=3 deferred=0 prepares=2 alloc=1496 cpu_ns=80000 ns=77286
+    clean_test.go:119: MA4972 shape=prepare-failure r=5 arm=0 calls=4 kept=3 deferred=0 prepares=2 alloc=2064 cpu_ns=63000 ns=58878
+    clean_test.go:119: MA4972 shape=prepare-failure r=5 arm=1 calls=4 kept=3 deferred=0 prepares=2 alloc=1512 cpu_ns=47000 ns=43596
+    clean_test.go:119: MA4972 shape=prepare-failure r=6 arm=0 calls=4 kept=3 deferred=0 prepares=2 alloc=1896 cpu_ns=80000 ns=76685
+    clean_test.go:119: MA4972 shape=prepare-failure r=6 arm=1 calls=4 kept=3 deferred=0 prepares=2 alloc=1096 cpu_ns=43000 ns=39349
+    clean_test.go:119: MA4972 shape=prepare-failure r=6 arm=2 calls=4 kept=3 deferred=0 prepares=2 alloc=1480 cpu_ns=61000 ns=57376
+    clean_test.go:119: MA4972 shape=prepare-failure r=7 arm=1 calls=4 kept=3 deferred=0 prepares=2 alloc=1408 cpu_ns=41000 ns=38598
+    clean_test.go:119: MA4972 shape=prepare-failure r=7 arm=2 calls=4 kept=3 deferred=0 prepares=2 alloc=1896 cpu_ns=83000 ns=79931
+    clean_test.go:119: MA4972 shape=prepare-failure r=7 arm=0 calls=4 kept=3 deferred=0 prepares=2 alloc=1496 cpu_ns=64000 ns=60151
+--- PASS: TestMA4972DestinationPaths (3.78s)
+    --- PASS: TestMA4972DestinationPaths/empty (0.02s)
+    --- PASS: TestMA4972DestinationPaths/tiny (0.01s)
+    --- PASS: TestMA4972DestinationPaths/dense (1.61s)
+    --- PASS: TestMA4972DestinationPaths/mixed (2.13s)
+    --- PASS: TestMA4972DestinationPaths/prepare-failure (0.01s)
+PASS
