@@ -1,0 +1,19 @@
+=== RUN   TestMA4586VerifiedFlight
+    flight_test.go:113: MA4546 delayed=false pack_records=768 wire=135184 entry_slice=0 cold_loads=0 source_bytes=0
+    flight_test.go:113: MA4546 delayed=true pack_records=768 wire=135184 entry_slice=0 cold_loads=0 source_bytes=0
+--- PASS: TestMA4586VerifiedFlight (0.29s)
+=== RUN   TestMA4554CompactNative
+=== RUN   TestMA4554CompactNative/uniform
+    budget_test.go:129: MA4554 mixed=false exact_entries=768 offered=280 retained=248 wire=33525632 owned=33525632 aux_per_index=0
+=== RUN   TestMA4554CompactNative/mixed
+    budget_test.go:129: MA4554 mixed=true exact_entries=768 offered=280 retained=188 wire=32345024 owned=33500096 aux_per_index=6144
+--- PASS: TestMA4554CompactNative (0.67s)
+    --- PASS: TestMA4554CompactNative/uniform (0.28s)
+    --- PASS: TestMA4554CompactNative/mixed (0.39s)
+=== RUN   TestMA4552SignedOffloadIndex
+    signed_test.go:103: MA4552 verified actual remote offload packs=2 bytes=7345632
+    signed_test.go:144: MA4552 round=0 arm=0 logical=8585216 remote_bytes=7345632 gets=110 pref_pages=3 hits=288
+    signed_test.go:144: MA4552 round=0 arm=1 logical=8585216 remote_bytes=7345632 gets=107 pref_pages=350 hits=703
+--- PASS: TestMA4552SignedOffloadIndex (0.24s)
+PASS
+ok  	command-line-arguments	1.200s

@@ -1,0 +1,7 @@
+=== RUN   TestMA4586VerifiedFlight
+    flight_test.go:123: MA4546 delayed=false pack_records=768 wire=135184 entry_slice=0 cold_loads=1 source_bytes=135184
+    flight_test.go:123: MA4546 delayed=true pack_records=768 wire=135184 entry_slice=0 cold_loads=1 source_bytes=135184
+    flight_test.go:197: MA4546 unrelated_verified=true transient_leader_nil=true follower_verified_retry=true
+--- PASS: TestMA4586VerifiedFlight (0.27s)
+PASS
+ok  	command-line-arguments	0.278s
