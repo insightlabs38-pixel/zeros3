@@ -1,0 +1,8 @@
+=== RUN   TestMA4568DirectorySync
+    check_test.go:58: MA4568 round=0 files=24576 exact_dirs=7 alloc=2867384 malloc=50760 walk_us=17283
+    check_test.go:58: MA4568 round=1 files=24576 exact_dirs=7 alloc=2859152 malloc=50757 walk_us=17360
+    check_test.go:58: MA4568 round=2 files=24576 exact_dirs=7 alloc=2842720 malloc=50753 walk_us=16903
+    check_test.go:58: MA4568 round=3 files=24576 exact_dirs=7 alloc=2859152 malloc=50757 walk_us=14697
+--- PASS: TestMA4568DirectorySync (0.50s)
+PASS
+ok  	command-line-arguments	1.522s
