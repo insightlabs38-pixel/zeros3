@@ -68,8 +68,12 @@ func TestMA4720PersistedPrimaryMetadata(t *testing.T) {
 			s = nil
 			_, e = tierMove(root, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true})
 			must(e)
-			df21Resident(t, 3000)
-			s = df21Open(t, root)
+			oldResident := locResidentRecords
+			locResidentRecords = 3000
+			t.Cleanup(func() { locResidentRecords = oldResident })
+			s, e = openStoreWith(root, true, true, false)
+			must(e)
+			s.locMergeWait()
 			persisted := 0
 			for _, ix := range s.packSnap().levels {
 				if ix.run != nil {
