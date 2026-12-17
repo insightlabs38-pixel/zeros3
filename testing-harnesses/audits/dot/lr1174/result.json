@@ -1,0 +1,82 @@
+{
+  "identical": {
+    "stock": {
+      "verified": 512,
+      "decode": 512,
+      "hit": 0,
+      "nominalRetained": 0
+    },
+    "allFirst": {
+      "verified": 512,
+      "decode": 32,
+      "hit": 480,
+      "nominalRetained": 262144
+    },
+    "second": {
+      "verified": 512,
+      "decode": 64,
+      "hit": 448,
+      "nominalRetained": 262144
+    }
+  },
+  "mixed": {
+    "stock": {
+      "verified": 512,
+      "decode": 512,
+      "hit": 0,
+      "nominalRetained": 0
+    },
+    "allFirst": {
+      "verified": 512,
+      "decode": 137,
+      "hit": 375,
+      "nominalRetained": 1048576
+    },
+    "second": {
+      "verified": 512,
+      "decode": 162,
+      "hit": 350,
+      "nominalRetained": 204800
+    }
+  },
+  "disjoint": {
+    "stock": {
+      "verified": 512,
+      "decode": 512,
+      "hit": 0,
+      "nominalRetained": 0
+    },
+    "allFirst": {
+      "verified": 512,
+      "decode": 512,
+      "hit": 0,
+      "nominalRetained": 1048576
+    },
+    "second": {
+      "verified": 512,
+      "decode": 512,
+      "hit": 0,
+      "nominalRetained": 0
+    }
+  },
+  "late": {
+    "stock": {
+      "verified": 512,
+      "decode": 512,
+      "hit": 0,
+      "nominalRetained": 0
+    },
+    "allFirst": {
+      "verified": 512,
+      "decode": 512,
+      "hit": 0,
+      "nominalRetained": 1048576
+    },
+    "second": {
+      "verified": 512,
+      "decode": 512,
+      "hit": 0,
+      "nominalRetained": 0
+    }
+  }
+}
