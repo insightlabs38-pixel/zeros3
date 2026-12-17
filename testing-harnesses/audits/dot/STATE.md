@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T10:34:01+00:00; expires 2026-12-17T11:19:01+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T11:01:05+00:00; expires 2026-12-17T11:46:05+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,15 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- Latest continuation: [LR1198](lr1198/RESULT.md) completed corrected shared pacing
+  and kept the gzip default. [MA4916](ma4916/RESULTS.md) and [MA4918](ma4918/RESULTS.md)
+  held metadata fanout and grouped reachability after sharded/race timing reversals.
+  [MA4920](ma4920/PLAN.md) is qualifying the digest-table growth crossover; the
+  [MA4914 launcher fix](ma4914/RECOVERY.md) is queued without rerunning any passed
+  phase. [LR1204](lr1204/README.md) is an independent age-bound model; no remote
+  ordering or economic policy changed. Published proof is retained in the connector
+  and completed executables can be restored by exact artifact hash.
 
 - 10:52 continuation: [MA4910](ma4910/README.md) is sealed on pristine DF123/124:
   normal/race, focused retire-all, both Linux builds and inverse checked. [MA4912](ma4912/RESULTS.md)
