@@ -1,0 +1,55 @@
+=== RUN   TestMA4884GuardedNativeBatch
+=== RUN   TestMA4884GuardedNativeBatch/work-0
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=1 r=0 arm=0 bytes=4970 alloc=111320 cpu_ns=3778000 ns=3307322
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=1 r=0 arm=1 bytes=4970 alloc=104384 cpu_ns=1828000 ns=1551522
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=1 r=0 arm=2 bytes=4970 alloc=120992 cpu_ns=1831000 ns=1629595
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=1 r=0 arm=3 bytes=4970 alloc=94880 cpu_ns=1703000 ns=1459588
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=1 r=1 arm=1 bytes=4970 alloc=122976 cpu_ns=9133000 ns=6682665
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=1 r=1 arm=2 bytes=4970 alloc=101256 cpu_ns=1846000 ns=1605394
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=1 r=1 arm=3 bytes=4970 alloc=103920 cpu_ns=1999000 ns=1725569
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=1 r=1 arm=0 bytes=4970 alloc=108224 cpu_ns=2069000 ns=1840839
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=1 r=2 arm=2 bytes=4970 alloc=106056 cpu_ns=1385000 ns=1241650
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=1 r=2 arm=3 bytes=4970 alloc=122928 cpu_ns=1795000 ns=1578072
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=1 r=2 arm=0 bytes=4970 alloc=117816 cpu_ns=1630000 ns=1351275
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=1 r=2 arm=1 bytes=4970 alloc=121696 cpu_ns=1139000 ns=1654028
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=4 r=0 arm=0 bytes=4970 alloc=443112 cpu_ns=8431000 ns=4536859
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=4 r=0 arm=1 bytes=4970 alloc=403712 cpu_ns=15762000 ns=8525991
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=4 r=0 arm=2 bytes=4970 alloc=392000 cpu_ns=12261000 ns=7144135
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=4 r=0 arm=3 bytes=4970 alloc=391760 cpu_ns=13931000 ns=10089842
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=4 r=1 arm=1 bytes=4970 alloc=380384 cpu_ns=15429000 ns=11560367
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=4 r=1 arm=2 bytes=4970 alloc=341904 cpu_ns=10970000 ns=6602382
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=4 r=1 arm=3 bytes=4970 alloc=337008 cpu_ns=7497000 ns=3898456
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=4 r=1 arm=0 bytes=4970 alloc=386344 cpu_ns=13718000 ns=10377397
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=4 r=2 arm=2 bytes=4970 alloc=358216 cpu_ns=5424000 ns=2954430
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=4 r=2 arm=3 bytes=4970 alloc=335632 cpu_ns=6091000 ns=3396157
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=4 r=2 arm=0 bytes=4970 alloc=380352 cpu_ns=5602000 ns=2912611
+    zeros3_ma4884_test.go:184: MA4884 work=0 clients=4 r=2 arm=1 bytes=4970 alloc=376664 cpu_ns=4351000 ns=2222545
+=== RUN   TestMA4884GuardedNativeBatch/work-1
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=1 r=0 arm=0 bytes=968609 alloc=13184784 cpu_ns=114853000 ns=104932273
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=1 r=0 arm=1 bytes=968609 alloc=10391472 cpu_ns=100449000 ns=81755710
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=1 r=0 arm=2 bytes=968609 alloc=9770944 cpu_ns=68621000 ns=58770140
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=1 r=0 arm=3 bytes=968609 alloc=12004992 cpu_ns=557494000 ns=492507843
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=1 r=1 arm=1 bytes=968609 alloc=9556488 cpu_ns=104764000 ns=92385620
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=1 r=1 arm=2 bytes=968609 alloc=9249840 cpu_ns=88465000 ns=72209483
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=1 r=1 arm=3 bytes=968609 alloc=16432336 cpu_ns=145911000 ns=126037872
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=1 r=1 arm=0 bytes=968609 alloc=16961568 cpu_ns=148367000 ns=128796748
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=1 r=2 arm=2 bytes=968609 alloc=8007616 cpu_ns=84203000 ns=70776186
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=1 r=2 arm=3 bytes=968609 alloc=15268208 cpu_ns=200521000 ns=150758519
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=1 r=2 arm=0 bytes=968609 alloc=12535696 cpu_ns=131281000 ns=110271026
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=1 r=2 arm=1 bytes=968609 alloc=10275488 cpu_ns=87745000 ns=77133651
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=4 r=0 arm=0 bytes=968609 alloc=56902272 cpu_ns=1269358000 ns=648002857
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=4 r=0 arm=1 bytes=968609 alloc=36633920 cpu_ns=639146000 ns=322921921
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=4 r=0 arm=2 bytes=968609 alloc=34337264 cpu_ns=1164464000 ns=587228549
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=4 r=0 arm=3 bytes=968609 alloc=48702168 cpu_ns=874433000 ns=443212596
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=4 r=1 arm=1 bytes=968609 alloc=38528328 cpu_ns=674794000 ns=341655041
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=4 r=1 arm=2 bytes=968609 alloc=33670248 cpu_ns=631131000 ns=319245358
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=4 r=1 arm=3 bytes=968609 alloc=47681704 cpu_ns=932621000 ns=471044789
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=4 r=1 arm=0 bytes=968609 alloc=52565712 cpu_ns=1673916000 ns=843874815
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=4 r=2 arm=2 bytes=968609 alloc=33169720 cpu_ns=643542000 ns=326327090
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=4 r=2 arm=3 bytes=968609 alloc=55475864 cpu_ns=988204000 ns=501565366
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=4 r=2 arm=0 bytes=968609 alloc=46973448 cpu_ns=898836000 ns=463209337
+    zeros3_ma4884_test.go:184: MA4884 work=1 clients=4 r=2 arm=1 bytes=968609 alloc=37717168 cpu_ns=650896000 ns=329331944
+--- PASS: TestMA4884GuardedNativeBatch (20.27s)
+    --- PASS: TestMA4884GuardedNativeBatch/work-0 (0.15s)
+    --- PASS: TestMA4884GuardedNativeBatch/work-1 (7.60s)
+PASS

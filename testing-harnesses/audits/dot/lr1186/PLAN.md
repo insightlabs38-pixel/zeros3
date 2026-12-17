@@ -14,3 +14,9 @@ Do not change negotiation, framing, Content-Encoding, or production code.
 This exploratory run extracts the minimum peer fixture helpers from the
 immutable owner, not the whole root test suite. This is not a substitute
 for producer qualification, crash, authority, or dual-arch gates.
+
+Future signed transport validation must account for transparent HTTP
+decompression: the receiver can lose the useful declared plaintext
+length, reintroducing chunk growth and a final copy. Include independent
+controls for body size, CPU and the cost of that reader shape before
+concluding that a bandwidth reduction buys time or memory.
