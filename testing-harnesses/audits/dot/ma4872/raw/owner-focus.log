@@ -1,0 +1,47 @@
+=== RUN   TestMA4872Isolate
+=== RUN   TestMA4872Isolate/0
+    server_test.go:66: MA4872 refs=0 r=0 arm=0 wire=167 per_alloc=736 per_malloc=6.00 nominal=0
+    server_test.go:66: MA4872 refs=0 r=0 arm=1 wire=167 per_alloc=800 per_malloc=6.00 nominal=0
+    server_test.go:66: MA4872 refs=0 r=0 arm=2 wire=167 per_alloc=736 per_malloc=6.00 nominal=0
+    server_test.go:66: MA4872 refs=0 r=1 arm=1 wire=167 per_alloc=800 per_malloc=6.00 nominal=0
+    server_test.go:66: MA4872 refs=0 r=1 arm=2 wire=167 per_alloc=736 per_malloc=6.00 nominal=0
+    server_test.go:66: MA4872 refs=0 r=1 arm=0 wire=167 per_alloc=736 per_malloc=6.00 nominal=0
+    server_test.go:66: MA4872 refs=0 r=2 arm=2 wire=167 per_alloc=736 per_malloc=6.00 nominal=0
+    server_test.go:66: MA4872 refs=0 r=2 arm=0 wire=167 per_alloc=736 per_malloc=6.00 nominal=0
+    server_test.go:66: MA4872 refs=0 r=2 arm=1 wire=167 per_alloc=800 per_malloc=6.00 nominal=0
+=== RUN   TestMA4872Isolate/1
+    server_test.go:66: MA4872 refs=1 r=0 arm=0 wire=255 per_alloc=840 per_malloc=7.00 nominal=24
+    server_test.go:66: MA4872 refs=1 r=0 arm=1 wire=255 per_alloc=880 per_malloc=6.00 nominal=24
+    server_test.go:66: MA4872 refs=1 r=0 arm=2 wire=255 per_alloc=840 per_malloc=7.00 nominal=24
+    server_test.go:66: MA4872 refs=1 r=1 arm=1 wire=255 per_alloc=880 per_malloc=6.00 nominal=24
+    server_test.go:66: MA4872 refs=1 r=1 arm=2 wire=255 per_alloc=840 per_malloc=7.00 nominal=24
+    server_test.go:66: MA4872 refs=1 r=1 arm=0 wire=255 per_alloc=840 per_malloc=7.00 nominal=24
+    server_test.go:66: MA4872 refs=1 r=2 arm=2 wire=255 per_alloc=840 per_malloc=7.00 nominal=24
+    server_test.go:66: MA4872 refs=1 r=2 arm=0 wire=255 per_alloc=840 per_malloc=7.00 nominal=24
+    server_test.go:66: MA4872 refs=1 r=2 arm=1 wire=255 per_alloc=880 per_malloc=6.00 nominal=24
+=== RUN   TestMA4872Isolate/3073
+    server_test.go:66: MA4872 refs=3073 r=0 arm=0 wire=281775 per_alloc=369200 per_malloc=7.00 nominal=73752
+    server_test.go:66: MA4872 refs=3073 r=0 arm=1 wire=281775 per_alloc=287344 per_malloc=6.00 nominal=73752
+    server_test.go:66: MA4872 refs=3073 r=0 arm=2 wire=281775 per_alloc=369200 per_malloc=7.00 nominal=73752
+    server_test.go:66: MA4872 refs=3073 r=1 arm=1 wire=281775 per_alloc=287344 per_malloc=6.00 nominal=73752
+    server_test.go:66: MA4872 refs=3073 r=1 arm=2 wire=281775 per_alloc=369200 per_malloc=7.00 nominal=73752
+    server_test.go:66: MA4872 refs=3073 r=1 arm=0 wire=281775 per_alloc=369200 per_malloc=7.00 nominal=73752
+    server_test.go:66: MA4872 refs=3073 r=2 arm=2 wire=281775 per_alloc=369200 per_malloc=7.00 nominal=73752
+    server_test.go:66: MA4872 refs=3073 r=2 arm=0 wire=281775 per_alloc=369200 per_malloc=7.00 nominal=73752
+    server_test.go:66: MA4872 refs=3073 r=2 arm=1 wire=281775 per_alloc=287344 per_malloc=6.00 nominal=73752
+=== RUN   TestMA4872Isolate/8193
+    server_test.go:66: MA4872 refs=8193 r=0 arm=0 wire=752815 per_alloc=959024 per_malloc=7.00 nominal=196632
+    server_test.go:66: MA4872 refs=8193 r=0 arm=1 wire=752815 per_alloc=754288 per_malloc=6.00 nominal=196632
+    server_test.go:66: MA4872 refs=8193 r=0 arm=2 wire=752815 per_alloc=959024 per_malloc=7.00 nominal=196632
+    server_test.go:66: MA4872 refs=8193 r=1 arm=1 wire=752815 per_alloc=754288 per_malloc=6.00 nominal=196632
+    server_test.go:66: MA4872 refs=8193 r=1 arm=2 wire=752815 per_alloc=959024 per_malloc=7.00 nominal=196632
+    server_test.go:66: MA4872 refs=8193 r=1 arm=0 wire=752815 per_alloc=959024 per_malloc=7.00 nominal=196632
+    server_test.go:66: MA4872 refs=8193 r=2 arm=2 wire=752815 per_alloc=959024 per_malloc=7.00 nominal=196632
+    server_test.go:66: MA4872 refs=8193 r=2 arm=0 wire=752815 per_alloc=959024 per_malloc=7.00 nominal=196632
+    server_test.go:66: MA4872 refs=8193 r=2 arm=1 wire=752815 per_alloc=754288 per_malloc=6.00 nominal=196632
+--- PASS: TestMA4872Isolate (0.56s)
+    --- PASS: TestMA4872Isolate/0 (0.00s)
+    --- PASS: TestMA4872Isolate/1 (0.00s)
+    --- PASS: TestMA4872Isolate/3073 (0.15s)
+    --- PASS: TestMA4872Isolate/8193 (0.40s)
+PASS
