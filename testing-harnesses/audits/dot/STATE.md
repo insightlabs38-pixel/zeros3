@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T04:13:46+00:00; expires 2026-12-17T04:58:46+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T04:48:48+00:00; expires 2026-12-17T05:33:48+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -253,3 +253,16 @@
   MA4778 clean peer digest and MA4780/82 signed control-path tests
   remain separate. Use the dual owner controllers and shared native
   locks; prefer verified hosted evidence during disconnects.
+
+
+## 04:49 capacity and recovery
+
+- [MA4784](ma4784/README.md) bounded signed hint test passed both
+  reply modes in ordinary/race. Keep experimental.
+- MA4772 exact ordinary phase passed after reducing compiler heap;
+  its race link hit temporary-filesystem space before testing.
+  MA4776 separately hit ext4 copy space; retry missing phases only.
+- [Recovery](run-tools/df123124-recovery.md) permits lossless packing
+  of completed hashed test binaries and exact rehydration. Queue
+  capacity repair under native locks; unrelated source review
+  continues. Work remains pinned and no outside branch changed.

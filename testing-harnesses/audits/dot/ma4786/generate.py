@@ -18,19 +18,29 @@ s=s[:a]+t+s[z:]
 a=s.index('func (srv *Server) handleDeleteObjects(')
 z=s.index('\n// parseListObjectsV2Query',a)
 t=s[a:z]
+valid='''for _, o := range req.Objects {
+		if o.Key == nil || *o.Key == "" {
+			writeS3Error(w, "MalformedXML", "every Object in the Delete request needs a Key", res)
+			return
+		}
+	}'''
+t=one(t,valid,'''eligible := 0
+    for _, o := range req.Objects {
+        if o.Key == nil || *o.Key == "" {
+            writeS3Error(w, "MalformedXML", "every Object in the Delete request needs a Key", res)
+            return
+        }
+        if o.VersionID==""||o.VersionID=="null" {eligible++}
+    }''')
 old='''mutations := make([]*rootCommitReq, 0, len(req.Objects))
 	for _, o := range req.Objects {
 		if o.VersionID == "" || o.VersionID == "null" {
 			mutations = append(mutations, &rootCommitReq{bucket: bucket, key: *o.Key, deleteRoot: true})
 		}
 	}'''
-t=one(t,old,'''mutations := make([]*rootCommitReq, 0, len(req.Objects))
+t=one(t,old,'''mutations := make([]*rootCommitReq, 0, eligible)
     var records []rootCommitReq
-    if len(req.Objects)>1{
-      n:=0
-      for _,o:=range req.Objects{if o.VersionID==""||o.VersionID=="null" {n++}}
-      if n>1{records=make([]rootCommitReq,n)}
-    }
+    if eligible>1{records=make([]rootCommitReq,eligible)}
 	for _, o := range req.Objects {
 		if o.VersionID == "" || o.VersionID == "null" {
           if records!=nil{

@@ -6,6 +6,7 @@ import hashlib
 import os
 import re
 import shutil
+import tempfile
 from pathlib import Path
 
 def digest(fd):
@@ -52,13 +53,27 @@ def main():
                 else:
                     with binary.open("rb") as src:
                         if digest(src)!=want:raise ValueError(f"original checksum differs: {binary}")
-                    tmp=archived.with_suffix(".gz.part")
-                    with binary.open("rb") as src,tmp.open("xb") as out:
-                        with gzip.GzipFile(filename="",fileobj=out,mode="wb",compresslevel=1,mtime=0) as dst:
-                            shutil.copyfileobj(src,dst)
-                    with gzip.open(tmp,"rb") as src:
-                        if digest(src)!=want:raise ValueError(f"archive checksum differs: {tmp}")
-                    tmp.rename(archived)
+                    # Compress on temporary storage first. On a nearly
+                    # full target don't start a copy that cannot fit.
+                    with tempfile.TemporaryDirectory(prefix="zeros3-pack-completed-") as d:
+                        scratch=Path(d)/"test.gz"
+                        with binary.open("rb") as src,scratch.open("xb") as out:
+                            with gzip.GzipFile(filename="",fileobj=out,mode="wb",compresslevel=1,mtime=0) as dst:
+                                shutil.copyfileobj(src,dst)
+                        with gzip.open(scratch,"rb") as src:
+                            if digest(src)!=want:raise ValueError(f"archive checksum differs: {scratch}")
+                        if shutil.disk_usage(binary.parent).free < scratch.stat().st_size+(12<<20):
+                            print(f"not enough room to atomically pack {binary}; original retained")
+                            continue
+                        tmp=archived.with_suffix(".gz.part")
+                        try:
+                            shutil.copyfile(scratch,tmp)
+                            with gzip.open(tmp,"rb") as src:
+                                if digest(src)!=want:raise ValueError(f"copied archive checksum differs: {tmp}")
+                            tmp.rename(archived)
+                        finally:
+                            if tmp.exists():tmp.unlink()
+
                 if binary.exists():
                     old=binary.stat().st_size
                     binary.unlink()
