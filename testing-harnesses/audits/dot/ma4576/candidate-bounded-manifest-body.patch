@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -128,25 +128,25 @@
+ //    65328    Recursive directory sync
+ //    66258    Remote replication (`zeros3 replicate`)
+ //    67628    Peer-assisted corruption repair (`zeros3 repair`)
+-//    68603    Namespace (prefix/bucket) replication
+-//    71179    Copy-on-write namespace fork (`zeros3 fork`)
+-//    71387    Snapshots and restore
+-//    73660    Structural diff and inspect (introspection)
+-//    76311    Portable snapshot bundles (`zeros3 bundle`)
+-//    78133    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    79013    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    98582    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   110973    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   118873    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   119959    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   121315    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   122547    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   123999    Verified decoded-window cache (B9)
+-//   126285    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   127641    Windowed and estimated similarity deltas (extracted dcore)
+-//   129900    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   138027    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   144299    CLI dispatch, HTTP server/startup, and main
++//    68613    Namespace (prefix/bucket) replication
++//    71189    Copy-on-write namespace fork (`zeros3 fork`)
++//    71397    Snapshots and restore
++//    73670    Structural diff and inspect (introspection)
++//    76321    Portable snapshot bundles (`zeros3 bundle`)
++//    78143    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    79023    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    98592    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   110983    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   118883    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   119969    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   121325    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   122557    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   124009    Verified decoded-window cache (B9)
++//   126295    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   127651    Windowed and estimated similarity deltas (extracted dcore)
++//   129910    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   138037    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   144309    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -68051,7 +68051,17 @@
+ 		return nil, fmt.Errorf("repair: peer manifest fetch failed: %w", err)
+ 	}
+ 	defer resp.Body.Close()
+-	body, err := io.ReadAll(io.LimitReader(resp.Body, maxManifestBin+1))
++	var body []byte
++	// Only a bounded successful length gets the single-slice read. A
++	// short, chunked or large response keeps the original reader.
++	if resp.StatusCode == http.StatusOK && resp.ContentLength >= 32<<10 && resp.ContentLength <= 1<<20 {
++		body, err = readPeerBody(resp, maxManifestBin)
++	} else {
++		body, err = io.ReadAll(io.LimitReader(resp.Body, maxManifestBin+1))
++	}
++	if errors.Is(err, errPeerResponseTooLarge) {
++		return nil, fmt.Errorf("repair: peer response for manifest %s exceeds the maximum manifest size -- rejected before publication", uuid)
++	}
+ 	if err != nil {
+ 		return nil, fmt.Errorf("repair: reading peer manifest response: %w", err)
+ 	}
+@@ -117157,7 +117167,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "f83cc53a7680db40d5c5b4788b0a363533f8f7b3ca4284260a306363bb350d8a"
++const rgProducerSource = "c15177555faef2ffca5ff740a97201fd9b4892a1b31651b50d60aa31cfec5e85"
+ 
+ // END rgProducerSource
+ 

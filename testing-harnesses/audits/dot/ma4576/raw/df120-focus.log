@@ -1,0 +1,31 @@
+=== RUN   TestDF120RepairEachLostPack
+--- PASS: TestDF120RepairEachLostPack (0.25s)
+=== RUN   TestDF120RepairLostOpenSegment
+--- PASS: TestDF120RepairLostOpenSegment (0.02s)
+=== RUN   TestDF120RepairCorruptManifestRecords
+--- PASS: TestDF120RepairCorruptManifestRecords (0.02s)
+=== RUN   TestDF120RepairLostManifestFiles
+2026/12/16 19:26:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 19:26:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF120RepairLostManifestFiles (0.03s)
+=== RUN   TestDF120RepairManifestPeerFaults
+--- PASS: TestDF120RepairManifestPeerFaults (0.03s)
+=== RUN   TestDF120RepairManifestInterrupted
+--- PASS: TestDF120RepairManifestInterrupted (0.04s)
+=== RUN   TestDF120LostManifestKeepsDeletionClosed
+2026/12/16 19:26:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/16 19:26:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF120LostManifestKeepsDeletionClosed (0.01s)
+=== RUN   TestDF120RepairedStoreUnchangedFormat
+--- PASS: TestDF120RepairedStoreUnchangedFormat (0.02s)
+=== RUN   TestDF120RepairManifestAuthorityClosure
+    zeros3_df120_test.go:569: manifests 4 chunks 1 repaired 1 objects 0
+--- PASS: TestDF120RepairManifestAuthorityClosure (0.22s)
+=== RUN   TestDF120RepairPackIndexLost
+--- PASS: TestDF120RepairPackIndexLost (0.08s)
+=== RUN   TestDF120RepairPresenceThenDeep
+--- PASS: TestDF120RepairPresenceThenDeep (0.05s)
+=== RUN   TestDF120RepairBatchCrashCuts
+--- PASS: TestDF120RepairBatchCrashCuts (0.37s)
+PASS
+ok  	zeros3	1.129s
