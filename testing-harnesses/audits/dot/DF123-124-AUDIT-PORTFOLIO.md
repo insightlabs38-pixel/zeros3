@@ -137,3 +137,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   signed body and bounded write shape, real early-close/TLS/H2,
   eight normal/race, three retire-all, both Linux and inverse.
   Does not change descriptor or portable hash validation.
+- [MA4826 portable-frame identity](ma4826/README.md):
+  isolated plain SHA/CRC exact, 19.74 MB→34 KB but slower;
+  sparse/dense escape cases explain different tradeoffs.
+  MA4830 prices exact length counting before any engine change.
