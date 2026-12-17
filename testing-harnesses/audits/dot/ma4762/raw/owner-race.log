@@ -1,0 +1,15 @@
+=== RUN   TestMA4762RemoteRepackProcessCuts
+=== RUN   TestMA4762RemoteRepackProcessCuts/live8/pack-before-sync/contiguous
+    zeros3_ma4762_test.go:209: MA4762 cut=pack-before-sync exit=83 source_bytes=49280 source_gets=1 pack=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 overlap=248640 final=49776
+=== RUN   TestMA4762RemoteRepackProcessCuts/live8/pack-published/contiguous
+    zeros3_ma4762_test.go:209: MA4762 cut=pack-published exit=83 source_bytes=49280 source_gets=1 pack=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 overlap=248640 final=49776
+=== RUN   TestMA4762RemoteRepackProcessCuts/live8/before-pack-delete/contiguous
+    zeros3_ma4762_test.go:209: MA4762 cut=before-pack-delete exit=83 source_bytes=49280 source_gets=1 pack=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 overlap=248640 final=49776
+=== RUN   TestMA4762RemoteRepackProcessCuts/live8/pack-deleted/contiguous
+    zeros3_ma4762_test.go:209: MA4762 cut=pack-deleted exit=83 source_bytes=49280 source_gets=1 pack=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 overlap=248640 final=49776
+--- PASS: TestMA4762RemoteRepackProcessCuts (1.17s)
+    --- PASS: TestMA4762RemoteRepackProcessCuts/live8/pack-before-sync/contiguous (0.23s)
+    --- PASS: TestMA4762RemoteRepackProcessCuts/live8/pack-published/contiguous (0.50s)
+    --- PASS: TestMA4762RemoteRepackProcessCuts/live8/before-pack-delete/contiguous (0.22s)
+    --- PASS: TestMA4762RemoteRepackProcessCuts/live8/pack-deleted/contiguous (0.22s)
+PASS

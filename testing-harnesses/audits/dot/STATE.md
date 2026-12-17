@@ -219,3 +219,5 @@
   signed replay-digest experiment; MA4766/68 cover descriptors and
   LIST locators. Old-owner MA4762 process-child normal passed after
   a test compile typo was corrected; race still running as of 04:29.
+- [MA4762](ma4762/README.md) finished all four hard exits in both
+  lanes with one grouped source GET per child and exact retry.
