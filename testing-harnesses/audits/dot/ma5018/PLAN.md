@@ -24,8 +24,7 @@ admits monotonic progress in all too-small-cap controls. Track actual
 bytes, provider GETs and time to release, then measure concurrent signed
 read tail before advising any scheduling change.
 
-Freeze the ordinary byte budget arms before reading any native result:
-one cheapest positive-cost member and the larger whole cohort's actual
-stock source price (packUsage.Size). Report member ranking, charged
-source bytes, and bounds on release, never promising provider deletion
-from a plan. Only the count-arm stocks apply; both byte arms are shadow.
+The count-arm source was already snapshotted when the byte-budget
+extension was drafted. Keep that exact native source intact; the
+separate [MA5028](../ma5028/PLAN.md) tests the byte cap and a physically
+clustered provider geometry without replaying the count experiment.
