@@ -143,3 +143,10 @@ revalidating old archives during a capacity search; the explicit
 restore and any archive/new-original retirement still verify every
 byte. The fake-filesystem dispatch test covers archive-only files,
 existing originals, and alternate-mount links.
+
+Completed paced research probes are handled with the same checker and
+their own probe-binary artifact receipts. For example, restore a closed
+probe with:
+    python3 run-tools/pack-completed-test-binaries.py --restore --lane probe lr1198
+Existing raw logs (or verified numbered parts) remain unchanged, so
+re-evaluating statistics does not need to restore or rerun the binary.
