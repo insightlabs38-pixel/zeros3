@@ -1,0 +1,39 @@
+=== RUN   TestMA4876ActiveCompactDescribe
+=== RUN   TestMA4876ActiveCompactDescribe/bytes=2097152
+    zeros3_ma4876_test.go:92: MA4876 fixture bytes=2097152 refs=33 response=3412
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=0 arm=0 n=3412 alloc=40152 cpu_ns=749000 ns=613812
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=0 arm=1 n=3412 alloc=34568 cpu_ns=994000 ns=568002
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=0 arm=2 n=3412 alloc=35192 cpu_ns=776000 ns=632785
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=1 arm=1 n=3412 alloc=59744 cpu_ns=53391000 ns=46673637
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=1 arm=2 n=3412 alloc=53192 cpu_ns=48111000 ns=43173660
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=1 arm=0 n=3412 alloc=40168 cpu_ns=7483000 ns=6867082
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=2 arm=2 n=3412 alloc=60128 cpu_ns=3688000 ns=2677017
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=2 arm=0 n=3412 alloc=60576 cpu_ns=19612000 ns=18083177
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=2 arm=1 n=3412 alloc=40168 cpu_ns=2387000 ns=2159239
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=3 arm=0 n=3412 alloc=40136 cpu_ns=2259000 ns=1839617
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=3 arm=1 n=3412 alloc=35704 cpu_ns=329000 ns=288216
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=3 arm=2 n=3412 alloc=59936 cpu_ns=872000 ns=853458
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=4 arm=1 n=3412 alloc=46752 cpu_ns=6253000 ns=4803085
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=4 arm=2 n=3412 alloc=39144 cpu_ns=44536000 ns=37519656
+    zeros3_ma4876_test.go:149: MA4876 case=2097152 round=4 arm=0 n=3412 alloc=47272 cpu_ns=12601000 ns=11381631
+=== RUN   TestMA4876ActiveCompactDescribe/bytes=536870912
+    zeros3_ma4876_test.go:92: MA4876 fixture bytes=536870912 refs=8193 response=762296
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=0 arm=0 n=762296 alloc=3037816 cpu_ns=4772000 ns=3328954
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=0 arm=1 n=762296 alloc=826360 cpu_ns=3342000 ns=2284804
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=0 arm=2 n=762296 alloc=7943440 cpu_ns=27982000 ns=20348656
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=1 arm=1 n=762296 alloc=832280 cpu_ns=3046000 ns=2414335
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=1 arm=2 n=762296 alloc=7943904 cpu_ns=30186000 ns=26968213
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=1 arm=0 n=762296 alloc=7947768 cpu_ns=9771000 ns=7453436
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=2 arm=2 n=762296 alloc=7947520 cpu_ns=6009000 ns=4168843
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=2 arm=0 n=762296 alloc=3041528 cpu_ns=5496000 ns=4272484
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=2 arm=1 n=762296 alloc=855168 cpu_ns=2737000 ns=1921050
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=3 arm=0 n=762296 alloc=7947272 cpu_ns=8225000 ns=5780827
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=3 arm=1 n=762296 alloc=851344 cpu_ns=2957000 ns=1866907
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=3 arm=2 n=762296 alloc=7945872 cpu_ns=7803000 ns=6225838
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=4 arm=1 n=762296 alloc=840456 cpu_ns=1915000 ns=1304249
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=4 arm=2 n=762296 alloc=7945992 cpu_ns=12795000 ns=8825652
+    zeros3_ma4876_test.go:149: MA4876 case=536870912 round=4 arm=0 n=762296 alloc=7947520 cpu_ns=7530000 ns=5140380
+--- PASS: TestMA4876ActiveCompactDescribe (1.56s)
+    --- PASS: TestMA4876ActiveCompactDescribe/bytes=2097152 (0.44s)
+    --- PASS: TestMA4876ActiveCompactDescribe/bytes=536870912 (1.12s)
+PASS
