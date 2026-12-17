@@ -813,3 +813,47 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
   separately record capture time, complete checkpoint bytes written,
   replayed suffix and unrelated signed PUT tail. Do not replace the full
   SHA bindings or claim a speedup from fewer replay bytes alone.
+
+
+### Metadata audit follow-up
+
+- **Held multipart LIST prototype.** 25 existing listing groups passed.
+  At 24,576 durable sessions, the combined cursor/sort/prefix/zero-page
+  prototype reduced allocation on a late flat page from 999,592 B to
+  3,128 B and on a late grouped page from 999,936 B to 2,224 B.
+  It did not earn a default: three alternating panels showed unstable
+  first-page time and the tiny-prefix timing median moved 0.397→0.460 ms.
+  Separate the late-cursor filter and keep the first-page collector and
+  sorter unchanged; then measure signed LIST concurrently with create,
+  replace and abort, comparing write tail and response identity. Keep
+  allocation results distinct from service tail.
+- **Late debt behind synchronous online prune publication.** The online
+  maintenance wrapper invokes `ApplyHistoryPrune`, which may run
+  `nsPublishNow` in the caller. Its completion clears busy without the
+  background worker's successful-publication debt recheck. Test the
+  real maintenance call with a paused publication and concurrent signed
+  multipart writes; confirm exact adopt/full replay, zero extra worker
+  after failed publication/close, no extra synchronous ACK delay, and
+  separately price writes under the normal floor. Identified by source
+  audit; don't conflate with the two now-qualified metadata triggers.
+- **Wide unrelated uploads in DeleteBucket.** The empty-bucket check scans
+  every open upload. A derived live-session count would avoid this, but
+  must remain exact through replay, all checkpoint versions, replacement
+  or duplicate record handling, abort, completion, expiry and recreate.
+  First measure normal bucket deletion with rare and heavy unrelated
+  sessions versus the additional cost of every upload mutation. No new
+  persisted field or changed empty-bucket rule without evidence.
+- **Expiry durability batching.** `expireMultipart` serializes up to 128
+  normal aborts per pass. Compare a small bounded multi-frame transaction
+  with the existing path on ext4 and slow durable storage; preserve
+  revalidation of each upload, exact progress and cancellation reporting,
+  no root loss, and publish after the applied batch. Exercise interrupted
+  and malformed second frames as well as normal retry. Do not replace
+  the existing barrier with merely buffered or acknowledged writes.
+- **Price maintenance against foreground tail.** The [FAST '27 eBay
+  operational study](https://www.usenix.org/system/files/conference/fast27/fast27spring_prepub-ahn.pdf)
+  separates snapshot install plus tail catch-up and measures CPU-constrained
+  background maintenance. Inference for ZeroS3: pair a budgeted busy
+  checkpoint with signed small reads/writes, capture time, serialized
+  checkpoint bytes and log catch-up bytes. No extrapolation of their Raft
+  measurements to this local journal.
