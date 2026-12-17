@@ -1,0 +1,3 @@
+# MA4916: bounded VFS size-query fanout audit
+
+Physical stats already needs real sizes; don't reuse an earlier CAS existence check or make liveness estimates. Prototype only a bounded batch of ordinary directory-entry Info calls, then classify and return the first error in filepath.WalkDir's existing lexical order. Flush before directories/errors and keep short runs serial. Check exact bytes, counts, callback order and ordinary symlink/missing-root semantics on real ext4. Rotate two serial arms against 2/4 workers on a flat 8,192-file roster, a 256-way sharded 8,192-file roster, and a small control. Measure process CPU separately from wall and hold any win that does not survive concurrency/resource controls; no production or GC change.

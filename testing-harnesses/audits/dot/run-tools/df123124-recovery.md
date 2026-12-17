@@ -119,16 +119,20 @@ source launcher. It records the Git blob, SHA-256, and raw size, then
 discards only the redundant uncompressed working copy after byte
 equality. `--restore maNNNN` checks the receipt before recreating it.
 A real restoration matched the pre-archive Git blob; the first
-250-copy batch losslessly reclaimed 820,651,615 bytes; the second batch
-archived 237 additional copies and reclaimed 807,776,919 bytes. A third
-92-copy batch reclaimed 319,190,076 bytes. The roughly 1.95 GB in total
-preserves exact source bytes and original raw validation receipts.
-These are capacity figures, not benchmark or validation shortcuts.
+250-copy batch losslessly reclaimed 820,651,615 bytes. This is an
+archive test and capacity figure, not a benchmark or validation shortcut.
 
-### Prefer evicting large one-off compiler artifacts on fresh stages
-MA4852's locked preflight first evicted 142,680,064 bytes of stale cache
-(806 entries). When more room was required, large-first eviction freed
-467,410,944 bytes from just three rebuildable blobs. It does not touch
-test receipts, stored fixtures, outputs, or sources, and is used only on
-a fresh stage (not a retry that might reuse the large artifact). The
-counts are an observed capacity recovery, not a controlled speed claim.
+For already-published builds archived through
+pack-df123124-closed-builds.sh, use the same tested tool with explicit
+lane markers, for example:
+
+    python3 run-tools/pack-completed-test-binaries.py --restore \
+        --lane linux-amd64 --lane linux-arm64 ma4896
+
+Then check build-patches.sha256 from the stage's raw directory as
+before. The archive operation verifies the original and compressed
+bytes against each phase's artifact receipt; it neither removes nor
+writes phase receipts. If a path uses an alternate mount, the tool
+preserves it rather than dereferencing it and removing a target. Reuse
+existing successful phases; do not invoke an entire closed launcher
+just to restore its binary. This capacity step holds all three locks.
