@@ -1,0 +1,6 @@
+First normal attempt: linker ran, final executable copy to ext4 failed.
+Second alternate attempt did not produce a usable binary or diagnostic.
+Third alternate attempt: compiler cache recovered 100114432 bytes before
+preserving the scratch diagnostic, "mapping output file failed: no space
+left on device" from Go linker. No ordinary/race test result. Retain all
+three attempts and retry stripped normal under the checked resource guards.
