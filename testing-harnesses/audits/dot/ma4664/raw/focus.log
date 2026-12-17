@@ -1,0 +1,13 @@
+=== RUN   TestMA4664Ext4OffloadResidency
+=== RUN   TestMA4664Ext4OffloadResidency/6144
+    zeros3_ma4664_test.go:126: MA4664 pack_body=6144 packs=32 local_before=262144 stub_blocks=262144 sidecar_blocks=131072 local_after=393216 saved=-131072 remote_signed_bytes=204616 reopen_reads=11
+=== RUN   TestMA4664Ext4OffloadResidency/32768
+    zeros3_ma4664_test.go:126: MA4664 pack_body=32768 packs=32 local_before=1179648 stub_blocks=262144 sidecar_blocks=131072 local_after=393216 saved=786432 remote_signed_bytes=1056630 reopen_reads=28
+=== RUN   TestMA4664Ext4OffloadResidency/131072
+    zeros3_ma4664_test.go:126: MA4664 pack_body=131072 packs=32 local_before=4325376 stub_blocks=262144 sidecar_blocks=131072 local_after=393216 saved=3932160 remote_signed_bytes=4202416 reopen_reads=30
+--- PASS: TestMA4664Ext4OffloadResidency (0.50s)
+    --- PASS: TestMA4664Ext4OffloadResidency/6144 (0.13s)
+    --- PASS: TestMA4664Ext4OffloadResidency/32768 (0.15s)
+    --- PASS: TestMA4664Ext4OffloadResidency/131072 (0.22s)
+PASS
+ok  	zeros3	0.513s

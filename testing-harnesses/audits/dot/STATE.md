@@ -24,8 +24,8 @@
 
 ## Current native queue
 
-- [MA4664](ma4664/PLAN.md) actual ext4 offload residency is active.
-  MA4662 complete stream proof portfolio now qualifies both memory terms.
+- [MA4666](ma4666/PLAN.md) typed registry codec is active in the native
+  lane. MA4662 complete stream proof portfolio passed both memory terms.
 - [MA4674](ma4674/PLAN.md) compares exact cold cohort ownership with
   lazy labels and a shared-set sentinel, no planner or serving change.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
@@ -34,6 +34,10 @@
   [MA4672](ma4672/PLAN.md) are queued clean metadata/restore follow-ups.
 
 ## Verified follow-ups and retained controls
+
+- [MA4664](ma4664/README.md) actual ext4: 32 tiny packs use 128 KiB
+  more local blocks after offload once sidecars are counted; exact signed
+  reopened reads. [MA4676](ma4676/PLAN.md) prices verified scratch coalescing.
 
 - [MA4662](ma4662/README.md) one-stamp complete signed proof memory
   portfolio: ten normal/race groups, both Linux, exact inverse. No
