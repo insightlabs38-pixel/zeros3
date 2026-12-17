@@ -13,7 +13,7 @@ stop=more.index("\t\t\tb = append(b, '}')",start)+len("\t\t\tb = append(b, '}')"
 records="\n".join(x[2:] for x in more[start:stop].splitlines())
 b.write_text('''package portable
 
-import("encoding/binary";"encoding/json";"hash/crc32";"strconv";"time")
+import("encoding/binary";"encoding/json";"fmt";"hash/crc32";"strconv";"time")
 const snapshotMagic="ZSS1"
 const snapshotFormatVersion=1
 const snapshotHeaderSize=10
