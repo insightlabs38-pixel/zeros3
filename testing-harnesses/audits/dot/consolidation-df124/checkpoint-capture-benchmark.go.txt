@@ -1,0 +1,50 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"testing"
+	"time"
+)
+
+func BenchmarkConsolidationCheckpointCapture(b *testing.B) {
+	for _, a := range []struct { name string; buckets, sessions, parts int }{
+		{"small",8,16,1}, {"many-sessions",256,24576,0}, {"parts-heavy",8,1024,8},
+	} {
+		b.Run(a.name,func(b *testing.B) {
+			s,err:=OpenStore(b.TempDir()); if err!=nil { b.Fatal(err) }; defer s.Close()
+			// Suppress automatic builds in this phase so the one timed owner is
+			// the only checkpoint writer. This is a phase benchmark.
+			s.mu.Lock();s.ns.auto=false;s.mu.Unlock()
+			for i:=0;i<a.buckets;i++ { if err=s.CreateBucket(fmt.Sprintf("b%06d",i));err!=nil { b.Fatal(err) } }
+			for i:=0;i<a.sessions;i++ {
+				bucket:=fmt.Sprintf("b%06d",i%a.buckets);key:=fmt.Sprintf("object/%06d",i)
+				id,err:=s.CreateMultipartUpload(bucket,key,"application/octet-stream",nil); if err!=nil { b.Fatal(err) }
+				for n:=1;n<=a.parts;n++ {
+					if _,err=s.UploadPart(bucket,key,id,n,[]byte("part body"));err!=nil { b.Fatal(err) }
+				}
+			}
+			if err=s.nsConsolidate(true);err!=nil { b.Fatal(err) }
+			s.ns.wg.Wait()
+			b.Run("capture",func(b *testing.B){
+				mark:=errors.New("discard capture-only probe")
+				var total time.Duration
+				b.ReportAllocs()
+				for b.Loop() {
+					s.commitMu.Lock()
+					start:=time.Now()
+					snap,err:=s.nsFreeze(true)
+					total+=time.Since(start)
+					s.commitMu.Unlock()
+					if err!=nil { b.Fatal(err) }
+					if got:=s.nsSwap(snap,nil,mark);got!=mark { b.Fatal(got) }
+				}
+				b.ReportMetric(float64(total.Nanoseconds())/float64(b.N),"capture-ns/op")
+			})
+			b.Run("complete",func(b *testing.B){
+				b.ReportAllocs()
+				for b.Loop() { if err:=s.nsConsolidate(true);err!=nil { b.Fatal(err) } }
+			})
+		})
+	}
+}

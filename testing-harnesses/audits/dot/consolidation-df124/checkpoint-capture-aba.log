@@ -1,0 +1,108 @@
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkConsolidationCheckpointCapture/small/capture 	   14059	     10805 ns/op	     10586 capture-ns/op	    9224 B/op	     110 allocs/op
+BenchmarkConsolidationCheckpointCapture/small/complete         	     276	    622063 ns/op	 2141480 B/op	     293 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/capture  	       8	  18202233 ns/op	  18198004 capture-ns/op	17157644 B/op	   73803 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/complete 	       4	  38980977 ns/op	36264072 B/op	  123591 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/capture    	      16	  38390495 ns/op	  38249248 capture-ns/op	 2322441 B/op	   11308 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/complete   	       6	  22504168 ns/op	12596328 B/op	   29880 allocs/op
+PASS
+round=1 arm=candidate
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkConsolidationCheckpointCapture/small/capture 	   30627	      5067 ns/op	      4805 capture-ns/op	    4996 B/op	      24 allocs/op
+BenchmarkConsolidationCheckpointCapture/small/complete         	     279	    544611 ns/op	 2137255 B/op	     207 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/capture  	      84	   3062508 ns/op	   3060168 capture-ns/op	 2963461 B/op	       8 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/complete 	       4	  37285742 ns/op	22069896 B/op	   49796 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/capture    	     222	    706792 ns/op	    706196 capture-ns/op	 1041541 B/op	    1032 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/complete   	      14	  11478373 ns/op	11315432 B/op	   19604 allocs/op
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkConsolidationCheckpointCapture/small/capture 	   14490	     10790 ns/op	     10576 capture-ns/op	    9224 B/op	     110 allocs/op
+BenchmarkConsolidationCheckpointCapture/small/complete         	     252	    645139 ns/op	 2141480 B/op	     293 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/capture  	       7	  20283639 ns/op	  20264231 capture-ns/op	17157645 B/op	   73803 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/complete 	       4	  40854093 ns/op	36264072 B/op	  123591 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/capture    	     100	   1833381 ns/op	   1832506 capture-ns/op	 2322441 B/op	   11308 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/complete   	      14	  11151631 ns/op	12596324 B/op	   29880 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkConsolidationCheckpointCapture/small/capture 	   15176	     10835 ns/op	     10610 capture-ns/op	    9224 B/op	     110 allocs/op
+BenchmarkConsolidationCheckpointCapture/small/complete         	     194	    707288 ns/op	 2141480 B/op	     293 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/capture  	       7	  22014669 ns/op	  22010335 capture-ns/op	17157645 B/op	   73803 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/complete 	       4	  36858538 ns/op	36264072 B/op	  123591 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/capture    	     100	   1850238 ns/op	   1848499 capture-ns/op	 2322441 B/op	   11308 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/complete   	      13	  27816732 ns/op	12596321 B/op	   29880 allocs/op
+PASS
+round=2 arm=candidate
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkConsolidationCheckpointCapture/small/capture 	    3656	     46336 ns/op	     44160 capture-ns/op	    4996 B/op	      24 allocs/op
+BenchmarkConsolidationCheckpointCapture/small/complete         	     207	    695790 ns/op	 2137256 B/op	     207 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/capture  	      37	   3700181 ns/op	   3697996 capture-ns/op	 2963461 B/op	       8 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/complete 	       3	  43600067 ns/op	22069896 B/op	   49796 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/capture    	     214	    797832 ns/op	    797143 capture-ns/op	 1041541 B/op	    1032 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/complete   	      13	  13951559 ns/op	11315430 B/op	   19604 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkConsolidationCheckpointCapture/small/capture 	   16008	     10015 ns/op	      9816 capture-ns/op	    9224 B/op	     110 allocs/op
+BenchmarkConsolidationCheckpointCapture/small/complete         	     302	    533531 ns/op	 2141480 B/op	     293 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/capture  	       7	  19172226 ns/op	  19165346 capture-ns/op	17157648 B/op	   73803 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/complete 	       4	  40897874 ns/op	36264072 B/op	  123591 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/capture    	      75	   1888073 ns/op	   1886301 capture-ns/op	 2322441 B/op	   11308 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/complete   	      10	  13121377 ns/op	12596321 B/op	   29880 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkConsolidationCheckpointCapture/small/capture 	   15156	     11043 ns/op	     10803 capture-ns/op	    9224 B/op	     110 allocs/op
+BenchmarkConsolidationCheckpointCapture/small/complete         	     256	    626116 ns/op	 2141480 B/op	     293 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/capture  	       7	  23286669 ns/op	  23282419 capture-ns/op	17157643 B/op	   73803 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/complete 	       3	  51052193 ns/op	36264072 B/op	  123591 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/capture    	      93	   2583828 ns/op	   2581971 capture-ns/op	 2322441 B/op	   11308 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/complete   	      10	  13932316 ns/op	12596324 B/op	   29880 allocs/op
+PASS
+round=3 arm=candidate
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkConsolidationCheckpointCapture/small/capture 	   34647	      5062 ns/op	      4826 capture-ns/op	    4996 B/op	      24 allocs/op
+BenchmarkConsolidationCheckpointCapture/small/complete         	     204	   4105142 ns/op	 2137255 B/op	     207 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/capture  	      57	   4665124 ns/op	   4662394 capture-ns/op	 2963461 B/op	       8 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/complete 	       3	  48762872 ns/op	22069896 B/op	   49796 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/capture    	     177	   1000580 ns/op	    999761 capture-ns/op	 1041541 B/op	    1032 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/complete   	       9	  15385570 ns/op	11315428 B/op	   19604 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkConsolidationCheckpointCapture/small/capture 	   15297	     10297 ns/op	     10089 capture-ns/op	    9224 B/op	     110 allocs/op
+BenchmarkConsolidationCheckpointCapture/small/complete         	     291	    545206 ns/op	 2141480 B/op	     293 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/capture  	       7	  18588369 ns/op	  18583996 capture-ns/op	17157648 B/op	   73803 allocs/op
+BenchmarkConsolidationCheckpointCapture/many-sessions/complete 	       3	 213538425 ns/op	36264066 B/op	  123591 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/capture    	     100	   2003771 ns/op	   2002757 capture-ns/op	 2322442 B/op	   11308 allocs/op
+BenchmarkConsolidationCheckpointCapture/parts-heavy/complete   	      12	  14103731 ns/op	12596328 B/op	   29880 allocs/op
+PASS

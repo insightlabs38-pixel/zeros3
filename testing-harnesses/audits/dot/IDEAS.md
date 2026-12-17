@@ -856,3 +856,28 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
   checkpoint with signed small reads/writes, capture time, serialized
   checkpoint bytes and log catch-up bytes. No extrapolation of their Raft
   measurements to this local journal.
+
+
+### Checkpoint capture carried; next controls
+
+- Sorting frozen metadata outside the lock is accepted in [the capture
+  report](consolidation-df124/checkpoint-capture.md). Keep a signed
+  foreground-tail holdout with dense sessions, deployment heap limits
+  and sustained writes before claiming a service-level latency win.
+- **Pack FD overcommit and traversal are different costs.**
+  [MA4750](ma4750/README.md) reduces retained idle descriptors on its
+  older baseline, with release-order-dependent reopens. First requalify
+  on the new native engine. Separately, an all-borrowed 4,096-file burst
+  at cap 256 implies 8,357,760 incumbent busy-list visits (loop count,
+  not timings). Price a zero-idle guard with exact refcount accounting
+  at both cache-hit sites, last release, eviction, unlink, purge, bypass
+  and close. Require hot-reuse, signed concurrent reads, stale inode
+  retirement, disabled-cache and mixed-idle controls before promotion.
+- **Protected roots and remote scheduling.** Use the existing DF22
+  authenticated loopback archive and DF117 positive hold control for
+  `offloadKept`. Build one cold pack whose manifest belongs to a
+  subsequently pruned version but whose payload is reused by a newer
+  retained root with its own manifest elsewhere. Keep pack identity
+  constant and compare a still-pinned root, a removed final pin and a
+  forced fresh verified scan. This is only a scheduling hint; never
+  bypass live-set, authentication, or protected-root checks.
