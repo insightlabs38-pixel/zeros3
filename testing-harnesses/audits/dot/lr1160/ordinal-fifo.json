@@ -1,0 +1,311 @@
+{
+  "schema": "lr1160/ordinal-fifo-v1",
+  "scenarios": [
+    {
+      "size": 64,
+      "where": "put-first",
+      "stock": {
+        "barriers": 1,
+        "maxRoots": 452,
+        "putRootsBeforeGroupReady": [
+          451,
+          451,
+          451,
+          451
+        ]
+      },
+      "rowBound1024": {
+        "barriers": 1,
+        "maxRoots": 452,
+        "putRootsBeforeGroupReady": [
+          451,
+          451,
+          451,
+          451
+        ]
+      },
+      "rowBound256": {
+        "barriers": 2,
+        "maxRoots": 256,
+        "putRootsBeforeGroupReady": [
+          195,
+          195,
+          195,
+          195
+        ]
+      }
+    },
+    {
+      "size": 64,
+      "where": "put-middle",
+      "stock": {
+        "barriers": 1,
+        "maxRoots": 452,
+        "putRootsBeforeGroupReady": [
+          451,
+          451,
+          451,
+          451
+        ]
+      },
+      "rowBound1024": {
+        "barriers": 1,
+        "maxRoots": 452,
+        "putRootsBeforeGroupReady": [
+          451,
+          451,
+          451,
+          451
+        ]
+      },
+      "rowBound256": {
+        "barriers": 2,
+        "maxRoots": 256,
+        "putRootsBeforeGroupReady": [
+          195,
+          195,
+          195,
+          195
+        ]
+      }
+    },
+    {
+      "size": 64,
+      "where": "put-last",
+      "stock": {
+        "barriers": 1,
+        "maxRoots": 452,
+        "putRootsBeforeGroupReady": [
+          451,
+          451,
+          451,
+          451
+        ]
+      },
+      "rowBound1024": {
+        "barriers": 1,
+        "maxRoots": 452,
+        "putRootsBeforeGroupReady": [
+          451,
+          451,
+          451,
+          451
+        ]
+      },
+      "rowBound256": {
+        "barriers": 2,
+        "maxRoots": 256,
+        "putRootsBeforeGroupReady": [
+          451,
+          451,
+          451,
+          451
+        ]
+      }
+    },
+    {
+      "size": 256,
+      "where": "put-first",
+      "stock": {
+        "barriers": 1,
+        "maxRoots": 1796,
+        "putRootsBeforeGroupReady": [
+          1795,
+          1795,
+          1795,
+          1795
+        ]
+      },
+      "rowBound1024": {
+        "barriers": 2,
+        "maxRoots": 1024,
+        "putRootsBeforeGroupReady": [
+          771,
+          771,
+          771,
+          771
+        ]
+      },
+      "rowBound256": {
+        "barriers": 8,
+        "maxRoots": 256,
+        "putRootsBeforeGroupReady": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "size": 256,
+      "where": "put-middle",
+      "stock": {
+        "barriers": 1,
+        "maxRoots": 1796,
+        "putRootsBeforeGroupReady": [
+          1795,
+          1795,
+          1795,
+          1795
+        ]
+      },
+      "rowBound1024": {
+        "barriers": 2,
+        "maxRoots": 1024,
+        "putRootsBeforeGroupReady": [
+          771,
+          771,
+          771,
+          771
+        ]
+      },
+      "rowBound256": {
+        "barriers": 8,
+        "maxRoots": 256,
+        "putRootsBeforeGroupReady": [
+          771,
+          771,
+          771,
+          771
+        ]
+      }
+    },
+    {
+      "size": 256,
+      "where": "put-last",
+      "stock": {
+        "barriers": 1,
+        "maxRoots": 1796,
+        "putRootsBeforeGroupReady": [
+          1795,
+          1795,
+          1795,
+          1795
+        ]
+      },
+      "rowBound1024": {
+        "barriers": 2,
+        "maxRoots": 1024,
+        "putRootsBeforeGroupReady": [
+          1795,
+          1795,
+          1795,
+          1795
+        ]
+      },
+      "rowBound256": {
+        "barriers": 8,
+        "maxRoots": 256,
+        "putRootsBeforeGroupReady": [
+          1795,
+          1795,
+          1795,
+          1795
+        ]
+      }
+    },
+    {
+      "size": 1000,
+      "where": "put-first",
+      "stock": {
+        "barriers": 1,
+        "maxRoots": 7004,
+        "putRootsBeforeGroupReady": [
+          7003,
+          7003,
+          7003,
+          7003
+        ]
+      },
+      "rowBound1024": {
+        "barriers": 7,
+        "maxRoots": 1004,
+        "putRootsBeforeGroupReady": [
+          1003,
+          1003,
+          1003,
+          1003
+        ]
+      },
+      "rowBound256": {
+        "barriers": 8,
+        "maxRoots": 1000,
+        "putRootsBeforeGroupReady": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "size": 1000,
+      "where": "put-middle",
+      "stock": {
+        "barriers": 1,
+        "maxRoots": 7004,
+        "putRootsBeforeGroupReady": [
+          7003,
+          7003,
+          7003,
+          7003
+        ]
+      },
+      "rowBound1024": {
+        "barriers": 7,
+        "maxRoots": 1004,
+        "putRootsBeforeGroupReady": [
+          3003,
+          3003,
+          3003,
+          3003
+        ]
+      },
+      "rowBound256": {
+        "barriers": 8,
+        "maxRoots": 1000,
+        "putRootsBeforeGroupReady": [
+          3003,
+          3003,
+          3003,
+          3003
+        ]
+      }
+    },
+    {
+      "size": 1000,
+      "where": "put-last",
+      "stock": {
+        "barriers": 1,
+        "maxRoots": 7004,
+        "putRootsBeforeGroupReady": [
+          7003,
+          7003,
+          7003,
+          7003
+        ]
+      },
+      "rowBound1024": {
+        "barriers": 7,
+        "maxRoots": 1004,
+        "putRootsBeforeGroupReady": [
+          7003,
+          7003,
+          7003,
+          7003
+        ]
+      },
+      "rowBound256": {
+        "barriers": 8,
+        "maxRoots": 1000,
+        "putRootsBeforeGroupReady": [
+          7003,
+          7003,
+          7003,
+          7003
+        ]
+      }
+    }
+  ]
+}
