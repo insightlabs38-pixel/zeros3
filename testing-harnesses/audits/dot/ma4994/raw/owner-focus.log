@@ -1,0 +1,152 @@
+=== RUN   TestMA4994Exact
+    clean_test.go:73: MA4994 exact ordered unions 210 plus earliest-row and empties
+--- PASS: TestMA4994Exact (0.09s)
+=== RUN   TestMA4994Paired
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=0 arm=0 ns=3816 allocBytes=5376 allocs=1 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=0 arm=1 ns=3401 allocBytes=5424 allocs=2 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=0 arm=2 ns=3623 allocBytes=5376 allocs=1 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=0 arm=3 ns=6915 allocBytes=5424 allocs=2 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=1 arm=1 ns=4967 allocBytes=5424 allocs=2 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=1 arm=2 ns=4908 allocBytes=5376 allocs=1 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=1 arm=3 ns=15299 allocBytes=5424 allocs=2 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=1 arm=0 ns=3839 allocBytes=5376 allocs=1 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=2 arm=2 ns=4296 allocBytes=5376 allocs=1 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=2 arm=3 ns=3329 allocBytes=5424 allocs=2 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=2 arm=0 ns=3499 allocBytes=5376 allocs=1 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=2 arm=1 ns=4060 allocBytes=5424 allocs=2 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=3 arm=3 ns=3050 allocBytes=5424 allocs=2 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=3 arm=0 ns=3267 allocBytes=5376 allocs=1 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=3 arm=1 ns=3425 allocBytes=5424 allocs=2 unique=128
+    clean_test.go:90: MA4994 k=2 n=64 shape=1 r=3 arm=2 ns=3138 allocBytes=5376 allocs=1 unique=128
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=0 arm=0 ns=1643044 allocBytes=655616 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=0 arm=1 ns=67307 allocBytes=3112 allocs=4 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=0 arm=2 ns=1566394 allocBytes=82176 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=0 arm=3 ns=72621 allocBytes=3112 allocs=4 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=1 arm=1 ns=90326 allocBytes=3112 allocs=4 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=1 arm=2 ns=2055820 allocBytes=82176 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=1 arm=3 ns=375109 allocBytes=3112 allocs=4 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=1 arm=0 ns=2571921 allocBytes=655616 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=2 arm=2 ns=1785367 allocBytes=82176 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=2 arm=3 ns=90924 allocBytes=3112 allocs=4 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=2 arm=0 ns=2069041 allocBytes=655616 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=2 arm=1 ns=95948 allocBytes=3112 allocs=4 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=3 arm=3 ns=91421 allocBytes=3112 allocs=4 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=3 arm=0 ns=1915129 allocBytes=655616 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=3 arm=1 ns=93828 allocBytes=3112 allocs=4 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=0 r=3 arm=2 ns=1582734 allocBytes=82176 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=0 arm=0 ns=2188767 allocBytes=655616 allocs=3 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=0 arm=1 ns=2291572 allocBytes=658728 allocs=7 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=0 arm=2 ns=2189989 allocBytes=655616 allocs=3 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=0 arm=3 ns=1768659 allocBytes=658728 allocs=7 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=1 arm=1 ns=1789403 allocBytes=658728 allocs=7 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=1 arm=2 ns=1843559 allocBytes=655616 allocs=3 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=1 arm=3 ns=1874876 allocBytes=658728 allocs=7 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=1 arm=0 ns=4659628 allocBytes=655616 allocs=3 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=2 arm=2 ns=1735360 allocBytes=655616 allocs=3 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=2 arm=3 ns=1647259 allocBytes=658728 allocs=7 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=2 arm=0 ns=1500116 allocBytes=655616 allocs=3 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=2 arm=1 ns=1828939 allocBytes=658728 allocs=7 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=3 arm=3 ns=1482173 allocBytes=658728 allocs=7 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=3 arm=0 ns=1590974 allocBytes=655616 allocs=3 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=3 arm=1 ns=1459036 allocBytes=658728 allocs=7 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=2 r=3 arm=2 ns=1572568 allocBytes=655616 allocs=3 unique=16384
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=0 arm=0 ns=1586251 allocBytes=655616 allocs=3 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=0 arm=1 ns=1679719 allocBytes=658728 allocs=7 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=0 arm=2 ns=1378559 allocBytes=82176 allocs=3 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=0 arm=3 ns=1735410 allocBytes=85288 allocs=7 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=1 arm=1 ns=1540882 allocBytes=658728 allocs=7 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=1 arm=2 ns=1518979 allocBytes=82176 allocs=3 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=1 arm=3 ns=1637285 allocBytes=85288 allocs=7 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=1 arm=0 ns=1385984 allocBytes=655616 allocs=3 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=2 arm=2 ns=1550922 allocBytes=82176 allocs=3 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=2 arm=3 ns=1542871 allocBytes=85288 allocs=7 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=2 arm=0 ns=3331077 allocBytes=655616 allocs=3 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=2 arm=1 ns=1879600 allocBytes=658728 allocs=7 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=3 arm=3 ns=2022086 allocBytes=85288 allocs=7 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=3 arm=0 ns=1632722 allocBytes=655616 allocs=3 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=3 arm=1 ns=1793080 allocBytes=658728 allocs=7 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=3 r=3 arm=2 ns=1680148 allocBytes=82176 allocs=3 unique=1759
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=0 arm=0 ns=1908559 allocBytes=655616 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=0 arm=1 ns=1657686 allocBytes=658728 allocs=7 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=0 arm=2 ns=1675787 allocBytes=82176 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=0 arm=3 ns=1461041 allocBytes=85288 allocs=7 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=1 arm=1 ns=1292013 allocBytes=658728 allocs=7 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=1 arm=2 ns=1278160 allocBytes=82176 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=1 arm=3 ns=1415946 allocBytes=85288 allocs=7 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=1 arm=0 ns=1421283 allocBytes=655616 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=2 arm=2 ns=1538334 allocBytes=82176 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=2 arm=3 ns=1354303 allocBytes=85288 allocs=7 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=2 arm=0 ns=1536421 allocBytes=655616 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=2 arm=1 ns=1595286 allocBytes=658728 allocs=7 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=3 arm=3 ns=1253480 allocBytes=85288 allocs=7 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=3 arm=0 ns=1377585 allocBytes=655616 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=3 arm=1 ns=1492119 allocBytes=658728 allocs=7 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=4 r=3 arm=2 ns=1562015 allocBytes=82176 allocs=3 unique=1024
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=0 arm=0 ns=3126214 allocBytes=655616 allocs=3 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=0 arm=1 ns=416854 allocBytes=289960 allocs=7 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=0 arm=2 ns=1230751 allocBytes=655616 allocs=3 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=0 arm=3 ns=415658 allocBytes=289960 allocs=7 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=1 arm=1 ns=380151 allocBytes=289960 allocs=7 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=1 arm=2 ns=1096209 allocBytes=655616 allocs=3 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=1 arm=3 ns=515667 allocBytes=289960 allocs=7 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=1 arm=0 ns=1270004 allocBytes=655616 allocs=3 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=2 arm=2 ns=1100982 allocBytes=655616 allocs=3 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=2 arm=3 ns=422175 allocBytes=289960 allocs=7 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=2 arm=0 ns=1133057 allocBytes=655616 allocs=3 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=2 arm=1 ns=376516 allocBytes=289960 allocs=7 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=3 arm=3 ns=408484 allocBytes=289960 allocs=7 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=3 arm=0 ns=1196885 allocBytes=655616 allocs=3 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=3 arm=1 ns=380069 allocBytes=289960 allocs=7 unique=7168
+    clean_test.go:90: MA4994 k=16 n=1024 shape=5 r=3 arm=2 ns=1160897 allocBytes=655616 allocs=3 unique=7168
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=0 arm=0 ns=10168967 allocBytes=3932352 allocs=3 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=0 arm=1 ns=408412 allocBytes=1736 allocs=4 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=0 arm=2 ns=24751083 allocBytes=557248 allocs=3 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=0 arm=3 ns=362477 allocBytes=1736 allocs=4 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=1 arm=1 ns=411685 allocBytes=1736 allocs=4 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=1 arm=2 ns=7043008 allocBytes=557248 allocs=3 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=1 arm=3 ns=374914 allocBytes=1736 allocs=4 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=1 arm=0 ns=11125833 allocBytes=3932352 allocs=3 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=2 arm=2 ns=6123975 allocBytes=557248 allocs=3 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=2 arm=3 ns=344934 allocBytes=1736 allocs=4 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=2 arm=0 ns=8638505 allocBytes=3932352 allocs=3 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=2 arm=1 ns=359470 allocBytes=1736 allocs=4 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=3 arm=3 ns=368158 allocBytes=1736 allocs=4 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=3 arm=0 ns=7105380 allocBytes=3932352 allocs=3 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=3 arm=1 ns=532418 allocBytes=1736 allocs=4 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=0 r=3 arm=2 ns=7341423 allocBytes=557248 allocs=3 unique=8192
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=0 arm=0 ns=8005791 allocBytes=3932352 allocs=3 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=0 arm=1 ns=7475171 allocBytes=3934088 allocs=7 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=0 arm=2 ns=18284954 allocBytes=557248 allocs=3 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=0 arm=3 ns=8350449 allocBytes=558984 allocs=7 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=1 arm=1 ns=11832676 allocBytes=3934100 allocs=7 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=1 arm=2 ns=7567164 allocBytes=557248 allocs=3 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=1 arm=3 ns=6910592 allocBytes=558984 allocs=7 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=1 arm=0 ns=7726400 allocBytes=3932352 allocs=3 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=2 arm=2 ns=7952412 allocBytes=557248 allocs=3 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=2 arm=3 ns=9755385 allocBytes=558984 allocs=7 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=2 arm=0 ns=10020644 allocBytes=3932352 allocs=3 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=2 arm=1 ns=8582854 allocBytes=3934088 allocs=7 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=3 arm=3 ns=7123680 allocBytes=558984 allocs=7 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=3 arm=0 ns=8554810 allocBytes=3932352 allocs=3 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=3 arm=1 ns=6966144 allocBytes=3934088 allocs=7 unique=12493
+    clean_test.go:90: MA4994 k=12 n=8192 shape=3 r=3 arm=2 ns=7696570 allocBytes=557248 allocs=3 unique=12493
+--- PASS: TestMA4994Paired (15.97s)
+=== RUN   TestMA4994Retained
+    clean_test.go:114: MA4994 retained shape=unchanged arm=0 heap_delta=47185920 unique=8192 runs=12
+    clean_test.go:114: MA4994 retained shape=unchanged arm=1 heap_delta=-648 unique=8192 runs=12
+    clean_test.go:114: MA4994 retained shape=unchanged arm=2 heap_delta=6684024 unique=8192 runs=12
+    clean_test.go:114: MA4994 retained shape=unchanged arm=3 heap_delta=-648 unique=8192 runs=12
+    clean_test.go:114: MA4994 retained shape=near arm=0 heap_delta=47185272 unique=12493 runs=12
+    clean_test.go:114: MA4994 retained shape=near arm=1 heap_delta=47185272 unique=12493 runs=12
+    clean_test.go:114: MA4994 retained shape=near arm=2 heap_delta=6684024 unique=12493 runs=12
+    clean_test.go:114: MA4994 retained shape=near arm=3 heap_delta=6684120 unique=12493 runs=12
+    clean_test.go:114: MA4994 retained shape=first-size arm=0 heap_delta=47185368 unique=8192 runs=12
+    clean_test.go:114: MA4994 retained shape=first-size arm=1 heap_delta=47185272 unique=8192 runs=12
+    clean_test.go:114: MA4994 retained shape=first-size arm=2 heap_delta=6684024 unique=8192 runs=12
+    clean_test.go:114: MA4994 retained shape=first-size arm=3 heap_delta=6684024 unique=8192 runs=12
+    clean_test.go:114: MA4994 retained shape=disjoint arm=0 heap_delta=47185272 unique=98304 runs=12
+    clean_test.go:114: MA4994 retained shape=disjoint arm=1 heap_delta=47185272 unique=98304 runs=12
+    clean_test.go:114: MA4994 retained shape=disjoint arm=2 heap_delta=47185272 unique=98304 runs=12
+    clean_test.go:114: MA4994 retained shape=disjoint arm=3 heap_delta=47185272 unique=98304 runs=12
+--- PASS: TestMA4994Retained (1.60s)
+PASS
