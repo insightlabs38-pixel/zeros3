@@ -29,3 +29,14 @@ motivate measuring I/O requests and bytes separately. [WiseCode, OSDI
 '26](https://www.usenix.org/conference/osdi26/presentation/cai) changes
 coding geometry for wide stripes; that is a separate problem and
 its results do not transfer to this unchanged ZeroS3 layout.
+
+## Paced follow-up
+
+[MA4640](../ma4640/README.md) held eight worker slots and actual signed
+request/byte counts fixed per strategy. With the scattered trace,
+a broad request trades 7,079,168 extra helper bytes for up to eleven
+fewer nominal latency waves. A simple additive estimate at 12 ms
+puts its crossover around 51 MiB/s, before CPU and transport effects;
+the 8 and 128 MiB/s shaped runs showed the corresponding reversal.
+This is evidence against trying to infer a global optimal gap from
+latency alone, not calibration of a production estimator.

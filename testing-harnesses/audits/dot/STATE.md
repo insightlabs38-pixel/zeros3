@@ -34,19 +34,22 @@
 - [MA4650](ma4650/PLAN.md) qualifies the plain-pack-only verifier
   with short-response retry. [MA4652](ma4652/PLAN.md) independently
   qualifies the genuine bundle ring and wraps its footer on signed input.
-- [MA4640](ma4640/PLAN.md) equal-worker paced signed parity holdout
-  now active after the release-at-cap matrix.
+- [MA4642](ma4642/PLAN.md) exact binary root capacity is active on
+  the serial runner after the paced parity holdout.
 - [MA4636](ma4636/PLAN.md): typed one-marshal registry seal, requeued after
   its copied mount precheck prevented any test from running.
 - [MA4648](ma4648/PLAN.md) repeats the actual-ext4 accounting holdout
   across balanced runs, keeping process counters and allocated blocks separate.
 - [MA4646](ma4646/PLAN.md) checks real ext4 packing width/byte ceilings from
   [LR1140](lr1140/README.md) on uniform and mixed rows.
-- [MA4642](ma4642/PLAN.md): standalone exact binary root reserve.
-  [MA4644](ma4644/PLAN.md): capacity, roster and insertion composition,
+- [MA4644](ma4644/PLAN.md): capacity, roster and insertion composition,
   excluding release policy and new wire paths.
 
 ## Verified follow-ups and retained controls
+
+- [MA4640](ma4640/README.md): actual paced signed verification.
+  Equal-worker cohort wins; broad scatter reverses between nominal
+  128 and 8 MiB/s. Exact proof normal/race, no WAN or default claim.
 
 - [MA4638](ma4638/README.md): exact signed release at the real cap.
   Stock loses retry recognition; the candidate recognizes it without
