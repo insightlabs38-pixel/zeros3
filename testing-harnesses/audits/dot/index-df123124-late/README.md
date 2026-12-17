@@ -10,5 +10,5 @@ original campaign ledgers without rewriting older records.
 - [Literature index](RESEARCH_INDEX.tsv): explicit model/native boundary.
 - [Next ideas](IDEAS.md): qualified prerequisites and counterexamples.
 
-Do not infer whole-engine speed from cue counts, provider bytes or
+Do not infer whole-engine speed from selection counts, provider bytes or
 isolated allocator measurements. Only audit/dot is writable here.

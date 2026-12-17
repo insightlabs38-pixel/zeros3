@@ -1,0 +1,134 @@
+{
+  "out": {
+    "cases": 3145728,
+    "fallback": 1916928,
+    "pointerOnlyWrong": 405504,
+    "pointerOnlyExtraHidden": 99584,
+    "ledgerOnlyWrong": 523530,
+    "bothWrong": 0
+  },
+  "first": {
+    "pointer": {
+      "geom": [
+        "hot/A",
+        "hot/B",
+        "cold/A",
+        "cold/C"
+      ],
+      "gone": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "initial": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "chosen": [
+        "hot/A"
+      ],
+      "steps": [
+        "no change",
+        "register hot/A"
+      ],
+      "expected": [
+        [
+          0
+        ],
+        [
+          "hot/A"
+        ]
+      ],
+      "observed": [
+        [],
+        []
+      ]
+    },
+    "ledger": {
+      "geom": [
+        "hot/A",
+        "hot/B",
+        "cold/A",
+        "cold/C"
+      ],
+      "gone": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "initial": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "chosen": [
+        "hot/A"
+      ],
+      "steps": [
+        "register hot/A",
+        "append hot/A"
+      ],
+      "expected": [
+        [
+          0,
+          4
+        ],
+        [
+          "hot/A"
+        ]
+      ],
+      "observed": [
+        [
+          0
+        ],
+        [
+          "hot/A"
+        ]
+      ]
+    },
+    "extra": {
+      "geom": [
+        "hot/A",
+        "hot/B",
+        "cold/A",
+        "cold/C"
+      ],
+      "gone": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "initial": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "chosen": [
+        "hot/A"
+      ],
+      "steps": [
+        "no change",
+        "cancel hot/A"
+      ],
+      "expected": [
+        [],
+        []
+      ],
+      "observed": [
+        [
+          0
+        ],
+        [
+          "hot/A"
+        ]
+      ]
+    }
+  }
+}
