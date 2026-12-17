@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T06:52:54+00:00; expires 2026-12-17T07:37:54+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T07:16:30+00:00; expires 2026-12-17T08:01:30+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,16 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 07:16 continuation: [MA4840](ma4840/RESULT.md) verified warm catalog
+  scratch (~32.6→0.6 MB and every wide timing comparison); clean
+  [MA4846](ma4846/PLAN.md) is queued. [MA4836](ma4836/RESULT.md) replays
+  verified paged rows with reduced allocations; [MA4842](ma4842/PLAN.md)
+  independent HTTP/2 proof has ordinary receipts and race still needed.
+  [MA4838](ma4838/RESULT.md) saved 7.87 MB with equivalent count refusal;
+  [MA4844](ma4844/PLAN.md) compares bounded progressive growth.
+  Closed generated copies can be [archived/recovered](run-tools/pack-closed-engines.py)
+  with exact Git blob and patch checks instead of discarding evidence.
 
 - 06:52 continuation: [MA4834](ma4834/RESULT.md) passed ordinary
   and race with exact signed wide bodies, saving 8.39 MB of allocations
