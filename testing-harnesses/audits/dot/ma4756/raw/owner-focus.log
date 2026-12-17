@@ -1,0 +1,16 @@
+=== RUN   TestMA4756CorruptSpanFallback
+=== RUN   TestMA4756CorruptSpanFallback/live8/stock/contiguous
+    zeros3_ma4756_test.go:237: MA4756 cache=stock geometry=contiguous live=8 old=198864 gets=4 ns=4373869 remote_read=114688 local_write=49776 grouped=0 fallback=0 pack_id=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4756CorruptSpanFallback/live8/grouped/contiguous
+    zeros3_ma4756_test.go:237: MA4756 cache=grouped geometry=contiguous live=8 old=198864 gets=1 ns=2920340 remote_read=49280 local_write=49776 grouped=1 fallback=0 pack_id=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4756CorruptSpanFallback/live8/header/contiguous
+    zeros3_ma4756_test.go:237: MA4756 cache=header geometry=contiguous live=8 old=198864 gets=5 ns=3301450 remote_read=163968 local_write=49776 grouped=0 fallback=1 pack_id=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+=== RUN   TestMA4756CorruptSpanFallback/live8/payload/contiguous
+    zeros3_ma4756_test.go:237: MA4756 cache=payload geometry=contiguous live=8 old=198864 gets=5 ns=3456283 remote_read=163968 local_write=49776 grouped=0 fallback=1 pack_id=3297a3d1eb4d976c1df00ce8192b9767b356c44bab74d7f2acab6f29a6021c08 upload=49776 verify=49776 overlap=248640 grace=248640 final=49776 pre_offload_reopen=49152
+--- PASS: TestMA4756CorruptSpanFallback (0.32s)
+    --- PASS: TestMA4756CorruptSpanFallback/live8/stock/contiguous (0.08s)
+    --- PASS: TestMA4756CorruptSpanFallback/live8/grouped/contiguous (0.08s)
+    --- PASS: TestMA4756CorruptSpanFallback/live8/header/contiguous (0.08s)
+    --- PASS: TestMA4756CorruptSpanFallback/live8/payload/contiguous (0.08s)
+PASS
+ok  	command-line-arguments	0.323s

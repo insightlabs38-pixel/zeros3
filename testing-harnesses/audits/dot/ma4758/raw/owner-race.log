@@ -1,0 +1,50 @@
+=== RUN   TestMA4758GroupedTailHoldout
+    zeros3_ma4758_test.go:29: MA4758 corpus_sha=5ca64add8668ed131799f5b20398f1375712c2dd68bbda3cb5a203f7868bf60a
+=== RUN   TestMA4758GroupedTailHoldout/live1/stock/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=stock geometry=contiguous live=1 old=596432 gets=1 ns=11783130 remote_read=16384 local_write=6292 grouped=0 fallback=0 pack_id=81c574b13caa4a2ae3037d98764206e3f49b63bd58e98cd742523ae4f3322faa upload=6292 verify=6292 overlap=602724 grace=602724 final=6292 pre_offload_reopen=6144
+=== RUN   TestMA4758GroupedTailHoldout/live1/strict/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=strict geometry=contiguous live=1 old=596432 gets=1 ns=14499070 remote_read=16384 local_write=6292 grouped=0 fallback=0 pack_id=81c574b13caa4a2ae3037d98764206e3f49b63bd58e98cd742523ae4f3322faa upload=6292 verify=6292 overlap=602724 grace=602724 final=6292 pre_offload_reopen=6144
+=== RUN   TestMA4758GroupedTailHoldout/live1/strict-tail/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=strict-tail geometry=contiguous live=1 old=596432 gets=1 ns=11262270 remote_read=16384 local_write=6292 grouped=0 fallback=0 pack_id=81c574b13caa4a2ae3037d98764206e3f49b63bd58e98cd742523ae4f3322faa upload=6292 verify=6292 overlap=602724 grace=602724 final=6292 pre_offload_reopen=6144
+=== RUN   TestMA4758GroupedTailHoldout/live21/stock/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=stock geometry=contiguous live=21 old=596432 gets=5 ns=17576942 remote_read=262144 local_write=130532 grouped=0 fallback=0 pack_id=4a35c48bbe3d0d78e688dddbbf3c6f579eac66d83016f045e7ac1552b968269b upload=130532 verify=130532 overlap=726964 grace=726964 final=130532 pre_offload_reopen=129024
+=== RUN   TestMA4758GroupedTailHoldout/live21/strict/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=strict geometry=contiguous live=21 old=596432 gets=1 ns=14836049 remote_read=129360 local_write=130532 grouped=1 fallback=0 pack_id=4a35c48bbe3d0d78e688dddbbf3c6f579eac66d83016f045e7ac1552b968269b upload=130532 verify=130532 overlap=726964 grace=726964 final=130532 pre_offload_reopen=129024
+=== RUN   TestMA4758GroupedTailHoldout/live21/strict-tail/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=strict-tail geometry=contiguous live=21 old=596432 gets=1 ns=13593579 remote_read=129360 local_write=130532 grouped=1 fallback=0 pack_id=4a35c48bbe3d0d78e688dddbbf3c6f579eac66d83016f045e7ac1552b968269b upload=130532 verify=130532 overlap=726964 grace=726964 final=130532 pre_offload_reopen=129024
+=== RUN   TestMA4758GroupedTailHoldout/live22/stock/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=stock geometry=contiguous live=22 old=596432 gets=5 ns=16345732 remote_read=262144 local_write=136744 grouped=0 fallback=0 pack_id=bf43559ccccb2aa07495e61dd0f909f7505311dbb93ecfb2c36f91e133b4c2fd upload=136744 verify=136744 overlap=733176 grace=733176 final=136744 pre_offload_reopen=135168
+=== RUN   TestMA4758GroupedTailHoldout/live22/strict/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=strict geometry=contiguous live=22 old=596432 gets=2 ns=13090312 remote_read=162128 local_write=136744 grouped=1 fallback=0 pack_id=bf43559ccccb2aa07495e61dd0f909f7505311dbb93ecfb2c36f91e133b4c2fd upload=136744 verify=136744 overlap=733176 grace=733176 final=136744 pre_offload_reopen=135168
+=== RUN   TestMA4758GroupedTailHoldout/live22/strict-tail/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=strict-tail geometry=contiguous live=22 old=596432 gets=2 ns=13537568 remote_read=135520 local_write=136744 grouped=2 fallback=0 pack_id=bf43559ccccb2aa07495e61dd0f909f7505311dbb93ecfb2c36f91e133b4c2fd upload=136744 verify=136744 overlap=733176 grace=733176 final=136744 pre_offload_reopen=135168
+=== RUN   TestMA4758GroupedTailHoldout/live43/stock/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=stock geometry=contiguous live=43 old=596432 gets=7 ns=22442075 remote_read=557056 local_write=267196 grouped=0 fallback=0 pack_id=c498c380b2f7ba9a05f85667951bfffd147412a943cd8505b750897c52338c27 upload=267196 verify=267196 overlap=863628 grace=863628 final=267196 pre_offload_reopen=264192
+=== RUN   TestMA4758GroupedTailHoldout/live43/strict/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=strict geometry=contiguous live=43 old=596432 gets=3 ns=16539905 remote_read=291488 local_write=267196 grouped=2 fallback=0 pack_id=c498c380b2f7ba9a05f85667951bfffd147412a943cd8505b750897c52338c27 upload=267196 verify=267196 overlap=863628 grace=863628 final=267196 pre_offload_reopen=264192
+=== RUN   TestMA4758GroupedTailHoldout/live43/strict-tail/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=strict-tail geometry=contiguous live=43 old=596432 gets=3 ns=16027751 remote_read=264880 local_write=267196 grouped=3 fallback=0 pack_id=c498c380b2f7ba9a05f85667951bfffd147412a943cd8505b750897c52338c27 upload=267196 verify=267196 overlap=863628 grace=863628 final=267196 pre_offload_reopen=264192
+=== RUN   TestMA4758GroupedTailHoldout/live64/stock/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=stock geometry=contiguous live=64 old=596432 gets=7 ns=28617878 remote_read=557056 local_write=397648 grouped=0 fallback=0 pack_id=181496a1a4e8fb310ec90b375d1a1b3b16a7e9786bb12d986970a756e52953ff upload=397648 verify=397648 overlap=994080 grace=994080 final=397648 pre_offload_reopen=393216
+=== RUN   TestMA4758GroupedTailHoldout/live64/strict/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=strict geometry=contiguous live=64 old=596432 gets=4 ns=18183183 remote_read=420848 local_write=397648 grouped=3 fallback=0 pack_id=181496a1a4e8fb310ec90b375d1a1b3b16a7e9786bb12d986970a756e52953ff upload=397648 verify=397648 overlap=994080 grace=994080 final=397648 pre_offload_reopen=393216
+=== RUN   TestMA4758GroupedTailHoldout/live64/strict-tail/contiguous
+    zeros3_ma4758_test.go:241: MA4758 cache=strict-tail geometry=contiguous live=64 old=596432 gets=4 ns=19496193 remote_read=394240 local_write=397648 grouped=4 fallback=0 pack_id=181496a1a4e8fb310ec90b375d1a1b3b16a7e9786bb12d986970a756e52953ff upload=397648 verify=397648 overlap=994080 grace=994080 final=397648 pre_offload_reopen=393216
+--- PASS: TestMA4758GroupedTailHoldout (4.83s)
+    --- PASS: TestMA4758GroupedTailHoldout/live1/stock/contiguous (0.30s)
+    --- PASS: TestMA4758GroupedTailHoldout/live1/strict/contiguous (0.47s)
+    --- PASS: TestMA4758GroupedTailHoldout/live1/strict-tail/contiguous (0.31s)
+    --- PASS: TestMA4758GroupedTailHoldout/live21/stock/contiguous (0.27s)
+    --- PASS: TestMA4758GroupedTailHoldout/live21/strict/contiguous (0.30s)
+    --- PASS: TestMA4758GroupedTailHoldout/live21/strict-tail/contiguous (0.28s)
+    --- PASS: TestMA4758GroupedTailHoldout/live22/stock/contiguous (0.28s)
+    --- PASS: TestMA4758GroupedTailHoldout/live22/strict/contiguous (0.27s)
+    --- PASS: TestMA4758GroupedTailHoldout/live22/strict-tail/contiguous (0.28s)
+    --- PASS: TestMA4758GroupedTailHoldout/live43/stock/contiguous (0.48s)
+    --- PASS: TestMA4758GroupedTailHoldout/live43/strict/contiguous (0.29s)
+    --- PASS: TestMA4758GroupedTailHoldout/live43/strict-tail/contiguous (0.29s)
+    --- PASS: TestMA4758GroupedTailHoldout/live64/stock/contiguous (0.35s)
+    --- PASS: TestMA4758GroupedTailHoldout/live64/strict/contiguous (0.35s)
+    --- PASS: TestMA4758GroupedTailHoldout/live64/strict-tail/contiguous (0.32s)
+PASS
+ok  	command-line-arguments	5.868s
