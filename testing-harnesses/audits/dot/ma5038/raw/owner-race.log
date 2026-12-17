@@ -1,0 +1,61 @@
+=== RUN   TestB4OldReadersSurviveRetirement
+--- PASS: TestB4OldReadersSurviveRetirement (0.50s)
+=== RUN   TestDF85CrashCuts
+=== RUN   TestDF85CrashCuts/rotate/seg-seal-written
+=== RUN   TestDF85CrashCuts/rotate/seg-seal-synced
+=== RUN   TestDF85CrashCuts/rotate/seg-before-rename
+=== RUN   TestDF85CrashCuts/rotate/seg-after-rename
+=== RUN   TestDF85CrashCuts/rotate/seg-sealed
+=== RUN   TestDF85CrashCuts/merge/pack-validated
+=== RUN   TestDF85CrashCuts/merge/pack-after-rename
+=== RUN   TestDF85CrashCuts/merge/maint-carried
+=== RUN   TestDF85CrashCuts/merge/maint-condemned
+=== RUN   TestDF85CrashCuts/merge/maint-swapped
+=== RUN   TestDF85CrashCuts/merge/maint-drained
+=== RUN   TestDF85CrashCuts/merge/maint-before-pack-unlink
+=== RUN   TestDF85CrashCuts/merge/maint-retired
+--- PASS: TestDF85CrashCuts (12.36s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-seal-written (0.87s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-seal-synced (1.18s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-before-rename (0.56s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-after-rename (0.58s)
+    --- PASS: TestDF85CrashCuts/rotate/seg-sealed (1.24s)
+    --- PASS: TestDF85CrashCuts/merge/pack-validated (0.84s)
+    --- PASS: TestDF85CrashCuts/merge/pack-after-rename (1.28s)
+    --- PASS: TestDF85CrashCuts/merge/maint-carried (0.84s)
+    --- PASS: TestDF85CrashCuts/merge/maint-condemned (1.27s)
+    --- PASS: TestDF85CrashCuts/merge/maint-swapped (0.90s)
+    --- PASS: TestDF85CrashCuts/merge/maint-drained (1.34s)
+    --- PASS: TestDF85CrashCuts/merge/maint-before-pack-unlink (0.88s)
+    --- PASS: TestDF85CrashCuts/merge/maint-retired (0.49s)
+=== RUN   TestFB03_PackFDCacheRetirement
+--- PASS: TestFB03_PackFDCacheRetirement (0.28s)
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass
+    zeros3_fb03_maint_test.go:340: an isolating pass reaches [maint-marked maint-reconciled reach-chunk-check pack-record-written pack-before-sync pack-after-sync maint-carried maint-condemned maint-drained maint-before-file-unlink maint-retired]
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-marked
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-reconciled
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/reach-chunk-check
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/pack-record-written
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/pack-before-sync
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/pack-after-sync
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-carried
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-condemned
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-drained
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-before-file-unlink
+=== RUN   TestFB03_MaintCrashDuringIsolatedPass/maint-retired
+--- PASS: TestFB03_MaintCrashDuringIsolatedPass (5.86s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-marked (0.79s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-reconciled (0.35s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/reach-chunk-check (0.30s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/pack-record-written (0.36s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/pack-before-sync (0.35s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/pack-after-sync (0.97s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-carried (0.36s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-condemned (0.39s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-drained (0.39s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-before-file-unlink (0.39s)
+    --- PASS: TestFB03_MaintCrashDuringIsolatedPass/maint-retired (0.87s)
+=== RUN   TestMA5038RealUnlinkFailurePrefix
+    zeros3_ma5038_test.go:77: MA5038 ordered real failure 1 unlink/7 bytes; retry 2/24; nonready untouched; 121 exact generic key pairs
+--- PASS: TestMA5038RealUnlinkFailurePrefix (0.00s)
+PASS
