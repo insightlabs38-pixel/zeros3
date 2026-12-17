@@ -8,6 +8,6 @@ release-event time (with ID order for ties) for eviction. The roster
 stays ID-sorted and the wire, cap and commit protocol are unchanged.
 
 The cap/tie test and six existing DF119/DF38 groups passed normally
-and under race, including release/takeover process cuts; both Linux
+and under race, including release/takeover interruption hooks; both Linux
 builds and exact inverse passed. The dedicated signed end-to-end cap
 and lost-ack control remains MA4638. Do not claim that lane here.

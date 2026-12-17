@@ -10,5 +10,5 @@ MA4592 independently measured zero map allocation versus 3.49 MB on
 a 32,768-live plus 4,096-release catalog; isolated validation median
 7.98→3.69 ms. Not a whole registry transaction speed claim. The
 candidate passed ten existing DF119/DF38 affected groups normally and
-under race, including release/takeover process cuts, both Linux builds,
+under race, including release/takeover interruption hooks, both Linux builds,
 one producer stamp and exact forward and inverse checks.

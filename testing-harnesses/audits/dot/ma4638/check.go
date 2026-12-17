@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -41,12 +42,15 @@ func TestMA4638SignedReleaseAtCap(t *testing.T) {
 			must(commitRegistry(t.Context(), dir, rs, m, next, etag))
 			seen := next.Generation
 			if cut {
-				df22Crash(t, hookBackupReleased, 1, func() {
-					_, e := RemoteBackupRelease(dir, dropped.Backup, true)
-					if e != nil {
-						t.Fatal(e)
-					}
-				})
+				self, e := os.Executable()
+				must(e)
+				cmd := exec.CommandContext(t.Context(), self, "-test.run=^TestMA4638ReleaseChild$")
+				cmd.Env = append(os.Environ(), "MA4638_CHILD=1", "MA4638_STORE="+dir, "MA4638_BACKUP="+dropped.Backup)
+				out, e := cmd.CombinedOutput()
+				cutExit, ok := e.(*exec.ExitError)
+				if !ok || cutExit.ExitCode() != 89 {
+					t.Fatalf("unexpected process-cut outcome: %v %s", e, out)
+				}
 			} else {
 				rep, e := RemoteBackupRelease(dir, dropped.Backup, true)
 				must(e)
@@ -84,4 +88,24 @@ func TestMA4638SignedReleaseAtCap(t *testing.T) {
 			t.Logf("MA4638 cut=%t patched=%t released=%d generation=%d protected=%s", cut, patched, len(head.Released), head.Generation, keep.Backup)
 		})
 	}
+}
+
+// This runs as a child of the signed fixture, never in the main selector.
+func TestMA4638ReleaseChild(t *testing.T) {
+	if os.Getenv("MA4638_CHILD") != "1" {
+		t.Skip("separate scratch release requester")
+	}
+	root, id := os.Getenv("MA4638_STORE"), os.Getenv("MA4638_BACKUP")
+	if root == "" || id == "" {
+		t.Fatal("missing signed fixture path")
+	}
+	testHook = func(p string) {
+		if p == hookBackupReleased {
+			os.Exit(89)
+		}
+	}
+	if _, e := RemoteBackupRelease(root, id, true); e != nil {
+		t.Fatal(e)
+	}
+	t.Fatal("expected the durable-release cut before deleting root metadata")
 }
