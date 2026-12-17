@@ -83,7 +83,7 @@ grep -qx ext4 "$out/raw/storage-fstype.txt"
 export MA4896_FS="$out/stores"
 (cd "$matrix"
  export GO111MODULE=on AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go zeros3_ma4896_*_test.go);$(sha256sum "$root/owner-df123124/manifest.json")"
- tests='^Test(MA4896SignedLengthBoundary|MA4896BoundedWriterAndRefusal|MA4896NativeDescribeFraming|MA4896WriterBounds|MA4896SmallBodyGrouping|MA4896SignedSmallFanout|DF86ReplicationWindowFailureFallsBack|Replicate_DuplicateDigestReferencesTransferOnce|Replicate_NewEndpointsRejectUnauthenticatedRequests|BulkReplicate_FallsBackToV1WhenEitherEndLacksBulk|AuthorityClosureSyncReplication|AuthorityReplicationToNewAndOldDestinations|DF121RestoreDifferential|DF121RestoreSnapshotReads)$'
+ tests='^Test(MA4896SignedLengthBoundary|MA4896BoundedWriterAndRefusal|MA4896NativeDescribeFraming|MA4896WriterBounds|MA4896SmallBodyGrouping|MA4896SignedSmallFanout|MA4896SingleItemCeiling|DF86ReplicationWindowFailureFallsBack|Replicate_DuplicateDigestReferencesTransferOnce|Replicate_NewEndpointsRejectUnauthenticatedRequests|BulkReplicate_FallsBackToV1WhenEitherEndLacksBulk|AuthorityClosureSyncReplication|AuthorityReplicationToNewAndOldDestinations|DF121RestoreDifferential|DF121RestoreSnapshotReads)$'
  original="$AUDIT_INPUT_KEY"
  for p in focus race;do
   args=();if [[ "$p" == race ]];then args+=(-race '-ldflags=-s -w');fi

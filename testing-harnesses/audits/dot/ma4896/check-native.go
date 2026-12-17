@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -297,5 +298,35 @@ func TestMA4896SignedSmallFanout(t *testing.T) {
 		if resp.StatusCode != 200 || resp.ProtoMajor != i+1 || resp.ContentLength != int64(len(want)) || !bytes.Equal(b, want) {
 			t.Fatal("signed tiny fanout envelope changed")
 		}
+	}
+}
+
+// A large valid geometry can exceed the *individual* native item ceiling,
+// distinct from the aggregate limit. A compact emitter must still let the
+// capture report the original nested 413, not reserve above the item cap
+// or turn this case into a partially published outer envelope.
+func TestMA4896SingleItemCeiling(t *testing.T) {
+	const refs = maxNativeBatchBytes / 80
+	sm := servedManifest{ends: make([]int64, refs), sums: make([]byte, refs*32)}
+	for i := range sm.ends {
+		sm.ends[i] = int64(i+1) * cdcMinChunkSize
+	}
+	if sm.ends[len(sm.ends)-1] > 5<<30 {
+		t.Fatal("invalid fixture geometry")
+	}
+	h := syncObjectDescriptor{Protocol: zeros3SyncProtocolVersion, Key: "many-minimum-chunks", Size: sm.ends[len(sm.ends)-1]}
+	var stock, compact nativeBatchWriter
+	stock.WriteHeader(http.StatusOK)
+	if n, e := stock.Write(make([]byte, maxNativeBatchBytes+1)); n != 0 || e == nil {
+		t.Fatal("stock item limit not exercised")
+	}
+	if !writeCompactSyncDescribe(&compact, h, &sm) {
+		t.Fatal("expected compact producer to start inner capture")
+	}
+	n, e := strconv.Atoi(compact.Header().Get("Content-Length"))
+	mustOK(t, e)
+	if n <= maxNativeBatchBytes || compact.item.Status != 413 ||
+		compact.item.Status != stock.item.Status || !bytes.Equal(stock.item.Body, compact.item.Body) || cap(compact.item.Body) > maxNativeBatchBytes {
+		t.Fatal("compact path changed the original nested oversize result")
 	}
 }
