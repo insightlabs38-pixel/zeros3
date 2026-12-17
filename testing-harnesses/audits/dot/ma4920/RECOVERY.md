@@ -1,0 +1,1 @@
+The first compile refused the harness comparison between the public int64 unique-chunk count and the integer fixture count. Fix only the test's widening conversion; generate the same candidate from the same owner. The rejected compile produced no test or measurement receipt. One serial retry is queued.

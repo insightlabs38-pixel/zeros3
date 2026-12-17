@@ -90,7 +90,7 @@ func ma4920Stats(t *testing.T, condition, unique, repeats int) {
 			cpu := y.Stime.Nano() + y.Utime.Nano() - x.Stime.Nano() - x.Utime.Nano()
 			runtime.ReadMemStats(&b)
 			mustOK(t, e)
-			if stats.ScopeUniqueChunkCount != unique || stats.CurrentObjectCount != unique+repeats {
+			if stats.ScopeUniqueChunkCount != int64(unique) || stats.CurrentObjectCount != unique+repeats {
 				t.Fatal("wrong native geometry")
 			}
 			data, e := json.Marshal(stats)
