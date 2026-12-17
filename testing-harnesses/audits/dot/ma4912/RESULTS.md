@@ -1,0 +1,5 @@
+# MA4912: exact stats temporary roster copies
+
+The stock implementation builds complete snapshots of current entries (only to enumerate their buckets) and history (only to total matching versions). The two candidates reduce directly from the same views with all original value checks and view lifetimes. No stats counters are persisted, no reachability checks change, and collection order remains the same.
+
+With 384 live keys, 1,153 historical versions, a deleted key, empty/missing bucket cases and an active multipart upload, whole, prefix and point stats JSON matched byte for byte normally and under race. All three candidates reduced allocation against both rotating controls in all five rounds for each timed scope. Whole-store normal allocation: stock 2.534 MB, current-only 2.479 MB, history-only 2.364 MB, combined 2.317 MB; whole-store race 2.686→2.469 MB combined. Runtime varied and whole-store race wall was worse in four of five pairs. The independent deeper holdout tests actual reopened checkpoint storage and separately verifies whether decoding, not roster copying, is the bigger lever. No production change yet.

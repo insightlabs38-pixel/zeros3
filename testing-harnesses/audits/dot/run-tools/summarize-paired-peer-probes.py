@@ -21,6 +21,8 @@ rules={
                  labels={1:"stream current views",2:"stream history views",3:"both streamed views"}, rounds=5, lanes=("owner-focus","owner-race")),
     "ma4904":dict(marker="MA4904", group="n", arms=(0,1,2,3), comparators=(0,3),
                  labels={1:"IndexAny case check",2:"scalar case check"}, rounds=4, lanes=("owner-focus","owner-race")),
+    "ma4914":dict(marker="MA4914", group="scope", arms=(0,1,2,3), comparators=(0,3),
+                 labels={1:"stream decoded history",2:"count folded values"}, rounds=5, lanes=("owner-focus","owner-race")),
     "lr1188":dict(marker="LR1188", group="rate", arms=(0,1,2,3), comparators=(0,3),
                  labels={1:"raw unknown length",2:"gzip automatic decode"}, rounds=4, lanes=("probe",)),
     "lr1190":dict(marker="LR1190", group="rate", arms=(0,1,2,3), comparators=(0,3),
@@ -35,7 +37,8 @@ args=p.parse_args()
 cfg=rules[args.stage]
 root=args.root/args.stage
 assert (root/"run.exit").read_text().strip()=="0"
-print(f"# {args.stage.upper()}: paired signed measurements")
+label="exact stats" if args.stage in {"ma4912","ma4914"} else "signed"
+print(f"# {args.stage.upper()}: paired {label} measurements")
 print()
 print("Printed medians are process totals on this fixture. Each win beats both")
 print("rotating controls for the same round. The table is not a production SLA.")
