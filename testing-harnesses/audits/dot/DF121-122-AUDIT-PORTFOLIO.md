@@ -22,8 +22,9 @@ uses its own named DF119/120 pin.
 - **Reply retention.** [MA4684](ma4684/README.md): wide completed
   replies retained 18.82→12.58 MB for 256 synthetic runs in native
   Go; the narrow one-error case reversed. [MA4690](ma4690/README.md)
-  independently matched initial serialization costs. No change to admission, retry,
-  retention lifetime or durability.
+  independently matched initial serialization costs. [MA4704](ma4704/README.md)
+  found sharing can reverse the benefit; [MA4710](ma4710/README.md)
+  verified a conservative shape guard. No restart durability change.
 - **Offload after coalescing.** [MA4676](ma4676/README.md), earlier
   owner: 6 KiB scratch packs fell from 384 KiB of retained blocks
   after direct offload to 96 KiB with fan-in four, with 28 KiB extra
