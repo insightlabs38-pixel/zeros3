@@ -1,0 +1,55 @@
+=== RUN   TestMA4892CompactNativeCapture
+=== RUN   TestMA4892CompactNativeCapture/work-0
+    probe_test.go:186: MA4884 work=0 clients=1 r=0 arm=0 bytes=4970 alloc=77896 cpu_ns=1191000 ns=1069780
+    probe_test.go:186: MA4884 work=0 clients=1 r=0 arm=1 bytes=4970 alloc=79344 cpu_ns=560000 ns=399383
+    probe_test.go:186: MA4884 work=0 clients=1 r=0 arm=2 bytes=4970 alloc=78800 cpu_ns=732000 ns=682660
+    probe_test.go:186: MA4884 work=0 clients=1 r=0 arm=3 bytes=4970 alloc=79888 cpu_ns=524000 ns=426915
+    probe_test.go:186: MA4884 work=0 clients=1 r=1 arm=1 bytes=4970 alloc=78136 cpu_ns=434000 ns=362958
+    probe_test.go:186: MA4884 work=0 clients=1 r=1 arm=2 bytes=4970 alloc=75496 cpu_ns=512000 ns=430219
+    probe_test.go:186: MA4884 work=0 clients=1 r=1 arm=3 bytes=4970 alloc=101520 cpu_ns=537000 ns=436569
+    probe_test.go:186: MA4884 work=0 clients=1 r=1 arm=0 bytes=4970 alloc=106192 cpu_ns=784000 ns=694719
+    probe_test.go:186: MA4884 work=0 clients=1 r=2 arm=2 bytes=4970 alloc=75160 cpu_ns=583000 ns=512353
+    probe_test.go:186: MA4884 work=0 clients=1 r=2 arm=3 bytes=4970 alloc=101296 cpu_ns=473000 ns=401967
+    probe_test.go:186: MA4884 work=0 clients=1 r=2 arm=0 bytes=4970 alloc=73344 cpu_ns=730000 ns=557010
+    probe_test.go:186: MA4884 work=0 clients=1 r=2 arm=1 bytes=4970 alloc=73240 cpu_ns=426000 ns=392513
+    probe_test.go:186: MA4884 work=0 clients=4 r=0 arm=0 bytes=4970 alloc=357456 cpu_ns=1781000 ns=1126941
+    probe_test.go:186: MA4884 work=0 clients=4 r=0 arm=1 bytes=4970 alloc=305552 cpu_ns=1358000 ns=772312
+    probe_test.go:186: MA4884 work=0 clients=4 r=0 arm=2 bytes=4970 alloc=286840 cpu_ns=1279000 ns=801841
+    probe_test.go:186: MA4884 work=0 clients=4 r=0 arm=3 bytes=4970 alloc=288264 cpu_ns=1225000 ns=797794
+    probe_test.go:186: MA4884 work=0 clients=4 r=1 arm=1 bytes=4970 alloc=292776 cpu_ns=1601000 ns=1025719
+    probe_test.go:186: MA4884 work=0 clients=4 r=1 arm=2 bytes=4970 alloc=288176 cpu_ns=900000 ns=556069
+    probe_test.go:186: MA4884 work=0 clients=4 r=1 arm=3 bytes=4970 alloc=287728 cpu_ns=1256000 ns=679606
+    probe_test.go:186: MA4884 work=0 clients=4 r=1 arm=0 bytes=4970 alloc=284664 cpu_ns=1408000 ns=865086
+    probe_test.go:186: MA4884 work=0 clients=4 r=2 arm=2 bytes=4970 alloc=288624 cpu_ns=635000 ns=616060
+    probe_test.go:186: MA4884 work=0 clients=4 r=2 arm=3 bytes=4970 alloc=285096 cpu_ns=1355000 ns=766057
+    probe_test.go:186: MA4884 work=0 clients=4 r=2 arm=0 bytes=4970 alloc=284696 cpu_ns=1693000 ns=958307
+    probe_test.go:186: MA4884 work=0 clients=4 r=2 arm=1 bytes=4970 alloc=288056 cpu_ns=681000 ns=627056
+=== RUN   TestMA4892CompactNativeCapture/work-1
+    probe_test.go:186: MA4884 work=1 clients=1 r=0 arm=0 bytes=968609 alloc=8221448 cpu_ns=23401000 ns=16576692
+    probe_test.go:186: MA4884 work=1 clients=1 r=0 arm=1 bytes=968609 alloc=5290248 cpu_ns=9060000 ns=6277110
+    probe_test.go:186: MA4884 work=1 clients=1 r=0 arm=2 bytes=968609 alloc=4681344 cpu_ns=9825000 ns=6396951
+    probe_test.go:186: MA4884 work=1 clients=1 r=0 arm=3 bytes=968609 alloc=8869848 cpu_ns=17997000 ns=12648141
+    probe_test.go:186: MA4884 work=1 clients=1 r=1 arm=1 bytes=968609 alloc=6897632 cpu_ns=20560000 ns=12616013
+    probe_test.go:186: MA4884 work=1 clients=1 r=1 arm=2 bytes=968609 alloc=4789048 cpu_ns=14129000 ns=10530500
+    probe_test.go:186: MA4884 work=1 clients=1 r=1 arm=3 bytes=968609 alloc=8617480 cpu_ns=23755000 ns=17101049
+    probe_test.go:186: MA4884 work=1 clients=1 r=1 arm=0 bytes=968609 alloc=9838384 cpu_ns=22917000 ns=16923355
+    probe_test.go:186: MA4884 work=1 clients=1 r=2 arm=2 bytes=968609 alloc=4455880 cpu_ns=9059000 ns=6204176
+    probe_test.go:186: MA4884 work=1 clients=1 r=2 arm=3 bytes=968609 alloc=8211864 cpu_ns=17711000 ns=12568381
+    probe_test.go:186: MA4884 work=1 clients=1 r=2 arm=0 bytes=968609 alloc=8384880 cpu_ns=16591000 ns=12779881
+    probe_test.go:186: MA4884 work=1 clients=1 r=2 arm=1 bytes=968609 alloc=6525712 cpu_ns=16985000 ns=11002854
+    probe_test.go:186: MA4884 work=1 clients=4 r=0 arm=0 bytes=968609 alloc=35349088 cpu_ns=52934000 ns=30096479
+    probe_test.go:186: MA4884 work=1 clients=4 r=0 arm=1 bytes=968609 alloc=24262352 cpu_ns=44647000 ns=26064889
+    probe_test.go:186: MA4884 work=1 clients=4 r=0 arm=2 bytes=968609 alloc=17175648 cpu_ns=22458000 ns=11852610
+    probe_test.go:186: MA4884 work=1 clients=4 r=0 arm=3 bytes=968609 alloc=33832256 cpu_ns=47892000 ns=27655939
+    probe_test.go:186: MA4884 work=1 clients=4 r=1 arm=1 bytes=968609 alloc=25441576 cpu_ns=39180000 ns=21753345
+    probe_test.go:186: MA4884 work=1 clients=4 r=1 arm=2 bytes=968609 alloc=17584216 cpu_ns=37052000 ns=19051027
+    probe_test.go:186: MA4884 work=1 clients=4 r=1 arm=3 bytes=968609 alloc=33182768 cpu_ns=40128000 ns=20743070
+    probe_test.go:186: MA4884 work=1 clients=4 r=1 arm=0 bytes=968609 alloc=28564400 cpu_ns=39076000 ns=20790256
+    probe_test.go:186: MA4884 work=1 clients=4 r=2 arm=2 bytes=968609 alloc=17115216 cpu_ns=29740000 ns=16550148
+    probe_test.go:186: MA4884 work=1 clients=4 r=2 arm=3 bytes=968609 alloc=31100848 cpu_ns=59378000 ns=30742079
+    probe_test.go:186: MA4884 work=1 clients=4 r=2 arm=0 bytes=968609 alloc=30764136 cpu_ns=42728000 ns=20906096
+    probe_test.go:186: MA4884 work=1 clients=4 r=2 arm=1 bytes=968609 alloc=23977368 cpu_ns=32286000 ns=18107192
+--- PASS: TestMA4892CompactNativeCapture (2.44s)
+    --- PASS: TestMA4892CompactNativeCapture/work-0 (0.05s)
+    --- PASS: TestMA4892CompactNativeCapture/work-1 (0.53s)
+PASS
