@@ -79,6 +79,9 @@ func TestDF64SpanDescriptor(t *testing.T) {
 		mustOK(t, err)
 		return d
 	}
+	// The first whole read loads the pack's dictionary into the process-wide cache; the
+	// repack gate used to warm it as a side effect, which DF122's sealed carry skips.
+	whole(spans[0])
 	opens0, files0 := s.fds.opens.Load(), packOpens.Load()
 	for _, k := range spans {
 		data := whole(k)
