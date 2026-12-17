@@ -16,3 +16,8 @@ to judge whether the process-level difference is repeatable.
 
 Require the same Go 1.27 source walk fingerprint (1,047 files, 12,593,481
 payload bytes) before either repeated arm.
+
+The first runtime attempt lacked GOROOT because the portable test
+executable used -trimpath. The launcher now supplies the already
+fingerprinted toolchain root at runtime, preserving both successful
+compiler artifacts; no paired measurement had completed.

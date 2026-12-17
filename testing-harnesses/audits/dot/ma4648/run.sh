@@ -34,6 +34,10 @@ for arm in stock scratch;do (
  phase="build-$arm"
  run_executable_phase "$phase" "$out/raw/$phase.log" "$out/bins/$arm" go test -trimpath -c -o "$out/bins/$arm" .
 );done
+# -trimpath deliberately omits the build-time GOROOT. Bind the validated
+# public source corpus only when running the prebuilt test executables.
+export GOROOT="$(go env GOROOT)"
+test -d "$GOROOT/src"
 run=0
 for arm in stock scratch scratch stock scratch stock stock scratch;do
  run=$((run+1))

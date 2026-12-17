@@ -38,7 +38,7 @@
   qualifies the genuine bundle ring and wraps its footer on signed input.
 - [MA4636](ma4636/PLAN.md): typed one-marshal registry seal, requeued after
   its copied mount precheck prevented any test from running.
-- [MA4648](ma4648/PLAN.md) repeats the actual-ext4 accounting holdout
+- [MA4648](ma4648/PLAN.md) repeats the actual-ext4 accounting holdout (requeued with runtime GOROOT)
   across balanced runs, keeping process counters and allocated blocks separate.
 - [MA4660](ma4660/PLAN.md) tests format-aware byte ceilings independently
   after the exact fixed-width geometry in MA4646.
