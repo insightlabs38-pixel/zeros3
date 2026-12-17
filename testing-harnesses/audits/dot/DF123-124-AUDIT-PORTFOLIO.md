@@ -129,3 +129,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   512-entry signed native restore, small-stock route and invalid
   last row match. Nine ordinary/race, three retire-all,
   both Linux and exact inverse. Transport remains unchanged.
+- [MA4824 signed bounded encoding](ma4824/README.md):
+  24k-row 6.29 MB responses exact, combined ordinary allocation
+  76.89→37.38 MB legacy and 86.85→47.33 MB paged; race allocation
+  wins persisted, elapsed mixed. Clean MA4828 separately queued.
