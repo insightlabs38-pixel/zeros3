@@ -1,0 +1,139 @@
+package main
+
+import (
+	"context"
+	"maps"
+	"slices"
+	"testing"
+	"time"
+)
+
+func TestMA5018TwoRealCohortsShadow(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	r := newDF22Remote(t)
+	old := b4FixturePackBytes
+	b4FixturePackBytes = 56 << 10
+	dir, want := func() (string, map[string][]byte) {
+		defer func() { b4FixturePackBytes = old }()
+		return b4Fixture(t, 56, 8<<10)
+	}()
+	_, e := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true})
+	mustOK(t, e)
+	df22Init(t, dir, r, "ma5018/two")
+	conf, e := readRemoteConfig(dir)
+	mustOK(t, e)
+	conf.Cleaning = &remoteCleaning{StorageGBMonth: 1}
+	mustOK(t, RemoteInit(dir, conf))
+	s, e := OpenStore(dir)
+	mustOK(t, e)
+	before := s.packSnap()
+	var ids [2][]string
+	var sizes [2]int64
+	for i, p := range before.packs {
+		if p.tier != tierCold || p.open || before.isGone(uint32(i)) {
+			t.Fatal("unexpected cold pack inventory")
+		}
+		ids[i%2] = append(ids[i%2], p.id)
+	}
+	if len(ids[0]) < 3 || len(ids[0]) != len(ids[1]) {
+		t.Fatalf("need two equal authentic cohorts: %v, %v", len(ids[0]), len(ids[1]))
+	}
+	for i := range ids {
+		of := DefaultRemoteOffloadOptions()
+		of.Apply, of.ignoreCohorts, of.IDs = true, true, ids[i]
+		of.BundleBelow, of.BundleTarget = 512<<10, 1<<20
+		rep, e := s.remoteOffload(of)
+		mustOK(t, e)
+		if rep.Objects != 1 || rep.Packs != len(ids[i]) || rep.ObjectBytes != rep.VerifyBytes {
+			t.Fatalf("unexpected signed bundle arm %d: %+v", i, rep)
+		}
+		sizes[i] = rep.ObjectBytes
+	}
+	bodies := map[int32][]string{}
+	for _, key := range slices.Sorted(maps.Keys(want)) {
+		sums := fb03Chunks(t, s, "b", key)
+		if len(sums) != 1 {
+			t.Fatalf("not a one-record body: %s", key)
+		}
+		loc, ok := s.packLookup(sums[0])
+		if !ok {
+			t.Fatalf("unpacked %s", key)
+		}
+		bodies[loc.pack] = append(bodies[loc.pack], key)
+	}
+	for _, i := range slices.Sorted(maps.Keys(bodies)) {
+		for _, k := range bodies[i][1:] {
+			mustOK(t, s.DeleteObject("b", k))
+			delete(want, k)
+		}
+	}
+	b4Prune(t, s)
+	mustOK(t, s.Close())
+	df118Backdate(t, dir, time.Now().Add(-28*24*time.Hour))
+	s = b4OpenMaint(t, dir)
+	live, e := s.computeReachabilityObserved(false, nil)
+	mustOK(t, e)
+	st := s.packSnap()
+	ep := &maintEpoch{packs0: map[[2]string]bool{}}
+	key := map[int32]string{}
+	byObj := map[string]int{}
+	geom := map[string]int64{}
+	for i, p := range st.packs {
+		ep.packs0[[2]string{p.tier.String(), p.id}] = true
+		if body := remoteBodyAt(p.path); body != nil && !st.isGone(uint32(i)) {
+			key[int32(i)] = body.side.Key
+			byObj[body.side.Key]++
+			geom[body.side.Key] = body.side.ObjectSize
+		}
+	}
+	if len(byObj) != 2 {
+		t.Fatalf("only one remote object at apply boundary: %v", byObj)
+	}
+	base := b4Opts()
+	base.Repack, base.GC, base.RecompressRaw, base.Placement = true, true, false, false
+	cfg := base
+	cfg.MaxSourcePacks = 0
+	var wide MaintReport
+	all := s.maintSelectPacks(ep, live.liveSet(), nil, cfg, &wide)
+	group := map[string][]packUsage{}
+	for _, u := range all {
+		if k := key[u.idx]; k != "" {
+			group[k] = append(group[k], u)
+		}
+	}
+	if len(group) != 2 || wide.RemoteCleanObjects != 2 {
+		t.Fatalf("both genuine cohorts must qualify: %+v", wide)
+	}
+	needs := len(ids[0])
+	for _, limit := range []int{1, needs} {
+		opt := base
+		opt.MaxSourcePacks = limit
+		var rep MaintReport
+		ranked := s.maintSelectPacks(ep, live.liveSet(), nil, opt, &rep)
+		have := map[string]int{}
+		for _, u := range ranked {
+			have[key[u.idx]]++
+		}
+		stockRelease, whole := int64(0), int64(0)
+		for name, n := range byObj {
+			if have[name] == n {
+				stockRelease += geom[name]
+			}
+			if len(group[name]) == n && n <= limit {
+				whole = max(whole, geom[name])
+			}
+		}
+		t.Logf("MA5018 limit=%d stock_members=%v stock_release_bound=%d complete_group_bound=%d source_sizes=%v", limit, have, stockRelease, whole, sizes)
+		if limit == 1 && whole != 0 {
+			t.Fatal("tiny guard would not exercise member-progress fallback")
+		}
+	}
+	base.MaxSourcePacks = needs
+	mr, e := s.maintainOnline(context.Background(), base)
+	mustOK(t, e)
+	cr, e := s.remoteCollect(0, true)
+	mustOK(t, e)
+	t.Logf("MA5018 stock apply retired=%d writer_bytes=%d old_objects_deleted=%d provider_remaining=%d", mr.PacksRetired, mr.BytesWritten, len(cr.Deleted), len(df38PayloadKeys(t, dir)))
+	mustOK(t, s.Close())
+	df38Read(t, dir, want)
+}
