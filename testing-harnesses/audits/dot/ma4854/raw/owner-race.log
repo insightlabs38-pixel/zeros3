@@ -1,0 +1,59 @@
+=== RUN   TestMA4854KnownPeerReplies
+=== RUN   TestMA4854KnownPeerReplies/describe-small
+    zeros3_ma4854_test.go:114: MA4854 case=describe-small round=0 arm=0 n=403 alloc=30320 cpu_ns=957000 ns=823463
+    zeros3_ma4854_test.go:114: MA4854 case=describe-small round=0 arm=1 n=403 alloc=30792 cpu_ns=986000 ns=824133
+    zeros3_ma4854_test.go:114: MA4854 case=describe-small round=0 arm=2 n=403 alloc=35304 cpu_ns=868000 ns=758535
+    zeros3_ma4854_test.go:114: MA4854 case=describe-small round=1 arm=1 n=403 alloc=34984 cpu_ns=1188000 ns=1121267
+    zeros3_ma4854_test.go:114: MA4854 case=describe-small round=1 arm=2 n=403 alloc=31192 cpu_ns=1061000 ns=943154
+    zeros3_ma4854_test.go:114: MA4854 case=describe-small round=1 arm=0 n=403 alloc=24840 cpu_ns=923000 ns=818496
+    zeros3_ma4854_test.go:114: MA4854 case=describe-small round=2 arm=2 n=403 alloc=31120 cpu_ns=885000 ns=759046
+    zeros3_ma4854_test.go:114: MA4854 case=describe-small round=2 arm=0 n=403 alloc=25368 cpu_ns=800000 ns=663992
+    zeros3_ma4854_test.go:114: MA4854 case=describe-small round=2 arm=1 n=403 alloc=29480 cpu_ns=820000 ns=680538
+=== RUN   TestMA4854KnownPeerReplies/describe-wide
+    zeros3_ma4854_test.go:88: MA4854 actual wide object chunk references=768
+    zeros3_ma4854_test.go:114: MA4854 case=describe-wide round=0 arm=0 n=72013 alloc=775368 cpu_ns=6721000 ns=5857581
+    zeros3_ma4854_test.go:114: MA4854 case=describe-wide round=0 arm=1 n=72013 alloc=665648 cpu_ns=4936000 ns=4393246
+    zeros3_ma4854_test.go:114: MA4854 case=describe-wide round=0 arm=2 n=72013 alloc=517984 cpu_ns=7125000 ns=5528615
+    zeros3_ma4854_test.go:114: MA4854 case=describe-wide round=1 arm=1 n=72013 alloc=631256 cpu_ns=4768000 ns=4280321
+    zeros3_ma4854_test.go:114: MA4854 case=describe-wide round=1 arm=2 n=72013 alloc=502480 cpu_ns=5199000 ns=4725652
+    zeros3_ma4854_test.go:114: MA4854 case=describe-wide round=1 arm=0 n=72013 alloc=800992 cpu_ns=6661000 ns=5276383
+    zeros3_ma4854_test.go:114: MA4854 case=describe-wide round=2 arm=2 n=72013 alloc=779752 cpu_ns=5562000 ns=4946907
+    zeros3_ma4854_test.go:114: MA4854 case=describe-wide round=2 arm=0 n=72013 alloc=755928 cpu_ns=4923000 ns=4408689
+    zeros3_ma4854_test.go:114: MA4854 case=describe-wide round=2 arm=1 n=72013 alloc=330360 cpu_ns=4742000 ns=4238953
+=== RUN   TestMA4854KnownPeerReplies/negotiate-small
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-small round=0 arm=0 n=281 alloc=30216 cpu_ns=1195000 ns=945887
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-small round=0 arm=1 n=281 alloc=35672 cpu_ns=849000 ns=697713
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-small round=0 arm=2 n=281 alloc=25032 cpu_ns=870000 ns=725501
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-small round=1 arm=1 n=281 alloc=35472 cpu_ns=976000 ns=805516
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-small round=1 arm=2 n=281 alloc=39864 cpu_ns=811000 ns=666146
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-small round=1 arm=0 n=281 alloc=27760 cpu_ns=939000 ns=745255
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-small round=2 arm=2 n=281 alloc=24936 cpu_ns=1072000 ns=928016
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-small round=2 arm=0 n=281 alloc=25080 cpu_ns=994000 ns=814109
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-small round=2 arm=1 n=281 alloc=39168 cpu_ns=1054000 ns=780913
+=== RUN   TestMA4854KnownPeerReplies/negotiate-wide
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-wide round=0 arm=0 n=68621 alloc=1925024 cpu_ns=22472000 ns=20162366
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-wide round=0 arm=1 n=68621 alloc=2097872 cpu_ns=23090000 ns=20605786
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-wide round=0 arm=2 n=68621 alloc=2179440 cpu_ns=22637000 ns=20163715
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-wide round=1 arm=1 n=68621 alloc=1785888 cpu_ns=22741000 ns=20509235
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-wide round=1 arm=2 n=68621 alloc=2209488 cpu_ns=22175000 ns=19665352
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-wide round=1 arm=0 n=68621 alloc=2184368 cpu_ns=25261000 ns=22949788
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-wide round=2 arm=2 n=68621 alloc=2131336 cpu_ns=23336000 ns=21125025
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-wide round=2 arm=0 n=68621 alloc=2235168 cpu_ns=23223000 ns=21164153
+    zeros3_ma4854_test.go:114: MA4854 case=negotiate-wide round=2 arm=1 n=68621 alloc=2045432 cpu_ns=24059000 ns=21652180
+=== RUN   TestMA4854KnownPeerReplies/bad-negotiate
+    zeros3_ma4854_test.go:114: MA4854 case=bad-negotiate round=0 arm=0 n=57 alloc=29352 cpu_ns=867000 ns=663126
+    zeros3_ma4854_test.go:114: MA4854 case=bad-negotiate round=0 arm=1 n=57 alloc=33048 cpu_ns=791000 ns=690907
+    zeros3_ma4854_test.go:114: MA4854 case=bad-negotiate round=0 arm=2 n=57 alloc=19768 cpu_ns=827000 ns=665429
+    zeros3_ma4854_test.go:114: MA4854 case=bad-negotiate round=1 arm=1 n=57 alloc=29352 cpu_ns=777000 ns=615289
+    zeros3_ma4854_test.go:114: MA4854 case=bad-negotiate round=1 arm=2 n=57 alloc=33632 cpu_ns=902000 ns=707423
+    zeros3_ma4854_test.go:114: MA4854 case=bad-negotiate round=1 arm=0 n=57 alloc=25672 cpu_ns=757000 ns=593476
+    zeros3_ma4854_test.go:114: MA4854 case=bad-negotiate round=2 arm=2 n=57 alloc=24368 cpu_ns=749000 ns=616345
+    zeros3_ma4854_test.go:114: MA4854 case=bad-negotiate round=2 arm=0 n=57 alloc=20696 cpu_ns=871000 ns=648924
+    zeros3_ma4854_test.go:114: MA4854 case=bad-negotiate round=2 arm=1 n=57 alloc=24144 cpu_ns=856000 ns=670042
+--- PASS: TestMA4854KnownPeerReplies (1.26s)
+    --- PASS: TestMA4854KnownPeerReplies/describe-small (0.04s)
+    --- PASS: TestMA4854KnownPeerReplies/describe-wide (0.08s)
+    --- PASS: TestMA4854KnownPeerReplies/negotiate-small (0.01s)
+    --- PASS: TestMA4854KnownPeerReplies/negotiate-wide (0.27s)
+    --- PASS: TestMA4854KnownPeerReplies/bad-negotiate (0.01s)
+PASS
