@@ -99,7 +99,7 @@ native_build_room() {
         # A small bounded set of prior even-owner stages. Never archive the
         # active owner input or today's test subject; exact patches and
         # accepted production stamps are prerequisites of this helper.
-        for stage in ma4750 ma4760 ma4772 ma4778 ma4786 ma4794 ma4800 ma4810 ma4818 ma4822 ma4828 ma4846; do
+        for stage in ma4750 ma4760 ma4772 ma4778 ma4786 ma4794 ma4800 ma4810 ma4818 ma4822 ma4828 ma4846 ma4848 ma4858 ma4866 ma4868 ma4874 ma4880 ma4886 ma4894 ma4896 ma4900 ma4910 ma4934; do
             if (( avail >= target )); then break; fi
             if [[ ! -f "$stage/src/zeros3.go" || ! -f "$stage/run.exit" ]]; then continue; fi
             if ! python3 run-tools/pack-closed-engines.py "$stage"; then
