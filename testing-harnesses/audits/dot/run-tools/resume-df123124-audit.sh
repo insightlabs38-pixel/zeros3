@@ -31,6 +31,7 @@ for stage in "$@"; do
         ma4784) labels=owner-focus,owner-race ;;
         ma4786|ma4794) labels=stamp,focus-binary,race-binary,owner-focus,owner-race,authority-focus,linux-amd64,linux-arm64 ;;
         ma4788|ma4790|ma4792) labels=owner-focus,owner-race ;;
+        ma4798) labels=stock-binary,candidate-binary,live-cli ;;
         *) printf 'Unexpected stage: %s\n' "$stage" >&2; exit 2 ;;
     esac
     test -f "$stage/run.sh" && test ! -L "$stage/run.sh"

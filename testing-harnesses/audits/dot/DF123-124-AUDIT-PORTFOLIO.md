@@ -72,3 +72,7 @@ producer stamps; compose any chosen changes in a fresh stamp.
   the 32-byte exact predecessor no longer pins a copied wide
   frame group; 512-key allocation reductions survived both lanes,
   elapsed did not settle. MA4794 will qualify the clean patch.
+- [MA4792 compact delete digest](ma4792/README.md): trusted
+  raw archive digest reused instead of hex encode/decode, 512
+  live-key allocation counts 11,458→9,922 ordinary. Exact
+  compact/legacy bytes, signed/reopen and race, no latency claim.

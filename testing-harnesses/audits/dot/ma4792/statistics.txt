@@ -1,0 +1,18 @@
+ma4792/raw/owner-focus.log
+64 0 median(ns, bytes, mallocs, logical journal bytes) [1719937.5, 228960.0, 1550.0, 8782.0] journal extent 8718 8782
+64 1 median(ns, bytes, mallocs, logical journal bytes) [1592307.5, 219632.0, 1356.5, 8782.0] journal extent 8718 8782
+64 2 median(ns, bytes, mallocs, logical journal bytes) [1889355.5, 228848.0, 1548.5, 8782.0] journal extent 8718 8782
+wins vs both controls (ns, bytes, mallocs) [4, 4, 6]
+512 0 median(ns, bytes, mallocs, logical journal bytes) [7670632.5, 1713744.0, 11458.0, 70008.0] journal extent 69752 70264
+512 1 median(ns, bytes, mallocs, logical journal bytes) [6305170.5, 1640104.0, 9922.0, 70264.0] journal extent 70264 70264
+512 2 median(ns, bytes, mallocs, logical journal bytes) [4583892.0, 1742392.0, 11458.0, 70264.0] journal extent 69752 70264
+wins vs both controls (ns, bytes, mallocs) [1, 6, 6]
+ma4792/raw/owner-race.log
+64 0 median(ns, bytes, mallocs, logical journal bytes) [3085194.5, 240288.0, 1621.5, 8782.0] journal extent 8718 8782
+64 1 median(ns, bytes, mallocs, logical journal bytes) [3078629.5, 264064.0, 1433.0, 8782.0] journal extent 8718 8782
+64 2 median(ns, bytes, mallocs, logical journal bytes) [3038439.5, 273164.0, 1623.5, 8782.0] journal extent 8782 8782
+wins vs both controls (ns, bytes, mallocs) [1, 2, 6]
+512 0 median(ns, bytes, mallocs, logical journal bytes) [12456211.5, 1778512.0, 11985.0, 70264.0] journal extent 70264 70264
+512 1 median(ns, bytes, mallocs, logical journal bytes) [12515368.0, 1733564.0, 10452.0, 70264.0] journal extent 69752 70264
+512 2 median(ns, bytes, mallocs, logical journal bytes) [11841382.0, 1778732.0, 11986.5, 70008.0] journal extent 69752 70264
+wins vs both controls (ns, bytes, mallocs) [2, 6, 6]
