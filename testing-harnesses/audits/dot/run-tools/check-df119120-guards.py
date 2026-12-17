@@ -23,6 +23,13 @@ for stage in a.stages:
                         source, flags=re.MULTILINE)
     if guards != [stage]:
         raise SystemExit(f"{stage}: wrong completion guard {guards!r}")
+    # Where the launcher uses literal patch names, check that the
+    # checksum command consumes those same forward and inverse files.
+    fwd = re.findall(r">\.\./candidate-([a-z0-9-]+)\.patch\b", source)
+    inv = re.findall(r">\.\./reverse-([a-z0-9-]+)\.patch\b", source)
+    receipt = re.findall(r"sha256sum[^\n]*\.\./\{candidate,reverse\}-([a-z0-9-]+)\.patch\b", source)
+    if len(fwd) == len(inv) == len(receipt) == 1 and not fwd == inv == receipt:
+        raise SystemExit(f"{stage}: patch/checksum names disagree")
     written_mount_reports = set()
     for line in source.splitlines():
         if "storage-fstype.txt" not in line:

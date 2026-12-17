@@ -6,7 +6,7 @@ Neither the owner branch nor any other working branch is writable.
 
 Do not duplicate a live native run. The current explicitly named
 tail is MA4600, MA4602, MA4604, MA4606, MA4608, MA4610, MA4612,
-MA4614, MA4616, MA4618, MA4620, MA4622, MA4624, MA4626, MA4628, MA4630, MA4632, MA4634, MA4636, MA4638, MA4640, MA4642, MA4644, MA4646, MA4648, MA4650, MA4652, MA4654, MA4656, MA4658, MA4660, MA4662, MA4664, MA4666, MA4670 and MA4672.
+MA4614, MA4616, MA4618, MA4620, MA4622, MA4624, MA4626, MA4628, MA4630, MA4632, MA4634, MA4636, MA4638, MA4640, MA4642, MA4644, MA4646, MA4648, MA4650, MA4652, MA4654, MA4656, MA4658, MA4660, MA4662, MA4664, MA4666, MA4670, MA4672 and MA4674.
 Read STATE.md for newer receipt links before choosing the remaining subset.
 Check for later checkpoints before using this list. Verify the
 exact owner and both locks; verify existing phase receipts and
@@ -52,3 +52,8 @@ The launcher preflight also rejects an ext4 guard without a preceding
 producer for the same mount report. MA4636's first startup did not
 reach a Go test because of that stale copied check; only MA4636 was
 requeued after correction.
+
+The launcher preflight also checks that literal patch output names
+match the checksum footer. MA4662's two runtime and build phases
+were not repeated: exact logs, binaries, and forward/inverse were
+checked while repairing only that receipt footer.

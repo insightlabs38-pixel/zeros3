@@ -24,16 +24,20 @@
 
 ## Current native queue
 
-- [MA4662](ma4662/PLAN.md) complete stream proof composition is active.
-  MA4648 now seals the balanced actual-ext4 accounting follow-up.
+- [MA4664](ma4664/PLAN.md) actual ext4 offload residency is active.
+  MA4662 complete stream proof portfolio now qualifies both memory terms.
+- [MA4674](ma4674/PLAN.md) compares exact cold cohort ownership with
+  lazy labels and a shared-set sentinel, no planner or serving change.
 - [MA4656](ma4656/PLAN.md): separate exact path grammar, component order and
   inventory write formatting controls, not a capture change.
-- [MA4664](ma4664/PLAN.md) tests actual ext4 offload residency including
-  sidecars, following the genuine wide-bundle control.
 - [MA4666](ma4666/PLAN.md), [MA4670](ma4670/PLAN.md) and
   [MA4672](ma4672/PLAN.md) are queued clean metadata/restore follow-ups.
 
 ## Verified follow-ups and retained controls
+
+- [MA4662](ma4662/README.md) one-stamp complete signed proof memory
+  portfolio: ten normal/race groups, both Linux, exact inverse. No
+  re-execution for the corrected checkout receipt names.
 
 - [MA4648](ma4648/README.md) four balanced actual-ext4 pairs: all allocate
   less, retain identical blocks, page-dirty difference did not repeat.
@@ -44,6 +48,8 @@
   8,261 names and 387 identical filesystem decisions; construction
   allocation 1.005→0.617 MB and effectively flat walk timing.
 
+- [MA4674](ma4674/PLAN.md) compares exact cold cohort ownership with
+  lazy labels and a shared-set sentinel, no planner or serving change.
 - [MA4656](ma4656/README.md) exact inventory grammar/order/format in
   normal and race; 65,544 output rows use 7.31 MB→5.1 KB allocated.
 

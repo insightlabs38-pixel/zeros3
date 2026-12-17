@@ -47,5 +47,5 @@ diff -u --label a/zeros3.go --label b/zeros3.go zeros3.go "$base" >../reverse-co
 patch --batch -o "$tooltmp/forward" "$base" ../candidate-complete-proof-memory.patch
 patch --batch -o "$tooltmp/inverse" zeros3.go ../reverse-complete-proof-memory.patch
 cmp "$tooltmp/forward" zeros3.go;cmp "$tooltmp/inverse" "$base"
-sha256sum ../tmp/build-{amd64,arm64} ../{candidate,reverse}-bundle-tail-ring.patch >../raw/build-patches.sha256
+sha256sum ../tmp/build-{amd64,arm64} ../{candidate,reverse}-complete-proof-memory.patch >../raw/build-patches.sha256
 printf '0\n' >../run.exit
