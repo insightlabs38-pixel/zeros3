@@ -52,8 +52,15 @@ export MA4778_FS="$out/stores"
  run_phase authority-focus "$out/raw/authority-focus.log" env TMPDIR="$out/stores" ZEROS3_G1_RETIRE_ALL=1 "$exe" -test.count=1 -test.v -test.run '^Test(DF124SyncRetriesReplaySafeFaults|DF124DirectoryWindowRetries)$'
 
 )
+. "$root/run-tools/select-cross-output.sh"
 for a in amd64 arm64;do
- run_executable_phase "linux-$a" "../raw/linux-$a.log" "../tmp/build-$a" env GOOS=linux GOARCH="$a" CGO_ENABLED=0 go build -o "../tmp/build-$a" zeros3.go
+ dst="../tmp/build-$a"
+ artifact="$(select_cross_output "$a" "$dst")"
+ run_executable_phase "linux-$a" "../raw/linux-$a.log" "$artifact" env GOOS=linux GOARCH="$a" CGO_ENABLED=0 go build -o "$artifact" zeros3.go
+ if [ "$artifact" != "$dst" ]; then
+  if [ -L "$dst" ]; then test "$(readlink "$dst")" = "$artifact"; else ln -s "$artifact" "$dst"; fi
+  test "$(sha256sum "$dst"|cut -d' ' -f1)" = "$(sha256sum "$artifact"|cut -d' ' -f1)"
+ fi
 done
 diff -u --label a/zeros3.go --label b/zeros3.go "$base" zeros3.go >../candidate-peer-replay-payload-digest.patch || test "$?" = 1
 diff -u --label a/zeros3.go --label b/zeros3.go zeros3.go "$base" >../reverse-peer-replay-payload-digest.patch || test "$?" = 1

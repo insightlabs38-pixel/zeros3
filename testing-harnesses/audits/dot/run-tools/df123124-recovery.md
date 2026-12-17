@@ -48,3 +48,11 @@ checks and runs a per-stage launcher snapshot, so later edits affect
 only a later invocation. If an invocation ends after the test phases,
 check all file hashes and local executable artifacts before restoring
 a missing completion marker. Do not infer success from empty output.
+
+If a Linux build completes but its copy into ext4 gets ENOSPC,
+`select-cross-output.sh` lets the retry link to a regular file on
+verified temporary storage. The executable-phase checker hashes
+that regular file, not a symlink. A final checked link provides
+the usual artifact path for the patch receipt. The choice is
+saved for exact retry. Unchanged builds still use the original
+path and reuse their existing fingerprints.

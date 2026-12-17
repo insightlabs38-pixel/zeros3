@@ -5,7 +5,7 @@ native_build_room() {
     avail="$(df -m . | awk 'NR==2{print $4}')"
     scratch="$(df -m /tmp | awk 'NR==2{print $4}')"
     if (( avail >= target || avail < 60 || scratch < 120 )); then return 0; fi
-    for stage in ma4760 ma4764 ma4768 ma4774; do
+    for stage in ma4760 ma4764 ma4768 ma4774 ma4780 ma4782; do
         [[ -f "$stage/run.exit" ]] && grep -qx 0 "$stage/run.exit" || continue
         if ! python3 run-tools/pack-completed-test-binaries.py "$stage"; then
             printf 'Capacity archive retained originals for %s\n' "$stage" >&2

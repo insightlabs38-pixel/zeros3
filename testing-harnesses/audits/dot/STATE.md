@@ -282,3 +282,15 @@
   ordinary timing win. Capacity packing ran before this build and
   preserved four pairs of completed checked executables losslessly.
   Outstanding clean/race stages continue through the shared queue.
+
+## 05:02 serial resume
+
+- MA4778 normal, race, retire-all and Linux amd64 have verified
+  receipts. Only the Linux arm64 file copy failed. Use the checked
+  other-filesystem output for that remaining build and do not
+  repeat any passing lane.
+- MA4776 race recompilation is live after its earlier file copy
+  failure. Keep exact ordinary timings; require both durable
+  DeleteObject validation lanes before starting MA4786.
+- The consolidated DF123/124 controller queues MA4776/72/78/86
+  behind the live lock. Completed milestones are skipped.
