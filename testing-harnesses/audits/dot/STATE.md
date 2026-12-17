@@ -2,7 +2,7 @@
 
 ## Active audit: DF123/124 intake; earlier owner receipts stay pinned
 
-- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T06:28:30+00:00; expires 2026-12-17T07:13:30+00:00.
+- Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-17T06:52:54+00:00; expires 2026-12-17T07:37:54+00:00.
 - Prior immutable owner: `4b7e0994261e6f816ebd23e873824d4ab6fb2f01`, engine
   `dc48b2fff2f3525a0684f5f6f88d0eee66e28d7a`. [Baseline](ma4562/README.md)
   verifies the 391-file root set. All publication is exclusively `audit/dot`.
@@ -23,6 +23,15 @@
   Older owner pins, source paths and published evidence remain intact.
 
 ## Current native queue
+
+- 06:52 continuation: [MA4834](ma4834/RESULT.md) passed ordinary
+  and race with exact signed wide bodies, saving 8.39 MB of allocations
+  without a consistent timing win; retained as experimental.
+  [LR1170](lr1170/README.md) separately models the read allocation.
+  [MA4832](ma4832/PLAN.md) has a verified ordinary gate; race remains
+  necessary. [MA4836](ma4836/PLAN.md) and [MA4838](ma4838/PLAN.md)
+  are serial trials of verified paged row reuse and bounded row capacity.
+  Continue under the exact DF123/124 owner and reuse passing phases.
 
 - **New DF121/122 source:** [exact 393-file pin](owner-df121122/README.md),
   closure `fe1f3f017942d4dcfe8c014a63dd1c8ed72c7b94`, read-only on
