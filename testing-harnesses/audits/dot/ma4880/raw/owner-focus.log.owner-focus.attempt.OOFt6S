@@ -1,0 +1,50 @@
+=== RUN   TestAuthorityClosureSyncReplication
+    zeros3_authority_test.go:1381: native upload 15968 bytes, missing CDC payload 1001856
+    zeros3_authority_test.go:1045: git show dfbbc8b95a25814840a124df0b88be3d1ad44008:zeros3.go: exit status 128
+--- FAIL: TestAuthorityClosureSyncReplication (0.81s)
+=== RUN   TestAuthorityReplicationToNewAndOldDestinations
+    zeros3_authority_test.go:1045: git show dfbbc8b95a25814840a124df0b88be3d1ad44008:zeros3.go: exit status 128
+--- FAIL: TestAuthorityReplicationToNewAndOldDestinations (0.00s)
+=== RUN   TestDF121RestoreDifferential
+=== RUN   TestDF121RestoreDifferential/paged=false
+=== RUN   TestDF121RestoreDifferential/paged=true
+--- PASS: TestDF121RestoreDifferential (0.64s)
+    --- PASS: TestDF121RestoreDifferential/paged=false (0.32s)
+    --- PASS: TestDF121RestoreDifferential/paged=true (0.33s)
+=== RUN   TestDF121RestoreSnapshotReads
+=== RUN   TestDF121RestoreSnapshotReads/sessions=true
+=== RUN   TestDF121RestoreSnapshotReads/sessions=false
+--- PASS: TestDF121RestoreSnapshotReads (0.05s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=true (0.02s)
+    --- PASS: TestDF121RestoreSnapshotReads/sessions=false (0.03s)
+=== RUN   TestMA4880SignedLengthBoundary
+=== RUN   TestMA4880SignedLengthBoundary/0
+    zeros3_ma4880_test.go:120: MA4880 proto=1 size=0 JSON=358 declared=358
+    zeros3_ma4880_test.go:120: MA4880 proto=2 size=0 JSON=358 declared=358
+=== RUN   TestMA4880SignedLengthBoundary/16777216
+    zeros3_ma4880_test.go:120: MA4880 proto=1 size=16777216 JSON=42099 declared=-1
+    zeros3_ma4880_test.go:120: MA4880 proto=2 size=16777216 JSON=42099 declared=-1
+=== RUN   TestMA4880SignedLengthBoundary/134217728
+    zeros3_ma4880_test.go:120: MA4880 proto=1 size=134217728 JSON=340654 declared=-1
+    zeros3_ma4880_test.go:120: MA4880 proto=2 size=134217728 JSON=340654 declared=-1
+    zeros3_ma4880_test.go:161: MA4880 retained proto=1 bytes=334255
+    zeros3_ma4880_test.go:161: MA4880 retained proto=2 bytes=334255
+--- PASS: TestMA4880SignedLengthBoundary (0.30s)
+    --- PASS: TestMA4880SignedLengthBoundary/0 (0.00s)
+    --- PASS: TestMA4880SignedLengthBoundary/16777216 (0.03s)
+    --- PASS: TestMA4880SignedLengthBoundary/134217728 (0.26s)
+=== RUN   TestMA4880BoundedWriterAndRefusal
+--- PASS: TestMA4880BoundedWriterAndRefusal (0.01s)
+=== RUN   TestReplicate_NewEndpointsRejectUnauthenticatedRequests
+--- PASS: TestReplicate_NewEndpointsRejectUnauthenticatedRequests (0.00s)
+=== RUN   TestReplicate_DuplicateDigestReferencesTransferOnce
+--- PASS: TestReplicate_DuplicateDigestReferencesTransferOnce (0.01s)
+=== RUN   TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk
+=== RUN   TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/source_lacks_bulk
+=== RUN   TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/destination_lacks_bulk
+=== RUN   TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/neither
+--- PASS: TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk (0.15s)
+    --- PASS: TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/source_lacks_bulk (0.05s)
+    --- PASS: TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/destination_lacks_bulk (0.05s)
+    --- PASS: TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/neither (0.04s)
+FAIL

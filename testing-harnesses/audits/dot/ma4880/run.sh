@@ -27,6 +27,28 @@ tooltmp="$(mktemp -d /tmp/zs-compact-current-describe.XXXXXX)"
 trap 'rm -rf -- "$tooltmp"' EXIT
 export TMPDIR="$tooltmp" GOTMPDIR="$tooltmp"
 mkdir -p ma4880/{stock,src,raw,tmp}
+# The pinned owner tests compile a real old release via Git history.
+# Restore its two exact blobs from the already verified historical tree.
+p7=dfbbc8b95a25814840a124df0b88be3d1ad44008
+old="$root/ma4880/historical-fixture"
+mkdir -p "$old" "$old/bin"
+for file in zeros3.go go.mod; do
+ case "$file" in
+ zeros3.go) expected=3d508a5bd23206a3f4c67ef3e8859891c1b4bc9b ;;
+ go.mod) expected=09e4dd65a72eddfb3bb72c77194adda5226883e4 ;;
+ esac
+ if [[ ! -f "$old/$file" ]]; then
+  curl -fLsS --max-time 30 "https://raw.githubusercontent.com/insightlabs38-pixel/zeros3/$p7/$file" -o "$tooltmp/p7-$file"
+  test "$(git hash-object "$tooltmp/p7-$file")" = "$expected"
+  cp "$tooltmp/p7-$file" "$old/$file"
+ fi
+ test "$(git hash-object "$old/$file")" = "$expected"
+done
+export ZEROS3_BINCACHE="$old/bin"
+oldbin="$ZEROS3_BINCACHE/$p7-$(go env GOVERSION)"
+export AUDIT_INPUT_KEY="$(go version);$p7;$(sha256sum "$old/zeros3.go" "$old/go.mod")"
+run_executable_phase historic-binary "$root/ma4880/raw/historic-binary.log" "$oldbin" env GO111MODULE=on go build -C "$old" -o "$oldbin" .
+oldhash="$(sha256sum "$oldbin"|cut -d' ' -f1)"
 python3 ma4880/generate.py "$base" "$tooltmp/unstamped.go"
 cd ma4880/src;gofmt -w "$tooltmp/unstamped.go"
 . ../../run-tools/stamp-df108-stable.sh
@@ -55,11 +77,11 @@ export MA4880_FS="$out/stores"
   exe="$(select_test_output "$out/tmp/owner-$p.test" "$out/raw/$p-binary.log" "$p-binary")"
   export AUDIT_INPUT_KEY="$original"
   run_executable_phase "$p-binary" "$out/raw/$p-binary.log" "$exe" env GOGC=30 GOMEMLIMIT=1800MiB go test "${args[@]}" -c -o "$exe" .
-  export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe")"
+  export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe");p7=$oldhash"
   run_phase "$phase" "$out/raw/$phase.log" env TMPDIR="$out/stores" "$exe" -test.count=1 -test.v -test.run "$tests"
  done
  exe="$(select_test_output "$out/tmp/owner-focus.test" "$out/raw/focus-binary.log" focus-binary)"
- export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe")"
+ export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe");p7=$oldhash"
  run_phase authority-focus "$out/raw/authority-focus.log" env TMPDIR="$out/stores" ZEROS3_G1_RETIRE_ALL=1 "$exe" -test.count=1 -test.v -test.run '^Test(AuthorityClosureSyncReplication|AuthorityReplicationToNewAndOldDestinations|DF121RestoreDifferential)$'
 
 )
