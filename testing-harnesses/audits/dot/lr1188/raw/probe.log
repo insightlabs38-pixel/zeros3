@@ -1,0 +1,35 @@
+=== RUN   TestLR1188PacedPeerTransport
+    probe_test.go:200: LR1188 rate=100 r=0 arm=0 bytes=475833 alloc=6017824 cpu_ns=10594000 ns=42621881
+    probe_test.go:200: LR1188 rate=100 r=0 arm=1 bytes=475833 alloc=7223712 cpu_ns=11934000 ns=42309679
+    probe_test.go:200: LR1188 rate=100 r=0 arm=2 bytes=83930 alloc=7658192 cpu_ns=9910000 ns=12863405
+    probe_test.go:200: LR1188 rate=100 r=0 arm=3 bytes=475833 alloc=6698000 cpu_ns=11169000 ns=42731646
+    probe_test.go:200: LR1188 rate=100 r=1 arm=1 bytes=475833 alloc=7223824 cpu_ns=12735000 ns=44309153
+    probe_test.go:200: LR1188 rate=100 r=1 arm=2 bytes=83930 alloc=7658688 cpu_ns=11029000 ns=13604634
+    probe_test.go:200: LR1188 rate=100 r=1 arm=3 bytes=475833 alloc=6016896 cpu_ns=12748000 ns=43395438
+    probe_test.go:200: LR1188 rate=100 r=1 arm=0 bytes=475833 alloc=6700032 cpu_ns=13458000 ns=43772447
+    probe_test.go:200: LR1188 rate=100 r=2 arm=2 bytes=83930 alloc=7665552 cpu_ns=10353000 ns=12997263
+    probe_test.go:200: LR1188 rate=100 r=2 arm=3 bytes=475833 alloc=6040392 cpu_ns=12547000 ns=42604479
+    probe_test.go:200: LR1188 rate=100 r=2 arm=0 bytes=475833 alloc=6017760 cpu_ns=12043000 ns=42666398
+    probe_test.go:200: LR1188 rate=100 r=2 arm=1 bytes=475833 alloc=6537408 cpu_ns=12363000 ns=42768822
+    probe_test.go:200: LR1188 rate=100 r=3 arm=3 bytes=475833 alloc=6136128 cpu_ns=16443000 ns=41835424
+    probe_test.go:200: LR1188 rate=100 r=3 arm=0 bytes=475833 alloc=6396304 cpu_ns=13045000 ns=43638204
+    probe_test.go:200: LR1188 rate=100 r=3 arm=1 bytes=475833 alloc=6541152 cpu_ns=11612000 ns=43042285
+    probe_test.go:200: LR1188 rate=100 r=3 arm=2 bytes=83930 alloc=7683160 cpu_ns=9970000 ns=13233879
+    probe_test.go:200: LR1188 rate=1000 r=0 arm=0 bytes=475833 alloc=6182624 cpu_ns=10956000 ns=10196540
+    probe_test.go:200: LR1188 rate=1000 r=0 arm=1 bytes=475833 alloc=7289464 cpu_ns=12387000 ns=11680780
+    probe_test.go:200: LR1188 rate=1000 r=0 arm=2 bytes=83930 alloc=5156920 cpu_ns=12881000 ns=10850617
+    probe_test.go:200: LR1188 rate=1000 r=0 arm=3 bytes=475833 alloc=6830528 cpu_ns=11302000 ns=9724211
+    probe_test.go:200: LR1188 rate=1000 r=1 arm=1 bytes=475833 alloc=4117784 cpu_ns=9463000 ns=10198809
+    probe_test.go:200: LR1188 rate=1000 r=1 arm=2 bytes=83930 alloc=8371832 cpu_ns=10982000 ns=9641793
+    probe_test.go:200: LR1188 rate=1000 r=1 arm=3 bytes=475833 alloc=3555184 cpu_ns=5714000 ns=6625731
+    probe_test.go:200: LR1188 rate=1000 r=1 arm=0 bytes=475833 alloc=6769088 cpu_ns=9403000 ns=9615964
+    probe_test.go:200: LR1188 rate=1000 r=2 arm=2 bytes=83930 alloc=7685360 cpu_ns=10602000 ns=8890018
+    probe_test.go:200: LR1188 rate=1000 r=2 arm=3 bytes=475833 alloc=6731376 cpu_ns=7811000 ns=8358726
+    probe_test.go:200: LR1188 rate=1000 r=2 arm=0 bytes=475833 alloc=6095264 cpu_ns=8514000 ns=8190812
+    probe_test.go:200: LR1188 rate=1000 r=2 arm=1 bytes=475833 alloc=7315280 cpu_ns=8352000 ns=8419849
+    probe_test.go:200: LR1188 rate=1000 r=3 arm=3 bytes=475833 alloc=6098288 cpu_ns=8601000 ns=9845881
+    probe_test.go:200: LR1188 rate=1000 r=3 arm=0 bytes=475833 alloc=6764544 cpu_ns=8178000 ns=9108598
+    probe_test.go:200: LR1188 rate=1000 r=3 arm=1 bytes=475833 alloc=7273736 cpu_ns=7660000 ns=8854214
+    probe_test.go:200: LR1188 rate=1000 r=3 arm=2 bytes=83930 alloc=7690664 cpu_ns=10407000 ns=9383768
+--- PASS: TestLR1188PacedPeerTransport (1.40s)
+PASS
