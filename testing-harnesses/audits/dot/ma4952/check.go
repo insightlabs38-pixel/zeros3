@@ -29,7 +29,7 @@ func TestMA4952RealRemoteSelector(t *testing.T) {
 	st := s.packSnap()
 	reach, e := s.computeReachabilityObserved(false, nil)
 	mustOK(t, e)
-	us := s.maintPackUsages(st, reach.live())
+	us := packUsagesForState(st, reach.liveSet())
 	actual := make(map[string][]string)
 	for i, p := range st.packs {
 		if b := remoteBodyAt(p.path); b != nil && !st.isGone(uint32(i)) {

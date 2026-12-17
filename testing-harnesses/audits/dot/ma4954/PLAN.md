@@ -1,0 +1,3 @@
+# MA4954: remote cleaner member bookkeeping, without moving age sampling
+
+Isolate object/member bookkeeping using the pinned selector and price expression. Synthetic immutable inventory is 512, 8,192 and 32,768 registered members, with singleton, grouped, and sparse membership. All arms make the same mtime callback in original inventory order and perform the second registry lookup of stock. Compare pre-sized output only vs an indexed member chain plus pre-sized output, against two rotating stock controls. Check every bool including absent indices and maintain identical price decisions/stat order. Measure exact allocations and CPU. If this is worthwhile, test on real stubs separately rather than assuming any near-term deployment win.

@@ -1,0 +1,9 @@
+# Remote cleaner selection provenance
+
+Pinned engine 9ad1f5781e42094dc7573beacee8df0a469fac7a. This is a review of caller and cache dependencies, not a claim of a concurrency defect.
+
+- `maintSelectPacks` uses the immutable locator snapshot but reads remote body registrations through a process-wide map. The original grouping walks pack order, stats each active registered member, then looks up registrations a second time for exact live-size corrections. Reordering file stats can be valid under immutable stub paths, but unconditional caching of body pointers across both scans is a different change. Retain the second lookup.
+- The writer/maintenance locks and the remote offload/recall CLI's exclusive store lock guard ordinary publication. This is not proof that the global registry is frozen. `listPackInventory` also registers cold members and can forget absent paths. `refreshReadOnly` has its own per-store lock and may invoke inventory registration. Tests of a single stable reopened inventory don't cover another Store handle refreshing the same registration map. Demonstrate supported same-root concurrency or keep original scheduling.
+- A live stub's offload age comes from the **stub's mtime**, not sidecar mtime. The latter can be rewritten at retirement for a different grace clock. Do not memoize the age from the registry, substitute remote object key order, or assume multi-member ties.
+- `remoteCleaning` reads current REMOTE.json before obtaining credentials from the separately cached remote client; `RemoteInit` rewrites config and closes that client under exclusive store lock. Replacing fresh cleaning prices from the cache would change semantics for externally updated files and accidental invalid configs. Avoid mixing price caching with geometry.
+- An output-map pre-sizing or compact transient member roster keeps stock filesystem call order and registry loads; it is a separate, lower-risk change with its own CPU/space tradeoff (MA4954).
