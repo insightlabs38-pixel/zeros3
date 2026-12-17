@@ -1,0 +1,8 @@
+=== RUN   TestMA5040DefaultOnlineGroupingSplit
+2026/12/17 10:48:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/17 10:48:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_ma5040_test.go:71: MA5040 online default groups=2 packs=8 verified_bytes=464070 bundle_target=8388608 physical_wave_gap_hours=35
+    zeros3_ma5040_test.go:142: MA5040 selected_each=2 actual_retired=4 writer_bytes=33120 original_objects_removed=0
+    zeros3_ma5040_test.go:160: MA5040 exact signed bodies=8
+--- PASS: TestMA5040DefaultOnlineGroupingSplit (0.29s)
+PASS
