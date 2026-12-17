@@ -1,0 +1,9 @@
+# LR1200: selectively consume history without weakening checked stats
+
+The history count/byte sum can be folded while traversing the existing view, but not from independent on-disk page totals: overlays replace or remove rows and exact stats propagate an unreadable row even when it does not match the selected bucket or prefix. Changing which fields are retained is different from changing which bytes are verified.
+
+Read four primary texts: [Selective Late Materialization](https://www.vldb.org/pvldb/vol18/p4616-liu.pdf) (§§3,5), [CompressIoTDB](https://www.vldb.org/pvldb/vol18/p3406-tang.pdf) (§§3–4), [FalconFS](https://www.usenix.org/system/files/nsdi26-xu.pdf) (metadata scaling and caching), and [DataFusion's March 2026 multi-layer pruning](https://datafusion.apache.org/blog/2026/03/20/limit-pruning/) (ordered or unordered LIMIT eligibility). Together they motivate selecting what to materialize and checking visibility/predicate assumptions, not applying an analytical engine's I/O or latency numbers to ZeroS3.
+
+The checked-in hosted JavaScript model exhausts 40,000 three-key cases with absent, narrow, wide and unreadable rows, replacement/tombstone overlays, and five scopes. Folding the resolved logical view agrees with flattened results and first error throughout. A matched-only scan would lose the first-error contract in 11,875 model cases; ignoring the overlay changed 27,864 outcomes (values or errors). These are synthetic counterexample counts, not observed store failures, prevalence, or Go timings.
+
+Consequently do not skip nonmatching decode or use persisted sum counters. MA4912 measured temporary roster reduction independently. MA4914 tests value consumption on a real reopened checkpoint; require checked native outputs before deciding on a shared decoder. Full verification, authority and recovery cadence stay unchanged.
