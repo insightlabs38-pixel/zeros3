@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Restore an exact archived auxiliary binary from a completed stage.
 set -euo pipefail
-[[ $# == 2 && "$1" =~ ^ma[0-9]{4}$ && "$2" == official-updater ]]
+[[ $# == 2 && "$1" =~ ^ma[0-9]{4}$ && "$2" =~ ^(official-updater|build-amd64|build-arm64|stock|scratch)$ ]]
 cd "$(dirname "$0")/.."
 stage="$1"; artifact="$2"
 test "$(cat "$stage/run.exit")" = 0
-dst="$stage/tmp/$artifact"
+case "$artifact" in
+    stock|scratch) dst="$stage/bins/$artifact" ;;
+    *) dst="$stage/tmp/$artifact" ;;
+esac
 r="$dst.archive.sha256"
 expected="$(awk -v path="$artifact" '$2==path{print $1}' "$r")"
 [[ "$expected" =~ ^[a-f0-9]{64}$ ]]

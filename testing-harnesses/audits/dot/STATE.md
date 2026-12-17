@@ -336,3 +336,24 @@
   retention and [MA4792](ma4792/PLAN.md) independent compact
   archive digest trial queued in the existing serial native
   controller. No performance claims until ordinary and race.
+
+## DF123/124 bounded restore queue
+
+- [MA4772](ma4772/README.md) fully qualified the current FD
+  candidate; all ten normal/race and two focused retire-all,
+  both Linux builds and exact inverse. No signed latency claim.
+- [MA4790](ma4790/README.md) exact full journal successor suffix
+  under ordinary/race, and [MA4794](ma4794/README.md) clean
+  standalone patch with both Linux builds and crash/replay controls.
+- [MA4792](ma4792/README.md) live compact DELETE archival digest
+  reduces allocation, without a robust timed improvement or default.
+- [MA4798](ma4798/README.md) real CLI readiness validated
+  occupied bind, invalid TLS, actual HTTP/TLS addresses, exact
+  signed replies and clean SIGTERM. Targeted witness, not a full gate.
+- [LR1162](lr1162/README.md) hosted restore witness model covered
+  18,705 geometries. [MA4800](ma4800/PLAN.md) full actual
+  restore pipeline gates are active.
+- [MA4802](ma4802/PLAN.md) separately prices a cleanup budget
+  tradeoff: preserve healthy release; a close canceled before
+  dispatch can leave a real index for existing lazy idle pruning.
+  Queued behind MA4800. Nothing promoted based on model only.
