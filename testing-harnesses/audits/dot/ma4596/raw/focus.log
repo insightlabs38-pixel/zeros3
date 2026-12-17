@@ -1,0 +1,20 @@
+=== RUN   TestMA4596RegistryWriteSlice
+    check_test.go:97: MA4596 roots=64 op=insert one_copy=false bytes_per=6846 ns_per=2175
+    check_test.go:97: MA4596 roots=64 op=insert one_copy=true bytes_per=6832 ns_per=1928
+    check_test.go:97: MA4596 roots=64 op=remove one_copy=false bytes_per=6784 ns_per=2672
+    check_test.go:97: MA4596 roots=64 op=remove one_copy=true bytes_per=6784 ns_per=1238
+    check_test.go:97: MA4596 roots=4096 op=insert one_copy=false bytes_per=983220 ns_per=316312
+    check_test.go:97: MA4596 roots=4096 op=insert one_copy=true bytes_per=434264 ns_per=82308
+    check_test.go:97: MA4596 roots=4096 op=remove one_copy=false bytes_per=425984 ns_per=97365
+    check_test.go:97: MA4596 roots=4096 op=remove one_copy=true bytes_per=425984 ns_per=78108
+    check_test.go:97: MA4596 roots=8192 op=insert one_copy=false bytes_per=1941796 ns_per=1070200
+    check_test.go:97: MA4596 roots=8192 op=insert one_copy=true bytes_per=860315 ns_per=372106
+    check_test.go:97: MA4596 roots=8192 op=remove one_copy=false bytes_per=851968 ns_per=715457
+    check_test.go:97: MA4596 roots=8192 op=remove one_copy=true bytes_per=851968 ns_per=401045
+    check_test.go:97: MA4596 roots=32768 op=insert one_copy=false bytes_per=7692685 ns_per=3031029
+    check_test.go:97: MA4596 roots=32768 op=insert one_copy=true bytes_per=3416340 ns_per=2561648
+    check_test.go:97: MA4596 roots=32768 op=remove one_copy=false bytes_per=3407872 ns_per=3134061
+    check_test.go:97: MA4596 roots=32768 op=remove one_copy=true bytes_per=3407872 ns_per=2785095
+--- PASS: TestMA4596RegistryWriteSlice (1.10s)
+PASS
+ok  	command-line-arguments	1.107s
