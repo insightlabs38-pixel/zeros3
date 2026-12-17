@@ -59,13 +59,33 @@ export MA5000_FS="$out/stores"
   args=('-ldflags=-s -w');if [[ "$p" == race ]];then args+=(-race);fi
   phase="owner-$p"
   exe="$(AUDIT_PREARM_TEST_SCRATCH=1 select_test_output "$out/tmp/owner-$p.test" "$out/raw/$p-binary.log" "$p-binary")"
-  export AUDIT_INPUT_KEY="$original"
-  run_executable_phase "$p-binary" "$out/raw/$p-binary.log" "$exe" bash "$root/run-tools/with-native-receipt-room.sh" "$d/cache" "$out/stores" env GOGC=30 GOMEMLIMIT=1800MiB go test "${args[@]}" -c -o "$exe" .
+  laneKey="$original"
+  if [[ "$p" == race ]]; then
+   scoped="$tooltmp/focused-race"
+   python3 "$root/run-tools/focused-test-registration.py" "$matrix" "$scoped" \
+     TestMA5000DueSignedLifecycle TestDF38OnlineMaintenanceCollect TestDF38CollectFailsClosed \
+     TestDF118RetireGraceFromRetirement TestDF118EconomicCleaner TestDF26SpaceGateAdmission TestTierPolicy_RuleResolution \
+     >"$out/raw/race-registration.json"
+   sha256sum "$out/raw/race-registration.json" | cut -d' ' -f1 >"$out/raw/race-registration.sha256"
+   python3 - "$out/raw/race-registration.json" >"$out/raw/race-registration-summary.json" <<'REGISTRATION'
+import json,sys
+d=json.load(open(sys.argv[1]));d["transformed_files"]=len(d.pop("files"));print(json.dumps(d,sort_keys=True))
+REGISTRATION
+   laneKey="$original;focused-registration $(cat "$out/raw/race-registration.sha256")"
+   (cd "$scoped"; export AUDIT_INPUT_KEY="$laneKey"
+     run_executable_phase "$p-binary" "$out/raw/$p-binary.log" "$exe" bash "$root/run-tools/with-native-receipt-room.sh" "$d/cache" "$out/stores" env GOGC=30 GOMEMLIMIT=1800MiB go test "${args[@]}" -c -o "$exe" .
+   )
+   "$exe" -test.list "$tests" |grep '^Test'|sort >"$out/raw/race-registered-groups.txt"
+   printf '%s\n' TestMA5000DueSignedLifecycle TestDF38OnlineMaintenanceCollect TestDF38CollectFailsClosed TestDF118RetireGraceFromRetirement TestDF118EconomicCleaner|sort|cmp - "$out/raw/race-registered-groups.txt"
+  else
+   export AUDIT_INPUT_KEY="$original"
+   run_executable_phase "$p-binary" "$out/raw/$p-binary.log" "$exe" bash "$root/run-tools/with-native-receipt-room.sh" "$d/cache" "$out/stores" env GOGC=30 GOMEMLIMIT=1800MiB go test "${args[@]}" -c -o "$exe" .
+  fi
   if (( $(df -m "$out/stores"|awk 'NR==2{print $4}') < 390 )); then
    python3 "$root/run-tools/cache-reclaim.py" "$d/cache" --min-free 620000000 --age-hours 0 >&2
    (cd "$root"; . ./run-tools/native-build-room.sh; native_build_room 620)
   fi
-  export AUDIT_INPUT_KEY="$original;$(sha256sum "$exe")"
+  export AUDIT_INPUT_KEY="$laneKey;$(sha256sum "$exe")"
   run_phase "$phase" "$out/raw/$phase.log" env TMPDIR="$out/stores" "$exe" -test.count=1 -test.v -test.run "$tests"
  done
  exe="$(select_test_output "$out/tmp/owner-focus.test" "$out/raw/focus-binary.log" focus-binary)"
