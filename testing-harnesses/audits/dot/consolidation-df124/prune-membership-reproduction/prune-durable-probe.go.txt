@@ -1,0 +1,108 @@
+package main
+
+import (
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"io/fs"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func auditClonePruneFixture(t *testing.T, src, dst string) {
+	t.Helper()
+	mustOK(t, filepath.WalkDir(src, func(path string, ent fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(src, path)
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(dst, rel)
+		if ent.IsDir() {
+			return os.MkdirAll(target, 0o700)
+		}
+		fi, err := ent.Info()
+		if err != nil {
+			return err
+		}
+		if !fi.Mode().IsRegular() {
+			return fmt.Errorf("unexpected fixture type: %s", rel)
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(target, b, fi.Mode().Perm())
+	}))
+}
+
+func TestAuditDurablePruneMembership(t *testing.T) {
+	fixture := os.Getenv("AUDIT_HISTORY_POINT_FIXTURE")
+	if fixture == "" {
+		t.Fatal("configure fixture path")
+	}
+	for _, cut := range []int{1, 4, 1024} {
+		t.Run(fmt.Sprint(cut), func(t *testing.T) {
+			dir := t.TempDir()
+			auditClonePruneFixture(t, fixture, dir)
+			s, err := OpenStore(dir)
+			mustOK(t, err)
+			rows, _, err := s.ListVersions("audit", "wide")
+			mustOK(t, err)
+			if len(rows) != 2048 {
+				t.Fatalf("fixture has %d rows", len(rows))
+			}
+			keep := len(rows) - cut
+			plan, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "audit", Key: "wide", KeepLast: &keep})
+			mustOK(t, err)
+			if len(plan.Versions) != cut {
+				t.Fatalf("plan has %d rows", len(plan.Versions))
+			}
+			kick := time.Now()
+			mustOK(t, s.applyHistoryPrune(&plan, 128<<10))
+			applyWall := time.Since(kick)
+			if plan.JournalFrames < 1 || plan.VersionsPruned != cut {
+				t.Fatalf("actual prune mismatch %+v", plan)
+			}
+			s.Close()
+			s, err = OpenStore(dir)
+			mustOK(t, err)
+			defer s.Close()
+			got, _, err := s.ListVersions("audit", "wide")
+			mustOK(t, err)
+			if len(got) != keep {
+				t.Fatalf("reopened history has %d, expected %d", len(got), keep)
+			}
+			h := sha256.New()
+			for i, v := range got {
+				if v.versionID != rows[cut+i].versionID || v.manifestSHA256 != rows[cut+i].manifestSHA256 {
+					t.Fatalf("reopened member %d differs", i)
+				}
+				fmt.Fprintf(h, "%s/%d/%x\n", v.versionID, v.seq, v.manifestSHA256)
+			}
+			_, current, err := s.GetObject("audit", "wide")
+			mustOK(t, err)
+			h.Write(current)
+			creds := Credentials{AccessKeyID: "AUDITHISTORY", SecretAccessKey: "LocalSyntheticSigningKeyNeverUsedExternally"}
+			server := httptest.NewServer(NewServer(s, creds, "us-east-1"))
+			defer server.Close()
+			cfg := syncClientConfig{Endpoint: server.URL, Bucket: "audit", Key: "wide", Creds: creds, Region: "us-east-1", HTTPClient: server.Client()}
+			for _, id := range []string{got[0].versionID, got[len(got)-1].versionID} {
+				desc, err := fetchSyncDescriptorVersion(cfg, false, id)
+				mustOK(t, err)
+				fmt.Fprintf(h, "%s/%s/%s\n", desc.RetainedVersion, desc.ObjectSHA256, desc.ETag)
+			}
+			if _, err := fetchSyncDescriptorVersion(cfg, false, rows[0].versionID); !errors.Is(err, errSyncDescriptorMissing) {
+				t.Fatalf("deleted history visible: %v", err)
+			}
+			j, err := os.ReadFile(filepath.Join(dir, "journal", "visibility.log"))
+			mustOK(t, err)
+			t.Logf("PRUNE n=%d retained=%x journal=%x frames=%d wall=%s", cut, h.Sum(nil), sha256.Sum256(j), plan.JournalFrames, applyWall)
+		})
+	}
+}
