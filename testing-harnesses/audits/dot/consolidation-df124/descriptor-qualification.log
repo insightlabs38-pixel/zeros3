@@ -1,0 +1,51 @@
+== ordinary ==
+--- PASS: TestConsolidationDescriptorIdleAccounting (0.02s)
+--- PASS: TestDF121ConcurrentWriters (0.02s)
+--- PASS: TestDF121LostReplies (0.50s)
+--- PASS: TestDF123HeldDescriptorDropsEvicted (0.02s)
+--- PASS: TestDF123ListReleasesDescriptors (0.01s)
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.52s)
+--- PASS: TestDF45ProducerIdentity (4.99s)
+--- PASS: TestFB03_PackFDCacheUnit (0.00s)
+--- PASS: TestFB03_PackFDCacheConcurrent (0.04s)
+--- PASS: TestFB03_PackFDCacheRetirement (0.06s)
+--- PASS: TestFB03_PackFDCacheSealAndMove (0.02s)
+PASS
+ok  	zeros3	6.214s
+== race ==
+--- PASS: TestConsolidationDescriptorIdleAccounting (0.02s)
+--- PASS: TestDF121ConcurrentWriters (0.06s)
+--- PASS: TestDF121LostReplies (0.36s)
+--- PASS: TestDF123HeldDescriptorDropsEvicted (0.07s)
+--- PASS: TestDF123ListReleasesDescriptors (0.08s)
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (4.20s)
+--- PASS: TestDF45ProducerIdentity (28.18s)
+--- PASS: TestFB03_PackFDCacheUnit (0.00s)
+--- PASS: TestFB03_PackFDCacheConcurrent (0.32s)
+--- PASS: TestFB03_PackFDCacheRetirement (0.28s)
+--- PASS: TestFB03_PackFDCacheSealAndMove (0.06s)
+PASS
+ok  	zeros3	34.695s
+== ext4 race ==
+--- PASS: TestConsolidationDescriptorIdleAccounting (0.02s)
+--- PASS: TestDF123HeldDescriptorDropsEvicted (0.09s)
+--- PASS: TestFB03_PackFDCacheRetirement (0.27s)
+--- PASS: TestFB03_PackFDCacheSealAndMove (0.07s)
+--- PASS: TestConsolidationDescriptorIdleAccounting (0.00s)
+--- PASS: TestDF123HeldDescriptorDropsEvicted (0.08s)
+--- PASS: TestFB03_PackFDCacheRetirement (0.30s)
+--- PASS: TestFB03_PackFDCacheSealAndMove (0.07s)
+PASS
+ok  	zeros3	1.936s
+== retire-all ==
+--- PASS: TestConsolidationDescriptorIdleAccounting (0.03s)
+--- PASS: TestDF121ConcurrentWriters (0.03s)
+--- PASS: TestDF121LostReplies (0.26s)
+--- PASS: TestDF123HeldDescriptorDropsEvicted (0.01s)
+PASS
+ok  	zeros3	0.333s
+== cross ==
+Linux amd64 build passed
+Linux arm64 build passed
+== map ==
+PASS: Source map in zeros3.go -- all 55 entries point at their claimed lines

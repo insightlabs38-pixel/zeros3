@@ -1,0 +1,108 @@
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkPackFDCappedBusyAudit/files=80/cap=4         	    1118	    157657 ns/op	        80.00 idle-fds	   33368 B/op	     492 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=1024/cap=256     	       9	  27180510 ns/op	      1024 idle-fds	  446008 B/op	    6167 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=4096/cap=256     	       4	  39202033 ns/op	      4096 idle-fds	 1849880 B/op	   24625 allocs/op
+PASS
+round=1 arm=trim
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkPackFDCappedBusyAudit/files=80/cap=4         	    1116	    159703 ns/op	         4.000 idle-fds	   33368 B/op	     492 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=1024/cap=256     	      32	   5007629 ns/op	       256.0 idle-fds	  462392 B/op	    6167 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=4096/cap=256     	       5	  32493240 ns/op	       256.0 idle-fds	 1849880 B/op	   24625 allocs/op
+PASS
+round=1 arm=trim+empty-idle
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkPackFDCappedBusyAudit/files=80/cap=4         	    1200	    152160 ns/op	         4.000 idle-fds	   33384 B/op	     492 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=1024/cap=256     	      44	   3605086 ns/op	       256.0 idle-fds	  462408 B/op	    6167 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=4096/cap=256     	       9	  17055570 ns/op	       256.0 idle-fds	 1849897 B/op	   24625 allocs/op
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkPackFDCappedBusyAudit/files=80/cap=4         	    1066	    157204 ns/op	        80.00 idle-fds	   33368 B/op	     492 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=1024/cap=256     	      25	   6162150 ns/op	      1024 idle-fds	  462392 B/op	    6167 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=4096/cap=256     	       4	  38994165 ns/op	      4096 idle-fds	 1849884 B/op	   24625 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkPackFDCappedBusyAudit/files=80/cap=4         	    1216	    324814 ns/op	        80.00 idle-fds	   33368 B/op	     492 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=1024/cap=256     	      24	   6975837 ns/op	      1024 idle-fds	  462392 B/op	    6167 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=4096/cap=256     	       5	  37566836 ns/op	      4096 idle-fds	 1849880 B/op	   24625 allocs/op
+PASS
+round=2 arm=trim
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkPackFDCappedBusyAudit/files=80/cap=4         	    1222	    158137 ns/op	         4.000 idle-fds	   33368 B/op	     492 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=1024/cap=256     	      31	   5233405 ns/op	       256.0 idle-fds	  462392 B/op	    6167 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=4096/cap=256     	       5	  34287842 ns/op	       256.0 idle-fds	 1849883 B/op	   24625 allocs/op
+PASS
+round=2 arm=trim+empty-idle
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkPackFDCappedBusyAudit/files=80/cap=4         	    1075	    211525 ns/op	         4.000 idle-fds	   33384 B/op	     492 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=1024/cap=256     	      39	   4811941 ns/op	       256.0 idle-fds	  462408 B/op	    6167 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=4096/cap=256     	       9	  18026591 ns/op	       256.0 idle-fds	 1849899 B/op	   24625 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkPackFDCappedBusyAudit/files=80/cap=4         	    1159	    155152 ns/op	        80.00 idle-fds	   33368 B/op	     492 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=1024/cap=256     	      31	  11719373 ns/op	      1024 idle-fds	  462392 B/op	    6167 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=4096/cap=256     	       5	  35547456 ns/op	      4096 idle-fds	 1849880 B/op	   24625 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkPackFDCappedBusyAudit/files=80/cap=4         	     943	    163633 ns/op	        80.00 idle-fds	   33368 B/op	     492 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=1024/cap=256     	      27	   5809774 ns/op	      1024 idle-fds	  462392 B/op	    6167 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=4096/cap=256     	       5	  33571202 ns/op	      4096 idle-fds	 1849880 B/op	   24625 allocs/op
+PASS
+round=3 arm=trim
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkPackFDCappedBusyAudit/files=80/cap=4         	    1140	    144648 ns/op	         4.000 idle-fds	   33368 B/op	     492 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=1024/cap=256     	      42	   3821048 ns/op	       256.0 idle-fds	  462392 B/op	    6167 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=4096/cap=256     	       5	  30507523 ns/op	       256.0 idle-fds	 1849880 B/op	   24625 allocs/op
+PASS
+round=3 arm=trim+empty-idle
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkPackFDCappedBusyAudit/files=80/cap=4         	    1383	    134377 ns/op	         4.000 idle-fds	   33384 B/op	     492 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=1024/cap=256     	      51	   2963605 ns/op	       256.0 idle-fds	  462408 B/op	    6167 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=4096/cap=256     	      15	  10648755 ns/op	       256.0 idle-fds	 1849896 B/op	   24625 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkPackFDCappedBusyAudit/files=80/cap=4         	    1179	    261872 ns/op	        80.00 idle-fds	   33368 B/op	     492 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=1024/cap=256     	      30	   5124215 ns/op	      1024 idle-fds	  462392 B/op	    6167 allocs/op
+BenchmarkPackFDCappedBusyAudit/files=4096/cap=256     	       5	  33298942 ns/op	      4096 idle-fds	 1849880 B/op	   24625 allocs/op
+PASS

@@ -1,0 +1,135 @@
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 6385046	        18.68 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 3616105	        32.89 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   80587	      1468 ns/op	         0.9992 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=1 arm=guard
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 6139628	        19.01 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 3849247	        31.31 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   72123	      1948 ns/op	         0.9991 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 6626954	        18.06 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 3790116	        31.97 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   73122	      1696 ns/op	         0.9991 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 6588169	        18.76 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 3754566	        33.63 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   86610	      1489 ns/op	         0.9993 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=2 arm=guard
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 6207808	        19.46 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 3813224	        33.57 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   63070	      4137 ns/op	         0.9990 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 5845218	        19.83 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 3339999	        36.00 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   55346	      2000 ns/op	         0.9988 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 6388039	        18.37 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 3853233	        32.61 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   59116	      1797 ns/op	         0.9989 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=3 arm=guard
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 5386622	        20.33 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 3004683	        37.99 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   65706	      1722 ns/op	         0.9990 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 6391562	        18.95 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 3829110	        32.18 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   57561	      1907 ns/op	         0.9989 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=4 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 6108344	        20.38 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 3105745	        35.70 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   74792	      1791 ns/op	         0.9991 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=4 arm=guard
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 6224558	        23.08 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 2820418	        38.18 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   44778	      2346 ns/op	         0.9986 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=4 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 4979964	        23.42 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 3264783	        35.64 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   43623	      2546 ns/op	         0.9985 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=5 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 6309403	        19.08 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 3817196	        32.60 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   68196	      1742 ns/op	         0.9991 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=5 arm=guard
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 6458304	        18.58 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 3470553	        33.21 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   76651	      1581 ns/op	         0.9992 opens/op	     295 B/op	       4 allocs/op
+PASS
+round=5 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkDescriptorSteady/1         	 6517960	        21.53 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/32        	 2681100	        37.82 ns/op	         0 opens/op	       0 B/op	       0 allocs/op
+BenchmarkDescriptorSteady/96        	   76777	      1640 ns/op	         0.9992 opens/op	     295 B/op	       4 allocs/op
+PASS

@@ -1,7 +1,7 @@
-From 5e46699440d32e5d97139acb54ac550ef95d0330 Mon Sep 17 00:00:00 2001
+From 01eb8daa399a9d7a0e3cda0b26ae9edf127a2712 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:17:41 -0500
-Subject: [PATCH 1/9] Bound native archive reconstruction and verification
+Subject: [PATCH 01/10] Bound native archive reconstruction and verification
  memory
 
 ---
@@ -1501,10 +1501,10 @@ index 000000000..bae823d9f
 +	}
 +}
 
-From 841f77745f9e40223cd50929436dcf10a2850b31 Mon Sep 17 00:00:00 2001
+From 3524305c19091293078b4afae5b7535fb8af5b0b Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:20:04 -0500
-Subject: [PATCH 2/9] Bound namespace restore and snapshot metadata work
+Subject: [PATCH 02/10] Bound namespace restore and snapshot metadata work
 
 ---
  zeros3.go                              | 783 ++++++++++++++++++++-----
@@ -3113,10 +3113,10 @@ index 000000000..8753cb36c
 +	}
 +}
 
-From 59513c40e8e8ded69e32674b9ce250be1f7d9cf6 Mon Sep 17 00:00:00 2001
+From 269b16f5a557174a93642db21589299c9746736a Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:21:58 -0500
-Subject: [PATCH 3/9] Reduce verified backup and remote maintenance work
+Subject: [PATCH 03/10] Reduce verified backup and remote maintenance work
 
 ---
  zeros3.go                                | 629 +++++++++++++++++------
@@ -4659,10 +4659,10 @@ index 000000000..68979f1b7
 +	}
 +}
 
-From 9ca101da2d2598923453b0546f1d6ea1f0f48581 Mon Sep 17 00:00:00 2001
+From 76ff5647b3f7ee9d0d4308a0accb7515b577f765 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:23:52 -0500
-Subject: [PATCH 4/9] Consolidate signed serving and peer replication tuning
+Subject: [PATCH 04/10] Consolidate signed serving and peer replication tuning
 
 ---
  zeros3.go                            | 535 ++++++++++++++++++++-------
@@ -5974,10 +5974,10 @@ index 000000000..1cad8f2f6
 +	}
 +}
 
-From 85faebbf69267347269e49dae95dd9a60f64d2e7 Mon Sep 17 00:00:00 2001
+From cf9776ef5e699f3dad0291c330d8604c36b4fa10 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:40:43 -0500
-Subject: [PATCH 5/9] Drain checkpoint debt that arrives during publication
+Subject: [PATCH 05/10] Drain checkpoint debt that arrives during publication
 
 ---
  zeros3.go                               | 117 +++++++++++++-----------
@@ -6225,10 +6225,10 @@ index 000000000..686fe1102
 +	}
 +}
 
-From 957777d0e3c001eb85c670a07f8fef6c9c6e2bea Mon Sep 17 00:00:00 2001
+From 6ade1a39019e14592fb8b029ba7f2280e6cd3a50 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 18:10:59 -0500
-Subject: [PATCH 6/9] Checkpoint durable multipart-only journal debt
+Subject: [PATCH 06/10] Checkpoint durable multipart-only journal debt
 
 ---
  zeros3.go                              | 102 +++++++++++---------
@@ -6519,10 +6519,10 @@ index 000000000..40754462c
 +	}
 +}
 
-From 9b6a081624b9cbd8721b237c887a03dd260a281f Mon Sep 17 00:00:00 2001
+From 526197998f4665769a51497e89e26e7d36aded83 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 18:15:55 -0500
-Subject: [PATCH 7/9] Checkpoint durable bucket-only journal debt
+Subject: [PATCH 07/10] Checkpoint durable bucket-only journal debt
 
 ---
  zeros3.go                                | 104 ++++++++++++-----------
@@ -6770,10 +6770,10 @@ index 000000000..4fee6a907
 +	}
 +}
 
-From 5db92dcbd936abedd431f8326e086c5d6339bd56 Mon Sep 17 00:00:00 2001
+From 85a725803ae0d74e86383dfd3932c181cf813451 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 18:22:34 -0500
-Subject: [PATCH 8/9] Rearm journal debt after online prune checkpoint
+Subject: [PATCH 08/10] Rearm journal debt after online prune checkpoint
 
 ---
  zeros3.go                               | 93 ++++++++++++------------
@@ -7007,10 +7007,10 @@ index 000000000..cd3c9b071
 +	}
 +}
 
-From fcee0237c58c7af5eb136aaa1c6478fda4e021fa Mon Sep 17 00:00:00 2001
+From 9d9864a263aff1ed5df84114805e7a02025dc4fc Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 18:26:53 -0500
-Subject: [PATCH 9/9] Sort frozen checkpoint metadata outside capture locks
+Subject: [PATCH 09/10] Sort frozen checkpoint metadata outside capture locks
 
 ---
  zeros3.go                            | 123 ++++++++++++++++-----------
@@ -7264,4 +7264,280 @@ index 000000000..d82d35ca1
 +	}
 +	g.release()
 +	mustOK(t, os.Remove(p))
++}
+
+From d6962d8989d5c3142994d08be1dfc33f62388713 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 17 Dec 2026 19:44:40 -0500
+Subject: [PATCH 10/10] Skip descriptor eviction walks when all handles are
+ held
+
+---
+ zeros3.go                               | 117 +++++++++++++-----------
+ zeros3_consolidation_descriptor_test.go |  80 ++++++++++++++++
+ 2 files changed, 145 insertions(+), 52 deletions(-)
+ create mode 100644 zeros3_consolidation_descriptor_test.go
+
+diff --git a/zeros3.go b/zeros3.go
+index 768c99743..55e0ff88c 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97,56 +97,56 @@ import (
+ //      900    Content-addressed chunk storage (CAS)
+ //     3007    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+ //    11565    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+-//    14864    Small-object segments (inline manifests, store level 11)
+-//    16574    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    17348    Manifests (immutable, JSON)
+-//    19077    Visibility journal (append-only, checksummed)
+-//    21651    Store: format, namespace, and object CRUD
+-//    22516    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    28984    Version history/restore, history pruning, ListObjectsV2
+-//    29662    SigV4 authentication (header and presigned-URL)
+-//    30937    Request payload checksums and S3-shaped XML error/response types
+-//    31662    HTTP routing and S3 operation handlers
+-//    32529    Conditional operations (PUT/GET/HEAD preconditions)
+-//    34041    CopyObject
+-//    34327    Multipart upload
+-//    36258    Stats and reachability scanning
+-//    40886    Verify
+-//    41765    Store locking and safe offline GC
+-//    42097    Offline compaction (`zeros3 compact`)
+-//    43757    Pack reclamation and repacking (`zeros3 repack`)
+-//    46091    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    46551    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50832    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    51344    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51857    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    53090    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57523    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    60724    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61706    Delta sync client, credentials, and parallel transfer
+-//    66320    Bulk logical-chunk transport (v2)
+-//    67261    Recursive directory sync
+-//    68191    Remote replication (`zeros3 replicate`)
+-//    69561    Peer-assisted corruption repair (`zeros3 repair`)
+-//    70536    Namespace (prefix/bucket) replication
+-//    73440    Copy-on-write namespace fork (`zeros3 fork`)
+-//    73648    Snapshots and restore
+-//    76204    Structural diff and inspect (introspection)
+-//    78860    Portable snapshot bundles (`zeros3 bundle`)
+-//    80682    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    81562    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   101355    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   113801    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   121701    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   122787    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   124201    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   125433    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   126888    Verified decoded-window cache (B9)
+-//   129174    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   130530    Windowed and estimated similarity deltas (extracted dcore)
+-//   132789    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   140951    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   147223    CLI dispatch, HTTP server/startup, and main
++//    14877    Small-object segments (inline manifests, store level 11)
++//    16587    Unified publication units: one-barrier commit groups, journal redo (DF56)
++//    17361    Manifests (immutable, JSON)
++//    19090    Visibility journal (append-only, checksummed)
++//    21664    Store: format, namespace, and object CRUD
++//    22529    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    28997    Version history/restore, history pruning, ListObjectsV2
++//    29675    SigV4 authentication (header and presigned-URL)
++//    30950    Request payload checksums and S3-shaped XML error/response types
++//    31675    HTTP routing and S3 operation handlers
++//    32542    Conditional operations (PUT/GET/HEAD preconditions)
++//    34054    CopyObject
++//    34340    Multipart upload
++//    36271    Stats and reachability scanning
++//    40899    Verify
++//    41778    Store locking and safe offline GC
++//    42110    Offline compaction (`zeros3 compact`)
++//    43770    Pack reclamation and repacking (`zeros3 repack`)
++//    46104    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    46564    Online maintenance: epochs, pins, live GC and repack (B4)
++//    50845    Optimization scheduling: dirty families, bounded slices (DF27)
++//    51357    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51870    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    53103    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    57536    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    60737    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    61719    Delta sync client, credentials, and parallel transfer
++//    66333    Bulk logical-chunk transport (v2)
++//    67274    Recursive directory sync
++//    68204    Remote replication (`zeros3 replicate`)
++//    69574    Peer-assisted corruption repair (`zeros3 repair`)
++//    70549    Namespace (prefix/bucket) replication
++//    73453    Copy-on-write namespace fork (`zeros3 fork`)
++//    73661    Snapshots and restore
++//    76217    Structural diff and inspect (introspection)
++//    78873    Portable snapshot bundles (`zeros3 bundle`)
++//    80695    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    81575    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   101368    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   113814    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   121714    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   122800    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   124214    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   125446    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   126901    Verified decoded-window cache (B9)
++//   129187    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   130543    Windowed and estimated similarity deltas (extracted dcore)
++//   132802    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   140964    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   147236    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -12973,6 +12973,7 @@ func putRunBuf(pool *sync.Pool, b []byte) {
+ type packFDCache struct {
+ 	mu     sync.Mutex
+ 	max    int // -1 until first use
++	idle   int // cached descriptors with no holders
+ 	m      map[string]*packFD
+ 	lru    packFD // sentinel: lru.next is the most recently used
+ 	closed bool
+@@ -13020,6 +13021,9 @@ func (c *packFDCache) get(path string) (*packFD, error) {
+ 	c.mu.Lock()
+ 	c.initLocked()
+ 	if d := c.m[path]; d != nil {
++		if d.refs == 0 {
++			c.idle--
++		}
+ 		d.refs++
+ 		if c.lru.next != d { // a hot descriptor is usually first already: no list writes
+ 			c.unlink(d)
+@@ -13048,6 +13052,9 @@ func (c *packFDCache) get(path string) (*packFD, error) {
+ 	}
+ 	if o := c.m[path]; o != nil { // opened concurrently: keep one
+ 		f.Close()
++		if o.refs == 0 {
++			c.idle--
++		}
+ 		o.refs++
+ 		c.unlink(o)
+ 		c.front(o)
+@@ -13055,7 +13062,7 @@ func (c *packFDCache) get(path string) (*packFD, error) {
+ 	}
+ 	c.m[path] = d
+ 	c.front(d)
+-	for e := c.lru.prev; len(c.m) > c.max && e != &c.lru; {
++	for e := c.lru.prev; len(c.m) > c.max && c.idle != 0 && e != &c.lru; {
+ 		prev := e.prev
+ 		if e.refs == 0 {
+ 			c.dropLocked(e)
+@@ -13070,6 +13077,9 @@ func (c *packFDCache) put(d *packFD) {
+ 	c.mu.Lock()
+ 	d.refs--
+ 	closeIt := d.dead.Load() && d.refs == 0
++	if d.refs == 0 && !d.dead.Load() {
++		c.idle++
++	}
+ 	c.mu.Unlock()
+ 	if closeIt {
+ 		d.f.Close()
+@@ -13078,6 +13088,9 @@ func (c *packFDCache) put(d *packFD) {
+ 
+ // dropLocked takes d out of the cache, closing it unless a reader holds it.
+ func (c *packFDCache) dropLocked(d *packFD) {
++	if d.refs == 0 {
++		c.idle--
++	}
+ 	delete(c.m, d.path)
+ 	c.unlink(d)
+ 	d.dead.Store(true)
+@@ -119985,7 +119998,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "66ca86abc8564bcf4c7cf637d88ed89f61380b0c3d6c0b4128194a409d309f00"
++const rgProducerSource = "954757adbbbabcaae5451f428827dc91cbf0dee47970caa4b885b7ec91c0367a"
+ 
+ // END rgProducerSource
+ 
+diff --git a/zeros3_consolidation_descriptor_test.go b/zeros3_consolidation_descriptor_test.go
+new file mode 100644
+index 000000000..96b034c7b
+--- /dev/null
++++ b/zeros3_consolidation_descriptor_test.go
+@@ -0,0 +1,80 @@
++package main
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++func TestConsolidationDescriptorIdleAccounting(t *testing.T) {
++	t.Setenv("ZEROS3_PACK_FDS", "4")
++	dir := t.TempDir()
++	c := &packFDCache{}
++	defer c.close()
++	check := func(want int) {
++		t.Helper()
++		c.mu.Lock()
++		defer c.mu.Unlock()
++		observed := 0
++		for _, d := range c.m {
++			if d.dead.Load() || d.refs < 0 {
++				t.Fatal("invalid cached descriptor")
++			}
++			if d.refs == 0 {
++				observed++
++			}
++		}
++		if c.idle != observed || observed != want {
++			t.Fatalf("idle counter=%d observed=%d want=%d", c.idle, observed, want)
++		}
++	}
++	var held []*packFD
++	for i := 0; i < 80; i++ {
++		name := filepath.Join(dir, fmt.Sprint(i))
++		if err := os.WriteFile(name, []byte{byte(i)}, 0o600); err != nil {
++			t.Fatal(err)
++		}
++		h, err := c.get(name)
++		if err != nil {
++			t.Fatal(err)
++		}
++		held = append(held, h)
++	}
++	check(0)
++	p := held[0].path
++	c.evict(p) // The borrowed handle is detached, not idle.
++	c.put(held[0])
++	check(0)
++	for _, h := range held[1:] {
++		c.put(h)
++	}
++	check(79) // The no-idle guard doesn't change stock release policy.
++	h, err := c.get(held[79].path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if h != held[79] {
++		t.Fatal("hot idle descriptor was reopened")
++	}
++	check(78)
++	c.evict(held[78].path)
++	check(77)
++	next, err := c.get(p) // A true miss still trims least-recent idle entries.
++	if err != nil {
++		t.Fatal(err)
++	}
++	check(2)
++	c.put(h)
++	c.put(next)
++	check(4)
++	c.purge()
++	check(0)
++	c.close()
++	d, err := c.get(p)
++	if err != nil {
++		t.Fatal(err)
++	}
++	c.put(d)
++	check(0)
 +}

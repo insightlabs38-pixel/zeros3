@@ -1,0 +1,41 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func BenchmarkDescriptorSteady(b *testing.B) {
+	b.Setenv("ZEROS3_PACK_FDS", "64")
+	dir := b.TempDir()
+	paths := make([]string, 96)
+	for n := range paths {
+		paths[n] = filepath.Join(dir, fmt.Sprint(n))
+		if err := os.WriteFile(paths[n], []byte{byte(n)}, 0600); err != nil { b.Fatal(err) }
+	}
+	for _, n := range []int{1, 32, 96} {
+		b.Run(fmt.Sprint(n),func(b *testing.B) {
+			c := &packFDCache{}
+			defer c.close()
+			touch := func(i int) {
+				h,err:=c.get(paths[i])
+				if err!=nil { b.Fatal(err) }
+				c.put(h)
+			}
+			for i:=0;i<min(n,64);i++ { touch(i) }
+			before:=c.opens.Load()
+			i:=0
+			b.ReportAllocs()
+			for b.Loop() {
+				touch(i)
+				i++
+				if i == n { i=0 }
+			}
+			opened:=c.opens.Load()-before
+			b.ReportMetric(float64(opened)/float64(b.N),"opens/op")
+			if n<=64 && opened!=0 { b.Fatal("unexpected steady-hit reopen") }
+		})
+	}
+}

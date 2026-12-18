@@ -1,0 +1,111 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func BenchmarkPackFDCappedBusyAudit(b *testing.B) {
+	for _, a := range []struct{ n, limit int }{{80, 4}, {1024, 256}, {4096, 256}} {
+		b.Run(fmt.Sprintf("files=%d/cap=%d", a.n, a.limit), func(b *testing.B) {
+			b.Setenv("ZEROS3_PACK_FDS", fmt.Sprint(a.limit))
+			dir := b.TempDir()
+			paths := make([]string, a.n)
+			for i := range paths {
+				paths[i] = filepath.Join(dir, fmt.Sprintf("pack-%05d.zpk", i))
+				if err := os.WriteFile(paths[i], []byte{byte(i)}, 0o600); err != nil {
+					b.Fatal(err)
+				}
+			}
+			held := make([]*packFD, a.n)
+			var retiredIdle int64
+			b.ReportAllocs()
+			for b.Loop() {
+				c := &packFDCache{}
+				for i, p := range paths {
+					d, err := c.get(p)
+					if err != nil {
+						b.Fatal(err)
+					}
+					held[i] = d
+				}
+				for i, d := range held {
+					var got [1]byte
+					if _, err := d.f.ReadAt(got[:], 0); err != nil || got[0] != byte(i) {
+						b.Fatalf("held path %d: %d %v", i, got[0], err)
+					}
+				}
+				for _, d := range held {
+					c.put(d)
+				}
+				retiredIdle += int64(c.size())
+				c.close()
+			}
+			b.ReportMetric(float64(retiredIdle)/float64(b.N), "idle-fds")
+		})
+	}
+}
+
+func TestPackFDCappedBusyLifecycle(t *testing.T) {
+	t.Setenv("ZEROS3_PACK_FDS", "4")
+	const count = 80
+	dir := t.TempDir()
+	paths := make([]string, count)
+	held := make([]*packFD, count)
+	c := &packFDCache{}
+	defer c.close()
+	wantByte := func(d *packFD, expected byte) {
+		t.Helper()
+		var raw [1]byte
+		if n, err := d.f.ReadAt(raw[:], 0); err != nil || n != 1 || raw[0] != expected {
+			t.Fatalf("held bytes: n=%d got=%d want=%d err=%v", n, raw[0], expected, err)
+		}
+	}
+	for i := range paths {
+		paths[i] = filepath.Join(dir, fmt.Sprintf("pack-%04d.zpk", i))
+		if err := os.WriteFile(paths[i], []byte{byte(i)}, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		var err error
+		held[i], err = c.get(paths[i])
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if c.size() != count {
+		t.Fatalf("active overcommit=%d", c.size())
+	}
+	// Rename a fresh inode over one path while the old reader remains pinned.
+	replacement := filepath.Join(dir, "replacement")
+	if err := os.WriteFile(replacement, []byte{255}, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.unlinked(func() error { return os.Rename(replacement, paths[0]) }, paths[0]); err != nil {
+		t.Fatal(err)
+	}
+	next, err := c.get(paths[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if next == held[0] {
+		t.Fatal("replacement reused the retired inode")
+	}
+	wantByte(next, 255)
+	for i, d := range held {
+		wantByte(d, byte(i))
+		c.put(d)
+	}
+	if _, err := held[0].f.ReadAt(make([]byte, 1), 0); err == nil {
+		t.Fatal("old retired inode still open after last release")
+	}
+	c.put(next)
+	want := count
+	if os.Getenv("AUDIT_EXPECT_TRIM") == "1" {
+		want = 4
+	}
+	if c.size() != want {
+		t.Fatalf("idle descriptors=%d want=%d", c.size(), want)
+	}
+}
