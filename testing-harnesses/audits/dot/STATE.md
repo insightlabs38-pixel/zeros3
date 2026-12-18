@@ -20,3 +20,4 @@
 - [Combined history and prune qualification](consolidation-df124/history-milestone-qualification.md) on the preceding engine: standard fast and strict retire-all passed; strict native remains partial due host child-tracing restrictions.
 - [Combined LIST qualification](consolidation-df124/list-milestone-qualification.md) on the previous engine: fast and strict retire-all passed; strict native remains partial because the runner forbids child tracing in one test.
 - [IDEAS.md](IDEAS.md) holds unaccepted directions. Publish exclusively to `audit/dot`; the upstream and Duet refs remain read-only.
+- [Exact optimizer shortlist study](consolidation-df124/region-shortlist.md) held both variants: synthetic gains did not reproduce materially on real source files.

@@ -1,0 +1,97 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"hash"
+	"testing"
+)
+
+type auditRegionRankCase struct {
+	name   string
+	n      int32
+	accept func(int32) bool
+	k      int
+}
+
+func auditRegionRankCases() []auditRegionRankCase {
+	return []auditRegionRankCase{
+		{"small", 12, func(int32) bool { return true }, 24},
+		{"threshold", 193, func(int32) bool { return true }, 24},
+		{"large", 4096, func(int32) bool { return true }, 24},
+		{"few-eligible", 4096, func(i int32) bool { return i%71 == 0 }, 24},
+		{"no-eligible", 4096, func(int32) bool { return false }, 24},
+		{"one-keeper", 4096, func(i int32) bool { return i == 1 }, 24},
+		{"wide-top", 4096, func(int32) bool { return true }, 80},
+	}
+}
+func (c auditRegionRankCase) fixture() (*rsIndex, []int32, []int32) {
+	p := rsDefaultParams()
+	p.Short = c.k
+	fs := make([][]rsFeat, c.n+5)
+	levels := make([]uint8, len(fs))
+	share := make([]int32, 0, c.n+32)
+	add := func(v int32, key uint64) {
+		fs[v] = append(fs[v], rsFeat{h: dwDcore_mix64(key), pos: uint32(len(fs[v])), lvl: 24})
+	}
+	for i := int32(1); i <= c.n; i++ {
+		for j := uint64(0); j <= uint64(i%4); j++ {
+			key := uint64(i)*4 + j
+			add(0, key)
+			add(i, key)
+			share = append(share, 1+i%11)
+		}
+		levels[i] = 7 + uint8(i%4)
+	}
+	levels[0] = 7
+	for g := uint64(0); g < 5; g++ {
+		key := 0xf000000000 + g
+		add(0, key)
+		share = append(share, 15)
+		for i := int32(1) + int32(g); i < int32(len(fs)); i += 5 {
+			add(i, key)
+		}
+	}
+	extra := []int32{2, 4, c.n + 1, c.n + 3, 4}
+	return newRSIndex(p, fs, levels), extra, share
+}
+func auditRegionRankHash(h hash.Hash, cs []rsCand) {
+	for _, c := range cs {
+		fmt.Fprintf(h, "%d:%d:%d:%d:%x\n", c.u, c.cov, c.w, c.lvl, c.bits)
+	}
+}
+func TestAuditRegionRankExact(t *testing.T) {
+	agg := sha256.New()
+	for _, c := range auditRegionRankCases() {
+		x, extra, share := c.fixture()
+		var digest string
+		for i := 0; i < 12; i++ {
+			h := sha256.New()
+			cs := x.rank(0, 128<<20, c.accept, extra, share)
+			auditRegionRankHash(h, cs)
+			got := fmt.Sprintf("%x", h.Sum(nil))
+			if i == 0 {
+				digest = got
+				fmt.Fprintf(agg, "%s:%d:%s\n", c.name, len(cs), digest)
+			} else if digest != got {
+				t.Fatalf("%s noncanonical rank %s %s", c.name, digest, got)
+			}
+		}
+	}
+	t.Logf("RANK-EXACT=%x", agg.Sum(nil))
+}
+
+var auditRegionRankResult []rsCand
+
+func BenchmarkAuditRegionRank(b *testing.B) {
+	for _, c := range auditRegionRankCases() {
+		b.Run(c.name, func(b *testing.B) {
+			x, extra, share := c.fixture()
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				auditRegionRankResult = x.rank(0, 128<<20, c.accept, extra, share)
+			}
+		})
+	}
+}

@@ -1,0 +1,192 @@
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     687	   1026891 ns/op	   79157 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  193686	      1456 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=1 arm=exactcap
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     586	    347185 ns/op	   78804 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  189208	      1298 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=1 arm=heap
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     714	    328400 ns/op	   78347 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  204534	      3896 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     728	    356111 ns/op	   78830 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  152804	      1871 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     609	    427505 ns/op	   78801 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  158924	      1772 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=2 arm=heap
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     621	   1310624 ns/op	   78195 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  176677	      1429 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=2 arm=exactcap
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     621	    330682 ns/op	   78875 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  181652	      1380 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     676	    352573 ns/op	   79106 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  146031	      3868 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     606	    361362 ns/op	   79023 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  157134	      1572 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=3 arm=exactcap
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     633	    415779 ns/op	   78871 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  159616	      1337 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=3 arm=heap
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     650	    349749 ns/op	   78263 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	   10000	     24171 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     627	    385519 ns/op	   79216 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  164248	      1436 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=4 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     726	    355771 ns/op	   78943 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  169342	      1447 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=4 arm=heap
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     678	    772435 ns/op	   78368 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  117036	      1770 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=4 arm=exactcap
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     614	    333430 ns/op	   78970 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  197778	      1358 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=4 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     686	    359984 ns/op	   78853 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  176150	      1386 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=5 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     741	   1053046 ns/op	   78754 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  167713	      1554 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=5 arm=exactcap
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     595	    399187 ns/op	   79058 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  167091	      1401 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=5 arm=heap
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     718	    369902 ns/op	   78091 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  187716	      1401 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=5 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     612	    347716 ns/op	   78541 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  189363	      1370 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=6 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     607	    388801 ns/op	   78970 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  152188	      1606 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=6 arm=heap
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     607	    394556 ns/op	   78366 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  178101	      1564 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=6 arm=exactcap
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     100	   4734902 ns/op	   82440 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  139077	      1758 ns/op	    1016 B/op	       5 allocs/op
+PASS
+round=6 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRegionReal/heavy-2         	     524	    440682 ns/op	   78942 B/op	      63 allocs/op
+BenchmarkAuditRegionReal/light-2         	  133863	      1500 ns/op	    1016 B/op	       5 allocs/op
+PASS
