@@ -102,51 +102,51 @@ import (
 //    17361    Manifests (immutable, JSON)
 //    19090    Visibility journal (append-only, checksummed)
 //    21664    Store: format, namespace, and object CRUD
-//    22529    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28997    Version history/restore, history pruning, ListObjectsV2
-//    29675    SigV4 authentication (header and presigned-URL)
-//    30950    Request payload checksums and S3-shaped XML error/response types
-//    31675    HTTP routing and S3 operation handlers
-//    32542    Conditional operations (PUT/GET/HEAD preconditions)
-//    34054    CopyObject
-//    34340    Multipart upload
-//    36271    Stats and reachability scanning
-//    40899    Verify
-//    41778    Store locking and safe offline GC
-//    42110    Offline compaction (`zeros3 compact`)
-//    43770    Pack reclamation and repacking (`zeros3 repack`)
-//    46104    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    46564    Online maintenance: epochs, pins, live GC and repack (B4)
-//    50845    Optimization scheduling: dirty families, bounded slices (DF27)
-//    51357    Physical tiers: status and pack movement (`zeros3 tier`)
-//    51870    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    53103    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    57536    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    60737    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    61719    Delta sync client, credentials, and parallel transfer
-//    66333    Bulk logical-chunk transport (v2)
-//    67274    Recursive directory sync
-//    68204    Remote replication (`zeros3 replicate`)
-//    69574    Peer-assisted corruption repair (`zeros3 repair`)
-//    70549    Namespace (prefix/bucket) replication
-//    73453    Copy-on-write namespace fork (`zeros3 fork`)
-//    73661    Snapshots and restore
-//    76217    Structural diff and inspect (introspection)
-//    78873    Portable snapshot bundles (`zeros3 bundle`)
-//    80695    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    81575    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   101368    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   113814    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   121714    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   122800    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   124214    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   125446    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   126901    Verified decoded-window cache (B9)
-//   129187    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   130543    Windowed and estimated similarity deltas (extracted dcore)
-//   132802    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   140964    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   147236    CLI dispatch, HTTP server/startup, and main
+//    22531    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28999    Version history/restore, history pruning, ListObjectsV2
+//    29689    SigV4 authentication (header and presigned-URL)
+//    30964    Request payload checksums and S3-shaped XML error/response types
+//    31689    HTTP routing and S3 operation handlers
+//    32556    Conditional operations (PUT/GET/HEAD preconditions)
+//    34068    CopyObject
+//    34354    Multipart upload
+//    36285    Stats and reachability scanning
+//    40913    Verify
+//    41792    Store locking and safe offline GC
+//    42124    Offline compaction (`zeros3 compact`)
+//    43784    Pack reclamation and repacking (`zeros3 repack`)
+//    46118    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    46578    Online maintenance: epochs, pins, live GC and repack (B4)
+//    50860    Optimization scheduling: dirty families, bounded slices (DF27)
+//    51372    Physical tiers: status and pack movement (`zeros3 tier`)
+//    51885    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    53118    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    57553    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    60754    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    61736    Delta sync client, credentials, and parallel transfer
+//    66350    Bulk logical-chunk transport (v2)
+//    67291    Recursive directory sync
+//    68221    Remote replication (`zeros3 replicate`)
+//    69591    Peer-assisted corruption repair (`zeros3 repair`)
+//    70566    Namespace (prefix/bucket) replication
+//    73470    Copy-on-write namespace fork (`zeros3 fork`)
+//    73678    Snapshots and restore
+//    76235    Structural diff and inspect (introspection)
+//    78891    Portable snapshot bundles (`zeros3 bundle`)
+//    80713    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    81593    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   101386    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   113832    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   121732    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   122818    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   124232    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   125464    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   126919    Verified decoded-window cache (B9)
+//   129205    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   130561    Windowed and estimated similarity deltas (extracted dcore)
+//   132820    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   140982    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   147254    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -21925,8 +21925,10 @@ type Store struct {
 	maintRawSaving map[[2]string]rawSample // protected by maintMu; samples of immutable fully raw packs (DF72)
 	// Section 13d5, protected by maintMu: cold packs the last offload kept
 	// local for their live manifests, and when collection last ran.
-	offloadKept     map[string]bool
-	remoteCollected time.Time
+	offloadKept       map[string]bool
+	offloadKeptEpoch  uint64        // captured by the serial placement runner
+	offloadRootsEpoch atomic.Uint64 // successful root removals invalidate its advisory hint
+	remoteCollected   time.Time
 	// remoteCollectDisabled is why this process's maintenance does not collect.
 	remoteCollectDisabled string
 	remoteRecheck         bool
@@ -29397,6 +29399,7 @@ func (s *Store) ApplyHistoryPrune(res *HistoryPruneResult) error {
 }
 
 func (s *Store) applyHistoryPrune(res *HistoryPruneResult, frameTarget int) error {
+	before := res.VersionsPruned
 	defer s.purgeServingCaches()
 	defer func() { // whether or not every frame applied: forgetting only makes the next mark read more
 		shas := make([][32]byte, 0, len(res.Versions))
@@ -29404,6 +29407,17 @@ func (s *Store) applyHistoryPrune(res *HistoryPruneResult, frameTarget int) erro
 			shas = append(shas, v.manSHA)
 		}
 		s.markMemoForget(shas)
+		// The offload hint only retains local cold packs that carry live
+		// manifest records. Ordinary pruning of hot metadata cannot change it.
+		if res.VersionsPruned > before {
+			st := s.packSnap()
+			for _, sha := range shas {
+				if loc, ok := st.lookup(sha); ok && st.packs[loc.pack].tier == tierCold {
+					s.offloadRootsEpoch.Add(1)
+					break
+				}
+			}
+		}
 	}()
 	if len(res.Versions) == 0 {
 		res.Applied = true
@@ -50783,12 +50797,13 @@ func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
 // fill a bundle or the oldest has waited remoteBundleHold; until then wake is
 // when that falls due.
 func (s *Store) offloadCandidates() (due bool, wake time.Time) {
+	keptCurrent := s.offloadKeptEpoch == s.offloadRootsEpoch.Load()
 	st := s.packSnap()
 	def := DefaultRemoteOffloadOptions()
 	var held int64
 	now := maintNow()
 	for i, p := range st.packs {
-		if p.tier != tierCold || p.open || st.isGone(uint32(i)) || s.offloadKept[p.id] || remoteBodyAt(p.path) != nil {
+		if p.tier != tierCold || p.open || st.isGone(uint32(i)) || (keptCurrent && s.offloadKept[p.id]) || remoteBodyAt(p.path) != nil {
 			continue
 		}
 		if remoteBundleHold <= 0 || p.size >= def.BundleBelow {
@@ -56492,6 +56507,7 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	// the reachability walk, metadata checks and authority folding are unchanged.
 	skipCohorts := opt.ignoreCohorts || opt.online && remoteBundleHold > 0
 	owners := map[int32]map[string]struct{}{}
+	keptEpoch := s.offloadRootsEpoch.Load()
 	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
 		if skipCohorts {
 			return
@@ -56530,6 +56546,7 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	}
 	if opt.online {
 		s.offloadKept = metadata
+		s.offloadKeptEpoch = keptEpoch
 	}
 	var cands []offloadMember
 	for i, p := range st.packs {
@@ -75245,6 +75262,7 @@ func (s *Store) deleteSnapshot(id string) error {
 		}
 		return err
 	}
+	s.offloadRootsEpoch.Add(1)
 	s.snapMemoForget(id)
 	s.maintTouch()
 	return syncDir(filepath.Join(s.root, "snapshots"))
@@ -119998,7 +120016,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "954757adbbbabcaae5451f428827dc91cbf0dee47970caa4b885b7ec91c0367a"
+const rgProducerSource = "c457af5e631dcac6cc7a75425ace9ff2894ca947f28ac94cc033d5f95fa8e402"
 
 // END rgProducerSource
 
