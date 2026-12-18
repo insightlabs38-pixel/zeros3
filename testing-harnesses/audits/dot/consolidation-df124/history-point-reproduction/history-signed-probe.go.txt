@@ -1,0 +1,74 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"testing"
+)
+
+func TestAuditHistorySignedDescriptors(t *testing.T) {
+	s := auditHistoryPointFixture(t)
+	defer s.Close()
+	creds := Credentials{AccessKeyID: "AUDITHISTORY", SecretAccessKey: "LocalSyntheticSigningKeyNeverUsedExternally"}
+	server := httptest.NewServer(NewServer(s, creds, "us-east-1"))
+	defer server.Close()
+	h := sha256.New()
+	var batch []nativeBatchObject
+	for _, key := range []string{"small", "medium", "wide"} {
+		rows, _, err := s.ListVersions("audit", key)
+		mustOK(t, err)
+		cfg := syncClientConfig{Endpoint: server.URL, Bucket: "audit", Key: key, Creds: creds, Region: "us-east-1", HTTPClient: server.Client()}
+		for _, i := range []int{0, len(rows) / 2, len(rows) - 1} {
+			v := rows[i]
+			desc, err := fetchSyncDescriptorVersion(cfg, false, v.versionID)
+			mustOK(t, err)
+			if desc.ETag != v.etag || desc.Size != v.size || desc.RetainedVersion != v.versionID {
+				t.Fatalf("descriptor differs for %s/%d", key, i)
+			}
+			query := url.Values{"bucket": {"audit"}, "key": {key}, "retained-version": {v.versionID}}
+			resp, body, err := cfg.signAndDo(context.Background(), http.MethodGet, zeros3SyncObjectPath+"?"+query.Encode(), nil, nil)
+			mustOK(t, err)
+			if resp.StatusCode != http.StatusOK {
+				t.Fatalf("descriptor HTTP status %d", resp.StatusCode)
+			}
+			fmt.Fprintf(h, "%d/%d/", resp.StatusCode, len(body))
+			h.Write(body)
+			batch = append(batch, nativeBatchObject{Bucket: "audit", Key: key, RetainedVersion: v.versionID})
+		}
+		if _, err := fetchSyncDescriptorVersion(cfg, false, "not-a-retained-version"); !errors.Is(err, errSyncDescriptorMissing) {
+			t.Fatalf("signed missing version: %v", err)
+		}
+	}
+	cfg := syncClientConfig{Endpoint: server.URL, Creds: creds, Region: "us-east-1", HTTPClient: server.Client()}
+	batch = append(batch, nativeBatchObject{Bucket: "audit", Key: "wide", RetainedVersion: "not-a-retained-version"})
+	request, err := json.Marshal(nativeBatchEnvelope[nativeBatchObject]{Version: nativeBatchVersion, Items: batch})
+	mustOK(t, err)
+	resp, body, err := cfg.signAndDo(context.Background(), http.MethodPost, nativeBatchDescribe, request, nil)
+	mustOK(t, err)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("signed v3 descriptor status %d: %s", resp.StatusCode, body)
+	}
+	var out nativeBatchEnvelope[nativeBatchItem]
+	mustOK(t, json.Unmarshal(body, &out))
+	if len(out.Items) != len(batch) {
+		t.Fatalf("signed v3 item count %d", len(out.Items))
+	}
+	for i, item := range out.Items {
+		want := http.StatusOK
+		if i == len(batch)-1 {
+			want = http.StatusNotFound
+		}
+		if item.Status != want {
+			t.Fatalf("signed v3 item %d: %d", i, item.Status)
+		}
+	}
+	fmt.Fprintf(h, "%d/%d/", resp.StatusCode, len(body))
+	h.Write(body)
+	t.Logf("HISTORY signed=%x", h.Sum(nil))
+}

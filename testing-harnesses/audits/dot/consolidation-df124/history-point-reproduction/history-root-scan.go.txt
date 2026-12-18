@@ -1,0 +1,35 @@
+package main
+
+import "testing"
+
+func BenchmarkAuditHistoryRootScan(b *testing.B) {
+	s := auditHistoryPointFixture(b)
+	defer s.Close()
+	for _, key := range []string{"small", "medium", "wide"} {
+		s.mu.Lock()
+		t := s.ns.hist
+		payload, ok, e := t.get(nsKey("audit", key))
+		strs := t.g.strs
+		s.mu.Unlock()
+		if !ok || e != nil {
+			b.Fatalf("persisted row: %v", e)
+		}
+		b.Run(key, func(b *testing.B) {
+			var ubuf [36]byte
+			scratch := ubuf[:0]
+			total := 0
+			consume := func(uuid []byte, _ [32]byte) { total += len(uuid) }
+			b.ReportAllocs()
+			for b.Loop() {
+				var err error
+				scratch, err = historyRoots(payload, scratch, strs, consume)
+				if err != nil {
+					b.Fatal(err)
+				}
+			}
+			if total == 0 {
+				b.Fatal("no history roots")
+			}
+		})
+	}
+}
