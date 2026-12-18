@@ -122,31 +122,31 @@ import (
 //    52284    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
 //    53517    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
 //    57952    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    61153    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    62135    Delta sync client, credentials, and parallel transfer
-//    66749    Bulk logical-chunk transport (v2)
-//    67690    Recursive directory sync
-//    68620    Remote replication (`zeros3 replicate`)
-//    69990    Peer-assisted corruption repair (`zeros3 repair`)
-//    70965    Namespace (prefix/bucket) replication
-//    73869    Copy-on-write namespace fork (`zeros3 fork`)
-//    74077    Snapshots and restore
-//    76634    Structural diff and inspect (introspection)
-//    79290    Portable snapshot bundles (`zeros3 bundle`)
-//    81112    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    81992    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   101797    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   114243    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   122143    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   123229    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   124643    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   125875    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   127330    Verified decoded-window cache (B9)
-//   129616    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   130972    Windowed and estimated similarity deltas (extracted dcore)
-//   133231    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   141393    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   147665    CLI dispatch, HTTP server/startup, and main
+//    61242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    62224    Delta sync client, credentials, and parallel transfer
+//    66838    Bulk logical-chunk transport (v2)
+//    67779    Recursive directory sync
+//    68709    Remote replication (`zeros3 replicate`)
+//    70079    Peer-assisted corruption repair (`zeros3 repair`)
+//    71054    Namespace (prefix/bucket) replication
+//    73958    Copy-on-write namespace fork (`zeros3 fork`)
+//    74166    Snapshots and restore
+//    76723    Structural diff and inspect (introspection)
+//    79379    Portable snapshot bundles (`zeros3 bundle`)
+//    81201    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    82081    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   101886    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   114332    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   122232    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   123318    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   124732    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   125964    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   127419    Verified decoded-window cache (B9)
+//   129705    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   131061    Windowed and estimated similarity deltas (extracted dcore)
+//   133320    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   141482    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   147754    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -58965,21 +58965,61 @@ func collectOrphanRoots(ctx context.Context, rs *remoteStore, g *remoteRegistry,
 
 // backupPathOK accepts the store-relative paths an inventory may name: slash
 // separated, no empty, "." or ".." component, printable ASCII without spaces.
-func backupPathOK(p string) bool {
-	if p == "" || len(p) > 4096 || p[0] == '/' {
+func backupPathOK(p string) bool { return inventoryPathOK(p) }
+
+func inventoryPathOK[P ~string | ~[]byte](p P) bool {
+	if len(p) == 0 || len(p) > 4096 || p[0] == '/' {
 		return false
 	}
-	for _, c := range strings.Split(p, "/") {
-		if c == "" || c == "." || c == ".." {
+	validComp := func(a, b int) bool {
+		if a == b {
 			return false
 		}
+		if p[a] != '.' {
+			return true
+		}
+		return b-a > 2 || b-a == 2 && p[a+1] != '.'
 	}
+	start := 0
 	for i := 0; i < len(p); i++ {
-		if p[i] <= ' ' || p[i] > '~' || p[i] == '\\' {
+		c := p[i]
+		if c <= ' ' || c > '~' || c == '\\' {
 			return false
 		}
+		if c == '/' {
+			if !validComp(start, i) {
+				return false
+			}
+			start = i + 1
+		}
 	}
-	return true
+	return validComp(start, len(p))
+}
+
+func inventoryPathCompare(a, b []byte) int {
+	for {
+		ai, bi := bytes.IndexByte(a, '/'), bytes.IndexByte(b, '/')
+		ac, bc := a, b
+		if ai >= 0 {
+			ac = a[:ai]
+		}
+		if bi >= 0 {
+			bc = b[:bi]
+		}
+		if diff := bytes.Compare(ac, bc); diff != 0 {
+			return diff
+		}
+		if ai < 0 || bi < 0 {
+			if ai < 0 && bi < 0 {
+				return 0
+			}
+			if ai < 0 {
+				return -1
+			}
+			return 1
+		}
+		a, b = a[ai+1:], b[bi+1:]
+	}
 }
 
 // backupPathLess orders paths component by component, the order of a walk
@@ -59370,7 +59410,7 @@ func openBackupBase(dir, dest string, g *remoteRegistry) (*backupBase, error) {
 		return nil, fmt.Errorf("%s is not a backup this repository lists (released, foreign or altered)", dir)
 	}
 	inv := filepath.Join(dir, backupInventoryName)
-	sum, size, err := readBackupInventory(inv, func(backupInventoryLine) error { return nil })
+	sum, size, err := readBackupInventory(inv, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -59477,6 +59517,8 @@ func readBackupInventory(name string, fn func(backupInventoryLine) error) ([32]b
 		return zero, 0, errors.New("backup inventory: bad header")
 	}
 	prev := ""
+	var prevRaw [4096]byte
+	var prevLen int
 	for n := 0; ; n++ {
 		line, err := br.ReadSlice('\n')
 		if err == io.EOF && len(line) == 0 {
@@ -59487,19 +59529,22 @@ func readBackupInventory(name string, fn func(backupInventoryLine) error) ([32]b
 		}
 		a, rest, ok1 := bytes.Cut(line[:len(line)-1], []byte(" "))
 		sz, path, ok2 := bytes.Cut(rest, []byte(" "))
-		p := string(path) // neither the digest nor the decimal field may outlive the buffer
 		var l backupInventoryLine
-		size, perr := strconv.ParseInt(string(sz), 10, 64)
+		size, validSize := parseBackupInventorySize(sz)
 		l.dir = bytes.Equal(a, []byte("dir"))
-		canonical := len(sz) > 0 && sz[0] >= '0' && sz[0] <= '9' && (len(sz) == 1 || sz[0] != '0')
-		if !ok1 || !ok2 || !l.dir && !isLowerHex(string(a), 64) || l.dir && !bytes.Equal(sz, []byte("0")) || perr != nil || !canonical || !backupPathOK(p) {
+		if !ok1 || !ok2 || !validSize || (l.dir && size != 0) || (!l.dir && !parseBackupInventoryDigest(a, &l.sum)) || !inventoryPathOK(path) {
 			return zero, 0, fmt.Errorf("backup inventory: line %d is malformed", n+2)
 		}
+		if fn == nil {
+			if prevLen != 0 && inventoryPathCompare(prevRaw[:prevLen], path) >= 0 {
+				return zero, 0, fmt.Errorf("backup inventory: line %d is out of order or repeated", n+2)
+			}
+			prevLen = copy(prevRaw[:], path)
+			continue
+		}
+		p := string(path)
 		if prev != "" && backupPathCompare(prev, p) >= 0 {
 			return zero, 0, fmt.Errorf("backup inventory: line %d is out of order or repeated", n+2)
-		}
-		if !l.dir {
-			hex.Decode(l.sum[:], a)
 		}
 		l.size, l.path, prev = size, p, p
 		if err := fn(l); err != nil {
@@ -59513,6 +59558,50 @@ func readBackupInventory(name string, fn func(backupInventoryLine) error) ([32]b
 	var sum [32]byte
 	copy(sum[:], h.Sum(nil))
 	return sum, fi.Size(), nil
+}
+
+func parseBackupInventorySize(s []byte) (int64, bool) {
+	if len(s) == 0 || len(s) > 19 || len(s) > 1 && s[0] == '0' {
+		return 0, false
+	}
+	// At most 19 decimal digits fit in uint64. Check signed range once.
+	var v uint64
+	for _, c := range s {
+		d := c - '0'
+		if d > 9 {
+			return 0, false
+		}
+		v = v*10 + uint64(d)
+	}
+	return int64(v), v <= 1<<63-1
+}
+
+var backupInventoryNibbles = func() [256]byte {
+	var t [256]byte
+	for i := range t {
+		t[i] = 255
+	}
+	for c := byte('0'); c <= '9'; c++ {
+		t[c] = c - '0'
+	}
+	for c := byte('a'); c <= 'f'; c++ {
+		t[c] = c - 'a' + 10
+	}
+	return t
+}()
+
+func parseBackupInventoryDigest(s []byte, dst *[32]byte) bool {
+	if len(s) != 64 {
+		return false
+	}
+	for i := range dst {
+		a, b := backupInventoryNibbles[s[i*2]], backupInventoryNibbles[s[i*2+1]]
+		if a|b == 255 {
+			return false
+		}
+		dst[i] = a<<4 | b
+	}
+	return true
 }
 
 // imageRemoteInventory lists the payload objects the live stubs of a store
@@ -60136,7 +60225,7 @@ func RemoteBackupCreate(root string, opt RemoteBackupOptions) (rep RemoteBackupR
 	fireTestHook(hookBackupCaptured)
 	rep.Files, rep.Bytes, rep.Allocated = st.Files, st.Bytes, st.Allocated
 	rep.LinkedFiles, rep.LinkedBytes, rep.BaseMismatches = st.Linked, st.LinkedBytes, st.BaseMismatches
-	invSum, invSize, err := readBackupInventory(filepath.Join(dest, backupInventoryName), func(backupInventoryLine) error { return nil })
+	invSum, invSize, err := readBackupInventory(filepath.Join(dest, backupInventoryName), nil)
 	if err != nil {
 		return rep, err
 	}
@@ -60258,7 +60347,7 @@ func resumeBackup(dest string, g *remoteRegistry, rep *RemoteBackupReport) (bool
 				if err != nil {
 					return false, fmt.Errorf("backup create: the interrupted backup %s is registered but its staged files do not match (%w); release it with `remote backup release -id %s -apply`", man.Backup, err, man.Backup)
 				}
-				invSum, _, err := readBackupInventory(filepath.Join(dest, backupInventoryName), func(backupInventoryLine) error { return nil })
+				invSum, _, err := readBackupInventory(filepath.Join(dest, backupInventoryName), nil)
 				if err != nil || hex.EncodeToString(invSum[:]) != ref.InventorySHA256 {
 					return false, fmt.Errorf("backup create: the staged inventory of %s differs from the registered one", man.Backup)
 				}
@@ -60348,7 +60437,7 @@ func artifactHead(artifact string) (*backupRecord, *remoteRootManifest, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	invSum, invSize, err := readBackupInventory(filepath.Join(artifact, backupInventoryName), func(backupInventoryLine) error { return nil })
+	invSum, invSize, err := readBackupInventory(filepath.Join(artifact, backupInventoryName), nil)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -120427,7 +120516,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "326c41b8845e8c3aaf698bf7a6f20a346e4169301850f2e3b4c8c89b3506b158"
+const rgProducerSource = "62520f43a82d4f1c85badae782086a1a9d55ec5b9c54e7398d281730f18efc8e"
 
 // END rgProducerSource
 
