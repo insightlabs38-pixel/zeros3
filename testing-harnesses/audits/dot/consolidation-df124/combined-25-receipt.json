@@ -1,0 +1,56 @@
+{
+  "head": "aa993ae6693386bee35658c6b3d1b53d6cbe525b",
+  "tree": "257cff4fa25b06db00e20c7faa7b87a8d24d60a2",
+  "engine": "837d4b0d836532d9704e8231114eb2ba054f081f",
+  "projection_files_verified": 9130,
+  "test_binary": "37feef98280fc9cde101c2dd52b627bbafc7c05105226e42da31540c4cfe24e9",
+  "go_version": "go version go1.27.0 linux/amd64",
+  "stages": [
+    {
+      "name": "Standard fast",
+      "selected": 2453,
+      "pass_": 2161,
+      "skip": 292,
+      "fail": 0,
+      "fresh": 2453,
+      "reused": 0,
+      "seconds": 349.35,
+      "receipt_sha256": "99d6e44937f6c7a5cb82deb8517cff6f366050463bb55e15cc1faa2fd3bcdd7e",
+      "exit": 0,
+      "failures": []
+    },
+    {
+      "name": "Strict retire-all",
+      "selected": 2701,
+      "pass_": 2419,
+      "skip": 282,
+      "fail": 0,
+      "fresh": 580,
+      "reused": 2121,
+      "seconds": 357.84,
+      "receipt_sha256": "4dc589feca8f6f0be36ea83dda1bd144e44e510930729b992b877dba78652d70",
+      "exit": 1,
+      "failures": [
+        "TestCLI_Fork_ResumeAcrossRealProcessKill",
+        "TestCLI_SnapshotRestore_ResumeAcrossRealProcessKill",
+        "TestFB08NativeWireSelection"
+      ]
+    },
+    {
+      "name": "Strict native authority",
+      "selected": 125,
+      "pass_": 113,
+      "skip": 11,
+      "fail": 1,
+      "fresh": 49,
+      "reused": 76,
+      "seconds": 62.75,
+      "receipt_sha256": "0ac8af9b431ce6b0a106a6d8473e4bf2980ef9c0e9429c3b68d66905491e7064",
+      "exit": 1,
+      "failures": [
+        "TestAuthorityPersistenceLossModel"
+      ]
+    }
+  ],
+  "native_child_tracing_denied": true
+}

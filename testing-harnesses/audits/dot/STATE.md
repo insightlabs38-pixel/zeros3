@@ -21,3 +21,4 @@
 - [Combined LIST qualification](consolidation-df124/list-milestone-qualification.md) on the previous engine: fast and strict retire-all passed; strict native remains partial because the runner forbids child tracing in one test.
 - [IDEAS.md](IDEAS.md) holds unaccepted directions. Publish exclusively to `audit/dot`; the upstream and Duet refs remain read-only.
 - [Exact optimizer shortlist study](consolidation-df124/region-shortlist.md) held both variants: synthetic gains did not reproduce materially on real source files.
+- [Combined 25-part qualification](consolidation-df124/combined-25-qualification.md): fast passed, but strict retire-all retained three first-attempt failures and native authority is still blocked by runner child-tracing restrictions.
