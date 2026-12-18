@@ -1,0 +1,40 @@
+early 10 ms gap
+  stock: n=9 writer p95/p99=74.821/134.244ms reader_rate=187.8/s writer_rate=63.8/s
+  prefix-first: n=3 writer p95/p99=79.706/123.248ms reader_rate=174.8/s writer_rate=61.2/s
+  prefix-first-top: n=3 writer p95/p99=11.856/15.689ms reader_rate=395.2/s writer_rate=275.3/s
+early 25 ms gap
+  stock: n=9 writer p95/p99=13.130/29.735ms reader_rate=153.2/s writer_rate=238.9/s
+  prefix-first: n=3 writer p95/p99=10.528/23.542ms reader_rate=156.9/s writer_rate=265.3/s
+  prefix-first-top: n=3 writer p95/p99=8.144/12.142ms reader_rate=148.9/s writer_rate=317.2/s
+first 10 ms gap
+  stock: n=9 writer p95/p99=11.854/20.356ms reader_rate=385.9/s writer_rate=231.7/s
+  prefix-first: n=3 writer p95/p99=8.233/13.373ms reader_rate=388.6/s writer_rate=337.8/s
+  prefix-first-top: n=3 writer p95/p99=10.844/14.605ms reader_rate=395.7/s writer_rate=301.5/s
+first 25 ms gap
+  stock: n=9 writer p95/p99=9.363/14.262ms reader_rate=157.5/s writer_rate=280.8/s
+  prefix-first: n=3 writer p95/p99=6.235/10.995ms reader_rate=158.7/s writer_rate=331.1/s
+  prefix-first-top: n=3 writer p95/p99=8.753/13.927ms reader_rate=158.2/s writer_rate=321.5/s
+late 10 ms gap
+  stock: n=9 writer p95/p99=70.024/138.468ms reader_rate=183.0/s writer_rate=68.1/s
+  prefix-first: n=3 writer p95/p99=11.248/25.251ms reader_rate=372.4/s writer_rate=245.4/s
+  prefix-first-top: n=3 writer p95/p99=10.014/17.435ms reader_rate=386.5/s writer_rate=296.3/s
+late 25 ms gap
+  stock: n=9 writer p95/p99=23.188/61.087ms reader_rate=150.0/s writer_rate=157.7/s
+  prefix-first: n=3 writer p95/p99=10.754/15.494ms reader_rate=152.5/s writer_rate=303.9/s
+  prefix-first-top: n=3 writer p95/p99=6.832/11.040ms reader_rate=157.6/s writer_rate=356.6/s
+late-group 10 ms gap
+  stock: n=9 writer p95/p99=63.415/121.426ms reader_rate=188.9/s writer_rate=73.0/s
+  prefix-first: n=3 writer p95/p99=7.607/16.056ms reader_rate=397.1/s writer_rate=331.6/s
+  prefix-first-top: n=3 writer p95/p99=5.514/11.530ms reader_rate=396.5/s writer_rate=369.1/s
+late-group 25 ms gap
+  stock: n=9 writer p95/p99=10.304/22.505ms reader_rate=152.4/s writer_rate=237.8/s
+  prefix-first: n=3 writer p95/p99=11.124/15.411ms reader_rate=154.2/s writer_rate=299.1/s
+  prefix-first-top: n=3 writer p95/p99=8.608/12.294ms reader_rate=158.3/s writer_rate=337.6/s
+miss 10 ms gap
+  stock: n=9 writer p95/p99=6.646/12.106ms reader_rate=391.2/s writer_rate=305.3/s
+  prefix-first: n=3 writer p95/p99=6.001/8.747ms reader_rate=398.1/s writer_rate=356.4/s
+  prefix-first-top: n=3 writer p95/p99=5.133/11.974ms reader_rate=383.4/s writer_rate=341.6/s
+miss 25 ms gap
+  stock: n=9 writer p95/p99=7.842/12.358ms reader_rate=158.6/s writer_rate=344.3/s
+  prefix-first: n=3 writer p95/p99=6.003/9.521ms reader_rate=158.9/s writer_rate=339.7/s
+  prefix-first-top: n=3 writer p95/p99=6.504/10.904ms reader_rate=158.0/s writer_rate=374.6/s

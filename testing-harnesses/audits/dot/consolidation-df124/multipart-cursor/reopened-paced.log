@@ -1,0 +1,750 @@
+round=1 arm=stock case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=236 writer_ops=512 writer_p50=698.69µs writer_p95=7.841537ms writer_p99=12.974711ms duration=1.487563486s startup=175.93µs
+--- PASS: TestAuditCursorMixedRate (1.55s)
+PASS
+round=1 arm=stock case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=538 writer_ops=512 writer_p50=898.085µs writer_p95=4.343006ms writer_p99=9.513536ms duration=1.677217159s startup=102.47µs
+--- PASS: TestAuditCursorMixedRate (1.74s)
+PASS
+round=1 arm=stock case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=255 writer_ops=512 writer_p50=615.089µs writer_p95=8.200329ms writer_p99=13.502603ms duration=1.823338382s startup=90.486µs
+--- PASS: TestAuditCursorMixedRate (1.91s)
+PASS
+round=1 arm=stock case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=634 writer_ops=512 writer_p50=1.267102ms writer_p95=8.640694ms writer_p99=16.994604ms duration=1.768714019s startup=47.962µs
+--- PASS: TestAuditCursorMixedRate (1.88s)
+PASS
+round=1 arm=stock case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=289 writer_ops=512 writer_p50=569.6µs writer_p95=10.031279ms writer_p99=25.011008ms duration=2.03696687s startup=45.769µs
+--- PASS: TestAuditCursorMixedRate (2.12s)
+PASS
+round=1 arm=stock case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=1439 writer_ops=512 writer_p50=693.607µs writer_p95=80.471686ms writer_p99=152.942983ms duration=8.26986335s startup=102.975µs
+--- PASS: TestAuditCursorMixedRate (8.38s)
+PASS
+round=1 arm=stock case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=289 writer_ops=512 writer_p50=580.426µs writer_p95=11.709867ms writer_p99=22.816028ms duration=2.034671372s startup=83.131µs
+--- PASS: TestAuditCursorMixedRate (2.11s)
+PASS
+round=1 arm=stock case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=1458 writer_ops=512 writer_p50=654.278µs writer_p95=66.843535ms writer_p99=149.440862ms duration=7.487138403s startup=49.895µs
+--- PASS: TestAuditCursorMixedRate (7.58s)
+PASS
+round=1 arm=stock case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=306 writer_ops=512 writer_p50=567.307µs writer_p95=10.303844ms writer_p99=21.466345ms duration=2.152853468s startup=55.494µs
+--- PASS: TestAuditCursorMixedRate (2.23s)
+PASS
+round=1 arm=stock case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=1150 writer_ops=512 writer_p50=629.881µs writer_p95=54.850199ms writer_p99=121.425733ms duration=5.703476723s startup=79.725µs
+--- PASS: TestAuditCursorMixedRate (5.79s)
+PASS
+round=1 arm=prefix-first case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=228 writer_ops=512 writer_p50=655.029µs writer_p95=6.003002ms writer_p99=9.520592ms duration=1.507178929s startup=187.007µs
+--- PASS: TestAuditCursorMixedRate (1.58s)
+PASS
+round=1 arm=prefix-first case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=512 writer_ops=512 writer_p50=641.919µs writer_p95=3.927119ms writer_p99=4.518862ms duration=1.284872018s startup=86.03µs
+--- PASS: TestAuditCursorMixedRate (1.37s)
+PASS
+round=1 arm=prefix-first case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=220 writer_ops=512 writer_p50=567.131µs writer_p95=6.234952ms writer_p99=10.994686ms duration=1.386062127s startup=82.92µs
+--- PASS: TestAuditCursorMixedRate (1.48s)
+PASS
+round=1 arm=prefix-first case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=590 writer_ops=512 writer_p50=1.289576ms writer_p95=8.0423ms writer_p99=13.171583ms duration=1.498475474s startup=61.869µs
+--- PASS: TestAuditCursorMixedRate (1.56s)
+PASS
+round=1 arm=prefix-first case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=306 writer_ops=512 writer_p50=623.752µs writer_p95=10.528408ms writer_p99=23.541506ms duration=1.929592557s startup=83.646µs
+--- PASS: TestAuditCursorMixedRate (2.05s)
+PASS
+round=1 arm=prefix-first case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=1463 writer_ops=512 writer_p50=799.347µs writer_p95=79.705697ms writer_p99=123.248475ms duration=8.370598207s startup=80.502µs
+--- PASS: TestAuditCursorMixedRate (8.50s)
+PASS
+round=1 arm=prefix-first case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=260 writer_ops=512 writer_p50=704.333µs writer_p95=10.753618ms writer_p99=15.493543ms duration=1.647210708s startup=57.938µs
+--- PASS: TestAuditCursorMixedRate (1.72s)
+PASS
+round=1 arm=prefix-first case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=777 writer_ops=512 writer_p50=1.844845ms writer_p95=11.247533ms writer_p99=25.250807ms duration=2.086597607s startup=96.967µs
+--- PASS: TestAuditCursorMixedRate (2.16s)
+PASS
+round=1 arm=prefix-first case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=308 writer_ops=512 writer_p50=769.631µs writer_p95=11.923239ms writer_p99=21.863533ms duration=1.997103712s startup=58.678µs
+--- PASS: TestAuditCursorMixedRate (2.10s)
+PASS
+round=1 arm=prefix-first case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=828 writer_ops=512 writer_p50=1.551952ms writer_p95=14.62279ms writer_p99=26.895419ms duration=2.19737262s startup=326.243µs
+--- PASS: TestAuditCursorMixedRate (2.28s)
+PASS
+round=1 arm=stock case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=300 writer_ops=512 writer_p50=819.968µs writer_p95=9.469419ms writer_p99=18.108185ms duration=1.891927758s startup=84.648µs
+--- PASS: TestAuditCursorMixedRate (1.96s)
+PASS
+round=1 arm=stock case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=710 writer_ops=512 writer_p50=1.514542ms writer_p95=11.014527ms writer_p99=18.423772ms duration=1.938641413s startup=222.847µs
+--- PASS: TestAuditCursorMixedRate (2.00s)
+PASS
+round=1 arm=stock case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=280 writer_ops=512 writer_p50=850.543µs writer_p95=12.382782ms writer_p99=18.92044ms duration=1.763608479s startup=209.606µs
+--- PASS: TestAuditCursorMixedRate (1.85s)
+PASS
+round=1 arm=stock case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=853 writer_ops=512 writer_p50=1.92137ms writer_p95=13.096363ms writer_p99=25.867498ms duration=2.210220771s startup=64.953µs
+--- PASS: TestAuditCursorMixedRate (2.29s)
+PASS
+round=1 arm=stock case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=483 writer_ops=512 writer_p50=711.574µs writer_p95=23.112779ms writer_p99=55.517053ms duration=3.153654713s startup=72.169µs
+--- PASS: TestAuditCursorMixedRate (3.27s)
+PASS
+round=1 arm=stock case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=1534 writer_ops=512 writer_p50=632.394µs writer_p95=71.830469ms writer_p99=159.480903ms duration=7.807380355s startup=82.22µs
+--- PASS: TestAuditCursorMixedRate (7.95s)
+PASS
+round=1 arm=stock case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=525 writer_ops=512 writer_p50=873.188µs writer_p95=31.795807ms writer_p99=77.165002ms duration=3.800481086s startup=127.072µs
+--- PASS: TestAuditCursorMixedRate (3.92s)
+PASS
+round=1 arm=stock case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=1171 writer_ops=512 writer_p50=975.113µs writer_p95=71.960386ms writer_p99=146.483055ms duration=7.521582917s startup=366.353µs
+--- PASS: TestAuditCursorMixedRate (7.63s)
+PASS
+round=1 arm=stock case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=286 writer_ops=512 writer_p50=568.027µs writer_p95=9.981367ms writer_p99=20.136586ms duration=1.871733065s startup=102.72µs
+--- PASS: TestAuditCursorMixedRate (1.94s)
+PASS
+round=1 arm=stock case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=1139 writer_ops=512 writer_p50=620.947µs writer_p95=48.620496ms writer_p99=94.210541ms duration=5.301745119s startup=76.896µs
+--- PASS: TestAuditCursorMixedRate (5.40s)
+PASS
+round=1 arm=prefix-first-top case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=272 writer_ops=512 writer_p50=599.906µs writer_p95=6.349204ms writer_p99=18.0081ms duration=1.712302706s startup=89.424µs
+--- PASS: TestAuditCursorMixedRate (1.77s)
+PASS
+round=1 arm=prefix-first-top case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=534 writer_ops=512 writer_p50=701.429µs writer_p95=4.208363ms writer_p99=7.375723ms duration=1.355094723s startup=135.204µs
+--- PASS: TestAuditCursorMixedRate (1.42s)
+PASS
+round=1 arm=prefix-first-top case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=336 writer_ops=512 writer_p50=643.722µs writer_p95=11.338866ms writer_p99=17.703844ms duration=2.10958922s startup=56.005µs
+--- PASS: TestAuditCursorMixedRate (2.17s)
+PASS
+round=1 arm=prefix-first-top case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=556 writer_ops=512 writer_p50=823.083µs writer_p95=7.433161ms writer_p99=9.829969ms duration=1.400971324s startup=98.228µs
+--- PASS: TestAuditCursorMixedRate (1.49s)
+PASS
+round=1 arm=prefix-first-top case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=234 writer_ops=512 writer_p50=626.837µs writer_p95=7.145375ms writer_p99=11.5462ms duration=1.571914346s startup=71.308µs
+--- PASS: TestAuditCursorMixedRate (1.63s)
+PASS
+round=1 arm=prefix-first-top case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=740 writer_ops=512 writer_p50=1.630205ms writer_p95=11.301329ms writer_p99=15.689313ms duration=1.859847397s startup=60.251µs
+--- PASS: TestAuditCursorMixedRate (1.92s)
+PASS
+round=1 arm=prefix-first-top case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=220 writer_ops=512 writer_p50=621.217µs writer_p95=6.296335ms writer_p99=11.040486ms duration=1.435964036s startup=140.482µs
+--- PASS: TestAuditCursorMixedRate (1.50s)
+PASS
+round=1 arm=prefix-first-top case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=689 writer_ops=512 writer_p50=1.711769ms writer_p95=10.776413ms writer_p99=17.435073ms duration=1.741394391s startup=154.528µs
+--- PASS: TestAuditCursorMixedRate (1.84s)
+PASS
+round=1 arm=prefix-first-top case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=268 writer_ops=512 writer_p50=757.103µs writer_p95=11.495103ms writer_p99=15.708142ms duration=1.688402499s startup=49.024µs
+--- PASS: TestAuditCursorMixedRate (1.77s)
+PASS
+round=1 arm=prefix-first-top case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=730 writer_ops=512 writer_p50=1.921361ms writer_p95=11.163688ms writer_p99=21.687057ms duration=1.849339944s startup=63.586µs
+--- PASS: TestAuditCursorMixedRate (1.93s)
+PASS
+round=1 arm=stock case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=208 writer_ops=512 writer_p50=686.116µs writer_p95=5.428275ms writer_p99=8.657554ms duration=1.321870196s startup=73.686µs
+--- PASS: TestAuditCursorMixedRate (1.40s)
+PASS
+round=1 arm=stock case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=674 writer_ops=512 writer_p50=1.121293ms writer_p95=6.645952ms writer_p99=13.975717ms duration=1.696914047s startup=67.162µs
+--- PASS: TestAuditCursorMixedRate (1.75s)
+PASS
+round=1 arm=stock case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=244 writer_ops=512 writer_p50=602.64µs writer_p95=6.724446ms writer_p99=12.477094ms duration=1.542363242s startup=50.456µs
+--- PASS: TestAuditCursorMixedRate (1.60s)
+PASS
+round=1 arm=stock case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=604 writer_ops=512 writer_p50=1.315405ms writer_p95=8.717851ms writer_p99=12.378297ms duration=1.516151732s startup=61.263µs
+--- PASS: TestAuditCursorMixedRate (1.58s)
+PASS
+round=1 arm=stock case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=295 writer_ops=512 writer_p50=589.26µs writer_p95=10.879733ms writer_p99=25.55165ms duration=1.871663706s startup=114.738µs
+--- PASS: TestAuditCursorMixedRate (1.94s)
+PASS
+round=1 arm=stock case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=1656 writer_ops=512 writer_p50=594.938µs writer_p95=89.591411ms writer_p99=158.734798ms duration=8.027136678s startup=71.257µs
+--- PASS: TestAuditCursorMixedRate (8.11s)
+PASS
+round=1 arm=stock case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=294 writer_ops=512 writer_p50=526.055µs writer_p95=9.238942ms writer_p99=21.363919ms duration=1.862688655s startup=95.003µs
+--- PASS: TestAuditCursorMixedRate (1.95s)
+PASS
+round=1 arm=stock case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=1353 writer_ops=512 writer_p50=608.839µs writer_p95=61.520365ms writer_p99=120.47936ms duration=6.740564399s startup=76.395µs
+--- PASS: TestAuditCursorMixedRate (6.81s)
+PASS
+round=1 arm=stock case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=288 writer_ops=512 writer_p50=525.753µs writer_p95=8.901652ms writer_p99=22.504671ms duration=1.826822057s startup=76.275µs
+--- PASS: TestAuditCursorMixedRate (1.89s)
+PASS
+round=1 arm=stock case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=1437 writer_ops=512 writer_p50=529.79µs writer_p95=63.414871ms writer_p99=111.51075ms duration=6.70258719s startup=101.152µs
+--- PASS: TestAuditCursorMixedRate (6.82s)
+PASS
+round=2 arm=stock case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=204 writer_ops=512 writer_p50=517.702µs writer_p95=4.452301ms writer_p99=5.761788ms duration=1.29233722s startup=87.437µs
+--- PASS: TestAuditCursorMixedRate (1.35s)
+PASS
+round=2 arm=stock case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=529 writer_ops=512 writer_p50=716.887µs writer_p95=4.580519ms writer_p99=5.875899ms duration=1.42635892s startup=85.97µs
+--- PASS: TestAuditCursorMixedRate (1.49s)
+PASS
+round=2 arm=stock case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=328 writer_ops=512 writer_p50=791.144µs writer_p95=10.683011ms writer_p99=14.262258ms duration=2.066565344s startup=49.274µs
+--- PASS: TestAuditCursorMixedRate (2.14s)
+PASS
+round=2 arm=stock case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=798 writer_ops=512 writer_p50=1.895406ms writer_p95=9.817002ms writer_p99=13.967758ms duration=2.00686527s startup=92.841µs
+--- PASS: TestAuditCursorMixedRate (2.08s)
+PASS
+round=2 arm=stock case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=272 writer_ops=512 writer_p50=561.127µs writer_p95=11.455467ms writer_p99=19.310585ms duration=1.722286927s startup=115.744µs
+--- PASS: TestAuditCursorMixedRate (1.78s)
+PASS
+round=2 arm=stock case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=1517 writer_ops=512 writer_p50=809.061µs writer_p95=74.820531ms writer_p99=134.824723ms duration=8.064076359s startup=74.036µs
+--- PASS: TestAuditCursorMixedRate (8.13s)
+PASS
+round=2 arm=stock case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=372 writer_ops=512 writer_p50=668.269µs writer_p95=16.907551ms writer_p99=38.707311ms duration=2.353296509s startup=49.385µs
+--- PASS: TestAuditCursorMixedRate (2.44s)
+PASS
+round=2 arm=stock case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=1357 writer_ops=512 writer_p50=605.214µs writer_p95=60.995352ms writer_p99=115.601696ms duration=6.631441688s startup=283.508µs
+--- PASS: TestAuditCursorMixedRate (6.73s)
+PASS
+round=2 arm=stock case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=272 writer_ops=512 writer_p50=583.311µs writer_p95=8.722628ms writer_p99=19.808588ms duration=1.712669212s startup=49.425µs
+--- PASS: TestAuditCursorMixedRate (1.78s)
+PASS
+round=2 arm=stock case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=1501 writer_ops=512 writer_p50=533.355µs writer_p95=62.548308ms writer_p99=124.312348ms duration=7.012911094s startup=195.736µs
+--- PASS: TestAuditCursorMixedRate (7.13s)
+PASS
+round=2 arm=prefix-first case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=212 writer_ops=512 writer_p50=523.7µs writer_p95=4.823602ms writer_p99=6.811852ms duration=1.331555155s startup=81.683µs
+--- PASS: TestAuditCursorMixedRate (1.39s)
+PASS
+round=2 arm=prefix-first case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=572 writer_ops=512 writer_p50=636.091µs writer_p95=6.000849ms writer_p99=8.747265ms duration=1.43665564s startup=126.131µs
+--- PASS: TestAuditCursorMixedRate (1.50s)
+PASS
+round=2 arm=prefix-first case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=227 writer_ops=512 writer_p50=538.643µs writer_p95=5.741608ms writer_p99=10.491438ms duration=1.546452473s startup=62.71µs
+--- PASS: TestAuditCursorMixedRate (1.61s)
+PASS
+round=2 arm=prefix-first case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=589 writer_ops=512 writer_p50=753.438µs writer_p95=8.233113ms writer_p99=13.372998ms duration=1.515840484s startup=84.403µs
+--- PASS: TestAuditCursorMixedRate (1.59s)
+PASS
+round=2 arm=prefix-first case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=274 writer_ops=512 writer_p50=518.513µs writer_p95=9.328152ms writer_p99=20.803955ms duration=1.746851529s startup=91.018µs
+--- PASS: TestAuditCursorMixedRate (1.82s)
+PASS
+round=2 arm=prefix-first case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=1492 writer_ops=512 writer_p50=559.354µs writer_p95=70.843327ms writer_p99=120.323936ms duration=7.211520559s startup=84.347µs
+--- PASS: TestAuditCursorMixedRate (7.30s)
+PASS
+round=2 arm=prefix-first case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=257 writer_ops=512 writer_p50=553.355µs writer_p95=7.989951ms writer_p99=12.574402ms duration=1.684790127s startup=77.257µs
+--- PASS: TestAuditCursorMixedRate (1.75s)
+PASS
+round=2 arm=prefix-first case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=539 writer_ops=512 writer_p50=721.84µs writer_p95=4.887652ms writer_p99=8.307581ms duration=1.434581227s startup=196.591µs
+--- PASS: TestAuditCursorMixedRate (1.51s)
+PASS
+round=2 arm=prefix-first case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=215 writer_ops=512 writer_p50=529.128µs writer_p95=5.636249ms writer_p99=7.536247ms duration=1.408438356s startup=72.34µs
+--- PASS: TestAuditCursorMixedRate (1.49s)
+PASS
+round=2 arm=prefix-first case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=512 writer_ops=512 writer_p50=632.335µs writer_p95=4.496758ms writer_p99=5.646734ms duration=1.288091712s startup=131.138µs
+--- PASS: TestAuditCursorMixedRate (1.38s)
+PASS
+round=2 arm=stock case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=208 writer_ops=512 writer_p50=523.4µs writer_p95=5.171733ms writer_p99=7.496396ms duration=1.311678273s startup=210.077µs
+--- PASS: TestAuditCursorMixedRate (1.38s)
+PASS
+round=2 arm=stock case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=528 writer_ops=512 writer_p50=700.107µs writer_p95=4.236791ms writer_p99=6.47267ms duration=1.467550927s startup=70.716µs
+--- PASS: TestAuditCursorMixedRate (1.54s)
+PASS
+round=2 arm=stock case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=216 writer_ops=512 writer_p50=584.793µs writer_p95=6.360491ms writer_p99=10.093186ms duration=1.37124761s startup=94.072µs
+--- PASS: TestAuditCursorMixedRate (1.46s)
+PASS
+round=2 arm=stock case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=663 writer_ops=512 writer_p50=1.453419ms writer_p95=9.871828ms writer_p99=13.257762ms duration=1.679432599s startup=67.672µs
+--- PASS: TestAuditCursorMixedRate (1.74s)
+PASS
+round=2 arm=stock case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=294 writer_ops=512 writer_p50=655.71µs writer_p95=11.919077ms writer_p99=29.735037ms duration=1.97460319s startup=43.286µs
+--- PASS: TestAuditCursorMixedRate (2.06s)
+PASS
+round=2 arm=stock case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=1398 writer_ops=512 writer_p50=580.216µs writer_p95=57.583746ms writer_p99=111.343179ms duration=6.46191595s startup=53.15µs
+--- PASS: TestAuditCursorMixedRate (6.65s)
+PASS
+round=2 arm=stock case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=295 writer_ops=512 writer_p50=599.104µs writer_p95=9.943996ms writer_p99=18.367016ms duration=1.871823353s startup=58.398µs
+--- PASS: TestAuditCursorMixedRate (1.94s)
+PASS
+round=2 arm=stock case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=1341 writer_ops=512 writer_p50=606.751µs writer_p95=61.161337ms writer_p99=112.240804ms duration=6.399906037s startup=182.886µs
+--- PASS: TestAuditCursorMixedRate (6.54s)
+PASS
+round=2 arm=stock case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=295 writer_ops=512 writer_p50=578.223µs writer_p95=8.262478ms writer_p99=20.918239ms duration=1.856563253s startup=89.005µs
+--- PASS: TestAuditCursorMixedRate (1.94s)
+PASS
+round=2 arm=stock case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=1260 writer_ops=512 writer_p50=906.604µs writer_p95=67.53575ms writer_p99=119.368263ms duration=7.444205354s startup=50.896µs
+--- PASS: TestAuditCursorMixedRate (7.56s)
+PASS
+round=2 arm=prefix-first-top case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=216 writer_ops=512 writer_p50=715.76µs writer_p95=6.504095ms writer_p99=10.904131ms duration=1.366934598s startup=114.082µs
+--- PASS: TestAuditCursorMixedRate (1.44s)
+PASS
+round=2 arm=prefix-first-top case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=557 writer_ops=512 writer_p50=919.984µs writer_p95=5.132739ms writer_p99=11.973636ms duration=1.499025204s startup=164.754µs
+--- PASS: TestAuditCursorMixedRate (1.60s)
+PASS
+round=2 arm=prefix-first-top case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=236 writer_ops=512 writer_p50=609.08µs writer_p95=8.521489ms writer_p99=12.964266ms duration=1.492207784s startup=265.21µs
+--- PASS: TestAuditCursorMixedRate (1.60s)
+PASS
+round=2 arm=prefix-first-top case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=672 writer_ops=512 writer_p50=1.520185ms writer_p95=10.843989ms writer_p99=14.605408ms duration=1.698334458s startup=62.294µs
+--- PASS: TestAuditCursorMixedRate (1.76s)
+PASS
+round=2 arm=prefix-first-top case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=238 writer_ops=512 writer_p50=620.727µs writer_p95=8.143554ms writer_p99=12.141817ms duration=1.613998868s startup=54.403µs
+--- PASS: TestAuditCursorMixedRate (1.68s)
+PASS
+round=2 arm=prefix-first-top case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=710 writer_ops=512 writer_p50=1.784269ms writer_p95=11.855971ms writer_p99=15.100655ms duration=1.79658841s startup=185.891µs
+--- PASS: TestAuditCursorMixedRate (1.86s)
+PASS
+round=2 arm=prefix-first-top case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=220 writer_ops=512 writer_p50=589.224µs writer_p95=6.832119ms writer_p99=10.520876ms duration=1.3829746s startup=97.917µs
+--- PASS: TestAuditCursorMixedRate (1.45s)
+PASS
+round=2 arm=prefix-first-top case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=555 writer_ops=512 writer_p50=1.085128ms writer_p95=5.610359ms writer_p99=11.822647ms duration=1.535590137s startup=71.138µs
+--- PASS: TestAuditCursorMixedRate (1.60s)
+PASS
+round=2 arm=prefix-first-top case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=225 writer_ops=512 writer_p50=622.52µs writer_p95=7.230885ms writer_p99=11.816352ms duration=1.491904902s startup=145.139µs
+--- PASS: TestAuditCursorMixedRate (1.57s)
+PASS
+round=2 arm=prefix-first-top case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=520 writer_ops=512 writer_p50=749.982µs writer_p95=5.066601ms writer_p99=7.630138ms duration=1.308935278s startup=295.627µs
+--- PASS: TestAuditCursorMixedRate (1.40s)
+PASS
+round=2 arm=stock case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=236 writer_ops=512 writer_p50=693.838µs writer_p95=6.52609ms writer_p99=12.705276ms duration=1.487013775s startup=159.371µs
+--- PASS: TestAuditCursorMixedRate (1.58s)
+PASS
+round=2 arm=stock case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=731 writer_ops=512 writer_p50=1.818797ms writer_p95=10.732301ms writer_p99=18.926981ms duration=1.846674818s startup=76.975µs
+--- PASS: TestAuditCursorMixedRate (1.95s)
+PASS
+round=2 arm=stock case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=274 writer_ops=512 writer_p50=847.139µs writer_p95=11.774329ms writer_p99=18.998455ms duration=1.841806162s startup=68.073µs
+--- PASS: TestAuditCursorMixedRate (1.91s)
+PASS
+round=2 arm=stock case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=1071 writer_ops=512 writer_p50=2.168154ms writer_p95=16.87203ms writer_p99=25.513749ms duration=2.851914155s startup=152.821µs
+--- PASS: TestAuditCursorMixedRate (2.96s)
+PASS
+round=2 arm=stock case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=543 writer_ops=512 writer_p50=854.25µs writer_p95=38.360869ms writer_p99=72.409511ms duration=3.745681719s startup=89.4µs
+--- PASS: TestAuditCursorMixedRate (3.84s)
+PASS
+round=2 arm=stock case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=1386 writer_ops=512 writer_p50=683.422µs writer_p95=71.348736ms writer_p99=125.713698ms duration=7.440750645s startup=118.539µs
+--- PASS: TestAuditCursorMixedRate (7.53s)
+PASS
+round=2 arm=stock case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=487 writer_ops=512 writer_p50=708.169µs writer_p95=25.808412ms writer_p99=64.350346ms duration=3.246912663s startup=103.346µs
+--- PASS: TestAuditCursorMixedRate (3.32s)
+PASS
+round=2 arm=stock case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=1648 writer_ops=512 writer_p50=905.988µs writer_p95=86.181231ms writer_p99=138.468482ms duration=9.00440612s startup=84.818µs
+--- PASS: TestAuditCursorMixedRate (9.09s)
+PASS
+round=2 arm=stock case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=361 writer_ops=512 writer_p50=694.038µs writer_p95=13.030963ms writer_p99=31.746499ms duration=2.39256415s startup=127.693µs
+--- PASS: TestAuditCursorMixedRate (2.51s)
+PASS
+round=2 arm=stock case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=1608 writer_ops=512 writer_p50=770.914µs writer_p95=90.793256ms writer_p99=151.63022ms duration=8.513877268s startup=52.409µs
+--- PASS: TestAuditCursorMixedRate (8.59s)
+PASS
+round=3 arm=stock case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=264 writer_ops=512 writer_p50=768.911µs writer_p95=8.661372ms writer_p99=12.357607ms duration=1.65846223s startup=86.33µs
+--- PASS: TestAuditCursorMixedRate (1.72s)
+PASS
+round=3 arm=stock case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=544 writer_ops=512 writer_p50=949.103µs writer_p95=5.490375ms writer_p99=8.978966ms duration=1.366430305s startup=174.984µs
+--- PASS: TestAuditCursorMixedRate (1.45s)
+PASS
+round=3 arm=stock case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=233 writer_ops=512 writer_p50=683.592µs writer_p95=7.747493ms writer_p99=13.335005ms duration=1.536908524s startup=88.344µs
+--- PASS: TestAuditCursorMixedRate (1.60s)
+PASS
+round=3 arm=stock case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=896 writer_ops=512 writer_p50=2.126631ms writer_p95=14.71298ms writer_p99=20.355545ms duration=2.388393301s startup=123.587µs
+--- PASS: TestAuditCursorMixedRate (2.45s)
+PASS
+round=3 arm=stock case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=407 writer_ops=512 writer_p50=763.603µs writer_p95=21.218999ms writer_p99=51.438366ms duration=2.61182962s startup=108.153µs
+--- PASS: TestAuditCursorMixedRate (2.69s)
+PASS
+round=3 arm=stock case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=1340 writer_ops=512 writer_p50=999.519µs writer_p95=91.297022ms writer_p99=134.243553ms duration=8.527908845s startup=109.721µs
+--- PASS: TestAuditCursorMixedRate (8.64s)
+PASS
+round=3 arm=stock case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=499 writer_ops=512 writer_p50=806.989µs writer_p95=26.852345ms writer_p99=76.242838ms duration=3.576441047s startup=787.835µs
+--- PASS: TestAuditCursorMixedRate (3.67s)
+PASS
+round=3 arm=stock case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=1417 writer_ops=512 writer_p50=867.59µs writer_p95=81.695541ms writer_p99=150.235972ms duration=8.479035031s startup=52.83µs
+--- PASS: TestAuditCursorMixedRate (8.65s)
+PASS
+round=3 arm=stock case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=511 writer_ops=512 writer_p50=929.744µs writer_p95=28.048541ms writer_p99=81.09942ms duration=3.488973826s startup=94.939µs
+--- PASS: TestAuditCursorMixedRate (3.59s)
+PASS
+round=3 arm=stock case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=1330 writer_ops=512 writer_p50=794.771µs writer_p95=71.370452ms writer_p99=126.064812ms duration=7.738436682s startup=113.152µs
+--- PASS: TestAuditCursorMixedRate (7.83s)
+PASS
+round=3 arm=prefix-first case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=256 writer_ops=512 writer_p50=663.813µs writer_p95=10.023949ms writer_p99=14.494932ms duration=1.611186002s startup=224.259µs
+--- PASS: TestAuditCursorMixedRate (1.67s)
+PASS
+round=3 arm=prefix-first case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=688 writer_ops=512 writer_p50=1.537693ms writer_p95=11.394023ms writer_p99=18.397403ms duration=1.868842758s startup=151.745µs
+--- PASS: TestAuditCursorMixedRate (1.94s)
+PASS
+round=3 arm=prefix-first case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=272 writer_ops=512 writer_p50=870.204µs writer_p95=11.264152ms writer_p99=17.557138ms duration=1.713804362s startup=202.024µs
+--- PASS: TestAuditCursorMixedRate (1.83s)
+PASS
+round=3 arm=prefix-first case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=840 writer_ops=512 writer_p50=2.093807ms writer_p95=13.763135ms writer_p99=18.271336ms duration=2.184312986s startup=80.892µs
+--- PASS: TestAuditCursorMixedRate (2.27s)
+PASS
+round=3 arm=prefix-first case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=492 writer_ops=512 writer_p50=798.672µs writer_p95=28.694181ms writer_p99=68.085254ms duration=3.290410507s startup=107.092µs
+--- PASS: TestAuditCursorMixedRate (3.41s)
+PASS
+round=3 arm=prefix-first case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=1290 writer_ops=512 writer_p50=984.987µs writer_p95=89.721362ms writer_p99=138.228245ms duration=8.521219682s startup=93.4µs
+--- PASS: TestAuditCursorMixedRate (8.63s)
+PASS
+round=3 arm=prefix-first case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=293 writer_ops=512 writer_p50=864.356µs writer_p95=13.072574ms writer_p99=16.885099ms duration=1.940609519s startup=202.255µs
+--- PASS: TestAuditCursorMixedRate (2.04s)
+PASS
+round=3 arm=prefix-first case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=966 writer_ops=512 writer_p50=2.305998ms writer_p95=19.377097ms writer_p99=42.730423ms duration=2.672555746s startup=130.256µs
+--- PASS: TestAuditCursorMixedRate (2.77s)
+PASS
+round=3 arm=prefix-first case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=272 writer_ops=512 writer_p50=826.187µs writer_p95=11.124015ms writer_p99=15.411414ms duration=1.711861968s startup=106.305µs
+--- PASS: TestAuditCursorMixedRate (1.83s)
+PASS
+round=3 arm=prefix-first case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=613 writer_ops=512 writer_p50=1.03299ms writer_p95=7.607275ms writer_p99=16.055727ms duration=1.543820612s startup=379.503µs
+--- PASS: TestAuditCursorMixedRate (1.76s)
+PASS
+round=3 arm=stock case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=286 writer_ops=512 writer_p50=991.497µs writer_p95=9.544453ms writer_p99=16.356324ms duration=1.864453814s startup=217.158µs
+--- PASS: TestAuditCursorMixedRate (2.07s)
+PASS
+round=3 arm=stock case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=2162 writer_ops=512 writer_p50=6.182781ms writer_p95=30.318956ms writer_p99=57.240824ms duration=5.526408257s startup=110.286µs
+--- PASS: TestAuditCursorMixedRate (5.75s)
+PASS
+round=3 arm=stock case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=316 writer_ops=512 writer_p50=638.554µs writer_p95=9.363358ms writer_p99=30.632711ms duration=1.997116604s startup=348.526µs
+--- PASS: TestAuditCursorMixedRate (2.33s)
+PASS
+round=3 arm=stock case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=1009 writer_ops=512 writer_p50=1.762631ms writer_p95=11.85407ms writer_p99=45.022549ms duration=2.539860937s startup=102.224µs
+--- PASS: TestAuditCursorMixedRate (2.60s)
+PASS
+round=3 arm=stock case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=336 writer_ops=512 writer_p50=692.205µs writer_p95=13.130002ms writer_p99=25.183448ms duration=2.14317296s startup=822.793µs
+--- PASS: TestAuditCursorMixedRate (2.26s)
+PASS
+round=3 arm=stock case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=1155 writer_ops=512 writer_p50=746.187µs writer_p95=51.354948ms writer_p99=115.621665ms duration=6.14866836s startup=94.092µs
+--- PASS: TestAuditCursorMixedRate (6.27s)
+PASS
+round=3 arm=stock case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=513 writer_ops=512 writer_p50=883.003µs writer_p95=23.187644ms writer_p99=61.087261ms duration=3.424559033s startup=60.231µs
+--- PASS: TestAuditCursorMixedRate (3.52s)
+PASS
+round=3 arm=stock case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=1207 writer_ops=512 writer_p50=939.528µs writer_p95=70.024428ms writer_p99=142.023676ms duration=7.610643074s startup=141.885µs
+--- PASS: TestAuditCursorMixedRate (7.70s)
+PASS
+round=3 arm=stock case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=508 writer_ops=512 writer_p50=866.929µs writer_p95=28.133161ms writer_p99=50.518933ms duration=3.334169605s startup=100.703µs
+--- PASS: TestAuditCursorMixedRate (3.43s)
+PASS
+round=3 arm=stock case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=1098 writer_ops=512 writer_p50=982.964µs writer_p95=61.974073ms writer_p99=114.294837ms duration=6.990432276s startup=121.334µs
+--- PASS: TestAuditCursorMixedRate (7.09s)
+PASS
+round=3 arm=prefix-first-top case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=212 writer_ops=512 writer_p50=606.306µs writer_p95=6.855808ms writer_p99=10.612916ms duration=1.347013345s startup=128.694µs
+--- PASS: TestAuditCursorMixedRate (1.43s)
+PASS
+round=3 arm=prefix-first-top case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=594 writer_ops=512 writer_p50=923.34µs writer_p95=7.577326ms writer_p99=17.113381ms duration=1.549470646s startup=316.668µs
+--- PASS: TestAuditCursorMixedRate (1.64s)
+PASS
+round=3 arm=prefix-first-top case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=241 writer_ops=512 writer_p50=609.421µs writer_p95=8.753477ms writer_p99=13.926514ms duration=1.592631152s startup=65.343µs
+--- PASS: TestAuditCursorMixedRate (1.66s)
+PASS
+round=3 arm=prefix-first-top case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=919 writer_ops=512 writer_p50=2.422842ms writer_p95=14.873433ms writer_p99=23.393173ms duration=2.421522095s startup=183.567µs
+--- PASS: TestAuditCursorMixedRate (2.51s)
+PASS
+round=3 arm=prefix-first-top case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=315 writer_ops=512 writer_p50=753.968µs writer_p95=11.126581ms writer_p99=16.863073ms duration=2.071116539s startup=113.701µs
+--- PASS: TestAuditCursorMixedRate (2.14s)
+PASS
+round=3 arm=prefix-first-top case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=832 writer_ops=512 writer_p50=1.908742ms writer_p95=13.844815ms writer_p99=20.546905ms duration=2.195666894s startup=84.517µs
+--- PASS: TestAuditCursorMixedRate (2.29s)
+PASS
+round=3 arm=prefix-first-top case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=256 writer_ops=512 writer_p50=625.154µs writer_p95=7.905948ms writer_p99=11.387966ms duration=1.623931437s startup=112.66µs
+--- PASS: TestAuditCursorMixedRate (1.69s)
+PASS
+round=3 arm=prefix-first-top case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=668 writer_ops=512 writer_p50=1.365898ms writer_p95=10.01356ms writer_p99=17.718058ms duration=1.728222121s startup=87.222µs
+--- PASS: TestAuditCursorMixedRate (1.80s)
+PASS
+round=3 arm=prefix-first-top case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=240 writer_ops=512 writer_p50=698.725µs writer_p95=8.608158ms writer_p99=12.293898ms duration=1.516519645s startup=79.47µs
+--- PASS: TestAuditCursorMixedRate (1.58s)
+PASS
+round=3 arm=prefix-first-top case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=550 writer_ops=512 writer_p50=832.907µs writer_p95=5.514036ms writer_p99=11.529855ms duration=1.387240383s startup=126.732µs
+--- PASS: TestAuditCursorMixedRate (1.45s)
+PASS
+round=3 arm=stock case=miss gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=25 reader_pages=228 writer_ops=512 writer_p50=772.827µs writer_p95=8.196718ms writer_p99=12.138559ms duration=1.44534032s startup=74.878µs
+--- PASS: TestAuditCursorMixedRate (1.51s)
+PASS
+round=3 arm=stock case=miss gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=miss reader_interval_ms=10 reader_pages=619 writer_ops=512 writer_p50=1.374366ms writer_p95=7.167718ms writer_p99=12.10614ms duration=1.552562794s startup=166.662µs
+--- PASS: TestAuditCursorMixedRate (1.63s)
+PASS
+round=3 arm=stock case=first gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=25 reader_pages=288 writer_ops=512 writer_p50=991.457µs writer_p95=9.958407ms writer_p99=16.012769ms duration=1.991347295s startup=109.685µs
+--- PASS: TestAuditCursorMixedRate (2.07s)
+PASS
+round=3 arm=stock case=first gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=first reader_interval_ms=10 reader_pages=954 writer_ops=512 writer_p50=2.556581ms writer_p95=16.779136ms writer_p99=29.378901ms duration=2.740117595s startup=58.979µs
+--- PASS: TestAuditCursorMixedRate (2.81s)
+PASS
+round=3 arm=stock case=early gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=25 reader_pages=529 writer_ops=512 writer_p50=740.038µs writer_p95=27.394285ms writer_p99=57.878902ms duration=3.572324068s startup=64.948µs
+--- PASS: TestAuditCursorMixedRate (3.68s)
+PASS
+round=3 arm=stock case=early gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=early reader_interval_ms=10 reader_pages=1456 writer_ops=512 writer_p50=861.32µs writer_p95=86.809518ms writer_p99=126.155528ms duration=8.279829842s startup=99.441µs
+--- PASS: TestAuditCursorMixedRate (8.44s)
+PASS
+round=3 arm=stock case=late gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=25 reader_pages=538 writer_ops=512 writer_p50=766.898µs writer_p95=30.479053ms writer_p99=64.579665ms duration=3.545774678s startup=126.616µs
+--- PASS: TestAuditCursorMixedRate (3.61s)
+PASS
+round=3 arm=stock case=late gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late reader_interval_ms=10 reader_pages=1391 writer_ops=512 writer_p50=858.587µs writer_p95=80.583272ms writer_p99=130.287548ms duration=8.064500863s startup=69.655µs
+--- PASS: TestAuditCursorMixedRate (8.20s)
+PASS
+round=3 arm=stock case=late-group gap=25
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=25 reader_pages=442 writer_ops=512 writer_p50=792.046µs writer_p95=21.467108ms writer_p99=49.81152ms duration=3.017109404s startup=318.762µs
+--- PASS: TestAuditCursorMixedRate (3.10s)
+PASS
+round=3 arm=stock case=late-group gap=10
+=== RUN   TestAuditCursorMixedRate
+    audit_cursor_pace_test.go:107: scenario=late-group reader_interval_ms=10 reader_pages=1432 writer_ops=512 writer_p50=835.892µs writer_p95=84.685895ms writer_p99=137.357648ms duration=8.103081786s startup=80.031µs
+--- PASS: TestAuditCursorMixedRate (8.23s)
+PASS

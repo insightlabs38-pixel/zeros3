@@ -1,0 +1,210 @@
+round=1 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	      94	   2040673 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	      26	  17548813 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	      26	   9226763 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	      24	   9044155 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      24	   9020839 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	      21	  11319550 ns/op	  999936 B/op	     105 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     260	    859380 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     241	    949741 ns/op	     808 B/op	      13 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 8189182	        26.13 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=1 arm=prefix-first
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	     100	   4363825 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	      26	   8088647 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	      51	   4810765 ns/op	  426152 B/op	      28 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	     192	   1106289 ns/op	    3240 B/op	      17 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      27	   9149437 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	     182	   1128944 ns/op	    3584 B/op	      91 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     241	    872875 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     219	    912826 ns/op	     552 B/op	      12 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 7436295	        29.38 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	     100	   4236778 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	      25	   8457671 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	      25	   8274694 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	      26	   7936630 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      27	   9730974 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	      25	   8307966 ns/op	  999936 B/op	     105 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     273	    778790 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     272	    771616 ns/op	     808 B/op	      13 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 6800457	        30.48 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=1 arm=prefix-first-top
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	       4	  57614906 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	      55	   3701043 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	      91	   2536130 ns/op	  426153 B/op	      28 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	     120	   1800907 ns/op	    3240 B/op	      17 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      22	  15143731 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	     169	   1223770 ns/op	    3584 B/op	      91 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     240	    883561 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     253	    865867 ns/op	     552 B/op	      12 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 7584478	        28.78 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	      92	   2164699 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	      22	   8720768 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	      26	   9013739 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	      20	  10276833 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      21	  10281929 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	      20	  10229101 ns/op	  999936 B/op	     105 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     246	    867254 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     240	    950075 ns/op	     808 B/op	      13 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 7710076	        27.71 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	      81	   4413807 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	      20	  10561024 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	      21	  10127997 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	      21	   9424332 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      20	   9706862 ns/op	 1025894 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	      25	   9480419 ns/op	  999936 B/op	     105 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     246	    809321 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     237	    900466 ns/op	     808 B/op	      13 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 7546777	        28.56 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=2 arm=prefix-first
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	      98	   2055250 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	      26	   8304926 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	      45	   4967276 ns/op	  426152 B/op	      28 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	     202	   1048798 ns/op	    3240 B/op	      17 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      21	   9787600 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	     176	   1209197 ns/op	    3584 B/op	      91 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     266	    776514 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     277	    782926 ns/op	     552 B/op	      12 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 8429293	        26.44 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	      60	   3461940 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	      24	  10934934 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	      25	   9794607 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	      21	   9073762 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      24	   9154976 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	      24	   8463103 ns/op	  999936 B/op	     105 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     240	    947911 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     260	    811696 ns/op	     808 B/op	      13 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 7216468	        27.51 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=2 arm=prefix-first-top
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	      94	   2184017 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	     100	   2399590 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	     100	   1946614 ns/op	  426152 B/op	      28 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	     201	   1050209 ns/op	    3240 B/op	      17 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      22	   9240596 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	     205	   1047079 ns/op	    3584 B/op	      91 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     268	    835939 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     229	    922673 ns/op	     552 B/op	      12 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 7305442	        29.39 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	     116	   1807688 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	      22	   8941350 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	      22	   8886630 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	      24	   8279572 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      20	   9351587 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	      27	   8163487 ns/op	  999936 B/op	     105 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     246	    848443 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     258	    835421 ns/op	     808 B/op	      13 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 7617987	        28.51 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	      91	   3172437 ns/op	  999593 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	      21	  10478406 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	      21	   9787339 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	      26	  11779036 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      20	  10384163 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	      22	   9700950 ns/op	  999936 B/op	     105 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     242	    848546 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     255	    888116 ns/op	     808 B/op	      13 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 7508776	        28.50 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=3 arm=prefix-first
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	      91	   2347674 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	      20	   9056950 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	      48	   4370333 ns/op	  426152 B/op	      28 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	     184	   1188996 ns/op	    3240 B/op	      17 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      20	  10863456 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	     187	   1183263 ns/op	    3584 B/op	      91 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     244	    870308 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     254	    834724 ns/op	     552 B/op	      12 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 7195510	        28.03 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	      92	   2211314 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	      25	   8890384 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	      24	  11219237 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	      20	   9425302 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      24	   9452700 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	      27	   8949598 ns/op	  999936 B/op	     105 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     210	    897574 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     230	    886790 ns/op	     808 B/op	      13 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 7982234	        28.87 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=3 arm=prefix-first-top
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	      91	   2381863 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	     103	   2055054 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	     100	   1811318 ns/op	  426152 B/op	      28 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	     202	   1070553 ns/op	    3240 B/op	      17 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      21	   9490515 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	     190	   1121182 ns/op	    3584 B/op	      91 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     274	    788895 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     256	    975567 ns/op	     552 B/op	      12 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 7220806	        29.73 ns/op	       0 B/op	       0 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditMultipartCursorAndEmpty/first-2         	     104	   2115214 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-flat-2    	      27	   9013716 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/mid-flat-2      	      25	   9583545 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-flat-2     	      25	   9039886 ns/op	  999592 B/op	      31 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/early-grouped-2 	      25	   8434133 ns/op	 1025616 B/op	    1586 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/late-grouped-2  	      25	   8068305 ns/op	  999936 B/op	     105 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/unmatching-prefix-2         	     260	    801760 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/tiny-prefix-2               	     171	   1118674 ns/op	     808 B/op	      13 allocs/op
+BenchmarkAuditMultipartCursorAndEmpty/empty-2                     	 8213724	        25.84 ns/op	       0 B/op	       0 allocs/op
+PASS

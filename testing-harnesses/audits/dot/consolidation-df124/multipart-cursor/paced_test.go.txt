@@ -1,0 +1,109 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"slices"
+	"strconv"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func TestAuditCursorMixedRate(t *testing.T) {
+	dir := os.Getenv("AUDIT_LIST_FIXTURE")
+	which := os.Getenv("AUDIT_LIST_SCENARIO")
+	step, err := strconv.Atoi(os.Getenv("AUDIT_LIST_RATE_MS"))
+	if err != nil || step < 1 || dir == "" {
+		t.Fatal("set fixture, scenario and reader interval")
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if len(s.uploads) != 32768 {
+		t.Fatalf("want pristine 32768 upload fixture, got %d", len(s.uploads))
+	}
+	var prefix, delimiter, marker string
+	switch which {
+	case "first":
+		prefix = "keys/"
+	case "early":
+		prefix = "keys/"
+		marker = "keys/00001/001"
+	case "middle":
+		prefix = "keys/"
+		marker = "keys/00512/003"
+	case "late":
+		prefix = "keys/"
+		marker = "keys/01020/005"
+	case "late-group":
+		prefix = "keys/"
+		delimiter = "/"
+		marker = "keys/01020/005"
+	case "miss":
+		prefix = "none/"
+		marker = "keys/00001/001"
+	default:
+		t.Fatalf("unknown scenario %q", which)
+	}
+	const interval = 5 * time.Millisecond
+	stop := make(chan struct{})
+	var closeStop sync.Once
+	var ready, readers sync.WaitGroup
+	var got atomic.Int64
+	before := time.Now()
+	var started time.Time
+	for i := 0; i < 4; i++ {
+		ready.Add(1)
+		readers.Add(1)
+		go func() {
+			defer readers.Done()
+			pace := time.NewTicker(time.Duration(step) * time.Millisecond)
+			defer pace.Stop()
+			ready.Done()
+			for {
+				select {
+				case <-stop:
+					return
+				case <-pace.C:
+					page, e := s.ListMultipartUploads("bench", prefix, delimiter, marker, "", 64)
+					if e != nil || (len(page.uploads)+len(page.commonPrefixes) == 0) != (which == "miss") {
+						t.Errorf("invalid page: %v", e)
+						return
+					}
+					got.Add(1)
+				}
+			}
+		}()
+	}
+	done := func() { closeStop.Do(func() { close(stop) }); readers.Wait() }
+	defer done()
+	ready.Wait()
+	started = time.Now()
+	beat := time.NewTicker(interval)
+	defer beat.Stop()
+	lat := make([]time.Duration, 0, 512)
+	for i := 0; i < 256; i++ {
+		<-beat.C
+		k := fmt.Sprintf("writers/%06d", i)
+		now := time.Now()
+		id, e := s.CreateMultipartUpload("bench", k, "", nil)
+		if e != nil {
+			t.Fatal(e)
+		}
+		lat = append(lat, time.Since(now))
+		now = time.Now()
+		if e = s.AbortMultipartUpload("bench", k, id); e != nil {
+			t.Fatal(e)
+		}
+		lat = append(lat, time.Since(now))
+	}
+	elapsed := time.Since(started)
+	done()
+	slices.Sort(lat)
+	t.Logf("scenario=%s reader_interval_ms=%d reader_pages=%d writer_ops=%d writer_p50=%s writer_p95=%s writer_p99=%s duration=%s startup=%s",
+		which, step, got.Load(), len(lat), lat[255], lat[(len(lat)*95+99)/100-1], lat[(len(lat)*99+99)/100-1], elapsed, started.Sub(before))
+}

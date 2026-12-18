@@ -1,0 +1,173 @@
+package main
+
+import (
+	"cmp"
+	"fmt"
+	"math/bits"
+	"math/rand/v2"
+	"os"
+	"slices"
+	"testing"
+)
+
+func ltUpload(a, b *multipartUpload) int {
+	if k := cmp.Compare(a.key, b.key); k != 0 {
+		return k
+	}
+	return cmp.Compare(a.uploadID, b.uploadID)
+}
+
+func auditPartitionTop(a []*multipartUpload, n int) []*multipartUpload {
+	a = slices.DeleteFunc(a, func(u *multipartUpload) bool { return u.key == "" })
+	return auditPartitionNonempty(a, n)
+}
+func auditBufferedPartitionTop(a []*multipartUpload, n int) []*multipartUpload {
+	a = slices.DeleteFunc(a, func(u *multipartUpload) bool { return u.key == "" })
+	if len(a) <= n {
+		return a
+	}
+	m := n
+	for i := n; i < len(a); i++ {
+		a[m] = a[i]
+		m++
+		if m == 2*n {
+			auditPartitionNonempty(a[:m], n)
+			m = n
+		}
+	}
+	return auditPartitionNonempty(a[:m], n)
+}
+func auditPartitionNonempty(a []*multipartUpload, n int) []*multipartUpload {
+	if len(a) <= n {
+		return a
+	}
+	lo, hi := 0, len(a)
+	budget := 2 * bits.Len(uint(len(a)))
+	for hi-lo > 24 && budget != 0 {
+		budget--
+		x, y, z := a[lo], a[(lo+hi)/2], a[hi-1]
+		if ltUpload(x, y) > 0 {
+			x, y = y, x
+		}
+		if ltUpload(y, z) > 0 {
+			y = z
+		}
+		if ltUpload(x, y) > 0 {
+			y = x
+		}
+		l, i, r := lo, lo, hi
+		for i < r {
+			switch c := ltUpload(a[i], y); {
+			case c < 0:
+				a[l], a[i] = a[i], a[l]
+				l++
+				i++
+			case c > 0:
+				r--
+				a[i], a[r] = a[r], a[i]
+			default:
+				i++
+			}
+		}
+		if n < l {
+			hi = l
+		} else if n > r {
+			lo = r
+		} else {
+			return a[:n]
+		}
+	}
+	slices.SortFunc(a[lo:hi], ltUpload)
+	return a[:n]
+}
+
+func TestAuditPartitionTopEquivalence(t *testing.T) {
+	a := make([]*multipartUpload, 24576)
+	for i := range a {
+		k := fmt.Sprintf("keys/%06d", i/8)
+		if i%109 == 0 {
+			k = ""
+		}
+		a[i] = &multipartUpload{key: k, uploadID: fmt.Sprintf("id-%06d", i)}
+	}
+	want := slices.DeleteFunc(slices.Clone(a), func(u *multipartUpload) bool { return u.key == "" })
+	slices.SortFunc(want, ltUpload)
+	check := func(in []*multipartUpload) {
+		for _, n := range []int{1, 2, 65, 1001, 3073, 4097, 8193, 12289, 24576} {
+			for arm, f := range []func([]*multipartUpload, int) []*multipartUpload{auditPartitionTop, auditBufferedPartitionTop} {
+				got := f(slices.Clone(in), n)
+				slices.SortFunc(got, ltUpload)
+				if !slices.Equal(got, want[:min(n, len(want))]) {
+					t.Fatalf("bad selection arm=%d n=%d", arm, n)
+				}
+			}
+		}
+	}
+	check(a)
+	slices.Reverse(a)
+	check(a)
+	for i := range uint64(12) {
+		r := rand.New(rand.NewPCG(1, i))
+		r.Shuffle(len(a), func(i, j int) { a[i], a[j] = a[j], a[i] })
+		check(a)
+	}
+}
+
+func BenchmarkAuditMultipartSelection(b *testing.B) {
+	dir := os.Getenv("AUDIT_BENCH_FIXTURE")
+	if dir == "" {
+		b.Fatal("reuse the reopened ext4 fixture")
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer s.Close()
+	input := make([]*multipartUpload, 0, 24576)
+	for _, u := range s.uploads {
+		if u.bucket == "bench" {
+			input = append(input, u)
+		}
+	}
+	if len(input) != 24576 {
+		b.Fatal(len(input))
+	}
+	for _, order := range []string{"natural-map", "sorted", "reverse"} {
+		rows := slices.Clone(input)
+		if order != "natural-map" {
+			slices.SortFunc(rows, ltUpload)
+		}
+		if order == "reverse" {
+			slices.Reverse(rows)
+		}
+		for _, n := range []int{65, 1001, 3073, 4097, 8193} {
+			for _, arm := range []string{"typed-sort", "heap", "partition", "buffered-partition"} {
+				b.Run(fmt.Sprintf("%s/k%d/%s", order, n, arm), func(b *testing.B) {
+					scratch := make([]*multipartUpload, len(rows))
+					var used []*multipartUpload
+					b.ReportAllocs()
+					for b.Loop() {
+						copy(scratch, rows)
+						switch arm {
+						case "typed-sort":
+							slices.SortFunc(scratch, ltUpload)
+							used = scratch[:n]
+						case "heap":
+							used = multipartFlatTop(scratch, n)
+							slices.SortFunc(used, ltUpload)
+						case "partition":
+							used = auditPartitionTop(scratch, n)
+							slices.SortFunc(used, ltUpload)
+						case "buffered-partition":
+							used = auditBufferedPartitionTop(scratch, n)
+							slices.SortFunc(used, ltUpload)
+						}
+					}
+					if len(used) != n {
+						b.Fatal("wrong number of rows")
+					}
+				})
+			}
+		}
+	}
+}
