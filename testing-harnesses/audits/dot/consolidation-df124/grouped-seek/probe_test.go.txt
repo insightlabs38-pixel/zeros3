@@ -1,0 +1,136 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/xml"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+type auditFanout struct{ fanout, groups int }
+
+var auditFanouts = []auditFanout{{4, 64}, {12, 64}, {32, 64}, {256, 24}, {1024, 8}}
+
+func auditGroupSeekFixture(t testing.TB) *Store {
+	t.Helper()
+	dir := os.Getenv("AUDIT_GROUP_SEEK_FIXTURE")
+	if dir == "" {
+		t.Fatal("set group seek fixture")
+	}
+	_, err := os.Stat(filepath.Join(dir, "FORMAT.json"))
+	build := os.IsNotExist(err)
+	if err != nil && !build {
+		t.Fatal(err)
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if build {
+		for _, cfg := range auditFanouts {
+			name := fmt.Sprintf("g%d", cfg.fanout)
+			if err = s.CreateBucket(name); err != nil {
+				t.Fatal(err)
+			}
+			for g := 0; g < cfg.groups; g++ {
+				for i := 0; i < cfg.fanout; i++ {
+					key := fmt.Sprintf("dir/%04d/part-%06d", g, i)
+					if _, err = s.PutObject(name, key, []byte("x"), "text/plain", nil); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+		}
+		if err = s.nsPublishNow(1); err != nil {
+			t.Fatal(err)
+		}
+		s.ns.wg.Wait()
+		// Keep real tombstones and insertions in the journal overlay.
+		for _, cfg := range auditFanouts {
+			name := fmt.Sprintf("g%d", cfg.fanout)
+			for g := 0; g < cfg.groups; g += 3 {
+				if err = s.DeleteObject(name, fmt.Sprintf("dir/%04d/part-%06d", g, 1)); err != nil {
+					t.Fatal(err)
+				}
+				if _, err = s.PutObject(name, fmt.Sprintf("dir/%04d/part-%06d", g, cfg.fanout+1), []byte("y"), "text/plain", nil); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		s.Close()
+		s, err = OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if s.ns.gen == nil || s.ns.overlayLen() == 0 {
+		t.Fatal("expected persisted generation plus a replay overlay")
+	}
+	for _, cfg := range auditFanouts {
+		if s.buckets[fmt.Sprintf("g%d", cfg.fanout)].count != cfg.fanout*cfg.groups {
+			t.Fatal("wrong group fixture")
+		}
+	}
+	return s
+}
+
+func TestAuditGroupSeekExact(t *testing.T) {
+	s := auditGroupSeekFixture(t)
+	defer s.Close()
+	creds := Credentials{AccessKeyID: "AKIATESTACCESSKEY0001", SecretAccessKey: "TestSecretKeyForZeroS3UnitTests0123456789"}
+	signer := testSigner{accessKey: creds.AccessKeyID, secretKey: creds.SecretAccessKey, region: "us-east-1"}
+	ts := httptest.NewServer(NewServer(s, creds, "us-east-1"))
+	defer ts.Close()
+	for _, cfg := range auditFanouts {
+		name := fmt.Sprintf("g%d", cfg.fanout)
+		v := url.Values{"list-type": {"2"}, "prefix": {"dir/"}, "delimiter": {"/"}, "max-keys": {"7"}}
+		for i := 0; i < 2; i++ {
+			resp := doSignedRequest(t, ts.Client(), ts.URL, signer, http.MethodGet, "/"+name+"?"+v.Encode(), nil, nil)
+			body, e := io.ReadAll(resp.Body)
+			resp.Body.Close()
+			mustOK(t, e)
+			if resp.StatusCode != 200 {
+				t.Fatalf("%s %d: %d %s", name, i, resp.StatusCode, body)
+			}
+			var out listBucketResult
+			mustOK(t, xml.Unmarshal(body, &out))
+			want := min(7, cfg.groups-i*7)
+			if out.KeyCount != want || len(out.Contents) != 0 || len(out.CommonPrefixes) != want || out.IsTruncated != (cfg.groups > (i+1)*7) {
+				t.Fatalf("%s %d shape", name, i)
+			}
+			for j, g := range out.CommonPrefixes {
+				if g.Prefix != fmt.Sprintf("dir/%04d/", i*7+j) {
+					t.Fatalf("%s %d group %q", name, i, g.Prefix)
+				}
+			}
+			t.Logf("XML shape=%s page=%d sha256=%x", name, i, sha256.Sum256(body))
+			v.Set("continuation-token", out.NextContinuationToken)
+		}
+	}
+}
+func BenchmarkAuditObjectGroupedSeek(b *testing.B) {
+	s := auditGroupSeekFixture(b)
+	defer s.Close()
+	for _, cfg := range auditFanouts {
+		name := fmt.Sprintf("g%d", cfg.fanout)
+		for _, limit := range []int{7, 1024} {
+			b.Run(fmt.Sprintf("%s/limit%d", name, limit), func(b *testing.B) {
+				b.ReportAllocs()
+				reads := s.ns.gen.reads.Load()
+				for b.Loop() {
+					page, err := s.ListObjectsV2(name, "dir/", "/", "", limit)
+					if err != nil || len(page.commonPrefixes) != min(limit, cfg.groups) || page.truncated != (limit < cfg.groups) {
+						b.Fatalf("grouped list failed: %v", err)
+					}
+				}
+				b.ReportMetric(float64(s.ns.gen.reads.Load()-reads)/float64(b.N), "base-page-loads/op")
+			})
+		}
+	}
+}
