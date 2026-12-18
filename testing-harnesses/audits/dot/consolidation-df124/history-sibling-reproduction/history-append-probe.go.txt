@@ -1,0 +1,52 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"testing"
+	"time"
+)
+
+func BenchmarkAuditHistoryPreparedAppend(b *testing.B) {
+	s := auditHistoryPointFixture(b)
+	defer s.Close()
+	digest := sha256.Sum256([]byte("new archived history row"))
+	p := journalArchivedVersionPayload{
+		ManifestSHA256: hex.EncodeToString(digest[:]),
+		ManifestUUID:   "manifest", VersionID: "version", Size: 42,
+		Reason: "replaced", ContentType: "text/plain", ArchivedAt: time.Unix(30, 0),
+	}
+	for _, key := range []string{"small", "medium", "wide"} {
+		rows, _, err := s.ListVersions("audit", key)
+		if err != nil || len(rows) == 0 {
+			b.Fatalf("bad store: %v", err)
+		}
+		ck := nsKey("audit", key)
+		b.Run(fmt.Sprintf("%s/disk", key), func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				s.mu.Lock()
+				v, e := s.histPrepareCK(ck, &p, digest, nil, false)
+				s.mu.Unlock()
+				if e != nil || len(v.list) != len(rows)+1 {
+					b.Fatalf("bad prepared append: %v", e)
+				}
+			}
+		})
+		b.Run(fmt.Sprintf("%s/overlay", key), func(b *testing.B) {
+			// Fresh externally owned prior, as earlier requests in one batch use.
+			prior := make([]*historyVersionEntry, len(rows), len(rows)+1)
+			copy(prior, rows)
+			b.ReportAllocs()
+			for b.Loop() {
+				s.mu.Lock()
+				v, e := s.histPrepareCK(ck, &p, digest, prior, true)
+				s.mu.Unlock()
+				if e != nil || len(v.list) != len(rows)+1 {
+					b.Fatalf("bad prepared append: %v", e)
+				}
+			}
+		})
+	}
+}

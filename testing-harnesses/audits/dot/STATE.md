@@ -1,6 +1,7 @@
 # Audit checkpoint
 
-- [Eighteen-part cumulative patch](consolidation-df124/df124-consolidation.patch) and [independent byte-exact replay](consolidation-df124/replay.log) from DF124 `f6020da0439d4ae0cfb017bd66b943afba88cefd`. Last native implementation `75f9cb86eba6ba0bc6161eee00c2f4427d224b9d`; engine `11762b6eab2d38a0e330e19111c882423ecfe820`.
+- [Nineteen-part cumulative patch](consolidation-df124/df124-consolidation.patch) and [independent byte-exact replay](consolidation-df124/replay.log) from DF124 `f6020da0439d4ae0cfb017bd66b943afba88cefd`. Last native implementation `0944f66268f706dbabd35f96ba890cdd77690360`; engine `7c33ab7ebe2e26b18558ace54152fdfe5d4b070b`.
+- [History listing and replication liveness](consolidation-df124/history-siblings.md) avoid copying private lists or materializing unused history during a live-reference check. Signed responses matched in normal and race lanes.
 - [Persisted archived-version lookup](consolidation-df124/history-point.md) validates every row while decoding only the requested version; focused and race checks plus signed v1/v3 byte comparison passed.
 - [Grouped LIST cursor reuse](consolidation-df124/grouped-seek.md) avoids repeated allocations while preserving the existing seek and verification path.
 - [Namespace comparison](consolidation-df124/namespace-compare.md) uses allocation-free direct lexical relations with mixed-workload and signed replay evidence.

@@ -1,0 +1,51 @@
+package main
+
+import (
+	"testing"
+)
+
+func TestAuditHistoryLivenessHoldout(t *testing.T) {
+	s := auditHistoryPointFixture(t)
+	defer s.Close()
+	for _, key := range []string{"small", "medium", "wide"} {
+		rows, cur, err := s.ListVersions("audit", key)
+		mustOK(t, err)
+		for _, id := range []string{cur.manifestUUID, rows[0].manifestUUID, rows[len(rows)-1].manifestUUID} {
+			if !s.repManifestLive("audit", key, id) {
+				t.Fatal("live manifest was missed")
+			}
+		}
+		if s.repManifestLive("audit", key, "not-a-retained-manifest") {
+			t.Fatal("absent manifest was reported live")
+		}
+	}
+}
+
+func BenchmarkAuditRepManifestLiveness(b *testing.B) {
+	s := auditHistoryPointFixture(b)
+	defer s.Close()
+	for _, key := range []string{"small", "medium", "wide"} {
+		rows, cur, err := s.ListVersions("audit", key)
+		if err != nil || len(rows) == 0 {
+			b.Fatalf("history fixture: %v", err)
+		}
+		for _, c := range []struct {
+			name, id string
+			found    bool
+		}{
+			{"current", cur.manifestUUID, true},
+			{"oldest", rows[0].manifestUUID, true},
+			{"latest", rows[len(rows)-1].manifestUUID, true},
+			{"miss", "no-manifest", false},
+		} {
+			b.Run(key+"/"+c.name, func(b *testing.B) {
+				b.ReportAllocs()
+				for b.Loop() {
+					if s.repManifestLive("audit", key, c.id) != c.found {
+						b.Fatal("wrong liveness")
+					}
+				}
+			})
+		}
+	}
+}
