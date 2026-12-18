@@ -122,31 +122,31 @@ import (
 //    52284    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
 //    53517    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
 //    57952    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    61242    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    62224    Delta sync client, credentials, and parallel transfer
-//    66838    Bulk logical-chunk transport (v2)
-//    67779    Recursive directory sync
-//    68709    Remote replication (`zeros3 replicate`)
-//    70079    Peer-assisted corruption repair (`zeros3 repair`)
-//    71054    Namespace (prefix/bucket) replication
-//    73958    Copy-on-write namespace fork (`zeros3 fork`)
-//    74166    Snapshots and restore
-//    76723    Structural diff and inspect (introspection)
-//    79379    Portable snapshot bundles (`zeros3 bundle`)
-//    81201    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    82081    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   101886    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   114332    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   122232    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   123318    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   124732    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   125964    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   127419    Verified decoded-window cache (B9)
-//   129705    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   131061    Windowed and estimated similarity deltas (extracted dcore)
-//   133320    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   141482    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   147754    CLI dispatch, HTTP server/startup, and main
+//    61248    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    62230    Delta sync client, credentials, and parallel transfer
+//    66844    Bulk logical-chunk transport (v2)
+//    67785    Recursive directory sync
+//    68715    Remote replication (`zeros3 replicate`)
+//    70085    Peer-assisted corruption repair (`zeros3 repair`)
+//    71060    Namespace (prefix/bucket) replication
+//    73964    Copy-on-write namespace fork (`zeros3 fork`)
+//    74172    Snapshots and restore
+//    76729    Structural diff and inspect (introspection)
+//    79385    Portable snapshot bundles (`zeros3 bundle`)
+//    81207    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    82087    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   101892    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   114338    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   122238    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   123324    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   124738    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   125970    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   127425    Verified decoded-window cache (B9)
+//   129711    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   131067    Windowed and estimated similarity deltas (extracted dcore)
+//   133326    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   141488    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   147760    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -60909,6 +60909,8 @@ func restoreCopy(artifact, tmp string, rec *backupRecord, rep *RemoteRestoreRepo
 	}
 	image := filepath.Join(artifact, backupImageDir)
 	var line int64
+	var reuseHash hash.Hash
+	var reuseSum [32]byte
 	var named map[string]bool
 	if done > 0 {
 		named = map[string]bool{restoreProgressName: true}
@@ -60942,7 +60944,7 @@ func restoreCopy(artifact, tmp string, rec *backupRecord, rep *RemoteRestoreRepo
 			}
 			return os.MkdirAll(to, 0o755)
 		}
-		if i < done && restoreHas(to, l, &batch.scratch) {
+		if i < done && restoreHas(to, l, &batch.scratch, &reuseHash, &reuseSum) {
 			rep.Files++
 			rep.Bytes += l.size
 			rep.ReusedFiles++
@@ -61007,7 +61009,7 @@ func restoreCopy(artifact, tmp string, rec *backupRecord, rep *RemoteRestoreRepo
 }
 
 // restoreHas reports whether to is a regular file with l's size and digest.
-func restoreHas(to string, l backupInventoryLine, scratch *[]byte) bool {
+func restoreHas(to string, l backupInventoryLine, scratch *[]byte, h *hash.Hash, sum *[32]byte) bool {
 	f, err := os.Open(to)
 	if err != nil {
 		return false
@@ -61017,11 +61019,15 @@ func restoreHas(to string, l backupInventoryLine, scratch *[]byte) bool {
 	if err != nil || !fi.Mode().IsRegular() || fi.Size() != l.size {
 		return false
 	}
-	h := sha256.New()
-	if copySparseScratch(nil, f, l.size, h, scratch) != nil {
+	if *h == nil {
+		*h = sha256.New()
+	} else {
+		(*h).Reset()
+	}
+	if copySparseScratch(nil, f, l.size, *h, scratch) != nil {
 		return false
 	}
-	return bytes.Equal(h.Sum(nil), l.sum[:])
+	return bytes.Equal((*h).Sum(sum[:0]), l.sum[:])
 }
 
 // restoreLocal turns a restored image into an independent local store:
@@ -120516,7 +120522,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "62520f43a82d4f1c85badae782086a1a9d55ec5b9c54e7398d281730f18efc8e"
+const rgProducerSource = "ed0397cf8509e3acd013f004b7f88c524746522a2e69036d0dfb2b5a5fa889c2"
 
 // END rgProducerSource
 
