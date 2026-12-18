@@ -955,3 +955,8 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 
 - For narrow removals validate a bounded removed-set with realistic duplicate-heavy histories; the measured simple guard is on removed rows versus kept rows, not aggregate bucket count. For dense no-change controls compare at the threshold and 50% under the same workload. Do not extend the sparse planner as a persistent index or change pruning rules.
 - A candidate batch for retireLog.note might avoid lock/unlock pairs on large committed prune frames. Before pursuing it, measure real reader/writer overlap at purge, early n.Load fast-path visibility, overflow/zero sentinel transitions, and exact historical replay. Delay no cache retirement merely to improve a microbenchmark.
+
+### Moving prior prune experiments onto the current implementation
+
+- MA3343's older nil-memo early return cannot be carried as written. In this engine, the same defer also refreshes cold-offload scheduling. The new writer keeps that signaling and reuses digest fields already in the plan. Do not reintroduce the old guard merely because it passed on DF103.
+- Validated ordered pruning remains separate. On the latest pinned fixture, all-protected broad plans used 464 B rather than ~2.29 MB. Exact-key count reuse was attractive for all-protected wide histories but some exact-key plans that actually selected rows regressed in the same controls. Keep the exact-key path on its original implementation until a guarded isolated candidate is fully qualified.

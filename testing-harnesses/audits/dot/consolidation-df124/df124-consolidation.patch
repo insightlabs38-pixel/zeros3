@@ -10162,3 +10162,336 @@ index 000000000..8a640d67c
 -- 
 2.56.1
 
+From 443bc10bbd575b497b74060dacb54c5247de0454 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38-pixel@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 23:38:27 -0500
+Subject: [PATCH] Stream validated prune frames and reuse selected digest rows
+
+---
+ zeros3.go                                 | 172 +++++++++++++---------
+ zeros3_consolidation_prune_stream_test.go |  37 +++++
+ 2 files changed, 140 insertions(+), 69 deletions(-)
+ create mode 100644 zeros3_consolidation_prune_stream_test.go
+
+diff --git a/zeros3.go b/zeros3.go
+index cfbfd17c0..1691a5731 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103,50 +103,50 @@ import (
+ //    19090    Visibility journal (append-only, checksummed)
+ //    21664    Store: format, namespace, and object CRUD
+ //    22531    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    29147    Version history/restore, history pruning, ListObjectsV2
+-//    29859    SigV4 authentication (header and presigned-URL)
+-//    31134    Request payload checksums and S3-shaped XML error/response types
+-//    31859    HTTP routing and S3 operation handlers
+-//    32726    Conditional operations (PUT/GET/HEAD preconditions)
+-//    34238    CopyObject
+-//    34524    Multipart upload
+-//    36514    Stats and reachability scanning
+-//    41142    Verify
+-//    42021    Store locking and safe offline GC
+-//    42353    Offline compaction (`zeros3 compact`)
+-//    44013    Pack reclamation and repacking (`zeros3 repack`)
+-//    46347    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    46807    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    51089    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    51601    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    52114    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    53347    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57782    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    60983    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61965    Delta sync client, credentials, and parallel transfer
+-//    66579    Bulk logical-chunk transport (v2)
+-//    67520    Recursive directory sync
+-//    68450    Remote replication (`zeros3 replicate`)
+-//    69820    Peer-assisted corruption repair (`zeros3 repair`)
+-//    70795    Namespace (prefix/bucket) replication
+-//    73699    Copy-on-write namespace fork (`zeros3 fork`)
+-//    73907    Snapshots and restore
+-//    76464    Structural diff and inspect (introspection)
+-//    79120    Portable snapshot bundles (`zeros3 bundle`)
+-//    80942    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    81822    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   101627    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   114073    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   121973    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   123059    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   124473    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   125705    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   127160    Verified decoded-window cache (B9)
+-//   129446    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   130802    Windowed and estimated similarity deltas (extracted dcore)
+-//   133061    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   141223    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   147495    CLI dispatch, HTTP server/startup, and main
++//    29153    Version history/restore, history pruning, ListObjectsV2
++//    29892    SigV4 authentication (header and presigned-URL)
++//    31167    Request payload checksums and S3-shaped XML error/response types
++//    31892    HTTP routing and S3 operation handlers
++//    32759    Conditional operations (PUT/GET/HEAD preconditions)
++//    34271    CopyObject
++//    34557    Multipart upload
++//    36547    Stats and reachability scanning
++//    41176    Verify
++//    42055    Store locking and safe offline GC
++//    42387    Offline compaction (`zeros3 compact`)
++//    44047    Pack reclamation and repacking (`zeros3 repack`)
++//    46381    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    46841    Online maintenance: epochs, pins, live GC and repack (B4)
++//    51123    Optimization scheduling: dirty families, bounded slices (DF27)
++//    51635    Physical tiers: status and pack movement (`zeros3 tier`)
++//    52148    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    53381    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    57816    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    61017    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    61999    Delta sync client, credentials, and parallel transfer
++//    66613    Bulk logical-chunk transport (v2)
++//    67554    Recursive directory sync
++//    68484    Remote replication (`zeros3 replicate`)
++//    69854    Peer-assisted corruption repair (`zeros3 repair`)
++//    70829    Namespace (prefix/bucket) replication
++//    73733    Copy-on-write namespace fork (`zeros3 fork`)
++//    73941    Snapshots and restore
++//    76498    Structural diff and inspect (introspection)
++//    79154    Portable snapshot bundles (`zeros3 bundle`)
++//    80976    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    81856    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   101661    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   114107    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   122007    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   123093    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   124507    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   125739    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   127194    Verified decoded-window cache (B9)
++//   129480    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   130836    Windowed and estimated similarity deltas (extracted dcore)
++//   133095    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   141257    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   147529    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -28016,20 +28016,26 @@ func parsePruneHistoryPayload(payload []byte) (journalPruneHistoryPayload, error
+ 	if err := dec.Decode(&p); err != nil {
+ 		return p, fmt.Errorf("prune-history: %w", err)
+ 	}
+-	if dec.More() || len(p.Entries) == 0 {
++	if dec.More() {
+ 		return p, errors.New("prune-history: trailing data or no entries")
+ 	}
++	return p, validatePruneHistoryPayload(p)
++}
++func validatePruneHistoryPayload(p journalPruneHistoryPayload) error {
++	if len(p.Entries) == 0 {
++		return errors.New("prune-history: trailing data or no entries")
++	}
+ 	for _, e := range p.Entries {
+ 		if e.Bucket == "" || e.Key == "" || !utf8.ValidString(e.Bucket) || !utf8.ValidString(e.Key) || len(e.VersionIDs) == 0 {
+-			return p, errors.New("prune-history: malformed entry")
++			return errors.New("prune-history: malformed entry")
+ 		}
+ 		for _, id := range e.VersionIDs {
+ 			if u, err := uuid.Parse(id); err != nil || u.String() != id {
+-				return p, fmt.Errorf("prune-history: malformed version ID %q", id)
++				return fmt.Errorf("prune-history: malformed version ID %q", id)
+ 			}
+ 		}
+ 	}
+-	return p, nil
++	return nil
+ }
+ 
+ // removeHistoryLocked is the single implementation of a prune frame's
+@@ -29523,6 +29529,19 @@ func (s *Store) PlanHistoryPrune(opt historyPruneOptions) (HistoryPruneResult, e
+ // roughly target bytes each.
+ func buildPruneFrames(vs []historyPruneVersion, target int) ([][]byte, error) {
+ 	var frames [][]byte
++	err := visitPruneFrames(vs, target, func(_ journalPruneHistoryPayload, b []byte) error {
++		frames = append(frames, b)
++		return nil
++	})
++	if err != nil {
++		return nil, err
++	}
++	return frames, nil
++}
++
++// visitPruneFrames serializes one frame at a time; payload fields are ordinary
++// strings and slices and cannot give Marshal a type-specific encoding error.
++func visitPruneFrames(vs []historyPruneVersion, target int, visit func(journalPruneHistoryPayload, []byte) error) error {
+ 	var cur journalPruneHistoryPayload
+ 	size := 0
+ 	flush := func() error {
+@@ -29533,7 +29552,9 @@ func buildPruneFrames(vs []historyPruneVersion, target int) ([][]byte, error) {
+ 		if err != nil {
+ 			return err
+ 		}
+-		frames = append(frames, b)
++		if err := visit(cur, b); err != nil {
++			return err
++		}
+ 		cur, size = journalPruneHistoryPayload{}, 0
+ 		return nil
+ 	}
+@@ -29548,14 +29569,31 @@ func buildPruneFrames(vs []historyPruneVersion, target int) ([][]byte, error) {
+ 		size += len(v.VersionID) + 4
+ 		if size >= target {
+ 			if err := flush(); err != nil {
+-				return nil, err
++				return err
+ 			}
+ 		}
+ 	}
+ 	if err := flush(); err != nil {
+-		return nil, err
++		return err
+ 	}
+-	return frames, nil
++	return nil
++}
++
++// Generated JSON has exactly the typed entries, except for the encoder's
++// normalization of invalid UTF-8. Use the normal reader on that rare path
++// so both the application and the error text agree with replay.
++func acceptEncodedPruneFrame(p journalPruneHistoryPayload, b []byte) (journalPruneHistoryPayload, error) {
++	for _, e := range p.Entries {
++		if !utf8.ValidString(e.Bucket) || !utf8.ValidString(e.Key) {
++			return parsePruneHistoryPayload(b)
++		}
++		for _, id := range e.VersionIDs {
++			if !utf8.ValidString(id) {
++				return parsePruneHistoryPayload(b)
++			}
++		}
++	}
++	return p, validatePruneHistoryPayload(p)
+ }
+ 
+ // ApplyHistoryPrune durably retires res.Versions: FORMAT.json is raised to
+@@ -29570,17 +29608,13 @@ func (s *Store) applyHistoryPrune(res *HistoryPruneResult, frameTarget int) erro
+ 	before := res.VersionsPruned
+ 	defer s.purgeServingCaches()
+ 	defer func() { // whether or not every frame applied: forgetting only makes the next mark read more
+-		shas := make([][32]byte, 0, len(res.Versions))
+-		for _, v := range res.Versions {
+-			shas = append(shas, v.manSHA)
+-		}
+-		s.markMemoForget(shas)
++		s.markMemoForget(res.Versions)
+ 		// The offload hint only retains local cold packs that carry live
+ 		// manifest records. Ordinary pruning of hot metadata cannot change it.
+ 		if res.VersionsPruned > before {
+ 			st := s.packSnap()
+-			for _, sha := range shas {
+-				if loc, ok := st.lookup(sha); ok && st.packs[loc.pack].tier == tierCold {
++			for i := range res.Versions {
++				if loc, ok := st.lookup(res.Versions[i].manSHA); ok && st.packs[loc.pack].tier == tierCold {
+ 					s.offloadRootsEpoch.Add(1)
+ 					break
+ 				}
+@@ -29591,17 +29625,13 @@ func (s *Store) applyHistoryPrune(res *HistoryPruneResult, frameTarget int) erro
+ 		res.Applied = true
+ 		return nil
+ 	}
+-	frames, err := buildPruneFrames(res.Versions, frameTarget)
+-	if err != nil {
+-		return err
+-	}
+ 	fireTestHook(hookPruneBeforeFormat)
+ 	if err := s.ensureStoreFormat(storeFormatVersionHistoryPrune); err != nil {
+ 		return fmt.Errorf("upgrading store format: %w", err)
+ 	}
+ 	fireTestHook(hookPruneAfterFormat)
+-	for _, payload := range frames {
+-		p, err := parsePruneHistoryPayload(payload)
++	if err := visitPruneFrames(res.Versions, frameTarget, func(p journalPruneHistoryPayload, payload []byte) error {
++		p, err := acceptEncodedPruneFrame(p, payload)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -29611,6 +29641,9 @@ func (s *Store) applyHistoryPrune(res *HistoryPruneResult, frameTarget int) erro
+ 		}
+ 		res.JournalFrames++
+ 		fireTestHook(hookPruneAfterFrame)
++		return nil
++	}); err != nil {
++		return err
+ 	}
+ 	res.Applied = true
+ 	// DF100: an open replays every journal record after the last checkpoint, and a large prune leaves
+@@ -37157,15 +37190,16 @@ func (s *Store) markMemoDone(u *markMemoUse, rr *reachabilityResult) {
+ }
+ 
+ // markMemoForget drops the memo's closures of manifests that stopped being roots outside a mark (prune).
+-func (s *Store) markMemoForget(shas [][32]byte) {
++func (s *Store) markMemoForget(versions []historyPruneVersion) {
+ 	for {
+ 		cur := s.markMemo.Load()
+-		if cur == nil || len(shas) == 0 {
++		if cur == nil || len(versions) == 0 {
+ 			return
+ 		}
+ 		next := &markMemo{m: make(map[[32]byte]*reachManifest, len(cur.m)), bytes: cur.bytes}
+ 		maps.Copy(next.m, cur.m)
+-		for _, sha := range shas {
++		for i := range versions {
++			sha := versions[i].manSHA
+ 			if v := next.m[sha]; v != nil {
+ 				next.bytes -= markMemoCost(v)
+ 				delete(next.m, sha)
+@@ -120257,7 +120291,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e41d76b70990c1c8258861fc61f9bc1a9ce65a6aeb70d7cb59d077d5c1fffd95"
++const rgProducerSource = "fdd75433f6db7d24087d598e23585b4b9ec0da5903f6cd37a12193debc46db8c"
+ 
+ // END rgProducerSource
+ 
+diff --git a/zeros3_consolidation_prune_stream_test.go b/zeros3_consolidation_prune_stream_test.go
+new file mode 100644
+index 000000000..da4bffc60
+--- /dev/null
++++ b/zeros3_consolidation_prune_stream_test.go
+@@ -0,0 +1,37 @@
++package main
++
++import (
++	"fmt"
++	"slices"
++	"testing"
++)
++
++func TestConsolidationStreamPruneErrorAfterCommit(t *testing.T) {
++	dir, s := pruneFixture(t, []string{"a"}, 5)
++	plan := mustPrunePlan(t, s, historyPruneOptions{Bucket: "b", Key: "a", KeepLast: pruneKeep(2)})
++	if len(plan.Versions) < 3 {
++		t.Fatal("needs three distinct removals")
++	}
++	initial := pruneHistoryIDs(t, s, "b", "a")
++	if initial[0] != plan.Versions[0].VersionID {
++		t.Fatal("original sequence mismatch")
++	}
++	plan.Versions[1].VersionID = "bad\xff"
++	_, expected := parsePruneHistoryPayload([]byte("{\"entries\":[{\"bucket\":\"b\",\"key\":\"a\",\"version_ids\":[\"bad\ufffd\"]}]}"))
++	start := s.journal.nextSeq
++	err := s.applyHistoryPrune(&plan, 1)
++	if expected == nil || fmt.Sprint(err) != fmt.Sprint(expected) || plan.Applied || plan.JournalFrames != 1 || plan.VersionsPruned != 1 || s.journal.nextSeq != start+1 {
++		t.Fatalf("error/frame differs: %v / %v, seq %d vs %d, plan %+v", err, expected, s.journal.nextSeq, start, plan)
++	}
++	if !slices.Equal(pruneHistoryIDs(t, s, "b", "a"), initial[1:]) {
++		t.Fatal("wrong live prefix after error")
++	}
++	s.Close()
++	got, e := OpenStore(dir)
++	mustOK(t, e)
++	defer got.Close()
++	if !slices.Equal(pruneHistoryIDs(t, got, "b", "a"), initial[1:]) {
++		t.Fatal("wrong replay prefix after error")
++	}
++	t.Log("MA3343 exact malformed second frame writes only first; live and replay match")
++}
+-- 
+2.56.1
+

@@ -1,6 +1,7 @@
 # Audit checkpoint
 
-- [Twenty-part cumulative patch](consolidation-df124/df124-consolidation.patch) and [independent byte-exact replay](consolidation-df124/replay.log) from DF124 `f6020da0439d4ae0cfb017bd66b943afba88cefd`. Last native implementation `231c9d2216c52558cf2933077c1e2851d4f65933`; engine `cfbfd17c03238ba65ec382bcade38398b7855fa3`.
+- [Twenty-one-part cumulative patch](consolidation-df124/df124-consolidation.patch) and [independent byte-exact replay](consolidation-df124/replay.log) from DF124 `f6020da0439d4ae0cfb017bd66b943afba88cefd`. Last native implementation `ba5c51dc64ca131f8b917331eaf3d8149bcf061b`; engine `1691a57313124ffd709a12b8c6e247daaa9af279`.
+- [Streamed history prune](consolidation-df124/stream-prune.md) preserves journal bytes and cold-root signaling while reducing allocation.
 - [Sparse history-prune retirement](consolidation-df124/prune-membership.md) bounds membership work by removed digests; native journal, signed reply and reopen controls matched.
 - [History listing and replication liveness](consolidation-df124/history-siblings.md) avoid copying private lists or materializing unused history during a live-reference check. Signed responses matched in normal and race lanes.
 - [Persisted archived-version lookup](consolidation-df124/history-point.md) validates every row while decoding only the requested version; focused and race checks plus signed v1/v3 byte comparison passed.
@@ -12,6 +13,6 @@
 - [Multipart zero-page LIST](consolidation-df124/multipart-zero.md) skips upload collection after the bucket check; the original marker-before-prefix optimization remains held.
 - [Wide flat multipart LIST](consolidation-df124/multipart-flat-top.md) bounds first-page sorting without changing persisted state, cursor ordering, or the locked data capture. Results distinguish fixed-rate writer tail from unlimited reader pressure.
 - [Cold offload hint](consolidation-df124/offload-hint-root-removal.md) refreshes scheduling after relevant root removal without waking cold reclassification on the measured hot-prune control. Full offload authorization, proofs and 24-hour hold remain unchanged. Focused ordinary/race and both Linux builds passed. The [descriptor guard](consolidation-df124/descriptor-idle-guard.md) remains covered.
-- [Combined history and prune qualification](consolidation-df124/history-milestone-qualification.md) on the current engine: standard fast and strict retire-all passed; strict native remains partial due host child-tracing restrictions.
+- [Combined history and prune qualification](consolidation-df124/history-milestone-qualification.md) on the preceding engine: standard fast and strict retire-all passed; strict native remains partial due host child-tracing restrictions.
 - [Combined LIST qualification](consolidation-df124/list-milestone-qualification.md) on the previous engine: fast and strict retire-all passed; strict native remains partial because the runner forbids child tracing in one test.
 - [IDEAS.md](IDEAS.md) holds unaccepted directions. Publish exclusively to `audit/dot`; the upstream and Duet refs remain read-only.

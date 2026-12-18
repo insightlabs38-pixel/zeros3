@@ -1,0 +1,5 @@
+# Streaming writer reproduction
+
+In disposable stock and candidate trees at the native commit and its parent, reproduce the committed, reopened 1,024-key planner fixture using ordered-planner-probe.go.txt. Copy that probe, stream-clone-fixture-probe.go.txt and stream-writer-probe.go.txt into the root as test files. Use Go 1.27.0 and set AUDIT_ORDERED_HISTORY_FIXTURE to the same closed fixture for both binaries. Each operation clones it into a private ext4 directory; never run a write benchmark against the reference fixture.
+
+TestAuditStreamPruneFrameOracle prints the frame/parser digest. TestAuditStreamPruneDurable prints the selected rows, frames, entire journal and reopened-result digests. Exact fields must match between arms. Time and allocated bytes are measurements, not bytes in the digest. Rotate the three tested variants (stock, streaming alone, and streaming plus digest reuse) before making timing claims. stream-typed-arm.py takes an input and output file; prune-memo-no-copy-arm.py transforms the already streamed source in place. These raw arm scripts are not replacements for the cumulative patch or the final production stamp.

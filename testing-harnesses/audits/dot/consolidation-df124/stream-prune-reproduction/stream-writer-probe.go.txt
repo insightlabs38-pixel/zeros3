@@ -1,0 +1,104 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestAuditStreamPruneFrameOracle(t *testing.T) {
+	h := sha256.New()
+	for _, bad := range []string{"none", "key", "bucket", "id", "caps", "empty"} {
+		for _, target := range []int{1, 80, 1024, 256 << 10} {
+			versions := make([]historyPruneVersion, 137)
+			for i := range versions {
+				versions[i] = historyPruneVersion{Bucket: "audit", Key: fmt.Sprintf("archive/rôle-%06d", i/40), VersionID: fmt.Sprintf("12345678-1234-4321-8765-%012x", i)}
+			}
+			switch bad {
+			case "key":
+				versions[17].Key += "\xff"
+			case "bucket":
+				versions[17].Bucket += "\xff"
+			case "id":
+				versions[17].VersionID = "bad\xff"
+			case "caps":
+				versions[17].VersionID = strings.ToUpper("abcdef01-1234-4321-8765-123456789abc")
+			case "empty":
+				versions[17].Key = ""
+			}
+			frames, err := buildPruneFrames(versions, target)
+			mustOK(t, err)
+			fmt.Fprintf(h, "%s/%d/%d\n", bad, target, len(frames))
+			for _, f := range frames {
+				parsed, parseErr := parsePruneHistoryPayload(f)
+				norm, err := json.Marshal(parsed)
+				mustOK(t, err)
+				fmt.Fprintf(h, "%d/%s/%d/%s/%v\n", len(f), f, len(norm), norm, parseErr)
+			}
+		}
+	}
+	t.Logf("STREAM-FRAMES=%x", h.Sum(nil))
+}
+
+func TestAuditStreamPruneDurable(t *testing.T) {
+	src := os.Getenv("AUDIT_ORDERED_HISTORY_FIXTURE")
+	if src == "" {
+		t.Fatal("configure fixture")
+	}
+	for _, c := range []struct {
+		name                   string
+		keep, target, selected int
+	}{
+		{"sparse", 6, 512, 256}, {"dense", 0, 48 << 10, 5632},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			dir := t.TempDir()
+			auditClonePruneFixture(t, src, dir)
+			s, err := OpenStore(dir)
+			mustOK(t, err)
+			res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "audit", Prefix: "p/", KeepLast: &c.keep})
+			mustOK(t, err)
+			if res.HistoricalSelected != c.selected {
+				t.Fatalf("wrong plan: %d", res.HistoricalSelected)
+			}
+			runtime.GC()
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			start := time.Now()
+			mustOK(t, s.applyHistoryPrune(&res, c.target))
+			elapsed := time.Since(start)
+			runtime.ReadMemStats(&after)
+			if res.JournalFrames < 2 || res.VersionsPruned != c.selected {
+				t.Fatalf("wrong apply: %d frames, %d pruned", res.JournalFrames, res.VersionsPruned)
+			}
+			mustOK(t, s.Close())
+			s, err = OpenStore(dir)
+			mustOK(t, err)
+			defer s.Close()
+			h := sha256.New()
+			for _, k := range []int{0, 1, 511, 512, 1022, 1023} {
+				key := fmt.Sprintf("p/%04d", k)
+				rows, current, err := s.ListVersions("audit", key)
+				mustOK(t, err)
+				if current == nil {
+					t.Fatalf("missing live %s", key)
+				}
+				for _, v := range rows {
+					fmt.Fprintf(h, "%s/%s/%x\n", key, v.versionID, v.manifestSHA256)
+				}
+				_, body, err := s.GetObject("audit", key)
+				mustOK(t, err)
+				h.Write(body)
+			}
+			tail, err := os.ReadFile(filepath.Join(dir, "journal", "visibility.log"))
+			mustOK(t, err)
+			t.Logf("STREAM case=%s selected=%d frames=%d journal=%x reopened=%x alloc=%d wall=%s", c.name, c.selected, res.JournalFrames, sha256.Sum256(tail), h.Sum(nil), after.TotalAlloc-before.TotalAlloc, elapsed)
+		})
+	}
+}
