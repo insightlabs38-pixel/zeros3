@@ -1,0 +1,75 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/xml"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+)
+
+func TestAuditSignedMultipartTopK(t *testing.T) {
+	dir := os.Getenv("AUDIT_LIST_FIXTURE")
+	if dir == "" {
+		t.Fatal("shared fixture required")
+	}
+	_, err := os.Stat(filepath.Join(dir, "FORMAT.json"))
+	build := os.IsNotExist(err)
+	if err != nil && !build {
+		t.Fatal(err)
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	if build {
+		mustOK(t, s.CreateBucket("audit"))
+		for i := 0; i < 4608; i++ {
+			key := fmt.Sprintf("keys/%04d<&", i/8)
+			_, err = s.CreateMultipartUpload("audit", key, "", nil)
+			mustOK(t, err)
+		}
+		s.ns.wg.Wait()
+	}
+	want := make([]string, 0, 4608)
+	for _, u := range s.uploads {
+		want = append(want, u.key+"\x00"+u.uploadID)
+	}
+	slices.Sort(want)
+	if len(want) != 4608 {
+		t.Fatalf("unexpected fixture count: %d", len(want))
+	}
+	creds := Credentials{AccessKeyID: "AKIATESTACCESSKEY0001", SecretAccessKey: "TestSecretKeyForZeroS3UnitTests0123456789"}
+	signer := testSigner{accessKey: creds.AccessKeyID, secretKey: creds.SecretAccessKey, region: "us-east-1"}
+	ts := httptest.NewServer(NewServer(s, creds, "us-east-1"))
+	defer ts.Close()
+	for _, n := range []int{1, 64, 512} {
+		query := "max-uploads=" + fmt.Sprint(n) + "&prefix=" + url.QueryEscape("keys/")
+		for page := 0; page < 2; page++ {
+			resp := doSignedRequest(t, ts.Client(), ts.URL, signer, http.MethodGet, "/audit?uploads&"+query, nil, nil)
+			b, err := io.ReadAll(resp.Body)
+			resp.Body.Close()
+			mustOK(t, err)
+			if resp.StatusCode != 200 {
+				t.Fatalf("signed status %d: %s", resp.StatusCode, b)
+			}
+			var res listMultipartUploadsResult
+			mustOK(t, xml.Unmarshal(b, &res))
+			if len(res.Upload) != n || !res.IsTruncated || res.NextKeyMarker+"\x00"+res.NextUploadIdMarker != want[(page+1)*n-1] {
+				t.Fatalf("page count or next marker differs: cap=%d page=%d", n, page)
+			}
+			for i, u := range res.Upload {
+				if u.Key+"\x00"+u.UploadId != want[page*n+i] {
+					t.Fatalf("cap=%d page=%d row=%d", n, page, i)
+				}
+			}
+			t.Logf("XML cap=%d page=%d sha256=%x", n, page, sha256.Sum256(b))
+			query = "max-uploads=" + fmt.Sprint(n) + "&prefix=" + url.QueryEscape("keys/") + "&key-marker=" + url.QueryEscape(res.NextKeyMarker) + "&upload-id-marker=" + url.QueryEscape(res.NextUploadIdMarker)
+		}
+	}
+}

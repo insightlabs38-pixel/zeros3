@@ -1,0 +1,54 @@
+package main
+
+import (
+	"fmt"
+	"testing"
+)
+
+func BenchmarkConsolidationMultipartList(b *testing.B) {
+	s, err := OpenStore(b.TempDir())
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.CreateBucket("bench"); err != nil {
+		b.Fatal(err)
+	}
+	// Use actual sessions and allow the checkpoint worker to settle before
+	// timing. Different keys share a group; repeat each key three times.
+	const keys = 8192
+	for i := 0; i < keys; i++ {
+		key := fmt.Sprintf("keys/%05d/%03d", i/8, i%8)
+		for j := 0; j < 3; j++ {
+			if _, err := s.CreateMultipartUpload("bench", key, "", nil); err != nil {
+				b.Fatal(err)
+			}
+		}
+	}
+	s.ns.wg.Wait()
+	arms := []struct {
+		name, marker, delimiter, prefix string
+		size                            int
+	}{
+		{"first-flat", "", "", "keys/", 64},
+		{"late-flat", "keys/01020/005", "", "keys/", 64},
+		{"first-grouped", "", "/", "keys/", 64},
+		{"late-grouped", "keys/01020/005", "/", "keys/", 64},
+		{"tiny-prefix", "", "", "keys/01020/", 64},
+		{"empty-page", "", "", "keys/", 0},
+	}
+	for _, a := range arms {
+		b.Run(a.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				p, err := s.ListMultipartUploads("bench", a.prefix, a.delimiter, a.marker, "", a.size)
+				if err != nil {
+					b.Fatal(err)
+				}
+				if n := len(p.uploads) + len(p.commonPrefixes); (a.size == 0) != (n == 0) {
+					b.Fatal(n)
+				}
+			}
+		})
+	}
+}

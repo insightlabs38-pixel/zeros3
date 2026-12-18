@@ -1,0 +1,14 @@
+# Wide flat multipart LIST
+
+Native carry `56c5b4bf0a0116d2ab35c285bd5863c6739abc6d`; control `a569174859dceaff2a1e084b3f3cc6272b5bdaf5`. For a flat first page with at least 4,096 matching uploads and a requested limit no greater than one eighth of the matches, retain only the lowest `maxUploads+1` (key, upload ID) tuples before sorting. The extra tuple proves truncation. This works on the detached snapshot; lock-held collection, on-disk state, and the existing grouped and compound-marker paths are unchanged.
+
+- Four stock/candidate/stock brackets, 24,576 real sessions, 64 results: **8.643 → 1.719 ms** median; all four beat both flanks. Allocation held at 999,592 B/op. Control-path timings were noisy; this is not a whole-service throughput claim.
+- At the same offered pace (four readers every 25 ms, one create/abort pair every 5 ms on ext4), median writer p95 **4.318 → 2.154 ms**, p99 **11.058 → 5.872 ms**; candidates completed a median 212 reads versus 222.5. Every candidate p95 beat all six controls. Unpaced readers completed 296 instead of 8 pages before the 512-operation writer finished, with writer p95 rising from ~5 µs to 5.41 ms. This is a real pressure trade-off, not a matched-throughput regression.
+- A 12,288-entry independent sort oracle covers 16 permutations, same-key ordering, and internal empty keys. The native store test covers cursor traversal on 4,608 real sessions. Two engines reopened one ext4 fixture and produced six byte-identical signed LIST XML bodies at caps 1, 64 and 512, with compound cursor/row checks. The hash receipt excludes response headers.
+- Focused ordinary and ext4 race tests, producer identity, regenerated source map, both Linux builds, and the [12-part replay](replay.log) passed. Combined qualification remains pinned to the earlier engine.
+
+## Reproduce
+
+Copy the [benchmark](multipart-flat-top/benchmark_test.go.txt), [paced](multipart-flat-top/writer-paced_test.go.txt), [unpaced](multipart-flat-top/writer-pressure_test.go.txt), and [signed](multipart-flat-top/signed-xml_test.go.txt) sources into both checkout roots as distinct `*_test.go` files. On the same Linux runner, build both test executables with the same Go toolchain and run serial control/candidate/control brackets with `GOMAXPROCS=2`. Use `-test.run '^$' -test.bench '^BenchmarkConsolidationMultipartList$' -test.benchtime=250ms -test.benchmem` for the microbenchmark and set `TMPDIR` to ext4 for the writer tests. For the signed comparison, run the stock binary first and use the same fresh ext4 directory in `AUDIT_LIST_FIXTURE` both times; compare the six logged `XML cap=...` SHA-256 lines.
+
+Raw: [throughput](multipart-flat-top/top-k-aba.log) · [paced](multipart-flat-top/paced-aba.log) · [unpaced](multipart-flat-top/pressure-aba.log) · [signed XML](multipart-flat-top/signed-xml.sha256).

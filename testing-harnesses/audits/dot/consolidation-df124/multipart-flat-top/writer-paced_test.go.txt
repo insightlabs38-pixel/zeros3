@@ -1,0 +1,93 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func TestAuditMultipartListWriterPaced(t *testing.T) {
+	for _, name := range []string{"control", "late-flat", "first-flat", "first-grouped"} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			s, err := OpenStore(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			if err = s.CreateBucket("bench"); err != nil {
+				t.Fatal(err)
+			}
+			for i := 0; i < 8192; i++ {
+				key := fmt.Sprintf("keys/%05d/%03d", i/8, i%8)
+				for j := 0; j < 3; j++ {
+					if _, err = s.CreateMultipartUpload("bench", key, "", nil); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			s.ns.wg.Wait()
+			var stop atomic.Bool
+			var got atomic.Int64
+			var started, finished sync.WaitGroup
+			if name != "control" {
+				delim, marker := "", ""
+				if name == "late-flat" {
+					marker = "keys/01020/005"
+				}
+				if name == "first-grouped" {
+					delim = "/"
+				}
+				for j := 0; j < 4; j++ {
+					started.Add(1)
+					finished.Add(1)
+					go func() {
+						defer finished.Done()
+						tick := time.NewTicker(25*time.Millisecond)
+						defer tick.Stop()
+						started.Done()
+						for !stop.Load() {
+							<-tick.C
+							if stop.Load() { return }
+							p, err := s.ListMultipartUploads("bench", "keys/", delim, marker, "", 64)
+							if err != nil || len(p.uploads)+len(p.commonPrefixes) == 0 {
+								t.Errorf("bad concurrent response: %v", err)
+								return
+							}
+							got.Add(1)
+						}
+					}()
+				}
+				defer func() { stop.Store(true); finished.Wait() }()
+				started.Wait()
+			}
+			lat := make([]time.Duration, 0, 512)
+			start := time.Now()
+			writePace := time.NewTicker(5*time.Millisecond)
+			defer writePace.Stop()
+			for i := 0; i < 256; i++ {
+				<-writePace.C
+				k := fmt.Sprintf("writes/%06d", i)
+				t0 := time.Now()
+				id, err := s.CreateMultipartUpload("bench", k, "", nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				lat = append(lat, time.Since(t0))
+				t0 = time.Now()
+				if err = s.AbortMultipartUpload("bench", k, id); err != nil {
+					t.Fatal(err)
+				}
+				lat = append(lat, time.Since(t0))
+			}
+			wall := time.Since(start)
+			stop.Store(true)
+			finished.Wait()
+			slices.Sort(lat)
+			t.Logf("writer ops=%d reader pages=%d elapsed=%s p50=%s p95=%s p99=%s", len(lat), got.Load(), wall, lat[len(lat)/2], lat[(len(lat)*95+99)/100-1], lat[(len(lat)*99+99)/100-1])
+		})
+	}
+}

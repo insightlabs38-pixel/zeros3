@@ -1,0 +1,120 @@
+round=1 arm=stock
+=== RUN   TestAuditMultipartListWriterPaced
+=== RUN   TestAuditMultipartListWriterPaced/late-flat
+    paced_test.go:92: writer ops=512 reader pages=235 elapsed=1.740992859s p50=9.474µs p95=4.977361ms p99=11.093016ms
+=== RUN   TestAuditMultipartListWriterPaced/first-flat
+    paced_test.go:92: writer ops=512 reader pages=238 elapsed=1.740499844s p50=10.877µs p95=5.074763ms p99=15.712918ms
+--- PASS: TestAuditMultipartListWriterPaced (3.75s)
+    --- PASS: TestAuditMultipartListWriterPaced/late-flat (1.86s)
+    --- PASS: TestAuditMultipartListWriterPaced/first-flat (1.89s)
+PASS
+round=1 arm=narrow
+=== RUN   TestAuditMultipartListWriterPaced
+=== RUN   TestAuditMultipartListWriterPaced/late-flat
+    paced_test.go:92: writer ops=512 reader pages=215 elapsed=1.536755327s p50=17.837µs p95=1.173201ms p99=5.057525ms
+=== RUN   TestAuditMultipartListWriterPaced/first-flat
+    paced_test.go:92: writer ops=512 reader pages=220 elapsed=1.385159914s p50=12.709µs p95=3.681198ms p99=9.656415ms
+--- PASS: TestAuditMultipartListWriterPaced (3.20s)
+    --- PASS: TestAuditMultipartListWriterPaced/late-flat (1.67s)
+    --- PASS: TestAuditMultipartListWriterPaced/first-flat (1.54s)
+PASS
+round=1 arm=top-k
+=== RUN   TestAuditMultipartListWriterPaced
+=== RUN   TestAuditMultipartListWriterPaced/late-flat
+    paced_test.go:92: writer ops=512 reader pages=231 elapsed=1.610370319s p50=9.084µs p95=5.0174ms p99=9.958095ms
+=== RUN   TestAuditMultipartListWriterPaced/first-flat
+    paced_test.go:92: writer ops=512 reader pages=214 elapsed=1.507003283s p50=16.685µs p95=2.153827ms p99=5.199309ms
+--- PASS: TestAuditMultipartListWriterPaced (3.35s)
+    --- PASS: TestAuditMultipartListWriterPaced/late-flat (1.73s)
+    --- PASS: TestAuditMultipartListWriterPaced/first-flat (1.62s)
+PASS
+round=1 arm=stock
+=== RUN   TestAuditMultipartListWriterPaced
+=== RUN   TestAuditMultipartListWriterPaced/late-flat
+    paced_test.go:92: writer ops=512 reader pages=208 elapsed=1.320307152s p50=11.257µs p95=2.790394ms p99=5.899034ms
+=== RUN   TestAuditMultipartListWriterPaced/first-flat
+    paced_test.go:92: writer ops=512 reader pages=225 elapsed=1.515241882s p50=9.625µs p95=4.458109ms p99=11.591822ms
+--- PASS: TestAuditMultipartListWriterPaced (3.05s)
+    --- PASS: TestAuditMultipartListWriterPaced/late-flat (1.42s)
+    --- PASS: TestAuditMultipartListWriterPaced/first-flat (1.62s)
+PASS
+round=2 arm=stock
+=== RUN   TestAuditMultipartListWriterPaced
+=== RUN   TestAuditMultipartListWriterPaced/late-flat
+    paced_test.go:92: writer ops=512 reader pages=227 elapsed=1.53320098s p50=9.514µs p95=3.912195ms p99=16.475604ms
+=== RUN   TestAuditMultipartListWriterPaced/first-flat
+    paced_test.go:92: writer ops=512 reader pages=220 elapsed=1.412667729s p50=12.569µs p95=3.618552ms p99=12.518903ms
+--- PASS: TestAuditMultipartListWriterPaced (3.17s)
+    --- PASS: TestAuditMultipartListWriterPaced/late-flat (1.64s)
+    --- PASS: TestAuditMultipartListWriterPaced/first-flat (1.52s)
+PASS
+round=2 arm=narrow
+=== RUN   TestAuditMultipartListWriterPaced
+=== RUN   TestAuditMultipartListWriterPaced/late-flat
+    paced_test.go:92: writer ops=512 reader pages=204 elapsed=1.295837376s p50=21.072µs p95=2.737163ms p99=6.987035ms
+=== RUN   TestAuditMultipartListWriterPaced/first-flat
+    paced_test.go:92: writer ops=512 reader pages=226 elapsed=1.545523112s p50=14.682µs p95=5.525914ms p99=13.508497ms
+--- PASS: TestAuditMultipartListWriterPaced (3.15s)
+    --- PASS: TestAuditMultipartListWriterPaced/late-flat (1.48s)
+    --- PASS: TestAuditMultipartListWriterPaced/first-flat (1.67s)
+PASS
+round=2 arm=top-k
+=== RUN   TestAuditMultipartListWriterPaced
+=== RUN   TestAuditMultipartListWriterPaced/late-flat
+    paced_test.go:92: writer ops=512 reader pages=224 elapsed=1.595552069s p50=13.611µs p95=4.0226ms p99=10.076629ms
+=== RUN   TestAuditMultipartListWriterPaced/first-flat
+    paced_test.go:92: writer ops=512 reader pages=204 elapsed=1.290537414s p50=20.981µs p95=2.538652ms p99=6.297378ms
+--- PASS: TestAuditMultipartListWriterPaced (3.10s)
+    --- PASS: TestAuditMultipartListWriterPaced/late-flat (1.70s)
+    --- PASS: TestAuditMultipartListWriterPaced/first-flat (1.40s)
+PASS
+round=2 arm=stock
+=== RUN   TestAuditMultipartListWriterPaced
+=== RUN   TestAuditMultipartListWriterPaced/late-flat
+    paced_test.go:92: writer ops=512 reader pages=227 elapsed=1.550312571s p50=10.626µs p95=5.350958ms p99=15.788362ms
+=== RUN   TestAuditMultipartListWriterPaced/first-flat
+    paced_test.go:92: writer ops=512 reader pages=233 elapsed=1.559842735s p50=9.705µs p95=3.920529ms p99=10.381125ms
+--- PASS: TestAuditMultipartListWriterPaced (3.32s)
+    --- PASS: TestAuditMultipartListWriterPaced/late-flat (1.64s)
+    --- PASS: TestAuditMultipartListWriterPaced/first-flat (1.68s)
+PASS
+round=3 arm=stock
+=== RUN   TestAuditMultipartListWriterPaced
+=== RUN   TestAuditMultipartListWriterPaced/late-flat
+    paced_test.go:92: writer ops=512 reader pages=216 elapsed=1.358239594s p50=13.851µs p95=4.177157ms p99=9.456528ms
+=== RUN   TestAuditMultipartListWriterPaced/first-flat
+    paced_test.go:92: writer ops=512 reader pages=220 elapsed=1.385202634s p50=13.791µs p95=4.825967ms p99=10.524006ms
+--- PASS: TestAuditMultipartListWriterPaced (3.25s)
+    --- PASS: TestAuditMultipartListWriterPaced/late-flat (1.51s)
+    --- PASS: TestAuditMultipartListWriterPaced/first-flat (1.72s)
+PASS
+round=3 arm=narrow
+=== RUN   TestAuditMultipartListWriterPaced
+=== RUN   TestAuditMultipartListWriterPaced/late-flat
+    paced_test.go:92: writer ops=512 reader pages=223 elapsed=1.660722108s p50=21.362µs p95=3.32804ms p99=8.911731ms
+=== RUN   TestAuditMultipartListWriterPaced/first-flat
+    paced_test.go:92: writer ops=512 reader pages=214 elapsed=1.415993622s p50=10.216µs p95=4.423159ms p99=9.350038ms
+--- PASS: TestAuditMultipartListWriterPaced (3.31s)
+    --- PASS: TestAuditMultipartListWriterPaced/late-flat (1.77s)
+    --- PASS: TestAuditMultipartListWriterPaced/first-flat (1.54s)
+PASS
+round=3 arm=top-k
+=== RUN   TestAuditMultipartListWriterPaced
+=== RUN   TestAuditMultipartListWriterPaced/late-flat
+    paced_test.go:92: writer ops=512 reader pages=208 elapsed=1.316017678s p50=13.481µs p95=3.402198ms p99=8.424355ms
+=== RUN   TestAuditMultipartListWriterPaced/first-flat
+    paced_test.go:92: writer ops=512 reader pages=212 elapsed=1.435129381s p50=14.121µs p95=1.862547ms p99=5.872132ms
+--- PASS: TestAuditMultipartListWriterPaced (2.98s)
+    --- PASS: TestAuditMultipartListWriterPaced/late-flat (1.42s)
+    --- PASS: TestAuditMultipartListWriterPaced/first-flat (1.55s)
+PASS
+round=3 arm=stock
+=== RUN   TestAuditMultipartListWriterPaced
+=== RUN   TestAuditMultipartListWriterPaced/late-flat
+    paced_test.go:92: writer ops=512 reader pages=232 elapsed=1.485461129s p50=12.028µs p95=4.736606ms p99=11.323778ms
+=== RUN   TestAuditMultipartListWriterPaced/first-flat
+    paced_test.go:92: writer ops=512 reader pages=216 elapsed=1.361031663s p50=18.729µs p95=4.177748ms p99=8.863513ms
+--- PASS: TestAuditMultipartListWriterPaced (3.10s)
+    --- PASS: TestAuditMultipartListWriterPaced/late-flat (1.60s)
+    --- PASS: TestAuditMultipartListWriterPaced/first-flat (1.50s)
+PASS
