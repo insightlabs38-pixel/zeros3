@@ -1,0 +1,116 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func auditBackupRestoreFile(i int) (string, []byte) {
+	return fmt.Sprintf("image/f%06d", i), bytes.Repeat([]byte(fmt.Sprintf("contents:%06d;", i)), i%25)
+}
+
+func auditBackupRestoreFixture(t testing.TB, n int) (string, *backupRecord) {
+	t.Helper()
+	a := t.TempDir()
+	var inv bytes.Buffer
+	inv.WriteString(backupInventoryHeader)
+	img := filepath.Join(a, backupImageDir, "image")
+	mustOKTB(t, os.MkdirAll(img, 0700))
+	fmt.Fprintln(&inv, "dir 0 image")
+	for i := 0; i < n; i++ {
+		path, body := auditBackupRestoreFile(i)
+		mustOKTB(t, os.WriteFile(filepath.Join(a, backupImageDir, path), body, 0600))
+		fmt.Fprintf(&inv, "%x %d %s\n", sha256.Sum256(body), len(body), path)
+	}
+	rec := &backupRecord{Backup: "exercise-backup", Sum: "exercise-record", InventorySHA256: fmt.Sprintf("%x", sha256.Sum256(inv.Bytes())), InventoryBytes: int64(inv.Len())}
+	mustOKTB(t, os.WriteFile(filepath.Join(a, backupInventoryName), inv.Bytes(), 0600))
+	return a, rec
+}
+
+func auditBackupRestoreMark(t testing.TB, dir string, rec *backupRecord, lines int) {
+	t.Helper()
+	p := &restoreProgress{Format: 1, Lines: int64(lines), Backup: rec.Backup, Record: rec.Sum, Inventory: rec.InventorySHA256}
+	data, err := sealJSON(p, &p.Sum)
+	mustOKTB(t, err)
+	mustOKTB(t, os.WriteFile(filepath.Join(dir, restoreProgressName), data, 0600))
+}
+
+func TestAuditRestoreHashReuse(t *testing.T) {
+	const files = 129
+	a, rec := auditBackupRestoreFixture(t, files)
+	dir := filepath.Join(t.TempDir(), "staging")
+	var first RemoteRestoreReport
+	mustOKTB(t, restoreCopy(a, dir, rec, &first))
+	if first.Files != files || first.Resumed || first.ReusedFiles != 0 {
+		t.Fatalf("first: %+v", first)
+	}
+	auditBackupRestoreMark(t, dir, rec, files+1)
+	for _, i := range []int{0, 57, 128} {
+		path, body := auditBackupRestoreFile(i)
+		// Missing entry and same-size ordinary corruption must both force a recopy.
+		if len(body) == 0 {
+			mustOKTB(t, os.Remove(filepath.Join(dir, path)))
+		} else {
+			body[0] ^= 1
+			mustOKTB(t, os.WriteFile(filepath.Join(dir, path), body, 0600))
+		}
+	}
+	mustOKTB(t, os.WriteFile(filepath.Join(dir, "unexpected"), []byte("purge"), 0600))
+	var resumed RemoteRestoreReport
+	mustOKTB(t, restoreCopy(a, dir, rec, &resumed))
+	if resumed.Files != files || !resumed.Resumed || resumed.ReusedFiles != files-3 || resumed.Bytes != first.Bytes {
+		t.Fatalf("recovery: %+v", resumed)
+	}
+	for i := 0; i < files; i++ {
+		path, want := auditBackupRestoreFile(i)
+		got, err := os.ReadFile(filepath.Join(dir, path))
+		mustOKTB(t, err)
+		if !bytes.Equal(got, want) {
+			t.Fatalf("different file %s", path)
+		}
+	}
+	for _, key := range []string{"unexpected", restoreProgressName} {
+		if _, err := os.Stat(filepath.Join(dir, key)); !os.IsNotExist(err) {
+			t.Fatalf("%s: not cleaned: %v", key, err)
+		}
+	}
+}
+
+func BenchmarkAuditRestoreHashReuse(b *testing.B) {
+	const files = 2048
+	artifact, rec := auditBackupRestoreFixture(b, files)
+	for _, resume := range []bool{false, true} {
+		name := "copy"
+		if resume {
+			name = "resume"
+		}
+		b.Run(name, func(b *testing.B) {
+			tmp := b.TempDir()
+			dst := filepath.Join(tmp, "staging")
+			if resume {
+				var r RemoteRestoreReport
+				mustOKTB(b, restoreCopy(artifact, dst, rec, &r))
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				b.StopTimer()
+				if resume {
+					auditBackupRestoreMark(b, dst, rec, files+1)
+				} else {
+					mustOKTB(b, os.RemoveAll(dst))
+				}
+				b.StartTimer()
+				var r RemoteRestoreReport
+				mustOKTB(b, restoreCopy(artifact, dst, rec, &r))
+				if r.Files != files || resume && r.ReusedFiles != files {
+					b.Fatalf("report %+v", r)
+				}
+			}
+		})
+	}
+}

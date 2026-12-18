@@ -1,0 +1,81 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"syscall"
+	"testing"
+)
+
+func auditRestoreCPU(t testing.TB) int64 {
+	var r syscall.Rusage
+	mustOKTB(t, syscall.Getrusage(syscall.RUSAGE_SELF, &r))
+	return r.Utime.Nano() + r.Stime.Nano()
+}
+func auditRestoreMixedFixture(t testing.TB, n int) (string, *backupRecord) {
+	a := t.TempDir()
+	img := filepath.Join(a, backupImageDir, "root")
+	mustOKTB(t, os.MkdirAll(img, 0700))
+	var inv bytes.Buffer
+	inv.WriteString(backupInventoryHeader)
+	fmt.Fprintln(&inv, "dir 0 root")
+	sizes := []int{0, 61, 580, 2048, 4095, 4096, 4097, 32768, 179409}
+	for i := 0; i < n; i++ {
+		name := fmt.Sprintf("f%06d", i)
+		size := sizes[(17*i)%len(sizes)]
+		body := make([]byte, size)
+		if i%5 == 0 {
+			f, err := os.Create(filepath.Join(img, name))
+			mustOKTB(t, err)
+			mustOKTB(t, f.Truncate(int64(size)))
+			mustOKTB(t, f.Close())
+		} else {
+			for j := range body {
+				body[j] = byte((13*j + 7*i) ^ ((j + 31*i) >> 6))
+			}
+			mustOKTB(t, os.WriteFile(filepath.Join(img, name), body, 0600))
+		}
+		fmt.Fprintf(&inv, "%x %d root/%s\n", sha256.Sum256(body), size, name)
+	}
+	rec := &backupRecord{Backup: "holdout", Sum: "checkpoint-fixture", InventorySHA256: fmt.Sprintf("%x", sha256.Sum256(inv.Bytes())), InventoryBytes: int64(inv.Len())}
+	mustOKTB(t, os.WriteFile(filepath.Join(a, backupInventoryName), inv.Bytes(), 0600))
+	return a, rec
+}
+func BenchmarkAuditRestoreMixed(b *testing.B) {
+	const n = 512
+	a, rec := auditRestoreMixedFixture(b, n)
+	for _, resume := range []bool{false, true} {
+		name := "copy"
+		if resume {
+			name = "resume"
+		}
+		b.Run(name, func(b *testing.B) {
+			dir := filepath.Join(b.TempDir(), "restore")
+			var stock RemoteRestoreReport
+			mustOKTB(b, restoreCopy(a, dir, rec, &stock))
+			var cpu int64
+			b.ResetTimer()
+			b.ReportAllocs()
+			for i := 0; i < b.N; i++ {
+				b.StopTimer()
+				if resume {
+					auditBackupRestoreMark(b, dir, rec, n+1)
+				} else {
+					mustOKTB(b, os.RemoveAll(dir))
+				}
+				b.StartTimer()
+				start := auditRestoreCPU(b)
+				var got RemoteRestoreReport
+				mustOKTB(b, restoreCopy(a, dir, rec, &got))
+				cpu += auditRestoreCPU(b) - start
+				if got.Files != stock.Files || got.Bytes != stock.Bytes || resume && got.ReusedFiles != n {
+					b.Fatalf("counts %+v vs %+v", got, stock)
+				}
+			}
+			b.ReportMetric(float64(cpu)/float64(b.N), "CPU-ns/op")
+		})
+	}
+}

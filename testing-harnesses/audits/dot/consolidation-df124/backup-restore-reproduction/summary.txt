@@ -1,0 +1,10 @@
+copy rounds [1, 2, 3, 4, 5, 6]
+stock median ns/B/allocs (1270362298.5, 3439063.5, 28992.0)
+write (1336641425.0, 3096798.5, 24900.0) median ratio 1.0957 strict wins 1 of 6
+replay (1174366012.0, 3423856.0, 28994.0) median ratio 0.948 strict wins 3 of 6
+both (1260611001.5, 3112345.0, 24900.0) median ratio 0.9765 strict wins 2 of 6
+resume rounds [1, 2, 3, 4, 5, 6]
+stock median ns/B/allocs (18667367.0, 2630753.0, 22657.0)
+write (18958884.5, 2630701.0, 22658.0) median ratio 0.9729 strict wins 2 of 6
+replay (17256485.0, 2301811.5, 18564.0) median ratio 0.8957 strict wins 3 of 6
+both (17079062.5, 2303181.0, 18564.0) median ratio 0.9558 strict wins 2 of 6

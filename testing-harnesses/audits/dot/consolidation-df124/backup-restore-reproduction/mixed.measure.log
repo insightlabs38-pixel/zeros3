@@ -1,0 +1,192 @@
+round=1 arm=base-control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 238733022 ns/op	  67787000 CPU-ns/op	 1088860 B/op	    7375 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  17977792 ns/op	  17038000 CPU-ns/op	  863528 B/op	    5822 allocs/op
+PASS
+round=1 arm=control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 190756234 ns/op	  64911500 CPU-ns/op	 1007068 B/op	    6350 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  12482729 ns/op	  11914500 CPU-ns/op	  788560 B/op	    4805 allocs/op
+PASS
+round=1 arm=tiny
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 218338283 ns/op	  58390500 CPU-ns/op	 1008068 B/op	    6352 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  15727924 ns/op	  15028000 CPU-ns/op	  779032 B/op	    4743 allocs/op
+PASS
+round=1 arm=base-control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 237326570 ns/op	  60903500 CPU-ns/op	 1088276 B/op	    7370 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  13520332 ns/op	  12811500 CPU-ns/op	  866236 B/op	    5827 allocs/op
+PASS
+round=2 arm=base-control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 234498262 ns/op	  74809000 CPU-ns/op	 1088564 B/op	    7371 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  23882326 ns/op	  23361000 CPU-ns/op	  873004 B/op	    5831 allocs/op
+PASS
+round=2 arm=tiny
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 253574422 ns/op	  74052500 CPU-ns/op	 1006728 B/op	    6350 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  15561054 ns/op	  14879500 CPU-ns/op	  781716 B/op	    4747 allocs/op
+PASS
+round=2 arm=control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 238362820 ns/op	  78690000 CPU-ns/op	 1008024 B/op	    6352 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  13173543 ns/op	  12679000 CPU-ns/op	  781792 B/op	    4801 allocs/op
+PASS
+round=2 arm=base-control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 301825316 ns/op	 157997000 CPU-ns/op	 1089964 B/op	    7376 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  14164792 ns/op	  13516500 CPU-ns/op	  874428 B/op	    5828 allocs/op
+PASS
+round=3 arm=base-control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 232576890 ns/op	  86473500 CPU-ns/op	 1089028 B/op	    7375 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  18288408 ns/op	  17384500 CPU-ns/op	  863528 B/op	    5822 allocs/op
+PASS
+round=3 arm=control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 452531596 ns/op	  80202000 CPU-ns/op	 1006352 B/op	    6347 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  14286610 ns/op	  13737000 CPU-ns/op	  788560 B/op	    4805 allocs/op
+PASS
+round=3 arm=tiny
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 392952775 ns/op	  88202500 CPU-ns/op	 1006812 B/op	    6349 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  17856863 ns/op	  17087000 CPU-ns/op	  785744 B/op	    4748 allocs/op
+PASS
+round=3 arm=base-control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 235616478 ns/op	  61292000 CPU-ns/op	 1088524 B/op	    7372 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  14461354 ns/op	  14465500 CPU-ns/op	  870460 B/op	    5828 allocs/op
+PASS
+round=4 arm=base-control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 193171040 ns/op	  63519000 CPU-ns/op	 1088508 B/op	    7370 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  14959760 ns/op	  13438500 CPU-ns/op	  867636 B/op	    5823 allocs/op
+PASS
+round=4 arm=tiny
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 223573840 ns/op	  81398000 CPU-ns/op	 1006712 B/op	    6348 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  12507917 ns/op	  11923500 CPU-ns/op	  779032 B/op	    4743 allocs/op
+PASS
+round=4 arm=control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 218501694 ns/op	  75569500 CPU-ns/op	 1007304 B/op	    6350 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  12874897 ns/op	  12460500 CPU-ns/op	  784452 B/op	    4804 allocs/op
+PASS
+round=4 arm=base-control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 263692766 ns/op	 106301000 CPU-ns/op	 1089724 B/op	    7374 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  14568426 ns/op	  14040500 CPU-ns/op	  863528 B/op	    5822 allocs/op
+PASS
+round=5 arm=base-control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 221949757 ns/op	  87621000 CPU-ns/op	 1088948 B/op	    7372 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  14378154 ns/op	  13133000 CPU-ns/op	  866212 B/op	    5826 allocs/op
+PASS
+round=5 arm=control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 282283302 ns/op	 103628500 CPU-ns/op	 1006892 B/op	    6350 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  19996946 ns/op	  19911500 CPU-ns/op	  790036 B/op	    4803 allocs/op
+PASS
+round=5 arm=tiny
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 252098203 ns/op	  82565500 CPU-ns/op	 1006720 B/op	    6348 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  15677531 ns/op	  14768500 CPU-ns/op	  779032 B/op	    4743 allocs/op
+PASS
+round=5 arm=base-control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 225312302 ns/op	  64608500 CPU-ns/op	 1088724 B/op	    7371 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  13962809 ns/op	  13609500 CPU-ns/op	  863528 B/op	    5822 allocs/op
+PASS
+round=6 arm=base-control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 211500970 ns/op	  43779000 CPU-ns/op	 1088532 B/op	    7371 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  12650541 ns/op	  12017000 CPU-ns/op	  870320 B/op	    5827 allocs/op
+PASS
+round=6 arm=tiny
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 236332161 ns/op	  50835000 CPU-ns/op	 1008296 B/op	    6355 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  12105698 ns/op	  11466000 CPU-ns/op	  785824 B/op	    4748 allocs/op
+PASS
+round=6 arm=control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 261550420 ns/op	  88393000 CPU-ns/op	 1008448 B/op	    6352 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  15027274 ns/op	  14522500 CPU-ns/op	  781800 B/op	    4801 allocs/op
+PASS
+round=6 arm=base-control
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditRestoreMixed/copy-2         	       2	 233773750 ns/op	  72823000 CPU-ns/op	 1089252 B/op	    7372 allocs/op
+BenchmarkAuditRestoreMixed/resume-2       	       2	  13201952 ns/op	  12854000 CPU-ns/op	  870320 B/op	    5827 allocs/op
+PASS

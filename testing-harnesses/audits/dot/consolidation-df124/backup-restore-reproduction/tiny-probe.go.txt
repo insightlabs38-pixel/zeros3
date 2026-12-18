@@ -1,0 +1,51 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestAuditRestoreTinySparseParity(t *testing.T) {
+	a := t.TempDir()
+	image := filepath.Join(a, backupImageDir)
+	mustOKTB(t, os.MkdirAll(image, 0700))
+	inv := backupInventoryHeader
+	for idx, n := range []int{1, 4095, 4096, 4097, 2 << 20} {
+		name := fmt.Sprintf("file-%02d", idx)
+		path := filepath.Join(image, name)
+		f, err := os.Create(path)
+		mustOKTB(t, err)
+		mustOKTB(t, f.Truncate(int64(n)))
+		mustOKTB(t, f.Close())
+		inv += fmt.Sprintf("%x %d %s\n", sha256.Sum256(make([]byte, n)), n, name)
+	}
+	rec := &backupRecord{Backup: "test", Sum: "record", InventorySHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(inv))), InventoryBytes: int64(len(inv))}
+	mustOKTB(t, os.WriteFile(filepath.Join(a, backupInventoryName), []byte(inv), 0600))
+	dst := filepath.Join(t.TempDir(), "restoring")
+	var initial RemoteRestoreReport
+	mustOKTB(t, restoreCopy(a, dst, rec, &initial))
+	if initial.Files != 5 {
+		t.Fatal(initial)
+	}
+	auditBackupRestoreMark(t, dst, rec, 5)
+	f, err := os.OpenFile(filepath.Join(dst, "file-02"), os.O_WRONLY, 0)
+	mustOKTB(t, err)
+	_, err = f.WriteAt([]byte{1}, 4095)
+	mustOKTB(t, err)
+	mustOKTB(t, f.Close())
+	var rep RemoteRestoreReport
+	mustOKTB(t, restoreCopy(a, dst, rec, &rep))
+	if rep.ReusedFiles != 4 || rep.Bytes != initial.Bytes || rep.Files != initial.Files {
+		t.Fatal(rep)
+	}
+	for idx, n := range []int{1, 4095, 4096, 4097, 2 << 20} {
+		data, err := os.ReadFile(filepath.Join(dst, fmt.Sprintf("file-%02d", idx)))
+		mustOKTB(t, err)
+		if len(data) != n || sha256.Sum256(data) != sha256.Sum256(make([]byte, n)) {
+			t.Fatalf("sparse output changed at %d", n)
+		}
+	}
+}
