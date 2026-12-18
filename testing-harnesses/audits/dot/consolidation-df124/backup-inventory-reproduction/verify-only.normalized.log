@@ -1,0 +1,63 @@
+round=1 arm=callback
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventoryVerifyOnly-2   	       6	  39191312 ns/op	 7407188 B/op	   65546 allocs/op
+PASS
+round=1 arm=nil
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventoryVerifyOnly-2   	       6	  33557786 ns/op	   66184 B/op	       9 allocs/op
+PASS
+round=1 arm=callback
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventoryVerifyOnly-2   	       7	  32109694 ns/op	 7407065 B/op	   65546 allocs/op
+PASS
+round=2 arm=callback
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventoryVerifyOnly-2   	       8	  30598311 ns/op	 7407057 B/op	   65547 allocs/op
+PASS
+round=2 arm=nil
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventoryVerifyOnly-2   	       7	  29405672 ns/op	   66186 B/op	       9 allocs/op
+PASS
+round=2 arm=callback
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventoryVerifyOnly-2   	       5	 104335661 ns/op	 7407427 B/op	   65547 allocs/op
+PASS
+round=3 arm=callback
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventoryVerifyOnly-2   	       1	 461667837 ns/op	 7411808 B/op	   65553 allocs/op
+PASS
+round=3 arm=nil
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventoryVerifyOnly-2   	       6	  34397553 ns/op	   66186 B/op	       9 allocs/op
+PASS
+round=3 arm=callback
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventoryVerifyOnly-2   	       6	  37214237 ns/op	 7407260 B/op	   65547 allocs/op
+PASS

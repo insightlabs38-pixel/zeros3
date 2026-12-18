@@ -1,0 +1,58 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func auditInventoryVerifyOnly(path string) ([32]byte, int64, error) {
+	return readBackupInventory(path, func(backupInventoryLine) error { return nil })
+}
+
+func TestAuditBackupVerifyOnlyParity(t *testing.T) {
+	path := auditBackupInventoryFixture(t)
+	s, a, err := auditInventoryVerifyOnly(path)
+	mustOK(t, err)
+	want, b, err := readBackupInventory(path, func(backupInventoryLine) error { return nil })
+	mustOK(t, err)
+	if s != want || a != b {
+		t.Fatal("verification-only digest or byte length differs")
+	}
+	for _, paths := range [][]string{
+		{"root/a/sub", "root/a-file"},
+		{"root/a-file", "root/a/sub"},
+		{"root/a", "root/a"},
+	} {
+		f := filepath.Join(t.TempDir(), "fixture-order")
+		body := backupInventoryHeader
+		for _, p := range paths {
+			body += strings.Repeat("a", 64) + " 1 " + p + "\n"
+		}
+		mustOK(t, os.WriteFile(f, []byte(body), 0600))
+		a, n, e := auditInventoryVerifyOnly(f)
+		b, m, w := readBackupInventory(f, func(backupInventoryLine) error { return nil })
+		if a != b || n != m || fmt.Sprint(e) != fmt.Sprint(w) {
+			t.Fatalf("verification order differs for %v: %v/%v", paths, e, w)
+		}
+	}
+	t.Logf("INV-CHECK=%x/%d", s, a)
+}
+
+func BenchmarkAuditBackupInventoryVerifyOnly(b *testing.B) {
+	path := auditBackupInventoryFixture(b)
+	b.ReportAllocs()
+	f, err := os.Stat(path)
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.SetBytes(f.Size())
+	for b.Loop() {
+		_, n, err := auditInventoryVerifyOnly(path)
+		if err != nil || n != f.Size() {
+			b.Fatalf("verified size %d: %v", n, err)
+		}
+	}
+}

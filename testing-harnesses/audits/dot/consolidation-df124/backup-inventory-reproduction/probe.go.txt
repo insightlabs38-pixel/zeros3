@@ -1,0 +1,142 @@
+package main
+
+import (
+	"bufio"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func auditInventoryPathReference(p string) bool {
+	if p == "" || len(p) > 4096 || p[0] == '/' {
+		return false
+	}
+	for _, c := range strings.Split(p, "/") {
+		if c == "" || c == "." || c == ".." {
+			return false
+		}
+	}
+	for i := range len(p) {
+		if p[i] <= ' ' || p[i] > '~' || p[i] == '\\' {
+			return false
+		}
+	}
+	return true
+}
+
+func TestAuditBackupInventoryPathParity(t *testing.T) {
+	check := func(p string) {
+		t.Helper()
+		if backupPathOK(p) != auditInventoryPathReference(p) {
+			t.Fatalf("path verdict differs for %q", p)
+		}
+	}
+	for a := 0; a < 256; a++ {
+		x := string([]byte{byte(a)})
+		check(x)
+		check("kept" + x)
+		check("root/" + x)
+		check("root/" + x + "/leaf")
+	}
+	for _, p := range []string{"", "segments/p1/manifest.dat", "root/.hidden", "r/.", "r/..", "r//leaf", "r/", "r/_", strings.Repeat("a", 4096), strings.Repeat("a", 4097)} {
+		check(p)
+	}
+}
+
+func auditBackupInventoryFixture(t testing.TB) string {
+	t.Helper()
+	path := os.Getenv("AUDIT_BACKUP_INVENTORY_FIXTURE")
+	if path == "" {
+		t.Fatal("configure backup inventory path")
+	}
+	if _, err := os.Stat(path); err == nil {
+		return path
+	} else if !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
+	f, err := os.CreateTemp(filepath.Dir(path), "inventory-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.Remove(f.Name())
+	w := bufio.NewWriterSize(f, 1<<16)
+	if _, err = w.WriteString(backupInventoryHeader); err != nil {
+		t.Fatal(err)
+	}
+	for i := range 65536 {
+		d := sha256.Sum256([]byte(fmt.Sprint(i)))
+		if _, err = fmt.Fprintf(w, "%x %d image/%06d/payload.bin\n", d, i*17, i); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err = w.Flush(); err != nil {
+		t.Fatal(err)
+	}
+	if err = f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.Rename(f.Name(), path); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestAuditBackupInventoryExact(t *testing.T) {
+	path := auditBackupInventoryFixture(t)
+	h := sha256.New()
+	n := 0
+	var sizes int64
+	got, b, err := readBackupInventory(path, func(l backupInventoryLine) error {
+		n++
+		sizes += l.size
+		fmt.Fprintf(h, "%s|%d|%x\n", l.path, l.size, l.sum)
+		return nil
+	})
+	mustOK(t, err)
+	raw, err := os.ReadFile(path)
+	mustOK(t, err)
+	if got != sha256.Sum256(raw) || b != int64(len(raw)) || n != 65536 || sizes != 17*65535*65536/2 {
+		t.Fatalf("inventory changed: n=%d size=%d totals=%d", n, b, sizes)
+	}
+	t.Logf("INV-CANONICAL=%x/%x", got, h.Sum(nil))
+}
+
+func TestAuditBackupInventoryNumberAndDigest(t *testing.T) {
+	for i, c := range []struct {
+		head, size string
+		ok         bool
+	}{
+		{strings.Repeat("a", 64), "0", true}, {strings.Repeat("f", 64), "9223372036854775807", true},
+		{strings.Repeat("a", 64), "9223372036854775808", false}, {strings.Repeat("a", 64), "01", false},
+		{strings.Repeat("a", 64), "+1", false}, {strings.Repeat("A", 64), "1", false},
+		{strings.Repeat("a", 63), "1", false}, {"dir", "0", true}, {"dir", "1", false},
+	} {
+		name := filepath.Join(t.TempDir(), fmt.Sprint(i))
+		mustOK(t, os.WriteFile(name, []byte(backupInventoryHeader+c.head+" "+c.size+" stable/path\n"), 0600))
+		seen := 0
+		_, _, err := readBackupInventory(name, func(backupInventoryLine) error { seen++; return nil })
+		if (err == nil) != c.ok || c.ok && seen != 1 || !c.ok && seen != 0 {
+			t.Fatalf("record %d: seen=%d err=%v", i, seen, err)
+		}
+	}
+}
+
+func BenchmarkAuditBackupInventory(b *testing.B) {
+	path := auditBackupInventoryFixture(b)
+	b.ReportAllocs()
+	f, err := os.Stat(path)
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.SetBytes(f.Size())
+	for b.Loop() {
+		n := 0
+		_, _, err := readBackupInventory(path, func(backupInventoryLine) error { n++; return nil })
+		if err != nil || n != 65536 {
+			b.Fatalf("inventory changed: %d %v", n, err)
+		}
+	}
+}

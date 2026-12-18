@@ -1,6 +1,7 @@
 # Audit checkpoint
 
-- [Twenty-three-part cumulative patch](consolidation-df124/df124-consolidation.patch) and [independent byte-exact replay](consolidation-df124/replay.log) from DF124 `f6020da0439d4ae0cfb017bd66b943afba88cefd`. Last native implementation `ce1748ca12a94de84617e58c555e82f850506320`; engine `0caa811b6d4a4ffdc177a1699029df7c18cc6975`.
+- [Twenty-four-part cumulative patch](consolidation-df124/df124-consolidation.patch) and [independent byte-exact replay](consolidation-df124/replay.log) from DF124 `f6020da0439d4ae0cfb017bd66b943afba88cefd`. Last native implementation `e72c3fadfd898c7abe167e7d4f5e802f434fdf0a`; engine `a4f705ee7745bbb8cb6bc98c5840f01c179b1f7d`.
+- [Backup inventory verification](consolidation-df124/backup-inventory.md) keeps exact grammar and digests with bounded per-row scratch. Eight normal and eight race checks, real managed/sealed backup, and both Linux builds passed.
 - [Scoped store statistics](consolidation-df124/scoped-stats.md) preserve full validation while avoiding unused materialization; five real CLI outputs match.
 - [Ordered broad prune planning](consolidation-df124/ordered-prune.md) skips materializing protected rows after complete validation; exact-key and age-only planning stay stock.
 - [Streamed history prune](consolidation-df124/stream-prune.md) preserves journal bytes and cold-root signaling while reducing allocation.

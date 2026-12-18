@@ -1,0 +1,168 @@
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       3	  64574195 ns/op	 184.71 MB/s	19991184 B/op	  196621 allocs/op
+PASS
+round=1 arm=path
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       4	  52766044 ns/op	 226.05 MB/s	11602086 B/op	  131084 allocs/op
+PASS
+round=1 arm=fields
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       4	 108762984 ns/op	 109.67 MB/s	15796366 B/op	  131084 allocs/op
+PASS
+round=1 arm=both
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       1	 478851983 ns/op	  24.91 MB/s	 7411808 B/op	   65553 allocs/op
+PASS
+round=2 arm=both
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       4	  44785195 ns/op	 266.33 MB/s	 7407618 B/op	   65547 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       3	  72028309 ns/op	 165.60 MB/s	19989394 B/op	  196619 allocs/op
+PASS
+round=2 arm=path
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       3	  68298118 ns/op	 174.64 MB/s	11602496 B/op	  131084 allocs/op
+PASS
+round=2 arm=fields
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       5	  41530788 ns/op	 287.20 MB/s	15796057 B/op	  131083 allocs/op
+PASS
+round=3 arm=fields
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       5	  39618621 ns/op	 301.06 MB/s	15796102 B/op	  131084 allocs/op
+PASS
+round=3 arm=both
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       6	  32209544 ns/op	 370.32 MB/s	 7407244 B/op	   65547 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       3	  57317687 ns/op	 208.10 MB/s	19989400 B/op	  196620 allocs/op
+PASS
+round=3 arm=path
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       4	  46066800 ns/op	 258.92 MB/s	11602254 B/op	  131086 allocs/op
+PASS
+round=4 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       4	  86820942 ns/op	 137.38 MB/s	19990726 B/op	  196621 allocs/op
+PASS
+round=4 arm=path
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       1	 353287943 ns/op	  33.76 MB/s	11606224 B/op	  131090 allocs/op
+PASS
+round=4 arm=fields
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       4	  46427313 ns/op	 256.91 MB/s	15796366 B/op	  131084 allocs/op
+PASS
+round=4 arm=both
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       6	  32555714 ns/op	 366.38 MB/s	 7407262 B/op	   65547 allocs/op
+PASS
+round=5 arm=both
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       6	  28478073 ns/op	 418.84 MB/s	 7407206 B/op	   65547 allocs/op
+PASS
+round=5 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       3	  61457844 ns/op	 194.08 MB/s	19991216 B/op	  196621 allocs/op
+PASS
+round=5 arm=path
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       4	  52062002 ns/op	 229.11 MB/s	11602002 B/op	  131083 allocs/op
+PASS
+round=5 arm=fields
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       5	  34381456 ns/op	 346.92 MB/s	15796169 B/op	  131084 allocs/op
+PASS
+round=6 arm=fields
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       5	  35699696 ns/op	 334.11 MB/s	15796102 B/op	  131084 allocs/op
+PASS
+round=6 arm=both
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       6	  28801023 ns/op	 414.14 MB/s	 7407300 B/op	   65547 allocs/op
+PASS
+round=6 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       3	  57975636 ns/op	 205.74 MB/s	19991221 B/op	  196622 allocs/op
+PASS
+round=6 arm=path
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditBackupInventory-2   	       4	  98895706 ns/op	 120.61 MB/s	11602002 B/op	  131083 allocs/op
+PASS
