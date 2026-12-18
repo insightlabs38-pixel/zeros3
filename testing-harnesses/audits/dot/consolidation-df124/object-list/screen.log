@@ -1,0 +1,315 @@
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     394	    605886 ns/op	 1006814 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    5668	    207722 ns/op	   67291 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   34897	      6796 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     650	    315047 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10000	     23251 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	   85461	      2519 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  181248	      1216 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  193738	      1084 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  427876	       751.5 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=1 arm=stable
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     442	    479883 ns/op	 1005284 B/op	    3021 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    7213	    168342 ns/op	   65754 B/op	     209 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   56521	      5242 ns/op	    8885 B/op	      35 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     907	    257903 ns/op	   76672 B/op	     979 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10000	     22147 ns/op	    7296 B/op	      95 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	  145971	      1700 ns/op	    2885 B/op	      14 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  195831	      1102 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  234270	       952.7 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  351686	       644.0 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	       9	  28817594 ns/op	 1006814 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	     153	   1814461 ns/op	   67290 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   33787	      6742 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     876	    267888 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	    9958	     23729 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	   96074	      2947 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  181828	      1241 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  301893	       893.2 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  373368	       695.4 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=1 arm=presize
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     468	   2386794 ns/op	  972023 B/op	    3013 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    6434	     32304 ns/op	   67291 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   42363	      6208 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     777	    300099 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10000	     27119 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	  102507	      2261 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  193485	      1382 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  266241	      1029 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  326319	      3133 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     453	    491486 ns/op	 1006816 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    7455	     28524 ns/op	   67291 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   50557	      5819 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     798	    279014 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10000	     23792 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	   95212	      2149 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  197304	      1246 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  270379	      3945 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  336189	       745.6 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=1 arm=zero
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     411	    529357 ns/op	 1006817 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    6391	     32006 ns/op	   67291 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   41037	      5468 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     915	    264971 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	    9738	     24077 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	  104682	      2261 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  161361	      5057 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  240063	       949.1 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	 3010938	        77.83 ns/op	      10 B/op	       2 allocs/op
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     487	    457782 ns/op	 1006815 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    8450	     31927 ns/op	   67290 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   46641	      5083 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     978	    284552 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10000	     22782 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	  118647	      7511 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  184290	      1776 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  274420	       963.7 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  417519	       637.3 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     507	    455250 ns/op	 1006818 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    8470	     31223 ns/op	   67291 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   50271	      4786 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	    1012	    389555 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	    3457	    123484 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	   97315	      2344 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  181944	      1287 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  298730	       798.0 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  376537	       670.5 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=2 arm=stable
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     489	    436163 ns/op	 1005282 B/op	    3021 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    8572	     27142 ns/op	   65755 B/op	     209 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   61242	      4147 ns/op	    8885 B/op	      35 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     957	    258941 ns/op	   76672 B/op	     979 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	    9919	     78372 ns/op	    7296 B/op	      95 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	  122786	      1928 ns/op	    2885 B/op	      14 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  200136	      1288 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  278820	       997.7 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  387981	       623.5 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     511	    437864 ns/op	 1006816 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    9708	     27992 ns/op	   67291 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   49471	      4635 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     123	   1721167 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	    4588	     85613 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	   99354	      2331 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  207630	      1130 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  308082	       890.2 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  377146	       628.3 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=2 arm=presize
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     559	    457617 ns/op	  972027 B/op	    3013 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    7730	     26942 ns/op	   67291 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   49884	      5410 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     850	    682159 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10185	     22942 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	  111739	      2103 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  216516	      1171 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  191223	      1076 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  345583	       672.3 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     518	    472244 ns/op	 1006815 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    8772	     29958 ns/op	   67292 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   51433	     11324 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     886	    262051 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10000	     23265 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	  100938	      2239 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  196312	      1177 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  249621	       827.0 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  360120	       677.4 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=2 arm=zero
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     484	    471020 ns/op	 1006815 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    8186	     29002 ns/op	   67291 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   51466	     10032 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     918	    271647 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10000	     21842 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	  103892	      2259 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  203278	      1114 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  290588	       856.1 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	 2937939	        79.19 ns/op	      10 B/op	       2 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     375	    570433 ns/op	 1006819 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    7057	     59183 ns/op	   67291 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   33936	      6896 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     886	    269851 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10674	     21458 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	   98328	      2305 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  219656	      1218 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  275530	       889.3 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  408847	       681.9 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     456	   1094059 ns/op	 1006815 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    6680	     35244 ns/op	   67290 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   41898	      5741 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     858	    279823 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	    7908	     27957 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	   88471	      3796 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  124605	      1701 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  193693	      1191 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  335725	       948.9 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=3 arm=stable
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     456	    458916 ns/op	 1005281 B/op	    3021 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    8877	     28747 ns/op	   65754 B/op	     209 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   51403	      4507 ns/op	    8885 B/op	      35 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     846	    266594 ns/op	   76672 B/op	     979 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10000	     21983 ns/op	    7296 B/op	      95 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	  134762	      1954 ns/op	    2885 B/op	      14 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  202045	      1189 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  304892	       813.3 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  316358	      1039 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     468	    510009 ns/op	 1006818 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    8212	     30077 ns/op	   67290 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   43575	      4885 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     994	    251357 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10000	     21662 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	  108652	      2278 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  194280	      1178 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  319510	      1029 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  328299	       646.9 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=3 arm=presize
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     550	    448734 ns/op	  972024 B/op	    3013 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    7603	     30919 ns/op	   67291 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   45832	      5018 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     976	    237111 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10000	     20233 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	  103929	      2395 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  201094	      1185 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  235912	       969.8 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  370959	       643.1 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     555	    408121 ns/op	 1006814 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    7891	     28070 ns/op	   67291 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   45344	      4940 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     903	    265977 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10000	     25876 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	  103719	      2378 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  192200	      1265 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  295860	       851.8 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  343352	       660.3 ns/op	    1138 B/op	       9 allocs/op
+PASS
+round=3 arm=zero
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     474	    473933 ns/op	 1006816 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    7274	     30649 ns/op	   67290 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   42480	      5231 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	    1020	    231350 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	   10000	     22029 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	  100152	      2256 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  215949	      1529 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  280072	      1012 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	 2988771	        74.72 ns/op	      10 B/op	       2 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditObjectListAliases/wide-flat-2         	     468	    527560 ns/op	 1006817 B/op	    3023 allocs/op
+BenchmarkAuditObjectListAliases/small-flat-2        	    8602	     29855 ns/op	   67291 B/op	     211 allocs/op
+BenchmarkAuditObjectListAliases/tail-flat-2         	   45819	      5136 ns/op	   10421 B/op	      37 allocs/op
+BenchmarkAuditObjectListAliases/dense-groups-2      	     840	    270068 ns/op	   76720 B/op	     982 allocs/op
+BenchmarkAuditObjectListAliases/small-groups-2      	    9478	     24844 ns/op	    7344 B/op	      98 allocs/op
+BenchmarkAuditObjectListAliases/tiny-prefix-2       	   72880	      3096 ns/op	    4421 B/op	      16 allocs/op
+BenchmarkAuditObjectListAliases/prefix-miss-2       	  196610	      1156 ns/op	    1301 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/empty-bucket-2      	  280582	       843.4 ns/op	    1912 B/op	      10 allocs/op
+BenchmarkAuditObjectListAliases/zero-page-2         	  392212	       608.7 ns/op	    1138 B/op	       9 allocs/op
+PASS

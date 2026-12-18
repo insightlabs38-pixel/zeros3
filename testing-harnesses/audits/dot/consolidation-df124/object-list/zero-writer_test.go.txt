@@ -1,0 +1,45 @@
+package main
+
+import (
+	"fmt"
+	"runtime"
+	"slices"
+	"testing"
+	"time"
+)
+
+func TestAuditZeroListBetweenWrites(t *testing.T) {
+	// Clone the committed fixture before each invocation. All writes below
+	// are real journal operations; the caller runs stock/control on separate
+	// copies. The epoch changes measured here are not crash guarantees.
+	s := auditObjectListFixture(t)
+	defer s.Close()
+	const n = 256
+	durations := make([]time.Duration, 0, n)
+	var change uint64
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	start := time.Now()
+	for i := 0; i < n; i++ {
+		s.mu.Lock()
+		epoch := s.ns.objMut.epoch
+		s.mu.Unlock()
+		page, err := s.ListObjectsV2("flat", "", "", "", 0)
+		mustOK(t, err)
+		if len(page.contents) != 0 || page.truncated {
+			t.Fatal("nonempty zero page")
+		}
+		s.mu.Lock()
+		change += s.ns.objMut.epoch - epoch
+		s.mu.Unlock()
+		body := []byte(fmt.Sprintf("new-%06d", i))
+		now := time.Now()
+		_, err = s.PutObject("flat", fmt.Sprintf("zz-interposed/%06d", i), body, "text/plain", nil)
+		mustOK(t, err)
+		durations = append(durations, time.Since(now))
+	}
+	runtime.ReadMemStats(&after)
+	elapsed := time.Since(start)
+	slices.Sort(durations)
+	t.Logf("writes=%d zero_pages=%d observed_epoch_increments=%d total_alloc_B=%d writer_p95=%s elapsed=%s", n, n, change, after.TotalAlloc-before.TotalAlloc, durations[(n*95+99)/100-1], elapsed)
+}

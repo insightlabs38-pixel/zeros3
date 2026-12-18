@@ -1,0 +1,45 @@
+round=1 arm=stock
+=== RUN   TestAuditZeroListBetweenWrites
+    audit_object_list_epoch_test.go:44: writes=256 zero_pages=256 observed_epoch_increments=256 total_alloc_B=3623240 writer_p95=2.241454ms elapsed=269.314132ms
+--- PASS: TestAuditZeroListBetweenWrites (0.41s)
+PASS
+round=1 arm=zero
+=== RUN   TestAuditZeroListBetweenWrites
+    audit_object_list_epoch_test.go:44: writes=256 zero_pages=256 observed_epoch_increments=0 total_alloc_B=2439488 writer_p95=1.040681ms elapsed=176.335696ms
+--- PASS: TestAuditZeroListBetweenWrites (0.21s)
+PASS
+round=1 arm=stock
+=== RUN   TestAuditZeroListBetweenWrites
+    audit_object_list_epoch_test.go:44: writes=256 zero_pages=256 observed_epoch_increments=256 total_alloc_B=3558008 writer_p95=2.079208ms elapsed=197.987468ms
+--- PASS: TestAuditZeroListBetweenWrites (0.23s)
+PASS
+round=2 arm=stock
+=== RUN   TestAuditZeroListBetweenWrites
+    audit_object_list_epoch_test.go:44: writes=256 zero_pages=256 observed_epoch_increments=256 total_alloc_B=3623304 writer_p95=1.043315ms elapsed=180.880327ms
+--- PASS: TestAuditZeroListBetweenWrites (0.22s)
+PASS
+round=2 arm=zero
+=== RUN   TestAuditZeroListBetweenWrites
+    audit_object_list_epoch_test.go:44: writes=256 zero_pages=256 observed_epoch_increments=0 total_alloc_B=2505088 writer_p95=987.275µs elapsed=161.258941ms
+--- PASS: TestAuditZeroListBetweenWrites (0.19s)
+PASS
+round=2 arm=stock
+=== RUN   TestAuditZeroListBetweenWrites
+    audit_object_list_epoch_test.go:44: writes=256 zero_pages=256 observed_epoch_increments=256 total_alloc_B=3557720 writer_p95=1.167002ms elapsed=180.902151ms
+--- PASS: TestAuditZeroListBetweenWrites (0.21s)
+PASS
+round=3 arm=stock
+=== RUN   TestAuditZeroListBetweenWrites
+    audit_object_list_epoch_test.go:44: writes=256 zero_pages=256 observed_epoch_increments=256 total_alloc_B=3557448 writer_p95=935.912µs elapsed=157.832404ms
+--- PASS: TestAuditZeroListBetweenWrites (0.18s)
+PASS
+round=3 arm=zero
+=== RUN   TestAuditZeroListBetweenWrites
+    audit_object_list_epoch_test.go:44: writes=256 zero_pages=256 observed_epoch_increments=0 total_alloc_B=2505520 writer_p95=5.142057ms elapsed=620.4812ms
+--- PASS: TestAuditZeroListBetweenWrites (0.65s)
+PASS
+round=3 arm=stock
+=== RUN   TestAuditZeroListBetweenWrites
+    audit_object_list_epoch_test.go:44: writes=256 zero_pages=256 observed_epoch_increments=256 total_alloc_B=3684088 writer_p95=1.626114ms elapsed=206.745203ms
+--- PASS: TestAuditZeroListBetweenWrites (0.29s)
+PASS

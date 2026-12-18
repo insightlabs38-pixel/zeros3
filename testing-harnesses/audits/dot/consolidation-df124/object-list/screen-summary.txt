@@ -1,0 +1,45 @@
+wide-flat
+  stock 12 500747.50ns 1.00682e+06B 3023alloc wins=0 losses=0
+  stable 3 458916.00ns 1.00528e+06B 3021alloc wins=3 losses=0
+  presize 3 457617.00ns 972024B 3013alloc wins=0 losses=0
+  zero 3 473933.00ns 1.00682e+06B 3023alloc wins=1 losses=1
+small-flat
+  stock 12 30650.00ns 67291B 211alloc wins=0 losses=0
+  stable 3 28747.00ns 65754B 209alloc wins=3 losses=0
+  presize 3 30919.00ns 67291B 211alloc wins=1 losses=1
+  zero 3 30649.00ns 67291B 211alloc wins=1 losses=2
+tail-flat
+  stock 12 5438.50ns 10421B 37alloc wins=0 losses=0
+  stable 3 4507.00ns 8885B 35alloc wins=3 losses=0
+  presize 3 5410.00ns 10421B 37alloc wins=0 losses=1
+  zero 3 5468.00ns 10421B 37alloc wins=0 losses=1
+dense-groups
+  stock 12 274541.00ns 76720B 982alloc wins=0 losses=0
+  stable 3 258941.00ns 76672B 979alloc wins=2 losses=0
+  presize 3 300099.00ns 76720B 982alloc wins=1 losses=1
+  zero 3 264971.00ns 76720B 982alloc wins=2 losses=1
+small-groups
+  stock 12 23760.50ns 7344B 98alloc wins=0 losses=0
+  stable 3 22147.00ns 7296B 95alloc wins=2 losses=0
+  presize 3 22942.00ns 7344B 98alloc wins=2 losses=1
+  zero 3 22029.00ns 7344B 98alloc wins=1 losses=1
+tiny-prefix
+  stock 12 2361.00ns 4421B 16alloc wins=0 losses=0
+  stable 3 1928.00ns 2885B 14alloc wins=3 losses=0
+  presize 3 2261.00ns 4421B 16alloc wins=1 losses=1
+  zero 3 2259.00ns 4421B 16alloc wins=1 losses=0
+prefix-miss
+  stock 12 1229.50ns 1301B 10alloc wins=0 losses=0
+  stable 3 1189.00ns 1301B 10alloc wins=1 losses=1
+  presize 3 1185.00ns 1301B 10alloc wins=0 losses=1
+  zero 3 1529.00ns 1301B 10alloc wins=1 losses=2
+empty-bucket
+  stock 12 891.70ns 1912B 10alloc wins=0 losses=0
+  stable 3 952.70ns 1912B 10alloc wins=1 losses=1
+  presize 3 1029.00ns 1912B 10alloc wins=0 losses=1
+  zero 3 949.10ns 1912B 10alloc wins=1 losses=1
+zero-page
+  stock 12 673.95ns 1138B 9alloc wins=0 losses=0
+  stable 3 644.00ns 1138B 9alloc wins=2 losses=1
+  presize 3 672.30ns 1138B 9alloc wins=1 losses=1
+  zero 3 77.83ns 10B 2alloc wins=3 losses=0

@@ -1,0 +1,172 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/xml"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func auditObjectListFixture(t testing.TB) *Store {
+	t.Helper()
+	dir := os.Getenv("AUDIT_OBJECT_FIXTURE")
+	if dir == "" {
+		t.Fatal("set AUDIT_OBJECT_FIXTURE")
+	}
+	_, err := os.Stat(filepath.Join(dir, "FORMAT.json"))
+	build := os.IsNotExist(err)
+	if err != nil && !build {
+		t.Fatal(err)
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if build {
+		for _, bucket := range []string{"flat", "grouped", "empty"} {
+			if err = s.CreateBucket(bucket); err != nil {
+				t.Fatal(err)
+			}
+		}
+		long := strings.Repeat("雪-é&", 100)
+		for i := 0; i < 2304; i++ {
+			if _, err = s.PutObject("flat", fmt.Sprintf("flat/%05d/<%s", i, long), []byte("x"), "text/plain", nil); err != nil {
+				t.Fatal(err)
+			}
+			if _, err = s.PutObject("grouped", fmt.Sprintf("dir/%03d☃%04d<&%s", i/12, i%12, strings.Repeat("雪-é&", 16)), []byte("y"), "text/plain", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err = s.nsPublishNow(1); err != nil {
+			t.Fatal(err)
+		}
+		s.ns.wg.Wait()
+		s.Close()
+		s, err = OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if s.buckets["flat"].count != 2304 || s.buckets["grouped"].count != 2304 || s.ns.gen == nil {
+		t.Fatal("incomplete or non-persisted audit fixture")
+	}
+	return s
+}
+
+func TestAuditObjectListExact(t *testing.T) {
+	s := auditObjectListFixture(t)
+	defer s.Close()
+	creds := Credentials{AccessKeyID: "AKIATESTACCESSKEY0001", SecretAccessKey: "TestSecretKeyForZeroS3UnitTests0123456789"}
+	signer := testSigner{accessKey: creds.AccessKeyID, secretKey: creds.SecretAccessKey, region: "us-east-1"}
+	ts := httptest.NewServer(NewServer(s, creds, "us-east-1"))
+	defer ts.Close()
+	for _, q := range []struct {
+		name, bucket, prefix, delimiter, encoding, after string
+		cap, steps                                       int
+	}{
+		{"wide", "flat", "", "", "", "", 1000, 3},
+		{"escape", "flat", "flat/", "", "url", "", 64, 3},
+		{"tail", "flat", "flat/", "", "", "flat/02295", 7, 2},
+		{"groups", "grouped", "dir/", "☃", "", "", 31, 4},
+		{"mid-group", "grouped", "dir/", "☃", "url", "dir/042☃006<&", 9, 2},
+		{"empty-bucket", "empty", "", "", "", "", 1000, 1},
+		{"zero-flat", "flat", "flat/", "", "", "", 0, 1},
+		{"zero-grouped", "grouped", "dir/", "☃", "", "dir/042☃006<&", 0, 1},
+		{"prefix-miss", "flat", "missing/", "", "", "", 1000, 1},
+	} {
+		v := url.Values{"list-type": {"2"}, "prefix": {q.prefix}, "delimiter": {q.delimiter}, "max-keys": {fmt.Sprint(q.cap)}}
+		if q.encoding != "" {
+			v.Set("encoding-type", q.encoding)
+		}
+		if q.after != "" {
+			v.Set("start-after", q.after)
+		}
+		for i := 0; i < q.steps; i++ {
+			resp := doSignedRequest(t, ts.Client(), ts.URL, signer, http.MethodGet, "/"+q.bucket+"?"+v.Encode(), nil, nil)
+			body, err := io.ReadAll(resp.Body)
+			resp.Body.Close()
+			mustOK(t, err)
+			if resp.StatusCode != 200 {
+				t.Fatalf("%s page %d: %d %s", q.name, i, resp.StatusCode, body)
+			}
+			var out listBucketResult
+			mustOK(t, xml.Unmarshal(body, &out))
+			n := len(out.Contents) + len(out.CommonPrefixes)
+			if n > q.cap || (n == 0) != (q.cap == 0 || q.name == "empty-bucket" || q.name == "prefix-miss") {
+				t.Fatalf("%s page %d count=%d", q.name, i, n)
+			}
+			t.Logf("XML case=%s page=%d sha256=%x", q.name, i, sha256.Sum256(body))
+			if i+1 < q.steps {
+				if !out.IsTruncated || out.NextContinuationToken == "" {
+					t.Fatalf("%s unexpectedly terminal at %d", q.name, i)
+				}
+				v.Del("start-after")
+				v.Set("continuation-token", out.NextContinuationToken)
+			}
+		}
+	}
+	if os.Getenv("AUDIT_EXPECT_ZERO_NO_SNAPSHOT") == "1" {
+		s.mu.Lock()
+		epoch := s.ns.objMut.epoch
+		s.mu.Unlock()
+		_, err := s.ListObjectsV2("flat", "flat/", "", "", 0)
+		mustOK(t, err)
+		s.mu.Lock()
+		after := s.ns.objMut.epoch
+		s.mu.Unlock()
+		if epoch != after {
+			t.Fatalf("zero page still snapshots the overlay: %d -> %d", epoch, after)
+		}
+	}
+	// The zero fast path must not bypass the Store's existing damage/bucket
+	// precedence. The direct Store case isolates the error from XML formatting.
+	s.mu.Lock()
+	s.ns.damaged = errNSCorrupt
+	s.mu.Unlock()
+	if _, err := s.ListObjectsV2("flat", "", "", "", 0); err != errNSCorrupt {
+		t.Fatalf("damage check lost: %v", err)
+	}
+	if _, err := s.ListObjectsV2("not-there", "", "", "", 0); err != errNoSuchBucket {
+		t.Fatalf("bucket precedence lost: %v", err)
+	}
+}
+
+func BenchmarkAuditObjectListAliases(b *testing.B) {
+	s := auditObjectListFixture(b)
+	defer s.Close()
+	for _, q := range []struct {
+		name, bucket, prefix, delimiter, after string
+		cap                                    int
+	}{
+		{"wide-flat", "flat", "", "", "", 1000},
+		{"small-flat", "flat", "", "", "", 64},
+		{"tail-flat", "flat", "", "", "flat/02295", 7},
+		{"dense-groups", "grouped", "dir/", "☃", "", 1000},
+		{"small-groups", "grouped", "dir/", "☃", "", 16},
+		{"tiny-prefix", "flat", "flat/02299/", "", "", 1000},
+		{"prefix-miss", "flat", "no-such-prefix", "", "", 1000},
+		{"empty-bucket", "empty", "", "", "", 1000},
+		{"zero-page", "flat", "", "", "", 0},
+	} {
+		b.Run(q.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				page, err := s.ListObjectsV2(q.bucket, q.prefix, q.delimiter, q.after, q.cap)
+				if err != nil {
+					b.Fatal(err)
+				}
+				n := len(page.contents) + len(page.commonPrefixes)
+				if n > q.cap || (n == 0) != (q.cap == 0 || q.name == "prefix-miss" || q.name == "empty-bucket") {
+					b.Fatalf("count=%d", n)
+				}
+			}
+		})
+	}
+}
