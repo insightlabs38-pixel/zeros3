@@ -1,6 +1,7 @@
 # Audit checkpoint
 
-- [Twenty-one-part cumulative patch](consolidation-df124/df124-consolidation.patch) and [independent byte-exact replay](consolidation-df124/replay.log) from DF124 `f6020da0439d4ae0cfb017bd66b943afba88cefd`. Last native implementation `ba5c51dc64ca131f8b917331eaf3d8149bcf061b`; engine `1691a57313124ffd709a12b8c6e247daaa9af279`.
+- [Twenty-two-part cumulative patch](consolidation-df124/df124-consolidation.patch) and [independent byte-exact replay](consolidation-df124/replay.log) from DF124 `f6020da0439d4ae0cfb017bd66b943afba88cefd`. Last native implementation `fb076e1739865481d124a1a284c33fbcb918531f`; engine `58973d46b8e24ebc32c947cd6160308c588d737f`.
+- [Ordered broad prune planning](consolidation-df124/ordered-prune.md) skips materializing protected rows after complete validation; exact-key and age-only planning stay stock.
 - [Streamed history prune](consolidation-df124/stream-prune.md) preserves journal bytes and cold-root signaling while reducing allocation.
 - [Sparse history-prune retirement](consolidation-df124/prune-membership.md) bounds membership work by removed digests; native journal, signed reply and reopen controls matched.
 - [History listing and replication liveness](consolidation-df124/history-siblings.md) avoid copying private lists or materializing unused history during a live-reference check. Signed responses matched in normal and race lanes.

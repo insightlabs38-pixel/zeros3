@@ -10495,3 +10495,369 @@ index 000000000..da4bffc60
 -- 
 2.56.1
 
+From e036da96f71885cd17c679383e3a08a294060fd8 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38-pixel@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 23:49:59 -0500
+Subject: [PATCH] Plan broad retained-version pruning without materializing
+ protected rows
+
+---
+ zeros3.go                                  | 171 +++++++++++++++------
+ zeros3_consolidation_prune_ordered_test.go | 149 ++++++++++++++++++
+ 2 files changed, 276 insertions(+), 44 deletions(-)
+ create mode 100644 zeros3_consolidation_prune_ordered_test.go
+
+diff --git a/zeros3.go b/zeros3.go
+index 1691a5731..58973d46b 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104,49 +104,49 @@ import (
+ //    21664    Store: format, namespace, and object CRUD
+ //    22531    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+ //    29153    Version history/restore, history pruning, ListObjectsV2
+-//    29892    SigV4 authentication (header and presigned-URL)
+-//    31167    Request payload checksums and S3-shaped XML error/response types
+-//    31892    HTTP routing and S3 operation handlers
+-//    32759    Conditional operations (PUT/GET/HEAD preconditions)
+-//    34271    CopyObject
+-//    34557    Multipart upload
+-//    36547    Stats and reachability scanning
+-//    41176    Verify
+-//    42055    Store locking and safe offline GC
+-//    42387    Offline compaction (`zeros3 compact`)
+-//    44047    Pack reclamation and repacking (`zeros3 repack`)
+-//    46381    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    46841    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    51123    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    51635    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    52148    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    53381    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57816    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    61017    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61999    Delta sync client, credentials, and parallel transfer
+-//    66613    Bulk logical-chunk transport (v2)
+-//    67554    Recursive directory sync
+-//    68484    Remote replication (`zeros3 replicate`)
+-//    69854    Peer-assisted corruption repair (`zeros3 repair`)
+-//    70829    Namespace (prefix/bucket) replication
+-//    73733    Copy-on-write namespace fork (`zeros3 fork`)
+-//    73941    Snapshots and restore
+-//    76498    Structural diff and inspect (introspection)
+-//    79154    Portable snapshot bundles (`zeros3 bundle`)
+-//    80976    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    81856    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   101661    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   114107    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   122007    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   123093    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   124507    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   125739    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   127194    Verified decoded-window cache (B9)
+-//   129480    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   130836    Windowed and estimated similarity deltas (extracted dcore)
+-//   133095    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   141257    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   147529    CLI dispatch, HTTP server/startup, and main
++//    29975    SigV4 authentication (header and presigned-URL)
++//    31250    Request payload checksums and S3-shaped XML error/response types
++//    31975    HTTP routing and S3 operation handlers
++//    32842    Conditional operations (PUT/GET/HEAD preconditions)
++//    34354    CopyObject
++//    34640    Multipart upload
++//    36630    Stats and reachability scanning
++//    41259    Verify
++//    42138    Store locking and safe offline GC
++//    42470    Offline compaction (`zeros3 compact`)
++//    44130    Pack reclamation and repacking (`zeros3 repack`)
++//    46464    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    46924    Online maintenance: epochs, pins, live GC and repack (B4)
++//    51206    Optimization scheduling: dirty families, bounded slices (DF27)
++//    51718    Physical tiers: status and pack movement (`zeros3 tier`)
++//    52231    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    53464    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    57899    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    61100    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    62082    Delta sync client, credentials, and parallel transfer
++//    66696    Bulk logical-chunk transport (v2)
++//    67637    Recursive directory sync
++//    68567    Remote replication (`zeros3 replicate`)
++//    69937    Peer-assisted corruption repair (`zeros3 repair`)
++//    70912    Namespace (prefix/bucket) replication
++//    73816    Copy-on-write namespace fork (`zeros3 fork`)
++//    74024    Snapshots and restore
++//    76581    Structural diff and inspect (introspection)
++//    79237    Portable snapshot bundles (`zeros3 bundle`)
++//    81059    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    81939    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   101744    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   114190    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   122090    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   123176    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   124590    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   125822    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   127277    Verified decoded-window cache (B9)
++//   129563    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   130919    Windowed and estimated similarity deltas (extracted dcore)
++//   133178    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   141340    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   147612    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -29494,6 +29494,89 @@ func (s *Store) PlanHistoryPrune(opt historyPruneOptions) (HistoryPruneResult, e
+ 		res.Cutoff = c.Format(time.RFC3339Nano)
+ 	}
+ 
++	if opt.Key != "" || opt.KeepLast == nil {
++		return s.planHistoryPruneSnapshotOrder(opt, res, cutoff)
++	}
++	type selection struct {
++		key     string
++		entries []*historyVersionEntry
++	}
++	var kept []selection
++	keys, examined, total := 0, 0, 0
++	err := s.walkHistoryPruneRows(opt.Bucket, opt.Prefix, opt.KeepLast, func(key []byte, rows []*historyVersionEntry, count int) {
++		keys++
++		examined += count
++		if opt.KeepLast != nil && *opt.KeepLast >= count {
++			return
++		}
++		selected := selectPruneVersions(rows, opt.KeepLast, cutoff)
++		if len(selected) != 0 {
++			kept = append(kept, selection{string(key), selected})
++			total += len(selected)
++		}
++	})
++	if err != nil {
++		return res, err
++	}
++	res.KeysMatched, res.HistoricalExamined = keys, examined
++	res.Versions = make([]historyPruneVersion, 0, total)
++	for _, group := range kept {
++		for _, e := range group.entries {
++			res.Versions = append(res.Versions, historyPruneVersion{
++				Bucket: opt.Bucket, Key: group.key, VersionID: e.versionID, Size: e.size,
++				ArchivedAt: e.archivedAt.UTC(), Reason: e.reason, seq: e.seq, manSHA: e.manifestSHA256,
++			})
++			res.SelectedLogicalBytes += e.size
++		}
++	}
++	res.HistoricalSelected = len(res.Versions)
++	res.HistoricalRetained = res.HistoricalExamined - res.HistoricalSelected
++	return res, nil
++}
++
++func countProtectedHistoryRow(payload []byte, strs []string, keep int, scratch []byte) (int, []byte, bool) {
++	n, w := binary.Uvarint(payload)
++	if keep <= 0 || w < 1 || n == 0 || n > uint64(keep) || n > uint64(len(payload)) {
++		return 0, scratch, false
++	}
++	checked := 0
++	scratch, err := historyRoots(payload, scratch, strs, func([]byte, [32]byte) { checked++ })
++	return checked, scratch, err == nil && checked == int(n)
++}
++
++func (s *Store) walkHistoryPruneRows(bucket, prefix string, keep *int, add func([]byte, []*historyVersionEntry, int)) error {
++	lo := nsKey(bucket, prefix)
++	s.mu.Lock()
++	v, release, err := s.nsHistoryView(lo)
++	s.mu.Unlock()
++	if err != nil {
++		return err
++	}
++	defer release()
++	prefixBytes := []byte(lo)
++	var raw [36]byte
++	scratch := raw[:0]
++	for v.next() && bytes.HasPrefix(v.key, prefixBytes) {
++		key := v.key[len(bucket)+1:]
++		if v.from < 0 && keep != nil {
++			n, tmp, ok := countProtectedHistoryRow(v.payload, v.base.t.g.strs, *keep, scratch)
++			scratch = tmp
++			if ok {
++				add(key, nil, n)
++				continue
++			}
++		}
++		l, err := v.value()
++		if err != nil {
++			return s.nsFailed(err)
++		}
++		add(key, l, len(l))
++	}
++	return s.nsFailed(v.err)
++}
++
++// Exact-key and age-only callers retain the original snapshot and ordering path.
++func (s *Store) planHistoryPruneSnapshotOrder(opt historyPruneOptions, res HistoryPruneResult, cutoff *time.Time) (HistoryPruneResult, error) {
+ 	snap, err := s.historyRows(opt.Bucket, opt.Prefix, opt.Key)
+ 	if err != nil {
+ 		return res, err
+@@ -120291,7 +120374,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fdd75433f6db7d24087d598e23585b4b9ec0da5903f6cd37a12193debc46db8c"
++const rgProducerSource = "9412c0423d267312750f6445aba1a6aa7bfb85482737911da2d1392b6d949cb7"
+ 
+ // END rgProducerSource
+ 
+diff --git a/zeros3_consolidation_prune_ordered_test.go b/zeros3_consolidation_prune_ordered_test.go
+new file mode 100644
+index 000000000..fd28f4f28
+--- /dev/null
++++ b/zeros3_consolidation_prune_ordered_test.go
+@@ -0,0 +1,149 @@
++package main
++
++import (
++	"fmt"
++	"reflect"
++	"testing"
++	"time"
++)
++
++func TestConsolidationOrderedPrunePublishedPlans(t *testing.T) {
++	keys := make([]string, 128)
++	for i := range keys {
++		keys[i] = fmt.Sprintf("protected/%05d", i)
++	}
++	dir, s := pruneFixture(t, keys, 5)
++	// A mixed keep window must validate shallow protected rows
++	// and decode deeper rows that actually contribute retirements.
++	for i := 0; i < len(keys); i += 4 {
++		mustPutObject(t, s, "b", keys[i], []byte("deeper/6"), "text/plain", nil)
++		mustPutObject(t, s, "b", keys[i], []byte("deeper/7"), "text/plain", nil)
++	}
++	var before []HistoryPruneResult
++	options := []historyPruneOptions{
++		{Bucket: "b", Prefix: "protected/", KeepLast: pruneKeep(9)},
++		{Bucket: "b", Prefix: "protected/", KeepLast: pruneKeep(3)},
++		{Bucket: "b", Prefix: "protected/", KeepLast: pruneKeep(0), OlderThan: time.Hour, Now: time.Now().Add(2 * time.Hour)},
++		{Bucket: "b", Key: keys[0], KeepLast: pruneKeep(9)},
++		{Bucket: "b", Prefix: "protected/", KeepLast: pruneKeep(6)},
++	}
++	for _, opt := range options {
++		before = append(before, mustPrunePlan(t, s, opt))
++	}
++	if before[0].HistoricalExamined != 704 || before[0].HistoricalSelected != 0 || before[1].HistoricalSelected != 320 || before[2].HistoricalSelected != 704 || before[4].HistoricalSelected != 32 {
++		t.Fatal("wrong protected/mixed/dense results")
++	}
++	mustOK(t, s.nsConsolidate(true))
++	mustOK(t, s.Close())
++	s, e := OpenStore(dir)
++	mustOK(t, e)
++	defer s.Close()
++	if s.ns.gen == nil || !s.ns.gen.meta.Published {
++		t.Fatal("missing durable table")
++	}
++	for i, opt := range options {
++		got := mustPrunePlan(t, s, opt)
++		if !reflect.DeepEqual(got, before[i]) {
++			t.Fatal("published count/selection differs", i)
++		}
++	}
++	t.Log("MA3362 exact published protected, mixed, dense and single-key plans")
++}
++
++func TestConsolidationOrderedPrunePinnedCounts(t *testing.T) {
++	_, s := pruneFixture(t, []string{"p/0", "p/1", "p/2"}, 5)
++	defer s.Close()
++	mustOK(t, s.nsConsolidate(true))
++	started, released, finished := make(chan struct{}), make(chan struct{}), make(chan struct{})
++	defer func() {
++		select {
++		case <-released:
++		default:
++			close(released)
++		}
++		select {
++		case <-finished:
++		case <-time.After(10 * time.Second):
++		}
++	}()
++	type receipt struct {
++		err          error
++		count        map[string]int
++		materialized bool
++	}
++	complete := make(chan receipt, 1)
++	go func() {
++		defer close(finished)
++		r := receipt{count: map[string]int{}}
++		r.err = s.walkHistoryPruneRows("b", "p/", new(8), func(key []byte, entries []*historyVersionEntry, n int) {
++			if len(entries) != 0 {
++				r.materialized = true
++			}
++			if len(r.count) == 0 {
++				close(started)
++				<-released
++			}
++			r.count[string(key)] = n
++		})
++		complete <- r
++	}()
++	select {
++	case <-started:
++	case <-time.After(10 * time.Second):
++		t.Fatal("reader didn't pin published generation")
++	}
++	mustPutObject(t, s, "b", "p/2", []byte("next real version"), "text/plain", nil)
++	mustOK(t, s.nsConsolidate(true))
++	close(released)
++	select {
++	case r := <-complete:
++		mustOK(t, r.err)
++		if r.materialized || !reflect.DeepEqual(r.count, map[string]int{"p/0": 5, "p/1": 5, "p/2": 5}) {
++			t.Fatal("old count changed on generation swap", r)
++		}
++	case <-time.After(10 * time.Second):
++		t.Fatal("pinned reader did not finish")
++	}
++	got := mustPrunePlan(t, s, historyPruneOptions{Bucket: "b", Prefix: "p/", KeepLast: pruneKeep(8)})
++	if got.HistoricalExamined != 16 || got.HistoricalSelected != 0 {
++		t.Fatal("active generation did not show new version")
++	}
++	t.Log("MA3362 exact old count-only snapshot and live counts after concurrent generation swap")
++}
++
++func TestConsolidationOrderedPruneCountMatchesFullDecode(t *testing.T) {
++	for n := 1; n <= 32; n++ {
++		var rows []*historyVersionEntry
++		for i := 0; i < n; i++ {
++			id := fmt.Sprintf("12345678-1234-4321-8765-%012x", i)
++			version := id
++			arch := time.Unix(int64(i)-9, 12345).UTC()
++			tag := "0123456789abcdef0123456789abcdef"
++			if i%3 == 1 {
++				arch = arch.In(time.FixedZone("persisted-offset", 3600))
++				id = fmt.Sprintf("legacy-inline-manifest %d", i)
++				tag = "legacy etag"
++			}
++			if i%4 == 3 {
++				version = fmt.Sprintf("non-canonical archived-ID/%d", i)
++			}
++			rows = append(rows, &historyVersionEntry{seq: uint64(i + 1), manifestUUID: id, versionID: version, etag: tag, archivedAt: arch, size: int64(27 + i), reason: "replaced", contentType: "text/plain"})
++		}
++		dict := newNSDict(nil)
++		payload, err := dict.appendHistory(nil, rows)
++		mustOK(t, err)
++		g := nsGen{strs: dict.strs}
++		got, err := g.decodeHistory(payload)
++		mustOK(t, err)
++		var scratch [36]byte
++		for _, keep := range []int{n, n + 1, n + 1024} {
++			seen, _, ok := countProtectedHistoryRow(payload, g.strs, keep, scratch[:0])
++			if !ok || seen != len(got) {
++				t.Fatalf("count %d for n=%d keep=%d, ok=%t", seen, n, keep, ok)
++			}
++		}
++		if _, _, ok := countProtectedHistoryRow(payload, g.strs, n-1, scratch[:0]); ok {
++			t.Fatalf("selected rows incorrectly elided for n=%d", n)
++		}
++	}
++}
+-- 
+2.56.1
+

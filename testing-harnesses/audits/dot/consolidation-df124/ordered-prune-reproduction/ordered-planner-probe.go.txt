@@ -1,0 +1,120 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func auditOrderedHistoryFixture(t testing.TB) *Store {
+	t.Helper()
+	dir := os.Getenv("AUDIT_ORDERED_HISTORY_FIXTURE")
+	if dir == "" {
+		t.Fatal("set AUDIT_ORDERED_HISTORY_FIXTURE to a private directory")
+	}
+	_, err := os.Stat(filepath.Join(dir, "FORMAT.json"))
+	build := os.IsNotExist(err)
+	if err != nil && !build {
+		t.Fatal(err)
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if build {
+		if err := s.CreateBucket("audit"); err != nil {
+			t.Fatal(err)
+		}
+		for k := range 1024 {
+			key := fmt.Sprintf("p/%04d", k)
+			n := 5
+			if k%4 == 0 {
+				n = 7
+			}
+			for v := 0; v <= n; v++ {
+				if _, err := s.PutObject("audit", key, []byte(fmt.Sprintf("%s/%d", key, v)), "text/plain", nil); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		if err := s.CreateBucket("detail"); err != nil {
+			t.Fatal(err)
+		}
+		for v := 0; v <= 512; v++ {
+			if _, err := s.PutObject("detail", "wide", []byte(fmt.Sprintf("wide/%d", v)), "text/plain", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := s.nsConsolidate(true); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.Close(); err != nil {
+			t.Fatal(err)
+		}
+		s, err = OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if s.ns.gen == nil || !s.ns.gen.meta.Published {
+		t.Fatal("expected reopened namespace generation")
+	}
+	return s
+}
+
+type auditPlanCase struct {
+	name                     string
+	opt                      historyPruneOptions
+	keys, examined, selected int
+}
+
+func auditPlannerCases() []auditPlanCase {
+	return []auditPlanCase{
+		{"protected", historyPruneOptions{Bucket: "audit", Prefix: "p/", KeepLast: new(9)}, 1024, 5632, 0},
+		{"mixed", historyPruneOptions{Bucket: "audit", Prefix: "p/", KeepLast: new(6)}, 1024, 5632, 256},
+		{"dense", historyPruneOptions{Bucket: "audit", Prefix: "p/", KeepLast: new(0)}, 1024, 5632, 5632},
+		{"prefix", historyPruneOptions{Bucket: "audit", Prefix: "p/000", KeepLast: new(5)}, 10, 56, 6},
+		{"point", historyPruneOptions{Bucket: "audit", Key: "p/0000", KeepLast: new(6)}, 1, 7, 1},
+		{"point-protected-wide", historyPruneOptions{Bucket: "detail", Key: "wide", KeepLast: new(512)}, 1, 512, 0},
+		{"point-open-wide", historyPruneOptions{Bucket: "detail", Key: "wide", KeepLast: new(508)}, 1, 512, 4},
+		{"age-protected", historyPruneOptions{Bucket: "audit", Prefix: "p/", OlderThan: time.Hour, Now: time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)}, 1024, 5632, 0},
+		{"age-dense", historyPruneOptions{Bucket: "audit", Prefix: "p/", OlderThan: time.Hour, Now: time.Date(2100, 1, 1, 0, 0, 0, 0, time.UTC)}, 1024, 5632, 5632},
+	}
+}
+func TestAuditOrderedPruneExact(t *testing.T) {
+	s := auditOrderedHistoryFixture(t)
+	defer s.Close()
+	h := sha256.New()
+	e := json.NewEncoder(h)
+	for _, c := range auditPlannerCases() {
+		got, err := s.PlanHistoryPrune(c.opt)
+		mustOK(t, err)
+		if got.KeysMatched != c.keys || got.HistoricalExamined != c.examined || got.HistoricalSelected != c.selected {
+			t.Fatalf("case %s: keys=%d examined=%d selected=%d", c.name, got.KeysMatched, got.HistoricalExamined, got.HistoricalSelected)
+		}
+		mustOK(t, e.Encode(got))
+		for _, v := range got.Versions {
+			fmt.Fprintf(h, "%d/%x\n", v.seq, v.manSHA)
+		}
+	}
+	t.Logf("PLANNER=%x", h.Sum(nil))
+}
+func BenchmarkAuditOrderedHistoryPlanner(b *testing.B) {
+	s := auditOrderedHistoryFixture(b)
+	defer s.Close()
+	for _, c := range auditPlannerCases() {
+		b.Run(c.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				p, err := s.PlanHistoryPrune(c.opt)
+				if err != nil || p.HistoricalSelected != c.selected {
+					b.Fatalf("planner case %s: %v", c.name, err)
+				}
+			}
+		})
+	}
+}

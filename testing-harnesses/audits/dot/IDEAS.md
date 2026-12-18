@@ -960,3 +960,5 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 
 - MA3343's older nil-memo early return cannot be carried as written. In this engine, the same defer also refreshes cold-offload scheduling. The new writer keeps that signaling and reuses digest fields already in the plan. Do not reintroduce the old guard merely because it passed on DF103.
 - Validated ordered pruning remains separate. On the latest pinned fixture, all-protected broad plans used 464 B rather than ~2.29 MB. Exact-key count reuse was attractive for all-protected wide histories but some exact-key plans that actually selected rows regressed in the same controls. Keep the exact-key path on its original implementation until a guarded isolated candidate is fully qualified.
+
+- Ordered history planning is qualified only for broad KeepLast plans. Age-only and exact-key routes stay stock; reopening the protected point case used 72 B but some unprotected point controls regressed. See [the ordered planner evidence](consolidation-df124/ordered-prune.md). A future extension must independently qualify age-dense or exact point routes without changing validation.
