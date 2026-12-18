@@ -1,6 +1,7 @@
 # Audit checkpoint
 
-- [Twenty-two-part cumulative patch](consolidation-df124/df124-consolidation.patch) and [independent byte-exact replay](consolidation-df124/replay.log) from DF124 `f6020da0439d4ae0cfb017bd66b943afba88cefd`. Last native implementation `fb076e1739865481d124a1a284c33fbcb918531f`; engine `58973d46b8e24ebc32c947cd6160308c588d737f`.
+- [Twenty-three-part cumulative patch](consolidation-df124/df124-consolidation.patch) and [independent byte-exact replay](consolidation-df124/replay.log) from DF124 `f6020da0439d4ae0cfb017bd66b943afba88cefd`. Last native implementation `ce1748ca12a94de84617e58c555e82f850506320`; engine `0caa811b6d4a4ffdc177a1699029df7c18cc6975`.
+- [Scoped store statistics](consolidation-df124/scoped-stats.md) preserve full validation while avoiding unused materialization; five real CLI outputs match.
 - [Ordered broad prune planning](consolidation-df124/ordered-prune.md) skips materializing protected rows after complete validation; exact-key and age-only planning stay stock.
 - [Streamed history prune](consolidation-df124/stream-prune.md) preserves journal bytes and cold-root signaling while reducing allocation.
 - [Sparse history-prune retirement](consolidation-df124/prune-membership.md) bounds membership work by removed digests; native journal, signed reply and reopen controls matched.

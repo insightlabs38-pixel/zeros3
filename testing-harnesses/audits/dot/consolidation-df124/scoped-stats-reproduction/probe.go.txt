@@ -1,0 +1,53 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"testing"
+)
+
+type auditStatsCase struct {
+	name                      string
+	scope                     statsScope
+	buckets, objects, history int64
+}
+
+func auditStatsScopes() []auditStatsCase {
+	return []auditStatsCase{
+		{"whole", statsScope{}, 2, 1025, 6144},
+		{"bucket", statsScope{bucket: "audit"}, 1, 1024, 5632},
+		{"prefix", statsScope{bucket: "audit", prefix: "p/000"}, 1, 10, 56},
+		{"exact", statsScope{bucket: "detail", key: "wide"}, 1, 1, 512},
+		{"absent", statsScope{bucket: "none"}, 0, 0, 0},
+	}
+}
+func TestAuditScopedStatsExact(t *testing.T) {
+	s := auditOrderedHistoryFixture(t)
+	defer s.Close()
+	h := sha256.New()
+	enc := json.NewEncoder(h)
+	for _, c := range auditStatsScopes() {
+		got, err := s.computeStats(c.scope)
+		mustOK(t, err)
+		if int64(got.BucketCount) != c.buckets || int64(got.CurrentObjectCount) != c.objects || int64(got.HistoricalVersionCount) != c.history {
+			t.Fatalf("stats case %s mismatch: buckets=%d current=%d history=%d", c.name, got.BucketCount, got.CurrentObjectCount, got.HistoricalVersionCount)
+		}
+		mustOK(t, enc.Encode(got))
+	}
+	t.Logf("SCOPED-STATS=%x", h.Sum(nil))
+}
+func BenchmarkAuditScopedStats(b *testing.B) {
+	s := auditOrderedHistoryFixture(b)
+	defer s.Close()
+	for _, c := range auditStatsScopes() {
+		b.Run(c.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				got, err := s.computeStats(c.scope)
+				if err != nil || int64(got.HistoricalVersionCount) != c.history {
+					b.Fatalf("stats case %s: %v", c.name, err)
+				}
+			}
+		})
+	}
+}

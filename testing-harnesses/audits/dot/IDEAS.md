@@ -969,3 +969,28 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 
 - Batching retirement notes in windows of 32 or 128 made no reliable end-to-end improvement (see the linked study). Keep exact per-digest publication and conservative purge behavior. If testing immutable snapshot or copy-on-write sharing, show that current callers never edit the shared set, a later note cannot mutate a set in use, and the cost is not simply shifted to the first writer after every purge.
 - Scope no-op maintenance separately: cost the precise purge after an unchanged protection-only prune against a genuinely needed GC/compaction purge, including live read/cache interactions. Do not skip caches' presence checks merely because the retirement digest set is empty.
+
+### Stats materialization and empty prune side effects
+
+- The scoped copy-removal-only stats arm was not selected because scoped wall time sometimes rose. Persisted stats totals validate unselected rows too; do not skip out-of-scope corruption to buy speed. Future work can price a shared validation-only walk against the existing lookup and GC consumers, under both ordinary and arm64 workloads.
+- A guarded no-write/non-authority/no-pending prune bypass cost 9.4 µs → 120 ns in the isolated apply primitive (3/3) but changes the timing of existing cache maintenance. It remains experimental until live overlap with compaction, file replacement and replay cache invalidation is checked. Pending retirements and forced wholesale already stayed on the original path.
+
+- Repeated current-view scan: computeStats first enumerates buckets via a
+  fully validated private namespace view, then reachability captures
+  current roots again. Price gathering encountered bucket identities from
+  that same reachability capture plus all empty buckets, with explicit
+  concurrent bucket-create/drop and root replacement controls. Do not
+  silently change the current vs historical snapshot timing without an
+  oracle. Do not reuse the physical live-digest table for scope's virtual CDC
+  counts: authority-body substitution deliberately makes those sets differ.
+
+### No-op prune still reaches a cache purge
+
+- A guarded no-write/no-retirement/non-authority apply skipped purge only
+  when no pending or remembered digest was present and wholesale mode was
+  off. Proof preserved live reads, journal sequence, and the forced pending
+  purge. Isolated internal no-op apply measured 9.4 µs to 120 ns and 272 to
+  176 B (3/3); this is not end-to-end prune latency, and candidate changes
+  the timing of the existing cache-maintenance side effect. Keep as an
+  experiment until warm readers, overlapping GC/pack replacement, and
+  replay-cache epoch semantics are validated under real traffic.
