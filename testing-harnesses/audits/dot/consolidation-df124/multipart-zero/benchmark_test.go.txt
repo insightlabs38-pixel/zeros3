@@ -1,0 +1,61 @@
+package main
+
+import (
+	"fmt"
+	"testing"
+)
+
+func BenchmarkAuditMultipartCursorAndEmpty(b *testing.B) {
+	s, err := OpenStore(b.TempDir())
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer s.Close()
+	for _, bucket := range []string{"bench", "other"} {
+		if err = s.CreateBucket(bucket); err != nil {
+			b.Fatal(err)
+		}
+	}
+	for i := 0; i < 8192; i++ {
+		k := fmt.Sprintf("keys/%05d/%03d", i/8, i%8)
+		for j := 0; j < 3; j++ {
+			if _, err = s.CreateMultipartUpload("bench", k, "", nil); err != nil {
+				b.Fatal(err)
+			}
+		}
+		if _, err = s.CreateMultipartUpload("other", k, "", nil); err != nil {
+			b.Fatal(err)
+		}
+	}
+	s.ns.wg.Wait()
+	cases := []struct {
+		name, prefix, delim, marker string
+		limit                       int
+	}{
+		{"first", "keys/", "", "", 64},
+		{"early-flat", "keys/", "", "keys/00001/001", 64},
+		{"mid-flat", "keys/", "", "keys/00512/003", 64},
+		{"late-flat", "keys/", "", "keys/01020/005", 64},
+		{"early-grouped", "keys/", "/", "keys/00001/001", 64},
+		{"late-grouped", "keys/", "/", "keys/01020/005", 64},
+		{"unmatching-prefix", "none/", "", "keys/00001/001", 64},
+		{"tiny-prefix", "keys/01020/", "", "keys/01020/003", 64},
+		{"empty", "keys/", "/", "keys/00001/001", 0},
+	}
+	for _, a := range cases {
+		b.Run(a.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				page, err := s.ListMultipartUploads("bench", a.prefix, a.delim, a.marker, "not-an-existing-id", a.limit)
+				if err != nil {
+					b.Fatal(err)
+				}
+				n := len(page.uploads) + len(page.commonPrefixes)
+				empty := a.limit == 0 || a.name == "unmatching-prefix"
+				if (n == 0) != empty || n > a.limit {
+					b.Fatalf("got %d (%s)", n, a.name)
+				}
+			}
+		})
+	}
+}

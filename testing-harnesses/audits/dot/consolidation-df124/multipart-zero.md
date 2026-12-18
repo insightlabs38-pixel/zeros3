@@ -1,0 +1,11 @@
+# Multipart LIST zero-page isolation
+
+With `max-uploads=0`, the response was always empty, but the store still collected every matching upload and sorted the detached slice. Return immediately **after** the existing bucket lookup; a missing bucket still fails with `NoSuchBucket`. Negative limits passed to the internal Store API still produce an empty page for existing buckets. No change to parsing, successful nonempty page semantics, or on-disk state.
+
+Three stock/candidate/stock brackets, 32,768 real ext4 sessions (24,576 in the queried bucket and 8,192 in another): zero page **8.35 ms → 27 ns**, **998,576 → 0 B/op**. All three candidate runs beat both flanks. This is time inside the Store call, not signed HTTP latency. Non-target first pages were about 2.00 vs 2.03 ms in these noisy controls, with equal allocations; this does not prove their timings identical.
+
+The separate marker-before-prefix arm improved late flat/grouped from 9.11/9.21 to 0.90/0.90 ms but regressed the nonmatching prefix from 0.74 to 1.10 ms in every bracket. It is **not** in this patch. The next prototype prices prefix-before-marker and flat cursor selection independently.
+
+Qualification: existing signed multipart tests plus a native missing-bucket and negative-limit regression; focused ordinary/race; producer/source map; Linux amd64/arm64; byte-exact cumulative [replay](replay.log). The signed holdout used the same reopened, 4,608-session ext4 fixture: nine response bodies had matching SHA-256 and the missing bucket returned the same HTTP 404 and S3 code. [Benchmark](multipart-zero/benchmark_test.go.txt) · [raw brackets](multipart-zero/followup-aba.log) · [signed harness](multipart-zero/signed_test.go.txt) · [signed results](multipart-zero/signed.sha256).
+
+Reproduce on the control and candidate with the same Linux Go toolchain and `GOMAXPROCS=2` using the benchmark source as a root test. Set `TMPDIR` to ext4; run `-run '^$' -bench '^BenchmarkAuditMultipartCursorAndEmpty$' -benchtime=150ms -benchmem` in stock/candidate/stock order. For the signed check, first populate a shared `AUDIT_LIST_FIXTURE` with the prior [signed fixture test](multipart-flat-top/signed-xml_test.go.txt), then run `TestAuditMultipartZeroAndCursorSigned` on that directory in both checkouts.
