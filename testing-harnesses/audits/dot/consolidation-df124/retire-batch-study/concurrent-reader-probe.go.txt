@@ -1,0 +1,84 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"slices"
+	"sync"
+	"testing"
+	"time"
+)
+
+func TestAuditRetireBatchWithReaders(t *testing.T) {
+	src := os.Getenv("AUDIT_ORDERED_HISTORY_FIXTURE")
+	if src == "" {
+		t.Fatal("configure closed fixture")
+	}
+	for _, keep := range []int{0, 6} {
+		t.Run(fmt.Sprint(keep), func(t *testing.T) {
+			dir := t.TempDir()
+			auditClonePruneFixture(t, src, dir)
+			s, err := OpenStore(dir)
+			mustOK(t, err)
+			defer s.Close()
+			const key = "p/0001"
+			_, want, err := s.GetObject("audit", key)
+			mustOK(t, err)
+			plan, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "audit", Prefix: "p/", KeepLast: &keep})
+			mustOK(t, err)
+			stop := make(chan struct{})
+			started := make(chan struct{}, 2)
+			got := make(chan []time.Duration, 2)
+			var readers sync.WaitGroup
+			for i := 0; i < 2; i++ {
+				readers.Add(1)
+				go func() {
+					defer readers.Done()
+					samples := make([]time.Duration, 0, 4096)
+					first := true
+					for {
+						begin := time.Now()
+						_, body, e := s.GetObject("audit", key)
+						if e != nil || !bytes.Equal(want, body) {
+							if first {
+								started <- struct{}{}
+							}
+							t.Errorf("concurrent current read changed: %v", e)
+							got <- samples
+							return
+						}
+						if len(samples) < cap(samples) {
+							samples = append(samples, time.Since(begin))
+						}
+						if first {
+							first = false
+							started <- struct{}{}
+						}
+						select {
+						case <-stop:
+							got <- samples
+							return
+						default:
+						}
+					}
+				}()
+			}
+			<-started
+			<-started
+			before := time.Now()
+			e := s.applyHistoryPrune(&plan, 48<<10)
+			wall := time.Since(before)
+			close(stop)
+			readers.Wait()
+			mustOK(t, e)
+			a, b := <-got, <-got
+			all := append(a, b...)
+			if len(all) < 2 {
+				t.Fatal("no concurrent reader samples")
+			}
+			slices.Sort(all)
+			t.Logf("RETIRE keep=%d removed=%d frames=%d reader_samples=%d reader_p50=%s reader_p95=%s writer=%s", keep, plan.VersionsPruned, plan.JournalFrames, len(all), all[len(all)/2], all[(len(all)-1)*95/100], wall)
+		})
+	}
+}

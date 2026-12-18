@@ -962,3 +962,10 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 - Validated ordered pruning remains separate. On the latest pinned fixture, all-protected broad plans used 464 B rather than ~2.29 MB. Exact-key count reuse was attractive for all-protected wide histories but some exact-key plans that actually selected rows regressed in the same controls. Keep the exact-key path on its original implementation until a guarded isolated candidate is fully qualified.
 
 - Ordered history planning is qualified only for broad KeepLast plans. Age-only and exact-key routes stay stock; reopening the protected point case used 72 B but some unprotected point controls regressed. See [the ordered planner evidence](consolidation-df124/ordered-prune.md). A future extension must independently qualify age-dense or exact point routes without changing validation.
+
+[Retire batching results](consolidation-df124/retire-batch-study.md). The current retirement implementation remains unchanged.
+
+### Cache retirement after the broad prune milestone
+
+- Batching retirement notes in windows of 32 or 128 made no reliable end-to-end improvement (see the linked study). Keep exact per-digest publication and conservative purge behavior. If testing immutable snapshot or copy-on-write sharing, show that current callers never edit the shared set, a later note cannot mutate a set in use, and the cost is not simply shifted to the first writer after every purge.
+- Scope no-op maintenance separately: cost the precise purge after an unchanged protection-only prune against a genuinely needed GC/compaction purge, including live read/cache interactions. Do not skip caches' presence checks merely because the retirement digest set is empty.
