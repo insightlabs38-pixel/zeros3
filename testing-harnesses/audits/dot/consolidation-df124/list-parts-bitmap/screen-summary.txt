@@ -1,0 +1,15 @@
+dense-10000 mark0-limit1000 time_us 764.656 -> 102.226 B/op 90112 -> 8192
+dense-10000 mark0-limit64 time_us 717.775 -> 77.778 B/op 82432 -> 512
+dense-10000 mark9000-limit64 time_us 167.225 -> 66.689 B/op 82432 -> 512
+dense-4096 mark0-limit1000 time_us 258.248 -> 48.155 B/op 40960 -> 8192
+dense-4096 mark0-limit64 time_us 254.388 -> 33.629 B/op 33280 -> 512
+dense-4096 mark9000-limit64 time_us 42.748 -> 27.784 B/op 32768 -> 0
+sparse-1024 mark0-limit1000 time_us 63.685 -> 23.255 B/op 16384 -> 8192
+sparse-1024 mark0-limit64 time_us 54.173 -> 8.692 B/op 8704 -> 512
+sparse-1024 mark9000-limit64 time_us 13.370 -> 8.136 B/op 8704 -> 512
+sparse-256 mark0-limit1000 time_us 13.108 -> 4.937 B/op 4352 -> 2304
+sparse-256 mark0-limit64 time_us 11.250 -> 2.897 B/op 2560 -> 512
+sparse-256 mark9000-limit64 time_us 2.813 -> 2.202 B/op 2272 -> 224
+tiny mark0-limit1000 time_us 0.207 -> 0.235 B/op 128 -> 128
+tiny mark0-limit64 time_us 0.221 -> 0.238 B/op 128 -> 128
+tiny mark9000-limit64 time_us 0.144 -> 0.136 B/op 72 -> 72

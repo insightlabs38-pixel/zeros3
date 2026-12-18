@@ -1,0 +1,107 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/xml"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+)
+
+// Both variants open the same fixture. The control also tests recovery from
+// the just-written journal by closing and reopening it before serving.
+func TestAuditPartBitmapDurableSigned(t *testing.T) {
+	dir := os.Getenv("AUDIT_PART_FIXTURE")
+	if dir == "" {
+		t.Fatal("set AUDIT_PART_FIXTURE")
+	}
+	_, e := os.Stat(filepath.Join(dir, "FORMAT.json"))
+	build := os.IsNotExist(e)
+	if e != nil && !build {
+		t.Fatal(e)
+	}
+	s, e := OpenStore(dir)
+	mustOK(t, e)
+	if build {
+		mustOK(t, s.CreateBucket("audit"))
+		for _, shape := range []string{"dense", "sparse"} {
+			id, e := s.CreateMultipartUpload("audit", shape, "application/octet-stream", nil)
+			mustOK(t, e)
+			limit, mul := 4096, 1
+			if shape == "sparse" {
+				limit, mul = 2048, 4
+			}
+			for i := limit; i > 0; i-- {
+				_, e = s.UploadPart("audit", shape, id, i*mul, []byte(fmt.Sprintf("part-%d", i)))
+				mustOK(t, e)
+			}
+			_, e = s.UploadPart("audit", shape, id, 1024, []byte("replacement"))
+			mustOK(t, e)
+		}
+		s.ns.wg.Wait()
+		s.Close()
+		s, e = OpenStore(dir)
+		mustOK(t, e)
+	}
+	defer s.Close()
+	creds := Credentials{AccessKeyID: "AKIATESTACCESSKEY0001", SecretAccessKey: "TestSecretKeyForZeroS3UnitTests0123456789"}
+	signer := testSigner{accessKey: creds.AccessKeyID, secretKey: creds.SecretAccessKey, region: "us-east-1"}
+	ts := httptest.NewServer(NewServer(s, creds, "us-east-1"))
+	defer ts.Close()
+	for _, shape := range []string{"dense", "sparse"} {
+		var id string
+		var want []int
+		for k, u := range s.uploads {
+			if u.key != shape {
+				continue
+			}
+			id = k
+			for n := range u.parts {
+				want = append(want, n)
+			}
+		}
+		slices.Sort(want)
+		if id == "" || len(want) < 2048 {
+			t.Fatalf("missing reopened %s fixture", shape)
+		}
+		for _, q := range []struct{ marker, limit int }{{0, 1}, {0, 64}, {63, 64}, {64, 64}, {1023, 64}, {3072, 1000}, {3888, 1000}, {8000, 500}, {9000, 64}, {10000, 64}, {10000, 0}} {
+			v := url.Values{"uploadId": {id}, "part-number-marker": {fmt.Sprint(q.marker)}, "max-parts": {fmt.Sprint(q.limit)}}
+			resp := doSignedRequest(t, ts.Client(), ts.URL, signer, http.MethodGet, "/audit/"+shape+"?"+v.Encode(), nil, nil)
+			payload, e := io.ReadAll(resp.Body)
+			resp.Body.Close()
+			mustOK(t, e)
+			if resp.StatusCode != 200 {
+				t.Fatalf("GET %s: %d %s", shape, resp.StatusCode, payload)
+			}
+			var page listPartsResult
+			mustOK(t, xml.Unmarshal(payload, &page))
+			i, _ := slices.BinarySearch(want, q.marker+1)
+			end := min(i+q.limit, len(want))
+			if q.limit == 0 {
+				end = i
+			}
+			truncated := q.limit > 0 && end < len(want)
+			if len(page.Part) != end-i || page.IsTruncated != truncated {
+				t.Fatalf("shape %s marker=%d cap=%d wrong count/truncation", shape, q.marker, q.limit)
+			}
+			for j, v := range page.Part {
+				if v.PartNumber != want[i+j] {
+					t.Fatalf("wrong part at %s marker=%d cap=%d row=%d", shape, q.marker, q.limit, j)
+				}
+				if v.PartNumber == 1024 && v.Size != int64(len("replacement")) {
+					t.Fatal("did not return the durable replacement")
+				}
+			}
+			if truncated && page.NextPartNumberMarker != want[end-1] {
+				t.Fatal("wrong next part marker")
+			}
+			t.Logf("XML %s marker=%d limit=%d sha256=%x", shape, q.marker, q.limit, sha256.Sum256(payload))
+		}
+	}
+}

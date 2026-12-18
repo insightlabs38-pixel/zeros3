@@ -1,0 +1,48 @@
+ext4-original dense 10
+ stock  6 p95=5.283ms p99=18.792ms read_rps=397.6 cpu=0.000s
+ bitmap 3 p95=7.024ms p99=24.157ms read_rps=398.8 cpu=0.000s
+  bracket 1 [('stock', 19.357), ('bitmap', 12.561), ('stock', 6.975)]
+  bracket 2 [('stock', 2.665), ('bitmap', 7.024), ('stock', 21.589)]
+  bracket 3 [('stock', 3.591), ('bitmap', 3.202), ('stock', 3.403)]
+ext4-original dense 2
+ stock  6 p95=9.274ms p99=15.451ms read_rps=1957.3 cpu=0.000s
+ bitmap 3 p95=13.954ms p99=20.122ms read_rps=1996.8 cpu=0.000s
+  bracket 1 [('stock', 4.175), ('bitmap', 13.954), ('stock', 3.459)]
+  bracket 2 [('stock', 19.413), ('bitmap', 13.994), ('stock', 21.878)]
+  bracket 3 [('stock', 5.444), ('bitmap', 9.477), ('stock', 13.103)]
+ext4-original sparse 10
+ stock  6 p95=4.183ms p99=10.084ms read_rps=398.0 cpu=0.000s
+ bitmap 3 p95=8.023ms p99=13.760ms read_rps=398.2 cpu=0.000s
+  bracket 1 [('stock', 28.136), ('bitmap', 2.98), ('stock', 4.35)]
+  bracket 2 [('stock', 2.334), ('bitmap', 34.005), ('stock', 4.015)]
+  bracket 3 [('stock', 3.831), ('bitmap', 8.023), ('stock', 5.676)]
+ext4-original sparse 2
+ stock  6 p95=3.771ms p99=10.299ms read_rps=1980.2 cpu=0.000s
+ bitmap 3 p95=3.293ms p99=5.689ms read_rps=1975.9 cpu=0.000s
+  bracket 1 [('stock', 1.897), ('bitmap', 2.145), ('stock', 4.17)]
+  bracket 2 [('stock', 11.078), ('bitmap', 10.889), ('stock', 3.373)]
+  bracket 3 [('stock', 2.781), ('bitmap', 3.293), ('stock', 4.275)]
+ext4 dense 2
+ stock  3 p95=8.250ms p99=31.058ms read_rps=1784.3 cpu=1.377s
+ bitmap 6 p95=5.528ms p99=16.919ms read_rps=1987.8 cpu=0.435s
+  bracket 1 [('bitmap', 8.317), ('stock', 9.775), ('bitmap', 1.834)]
+  bracket 2 [('bitmap', 10.437), ('stock', 8.25), ('bitmap', 2.74)]
+  bracket 3 [('bitmap', 1.872), ('stock', 6.984), ('bitmap', 15.995)]
+ext4 sparse 10
+ stock  3 p95=3.148ms p99=16.393ms read_rps=399.1 cpu=0.400s
+ bitmap 6 p95=2.898ms p99=8.523ms read_rps=398.6 cpu=0.167s
+  bracket 1 [('bitmap', 1.867), ('stock', 7.836), ('bitmap', 10.016)]
+  bracket 2 [('bitmap', 3.076), ('stock', 3.048), ('bitmap', 2.721)]
+  bracket 3 [('bitmap', 10.043), ('stock', 3.148), ('bitmap', 1.925)]
+tmpfs dense 2
+ stock  3 p95=1.918ms p99=6.894ms read_rps=1976.4 cpu=0.887s
+ bitmap 6 p95=0.319ms p99=1.129ms read_rps=1993.8 cpu=0.297s
+  bracket 1 [('bitmap', 0.322), ('stock', 1.918), ('bitmap', 0.322)]
+  bracket 2 [('bitmap', 0.255), ('stock', 1.711), ('bitmap', 0.478)]
+  bracket 3 [('bitmap', 0.317), ('stock', 2.726), ('bitmap', 0.294)]
+tmpfs sparse 10
+ stock  3 p95=0.667ms p99=2.102ms read_rps=399.8 cpu=0.190s
+ bitmap 6 p95=0.241ms p99=1.190ms read_rps=399.8 cpu=0.104s
+  bracket 1 [('bitmap', 0.234), ('stock', 0.577), ('bitmap', 0.175)]
+  bracket 2 [('bitmap', 0.631), ('stock', 0.76), ('bitmap', 0.264)]
+  bracket 3 [('bitmap', 0.248), ('stock', 0.667), ('bitmap', 0.233)]

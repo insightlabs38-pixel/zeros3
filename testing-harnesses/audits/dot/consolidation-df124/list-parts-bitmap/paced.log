@@ -1,0 +1,180 @@
+round=1 arm=stock shape=dense rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=10 readers=642 writers=256 writer_p50=1.565639ms writer_p95=19.357477ms writer_p99=31.307401ms elapsed=1.677612932s
+--- PASS: TestAuditPartBitmapPacedWriter (1.70s)
+PASS
+round=1 arm=stock shape=dense rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=2 readers=2554 writers=256 writer_p50=1.480936ms writer_p95=4.17529ms writer_p99=9.04002ms elapsed=1.291411252s
+--- PASS: TestAuditPartBitmapPacedWriter (1.34s)
+PASS
+round=1 arm=stock shape=sparse rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=10 readers=695 writers=256 writer_p50=1.362692ms writer_p95=28.136084ms writer_p99=36.960833ms elapsed=1.781831398s
+--- PASS: TestAuditPartBitmapPacedWriter (1.81s)
+PASS
+round=1 arm=stock shape=sparse rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=2 readers=2556 writers=256 writer_p50=1.153327ms writer_p95=1.896874ms writer_p99=3.024677ms elapsed=1.281237589s
+--- PASS: TestAuditPartBitmapPacedWriter (1.32s)
+PASS
+round=1 arm=bitmap shape=dense rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=10 readers=648 writers=256 writer_p50=1.798806ms writer_p95=12.561076ms writer_p99=31.62816ms elapsed=1.626797053s
+--- PASS: TestAuditPartBitmapPacedWriter (1.65s)
+PASS
+round=1 arm=bitmap shape=dense rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=2 readers=3485 writers=256 writer_p50=1.416448ms writer_p95=13.95425ms writer_p99=36.027114ms elapsed=1.811782331s
+--- PASS: TestAuditPartBitmapPacedWriter (1.84s)
+PASS
+round=1 arm=bitmap shape=sparse rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=10 readers=529 writers=256 writer_p50=1.081173ms writer_p95=2.979829ms writer_p99=4.836323ms elapsed=1.33083386s
+--- PASS: TestAuditPartBitmapPacedWriter (1.37s)
+PASS
+round=1 arm=bitmap shape=sparse rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=2 readers=2555 writers=256 writer_p50=1.196607ms writer_p95=2.144744ms writer_p99=5.689486ms elapsed=1.296312971s
+--- PASS: TestAuditPartBitmapPacedWriter (1.53s)
+PASS
+round=1 arm=stock shape=dense rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=10 readers=590 writers=256 writer_p50=1.646682ms writer_p95=6.974881ms writer_p99=35.064124ms elapsed=1.503194312s
+--- PASS: TestAuditPartBitmapPacedWriter (1.53s)
+PASS
+round=1 arm=stock shape=dense rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=2 readers=2544 writers=256 writer_p50=1.504081ms writer_p95=3.459464ms writer_p99=5.511362ms elapsed=1.28211754s
+--- PASS: TestAuditPartBitmapPacedWriter (1.31s)
+PASS
+round=1 arm=stock shape=sparse rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=10 readers=540 writers=256 writer_p50=1.480355ms writer_p95=4.350189ms writer_p99=17.473073ms elapsed=1.357040333s
+--- PASS: TestAuditPartBitmapPacedWriter (1.38s)
+PASS
+round=1 arm=stock shape=sparse rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=2 readers=2660 writers=256 writer_p50=1.269347ms writer_p95=4.169666ms writer_p99=25.660966ms elapsed=1.428528401s
+--- PASS: TestAuditPartBitmapPacedWriter (1.46s)
+PASS
+round=2 arm=stock shape=dense rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=10 readers=512 writers=256 writer_p50=1.340239ms writer_p95=2.664794ms writer_p99=5.238545ms elapsed=1.28247517s
+--- PASS: TestAuditPartBitmapPacedWriter (1.44s)
+PASS
+round=2 arm=stock shape=dense rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=2 readers=2743 writers=256 writer_p50=1.856694ms writer_p95=19.412833ms writer_p99=37.829449ms elapsed=1.750001285s
+--- PASS: TestAuditPartBitmapPacedWriter (1.78s)
+PASS
+round=2 arm=stock shape=sparse rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=10 readers=512 writers=256 writer_p50=1.291285ms writer_p95=2.333925ms writer_p99=4.963211ms elapsed=1.28308525s
+--- PASS: TestAuditPartBitmapPacedWriter (1.31s)
+PASS
+round=2 arm=stock shape=sparse rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=2 readers=2721 writers=256 writer_p50=1.930856ms writer_p95=11.077687ms writer_p99=32.27637ms elapsed=1.534594252s
+--- PASS: TestAuditPartBitmapPacedWriter (1.57s)
+PASS
+round=2 arm=bitmap shape=dense rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=10 readers=587 writers=256 writer_p50=1.568039ms writer_p95=7.024109ms writer_p99=24.157026ms elapsed=1.471965531s
+--- PASS: TestAuditPartBitmapPacedWriter (1.51s)
+PASS
+round=2 arm=bitmap shape=dense rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=2 readers=3331 writers=256 writer_p50=2.442148ms writer_p95=13.993556ms writer_p99=20.121582ms elapsed=1.666639219s
+--- PASS: TestAuditPartBitmapPacedWriter (1.70s)
+PASS
+round=2 arm=bitmap shape=sparse rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=10 readers=1300 writers=256 writer_p50=2.880191ms writer_p95=34.005025ms writer_p99=148.437761ms elapsed=3.255313084s
+--- PASS: TestAuditPartBitmapPacedWriter (3.34s)
+PASS
+round=2 arm=bitmap shape=sparse rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=2 readers=5249 writers=256 writer_p50=1.661851ms writer_p95=10.889069ms writer_p99=48.148502ms elapsed=2.656505702s
+--- PASS: TestAuditPartBitmapPacedWriter (2.70s)
+PASS
+round=2 arm=stock shape=dense rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=10 readers=973 writers=256 writer_p50=2.459255ms writer_p95=21.588873ms writer_p99=108.107005ms elapsed=2.447615604s
+--- PASS: TestAuditPartBitmapPacedWriter (2.47s)
+PASS
+round=2 arm=stock shape=dense rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=2 readers=5029 writers=256 writer_p50=2.605482ms writer_p95=21.87836ms writer_p99=132.229181ms elapsed=2.637204183s
+--- PASS: TestAuditPartBitmapPacedWriter (2.66s)
+PASS
+round=2 arm=stock shape=sparse rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=10 readers=524 writers=256 writer_p50=1.423419ms writer_p95=4.01485ms writer_p99=8.238584ms elapsed=1.312342781s
+--- PASS: TestAuditPartBitmapPacedWriter (1.34s)
+PASS
+round=2 arm=stock shape=sparse rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=2 readers=2548 writers=256 writer_p50=1.47255ms writer_p95=3.373075ms writer_p99=6.690918ms elapsed=1.29639069s
+--- PASS: TestAuditPartBitmapPacedWriter (1.35s)
+PASS
+round=3 arm=stock shape=dense rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=10 readers=516 writers=256 writer_p50=1.49599ms writer_p95=3.590794ms writer_p99=6.276331ms elapsed=1.293997139s
+--- PASS: TestAuditPartBitmapPacedWriter (1.31s)
+PASS
+round=3 arm=stock shape=dense rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=2 readers=2579 writers=256 writer_p50=1.901424ms writer_p95=5.444166ms writer_p99=9.128298ms elapsed=1.30167373s
+--- PASS: TestAuditPartBitmapPacedWriter (1.32s)
+PASS
+round=3 arm=stock shape=sparse rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=10 readers=512 writers=256 writer_p50=1.345891ms writer_p95=3.830511ms writer_p99=5.807323ms elapsed=1.285907506s
+--- PASS: TestAuditPartBitmapPacedWriter (1.31s)
+PASS
+round=3 arm=stock shape=sparse rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=2 readers=2560 writers=256 writer_p50=1.357128ms writer_p95=2.780726ms writer_p99=3.663373ms elapsed=1.281900929s
+--- PASS: TestAuditPartBitmapPacedWriter (1.30s)
+PASS
+round=3 arm=bitmap shape=dense rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=10 readers=512 writers=256 writer_p50=1.367283ms writer_p95=3.202117ms writer_p99=5.010808ms elapsed=1.281951261s
+--- PASS: TestAuditPartBitmapPacedWriter (1.30s)
+PASS
+round=3 arm=bitmap shape=dense rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=2 readers=2734 writers=256 writer_p50=1.375748ms writer_p95=9.476913ms writer_p99=13.781355ms elapsed=1.369193275s
+--- PASS: TestAuditPartBitmapPacedWriter (1.39s)
+PASS
+round=3 arm=bitmap shape=sparse rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=10 readers=552 writers=256 writer_p50=1.420525ms writer_p95=8.023338ms writer_p99=13.759822ms elapsed=1.386332195s
+--- PASS: TestAuditPartBitmapPacedWriter (1.41s)
+PASS
+round=3 arm=bitmap shape=sparse rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=2 readers=2560 writers=256 writer_p50=1.35065ms writer_p95=3.292562ms writer_p99=4.950146ms elapsed=1.286332443s
+--- PASS: TestAuditPartBitmapPacedWriter (1.32s)
+PASS
+round=3 arm=stock shape=dense rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=10 readers=512 writers=256 writer_p50=1.568539ms writer_p95=3.403229ms writer_p99=5.111399ms elapsed=1.28760792s
+--- PASS: TestAuditPartBitmapPacedWriter (1.31s)
+PASS
+round=3 arm=stock shape=dense rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=dense interval_ms=2 readers=3092 writers=256 writer_p50=2.105906ms writer_p95=13.103224ms writer_p99=21.77457ms elapsed=1.596315882s
+--- PASS: TestAuditPartBitmapPacedWriter (1.62s)
+PASS
+round=3 arm=stock shape=sparse rate=10
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=10 readers=540 writers=256 writer_p50=1.534978ms writer_p95=5.676027ms writer_p99=11.929145ms elapsed=1.362010679s
+--- PASS: TestAuditPartBitmapPacedWriter (1.39s)
+PASS
+round=3 arm=stock shape=sparse rate=2
+=== RUN   TestAuditPartBitmapPacedWriter
+    audit_parts_bitmap_paced_test.go:92: shape=sparse interval_ms=2 readers=2672 writers=256 writer_p50=1.446544ms writer_p95=4.274871ms writer_p99=13.906622ms elapsed=1.336952682s
+--- PASS: TestAuditPartBitmapPacedWriter (1.36s)
+PASS

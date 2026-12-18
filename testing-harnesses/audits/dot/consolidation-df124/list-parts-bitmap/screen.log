@@ -1,0 +1,186 @@
+=== RUN   TestAuditListPartBitmapMatchesCurrent
+--- PASS: TestAuditListPartBitmapMatchesCurrent (0.15s)
+PASS
+=== RUN   TestAuditListPartBitmapMatchesCurrent
+--- PASS: TestAuditListPartBitmapMatchesCurrent (0.03s)
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit64-2         	  726973	       198.7 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit1000-2       	  829846	       370.5 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark9000-limit64-2      	 1000000	       143.0 ns/op	      72 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit64-2   	   10000	     13479 ns/op	    2560 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit1000-2 	   10000	     13116 ns/op	    4352 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark9000-limit64-2         	   48711	      2994 ns/op	    2272 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit64-2           	    2433	     63111 ns/op	    8704 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit1000-2         	    2323	     65800 ns/op	   16384 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark9000-limit64-2        	   10000	     12496 ns/op	    8704 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit64-2            	     559	    278316 ns/op	   33280 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit1000-2          	     543	    258012 ns/op	   40960 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark9000-limit64-2         	    3826	     37725 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit64-2           	     200	    703131 ns/op	   82432 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit1000-2         	     198	    720422 ns/op	   90112 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark9000-limit64-2        	     846	    177307 ns/op	   82432 B/op	       2 allocs/op
+PASS
+round=1 arm=bitmap
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit64-2         	  426862	       618.3 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit1000-2       	  804972	       235.4 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark9000-limit64-2      	 1000000	       145.4 ns/op	      72 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit64-2   	   46924	      2897 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit1000-2 	   31180	      5147 ns/op	    2304 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark9000-limit64-2         	   69067	      2202 ns/op	     224 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit64-2           	   16590	      8692 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit1000-2         	    7378	     19716 ns/op	    8192 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark9000-limit64-2        	   16981	      8117 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit64-2            	    4413	     33261 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit1000-2          	    2797	     48155 ns/op	    8192 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark9000-limit64-2         	    5226	     26539 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit64-2           	    1591	     77778 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit1000-2         	    1514	    102226 ns/op	    8192 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark9000-limit64-2        	    1570	    133542 ns/op	     512 B/op	       1 allocs/op
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit64-2         	  559467	       231.1 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit1000-2       	  858285	       191.4 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark9000-limit64-2      	 1000000	       132.1 ns/op	      72 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit64-2   	   12267	     11521 ns/op	    2560 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit1000-2 	   10000	     16118 ns/op	    4352 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark9000-limit64-2         	   53773	      2729 ns/op	    2272 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit64-2           	    2623	     52759 ns/op	    8704 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit1000-2         	    2146	     63617 ns/op	   16384 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark9000-limit64-2        	   10000	     12764 ns/op	    8704 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit64-2            	     534	    248618 ns/op	   33280 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit1000-2          	     507	    257788 ns/op	   40960 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark9000-limit64-2         	    3613	     42786 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit64-2           	     212	    709136 ns/op	   82432 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit1000-2         	     151	   1429338 ns/op	   90112 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark9000-limit64-2        	     673	    198202 ns/op	   82432 B/op	       2 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit64-2         	  615906	       216.0 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit1000-2       	  713872	       206.2 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark9000-limit64-2      	 1000000	       144.5 ns/op	      72 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit64-2   	   12561	     11407 ns/op	    2560 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit1000-2 	   10000	     13100 ns/op	    4352 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark9000-limit64-2         	   51710	      2780 ns/op	    2272 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit64-2           	    2388	     56954 ns/op	    8704 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit1000-2         	    2338	     62871 ns/op	   16384 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark9000-limit64-2        	   10000	     12860 ns/op	    8704 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit64-2            	     594	    239130 ns/op	   33280 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit1000-2          	     570	    250148 ns/op	   40960 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark9000-limit64-2         	    3805	     42709 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit64-2           	     236	    913214 ns/op	   82432 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit1000-2         	     100	   1540488 ns/op	   90112 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark9000-limit64-2        	     818	    164419 ns/op	   82432 B/op	       2 allocs/op
+PASS
+round=2 arm=bitmap
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit64-2         	  599853	       238.3 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit1000-2       	  594871	       241.0 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark9000-limit64-2      	 1000000	       133.0 ns/op	      72 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit64-2   	   51145	      3170 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit1000-2 	   25798	      4937 ns/op	    2304 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark9000-limit64-2         	   67119	      2474 ns/op	     224 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit64-2           	   14910	      9726 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit1000-2         	    6090	     23255 ns/op	    8192 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark9000-limit64-2        	   17146	      8136 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit64-2            	    4300	     33629 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit1000-2          	    2996	     46997 ns/op	    8192 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark9000-limit64-2         	    4629	     27784 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit64-2           	    1597	    115105 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit1000-2         	    1276	    132527 ns/op	    8192 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark9000-limit64-2        	    2089	     66689 ns/op	     512 B/op	       1 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit64-2         	  579621	       297.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit1000-2       	  766557	       207.6 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark9000-limit64-2      	 1000000	       158.0 ns/op	      72 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit64-2   	   13128	     11093 ns/op	    2560 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit1000-2 	   10000	     16976 ns/op	    4352 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark9000-limit64-2         	   47673	      2843 ns/op	    2272 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit64-2           	    2895	     53191 ns/op	    8704 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit1000-2         	    2505	     63754 ns/op	   16384 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark9000-limit64-2        	   10000	     13879 ns/op	    8704 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit64-2            	     601	    240692 ns/op	   33280 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit1000-2          	     589	    718817 ns/op	   40960 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark9000-limit64-2         	    3230	     43897 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit64-2           	     183	    774570 ns/op	   82432 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit1000-2         	     171	    808890 ns/op	   90112 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark9000-limit64-2        	     883	    158506 ns/op	   82432 B/op	       2 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit64-2         	  627427	       226.6 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit1000-2       	  860266	       220.1 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark9000-limit64-2      	 1000000	       156.6 ns/op	      72 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit64-2   	   13125	     10881 ns/op	    2560 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit1000-2 	   10000	     12313 ns/op	    4352 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark9000-limit64-2         	   46879	      2783 ns/op	    2272 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit64-2           	    2792	     51836 ns/op	    8704 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit1000-2         	    2318	     61033 ns/op	   16384 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark9000-limit64-2        	   10000	     28558 ns/op	    8704 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit64-2            	     537	    260159 ns/op	   33280 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit1000-2          	     578	    258483 ns/op	   40960 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark9000-limit64-2         	    3853	     36841 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit64-2           	     214	    726415 ns/op	   82432 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit1000-2         	     193	    703188 ns/op	   90112 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark9000-limit64-2        	     904	    156408 ns/op	   82432 B/op	       2 allocs/op
+PASS
+round=3 arm=bitmap
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit64-2         	  664675	       213.6 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit1000-2       	  802963	       195.3 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark9000-limit64-2      	 1000000	       135.7 ns/op	      72 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit64-2   	   51447	      2818 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit1000-2 	   30127	      4845 ns/op	    2304 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark9000-limit64-2         	   66022	      2180 ns/op	     224 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit64-2           	   17289	      8341 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit1000-2         	    8133	     34058 ns/op	    8192 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark9000-limit64-2        	   15476	     10382 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit64-2            	    4390	     34473 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit1000-2          	    3433	     51258 ns/op	    8192 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark9000-limit64-2         	    5298	     29692 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit64-2           	    1894	     74879 ns/op	     512 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit1000-2         	    1671	     99006 ns/op	    8192 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark9000-limit64-2        	    2269	     65492 ns/op	     512 B/op	       1 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit64-2         	  639752	       210.6 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark0-limit1000-2       	  843997	       202.7 ns/op	     128 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/tiny/mark9000-limit64-2      	 1000000	       133.8 ns/op	      72 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit64-2   	   13581	     10617 ns/op	    2560 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark0-limit1000-2 	   10000	     13081 ns/op	    4352 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-256/mark9000-limit64-2         	   51772	      6856 ns/op	    2272 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit64-2           	    2820	     55156 ns/op	    8704 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark0-limit1000-2         	    2020	     70489 ns/op	   16384 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/sparse-1024/mark9000-limit64-2        	    9183	     15033 ns/op	    8704 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit64-2            	     452	    272423 ns/op	   33280 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark0-limit1000-2          	     495	    273977 ns/op	   40960 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-4096/mark9000-limit64-2         	    3284	     43039 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit64-2           	     208	    681976 ns/op	   82432 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark0-limit1000-2         	     200	    701488 ns/op	   90112 B/op	       2 allocs/op
+BenchmarkAuditListPartsBitmap/dense-10000/mark9000-limit64-2        	     870	    170031 ns/op	   82432 B/op	       2 allocs/op
+PASS

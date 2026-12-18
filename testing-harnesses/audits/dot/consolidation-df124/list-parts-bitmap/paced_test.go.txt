@@ -1,0 +1,93 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"slices"
+	"strconv"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func TestAuditPartBitmapPacedWriter(t *testing.T) {
+	dir := os.Getenv("AUDIT_PART_FIXTURE")
+	key := os.Getenv("AUDIT_PART_KEY")
+	step, err := strconv.Atoi(os.Getenv("AUDIT_PART_RATE_MS"))
+	if dir == "" || step < 1 || err != nil || key != "dense" && key != "sparse" {
+		t.Fatal("set fixture, key and rate")
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	var id string
+	for k, u := range s.uploads {
+		if u.key == key {
+			id = k
+		}
+	}
+	if id == "" {
+		t.Fatal("upload missing")
+	}
+	stop := make(chan struct{})
+	var closeStop sync.Once
+	var ready, readers sync.WaitGroup
+	var got atomic.Int64
+	for i := 0; i < 4; i++ {
+		ready.Add(1)
+		readers.Add(1)
+		go func() {
+			defer readers.Done()
+			ticker := time.NewTicker(time.Duration(step) * time.Millisecond)
+			defer ticker.Stop()
+			ready.Done()
+			for {
+				select {
+				case <-stop:
+					return
+				case <-ticker.C:
+					page, e := s.ListPartsPage("audit", key, id, 0, 64)
+					if e != nil || len(page.parts) != 64 || !page.truncated {
+						t.Errorf("invalid page %v", e)
+						return
+					}
+					mul := 1
+					if key == "sparse" {
+						mul = 4
+					}
+					for j, part := range page.parts {
+						if part.partNumber != (j+1)*mul {
+							t.Errorf("wrong part %d", j)
+							return
+						}
+					}
+					got.Add(1)
+				}
+			}
+		}()
+	}
+	done := func() { closeStop.Do(func() { close(stop) }); readers.Wait() }
+	defer done()
+	ready.Wait()
+	ticker := time.NewTicker(5 * time.Millisecond)
+	defer ticker.Stop()
+	lat := make([]time.Duration, 0, 256)
+	start := time.Now()
+	for i := 0; i < 256; i++ {
+		<-ticker.C
+		n := 4096 - (i % 64)
+		if key == "sparse" {
+			n = (2048 - (i % 64)) * 4
+		}
+		body := []byte(fmt.Sprintf("new-body-%06d", i))
+		t0 := time.Now()
+		_, err = s.UploadPart("audit", key, id, n, body)
+		mustOK(t, err)
+		lat = append(lat, time.Since(t0))
+	}
+	elapsed := time.Since(start)
+	done()
+	slices.Sort(lat)
+	t.Logf("shape=%s interval_ms=%d readers=%d writers=%d writer_p50=%s writer_p95=%s writer_p99=%s elapsed=%s", key, step, got.Load(), len(lat), lat[127], lat[(len(lat)*95+99)/100-1], lat[(len(lat)*99+99)/100-1], elapsed)
+}
