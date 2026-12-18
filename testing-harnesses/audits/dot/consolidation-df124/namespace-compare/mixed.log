@@ -1,0 +1,108 @@
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNSCompareMixed/short-only-2         	  175345	      1725 ns/op	    1270 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/one-in-five-deep-2   	   91310	      5786 ns/op	    2477 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/all-deep-2           	   22828	     14699 ns/op	    6928 B/op	      18 allocs/op
+PASS
+round=1 arm=direct
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNSCompareMixed/short-only-2         	  216711	      1702 ns/op	    1270 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/one-in-five-deep-2   	  135082	      2503 ns/op	    2477 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/all-deep-2           	   91464	      4120 ns/op	    6927 B/op	      18 allocs/op
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNSCompareMixed/short-only-2         	  184077	      1773 ns/op	    1270 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/one-in-five-deep-2   	  108206	      5738 ns/op	    2477 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/all-deep-2           	   29394	     11763 ns/op	    6926 B/op	      18 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNSCompareMixed/short-only-2         	  185113	      1663 ns/op	    1270 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/one-in-five-deep-2   	   99698	      3767 ns/op	    2477 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/all-deep-2           	   30393	     12143 ns/op	    6927 B/op	      18 allocs/op
+PASS
+round=2 arm=direct
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNSCompareMixed/short-only-2         	  141638	      3434 ns/op	    1270 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/one-in-five-deep-2   	  133605	      2722 ns/op	    2477 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/all-deep-2           	   65314	      4854 ns/op	    6927 B/op	      18 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNSCompareMixed/short-only-2         	  179593	      1772 ns/op	    1270 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/one-in-five-deep-2   	   83892	      4552 ns/op	    2477 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/all-deep-2           	   28396	     12521 ns/op	    6927 B/op	      18 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNSCompareMixed/short-only-2         	  182554	      2806 ns/op	    1270 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/one-in-five-deep-2   	   90198	      4604 ns/op	    2477 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/all-deep-2           	   23562	     13822 ns/op	    6928 B/op	      18 allocs/op
+PASS
+round=3 arm=direct
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNSCompareMixed/short-only-2         	  182010	      1793 ns/op	    1270 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/one-in-five-deep-2   	  154075	      2190 ns/op	    2477 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/all-deep-2           	   83043	      3959 ns/op	    6927 B/op	      18 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNSCompareMixed/short-only-2         	  189219	      2740 ns/op	    1270 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/one-in-five-deep-2   	   81680	      3715 ns/op	    2477 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/all-deep-2           	   33638	     11083 ns/op	    6927 B/op	      18 allocs/op
+PASS
+round=4 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNSCompareMixed/short-only-2         	  186039	      1720 ns/op	    1270 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/one-in-five-deep-2   	   99951	      3949 ns/op	    2477 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/all-deep-2           	   26492	     24961 ns/op	    6927 B/op	      18 allocs/op
+PASS
+round=4 arm=direct
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNSCompareMixed/short-only-2         	  193753	      1680 ns/op	    1270 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/one-in-five-deep-2   	  129477	      2852 ns/op	    2477 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/all-deep-2           	   89338	      4560 ns/op	    6927 B/op	      18 allocs/op
+PASS
+round=4 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNSCompareMixed/short-only-2         	  193694	      1772 ns/op	    1270 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/one-in-five-deep-2   	   85058	      8061 ns/op	    2477 B/op	      18 allocs/op
+BenchmarkAuditNSCompareMixed/all-deep-2           	   25658	     14746 ns/op	    6928 B/op	      18 allocs/op
+PASS

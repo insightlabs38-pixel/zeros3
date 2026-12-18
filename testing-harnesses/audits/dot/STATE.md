@@ -1,6 +1,7 @@
 # Audit checkpoint
 
-- [Fifteen-part cumulative patch](consolidation-df124/df124-consolidation.patch) and [independent byte-exact replay](consolidation-df124/replay.log) from DF124 `f6020da0439d4ae0cfb017bd66b943afba88cefd`. Last native implementation `94921a4b5647c8e645cde6aed7e33ea7186df474`; engine `1c7f61f4d8d6821904560c95b20c821e1ef01229`.
+- [Sixteen-part cumulative patch](consolidation-df124/df124-consolidation.patch) and [independent byte-exact replay](consolidation-df124/replay.log) from DF124 `f6020da0439d4ae0cfb017bd66b943afba88cefd`. Last native implementation `44e36ee07ea98a9697b94a8c582ba071a4e926bf`; engine `d5123ea56b364285c9d1e7c4045faa9c117b742c`.
+- [Namespace comparison](consolidation-df124/namespace-compare.md) uses allocation-free direct lexical relations with mixed-workload and signed replay evidence.
 - [Object LIST](consolidation-df124/object-list.md) avoids redundant cursor copies and empty-page snapshots and preserves a pending read error on a grouped seek.
 - [Multipart part bitmap](consolidation-df124/list-parts-bitmap.md) remains experimental: faster scans and exact signed output did not settle ext4 writer-tail behavior.
 - [Multipart cursor LIST](consolidation-df124/multipart-cursor.md) filters prefix misses before cursors and bounds flat-page selection. The [selection crossover study](consolidation-df124/multipart-selection-study.md) made no additional default change.

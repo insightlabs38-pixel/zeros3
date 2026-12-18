@@ -1,0 +1,180 @@
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	   47923	      4958 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	   46916	      5170 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  608852	       435.9 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	  913129	       255.6 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    1604	    148923 ns/op	  149974 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    7690	     49175 ns/op	   31512 B/op	     404 allocs/op
+PASS
+round=1 arm=direct
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	  163917	      1315 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	  194142	      1115 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  674095	       373.4 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	 1000000	       219.7 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    3781	     70390 ns/op	  149974 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    7422	     39586 ns/op	   31512 B/op	     404 allocs/op
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	   41973	      5403 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	   51627	     10646 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  452946	       544.1 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	  833088	       343.9 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    1467	    155896 ns/op	  149979 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    7078	     38668 ns/op	   31512 B/op	     404 allocs/op
+PASS
+round=1 arm=guarded
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	  145185	      1493 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	  214380	      1199 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  735207	       395.4 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	 1000000	       365.7 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    2614	     90653 ns/op	  149973 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    5970	     33623 ns/op	   31513 B/op	     404 allocs/op
+PASS
+round=1 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	   40054	      5705 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	   40305	      5388 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  570117	       434.3 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	  732768	       276.4 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    1465	    175865 ns/op	  149975 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    7407	     48953 ns/op	   31512 B/op	     404 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	   41997	      5544 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	   45666	      5000 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  673507	       400.8 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	  936034	       269.7 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    1671	    141741 ns/op	  149973 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    8640	     33309 ns/op	   31512 B/op	     404 allocs/op
+PASS
+round=2 arm=direct
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	  152059	      1377 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	  193189	      2931 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  608076	       388.2 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	 1000000	       250.6 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    3026	     76693 ns/op	  149975 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    6949	     33770 ns/op	   31513 B/op	     404 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	   43453	      5164 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	   48493	      4670 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  700502	       414.9 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	  996678	       428.6 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    1387	    172157 ns/op	  149977 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    6832	     32608 ns/op	   31512 B/op	     404 allocs/op
+PASS
+round=2 arm=guarded
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	  141426	      1471 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	  214083	      1075 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  592648	       383.0 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	 1000000	       255.3 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    3608	     70357 ns/op	  149974 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    7840	     73212 ns/op	   31512 B/op	     404 allocs/op
+PASS
+round=2 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	   36222	      5614 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	   51314	      5355 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  669639	       405.8 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	  858344	       254.5 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    1684	    145376 ns/op	  149974 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    6861	     34584 ns/op	   31512 B/op	     404 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	   45636	      5222 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	   46599	      8117 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  558500	       412.1 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	  813235	       250.6 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    1614	    146808 ns/op	  149974 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    7036	     30751 ns/op	   31512 B/op	     404 allocs/op
+PASS
+round=3 arm=direct
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	  167598	      1520 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	  169454	      1185 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  706375	       371.8 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	 1000000	       346.9 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    1347	    183995 ns/op	  149973 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    7563	     32455 ns/op	   31512 B/op	     404 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	   43604	      5256 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	   49369	      4777 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  553352	       439.9 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	 1000000	       256.6 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    1550	    149771 ns/op	  149975 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    7322	     31496 ns/op	   31512 B/op	     404 allocs/op
+PASS
+round=3 arm=guarded
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	  143256	      2716 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	  212179	      1399 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  625089	       418.1 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	 1000000	       250.2 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    2584	     86781 ns/op	  149975 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    6922	     32975 ns/op	   31512 B/op	     404 allocs/op
+PASS
+round=3 arm=stock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkAuditNamespaceCompareServing/deep-hit-2         	   47108	      5359 ns/op	    1200 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-miss-2        	   48730	      5050 ns/op	    1024 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-hit-2        	  625870	       886.1 ns/op	     192 B/op	       3 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-miss-2       	  747166	       308.6 ns/op	      24 B/op	       1 allocs/op
+BenchmarkAuditNamespaceCompareServing/deep-scan-2        	    1226	    201854 ns/op	  149980 B/op	     404 allocs/op
+BenchmarkAuditNamespaceCompareServing/short-scan-2       	    6532	     32141 ns/op	   31512 B/op	     404 allocs/op
+PASS

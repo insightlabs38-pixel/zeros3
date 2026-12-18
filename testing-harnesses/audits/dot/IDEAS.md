@@ -928,3 +928,8 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 - CLI history sorting still happens under the store lock. Validate immutable cloned rows and measure a wide real history before considering a separate unlock-before-sort or preordered fast path. This is distinct from S3 Object LIST.
 
 - Namespace byte/string comparison is a separate microarchitecture question. Direct Go relations were allocation-free and reduced long-prefix hit/miss timings 3–4× in the first materialized-index panel; generic and conversion-based calls copied 1 KiB keys. The ordinary short continuation case needs mixed/short-only controls before adoption. No unsafe aliases or default change here.
+
+### Namespace comparator follow-up
+
+- Direct Go lexical comparisons were carried after the independent mixed controls. Keep generic/library conversions and the first-byte special case out: extra copies on long keys or no useful paired advantage drove that decision. Characterize Linux arm64 performance and native compiler code generation separately from cross-build correctness; do not transfer measured amd64 numbers.
+- The existing grouped LIST seek threshold affects which pages a scan touches. Rather than skipping earlier, price same-destination seeks that reuse a currently verified page and avoid repositioning already-ahead overlay iterators. Preserve the pending read-error guard and snapshot immutability. Validate on fanout 4/12/32/256/1024, short pages and warm/reopened cache; record actual base-page reads and exact tokens. No new persistent index or relaxed checksum rule.

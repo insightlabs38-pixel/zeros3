@@ -1,0 +1,124 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func auditCompareKey(i int) string {
+	return "nested/" + strings.Repeat("répertoire-雪/", 55) + fmt.Sprintf("%05d", i)
+}
+
+func auditCompareDeepFixture(t testing.TB) *Store {
+	t.Helper()
+	dir := os.Getenv("AUDIT_DEEP_KEY_FIXTURE")
+	if dir == "" {
+		t.Fatal("set AUDIT_DEEP_KEY_FIXTURE")
+	}
+	_, e := os.Stat(filepath.Join(dir, "FORMAT.json"))
+	build := os.IsNotExist(e)
+	if e != nil && !build {
+		t.Fatal(e)
+	}
+	s, e := OpenStore(dir)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if build {
+		for _, bucket := range []string{"deep", "short"} {
+			if e = s.CreateBucket(bucket); e != nil {
+				t.Fatal(e)
+			}
+		}
+		for i := 0; i < 2048; i++ {
+			if _, e = s.PutObject("deep", auditCompareKey(i), []byte("x"), "text/plain", nil); e != nil {
+				t.Fatal(e)
+			}
+			if _, e = s.PutObject("short", fmt.Sprintf("k%05d", i), []byte("y"), "text/plain", nil); e != nil {
+				t.Fatal(e)
+			}
+		}
+		if e = s.nsPublishNow(1); e != nil {
+			t.Fatal(e)
+		}
+		s.ns.wg.Wait()
+		s.Close()
+		s, e = OpenStore(dir)
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	if s.buckets["deep"].count != 2048 || s.buckets["short"].count != 2048 || s.ns.gen == nil {
+		t.Fatal("deep-key fixture not fully reopened")
+	}
+	return s
+}
+
+func TestAuditListLargeSharedPrefix(t *testing.T) {
+	s := auditCompareDeepFixture(t)
+	defer s.Close()
+	for _, b := range []string{"deep", "short"} {
+		key := func(i int) string {
+			if b == "deep" {
+				return auditCompareKey(i)
+			}
+			return fmt.Sprintf("k%05d", i)
+		}
+		for _, i := range []int{0, 511, 1535, 1988} {
+			page, e := s.ListObjectsV2(b, "", "", key(i), 64)
+			mustOK(t, e)
+			end := min(2048, i+1+64)
+			if len(page.contents) != end-i-1 || page.truncated != (end < 2048) {
+				t.Fatalf("page shape, bucket=%s index=%d", b, i)
+			}
+			for j, v := range page.contents {
+				if v.key != key(i+1+j) {
+					t.Fatalf("key mismatch bucket=%s index=%d row=%d", b, i, j)
+				}
+			}
+		}
+	}
+}
+
+func BenchmarkAuditNamespaceCompareServing(b *testing.B) {
+	s := auditCompareDeepFixture(b)
+	defer s.Close()
+	for _, k := range []struct {
+		name, bucket, key string
+		match             bool
+	}{
+		{"deep-hit", "deep", auditCompareKey(1529), true},
+		{"deep-miss", "deep", auditCompareKey(1529) + "-miss", false},
+		{"short-hit", "short", "k01529", true},
+		{"short-miss", "short", "k01529-miss", false},
+	} {
+		b.Run(k.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				s.mu.Lock()
+				v, err := s.objFind(k.bucket, k.key)
+				s.mu.Unlock()
+				if err != nil || (v != nil) != k.match {
+					b.Fatalf("point shape got=%v err=%v", v, err)
+				}
+			}
+		})
+	}
+	for _, k := range []struct{ name, bucket, marker string }{
+		{"deep-scan", "deep", auditCompareKey(1023)},
+		{"short-scan", "short", "k01023"},
+	} {
+		b.Run(k.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				page, err := s.ListObjectsV2(k.bucket, "", "", k.marker, 128)
+				if err != nil || len(page.contents) != 128 || !page.truncated {
+					b.Fatalf("scan shape %v", err)
+				}
+			}
+		})
+	}
+}

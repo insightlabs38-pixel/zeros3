@@ -1,0 +1,56 @@
+package main
+
+import (
+	"fmt"
+	"testing"
+)
+
+func BenchmarkAuditNSCompareMixed(b *testing.B) {
+	s := auditCompareDeepFixture(b)
+	defer s.Close()
+	type query struct {
+		bucket, key string
+		scan, hit   bool
+	}
+	for _, mode := range []struct {
+		name  string
+		every int
+	}{
+		{"short-only", 0}, {"one-in-five-deep", 5}, {"all-deep", 1},
+	} {
+		qs := make([]query, 256)
+		for i := range qs {
+			n := (i * 173) % 1800
+			deep := mode.every > 0 && i%mode.every == 0
+			q := query{bucket: "short", key: fmt.Sprintf("k%05d", n), scan: i%7 == 0, hit: i%3 != 0}
+			if deep {
+				q.bucket, q.key = "deep", auditCompareKey(n)
+			}
+			if !q.scan && !q.hit {
+				q.key += "-missing"
+			}
+			qs[i] = q
+		}
+		b.Run(mode.name, func(b *testing.B) {
+			i := 0
+			b.ReportAllocs()
+			for b.Loop() {
+				q := qs[i&255]
+				i++
+				if q.scan {
+					page, e := s.ListObjectsV2(q.bucket, "", "", q.key, 32)
+					if e != nil || len(page.contents) != 32 || !page.truncated {
+						b.Fatalf("scan invalid: %v", e)
+					}
+				} else {
+					s.mu.Lock()
+					v, e := s.objFind(q.bucket, q.key)
+					s.mu.Unlock()
+					if e != nil || (v != nil) != q.hit {
+						b.Fatalf("point invalid: %v", e)
+					}
+				}
+			}
+		})
+	}
+}
