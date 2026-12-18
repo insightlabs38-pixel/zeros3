@@ -1,0 +1,123 @@
+== Stock ==
+=== RUN   TestAuditOffloadKeptDefaultHold
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=true
+    offload_default_holdup_test.go:135: after final snapshot removal: scheduler due=false forced verified offload=1 bytes=12873
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=false
+    offload_default_holdup_test.go:135: after final snapshot removal: scheduler due=false forced verified offload=1 bytes=12873
+--- PASS: TestAuditOffloadKeptDefaultHold (0.03s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=true (0.02s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=false (0.01s)
+=== RUN   TestAuditOffloadKeptDefaultHold
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=true
+    offload_default_holdup_test.go:135: after final snapshot removal: scheduler due=false forced verified offload=1 bytes=12873
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=false
+    offload_default_holdup_test.go:135: after final snapshot removal: scheduler due=false forced verified offload=1 bytes=12873
+--- PASS: TestAuditOffloadKeptDefaultHold (0.03s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=true (0.01s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=false (0.01s)
+=== RUN   TestAuditOffloadKeptDefaultHold
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=true
+    offload_default_holdup_test.go:135: after final snapshot removal: scheduler due=false forced verified offload=1 bytes=12873
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=false
+    offload_default_holdup_test.go:135: after final snapshot removal: scheduler due=false forced verified offload=1 bytes=12873
+--- PASS: TestAuditOffloadKeptDefaultHold (0.02s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=true (0.01s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=false (0.01s)
+PASS
+ok  	zeros3	0.086s
+
+== Blanket invalidation ==
+=== RUN   TestAuditOffloadKeptDefaultHold
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=true
+    offload_default_holdup_test.go:119: 1,024 retained controls, 6 unrelated hot prunes: 6 verified reclassification scans; 14.791518ms scan elapsed
+    offload_default_holdup_test.go:176: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=false
+    offload_default_holdup_test.go:176: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+--- PASS: TestAuditOffloadKeptDefaultHold (0.10s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=true (0.09s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=false (0.01s)
+=== RUN   TestAuditOffloadKeptDefaultHold
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=true
+    offload_default_holdup_test.go:119: 1,024 retained controls, 6 unrelated hot prunes: 6 verified reclassification scans; 12.563264ms scan elapsed
+    offload_default_holdup_test.go:176: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=false
+    offload_default_holdup_test.go:176: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+--- PASS: TestAuditOffloadKeptDefaultHold (0.08s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=true (0.07s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=false (0.01s)
+=== RUN   TestAuditOffloadKeptDefaultHold
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=true
+    offload_default_holdup_test.go:119: 1,024 retained controls, 6 unrelated hot prunes: 6 verified reclassification scans; 11.055277ms scan elapsed
+    offload_default_holdup_test.go:176: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=false
+    offload_default_holdup_test.go:176: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+--- PASS: TestAuditOffloadKeptDefaultHold (0.08s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=true (0.07s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=false (0.01s)
+PASS
+ok  	zeros3	0.262s
+
+== Scoped invalidation ==
+=== RUN   TestAuditOffloadKeptDefaultHold
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=true
+    offload_default_holdup_test.go:119: 1,024 retained controls, 6 unrelated hot prunes: 0 verified reclassification scans; 0s scan elapsed
+    offload_default_holdup_test.go:176: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=false
+    offload_default_holdup_test.go:176: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+--- PASS: TestAuditOffloadKeptDefaultHold (0.25s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=true (0.23s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=false (0.02s)
+=== RUN   TestAuditOffloadKeptDefaultHold
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=true
+    offload_default_holdup_test.go:119: 1,024 retained controls, 6 unrelated hot prunes: 0 verified reclassification scans; 0s scan elapsed
+    offload_default_holdup_test.go:176: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=false
+    offload_default_holdup_test.go:176: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+--- PASS: TestAuditOffloadKeptDefaultHold (0.08s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=true (0.07s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=false (0.01s)
+=== RUN   TestAuditOffloadKeptDefaultHold
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=true
+    offload_default_holdup_test.go:119: 1,024 retained controls, 6 unrelated hot prunes: 0 verified reclassification scans; 0s scan elapsed
+    offload_default_holdup_test.go:176: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+=== RUN   TestAuditOffloadKeptDefaultHold/snapshot=false
+    offload_default_holdup_test.go:176: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+--- PASS: TestAuditOffloadKeptDefaultHold (0.08s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=true (0.07s)
+    --- PASS: TestAuditOffloadKeptDefaultHold/snapshot=false (0.01s)
+PASS
+ok  	zeros3	0.420s
+
+== Large ext4 holdout ==
+=== RUN   TestAuditLargeOffloadHintHoldout
+=== RUN   TestAuditLargeOffloadHintHoldout/snapshot=true
+    offload_large_holdout_test.go:186: ext4 cold dir allocation: 1589248 -> 16384 bytes
+    offload_large_holdout_test.go:192: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=1589238
+=== RUN   TestAuditLargeOffloadHintHoldout/snapshot=false
+    offload_large_holdout_test.go:186: ext4 cold dir allocation: 1589248 -> 16384 bytes
+    offload_large_holdout_test.go:192: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=1589238
+--- PASS: TestAuditLargeOffloadHintHoldout (0.14s)
+    --- PASS: TestAuditLargeOffloadHintHoldout/snapshot=true (0.07s)
+    --- PASS: TestAuditLargeOffloadHintHoldout/snapshot=false (0.07s)
+=== RUN   TestAuditLargeOffloadHintHoldout
+=== RUN   TestAuditLargeOffloadHintHoldout/snapshot=true
+    offload_large_holdout_test.go:186: ext4 cold dir allocation: 1589248 -> 16384 bytes
+    offload_large_holdout_test.go:192: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=1589238
+=== RUN   TestAuditLargeOffloadHintHoldout/snapshot=false
+    offload_large_holdout_test.go:186: ext4 cold dir allocation: 1589248 -> 16384 bytes
+    offload_large_holdout_test.go:192: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=1589238
+--- PASS: TestAuditLargeOffloadHintHoldout (0.13s)
+    --- PASS: TestAuditLargeOffloadHintHoldout/snapshot=true (0.07s)
+    --- PASS: TestAuditLargeOffloadHintHoldout/snapshot=false (0.07s)
+=== RUN   TestAuditLargeOffloadHintHoldout
+=== RUN   TestAuditLargeOffloadHintHoldout/snapshot=true
+    offload_large_holdout_test.go:186: ext4 cold dir allocation: 1589248 -> 16384 bytes
+    offload_large_holdout_test.go:192: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=1589238
+=== RUN   TestAuditLargeOffloadHintHoldout/snapshot=false
+    offload_large_holdout_test.go:186: ext4 cold dir allocation: 1589248 -> 16384 bytes
+    offload_large_holdout_test.go:192: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=1589238
+--- PASS: TestAuditLargeOffloadHintHoldout (0.12s)
+    --- PASS: TestAuditLargeOffloadHintHoldout/snapshot=true (0.07s)
+    --- PASS: TestAuditLargeOffloadHintHoldout/snapshot=false (0.06s)
+PASS
+ok  	zeros3	0.399s

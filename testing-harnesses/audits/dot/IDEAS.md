@@ -886,3 +886,9 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 
 - The native no-idle guard changes only whether a futile eviction walk happens. Deferred release-time trimming is a **different policy**. The three-arm burst screen confirmed it leaves 256 instead of 4,096 idle handles at cap 256, but earlier [MA4750](ma4750/README.md) showed release-order-dependent reopen cost. Keep it out until next-hot and mixed-retirement controls justify adopting it. If a combined policy is revisited, compare access recency against release order; do not evict active readers or reject valid reads merely to enforce a cap.
 - The qualification runner must be serial per scratch directory across sandbox invocations. If revisiting T1 portability, preserve historical verdicts and price run-lock-based scratch ownership and boot identity for cached test images independently. Do not disable strict flake handling or reboot recovery checks.
+
+
+### Cold offload hint follow-up
+
+- The stale advisory hint after pruning a cold packed manifest or deleting the last snapshot was reproduced and is now carried narrowly. Keep cache classification, bundle timing and authorization separate. Test metadata relocation while a pack ID persists, frequent real cold-root churn, and holdouts under remote request/egress limits before broader invalidation or a background rescan policy.
+- [TapeOBS](https://www.usenix.org/conference/fast26/presentation/wang) separates background scheduling from data verification; keep that separation here (inference, not a tape policy port). [DisCoGC](https://www.usenix.org/conference/fast26/presentation/bian) separately prices reclaim and rewrite work. The ZeroS3 prototype records much lower local ext4 allocation after offload, not lower billed remote bytes or in-object discard.

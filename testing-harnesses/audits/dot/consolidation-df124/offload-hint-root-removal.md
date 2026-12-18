@@ -1,0 +1,11 @@
+# Cold offload scheduling after root removal
+
+Native commit `13883046b0ea14d354855d89e3f15bd50f141cb2`. The scheduler had kept previously protected pack IDs out of its candidate set even after the last live packed manifest disappeared. Carry a generation with the advisory cache, sampled **before** its verified live-root scan. Snapshot unlink invalidates the hint; pruning only wakes reconsideration if successfully pruned work included a manifest located in a cold pack. The journal, snapshot format, actual authority checks, checksum verification, and small-pack hold are unchanged.
+
+At the real 24-hour hold, branch controls reproduced the stale **not due** result three times after final snapshot removal and three after history-only pruning. The same immutable pack still carried live shared payload; the full authorized control verified 12,873 bytes and served exact retained bytes. A held snapshot still protected its manifest. The candidate schedules reconsideration after final root loss, while a younger small pack only schedules a wake. This is a scheduling correction, not a change to what is safe to offload.
+
+Under 1,024 retained objects and six unrelated hot prunes, blanket invalidation caused six full verified reclassifications in every trial (11.1–14.8 ms scan time per six). The selected cold-specific prune check caused none, without changing either positive control. This does not establish a service-tail or all-corpus performance result.
+
+Independent larger ext4 holdout: each of six trials (with and without a snapshot) verified 1,589,238 remote bytes and returned the original signed-loopback-backed data. The cold directory's allocated space went from 1,589,248 to 16,384 bytes including its stub/sidecar. This is **local** allocation on those fixtures, not a saving in remote billed bytes.
+
+Composed ordinary and ext4-race tests covered the new regression, protected snapshots, room to wait below the hold threshold, descriptor accounting, existing quiet and bundled offload controls, prune debt and crash cuts. Producer identity, all source-map anchors and Linux amd64/arm64 builds passed. [Receipts](offload-hint-tests.log) · [Combined scoped experiments](offload-hint-experiments.log) · [Large fixture](offload-large-holdout.go.txt) · [Price fixture](offload-hint-price.go.txt).

@@ -1,7 +1,7 @@
-From 01eb8daa399a9d7a0e3cda0b26ae9edf127a2712 Mon Sep 17 00:00:00 2001
+From 6839018587e18e494c3ce6a5d02a802f74197762 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:17:41 -0500
-Subject: [PATCH 01/10] Bound native archive reconstruction and verification
+Subject: [PATCH 01/11] Bound native archive reconstruction and verification
  memory
 
 ---
@@ -1501,10 +1501,10 @@ index 000000000..bae823d9f
 +	}
 +}
 
-From 3524305c19091293078b4afae5b7535fb8af5b0b Mon Sep 17 00:00:00 2001
+From 89bfd9d6687ec8d0ecf9391e4afe1fdc219f499a Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:20:04 -0500
-Subject: [PATCH 02/10] Bound namespace restore and snapshot metadata work
+Subject: [PATCH 02/11] Bound namespace restore and snapshot metadata work
 
 ---
  zeros3.go                              | 783 ++++++++++++++++++++-----
@@ -3113,10 +3113,10 @@ index 000000000..8753cb36c
 +	}
 +}
 
-From 269b16f5a557174a93642db21589299c9746736a Mon Sep 17 00:00:00 2001
+From 3f88223da7decdf8d4edc26cc3f8b7a448ba0479 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:21:58 -0500
-Subject: [PATCH 03/10] Reduce verified backup and remote maintenance work
+Subject: [PATCH 03/11] Reduce verified backup and remote maintenance work
 
 ---
  zeros3.go                                | 629 +++++++++++++++++------
@@ -4659,10 +4659,10 @@ index 000000000..68979f1b7
 +	}
 +}
 
-From 76ff5647b3f7ee9d0d4308a0accb7515b577f765 Mon Sep 17 00:00:00 2001
+From ced2a1285b8b5cd3aa023960e3af563f7413800e Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:23:52 -0500
-Subject: [PATCH 04/10] Consolidate signed serving and peer replication tuning
+Subject: [PATCH 04/11] Consolidate signed serving and peer replication tuning
 
 ---
  zeros3.go                            | 535 ++++++++++++++++++++-------
@@ -5974,10 +5974,10 @@ index 000000000..1cad8f2f6
 +	}
 +}
 
-From cf9776ef5e699f3dad0291c330d8604c36b4fa10 Mon Sep 17 00:00:00 2001
+From 948537ad5fed77d59a6762278c52d44cec3bb2df Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 16:40:43 -0500
-Subject: [PATCH 05/10] Drain checkpoint debt that arrives during publication
+Subject: [PATCH 05/11] Drain checkpoint debt that arrives during publication
 
 ---
  zeros3.go                               | 117 +++++++++++++-----------
@@ -6225,10 +6225,10 @@ index 000000000..686fe1102
 +	}
 +}
 
-From 6ade1a39019e14592fb8b029ba7f2280e6cd3a50 Mon Sep 17 00:00:00 2001
+From da1d1ea74ce52638b2e3d2e78be564f21cd217b2 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 18:10:59 -0500
-Subject: [PATCH 06/10] Checkpoint durable multipart-only journal debt
+Subject: [PATCH 06/11] Checkpoint durable multipart-only journal debt
 
 ---
  zeros3.go                              | 102 +++++++++++---------
@@ -6519,10 +6519,10 @@ index 000000000..40754462c
 +	}
 +}
 
-From 526197998f4665769a51497e89e26e7d36aded83 Mon Sep 17 00:00:00 2001
+From beb4d3cab2eae8f36ddd006c520bba7608306e40 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 18:15:55 -0500
-Subject: [PATCH 07/10] Checkpoint durable bucket-only journal debt
+Subject: [PATCH 07/11] Checkpoint durable bucket-only journal debt
 
 ---
  zeros3.go                                | 104 ++++++++++++-----------
@@ -6770,10 +6770,10 @@ index 000000000..4fee6a907
 +	}
 +}
 
-From 85a725803ae0d74e86383dfd3932c181cf813451 Mon Sep 17 00:00:00 2001
+From 737f42d40021d20fb34209454272676366369f9e Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 18:22:34 -0500
-Subject: [PATCH 08/10] Rearm journal debt after online prune checkpoint
+Subject: [PATCH 08/11] Rearm journal debt after online prune checkpoint
 
 ---
  zeros3.go                               | 93 ++++++++++++------------
@@ -7007,10 +7007,10 @@ index 000000000..cd3c9b071
 +	}
 +}
 
-From 9d9864a263aff1ed5df84114805e7a02025dc4fc Mon Sep 17 00:00:00 2001
+From 8f2f046902864575e12a2fdb7ea16e2418150c3a Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 18:26:53 -0500
-Subject: [PATCH 09/10] Sort frozen checkpoint metadata outside capture locks
+Subject: [PATCH 09/11] Sort frozen checkpoint metadata outside capture locks
 
 ---
  zeros3.go                            | 123 ++++++++++++++++-----------
@@ -7266,10 +7266,10 @@ index 000000000..d82d35ca1
 +	mustOK(t, os.Remove(p))
 +}
 
-From d6962d8989d5c3142994d08be1dfc33f62388713 Mon Sep 17 00:00:00 2001
+From 41948ecffea4fb5178771d8d15df05b63c34b545 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 17 Dec 2026 19:44:40 -0500
-Subject: [PATCH 10/10] Skip descriptor eviction walks when all handles are
+Subject: [PATCH 10/11] Skip descriptor eviction walks when all handles are
  held
 
 ---
@@ -7540,4 +7540,372 @@ index 000000000..96b034c7b
 +	}
 +	c.put(d)
 +	check(0)
++}
+
+From 978620a1dbadf83a8462eb73d54a26143dec303c Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 17 Dec 2026 19:57:42 -0500
+Subject: [PATCH 11/11] Refresh cold offload hints after relevant root removal
+
+---
+ zeros3.go                                 | 116 +++++++++-------
+ zeros3_consolidation_offload_hint_test.go | 162 ++++++++++++++++++++++
+ 2 files changed, 229 insertions(+), 49 deletions(-)
+ create mode 100644 zeros3_consolidation_offload_hint_test.go
+
+diff --git a/zeros3.go b/zeros3.go
+index 55e0ff88c..4426592dc 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102,51 +102,51 @@ import (
+ //    17361    Manifests (immutable, JSON)
+ //    19090    Visibility journal (append-only, checksummed)
+ //    21664    Store: format, namespace, and object CRUD
+-//    22529    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    28997    Version history/restore, history pruning, ListObjectsV2
+-//    29675    SigV4 authentication (header and presigned-URL)
+-//    30950    Request payload checksums and S3-shaped XML error/response types
+-//    31675    HTTP routing and S3 operation handlers
+-//    32542    Conditional operations (PUT/GET/HEAD preconditions)
+-//    34054    CopyObject
+-//    34340    Multipart upload
+-//    36271    Stats and reachability scanning
+-//    40899    Verify
+-//    41778    Store locking and safe offline GC
+-//    42110    Offline compaction (`zeros3 compact`)
+-//    43770    Pack reclamation and repacking (`zeros3 repack`)
+-//    46104    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    46564    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    50845    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    51357    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    51870    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    53103    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    57536    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    60737    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    61719    Delta sync client, credentials, and parallel transfer
+-//    66333    Bulk logical-chunk transport (v2)
+-//    67274    Recursive directory sync
+-//    68204    Remote replication (`zeros3 replicate`)
+-//    69574    Peer-assisted corruption repair (`zeros3 repair`)
+-//    70549    Namespace (prefix/bucket) replication
+-//    73453    Copy-on-write namespace fork (`zeros3 fork`)
+-//    73661    Snapshots and restore
+-//    76217    Structural diff and inspect (introspection)
+-//    78873    Portable snapshot bundles (`zeros3 bundle`)
+-//    80695    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    81575    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   101368    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   113814    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   121714    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   122800    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   124214    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   125446    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   126901    Verified decoded-window cache (B9)
+-//   129187    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   130543    Windowed and estimated similarity deltas (extracted dcore)
+-//   132802    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   140964    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   147236    CLI dispatch, HTTP server/startup, and main
++//    22531    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    28999    Version history/restore, history pruning, ListObjectsV2
++//    29689    SigV4 authentication (header and presigned-URL)
++//    30964    Request payload checksums and S3-shaped XML error/response types
++//    31689    HTTP routing and S3 operation handlers
++//    32556    Conditional operations (PUT/GET/HEAD preconditions)
++//    34068    CopyObject
++//    34354    Multipart upload
++//    36285    Stats and reachability scanning
++//    40913    Verify
++//    41792    Store locking and safe offline GC
++//    42124    Offline compaction (`zeros3 compact`)
++//    43784    Pack reclamation and repacking (`zeros3 repack`)
++//    46118    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    46578    Online maintenance: epochs, pins, live GC and repack (B4)
++//    50860    Optimization scheduling: dirty families, bounded slices (DF27)
++//    51372    Physical tiers: status and pack movement (`zeros3 tier`)
++//    51885    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    53118    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    57553    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    60754    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    61736    Delta sync client, credentials, and parallel transfer
++//    66350    Bulk logical-chunk transport (v2)
++//    67291    Recursive directory sync
++//    68221    Remote replication (`zeros3 replicate`)
++//    69591    Peer-assisted corruption repair (`zeros3 repair`)
++//    70566    Namespace (prefix/bucket) replication
++//    73470    Copy-on-write namespace fork (`zeros3 fork`)
++//    73678    Snapshots and restore
++//    76235    Structural diff and inspect (introspection)
++//    78891    Portable snapshot bundles (`zeros3 bundle`)
++//    80713    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    81593    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   101386    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   113832    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   121732    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   122818    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   124232    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   125464    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   126919    Verified decoded-window cache (B9)
++//   129205    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   130561    Windowed and estimated similarity deltas (extracted dcore)
++//   132820    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   140982    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   147254    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -21925,8 +21925,10 @@ type Store struct {
+ 	maintRawSaving map[[2]string]rawSample // protected by maintMu; samples of immutable fully raw packs (DF72)
+ 	// Section 13d5, protected by maintMu: cold packs the last offload kept
+ 	// local for their live manifests, and when collection last ran.
+-	offloadKept     map[string]bool
+-	remoteCollected time.Time
++	offloadKept       map[string]bool
++	offloadKeptEpoch  uint64        // captured by the serial placement runner
++	offloadRootsEpoch atomic.Uint64 // successful root removals invalidate its advisory hint
++	remoteCollected   time.Time
+ 	// remoteCollectDisabled is why this process's maintenance does not collect.
+ 	remoteCollectDisabled string
+ 	remoteRecheck         bool
+@@ -29397,6 +29399,7 @@ func (s *Store) ApplyHistoryPrune(res *HistoryPruneResult) error {
+ }
+ 
+ func (s *Store) applyHistoryPrune(res *HistoryPruneResult, frameTarget int) error {
++	before := res.VersionsPruned
+ 	defer s.purgeServingCaches()
+ 	defer func() { // whether or not every frame applied: forgetting only makes the next mark read more
+ 		shas := make([][32]byte, 0, len(res.Versions))
+@@ -29404,6 +29407,17 @@ func (s *Store) applyHistoryPrune(res *HistoryPruneResult, frameTarget int) erro
+ 			shas = append(shas, v.manSHA)
+ 		}
+ 		s.markMemoForget(shas)
++		// The offload hint only retains local cold packs that carry live
++		// manifest records. Ordinary pruning of hot metadata cannot change it.
++		if res.VersionsPruned > before {
++			st := s.packSnap()
++			for _, sha := range shas {
++				if loc, ok := st.lookup(sha); ok && st.packs[loc.pack].tier == tierCold {
++					s.offloadRootsEpoch.Add(1)
++					break
++				}
++			}
++		}
+ 	}()
+ 	if len(res.Versions) == 0 {
+ 		res.Applied = true
+@@ -50783,12 +50797,13 @@ func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
+ // fill a bundle or the oldest has waited remoteBundleHold; until then wake is
+ // when that falls due.
+ func (s *Store) offloadCandidates() (due bool, wake time.Time) {
++	keptCurrent := s.offloadKeptEpoch == s.offloadRootsEpoch.Load()
+ 	st := s.packSnap()
+ 	def := DefaultRemoteOffloadOptions()
+ 	var held int64
+ 	now := maintNow()
+ 	for i, p := range st.packs {
+-		if p.tier != tierCold || p.open || st.isGone(uint32(i)) || s.offloadKept[p.id] || remoteBodyAt(p.path) != nil {
++		if p.tier != tierCold || p.open || st.isGone(uint32(i)) || (keptCurrent && s.offloadKept[p.id]) || remoteBodyAt(p.path) != nil {
+ 			continue
+ 		}
+ 		if remoteBundleHold <= 0 || p.size >= def.BundleBelow {
+@@ -56492,6 +56507,7 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
+ 	// the reachability walk, metadata checks and authority folding are unchanged.
+ 	skipCohorts := opt.ignoreCohorts || opt.online && remoteBundleHold > 0
+ 	owners := map[int32]map[string]struct{}{}
++	keptEpoch := s.offloadRootsEpoch.Load()
+ 	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+ 		if skipCohorts {
+ 			return
+@@ -56530,6 +56546,7 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
+ 	}
+ 	if opt.online {
+ 		s.offloadKept = metadata
++		s.offloadKeptEpoch = keptEpoch
+ 	}
+ 	var cands []offloadMember
+ 	for i, p := range st.packs {
+@@ -75245,6 +75262,7 @@ func (s *Store) deleteSnapshot(id string) error {
+ 		}
+ 		return err
+ 	}
++	s.offloadRootsEpoch.Add(1)
+ 	s.snapMemoForget(id)
+ 	s.maintTouch()
+ 	return syncDir(filepath.Join(s.root, "snapshots"))
+@@ -119998,7 +120016,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "954757adbbbabcaae5451f428827dc91cbf0dee47970caa4b885b7ec91c0367a"
++const rgProducerSource = "c457af5e631dcac6cc7a75425ace9ff2894ca947f28ac94cc033d5f95fa8e402"
+ 
+ // END rgProducerSource
+ 
+diff --git a/zeros3_consolidation_offload_hint_test.go b/zeros3_consolidation_offload_hint_test.go
+new file mode 100644
+index 000000000..a4b9cdb55
+--- /dev/null
++++ b/zeros3_consolidation_offload_hint_test.go
+@@ -0,0 +1,162 @@
++// Research control: establish real mixed-pack topology before inferring a
++// stale advisory scheduling hint. Not a production regression until proven.
++package main
++
++import (
++	"bytes"
++	"fmt"
++	os "os"
++	"testing"
++	"time"
++)
++
++func TestConsolidationOffloadHintAfterRootRemoval(t *testing.T) {
++	for _, pin := range []bool{true, false} {
++		t.Run(fmt.Sprintf("snapshot=%t", pin), func(t *testing.T) { auditOffloadHold(t, pin) })
++	}
++}
++func auditOffloadHold(t *testing.T, pin bool) {
++	g1CDCSpecific(t, "layout")
++	if remoteBundleHold != 24*time.Hour {
++		t.Fatal("expected real production hold")
++	}
++	wantDue := true
++	r := newDF22Remote(t)
++	dir := t.TempDir()
++	s, err := OpenStore(dir)
++	mustOK(t, err)
++	mustOK(t, s.CreateBucket("b"))
++	body := b4Body(4312, 12<<10)
++	old, err := s.PutObject("b", "old", body, "application/octet-stream", nil)
++	mustOK(t, err)
++	s.sealSegments()
++	st := s.packSnap()
++	loc, ok := st.lookup(old.manifestSHA256)
++	if !ok || st.packs[loc.pack].open {
++		s.Close()
++		t.Fatal("fixture needs a sealed pack carrying the original manifest")
++	}
++	id, tier := st.packs[loc.pack].id, st.packs[loc.pack].tier
++	snapID := ""
++	if pin {
++		snapID = newUUIDv7()
++		entries, err := s.captureSnapshotEntries("b", "")
++		mustOK(t, err)
++		mustOK(t, s.publishSnapshot(snapshotDescriptorV1{
++			SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: snapID,
++			CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries,
++		}))
++	}
++	_, err = s.PutObject("b", "kept", body, "application/octet-stream", nil)
++	mustOK(t, err)
++	mustOK(t, s.Close())
++	_, err = tierMove(dir, tierMoveOptions{From: tier, To: tierCold, IDs: []string{id}, Apply: true})
++	mustOK(t, err)
++	df22Init(t, dir, r, "audit/kept-scheduler")
++	s, err = OpenStore(dir)
++	mustOK(t, err)
++	defer s.Close()
++	counts := func() (live, manifests int) {
++		t.Helper()
++		rr, err := s.reachabilityScan(false, nil)
++		mustOK(t, err)
++		if !rr.OK() {
++			t.Fatalf("audit fixture reachability: %+v", rr.Issues)
++		}
++		for _, u := range s.packUsagesLive(rr.liveSet()) {
++			if u.ID == id {
++				return u.LiveRecords, u.LiveManifestRecords
++			}
++		}
++		t.Fatal("unchanged pack disappeared")
++		return 0, 0
++	}
++	initial, meta := counts()
++	if meta == 0 || initial <= meta {
++		t.Fatalf("not a mixed pack: %d/%d", initial, meta)
++	}
++	opts := DefaultRemoteOffloadOptions()
++	opts.Apply, opts.online, opts.IDs = true, true, []string{id}
++	rep, err := s.remoteOffload(opts)
++	mustOK(t, err)
++	if rep.Packs != 0 || rep.KeptMetadata != 1 || !s.offloadKept[id] {
++		t.Fatalf("not retained by initial verified offload: %+v", rep)
++	}
++	// Hot history removal does not expire the hint for this cold pack.
++	df118Age(t, dir, remoteBundleHold+time.Hour)
++	_, err = s.PutObject("b", "unrelated", body, "application/octet-stream", nil)
++	mustOK(t, err)
++	_, err = s.PutObject("b", "unrelated", body, "application/octet-stream", map[string]string{"ver": "new"})
++	mustOK(t, err)
++	keepNone := 0
++	hot := mustPrunePlan(t, s, historyPruneOptions{Bucket: "b", Key: "unrelated", KeepLast: &keepNone})
++	if len(hot.Versions) != 1 {
++		t.Fatal("need one actual hot root to prune")
++	}
++	mustOK(t, s.ApplyHistoryPrune(&hot))
++	if due, wake := s.offloadCandidates(); due || !wake.IsZero() {
++		t.Fatal("hot history expired the cold metadata hint")
++	}
++	mustOK(t, s.DeleteObject("b", "old"))
++	zero := 0
++	prune := mustPrunePlan(t, s, historyPruneOptions{Bucket: "b", KeepLast: &zero})
++	mustOK(t, s.ApplyHistoryPrune(&prune))
++	if pin {
++		snap, err := s.readSnapshot(snapID)
++		mustOK(t, err)
++		if len(snap.Entries) != 1 {
++			t.Fatal("positive snapshot control is empty")
++		}
++		if l, m := counts(); l < 2 || m != 1 {
++			t.Fatalf("protected snapshot: live=%d metadata=%d", l, m)
++		}
++		man, err := s.readVerifiedManifest(snap.Entries[0].ManifestUUID, old.manifestSHA256)
++		mustOK(t, err)
++		got, err := s.readManifestRange(man, byteRange{0, man.TotalLength - 1})
++		mustOK(t, err)
++		if !bytes.Equal(got, body) {
++			t.Fatal("protected snapshot bytes changed")
++		}
++		protected, err := s.remoteOffload(opts)
++		mustOK(t, err)
++		if protected.Packs != 0 || protected.KeptMetadata != 1 {
++			t.Fatalf("full verified path did not protect the snapshot: %+v", protected)
++		}
++		mustOK(t, s.deleteSnapshot(snapID))
++	}
++	if l, m := counts(); l == 0 || m != 0 {
++		t.Fatalf("target needs live data but no live manifests: %d/%d", l, m)
++	}
++	targetNow := time.Now().Add(-time.Hour)
++	for _, pack := range s.packSnap().packs {
++		if pack.id == id && pack.tier == tierCold {
++			mustOK(t, os.Chtimes(pack.path, targetNow, targetNow))
++		}
++	}
++	early, wake := s.offloadCandidates()
++	if early || (!wake.IsZero()) != wantDue {
++		t.Fatalf("early due=%t wake=%v", early, wake)
++	}
++	df118Age(t, dir, remoteBundleHold+time.Hour)
++	due, _ := s.offloadCandidates()
++	if due != wantDue {
++		t.Fatalf("aged due=%t want=%t", due, wantDue)
++	}
++	rep, err = s.remoteOffload(opts)
++	mustOK(t, err)
++	if rep.Packs != 1 || rep.VerifyBytes == 0 {
++		t.Fatalf("fresh verified control didn't offload: %+v", rep)
++	}
++	_, got, err := s.GetObject("b", "kept")
++	mustOK(t, err)
++	if !bytes.Equal(got, body) {
++		t.Fatal("retained object bytes changed")
++	}
++	df22ReadAll(t, s, map[string][]byte{"kept": body, "unrelated": body})
++	v, err := s.Verify(true)
++	mustOK(t, err)
++	if !v.OK() {
++		t.Fatalf("deep proof: %+v", v.Issues)
++	}
++	t.Logf("after final snapshot removal: scheduler due=%t forced verified offload=%d bytes=%d", due, rep.Packs, rep.VerifyBytes)
 +}
