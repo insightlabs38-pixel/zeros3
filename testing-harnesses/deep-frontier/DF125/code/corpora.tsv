@@ -1,0 +1,11 @@
+set	family	source	package	member	kind
+dev	rollup-node	npm	@rollup/rollup-linux-x64-gnu	package/rollup.linux-x64-gnu.node	hist
+dev	caniuse-json	npm	caniuse-db	package/fulldata-json/data-2.0.json	hist
+dev	gotools-tree	gomod	golang.org/x/tools		tree
+holdout	esbuild-elf	npm	@esbuild/linux-x64	package/bin/esbuild	hist
+holdout	mdnbcd-json	npm	@mdn/browser-compat-data	package/data.json	hist
+holdout	echarts-js	npm	echarts	package/dist/echarts.js	hist
+holdout	babel-js	npm	@babel/standalone	package/babel.js	hist
+holdout	echarts-tgz	npm	echarts	*	opaque
+holdout	sqlalchemy-whl	pypi	sqlalchemy	cp312-cp312-manylinux*x86_64.whl	opaque
+holdout	clientgo-tree	gomod	k8s.io/client-go		tree
