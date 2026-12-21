@@ -103,48 +103,48 @@ import (
 //    19090    Visibility journal (append-only, checksummed)
 //    21664    Store: format, namespace, and object CRUD
 //    22531    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    29153    Version history/restore, history pruning, ListObjectsV2
-//    29975    SigV4 authentication (header and presigned-URL)
-//    31250    Request payload checksums and S3-shaped XML error/response types
-//    31975    HTTP routing and S3 operation handlers
-//    32842    Conditional operations (PUT/GET/HEAD preconditions)
-//    34354    CopyObject
-//    34640    Multipart upload
-//    36630    Stats and reachability scanning
-//    41312    Verify
-//    42191    Store locking and safe offline GC
-//    42523    Offline compaction (`zeros3 compact`)
-//    44183    Pack reclamation and repacking (`zeros3 repack`)
-//    46517    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    46977    Online maintenance: epochs, pins, live GC and repack (B4)
-//    51259    Optimization scheduling: dirty families, bounded slices (DF27)
-//    51771    Physical tiers: status and pack movement (`zeros3 tier`)
-//    52284    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    53517    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    57952    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    61248    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    62230    Delta sync client, credentials, and parallel transfer
-//    66844    Bulk logical-chunk transport (v2)
-//    67785    Recursive directory sync
-//    68715    Remote replication (`zeros3 replicate`)
-//    70085    Peer-assisted corruption repair (`zeros3 repair`)
-//    71060    Namespace (prefix/bucket) replication
+//    29154    Version history/restore, history pruning, ListObjectsV2
+//    29976    SigV4 authentication (header and presigned-URL)
+//    31251    Request payload checksums and S3-shaped XML error/response types
+//    31976    HTTP routing and S3 operation handlers
+//    32843    Conditional operations (PUT/GET/HEAD preconditions)
+//    34355    CopyObject
+//    34641    Multipart upload
+//    36631    Stats and reachability scanning
+//    41313    Verify
+//    42192    Store locking and safe offline GC
+//    42524    Offline compaction (`zeros3 compact`)
+//    44184    Pack reclamation and repacking (`zeros3 repack`)
+//    46518    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    46978    Online maintenance: epochs, pins, live GC and repack (B4)
+//    51260    Optimization scheduling: dirty families, bounded slices (DF27)
+//    51772    Physical tiers: status and pack movement (`zeros3 tier`)
+//    52285    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    53518    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    57953    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    61249    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    62231    Delta sync client, credentials, and parallel transfer
+//    66843    Bulk logical-chunk transport (v2)
+//    67784    Recursive directory sync
+//    68714    Remote replication (`zeros3 replicate`)
+//    70084    Peer-assisted corruption repair (`zeros3 repair`)
+//    71059    Namespace (prefix/bucket) replication
 //    73964    Copy-on-write namespace fork (`zeros3 fork`)
 //    74172    Snapshots and restore
-//    76729    Structural diff and inspect (introspection)
-//    79385    Portable snapshot bundles (`zeros3 bundle`)
-//    81207    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    82087    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   101892    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   114338    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   122238    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   123324    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   124738    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   125970    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   127425    Verified decoded-window cache (B9)
-//   129711    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   131067    Windowed and estimated similarity deltas (extracted dcore)
-//   133326    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//    76728    Structural diff and inspect (introspection)
+//    79384    Portable snapshot bundles (`zeros3 bundle`)
+//    81206    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    82086    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   101891    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   114337    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   122237    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   123323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   124737    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   125969    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   127424    Verified decoded-window cache (B9)
+//   129710    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   131066    Windowed and estimated similarity deltas (extracted dcore)
+//   133325    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
 //   141488    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
 //   147760    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
@@ -28021,6 +28021,7 @@ func parsePruneHistoryPayload(payload []byte) (journalPruneHistoryPayload, error
 	}
 	return p, validatePruneHistoryPayload(p)
 }
+
 func validatePruneHistoryPayload(p journalPruneHistoryPayload) error {
 	if len(p.Entries) == 0 {
 		return errors.New("prune-history: trailing data or no entries")
@@ -47539,9 +47540,6 @@ func (r *retireSet) dropUnswapped() {
 	maps.DeleteFunc(r.m, func(_ [2]string, e *retireEnt) bool { return !e.swapped })
 }
 
-// unlinkSwapped removes every retired pack file that left the locator. The
-// caller holds the reader lease and has drained the operations that could
-// still name them.
 // compareRetirePathKeys preserves the old concatenated key order.
 // Standard tiers are prefix-free; future tier names may not be.
 func compareRetirePathKeys(a, b [2]string) int {
@@ -47554,6 +47552,9 @@ func compareRetirePathKeys(a, b [2]string) int {
 	return cmp.Compare(a[0], b[0])
 }
 
+// unlinkSwapped removes every retired pack file that left the locator. The
+// caller holds the reader lease and has drained the operations that could
+// still name them.
 func (r *retireSet) unlinkSwapped(rep *MaintReport, fds *packFDCache) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -64727,13 +64728,13 @@ type nsEntry struct {
 	// prepareRestoreEntry), checked at the commit point as publishSyncManifest checks it.
 	expectAbsent bool
 	expectedETag string
-	idempotent   bool
 	man          manifestV1 // the manifest this entry publishes
 	verified     bool
-	recheck      *objectEntry // idempotent: the destination version found at the commit point
+	recheck      *objectEntry // expectAbsent: the destination version found at the commit point
 }
 
-// errNSRecheck: an idempotent entry found an existing destination at its commit point; whether that
+// errNSRecheck: a create-only entry found an existing destination at its commit point (a killed run's batch
+// can still be committing when its rerun reads the destination, or its identity was unknown); whether that
 // version is equivalent (unchanged) or not (a precondition failure) is decided from its manifest after
 // the group, outside the store lock. The version is immutable, so the answer is the commit point's.
 var errNSRecheck = errors.New("namespace batch: destination found at the commit point")
@@ -64862,7 +64863,7 @@ func (srv *Server) nsRead(req nsBatchRequest, ix *snapshotIndex, i int, out *nsB
 	case equivalent:
 		e.expectedETag = cur.etag
 	case !known:
-		e.expectAbsent, e.idempotent = true, true
+		e.expectAbsent = true
 	default:
 		*out = nsbCapture("conflict", func(w http.ResponseWriter) {
 			writeSyncError(w, http.StatusPreconditionFailed, "DestinationConflict", "destination already exists with different content")
@@ -64951,11 +64952,9 @@ func (srv *Server) nsVerify(entries []*nsEntry, out []nsBatchOutcome) {
 // nsCheck is an entry's precondition at the commit point, as publishSyncManifest's intent checks it.
 func (e *nsEntry) nsCheck(cur *objectEntry, exists bool) error {
 	switch {
-	case e.idempotent && exists:
+	case e.expectAbsent && exists:
 		e.recheck = cur
 		return errNSRecheck
-	case e.expectAbsent && exists:
-		return errSyncConflict
 	case e.expectedETag != "" && (!exists || cur.etag != e.expectedETag):
 		return errSyncConflict
 	}
@@ -73678,8 +73677,7 @@ type nativeReplWindow struct {
 	err                         error
 }
 
-// planNativeReplWindow describes both sides of a window (concurrently),
-// decides each object's commit or skip, and negotiates the distinct chunks.
+// useNativeCommitSizing reports whether items carry enough chunks that sizing their envelope beats encoding it.
 func useNativeCommitSizing(items []syncCommitRequest) bool {
 	left := 1024
 	for i := range items {
@@ -73724,6 +73722,8 @@ func exactNativeCommitEnvelope(items []syncCommitRequest) (int, bool) {
 	return n, true
 }
 
+// planNativeReplWindow describes both sides of a window (concurrently),
+// decides each object's commit or skip, and negotiates the distinct chunks.
 func planNativeReplWindow(cfg namespaceReplicateConfig, w *nativeReplWindow) error {
 	source, dest := make([]nativeBatchObject, len(w.objects)), make([]nativeBatchObject, len(w.objects))
 	for i, item := range w.objects {
@@ -76353,12 +76353,11 @@ func prepareRestoreObject(cfg restoreObjectConfig, described func(error)) (*rest
 	equivalent, known := descriptorIdentity(desc).match(destID)
 	var pre syncPrecondition
 	switch {
-	case !exists:
-		pre = syncPrecondition{expectAbsent: true}
+	case !exists, !known:
+		// ifUnchanged: a killed restore's commit may still land after this read, and equals this one.
+		pre = syncPrecondition{expectAbsent: true, ifUnchanged: true}
 	case equivalent:
 		pre = syncPrecondition{expectAbsent: false, expectedETag: etag}
-	case !known:
-		pre = syncPrecondition{expectAbsent: true, ifUnchanged: true}
 	default:
 		return nil, fmt.Errorf("restore: destination %s/%s already exists with different content (conflict)", cfg.Dest.Bucket, cfg.Dest.Key)
 	}
@@ -85197,9 +85196,7 @@ func (repSQLiteDecoder) Expand(c *repCall, emit func([32]byte)) error {
 	return nil
 }
 
-// sqliteReadRange writes bytes [off, off+n) of the database: the nodes and page
-// components the range touches, nothing else. The caller has validated the range
-// against the representation size.
+// parseSQLiteScopedNode validates a whole node of want entries and returns those in [lo, hi).
 func parseSQLiteScopedNode(nb []byte, want, lo, hi int64) ([]sqliteEntry, error) {
 	if lo < 0 || hi < lo || hi > want {
 		return nil, repCorrupt("SQLite scope")
@@ -85239,6 +85236,9 @@ func parseSQLiteScopedNode(nb []byte, want, lo, hi int64) ([]sqliteEntry, error)
 	return out, nil
 }
 
+// sqliteReadRange writes bytes [off, off+n) of the database: the nodes and page
+// components the range touches, nothing else. The caller has validated the range
+// against the representation size.
 func sqliteReadRange(c *repCall, off, n int64, w io.Writer) error {
 	rc, err := sqliteOf(c)
 	if err != nil {
@@ -96744,7 +96744,6 @@ func repZSnewMatchModelBounded(window, span, complete int64) *repZSmatchModel {
 	}
 	m.head = make([]uint32, 1<<hb)
 	return m
-
 }
 
 // Port source: zeros3-z3/zstdz3/model.go
@@ -96855,14 +96854,14 @@ func (m *repZSmatchModel) walk(v *repZSblockView, q int64, fn func(src int64) bo
 	}
 }
 
-// Port source: zeros3-z3/zstdz3/model.go
-
 type repZSshortHeadEntry struct{ hash, pos uint32 }
 
 func repZSshortHeadKey(h uint32) uint32 {
 	v := h * 0x9e3779b9
 	return v ^ (v >> 16)
 }
+
+// Port source: zeros3-z3/zstdz3/model.go
 func repZSlce(a, b []byte) int {
 	n := min(len(a), len(b))
 	i := 0
@@ -120522,7 +120521,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "ed0397cf8509e3acd013f004b7f88c524746522a2e69036d0dfb2b5a5fa889c2"
+const rgProducerSource = "29d318dc43f701e801d7f96169ca8a765f395be7ec5909a2d53c674046bef740"
 
 // END rgProducerSource
 
@@ -139918,9 +139917,10 @@ type ncNumcoreWDir struct {
 	Sum         [16]byte // SHA-256/128 of the decoded window
 }
 
-// TDir is the directory entry of one tensor.
+// ncNumcorePayloadStride is how many windows of a tensor share one payload restart offset.
 const ncNumcorePayloadStride = 64
 
+// TDir is the directory entry of one tensor.
 type ncNumcoreTDir struct {
 	DT       ncNumcoreDType
 	pRestart int32 // one plus the first entry for this tensor in Object.payloadRestarts; zero for small tensors

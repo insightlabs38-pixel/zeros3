@@ -423,6 +423,12 @@ func (b *fb08ThrottledBody) Read(p []byte) (int, error) {
 }
 
 func TestFB08NativeWireSelection(t *testing.T) {
+	// The chooser prices a wall-clock probe, and a preempted runner can make 4 KiB of DEFLATE look dearer than
+	// the whole transfer. The probe still runs; its price is fixed (TestDF39_NativeWireChooserBudget holds the
+	// time term itself), so which format each lane selects follows from its bytes and link alone.
+	oldProbe := nativeWireProbe
+	t.Cleanup(func() { nativeWireProbe = oldProbe })
+	nativeWireProbe = func(probe func()) time.Duration { probe(); return 100 * time.Microsecond }
 	_, src, creds, region := newSyncTestServer(t)
 	st := httptest.NewServer(src)
 	defer st.Close()

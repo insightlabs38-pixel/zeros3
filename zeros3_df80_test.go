@@ -222,6 +222,11 @@ func TestDF80DemandSlots(t *testing.T) {
 // record; the control (remoteReadahead off) keeps the old behaviour.
 func TestDF80Readahead(t *testing.T) {
 	t.Run("sequential", func(t *testing.T) {
+		// The overfetch bound is read-ahead's own. A loaded host also makes demand reads hedge late fills (DF98),
+		// which duplicates bytes on purpose under its own budget and tests; keep that out of this count.
+		oldHedge := remoteHedge
+		remoteHedge = false
+		t.Cleanup(func() { remoteHedge = oldHedge })
 		gets := map[bool]int64{}
 		for _, on := range []bool{false, true} {
 			old := remoteReadahead

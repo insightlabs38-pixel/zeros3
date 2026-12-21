@@ -341,6 +341,8 @@ func TestDF121ConcurrentWriters(t *testing.T) {
 		unch   int
 	}{
 		{"absent then created", nil, []byte("writer"), true, "writer", 0},
+		// a killed run's admitted batch landing between this run's read and its commit
+		{"absent then equivalent", nil, []byte("source object 5"), false, "source object 5", 1},
 		{"equivalent then overwritten", func(r *df121Run) { putObj(t, r.srv, "dst", "k005", []byte("source object 5")) }, []byte("writer"), true, "writer", 0},
 		{"unknown then equivalent", func(r *df121Run) { df121Legacy(t, r.srv, "dst", "k005", "old") }, []byte("source object 5"), false, "source object 5", 1},
 		{"unknown then different", func(r *df121Run) { df121Legacy(t, r.srv, "dst", "k005", "old") }, []byte("writer"), true, "writer", 0},
