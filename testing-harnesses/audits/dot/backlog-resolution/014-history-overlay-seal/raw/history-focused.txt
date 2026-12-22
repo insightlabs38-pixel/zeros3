@@ -1,0 +1,17 @@
+=== RUN   TestNSOverlayMatchesMap
+--- PASS: TestNSOverlayMatchesMap (0.01s)
+=== RUN   TestNSOverlaySnapshotsAreImmutable
+--- PASS: TestNSOverlaySnapshotsAreImmutable (0.05s)
+=== RUN   TestNamespaceGenerationAgainstModel
+--- PASS: TestNamespaceGenerationAgainstModel (0.06s)
+=== RUN   TestNamespaceReplaySpills
+--- PASS: TestNamespaceReplaySpills (0.01s)
+=== RUN   TestDF77SuffixMatchesReplay
+=== RUN   TestDF77SuffixMatchesReplay/cache=0
+=== RUN   TestDF77SuffixMatchesReplay/cache=1
+=== RUN   TestDF77SuffixMatchesReplay/cache=32
+--- PASS: TestDF77SuffixMatchesReplay (0.21s)
+    --- PASS: TestDF77SuffixMatchesReplay/cache=0 (0.04s)
+    --- PASS: TestDF77SuffixMatchesReplay/cache=1 (0.03s)
+    --- PASS: TestDF77SuffixMatchesReplay/cache=32 (0.02s)
+PASS

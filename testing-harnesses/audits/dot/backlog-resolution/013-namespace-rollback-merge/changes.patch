@@ -1,0 +1,155 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -25267,12 +25267,42 @@
+ 
+ // nsMergeOver returns base with every entry of top applied on a copy.
+ func nsMergeOver[V any](base, top *nsOverlay[V]) *nsOverlay[V] {
+-	out := base.clone()
+-	for _, b := range top.blocks {
+-		for _, e := range b {
+-			out.set(e.k, e.v)
++	// Sparse late writes can still copy the frozen block list and update a
++	// few blocks. For a substantial late cohort use a linear ordered merge.
++	if top.n < max(1024, base.n/8) {
++		out := base.clone()
++		for _, b := range top.blocks {
++			for _, e := range b {
++				out.set(e.k, e.v)
++			}
+ 		}
++		return out
+ 	}
++	const fill = nsBlockMax * 3 / 4
++	out := &nsOverlay[V]{blocks: make([][]nsKV[V], 0, (base.n+top.n+fill-1)/fill)}
++	var block []nsKV[V]
++	a, b := nsOvIter[V]{blocks: base.blocks}, nsOvIter[V]{blocks: top.blocks}
++	for a.valid() || b.valid() {
++		var row nsKV[V]
++		if !b.valid() || a.valid() && a.cur().k < b.cur().k {
++			row = a.cur()
++			a.next()
++		} else {
++			row = b.cur()
++			b.next()
++			if a.valid() && a.cur().k == row.k {
++				a.next() // top wins on equal keys, including tombstones
++			}
++		}
++		if len(block) == fill || block == nil {
++			block = make([]nsKV[V], 0, fill)
++			out.blocks = append(out.blocks, block)
++		}
++		block = append(block, row)
++		out.blocks[len(out.blocks)-1] = block
++		out.n++
++	}
++	out.bgen = make([]uint64, len(out.blocks))
+ 	return out
+ }
+ 
+--- /dev/null
++++ b/zeros3_backlog_overlay_merge_test.go
+@@ -0,0 +1,103 @@
++package main
++
++import (
++	"bytes"
++	"errors"
++	"fmt"
++	"testing"
++)
++
++func TestBacklogNamespaceLargeFailedFreezeMerge(t *testing.T) {
++	dir := t.TempDir()
++	s := b3Store(t, dir, true)
++	mustOK(t, s.CreateBucket("b"))
++	const frozen, late = 1600, 1100
++	for i := range frozen {
++		key := fmt.Sprintf("k/%05d", i)
++		mustPutObject(t, s, "b", key, []byte("old"), "text/plain", nil)
++		mustPutObject(t, s, "b", key, []byte("base"), "text/plain", nil)
++	}
++	s.commitMu.Lock()
++	snap, e := s.nsFreeze(true)
++	s.commitMu.Unlock()
++	mustOK(t, e)
++	// Keep the immutable views whose row values must remain unchanged.
++	oldObj, oldHist := snap.objOv.snapshot(), snap.histOv.snapshot()
++	for i := range late {
++		key := fmt.Sprintf("k/%05d", i)
++		if i%4 == 0 {
++			mustOK(t, s.DeleteObject("b", key))
++		} else {
++			mustPutObject(t, s, "b", key, []byte("late"), "text/plain", nil)
++		}
++		if i%5 == 0 {
++			mustPutObject(t, s, "b", fmt.Sprintf("extra/%05d", i), []byte("new"), "text/plain", nil)
++		}
++	}
++	if s.ns.objMut.n < 1024 || s.ns.histMut.n < 1024 {
++		t.Fatalf("late cohort too small: %d/%d", s.ns.objMut.n, s.ns.histMut.n)
++	}
++	fail := errors.New("test failed generation build")
++	if e = s.nsSwap(snap, nil, fail); !errors.Is(e, fail) {
++		t.Fatalf("restore after build failure: %v", e)
++	}
++	if s.ns.objFrozen != nil || s.ns.histFrozen != nil {
++		t.Fatal("frozen overlay not cleared")
++	}
++	for i := range frozen {
++		key := fmt.Sprintf("k/%05d", i)
++		old := nsOverlay[*objectEntry]{blocks: oldObj}
++		prev, ok := old.find("b\x00" + key)
++		if !ok || prev == nil || prev.size != 4 {
++			t.Fatal("frozen object view changed", key)
++		}
++		h := nsOverlay[[]*historyVersionEntry]{blocks: oldHist}
++		hv, ok := h.find("b\x00" + key)
++		if !ok || len(hv) != 1 || hv[0].size != 3 {
++			t.Fatal("frozen history view changed", key)
++		}
++	}
++	check := func(s *Store) {
++		t.Helper()
++		for i := range frozen {
++			key := fmt.Sprintf("k/%05d", i)
++			versions, _, e := s.ListVersions("b", key)
++			mustOK(t, e)
++			want := 1
++			if i < late {
++				want = 2
++			}
++			if len(versions) != want {
++				t.Fatalf("%s history %d != %d", key, len(versions), want)
++			}
++			_, body, e := s.GetObject("b", key)
++			if i < late && i%4 == 0 {
++				if e == nil {
++					t.Fatal("deleted object visible", key)
++				}
++				continue
++			}
++			expected := []byte("base")
++			if i < late {
++				expected = []byte("late")
++			}
++			if e != nil || !bytes.Equal(body, expected) {
++				t.Fatalf("%s body %q: %v", key, body, e)
++			}
++		}
++		for i := 0; i < late; i += 5 {
++			_, body, e := s.GetObject("b", fmt.Sprintf("extra/%05d", i))
++			if e != nil || !bytes.Equal(body, []byte("new")) {
++				t.Fatal("new late row missing", i, e)
++			}
++		}
++	}
++	check(s)
++	mustOK(t, s.nsConsolidate(true))
++	mustOK(t, s.Close())
++	s = b3Store(t, dir, true)
++	check(s)
++	if r, e := s.Verify(true); e != nil || !r.OK() {
++		t.Fatalf("deep verify: %v", e)
++	}
++}

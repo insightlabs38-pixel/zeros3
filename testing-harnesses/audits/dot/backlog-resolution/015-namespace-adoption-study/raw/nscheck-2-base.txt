@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNamespaceAdoptCheck
+=== RUN   TestBacklogNamespaceAdoptCheck/1000
+    zeros3_backlog_namespace_check_lab_test.go:57: mode=adopt n=1000 pages=12 elapsed=1.13697ms allocated=1029648 mallocs=418
+    zeros3_backlog_namespace_check_lab_test.go:74: mode=ordinary n=1000 pages=12 elapsed=463.806µs allocated=190080 mallocs=130
+=== RUN   TestBacklogNamespaceAdoptCheck/16000
+    zeros3_backlog_namespace_check_lab_test.go:57: mode=adopt n=16000 pages=177 elapsed=11.48477ms allocated=16323760 mallocs=4090
+    zeros3_backlog_namespace_check_lab_test.go:74: mode=ordinary n=16000 pages=177 elapsed=4.847902ms allocated=361440 mallocs=1785
+--- PASS: TestBacklogNamespaceAdoptCheck (1.19s)
+    --- PASS: TestBacklogNamespaceAdoptCheck/1000 (0.06s)
+    --- PASS: TestBacklogNamespaceAdoptCheck/16000 (1.13s)
+PASS

@@ -1,0 +1,21 @@
+=== RUN   TestBacklogOverlaySeal
+=== RUN   TestBacklogOverlaySeal/objects-10000
+    zeros3_backlog_overlay_lab_test.go:68: n=10000 elapsed=1.577587ms allocated=502952 mallocs=62 blocks=53
+=== RUN   TestBacklogOverlaySeal/history-10000
+    zeros3_backlog_overlay_lab_test.go:71: n=10000 elapsed=2.849135ms allocated=831976 mallocs=62 blocks=53
+=== RUN   TestBacklogOverlaySeal/objects-100000
+    zeros3_backlog_overlay_lab_test.go:68: n=100000 elapsed=25.567142ms allocated=4970600 mallocs=533 blocks=521
+=== RUN   TestBacklogOverlaySeal/history-100000
+    zeros3_backlog_overlay_lab_test.go:71: n=100000 elapsed=45.476079ms allocated=8309224 mallocs=533 blocks=521
+=== RUN   TestBacklogOverlaySeal/objects-500000
+    zeros3_backlog_overlay_lab_test.go:68: n=500000 elapsed=199.466437ms allocated=24929384 mallocs=2621 blocks=2605
+=== RUN   TestBacklogOverlaySeal/history-500000
+    zeros3_backlog_overlay_lab_test.go:71: n=500000 elapsed=316.091331ms allocated=41599592 mallocs=2621 blocks=2605
+--- PASS: TestBacklogOverlaySeal (2.52s)
+    --- PASS: TestBacklogOverlaySeal/objects-10000 (0.01s)
+    --- PASS: TestBacklogOverlaySeal/history-10000 (0.01s)
+    --- PASS: TestBacklogOverlaySeal/objects-100000 (0.09s)
+    --- PASS: TestBacklogOverlaySeal/history-100000 (0.16s)
+    --- PASS: TestBacklogOverlaySeal/objects-500000 (0.72s)
+    --- PASS: TestBacklogOverlaySeal/history-500000 (1.53s)
+PASS

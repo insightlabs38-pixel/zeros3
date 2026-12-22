@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -22597,6 +22597,14 @@
+ 	if o.m == nil {
+ 		return
+ 	}
++	// A history value holds a slice header rather than an object pointer;
++	// sorting its keys avoids shuffling and allocating the wider rows twice.
++	// Keep the measured resident object fast path unchanged.
++	var v V
++	if _, history := any(v).([]*historyVersionEntry); history {
++		o.sealKeys()
++		return
++	}
+ 	kv := make([]nsKV[V], 0, len(o.m))
+ 	for k, v := range o.m {
+ 		kv = append(kv, nsKV[V]{k, v})
+@@ -22611,6 +22619,35 @@
+ 	}
+ 	o.n, o.m = len(o.m), nil
+ 	o.lgen, o.bgen = o.epoch, make([]uint64, len(o.blocks))
++	for i := range o.bgen {
++		o.bgen[i] = o.epoch
++	}
++}
++
++func (o *nsOverlay[V]) sealKeys() {
++	if o.m == nil {
++		return
++	}
++	// Sort only the keys. Values already have an owner in the replay map;
++	// allocate each final block once, with no full temporary value vector.
++	keys := make([]string, 0, len(o.m))
++	for k := range o.m {
++		keys = append(keys, k)
++	}
++	slices.Sort(keys)
++	const fill = nsBlockMax * 3 / 4
++	o.blocks = make([][]nsKV[V], 0, (len(keys)+fill-1)/fill)
++	for len(keys) > 0 {
++		n := min(fill, len(keys))
++		block := make([]nsKV[V], n)
++		for i, key := range keys[:n] {
++			block[i] = nsKV[V]{key, o.m[key]}
++		}
++		o.blocks = append(o.blocks, block)
++		keys = keys[n:]
++	}
++	o.n, o.m = len(o.m), nil
++	o.lgen, o.bgen = o.epoch, make([]uint64, len(o.blocks))
+ 	for i := range o.bgen {
+ 		o.bgen[i] = o.epoch
+ 	}

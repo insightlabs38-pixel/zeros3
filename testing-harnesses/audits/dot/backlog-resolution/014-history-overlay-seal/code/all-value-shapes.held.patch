@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -22597,17 +22597,23 @@
+ 	if o.m == nil {
+ 		return
+ 	}
+-	kv := make([]nsKV[V], 0, len(o.m))
+-	for k, v := range o.m {
+-		kv = append(kv, nsKV[V]{k, v})
++	// Sort only the keys. Values already have an owner in the replay map;
++	// allocate each final block once, with no full temporary value vector.
++	keys := make([]string, 0, len(o.m))
++	for k := range o.m {
++		keys = append(keys, k)
+ 	}
+-	slices.SortFunc(kv, func(a, b nsKV[V]) int { return strings.Compare(a.k, b.k) })
++	slices.Sort(keys)
+ 	const fill = nsBlockMax * 3 / 4
+-	o.blocks = nil
+-	for len(kv) > 0 {
+-		n := min(fill, len(kv))
+-		o.blocks = append(o.blocks, slices.Clone(kv[:n]))
+-		kv = kv[n:]
++	o.blocks = make([][]nsKV[V], 0, (len(keys)+fill-1)/fill)
++	for len(keys) > 0 {
++		n := min(fill, len(keys))
++		block := make([]nsKV[V], n)
++		for i, key := range keys[:n] {
++			block[i] = nsKV[V]{key, o.m[key]}
++		}
++		o.blocks = append(o.blocks, block)
++		keys = keys[n:]
+ 	}
+ 	o.n, o.m = len(o.m), nil
+ 	o.lgen, o.bgen = o.epoch, make([]uint64, len(o.blocks))

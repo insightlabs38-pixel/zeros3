@@ -1,0 +1,21 @@
+=== RUN   TestBacklogOverlayMerge
+=== RUN   TestBacklogOverlayMerge/10000-100
+    zeros3_backlog_overlay_merge_lab_test.go:42: base=10000 top=100 merged=10050 elapsed=58.188µs allocated=255120 mallocs=56
+=== RUN   TestBacklogOverlayMerge/10000-3000
+    zeros3_backlog_overlay_merge_lab_test.go:42: base=10000 top=3000 merged=11500 elapsed=942.81µs allocated=761888 mallocs=110
+=== RUN   TestBacklogOverlayMerge/100000-1000
+    zeros3_backlog_overlay_merge_lab_test.go:42: base=100000 top=1000 merged=100500 elapsed=921.042µs allocated=2551888 mallocs=524
+=== RUN   TestBacklogOverlayMerge/100000-12500
+    zeros3_backlog_overlay_merge_lab_test.go:42: base=100000 top=12500 merged=106250 elapsed=4.128634ms allocated=7610448 mallocs=1044
+=== RUN   TestBacklogOverlayMerge/100000-75000
+    zeros3_backlog_overlay_merge_lab_test.go:42: base=100000 top=75000 merged=137500 elapsed=17.239904ms allocated=12747472 mallocs=2089
+=== RUN   TestBacklogOverlayMerge/500000-100000
+    zeros3_backlog_overlay_merge_lab_test.go:42: base=500000 top=100000 merged=550000 elapsed=26.890381ms allocated=38085840 mallocs=5212
+--- PASS: TestBacklogOverlayMerge (1.52s)
+    --- PASS: TestBacklogOverlayMerge/10000-100 (0.01s)
+    --- PASS: TestBacklogOverlayMerge/10000-3000 (0.01s)
+    --- PASS: TestBacklogOverlayMerge/100000-1000 (0.08s)
+    --- PASS: TestBacklogOverlayMerge/100000-12500 (0.08s)
+    --- PASS: TestBacklogOverlayMerge/100000-75000 (0.48s)
+    --- PASS: TestBacklogOverlayMerge/500000-100000 (0.86s)
+PASS
