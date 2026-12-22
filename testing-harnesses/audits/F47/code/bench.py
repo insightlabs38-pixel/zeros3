@@ -13,8 +13,8 @@ cache is warm (copies were just written): device block counts understate cold-ca
 import json, os, random, resource, shutil, subprocess, sys, time, glob, signal, socket
 
 PIN = '/home/user/f47bin/zeros3-pin'
-CAND = '/home/user/f47bin/zeros3-cand'
-LAB = '/home/user/f47bin/f47lab-cand.test'
+CAND = '/home/user/f47bin/zeros3-fold'
+LAB = '/home/user/f47bin/f47lab-fold.test'
 TRIAL = '/home/user/data/trial'
 
 

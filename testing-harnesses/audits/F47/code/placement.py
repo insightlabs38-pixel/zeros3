@@ -152,6 +152,14 @@ for (n, k, m) in [(6, 4, 2), (8, 4, 2), (12, 4, 2), (10, 6, 3)]:
                 ch.add(i)
                 a2 += size[i]
             plus('largest+1', ch, a2)
+            # the engine-local proxy: records per byte (no closure scan), same byte share
+            ch, a2 = set(), 0
+            for i in sorted(range(P), key=lambda i: -len(packs[i]['recs']) / max(1, size[i])):
+                if a2 + size[i] > acc:
+                    continue
+                ch.add(i)
+                a2 += size[i]
+            plus('density+1', ch, a2)
     # racks: domains 2r, 2r+1 share a rack; failure sets are whole racks
     if n % 2 == 0:
         racks = n // 2

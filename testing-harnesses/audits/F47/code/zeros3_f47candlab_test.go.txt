@@ -4,8 +4,12 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"os"
+	"runtime/pprof"
 	"testing"
+	"time"
 )
 
 func init() {
@@ -20,4 +24,25 @@ func init() {
 		}
 		return rep.Protect
 	}
+}
+
+// TestF47ProfileSync profiles one protect sync of F47_STORE (a disposable copy) under F47_PROT config.
+func TestF47ProfileSync(t *testing.T) {
+	dir := os.Getenv("F47_STORE")
+	var c protectConfig
+	f47Must(t, json.Unmarshal([]byte(os.Getenv("F47_PROT")), &c))
+	f47Must(t, protectInit(dir, c))
+	s, err := OpenStore(dir)
+	f47Must(t, err)
+	defer s.Close()
+	f, err := os.Create(os.Getenv("F47_PROF"))
+	f47Must(t, err)
+	f47Must(t, pprof.StartCPUProfile(f))
+	t0 := time.Now()
+	rep, err := s.protectSync(context.Background(), 0)
+	pprof.StopCPUProfile()
+	f.Close()
+	f47Must(t, err)
+	b, _ := json.Marshal(map[string]any{"wall_s": time.Since(t0).Seconds(), "rep": rep})
+	t.Logf("%s", b)
 }
