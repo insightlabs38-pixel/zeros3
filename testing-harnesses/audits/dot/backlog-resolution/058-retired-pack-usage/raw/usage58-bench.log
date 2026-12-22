@@ -1,0 +1,45 @@
+=== RUN   TestBacklogUsageRetirement58
+=== RUN   TestBacklogUsageRetirement58/10000
+    zeros3_backlog_usage_retirement_test.go:83: trial=0 records=10000 retired=128 full=689.32µs delta=68.314µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=1 records=10000 retired=128 full=680.437µs delta=641.367µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=2 records=10000 retired=128 full=813.527µs delta=201.624µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=3 records=10000 retired=128 full=584.281µs delta=44.247µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=4 records=10000 retired=128 full=615.588µs delta=47.111µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=5 records=10000 retired=128 full=1.003103ms delta=40.832µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=6 records=10000 retired=128 full=725.654µs delta=296.978µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=7 records=10000 retired=128 full=588.288µs delta=410.95µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=8 records=10000 retired=128 full=962.031µs delta=506.744µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=9 records=10000 retired=128 full=736.671µs delta=172.32µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=10 records=10000 retired=128 full=618.533µs delta=280.473µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=11 records=10000 retired=128 full=838.405µs delta=248.074µs
+=== RUN   TestBacklogUsageRetirement58/100000
+    zeros3_backlog_usage_retirement_test.go:83: trial=0 records=100000 retired=128 full=18.3234ms delta=174.574µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=1 records=100000 retired=128 full=21.644609ms delta=52.659µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=2 records=100000 retired=128 full=22.334721ms delta=274.995µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=3 records=100000 retired=128 full=16.200478ms delta=169.185µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=4 records=100000 retired=128 full=16.496583ms delta=219.16µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=5 records=100000 retired=128 full=16.196551ms delta=69.445µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=6 records=100000 retired=128 full=18.258702ms delta=181.123µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=7 records=100000 retired=128 full=18.952518ms delta=58.318µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=8 records=100000 retired=128 full=23.78603ms delta=477.66µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=9 records=100000 retired=128 full=21.197174ms delta=212.35µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=10 records=100000 retired=128 full=16.523294ms delta=157.668µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=11 records=100000 retired=128 full=22.913283ms delta=62.344µs
+=== RUN   TestBacklogUsageRetirement58/1000000
+    zeros3_backlog_usage_retirement_test.go:83: trial=0 records=1000000 retired=128 full=626.672291ms delta=332.271µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=1 records=1000000 retired=128 full=560.919824ms delta=269.567µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=2 records=1000000 retired=128 full=1.419411797s delta=455.517µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=3 records=1000000 retired=128 full=707.555336ms delta=171.309µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=4 records=1000000 retired=128 full=1.431664s delta=1.933937ms
+    zeros3_backlog_usage_retirement_test.go:83: trial=5 records=1000000 retired=128 full=605.97258ms delta=272.211µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=6 records=1000000 retired=128 full=613.230316ms delta=351.31µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=7 records=1000000 retired=128 full=1.528353951s delta=100.161µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=8 records=1000000 retired=128 full=706.523301ms delta=375.998µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=9 records=1000000 retired=128 full=690.70586ms delta=665.994µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=10 records=1000000 retired=128 full=1.556228954s delta=799.797µs
+    zeros3_backlog_usage_retirement_test.go:83: trial=11 records=1000000 retired=128 full=692.811436ms delta=225.33µs
+--- PASS: TestBacklogUsageRetirement58 (14.14s)
+    --- PASS: TestBacklogUsageRetirement58/10000 (0.03s)
+    --- PASS: TestBacklogUsageRetirement58/100000 (0.42s)
+    --- PASS: TestBacklogUsageRetirement58/1000000 (13.69s)
+PASS

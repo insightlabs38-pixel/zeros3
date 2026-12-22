@@ -1,0 +1,167 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9910,8 +9910,9 @@
+ // previous count did not see (new records, merges). maintPackUsages keeps the per-pack counts of the last pass with
+ // the locator snapshot and transient set they describe, and re-evaluates only those digests: the old contribution
+ // under the old snapshot and liveness, the new under the current ones. Liveness flips come from the live graph,
+-// which records every digest whose count crossed zero (as a parity set). Any retirement, pack-table change, new
+-// persisted level, graph rebuild or large delta recomputes the counts by the full walk. Usage only plans: the
++// which records every digest whose count crossed zero (as a parity set). Retirement without complete bounded
++// membership evidence, old persisted levels at retirement, pack-table changes,
++// new persisted levels, graph rebuilds and large deltas recompute the counts by the full walk. Usage only plans: the
+ // pass re-derives what to carry from the packs themselves (condemn), so a wrong count could misplan, never delete
+ // a live record; tests compare every incremental count with the full walk.
+ 
+@@ -9926,6 +9927,38 @@
+ 	st     *packState
+ 	tr     *liveSet
+ 	counts []usageCount
++	// Exact digest lists of packs read by this pass's condemn walk.
++	// Planning cache only; missing membership always falls back to full.
++	retired      map[[2]string][][32]byte
++	retiredCount int
++}
++
++// rememberRetired records the entire checked index while its entries are
++// already available. Bound retained work by the existing usage redo budget.
++func (c *usageCache) rememberRetired(u packUsage, entries []packEntry) {
++	if c == nil || c.g == nil || len(entries) > max(1<<12, c.g.chunks.live/4)-c.retiredCount {
++		return
++	}
++	key := [2]string{u.Tier, u.ID}
++	if _, ok := c.retired[key]; ok {
++		return
++	}
++	if c.retired == nil {
++		// This variant only consumes resident old locators; do not build
++		// membership scratch for snapshots whose old levels cannot use it.
++		for _, ix := range c.st.levels {
++			if ix.disk != nil || ix.run != nil {
++				return
++			}
++		}
++		c.retired = map[[2]string][][32]byte{}
++	}
++	keys := make([][32]byte, len(entries))
++	for i, e := range entries {
++		keys[i] = e.sha
++	}
++	c.retired[key] = keys
++	c.retiredCount += len(keys)
+ }
+ 
+ // graphUsageVerify makes every incremental usage be compared with the full walk (tests); mismatches are counted.
+@@ -10011,19 +10044,40 @@
+ // usageDelta advances the cached counts to (st, live); false when they must be recomputed.
+ func (s *Store) usageDelta(st *packState, live *liveSet) ([]usageCount, bool) {
+ 	c, g := s.usage, live.g
+-	if c == nil || c.g != g || g.flipC == nil || len(st.packs) < len(c.st.packs) || !slices.Equal(st.gone, c.st.gone) {
++	if c == nil || c.g != g || g.flipC == nil || len(st.packs) < len(c.st.packs) {
+ 		return nil, false
+ 	}
++	redo := map[[32]byte]struct{}{}
++	retirement := false
+ 	for i := range c.st.packs {
+ 		if a, b := &c.st.packs[i], &st.packs[i]; a.id != b.id || a.tier != b.tier {
+ 			return nil, false
+ 		}
++		was, now := c.st.isGone(uint32(i)), st.isGone(uint32(i))
++		if was && !now {
++			return nil, false
++		}
++		if !was && now {
++			// Persisted old levels need a separate ownership proof across
++			// retirement; this first variant uses only resident old levels.
++			retirement = true
++			pack := &c.st.packs[i]
++			keys, ok := c.retired[[2]string{pack.tier.String(), pack.id}]
++			if !ok {
++				return nil, false
++			}
++			for _, sum := range keys {
++				redo[sum] = struct{}{}
++			}
++		}
+ 	}
+ 	old := map[*locIndex]bool{}
+ 	for _, ix := range c.st.levels {
++		if retirement && (ix.disk != nil || ix.run != nil) {
++			return nil, false
++		}
+ 		old[ix] = true
+ 	}
+-	redo := map[[32]byte]struct{}{}
+ 	for _, ix := range st.levels {
+ 		if old[ix] {
+ 			continue
+@@ -51039,6 +51093,7 @@
+ 			if err != nil {
+ 				return rep, fmt.Errorf("maintenance: rereading pack %s: %w", u.label(), err)
+ 			}
++			s.usage.rememberRetired(u, entries)
+ 			for _, e := range entries {
+ 				if live.has(e.sha) {
+ 					continue
+--- /dev/null
++++ b/zeros3_backlog_usage_retirement_native_test.go
+@@ -0,0 +1,60 @@
++package main
++
++import (
++	"fmt"
++	"testing"
++	"time"
++)
++
++func TestBacklogUsageRetirementNative58(t *testing.T) {
++	g1CDCSpecific(t, "cdcbaseline")
++	splitJournalWriter(t)
++	df49Verify(t)
++	s, _ := df48Store(t)
++	defer s.Close()
++	for p := 0; p < 4; p++ {
++		for i := 0; i < 50; i++ {
++			j := p*50 + i
++			_, e := s.PutObject("b", fmt.Sprintf("k%03d", j), b4Body(j, 3000+j), "application/octet-stream", nil)
++			mustOK(t, e)
++		}
++		s.sealSegments()
++	}
++	s.locMergeWait()
++	df49Mark(t, s, true)
++	df49Mark(t, s, true)
++	for i := 0; i < 50; i++ {
++		mustOK(t, s.DeleteObject("b", fmt.Sprintf("k%03d", i)))
++	}
++	zero := 0
++	plan, e := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &zero})
++	mustOK(t, e)
++	mustOK(t, s.ApplyHistoryPrune(&plan))
++	opt := defaultMaintOptions()
++	opt.GC = true
++	opt.Repack = true
++	opt.MaxLivePercent = 90
++	opt.Wait = time.Minute
++	rep, e := s.maintainOnline(t.Context(), opt)
++	mustOK(t, e)
++	if rep.PacksRetired == 0 {
++		t.Fatal("fixture did not retire a pack")
++	}
++	proof := 0
++	if s.usage != nil {
++		proof = len(s.usage.retired)
++	}
++	if proof == 0 {
++		t.Fatal("maintenance did not capture retirement membership")
++	}
++	s.locMergeWait()
++	before := graphUsageDeltas.Load()
++	rr, mark := df49Mark(t, s, true)
++	df49Check(t, s, "after ordinary retirement", rr)
++	vr, e := s.Verify(true)
++	mustOK(t, e)
++	if !vr.OK() {
++		t.Fatal("deep verification failed")
++	}
++	t.Logf("retired packs=%d evidence packs=%d next mark=%s usage delta count=%d", rep.PacksRetired, proof, mark.GraphMark, graphUsageDeltas.Load()-before)
++}
