@@ -15,6 +15,10 @@ for m in modes:
             for x in arms:
                 q=v[x]; print(f"{m:8} {p} {x:8} MB/s {st.median(r['bytes']/1e3/r['wall_ms'] for r in q):7.0f} cpu_ms {st.median(r['cpu_ms'] for r in q):7.0f} p50 {st.median(r['p50'] for r in q):6.1f} p90 {st.median(r['p90'] for r in q):6.1f} max {st.median(r['max'] for r in q):7.1f} hwm {max(r['hwm'] for r in q)/1e6:5.0f}")
         continue
+    if m.startswith("fg"):
+        for x in arms:
+            q=g["passNone"][x]; print(f"{m:8} {x:8} whole MB/s {st.median(r['bytes']/1e3/r['wall_ms'] for r in q):6.0f} | 4 KiB ms "+" ".join(f"{k} {st.median(r[k] for r in q):.2f}" for k in ("p50","p90","p99","max"))+f" | rounds {len(q)} p99 "+" ".join("%.1f"%r["p99"] for r in q))
+        continue
     F=("ms","ttfb_ms","cpu_ms"); med={x:{f:{k:st.median(r[f] for r in v[x]) for k,v in g.items() if v[x]} for f in F} for x in arms}
     for x in arms:
         t=list(med[x]["ms"].values()); 

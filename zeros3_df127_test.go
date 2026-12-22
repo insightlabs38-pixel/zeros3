@@ -168,6 +168,7 @@ func TestDF127ApplyResidual(t *testing.T) {
 // store are exact at any moment they are abandoned, with and without a window budget, alone and side by side; a frame
 // is checked against its own digest, and damage ends a read after an exact prefix.
 func TestDF127ServedLongReads(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // the nested fixture optimizes a CDC store itself; the hook already published a record per object
 	for _, c := range []struct {
 		name    string
 		segment int64

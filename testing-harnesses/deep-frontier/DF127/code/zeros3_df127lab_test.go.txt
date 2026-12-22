@@ -162,6 +162,10 @@ func TestDF127Cost(t *testing.T) {
 		var al uint64
 		var st *authReadStats
 		for i := range reps {
+			if os.Getenv("DF127_PURGE") != "" { // every read a first one
+				s.ccache.purge()
+				s.xdprogs.purge()
+			}
 			s2, w, a := df127Read(t, s, lm)
 			if i == 0 {
 				st = s2

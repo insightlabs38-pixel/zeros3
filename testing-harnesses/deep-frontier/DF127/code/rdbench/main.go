@@ -6,7 +6,8 @@
 // rel/<family>/<e> is file e (from 0) of the family in the corpus (DF125 s3panel life layout); keys under rand/ are read
 // too, checked by their ETag. cold: fresh server, empty page cache. first: fresh server, page cache warm.
 // warm: third and later reads. concN: N clients read every object once, warm. rSIZE: ranges of that size, fresh
-// server per round, page cache warm. One JSON row per read (or per concurrent batch).
+// server per round, page cache warm. fgN: 4 KiB ranges of the rand/ objects arrive 50 times a second for 8 s, timed from
+// when they were due, while N clients read rel/ objects whole. One JSON row per read (or per concurrent batch).
 package main
 
 import (
@@ -329,6 +330,60 @@ func main() {
 								return
 							}(), "hwm": hwm()})
 					}
+					stop()
+				}
+			case strings.HasPrefix(mode, "fg"):
+				c, _ := strconv.Atoi(mode[2:])
+				var small, big []object
+				for _, i := range ro {
+					if objs[i].want == nil {
+						small = append(small, objs[i])
+					} else {
+						big = append(big, objs[i])
+					}
+				}
+				for _, a := range ao {
+					start(arms[a][1], *store, ex)
+					for _, o := range big {
+						get("/"+bucket+"/"+o.key, nil, "", buf)
+					}
+					var next, whole atomic.Int64
+					var stopped atomic.Bool
+					var wg, probes sync.WaitGroup
+					for range c {
+						wg.Go(func() {
+							b := make([]byte, 128<<20)
+							for !stopped.Load() {
+								o := big[int(next.Add(1)-1)%len(big)]
+								code, n, _, _, etag, err := get("/"+bucket+"/"+o.key, nil, "", b)
+								must(err)
+								check(o, code, n, b[:n], etag, 0, o.size)
+								whole.Add(int64(n))
+							}
+						})
+					}
+					c0, t0 := cpu(), time.Now()
+					lat := make([]float64, 400)
+					for i := range lat {
+						due := t0.Add(time.Duration(i) * 20 * time.Millisecond)
+						time.Sleep(time.Until(due))
+						o := small[i%len(small)]
+						lo := (i * 7919 << 12) % (o.size - 4096)
+						probes.Go(func() {
+							b := make([]byte, 8<<10)
+							code, n, _, _, _, err := get("/"+bucket+"/"+o.key, nil, fmt.Sprintf("bytes=%d-%d", lo, lo+4095), b)
+							must(err)
+							check(o, code, n, b[:n], "", lo, lo+4096)
+							lat[i] = time.Since(due).Seconds() * 1e3
+						})
+					}
+					probes.Wait()
+					wall, c1, done := time.Since(t0).Seconds(), cpu(), whole.Load()
+					stopped.Store(true)
+					wg.Wait()
+					sort.Float64s(lat)
+					emit(map[string]any{"arm": arms[a][0], "mode": mode, "round": round, "bytes": done, "wall_ms": wall * 1e3, "cpu_ms": c1 - c0,
+						"p50": lat[200], "p90": lat[360], "p99": lat[396], "max": lat[399], "hwm": hwm()})
 					stop()
 				}
 			case mode[0] == 'r':

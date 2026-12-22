@@ -11,6 +11,7 @@
 - Second mechanism: exact DEFLATE replay (canonical gzip/zip) searches by longer hashes, keeps its chains from unit to
   unit and decodes no unit twice; entries leave a ZIP as they are ready (zeros3.go "repIRlongChains"). Encoding and
   stored bytes unchanged. Dev, canonical echarts tgz / sqlalchemy wheels: warm 0.73x / 0.52x, first byte 0.19x / 0.18x.
-- DF126 is READY (df15c14f, lease released); its engine diff is reviewed, merge follows.
-- Remaining: foreground latency, read-cost signal, merge of DF126, source map and producer sums, engine freeze, held-out
-  A/B (corpora fetched, not stored or read), README; then one fast then one authority gate, publication.
+- DF126 (df15c14f) is reviewed and merged. The combined engine is frozen: source map and producer sums regenerated, long
+  reads leave one core to other requests while such arrive. Race and retire-all checks of the changed paths pass.
+- Remaining: held-out store and A/B, read-cost signal, README, IDEAS, raw; then one fast, then one authority gate,
+  publication.

@@ -135,18 +135,18 @@ import (
 //    79731    Portable snapshot bundles (`zeros3 bundle`)
 //    81553    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    82433    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   102463    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   115921    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   124257    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   125394    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   126831    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   128063    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   129518    Verified decoded-window cache (B9)
-//   131804    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   133160    Windowed and estimated similarity deltas (extracted dcore)
-//   135419    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   143582    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   149854    CLI dispatch, HTTP server/startup, and main
+//   102474    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   115937    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   124273    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   125410    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   126847    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   128079    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   129534    Verified decoded-window cache (B9)
+//   131820    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   133176    Windowed and estimated similarity deltas (extracted dcore)
+//   135435    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   143598    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   149870    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -89355,12 +89355,23 @@ var repDeferStarvation = 5 * time.Second
 type fgGate struct {
 	n       atomic.Int64
 	seen    atomic.Uint64 // requests ever entered: activity between two looks
+	joined  atomic.Int64  // when one last entered while another was in flight
 	mu      sync.Mutex
 	cond    *sync.Cond
 	waiters int
 }
 
-func (g *fgGate) enter() { g.n.Add(1); g.seen.Add(1) }
+func (g *fgGate) enter() {
+	if g.n.Add(1) > 1 {
+		g.joined.Store(time.Now().UnixNano())
+	}
+	g.seen.Add(1)
+}
+
+// shared reports that a request came while another was in flight within the last 200 ms (DF127).
+func (g *fgGate) shared() bool {
+	return time.Now().UnixNano()-g.joined.Load() < int64(200*time.Millisecond)
+}
 
 // optionalFanout returns the encoding fan-out of a compress-only pass (DF83).
 // Compression of fully live raw packs frees no space that anything waits for,
@@ -107425,11 +107436,16 @@ const (
 )
 
 // authLongHeld counts the window bytes above authLongFree that all requests hold, authLongBusy the windows being
-// produced. A read runs beside itself (helpers, the digest, the next window) only while cores are idle.
+// produced. A read runs beside itself (helpers, the digest, the next window) only while cores are idle, and
+// leaves one for the other requests while such arrive.
 var authLongHeld, authLongBusy atomic.Int64
 
-func authLongIdle() bool {
-	return authLongBusy.Load()+int64(len(blockDecodeHelpers)) < int64(runtime.GOMAXPROCS(0))
+func authLongIdle(s *Store) bool {
+	cores := runtime.GOMAXPROCS(0)
+	if cores > 2 && s.fg.shared() {
+		cores--
+	}
+	return authLongBusy.Load()+int64(len(blockDecodeHelpers)) < int64(cores)
 }
 
 var authLongBufs sync.Pool // windows
@@ -107507,7 +107523,7 @@ func (x *authLong) each(n int, f func(i int, h *packHandles) error) error {
 		}
 	}
 	var wg sync.WaitGroup
-	for k := 1; k < n && authLongIdle() && blockDecodeHelper(); k++ {
+	for k := 1; k < n && authLongIdle(x.c.s) && blockDecodeHelper(); k++ {
 		wg.Go(func() {
 			defer func() { <-blockDecodeHelpers }()
 			work()
@@ -108277,7 +108293,7 @@ func (r *authObjReader) nextOverlapped() ([]byte, error) {
 	}
 	buf := r.buf[:r.aheadN]
 	r.off += int64(len(buf))
-	if r.whole && r.x != nil && !authLongIdle() {
+	if r.whole && r.x != nil && !authLongIdle(r.x.c.s) {
 		r.h.Write(buf)
 	} else if r.whole {
 		hashed := make(chan struct{})
@@ -108287,7 +108303,7 @@ func (r *authObjReader) nextOverlapped() ([]byte, error) {
 			close(hashed)
 		}()
 	}
-	if r.off <= r.end && (r.x == nil || authLongIdle()) {
+	if r.off <= r.end && (r.x == nil || authLongIdle(r.x.c.s)) {
 		ahead, off := make(chan error, 1), r.off
 		r.aheadN = r.piece(&r.spare, off)
 		next := r.spare[:r.aheadN]
@@ -122450,7 +122466,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "16ccdea63550a772095455e57c54031bdaf38da2bb21c33d6f59502669da8fb1"
+const rgProducerSource = "8358dd8d4f4aabdc47195dba8f4f76ca2c3514e8965d3cfcc3a42dc64e8463e6"
 
 // END rgProducerSource
 
