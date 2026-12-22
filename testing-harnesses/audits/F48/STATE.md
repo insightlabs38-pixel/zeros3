@@ -2,7 +2,7 @@
 
 Status: active
 Owner token: 3d4fba52e1fab3bafe9444f57e0413c6
-Lease: expires 2026-12-22T14:28:57Z (claimed 2026-12-22T13:28:57Z, renewed every <=45 min)
+Lease: expires 2026-12-22T15:09:16Z (renewed 2026-12-22T14:09:16Z, renewed every <=45 min)
 Branch: audit/f48-fenced-publication-recovery, directory testing-harnesses/audits/F48 only. Branch base 71678f1da (audit base used by F31-F47).
 Engine pin: research/next 7d140c33f3d0730ef793a643df4e27230477e9d1 (DF128-DF131 COMPLETE and integrated, engine blob ed6336f9). PARTIALLY
 qualified: on a4ea67b8 (same engine blob) validate.sh fast passed (2214 pass, 0 fail); authority exited 1 (2 failing tests, 2 skips
