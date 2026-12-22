@@ -1,0 +1,44 @@
+package main
+
+import (
+	"fmt"
+	"testing"
+	"os"
+	"path/filepath"
+)
+
+func df126xSize(t *testing.T, s *Store) (n int64, by map[byte]int64) {
+	by = map[byte]int64{}
+	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), used: map[string]bool{}}
+	c.mu.Lock(); c.loadSmall(); c.mu.Unlock()
+	for name, e := range c.small { by[name[0]] += int64(37 + len(e.payload)) }
+	ents, _ := os.ReadDir(c.dir)
+	for _, e := range ents { if fi, err := e.Info(); err == nil { n += fi.Size(); if e.Name()[0] != 'B' { by[e.Name()[0]] += fi.Size() } } }
+	return
+}
+
+func TestX126Drafts(t *testing.T) {
+	for _, files := range []int{12} {
+		l := newAuthLab(t)
+		drafts := &rgPlanDrafts{}
+		cur := make([][]byte, files)
+		for f := range cur { cur[f] = b5Text(uint64(9000+f), 40<<10) }
+		pol := func(sc []optScope) OptimizePolicy {
+			return OptimizePolicy{scopes: sc, lean: true, analyze: true, drafts: drafts, AuthPolicy: AuthPolicy{Apply: true}}
+		}
+		for v := range 30 {
+			for f := range cur {
+				if (v+f)%3 != 0 { cur[f] = b5Mutate(cur[f], uint64(v*100+f), 6) }
+				l.put(fmt.Sprintf("pkg/1.%d.0/f%02d", v, f), cur[f])
+			}
+			sc := []optScope{{"b", fmt.Sprintf("pkg/1.%d.0/", v)}}
+			var rep OptimizeReport
+			for range 4 { rep = df24Optimize(t, l, pol(sc)); if rep.Applied == 0 { break } }
+			n, by := df126xSize(t, l.s)
+			fmt.Printf("v%02d nodes %d cache %dK drafts %d evicted %d %v\n", v, rep.Nodes, n>>10, len(drafts.by), rep.Reuse.Evicted, by)
+		}
+		rep := df24Optimize(t, l, pol(nil))
+		n, by := df126xSize(t, l.s)
+		fmt.Printf("whole: cache %dK evicted %d misses F%d E%d O%d L%d R%d %v\n", n>>10, rep.Reuse.Evicted, rep.Reuse.FeatureMisses, rep.Reuse.EstimateMisses, rep.Reuse.OptionMisses, rep.Reuse.LayoutMisses, rep.Reuse.ReadMisses, by)
+	}
+}

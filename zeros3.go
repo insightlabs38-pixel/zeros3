@@ -117,36 +117,36 @@ import (
 //    44184    Pack reclamation and repacking (`zeros3 repack`)
 //    46518    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    46978    Online maintenance: epochs, pins, live GC and repack (B4)
-//    51281    Optimization scheduling: dirty families, bounded slices (DF27)
-//    51940    Physical tiers: status and pack movement (`zeros3 tier`)
-//    52453    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    53686    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    58121    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    61417    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    62399    Delta sync client, credentials, and parallel transfer
-//    67011    Bulk logical-chunk transport (v2)
-//    67952    Recursive directory sync
-//    68882    Remote replication (`zeros3 replicate`)
-//    70252    Peer-assisted corruption repair (`zeros3 repair`)
-//    71227    Namespace (prefix/bucket) replication
-//    74132    Copy-on-write namespace fork (`zeros3 fork`)
-//    74340    Snapshots and restore
-//    76896    Structural diff and inspect (introspection)
-//    79552    Portable snapshot bundles (`zeros3 bundle`)
-//    81374    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    82254    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   102059    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   114606    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   122942    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   124079    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   125492    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   126724    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   128179    Verified decoded-window cache (B9)
-//   130465    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   131821    Windowed and estimated similarity deltas (extracted dcore)
-//   134080    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   142243    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   148515    CLI dispatch, HTTP server/startup, and main
+//    51383    Optimization scheduling: dirty families, bounded slices (DF27)
+//    52042    Physical tiers: status and pack movement (`zeros3 tier`)
+//    52555    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    53788    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    58223    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    61519    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    62501    Delta sync client, credentials, and parallel transfer
+//    67124    Bulk logical-chunk transport (v2)
+//    68065    Recursive directory sync
+//    69024    Remote replication (`zeros3 replicate`)
+//    70405    Peer-assisted corruption repair (`zeros3 repair`)
+//    71380    Namespace (prefix/bucket) replication
+//    74311    Copy-on-write namespace fork (`zeros3 fork`)
+//    74519    Snapshots and restore
+//    77075    Structural diff and inspect (introspection)
+//    79731    Portable snapshot bundles (`zeros3 bundle`)
+//    81553    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    82433    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   102463    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   115921    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   124257    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   125394    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   126831    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   128063    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   129518    Verified decoded-window cache (B9)
+//   131804    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   133160    Windowed and estimated similarity deltas (extracted dcore)
+//   135419    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   143582    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   149854    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -47919,9 +47919,14 @@ func (r *MaintReport) foundNothing() bool {
 	return r.Error == "" && !r.Canceled && r.Deferred == "" && r.LiveSetOK && len(r.Issues) == 0 &&
 		r.CandidatePacks == 0 && r.PacksDeferred == 0 && r.PacksWritten == 0 && r.PacksRetired == 0 &&
 		r.PendingPacks == 0 && r.RecordsCopied == 0 && r.BytesWritten == 0 && r.BytesReclaimed == 0 &&
-		r.ChunksDeleted+r.ManifestsDeleted+r.RepRootsDeleted+r.AuthBodiesDeleted+r.TmpFilesDeleted == 0 &&
+		r.filesDeleted() == 0 && r.TmpFilesDeleted == 0 && !r.DeadDeferred &&
 		r.RetainedPinned == 0 && r.DeferredItems == 0 && r.LateRecords == 0 && r.RevivedRecords == 0 &&
-		r.HeldPacks == 0 && r.LoosePacked+r.LooseDropped+r.ShardDirsPending == 0 && len(r.Quarantined) == 0 && (r.Placement == nil || r.Placement.MisplacedPacks+r.Placement.CompactPacks == 0)
+		r.HeldPacks == 0 && r.LoosePacked+r.LooseDropped+r.LooseDeferred+r.ShardDirsPending == 0 && len(r.Quarantined) == 0 && (r.Placement == nil || r.Placement.MisplacedPacks+r.Placement.CompactPacks == 0)
+}
+
+// filesDeleted counts the dead chunk, manifest, representation root and authority body files removed.
+func (r *MaintReport) filesDeleted() int {
+	return r.ChunksDeleted + r.ManifestsDeleted + r.RepRootsDeleted + r.AuthBodiesDeleted
 }
 
 // ---- the pass -------------------------------------------------------------
@@ -48119,6 +48124,11 @@ type MaintReport struct {
 	LooseDropped    int        `json:"loose_dropped,omitempty"`
 	LooseAllocFreed int64      `json:"loose_alloc_freed,omitempty"`
 	LooseDue        *time.Time `json:"loose_due,omitempty"`
+	// LooseDeferred counts loose files past this pass's bounds: the scheduled runner continues with them (DF126).
+	// LooseProbed counts those it tested for compression one by one, DeadDeferred tells that MaxDeletes left dead files.
+	LooseDeferred int  `json:"loose_deferred,omitempty"`
+	LooseProbed   int  `json:"loose_probed,omitempty"`
+	DeadDeferred  bool `json:"dead_deferred,omitempty"`
 
 	ChunksDeleted     int `json:"chunks_deleted"`
 	ManifestsDeleted  int `json:"manifests_deleted"`
@@ -48920,6 +48930,7 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 	var out []doomedFile
 	add := func(f doomedFile) bool {
 		if len(out) >= budget {
+			rep.DeadDeferred = budget > 0 // the scheduled runner continues with them (DF126)
 			return false
 		}
 		out = append(out, f)
@@ -49013,8 +49024,10 @@ type looseInv struct {
 	// Owned by maintenance (maintMu).
 	ok    bool
 	files [256]map[[32]byte]struct{} // files at their chunkPath, by sha[0]
-	odd   [257]map[string][32]byte   // other digest-named files by path: under chunks/<aa> (aa), elsewhere (256)
-	pass  uint64
+	// compresses: loose files probed one by one, and whether they compress (looseCompressible).
+	compresses map[[32]byte]bool
+	odd        [257]map[string][32]byte // other digest-named files by path: under chunks/<aa> (aa), elsewhere (256)
+	pass       uint64
 	// rmdirs: shard directories a listing saw empty, for looseRemoveDirs. A directory an unlink empties is left
 	// until a listing sees it still empty (up to markMemoRotation passes later): removing it at once made a
 	// store that overwrites small objects recreate (mkdir + parent fsync) the directories it had just removed.
@@ -49078,6 +49091,7 @@ func (v *looseInv) take() ([][32]byte, []string, bool) {
 // forget drops a file maintenance removed.
 func (v *looseInv) forget(path string, sum [32]byte, atChunkPath bool) {
 	if atChunkPath {
+		delete(v.compresses, sum)
 		delete(v.files[sum[0]], sum)
 		return
 	}
@@ -49889,6 +49903,13 @@ type looseRedundant struct {
 	verified bool // packed by this pass: the published pack was verified whole
 }
 
+// looseCand is a live loose chunk file no hot pack holds.
+type looseCand struct {
+	sum         [32]byte
+	size, alloc int64
+	mtime       time.Time
+}
+
 // maintPackLoose packs the live loose chunks whose rent is paid and returns
 // the loose copies to remove once the pass may unlink.
 func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, checkpoint func() error, rep *MaintReport) ([]looseRedundant, error) {
@@ -49896,12 +49917,8 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 	if !maintPackLooseOn || !v.ok || s.formatSnapshot().StoreFormatVersion < storeFormatVersionPacked {
 		return nil, nil
 	}
-	type cand struct {
-		sum         [32]byte
-		size, alloc int64
-		mtime       time.Time
-	}
-	var cands, tight []cand
+	// small files pay by the slack of their last block alone; bulky ones pay only if they compress (DF116).
+	var small, bulky []looseCand
 	var redundant []looseRedundant
 	st := s.packSnap()
 	recCost := packRecHdr(s.packFormatV2()) + packIndexEntrySize
@@ -49933,11 +49950,11 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 			if sys, ok := fi.Sys().(*syscall.Stat_t); ok {
 				alloc = sys.Blocks * 512
 			}
-			c := cand{sum, fi.Size(), alloc, fi.ModTime()}
-			if alloc-fi.Size()-recCost > 0 {
-				cands = append(cands, c)
-			} else if opt.Compress && maintLooseSampleOn {
-				tight = append(tight, c) // fills its last block: only compression can pay
+			c := looseCand{sum, fi.Size(), alloc, fi.ModTime()}
+			if float64(alloc-fi.Size()-recCost) >= archiveMinBenefit*float64(alloc) {
+				small = append(small, c)
+			} else if compresses, known := v.compresses[sum]; opt.Compress && maintLooseSampleOn && (compresses || !known) {
+				bulky = append(bulky, c)
 			}
 		}
 	}
@@ -49948,12 +49965,17 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 	var batch []compactCandidate
 	var due time.Time
 	var total int64 // stored bytes of the batch
-	// The two groups are priced apart (DF125): incompressible tight files must not hide what the others win.
-	for _, cands := range [][]cand{cands, tight} {
+	slices.SortFunc(bulky, func(a, b looseCand) int { return bytes.Compare(a.sum[:], b.sum[:]) })
+	bulky, err := s.looseCompressible(bulky, opt.BlockLog, checkpoint, rep)
+	if err != nil {
+		return redundant, err
+	}
+	// The two groups are priced apart (DF125): files that win little must not hide what the others win.
+	for _, cands := range [][]looseCand{small, bulky} {
 		if len(cands) == 0 {
 			continue
 		}
-		slices.SortFunc(cands, func(a, b cand) int {
+		slices.SortFunc(cands, func(a, b looseCand) int {
 			return cmp.Or(a.mtime.Compare(b.mtime), bytes.Compare(a.sum[:], b.sum[:]))
 		})
 		// keep is the stored fraction of a candidate's bytes in the pack.
@@ -49967,10 +49989,11 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 			keep = 1 - s.looseSaving(sums, sizes, newBlockCompressor(true, opt.BlockLog))
 		}
 		var alloc, packed, gain, taken int64
-		take := 0
+		take, beyond := 0, 0
 		var next time.Time
 		for k, c := range cands {
 			if total+packed+c.size+recCost > maxBytes {
+				beyond = len(cands) - k
 				break
 			}
 			alloc += c.alloc
@@ -49985,6 +50008,9 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 			} else if k == len(cands)-1 || next.IsZero() || at.Before(next) {
 				next = at
 			}
+		}
+		if beyond > 0 && take == len(cands)-beyond && total+taken > 0 {
+			rep.LooseDeferred += beyond // the pass's bound cut them off, not their rent (DF126)
 		}
 		total += taken
 		for _, c := range cands[:take] {
@@ -50091,6 +50117,81 @@ func (s *Store) looseSaving(sums [][32]byte, sizes []int64, comp *packCompressor
 	return float64(saved) / float64(read)
 }
 
+// looseProbeFiles bounds the loose files one pass probes one by one; looseProbeSample is how many it probes to
+// tell whether the rest need it (DF126).
+var looseProbeFiles = 1 << 16
+
+const looseProbeSample = 64
+
+// looseCompressible drops from cands, loose files in digest order that only compression can pay for, those that
+// do not compress (DF126). Priced as one, a store restored with 60% or more of its bytes in media kept its text
+// loose and uncompressed for good. Each file is told from two blocks of it and remembered for the process
+// (looseInv.compresses). Digest order is a random sample: while nearly all of it, or nothing, compresses, the
+// rest is taken to be alike, and a pass that found nothing leaves the next files of the order to the next pass.
+func (s *Store) looseCompressible(cands []looseCand, blockLog uint8, checkpoint func() error, rep *MaintReport) ([]looseCand, error) {
+	v, comp := &s.linv, newBlockCompressor(true, blockLog)
+	if v.compresses == nil {
+		v.compresses = map[[32]byte]bool{}
+	}
+	var keep []looseCand
+	probed, hits, rest := 0, 0, 0
+	buf := make([]byte, 2*4096)
+	for i, c := range cands {
+		ok, known := v.compresses[c.sum]
+		if !known {
+			if probed == looseProbeSample && hits*8 >= probed*7 {
+				return slices.Concat(keep, cands[i:]), nil
+			}
+			if probed == looseProbeSample && hits < 2 {
+				continue
+			}
+			if probed >= looseProbeFiles {
+				rest++
+				continue
+			}
+			if probed++; probed%256 == 0 && checkpoint != nil {
+				if err := checkpoint(); err != nil {
+					return nil, err
+				}
+			}
+			n, err := looseProbe(s.chunkPath(c.sum), c.size, buf)
+			if err != nil {
+				continue // left to a later pass, if the file is still there
+			}
+			_, codec := comp.encodeIndependent(buf[:n])
+			ok = codec != packCodecRaw
+			v.compresses[c.sum] = ok
+			rep.LooseProbed++
+			hits += btoi(ok)
+		}
+		if ok {
+			keep = append(keep, c)
+		}
+	}
+	rep.LooseDeferred += rest
+	return keep, nil
+}
+
+// looseProbe reads up to two blocks, at a quarter and three quarters of a loose file, into buf. The bytes are
+// not verified: they only choose what is offered to a pack, whose writer verifies each chunk.
+func looseProbe(path string, size int64, buf []byte) (int, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return 0, err
+	}
+	defer f.Close()
+	if size <= int64(len(buf)) {
+		return io.ReadFull(f, buf[:size])
+	}
+	half := int64(len(buf) / 2)
+	for i := range int64(2) {
+		if _, err := f.ReadAt(buf[i*half:(i+1)*half], min((2*i+1)*size/4, size-half)); err != nil {
+			return 0, err
+		}
+	}
+	return len(buf), nil
+}
+
 // maintDropRedundantLoose removes loose copies of chunks a pack holds. The
 // caller has drained older operations and holds the reader lease. A copy found
 // redundant by the inventory (not packed by this pass) is removed only after
@@ -50099,6 +50200,7 @@ func (s *Store) maintDropRedundantLoose(files []looseRedundant, opt MaintOptions
 	st := s.packSnap()
 	for i, f := range files {
 		if opt.MaxDeletes > 0 && i >= opt.MaxDeletes {
+			rep.LooseDeferred += len(files) - i
 			break
 		}
 		loc, ok := st.lookup(f.sum)
@@ -50523,10 +50625,10 @@ func (rep *MaintReport) continuation() bool {
 	if p != nil && p.rotateRecheck {
 		return true // once per segment: is the writer quiet now?
 	}
-	progress := rep.PacksRetired > 0 || rep.PacksWritten > 0 || rep.RotatedBytes > 0 || rep.ShardDirsRemoved > 0 || p != nil && (p.Packs > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.Objects > 0)
+	progress := rep.PacksRetired > 0 || rep.PacksWritten > 0 || rep.RotatedBytes > 0 || rep.ShardDirsRemoved > 0 || rep.LooseProbed+rep.LooseDropped+rep.filesDeleted() > 0 || p != nil && (p.Packs > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.Objects > 0)
 	// A rotated segment is placed by the next pass; rotation is rate-limited
 	// by its own thresholds (maintRotate), so this cannot keep sealing.
-	pending := rep.PacksDeferred > 0 || rep.RotatedBytes > 0 || rep.ShardDirsPending > 0 || p != nil && (p.PendingPacks > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.PendingPacks > 0)
+	pending := rep.PacksDeferred > 0 || rep.RotatedBytes > 0 || rep.ShardDirsPending > 0 || rep.LooseDeferred > 0 || rep.DeadDeferred || p != nil && (p.PendingPacks > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.PendingPacks > 0)
 	return progress && pending
 }
 
@@ -66213,6 +66315,11 @@ func peerStatusRetryable(code int) bool {
 	return false
 }
 
+// peerGatewayStatus reports an answer that may come from between the peers, after the request was applied.
+func peerGatewayStatus(code int) bool {
+	return code == http.StatusBadGateway || code == http.StatusServiceUnavailable || code == http.StatusGatewayTimeout
+}
+
 // peerRetryDelay is the backoff unit; tests shorten it.
 var peerRetryDelay = 100 * time.Millisecond
 
@@ -66739,6 +66846,11 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
 		}
 		return syncCommitResponse{}, fmt.Errorf("%w: %w", errSyncCommitUnknown, err)
 	}
+	if peerGatewayStatus(resp.StatusCode) { // DF126: a gateway's answer can hide an applied commit
+		if cr, ok := reconcileSyncCommit(cfg, chunks, contentType, pre); ok {
+			return cr, nil
+		}
+	}
 	switch resp.StatusCode {
 	case http.StatusOK:
 		var cr syncCommitResponse
@@ -66764,11 +66876,12 @@ var errSyncCommitUnknown = errors.New("commit outcome unknown (no complete reply
 // reconcileSyncCommit settles a commit whose reply was lost (DF124), as the destination now shows it. It
 // reports the commit applied only when the destination's current version is exactly what was committed (the
 // ordered chunk list, size, content type and user metadata) and the precondition the commit carried no longer
-// holds there, so that version arrived after the observation the commit was conditioned on. Anything else,
-// including a failure to read the destination and every witnessed commit, stays unknown: an unreplied commit
+// holds there, so that version arrived after the observation the commit was conditioned on. That holds for a
+// restore's witnessed commit too (DF126): the witness decides whether the commit may run, not what it
+// publishes. Anything else, including a failure to read the destination, stays unknown: an unreplied commit
 // may still be in flight, so its absence proves nothing, and it is never sent again here.
 func reconcileSyncCommit(cfg syncClientConfig, chunks []syncChunkDescriptor, contentType string, pre syncPrecondition) (syncCommitResponse, bool) {
-	if pre.witness != "" || pre.session != "" || (!pre.expectAbsent && pre.expectedETag == "") {
+	if !pre.expectAbsent && pre.expectedETag == "" {
 		return syncCommitResponse{}, false
 	}
 	d, err := requestSyncDescriptor(cfg, false, false, "")
@@ -68453,47 +68566,74 @@ func (job *dirSyncJob) commitChunks() []syncChunkDescriptor {
 	return chunks
 }
 
-// resolveDirSyncCommit settles one file whose window commit returned no
-// per-object answer (the request failed or its reply was unusable), when the
-// window's batch may or may not have committed it. The file is committed on
-// its own with the precondition the window observed, never a refreshed one:
-// it succeeds only if the destination is still what the window saw (the
-// batch did not commit it and nobody else wrote). A precondition failure is
-// then told apart by describing the destination: if it now holds exactly this
-// file's content, type and metadata, that is the window's commit (or an
-// identical write) and the file is done, without a duplicate version;
-// otherwise someone else wrote it, and the file reports the conflict a
-// per-file sync would. It returns nil when the file is committed.
-func resolveDirSyncCommit(job *dirSyncJob, req syncCommitRequest) error {
+// settledCommit is how one commit of a batch that returned no per-object answer was settled.
+type settledCommit struct {
+	err       error
+	unchanged bool
+}
+
+// settleLostCommits settles the commits of a batch whose request failed or whose reply was unusable (DF126: directory
+// sync and native replication), when the batch may or may not have applied each of them. One batched describe
+// finds those the destination already holds, exactly as they were to be published: that is the batch's commit
+// (or an identical write), and sending it again would only add a version. The rest are sent one at a time
+// (settleLostCommit). commits must carry the preconditions their window observed.
+func settleLostCommits(cfg syncClientConfig, commits []syncCommitRequest) []settledCommit {
+	out := make([]settledCommit, len(commits))
+	objects := make([]nativeBatchObject, len(commits))
+	for i, req := range commits {
+		objects[i] = nativeBatchObject{Bucket: req.Bucket, Key: req.Key}
+	}
+	items, err := nativeBatchItems(cfg, nativeBatchDescribe, objects)
+	for i, req := range commits {
+		if err != nil || !commitHolds(items[i], req) {
+			out[i] = settleLostCommit(cfg, req)
+		}
+	}
+	return out
+}
+
+// commitHolds reports whether a described destination is exactly the object req publishes.
+func commitHolds(item nativeBatchItem, req syncCommitRequest) bool {
+	desc, err := nativeObjectDescription(item, nativeBatchObject{Bucket: req.Bucket, Key: req.Key})
+	return err == nil && desc.ContentType == req.ContentType && maps.Equal(desc.Metadata, req.Metadata) && slices.Equal(desc.Chunks, req.Chunks)
+}
+
+// settleLostCommit commits one object of such a batch on its own with the precondition its window observed, never a
+// refreshed one: it succeeds only if the destination is still what the window saw (the batch did not commit it
+// and nobody else wrote). A precondition failure is then told apart by describing the destination: if it now
+// holds exactly this object, that is the window's commit (or an identical write) and the object is done, without
+// a duplicate version; otherwise someone else wrote it, and that is a conflict. A reply lost here as well is
+// settled by the same look.
+func settleLostCommit(cfg syncClientConfig, req syncCommitRequest) settledCommit {
 	body, err := json.Marshal(req)
 	if err != nil {
-		return fmt.Errorf("sync: %w", err)
+		return settledCommit{err: err}
 	}
-	resp, out, err := job.cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, body, map[string]string{"Content-Type": "application/json"})
-	if err != nil {
-		return fmt.Errorf("sync: commit request failed: %w", err)
-	}
-	switch resp.StatusCode {
-	case http.StatusOK:
+	resp, out, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, body, map[string]string{"Content-Type": "application/json"})
+	failure := error(errSyncRemoteConflict)
+	switch {
+	case err != nil:
+		failure = fmt.Errorf("%w: %w", errSyncCommitUnknown, err)
+	case resp.StatusCode == http.StatusOK:
 		var cr syncCommitResponse
 		if err := json.Unmarshal(out, &cr); err != nil {
-			return fmt.Errorf("sync: commit response not understood: %w", err)
+			return settledCommit{err: fmt.Errorf("commit response not understood: %w", err)}
 		}
-		return nil
-	case http.StatusPreconditionFailed:
-	default:
-		return fmt.Errorf("sync: commit failed: status %d: %s", resp.StatusCode, out)
+		return settledCommit{unchanged: cr.Unchanged}
+	case resp.StatusCode != http.StatusPreconditionFailed:
+		failure = fmt.Errorf("commit failed: status %d: %s", resp.StatusCode, out)
+		if !peerGatewayStatus(resp.StatusCode) {
+			return settledCommit{err: failure}
+		}
 	}
-	obj := nativeBatchObject{Bucket: req.Bucket, Key: req.Key}
-	items, err := nativeBatchItems(job.cfg, nativeBatchDescribe, []nativeBatchObject{obj})
-	if err != nil {
-		return fmt.Errorf("sync: describe destination failed: %w", err)
+	items, derr := nativeBatchItems(cfg, nativeBatchDescribe, []nativeBatchObject{{Bucket: req.Bucket, Key: req.Key}})
+	switch {
+	case derr == nil && commitHolds(items[0], req):
+		return settledCommit{}
+	case derr != nil && errors.Is(failure, errSyncRemoteConflict):
+		return settledCommit{err: fmt.Errorf("describe destination failed: %w", derr)}
 	}
-	if desc, err := nativeObjectDescription(items[0], obj); err == nil && desc.ContentType == req.ContentType &&
-		maps.Equal(desc.Metadata, req.Metadata) && slices.Equal(desc.Chunks, req.Chunks) {
-		return nil
-	}
-	return fmt.Errorf("sync: %w", errSyncRemoteConflict)
+	return settledCommit{err: failure}
 }
 
 // runDirSyncWindow transfers, checks and commits one planned window and
@@ -68720,14 +68860,16 @@ func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool)
 		return delivered
 	}
 	replies, err := nativeBatchItems(cfg, nativeBatchCommit, commits)
-	if err != nil {
-		replies = nil // no per-object answer: each file is settled on its own
+	var settled []settledCommit
+	if err != nil { // no per-object answer
+		settled = settleLostCommits(cfg, commits)
 	}
 	credited := make(map[string]*dirSyncJob)
 	for i, job := range committing {
 		job.done = true
-		if replies == nil {
-			if job.err = resolveDirSyncCommit(job, commits[i]); job.err != nil {
+		if settled != nil {
+			if err := settled[i].err; err != nil {
+				job.err = fmt.Errorf("sync: %w", err)
 				continue
 			}
 		} else {
@@ -69565,38 +69707,49 @@ func prepareAuthorityReplication(p replicationPlan) (prep *authPrepared, stats s
 	return prepared, stats, false, nil
 }
 
-// commit imports a prepared closure into p's destination: tryReplicateAuthority's last step.
+// commit imports a prepared closure into p's destination: tryReplicateAuthority's last step. An import whose answer
+// was lost is sent again with its original precondition, as finishAuthBatch sends a lost batch's items: the
+// destination answers unchanged if it had published it (DF126).
 func (a *authPrepared) commit(p replicationPlan) (stats syncStats, used bool, err error) {
-	ctx := context.Background()
-	dest := p.cfg.Dest
-	request, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(dest.Endpoint, "/")+zeros3AuthImportPath, a.reader())
+	for attempt := 1; ; attempt++ {
+		status, ack, err := a.send(p.cfg.Dest)
+		if (err != nil || peerGatewayStatus(status)) && attempt < peerAttempts && peerBackoff(context.Background(), attempt) {
+			continue
+		}
+		if err != nil {
+			return stats, false, err
+		}
+		if status != http.StatusOK {
+			var problem syncErrorBody
+			json.Unmarshal(ack, &problem)
+			return a.outcome(p, status, problem.Code, string(ack), nil)
+		}
+		var committed syncCommitResponse
+		if err := json.Unmarshal(ack, &committed); err != nil {
+			return stats, false, errors.New("replicate: invalid authority commit acknowledgement")
+		}
+		return a.outcome(p, http.StatusOK, "", "", &committed)
+	}
+}
+
+// send makes one import request and returns its answer.
+func (a *authPrepared) send(dest syncClientConfig) (status int, ack []byte, err error) {
+	request, err := http.NewRequestWithContext(context.Background(), http.MethodPost, strings.TrimRight(dest.Endpoint, "/")+zeros3AuthImportPath, a.reader())
 	if err != nil {
-		return stats, false, err
+		return 0, nil, err
 	}
 	request.ContentLength = a.total
 	request.Header.Set("Content-Type", "application/octet-stream")
 	if err := signSigV4Request(request, dest.Creds, dest.Region, a.digest, time.Now()); err != nil {
-		return stats, false, err
+		return 0, nil, err
 	}
 	result, err := dest.client().Do(request)
 	if err != nil {
-		return stats, false, err
+		return 0, nil, err
 	}
 	defer result.Body.Close()
-	ack, err := readAllLimited(result.Body, 64<<10)
-	if err != nil {
-		return stats, false, err
-	}
-	if result.StatusCode != http.StatusOK {
-		var problem syncErrorBody
-		json.Unmarshal(ack, &problem)
-		return a.outcome(p, result.StatusCode, problem.Code, string(ack), nil)
-	}
-	var committed syncCommitResponse
-	if err := json.Unmarshal(ack, &committed); err != nil {
-		return stats, false, errors.New("replicate: invalid authority commit acknowledgement")
-	}
-	return a.outcome(p, http.StatusOK, "", "", &committed)
+	ack, err = readAllLimited(result.Body, 64<<10)
+	return result.StatusCode, ack, err
 }
 
 // outcome interprets one import's answer, from its own request or from a batch (DF99): published, a
@@ -72804,6 +72957,9 @@ func (c *nsBatchClient) send(base nsBatchRequest, items []nsBatchEntry) (nsBatch
 			return reply, nil
 		case resp.StatusCode == http.StatusServiceUnavailable:
 			lastErr = fmt.Errorf("namespace batch returned status %d: %s", resp.StatusCode, data)
+		case resp.StatusCode == http.StatusInternalServerError || peerGatewayStatus(resp.StatusCode):
+			// DF126: it does not say whether the batch was admitted, so it is no refusal.
+			admitted, lastErr = true, fmt.Errorf("namespace batch returned status %d: %s", resp.StatusCode, data)
 		case !admitted:
 			return nsBatchReply{}, errNSBatchUnsupported // refused before it was admitted: nothing ran
 		default:
@@ -72868,6 +73024,12 @@ func runNamespaceMappedBatches(n, width int, mapping func(int) (nsBatchEntry, er
 			items = append(items, next.item)
 		}
 		reply, err := send(items)
+		for n := 1; err == nil && nsBatchRanNothing(reply) && n < len(nsBatchBackoff); n++ {
+			// DF126: the server stops a batch whose connection broke, and replays that answer to the retry. A batch
+			// it stopped before the first entry ran nothing: its entries go again, as those after a partial answer do.
+			time.Sleep(nsBatchBackoff[n])
+			reply, err = send(items)
+		}
 		if errors.Is(err, errNSBatchUnsupported) {
 			return pos
 		}
@@ -72893,6 +73055,11 @@ func runNamespaceMappedBatches(n, width int, mapping func(int) (nsBatchEntry, er
 		consume(k)
 	}
 	return n
+}
+
+// nsBatchRanNothing reports a reply that left every entry unattempted.
+func nsBatchRanNothing(r nsBatchReply) bool {
+	return !slices.ContainsFunc(r.Items, func(o nsBatchOutcome) bool { return o.Stage != "skip" })
 }
 
 // nsBatchStats is a committed entry's statistics: the store already held every chunk.
@@ -74033,21 +74200,33 @@ func runNativeReplWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryRes
 	}
 	if len(w.commits) != 0 {
 		replies, err := nativeBatchItems(cfg.Dest, nativeBatchCommit, w.commits)
+		if errors.Is(err, errNativeBatchSize) {
+			return delivered, err // refused: nothing ran
+		}
+		var settled []settledCommit
 		if err != nil {
-			return delivered, err
+			// DF126: the window may have been published. Replicating its objects again would observe the destination
+			// anew, publish each a second time and overwrite whatever was written there since.
+			settled = settleLostCommits(cfg.Dest, w.commits)
 		}
 		credited := make(map[string]bool)
-		for i, reply := range replies {
-			if reply.Status != http.StatusOK {
+		for i, request := range w.commits {
+			var committed syncCommitResponse
+			if settled != nil {
+				if settled[i].err != nil {
+					markFailure(w.commitIndex[i], fmt.Errorf("replicate: %w", settled[i].err))
+					continue
+				}
+				committed.Unchanged = settled[i].unchanged
+				for _, chunk := range request.Chunks {
+					committed.Size += chunk.Length
+				}
+			} else if reply := replies[i]; reply.Status != http.StatusOK {
 				markFailure(w.commitIndex[i], fmt.Errorf("commit status %d: %s", reply.Status, reply.Body))
 				continue
-			}
-			var committed syncCommitResponse
-			if err := json.Unmarshal(reply.Body, &committed); err != nil {
+			} else if err := json.Unmarshal(reply.Body, &committed); err != nil {
 				return delivered, err
-			}
-			request := w.commits[i]
-			if committed.Bucket != request.Bucket || committed.Key != request.Key {
+			} else if committed.Bucket != request.Bucket || committed.Key != request.Key {
 				return delivered, errors.New("native commit acknowledged another object")
 			}
 			result.Replicated++
@@ -122190,7 +122369,7 @@ func (c *rgPlanCache) flushSmall() {
 			b = append(b, e.payload...)
 		}
 	}
-	old := c.segs
+	old, oldBytes := c.segs, c.segBytes
 	if merge {
 		c.segs, c.segBytes = nil, 0
 	} else {
@@ -122207,7 +122386,7 @@ func (c *rgPlanCache) flushSmall() {
 		cryptorand.Read(id[8:])
 		p := filepath.Join(c.dir, rgPlanName('B', id))
 		if err := c.writeFile(p, b); err != nil {
-			c.segs = old
+			c.segs, c.segBytes = old, oldBytes
 			return
 		}
 		c.st.WrittenBytes += int64(len(b))
@@ -122252,16 +122431,16 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
 	'C': "8a5dd07b3871b9b3d2255eb606d71529cba469831ca2df1f6ad7fce8a6a402db",
-	'D': "591a4f5ef0d7514735460b7cb4bccdb6b0bdc97aa6296d0969080b54bc0077a6",
-	'E': "591a4f5ef0d7514735460b7cb4bccdb6b0bdc97aa6296d0969080b54bc0077a6",
+	'D': "de2c67f2819d20397b9e57bd50018187b28fb84166b325b86b96153f1fdbd061",
+	'E': "de2c67f2819d20397b9e57bd50018187b28fb84166b325b86b96153f1fdbd061",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "e32f5bc9db2205c865bdbc3bb6106a745947fac472894d9d8aa64015032963ed",
-	'P': "e32f5bc9db2205c865bdbc3bb6106a745947fac472894d9d8aa64015032963ed",
-	'R': "b4bb31f710f1045cfb968286b6970c7375a4c38b6d47a514d92018298ce6344c",
-	'S': "c2c3695ab000000dda68973ae7ac9aa23b5a10c18f2af606c55391cb7d77a397",
+	'O': "73a7a66cd56dcc90cfdc06576f0c82b53eb077f267ec795493b21bd595608dd7",
+	'P': "73a7a66cd56dcc90cfdc06576f0c82b53eb077f267ec795493b21bd595608dd7",
+	'R': "d47fbd17a7c3d098650ef41611311f5bb4e0ed2d1f8f7351ef157942e9f4bdd2",
+	'S': "3472e8d3c27870c555abe36f53bddd493e365ea2e519a5b16a0e25095f9748ea",
 	'Z': "",
 }
 
@@ -122271,7 +122450,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "b13a7cabbe93ab103bcdc427d9b67dc31b2479bd737e50ecf43e3f42659a7529"
+const rgProducerSource = "16ccdea63550a772095455e57c54031bdaf38da2bb21c33d6f59502669da8fb1"
 
 // END rgProducerSource
 

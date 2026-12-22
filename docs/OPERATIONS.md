@@ -708,6 +708,13 @@ Large known-size uploads may already be directly packed, so compaction is most
 useful for small-object workloads, unknown-size paths, bundle/repair/bulk
 imports, and older loose stores.
 
+Online maintenance (`-maintenance all`) packs loose chunks too, once the space
+they hold back pays for the work, in bounded passes that follow each other until
+the backlog is gone. Loose chunks that neither compress nor waste a quarter of
+their blocks stay loose. It does not raise the store format: a store that a
+bundle import created and nothing has written to stays as imported until its
+first write or a `compact`.
+
 Direct-ingest packs are raw by default; adaptive compression is available when
 creating or rewriting packs, but current `repack` only rewrites selected
 partly-dead packs. It is not a general command for recompressing every healthy

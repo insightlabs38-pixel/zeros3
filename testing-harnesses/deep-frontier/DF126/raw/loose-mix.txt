@@ -1,0 +1,15 @@
+# MB allocated every 5 s after a bundle import + snapshot restore, files aged 2 days, serve -maintenance all, 2 s interval
+mix-dev-z-base fmt 1->11 start 89MB: 86 86 86 86 86 cpu 0.57 fmt 11 passes 2
+mix-dev-z2 fmt 1->11 start 89MB: 73 73 73 73 73 cpu 0.87 fmt 11 passes 2
+mix-held-z-base fmt 1->11 start 32MB: 24 24 24 24 24 cpu 0.69 fmt 11 passes 2
+mix-held-z2 fmt 1->11 start 32MB: 24 24 24 24 24 cpu 0.54 fmt 11 passes 2
+mix-lean-z-base fmt 1->11 start 78MB: 77 77 77 77 77 cpu 0.46 fmt 11 passes 2
+mix-lean-z2 fmt 1->11 start 78MB: 71 71 71 71 71 cpu 0.66 fmt 11 passes 2
+text-z-base fmt 1->11 start 65MB: 18 18 18 18 18 cpu 1.53 fmt 11 passes 2
+text-z2 fmt 1->11 start 65MB: 18 18 18 18 18 cpu 1.59 fmt 11 passes 2
+# from the pass logs of mix-held:
+z-base "packs_written":1 "bytes_written":19632711 "loose_packed":403 "loose_dropped":403 "loose_alloc_freed":27787264 
+z2 "packs_written":1 "bytes_written":5016679 "loose_packed":191 "loose_dropped":191 "loose_alloc_freed":12623872 "loose_probed":402 
+# unaged, 10 s interval, 400 s (base; its sample of mix-dev was lucky here)
+mix-dev-z-base fmt 1->11 start 89MB: 89 89 73 73 73 cpu 1.26 fmt 11 passes 3
+mix-held-z-base fmt 1->11 start 32MB: 32 32 32 32 32 cpu 0.29 fmt 11 passes 1

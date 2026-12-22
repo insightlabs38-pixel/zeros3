@@ -366,11 +366,21 @@ identity) and the v3 `describe` and `negotiate` batches. Such a request is sent
 at most three times, after a transport error, a reply cut short, or status 429,
 500, 502, 503 or 504, with full-jitter backoff of about 100 and 200 ms.
 
-Commits are never resent. When a v1 commit's reply is lost, the client reads
-the destination descriptor: if it shows exactly the committed chunk list, type
-and metadata and the commit's precondition (absent, or the expected ETag) no
-longer holds, the commit is reported applied; otherwise the outcome is
-reported unknown. A commit without a precondition is always reported unknown.
+A v1 commit is never resent. When its reply is lost, or is a 502, 503 or 504 that
+may come from a proxy after the commit ran, the client reads the destination
+descriptor: if it shows exactly the committed chunk list, type and metadata and
+the commit's precondition (absent, or the expected ETag) no longer holds, the
+commit is reported applied; otherwise the outcome is reported unknown. A commit
+without a precondition is always reported unknown.
+
+A v3 commit window whose reply is lost is settled the same way: one `describe`
+finds the objects the destination already holds as committed, and each of the
+others is committed once more on its own under the precondition the window first
+observed, never a refreshed one. So nothing is published twice, and a newer
+object of another writer is a conflict, not overwritten. An authority import is
+resent like a read: the destination answers a repeated import without a second
+version. After a 500, 502 or 504 a namespace batch is resent under its token to
+learn what the first attempt did; it is not assumed to have done nothing.
 
 A third-party client may adopt the same pattern:
 
