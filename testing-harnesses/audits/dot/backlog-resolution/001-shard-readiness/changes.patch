@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -1276,6 +1276,22 @@
+ // entry may not be durable yet. It returns the directories it created so a
+ // failed publication can remove them again.
+ func (s *Store) casEnsureShardDirs(files []casStaged) (created []string, err error) {
++	// The cache is only a hint; the existing publication retry still handles
++	// stale readiness. Avoid constructing both key sets when every shard is
++	// already durable, including the second call after staged-file sync.
++	if !pubAblate.noDirCache {
++		ready := true
++		for _, f := range files {
++			a, b := f.sum[0], f.sum[1]
++			if !s.aaReady(a) || !s.bbReady(a, b) {
++				ready = false
++				break
++			}
++		}
++		if ready {
++			return nil, nil
++		}
++	}
+ 	chunks := filepath.Join(s.root, "chunks")
+ 	aaDir := func(a byte) string { return filepath.Join(chunks, fmt.Sprintf("%02x", a)) }
+ 	bbDir := func(a, b byte) string { return filepath.Join(aaDir(a), fmt.Sprintf("%02x", b)) }

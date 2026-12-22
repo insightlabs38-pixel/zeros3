@@ -1,0 +1,13 @@
+# Shard readiness: remove duplicate warm setup
+
+- Disposition: I-001 (MA1) **accepted, focused audit qualification**. Independent patch, not a production change.
+- Base: DF125 `acf2bf82de896654b4f975ba9620f85de9106e7e`, engine `ced17be5eee2e8db7f1da671a506590c6a7598ba`.
+- Candidate engine: `817c77587a2d60e0f212e0b47804e489a224a188`. Clean replay compared byte-for-byte.
+- Two paths in casFlushFilesWith/casPublishClaimed consult the same durable directory readiness. On an all-hit call, the second path should not allocate maps, key slices and per-shard slices merely to rediscover hits.
+- Return early only if both readiness levels are set for every staged digest and directory-cache ablation is off. On any miss the complete incumbent claim, mkdir, fsync and retry path still runs. No change to shard locking, rename retry, directory cleanup, format or digest verification.
+- Laboratory native helper: 1/16/128/1024 ready shards, three alternating rounds, 150 ms each, GOMAXPROCS=4, Go 1.27.0 amd64 (AMD EPYC 9V74). Median 16: 2,070 to 22.44 ns, 810 to 0 B, 26 to 0 allocations. Median 128: 16,639 to 172.1 ns, 6,154 to 0 B. Synthetic readiness geometry, not an S3 throughput claim.
+- Native staged CAS flush, 12 batches of 16 unique 4 KiB bodies per round, cold-new and precreated shard cases, same three alternating rounds. Each body independently compared after verified readback. Warm allocations median 496 to 402; B/op 46,536 to 43,425; latency noisy (9.27 to 11.28 ms median). Cold allocations 834 to 787; B/op noisy; no latency assertion. Hot preflight is especially useful after the overlapping directory preparation, including initially cold flushes. No whole-service latency improvement is claimed.
+- Qualification: 8 focused ordinary native tests, 7 retire-all, 3 explicit nodircache checks, 3 targeted instrumented race checks; all passed. Native shard maintenance, recovery, parent durability and concurrent first use covered. No broad gate.
+- Replay: `git apply --check changes.patch`; apply to a clean exact base, compare engine blob and patch digest in raw/replay.txt. The tagged lab file remains outside main test discovery.
+- Reproduction: copy code/zeros3_backlog_lab_test.go to a disposable exact source/test tree, compile `go test -c -tags backloglab`, run the helper and flush benchmark commands in raw logs with the same test flags; do not run simultaneous timed jobs.
+- Method: [Performance Analysis and Tuning on Modern CPUs, microbenchmarks](https://github.com/dendibakh/perf-book/blob/main/chapters/2-Measuring-Performance/2-6%20Microbenchmarks.md); separate isolated overhead from actual filesystem path.

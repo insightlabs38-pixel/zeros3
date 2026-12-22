@@ -1015,3 +1015,6 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 
 - The exact-order bounded heap helped a synthetic 4,096-base fanout but only one of 411 targets in the pinned source corpus reached its rare-score guard. Neither the heap nor capacity-only change merits a default with this evidence. Revisit on a trace that observes repeated >192 eligible rare-score entries and measure whole optimizer CPU/peak RAM and exact plan/data before changing native ranking.
 - Score-map temporary reuse is separate from top-k selection. Hold first; measure candidate fanout distributions in one actual multi-family allocation profile. Explicit per-optimizer scratch could reduce repeated intermediate allocation, but cap retained high-water memory and prove no cached ranking/proof aliases and no changed tie/eligibility outcomes. Keep a low-output/sparse eligibility control.
+
+
+- I-001 disposition (2026-12-22, DF125): accepted as a separate [native warm shard readiness patch](backlog-resolution/001-shard-readiness/README.md). No layout/proof change; native batch allocations lower, elapsed time inconclusive. Prior provenance retained.

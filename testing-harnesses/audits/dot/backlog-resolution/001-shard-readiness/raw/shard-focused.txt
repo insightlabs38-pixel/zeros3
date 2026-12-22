@@ -1,0 +1,22 @@
+=== RUN   TestDF105ShardDirBacklogDrains
+2026/12/22 02:06:54 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":1,"started":"2026-12-22T07:06:53.99734909Z","finished":"2026-12-22T07:06:54.036858767Z","mark_seq":2,"reconciled_seq":2,"journal_roots":0,"live_set_ok":true,"mark_us":39,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"graph_mark":"audit","graph_bytes":128,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"inventory":"full","inventory_dirs_listed":4210,"shard_dirs_removed":2103,"shard_dirs_pending":2048,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/22 02:06:54 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":2,"started":"2026-12-22T07:06:54.077268104Z","finished":"2026-12-22T07:06:54.098063484Z","mark_seq":2,"reconciled_seq":2,"journal_roots":0,"live_set_ok":true,"mark_us":33,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"graph_mark":"delta","graph_bytes":128,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"inventory":"delta","inventory_dirs_listed":268,"shard_dirs_removed":2105,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+    zeros3_df105_test.go:609: 6144 directories: 4096 left after one slice, drained in 2 passes (1 continuations)
+--- PASS: TestDF105ShardDirBacklogDrains (0.37s)
+=== RUN   TestDF20OnlineCompactionShardReadiness
+2026/12/22 02:06:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF20OnlineCompactionShardReadiness (0.03s)
+=== RUN   TestDF92ShardDirRemoval
+2026/12/22 02:06:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF92ShardDirRemoval (0.07s)
+=== RUN   TestP1B_StaleShardCacheRecovers
+--- PASS: TestP1B_StaleShardCacheRecovers (0.01s)
+=== RUN   TestP1B_ShardDirsCreatedOnceUnderConcurrency
+--- PASS: TestP1B_ShardDirsCreatedOnceUnderConcurrency (0.27s)
+=== RUN   TestCASShardDirs_ParentDurabilityOrdering
+--- PASS: TestCASShardDirs_ParentDurabilityOrdering (0.09s)
+=== RUN   TestCASShardDirs_ConcurrentFirstUseOfOneShard
+--- PASS: TestCASShardDirs_ConcurrentFirstUseOfOneShard (0.14s)
+=== RUN   TestCASShardDirs_FailedPublishRemovesItsNewDirs
+--- PASS: TestCASShardDirs_FailedPublishRemovesItsNewDirs (0.01s)
+PASS
