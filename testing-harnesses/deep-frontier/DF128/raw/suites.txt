@@ -1,0 +1,26 @@
+# focused groups on the frozen engine f36aade0 (n: normal, r: ZEROS3_G1_RETIRE_ALL=1), patterns in code/suite.sh
+n-a exit 0 pass 69 fail 0 skip 5
+n-b exit 0 pass 60 fail 0 skip 0
+r-a exit 0 pass 69 fail 0 skip 5
+n-c exit 0 pass 70 fail 0 skip 15
+n-d exit 0 pass 147 fail 0 skip 38
+r-b exit 0 pass 59 fail 0 skip 0
+r-c exit 0 pass 63 fail 0 skip 13
+r-d exit 0 pass 146 fail 0 skip 38
+alldone
+# earlier run, before the DF84 and DF128 test premises were corrected and before the second freeze
+# focused groups on the frozen engine (n: normal, r: ZEROS3_G1_RETIRE_ALL=1), patterns in code/suite.sh
+n-a exit 0 pass 68 fail 0 skip 5
+n-b exit 1 pass 59 fail 1 skip 0
+r-a exit 1 pass 66 fail 2 skip 5
+n-c exit 0 pass 70 fail 0 skip 15
+r-b exit 1 pass 58 fail 1 skip 0
+r-c exit 0 pass 63 fail 0 skip 13
+n-d exit 0 pass 147 fail 0 skip 38
+r-d exit 0 pass 146 fail 0 skip 38
+alldone
+n-b.txt:--- FAIL: TestDF84WindowedReuseExact (14.98s)
+r-a.txt:--- FAIL: TestDF128SteppedWindowed (0.96s)
+r-a.txt:--- FAIL: TestDF128KeptPrices (0.47s)
+r-b.txt:--- FAIL: TestDF84WindowedReuseExact (64.94s)
+race (go test -race, TestDF128|TestDF32|TestDF43|TestDF125OnlineWorkers|TestP8IndexCache): exit 0, 22 pass, no race
