@@ -1,0 +1,15 @@
+=== RUN   TestP1A_PipelinedIngestMatchesSerial
+--- PASS: TestP1A_PipelinedIngestMatchesSerial (1.07s)
+=== RUN   TestP1A_PipelinedIngestReadErrorAndCleanup
+--- PASS: TestP1A_PipelinedIngestReadErrorAndCleanup (0.07s)
+=== RUN   TestP1A_PipelinedSinkFailureStopsEverything
+--- PASS: TestP1A_PipelinedSinkFailureStopsEverything (0.07s)
+=== RUN   TestP1A_PipelinedPrematureEOFAndSlowReaders
+--- PASS: TestP1A_PipelinedPrematureEOFAndSlowReaders (0.10s)
+=== RUN   TestP1A_PipelinedCancellationMidChunk
+--- PASS: TestP1A_PipelinedCancellationMidChunk (0.08s)
+=== RUN   TestP1A_RepeatedChunksAcrossInFlightPacksWrittenOnce
+--- PASS: TestP1A_RepeatedChunksAcrossInFlightPacksWrittenOnce (0.03s)
+=== RUN   TestP1A_ConcurrentPipelinedPutsRoundTrip
+--- PASS: TestP1A_ConcurrentPipelinedPutsRoundTrip (1.23s)
+PASS

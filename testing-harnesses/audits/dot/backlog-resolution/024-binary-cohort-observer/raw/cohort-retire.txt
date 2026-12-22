@@ -1,0 +1,24 @@
+=== RUN   TestConsolidationOffloadHintAfterRootRemoval
+=== RUN   TestConsolidationOffloadHintAfterRootRemoval/snapshot=true
+    zeros3_consolidation_offload_hint_test.go:161: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+=== RUN   TestConsolidationOffloadHintAfterRootRemoval/snapshot=false
+    zeros3_consolidation_offload_hint_test.go:161: after final snapshot removal: scheduler due=true forced verified offload=1 bytes=12873
+--- PASS: TestConsolidationOffloadHintAfterRootRemoval (0.03s)
+    --- PASS: TestConsolidationOffloadHintAfterRootRemoval/snapshot=true (0.02s)
+    --- PASS: TestConsolidationOffloadHintAfterRootRemoval/snapshot=false (0.01s)
+=== RUN   TestDF117QuietPlacementOffloadHold
+--- PASS: TestDF117QuietPlacementOffloadHold (0.08s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:17 Objects:5 Bundles:4 PackBytes:35675564 ObjectBytes:35677352 VerifyBytes:35677352 StubBytes:217088 PendingPacks:0 PendingBytes:0 HeldPacks:0 HeldBytes:0 heldDue:{wall:0 ext:0 loc:<nil>} Remote:{Gets:22 GetBytes:36835291 Puts:5 PutBytes:35677352 Heads:5 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.4165311814194095 LinkMBps:635.4623069412525 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0 Hedges:0 HedgeWins:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.97s)
+=== RUN   TestDF23RebalanceRecodeOffload
+2026/12/22 03:27:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:27:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:27:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:27:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:27:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:341: recoded 3 packs, wrote 1558680 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+2026/12/22 03:27:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF23RebalanceRecodeOffload (2.33s)
+PASS
+exit=0

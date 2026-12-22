@@ -1,0 +1,19 @@
+=== RUN   TestBacklogCohortObserverWalk
+=== RUN   TestBacklogCohortObserverWalk/skip-cohort-true
+    zeros3_backlog_cohort_walk_lab_test.go:106: typed=false skip=true elapsed=62.696544ms allocated=41317832 mallocs=275688 digests=25000 owners=0
+    zeros3_backlog_cohort_walk_lab_test.go:106: typed=true skip=true elapsed=46.497828ms allocated=36097384 mallocs=200531 digests=25000 owners=0
+    zeros3_backlog_cohort_walk_lab_test.go:106: typed=true skip=true elapsed=54.702149ms allocated=36097928 mallocs=200533 digests=25000 owners=0
+    zeros3_backlog_cohort_walk_lab_test.go:106: typed=false skip=true elapsed=58.25735ms allocated=39896600 mallocs=275531 digests=25000 owners=0
+    zeros3_backlog_cohort_walk_lab_test.go:106: typed=false skip=true elapsed=56.28196ms allocated=39896088 mallocs=275526 digests=25000 owners=0
+    zeros3_backlog_cohort_walk_lab_test.go:106: typed=true skip=true elapsed=52.397615ms allocated=36096488 mallocs=200530 digests=25000 owners=0
+=== RUN   TestBacklogCohortObserverWalk/skip-cohort-false
+    zeros3_backlog_cohort_walk_lab_test.go:106: typed=false skip=false elapsed=66.875342ms allocated=40704824 mallocs=325546 digests=25000 owners=1
+    zeros3_backlog_cohort_walk_lab_test.go:106: typed=true skip=false elapsed=60.430538ms allocated=36905112 mallocs=250548 digests=25000 owners=1
+    zeros3_backlog_cohort_walk_lab_test.go:106: typed=true skip=false elapsed=58.332914ms allocated=36903864 mallocs=250543 digests=25000 owners=1
+    zeros3_backlog_cohort_walk_lab_test.go:106: typed=false skip=false elapsed=70.854786ms allocated=40704136 mallocs=325546 digests=25000 owners=1
+    zeros3_backlog_cohort_walk_lab_test.go:106: typed=false skip=false elapsed=72.845524ms allocated=40705272 mallocs=325550 digests=25000 owners=1
+    zeros3_backlog_cohort_walk_lab_test.go:106: typed=true skip=false elapsed=60.682917ms allocated=36903944 mallocs=250544 digests=25000 owners=1
+--- PASS: TestBacklogCohortObserverWalk (1.29s)
+    --- PASS: TestBacklogCohortObserverWalk/skip-cohort-true (0.34s)
+    --- PASS: TestBacklogCohortObserverWalk/skip-cohort-false (0.41s)
+PASS

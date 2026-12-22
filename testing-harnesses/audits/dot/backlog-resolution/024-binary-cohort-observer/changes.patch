@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57120,16 +57120,12 @@
+ 	skipCohorts := opt.ignoreCohorts || opt.online && remoteBundleHold > 0
+ 	owners := map[int32]map[string]struct{}{}
+ 	keptEpoch := s.offloadRootsEpoch.Load()
+-	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	rr, err := s.reachabilityScanOpts(reachOpts{digestObs: func(scope rootScope, bucket, key string, digests rootDigestView) {
+ 		if skipCohorts {
+ 			return
+ 		}
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+-		for _, c := range chunks {
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				continue
+-			}
++		for sum := range digests.each {
+ 			loc, ok := st.lookup(sum)
+ 			if !ok || st.packs[loc.pack].tier != tierCold {
+ 				continue
+@@ -57143,7 +57139,7 @@
+ 				set[root] = struct{}{}
+ 			}
+ 		}
+-	})
++	}})
+ 	if err != nil {
+ 		return rep, err
+ 	}

@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -2896,6 +2896,19 @@
+ 		if r := p.failed.Load(); r != nil {
+ 			panic(*r)
+ 		}
++		// Every result digest in this immutable pipeline batch is an
++		// equal-width hex string. Own one string per bounded batch rather
++		// than one allocation per chunk. No reference aliases b's
++		// recyclable byte or digest buffers.
++		const hexWidth = 2 * sha256.Size
++		var digests strings.Builder
++		digests.Grow(len(b.cuts) * hexWidth)
++		var hx [hexWidth]byte
++		for i := range b.cuts {
++			hex.Encode(hx[:], b.sums[i][:])
++			digests.Write(hx[:])
++		}
++		text := digests.String()
+ 		start := 0
+ 		for i, c := range b.cuts {
+ 			chunk := b.buf[start:c:c]
+@@ -2907,7 +2920,7 @@
+ 					return fmt.Errorf("cas write failed: %w", err)
+ 				}
+ 			}
+-			res.chunks = append(res.chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk))})
++			res.chunks = append(res.chunks, chunkRef{SHA256: text[i*hexWidth : (i+1)*hexWidth], Length: int64(len(chunk))})
+ 			res.size += int64(len(chunk))
+ 		}
+ 		p.release(b)

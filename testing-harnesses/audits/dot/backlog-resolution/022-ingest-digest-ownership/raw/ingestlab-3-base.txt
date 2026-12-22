@@ -1,0 +1,20 @@
+=== RUN   TestBacklogIngestDigestBatch
+=== RUN   TestBacklogIngestDigestBatch/random-1048576
+    zeros3_backlog_ingest_digest_lab_test.go:63: phase=first shape=random bytes=1048576 chunks=16 elapsed=138.613883ms allocated=2636864 mallocs=597 object=532addb8b35602023b4aa1594456ca70f4068700ad24dfd135314e26f0418095 list=6e1579ea4f8fc8f9fa50b85dafe8a19188676093029932de77cf675d5a0126f9
+    zeros3_backlog_ingest_digest_lab_test.go:63: phase=repeat shape=random bytes=1048576 chunks=16 elapsed=8.420355ms allocated=599896 mallocs=113 object=532addb8b35602023b4aa1594456ca70f4068700ad24dfd135314e26f0418095 list=6e1579ea4f8fc8f9fa50b85dafe8a19188676093029932de77cf675d5a0126f9
+=== RUN   TestBacklogIngestDigestBatch/random-16777216
+    zeros3_backlog_ingest_digest_lab_test.go:63: phase=first shape=random bytes=16777216 chunks=250 elapsed=40.243924ms allocated=5357288 mallocs=2086 object=097385c11445c8861fd131facfddeb135b1726de0392268283b0f76414e3eb0c list=690561a5bdb55a6919530204d826438dbc9ad0e393b66e87251ffb60347d97fe
+    zeros3_backlog_ingest_digest_lab_test.go:63: phase=repeat shape=random bytes=16777216 chunks=250 elapsed=24.162554ms allocated=4060936 mallocs=715 object=097385c11445c8861fd131facfddeb135b1726de0392268283b0f76414e3eb0c list=690561a5bdb55a6919530204d826438dbc9ad0e393b66e87251ffb60347d97fe
+=== RUN   TestBacklogIngestDigestBatch/random-33554432
+    zeros3_backlog_ingest_digest_lab_test.go:63: phase=first shape=random bytes=33554432 chunks=495 elapsed=86.869312ms allocated=8522048 mallocs=3658 object=f5f79b95c771f30c4ea79cd721588df31904f1472ba73b745e8f631606f72dc6 list=588c50482f1030e6899446d439c25c7f510fc4525667a10c9e32f3a42c577df4
+    zeros3_backlog_ingest_digest_lab_test.go:63: phase=repeat shape=random bytes=33554432 chunks=495 elapsed=47.360667ms allocated=4899264 mallocs=1290 object=f5f79b95c771f30c4ea79cd721588df31904f1472ba73b745e8f631606f72dc6 list=588c50482f1030e6899446d439c25c7f510fc4525667a10c9e32f3a42c577df4
+=== RUN   TestBacklogIngestDigestBatch/mixed-16777216
+    zeros3_backlog_ingest_digest_lab_test.go:63: phase=first shape=mixed bytes=16777216 chunks=164 elapsed=37.489451ms allocated=5286776 mallocs=1539 object=58561c4a632f36080807f991aab4a85de83ad0cd56f45fe38bbd8b5ce73e591d list=8e1c52a4129d21cc5c33e4665a83d0938ce2f8fb664f6742e0132e4ef708a057
+    zeros3_backlog_ingest_digest_lab_test.go:63: phase=repeat shape=mixed bytes=16777216 chunks=164 elapsed=24.669275ms allocated=4044408 mallocs=542 object=58561c4a632f36080807f991aab4a85de83ad0cd56f45fe38bbd8b5ce73e591d list=8e1c52a4129d21cc5c33e4665a83d0938ce2f8fb664f6742e0132e4ef708a057
+--- PASS: TestBacklogIngestDigestBatch (1.30s)
+    --- PASS: TestBacklogIngestDigestBatch/random-1048576 (0.28s)
+    --- PASS: TestBacklogIngestDigestBatch/random-16777216 (0.37s)
+    --- PASS: TestBacklogIngestDigestBatch/random-33554432 (0.50s)
+    --- PASS: TestBacklogIngestDigestBatch/mixed-16777216 (0.16s)
+PASS
+ingest=0
