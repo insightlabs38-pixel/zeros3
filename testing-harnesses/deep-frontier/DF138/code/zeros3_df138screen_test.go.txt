@@ -1,0 +1,205 @@
+//go:build df129lab
+
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"testing"
+)
+
+// TestDF138Screen: published program bytes of one family under pairwise shapes and with a pool built from recurring novelty.
+//	DIR family directory; GAP pool gap values; PAIRS=1 all pairs (two-level optimum)
+func TestDF138Screen(t *testing.T) {
+	ps, _ := filepath.Glob(filepath.Join(os.Getenv("DIR"), "*"))
+	sort.Strings(ps)
+	var vs [][]byte
+	seen := map[[32]byte]bool{}
+	for _, p := range ps {
+		b, err := os.ReadFile(p)
+		mustOK(t, err)
+		if h := sha256.Sum256(b); !seen[h] {
+			seen[h] = true
+			vs = append(vs, b)
+		}
+	}
+	if m, _ := strconv.Atoi(os.Getenv("MAXV")); m > 0 && len(vs) > m {
+		vs = vs[len(vs)-m:]
+	}
+	n := len(vs)
+	pol := defaultServeOptimizePolicy().norm()
+	eo := pol.xdOpts()
+	prm := dwDcoreLocalParams(pol.Locality)
+	loc := pol.Locality[0]
+	src := func(b []byte) xdSrc { return xdSrc{sha256.Sum256(b), b} }
+	enc := func(target []byte, x *dwDcoreIndex, srcs []xdSrc) (int64, []dwDcoreOp) {
+		ops := x.MatchLocal(target, loc)
+		blob, _, err := xdEncodeOpsPol(srcs, xdFromDw(ops), target, sha256.Sum256(target), eo)
+		mustOK(t, err)
+		return int64(len(pol.xdPublish(blob, srcs, 4, 20))), ops
+	}
+	one := func(i, j int) int64 {
+		x, err := dwDcoreBuildIndex([][]byte{vs[j]}, prm)
+		mustOK(t, err)
+		n, _ := enc(vs[i], x, []xdSrc{src(vs[j])})
+		return n
+	}
+	comp := newPackCompressor()
+	pin := func(b []byte) (n int64) {
+		for len(b) > 0 {
+			k := min(len(b), 64<<10)
+			d, _ := comp.encode(b[:k])
+			n += int64(len(d))
+			b = b[k:]
+		}
+		return
+	}
+	root := pin(vs[n-1])
+	var chain int64
+	c := make([]int64, n)
+	rgParallel(n-1, 2, func(i int) { c[i] = one(i, i+1) })
+	for _, x := range c {
+		chain += x
+	}
+	fmt.Printf("%s versions %d root %d | chain %d (%d each)", filepath.Base(os.Getenv("DIR")), n, root, chain, chain/int64(n-1))
+	for _, h := range []int{n - 1, n / 2} {
+		x, err := dwDcoreBuildIndex([][]byte{vs[h]}, prm)
+		mustOK(t, err)
+		var star int64
+		for i := range vs {
+			if i != h {
+				k, _ := enc(vs[i], x, []xdSrc{src(vs[h])})
+				star += k
+			}
+		}
+		fmt.Printf(" | star@%d %d", h, star)
+	}
+	if os.Getenv("PAIRS") != "" { // two levels: hubs are deltas on the root, others on their best hub; hubs by greedy addition
+		d := make([][]int64, n)
+		rgParallel(n, 4, func(j int) {
+			x, _ := dwDcoreBuildIndex([][]byte{vs[j]}, prm)
+			col := make([]int64, n)
+			for i := range vs {
+				if i != j {
+					col[i], _ = enc(vs[i], x, []xdSrc{src(vs[j])})
+				}
+			}
+			d[j] = col
+		})
+		best := int64(1 << 62)
+		var hubsN, rootAt int
+		for r := range vs {
+			hub := map[int]bool{}
+			cost := func() (s int64) {
+				for i := range vs {
+					if i == r {
+						continue
+					}
+					m := d[r][i]
+					if !hub[i] {
+						for h := range hub {
+							m = min(m, d[h][i])
+						}
+					}
+					s += m
+				}
+				return
+			}
+			cur := cost()
+			for {
+				bi, bc := -1, cur
+				for h := range vs {
+					if h != r && !hub[h] {
+						hub[h] = true
+						if c := cost(); c < bc {
+							bi, bc = h, c
+						}
+						delete(hub, h)
+					}
+				}
+				if bi < 0 {
+					break
+				}
+				hub[bi], cur = true, bc
+			}
+			if cur < best {
+				best, hubsN, rootAt = cur, len(hub), r
+			}
+		}
+		fmt.Printf(" | two-level %d (%d hubs, root %d)", best, hubsN, rootAt)
+	}
+	fmt.Println()
+	// the pool: spans of densely edited text a neighbour repeats and neither root nor pool holds
+	for _, h := range []int{n - 1, n / 2} {
+		for _, gap := range []int64{0, 64, 256, 1024} {
+			var pool []byte
+			spansOf := func(i int) (out [][2]int64) { // clusters of literals joined over copies shorter than gap
+				bs, ss := [][]byte{vs[h]}, []xdSrc{src(vs[h])}
+				if len(pool) > 0 {
+					bs = append(bs, pool)
+				}
+				_ = ss
+				x, err := dwDcoreBuildIndex(bs, prm)
+				mustOK(t, err)
+				for _, o := range x.MatchLocal(vs[i], loc) {
+					if o.Base >= 0 {
+						continue
+					}
+					a, b := max(o.TPos-gap/2, 0), min(o.TPos+o.N+gap/2, int64(len(vs[i])))
+					if k := len(out) - 1; k >= 0 && a <= out[k][1] {
+						out[k][1] = b
+					} else {
+						out = append(out, [2]int64{a, b})
+					}
+				}
+				return
+			}
+			var order []int
+			for i := h - 1; i >= 0; i-- {
+				order = append(order, i)
+			}
+			for i := h + 1; i < n; i++ {
+				order = append(order, i)
+			}
+			var prev []byte // the previous version's novelty, a candidate until a second version repeats it
+			for _, i := range order {
+				if i == h+1 {
+					prev = nil
+				}
+				var cur []byte
+				for _, sp := range spansOf(i) {
+					cur = append(cur, vs[i][sp[0]:sp[1]]...)
+				}
+				if len(prev) >= 64 && len(cur) >= 64 {
+					x, err := dwDcoreBuildIndex([][]byte{prev}, prm)
+					mustOK(t, err)
+					for _, o := range x.MatchLocal(cur, loc) {
+						if o.Base >= 0 {
+							pool = append(pool, cur[o.TPos:o.TPos+o.N]...)
+						}
+					}
+				}
+				prev = cur
+			}
+			if len(pool) == 0 {
+				continue
+			}
+			xr, _ := dwDcoreBuildIndex([][]byte{vs[h]}, prm)
+			pd, _ := enc(pool, xr, []xdSrc{src(vs[h])})
+			x, err := dwDcoreBuildIndex([][]byte{vs[h], pool}, prm)
+			mustOK(t, err)
+			var sum int64
+			for i := range vs {
+				if i != h {
+					k, _ := enc(vs[i], x, []xdSrc{src(vs[h]), src(pool)})
+					sum += k
+				}
+			}
+			fmt.Printf("   root %d gap %4d pool %d: alone %d, on root %d; versions %d; total %d\n", h, gap, len(pool), pin(pool), pd, sum, sum+min(pin(pool), pd))
+		}
+	}
+}

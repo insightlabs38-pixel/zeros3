@@ -1,0 +1,119 @@
+//go:build df129lab
+
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"syscall"
+	"testing"
+)
+
+// df138Dump writes, per live content, the form and physical bytes, and for deltas the decoded literal bytes and operations.
+func df138Dump(t *testing.T, s *Store, out string) {
+	mustOK(t, os.MkdirAll(out, 0o755))
+	memo := map[[32]byte]int64{}
+	if tf, err := os.Create(filepath.Join(out, "files.txt")); err == nil {
+		filepath.Walk(s.root, func(p string, fi os.FileInfo, err error) error {
+			if err == nil && !fi.IsDir() {
+				rel, _ := filepath.Rel(s.root, p)
+				fmt.Fprintln(tf, fi.Sys().(*syscall.Stat_t).Blocks*512, fi.Size(), rel)
+			} else if err == nil {
+				rel, _ := filepath.Rel(s.root, p)
+				fmt.Fprintln(tf, fi.Sys().(*syscall.Stat_t).Blocks*512, 0, rel+"/")
+			}
+			return nil
+		})
+		tf.Close()
+	}
+	idx, err := os.Create(filepath.Join(out, "index.jsonl"))
+	mustOK(t, err)
+	defer idx.Close()
+	files, err := s.authFiles()
+	mustOK(t, err)
+	names := map[[32]byte]string{}
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		names[sha] = lm.key
+		if r, _ := s.authLoad(sha); r == nil {
+			var ch []string
+			var ph int64
+			for _, c := range lm.man.Chunks {
+				h, _ := decodeHexSHA256(c.SHA256)
+				if _, ok := memo[h]; !ok {
+					memo[h] = 1
+					ph += s.physChunk(h, c.Length, map[[32]byte]int64{}, true)
+				}
+				ch = append(ch, c.SHA256[:12])
+			}
+			b, _ := json.Marshal(map[string]any{"key": lm.key, "size": lm.man.TotalLength, "form": "cdc", "phys": ph, "sha": fmt.Sprintf("%x", sha[:6])})
+			fmt.Fprintln(idx, string(b))
+		}
+		return nil
+	}))
+	for _, f := range files {
+		r, err := s.authLoad(f)
+		mustOK(t, err)
+		if r == nil {
+			continue
+		}
+		var ph, bl int64
+		for _, p := range r.Pieces {
+			if _, ok := memo[p.SHA]; !ok {
+				memo[p.SHA] = 1
+				ph += s.physChunk(p.SHA, p.Len, map[[32]byte]int64{}, true)
+			}
+			bl += p.Len
+		}
+		m, _ := r.marshal()
+		row := map[string]any{"key": names[f], "size": r.Size, "form": r.Form, "depth": r.Depth, "phys": ph, "blob": bl, "rec": len(m), "sha": fmt.Sprintf("%x", f[:6])}
+		var bs []string
+		for _, b := range r.Bases {
+			bs = append(bs, fmt.Sprintf("%x", b.SHA[:6]))
+		}
+		row["bases"] = bs
+		if r.Form == authFormDelta {
+			blob, err := s.authRecordBlob(r)
+			mustOK(t, err)
+			var lit, ops bytes.Buffer
+			n := 0
+			emit := func(p *xdProg) {
+				for i := range p.rel {
+					tp, ln, base, off, data := p.op(i)
+					n++
+					fmt.Fprintf(&ops, "%d %d %d %d\n", tp, ln, base, off)
+					lit.Write(data)
+				}
+			}
+			if h, more, err := xdParseHeader(blob); err == nil && !more && h.total == int64(len(blob)) {
+				for i, fr := range h.frames {
+					p, err := xdLowerFrame(&h, i, blob[fr.poff:fr.poff+fr.plen], nil)
+					mustOK(t, err)
+					emit(p)
+				}
+			} else if string(blob[:4]) == "ZH1\x00" {
+				row["joint"] = true
+			} else if w, err := dwDcoreOpenWRecord(bytes.NewReader(blob), int64(len(blob))); err == nil {
+				for i := range w.Frames() {
+					segs, err := w.segments(i)
+					mustOK(t, err)
+					for _, sg := range segs {
+						p, err := w.segmentProgram(sg)
+						mustOK(t, err)
+						emit(p)
+					}
+				}
+			} else {
+				row["other"] = true
+			}
+			row["lit"], row["ops"] = lit.Len(), n
+			mustOK(t, os.WriteFile(filepath.Join(out, fmt.Sprintf("%x.lit", f[:6])), lit.Bytes(), 0o644))
+			mustOK(t, os.WriteFile(filepath.Join(out, fmt.Sprintf("%x.ops", f[:6])), ops.Bytes(), 0o644))
+		}
+		b, _ := json.Marshal(row)
+		fmt.Fprintln(idx, string(b))
+	}
+}

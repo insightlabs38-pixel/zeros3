@@ -1,0 +1,159 @@
+//go:build df129lab
+
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"math/rand/v2"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+)
+
+// TestDF138Read times reads of kept stores in turn (DF138_STORES, comma separated name=path): first (caches purged) and warm 4 KiB and
+// 64 KiB ranges and whole objects, one core, every byte compared with the first store's whole read.
+func TestDF138Read(t *testing.T) {
+	log.SetOutput(io.Discard)
+	runtime.GOMAXPROCS(1)
+	debug.SetGCPercent(400)
+	type arm struct {
+		name string
+		s    *Store
+		lm   map[string]liveMan
+		mod  map[string]float64
+		form map[string]string
+	}
+	var arms []*arm
+	for _, x := range strings.Split(os.Getenv("DF138_STORES"), ",") {
+		n, p, _ := strings.Cut(x, "=")
+		s, err := openStoreWith(p, true, true, true)
+		mustOK(t, err)
+		defer s.Close()
+		a := &arm{n, s, map[string]liveMan{}, map[string]float64{}, map[string]string{}}
+		mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error { a.lm[lm.key] = lm; return nil }))
+		pol := defaultServeOptimizePolicy().norm()
+		pol.noPlanCache = true
+		g, err := s.rgBuild(context.Background(), pol)
+		mustOK(t, err)
+		e := newRGEval(g, g.currentSel())
+		for i, nd := range g.nodes {
+			if nd.live {
+				a.mod[nd.obj.key] = g.sparseCost(e, int32(i))
+				a.form[nd.obj.key] = nd.opts[0].label
+				if nd.cur != nil && nd.cur.Form == authFormDelta {
+					if b, err := s.authRecordBlob(nd.cur); err == nil && string(b[:4]) == "ZH1\x00" {
+						a.form[nd.obj.key] = "joint"
+					}
+				}
+			}
+		}
+		g.close()
+		arms = append(arms, a)
+	}
+	get := func(s *Store, lm liveMan, off, n int64, purge bool) ([]byte, float64) {
+		if purge {
+			s.purgeReadCaches()
+		}
+		t0 := time.Now()
+		rd := s.openObjectReader(lm.man, byteRange{off, off + n - 1})
+		var out []byte
+		for {
+			b, err := rd.next()
+			if err == io.EOF {
+				break
+			}
+			mustOK(t, err)
+			out = append(out, b...)
+		}
+		rd.close()
+		return out, float64(time.Since(t0).Nanoseconds()) / 1e3
+	}
+	var keys []string
+	for k := range arms[0].lm {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	type row struct{ first4, warm4, first64, whole, model []float64 }
+	res := map[string]*row{}
+	r := rand.New(rand.NewPCG(1, 138))
+	for _, k := range keys {
+		size := arms[0].lm[k].man.TotalLength
+		want, _ := get(arms[0].s, arms[0].lm[k], 0, size, true)
+		offs := make([]int64, 6)
+		for i := range offs {
+			offs[i] = r.Int64N(max(size-65536, 1))
+		}
+		for round := range 2 {
+			for ai := range arms {
+				a := arms[(ai+round)%len(arms)]
+				lm := a.lm[k]
+				one := func(rw *row) {
+					for _, off := range offs {
+						n4, n64 := min(4096, size-off), min(65536, size-off)
+						b, us := get(a.s, lm, off, n4, true)
+						if !bytes.Equal(b, want[off:off+n4]) {
+							t.Fatal(a.name, k, "range differs")
+						}
+						rw.first4 = append(rw.first4, us)
+						for range 3 {
+							_, us = get(a.s, lm, off+17, min(4096, size-off-17), false)
+						}
+						rw.warm4 = append(rw.warm4, us)
+						b, us = get(a.s, lm, off, n64, true)
+						if !bytes.Equal(b, want[off:off+n64]) {
+							t.Fatal(a.name, k, "range differs")
+						}
+						rw.first64 = append(rw.first64, us)
+					}
+					b, us := get(a.s, lm, 0, size, true)
+					if !bytes.Equal(b, want) {
+						t.Fatal(a.name, k, "whole differs")
+					}
+					rw.whole = append(rw.whole, us)
+					rw.model = append(rw.model, a.mod[k])
+				}
+				rw := &row{}
+				one(rw)
+				for _, g := range []string{a.name + " all", a.name + " " + a.form[k]} {
+					if res[g] == nil {
+						res[g] = &row{}
+					}
+					x := res[g]
+					x.first4, x.warm4, x.first64 = append(x.first4, rw.first4...), append(x.warm4, rw.warm4...), append(x.first64, rw.first64...)
+					x.whole, x.model = append(x.whole, rw.whole...), append(x.model, rw.model...)
+				}
+			}
+		}
+	}
+	st := func(v []float64) string {
+		sort.Float64s(v)
+		var s float64
+		for _, x := range v {
+			s += x
+		}
+		return fmt.Sprintf("%7.0f /%6.0f /%6.0f", s/float64(len(v)), v[len(v)/2], v[len(v)*95/100])
+	}
+	fmt.Println("us: mean / p50 / p95     first 4 KiB               third 4 KiB               first 64 KiB              whole                     model sparse")
+	var gs []string
+	for g := range res {
+		gs = append(gs, g)
+	}
+	sort.Strings(gs)
+	for _, g := range gs {
+		x := res[g]
+		fmt.Printf("%-18s n=%-4d %s  %s  %s  %s  %s\n", g, len(x.whole), st(x.first4), st(x.warm4), st(x.first64), st(x.whole), st(x.model))
+	}
+	if os.Getenv("DF138_JSON") != "" {
+		b, _ := json.Marshal(gs)
+		fmt.Println(string(b))
+	}
+}

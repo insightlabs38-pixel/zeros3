@@ -1,0 +1,31 @@
+diff --git a/zeros3.go b/zeros3.go
+index 09f279f0..f87273db 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -121407,6 +121407,26 @@ func (g *rgGraph) rootCands(v int32, byKey map[string][]int32, singles []int32)
+ 	if nd.obj == nil || nd.newest {
+ 		return singles
+ 	}
++	if os.Getenv("DF138_HUB") != "" { // ablation: the family's most used whole content is every version's candidate
++		uses := map[int32]int{}
++		for _, x := range g.nodes {
++			if x.cur != nil {
++				for _, b := range x.cur.Bases {
++					uses[g.idx[b.SHA]]++
++				}
++			}
++		}
++		dir := func(k string) string { return k[:strings.LastIndexByte(k, '/')+1] }
++		hub, n := int32(-1), 0
++		for u, un := range g.nodes {
++			if k := uses[int32(u)]; k > n && un.live && un.obj != nil && int32(u) != v && un.sk != nil && dir(un.obj.key) == dir(nd.obj.key) && (un.cur == nil || un.cur.Form == authFormPin) {
++				hub, n = int32(u), k
++			}
++		}
++		if hub >= 0 && !slices.Contains(singles, hub) {
++			singles = append(singles, hub)
++		}
++	}
+ 	for _, u := range byKey[nd.obj.bucket+"\x00"+nd.obj.key] {
+ 		un := g.nodes[u]
+ 		if u == v || !un.newest || un.sk == nil || un.size > xdMaxObject || slices.Contains(singles, u) {
