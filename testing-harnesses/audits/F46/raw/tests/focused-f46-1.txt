@@ -1,0 +1,38 @@
+== normal
+=== RUN   TestF46VolumeDifferential
+=== RUN   TestF46VolumeDifferential/pages-4k
+=== RUN   TestF46VolumeDifferential/pages-64k
+=== RUN   TestF46VolumeDifferential/log-4k
+=== RUN   TestF46VolumeDifferential/log-64k
+--- PASS: TestF46VolumeDifferential (3.80s)
+=== RUN   TestF46VolumeShrinkExpandNoResurrection
+--- PASS: TestF46VolumeShrinkExpandNoResurrection (0.03s)
+=== RUN   TestF46VolumeReaderPinsGeneration
+--- PASS: TestF46VolumeReaderPinsGeneration (0.01s)
+=== RUN   TestF46VolumeCrashCuts
+=== RUN   TestF46VolumeCrashCuts/vol-after-pages
+=== RUN   TestF46VolumeCrashCuts/vol-before-root
+=== RUN   TestF46VolumeCrashCuts/vol-after-rename
+--- PASS: TestF46VolumeCrashCuts (0.07s)
+=== RUN   TestF46VolumeCorruptRootFailsClosed
+--- PASS: TestF46VolumeCorruptRootFailsClosed (0.01s)
+=== RUN   TestF46VolumeFeatureFence
+--- PASS: TestF46VolumeFeatureFence (0.00s)
+=== RUN   TestF46VolumePortableRestore
+--- PASS: TestF46VolumePortableRestore (0.28s)
+=== RUN   TestF46SnapshotViewExport
+--- PASS: TestF46SnapshotViewExport (0.15s)
+PASS
+ok  	zeros3	4.464s
+== ZEROS3_G1_RETIRE_ALL=1
+--- PASS: TestF46VolumeDifferential (3.70s)
+--- PASS: TestF46VolumeShrinkExpandNoResurrection (0.02s)
+--- PASS: TestF46VolumeReaderPinsGeneration (0.01s)
+--- PASS: TestF46VolumeCrashCuts (0.05s)
+--- PASS: TestF46VolumeCorruptRootFailsClosed (0.02s)
+--- PASS: TestF46VolumeFeatureFence (0.01s)
+--- PASS: TestF46VolumePortableRestore (0.26s)
+--- PASS: TestF46SnapshotViewExport (0.34s)
+ok  	zeros3	4.483s
+== race
+ok  	zeros3	2.277s

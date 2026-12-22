@@ -132,12 +132,25 @@ type f46Vol struct {
 }
 
 func (a *f46Vol) importBase(path string, size int64) error {
-	r, _, err := a.s.VolumeImportRaw(path, a.block, a.pageBlocks, 1<<40)
+	stage := int64(1 << 40) // dev round 0: whole import staged in memory
+	if v, err := strconv.ParseInt(os.Getenv("F46_STAGE_MIB"), 10, 64); err == nil && v > 0 {
+		stage = v << 20
+	}
+	r, _, err := a.s.VolumeImportRaw(path, a.block, a.pageBlocks, stage)
 	if err != nil {
 		return err
 	}
 	a.vol = r.Volume
 	a.genIDs = []uint64{r.Gen}
+	gens, err := a.s.VolumeGenerations(a.vol) // intermediate import generations are not part of the workload
+	if err != nil {
+		return err
+	}
+	for _, g := range gens[:len(gens)-1] {
+		if err := a.s.VolumeDeleteGeneration(a.vol, g); err != nil {
+			return err
+		}
+	}
 	a.w, err = a.s.VolumeOpenWriter(a.vol)
 	if err != nil {
 		return err
@@ -506,7 +519,7 @@ func TestF46Lab(t *testing.T) {
 	volDataRegions(bf, meta.Size, func(off, n int64) error { regions = append(regions, [2]int64{off, n}); return nil })
 	bf.Close()
 	for i := range offs {
-		if i%2 == 0 && len(runs) > 0 {
+		if (i%2 == 0 || len(regions) == 0) && len(runs) > 0 {
 			r := runs[rng.IntN(len(runs))]
 			offs[i] = r.off + rng.Int64N(max(1, int64(len(r.data))-4096))&^4095
 		} else {

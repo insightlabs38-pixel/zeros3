@@ -46,3 +46,11 @@ against the independent SHA-256 the workload builder computed.
 ## Noise rule
 Three rounds per held-out workload, arm order rotated, plus one A/A repeat of vol per workload. A difference counts
 only beyond max(10%, the A/A spread).
+
+## Amendment before held-out (dev selection done, no held-out trace built yet)
+- H4 dev selection (code/select_dev.py, raw/dev/selection.txt): default vol:4096:256:32768 (4 KiB blocks, 1 MiB pages,
+  overlay bound 32768 blocks = 128 MiB). The root now names one map manifest of page tables (two-level), chosen on dev.
+- Held-out arms: vol:4096:256:32768 (candidate), vol:4096:256:0 (eager pages, for H3), blk:4194304, blk:65536 (added:
+  a block-object incumbent sized for small writes), qcow2, rawcp. obj is measured in round 0 only: on dev it was 34-80x
+  above vol in commit CPU, far beyond any noise; three rounds would only cost time.
+- A/A: the candidate arm runs twice in round 0.

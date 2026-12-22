@@ -1,0 +1,268 @@
+//go:build f46lab
+
+package main
+
+// F46 view lab: a real tree stored as objects, snapshotted, then projected as files by
+//   native   SnapshotExport (strict or catalog)          -- the candidate
+//   get      one verified whole read per key written to a file (what an S3 client copy does, minus HTTP)
+//   tar      tar of the original tree, then tar -x (an ordinary portable archive; external tool)
+//   bundle   native bundle export + import into an empty store (exact, ZeroS3-only)
+// plus ranged reads from the pinned snapshot (SnapshotFile) against a direct verified chunk read, and the
+// physical sharing between an ext4 image of the same tree (as an object, CDC) and the tree's objects.
+//   F46_TREE=DIR F46_IMG=ext4.raw (optional) F46_OUT=FILE F46_SCRATCH=DIR go test -tags f46lab -run TestF46ViewLab
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"io"
+	"io/fs"
+	"math/rand/v2"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func f46TreeFiles(root string) (map[string]string, error) {
+	out := map[string]string{}
+	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.Type().IsRegular() {
+			rel, _ := filepath.Rel(root, p)
+			out[filepath.ToSlash(rel)] = p
+		}
+		return nil
+	})
+	return out, err
+}
+
+func f46DirDigest(t *testing.T, root string) (files int, bytes int64, digest string) {
+	h := sha256.New()
+	fs, err := f46TreeFiles(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys := make([]string, 0, len(fs))
+	for k := range fs {
+		keys = append(keys, k)
+	}
+	sortStrings(keys)
+	for _, k := range keys {
+		b, err := os.ReadFile(fs[k])
+		if err != nil {
+			t.Fatal(err)
+		}
+		s := sha256.Sum256(b)
+		h.Write([]byte(k + "\x00" + hex.EncodeToString(s[:]) + "\n"))
+		files++
+		bytes += int64(len(b))
+	}
+	return files, bytes, hex.EncodeToString(h.Sum(nil))
+}
+
+func sortStrings(a []string) {
+	for i := 1; i < len(a); i++ {
+		for j := i; j > 0 && a[j] < a[j-1]; j-- {
+			a[j], a[j-1] = a[j-1], a[j]
+		}
+	}
+}
+
+func TestF46ViewLab(t *testing.T) {
+	tree, outPath, scratch := os.Getenv("F46_TREE"), os.Getenv("F46_OUT"), os.Getenv("F46_SCRATCH")
+	if tree == "" {
+		t.Skip("F46_TREE not set")
+	}
+	os.RemoveAll(scratch)
+	os.MkdirAll(scratch, 0o755)
+	storeDir := filepath.Join(scratch, "store")
+	s, err := OpenStore(storeDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.CreateBucket("t")
+	files, err := f46TreeFiles(tree)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res := map[string]any{"tree": tree, "files": len(files)}
+	w0 := time.Now()
+	var logical int64
+	for k, p := range files {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		logical += int64(len(b))
+		if _, err := s.PutObject("t", k, b, "application/octet-stream", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	res["ingest_ms"], res["logical_bytes"] = time.Since(w0).Milliseconds(), logical
+	entries, _ := s.captureSnapshotEntries("t", "")
+	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(), SourceBucket: "t", Entries: entries}
+	if err := s.publishSnapshot(d); err != nil {
+		t.Fatal(err)
+	}
+	id := d.SnapshotID
+	_, _, want := f46DirDigest(t, tree)
+	res["tree_digest"] = want
+	measure := func(name string, f func(dst string) error) {
+		for rep := 0; rep < 3; rep++ {
+			dst := filepath.Join(scratch, name)
+			os.RemoveAll(dst)
+			s.purgeReadCaches()
+			f46DropCaches()
+			c, w := f46CPU(), time.Now()
+			if err := f(dst); err != nil {
+				t.Fatalf("%s: %v", name, err)
+			}
+			exec.Command("sync").Run()
+			wall, cpu := time.Since(w), f46CPU()-c
+			n, b, dg := f46DirDigest(t, dst)
+			a, _, _ := f46Alloc(dst)
+			k := name + "_r" + string(rune('0'+rep))
+			res[k] = map[string]any{"wall_ms": wall.Milliseconds(), "cpu_ms": cpu.Milliseconds(), "files": n, "bytes": b, "alloc": a, "exact": dg == want}
+		}
+	}
+	measure("native_strict", func(dst string) error {
+		_, err := s.SnapshotExport(id, dst, SnapshotExportOptions{Portable: true})
+		if err != nil && strings.Contains(err.Error(), "cannot be files") {
+			res["native_strict_refused"] = err.Error()
+			_, err = s.SnapshotExport(id, dst, SnapshotExportOptions{Catalog: true, Portable: true})
+			if err == nil {
+				os.RemoveAll(filepath.Join(dst, snapViewMeta)) // compare the tree part only
+			}
+		}
+		return err
+	})
+	measure("native_catalog", func(dst string) error {
+		r, err := s.SnapshotExport(id, dst, SnapshotExportOptions{Catalog: true, Portable: true})
+		res["native_catalog_result"] = map[string]any{"opaque": r.Opaque, "conflicts": len(r.Conflicts)}
+		if err == nil {
+			os.RemoveAll(filepath.Join(dst, snapViewMeta))
+		}
+		return err
+	})
+	measure("get_copy", func(dst string) error {
+		for _, e := range entries {
+			_, b, err := s.GetObject("t", e.Key)
+			if err != nil {
+				return err
+			}
+			p := filepath.Join(dst, filepath.FromSlash(e.Key))
+			os.MkdirAll(filepath.Dir(p), 0o755)
+			f, err := os.Create(p)
+			if err != nil {
+				return err
+			}
+			f.Write(b)
+			f.Sync()
+			f.Close()
+		}
+		return nil
+	})
+	tarball := filepath.Join(scratch, "tree.tar")
+	exec.Command("tar", "-C", tree, "-cf", tarball, ".").Run()
+	ta, _, _ := f46Alloc(tarball)
+	res["tar_bytes"] = ta
+	measure("tar_extract", func(dst string) error {
+		os.MkdirAll(dst, 0o755)
+		return exec.Command("tar", "-C", dst, "-xf", tarball).Run()
+	})
+	// bundle export + import into an empty store, then native export from it (exact path between stores)
+	bpath := filepath.Join(scratch, "snap.bundle")
+	w1 := time.Now()
+	bs, err := s.exportBundleToPath(id, bpath, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ba, _, _ := f46Alloc(bpath)
+	res["bundle"] = map[string]any{"export_ms": time.Since(w1).Milliseconds(), "bytes": ba, "stats": bs}
+	// Ranged 4 KiB reads in the largest file: pinned snapshot file vs a direct verified chunk read.
+	var bigKey string
+	var bigSize int64
+	for _, e := range entries {
+		if e.Size > bigSize {
+			bigKey, bigSize = e.Key, e.Size
+		}
+	}
+	sf, err := s.SnapshotOpenFile(id, bigKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rng := rand.New(rand.NewPCG(46, 3))
+	var lat, latDirect []time.Duration
+	p := make([]byte, 4096)
+	for i := 0; i < 2000; i++ {
+		off := rng.Int64N(max(1, bigSize-4096))
+		w := time.Now()
+		sf.ReadAt(p, off)
+		lat = append(lat, time.Since(w))
+		// direct: locate the chunk by the served manifest and read it whole (verified), then slice
+		w = time.Now()
+		ci := sf.sm.locate(off)
+		data, err := s.casRead(sf.sm.sum(ci))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = data[off-sf.sm.start(ci)]
+		latDirect = append(latDirect, time.Since(w))
+	}
+	res["range_key"], res["range_size"] = bigKey, bigSize
+	res["range_snapfile_p50_us"], res["range_snapfile_p99_us"] = pct(lat, .5)*1000, pct(lat, .99)*1000
+	res["range_direct_p50_us"], res["range_direct_p99_us"] = pct(latDirect, .5)*1000, pct(latDirect, .99)*1000
+	a1, _, _ := f46Alloc(storeDir)
+	res["store_alloc_objects"] = a1
+	// Cross-modal sharing: the ext4 image of the same tree as one object (CDC), measured as added bytes.
+	if img := os.Getenv("F46_IMG"); img != "" {
+		s.Close()
+		gcCollect(storeDir, true)
+		compactStore(storeDir, defaultCompactOptions())
+		aObj, _, _ := f46Alloc(storeDir)
+		s, _ = OpenStore(storeDir)
+		f, _ := os.Open(img)
+		fi, _ := f.Stat()
+		w := time.Now()
+		ing, err := s.ingestStream(io.NewSectionReader(f, 0, fi.Size()), true, ingestOptions{size: fi.Size()})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.commitIngested("t", "image.ext4", ing, "application/octet-stream", nil, putCondition{}); err != nil {
+			t.Fatal(err)
+		}
+		f.Close()
+		res["image_ingest_ms"] = time.Since(w).Milliseconds()
+		s.Close()
+		compactStore(storeDir, defaultCompactOptions())
+		aBoth, _, _ := f46Alloc(storeDir)
+		// the image alone in a fresh store
+		alone := filepath.Join(scratch, "alone")
+		s2, _ := OpenStore(alone)
+		s2.CreateBucket("t")
+		f, _ = os.Open(img)
+		ing, err = s2.ingestStream(io.NewSectionReader(f, 0, fi.Size()), true, ingestOptions{size: fi.Size()})
+		if err != nil {
+			t.Fatal(err)
+		}
+		s2.commitIngested("t", "image.ext4", ing, "application/octet-stream", nil, putCondition{})
+		f.Close()
+		s2.Close()
+		compactStore(alone, defaultCompactOptions())
+		aImg, _, _ := f46Alloc(alone)
+		res["xmodal"] = map[string]any{"objects_alloc": aObj, "image_alone_alloc": aImg, "both_alloc": aBoth,
+			"shared_bytes": aObj + aImg - aBoth}
+		s, _ = OpenStore(storeDir)
+	}
+	s.Close()
+	out, _ := json.Marshal(res)
+	f, _ := os.OpenFile(outPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	f.Write(append(out, '\n'))
+	f.Close()
+	t.Logf("%s", out)
+}

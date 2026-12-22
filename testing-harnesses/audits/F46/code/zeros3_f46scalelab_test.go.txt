@@ -1,0 +1,153 @@
+//go:build f46lab
+
+package main
+
+// F46 metadata scaling: cost of one small commit on a densely mapped large volume.
+//   vol  : one 4 KiB write in every page (pages = size / span), then COMMITS single-block commits.
+//   blk  : one small object per 4 MiB block key (keys = size / 4 MiB), one snapshot, then COMMITS x (one put +
+//          one namespace snapshot). Object payloads are 1 KiB: only the per-generation metadata is compared.
+//   F46_SCALE=SIZE_GIB F46_SCALE_ARM=vol:4096:256[:LOGMAX] | blk F46_OUT=FILE F46_SCRATCH=DIR
+
+import (
+	"encoding/json"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestF46ScaleLab(t *testing.T) {
+	gib, _ := strconv.ParseInt(os.Getenv("F46_SCALE"), 10, 64)
+	if gib == 0 {
+		t.Skip("F46_SCALE not set")
+	}
+	arm, outPath, scratch := os.Getenv("F46_SCALE_ARM"), os.Getenv("F46_OUT"), os.Getenv("F46_SCRATCH")
+	const commits = 20
+	size := gib << 30
+	os.RemoveAll(scratch)
+	storeDir := filepath.Join(scratch, "store")
+	s, err := OpenStore(storeDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res := map[string]any{"arm": arm, "size_gib": gib}
+	rng := rand.New(rand.NewPCG(46, 4))
+	blk := make([]byte, 4096)
+	var walls, cpus []time.Duration
+	var deltas []int64
+	parts := strings.Split(arm, ":")
+	if parts[0] == "vol" {
+		b, _ := strconv.ParseInt(parts[1], 10, 64)
+		pb, _ := strconv.ParseInt(parts[2], 10, 64)
+		lm := 0
+		if len(parts) > 3 {
+			lm, _ = strconv.Atoi(parts[3])
+		}
+		r, err := s.VolumeCreate(size, b, pb)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w, _ := s.VolumeOpenWriter(r.Volume)
+		w.LogMax = lm
+		span := b * pb
+		npages := size / span
+		w0 := time.Now()
+		for p := int64(0); p < npages; p++ {
+			for i := range blk {
+				blk[i] = byte(rng.Uint32())
+			}
+			w.WriteAt(blk, p*span)
+			if (p+1)%8192 == 0 { // bounded staging: commit every 8192 pages
+				if _, err := w.Commit(); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		h, err := w.Commit()
+		if err != nil {
+			t.Fatal(err)
+		}
+		res["fill_ms"], res["pages"] = time.Since(w0).Milliseconds(), len(h.Pages)
+		res["root_bytes_full"] = int64(len(must(h.marshal())))
+		before := w.Stats
+		for c := 0; c < commits; c++ {
+			for i := range blk {
+				blk[i] = byte(rng.Uint32())
+			}
+			off := rng.Int64N(size/4096) * 4096
+			a0, _, _ := f46Alloc(storeDir)
+			cc, ww := f46CPU(), time.Now()
+			w.WriteAt(blk, off)
+			if _, err := w.Commit(); err != nil {
+				t.Fatal(err)
+			}
+			walls, cpus = append(walls, time.Since(ww)), append(cpus, f46CPU()-cc)
+			a1, _, _ := f46Alloc(storeDir)
+			deltas = append(deltas, a1-a0)
+		}
+		res["root_bytes_per_commit"] = (w.Stats.RootBytes - before.RootBytes) / commits
+		res["manifest_bytes_per_commit"] = (w.Stats.ManifestBytes - before.ManifestBytes) / commits
+		res["page_bytes_hashed_per_commit"] = (w.Stats.PageBytesHash - before.PageBytesHash) / commits
+		w.Close()
+	} else {
+		s.CreateBucket("vol")
+		keys := size / (4 << 20)
+		small := make([]byte, 1024)
+		w0 := time.Now()
+		for k := int64(0); k < keys; k++ {
+			for i := range small {
+				small[i] = byte(rng.Uint32())
+			}
+			if _, err := s.PutObject("vol", fmt.Sprintf("blk/%010d", k), small, "application/octet-stream", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		snap := func() error {
+			entries, err := s.captureSnapshotEntries("vol", "blk")
+			if err != nil {
+				return err
+			}
+			d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(),
+				SourceBucket: "vol", SourcePrefix: "blk", Entries: entries}
+			return s.publishSnapshot(d)
+		}
+		if err := snap(); err != nil {
+			t.Fatal(err)
+		}
+		res["fill_ms"], res["keys"] = time.Since(w0).Milliseconds(), keys
+		for c := 0; c < commits; c++ {
+			for i := range small {
+				small[i] = byte(rng.Uint32())
+			}
+			k := rng.Int64N(keys)
+			a0, _, _ := f46Alloc(storeDir)
+			cc, ww := f46CPU(), time.Now()
+			if _, err := s.PutObject("vol", fmt.Sprintf("blk/%010d", k), small, "application/octet-stream", nil); err != nil {
+				t.Fatal(err)
+			}
+			if err := snap(); err != nil {
+				t.Fatal(err)
+			}
+			walls, cpus = append(walls, time.Since(ww)), append(cpus, f46CPU()-cc)
+			a1, _, _ := f46Alloc(storeDir)
+			deltas = append(deltas, a1-a0)
+		}
+	}
+	var td int64
+	for _, d := range deltas {
+		td += d
+	}
+	res["alloc_per_commit"] = td / commits
+	res["commit_wall_ms_p50"], res["commit_wall_ms_p95"] = pct(walls, .5), pct(walls, .95)
+	res["commit_cpu_ms_p50"] = pct(cpus, .5)
+	s.Close()
+	out, _ := json.Marshal(res)
+	f, _ := os.OpenFile(outPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	f.Write(append(out, '\n'))
+	f.Close()
+	t.Logf("%s", out)
+}
