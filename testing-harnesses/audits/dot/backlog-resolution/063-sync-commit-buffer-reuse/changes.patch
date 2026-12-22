@@ -1,0 +1,73 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -1907,7 +1907,11 @@
+ 		var data []byte
+ 		var err error
+ 		for {
+-			data, err = os.ReadFile(s.chunkPath(sum))
++			if h != nil && h.loose != nil {
++				data, err = h.readLoose(s.chunkPath(sum))
++			} else {
++				data, err = os.ReadFile(s.chunkPath(sum))
++			}
+ 			if err != nil {
+ 				break
+ 			}
+@@ -10193,6 +10197,9 @@
+ 	// out a decoded payload.
+ 	scratch  bool
+ 	buf, out []byte
++	// loose is opt-in request-local reusable storage for synchronous consumers.
++	// Its result is valid only until the next read through this handle.
++	loose *bytes.Buffer
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+ 	// segment record opened and closed the segment every time).
+@@ -10206,6 +10213,26 @@
+ 	}
+ }
+ 
++// readLoose consumes the full file just as os.ReadFile does, but reuses the
++// request-local buffer. Large exceptional files do not enlarge retained scratch.
++func (h *packHandles) readLoose(path string) ([]byte, error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	b := h.loose
++	b.Reset()
++	if _, err := b.ReadFrom(f); err != nil {
++		return nil, err
++	}
++	data := b.Bytes()
++	if b.Cap() > 2*cdcMaxChunkSize {
++		*b = bytes.Buffer{}
++	}
++	return data, nil
++}
++
+ // packHandleSlots bounds the files one worker keeps open (DF49).
+ const packHandleSlots = 8
+ 
+@@ -66913,6 +66940,11 @@
+ 	refs := make([]chunkRef, len(req.Chunks))
+ 	objHash := sha256.New()
+ 	etagHash := md5.New() //nolint:gosec // S3-compatible single-part ETag, not a security use of MD5 -- matches ingestStream's own formula.
++	// Both hashes consume bytes synchronously. The virtual fallback returns its
++	// own buffer and is durably written before this loop advances.
++	var loose bytes.Buffer
++	h := packHandles{fds: &srv.store.fds, scratch: true, loose: &loose}
++	defer h.close()
+ 	var total int64
+ 	for i, d := range req.Chunks {
+ 		sum, norm, err := normalizedSyncDigest(d.SHA256, d.Length)
+@@ -66921,7 +66953,7 @@
+ 			return
+ 		}
+ 		srv.store.mpin(sum) // uploaded or negotiated earlier: pinned before it is read
+-		data, virtual, err := srv.store.casReadOrVirtual(sum)
++		data, virtual, err := srv.store.casReadOrVirtualH(sum, &h)
+ 		if err == nil && virtual { // a chunk served from an authoritative body becomes a physical one
+ 			_, err = srv.store.casWriteSum(sum, data) // verified by casReadOrVirtual
+ 		}

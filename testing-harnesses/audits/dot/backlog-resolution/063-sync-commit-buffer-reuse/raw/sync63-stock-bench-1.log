@@ -1,0 +1,19 @@
+=== RUN   TestBacklogSync63
+=== RUN   TestBacklogSync63/loose
+    zeros3_backlog_sync63_test.go:60: mode=loose trial=0 chunks=128 bytes=8388608 elapsed=88.748064ms alloc=28025088 mallocs=3193
+    zeros3_backlog_sync63_test.go:60: mode=loose trial=1 chunks=128 bytes=8388608 elapsed=84.944416ms alloc=28019048 mallocs=3185
+    zeros3_backlog_sync63_test.go:60: mode=loose trial=2 chunks=128 bytes=8388608 elapsed=98.625089ms alloc=28012984 mallocs=3172
+    zeros3_backlog_sync63_test.go:60: mode=loose trial=3 chunks=128 bytes=8388608 elapsed=86.260155ms alloc=28019160 mallocs=3186
+    zeros3_backlog_sync63_test.go:60: mode=loose trial=4 chunks=128 bytes=8388608 elapsed=82.743125ms alloc=28012984 mallocs=3172
+    zeros3_backlog_sync63_test.go:60: mode=loose trial=5 chunks=128 bytes=8388608 elapsed=92.170036ms alloc=28013096 mallocs=3173
+=== RUN   TestBacklogSync63/pack
+    zeros3_backlog_sync63_test.go:60: mode=pack trial=0 chunks=124 bytes=8388608 elapsed=80.440851ms alloc=26702520 mallocs=3093
+    zeros3_backlog_sync63_test.go:60: mode=pack trial=1 chunks=124 bytes=8388608 elapsed=84.935547ms alloc=26690432 mallocs=3072
+    zeros3_backlog_sync63_test.go:60: mode=pack trial=2 chunks=124 bytes=8388608 elapsed=89.390743ms alloc=26691232 mallocs=3078
+    zeros3_backlog_sync63_test.go:60: mode=pack trial=3 chunks=124 bytes=8388608 elapsed=79.73727ms alloc=26703112 mallocs=3102
+    zeros3_backlog_sync63_test.go:60: mode=pack trial=4 chunks=124 bytes=8388608 elapsed=82.354222ms alloc=26690952 mallocs=3076
+    zeros3_backlog_sync63_test.go:60: mode=pack trial=5 chunks=124 bytes=8388608 elapsed=86.351538ms alloc=26696496 mallocs=3085
+--- PASS: TestBacklogSync63 (1.43s)
+    --- PASS: TestBacklogSync63/loose (0.76s)
+    --- PASS: TestBacklogSync63/pack (0.67s)
+PASS

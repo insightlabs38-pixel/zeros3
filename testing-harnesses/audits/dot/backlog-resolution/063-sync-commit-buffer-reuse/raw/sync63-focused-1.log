@@ -1,0 +1,36 @@
+=== RUN   TestAuthorityClosureSyncReplication
+    zeros3_authority_test.go:1358: fixture base bytes are missing
+--- FAIL: TestAuthorityClosureSyncReplication (0.26s)
+=== RUN   TestBacklogSync63
+=== RUN   TestBacklogSync63/loose
+    zeros3_backlog_sync63_test.go:60: mode=loose trial=0 chunks=128 bytes=8388608 elapsed=115.801476ms alloc=1007440 mallocs=2447
+    zeros3_backlog_sync63_test.go:60: mode=loose trial=1 chunks=128 bytes=8388608 elapsed=90.28915ms alloc=995336 mallocs=2426
+    zeros3_backlog_sync63_test.go:60: mode=loose trial=2 chunks=128 bytes=8388608 elapsed=89.455362ms alloc=989256 mallocs=2413
+    zeros3_backlog_sync63_test.go:60: mode=loose trial=3 chunks=128 bytes=8388608 elapsed=92.067294ms alloc=989256 mallocs=2413
+    zeros3_backlog_sync63_test.go:60: mode=loose trial=4 chunks=128 bytes=8388608 elapsed=81.277797ms alloc=989256 mallocs=2413
+    zeros3_backlog_sync63_test.go:60: mode=loose trial=5 chunks=128 bytes=8388608 elapsed=106.089965ms alloc=995336 mallocs=2426
+=== RUN   TestBacklogSync63/pack
+    zeros3_backlog_sync63_test.go:60: mode=pack trial=0 chunks=124 bytes=8388608 elapsed=70.926893ms alloc=2109240 mallocs=1247
+    zeros3_backlog_sync63_test.go:60: mode=pack trial=1 chunks=124 bytes=8388608 elapsed=70.600606ms alloc=2091360 mallocs=1216
+    zeros3_backlog_sync63_test.go:60: mode=pack trial=2 chunks=124 bytes=8388608 elapsed=84.500254ms alloc=2097440 mallocs=1229
+    zeros3_backlog_sync63_test.go:60: mode=pack trial=3 chunks=124 bytes=8388608 elapsed=72.390991ms alloc=2097440 mallocs=1229
+    zeros3_backlog_sync63_test.go:60: mode=pack trial=4 chunks=124 bytes=8388608 elapsed=73.920268ms alloc=2097440 mallocs=1229
+    zeros3_backlog_sync63_test.go:60: mode=pack trial=5 chunks=124 bytes=8388608 elapsed=68.841137ms alloc=2097440 mallocs=1229
+--- PASS: TestBacklogSync63 (2.82s)
+    --- PASS: TestBacklogSync63/loose (0.86s)
+    --- PASS: TestBacklogSync63/pack (1.96s)
+=== RUN   TestSync_CriticalAcceptanceProof
+--- PASS: TestSync_CriticalAcceptanceProof (0.06s)
+=== RUN   TestSyncCommit_MissingChunkRejected
+--- PASS: TestSyncCommit_MissingChunkRejected (0.00s)
+=== RUN   TestSyncCommit_WrongLengthRejected
+--- PASS: TestSyncCommit_WrongLengthRejected (0.00s)
+=== RUN   TestSyncCommit_CorruptChunkRejected
+--- PASS: TestSyncCommit_CorruptChunkRejected (0.00s)
+=== RUN   TestSync_RepeatedFullSyncOfIdenticalContentUploadsNothing
+--- PASS: TestSync_RepeatedFullSyncOfIdenticalContentUploadsNothing (0.01s)
+=== RUN   TestSync_ConflictUnchangedDestinationCommitsCleanly
+--- PASS: TestSync_ConflictUnchangedDestinationCommitsCleanly (0.01s)
+=== RUN   TestSync_TwoConcurrentSyncsToDifferentKeysBothSucceed
+--- PASS: TestSync_TwoConcurrentSyncsToDifferentKeysBothSucceed (0.01s)
+FAIL
