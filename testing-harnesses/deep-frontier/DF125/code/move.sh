@@ -1,7 +1,7 @@
 #!/bin/bash
 # move.sh STORE OUT ARM...: one snapshot of STORE exported as a portable bundle, imported into an empty store and deep
 # verified, per engine, page cache dropped before each step. Prints one JSON row per arm (seconds, CPU s, max RSS KiB).
-S=$S; ST=$1 O=$2; shift 2; W=$S/w/move; mkdir -p $W; M=$W/master
+: "${S:?scratch directory}"; ST=$1 O=$2; shift 2; W=$S/w/move; mkdir -p $W; M=$W/master
 if [ ! -f $W/snap ]; then
   cp -a $ST $M; $S/bin/zeros3-df124 serve -store $M -addr 127.0.0.1:19881 -access-key panel -secret-key panelpanel > $W/serve.log 2>&1 & p=$!
   sleep 2; bk=$(ls $W >/dev/null; echo ${BUCKET:-df125})
