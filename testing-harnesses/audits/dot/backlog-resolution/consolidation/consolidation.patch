@@ -302,7 +302,7 @@
 +			}
  		}
 +		return out
-+	}
+ 	}
 +	const fill = nsBlockMax * 3 / 4
 +	out := &nsOverlay[V]{blocks: make([][]nsKV[V], 0, (base.n+top.n+fill-1)/fill)}
 +	var block []nsKV[V]
@@ -326,7 +326,7 @@
 +		block = append(block, row)
 +		out.blocks[len(out.blocks)-1] = block
 +		out.n++
- 	}
++	}
 +	out.bgen = make([]uint64, len(out.blocks))
  	return out
  }
@@ -833,7 +833,249 @@
  	any := false
  	for _, o := range ops {
  		if o.base >= 0 {
-@@ -110303,7 +110560,20 @@
+@@ -105026,10 +105283,10 @@
+ 		c.pf = make(chan struct{}, authPrefetchWorkers)
+ 	}
+ 	var budget int64
+-	for i := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1; i >= 0 && i < len(q.pieces) && q.offs[i] < off+n && budget < authPrefetchBytes; i++ {
++	for i, at := q.findRaw(off); i >= 0 && i < len(q.pieces) && at < off+n && budget < authPrefetchBytes; i, at = i+1, at+q.pieces[i].Len {
+ 		p := q.pieces[i]
+-		lo := max(0, off-q.offs[i])
+-		hi := min(p.Len, off+n-q.offs[i])
++		lo := max(0, off-at)
++		hi := min(p.Len, off+n-at)
+ 		// The piece's flight is registered here, before its probe, not on the worker: until a worker ran,
+ 		// ReadAt and later prefetch calls would otherwise find it neither held nor in flight and probe the
+ 		// store chunk cache for it again, counting a miss per probe (DF79).
+@@ -105392,29 +105649,121 @@
+ // pieceSeq reads a byte range of a sequence of verified chunks, holding the
+ // last one decoded (in a ranged context, possibly only some of its blocks).
+ type pieceSeq struct {
+-	c      *authCtx
+-	pieces []authPiece
+-	offs   []int64
+-	size   int64
+-	lastI  int
+-	last   []byte
+-	lastAt int64 // piece offset of last[0]
++	c       *authCtx
++	pieces  []authPiece
++	offs    []int64 // every offset, or coarse anchors for very wide sequences
++	coarse  bool
++	uniform int64 // exact stride for all pieces before the tail
++	size    int64
++	lastI   int
++	last    []byte
++	lastAt  int64 // piece offset of last[0]
++	lastOff int64 // sequence offset of last piece
+ }
+ 
++// Large piece lists already retain their exact lengths; a sparse index
++// removes redundant per-piece prefix offsets. A search walks at most 16
++// adjacent lengths. Small sequences keep their direct offset table.
++const pieceSeqCoarseMin = 131072
++const pieceSeqCoarseStride = 16
++
+ func newPieceSeq(c *authCtx, pieces []authPiece) *pieceSeq {
+-	q := &pieceSeq{c: c, pieces: pieces, offs: make([]int64, len(pieces)), lastI: -1}
++	q := &pieceSeq{c: c, pieces: pieces, lastI: -1}
++	// Most full fixed-width writer pieces need no prefix index at all.
++	// Only the final piece may have a different length; verify the extent.
++	if len(pieces) >= 64 && pieces[0].Len > 0 && pieces[len(pieces)-1].Len > 0 {
++		width := pieces[0].Len
++		uniform := true
++		for _, p := range pieces[:len(pieces)-1] {
++			if p.Len != width {
++				uniform = false
++				break
++			}
++		}
++		tail := pieces[len(pieces)-1].Len
++		if uniform && int64(len(pieces)-1) <= (math.MaxInt64-tail)/width {
++			q.uniform, q.size = width, int64(len(pieces)-1)*width+tail
++			return q
++		}
++	}
++	if len(pieces) < pieceSeqCoarseMin {
++		q.offs = make([]int64, len(pieces))
++		for i, p := range pieces {
++			q.offs[i] = q.size
++			q.size += p.Len
++		}
++		return q
++	}
++	q.coarse = true
++	q.offs = make([]int64, (len(pieces)+pieceSeqCoarseStride-1)/pieceSeqCoarseStride)
+ 	for i, p := range pieces {
+-		q.offs[i] = q.size
++		if i%pieceSeqCoarseStride == 0 {
++			q.offs[i/pieceSeqCoarseStride] = q.size
++		}
+ 		q.size += p.Len
+ 	}
+ 	return q
+ }
+ 
++// fork shares only the immutable piece/index representation; the frame
++// reader gets a fresh cursor and does not borrow the other's cached bytes.
++func (q *pieceSeq) fork() *pieceSeq {
++	return &pieceSeq{c: q.c, pieces: q.pieces, offs: q.offs, coarse: q.coarse, uniform: q.uniform, size: q.size, lastI: -1}
++}
++
++func (q *pieceSeq) find(off int64) (i int, at int64) {
++	if q.coarse && q.lastI >= 0 {
++		j := q.lastI
++		start := q.lastOff
++		end := start + q.pieces[j].Len
++		if off >= start && off < end {
++			return j, start
++		}
++		if j+1 < len(q.pieces) && off >= end && off < end+q.pieces[j+1].Len {
++			return j + 1, end
++		}
++	}
++	return q.findRaw(off)
++}
++
++// findRaw only reads the immutable piece list and offset anchors, including
++// when called by a prefetch ahead of the cursor.
++func (q *pieceSeq) findRaw(off int64) (i int, at int64) {
++	if q.uniform != 0 {
++		if off < 0 {
++			return -1, 0
++		}
++		i = int(min(off/q.uniform, int64(len(q.pieces)-1)))
++		return i, int64(i) * q.uniform
++	}
++	j := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
++	if j < 0 {
++		return -1, 0
++	}
++	at = q.offs[j]
++	if !q.coarse {
++		return j, at
++	}
++	i = j * pieceSeqCoarseStride
++	for i+1 < len(q.pieces) && at+q.pieces[i].Len <= off {
++		at += q.pieces[i].Len
++		i++
++	}
++	return
++}
++
+ func (q *pieceSeq) ReadAt(p []byte, off int64) (int, error) {
+ 	n := 0
+ 	for n < len(p) && off < q.size {
+-		i := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
+-		lo := off - q.offs[i]
++		var i int
++		var pieceOff int64
++		if !q.coarse && q.uniform == 0 {
++			i = sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
++			pieceOff = q.offs[i]
++		} else {
++			i, pieceOff = q.find(off)
++		}
++		lo := off - pieceOff
+ 		hi := min(q.pieces[i].Len, lo+int64(len(p)-n))
+ 		if i != q.lastI || lo < q.lastAt || hi > q.lastAt+int64(len(q.last)) {
+ 			var data []byte
+@@ -105427,7 +105776,7 @@
+ 			if err != nil {
+ 				return n, err
+ 			}
+-			q.lastI, q.last, q.lastAt = i, data, at
++			q.lastI, q.last, q.lastAt, q.lastOff = i, data, at, pieceOff
+ 		}
+ 		c := copy(p[n:], q.last[lo-q.lastAt:])
+ 		n += c
+@@ -107297,12 +107646,12 @@
+ }
+ 
+ func (s *Store) newAuthPieceWriter() *authPieceWriter {
+-	return &authPieceWriter{b: s.newCASBatch(), buf: make([]byte, 0, xdPieceSize)}
++	return &authPieceWriter{b: s.newCASBatch()}
+ }
+ 
+ // newAuthPieceWriterFor is newAuthPieceWriter for a record of about size bytes, written through authPieceSink.
+ func (s *Store) newAuthPieceWriterFor(size int64) *authPieceWriter {
+-	return &authPieceWriter{sink: s.authPieceSink(size), buf: make([]byte, 0, xdPieceSize)}
++	return &authPieceWriter{sink: s.authPieceSink(size)}
+ }
+ 
+ // authPieceSink is where a record of about size bytes stages its pieces (DF116): packs, as an ordinary ingest
+@@ -107320,6 +107669,17 @@
+ func (w *authPieceWriter) Write(p []byte) (int, error) {
+ 	total := len(p)
+ 	for len(p) > 0 && w.err == nil {
++		if len(w.buf) == 0 && len(p) >= xdPieceSize {
++			piece := p[:xdPieceSize:xdPieceSize]
++			p = p[xdPieceSize:]
++			// Both sinks consume bytes synchronously; count the offered piece
++			// before its write, just like the buffered path on failure.
++			w.writePiece(piece)
++			continue
++		}
++		if cap(w.buf) < xdPieceSize {
++			w.buf = make([]byte, 0, xdPieceSize)
++		}
+ 		k := copy(w.buf[len(w.buf):xdPieceSize], p)
+ 		w.buf, p = w.buf[:len(w.buf)+k], p[k:]
+ 		if len(w.buf) == xdPieceSize {
+@@ -107346,30 +107706,36 @@
+ 	if len(w.buf) == 0 || w.err != nil {
+ 		return
+ 	}
++	w.writePiece(w.buf)
++	if w.err == nil {
++		w.buf = w.buf[:0]
++	}
++}
++
++func (w *authPieceWriter) writePiece(piece []byte) {
+ 	var sum [32]byte
+ 	if w.sink != nil {
+ 		if w.err = authFaultAt("pieces-write"); w.err != nil {
+ 			return
+ 		}
+-		sum = sha256.Sum256(w.buf)
+-		if w.err = w.sink.Put(sum, w.buf); w.err != nil {
++		sum = sha256.Sum256(piece)
++		if w.err = w.sink.Put(sum, piece); w.err != nil {
+ 			return
+ 		}
+ 	} else if w.b == nil {
+ 		// A planning writer uses the same boundaries without publishing
+ 		// candidate bytes or taking a CAS lease.
+-		sum = sha256.Sum256(w.buf)
++		sum = sha256.Sum256(piece)
+ 	} else {
+ 		if w.err = authFaultAt("pieces-write"); w.err != nil {
+ 			return
+ 		}
+-		if sum, w.err = w.b.Add(w.buf); w.err != nil {
++		if sum, w.err = w.b.Add(piece); w.err != nil {
+ 			return
+ 		}
+ 	}
+-	w.ps = append(w.ps, authPiece{sum, int64(len(w.buf))})
+-	w.n += int64(len(w.buf))
+-	w.buf = w.buf[:0]
++	w.ps = append(w.ps, authPiece{sum, int64(len(piece))})
++	w.n += int64(len(piece))
+ }
+ 
+ // finish finalizes the pieces and flushes them when writing to CAS.
+@@ -107798,7 +108164,7 @@
+ func (x *authLong) winRecord(d *authWinBody) *dwDcoreWRecord {
+ 	w := *d.wr
+ 	if q, ok := w.r.(*pieceSeq); ok {
+-		w.r = &pieceSeq{c: q.c, pieces: q.pieces, offs: q.offs, size: q.size, lastI: -1}
++		w.r = q.fork()
+ 	} else {
+ 		w.r = newPieceSeq(d.c, d.rec.Pieces)
+ 	}
+@@ -110303,7 +110669,20 @@
  	}
  	c.mu.Unlock()
  	e.once.Do(func() {
@@ -855,7 +1097,7 @@
  		c.mu.Lock()
  		defer c.mu.Unlock()
  		e.x, e.err = x, err
-@@ -110311,7 +110581,7 @@
+@@ -110311,7 +110690,7 @@
  			delete(c.m, sha)
  			return
  		}
@@ -864,7 +1106,7 @@
  		if e.cost > c.budget {
  			delete(c.m, sha)
  			return
-@@ -122481,14 +122751,29 @@
+@@ -122481,14 +122860,29 @@
  	if c.freshBytes == 0 && len(c.gone) == 0 && !merge {
  		return
  	}
@@ -901,7 +1143,7 @@
  	}
  	old, oldBytes := c.segs, c.segBytes
  	if merge {
-@@ -122552,16 +122837,16 @@
+@@ -122552,16 +122946,16 @@
  // BEGIN rgProducerSums
  var rgProducerSums = map[byte]string{
  	'C': "8a5dd07b3871b9b3d2255eb606d71529cba469831ca2df1f6ad7fce8a6a402db",
@@ -924,16 +1166,16 @@
  	'Z': "",
  }
  
-@@ -122571,7 +122856,7 @@
+@@ -122571,7 +122965,7 @@
  // from. Do not edit by hand.
  //
  // BEGIN rgProducerSource
 -const rgProducerSource = "7a3769e5733acdfc83b7ed95af5b16c35edb28a75061c535bdbc7dad35e4c306"
-+const rgProducerSource = "14260618cde721f3b22b63b764dc45d48e7e0626e437715a7e3e1f4135c0d02d"
++const rgProducerSource = "effee6ff0be7b572ff494837ad973fe163e26f371fe551de1c7ceb91e2c81f4b"
  
  // END rgProducerSource
  
-@@ -133611,14 +133896,15 @@
+@@ -133611,14 +134005,15 @@
  // Index is an immutable anchor table over one or more base regions. It may be
  // shared by concurrent Match calls and reused across targets.
  type dwDcoreIndex struct {
@@ -957,7 +1199,7 @@
  	// Stats from the build (not used for correctness).
  	Anchors, Dropped int
  	touch            uint64 // insertMixed's prefetch loads land here (unused)
-@@ -133656,6 +133942,10 @@
+@@ -133656,6 +134051,10 @@
  // dwDcoreBuildIndexInto is BuildIndex reusing *recycle (a table no index uses any more) when it is large enough
  // (DF43). The table is cleared first, so the index is the one BuildIndex builds; *recycle is taken (set to nil).
  func dwDcoreBuildIndexInto(bases [][]byte, p dwDcoreParams, recycle *[]uint64) (*dwDcoreIndex, error) {
@@ -968,7 +1210,7 @@
  	if !p.valid() || len(bases) > dwDcore_maxBases {
  		return nil, dwDcoreErrParams
  	}
-@@ -133671,7 +133961,9 @@
+@@ -133671,7 +134070,9 @@
  	for x.nbits = uint(p.MinSampleBits); x.total>>x.nbits > int64(p.MaxAnchors); x.nbits++ {
  	}
  	tbits := x.tableBits()
@@ -979,7 +1221,7 @@
  		x.table = (*recycle)[:1<<tbits]
  		clear(x.table)
  	} else {
-@@ -133766,6 +134058,17 @@
+@@ -133766,6 +134167,17 @@
  // batch: those loads are independent, so their cache misses are in flight together (a software prefetch; the
  // sum only keeps them from being dropped), and the inserts that follow find their lines cached.
  func (x *dwDcoreIndex) insertMixed(ms []uint64, offs []int64) {
@@ -997,7 +1239,7 @@
  	var touch uint64
  	for _, m := range ms {
  		touch += x.table[m>>x.tshift]
-@@ -133803,6 +134106,46 @@
+@@ -133803,6 +134215,46 @@
  	x.Dropped++
  }
  
@@ -1044,7 +1286,7 @@
  // locate maps a virtual offset to (base, offset).
  func (x *dwDcoreIndex) locate(v int64) (int, int64) {
  	bi := 0
-@@ -133877,7 +134220,7 @@
+@@ -133877,7 +134329,7 @@
  		}
  	}
  	hb, hoff, hend := -1, int64(0), 0 // previous COPY: base, base end, target end
@@ -1053,7 +1295,7 @@
  		h := x.hash0(t)
  		for i := 0; i+w <= len(t); {
  			n, back, bi, off := 0, 0, 0, int64(0)
-@@ -133989,6 +134332,9 @@
+@@ -133989,6 +134441,9 @@
  // bestNear scores a candidate farther than dwDcoreNearRadius from the virtual offset hint (or any candidate
  // without a hint) loc bytes below its length; loc = 0 is best.
  func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
@@ -1063,7 +1305,7 @@
  	m := dwDcore_mix64(h)
  	slot := m >> x.tshift
  	tag := (m >> 8) & 0xffffff
-@@ -134026,6 +134372,44 @@
+@@ -134026,6 +134481,44 @@
  	return
  }
  
@@ -1108,7 +1350,7 @@
  // Candidate is one possible set of delta bases for a target.
  type dwDcoreCandidate struct {
  	ID    int
-@@ -135033,6 +135417,43 @@
+@@ -135033,6 +135526,43 @@
  // dictionaries). Residual copies read only the base bytes next to each literal.
  func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcore_pageView, bsize int64, resid, demote bool) (byte, []byte) {
  	f := xdEncFrame{tpos: tpos, span: span}
@@ -1152,22 +1394,6 @@
  	at := tpos
  	for _, o := range ops {
  		if o.Base < 0 {
---- a/zeros3_df117_test.go
-+++ b/zeros3_df117_test.go
-@@ -211,6 +211,13 @@
- 		}
- 		return out
- 	}
-+	if tg.binWant != nil {
-+		for sum, w := range tg.binWant {
-+			out[sum] = chunkWant{t: w.t}
-+		}
-+		return out
-+	}
-+
- 	for hx, w := range tg.want {
- 		sum, err := decodeHexSHA256(hx)
- 		mustOK(t, err)
 --- /dev/null
 +++ b/zeros3_backlog_bucket_test.go
 @@ -0,0 +1,69 @@
@@ -1796,6 +2022,188 @@
 +				})
 +			}
 +		})
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_piece_offset_test.go
+@@ -0,0 +1,90 @@
++package main
++
++import (
++	"math/rand/v2"
++	"sort"
++	"testing"
++)
++
++func TestBacklogWidePieceOffsetExact(t *testing.T) {
++	r := rand.New(rand.NewPCG(208, 4001))
++	for _, n := range []int{1, 7, pieceSeqCoarseMin - 1, pieceSeqCoarseMin, pieceSeqCoarseMin + 1, 131073} {
++		p := make([]authPiece, n)
++		offs := make([]int64, n)
++		var total int64
++		for i := range p {
++			offs[i] = total
++			p[i].Len = int64(1 + r.IntN(256<<10))
++			total += p[i].Len
++		}
++		q := newPieceSeq(nil, p)
++		if q.size != total {
++			t.Fatal("size")
++		}
++		if n >= pieceSeqCoarseMin && len(q.offs) != (n+pieceSeqCoarseStride-1)/pieceSeqCoarseStride {
++			t.Fatal("coarse index geometry")
++		}
++		if n < pieceSeqCoarseMin && q.uniform == 0 && len(q.offs) != n {
++			t.Fatal("ordinary index geometry")
++		}
++		check := func(off int64) {
++			want := sort.Search(n, func(i int) bool { return offs[i] > off }) - 1
++			i, at := q.findRaw(off)
++			if i != want || at != offs[want] {
++				t.Fatalf("raw %d %d: %d/%d %d/%d", n, off, i, want, at, offs[want])
++			}
++			i, at = q.find(off)
++			if i != want || at != offs[want] {
++				t.Fatalf("hint %d %d: %d/%d %d/%d", n, off, i, want, at, offs[want])
++			}
++		}
++		for i, off := range offs {
++			check(off)
++			check(off + p[i].Len - 1)
++			q.lastI, q.lastOff = i, off
++		}
++		fork := (&authLong{}).winRecord(&authWinBody{wr: &dwDcoreWRecord{r: q}}).r.(*pieceSeq)
++		if fork.lastI != -1 || fork.last != nil || fork.size != q.size || fork.coarse != q.coarse || fork.uniform != q.uniform {
++			t.Fatal("fork did not preserve immutable geometry/reset cursor")
++		}
++		for i, off := range offs {
++			j, at := fork.findRaw(off)
++			if j != i || at != off {
++				t.Fatal("fork predecessor differs")
++			}
++		}
++		for range 10000 {
++			check(r.Int64N(total))
++		}
++	}
++}
++
++func TestBacklogUniformPieceForkExact(t *testing.T) {
++	for _, n := range []int{1, 16, 63, 64, 65, 131072} {
++		for _, tail := range []int64{1, 777, xdPieceSize, 2 * xdPieceSize} {
++			p := make([]authPiece, n)
++			for i := range p {
++				p[i].Len = xdPieceSize
++			}
++			p[n-1].Len = tail
++			q := newPieceSeq(nil, p)
++			if (n >= 64 && (q.uniform == 0 || len(q.offs) != 0)) || (n < 64 && (q.uniform != 0 || len(q.offs) != n)) || q.size != int64(n-1)*xdPieceSize+tail {
++				t.Fatal("uniform geometry")
++			}
++			fork := (&authLong{}).winRecord(&authWinBody{wr: &dwDcoreWRecord{r: q}}).r.(*pieceSeq)
++			if fork.uniform != q.uniform || fork.lastI != -1 {
++				t.Fatal("fork lost uniform stride")
++			}
++			for i := range p {
++				at := int64(i) * xdPieceSize
++				for _, off := range []int64{at, at + p[i].Len - 1} {
++					j, lo := q.findRaw(off)
++					k, start := fork.findRaw(off)
++					if j != i || lo != at || k != i || start != at {
++						t.Fatalf("uniform predecessor %d/%d %d: %d %d", n, tail, off, j, lo)
++					}
++				}
++			}
++		}
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_piece_writer_test.go
+@@ -0,0 +1,86 @@
++package main
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"errors"
++	"testing"
++)
++
++func TestBacklogPieceWriterOwnershipAndFailure(t *testing.T) {
++	defer func() { authFault = nil }()
++	s, e := OpenStore(t.TempDir())
++	if e != nil {
++		t.Fatal(e)
++	}
++	defer s.Close()
++	for _, pack := range []bool{false, true} {
++		var w *authPieceWriter
++		if pack {
++			w = s.newAuthPieceWriterFor(8 << 20)
++		} else {
++			w = s.newAuthPieceWriter()
++		}
++		src := make([]byte, xdPieceSize*4)
++		var want []authPiece
++		for i := 0; i < 3; i++ {
++			for j := range src {
++				src[j] = byte((j + i*7) % 251)
++			}
++			n, e := w.Write(src)
++			if e != nil || n != len(src) {
++				t.Fatalf("write %d %v", n, e)
++			}
++			for off := 0; off < len(src); off += xdPieceSize {
++				want = append(want, authPiece{sha256.Sum256(src[off : off+xdPieceSize]), xdPieceSize})
++			}
++			clear(src)
++		}
++		ps, e := w.finish()
++		if e != nil || len(ps) != len(want) {
++			t.Fatalf("finish %v", e)
++		}
++		for i, p := range ps {
++			if p != want[i] {
++				t.Fatal("piece changed")
++			}
++			body, e := s.casRead(p.SHA)
++			if e != nil || int64(len(body)) != p.Len || sha256.Sum256(body) != p.SHA {
++				t.Fatalf("verified source changed: %v", e)
++			}
++		}
++		w.abort()
++	}
++	for _, pack := range []bool{false, true} {
++		var w *authPieceWriter
++		if pack {
++			w = s.newAuthPieceWriterFor(8 << 20)
++		} else {
++			w = s.newAuthPieceWriter()
++		}
++		fail := errors.New("test stage failure")
++		calls := 0
++		authFault = func(point string) error {
++			if point == "pieces-write" {
++				calls++
++				if calls == 2 {
++					return fail
++				}
++			}
++			return nil
++		}
++		src := bytes.Repeat([]byte{113}, xdPieceSize*3)
++		n, err := w.Write(src)
++		authFault = nil
++		if n != 2*xdPieceSize || !errors.Is(err, fail) || w.n != xdPieceSize || len(w.ps) != 1 {
++			t.Fatalf("partial count %d committed %d refs %d err %v", n, w.n, len(w.ps), err)
++		}
++		if n, err = w.Write(src); n != 0 || !errors.Is(err, fail) {
++			t.Fatal("sticky error lost")
++		}
++		if _, err = w.finish(); !errors.Is(err, fail) {
++			t.Fatal("finish swallowed failure")
++		}
++		w.abort()
 +	}
 +}
 --- /dev/null
