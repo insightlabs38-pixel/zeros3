@@ -18836,8 +18836,16 @@ func (s *Store) purgeReadCaches() {
 	s.mcache.purge()
 	s.ccache.purge()
 	s.xdprogs.purge()
+	s.purgeWindows()
 	s.fds.purge()
 	s.replayCacheEpoch.Add(1)
+}
+
+// purgeWindows drops every cached window. A read in flight keeps the old cache, so what it still inserts goes too.
+func (s *Store) purgeWindows() {
+	if c := s.win.Load(); c != nil {
+		s.win.CompareAndSwap(c, newWinCache(c.budget))
+	}
 }
 
 // =============================================================================
@@ -18942,6 +18950,7 @@ func (s *Store) purgeServingCaches() {
 	s.mcache.dropKeys(set)
 	s.ccache.dropTagged(set, agen, s.chunkStored)
 	s.xdprogs.dropTagged(set, agen)
+	s.purgeWindows()
 	s.fds.purge()
 	s.replayCacheEpoch.Add(1)
 }
@@ -22347,9 +22356,11 @@ func (s *Store) JournalRecovery() *tailRecovery {
 
 func (s *Store) finishOpen() (*Store, error) {
 	s.segScans.drop()
-	if v, err := strconv.ParseInt(os.Getenv("ZEROS3_WINDOW_CACHE_MIB"), 10, 64); err == nil && v > 0 {
-		s.SetWindowCache(v << 20)
+	win := int64(winDefaultBytes)
+	if v, err := strconv.ParseInt(os.Getenv("ZEROS3_WINDOW_CACHE_MIB"), 10, 64); err == nil && v >= 0 && v <= 1<<20 {
+		win = v << 20
 	}
+	s.SetWindowCache(win)
 	if _, err := os.Lstat(s.repDir()); err == nil || !os.IsNotExist(err) {
 		s.rep.mayHaveRoots.Store(true) // present, or unreadable: let reachability report it
 	}
@@ -83072,6 +83083,9 @@ type repEnv struct {
 	// always re-read and re-hash, so a damaged object is found by them.
 	Cache *repReadCache
 
+	// win, when set, is the store's window cache. Only served ranges of at most winMaxRequest set it.
+	win *winCache
+
 	gzipReplay *repIRStreamDecodeOptions // optional scheduling policy during an import proof
 	replayCtx  context.Context           // optional cancellation between translated replay frames
 }
@@ -90344,7 +90358,7 @@ func concatTreeRangeReader(c *repCall, off, n int64) (func(io.Writer) error, err
 					} else {
 						cc := c.env.call(m.Child, child, depth+1, path, nil)
 						cc.work = work
-						produce, err := repRangeReader(cc, a, b-a)
+						produce, err := repRangeCached(cc, a, b-a)
 						if err != nil || produce == nil {
 							return false, err
 						}
@@ -90447,8 +90461,13 @@ func (s *Store) repOpenReader(man manifestV1, rng byteRange) (objectReader, erro
 
 // repOpenRootReader serves a range (or the whole object) from a trusted root.
 func (s *Store) repOpenRootReader(root *repRoot, rng byteRange) (objectReader, error) {
+	return s.repOpenRootReaderIn(root, rng, s.win.Load())
+}
+
+// repOpenRootReaderIn is repOpenRootReader over the window cache win (nil: none, a background reader).
+func (s *Store) repOpenRootReaderIn(root *repRoot, rng byteRange, win *winCache) (objectReader, error) {
 	src := s.newRepSource(root.Descs, nil)
-	return s.repOpenEnvReader(&repEnv{Src: src, Limits: repProdLimits, Cache: s.repCache()}, src, root, rng, nil)
+	return s.repOpenEnvReader(&repEnv{Src: src, Limits: repProdLimits, Cache: s.repCache(), win: win}, src, root, rng, nil)
 }
 
 // repOpenEnvReader serves rng of root through env (B8: an environment that resolves body references);
@@ -90460,6 +90479,7 @@ func (s *Store) repOpenEnvReader(env *repEnv, src *storeRepSource, root *repRoot
 	}
 	var produce func(w io.Writer) error
 	if whole {
+		env.win = nil // a whole read is proved by its digest, not from windows, and would only sweep them
 		produce = func(w io.Writer) error {
 			n, sum, err := env.reconstruct(root.Rep, w)
 			if err != nil {
@@ -90496,13 +90516,10 @@ func (s *Store) repOpenEnvReader(env *repEnv, src *storeRepSource, root *repRoot
 			done()
 			return nil, err
 		}
-		if produce, err = repRangeReader(call, rng.start, rng.end-rng.start+1); produce == nil || err != nil {
+		if produce, err = repRangeCached(call, rng.start, rng.end-rng.start+1); produce == nil || err != nil {
 			src.close()
 			done()
 			return nil, err
-		}
-		if wc := s.win.Load(); winCached(wc, call, rng.end-rng.start+1) {
-			produce = winRangeReader(wc, call, rng.start, rng.end-rng.start+1) // B9: decoded-window cache
 		}
 	}
 	inner := produce
@@ -105107,6 +105124,14 @@ func (c *authCtx) prefetchPieces(q *pieceSeq, off, n int64) {
 	}
 }
 
+// windows is the store's window cache for a served range of at most authSpanReadMax, else nil.
+func (c *authCtx) windows() *winCache {
+	if !c.composedRange || c.pc == nil || c.probeOnly {
+		return nil
+	}
+	return c.s.win.Load()
+}
+
 func (c *authCtx) record(sha [32]byte) (*authRecord, error) {
 	if rec := c.overlay[sha]; rec != nil {
 		return rec, nil
@@ -105505,7 +105530,7 @@ type authRepBody struct {
 
 // env is the representation environment of the record: body references resolve to its declared bases only.
 func (b *authRepBody) env(src *storeRepSource, cache *repReadCache) *repEnv {
-	e := &repEnv{Src: src, Limits: repProdLimits, Cache: cache, gzipReplay: b.c.gzipReplay}
+	e := &repEnv{Src: src, Limits: repProdLimits, Cache: cache, gzipReplay: b.c.gzipReplay, win: b.c.windows()}
 	if len(b.rec.Bases) > 0 {
 		var mu sync.Mutex // concurrent range workers resolve through one context and share one reader
 		opened := map[[32]byte]*authLockedAt{}
@@ -105587,7 +105612,13 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) 
 			b.noSeek = err == nil
 			return 0, err != nil, err
 		}
-		if err := sk.readRange(call, off, want, repAppendWriter{&buf}); err != nil {
+		read := func(off, n int64, w io.Writer) error { return sk.readRange(call, off, n, w) }
+		if winCached(env.win, call, want) {
+			err = winRangeReader(env.win, call.ID, call.Rep.Size, off, want, read)(repAppendWriter{&buf})
+		} else {
+			err = read(off, want, repAppendWriter{&buf})
+		}
+		if err != nil {
 			return 0, true, err
 		}
 	case repKindModel:
@@ -105617,7 +105648,7 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) 
 			b.noSeek = true
 			return 0, false, nil
 		}
-		read, err := repRangeReader(call, off, want)
+		read, err := repRangeCached(call, off, want)
 		if err != nil {
 			return 0, true, err
 		}
@@ -108545,7 +108576,11 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 		// on bodies (B8) resolves them through an authority context of its own.
 		var rd objectReader
 		if len(rec.Bases) == 0 {
-			rd, err = s.repOpenRootReader(rec.Root, rng)
+			win := s.win.Load()
+			if bg {
+				win = nil
+			}
+			rd, err = s.repOpenRootReaderIn(rec.Root, rng, win)
 		} else {
 			ctx := s.newAuthCtx()
 			ctx.probeOnly = bg
@@ -129613,22 +129648,25 @@ func (t *exeTables) readPcln(ri int, body io.ReaderAt, lo, hi int64, w io.Writer
 }
 
 // =============================================================================
-// 16e6. Verified decoded-window cache (B9, opt-in: ZEROS3_WINDOW_CACHE_MIB, SetWindowCache)
+// 16e6. Verified decoded-window cache (B9; on by default since DF131: ZEROS3_WINDOW_CACHE_MIB, SetWindowCache)
 //
-// A sparse read of a replayed representation (gzip, zstd, ZIP, normalized executable) repeats the same
+// A sparse read of a replayed body (gzip, zstd, ZIP, normalized executable, ZN7 container) repeats the same
 // restart work for every request that lands in the same region. The cache keeps fixed output windows of
-// such representations in memory, keyed by the representation object's digest (which names every
-// component and body it reads, so a key never outlives its meaning) and the window index. A first touch is
+// such bodies in memory, wherever they stand in the graph: a root, a member of a concat or a splice, the base of a
+// delta. A window is keyed by its index and the digest of the representation object (which names every
+// component and body it reads, so a key never outlives its meaning) or of the container's content. A first touch is
 // served as without the cache (only its key is remembered), so cold reads pay nothing; a second touch decodes
 // and admits the whole window. A window enters only after its decode completed from verified inputs; each
 // carries a CRC-32C that a hit checks. Concurrent misses of one window decode it once. Two LRU segments
 // (probation, protected: a second hit promotes) keep one-pass scans from displacing reused windows; requests
-// above winMaxRequest bypass the cache. Whole-object reads never use it and keep their SHA-256 check.
+// above winMaxRequest bypass the cache. Whole-object reads never use it and keep their SHA-256 check; proofs,
+// verification and background readers never see it, and every purge point drops it.
 // =============================================================================
 
 const (
-	winShards     = 16
-	winMaxRequest = 1 << 20
+	winShards       = 16
+	winMaxRequest   = 1 << 20
+	winDefaultBytes = 32 << 20 // filled only by second touches of replayed content
 )
 
 // winSize is the cached output window (16 KiB: measured against 64 KiB in testing-harnesses/next/b9).
@@ -129835,29 +129873,41 @@ func winCached(c *winCache, call *repCall, n int64) bool {
 	return false
 }
 
-// winRangeReader serves [off, off+n) of call from cached windows, decoding missing ones by the kind's range
-// reader (each window is the exact output of that reader for its span); first touches go to it directly.
-func winRangeReader(c *winCache, call *repCall, off, n int64) func(w io.Writer) error {
+// repRangeCached is repRangeReader through the window cache of a served range.
+func repRangeCached(call *repCall, off, n int64) (func(w io.Writer) error, error) {
+	produce, err := repRangeReader(call, off, n)
+	if err != nil || produce == nil || !winCached(call.env.win, call, n) {
+		return produce, err
+	}
+	return winRangeReader(call.env.win, call.ID, call.Rep.Size, off, n, func(off, n int64, w io.Writer) error {
+		produce, err := repRangeReader(call, off, n)
+		if err == nil && produce == nil {
+			err = fmt.Errorf("%w: no range reader", errRepUnsupported)
+		}
+		if err != nil {
+			return err
+		}
+		return produce(w)
+	}), nil
+}
+
+// winRangeReader serves [off, off+n) of the size bytes id names from cached windows, decoding missing ones with
+// read (each window is the exact output of that reader for its span); first touches go to it directly.
+func winRangeReader(c *winCache, id [32]byte, size, off, n int64, read func(off, n int64, w io.Writer) error) func(w io.Writer) error {
 	return func(w io.Writer) error {
-		size, end := call.Rep.Size, off+n
+		end := off + n
 		direct := int64(-1) // start of a run of first-touched windows, served by one direct read
 		flush := func(to int64) error {
 			if direct < 0 {
 				return nil
 			}
-			produce, err := repRangeReader(call, direct, to-direct)
-			if err == nil && produce == nil {
-				err = fmt.Errorf("%w: no range reader", errRepUnsupported)
-			}
-			if err == nil {
-				err = produce(w)
-			}
+			at := direct
 			direct = -1
-			return err
+			return read(at, to-at, w)
 		}
 		for k := off / winSize; k*winSize < end; k++ {
 			lo, hi := k*winSize, min(size, (k+1)*winSize)
-			if !c.want(winKey{call.ID, k}) {
+			if !c.want(winKey{id, k}) {
 				if direct < 0 {
 					direct = max(off, lo)
 				}
@@ -129866,14 +129916,10 @@ func winRangeReader(c *winCache, call *repCall, off, n int64) func(w io.Writer) 
 			if err := flush(lo); err != nil {
 				return err
 			}
-			data, err := c.get(winKey{call.ID, k}, func() ([]byte, error) {
-				produce, err := repRangeReader(call, lo, hi-lo)
-				if err != nil || produce == nil {
-					return nil, cmp.Or(err, fmt.Errorf("%w: no range reader", errRepUnsupported))
-				}
+			data, err := c.get(winKey{id, k}, func() ([]byte, error) {
 				var b bytes.Buffer
 				b.Grow(int(hi - lo))
-				if err := produce(&b); err != nil {
+				if err := read(lo, hi-lo, &b); err != nil {
 					return nil, err
 				}
 				if int64(b.Len()) != hi-lo {
@@ -132195,14 +132241,6 @@ func splReadD(d io.ReaderAt, off, n int64) ([]byte, error) {
 	return b, nil
 }
 
-// splWinCache is the store's opt-in decoded-window cache (B9), nil when off or outside a store read.
-func splWinCache(c *repCall) *winCache {
-	if src, ok := c.env.Src.(*storeRepSource); ok && c.env.Cache != nil {
-		return src.s.win.Load()
-	}
-	return nil
-}
-
 // splWrite produces object bytes [a, b) of segment s (relative to the object) to w.
 func splWrite(c *repCall, s *splSeg, d io.ReaderAt, a, b int64, w io.Writer) error {
 	switch s.kind {
@@ -132230,7 +132268,7 @@ func splWrite(c *repCall, s *splSeg, d io.ReaderAt, a, b int64, w io.Writer) err
 		var out []byte
 		var err error
 		// B10: with the opt-in window cache, a page reused by a second range is kept whole (unit-aligned)
-		if wc := splWinCache(c); wc != nil && (a != s.out || b != s.out+s.outLen) && s.outLen <= winMaxRequest*4 && wc.want(winKey{c.ID, -1 - s.out}) {
+		if wc := c.env.win; wc != nil && (a != s.out || b != s.out+s.outLen) && s.outLen <= winMaxRequest*4 && wc.want(winKey{c.ID, -1 - s.out}) {
 			out, err = wc.get(winKey{c.ID, -1 - s.out}, replay)
 		} else {
 			out, err = replay()
@@ -132258,12 +132296,9 @@ func splWrite(c *repCall, s *splSeg, d io.ReaderAt, a, b int64, w io.Writer) err
 	}
 	cc := e.call(m.Child, child, c.depth+1, c.path, nil)
 	cc.work = c.decodeWork()
-	produce, err := repRangeReader(cc, a-s.out, b-a)
+	produce, err := repRangeCached(cc, a-s.out, b-a) // a child's windows are its own output: shared by every parent
 	if err != nil {
 		return err
-	}
-	if wc := splWinCache(c); produce != nil && winCached(wc, cc, b-a) {
-		produce = winRangeReader(wc, cc, a-s.out, b-a) // a child's windows are its own output: shared by every parent
 	}
 	if produce == nil { // no native range: the whole child, bounded by the page limit
 		if m.Size > splMaxPage*4 {
@@ -143168,15 +143203,28 @@ func (b *authZN7Body) ReadAt(p []byte, off int64) (int, error) {
 	// Sequential reads retain the larger prefetch to amortize reconstruction.
 	if b.directRange && off >= 0 && off < b.rec.Size && len(p) > 0 {
 		n := min(int64(len(p)), b.rec.Size-off)
-		data, _, err := b.obj.ReadRange(context.Background(), off, n, b.res, b.opt)
-		if err != nil {
-			return 0, fmt.Errorf("%w: %v", errAuthMismatch, err)
+		read := func(off, n int64, w io.Writer) error {
+			data, _, err := b.obj.ReadRange(context.Background(), off, n, b.res, b.opt)
+			if err != nil {
+				return fmt.Errorf("%w: %v", errAuthMismatch, err)
+			}
+			_, err = w.Write(data)
+			return err
 		}
-		copied := copy(p, data)
-		if copied < len(p) {
-			return copied, io.EOF
+		if win := b.c.windows(); win != nil && n <= winMaxRequest {
+			direct := read
+			read = func(off, n int64, w io.Writer) error {
+				return winRangeReader(win, b.rec.SHA, b.rec.Size, off, n, direct)(w)
+			}
 		}
-		return copied, nil
+		buf := p[:0:n]
+		if err := read(off, n, repAppendWriter{&buf}); err != nil {
+			return 0, err
+		}
+		if len(buf) < len(p) {
+			return len(buf), io.EOF
+		}
+		return len(buf), nil
 	}
 	n := 0
 	for n < len(p) && off < b.rec.Size {
