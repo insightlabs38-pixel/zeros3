@@ -26,3 +26,9 @@ Only work that looks valuable and that this audit could not do within its scope.
 5. **A real second domain.** Every domain here is a directory on one disk. Remote targets (several buckets or
    hosts with separate failure causes) and their request costs (E1) would turn the domain results into
    availability evidence and price helper reads, which this lab counts only as bytes.
+
+6. **The store as one domain.** Domain mode copies the data columns into the domains as well, so it costs
+   (k+m)/k on top of the store and a single peer copy (1.0) is cheaper at one-failure tolerance. Counting the
+   store's own pack file as the data columns of one domain (as local mode already does) would cut D(k,m) to
+   about m/k extra for "lose the store's device or any m-1 domains", but a lost store then leaves k columns
+   spread across the remaining domains, so the domain count and placement rule change and must be re-proved.

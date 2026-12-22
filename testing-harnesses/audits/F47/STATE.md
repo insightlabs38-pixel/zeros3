@@ -10,14 +10,11 @@ with no failing test, corrected in test only, not rerun. Chosen over acf2bf82 (F
 research/next; DF126 changed loose-pack maintenance (pack lifecycle), not parity or repair. Focused baseline sanity checks go to raw/.
 Predecessor: F46_COMPLETE close 3943a7839, lease released 2026-12-22T10:34:53Z, renewer stopped, only testing-harnesses/audits/F46/
 changed over 71678f1da, author/committer insightlabs38-pixel, no trailers; verified 2026-12-22T10:37Z.
-Checkpoint 11:45Z: candidate folded as zeros3.go section 16j (patches/01 engine, 02 tests; git format-patch on the pin,
-local commits 8da4ffaa6/b3bc1ad73 in a disposable worktree). FROZEN.md fixed the held-out plan at 11:24Z (commit 40027a47b)
-before any held-out build. Dev receipts in raw/dev; held-out stores built (raw/ho/map-ho.jsonl); held-out trials running
-(code/run_ho.sh: prep + run_dev_trials.sh per store, seeds 201-205), then lifecycle (code/build_life.sh pattern with the
-fold lab binary) and placement (code/placement.py) on held-out, then regression suites on the folded engine.
+Results 13:30Z: all work done (README). Held-out trials (raw/ho/trials-ho-*.jsonl.gz, 875 rows), post-hoc arms
+(trials-posthoc-*, 375 rows, labelled not frozen), held-out lifecycle (life-ho.jsonl), placement (placement-ho-*),
+regression receipts (raw/tests: fold and pin focused suites, retire-all lane, -race on TestF47). An earlier ho-zlib
+run without its lab remote served (all arms 0/5, harness fault) was discarded and rerun with code/bench.py serve_remote.
+Patches: patches/0001 engine (section 16j), 0002 tests; apply with git am on research/next 16e2c009.
 
 ## Remaining obligations
-- Protection/closure map on real histories; current parity geometry, guarantees, equal-contract baselines.
-- Native protection candidate(s) with measured publication, repair, restart; discriminating negatives.
-- Dependency-aware placement/repair model with correlated domains; decision matrix.
-- Patches + focused tests, README/IDEAS/raw, close with F47_COMPLETE.
+None. Closure: stop renewer, record release, F47_COMPLETE commit.

@@ -76,10 +76,34 @@ def parse_scheme(s):
     return {'mode': s}
 
 
+REMOTE_URL = None  # set when the store has offloaded packs: a lab remote served for the run
+
+
 def copytree(src, dst):
     if os.path.exists(dst):
         shutil.rmtree(dst)
     subprocess.check_call(['cp', '-a', src, dst])
+    rj = os.path.join(dst, 'REMOTE.json')
+    if REMOTE_URL and os.path.exists(rj):
+        cfg = json.load(open(rj))
+        cfg['endpoint'] = REMOTE_URL
+        json.dump(cfg, open(rj, 'w'), indent=2)
+
+
+def serve_remote(out):
+    """Serve STORE_OUT/remote (the build's lab remote) and point copies at it."""
+    global REMOTE_URL
+    rd = os.path.join(out, 'remote')
+    if not os.path.isdir(rd):
+        return None
+    port = free_port()
+    ak, sk = 'AKIAF47LABREMOTEACC1', 'F47LabRemoteSecretKeyForZeroS3Tests012345'
+    os.environ['ZEROS3_REMOTE_ACCESS_KEY_ID'], os.environ['ZEROS3_REMOTE_SECRET_ACCESS_KEY'] = ak, sk
+    p = subprocess.Popen([PIN, 'serve', '-store', rd, '-addr', f'127.0.0.1:{port}', '-access-key', ak, '-secret-key', sk],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1.5)
+    REMOTE_URL = f'http://127.0.0.1:{port}'
+    return p
 
 
 def prep(out, scheme):
@@ -297,6 +321,10 @@ def trial(out, scheme, damage, seed, peer_url=None):
 
 if __name__ == '__main__':
     cmd = sys.argv[1]
+    rsrv = serve_remote(sys.argv[2])
+    import atexit
+    if rsrv:
+        atexit.register(lambda: (rsrv.terminate(), rsrv.wait()))
     if cmd == 'prep':
         for s in sys.argv[3:]:
             prep(sys.argv[2], s)
