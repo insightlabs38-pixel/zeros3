@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -28331,12 +28331,13 @@
+ // for deterministic ordering, along with their creation times.
+ func (s *Store) ListBuckets() []bucketEntry {
+ 	s.mu.Lock()
+-	defer s.mu.Unlock()
+ 	out := make([]bucketEntry, 0, len(s.buckets))
+ 	for _, b := range s.buckets {
+ 		out = append(out, bucketEntry{name: b.name, createdAt: b.createdAt})
+ 	}
+-	sort.Slice(out, func(i, j int) bool { return out[i].name < out[j].name })
++	s.mu.Unlock()
++	// Sorting the private snapshot does not need to hold the namespace lock.
++	slices.SortFunc(out, func(a, b bucketEntry) int { return cmp.Compare(a.name, b.name) })
+ 	return out
+ }
+ 
+--- /dev/null
++++ b/zeros3_backlog_bucket_test.go
+@@ -0,0 +1,69 @@
++package main
++
++import (
++	"fmt"
++	"sync"
++	"testing"
++	"time"
++)
++
++func TestBacklogBucketListOwnsSnapshot(t *testing.T) {
++	s, _ := newBucketStore(t)
++	for i := 0; i < 32; i++ {
++		if e := s.CreateBucket(fmt.Sprintf("bucket-%03d", i)); e != nil {
++			t.Fatal(e)
++		}
++	}
++	old := s.ListBuckets()
++	if len(old) != 33 {
++		t.Fatalf("got %d entries", len(old))
++	}
++	oldName, oldTime := old[1].name, old[1].createdAt
++	old[1].name, old[1].createdAt = "altered", time.Time{}
++	current := s.ListBuckets()
++	if current[1].name != oldName || !current[1].createdAt.Equal(oldTime) {
++		t.Fatal("snapshot changed store")
++	}
++	// Ordinary concurrent create/delete and snapshot listing. Existing
++	// bucket records are copied under the lock and sorted privately.
++	start := make(chan struct{})
++	var wg sync.WaitGroup
++	wg.Add(1)
++	errs := make(chan error, 1)
++	go func() {
++		defer wg.Done()
++		<-start
++		for i := 0; i < 20; i++ {
++			n := fmt.Sprintf("ephemeral-%03d", i)
++			if e := s.CreateBucket(n); e != nil {
++				errs <- e
++				return
++			}
++			if e := s.DeleteBucket(n); e != nil {
++				errs <- e
++				return
++			}
++		}
++	}()
++	close(start)
++	for i := 0; i < 200; i++ {
++		rows := s.ListBuckets()
++		if len(rows) < 33 || len(rows) > 34 {
++			t.Errorf("incoherent size %d", len(rows))
++		}
++		for j, row := range rows {
++			if row.createdAt.IsZero() || j > 0 && rows[j-1].name >= row.name {
++				t.Errorf("invalid snapshot row %d", j)
++				break
++			}
++		}
++	}
++	wg.Wait()
++	close(errs)
++	for e := range errs {
++		t.Fatal(e)
++	}
++	if len(s.ListBuckets()) != 33 {
++		t.Fatal("ephemeral bucket remained")
++	}
++}

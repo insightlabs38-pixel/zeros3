@@ -1,0 +1,7 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkBacklogBucketHeadWithList/128-4         	     256	   2086813 ns/op	     25441 lists	   1343155 p95-ns	   1860546 p99-ns
+BenchmarkBacklogBucketHeadWithList/4096-4        	     256	   4669048 ns/op	       902.0 lists	   7947704 p95-ns	  27782492 p99-ns
+BenchmarkBacklogBucketHeadWithList/16384-4       	     256	  10327542 ns/op	       514.0 lists	  14170105 p95-ns	  22511091 p99-ns
+PASS

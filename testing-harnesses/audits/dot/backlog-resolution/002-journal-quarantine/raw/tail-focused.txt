@@ -1,0 +1,43 @@
+=== RUN   TestBacklogTailQuarantineExact
+=== RUN   TestBacklogTailQuarantineExact/0
+=== RUN   TestBacklogTailQuarantineExact/1
+=== RUN   TestBacklogTailQuarantineExact/4096
+=== RUN   TestBacklogTailQuarantineExact/131072
+=== RUN   TestBacklogTailQuarantineExact/131089
+=== RUN   TestBacklogTailQuarantineExact/2097155
+--- PASS: TestBacklogTailQuarantineExact (0.30s)
+    --- PASS: TestBacklogTailQuarantineExact/0 (0.01s)
+    --- PASS: TestBacklogTailQuarantineExact/1 (0.01s)
+    --- PASS: TestBacklogTailQuarantineExact/4096 (0.01s)
+    --- PASS: TestBacklogTailQuarantineExact/131072 (0.01s)
+    --- PASS: TestBacklogTailQuarantineExact/131089 (0.04s)
+    --- PASS: TestBacklogTailQuarantineExact/2097155 (0.22s)
+=== RUN   TestFB01RTailDiscardInterrupted
+2026/12/22 02:08:39 zeros3: journal: recovered automatically: an incomplete final frame past the last completed fsync (offset 1335), in the boot that wrote the watermark: an interrupted write, never acknowledged; moved 25 bytes past offset 1335 (incomplete-frame) to SCRATCH/TestFB01RTailDiscardInterrupted3984985589/003/journal/quarantine/tail-20261222T070839.527096318Z
+--- PASS: TestFB01RTailDiscardInterrupted (0.05s)
+=== RUN   TestFBJ2GroupedReplay
+=== RUN   TestFBJ2GroupedReplay/complete
+=== RUN   TestFBJ2GroupedReplay/footer-cut
+=== RUN   TestFBJ2GroupedReplay/reordered
+--- PASS: TestFBJ2GroupedReplay (0.08s)
+    --- PASS: TestFBJ2GroupedReplay/complete (0.01s)
+    --- PASS: TestFBJ2GroupedReplay/footer-cut (0.01s)
+    --- PASS: TestFBJ2GroupedReplay/reordered (0.01s)
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/partial-record-header
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-without-payload
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-and-partial-payload
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/complete-record-wrong-digest
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/zero-filled-hole
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/absurd-length
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/garbage
+--- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords (0.24s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/partial-record-header (0.04s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-without-payload (0.04s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-and-partial-payload (0.04s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/complete-record-wrong-digest (0.03s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/zero-filled-hole (0.04s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/absurd-length (0.03s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/garbage (0.03s)
+PASS
+ok  	zeros3	0.676s

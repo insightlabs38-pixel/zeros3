@@ -1018,3 +1018,7 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 
 
 - I-001 disposition (2026-12-22, DF125): accepted as a separate [native warm shard readiness patch](backlog-resolution/001-shard-readiness/README.md). No layout/proof change; native batch allocations lower, elapsed time inconclusive. Prior provenance retained.
+
+- MA8 quarantined-suffix workspace accepted in [unit 002](backlog-resolution/002-journal-quarantine/README.md): 32 MiB allocation 33.56 MB → 138 KB, original copy-before-truncate and receipt preserved. Grouped replay scratch-growth question remains separate.
+- MA2 I-006: DF62 already implemented streamed staged row comparison and duplicate index materialization removal; do not repeat. [Unit 003](backlog-resolution/003-pack-index/README.md) additionally bounds ordinary pack builder index scratch and removes I-007's redundant physical-order permutation. Actual window read geometry remains open. An isolated initial descriptor test failure retained with subsequent matching checks, not erased.
+- MA11 bucket sorting accepted as [unit 004](backlog-resolution/004-bucket-snapshot/README.md): private capture sorted after lock; native synthetic contention p99 materially lower, normal and race correctness passed. Full-prefix queue idea remains distinct.

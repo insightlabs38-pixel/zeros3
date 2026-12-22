@@ -1,0 +1,156 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -4293,14 +4293,9 @@
+ 		return err
+ 	}
+ 	defer f.Close()
+-	// Visit the records in file order, reading neighbouring headers from one
+-	// window instead of one pread per record. The error reported is the one for
+-	// the lowest index position, as when the records were checked in index order.
+-	order := make([]int32, len(entries))
+-	for i := range order {
+-		order[i] = int32(i)
+-	}
+-	slices.SortFunc(order, func(a, b int32) int { return cmp.Compare(entries[a].off, entries[b].off) })
++	// loadPackFile validates contiguous record offsets in index order.
++	// The entries are already in file order, so no permutation is needed.
++	// Read neighbouring headers together and retain index-order diagnostics.
+ 	const window = 256 << 10
+ 	var win []byte
+ 	var wlo, whi int64
+@@ -4313,14 +4308,13 @@
+ 	if f.body != nil && remoteScanWindow > 0 {
+ 		readAt = (&forwardReader{f: f}).ReadAt
+ 	}
+-	firstBad, firstErr := int32(-1), error(nil)
+-	fail := func(i int32, err error) {
++	firstBad, firstErr := -1, error(nil)
++	fail := func(i int, err error) {
+ 		if firstBad < 0 || i < firstBad {
+ 			firstBad, firstErr = i, err
+ 		}
+ 	}
+-	for k, oi := range order {
+-		e := entries[oi]
++	for oi, e := range entries {
+ 		if e.codec == packCodecPresetDict || e.codec == packCodecDict || e.codec == packCodecNativeDict {
+ 			// Dictionary records are no chunk's copy, so the chunk walk never reads them.
+ 			data := make([]byte, e.stored)
+@@ -4339,8 +4333,8 @@
+ 		hdr := int64(e.off) - h
+ 		if hdr < wlo || hdr+h > whi {
+ 			next := int64(-1)
+-			if k+1 < len(order) {
+-				next = int64(entries[order[k+1]].off) - entries[order[k+1]].recHdr()
++			if oi+1 < len(entries) {
++				next = int64(entries[oi+1].off) - entries[oi+1].recHdr()
+ 			}
+ 			if next >= 0 && next-hdr < window/2 { // neighbours are close: read them together
+ 				if win == nil {
+@@ -43347,11 +43341,21 @@
+ 	if b.limitHit {
+ 		return fail(errMaintStageBudget)
+ 	}
+-	index := make([]byte, len(b.entries)*packIndexEntrySize)
+-	for i, e := range b.entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
++	// packWriter copies each Write into its owned buffers. Keep index
++	// scratch bounded independently of record count; fold exactly the
++	// emitted row bytes into the same footer checksum.
++	const slabRows = 1024
++	index := make([]byte, min(len(b.entries), slabRows)*packIndexEntrySize)
++	indexCRC := uint32(0)
++	for lo := 0; lo < len(b.entries); lo += slabRows {
++		rows := b.entries[lo:min(lo+slabRows, len(b.entries))]
++		buf := index[:len(rows)*packIndexEntrySize]
++		for i, e := range rows {
++			putPackIndexEntry(buf[i*packIndexEntrySize:], e)
++		}
++		indexCRC = crc32.Update(indexCRC, packCRC, buf)
++		b.w.Write(buf)
+ 	}
+-	b.w.Write(index)
+ 	if err := b.w.Flush(); err != nil {
+ 		return fail(err)
+ 	}
+@@ -43359,7 +43363,7 @@
+ 	b.w.close()
+ 	b.sum = bodySHA
+ 	var ft [packFooterSize]byte
+-	putPackFooterV(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc32.Checksum(index, packCRC), b.v2)
++	putPackFooterV(ft[:], uint64(len(b.entries)), b.off, bodySHA, indexCRC, b.v2)
+ 	if _, err := b.f.Write(ft[:]); err != nil {
+ 		return fail(err)
+ 	}
+--- /dev/null
++++ b/zeros3_backlog_pack_test.go
+@@ -0,0 +1,69 @@
++package main
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/binary"
++	"fmt"
++	"hash/crc32"
++	"os"
++	"testing"
++)
++
++func TestBacklogPackIndexSlabExact(t *testing.T) {
++	for _, format := range []string{"1", "2"} {
++		t.Run("v"+format, func(t *testing.T) {
++			t.Setenv("ZEROS3_PACK_FORMAT", format)
++			s, e := OpenStore(t.TempDir())
++			if e != nil {
++				t.Fatal(e)
++			}
++			defer s.Close()
++			for _, n := range []int{1, 1023, 1024, 1025, 2050} {
++				t.Run(fmt.Sprint(n), func(t *testing.T) {
++					b, e := s.newPackBuilder(tierHot, nil, n)
++					if e != nil {
++						t.Fatal(e)
++					}
++					defer b.Abort()
++					if b.v2 != (format == "2") {
++						t.Fatalf("wrong pack format for %s", format)
++					}
++					data := make([]byte, 64)
++					for i := 0; i < n; i++ {
++						binary.LittleEndian.PutUint64(data, uint64(i))
++						b.Add(sha256.Sum256(data), data)
++					}
++					path, entries, e := b.Finish()
++					if e != nil {
++						t.Fatal(e)
++					}
++					defer os.Remove(path)
++					raw, e := os.ReadFile(path)
++					if e != nil {
++						t.Fatal(e)
++					}
++					// Stock whole-index construction is the independent
++					// reference for the streamed writer at slab boundaries.
++					index := make([]byte, n*packIndexEntrySize)
++					for i, entry := range entries {
++						putPackIndexEntry(index[i*packIndexEntrySize:], entry)
++					}
++					indexOff := len(raw) - packFooterSize - len(index)
++					if !bytes.Equal(raw[indexOff:len(raw)-packFooterSize], index) {
++						t.Fatal("index bytes differ")
++					}
++					h := sha256.Sum256(raw[:len(raw)-packFooterSize])
++					var footer [packFooterSize]byte
++					putPackFooterV(footer[:], uint64(n), uint64(indexOff), h, crc32.Checksum(index, packCRC), b.v2)
++					if h != b.sum || !bytes.Equal(raw[len(raw)-packFooterSize:], footer[:]) {
++						t.Fatal("footer or body identity differs")
++					}
++					if _, e = verifyPackExact(path, entries, h); e != nil {
++						t.Fatal(e)
++					}
++				})
++			}
++		})
++	}
++}

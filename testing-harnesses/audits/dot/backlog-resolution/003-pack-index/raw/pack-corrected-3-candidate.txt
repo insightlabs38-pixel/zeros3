@@ -1,0 +1,30 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkBacklogPackFinish
+BenchmarkBacklogPackFinish/8
+    zeros3_backlog_pack_lab_test.go:53: record count 8: body b2aa2d830476a922987ba93ca8624edb8113e0b1703500061efd476d738865d0
+    zeros3_backlog_pack_lab_test.go:53: record count 8: body b2aa2d830476a922987ba93ca8624edb8113e0b1703500061efd476d738865d0
+    zeros3_backlog_pack_lab_test.go:53: record count 8: body b2aa2d830476a922987ba93ca8624edb8113e0b1703500061efd476d738865d0
+    zeros3_backlog_pack_lab_test.go:53: record count 8: body b2aa2d830476a922987ba93ca8624edb8113e0b1703500061efd476d738865d0
+BenchmarkBacklogPackFinish/8-4  	       3	   1261409 ns/op	     613 B/op	       4 allocs/op
+BenchmarkBacklogPackFinish/4096
+    zeros3_backlog_pack_lab_test.go:53: record count 4096: body 6ed3e617a0382ff0bc3c133df017bde355a994c2bbcf516ad5af321f1eb03bfc
+    zeros3_backlog_pack_lab_test.go:53: record count 4096: body 6ed3e617a0382ff0bc3c133df017bde355a994c2bbcf516ad5af321f1eb03bfc
+    zeros3_backlog_pack_lab_test.go:53: record count 4096: body 6ed3e617a0382ff0bc3c133df017bde355a994c2bbcf516ad5af321f1eb03bfc
+    zeros3_backlog_pack_lab_test.go:53: record count 4096: body 6ed3e617a0382ff0bc3c133df017bde355a994c2bbcf516ad5af321f1eb03bfc
+BenchmarkBacklogPackFinish/4096-4         	       3	   2586243 ns/op	   57498 B/op	       3 allocs/op
+BenchmarkBacklogPackFinish/65536
+    zeros3_backlog_pack_lab_test.go:53: record count 65536: body 2845e3a16793b30b9965dfa6d3c687c590da5f6ddf0b10e69f0af46be5587e29
+    zeros3_backlog_pack_lab_test.go:53: record count 65536: body 2845e3a16793b30b9965dfa6d3c687c590da5f6ddf0b10e69f0af46be5587e29
+    zeros3_backlog_pack_lab_test.go:53: record count 65536: body 2845e3a16793b30b9965dfa6d3c687c590da5f6ddf0b10e69f0af46be5587e29
+    zeros3_backlog_pack_lab_test.go:53: record count 65536: body 2845e3a16793b30b9965dfa6d3c687c590da5f6ddf0b10e69f0af46be5587e29
+BenchmarkBacklogPackFinish/65536-4        	       3	   9431306 ns/op	  407146 B/op	       7 allocs/op
+BenchmarkBacklogPackHeaders
+BenchmarkBacklogPackHeaders/65536-64
+BenchmarkBacklogPackHeaders/65536-64-4    	       3	   6909935 ns/op	 4785888 B/op	      40 allocs/op
+BenchmarkBacklogPackHeaders/4096-4096
+BenchmarkBacklogPackHeaders/4096-4096-4   	       3	   2223957 ns/op	  740808 B/op	      26 allocs/op
+BenchmarkBacklogPackHeaders/256-65536
+BenchmarkBacklogPackHeaders/256-65536-4   	       3	   1656883 ns/op	  293704 B/op	      26 allocs/op
+PASS

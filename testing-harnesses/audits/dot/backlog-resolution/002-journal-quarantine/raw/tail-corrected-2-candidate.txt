@@ -1,0 +1,7 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkBacklogTailCopy/4096-4         	       3	   2905172 ns/op	   1.41 MB/s	   11104 B/op	      54 allocs/op
+BenchmarkBacklogTailCopy/1048576-4      	       3	   4604128 ns/op	 227.75 MB/s	  138133 B/op	      54 allocs/op
+BenchmarkBacklogTailCopy/33554432-4     	       3	  93103928 ns/op	 360.40 MB/s	  138866 B/op	      57 allocs/op
+PASS

@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20884,17 +20884,21 @@
+ 		return nil, err
+ 	}
+ 	rec.Quarantine = q
+-	tail := make([]byte, rec.Bytes)
+-	if _, err := f.ReadAt(tail, d.Offset); err != nil && err != io.EOF {
+-		return nil, err
+-	}
+-	sum := sha256.Sum256(tail)
+-	rec.SHA256 = hex.EncodeToString(sum[:])
+ 	out, err := os.OpenFile(filepath.Join(q, "tail.bin"), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	if _, err := out.Write(tail); err == nil {
++	// The quarantine must preserve the exact suffix before truncation, but
++	// no caller needs the suffix in memory. Keep copying/hashing bounded,
++	// and require the entire recorded extent before publishing the receipt.
++	hash := sha256.New()
++	scratch := make([]byte, max(1, min(rec.Bytes, 128<<10)))
++	n, err := io.CopyBuffer(io.MultiWriter(out, hash), io.NewSectionReader(f, d.Offset, rec.Bytes), scratch)
++	if err == nil && n != rec.Bytes {
++		err = io.ErrUnexpectedEOF
++	}
++	if err == nil {
++		rec.SHA256 = hex.EncodeToString(hash.Sum(nil))
+ 		err = out.Sync()
+ 	}
+ 	if cerr := out.Close(); err == nil {
+--- /dev/null
++++ b/zeros3_backlog_tail_test.go
+@@ -0,0 +1,60 @@
++package main
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++func TestBacklogTailQuarantineExact(t *testing.T) {
++	prefix := []byte("retained acknowledged journal bytes\n")
++	for _, size := range []int{0, 1, 4096, 128 << 10, 128<<10 + 17, 2<<20 + 3} {
++		t.Run(fmt.Sprint(size), func(t *testing.T) {
++			// Exercise the already-authorized quarantine copier on owned
++			// scratch bytes, independently of journal classification.
++			path := filepath.Join(t.TempDir(), "journal.log")
++			payload := make([]byte, size)
++			for i := range payload {
++				payload[i] = byte(i*73 + i/251)
++			}
++			f, e := os.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0600)
++			if e != nil {
++				t.Fatal(e)
++			}
++			defer f.Close()
++			if _, e = f.Write(prefix); e != nil {
++				t.Fatal(e)
++			}
++			if _, e = f.Write(payload); e != nil {
++				t.Fatal(e)
++			}
++			d := &journalDamage{Offset: int64(len(prefix)), Size: int64(len(prefix) + len(payload))}
++			r, e := discardJournalTail(f, path, d, tailVerdict{Proof: "test fixture"})
++			if e != nil {
++				t.Fatal(e)
++			}
++			actual, e := os.ReadFile(filepath.Join(r.Quarantine, "tail.bin"))
++			if e != nil || !bytes.Equal(actual, payload) {
++				t.Fatalf("suffix %d: %v", len(actual), e)
++			}
++			h := sha256.Sum256(payload)
++			if r.SHA256 != hex.EncodeToString(h[:]) || r.Bytes != int64(size) {
++				t.Fatalf("receipt: %+v", r)
++			}
++			data, e := os.ReadFile(filepath.Join(r.Quarantine, "record.json"))
++			var decoded tailRecovery
++			if e != nil || json.Unmarshal(data, &decoded) != nil || decoded.SHA256 != r.SHA256 || decoded.Offset != d.Offset {
++				t.Fatal("receipt mismatch")
++			}
++			data, e = os.ReadFile(path)
++			if e != nil || !bytes.Equal(data, prefix) {
++				t.Fatalf("retained prefix: %v", e)
++			}
++		})
++	}
++}
