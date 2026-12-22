@@ -1,7 +1,7 @@
 # DF125 state
 
 - Status: ACTIVE (sole owner, own integrator and publisher).
-- Owner token: df125-8af60aaad8fc. Lease expires 2026-12-22T02:20:25Z (UTC), renewed by STATE commits.
+- Owner token: df125-8af60aaad8fc. Lease expires 2026-12-22T03:05:16Z (UTC), renewed by STATE commits.
 - Baseline pin: research/next f6020da0439d4ae0cfb017bd66b943afba88cefd (DF123/124 complete, leases released),
   engine blob 9ad1f5781e42094dc7573beacee8df0a469fac7a.
 - Dot input: audit/dot 0991411e1e4baea7daa3624cc4c188c5354638d4, 25-part consolidation patch (sha256 409f63c4...).
@@ -22,7 +22,9 @@
   online slices analyse first, solve once, write no report states; small plan-cache entries share segments, family
   slices retire what they superseded. Life lane at epoch 7, recon -> now: maintenance 140 -> 97 CPU-s, plan cache
   41.3 -> 14.3 MB, total 114.2 -> 87.4 MB, authoritative bytes equal (73.0).
-- Next: append-only directory-per-version layout (optScopeOf); release read tail; peak RSS; freeze; then holdout
-  (not fetched) with DF124 / recon / final and the comparators.
-- Remaining after that: README and receipts; focused normal + retire-all tests; fast + authority once on the
-  frozen tree; publish.
+- Also implemented: slices plan recent sibling version directories (append-only pkg/vN/ layout: 59.0 -> 41.6 MB
+  authoritative at epoch 5); long whole reads overlap reconstruction, digest and sending (first reads -15..-35%);
+  hinted searches in the read model (solver 5.4 -> 3.1 s, same plan). Rejected: GC percent 50 (RSS -12%, CPU +12%).
+- ENGINE FROZEN for the holdout at this commit unless a defect is found. No tuning on holdout results.
+- Next: fetch holdout (code/fetch125.py), life and serve lanes DF124 / recon / final + comparators, A/A; README,
+  IDEAS; `validate.sh fast` and `authority` once each on the frozen tree; publish.

@@ -1,12 +1,15 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
+	"io"
 	"math"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -259,6 +262,172 @@ func TestDF125DefaultLocality(t *testing.T) {
 		}
 		if sig[0] != sig[1] {
 			t.Fatalf("locality %v: verification ahead changes the graph (%d and %d bytes of signature)", loc, len(sig[0]), len(sig[1]))
+		}
+	}
+}
+
+// TestDF125OverlappedReads: long whole reads of delta records are exact at every size around the step bounds, can
+// be abandoned after any piece, and with damaged base bytes end in an error after exact bytes only.
+func TestDF125OverlappedReads(t *testing.T) {
+	l := newAuthLab(t)
+	base := b5Text(1251, 5<<20+3)
+	sizes := []int{authOverlapMin - 1, authOverlapMin, authOverlapMin + 1, authReadPiece + authOverlapPiece, authReadPiece + authOverlapPiece + 1,
+		authReadPiece + 3*authOverlapPiece, 5<<20 + 3}
+	l.put("base", base)
+	for i, n := range sizes {
+		l.put(fmt.Sprintf("v%d", i), b5Mutate(base[:n], uint64(i), 40))
+	}
+	l.reclaim()
+	df24Optimize(t, l, OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true}})
+	l.reclaim()
+	deltas := 0
+	read := func(key string, stop int) ([]byte, error) {
+		want := l.want[key]
+		rd := l.s.openObjectReader(l.man(key), byteRange{0, int64(len(want)) - 1})
+		defer rd.close()
+		in := rd
+		if p, ok := in.(*primedReader); ok {
+			in = p.rd
+		}
+		if r, ok := in.(*authObjReader); ok {
+			deltas++
+			if r.overlap != (len(want) >= authOverlapMin) {
+				t.Fatalf("%s of %d bytes: overlap %v", key, len(want), r.overlap)
+			}
+		}
+		var got []byte
+		for k := 0; k != stop; k++ {
+			b, err := rd.next()
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				if _, again := rd.next(); again == nil || again == io.EOF {
+					t.Fatalf("%s: a failed read continued: %v", key, again)
+				}
+				return got, err
+			}
+			got = append(got, b...)
+		}
+		return got, nil
+	}
+	for key, want := range l.want {
+		for stop := -1; stop < 7; stop++ {
+			got, err := read(key, stop)
+			if err != nil || stop < 0 && !bytes.Equal(got, want) || !bytes.HasPrefix(want, got) {
+				t.Fatalf("%s stopped after %d: %d of %d bytes, %v", key, stop, len(got), len(want), err)
+			}
+		}
+	}
+	if deltas == 0 {
+		t.Fatal("no authority reads")
+	}
+	if n := l.s.auth.active.Load(); n != 0 {
+		t.Fatalf("%d reads still active", n)
+	}
+	// Damage one component of the largest delta's closure, past its first pieces.
+	sha, err := decodeHexSHA256(l.man("v6").ObjectSHA256)
+	mustOK(t, err)
+	rec, err := l.s.authLoad(sha)
+	mustOK(t, err)
+	if rec == nil || len(rec.Bases) == 0 {
+		t.Skip("the largest version kept no delta")
+	}
+	brec, err := l.s.authLoad(rec.Bases[0].SHA)
+	mustOK(t, err)
+	corruptChunkAnyLayout(t, l.s, brec.Pieces[len(brec.Pieces)*3/4].SHA)
+	l.offline(func() {})
+	got, err := read("v6", -1)
+	if err == nil || !bytes.HasPrefix(l.want["v6"], got) || len(got) == 0 || len(got) == len(l.want["v6"]) {
+		t.Fatalf("damaged base: %d exact=%v bytes, error %v", len(got), bytes.HasPrefix(l.want["v6"], got), err)
+	}
+}
+
+// TestDF125SiblingDirectories: a slice of one new version directory plans it against its recent siblings, whichever
+// directory level holds the version, within the bound, and leaves other directories alone.
+func TestDF125SiblingDirectories(t *testing.T) {
+	for _, c := range []struct {
+		prefix     string
+		n          int
+		shape, dir string
+	}{
+		{"pkg/v1.2.3/", 2, "pkg/v#/", "pkg/v1.2.3/"}, {"pkg/v1.2.3/lib/", 2, "pkg/v#/", "pkg/v1.2.3/"},
+		{"pkg/v1.2.3/lib/", 3, "pkg/v#/lib/", "pkg/v1.2.3/lib/"}, {"pkg/lib/", 2, "", ""}, {"", 0, "", ""},
+		{"2026/12/22/", 3, "#/#/#/", "2026/12/22/"}, {"a1/", 2, "", ""},
+	} {
+		if shape, dir := optDirShape(c.prefix, c.n); shape != c.shape || dir != c.dir {
+			t.Fatalf("%q at %d: %q %q", c.prefix, c.n, shape, dir)
+		}
+	}
+	x := newOptSiblings([]optScope{{"b", "p/v9/"}, {"b", "plain/"}})
+	at := time.Unix(1e9, 0)
+	add := func(bucket, key string, age int, size int64) bool {
+		return x.add(liveMan{bucket: bucket, key: key, man: manifestV1{TotalLength: size, CreatedAt: at.Add(-time.Duration(age) * time.Hour)}})
+	}
+	for i := range 12 {
+		if !add("b", fmt.Sprintf("p/v%d/lib/f", 100-i), i, 1<<20) {
+			t.Fatal("a sibling was not recognized")
+		}
+	}
+	if add("c", "p/v1/f", 0, 1) || add("b", "q/v1/f", 0, 1) || add("b", "p/f", 0, 1) || add("b", "plain2/f", 0, 1) {
+		t.Fatal("a directory of another bucket or shape was taken")
+	}
+	in, rest := x.pick()
+	if len(in) != optSiblingDirs || len(rest) != 12-optSiblingDirs || in[0].scope != (optScope{"b", "p/v100/"}) || in[7].scope.Prefix != "p/v93/" {
+		t.Fatalf("picked %d, left %d", len(in), len(rest))
+	}
+	x = newOptSiblings([]optScope{{"b", "p/v9/"}})
+	add("b", "p/v8/f", 1, optSiblingBytes/2)
+	add("b", "p/v7/f", 2, optSiblingBytes)
+	add("b", "p/v6/f", 3, 1)
+	if in, rest := x.pick(); len(in) != 1 || len(rest) != 2 {
+		t.Fatalf("content bound: picked %d, left %d", len(in), len(rest))
+	}
+
+	l := newAuthLab(t)
+	v := b5Text(1252, 300<<10)
+	for i := range 4 {
+		l.put(fmt.Sprintf("pkg/v1.%d/bin/tool", i), v)
+		l.put(fmt.Sprintf("other/x%d/tool", i), b5Text(uint64(1260+i), 60<<10))
+		v = b5Mutate(v, uint64(i), 12)
+	}
+	l.reclaim()
+	rep := df24Optimize(t, l, OptimizePolicy{scopes: []optScope{{"b", "pkg/v1.3/bin/"}}, AuthPolicy: AuthPolicy{Apply: true}})
+	if rep.Nodes < 4 || rep.Nodes >= 8 || rep.Failed != 0 { // (retire-all keeps an intermediate record)
+		t.Fatalf("slice planned %d contents, failed %d", rep.Nodes, rep.Failed)
+	}
+	linked := false
+	for _, ch := range rep.Changes {
+		linked = linked || ch.Status == "done" && len(ch.Bases) > 0
+		if !strings.HasPrefix(ch.Key, "pkg/") {
+			t.Fatalf("changed %s", ch.Key)
+		}
+	}
+	if !linked {
+		t.Fatalf("no version became a delta of a sibling: %+v", rep.Changes)
+	}
+	l.exact("siblings")
+}
+
+// TestDF125SearchHints: a hinted search returns what the plain one does, whatever the hint.
+func TestDF125SearchHints(t *testing.T) {
+	rnd := rand.New(rand.NewPCG(125, 2))
+	for n := range 40 {
+		us, cs := make([]rgUnit, n), make([]rgCopy, n)
+		var at int64
+		for i := range n {
+			at += int64(rnd.IntN(3))
+			ln := int64(1 + rnd.IntN(9))
+			us[i], cs[i] = rgUnit{tpos: at, tend: at + ln}, rgCopy{tpos: at, n: ln}
+			at += ln
+		}
+		for a := int64(-1); a <= at+1; a++ {
+			u, c := rgFirstUnit(us, a), rgFirstCopy(cs, a)
+			for h := range n + 3 {
+				if rgFirstUnitFrom(us, a, h) != u || rgFirstCopyFrom(cs, a, h) != c {
+					t.Fatalf("%d items, position %d, hint %d", n, a, h)
+				}
+			}
 		}
 	}
 }
