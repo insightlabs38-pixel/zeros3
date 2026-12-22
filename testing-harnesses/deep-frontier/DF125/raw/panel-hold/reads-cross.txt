@@ -1,0 +1,37 @@
+rd.py: every rel/ object read cold then warm (5 rounds), epoch-7 holdout stores written by one engine and read by another; ms
+== store written by final, read by final
+cold_ms warm_ms MB MB/s_warm key
+cold p50 13.2 p90 53.8 max 375.9
+  375.9   117.2  11.37      97 rel/esbuild-elf/05
+  155.7    81.7  11.41     140 rel/esbuild-elf/06
+  109.9    38.5  11.11     289 rel/esbuild-elf/00
+   61.6    37.5  11.12     296 rel/esbuild-elf/03
+   53.8    32.9  11.12     338 rel/esbuild-elf/02
+sum cold 1564 warm 770 MB 434 n 48
+== store written by final, read by recon
+cold_ms warm_ms MB MB/s_warm key
+cold p50 19.4 p90 72.4 max 410.6
+  410.6    97.7  11.37     116 rel/esbuild-elf/05
+  162.0    89.4  11.41     128 rel/esbuild-elf/06
+  143.4    50.2  11.11     221 rel/esbuild-elf/00
+   81.0    41.0  11.12     271 rel/esbuild-elf/03
+   72.4    47.0  20.55     438 rel/mdnbcd-json/03
+sum cold 1893 warm 949 MB 434 n 48
+== store written by recon, read by final
+cold_ms warm_ms MB MB/s_warm key
+cold p50 12.6 p90 86.3 max 118.4
+  118.4    59.1  11.37     192 rel/esbuild-elf/05
+  107.2    29.5  11.11     377 rel/esbuild-elf/00
+   95.4    41.9  11.12     265 rel/esbuild-elf/01
+   95.0    53.4  11.41     214 rel/esbuild-elf/06
+   86.3    41.1  20.32     495 rel/mdnbcd-json/00
+sum cold 1218 warm 623 MB 434 n 48
+== store written by recon, read by recon
+cold_ms warm_ms MB MB/s_warm key
+cold p50 16.0 p90 95.3 max 164.6
+  164.6    66.2  11.37     172 rel/esbuild-elf/05
+  120.1    30.2  11.11     368 rel/esbuild-elf/00
+  109.7    54.3  11.41     210 rel/esbuild-elf/06
+  105.6    35.7  11.12     311 rel/esbuild-elf/01
+   95.3    62.7  20.32     324 rel/mdnbcd-json/00
+sum cold 1478 warm 791 MB 434 n 48

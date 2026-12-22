@@ -40,4 +40,5 @@
   maintenance: chunks that fill their blocks are priced by compression, the sample grows with the candidates, and the
   idle gate no longer loses the loose due time (a DF101 defect). Now 208 MB for 5.8 CPU-s. Fourth and last freeze,
   binary cc766f77; found on a store of the holdout history, so this one cell is not held-out evidence.
-- Next: life final repeated on that binary, README, focused checks done in both modes, `validate.sh fast` and `authority` once each, publish.
+- Life final repeated on the fourth freeze (raw/panel-hold/life-frz4.jsonl): 88.8-89.7 MB total vs recon 113.0. README written.
+- Next: `validate.sh fast` and `authority` once each on this commit, publish.

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Bundle import into a new store, `snapshot restore` to a live bucket, then `serve -maintenance all` (2 s ticks) for 130 s.
 # One JSON row per engine: allocated bytes after the restore and at the end, server CPU after the restore, deep verify.
-S=$S; W=$S/w/move
+: "${S:?scratch directory}"; W=$S/w/move
 for b in "$@"; do rm -rf $W/d2; $S/bin/zeros3-$b bundle import -store $W/d2 -in $W/b.zs3b >/dev/null
  $S/bin/zeros3-$b serve -store $W/d2 -addr 127.0.0.1:19882 -access-key panel -secret-key panelpanel -maintenance all -maintenance-interval 2s > $W/s.log 2>&1 & p=$!
  sleep 1; $S/venv/v/bin/python3 $S/mkb.py; $S/bin/zeros3-$b snapshot restore -endpoint http://127.0.0.1:19882 -access-key panel -secret-key panelpanel $(cat $W/snap) s3://live > $W/r.log 2>&1 || echo FAIL restore
