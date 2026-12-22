@@ -435,6 +435,7 @@ func TestDF71FencesAndOlderBuilds(t *testing.T) {
 	prior := buildBinaryAt(t, "08fcb4bc81baa544ca6de6cd497847a66afe47a3")
 	prefeature := buildOldBinary(t)
 	t.Setenv("ZEROS3_JOURNAL_COMPACT", "off") // as TestDF40PrefeatureBinaryManifests: the pre-feature build reaches the manifests
+	t.Setenv("ZEROS3_PACK_FORMAT", "2")       // DF130: new stores name packroot1, a fence of its own (TestDF130MigrationAndOldBuild)
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)

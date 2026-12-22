@@ -40291,7 +40291,7 @@ func TestBundleLife_RealProcessKillDuringImport(t *testing.T) {
 	src, snap := bundleFixture(t, bodies)
 	path, _ := bundleExportT(t, src, snap, false)
 	bin := buildZeros3Binary(t)
-	dst := t.TempDir()
+	dst := bundleEmptyStore(t) // its import publishes loose chunks (a created store's packs: TestDF90, TestDF130)
 	cmd := exec.Command(bin, "bundle", "import", "-store", dst, "-in", path)
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
@@ -43083,7 +43083,7 @@ func TestBundleDeltaLife_RealProcessKillDuringDeltaImport(t *testing.T) {
 	src, snaps := deltaChain(t, v0, v1)
 	path, ex := deltaExportT(t, src, snaps[0], snaps[1], false)
 	bin := buildZeros3Binary(t)
-	dst := t.TempDir()
+	dst := bundleEmptyStore(t) // as above: loose chunks
 	bundleImportT(t, dst, mustBundle(t, src, snaps[0]))
 	baseline := len(casLooseChunksNoVerify(dst))
 

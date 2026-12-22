@@ -75,3 +75,21 @@ DF114's TestF39Build (strong). `code/ab.sh STORE KEYS SIZES_KiB N arm...`; lab f
 ## Limits
 One host and file system. Strong-profile (nested) stores come from the optional profile. Second-touch admission helps repeats only: a cold
 canonical read still costs its replay. ZW1 and ZW2 programs are lowered through the operation list as before. perf-book chapter 8 was read; no new idea rests on it.
+
+## Integration of DF128, DF129 and DF130
+- All three diffs were read and merged as delivered; only generated sections and `rgGraph.comp` conflicted (both sides kept: DF128's outside
+  references seed the count that decides whether DF129's pending write is charged). Combined engine blob ed6336f9; map and producer sums regenerated once.
+- Interaction tests: a packed import plus an upload into a rooted pack, optimized, reclaimed and read while passes run; plan-cache entries whose
+  source versions were retired. Group and planner suites on the combined tree: 154 pass, 0 fail in each mode.
+- One life-cycle run per arm on set 2 (raw/combined.txt), baseline / combined: maintenance CPU 57.8 / 51.9 s, cold release p99 88 / 57 ms, peak RSS
+  1027 / 1010 MB, **store 142.5 / 145.5 MB**. One run: a check that the parts work together, not a claim.
+
+## Final gates (one run each, on a4ea67b8, raw/gate/)
+- `validate.sh fast`: **pass**, 2214 pass, 292 skip, 0 fail (205 s).
+- `validate.sh authority`: **exit 1, not a clean pass** (999 s). Retire-all lane 2468 pass, 2 fail, 2 skips outside the policy; native lane 114 pass, 0
+  fail. The gate was not repeated. No engine change followed; three test files were corrected and checked in a targeted way:
+  - TestDF71FencesAndOlderBuilds: an older build opens a new store, which now names DF130's `packroot1`. The fixture keeps pack format 2.
+  - Two tests that kill a real import waited for loose files, which an import into a store it creates no longer writes, and skipped. They import
+    into an existing empty store again (packed imports are killed in TestDF90RealProcessKillDuringPackedImport).
+  - TestP1C_CrashStateModel, "recovery failed": the test's copy of a live store missed a segment created and sealed during the copy, a state no crash
+    leaves. The DF127 engine fails it too (1 of 80 runs under load; combined 2 of 80). With the guard closed: 160 of 160.

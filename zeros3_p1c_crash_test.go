@@ -213,9 +213,18 @@ func copyStoreLive(t *testing.T, src, dst string) {
 	// the journal and then drops the segment's units (its name leaves segments/),
 	// so a seal that lands between the two copies leaves an older journal without
 	// the units that name its missing frames: no crash produces that, and recovery
-	// rightly refuses it (DF79). Such a copy is discarded and taken again.
+	// rightly refuses it (DF79). Such a copy is discarded and taken again. A segment
+	// may also be created and sealed between the copies: then no listed name is gone,
+	// but its pack is new (DF131: 1 of 80 runs under load on the DF127 engine).
+	packNames := func(root string) map[string]bool {
+		names := map[string]bool{}
+		for _, p := range df130Packs(t, root) {
+			names[filepath.Base(p)] = true
+		}
+		return names
+	}
 	for attempt := 0; ; attempt++ {
-		before := segNames(src)
+		before, packsBefore := segNames(src), packNames(src)
 		ents, _ := os.ReadDir(src)
 		for _, e := range ents {
 			if e.Name() != segDirName && e.Name() != "packs" {
@@ -228,6 +237,14 @@ func copyStoreLive(t *testing.T, src, dst string) {
 		gone := 0
 		for name := range before {
 			if !copied[name] {
+				gone++
+			}
+		}
+		for name := range packNames(dst) {
+			if !packsBefore[name] {
+				if gone == 0 {
+					t.Logf("copy %d raced the seal of a segment younger than it", attempt)
+				}
 				gone++
 			}
 		}

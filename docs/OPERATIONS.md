@@ -646,7 +646,8 @@ next publication unless `ZEROS3_RECORD_GROUPS=0`). A damaged frame is reported b
 implicitly: after the content is repaired, `-disable` then `-enable` rebuilds the groups without it. `gc`, `repack` and online
 maintenance retire grouped records by tombs and rewrite groups below 75% live. `-executables` (B9, with
 `optimize`) adds normalized ELF/PE x86-64 Go executables (feature `exenorm`). `ZEROS3_WINDOW_CACHE_MIB`
-enables the in-memory decoded-window cache for replayed representations (off by default).
+sizes the in-memory window cache for repeated ranged reads of replayed bodies (default 32 MiB, filled only by the
+second read of a region; 0 turns it off).
 
 ### Bounded indexed optimization (research)
 

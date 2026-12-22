@@ -1,0 +1,15 @@
+commit a4ea67b8, exit 1, 999 s
+t1run: 214 of 2754 selected tests have no recorded cost in ./testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+--- FAIL TestDF71FencesAndOlderBuilds (60.4s)
+    zeros3_df71_test.go:445: prior build on an unfenced store:  2026/12/22 12:25:56 zeros3: failed to open store: store: the store requires the "packroot1" feature, which this build does not support
+--- FAIL TestP1C_CrashStateModel (18.2s)
+    zeros3_p1c_crash_test.go:472: as-written: recovery failed: store: restoring publication units: txn redo: the journal ends at 1014, before the first missing unit at 2147
+t1run authority (subset, strict): 2754 selected of 2879, 2754 fresh, 0 reused: 2468 pass, 284 skip, 2 fail; 2 unexpected skips, 4 failing; build 3.3s wall 916.9s (test wall 7299s, cpu 3405s = 93% of 4 jobs, idle slots 0s, peak rss 2826 MiB, scratch 1867 MiB) bin=b05b787a3574 id=a0b8ae74 run=20261222T122153Z-61b58caffef5
+note: unexpected skip of TestBundleDeltaLife_RealProcessKillDuringDeltaImport: not in the skip policy (printed: import finished before it could be killed)
+note: unexpected skip of TestBundleLife_RealProcessKillDuringImport: not in the skip policy (printed: import finished before it could be killed)
+t1run: 5 of 125 selected tests have no recorded cost in ./testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, strict): 125 selected of 2879, 125 fresh, 0 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 2.2s wall 81.3s (test wall 551s, cpu 285s = 90% of 4 jobs, idle slots 0s, peak rss 1804 MiB, scratch 224 MiB) bin=b05b787a3574 id=f98a00cf run=20261222T123710Z-124ce6442ff6
+
+# corrections, engine unchanged; both modes: TestDF71FencesAndOlderBuilds, TestBundleLife_/TestBundleDeltaLife_RealProcessKill* pass, no skip
+# TestP1C_CrashStateModel, retire-all, 8 processes on 4 cores: before: baseline engine 1 of 80 runs fail, combined 2 of 80;
+# with the corrected copy guard: 160 of 160 pass; 93 copies in 73 runs were rejected that the old guard accepted
