@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59917,14 +59917,32 @@
+ 	if err != nil {
+ 		return rep, err
+ 	}
++	ctx := cmp.Or(opt.ctx, context.Background())
++	var fence func() error
+ 	if opt.Apply {
+ 		// A protected restore, an artifact or a copied owner directory must
+ 		// not publish bodies the real owner would collect as orphans (DF38).
+-		if _, err := remoteRoleCheck(s.root, "offload", false); err != nil {
++		m, err := remoteRoleCheck(s.root, "offload", false)
++		if err != nil {
+ 			return rep, err
+ 		}
++		if m != nil {
++			// A superseded owner keeps its directory binding: only the registry
++			// tells it that another directory took the repository over. Its
++			// objects would be orphans to the new owner, and replacing a local
++			// pack with a stub of one loses the pack (F48). The registry is
++			// read before any upload and again before each group's stubs.
++			fence = func() error {
++				if _, _, err := ownerRegistry(ctx, s.root, rs, m); err != nil {
++					return fmt.Errorf("remote offload refused: %w", err)
++				}
++				return nil
++			}
++			if err := fence(); err != nil {
++				return rep, err
++			}
++		}
+ 	}
+-	ctx := cmp.Or(opt.ctx, context.Background())
+ 	if !opt.online {
+ 		s.sealSegments()
+ 	}
+@@ -60045,7 +60063,7 @@
+ 			}
+ 			l.release()
+ 		}
+-		size, verified, stubs, err := s.offloadObject(ctx, rs, g, opt.online)
++		size, verified, stubs, err := s.offloadObject(ctx, rs, g, opt.online, fence)
+ 		rep.ObjectBytes += size
+ 		rep.VerifyBytes += verified
+ 		rep.StubBytes += stubs
+@@ -60074,7 +60092,10 @@
+ 
+ // offloadObject uploads one group as one object, verifies it, and publishes
+ // each member's sidecar and stub.
+-func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool) (size, verified, stubs int64, err error) {
++// fence, if set, runs after the verified read-back and before the first local
++// change: an error leaves every member pack local (the object is an orphan,
++// collected after its grace).
++func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool, fence func() error) (size, verified, stubs int64, err error) {
+ 	var readers []io.Reader
+ 	var files []*os.File
+ 	defer func() {
+@@ -60134,6 +60155,11 @@
+ 		return size, size, 0, fmt.Errorf("remote: %s read back with a different SHA-256; nothing was published", key)
+ 	}
+ 	fireTestHook(hookRemoteVerified)
++	if fence != nil {
++		if err := fence(); err != nil {
++			return size, size, 0, err
++		}
++	}
+ 	if online {
+ 		lease := s.tryReaderLease()
+ 		if lease == nil {

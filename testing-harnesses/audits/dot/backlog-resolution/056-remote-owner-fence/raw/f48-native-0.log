@@ -1,0 +1,48 @@
+=== RUN   TestBacklogRemoteStaleReadAheadStreak
+--- PASS: TestBacklogRemoteStaleReadAheadStreak (0.13s)
+=== RUN   TestBacklogRemoteRecentInterleavedStreams
+--- PASS: TestBacklogRemoteRecentInterleavedStreams (0.77s)
+=== RUN   TestBacklogRemoteColdDiskAdmission
+--- PASS: TestBacklogRemoteColdDiskAdmission (0.00s)
+=== RUN   TestBacklogRemoteColdPendingPromotion
+--- PASS: TestBacklogRemoteColdPendingPromotion (0.00s)
+=== RUN   TestBacklogRemoteColdLatePromotion
+--- PASS: TestBacklogRemoteColdLatePromotion (0.00s)
+=== RUN   TestBacklogRemoteColdConcurrentPromotion
+--- PASS: TestBacklogRemoteColdConcurrentPromotion (0.00s)
+=== RUN   TestDF111ManagedLifecycle
+    zeros3_df111_test.go:239: open testing-harnesses/z4/testdata/a4-managed/lab-managed.json.gz: no such file or directory
+--- FAIL: TestDF111ManagedLifecycle (0.00s)
+=== RUN   TestDF132TransferAndOffload
+2026/12/22 17:16:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 17:16:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 17:16:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 17:16:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 17:16:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 17:16:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 17:16:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 17:16:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 17:16:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 17:16:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF132TransferAndOffload (0.53s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918680 VerifyBytes:16918680 StubBytes:131072 PendingPacks:0 PendingBytes:0 HeldPacks:0 HeldBytes:0 heldDue:{wall:0 ext:0 loc:<nil>} Remote:{Gets:36 GetBytes:18076437 Puts:10 PutBytes:16918680 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.3947803922023353 LinkMBps:893.5324873399052 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0 Hedges:0 HedgeWins:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.50s)
+=== RUN   TestDF23RebalanceRecodeOffload
+2026/12/22 17:16:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 17:16:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 17:16:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 17:16:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 17:16:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:341: recoded 3 packs, wrote 1558680 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+2026/12/22 17:16:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF23RebalanceRecodeOffload (2.82s)
+=== RUN   TestDF38ManagedBackupSurvivesCollect
+--- PASS: TestDF38ManagedBackupSurvivesCollect (0.28s)
+=== RUN   TestDF38OwnerRestore
+--- PASS: TestDF38OwnerRestore (0.89s)
+=== RUN   TestDF40ManagedBackupSealed
+--- PASS: TestDF40ManagedBackupSealed (0.27s)
+=== RUN   TestDF52RemoteStubKeepsFormat
+--- PASS: TestDF52RemoteStubKeepsFormat (0.30s)
+FAIL
