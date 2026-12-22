@@ -102,57 +102,57 @@ import (
 //    13213    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
 //    14265    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
 //    14919    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18271    Small-object segments (inline manifests, store level 11)
-//    19995    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    20769    Manifests (immutable, JSON)
-//    22513    Visibility journal (append-only, checksummed)
-//    25087    Store: format, namespace, and object CRUD
-//    25957    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    32583    Version history/restore, history pruning, ListObjectsV2
-//    33405    SigV4 authentication (header and presigned-URL)
-//    34680    Request payload checksums and S3-shaped XML error/response types
-//    35405    HTTP routing and S3 operation handlers
-//    36272    Conditional operations (PUT/GET/HEAD preconditions)
-//    37784    CopyObject
-//    38070    Multipart upload
-//    40060    Stats and reachability scanning
-//    44742    Verify
-//    45621    Store locking and safe offline GC
-//    45953    Offline compaction (`zeros3 compact`)
-//    47713    Pack reclamation and repacking (`zeros3 repack`)
-//    50057    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    50517    Online maintenance: epochs, pins, live GC and repack (B4)
-//    54922    Optimization scheduling: dirty families, bounded slices (DF27)
-//    55581    Physical tiers: status and pack movement (`zeros3 tier`)
-//    56094    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    57355    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    61790    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    65086    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    66068    Delta sync client, credentials, and parallel transfer
-//    70704    Bulk logical-chunk transport (v2)
-//    71645    Recursive directory sync
-//    72604    Remote replication (`zeros3 replicate`)
-//    73985    Peer-assisted corruption repair (`zeros3 repair`)
-//    74960    Namespace (prefix/bucket) replication
-//    77891    Copy-on-write namespace fork (`zeros3 fork`)
-//    78099    Snapshots and restore
-//    80655    Structural diff and inspect (introspection)
-//    83311    Portable snapshot bundles (`zeros3 bundle`)
-//    85155    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    86035    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   106118    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   120181    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   128743    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   129882    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   131319    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   132551    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   134006    Verified decoded-window cache (B9)
-//   136779    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   138124    Windowed and estimated similarity deltas (extracted dcore)
-//   140792    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   148974    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   155246    CLI dispatch, HTTP server/startup, and main
-//   175922    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    18291    Small-object segments (inline manifests, store level 11)
+//    20015    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    20789    Manifests (immutable, JSON)
+//    22533    Visibility journal (append-only, checksummed)
+//    25107    Store: format, namespace, and object CRUD
+//    25977    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    32603    Version history/restore, history pruning, ListObjectsV2
+//    33425    SigV4 authentication (header and presigned-URL)
+//    34700    Request payload checksums and S3-shaped XML error/response types
+//    35425    HTTP routing and S3 operation handlers
+//    36292    Conditional operations (PUT/GET/HEAD preconditions)
+//    37804    CopyObject
+//    38090    Multipart upload
+//    40080    Stats and reachability scanning
+//    44762    Verify
+//    45641    Store locking and safe offline GC
+//    45973    Offline compaction (`zeros3 compact`)
+//    47733    Pack reclamation and repacking (`zeros3 repack`)
+//    50077    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    50537    Online maintenance: epochs, pins, live GC and repack (B4)
+//    54942    Optimization scheduling: dirty families, bounded slices (DF27)
+//    55601    Physical tiers: status and pack movement (`zeros3 tier`)
+//    56114    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    57375    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    61810    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    65106    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    66088    Delta sync client, credentials, and parallel transfer
+//    70724    Bulk logical-chunk transport (v2)
+//    71665    Recursive directory sync
+//    72624    Remote replication (`zeros3 replicate`)
+//    74005    Peer-assisted corruption repair (`zeros3 repair`)
+//    74980    Namespace (prefix/bucket) replication
+//    77911    Copy-on-write namespace fork (`zeros3 fork`)
+//    78119    Snapshots and restore
+//    80675    Structural diff and inspect (introspection)
+//    83331    Portable snapshot bundles (`zeros3 bundle`)
+//    85175    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    86055    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   106138    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   120201    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   128763    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   129902    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   131339    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   132571    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   134026    Verified decoded-window cache (B9)
+//   136799    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   138144    Windowed and estimated similarity deltas (extracted dcore)
+//   140812    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   148994    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   155266    CLI dispatch, HTTP server/startup, and main
+//   175942    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -15100,35 +15100,39 @@ var nxLog = func() (t [8193]float32) {
 	return
 }()
 
-// nxCost: estimated bits per element over sampled runs of x.
+// nxCost estimates the bits per element of x under predictor none or lag, from about samples elements in runs of 32: the
+// entropy of the residuals' lengths and the bits below their leading one (none: of the top byte, and the rest).
 func nxCost(x []uint64, s *nxShape, samples int) float64 {
-	n := len(x)
 	const run = 32
+	n := len(x)
 	runs := max(1, min(samples/run, n/run))
 	step := n / runs
-	mask := nxMask(s.w)
-	var h [321]int32
+	sh := 64 - 8*uint(s.w)
+	var h [256]int32
 	cnt, raw := 0, 0
-	top := uint(8 * s.w)
-	for r := 0; r < runs; r++ {
-		b := r * step
-		for i := b; i < min(b+run, n); i++ {
-			v := nxResid(x, i, s, mask)
-			cnt++
-			if s.pred == nxNone {
-				if top > 8 {
-					h[v>>(top-8)]++
-				} else {
-					h[v]++
-				}
-				continue
+	for r := range runs {
+		a, b := r*step, min(r*step+run, n)
+		cnt += b - a
+		if s.pred == nxNone {
+			for _, v := range x[a:b] {
+				h[v<<sh>>56]++
 			}
-			v = (v << (64 - top))
-			z := uint64(int64(v)>>63) ^ v
-			z >>= 64 - top
-			k := bits.Len64(z)
-			h[256+k]++
-			raw += k // sign and the bits below the leading one
+			raw += (b - a) * (8*s.w - 8)
+			continue
+		}
+		for ; a < min(b, s.l); a++ {
+			k := 65 - bits.LeadingZeros64(x[a]<<sh>>sh|1)
+			h[k]++
+			raw += k
+		}
+		if a < b {
+			cur := x[a:b]
+			for i, p := range x[a-s.l : b-s.l][:len(cur)] {
+				v := (cur[i] - p) << sh
+				k := bits.Len64((uint64(int64(v)>>63) ^ v) >> sh)
+				h[k]++
+				raw += k // the sign and the bits below the leading one
+			}
 		}
 	}
 	e, used := float64(nxLog[cnt]), 0
@@ -15138,11 +15142,7 @@ func nxCost(x []uint64, s *nxShape, samples int) float64 {
 			e -= float64(nxLog[c])
 		}
 	}
-	e += float64(used-1) * 0.72
-	if s.pred == nxNone {
-		raw = cnt * (int(top) - 8)
-	}
-	return (e + float64(raw)) / float64(cnt)
+	return (e + float64(used-1)*0.72 + float64(raw)) / float64(cnt)
 }
 
 var nxP10 = func() (t [19]float64) {
@@ -15205,7 +15205,7 @@ type nxEncoder struct {
 	adj       []uint64
 	tmp, tmp2 []uint64
 	raw       []byte
-	nadj      int
+	fix       int // estimated bits of the corrections adj
 	syms      []byte
 	parts     [][]uint64
 	bins      []nxBin
@@ -15237,7 +15237,7 @@ func nxGcd(a, b uint64) uint64 {
 // remap fills y with the mapped values of x.
 func (e *nxEncoder) remap(s *nxShape) {
 	e.y = slices.Grow(e.y[:0], len(e.x))[:len(e.x)]
-	e.nadj = 0
+	e.fix = 0
 	switch s.mp {
 	case nxInt:
 		copy(e.y, e.x)
@@ -15246,11 +15246,11 @@ func (e *nxEncoder) remap(s *nxShape) {
 			e.y[i] = nxOrder(v, s.w)
 		}
 	case nxDec:
-		e.adj, e.nadj = slices.Grow(e.adj[:0], len(e.x))[:len(e.x)], 0
+		e.adj = slices.Grow(e.adj[:0], len(e.x))[:len(e.x)]
 		for i, v := range e.x {
 			e.y[i], e.adj[i] = nxDecOf(v, s.w, s.dec)
-			if e.adj[i] != 0 {
-				e.nadj++
+			if a := int64(e.adj[i]<<(64-8*uint(s.w))) >> (64 - 8*uint(s.w)); a != 0 {
+				e.fix += 7 + bits.Len64(uint64(a>>63^a))
 			}
 		}
 	}
@@ -15270,8 +15270,8 @@ func (e *nxEncoder) remap(s *nxShape) {
 	}
 }
 
-// nxRows looks for the distance of the row above: the residual of lag l at fixed places against the one m before it.
-func nxRows(x []uint64, s nxShape) (best nxShape) {
+// rows looks for the distance of the row above: the residual of lag l at fixed places against the one m before it.
+func (e *nxEncoder) rows(x []uint64, s nxShape) (best nxShape) {
 	best = s
 	best.est = math.Inf(1)
 	n := len(x)
@@ -15325,7 +15325,7 @@ func nxRows(x []uint64, s nxShape) (best nxShape) {
 		for _, p := range [...]int{nxGrad, nxAvg} {
 			t := s
 			t.pred, t.m = p, c.m
-			if t.est = nxCost(x, &t, 1024); t.est < best.est {
+			if t.est = e.spread(x, &t); t.est < best.est {
 				best = t
 			}
 		}
@@ -15338,16 +15338,20 @@ func (e *nxEncoder) spread(x []uint64, s *nxShape) float64 {
 	mask := nxMask(s.w)
 	if s.w == 1 {
 		var h [256]int
-		for i := range x {
-			h[nxResid(x, i, s, mask)]++
+		n, skip := 0, max(1, len(x)>>14) // about 16 Ki of them, in runs of 64
+		for r := 0; r < len(x); r += 64 * skip {
+			for i := r; i < min(r+64, len(x)); i++ {
+				h[nxResid(x, i, s, mask)]++
+				n++
+			}
 		}
-		t := float64(len(x)) * math.Log2(float64(len(x)))
+		t := float64(n) * math.Log2(float64(n))
 		for _, c := range h {
 			if c > 1 {
 				t -= float64(c) * math.Log2(float64(c))
 			}
 		}
-		return t / float64(len(x))
+		return t / float64(n)
 	}
 	half := uint64(0)
 	if s.pred != nxNone {
@@ -15374,6 +15378,7 @@ func (e *nxEncoder) pick(p []byte, below int) (nxShape, bool) {
 	}
 	goal := 8 * float64(below) / float64(len(p)) // bits per byte
 	var c [29]nxShape
+	dc := nxShape{est: math.Inf(1)}
 	k := 0
 	for _, w := range [...]int{1, 2, 4, 8} {
 		for ph := 0; ph < w; ph++ {
@@ -15388,11 +15393,20 @@ func (e *nxEncoder) pick(p []byte, below int) (nxShape, bool) {
 				s.est = min(s.est, nxCost(e.x, &s, 512)) / float64(w)
 				c[k] = s
 				k++
+				if w >= 4 { // decimal fractions show only where they are aligned, and may look worse than a shifted word
+					if d, ok := nxDecimals(e.x, w); ok {
+						s.mp, s.dec, s.pred, s.l = nxDec, d, nxNone, 0
+						e.remap(&s)
+						if s.est = (e.spread(e.y, &s) + float64(e.fix)/float64(len(e.y))) / float64(w); s.est < dc.est {
+							dc = s
+						}
+					}
+				}
 			}
 		}
 	}
 	slices.SortStableFunc(c[:], func(a, b nxShape) int { return cmp.Compare(a.est, b.est) })
-	if c[0].est > 7.7 || c[0].est > goal*1.25 {
+	if m := min(c[0].est, dc.est); m > 7.7 || m > goal*1.25 {
 		return c[0], false
 	}
 	best := nxShape{est: math.Inf(1)}
@@ -15436,32 +15450,45 @@ func (e *nxEncoder) pick(p []byte, below int) (nxShape, bool) {
 			best = cl
 		}
 	}
-	e.load(p, &best)
-	w := float64(best.w)
 	base := best
-	best.est = math.Inf(1)
-	maps := [3]int{nxInt, nxOrd, nxDec}
-	nm, dec := 1, 0
-	if best.w >= 2 {
-		nm = 2
-	}
-	if best.w >= 4 {
-		if d, ok := nxDecimals(e.x, best.w); ok {
-			dec, nm = d, 3
+	best = e.refine(p, base)
+	if dc.est < best.est {
+		if d := e.refine(p, dc); d.est < best.est {
+			best = d
 		}
 	}
-	mapped := -1
+	return best, best.est < min(7.5, goal*1.03)
+}
+
+// refine chooses the map and the predictor of p in the layout of base; est stays in bits per byte.
+func (e *nxEncoder) refine(p []byte, base nxShape) nxShape {
+	e.load(p, &base)
+	maps := [3]int{nxInt, nxOrd, nxDec}
+	nm, dec := 1, 0
+	if base.w >= 2 && base.pred != nxNone { // alone, a value costs the same in either order
+		nm = 2
+	}
+	if base.w >= 4 {
+		if d, ok := nxDecimals(e.x, base.w); ok {
+			maps[nm] = nxDec
+			dec, nm = d, nm+1
+		}
+	}
+	best := base
+	best.est = math.Inf(1)
+	mapped, extra := -1, 0.0
+	remap := func(s *nxShape) {
+		e.remap(s)
+		mapped, extra = s.mp, float64(e.fix)/float64(len(e.y))
+	}
 	for _, mp := range maps[:nm] {
 		s := base
 		s.mp, s.dec = mp, dec
-		e.remap(&s)
-		mapped = mp
-		extra := float64(e.nadj) * 8 / float64(len(e.y))
+		remap(&s)
 		try := func(pred, l, m int) float64 {
 			t := s
 			t.pred, t.l, t.m = pred, l, m
-			t.est = e.spread(e.y, &t)
-			if t.est += extra; t.est < best.est*0.997 {
+			if t.est = (e.spread(e.y, &t) + extra) / float64(s.w); t.est < best.est*0.997 {
 				best = t
 			}
 			return t.est
@@ -15469,10 +15496,8 @@ func (e *nxEncoder) pick(p []byte, below int) (nxShape, bool) {
 		try(nxNone, 0, 0)
 		l0 := max(1, base.l)
 		lc := try(nxLag, l0, 0)
-		if l0 > 1 {
-			if c := try(nxLag, 1, 0); c < lc {
-				l0 = 1
-			}
+		if l0 > 1 && try(nxLag, 1, 0) < lc {
+			l0 = 1
 		}
 		try(nxGrad, l0, l0)
 		try(nxCube, l0, 0)
@@ -15483,19 +15508,14 @@ func (e *nxEncoder) pick(p []byte, below int) (nxShape, bool) {
 	if best.pred != nxNone { // correlated along one dimension: along a second?
 		if mapped != best.mp {
 			s := best
-			e.remap(&s)
+			remap(&s)
 		}
-		extra := 0.0
-		if best.mp == nxDec {
-			extra = float64(e.nadj) * 8 / float64(len(e.y))
-		}
-		r := nxRows(e.y, best)
-		if r.est = e.spread(e.y, &r); r.est+extra < best.est*0.99 {
+		r := e.rows(e.y, best)
+		if r.est = (r.est + extra) / float64(r.w); r.est < best.est*0.99 {
 			best = r
 		}
 	}
-	best.est /= w
-	return best, best.est < min(7.5, goal*1.03)
+	return best
 }
 
 // sample loads runs of 32 elements (contiguous parts of p) into x.
@@ -126899,7 +126919,7 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "074d49f3170705cd8135becf22a6e7f82da6fd1ef4ae21d2f99cae084ac3c317",
+	'C': "4f7ad44cd0d6896740962f83195b3dc71caeafc0b5b3534daffee9c5bef0f967",
 	'D': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
 	'E': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
 	'F': "",
@@ -126907,8 +126927,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "ff1bad221f087d864bf0bc6e3e8cf57b41b80d57aafa79e302b25a4bacaa4aa6",
-	'P': "ff1bad221f087d864bf0bc6e3e8cf57b41b80d57aafa79e302b25a4bacaa4aa6",
+	'O': "cbafdf128e3cc82915a8ce88a0101d028f940d0f4534994b4bc8fbc18b12b5b8",
+	'P': "cbafdf128e3cc82915a8ce88a0101d028f940d0f4534994b4bc8fbc18b12b5b8",
 	'R': "5be493c9ee66ecc5fabae90b2d6f8aaf83021961b0ae6dcdc759305d51a1de7d",
 	'S': "1ac6a9eefbdd4d2bc11656e7e94045342cca0966e55918fe718fc761102c2664",
 	'Z': "",
@@ -126920,7 +126940,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "0703c77613e5dc3d4df35bcc4588623556f3ef41b99792510217de1d508379c2"
+const rgProducerSource = "be1f52cf47f2eb95a153d4b09be06c82c09188ab10ce6c735206a125f9df4050"
 
 // END rgProducerSource
 

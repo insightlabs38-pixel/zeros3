@@ -3,7 +3,7 @@ def bits(r,w):  # bins as the codec makes them: class entropy per 4096-block + r
     r=r.astype(np.int64).ravel()[:4096*200]; r=r[:len(r)//4096*4096].reshape(-1,4096)
     z=np.where(r<0,~r,r); c=np.zeros(r.shape,int); nz=z>0; c[nz]=np.floor(np.log2(z[nz].astype(float))).astype(int)+1
     t=0
-    for b in c: 
+    for b in c:
         h=np.bincount(b); p=h[h>0]/4096; t+=-(p*np.log2(p)).sum()+b.mean()
     return t/len(c)
 def screen(n,a,w,lags):  # a: time,y,x ints
