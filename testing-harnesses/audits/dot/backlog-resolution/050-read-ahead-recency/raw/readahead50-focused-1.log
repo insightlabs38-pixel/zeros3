@@ -1,0 +1,40 @@
+=== RUN   TestBacklogRemoteStaleReadAheadStreak
+--- PASS: TestBacklogRemoteStaleReadAheadStreak (1.21s)
+=== RUN   TestBacklogRemoteRecentInterleavedStreams
+--- PASS: TestBacklogRemoteRecentInterleavedStreams (0.87s)
+=== RUN   TestDF55DeepVerifySeedsDiskCache
+    zeros3_df55_remote_test.go:164: 7 packs, 13866482 bytes: 10 GETs (13881582 bytes), 480 disk hits
+--- PASS: TestDF55DeepVerifySeedsDiskCache (1.58s)
+=== RUN   TestDF55DeepVerifyFewGetsAndExact
+=== RUN   TestDF55DeepVerifyFewGetsAndExact/pre-DF55
+    zeros3_df55_scan_test.go:324: pre-DF55: 556 chunks, 10 packs, 282 GETs, 50985898 GET bytes
+=== RUN   TestDF55DeepVerifyFewGetsAndExact/stream-direct
+    zeros3_df55_scan_test.go:324: stream-direct: 556 chunks, 10 packs, 157 GETs, 51067070 GET bytes
+=== RUN   TestDF55DeepVerifyFewGetsAndExact/stream-windows
+    zeros3_df55_scan_test.go:324: stream-windows: 556 chunks, 10 packs, 15 GETs, 37557032 GET bytes
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (10.57s)
+    --- PASS: TestDF55DeepVerifyFewGetsAndExact/pre-DF55 (3.57s)
+    --- PASS: TestDF55DeepVerifyFewGetsAndExact/stream-direct (3.46s)
+    --- PASS: TestDF55DeepVerifyFewGetsAndExact/stream-windows (3.54s)
+=== RUN   TestDF80Readahead
+=== RUN   TestDF80Readahead/sequential
+    zeros3_df80_test.go:256: readahead false: 5011034 bytes, 123 GETs, 5011034 GET bytes, 0 windows
+    zeros3_df80_test.go:256: readahead true: 5011034 bytes, 7 GETs, 5011034 GET bytes, 3 windows
+=== RUN   TestDF80Readahead/random
+=== RUN   TestDF80Readahead/deep-verify-small-cache
+    zeros3_df80_test.go:301: readahead false: 28801430 remote bytes, 408 GETs, 41709494 GET bytes
+    zeros3_df80_test.go:301: readahead true: 28801430 remote bytes, 79 GETs, 44746764 GET bytes
+=== RUN   TestDF80Readahead/corrupt-window
+    zeros3_df80_test.go:328: deep verify through 3 damaged answers: failed=true
+--- PASS: TestDF80Readahead (9.93s)
+    --- PASS: TestDF80Readahead/sequential (1.89s)
+    --- PASS: TestDF80Readahead/random (0.85s)
+    --- PASS: TestDF80Readahead/deep-verify-small-cache (5.33s)
+    --- PASS: TestDF80Readahead/corrupt-window (1.87s)
+=== RUN   TestDF98HedgeServesBuriedPage
+=== RUN   TestDF98HedgeServesBuriedPage/true
+=== RUN   TestDF98HedgeServesBuriedPage/false
+--- PASS: TestDF98HedgeServesBuriedPage (0.10s)
+    --- PASS: TestDF98HedgeServesBuriedPage/true (0.03s)
+    --- PASS: TestDF98HedgeServesBuriedPage/false (0.07s)
+PASS

@@ -1,0 +1,19 @@
+=== RUN   TestDF80Readahead
+=== RUN   TestDF80Readahead/random
+2026/12/22 16:43:00 lab50 readahead: off=1496375 end=1500471 oldNext=1479991 gap=16384 age=22 misses=3 span=34215 miss=true inWindow=false
+    zeros3_df80_test.go:278: 1 read-ahead windows for random reads
+--- FAIL: TestDF80Readahead (0.32s)
+    --- FAIL: TestDF80Readahead/random (0.32s)
+=== RUN   TestDF80Readahead
+=== RUN   TestDF80Readahead/random
+2026/12/22 16:43:00 lab50 readahead: off=1496375 end=1500471 oldNext=1479991 gap=16384 age=22 misses=3 span=34215 miss=true inWindow=false
+    zeros3_df80_test.go:278: 1 read-ahead windows for random reads
+--- FAIL: TestDF80Readahead (0.20s)
+    --- FAIL: TestDF80Readahead/random (0.20s)
+=== RUN   TestDF80Readahead
+=== RUN   TestDF80Readahead/random
+2026/12/22 16:43:00 lab50 readahead: off=1496375 end=1500471 oldNext=1479991 gap=16384 age=22 misses=3 span=34215 miss=true inWindow=false
+    zeros3_df80_test.go:278: 1 read-ahead windows for random reads
+--- FAIL: TestDF80Readahead (0.20s)
+    --- FAIL: TestDF80Readahead/random (0.20s)
+FAIL

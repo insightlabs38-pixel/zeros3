@@ -1,0 +1,29 @@
+=== RUN   TestDF80Readahead
+=== RUN   TestDF80Readahead/sequential
+    zeros3_df80_test.go:256: readahead false: 2502324 bytes, 61 GETs, 2502324 GET bytes, 0 windows
+2026/12/22 16:43:01 lab50 readahead: off=81920 end=122880 oldNext=81920 gap=0 age=1 misses=3 span=122880 miss=true inWindow=false
+2026/12/22 16:43:01 lab50 readahead: off=245760 end=286720 oldNext=245760 gap=0 age=1 misses=3 span=286720 miss=false inWindow=true
+2026/12/22 16:43:01 lab50 readahead: off=655360 end=696320 oldNext=655360 gap=0 age=1 misses=3 span=696320 miss=false inWindow=true
+2026/12/22 16:43:01 lab50 readahead: off=1474560 end=1515520 oldNext=1474560 gap=0 age=1 misses=3 span=1515520 miss=false inWindow=true
+    zeros3_df80_test.go:256: readahead true: 2502324 bytes, 9 GETs, 2502324 GET bytes, 4 windows
+--- PASS: TestDF80Readahead (1.09s)
+    --- PASS: TestDF80Readahead/sequential (1.09s)
+=== RUN   TestDF80Readahead
+=== RUN   TestDF80Readahead/sequential
+    zeros3_df80_test.go:256: readahead false: 2502324 bytes, 61 GETs, 2502324 GET bytes, 0 windows
+2026/12/22 16:43:02 lab50 readahead: off=81920 end=122880 oldNext=81920 gap=0 age=1 misses=3 span=122880 miss=true inWindow=false
+2026/12/22 16:43:02 lab50 readahead: off=286720 end=327680 oldNext=286720 gap=0 age=1 misses=3 span=327680 miss=false inWindow=true
+2026/12/22 16:43:02 lab50 readahead: off=901120 end=942080 oldNext=901120 gap=0 age=1 misses=3 span=942080 miss=false inWindow=true
+    zeros3_df80_test.go:256: readahead true: 2502324 bytes, 7 GETs, 2502324 GET bytes, 3 windows
+--- PASS: TestDF80Readahead (0.29s)
+    --- PASS: TestDF80Readahead/sequential (0.29s)
+=== RUN   TestDF80Readahead
+=== RUN   TestDF80Readahead/sequential
+    zeros3_df80_test.go:256: readahead false: 2502324 bytes, 61 GETs, 2502324 GET bytes, 0 windows
+2026/12/22 16:43:02 lab50 readahead: off=81920 end=122880 oldNext=81920 gap=0 age=1 misses=3 span=122880 miss=true inWindow=false
+2026/12/22 16:43:02 lab50 readahead: off=327680 end=368640 oldNext=327680 gap=0 age=1 misses=3 span=368640 miss=false inWindow=true
+2026/12/22 16:43:02 lab50 readahead: off=1064960 end=1105920 oldNext=1064960 gap=0 age=1 misses=3 span=1105920 miss=false inWindow=true
+    zeros3_df80_test.go:256: readahead true: 2502324 bytes, 6 GETs, 2502324 GET bytes, 3 windows
+--- PASS: TestDF80Readahead (0.33s)
+    --- PASS: TestDF80Readahead/sequential (0.33s)
+PASS

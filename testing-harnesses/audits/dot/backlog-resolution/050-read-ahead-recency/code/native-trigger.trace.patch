@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58038,6 +58038,7 @@
+ 		r.smu.Unlock()
+ 		return
+ 	}
++	oldNext, age := st.next, r.sclock-st.used
+ 	st.next, st.used = max(st.next, end), r.sclock
+ 	if miss {
+ 		st.misses++
+@@ -58061,8 +58062,10 @@
+ 	}
+ 	hi := min(size, lo+st.win)
+ 	st.raLo, st.raHi = lo, hi
++	traceMisses, traceSpan := st.misses, st.next-st.start
+ 	r.smu.Unlock()
+ 	if lo < hi {
++		log.Printf("lab50 readahead: off=%d end=%d oldNext=%d gap=%d age=%d misses=%d span=%d miss=%v inWindow=%v", off, end, oldNext, off-oldNext, age, traceMisses, traceSpan, miss, inWin)
+ 		r.stats.Readaheads.Add(1)
+ 		r.prefetchAdmission(key, size, [][2]int64{{lo, hi}}, cold)
+ 	}

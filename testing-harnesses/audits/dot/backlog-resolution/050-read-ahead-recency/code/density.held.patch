@@ -1,0 +1,161 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57005,7 +57005,8 @@
+ 	start, next     int64
+ 	raLo, raHi, win int64
+ 	used            int64
+-	misses          int // reads of the stream that missed
++	misses          int   // reads of the stream that missed
++	observed        int64 // actual forward demand bytes, excluding tolerated gaps
+ }
+ 
+ // remoteStreams bounds the sequential readers tracked per remote store; the
+@@ -58020,7 +58021,10 @@
+ 	var st *remoteStream
+ 	for i := range r.streams {
+ 		x := &r.streams[i]
+-		if x.key == key && off >= x.next-remotePageBytes && off <= x.next+remotePageBytes {
++		// An unconfirmed stream must still be recent: a full turn through
++		// the tracking table without progress is not a sequential streak.
++		// Already confirmed readahead windows retain their existing policy.
++		if x.key == key && (x.win > 0 || (r.sclock-x.used <= remoteStreams && end > x.next)) && off >= x.next-remotePageBytes && off <= x.next+remotePageBytes {
+ 			st = x
+ 			break
+ 		}
+@@ -58033,17 +58037,22 @@
+ 					old = &r.streams[i]
+ 				}
+ 			}
+-			*old = remoteStream{key: key, start: off, next: end, used: r.sclock, misses: 1}
++			*old = remoteStream{key: key, start: off, next: end, used: r.sclock, misses: 1, observed: end - off}
+ 		}
+ 		r.smu.Unlock()
+ 		return
+ 	}
++	// A few small misses separated by tolerated gaps do not yet identify
++	// a stream. Count new requested bytes, not the distance it has jumped.
++	if st.win == 0 {
++		st.observed += max(0, end-max(off, st.next))
++	}
+ 	st.next, st.used = max(st.next, end), r.sclock
+ 	if miss {
+ 		st.misses++
+ 	}
+ 	inWin := st.raHi > st.raLo && off >= st.raLo && off < st.raHi
+-	if !miss && !(inWin && end+st.win/2 >= st.raHi) || st.raHi >= size || st.misses < remoteStreamMisses && st.next-st.start < remoteStreamMin {
++	if (st.win == 0 && st.observed < 2*remotePageBytes) || !miss && !(inWin && end+st.win/2 >= st.raHi) || st.raHi >= size || st.misses < remoteStreamMisses && st.next-st.start < remoteStreamMin {
+ 		r.smu.Unlock()
+ 		return
+ 	}
+--- /dev/null
++++ b/zeros3_backlog_readahead_recency_test.go
+@@ -0,0 +1,69 @@
++package main
++
++import (
++	"bytes"
++	"testing"
++)
++
++func TestBacklogRemoteStaleReadAheadStreak(t *testing.T) {
++	s, _, _, _, rs := df55Offloaded(t, 2, 2_500_000)
++	b := remoteBodyAt(df80RemotePack(t, s).path)
++	if b == nil {
++		t.Fatal("no remote fixture")
++	}
++	key, size := b.side.Key, b.side.ObjectSize
++	ref := make([]byte, size)
++	mustOK(t, rs.readAt(key, size, ref, 0, false))
++	read := func(off int64) {
++		t.Helper()
++		got := make([]byte, 4096)
++		mustOK(t, rs.readAt(key, size, got, off, true))
++		if !bytes.Equal(got, ref[off:off+int64(len(got))]) {
++			t.Fatal("range differs")
++		}
++	}
++	// The distant page is repeatedly hit, not a new stream or an extension of
++	// the short near-origin streak. The resumed near-origin miss is too stale
++	// to turn those three widely separated misses into sequential read-ahead.
++	distant := size / 2
++	read(distant)
++	read(0)
++	read(remotePageBytes)
++	before := rs.stats.Readaheads.Load()
++	for i := 0; i < remoteStreams+4; i++ {
++		read(distant)
++	}
++	read(2 * remotePageBytes)
++	df80Idle(t, rs)
++	if now := rs.stats.Readaheads.Load(); now != before {
++		t.Fatalf("stale short streak started %d read-ahead windows", now-before)
++	}
++}
++
++func TestBacklogRemoteRecentInterleavedStreams(t *testing.T) {
++	s, _, _, _, rs := df55Offloaded(t, 2, 2_500_000)
++	b := remoteBodyAt(df80RemotePack(t, s).path)
++	if b == nil {
++		t.Fatal("no remote fixture")
++	}
++	key, size := b.side.Key, b.side.ObjectSize
++	ref := make([]byte, size)
++	mustOK(t, rs.readAt(key, size, ref, 0, false))
++	const n = 4096
++	starts := [4]int64{0, size / 4, size / 2, size * 3 / 4}
++	before := rs.stats.Readaheads.Load()
++	for i := 0; i < 48; i++ {
++		for _, start := range starts {
++			off := start + int64(i*n)
++			buf := make([]byte, n)
++			mustOK(t, rs.readAt(key, size, buf, off, true))
++			if !bytes.Equal(buf, ref[off:off+n]) {
++				t.Fatal("interleaved range differs")
++			}
++		}
++	}
++	df80Idle(t, rs)
++	if now := rs.stats.Readaheads.Load(); now-before < 4 {
++		t.Fatalf("active interleaved streams: only %d windows", now-before)
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_readahead_panel_test.go
+@@ -0,0 +1,37 @@
++package main
++
++import (
++	"bytes"
++	"math/rand/v2"
++	"testing"
++)
++
++// Lab panel rather than a new acceptance threshold: vary the actual owned
++// remote pack trace and report wasted speculative windows and bytes.
++func TestBacklogRemoteRandomPanel(t *testing.T) {
++	for _, seed := range []uint64{1, 2, 4, 5, 8, 11, 16, 21, 34, 55, 80, 89} {
++		s, _, _, _, rs := df55Offloaded(t, 2, 2_500_000)
++		b := remoteBodyAt(df80RemotePack(t, s).path)
++		if b == nil {
++			t.Fatal("no remote fixture")
++		}
++		key, size := b.side.Key, b.side.ObjectSize
++		ref := make([]byte, size)
++		mustOK(t, rs.readAt(key, size, ref, 0, false))
++		prev := rs.snapshot()
++		beforeWindows := rs.stats.Readaheads.Load()
++		rng := rand.New(rand.NewPCG(seed, 1))
++		for i := 0; i < 200; i++ {
++			off := rng.Int64N(size - 4096)
++			got := make([]byte, 4096)
++			mustOK(t, rs.readAt(key, size, got, off, true))
++			if !bytes.Equal(got, ref[off:off+4096]) {
++				t.Fatal("random range mismatch")
++			}
++		}
++		df80Idle(t, rs)
++		d := remoteStatsDelta(rs.snapshot(), prev)
++		t.Logf("seed=%d size=%d windows=%d prefetch=%d GETs=%d bytes=%d", seed, size, rs.stats.Readaheads.Load()-beforeWindows, d.PrefetchPages, d.Gets, d.GetBytes)
++		mustOK(t, s.Close())
++	}
++}
