@@ -1,0 +1,22 @@
+=== RUN   TestBacklogRef74
+=== RUN   TestBacklogRef74/certmgr-crd
+    zeros3_backlog_ref74_test.go:192: arm=0 actual_objects=36 records=50 pages=22 preset=0 rel=50 pack_bytes=161049 stage=249.312069ms publish=14.785676ms exact_chunk_read=10.427609ms
+    zeros3_backlog_ref74_test.go:172: exact old owner binary refused new feature
+    zeros3_backlog_ref74_test.go:192: arm=1 actual_objects=36 records=50 pages=22 preset=16 rel=50 pack_bytes=141383 stage=1.685258605s publish=11.626532ms exact_chunk_read=9.301815ms
+=== RUN   TestBacklogRef74/cldr-dates
+    zeros3_backlog_ref74_test.go:192: arm=0 actual_objects=1158 records=941 pages=91 preset=0 rel=878 pack_bytes=1136416 stage=575.69647ms publish=48.596739ms exact_chunk_read=46.086582ms
+    zeros3_backlog_ref74_test.go:192: arm=1 actual_objects=1158 records=941 pages=91 preset=0 rel=878 pack_bytes=1136416 stage=1.785003526s publish=47.933627ms exact_chunk_read=51.898515ms
+=== RUN   TestBacklogRef74/promop-crd
+    zeros3_backlog_ref74_test.go:192: arm=0 actual_objects=50 records=143 pages=37 preset=0 rel=143 pack_bytes=381686 stage=260.254671ms publish=27.648232ms exact_chunk_read=32.73148ms
+    zeros3_backlog_ref74_test.go:172: exact old owner binary refused new feature
+    zeros3_backlog_ref74_test.go:192: arm=1 actual_objects=50 records=143 pages=37 preset=20 rel=143 pack_bytes=364346 stage=351.965693ms publish=23.539804ms exact_chunk_read=29.97101ms
+=== RUN   TestBacklogRef74/gateway-crd
+    zeros3_backlog_ref74_test.go:192: arm=0 actual_objects=112 records=169 pages=22 preset=0 rel=169 pack_bytes=292669 stage=1.989797548s publish=21.215643ms exact_chunk_read=24.971522ms
+    zeros3_backlog_ref74_test.go:172: exact old owner binary refused new feature
+    zeros3_backlog_ref74_test.go:192: arm=1 actual_objects=112 records=169 pages=22 preset=20 rel=169 pack_bytes=275660 stage=480.6744ms publish=25.38856ms exact_chunk_read=20.201407ms
+--- PASS: TestBacklogRef74 (9.54s)
+    --- PASS: TestBacklogRef74/certmgr-crd (2.16s)
+    --- PASS: TestBacklogRef74/cldr-dates (3.33s)
+    --- PASS: TestBacklogRef74/promop-crd (1.20s)
+    --- PASS: TestBacklogRef74/gateway-crd (2.85s)
+PASS

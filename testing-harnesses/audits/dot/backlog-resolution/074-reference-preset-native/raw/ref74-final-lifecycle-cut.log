@@ -1,0 +1,35 @@
+=== RUN   TestBacklogRef74PublicationCut
+=== RUN   TestBacklogRef74PublicationCut/pack-before-publish
+2026/12/22 18:39:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:39:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogRef74PublicationCut/pack-after-rename
+2026/12/22 18:39:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:39:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBacklogRef74PublicationCut (1.59s)
+    --- PASS: TestBacklogRef74PublicationCut/pack-before-publish (0.97s)
+    --- PASS: TestBacklogRef74PublicationCut/pack-after-rename (0.59s)
+=== RUN   TestBacklogRef74Lifecycle
+=== RUN   TestBacklogRef74Lifecycle/0
+2026/12/22 18:39:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_ref74_lifecycle_test.go:164: arm=0 preset=0 actual_objects=36 remote whole GETs=6 bytes=161049 elapsed=13.803194ms
+=== RUN   TestBacklogRef74Lifecycle/1
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_ref74_lifecycle_test.go:164: arm=1 preset=16 actual_objects=36 remote whole GETs=7 bytes=141383 elapsed=15.657973ms
+--- PASS: TestBacklogRef74Lifecycle (1.14s)
+    --- PASS: TestBacklogRef74Lifecycle/0 (0.57s)
+    --- PASS: TestBacklogRef74Lifecycle/1 (0.56s)
+PASS

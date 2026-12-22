@@ -1,0 +1,581 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3435,15 +3435,17 @@
+ 		}
+ 	}
+ 	info.stored += int64(e.stored)
+-	if e.codec == packCodecRefPage {
++	if isRefPage(e.codec) {
+ 		info.logical += int64(e.stored) // logical - dictBytes is what the data records hold
+ 	} else {
+ 		info.logical += int64(e.logical)
+ 	}
+ }
+ 
++func isRefPage(codec byte) bool { return codec == packCodecRefPage || codec == packCodecRefPreset }
++
+ func isPackDict(codec byte) bool {
+-	return codec == packCodecDict || codec == packCodecPresetDict || codec == packCodecNativeDict || codec == packCodecRefPage
++	return codec == packCodecDict || codec == packCodecPresetDict || codec == packCodecNativeDict || isRefPage(codec)
+ }
+ 
+ // checkPackLengths is the per-codec length rule shared by the index parser
+@@ -3459,6 +3461,8 @@
+ 		ok = stored > 0 && stored < logical
+ 	case packCodecRefPage:
+ 		ok = stored > 0 && stored <= logical && logical <= refPageSize
++	case packCodecRefPreset:
++		ok = stored > 2 && stored < logical && logical <= refPageSize
+ 	case packCodecNativeDict:
+ 		ok = stored > 0 && stored <= logical && logical <= uint32(nativeDictMaxBytes+len(nativeDictCopyMagic))
+ 	case packCodecPreset:
+@@ -4498,6 +4502,7 @@
+ 			firstBad, firstErr = i, err
+ 		}
+ 	}
++	var presetRefs *packRefs
+ 	for k, oi := range order {
+ 		e := entries[oi]
+ 		if isPackDict(e.codec) {
+@@ -4509,6 +4514,18 @@
+ 				if _, err := decodeNativeDict(data, e.logical, e.sha); err != nil {
+ 					fail(oi, fmt.Errorf("pack: dictionary record %d: %w", oi, err))
+ 				}
++			} else if e.codec == packCodecRefPreset {
++				if presetRefs == nil {
++					presetRefs = fileRefs(f, entries)
++				}
++				i := slices.IndexFunc(presetRefs.pages, func(p packEntry) bool { return p.sha == e.sha && p.codec == packCodecRefPreset })
++				if _, err := presetRefs.decodePresetRefPage(i, data, e.logical, e.sha, func(p int) ([]byte, error) {
++					var got [refMaxPages][]byte
++					err := presetRefs.load(&got, []int{p})
++					return got[p], err
++				}); err != nil {
++					fail(oi, fmt.Errorf("pack: record %d: %w", oi, err))
++				}
+ 			} else if e.codec == packCodecRefPage {
+ 				if _, err := decodeRefPage(data, e.logical, e.sha); err != nil {
+ 					fail(oi, fmt.Errorf("pack: record %d: %w", oi, err))
+@@ -10391,6 +10408,23 @@
+ 			return nil, fmt.Errorf("chunk %x: %w", sum, err)
+ 		}
+ 		return page, nil
++	} else if codec == packCodecRefPreset {
++		if dict == nil {
++			return nil, fmt.Errorf("chunk %x: reference preset has no reference (%w)", sum, errChunkCorrupt)
++		}
++		v, err := dict(packRefKey)
++		if err != nil {
++			return nil, err
++		}
++		if v.ref == nil {
++			return nil, fmt.Errorf("chunk %x: reference preset has no reference (%w)", sum, errChunkCorrupt)
++		}
++		i := slices.IndexFunc(v.ref.pages, func(e packEntry) bool { return e.sha == sum && e.codec == packCodecRefPreset })
++		return v.ref.decodePresetRefPage(i, stored, logical, sum, func(p int) ([]byte, error) {
++			var got [refMaxPages][]byte
++			err := v.ref.load(&got, []int{p})
++			return got[p], err
++		})
+ 	} else if codec == packCodecRel {
+ 		if dict == nil {
+ 			return nil, fmt.Errorf("chunk %x: the pack's reference is unavailable (%w)", sum, errChunkCorrupt)
+@@ -14275,15 +14309,17 @@
+ // =============================================================================
+ 
+ const (
+-	packCodecRefPage = byte(8)
+-	packCodecRel     = byte(9)
+-	packRefFeature   = "packref1" // store feature of a pack holding codecs 8 and 9
+-	refPageMagic     = "ZSRP"
+-	refPageSize      = 32 << 10
+-	refMaxPages      = 256 // 8 MiB
+-	refMinBatch      = 128 << 10
+-	refMinRecords    = 4
+-	refMinBytes      = 4 << 10
++	packCodecRefPage     = byte(8)
++	packCodecRel         = byte(9)
++	packRefFeature       = "packref1" // store feature of a pack holding codecs 8 and 9
++	packRefPresetFeature = "packref2" // bounded earlier independent reference page preset
++	packCodecRefPreset   = byte(11)
++	refPageMagic         = "ZSRP"
++	refPageSize          = 32 << 10
++	refMaxPages          = 256 // 8 MiB
++	refMinBatch          = 128 << 10
++	refMinRecords        = 4
++	refMinBytes          = 4 << 10
+ 
+ 	refSegMin      = 64
+ 	refMinMatch    = 16 // a copy costs at most 10 bytes ...
+@@ -14294,6 +14330,9 @@
+ // packRefOn builds references (ZEROS3_PACK_REFERENCE=off: only read them).
+ var packRefOn = os.Getenv("ZEROS3_PACK_REFERENCE") != "off"
+ 
++// Prototype until format and measured local/remote lifecycle qualification.
++var packRefPresetOn = false
++
+ // refReadAheadBytes bounds the batch bytes kept in memory between construction and encoding (tests lower it); records past
+ // it are read twice.
+ var refReadAheadBytes int64 = 32 << 20
+@@ -14322,6 +14361,31 @@
+ 	return page, nil
+ }
+ 
++// decodePresetRefPage checks a dependent page against its own digest. Its
++// sole anchor is an earlier independently coded reference page, never another
++// dependent and never an object outside this pack.
++func (r *packRefs) decodePresetRefPage(i int, stored []byte, logical uint32, sum [32]byte, anchor func(int) ([]byte, error)) ([]byte, error) {
++	if len(stored) <= 2 || stored[1] != 0 || i < 0 || i >= len(r.pages) {
++		return nil, fmt.Errorf("reference preset metadata invalid (%w)", errChunkCorrupt)
++	}
++	parent := int(stored[0])
++	if parent >= i || r.pages[parent].codec != packCodecRefPage || r.pages[parent].logical != refPageSize {
++		return nil, fmt.Errorf("reference preset anchor invalid (%w)", errChunkCorrupt)
++	}
++	d, err := anchor(parent)
++	if err != nil {
++		return nil, err
++	}
++	if len(d) != refPageSize || refPageSum(d) != r.pages[parent].sha {
++		return nil, fmt.Errorf("reference preset anchor proof differs (%w)", errChunkCorrupt)
++	}
++	page := make([]byte, logical)
++	if err := inflateExact(page, stored[2:], d); err != nil || refPageSum(page) != sum {
++		return nil, fmt.Errorf("reference preset page proof differs (%w)", errChunkCorrupt)
++	}
++	return page, nil
++}
++
+ // refLayout checks where reference pages stand in a pack: entries are fed in index order.
+ type refLayout struct {
+ 	pages, rel int
+@@ -14331,7 +14395,7 @@
+ 
+ func (l *refLayout) add(e *packEntry) error {
+ 	switch {
+-	case e.codec == packCodecRefPage:
++	case isRefPage(e.codec):
+ 		if l.closed || l.pages > 0 && l.last != refPageSize || l.pages == refMaxPages {
+ 			return errors.New("pack: invalid reference page layout")
+ 		}
+@@ -14363,7 +14427,7 @@
+ func newPackRefs(entries []packEntry) *packRefs {
+ 	r := &packRefs{}
+ 	for _, e := range entries {
+-		if e.codec != packCodecRefPage {
++		if !isRefPage(e.codec) {
+ 			break
+ 		}
+ 		r.pages, r.size = append(r.pages, e), r.size+int64(e.logical)
+@@ -14450,7 +14514,7 @@
+ 		return nil, fmt.Errorf("pack: reading the reference's index rows: %w", err)
+ 	}
+ 	r := &packRefs{}
+-	for ; len(rows) > 0 && rows[48] == packCodecRefPage; rows = rows[packIndexEntrySize:] {
++	for ; len(rows) > 0 && isRefPage(rows[48]); rows = rows[packIndexEntrySize:] {
+ 		e := packEntry{sha: [32]byte(rows[:32]), off: binary.LittleEndian.Uint64(rows[32:]), stored: binary.LittleEndian.Uint32(rows[40:]),
+ 			logical: binary.LittleEndian.Uint32(rows[44:]), codec: rows[48], v2: id.v2}
+ 		if err := checkPackLengths(e.codec, e.stored, e.logical); err != nil || e.off+uint64(e.stored) > id.offset || r.size%refPageSize != 0 {
+@@ -14458,6 +14522,72 @@
+ 		}
+ 		r.pages, r.size = append(r.pages, e), r.size+int64(e.logical)
+ 	}
++	if slices.ContainsFunc(r.pages, func(e packEntry) bool { return e.codec == packCodecRefPreset }) {
++		r.load = func(got *[refMaxPages][]byte, need []int) error {
++			// One per-call flight for each referenced page: a dependent page
++			// and a direct request for its earlier anchor can join. The
++			// persisted format permits only the earlier independent parent.
++			var miss []int
++			for _, i := range need {
++				if i < 0 || i >= len(r.pages) {
++					return fmt.Errorf("reference page out of range (%w)", errChunkCorrupt)
++				}
++				if got[i] = refPageCache.get(refPageKey{path, i}); got[i] == nil {
++					miss = append(miss, i)
++				}
++			}
++			if len(miss) == 0 {
++				return nil
++			}
++			f, err := openPack(path)
++			if err != nil {
++				return err
++			}
++			defer f.Close()
++			var once [refMaxPages]sync.Once
++			var out [refMaxPages][]byte
++			var result [refMaxPages]error
++			var load func(int) ([]byte, error)
++			load = func(i int) ([]byte, error) {
++				if i < 0 || i >= len(r.pages) {
++					return nil, fmt.Errorf("reference page out of range (%w)", errChunkCorrupt)
++				}
++				once[i].Do(func() {
++					if b := refPageCache.get(refPageKey{path, i}); b != nil {
++						out[i] = b
++						return
++					}
++					e := r.pages[i]
++					buf := make([]byte, e.stored)
++					for try := range 2 {
++						if _, result[i] = f.ReadAt(buf, int64(e.off)); result[i] != nil {
++							return
++						}
++						if e.codec == packCodecRefPreset {
++							out[i], result[i] = r.decodePresetRefPage(i, buf, e.logical, e.sha, load)
++						} else {
++							out[i], result[i] = decodeRefPage(buf, e.logical, e.sha)
++						}
++						if result[i] == nil {
++							refPageCache.put(refPageKey{path, i}, out[i])
++							return
++						}
++						if try == 0 {
++							f.invalidate(int64(e.off), int64(len(buf)))
++						}
++					}
++				})
++				return out[i], result[i]
++			}
++			errs := make([]error, len(miss))
++			rgParallel(len(miss), min(runtime.GOMAXPROCS(0), 4), func(k int) {
++				i := miss[k]
++				got[i], errs[k] = load(i)
++			})
++			return errors.Join(errs...)
++		}
++		return r, nil
++	}
+ 	r.load = func(got *[refMaxPages][]byte, need []int) error {
+ 		var miss []int
+ 		for _, i := range need {
+@@ -14503,21 +14633,38 @@
+ func fileRefs(f io.ReaderAt, entries []packEntry) *packRefs {
+ 	r := newPackRefs(entries)
+ 	done := make([][]byte, len(r.pages))
++	var load func(int) ([]byte, error)
++	load = func(i int) ([]byte, error) {
++		if i < 0 || i >= len(r.pages) {
++			return nil, fmt.Errorf("reference page out of range (%w)", errChunkCorrupt)
++		}
++		if done[i] == nil {
++			e := r.pages[i]
++			buf := make([]byte, e.stored)
++			if _, err := f.ReadAt(buf, int64(e.off)); err != nil {
++				return nil, err
++			}
++			var b []byte
++			var err error
++			if e.codec == packCodecRefPreset {
++				b, err = r.decodePresetRefPage(i, buf, e.logical, e.sha, load)
++			} else {
++				b, err = decodeRefPage(buf, e.logical, e.sha)
++			}
++			if err != nil {
++				return nil, err
++			}
++			done[i] = b
++		}
++		return done[i], nil
++	}
+ 	r.load = func(got *[refMaxPages][]byte, need []int) error {
+ 		for _, i := range need {
+-			if done[i] == nil {
+-				e := r.pages[i]
+-				buf := make([]byte, e.stored)
+-				if _, err := f.ReadAt(buf, int64(e.off)); err != nil {
+-					return err
+-				}
+-				b, err := decodeRefPage(buf, e.logical, e.sha)
+-				if err != nil {
+-					return err
+-				}
+-				done[i] = b
++			b, err := load(i)
++			if err != nil {
++				return err
+ 			}
+-			got[i] = done[i]
++			got[i] = b
+ 		}
+ 		return nil
+ 	}
+@@ -14596,12 +14743,13 @@
+ 
+ // packRefEnc is a reference being used to stage a pack: read-only once built.
+ type packRefEnc struct {
+-	data  []byte
+-	tab   []uint32 // hash of a refMinMatch window at every 4th position -> position+1
+-	shift uint
+-	pages [][]byte // stored payloads
+-	sums  [][32]byte
+-	held  map[[32]byte][]byte // verified bytes of batch records read during construction
++	data       []byte
++	tab        []uint32 // hash of a refMinMatch window at every 4th position -> position+1
++	shift      uint
++	pages      [][]byte // stored payloads
++	pagePreset []bool   // non-nil only when the one-level preset candidate pays
++	sums       [][32]byte
++	held       map[[32]byte][]byte // verified bytes of batch records read during construction
+ }
+ 
+ func refHash(b []byte) uint64 {
+@@ -14875,6 +15023,7 @@
+ 	}
+ 	// The saving is measured on records spread over the batch, against the codings the pack would use without it.
+ 	var sampled, plain, rel int64
++	var pageUses [][]int
+ 	preset := comp.preset
+ 	step := max(1, int(total/refSampleBytes))
+ 	for i := step / 2; i < len(batch); i += step {
+@@ -14886,8 +15035,13 @@
+ 		z, _ := comp.encode(b)
+ 		sampled, plain = sampled+int64(len(b)), plain+int64(len(z))
+ 		comp.ref, comp.preset = r, false
+-		z, _ = comp.encode(b)
++		z, kind := comp.encode(b)
+ 		rel += int64(len(z))
++		if packRefPresetOn && kind == packCodecRel {
++			if use, ok := referencePageTouches(comp.relCS, int64(len(r.data))); ok {
++				pageUses = append(pageUses, use)
++			}
++		}
+ 	}
+ 	comp.ref, comp.preset = nil, preset
+ 	if sampled == 0 {
+@@ -14900,10 +15054,177 @@
+ 	if save := float64(plain-rel)*scale - float64(cost); save < max(float64(plain)*scale/64, refMinBytes) {
+ 		return nil, nil
+ 	}
++	if packRefPresetOn {
++		// Match the incumbent format's economic admission threshold on
++		// estimated whole selected pack bytes, not reference-only bytes.
++		minGain := max(int64(refMinBytes), int64((float64(rel)*scale+float64(cost))/64))
++		if err := chooseRefPreset(r, pageUses, minGain, pause); err != nil {
++			return nil, err
++		}
++	}
+ 	r.held = held
+ 	return r, nil
+ }
+ 
++// referencePageTouches walks the actual copy list produced by the encoder.
++// Its exact page footprint is sufficient to price one-level anchors; it
++// never serves bytes and does not replace any record verification.
++func referencePageTouches(cs []byte, size int64) ([]int, bool) {
++	var used [refMaxPages]bool
++	var next int64
++	for len(cs) > 0 {
++		ln, a := binary.Uvarint(cs)
++		if a <= 0 {
++			return nil, false
++		}
++		n, b := binary.Uvarint(cs[a:])
++		if b <= 0 {
++			return nil, false
++		}
++		d, c := binary.Varint(cs[a+b:])
++		if c <= 0 || ln > uint64(size) || n == 0 || n > uint64(size) || d > size || d < -2*size {
++			return nil, false
++		}
++		cs = cs[a+b+c:]
++		off := next + int64(ln) + d
++		if off < 0 || off+int64(n) > size {
++			return nil, false
++		}
++		for p := off / refPageSize; p <= (off+int64(n)-1)/refPageSize; p++ {
++			used[p] = true
++		}
++		next = off + int64(n)
++	}
++	var out []int
++	for i, y := range used {
++		if y {
++			out = append(out, i)
++		}
++	}
++	return out, true
++}
++
++// chooseRefPreset tests earlier independent parents on half of the sampled
++// actual record footprints and confirms the aggregate cold cost on the other
++// half. It is a format prototype: page selection alone is not a native
++// service-performance qualification.
++func chooseRefPreset(r *packRefEnc, uses [][]int, minGain int64, pause func(int64) error) error {
++	n := len(r.pages)
++	if n < 2 || len(uses) < 8 {
++		return nil
++	}
++	seen := make([]int, n)
++	co := make([][]int, n)
++	for i := range co {
++		co[i] = make([]int, n)
++	}
++	for j, need := range uses {
++		if j%2 != 0 {
++			continue
++		}
++		for _, i := range need {
++			seen[i]++
++			for _, p := range need {
++				co[i][p]++
++			}
++		}
++	}
++	type choice struct {
++		b      []byte
++		parent int
++	}
++	cs := make([]choice, n)
++	for i, z := range r.pages {
++		best := choice{z, -1}
++		var possible []int
++		for j := 0; j < i; j++ {
++			if cs[j].parent < 0 && seen[i] > 0 && co[i][j] > 0 {
++				possible = append(possible, j)
++			}
++		}
++		slices.SortFunc(possible, func(a, b int) int {
++			return cmp.Or(cmp.Compare(co[i][b], co[i][a]), cmp.Compare(len(r.pages[a]), len(r.pages[b])), cmp.Compare(b, a))
++		})
++		page := r.data[i*refPageSize : min((i+1)*refPageSize, len(r.data))]
++		for _, p := range possible[:min(4, len(possible))] {
++			dict := r.data[p*refPageSize : (p+1)*refPageSize]
++			if pause != nil {
++				if err := pause(int64(len(dict) + len(page))); err != nil {
++					return err
++				}
++			}
++			var buf bytes.Buffer
++			w, err := flate.NewWriterDict(&buf, packDeflateLevel, dict)
++			if err != nil {
++				continue
++			}
++			if _, err = w.Write(page); err == nil {
++				err = w.Close()
++			} else {
++				w.Close()
++			}
++			if err != nil {
++				continue
++			}
++			z := buf.Bytes()
++			saving := len(r.pages[i]) - len(z) - 2
++			if saving <= 0 || int64(saving)*int64(seen[i]) < int64(seen[i]-co[i][p])*int64(len(r.pages[p])+4096) {
++				continue
++			}
++			if len(z)+2 >= len(best.b) {
++				continue
++			}
++			b := append([]byte{byte(p), 0}, z...)
++			out := make([]byte, len(page))
++			if err := inflateExact(out, b[2:], dict); err != nil || !bytes.Equal(out, page) {
++				continue
++			}
++			best = choice{b, p}
++		}
++		cs[i] = best
++	}
++	var gain int64
++	for i, z := range r.pages {
++		gain += int64(len(z) - len(cs[i].b))
++	}
++	if gain < minGain {
++		return nil
++	}
++	var old, new int64
++	for j, need := range uses {
++		if j%2 == 0 {
++			continue
++		}
++		var touched, extra [refMaxPages]bool
++		for _, i := range need {
++			touched[i] = true
++			old += int64(len(r.pages[i]))
++			new += int64(len(cs[i].b))
++		}
++		for _, i := range need {
++			if p := cs[i].parent; p >= 0 && !touched[p] {
++				extra[p] = true
++			}
++		}
++		for p, yes := range extra {
++			if yes {
++				new += int64(len(cs[p].b) + 4096)
++			}
++		}
++	}
++	if new > old {
++		return nil
++	}
++	r.pagePreset = make([]bool, n)
++	for i, c := range cs {
++		if c.parent >= 0 {
++			r.pages[i], r.pagePreset[i] = c.b, true
++		}
++	}
++
++	return nil
++}
++
+ // =============================================================================
+ // 4c. Coalesced packed reads
+ //
+@@ -45649,7 +45970,11 @@
+ 			if comp.preset = false; ref != nil {
+ 				preset, comp.ref = nil, ref
+ 				for i, z := range ref.pages {
+-					b.addEncoded(ref.sums[i], min(refPageSize, len(ref.data)-i*refPageSize), z, packCodecRefPage)
++					codec := packCodecRefPage
++					if ref.pagePreset != nil && ref.pagePreset[i] {
++						codec = packCodecRefPreset
++					}
++					b.addEncoded(ref.sums[i], min(refPageSize, len(ref.data)-i*refPageSize), z, codec)
+ 				}
+ 				disk := read
+ 				read = func(sum [32]byte) ([]byte, error) {
+@@ -46152,7 +46477,7 @@
+ 	// One pass finds the store format version and the features the records
+ 	// need; the features are then recorded in a fixed order.
+ 	need := storeFormatVersionPacked
+-	var v2, native, bigDict, blocked, preset, static, ref bool
++	var v2, native, bigDict, blocked, preset, static, ref, refPreset bool
+ 	root, rooted := packRootOf(entries)
+ 	rooted = rooted && info.id == hex.EncodeToString(root[:])
+ 	for _, e := range entries {
+@@ -46173,6 +46498,8 @@
+ 			static = true
+ 		case packCodecRefPage, packCodecRel:
+ 			ref = true
++		case packCodecRefPreset:
++			ref, refPreset = true, true
+ 		}
+ 		need = storeFormatVersionCompressed
+ 	}
+@@ -46186,7 +46513,7 @@
+ 	for _, f := range []struct {
+ 		on   bool
+ 		name string
+-	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}} {
++	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}, {refPreset, packRefPresetFeature}} {
+ 		if !f.on {
+ 			continue
+ 		}
+@@ -114849,7 +115176,7 @@
+ 	// Journal-shape features (DF40) describe journal frames and history files, which a
+ 	// revert never rewrites: they stay too.
+ 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
+-		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packNativeFeature && x != packStaticFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
++		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRefPresetFeature && x != packNativeFeature && x != packStaticFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
+ 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
+ 			x != journalCompact2Feature && x != manifestBinFeature && x != manifestCompactFeature // manifest records stay too (DF71)
+ 	})
+@@ -147458,7 +147785,7 @@
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != packStaticFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != packStaticFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRefPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
+ 			return x
+ 		}
+ 	}

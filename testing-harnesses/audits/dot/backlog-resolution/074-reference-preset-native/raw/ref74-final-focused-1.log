@@ -1,0 +1,105 @@
+=== RUN   TestBacklogRef74PublicationCut
+=== RUN   TestBacklogRef74PublicationCut/pack-before-publish
+2026/12/22 18:40:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogRef74PublicationCut/pack-after-rename
+2026/12/22 18:40:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBacklogRef74PublicationCut (10.33s)
+    --- PASS: TestBacklogRef74PublicationCut/pack-before-publish (4.87s)
+    --- PASS: TestBacklogRef74PublicationCut/pack-after-rename (5.45s)
+=== RUN   TestBacklogRef74Lifecycle
+=== RUN   TestBacklogRef74Lifecycle/0
+2026/12/22 18:40:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_ref74_lifecycle_test.go:164: arm=0 preset=0 actual_objects=36 remote whole GETs=6 bytes=161049 elapsed=22.152543ms
+=== RUN   TestBacklogRef74Lifecycle/1
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_ref74_lifecycle_test.go:164: arm=1 preset=16 actual_objects=36 remote whole GETs=7 bytes=141383 elapsed=92.436761ms
+--- PASS: TestBacklogRef74Lifecycle (1.70s)
+    --- PASS: TestBacklogRef74Lifecycle/0 (0.92s)
+    --- PASS: TestBacklogRef74Lifecycle/1 (0.75s)
+=== RUN   TestDF132StagesPaidReference
+--- PASS: TestDF132StagesPaidReference (2.53s)
+=== RUN   TestDF132RefusesUnpaidReference
+--- PASS: TestDF132RefusesUnpaidReference (0.09s)
+=== RUN   TestDF132FallsBackWithoutMembers
+--- PASS: TestDF132FallsBackWithoutMembers (0.56s)
+=== RUN   TestDF132StoreLifecycle
+--- PASS: TestDF132StoreLifecycle (1.72s)
+=== RUN   TestDF132Damage
+=== RUN   TestDF132Damage/page
+=== RUN   TestDF132Damage/record
+=== RUN   TestDF132Damage/index
+--- PASS: TestDF132Damage (2.74s)
+    --- PASS: TestDF132Damage/page (1.46s)
+    --- PASS: TestDF132Damage/record (0.61s)
+    --- PASS: TestDF132Damage/index (0.54s)
+=== RUN   TestDF132PublicationKill
+=== RUN   TestDF132PublicationKill/pack-after-sync
+=== RUN   TestDF132PublicationKill/pack-before-publish
+=== RUN   TestDF132PublicationKill/pack-after-rename
+--- PASS: TestDF132PublicationKill (4.05s)
+    --- PASS: TestDF132PublicationKill/pack-after-sync (1.49s)
+    --- PASS: TestDF132PublicationKill/pack-before-publish (1.20s)
+    --- PASS: TestDF132PublicationKill/pack-after-rename (1.24s)
+=== RUN   TestDF132Layout
+--- PASS: TestDF132Layout (0.00s)
+=== RUN   TestDF132Programs
+--- PASS: TestDF132Programs (0.06s)
+=== RUN   TestDF132TransferAndOffload
+2026/12/22 18:41:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:41:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:41:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:41:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:41:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:41:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:41:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:41:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:41:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 18:41:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF132TransferAndOffload (0.71s)
+=== RUN   TestDF132OnlineReplacement
+--- PASS: TestDF132OnlineReplacement (5.08s)
+=== RUN   TestDF135BlockRoundTrip
+--- PASS: TestDF135BlockRoundTrip (0.32s)
+=== RUN   TestDF135RepetitiveText
+--- PASS: TestDF135RepetitiveText (0.06s)
+=== RUN   TestDF135BlockDamage
+--- PASS: TestDF135BlockDamage (0.32s)
+=== RUN   TestDF135StaticFrames
+    zeros3_df135_test.go:204: json, two bases "": 25278 -> 19958 bytes, 9 static frames
+    zeros3_df135_test.go:204: json, two bases "hot": 25278 -> 19958 bytes, 9 static frames
+    zeros3_df135_test.go:204: relocated code "": 65570 -> 47603 bytes, 5 static frames
+    zeros3_df135_test.go:204: relocated code "hot": 65570 -> 47603 bytes, 5 static frames
+    zeros3_df135_test.go:204: random "": 5105 -> 5105 bytes, 0 static frames
+    zeros3_df135_test.go:204: random "hot": 5105 -> 5105 bytes, 0 static frames
+--- PASS: TestDF135StaticFrames (1.06s)
+=== RUN   TestDF135StaticFrameMalformed
+--- PASS: TestDF135StaticFrameMalformed (0.71s)
+=== RUN   TestDF135ZW4
+--- PASS: TestDF135ZW4 (0.82s)
+=== RUN   TestDF135StaticFrameLifecycle
+--- PASS: TestDF135StaticFrameLifecycle (2.80s)
+=== RUN   TestDF135StaticRecords
+--- PASS: TestDF135StaticRecords (2.36s)
+=== RUN   TestDF135ColdCoder
+--- PASS: TestDF135ColdCoder (4.09s)
+=== RUN   TestDF135StaticRecordChoice
+--- PASS: TestDF135StaticRecordChoice (0.02s)
+=== RUN   TestDF135WithReference
+--- PASS: TestDF135WithReference (1.04s)
+PASS
