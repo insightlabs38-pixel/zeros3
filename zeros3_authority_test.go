@@ -1536,7 +1536,8 @@ func TestAuthorityClosureSyncImportRejectsBadPayload(t *testing.T) {
 }
 
 func TestAuthorityNativeClosureTransferAndInterruption(t *testing.T) {
-	l := authMigratedLab(t)
+	l := authHistoryLab(t, 121, 4, 1_000_000)
+	l.migrate(AuthPolicy{MinSaving: 0.05, noStaticFrames: true}) // the peer below knows no xd5
 	l.reclaim()
 	src, dst := AuthTransferMode(l.s.AuthorityCaps(), l.s.AuthorityCaps()), AuthTransferMode(l.s.AuthorityCaps(), AuthCaps{StoreFormat: storeFormatVersionManaged, MaxDepth: 4})
 	if src != "native" || dst != "materialize" {
@@ -7175,6 +7176,7 @@ func TestAuthorityHardCodecsAdmissionAndExactness(t *testing.T) {
 // The hardcodec feature lifecycle: builds that predate the replay refuse the store, an imported closure
 // brings the feature along, and revert -all clears it so every older build opens the store again.
 func TestAuthorityHardCodecsFeatureLifecycle(t *testing.T) {
+	dfPackDeflate(t) // pack features stay after a revert
 	df40LegacyForms(t, "the older build must refuse by this test's feature, not by a DF40 one")
 	c1 := buildBinaryAt(t, "b1d5e555c03ade67671bc16e3e89c906cf25f1af") // Z4-C1: authority and zn7, no hardcodec
 	pre := buildOldBinary(t)                                           // before authority
@@ -7254,7 +7256,8 @@ func TestAuthorityHardCodecsFeatureLifecycle(t *testing.T) {
 // (Parquet recipes with streaming-Brotli pages). A build that predates either refuses the store and names the
 // feature, nothing changes on disk, and revert -all clears the feature.
 func TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds(t *testing.T) {
-	noPackRefs(t)
+	noPackRefs(t) // pack features stay after a revert
+	dfPackDeflate(t)
 	df40LegacyForms(t, "the older build must refuse by this test's feature, not by a DF40 one")
 	// The feature under test must be the only one the older build lacks: a case whose older build predates
 	// "recgroup" (B9) uses the legacy record layout fixture; one whose older build reads grouped records runs

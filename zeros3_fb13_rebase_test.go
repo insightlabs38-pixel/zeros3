@@ -72,6 +72,7 @@ func fb13RetentionFixture(t *testing.T, versions [][]byte, snapshot bool) (*auth
 }
 
 func TestFB13LocalizedRebaseRecovery(t *testing.T) {
+	noPackRefs(t)                   // with a pack reference the versions share their bytes and no rebase pays
 	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	versions := [][]byte{genRandomBytes(1180, 512<<10)}
 	for i := uint64(1); i <= 7; i++ {
