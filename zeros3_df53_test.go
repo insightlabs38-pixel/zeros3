@@ -192,6 +192,9 @@ func TestDF53PredictedTrialsExact(t *testing.T) {
 	// With the plan cache: a pass whose shortlists are gone but whose estimates are cached predicts from them.
 	rgPredictBytes = orig
 	cdir := filepath.Join(l.s.root, rgPlanCacheDir)
+	small := rgPlanSmallEntry
+	rgPlanSmallEntry = -1 // DF125: every entry in a file of its own, so the kinds below can be removed
+	t.Cleanup(func() { rgPlanSmallEntry = small })
 	os.RemoveAll(cdir)
 	cref := df24Graph(t, l.s, OptimizePolicy{noWarmVerify: true})
 	ds, _ := filepath.Glob(filepath.Join(cdir, "D*"))
