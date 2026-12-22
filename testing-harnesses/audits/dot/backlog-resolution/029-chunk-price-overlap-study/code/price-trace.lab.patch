@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108307,6 +108307,35 @@
+ }
+ 
+ // contentPrice is packPriceLen of the verified content of sum, or fallback when it cannot be read.
++var backlogPrices struct {
++	mu                      sync.Mutex
++	active                  map[[32]byte]int
++	misses, dup, peak, fail int
++}
++
++func backlogPriceBegin(sum [32]byte) {
++	backlogPrices.mu.Lock()
++	defer backlogPrices.mu.Unlock()
++	if backlogPrices.active == nil {
++		backlogPrices.active = make(map[[32]byte]int)
++	}
++	backlogPrices.misses++
++	if backlogPrices.active[sum] > 0 {
++		backlogPrices.dup++
++	}
++	backlogPrices.active[sum]++
++	if len(backlogPrices.active) > backlogPrices.peak {
++		backlogPrices.peak = len(backlogPrices.active)
++	}
++}
++func backlogPriceEnd(sum [32]byte) {
++	backlogPrices.mu.Lock()
++	defer backlogPrices.mu.Unlock()
++	backlogPrices.active[sum]--
++	if backlogPrices.active[sum] == 0 {
++		delete(backlogPrices.active, sum)
++	}
++}
+ func (s *Store) contentPrice(sum [32]byte, fallback int64) int64 {
+ 	m := &s.prices
+ 	if chunkPriceMemoEntries > 0 {
+@@ -108322,8 +108351,13 @@
+ 			return v
+ 		}
+ 	}
++	backlogPriceBegin(sum)
++	defer backlogPriceEnd(sum)
+ 	data, err := s.casRead(sum) // SHA-256 verified
+ 	if err != nil {
++		backlogPrices.mu.Lock()
++		backlogPrices.fail++
++		backlogPrices.mu.Unlock()
+ 		return fallback
+ 	}
+ 	v := packPriceLen(data)
