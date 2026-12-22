@@ -13,4 +13,5 @@
 - Suites on the freeze: 2 failures, both load-dependent and on the baseline too (raw/suites.txt).
 - Held-out set 1 found a defect (records of a few bytes failed publication validation and the pass repeated); fixed and tested. Set 1 is development data now.
 - Held-out set 2: code/held2.tsv, fixed before its fetch.
-- Remaining: freeze 2, suites and held-out set 2 (store, CPU, reads, retained lifecycle), release-history control, report.
+- Freeze 2: commit 3e4f9e11c, engine blob 134950ee7, before set 2 was fetched.
+- Remaining: suites and held-out set 2 (store, CPU, reads, retained lifecycle) on freeze 2, release-history control, report.
