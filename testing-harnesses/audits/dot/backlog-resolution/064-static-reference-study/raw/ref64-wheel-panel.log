@@ -1,0 +1,51 @@
+=== RUN   TestBacklogRef64
+=== RUN   TestBacklogRef64/Apache_2k.log
+    zeros3_backlog_ref64_test.go:56: native refused reference, records=21
+=== RUN   TestBacklogRef64/HDFS_2k.log
+    zeros3_backlog_ref64_test.go:56: native refused reference, records=36
+=== RUN   TestBacklogRef64/BGL_2k.log
+    zeros3_backlog_ref64_test.go:56: native refused reference, records=39
+=== RUN   TestBacklogRef64/Hadoop_2k.log
+    zeros3_backlog_ref64_test.go:56: native refused reference, records=47
+=== RUN   TestBacklogRef64/Linux_2k.log
+    zeros3_backlog_ref64_test.go:56: native refused reference, records=27
+=== RUN   TestBacklogRef64/OpenSSH_2k.log
+    zeros3_backlog_ref64_test.go:56: native refused reference, records=28
+=== RUN   TestBacklogRef64/Spark_2k.log
+    zeros3_backlog_ref64_test.go:56: native refused reference, records=24
+=== RUN   TestBacklogRef64/Zookeeper_2k.log
+    zeros3_backlog_ref64_test.go:56: native refused reference, records=35
+=== RUN   TestBacklogRef64/native-source-0
+    zeros3_backlog_ref64_test.go:56: native refused reference, records=115
+=== RUN   TestBacklogRef64/native-source-1
+    zeros3_backlog_ref64_test.go:56: native refused reference, records=115
+=== RUN   TestBacklogRef64/native-source-2
+    zeros3_backlog_ref64_test.go:56: native refused reference, records=106
+=== RUN   TestBacklogRef64/wheels-corpus
+    zeros3_backlog_ref64_test.go:78: records=72 ref=23649 pages=1 pages_win=1 page_bytes=21866/21550 page_extra_encode=2.568945ms rel=72 rel_win=72 rel_bytes=1113327/1082503 rel_extra_encode=54.263873ms
+=== RUN   TestBacklogRef64/wheels-holdout
+    zeros3_backlog_ref64_test.go:78: records=44 ref=120988 pages=4 pages_win=2 page_bytes=120988/120164 page_extra_encode=5.477223ms rel=35 rel_win=35 rel_bytes=2035338/2006698 rel_extra_encode=117.297099ms
+=== RUN   TestBacklogRef64/wheels-confirmation-wheels
+    zeros3_backlog_ref64_test.go:78: records=28 ref=146847 pages=5 pages_win=4 page_bytes=146847/144805 page_extra_encode=8.850176ms rel=17 rel_win=16 rel_bytes=512743/506562 rel_extra_encode=36.280573ms
+=== RUN   TestBacklogRef64/wheels-extra-multidict
+    zeros3_backlog_ref64_test.go:78: records=92 ref=246849 pages=8 pages_win=7 page_bytes=246849/246376 page_extra_encode=13.043106ms rel=25 rel_win=25 rel_bytes=904209/886781 rel_extra_encode=56.489135ms
+=== RUN   TestBacklogRef64/wheels-extra-xxhash
+    zeros3_backlog_ref64_test.go:56: native refused reference, records=74
+--- PASS: TestBacklogRef64 (1.34s)
+    --- PASS: TestBacklogRef64/Apache_2k.log (0.00s)
+    --- PASS: TestBacklogRef64/HDFS_2k.log (0.00s)
+    --- PASS: TestBacklogRef64/BGL_2k.log (0.00s)
+    --- PASS: TestBacklogRef64/Hadoop_2k.log (0.00s)
+    --- PASS: TestBacklogRef64/Linux_2k.log (0.00s)
+    --- PASS: TestBacklogRef64/OpenSSH_2k.log (0.00s)
+    --- PASS: TestBacklogRef64/Spark_2k.log (0.00s)
+    --- PASS: TestBacklogRef64/Zookeeper_2k.log (0.00s)
+    --- PASS: TestBacklogRef64/native-source-0 (0.00s)
+    --- PASS: TestBacklogRef64/native-source-1 (0.00s)
+    --- PASS: TestBacklogRef64/native-source-2 (0.00s)
+    --- PASS: TestBacklogRef64/wheels-corpus (0.26s)
+    --- PASS: TestBacklogRef64/wheels-holdout (0.28s)
+    --- PASS: TestBacklogRef64/wheels-confirmation-wheels (0.13s)
+    --- PASS: TestBacklogRef64/wheels-extra-multidict (0.35s)
+    --- PASS: TestBacklogRef64/wheels-extra-xxhash (0.00s)
+PASS

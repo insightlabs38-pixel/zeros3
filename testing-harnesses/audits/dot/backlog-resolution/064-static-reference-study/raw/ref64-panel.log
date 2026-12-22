@@ -1,0 +1,36 @@
+=== RUN   TestBacklogRef64
+=== RUN   TestBacklogRef64/Apache_2k.log
+    zeros3_backlog_ref64_test.go:39: native refused reference, records=21
+=== RUN   TestBacklogRef64/HDFS_2k.log
+    zeros3_backlog_ref64_test.go:39: native refused reference, records=36
+=== RUN   TestBacklogRef64/BGL_2k.log
+    zeros3_backlog_ref64_test.go:39: native refused reference, records=39
+=== RUN   TestBacklogRef64/Hadoop_2k.log
+    zeros3_backlog_ref64_test.go:39: native refused reference, records=47
+=== RUN   TestBacklogRef64/Linux_2k.log
+    zeros3_backlog_ref64_test.go:39: native refused reference, records=27
+=== RUN   TestBacklogRef64/OpenSSH_2k.log
+    zeros3_backlog_ref64_test.go:39: native refused reference, records=28
+=== RUN   TestBacklogRef64/Spark_2k.log
+    zeros3_backlog_ref64_test.go:39: native refused reference, records=24
+=== RUN   TestBacklogRef64/Zookeeper_2k.log
+    zeros3_backlog_ref64_test.go:39: native refused reference, records=35
+=== RUN   TestBacklogRef64/native-source-0
+    zeros3_backlog_ref64_test.go:39: native refused reference, records=115
+=== RUN   TestBacklogRef64/native-source-1
+    zeros3_backlog_ref64_test.go:39: native refused reference, records=115
+=== RUN   TestBacklogRef64/native-source-2
+    zeros3_backlog_ref64_test.go:39: native refused reference, records=106
+--- PASS: TestBacklogRef64 (0.18s)
+    --- PASS: TestBacklogRef64/Apache_2k.log (0.01s)
+    --- PASS: TestBacklogRef64/HDFS_2k.log (0.00s)
+    --- PASS: TestBacklogRef64/BGL_2k.log (0.01s)
+    --- PASS: TestBacklogRef64/Hadoop_2k.log (0.01s)
+    --- PASS: TestBacklogRef64/Linux_2k.log (0.01s)
+    --- PASS: TestBacklogRef64/OpenSSH_2k.log (0.00s)
+    --- PASS: TestBacklogRef64/Spark_2k.log (0.00s)
+    --- PASS: TestBacklogRef64/Zookeeper_2k.log (0.00s)
+    --- PASS: TestBacklogRef64/native-source-0 (0.00s)
+    --- PASS: TestBacklogRef64/native-source-1 (0.00s)
+    --- PASS: TestBacklogRef64/native-source-2 (0.00s)
+PASS
