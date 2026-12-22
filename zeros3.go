@@ -117,36 +117,36 @@ import (
 //    44184    Pack reclamation and repacking (`zeros3 repack`)
 //    46518    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    46978    Online maintenance: epochs, pins, live GC and repack (B4)
-//    51260    Optimization scheduling: dirty families, bounded slices (DF27)
-//    51919    Physical tiers: status and pack movement (`zeros3 tier`)
-//    52432    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    53665    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    58100    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    61396    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    62378    Delta sync client, credentials, and parallel transfer
-//    66990    Bulk logical-chunk transport (v2)
-//    67931    Recursive directory sync
-//    68861    Remote replication (`zeros3 replicate`)
-//    70231    Peer-assisted corruption repair (`zeros3 repair`)
-//    71206    Namespace (prefix/bucket) replication
-//    74111    Copy-on-write namespace fork (`zeros3 fork`)
-//    74319    Snapshots and restore
-//    76875    Structural diff and inspect (introspection)
-//    79531    Portable snapshot bundles (`zeros3 bundle`)
-//    81353    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    82233    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   102038    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   114585    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   122919    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   124056    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   125469    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   126701    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   128156    Verified decoded-window cache (B9)
-//   130442    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   131798    Windowed and estimated similarity deltas (extracted dcore)
-//   134057    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   142220    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   148492    CLI dispatch, HTTP server/startup, and main
+//    51281    Optimization scheduling: dirty families, bounded slices (DF27)
+//    51940    Physical tiers: status and pack movement (`zeros3 tier`)
+//    52453    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    53686    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    58121    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    61417    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    62399    Delta sync client, credentials, and parallel transfer
+//    67011    Bulk logical-chunk transport (v2)
+//    67952    Recursive directory sync
+//    68882    Remote replication (`zeros3 replicate`)
+//    70252    Peer-assisted corruption repair (`zeros3 repair`)
+//    71227    Namespace (prefix/bucket) replication
+//    74132    Copy-on-write namespace fork (`zeros3 fork`)
+//    74340    Snapshots and restore
+//    76896    Structural diff and inspect (introspection)
+//    79552    Portable snapshot bundles (`zeros3 bundle`)
+//    81374    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    82254    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   102059    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   114606    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   122940    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   124077    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   125490    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   126722    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   128177    Verified decoded-window cache (B9)
+//   130463    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   131819    Windowed and estimated similarity deltas (extracted dcore)
+//   134078    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   142241    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   148513    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -48601,6 +48601,10 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 			rep.Canceled = errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)
 		}
 		if idle != nil && rep.foundNothing() {
+			// DF125: maintPackLoose's wake-up came before this key; without it an idle store slept past the due time.
+			if d := rep.LooseDue; d != nil && (idle.due.IsZero() || d.Before(idle.due)) {
+				idle.due = *d
+			}
 			s.maintIdleAt.Store(idle)
 		} else {
 			s.maintIdleAt.Store(nil)
@@ -49855,8 +49859,10 @@ func (s *Store) maintCarryExtra(need []tieredChunk, carry *packCarry, opt MaintO
 // and gain x quiet time reaches the same rent. Files are taken oldest first and
 // written in that order (arrival order, as a segment would have kept them), so
 // young files, the ones most likely to die soon, stay loose longest, and a
-// trickle of new files does not hold back the old ones. A file that does not
-// fit a block's slack (large chunks) never pays.
+// trickle of new files does not hold back the old ones. A file that fills its
+// last block (every chunk cut at the maximum size) has no slack and pays only by
+// its sampled compression (DF125): such chunks of a restored bundle, or of CDC
+// written back by an older build, stayed raw for good.
 //
 // Safety is the compact protocol run inside the online pass. The pack is
 // staged from verified reads, verified whole and durably published (and
@@ -49895,7 +49901,7 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 		size, alloc int64
 		mtime       time.Time
 	}
-	var cands []cand
+	var cands, tight []cand
 	var redundant []looseRedundant
 	st := s.packSnap()
 	recCost := packRecHdr(s.packFormatV2()) + packIndexEntrySize
@@ -49927,62 +49933,72 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 			if sys, ok := fi.Sys().(*syscall.Stat_t); ok {
 				alloc = sys.Blocks * 512
 			}
-			if alloc-fi.Size()-recCost <= 0 {
-				continue // no slack to win: a large chunk stays loose
+			c := cand{sum, fi.Size(), alloc, fi.ModTime()}
+			if alloc-fi.Size()-recCost > 0 {
+				cands = append(cands, c)
+			} else if opt.Compress && maintLooseSampleOn {
+				tight = append(tight, c) // fills its last block: only compression can pay
 			}
-			cands = append(cands, cand{sum, fi.Size(), alloc, fi.ModTime()})
 		}
 	}
-	if len(cands) == 0 {
-		return redundant, nil
-	}
-	slices.SortFunc(cands, func(a, b cand) int {
-		return cmp.Or(a.mtime.Compare(b.mtime), bytes.Compare(a.sum[:], b.sum[:]))
-	})
 	target := max(opt.TargetBytes, 1<<20)
 	maxBytes := target * int64(max(opt.MaxSourcePacks, 1))
 	now := maintNow()
 	rent := archiveMinBenefit * float64(segMinSealBytes) * segRotateRentHours // byte-hours (DF85)
-	// keep is the stored fraction of a candidate's bytes in the pack.
-	keep := 1.0
-	if opt.Compress && maintLooseSampleOn {
-		sizes := make([]int64, len(cands))
-		sums := make([][32]byte, len(cands))
-		for i, c := range cands {
-			sizes[i], sums[i] = c.size, c.sum
-		}
-		keep = 1 - s.looseSaving(sums, sizes, newBlockCompressor(true, opt.BlockLog))
-	}
-	var alloc, packed, gain int64
-	take := 0
+	var batch []compactCandidate
 	var due time.Time
-	for k, c := range cands {
-		if packed+c.size+recCost > maxBytes {
-			break
-		}
-		alloc += c.alloc
-		packed += int64(keep*float64(c.size)) + recCost
-		gain = alloc - packed - segPackCost*(1+packed/target)
-		if gain <= 0 || float64(gain) < archiveMinBenefit*float64(alloc) {
+	var total int64 // stored bytes of the batch
+	// The two groups are priced apart (DF125): incompressible tight files must not hide what the others win.
+	for _, cands := range [][]cand{cands, tight} {
+		if len(cands) == 0 {
 			continue
 		}
-		need := time.Duration(min(rent/float64(gain), 24*365*100) * float64(time.Hour))
-		if at := c.mtime.Add(need); !now.Before(at) {
-			take = k + 1
-		} else if k == len(cands)-1 || due.IsZero() || at.Before(due) {
-			due = at
+		slices.SortFunc(cands, func(a, b cand) int {
+			return cmp.Or(a.mtime.Compare(b.mtime), bytes.Compare(a.sum[:], b.sum[:]))
+		})
+		// keep is the stored fraction of a candidate's bytes in the pack.
+		keep := 1.0
+		if opt.Compress && maintLooseSampleOn {
+			sizes := make([]int64, len(cands))
+			sums := make([][32]byte, len(cands))
+			for i, c := range cands {
+				sizes[i], sums[i] = c.size, c.sum
+			}
+			keep = 1 - s.looseSaving(sums, sizes, newBlockCompressor(true, opt.BlockLog))
+		}
+		var alloc, packed, gain, taken int64
+		take := 0
+		var next time.Time
+		for k, c := range cands {
+			if total+packed+c.size+recCost > maxBytes {
+				break
+			}
+			alloc += c.alloc
+			packed += int64(keep*float64(c.size)) + recCost
+			gain = alloc - packed - segPackCost*(1+packed/target)
+			if gain <= 0 || float64(gain) < archiveMinBenefit*float64(alloc) {
+				continue
+			}
+			need := time.Duration(min(rent/float64(gain), 24*365*100) * float64(time.Hour))
+			if at := c.mtime.Add(need); !now.Before(at) {
+				take, taken = k+1, packed
+			} else if k == len(cands)-1 || next.IsZero() || at.Before(next) {
+				next = at
+			}
+		}
+		total += taken
+		for _, c := range cands[:take] {
+			batch = append(batch, compactCandidate{sum: c.sum, size: c.size})
+		}
+		if take < len(cands) && !next.IsZero() && (due.IsZero() || next.Before(due)) {
+			due = next
 		}
 	}
-	if take < len(cands) && !due.IsZero() {
-		rep.LooseDue = &due
-		s.maintWakeAt(due)
+	if !due.IsZero() {
+		rep.LooseDue = &due // the scheduled runner wakes for it (maintainPass)
 	}
-	if take == 0 {
+	if len(batch) == 0 {
 		return redundant, nil
-	}
-	batch := make([]compactCandidate, take)
-	for i, c := range cands[:take] {
-		batch[i] = compactCandidate{sum: c.sum, size: c.size}
 	}
 	comp := newBlockCompressor(opt.Compress, opt.BlockLog)
 	read := func(sum [32]byte) ([]byte, error) { return s.casRead(sum) }
@@ -50025,12 +50041,16 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 // maintLooseSampleOn: false prices loose files as stored raw in their pack (the DF101 rule; a lab control).
 var maintLooseSampleOn = true
 
-// looseSampleBytes bounds the loose files one pass reads to estimate their compression (DF116).
-const looseSampleBytes = 256 << 10
+// looseSampleBytes bounds the loose files one pass reads to estimate their compression (DF116); looseSampleMax
+// is the bound for many bytes of candidates (DF125: 1/16 of them; 256 KiB is two or three large chunks).
+const (
+	looseSampleBytes = 256 << 10
+	looseSampleMax   = 4 << 20
+)
 
 // looseSaving estimates the fraction of the candidates' bytes the pack writer's codec saves (DF116), from whole
 // files at a byte position in each of rawSampleStrata equal ranges of the candidates (oldest first), read and
-// verified within looseSampleBytes; 0 when nothing could be sampled. DF101 priced a packed loose file at its
+// verified within the budget above; 0 when nothing could be sampled. DF101 priced a packed loose file at its
 // raw size, so only filesystem slack could pay for packing: authority pieces of 30-40 KiB never paid and
 // stayed loose and uncompressed for good (c-mix: 315 files, 12.0 MB allocated, 7.2 MB as DEFLATE).
 func (s *Store) looseSaving(sums [][32]byte, sizes []int64, comp *packCompressor) float64 {
@@ -50044,6 +50064,7 @@ func (s *Store) looseSaving(sums [][32]byte, sizes []int64, comp *packCompressor
 		return 0
 	}
 	seen := map[int]bool{}
+	budget := min(max(total/16, looseSampleBytes), looseSampleMax)
 	var read, saved int64
 	for _, k := range rawSampleOrder {
 		at := (2*int64(k) + 1) * total / (2 * rawSampleStrata)
@@ -50052,7 +50073,7 @@ func (s *Store) looseSaving(sums [][32]byte, sizes []int64, comp *packCompressor
 			continue
 		}
 		seen[i] = true
-		if read > 0 && read+sizes[i] > looseSampleBytes {
+		if read > 0 && read+sizes[i] > budget {
 			break
 		}
 		data, err := s.casRead(sums[i])
@@ -121114,7 +121135,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "0f21fc7576cac705f8a034a5847ca17a7f8abbe7f960bfa01a3b7a77667970ad"
+const rgProducerSource = "e68c009283135b0ea4046b7df530f9161af7e60b2202d67e4d42597d3ec32a0a"
 
 // END rgProducerSource
 
