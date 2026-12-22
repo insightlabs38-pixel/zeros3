@@ -1,0 +1,27 @@
+=== RUN   TestBacklogRef72
+=== RUN   TestBacklogRef72/certmgr-crd
+    zeros3_backlog_ref72_test.go:73: policy=no-extra-train lane=train pages=22 old_pages=108068 new_pages=98937 all_payloads=156073/146942 dependent=10 candidate_trials=14 elapsed=18.664338ms train=25 holdout=25 requests=25 extra_reads=0 extra_pages=0 cold_payload=2046174/1881958 extra_decoded=0
+    zeros3_backlog_ref72_test.go:73: policy=no-extra-train lane=holdout pages=22 old_pages=108068 new_pages=98937 all_payloads=156073/146942 dependent=10 candidate_trials=14 elapsed=18.664338ms train=25 holdout=25 requests=25 extra_reads=0 extra_pages=0 cold_payload=1872810/1724099 extra_decoded=0
+    zeros3_backlog_ref72_test.go:73: policy=cold-cost-train lane=train pages=22 old_pages=108068 new_pages=88156 all_payloads=156073/136161 dependent=14 candidate_trials=78 elapsed=71.603396ms train=25 holdout=25 requests=25 extra_reads=14 extra_pages=16 cold_payload=2046174/1779053 extra_decoded=524288
+    zeros3_backlog_ref72_test.go:73: policy=cold-cost-train lane=holdout pages=22 old_pages=108068 new_pages=88156 all_payloads=156073/136161 dependent=14 candidate_trials=78 elapsed=71.603396ms train=25 holdout=25 requests=25 extra_reads=12 extra_pages=15 cold_payload=1872810/1652616 extra_decoded=491520
+=== RUN   TestBacklogRef72/cldr-dates
+    zeros3_backlog_ref72_test.go:73: policy=no-extra-train lane=train pages=91 old_pages=296451 new_pages=294997 all_payloads=1066160/1064706 dependent=2 candidate_trials=2 elapsed=4.364484ms train=439 holdout=439 requests=439 extra_reads=0 extra_pages=0 cold_payload=36590529/36127013 extra_decoded=0
+    zeros3_backlog_ref72_test.go:73: policy=no-extra-train lane=holdout pages=91 old_pages=296451 new_pages=294997 all_payloads=1066160/1064706 dependent=2 candidate_trials=2 elapsed=4.364484ms train=439 holdout=439 requests=439 extra_reads=0 extra_pages=0 cold_payload=38826158/38281063 extra_decoded=0
+    zeros3_backlog_ref72_test.go:73: policy=cold-cost-train lane=train pages=91 old_pages=296451 new_pages=295735 all_payloads=1066160/1065444 dependent=2 candidate_trials=353 elapsed=230.245266ms train=439 holdout=439 requests=439 extra_reads=23 extra_pages=23 cold_payload=36590529/36367918 extra_decoded=753664
+    zeros3_backlog_ref72_test.go:73: policy=cold-cost-train lane=holdout pages=91 old_pages=296451 new_pages=295735 all_payloads=1066160/1065444 dependent=2 candidate_trials=353 elapsed=230.245266ms train=439 holdout=439 requests=439 extra_reads=23 extra_pages=23 cold_payload=38826158/38595197 extra_decoded=753664
+=== RUN   TestBacklogRef72/formatjs-locale
+    zeros3_backlog_ref72_test.go:73: policy=no-extra-train lane=train pages=256 old_pages=1030269 new_pages=1028143 all_payloads=8978385/8976259 dependent=20 candidate_trials=31 elapsed=18.909782ms train=662 holdout=661 requests=662 extra_reads=0 extra_pages=0 cold_payload=172258070/172171983 extra_decoded=0
+    zeros3_backlog_ref72_test.go:73: policy=no-extra-train lane=holdout pages=256 old_pages=1030269 new_pages=1028143 all_payloads=8978385/8976259 dependent=20 candidate_trials=31 elapsed=18.909782ms train=662 holdout=661 requests=661 extra_reads=11 extra_pages=12 cold_payload=175311658/175272759 extra_decoded=393216
+    zeros3_backlog_ref72_test.go:73: policy=cold-cost-train lane=train pages=256 old_pages=1030269 new_pages=1009084 all_payloads=8978385/8957200 dependent=63 candidate_trials=1005 elapsed=733.193456ms train=662 holdout=661 requests=662 extra_reads=201 extra_pages=322 cold_payload=172258070/167237374 extra_decoded=10551296
+    zeros3_backlog_ref72_test.go:73: policy=cold-cost-train lane=holdout pages=256 old_pages=1030269 new_pages=1009084 all_payloads=8978385/8957200 dependent=63 candidate_trials=1005 elapsed=733.193456ms train=662 holdout=661 requests=661 extra_reads=206 extra_pages=340 cold_payload=175311658/170240929 extra_decoded=11141120
+=== RUN   TestBacklogRef72/promop-crd
+    zeros3_backlog_ref72_test.go:73: policy=no-extra-train lane=train pages=37 old_pages=196353 new_pages=192276 all_payloads=369366/365289 dependent=5 candidate_trials=9 elapsed=6.648987ms train=72 holdout=71 requests=72 extra_reads=0 extra_pages=0 cold_payload=8672020/8578789 extra_decoded=0
+    zeros3_backlog_ref72_test.go:73: policy=no-extra-train lane=holdout pages=37 old_pages=196353 new_pages=192276 all_payloads=369366/365289 dependent=5 candidate_trials=9 elapsed=6.648987ms train=72 holdout=71 requests=71 extra_reads=4 extra_pages=4 cold_payload=8531798/8461816 extra_decoded=131072
+    zeros3_backlog_ref72_test.go:73: policy=cold-cost-train lane=train pages=37 old_pages=196353 new_pages=179332 all_payloads=369366/352345 dependent=16 candidate_trials=132 elapsed=104.823354ms train=72 holdout=71 requests=72 extra_reads=19 extra_pages=32 cold_payload=8672020/8094384 extra_decoded=1048576
+    zeros3_backlog_ref72_test.go:73: policy=cold-cost-train lane=holdout pages=37 old_pages=196353 new_pages=179332 all_payloads=369366/352345 dependent=16 candidate_trials=132 elapsed=104.823354ms train=72 holdout=71 requests=71 extra_reads=24 extra_pages=30 cold_payload=8531798/7932090 extra_decoded=983040
+--- PASS: TestBacklogRef72 (11.35s)
+    --- PASS: TestBacklogRef72/certmgr-crd (0.47s)
+    --- PASS: TestBacklogRef72/cldr-dates (1.07s)
+    --- PASS: TestBacklogRef72/formatjs-locale (9.38s)
+    --- PASS: TestBacklogRef72/promop-crd (0.43s)
+PASS

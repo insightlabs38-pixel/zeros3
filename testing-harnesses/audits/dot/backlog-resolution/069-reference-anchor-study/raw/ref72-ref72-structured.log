@@ -1,0 +1,15 @@
+=== RUN   TestBacklogRef72
+=== RUN   TestBacklogRef72/cldr-numbers
+    zeros3_backlog_ref72_test.go:73: policy=no-extra-train lane=train pages=256 old_pages=1037549 new_pages=1033676 all_payloads=2738280/2734407 dependent=16 candidate_trials=25 elapsed=12.912337ms train=1224 holdout=1224 requests=1224 extra_reads=0 extra_pages=0 cold_payload=111240238/111214052 extra_decoded=0
+    zeros3_backlog_ref72_test.go:73: policy=no-extra-train lane=holdout pages=256 old_pages=1037549 new_pages=1033676 all_payloads=2738280/2734407 dependent=16 candidate_trials=25 elapsed=12.912337ms train=1224 holdout=1224 requests=1224 extra_reads=45 extra_pages=45 cold_payload=112712892/112853300 extra_decoded=1474560
+    zeros3_backlog_ref72_test.go:73: policy=cold-cost-train lane=train pages=256 old_pages=1037549 new_pages=1020785 all_payloads=2738280/2721516 dependent=35 candidate_trials=946 elapsed=522.109179ms train=1224 holdout=1224 requests=1224 extra_reads=94 extra_pages=99 cold_payload=111240238/107917345 extra_decoded=3244032
+    zeros3_backlog_ref72_test.go:73: policy=cold-cost-train lane=holdout pages=256 old_pages=1037549 new_pages=1020785 all_payloads=2738280/2721516 dependent=35 candidate_trials=946 elapsed=522.109179ms train=1224 holdout=1224 requests=1224 extra_reads=142 extra_pages=159 cold_payload=112712892/109530447 extra_decoded=5210112
+=== RUN   TestBacklogRef72/gateway-crd
+    zeros3_backlog_ref72_test.go:73: policy=no-extra-train lane=train pages=22 old_pages=134525 new_pages=129547 all_payloads=279601/274623 dependent=5 candidate_trials=6 elapsed=5.121408ms train=85 holdout=84 requests=85 extra_reads=0 extra_pages=0 cold_payload=7581332/7371138 extra_decoded=0
+    zeros3_backlog_ref72_test.go:73: policy=no-extra-train lane=holdout pages=22 old_pages=134525 new_pages=129547 all_payloads=279601/274623 dependent=5 candidate_trials=6 elapsed=5.121408ms train=85 holdout=84 requests=84 extra_reads=6 extra_pages=6 cold_payload=8010350/7836364 extra_decoded=196608
+    zeros3_backlog_ref72_test.go:73: policy=cold-cost-train lane=train pages=22 old_pages=134525 new_pages=120476 all_payloads=279601/265552 dependent=16 candidate_trials=47 elapsed=46.660553ms train=85 holdout=84 requests=85 extra_reads=7 extra_pages=7 cold_payload=7581332/6854310 extra_decoded=229376
+    zeros3_backlog_ref72_test.go:73: policy=cold-cost-train lane=holdout pages=22 old_pages=134525 new_pages=120476 all_payloads=279601/265552 dependent=16 candidate_trials=47 elapsed=46.660553ms train=85 holdout=84 requests=84 extra_reads=9 extra_pages=10 cold_payload=8010350/7262028 extra_decoded=327680
+--- PASS: TestBacklogRef72 (2.89s)
+    --- PASS: TestBacklogRef72/cldr-numbers (2.46s)
+    --- PASS: TestBacklogRef72/gateway-crd (0.43s)
+PASS
