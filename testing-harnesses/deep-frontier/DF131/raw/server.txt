@@ -1,0 +1,41 @@
+== hold2 store, 2 rounds, rdbench (DF127), base = baseline server, new = frozen candidate
+first      base     n  31 sum_ms      595 p50    11.9 p90    58.8 max   104.2 | ttfb p50    2.7 max   10.6 | cpu_ms     1552 | hwm    60
+first      new      n  31 sum_ms      561 p50    11.9 p90    55.3 max    91.0 | ttfb p50    2.5 max   10.8 | cpu_ms     1452 | hwm    63
+first      new/base ms 0.92x ttfb_ms 1.00x cpu_ms 0.95x
+warm       base     n  31 sum_ms      208 p50     3.7 p90    18.3 max    36.5 | ttfb p50    0.7 max    2.5 | cpu_ms      451 | hwm   205
+warm       new      n  31 sum_ms      212 p50     3.5 p90    19.7 max    39.3 | ttfb p50    0.6 max    2.8 | cpu_ms      450 | hwm   199
+warm       new/base ms 0.93x ttfb_ms 0.95x cpu_ms 0.99x
+conc4    pass0 base     MB/s     557 cpu_ms    1125 p50   15.3 p90  103.0 max   257.8 hwm   210
+conc4    pass0 new      MB/s     594 cpu_ms    1020 p50   14.9 p90  111.1 max   220.1 hwm   196
+conc4    pass1 base     MB/s     766 cpu_ms     839 p50   10.6 p90   83.7 max   208.9 hwm   246
+conc4    pass1 new      MB/s     751 cpu_ms     773 p50   10.7 p90   80.6 max   172.0 hwm   248
+r1m        base     n 120 sum_ms      492 p50     2.3 p90     8.9 max    60.2 | ttfb p50    1.2 max   11.5 | cpu_ms      711 | hwm    81
+r1m        new      n 120 sum_ms      352 p50     2.2 p90     5.3 max    22.8 | ttfb p50    1.7 max   22.1 | cpu_ms      719 | hwm    79
+r1m        new/base ms 0.90x ttfb_ms 1.32x cpu_ms 1.10x
+r1m-again  base     n 120 sum_ms      312 p50     1.6 p90     3.3 max    38.1 | ttfb p50    0.7 max    9.2 | cpu_ms      393 | hwm   104
+r1m-again  new      n 120 sum_ms      214 p50     1.4 p90     3.3 max    15.3 | ttfb p50    0.8 max   15.1 | cpu_ms      370 | hwm    96
+r1m-again  new/base ms 0.83x ttfb_ms 1.20x cpu_ms 0.98x
+== dev store, 2 rounds, rdbench (DF127), base = baseline server, new = frozen candidate
+first      base     n  47 sum_ms     8782 p50    28.8 p90   448.0 max  2909.1 | ttfb p50    3.9 max   64.2 | cpu_ms    28300 | hwm   222
+first      new      n  47 sum_ms     6256 p50    30.4 p90   296.3 max  1754.7 | ttfb p50    4.4 max   23.8 | cpu_ms    19432 | hwm   261
+first      new/base ms 0.88x ttfb_ms 0.85x cpu_ms 0.91x
+warm       base     n  47 sum_ms     6905 p50     7.5 p90   228.6 max  2698.5 | ttfb p50    1.5 max   31.5 | cpu_ms    22283 | hwm   239
+warm       new      n  47 sum_ms     4903 p50     7.3 p90   186.6 max  1566.0 | ttfb p50    1.4 max   15.5 | cpu_ms    15116 | hwm   297
+warm       new/base ms 0.91x ttfb_ms 0.91x cpu_ms 0.96x
+conc4    pass0 base     MB/s     116 cpu_ms   26959 p50   53.1 p90 1240.6 max  6958.7 hwm   356
+conc4    pass0 new      MB/s     143 cpu_ms   21428 p50   49.4 p90 1119.6 max  5190.1 hwm   413
+conc4    pass1 base     MB/s     117 cpu_ms   26753 p50   53.5 p90 1278.8 max  6903.6 hwm   359
+conc4    pass1 new      MB/s     156 cpu_ms   19767 p50   56.4 p90 1124.1 max  4763.1 hwm   417
+r1m        base     n 120 sum_ms     2586 p50     4.2 p90    56.3 max   403.8 | ttfb p50    2.0 max  164.2 | cpu_ms     3179 | hwm   139
+r1m        new      n 120 sum_ms     1043 p50     3.1 p90    19.5 max   109.2 | ttfb p50    2.5 max  109.1 | cpu_ms     3074 | hwm   142
+r1m        new/base ms 0.65x ttfb_ms 1.25x cpu_ms 0.99x
+r1m-again  base     n 120 sum_ms     2130 p50     3.3 p90    59.4 max   290.3 | ttfb p50    1.7 max  140.6 | cpu_ms     2460 | hwm   153
+r1m-again  new      n 120 sum_ms      854 p50     2.6 p90    19.5 max    92.4 | ttfb p50    2.2 max   92.2 | cpu_ms     2413 | hwm   157
+r1m-again  new/base ms 0.64x ttfb_ms 1.29x cpu_ms 0.99x
+== small requests during whole reads (dev store; probes are 4 KiB of the vue objects)
+fg1      base     whole MB/s     94 | 4 KiB ms p50 1.48 p90 4.29 p99 6.07 max 8.56 | rounds 2 p99 6.2 6.0
+fg1      new      whole MB/s     81 | 4 KiB ms p50 1.47 p90 4.14 p99 7.97 max 8.73 | rounds 2 p99 7.7 8.3
+fg1      aa       whole MB/s     81 | 4 KiB ms p50 1.45 p90 3.47 p99 6.40 max 8.47 | rounds 2 p99 7.2 5.6
+fg2      base     whole MB/s    116 | 4 KiB ms p50 1.45 p90 4.69 p99 9.33 max 10.18 | rounds 2 p99 9.0 9.6
+fg2      new      whole MB/s    128 | 4 KiB ms p50 1.51 p90 3.85 p99 8.83 max 9.77 | rounds 2 p99 7.5 10.1
+fg2      aa       whole MB/s    116 | 4 KiB ms p50 1.51 p90 5.02 p99 8.63 max 11.49 | rounds 2 p99 7.8 9.5

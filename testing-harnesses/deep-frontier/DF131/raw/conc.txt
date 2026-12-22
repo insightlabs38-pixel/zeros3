@@ -1,0 +1,41 @@
+# DF131_CLIENTS random ranges of all dev deltas, 2.5 s each, caches start empty
+== base
+CONC	c1	64K	req/s=397	p50=0.51 p90=5.83 p99=37.76	cpu/req=2.92
+CONC	c1	256K	req/s=152	p50=1.33 p90=12.90 p99=99.54	cpu/req=7.97
+CONC	c1	1024K	req/s=56	p50=4.98 p90=45.26 p99=214.64	cpu/req=21.97
+CONC	c4	64K	req/s=1807	p50=0.37 p90=6.09 p99=24.69	cpu/req=2.17
+CONC	c4	256K	req/s=710	p50=1.07 p90=14.73 p99=71.59	cpu/req=5.54
+CONC	c4	1024K	req/s=224	p50=3.68 p90=49.96 p99=222.12	cpu/req=17.22
+CONC	c16	64K	req/s=1699	p50=0.46 p90=30.13 p99=132.88	cpu/req=2.31
+CONC	c16	256K	req/s=619	p50=1.22 p90=75.69 p99=335.58	cpu/req=6.37
+CONC	c16	1024K	req/s=224	p50=4.40 p90=172.83 p99=737.54	cpu/req=17.26
+== f2
+CONC	c1	64K	req/s=388	p50=0.49 p90=6.63 p99=41.66	cpu/req=2.94
+CONC	c1	256K	req/s=393	p50=0.84 p90=6.36 p99=27.62	cpu/req=6.31
+CONC	c1	1024K	req/s=164	p50=1.97 p90=14.97 p99=67.78	cpu/req=18.13
+CONC	c4	64K	req/s=1874	p50=0.37 p90=5.99 p99=24.24	cpu/req=2.11
+CONC	c4	256K	req/s=729	p50=1.08 p90=14.42 p99=68.46	cpu/req=5.38
+CONC	c4	1024K	req/s=261	p50=3.47 p90=47.05 p99=188.11	cpu/req=15.18
+CONC	c16	64K	req/s=1938	p50=0.41 p90=22.84 p99=118.12	cpu/req=2.03
+CONC	c16	256K	req/s=739	p50=0.98 p90=69.42 p99=317.74	cpu/req=5.32
+CONC	c16	1024K	req/s=261	p50=3.30 p90=171.00 p99=699.29	cpu/req=15.14
+== base
+CONC	c1	64K	req/s=396	p50=0.52 p90=6.32 p99=39.34	cpu/req=2.92
+CONC	c1	256K	req/s=152	p50=1.37 p90=14.56 p99=101.02	cpu/req=8.02
+CONC	c1	1024K	req/s=52	p50=6.43 p90=53.68 p99=246.23	cpu/req=23.60
+CONC	c4	64K	req/s=1757	p50=0.37 p90=6.31 p99=26.04	cpu/req=2.24
+CONC	c4	256K	req/s=725	p50=1.01 p90=14.76 p99=71.05	cpu/req=5.38
+CONC	c4	1024K	req/s=237	p50=3.68 p90=50.85 p99=208.90	cpu/req=16.43
+CONC	c16	64K	req/s=1676	p50=0.42 p90=29.91 p99=141.00	cpu/req=2.33
+CONC	c16	256K	req/s=653	p50=1.15 p90=73.83 p99=322.51	cpu/req=6.00
+CONC	c16	1024K	req/s=206	p50=3.83 p90=208.64 p99=964.09	cpu/req=18.50
+== f2
+CONC	c1	64K	req/s=401	p50=0.51 p90=6.56 p99=32.99	cpu/req=2.83
+CONC	c1	256K	req/s=410	p50=0.77 p90=6.01 p99=29.54	cpu/req=6.14
+CONC	c1	1024K	req/s=171	p50=1.83 p90=14.26 p99=70.12	cpu/req=17.63
+CONC	c4	64K	req/s=1881	p50=0.35 p90=5.83 p99=24.71	cpu/req=2.06
+CONC	c4	256K	req/s=740	p50=1.04 p90=14.11 p99=69.70	cpu/req=5.30
+CONC	c4	1024K	req/s=192	p50=4.86 p90=58.15 p99=244.99	cpu/req=20.53
+CONC	c16	64K	req/s=1778	p50=0.44 p90=27.95 p99=116.14	cpu/req=2.20
+CONC	c16	256K	req/s=678	p50=1.27 p90=75.28 p99=316.49	cpu/req=5.80
+CONC	c16	1024K	req/s=260	p50=3.79 p90=162.86 p99=766.06	cpu/req=15.19

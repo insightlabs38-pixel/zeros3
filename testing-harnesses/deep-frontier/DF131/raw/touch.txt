@@ -1,0 +1,185 @@
+# 1st, 2nd, 3rd read of the same random ranges, ms (medians); strong-profile stores; two runs each
+== base h-tomcat
+TOUCH	tomcat.tar.gz@3672	4K	32.988	33.786	25.939
+TOUCH	tomcat.tar.gz@3672	256K	42.660	45.717	35.148
+TOUCH	tomcat.tar.gz@ba89	4K	16.918	12.387	10.801
+TOUCH	tomcat.tar.gz@ba89	256K	66.319	67.073	61.180
+TOUCH	tomcat.tar.gz@a934	4K	12.593	11.528	8.708
+TOUCH	tomcat.tar.gz@a934	256K	60.329	58.318	62.474
+TOUCH	tomcat.tar.gz@c597	4K	9.486	9.499	7.772
+TOUCH	tomcat.tar.gz@c597	256K	65.783	73.282	64.555
+== base d-gemj
+TOUCH	nokogiri-java.gem@3c97	4K	8.753	8.860	8.194
+TOUCH	nokogiri-java.gem@3c97	256K	33.975	29.462	32.675
+TOUCH	nokogiri-java.gem@ce04	4K	7.892	6.739	6.825
+TOUCH	nokogiri-java.gem@ce04	256K	52.506	39.354	38.140
+TOUCH	nokogiri-java.gem@71cb	4K	9.624	11.693	12.263
+TOUCH	nokogiri-java.gem@71cb	256K	38.980	47.086	33.511
+TOUCH	nokogiri-java.gem@4068	4K	12.427	10.610	9.294
+TOUCH	nokogiri-java.gem@4068	256K	39.501	35.549	31.921
+== base c-sqla
+TOUCH	rel/c-sqla@fcff	4K	7.754	6.134	4.618
+TOUCH	rel/c-sqla@fcff	256K	86.170	93.562	77.713
+TOUCH	rel/c-sqla@0e72	4K	9.117	7.914	8.086
+TOUCH	rel/c-sqla@0e72	256K	89.517	77.864	82.802
+TOUCH	rel/c-sqla@4ff9	4K	8.178	7.018	3.735
+TOUCH	rel/c-sqla@4ff9	256K	54.232	40.178	28.954
+TOUCH	rel/c-sqla@6b98	4K	4.789	3.728	3.091
+TOUCH	rel/c-sqla@6b98	256K	48.188	45.561	43.879
+TOUCH	rel/c-sqla@301f	4K	3.477	3.375	2.840
+TOUCH	rel/c-sqla@301f	256K	85.856	89.617	69.899
+== base c-esb
+TOUCH	rel/c-esb@e169	4K	2.113	2.204	0.523
+TOUCH	rel/c-esb@e169	256K	6.747	5.005	3.618
+TOUCH	rel/c-esb@fd49	4K	0.952	1.053	0.346
+TOUCH	rel/c-esb@fd49	256K	3.191	2.708	1.668
+TOUCH	rel/c-esb@5186	4K	1.130	1.654	0.162
+TOUCH	rel/c-esb@5186	256K	5.056	4.341	2.265
+TOUCH	rel/c-esb@44eb	4K	1.115	1.234	0.123
+TOUCH	rel/c-esb@44eb	256K	5.238	4.903	2.204
+TOUCH	rel/c-esb@8dff	4K	2.974	1.655	0.577
+TOUCH	rel/c-esb@8dff	256K	5.645	5.550	1.890
+TOUCH	rel/c-esb@c638	4K	2.981	2.750	0.769
+TOUCH	rel/c-esb@c638	256K	6.400	6.246	2.370
+TOUCH	rel/c-esb@aafa	4K	0.911	0.842	0.117
+TOUCH	rel/c-esb@aafa	256K	2.306	2.815	1.772
+TOUCH	rel/c-esb@0c65	4K	3.518	3.485	0.541
+TOUCH	rel/c-esb@0c65	256K	3.490	3.683	1.440
+== f2 h-tomcat
+TOUCH	tomcat.tar.gz@3672	4K	33.079	39.442	0.071
+TOUCH	tomcat.tar.gz@3672	256K	44.896	57.234	0.153
+TOUCH	tomcat.tar.gz@ba89	4K	12.399	24.320	0.049
+TOUCH	tomcat.tar.gz@ba89	256K	70.842	67.660	0.157
+TOUCH	tomcat.tar.gz@a934	4K	12.382	20.257	0.049
+TOUCH	tomcat.tar.gz@a934	256K	71.211	64.008	0.159
+TOUCH	tomcat.tar.gz@c597	4K	8.699	10.878	0.050
+TOUCH	tomcat.tar.gz@c597	256K	40.376	41.439	0.178
+== f2 d-gemj
+TOUCH	nokogiri-java.gem@3c97	4K	9.008	10.853	0.135
+TOUCH	nokogiri-java.gem@3c97	256K	33.964	44.023	0.267
+TOUCH	nokogiri-java.gem@ce04	4K	8.055	7.824	0.108
+TOUCH	nokogiri-java.gem@ce04	256K	42.137	45.187	0.229
+TOUCH	nokogiri-java.gem@71cb	4K	8.996	9.271	0.117
+TOUCH	nokogiri-java.gem@71cb	256K	33.929	34.717	0.239
+TOUCH	nokogiri-java.gem@4068	4K	8.945	11.854	0.154
+TOUCH	nokogiri-java.gem@4068	256K	38.995	40.911	0.314
+== f2 c-sqla
+TOUCH	rel/c-sqla@fcff	4K	7.125	9.315	0.033
+TOUCH	rel/c-sqla@fcff	256K	90.539	83.664	0.168
+TOUCH	rel/c-sqla@0e72	4K	8.730	9.937	0.070
+TOUCH	rel/c-sqla@0e72	256K	98.006	84.671	0.349
+TOUCH	rel/c-sqla@4ff9	4K	6.583	12.033	0.049
+TOUCH	rel/c-sqla@4ff9	256K	43.422	38.730	0.181
+TOUCH	rel/c-sqla@6b98	4K	3.642	9.290	0.050
+TOUCH	rel/c-sqla@6b98	256K	37.364	35.474	0.166
+TOUCH	rel/c-sqla@301f	4K	3.578	11.636	0.040
+TOUCH	rel/c-sqla@301f	256K	80.739	85.248	0.159
+== f2 c-esb
+TOUCH	rel/c-esb@e169	4K	3.194	3.136	0.038
+TOUCH	rel/c-esb@e169	256K	3.778	4.531	0.134
+TOUCH	rel/c-esb@fd49	4K	0.859	1.073	0.020
+TOUCH	rel/c-esb@fd49	256K	2.573	2.880	0.181
+TOUCH	rel/c-esb@5186	4K	1.028	1.055	0.021
+TOUCH	rel/c-esb@5186	256K	3.387	3.630	0.204
+TOUCH	rel/c-esb@44eb	4K	1.277	1.356	0.034
+TOUCH	rel/c-esb@44eb	256K	4.798	4.634	0.130
+TOUCH	rel/c-esb@8dff	4K	3.456	1.072	0.066
+TOUCH	rel/c-esb@8dff	256K	5.356	3.485	0.449
+TOUCH	rel/c-esb@c638	4K	0.472	0.437	0.038
+TOUCH	rel/c-esb@c638	256K	1.629	1.410	0.731
+TOUCH	rel/c-esb@aafa	4K	1.042	1.013	0.039
+TOUCH	rel/c-esb@aafa	256K	2.639	2.884	0.126
+TOUCH	rel/c-esb@0c65	4K	3.504	4.152	0.033
+TOUCH	rel/c-esb@0c65	256K	3.274	3.064	0.149
+== base h-tomcat
+TOUCH	tomcat.tar.gz@3672	4K	32.496	37.372	25.128
+TOUCH	tomcat.tar.gz@3672	256K	45.211	42.869	42.191
+TOUCH	tomcat.tar.gz@ba89	4K	11.767	10.993	10.100
+TOUCH	tomcat.tar.gz@ba89	256K	67.436	71.222	59.192
+TOUCH	tomcat.tar.gz@a934	4K	11.507	15.414	9.805
+TOUCH	tomcat.tar.gz@a934	256K	58.551	55.248	53.007
+TOUCH	tomcat.tar.gz@c597	4K	9.660	8.917	7.006
+TOUCH	tomcat.tar.gz@c597	256K	65.404	68.235	63.937
+== base d-gemj
+TOUCH	nokogiri-java.gem@3c97	4K	8.552	9.560	8.533
+TOUCH	nokogiri-java.gem@3c97	256K	31.244	30.620	30.339
+TOUCH	nokogiri-java.gem@ce04	4K	5.988	6.683	5.961
+TOUCH	nokogiri-java.gem@ce04	256K	38.651	36.831	32.952
+TOUCH	nokogiri-java.gem@71cb	4K	8.089	8.971	7.593
+TOUCH	nokogiri-java.gem@71cb	256K	32.501	32.655	29.306
+TOUCH	nokogiri-java.gem@4068	4K	9.304	8.568	8.177
+TOUCH	nokogiri-java.gem@4068	256K	32.034	32.547	29.958
+== base c-sqla
+TOUCH	rel/c-sqla@fcff	4K	7.907	7.622	5.277
+TOUCH	rel/c-sqla@fcff	256K	80.147	81.099	74.317
+TOUCH	rel/c-sqla@0e72	4K	7.889	6.702	6.059
+TOUCH	rel/c-sqla@0e72	256K	83.408	73.140	78.129
+TOUCH	rel/c-sqla@4ff9	4K	6.445	7.271	5.097
+TOUCH	rel/c-sqla@4ff9	256K	29.906	28.903	25.021
+TOUCH	rel/c-sqla@6b98	4K	4.335	3.583	3.001
+TOUCH	rel/c-sqla@6b98	256K	49.145	44.681	39.784
+TOUCH	rel/c-sqla@301f	4K	4.174	3.741	2.231
+TOUCH	rel/c-sqla@301f	256K	85.687	89.182	69.720
+== base c-esb
+TOUCH	rel/c-esb@e169	4K	2.425	2.075	0.450
+TOUCH	rel/c-esb@e169	256K	6.493	6.063	2.718
+TOUCH	rel/c-esb@fd49	4K	1.105	1.158	0.434
+TOUCH	rel/c-esb@fd49	256K	3.862	2.921	2.315
+TOUCH	rel/c-esb@5186	4K	1.100	1.088	0.068
+TOUCH	rel/c-esb@5186	256K	4.051	4.175	2.037
+TOUCH	rel/c-esb@44eb	4K	1.429	1.208	0.092
+TOUCH	rel/c-esb@44eb	256K	5.588	5.385	2.529
+TOUCH	rel/c-esb@8dff	4K	2.736	1.558	0.497
+TOUCH	rel/c-esb@8dff	256K	5.115	5.419	1.449
+TOUCH	rel/c-esb@c638	4K	2.525	1.592	0.691
+TOUCH	rel/c-esb@c638	256K	6.449	5.053	1.293
+TOUCH	rel/c-esb@aafa	4K	0.984	0.930	0.155
+TOUCH	rel/c-esb@aafa	256K	2.468	2.485	1.656
+TOUCH	rel/c-esb@0c65	4K	3.423	3.508	0.522
+TOUCH	rel/c-esb@0c65	256K	4.100	3.352	0.809
+== f2 h-tomcat
+TOUCH	tomcat.tar.gz@3672	4K	32.462	43.394	0.061
+TOUCH	tomcat.tar.gz@3672	256K	49.864	50.429	0.164
+TOUCH	tomcat.tar.gz@ba89	4K	12.351	24.686	0.064
+TOUCH	tomcat.tar.gz@ba89	256K	64.290	65.019	0.159
+TOUCH	tomcat.tar.gz@a934	4K	11.607	17.190	0.069
+TOUCH	tomcat.tar.gz@a934	256K	66.796	63.202	0.164
+TOUCH	tomcat.tar.gz@c597	4K	9.070	11.313	0.056
+TOUCH	tomcat.tar.gz@c597	256K	43.383	38.558	0.200
+== f2 d-gemj
+TOUCH	nokogiri-java.gem@3c97	4K	9.835	10.785	0.137
+TOUCH	nokogiri-java.gem@3c97	256K	35.603	38.704	0.277
+TOUCH	nokogiri-java.gem@ce04	4K	6.900	8.009	0.074
+TOUCH	nokogiri-java.gem@ce04	256K	39.413	35.023	0.212
+TOUCH	nokogiri-java.gem@71cb	4K	8.746	9.321	0.109
+TOUCH	nokogiri-java.gem@71cb	256K	34.541	36.761	0.281
+TOUCH	nokogiri-java.gem@4068	4K	8.949	13.841	0.122
+TOUCH	nokogiri-java.gem@4068	256K	33.240	33.848	0.259
+== f2 c-sqla
+TOUCH	rel/c-sqla@fcff	4K	7.846	10.172	0.039
+TOUCH	rel/c-sqla@fcff	256K	86.537	81.351	0.166
+TOUCH	rel/c-sqla@0e72	4K	7.580	9.609	0.049
+TOUCH	rel/c-sqla@0e72	256K	81.624	77.010	0.309
+TOUCH	rel/c-sqla@4ff9	4K	7.013	20.753	0.046
+TOUCH	rel/c-sqla@4ff9	256K	39.141	39.896	0.165
+TOUCH	rel/c-sqla@6b98	4K	4.727	8.912	0.057
+TOUCH	rel/c-sqla@6b98	256K	34.791	34.776	0.161
+TOUCH	rel/c-sqla@301f	4K	4.033	9.721	0.055
+TOUCH	rel/c-sqla@301f	256K	91.079	89.732	0.167
+== f2 c-esb
+TOUCH	rel/c-esb@e169	4K	2.818	2.753	0.053
+TOUCH	rel/c-esb@e169	256K	4.143	4.158	0.135
+TOUCH	rel/c-esb@fd49	4K	0.879	0.984	0.019
+TOUCH	rel/c-esb@fd49	256K	2.723	2.519	0.142
+TOUCH	rel/c-esb@5186	4K	1.046	1.013	0.020
+TOUCH	rel/c-esb@5186	256K	3.535	4.008	0.158
+TOUCH	rel/c-esb@44eb	4K	1.347	1.432	0.033
+TOUCH	rel/c-esb@44eb	256K	4.836	5.165	0.189
+TOUCH	rel/c-esb@8dff	4K	3.208	0.881	0.063
+TOUCH	rel/c-esb@8dff	256K	5.299	4.000	0.801
+TOUCH	rel/c-esb@c638	4K	0.478	0.468	0.045
+TOUCH	rel/c-esb@c638	256K	1.465	1.472	0.557
+TOUCH	rel/c-esb@aafa	4K	0.900	0.797	0.027
+TOUCH	rel/c-esb@aafa	256K	2.660	3.134	0.135
+TOUCH	rel/c-esb@0c65	4K	3.745	4.826	0.028
+TOUCH	rel/c-esb@0c65	256K	4.164	3.054	0.143
