@@ -1,0 +1,70 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func labRel(recs [][]byte, D int) (now, tot, refn, refz int) {
+	ref := labRefOf(recs, 8, D)
+	x := &labRef{h: map[uint64]int32{}}
+	x.add(ref)
+	for o := 0; o < len(ref); o += 64 << 10 {
+		refz += int(packPriceLen(ref[o:min(o+64<<10, len(ref))]))
+	}
+	for _, r := range recs {
+		ops, _ := x.parse(r, 16)
+		a := int(packPriceLen(r))
+		now += a
+		tot += min(a, dl(labProg(ops), nil))
+	}
+	return now, tot + refz, len(ref), refz
+}
+
+func TestLabStore(t *testing.T) {
+	for _, root := range strings.Split(os.Getenv("LAB"), ",") {
+		fs, _ := filepath.Glob(root + "/packs/*.pack")
+		var all [][]byte
+		var sn, st, stored int
+		for _, p := range fs {
+			f, _ := os.Open(p)
+			_, es, err := loadPackFile(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var recs [][]byte
+			small := 0
+			for _, e := range es {
+				if isPackDict(e.codec) {
+					stored += int(e.stored)
+					continue
+				}
+				b := make([]byte, e.stored)
+				f.ReadAt(b, int64(e.off))
+				d, err := decodePackPayloadD(e.codec, b, e.logical, e.sha, nil, fileDictFunc(f, es), false)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(d) <= 4096 {
+					small++
+				}
+				stored += int(e.stored)
+				recs = append(recs, append([]byte(nil), d...))
+			}
+			f.Close()
+			all = append(all, recs...)
+			n, r, rn, rz := labRel(recs, 8<<20)
+			r = min(r, n)
+			sn += n
+			st += r
+			if n > 300000 && os.Getenv("V") != "" {
+				fmt.Printf("  pack %4d recs (%d small) deflate %8d ref %8d (%.3f) ref %d z%d\n", len(recs), small, n, r, float64(r)/float64(n), rn, rz)
+			}
+		}
+		n, r, rn, rz := labRel(all, 8<<20)
+		fmt.Printf("STORE %-14s packs %d recs %d stored %d deflate %d | per-pack ref %d (%.3f) | one ref %d (%.3f) ref %d z%d\n", filepath.Base(root), len(fs), len(all), stored, sn, st, float64(st)/float64(sn), r, float64(r)/float64(n), rn, rz)
+	}
+}

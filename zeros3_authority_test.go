@@ -7254,6 +7254,7 @@ func TestAuthorityHardCodecsFeatureLifecycle(t *testing.T) {
 // (Parquet recipes with streaming-Brotli pages). A build that predates either refuses the store and names the
 // feature, nothing changes on disk, and revert -all clears the feature.
 func TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds(t *testing.T) {
+	noPackRefs(t)
 	df40LegacyForms(t, "the older build must refuse by this test's feature, not by a DF40 one")
 	// The feature under test must be the only one the older build lacks: a case whose older build predates
 	// "recgroup" (B9) uses the legacy record layout fixture; one whose older build reads grouped records runs

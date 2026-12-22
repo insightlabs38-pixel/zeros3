@@ -1,0 +1,175 @@
+package main
+
+import (
+	"bytes"
+	"cmp"
+	"compress/flate"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+type seg struct {
+	h    [32]byte
+	n    int
+	cnt  int
+	ord  int
+	data []byte
+}
+
+// segs cuts b into content-defined segments (avg 2^bits, min 64).
+func labSegs(b []byte, bits uint) (out [][]byte) {
+	const w = 32
+	if len(b) <= w {
+		return [][]byte{b}
+	}
+	h := dwDcore_rollInit(b[:w])
+	last := 0
+	for i := 0; i+w < len(b); i++ {
+		if (h*0x9e3779b97f4a7c15)>>(64-bits) == 0 && i+w-last >= 64 {
+			out = append(out, b[last:i+w])
+			last = i + w
+		}
+		h = dwDcore_rollNext(h, b[i], b[i+w], w)
+	}
+	return append(out, b[last:])
+}
+func labRefOf(recs [][]byte, bits uint, max int) []byte {
+	m := map[[32]byte]*seg{}
+	var l []*seg
+	for _, r := range recs {
+		seen := map[[32]byte]bool{}
+		for _, s := range labSegs(r, bits) {
+			h := sha256.Sum256(s)
+			if seen[h] {
+				continue
+			}
+			seen[h] = true
+			if q := m[h]; q != nil {
+				q.cnt++
+			} else {
+				q := &seg{h, len(s), 1, len(l), s}
+				m[h] = q
+				l = append(l, q)
+			}
+		}
+	}
+	l = slices.DeleteFunc(l, func(q *seg) bool { return q.cnt < 2 })
+	slices.SortStableFunc(l, func(a, b *seg) int { return cmp.Compare(b.cnt, a.cnt) })
+	t := 0
+	for i, q := range l {
+		t += q.n
+		if t > max {
+			l = l[:i]
+			break
+		}
+	}
+	slices.SortFunc(l, func(a, b *seg) int { return cmp.Compare(a.ord, b.ord) })
+	var out []byte
+	for _, q := range l {
+		out = append(out, q.data...)
+	}
+	return out
+}
+func dl(b, d []byte) int {
+	var o bytes.Buffer
+	w, _ := flate.NewWriterDict(&o, 6, d)
+	w.Write(b)
+	w.Close()
+	return o.Len()
+}
+
+// program: [nops] (litlen, copylen, zigzag(off - expected)) split from literals, deflated together
+func labProg(ops []xdOp) []byte {
+	var c, l []byte
+	var exp int64
+	lit := 0
+	for _, o := range ops {
+		if o.base < 0 {
+			lit += len(o.lit)
+			l = append(l, o.lit...)
+			continue
+		}
+		c = binary.AppendUvarint(c, uint64(lit))
+		c = binary.AppendUvarint(c, uint64(o.n))
+		c = binary.AppendVarint(c, o.off-exp)
+		exp = o.off + o.n
+		lit = 0
+	}
+	return append(append(binary.AppendUvarint(nil, uint64(len(c))), c...), l...)
+}
+
+func TestLabPack(t *testing.T) {
+	for _, root := range strings.Split(os.Getenv("LAB"), ",") {
+		var recs [][]byte
+		seen := map[[32]byte]bool{}
+		filepath.Walk(root, func(p string, i os.FileInfo, e error) error {
+			if e != nil || i.IsDir() {
+				return nil
+			}
+			f, _ := os.Open(p)
+			defer f.Close()
+			ch := newCDCChunker(f)
+			for {
+				b, err := ch.nextView()
+				if err == io.EOF {
+					break
+				}
+				s := sha256.Sum256(b)
+				if !seen[s] {
+					seen[s] = true
+					recs = append(recs, bytes.Clone(b))
+				}
+			}
+			return nil
+		})
+		var tot, cur, cov32 int
+		cd := coverPackDict(recs[:min(len(recs), 256)], 32<<10)
+		for _, r := range recs {
+			tot += len(r)
+			a := int(packPriceLen(r)) + packRecordBytes
+			cur += a
+			cov32 += min(a, dl(r, cd)+packRecordBytes)
+		}
+		fmt.Printf("PACK %-16s recs %d raw %d now %d cover32 %d (%.3f)", filepath.Base(root), len(recs), tot, cur, cov32+2*len(cd), float64(cov32+2*len(cd))/float64(cur))
+		for _, D := range []int{64 << 10, 256 << 10, 1 << 20, 4 << 20} {
+			best := ""
+			bn := 1 << 40
+			for _, bits := range []uint{8, 10} {
+				t0 := time.Now()
+				ref := labRefOf(recs, bits, D)
+				x := &labRef{h: map[uint64]int32{}}
+				x.add(ref)
+				n := len(ref)
+				rc := 0
+				for o := 0; o < len(ref); o += 64 << 10 {
+					rc += int(packPriceLen(ref[o:min(o+64<<10, len(ref))]))
+				}
+				sum := 0
+				used := 0
+				for _, r := range recs {
+					ops, _ := x.parse(r, 16)
+					a := int(packPriceLen(r))
+					b := dl(labProg(ops), nil)
+					if b < a {
+						used++
+					}
+					sum += min(a, b) + packRecordBytes
+				}
+				if sum+rc < bn {
+					bn = sum + rc
+					best = fmt.Sprintf(" | D%dK b%d ref %d(z%d) tot %d (%.3f) use %d %.1fs", D>>10, bits, n, rc, sum+rc, float64(sum+rc)/float64(cur), used, time.Since(t0).Seconds())
+				}
+			}
+			fmt.Print(best)
+		}
+		fmt.Println()
+	}
+}

@@ -1,0 +1,110 @@
+package main
+
+import (
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+)
+
+// rlzOps: greedy exact parse of t over ref (every ref 4th position indexed, 16-byte windows).
+type labRef struct {
+	b []byte
+	h map[uint64]int32
+}
+
+func (r *labRef) add(p []byte) {
+	at := len(r.b)
+	r.b = append(r.b, p...)
+	for i := at; i+16 <= len(r.b); i += 4 {
+		k := binary.LittleEndian.Uint64(r.b[i:])*0x9e3779b97f4a7c15 ^ binary.LittleEndian.Uint64(r.b[i+8:])
+		r.h[k] = int32(i)
+	}
+}
+func (r *labRef) parse(t []byte, min int) (ops []xdOp, lit int) {
+	ls := 0
+	fl := func(e int) {
+		if e > ls {
+			ops = append(ops, xdOp{tpos: int64(ls), n: int64(e - ls), base: -1, lit: t[ls:e]})
+			lit += e - ls
+		}
+	}
+	for i := 0; i+16 <= len(t); {
+		k := binary.LittleEndian.Uint64(t[i:])*0x9e3779b97f4a7c15 ^ binary.LittleEndian.Uint64(t[i+8:])
+		if q, ok := r.h[k]; ok {
+			a, b := i, int(q)
+			for a > ls && b > 0 && t[a-1] == r.b[b-1] {
+				a, b = a-1, b-1
+			}
+			e := i
+			for b+e-a < len(r.b) && e < len(t) && t[e] == r.b[b+e-a] {
+				e++
+			}
+			if e-a >= min {
+				fl(a)
+				ops = append(ops, xdOp{tpos: int64(a), n: int64(e - a), base: 0, off: int64(b)})
+				i, ls = e, e
+				continue
+			}
+		}
+		i++
+	}
+	fl(len(t))
+	return
+}
+
+func TestLabCeil(t *testing.T) {
+	for _, root := range strings.Split(os.Getenv("LAB"), ",") {
+		var fs []string
+		filepath.Walk(root, func(p string, i os.FileInfo, e error) error {
+			if e == nil && !i.IsDir() {
+				fs = append(fs, p)
+			}
+			return nil
+		})
+		type f struct {
+			p   string
+			ver string
+			b   []byte
+		}
+		var all []f
+		seen := map[string]bool{}
+		for _, p := range fs {
+			b, _ := os.ReadFile(p)
+			if seen[string(b)] {
+				continue
+			}
+			seen[string(b)] = true
+			rel, _ := filepath.Rel(root, p)
+			all = append(all, f{p, strings.Split(rel, "/")[0], b})
+		}
+		sort.SliceStable(all, func(i, j int) bool {
+			if all[i].ver != all[j].ver {
+				return all[i].ver > all[j].ver
+			}
+			return len(all[i].b) > len(all[j].b)
+		})
+		ref := &labRef{h: map[uint64]int32{}}
+		var logical, tot, pin int64
+		for _, x := range all {
+			logical += int64(len(x.b))
+			alone := int64(0)
+			for o := 0; o < len(x.b); o += 64 << 10 {
+				alone += (packPriceLen(x.b[o:min(len(x.b), o+64<<10)])) + packRecordBytes
+			}
+			ops, _ := ref.parse(x.b, 24)
+			blob, _, err := xdEncodeOpsPol([]xdSrc{{data: ref.b}}, ops, x.b, [32]byte{}, xdEncOpts{span: 128 << 10})
+			c := alone
+			if err == nil && int64(len(blob))+400 < alone {
+				c = int64(len(blob)) + 400
+			}
+			tot += c
+			pin += alone
+			ref.add(x.b)
+		}
+		fmt.Printf("CEIL %-16s files %d logical %d alone %d unbounded %d (%.3f)\n", filepath.Base(root), len(all), logical, pin, tot, float64(tot)/float64(pin))
+	}
+}

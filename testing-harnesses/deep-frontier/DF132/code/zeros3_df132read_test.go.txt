@@ -1,0 +1,104 @@
+package main
+
+// DF132 read lab: copy beside an engine source as a _test.go file, with DF132_STORE. For up to 120 objects spread over the
+// store: a 4 KiB and a whole read by a store opened for that read alone (first), then all objects in one open store
+// (scan), then 4 KiB reads of random objects (warm). Every whole read is checked against the object's SHA-256.
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"io"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+)
+
+var df132Purge = func() {}
+
+func TestDF132Read(t *testing.T) {
+	root := os.Getenv("DF132_STORE")
+	s, err := OpenStore(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var mans []manifestV1
+	seen := map[string]bool{}
+	s.eachLiveManifest(nil, func(lm liveMan) error {
+		if !seen[lm.man.ObjectSHA256] {
+			seen[lm.man.ObjectSHA256] = true
+			mans = append(mans, lm.man)
+		}
+		return nil
+	})
+	read := func(s *Store, m manifestV1, off, n int64) time.Duration {
+		t0 := time.Now()
+		r := s.openObjectReaderFor(m, byteRange{off, off + n - 1}, false)
+		h := sha256.New()
+		var got int64
+		for {
+			b, err := r.next()
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			got += int64(len(b))
+			h.Write(b)
+		}
+		r.close()
+		d := time.Since(t0)
+		if got != n || n == m.TotalLength && hex.EncodeToString(h.Sum(nil)) != m.ObjectSHA256 {
+			t.Fatalf("%s: wrong bytes", m.ObjectSHA256)
+		}
+		return d
+	}
+	stat := func(name string, d []time.Duration) {
+		slices.Sort(d)
+		var sum time.Duration
+		for _, x := range d {
+			sum += x
+		}
+		us := func(x time.Duration) float64 { return float64(x.Nanoseconds()) / 1e3 }
+		fmt.Printf("READ %-18s %-9s n %4d mean %8.0f p50 %8.0f p90 %8.0f max %8.0f us\n", filepath.Base(root), name, len(d), us(sum)/float64(len(d)), us(d[len(d)/2]), us(d[len(d)*9/10]), us(d[len(d)-1]))
+	}
+	var scan, warm []time.Duration
+	df132Purge()
+	for _, m := range mans {
+		scan = append(scan, read(s, m, 0, m.TotalLength))
+	}
+	rng := rand.New(rand.NewSource(1))
+	for range 4000 {
+		m := mans[rng.Intn(len(mans))]
+		n := min(4096, m.TotalLength)
+		warm = append(warm, read(s, m, rng.Int63n(m.TotalLength-n+1), n))
+	}
+	s.Close()
+	var a, b []time.Duration
+	step := max(1, len(mans)/120)
+	for i := 0; i < len(mans); i += step {
+		m := mans[i]
+		n := min(4096, m.TotalLength)
+		for k, d := range []*[]time.Duration{&a, &b} {
+			df132Purge()
+			s, err := OpenStore(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if k == 0 {
+				*d = append(*d, read(s, m, (m.TotalLength-n)/2, n))
+			} else {
+				*d = append(*d, read(s, m, 0, m.TotalLength))
+			}
+			s.Close()
+		}
+	}
+	stat("first4K", a)
+	stat("firstall", b)
+	stat("scan", scan)
+	stat("warm4K", warm)
+}

@@ -97,16 +97,16 @@ import (
 //    30290    Packed CAS: pack format, mixed reads, compaction, crash points
 //    31412    Pack-aware gc and immutable repacking (`zeros3 repack`)
 //    32624    Adaptive pack compression (codec 1, DEFLATE)
-//    33691    Scalable packed-chunk locator (sorted immutable levels)
-//    34177    Z2-07: bulk logical-chunk transport (v2)
-//    35657    Hot/warm/cold physical pack tiers
-//    36443    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
-//    37198    Z2-10: content-aware tier policy and rebalance
-//    38254    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
-//    38941    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
-//    40411    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
-//    41765    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
-//    43188    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
+//    33692    Scalable packed-chunk locator (sorted immutable levels)
+//    34178    Z2-07: bulk logical-chunk transport (v2)
+//    35658    Hot/warm/cold physical pack tiers
+//    36444    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
+//    37199    Z2-10: content-aware tier policy and rebalance
+//    38255    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
+//    38942    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
+//    40412    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
+//    41766    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
+//    43189    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
 // =============================================================================
 
 // TestMain makes the whole suite hermetic against the
@@ -32764,6 +32764,7 @@ func TestPackCompressor_EncodeRule(t *testing.T) {
 }
 
 func TestPackCompression_AdaptivePolicyByDataClass(t *testing.T) {
+	noPackRefs(t) // the policy of each record alone; repeats between chunks are TestDF132StagesPaidReference
 	g1CDCSpecific(t, "layout")
 	useLooseLayout(t, "fixture is loose chunks that compact/repack convert (the packed default is covered by the direct-pack and TestLayoutMatrix tests)")
 	const n = 1_200_000
