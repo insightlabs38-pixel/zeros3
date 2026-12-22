@@ -1,0 +1,11 @@
+scenario                         contract    orders  lost-to-D1  split-brain
+one move, no restart             incumbent       21           0            0
+one move, no restart             handoff         21           0            0
+one move, source restarts        incumbent      140          82          140
+one move, source restarts        handoff        140           0            0
+two moves, no restart            incumbent     1575           0         1575
+two moves, no restart            handoff       1575           0            0
+two moves, no restart            handoff-u     1575           0         1575
+two moves, source restarts       incumbent    15400        9336        15400
+two moves, source restarts       handoff      15400           0            0
+two moves, source restarts       handoff-u    15400           0        15400

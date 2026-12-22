@@ -1,0 +1,13 @@
+gen        arm         boot MB  boot s   inc MB   inc s inc cpu inc wr MB  p95 s    B MB exact deep
+ho-curl    changes        1.49   0.175    87.32    8.28   13.97     177.8  0.513    91.5 True True
+ho-curl    delta          1.49   0.185    94.86    7.87   13.43     185.3  0.507    91.5 True True
+ho-curl    full           1.49   0.215   110.81    7.61   14.19     201.3  0.447    91.5 True True
+ho-curl    replicate      0.00   0.100     0.00   12.53   21.63     420.1  1.066   267.6 True True
+ho-nginx   changes        0.05   0.077    17.77    2.15    3.95      37.1  0.108    19.2 True True
+ho-nginx   delta          0.05   0.065    19.95    2.13    3.92      39.3  0.105    19.2 True True
+ho-nginx   full           0.05   0.058    26.54    2.07    4.29      45.9  0.113    19.2 True True
+ho-nginx   replicate      0.00   0.045     0.00    2.72    5.68     100.6  0.174    82.1 True True
+ho-syn     changes      118.99   0.679   141.79    4.03    7.20     293.5  0.301   270.3 True True
+ho-syn     delta        118.99   0.534   161.12    4.34    7.38     312.8  0.528   270.3 True True
+ho-syn     full         118.99   0.533  1928.58    8.60   19.52    2080.4  0.627   270.3 True True
+ho-syn     replicate      0.00   1.257     0.00    3.60    8.50     177.7  0.277   272.2 True True

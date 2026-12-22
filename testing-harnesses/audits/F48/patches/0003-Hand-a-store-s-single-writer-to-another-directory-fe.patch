@@ -1,7 +1,7 @@
-From 50c16ac5968594dbee394d6b8e9841832fd4489b Mon Sep 17 00:00:00 2001
+From 345b9cdcb14a89331578fdf777cc0da51b430b29 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Tue, 22 Dec 2026 14:13:01 +0000
-Subject: [PATCH 3/4] Hand a store's single writer to another directory, fenced
+Subject: [PATCH 3/5] Hand a store's single writer to another directory, fenced
  and verified
 
 zeros3 handoff seal captures the stopped store into an image with a hashed
@@ -11,11 +11,11 @@ older builds refuse it. adopt copies or moves the image into place against
 the inventory (resumable), claims the source's record for one adopter and
 renames the store in last; -source-unavailable adopts unconfirmed.
 ---
- zeros3.go | 610 +++++++++++++++++++++++++++++++++++++++++++++++++++++-
- 1 file changed, 607 insertions(+), 3 deletions(-)
+ zeros3.go | 614 +++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 611 insertions(+), 3 deletions(-)
 
 diff --git a/zeros3.go b/zeros3.go
-index ddad7172..f3db7818 100644
+index ddad7172..e5acb1e9 100644
 --- a/zeros3.go
 +++ b/zeros3.go
 @@ -22496,6 +22496,12 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
@@ -40,7 +40,7 @@ index ddad7172..f3db7818 100644
  	}
  	return srv
  }
-@@ -61869,6 +61875,602 @@ func runRemoteManaged(cmd string, args []string) {
+@@ -61869,6 +61875,606 @@ func runRemoteManaged(cmd string, args []string) {
  	}
  }
  
@@ -632,7 +632,11 @@ index ddad7172..f3db7818 100644
 +		v, err = HandoffCancel(*storeDir, *confirm)
 +	}
 +	if err != nil {
-+		fmt.Fprintf(os.Stderr, "zeros3: handoff %s: %v\n", sub, err)
++		msg := err.Error()
++		if !strings.HasPrefix(msg, "handoff") {
++			msg = "handoff " + sub + ": " + msg
++		}
++		fmt.Fprintf(os.Stderr, "zeros3: %s\n", msg)
 +		os.Exit(1)
 +	}
 +	enc := json.NewEncoder(os.Stdout)
@@ -643,7 +647,7 @@ index ddad7172..f3db7818 100644
  // =============================================================================
  // 14. Streaming object reads (full and ranged GET)
  //
-@@ -79379,7 +79981,7 @@ func runServe(args []string) {
+@@ -79379,7 +79985,7 @@ func runServe(args []string) {
  		log.Fatalf("zeros3: failed to open store: %v", err)
  	}
  	defer store.Close()
@@ -652,7 +656,7 @@ index ddad7172..f3db7818 100644
  		if *maintMode != "off" {
  			log.Fatalf("zeros3: serve: %s: online maintenance is not allowed", ro)
  		}
-@@ -144707,7 +145309,7 @@ func pieceTotal(ps []authPiece) (n int64) {
+@@ -144707,7 +145313,7 @@ func pieceTotal(ps []authPiece) (n int64) {
  // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
  func (f storeFormat) unknownFeature() string {
  	for _, x := range f.Features {
@@ -661,7 +665,7 @@ index ddad7172..f3db7818 100644
  			return x
  		}
  	}
-@@ -151254,6 +151856,8 @@ func main() {
+@@ -151254,6 +151860,8 @@ func main() {
  		runTier(args)
  	case "remote":
  		runRemote(args)

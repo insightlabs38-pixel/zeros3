@@ -1,0 +1,30 @@
+handoff medians (3 rounds): wall s [min..max] | cpu s | device writes MB | extra space MB | peak RSS MB
+  ho-curl   cp         0.062 [0.060..0.066] |  0.06 |   138.9 |    0.0 |    35
+  ho-curl   cpdeep     1.164 [1.090..1.169] |  2.44 |   138.8 |    0.0 |   244
+  ho-curl   managed    1.203 [1.180..1.367] |  1.43 |   277.9 |  138.9 |   186
+  ho-curl   seal       0.731 [0.705..0.751] |  0.61 |   277.8 |  138.9 |    67
+  ho-curl   sealmove   0.596 [0.574..0.654] |  0.56 |   138.9 |    0.0 |    71
+  ho-curl   logical    0.864 [0.852..0.888] |  1.44 |    16.1 |    0.0 |    91
+  ho-nginx  cp         0.016 [0.015..0.016] |  0.01 |    26.7 |    0.0 |    15
+  ho-nginx  cpdeep     0.266 [0.258..0.269] |  0.58 |    26.7 |    0.0 |    55
+  ho-nginx  managed    0.294 [0.293..0.317] |  0.30 |    53.7 |   26.8 |    48
+  ho-nginx  seal       0.219 [0.209..0.229] |  0.19 |    53.5 |   26.7 |    42
+  ho-nginx  sealmove   0.192 [0.191..0.195] |  0.18 |    26.8 |    0.0 |    40
+  ho-nginx  logical    0.231 [0.217..0.236] |  0.39 |     2.8 |    0.0 |    42
+  ho-syn    cp         0.113 [0.110..0.119] |  0.11 |   320.5 |    0.0 |    23
+  ho-syn    cpdeep     1.316 [1.300..1.445] |  3.32 |   320.6 |    0.0 |   164
+  ho-syn    managed    1.617 [1.523..1.734] |  1.50 |   641.4 |  320.5 |   122
+  ho-syn    seal       1.270 [1.246..1.302] |  1.04 |   641.2 |  320.5 |    57
+  ho-syn    sealmove   0.886 [0.863..0.998] |  0.80 |   320.7 |    0.0 |    55
+  ho-syn    logical    0.671 [0.667..0.697] |  1.30 |    19.7 |    0.0 |    68
+H1 exactness (every trial deep-clean and oracle-exact; physical arms journal-identical): PASS 54 trials
+H2 pin binary refuses every sealed source: PASS 18 trials
+H3 cost on ho-syn (320 MB): sealmove/managed 0.55 (<=0.6), sealmove/cpdeep 0.67 (<=0.6), seal/managed 0.79 (<=0.75), writes sealmove/managed 0.50 (<=0.55): FAIL
+   ho-curl: sealmove/managed 0.50, sealmove/cpdeep 0.51, seal/managed 0.61
+   ho-nginx: sealmove/managed 0.65, sealmove/cpdeep 0.72, seal/managed 0.74
+   ho-syn: sealmove/managed 0.55, sealmove/cpdeep 0.67, seal/managed 0.79
+H4 shipping exact at every step and deep-clean: PASS ; changes <= delta: {'ho-syn': True, 'ho-curl': True, 'ho-nginx': True} PASS
+H5 repair from the sealed source exact: PASS 9 trials
+   ho-curl: lost pack 12.0 MB, repair wall 7.40 s cpu 14.92, {'manifests_repaired': 21931, 'bad_manifests': 21931, 'scan': 'presence'}
+   ho-nginx: lost pack 3.9 MB, repair wall 1.96 s cpu 3.23, {'manifests_repaired': 921, 'bad_manifests': 921, 'scan': 'presence'}
+   ho-syn: lost pack 33.7 MB, repair wall 3.00 s cpu 5.85, {'manifests_repaired': 120, 'bad_manifests': 120, 'scan': 'presence'}
