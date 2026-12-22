@@ -2,7 +2,7 @@
 
 Status: active
 Owner token: 6afdebd1dc9afd7f11d479cbbd0b13e2
-Lease: expires 2026-12-22T10:09:57Z (renewed every <=45 min)
+Lease: expires 2026-12-22T10:49:59Z (renewed every <=45 min)
 Branch: audit/f46-typed-roots-sparse-volume, directory testing-harnesses/audits/F46 only. Branch base 71678f1da (audit base used by F31-F45).
 Engine pin: research/next acf2bf82de896654b4f975ba9620f85de9106e7e (DF125_COMPLETE, engine blob ced17be5). PARTIALLY qualified:
 validate.sh fast failed 1 (TestDF125PlanSegments, fixed, fast not rerun); authority on 32305cb8 failed 1 (TestDF107ZipSeekFeature,
