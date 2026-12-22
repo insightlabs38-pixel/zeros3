@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106862,12 +106862,12 @@
+ }
+ 
+ func (s *Store) newAuthPieceWriter() *authPieceWriter {
+-	return &authPieceWriter{b: s.newCASBatch(), buf: make([]byte, 0, xdPieceSize)}
++	return &authPieceWriter{b: s.newCASBatch()}
+ }
+ 
+ // newAuthPieceWriterFor is newAuthPieceWriter for a record of about size bytes, written through authPieceSink.
+ func (s *Store) newAuthPieceWriterFor(size int64) *authPieceWriter {
+-	return &authPieceWriter{sink: s.authPieceSink(size), buf: make([]byte, 0, xdPieceSize)}
++	return &authPieceWriter{sink: s.authPieceSink(size)}
+ }
+ 
+ // authPieceSink is where a record of about size bytes stages its pieces (DF116): packs, as an ordinary ingest
+@@ -106885,6 +106885,17 @@
+ func (w *authPieceWriter) Write(p []byte) (int, error) {
+ 	total := len(p)
+ 	for len(p) > 0 && w.err == nil {
++		if len(w.buf) == 0 && len(p) >= xdPieceSize {
++			piece := p[:xdPieceSize:xdPieceSize]
++			p = p[xdPieceSize:]
++			// Both sinks consume bytes synchronously; count the offered piece
++			// before its write, just like the buffered path on failure.
++			w.writePiece(piece)
++			continue
++		}
++		if cap(w.buf) < xdPieceSize {
++			w.buf = make([]byte, 0, xdPieceSize)
++		}
+ 		k := copy(w.buf[len(w.buf):xdPieceSize], p)
+ 		w.buf, p = w.buf[:len(w.buf)+k], p[k:]
+ 		if len(w.buf) == xdPieceSize {
+@@ -106911,30 +106922,36 @@
+ 	if len(w.buf) == 0 || w.err != nil {
+ 		return
+ 	}
++	w.writePiece(w.buf)
++	if w.err == nil {
++		w.buf = w.buf[:0]
++	}
++}
++
++func (w *authPieceWriter) writePiece(piece []byte) {
+ 	var sum [32]byte
+ 	if w.sink != nil {
+ 		if w.err = authFaultAt("pieces-write"); w.err != nil {
+ 			return
+ 		}
+-		sum = sha256.Sum256(w.buf)
+-		if w.err = w.sink.Put(sum, w.buf); w.err != nil {
++		sum = sha256.Sum256(piece)
++		if w.err = w.sink.Put(sum, piece); w.err != nil {
+ 			return
+ 		}
+ 	} else if w.b == nil {
+ 		// A planning writer uses the same boundaries without publishing
+ 		// candidate bytes or taking a CAS lease.
+-		sum = sha256.Sum256(w.buf)
++		sum = sha256.Sum256(piece)
+ 	} else {
+ 		if w.err = authFaultAt("pieces-write"); w.err != nil {
+ 			return
+ 		}
+-		if sum, w.err = w.b.Add(w.buf); w.err != nil {
++		if sum, w.err = w.b.Add(piece); w.err != nil {
+ 			return
+ 		}
+ 	}
+-	w.ps = append(w.ps, authPiece{sum, int64(len(w.buf))})
+-	w.n += int64(len(w.buf))
+-	w.buf = w.buf[:0]
++	w.ps = append(w.ps, authPiece{sum, int64(len(piece))})
++	w.n += int64(len(piece))
+ }
+ 
+ // finish finalizes the pieces and flushes them when writing to CAS.

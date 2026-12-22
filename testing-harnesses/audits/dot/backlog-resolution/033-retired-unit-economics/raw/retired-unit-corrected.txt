@@ -1,0 +1,28 @@
+=== RUN   TestBacklogRetiredUnitEconomics
+=== RUN   TestBacklogRetiredUnitEconomics/6000-1024-txn-75
+    zeros3_backlog_retired_unit_economics_test.go:98: mode=txn utilization=75 n=6000 bytes=6144000 units-issued=1434000 pre-dead-records=6000 pre-reclaimable=1746000 pre-pack-bytes=9216080 manifest-mirror-raw-record-bytes=918000 allocated-before=9908224 after=9908224 selected=0 rewritten=0 written=0 deleted=0 reclaimed=0 put=194.49395ms maintenance=492.798721ms
+=== RUN   TestBacklogRetiredUnitEconomics/6000-1024-txn-90
+    zeros3_backlog_retired_unit_economics_test.go:98: mode=txn utilization=90 n=6000 bytes=6144000 units-issued=1434000 pre-dead-records=6000 pre-reclaimable=1746000 pre-pack-bytes=9216080 manifest-mirror-raw-record-bytes=918000 allocated-before=9908224 after=8126464 selected=1 rewritten=1 written=7438162 deleted=9216080 reclaimed=1777918 put=195.035939ms maintenance=279.38096ms
+=== RUN   TestBacklogRetiredUnitEconomics/6000-1024-txn-100
+    zeros3_backlog_retired_unit_economics_test.go:98: mode=txn utilization=100 n=6000 bytes=6144000 units-issued=1434000 pre-dead-records=6000 pre-reclaimable=1746000 pre-pack-bytes=9216080 manifest-mirror-raw-record-bytes=918000 allocated-before=9908224 after=8130560 selected=1 rewritten=1 written=7438574 deleted=9216080 reclaimed=1777506 put=169.620469ms maintenance=279.359572ms
+=== RUN   TestBacklogRetiredUnitEconomics/6000-1024-split-75
+    zeros3_backlog_retired_unit_economics_test.go:98: mode=split utilization=75 n=6000 bytes=6144000 units-issued=0 pre-dead-records=0 pre-reclaimable=0 pre-pack-bytes=7470080 manifest-mirror-raw-record-bytes=918000 allocated-before=8155136 after=8155136 selected=0 rewritten=0 written=0 deleted=0 reclaimed=0 put=140.86727ms maintenance=48.828296ms
+=== RUN   TestBacklogRetiredUnitEconomics/4000-4096-txn-75
+    zeros3_backlog_retired_unit_economics_test.go:98: mode=txn utilization=75 n=4000 bytes=16384000 units-issued=956000 pre-dead-records=4000 pre-reclaimable=1164000 pre-pack-bytes=18432080 manifest-mirror-raw-record-bytes=612000 allocated-before=18903040 after=18903040 selected=0 rewritten=0 written=0 deleted=0 reclaimed=0 put=236.119421ms maintenance=31.463113ms
+=== RUN   TestBacklogRetiredUnitEconomics/4000-4096-txn-90
+    zeros3_backlog_retired_unit_economics_test.go:98: mode=txn utilization=90 n=4000 bytes=16384000 units-issued=956000 pre-dead-records=4000 pre-reclaimable=1164000 pre-pack-bytes=18432080 manifest-mirror-raw-record-bytes=612000 allocated-before=18903040 after=18903040 selected=0 rewritten=0 written=0 deleted=0 reclaimed=0 put=255.750046ms maintenance=30.766834ms
+=== RUN   TestBacklogRetiredUnitEconomics/4000-4096-txn-100
+    zeros3_backlog_retired_unit_economics_test.go:98: mode=txn utilization=100 n=4000 bytes=16384000 units-issued=956000 pre-dead-records=4000 pre-reclaimable=1164000 pre-pack-bytes=18432080 manifest-mirror-raw-record-bytes=612000 allocated-before=18903040 after=17735680 selected=1 rewritten=1 written=17268080 deleted=18432080 reclaimed=1164000 put=223.955235ms maintenance=360.607532ms
+=== RUN   TestBacklogRetiredUnitEconomics/4000-4096-split-75
+    zeros3_backlog_retired_unit_economics_test.go:98: mode=split utilization=75 n=4000 bytes=16384000 units-issued=0 pre-dead-records=0 pre-reclaimable=0 pre-pack-bytes=17268080 manifest-mirror-raw-record-bytes=612000 allocated-before=17731584 after=17731584 selected=0 rewritten=0 written=0 deleted=0 reclaimed=0 put=230.149108ms maintenance=26.41506ms
+--- PASS: TestBacklogRetiredUnitEconomics (5.16s)
+    --- PASS: TestBacklogRetiredUnitEconomics/6000-1024-txn-75 (0.97s)
+    --- PASS: TestBacklogRetiredUnitEconomics/6000-1024-txn-90 (0.61s)
+    --- PASS: TestBacklogRetiredUnitEconomics/6000-1024-txn-100 (0.57s)
+    --- PASS: TestBacklogRetiredUnitEconomics/6000-1024-split-75 (0.30s)
+    --- PASS: TestBacklogRetiredUnitEconomics/4000-4096-txn-75 (1.11s)
+    --- PASS: TestBacklogRetiredUnitEconomics/4000-4096-txn-90 (0.43s)
+    --- PASS: TestBacklogRetiredUnitEconomics/4000-4096-txn-100 (0.77s)
+    --- PASS: TestBacklogRetiredUnitEconomics/4000-4096-split-75 (0.40s)
+PASS
+exit=0

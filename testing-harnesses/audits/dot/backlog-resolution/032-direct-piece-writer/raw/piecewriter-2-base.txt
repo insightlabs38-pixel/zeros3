@@ -1,0 +1,28 @@
+=== RUN   TestBacklogPieceWriterWidths
+=== RUN   TestBacklogPieceWriterWidths/cas/aligned
+    zeros3_backlog_piece_writer_lab_test.go:83: mode=cas shape=aligned phase=first pieces=256 elapsed=133.488241ms allocated=1365800 mallocs=13630 digest=e3f261f1d61991cef0cadf832a452c88d91d94f5b9d4bcf000f757f24f1c7e94
+    zeros3_backlog_piece_writer_lab_test.go:83: mode=cas shape=aligned phase=repeat pieces=256 elapsed=29.766746ms allocated=218632 mallocs=795 digest=e3f261f1d61991cef0cadf832a452c88d91d94f5b9d4bcf000f757f24f1c7e94
+=== RUN   TestBacklogPieceWriterWidths/cas/fragmented
+    zeros3_backlog_piece_writer_lab_test.go:83: mode=cas shape=fragmented phase=first pieces=256 elapsed=16.798887ms allocated=1377880 mallocs=13612 digest=e3f261f1d61991cef0cadf832a452c88d91d94f5b9d4bcf000f757f24f1c7e94
+    zeros3_backlog_piece_writer_lab_test.go:83: mode=cas shape=fragmented phase=repeat pieces=256 elapsed=6.715675ms allocated=218616 mallocs=794 digest=e3f261f1d61991cef0cadf832a452c88d91d94f5b9d4bcf000f757f24f1c7e94
+=== RUN   TestBacklogPieceWriterWidths/cas/units
+    zeros3_backlog_piece_writer_lab_test.go:83: mode=cas shape=units phase=first pieces=261 elapsed=30.52971ms allocated=1374760 mallocs=13809 digest=38bfde83a1ff4ea2088cecc571cdf8aa6e899ea8f8e38f42edce8c9189307c95
+    zeros3_backlog_piece_writer_lab_test.go:83: mode=cas shape=units phase=repeat pieces=261 elapsed=7.265719ms allocated=221096 mallocs=809 digest=38bfde83a1ff4ea2088cecc571cdf8aa6e899ea8f8e38f42edce8c9189307c95
+=== RUN   TestBacklogPieceWriterWidths/sink/aligned
+    zeros3_backlog_piece_writer_lab_test.go:83: mode=sink shape=aligned phase=first pieces=256 elapsed=22.668046ms allocated=3330800 mallocs=1213 digest=e3f261f1d61991cef0cadf832a452c88d91d94f5b9d4bcf000f757f24f1c7e94
+    zeros3_backlog_piece_writer_lab_test.go:83: mode=sink shape=aligned phase=repeat pieces=256 elapsed=5.883636ms allocated=54384 mallocs=12 digest=e3f261f1d61991cef0cadf832a452c88d91d94f5b9d4bcf000f757f24f1c7e94
+=== RUN   TestBacklogPieceWriterWidths/sink/fragmented
+    zeros3_backlog_piece_writer_lab_test.go:83: mode=sink shape=fragmented phase=first pieces=256 elapsed=17.445487ms allocated=3068544 mallocs=1210 digest=e3f261f1d61991cef0cadf832a452c88d91d94f5b9d4bcf000f757f24f1c7e94
+    zeros3_backlog_piece_writer_lab_test.go:83: mode=sink shape=fragmented phase=repeat pieces=256 elapsed=7.000962ms allocated=54384 mallocs=12 digest=e3f261f1d61991cef0cadf832a452c88d91d94f5b9d4bcf000f757f24f1c7e94
+=== RUN   TestBacklogPieceWriterWidths/sink/units
+    zeros3_backlog_piece_writer_lab_test.go:83: mode=sink shape=units phase=first pieces=261 elapsed=14.789467ms allocated=2023968 mallocs=1216 digest=38bfde83a1ff4ea2088cecc571cdf8aa6e899ea8f8e38f42edce8c9189307c95
+    zeros3_backlog_piece_writer_lab_test.go:83: mode=sink shape=units phase=repeat pieces=261 elapsed=6.604298ms allocated=54384 mallocs=12 digest=38bfde83a1ff4ea2088cecc571cdf8aa6e899ea8f8e38f42edce8c9189307c95
+--- PASS: TestBacklogPieceWriterWidths (1.00s)
+    --- PASS: TestBacklogPieceWriterWidths/cas/aligned (0.69s)
+    --- PASS: TestBacklogPieceWriterWidths/cas/fragmented (0.05s)
+    --- PASS: TestBacklogPieceWriterWidths/cas/units (0.08s)
+    --- PASS: TestBacklogPieceWriterWidths/sink/aligned (0.05s)
+    --- PASS: TestBacklogPieceWriterWidths/sink/fragmented (0.05s)
+    --- PASS: TestBacklogPieceWriterWidths/sink/units (0.05s)
+PASS
+exit=0

@@ -1,0 +1,20 @@
+=== RUN   TestBacklogNativeWidePieceRead
+=== RUN   TestBacklogNativeWidePieceRead/4096
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=4096 shape=random size=134185737 build=83.635µs build-alloc=128 lookup-slots=0 read=31.043013ms digest=13ac0adbb1f5ff3d93fffd792cb23ca30cd4857d53b51321ae03d0d48bb9f43e
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=4096 shape=clustered size=134185737 build=175.874µs build-alloc=128 lookup-slots=0 read=36.439645ms digest=76f72cb3ea96e75428f5cced2ae050879782f44876f0619bbdcc2493f1f09f91
+=== RUN   TestBacklogNativeWidePieceRead/32768
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=32768 shape=random size=1073709833 build=629.845µs build-alloc=128 lookup-slots=0 read=36.145032ms digest=04bf3f30686d83401afcded9ff6bce85688c937524f164bb5e7e1e8c05eb3e02
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=32768 shape=clustered size=1073709833 build=1.267842ms build-alloc=128 lookup-slots=0 read=28.796993ms digest=369a9fb99764f72916666f6a4ccc528c00c578365395ffb001217f0a21fcafda
+=== RUN   TestBacklogNativeWidePieceRead/131072
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=131072 shape=random size=4294935305 build=2.604738ms build-alloc=128 lookup-slots=0 read=34.417425ms digest=e662820da43908846d6c558798b946078cee3557e1f3a1a087ef7bdd917427a0
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=131072 shape=clustered size=4294935305 build=3.93908ms build-alloc=128 lookup-slots=0 read=26.432906ms digest=27ea3fbc013d77a35c2eb9034f827b01f91d45f715f1b9ec71dff06acd4b10cd
+=== RUN   TestBacklogNativeWidePieceRead/1048576
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=1048576 shape=random size=34359706377 build=22.055799ms build-alloc=128 lookup-slots=0 read=35.741411ms digest=771144ed0ddabb1ec7c73e69b0f2d4b1f0fb6f324a16838243977061ac9278ad
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=1048576 shape=clustered size=34359706377 build=35.355057ms build-alloc=128 lookup-slots=0 read=27.646466ms digest=026069d1c73a408672539bd14796a9de566fd16c350680167bde100310bf510e
+--- PASS: TestBacklogNativeWidePieceRead (0.93s)
+    --- PASS: TestBacklogNativeWidePieceRead/4096 (0.11s)
+    --- PASS: TestBacklogNativeWidePieceRead/32768 (0.12s)
+    --- PASS: TestBacklogNativeWidePieceRead/131072 (0.12s)
+    --- PASS: TestBacklogNativeWidePieceRead/1048576 (0.36s)
+PASS
+exit=0

@@ -1,0 +1,20 @@
+=== RUN   TestBacklogPieceWriterOwnershipAndFailure
+--- PASS: TestBacklogPieceWriterOwnershipAndFailure (0.01s)
+=== RUN   TestDF110ZN7GlobalOption
+    zeros3_df110_test.go:105: containers 2, stats {Options:5 CacheHits:0 Failed:0 Screened:0 Family:0 InBytes:10487485 OutBytes:1802998 EncSeconds:0.289761979}
+--- PASS: TestDF110ZN7GlobalOption (9.36s)
+=== RUN   TestDF116ZN7Family
+    zeros3_df116_test.go:135: containers 3, stats {Options:5 CacheHits:0 Failed:0 Screened:0 Family:5 InBytes:10487485 OutBytes:1802998 EncSeconds:1.068626281}, prepared 3
+--- PASS: TestDF116ZN7Family (6.01s)
+=== RUN   TestDF30WindowedLifecycle
+--- PASS: TestDF30WindowedLifecycle (2.49s)
+=== RUN   TestFB12WindowedDryAllocationMatchesPublication
+=== RUN   TestFB12WindowedDryAllocationMatchesPublication/grouped
+    zeros3_fb12_delta_test.go:377: dry writer predicted exactly 61676 local allocated bytes across 3 independent aligned pieces
+=== RUN   TestFB12WindowedDryAllocationMatchesPublication/legacy
+    zeros3_fb12_delta_test.go:377: dry writer predicted exactly 65536 local allocated bytes across 3 independent aligned pieces
+--- PASS: TestFB12WindowedDryAllocationMatchesPublication (0.00s)
+    --- PASS: TestFB12WindowedDryAllocationMatchesPublication/grouped (0.00s)
+    --- PASS: TestFB12WindowedDryAllocationMatchesPublication/legacy (0.00s)
+PASS
+exit=0
