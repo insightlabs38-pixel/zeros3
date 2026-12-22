@@ -97,16 +97,16 @@ import (
 //    30290    Packed CAS: pack format, mixed reads, compaction, crash points
 //    31412    Pack-aware gc and immutable repacking (`zeros3 repack`)
 //    32624    Adaptive pack compression (codec 1, DEFLATE)
-//    33692    Scalable packed-chunk locator (sorted immutable levels)
-//    34178    Z2-07: bulk logical-chunk transport (v2)
-//    35658    Hot/warm/cold physical pack tiers
-//    36444    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
-//    37199    Z2-10: content-aware tier policy and rebalance
-//    38255    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
-//    38942    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
-//    40412    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
-//    41766    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
-//    43189    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
+//    33694    Scalable packed-chunk locator (sorted immutable levels)
+//    34180    Z2-07: bulk logical-chunk transport (v2)
+//    35660    Hot/warm/cold physical pack tiers
+//    36446    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
+//    37201    Z2-10: content-aware tier policy and rebalance
+//    38257    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
+//    38944    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
+//    40414    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
+//    41769    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
+//    43192    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
 // =============================================================================
 
 // TestMain makes the whole suite hermetic against the
