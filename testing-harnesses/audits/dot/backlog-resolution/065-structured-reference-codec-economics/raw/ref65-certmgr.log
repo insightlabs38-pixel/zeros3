@@ -1,0 +1,11 @@
+=== RUN   TestBacklogRef64
+=== RUN   TestBacklogRef64/structured-certmgr-crd
+    zeros3_backlog_ref64_test.go:106: decode trial=0 selected=32 stock=4.691122ms static=2.329286ms
+    zeros3_backlog_ref64_test.go:106: decode trial=1 selected=32 stock=4.120921ms static=2.424831ms
+    zeros3_backlog_ref64_test.go:106: decode trial=2 selected=32 stock=4.047841ms static=2.649931ms
+    zeros3_backlog_ref64_test.go:106: decode trial=3 selected=32 stock=5.223516ms static=2.522348ms
+    zeros3_backlog_ref64_test.go:108: all payloads incl reference pages=156073/154211
+    zeros3_backlog_ref64_test.go:109: records=50 ref=691299 pages=22 pages_win=15 page_bytes=108068/106453 page_extra_encode=112.455656ms rel=50 rel_win=17 rel_bytes=48005/47758 rel_extra_encode=7.374116ms
+--- PASS: TestBacklogRef64 (0.90s)
+    --- PASS: TestBacklogRef64/structured-certmgr-crd (0.47s)
+PASS

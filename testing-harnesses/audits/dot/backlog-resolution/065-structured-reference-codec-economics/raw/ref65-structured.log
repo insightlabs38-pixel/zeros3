@@ -1,0 +1,27 @@
+=== RUN   TestBacklogRef64
+=== RUN   TestBacklogRef64/structured-cldr-dates
+    zeros3_backlog_ref64_test.go:106: decode trial=0 selected=369 stock=20.544367ms static=26.725189ms
+    zeros3_backlog_ref64_test.go:106: decode trial=1 selected=369 stock=21.371494ms static=30.352471ms
+    zeros3_backlog_ref64_test.go:106: decode trial=2 selected=369 stock=10.427688ms static=20.516785ms
+    zeros3_backlog_ref64_test.go:106: decode trial=3 selected=369 stock=9.152875ms static=31.856354ms
+    zeros3_backlog_ref64_test.go:108: all payloads incl reference pages=1066160/1037899
+    zeros3_backlog_ref64_test.go:109: records=941 ref=2967982 pages=91 pages_win=91 page_bytes=296451/275340 page_extra_encode=329.054591ms rel=878 rel_win=278 rel_bytes=663972/656822 rel_extra_encode=133.166224ms
+=== RUN   TestBacklogRef64/structured-formatjs-locale
+    zeros3_backlog_ref64_test.go:106: decode trial=0 selected=1229 stock=35.037795ms static=51.380607ms
+    zeros3_backlog_ref64_test.go:106: decode trial=1 selected=1229 stock=32.995232ms static=40.588622ms
+    zeros3_backlog_ref64_test.go:106: decode trial=2 selected=1229 stock=34.800656ms static=205.758688ms
+    zeros3_backlog_ref64_test.go:106: decode trial=3 selected=1229 stock=68.806653ms static=83.505416ms
+    zeros3_backlog_ref64_test.go:108: all payloads incl reference pages=8978385/8805664
+    zeros3_backlog_ref64_test.go:109: records=1866 ref=8388455 pages=256 pages_win=252 page_bytes=1030269/945413 page_extra_encode=1.190010409s rel=1323 rel_win=977 rel_bytes=4242899/4155034 rel_extra_encode=772.070592ms
+=== RUN   TestBacklogRef64/structured-promop-crd
+    zeros3_backlog_ref64_test.go:106: decode trial=0 selected=94 stock=13.313644ms static=10.730178ms
+    zeros3_backlog_ref64_test.go:106: decode trial=1 selected=94 stock=10.494762ms static=9.569064ms
+    zeros3_backlog_ref64_test.go:106: decode trial=2 selected=94 stock=7.484974ms static=7.19766ms
+    zeros3_backlog_ref64_test.go:106: decode trial=3 selected=94 stock=9.042402ms static=7.262106ms
+    zeros3_backlog_ref64_test.go:108: all payloads incl reference pages=369366/362769
+    zeros3_backlog_ref64_test.go:109: records=143 ref=1185415 pages=37 pages_win=36 page_bytes=196353/191012 page_extra_encode=173.14656ms rel=143 rel_win=58 rel_bytes=173013/171757 rel_extra_encode=21.505896ms
+--- PASS: TestBacklogRef64 (15.07s)
+    --- PASS: TestBacklogRef64/structured-cldr-dates (1.42s)
+    --- PASS: TestBacklogRef64/structured-formatjs-locale (12.09s)
+    --- PASS: TestBacklogRef64/structured-promop-crd (0.63s)
+PASS
