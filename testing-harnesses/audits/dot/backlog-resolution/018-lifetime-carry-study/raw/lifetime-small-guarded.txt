@@ -1,0 +1,373 @@
+=== RUN   TestDF85Lab
+DF85STEP	0	putN:300	cpu=0.0125	wall=0.0124	write_bytes=0	app=2219275	alloc=2240512	packs=0	segs=1
+DF85PASS	1	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"rebuild: no graph"}	idle=true	due_in=1h25m0s
+DF85PASS	1	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h25m0s
+DF85STEP	1	passN:2	cpu=0.0075	wall=0.0069	write_bytes=0	app=2219275	alloc=2240512	packs=0	segs=1
+DF85STEP	2	prune:2	cpu=0.0007	wall=0.0005	write_bytes=0	app=2224147	alloc=2244608	packs=0	segs=1
+DF85STEP	3	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=2224147	alloc=2244608	packs=0	segs=1
+DF85PASS	4	{"W":0,"C":0,"R":0,"Rot":2166291,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	4	{"W":1,"C":479568,"R":2213155,"Rot":0,"Rec":378,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	4	passN:2	cpu=0.0775	wall=0.0418	write_bytes=0	app=537424	alloc=561152	packs=1	segs=0
+DF85STEP	5	putN:300	cpu=0.0128	wall=0.0123	write_bytes=0	app=2654724	alloc=2682880	packs=1	segs=1
+DF85PASS	6	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h30m0s
+DF85PASS	6	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h30m0s
+DF85STEP	6	passN:2	cpu=0.0090	wall=0.0083	write_bytes=0	app=2654724	alloc=2682880	packs=1	segs=1
+DF85STEP	7	prune:2	cpu=0.0003	wall=0.0003	write_bytes=0	app=2662293	alloc=2691072	packs=1	segs=1
+DF85STEP	8	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=2662293	alloc=2691072	packs=1	segs=1
+DF85PASS	9	{"W":0,"C":0,"R":0,"Rot":2065290,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	9	{"W":1,"C":424800,"R":2112154,"Rot":0,"Rec":354,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	9	passN:2	cpu=0.0546	wall=0.0339	write_bytes=0	app=1021803	alloc=1048576	packs=2	segs=0
+DF85STEP	10	putN:300	cpu=0.0120	wall=0.0121	write_bytes=0	app=3238984	alloc=3268608	packs=2	segs=1
+DF85PASS	11	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h26m0s
+DF85PASS	11	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h26m0s
+DF85STEP	11	passN:2	cpu=0.0104	wall=0.0100	write_bytes=0	app=3238984	alloc=3268608	packs=2	segs=1
+DF85STEP	12	prune:2	cpu=0.0005	wall=0.0005	write_bytes=0	app=3247630	alloc=3276800	packs=2	segs=1
+DF85STEP	13	clock:12h	cpu=0.0004	wall=0.0004	write_bytes=0	app=3247630	alloc=3276800	packs=2	segs=1
+DF85PASS	14	{"W":0,"C":0,"R":0,"Rot":2164701,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	14	{"W":1,"C":448924,"R":2211565,"Rot":0,"Rec":378,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	14	passN:2	cpu=0.0548	wall=0.0317	write_bytes=0	app=1531853	alloc=1560576	packs=3	segs=0
+DF85STEP	15	putN:300	cpu=0.0114	wall=0.0115	write_bytes=0	app=3739892	alloc=3768320	packs=3	segs=1
+DF85PASS	16	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h26m0s
+DF85PASS	16	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h26m0s
+DF85STEP	16	passN:2	cpu=0.0101	wall=0.0096	write_bytes=0	app=3739892	alloc=3768320	packs=3	segs=1
+DF85STEP	17	prune:2	cpu=0.0004	wall=0.0004	write_bytes=0	app=3749105	alloc=3776512	packs=3	segs=1
+DF85STEP	18	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=3749105	alloc=3776512	packs=3	segs=1
+DF85PASS	19	{"W":0,"C":0,"R":0,"Rot":2154055,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	19	{"W":1,"C":434932,"R":2200919,"Rot":0,"Rec":356,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	19	passN:2	cpu=0.0587	wall=0.0343	write_bytes=0	app=2029982	alloc=2060288	packs=4	segs=0
+DF85STEP	20	putN:300	cpu=0.0178	wall=0.0177	write_bytes=0	app=4177109	alloc=4210688	packs=4	segs=1
+DF85PASS	21	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h29m0s
+DF85PASS	21	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h29m0s
+DF85STEP	21	passN:2	cpu=0.0131	wall=0.0125	write_bytes=0	app=4177109	alloc=4210688	packs=4	segs=1
+DF85STEP	22	prune:2	cpu=0.0005	wall=0.0005	write_bytes=0	app=4186885	alloc=4218880	packs=4	segs=1
+DF85STEP	23	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=4186885	alloc=4218880	packs=4	segs=1
+DF85PASS	24	{"W":0,"C":0,"R":0,"Rot":2092767,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	24	{"W":1,"C":457994,"R":2139631,"Rot":0,"Rec":370,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	24	passN:2	cpu=0.0634	wall=0.0416	write_bytes=0	app=2552112	alloc=2584576	packs=5	segs=0
+DF85STEP	25	putN:300	cpu=0.0118	wall=0.0118	write_bytes=0	app=4649807	alloc=4681728	packs=5	segs=1
+DF85PASS	26	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h30m0s
+DF85PASS	26	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h30m0s
+DF85STEP	26	passN:2	cpu=0.0116	wall=0.0111	write_bytes=0	app=4649807	alloc=4681728	packs=5	segs=1
+DF85STEP	27	prune:2	cpu=0.0006	wall=0.0006	write_bytes=0	app=4660561	alloc=4694016	packs=5	segs=1
+DF85STEP	28	clock:12h	cpu=0.0002	wall=0.0002	write_bytes=0	app=4660561	alloc=4694016	packs=5	segs=1
+DF85PASS	29	{"W":1,"C":230507,"R":479568,"Rot":2042113,"Rec":176,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	29	{"W":1,"C":436354,"R":2088977,"Rot":0,"Rec":364,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	29	passN:2	cpu=0.0834	wall=0.0523	write_bytes=0	app=2805741	alloc=2838528	packs=6	segs=0
+DF85STEP	30	putN:300	cpu=0.0136	wall=0.0135	write_bytes=0	app=4979967	alloc=5013504	packs=6	segs=1
+DF85PASS	31	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85PASS	31	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85STEP	31	passN:2	cpu=0.0130	wall=0.0121	write_bytes=0	app=4979967	alloc=5013504	packs=6	segs=1
+DF85STEP	32	prune:2	cpu=0.0019	wall=0.0019	write_bytes=0	app=4990540	alloc=5025792	packs=6	segs=1
+DF85STEP	33	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=4990540	alloc=5025792	packs=6	segs=1
+DF85PASS	34	{"W":0,"C":0,"R":0,"Rot":2119772,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	34	{"W":1,"C":453397,"R":2166636,"Rot":0,"Rec":374,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	34	passN:2	cpu=0.0564	wall=0.0356	write_bytes=0	app=3324165	alloc=3358720	packs=7	segs=0
+DF85STEP	35	putN:300	cpu=0.0129	wall=0.0129	write_bytes=0	app=5398818	alloc=5435392	packs=7	segs=1
+DF85PASS	36	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h31m0s
+DF85PASS	36	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h31m0s
+DF85STEP	36	passN:2	cpu=0.0165	wall=0.0156	write_bytes=0	app=5398818	alloc=5435392	packs=7	segs=1
+DF85STEP	37	prune:2	cpu=0.0006	wall=0.0006	write_bytes=0	app=5408923	alloc=5447680	packs=7	segs=1
+DF85STEP	38	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=5408923	alloc=5447680	packs=7	segs=1
+DF85PASS	39	{"W":1,"C":210925,"R":424800,"Rot":2019917,"Rec":174,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	39	{"W":1,"C":452156,"R":2066781,"Rot":0,"Rec":396,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	39	passN:2	cpu=0.0772	wall=0.0504	write_bytes=0	app=3627287	alloc=3665920	packs=8	segs=0
+DF85STEP	40	putN:300	cpu=0.0130	wall=0.0129	write_bytes=0	app=5803724	alloc=5844992	packs=8	segs=1
+DF85PASS	41	{"W":1,"C":2208799,"R":3125189,"Rot":0,"Rec":1844,"Cand":8,"Def":0,"Graph":"delta"}	idle=false	due_in=1h28m0s
+DF85PASS	41	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85STEP	41	passN:2	cpu=0.1412	wall=0.0960	write_bytes=0	app=4887334	alloc=4915200	packs=1	segs=1
+DF85STEP	42	prune:2	cpu=0.0007	wall=0.0007	write_bytes=0	app=4898754	alloc=4923392	packs=1	segs=1
+DF85STEP	43	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=4898754	alloc=4923392	packs=1	segs=1
+DF85PASS	44	{"W":0,"C":0,"R":0,"Rot":2120103,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	44	{"W":1,"C":413138,"R":2166967,"Rot":0,"Rec":342,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	44	passN:2	cpu=0.0594	wall=0.0369	write_bytes=0	app=3191789	alloc=3215360	packs=2	segs=0
+DF85STEP	45	putN:300	cpu=0.0111	wall=0.0110	write_bytes=0	app=5369562	alloc=5398528	packs=2	segs=1
+DF85PASS	46	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85PASS	46	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85STEP	46	passN:2	cpu=0.0169	wall=0.0160	write_bytes=0	app=5369562	alloc=5398528	packs=2	segs=1
+DF85STEP	47	prune:2	cpu=0.0009	wall=0.0009	write_bytes=0	app=5381254	alloc=5410816	packs=2	segs=1
+DF85STEP	48	clock:12h	cpu=0.0002	wall=0.0002	write_bytes=0	app=5381254	alloc=5410816	packs=2	segs=1
+DF85PASS	49	{"W":0,"C":0,"R":0,"Rot":2121979,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	49	{"W":1,"C":464527,"R":2168843,"Rot":0,"Rec":376,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	49	passN:2	cpu=0.0621	wall=0.0389	write_bytes=0	app=3723802	alloc=3751936	packs=3	segs=0
+DF85STEP	50	putN:300	cpu=0.0160	wall=0.0149	write_bytes=0	app=5947028	alloc=5976064	packs=3	segs=1
+DF85PASS	51	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h32m0s
+DF85PASS	51	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h32m0s
+DF85STEP	51	passN:2	cpu=0.0208	wall=0.0170	write_bytes=0	app=5947028	alloc=5976064	packs=3	segs=1
+DF85STEP	52	prune:2	cpu=0.0008	wall=0.0008	write_bytes=0	app=5958773	alloc=5988352	packs=3	segs=1
+DF85STEP	53	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=5958773	alloc=5988352	packs=3	segs=1
+DF85PASS	54	{"W":0,"C":0,"R":0,"Rot":2167246,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	54	{"W":1,"C":459328,"R":2214110,"Rot":0,"Rec":390,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	54	passN:2	cpu=0.0641	wall=0.0415	write_bytes=0	app=4250855	alloc=4280320	packs=4	segs=0
+DF85STEP	55	putN:300	cpu=0.0115	wall=0.0115	write_bytes=0	app=6434980	alloc=6467584	packs=4	segs=1
+DF85PASS	56	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85PASS	56	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85STEP	56	passN:2	cpu=0.0177	wall=0.0166	write_bytes=0	app=6434980	alloc=6467584	packs=4	segs=1
+DF85STEP	57	prune:2	cpu=0.0010	wall=0.0010	write_bytes=0	app=6447331	alloc=6479872	packs=4	segs=1
+DF85STEP	58	clock:12h	cpu=0.0002	wall=0.0002	write_bytes=0	app=6447331	alloc=6479872	packs=4	segs=1
+DF85PASS	59	{"W":0,"C":0,"R":0,"Rot":2128052,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	59	{"W":1,"C":475783,"R":2174916,"Rot":0,"Rec":398,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	59	passN:2	cpu=0.0689	wall=0.0437	write_bytes=0	app=4795062	alloc=4829184	packs=5	segs=0
+DF85STEP	60	putN:300	cpu=0.0133	wall=0.0133	write_bytes=0	app=6882572	alloc=6922240	packs=5	segs=1
+DF85PASS	61	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h32m0s
+DF85PASS	61	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h32m0s
+DF85STEP	61	passN:2	cpu=0.0202	wall=0.0185	write_bytes=0	app=6882572	alloc=6922240	packs=5	segs=1
+DF85STEP	62	prune:2	cpu=0.0008	wall=0.0008	write_bytes=0	app=6894129	alloc=6934528	packs=5	segs=1
+DF85STEP	63	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=6894129	alloc=6934528	packs=5	segs=1
+DF85PASS	64	{"W":0,"C":0,"R":0,"Rot":2031623,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	64	{"W":1,"C":464232,"R":2078487,"Rot":0,"Rec":406,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	64	passN:2	cpu=0.0683	wall=0.0444	write_bytes=0	app=5326738	alloc=5365760	packs=6	segs=0
+DF85STEP	65	putN:300	cpu=0.0159	wall=0.0119	write_bytes=0	app=7501798	alloc=7540736	packs=6	segs=1
+DF85PASS	66	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85PASS	66	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85STEP	66	passN:2	cpu=0.0193	wall=0.0180	write_bytes=0	app=7501798	alloc=7540736	packs=6	segs=1
+DF85STEP	67	prune:2	cpu=0.0008	wall=0.0008	write_bytes=0	app=7514014	alloc=7553024	packs=6	segs=1
+DF85STEP	68	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=7514014	alloc=7553024	packs=6	segs=1
+DF85PASS	69	{"W":1,"C":184329,"R":413138,"Rot":2118256,"Rec":162,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	69	{"W":1,"C":458451,"R":2165120,"Rot":0,"Rec":386,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	69	passN:2	cpu=0.0791	wall=0.0526	write_bytes=0	app=5625400	alloc=5664768	packs=7	segs=0
+DF85STEP	70	putN:300	cpu=0.0124	wall=0.0124	write_bytes=0	app=7767075	alloc=7806976	packs=7	segs=1
+DF85PASS	71	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h29m0s
+DF85PASS	71	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h29m0s
+DF85STEP	71	passN:2	cpu=0.0217	wall=0.0204	write_bytes=0	app=7767075	alloc=7806976	packs=7	segs=1
+DF85STEP	72	prune:2	cpu=0.0011	wall=0.0011	write_bytes=0	app=7779855	alloc=7823360	packs=7	segs=1
+DF85STEP	73	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=7779855	alloc=7823360	packs=7	segs=1
+DF85PASS	74	{"W":0,"C":0,"R":0,"Rot":2084119,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	74	{"W":1,"C":435457,"R":2130983,"Rot":0,"Rec":358,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	74	passN:2	cpu=0.0728	wall=0.0483	write_bytes=0	app=6131193	alloc=6176768	packs=8	segs=0
+DF85STEP	75	putN:300	cpu=0.0124	wall=0.0127	write_bytes=0	app=8346383	alloc=8388608	packs=8	segs=1
+DF85PASS	76	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85PASS	76	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85STEP	76	passN:2	cpu=0.3996	wall=0.2153	write_bytes=0	app=8346383	alloc=8388608	packs=8	segs=1
+DF85STEP	77	prune:2	cpu=0.0387	wall=0.0187	write_bytes=0	app=8358702	alloc=8400896	packs=8	segs=1
+DF85STEP	78	clock:12h	cpu=0.0005	wall=0.0005	write_bytes=0	app=8358702	alloc=8400896	packs=8	segs=1
+DF85PASS	79	{"W":1,"C":232601,"R":475783,"Rot":2158574,"Rec":190,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	79	{"W":1,"C":452527,"R":2205438,"Rot":0,"Rec":374,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	79	passN:2	cpu=0.4010	wall=0.2858	write_bytes=0	app=6409473	alloc=6451200	packs=9	segs=0
+DF85STEP	80	putN:300	cpu=0.0165	wall=0.0164	write_bytes=0	app=8576320	alloc=8617984	packs=9	segs=1
+DF85PASS	81	{"W":1,"C":2217360,"R":3151452,"Rot":0,"Rec":1886,"Cand":8,"Def":0,"Graph":"delta"}	idle=false	due_in=1h27m0s
+DF85PASS	81	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85STEP	81	passN:2	cpu=0.1681	wall=0.1226	write_bytes=0	app=7642228	alloc=7667712	packs=2	segs=1
+DF85STEP	82	prune:2	cpu=0.0010	wall=0.0010	write_bytes=0	app=7655252	alloc=7684096	packs=2	segs=1
+DF85STEP	83	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=7655252	alloc=7684096	packs=2	segs=1
+DF85PASS	84	{"W":0,"C":0,"R":0,"Rot":2109379,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	84	{"W":1,"C":432827,"R":2156243,"Rot":0,"Rec":374,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	84	passN:2	cpu=0.0856	wall=0.0581	write_bytes=0	app=5978700	alloc=6008832	packs=3	segs=0
+DF85STEP	85	putN:300	cpu=0.0135	wall=0.0134	write_bytes=0	app=8170454	alloc=8204288	packs=3	segs=1
+DF85PASS	86	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85PASS	86	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85STEP	86	passN:2	cpu=0.0230	wall=0.0218	write_bytes=0	app=8170454	alloc=8204288	packs=3	segs=1
+DF85STEP	87	prune:2	cpu=0.0019	wall=0.0019	write_bytes=0	app=8183563	alloc=8216576	packs=3	segs=1
+DF85STEP	88	clock:12h	cpu=0.0002	wall=0.0002	write_bytes=0	app=8183563	alloc=8216576	packs=3	segs=1
+DF85PASS	89	{"W":0,"C":0,"R":0,"Rot":2134100,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	89	{"W":1,"C":457627,"R":2180964,"Rot":0,"Rec":370,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	89	passN:2	cpu=0.0756	wall=0.0506	write_bytes=0	app=6507090	alloc=6537216	packs=4	segs=0
+DF85STEP	90	putN:300	cpu=0.0173	wall=0.0172	write_bytes=0	app=8717981	alloc=8749056	packs=4	segs=1
+DF85PASS	91	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h26m0s
+DF85PASS	91	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h26m0s
+DF85STEP	91	passN:2	cpu=0.0246	wall=0.0231	write_bytes=0	app=8717981	alloc=8749056	packs=4	segs=1
+DF85STEP	92	prune:2	cpu=0.0014	wall=0.0014	write_bytes=0	app=8730828	alloc=8761344	packs=4	segs=1
+DF85STEP	93	clock:12h	cpu=0.0004	wall=0.0002	write_bytes=0	app=8730828	alloc=8761344	packs=4	segs=1
+DF85PASS	94	{"W":0,"C":0,"R":0,"Rot":2153617,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	94	{"W":1,"C":433161,"R":2200481,"Rot":0,"Rec":360,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	94	passN:2	cpu=0.0667	wall=0.0454	write_bytes=0	app=7010372	alloc=7041024	packs=5	segs=0
+DF85STEP	95	putN:300	cpu=0.0125	wall=0.0125	write_bytes=0	app=9178739	alloc=9211904	packs=5	segs=1
+DF85PASS	96	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85PASS	96	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85STEP	96	passN:2	cpu=0.0239	wall=0.0220	write_bytes=0	app=9178739	alloc=9211904	packs=5	segs=1
+DF85STEP	97	prune:2	cpu=0.0069	wall=0.0031	write_bytes=0	app=9192089	alloc=9224192	packs=5	segs=1
+DF85STEP	98	clock:12h	cpu=0.0002	wall=0.0002	write_bytes=0	app=9192089	alloc=9224192	packs=5	segs=1
+DF85PASS	99	{"W":0,"C":0,"R":0,"Rot":2110247,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	99	{"W":1,"C":446686,"R":2157111,"Rot":0,"Rec":368,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	99	passN:2	cpu=0.0728	wall=0.0472	write_bytes=0	app=7528528	alloc=7561216	packs=6	segs=0
+DF85STEP	100	putN:300	cpu=0.0107	wall=0.0107	write_bytes=0	app=9653885	alloc=9687040	packs=6	segs=1
+DF85PASS	101	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h35m0s
+DF85PASS	101	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h35m0s
+DF85STEP	101	passN:2	cpu=0.0259	wall=0.0242	write_bytes=0	app=9653885	alloc=9687040	packs=6	segs=1
+DF85STEP	102	prune:2	cpu=0.0017	wall=0.0017	write_bytes=0	app=9666714	alloc=9699328	packs=6	segs=1
+DF85STEP	103	clock:12h	cpu=0.0002	wall=0.0002	write_bytes=0	app=9666714	alloc=9699328	packs=6	segs=1
+DF85PASS	104	{"W":1,"C":207214,"R":432827,"Rot":2068365,"Rec":178,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	104	{"W":1,"C":448783,"R":2115229,"Rot":0,"Rec":374,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	104	passN:2	cpu=0.0909	wall=0.0643	write_bytes=0	app=7821519	alloc=7856128	packs=7	segs=0
+DF85STEP	105	putN:300	cpu=0.0145	wall=0.0144	write_bytes=0	app=9961457	alloc=10002432	packs=7	segs=1
+DF85PASS	106	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h29m0s
+DF85PASS	106	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h29m0s
+DF85STEP	106	passN:2	cpu=0.0239	wall=0.0224	write_bytes=0	app=9961457	alloc=10002432	packs=7	segs=1
+DF85STEP	107	prune:2	cpu=0.0018	wall=0.0017	write_bytes=0	app=9975151	alloc=10014720	packs=7	segs=1
+DF85STEP	108	clock:12h	cpu=0.0003	wall=0.0003	write_bytes=0	app=9975151	alloc=10014720	packs=7	segs=1
+DF85PASS	109	{"W":1,"C":226335,"R":457627,"Rot":2081348,"Rec":186,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	109	{"W":1,"C":389135,"R":2128212,"Rot":0,"Rec":328,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	109	passN:2	cpu=0.1026	wall=0.0697	write_bytes=0	app=8051646	alloc=8093696	packs=8	segs=0
+DF85STEP	110	putN:300	cpu=0.0141	wall=0.0140	write_bytes=0	app=10231827	alloc=10276864	packs=8	segs=1
+DF85PASS	111	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85PASS	111	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85STEP	111	passN:2	cpu=0.0248	wall=0.0233	write_bytes=0	app=10231827	alloc=10276864	packs=8	segs=1
+DF85STEP	112	prune:2	cpu=0.0010	wall=0.0010	write_bytes=0	app=10245481	alloc=10293248	packs=8	segs=1
+DF85STEP	113	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=10245481	alloc=10293248	packs=8	segs=1
+DF85PASS	114	{"W":0,"C":0,"R":0,"Rot":2122343,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	114	{"W":1,"C":459013,"R":2169207,"Rot":0,"Rec":384,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	114	passN:2	cpu=0.0663	wall=0.0432	write_bytes=0	app=8582151	alloc=8630272	packs=9	segs=0
+DF85STEP	115	putN:300	cpu=0.0132	wall=0.0132	write_bytes=0	app=10732939	alloc=10780672	packs=9	segs=1
+DF85PASS	116	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85PASS	116	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85STEP	116	passN:2	cpu=0.0236	wall=0.0223	write_bytes=0	app=10732939	alloc=10780672	packs=9	segs=1
+DF85STEP	117	prune:2	cpu=0.0011	wall=0.0011	write_bytes=0	app=10746501	alloc=10792960	packs=9	segs=1
+DF85STEP	118	clock:12h	cpu=0.0002	wall=0.0002	write_bytes=0	app=10746501	alloc=10792960	packs=9	segs=1
+DF85PASS	119	{"W":1,"C":217395,"R":446686,"Rot":2092480,"Rec":180,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	119	{"W":1,"C":465322,"R":2139344,"Rot":0,"Rec":396,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	119	passN:2	cpu=0.0863	wall=0.0576	write_bytes=0	app=8890052	alloc=8937472	packs=10	segs=0
+DF85STEP	120	putN:300	cpu=0.0124	wall=0.0123	write_bytes=0	app=11012650	alloc=11063296	packs=10	segs=1
+DF85PASS	121	{"W":1,"C":2138935,"R":2846358,"Rot":0,"Rec":1796,"Cand":8,"Def":0,"Graph":"delta"}	idle=false	due_in=1h30m0s
+DF85PASS	121	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h30m0s
+DF85STEP	121	passN:2	cpu=0.1344	wall=0.0994	write_bytes=0	app=10305227	alloc=10338304	packs=3	segs=1
+DF85STEP	122	prune:2	cpu=0.0012	wall=0.0012	write_bytes=0	app=10318878	alloc=10354688	packs=3	segs=1
+DF85STEP	123	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=10318878	alloc=10354688	packs=3	segs=1
+DF85PASS	124	{"W":0,"C":0,"R":0,"Rot":2064666,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	124	{"W":1,"C":431594,"R":2111530,"Rot":0,"Rec":368,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	124	passN:2	cpu=0.0675	wall=0.0442	write_bytes=0	app=8685806	alloc=8720384	packs=4	segs=0
+DF85STEP	125	putN:300	cpu=0.0115	wall=0.0112	write_bytes=0	app=10830603	alloc=10866688	packs=4	segs=1
+DF85PASS	126	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h34m0s
+DF85PASS	126	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h34m0s
+DF85STEP	126	passN:2	cpu=0.0214	wall=0.0198	write_bytes=0	app=10830603	alloc=10866688	packs=4	segs=1
+DF85STEP	127	prune:2	cpu=0.0012	wall=0.0012	write_bytes=0	app=10844491	alloc=10878976	packs=4	segs=1
+DF85STEP	128	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=10844491	alloc=10878976	packs=4	segs=1
+DF85PASS	129	{"W":1,"C":1068774,"R":2208799,"Rot":2087422,"Rec":884,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	129	{"W":1,"C":454308,"R":2134286,"Rot":0,"Rec":374,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	129	passN:2	cpu=0.1311	wall=0.0853	write_bytes=0	app=8071352	alloc=8101888	packs=5	segs=0
+DF85STEP	130	putN:300	cpu=0.0161	wall=0.0132	write_bytes=0	app=10224968	alloc=10256384	packs=5	segs=1
+DF85PASS	131	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85PASS	131	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85STEP	131	passN:2	cpu=0.0346	wall=0.0329	write_bytes=0	app=10224968	alloc=10256384	packs=5	segs=1
+DF85STEP	132	prune:2	cpu=0.0014	wall=0.0014	write_bytes=0	app=10238495	alloc=10268672	packs=5	segs=1
+DF85STEP	133	clock:12h	cpu=0.0002	wall=0.0002	write_bytes=0	app=10238495	alloc=10268672	packs=5	segs=1
+DF85PASS	134	{"W":0,"C":0,"R":0,"Rot":2095962,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	134	{"W":1,"C":445281,"R":2142826,"Rot":0,"Rec":376,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	134	passN:2	cpu=0.0643	wall=0.0425	write_bytes=4096	app=8587814	alloc=8617984	packs=6	segs=0
+DF85STEP	135	putN:300	cpu=0.0132	wall=0.0131	write_bytes=0	app=10755726	alloc=10788864	packs=6	segs=1
+DF85PASS	136	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85PASS	136	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85STEP	136	passN:2	cpu=0.0315	wall=0.0296	write_bytes=0	app=10755726	alloc=10788864	packs=6	segs=1
+DF85STEP	137	prune:2	cpu=0.0019	wall=0.0017	write_bytes=0	app=10769426	alloc=10805248	packs=6	segs=1
+DF85STEP	138	clock:12h	cpu=0.0001	wall=0.0002	write_bytes=0	app=10769426	alloc=10805248	packs=6	segs=1
+DF85PASS	139	{"W":0,"C":0,"R":0,"Rot":2110723,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	139	{"W":1,"C":453942,"R":2157587,"Rot":0,"Rec":382,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	139	passN:2	cpu=0.0801	wall=0.0507	write_bytes=0	app=9112645	alloc=9146368	packs=7	segs=0
+DF85STEP	140	putN:300	cpu=0.0110	wall=0.0109	write_bytes=0	app=11236321	alloc=11272192	packs=7	segs=1
+DF85PASS	141	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h30m0s
+DF85PASS	141	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h30m0s
+DF85STEP	141	passN:2	cpu=0.0224	wall=0.0210	write_bytes=0	app=11236321	alloc=11272192	packs=7	segs=1
+DF85STEP	142	prune:2	cpu=0.0013	wall=0.0013	write_bytes=0	app=11250372	alloc=11284480	packs=7	segs=1
+DF85STEP	143	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=11250372	alloc=11284480	packs=7	segs=1
+DF85PASS	144	{"W":0,"C":0,"R":0,"Rot":2066026,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	144	{"W":1,"C":465646,"R":2112890,"Rot":0,"Rec":392,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	144	passN:2	cpu=0.0680	wall=0.0462	write_bytes=0	app=9649992	alloc=9682944	packs=8	segs=0
+DF85STEP	145	putN:300	cpu=0.0135	wall=0.0135	write_bytes=0	app=11913991	alloc=11948032	packs=8	segs=1
+DF85PASS	146	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h24m0s
+DF85PASS	146	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h24m0s
+DF85STEP	146	passN:2	cpu=0.0255	wall=0.0241	write_bytes=0	app=11913991	alloc=11948032	packs=8	segs=1
+DF85STEP	147	prune:2	cpu=0.0012	wall=0.0012	write_bytes=0	app=11928541	alloc=11964416	packs=8	segs=1
+DF85STEP	148	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=11928541	alloc=11964416	packs=8	segs=1
+DF85PASS	149	{"W":0,"C":0,"R":0,"Rot":2205597,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	149	{"W":1,"C":488564,"R":2252461,"Rot":0,"Rec":390,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	149	passN:2	cpu=0.0758	wall=0.0508	write_bytes=0	app=10211508	alloc=10248192	packs=9	segs=0
+DF85STEP	150	putN:300	cpu=0.0175	wall=0.0126	write_bytes=0	app=12397154	alloc=12435456	packs=9	segs=1
+DF85PASS	151	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85PASS	151	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h28m0s
+DF85STEP	151	passN:2	cpu=0.0232	wall=0.0215	write_bytes=0	app=12397154	alloc=12435456	packs=9	segs=1
+DF85STEP	152	prune:2	cpu=0.0012	wall=0.0012	write_bytes=0	app=12411375	alloc=12451840	packs=9	segs=1
+DF85STEP	153	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=12411375	alloc=12451840	packs=9	segs=1
+DF85PASS	154	{"W":1,"C":433108,"R":885902,"Rot":2127338,"Rec":362,"Cand":2,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	154	{"W":1,"C":480827,"R":2174202,"Rot":0,"Rec":380,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	154	passN:2	cpu=0.0958	wall=0.0643	write_bytes=0	app=10312070	alloc=10350592	packs=9	segs=0
+DF85STEP	155	putN:300	cpu=0.0138	wall=0.0137	write_bytes=0	app=12520025	alloc=12558336	packs=9	segs=1
+DF85PASS	156	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h26m0s
+DF85PASS	156	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h26m0s
+DF85STEP	156	passN:2	cpu=0.0246	wall=0.0230	write_bytes=4096	app=12520025	alloc=12558336	packs=9	segs=1
+DF85STEP	157	prune:2	cpu=0.0017	wall=0.0017	write_bytes=0	app=12533917	alloc=12570624	packs=9	segs=1
+DF85STEP	158	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=12533917	alloc=12570624	packs=9	segs=1
+DF85PASS	159	{"W":1,"C":1104535,"R":2217360,"Rot":2149647,"Rec":932,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	159	{"W":1,"C":422597,"R":2196511,"Rot":0,"Rec":350,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	159	passN:2	cpu=0.1243	wall=0.0821	write_bytes=0	app=9694042	alloc=9732096	packs=10	segs=0
+DF85STEP	160	putN:300	cpu=0.0127	wall=0.0124	write_bytes=0	app=11799374	alloc=11841536	packs=10	segs=1
+DF85PASS	161	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h31m0s
+DF85PASS	161	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h31m0s
+DF85STEP	161	passN:2	cpu=0.0259	wall=0.0239	write_bytes=0	app=11799374	alloc=11841536	packs=10	segs=1
+DF85STEP	162	prune:2	cpu=0.0015	wall=0.0015	write_bytes=0	app=11813315	alloc=11853824	packs=10	segs=1
+DF85STEP	163	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=11813315	alloc=11853824	packs=10	segs=1
+DF85PASS	164	{"W":1,"C":439213,"R":910927,"Rot":2047212,"Rec":366,"Cand":2,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	164	{"W":1,"C":457556,"R":2094076,"Rot":0,"Rec":390,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	164	passN:2	cpu=0.0987	wall=0.0672	write_bytes=0	app=9751945	alloc=9793536	packs=10	segs=0
+DF85STEP	165	putN:300	cpu=0.0172	wall=0.0161	write_bytes=0	app=11939484	alloc=11980800	packs=10	segs=1
+DF85PASS	166	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85PASS	166	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85STEP	166	passN:2	cpu=0.0255	wall=0.0233	write_bytes=0	app=11939484	alloc=11980800	packs=10	segs=1
+DF85STEP	167	prune:2	cpu=0.0015	wall=0.0015	write_bytes=0	app=11953989	alloc=11997184	packs=10	segs=1
+DF85STEP	168	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=11953989	alloc=11997184	packs=10	segs=1
+DF85PASS	169	{"W":0,"C":0,"R":0,"Rot":2128855,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	169	{"W":1,"C":415151,"R":2175719,"Rot":0,"Rec":346,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	169	passN:2	cpu=0.0711	wall=0.0471	write_bytes=0	app=10240285	alloc=10285056	packs=11	segs=0
+DF85STEP	170	putN:300	cpu=0.0116	wall=0.0116	write_bytes=0	app=12412571	alloc=12455936	packs=11	segs=1
+DF85PASS	171	{"W":1,"C":2642909,"R":3590958,"Rot":0,"Rec":2170,"Cand":8,"Def":0,"Graph":"delta"}	idle=false	due_in=1h34m0s
+DF85PASS	171	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h34m0s
+DF85STEP	171	passN:2	cpu=0.9503	wall=0.5604	write_bytes=0	app=11464522	alloc=11493376	packs=4	segs=1
+DF85STEP	172	prune:2	cpu=0.0062	wall=0.0062	write_bytes=0	app=11478619	alloc=11509760	packs=4	segs=1
+DF85STEP	173	clock:12h	cpu=0.0002	wall=0.0002	write_bytes=0	app=11478619	alloc=11509760	packs=4	segs=1
+DF85PASS	174	{"W":0,"C":0,"R":0,"Rot":2113508,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	174	{"W":1,"C":471650,"R":2160372,"Rot":0,"Rec":394,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	174	passN:2	cpu=0.0973	wall=0.0705	write_bytes=0	app=9836761	alloc=9871360	packs=5	segs=0
+DF85STEP	175	putN:300	cpu=0.0173	wall=0.0173	write_bytes=0	app=12053896	alloc=12087296	packs=5	segs=1
+DF85PASS	176	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h25m0s
+DF85PASS	176	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h25m0s
+DF85STEP	176	passN:2	cpu=0.0369	wall=0.0287	write_bytes=0	app=12053896	alloc=12087296	packs=5	segs=1
+DF85STEP	177	prune:2	cpu=0.0017	wall=0.0017	write_bytes=0	app=12068567	alloc=12103680	packs=5	segs=1
+DF85STEP	178	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=12068567	alloc=12103680	packs=5	segs=1
+DF85PASS	179	{"W":0,"C":0,"R":0,"Rot":2158169,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	179	{"W":1,"C":463399,"R":2205033,"Rot":0,"Rec":368,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	179	passN:2	cpu=0.0756	wall=0.0515	write_bytes=0	app=10373797	alloc=10412032	packs=6	segs=0
+DF85STEP	180	putN:300	cpu=0.0143	wall=0.0143	write_bytes=0	app=12593589	alloc=12632064	packs=6	segs=1
+DF85PASS	181	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h26m0s
+DF85PASS	181	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h26m0s
+DF85STEP	181	passN:2	cpu=0.0282	wall=0.0261	write_bytes=0	app=12593589	alloc=12632064	packs=6	segs=1
+DF85STEP	182	prune:2	cpu=0.0024	wall=0.0021	write_bytes=0	app=12607633	alloc=12644352	packs=6	segs=1
+DF85STEP	183	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=12607633	alloc=12644352	packs=6	segs=1
+DF85PASS	184	{"W":0,"C":0,"R":0,"Rot":2161296,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	184	{"W":1,"C":485517,"R":2208160,"Rot":0,"Rec":388,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	184	passN:2	cpu=0.0770	wall=0.0529	write_bytes=0	app=10931854	alloc=10969088	packs=7	segs=0
+DF85STEP	185	putN:300	cpu=0.0134	wall=0.0132	write_bytes=0	app=13223278	alloc=13266944	packs=7	segs=1
+DF85PASS	186	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h23m0s
+DF85PASS	186	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h23m0s
+DF85STEP	186	passN:2	cpu=0.0278	wall=0.0262	write_bytes=0	app=13223278	alloc=13266944	packs=7	segs=1
+DF85STEP	187	prune:2	cpu=0.0017	wall=0.0017	write_bytes=0	app=13237680	alloc=13279232	packs=7	segs=1
+DF85STEP	188	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=13237680	alloc=13279232	packs=7	segs=1
+DF85PASS	189	{"W":0,"C":0,"R":0,"Rot":2232740,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	189	{"W":1,"C":473404,"R":2279604,"Rot":0,"Rec":360,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	189	passN:2	cpu=0.0870	wall=0.0559	write_bytes=0	app=11478344	alloc=11517952	packs=8	segs=0
+DF85STEP	190	putN:300	cpu=0.0138	wall=0.0137	write_bytes=0	app=13667680	alloc=13709312	packs=8	segs=1
+DF85PASS	191	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85PASS	191	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h27m0s
+DF85STEP	191	passN:2	cpu=0.0248	wall=0.0233	write_bytes=0	app=13667680	alloc=13709312	packs=8	segs=1
+DF85STEP	192	prune:2	cpu=0.0017	wall=0.0017	write_bytes=0	app=13682701	alloc=13725696	packs=8	segs=1
+DF85STEP	193	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=13682701	alloc=13725696	packs=8	segs=1
+DF85PASS	194	{"W":1,"C":1068866,"R":2138935,"Rot":2130746,"Rec":918,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	194	{"W":1,"C":499124,"R":2177610,"Rot":0,"Rec":410,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	194	passN:2	cpu=0.1362	wall=0.0932	write_bytes=0	app=10981010	alloc=11018240	packs=9	segs=0
+DF85STEP	195	putN:300	cpu=0.0118	wall=0.0112	write_bytes=0	app=13138615	alloc=13176832	packs=9	segs=1
+DF85PASS	196	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h29m0s
+DF85PASS	196	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true	due_in=1h29m0s
+DF85STEP	196	passN:2	cpu=0.0258	wall=0.0243	write_bytes=0	app=13138615	alloc=13176832	packs=9	segs=1
+DF85STEP	197	prune:2	cpu=0.0017	wall=0.0017	write_bytes=0	app=13152971	alloc=13193216	packs=9	segs=1
+DF85STEP	198	clock:12h	cpu=0.0002	wall=0.0002	write_bytes=0	app=13152971	alloc=13193216	packs=9	segs=1
+DF85PASS	199	{"W":1,"C":233889,"R":471650,"Rot":2099015,"Rec":198,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	199	{"W":1,"C":432016,"R":2145879,"Rot":0,"Rec":356,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85STEP	199	passN:2	cpu=0.0925	wall=0.0604	write_bytes=0	app=11248211	alloc=11288576	packs=10	segs=0
+DF85PHYS	end	step=200	app=11248211	alloc=11288576	packs=10	pk_live=6142074	pk_dead=1854647	pk_units=0	pk_frame=950624	pk_coded=7699901	pk_liverec=5392	pk_deadrec=1592	segs=0	sg_live=0	sg_dead=0	sg_units=0	sg_frame=0	areas={"FORMAT.json":[366,4096],"journal":[2775204,2785280],"packs":[8472433,8491008],"segments.lock":[0,0],"tiers":[208,8192]}
+DF85STEP	200	dissect:end	cpu=0.0126	wall=0.0092	write_bytes=0	app=11248211	alloc=11288576	packs=10	segs=0
+DF85PASS	201	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	201	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	201	conv	cpu=0.0208	wall=0.0195	write_bytes=0	app=11248211	alloc=11288576	packs=10	segs=0	passes=2
+DF85PHYS	fin	step=202	app=11248211	alloc=11288576	packs=10	pk_live=6142074	pk_dead=1854647	pk_units=0	pk_frame=950624	pk_coded=7699901	pk_liverec=5392	pk_deadrec=1592	segs=0	sg_live=0	sg_dead=0	sg_units=0	sg_frame=0	areas={"FORMAT.json":[366,4096],"journal":[2775204,2785280],"packs":[8472433,8491008],"segments.lock":[0,0],"tiers":[208,8192]}
+DF85STEP	202	dissect:fin	cpu=0.0112	wall=0.0080	write_bytes=0	app=11248211	alloc=11288576	packs=10	segs=0
+BACKLOG_CARRY_SPLITS=0 EXAMINED=57
+DF85CHECK	reads=2696	verify_deep=ok	byte_steps=1716092928	byte_hours=4205543424	write_bytes=8192	heap_sys=208863232
+--- PASS: TestDF85Lab (5.53s)
+PASS
+life-small=0

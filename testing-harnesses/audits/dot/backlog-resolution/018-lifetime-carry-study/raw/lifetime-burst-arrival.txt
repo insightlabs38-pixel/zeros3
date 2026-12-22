@@ -1,0 +1,85 @@
+=== RUN   TestDF85Lab
+DF85STEP	0	putN:3000	cpu=0.7875	wall=0.7449	write_bytes=0	app=21608402	alloc=21635072	packs=0	segs=1
+DF85PASS	1	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"rebuild: no graph"}	idle=true
+DF85PASS	1	{"W":0,"C":0,"R":0,"Rot":21066264,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	1	passN:2	cpu=0.0658	wall=0.0404	write_bytes=0	app=22076466	alloc=22102016	packs=1	segs=0
+DF85STEP	2	prune:2	cpu=0.0042	wall=0.0042	write_bytes=0	app=22156493	alloc=22179840	packs=1	segs=0
+DF85STEP	3	clock:12h	cpu=0.0003	wall=0.0003	write_bytes=0	app=22156493	alloc=22179840	packs=1	segs=0
+DF85PASS	4	{"W":1,"C":2585416,"R":21534328,"Rot":0,"Rec":2148,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	4	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	4	passN:2	cpu=0.2786	wall=0.1442	write_bytes=0	app=3207581	alloc=3231744	packs=1	segs=0
+DF85STEP	5	putN:3000	cpu=0.1334	wall=0.1246	write_bytes=0	app=24974750	alloc=24997888	packs=1	segs=1
+DF85PASS	6	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	6	{"W":0,"C":0,"R":0,"Rot":21196403,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	6	passN:2	cpu=0.0571	wall=0.0364	write_bytes=0	app=25442814	alloc=25468928	packs=2	segs=0
+DF85STEP	7	prune:2	cpu=0.0035	wall=0.0035	write_bytes=0	app=25542433	alloc=25571328	packs=2	segs=0
+DF85STEP	8	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=25542433	alloc=25571328	packs=2	segs=0
+DF85PASS	9	{"W":1,"C":2571374,"R":21664467,"Rot":0,"Rec":2158,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	9	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	9	passN:2	cpu=0.2367	wall=0.1275	write_bytes=0	app=6449340	alloc=6475776	packs=2	segs=0
+DF85STEP	10	putN:3000	cpu=0.2238	wall=0.2162	write_bytes=0	app=28023710	alloc=28049408	packs=2	segs=1
+DF85PASS	11	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	11	{"W":0,"C":0,"R":0,"Rot":20995614,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	11	passN:2	cpu=0.0599	wall=0.0352	write_bytes=0	app=28491774	alloc=28520448	packs=3	segs=0
+DF85STEP	12	prune:2	cpu=0.0034	wall=0.0033	write_bytes=0	app=28600671	alloc=28631040	packs=3	segs=0
+DF85STEP	13	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=28600671	alloc=28631040	packs=3	segs=0
+DF85PASS	14	{"W":1,"C":3858839,"R":24049094,"Rot":0,"Rec":3230,"Cand":2,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	14	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	14	passN:2	cpu=0.2682	wall=0.1452	write_bytes=0	app=8410416	alloc=8437760	packs=2	segs=0
+DF85STEP	15	putN:3000	cpu=0.1106	wall=0.1104	write_bytes=0	app=30340218	alloc=30367744	packs=2	segs=1
+DF85PASS	16	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	16	{"W":0,"C":0,"R":0,"Rot":21346330,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	16	passN:2	cpu=0.0603	wall=0.0387	write_bytes=0	app=30808282	alloc=30834688	packs=3	segs=0
+DF85STEP	17	prune:2	cpu=0.0043	wall=0.0043	write_bytes=0	app=30922717	alloc=30949376	packs=3	segs=0
+DF85STEP	18	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=30922717	alloc=30949376	packs=3	segs=0
+DF85PASS	19	{"W":1,"C":3828590,"R":24385768,"Rot":0,"Rec":3154,"Cand":2,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	19	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	19	passN:2	cpu=0.3515	wall=0.1744	write_bytes=0	app=10365560	alloc=10391552	packs=2	segs=0
+DF85STEP	20	putN:3000	cpu=0.1201	wall=0.1198	write_bytes=0	app=32179836	alloc=32210944	packs=2	segs=1
+DF85PASS	21	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	21	{"W":0,"C":0,"R":0,"Rot":21225556,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	21	passN:2	cpu=0.0785	wall=0.0550	write_bytes=0	app=32647900	alloc=32677888	packs=3	segs=0
+DF85STEP	22	prune:2	cpu=0.0046	wall=0.0045	write_bytes=0	app=32767155	alloc=32796672	packs=3	segs=0
+DF85STEP	23	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=32767155	alloc=32796672	packs=3	segs=0
+DF85PASS	24	{"W":1,"C":2659480,"R":21693620,"Rot":0,"Rec":2194,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	24	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	24	passN:2	cpu=0.2740	wall=0.1390	write_bytes=0	app=13733015	alloc=13762560	packs=3	segs=0
+DF85STEP	25	putN:3000	cpu=0.1242	wall=0.1234	write_bytes=0	app=35725552	alloc=35758080	packs=3	segs=1
+DF85PASS	26	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	26	{"W":0,"C":0,"R":0,"Rot":21400151,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	26	passN:2	cpu=0.0698	wall=0.0475	write_bytes=0	app=36193616	alloc=36225024	packs=4	segs=0
+DF85STEP	27	prune:2	cpu=0.0065	wall=0.0065	write_bytes=0	app=36316960	alloc=36347904	packs=4	segs=0
+DF85STEP	28	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=36316960	alloc=36347904	packs=4	segs=0
+DF85PASS	29	{"W":1,"C":4301811,"R":25727054,"Rot":0,"Rec":3618,"Cand":2,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	29	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	29	passN:2	cpu=0.9020	wall=0.6309	write_bytes=0	app=14891717	alloc=14921728	packs=3	segs=0
+DF85STEP	30	putN:3000	cpu=0.1347	wall=0.1235	write_bytes=0	app=36596737	alloc=36630528	packs=3	segs=1
+DF85PASS	31	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	31	{"W":0,"C":0,"R":0,"Rot":21111036,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	31	passN:2	cpu=0.0656	wall=0.0441	write_bytes=0	app=37064801	alloc=37097472	packs=4	segs=0
+DF85STEP	32	prune:2	cpu=0.0058	wall=0.0057	write_bytes=0	app=37192028	alloc=37224448	packs=4	segs=0
+DF85STEP	33	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=37192028	alloc=37224448	packs=4	segs=0
+DF85PASS	34	{"W":1,"C":5600443,"R":28067170,"Rot":0,"Rec":4642,"Cand":3,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	34	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	34	passN:2	cpu=0.3842	wall=0.1989	write_bytes=0	app=14725301	alloc=14753792	packs=2	segs=0
+DF85STEP	35	putN:3000	cpu=0.1259	wall=0.1157	write_bytes=0	app=36713058	alloc=36745216	packs=2	segs=1
+DF85PASS	36	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	36	{"W":0,"C":0,"R":0,"Rot":21394149,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	36	passN:2	cpu=0.0676	wall=0.0447	write_bytes=0	app=37181122	alloc=37212160	packs=3	segs=0
+DF85STEP	37	prune:2	cpu=0.0061	wall=0.0061	write_bytes=0	app=37308536	alloc=37339136	packs=3	segs=0
+DF85STEP	38	clock:12h	cpu=0.0001	wall=0.0001	write_bytes=0	app=37308536	alloc=37339136	packs=3	segs=0
+DF85PASS	39	{"W":1,"C":2595605,"R":21862213,"Rot":0,"Rec":2114,"Cand":1,"Def":0,"Graph":"delta"}	idle=false
+DF85PASS	39	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	39	passN:2	cpu=0.2488	wall=0.1347	write_bytes=0	app=18041928	alloc=18071552	packs=3	segs=0
+DF85PHYS	end	step=40	app=18041928	alloc=18071552	packs=3	pk_live=8792739	pk_dead=2999176	pk_units=0	pk_frame=1411648	pk_coded=11694930	pk_liverec=7724	pk_deadrec=2654	segs=0	sg_live=0	sg_dead=0	sg_units=0	sg_frame=0	areas={"FORMAT.json":[387,4096],"journal":[5543474,5554176],"packs":[12497859,12505088],"segments.lock":[0,0],"tiers":[208,8192]}
+DF85STEP	40	dissect:end	cpu=0.0197	wall=0.0135	write_bytes=0	app=18041928	alloc=18071552	packs=3	segs=0
+DF85PASS	41	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85PASS	41	{"W":0,"C":0,"R":0,"Rot":0,"Rec":0,"Cand":0,"Def":0,"Graph":"delta"}	idle=true
+DF85STEP	41	conv	cpu=0.0073	wall=0.0056	write_bytes=0	app=18041928	alloc=18071552	packs=3	segs=0	passes=2
+DF85PHYS	fin	step=42	app=18041928	alloc=18071552	packs=3	pk_live=8792739	pk_dead=2999176	pk_units=0	pk_frame=1411648	pk_coded=11694930	pk_liverec=7724	pk_deadrec=2654	segs=0	sg_live=0	sg_dead=0	sg_units=0	sg_frame=0	areas={"FORMAT.json":[387,4096],"journal":[5543474,5554176],"packs":[12497859,12505088],"segments.lock":[0,0],"tiers":[208,8192]}
+DF85STEP	42	dissect:fin	cpu=0.0177	wall=0.0116	write_bytes=4096	app=18041928	alloc=18071552	packs=3	segs=0
+BACKLOG_CARRY_SPLITS=0 EXAMINED=0
+DF85CHECK	reads=3862	verify_deep=ok	byte_steps=1142874112	byte_hours=3012476928	write_bytes=4096	heap_sys=376897536
+--- PASS: TestDF85Lab (5.08s)
+PASS
+life-burst=0

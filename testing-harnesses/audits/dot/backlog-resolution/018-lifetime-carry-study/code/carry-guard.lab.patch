@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45761,6 +45761,11 @@
+ 	return [32]byte{}
+ }
+ 
++// These knobs and counters exist only in the local experiment, not a native proposal.
++var backlogCarryClass func([32]byte) int
++var backlogCarryGuard bool
++var backlogCarrySplits, backlogCarryExamined atomic.Int64
++
+ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func([32]byte) tier, target int64, enc packEncoding, res *RepackResult, bad *[]carryFailure) (*packCarry, error) {
+ 	if len(doomed) == 0 {
+ 		return nil, nil
+@@ -45879,6 +45884,61 @@
+ 				groups = [][]compactCandidate{data, meta}
+ 			}
+ 		}
++		if backlogCarryClass != nil { // experimental lifetime lab only
++			var split [][]compactCandidate
++			for _, g := range groups {
++				var sizes, tails [2]int64
++				var rows, batches [2]int
++				var tail int64
++				plainBatches := 0
++				minBytes := target / packMinFraction
++				for _, c := range g {
++					k := backlogCarryClass(c.sum)
++					n := c.size + packRecordHeaderSize
++					rows[k]++
++					sizes[k] += n
++					tails[k] += n
++					if tails[k] >= target {
++						batches[k]++
++						tails[k] = 0
++					}
++					tail += n
++					if tail >= target {
++						plainBatches++
++						tail = 0
++					}
++				}
++				if tail > 0 && (tail >= minBytes || plainBatches == 0) {
++					plainBatches++
++				}
++				for k := range 2 {
++					if tails[k] > 0 && (tails[k] >= minBytes || batches[k] == 0) {
++						batches[k]++
++					}
++				}
++				use := rows[0] > 0 && rows[1] > 0
++				if use {
++					backlogCarryExamined.Add(1)
++				}
++				if use && backlogCarryGuard {
++					// This is the output count of the ordinary existing
++					// batching rule, including its small-tail merge.
++					use = min(sizes[0], sizes[1]) >= minBytes && batches[0]+batches[1] <= plainBatches
++				}
++				if use {
++					backlogCarrySplits.Add(1)
++					by := [2][]compactCandidate{make([]compactCandidate, 0, rows[0]), make([]compactCandidate, 0, rows[1])}
++					for _, c := range g {
++						k := backlogCarryClass(c.sum)
++						by[k] = append(by[k], c)
++					}
++					split = append(split, by[0], by[1])
++				} else {
++					split = append(split, g)
++				}
++			}
++			groups = split
++		}
+ 		if t == tierCold && cc != nil {
+ 			var fam [][]compactCandidate
+ 			for _, g := range groups {
