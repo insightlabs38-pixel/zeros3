@@ -41,4 +41,8 @@
   idle gate no longer loses the loose due time (a DF101 defect). Now 208 MB for 5.8 CPU-s. Fourth and last freeze,
   binary cc766f77; found on a store of the holdout history, so this one cell is not held-out evidence.
 - Life final repeated on the fourth freeze (raw/panel-hold/life-frz4.jsonl): 88.8-89.7 MB total vs recon 113.0. README written.
-- Next: `validate.sh fast` and `authority` once each on this commit, publish.
+- `validate.sh fast` on 07fb9f4f: FAILED, 2171 pass, 292 skip, 1 fail (TestDF125PlanSegments; raw/gate). Real defect of
+  this batch: a complete optimizer pass shorter than the file clock's step removed the plan-cache segment it had just
+  written (disposable state only). Fixed, test made deterministic. Fast is not rerun; authority includes its tests.
+- The authority run started on 07fb9f4f was stopped at 45 of 2712 tests (0 fail) because the source had to change.
+- Next: `validate.sh authority` once on the fixed source, publish.
