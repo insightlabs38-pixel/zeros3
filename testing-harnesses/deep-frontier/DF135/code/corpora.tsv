@@ -1,0 +1,24 @@
+set	family	source	package	member	kind	n
+dev	esbuild-elf	npm	@esbuild/linux-x64	package/bin/esbuild	hist	6
+dev	rollup-node	npm	@rollup/rollup-linux-x64-gnu	package/rollup.linux-x64-gnu.node	hist	8
+dev	mdnbcd-json	npm	@mdn/browser-compat-data	package/data.json	hist	6
+dev	rspack-node	npm	@rspack/binding-linux-x64-gnu	package/rspack.linux-x64-gnu.node	hist	3
+dev	vue-js	npm	vue	package/dist/vue.global.js	hist	8
+dev	echarts-tgz	npm	echarts	*	opaque	4
+dev	sqlalchemy-whl	pypi	sqlalchemy	cp312-cp312-manylinux*x86_64.whl	opaque	4
+dev	gotools-tree	gomod	golang.org/x/tools		tree	6
+hold	wrangler-js	npm	wrangler	package/wrangler-dist/cli.js	hist	6
+hold	dprint-elf	npm	@dprint/linux-x64-glibc	package/dprint	hist	6
+hold	resvg-node	npm	@resvg/resvg-js-linux-x64-gnu	package/resvgjs.linux-x64-gnu.node	hist	5
+hold	fluent-json	npm	@iconify-json/fluent	package/icons.json	hist	6
+hold	d3-js	npm	d3	package/dist/d3.js	hist	8
+hold	xcrypto-tree	gomod	golang.org/x/crypto		tree	8
+hold	pandas-whl	pypi	pandas	cp312-cp312-manylinux*x86_64.whl	opaque	3
+hold2	pyright-js	npm	pyright	package/dist/pyright-internal.js	hist	6
+hold2	parcelwatch-node	npm	@parcel/watcher-linux-x64-glibc	package/watcher.node	hist	5
+hold2	sharp-node	npm	@img/sharp-libvips-linux-x64	package/lib/libvips-cpp.so.42	hist	3
+hold2	ripgrep-elf	npm	@oxfmt/linux-x64-gnu	package/oxfmt	hist	4
+hold2	materialsym-json	npm	@iconify-json/material-symbols	package/icons.json	hist	6
+hold2	leaflet-js	npm	chart.js	package/dist/chart.js	hist	8
+hold2	xsys-tree	gomod	golang.org/x/sys		tree	8
+hold2	grpcio-whl	pypi	grpcio	cp312-cp312-manylinux*x86_64.whl	opaque	4

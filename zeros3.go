@@ -3098,6 +3098,9 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 //	                  stream decoded from a reset model, or "ZSND" + that stream
 //	                  for the pack's second copy, whose logical bytes are
 //	                  "ZSND" + the dictionary; overhead, like codec 3
+//	codec 8  static   payload is one static-column block (DF135, section 4b3, store
+//	                  feature "packstatic") that decodes to exactly logical_len
+//	                  bytes; 0 < stored_len < logical_len
 //
 // Any other codec is rejected, never interpreted. Records tile
 // the file exactly: the first payload follows the header and its record
@@ -3156,6 +3159,7 @@ const (
 	packCodecPresetDict = byte(5) // local preset context, absent from the logical CAS locator
 	packCodecNative     = byte(6) // restartable LZRC record (DF23)
 	packCodecNativeDict = byte(7) // LZRC pack dictionary (DF23)
+	packCodecStatic     = byte(8) // static-column block (DF135)
 	packFileSuffix      = ".pack"
 	// maxPackedChunkBytes bounds one record's logical length; it matches
 	// the largest chunk CDC v1 can emit, so no valid record is rejected.
@@ -3437,7 +3441,7 @@ func checkPackLengths(codec byte, stored, logical uint32) error {
 		ok = stored == logical
 	case packCodecDict, packCodecPresetDict:
 		ok = stored == logical && logical <= packDictMaxBytes+uint32(len(packDictCopyMagic))
-	case packCodecDeflate, packCodecBlocked, packCodecNative:
+	case packCodecDeflate, packCodecBlocked, packCodecNative, packCodecStatic:
 		ok = stored > 0 && stored < logical
 	case packCodecNativeDict:
 		ok = stored > 0 && stored <= logical && logical <= uint32(nativeDictMaxBytes+len(nativeDictCopyMagic))
@@ -4101,7 +4105,7 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 	var storedMax, logicalMax uint32
 	for _, e := range entries {
 		storedMax = max(storedMax, e.stored)
-		if isBlockedCodec(e.codec) || e.codec == packCodecDeflate || e.codec == packCodecPreset {
+		if isBlockedCodec(e.codec) || e.codec == packCodecDeflate || e.codec == packCodecPreset || e.codec == packCodecStatic {
 			logicalMax = max(logicalMax, e.logical)
 		}
 	}
@@ -8119,8 +8123,8 @@ func (s *Store) repairScrubPack(ctx context.Context, file packInventoryFile, req
 		if issue.SHA256 != digest || issue.Length != e.logical || issue.Offset != e.off {
 			return 0, errors.New("scrub repair record differs from the authoritative index")
 		}
-		if e.codec != packCodecRaw && e.codec != packCodecDeflate {
-			return 0, errors.New("targeted physical repair supports raw and independent DEFLATE records")
+		if e.codec != packCodecRaw && e.codec != packCodecDeflate && e.codec != packCodecStatic {
+			return 0, errors.New("targeted physical repair supports raw and independent compressed records")
 		}
 		var want, have [packRecordHeaderSize]byte
 		putPackRecordHeader(want[:], e)
@@ -8155,12 +8159,13 @@ func (s *Store) repairScrubPack(ctx context.Context, file packInventoryFile, req
 			}
 			if err := transferRecord(e.sha, e.logical, data, func(verified []byte) error {
 				stored := verified
-				if e.codec == packCodecDeflate {
+				if e.codec != packCodecRaw {
 					if compressor == nil {
 						compressor = newBlockCompressor(true, 0)
 					}
 					var codec byte
-					stored, codec = compressor.encodeIndependent(verified)
+					compressor.static = e.codec == packCodecStatic
+					stored, codec = compressor.encodeAlone(verified)
 					if codec != e.codec || len(stored) != int(e.stored) {
 						return errors.New("record could not be recoded with its original representation")
 					}
@@ -10316,7 +10321,7 @@ func (st *packState) readPackedRecordP(sum [32]byte, loc packLoc, h *packHandles
 	if err != nil {
 		return nil, nil, fmt.Errorf("pack: %w", err)
 	}
-	if h != nil && h.scratch && (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset) && cap(data) > cap(h.out) {
+	if h != nil && h.scratch && (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset || loc.codec == packCodecStatic) && cap(data) > cap(h.out) {
 		h.out = data[:0] // decoded into dst, or a larger buffer made for it: the next decode reuses it
 	}
 	return data, buf[rh:], nil
@@ -10352,6 +10357,14 @@ func decodePackPayloadD(codec byte, stored []byte, logical uint32, sum [32]byte,
 			return nil, fmt.Errorf("chunk %x: %w", sum, err)
 		}
 		return d.logical, nil
+	} else if codec == packCodecStatic {
+		if cap(dst) < int(logical) {
+			dst = make([]byte, logical)
+		}
+		data = dst[:logical]
+		if !scDecode(data, stored) {
+			return nil, fmt.Errorf("chunk %x: static payload is malformed or does not end at the declared length (%w)", sum, errChunkCorrupt)
+		}
 	} else if codec == packCodecDeflate || codec == packCodecPreset {
 		if cap(dst) < int(logical) {
 			dst = make([]byte, logical)
@@ -10409,6 +10422,7 @@ const (
 	// packNativeFeature is the store feature a pack holding LZRC records (codecs 6
 	// and 7) needs.
 	packNativeFeature   = "packlzrc"
+	packStaticFeature   = "packstatic" // a pack holding a static record (codec 8, DF135)
 	packCoderDeflate    = byte(0)
 	packCoderLZRC       = byte(1)
 	nativeDictCopyMagic = "ZSND"
@@ -13117,6 +13131,973 @@ func (e *lzrcEncoder) emitOp(o *lzrcOpt, i int) {
 }
 
 // =============================================================================
+// 4b3. Static-column codec: LZ77 with per-stream Huffman codes (DF135)
+//
+// The operating point between DEFLATE and LZRC. LZRC gains 14-18% on DEFLATE and decodes at a seventh of its speed,
+// because every bit adapts a model. Most of that gain does not need adaptation: it comes from a window as long as the
+// block, repeat distances, an optimal parse, and above all from coding values of one kind together. A block here is four
+// byte columns, each under one Huffman code of its own, and the raw low bits of long values:
+//
+//	block   = uvarint(literals) | uvarint(sequences) | column(literals) | column(tokens) |
+//	          column(distance classes) | column(length classes) | raw bits, to the end of the block
+//	token   = kind(2) | literals before the match(2) | match length - 2 (4); kinds 0-2 repeat one of the last three
+//	          distances (1, 2 and 4 at first), 3 takes the next distance class; 3 literals or a length of 17 and
+//	          more go on in the next length class (scLen), the literals first
+//	column  = 0 | bytes, 1 | the only byte, or 2 (one stream) or 3 (four) | last symbol | code lengths |
+//	          uvarint(bytes) of each stream | the streams, each ending in its last byte; four streams hold a quarter
+//	          of the symbols each, so one loop decodes four symbols at a time
+//
+// Counts of the last two columns follow from the tokens. Bits are least significant first and codes have at most 11,
+// so one table lookup gives a symbol. A block codes exactly its logical length and ends exactly at the end of its input;
+// a decoder never reads or writes outside its buffers whatever it is given. Integrity is the caller's digest. As with
+// LZRC, the encoder is deterministic but not part of the format.
+//
+// Pack codec 8 is one block per record; a static delta program (section 16e, xdModeStatic) codes its operations as
+// columns directly and its literals and residuals as blocks.
+// =============================================================================
+
+const (
+	scBits    = 11 // longest code, and the decoding table's index width
+	scTab     = 1 << scBits
+	scLenBits = 7  // the same for the code of code lengths
+	scPad     = 32 // bytes the executor may write or read past a sequence
+
+	scMaxBlock = 4 << 20 // longest block the encoder makes: its tables take 20 bytes per byte
+
+	scRaw   = 0
+	scConst = 1
+	scHuff1 = 2
+	scHuff4 = 3
+)
+
+// scWriter writes bit fields, least significant bit first.
+type scWriter struct {
+	b   []byte
+	acc uint64
+	n   uint
+}
+
+func (w *scWriter) put(v uint64, n uint) { // n <= 32
+	w.acc |= v << w.n
+	w.n += n
+	if w.n >= 32 {
+		w.b = binary.LittleEndian.AppendUint32(w.b, uint32(w.acc))
+		w.acc >>= 32
+		w.n -= 32
+	}
+}
+
+func (w *scWriter) put64(v uint64, n uint) {
+	if n > 32 {
+		w.put(v&(1<<32-1), 32)
+		v, n = v>>32, n-32
+	}
+	w.put(v, n)
+}
+
+func (w *scWriter) flush() []byte {
+	for w.n > 0 {
+		w.b = append(w.b, byte(w.acc))
+		w.acc >>= 8
+		w.n -= min(w.n, 8)
+	}
+	w.acc = 0
+	return w.b
+}
+
+// scLoad is at least 57 bits of b from bit position pos, zeros past its end.
+func scLoad(b []byte, pos uint) uint64 {
+	i := pos >> 3
+	if i < uint(len(b)) && uint(len(b))-i >= 8 {
+		return binary.LittleEndian.Uint64(b[i:]) >> (pos & 7)
+	}
+	var v uint64
+	for k := uint(0); k < 8 && i+k < uint(len(b)); k++ {
+		v |= uint64(b[i+k]) << (8 * k)
+	}
+	return v >> (pos & 7)
+}
+
+// scTable builds the decoding table of the canonical code with these lengths (symbol<<8 | length per entry). Only a
+// complete code is valid, or a single symbol of length 1, whose other half stays zero-length and is refused where read.
+func scTable(t []uint16, l []uint8, hb uint) bool {
+	var cnt [16]int
+	for _, x := range l {
+		cnt[x&15]++
+	}
+	used := len(l) - cnt[0]
+	cnt[0] = 0
+	sum := 0
+	var next [17]uint32
+	for i := 1; i < 16; i++ {
+		if cnt[i] > 0 && uint(i) > hb {
+			return false
+		}
+		sum += cnt[i] << (15 - i)
+		next[i+1] = (next[i] + uint32(cnt[i])) << 1
+	}
+	if sum != 1<<15 {
+		if used != 1 || cnt[1] != 1 {
+			return false
+		}
+		clear(t[:1<<hb])
+	}
+	for s, x := range l {
+		if x == 0 {
+			continue
+		}
+		c := int(bits.Reverse16(uint16(next[x])) >> (16 - x))
+		next[x]++
+		e := uint16(s)<<8 | uint16(x)
+		for i := c; i < 1<<hb; i += 1 << x {
+			t[i] = e
+		}
+	}
+	return true
+}
+
+func scCodes(l []uint8, c []uint16) {
+	var cnt, next [17]uint16
+	for _, x := range l {
+		cnt[x]++
+	}
+	cnt[0] = 0
+	for i := 1; i < 16; i++ {
+		next[i+1] = (next[i] + cnt[i]) << 1
+	}
+	for i, x := range l {
+		if x > 0 {
+			c[i] = bits.Reverse16(next[x]) >> (16 - x)
+			next[x]++
+		}
+	}
+}
+
+// Code lengths are coded like DEFLATE's: 0-11 a length, 12 and 13 runs of 3-10 and 11-138 zeros, 14 the previous
+// length 3-6 times, under a code of their own whose 15 lengths take 3 bits each.
+var scLenExtra = [15]uint{12: 3, 13: 7, 14: 2}
+var scLenBase = [15]int{12: 3, 13: 11, 14: 3}
+
+func (e *scEncoder) putLens(w *scWriter, l []uint8) {
+	sy := e.lsy[:0]
+	add := func(s uint8, n int) { sy = append(sy, uint16(s)|uint16(n)<<8) }
+	for i := 0; i < len(l); {
+		j := i + 1
+		for j < len(l) && l[j] == l[i] {
+			j++
+		}
+		n, v := j-i, l[i]
+		if v > 0 {
+			add(v, 0)
+			n--
+		}
+		for n >= 3 {
+			s, m := uint8(14), 6
+			if v == 0 {
+				s, m = 12, 10
+				if n > 10 {
+					s, m = 13, 138
+				}
+			}
+			k := min(n, m)
+			add(s, k-scLenBase[s])
+			n -= k
+		}
+		for ; n > 0; n-- {
+			add(v, 0)
+		}
+		i = j
+	}
+	e.lsy = sy
+	var f [15]int32
+	for _, s := range sy {
+		f[s&255]++
+	}
+	var cl [15]uint8
+	var c [15]uint16
+	scHuffLens(f[:], scLenBits, cl[:], &e.hs)
+	scCodes(cl[:], c[:])
+	for _, x := range cl {
+		w.put(uint64(x), 3)
+	}
+	for _, s := range sy {
+		k := s & 255
+		w.put(uint64(c[k])|uint64(s>>8)<<cl[k], uint(cl[k])+scLenExtra[k])
+	}
+}
+
+// scHuffLens is pdHuffLens, except that a single symbol's code stays alone.
+func scHuffLens(f []int32, limit int, l []uint8, s *pdHuffScratch) {
+	pdHuffLens(f, limit, l, s)
+	if len(s.key) == 1 {
+		clear(l)
+		l[s.key[0]&0xffff] = 1
+	}
+}
+
+func scGetLens(b []byte, pos uint, l []uint8) (uint, bool) {
+	var cl [15]uint8
+	w := scLoad(b, pos)
+	for i := range cl {
+		cl[i] = uint8(w >> (3 * i) & 7)
+	}
+	pos += 45
+	var t [1 << scLenBits]uint16
+	if !scTable(t[:], cl[:], scLenBits) {
+		return 0, false
+	}
+	for i := 0; i < len(l); {
+		w := scLoad(b, pos)
+		for range 4 { // a length takes at most 14 bits
+			e := t[w%(1<<scLenBits)]
+			n := uint(e & 15)
+			if n == 0 {
+				return 0, false
+			}
+			w >>= n
+			pos += n
+			s := e >> 8
+			if s < 12 {
+				l[i] = uint8(s)
+				i++
+			} else {
+				x := scLenExtra[s&15%15]
+				k := scLenBase[s&15%15] + int(w&(1<<x-1))
+				w >>= x
+				pos += x
+				v := uint8(0)
+				if s == 14 {
+					if i == 0 {
+						return 0, false
+					}
+					v = l[i-1]
+				}
+				if k > len(l)-i {
+					return 0, false
+				}
+				for range k {
+					l[i] = v
+					i++
+				}
+			}
+			if i == len(l) {
+				break
+			}
+		}
+	}
+	return pos, true
+}
+
+// ---- encoder ----
+
+type scNode struct {
+	cost int32
+	n    int32 // bytes of the step into the node
+	lit  int32 // literals that end here
+	kind uint8 // 0-2 a repeated distance, 3 a new one, 4 a literal
+	reps [3]uint32
+}
+type scMatch struct{ n, d uint32 }
+type scSeq struct {
+	ll, ml, d uint32
+	kind      uint8
+}
+
+type scEncoder struct {
+	hs                     pdHuffScratch
+	lsy                    []uint16
+	head, head3, chain     []int32
+	mat                    []scMatch
+	mi                     []int32
+	node                   []scNode
+	seqs, back             []scSeq
+	lits, tok, off, lens   []byte
+	x                      scWriter
+	litP, tokP, offP, lenP [256]int32
+}
+
+var scEncoders = sync.Pool{New: func() any { return new(scEncoder) }}
+
+// arr appends the coded form of a; its length is not part of it.
+func (e *scEncoder) arr(dst, a []byte) []byte {
+	if len(a) == 0 {
+		return dst
+	}
+	var h [256]int32
+	for _, b := range a {
+		h[b]++
+	}
+	if int(h[a[0]]) == len(a) {
+		return append(dst, scConst, a[0])
+	}
+	start := len(dst)
+	if len(a) >= 24 {
+		kind, ns := byte(scHuff1), 1
+		if len(a) >= 512 {
+			kind, ns = scHuff4, 4
+		}
+		top := 255
+		for h[top] == 0 {
+			top--
+		}
+		var l [256]uint8
+		var c [256]uint16
+		scHuffLens(h[:top+1], scBits, l[:top+1], &e.hs)
+		sum := 0
+		for i, n := range h[:top+1] {
+			sum += int(n) * int(l[i])
+		}
+		if sum/8 < len(a) {
+			scCodes(l[:top+1], c[:top+1])
+			w := scWriter{b: append(dst, kind, byte(top))}
+			e.putLens(&w, l[:top+1])
+			dst = w.flush()
+			q := (len(a) + ns - 1) / ns
+			for s := range ns { // the streams' sizes come first
+				p := a[s*q : min((s+1)*q, len(a))]
+				n := 0
+				for _, b := range p {
+					n += int(l[b])
+				}
+				dst = binary.AppendUvarint(dst, uint64(n+7)>>3)
+			}
+			for s := range ns {
+				w := scWriter{b: dst}
+				for _, b := range a[s*q : min((s+1)*q, len(a))] {
+					w.put(uint64(c[b]), uint(l[b]))
+				}
+				dst = w.flush()
+			}
+			if len(dst)-start <= len(a) {
+				return dst
+			}
+		}
+	}
+	return append(append(dst[:start], scRaw), a...)
+}
+
+func scCommon(a, b []byte) int {
+	n := min(len(a), len(b))
+	i := 0
+	for ; i+8 <= n; i += 8 {
+		if x := binary.LittleEndian.Uint64(a[i:]) ^ binary.LittleEndian.Uint64(b[i:]); x != 0 {
+			return i + bits.TrailingZeros64(x)>>3
+		}
+	}
+	for i < n && a[i] == b[i] {
+		i++
+	}
+	return i
+}
+
+// scLen codes a length: 0-15 as themselves, then the exponent with two bits of mantissa; the rest is raw bits.
+func scLen(v uint64) (c uint8, x uint64, n uint) {
+	if v < 16 {
+		return uint8(v), 0, 0
+	}
+	e := uint(bits.Len64(v)) - 1
+	return uint8(16 + (e-4)*4 + uint(v>>(e-2)&3)), v & (1<<(e-2) - 1), e - 2
+}
+
+// scDist codes a distance: exponent, one bit of mantissa and the two lowest bits (records aligned to 4 bytes share
+// them); the bits between are raw.
+func scDist(d uint32) (c uint8, x uint64, n uint) {
+	d += 7
+	e := uint(bits.Len32(d)) - 1
+	return uint8(e-3)<<3 | uint8(d>>(e-1)&1)<<2 | uint8(d&3), uint64(d >> 2 & (1<<(e-3) - 1)), e - 3
+}
+
+// scLenTab and scDistTab undo them: raw bits in the top 6 bits, the base below.
+var scLenTab, scDistTab = func() (l, d [256]uint64) {
+	for c := range uint64(256) {
+		l[c] = c
+		if c >= 16 {
+			e := (c-16)>>2 + 4
+			if l[c] = 1 << 57; e <= 48 { // larger ones are never valid
+				l[c] = (e-2)<<58 | (4|c&3)<<(e-2)
+			}
+		}
+		e := c>>3 + 3
+		d[c] = (e-3)<<58 | ((2|c>>2&1)<<(e-1) + c&3 - 7)
+	}
+	return
+}()
+
+const scBase = 1<<58 - 1
+
+func (e *scEncoder) matches(p []byte) {
+	const hb = 16
+	if e.head == nil {
+		e.head, e.head3 = make([]int32, 1<<hb), make([]int32, 1<<13)
+	}
+	clear(e.head)
+	clear(e.head3)
+	if cap(e.chain) < len(p) {
+		e.chain, e.mi = make([]int32, len(p)), make([]int32, len(p)+1)
+	}
+	e.chain, e.mi = e.chain[:len(p)], e.mi[:len(p)+1]
+	e.mat = e.mat[:0]
+	skip := 0
+	for i := range p {
+		e.mi[i] = int32(len(e.mat))
+		if i+8 > len(p) {
+			continue
+		}
+		v := binary.LittleEndian.Uint32(p[i:])
+		a, b := v*0x9E3779B1>>(32-hb), v<<8*0x9E3779B1>>19
+		c, c3 := e.head[a]-1, e.head3[b]-1
+		e.head[a], e.head3[b], e.chain[i] = int32(i+1), int32(i+1), c+1
+		if skip > 0 {
+			skip--
+			continue
+		}
+		best := 2
+		if c3 >= 0 && i-int(c3) < 1<<12 && c3 != c {
+			if n := scCommon(p[c3:], p[i:]); n > best {
+				best = n
+				e.mat = append(e.mat, scMatch{uint32(n), uint32(i - int(c3))})
+			}
+		}
+		for k := scDepth; k > 0 && c >= 0; k-- {
+			if i+best < len(p) && p[int(c)+best] == p[i+best] && binary.LittleEndian.Uint32(p[c:]) == v {
+				if n := 4 + scCommon(p[c+4:], p[i+4:]); n > best {
+					best = n
+					e.mat = append(e.mat, scMatch{uint32(n), uint32(i - int(c))})
+					if n >= scNice {
+						break
+					}
+				}
+			}
+			c = e.chain[c] - 1
+		}
+		if best >= scNice {
+			skip = best - 1 - scNice/2
+		}
+	}
+	e.mi[len(p)] = int32(len(e.mat))
+}
+
+const (
+	scUnit  = 64 // price of one bit
+	scDepth = 48 // hash chain candidates per position
+	scNice  = 128
+)
+
+func scPrices(p *[256]int32, a []byte) {
+	var f [256]int32
+	for _, b := range a {
+		f[b]++
+	}
+	l := math.Log2(float64(len(a)) + 8)
+	for i, v := range f {
+		p[i] = int32(scUnit * max(1, min(l-math.Log2(float64(v)+0.25), 12)))
+	}
+}
+
+func (e *scEncoder) lenPrice(v uint32) int32 {
+	c, _, n := scLen(uint64(v))
+	return e.lenP[c] + int32(n)*scUnit
+}
+
+const scNodes = 1 << 14
+
+func (e *scEncoder) parse(p []byte) {
+	const reach = 4096 // longest step
+	if e.node == nil {
+		e.node = make([]scNode, scNodes+reach+1)
+	}
+	var lp [reach + 1]int32 // price of a token's length part beyond the token, by match length
+	tail := func() {
+		for l := 17; l <= reach; l++ {
+			lp[l] = e.lenPrice(uint32(l - 17))
+		}
+	}
+	tail()
+	e.seqs, e.lits = e.seqs[:0], e.lits[:0]
+	e.tok, e.off, e.lens = e.tok[:0], e.off[:0], e.lens[:0]
+	e.x = scWriter{b: e.x.b[:0]}
+	reps, lit0 := [3]uint32{1, 2, 4}, int32(0)
+	lits0 := 0
+	for at := 0; at < len(p); {
+		stop := min(scNodes, len(p)-at)
+		nd := e.node[:stop+reach+1]
+		for i := range nd {
+			nd[i].cost = math.MaxInt32
+		}
+		nd[0] = scNode{lit: lit0, reps: reps}
+		for i := 0; i < stop; i++ {
+			x := &nd[i]
+			pos := at + i
+			src := p[pos:min(pos+reach, len(p))]
+			c := x.cost + e.litP[src[0]]
+			if x.lit == 2 {
+				c += e.lenP[0]
+			} else if x.lit > 17 && x.lit&3 == 2 {
+				c += e.lenPrice(uint32(x.lit-2)) - e.lenPrice(uint32(x.lit-6))
+			}
+			if y := &nd[i+1]; c < y.cost {
+				*y = scNode{c, 1, x.lit + 1, 4, x.reps}
+			}
+			llb := uint32(min(x.lit, 3)) << 4
+			best := 1
+			if len(src) >= 4 {
+				v := binary.LittleEndian.Uint16(src)
+				for r, d := range x.reps {
+					if int(d) > pos || binary.LittleEndian.Uint16(p[pos-int(d):]) != v {
+						continue
+					}
+					n := scCommon(p[pos-int(d):], src)
+					rp := x.reps
+					copy(rp[1:r+1], x.reps[:r])
+					rp[0] = d
+					tp := (*[16]int32)(e.tokP[uint32(r)<<6|llb:])
+					l := 2
+					if n > 48 {
+						l = n
+					}
+					for ; l <= n; l++ {
+						c := x.cost + tp[min(l-2, 15)] + lp[l]
+						if y := &nd[i+l]; c < y.cost {
+							*y = scNode{c, int32(l), 0, uint8(r), rp}
+						}
+					}
+					best = max(best, n)
+				}
+				l := max(3, min(best+1, 8))
+				tp := (*[16]int32)(e.tokP[0xc0|llb:])
+				for _, m := range e.mat[e.mi[pos]:e.mi[pos+1]] {
+					n := min(int(m.n), len(src))
+					dc, _, xb := scDist(m.d)
+					dp := x.cost + e.offP[dc] + int32(xb)*scUnit
+					if n > 48 {
+						l = max(l, n)
+					}
+					for ; l <= n; l++ {
+						c := dp + tp[min(l-2, 15)] + lp[l]
+						if y := &nd[i+l]; c < y.cost {
+							*y = scNode{c, int32(l), 0, 3, [3]uint32{m.d, x.reps[0], x.reps[1]}}
+						}
+					}
+					best = max(best, n)
+				}
+			}
+			if best > 256 { // a long match is taken; nothing inside it is searched
+				j := i + best
+				for k := i + 1; k < j && k <= stop; k++ {
+					nd[k].cost = math.MaxInt32
+				}
+				i = j - 1
+			}
+		}
+		z := stop
+		for nd[z].cost == math.MaxInt32 {
+			z++
+		}
+		reps, lit0 = nd[z].reps, nd[z].lit
+		e.back = e.back[:0]
+		run := uint32(0)
+		for i := z; i > 0; {
+			x := &nd[i]
+			if x.kind == 4 {
+				run++
+				i--
+				continue
+			}
+			e.back = append(e.back, scSeq{ll: run, ml: uint32(x.n), d: x.reps[0], kind: x.kind}) // ll: literals after it
+			run = 0
+			i -= int(x.n)
+		}
+		pos := at
+		e.lits = append(e.lits, p[pos:pos+int(run)]...)
+		pos += int(run)
+		for i := len(e.back) - 1; i >= 0; i-- {
+			s := e.back[i]
+			after := int(s.ll)
+			s.ll = uint32(len(e.lits) - lits0)
+			lits0 = len(e.lits)
+			e.seqs = append(e.seqs, s)
+			pos += int(s.ml)
+			e.lits = append(e.lits, p[pos:pos+after]...)
+			pos += after
+		}
+		at += z
+		e.columns()
+		if at < len(p) { // the next segment is priced by what the ones before it used
+			scPrices(&e.litP, e.lits)
+			scPrices(&e.tokP, e.tok)
+			scPrices(&e.offP, e.off)
+			scPrices(&e.lenP, e.lens)
+			tail()
+		}
+	}
+	e.x.flush()
+}
+
+func (e *scEncoder) columns() {
+	put := func(v uint32) {
+		c, x, n := scLen(uint64(v))
+		e.lens = append(e.lens, c)
+		e.x.put(x, n)
+	}
+	for _, s := range e.seqs[len(e.tok):] {
+		e.tok = append(e.tok, s.kind<<6|uint8(min(s.ll, 3))<<4|uint8(min(s.ml-2, 15)))
+		if s.ll >= 3 {
+			put(s.ll - 3)
+		}
+		if s.ml >= 17 {
+			put(s.ml - 17)
+		}
+		if s.kind == 3 {
+			c, x, n := scDist(s.d)
+			e.off = append(e.off, c)
+			e.x.put(x, n)
+		}
+	}
+}
+
+// block appends the LZ block of p.
+func (e *scEncoder) block(dst, p []byte) []byte {
+	e.matches(p)
+	scPrices(&e.litP, p)
+	kp, lp := [4]float64{1.8, 4.3, 5.5, 0.65}, [4]float64{1.6, 1.7, 2.4, 2.4}
+	mp := [16]float64{3.6, 2.4, 2.4, 2.9, 3.4, 3.8, 4.5, 5.2, 5.5, 5.8, 6.2, 6.6, 6.8, 7, 7.2, 4}
+	for i := range 256 {
+		e.tokP[i] = int32(scUnit * (kp[i>>6] + lp[i>>4&3] + mp[i&15]))
+		e.offP[i] = 5 * scUnit
+		e.lenP[i] = int32(scUnit * min(2.5+float64(i)/8, 9))
+	}
+	e.parse(p)
+	dst = binary.AppendUvarint(dst, uint64(len(e.lits)))
+	dst = binary.AppendUvarint(dst, uint64(len(e.tok)))
+	for _, a := range [][]byte{e.lits, e.tok, e.off, e.lens} {
+		dst = e.arr(dst, a)
+	}
+	return append(dst, e.x.b...)
+}
+
+// ---- decoder ----
+
+type scDecoder struct {
+	tab                  [scTab]uint16
+	lits, tok, off, lens []byte
+}
+
+var scDecoders = sync.Pool{New: func() any { return new(scDecoder) }}
+
+// scDecode decodes the block b into exactly out.
+func scDecode(out, b []byte) bool {
+	d := scDecoders.Get().(*scDecoder)
+	defer scDecoders.Put(d)
+	return d.lz(out, b)
+}
+
+// arr decodes len(out) bytes from the front of b and returns what follows them.
+func (d *scDecoder) arr(out, b []byte) (rest []byte, ok bool) {
+	if len(out) == 0 {
+		return b, true
+	}
+	if len(b) < 2 {
+		return nil, false
+	}
+	ns := 1
+	switch b[0] {
+	case scRaw:
+		if len(b)-1 < len(out) {
+			return nil, false
+		}
+		return b[1+copy(out, b[1:]):], true
+	case scConst:
+		for i := range out {
+			out[i] = b[1]
+		}
+		return b[2:], true
+	case scHuff1:
+	case scHuff4:
+		if ns = 4; len(out) < 16 {
+			return nil, false
+		}
+	default:
+		return nil, false
+	}
+	var l [256]uint8
+	bp, ok := scGetLens(b, 16, l[:int(b[1])+1])
+	at := (bp + 7) >> 3
+	if !ok || at > uint(len(b)) || !scTable(d.tab[:], l[:int(b[1])+1], scBits) {
+		return nil, false
+	}
+	b = b[at:]
+	var pos, end [4]uint
+	at = 0
+	for s := range ns {
+		n, w := binary.Uvarint(b)
+		if w <= 0 || n > uint64(len(b)) {
+			return nil, false
+		}
+		b = b[w:]
+		pos[s] = at
+		at += uint(n)
+		end[s] = at
+	}
+	if at > uint(len(b)) {
+		return nil, false
+	}
+	b, rest = b[:at], b[at:]
+	q, done := (len(out)+ns-1)/ns, 0
+	for s := range pos {
+		pos[s] <<= 3
+	}
+	if ns == 4 {
+		done = scStreams(out[:q], out[q:2*q], out[2*q:3*q], out[3*q:], b, &pos, &d.tab)
+	}
+	for s := range ns {
+		o, p := out[s*q:min((s+1)*q, len(out))], pos[s]
+		for i := done; i < len(o); {
+			w := scLoad(b, p)
+			for range min(5, len(o)-i) {
+				e := d.tab[w%scTab]
+				w >>= e & 63
+				p += uint(e & 63)
+				o[i] = byte(e >> 8)
+				i++
+			}
+		}
+		if (p+7)>>3 != end[s] { // each stream ends in its last byte; a zero-length code never gets there
+			return nil, false
+		}
+	}
+	return rest, true
+}
+
+// scStreams decodes the common part of four streams, five symbols of each per step: a load has 57 valid bits. The
+// bit above them marks how many were consumed, so between symbols only the four bit buffers are live.
+func scStreams(o0, o1, o2, o3, b []byte, pos *[4]uint, t *[scTab]uint16) int {
+	i, n := 0, len(o3) // the last stream is the shortest
+	if len(b) < 8 || n > len(o0) || n > len(o1) || n > len(o2) {
+		return 0
+	}
+	p0, p1, p2, p3 := pos[0], pos[1], pos[2], pos[3]
+	lim := uint(len(b) - 8)
+	for i+5 <= n && p0>>3 <= lim && p1>>3 <= lim && p2>>3 <= lim && p3>>3 <= lim {
+		x0 := binary.LittleEndian.Uint64(b[p0>>3:])>>(p0&7) | 1<<63
+		x1 := binary.LittleEndian.Uint64(b[p1>>3:])>>(p1&7) | 1<<63
+		x2 := binary.LittleEndian.Uint64(b[p2>>3:])>>(p2&7) | 1<<63
+		x3 := binary.LittleEndian.Uint64(b[p3>>3:])>>(p3&7) | 1<<63
+		r0 := (*[5]byte)(o0[i:])
+		r1 := (*[5]byte)(o1[i:])
+		r2 := (*[5]byte)(o2[i:])
+		r3 := (*[5]byte)(o3[i:])
+		e := t[x0%scTab]
+		x0 >>= e & 63
+		r0[0] = byte(e >> 8)
+		e = t[x1%scTab]
+		x1 >>= e & 63
+		r1[0] = byte(e >> 8)
+		e = t[x2%scTab]
+		x2 >>= e & 63
+		r2[0] = byte(e >> 8)
+		e = t[x3%scTab]
+		x3 >>= e & 63
+		r3[0] = byte(e >> 8)
+		e = t[x0%scTab]
+		x0 >>= e & 63
+		r0[1] = byte(e >> 8)
+		e = t[x1%scTab]
+		x1 >>= e & 63
+		r1[1] = byte(e >> 8)
+		e = t[x2%scTab]
+		x2 >>= e & 63
+		r2[1] = byte(e >> 8)
+		e = t[x3%scTab]
+		x3 >>= e & 63
+		r3[1] = byte(e >> 8)
+		e = t[x0%scTab]
+		x0 >>= e & 63
+		r0[2] = byte(e >> 8)
+		e = t[x1%scTab]
+		x1 >>= e & 63
+		r1[2] = byte(e >> 8)
+		e = t[x2%scTab]
+		x2 >>= e & 63
+		r2[2] = byte(e >> 8)
+		e = t[x3%scTab]
+		x3 >>= e & 63
+		r3[2] = byte(e >> 8)
+		e = t[x0%scTab]
+		x0 >>= e & 63
+		r0[3] = byte(e >> 8)
+		e = t[x1%scTab]
+		x1 >>= e & 63
+		r1[3] = byte(e >> 8)
+		e = t[x2%scTab]
+		x2 >>= e & 63
+		r2[3] = byte(e >> 8)
+		e = t[x3%scTab]
+		x3 >>= e & 63
+		r3[3] = byte(e >> 8)
+		e = t[x0%scTab]
+		x0 >>= e & 63
+		r0[4] = byte(e >> 8)
+		e = t[x1%scTab]
+		x1 >>= e & 63
+		r1[4] = byte(e >> 8)
+		e = t[x2%scTab]
+		x2 >>= e & 63
+		r2[4] = byte(e >> 8)
+		e = t[x3%scTab]
+		x3 >>= e & 63
+		r3[4] = byte(e >> 8)
+		p0 += uint(bits.LeadingZeros64(x0))
+		p1 += uint(bits.LeadingZeros64(x1))
+		p2 += uint(bits.LeadingZeros64(x2))
+		p3 += uint(bits.LeadingZeros64(x3))
+		i += 5
+	}
+	*pos = [4]uint{p0, p1, p2, p3}
+	return i
+}
+
+func scGrow(b []byte, n int) []byte { return slices.Grow(b[:0], n+scPad)[:n+scPad] }
+
+// lz decodes the LZ block b, which ends where b ends, into out.
+func (d *scDecoder) lz(out, b []byte) bool {
+	nl, w := binary.Uvarint(b)
+	if w <= 0 || nl > uint64(len(out)) {
+		return false
+	}
+	b = b[w:]
+	ns, w := binary.Uvarint(b)
+	if w <= 0 || ns > uint64(len(out))/2 {
+		return false
+	}
+	b = b[w:]
+	if ns == 0 {
+		b, ok := d.arr(out, b)
+		return ok && len(b) == 0 && nl == uint64(len(out))
+	}
+	d.lits, d.tok = scGrow(d.lits, int(nl)), scGrow(d.tok, int(ns))
+	b, ok := d.arr(d.lits[:nl], b)
+	if !ok {
+		return false
+	}
+	tok := d.tok[:ns]
+	if b, ok = d.arr(tok, b); !ok {
+		return false
+	}
+	var h [256]int
+	for _, t := range tok {
+		h[t]++
+	}
+	no, nx := 0, 0
+	for t, c := range h {
+		if t>>6 == 3 {
+			no += c
+		}
+		if t>>4&3 == 3 {
+			nx += c
+		}
+		if t&15 == 15 {
+			nx += c
+		}
+	}
+	d.off, d.lens = scGrow(d.off, no), scGrow(d.lens, nx)
+	if b, ok = d.arr(d.off[:no], b); !ok {
+		return false
+	}
+	if b, ok = d.arr(d.lens[:nx], b); !ok {
+		return false
+	}
+	return scExec(out, d.lits, int(nl), tok, d.off, d.lens, b)
+}
+
+// scExec runs the sequences. off and lens hold one entry per use (counted from the tokens) and padding.
+func scExec(out, lits []byte, nl int, tok, off, lens, x []byte) bool {
+	r0, r1, r2 := uint(1), uint(2), uint(4)
+	op, lp, oi, li, bp := 0, 0, 0, 0, uint(0)
+	for _, t := range tok {
+		ll, ml := int(t>>4&3), int(t&15)+2
+		if ll == 3 {
+			e := scLenTab[lens[li]]
+			li++
+			ll += int(e&scBase + scLoad(x, bp)&(1<<(e>>58)-1))
+			bp += uint(e >> 58)
+		}
+		if ml == 17 {
+			e := scLenTab[lens[li]]
+			li++
+			ml += int(e&scBase + scLoad(x, bp)&(1<<(e>>58)-1))
+			bp += uint(e >> 58)
+		}
+		// the distance and the repeat distances, without branches: which one comes is not predictable
+		k := t >> 6
+		e := scDistTab[off[oi]]
+		dist := uint(e&scBase + scLoad(x, bp)&(1<<(e>>58)-1)<<2)
+		n := uint(e >> 58)
+		oi += int(k+1) >> 2
+		if k != 3 {
+			n = 0
+		}
+		bp += n
+		if k == 0 {
+			dist = r0
+		}
+		if k == 1 {
+			dist = r1
+		}
+		if k == 2 {
+			dist = r2
+		}
+		if k >= 2 {
+			r2 = r1
+		}
+		if k >= 1 {
+			r1 = r0
+		}
+		r0 = dist
+		if ll < 0 || ml < 0 || ll > nl-lp || ll > len(out)-op || ml > len(out)-op-ll || dist > uint(op+ll) || dist == 0 {
+			return false
+		}
+		if len(out)-op-ll-ml < scPad || dist < 8 {
+			op += copy(out[op:op+ll], lits[lp:])
+			lp += ll
+			q, s := out[op:op+ml], op-int(dist)
+			if int(dist) >= ml {
+				copy(q, out[s:])
+			} else {
+				for i := range q {
+					q[i] = out[s+i]
+				}
+			}
+			op += ml
+			continue
+		}
+		*(*[16]byte)(out[op:]) = *(*[16]byte)(lits[lp:])
+		if ll > 16 {
+			copy(out[op+16:op+ll], lits[lp+16:])
+		}
+		op += ll
+		lp += ll
+		s := op - int(dist)
+		binary.LittleEndian.PutUint64(out[op:], binary.LittleEndian.Uint64(out[s:]))
+		binary.LittleEndian.PutUint64(out[op+8:], binary.LittleEndian.Uint64(out[s+8:]))
+		if ml > 16 {
+			if int(dist) >= ml {
+				copy(out[op+16:op+ml], out[s+16:])
+			} else {
+				for i := 16; i < ml; i += 8 {
+					binary.LittleEndian.PutUint64(out[op+i:], binary.LittleEndian.Uint64(out[s+i:]))
+				}
+			}
+		}
+		op += ml
+	}
+	if nl-lp != len(out)-op || (bp+7)>>3 != uint(len(x)) {
+		return false
+	}
+	copy(out[op:], lits[lp:nl])
+	return true
+}
+
+// =============================================================================
 // 4c. Coalesced packed reads
 //
 // A sequential GET walks an object's chunks in manifest order. With a
@@ -13650,6 +14631,10 @@ type packCompressor struct {
 	lzFor  *packDict
 	lzSet  bool
 	pd     *pdEncoder // small records (DF44)
+	// static lets a record that is coded alone take codec 8 where that is smaller than DEFLATE (DF135). Set while a
+	// pack is staged; prices and samples stay DEFLATE's, an upper bound for a tenth of the encoding work.
+	static bool
+	sbuf   []byte
 	// carry, when set, names cold source records a cold pack may copy
 	// unchanged when it keeps their dictionary (DF46); read-only once set.
 	carry *coldCarry
@@ -13745,7 +14730,26 @@ func (c *packCompressor) encode(data []byte) ([]byte, byte) {
 			return candidate, packCodecPreset
 		}
 	}
-	return c.encodeIndependent(data)
+	return c.encodeAlone(data)
+}
+
+// packStaticRecords makes staged hot and warm packs hold static records (tests vary it).
+var packStaticRecords = true
+
+// encodeAlone is encodeIndependent, except that with static a record DEFLATE shrinks (so opaque bytes cost nothing
+// more) is stored as a static block where that is smaller.
+func (c *packCompressor) encodeAlone(data []byte) ([]byte, byte) {
+	out, codec := c.encodeIndependent(data)
+	if !c.static || codec != packCodecDeflate || len(data) <= packPresetMaxRecord {
+		return out, codec
+	}
+	e := scEncoders.Get().(*scEncoder)
+	c.sbuf = e.block(c.sbuf[:0], data)
+	scEncoders.Put(e)
+	if len(c.sbuf) >= len(out) {
+		return out, codec
+	}
+	return c.sbuf, packCodecStatic
 }
 
 func (c *packCompressor) encodeIndependent(data []byte) ([]byte, byte) {
@@ -43761,12 +44765,13 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 	if comp != nil {
 		// Cold packs get restartable LZRC records (DF23): the strongest coder
 		// for data read rarely and in part, at background encode speed.
-		saved, savedLog := comp.native, comp.blockLog
+		saved, savedLog, savedStatic := comp.native, comp.blockLog, comp.static
 		comp.native = t == tierCold && nativeColdRecords && len(comp.prefix) == 0
 		if comp.native && comp.blockLog == 0 {
 			comp.blockLog = nativeBlockLog
 		}
-		defer func() { comp.native, comp.blockLog = saved, savedLog }()
+		comp.static = packStaticRecords && !comp.native && comp.blockLog == 0
+		defer func() { comp.native, comp.blockLog, comp.static = saved, savedLog, savedStatic }()
 		comp.blk, comp.preset = nil, false
 		if comp.native {
 			if d, ok := comp.carry.keepDict(batch, read); ok {
@@ -44137,11 +45142,11 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
 			if !ok {
 				c = newPackCompressor()
 			}
-			c.blockLog, c.blk, c.preset, c.native, c.carry = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry
+			c.blockLog, c.blk, c.preset, c.native, c.carry, c.static = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry, tmpl.static
 			return c
 		}, func(c *packCompressor) {
 			if c != nil {
-				c.blk, c.dfor, c.preset, c.native, c.carry = nil, nil, false, false, nil
+				c.blk, c.dfor, c.preset, c.native, c.carry, c.static = nil, nil, false, false, nil, false
 				stageCompressors.Put(c)
 			}
 		}, func(comp *packCompressor, k int) {
@@ -44272,7 +45277,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	// One pass finds the store format version and the features the records
 	// need; the features are then recorded in a fixed order.
 	need := storeFormatVersionPacked
-	var v2, native, bigDict, blocked, preset bool
+	var v2, native, bigDict, blocked, preset, static bool
 	root, rooted := packRootOf(entries)
 	rooted = rooted && info.id == hex.EncodeToString(root[:])
 	for _, e := range entries {
@@ -44289,6 +45294,8 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 			blocked = true
 		case packCodecPreset, packCodecPresetDict:
 			preset = true
+		case packCodecStatic:
+			static = true
 		}
 		need = storeFormatVersionCompressed
 	}
@@ -44302,7 +45309,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	for _, f := range []struct {
 		on   bool
 		name string
-	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}} {
+	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}} {
 		if !f.on {
 			continue
 		}
@@ -45298,7 +46305,7 @@ func newColdCarry(doomed []packUsage, entries map[int32][]packEntry, paths map[i
 			// A raw record is listed only from a pack its writer compressed.
 			coded := slices.ContainsFunc(es, func(e packEntry) bool { return e.codec != packCodecRaw })
 			for _, e := range es {
-				if !(e.codec == packCodecDeflate || e.codec == packCodecRaw && coded) || !live.has(e.sha) {
+				if !(e.codec == packCodecDeflate || e.codec == packCodecStatic || e.codec == packCodecRaw && coded) || !live.has(e.sha) {
 					continue
 				}
 				if _, dup := cc.plain[e.sha]; dup {
@@ -45690,7 +46697,7 @@ func (c *packCompressor) carried(sum [32]byte) (payload []byte, logical int, cod
 }
 
 // transportPlain returns the stored payload of a carried self-contained DEFLATE
-// record (codec 1), or of a raw record of a compressed pack (DEFLATE failed to
+// or static record (codecs 1 and 8), or of a raw record of a compressed pack (DEFLATE failed to
 // save 1/16 of it and would again), when comp, staging a pack that is not cold
 // LZRC, would code the record alone: not as restartable blocks and not with the
 // pack's preset context. Such a record decodes alone, whichever engine wrote
@@ -45819,7 +46826,7 @@ func (cc *coldCarry) transportPreset(sum [32]byte, blk *packDict) ([]byte, int, 
 // listDead adds the dead data records of one source pack of context key.
 func (cc *coldCarry) listDead(key [32]byte, es []packEntry, live *liveSet, open func() bool) {
 	for _, e := range es {
-		if isPackDict(e.codec) || live.has(e.sha) || !(e.codec == packCodecRaw || e.codec == packCodecDeflate || e.codec == packCodecPreset || e.codec == packCodecNative) {
+		if isPackDict(e.codec) || live.has(e.sha) || !(e.codec == packCodecRaw || e.codec == packCodecDeflate || e.codec == packCodecStatic || e.codec == packCodecPreset || e.codec == packCodecNative) {
 			continue
 		}
 		if !open() {
@@ -46283,7 +47290,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			}
 			match := true
 			for i, e := range entries {
-				if (e.codec != packCodecRaw && e.codec != packCodecDeflate) ||
+				if (e.codec != packCodecRaw && e.codec != packCodecDeflate && e.codec != packCodecStatic) ||
 					e.sha != batch[i].sum || int64(e.logical) != batch[i].size {
 					match = false
 					break
@@ -46292,6 +47299,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			if !match {
 				continue
 			}
+			comp.static = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecStatic })
 			info, _, err := verifyPackFileWhile(paths[u.idx], func(e packEntry, data, stored []byte) bool {
 				res.PreflightReadBytes += int64(len(data))
 				encoded, codec := comp.encode(data)
@@ -46712,7 +47720,7 @@ func (s *Store) selectReblockable(us, sel []packUsage, live *liveSet, blockLog u
 	st := s.packSnap()
 	want := map[int32]bool{}
 	for sum, loc := range st.primaries() {
-		if loc.codec == packCodecDeflate && loc.logical > 1<<blockLog && !st.packs[loc.pack].open && live.has(*sum) {
+		if (loc.codec == packCodecDeflate || loc.codec == packCodecStatic) && loc.logical > 1<<blockLog && !st.packs[loc.pack].open && live.has(*sum) {
 			want[loc.pack] = true
 		}
 	}
@@ -53291,7 +54299,7 @@ func packLooksCompressible(p packInfo) bool {
 	n := min(8, len(entries))
 	for i := range n {
 		e := entries[i*len(entries)/n]
-		if e.codec != packCodecRaw && e.codec != packCodecDeflate && e.codec != packCodecBlocked {
+		if e.codec != packCodecRaw && e.codec != packCodecDeflate && e.codec != packCodecStatic && e.codec != packCodecBlocked {
 			continue
 		}
 		if e.codec != packCodecRaw {
@@ -103293,6 +104301,13 @@ func (p AuthPolicy) xdOpts() xdEncOpts {
 		coding: p.DeltaCoding, resid: !p.noResidual, demote: !p.noDemote, altSpan: p.FrameAltSpan, altProgram: p.FrameAltProgram}
 }
 
+// xdCoders names what a published frame may be coded with besides DEFLATE.
+type xdCoders struct{ static, lzrc bool }
+
+func (p AuthPolicy) xdCoders() xdCoders {
+	return xdCoders{static: !p.noLZRCFrames && !p.noStaticFrames, lzrc: p.xdLZRC()}
+}
+
 // xdLZRC reports whether published delta frames may use LZRC (DF29, xdPublish): not for the hot and warm tiers, whose reads
 // must not pay LZRC's decode speed (about a fifth of DEFLATE's on frame programs), and not in the
 // noLZRCFrames ablation.
@@ -103738,25 +104753,25 @@ func xdFramePayload(f *xdEncFrame, tgt []byte, srcs [][]byte, at xdBaseAt, size 
 	return mode, best, bestOps
 }
 
-// xdLZRCRecode is the version-4 form of a finished envelope (DF29): each frame whose program LZRC codes
-// smaller than its payload, primed with the frame's dictionary, takes the LZRC payload; the others are
-// kept byte for byte. Every LZRC payload is decoded back to its program before it is used. srcs must
-// hold the envelope's bases (by digest) when a frame is primed; such a frame is kept otherwise. The
-// envelope is returned unchanged when no frame gains. The programs, and so the frames' operations, are
-// exactly those of the input: the planner prices the input envelope, an upper bound of the result.
+// xdRecodeFrames is the version-5 (or 4) form of a finished envelope: each frame takes its static program where that is
+// smaller, and an LZRC payload, primed with the frame's dictionary, where that is smaller still by enough. The others are
+// kept byte for byte. Every payload is decoded back before it is used. srcs must hold the envelope's bases (by digest)
+// when a frame is primed; such a frame is kept otherwise, and never becomes static. The envelope is returned unchanged
+// when no frame gains. The frames' operations are exactly those of the input: the planner prices the input envelope, an
+// upper bound of the result.
 //
-// worth prices reads: retained bytes per µs of added decode, for a whole-object read and for a sparse read
-// (which decodes one frame, chosen in proportion to its span). A frame takes LZRC only when the bytes it
-// saves pay for its added decode (xdLZRCDecodeNS per program byte) at those rates; zero rates (the archive
-// profile) take every smaller frame.
-func xdLZRCRecode(blob []byte, srcs []xdSrc, whole, sparse float64) ([]byte, error) {
+// A static program decodes as fast as the DEFLATE one, so it only has to be smaller. For LZRC, whole and sparse
+// price reads: retained bytes per µs of added decode, for a whole-object read and for a sparse read (which decodes one
+// frame, chosen in proportion to its span). A frame takes LZRC only when the bytes it saves pay for its added decode
+// (xdLZRCDecodeNS per program byte) at those rates; zero rates (the archive profile) take every smaller frame.
+func xdRecodeFrames(blob []byte, srcs []xdSrc, use xdCoders, whole, sparse float64) ([]byte, error) {
 	h, more, err := xdParseHeader(blob)
 	if err != nil || more || h.total != int64(len(blob)) {
 		return nil, errDelta
 	}
 	modes := make([]byte, len(h.frames))
 	pays := make([][]byte, len(h.frames))
-	changed := false
+	changed, ver := false, byte(xdVersionLZRC)
 	dictOf := func(segs []xdDictSeg) ([]byte, error) {
 		var d []byte
 		for _, sg := range segs {
@@ -103792,23 +104807,27 @@ func xdLZRCRecode(blob []byte, srcs []xdSrc, whole, sparse float64) ([]byte, err
 				return nil, err
 			}
 		}
-		z := xdLZRCPayload(prog, dict, len(body))
-		if z == nil {
-			continue
+		if use.static && f.mode&xdModeDict == 0 {
+			x, err := xdLowerFrame(&h, i, p, nil)
+			if err != nil {
+				return nil, err
+			}
+			if z := xdStaticPayload(&h, i, x, len(p)); z != nil {
+				modes[i], pays[i], changed, ver = xdModeStatic, z, true, xdVersionStat
+			}
 		}
-		us := xdLZRCDecodeNS * float64(len(prog)) / 1000
-		if float64(len(body)-len(z)) < us*(whole+sparse*float64(f.span)/float64(max(h.size, 1))) {
-			continue
+		best := len(pays[i]) - len(desc)
+		if z := xdLZRCWorth(prog, dict, best, use.lzrc, whole+sparse*float64(f.span)/float64(max(h.size, 1))); z != nil {
+			modes[i], pays[i], changed = f.mode&^xdModeDeflate|xdModeLZRC, append(slices.Clone(desc), z...), true
 		}
-		if back, err := xdLZRCDecode(z, dict, int64(len(prog))); err != nil || !bytes.Equal(back, prog) {
-			continue // the encoder is not trusted: a payload that does not decode back is not used
-		}
-		modes[i], pays[i], changed = f.mode&^xdModeDeflate|xdModeLZRC, append(slices.Clone(desc), z...), true
 	}
 	if !changed {
 		return blob, nil
 	}
-	out := append([]byte(xdMagic), xdVersionLZRC)
+	if !slices.Contains(modes, xdModeStatic) {
+		ver = xdVersionLZRC
+	}
+	out := append([]byte(xdMagic), ver)
 	out = binary.AppendUvarint(out, uint64(h.size))
 	out = append(out, h.sha[:]...)
 	out = append(out, byte(len(h.bases)))
@@ -103828,6 +104847,24 @@ func xdLZRCRecode(blob []byte, srcs []xdSrc, whole, sparse float64) ([]byte, err
 	return out, nil
 }
 
+// xdLZRCWorth is prog as an LZRC payload when it is shorter than best bytes by what its added decode costs at rate
+// (retained bytes per µs), else nil. LZRC is at most a few percent smaller than a static program and a sixth smaller than
+// DEFLATE, so a trial that would have to save more than a quarter is not made (under the serving profile, nearly all).
+func xdLZRCWorth(prog, dict []byte, best int, allowed bool, rate float64) []byte {
+	need := xdLZRCDecodeNS * float64(len(prog)) / 1000 * rate
+	if !allowed || need > float64(best)/4 {
+		return nil
+	}
+	z := xdLZRCPayload(prog, dict, best)
+	if z == nil || float64(best-len(z)) < need {
+		return nil
+	}
+	if back, err := xdLZRCDecode(z, dict, int64(len(prog))); err != nil || !bytes.Equal(back, prog) {
+		return nil // the encoder is not trusted: a payload that does not decode back is not used
+	}
+	return z
+}
+
 // xdLZRCDecodeNS is what LZRC adds over DEFLATE to decode one program byte: 23-25 ns measured on
 // executable, source and tar delta programs (4 vCPU Xeon at 2.1 GHz, DF29 replay panel; LZRC decodes
 // programs at about 37 MB/s, DEFLATE at about 290 MB/s).
@@ -103837,14 +104874,14 @@ const xdLZRCDecodeNS = 25
 // short programs gain nothing and would only pay the encoder's setup.
 const xdLZRCMinPayload = 64
 
-// xdPublish is the envelope a delta publishes under policy p: blob with LZRC frames (xdLZRCRecode) that pay
-// for their decode at the read rates whole and sparse (retained bytes per µs; the optimizer profile's
-// weights), unless the policy's tier forbids them; blob itself whenever recoding does not apply or fails.
+// xdPublish is the envelope a delta publishes under policy p: blob with static frames, and LZRC frames that pay for their
+// decode at the read rates whole and sparse (retained bytes per µs; the optimizer profile's weights) unless the
+// policy's tier forbids them (xdRecodeFrames); blob itself whenever recoding does not apply or fails.
 func (p AuthPolicy) xdPublish(blob []byte, srcs []xdSrc, whole, sparse float64) []byte {
-	if !p.xdLZRC() || len(blob) < 5 || string(blob[:4]) != xdMagic {
+	if p.noLZRCFrames || len(blob) < 5 || string(blob[:4]) != xdMagic {
 		return blob
 	}
-	if r, err := xdLZRCRecode(blob, srcs, whole, sparse); err == nil {
+	if r, err := xdRecodeFrames(blob, srcs, p.xdCoders(), whole, sparse); err == nil {
 		return r
 	}
 	return blob
@@ -104134,7 +105171,7 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 		pos += n
 		return v, true
 	}
-	if !need(len(xdMagic)+1) || string(b[:4]) != xdMagic || b[4] != xdVersion && b[4] != xdVersionExt && b[4] != xdVersionResid && b[4] != xdVersionLZRC {
+	if !need(len(xdMagic)+1) || string(b[:4]) != xdMagic || b[4] != xdVersion && b[4] != xdVersionExt && b[4] != xdVersionResid && b[4] != xdVersionLZRC && b[4] != xdVersionStat {
 		if !more {
 			err = errDelta
 		}
@@ -104259,16 +105296,26 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 // LZRC codes the same program (op stream, split literals, residuals) as DEFLATE would, so frames stay
 // independently decodable and a frame takes it only when strictly smaller. Version-3 readers reject
 // version 4, and a store holding one carries authXD4Feature.
+//
+// Version 5 (DF135) is version 4 plus a mode that stands alone:
+//
+//	xdModeStatic   the payload is a static program (scLower): the operations themselves in columns, not a coding of
+//	               the program bytes
+//
+// Version-4 readers reject version 5, and a store holding one carries authXD5Feature. Windowed records with such
+// segments have a magic of their own (ZW4, otherwise ZW3) under the same feature.
 const (
 	xdVersionExt   = 2
 	xdVersionResid = 3
 	xdVersionLZRC  = 4
+	xdVersionStat  = 5
 	xdModeDeflate  = 1
 	xdModeDict     = 2
 	xdModeSplit    = 4
 	xdModeShift    = 8
 	xdModeResid    = 16
 	xdModeLZRC     = 32
+	xdModeStatic   = 64
 	xdDictMax      = 32 << 10 // DEFLATE's window: older dictionary bytes are unreachable
 	xdDictMaxSegs  = 16
 	xdShiftNear    = 127 // a copy whose shift changes by more keeps an absolute offset (tag 1)
@@ -104278,11 +105325,14 @@ func xdModeValid(ver, mode byte) bool {
 	if ver == xdVersion {
 		return mode <= 1
 	}
+	if mode == xdModeStatic {
+		return ver == xdVersionStat
+	}
 	flags := byte(15)
 	switch ver {
 	case xdVersionResid:
 		flags = 31
-	case xdVersionLZRC:
+	case xdVersionLZRC, xdVersionStat:
 		flags = 63
 	}
 	coded := mode & (xdModeDeflate | xdModeLZRC)
@@ -104381,6 +105431,12 @@ func xdUvarint(b []byte, pos int) (uint64, int) {
 func xdLowerFrame(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg) ([]byte, error)) (*xdProg, error) {
 	f := h.frames[i]
 	if int64(len(payload)) != f.plen || !xdModeValid(h.ver, f.mode) || f.span <= 0 || f.span >= 1<<32-1 {
+		return nil, errDelta
+	}
+	if f.mode == xdModeStatic {
+		if p := scLower(h, f, payload); p != nil {
+			return p, nil
+		}
 		return nil, errDelta
 	}
 	prog := payload
@@ -104600,6 +105656,270 @@ func xdLZRCPayload(prog, dict []byte, below int) []byte {
 		return nil
 	}
 	return out
+}
+
+// ---- static programs (DF135, xdModeStatic) -----------------------------------
+//
+//	program  = uvarint(operations) | uvarint(of them after a literal) | uvarint(after a residual copy) |
+//	           uvarint(literal bytes) [uvarint(n) | block] | uvarint(residual bytes) [uvarint(n) | block] |
+//	           column(operations after a literal) | column(after a copy, and the first) | column(after a residual copy) |
+//	           column(diagonal move classes) | column(bases, when the envelope has more than one) | raw bits
+//
+// An operation is one symbol, its kind and the class of its length, in the column of the kind before it; a move is
+// zigzag(off - (tpos + shift)) of tag 2. Such a program needs no byte-coded form: it decodes straight into an xdProg.
+
+// Operation kinds of a static program (scProgram); a kind and a length class share one symbol.
+const (
+	scOpLit    = 0
+	scOpCopy   = 1 // on the base's current diagonal
+	scOpMove   = 2 // a copy that moves it: its zigzag distance is in the next column
+	scOpResid  = 3 // 1 and 2 with residual bytes
+	scOpResidM = 4
+	scOpClass  = 51 // length classes per kind; the last is a length of 48 raw bits
+)
+
+// scOpAfter is the column an operation is in, by the kind before it.
+var scOpAfter = [5]uint8{0, 1, 1, 2, 2}
+
+// program appends the static form of a frame's operations; nb is the number of bases.
+func (e *scEncoder) program(dst []byte, ops []xdOp, nb int) []byte {
+	var a [3][]byte
+	var lit, res, v, bs []byte
+	var shift [xdMaxBases]int64
+	w := scWriter{}
+	prev := 1
+	for _, o := range ops {
+		k := scOpLit
+		if o.base < 0 {
+			lit = append(lit, o.lit...)
+		} else {
+			d := o.off - o.tpos - shift[o.base]
+			shift[o.base] += d
+			k = scOpCopy
+			if o.res != nil {
+				k = scOpResid
+				res = append(res, o.res...)
+			}
+			if d != 0 {
+				k++
+				c, x, n := scLen(uint64(d<<1) ^ uint64(d>>63))
+				v = append(v, c)
+				w.put64(x, n)
+			}
+			if nb > 1 {
+				bs = append(bs, byte(o.base))
+			}
+		}
+		c, x, n := scLen(uint64(o.n - 1))
+		if c >= scOpClass-1 {
+			c, x, n = scOpClass-1, uint64(o.n-1), 48
+		}
+		a[scOpAfter[prev]] = append(a[scOpAfter[prev]], byte(k*scOpClass)+c)
+		w.put64(x, n)
+		prev = k
+	}
+	dst = binary.AppendUvarint(dst, uint64(len(ops)))
+	dst = binary.AppendUvarint(dst, uint64(len(a[0])))
+	dst = binary.AppendUvarint(dst, uint64(len(a[2])))
+	for _, s := range [][]byte{lit, res} {
+		dst = binary.AppendUvarint(dst, uint64(len(s)))
+		if len(s) > 0 {
+			z := e.block(nil, s)
+			dst = append(binary.AppendUvarint(dst, uint64(len(z))), z...)
+		}
+	}
+	for _, s := range [][]byte{a[0], a[1], a[2], v, bs} {
+		dst = e.arr(dst, s)
+	}
+	return append(dst, w.flush()...)
+}
+
+// scLower decodes and validates a static program into its executable form.
+func scLower(h *xdHeader, f xdFrame, b []byte) *xdProg {
+	bad := false
+	uv := func(lim int64) int {
+		v, w := binary.Uvarint(b)
+		if w <= 0 || v > uint64(lim) {
+			bad = true
+			return 0
+		}
+		b = b[w:]
+		return int(v)
+	}
+	nops := uv(min(f.span, xdMaxOps))
+	n0 := uv(int64(nops))
+	n2 := uv(int64(nops - n0))
+	if bad || nops == 0 {
+		return nil
+	}
+	d := scDecoders.Get().(*scDecoder)
+	defer scDecoders.Put(d)
+	var part [2]struct {
+		n int
+		z []byte
+	}
+	for i := range part {
+		p := &part[i]
+		if p.n = uv(f.span); p.n > 0 { // neither is longer than the target
+			z := uv(int64(len(b)))
+			if bad || z > len(b) {
+				return nil
+			}
+			p.z, b = b[:z], b[z:]
+		}
+	}
+	nl, nr := part[0].n, part[1].n
+	if bad || int64(nl)+int64(nr) > f.span {
+		return nil
+	}
+	p := &xdProg{tpos: f.tpos, span: f.span, rel: make([]uint32, nops), ref: make([]uint32, nops), tag: make([]uint16, nops), data: make([]byte, nl+nr)}
+	if nl > 0 && !d.lz(p.data[:nl], part[0].z) || nr > 0 && !d.lz(p.data[nl:], part[1].z) {
+		return nil
+	}
+	if nr > 0 {
+		p.res = make([]uint32, nops)
+	}
+	d.lits = scGrow(d.lits, nops)
+	syms, ok := d.lits[:nops], false
+	var col [3][]byte
+	col[0], col[1], col[2] = syms[:n0], syms[n0:nops-n2], syms[nops-n2:]
+	nv, nc := 0, 0
+	for i := range col {
+		if b, ok = d.arr(col[i], b); !ok {
+			return nil
+		}
+		for _, c := range col[i] {
+			k := scOpKind[c]
+			nv += int(k&1 ^ 1)
+			nc++
+			if k == scOpLit {
+				nv--
+				nc--
+			}
+		}
+	}
+	d.off, d.lens = scGrow(d.off, nv), scGrow(d.lens, nc)
+	vs, bs := d.off[:nv], d.lens[:nc]
+	if b, ok = d.arr(vs, b); !ok {
+		return nil
+	}
+	if len(h.bases) == 1 {
+		clear(bs)
+	} else if b, ok = d.arr(bs, b); !ok {
+		return nil
+	}
+	var shift [xdMaxBases]int64
+	cur := 1
+	var at [3]int
+	tpos, end, lit, res := int64(0), f.span, 0, nl
+	vi, bi, bp := 0, 0, uint(0)
+	for i := range p.rel {
+		if at[cur] >= len(col[cur]) {
+			return nil
+		}
+		c := col[cur][at[cur]]
+		at[cur]++
+		k := scOpKind[c]
+		cur = int(scOpAfter[k])
+		if k != scOpLit {
+			if k&1 == 0 {
+				e := scLenTab[vs[vi]]
+				vi++
+				z := e&scBase + scLoad(b, bp)&(1<<(e>>58)-1)
+				bp += uint(e >> 58)
+				if z>>1 > uint64(2*xdMaxObject) {
+					return nil
+				}
+				shift[bs[bi]&(xdMaxBases-1)] += int64(z>>1) ^ -int64(z&1)
+			}
+			base := int(bs[bi])
+			bi++
+			if base >= len(h.bases) || base >= xdMaxBases {
+				return nil
+			}
+			e := scOpLen[c]
+			ln := int64(e&scBase + scLoad(b, bp)&(1<<(e>>58)-1))
+			bp += uint(e >> 58)
+			off := f.tpos + tpos + shift[base]
+			if size := h.bases[base].Size; off < 0 || off > size || ln > size-off || off >= 1<<xdProgOffBits || ln > end-tpos {
+				return nil
+			}
+			p.rel[i], p.ref[i], p.tag[i] = uint32(tpos), uint32(off), uint16(base+1)|uint16(off>>32)<<xdProgTagBits
+			if k >= scOpResid {
+				if ln > int64(nl+nr-res) {
+					return nil
+				}
+				p.res[i] = uint32(res)
+				res += int(ln)
+			} else if p.res != nil {
+				p.res[i] = xdNoData
+			}
+			tpos += ln
+			continue
+		}
+		e := scOpLen[c]
+		ln := int64(e&scBase + scLoad(b, bp)&(1<<(e>>58)-1))
+		bp += uint(e >> 58)
+		if ln > int64(nl-lit) || ln > end-tpos {
+			return nil
+		}
+		p.rel[i], p.ref[i], p.tag[i] = uint32(tpos), uint32(lit), 0
+		if p.res != nil {
+			p.res[i] = xdNoData
+		}
+		lit += int(ln)
+		tpos += ln
+	}
+	if tpos != end || lit != nl || res != nl+nr || (bp+7)>>3 != uint(len(b)) {
+		return nil
+	}
+	return p
+}
+
+// scOpKind and scOpLen split an operation symbol; scOpLen is scLenTab's form of the length (one more than coded).
+var scOpKind, scOpLen = func() (k [256]uint8, l [256]uint64) {
+	for i := range 256 {
+		k[i] = uint8(min(i/scOpClass, scOpResidM))
+		if c := i - int(k[i])*scOpClass; c < scOpClass-1 {
+			l[i] = scLenTab[c] + 1
+		} else {
+			l[i] = 48<<58 | 1
+		}
+	}
+	return
+}()
+
+// xdProgSame reports whether two lowered programs run the same operations with the same bytes.
+func xdProgSame(a, b *xdProg) bool {
+	if a.tpos != b.tpos || a.span != b.span || !slices.Equal(a.rel, b.rel) || !slices.Equal(a.tag, b.tag) {
+		return false
+	}
+	for i := range a.rel {
+		_, _, ab, ao, ad := a.op(i)
+		_, _, _, bo, bd := b.op(i)
+		if ab >= 0 && ao != bo || !bytes.Equal(ad, bd) {
+			return false
+		}
+	}
+	return true
+}
+
+// xdStaticPayload is frame i of h as an xdModeStatic payload, or nil unless it is shorter than below and decodes back to
+// the same operations.
+func xdStaticPayload(h *xdHeader, i int, p *xdProg, below int) []byte {
+	if len(p.data) > scMaxBlock {
+		return nil
+	}
+	e := scEncoders.Get().(*scEncoder)
+	defer scEncoders.Put(e)
+	z := e.program(nil, p.ops(make([]xdOp, 0, len(p.rel)), p.tpos, p.tpos+p.span, len(p.rel)), len(h.bases))
+	if len(z) >= below {
+		return nil
+	}
+	if q := scLower(h, h.frames[i], z); q == nil || !xdProgSame(p, q) {
+		return nil
+	}
+	return z
 }
 
 // xdInflateDict is xdInflate primed with dict (nil: none).
@@ -106574,7 +107894,7 @@ func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
 	blob := newPieceSeq(c, rec.Pieces)
 	if blob.size >= 4 {
 		var magic [4]byte
-		if _, err := blob.ReadAt(magic[:], 0); err == nil && (string(magic[:]) == wMagicZW1 || string(magic[:]) == wMagicZW2 || string(magic[:]) == wMagicZW3) {
+		if _, err := blob.ReadAt(magic[:], 0); err == nil && (string(magic[:]) == wMagicZW1 || string(magic[:]) == wMagicZW2 || string(magic[:]) == wMagicZW3 || string(magic[:]) == wMagicZW4) {
 			return c.newWindowed(rec, blob, depth)
 		}
 		if string(magic[:]) == ncNumcore_zMagic {
@@ -106953,6 +108273,7 @@ const (
 	wMagicZW1        = "ZW1\x00"
 	wMagicZW2        = "ZW2\x00" // ZW1 with restartable program segments; stores holding one carry authZW2Feature
 	wMagicZW3        = "ZW3\x00" // ZW2 with XD-coded segments (DF30); stores holding one carry authZW3Feature
+	wMagicZW4        = "ZW4\x00" // ZW3 with static segments (DF135); stores holding one carry authXD5Feature
 	authWinMaxWindow = 64 << 20  // largest frame a record may declare
 	authMinWindowKiB = 64
 	authMaxWindowKiB = 1024
@@ -109783,7 +111104,8 @@ type AuthPolicy struct {
 	FrameAltSpan    int64 `json:"frame_alt_span,omitempty"`
 	FrameAltProgram int64 `json:"frame_alt_program,omitempty"`
 	noResidual      bool  // DF25 ablation: exact copies only (residual copies are otherwise tried in every frame)
-	noLZRCFrames    bool  // DF29 ablation: delta frames use DEFLATE only
+	noLZRCFrames    bool  // ablation: delta frames are published as planned, in DEFLATE (no DF29 or DF135 recoding)
+	noStaticFrames  bool  // ablation: no static frames; DF29 recoding as before DF135
 	noWindowCoding  bool  // DF30 ablation: windowed deltas are written as ZW2 (no XD-coded segments)
 	noDemote        bool  // DF30 ablation: residual copies extend only the matcher's own copies (no xdDemote)
 	cache           *authPlanCache
@@ -112489,7 +113811,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	// Journal-shape features (DF40) describe journal frames and history files, which a
 	// revert never rewrites: they stay too.
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
-		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
+		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != packStaticFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != manifestBinFeature && x != manifestCompactFeature // manifest records stay too (DF71)
 	})
@@ -112522,6 +113844,7 @@ func (s *Store) newMaterialSink(size int64) *packSink {
 	if p.comp == nil {
 		p.comp = newPackCompressor()
 	}
+	p.comp.static = packStaticRecords
 	return p
 }
 
@@ -113053,7 +114376,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetExtFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authXD5Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetExtFeature},
 	}
 }
 
@@ -113195,6 +114518,8 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 				addFeature(authZW2Feature)
 			case wMagicZW3:
 				addFeature(authZW3Feature)
+			case wMagicZW4:
+				addFeature(authXD5Feature)
 			case xdMagic:
 				switch header[4] {
 				case xdVersion:
@@ -113204,6 +114529,8 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 					addFeature(authXD3Feature)
 				case xdVersionLZRC:
 					addFeature(authXD4Feature)
+				case xdVersionStat:
+					addFeature(authXD5Feature)
 				default:
 					return nil, errAuthTransferUnsupported
 				}
@@ -124861,9 +126188,9 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 		if sha256.Sum256(w.b) != o.sum {
 			return nil, errors.New("windowed re-encoding differs from the plan")
 		}
-		if g.pol.xdLZRC() {
+		if !g.pol.noLZRCFrames {
 			r := &rgBlob{}
-			if ok, err := dwDcoreWLZRCRecode(r, w.b, g.pol.WholeWeight, g.pol.ReadWeight); err != nil {
+			if ok, err := dwDcoreWRecode(r, w.b, g.pol.xdCoders(), g.pol.WholeWeight, g.pol.ReadWeight); err != nil {
 				return nil, err
 			} else if ok {
 				return g.writeBlob(ctx, r.b, r.finish())
@@ -135220,6 +136547,8 @@ const (
 	// DEFLATE or LZRC coding. A segment's mode byte is its XD frame mode.
 	dwDcore_w3Magic        = "ZW3\x00"
 	dwDcore_w3TrailerMagic = "ZW3T"
+	dwDcore_w4Magic        = "ZW4\x00"
+	dwDcore_w4TrailerMagic = "ZW4T"
 	dwDcoreWMaxSegments    = 1 << 12 // per frame
 	dwDcore_wTrailerLen    = 4 + 8 + 8 + 4 + 8
 	// WMaxFrames bounds the frame table a hostile record can request.
@@ -135991,15 +137320,13 @@ func dwDcore_writeTable(dst io.Writer, al dwDcore_aligner, trailer string, baseS
 	return int64(len(tbl)) + dwDcore_wTrailerLen, nil
 }
 
-// dwDcoreWLZRCRecode writes to dst the ZW3 record blob with each segment whose program LZRC codes smaller
-// taking the LZRC payload when the bytes saved pay for the added decode at the read rates whole and sparse
-// (as xdLZRCRecode prices a frame; a sparse read decodes one segment). Every LZRC payload is decoded back
-// to its program before it is used. Programs, operations, frame digests and the target are unchanged, so
-// the record's planned (DEFLATE) size is an upper bound of the result. It returns false, writing nothing,
-// when blob is not ZW3 or no segment gains.
-func dwDcoreWLZRCRecode(dst io.Writer, blob []byte, whole, sparse float64) (bool, error) {
+// dwDcoreWRecode writes to dst the ZW3 record blob with its segments recoded as xdRecodeFrames recodes frames: static where
+// smaller (the record is then a ZW4), LZRC where that is smaller still and pays for the added decode (a sparse read
+// decodes one segment). Operations, frame digests and the target are unchanged, so the record's planned (DEFLATE)
+// size is an upper bound of the result. It returns false, writing nothing, when blob is not ZW3 or no segment gains.
+func dwDcoreWRecode(dst io.Writer, blob []byte, use xdCoders, whole, sparse float64) (bool, error) {
 	w, err := dwDcoreOpenWRecord(bytes.NewReader(blob), int64(len(blob)))
-	if err != nil || !w.coded {
+	if err != nil || !w.coded || w.static {
 		return false, err
 	}
 	type seg struct {
@@ -136007,7 +137334,7 @@ func dwDcoreWLZRCRecode(dst io.Writer, blob []byte, whole, sparse float64) (bool
 		p []byte
 	}
 	frames := make([][]seg, len(w.frames))
-	changed := false
+	changed, static := false, false
 	for i := range w.frames {
 		dir, err := w.segments(i)
 		if err != nil {
@@ -136022,12 +137349,20 @@ func dwDcoreWLZRCRecode(dst io.Writer, blob []byte, whole, sparse float64) (bool
 						return false, dwDcoreErrWindowFormat
 					}
 				}
-				us := xdLZRCDecodeNS * float64(len(prog)) / 1000
-				if z := xdLZRCPayload(prog, nil, len(s.p)); z != nil && float64(len(s.p)-len(z)) >= us*(whole+sparse*float64(sg.tlen)/float64(max(w.Size, 1))) {
-					if back, err := xdLZRCDecode(z, nil, int64(len(prog))); err == nil && bytes.Equal(back, prog) {
-						s.mode, s.p, changed = sg.mode&^xdModeDeflate|xdModeLZRC, z, true
+				h := w.segHeader(sg)
+				if use.static {
+					x, err := xdLowerFrame(&h, 0, s.p, nil)
+					if err != nil {
+						return false, dwDcoreErrWindowFormat
+					}
+					if z := xdStaticPayload(&h, 0, x, len(s.p)); z != nil {
+						s.mode, s.p, changed = xdModeStatic, z, true
 					}
 				}
+				if z := xdLZRCWorth(prog, nil, len(s.p), use.lzrc, whole+sparse*float64(sg.tlen)/float64(max(w.Size, 1))); z != nil {
+					s.mode, s.p, changed = sg.mode&^xdModeDeflate|xdModeLZRC, z, true
+				}
+				static = static || s.mode == xdModeStatic
 			}
 			frames[i] = append(frames[i], s)
 		}
@@ -136035,7 +137370,11 @@ func dwDcoreWLZRCRecode(dst io.Writer, blob []byte, whole, sparse float64) (bool
 	if !changed {
 		return false, nil
 	}
-	if _, err := dst.Write([]byte(dwDcore_w3Magic)); err != nil {
+	magic, trailer := dwDcore_w3Magic, dwDcore_w3TrailerMagic
+	if static {
+		magic, trailer = dwDcore_w4Magic, dwDcore_w4TrailerMagic
+	}
+	if _, err := dst.Write([]byte(magic)); err != nil {
 		return false, err
 	}
 	al, _ := dst.(dwDcore_aligner)
@@ -136067,7 +137406,7 @@ func dwDcoreWLZRCRecode(dst io.Writer, blob []byte, whole, sparse float64) (bool
 		}
 		offset += recs[i].plen
 	}
-	_, err = dwDcore_writeTable(dst, al, dwDcore_w3TrailerMagic, w.BaseSHA, w.BaseSize, w.Size, w.SHA, recs, offset)
+	_, err = dwDcore_writeTable(dst, al, trailer, w.BaseSHA, w.BaseSize, w.Size, w.SHA, recs, offset)
 	return err == nil, err
 }
 
@@ -136191,10 +137530,17 @@ func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcor
 	return mode, pay
 }
 
-// codedSegModeOK reports whether m is a valid ZW3 segment mode: an XD version-4 frame mode without a
+// codedSegModeOK reports whether m is a valid ZW3 or (static) ZW4 segment mode: an XD version-4 or 5 frame mode without a
 // dictionary (a segment has no envelope bases to name).
-func dwDcore_codedSegModeOK(m byte) bool {
-	return xdModeValid(xdVersionLZRC, m) && m&xdModeDict == 0
+func dwDcore_codedSegModeOK(m byte, static bool) bool {
+	return xdModeValid(dwDcore_segVersion(static), m) && m&xdModeDict == 0
+}
+
+func dwDcore_segVersion(static bool) byte {
+	if static {
+		return xdVersionStat
+	}
+	return xdVersionLZRC
 }
 
 func dwDcore_deflateBytes(b []byte) []byte {
@@ -136220,7 +137566,8 @@ type dwDcoreWRecord struct {
 	pstart    []int64 // payload offset per frame
 	maxWindow int64
 	segmented bool // ZW2, ZW3: every frame is a directory of restartable segments
-	coded     bool // ZW3: segments are XD frame programs (codedSegment)
+	coded     bool // ZW3, ZW4: segments are XD frame programs (codedSegment)
+	static    bool // ZW4: segments may be static programs (DF135)
 }
 
 // OpenWRecord parses and validates the trailer and frame table.
@@ -136232,7 +137579,7 @@ func dwDcoreOpenWRecord(r io.ReaderAt, size int64) (*dwDcoreWRecord, error) {
 	if _, err := dwDcore_readFull(r, head[:], 0); err != nil {
 		return nil, dwDcoreErrWindowFormat
 	}
-	var segmented, coded bool
+	var segmented, coded, static bool
 	var trailer string
 	switch string(head[:]) {
 	case dwDcore_wMagic:
@@ -136241,6 +137588,8 @@ func dwDcoreOpenWRecord(r io.ReaderAt, size int64) (*dwDcoreWRecord, error) {
 		segmented, trailer = true, dwDcore_w2TrailerMagic
 	case dwDcore_w3Magic:
 		segmented, coded, trailer = true, true, dwDcore_w3TrailerMagic
+	case dwDcore_w4Magic:
+		segmented, coded, static, trailer = true, true, true, dwDcore_w4TrailerMagic
 	default:
 		return nil, dwDcoreErrWindowFormat
 	}
@@ -136261,7 +137610,7 @@ func dwDcoreOpenWRecord(r io.ReaderAt, size int64) (*dwDcoreWRecord, error) {
 	if crc32.Checksum(tbl, dwDcore_crcTab) != binary.LittleEndian.Uint32(tr[20:]) {
 		return nil, dwDcoreErrWindowFormat
 	}
-	rec := &dwDcoreWRecord{r: r, segmented: segmented, coded: coded}
+	rec := &dwDcoreWRecord{r: r, segmented: segmented, coded: coded, static: static}
 	c := dwDcore_cursor{b: tbl}
 	copy(rec.BaseSHA[:], c.take(32))
 	rec.BaseSize = int64(c.uv())
@@ -136419,7 +137768,7 @@ func (w *dwDcoreWRecord) segments(i int) ([]dwDcore_seg, error) {
 	tend, pend := w.tstart[i]+f.tlen, w.pstart[i]+f.plen
 	for range n {
 		tl, mb, pl := c.uv(), c.take(1), c.uv()
-		if c.err != nil || tl == 0 || tl > uint64(tend-tpos) || pl > uint64(pend-poff) || !w.coded && mb[0] > 1 || w.coded && !dwDcore_codedSegModeOK(mb[0]) {
+		if c.err != nil || tl == 0 || tl > uint64(tend-tpos) || pl > uint64(pend-poff) || !w.coded && mb[0] > 1 || w.coded && !dwDcore_codedSegModeOK(mb[0], w.static) {
 			return nil, dwDcoreErrWindowFormat
 		}
 		segs = append(segs, dwDcore_seg{tpos, int64(tl), poff, int64(pl), mb[0]})
@@ -136431,6 +137780,12 @@ func (w *dwDcoreWRecord) segments(i int) ([]dwDcore_seg, error) {
 	return segs, nil
 }
 
+// segHeader describes segment sg of a coded record as the only frame of an XD envelope.
+func (w *dwDcoreWRecord) segHeader(sg dwDcore_seg) xdHeader {
+	return xdHeader{ver: dwDcore_segVersion(w.static), size: w.Size, bases: []xdBaseRef{{w.BaseSHA, w.BaseSize}},
+		frames: []xdFrame{{tpos: sg.tpos, span: sg.tlen, mode: sg.mode, plen: sg.plen}}}
+}
+
 // segmentProgram validates and lowers segment sg (a ZW3 segment may hold residual copies).
 func (w *dwDcoreWRecord) segmentProgram(sg dwDcore_seg) (*xdProg, error) {
 	if w.coded {
@@ -136438,8 +137793,7 @@ func (w *dwDcoreWRecord) segmentProgram(sg dwDcore_seg) (*xdProg, error) {
 		if _, err := dwDcore_readFull(w.r, payload, sg.poff); err != nil {
 			return nil, err
 		}
-		h := xdHeader{ver: xdVersionLZRC, size: w.Size, bases: []xdBaseRef{{w.BaseSHA, w.BaseSize}},
-			frames: []xdFrame{{tpos: sg.tpos, span: sg.tlen, mode: sg.mode, plen: sg.plen}}}
+		h := w.segHeader(sg)
 		p, err := xdLowerFrame(&h, 0, payload, nil)
 		if err != nil {
 			return nil, dwDcoreErrWindowFormat
@@ -143925,6 +145279,7 @@ const (
 	authXD2Feature    = "xd2"        // DF16: version-2 delta envelopes (base-primed frames, shift-coded copies, split literals)
 	authXD3Feature    = "xd3"        // DF25: version-3 delta envelopes (residual copies)
 	authXD4Feature    = "xd4"        // DF29: version-4 delta envelopes (LZRC-coded frames)
+	authXD5Feature    = "xd5"        // DF135: version-5 delta envelopes and ZW4 records (static programs)
 	authZW3Feature    = "zw3"        // DF30: windowed deltas whose segments are XD-coded programs
 	authSeekFeature   = "cxseek"     // gzip and zstd representations whose recipes carry a seek index
 	// zstd recipes with a per-block model reach after the seek index: a cxseek-only
@@ -144681,7 +146036,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != packStaticFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
 			return x
 		}
 	}
@@ -144715,6 +146070,9 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		}
 		if len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionLZRC {
 			out = append(out, authXD4Feature)
+		}
+		if len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionStat || len(first) >= 4 && string(first[:4]) == wMagicZW4 {
+			out = append(out, authXD5Feature)
 		}
 		if len(first) >= 4 && string(first[:4]) == ncNumcore_zMagic {
 			out = append(out, authZN7Feature)

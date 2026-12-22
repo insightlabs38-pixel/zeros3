@@ -89,7 +89,7 @@ func TestDF30ZW3RoundTrip(t *testing.T) {
 	}
 	checkRanges("zw3r", recs["zw3r"])
 	var lz bytes.Buffer
-	ok, err := dwDcoreWLZRCRecode(&lz, recs["zw3r"], 0, 0)
+	ok, err := dwDcoreWRecode(&lz, recs["zw3r"], xdCoders{lzrc: true}, 0, 0)
 	if err != nil || !ok || lz.Len() >= len(recs["zw3r"]) {
 		t.Fatalf("LZRC recode: ok %v err %v, %d -> %d bytes", ok, err, len(recs["zw3r"]), lz.Len())
 	}
@@ -116,13 +116,13 @@ func TestDF30ZW3RoundTrip(t *testing.T) {
 	}
 	checkRanges("zw3r+lzrc", lz.Bytes())
 	var again bytes.Buffer
-	if ok, err := dwDcoreWLZRCRecode(&again, lz.Bytes(), 0, 0); ok || err != nil || again.Len() != 0 {
+	if ok, err := dwDcoreWRecode(&again, lz.Bytes(), xdCoders{lzrc: true}, 0, 0); ok || err != nil || again.Len() != 0 {
 		t.Fatalf("recoding an LZRC record again: ok %v err %v", ok, err)
 	}
-	if ok, err := dwDcoreWLZRCRecode(&again, recs["zw2"], 0, 0); ok || err != nil || again.Len() != 0 {
+	if ok, err := dwDcoreWRecode(&again, recs["zw2"], xdCoders{lzrc: true}, 0, 0); ok || err != nil || again.Len() != 0 {
 		t.Fatalf("recoding a ZW2 record: ok %v err %v", ok, err)
 	}
-	if ok, err := dwDcoreWLZRCRecode(&again, recs["zw3r"], 1e9, 1e9); ok || err != nil {
+	if ok, err := dwDcoreWRecode(&again, recs["zw3r"], xdCoders{lzrc: true}, 1e9, 1e9); ok || err != nil {
 		t.Fatalf("a recode that cannot pay for its decode changed the record: ok %v err %v", ok, err)
 	}
 	// The in-memory residual program and the windowed one read the same base bytes the same way.
@@ -137,7 +137,7 @@ func TestDF30ZW3Malformed(t *testing.T) {
 	base, target := df25Reloc(31, 200<<10)
 	rec, wp := df30Encode(t, base, target, true, true)
 	var lz bytes.Buffer
-	if ok, err := dwDcoreWLZRCRecode(&lz, rec, 0, 0); !ok || err != nil {
+	if ok, err := dwDcoreWRecode(&lz, rec, xdCoders{lzrc: true}, 0, 0); !ok || err != nil {
 		t.Fatalf("recode: %v %v", ok, err)
 	}
 	for _, src := range [][]byte{rec, lz.Bytes()} {
@@ -210,7 +210,7 @@ func FuzzDF30ZW3(f *testing.F) {
 		}
 		f.Add(rec.Bytes())
 		var lz bytes.Buffer
-		if ok, _ := dwDcoreWLZRCRecode(&lz, rec.Bytes(), 0, 0); ok {
+		if ok, _ := dwDcoreWRecode(&lz, rec.Bytes(), xdCoders{lzrc: true}, 0, 0); ok {
 			f.Add(lz.Bytes())
 		}
 	}

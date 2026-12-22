@@ -70,7 +70,7 @@ func TestXDHeaderRejectsWrappedSizes(t *testing.T) {
 						t.Fatalf("xdLZRCRecode panicked: %v", r)
 					}
 				}()
-				if _, err := xdLZRCRecode(bad, srcs, 0, 0); err == nil {
+				if _, err := xdRecodeFrames(bad, srcs, xdCoders{static: true, lzrc: true}, 0, 0); err == nil {
 					t.Fatal("recode accepted a wrapped header")
 				}
 				authPieceEnds(bad)
@@ -78,7 +78,7 @@ func TestXDHeaderRejectsWrappedSizes(t *testing.T) {
 		})
 	}
 	// the unmodified envelope still parses and recodes
-	if _, err := xdLZRCRecode(xdRewriteHeader(t, blob, func(*uint64, []uint64, []uint64, []uint64) {}), srcs, 0, 0); err != nil {
+	if _, err := xdRecodeFrames(xdRewriteHeader(t, blob, func(*uint64, []uint64, []uint64, []uint64) {}), srcs, xdCoders{static: true, lzrc: true}, 0, 0); err != nil {
 		t.Fatal(err)
 	}
 }

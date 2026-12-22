@@ -19,7 +19,7 @@ import (
 func df29Encode(t testing.TB, bases [][]byte, target []byte, lzrc bool) []byte {
 	t.Helper()
 	p := (AuthPolicy{}).norm()
-	p.noLZRCFrames = !lzrc
+	p.noLZRCFrames, p.noStaticFrames = !lzrc, true
 	srcs := df16Srcs(bases)
 	blob, _, err := xdEncodeOpsPol(srcs, df16Match(t, bases, target), target, sha256.Sum256(target), p.xdOpts())
 	mustOKTB(t, err)
@@ -78,13 +78,13 @@ func TestDF29LZRCFrameRoundTrip(t *testing.T) {
 	}
 	// Read rates price each frame's added decode: prohibitive rates keep every DEFLATE frame, and the
 	// mixed profile's rates keep a subset of the archive profile's LZRC frames.
-	if blob, err := xdLZRCRecode(planned, srcs, 1e9, 0); err != nil || !bytes.Equal(blob, planned) {
+	if blob, err := xdRecodeFrames(planned, srcs, xdCoders{lzrc: true}, 1e9, 0); err != nil || !bytes.Equal(blob, planned) {
 		t.Fatalf("prohibitive whole-read rate still recoded: %v", err)
 	}
-	archive, err := xdLZRCRecode(planned, srcs, 0, 0)
+	archive, err := xdRecodeFrames(planned, srcs, xdCoders{lzrc: true}, 0, 0)
 	mustOK(t, err)
 	mp := OptimizePolicy{Profile: "mixed"}.norm()
-	mixed, err := xdLZRCRecode(planned, srcs, mp.WholeWeight, mp.ReadWeight)
+	mixed, err := xdRecodeFrames(planned, srcs, xdCoders{lzrc: true}, mp.WholeWeight, mp.ReadWeight)
 	mustOK(t, err)
 	if !(len(archive) <= len(mixed) && len(mixed) <= len(planned)) || df25ModeCount(t, mixed, xdModeLZRC) > df25ModeCount(t, archive, xdModeLZRC) {
 		t.Fatalf("archive %d bytes (%d LZRC frames), mixed %d (%d), planned %d", len(archive), df25ModeCount(t, archive, xdModeLZRC), len(mixed), df25ModeCount(t, mixed, xdModeLZRC), len(planned))
@@ -97,7 +97,7 @@ func TestDF29LZRCFrameRoundTrip(t *testing.T) {
 		t.Fatal("no primed frame")
 	}
 	for _, s := range [][]xdSrc{srcs, nil} {
-		blob, err := xdLZRCRecode(primed, s, 0, 0)
+		blob, err := xdRecodeFrames(primed, s, xdCoders{lzrc: true}, 0, 0)
 		mustOK(t, err)
 		lz, dict := 0, 0
 		h, _, _ := xdParseHeader(blob)
