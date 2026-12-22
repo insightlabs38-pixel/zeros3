@@ -235,7 +235,7 @@ func TestDF131WindowRuns(t *testing.T) {
 	}
 	get := func(off, n int64, read func(off, n int64, w io.Writer) error) ([]byte, error) {
 		var b bytes.Buffer
-		err := winRangeReader(c, [32]byte{1}, size, off, n, read)(&b)
+		err := winRangeReader(c, [32]byte{1}, size, off, n, 0, read)(&b)
 		return b.Bytes(), err
 	}
 	for i, wantCalls := range []int64{1, 1, 0} { // first touch, one decode of nine windows, hits

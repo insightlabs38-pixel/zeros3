@@ -1,0 +1,17 @@
+set	family	source	package	member	kind	n
+dev	esbuild-elf	npm	@esbuild/linux-x64	package/bin/esbuild	hist	8
+dev	rollup-node	npm	@rollup/rollup-linux-x64-gnu	package/rollup.linux-x64-gnu.node	hist	8
+dev	caniuse-json	npm	caniuse-db	package/fulldata-json/data-2.0.json	hist	8
+dev	vue-js	npm	vue	package/dist/vue.global.js	hist	8
+dev	mdnbcd-json	npm	@mdn/browser-compat-data	package/data.json	hist	6
+dev	echarts-tgz	npm	echarts	*	opaque	5
+dev	sqlalchemy-whl	pypi	sqlalchemy	cp312-cp312-manylinux*x86_64.whl	opaque	5
+dev	gotools-tree	gomod	golang.org/x/tools		tree	8
+hold	dprint-elf	npm	@dprint/linux-x64-glibc	package/dprint	hist	6
+hold	resolver-node	npm	@unrs/resolver-binding-linux-x64-gnu	package/resolver.linux-x64-gnu.node	hist	8
+hold	three-js	npm	three	package/build/three.module.js	hist	8
+hold	angular-mjs	npm	@angular/compiler	package/fesm2022/compiler.mjs	hist	8
+hold	phicons-json	npm	@iconify-json/ph	package/icons.json	hist	6
+hold	fabric-tgz	npm	fabric	*	opaque	5
+hold	grpcio-whl	pypi	grpcio	cp312-cp312-manylinux*x86_64.whl	opaque	4
+hold	gonet-tree	gomod	golang.org/x/net		tree	8

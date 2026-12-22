@@ -20198,10 +20198,16 @@ func (s *Store) purgeReadCaches() {
 	s.replayCacheEpoch.Add(1)
 }
 
-// purgeWindows drops every cached window. A read in flight keeps the old cache, so what it still inserts goes too.
+// purgeWindows drops every cached window and span. A read in flight keeps the old cache, so what it still inserts goes too.
 func (s *Store) purgeWindows() {
 	if c := s.win.Load(); c != nil {
 		s.win.CompareAndSwap(c, newWinCache(c.budget))
+	}
+}
+
+// dropWindows drops every cached window, and the spans of retired manifests.
+func (s *Store) dropWindows(retired map[[32]byte]struct{}) {
+	for c := s.win.Load(); c != nil && !s.win.CompareAndSwap(c, c.purged(retired)); c = s.win.Load() {
 	}
 }
 
@@ -20307,7 +20313,7 @@ func (s *Store) purgeServingCaches() {
 	s.mcache.dropKeys(set)
 	s.ccache.dropTagged(set, agen, s.chunkStored)
 	s.xdprogs.dropTagged(set, agen)
-	s.purgeWindows()
+	s.dropWindows(set)
 	s.fds.purge()
 	s.replayCacheEpoch.Add(1)
 }
@@ -84583,6 +84589,9 @@ type repEnv struct {
 
 	// win, when set, is the store's window cache. Only served ranges of at most winMaxRequest set it.
 	win *winCache
+	// ahead is how much a request that continues the previous one decodes past its end into win (DF134); the first
+	// cached body it reaches takes it.
+	ahead int64
 
 	gzipReplay *repIRStreamDecodeOptions // optional scheduling policy during an import proof
 	replayCtx  context.Context           // optional cancellation between translated replay frames
@@ -91959,13 +91968,14 @@ func (s *Store) repOpenReader(man manifestV1, rng byteRange) (objectReader, erro
 
 // repOpenRootReader serves a range (or the whole object) from a trusted root.
 func (s *Store) repOpenRootReader(root *repRoot, rng byteRange) (objectReader, error) {
-	return s.repOpenRootReaderIn(root, rng, s.win.Load())
+	return s.repOpenRootReaderIn(root, rng, s.win.Load(), 0)
 }
 
-// repOpenRootReaderIn is repOpenRootReader over the window cache win (nil: none, a background reader).
-func (s *Store) repOpenRootReaderIn(root *repRoot, rng byteRange, win *winCache) (objectReader, error) {
+// repOpenRootReaderIn is repOpenRootReader over the window cache win (nil: none, a background reader), read ahead by
+// ahead bytes.
+func (s *Store) repOpenRootReaderIn(root *repRoot, rng byteRange, win *winCache, ahead int64) (objectReader, error) {
 	src := s.newRepSource(root.Descs, nil)
-	return s.repOpenEnvReader(&repEnv{Src: src, Limits: repProdLimits, Cache: s.repCache(), win: win}, src, root, rng, nil)
+	return s.repOpenEnvReader(&repEnv{Src: src, Limits: repProdLimits, Cache: s.repCache(), win: win, ahead: ahead}, src, root, rng, nil)
 }
 
 // repOpenEnvReader serves rng of root through env (B8: an environment that resolves body references);
@@ -92066,6 +92076,19 @@ func (s *Store) openServedReader(sm *servedManifest, rng byteRange) objectReader
 
 // openServedReaderFor is openServedReader; bg as for openObjectReaderFor.
 func (s *Store) openServedReaderFor(sm *servedManifest, rng byteRange, bg bool) objectReader {
+	if n := rng.end - rng.start + 1; !bg && n > 0 && rng.end < sm.man.TotalLength && sm.sha != ([32]byte{}) {
+		if c := s.win.Load(); c != nil && n <= spanMaxRequest {
+			return s.openSpans(c, sm, rng, func(rng byteRange) objectReader { return s.openBodyReaderFor(sm, rng, false) })
+		} else if c != nil && n <= c.budget/2 && (n > winMaxRequest || n == sm.man.TotalLength) && // others: the window cache itself
+			rng.start%spanSize == 0 && ((rng.end+1)%spanSize == 0 || rng.end+1 == sm.man.TotalLength) {
+			return s.openLong(c, sm, rng, func() objectReader { return s.openBodyReaderFor(sm, rng, false) })
+		}
+	}
+	return s.openBodyReaderFor(sm, rng, bg)
+}
+
+// openBodyReaderFor is openServedReaderFor without the kept spans (DF134).
+func (s *Store) openBodyReaderFor(sm *servedManifest, rng byteRange, bg bool) objectReader {
 	var authErr error
 	if s.authMay() {
 		rd, err := s.authOpenServedFor(sm.man, sm.sha, rng, bg)
@@ -107524,6 +107547,9 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) 
 	}
 	want := min(int64(len(p)), b.rec.Size-off)
 	buf := p[:0:want]
+	if b.c.pcScan && env.win != nil {
+		env.ahead = b.c.s.readAhead(b.rec.SHA, off, off+want) // DF134: the target is scanned; is this base, too?
+	}
 	switch call.Rep.Kind {
 	case repKindGzip, repKindZstd, repKindSource:
 		// A delta may issue several base reads; keep codec seek serial here.
@@ -107534,7 +107560,7 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) 
 		}
 		read := func(off, n int64, w io.Writer) error { return sk.readRange(call, off, n, w) }
 		if winCached(env.win, call, want) {
-			err = winRangeReader(env.win, call.ID, call.Rep.Size, off, want, read)(repAppendWriter{&buf})
+			err = winRangeReader(env.win, call.ID, call.Rep.Size, off, want, env.ahead, read)(repAppendWriter{&buf})
 		} else {
 			err = read(off, want, repAppendWriter{&buf})
 		}
@@ -107838,10 +107864,11 @@ type xdProgCache struct {
 	ghost      map[xdProgKey]struct{} // keys decoded once and not admitted (bounded FIFO)
 	gq         []xdProgKey
 	gi         int
-	// next maps content to where its last served range ended (bounded FIFO): a request that continues it is
-	// part of a sequential scan and admits the units it decodes on their first sighting.
-	next map[[32]byte]int64
-	nq   [][32]byte
+	// next holds where recent served ranges of a content ended (bounded FIFO; DF134: one per span, so that several
+	// readers of one content do not hide each other): a request that continues one is part of a sequential scan and
+	// admits the units it decodes on their first sighting.
+	next map[xdScanKey]int64
+	nq   []xdScanKey
 	ni   int
 	gen  uint64 // DF50: advanced by every purge; an admission prepared under an older one is refused
 	st   struct{ hits, first, misses, admits, evictions, waits, stale atomic.Int64 }
@@ -107868,28 +107895,39 @@ func newXDProgCache(budget int64) *xdProgCache {
 	}
 	return &xdProgCache{budget: budget, m: map[xdProgKey]*xdProgEnt{}, flight: map[xdProgKey]*xdProgFlight{},
 		ghost: map[xdProgKey]struct{}{}, gq: make([]xdProgKey, xdProgGhostKeys),
-		next: map[[32]byte]int64{}, nq: make([][32]byte, xdProgScanKeys)}
+		next: map[xdScanKey]int64{}, nq: make([]xdScanKey, xdProgScanKeys)}
 }
 
 const xdProgScanKeys = 1024
 
-// continues records that a served range of content sha ends at end and reports whether it starts where the
-// previous served range of the same content ended (a sequential scan by consecutive requests).
+type xdScanKey struct {
+	sha  [32]byte
+	span int64
+}
+
+// continues records that a served range of content sha ends at end and reports whether it starts where a recent
+// served range of the same content ended (a sequential scan by consecutive requests), or less than a span before
+// it: a second touch of a span is read from its start (DF134).
 func (c *xdProgCache) continues(sha [32]byte, start, end int64) bool {
 	if c == nil {
 		return false
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	last, ok := c.next[sha]
-	if !ok {
-		if old := c.nq[c.ni]; old != ([32]byte{}) {
+	at := xdScanKey{sha, start / spanSize}
+	last, ok := c.next[at]
+	if ok = ok && start > 0 && start <= last && end > last; ok {
+		delete(c.next, at) // this reader has moved on; its slot in nq may then delete nothing
+	}
+	k := xdScanKey{sha, end / spanSize}
+	if _, held := c.next[k]; !held {
+		if old := c.nq[c.ni]; old != (xdScanKey{}) {
 			delete(c.next, old)
 		}
-		c.nq[c.ni], c.ni = sha, (c.ni+1)%len(c.nq)
+		c.nq[c.ni], c.ni = k, (c.ni+1)%len(c.nq)
 	}
-	c.next[sha] = end
-	return ok && start > 0 && last == start
+	c.next[k] = end
+	return ok
 }
 
 func (c *xdProgCache) unlink(e *xdProgEnt) {
@@ -107934,7 +107972,7 @@ func (c *xdProgCache) purge() {
 	c.m, c.head, c.tail, c.bytes = map[xdProgKey]*xdProgEnt{}, nil, nil, 0
 	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
 	clear(c.gq)
-	c.next, c.ni = map[[32]byte]int64{}, 0
+	c.next, c.ni = map[xdScanKey]int64{}, 0
 	clear(c.nq)
 	c.mu.Unlock()
 }
@@ -107971,7 +108009,7 @@ func (c *xdProgCache) dropTagged(set map[[32]byte]struct{}, agen uint64) {
 	c.gen++
 	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
 	clear(c.gq)
-	c.next, c.ni = map[[32]byte]int64{}, 0
+	c.next, c.ni = map[xdScanKey]int64{}, 0
 	clear(c.nq)
 }
 
@@ -110495,12 +110533,16 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 		// Whole reads stream; ranges use the kind's native range decoder when it has one. A rep built
 		// on bodies (B8) resolves them through an authority context of its own.
 		var rd objectReader
+		var ahead int64
+		if !bg && !whole {
+			ahead = s.readAhead(sha, rng.start, rng.end+1)
+		}
 		if len(rec.Bases) == 0 {
 			win := s.win.Load()
 			if bg {
 				win = nil
 			}
-			rd, err = s.repOpenRootReaderIn(rec.Root, rng, win)
+			rd, err = s.repOpenRootReaderIn(rec.Root, rng, win, ahead)
 		} else {
 			ctx := s.newAuthCtx()
 			ctx.probeOnly = bg
@@ -110510,7 +110552,9 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 			ctx.pc, ctx.pcGen = s.xdprogs, s.xdprogs.generation()
 			src := s.newRepSource(rec.Root.Descs, nil)
 			rb := &authRepBody{c: ctx, rec: rec, depth: 1}
-			rd, err = s.repOpenEnvReader(rb.env(src, s.repCache()), src, rec.Root, rng, ctx.close)
+			env := rb.env(src, s.repCache())
+			env.ahead = ahead
+			rd, err = s.repOpenEnvReader(env, src, rec.Root, rng, ctx.close)
 		}
 		if rd != nil || err != nil {
 			if whole {
@@ -131889,6 +131933,8 @@ func (t *exeTables) readPcln(ri int, body io.ReaderAt, lo, hi int64, w io.Writer
 const (
 	winShards       = 16
 	winMaxRequest   = 1 << 20
+	winAheadMin     = 64 << 10 // what a sequential reader's miss decodes at least, and at most
+	winAheadMax     = 256 << 10
 	winDefaultBytes = 32 << 20 // filled only by second touches of replayed content
 )
 
@@ -131901,11 +131947,20 @@ type winKey struct {
 }
 
 type winEnt struct {
-	key       winKey
-	data      []byte
-	crc       uint32
-	protected bool
+	key  winKey
+	data []byte
+	crc  uint32
+	seg  uint8 // the winShard.lru it is in
+	cost int64 // bytes it is charged
+	born int64 // spans: cacheNow() when their bytes were read
 }
+
+const (
+	winProbation = iota
+	winProtected // used again
+	winFirst     // DF134: spans kept on a first touch
+	winSegs
+)
 
 type winFlight struct {
 	done chan struct{}
@@ -131914,13 +131969,14 @@ type winFlight struct {
 }
 
 type winShard struct {
-	mu          sync.Mutex
-	ents        map[winKey]*list.Element
-	prob, prot  list.List
-	pbytes, tot int64
-	flights     map[winKey]*winFlight
-	ghost       map[winKey]struct{} // keys touched once, not decoded whole (bounded, FIFO)
-	ghostQ      []winKey
+	mu      sync.Mutex
+	ents    map[winKey]*list.Element
+	lru     [winSegs]list.List
+	held    [winSegs]int64 // bytes in each
+	tot     int64
+	flights map[winKey]*winFlight
+	ghost   map[winKey]struct{} // keys touched once, not decoded whole (bounded, FIFO)
+	ghostQ  []winKey
 }
 
 const winGhost = 4096 // remembered first touches per shard
@@ -131931,12 +131987,19 @@ type WinStats struct {
 	Hits, Misses, Joins, Evictions, Bypass, Corrupt int64
 	Bytes, Budget                                   int64
 	DecodeNS, DecodedBytes                          int64
+	SpanHits, SpanMisses, SpanKept                  int64 // DF134: small served requests, and the blocks they left
 }
 
 type winCache struct {
 	budget int64
-	sh     [winShards]winShard
-	st     struct{ hits, misses, joins, evict, bypass, corrupt, decodeNS, decoded atomic.Int64 }
+	door   [spanDoor]atomic.Uint64 // DF134: keys of spans touched before
+	// collecting is what long repeats hold until they are kept or dropped (DF134).
+	collecting atomic.Int64
+	sh         [winShards]winShard
+	st         struct {
+		hits, misses, joins, evict, bypass, corrupt, decodeNS, decoded atomic.Int64
+		spanHits, spanMisses, spanKept                                 atomic.Int64
+	}
 }
 
 func newWinCache(budget int64) *winCache {
@@ -131962,7 +132025,8 @@ func (s *Store) WindowCacheStats() WinStats {
 		return WinStats{}
 	}
 	st := WinStats{Hits: c.st.hits.Load(), Misses: c.st.misses.Load(), Joins: c.st.joins.Load(), Evictions: c.st.evict.Load(),
-		Bypass: c.st.bypass.Load(), Corrupt: c.st.corrupt.Load(), DecodeNS: c.st.decodeNS.Load(), DecodedBytes: c.st.decoded.Load(), Budget: c.budget}
+		Bypass: c.st.bypass.Load(), Corrupt: c.st.corrupt.Load(), DecodeNS: c.st.decodeNS.Load(), DecodedBytes: c.st.decoded.Load(), Budget: c.budget,
+		SpanHits: c.st.spanHits.Load(), SpanMisses: c.st.spanMisses.Load(), SpanKept: c.st.spanKept.Load()}
 	for i := range c.sh {
 		c.sh[i].mu.Lock()
 		st.Bytes += c.sh[i].tot
@@ -132044,19 +132108,26 @@ func (c *winCache) get(k winKey, fill func() ([]byte, error)) ([]byte, error) {
 	return f.data, f.err
 }
 
-// insert adds a window to probation and evicts (probation first) down to the shard budget.
+// insert adds a window to probation and evicts down to the shard budget.
 func (sh *winShard) insert(k winKey, data []byte, budget int64) (evicted int64) {
-	if int64(len(data)) > budget/2 {
+	return sh.add(&winEnt{key: k, data: data, crc: crc32.Checksum(data, castagnoliTable), cost: int64(len(data))}, budget)
+}
+
+// add puts e at the front of its segment and evicts down to the shard budget: first touches above their eighth, then
+// probation first, down to a quarter of the budget.
+func (sh *winShard) add(e *winEnt, budget int64) (evicted int64) {
+	if e.cost > budget/2 {
 		return 0
 	}
-	e := &winEnt{key: k, data: data, crc: crc32.Checksum(data, castagnoliTable)}
-	sh.ents[k] = sh.prob.PushFront(e)
-	sh.pbytes += int64(len(data))
-	sh.tot += int64(len(data))
-	for sh.tot > budget {
-		l := &sh.prob
-		if l.Len() == 0 || (sh.pbytes <= budget/4 && sh.prot.Len() > 0) {
-			l = &sh.prot
+	sh.ents[e.key] = sh.lru[e.seg].PushFront(e)
+	sh.held[e.seg] += e.cost
+	sh.tot += e.cost
+	for sh.tot > budget || sh.held[winFirst] > budget/8 {
+		l := &sh.lru[winProbation]
+		if sh.held[winFirst] > budget/8 || l.Len() == 0 && sh.lru[winFirst].Len() > 0 {
+			l = &sh.lru[winFirst]
+		} else if l.Len() == 0 || (sh.held[winProbation] <= budget/4 && sh.lru[winProtected].Len() > 0) {
+			l = &sh.lru[winProtected]
 		}
 		sh.remove(l.Back())
 		evicted++
@@ -132064,28 +132135,25 @@ func (sh *winShard) insert(k winKey, data []byte, budget int64) (evicted int64) 
 	return evicted
 }
 
-// touch promotes a probation window on its second use and keeps protected windows in recency order.
+// touch promotes an entry on its second use and keeps protected ones in recency order.
 func (sh *winShard) touch(el *list.Element) {
 	e := el.Value.(*winEnt)
-	if e.protected {
-		sh.prot.MoveToFront(el)
+	if e.seg == winProtected {
+		sh.lru[winProtected].MoveToFront(el)
 		return
 	}
-	sh.prob.Remove(el)
-	sh.pbytes -= int64(len(e.data))
-	e.protected = true
-	sh.ents[e.key] = sh.prot.PushFront(e)
+	sh.lru[e.seg].Remove(el)
+	sh.held[e.seg] -= e.cost
+	e.seg = winProtected
+	sh.held[e.seg] += e.cost
+	sh.ents[e.key] = sh.lru[e.seg].PushFront(e)
 }
 
 func (sh *winShard) remove(el *list.Element) {
 	e := el.Value.(*winEnt)
-	if e.protected {
-		sh.prot.Remove(el)
-	} else {
-		sh.prob.Remove(el)
-		sh.pbytes -= int64(len(e.data))
-	}
-	sh.tot -= int64(len(e.data))
+	sh.lru[e.seg].Remove(el)
+	sh.held[e.seg] -= e.cost
+	sh.tot -= e.cost
 	delete(sh.ents, e.key)
 }
 
@@ -132107,7 +132175,9 @@ func repRangeCached(call *repCall, off, n int64) (func(w io.Writer) error, error
 	if err != nil || produce == nil || !winCached(call.env.win, call, n) {
 		return produce, err
 	}
-	return winRangeReader(call.env.win, call.ID, call.Rep.Size, off, n, func(off, n int64, w io.Writer) error {
+	ahead := call.env.ahead
+	call.env.ahead = 0
+	return winRangeReader(call.env.win, call.ID, call.Rep.Size, off, n, ahead, func(off, n int64, w io.Writer) error {
 		produce, err := repRangeReader(call, off, n)
 		if err == nil && produce == nil {
 			err = fmt.Errorf("%w: no range reader", errRepUnsupported)
@@ -132120,8 +132190,8 @@ func repRangeCached(call *repCall, off, n int64) (func(w io.Writer) error, error
 }
 
 // claim is the one step a range reader takes at window k: its bytes (a hit), a flight to wait for, a flight the
-// caller now owns and must land (mine: k was touched before), or nothing (a first touch, now remembered).
-func (c *winCache) claim(k winKey) (data []byte, f *winFlight, mine bool) {
+// caller now owns and must land (mine: k was touched before, or scan), or nothing (a first touch, now remembered).
+func (c *winCache) claim(k winKey, scan bool) (data []byte, f *winFlight, mine bool) {
 	sh := c.shard(k)
 	sh.mu.Lock()
 	defer sh.mu.Unlock()
@@ -132137,7 +132207,7 @@ func (c *winCache) claim(k winKey) (data []byte, f *winFlight, mine bool) {
 	} else if f := sh.flights[k]; f != nil {
 		c.st.joins.Add(1)
 		return nil, f, false
-	} else if _, ok := sh.ghost[k]; !ok {
+	} else if _, ok := sh.ghost[k]; !ok && !scan {
 		sh.remember(k)
 		c.st.bypass.Add(1)
 		return nil, nil, false
@@ -132146,6 +132216,29 @@ func (c *winCache) claim(k winKey) (data []byte, f *winFlight, mine bool) {
 	sh.flights[k] = f
 	c.st.misses.Add(1)
 	return nil, f, true
+}
+
+// readAhead is how far past end a read of [start, end) of content sha decodes into the window cache: nothing unless it
+// continues a recent one.
+func (s *Store) readAhead(sha [32]byte, start, end int64) int64 {
+	if n := end - start; n < winAheadMax && s.xdprogs.continues(sha, start, end) {
+		return min(max(4*n, winAheadMin), winAheadMax) - n
+	}
+	return 0
+}
+
+// claimAhead takes window k for a reader ahead of any request: nil if it is held or being decoded.
+func (c *winCache) claimAhead(k winKey) *winFlight {
+	sh := c.shard(k)
+	sh.mu.Lock()
+	defer sh.mu.Unlock()
+	if sh.ents[k] != nil || sh.flights[k] != nil {
+		return nil
+	}
+	f := &winFlight{done: make(chan struct{})}
+	sh.flights[k] = f
+	c.st.misses.Add(1)
+	return f
 }
 
 // land ends a claimed flight and keeps its window if it was decoded.
@@ -132165,7 +132258,11 @@ func (c *winCache) land(k winKey, f *winFlight, data []byte, err error) {
 // read (each window is the exact output of that reader for its span); first touches go to it directly. Neighbouring
 // windows are read in one call (DF131): a call restarts the codec, and one for each made a second 256 KiB read cost
 // three times the first.
-func winRangeReader(c *winCache, id [32]byte, size, off, n int64, read func(off, n int64, w io.Writer) error) func(w io.Writer) error {
+//
+// ahead > 0 (DF134): the request continues the one before it. Each request of a sequential reader used to restart the
+// codec twice per window, ten times the CPU of a whole read; now a window it misses is decoded with those up to ahead
+// bytes past its end, and the requests that follow are copies.
+func winRangeReader(c *winCache, id [32]byte, size, off, n, ahead int64, read func(off, n int64, w io.Writer) error) func(w io.Writer) error {
 	return func(w io.Writer) error {
 		end := off + n
 		emit := func(k int64, data []byte) error {
@@ -132219,7 +132316,7 @@ func winRangeReader(c *winCache, id [32]byte, size, off, n int64, read func(off,
 		}
 		k := off / winSize
 		for ; k*winSize < end; k++ {
-			data, f, mine := c.claim(winKey{id, k})
+			data, f, mine := c.claim(winKey{id, k}, ahead > 0)
 			if mine {
 				if direct >= 0 {
 					if err := flush(k); err != nil {
@@ -132257,8 +132354,332 @@ func winRangeReader(c *winCache, id [32]byte, size, off, n int64, read func(off,
 				return err
 			}
 		}
+		for ; len(run) > 0 && k*winSize < min(size, end+ahead); k++ {
+			f := c.claimAhead(winKey{id, k})
+			if f == nil {
+				break
+			}
+			run = append(run, f)
+		}
 		return flush(k)
 	}
+}
+
+// ---- served spans (DF134) ----
+//
+// A small read of a reconstructed or compressed object decodes far more than it returns: 4 KiB of a delta take the
+// program of a 128 KiB frame and two or three 64 KiB base chunks. The chunk and program caches keep those inputs, so
+// 32 MiB of chunks answer some 500 places; the bytes that left are 16 times denser. The window cache therefore also
+// keeps, within the same budget, what small served reads returned, whatever produced it: blocks of spanSize, keyed by
+// the journal digest of the manifest, which fixes the content and the namespace revision it was read for.
+//
+// What is kept is decided by the time it took. A first touch keeps the blocks it covers if they were expensive
+// (spanFirstCost: the bytes are at hand, only memory is at stake, and unused ones hold at most an eighth of the
+// budget); otherwise it leaves its keys at the door. A second touch reads the blocks it overlaps whole and keeps them
+// from spanMinCost on.
+//
+// Long reads follow the same rule at the first-touch price. Those of pins and deltas cost 1 to 5 us per KiB, less than
+// the chunks they would displace, and never qualify; a replayed container costs 60 to 100. A long read that was that
+// expensive leaves its start at the door, and only a repeat of it is kept, up to half of the budget. A whole object
+// served from blocks still ends with its digest.
+//
+// A block enters only after its reader ended without an error, that is after every check the read path makes. A hit
+// checks a CRC-32C, and a block expires with cacheRevalidateAfter, so damage in storage shows as early as with the
+// chunk cache. A purge point keeps the blocks of manifests that are still referenced: the key names content, not a
+// location or a body. Proofs, verification and background readers never come here.
+
+const (
+	spanSize       = 4 << 10
+	spanMaxRequest = 64 << 10
+	spanFirstMax   = 16 << 10              // longest request kept on a first touch: longer ones are often scans
+	spanFirstCost  = 40 * time.Microsecond // per block
+	spanMinCost    = 8 * time.Microsecond  // per block
+	spanOverhead   = 256                   // what a block costs beside its bytes
+	spanDoor       = 1 << 14               // remembered first touches, direct-mapped
+)
+
+func spanKey(sha [32]byte, block int64) winKey { return winKey{sha, ^block} } // windows have idx >= 0
+
+// spanReader hands out bytes already read, then err (nil: the end).
+type spanReader struct {
+	parts [][]byte
+	err   error
+}
+
+func (r *spanReader) next() ([]byte, error) {
+	if len(r.parts) == 0 {
+		return nil, cmp.Or(r.err, io.EOF)
+	}
+	p := r.parts[0]
+	r.parts = r.parts[1:]
+	return p, nil
+}
+
+func (r *spanReader) close() {}
+
+// openSpans serves rng of sm from kept blocks, or reads it with open and keeps what is worth it.
+func (s *Store) openSpans(c *winCache, sm *servedManifest, rng byteRange, open func(byteRange) objectReader) objectReader {
+	b0, b1 := rng.start/spanSize, rng.end/spanSize
+	var parts [][]byte
+	again := false
+	for b := b0; b <= b1; b++ {
+		data, seen := c.span(spanKey(sm.sha, b))
+		again = again || seen
+		if data != nil && int64(len(parts)) == b-b0 {
+			lo := b * spanSize
+			parts = append(parts, data[max(rng.start-lo, 0):min(rng.end+1-lo, int64(len(data)))])
+		}
+	}
+	if int64(len(parts)) == b1-b0+1 {
+		c.st.spanHits.Add(1)
+		return &spanReader{parts: parts}
+	}
+	c.st.spanMisses.Add(1)
+	wide, least := rng, spanFirstCost
+	if again {
+		wide, least = byteRange{b0 * spanSize, min((b1+1)*spanSize, sm.man.TotalLength) - 1}, spanMinCost
+	} else if rng.end-rng.start >= spanFirstMax || b0 > 0 && c.touched(spanKey(sm.sha, b0-1)) {
+		return open(rng) // long, or probably the next step of a sequential reader
+	}
+	t0 := time.Now()
+	buf := make([]byte, 0, wide.end-wide.start+1)
+	rd := open(wide)
+	defer rd.close()
+	for {
+		data, err := rd.next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			if wide != rng { // what failed may be a neighbour of the request
+				return open(rng)
+			}
+			if len(buf) == 0 {
+				return &spanReader{err: err} // before the first byte, so still an S3 error
+			}
+			return &spanReader{parts: [][]byte{buf}, err: err}
+		}
+		buf = append(buf, data...)
+	}
+	if len(buf) != cap(buf) {
+		return open(rng) // not the reader this was written for
+	}
+	if cost := time.Since(t0); cost >= least*time.Duration(b1-b0+1) && !s.retired.has(sm.sha) {
+		for b := b0; b <= b1; b++ {
+			if lo, hi := b*spanSize, min((b+1)*spanSize, sm.man.TotalLength); lo >= wide.start && hi <= wide.end+1 {
+				c.keepSpan(spanKey(sm.sha, b), bytes.Clone(buf[lo-wide.start:hi-wide.start]), !again)
+			}
+		}
+	}
+	return &spanReader{parts: [][]byte{buf[rng.start-wide.start : rng.end+1-wide.start]}}
+}
+
+func longKey(sha [32]byte, start int64) winKey { return winKey{sha, math.MinInt64 + start} } // only ever at the door
+
+// openLong is openSpans for whole blocks: a range above winMaxRequest or a whole object above spanMaxRequest.
+func (s *Store) openLong(c *winCache, sm *servedManifest, rng byteRange, open func() objectReader) objectReader {
+	r := &longReader{s: s, c: c, sm: sm, rng: rng, off: rng.start}
+	if r.again = c.touched(longKey(sm.sha, rng.start)); r.again {
+		b0, b1 := rng.start/spanSize, rng.end/spanSize
+		blocks := make([][]byte, 0, b1-b0+1)
+		for b := b0; b <= b1; b++ {
+			data, _ := c.span(spanKey(sm.sha, b))
+			if data == nil {
+				break
+			}
+			blocks = append(blocks, data)
+		}
+		if int64(len(blocks)) == b1-b0+1 {
+			c.st.spanHits.Add(1)
+			h := &longHit{blocks: blocks, left: rng.end - rng.start + 1}
+			if h.left == sm.man.TotalLength {
+				h.sum, h.want = sha256.New(), sm.man.ObjectSHA256
+			}
+			return h
+		}
+	}
+	if n := rng.end - rng.start + 1; r.again && reserveBudget(&c.collecting, n, c.budget) { // all repeats under way together
+		r.held = n
+	} else {
+		r.again = false
+	}
+	t0 := time.Now()
+	r.rd = open()
+	r.waited = time.Since(t0)
+	return r
+}
+
+// longReader passes a long read through, times it and, for a repeat, collects its blocks.
+type longReader struct {
+	s      *Store
+	c      *winCache
+	sm     *servedManifest
+	rng    byteRange
+	rd     objectReader
+	off    int64
+	waited time.Duration // in rd: what a slow client takes does not count
+	again  bool
+	held   int64 // taken from winCache.collecting
+	blocks [][]byte
+	done   bool
+}
+
+func (r *longReader) next() ([]byte, error) {
+	t0 := time.Now()
+	data, err := r.rd.next()
+	r.waited += time.Since(t0)
+	if err == io.EOF && !r.done && r.off == r.rng.end+1 {
+		r.done = true
+		r.finish()
+	}
+	if err != nil {
+		return data, err
+	}
+	for p, at := data, r.off; r.again && len(p) > 0; {
+		k := (at - r.rng.start) / spanSize
+		if k == int64(len(r.blocks)) {
+			r.blocks = append(r.blocks, make([]byte, 0, min(spanSize, r.rng.end+1-at)))
+		}
+		n := min(len(p), cap(r.blocks[k])-len(r.blocks[k]))
+		r.blocks[k] = append(r.blocks[k], p[:n]...)
+		p, at = p[n:], at+int64(n)
+	}
+	r.off += int64(len(data))
+	return data, nil
+}
+
+// finish runs once the read has ended with every check passed.
+func (r *longReader) finish() {
+	n := (r.rng.end-r.rng.start)/spanSize + 1
+	if r.waited < spanFirstCost*time.Duration(n) || r.s.retired.has(r.sm.sha) {
+		return
+	}
+	door, h := r.c.doorOf(longKey(r.sm.sha, r.rng.start))
+	door.Store(h)
+	for k, b := range r.blocks {
+		r.c.keepSpan(spanKey(r.sm.sha, r.rng.start/spanSize+int64(k)), b, false)
+	}
+	r.blocks = nil
+}
+
+func (r *longReader) close() {
+	r.rd.close()
+	r.c.collecting.Add(-r.held)
+	r.held = 0
+}
+
+// longHit serves a long read from blocks, longHitPiece at a time.
+type longHit struct {
+	blocks [][]byte
+	skip   int
+	left   int64
+	buf    []byte
+	sum    hash.Hash // whole objects
+	want   string
+}
+
+const longHitPiece = 128 << 10
+
+func (r *longHit) next() ([]byte, error) {
+	if r.left == 0 {
+		if r.sum != nil && hex.EncodeToString(r.sum.Sum(nil)) != r.want {
+			return nil, errAuthMismatch
+		}
+		return nil, io.EOF
+	}
+	if r.buf == nil {
+		r.buf = make([]byte, 0, min(r.left, longHitPiece))
+	}
+	r.buf = r.buf[:0]
+	for len(r.buf) < cap(r.buf) && r.left > 0 {
+		b := r.blocks[0][r.skip:]
+		b = b[:min(int64(len(b)), r.left, int64(cap(r.buf)-len(r.buf)))]
+		r.buf = append(r.buf, b...)
+		r.left -= int64(len(b))
+		if r.skip += len(b); r.skip == len(r.blocks[0]) {
+			r.blocks, r.skip = r.blocks[1:], 0
+		}
+	}
+	if r.sum != nil {
+		r.sum.Write(r.buf)
+	}
+	return r.buf, nil
+}
+
+func (r *longHit) close() {}
+
+// span returns block k if it is held, sound and young enough, else whether it was touched before; it remembers k.
+func (c *winCache) span(k winKey) (data []byte, seen bool) {
+	door, h := c.doorOf(k)
+	if seen = door.Load() == h; !seen {
+		door.Store(h)
+	}
+	sh := c.shard(k)
+	sh.mu.Lock()
+	defer sh.mu.Unlock()
+	el, ok := sh.ents[k]
+	if !ok {
+		return nil, seen
+	}
+	e := el.Value.(*winEnt)
+	if cacheRevalidateAfter > 0 && cacheNow()-e.born > int64(cacheRevalidateAfter) {
+		sh.remove(el)
+		return nil, true
+	}
+	if crc32.Checksum(e.data, castagnoliTable) != e.crc {
+		c.st.corrupt.Add(1)
+		sh.remove(el)
+		return nil, true
+	}
+	sh.touch(el)
+	return e.data, true
+}
+
+// doorOf is the door slot of span k and what a touch leaves there.
+func (c *winCache) doorOf(k winKey) (*atomic.Uint64, uint64) {
+	h := (binary.LittleEndian.Uint64(k.rep[8:16])^uint64(k.idx))*0x9e3779b97f4a7c15 | 1
+	return &c.door[h>>32%spanDoor], h
+}
+
+func (c *winCache) touched(k winKey) bool {
+	door, h := c.doorOf(k)
+	return door.Load() == h
+}
+
+// keepSpan adds block k; first: on its first touch.
+func (c *winCache) keepSpan(k winKey, data []byte, first bool) {
+	sh := c.shard(k)
+	sh.mu.Lock()
+	defer sh.mu.Unlock()
+	if el, ok := sh.ents[k]; ok {
+		sh.remove(el)
+	}
+	c.st.spanKept.Add(1)
+	e := &winEnt{key: k, data: data, crc: crc32.Checksum(data, castagnoliTable), cost: int64(len(data)) + spanOverhead, born: cacheNow()}
+	if first {
+		e.seg = winFirst
+	}
+	c.st.evict.Add(sh.add(e, c.budget/winShards))
+}
+
+// purged is an empty cache of the same budget with the spans of c whose manifest is not in retired. Readers in flight
+// keep c, so what they still insert goes with it.
+func (c *winCache) purged(retired map[[32]byte]struct{}) *winCache {
+	n := newWinCache(c.budget)
+	for i := range c.sh {
+		sh := &c.sh[i]
+		sh.mu.Lock()
+		for seg := range sh.lru {
+			for el := sh.lru[seg].Back(); el != nil; el = el.Prev() {
+				e := *el.Value.(*winEnt)
+				if _, dead := retired[e.key.rep]; e.key.idx < 0 && !dead {
+					n.sh[i].add(&e, c.budget/winShards) // a key keeps its shard
+				}
+			}
+		}
+		sh.mu.Unlock()
+	}
+	return n
 }
 
 // An opt-in authority representation for byte-exact compressed artifacts.
@@ -145924,7 +146345,7 @@ func (b *authZN7Body) ReadAt(p []byte, off int64) (int, error) {
 		if win := b.c.windows(); win != nil && n <= winMaxRequest {
 			direct := read
 			read = func(off, n int64, w io.Writer) error {
-				return winRangeReader(win, b.rec.SHA, b.rec.Size, off, n, direct)(w)
+				return winRangeReader(win, b.rec.SHA, b.rec.Size, off, n, 0, direct)(w)
 			}
 		}
 		buf := p[:0:n]
