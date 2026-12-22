@@ -444,7 +444,10 @@ func list(prefix string) (n int, pages []float64) {
 }
 
 // converge requests online passes until the optimizer has nothing pending.
-func converge() (passes int, st map[string]any) {
+func converge() (passes int, st map[string]any) { return convergeTo(0) }
+
+// convergeTo waits until at most busy families are pending (foreground PUTs keep their own family dirty).
+func convergeTo(busy float64) (passes int, st map[string]any) {
 	for range 6000 {
 		_, b, err := do("GET", "/_zeros3/v1/maintenance", nil, nil, "", "")
 		must(err)
@@ -457,7 +460,7 @@ func converge() (passes int, st map[string]any) {
 		whole, _ := opt["pending_whole_store"].(bool)
 		_, cont := st["continue_at"]
 		if !running && !orun {
-			if passes > 0 && num("pending_families") == 0 && !whole && !cont {
+			if passes > 0 && num("pending_families") <= busy && !whole && !cont {
 				return
 			}
 			time.Sleep(1100 * time.Millisecond) // past the settle time
@@ -773,7 +776,11 @@ func life(emit func(map[string]any), hist, tree []family, epochs, keep int, onli
 				}()
 			}
 			t := time.Now()
-			passes, st := converge()
+			busy := 0.0
+			if fg {
+				busy = 1
+			}
+			passes, st := convergeTo(busy)
 			row["maint_s"], row["maint_passes"] = time.Since(t).Seconds(), passes
 			if fg {
 				close(stop)
@@ -838,6 +845,8 @@ func life(emit func(map[string]any), hist, tree []family, epochs, keep int, onli
 	}
 }
 
+var opsOnly = flag.String("ops", "", "serve lane: only operations whose name contains this")
+
 func serveLane(emit func(map[string]any), tree []family, secs float64, online bool) {
 	rng := rand.New(rand.NewSource(4))
 	type item struct {
@@ -890,6 +899,9 @@ func serveLane(emit func(map[string]any), tree []family, secs float64, online bo
 	}
 	emit(map[string]any{"op": "alloc", "alloc": allocBy(srv.store)})
 	run := func(name string, c int, f func(r *rand.Rand, i int64) int) {
+		if *opsOnly != "" && !strings.Contains(name, *opsOnly) {
+			return
+		}
 		var next atomic.Int64
 		var mu sync.Mutex
 		var all []float64
