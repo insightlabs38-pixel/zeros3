@@ -1,0 +1,7 @@
+=== RUN   TestF48ProbeSupersededOwnerOffload
+    zeros3_f48probe_test.go:48: superseded owner offload: packs=1 err=<nil>
+    zeros3_f48probe_test.go:51: new owner collect: deleted=1 err=<nil> (payload keys before 7)
+    zeros3_f48probe_test.go:64: RESULT data loss on the superseded owner: read err=read: chunk read failed: pack: reading chunk 91889d3d1568c4eea9c2f0aca2094f528411840dfafd364d9fceda162adff60e: pack dc216c5ee78c80ea4458fbae655b066ff23c9dd30f20a57bdde31e1fbc80ca12: remote get packs/dc216c5ee78c80ea4458fbae655b066ff23c9dd30f20a57bdde31e1fbc80ca12.pack: remote object is missing len=0
+--- PASS: TestF48ProbeSupersededOwnerOffload (0.38s)
+PASS
+ok  	zeros3	0.393s

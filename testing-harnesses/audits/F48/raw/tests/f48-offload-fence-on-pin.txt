@@ -1,0 +1,12 @@
+=== RUN   TestF48SupersededOwnerRefusesOffload
+    zeros3_f48_test.go:98: a superseded owner offloaded: {DryRun:false KeptMetadata:2 Packs:1 Objects:1 Bundles:0 PackBytes:1101100 ObjectBytes:1101100 VerifyBytes:1101100 StubBytes:8192 PendingPacks:0 PendingBytes:0 HeldPacks:0 HeldBytes:0 heldDue:{wall:0 ext:0 loc:<nil>} Remote:{Gets:2 GetBytes:1235230 Puts:1 PutBytes:1101100 Heads:1 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.28936425 LinkMBps:577.5323013131508 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0 Hedges:0 HedgeWins:0}} <nil>
+--- FAIL: TestF48SupersededOwnerRefusesOffload (0.43s)
+=== RUN   TestF48OffloadFenceAfterUpload
+    zeros3_f48_test.go:147: offload across a takeover: took=true {DryRun:false KeptMetadata:2 Packs:1 Objects:1 Bundles:0 PackBytes:1101372 ObjectBytes:1101372 VerifyBytes:1101372 StubBytes:8192 PendingPacks:0 PendingBytes:0 HeldPacks:0 HeldBytes:0 heldDue:{wall:0 ext:0 loc:<nil>} Remote:{Gets:2 GetBytes:1210712 Puts:1 PutBytes:1101372 Heads:1 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.304066 LinkMBps:690.4488643808519 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0 Hedges:0 HedgeWins:0}} <nil>
+--- FAIL: TestF48OffloadFenceAfterUpload (0.32s)
+=== RUN   TestF48OwnerOffloadReadsRegistry
+    zeros3_f48_test.go:182: offload: 6 packs, remote {Gets:12 GetBytes:6951602 Puts:6 PutBytes:6678780 Heads:6 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.9056220745413303 LinkMBps:420.97250253034906 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0 Hedges:0 HedgeWins:0}
+--- PASS: TestF48OwnerOffloadReadsRegistry (0.31s)
+FAIL
+FAIL	zeros3	1.078s
+FAIL

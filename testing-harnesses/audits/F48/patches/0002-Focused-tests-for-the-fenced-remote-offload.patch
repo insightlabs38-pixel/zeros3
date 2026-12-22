@@ -1,0 +1,206 @@
+From 17901627d821744d79d04b845788d8223a1f0cf5 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Tue, 22 Dec 2026 13:59:49 +0000
+Subject: [PATCH 2/2] Focused tests for the fenced remote offload
+
+---
+ zeros3_f48_test.go | 187 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 187 insertions(+)
+ create mode 100644 zeros3_f48_test.go
+
+diff --git a/zeros3_f48_test.go b/zeros3_f48_test.go
+new file mode 100644
+index 00000000..1db2e0b7
+--- /dev/null
++++ b/zeros3_f48_test.go
+@@ -0,0 +1,187 @@
++package main
++
++import (
++	"bytes"
++	"io"
++	"math/rand/v2"
++	"path/filepath"
++	"strings"
++	"testing"
++)
++
++// F48: multi-store ownership. A superseded managed owner (another directory took
++// the repository over with epoch+1) keeps its directory binding; before F48 it
++// still offloaded, and the new owner's collector deleted its object, losing an
++// acknowledged write. Offload now reads the registry before uploading and again
++// before replacing any local pack with a stub.
++
++func f48ReadKey(s *Store, bucket, key string) ([]byte, error) {
++	entry, sm, err := s.headServed(bucket, key)
++	if err != nil {
++		return nil, err
++	}
++	rd := s.openServedReader(sm, byteRange{0, entry.size - 1})
++	defer rd.close()
++	var got []byte
++	for {
++		d, err := rd.next()
++		if err == io.EOF {
++			return got, nil
++		}
++		if err != nil {
++			return got, err
++		}
++		got = append(got, d...)
++	}
++}
++
++func f48Body(seed uint64, n int) []byte {
++	rng := rand.New(rand.NewPCG(48, seed))
++	b := make([]byte, n)
++	for i := range b {
++		b[i] = byte(rng.IntN(256))
++	}
++	return b
++}
++
++// f48LateWrite has the (superseded) owner at dir write one key that ages into a cold pack.
++func f48LateWrite(t *testing.T, dir, key string, body []byte) {
++	t.Helper()
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.PutObject("b", key, body, "application/octet-stream", nil); err != nil {
++		t.Fatal(err)
++	}
++	s.Close()
++	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func f48ExpectReadable(t *testing.T, dir, key string, body []byte) {
++	t.Helper()
++	closeRemoteStore(dir)
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer func() { s.Close(); closeRemoteStore(dir) }()
++	got, err := f48ReadKey(s, "b", key)
++	if err != nil || !bytes.Equal(got, body) {
++		t.Fatalf("%s on %s: read %d bytes, err %v", key, dir, len(got), err)
++	}
++}
++
++func TestF48SupersededOwnerRefusesOffload(t *testing.T) {
++	r := newDF22Remote(t)
++	dir, bodies := df38Setup(t, r, "f48a", 6, 0)
++	art := filepath.Join(t.TempDir(), "art")
++	df38Backup(t, dir, art)
++	owner := filepath.Join(t.TempDir(), "owner")
++	if rep := df38Restore(t, art, owner, remoteRoleOwner); rep.OwnerEpoch != 2 {
++		t.Fatalf("takeover: %+v", rep)
++	}
++	late := f48Body(1, 1_100_000)
++	f48LateWrite(t, dir, "late", late)
++	before := df38PayloadKeys(t, owner)
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	opt := DefaultRemoteOffloadOptions()
++	opt.Apply = true
++	rep, err := s.remoteOffload(opt)
++	s.Close()
++	if err == nil || !strings.Contains(err.Error(), "ownership moved") || rep.Packs != 0 {
++		t.Fatalf("a superseded owner offloaded: %+v %v", rep, err)
++	}
++	if after := df38PayloadKeys(t, owner); len(after) != len(before) {
++		t.Fatalf("the refused offload uploaded: %d -> %d objects", len(before), len(after))
++	}
++	if c, err := df38Collect(t, owner); err != nil || len(c.Deleted) != 0 {
++		t.Fatalf("new owner collect: %+v %v", c, err)
++	}
++	f48ExpectReadable(t, dir, "late", late)
++	df38Read(t, owner, bodies)
++	// The new owner offloads as before.
++	f48LateWrite(t, owner, "new", f48Body(2, 1_100_000))
++	s, err = OpenStore(owner)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	if rep, err := s.remoteOffload(opt); err != nil {
++		t.Fatalf("new owner offload: %+v %v", rep, err)
++	}
++}
++
++// A takeover between the verified upload and the stubs: the pack stays local and
++// the uploaded object is an orphan the new owner may collect.
++func TestF48OffloadFenceAfterUpload(t *testing.T) {
++	r := newDF22Remote(t)
++	dir, _ := df38Setup(t, r, "f48b", 4, 0)
++	art := filepath.Join(t.TempDir(), "art")
++	df38Backup(t, dir, art)
++	late := f48Body(3, 1_100_000)
++	f48LateWrite(t, dir, "late", late)
++	owner := filepath.Join(t.TempDir(), "owner")
++	took := false
++	withTestHook(t, func(point string) {
++		if point == hookRemoteVerified && !took {
++			took = true
++			df38Restore(t, art, owner, remoteRoleOwner)
++		}
++	})
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	remoteBefore := s.remoteStatus().RemotePacks
++	opt := DefaultRemoteOffloadOptions()
++	opt.Apply = true
++	rep, err := s.remoteOffload(opt)
++	s.Close()
++	if !took || err == nil || !strings.Contains(err.Error(), "ownership moved") {
++		t.Fatalf("offload across a takeover: took=%v %+v %v", took, rep, err)
++	}
++	withTestHook(t, nil)
++	c, err := df38Collect(t, owner)
++	if err != nil || len(c.Deleted) != 1 {
++		t.Fatalf("new owner collect (the orphan upload): %+v %v", c, err)
++	}
++	f48ExpectReadable(t, dir, "late", late)
++	s, err = OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	if st := s.remoteStatus(); st.RemotePacks != remoteBefore {
++		t.Fatalf("a superseded pack was stubbed: %+v", st)
++	}
++}
++
++// An ordinary owner pays one registry GET per offload and one per object.
++func TestF48OwnerOffloadReadsRegistry(t *testing.T) {
++	r := newDF22Remote(t)
++	dir, bodies := df38Store(t, 6)
++	df22Init(t, dir, r, "f48c")
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	opt := DefaultRemoteOffloadOptions()
++	opt.Apply = true
++	rep, err := s.remoteOffload(opt)
++	if err != nil || rep.Packs < 2 {
++		t.Fatalf("offload: %+v %v", rep, err)
++	}
++	objects := rep.Packs - rep.Bundles*0 // one object per pack (no bundling below the default)
++	t.Logf("offload: %d packs, remote %+v", rep.Packs, rep.Remote)
++	if rep.Remote.Gets < int64(objects) {
++		t.Fatalf("expected registry reads: %+v", rep.Remote)
++	}
++	df22ReadAll(t, s, bodies)
++}
+-- 
+2.43.0
+

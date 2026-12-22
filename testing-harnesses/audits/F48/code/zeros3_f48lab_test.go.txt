@@ -1,0 +1,308 @@
+//go:build f48lab
+
+// F48 lab: builds a source store from an authentic version history on the pinned engine, one durable
+// snapshot ("generation") per step, and checks any store's snapshot or live bucket against the exact
+// per-step oracle (key -> SHA-256 of the bytes written). Research harness only: copy next to zeros3.go in a
+// disposable worktree and build with `go test -c -tags f48lab`. Each Test* is run as its own process.
+//
+//	F48_CFG='{"name":"zlib","real_dir":"/data/hist-zlib","out":"/data/gen-zlib","keep":3,"seals":2}' \
+//	  ./f48lab.test -test.run TestF48Build -test.v -test.timeout 0
+//	F48_STORE=DIR F48_SNAP=ID F48_ORACLE=/data/gen-zlib/oracle/07.json.gz ./f48lab.test -test.run TestF48CheckSnap
+//	F48_STORE=DIR F48_BUCKET=b F48_ORACLE=... ./f48lab.test -test.run TestF48CheckBucket
+package main
+
+import (
+	"compress/gzip"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type f48Cfg struct {
+	Name    string `json:"name"`
+	RealDir string `json:"real_dir"`
+	Out     string `json:"out"`
+	Keep    int    `json:"keep"`  // keep-last history versions per key (-1: keep all)
+	Seals   int    `json:"seals"` // seal points (and maintenance passes) per step
+	Steps   int    `json:"steps"` // 0: every version directory
+}
+
+func f48Must(t testing.TB, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func f48WriteJSONGz(t testing.TB, path string, v any) {
+	f, err := os.Create(path)
+	f48Must(t, err)
+	zw := gzip.NewWriter(f)
+	f48Must(t, json.NewEncoder(zw).Encode(v))
+	f48Must(t, zw.Close())
+	f48Must(t, f.Close())
+}
+
+func f48ReadOracle(t testing.TB, path string) map[string]string {
+	f, err := os.Open(path)
+	f48Must(t, err)
+	defer f.Close()
+	zr, err := gzip.NewReader(f)
+	f48Must(t, err)
+	var m map[string]string
+	f48Must(t, json.NewDecoder(zr).Decode(&m))
+	return m
+}
+
+type f48Gen struct {
+	Step      int     `json:"step"`
+	Snapshot  string  `json:"snapshot"`
+	FrameSHA  string  `json:"frame_sha256"`
+	Keys      int     `json:"keys"`
+	Bytes     int64   `json:"logical_bytes"`
+	Puts      int     `json:"puts"`
+	Dels      int     `json:"dels"`
+	PutBytes  int64   `json:"put_bytes"`
+	WallMs    float64 `json:"wall_ms"`
+	StoreDisk int64   `json:"store_alloc_bytes"`
+}
+
+func f48Alloc(dir string) int64 {
+	var n int64
+	filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {
+		if err == nil && fi.Mode().IsRegular() {
+			if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+				n += st.Blocks * 512
+			}
+		}
+		return nil
+	})
+	return n
+}
+
+func TestF48Build(t *testing.T) {
+	var c f48Cfg
+	f48Must(t, json.Unmarshal([]byte(os.Getenv("F48_CFG")), &c))
+	ents, err := os.ReadDir(c.RealDir)
+	f48Must(t, err)
+	var vers []string
+	for _, e := range ents {
+		if e.IsDir() {
+			vers = append(vers, filepath.Join(c.RealDir, e.Name()))
+		}
+	}
+	sort.Strings(vers)
+	if c.Steps > 0 && c.Steps < len(vers) {
+		vers = vers[:c.Steps]
+	}
+	dir := filepath.Join(c.Out, "A")
+	f48Must(t, os.MkdirAll(filepath.Join(c.Out, "oracle"), 0o755))
+	s0, err := OpenStore(dir)
+	f48Must(t, err)
+	f48Must(t, s0.CreateBucket("b"))
+	f48Must(t, s0.Close())
+	s, err := openStoreWith(dir, true, true, true) // serve-mode open: owns online maintenance
+	f48Must(t, err)
+	defer func() { s.Close() }()
+	converge := func() {
+		opt := defaultMaintOptions()
+		opt.Wait = time.Minute
+		for pass := 0; pass < 6; pass++ {
+			rep, err := s.maintainOnline(context.Background(), opt)
+			f48Must(t, err)
+			if rep.PacksRetired == 0 && rep.PacksDeferred == 0 && pass > 0 {
+				break
+			}
+		}
+	}
+	logf, err := os.Create(filepath.Join(c.Out, "gens.jsonl"))
+	f48Must(t, err)
+	defer logf.Close()
+	cur := map[string][32]byte{}
+	seals := max(1, c.Seals)
+	for step, vd := range vers {
+		t0 := time.Now()
+		next := map[string][]byte{}
+		fs, err := os.ReadDir(vd)
+		f48Must(t, err)
+		for _, f := range fs {
+			if !f.Type().IsRegular() {
+				continue
+			}
+			b, err := os.ReadFile(filepath.Join(vd, f.Name()))
+			f48Must(t, err)
+			next[f.Name()] = b
+		}
+		g := f48Gen{Step: step}
+		keys := slices.Sorted(maps.Keys(next))
+		per := max(1, (len(keys)+seals-1)/seals)
+		for i, k := range keys {
+			sum := sha256.Sum256(next[k])
+			if old, ok := cur[k]; ok && old == sum {
+				continue
+			}
+			_, err := s.PutObject("b", k, next[k], "application/octet-stream", nil)
+			f48Must(t, err)
+			cur[k] = sum
+			g.Puts++
+			g.PutBytes += int64(len(next[k]))
+			if (i+1)%per == 0 {
+				s.sealSegments()
+				converge()
+			}
+		}
+		for k := range cur {
+			if _, ok := next[k]; !ok {
+				f48Must(t, s.DeleteObject("b", k))
+				delete(cur, k)
+				g.Dels++
+			}
+		}
+		if c.Keep >= 0 && step > 0 {
+			s.maintPruneHistory(c.Keep)
+		}
+		s.sealSegments()
+		converge()
+		entries, err := s.captureSnapshotEntries("b", "")
+		f48Must(t, err)
+		desc := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(),
+			CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}
+		f48Must(t, s.publishSnapshot(desc))
+		frame, err := os.ReadFile(s.snapshotPath(desc.SnapshotID))
+		f48Must(t, err)
+		fs256 := sha256.Sum256(frame)
+		g.Snapshot, g.FrameSHA, g.Keys = desc.SnapshotID, hex.EncodeToString(fs256[:]), len(entries)
+		oracle := map[string]string{}
+		for k, v := range cur {
+			oracle[k] = hex.EncodeToString(v[:])
+			g.Bytes += int64(len(next[k]))
+		}
+		f48WriteJSONGz(t, filepath.Join(c.Out, "oracle", fmt.Sprintf("%02d.json.gz", step)), oracle)
+		g.WallMs = float64(time.Since(t0).Microseconds()) / 1000
+		g.StoreDisk = f48Alloc(dir)
+		b, _ := json.Marshal(g)
+		logf.Write(append(b, '\n'))
+		t.Logf("step %d: puts %d dels %d keys %d snap %s", step, g.Puts, g.Dels, g.Keys, g.Snapshot)
+	}
+}
+
+// f48CheckEntries reads every entry through casRead and compares it with the oracle.
+func f48CheckEntries(t *testing.T, s *Store, entries []snapshotEntryV1, oracle map[string]string) (int, int64) {
+	seen := 0
+	var bytes int64
+	for _, e := range entries {
+		want, ok := oracle[e.Key]
+		if !ok {
+			t.Fatalf("key %q is not in the oracle", e.Key)
+		}
+		msum, err := decodeHexSHA256(e.ManifestSHA256)
+		f48Must(t, err)
+		m, _, err := s.readManifestSHA(e.ManifestUUID, msum)
+		f48Must(t, err)
+		h := sha256.New()
+		for _, c := range m.Chunks {
+			cs, err := decodeHexSHA256(c.SHA256)
+			f48Must(t, err)
+			b, err := s.casRead(cs)
+			f48Must(t, err)
+			h.Write(b)
+			bytes += int64(len(b))
+		}
+		if got := hex.EncodeToString(h.Sum(nil)); got != want {
+			t.Fatalf("key %q: bytes hash %s, oracle %s", e.Key, got, want)
+		}
+		seen++
+	}
+	if seen != len(oracle) {
+		t.Fatalf("checked %d keys, oracle has %d", seen, len(oracle))
+	}
+	return seen, bytes
+}
+
+// TestF48Init creates F48_STORE with the comma-separated buckets in F48_BUCKETS.
+func TestF48Init(t *testing.T) {
+	s, err := OpenStore(os.Getenv("F48_STORE"))
+	f48Must(t, err)
+	defer s.Close()
+	for _, b := range strings.Split(os.Getenv("F48_BUCKETS"), ",") {
+		if b != "" {
+			f48Must(t, s.CreateBucket(b))
+		}
+	}
+}
+
+// TestF48Stage makes bucket F48_BUCKET of F48_STORE hold exactly snapshot F48_SNAP's current objects (extra keys
+// deleted, differing keys rewritten from the snapshot's bytes). Staging for the replicate arm; not charged.
+func TestF48Stage(t *testing.T) {
+	s, err := OpenStore(os.Getenv("F48_STORE"))
+	f48Must(t, err)
+	defer s.Close()
+	bucket := os.Getenv("F48_BUCKET")
+	d, err := s.readSnapshot(os.Getenv("F48_SNAP"))
+	f48Must(t, err)
+	cur, err := s.captureSnapshotEntries(bucket, "")
+	f48Must(t, err)
+	have := map[string]string{}
+	for _, e := range cur {
+		have[e.Key] = e.ManifestSHA256
+	}
+	want := map[string]bool{}
+	for _, e := range d.Entries {
+		want[e.Key] = true
+		if have[e.Key] == e.ManifestSHA256 {
+			continue
+		}
+		msum, err := decodeHexSHA256(e.ManifestSHA256)
+		f48Must(t, err)
+		m, _, err := s.readManifestSHA(e.ManifestUUID, msum)
+		f48Must(t, err)
+		var body []byte
+		for _, c := range m.Chunks {
+			cs, err := decodeHexSHA256(c.SHA256)
+			f48Must(t, err)
+			b, err := s.casRead(cs)
+			f48Must(t, err)
+			body = append(body, b...)
+		}
+		_, err = s.PutObject(bucket, e.Key, body, e.ContentType, nil)
+		f48Must(t, err)
+	}
+	for k := range have {
+		if !want[k] {
+			f48Must(t, s.DeleteObject(bucket, k))
+		}
+	}
+}
+
+func TestF48CheckSnap(t *testing.T) {
+	t0 := time.Now()
+	s, err := OpenStoreShared(os.Getenv("F48_STORE"))
+	f48Must(t, err)
+	defer s.Close()
+	d, err := s.readSnapshot(os.Getenv("F48_SNAP"))
+	f48Must(t, err)
+	n, b := f48CheckEntries(t, s, d.Entries, f48ReadOracle(t, os.Getenv("F48_ORACLE")))
+	fmt.Printf("F48CHECK {\"ok\":true,\"keys\":%d,\"bytes\":%d,\"ms\":%.1f}\n", n, b, float64(time.Since(t0).Microseconds())/1000)
+}
+
+func TestF48CheckBucket(t *testing.T) {
+	t0 := time.Now()
+	s, err := OpenStoreShared(os.Getenv("F48_STORE"))
+	f48Must(t, err)
+	defer s.Close()
+	entries, err := s.captureSnapshotEntries(os.Getenv("F48_BUCKET"), "")
+	f48Must(t, err)
+	n, b := f48CheckEntries(t, s, entries, f48ReadOracle(t, os.Getenv("F48_ORACLE")))
+	fmt.Printf("F48CHECK {\"ok\":true,\"keys\":%d,\"bytes\":%d,\"ms\":%.1f}\n", n, b, float64(time.Since(t0).Microseconds())/1000)
+}

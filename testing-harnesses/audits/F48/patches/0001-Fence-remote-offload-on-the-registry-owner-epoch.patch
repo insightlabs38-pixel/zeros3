@@ -1,0 +1,88 @@
+From 638a6b51987fad25f3bc434f16c4684fe6d95161 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Tue, 22 Dec 2026 13:59:49 +0000
+Subject: [PATCH 1/2] Fence remote offload on the registry owner epoch
+
+A superseded managed owner kept its directory binding and still offloaded:
+the new owner's collector deleted the object and the old store lost an
+acknowledged write. Offload reads the registry before uploading and again
+after the verified read-back, before any local pack becomes a stub.
+---
+ zeros3.go | 34 ++++++++++++++++++++++++++++++----
+ 1 file changed, 30 insertions(+), 4 deletions(-)
+
+diff --git a/zeros3.go b/zeros3.go
+index ed6336f9..ddad7172 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57484,14 +57484,32 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
+ 	if err != nil {
+ 		return rep, err
+ 	}
++	ctx := cmp.Or(opt.ctx, context.Background())
++	var fence func() error
+ 	if opt.Apply {
+ 		// A protected restore, an artifact or a copied owner directory must
+ 		// not publish bodies the real owner would collect as orphans (DF38).
+-		if _, err := remoteRoleCheck(s.root, "offload", false); err != nil {
++		m, err := remoteRoleCheck(s.root, "offload", false)
++		if err != nil {
+ 			return rep, err
+ 		}
++		if m != nil {
++			// A superseded owner keeps its directory binding: only the registry
++			// tells it that another directory took the repository over. Its
++			// objects would be orphans to the new owner, and replacing a local
++			// pack with a stub of one loses the pack (F48). The registry is
++			// read before any upload and again before each group's stubs.
++			fence = func() error {
++				if _, _, err := ownerRegistry(ctx, s.root, rs, m); err != nil {
++					return fmt.Errorf("remote offload refused: %w", err)
++				}
++				return nil
++			}
++			if err := fence(); err != nil {
++				return rep, err
++			}
++		}
+ 	}
+-	ctx := cmp.Or(opt.ctx, context.Background())
+ 	if !opt.online {
+ 		s.sealSegments()
+ 	}
+@@ -57616,7 +57634,7 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
+ 			}
+ 			l.release()
+ 		}
+-		size, verified, stubs, err := s.offloadObject(ctx, rs, g, opt.online)
++		size, verified, stubs, err := s.offloadObject(ctx, rs, g, opt.online, fence)
+ 		rep.ObjectBytes += size
+ 		rep.VerifyBytes += verified
+ 		rep.StubBytes += stubs
+@@ -57645,7 +57663,10 @@ func remoteStatsDelta(a, b RemoteStatsSnapshot) RemoteStatsSnapshot {
+ 
+ // offloadObject uploads one group as one object, verifies it, and publishes
+ // each member's sidecar and stub.
+-func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool) (size, verified, stubs int64, err error) {
++// fence, if set, runs after the verified read-back and before the first local
++// change: an error leaves every member pack local (the object is an orphan,
++// collected after its grace).
++func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool, fence func() error) (size, verified, stubs int64, err error) {
+ 	var readers []io.Reader
+ 	var files []*os.File
+ 	defer func() {
+@@ -57705,6 +57726,11 @@ func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadM
+ 		return size, size, 0, fmt.Errorf("remote: %s read back with a different SHA-256; nothing was published", key)
+ 	}
+ 	fireTestHook(hookRemoteVerified)
++	if fence != nil {
++		if err := fence(); err != nil {
++			return size, size, 0, err
++		}
++	}
+ 	if online {
+ 		lease := s.tryReaderLease()
+ 		if lease == nil {
+-- 
+2.43.0
+

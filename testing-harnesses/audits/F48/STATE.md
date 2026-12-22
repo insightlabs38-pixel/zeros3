@@ -10,7 +10,8 @@ outside policy), corrected in tests only, engine unchanged, gate not rerun. Late
 16e2c009 because DF130 changed the pack format (packroot1) that portable generations and peer transfer carry.
 Predecessor: F47_COMPLETE close 8522ac9ae, lease released 2026-12-22T13:25:22Z, renewer stopped, author/committer insightlabs38-pixel;
 verified on the remote 2026-12-22T13:28:57Z.
-Checkpoint: claimed. Next: Atlas D2/D4/D5/R10/C/G2/E1/D1 reading, trace registration/backup/peer/journal/generation/fork code on the pin.
+Checkpoint: dev cost map of generation shipping (raw/dev/ship-dev.jsonl, code/ship.py, lab code/zeros3_f48lab_test.go.txt);
+fenced-offload defect found (raw/probe) and fixed (patches/0001-0002, raw/tests). Next: local store handoff seam (seal/adopt) on cand branch f48-cand.
 
 ## Remaining obligations
 - Contract and cost map of single-writer, backup, snapshot replica, planned handoff, read-only copy, federation, consensus.
