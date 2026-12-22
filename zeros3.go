@@ -3098,7 +3098,8 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 //	                  stream decoded from a reset model, or "ZSND" + that stream
 //	                  for the pack's second copy, whose logical bytes are
 //	                  "ZSND" + the dictionary; overhead, like codec 3
-//	codec 8  static   payload is one static-column block (DF135, section 4b3, store
+//	codec 8  (DF132)
+//	codec 9  static   payload is one static-column block (DF135, section 4b3, store
 //	                  feature "packstatic") that decodes to exactly logical_len
 //	                  bytes; 0 < stored_len < logical_len
 //
@@ -3159,7 +3160,7 @@ const (
 	packCodecPresetDict = byte(5) // local preset context, absent from the logical CAS locator
 	packCodecNative     = byte(6) // restartable LZRC record (DF23)
 	packCodecNativeDict = byte(7) // LZRC pack dictionary (DF23)
-	packCodecStatic     = byte(8) // static-column block (DF135)
+	packCodecStatic     = byte(9) // static-column block (DF135)
 	packFileSuffix      = ".pack"
 	// maxPackedChunkBytes bounds one record's logical length; it matches
 	// the largest chunk CDC v1 can emit, so no valid record is rejected.
@@ -10422,7 +10423,7 @@ const (
 	// packNativeFeature is the store feature a pack holding LZRC records (codecs 6
 	// and 7) needs.
 	packNativeFeature   = "packlzrc"
-	packStaticFeature   = "packstatic" // a pack holding a static record (codec 8, DF135)
+	packStaticFeature   = "packstatic" // a pack holding a static record (codec 9, DF135)
 	packCoderDeflate    = byte(0)
 	packCoderLZRC       = byte(1)
 	nativeDictCopyMagic = "ZSND"
@@ -13152,7 +13153,7 @@ func (e *lzrcEncoder) emitOp(o *lzrcOpt, i int) {
 // a decoder never reads or writes outside its buffers whatever it is given. Integrity is the caller's digest. As with
 // LZRC, the encoder is deterministic but not part of the format.
 //
-// Pack codec 8 is one block per record; a static delta program (section 16e, xdModeStatic) codes its operations as
+// Pack codec 9 is one block per record; a static delta program (section 16e, xdModeStatic) codes its operations as
 // columns directly and its literals and residuals as blocks.
 // =============================================================================
 
@@ -14631,7 +14632,7 @@ type packCompressor struct {
 	lzFor  *packDict
 	lzSet  bool
 	pd     *pdEncoder // small records (DF44)
-	// static lets a record that is coded alone take codec 8 where that is smaller than DEFLATE (DF135). Set while a
+	// static lets a record that is coded alone take codec 9 where that is smaller than DEFLATE (DF135). Set while a
 	// pack is staged; prices and samples stay DEFLATE's, an upper bound for a tenth of the encoding work.
 	static bool
 	sbuf   []byte
@@ -46697,7 +46698,7 @@ func (c *packCompressor) carried(sum [32]byte) (payload []byte, logical int, cod
 }
 
 // transportPlain returns the stored payload of a carried self-contained DEFLATE
-// or static record (codecs 1 and 8), or of a raw record of a compressed pack (DEFLATE failed to
+// or static record (codecs 1 and 9), or of a raw record of a compressed pack (DEFLATE failed to
 // save 1/16 of it and would again), when comp, staging a pack that is not cold
 // LZRC, would code the record alone: not as restartable blocks and not with the
 // pack's preset context. Such a record decodes alone, whichever engine wrote
@@ -124528,18 +124529,18 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "16026b2c2f580f6ca9586c60aba2b43abfd9f45d8062d39869001ba82f4949f6",
+	'C': "5667d372590073e730daeca62173a1ae7639f6d87c0ac517c205a726930d4116",
 	'D': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
 	'E': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
 	'F': "",
-	'H': "9b62b481e750fee4e49611ade2bb3dda7d8ade6af72a7429b3ab9365a66974a7",
+	'H': "c7faf3ba9cc3ca4bbf6725072f1fb851d80f8585138335484bd92271998e2838",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "ddaf5c36cb073d2ad87d288c86c8793ff3286b39cbda32cf2ac64d77a63eb9c9",
-	'P': "ddaf5c36cb073d2ad87d288c86c8793ff3286b39cbda32cf2ac64d77a63eb9c9",
+	'O': "9261737fc1a5f4654388323d70ee9d40e5753bdafe449d593dd56d2f89831d6f",
+	'P': "9261737fc1a5f4654388323d70ee9d40e5753bdafe449d593dd56d2f89831d6f",
 	'R': "5be493c9ee66ecc5fabae90b2d6f8aaf83021961b0ae6dcdc759305d51a1de7d",
-	'S': "dc1ecafd785eb1f0dccf169ce25198b9574b30c6db570893c43c49f4a738d5f8",
+	'S': "0db27d0c75a70c03eea3343b478ae1519628c7d1ef6f396846b3b2a0a1f1398c",
 	'Z': "",
 }
 
@@ -124549,7 +124550,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "4b0416656dd0916357a3a9c0bca652bca07aeb389620f730c1f3e0a8b92b7476"
+const rgProducerSource = "a5200e78533c0b6b2a6648123dae55afdab5d5840ca91d405d5f665424053734"
 
 // END rgProducerSource
 

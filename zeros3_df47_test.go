@@ -139,16 +139,16 @@ func TestDF47PlainCarry(t *testing.T) {
 			}
 			objs := df47TextObjects(40)
 			dir := df47Warm(t, objs)
-			before := df47Payloads(t, dir, packCodecDeflate)
+			before := df47Payloads(t, dir, packCodecDeflate, packCodecStatic)
 			if len(before) < 30 {
-				t.Fatalf("only %d DEFLATE records", len(before))
+				t.Fatalf("only %d compressed records", len(before))
 			}
 			df47Shrink(t, dir, objs, func(k string) bool { return k[len(k)-1] == '3' })
 			res, err := repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: arm == "recompress"})
 			if err != nil {
 				t.Fatal(err)
 			}
-			after := df47Payloads(t, dir, packCodecDeflate)
+			after := df47Payloads(t, dir, packCodecDeflate, packCodecStatic)
 			same := 0
 			for sum, p := range after {
 				if bytes.Equal(p, before[sum]) {

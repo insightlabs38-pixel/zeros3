@@ -72,7 +72,7 @@ func TestDF29LZRCFrameRoundTrip(t *testing.T) {
 	planned, _, err := xdEncodeOpsPol(srcs, df16Match(t, [][]byte{base, older}, target), target, sha256.Sum256(target), (AuthPolicy{}).norm().xdOpts())
 	mustOK(t, err)
 	for _, tier := range []string{"hot", "warm"} {
-		if blob := (AuthPolicy{Tier: tier}).norm().xdPublish(planned, srcs, 0, 0); !bytes.Equal(blob, planned) {
+		if blob := (AuthPolicy{Tier: tier, noStaticFrames: true}).norm().xdPublish(planned, srcs, 0, 0); !bytes.Equal(blob, planned) {
 			t.Fatalf("%s tier wrote LZRC frames", tier)
 		}
 	}
@@ -257,7 +257,7 @@ func TestDF29LZRCFrameLifecycle(t *testing.T) {
 	l.put("v0", older)
 	l.put("v1", v1)
 	l.put("v2", v2)
-	pol := OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: .05}, Profile: "archive"}
+	pol := OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: .05, noStaticFrames: true}, Profile: "archive"}
 	rep := l.optimize(pol)
 	if rep.Failed != 0 || rep.Applied == 0 {
 		t.Fatalf("optimize: %+v", rep)

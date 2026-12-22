@@ -27,7 +27,7 @@ func df42Lab(t testing.TB) *authLab {
 			t.Fatal(err)
 		}
 	})
-	l.migrate(AuthPolicy{MaxDepth: 2, MaxBases: 2, MinSaving: 0.10})
+	l.migrate(AuthPolicy{MaxDepth: 2, MaxBases: 2, MinSaving: 0.10, noStaticFrames: true}) // byte-coded programs: DF135 tests the others
 	return l
 }
 
@@ -439,7 +439,7 @@ func TestDF42PrimedAndResidualFrames(t *testing.T) {
 		l.put("v0", v0)
 		l.put("v1", v1)
 		l.put("v2", v2)
-		pol := OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: .05}, Profile: "archive"}
+		pol := OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: .05, noStaticFrames: true}, Profile: "archive"}
 		if rep := l.optimize(pol); rep.Failed != 0 || rep.Applied == 0 {
 			t.Fatalf("optimize: %+v", rep)
 		}

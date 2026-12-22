@@ -33243,6 +33243,7 @@ func TestPackCompression_MixedRepresentationsOfOneChunk(t *testing.T) {
 func TestPackCompression_DeepVerifyDetectsCompressedPayloadCorruption(t *testing.T) {
 	g1CDCSpecific(t, "corruption")
 	useLooseLayout(t, "fixture is loose chunks that compact/repack convert (the packed default is covered by the direct-pack and TestLayoutMatrix tests)")
+	dfPackDeflate(t) // damages a DEFLATE payload; TestDF135StaticRecordChoice covers codec 9
 	data := corpusEnglish(81, 600_000)
 	dir := t.TempDir()
 	putCompressionObject(t, dir, "k", data)
@@ -33485,6 +33486,7 @@ func TestPackCompression_RepackMatrix(t *testing.T) {
 
 func TestPackCompression_RepackAbortsOnDamagedCompressedData(t *testing.T) {
 	g1CDCSpecific(t, "corruption")
+	dfPackDeflate(t) // damages DEFLATE payloads; TestDF135StaticRecords covers codec 9
 	useLooseLayout(t, "fixture is loose chunks that compact/repack convert (the packed default is covered by the direct-pack and TestLayoutMatrix tests)")
 	newFx := func(t *testing.T) deadPackStore {
 		return buildDeadPackStoreFrom(t, corpusEnglish(131, 900_000), corpusEnglish(132, 900_000), compressTestOpt)
@@ -41337,6 +41339,7 @@ func damagePrimary(t *testing.T, s *Store, sum [32]byte, kind string) {
 
 func TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes(t *testing.T) {
 	g1CDCSpecific(t, "corruption")
+	dfPackDeflate(t) // damages DEFLATE payloads; TestDF135StaticRecords covers codec 9
 	useLooseLayout(t, "asserts the exact record set / order / read coalescing of packs built by compact or direct ingest; sealed segments add manifest records to every pack (inline manifests in packs: TestP1C_*, TestLayoutMatrix_*)")
 	for _, kind := range []string{"header", "payload", "deflate", "truncate"} {
 		for _, fallback := range []string{"packed-copy", "loose-copy", "none"} {

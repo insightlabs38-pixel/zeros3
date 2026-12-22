@@ -14,6 +14,13 @@ import (
 	"testing"
 )
 
+// dfPackDeflate keeps DEFLATE for the records a test's fixture packs (its assertions name that codec, or equate the
+// store with a plan priced in it).
+func dfPackDeflate(t testing.TB) {
+	packStaticRecords = false
+	t.Cleanup(func() { packStaticRecords = true })
+}
+
 func df135Block(b []byte) []byte { return new(scEncoder).block(nil, b) }
 
 // df135Inputs covers the coder's shapes: every short length, one symbol, two, long runs, overlapping matches, far
@@ -383,7 +390,7 @@ func TestDF135StaticFrameLifecycle(t *testing.T) {
 	l.verifyOK("at the end")
 }
 
-// TestDF135StaticRecords: repacking writes codec 8 where it is smaller than DEFLATE, never larger than the planner's
+// TestDF135StaticRecords: repacking writes codec 9 where it is smaller than DEFLATE, never larger than the planner's
 // price, behind its feature; reads, spans, reopen, deep verify, damage, repack and the way to the cold tier are exact.
 func TestDF135StaticRecords(t *testing.T) {
 	g1CDCSpecific(t, "layout") // asserts the physical codec of CDC chunks

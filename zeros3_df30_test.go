@@ -246,7 +246,7 @@ func TestDF30WindowedLifecycle(t *testing.T) {
 	l.put("v0", v0)
 	l.put("v1", v1)
 	l.put("v2", v2)
-	pol := OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: .05}, Profile: "archive"}
+	pol := OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: .05, noStaticFrames: true}, Profile: "archive"}
 	rep := l.optimize(pol)
 	if rep.Failed != 0 || rep.Applied == 0 {
 		t.Fatalf("optimize: %+v", rep)
