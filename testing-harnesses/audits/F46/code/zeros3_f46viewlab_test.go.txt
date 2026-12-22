@@ -255,8 +255,25 @@ func TestF46ViewLab(t *testing.T) {
 		s2.Close()
 		compactStore(alone, defaultCompactOptions())
 		aImg, _, _ := f46Alloc(alone)
+		// the same image as a typed volume (4 KiB blocks), alone and next to the objects and the image object
+		valone := filepath.Join(scratch, "valone")
+		s3, _ := OpenStore(valone)
+		if _, _, err := s3.VolumeImportRaw(img, 4096, 256, 64<<20); err != nil {
+			t.Fatal(err)
+		}
+		s3.Close()
+		compactStore(valone, defaultCompactOptions())
+		aVol, _, _ := f46Alloc(valone)
+		s, _ = OpenStore(storeDir)
+		if _, _, err := s.VolumeImportRaw(img, 4096, 256, 64<<20); err != nil {
+			t.Fatal(err)
+		}
+		s.Close()
+		compactStore(storeDir, defaultCompactOptions())
+		aAll, _, _ := f46Alloc(storeDir)
 		res["xmodal"] = map[string]any{"objects_alloc": aObj, "image_alone_alloc": aImg, "both_alloc": aBoth,
-			"shared_bytes": aObj + aImg - aBoth}
+			"shared_bytes": aObj + aImg - aBoth, "volume_alone_alloc": aVol, "all_alloc": aAll,
+			"volume_shared_bytes": aBoth + aVol - aAll}
 		s, _ = OpenStore(storeDir)
 	}
 	s.Close()
