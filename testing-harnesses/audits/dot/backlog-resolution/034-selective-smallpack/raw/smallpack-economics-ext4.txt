@@ -1,0 +1,52 @@
+=== RUN   TestBacklogSmallPackEconomics
+=== RUN   TestBacklogSmallPackEconomics/tiny-random/false
+2026/12/22 04:12:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:12:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:12:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_smallpack_economics_test.go:83: shape=tiny-random pack-small=false allocated-before=13508608 after=13508608 loose=1000 deferred=1000 packed=0 packed-bytes=0 removed=0 elapsed=40.801372ms
+=== RUN   TestBacklogSmallPackEconomics/tiny-random/true
+2026/12/22 04:12:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_smallpack_economics_test.go:83: shape=tiny-random pack-small=true allocated-before=13508608 after=5419008 loose=1000 deferred=0 packed=1000 packed-bytes=1092080 removed=1024000 elapsed=216.029387ms
+=== RUN   TestBacklogSmallPackEconomics/dense-random/false
+2026/12/22 04:13:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_smallpack_economics_test.go:83: shape=dense-random pack-small=false allocated-before=13496320 after=13496320 loose=1000 deferred=1000 packed=0 packed-bytes=0 removed=0 elapsed=25.427583ms
+=== RUN   TestBacklogSmallPackEconomics/dense-random/true
+2026/12/22 04:13:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_smallpack_economics_test.go:83: shape=dense-random pack-small=true allocated-before=13492224 after=13492224 loose=1000 deferred=1000 packed=0 packed-bytes=0 removed=0 elapsed=114.781667ms
+=== RUN   TestBacklogSmallPackEconomics/dense-text/false
+2026/12/22 04:13:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_smallpack_economics_test.go:83: shape=dense-text pack-small=false allocated-before=13500416 after=13500416 loose=1000 deferred=1000 packed=0 packed-bytes=0 removed=0 elapsed=39.114537ms
+=== RUN   TestBacklogSmallPackEconomics/dense-text/true
+2026/12/22 04:13:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_smallpack_economics_test.go:83: shape=dense-text pack-small=true allocated-before=13496320 after=6594560 loose=1000 deferred=0 packed=1000 packed-bytes=2271150 removed=4096000 elapsed=299.184958ms
+=== RUN   TestBacklogSmallPackEconomics/mixed/false
+2026/12/22 04:13:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_smallpack_economics_test.go:83: shape=mixed pack-small=false allocated-before=7487488 after=7487488 loose=195 deferred=195 packed=0 packed-bytes=0 removed=0 elapsed=6.674844ms
+=== RUN   TestBacklogSmallPackEconomics/mixed/true
+2026/12/22 04:13:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 04:13:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_smallpack_economics_test.go:83: shape=mixed pack-small=true allocated-before=7487488 after=5234688 loose=195 deferred=0 packed=195 packed-bytes=4497134 removed=5242880 elapsed=95.633384ms
+--- PASS: TestBacklogSmallPackEconomics (38.47s)
+    --- PASS: TestBacklogSmallPackEconomics/tiny-random/false (4.99s)
+    --- PASS: TestBacklogSmallPackEconomics/tiny-random/true (5.96s)
+    --- PASS: TestBacklogSmallPackEconomics/dense-random/false (6.24s)
+    --- PASS: TestBacklogSmallPackEconomics/dense-random/true (6.15s)
+    --- PASS: TestBacklogSmallPackEconomics/dense-text/false (6.35s)
+    --- PASS: TestBacklogSmallPackEconomics/dense-text/true (6.40s)
+    --- PASS: TestBacklogSmallPackEconomics/mixed/false (1.09s)
+    --- PASS: TestBacklogSmallPackEconomics/mixed/true (1.28s)
+PASS
+exit=0

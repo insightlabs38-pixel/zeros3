@@ -1,0 +1,7 @@
+=== RUN   TestBacklogDF127RemoteVerifyCache
+=== RUN   TestBacklogDF127RemoteVerifyCache/true
+    zeros3_df98lab_test.go:105: stock DF127 cache: warm hot read 0 GETs 0 B; verify -deep 142 GETs 48031336 B (disk writes 2879, evictions 36, skips 0); hot re-read 16 GETs 4805148 B, disk hits 0
+--- PASS: TestBacklogDF127RemoteVerifyCache (1.79s)
+    --- PASS: TestBacklogDF127RemoteVerifyCache/true (1.79s)
+PASS
+exit=0

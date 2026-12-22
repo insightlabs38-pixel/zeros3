@@ -1,0 +1,165 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42852,9 +42852,11 @@
+ 	}
+ 
+ 	batches, deferred := planPackBatches(cands, opt.TargetBytes, opt.MinBytes)
+-	if opt.PackSmall && len(deferred) > 0 && s.smallPackPays(opt, deferred) {
+-		batches = append(batches, deferred)
+-		deferred = nil
++	if opt.PackSmall && len(deferred) > 0 {
++		if selected, left := s.smallPackChoice(opt, deferred); len(selected) > 0 {
++			batches = append(batches, selected)
++			deferred = left
++		}
+ 	}
+ 	res.DeferredChunks = len(deferred)
+ 	if opt.DryRun {
+@@ -42896,20 +42898,30 @@
+ 	return res, nil
+ }
+ 
+-// smallPackPays compares the loose filesystem allocations with the encoded
++// smallPackScore prices a candidate tail with the same rounding and rewrite
++// weight in the finalizer and the joint-placement model.
++func smallPackScore(loose, wire, block int64, weight float64) float64 {
++	physical := (wire + block - 1) / block * block
++	return float64(loose-physical) - weight*float64(wire)
++}
++
++// smallPackChoice compares the loose filesystem allocations with the encoded
+ // pack, including its header and index and the extra rewrite.
+-func (s *Store) smallPackPays(opt compactOptions, entries []compactCandidate) bool {
++func (s *Store) smallPackChoice(opt compactOptions, entries []compactCandidate) (chosen, left []compactCandidate) {
+ 	block := int64(4096)
+ 	var fs syscall.Statfs_t
+ 	if syscall.Statfs(s.root, &fs) == nil && fs.Bsize > 0 {
+ 		block = int64(fs.Bsize)
+ 	}
+-	var loose int64
++	var loose, pickedLoose int64
+ 	wire := int64(packHeaderSize + packFooterSize)
+-	for _, c := range entries {
++	pickedWire := wire
++	pick := make([]bool, len(entries))
++	count := 0
++	for i, c := range entries {
+ 		data, err := s.casRead(c.sum)
+ 		if err != nil {
+-			return false
++			return nil, entries
+ 		}
+ 		n := int64(len(data))
+ 		allocated := (n + block - 1) / block * block
+@@ -42922,10 +42934,38 @@
+ 		if opt.Compress {
+ 			n = packPriceLen(data)
+ 		}
+-		wire += n + packRecordBytes
++		record := n + packRecordBytes
++		wire += record
++		// A positive unrounded marginal is a candidate; price both the
++		// subset and stock whole cohort with identical physical rounding.
++		if float64(allocated-record) > opt.MigrationWeight*float64(record) {
++			pick[i] = true
++			count++
++			pickedLoose += allocated
++			pickedWire += record
++		}
++	}
++	score := func(loose, wire int64) float64 { return smallPackScore(loose, wire, block, opt.MigrationWeight) }
++	full := score(loose, wire)
++	if count > 0 && count < len(entries) {
++		part := score(pickedLoose, pickedWire)
++		if part > max(full, 0) {
++			chosen = make([]compactCandidate, 0, count)
++			left = make([]compactCandidate, 0, len(entries)-count)
++			for i, c := range entries {
++				if pick[i] {
++					chosen = append(chosen, c)
++				} else {
++					left = append(left, c)
++				}
++			}
++			return chosen, left
++		}
+ 	}
+-	physical := (wire + block - 1) / block * block
+-	return float64(loose-physical) > opt.MigrationWeight*float64(wire)
++	if full > 0 {
++		return entries, nil
++	}
++	return nil, entries
+ }
+ 
+ // ensureStoreFormat durably raises FORMAT.json to at least version v.
+@@ -117142,7 +117182,8 @@
+ 	var packedCost, looseCost, looseTail int64
+ 	var rawAlready, rawLoose, storedAlready, storedLoose int64
+ 	var doneAlready, doneLoose int64
+-	var deferredLoose int64
++	var deferredLoose, pickedLoose, pickedStored int64
++	var looseRows, pickedRows int
+ 	var batchAlready, batchLoose int
+ 	round := func(n int64) int64 { return ((n + g.block - 1) / g.block) * g.block }
+ 	for _, c := range g.layoutOrder {
+@@ -117165,7 +117206,16 @@
+ 		rawLoose += g.clen[c] + packRecordHeaderSize
+ 		storedLoose += g.cprice[c]
+ 		if batchLoose == 0 {
+-			looseCost += round(g.clen[c])
++			alloc := round(g.clen[c])
++			looseCost += alloc
++			if g.pol.PackSmall {
++				looseRows++
++				if float64(alloc-g.cprice[c]) > g.pol.MigrationWeight*float64(g.cprice[c]) {
++					pickedLoose += alloc
++					pickedStored += g.cprice[c]
++					pickedRows++
++				}
++			}
+ 		}
+ 		if rawLoose >= target {
+ 			if batchLoose > 0 {
+@@ -117187,8 +117237,17 @@
+ 		switch {
+ 		case rawLoose >= target/packMinFraction:
+ 			doneLoose = price
+-		case g.pol.PackSmall && float64(looseCost-price) > g.pol.MigrationWeight*float64(file):
+-			doneLoose = price
++		case g.pol.PackSmall:
++			full := smallPackScore(looseCost, file, g.block, g.pol.MigrationWeight)
++			pickedFile := pickedStored + packHeaderSize + packFooterSize
++			if pickedRows > 0 && pickedRows < looseRows && smallPackScore(pickedLoose, pickedFile, g.block, g.pol.MigrationWeight) > max(full, 0) {
++				deferredLoose = looseCost - pickedLoose
++				doneLoose = deferredLoose + round(pickedFile)
++			} else if full > 0 {
++				doneLoose = price
++			} else {
++				doneLoose, deferredLoose = looseCost, looseCost
++			}
+ 		default:
+ 			doneLoose, deferredLoose = looseCost, looseCost
+ 		}
+--- /dev/null
++++ b/zeros3_backlog_smallpack_score_test.go
+@@ -0,0 +1,19 @@
++package main
++
++import "testing"
++
++func TestBacklogSelectiveSmallPackModel(t *testing.T) {
++	g := &rgGraph{pol: OptimizePolicy{JointPlacement: true, PackSmall: true}.norm(), block: 4096, cprice: []int64{16452, 16452, 1088, 1088}, cpacked: make([]bool, 4), cphys: []int64{16452, 16452, 1088, 1088}, clen: []int64{16384, 16384, 16384, 16384}, csha: [][32]byte{{1}, {2}, {3}, {4}}, ext: make([]int32, 4), nodes: []*rgNode{{live: true, size: 65536, opts: []*rgOpt{{kind: rgCDC, comps: []int32{0, 1, 2, 3}}}}}}
++	g.partition()
++	e := newRGEval(g, []int32{0})
++	physical, rewrite := e.projectedPackBytes()
++	if physical != 36864 || rewrite != 4096 {
++		t.Fatalf("selective pricing %d/%d want 36864/4096", physical, rewrite)
++	}
++	g.pol.PackSmall = false
++	e.layoutValid = false
++	physical, rewrite = e.projectedPackBytes()
++	if physical != 65536 || rewrite != 0 {
++		t.Fatalf("ordinary pricing %d/%d", physical, rewrite)
++	}
++}
