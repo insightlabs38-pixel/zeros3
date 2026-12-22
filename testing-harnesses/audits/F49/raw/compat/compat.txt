@@ -1,0 +1,58 @@
+== candidate writes appended segments (dev-logs, 16 lines per append)
+{"ack_p50_ms":1.157,"ack_p95_ms":2.532,"ack_p99_ms":3.379,"acks":1625,"arm":"append","batch":16,"bytes_down":0,"bytes_up":4449834,"failures":0,"label":"","logical_bytes":4449834,"mode":"ingest","recor
+{
+  "snapshot_id": "01a29e9b-a150-7687-9dbc-b66686496416",
+  "created_at": "2026-12-22T16:35:29.232409861Z",
+  "source_bucket": "f49",
+  "source_prefix": "",
+  "object_count": 9,
+  "logical_bytes": 4449834
+}
+
+== pin binary: verify -deep on the unsettled candidate store
+rc=0
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+== pin binary serves it: exact ordered restore
+{"arm":"obj","batch":16,"bytes_down":4453471,"bytes_up":0,"exact_streams":9,"get_p50_ms":1.208,"get_p99_ms":15.904,"gets":9,"label":"","mode":"restore","requests":18,"restore_wall_ms":36,"roll":8388608,"streams":9}
+
+== candidate bundle export of the snapshot, pin import into an empty store, pin verify -deep
+{
+  "status": "exported",
+  "format_version": 1,
+  "snapshot_id": "01a29e9b-a150-7687-9dbc-b66686496416",
+  "created_at": "2026-12-22T16:35:29.232409861Z",
+  "source_bucket": "f49",
+  "source_prefix": "",
+  "objects": 9,
+  "manifests": 9,
+  "chunk_occurrences": 186,
+  "unique_chunks": 186,
+  "snapsh
+{
+  "snapshot_id": "01a29e9b-a150-7687-9dbc-b66686496416",
+  "objects": 9,
+  "manifests_imported": 9,
+  "manifests_reused": 0,
+  "chunks_imported": 186,
+  "chunks_reused": 0,
+  "chunks_repaired": 0,
+  "snapshot_reused": false,
+  "logical_bytes": 4449834,
+  "payload_bytes_read": 498858
+}
+
+rc=0
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+== pin binary restores the snapshot into a bucket on the imported store; the client reads it exactly
+rc=0
+New CAS payload:         0 B
+Payload bytes avoided:   4.24 MiB
+{"arm":"obj","batch":16,"bytes_down":4453471,"bytes_up":0,"exact_streams":9,"get_p50_ms":1.426,"get_p99_ms":16.646,"gets":9,"label":"","mode":"restore","requests":18,"restore_wall_ms":38,"roll":8388608,"streams":9}
+
+== settle the candidate store offline with the pin binary, then the candidate serves it exactly
+pin settle + verify rc=0
+{"arm":"obj","batch":16,"bytes_down":4453471,"bytes_up":0,"exact_streams":9,"get_p50_ms":1.556,"get_p99_ms":21.021,"gets":9,"label":"","mode":"restore","requests":18,"restore_wall_ms":45,"roll":8388608,"streams":9}
+

@@ -1,0 +1,75 @@
+== ho-logs
+  H1 settled append/obj batch 1                                 0.261  bar <= 0.5  PASS
+  H1 settled append/obj batch 16                                0.495  bar <= 0.75  PASS
+  H2 restore wall append/obj batch 1                            0.003  bar <= 0.2  PASS
+  H2 append restore GETs per round [9, 9, 9] (segments)
+  H2 restore wall append/obj batch 16                           0.050  bar <= 0.2  PASS
+  H2 append restore GETs per round [9, 9, 9] (segments)
+  H3 server CPU append/obj batch 1                              1.227  bar <= 1.35  PASS
+  H3 ack p99 append/obj batch 1                                 1.228  bar <= 1.5  PASS
+  H3 server CPU append/obj batch 16                             1.190  bar <= 1.35  PASS
+  H3 ack p99 append/obj batch 16                                1.205  bar <= 1.5  PASS
+  H5 cold selective requests append/obj                         0.017  bar <= 0.05  PASS
+  H5 cold selective bytes append 39615917 obj 39615917 (must be equal)
+  H5 cold time1pct p95 append/obj                               0.051  bar <= 0.2  PASS
+  H5 cold time10pct p95 append/obj                              0.028  bar <= 0.2  PASS
+  H5 cold series p95 append/obj                                 0.056  bar <= 0.2  PASS
+  H5 cold series10pct p95 append/obj                            0.040  bar <= 0.2  PASS
+  H5 warm selective requests append/obj                         0.017  bar <= 0.05  PASS
+  H5 warm selective bytes append 39615917 obj 39615917 (must be equal)
+  H5 warm time1pct p95 append/obj                               0.029  bar <= 0.2  PASS
+  H5 warm time10pct p95 append/obj                              0.016  bar <= 0.2  PASS
+  H5 warm series p95 append/obj                                 0.039  bar <= 0.2  PASS
+  H5 warm series10pct p95 append/obj                            0.039  bar <= 0.2  PASS
+  A/A settled |cand/pin - 1| batch 16                           0.000  bar <= 0.02  PASS
+  A/A server CPU |cand/pin - 1| batch 16                        0.073  bar <= 0.15  PASS
+== ho-tele
+  H1 settled append/obj batch 1                                 0.219  bar <= 0.5  PASS
+  H1 settled append/obj batch 16                                0.363  bar <= 0.75  PASS
+  H2 restore wall append/obj batch 1                            0.001  bar <= 0.2  PASS
+  H2 append restore GETs per round [3, 3, 3] (segments)
+  H2 restore wall append/obj batch 16                           0.017  bar <= 0.2  PASS
+  H2 append restore GETs per round [3, 3, 3] (segments)
+  H3 server CPU append/obj batch 1                              1.197  bar <= 1.35  PASS
+  H3 ack p99 append/obj batch 1                                 1.283  bar <= 1.5  PASS
+  H3 server CPU append/obj batch 16                             1.318  bar <= 1.35  PASS
+  H3 ack p99 append/obj batch 16                                1.436  bar <= 1.5  PASS
+  H5 cold selective requests append/obj                         0.001  bar <= 0.05  PASS
+  H5 cold selective bytes append 79331341 obj 79331341 (must be equal)
+  H5 cold time1pct p95 append/obj                               0.030  bar <= 0.2  PASS
+  H5 cold time10pct p95 append/obj                              0.010  bar <= 0.2  PASS
+  H5 cold series p95 append/obj                                 0.015  bar <= 0.2  PASS
+  H5 cold series10pct p95 append/obj                            0.012  bar <= 0.2  PASS
+  H5 warm selective requests append/obj                         0.001  bar <= 0.05  PASS
+  H5 warm selective bytes append 79331341 obj 79331341 (must be equal)
+  H5 warm time1pct p95 append/obj                               0.026  bar <= 0.2  PASS
+  H5 warm time10pct p95 append/obj                              0.007  bar <= 0.2  PASS
+  H5 warm series p95 append/obj                                 0.018  bar <= 0.2  PASS
+  H5 warm series10pct p95 append/obj                            0.010  bar <= 0.2  PASS
+  A/A settled |cand/pin - 1| batch 16                           0.004  bar <= 0.02  PASS
+  A/A server CPU |cand/pin - 1| batch 16                        0.070  bar <= 0.15  PASS
+== H4 exactness: 60 runs, 0 with any inexact stream, failed deep verify, bad range/selective read or failed ack: []
+== table (medians): arm spec batch | settled MB | journal MB | ingest-time MB | online MB | srv CPU s | ack p50/p99 ms | restore ms | GETs
+  append   ho-logs     1 |    5.75 |   5.03 |    340.3 |    60.5 |   30.37 |  0.73/ 2.49 |      45 |      9  (n=3)
+  locallog ho-logs     1 |    0.70 |   0.02 |      9.4 |     2.8 |    0.07 |  0.09/ 0.92 |      72 |      9  (n=3)
+  obj      ho-logs     1 |   22.02 |   5.09 |     40.0 |    37.1 |   24.75 |  0.61/ 2.02 |   14342 |  67462  (n=3)
+  append   ho-logs    16 |    1.26 |   0.52 |     39.2 |     5.8 |    2.13 |  0.81/ 2.88 |      52 |      9  (n=3)
+  locallog ho-logs    16 |    0.70 |   0.02 |      9.4 |     2.8 |    0.07 |  0.20/ 1.72 |      57 |      9  (n=3)
+  obj      ho-logs    16 |    2.55 |   0.52 |     11.3 |    11.3 |    1.79 |  0.74/ 2.39 |    1036 |   4217  (n=3)
+  pinobj   ho-logs    16 |    2.55 |   0.52 |     11.3 |    11.3 |    1.93 |  0.80/ 2.48 |    1054 |   4217  (n=3)
+  rewrite  ho-logs    16 |    1.19 |   0.50 |    434.8 |   164.8 |   11.98 |  3.48/ 8.52 |      39 |     15  (n=3)
+  append   ho-logs   256 |    0.73 |   0.05 |     36.7 |     3.6 |    0.38 |  1.81/ 7.49 |      56 |      9  (n=2)
+  locallog ho-logs   256 |    0.70 |   0.02 |      9.4 |     2.8 |    0.07 |  0.41/ 7.63 |      44 |      9  (n=2)
+  obj      ho-logs   256 |    0.87 |   0.05 |      9.5 |     9.5 |    0.18 |  1.03/ 8.72 |     121 |    266  (n=2)
+  append   ho-tele     1 |   14.48 |  13.68 |   1009.2 |   724.0 |   98.72 |  0.71/ 2.05 |      47 |      3  (n=3)
+  locallog ho-tele     1 |    0.80 |   0.02 |      7.8 |     1.8 |    0.05 |  0.09/ 0.46 |      65 |      3  (n=3)
+  obj      ho-tele     1 |   66.07 |  24.13 |    133.3 |    71.9 |   82.45 |  0.59/ 1.60 |   43224 | 183905  (n=3)
+  append   ho-tele    16 |    1.67 |   0.88 |     75.4 |     6.6 |    7.46 |  0.86/ 2.66 |      48 |      3  (n=3)
+  locallog ho-tele    16 |    0.80 |   0.02 |      7.8 |     1.8 |    0.05 |  0.10/ 0.69 |      46 |      3  (n=3)
+  obj      ho-tele    16 |    4.60 |   0.90 |     13.4 |    12.9 |    5.66 |  0.67/ 1.85 |    2898 |  11495  (n=3)
+  pinobj   ho-tele    16 |    4.62 |   0.90 |     13.4 |    12.9 |    5.29 |  0.62/ 1.82 |    2825 |  11495  (n=3)
+  rewrite  ho-tele    16 |    2.17 |   1.33 |   1286.3 |  1015.4 |   35.67 |  3.25/ 6.83 |      38 |      9  (n=3)
+  append   ho-tele   256 |    0.90 |   0.11 |     26.9 |    26.9 |    0.62 |  1.02/ 3.66 |      48 |      3  (n=2)
+  locallog ho-tele   256 |    0.80 |   0.02 |      7.8 |     1.8 |    0.06 |  0.29/ 1.87 |      38 |      3  (n=2)
+  obj      ho-tele   256 |    1.13 |   0.11 |      8.1 |     8.1 |    0.47 |  0.95/ 3.28 |     238 |    720  (n=2)
+ALL BARS PASS

@@ -143,7 +143,10 @@ def run_stream(name, recs, F, kinds, seed, out):
     rnd = random.Random(seed)
     # frozen query mix: time windows (1% and 10% of the time span, by record quantiles so dense
     # regions are queried as often as sparse ones), one series full span, one series in a 10% window, full restore
-    series_by_count = sorted(sid, key=lambda x: -sum(1 for r in recs if r[1] == x))
+    cnt = {}
+    for r in recs:
+        cnt[r[1]] = cnt.get(r[1], 0) + 1
+    series_by_count = sorted(sid, key=lambda x: -cnt[x])
     qs = []
     for _ in range(8):
         a = ts[rnd.randrange(len(ts))]
@@ -215,7 +218,10 @@ def run_external(name, recs, F, seed, out, kinds):
     ts = sorted(r[0] for r in recs)
     span_lo, span_hi = ts[0], ts[-1] + 1
     rnd = random.Random(seed)
-    series_by_count = sorted(sid, key=lambda x: -sum(1 for r in recs if r[1] == x))
+    cnt = {}
+    for r in recs:
+        cnt[r[1]] = cnt.get(r[1], 0) + 1
+    series_by_count = sorted(sid, key=lambda x: -cnt[x])
     qs = []
     for _ in range(8):
         a = ts[rnd.randrange(len(ts))]

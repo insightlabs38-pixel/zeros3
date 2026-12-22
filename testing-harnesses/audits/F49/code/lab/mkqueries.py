@@ -41,7 +41,10 @@ def main(spec, B, outp):
         ts = sorted(r[0] for r in recs)
         span_lo, span_hi = ts[0], ts[-1] + 1
         rnd = random.Random(4900 + len(recs))
-        series_by_count = sorted(sids, key=lambda x: -sum(1 for r in recs if r[1] == x))
+        cnt = {}
+        for r in recs:
+            cnt[r[1]] = cnt.get(r[1], 0) + 1
+        series_by_count = sorted(sids, key=lambda x: -cnt[x])
         mix = []
         for _ in range(8):
             a = ts[rnd.randrange(len(ts))]; mix.append(('time1pct', a, a + 0.01 * (span_hi - span_lo), None))

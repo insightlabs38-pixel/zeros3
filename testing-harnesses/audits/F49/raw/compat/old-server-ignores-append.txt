@@ -1,0 +1,8 @@
+pin put hello: 200
+pin append at 5: 200 
+pin object now: [ world]
+cand put hello: 200
+cand append at 5: 200 
+cand object now: [hello world]
+pin discovery /_zeros3/v1/info: no append_write_offset
+cand discovery /_zeros3/v1/info: "append_write_offset":true

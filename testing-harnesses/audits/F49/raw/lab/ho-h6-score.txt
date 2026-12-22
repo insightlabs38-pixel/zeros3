@@ -1,0 +1,26 @@
+H6a ho-tele: hybrid single-series fetched <= 0.33x ordered and stored <= 1.10x ordered
+  nab-realTraffic      series fetched 0.203  stored 1.116  FAIL
+  nab-realTweets       series fetched 0.102  stored 0.949  PASS
+  nab-realAdExchange   series fetched 0.173  stored 1.010  PASS
+H6b nginx (2660 series): series stored / ordered = 1.643 (bar >= 1.5) PASS
+H6c time1pct fetched: ordered <= hybrid on every held-out stream with more than one series
+  lh-Android           ordered    7428 hybrid   22391  PASS
+  lh-HPC               ordered   26736 hybrid   26570  FAIL (1.006)
+  lh-HealthApp         ordered    6944 hybrid   18478  PASS
+  lh-Mac               ordered   12817 hybrid   47805  PASS
+  lh-OpenStack         ordered    7516 hybrid   49974  PASS
+  lh-Proxifier         ordered   19279 hybrid   24769  PASS
+  lh-Thunderbird       ordered    5892 hybrid   35186  PASS
+  lh-Windows           ordered    8679 hybrid   14453  PASS
+  acc-nginx_logs       ordered   14103 hybrid   37457  PASS
+  nab-realTraffic      ordered    8530 hybrid   74663  PASS
+  nab-realTweets       ordered   13708 hybrid   47091  PASS
+  nab-realAdExchange   ordered   11901 hybrid   94591  PASS
+Typed Parquet (declared schema: time, series id, exact value text; zstd) vs ordered DEFLATE frames, telemetry:
+  nab-realTraffic      parquet-typed         stored 1.486 of ordered; series fetched 1.694; time1pct fetched 11.832; exact True
+  nab-realTraffic      parquet-typed-series  stored 1.476 of ordered; series fetched 1.511; time1pct fetched 12.988; exact True
+  nab-realTweets       parquet-typed         stored 1.025 of ordered; series fetched 1.025; time1pct fetched 4.017; exact True
+  nab-realTweets       parquet-typed-series  stored 1.782 of ordered; series fetched 0.301; time1pct fetched 75.355; exact True
+  nab-realAdExchange   parquet-typed         stored 1.284 of ordered; series fetched 1.284; time1pct fetched 10.159; exact True
+  nab-realAdExchange   parquet-typed-series  stored 1.232 of ordered; series fetched 1.150; time1pct fetched 10.356; exact True
+H6 overall: FAIL (as frozen; see lines above)
