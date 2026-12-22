@@ -95,63 +95,64 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      628    Content-defined chunking (CDC)
-//      905    Content-addressed chunk storage (CAS)
-//     3052    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11877    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13202    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14254    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    16951    Small-object segments (inline manifests, store level 11)
-//    18675    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    19449    Manifests (immutable, JSON)
-//    21193    Visibility journal (append-only, checksummed)
-//    23767    Store: format, namespace, and object CRUD
-//    24637    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    31263    Version history/restore, history pruning, ListObjectsV2
-//    32085    SigV4 authentication (header and presigned-URL)
-//    33360    Request payload checksums and S3-shaped XML error/response types
-//    34085    HTTP routing and S3 operation handlers
-//    34952    Conditional operations (PUT/GET/HEAD preconditions)
-//    36464    CopyObject
-//    36750    Multipart upload
-//    38740    Stats and reachability scanning
-//    43422    Verify
-//    44301    Store locking and safe offline GC
-//    44633    Offline compaction (`zeros3 compact`)
-//    46390    Pack reclamation and repacking (`zeros3 repack`)
-//    48731    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    49191    Online maintenance: epochs, pins, live GC and repack (B4)
-//    53596    Optimization scheduling: dirty families, bounded slices (DF27)
-//    54255    Physical tiers: status and pack movement (`zeros3 tier`)
-//    54768    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    56029    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    60464    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    63760    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    64742    Delta sync client, credentials, and parallel transfer
-//    69378    Bulk logical-chunk transport (v2)
-//    70319    Recursive directory sync
-//    71278    Remote replication (`zeros3 replicate`)
-//    72659    Peer-assisted corruption repair (`zeros3 repair`)
-//    73634    Namespace (prefix/bucket) replication
-//    76565    Copy-on-write namespace fork (`zeros3 fork`)
-//    76773    Snapshots and restore
-//    79329    Structural diff and inspect (introspection)
-//    81985    Portable snapshot bundles (`zeros3 bundle`)
-//    83829    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    84709    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   104792    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   118855    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   127417    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   128556    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   129993    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   131225    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   132680    Verified decoded-window cache (B9)
-//   135453    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   136798    Windowed and estimated similarity deltas (extracted dcore)
-//   139466    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   147648    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   153920    CLI dispatch, HTTP server/startup, and main
-//   174596    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      629    Content-defined chunking (CDC)
+//      906    Content-addressed chunk storage (CAS)
+//     3053    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11888    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13213    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14265    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    14919    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18259    Small-object segments (inline manifests, store level 11)
+//    19983    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    20757    Manifests (immutable, JSON)
+//    22501    Visibility journal (append-only, checksummed)
+//    25075    Store: format, namespace, and object CRUD
+//    25945    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    32571    Version history/restore, history pruning, ListObjectsV2
+//    33393    SigV4 authentication (header and presigned-URL)
+//    34668    Request payload checksums and S3-shaped XML error/response types
+//    35393    HTTP routing and S3 operation handlers
+//    36260    Conditional operations (PUT/GET/HEAD preconditions)
+//    37772    CopyObject
+//    38058    Multipart upload
+//    40048    Stats and reachability scanning
+//    44730    Verify
+//    45609    Store locking and safe offline GC
+//    45941    Offline compaction (`zeros3 compact`)
+//    47701    Pack reclamation and repacking (`zeros3 repack`)
+//    50045    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    50505    Online maintenance: epochs, pins, live GC and repack (B4)
+//    54910    Optimization scheduling: dirty families, bounded slices (DF27)
+//    55569    Physical tiers: status and pack movement (`zeros3 tier`)
+//    56082    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    57343    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    61778    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    65074    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    66056    Delta sync client, credentials, and parallel transfer
+//    70692    Bulk logical-chunk transport (v2)
+//    71633    Recursive directory sync
+//    72592    Remote replication (`zeros3 replicate`)
+//    73973    Peer-assisted corruption repair (`zeros3 repair`)
+//    74948    Namespace (prefix/bucket) replication
+//    77879    Copy-on-write namespace fork (`zeros3 fork`)
+//    78087    Snapshots and restore
+//    80643    Structural diff and inspect (introspection)
+//    83299    Portable snapshot bundles (`zeros3 bundle`)
+//    85143    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    86023    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   106106    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   120169    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   128731    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   129870    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   131307    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   132539    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   133994    Verified decoded-window cache (B9)
+//   136767    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   138112    Windowed and estimated similarity deltas (extracted dcore)
+//   140780    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   148962    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   155234    CLI dispatch, HTTP server/startup, and main
+//   175910    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -3111,6 +3112,8 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 //	codec 10 static   payload is one static-column block (DF135, section 4b3, store
 //	                  feature "packstatic") that decodes to exactly logical_len
 //	                  bytes; 0 < stored_len < logical_len
+//	codec 11 numeric  payload is one numeric record (DF139, section 4b5, store
+//	                  feature "packnum"); same length rules
 //
 // Any other codec is rejected, never interpreted. Records tile
 // the file exactly: the first payload follows the header and its record
@@ -3455,7 +3458,7 @@ func checkPackLengths(codec byte, stored, logical uint32) error {
 		ok = stored == logical
 	case packCodecDict, packCodecPresetDict:
 		ok = stored == logical && logical <= packDictMaxBytes+uint32(len(packDictCopyMagic))
-	case packCodecDeflate, packCodecBlocked, packCodecNative, packCodecStatic, packCodecRel:
+	case packCodecDeflate, packCodecBlocked, packCodecNative, packCodecStatic, packCodecRel, packCodecNum:
 		ok = stored > 0 && stored < logical
 	case packCodecRefPage:
 		ok = stored > 0 && stored <= logical && logical <= refPageSize
@@ -4128,7 +4131,7 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 	var storedMax, logicalMax uint32
 	for _, e := range entries {
 		storedMax = max(storedMax, e.stored)
-		if isBlockedCodec(e.codec) || e.codec == packCodecDeflate || e.codec == packCodecPreset || e.codec == packCodecStatic || e.codec == packCodecRel {
+		if isBlockedCodec(e.codec) || packSelfCoded(e.codec) || e.codec == packCodecPreset || e.codec == packCodecRel {
 			logicalMax = max(logicalMax, e.logical)
 		}
 	}
@@ -8150,7 +8153,7 @@ func (s *Store) repairScrubPack(ctx context.Context, file packInventoryFile, req
 		if issue.SHA256 != digest || issue.Length != e.logical || issue.Offset != e.off {
 			return 0, errors.New("scrub repair record differs from the authoritative index")
 		}
-		if e.codec != packCodecRaw && e.codec != packCodecDeflate && e.codec != packCodecStatic {
+		if e.codec != packCodecRaw && !packSelfCoded(e.codec) {
 			return 0, errors.New("targeted physical repair supports raw and independent compressed records")
 		}
 		var want, have [packRecordHeaderSize]byte
@@ -8191,7 +8194,7 @@ func (s *Store) repairScrubPack(ctx context.Context, file packInventoryFile, req
 						compressor = newBlockCompressor(true, 0)
 					}
 					var codec byte
-					compressor.static = e.codec == packCodecStatic
+					compressor.static, compressor.num = e.codec == packCodecStatic, e.codec == packCodecNum
 					stored, codec = compressor.encodeAlone(verified)
 					if codec != e.codec || len(stored) != int(e.stored) {
 						return errors.New("record could not be recoded with its original representation")
@@ -10355,7 +10358,7 @@ func (st *packState) readPackedRecordP(sum [32]byte, loc packLoc, h *packHandles
 	if err != nil {
 		return nil, nil, fmt.Errorf("pack: %w", err)
 	}
-	if h != nil && h.scratch && (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset || loc.codec == packCodecStatic || loc.codec == packCodecRel) && cap(data) > cap(h.out) {
+	if h != nil && h.scratch && (isBlockedCodec(loc.codec) || packSelfCoded(loc.codec) || loc.codec == packCodecPreset || loc.codec == packCodecRel) && cap(data) > cap(h.out) {
 		h.out = data[:0] // decoded into dst, or a larger buffer made for it: the next decode reuses it
 	}
 	return data, buf[rh:], nil
@@ -10419,6 +10422,14 @@ func decodePackPayloadD(codec byte, stored []byte, logical uint32, sum [32]byte,
 		data = dst[:logical]
 		if !scDecode(data, stored) {
 			return nil, fmt.Errorf("chunk %x: static payload is malformed or does not end at the declared length (%w)", sum, errChunkCorrupt)
+		}
+	} else if codec == packCodecNum {
+		if cap(dst) < int(logical) {
+			dst = make([]byte, logical)
+		}
+		data = dst[:logical]
+		if !nxDecode(data, stored) {
+			return nil, fmt.Errorf("chunk %x: numeric payload is malformed or does not end at the declared length (%w)", sum, errChunkCorrupt)
 		}
 	} else if codec == packCodecDeflate || codec == packCodecPreset {
 		if cap(dst) < int(logical) {
@@ -14905,6 +14916,1272 @@ func choosePackReference(batch []compactCandidate, read func([32]byte) ([]byte, 
 }
 
 // =============================================================================
+// 4b5. Numeric records: arrays of integers and floats coded by value (DF139)
+//
+// Arrays of numbers rarely repeat byte strings, so an LZ coder finds little in them, although neighbouring values
+// are close: DEFLATE leaves a terrain grid at half its size where the differences of neighbours take a fifth. A
+// numeric record undoes the array layout: the encoder finds the width of the elements, their alignment and byte
+// order from the bytes themselves (no container is parsed), predicts each value from earlier ones of the record and
+// codes what is left. Nothing is approximate: every step is a bijection on the bits (integer arithmetic modulo 2^w),
+// whatever they mean, so NaN payloads, signed zeros and arrays misread as another type come back as they were.
+//
+//	record  = layout | uvarint phase, L, M, decimals, divisor, base | phase bytes | tail bytes | residuals | corrections
+//	layout  = log2(width)(2) | big endian(1) | map(2) | predictor(3)
+//	map       0 the bits as an integer; 1 IEEE bits in numeric order; 2 decimal floats: k of the nearest k/10^decimals,
+//	          and in the corrections the distance from it in units of the last place (+128)
+//	          the mapped values are then base + divisor*q
+//	predictor 0 none; 1 a[i-L]; 2 a[i-L]+a[i-M]-a[i-L-M] (Lorenzo on a grid of rows of M, or second differences);
+//	          3 the mean of a[i-L] and a[i-M]; 4 third differences at L. What lies before the record is 0. Residuals are
+//	          stored plus 2^(w-1).
+//	residuals = 1 | column; n | n columns, by place modulo n (interleaved channels, rows of a table); or 128+n | the class
+//	          of every run of nxRun residuals (a column of section 4b3) | n columns: the scale of residuals varies along
+//	          a signal, and runs of one scale share a code
+//	column  = bins | per bin: uvarint lowest value from the last bin's, raw bits | 0 and the bin numbers as a column of 4b3,
+//	          or 1, uvarint length and a block of 4b3 (long runs of one bin) | raw bits of every value above its bin's lowest
+//
+// Bins cover the values that occur and are merged by dynamic programming over equal-count cuts, as in Pcodec
+// (Loncaric et al., 2025); splitting a residual into a coded class and raw low bits is fpzip's (Lindstrom and
+// Isenburg, 2006), here static so that a pure Go reader decodes it 2-4 times faster than DEFLATE. The only floating-point
+// operations a reader runs are one division and one rounding, both fixed by IEEE 754. Counts follow from the logical length, and
+// integrity is the record's SHA-256. The search is deterministic but not part of the format.
+// =============================================================================
+
+const (
+	packCodecNum   = byte(11) // numeric record
+	packNumFeature = "packnum"
+
+	nxMinRecord = 4 << 10 // tables and header take what shorter records gain
+)
+
+// packNumeric lets pack writers, samples and prices use numeric records (tests and ablations vary it).
+var packNumeric = true
+
+// packSelfCoded reports the codecs of compressed records that decode from their own payload alone, as a whole.
+func packSelfCoded(codec byte) bool {
+	return codec == packCodecDeflate || codec == packCodecStatic || codec == packCodecNum
+}
+
+var nxEncoders = sync.Pool{New: func() any { return new(nxEncoder) }}
+
+// nxRecord appends the numeric record of p to dst if it is shorter than below bytes.
+func nxRecord(dst, p []byte, below int) ([]byte, bool) {
+	if !packNumeric || len(p) < nxMinRecord {
+		return dst, false
+	}
+	e := nxEncoders.Get().(*nxEncoder)
+	defer nxEncoders.Put(e)
+	s, ok := e.pick(p, below)
+	if !ok {
+		return dst, false
+	}
+	n := len(dst)
+	dst = e.encode(dst, p, s)
+	return dst, len(dst)-n < below
+}
+
+// nxPrice estimates the length of that record from the search alone, or returns below.
+func nxPrice(p []byte, below int64) int64 {
+	if !packNumeric || len(p) < nxMinRecord {
+		return below
+	}
+	e := nxEncoders.Get().(*nxEncoder)
+	defer nxEncoders.Put(e)
+	if s, ok := e.pick(p, int(below)); ok {
+		return min(below, int64(s.est*float64(len(p))/8)+128)
+	}
+	return below
+}
+
+type nxWord interface {
+	uint8 | uint16 | uint32 | uint64
+}
+
+const (
+	nxMaxBins  = 128
+	nxMaxParts = 64  // columns by place
+	nxClasses  = 4   // columns by size
+	nxRun      = 32  // residuals of one class in a row
+	nxByClass  = 128 // flag of the layout byte
+	nxPlain    = 0   // bin numbers in one Huffman code
+	nxLZ       = 1   // as a block: long runs of one bin
+)
+
+const (
+	nxInt = iota // the bits as they are
+	nxOrd        // IEEE bits in numeric order
+	nxDec        // decimal fractions k/10^e
+)
+const (
+	nxNone = iota
+	nxLag
+	nxGrad // a[i-L]+a[i-M]-a[i-L-M]
+	nxAvg  // mean of a[i-L] and a[i-M]
+	nxCube // 3a-3b+c at lag L
+)
+
+type nxShape struct {
+	w, ph   int
+	be      bool
+	mp      int
+	dec     int
+	base, g uint64
+	pred    int
+	l, m    int
+	est     float64
+}
+
+func nxGet(p []byte, w int, be bool) uint64 {
+	switch w {
+	case 1:
+		return uint64(p[0])
+	case 2:
+		if be {
+			return uint64(binary.BigEndian.Uint16(p))
+		}
+		return uint64(binary.LittleEndian.Uint16(p))
+	case 4:
+		if be {
+			return uint64(binary.BigEndian.Uint32(p))
+		}
+		return uint64(binary.LittleEndian.Uint32(p))
+	}
+	if be {
+		return binary.BigEndian.Uint64(p)
+	}
+	return binary.LittleEndian.Uint64(p)
+}
+
+func nxMask(w int) uint64 { return ^uint64(0) >> (64 - 8*uint(w)) }
+
+func nxPredict(x []uint64, i int, pred, l, m int) uint64 {
+	at := func(k int) uint64 {
+		if k < 0 {
+			return 0
+		}
+		return x[k]
+	}
+	switch pred {
+	case nxLag:
+		return at(i - l)
+	case nxGrad:
+		return at(i-l) + at(i-m) - at(i-l-m)
+	case nxCube:
+		return 3*at(i-l) - 3*at(i-2*l) + at(i-3*l)
+	}
+	return 0
+}
+
+// signed mean, w-bit
+func nxMean(a, b uint64, sh uint) uint64 {
+	return uint64((int64(a<<sh)>>sh + int64(b<<sh)>>sh) >> 1)
+}
+
+var nxLog2 = func() (t [4096]float32) {
+	for i := range t {
+		t[i] = float32(math.Log2(float64(i)))
+	}
+	return
+}()
+
+func nxResid(x []uint64, i int, s *nxShape, mask uint64) uint64 {
+	if s.pred == nxAvg {
+		if i < s.m || i < s.l {
+			return (x[i] - nxPredict(x, i, nxLag, s.l, 0)) & mask
+		}
+		return (x[i] - nxMean(x[i-s.l], x[i-s.m], uint(64-8*s.w))) & mask
+	}
+	return (x[i] - nxPredict(x, i, s.pred, s.l, s.m)) & mask
+}
+
+var nxLog = func() (t [8193]float32) {
+	for i := 1; i < len(t); i++ {
+		t[i] = float32(float64(i) * math.Log2(float64(i)))
+	}
+	return
+}()
+
+// nxCost: estimated bits per element over sampled runs of x.
+func nxCost(x []uint64, s *nxShape, samples int) float64 {
+	n := len(x)
+	const run = 32
+	runs := max(1, min(samples/run, n/run))
+	step := n / runs
+	mask := nxMask(s.w)
+	var h [321]int32
+	cnt, raw := 0, 0
+	top := uint(8 * s.w)
+	for r := 0; r < runs; r++ {
+		b := r * step
+		for i := b; i < min(b+run, n); i++ {
+			v := nxResid(x, i, s, mask)
+			cnt++
+			if s.pred == nxNone {
+				if top > 8 {
+					h[v>>(top-8)]++
+				} else {
+					h[v]++
+				}
+				continue
+			}
+			v = (v << (64 - top))
+			z := uint64(int64(v)>>63) ^ v
+			z >>= 64 - top
+			k := bits.Len64(z)
+			h[256+k]++
+			raw += k // sign and the bits below the leading one
+		}
+	}
+	e, used := float64(nxLog[cnt]), 0
+	for _, c := range h {
+		if c > 0 {
+			used++
+			e -= float64(nxLog[c])
+		}
+	}
+	e += float64(used-1) * 0.72
+	if s.pred == nxNone {
+		raw = cnt * (int(top) - 8)
+	}
+	return (e + float64(raw)) / float64(cnt)
+}
+
+var nxP10 = func() (t [19]float64) {
+	p := 1.0
+	for i := range t {
+		t[i] = p
+		p *= 10
+	}
+	return
+}()
+
+// nxDecOf splits the float bits v into k and the distance, in units of the last place, from k/10^e.
+func nxDecOf(v uint64, w, e int) (k, adj uint64) {
+	if w == 4 {
+		f := math.RoundToEven(float64(math.Float32frombits(uint32(v))) * nxP10[e])
+		if !(math.Abs(f) < 1<<31) {
+			f = 0
+		}
+		return uint64(uint32(int32(f))), uint64(uint32(nxOrder(v, 4) - nxOrder(nxDecTo(uint64(uint32(int32(f))), 4, e), 4)))
+	}
+	f := math.RoundToEven(math.Float64frombits(v) * nxP10[e])
+	if !(math.Abs(f) < 1<<53) {
+		f = 0
+	}
+	return uint64(int64(f)), nxOrder(v, 8) - nxOrder(nxDecTo(uint64(int64(f)), 8, e), 8)
+}
+
+func nxDecTo(k uint64, w, e int) uint64 {
+	if w == 4 {
+		return uint64(math.Float32bits(float32(float64(int32(k)) / nxP10[e])))
+	}
+	return math.Float64bits(float64(int64(k)) / nxP10[e])
+}
+
+// nxDecimals finds the fewest decimals that give nearly all values.
+func nxDecimals(x []uint64, w int) (int, bool) {
+	step := max(1, len(x)/64)
+	for e := 0; e < 11; e++ {
+		bad, all, zero := 0, 0, 0
+		for i := 0; i < len(x); i += step {
+			all++
+			if x[i] == 0 {
+				zero++
+			}
+			if _, a := nxDecOf(x[i], w, e); a != 0 {
+				if bad++; bad > 12 {
+					break
+				}
+			}
+		}
+		if bad <= all/8 && zero < all*3/4 {
+			return e, true
+		}
+	}
+	return 0, false
+}
+
+type nxEncoder struct {
+	x, y, r   []uint64
+	adj       []uint64
+	tmp, tmp2 []uint64
+	raw       []byte
+	nadj      int
+	syms      []byte
+	parts     [][]uint64
+	bins      []nxBin
+}
+
+func (e *nxEncoder) load(p []byte, s *nxShape) {
+	n := (len(p) - s.ph) / s.w
+	e.x = slices.Grow(e.x[:0], n)[:n]
+	for i := range e.x {
+		e.x[i] = nxGet(p[s.ph+i*s.w:], s.w, s.be)
+	}
+}
+
+func nxOrder(v uint64, w int) uint64 {
+	top := uint64(1) << (8*w - 1)
+	if v&top != 0 {
+		return ^v & (top<<1 - 1)
+	}
+	return v | top
+}
+
+func nxGcd(a, b uint64) uint64 {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+
+// remap fills y with the mapped values of x.
+func (e *nxEncoder) remap(s *nxShape) {
+	e.y = slices.Grow(e.y[:0], len(e.x))[:len(e.x)]
+	e.nadj = 0
+	switch s.mp {
+	case nxInt:
+		copy(e.y, e.x)
+	case nxOrd:
+		for i, v := range e.x {
+			e.y[i] = nxOrder(v, s.w)
+		}
+	case nxDec:
+		e.adj, e.nadj = slices.Grow(e.adj[:0], len(e.x))[:len(e.x)], 0
+		for i, v := range e.x {
+			e.y[i], e.adj[i] = nxDecOf(v, s.w, s.dec)
+			if e.adj[i] != 0 {
+				e.nadj++
+			}
+		}
+	}
+	// a common divisor of the differences: v = base + g*q with q unsigned
+	s.base, s.g = 0, 1
+	g, lo := uint64(0), slices.Min(e.y)
+	for _, v := range e.y {
+		if g = nxGcd(v-lo, g); g == 1 {
+			break
+		}
+	}
+	if g > 1 {
+		s.g, s.base = g, lo%g
+		for i, v := range e.y {
+			e.y[i] = v / g
+		}
+	}
+}
+
+// nxRows looks for the distance of the row above: the residual of lag l at fixed places against the one m before it.
+func nxRows(x []uint64, s nxShape) (best nxShape) {
+	best = s
+	best.est = math.Inf(1)
+	n := len(x)
+	type cand struct {
+		m int
+		c int32
+	}
+	var top [4]cand
+	for i := range top {
+		top[i].c = 1 << 20
+	}
+	sh := 64 - 8*uint(s.w)
+	lim := n * 2 / 3
+	const pts = 48
+	var at [pts]int
+	var d [pts]uint64
+	r := make([]uint64, n) // residuals of lag l, at the top of the word
+	for i := s.l; i < n; i++ {
+		r[i] = (x[i] - x[i-s.l]) << sh
+	}
+	for k := range at {
+		at[k] = lim + s.l + 1 + (n-lim-s.l-2)*k/pts
+		d[k] = r[at[k]]
+	}
+	for m := 1; m+s.l < lim; m++ {
+		if m == s.l {
+			continue
+		}
+		t := int32(0)
+		for k := 0; k < pts; k += 12 {
+			for j := k; j < k+12; j++ {
+				v := d[j] - r[at[j]-m]
+				t += int32(bits.Len64(uint64(int64(v)>>63) ^ v))
+			}
+			if t*pts > top[3].c*int32(k+12)+pts*24 { // already worse by half a bit a point
+				t = 1 << 20
+				break
+			}
+		}
+		if t < top[3].c {
+			top[3] = cand{m, t}
+			for j := 3; j > 0 && top[j].c < top[j-1].c; j-- {
+				top[j], top[j-1] = top[j-1], top[j]
+			}
+		}
+	}
+	for _, c := range top {
+		if c.m == 0 {
+			continue
+		}
+		for _, p := range [...]int{nxGrad, nxAvg} {
+			t := s
+			t.pred, t.m = p, c.m
+			if t.est = nxCost(x, &t, 1024); t.est < best.est {
+				best = t
+			}
+		}
+	}
+	return
+}
+
+// spread estimates the bits per element of the residuals of x under s, coded in bins: 32 of equal count over a sample.
+func (e *nxEncoder) spread(x []uint64, s *nxShape) float64 {
+	mask := nxMask(s.w)
+	if s.w == 1 {
+		var h [256]int
+		for i := range x {
+			h[nxResid(x, i, s, mask)]++
+		}
+		t := float64(len(x)) * math.Log2(float64(len(x)))
+		for _, c := range h {
+			if c > 1 {
+				t -= float64(c) * math.Log2(float64(c))
+			}
+		}
+		return t / float64(len(x))
+	}
+	half := uint64(0)
+	if s.pred != nxNone {
+		half = mask>>1 + 1
+	}
+	runs := min(32, len(x)/16)
+	step := len(x) / runs
+	q := e.r[:0]
+	for r := range runs {
+		for i := r * step; i < r*step+16; i++ {
+			q = append(q, (nxResid(x, i, s, mask)+half)&mask)
+		}
+	}
+	e.r = q
+	slices.Sort(q)
+	_, c := nxBins(q, nil, 32, 1.1, 0)
+	return c / float64(len(q))
+}
+
+// pick finds the shape of p, if one may code it in fewer than below bytes.
+func (e *nxEncoder) pick(p []byte, below int) (nxShape, bool) {
+	if len(p) < 2048 { // tables and header take what is gained
+		return nxShape{}, false
+	}
+	goal := 8 * float64(below) / float64(len(p)) // bits per byte
+	var c [29]nxShape
+	k := 0
+	for _, w := range [...]int{1, 2, 4, 8} {
+		for ph := 0; ph < w; ph++ {
+			for _, be := range [...]bool{false, true} {
+				if w == 1 && be {
+					continue
+				}
+				s := nxShape{w: w, ph: ph, be: be, g: 1}
+				e.sample(p, &s, 512)
+				s.est = nxCost(e.x, &s, 512)
+				s.pred, s.l = nxLag, 1
+				s.est = min(s.est, nxCost(e.x, &s, 512)) / float64(w)
+				c[k] = s
+				k++
+			}
+		}
+	}
+	slices.SortStableFunc(c[:], func(a, b nxShape) int { return cmp.Compare(a.est, b.est) })
+	if c[0].est > 7.7 || c[0].est > goal*1.25 {
+		return c[0], false
+	}
+	best := nxShape{est: math.Inf(1)}
+	for _, s := range c[:4] {
+		if s.est > c[0].est*1.15 {
+			break
+		}
+		e.load(p, &s)
+		if len(e.x) < 128 {
+			break
+		}
+		s.pred, s.l = nxNone, 0
+		s.est = e.spread(e.x, &s) / float64(s.w)
+		if s.est < best.est {
+			best = s
+		}
+		cl := s
+		cl.est = math.Inf(1)
+		for l := 1; l <= 64; l++ {
+			t := s
+			t.pred, t.l = nxLag, l
+			if t.est = nxCost(e.x, &t, 256) / float64(s.w); t.est < cl.est*1.05 {
+				if t.est = nxCost(e.x, &t, 1024) / float64(s.w); t.est < cl.est*0.995 {
+					cl = t
+				}
+			}
+		}
+		if cl.est = e.spread(e.x, &cl) / float64(s.w); cl.est < best.est {
+			best = cl
+		}
+	}
+	e.load(p, &best)
+	w := float64(best.w)
+	base := best
+	best.est = math.Inf(1)
+	maps := [3]int{nxInt, nxOrd, nxDec}
+	nm, dec := 1, 0
+	if best.w >= 2 {
+		nm = 2
+	}
+	if best.w >= 4 {
+		if d, ok := nxDecimals(e.x, best.w); ok {
+			dec, nm = d, 3
+		}
+	}
+	mapped := -1
+	for _, mp := range maps[:nm] {
+		s := base
+		s.mp, s.dec = mp, dec
+		e.remap(&s)
+		mapped = mp
+		extra := float64(e.nadj) * 8 / float64(len(e.y))
+		try := func(pred, l, m int) float64 {
+			t := s
+			t.pred, t.l, t.m = pred, l, m
+			t.est = e.spread(e.y, &t)
+			if t.est += extra; t.est < best.est*0.997 {
+				best = t
+			}
+			return t.est
+		}
+		try(nxNone, 0, 0)
+		l0 := max(1, base.l)
+		lc := try(nxLag, l0, 0)
+		if l0 > 1 {
+			if c := try(nxLag, 1, 0); c < lc {
+				l0 = 1
+			}
+		}
+		try(nxGrad, l0, l0)
+		try(nxCube, l0, 0)
+		if l0 > 1 {
+			try(nxGrad, l0, 1)
+		}
+	}
+	if best.pred != nxNone { // correlated along one dimension: along a second?
+		if mapped != best.mp {
+			s := best
+			e.remap(&s)
+		}
+		extra := 0.0
+		if best.mp == nxDec {
+			extra = float64(e.nadj) * 8 / float64(len(e.y))
+		}
+		r := nxRows(e.y, best)
+		if r.est = e.spread(e.y, &r); r.est+extra < best.est*0.99 {
+			best = r
+		}
+	}
+	best.est /= w
+	return best, best.est < min(7.5, goal*1.03)
+}
+
+// sample loads runs of 32 elements (contiguous parts of p) into x.
+func (e *nxEncoder) sample(p []byte, s *nxShape, samples int) {
+	n := (len(p) - s.ph) / s.w
+	runs := max(1, min(samples/32, n/32))
+	step := n / runs
+	e.x = e.x[:0]
+	for r := range runs {
+		for i := r * step; i < min(r*step+32, n); i++ {
+			e.x = append(e.x, nxGet(p[s.ph+i*s.w:], s.w, s.be))
+		}
+	}
+}
+
+type nxBin struct {
+	lo uint64
+	n  uint8
+}
+
+// bins partitions the sorted values v.
+func nxBins(v []uint64, dst []nxBin, k int, wide, head float64) ([]nxBin, float64) {
+	n := len(v)
+	var cut [nxMaxBins + 4]int
+	nc := 0
+	for i := 1; i <= k && nc < nxMaxBins; i++ {
+		e := i * n / k
+		if e < n { // never inside a run of equal values
+			if v[e] == v[e-1] {
+				lo, _ := slices.BinarySearch(v, v[e])
+				hi, _ := slices.BinarySearchFunc(v, v[e], func(a, b uint64) int {
+					if a <= b {
+						return -1
+					}
+					return 1
+				})
+				if lo > cut[nc] && (hi-lo > n/(2*k) || lo > e-n/(2*k)) {
+					nc++
+					cut[nc] = lo
+				}
+				if e = lo; hi-lo > n/(2*k) {
+					e = hi
+				}
+			}
+		}
+		if e > cut[nc] {
+			nc++
+			cut[nc] = e
+		}
+	}
+	if cut[nc] < n {
+		nc++
+		cut[nc] = n
+	}
+	var cost [nxMaxBins + 4]float64
+	var from [nxMaxBins + 4]int
+	lc := func(c int) float64 {
+		if c < len(nxLog2) {
+			return float64(nxLog2[c])
+		}
+		return math.Log2(float64(c))
+	}
+	ln := lc(n)
+	for j := 1; j <= nc; j++ {
+		cost[j] = math.Inf(1)
+		for i := j - 1; i >= 0; i-- {
+			c := float64(cut[j] - cut[i])
+			r := v[cut[j]-1] - v[cut[i]]
+			w := float64(bits.Len64(r))
+			if wide > 1 { // a sample: the range is wider, and not a power of two
+				w = math.Log2(float64(r)*wide + 1)
+			}
+			t := cost[i] + c*(ln-lc(cut[j]-cut[i])+w) + head*(14+float64(bits.Len64(v[cut[i]]-v[max(0, cut[i]-1)])))
+			if t < cost[j] {
+				cost[j], from[j] = t, i
+			}
+		}
+	}
+	dst = dst[:0]
+	for j := nc; j > 0; j = from[j] {
+		i := from[j]
+		dst = append(dst, nxBin{v[cut[i]], uint8(bits.Len64(v[cut[j]-1] - v[cut[i]]))})
+	}
+	slices.Reverse(dst)
+	return dst, cost[nc]
+}
+
+// encode appends p coded in shape s.
+func (e *nxEncoder) encode(dst, p []byte, s nxShape) []byte {
+	e.load(p, &s)
+	e.remap(&s)
+	n := len(e.x)
+	f := byte(bits.TrailingZeros(uint(s.w))) | byte(s.mp)<<3 | byte(s.pred)<<5
+	if s.be {
+		f |= 4
+	}
+	dst = append(dst, f)
+	for _, v := range [...]uint64{uint64(s.ph), uint64(s.l), uint64(s.m), uint64(s.dec), s.g, s.base} {
+		dst = binary.AppendUvarint(dst, v)
+	}
+	dst = append(dst, p[:s.ph]...)
+	dst = append(dst, p[s.ph+n*s.w:]...)
+	mask := nxMask(s.w)
+	half := uint64(0)
+	if s.pred != nxNone {
+		half = mask>>1 + 1
+	}
+	e.r = slices.Grow(e.r[:0], n)[:n]
+	for i := range e.r {
+		e.r[i] = (nxResid(e.y, i, &s, mask) + half) & mask
+	}
+	head := len(dst)
+	dst = e.columns(append(dst, 1), 1, e.r)
+	if s.l > 1 && s.l <= nxMaxParts && n/s.l >= 256 {
+		dst = nxShorter(dst, head, e.byPlace(nil, s.l))
+	} else if s.pred != nxNone && n >= 2048 {
+		dst = nxShorter(dst, head, e.byClass(nil, half))
+	}
+	if s.mp == nxDec {
+		for i := range e.adj {
+			e.adj[i] = (e.adj[i] + 128) & mask
+		}
+		dst = e.columns(dst, 1, e.adj)
+	}
+	return dst
+}
+
+// nxShorter keeps the shorter of dst[head:] and b.
+func nxShorter(dst []byte, head int, b []byte) []byte {
+	if len(b) < len(dst)-head {
+		return append(dst[:head], b...)
+	}
+	return dst
+}
+
+// split starts t empty parts.
+func (e *nxEncoder) split(t int) {
+	for len(e.parts) < t {
+		e.parts = append(e.parts, nil)
+	}
+	for i := range e.parts {
+		e.parts[i] = e.parts[i][:0]
+	}
+}
+
+// byPlace codes the residuals in one column per place modulo t.
+func (e *nxEncoder) byPlace(dst []byte, t int) []byte {
+	e.split(t)
+	for i, v := range e.r {
+		e.parts[i%t] = append(e.parts[i%t], v)
+	}
+	return e.columns(append(dst, byte(t)), t, nil)
+}
+
+// byClass codes them in nxClasses columns: runs of nxRun residuals by the quartile of their mean size.
+func (e *nxEncoder) byClass(dst []byte, half uint64) []byte {
+	run := func(b int) []uint64 { return e.r[b*nxRun : min(len(e.r), (b+1)*nxRun)] }
+	size := make([]float32, (len(e.r)+nxRun-1)/nxRun)
+	for b := range size {
+		sum := 0.0
+		for _, v := range run(b) {
+			sum += math.Abs(float64(int64(v - half)))
+		}
+		size[b] = float32(sum) / float32(len(run(b)))
+	}
+	o := slices.Clone(size)
+	slices.Sort(o)
+	e.split(nxClasses)
+	cls := make([]byte, len(size))
+	for b, v := range size {
+		for k := 1; k < nxClasses; k++ {
+			if v > o[k*len(o)/nxClasses] {
+				cls[b] = byte(k)
+			}
+		}
+		e.parts[cls[b]] = append(e.parts[cls[b]], run(b)...)
+	}
+	sc := scEncoders.Get().(*scEncoder)
+	dst = sc.arr(append(dst, nxByClass|nxClasses), cls)
+	scEncoders.Put(sc)
+	return e.columns(dst, nxClasses, nil)
+}
+
+// columns appends one column of v, or one for each of the first t parts.
+func (e *nxEncoder) columns(dst []byte, t int, v []uint64) []byte {
+	sc := scEncoders.Get().(*scEncoder)
+	defer scEncoders.Put(sc)
+	for g := range t {
+		if v == nil || g > 0 {
+			v = e.parts[g]
+		}
+		if len(v) == 0 {
+			dst = append(dst, 0)
+			v = nil
+			continue
+		}
+		e.tmp = append(e.tmp[:0], v...)
+		e.sortTmp()
+		srt := e.tmp
+		bs, _ := nxBins(srt, e.bins, min(nxMaxBins, max(1, len(srt)/32)), 1, 1)
+		e.bins = bs
+		dst = append(dst, byte(len(bs)))
+		last := uint64(0)
+		for _, b := range bs {
+			dst = append(binary.AppendUvarint(dst, b.lo-last), b.n)
+			last = b.lo
+		}
+		e.syms = e.syms[:0]
+		w := scWriter{b: e.raw[:0]}
+		var h [256]int
+		for _, x := range v {
+			j, hi := 0, len(bs)
+			for hi-j > 1 {
+				if m := (j + hi) / 2; bs[m].lo <= x {
+					j = m
+				} else {
+					hi = m
+				}
+			}
+			e.syms = append(e.syms, byte(j))
+			h[j]++
+			w.put64(x-bs[j].lo, uint(bs[j].n))
+		}
+		e.raw = w.flush()
+		head := len(dst)
+		dst = sc.arr(append(dst, nxPlain), e.syms)
+		if slices.Max(h[:]) > len(v)/2 { // a Huffman code gives no symbol less than a bit
+			if b := sc.block(nil, e.syms); len(b)+4 < len(dst)-head {
+				dst = append(binary.AppendUvarint(append(dst[:head], nxLZ), uint64(len(b))), b...)
+			}
+		}
+		dst = append(dst, e.raw...)
+		v = nil
+	}
+	return dst
+}
+
+// sortTmp sorts tmp by its bytes that differ.
+func (e *nxEncoder) sortTmp() {
+	v := e.tmp
+	if len(v) < 256 {
+		slices.Sort(v)
+		return
+	}
+	or, and := uint64(0), ^uint64(0)
+	for _, x := range v {
+		or |= x
+		and &= x
+	}
+	t := slices.Grow(e.tmp2[:0], len(v))[:len(v)]
+	for sh := uint(0); sh < 64; sh += 8 {
+		if (or^and)>>sh&255 == 0 {
+			continue
+		}
+		var at [256]int32
+		for _, x := range v {
+			at[x>>sh&255]++
+		}
+		n := int32(0)
+		for i, c := range at {
+			at[i] = n
+			n += c
+		}
+		for _, x := range v {
+			k := x >> sh & 255
+			t[at[k]] = x
+			at[k]++
+		}
+		v, t = t, v
+	}
+	e.tmp, e.tmp2 = v, t
+}
+
+// ---- decoder ----
+
+type nxDecoder struct {
+	syms []byte
+	cls  []byte
+	b8   nxBuf[uint8]
+	b16  nxBuf[uint16]
+	b32  nxBuf[uint32]
+	b64  nxBuf[uint64]
+	sc   scDecoder
+	lz   scDecoder
+}
+type nxBuf[T nxWord] struct {
+	v, x, adj []T
+	lo        [256]T
+	n         [256]uint8
+}
+
+var nxDecoders = sync.Pool{New: func() any { return new(nxDecoder) }}
+
+type nxHead struct {
+	mp, pred, l, m, dec int
+	g, base             uint64
+	be                  bool
+}
+
+func nxDecode(out, b []byte) bool {
+	d := nxDecoders.Get().(*nxDecoder)
+	defer nxDecoders.Put(d)
+	if len(b) < 9 {
+		return false
+	}
+	f := b[0]
+	w := 1 << (f & 3)
+	h := nxHead{mp: int(f >> 3 & 3), pred: int(f >> 5), be: f&4 != 0}
+	b = b[1:]
+	var u [6]uint64
+	for i := range u {
+		v, k := binary.Uvarint(b)
+		if k <= 0 {
+			return false
+		}
+		u[i], b = v, b[k:]
+	}
+	if u[0] >= uint64(w) || u[1] > uint64(len(out)) || u[2] > uint64(len(out)) || u[3] >= uint64(len(nxP10)) || h.mp > nxDec || h.mp == nxDec && w < 4 || h.pred > nxCube || h.pred != nxNone && u[1] == 0 || (h.pred == nxGrad || h.pred == nxAvg) && u[2] == 0 {
+		return false
+	}
+	ph := int(u[0])
+	h.l, h.m, h.dec, h.g, h.base = int(u[1]), int(u[2]), int(u[3]), u[4], u[5]
+	if len(out) < ph+w {
+		return false
+	}
+	n := (len(out) - ph) / w
+	tail := len(out) - ph - n*w
+	if len(b) < ph+tail {
+		return false
+	}
+	copy(out, b[:ph])
+	copy(out[ph+n*w:], b[ph:ph+tail])
+	b = b[ph+tail:]
+	o := out[ph : ph+n*w]
+	switch w {
+	case 1:
+		return nxRunDec(d, &d.b8, o, b, n, &h)
+	case 2:
+		return nxRunDec(d, &d.b16, o, b, n, &h)
+	case 4:
+		return nxRunDec(d, &d.b32, o, b, n, &h)
+	}
+	return nxRunDec(d, &d.b64, o, b, n, &h)
+}
+
+// column decodes one column of len(v) values.
+func nxColumn[T nxWord](d *nxDecoder, t *nxBuf[T], v []T, b []byte) ([]byte, bool) {
+	if len(b) < 2 {
+		return nil, false
+	}
+	nb := int(b[0])
+	b = b[1:]
+	if nb == 0 {
+		return b, len(v) == 0
+	}
+	last, top := T(0), uint8(0)
+	clear(t.n[:])
+	clear(t.lo[:])
+	for i := range nb {
+		x, k := binary.Uvarint(b)
+		if k <= 0 || k >= len(b) || b[k] > uint8(nxWidth(last)) {
+			return nil, false
+		}
+		last += T(x)
+		t.lo[i], t.n[i] = last, b[k]
+		top = max(top, b[k])
+		b = b[k+1:]
+	}
+	if len(b) < 1 {
+		return nil, false
+	}
+	d.syms = scGrow(d.syms, len(v))
+	s, ok := d.syms[:len(v)], false
+	switch b[0] {
+	case nxPlain:
+		if b, ok = d.sc.arr(s, b[1:]); !ok {
+			return nil, false
+		}
+	case nxLZ:
+		n, k := binary.Uvarint(b[1:])
+		if k <= 0 || n > uint64(len(b)-1-k) || !d.lz.lz(s, b[1+k:1+k+int(n)]) {
+			return nil, false
+		}
+		b = b[1+k+int(n):]
+	default:
+		return nil, false
+	}
+	p, i := uint(0), 0
+	if top == 0 {
+		for i, c := range s {
+			v[i] = t.lo[c]
+		}
+		return b, true
+	}
+	v = v[:len(s)]
+	if top <= 14 && len(b) >= 8 { // four values to a load
+		for lim := uint(len(b)-8) * 8; i+4 <= len(s) && p <= lim; i += 4 {
+			x := binary.LittleEndian.Uint64(b[p>>3:]) >> (p & 7)
+			c, o := (*[4]uint8)(s[i:]), (*[4]T)(v[i:])
+			n0, n1, n2, n3 := t.n[c[0]]&15, t.n[c[1]]&15, t.n[c[2]]&15, t.n[c[3]]&15
+			o[0] = t.lo[c[0]] + T(x&(1<<n0-1))
+			x >>= n0
+			o[1] = t.lo[c[1]] + T(x&(1<<n1-1))
+			x >>= n1
+			o[2] = t.lo[c[2]] + T(x&(1<<n2-1))
+			x >>= n2
+			o[3] = t.lo[c[3]] + T(x&(1<<n3-1))
+			p += uint(n0 + n1 + n2 + n3)
+		}
+	}
+	if top <= 28 && len(b) >= 8 {
+		for lim := uint(len(b)-8) * 8; i+2 <= len(s) && p <= lim; i += 2 {
+			x := binary.LittleEndian.Uint64(b[p>>3:]) >> (p & 7)
+			c, c1 := s[i], s[i+1]
+			n, n1 := t.n[c]&63, t.n[c1]&63
+			v[i] = t.lo[c] + T(x&(1<<n-1))
+			v[i+1] = t.lo[c1] + T(x>>n&(1<<n1-1))
+			p += uint(n) + uint(n1)
+		}
+	} else if top <= 57 && len(b) >= 8 {
+		for lim := uint(len(b)-8) * 8; i < len(s) && p <= lim; i++ {
+			c := s[i]
+			n := t.n[c] & 63
+			v[i] = t.lo[c] + T(binary.LittleEndian.Uint64(b[p>>3:])>>(p&7)&(1<<n-1))
+			p += uint(n)
+		}
+	}
+	for ; i < len(s); i++ {
+		c := s[i]
+		n := uint(t.n[c])
+		x := scLoad(b, p)
+		if n > 32 {
+			x = x&(1<<32-1) | scLoad(b, p+32)<<32
+		}
+		if n < 64 {
+			x &= 1<<n - 1
+		}
+		v[i] = t.lo[c] + T(x)
+		p += n
+	}
+	if n := (p + 7) >> 3; n <= uint(len(b)) {
+		return b[n:], true
+	}
+	return nil, false
+}
+
+func nxRunDec[T nxWord](d *nxDecoder, t *nxBuf[T], out, b []byte, n int, h *nxHead) bool {
+	if len(b) < 1 {
+		return false
+	}
+	kind := int(b[0])
+	b = b[1:]
+	t.v = slices.Grow(t.v[:0], n)[:n]
+	var ok bool
+	x := t.v
+	switch {
+	case kind == 1:
+		if b, ok = nxColumn(d, t, x, b); !ok {
+			return false
+		}
+	case kind == 0 || kind == nxByClass || kind > nxByClass+16 || kind > nxMaxParts && kind < nxByClass:
+		return false
+	case kind < nxByClass:
+		t.x = slices.Grow(t.x[:0], n)[:n]
+		at := 0
+		for g := range kind {
+			c := (n - g + kind - 1) / kind
+			v := t.x[at : at+c]
+			at += c
+			if b, ok = nxColumn(d, t, v, b); !ok {
+				return false
+			}
+			for i, k := 0, g; i < len(v) && k < len(x); i, k = i+1, k+kind {
+				x[k] = v[i]
+			}
+		}
+	default:
+		kind -= nxByClass
+		nb := (n + nxRun - 1) / nxRun
+		d.cls = scGrow(d.cls, nb)
+		cls := d.cls[:nb]
+		if b, ok = d.sc.arr(cls, b); !ok {
+			return false
+		}
+		var cnt, pos [17]int
+		for _, c := range cls {
+			if int(c) >= kind {
+				return false
+			}
+			cnt[c] += nxRun
+		}
+		cnt[cls[nb-1]] -= nb*nxRun - n
+		t.x = slices.Grow(t.x[:0], n)[:n]
+		at := 0
+		for g := range kind {
+			pos[g] = at
+			at += cnt[g]
+			if b, ok = nxColumn(d, t, t.x[pos[g]:at], b); !ok {
+				return false
+			}
+		}
+		for i, c := range cls {
+			q := x[i*nxRun : min(n, (i+1)*nxRun)]
+			p := t.x[pos[c]:]
+			if len(q) == nxRun && len(p) >= nxRun {
+				*(*[nxRun]T)(q) = *(*[nxRun]T)(p)
+			} else {
+				copy(q, p)
+			}
+			pos[c] += nxRun
+		}
+	}
+	w := nxWidth(T(0))
+	half := T(1) << (w - 1)
+	switch h.pred {
+	case nxLag:
+		if h.l == 1 {
+			c := T(0)
+			for i := range x {
+				c += x[i] - half
+				x[i] = c
+			}
+			break
+		}
+		for i := range min(h.l, n) {
+			x[i] -= half
+		}
+		if h.l < n {
+			a, c := x[:n-h.l], x[h.l:]
+			for i := range min(len(a), len(c)) {
+				c[i] += a[i] - half
+			}
+		}
+	case nxGrad:
+		if h.l == 1 && h.m == 1 {
+			c, e := T(0), T(0)
+			for i := range x {
+				e += x[i] - half
+				c += e
+				x[i] = c
+			}
+			break
+		}
+		l, m := h.l, h.m
+		i := 0
+		for ; i < min(l+m, n); i++ {
+			v := x[i] - half
+			if i >= l {
+				v += x[i-l]
+			}
+			if i >= m {
+				v += x[i-m]
+			}
+			x[i] = v
+		}
+		if i < n {
+			r := x[i:]
+			a, c, e := x[i-l:][:len(r)], x[i-m:][:len(r)], x[i-l-m:][:len(r)]
+			for i := range r {
+				r[i] += a[i] + c[i] - e[i] - half
+			}
+		}
+	case nxAvg:
+		for i := range x {
+			v := x[i] - half
+			if i >= h.l && i >= h.m {
+				v += nxMeanT(x[i-h.l], x[i-h.m])
+			} else if i >= h.l {
+				v += x[i-h.l]
+			}
+			x[i] = v
+		}
+	case nxCube:
+		for i := range x {
+			v := x[i] - half
+			if i >= h.l {
+				v += 3 * x[i-h.l]
+			}
+			if i >= 2*h.l {
+				v -= 3 * x[i-2*h.l]
+			}
+			if i >= 3*h.l {
+				v += x[i-3*h.l]
+			}
+			x[i] = v
+		}
+	}
+	if h.g != 1 {
+		g, c := T(h.g), T(h.base)
+		for i := range x {
+			x[i] = x[i]*g + c
+		}
+	}
+	switch h.mp {
+	case nxOrd:
+		for i, v := range x {
+			s := v >> (w - 1) // 1: positive
+			x[i] = v ^ (half | (s - 1))
+		}
+	case nxDec:
+		t.adj = slices.Grow(t.adj[:0], n)[:n]
+		if b, ok = nxColumn(d, t, t.adj, b); !ok {
+			return false
+		}
+		nxToFloat(x, t.adj, h.dec)
+	}
+	if len(b) != 0 {
+		return false
+	}
+	nxStore(out, x, h.be)
+	return true
+}
+
+func nxMeanT[T nxWord](a, b T) T {
+	w := 64 - nxWidth(a)
+	return T((int64(uint64(a)<<w)>>w + int64(uint64(b)<<w)>>w) >> 1)
+}
+
+func nxOrdT[T nxWord](v T) T {
+	w := nxWidth(v)
+	return v ^ (T(1)<<(w-1) | -(v >> (w - 1)))
+}
+
+func nxToFloat[T nxWord](x, adj []T, e int) {
+	adj = adj[:len(x)]
+	if nxWidth(T(0)) == 32 {
+		p := nxP10[e]
+		for i, k := range x {
+			v := T(math.Float32bits(float32(float64(int32(k)) / p)))
+			if a := adj[i] - 128; a != 0 {
+				v = nxUnord(nxOrdT(v) + a)
+			}
+			x[i] = v
+		}
+		return
+	}
+	p := nxP10[e]
+	for i, k := range x {
+		v := T(math.Float64bits(float64(int64(k)) / p))
+		if a := adj[i] - 128; a != 0 {
+			v = nxUnord(nxOrdT(v) + a)
+		}
+		x[i] = v
+	}
+}
+
+func nxUnord[T nxWord](v T) T {
+	w := nxWidth(v)
+	return v ^ (T(1)<<(w-1) | (v>>(w-1) - 1))
+}
+
+func nxStore[T nxWord](out []byte, x []T, be bool) {
+	switch nxWidth(T(0)) {
+	case 8:
+		for i, v := range x[:min(len(x), len(out))] {
+			out[i] = byte(v)
+		}
+	case 16:
+		for len(x) >= 4 && len(out) >= 8 {
+			v := uint64(x[0]) | uint64(x[1])<<16 | uint64(x[2])<<32 | uint64(x[3])<<48
+			if be {
+				v = v>>8&0x00ff00ff00ff00ff | v&0x00ff00ff00ff00ff<<8
+			}
+			binary.LittleEndian.PutUint64(out, v)
+			x, out = x[4:], out[8:]
+		}
+		for _, v := range x {
+			if be {
+				binary.BigEndian.PutUint16(out, uint16(v))
+			} else {
+				binary.LittleEndian.PutUint16(out, uint16(v))
+			}
+			out = out[2:]
+		}
+	case 32:
+		for _, v := range x {
+			if be {
+				binary.BigEndian.PutUint32(out, uint32(v))
+			} else {
+				binary.LittleEndian.PutUint32(out, uint32(v))
+			}
+			out = out[4:]
+		}
+	case 64:
+		for _, v := range x {
+			if be {
+				binary.BigEndian.PutUint64(out, uint64(v))
+			} else {
+				binary.LittleEndian.PutUint64(out, uint64(v))
+			}
+			out = out[8:]
+		}
+	}
+}
+
+func nxWidth[T nxWord](T) uint { return uint(bits.Len64(uint64(^T(0)))) }
+
+// =============================================================================
 // 4c. Coalesced packed reads
 //
 // A sequential GET walks an object's chunks in manifest order. With a
@@ -15372,6 +16649,9 @@ const packPriceLevel = 6
 // save on it (scPrice). Without that a chunk already stored would look a tenth cheaper than the delta to replace it.
 func packPriceLen(data []byte) int64 {
 	d := packDeflateLen(data)
+	if n := nxPrice(data, d); n < d-d/8 && n <= int64(len(data)-len(data)/16) {
+		return n
+	}
 	if packStaticRecords && len(data) > packPresetMaxRecord && float64(d) < dwDcore_entropyRatio(data)*float64(len(data))*7/8 {
 		return scPrice(d) // only repeats give a static block its advantage: skewed bytes without them (planes of floats) gain nothing
 	}
@@ -15459,6 +16739,9 @@ type packCompressor struct {
 	// pack is staged; prices and samples stay DEFLATE's, an upper bound for a tenth of the encoding work.
 	static bool
 	sbuf   []byte
+	// num does the same for numeric records (DF139); samples set it too, since nothing else sees what those save.
+	num  bool
+	nbuf []byte
 	// ref is the constructed reference of the pack being staged (DF132); its records are coded relative to it.
 	ref           *packRefEnc
 	rbuf          packCompressorBuf
@@ -15534,12 +16817,16 @@ func (c *packCompressor) encode(data []byte) ([]byte, byte) {
 	if c.native {
 		out, ok := c.encodeNative(data)
 		if !ok {
-			return c.encodeIndependent(data)
+			return c.encodeAlone(data)
 		}
 		// DEFLATE wins the rare record it codes smaller, so packPriceLen (the
 		// DEFLATE price planners use) bounds every cold record from above.
 		if d, codec := c.encodeIndependentBelow(data, len(out)); codec == packCodecDeflate {
 			return d, codec
+		}
+		// A numeric record is read whole, where LZRC restarts by block: it has to be worth that.
+		if num := c.encodeNum(data, len(out)-len(out)/8); num != nil {
+			return num, packCodecNum
 		}
 		return out, packCodecNative
 	}
@@ -15580,7 +16867,16 @@ var packStaticRecords = true
 // more) is stored as a static block where that is smaller.
 func (c *packCompressor) encodeAlone(data []byte) ([]byte, byte) {
 	out, codec := c.encodeIndependent(data)
-	if !c.static || codec != packCodecDeflate || len(data) <= packPresetMaxRecord {
+	if len(data) <= packPresetMaxRecord || !c.static && !c.num {
+		return out, codec
+	}
+	if num := c.encodeNum(data, min(len(out), len(data)-len(data)/16+1)); num != nil {
+		if len(num) < len(out)-len(out)/8 { // no static block gets that far on numbers
+			return num, packCodecNum
+		}
+		out, codec = num, packCodecNum
+	}
+	if !c.static || codec == packCodecRaw {
 		return out, codec
 	}
 	e := scEncoders.Get().(*scEncoder)
@@ -15590,6 +16886,18 @@ func (c *packCompressor) encodeAlone(data []byte) ([]byte, byte) {
 		return out, codec
 	}
 	return c.sbuf, packCodecStatic
+}
+
+// encodeNum returns data's numeric record if num allows it and it is shorter than below bytes.
+func (c *packCompressor) encodeNum(data []byte, below int) []byte {
+	if !c.num {
+		return nil
+	}
+	var ok bool
+	if c.nbuf, ok = nxRecord(c.nbuf[:0], data, below); !ok {
+		return nil
+	}
+	return c.nbuf
 }
 
 func (c *packCompressor) encodeIndependent(data []byte) ([]byte, byte) {
@@ -45610,13 +46918,14 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 	}
 	if comp != nil {
 		// Cold packs bound for a remote get restartable LZRC records (DF23): the strongest coder, read by block.
-		saved, savedLog, savedStatic := comp.native, comp.blockLog, comp.static
+		saved, savedLog, savedStatic, savedNum := comp.native, comp.blockLog, comp.static, comp.num
 		comp.native = t == tierCold && len(comp.prefix) == 0 && (s.denseCold() || nativeColdRecords && comp.carry.mostlyNative(batch))
 		if comp.native && comp.blockLog == 0 {
 			comp.blockLog = nativeBlockLog
 		}
 		comp.static = packStaticRecords && !comp.native && comp.blockLog == 0
-		defer func() { comp.native, comp.blockLog, comp.static = saved, savedLog, savedStatic }()
+		comp.num = packNumeric && (comp.native || comp.blockLog == 0)
+		defer func() { comp.native, comp.blockLog, comp.static, comp.num = saved, savedLog, savedStatic, savedNum }()
 		comp.blk, comp.preset = nil, false
 		if comp.native {
 			if d, ok := comp.carry.keepDict(batch, read); ok {
@@ -46017,11 +47326,11 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
 			if !ok {
 				c = newPackCompressor()
 			}
-			c.blockLog, c.blk, c.preset, c.native, c.carry, c.static, c.ref = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry, tmpl.static, tmpl.ref
+			c.blockLog, c.blk, c.preset, c.native, c.carry, c.static, c.num, c.ref = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry, tmpl.static, tmpl.num, tmpl.ref
 			return c
 		}, func(c *packCompressor) {
 			if c != nil {
-				c.blk, c.dfor, c.preset, c.native, c.carry, c.static, c.ref = nil, nil, false, false, nil, false, nil
+				c.blk, c.dfor, c.preset, c.native, c.carry, c.static, c.num, c.ref = nil, nil, false, false, nil, false, false, nil
 				stageCompressors.Put(c)
 			}
 		}, func(comp *packCompressor, k int) {
@@ -46152,7 +47461,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	// One pass finds the store format version and the features the records
 	// need; the features are then recorded in a fixed order.
 	need := storeFormatVersionPacked
-	var v2, native, bigDict, blocked, preset, static, ref bool
+	var v2, native, bigDict, blocked, preset, static, ref, num bool
 	root, rooted := packRootOf(entries)
 	rooted = rooted && info.id == hex.EncodeToString(root[:])
 	for _, e := range entries {
@@ -46173,6 +47482,8 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 			static = true
 		case packCodecRefPage, packCodecRel:
 			ref = true
+		case packCodecNum:
+			num = true
 		}
 		need = storeFormatVersionCompressed
 	}
@@ -46186,7 +47497,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	for _, f := range []struct {
 		on   bool
 		name string
-	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}} {
+	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}, {num, packNumFeature}} {
 		if !f.on {
 			continue
 		}
@@ -46742,7 +48053,9 @@ type rawSampler struct {
 }
 
 func newRawSampler(st *packState, live *liveSet, blockLog uint8) *rawSampler {
-	return &rawSampler{st: st, live: live, comp: newBlockCompressor(true, blockLog)}
+	r := &rawSampler{st: st, live: live, comp: newBlockCompressor(true, blockLog)}
+	r.comp.num = packNumeric && blockLog == 0
+	return r
 }
 
 func (r *rawSampler) close() { r.handles.close() }
@@ -47182,7 +48495,7 @@ func newColdCarry(doomed []packUsage, entries map[int32][]packEntry, paths map[i
 			// A raw record is listed only from a pack its writer compressed.
 			coded := slices.ContainsFunc(es, func(e packEntry) bool { return e.codec != packCodecRaw })
 			for _, e := range es {
-				if !(e.codec == packCodecDeflate || e.codec == packCodecStatic || e.codec == packCodecRaw && coded) || !live.has(e.sha) {
+				if !(packSelfCoded(e.codec) || e.codec == packCodecRaw && coded) || !live.has(e.sha) {
 					continue
 				}
 				if _, dup := cc.plain[e.sha]; dup {
@@ -47703,7 +49016,7 @@ func (cc *coldCarry) transportPreset(sum [32]byte, blk *packDict) ([]byte, int, 
 // listDead adds the dead data records of one source pack of context key.
 func (cc *coldCarry) listDead(key [32]byte, es []packEntry, live *liveSet, open func() bool) {
 	for _, e := range es {
-		if isPackDict(e.codec) || live.has(e.sha) || !(e.codec == packCodecRaw || e.codec == packCodecDeflate || e.codec == packCodecStatic || e.codec == packCodecPreset || e.codec == packCodecNative) {
+		if isPackDict(e.codec) || live.has(e.sha) || !(e.codec == packCodecRaw || packSelfCoded(e.codec) || e.codec == packCodecPreset || e.codec == packCodecNative) {
 			continue
 		}
 		if !open() {
@@ -48167,7 +49480,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			}
 			match := true
 			for i, e := range entries {
-				if (e.codec != packCodecRaw && e.codec != packCodecDeflate && e.codec != packCodecStatic) ||
+				if (e.codec != packCodecRaw && !packSelfCoded(e.codec)) ||
 					e.sha != batch[i].sum || int64(e.logical) != batch[i].size {
 					match = false
 					break
@@ -48177,6 +49490,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 				continue
 			}
 			comp.static = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecStatic })
+			comp.num = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecNum })
 			info, _, err := verifyPackFileWhile(paths[u.idx], func(e packEntry, data, stored []byte) bool {
 				res.PreflightReadBytes += int64(len(data))
 				encoded, codec := comp.encode(data)
@@ -48597,7 +49911,7 @@ func (s *Store) selectReblockable(us, sel []packUsage, live *liveSet, blockLog u
 	st := s.packSnap()
 	want := map[int32]bool{}
 	for sum, loc := range st.primaries() {
-		if (loc.codec == packCodecDeflate || loc.codec == packCodecStatic) && loc.logical > 1<<blockLog && !st.packs[loc.pack].open && live.has(*sum) {
+		if packSelfCoded(loc.codec) && loc.logical > 1<<blockLog && !st.packs[loc.pack].open && live.has(*sum) {
 			want[loc.pack] = true
 		}
 	}
@@ -55176,7 +56490,7 @@ func packLooksCompressible(p packInfo) bool {
 	n := min(8, len(entries))
 	for i := range n {
 		e := entries[i*len(entries)/n]
-		if e.codec != packCodecRaw && e.codec != packCodecDeflate && e.codec != packCodecStatic && e.codec != packCodecBlocked && e.codec != packCodecRel {
+		if e.codec != packCodecRaw && !packSelfCoded(e.codec) && e.codec != packCodecBlocked && e.codec != packCodecRel {
 			continue
 		}
 		if e.codec != packCodecRaw {
@@ -114849,7 +116163,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	// Journal-shape features (DF40) describe journal frames and history files, which a
 	// revert never rewrites: they stay too.
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
-		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packNativeFeature && x != packStaticFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
+		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != manifestBinFeature && x != manifestCompactFeature // manifest records stay too (DF71)
 	})
@@ -114882,7 +116196,7 @@ func (s *Store) newMaterialSink(size int64) *packSink {
 	if p.comp == nil {
 		p.comp = newPackCompressor()
 	}
-	p.comp.static = packStaticRecords
+	p.comp.static, p.comp.num = packStaticRecords, packNumeric
 	return p
 }
 
@@ -125573,7 +126887,7 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "e514fed7d1aca83fb7482a73a7cb3a7f728fe4e0c1c832b36e28de472aef1ceb",
+	'C': "4fcce6d47ec2999e569f7541621047f37faa17e7699de99ffdabae6604c95b18",
 	'D': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
 	'E': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
 	'F': "",
@@ -125581,8 +126895,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "77a9bbc38445d6757eb6f9a7162e3c97a51e05476389f1230c964335190a2e64",
-	'P': "77a9bbc38445d6757eb6f9a7162e3c97a51e05476389f1230c964335190a2e64",
+	'O': "d08caba02dec4b3f4062e480e4ebe08a97999643e4012abfa31d624fb43cad7f",
+	'P': "d08caba02dec4b3f4062e480e4ebe08a97999643e4012abfa31d624fb43cad7f",
 	'R': "5be493c9ee66ecc5fabae90b2d6f8aaf83021961b0ae6dcdc759305d51a1de7d",
 	'S': "1ac6a9eefbdd4d2bc11656e7e94045342cca0966e55918fe718fc761102c2664",
 	'Z': "",
@@ -125594,7 +126908,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "d3ea7c59a75a2de8d029d2e47f55bdc61abd48af4565f735215d4b477c5d6f70"
+const rgProducerSource = "1ba406460aab8d8b12fe88125a0ac4e1d31a868d0759ace89112bfc405cd2694"
 
 // END rgProducerSource
 
@@ -147458,7 +148772,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != packStaticFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
 			return x
 		}
 	}

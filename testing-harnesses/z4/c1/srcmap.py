@@ -23,6 +23,7 @@ ents = [
  ("LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)", "// 4b2. LZRC"),
  ("Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)", "// 4b3. Static-column codec"),
  ("Constructed pack references: repeats of a pack's records as pages, relative records (DF132)", "// 4b4. Constructed pack references"),
+ ("Numeric records: arrays of integers and floats coded by value (DF139)", "// 4b5. Numeric records"),
  ("Small-object segments (inline manifests, store level 11)", "// 4d. Small-object segments"),
  ("Unified publication units: one-barrier commit groups, journal redo (DF56)", "// 4e. Unified publication units"),
  ("Manifests (immutable, JSON)", "// 5. Manifests"),
