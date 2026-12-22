@@ -1,0 +1,38 @@
+t1run: 107 of 606 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 606 selected of 2889, 606 fresh, 0 reused: 589 pass, 17 skip; 0 unexpected skips, 0 failing; build 15.2s wall 393.0s (test wall 2844s, cpu 1114s = 74% of 4 jobs, idle slots 0s, peak rss 3101 MiB, scratch 1680 MiB) bin=469c7622c65a id=0a840b28 run=20261222T144452Z-a5cca50f143b
+t1run: 104 of 485 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run authority (subset, non-strict): 485 selected of 2891, 485 fresh, 0 reused: 479 pass, 6 skip; 0 unexpected skips, 0 failing; build 66.1s wall 422.6s (test wall 2126s, cpu 799s = 56% of 4 jobs, idle slots 0s, peak rss 1324 MiB, scratch 1558 MiB) bin=68fab35e08c4 id=4f2f3459 run=20261222T145125Z-ab2b776690b0
+
+race (go test -race), engine before the digest fix:
+--- PASS: TestRepCodecSeekableRanges (240.83s)
+--- PASS: TestDF127WindowsEqualOriginals (54.13s)
+--- PASS: TestDF127SparseUnits (4.85s)
+--- PASS: TestDF127ApplyResidual (0.00s)
+--- PASS: TestDF127ServedLongReads (13.84s)
+--- PASS: TestDF127LongChainsSearch (14.16s)
+--- PASS: TestDF127ReplayBatches (6.70s)
+--- PASS: TestDF133Producers (0.01s)
+--- PASS: TestDF133KnownAnswers (0.00s)
+--- PASS: TestDF133Tables (0.51s)
+--- PASS: TestDF133Refusals (0.00s)
+--- PASS: TestDF133Lifecycle (25.89s)
+--- PASS: TestDF133DeclarationRefused (0.35s)
+--- PASS: TestDF133FailsClosed (0.27s)
+--- PASS: TestDF133CrashBeforeCommit (1.26s)
+--- PASS: TestDF133Concurrent (0.77s)
+--- PASS: TestDF133SourceAsBase (1.72s)
+--- PASS: TestDF133Transfer (1.61s)
+--- PASS: TestDF99AuthorityBatchEquivalent (6.36s)
+--- PASS: TestDF99AuthorityBatchPartialFailure (5.11s)
+--- PASS: TestDF99AuthorityBatchLostReply (3.19s)
+--- PASS: TestDF99AuthorityBatchProtocol (2.98s)
+--- PASS: TestDF99LookaheadAdmission (0.15s)
+--- PASS: TestDF99AuthorityPartitionMixed (2.56s)
+--- PASS: TestDF99AuthorityPartitionConflictAndFailure (1.16s)
+--- PASS: TestDF99AuthorityImportRefusesWitness (0.01s)
+--- PASS: FuzzDF133Recipe (0.02s)
+race 0
+
+fuzz: elapsed: 31s, execs: 210743 (0/sec), new interesting: 31 (total: 57)
+PASS
+ok  	zeros3	31.036s

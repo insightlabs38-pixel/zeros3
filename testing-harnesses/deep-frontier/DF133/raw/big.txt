@@ -1,0 +1,17 @@
+PUT	cdc	wall_ms=4476	cpu_ms=9420
+rss after put cdc 53740 KB
+"stored":"source","source_bytes":717}
+pcg-1g declared in 1915 ms, server cpu 4450 ms, rss 28716 KB
+"stored":"source","source_bytes":5131873}
+mt-1g declared in 2951 ms, server cpu 5280 ms, rss 45672 KB
+alloc cdc 2150887424 src 6340608
+range	key	bytes	cdc_first	cdc_med	cdc_p95	src_first	src_med	src_p95	(ms)
+range	pcg-1g	1073741824	2.766	0.403	0.575	1.510	0.305	0.466
+range	mt-1g	1073741824	1.743	0.336	0.472	1.860	0.607	1.116
+range	total	cdc	cpu_ms=140	hwm_kb=55456
+range	total	src	cpu_ms=180	hwm_kb=45672
+read	key	bytes	cdc_first	cdc_med	src_first	src_med	(ms)
+read	pcg-1g	1073741824	6943.142	1090.970	1913.408	1970.786
+read	mt-1g	1073741824	1343.010	3632.939	2176.659	1975.554
+read	total	cdc	cpu_ms=9680	hwm_kb=65332
+read	total	src	cpu_ms=23650	hwm_kb=45672

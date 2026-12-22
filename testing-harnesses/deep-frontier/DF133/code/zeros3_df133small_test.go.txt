@@ -1,0 +1,59 @@
+//go:build df133lab
+
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"os/exec"
+	"strings"
+	"testing"
+)
+
+// TestDF133LabSmall: allocated bytes per object of 200 generated objects of one size, uploaded and declared.
+func TestDF133LabSmall(t *testing.T) {
+	du := func(d string) (n int64) {
+		o, _ := exec.Command("du", "-sB1", d).Output()
+		fmt.Sscan(strings.Fields(string(o))[0], &n)
+		return n
+	}
+	const N = 200
+	for _, kind := range []string{"pcg", "ramp"} {
+		for _, size := range []int64{1 << 10, 2 << 10, 4 << 10, 8 << 10, 16 << 10, 64 << 10, 256 << 10} {
+			var got [2]int64
+			src := 0
+			for arm := range 2 {
+				l := newAuthLab(t)
+				base := du(l.dir)
+				for i := range N {
+					var sp SourceSpec
+					if kind == "pcg" {
+						sp.Segments = []SourceSegment{{Bytes: size, Random: &SourceRandom{Generator: "pcg64", State: []sourceNum{sourceNum(fmt.Sprint(i + 1))}, Inc: "5"}}}
+					} else {
+						sp.Segments = []SourceSegment{{Bytes: size, Table: &SourceTable{Row: 8, Fields: []SourceField{{Type: "<f8", Start: sourceNum(fmt.Sprint(i)), Step: "0.1"}}}}}
+					}
+					_, _, all := df133Memory(t, &sp)
+					sum := sha256.Sum256(all)
+					k := fmt.Sprint("k", i)
+					if arm == 0 {
+						l.put(k, all)
+						continue
+					}
+					o, err := l.s.declareSource(context.Background(), &sp, sum, false)
+					df133OK(t, err)
+					if o.source {
+						src++
+					}
+					m := buildManifestV1FromRefs(o.chunks, o.size, sum, hex.EncodeToString(o.md5[:]), "", nil)
+					_, _, err = l.s.publish(publicationIntent{bucket: "b", key: k, man: m, idempotent: true})
+					df133OK(t, err)
+				}
+				l.reclaim()
+				got[arm] = (du(l.dir) - base) / N
+			}
+			fmt.Printf("%s %7d: ordinary %7d  declared %7d bytes/object, %d of %d as source\n", kind, size, got[0], got[1], src, N)
+		}
+	}
+}

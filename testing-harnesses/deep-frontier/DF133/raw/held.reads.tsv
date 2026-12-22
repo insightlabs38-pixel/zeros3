@@ -1,0 +1,90 @@
+range	key	bytes	cdc_first	cdc_med	cdc_p95	aa_first	aa_med	aa_p95	src_first	src_med	src_p95	(ms)
+range	np-indices	19055960	1.544	0.451	0.735	0.882	0.532	0.885	1.901	0.242	0.402
+range	vtk-points-be	3937292	0.873	0.321	0.584	0.616	0.330	0.593	0.538	0.230	0.328
+range	npz-two-arrays	5336056	0.563	0.469	0.798	0.477	0.463	0.771	0.678	0.252	0.356
+range	label-index	10249336	0.970	0.592	1.106	0.990	0.553	1.145	0.626	0.254	0.409
+range	c-grid-f4	7600004	1.066	0.606	1.128	0.884	0.605	1.093	0.683	0.309	0.462
+range	go-pcg-words	8800024	0.518	0.334	0.510	0.467	0.337	0.547	0.633	0.279	0.430
+range	js-linspace-f8	10400056	0.816	0.569	0.964	0.718	0.587	0.985	0.582	0.288	0.384
+range	java-doubles	7200008	0.621	0.314	0.480	0.279	0.318	0.461	0.800	0.231	0.374
+range	py-loadfile	4800024	0.368	0.316	0.497	0.364	0.328	0.476	1.283	0.602	1.098
+range	np-legacy-rand	8032024	0.610	0.336	0.502	0.244	0.359	0.573	1.021	0.589	0.938
+range	np-philox-jumped	8000048	0.647	0.322	0.452	0.302	0.321	0.449	0.583	0.296	0.369
+range	total	cdc	cpu_ms=440	hwm_kb=51292
+range	total	aa	cpu_ms=450	hwm_kb=49468
+range	total	src	cpu_ms=340	hwm_kb=23488
+range	key	bytes	cdc_first	cdc_med	cdc_p95	aa_first	aa_med	aa_p95	src_first	src_med	src_p95	(ms)
+range	np-indices	19055960	4.467	2.746	4.534	3.205	2.598	3.158	2.142	1.800	2.995
+range	vtk-points-be	3937292	4.163	2.071	4.866	5.218	3.146	7.819	2.403	2.455	4.774
+range	npz-two-arrays	5336056	4.882	3.968	8.094	5.182	3.408	8.226	3.347	2.113	2.657
+range	label-index	10249336	4.776	3.959	5.686	3.898	3.697	8.656	1.817	2.080	3.138
+range	c-grid-f4	7600004	5.379	4.902	12.555	5.305	4.863	7.036	2.297	2.250	4.371
+range	go-pcg-words	8800024	2.300	2.174	4.791	2.101	2.111	4.057	8.188	2.041	3.801
+range	js-linspace-f8	10400056	5.540	5.526	11.676	5.362	5.420	6.141	1.492	1.882	3.669
+range	java-doubles	7200008	2.126	2.227	4.837	2.472	2.055	5.534	2.093	1.924	3.893
+range	py-loadfile	4800024	2.269	2.151	3.330	1.949	2.195	3.585	10.285	3.054	8.961
+range	np-legacy-rand	8032024	2.215	2.216	4.192	2.345	2.127	7.936	2.211	2.680	3.804
+range	np-philox-jumped	8000048	2.337	2.174	3.396	1.928	2.158	3.812	1.637	2.626	4.641
+range	total	cdc	cpu_ms=790	hwm_kb=102232
+range	total	aa	cpu_ms=770	hwm_kb=97108
+range	total	src	cpu_ms=890	hwm_kb=28176
+read	key	bytes	cdc_first	cdc_med	aa_first	aa_med	src_first	src_med	(ms)
+read	np-indices	19055960	102.874	54.921	173.388	64.638	140.989	65.171
+read	vtk-points-be	3937292	13.323	21.447	14.286	15.111	8.194	14.176
+read	npz-two-arrays	5336056	49.443	17.502	14.639	32.389	14.679	13.323
+read	label-index	10249336	88.485	28.978	22.743	25.161	28.468	26.661
+read	c-grid-f4	7600004	36.164	18.359	16.575	24.531	26.564	28.373
+read	go-pcg-words	8800024	66.816	14.476	15.176	11.822	29.375	19.622
+read	js-linspace-f8	10400056	28.441	27.136	29.413	38.594	21.547	25.406
+read	java-doubles	7200008	13.877	26.962	10.677	13.334	17.416	22.930
+read	py-loadfile	4800024	9.091	10.284	30.502	18.780	24.000	16.773
+read	np-legacy-rand	8032024	14.066	26.458	12.354	16.204	18.231	23.230
+read	np-philox-jumped	8000048	12.999	18.167	16.689	16.778	23.109	27.801
+read	total	cdc	cpu_ms=1280	hwm_kb=140852
+read	total	aa	cpu_ms=1320	hwm_kb=133412
+read	total	src	cpu_ms=1720	hwm_kb=30888
+conc	size=4096	clients=1	round=0	cdc	req/s=2065	MB/s=8	p50=0.393	p99=1.114	cpu_ms=270	hwm_kb=140956
+conc	size=4096	clients=1	round=0	aa	req/s=2135	MB/s=9	p50=0.378	p99=1.088	cpu_ms=260	hwm_kb=133496
+conc	size=4096	clients=1	round=0	src	req/s=2432	MB/s=10	p50=0.340	p99=1.116	cpu_ms=230	hwm_kb=30888
+conc	size=4096	clients=1	round=1	aa	req/s=2261	MB/s=9	p50=0.357	p99=1.088	cpu_ms=240	hwm_kb=133960
+conc	size=4096	clients=1	round=1	src	req/s=3103	MB/s=13	p50=0.273	p99=0.882	cpu_ms=180	hwm_kb=30888
+conc	size=4096	clients=1	round=1	cdc	req/s=2542	MB/s=10	p50=0.317	p99=1.022	cpu_ms=210	hwm_kb=141088
+conc	size=4096	clients=1	round=2	src	req/s=3267	MB/s=13	p50=0.251	p99=0.856	cpu_ms=170	hwm_kb=30888
+conc	size=4096	clients=1	round=2	cdc	req/s=2760	MB/s=11	p50=0.298	p99=1.004	cpu_ms=200	hwm_kb=145824
+conc	size=4096	clients=1	round=2	aa	req/s=2405	MB/s=10	p50=0.343	p99=1.082	cpu_ms=230	hwm_kb=140880
+conc	size=4096	clients=4	round=0	cdc	req/s=8250	MB/s=34	p50=0.363	p99=1.385	cpu_ms=130	hwm_kb=148964
+conc	size=4096	clients=4	round=0	aa	req/s=7654	MB/s=31	p50=0.390	p99=1.377	cpu_ms=130	hwm_kb=151020
+conc	size=4096	clients=4	round=0	src	req/s=8579	MB/s=35	p50=0.302	p99=1.539	cpu_ms=120	hwm_kb=30888
+conc	size=4096	clients=4	round=1	aa	req/s=9521	MB/s=39	p50=0.319	p99=1.140	cpu_ms=110	hwm_kb=161716
+conc	size=4096	clients=4	round=1	src	req/s=9902	MB/s=41	p50=0.263	p99=1.381	cpu_ms=100	hwm_kb=30888
+conc	size=4096	clients=4	round=1	cdc	req/s=8930	MB/s=37	p50=0.323	p99=1.262	cpu_ms=130	hwm_kb=148968
+conc	size=4096	clients=4	round=2	src	req/s=8492	MB/s=35	p50=0.338	p99=1.583	cpu_ms=130	hwm_kb=30888
+conc	size=4096	clients=4	round=2	cdc	req/s=8874	MB/s=36	p50=0.339	p99=1.363	cpu_ms=130	hwm_kb=148988
+conc	size=4096	clients=4	round=2	aa	req/s=8378	MB/s=34	p50=0.360	p99=1.508	cpu_ms=130	hwm_kb=173056
+conc	size=4096	clients=16	round=0	cdc	req/s=13841	MB/s=57	p50=0.862	p99=3.872	cpu_ms=100	hwm_kb=149008
+conc	size=4096	clients=16	round=0	aa	req/s=11997	MB/s=49	p50=0.997	p99=5.029	cpu_ms=120	hwm_kb=177056
+conc	size=4096	clients=16	round=0	src	req/s=9991	MB/s=41	p50=1.051	p99=6.523	cpu_ms=110	hwm_kb=30888
+conc	size=4096	clients=16	round=1	aa	req/s=12302	MB/s=50	p50=0.793	p99=7.642	cpu_ms=90	hwm_kb=177080
+conc	size=4096	clients=16	round=1	src	req/s=10990	MB/s=45	p50=1.118	p99=4.637	cpu_ms=100	hwm_kb=30888
+conc	size=4096	clients=16	round=1	cdc	req/s=13595	MB/s=56	p50=0.966	p99=3.906	cpu_ms=100	hwm_kb=156428
+conc	size=4096	clients=16	round=2	src	req/s=14808	MB/s=61	p50=0.678	p99=4.241	cpu_ms=80	hwm_kb=30888
+conc	size=4096	clients=16	round=2	cdc	req/s=13838	MB/s=57	p50=0.970	p99=3.912	cpu_ms=100	hwm_kb=167164
+conc	size=4096	clients=16	round=2	aa	req/s=14123	MB/s=58	p50=0.703	p99=5.560	cpu_ms=100	hwm_kb=177084
+conc	size=0	clients=1	round=0	cdc	req/s=44	MB/s=376	p50=14.244	p99=178.351	cpu_ms=600	hwm_kb=182004
+conc	size=0	clients=1	round=0	aa	req/s=52	MB/s=439	p50=13.822	p99=94.975	cpu_ms=640	hwm_kb=197424
+conc	size=0	clients=1	round=0	src	req/s=55	MB/s=469	p50=15.302	p99=34.525	cpu_ms=900	hwm_kb=32468
+conc	size=0	clients=1	round=1	aa	req/s=38	MB/s=378	p50=17.478	p99=98.181	cpu_ms=740	hwm_kb=202572
+conc	size=0	clients=1	round=1	src	req/s=50	MB/s=494	p50=16.012	p99=42.341	cpu_ms=810	hwm_kb=32468
+conc	size=0	clients=1	round=1	cdc	req/s=44	MB/s=427	p50=19.351	p99=55.172	cpu_ms=740	hwm_kb=196172
+conc	size=0	clients=1	round=2	src	req/s=59	MB/s=438	p50=14.181	p99=60.620	cpu_ms=750	hwm_kb=34268
+conc	size=0	clients=1	round=2	cdc	req/s=60	MB/s=443	p50=10.821	p99=62.847	cpu_ms=560	hwm_kb=201396
+conc	size=0	clients=1	round=2	aa	req/s=60	MB/s=441	p50=10.560	p99=62.149	cpu_ms=570	hwm_kb=202792
+conc	size=0	clients=4	round=0	cdc	req/s=89	MB/s=803	p50=34.030	p99=81.200	cpu_ms=670	hwm_kb=237816
+conc	size=0	clients=4	round=0	aa	req/s=100	MB/s=899	p50=32.998	p99=75.760	cpu_ms=600	hwm_kb=243060
+conc	size=0	clients=4	round=0	src	req/s=101	MB/s=911	p50=30.412	p99=81.897	cpu_ms=570	hwm_kb=51620
+conc	size=0	clients=4	round=1	aa	req/s=111	MB/s=959	p50=24.531	p99=79.956	cpu_ms=550	hwm_kb=264928
+conc	size=0	clients=4	round=1	src	req/s=87	MB/s=751	p50=37.960	p99=85.825	cpu_ms=720	hwm_kb=51620
+conc	size=0	clients=4	round=1	cdc	req/s=113	MB/s=976	p50=24.237	p99=59.407	cpu_ms=530	hwm_kb=241972
+conc	size=0	clients=4	round=2	src	req/s=98	MB/s=806	p50=34.669	p99=88.715	cpu_ms=650	hwm_kb=51620
+conc	size=0	clients=4	round=2	cdc	req/s=103	MB/s=847	p50=30.707	p99=97.760	cpu_ms=610	hwm_kb=253036
+conc	size=0	clients=4	round=2	aa	req/s=105	MB/s=866	p50=27.042	p99=86.812	cpu_ms=600	hwm_kb=286756

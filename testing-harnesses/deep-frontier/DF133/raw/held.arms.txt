@@ -1,0 +1,12 @@
+PUT	cdc	wall_ms=267	cpu_ms=390
+peak alloc cdc 93650944
+PUT	strong	wall_ms=257	cpu_ms=390
+optimize archive: 1.160 s wall, 1.827 s user
+put	made	wall_ms=322 (client processes included)	cpu_ms=450	11 source, 0 ordinary
+alloc made before maintenance 212992
+PUT	adopt	wall_ms=232	cpu_ms=370
+adopt	adopt	wall_ms=180 (client processes included)	cpu_ms=120	11 source, 0 ordinary
+alloc	cdc	59731968	apparent 59644796
+alloc	strong	61440000	apparent 61325401
+alloc	made	212992	apparent 117170
+alloc	adopt	212992	apparent 117170
