@@ -1,0 +1,173 @@
+=== RUN   TestNSOverlaySnapshotsAreImmutable
+--- PASS: TestNSOverlaySnapshotsAreImmutable (0.05s)
+=== RUN   TestNamespaceConsolidationFailureKeepsState
+--- PASS: TestNamespaceConsolidationFailureKeepsState (0.00s)
+=== RUN   TestBacklogBucketListOwnsSnapshot
+--- PASS: TestBacklogBucketListOwnsSnapshot (0.00s)
+=== RUN   TestBacklogDemoteCountMatchesStock
+--- PASS: TestBacklogDemoteCountMatchesStock (0.12s)
+=== RUN   TestBacklogDigestObserverMatchesLegacy
+=== RUN   TestBacklogDigestObserverMatchesLegacy/multipart-snapshot-history
+2026/12/22 03:37:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:37:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogDigestObserverMatchesLegacy/authority
+--- PASS: TestBacklogDigestObserverMatchesLegacy (0.68s)
+    --- PASS: TestBacklogDigestObserverMatchesLegacy/multipart-snapshot-history (0.02s)
+    --- PASS: TestBacklogDigestObserverMatchesLegacy/authority (0.65s)
+=== RUN   TestBacklogGraphBodyOwnsTypedEdges
+--- PASS: TestBacklogGraphBodyOwnsTypedEdges (0.00s)
+=== RUN   TestBacklogNamespaceLargeFailedFreezeMerge
+--- PASS: TestBacklogNamespaceLargeFailedFreezeMerge (0.16s)
+=== RUN   TestBacklogPackIndexSlabExact
+=== RUN   TestBacklogPackIndexSlabExact/v1
+=== RUN   TestBacklogPackIndexSlabExact/v1/1
+=== RUN   TestBacklogPackIndexSlabExact/v1/1023
+=== RUN   TestBacklogPackIndexSlabExact/v1/1024
+=== RUN   TestBacklogPackIndexSlabExact/v1/1025
+=== RUN   TestBacklogPackIndexSlabExact/v1/2050
+=== RUN   TestBacklogPackIndexSlabExact/v2
+=== RUN   TestBacklogPackIndexSlabExact/v2/1
+=== RUN   TestBacklogPackIndexSlabExact/v2/1023
+=== RUN   TestBacklogPackIndexSlabExact/v2/1024
+=== RUN   TestBacklogPackIndexSlabExact/v2/1025
+=== RUN   TestBacklogPackIndexSlabExact/v2/2050
+--- PASS: TestBacklogPackIndexSlabExact (0.01s)
+    --- PASS: TestBacklogPackIndexSlabExact/v1 (0.01s)
+        --- PASS: TestBacklogPackIndexSlabExact/v1/1 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v1/1023 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v1/1024 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v1/1025 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v1/2050 (0.00s)
+    --- PASS: TestBacklogPackIndexSlabExact/v2 (0.01s)
+        --- PASS: TestBacklogPackIndexSlabExact/v2/1 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v2/1023 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v2/1024 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v2/1025 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v2/2050 (0.00s)
+=== RUN   TestBacklogQuietSegmentRepricesSnapshotDrop
+--- PASS: TestBacklogQuietSegmentRepricesSnapshotDrop (0.04s)
+=== RUN   TestBacklogSegmentIndexSlabRetry
+2026/12/22 03:37:12 zeros3: sealing segment sg2-0000000000000001 failed: input/output error
+--- PASS: TestBacklogSegmentIndexSlabRetry (0.05s)
+=== RUN   TestBacklogSegmentScanLargeUnitOrdinals
+--- PASS: TestBacklogSegmentScanLargeUnitOrdinals (0.35s)
+=== RUN   TestBacklogTailQuarantineExact
+=== RUN   TestBacklogTailQuarantineExact/0
+=== RUN   TestBacklogTailQuarantineExact/1
+=== RUN   TestBacklogTailQuarantineExact/4096
+=== RUN   TestBacklogTailQuarantineExact/131072
+=== RUN   TestBacklogTailQuarantineExact/131089
+=== RUN   TestBacklogTailQuarantineExact/2097155
+--- PASS: TestBacklogTailQuarantineExact (0.08s)
+    --- PASS: TestBacklogTailQuarantineExact/0 (0.00s)
+    --- PASS: TestBacklogTailQuarantineExact/1 (0.00s)
+    --- PASS: TestBacklogTailQuarantineExact/4096 (0.00s)
+    --- PASS: TestBacklogTailQuarantineExact/131072 (0.00s)
+    --- PASS: TestBacklogTailQuarantineExact/131089 (0.00s)
+    --- PASS: TestBacklogTailQuarantineExact/2097155 (0.08s)
+=== RUN   TestDF105ShardDirBacklogDrains
+2026/12/22 03:37:13 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":1,"started":"2026-12-22T08:37:13.705248543Z","finished":"2026-12-22T08:37:13.735477531Z","mark_seq":2,"reconciled_seq":2,"journal_roots":0,"live_set_ok":true,"mark_us":25,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"graph_mark":"audit","graph_bytes":128,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"inventory":"full","inventory_dirs_listed":4210,"shard_dirs_removed":2103,"shard_dirs_pending":2048,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/22 03:37:13 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":2,"started":"2026-12-22T08:37:13.76607565Z","finished":"2026-12-22T08:37:13.77558831Z","mark_seq":2,"reconciled_seq":2,"journal_roots":0,"live_set_ok":true,"mark_us":48,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"graph_mark":"delta","graph_bytes":128,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"inventory":"delta","inventory_dirs_listed":268,"shard_dirs_removed":2105,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+    zeros3_df105_test.go:609: 6144 directories: 4096 left after one slice, drained in 2 passes (1 continuations)
+--- PASS: TestDF105ShardDirBacklogDrains (0.40s)
+=== RUN   TestDF117SharedAuthorityBaseTier
+--- PASS: TestDF117SharedAuthorityBaseTier (0.02s)
+=== RUN   TestDF117GraphTiersMatchOracle
+    zeros3_df117_test.go:420: 35 delta marks agreed with the oracle; 59 live records, 4 representation roots
+    zeros3_df117_test.go:429: pack classes: 0 incremental passes, verified against fresh classes
+    zeros3_df49_test.go:57: pack usages: 51 incremental, verified against the full walk
+--- PASS: TestDF117GraphTiersMatchOracle (0.66s)
+=== RUN   TestDF117PlacementLifecycle
+    zeros3_df117_test.go:569: 34 passes placed 8 packs
+    zeros3_df117_test.go:429: pack classes: 33 incremental passes, verified against fresh classes
+    zeros3_df49_test.go:57: pack usages: 33 incremental, verified against the full walk
+--- PASS: TestDF117PlacementLifecycle (0.22s)
+=== RUN   TestDF125PlanSegments
+--- PASS: TestDF125PlanSegments (0.02s)
+=== RUN   TestDF125DraftEviction
+--- PASS: TestDF125DraftEviction (0.00s)
+=== RUN   TestDF20OnlineCompactionShardReadiness
+2026/12/22 03:37:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF20OnlineCompactionShardReadiness (0.00s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:17 Objects:5 Bundles:4 PackBytes:35675564 ObjectBytes:35677352 VerifyBytes:35677352 StubBytes:217088 PendingPacks:0 PendingBytes:0 HeldPacks:0 HeldBytes:0 heldDue:{wall:0 ext:0 loc:<nil>} Remote:{Gets:22 GetBytes:36835291 Puts:5 PutBytes:35677352 Heads:5 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.4914769570819273 LinkMBps:613.3175437827208 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0 Hedges:0 HedgeWins:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.31s)
+=== RUN   TestDF23RebalanceRecodeOffload
+2026/12/22 03:37:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:37:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:37:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:37:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:37:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:341: recoded 3 packs, wrote 1558680 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+2026/12/22 03:37:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF23RebalanceRecodeOffload (2.93s)
+=== RUN   TestDF30WindowedLifecycle
+--- PASS: TestDF30WindowedLifecycle (2.43s)
+=== RUN   TestDF30WindowedAblation
+--- PASS: TestDF30WindowedAblation (1.72s)
+=== RUN   TestDF37ClassifyOneWalk
+    zeros3_df37_linux_test.go:586: fixture: 3 packs equal
+    zeros3_df37_linux_test.go:590: after one placement pass: 2 packs equal
+--- PASS: TestDF37ClassifyOneWalk (0.36s)
+=== RUN   TestDF56SealBinding
+--- PASS: TestDF56SealBinding (0.55s)
+=== RUN   TestDF62IndexParsers
+--- PASS: TestDF62IndexParsers (0.00s)
+=== RUN   TestDF67AdoptedSegmentSeals
+--- PASS: TestDF67AdoptedSegmentSeals (0.31s)
+=== RUN   TestDF75SealSyncFailureBlocksRetirement
+2026/12/22 03:37:26 zeros3: sealing segment sg2-0000000000000001 failed: syncing the journal before sealing: journal: fsync before a seal failed: input/output error
+2026/12/22 03:37:26 zeros3: sealing segment sg2-0000000000000001 failed: syncing the journal before sealing: an earlier journal fsync failed; segments that may hold units stay unsealed until the store is reopened: journal: fsync before a seal failed: input/output error
+--- PASS: TestDF75SealSyncFailureBlocksRetirement (0.00s)
+=== RUN   TestDF84WindowedReuseExact
+=== RUN   TestDF84WindowedReuseExact/streamed-nopool
+    zeros3_df84_test.go:334: streamed-nopool: applied=4 windowed={Budget:0 PeakBytes:8388608 SourceDecodes:0 SourceHits:0 Streamed:18 IndexBuilds:11 IndexHits:0 PlansKept:0 PlanHits:0 Evicted:11}
+=== RUN   TestDF84WindowedReuseExact/default
+    zeros3_df84_test.go:334: default: applied=4 windowed={Budget:402653184 PeakBytes:38723909 SourceDecodes:4 SourceHits:8 Streamed:0 IndexBuilds:3 IndexHits:5 PlansKept:8 PlanHits:3 Evicted:0}
+=== RUN   TestDF84WindowedReuseExact/default-w1
+    zeros3_df84_test.go:334: default-w1: applied=4 windowed={Budget:402653184 PeakBytes:38723909 SourceDecodes:4 SourceHits:8 Streamed:0 IndexBuilds:3 IndexHits:5 PlansKept:8 PlanHits:3 Evicted:0}
+=== RUN   TestDF84WindowedReuseExact/small
+    zeros3_df84_test.go:334: small: applied=4 windowed={Budget:12582912 PeakBytes:14758481 SourceDecodes:12 SourceHits:6 Streamed:0 IndexBuilds:11 IndexHits:0 PlansKept:8 PlanHits:0 Evicted:29}
+--- PASS: TestDF84WindowedReuseExact (29.40s)
+    --- PASS: TestDF84WindowedReuseExact/streamed-nopool (8.12s)
+    --- PASS: TestDF84WindowedReuseExact/default (6.67s)
+    --- PASS: TestDF84WindowedReuseExact/default-w1 (7.31s)
+    --- PASS: TestDF84WindowedReuseExact/small (7.30s)
+=== RUN   TestFB03_PackFDCacheSealAndMove
+--- PASS: TestFB03_PackFDCacheSealAndMove (0.01s)
+=== RUN   TestFBJ2GroupedReplay
+=== RUN   TestFBJ2GroupedReplay/complete
+=== RUN   TestFBJ2GroupedReplay/footer-cut
+=== RUN   TestFBJ2GroupedReplay/reordered
+--- PASS: TestFBJ2GroupedReplay (0.01s)
+    --- PASS: TestFBJ2GroupedReplay/complete (0.00s)
+    --- PASS: TestFBJ2GroupedReplay/footer-cut (0.00s)
+    --- PASS: TestFBJ2GroupedReplay/reordered (0.00s)
+=== RUN   TestP1A_PipelinedIngestMatchesSerial
+--- PASS: TestP1A_PipelinedIngestMatchesSerial (1.06s)
+=== RUN   TestP1A_PipelinedSinkFailureStopsEverything
+--- PASS: TestP1A_PipelinedSinkFailureStopsEverything (0.09s)
+=== RUN   TestP1A_ConcurrentPipelinedPutsRoundTrip
+--- PASS: TestP1A_ConcurrentPipelinedPutsRoundTrip (3.17s)
+=== RUN   TestP1B_StaleShardCacheRecovers
+--- PASS: TestP1B_StaleShardCacheRecovers (0.00s)
+=== RUN   TestLocality_RootObservationOrder
+--- PASS: TestLocality_RootObservationOrder (0.02s)
+=== RUN   TestLocality_CompactLayoutsEndToEnd
+=== RUN   TestLocality_CompactLayoutsEndToEnd/compress=false
+2026/12/22 03:38:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:38:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:38:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:38:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:38:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestLocality_CompactLayoutsEndToEnd/compress=true
+2026/12/22 03:38:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:38:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:38:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:38:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 03:38:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestLocality_CompactLayoutsEndToEnd (0.10s)
+    --- PASS: TestLocality_CompactLayoutsEndToEnd/compress=false (0.05s)
+    --- PASS: TestLocality_CompactLayoutsEndToEnd/compress=true (0.05s)
+PASS
+exit=0

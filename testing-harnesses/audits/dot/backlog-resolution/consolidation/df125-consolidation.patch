@@ -1,0 +1,1682 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -1276,6 +1276,22 @@
+ // entry may not be durable yet. It returns the directories it created so a
+ // failed publication can remove them again.
+ func (s *Store) casEnsureShardDirs(files []casStaged) (created []string, err error) {
++	// The cache is only a hint; the existing publication retry still handles
++	// stale readiness. Avoid constructing both key sets when every shard is
++	// already durable, including the second call after staged-file sync.
++	if !pubAblate.noDirCache {
++		ready := true
++		for _, f := range files {
++			a, b := f.sum[0], f.sum[1]
++			if !s.aaReady(a) || !s.bbReady(a, b) {
++				ready = false
++				break
++			}
++		}
++		if ready {
++			return nil, nil
++		}
++	}
+ 	chunks := filepath.Join(s.root, "chunks")
+ 	aaDir := func(a byte) string { return filepath.Join(chunks, fmt.Sprintf("%02x", a)) }
+ 	bbDir := func(a, b byte) string { return filepath.Join(aaDir(a), fmt.Sprintf("%02x", b)) }
+@@ -2896,6 +2912,19 @@
+ 		if r := p.failed.Load(); r != nil {
+ 			panic(*r)
+ 		}
++		// Every result digest in this immutable pipeline batch is an
++		// equal-width hex string. Own one string per bounded batch rather
++		// than one allocation per chunk. No reference aliases b's
++		// recyclable byte or digest buffers.
++		const hexWidth = 2 * sha256.Size
++		var digests strings.Builder
++		digests.Grow(len(b.cuts) * hexWidth)
++		var hx [hexWidth]byte
++		for i := range b.cuts {
++			hex.Encode(hx[:], b.sums[i][:])
++			digests.Write(hx[:])
++		}
++		text := digests.String()
+ 		start := 0
+ 		for i, c := range b.cuts {
+ 			chunk := b.buf[start:c:c]
+@@ -2907,7 +2936,7 @@
+ 					return fmt.Errorf("cas write failed: %w", err)
+ 				}
+ 			}
+-			res.chunks = append(res.chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk))})
++			res.chunks = append(res.chunks, chunkRef{SHA256: text[i*hexWidth : (i+1)*hexWidth], Length: int64(len(chunk))})
+ 			res.size += int64(len(chunk))
+ 		}
+ 		p.release(b)
+@@ -4293,14 +4322,9 @@
+ 		return err
+ 	}
+ 	defer f.Close()
+-	// Visit the records in file order, reading neighbouring headers from one
+-	// window instead of one pread per record. The error reported is the one for
+-	// the lowest index position, as when the records were checked in index order.
+-	order := make([]int32, len(entries))
+-	for i := range order {
+-		order[i] = int32(i)
+-	}
+-	slices.SortFunc(order, func(a, b int32) int { return cmp.Compare(entries[a].off, entries[b].off) })
++	// loadPackFile validates contiguous record offsets in index order.
++	// The entries are already in file order, so no permutation is needed.
++	// Read neighbouring headers together and retain index-order diagnostics.
+ 	const window = 256 << 10
+ 	var win []byte
+ 	var wlo, whi int64
+@@ -4313,14 +4337,13 @@
+ 	if f.body != nil && remoteScanWindow > 0 {
+ 		readAt = (&forwardReader{f: f}).ReadAt
+ 	}
+-	firstBad, firstErr := int32(-1), error(nil)
+-	fail := func(i int32, err error) {
++	firstBad, firstErr := -1, error(nil)
++	fail := func(i int, err error) {
+ 		if firstBad < 0 || i < firstBad {
+ 			firstBad, firstErr = i, err
+ 		}
+ 	}
+-	for k, oi := range order {
+-		e := entries[oi]
++	for oi, e := range entries {
+ 		if e.codec == packCodecPresetDict || e.codec == packCodecDict || e.codec == packCodecNativeDict {
+ 			// Dictionary records are no chunk's copy, so the chunk walk never reads them.
+ 			data := make([]byte, e.stored)
+@@ -4339,8 +4362,8 @@
+ 		hdr := int64(e.off) - h
+ 		if hdr < wlo || hdr+h > whi {
+ 			next := int64(-1)
+-			if k+1 < len(order) {
+-				next = int64(entries[order[k+1]].off) - entries[order[k+1]].recHdr()
++			if oi+1 < len(entries) {
++				next = int64(entries[oi+1].off) - entries[oi+1].recHdr()
+ 			}
+ 			if next >= 0 && next-hdr < window/2 { // neighbours are close: read them together
+ 				if win == nil {
+@@ -15755,18 +15778,37 @@
+ 	if err != nil {
+ 		return fmt.Errorf("segment failed validation before sealing: %w", err)
+ 	}
+-	index := make([]byte, len(seg.entries)*packIndexEntrySize)
+-	for i, e := range seg.entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+-	}
+-	h.Write(index)
++	// The segment body was proven above. Stream the canonical index into the
++	// uncommitted tail, extending that proof and the index CRC incrementally.
++	// Keep the footer on the final write and the existing sync/publication
++	// boundary unchanged. Small segments still have one tail write.
++	const slabRows = 1024
++	scratch := make([]byte, min(len(seg.entries), slabRows)*packIndexEntrySize+packFooterSize)
+ 	var bodySHA [32]byte
+-	h.Sum(bodySHA[:0])
+-	var ft [packFooterSize]byte
+-	putPackFooterV(ft[:], uint64(len(seg.entries)), uint64(seg.size), bodySHA, crc32.Checksum(index, packCRC), seg.v2)
+-	tail := append(index, ft[:]...)
+-	if _, err := segWriteAt(seg.f, tail, seg.size); err != nil {
+-		return err
++	indexCRC, off := uint32(0), seg.size
++	for lo := 0; lo < len(seg.entries); lo += slabRows {
++		hi := min(lo+slabRows, len(seg.entries))
++		rows := seg.entries[lo:hi]
++		buf := scratch[:len(rows)*packIndexEntrySize]
++		for i, e := range rows {
++			putPackIndexEntry(buf[i*packIndexEntrySize:], e)
++		}
++		h.Write(buf)
++		indexCRC = crc32.Update(indexCRC, packCRC, buf)
++		if hi == len(seg.entries) {
++			h.Sum(bodySHA[:0])
++			end := len(buf)
++			buf = scratch[:end+packFooterSize]
++			putPackFooterV(buf[end:], uint64(len(seg.entries)), uint64(seg.size), bodySHA, indexCRC, seg.v2)
++		}
++		n, err := segWriteAt(seg.f, buf, off)
++		if err != nil {
++			return err
++		}
++		if n != len(buf) {
++			return io.ErrShortWrite
++		}
++		off += int64(n)
+ 	}
+ 	fireTestHook(hookSegSealWritten)
+ 	if err := segSync(seg.f); err != nil {
+@@ -15802,7 +15844,7 @@
+ 	if err := s.syncDirShared(packDir); err != nil {
+ 		return err
+ 	}
+-	if err := s.segReplaceInfo(seg.id, newPackInfo(id, final, seg.size+int64(len(tail)), seg.entries)); err != nil {
++	if err := s.segReplaceInfo(seg.id, newPackInfo(id, final, off, seg.entries)); err != nil {
+ 		return err
+ 	}
+ 	if !renamed {
+@@ -16154,6 +16196,13 @@
+ 		}
+ 		return hi-lo >= need
+ 	}
++	// Many tiny records can grow a large contiguous vector several times.
++	// Keep independently bounded slabs while scanning, then assemble the
++	// exact-size result once. Small segments retain ordinary append growth.
++	const scanSlab = 4096
++	var slabs [][]packEntry
++	var chunk []packEntry
++	count := 0
+ 	for fill(int(rh)) {
+ 		hb := buf[lo : lo+int(rh)]
+ 		e := packEntry{v2: sc.v2}
+@@ -16188,12 +16237,30 @@
+ 		}
+ 		e.off = uint64(sc.valid) + uint64(rh)
+ 		if p := buf[lo+int(rh) : lo+int(rh)+int(e.stored)]; len(p) >= txnFixedBytes && string(p[:4]) == txnMagic {
+-			sc.units = append(sc.units, int32(len(sc.entries)))
++			sc.units = append(sc.units, int32(count))
++		}
++		if len(chunk) >= scanSlab && len(chunk) == cap(chunk) {
++			slabs = append(slabs, chunk)
++			// Use the remaining physical header count only as an upper
++			// bound on allocation, never as a restriction on the scan.
++			n := int(min(int64(scanSlab), (sc.size-sc.valid)/rh))
++			chunk = make([]packEntry, 0, n)
+ 		}
+-		sc.entries = append(sc.entries, e)
++		chunk = append(chunk, e)
++		count++
+ 		sc.valid += rh + int64(e.stored)
+ 		lo += int(rh) + int(e.stored)
+ 	}
++	if len(slabs) == 0 {
++		sc.entries = chunk
++	} else {
++		sc.entries = make([]packEntry, 0, count)
++		for _, rows := range slabs {
++			sc.entries = append(sc.entries, rows...)
++		}
++		sc.entries = append(sc.entries, chunk...)
++	}
++
+ 	// A pack index cannot repeat a digest and the writer never emits one: a
+ 	// repeated digest ends the valid prefix like any other invalid record.
+ 	var set packDigestSet
+@@ -20884,17 +20951,21 @@
+ 		return nil, err
+ 	}
+ 	rec.Quarantine = q
+-	tail := make([]byte, rec.Bytes)
+-	if _, err := f.ReadAt(tail, d.Offset); err != nil && err != io.EOF {
+-		return nil, err
+-	}
+-	sum := sha256.Sum256(tail)
+-	rec.SHA256 = hex.EncodeToString(sum[:])
+ 	out, err := os.OpenFile(filepath.Join(q, "tail.bin"), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	if _, err := out.Write(tail); err == nil {
++	// The quarantine must preserve the exact suffix before truncation, but
++	// no caller needs the suffix in memory. Keep copying/hashing bounded,
++	// and require the entire recorded extent before publishing the receipt.
++	hash := sha256.New()
++	scratch := make([]byte, max(1, min(rec.Bytes, 128<<10)))
++	n, err := io.CopyBuffer(io.MultiWriter(out, hash), io.NewSectionReader(f, d.Offset, rec.Bytes), scratch)
++	if err == nil && n != rec.Bytes {
++		err = io.ErrUnexpectedEOF
++	}
++	if err == nil {
++		rec.SHA256 = hex.EncodeToString(hash.Sum(nil))
+ 		err = out.Sync()
+ 	}
+ 	if cerr := out.Close(); err == nil {
+@@ -22597,6 +22668,14 @@
+ 	if o.m == nil {
+ 		return
+ 	}
++	// A history value holds a slice header rather than an object pointer;
++	// sorting its keys avoids shuffling and allocating the wider rows twice.
++	// Keep the measured resident object fast path unchanged.
++	var v V
++	if _, history := any(v).([]*historyVersionEntry); history {
++		o.sealKeys()
++		return
++	}
+ 	kv := make([]nsKV[V], 0, len(o.m))
+ 	for k, v := range o.m {
+ 		kv = append(kv, nsKV[V]{k, v})
+@@ -22616,6 +22695,35 @@
+ 	}
+ }
+ 
++func (o *nsOverlay[V]) sealKeys() {
++	if o.m == nil {
++		return
++	}
++	// Sort only the keys. Values already have an owner in the replay map;
++	// allocate each final block once, with no full temporary value vector.
++	keys := make([]string, 0, len(o.m))
++	for k := range o.m {
++		keys = append(keys, k)
++	}
++	slices.Sort(keys)
++	const fill = nsBlockMax * 3 / 4
++	o.blocks = make([][]nsKV[V], 0, (len(keys)+fill-1)/fill)
++	for len(keys) > 0 {
++		n := min(fill, len(keys))
++		block := make([]nsKV[V], n)
++		for i, key := range keys[:n] {
++			block[i] = nsKV[V]{key, o.m[key]}
++		}
++		o.blocks = append(o.blocks, block)
++		keys = keys[n:]
++	}
++	o.n, o.m = len(o.m), nil
++	o.lgen, o.bgen = o.epoch, make([]uint64, len(o.blocks))
++	for i := range o.bgen {
++		o.bgen[i] = o.epoch
++	}
++}
++
+ // snapshot returns the current blocks, immutable from now on for the caller.
+ func (o *nsOverlay[V]) snapshot() [][]nsKV[V] {
+ 	o.seal()
+@@ -25267,12 +25375,42 @@
+ 
+ // nsMergeOver returns base with every entry of top applied on a copy.
+ func nsMergeOver[V any](base, top *nsOverlay[V]) *nsOverlay[V] {
+-	out := base.clone()
+-	for _, b := range top.blocks {
+-		for _, e := range b {
+-			out.set(e.k, e.v)
++	// Sparse late writes can still copy the frozen block list and update a
++	// few blocks. For a substantial late cohort use a linear ordered merge.
++	if top.n < max(1024, base.n/8) {
++		out := base.clone()
++		for _, b := range top.blocks {
++			for _, e := range b {
++				out.set(e.k, e.v)
++			}
+ 		}
++		return out
+ 	}
++	const fill = nsBlockMax * 3 / 4
++	out := &nsOverlay[V]{blocks: make([][]nsKV[V], 0, (base.n+top.n+fill-1)/fill)}
++	var block []nsKV[V]
++	a, b := nsOvIter[V]{blocks: base.blocks}, nsOvIter[V]{blocks: top.blocks}
++	for a.valid() || b.valid() {
++		var row nsKV[V]
++		if !b.valid() || a.valid() && a.cur().k < b.cur().k {
++			row = a.cur()
++			a.next()
++		} else {
++			row = b.cur()
++			b.next()
++			if a.valid() && a.cur().k == row.k {
++				a.next() // top wins on equal keys, including tombstones
++			}
++		}
++		if len(block) == fill || block == nil {
++			block = make([]nsKV[V], 0, fill)
++			out.blocks = append(out.blocks, block)
++		}
++		block = append(block, row)
++		out.blocks[len(out.blocks)-1] = block
++		out.n++
++	}
++	out.bgen = make([]uint64, len(out.blocks))
+ 	return out
+ }
+ 
+@@ -28331,12 +28469,13 @@
+ // for deterministic ordering, along with their creation times.
+ func (s *Store) ListBuckets() []bucketEntry {
+ 	s.mu.Lock()
+-	defer s.mu.Unlock()
+ 	out := make([]bucketEntry, 0, len(s.buckets))
+ 	for _, b := range s.buckets {
+ 		out = append(out, bucketEntry{name: b.name, createdAt: b.createdAt})
+ 	}
+-	sort.Slice(out, func(i, j int) bool { return out[i].name < out[j].name })
++	s.mu.Unlock()
++	// Sorting the private snapshot does not need to hold the namespace lock.
++	slices.SortFunc(out, func(a, b bucketEntry) int { return cmp.Compare(a.name, b.name) })
+ 	return out
+ }
+ 
+@@ -37128,6 +37267,34 @@
+ // walking them a second time.
+ type rootObserver func(scope rootScope, bucket, key string, chunks []chunkRef)
+ 
++// rootDigestView presents verified manifest digests without constructing
++// textual chunkRefs. Direct part/authority refs use the ordinary digest
++// decoder. This view belongs to the synchronous observer call.
++type rootDigestView struct {
++	packed []byte
++	refs   []chunkRef
++}
++
++func (d rootDigestView) each(yield func([32]byte) bool) {
++	if d.packed != nil {
++		for i := 0; i < len(d.packed); i += 32 {
++			if !yield([32]byte(d.packed[i : i+32])) {
++				return
++			}
++		}
++		return
++	}
++	for _, c := range d.refs {
++		if sum, err := decodeHexSHA256(c.SHA256); err == nil {
++			if !yield(sum) {
++				return
++			}
++		}
++	}
++}
++
++type digestRootObserver func(scope rootScope, bucket, key string, digests rootDigestView)
++
+ // computeReachabilityObserved is computeReachability that also reports every
+ // live root to obs (nil observes nothing).
+ //
+@@ -37773,6 +37940,9 @@
+ 	case rec.Depth > authHardDepth:
+ 		return nil, fmt.Errorf("%w: depth %d", errAuthLimit, rec.Depth)
+ 	}
++	if rec.Form == authFormPin || rec.Form == authFormDelta {
++		return graphBodyFromPieces(rec), nil
++	}
+ 	own, err := s.authOwnChunks(rec)
+ 	if err != nil {
+ 		return nil, err
+@@ -37780,14 +37950,21 @@
+ 	return graphBodyFrom(rec, own)
+ }
+ 
++// graphBodyFromPieces uses the typed pieces already decoded by authLoad.
++// Pin and delta authOwnChunks merely converts these to hexadecimal text.
++func graphBodyFromPieces(rec *authRecord) *graphBody {
++	b := &graphBody{size: rec.Size, depth: rec.Depth, own: make([]graphRef, len(rec.Pieces)), bases: slices.Clone(rec.Bases)}
++	for i, p := range rec.Pieces {
++		b.own[i] = graphRef{p.SHA, p.Len}
++	}
++	return b
++}
++
+ func graphBodyFrom(rec *authRecord, own []chunkRef) (*graphBody, error) {
+-	b := &graphBody{size: rec.Size, depth: rec.Depth, own: make([]graphRef, len(own)), bases: slices.Clone(rec.Bases)}
+ 	if (rec.Form == authFormPin || rec.Form == authFormDelta) && len(own) == len(rec.Pieces) {
+-		for i, p := range rec.Pieces { // the pieces authOwnChunks named, without the hex round trip
+-			b.own[i] = graphRef{p.SHA, p.Len}
+-		}
+-		return b, nil
++		return graphBodyFromPieces(rec), nil
+ 	}
++	b := &graphBody{size: rec.Size, depth: rec.Depth, own: make([]graphRef, len(own)), bases: slices.Clone(rec.Bases)}
+ 	for i, c := range own {
+ 		sum, err := decodeHexSHA256(c.SHA256)
+ 		if err != nil {
+@@ -39954,8 +40131,9 @@
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
+ type reachOpts struct {
+-	deep bool
+-	obs  rootObserver
++	deep      bool
++	obs       rootObserver
++	digestObs digestRootObserver
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -39989,6 +40167,7 @@
+ 
+ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 	deep, obs := o.deep, o.obs
++	observing := obs != nil || o.digestObs != nil
+ 	res := reachabilityResult{
+ 		ReferencedManifests: map[string]bool{},
+ 		ManifestSHA:         map[string][32]byte{},
+@@ -40029,7 +40208,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil {
++	if observing {
+ 		sort.Slice(curObjs, func(i, j int) bool {
+ 			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
+ 		})
+@@ -40059,7 +40238,7 @@
+ 		uploads = s.reachUploadsLocked()
+ 		s.mu.Unlock()
+ 	}
+-	if obs != nil {
++	if observing {
+ 		slices.SortFunc(uploads, func(a, b reachUpload) int {
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(a.uploadID, b.uploadID))
+ 		})
+@@ -40093,7 +40272,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil { // newest retained version first
++	if observing { // newest retained version first
+ 		sort.Slice(histObjs, func(i, j int) bool {
+ 			a, b := histObjs[i], histObjs[j]
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+@@ -40219,7 +40398,7 @@
+ 	seenManifest := make([]bool, len(uniq))
+ 	rctx := s.newRepReachCtx(&res)
+ 	actx := s.newAuthReachCtx(&res)
+-	actx.refold = obs != nil
++	actx.refold = observing
+ 	if o.graph != nil {
+ 		actx.onBody = o.graph.body
+ 		rctx.onRoot = o.graph.rep
+@@ -40246,6 +40425,9 @@
+ 			if obs != nil {
+ 				obs(scope, bucket, key, m.chunkRefs())
+ 			}
++			if o.digestObs != nil {
++				o.digestObs(scope, bucket, key, rootDigestView{packed: m.sums})
++			}
+ 			return
+ 		}
+ 		for _, c := range refs {
+@@ -40256,6 +40438,9 @@
+ 		if obs != nil {
+ 			obs(scope, bucket, key, refs)
+ 		}
++		if o.digestObs != nil {
++			o.digestObs(scope, bucket, key, rootDigestView{refs: refs})
++		}
+ 	}
+ 	mergeSteps := func(lo, hi int) {
+ 		for si := lo; si < hi; si++ {
+@@ -42694,25 +42879,31 @@
+ // candidates themselves and each reference is a binary search, with no
+ // digest-keyed map. It returns how many candidates were ranked.
+ func localityOrder(cands []compactCandidate, walk func(rootObserver) error) (int, error) {
++	return localityOrderDigests(cands, func(obs digestRootObserver) error {
++		return walk(func(scope rootScope, bucket, key string, refs []chunkRef) {
++			obs(scope, bucket, key, rootDigestView{refs: refs})
++		})
++	})
++}
++func localityOrderDigests(cands []compactCandidate, walk func(digestRootObserver) error) (int, error) {
+ 	slices.SortFunc(cands, func(a, b compactCandidate) int { return bytes.Compare(a.sum[:], b.sum[:]) })
+ 	for i := range cands {
+ 		cands[i].rank = 0
+ 	}
+ 	var next uint32
+-	obs := func(_ rootScope, _, _ string, chunks []chunkRef) {
+-		for _, c := range chunks {
+-			if int(next) == len(cands) {
+-				return
+-			}
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				continue
+-			}
++	obs := func(_ rootScope, _, _ string, digests rootDigestView) {
++		if int(next) == len(cands) {
++			return
++		}
++		for sum := range digests.each {
+ 			i, ok := slices.BinarySearchFunc(cands, sum, func(e compactCandidate, t [32]byte) int { return bytes.Compare(e.sum[:], t[:]) })
+ 			if ok && cands[i].rank == 0 {
+ 				next++
+ 				cands[i].rank = next
+ 			}
++			if int(next) == len(cands) {
++				return
++			}
+ 		}
+ 	}
+ 	if err := walk(obs); err != nil {
+@@ -42833,8 +43024,10 @@
+ 
+ 	res.Layout = opt.Layout.String()
+ 	if opt.Layout >= layoutLocality && len(cands) > 1 {
+-		ranked, err := localityOrder(cands, func(obs rootObserver) error {
+-			_, err := s.computeReachabilityObserved(false, obs)
++		ranked, err := localityOrderDigests(cands, func(obs digestRootObserver) error {
++			// The full scan observes roots in the same order, but ranking
++			// consumes binary digests and has no use for materialized maps.
++			_, err := s.reachabilityScanOpts(reachOpts{digestObs: obs})
+ 			return err
+ 		})
+ 		if err != nil {
+@@ -43347,11 +43540,21 @@
+ 	if b.limitHit {
+ 		return fail(errMaintStageBudget)
+ 	}
+-	index := make([]byte, len(b.entries)*packIndexEntrySize)
+-	for i, e := range b.entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
++	// packWriter copies each Write into its owned buffers. Keep index
++	// scratch bounded independently of record count; fold exactly the
++	// emitted row bytes into the same footer checksum.
++	const slabRows = 1024
++	index := make([]byte, min(len(b.entries), slabRows)*packIndexEntrySize)
++	indexCRC := uint32(0)
++	for lo := 0; lo < len(b.entries); lo += slabRows {
++		rows := b.entries[lo:min(lo+slabRows, len(b.entries))]
++		buf := index[:len(rows)*packIndexEntrySize]
++		for i, e := range rows {
++			putPackIndexEntry(buf[i*packIndexEntrySize:], e)
++		}
++		indexCRC = crc32.Update(indexCRC, packCRC, buf)
++		b.w.Write(buf)
+ 	}
+-	b.w.Write(index)
+ 	if err := b.w.Flush(); err != nil {
+ 		return fail(err)
+ 	}
+@@ -43359,7 +43562,7 @@
+ 	b.w.close()
+ 	b.sum = bodySHA
+ 	var ft [packFooterSize]byte
+-	putPackFooterV(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc32.Checksum(index, packCRC), b.v2)
++	putPackFooterV(ft[:], uint64(len(b.entries)), b.off, bodySHA, indexCRC, b.v2)
+ 	if _, err := b.f.Write(ft[:]); err != nil {
+ 		return fail(err)
+ 	}
+@@ -48043,6 +48246,7 @@
+ 	// live is the pass's live set (an undamaged mark only), kept only until
+ 	// maintRotateQuiet has priced the active segment with it (DF85).
+ 	live           *liveSet
++	rotateEvents   uint64        // event count captured before this mark
+ 	ExpiredUploads int           `json:"expired_multipart_uploads,omitempty"`
+ 	RecordGroups   *AGReport     `json:"record_groups,omitempty"`
+ 	Pass           uint64        `json:"pass"`
+@@ -48200,10 +48404,10 @@
+ 			s.maintRotate(tg, rep.Placement)
+ 			if quietOn && rep.Placement.RotatedBytes == 0 && rep.Placement.RotateError == "" {
+ 				s.rotSeq, s.rotSize = seq, size
+-				s.maintRotateQuiet(&rep, live, opt.BlockLog)
++				s.maintRotateQuiet(&rep, live, opt.BlockLog, !opt.reuse)
+ 			}
+ 		} else if quietOn {
+-			s.maintRotateQuiet(&rep, live, opt.BlockLog)
++			s.maintRotateQuiet(&rep, live, opt.BlockLog, !opt.reuse)
+ 		}
+ 	}
+ 	if err == nil && rep.Deferred == "" && rep.Placement != nil && rep.Placement.PolicyError == "" {
+@@ -48292,7 +48496,7 @@
+ // beyond memory. While the rent accrues, the pass reports when it falls due
+ // and the scheduled runner, which otherwise skips an idle store, wakes for it
+ // then (maintIdleKey.due): no polling, and one seal per paid segment.
+-func (s *Store) maintRotateQuiet(rep *MaintReport, live *liveSet, blockLog uint8) {
++func (s *Store) maintRotateQuiet(rep *MaintReport, live *liveSet, blockLog uint8, explicit bool) {
+ 	if s.segs == nil || s.segs.readOnly {
+ 		return
+ 	}
+@@ -48305,7 +48509,12 @@
+ 	_, err := s.segs.rotate(func(sq uint64, entries []packEntry, sz int64) bool {
+ 		seq, size = sq, sz
+ 		g := s.rotGain
+-		if sz < segMinSealBytes && live != nil && (g.seq != sq || g.size != sz || !g.exact && s.rotSeq == sq && s.rotSize == sz) {
++		// The segment can stay byte-for-byte unchanged while retention changes
++		// (for example, deleting the last snapshot). Invalidate advisory gain
++		// using the journal and out-of-journal event identities of the mark,
++		// not the state after it. Explicit scans reprice their actual live set.
++		changed := g.markSeq != rep.MarkSeq || g.reconciledSeq != rep.ReconciledSeq || g.events != rep.rotateEvents || g.blockLog != blockLog
++		if sz < segMinSealBytes && live != nil && (explicit || changed || g.seq != sq || g.size != sz || !g.exact && s.rotSeq == sq && s.rotSize == sz) {
+ 			es = slices.Clone(entries)
+ 		}
+ 		return false
+@@ -48320,6 +48529,7 @@
+ 	g := s.rotGain
+ 	if es != nil {
+ 		g = s.segPrice(seq, size, es, live, blockLog)
++		g.markSeq, g.reconciledSeq, g.events, g.blockLog = rep.MarkSeq, rep.ReconciledSeq, rep.rotateEvents, blockLog
+ 		g.exact = quiet // every record predates the mark: none counted dead for being newer
+ 	} else if g.seq != seq || g.size != size {
+ 		g = segGain{seq: seq, size: size} // not priced (no undamaged mark): never due
+@@ -48367,12 +48577,16 @@
+ 
+ // segGain prices an active segment (seq, size) for maintRotateQuiet.
+ type segGain struct {
+-	seq   uint64
+-	size  int64
+-	gain  int64     // bytes a seal plus its compressing pass would free, less segPackCost
+-	mtime time.Time // the segment file's last modification
+-	v2    bool      // the segment's pack format (its file name)
+-	exact bool      // priced at a quiet look (a growing segment's newest records may postdate the mark)
++	seq           uint64
++	size          int64
++	gain          int64     // bytes a seal plus its compressing pass would free, less segPackCost
++	mtime         time.Time // the segment file's last modification
++	v2            bool      // the segment's pack format (its file name)
++	exact         bool      // priced at a quiet look (a growing segment's newest records may postdate the mark)
++	markSeq       uint64
++	reconciledSeq uint64
++	events        uint64
++	blockLog      uint8
+ }
+ 
+ // dueAt is when the segment's gain x quiet time reaches the rent; false when a
+@@ -48450,14 +48664,14 @@
+ // them from a delta mark; any other mark derives them with the root observer over the full scan, which (re)builds
+ // the graph with the tier projection, and an explicit pass audits the graph's tiers against the observer's.
+ func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, tg *tierTargets, rep *MaintReport) (reachabilityResult, error) {
+-	var obs rootObserver
++	var obs digestRootObserver
+ 	if tg != nil {
+-		obs = tg.observer(tg.pol.resolver())
++		obs = tg.digestObserver(tg.pol.resolver())
+ 	}
+ 	if !s.graphAdmitted() {
+ 		s.graphDrop()
+ 		memo := s.markMemoFor(opt)
+-		rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: mk, memo: memo})
++		rr, err := s.reachabilityScanOpts(reachOpts{digestObs: obs, mark: mk, memo: memo})
+ 		if err != nil {
+ 			s.markMemo.Store(nil)
+ 			return rr, err
+@@ -48502,7 +48716,7 @@
+ 		s.graphPre.reps, overR = s.repTakeDirty()
+ 		s.graphPre.over = s.graphPre.over || overR
+ 		defer func() { s.graphPre = nil }()
+-		rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: mk})
++		rr, err := s.reachabilityScanOpts(reachOpts{digestObs: obs, mark: mk})
+ 		if err != nil || !rr.OK() {
+ 			s.graphDrop()
+ 			return rr, err
+@@ -48533,7 +48747,7 @@
+ 		b.trackTiers(*track)
+ 	}
+ 	s.authTakeDirty() // the scan reads every record after this; a later change is in the next mark's log (DF82)
+-	rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: mk, graph: b})
++	rr, err := s.reachabilityScanOpts(reachOpts{digestObs: obs, mark: mk, graph: b})
+ 	if err != nil {
+ 		s.graphDrop()
+ 		return rr, err
+@@ -48555,11 +48769,7 @@
+ 	}
+ 	gt := &tierTargets{g: g, tr: tr}
+ 	n := 0
+-	for hx, w := range tg.want {
+-		sum, err := decodeHexSHA256(hx)
+-		if err != nil {
+-			return "audit: tiers"
+-		}
++	for sum, w := range tg.binWant {
+ 		if got, live := gt.of(sum); !live || got.t != w.t {
+ 			return fmt.Sprintf("audit: tiers (chunk %x: graph %v, scan %v)", sum[:6], got.t, w.t)
+ 		}
+@@ -48710,6 +48920,7 @@
+ 	ep.live.Store(live.publish())
+ 	if rr.OK() {
+ 		rep.live = live
++		rep.rotateEvents = ep.idle.events
+ 	}
+ 	if err := ctx.Err(); err != nil {
+ 		return rep, err
+@@ -52653,10 +52864,11 @@
+ // graph") answers from the graph's shares and the mark's transient roots instead (g set, want unused); masks are
+ // then not kept (only `tier rebalance` reports them).
+ type tierTargets struct {
+-	want map[string]chunkWant
+-	pol  tierPolicy // the policy the targets resolve (online passes)
+-	g    *liveGraph
+-	tr   map[[32]byte]tier
++	want    map[string]chunkWant
++	binWant map[[32]byte]chunkWant // ordinary full online mark; offline reporting and legacy oracle use want
++	pol     tierPolicy             // the policy the targets resolve (online passes)
++	g       *liveGraph
++	tr      map[[32]byte]tier
+ }
+ 
+ // observer folds each root's requested tier into its chunks. The effective
+@@ -52678,6 +52890,26 @@
+ 	}
+ }
+ 
++// digestObserver folds the same verified roots for an online full mark without
++// materializing string keys. Offline reporting retains its ordinary observer.
++func (tt *tierTargets) digestObserver(rs tierResolver) digestRootObserver {
++	return func(scope rootScope, bucket, key string, digests rootDigestView) {
++		if tt.binWant == nil {
++			tt.binWant = make(map[[32]byte]chunkWant)
++		}
++		t := rs.resolve(scope, bucket, key)
++		for sum := range digests.each {
++			w, ok := tt.binWant[sum]
++			if !ok {
++				w.t = t
++			}
++			w.t = min(w.t, t)
++			w.mask |= 1 << t
++			tt.binWant[sum] = w
++		}
++	}
++}
++
+ // dest is the tier a carried record goes to; one no root names goes hot.
+ func (tt *tierTargets) dest(sum [32]byte) tier {
+ 	if w, ok := tt.of(sum); ok {
+@@ -52699,6 +52931,11 @@
+ 		}
+ 		return w, live
+ 	}
++	if tt.binWant != nil {
++		w, ok := tt.binWant[sum]
++		return w, ok
++	}
++
+ 	var hx [64]byte
+ 	hex.Encode(hx[:], sum[:])
+ 	w, ok := tt.want[string(hx[:])]
+@@ -57076,16 +57313,12 @@
+ 	skipCohorts := opt.ignoreCohorts || opt.online && remoteBundleHold > 0
+ 	owners := map[int32]map[string]struct{}{}
+ 	keptEpoch := s.offloadRootsEpoch.Load()
+-	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	rr, err := s.reachabilityScanOpts(reachOpts{digestObs: func(scope rootScope, bucket, key string, digests rootDigestView) {
+ 		if skipCohorts {
+ 			return
+ 		}
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+-		for _, c := range chunks {
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				continue
+-			}
++		for sum := range digests.each {
+ 			loc, ok := st.lookup(sum)
+ 			if !ok || st.packs[loc.pack].tier != tierCold {
+ 				continue
+@@ -57099,7 +57332,7 @@
+ 				set[root] = struct{}{}
+ 			}
+ 		}
+-	})
++	}})
+ 	if err != nil {
+ 		return rep, err
+ 	}
+@@ -102821,8 +103054,32 @@
+ // elsewhere in the base inside a region that changed in place; as literals, residual extension can carry the
+ // surrounding diagonal across them (xdResidProgram). The caller keeps whichever coded program is smaller.
+ func xdDemote(ops []xdOp, tgt []byte, tpos int64) []xdOp {
+-	var out []xdOp
++	// A frame whose diagonal never changes has no demotion. Count the
++	// exact normalized output while finding the short off-diagonal COPYs:
++	// adjacent original or demoted literals form a single output row.
+ 	pb, pd := -1, int64(0)
++	needed, prevLit := false, false
++	count := 0
++	for _, o := range ops {
++		lit := o.base < 0
++		if !lit {
++			d := o.off - o.tpos
++			if o.n < xdDemoteBelow && pb >= 0 && (o.base != pb || d != pd) {
++				lit, needed = true, true
++			} else {
++				pb, pd = o.base, d
++			}
++		}
++		if !lit || !prevLit {
++			count++
++		}
++		prevLit = lit
++	}
++	if !needed {
++		return nil
++	}
++	out := make([]xdOp, 0, count)
++	pb, pd = -1, 0
+ 	any := false
+ 	for _, o := range ops {
+ 		if o.base >= 0 {
+@@ -121045,14 +121302,29 @@
+ 	if c.freshBytes == 0 && len(c.gone) == 0 && !merge {
+ 		return
+ 	}
+-	b := []byte(rgPlanSmallMagic)
+-	for _, name := range slices.Sorted(maps.Keys(c.small)) {
+-		if e := c.small[name]; merge || e.fresh {
+-			b = append(b, name[0])
+-			b, _ = hex.AppendDecode(b, []byte(name[1:]))
+-			b = binary.LittleEndian.AppendUint32(b, uint32(len(e.payload)))
+-			b = append(b, e.payload...)
++	// An incremental segment only emits fresh rows and tombstones. Do not
++	// allocate and sort the entire previously loaded working set merely to
++	// discard its old names. The byte accounting already includes row
++	// framing, so reserve a bounded size for the rows we actually emit.
++	size := c.freshBytes + 37*int64(len(c.gone))
++	if merge {
++		size = c.liveBytes
++	}
++	b := make([]byte, 0, 8+min(max(size, 0), rgPlanSmallMax))
++	b = append(b, rgPlanSmallMagic...)
++	names := slices.Sorted(func(yield func(string) bool) {
++		for name, e := range c.small {
++			if (merge || e.fresh) && !yield(name) {
++				return
++			}
+ 		}
++	})
++	for _, name := range names {
++		e := c.small[name]
++		b = append(b, name[0])
++		b, _ = hex.AppendDecode(b, []byte(name[1:]))
++		b = binary.LittleEndian.AppendUint32(b, uint32(len(e.payload)))
++		b = append(b, e.payload...)
+ 	}
+ 	old := c.segs
+ 	if merge {
+@@ -121116,16 +121388,16 @@
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+ 	'C': "8a5dd07b3871b9b3d2255eb606d71529cba469831ca2df1f6ad7fce8a6a402db",
+-	'D': "591a4f5ef0d7514735460b7cb4bccdb6b0bdc97aa6296d0969080b54bc0077a6",
+-	'E': "591a4f5ef0d7514735460b7cb4bccdb6b0bdc97aa6296d0969080b54bc0077a6",
++	'D': "08bff0193ad70ebd80ceb269d9e05f953125df099e7934f230af84695267d31c",
++	'E': "08bff0193ad70ebd80ceb269d9e05f953125df099e7934f230af84695267d31c",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "e32f5bc9db2205c865bdbc3bb6106a745947fac472894d9d8aa64015032963ed",
+-	'P': "e32f5bc9db2205c865bdbc3bb6106a745947fac472894d9d8aa64015032963ed",
+-	'R': "b4bb31f710f1045cfb968286b6970c7375a4c38b6d47a514d92018298ce6344c",
+-	'S': "c2c3695ab000000dda68973ae7ac9aa23b5a10c18f2af606c55391cb7d77a397",
++	'O': "7803546b34cb24f9c1dba18855d2047f42ebbdbf2c0e21e9e55bf24e4c1d63a2",
++	'P': "7803546b34cb24f9c1dba18855d2047f42ebbdbf2c0e21e9e55bf24e4c1d63a2",
++	'R': "b5dda21b8db1cd5602e0a539641be32ad22c8a838ee02d1606b0fed8ec120112",
++	'S': "6d513114101154fa3e1b6601d5c722eea0fc9785bbfcb366dbfde39d8d5892a1",
+ 	'Z': "",
+ }
+ 
+@@ -121135,7 +121407,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b13a7cabbe93ab103bcdc427d9b67dc31b2479bd737e50ecf43e3f42659a7529"
++const rgProducerSource = "d7ae16f1f34de81e69f27b56cad2d072855386dd6fdf062908ce32c3eb4d930b"
+ 
+ // END rgProducerSource
+ 
+@@ -133573,6 +133845,43 @@
+ // dictionaries). Residual copies read only the base bytes next to each literal.
+ func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcore_pageView, bsize int64, resid, demote bool) (byte, []byte) {
+ 	f := xdEncFrame{tpos: tpos, span: span}
++	// The sizing pass pays for multi-operation frames. Keep tiny programs
++	// on the original append path; a single split literal is the exception
++	// because its payload requires more than one large append.
++	if len(ops) >= 8 || len(ops) == 1 && len(ops[0].Lit) > xdLitSplit {
++		// The selected native matcher operations already determine the complete
++		// version-1 program size, split literal count and operation count. Only
++		// reserve those buffers; no extra capacity based on the frame's logical
++		// size (a copy-heavy frame has very little program data).
++		width := func(n uint64) int { return (bits.Len64(n|1) + 6) / 7 }
++		var program, count, literalCount int
++		for _, op := range ops {
++			if op.Base < 0 {
++				n := len(op.Lit)
++				full, rest := n/xdLitSplit, n%xdLitSplit
++				program += n + full*(1+width(xdLitSplit))
++				literalCount += full
++				count += full
++				if rest != 0 {
++					program += 1 + width(uint64(rest))
++					literalCount++
++					count++
++				}
++			} else {
++				program += 2 + width(uint64(op.Off)) + width(uint64(op.N))
++				count++
++			}
++		}
++		if program > 0 {
++			f.prog = make([]byte, 0, program)
++		}
++		if count > 0 {
++			f.ops = make([]xdOp, 0, count)
++		}
++		if literalCount > 0 {
++			f.lits = make([][2]int, 0, literalCount)
++		}
++	}
+ 	at := tpos
+ 	for _, o := range ops {
+ 		if o.Base < 0 {
+--- a/zeros3_df117_test.go
++++ b/zeros3_df117_test.go
+@@ -211,6 +211,13 @@
+ 		}
+ 		return out
+ 	}
++	if tg.binWant != nil {
++		for sum, w := range tg.binWant {
++			out[sum] = chunkWant{t: w.t}
++		}
++		return out
++	}
++
+ 	for hx, w := range tg.want {
+ 		sum, err := decodeHexSHA256(hx)
+ 		mustOK(t, err)
+--- /dev/null
++++ b/zeros3_backlog_bucket_test.go
+@@ -0,0 +1,69 @@
++package main
++
++import (
++	"fmt"
++	"sync"
++	"testing"
++	"time"
++)
++
++func TestBacklogBucketListOwnsSnapshot(t *testing.T) {
++	s, _ := newBucketStore(t)
++	for i := 0; i < 32; i++ {
++		if e := s.CreateBucket(fmt.Sprintf("bucket-%03d", i)); e != nil {
++			t.Fatal(e)
++		}
++	}
++	old := s.ListBuckets()
++	if len(old) != 33 {
++		t.Fatalf("got %d entries", len(old))
++	}
++	oldName, oldTime := old[1].name, old[1].createdAt
++	old[1].name, old[1].createdAt = "altered", time.Time{}
++	current := s.ListBuckets()
++	if current[1].name != oldName || !current[1].createdAt.Equal(oldTime) {
++		t.Fatal("snapshot changed store")
++	}
++	// Ordinary concurrent create/delete and snapshot listing. Existing
++	// bucket records are copied under the lock and sorted privately.
++	start := make(chan struct{})
++	var wg sync.WaitGroup
++	wg.Add(1)
++	errs := make(chan error, 1)
++	go func() {
++		defer wg.Done()
++		<-start
++		for i := 0; i < 20; i++ {
++			n := fmt.Sprintf("ephemeral-%03d", i)
++			if e := s.CreateBucket(n); e != nil {
++				errs <- e
++				return
++			}
++			if e := s.DeleteBucket(n); e != nil {
++				errs <- e
++				return
++			}
++		}
++	}()
++	close(start)
++	for i := 0; i < 200; i++ {
++		rows := s.ListBuckets()
++		if len(rows) < 33 || len(rows) > 34 {
++			t.Errorf("incoherent size %d", len(rows))
++		}
++		for j, row := range rows {
++			if row.createdAt.IsZero() || j > 0 && rows[j-1].name >= row.name {
++				t.Errorf("invalid snapshot row %d", j)
++				break
++			}
++		}
++	}
++	wg.Wait()
++	close(errs)
++	for e := range errs {
++		t.Fatal(e)
++	}
++	if len(s.ListBuckets()) != 33 {
++		t.Fatal("ephemeral bucket remained")
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_demote_exact_test.go
+@@ -0,0 +1,74 @@
++package main
++
++import (
++	"math/rand/v2"
++	"reflect"
++	"testing"
++)
++
++// Independent stock builder kept as a behavioral reference for the
++// preflight/count-only optimization.
++func backlogDemoteReference(ops []xdOp, tgt []byte, tpos int64) []xdOp {
++	var out []xdOp
++	pb, pd := -1, int64(0)
++	any := false
++	for _, o := range ops {
++		if o.base >= 0 {
++			if d := o.off - o.tpos; o.n < xdDemoteBelow && pb >= 0 && (o.base != pb || d != pd) {
++				o, any = xdOp{tpos: o.tpos, n: o.n, base: -1}, true
++			} else {
++				pb, pd = o.base, d
++			}
++		}
++		if o.base < 0 {
++			if k := len(out); k > 0 && out[k-1].base < 0 {
++				out[k-1].n += o.n
++				o = out[k-1]
++				out = out[:k-1]
++			}
++			o.lit = tgt[o.tpos-tpos : o.tpos-tpos+o.n]
++		}
++		out = append(out, o)
++	}
++	if !any {
++		return nil
++	}
++	return out
++}
++func TestBacklogDemoteCountMatchesStock(t *testing.T) {
++	r := rand.New(rand.NewPCG(140, 84))
++	for round := 0; round < 700; round++ {
++		n := 1 + r.IntN(500)
++		start := int64(r.IntN(1024))
++		at := start
++		ops := make([]xdOp, 0, n)
++		var d int64
++		base := 0
++		for i := range n {
++			size := int64(1 + r.IntN(200))
++			op := xdOp{tpos: at, n: size, base: base, off: at + d}
++			if (round+i)%3 == 0 {
++				op.base = -1
++			} else if (round+i)%5 == 0 {
++				base = r.IntN(4)
++				d = int64(r.IntN(500))
++				op.base, op.off = base, at+d
++			}
++			ops = append(ops, op)
++			at += size
++		}
++		tgt := make([]byte, int(at-start))
++		for i := range tgt {
++			tgt[i] = byte(r.Uint32())
++		}
++		for i := range ops {
++			if ops[i].base < 0 {
++				ops[i].lit = tgt[ops[i].tpos-start : ops[i].tpos-start+ops[i].n]
++			}
++		}
++		want, got := backlogDemoteReference(ops, tgt, start), xdDemote(ops, tgt, start)
++		if !reflect.DeepEqual(got, want) {
++			t.Fatalf("round %d, rows %d: output differs", round, n)
++		}
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_digest_observer_test.go
+@@ -0,0 +1,61 @@
++package main
++
++import (
++	"reflect"
++	"slices"
++	"testing"
++)
++
++func TestBacklogDigestObserverMatchesLegacy(t *testing.T) {
++	type row struct {
++		scope       rootScope
++		bucket, key string
++		sums        [][32]byte
++	}
++	check := func(t *testing.T, s *Store) {
++		t.Helper()
++		var old, got []row
++		a, e := s.reachabilityScan(false, func(scope rootScope, bucket, key string, refs []chunkRef) {
++			r := row{scope: scope, bucket: bucket, key: key}
++			for _, c := range refs {
++				sum, e := decodeHexSHA256(c.SHA256)
++				if e == nil {
++					r.sums = append(r.sums, sum)
++				}
++			}
++			old = append(old, r)
++		})
++		mustOK(t, e)
++		b, e := s.reachabilityScanOpts(reachOpts{digestObs: func(scope rootScope, bucket, key string, v rootDigestView) {
++			r := row{scope: scope, bucket: bucket, key: key}
++			for sum := range v.each {
++				r.sums = append(r.sums, sum)
++			}
++			got = append(got, r)
++		}})
++		mustOK(t, e)
++		if !a.OK() || !b.OK() || !reflect.DeepEqual(old, got) || !slices.Equal(a.tbl.keys, b.tbl.keys) || !slices.Equal(a.tbl.lens, b.tbl.lens) {
++			t.Fatalf("typed/local root sequence or mark differs (rows %d/%d)", len(old), len(got))
++		}
++		if len(old) == 0 {
++			t.Fatal("no observed roots")
++		}
++	}
++	t.Run("multipart-snapshot-history", func(t *testing.T) {
++		g1CDCSpecific(t, "layout")
++		useLooseLayout(t, "native locality fixture uses explicit physical CDC order")
++		r := newLocalityRoots(t, []string{"cur-b", "cur-a"})
++		s, e := OpenStore(r.dir)
++		mustOK(t, e)
++		defer s.Close()
++		check(t, s)
++	})
++	t.Run("authority", func(t *testing.T) {
++		l := df24Lab(t)
++		r := df24Optimize(t, l, OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true}})
++		if r.Failed != 0 {
++			t.Fatalf("authority setup %d", r.Failed)
++		}
++		check(t, l.s)
++	})
++}
+--- /dev/null
++++ b/zeros3_backlog_graph_test.go
+@@ -0,0 +1,44 @@
++package main
++
++import (
++	"crypto/sha256"
++	"testing"
++)
++
++func TestBacklogGraphBodyOwnsTypedEdges(t *testing.T) {
++	s := new(Store)
++	r := &authRecord{Size: 4096, Form: authFormDelta, Depth: 1,
++		Pieces: []authPiece{{SHA: sha256.Sum256([]byte("piece")), Len: 4096}},
++		Bases:  []xdBaseRef{{SHA: sha256.Sum256([]byte("base")), Size: 65536}}}
++	own, e := s.authOwnChunks(r)
++	if e != nil {
++		t.Fatal(e)
++	}
++	reference, e := graphBodyFrom(r, own)
++	if e != nil {
++		t.Fatal(e)
++	}
++	actual, e := s.graphBodyOf(r)
++	if e != nil || !actual.sameEdges(reference) {
++		t.Fatalf("native closure differs: %v", e)
++	}
++	r.Pieces[0].Len++
++	r.Bases[0].Size++
++	if !actual.sameEdges(reference) {
++		t.Fatal("source record changed retained edges")
++	}
++	changed, e := s.graphBodyOf(r)
++	if e != nil || actual.sameEdges(changed) {
++		t.Fatal("changed edges not observed")
++	}
++	// Own and base partitions matter even with equal digest/length values.
++	h := sha256.Sum256([]byte("shared edge"))
++	a, e := s.graphBodyOf(&authRecord{Size: 16, Form: authFormDelta, Depth: 1, Pieces: []authPiece{{SHA: h, Len: 16}}, Bases: []xdBaseRef{{SHA: h, Size: 16}, {SHA: h, Size: 16}}})
++	if e != nil {
++		t.Fatal(e)
++	}
++	b, e := s.graphBodyOf(&authRecord{Size: 16, Form: authFormDelta, Depth: 1, Pieces: []authPiece{{SHA: h, Len: 16}, {SHA: h, Len: 16}}, Bases: []xdBaseRef{{SHA: h, Size: 16}}})
++	if e != nil || a.sameEdges(b) {
++		t.Fatal("different edge partitions compared equal")
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_overlay_merge_test.go
+@@ -0,0 +1,103 @@
++package main
++
++import (
++	"bytes"
++	"errors"
++	"fmt"
++	"testing"
++)
++
++func TestBacklogNamespaceLargeFailedFreezeMerge(t *testing.T) {
++	dir := t.TempDir()
++	s := b3Store(t, dir, true)
++	mustOK(t, s.CreateBucket("b"))
++	const frozen, late = 1600, 1100
++	for i := range frozen {
++		key := fmt.Sprintf("k/%05d", i)
++		mustPutObject(t, s, "b", key, []byte("old"), "text/plain", nil)
++		mustPutObject(t, s, "b", key, []byte("base"), "text/plain", nil)
++	}
++	s.commitMu.Lock()
++	snap, e := s.nsFreeze(true)
++	s.commitMu.Unlock()
++	mustOK(t, e)
++	// Keep the immutable views whose row values must remain unchanged.
++	oldObj, oldHist := snap.objOv.snapshot(), snap.histOv.snapshot()
++	for i := range late {
++		key := fmt.Sprintf("k/%05d", i)
++		if i%4 == 0 {
++			mustOK(t, s.DeleteObject("b", key))
++		} else {
++			mustPutObject(t, s, "b", key, []byte("late"), "text/plain", nil)
++		}
++		if i%5 == 0 {
++			mustPutObject(t, s, "b", fmt.Sprintf("extra/%05d", i), []byte("new"), "text/plain", nil)
++		}
++	}
++	if s.ns.objMut.n < 1024 || s.ns.histMut.n < 1024 {
++		t.Fatalf("late cohort too small: %d/%d", s.ns.objMut.n, s.ns.histMut.n)
++	}
++	fail := errors.New("test failed generation build")
++	if e = s.nsSwap(snap, nil, fail); !errors.Is(e, fail) {
++		t.Fatalf("restore after build failure: %v", e)
++	}
++	if s.ns.objFrozen != nil || s.ns.histFrozen != nil {
++		t.Fatal("frozen overlay not cleared")
++	}
++	for i := range frozen {
++		key := fmt.Sprintf("k/%05d", i)
++		old := nsOverlay[*objectEntry]{blocks: oldObj}
++		prev, ok := old.find("b\x00" + key)
++		if !ok || prev == nil || prev.size != 4 {
++			t.Fatal("frozen object view changed", key)
++		}
++		h := nsOverlay[[]*historyVersionEntry]{blocks: oldHist}
++		hv, ok := h.find("b\x00" + key)
++		if !ok || len(hv) != 1 || hv[0].size != 3 {
++			t.Fatal("frozen history view changed", key)
++		}
++	}
++	check := func(s *Store) {
++		t.Helper()
++		for i := range frozen {
++			key := fmt.Sprintf("k/%05d", i)
++			versions, _, e := s.ListVersions("b", key)
++			mustOK(t, e)
++			want := 1
++			if i < late {
++				want = 2
++			}
++			if len(versions) != want {
++				t.Fatalf("%s history %d != %d", key, len(versions), want)
++			}
++			_, body, e := s.GetObject("b", key)
++			if i < late && i%4 == 0 {
++				if e == nil {
++					t.Fatal("deleted object visible", key)
++				}
++				continue
++			}
++			expected := []byte("base")
++			if i < late {
++				expected = []byte("late")
++			}
++			if e != nil || !bytes.Equal(body, expected) {
++				t.Fatalf("%s body %q: %v", key, body, e)
++			}
++		}
++		for i := 0; i < late; i += 5 {
++			_, body, e := s.GetObject("b", fmt.Sprintf("extra/%05d", i))
++			if e != nil || !bytes.Equal(body, []byte("new")) {
++				t.Fatal("new late row missing", i, e)
++			}
++		}
++	}
++	check(s)
++	mustOK(t, s.nsConsolidate(true))
++	mustOK(t, s.Close())
++	s = b3Store(t, dir, true)
++	check(s)
++	if r, e := s.Verify(true); e != nil || !r.OK() {
++		t.Fatalf("deep verify: %v", e)
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_pack_test.go
+@@ -0,0 +1,69 @@
++package main
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/binary"
++	"fmt"
++	"hash/crc32"
++	"os"
++	"testing"
++)
++
++func TestBacklogPackIndexSlabExact(t *testing.T) {
++	for _, format := range []string{"1", "2"} {
++		t.Run("v"+format, func(t *testing.T) {
++			t.Setenv("ZEROS3_PACK_FORMAT", format)
++			s, e := OpenStore(t.TempDir())
++			if e != nil {
++				t.Fatal(e)
++			}
++			defer s.Close()
++			for _, n := range []int{1, 1023, 1024, 1025, 2050} {
++				t.Run(fmt.Sprint(n), func(t *testing.T) {
++					b, e := s.newPackBuilder(tierHot, nil, n)
++					if e != nil {
++						t.Fatal(e)
++					}
++					defer b.Abort()
++					if b.v2 != (format == "2") {
++						t.Fatalf("wrong pack format for %s", format)
++					}
++					data := make([]byte, 64)
++					for i := 0; i < n; i++ {
++						binary.LittleEndian.PutUint64(data, uint64(i))
++						b.Add(sha256.Sum256(data), data)
++					}
++					path, entries, e := b.Finish()
++					if e != nil {
++						t.Fatal(e)
++					}
++					defer os.Remove(path)
++					raw, e := os.ReadFile(path)
++					if e != nil {
++						t.Fatal(e)
++					}
++					// Stock whole-index construction is the independent
++					// reference for the streamed writer at slab boundaries.
++					index := make([]byte, n*packIndexEntrySize)
++					for i, entry := range entries {
++						putPackIndexEntry(index[i*packIndexEntrySize:], entry)
++					}
++					indexOff := len(raw) - packFooterSize - len(index)
++					if !bytes.Equal(raw[indexOff:len(raw)-packFooterSize], index) {
++						t.Fatal("index bytes differ")
++					}
++					h := sha256.Sum256(raw[:len(raw)-packFooterSize])
++					var footer [packFooterSize]byte
++					putPackFooterV(footer[:], uint64(n), uint64(indexOff), h, crc32.Checksum(index, packCRC), b.v2)
++					if h != b.sum || !bytes.Equal(raw[len(raw)-packFooterSize:], footer[:]) {
++						t.Fatal("footer or body identity differs")
++					}
++					if _, e = verifyPackExact(path, entries, h); e != nil {
++						t.Fatal(e)
++					}
++				})
++			}
++		})
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_rotation_test.go
+@@ -0,0 +1,75 @@
++package main
++
++import (
++	"bytes"
++	"fmt"
++	"testing"
++	"time"
++)
++
++func TestBacklogQuietSegmentRepricesSnapshotDrop(t *testing.T) {
++	g1CDCSpecific(t, "layout")
++	dir := t.TempDir()
++	s := b4OpenMaint(t, dir)
++	defer s.Close()
++	mustOK(t, s.CreateBucket("b"))
++	want := map[string][]byte{}
++	for i := 0; i < 40; i++ {
++		df85Put(t, s, want, fmt.Sprintf("obj-%02d", i), df85Random(i, 32<<10))
++	}
++	entries, e := s.captureSnapshotEntries("b", "")
++	mustOK(t, e)
++	snap := newUUIDv7()
++	mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: snap, CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}))
++	for i := 0; i < 30; i++ {
++		key := fmt.Sprintf("obj-%02d", i)
++		mustOK(t, s.DeleteObject("b", key))
++		delete(want, key)
++	}
++	b4Prune(t, s) // data remains live through snapshot, not through object history
++	opt := df72TestOpts()
++	opt.reuse = true
++	for i := 0; i < 3; i++ {
++		rep := df85Pass(t, s, opt)
++		if rep.RotatedBytes != 0 || rep.RotateDue != nil {
++			t.Fatalf("retained incompressible segment should not pay yet: %+v", rep)
++		}
++	}
++	g := s.rotGain
++	if !g.exact || g.seq == 0 || g.size >= segMinSealBytes {
++		t.Fatalf("fixture did not cache exact quiet price: %+v", g)
++	}
++	df85Age(t, dir, "segments", 10000*time.Hour)
++	mustOK(t, s.deleteSnapshot(snap))
++	// Snapshot removal changes the live graph, not the active segment.
++	var seq uint64
++	var size int64
++	_, e = s.segs.rotate(func(sq uint64, _ []packEntry, sz int64) bool { seq, size = sq, sz; return false })
++	mustOK(t, e)
++	if seq != g.seq || size != g.size {
++		t.Fatalf("snapshot drop changed segment: %d/%d != %d/%d", seq, size, g.seq, g.size)
++	}
++	rep := df85Pass(t, s, opt)
++	if rep.RotatedBytes == 0 {
++		t.Fatalf("old gain survived snapshot removal; before=%+v after=%+v", g, s.rotGain)
++	}
++	var reclaimed int64
++	for i := 0; i < 3; i++ {
++		reclaimed += df85Pass(t, s, opt).BytesReclaimed
++	}
++	if reclaimed == 0 {
++		t.Fatal("paid segment did not reclaim dead bytes")
++	}
++	for key, w := range want {
++		_, got, e := s.GetObject("b", key)
++		mustOK(t, e)
++		if !bytes.Equal(got, w) {
++			t.Fatalf("retained object mismatch: %s", key)
++		}
++	}
++	if r, e := s.Verify(true); e != nil || !r.OK() {
++		t.Fatalf("deep verify: %v", e)
++	}
++	mustOK(t, s.Close())
++	b4Verify(t, dir, want)
++}
+--- /dev/null
++++ b/zeros3_backlog_segment_index_test.go
+@@ -0,0 +1,64 @@
++package main
++
++import (
++	"bytes"
++	"fmt"
++	"os"
++	"syscall"
++	"testing"
++)
++
++func TestBacklogSegmentIndexSlabRetry(t *testing.T) {
++	g1CDCSpecific(t, "layout")
++	useProductionLayout(t)
++	df56Writer(t, true)
++	setSegTarget(t, 32<<20, 8<<20)
++	s, dir := p1cOpen(t)
++	const count = 420
++	want := make(map[string][]byte, count)
++	for i := 0; i < count; i++ {
++		key := fmt.Sprintf("obj-%04d", i)
++		body := df85Random(i, 128)
++		_, e := s.PutObject("b", key, body, "application/octet-stream", nil)
++		mustOK(t, e)
++		want[key] = body
++	}
++	var n int
++	var size int64
++	_, e := s.segs.rotate(func(_ uint64, entries []packEntry, sz int64) bool { n, size = len(entries), sz; return false })
++	mustOK(t, e)
++	if n <= 1024 || size >= segMinSealBytes {
++		t.Fatalf("need multiple slabs in one active segment: %d/%d", n, size)
++	}
++	old := segWriteAt
++	defer func() { segWriteAt = old }()
++	calls := 0
++	segWriteAt = func(f *os.File, b []byte, off int64) (int, error) {
++		if off >= size {
++			calls++
++			if calls == 2 {
++				w, _ := f.WriteAt(b[:len(b)/2], off)
++				return w, syscall.EIO
++			}
++		}
++		return old(f, b, off)
++	}
++	s.sealSegments()
++	segWriteAt = old
++	if calls != 2 || df85Sealed(s) != 0 {
++		t.Fatalf("partial tail was published: writes %d packs %d", calls, df85Sealed(s))
++	}
++	for key, body := range want {
++		_, got, e := s.GetObject("b", key)
++		mustOK(t, e)
++		if !bytes.Equal(body, got) {
++			t.Fatal("acknowledged bytes changed", key)
++		}
++	}
++	s.sealSegments()
++	if df85Sealed(s) == 0 {
++		t.Fatal("seal did not retry")
++	}
++	mustOK(t, s.Close())
++	b4Verify(t, dir, want)
++}
+--- /dev/null
++++ b/zeros3_backlog_segment_scan_test.go
+@@ -0,0 +1,69 @@
++package main
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++)
++
++func TestBacklogSegmentScanLargeUnitOrdinals(t *testing.T) {
++	g1CDCSpecific(t, "layout")
++	useProductionLayout(t)
++	df56Writer(t, true)
++	setSegTarget(t, 32<<20, 8<<20)
++	s, dir := p1cOpen(t)
++	const count = 3000
++	want := make(map[string][]byte, count)
++	for i := range count {
++		key := fmt.Sprintf("obj-%05d", i)
++		body := df85Random(i, 128)
++		_, e := s.PutObject("b", key, body, "application/octet-stream", nil)
++		mustOK(t, e)
++		want[key] = body
++	}
++	if !s.txnFenced {
++		t.Fatal("production transaction-unit writer not enabled")
++	}
++	format := s.formatSnapshot()
++	entries, e := os.ReadDir(filepath.Join(dir, segDirName))
++	mustOK(t, e)
++	exercised := false
++	for _, de := range entries {
++		sc, e := scanSegmentFile(filepath.Join(dir, segDirName, de.Name()))
++		mustOK(t, e)
++		if sc.badHdr || sc.sealed || len(sc.entries) <= 8192 {
++			continue
++		}
++		if len(sc.units) < 2000 {
++			t.Fatalf("large unit segment has %d units", len(sc.units))
++		}
++		for i, ord := range sc.units {
++			if ord < 0 || int(ord) >= len(sc.entries) || i > 0 && sc.units[i-1] >= ord {
++				t.Fatal("unit ordinal order changed")
++			}
++		}
++		exercised = true
++	}
++	if !exercised {
++		t.Fatal("native segment did not cross the allocation slab")
++	}
++	got, e := txnUnitsOf(dir, format, true, nil)
++	mustOK(t, e)
++	ref := df104UnitsReference(t, dir, format)
++	if len(got) != len(ref) || len(got) < 2000 {
++		t.Fatalf("native units %d vs reference %d", len(got), len(ref))
++	}
++	for i, g := range got {
++		w := ref[i]
++		if g.off != w.off || g.first != w.first || g.n != w.n || !slices.Equal(g.tail, w.tail) || !slices.Equal(g.frames, w.frames) {
++			t.Fatalf("unit %d differs", i)
++		}
++	}
++	r, e := OpenStoreShared(dir)
++	mustOK(t, e)
++	mustOK(t, r.Close())
++	mustOK(t, s.Close())
++	b4Verify(t, dir, want)
++}
+--- /dev/null
++++ b/zeros3_backlog_tail_test.go
+@@ -0,0 +1,60 @@
++package main
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++func TestBacklogTailQuarantineExact(t *testing.T) {
++	prefix := []byte("retained acknowledged journal bytes\n")
++	for _, size := range []int{0, 1, 4096, 128 << 10, 128<<10 + 17, 2<<20 + 3} {
++		t.Run(fmt.Sprint(size), func(t *testing.T) {
++			// Exercise the already-authorized quarantine copier on owned
++			// scratch bytes, independently of journal classification.
++			path := filepath.Join(t.TempDir(), "journal.log")
++			payload := make([]byte, size)
++			for i := range payload {
++				payload[i] = byte(i*73 + i/251)
++			}
++			f, e := os.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0600)
++			if e != nil {
++				t.Fatal(e)
++			}
++			defer f.Close()
++			if _, e = f.Write(prefix); e != nil {
++				t.Fatal(e)
++			}
++			if _, e = f.Write(payload); e != nil {
++				t.Fatal(e)
++			}
++			d := &journalDamage{Offset: int64(len(prefix)), Size: int64(len(prefix) + len(payload))}
++			r, e := discardJournalTail(f, path, d, tailVerdict{Proof: "test fixture"})
++			if e != nil {
++				t.Fatal(e)
++			}
++			actual, e := os.ReadFile(filepath.Join(r.Quarantine, "tail.bin"))
++			if e != nil || !bytes.Equal(actual, payload) {
++				t.Fatalf("suffix %d: %v", len(actual), e)
++			}
++			h := sha256.Sum256(payload)
++			if r.SHA256 != hex.EncodeToString(h[:]) || r.Bytes != int64(size) {
++				t.Fatalf("receipt: %+v", r)
++			}
++			data, e := os.ReadFile(filepath.Join(r.Quarantine, "record.json"))
++			var decoded tailRecovery
++			if e != nil || json.Unmarshal(data, &decoded) != nil || decoded.SHA256 != r.SHA256 || decoded.Offset != d.Offset {
++				t.Fatal("receipt mismatch")
++			}
++			data, e = os.ReadFile(path)
++			if e != nil || !bytes.Equal(data, prefix) {
++				t.Fatalf("retained prefix: %v", e)
++			}
++		})
++	}
++}
