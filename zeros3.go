@@ -95,64 +95,65 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      629    Content-defined chunking (CDC)
-//      906    Content-addressed chunk storage (CAS)
-//     3053    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11888    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13213    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14265    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    14919    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18291    Small-object segments (inline manifests, store level 11)
-//    20015    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    20789    Manifests (immutable, JSON)
-//    22533    Visibility journal (append-only, checksummed)
-//    25107    Store: format, namespace, and object CRUD
-//    25977    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    32603    Version history/restore, history pruning, ListObjectsV2
-//    33425    SigV4 authentication (header and presigned-URL)
-//    34700    Request payload checksums and S3-shaped XML error/response types
-//    35425    HTTP routing and S3 operation handlers
-//    36292    Conditional operations (PUT/GET/HEAD preconditions)
-//    37804    CopyObject
-//    38090    Multipart upload
-//    40080    Stats and reachability scanning
-//    44762    Verify
-//    45641    Store locking and safe offline GC
-//    45973    Offline compaction (`zeros3 compact`)
-//    47733    Pack reclamation and repacking (`zeros3 repack`)
-//    50077    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    50537    Online maintenance: epochs, pins, live GC and repack (B4)
-//    54942    Optimization scheduling: dirty families, bounded slices (DF27)
-//    55601    Physical tiers: status and pack movement (`zeros3 tier`)
-//    56114    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    57375    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    61810    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    65106    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    66088    Delta sync client, credentials, and parallel transfer
-//    70724    Bulk logical-chunk transport (v2)
-//    71665    Recursive directory sync
-//    72624    Remote replication (`zeros3 replicate`)
-//    74005    Peer-assisted corruption repair (`zeros3 repair`)
-//    74980    Namespace (prefix/bucket) replication
-//    77911    Copy-on-write namespace fork (`zeros3 fork`)
-//    78119    Snapshots and restore
-//    80675    Structural diff and inspect (introspection)
-//    83331    Portable snapshot bundles (`zeros3 bundle`)
-//    85175    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    86055    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   106138    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   120201    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   128763    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   129902    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   131339    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   132576    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   134031    Verified decoded-window cache (B9)
-//   136804    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   138149    Windowed and estimated similarity deltas (extracted dcore)
-//   140829    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   149011    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   155283    CLI dispatch, HTTP server/startup, and main
-//   175959    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      630    Content-defined chunking (CDC)
+//      907    Content-addressed chunk storage (CAS)
+//     3054    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11889    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13214    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14266    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    14920    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18292    Small-object segments (inline manifests, store level 11)
+//    20016    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    20790    Manifests (immutable, JSON)
+//    22534    Visibility journal (append-only, checksummed)
+//    25108    Store: format, namespace, and object CRUD
+//    25978    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    32604    Version history/restore, history pruning, ListObjectsV2
+//    33426    SigV4 authentication (header and presigned-URL)
+//    34701    Request payload checksums and S3-shaped XML error/response types
+//    35426    HTTP routing and S3 operation handlers
+//    36293    Conditional operations (PUT/GET/HEAD preconditions)
+//    37805    CopyObject
+//    38091    Multipart upload
+//    40081    Stats and reachability scanning
+//    44763    Verify
+//    45642    Store locking and safe offline GC
+//    45974    Offline compaction (`zeros3 compact`)
+//    47734    Pack reclamation and repacking (`zeros3 repack`)
+//    50078    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    50538    Online maintenance: epochs, pins, live GC and repack (B4)
+//    54943    Optimization scheduling: dirty families, bounded slices (DF27)
+//    55602    Physical tiers: status and pack movement (`zeros3 tier`)
+//    56115    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    57376    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    61811    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    65107    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    66089    Delta sync client, credentials, and parallel transfer
+//    70725    Bulk logical-chunk transport (v2)
+//    71666    Recursive directory sync
+//    72625    Remote replication (`zeros3 replicate`)
+//    74006    Peer-assisted corruption repair (`zeros3 repair`)
+//    74981    Namespace (prefix/bucket) replication
+//    77912    Copy-on-write namespace fork (`zeros3 fork`)
+//    78120    Snapshots and restore
+//    80676    Structural diff and inspect (introspection)
+//    83332    Portable snapshot bundles (`zeros3 bundle`)
+//    85176    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    86056    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   106139    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   120219    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   128805    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   129902    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   131041    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   132478    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   133715    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   135170    Verified decoded-window cache (B9)
+//   137943    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   139288    Windowed and estimated similarity deltas (extracted dcore)
+//   141968    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   150154    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   156426    CLI dispatch, HTTP server/startup, and main
+//   177102    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -109778,6 +109779,7 @@ type authDeltaBody struct {
 	rec    *authRecord
 	hdr    xdHeader
 	blob   *pieceSeq
+	joint  *jhBody // the envelope is a joint block: frames are composed (DF138)
 	bases  []authBody
 	frames map[int]*xdProg // FIFO of lowered frames (range reads revisit neighbours, nested reads their bases)
 	order  []int
@@ -110259,6 +110261,9 @@ func authProgIdentity(rec *authRecord) (k [32]byte) {
 // decodeFrame reads and lowers frame i from the envelope (no caching).
 func (d *authDeltaBody) decodeFrame(i int) (*xdProg, error) {
 	f := d.hdr.frames[i]
+	if d.joint != nil {
+		return d.joint.frame(f)
+	}
 	buf := make([]byte, f.plen)
 	if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
 		return nil, err
@@ -110275,6 +110280,9 @@ func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
 		}
 		if string(magic[:]) == ncNumcore_zMagic {
 			return c.newZN7(rec, blob, depth)
+		}
+		if string(magic[:]) == jhMagic {
+			return c.newJoint(rec, blob, depth)
 		}
 	}
 	var hdr xdHeader
@@ -111920,6 +111928,13 @@ func (x *authLong) loadProgram(d authBody, u authLongUnit) (*xdProg, error) {
 		rec = d.rec
 		decode = func() (*xdProg, error) {
 			i, f := int(u.frame), d.hdr.frames[u.frame]
+			if d.joint != nil {
+				p, err := d.joint.frame(f)
+				if err == nil {
+					d.noteFrame(i)
+				}
+				return p, err
+			}
 			buf := make([]byte, f.plen)
 			if _, err := d.blob.fork().ReadAt(buf, f.poff); err != nil && err != io.EOF {
 				return nil, err
@@ -113486,6 +113501,7 @@ type AuthPolicy struct {
 	FrameAltSpan    int64 `json:"frame_alt_span,omitempty"`
 	FrameAltProgram int64 `json:"frame_alt_program,omitempty"`
 	noResidual      bool  // DF25 ablation: exact copies only (residual copies are otherwise tried in every frame)
+	noJoint         bool  // ablation: no joint blocks (DF138)
 	noLZRCFrames    bool  // ablation: delta frames are published as planned, in DEFLATE (no DF29 or DF135 recoding)
 	noStaticFrames  bool  // ablation: no static frames; DF29 recoding as before DF135
 	noWindowCoding  bool  // DF30 ablation: windowed deltas are written as ZW2 (no XD-coded segments)
@@ -116760,7 +116776,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authXD5Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, sourceFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authXD5Feature, authJointFeature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, sourceFeature},
 	}
 }
 
@@ -116904,6 +116920,8 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 				addFeature(authZW3Feature)
 			case wMagicZW4:
 				addFeature(authXD5Feature)
+			case jhMagic:
+				addFeature(authJointFeature)
 			case xdMagic:
 				switch header[4] {
 				case xdVersion:
@@ -120400,6 +120418,7 @@ type rgOpt struct {
 	segs        []rgSeg    // B10: the splice table, for the read model
 	id          [32]byte   // DF24: identity of the option's immutable part (zero: unknown)
 	prog        []rgProgOp // DF53: the trial's program (no literal bytes), so apply need not re-match; nil: match
+	joint       *rgJoint   // DF138: the option is membership in this block
 	zn7         bool       // DF110: a ZN7 container predicted from its bases (apply runs the numeric encoder)
 	pq          bool       // DF113: a Parquet representation (kind 10): a sparse read re-encodes its pages
 	csegs       []rgSeg    // DF114: a concat representation's nested gzip/zstd spans (a read replays those it overlaps)
@@ -120544,6 +120563,7 @@ type rgWholeModel struct{ Rec, Out, Raw, Infl, Prog, LZRC float64 }
 const (
 	rgProgDeflate = byte(1 + iota) // DEFLATE, or stored
 	rgProgLZRC
+	rgProgJoint // a joint block, decoded whole and composed (DF138)
 )
 
 type rgGraph struct {
@@ -120560,7 +120580,7 @@ type rgGraph struct {
 	csha        [][32]byte
 	clen        []int64
 	craw        []bool  // stored (or priced) without compression
-	cprog       []byte  // DF129: own pieces of delta records hold programs: rgProgDeflate or rgProgLZRC (0: not a program)
+	cprog       []byte  // DF129: own pieces of delta records hold programs: rgProgDeflate, rgProgLZRC or rgProgJoint (0: not a program)
 	cpend       []int64 // DF129: bytes maintenance will write to compress a component stored raw, if it is kept
 	ext         []int32
 	block       int64
@@ -120608,6 +120628,7 @@ type rgGraph struct {
 	work        int64                  // DF24: content bytes analysed afresh this pass
 	deferred    int                    // DF24: analysis units the work budget deferred
 	zinfo       map[int32]*authZN7Info // DF110: tensor layouts of model-shaped nodes (nil entry: not a model)
+	joint       [][]rgJointIn          // DF138: the offers of this pass, each a member's option per entry
 	zn7St       ZN7PlanStats           // DF110: ZN7 options this pass
 	zn7CDC      *rgEval                // DF116: every node at its CDC option, for the ZN7 read-budget screen
 	zn7Pending  []rgZN7Set             // DF116: containers waiting for the read-budget screen
@@ -121818,7 +121839,7 @@ func (g *rgGraph) features(t *rgTouch) (f rgFeatures) {
 			f.rec[k]++
 		}
 		f.rec[k]++
-		if g.craw[c] {
+		if g.craw[c] && (int(c) >= len(g.cprog) || g.cprog[c] != rgProgJoint) {
 			f.raw[k] += n
 		} else {
 			f.infl[k] += n
@@ -121878,7 +121899,7 @@ func (g *rgGraph) wholeCost(e *rgEval, v int32) float64 {
 	t.whole = false
 	if w := g.model.Whole; w.Out > 0 && t.replay == 0 { // the replay costs were fitted beside the B6 terms
 		var raw, infl int64
-		var prog [rgProgLZRC + 1]int64
+		var prog [rgProgJoint + 1]int64
 		for _, c := range t.keys {
 			switch {
 			case int(c) < len(g.cprog) && g.cprog[c] != 0:
@@ -121890,7 +121911,7 @@ func (g *rgGraph) wholeCost(e *rgEval, v int32) float64 {
 			}
 		}
 		return g.model.Fixed + float64(len(t.keys))*w.Rec + float64(nd.size)*w.Out + float64(raw)*w.Raw + float64(infl)*w.Infl +
-			float64(prog[rgProgDeflate])*w.Prog + float64(prog[rgProgLZRC])*w.LZRC
+			float64(prog[rgProgDeflate]+prog[rgProgJoint])*w.Prog + float64(prog[rgProgLZRC])*w.LZRC
 	}
 	var dec int64
 	var recUS float64
@@ -122289,7 +122310,14 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 		if err != nil {
 			return nil, err
 		}
-		if err := g.layoutDelta(o, blob, r.Size, nil); err != nil {
+		if h, jerr := jhOpen(blob); jerr == nil {
+			if err = errDelta; h.find(r.SHA, r.Size) >= 0 {
+				err = g.layoutJoint(o, h, h.find(r.SHA, r.Size), r.Size)
+			}
+		} else {
+			err = g.layoutDelta(o, blob, r.Size, nil)
+		}
+		if err != nil {
 			return nil, err
 		}
 		if g.pc != nil && recBytes != nil {
@@ -123153,6 +123181,11 @@ func (g *rgGraph) generate(ctx context.Context) error {
 			}
 		}
 		if err := g.repOpts(ctx, m, eligible); err != nil {
+			return err
+		}
+	}
+	if pol.AllowDelta {
+		if err := g.jointOpts(ctx, m, eligible); err != nil {
 			return err
 		}
 	}
@@ -126285,6 +126318,7 @@ func (g *rgGraph) searchGroups(e *rgEval, part []int32) {
 		}
 	}
 	try(func(o *rgOpt) bool { return o.kind == rgRep && !o.canon })
+	g.searchJoint(e, part)
 	// read-priced objectives re-evaluate reads on every move: a smaller exhaustive budget
 	limit := int64(1 << 14)
 	if g.pol.ReadWeight > 0 || g.pol.WholeWeight > 0 {
@@ -126634,6 +126668,7 @@ func (s *Store) optimizeWithMemo(ctx context.Context, pol OptimizePolicy) (Optim
 //	             coverage field the verifier reads)          the verified singles and multi-base sets
 //	estimates  E(target)                                  verified program estimates, by base list
 //	options    P(encoder, target, one base list)            the delta options, by component SHA-256
+//	edits      J(target, parent)                          the edits of one content over another (DF138)
 //	layout     L(the kept record's marshalled bytes)        units, COPY spans and header pieces
 //
 // Every key also binds rgPlanCacheVersion, the producer identity of its kind (below) and the
@@ -126919,18 +126954,19 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "4f7ad44cd0d6896740962f83195b3dc71caeafc0b5b3534daffee9c5bef0f967",
-	'D': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
-	'E': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
+	'C': "f2d5e4def776cf820cb12917b392d7ac284019630387fe111c244b50e469ed8a",
+	'D': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
+	'E': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
 	'F': "",
-	'H': "4644677e176f2ae31db0b51c29cc27f32b6443ad59a9a9c88b91f26093506adc",
+	'H': "a0b89d2abc42f27ed5b5d4416079fda2477d0cb904e10ae2c49cf10aaaa09979",
+	'J': "7cd74f57a581de8f2e33b27394a617bcf0c53f7cb0b6d459384f84cc7cd0cfa0",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "bcf45dcd351f6aa47661d445286430422b5540262beb98ca2df17448810ebfac",
-	'P': "bcf45dcd351f6aa47661d445286430422b5540262beb98ca2df17448810ebfac",
-	'R': "5be493c9ee66ecc5fabae90b2d6f8aaf83021961b0ae6dcdc759305d51a1de7d",
-	'S': "1ac6a9eefbdd4d2bc11656e7e94045342cca0966e55918fe718fc761102c2664",
+	'O': "da4a283dcd6c9871c1f07a29c9451b7680922937886d7061461c26d481386a7d",
+	'P': "da4a283dcd6c9871c1f07a29c9451b7680922937886d7061461c26d481386a7d",
+	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
+	'S': "863af8748d8bade337c9e95cc1010cc249f7ec6bf136fe443dd2d9f38a18809f",
 	'Z': "",
 }
 
@@ -126940,7 +126976,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "62872ca03d269b6f7e4e9ba0c82708badfcdf9b77dddf26ef042f2147446ee2a"
+const rgProducerSource = "9a0982fb6499286597375dee158dc961516f97c65141a706b1fbcd12da258539"
 
 // END rgProducerSource
 
@@ -127189,7 +127225,7 @@ func rgPlanCacheRank(kind byte) int {
 		return 5
 	case 'R':
 		return 4
-	case 'L':
+	case 'L', 'J':
 		return 3
 	case 'F', 'H':
 		return 2
@@ -127939,17 +127975,17 @@ func (w *rgPW) layout(o *rgOpt) {
 	}
 }
 
-// lzrc keeps which pieces of a kept record hold LZRC programs (DF129).
+// lzrc keeps what program each piece of a kept record holds (DF129).
 func (w *rgPW) lzrc(g *rgGraph, o *rgOpt) {
 	for _, c := range o.comps {
-		w.bool(g.cprog[c] == rgProgLZRC)
+		w.u(uint64(g.cprog[c]))
 	}
 }
 
 func (r *rgPR) lzrc(g *rgGraph, o *rgOpt) bool {
 	for _, c := range o.comps {
-		if r.bool() {
-			g.cprog[c] = rgProgLZRC
+		if k := r.u(); k >= uint64(rgProgLZRC) && k <= uint64(rgProgJoint) {
+			g.cprog[c] = byte(k)
 		}
 	}
 	return !r.bad
@@ -128262,8 +128298,11 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
 			for _, b := range o.bases {
 				rec.Bases = append(rec.Bases, xdBaseRef{g.nodes[b].sha, g.nodes[b].size})
 			}
-			for _, p := range ps {
-				rep.Written += p.Len
+			if o.joint == nil || !o.joint.counted {
+				rep.Written += pieceTotal(ps)
+			}
+			if o.joint != nil {
+				o.joint.counted = true
 			}
 		case rgRep:
 			root := o.rep.root
@@ -128475,7 +128514,7 @@ func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, changed []int32,
 	start := slices.Index(changed, v)
 	for _, u := range changed[max(start, 0):] {
 		o := e.opt(u)
-		if state[u] != "" || o.kind != rgDelta || o.win || o.zn7 {
+		if state[u] != "" || o.kind != rgDelta || o.win || o.zn7 || o.joint != nil {
 			continue
 		}
 		if _, ok := g.prep[o]; ok {
@@ -128543,6 +128582,9 @@ var rgBridgeFirst bool
 // encodeFor re-runs the option's encoder (deterministic) and stores its pieces; a different envelope
 // than the one priced is refused, so what is published is what was planned.
 func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *OptimizeReport) ([]authPiece, error) {
+	if o.joint != nil {
+		return g.jointPieces(ctx, o.joint)
+	}
 	if o.zn7 {
 		if p, ok := g.zn7Pre[o]; ok {
 			delete(g.zn7Pre, o)
@@ -128757,6 +128799,1103 @@ func (g *rgGraph) writeBlob(ctx context.Context, blob []byte, ends []int) ([]aut
 		off = end
 	}
 	return ps, b.Flush()
+}
+
+// =============================================================================
+// 16e1b. Joint edit histories: one block of edits shared by many versions (DF138)
+//
+// A delta names one parent, so a long history is either a chain (small, but a read walks every link) or a star (one link,
+// but every version repeats what its neighbours already said). A joint block stores the edits of a whole family as a tree over at
+// most xdMaxBases outside bodies: every member edits a base or an earlier member, and all literals, lengths and distances of the
+// block are coded together. The records of the members name the same block as their envelope and only the outside bases as
+// dependencies. A read composes the edits on its member's path into one program over the bases, so whatever the length of the
+// path, it is executed like a delta of depth one, and a member never needs another member's body or record.
+//
+//	block  = magic nb {sha size}*nb nm member*nm {rawLen codec len}*3 payload*3
+//	member = id(8 bytes of its digest) size parent lensBytes distBytes litBytes
+//	edit   = lens: literal length, copy length; dist: signed distance from where the parent's last copy ended (copies only)
+//
+// parent < nb is a base; nb+k is member k, which comes earlier. A member's edits end where its size is reached.
+// =============================================================================
+
+const (
+	jhMagic      = "ZH1\x00"
+	jhMaxMembers = 128
+	jhMaxDecoded = 1 << 20 // the three columns together
+	jhMaxBlock   = jhMaxDecoded + 16<<10
+	jhFrameSpan  = 32 << 10 // target bytes composed at a time
+	jhMaxSteps   = 1 << 20  // edits a composed frame may visit
+)
+
+type jhMember struct {
+	id     [8]byte
+	size   int64
+	parent int
+	n      [3]int // bytes of the member's lengths, distances and literals
+	at     [3]int // where they start in their column
+	// edits, decoded on first use: the member's target offset of each and its source, an offset of the parent or, below zero,
+	// the complement of an offset in the literal column
+	t   []int64
+	src []int64
+}
+
+type jhBlock struct {
+	bases []xdBaseRef
+	m     []jhMember
+	col   [3][]byte // decoded lengths, distances, literals (nil until open)
+	enc   [3][]byte
+	raw   [3]int
+	codec [3]byte
+	sum   [32]byte // digest, once asked for
+	// a tree being planned (jointTree): each member's program as given, and composed once an offer needs it
+	prog, flat [][]dwDcoreOp
+}
+
+// jhEdit is a member handed to the encoder: ops cover it in order, Base 0 (its parent) or literal.
+type jhEdit struct {
+	sha    [32]byte
+	size   int64
+	parent int
+	ops    []dwDcoreOp
+}
+
+func jhID(sha [32]byte) (id [8]byte) { copy(id[:], sha[:]); return }
+
+// jhEncode writes the block of ms over bases; nil when it exceeds the format's bounds. plan: for its price only, with columns in
+// DEFLATE, whose encoder takes a tenth of the time.
+func jhEncode(bases []xdBaseRef, ms []jhEdit, plan bool) []byte {
+	if len(bases) == 0 || len(bases) > xdMaxBases || len(ms) == 0 || len(ms) > jhMaxMembers {
+		return nil
+	}
+	var col [3][]byte
+	h := append([]byte(jhMagic), byte(len(bases)))
+	for _, b := range bases {
+		h = append(h, b.SHA[:]...)
+		h = binary.AppendUvarint(h, uint64(b.Size))
+	}
+	h = binary.AppendUvarint(h, uint64(len(ms)))
+	ids := map[[8]byte]bool{}
+	for i, m := range ms {
+		id := jhID(m.sha)
+		if ids[id] || m.parent < 0 || m.parent >= len(bases)+i {
+			return nil
+		}
+		ids[id] = true
+		var was [3]int
+		for c := range col {
+			was[c] = len(col[c])
+		}
+		var pos, lit int64
+		for _, o := range m.ops {
+			if o.Base < 0 {
+				lit += o.N
+				col[2] = append(col[2], o.Lit...)
+				continue
+			}
+			col[0] = binary.AppendUvarint(binary.AppendUvarint(col[0], uint64(lit)), uint64(o.N))
+			d := o.Off - pos
+			col[1] = binary.AppendUvarint(col[1], uint64(d<<1^d>>63))
+			pos, lit = o.Off+o.N, 0
+		}
+		if lit > 0 {
+			col[0] = binary.AppendUvarint(binary.AppendUvarint(col[0], uint64(lit)), 0)
+		}
+		h = append(h, id[:]...)
+		h = binary.AppendUvarint(binary.AppendUvarint(h, uint64(m.size)), uint64(m.parent))
+		for c := range col {
+			h = binary.AppendUvarint(h, uint64(len(col[c])-was[c]))
+		}
+		if len(col[0])+len(col[1])+len(col[2]) > jhMaxDecoded {
+			return nil
+		}
+	}
+	var pay []byte
+	for _, b := range col {
+		codec, p := jhPack(b, plan)
+		h = append(binary.AppendUvarint(h, uint64(len(b))), codec)
+		h = binary.AppendUvarint(h, uint64(len(p)))
+		pay = append(pay, p...)
+	}
+	return append(h, pay...)
+}
+
+const (
+	jhRaw = byte(iota)
+	jhDeflate
+	jhStatic
+)
+
+func jhPack(b []byte, plan bool) (byte, []byte) {
+	codec, out := jhRaw, b
+	if len(b) > 32 {
+		level := flate.BestCompression
+		if plan {
+			level = 6
+		}
+		if d := xdDeflate(b, level); len(d) < len(out) {
+			codec, out = jhDeflate, d
+		}
+		if plan {
+			return codec, out
+		}
+		e := scEncoders.Get().(*scEncoder)
+		d := e.block(nil, b)
+		scEncoders.Put(e)
+		if len(d) < len(out) {
+			codec, out = jhStatic, d
+		}
+	}
+	return codec, out
+}
+
+var errJoint = fmt.Errorf("%w: joint history block", errDelta)
+
+// jhOpen parses a block's header; the columns are decoded by load.
+func jhOpen(b []byte) (*jhBlock, error) {
+	if len(b) > jhMaxBlock || len(b) < 6 || string(b[:4]) != jhMagic {
+		return nil, errJoint
+	}
+	pos, bad := 5, false
+	uv := func(limit int64) int64 {
+		v, n := binary.Uvarint(b[min(pos, len(b)):])
+		if n <= 0 || v > uint64(limit) {
+			bad = true
+			return 0
+		}
+		pos += n
+		return int64(v)
+	}
+	take := func(dst []byte) {
+		if len(b)-pos < len(dst) {
+			bad = true
+			return
+		}
+		pos += copy(dst, b[pos:])
+	}
+	h := &jhBlock{}
+	nb := int(b[4])
+	if nb < 1 || nb > xdMaxBases {
+		return nil, errJoint
+	}
+	for range nb {
+		var x xdBaseRef
+		take(x.SHA[:])
+		x.Size = uv(xdMaxObject)
+		if bad || x.Size < 1 {
+			return nil, errJoint
+		}
+		h.bases = append(h.bases, x)
+	}
+	nm := int(uv(jhMaxMembers))
+	if bad || nm < 1 {
+		return nil, errJoint
+	}
+	h.m = make([]jhMember, nm)
+	var at [3]int
+	for i := range h.m {
+		m := &h.m[i]
+		take(m.id[:])
+		m.size, m.parent = uv(xdMaxObject), int(uv(int64(nb+i-1)))
+		m.at = at
+		for c := range at {
+			m.n[c] = int(uv(jhMaxDecoded))
+			at[c] += m.n[c]
+		}
+		if bad || m.size < 1 || at[0]+at[1]+at[2] > jhMaxDecoded {
+			return nil, errJoint
+		}
+	}
+	var n [3]int
+	for c := range n {
+		h.raw[c] = int(uv(jhMaxDecoded))
+		if pos >= len(b) {
+			return nil, errJoint
+		}
+		h.codec[c] = b[pos]
+		pos++
+		n[c] = int(uv(jhMaxBlock))
+		if bad || h.raw[c] != at[c] || h.codec[c] > jhStatic {
+			return nil, errJoint
+		}
+	}
+	for c := range n {
+		if len(b)-pos < n[c] {
+			return nil, errJoint
+		}
+		h.enc[c], pos = b[pos:pos+n[c]], pos+n[c]
+	}
+	if pos != len(b) {
+		return nil, errJoint
+	}
+	return h, nil
+}
+
+// find is the member whose content has the digest sha and the given size, or -1.
+func (h *jhBlock) find(sha [32]byte, size int64) int {
+	id := jhID(sha)
+	return slices.IndexFunc(h.m, func(m jhMember) bool { return m.id == id && m.size == size })
+}
+
+// load decodes the columns.
+func (h *jhBlock) load() error {
+	for c := range h.col {
+		if h.col[c] != nil {
+			continue
+		}
+		out := h.enc[c]
+		switch h.codec[c] {
+		case jhDeflate:
+			var err error
+			if out, err = inflateBounded(h.enc[c], nil, h.raw[c]); err != nil {
+				return errJoint
+			}
+		case jhStatic:
+			out = make([]byte, h.raw[c])
+			if !scDecode(out, h.enc[c]) {
+				return errJoint
+			}
+		}
+		if len(out) != h.raw[c] {
+			return errJoint
+		}
+		h.col[c] = out[:len(out):len(out)]
+		if h.col[c] == nil {
+			h.col[c] = []byte{}
+		}
+	}
+	return nil
+}
+
+// digest names what the block says, however its columns are coded (zero: it does not decode).
+func (h *jhBlock) digest() [32]byte {
+	if h.sum == ([32]byte{}) && h.load() == nil {
+		w := sha256.New()
+		for _, b := range h.bases {
+			w.Write(b.SHA[:])
+		}
+		for _, m := range h.m {
+			fmt.Fprintf(w, "|%x %d %d %d", m.id, m.size, m.parent, m.n)
+		}
+		for _, c := range h.col {
+			w.Write(c)
+		}
+		w.Sum(h.sum[:0])
+	}
+	return h.sum
+}
+
+func (h *jhBlock) parentSize(p int) int64 {
+	if p < len(h.bases) {
+		return h.bases[p].Size
+	}
+	return h.m[p-len(h.bases)].size
+}
+
+// edits decodes and checks member i's edits: they cover it exactly, every copy lies in the parent, and every byte is used.
+func (h *jhBlock) edits(i int) error {
+	m := &h.m[i]
+	if m.t != nil {
+		return nil
+	}
+	if err := h.load(); err != nil {
+		return err
+	}
+	lens, dist := h.col[0][m.at[0]:m.at[0]+m.n[0]], h.col[1][m.at[1]:m.at[1]+m.n[1]]
+	lit, litEnd, ps := int64(m.at[2]), int64(m.at[2]+m.n[2]), h.parentSize(m.parent)
+	var pos, at int64
+	t, src := make([]int64, 0, len(lens)), make([]int64, 0, len(lens))
+	uv := func(b *[]byte) (int64, bool) {
+		v, n := binary.Uvarint(*b)
+		if n <= 0 || v > 1<<40 {
+			return 0, false
+		}
+		*b = (*b)[n:]
+		return int64(v), true
+	}
+	for at < m.size {
+		l, ok1 := uv(&lens)
+		n, ok2 := uv(&lens)
+		if !ok1 || !ok2 || l+n < 1 || l > litEnd-lit || l+n > m.size-at || n == 0 && at+l != m.size {
+			return errJoint
+		}
+		if l > 0 {
+			t, src = append(t, at), append(src, ^lit)
+			at, lit = at+l, lit+l
+		}
+		if n > 0 {
+			z, ok := uv(&dist)
+			if pos += z>>1 ^ -(z & 1); !ok || pos < 0 || pos > ps-n {
+				return errJoint
+			}
+			t, src = append(t, at), append(src, pos)
+			at, pos = at+n, pos+n
+		}
+	}
+	if len(lens)+len(dist) > 0 || lit != litEnd {
+		return errJoint
+	}
+	m.t, m.src = append(t, m.size), src
+	return nil
+}
+
+// path prepares member i and what it edits, and reports the base the path ends in.
+func (h *jhBlock) path(i int) (base int, err error) {
+	for {
+		if err := h.edits(i); err != nil {
+			return 0, err
+		}
+		p := h.m[i].parent
+		if p < len(h.bases) {
+			return p, nil
+		}
+		i = p - len(h.bases)
+	}
+}
+
+// jhWalk composes edits. Its cursors remember where each member was left: a parent is read nearly in order, so the next edit is
+// found beside the last one instead of by a search at every level.
+type jhWalk struct {
+	h     *jhBlock
+	at    []int32 // by member
+	steps int     // edits it may still visit
+	emit  func(off, n int64)
+}
+
+func (h *jhBlock) walk(i int, a, b int64, steps int, emit func(off, n int64)) error {
+	w := jhWalk{h, make([]int32, len(h.m)), steps, emit}
+	return w.run(i, a, b)
+}
+
+// run emits what produces [a, b) of member i, in order: copies of n bytes of a base at off, or (off < 0) literals at ^off.
+// The path must be prepared.
+func (w *jhWalk) run(i int, a, b int64) error {
+	h, m := w.h, &w.h.m[i]
+	k := int(w.at[i])
+	if m.t[k] > a || k+8 < len(m.t) && m.t[k+8] <= a {
+		k, _ = slices.BinarySearch(m.t, a+1)
+		k--
+	}
+	for m.t[k+1] <= a {
+		k++
+	}
+	for ; a < b; k++ {
+		if w.steps--; w.steps < 0 {
+			return errJoint
+		}
+		w.at[i] = int32(k)
+		n, src := min(m.t[k+1], b)-a, m.src[k]
+		switch {
+		case src < 0:
+			w.emit(^(^src + a - m.t[k]), n)
+		case m.parent < len(h.bases):
+			w.emit(src+a-m.t[k], n)
+		default:
+			if err := w.run(m.parent-len(h.bases), src+a-m.t[k], src+a-m.t[k]+n); err != nil {
+				return err
+			}
+		}
+		a += n
+	}
+	return nil
+}
+
+// frame composes [a, b) of member i into one program over base slot base.
+func (h *jhBlock) frame(i int, a, b int64, base int) (*xdProg, error) {
+	p := &xdProg{tpos: a, span: b - a}
+	var at, end int64 // composed so far; where the last operation's source ends
+	last := byte(0)
+	err := h.walk(i, a, b, jhMaxSteps, func(off, n int64) {
+		if off < 0 {
+			if last != 'l' {
+				p.rel, p.ref, p.tag, last = append(p.rel, uint32(at)), append(p.ref, uint32(len(p.data))), append(p.tag, 0), 'l'
+			}
+			p.data = append(p.data, h.col[2][^off:^off+n]...)
+		} else {
+			if last != 'c' || off != end {
+				p.rel, p.ref, last = append(p.rel, uint32(at)), append(p.ref, uint32(off)), 'c'
+				p.tag = append(p.tag, uint16(base+1)|uint16(off>>32)<<xdProgTagBits)
+			}
+			end = off + n
+		}
+		at += n
+	})
+	if err != nil {
+		return nil, err
+	}
+	p.rel, p.ref, p.tag, p.data = slices.Clip(p.rel), slices.Clip(p.ref), slices.Clip(p.tag), slices.Clip(p.data)
+	return p, nil
+}
+
+// copies lists member i's composed copies in order, for the read model.
+func (h *jhBlock) copies(i int) (out []rgCopy, err error) {
+	if _, err = h.path(i); err != nil {
+		return nil, err
+	}
+	var at int64
+	err = h.walk(i, 0, h.m[i].size, math.MaxInt, func(off, n int64) {
+		if off >= 0 {
+			if k := len(out) - 1; k >= 0 && out[k].tpos+out[k].n == at && out[k].off+out[k].n == off {
+				out[k].n += n
+			} else {
+				out = append(out, rgCopy{tpos: at, n: n, off: off})
+			}
+		}
+		at += n
+	})
+	return out, err
+}
+
+// pathBase is the outside base member i's edits end in.
+func (h *jhBlock) pathBase(i int) int {
+	for {
+		p := h.m[i].parent
+		if p < len(h.bases) {
+			return p
+		}
+		i = p - len(h.bases)
+	}
+}
+
+// jhBody is the member a delta record reads from its block. The path is decoded once, by the first frame that needs it.
+type jhBody struct {
+	h       *jhBlock
+	i, slot int // the member, and its outside base's place in the record
+	once    sync.Once
+	err     error
+}
+
+func (j *jhBody) frame(f xdFrame) (*xdProg, error) {
+	j.once.Do(func() { _, j.err = j.h.path(j.i) })
+	if j.err != nil {
+		return nil, j.err
+	}
+	return j.h.frame(j.i, f.tpos, f.tpos+f.span, j.slot)
+}
+
+// newJoint opens a record whose envelope is a joint block: a delta body whose frames are composed instead of decoded.
+func (c *authCtx) newJoint(rec *authRecord, blob *pieceSeq, depth int) (authBody, error) {
+	if blob.size > jhMaxBlock {
+		return nil, fmt.Errorf("%w: joint block of %d bytes", errAuthCorrupt, blob.size)
+	}
+	buf := make([]byte, blob.size)
+	if n, err := blob.ReadAt(buf, 0); n != len(buf) {
+		return nil, cmp.Or(err, errDelta)
+	}
+	h, err := jhOpen(buf)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", errAuthCorrupt, err)
+	}
+	i := h.find(rec.SHA, rec.Size)
+	if i < 0 {
+		return nil, fmt.Errorf("%w: the joint block does not hold its record", errAuthCorrupt)
+	}
+	if len(rec.Bases) != 1 || h.bases[h.pathBase(i)] != rec.Bases[0] {
+		return nil, fmt.Errorf("%w: base list", errAuthCorrupt)
+	}
+	b, brec, err := c.body(rec.Bases[0].SHA, rec.Bases[0].Size, depth+1)
+	if err != nil {
+		return nil, err
+	}
+	if int(rec.Depth) < int(brec.Depth)+1 {
+		return nil, fmt.Errorf("%w: recorded depth %d below the base's %d", errAuthCorrupt, rec.Depth, int(brec.Depth)+1)
+	}
+	hdr := xdHeader{size: rec.Size, sha: rec.SHA, bases: rec.Bases}
+	for at := int64(0); at < rec.Size; at += jhFrameSpan {
+		hdr.frames = append(hdr.frames, xdFrame{tpos: at, span: min(jhFrameSpan, rec.Size-at)})
+	}
+	return &authDeltaBody{c: c, rec: rec, hdr: hdr, blob: blob, frames: map[int]*xdProg{}, bases: []authBody{b}, joint: &jhBody{h: h, i: i}}, nil
+}
+
+// ---- planning --------------------------------------------------------------------
+//
+// jointOpts offers blocks after every pairwise option is known. The cheapest single-base deltas between live contents of
+// ordinary size, whichever way they point, span each family with a tree; what is already the family's base stays its base.
+// A version that arrives starts as a plain delta and joins a block when that pays for the records and proofs it moves. The search
+// takes an offer as a whole (searchJoint) and prices it like any selection: a block's bytes once, every member's record, reads and writes.
+
+const (
+	jhPlanEdge    = 32 << 10 // longest delta (stored bytes) worth an edit: a larger one gains nothing from company
+	jhPlanLinks   = 8        // trials a pass makes per directory to join parts of a history
+	jhPlanMembers = 4        // the fewest a block is written for: a smaller family is as well off with deltas
+	jhPlanProof   = 64       // moving a member costs like writing its size divided by this (about 6 ms of CPU per MB)
+	jhPlanCopies  = 1 << 20  // composed copies the options of one family may hold (24 bytes each)
+)
+
+// jhPlanSizes are the blocks offered: members, and decoded bytes. Every first read of a member decodes its block, so small ones
+// read faster, and every block states its first edits against the base again, so large ones are smaller. The search prices both.
+var jhPlanSizes = [][2]int{{64, 96 << 10}, {16, 32 << 10}}
+
+// rgJoint is a planned block. It is encoded again, in the smallest coding, when the first of its members is published.
+type rgJoint struct {
+	bases   []xdBaseRef
+	es      []jhEdit
+	ps      []authPiece // once stored
+	counted bool        // in the report's written bytes
+}
+
+// rgJointIn is one content's place in an offer.
+type rgJointIn struct{ v, o int32 }
+
+type jhEdge struct {
+	a, b int32
+	c    int64
+}
+
+func (o *rgOpt) plainDelta() bool {
+	return (o.kind == rgDelta || o.kind == rgKeep) && len(o.bases) == 1 && len(o.copies) > 0 && !o.zn7 && !o.win && !o.canon && !o.splice && o.rep == nil &&
+		o.compiled == nil && o.replay == rgReplayNone && !o.structured
+}
+
+// jointCur returns the current block of nd, or nil.
+func (g *rgGraph) jointCur(nd *rgNode, seen map[[32]byte]*jhBlock) (*jhBlock, [32]byte) {
+	r := nd.cur
+	if o := nd.opts[nd.curOpt]; r == nil || o.kind != rgKeep || len(o.pieces) == 0 || g.cprog[o.pieces[0]] != rgProgJoint {
+		return nil, [32]byte{}
+	}
+	id := r.Pieces[0].SHA
+	h, ok := seen[id]
+	if !ok {
+		if b, err := g.s.authRecordBlob(r); err == nil {
+			h, _ = jhOpen(b)
+		}
+		seen[id] = h
+	}
+	return h, id
+}
+
+func (g *rgGraph) jointOpts(ctx context.Context, m *authMigrator, eligible []int32) error {
+	if g.pol.noJoint || g.pol.MaxDepth < 1 || g.deferred > 0 {
+		return nil
+	}
+	var vs []int32
+	can := map[int32]bool{}
+	byID := map[[8]byte]int32{}
+	for _, v := range eligible {
+		if nd := g.nodes[v]; nd.live && nd.obj != nil && nd.canon == nil && !nd.deep && nd.size <= authWindowMin {
+			vs, can[v] = append(vs, v), true
+			byID[jhID(nd.sha)] = v
+		}
+	}
+	// the edges: deltas found by discovery, and the edits current blocks hold
+	type pair struct{ child, parent int32 }
+	blocks := map[[32]byte]*jhBlock{}
+	held := map[pair]func() ([]dwDcoreOp, error){}
+	var edges []jhEdge
+	uses := map[int32]int{} // how many current records build on a content
+	for _, v := range vs {
+		nd := g.nodes[v]
+		h, _ := g.jointCur(nd, blocks)
+		for _, o := range nd.opts {
+			if !o.plainDelta() || o.cur && h != nil || !can[o.bases[0]] {
+				continue
+			}
+			var c int64
+			for _, x := range o.comps {
+				c += g.cphys[x]
+			}
+			if c <= jhPlanEdge {
+				edges = append(edges, jhEdge{v, o.bases[0], c})
+			}
+		}
+		if nd.cur != nil {
+			for _, b := range nd.cur.Bases {
+				uses[g.idx[b.SHA]]++
+			}
+		}
+		if h == nil {
+			continue
+		}
+		i := h.find(nd.sha, nd.size)
+		if i < 0 {
+			continue
+		}
+		p, ok := int32(0), false
+		if q := h.m[i].parent; q < len(h.bases) {
+			p, ok = g.idx[h.bases[q].SHA]
+		} else {
+			p, ok = byID[h.m[q-len(h.bases)].id]
+		}
+		if ok && can[p] {
+			edges = append(edges, jhEdge{v, p, int64(h.m[i].n[0]+h.m[i].n[1]+h.m[i].n[2]) / 2})
+			held[pair{v, p}] = func() ([]dwDcoreOp, error) { return h.program(i) }
+		}
+	}
+	key := func(v int32) []byte { return g.nodes[v].sha[:] }
+	slices.SortFunc(edges, func(x, y jhEdge) int {
+		return cmp.Or(cmp.Compare(x.c, y.c), bytes.Compare(key(x.a), key(y.a)), bytes.Compare(key(x.b), key(y.b)))
+	})
+	up := map[int32]int32{}
+	var find func(int32) int32
+	find = func(x int32) int32 {
+		for p, ok := up[x]; ok && p != x; p, ok = up[x] {
+			if q, ok := up[p]; ok {
+				up[x] = q
+			}
+			x = p
+		}
+		return x
+	}
+	near := map[int32][]int32{}
+	for _, e := range edges {
+		a, b := find(e.a), find(e.b)
+		if a == b {
+			continue
+		}
+		up[a] = b
+		near[e.a], near[e.b] = append(near[e.a], e.b), append(near[e.b], e.a)
+	}
+	edit := func(child, parent int32) ([]dwDcoreOp, error) {
+		if f := held[pair{child, parent}]; f != nil {
+			return f()
+		}
+		return g.jointEdit(m, child, parent)
+	}
+	// Discovery offers a version its few nearest bases, so a long history falls into parts, each with a base of its own. Versions of one
+	// directory that follow each other but belong to two parts are tried as an edge too.
+	var linked []int32
+	for _, v := range vs {
+		if len(near[v]) > 0 {
+			linked = append(linked, v)
+		}
+	}
+	dir := func(v int32) string {
+		o := g.nodes[v].obj
+		return o.bucket + "\x00" + o.key[:strings.LastIndexByte(o.key, '/')+1]
+	}
+	slices.SortFunc(linked, func(a, b int32) int { return cmp.Or(cmp.Compare(dir(a), dir(b)), g.jointLater(a, b)) })
+	tries := map[string]int{}
+	for i := 1; i < len(linked); i++ {
+		a, b := linked[i-1], linked[i]
+		d := dir(a)
+		if x, y := g.nodes[a].size, g.nodes[b].size; d != dir(b) || find(a) == find(b) || x > 2*y || y > 2*x || tries[d] == jhPlanLinks {
+			continue
+		}
+		tries[d]++
+		ops, err := edit(b, a)
+		if err != nil {
+			return err
+		}
+		n := 4 * len(ops)
+		for _, o := range ops {
+			n += len(o.Lit)
+		}
+		if ops != nil && n/2 <= jhPlanEdge {
+			up[find(a)] = find(b)
+			near[a], near[b] = append(near[a], b), append(near[b], a)
+		}
+	}
+	fams := map[int32][]int32{}
+	for _, v := range vs {
+		if len(near[v]) > 0 {
+			fams[find(v)] = append(fams[find(v)], v)
+		}
+	}
+	for _, r := range slices.Sorted(maps.Keys(fams)) {
+		if len(fams[r]) <= jhPlanMembers {
+			continue
+		}
+		if err := g.jointFamily(ctx, fams[r], near, uses, blocks, edit); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// jointEdit is the program that makes child from parent, matched once and kept in the plan cache as a block of one.
+func (g *rgGraph) jointEdit(m *authMigrator, child, parent int32) ([]dwDcoreOp, error) {
+	c, p := g.nodes[child], g.nodes[parent]
+	var k [32]byte
+	if g.pc != nil {
+		k = g.pc.key('J', rgSizeKey(c.sha, c.size), rgSizeKey(p.sha, p.size))
+		if b := g.pc.get('J', k); len(b) == 1 {
+			return nil, nil // over the bounds of a block
+		} else if b != nil {
+			if h, err := jhOpen(b); err == nil && h.find(c.sha, c.size) == 0 {
+				if ops, err := h.program(0); err == nil {
+					return ops, nil
+				}
+			}
+		}
+	}
+	if !g.spend(m, c.size) {
+		return nil, nil
+	}
+	cb, err := m.source(c.obj.man)
+	if err != nil {
+		return nil, nil
+	}
+	pb, err := m.source(p.obj.man)
+	if err != nil {
+		return nil, nil
+	}
+	prm := g.matchParams()
+	x, err := m.idx.get(p.sha, pb, prm)
+	if err != nil {
+		return nil, err
+	}
+	ops := x.MatchLocal(cb, rgDefaultLocality)
+	b := jhEncode([]xdBaseRef{{p.sha, p.size}}, []jhEdit{{c.sha, c.size, 0, ops}}, true)
+	if b == nil {
+		b, ops = []byte{0}, nil
+	}
+	if g.pc != nil {
+		g.pc.put('J', k, b)
+	}
+	return ops, nil
+}
+
+// jointFamily offers a family's blocks: over one base or over all it has now, large or small.
+func (g *rgGraph) jointFamily(ctx context.Context, fam []int32, near map[int32][]int32, uses map[int32]int, blocks map[[32]byte]*jhBlock,
+	edit func(child, parent int32) ([]dwDcoreOp, error)) error {
+	fam = slices.Clone(fam)
+	slices.SortFunc(fam, g.jointLater)
+	var fixed, used []int32 // contents that keep their chunks anyway; whole ones that records build on, most used first
+	for _, v := range fam {
+		if g.jointFixed(v) {
+			fixed = append(fixed, v)
+		} else if r := g.nodes[v].cur; uses[v] > 0 && (r == nil || r.Form == authFormPin) {
+			used = append(used, v)
+		}
+	}
+	slices.SortStableFunc(used, func(a, b int32) int { return cmp.Compare(uses[b], uses[a]) })
+	var roots [][]int32
+	if len(fixed) > 0 {
+		roots = [][]int32{fixed[:min(len(fixed), xdMaxBases)]}
+	} else if len(used) == 0 {
+		roots = [][]int32{fam[:1]}
+	} else {
+		// never a new base while there is one: moving it writes a whole version and leaves another dead
+		roots = [][]int32{used[:1]}
+		if len(used) > 1 {
+			roots = append(roots, used[:min(len(used), xdMaxBases)])
+		}
+	}
+	budget := jhPlanCopies
+	for _, bases := range roots {
+		all, node, err := g.jointTree(ctx, bases, near, edit)
+		if err != nil {
+			return err
+		}
+		for _, fresh := range []bool{false, true} { // what is in no block yet, then everything
+			had := 0
+			for _, size := range jhPlanSizes {
+				n, err := g.jointCut(bases, all, node, blocks, size, fresh, &budget)
+				if err != nil {
+					return err
+				}
+				if n == had {
+					break // the smaller size cuts nothing
+				}
+				had = n
+			}
+		}
+	}
+	return nil
+}
+
+// jointLater orders contents latest first.
+func (g *rgGraph) jointLater(a, b int32) int {
+	x, y := g.nodes[a], g.nodes[b]
+	return cmp.Or(y.obj.t.Compare(x.obj.t), bytes.Compare(x.sha[:], y.sha[:]))
+}
+
+func (g *rgGraph) jointFixed(v int32) bool { return g.pol.Order == "newest" && g.nodes[v].newest }
+
+// jointTree composes the family's edits over bases: a block without bounds, never written, whose walk gives any member's edits over its
+// base. node lists its members.
+func (g *rgGraph) jointTree(ctx context.Context, bases []int32, near map[int32][]int32,
+	edit func(child, parent int32) ([]dwDcoreOp, error)) (*jhBlock, []int32, error) {
+	all := &jhBlock{}
+	at := map[int32]int{} // a content's place in all, as a parent
+	for i, b := range bases {
+		all.bases = append(all.bases, xdBaseRef{g.nodes[b].sha, g.nodes[b].size})
+		at[b] = i
+	}
+	var node []int32 // by member
+	for q := slices.Clone(bases); len(q) > 0; q = q[1:] {
+		next := slices.Clone(near[q[0]])
+		slices.SortFunc(next, g.jointLater)
+		for _, v := range next {
+			if _, ok := at[v]; ok || g.jointFixed(v) {
+				continue
+			}
+			if err := ctx.Err(); err != nil {
+				return nil, nil, err
+			}
+			ops, err := edit(v, q[0])
+			if err != nil {
+				return nil, nil, err
+			}
+			if ops == nil {
+				continue // unread or deferred: what hangs on it waits as well
+			}
+			at[v] = len(bases) + len(node)
+			node = append(node, v)
+			all.add(g.nodes[v].sha, g.nodes[v].size, at[q[0]], ops)
+			q = append(q, v)
+		}
+	}
+	return all, node, nil
+}
+
+// jointCut makes one offer: the contents outside any block, or with fresh all of them, cut into blocks. A block that has lost a
+// quarter of its members, or whose base is not among these, is cut again either way; a full one that has not stays. It returns
+// how many blocks that took.
+func (g *rgGraph) jointCut(bases []int32, all *jhBlock, node []int32, blocks map[[32]byte]*jhBlock, limit [2]int, fresh bool, budget *int) (n int, err error) {
+	kept := map[*jhBlock]bool{}
+	live := map[*jhBlock]int{}
+	cur := make([]*jhBlock, len(node))
+	for i, v := range node {
+		if h, _ := g.jointCur(g.nodes[v], blocks); h != nil {
+			cur[i] = h
+			live[h]++
+		}
+	}
+	for h, n := range live {
+		size := h.raw[0] + h.raw[1] + h.raw[2]
+		full := (4*len(h.m) >= 3*limit[0] || 2*size >= limit[1]) && size <= limit[1]
+		kept[h] = 4*n >= 3*len(h.m) && (!fresh || full) && !slices.ContainsFunc(h.bases, func(b xdBaseRef) bool { return !slices.Contains(all.bases, b) })
+	}
+	var in []int32 // the open block's nodes
+	var es []jhEdit
+	place := map[int]int{} // member of all -> member of the open block
+	size := 0
+	var offer []rgJointIn
+	flush := func() error {
+		ms, err := g.jointOffer(bases, all.bases, in, es, blocks, budget)
+		if len(es) > 0 {
+			n++
+		}
+		offer, in, es, size = append(offer, ms...), nil, nil, 0
+		clear(place)
+		return err
+	}
+	for i, v := range node {
+		if cur[i] != nil && kept[cur[i]] {
+			continue
+		}
+		parent := all.m[i].parent
+		add := all.m[i].n[2] + 4*len(all.m[i].src)
+		k, ok := place[parent-len(bases)]
+		if parent < len(bases) {
+			k, ok = parent, true
+		} else {
+			k += len(bases)
+		}
+		if len(es) == limit[0] || len(es) > 0 && size+add > limit[1] {
+			if err := flush(); err != nil {
+				return n, err
+			}
+			ok = parent < len(bases)
+		}
+		e := jhEdit{g.nodes[v].sha, g.nodes[v].size, k, nil}
+		var err error
+		if ok {
+			e.ops, err = all.ops(i, false)
+		} else { // its parent is in another block: state its edits against the base itself
+			e.parent = all.pathBase(i)
+			e.ops, err = all.ops(i, true)
+		}
+		if err != nil {
+			return n, err
+		}
+		place[i] = len(es)
+		in, es, size = append(in, v), append(es, e), size+add
+	}
+	if err := flush(); err != nil {
+		return n, err
+	}
+	if len(offer) > 0 {
+		g.joint = append(g.joint, offer)
+	}
+	return n, nil
+}
+
+// add appends a member given as a program over its parent, prepared for walking.
+func (h *jhBlock) add(sha [32]byte, size int64, parent int, ops []dwDcoreOp) {
+	m := jhMember{id: jhID(sha), size: size, parent: parent}
+	for _, o := range ops {
+		src := o.Off
+		if o.Base < 0 {
+			src = ^int64(len(h.col[2]))
+			h.col[2] = append(h.col[2], o.Lit...)
+			m.n[2] += len(o.Lit)
+		}
+		m.t, m.src = append(m.t, o.TPos), append(m.src, src)
+	}
+	m.t = append(m.t, size)
+	h.m, h.prog, h.flat = append(h.m, m), append(h.prog, ops), append(h.flat, nil)
+}
+
+// ops is member i as a program over its parent, or composed over its outside base. Its edits must be prepared.
+func (h *jhBlock) ops(i int, composed bool) (out []dwDcoreOp, err error) {
+	if h.prog != nil {
+		if !composed {
+			return h.prog[i], nil
+		}
+		if h.flat[i] != nil {
+			return h.flat[i], nil
+		}
+		defer func() { h.flat[i] = out }()
+	}
+	var at int64
+	emit := func(off, n int64) {
+		k := len(out) - 1
+		switch {
+		case off < 0 && k >= 0 && out[k].Base < 0:
+			out[k].Lit, out[k].N = append(slices.Clip(out[k].Lit), h.col[2][^off:^off+n]...), out[k].N+n
+		case off < 0:
+			out = append(out, dwDcoreOp{TPos: at, N: n, Base: -1, Lit: h.col[2][^off : ^off+n]})
+		case k >= 0 && out[k].Base == 0 && out[k].Off+out[k].N == off:
+			out[k].N += n
+		default:
+			out = append(out, dwDcoreOp{TPos: at, N: n, Off: off})
+		}
+		at += n
+	}
+	if composed {
+		err = h.walk(i, 0, h.m[i].size, math.MaxInt, emit)
+		return out, err
+	}
+	m := &h.m[i]
+	for k, src := range m.src {
+		emit(src, m.t[k+1]-m.t[k])
+	}
+	return out, nil
+}
+
+// program is member i of a stored block as a program over its parent.
+func (h *jhBlock) program(i int) ([]dwDcoreOp, error) {
+	if err := h.edits(i); err != nil {
+		return nil, err
+	}
+	return h.ops(i, false)
+}
+
+// jointOffer encodes one block and gives each of its members the option to live in it.
+func (g *rgGraph) jointOffer(bases []int32, refs []xdBaseRef, in []int32, es []jhEdit, blocks map[[32]byte]*jhBlock, budget *int) (ms []rgJointIn, err error) {
+	if len(in) < jhPlanMembers || *budget <= 0 {
+		return nil, nil
+	}
+	blob := jhEncode(refs, es, true)
+	if blob == nil {
+		return nil, nil
+	}
+	h, err := jhOpen(blob)
+	if err != nil {
+		return nil, err
+	}
+	var ps []authPiece
+	at := 0
+	for _, end := range authPieceEnds(blob) {
+		ps = append(ps, authPiece{sha256.Sum256(blob[at:end]), int64(end - at)})
+		at = end
+	}
+	sum := h.digest()
+	j := &rgJoint{bases: refs, es: es}
+	for i, v := range in {
+		nd := g.nodes[v]
+		if c, _ := g.jointCur(nd, blocks); c != nil && c.digest() == sum { // it lives there now
+			ms = append(ms, rgJointIn{v, nd.curOpt})
+			continue
+		}
+		if k := slices.IndexFunc(nd.opts, func(o *rgOpt) bool { return o.joint != nil && o.sum == sum }); k >= 0 {
+			ms = append(ms, rgJointIn{v, int32(k)})
+			continue
+		}
+		o := &rgOpt{kind: rgDelta, label: "joint", joint: j, bases: []int32{bases[h.pathBase(i)]}, sum: sum}
+		if err := g.deltaShell(nd, o, ps, func(k int) int64 { return ps[k].Len + packRecordBytes }); err != nil {
+			return nil, err
+		}
+		o.write = o.meta + (o.write-o.meta)/int64(len(in)) // the block is written once
+		if nd.cur != nil && nd.cur.Form != authFormPin {
+			o.write += nd.size / jhPlanProof // a proof reads the member whole, which a content without a record owes anyway
+		}
+		if err := g.layoutJoint(o, h, i, nd.size); err != nil {
+			return nil, err
+		}
+		*budget -= len(o.copies)
+		if g.pc != nil {
+			o.id = g.pc.key('O', []byte("joint"), sum[:], nd.sha[:])
+		}
+		ms = append(ms, rgJointIn{v, int32(len(nd.opts))})
+		nd.opts = append(nd.opts, o)
+	}
+	return ms, nil
+}
+
+// layoutJoint is layoutDelta for a member: any read fetches the block; its copies are the composed ones.
+func (g *rgGraph) layoutJoint(o *rgOpt, h *jhBlock, i int, size int64) (err error) {
+	o.units = []rgUnit{{0, size, 0, int32(len(o.pieces))}}
+	for _, c := range o.comps {
+		g.cprog[c] = rgProgJoint
+	}
+	o.copies, err = h.copies(i)
+	return err
+}
+
+// searchJoint starts from each offer taken whole: a member that moves alone pays for all of its block, so no single move gets there.
+// The bases go back to their chunks, what no longer holds is repaired the same way, and local search improves the rest.
+func (g *rgGraph) searchJoint(e *rgEval, part []int32) {
+	whole := func(v int32) bool {
+		for o, opt := range g.nodes[v].opts {
+			if (opt.kind == rgCDC || opt.pin()) && e.allowed(v, int32(o)) {
+				e.set(v, int32(o))
+				return true
+			}
+		}
+		return false
+	}
+	var start, best []int32
+	var j float64
+	for _, in := range g.joint {
+		if g.partOf[in[0].v] != g.partOf[part[0]] {
+			continue
+		}
+		if start == nil {
+			start, j = snapshotSel(e, part), e.objective()
+		}
+		for _, x := range in {
+			if !e.allowed(x.v, x.o) {
+				continue
+			}
+			e.set(x.v, x.o)
+			for _, b := range e.opt(x.v).bases {
+				if o := e.opt(b); o.kind != rgCDC && !o.pin() {
+					whole(b)
+				}
+			}
+		}
+		for range len(part) {
+			i := slices.IndexFunc(part, func(v int32) bool { return !e.nodeOK(v) })
+			if i < 0 || !whole(part[i]) {
+				break
+			}
+		}
+		if e.feasibleAll(part) {
+			e.localSearch(part, g.pol.MaxEvals/16)
+			if v := e.objective(); v < j-1 && e.feasibleAll(part) {
+				best, j = snapshotSel(e, part), v
+			}
+		}
+		restoreSel(e, part, start)
+	}
+	if best != nil {
+		restoreSel(e, part, best)
+	}
+}
+
+// jointPieces stores a block for the first of its members to be published and names it to the others.
+func (g *rgGraph) jointPieces(ctx context.Context, j *rgJoint) ([]authPiece, error) {
+	if j.ps == nil {
+		blob := jhEncode(j.bases, j.es, false)
+		ps, err := g.writeBlob(ctx, blob, authPieceEnds(blob))
+		if err != nil {
+			return nil, err
+		}
+		j.ps = ps
+	}
+	return j.ps, nil
 }
 
 // =============================================================================
@@ -148064,6 +149203,7 @@ const (
 	authXD2Feature    = "xd2"        // DF16: version-2 delta envelopes (base-primed frames, shift-coded copies, split literals)
 	authXD3Feature    = "xd3"        // DF25: version-3 delta envelopes (residual copies)
 	authXD4Feature    = "xd4"        // DF29: version-4 delta envelopes (LZRC-coded frames)
+	authJointFeature  = "jhist1"     // DF138: joint blocks as delta envelopes (ZH1)
 	authXD5Feature    = "xd5"        // DF135: version-5 delta envelopes and ZW4 records (static programs)
 	authZW3Feature    = "zw3"        // DF30: windowed deltas whose segments are XD-coded programs
 	authSeekFeature   = "cxseek"     // gzip and zstd representations whose recipes carry a seek index
@@ -148821,7 +149961,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
 			return x
 		}
 	}
@@ -148858,6 +149998,9 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		}
 		if len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionStat || len(first) >= 4 && string(first[:4]) == wMagicZW4 {
 			out = append(out, authXD5Feature)
+		}
+		if len(first) >= 4 && string(first[:4]) == jhMagic {
+			out = append(out, authJointFeature)
 		}
 		if len(first) >= 4 && string(first[:4]) == ncNumcore_zMagic {
 			out = append(out, authZN7Feature)

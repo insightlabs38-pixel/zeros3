@@ -1,0 +1,80 @@
+//go:build df129lab
+
+package main
+
+import (
+"bytes"
+"crypto/sha256"
+"fmt"
+"os"
+"path/filepath"
+"testing"
+"time"
+)
+
+// TestDF138BlockReal: DIR of an authentic history, edits in file order from the newest version.
+func TestDF138BlockReal(t *testing.T) {
+	d := os.Getenv("DF138_DIR")
+	if d == "" {
+		t.Skip("set DF138_DIR")
+	}
+	ps, _ := filepath.Glob(filepath.Join(d, "*"))
+	var vs [][]byte
+	for _, p := range ps {
+		b, err := os.ReadFile(p)
+		mustOK(t, err)
+		if len(vs) == 0 || !bytes.Equal(vs[len(vs)-1], b) {
+			vs = append(vs, b)
+		}
+	}
+	n := len(vs)
+	var ms []jhEdit
+	for i := n - 2; i >= 0; i-- {
+		x, err := dwDcoreBuildIndex([][]byte{vs[i+1]}, dwDcoreLocalParams([]int{rgDefaultLocality}))
+		mustOK(t, err)
+		ms = append(ms, jhEdit{sha256.Sum256(vs[i]), int64(len(vs[i])), n - 2 - i, x.MatchLocal(vs[i], rgDefaultLocality)})
+	}
+	blob := jhEncode([]xdBaseRef{{sha256.Sum256(vs[n-1]), int64(len(vs[n-1]))}}, ms, false)
+	if blob == nil {
+		t.Fatal("over the bounds")
+	}
+	h, err := jhOpen(blob)
+	mustOK(t, err)
+	t0 := time.Now()
+	mustOK(t, h.load())
+	t1 := time.Now()
+	var ops int
+	for i := range h.m {
+		got, err := jhBytes(h, i, vs[n-1], jhFrameSpan)
+		mustOK(t, err)
+		if !bytes.Equal(got, vs[n-2-i]) {
+			t.Fatal("differs", i)
+		}
+		c, err := h.copies(i)
+		mustOK(t, err)
+		ops = max(ops, len(c))
+	}
+	for _, k := range []int{0, len(h.m) / 2, len(h.m) - 1} {
+		var a, b, c, d time.Duration
+		const R = 50
+		for range R {
+			t0 := time.Now()
+			x, _ := jhOpen(blob)
+			t1 := time.Now()
+			x.load()
+			t2 := time.Now()
+			x.path(k)
+			t3 := time.Now()
+			mid := x.m[k].size / 2 / jhFrameSpan * jhFrameSpan
+			x.frame(k, mid, min(mid+jhFrameSpan, x.m[k].size), 0)
+			a, b, c, d = a+t1.Sub(t0), b+t2.Sub(t1), c+t3.Sub(t2), d+time.Since(t3)
+		}
+		fmt.Printf("  member %d: open %v load %v path %v frame %v\n", k, a/R, b/R, c/R, d/R)
+	}
+	h2, _ := jhOpen(blob)
+	t2 := time.Now()
+	k := len(h2.m) - 1
+	h2.path(k)
+	h2.frame(k, 0, min(jhFrameSpan, h2.m[k].size), 0)
+	fmt.Printf("%s members %d block %d decoded %d; load %v; deepest member first frame, all included %v; most composed copies %d\n", filepath.Base(d), len(h.m), len(blob), h.raw[0]+h.raw[1]+h.raw[2], t1.Sub(t0), time.Since(t2), ops)
+}

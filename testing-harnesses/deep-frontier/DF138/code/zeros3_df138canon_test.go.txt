@@ -1,0 +1,77 @@
+//go:build df129lab
+
+package main
+
+import (
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+)
+
+// TestDF138Canon: what a store's live content takes in one fresh pack of the engine's own packer (references, static records), so that
+// two stores compare by what they keep and not by when their packs were last rewritten. Also the bytes of its body records.
+func TestDF138Canon(t *testing.T) {
+	log.SetOutput(io.Discard)
+	for _, p := range strings.Split(os.Getenv("DF138_STORES"), ",") {
+		s, err := openStoreWith(p, true, true, true)
+		mustOK(t, err)
+		var batch []compactCandidate
+		seen := map[[32]byte]bool{}
+		add := func(sum [32]byte, n int64) {
+			if !seen[sum] {
+				seen[sum] = true
+				batch = append(batch, compactCandidate{sum: sum, size: n})
+			}
+		}
+		var lms []liveMan
+		mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error { lms = append(lms, lm); return nil }))
+		sort.Slice(lms, func(i, j int) bool { return lms[i].key < lms[j].key })
+		for _, lm := range lms {
+			sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+			if r, _ := s.authLoad(sha); r == nil {
+				for _, c := range lm.man.Chunks {
+					h, _ := decodeHexSHA256(c.SHA256)
+					add(h, c.Length)
+				}
+			}
+		}
+		files, err := s.authFiles()
+		mustOK(t, err)
+		var recs, blocks, deltas, pins int64
+		for _, form := range []byte{authFormPin, authFormDelta} {
+			for _, f := range files {
+				r, err := s.authLoad(f)
+				mustOK(t, err)
+				if r == nil || r.Form != form {
+					continue
+				}
+				b, _ := r.marshal()
+				recs += agEntryCost(int64(len(b)))
+				for _, x := range r.Pieces {
+					if !seen[x.SHA] {
+						if form == authFormPin {
+							pins += x.Len
+						} else if d, err := s.casRead(r.Pieces[0].SHA); err == nil && string(d[:4]) == "ZH1\x00" {
+							blocks += x.Len
+						} else {
+							deltas += x.Len
+						}
+					}
+					add(x.SHA, x.Len)
+				}
+			}
+		}
+		staged, _, err := s.stagePack(tierHot, batch, s.casRead, nil, newPackCompressor())
+		mustOK(t, err)
+		fi, err := os.Stat(staged)
+		mustOK(t, err)
+		os.Remove(staged)
+		fmt.Printf("%-34s canonical %6d KB: pack %6d + records %4d | pieces of deltas %5d KB, blocks %4d KB, logical pins %6d KB\n", filepath.Base(p), (fi.Size()+recs)/1000, fi.Size()/1000, recs/1000, deltas/1000, blocks/1000, pins/1000)
+		s.Close()
+	}
+}

@@ -1,0 +1,28 @@
+# code/suite.sh on engine blob 310d618ffc456c2b0fe6d0e73453ac7648285f44 (freeze 2); n = normal, r = ZEROS3_G1_RETIRE_ALL=1
+[exited with code 0]
+n-a exit 0 pass 118 fail 0 skip 6 221s
+n-c exit 0 pass 70 fail 0 skip 15 294s
+n-e exit 0 pass 129 fail 0 skip 24 289s
+n-f exit 0 pass 220 fail 0 skip 8 178s
+r-a exit 0 pass 119 fail 0 skip 5 218s
+r-b exit 0 pass 69 fail 0 skip 0 225s
+r-c exit 0 pass 63 fail 0 skip 13 171s
+r-d exit 0 pass 80 fail 0 skip 32 149s
+r-e exit 0 pass 128 fail 0 skip 24 225s
+r-f exit 0 pass 220 fail 0 skip 8 160s
+# race: go test -race -run 'DF138|TestDF127ServedLong|TestDF131'
+ok  	zeros3	145.723s
+# fuzz: FuzzDF138Block
+fuzz: elapsed: 1m0s, execs: 159185 (0/sec), new interesting: 9 (total: 278)
+PASS
+ok  	zeros3	60.559s
+before the engine integration: 1,009,814 inputs, pass
+# comment-only edit after the suites (final blob 1ff1fcddd5c8855f772d65eaa76bf6e91acb1554): TestDF138*, TestDF45ProducerIdentity pass
+# first run, on an early engine that wrote blocks of two (stopped after three groups, not repeated as such):
+--- FAIL: TestDF129KeptProgramCodec (2.01s)
+--- FAIL: TestDF45ProducerMutations (32.17s)
+--- FAIL: TestDF53ProgramReuseExact (1.10s)
+--- FAIL: TestDF53TamperedProgramFallsBack (0.98s)
+--- FAIL: TestDF16TransferTierRepair (2.87s)
+--- FAIL: TestDF29LZRCFrameLifecycle (1.22s)
+five fixtures of three versions assert a codec: fixed by the minimum of four members, fixtures unchanged; ProducerMutations: the new kind J is listed

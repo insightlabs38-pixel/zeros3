@@ -64,6 +64,7 @@ ents = [
  ("Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)", "// 16d. Structured representations"),
  ("Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)", "// 16e. Representation-authoritative bodies"),
  ("Global representation-graph optimization: closure cost, search, transitions (B6)", "// 16e1. Global representation-graph"),
+ ("Joint edit histories: one block of edits for a family, composed on read (DF138)", "// 16e1b. Joint edit histories"),
  ("Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)", "// 16e2. Region-aware similarity discovery"),
  ("Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)", "// 16e3. Cross-format canonical"),
  ("Grouped authority records: group log, tombs, seal indexes, compaction (B9)", "// 16e4. Grouped authority records"),

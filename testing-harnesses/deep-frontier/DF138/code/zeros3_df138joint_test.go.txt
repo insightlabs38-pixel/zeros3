@@ -1,0 +1,154 @@
+//go:build df129lab
+
+package main
+
+import (
+	"bytes"
+	"compress/flate"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"testing"
+)
+
+type jOp struct {
+	n, off int64 // off < 0: literal
+	lit    []byte
+}
+
+// TestDF138Joint: an edit tree over one root, coded jointly in groups of G members; sizes, path lengths, composed operations.
+func TestDF138Joint(t *testing.T) {
+	ps, _ := filepath.Glob(filepath.Join(os.Getenv("DIR"), "*"))
+	sort.Strings(ps)
+	var vs [][]byte
+	seen := map[[32]byte]bool{}
+	for _, p := range ps {
+		b, err := os.ReadFile(p)
+		mustOK(t, err)
+		if h := sha256.Sum256(b); !seen[h] {
+			seen[h] = true
+			vs = append(vs, b)
+		}
+	}
+	n := len(vs)
+	win, _ := strconv.Atoi(os.Getenv("WIN"))
+	if win == 0 {
+		win = n
+	}
+	pol := defaultServeOptimizePolicy().norm()
+	eo := pol.xdOpts()
+	prm := dwDcoreLocalParams(pol.Locality)
+	loc := pol.Locality[0]
+	type edge struct {
+		c   int64
+		ops []dwDcoreOp
+	}
+	d := make([]map[int]edge, n) // d[child][parent]
+	for i := range d {
+		d[i] = map[int]edge{}
+	}
+	res := make([]map[int]edge, n)
+	rgParallel(n, 2, func(j int) {
+		x, _ := dwDcoreBuildIndex([][]byte{vs[j]}, prm)
+		res[j] = map[int]edge{}
+		for i := max(0, j-win); i < min(n, j+win+1); i++ {
+			if i != j {
+				ops := x.MatchLocal(vs[i], loc)
+				blob, _, err := xdEncodeOpsPol([]xdSrc{{sha256.Sum256(vs[j]), vs[j]}}, xdFromDw(ops), vs[i], sha256.Sum256(vs[i]), eo)
+				if err == nil {
+					res[j][i] = edge{int64(len(blob)), ops}
+				}
+			}
+		}
+	})
+	for j := range res {
+		for i, e := range res[j] {
+			d[i][j] = e
+		}
+	}
+	// minimum tree by Prim over symmetric-ish costs from the newest version (edges are nearly symmetric here)
+	root := n - 1
+	par := make([]int, n)
+	in := make([]bool, n)
+	in[root] = true
+	order := []int{}
+	var tree int64
+	for len(order) < n-1 {
+		bi, bj, bc := -1, -1, int64(1<<62)
+		for i := range vs {
+			if in[i] {
+				continue
+			}
+			for j, e := range d[i] {
+				if in[j] && (e.c < bc || e.c == bc && i > bi) {
+					bi, bj, bc = i, j, e.c
+				}
+			}
+		}
+		par[bi], in[bi] = bj, true
+		order = append(order, bi)
+		tree += bc
+	}
+	comp := newPackCompressor()
+	fl := func(b []byte) int64 {
+		var w bytes.Buffer
+		z, _ := flate.NewWriter(&w, 9)
+		z.Write(b)
+		z.Close()
+		return int64(w.Len())
+	}
+	_ = comp
+	enc := &scEncoder{}
+	uv := func(b []byte, v uint64) []byte { return binary.AppendUvarint(b, v) }
+	zz := func(v int64) uint64 { return uint64(v<<1 ^ v>>63) }
+	dep := map[int]int{}
+	for _, i := range order {
+		dep[i] = dep[par[i]] + 1
+	}
+	maxd := 0
+	for _, x := range dep {
+		maxd = max(maxd, x)
+	}
+	fmt.Printf("%s n %d edit tree as separate envelopes %d, longest path %d\n", filepath.Base(os.Getenv("DIR")), n, tree, maxd)
+	for _, G := range []int{4, 8, 16, 32, 64} {
+		if G/2 >= n {
+			break
+		}
+		var tot, totS, dec int64
+		var ng int
+		for a := 0; a < len(order); a += G {
+			var ctl, lit []byte
+			mem := order[a:min(a+G, len(order))]
+			for _, i := range mem {
+				e := d[i][par[i]]
+				ctl = uv(ctl, uint64(par[i]))
+				var pos int64
+				for _, o := range e.ops {
+					if o.Base < 0 {
+						ctl = uv(ctl, uint64(o.N)<<1|1)
+						lit = append(lit, o.Lit...)
+					} else {
+						ctl = uv(ctl, uint64(o.N)<<1)
+						ctl = uv(ctl, zz(o.Off-pos))
+						pos = o.Off + o.N
+					}
+				}
+			}
+			tot += fl(ctl) + fl(lit) + int64(len(mem))*40
+			sz := func(b []byte) int64 {
+				if x := enc.block(nil, b); x != nil && len(b) < 1<<20 && int64(len(x)) < fl(b) {
+					return int64(len(x))
+				}
+				return fl(b)
+			}
+			totS += sz(ctl) + sz(lit) + int64(len(mem))*40
+			dec += int64(len(ctl) + len(lit))
+			ng++
+		}
+		fmt.Printf("   groups of %2d: %d groups, joint %d (static %d), decoded per group %d\n", G, ng, tot, totS, dec/int64(ng))
+	}
+}

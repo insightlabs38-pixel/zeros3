@@ -1,0 +1,53 @@
+//go:build df129lab
+
+package main
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// TestDF138Opts lists every option the planner has for the given files, with its price and evaluation.
+func TestDF138Opts(t *testing.T) {
+	log.SetOutput(io.Discard)
+	s, err := openStoreWith(filepath.Join(t.TempDir(), "store"), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	for i, f := range strings.Split(os.Getenv("FILES"), ",") {
+		b, err := os.ReadFile(f)
+		mustOK(t, err)
+		_, err = s.PutObject("b", fmt.Sprintf("rel/x/%02d", i), b, "", nil)
+		mustOK(t, err)
+	}
+	pol := defaultServeOptimizePolicy().norm()
+	pol.noPlanCache = true
+	g, err := s.rgBuild(context.Background(), pol)
+	mustOK(t, err)
+	defer g.close()
+	mustOK(t, g.generate(context.Background()))
+	e := newRGEval(g, g.currentSel())
+	base := e.bytes
+	for i, nd := range g.nodes {
+		if !nd.live {
+			continue
+		}
+		fmt.Printf("%d %s size %d newest %v\n", i, nd.obj.key, nd.size, nd.newest)
+		for k, o := range nd.opts {
+			var n int64
+			for _, c := range o.comps {
+				n += g.cphys[c]
+			}
+			old := e.sel[i]
+			e.set(int32(i), int32(k))
+			fmt.Printf("   %-14s bases %v phys %d meta %d copies %d | store %+d sparse %.0fus whole %.0fus\n", o.label, o.bases, n, o.meta, len(o.copies), e.bytes-base, g.sparseCost(e, int32(i)), g.wholeCost(e, int32(i)))
+			e.set(int32(i), old)
+		}
+	}
+}

@@ -1,0 +1,66 @@
+//go:build df129lab
+
+package main
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"testing"
+)
+
+// TestDF138Trace plans a kept store (DF138_STORE) and prints what the joint search weighs.
+func TestDF138Trace(t *testing.T) {
+	log.SetOutput(io.Discard)
+	s, err := openStoreWith(os.Getenv("DF138_STORE"), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	pol := defaultServeOptimizePolicy().norm()
+	pol.noPlanCache = true
+	g, err := s.rgBuild(context.Background(), pol)
+	mustOK(t, err)
+	defer g.close()
+	mustOK(t, g.generate(context.Background()))
+	g.markSurvivors()
+	g.partition()
+	e := newRGEval(g, g.currentSel())
+	show := func(n string) {
+		fmt.Printf("%-10s J %.0f bytes %d writes %d reads %.0f whole %.0f\n", n, e.objective(), e.bytes, e.writes, pol.ReadWeight*e.readSum(), pol.WholeWeight*e.wsum)
+	}
+	show("current")
+	cur := g.currentSel()
+	for k, in := range g.joint {
+		bl := map[*rgJoint]int{}
+		bs := map[int32]bool{}
+		for _, x := range in {
+			o := g.nodes[x.v].opts[x.o]
+			bl[o.joint]++
+			for _, b := range o.bases {
+				bs[b] = true
+			}
+			e.set(x.v, x.o)
+		}
+		var ks []string
+		for b := range bs {
+			ks = append(ks, g.nodes[b].obj.key)
+			e.set(b, 0)
+		}
+		fmt.Println("offer", k, "members", len(in), "blocks", len(bl), "bases", ks)
+		show("set")
+		for v := range g.nodes {
+			e.set(int32(v), cur[v])
+		}
+	}
+	e2, _ := g.solve("global", pol.ReadWeight)
+	e = e2
+	show("solved")
+	n := 0
+	for i := range g.nodes {
+		if e.sel[i] != g.nodes[i].curOpt {
+			n++
+		}
+	}
+	fmt.Println("changes", n)
+}

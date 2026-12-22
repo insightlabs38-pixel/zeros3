@@ -1,0 +1,52 @@
+//go:build df129lab
+
+package main
+
+import (
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"strings"
+	"testing"
+	"time"
+)
+
+// TestDF138Pins: how the chunks of pinned bodies are stored (codec: count, stored/logical KB) and what reading them whole costs.
+func TestDF138Pins(t *testing.T) {
+	log.SetOutput(io.Discard)
+	for _, p := range strings.Split(os.Getenv("DF138_STORES"), ",") {
+		s, err := openStoreWith(p, true, true, true)
+		mustOK(t, err)
+		files, _ := s.authFiles()
+		for _, f := range files {
+			r, err := s.authLoad(f)
+			mustOK(t, err)
+			if r == nil || r.Form != authFormPin {
+				continue
+			}
+			n := map[string][3]int64{}
+			for _, x := range r.Pieces {
+				k := "loose"
+				if e, ok := s.packLookup(x.SHA); ok {
+					k = fmt.Sprint("codec", e.codec)
+				}
+				v := n[k]
+				v[0]++
+				v[1] += s.physChunk(x.SHA, x.Len, map[[32]byte]int64{}, true)
+				v[2] += x.Len
+				n[k] = v
+			}
+			best := time.Hour
+			for range 5 {
+				t0 := time.Now()
+				for _, x := range r.Pieces {
+					s.casRead(x.SHA)
+				}
+				best = min(best, time.Since(t0))
+			}
+			fmt.Printf("%s %x size %d read %v %v\n", p[strings.LastIndex(p, "/")+1:], f[:4], r.Size, best, n)
+		}
+		s.Close()
+	}
+}

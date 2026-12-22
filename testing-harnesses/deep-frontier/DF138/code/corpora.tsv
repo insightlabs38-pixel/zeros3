@@ -1,0 +1,27 @@
+set	family	source	package	member	kind	n
+dev	esbuild-elf	npm	@esbuild/linux-x64	package/bin/esbuild	hist	6
+dev	rollup-node	npm	@rollup/rollup-linux-x64-gnu	package/rollup.linux-x64-gnu.node	hist	6
+dev	mdnbcd-json	npm	@mdn/browser-compat-data	package/data.json	hist	6
+dev	vue-js	npm	vue	package/dist/vue.global.js	hist	12
+dev	angular-mjs	npm	@angular/compiler	package/fesm2022/compiler.mjs	hist	12
+dev	next-js	npm	next	package/dist/compiled/next-server/app-page.runtime.dev.js	hist	10
+dev	oui-json	npm	oui-data	package/index.json	hist	12
+dev	currency-json	npm	@fawazahmed0/currency-api	package/v1/currencies/eur.json	hist	14
+dev	gotools-tree	gomod	golang.org/x/tools		tree	6
+dev	sqlalchemy-whl	pypi	sqlalchemy	cp312-cp312-manylinux*x86_64.whl	opaque	3
+hold	lightningcss-node	npm	lightningcss-linux-x64-gnu	package/lightningcss.linux-x64-gnu.node	hist	6
+hold	highcharts-js	npm	highcharts	package/highcharts.src.js	hist	12
+hold	babylon-js	npm	babylonjs	package/babylon.max.js	hist	8
+hold	caniuse-json	npm	caniuse-db	package/fulldata-json/data-2.0.json	hist	10
+hold	reactdom-js	npm	react-dom	package/cjs/react-dom-client.development.js	hist	10
+hold	prettier-js	npm	prettier	package/plugins/typescript.js	hist	10
+hold	xnet-tree	gomod	golang.org/x/net		tree	6
+hold	psycopg2-whl	pypi	psycopg2-binary	cp312-cp312-manylinux*x86_64.whl	opaque	3
+hold2	svelte-js	npm	svelte	package/compiler/index.js	hist	12
+hold2	swaggerui-js	npm	swagger-ui-dist	package/swagger-ui-bundle.js	hist	10
+hold2	terser-js	npm	terser	package/dist/bundle.min.js	hist	12
+hold2	tabler-json	npm	@iconify-json/tabler	package/icons.json	hist	10
+hold2	oxc-node	npm	@oxc-parser/binding-linux-x64-gnu	package/parser.linux-x64-gnu.node	hist	6
+hold2	mathjs-js	npm	mathjs	package/lib/browser/math.js	hist	10
+hold2	xcrypto-tree	gomod	golang.org/x/crypto		tree	6
+hold2	lxml-whl	pypi	lxml	cp312-cp312-manylinux*x86_64.whl	opaque	3
