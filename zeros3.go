@@ -3107,7 +3107,8 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 //	                  stream decoded from a reset model, or "ZSND" + that stream
 //	                  for the pack's second copy, whose logical bytes are
 //	                  "ZSND" + the dictionary; overhead, like codec 3
-//	codecs 8 and 9: a constructed reference's pages and the records relative to it (DF132, section 4b4)
+//	codecs 8 and 9, 12 to 14: a constructed reference's pages, its context and the records relative to it (DF132, DF137,
+//	                  section 4b4)
 //	codec 10 static   payload is one static-column block (DF135, section 4b3, store
 //	                  feature "packstatic") that decodes to exactly logical_len
 //	                  bytes; 0 < stored_len < logical_len
@@ -3435,7 +3436,7 @@ func (info *packInfo) count(e *packEntry) {
 		}
 	}
 	info.stored += int64(e.stored)
-	if e.codec == packCodecRefPage {
+	if isRefRecord(e.codec) {
 		info.logical += int64(e.stored) // logical - dictBytes is what the data records hold
 	} else {
 		info.logical += int64(e.logical)
@@ -3443,7 +3444,7 @@ func (info *packInfo) count(e *packEntry) {
 }
 
 func isPackDict(codec byte) bool {
-	return codec == packCodecDict || codec == packCodecPresetDict || codec == packCodecNativeDict || codec == packCodecRefPage
+	return codec == packCodecDict || codec == packCodecPresetDict || codec == packCodecNativeDict || isRefRecord(codec)
 }
 
 // checkPackLengths is the per-codec length rule shared by the index parser
@@ -3455,10 +3456,14 @@ func checkPackLengths(codec byte, stored, logical uint32) error {
 		ok = stored == logical
 	case packCodecDict, packCodecPresetDict:
 		ok = stored == logical && logical <= packDictMaxBytes+uint32(len(packDictCopyMagic))
-	case packCodecDeflate, packCodecBlocked, packCodecNative, packCodecStatic, packCodecRel:
+	case packCodecDeflate, packCodecBlocked, packCodecNative, packCodecStatic, packCodecRel, packCodecRel2:
 		ok = stored > 0 && stored < logical
 	case packCodecRefPage:
 		ok = stored > 0 && stored <= logical && logical <= refPageSize
+	case packCodecRefPage2:
+		ok = stored > 0 && stored <= logical && logical <= refPage2Size
+	case packCodecRefCtx:
+		ok = stored > 0 && stored <= logical && logical <= refCtxBytes
 	case packCodecNativeDict:
 		ok = stored > 0 && stored <= logical && logical <= uint32(nativeDictMaxBytes+len(nativeDictCopyMagic))
 	case packCodecPreset:
@@ -4128,7 +4133,7 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 	var storedMax, logicalMax uint32
 	for _, e := range entries {
 		storedMax = max(storedMax, e.stored)
-		if isBlockedCodec(e.codec) || e.codec == packCodecDeflate || e.codec == packCodecPreset || e.codec == packCodecStatic || e.codec == packCodecRel {
+		if isBlockedCodec(e.codec) || e.codec == packCodecDeflate || e.codec == packCodecPreset || e.codec == packCodecStatic || isRelRecord(e.codec) {
 			logicalMax = max(logicalMax, e.logical)
 		}
 	}
@@ -4509,8 +4514,8 @@ func checkPackRecords(path string) error {
 				if _, err := decodeNativeDict(data, e.logical, e.sha); err != nil {
 					fail(oi, fmt.Errorf("pack: dictionary record %d: %w", oi, err))
 				}
-			} else if e.codec == packCodecRefPage {
-				if _, err := decodeRefPage(data, e.logical, e.sha); err != nil {
+			} else if isRefRecord(e.codec) {
+				if _, err := decodeRefRecord(e.codec, data, e.logical, e.sha); err != nil {
 					fail(oi, fmt.Errorf("pack: record %d: %w", oi, err))
 				}
 			} else if sha256.Sum256(data) != e.sha {
@@ -10355,7 +10360,7 @@ func (st *packState) readPackedRecordP(sum [32]byte, loc packLoc, h *packHandles
 	if err != nil {
 		return nil, nil, fmt.Errorf("pack: %w", err)
 	}
-	if h != nil && h.scratch && (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset || loc.codec == packCodecStatic || loc.codec == packCodecRel) && cap(data) > cap(h.out) {
+	if h != nil && h.scratch && (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset || loc.codec == packCodecStatic || isRelRecord(loc.codec)) && cap(data) > cap(h.out) {
 		h.out = data[:0] // decoded into dst, or a larger buffer made for it: the next decode reuses it
 	}
 	return data, buf[rh:], nil
@@ -10385,13 +10390,13 @@ func decodePackPayloadD(codec byte, stored []byte, logical uint32, sum [32]byte,
 		if err := decodeBlockedPayload(codec, stored, logical, data, dict, checkBlocks); err != nil {
 			return nil, fmt.Errorf("chunk %x: %w", sum, err)
 		}
-	} else if codec == packCodecRefPage {
-		page, err := decodeRefPage(stored, logical, sum)
+	} else if isRefRecord(codec) {
+		page, err := decodeRefRecord(codec, stored, logical, sum)
 		if err != nil {
 			return nil, fmt.Errorf("chunk %x: %w", sum, err)
 		}
 		return page, nil
-	} else if codec == packCodecRel {
+	} else if isRelRecord(codec) {
 		if dict == nil {
 			return nil, fmt.Errorf("chunk %x: the pack's reference is unavailable (%w)", sum, errChunkCorrupt)
 		}
@@ -10403,7 +10408,7 @@ func decodePackPayloadD(codec byte, stored []byte, logical uint32, sum [32]byte,
 			dst = make([]byte, logical)
 		}
 		data = dst[:logical]
-		if err := decodeRel(data, stored, v.ref); err != nil {
+		if err := v.ref.decode(codec, data, stored); err != nil {
 			return nil, fmt.Errorf("chunk %x: %w", sum, err)
 		}
 	} else if codec == packCodecNativeDict {
@@ -14251,7 +14256,7 @@ func scCopy(out, lits []byte, nl int, tok []byte, dist, lls, mls []uint32) bool 
 }
 
 // =============================================================================
-// 4b4. Constructed pack references (DF132)
+// 4b4. Constructed pack references (DF132, DF137)
 //
 // Related objects share content that no one of them holds alone: schema blocks of many CRDs, boilerplate of
 // thousands of locale files. A delta needs an existing object as its base, a record per dependent and an extra
@@ -14259,12 +14264,28 @@ func scCopy(out, lits []byte, nl int, tok []byte, dist, lls, mls []uint32) bool 
 // reference built from what its own records repeat: content-defined segments that at least two records hold, each
 // kept once, in order of first appearance. Records are then stored as copies out of that reference and literals.
 //
-//	codec 8  a reference page: refPageSize bytes of the reference (the last page may be shorter), raw or DEFLATE.
-//	         All pages are the pack's first records. A page is named by SHA-256(refPageMagic || bytes), never by the
-//	         digest of its bytes, so no chunk lookup can resolve to it.
-//	codec 9  a relative record: uvarint length of the program, DEFLATE(program). Program: uvarint length of the copy
-//	         list, the copy list, literals. A copy is uvarint literals before it, uvarint length, varint distance of its
-//	         offset from the one that continues the previous copy across those literals. Trailing literals are implied.
+// Such a reference is a grammar of two levels. Its pages are the phrases; records of one family also take the same phrases in
+// the same order, so the phrase sequences themselves repeat, and a context that all programs of the pack are coded with
+// holds those. Records are programs over both:
+//
+//	codec 12  a reference page: refPage2Size bytes of the reference (the last page may be shorter), raw or one static
+//	          block (section 4b3). All pages are the pack's first records. A page is named by SHA-256(refPageMagic || bytes),
+//	          never by the digest of its bytes, so no chunk lookup can resolve to it.
+//	codec 13  the context, after the last page, at most one: raw or one static block, named by SHA-256(refCtxMagic || bytes).
+//	codec 14  a relative record: uvarint length of the program << 2 | coding, then the program as DEFLATE, DEFLATE primed
+//	          with the context, or a static block. Program: uvarint number of copies; the literals before each copy, uvarints;
+//	          for each copy the varint gap from the end of the last one in the reference and its uvarint length; all literals.
+//	          Literals after the last copy are implied.
+//	codec 8   DF132's page: refPageSize bytes, raw or DEFLATE. Read, no longer written.
+//	codec 9   DF132's relative record: uvarint length of the program, DEFLATE(program). Program: uvarint length of the copy
+//	          list, the copy list, literals. A copy is uvarint literals before it, uvarint length, varint distance of its
+//	          offset from the one that continues the previous copy across those literals.
+//
+// What a reference is built from is chosen per pack. Schemas repeat long blocks; bundles of one source in several flavours
+// share only short landmarks. So segments are counted at three scales, a variant keeps those of one scale that two records
+// hold, once, with the short gaps between them (which near copies share in part), and the cheapest variant on a sample is taken.
+// Deeper hierarchies were measured and lost: pages relative to earlier pages, references grown only by what they cannot
+// yet supply, and programs relative to a reference of programs save little or nothing and widen what a read must fetch.
 //
 // The reference belongs to its pack: it is written, verified, moved, repacked and deleted with the records that use
 // it, and nothing outside the pack names it. Every relative record still proves its SHA-256 when decoded. A read
@@ -14275,21 +14296,42 @@ func scCopy(out, lits []byte, nl int, tok []byte, dist, lls, mls []uint32) bool 
 // =============================================================================
 
 const (
-	packCodecRefPage = byte(8)
-	packCodecRel     = byte(9)
-	packRefFeature   = "packref1" // store feature of a pack holding codecs 8 and 9
-	refPageMagic     = "ZSRP"
-	refPageSize      = 32 << 10
-	refMaxPages      = 256 // 8 MiB
-	refMinBatch      = 128 << 10
-	refMinRecords    = 4
-	refMinBytes      = 4 << 10
+	packCodecRefPage  = byte(8)
+	packCodecRel      = byte(9)
+	packRefFeature    = "packref1" // store feature of a pack holding codecs 8 and 9
+	packCodecRefPage2 = byte(12)
+	packCodecRefCtx   = byte(13)
+	packCodecRel2     = byte(14)
+	packRef2Feature   = "packref2" // ... codecs 12 to 14
+	refCtxMagic       = "ZSRC"
+	refPageMagic      = "ZSRP"
+	refPageSize       = 32 << 10
+	refMaxPages       = 256 // 8 MiB
+	refPage2Size      = 64 << 10
+	refMaxPages2      = 128
+	refCtxBytes       = 16 << 10
+	refMinBatch       = 128 << 10
+	refMinRecords     = 4
+	refMinBytes       = 4 << 10
 
-	refSegMin      = 64
-	refMinMatch    = 16 // a copy costs at most 10 bytes ...
-	refMinDiag     = 8  // ... and at most 7 when it continues the previous one across literals
-	refSampleBytes = 2 << 20
+	refMinMatch = 16 // a copy costs at most 10 bytes ...
+	refMinDiag  = 8  // ... and at most 7 when it continues the previous one across literals
+
+	refCtxTrain   = 256     // programs a context is trained on
+	refPriceBytes = 4 << 20 // records sampled to price a variant, and pages
+	refPricePages = 8
+	refLookBytes  = 16 << 20 // a larger batch must first show repeats in a quarter of its records
+
+	relDeflate = 0 // codings of a codec 14 program
+	relContext = 1
+	relStatic  = 2
 )
+
+func isRefRecord(codec byte) bool {
+	return codec == packCodecRefPage || codec == packCodecRefPage2 || codec == packCodecRefCtx
+}
+
+func isRelRecord(codec byte) bool { return codec == packCodecRel || codec == packCodecRel2 }
 
 // packRefOn builds references (ZEROS3_PACK_REFERENCE=off: only read them).
 var packRefOn = os.Getenv("ZEROS3_PACK_REFERENCE") != "off"
@@ -14308,6 +14350,30 @@ func refPageSum(page []byte) [32]byte {
 	return [32]byte(h.Sum(nil))
 }
 
+func refCtxSum(b []byte) [32]byte {
+	h := sha256.New()
+	io.WriteString(h, refCtxMagic)
+	h.Write(b)
+	return [32]byte(h.Sum(nil))
+}
+
+// decodeRefRecord decodes a page or a context and checks it against its name.
+func decodeRefRecord(codec byte, stored []byte, logical uint32, sum [32]byte) ([]byte, error) {
+	if codec == packCodecRefPage {
+		return decodeRefPage(stored, logical, sum)
+	}
+	b := stored
+	if len(stored) != int(logical) {
+		if b = make([]byte, logical); !scDecode(b, stored) {
+			return nil, fmt.Errorf("reference record %x is malformed (%w)", sum[:6], errChunkCorrupt)
+		}
+	}
+	if codec == packCodecRefCtx && refCtxSum(b) != sum || codec == packCodecRefPage2 && refPageSum(b) != sum {
+		return nil, fmt.Errorf("reference record %x is corrupt (%w)", sum[:6], errChunkCorrupt)
+	}
+	return b, nil
+}
+
 func decodeRefPage(stored []byte, logical uint32, sum [32]byte) ([]byte, error) {
 	page := stored
 	if len(stored) != int(logical) {
@@ -14322,23 +14388,32 @@ func decodeRefPage(stored []byte, logical uint32, sum [32]byte) ([]byte, error) 
 	return page, nil
 }
 
-// refLayout checks where reference pages stand in a pack: entries are fed in index order.
+// refLayout checks where a reference stands in a pack: entries are fed in index order.
 type refLayout struct {
 	pages, rel int
+	kind       byte // codec of the pages
 	last       uint32
 	closed     bool
 }
 
 func (l *refLayout) add(e *packEntry) error {
-	switch {
-	case e.codec == packCodecRefPage:
-		if l.closed || l.pages > 0 && l.last != refPageSize || l.pages == refMaxPages {
+	switch e.codec {
+	case packCodecRefPage, packCodecRefPage2:
+		size, most := uint32(refPageSize), refMaxPages
+		if e.codec == packCodecRefPage2 {
+			size, most = refPage2Size, refMaxPages2
+		}
+		if l.closed || l.pages > 0 && (l.last != size || l.kind != e.codec) || l.pages == most {
 			return errors.New("pack: invalid reference page layout")
 		}
-		l.pages, l.last = l.pages+1, e.logical
+		l.pages, l.last, l.kind = l.pages+1, e.logical, e.codec
 		return nil
-	case e.codec == packCodecRel:
-		if l.rel++; l.pages == 0 {
+	case packCodecRefCtx:
+		if l.closed || l.kind != packCodecRefPage2 {
+			return errors.New("pack: misplaced reference context")
+		}
+	case packCodecRel, packCodecRel2:
+		if l.rel++; l.kind != packCodecRefPage && e.codec == packCodecRel || l.kind != packCodecRefPage2 && e.codec == packCodecRel2 {
 			return errors.New("pack: relative record without a reference")
 		}
 	}
@@ -14353,22 +14428,49 @@ func (l *refLayout) finish() error {
 	return nil
 }
 
-// packRefs reads the reference of one pack. load fills in the nil pages of got that need names, decoded and verified.
+// packRefs reads the reference of one pack. load fills in the nil pages of got that need names, decoded and verified;
+// the context, if there is one, is page refMaxPages.
 type packRefs struct {
 	pages []packEntry
+	ctx   *packEntry
 	size  int64
-	load  func(got *[refMaxPages][]byte, need []int) error
+	page  int // bytes of a full page
+	load  func(got *refGot, need []int) error
 }
 
-func newPackRefs(entries []packEntry) *packRefs {
-	r := &packRefs{}
-	for _, e := range entries {
-		if e.codec != packCodecRefPage {
-			break
-		}
-		r.pages, r.size = append(r.pages, e), r.size+int64(e.logical)
+type refGot [refMaxPages + 1][]byte
+
+// add takes the next index entry and reports whether it belongs to the reference.
+func (r *packRefs) add(e packEntry) bool {
+	switch {
+	case e.codec == packCodecRefCtx && len(r.pages) > 0 && r.ctx == nil:
+		r.ctx = &e
+		return true
+	case r.ctx != nil || e.codec != packCodecRefPage && e.codec != packCodecRefPage2 || len(r.pages) > 0 && r.pages[0].codec != e.codec:
+		return false
 	}
-	return r
+	if r.page = refPageSize; e.codec == packCodecRefPage2 {
+		r.page = refPage2Size
+	}
+	r.pages, r.size = append(r.pages, e), r.size+int64(e.logical)
+	return true
+}
+
+func (r *packRefs) entry(i int) packEntry {
+	if i == refMaxPages {
+		return *r.ctx
+	}
+	return r.pages[i]
+}
+
+func (r *packRefs) decode(codec byte, dst, stored []byte) error {
+	if len(r.pages) == 0 || (codec == packCodecRel) != (r.pages[0].codec == packCodecRefPage) {
+		return fmt.Errorf("the pack's reference is of another kind (%w)", errChunkCorrupt)
+	}
+	if codec == packCodecRel {
+		return decodeRel(dst, stored, r)
+	}
+	return decodeRel2(dst, stored, r)
 }
 
 // refPageCache holds decoded reference pages of published packs, least recently used out first.
@@ -14445,20 +14547,20 @@ func openPackRefs(path string) (*packRefs, error) {
 		return nil, err
 	}
 	// The locator checked the whole index when it adopted the pack; a page proves itself by its digest.
-	rows := make([]byte, min(id.count, refMaxPages)*packIndexEntrySize)
+	rows := make([]byte, min(id.count, refMaxPages+1)*packIndexEntrySize)
 	if _, err := f.ReadAt(rows, int64(id.offset)); err != nil {
 		return nil, fmt.Errorf("pack: reading the reference's index rows: %w", err)
 	}
 	r := &packRefs{}
-	for ; len(rows) > 0 && rows[48] == packCodecRefPage; rows = rows[packIndexEntrySize:] {
+	for ; len(rows) > 0 && isRefRecord(rows[48]); rows = rows[packIndexEntrySize:] {
 		e := packEntry{sha: [32]byte(rows[:32]), off: binary.LittleEndian.Uint64(rows[32:]), stored: binary.LittleEndian.Uint32(rows[40:]),
 			logical: binary.LittleEndian.Uint32(rows[44:]), codec: rows[48], v2: id.v2}
-		if err := checkPackLengths(e.codec, e.stored, e.logical); err != nil || e.off+uint64(e.stored) > id.offset || r.size%refPageSize != 0 {
+		full := len(r.pages) == 0 || e.codec == packCodecRefCtx || r.size%int64(r.page) == 0
+		if err := checkPackLengths(e.codec, e.stored, e.logical); err != nil || e.off+uint64(e.stored) > id.offset || !full || !r.add(e) {
 			return nil, fmt.Errorf("pack: reference index row is invalid (%w)", errChunkCorrupt)
 		}
-		r.pages, r.size = append(r.pages, e), r.size+int64(e.logical)
 	}
-	r.load = func(got *[refMaxPages][]byte, need []int) error {
+	r.load = func(got *refGot, need []int) error {
 		var miss []int
 		for _, i := range need {
 			if got[i] = refPageCache.get(refPageKey{path, i}); got[i] == nil {
@@ -14476,7 +14578,7 @@ func openPackRefs(path string) (*packRefs, error) {
 		errs := make([]error, len(miss))
 		rgParallel(len(miss), min(runtime.GOMAXPROCS(0), 4), func(k int) {
 			i := miss[k]
-			e := r.pages[i]
+			e := r.entry(i)
 			buf := make([]byte, e.stored)
 			var b []byte
 			for try := range 2 {
@@ -14484,7 +14586,7 @@ func openPackRefs(path string) (*packRefs, error) {
 					errs[k] = fmt.Errorf("pack: reading reference page %d: %w", i, errs[k])
 					return
 				}
-				if b, errs[k] = decodeRefPage(buf, e.logical, e.sha); errs[k] == nil {
+				if b, errs[k] = decodeRefRecord(e.codec, buf, e.logical, e.sha); errs[k] == nil {
 					got[i] = b
 					refPageCache.put(refPageKey{path, i}, b)
 					return
@@ -14501,17 +14603,22 @@ func openPackRefs(path string) (*packRefs, error) {
 
 // fileRefs reads the reference of a pack file that is being verified, bypassing the page cache.
 func fileRefs(f io.ReaderAt, entries []packEntry) *packRefs {
-	r := newPackRefs(entries)
-	done := make([][]byte, len(r.pages))
-	r.load = func(got *[refMaxPages][]byte, need []int) error {
+	r := &packRefs{}
+	for _, e := range entries {
+		if !r.add(e) {
+			break
+		}
+	}
+	var done refGot
+	r.load = func(got *refGot, need []int) error {
 		for _, i := range need {
 			if done[i] == nil {
-				e := r.pages[i]
+				e := r.entry(i)
 				buf := make([]byte, e.stored)
 				if _, err := f.ReadAt(buf, int64(e.off)); err != nil {
 					return err
 				}
-				b, err := decodeRefPage(buf, e.logical, e.sha)
+				b, err := decodeRefRecord(e.codec, buf, e.logical, e.sha)
 				if err != nil {
 					return err
 				}
@@ -14524,7 +14631,7 @@ func fileRefs(f io.ReaderAt, entries []packEntry) *packRefs {
 	return r
 }
 
-// decodeRel decodes a relative record into all of dst. The copy list is checked in full, against dst and the
+// decodeRel decodes a relative record of codec 9 into all of dst. The copy list is checked in full, against dst and the
 // reference's size, before a page is fetched.
 func decodeRel(dst, stored []byte, ref *packRefs) error {
 	bad := fmt.Errorf("relative record is malformed (%w)", errChunkCorrupt)
@@ -14575,7 +14682,7 @@ func decodeRel(dst, stored []byte, ref *packRefs) error {
 		return bad
 	}
 	copy(dst[at:], lits)
-	var got [refMaxPages][]byte
+	var got refGot
 	need := make([]int, 0, 16)
 	for p, u := range used {
 		if u {
@@ -14594,14 +14701,114 @@ func decodeRel(dst, stored []byte, ref *packRefs) error {
 	return nil
 }
 
+// refCopy is one copy of a relative program: lit literals, then n bytes from off.
+type refCopy struct{ lit, n, off int }
+
+// decodeRel2 decodes a relative record of codec 14 into all of dst. The program is checked in full, against dst and the
+// reference's size, before a page is fetched.
+func decodeRel2(dst, stored []byte, ref *packRefs) error {
+	size, page := ref.size, ref.page
+	bad := fmt.Errorf("relative record is malformed (%w)", errChunkCorrupt)
+	v, k := binary.Uvarint(stored)
+	if k <= 0 || v>>2 == 0 || v>>2 > uint64(len(dst)+refMinMatch) {
+		return bad
+	}
+	prog := make([]byte, v>>2)
+	switch v & 3 {
+	case relStatic:
+		if !scDecode(prog, stored[k:]) {
+			return bad
+		}
+	case relDeflate, relContext:
+		var dict []byte
+		if v&3 == relContext {
+			if ref.ctx == nil {
+				return bad
+			}
+			var got refGot
+			if err := ref.load(&got, []int{refMaxPages}); err != nil {
+				return err
+			}
+			dict = got[refMaxPages]
+		}
+		if inflateExact(prog, stored[k:], dict) != nil {
+			return bad
+		}
+	default:
+		return bad
+	}
+	cn, k := binary.Uvarint(prog)
+	if k <= 0 || cn > uint64(len(prog)-k)/3 {
+		return bad
+	}
+	copies := make([]refCopy, cn)
+	p := prog[k:]
+	for i := range copies {
+		x, a := binary.Uvarint(p)
+		if a <= 0 || x > uint64(len(dst)) {
+			return bad
+		}
+		copies[i].lit, p = int(x), p[a:]
+	}
+	var used [refMaxPages]bool
+	left, lits, next := len(dst), 0, int64(0)
+	for i := range copies {
+		c := &copies[i]
+		gap, a := binary.Varint(p)
+		if a <= 0 {
+			return bad
+		}
+		n, b := binary.Uvarint(p[a:])
+		if b <= 0 || c.lit > left || n == 0 || n > uint64(left-c.lit) || gap > size || gap < -size {
+			return bad
+		}
+		p = p[a+b:]
+		off := next + gap
+		if off < 0 || off+int64(n) > size {
+			return bad
+		}
+		c.n, c.off = int(n), int(off)
+		left, lits, next = left-c.lit-c.n, lits+c.lit, off+int64(n)
+		for q := c.off / page; q <= (c.off+c.n-1)/page; q++ {
+			used[q] = true
+		}
+	}
+	if len(p) != lits+left {
+		return bad
+	}
+	var got refGot
+	need := make([]int, 0, 16)
+	for q, u := range used {
+		if u {
+			need = append(need, q)
+		}
+	}
+	if err := ref.load(&got, need); err != nil {
+		return err
+	}
+	for _, c := range copies {
+		copy(dst, p[:c.lit])
+		dst, p = dst[c.lit:], p[c.lit:]
+		for c.n > 0 {
+			n := copy(dst[:c.n], got[c.off/page][c.off%page:])
+			dst, c.off, c.n = dst[n:], c.off+n, c.n-n
+		}
+	}
+	copy(dst, p)
+	return nil
+}
+
 // packRefEnc is a reference being used to stage a pack: read-only once built.
 type packRefEnc struct {
-	data  []byte
-	tab   []uint32 // hash of a refMinMatch window at every 4th position -> position+1
-	shift uint
-	pages [][]byte // stored payloads
-	sums  [][32]byte
-	held  map[[32]byte][]byte // verified bytes of batch records read during construction
+	data   []byte
+	tab    []uint32 // hash of a refMinMatch window at every 4th position -> position+1
+	shift  uint
+	pages  [][]byte // stored payloads
+	sums   [][32]byte
+	ctx    *pdContext // nil: none
+	ctxZ   []byte
+	ctxSum [32]byte
+	held   map[[32]byte][]byte // verified bytes of batch records read during construction
 }
 
 func refHash(b []byte) uint64 {
@@ -14618,19 +14825,24 @@ func newPackRefEnc(data []byte) *packRefEnc {
 	return r
 }
 
-// program appends data's relative program to out and reports how many bytes copies supply.
-func (r *packRefEnc) program(cs, lits, data []byte) ([]byte, []byte, int) {
+// relCoder holds the buffers of one worker's relative coding.
+type relCoder struct {
+	c             []refCopy
+	lits          []byte
+	prog, out, sb []byte
+	pd            pdEncoder
+}
+
+// parse finds the copies that supply data and leaves the literals between them in w.lits.
+func (w *relCoder) parse(r *packRefEnc, data []byte) (copied int) {
 	ref := r.data
-	copied, ls := 0, 0   // ls: start of the pending literals
-	next := int64(0)     // reference offset after the last copy
+	w.c, w.lits = w.c[:0], w.lits[:0]
+	ls := 0              // start of the pending literals
 	diag := len(ref) + 1 // reference position matching data[i] if the last copy went on
 	emit := func(a, off, n int) {
-		cs = binary.AppendUvarint(cs, uint64(a-ls))
-		cs = binary.AppendUvarint(cs, uint64(n))
-		cs = binary.AppendVarint(cs, int64(off)-next-int64(a-ls))
-		lits = append(lits, data[ls:a]...)
-		copied += n
-		next, ls = int64(off+n), a+n
+		w.c = append(w.c, refCopy{a - ls, n, off})
+		w.lits = append(w.lits, data[ls:a]...)
+		copied, ls = copied+n, a+n
 	}
 	for i := 0; i+refMinDiag <= len(data); {
 		if q := diag + i; q >= 0 && q+refMinDiag <= len(ref) && binary.LittleEndian.Uint64(ref[q:]) == binary.LittleEndian.Uint64(data[i:]) {
@@ -14657,57 +14869,118 @@ func (r *packRefEnc) program(cs, lits, data []byte) ([]byte, []byte, int) {
 		}
 		i++
 	}
-	return cs, append(lits, data[ls:]...), copied
+	w.lits = append(w.lits, data[ls:]...)
+	return copied
 }
 
-// encodeRel returns data as a relative record shorter than limit bytes (nil: it is not), and the bytes copied.
-func (c *packCompressor) encodeRel(data []byte, limit int) ([]byte, int) {
-	cs, lits, copied := c.ref.program(c.relCS[:0], c.relLit[:0], data)
-	c.relCS, c.relLit = cs, lits
-	if copied < len(data)/32 {
-		return nil, 0
+// program is data's program: number of copies | literals before each | gap in the reference and length of each | literals.
+// Gaps do not depend on the literals, so records that take the same phrases have equal columns.
+func (w *relCoder) program(r *packRefEnc, data []byte) ([]byte, int) {
+	copied := w.parse(r, data)
+	p := binary.AppendUvarint(w.prog[:0], uint64(len(w.c)))
+	for _, c := range w.c {
+		p = binary.AppendUvarint(p, uint64(c.lit))
 	}
-	var h [2 * binary.MaxVarintLen32]byte
-	hn := binary.PutUvarint(h[:], uint64(len(cs)))
-	c.rbuf.b, c.rbuf.limit = binary.AppendUvarint(c.rbuf.b[:0], uint64(hn+len(cs)+len(lits))), limit-1
-	c.fw.Reset(&c.rbuf)
-	for _, p := range [][]byte{h[:hn], cs, lits} {
-		if _, err := c.fw.Write(p); err != nil {
-			return nil, copied
+	next := 0
+	for _, c := range w.c {
+		p = binary.AppendVarint(p, int64(c.off-next))
+		p = binary.AppendUvarint(p, uint64(c.n))
+		next = c.off + c.n
+	}
+	w.prog = append(p, w.lits...)
+	return w.prog, copied
+}
+
+// code returns prog as a record payload shorter than limit bytes, or nil.
+func (w *relCoder) code(prog []byte, ctx *pdContext, static bool, limit int) []byte {
+	kind := uint64(relDeflate)
+	if ctx != nil {
+		kind = relContext
+	}
+	w.out = binary.AppendUvarint(w.out[:0], uint64(len(prog))<<2|kind)
+	var ok bool
+	if w.out, ok = w.pd.Encode(w.out, ctx, prog, min(limit-1, 2*len(prog))); !ok {
+		w.out = w.out[:0]
+	} else {
+		limit = len(w.out)
+	}
+	if static && len(prog) > packPresetMaxRecord {
+		e := scEncoders.Get().(*scEncoder)
+		w.sb = e.block(binary.AppendUvarint(w.sb[:0], uint64(len(prog))<<2|relStatic), prog)
+		scEncoders.Put(e)
+		if len(w.sb) < limit {
+			return w.sb
 		}
 	}
-	if c.fw.Close() != nil {
-		return nil, copied
+	if len(w.out) == 0 {
+		return nil
 	}
-	return c.rbuf.b, copied
+	return w.out
 }
 
-// refSeg is one content-defined segment of a batch record.
-type refSeg struct {
-	h      uint64
-	rec    int32
-	off, n uint32
+// encode returns data as a relative record shorter than limit bytes, or nil.
+func (w *relCoder) encode(r *packRefEnc, data []byte, static bool, limit int) []byte {
+	prog, copied := w.program(r, data)
+	if copied < len(data)/32 && (r.ctx == nil || len(data) > packPresetMaxRecord) || len(prog) > len(data)+refMinMatch {
+		return nil
+	}
+	return w.code(prog, r.ctx, static, limit)
 }
 
-// refSegments cuts b where the rolling hash of refWindow bytes has eight zero bits, at least refSegMin apart.
-func refSegments(out []refSeg, b []byte, rec int32) []refSeg {
-	const w = 32
+// refCut is the end and the hash of one content-defined segment.
+type refCut struct {
+	end uint32
+	h   uint64
+}
+
+// refTable counts the segments of a batch at one scale: cuts where the rolling hash of win bytes has bits zero bits, at
+// least min apart. A slot is tag 40 | taken 2 | repeated 1 | last record 21.
+type refTable struct {
+	min, win int
+	bits     uint
+	slots    []uint64
+	shift    uint
+	n        int
+	rep      int64 // bytes of second and later sights in another record
+}
+
+// refScales are the scales, refVariants what a reference may be built from: the repeated segments of one scale, with the
+// gaps of at most fill bytes between two of them. Schemas repeat long blocks; bundles of one source in several
+// flavours only share short landmarks, and the text between them is worth keeping for the near copies.
+var (
+	refScales   = [3]refTable{{min: 64, win: 32, bits: 8}, {min: 32, win: 32, bits: 6}, {min: 16, win: 16, bits: 5}}
+	refVariants = [4]struct{ table, fill int }{{0, 512}, {1, 256}, {2, 1024}, {2, 4096}}
+)
+
+const (
+	refTagMask = 1<<40 - 1
+	refRecMask = 1<<21 - 1
+	refRepeat  = 1 << 21
+)
+
+func (t *refTable) init(total int64) {
+	n := bits.Len64(uint64(total) / uint64(t.min+1<<t.bits) * 3 / 2)
+	n = max(10, min(n, 22))
+	t.slots, t.shift = make([]uint64, 1<<n), uint(64-n)
+}
+
+func (t *refTable) cuts(out []refCut, b []byte) []refCut {
 	last := 0
 	cut := func(e int) {
-		var h uint64 = uint64(e - last)
+		h := uint64(e - last)
 		p := b[last:e]
 		for ; len(p) >= 8; p = p[8:] {
 			h = dwDcore_mix64(h ^ binary.LittleEndian.Uint64(p))
 		}
-		var t [8]byte
-		copy(t[:], p)
-		out = append(out, refSeg{dwDcore_mix64(h ^ binary.LittleEndian.Uint64(t[:])), rec, uint32(last), uint32(e - last)})
+		var x [8]byte
+		copy(x[:], p)
+		out = append(out, refCut{uint32(e), dwDcore_mix64(h ^ binary.LittleEndian.Uint64(x[:]))})
 		last = e
 	}
-	if len(b) > w {
+	if w := t.win; len(b) > w {
 		h := dwDcore_rollInit(b[:w])
 		for i := 0; i+w < len(b); i++ {
-			if h*rsSampleK>>56 == 0 && i+w-last >= refSegMin {
+			if h*rsSampleK>>(64-t.bits) == 0 && i+w-last >= t.min {
 				cut(i + w)
 			}
 			h = dwDcore_rollNext(h, b[i], b[i+w], w)
@@ -14719,9 +14992,66 @@ func refSegments(out []refSeg, b []byte, rec int32) []refSeg {
 	return out
 }
 
-// choosePackReference builds the reference of the pack about to hold batch, or nil when its estimated saving over
-// comp's own codings does not repay the pages. A quarter of the records is looked at first: a batch whose sample
-// repeats nothing (media, random data, one version of a program) is read no further.
+func (t *refTable) slot(h uint64) *uint64 {
+	m := uint64(len(t.slots) - 1)
+	for i := h >> t.shift; ; i = (i + 1) & m {
+		if s := &t.slots[i]; *s == 0 || *s>>24 == h&refTagMask {
+			return s
+		}
+	}
+}
+
+// count notes the segments of record rec; records come one after another.
+func (t *refTable) count(cs []refCut, rec int) {
+	last, id := uint32(0), uint64(rec%refRecMask)+1
+	for _, c := range cs {
+		if s := t.slot(c.h); *s == 0 {
+			if t.n < len(t.slots)*3/4 {
+				t.n++
+				*s = c.h&refTagMask<<24 | id
+			}
+		} else if *s&refRecMask != id {
+			*s = *s&^refRecMask | refRepeat | id
+			t.rep += int64(c.end - last)
+		}
+		last = c.end
+	}
+}
+
+// restart forgets what an earlier build of variant v took.
+func (t *refTable) restart(v int) {
+	bit := uint64(1) << (22 + v&1)
+	for i := range t.slots {
+		t.slots[i] &^= bit
+	}
+}
+
+// take appends to ref what variant v keeps of record b, up to limit bytes in all.
+func (t *refTable) take(ref []byte, cs []refCut, b []byte, v, limit int) []byte {
+	fill, bit := refVariants[v].fill, uint64(1)<<(22+v&1)
+	last, end := 0, -1
+	for _, c := range cs {
+		if s := t.slot(c.h); *s&refRepeat != 0 && *s&bit == 0 {
+			from := last
+			if end >= 0 && last-end <= fill {
+				from = end
+			}
+			if len(ref)+int(c.end)-from > limit {
+				return ref
+			}
+			ref = append(ref, b[from:c.end]...)
+			*s |= bit
+			end = int(c.end)
+		}
+		last = int(c.end)
+	}
+	return ref
+}
+
+// choosePackReference builds the reference of the pack about to hold batch, or nil when its estimated saving over comp's
+// own codings does not repay it. A quarter of the records is looked at first: a batch whose sample repeats nothing (media,
+// random data) is read no further. Every variant is then built from the records in memory and priced on a sample of them;
+// the cheapest one is built from the whole batch.
 func choosePackReference(batch []compactCandidate, read func([32]byte) ([]byte, error), comp *packCompressor, pause func(int64) error) (*packRefEnc, error) {
 	var total int64
 	for _, c := range batch {
@@ -14734,14 +15064,21 @@ func choosePackReference(batch []compactCandidate, read func([32]byte) ([]byte, 
 	if comp.fanout != nil {
 		workers = comp.fanout(workers)
 	}
+	workers = max(1, min(workers, runtime.GOMAXPROCS(0)))
+	step := func(n int64) error {
+		if pause == nil {
+			return nil
+		}
+		return pause(n)
+	}
 	held, heldBytes := map[[32]byte][]byte{}, int64(0)
 	// A cancelled or throttled pass stops within the bytes staging would read between two of its own pauses.
 	window := int64(stageWindowBytes)
 	if workers <= 1 || len(batch) < 2*stageWindowRecords {
 		window = 256 << 10
 	}
-	segs := make([][]refSeg, len(batch))
-	scan := func(idx []int) error {
+	// each calls fn for the records idx in order with their bytes and what prep made of them (prep runs in parallel).
+	each := func(idx []int, keep bool, prep func(b []byte) [][]refCut, fn func(i int, b []byte, cs [][]refCut)) error {
 		for lo := 0; lo < len(idx); {
 			hi, size := lo, int64(0)
 			for ; hi < len(idx) && hi-lo < stageWindowRecords && (hi == lo || size+batch[idx[hi]].size <= window); hi++ {
@@ -14749,159 +15086,272 @@ func choosePackReference(batch []compactCandidate, read func([32]byte) ([]byte, 
 			}
 			win := idx[lo:hi]
 			lo = hi
-			data := make([][]byte, len(win))
+			data, cuts := make([][]byte, len(win)), make([][][]refCut, len(win))
 			rgParallel(len(win), workers, func(k int) {
-				b, err := read(batch[win[k]].sum)
-				if err != nil {
-					return // staging judges it
+				b := held[batch[win[k]].sum]
+				if b == nil {
+					d, err := read(batch[win[k]].sum)
+					if err != nil {
+						return // staging judges it
+					}
+					b = bytes.Clone(d)
 				}
-				data[k], segs[win[k]] = bytes.Clone(b), refSegments(nil, b, int32(win[k]))
+				data[k], cuts[k] = b, prep(b)
 			})
-			var n int64
 			for k, b := range data {
-				if n += int64(len(b)); b != nil && heldBytes+int64(len(b)) <= refReadAheadBytes {
-					held[batch[win[k]].sum] = b
+				if b == nil {
+					continue
+				}
+				if sum := batch[win[k]].sum; keep && held[sum] == nil && heldBytes+int64(len(b)) <= refReadAheadBytes {
+					held[sum] = b
 					heldBytes += int64(len(b))
 				}
+				fn(win[k], b, cuts[k])
 			}
-			if pause != nil {
-				if err := pause(n); err != nil {
-					return err
-				}
+			if err := step(size); err != nil {
+				return err
 			}
 		}
 		return nil
 	}
-	type seen struct {
-		first refSeg
-		last  int32
-		n     int32
+	var tabs [len(refScales)]*refTable
+	for i := range tabs {
+		t := refScales[i]
+		t.init(total)
+		tabs[i] = &t
 	}
-	count := func(idx []int) (map[uint64]*seen, int64) {
-		m := map[uint64]*seen{}
-		var repeated int64
-		for _, i := range idx {
-			for _, s := range segs[i] {
-				if q := m[s.h]; q == nil {
-					m[s.h] = &seen{s, s.rec, 1}
-				} else if q.last != s.rec {
-					q.last, q.n = s.rec, q.n+1
-					repeated += int64(s.n)
-				}
+	count := func(idx []int) error {
+		return each(idx, true, func(b []byte) [][]refCut {
+			cs := make([][]refCut, len(tabs))
+			for i, t := range tabs {
+				cs[i] = t.cuts(make([]refCut, 0, len(b)/(t.min+1<<t.bits)*5/4+4), b)
 			}
-		}
-		return m, repeated
+			return cs
+		}, func(i int, _ []byte, cs [][]refCut) {
+			for k, t := range tabs {
+				t.count(cs[k], i)
+			}
+		})
 	}
 	var some, rest, every []int
 	for i := range batch {
 		every = append(every, i)
-		if len(batch) < 64 || batch[i].sum[0]&3 == 0 { // by digest: chunks and manifests alternate, and a stride may meet only one kind
+		if len(batch) < 64 || total <= refLookBytes || batch[i].sum[0]&3 == 0 { // by digest: chunks and manifests alternate, and a stride may meet only one kind
 			some = append(some, i)
 		} else {
 			rest = append(rest, i)
 		}
 	}
-	if err := scan(some); err != nil {
+	if err := count(some); err != nil {
 		return nil, err
 	}
-	if _, rep := count(some); rep < total/int64(len(batch))*int64(len(some))/200 {
+	repeats := func() (n int64) {
+		for _, t := range tabs {
+			n = max(n, t.rep)
+		}
+		return
+	}
+	if repeats() < heldBytes/200 {
 		return nil, nil
 	}
-	if err := scan(rest); err != nil {
+	if err := count(rest); err != nil {
 		return nil, err
 	}
-	m, _ := count(every)
-	var pick []*seen
-	var n int64
-	for _, q := range m {
-		if q.n > 1 {
-			pick, n = append(pick, q), n+int64(q.first.n)
-		}
-	}
-	order := func(a, b *seen) int {
-		return cmp.Or(cmp.Compare(a.first.rec, b.first.rec), cmp.Compare(a.first.off, b.first.off))
-	}
-	if n > refMaxPages*refPageSize {
-		slices.SortFunc(pick, func(a, b *seen) int { return cmp.Or(cmp.Compare(b.n, a.n), order(a, b)) })
-		n = 0
-		for i, q := range pick {
-			if n+int64(q.first.n) > refMaxPages*refPageSize {
-				pick = pick[:i]
-				break
-			}
-			n += int64(q.first.n)
-		}
-	}
-	if n < refMinBytes {
+	if repeats() < refMinBytes {
 		return nil, nil
 	}
-	slices.SortFunc(pick, order)
-	data := make([]byte, 0, n)
-	var cur []byte
-	rec := int32(-1)
-	for _, q := range pick {
-		if q.first.rec != rec {
-			rec = q.first.rec
-			if cur = held[batch[rec].sum]; cur == nil {
-				var err error
-				if cur, err = read(batch[rec].sum); err != nil {
-					cur = nil
+	build := func(v int, idx []int) ([]byte, error) {
+		t := tabs[refVariants[v].table]
+		t.restart(v)
+		var ref []byte
+		err := each(idx, false, func(b []byte) [][]refCut { return [][]refCut{t.cuts(nil, b)} }, func(_ int, b []byte, cs [][]refCut) {
+			ref = t.take(ref, cs[0], b, v, refMaxPages2*refPage2Size)
+		})
+		return ref, err
+	}
+	// The sample: records held in memory in the order of their digests, because chunks and manifests may alternate in the
+	// batch; every other one trains a context, the rest are priced with it.
+	var inMem []int
+	for i, c := range batch {
+		if held[c.sum] != nil {
+			inMem = append(inMem, i)
+		}
+	}
+	sample := slices.Clone(inMem)
+	slices.SortFunc(sample, func(a, b int) int { return bytes.Compare(batch[a].sum[:], batch[b].sum[:]) })
+	var sampled, looked int64
+	for k, i := range sample {
+		if k == 2*refCtxTrain || k >= 8 && looked >= refPriceBytes {
+			sample = sample[:k]
+			break
+		}
+		looked += batch[i].size
+		if k&1 == 1 {
+			sampled += batch[i].size
+		}
+	}
+	if len(sample) < 2 || sampled == 0 {
+		return nil, nil
+	}
+	alone := make([]int, len(sample))
+	coders := func(fn func(c *packCompressor, w *relCoder, k int)) {
+		type state struct {
+			c *packCompressor
+			w *relCoder
+		}
+		parallelForState(len(sample), workers, 1, func() state {
+			c := newPackCompressor()
+			c.static, c.preset, c.blk = comp.static, comp.preset, comp.blk
+			return state{c, &relCoder{}}
+		}, func(state) {}, func(s state, k int) { fn(s.c, s.w, k) })
+	}
+	coders(func(c *packCompressor, _ *relCoder, k int) {
+		if k&1 == 1 {
+			z, _ := c.encode(held[batch[sample[k]].sum])
+			alone[k] = len(z)
+		}
+	})
+	var plain int64
+	for _, n := range alone {
+		plain += int64(n)
+	}
+	scale := float64(total) / float64(sampled)
+	blockLen := func(p []byte) int {
+		e := scEncoders.Get().(*scEncoder)
+		defer scEncoders.Put(e)
+		return min(len(p), len(e.block(nil, p)))
+	}
+	price := func(data []byte) float64 {
+		r := newPackRefEnc(data)
+		progs, sizes := make([][]byte, len(sample)), make([]int, len(sample))
+		coders(func(_ *packCompressor, w *relCoder, k int) {
+			p, _ := w.program(r, held[batch[sample[k]].sum])
+			progs[k] = bytes.Clone(p)
+		})
+		var train [][]byte
+		for k := 0; k < len(progs); k += 2 {
+			train = append(train, progs[k])
+		}
+		ctx := coverPackDict(train, refCtxBytes)
+		var pc *pdContext
+		if ctx != nil {
+			pc = newPDContext(ctx)
+		}
+		coders(func(_ *packCompressor, w *relCoder, k int) {
+			if k&1 == 1 {
+				sizes[k] = alone[k]
+				if z := w.code(progs[k], pc, comp.static, alone[k]); z != nil {
+					sizes[k] = len(z)
 				}
 			}
+		})
+		var rel int64
+		for _, n := range sizes {
+			rel += int64(n)
 		}
-		if cur != nil {
-			data = append(data, cur[q.first.off:q.first.off+q.first.n]...)
+		n := (len(data) + refPage2Size - 1) / refPage2Size
+		by := (n + refPricePages - 1) / refPricePages
+		var raw, pz [refPricePages + 1]int
+		rgParallel((n+by-1)/by, workers, func(k int) {
+			p := data[k*by*refPage2Size : min((k*by+1)*refPage2Size, len(data))]
+			raw[k], pz[k] = len(p), blockLen(p)
+		})
+		a, b := 0, 0
+		for k := range raw {
+			a, b = a+raw[k], b+pz[k]
+		}
+		cost := float64(b)/float64(a)*float64(len(data)) + float64(n*packRecordBytes)
+		if ctx != nil {
+			cost += float64(blockLen(ctx) + packRecordBytes)
+		}
+		return cost + float64(rel)*scale*float64(heldBytes)/float64(total)
+	}
+	best, bestCost := -1, 0.0
+	var data []byte
+	for v := range refVariants {
+		d, err := build(v, inMem)
+		if err != nil {
+			return nil, err
+		}
+		if len(d) < refMinBytes {
+			continue
+		}
+		if c := price(d); best < 0 || c < bestCost {
+			best, bestCost, data = v, c, d
+		}
+		if err := step(256 << 10); err != nil {
+			return nil, err
 		}
 	}
-	if len(data) < refMinBytes {
+	base := float64(plain) * scale * float64(heldBytes) / float64(total)
+	if comp.preset {
+		base += float64(2*len(comp.blk.data) + 2*packRecordBytes) // the context the reference replaces
+	}
+	if best < 0 || base-bestCost < max(base/64, refMinBytes) {
 		return nil, nil
 	}
-	r := newPackRefEnc(data)
-	cost := int64(0)
-	uniq := map[[32]byte]bool{}
-	for lo := 0; lo < len(data); lo += refPageSize {
-		p := data[lo:min(lo+refPageSize, len(data))]
-		z, codec := comp.encodeIndependent(p)
-		if codec == packCodecDeflate {
-			z = bytes.Clone(z)
+	if len(inMem) < len(batch) {
+		var err error
+		if data, err = build(best, every); err != nil {
+			return nil, err
 		}
-		sum := refPageSum(p)
+	}
+	r := newPackRefEnc(data)
+	n := (len(data) + refPage2Size - 1) / refPage2Size
+	r.pages, r.sums = make([][]byte, n), make([][32]byte, n)
+	rgParallel(n, workers, func(k int) {
+		p := data[k*refPage2Size : min((k+1)*refPage2Size, len(data))]
+		r.pages[k], r.sums[k] = refBlock(p), refPageSum(p)
+	})
+	uniq := map[[32]byte]bool{}
+	for _, sum := range r.sums {
 		if uniq[sum] {
 			return nil, nil // a pack names each digest once
 		}
 		uniq[sum] = true
-		r.pages, r.sums = append(r.pages, z), append(r.sums, sum)
-		cost += int64(len(z)) + packRecordBytes
 	}
-	// The saving is measured on records spread over the batch, against the codings the pack would use without it.
-	var sampled, plain, rel int64
-	preset := comp.preset
-	step := max(1, int(total/refSampleBytes))
-	for i := step / 2; i < len(batch); i += step {
-		b := held[batch[i].sum]
-		if b == nil {
-			continue
+	progs := make([][]byte, len(sample))
+	coders(func(_ *packCompressor, w *relCoder, k int) {
+		p, _ := w.program(r, held[batch[sample[k]].sum])
+		progs[k] = bytes.Clone(p)
+	})
+	progs = progs[:min(len(progs), refCtxTrain)]
+	if ctx := coverPackDict(progs, refCtxBytes); ctx != nil {
+		pc, z := newPDContext(ctx), refBlock(ctx)
+		save := make([]int, len(progs))
+		coders(func(_ *packCompressor, w *relCoder, k int) {
+			if k < len(progs) {
+				p := progs[k]
+				save[k] = codedLen(w, p, nil, comp.static) - codedLen(w, p, pc, comp.static)
+			}
+		})
+		s := 0
+		for _, n := range save {
+			s += n
 		}
-		comp.ref, comp.preset = nil, preset
-		z, _ := comp.encode(b)
-		sampled, plain = sampled+int64(len(b)), plain+int64(len(z))
-		comp.ref, comp.preset = r, false
-		z, _ = comp.encode(b)
-		rel += int64(len(z))
-	}
-	comp.ref, comp.preset = nil, preset
-	if sampled == 0 {
-		return nil, nil
-	}
-	if preset {
-		cost -= int64(2*len(comp.blk.data) + 2*packRecordBytes) // the context the reference replaces
-	}
-	scale := float64(total) / float64(sampled)
-	if save := float64(plain-rel)*scale - float64(cost); save < max(float64(plain)*scale/64, refMinBytes) {
-		return nil, nil
+		if s*len(batch)/len(progs) > 2*(len(z)+packRecordBytes) { // trained on what it is measured on: ask for twice its cost
+			r.ctx, r.ctxZ, r.ctxSum = pc, z, refCtxSum(ctx)
+		}
 	}
 	r.held = held
 	return r, nil
+}
+
+func codedLen(w *relCoder, p []byte, ctx *pdContext, static bool) int {
+	if z := w.code(p, ctx, static, len(p)+1); z != nil {
+		return len(z)
+	}
+	return len(p) + 1
+}
+
+// refBlock is the stored form of a page or a context.
+func refBlock(p []byte) []byte {
+	e := scEncoders.Get().(*scEncoder)
+	defer scEncoders.Put(e)
+	if z := e.block(nil, p); len(z) < len(p) {
+		return z
+	}
+	return p
 }
 
 // =============================================================================
@@ -15460,9 +15910,8 @@ type packCompressor struct {
 	static bool
 	sbuf   []byte
 	// ref is the constructed reference of the pack being staged (DF132); its records are coded relative to it.
-	ref           *packRefEnc
-	rbuf          packCompressorBuf
-	relCS, relLit []byte
+	ref *packRefEnc
+	rel relCoder
 	// carry, when set, names cold source records a cold pack may copy
 	// unchanged when it keeps their dictionary (DF46); read-only once set.
 	carry *coldCarry
@@ -15544,7 +15993,7 @@ func (c *packCompressor) encode(data []byte) ([]byte, byte) {
 		return out, packCodecNative
 	}
 	if c.ref != nil {
-		out, _ := c.encodeRel(data, len(data)-max(1, len(data)/16)+1)
+		out := c.rel.encode(c.ref, data, c.static, len(data)-max(1, len(data)/16)+1)
 		if out == nil {
 			return c.encodeAlone(data)
 		}
@@ -15553,7 +16002,7 @@ func (c *packCompressor) encode(data []byte) ([]byte, byte) {
 				return d, codec
 			}
 		}
-		return out, packCodecRel
+		return out, packCodecRel2
 	}
 	if c.blockLog > 0 && len(data) > 1<<c.blockLog {
 		if out, ok := c.encodeBlocked(data); ok {
@@ -45649,7 +46098,10 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 			if comp.preset = false; ref != nil {
 				preset, comp.ref = nil, ref
 				for i, z := range ref.pages {
-					b.addEncoded(ref.sums[i], min(refPageSize, len(ref.data)-i*refPageSize), z, packCodecRefPage)
+					b.addEncoded(ref.sums[i], min(refPage2Size, len(ref.data)-i*refPage2Size), z, packCodecRefPage2)
+				}
+				if ref.ctx != nil {
+					b.addEncoded(ref.ctxSum, len(ref.ctx.data), ref.ctxZ, packCodecRefCtx)
 				}
 				disk := read
 				read = func(sum [32]byte) ([]byte, error) {
@@ -45723,7 +46175,7 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 		defer func(prefix []byte) { comp.noAutoPreset, comp.prefix = saved, prefix }(comp.prefix)
 		return s.stagePackWithin(t, batch, read, skip, comp, stageBytes, checkpoint, bodyHash)
 	}
-	if comp != nil && comp.ref != nil && !slices.ContainsFunc(b.entries, func(e packEntry) bool { return e.codec == packCodecRel }) {
+	if comp != nil && comp.ref != nil && !slices.ContainsFunc(b.entries, func(e packEntry) bool { return isRelRecord(e.codec) }) {
 		b.Abort() // every record that would have used the reference was skipped: stage the rest without it
 		defer func(v bool) { comp.noRef = v }(comp.noRef)
 		comp.noRef = true
@@ -46152,7 +46604,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	// One pass finds the store format version and the features the records
 	// need; the features are then recorded in a fixed order.
 	need := storeFormatVersionPacked
-	var v2, native, bigDict, blocked, preset, static, ref bool
+	var v2, native, bigDict, blocked, preset, static, ref, ref2 bool
 	root, rooted := packRootOf(entries)
 	rooted = rooted && info.id == hex.EncodeToString(root[:])
 	for _, e := range entries {
@@ -46173,6 +46625,8 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 			static = true
 		case packCodecRefPage, packCodecRel:
 			ref = true
+		case packCodecRefPage2, packCodecRefCtx, packCodecRel2:
+			ref2 = true
 		}
 		need = storeFormatVersionCompressed
 	}
@@ -46186,7 +46640,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	for _, f := range []struct {
 		on   bool
 		name string
-	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}} {
+	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}, {ref2, packRef2Feature}} {
 		if !f.on {
 			continue
 		}
@@ -55176,7 +55630,7 @@ func packLooksCompressible(p packInfo) bool {
 	n := min(8, len(entries))
 	for i := range n {
 		e := entries[i*len(entries)/n]
-		if e.codec != packCodecRaw && e.codec != packCodecDeflate && e.codec != packCodecStatic && e.codec != packCodecBlocked && e.codec != packCodecRel {
+		if e.codec != packCodecRaw && e.codec != packCodecDeflate && e.codec != packCodecStatic && e.codec != packCodecBlocked && !isRelRecord(e.codec) {
 			continue
 		}
 		if e.codec != packCodecRaw {
@@ -112459,7 +112913,7 @@ func (s *Store) physChunk(sum [32]byte, logical int64, memo map[[32]byte]int64, 
 		// compressed CDC chunk and a freshly staged raw component are compared on the same footing.
 		// DF132: so is a record held relative to its pack's reference. Its own bytes are not what the content costs:
 		// plans that saw them kept far more chunk bases, and a store of 508 locale files ended 80% larger.
-		if !current && (loc.codec == packCodecRaw || loc.codec == packCodecRel) {
+		if !current && (loc.codec == packCodecRaw || isRelRecord(loc.codec)) {
 			n = s.contentPrice(sum, n)
 		}
 	} else if !current {
@@ -114849,7 +115303,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	// Journal-shape features (DF40) describe journal frames and history files, which a
 	// revert never rewrites: they stay too.
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
-		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packNativeFeature && x != packStaticFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
+		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != packStaticFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != manifestBinFeature && x != manifestCompactFeature // manifest records stay too (DF71)
 	})
@@ -119547,7 +120001,7 @@ func (g *rgGraph) keepPrices(id []byte, ps []authPiece) {
 	raw := false
 	var miss []int
 	for k, p := range ps {
-		if loc, ok := g.s.packLookup(p.SHA); ok && loc.codec != packCodecRaw && loc.codec != packCodecRel {
+		if loc, ok := g.s.packLookup(p.SHA); ok && loc.codec != packCodecRaw && !isRelRecord(loc.codec) {
 			continue
 		} else if !ok {
 			if n, err := g.s.casStat(p.SHA); err != nil || n != p.Len {
@@ -147458,7 +147912,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != packStaticFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != packStaticFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
 			return x
 		}
 	}

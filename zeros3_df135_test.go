@@ -592,11 +592,11 @@ func TestDF135WithReference(t *testing.T) {
 			t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
 		}
 		c := df23Codecs(s)
-		if c[packCodecRel] == 0 || c[packCodecStatic] == 0 {
+		if c[packCodecRel2] == 0 || c[packCodecStatic] == 0 {
 			t.Fatalf("codecs %v: want relative and static records", c)
 		}
 		for sum, loc := range s.packSnap().primaries() {
-			if loc.codec == packCodecRel && loc.logical > packPresetMaxRecord {
+			if loc.codec == packCodecRel2 && loc.logical > packPresetMaxRecord {
 				b, err := s.casRead(*sum)
 				mustOK(t, err)
 				if n := len(df135Block(b)); int(loc.stored) > n && loc.logical <= 12*loc.stored {

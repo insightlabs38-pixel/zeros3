@@ -6,5 +6,5 @@
   DF132_DF133_DF134_DF135_INTEGRATED, all four leases released), engine blob 09f279f0. No recovery needed (DF133 complete).
 - Reserved here: pack codecs 12 (reference page), 13 (reference context), 14 (relative record), store feature packref2 (11 is DF139's).
 - Held-out set code/held.tsv: fixed on 2026-12-22 before any tuning, not fetched. DF132's three sets are development data.
-- Prepared outside the tree while DF135 integrated: byte census of packs, screens of second levels, a lab constructor and coder.
-- Remaining: port into the engine, compatibility and lifecycle tests, development and held-out A/B (store, CPU, reads, retained lifecycle), report.
+- Checkpoint 1: codecs 12-14 (multiscale selection, 64 KiB static pages, shared phrase-sequence context) in the engine; DF132 and DF137 tests pass.
+- Remaining: suites, source map and producer sums, CPU, development and held-out A/B (store, CPU, reads, retained lifecycle), report.
