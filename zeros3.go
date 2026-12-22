@@ -66213,6 +66213,11 @@ func peerStatusRetryable(code int) bool {
 	return false
 }
 
+// peerGatewayStatus reports an answer that may come from between the peers, after the request was applied.
+func peerGatewayStatus(code int) bool {
+	return code == http.StatusBadGateway || code == http.StatusServiceUnavailable || code == http.StatusGatewayTimeout
+}
+
 // peerRetryDelay is the backoff unit; tests shorten it.
 var peerRetryDelay = 100 * time.Millisecond
 
@@ -66739,6 +66744,11 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
 		}
 		return syncCommitResponse{}, fmt.Errorf("%w: %w", errSyncCommitUnknown, err)
 	}
+	if peerGatewayStatus(resp.StatusCode) { // DF126: a gateway's answer can hide an applied commit
+		if cr, ok := reconcileSyncCommit(cfg, chunks, contentType, pre); ok {
+			return cr, nil
+		}
+	}
 	switch resp.StatusCode {
 	case http.StatusOK:
 		var cr syncCommitResponse
@@ -66764,11 +66774,12 @@ var errSyncCommitUnknown = errors.New("commit outcome unknown (no complete reply
 // reconcileSyncCommit settles a commit whose reply was lost (DF124), as the destination now shows it. It
 // reports the commit applied only when the destination's current version is exactly what was committed (the
 // ordered chunk list, size, content type and user metadata) and the precondition the commit carried no longer
-// holds there, so that version arrived after the observation the commit was conditioned on. Anything else,
-// including a failure to read the destination and every witnessed commit, stays unknown: an unreplied commit
+// holds there, so that version arrived after the observation the commit was conditioned on. That holds for a
+// restore's witnessed commit too (DF126): the witness decides whether the commit may run, not what it
+// publishes. Anything else, including a failure to read the destination, stays unknown: an unreplied commit
 // may still be in flight, so its absence proves nothing, and it is never sent again here.
 func reconcileSyncCommit(cfg syncClientConfig, chunks []syncChunkDescriptor, contentType string, pre syncPrecondition) (syncCommitResponse, bool) {
-	if pre.witness != "" || pre.session != "" || (!pre.expectAbsent && pre.expectedETag == "") {
+	if !pre.expectAbsent && pre.expectedETag == "" {
 		return syncCommitResponse{}, false
 	}
 	d, err := requestSyncDescriptor(cfg, false, false, "")
@@ -68453,47 +68464,74 @@ func (job *dirSyncJob) commitChunks() []syncChunkDescriptor {
 	return chunks
 }
 
-// resolveDirSyncCommit settles one file whose window commit returned no
-// per-object answer (the request failed or its reply was unusable), when the
-// window's batch may or may not have committed it. The file is committed on
-// its own with the precondition the window observed, never a refreshed one:
-// it succeeds only if the destination is still what the window saw (the
-// batch did not commit it and nobody else wrote). A precondition failure is
-// then told apart by describing the destination: if it now holds exactly this
-// file's content, type and metadata, that is the window's commit (or an
-// identical write) and the file is done, without a duplicate version;
-// otherwise someone else wrote it, and the file reports the conflict a
-// per-file sync would. It returns nil when the file is committed.
-func resolveDirSyncCommit(job *dirSyncJob, req syncCommitRequest) error {
+// settledCommit is how one commit of a batch that returned no per-object answer was settled.
+type settledCommit struct {
+	err       error
+	unchanged bool
+}
+
+// settleLostCommits settles the commits of a batch whose request failed or whose reply was unusable (DF126: directory
+// sync and native replication), when the batch may or may not have applied each of them. One batched describe
+// finds those the destination already holds, exactly as they were to be published: that is the batch's commit
+// (or an identical write), and sending it again would only add a version. The rest are sent one at a time
+// (settleLostCommit). commits must carry the preconditions their window observed.
+func settleLostCommits(cfg syncClientConfig, commits []syncCommitRequest) []settledCommit {
+	out := make([]settledCommit, len(commits))
+	objects := make([]nativeBatchObject, len(commits))
+	for i, req := range commits {
+		objects[i] = nativeBatchObject{Bucket: req.Bucket, Key: req.Key}
+	}
+	items, err := nativeBatchItems(cfg, nativeBatchDescribe, objects)
+	for i, req := range commits {
+		if err != nil || !commitHolds(items[i], req) {
+			out[i] = settleLostCommit(cfg, req)
+		}
+	}
+	return out
+}
+
+// commitHolds reports whether a described destination is exactly the object req publishes.
+func commitHolds(item nativeBatchItem, req syncCommitRequest) bool {
+	desc, err := nativeObjectDescription(item, nativeBatchObject{Bucket: req.Bucket, Key: req.Key})
+	return err == nil && desc.ContentType == req.ContentType && maps.Equal(desc.Metadata, req.Metadata) && slices.Equal(desc.Chunks, req.Chunks)
+}
+
+// settleLostCommit commits one object of such a batch on its own with the precondition its window observed, never a
+// refreshed one: it succeeds only if the destination is still what the window saw (the batch did not commit it
+// and nobody else wrote). A precondition failure is then told apart by describing the destination: if it now
+// holds exactly this object, that is the window's commit (or an identical write) and the object is done, without
+// a duplicate version; otherwise someone else wrote it, and that is a conflict. A reply lost here as well is
+// settled by the same look.
+func settleLostCommit(cfg syncClientConfig, req syncCommitRequest) settledCommit {
 	body, err := json.Marshal(req)
 	if err != nil {
-		return fmt.Errorf("sync: %w", err)
+		return settledCommit{err: err}
 	}
-	resp, out, err := job.cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, body, map[string]string{"Content-Type": "application/json"})
-	if err != nil {
-		return fmt.Errorf("sync: commit request failed: %w", err)
-	}
-	switch resp.StatusCode {
-	case http.StatusOK:
+	resp, out, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, body, map[string]string{"Content-Type": "application/json"})
+	failure := error(errSyncRemoteConflict)
+	switch {
+	case err != nil:
+		failure = fmt.Errorf("%w: %w", errSyncCommitUnknown, err)
+	case resp.StatusCode == http.StatusOK:
 		var cr syncCommitResponse
 		if err := json.Unmarshal(out, &cr); err != nil {
-			return fmt.Errorf("sync: commit response not understood: %w", err)
+			return settledCommit{err: fmt.Errorf("commit response not understood: %w", err)}
 		}
-		return nil
-	case http.StatusPreconditionFailed:
-	default:
-		return fmt.Errorf("sync: commit failed: status %d: %s", resp.StatusCode, out)
+		return settledCommit{unchanged: cr.Unchanged}
+	case resp.StatusCode != http.StatusPreconditionFailed:
+		failure = fmt.Errorf("commit failed: status %d: %s", resp.StatusCode, out)
+		if !peerGatewayStatus(resp.StatusCode) {
+			return settledCommit{err: failure}
+		}
 	}
-	obj := nativeBatchObject{Bucket: req.Bucket, Key: req.Key}
-	items, err := nativeBatchItems(job.cfg, nativeBatchDescribe, []nativeBatchObject{obj})
-	if err != nil {
-		return fmt.Errorf("sync: describe destination failed: %w", err)
+	items, derr := nativeBatchItems(cfg, nativeBatchDescribe, []nativeBatchObject{{Bucket: req.Bucket, Key: req.Key}})
+	switch {
+	case derr == nil && commitHolds(items[0], req):
+		return settledCommit{}
+	case derr != nil && errors.Is(failure, errSyncRemoteConflict):
+		return settledCommit{err: fmt.Errorf("describe destination failed: %w", derr)}
 	}
-	if desc, err := nativeObjectDescription(items[0], obj); err == nil && desc.ContentType == req.ContentType &&
-		maps.Equal(desc.Metadata, req.Metadata) && slices.Equal(desc.Chunks, req.Chunks) {
-		return nil
-	}
-	return fmt.Errorf("sync: %w", errSyncRemoteConflict)
+	return settledCommit{err: failure}
 }
 
 // runDirSyncWindow transfers, checks and commits one planned window and
@@ -68720,14 +68758,16 @@ func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool)
 		return delivered
 	}
 	replies, err := nativeBatchItems(cfg, nativeBatchCommit, commits)
-	if err != nil {
-		replies = nil // no per-object answer: each file is settled on its own
+	var settled []settledCommit
+	if err != nil { // no per-object answer
+		settled = settleLostCommits(cfg, commits)
 	}
 	credited := make(map[string]*dirSyncJob)
 	for i, job := range committing {
 		job.done = true
-		if replies == nil {
-			if job.err = resolveDirSyncCommit(job, commits[i]); job.err != nil {
+		if settled != nil {
+			if err := settled[i].err; err != nil {
+				job.err = fmt.Errorf("sync: %w", err)
 				continue
 			}
 		} else {
@@ -69565,38 +69605,49 @@ func prepareAuthorityReplication(p replicationPlan) (prep *authPrepared, stats s
 	return prepared, stats, false, nil
 }
 
-// commit imports a prepared closure into p's destination: tryReplicateAuthority's last step.
+// commit imports a prepared closure into p's destination: tryReplicateAuthority's last step. An import whose answer
+// was lost is sent again with its original precondition, as finishAuthBatch sends a lost batch's items: the
+// destination answers unchanged if it had published it (DF126).
 func (a *authPrepared) commit(p replicationPlan) (stats syncStats, used bool, err error) {
-	ctx := context.Background()
-	dest := p.cfg.Dest
-	request, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(dest.Endpoint, "/")+zeros3AuthImportPath, a.reader())
+	for attempt := 1; ; attempt++ {
+		status, ack, err := a.send(p.cfg.Dest)
+		if (err != nil || peerGatewayStatus(status)) && attempt < peerAttempts && peerBackoff(context.Background(), attempt) {
+			continue
+		}
+		if err != nil {
+			return stats, false, err
+		}
+		if status != http.StatusOK {
+			var problem syncErrorBody
+			json.Unmarshal(ack, &problem)
+			return a.outcome(p, status, problem.Code, string(ack), nil)
+		}
+		var committed syncCommitResponse
+		if err := json.Unmarshal(ack, &committed); err != nil {
+			return stats, false, errors.New("replicate: invalid authority commit acknowledgement")
+		}
+		return a.outcome(p, http.StatusOK, "", "", &committed)
+	}
+}
+
+// send makes one import request and returns its answer.
+func (a *authPrepared) send(dest syncClientConfig) (status int, ack []byte, err error) {
+	request, err := http.NewRequestWithContext(context.Background(), http.MethodPost, strings.TrimRight(dest.Endpoint, "/")+zeros3AuthImportPath, a.reader())
 	if err != nil {
-		return stats, false, err
+		return 0, nil, err
 	}
 	request.ContentLength = a.total
 	request.Header.Set("Content-Type", "application/octet-stream")
 	if err := signSigV4Request(request, dest.Creds, dest.Region, a.digest, time.Now()); err != nil {
-		return stats, false, err
+		return 0, nil, err
 	}
 	result, err := dest.client().Do(request)
 	if err != nil {
-		return stats, false, err
+		return 0, nil, err
 	}
 	defer result.Body.Close()
-	ack, err := readAllLimited(result.Body, 64<<10)
-	if err != nil {
-		return stats, false, err
-	}
-	if result.StatusCode != http.StatusOK {
-		var problem syncErrorBody
-		json.Unmarshal(ack, &problem)
-		return a.outcome(p, result.StatusCode, problem.Code, string(ack), nil)
-	}
-	var committed syncCommitResponse
-	if err := json.Unmarshal(ack, &committed); err != nil {
-		return stats, false, errors.New("replicate: invalid authority commit acknowledgement")
-	}
-	return a.outcome(p, http.StatusOK, "", "", &committed)
+	ack, err = readAllLimited(result.Body, 64<<10)
+	return result.StatusCode, ack, err
 }
 
 // outcome interprets one import's answer, from its own request or from a batch (DF99): published, a
@@ -72804,6 +72855,9 @@ func (c *nsBatchClient) send(base nsBatchRequest, items []nsBatchEntry) (nsBatch
 			return reply, nil
 		case resp.StatusCode == http.StatusServiceUnavailable:
 			lastErr = fmt.Errorf("namespace batch returned status %d: %s", resp.StatusCode, data)
+		case resp.StatusCode == http.StatusInternalServerError || peerGatewayStatus(resp.StatusCode):
+			// DF126: it does not say whether the batch was admitted, so it is no refusal.
+			admitted, lastErr = true, fmt.Errorf("namespace batch returned status %d: %s", resp.StatusCode, data)
 		case !admitted:
 			return nsBatchReply{}, errNSBatchUnsupported // refused before it was admitted: nothing ran
 		default:
@@ -72868,6 +72922,12 @@ func runNamespaceMappedBatches(n, width int, mapping func(int) (nsBatchEntry, er
 			items = append(items, next.item)
 		}
 		reply, err := send(items)
+		for n := 1; err == nil && nsBatchRanNothing(reply) && n < len(nsBatchBackoff); n++ {
+			// DF126: the server stops a batch whose connection broke, and replays that answer to the retry. A batch
+			// it stopped before the first entry ran nothing: its entries go again, as those after a partial answer do.
+			time.Sleep(nsBatchBackoff[n])
+			reply, err = send(items)
+		}
 		if errors.Is(err, errNSBatchUnsupported) {
 			return pos
 		}
@@ -72893,6 +72953,11 @@ func runNamespaceMappedBatches(n, width int, mapping func(int) (nsBatchEntry, er
 		consume(k)
 	}
 	return n
+}
+
+// nsBatchRanNothing reports a reply that left every entry unattempted.
+func nsBatchRanNothing(r nsBatchReply) bool {
+	return !slices.ContainsFunc(r.Items, func(o nsBatchOutcome) bool { return o.Stage != "skip" })
 }
 
 // nsBatchStats is a committed entry's statistics: the store already held every chunk.
@@ -74033,21 +74098,33 @@ func runNativeReplWindow(cfg namespaceReplicateConfig, src, dst syncDiscoveryRes
 	}
 	if len(w.commits) != 0 {
 		replies, err := nativeBatchItems(cfg.Dest, nativeBatchCommit, w.commits)
+		if errors.Is(err, errNativeBatchSize) {
+			return delivered, err // refused: nothing ran
+		}
+		var settled []settledCommit
 		if err != nil {
-			return delivered, err
+			// DF126: the window may have been published. Replicating its objects again would observe the destination
+			// anew, publish each a second time and overwrite whatever was written there since.
+			settled = settleLostCommits(cfg.Dest, w.commits)
 		}
 		credited := make(map[string]bool)
-		for i, reply := range replies {
-			if reply.Status != http.StatusOK {
+		for i, request := range w.commits {
+			var committed syncCommitResponse
+			if settled != nil {
+				if settled[i].err != nil {
+					markFailure(w.commitIndex[i], fmt.Errorf("replicate: %w", settled[i].err))
+					continue
+				}
+				committed.Unchanged = settled[i].unchanged
+				for _, chunk := range request.Chunks {
+					committed.Size += chunk.Length
+				}
+			} else if reply := replies[i]; reply.Status != http.StatusOK {
 				markFailure(w.commitIndex[i], fmt.Errorf("commit status %d: %s", reply.Status, reply.Body))
 				continue
-			}
-			var committed syncCommitResponse
-			if err := json.Unmarshal(reply.Body, &committed); err != nil {
+			} else if err := json.Unmarshal(reply.Body, &committed); err != nil {
 				return delivered, err
-			}
-			request := w.commits[i]
-			if committed.Bucket != request.Bucket || committed.Key != request.Key {
+			} else if committed.Bucket != request.Bucket || committed.Key != request.Key {
 				return delivered, errors.New("native commit acknowledged another object")
 			}
 			result.Replicated++
