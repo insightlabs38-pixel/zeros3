@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47843,6 +47843,10 @@
+ 	e := min(len(data), c.w-1)
+ 	head, tail := bytes.Clone(data[:e]), bytes.Clone(data[len(data)-e:])
+ 	var found []int32
++	// Repeated context windows can yield many identical matches in one
++	// live record. Allocate a local bitset only when the first repeated
++	// exact window makes that work relevant.
++	var seen []uint64
+ 	var h uint64
+ 	w := c.w
+ 	for i, b := range data {
+@@ -47857,9 +47861,32 @@
+ 		if c.filt[f/64]&(1<<(f%64)) == 0 {
+ 			continue
+ 		}
+-		for _, p := range c.pos[h] {
+-			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
++		ps := c.pos[h]
++		win := data[i-w+1 : i+1]
++		if len(ps) > 1 && bytes.Equal(c.ctx[ps[0]:int(ps[0])+w], win) {
++			if seen == nil {
++				seen = make([]uint64, (len(c.hit)+63)/64)
++				for _, p := range found {
++					seen[p>>6] |= 1 << (uint32(p) & 63)
++				}
++			}
++			p := ps[0]
++			// This representative is compared byte-for-byte; if it was
++			// matched earlier, the same complete list was already checked.
++			// A different window with the same hash still takes the loop.
++			if seen[p>>6]&(1<<(uint32(p)&63)) != 0 {
++				continue
++			}
++		}
++		for _, p := range ps {
++			if seen != nil && seen[p>>6]&(1<<(uint32(p)&63)) != 0 {
++				continue
++			}
++			if bytes.Equal(c.ctx[p:int(p)+w], win) {
+ 				found = append(found, p)
++				if seen != nil {
++					seen[p>>6] |= 1 << (uint32(p) & 63)
++				}
+ 			}
+ 		}
+ 	}

@@ -1,0 +1,25 @@
+=== RUN   TestBacklogCover62Concurrent
+--- PASS: TestBacklogCover62Concurrent (0.02s)
+=== RUN   TestDF47PlainCarry
+=== RUN   TestDF47PlainCarry/carry
+=== RUN   TestDF47PlainCarry/recompress
+=== RUN   TestDF47PlainCarry/off
+--- PASS: TestDF47PlainCarry (1.18s)
+    --- PASS: TestDF47PlainCarry/carry (0.24s)
+    --- PASS: TestDF47PlainCarry/recompress (0.46s)
+    --- PASS: TestDF47PlainCarry/off (0.48s)
+=== RUN   TestDF47RawCarry
+--- PASS: TestDF47RawCarry (0.26s)
+=== RUN   TestDF47PresetKeep
+--- PASS: TestDF47PresetKeep (0.38s)
+=== RUN   TestDF47KeepRefusedForDeletedBytes
+=== RUN   TestDF47KeepRefusedForDeletedBytes/cold=true
+=== RUN   TestDF47KeepRefusedForDeletedBytes/cold=false
+--- PASS: TestDF47KeepRefusedForDeletedBytes (1.85s)
+    --- PASS: TestDF47KeepRefusedForDeletedBytes/cold=true (1.42s)
+    --- PASS: TestDF47KeepRefusedForDeletedBytes/cold=false (0.43s)
+=== RUN   TestDF47CtxCover
+--- PASS: TestDF47CtxCover (0.00s)
+=== RUN   TestDF51TrialReuseExact
+--- PASS: TestDF51TrialReuseExact (5.18s)
+PASS

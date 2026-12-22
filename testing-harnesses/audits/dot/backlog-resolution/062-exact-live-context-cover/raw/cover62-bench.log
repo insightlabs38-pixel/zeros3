@@ -1,0 +1,73 @@
+=== RUN   TestBacklogCover62
+=== RUN   TestBacklogCover62/Apache_2k.log
+    zeros3_backlog_cover62_test.go:142: trial=0 context=16384 records=5 complete=false stock=41.802214ms candidate=1.923673ms alloc=52889632/716720
+    zeros3_backlog_cover62_test.go:142: trial=1 context=16384 records=5 complete=false stock=35.32459ms candidate=1.88227ms alloc=52889520/716720
+    zeros3_backlog_cover62_test.go:142: trial=2 context=16384 records=5 complete=false stock=64.271376ms candidate=3.608295ms alloc=52889632/716720
+    zeros3_backlog_cover62_test.go:142: trial=3 context=16384 records=5 complete=false stock=54.196455ms candidate=2.197525ms alloc=52889520/716720
+    zeros3_backlog_cover62_test.go:142: trial=4 context=16384 records=5 complete=false stock=924.164323ms candidate=3.076652ms alloc=52889520/716720
+=== RUN   TestBacklogCover62/HDFS_2k.log
+    zeros3_backlog_cover62_test.go:142: trial=0 context=16384 records=9 complete=false stock=12.319708ms candidate=2.95599ms alloc=18171952/806960
+    zeros3_backlog_cover62_test.go:142: trial=1 context=16384 records=9 complete=false stock=13.413869ms candidate=2.364849ms alloc=18171952/806960
+    zeros3_backlog_cover62_test.go:142: trial=2 context=16384 records=9 complete=false stock=12.658239ms candidate=2.673614ms alloc=18171952/806960
+    zeros3_backlog_cover62_test.go:142: trial=3 context=16384 records=9 complete=false stock=15.993137ms candidate=3.825512ms alloc=18171952/806960
+    zeros3_backlog_cover62_test.go:142: trial=4 context=16384 records=9 complete=false stock=13.818925ms candidate=3.027178ms alloc=18172064/806960
+=== RUN   TestBacklogCover62/BGL_2k.log
+    zeros3_backlog_cover62_test.go:142: trial=0 context=16384 records=10 complete=false stock=9.263967ms candidate=1.906947ms alloc=10694656/318864
+    zeros3_backlog_cover62_test.go:142: trial=1 context=16384 records=10 complete=false stock=9.877415ms candidate=11.550299ms alloc=10694544/318864
+    zeros3_backlog_cover62_test.go:142: trial=2 context=16384 records=10 complete=false stock=26.345221ms candidate=2.1338ms alloc=10694544/318864
+    zeros3_backlog_cover62_test.go:142: trial=3 context=16384 records=10 complete=false stock=14.982345ms candidate=3.001019ms alloc=10694544/318864
+    zeros3_backlog_cover62_test.go:142: trial=4 context=16384 records=10 complete=false stock=8.237219ms candidate=2.072687ms alloc=10694544/318864
+=== RUN   TestBacklogCover62/Hadoop_2k.log
+    zeros3_backlog_cover62_test.go:142: trial=0 context=16384 records=12 complete=false stock=52.141949ms candidate=4.812822ms alloc=53589016/1613392
+    zeros3_backlog_cover62_test.go:142: trial=1 context=16384 records=12 complete=false stock=58.5023ms candidate=5.66675ms alloc=53583664/1613392
+    zeros3_backlog_cover62_test.go:142: trial=2 context=16384 records=12 complete=false stock=49.265705ms candidate=5.828504ms alloc=53583552/1613392
+    zeros3_backlog_cover62_test.go:142: trial=3 context=16384 records=12 complete=false stock=39.929087ms candidate=5.254518ms alloc=53583440/1613392
+    zeros3_backlog_cover62_test.go:142: trial=4 context=16384 records=12 complete=false stock=40.341615ms candidate=4.734934ms alloc=53583440/1613392
+=== RUN   TestBacklogCover62/Linux_2k.log
+    zeros3_backlog_cover62_test.go:142: trial=0 context=16384 records=7 complete=false stock=10.753356ms candidate=1.578351ms alloc=12625520/448240
+    zeros3_backlog_cover62_test.go:142: trial=1 context=16384 records=7 complete=false stock=9.655991ms candidate=1.913207ms alloc=12625520/448240
+    zeros3_backlog_cover62_test.go:142: trial=2 context=16384 records=7 complete=false stock=11.743028ms candidate=2.793215ms alloc=12625520/448240
+    zeros3_backlog_cover62_test.go:142: trial=3 context=16384 records=7 complete=false stock=8.984776ms candidate=1.344969ms alloc=12625520/448240
+    zeros3_backlog_cover62_test.go:142: trial=4 context=16384 records=7 complete=false stock=10.101393ms candidate=1.347503ms alloc=12625520/448240
+=== RUN   TestBacklogCover62/OpenSSH_2k.log
+    zeros3_backlog_cover62_test.go:142: trial=0 context=16384 records=7 complete=false stock=44.844208ms candidate=2.401874ms alloc=27899504/798320
+    zeros3_backlog_cover62_test.go:142: trial=1 context=16384 records=7 complete=false stock=25.761926ms candidate=3.531399ms alloc=27899616/798320
+    zeros3_backlog_cover62_test.go:142: trial=2 context=16384 records=7 complete=false stock=22.516284ms candidate=3.113588ms alloc=27899504/798320
+    zeros3_backlog_cover62_test.go:142: trial=3 context=16384 records=7 complete=false stock=19.894978ms candidate=2.261712ms alloc=27899504/798320
+    zeros3_backlog_cover62_test.go:142: trial=4 context=16384 records=7 complete=false stock=21.922418ms candidate=3.390545ms alloc=27899616/798320
+=== RUN   TestBacklogCover62/Spark_2k.log
+    zeros3_backlog_cover62_test.go:142: trial=0 context=16384 records=6 complete=false stock=20.374262ms candidate=2.64425ms alloc=23801616/859920
+    zeros3_backlog_cover62_test.go:142: trial=1 context=16384 records=6 complete=false stock=18.685644ms candidate=3.115651ms alloc=23801616/859920
+    zeros3_backlog_cover62_test.go:142: trial=2 context=16384 records=6 complete=false stock=17.790763ms candidate=2.106268ms alloc=23801616/859920
+    zeros3_backlog_cover62_test.go:142: trial=3 context=16384 records=6 complete=false stock=21.928767ms candidate=2.205909ms alloc=23801728/859920
+    zeros3_backlog_cover62_test.go:142: trial=4 context=16384 records=6 complete=false stock=24.670734ms candidate=2.825102ms alloc=23801616/859920
+=== RUN   TestBacklogCover62/Zookeeper_2k.log
+    zeros3_backlog_cover62_test.go:142: trial=0 context=16384 records=9 complete=false stock=27.971891ms candidate=3.090483ms alloc=33790000/682800
+    zeros3_backlog_cover62_test.go:142: trial=1 context=16384 records=9 complete=false stock=41.656003ms candidate=3.211426ms alloc=33790000/682800
+    zeros3_backlog_cover62_test.go:142: trial=2 context=16384 records=9 complete=false stock=23.648191ms candidate=3.364697ms alloc=33790000/682800
+    zeros3_backlog_cover62_test.go:142: trial=3 context=16384 records=9 complete=false stock=24.885258ms candidate=3.462875ms alloc=33790000/682800
+    zeros3_backlog_cover62_test.go:142: trial=4 context=16384 records=9 complete=false stock=25.342239ms candidate=2.845193ms alloc=33790000/682800
+=== RUN   TestBacklogCover62/repetitive-control
+    zeros3_backlog_cover62_test.go:142: trial=0 context=3100 records=2 complete=true stock=7.115266ms candidate=250.348µs alloc=10577936/50352
+    zeros3_backlog_cover62_test.go:142: trial=1 context=3100 records=2 complete=true stock=15.203884ms candidate=554.867µs alloc=10577936/50352
+    zeros3_backlog_cover62_test.go:142: trial=2 context=3100 records=2 complete=true stock=6.866352ms candidate=659.355µs alloc=10577936/50352
+    zeros3_backlog_cover62_test.go:142: trial=3 context=3100 records=2 complete=true stock=11.20542ms candidate=653.787µs alloc=10577936/50352
+    zeros3_backlog_cover62_test.go:142: trial=4 context=3100 records=2 complete=true stock=9.47575ms candidate=567.116µs alloc=10577936/50352
+=== RUN   TestBacklogCover62/random-control
+    zeros3_backlog_cover62_test.go:142: trial=0 context=16384 records=1 complete=false stock=595.889µs candidate=203.387µs alloc=80/80
+    zeros3_backlog_cover62_test.go:142: trial=1 context=16384 records=1 complete=false stock=251.359µs candidate=191.539µs alloc=80/80
+    zeros3_backlog_cover62_test.go:142: trial=2 context=16384 records=1 complete=false stock=337.44µs candidate=202.165µs alloc=80/80
+    zeros3_backlog_cover62_test.go:142: trial=3 context=16384 records=1 complete=false stock=291.169µs candidate=177.949µs alloc=80/80
+    zeros3_backlog_cover62_test.go:142: trial=4 context=16384 records=1 complete=false stock=2.313692ms candidate=282.827µs alloc=80/80
+--- PASS: TestBacklogCover62 (2.51s)
+    --- PASS: TestBacklogCover62/Apache_2k.log (1.16s)
+    --- PASS: TestBacklogCover62/HDFS_2k.log (0.12s)
+    --- PASS: TestBacklogCover62/BGL_2k.log (0.13s)
+    --- PASS: TestBacklogCover62/Hadoop_2k.log (0.29s)
+    --- PASS: TestBacklogCover62/Linux_2k.log (0.08s)
+    --- PASS: TestBacklogCover62/OpenSSH_2k.log (0.17s)
+    --- PASS: TestBacklogCover62/Spark_2k.log (0.14s)
+    --- PASS: TestBacklogCover62/Zookeeper_2k.log (0.18s)
+    --- PASS: TestBacklogCover62/repetitive-control (0.06s)
+    --- PASS: TestBacklogCover62/random-control (0.05s)
+PASS
