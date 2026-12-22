@@ -1,8 +1,135 @@
+From 184f9b9a1cb9c77f7861aa5654b265f1045970d9 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Tue, 22 Dec 2026 10:27:24 +0000
+Subject: [PATCH 1/2] F46: typed sparse volumes and pinned snapshot file views
+
+Generation roots over page-table maps and a bounded overlay log;
+snapshot export strict/catalog/portable; volume CLI.
+---
+ zeros3.go | 2731 +++++++++++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 2673 insertions(+), 58 deletions(-)
+
 diff --git a/zeros3.go b/zeros3.go
-index ced17be5e..99c94f748 100644
+index ced17be5e..5ad2e8cb8 100644
 --- a/zeros3.go
 +++ b/zeros3.go
-@@ -21966,6 +21966,7 @@ type Store struct {
+@@ -93,60 +93,61 @@ import (
+ //   Lines    Subsystem
+ //   -----    ---------
+ //        1    Package overview, imports, constants, and shared utilities
+-//      623    Content-defined chunking (CDC)
+-//      900    Content-addressed chunk storage (CAS)
+-//     3007    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+-//    11565    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+-//    14877    Small-object segments (inline manifests, store level 11)
+-//    16587    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    17361    Manifests (immutable, JSON)
+-//    19090    Visibility journal (append-only, checksummed)
+-//    21664    Store: format, namespace, and object CRUD
+-//    22531    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    29154    Version history/restore, history pruning, ListObjectsV2
+-//    29976    SigV4 authentication (header and presigned-URL)
+-//    31251    Request payload checksums and S3-shaped XML error/response types
+-//    31976    HTTP routing and S3 operation handlers
+-//    32843    Conditional operations (PUT/GET/HEAD preconditions)
+-//    34355    CopyObject
+-//    34641    Multipart upload
+-//    36631    Stats and reachability scanning
+-//    41313    Verify
+-//    42192    Store locking and safe offline GC
+-//    42524    Offline compaction (`zeros3 compact`)
+-//    44184    Pack reclamation and repacking (`zeros3 repack`)
+-//    46518    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    46978    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    51281    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    51940    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    52453    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    53686    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    58121    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    61417    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    62399    Delta sync client, credentials, and parallel transfer
+-//    67011    Bulk logical-chunk transport (v2)
+-//    67952    Recursive directory sync
+-//    68882    Remote replication (`zeros3 replicate`)
+-//    70252    Peer-assisted corruption repair (`zeros3 repair`)
+-//    71227    Namespace (prefix/bucket) replication
+-//    74132    Copy-on-write namespace fork (`zeros3 fork`)
+-//    74340    Snapshots and restore
+-//    76896    Structural diff and inspect (introspection)
+-//    79552    Portable snapshot bundles (`zeros3 bundle`)
+-//    81374    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    82254    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   102059    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   114606    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   122942    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   124079    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   125492    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   126724    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   128179    Verified decoded-window cache (B9)
+-//   130465    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   131821    Windowed and estimated similarity deltas (extracted dcore)
+-//   134080    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   142243    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   148515    CLI dispatch, HTTP server/startup, and main
++//      624    Content-defined chunking (CDC)
++//      901    Content-addressed chunk storage (CAS)
++//     3008    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
++//    11566    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
++//    14878    Small-object segments (inline manifests, store level 11)
++//    16588    Unified publication units: one-barrier commit groups, journal redo (DF56)
++//    17362    Manifests (immutable, JSON)
++//    19091    Visibility journal (append-only, checksummed)
++//    21665    Store: format, namespace, and object CRUD
++//    22533    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    29156    Version history/restore, history pruning, ListObjectsV2
++//    29978    SigV4 authentication (header and presigned-URL)
++//    31253    Request payload checksums and S3-shaped XML error/response types
++//    31978    HTTP routing and S3 operation handlers
++//    32845    Conditional operations (PUT/GET/HEAD preconditions)
++//    34357    CopyObject
++//    34643    Multipart upload
++//    36633    Stats and reachability scanning
++//    41330    Verify
++//    42213    Store locking and safe offline GC
++//    42545    Offline compaction (`zeros3 compact`)
++//    44205    Pack reclamation and repacking (`zeros3 repack`)
++//    46539    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    46999    Online maintenance: epochs, pins, live GC and repack (B4)
++//    51302    Optimization scheduling: dirty families, bounded slices (DF27)
++//    51961    Physical tiers: status and pack movement (`zeros3 tier`)
++//    52474    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    53707    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    58142    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    61438    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    62420    Delta sync client, credentials, and parallel transfer
++//    67032    Bulk logical-chunk transport (v2)
++//    67973    Recursive directory sync
++//    68903    Remote replication (`zeros3 replicate`)
++//    70273    Peer-assisted corruption repair (`zeros3 repair`)
++//    71248    Namespace (prefix/bucket) replication
++//    74153    Copy-on-write namespace fork (`zeros3 fork`)
++//    74361    Snapshots and restore
++//    76921    Structural diff and inspect (introspection)
++//    79577    Portable snapshot bundles (`zeros3 bundle`)
++//    81399    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    82279    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   102088    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   114645    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   122981    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   124118    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   125531    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   126763    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   128218    Verified decoded-window cache (B9)
++//   130504    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   131860    Windowed and estimated similarity deltas (extracted dcore)
++//   134119    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   142282    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   148554    Typed sparse volumes: generation roots, page tables, overlay logs; snapshot file views (F46)
++//   151128    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -21966,6 +21967,7 @@ type Store struct {
  	usage       *usageCache  // DF49: the last pass's pack usage counts (under maintMu)
  	place       *placeCache  // DF117: the last placement pass's pack classes (under maintMu)
  	graphPre    *graphPreLog // DF82: an explicit pass's record and root logs, taken before its scan (under maintMu)
@@ -10,7 +137,7 @@ index ced17be5e..99c94f748 100644
  }
  
  // OpenStore opens the store rooted at root, initializing it (writing
-@@ -36958,6 +36959,7 @@ type reachabilityResult struct {
+@@ -36958,6 +36960,7 @@ type reachabilityResult struct {
  	HistoricalRootCount int
  	MultipartRootCount  int
  	SnapshotRootCount   int
@@ -18,7 +145,7 @@ index ced17be5e..99c94f748 100644
  	JournalRootCount    int // online maintenance: roots of the reconciled journal frames
  
  	ManifestsChecked int
-@@ -38377,6 +38379,8 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan
+@@ -38377,6 +38380,8 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan
  		return res, "a mark in between"
  	case !s.graphAdmitted():
  		return res, "authority or representations"
@@ -27,7 +154,7 @@ index ced17be5e..99c94f748 100644
  	}
  	// DF82: the record change log, taken before any record is read (a later change is in the next log).
  	dirty, over := s.authTakeDirty()
-@@ -40144,6 +40148,18 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+@@ -40144,6 +40149,18 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
  		}
  	}
  	validSnaps = nil
@@ -46,7 +173,7 @@ index ced17be5e..99c94f748 100644
  	for _, o := range histObjs {
  		steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
  	}
-@@ -41359,6 +41375,9 @@ type VerifyResult struct {
+@@ -41359,6 +41376,9 @@ type VerifyResult struct {
  	AuthorityOrphans     int `json:"authority_orphan_bodies"`
  	AuthorityUnavailable int `json:"authority_unavailable_bodies,omitempty"`
  
@@ -56,7 +183,7 @@ index ced17be5e..99c94f748 100644
  	UnreachableManifests int   `json:"unreachable_manifests"`
  	UnreachableChunks    int   `json:"unreachable_chunks"`
  	ReclaimableBytes     int64 `json:"reclaimable_bytes"`
-@@ -41438,6 +41457,7 @@ func (s *Store) verifyReach(deep bool) (VerifyResult, *reachabilityResult, error
+@@ -41438,6 +41458,7 @@ func (s *Store) verifyReach(deep bool) (VerifyResult, *reachabilityResult, error
  		s.verifyWholeObjects(&rr, &res)
  		s.verifyRepresentationsDeep(rr, &res)
  		s.verifyBodiesDeep(rr, &res)
@@ -64,7 +191,21 @@ index ced17be5e..99c94f748 100644
  		// The deep passes read offloaded packs on several workers, and their
  		// reads start prefetch fills (read-ahead, planned windows) that can
  		// outlive them while a faulty remote is retried: verify returns only
-@@ -88736,6 +88756,10 @@ func (s *Store) liveManifestUUIDs() (map[string]bool, error) {
+@@ -76152,8 +76173,12 @@ func runSnapshot(args []string) {
+ 		runSnapshotDelete(rest)
+ 	case "restore":
+ 		runSnapshotRestore(rest)
++	case "export":
++		runSnapshotExport(rest)
++	case "cat":
++		runSnapshotCat(rest)
+ 	default:
+-		fmt.Fprintf(os.Stderr, "zeros3: snapshot: unknown subcommand %q (want create, list, show, delete, or restore)\n", sub)
++		fmt.Fprintf(os.Stderr, "zeros3: snapshot: unknown subcommand %q (want create, list, show, delete, restore, export or cat)\n", sub)
+ 		os.Exit(2)
+ 	}
+ }
+@@ -88736,6 +88761,10 @@ func (s *Store) liveManifestUUIDs() (map[string]bool, error) {
  			live[e.ManifestUUID] = true
  		}
  	}
@@ -75,7 +216,7 @@ index ced17be5e..99c94f748 100644
  	return live, nil
  }
  
-@@ -108262,6 +108286,15 @@ func (s *Store) eachLiveManifest(want func(bucket, key string) bool, fn func(liv
+@@ -108262,6 +108291,15 @@ func (s *Store) eachLiveManifest(want func(bucket, key string) bool, fn func(liv
  			}
  		}
  	}
@@ -91,7 +232,7 @@ index ced17be5e..99c94f748 100644
  	return nil
  }
  
-@@ -110610,7 +110643,8 @@ func (s *Store) authLowerFloor() (int, error) {
+@@ -110610,7 +110648,8 @@ func (s *Store) authLowerFloor() (int, error) {
  	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
  		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature &&
  			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
@@ -101,7 +242,16 @@ index ced17be5e..99c94f748 100644
  	})
  	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
  	data, err := json.MarshalIndent(f, "", "  ")
-@@ -142058,7 +142092,7 @@ func pieceTotal(ps []authPiece) (n int64) {
+@@ -121135,7 +121174,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b13a7cabbe93ab103bcdc427d9b67dc31b2479bd737e50ecf43e3f42659a7529"
++const rgProducerSource = "08610967486bae1975aa4ac4da330bb4f124574077f54be1578ea03ae9aa439a"
+ 
+ // END rgProducerSource
+ 
+@@ -142058,7 +142097,7 @@ func pieceTotal(ps []authPiece) (n int64) {
  // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
  func (f storeFormat) unknownFeature() string {
  	for _, x := range f.Features {
@@ -110,492 +260,10 @@ index ced17be5e..99c94f748 100644
  			return x
  		}
  	}
-diff --git a/zeros3_f46_test.go b/zeros3_f46_test.go
-new file mode 100644
-index 000000000..c6089e5df
---- /dev/null
-+++ b/zeros3_f46_test.go
-@@ -0,0 +1,472 @@
-+package main
-+
-+import (
-+	"bytes"
-+	"crypto/sha256"
-+	"encoding/hex"
-+	"errors"
-+	"fmt"
-+	"math/rand/v2"
-+	"os"
-+	"path/filepath"
-+	"slices"
-+	"testing"
-+)
-+
-+// f46Ref is the independent reference: a plain byte slice per committed generation.
-+type f46Ref struct {
-+	gens map[uint64][]byte
-+}
-+
-+func f46ReadAll(t *testing.T, s *Store, vol string, gen uint64) []byte {
-+	t.Helper()
-+	rd, err := s.VolumeOpenReader(vol, gen)
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	defer rd.Close()
-+	out := make([]byte, rd.Size())
-+	if _, err := rd.ReadAt(out, 0); err != nil && len(out) > 0 {
-+		t.Fatal(err)
-+	}
-+	return out
-+}
-+
-+// f46CheckGen compares a generation with the reference: whole, and at random ranges.
-+func f46CheckGen(t *testing.T, s *Store, vol string, gen uint64, want []byte, rng *rand.Rand) {
-+	t.Helper()
-+	got := f46ReadAll(t, s, vol, gen)
-+	if !bytes.Equal(got, want) {
-+		i := 0
-+		for i < min(len(got), len(want)) && got[i] == want[i] {
-+			i++
-+		}
-+		r, _ := s.VolumeRoot(vol, gen)
-+		for _, p := range r.Pages {
-+			t.Logf("page %d len %d", p.Index, p.Len)
-+		}
-+		t.Logf("got %x want %x", got[i:min(i+8, len(got))], want[i:min(i+8, len(want))])
-+		t.Fatalf("%s gen %d: %d bytes, want %d; first difference at %d", vol, gen, len(got), len(want), i)
-+	}
-+	rd, err := s.VolumeOpenReader(vol, gen)
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	defer rd.Close()
-+	for i := 0; i < 16 && len(want) > 0; i++ {
-+		off := rng.Int64N(int64(len(want)))
-+		n := min(rng.Int64N(70000)+1, int64(len(want))-off)
-+		p := make([]byte, n)
-+		if _, err := rd.ReadAt(p, off); err != nil {
-+			t.Fatal(err)
-+		}
-+		if !bytes.Equal(p, want[off:off+n]) {
-+			t.Fatalf("%s gen %d: range %d+%d differs", vol, gen, off, n)
-+		}
-+	}
-+}
-+
-+func f46Payload(rng *rand.Rand, n int) []byte {
-+	p := make([]byte, n)
-+	switch rng.IntN(4) {
-+	case 0: // zeros
-+	case 1: // repeated small motif (compressible, dedup-friendly)
-+		m := []byte(fmt.Sprintf("motif-%d|", rng.IntN(5)))
-+		for i := range p {
-+			p[i] = m[i%len(m)]
-+		}
-+	default:
-+		for i := range p {
-+			p[i] = byte(rng.Uint32())
-+		}
-+	}
-+	return p
-+}
-+
-+// TestF46VolumeDifferential drives random writes, zeroes, resizes, commits, forks and generation deletes against
-+// the reference, in both commit families and two geometries, then reopens, verifies deep, collects and rereads.
-+func TestF46VolumeDifferential(t *testing.T) {
-+	for _, tc := range []struct {
-+		name              string
-+		block, pageBlocks int64
-+		logMax            int
-+	}{
-+		{"pages-4k", 4096, 16, 0},
-+		{"pages-64k", 65536, 4, 0},
-+		{"log-4k", 4096, 16, 48},
-+		{"log-64k", 65536, 4, 12},
-+	} {
-+		t.Run(tc.name, func(t *testing.T) {
-+			dir := t.TempDir()
-+			rng := rand.New(rand.NewPCG(46, uint64(tc.block)+uint64(tc.logMax)))
-+			s := OpenStoreT(t, dir)
-+			size := 64 * tc.block * 3
-+			root, err := s.VolumeCreate(size, tc.block, tc.pageBlocks)
-+			if err != nil {
-+				t.Fatal(err)
-+			}
-+			vol := root.Volume
-+			ref := map[string]map[uint64][]byte{vol: {1: make([]byte, size)}}
-+			cur := map[string][]byte{vol: make([]byte, size)}
-+			writers := map[string]*VolumeWriter{}
-+			open := func(v string) *VolumeWriter {
-+				if w := writers[v]; w != nil {
-+					return w
-+				}
-+				w, err := s.VolumeOpenWriter(v)
-+				if err != nil {
-+					t.Fatal(err)
-+				}
-+				w.LogMax = tc.logMax
-+				writers[v] = w
-+				return w
-+			}
-+			vols := []string{vol}
-+			for step := 0; step < 260; step++ {
-+				v := vols[rng.IntN(len(vols))]
-+				w := open(v)
-+				c := cur[v]
-+				switch op := rng.IntN(20); {
-+				case op < 12: // write
-+					off := rng.Int64N(int64(len(c)))
-+					if rng.IntN(3) == 0 {
-+						off -= off % tc.block
-+					}
-+					n := min(rng.Int64N(3*tc.block)+1, int64(len(c))-off)
-+					p := f46Payload(rng, int(n))
-+					if _, err := w.WriteAt(p, off); err != nil {
-+						t.Fatal(err)
-+					}
-+					if os.Getenv("F46_STEPCHECK") != "" {
-+						t.Logf("step %d write %s off %d n %d", step, v[30:], off, n)
-+					}
-+					copy(c[off:], p)
-+				case op < 14: // zeroes
-+					off := rng.Int64N(int64(len(c)))
-+					n := min(rng.Int64N(2*tc.block)+1, int64(len(c))-off)
-+					if err := w.WriteZeroes(off, n); err != nil {
-+						t.Fatal(err)
-+					}
-+					if os.Getenv("F46_STEPCHECK") != "" {
-+						t.Logf("step %d zero %s off %d n %d", step, v[30:], off, n)
-+					}
-+					clear(c[off : off+n])
-+				case op == 14: // resize
-+					ns := (rng.Int64N(5*64) + 64) * tc.block
-+					if err := w.Resize(ns); err != nil {
-+						t.Fatal(err)
-+					}
-+					if os.Getenv("F46_STEPCHECK") != "" {
-+						t.Logf("step %d resize %s %d", step, v[30:], ns)
-+					}
-+					if ns < int64(len(c)) {
-+						c = c[:ns]
-+					} else {
-+						c = append(c, make([]byte, ns-int64(len(c)))...)
-+					}
-+					cur[v] = c
-+				case op < 18: // commit
-+					r, err := w.Commit()
-+					if err != nil {
-+						t.Fatal(err)
-+					}
-+					ref[v][r.Gen] = slices.Clone(c)
-+					if os.Getenv("F46_STEPCHECK") != "" {
-+						var nz []int
-+						span := int(tc.block * tc.pageBlocks)
-+						for i := 0; i*span < len(c); i++ {
-+							if !isZero(c[i*span : min((i+1)*span, len(c))]) {
-+								nz = append(nz, i)
-+							}
-+						}
-+						var rp []uint64
-+						for _, p := range r.Pages {
-+							rp = append(rp, p.Index)
-+						}
-+						t.Logf("step %d commit %s gen %d logs %d overlay %d pages %v ref %v", step, v[30:], r.Gen, len(r.Logs), len(r.Overlay), rp, nz)
-+						f46CheckGen(t, s, v, r.Gen, c, rng)
-+					}
-+				case op == 18 && len(vols) < 4: // fork a committed generation
-+					gens := slices.Sorted(func(yield func(uint64) bool) {
-+						for g := range ref[v] {
-+							if !yield(g) {
-+								return
-+							}
-+						}
-+					})
-+					g := gens[rng.IntN(len(gens))]
-+					if _, err := s.VolumeGenerations(v); err != nil {
-+						t.Fatal(err)
-+					}
-+					if !slices.Contains(must(s.VolumeGenerations(v)), g) {
-+						continue
-+					}
-+					f, err := s.VolumeFork(v, g)
-+					if err != nil {
-+						t.Fatal(err)
-+					}
-+					vols = append(vols, f.Volume)
-+					ref[f.Volume] = map[uint64][]byte{1: slices.Clone(ref[v][g])}
-+					cur[f.Volume] = slices.Clone(ref[v][g])
-+				default: // delete an older generation
-+					gens := must(s.VolumeGenerations(v))
-+					if len(gens) > 2 {
-+						g := gens[rng.IntN(len(gens)-1)]
-+						if err := s.VolumeDeleteGeneration(v, g); err != nil {
-+							t.Fatal(err)
-+						}
-+						delete(ref[v], g)
-+					}
-+				}
-+			}
-+			for _, v := range vols {
-+				w := open(v)
-+				r, err := w.Commit()
-+				if err != nil {
-+					t.Fatal(err)
-+				}
-+				ref[v][r.Gen] = slices.Clone(cur[v])
-+				w.Close()
-+			}
-+			check := func(s *Store) {
-+				for _, v := range vols {
-+					gens := must(s.VolumeGenerations(v))
-+					if len(gens) != len(ref[v]) {
-+						t.Fatalf("%s: %d generations, reference has %d", v, len(gens), len(ref[v]))
-+					}
-+					for _, g := range gens {
-+						f46CheckGen(t, s, v, g, ref[v][g], rng)
-+					}
-+				}
-+			}
-+			check(s)
-+			res, err := s.Verify(true)
-+			if err != nil || !res.OK() {
-+				t.Fatalf("verify -deep: %v %+v", err, res.Issues)
-+			}
-+			if res.VolumeRootsVerified == 0 {
-+				t.Fatal("verify did not check volume roots")
-+			}
-+			s.Close()
-+			if _, err := gcCollect(dir, true); err != nil {
-+				t.Fatal(err)
-+			}
-+			s = OpenStoreT(t, dir)
-+			check(s)
-+			res, err = s.Verify(true)
-+			if err != nil || !res.OK() {
-+				t.Fatalf("verify -deep after gc: %v %+v", err, res.Issues)
-+			}
-+			// Export the head of the first volume as an ordinary object and read it back through S3 paths.
-+			gens := must(s.VolumeGenerations(vol))
-+			head := gens[len(gens)-1]
-+			if err := s.CreateBucket("exp"); err != nil {
-+				t.Fatal(err)
-+			}
-+			e, man, err := s.VolumeExportObject(vol, head, "exp", "vol.img")
-+			if err != nil {
-+				t.Fatal(err)
-+			}
-+			want := ref[vol][head]
-+			if sum := sha256.Sum256(want); man.ObjectSHA256 != hex.EncodeToString(sum[:]) || e.size != int64(len(want)) {
-+				t.Fatalf("export digest/size mismatch")
-+			}
-+			_, got, err := s.GetObject("exp", "vol.img")
-+			if err != nil || !bytes.Equal(got, want) {
-+				t.Fatalf("export GET: %v equal=%v", err, bytes.Equal(got, want))
-+			}
-+			raw := filepath.Join(t.TempDir(), "vol.raw")
-+			if _, err := s.VolumeExportRaw(vol, head, raw); err != nil {
-+				t.Fatal(err)
-+			}
-+			rb, err := os.ReadFile(raw)
-+			if err != nil || !bytes.Equal(rb, want) {
-+				t.Fatalf("raw export differs: %v", err)
-+			}
-+			res, err = s.Verify(true)
-+			if err != nil || !res.OK() {
-+				t.Fatalf("verify -deep after export: %v %+v", err, res.Issues)
-+			}
-+		})
-+	}
-+}
-+
-+func must[T any](v T, err error) T {
-+	if err != nil {
-+		panic(err)
-+	}
-+	return v
-+}
-+
-+// TestF46VolumeShrinkExpandNoResurrection: data past a shrink never reappears, in a clone or the volume itself.
-+func TestF46VolumeShrinkExpandNoResurrection(t *testing.T) {
-+	for _, logMax := range []int{0, 32} {
-+		s := OpenStoreT(t, t.TempDir())
-+		r, err := s.VolumeCreate(1<<20, 4096, 64)
-+		if err != nil {
-+			t.Fatal(err)
-+		}
-+		w, _ := s.VolumeOpenWriter(r.Volume)
-+		w.LogMax = logMax
-+		full := bytes.Repeat([]byte{0xa5}, 1<<20)
-+		w.WriteAt(full, 0)
-+		g1, _ := w.Commit()
-+		clone, err := s.VolumeFork(r.Volume, g1.Gen)
-+		if err != nil {
-+			t.Fatal(err)
-+		}
-+		w.Resize(300 * 1024) // mid-page: the boundary page is truncated
-+		w.Commit()
-+		w.Resize(1 << 20)
-+		g3, _ := w.Commit()
-+		got := f46ReadAll(t, s, r.Volume, g3.Gen)
-+		want := append(bytes.Repeat([]byte{0xa5}, 300*1024), make([]byte, (1<<20)-300*1024)...)
-+		if !bytes.Equal(got, want) {
-+			t.Fatalf("log %d: old bytes reappeared after shrink+expand", logMax)
-+		}
-+		if !bytes.Equal(f46ReadAll(t, s, clone.Volume, 1), full) {
-+			t.Fatalf("clone changed")
-+		}
-+		if !bytes.Equal(f46ReadAll(t, s, r.Volume, g1.Gen), full) {
-+			t.Fatalf("retained generation changed")
-+		}
-+		w.Close()
-+	}
-+}
-+
-+// TestF46VolumeReaderPinsGeneration: an open reader keeps its generation; the head cannot be deleted.
-+func TestF46VolumeReaderPinsGeneration(t *testing.T) {
-+	s := OpenStoreT(t, t.TempDir())
-+	r, _ := s.VolumeCreate(1<<20, 4096, 64)
-+	w, _ := s.VolumeOpenWriter(r.Volume)
-+	w.WriteAt([]byte("hello"), 100)
-+	g2, _ := w.Commit()
-+	w.WriteAt([]byte("world"), 100)
-+	g3, _ := w.Commit()
-+	rd, _ := s.VolumeOpenReader(r.Volume, g2.Gen)
-+	if err := s.VolumeDeleteGeneration(r.Volume, g2.Gen); !errors.Is(err, errVolumeBusy) {
-+		t.Fatalf("delete with open reader: %v", err)
-+	}
-+	if err := s.VolumeDeleteGeneration(r.Volume, g3.Gen); !errors.Is(err, errVolumeHeadGen) {
-+		t.Fatalf("delete head: %v", err)
-+	}
-+	if _, err := s.VolumeOpenWriter(r.Volume); !errors.Is(err, errVolumeBusy) {
-+		t.Fatalf("second writer: %v", err)
-+	}
-+	p := make([]byte, 5)
-+	rd.ReadAt(p, 100)
-+	if string(p) != "hello" {
-+		t.Fatalf("pinned read %q", p)
-+	}
-+	rd.Close()
-+	if err := s.VolumeDeleteGeneration(r.Volume, g2.Gen); err != nil {
-+		t.Fatal(err)
-+	}
-+	w.Close()
-+}
-+
-+// TestF46VolumeCrashCuts: a crash at each commit boundary leaves the previous or the new generation, exactly, and a
-+// store that verifies and collects.
-+func TestF46VolumeCrashCuts(t *testing.T) {
-+	for _, point := range []string{hookVolAfterPages, hookVolBeforeRoot, hookVolAfterRename} {
-+		t.Run(point, func(t *testing.T) {
-+			dir := t.TempDir()
-+			s, err := OpenStore(dir)
-+			if err != nil {
-+				t.Fatal(err)
-+			}
-+			r, _ := s.VolumeCreate(2<<20, 4096, 32)
-+			w, _ := s.VolumeOpenWriter(r.Volume)
-+			a := bytes.Repeat([]byte("A"), 300000)
-+			w.WriteAt(a, 5000)
-+			g2, err := w.Commit()
-+			if err != nil {
-+				t.Fatal(err)
-+			}
-+			old := f46ReadAll(t, s, r.Volume, g2.Gen)
-+			b := bytes.Repeat([]byte("B"), 200000)
-+			w.WriteAt(b, 1<<20)
-+			neu := slices.Clone(old)
-+			copy(neu[1<<20:], b)
-+			func() {
-+				defer func() { recover() }()
-+				testHook = func(p string) {
-+					if p == point {
-+						panic("crash")
-+					}
-+				}
-+				w.Commit()
-+			}()
-+			testHook = nil
-+			s.Close()
-+			s2 := OpenStoreT(t, dir)
-+			gens := must(s2.VolumeGenerations(r.Volume))
-+			head := gens[len(gens)-1]
-+			got := f46ReadAll(t, s2, r.Volume, head)
-+			switch {
-+			case head == g2.Gen && bytes.Equal(got, old):
-+			case head == g2.Gen+1 && bytes.Equal(got, neu) && point == hookVolAfterRename:
-+			default:
-+				t.Fatalf("after crash at %s: head %d, content new=%v old=%v", point, head, bytes.Equal(got, neu), bytes.Equal(got, old))
-+			}
-+			if res, err := s2.Verify(true); err != nil || !res.OK() {
-+				t.Fatalf("verify: %v %+v", err, res.Issues)
-+			}
-+			s2.Close()
-+			if _, err := gcCollect(dir, true); err != nil {
-+				t.Fatal(err)
-+			}
-+			s3 := OpenStoreT(t, dir)
-+			if !bytes.Equal(f46ReadAll(t, s3, r.Volume, head), got) {
-+				t.Fatal("content changed by gc")
-+			}
-+		})
-+	}
-+}
-+
-+// TestF46VolumeCorruptRootFailsClosed: a damaged root is a reachability issue; gc refuses to delete anything.
-+func TestF46VolumeCorruptRootFailsClosed(t *testing.T) {
-+	dir := t.TempDir()
-+	s, _ := OpenStore(dir)
-+	r, _ := s.VolumeCreate(1<<20, 4096, 64)
-+	w, _ := s.VolumeOpenWriter(r.Volume)
-+	w.WriteAt(bytes.Repeat([]byte("x"), 70000), 0)
-+	g, _ := w.Commit()
-+	w.Close()
-+	s.Close()
-+	p := filepath.Join(dir, volumesDir, r.Volume, fmt.Sprintf("%016x%s", g.Gen, volRootSuffix))
-+	b, _ := os.ReadFile(p)
-+	b[len(b)/2] ^= 1
-+	os.WriteFile(p, b, 0o644)
-+	if _, err := gcCollect(dir, true); !errors.Is(err, errGCUnsafe) {
-+		t.Fatalf("gc with a corrupt volume root: %v", err)
-+	}
-+	s2 := OpenStoreT(t, dir)
-+	res, _ := s2.Verify(false)
-+	if res.OK() {
-+		t.Fatal("verify accepted a corrupt volume root")
-+	}
-+}
-+
-+// TestF46VolumeFeatureFence: the store records the feature before the first root; a build that does not know it
-+// refuses the store (unknownFeature), and a revert of authority keeps it.
-+func TestF46VolumeFeatureFence(t *testing.T) {
-+	dir := t.TempDir()
-+	s := OpenStoreT(t, dir)
-+	if _, err := s.VolumeCreate(1<<20, 4096, 64); err != nil {
-+		t.Fatal(err)
-+	}
-+	f := s.formatSnapshot()
-+	if !slices.Contains(f.Features, volumeFeature) {
-+		t.Fatal("feature not recorded")
-+	}
-+	if f.unknownFeature() != "" {
-+		t.Fatal("this build does not know its own feature")
-+	}
-+	old := f
-+	old.Features = slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool { return x == volumeFeature })
-+	old.Features = append(old.Features, "volumes-v2-from-the-future")
-+	if old.unknownFeature() == "" {
-+		t.Fatal("unknown features are not refused")
-+	}
-+}
-diff --git a/zeros3_volume.go b/zeros3_volume.go
-new file mode 100644
-index 000000000..32827f189
---- /dev/null
-+++ b/zeros3_volume.go
-@@ -0,0 +1,1844 @@
-+package main
-+
+@@ -148511,6 +148550,2580 @@ func hcLz4z3XXH32(b []byte, seed uint32) uint32 {
+ 	return h
+ }
+ 
 +// =============================================================================
 +// 18. Typed sparse volumes: generation roots over page manifests (F46)
 +//
@@ -636,28 +304,6 @@ index 000000000..32827f189
 +// store feature "volumes" is raised before the first root is published, so an
 +// older binary refuses the store instead of collecting volume content.
 +// =============================================================================
-+
-+import (
-+	"bytes"
-+	"crypto/md5"
-+	"crypto/sha256"
-+	"encoding/binary"
-+	"encoding/hex"
-+	"errors"
-+	"fmt"
-+	"hash/crc32"
-+	"io"
-+	"math"
-+	"os"
-+	"path/filepath"
-+	"slices"
-+	"sort"
-+	"strconv"
-+	"strings"
-+	"sync"
-+	"time"
-+)
-+
 +const (
 +	volumeFeature   = "volumes"
 +	volumesDir      = "volumes"
@@ -714,10 +360,15 @@ index 000000000..32827f189
 +	Size         int64
 +	Block        int64
 +	PageBlocks   int64
-+	Pages        []volPage    // ascending Index
++	Map          *volLogRef   // the map manifest: page tables as exact chunks (nil: no page)
++	Pages        []volPage    // ascending Index; loaded from Map (not stored in the root file)
 +	Logs         []volLogRef  // overlay log manifests
 +	Overlay      []volOverlay // ascending Block
 +}
++
++// volTableRows is the number of page rows per page-table chunk: a commit rewrites only the tables whose rows
++// changed, and the map manifest names the tables in order, so a root file stays small at any volume size.
++const volTableRows = 1024
 +
 +func (r *volRoot) span() int64 { return r.Block * r.PageBlocks }
 +
@@ -763,20 +414,16 @@ index 000000000..32827f189
 +	b = binary.AppendUvarint(b, uint64(r.Size))
 +	b = binary.AppendUvarint(b, uint64(r.Block))
 +	b = binary.AppendUvarint(b, uint64(r.PageBlocks))
-+	b = binary.AppendUvarint(b, uint64(len(r.Pages)))
-+	var prev uint64
-+	for i, p := range r.Pages {
-+		d := p.Index
-+		if i > 0 {
-+			d = p.Index - prev - 1
-+		}
-+		prev = p.Index
-+		b = binary.AppendUvarint(b, d)
-+		b = volAppendString(b, p.UUID)
-+		b = append(b, p.SHA[:]...)
-+		b = append(b, p.Sum[:]...)
-+		b = binary.AppendUvarint(b, uint64(p.Len))
++	if r.Map == nil {
++		b = append(b, 0)
++	} else {
++		b = append(b, 1)
++		b = volAppendString(b, r.Map.UUID)
++		b = append(b, r.Map.SHA[:]...)
++		b = append(b, r.Map.Sum[:]...)
++		b = binary.AppendUvarint(b, uint64(r.Map.Len))
 +	}
++	var prev uint64
 +	b = binary.AppendUvarint(b, uint64(len(r.Logs)))
 +	for _, l := range r.Logs {
 +		b = volAppendString(b, l.UUID)
@@ -819,16 +466,11 @@ index 000000000..32827f189
 +	if err := volCheckGeometry(r.Size, r.Block, r.PageBlocks); err != nil {
 +		return fmt.Errorf("%w: %v", errVolumeRoot, err)
 +	}
-+	span := r.span()
-+	npages := uint64((r.Size + span - 1) / span)
-+	for i, p := range r.Pages {
-+		if i > 0 && p.Index <= r.Pages[i-1].Index || p.Index >= npages || !validSnapshotUUID(p.UUID) {
-+			return fmt.Errorf("%w: page %d", errVolumeRoot, p.Index)
-+		}
-+		limit := min(span, r.Size-int64(p.Index)*span)
-+		if p.Len < 1 || p.Len > limit || p.Len%r.Block != 0 {
-+			return fmt.Errorf("%w: page %d length %d", errVolumeRoot, p.Index, p.Len)
-+		}
++	if r.Map != nil && (!validSnapshotUUID(r.Map.UUID) || r.Map.Len < 1) {
++		return fmt.Errorf("%w: map", errVolumeRoot)
++	}
++	if err := r.validatePages(); err != nil {
++		return err
 +	}
 +	for _, l := range r.Logs {
 +		if !validSnapshotUUID(l.UUID) || l.Len < 1 || l.Len%r.Block != 0 {
@@ -842,6 +484,24 @@ index 000000000..32827f189
 +		}
 +		if o.Log != volZeroLog && (int(o.Log) >= len(r.Logs) || int64(o.Chunk) >= r.Logs[o.Log].Len/r.Block) {
 +			return fmt.Errorf("%w: overlay block %d names log %d chunk %d", errVolumeRoot, o.Block, o.Log, o.Chunk)
++		}
++	}
++	return nil
++}
++
++func (r *volRoot) validatePages() error {
++	if r.Map == nil && len(r.Pages) > 0 {
++		return fmt.Errorf("%w: pages without a map", errVolumeRoot)
++	}
++	span := r.span()
++	npages := uint64((r.Size + span - 1) / span)
++	for i, p := range r.Pages {
++		if i > 0 && p.Index <= r.Pages[i-1].Index || p.Index >= npages || !validSnapshotUUID(p.UUID) {
++			return fmt.Errorf("%w: page %d", errVolumeRoot, p.Index)
++		}
++		limit := min(span, r.Size-int64(p.Index)*span)
++		if p.Len < 1 || p.Len > limit || p.Len%r.Block != 0 {
++			return fmt.Errorf("%w: page %d length %d", errVolumeRoot, p.Index, p.Len)
 +		}
 +	}
 +	return nil
@@ -937,24 +597,22 @@ index 000000000..32827f189
 +	if r.Size < 0 || r.Block < 0 || r.PageBlocks < 0 {
 +		return nil, fmt.Errorf("%w: geometry", errVolumeRoot)
 +	}
-+	n := d.count(68)
++	if d.err == nil && len(d.b) < 1 {
++		d.err = fmt.Errorf("%w: truncated", errVolumeRoot)
++	}
 +	if d.err == nil {
-+		r.Pages = make([]volPage, n)
++		has := d.b[0]
++		d.b = d.b[1:]
++		switch has {
++		case 0:
++		case 1:
++			r.Map = &volLogRef{UUID: d.str(64), SHA: d.sum(), Sum: d.sum(), Len: int64(d.uv())}
++		default:
++			d.err = fmt.Errorf("%w: map flag", errVolumeRoot)
++		}
 +	}
 +	var prev uint64
-+	for i := 0; i < n && d.err == nil; i++ {
-+		delta := d.uv()
-+		idx := delta
-+		if i > 0 {
-+			idx = prev + delta + 1
-+			if idx <= prev {
-+				d.err = fmt.Errorf("%w: page order", errVolumeRoot)
-+			}
-+		}
-+		prev = idx
-+		r.Pages[i] = volPage{Index: idx, UUID: d.str(64), SHA: d.sum(), Sum: d.sum(), Len: int64(d.uv())}
-+	}
-+	n = d.count(66)
++	n := d.count(66)
 +	if d.err == nil {
 +		r.Logs = make([]volLogRef, n)
 +	}
@@ -1009,6 +667,7 @@ index 000000000..32827f189
 +	writers map[string]bool    // volume -> a writer holds it
 +	readers map[string]int     // volume/generation -> open readers
 +	pages   sync.Map           // page or log manifest UUID -> *servedManifest (immutable)
++	tables  sync.Map           // page-table chunk digest -> []volPage (immutable)
 +	zero    map[int64][32]byte // block size -> zero chunk digest known stored
 +}
 +
@@ -1101,7 +760,132 @@ index 000000000..32827f189
 +	if r.Volume != vol || r.Gen != gen {
 +		return nil, fmt.Errorf("%w: file names %s/%d, root says %s/%d", errVolumeRoot, vol, gen, r.Volume, r.Gen)
 +	}
++	if err := s.volLoadPages(r); err != nil {
++		return nil, err
++	}
 +	return r, nil
++}
++
++// ---- page tables ------------------------------------------------------------
++
++// appendVolTable encodes rows (one table, ascending) as: "ZVT1", the row count, then per row the index (the
++// first absolute, the rest as the delta to the previous index minus one), the page manifest's UUID, manifest
++// digest, page digest and length.
++func appendVolTable(b []byte, rows []volPage) []byte {
++	b = append(b, 'Z', 'V', 'T', '1')
++	b = binary.AppendUvarint(b, uint64(len(rows)))
++	for i, p := range rows {
++		d := p.Index
++		if i > 0 {
++			d = p.Index - rows[i-1].Index - 1
++		}
++		b = binary.AppendUvarint(b, d)
++		b = volAppendString(b, p.UUID)
++		b = append(b, p.SHA[:]...)
++		b = append(b, p.Sum[:]...)
++		b = binary.AppendUvarint(b, uint64(p.Len))
++	}
++	return b
++}
++
++func decodeVolTable(b []byte) ([]volPage, error) {
++	if len(b) < 4 || string(b[:4]) != "ZVT1" {
++		return nil, fmt.Errorf("%w: page table magic", errVolumeRoot)
++	}
++	d := &volDecoder{b: b[4:]}
++	n := d.count(68)
++	rows := make([]volPage, 0, n)
++	var prev uint64
++	for i := 0; i < n && d.err == nil; i++ {
++		delta := d.uv()
++		idx := delta
++		if i > 0 {
++			idx = prev + delta + 1
++			if idx <= prev {
++				d.err = fmt.Errorf("%w: page order", errVolumeRoot)
++			}
++		}
++		prev = idx
++		rows = append(rows, volPage{Index: idx, UUID: d.str(64), SHA: d.sum(), Sum: d.sum(), Len: int64(d.uv())})
++	}
++	if d.err == nil && len(d.b) != 0 {
++		d.err = fmt.Errorf("%w: page table trailing bytes", errVolumeRoot)
++	}
++	return rows, d.err
++}
++
++// volLoadPages reads the root's map manifest and its tables (each a verified chunk; decoded tables are cached by
++// digest, so generations that share a table decode it once).
++func (s *Store) volLoadPages(r *volRoot) error {
++	r.Pages = nil
++	if r.Map == nil {
++		return nil
++	}
++	sm, err := s.volServed(r.Map.UUID, r.Map.SHA, r.Map.Sum, r.Map.Len)
++	if err != nil {
++		return fmt.Errorf("volume %s generation %d: map: %w", r.Volume, r.Gen, err)
++	}
++	for i := 0; i < sm.chunkCount(); i++ {
++		sum := sm.sum(i)
++		var rows []volPage
++		if v, ok := s.vols.tables.Load(sum); ok {
++			rows = v.([]volPage)
++		} else {
++			data, err := s.casRead(sum)
++			if err != nil {
++				return fmt.Errorf("volume %s generation %d: page table: %w", r.Volume, r.Gen, err)
++			}
++			if rows, err = decodeVolTable(data); err != nil {
++				return err
++			}
++			s.vols.tables.Store(sum, rows)
++		}
++		if len(rows) == 0 || len(r.Pages) > 0 && rows[0].Index <= r.Pages[len(r.Pages)-1].Index {
++			return fmt.Errorf("%w: page tables empty or out of order", errVolumeRoot)
++		}
++		r.Pages = append(r.Pages, rows...)
++	}
++	return r.validatePages()
++}
++
++// volWriteMap writes the page tables of pages (unchanged tables are existing chunks) and their map manifest.
++func (s *Store) volWriteMap(rec *volRecords, pages []volPage) (*volLogRef, error) {
++	if len(pages) == 0 {
++		return nil, nil
++	}
++	var chunks []chunkRef
++	h := sha256.New()
++	var total int64
++	for i := 0; i < len(pages); {
++		t := pages[i].Index / volTableRows
++		j := i
++		for j < len(pages) && pages[j].Index/volTableRows == t {
++			j++
++		}
++		data := appendVolTable(nil, pages[i:j])
++		if len(data) > cdcMaxChunkSize {
++			return nil, fmt.Errorf("volume: page table of %d bytes", len(data))
++		}
++		sum := sha256.Sum256(data)
++		if err := rec.chunk(sum, data); err != nil {
++			return nil, err
++		}
++		s.vols.tables.Store(sum, slices.Clone(pages[i:j]))
++		rec.stats.MapBytesHashed += int64(len(data))
++		chunks = append(chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(data))})
++		h.Write(data)
++		total += int64(len(data))
++		i = j
++	}
++	var sum [32]byte
++	h.Sum(sum[:0])
++	man := volManifest(chunks, total, sum)
++	man.ContentType = "application/vnd.zeros3.volume-map"
++	msha, err := rec.manifest(man)
++	if err != nil {
++		return nil, err
++	}
++	return &volLogRef{UUID: man.ManifestUUID, SHA: msha, Sum: sum, Len: total}, nil
 +}
 +
 +// VolumeHead reads the newest generation.
@@ -1262,6 +1046,7 @@ index 000000000..32827f189
 +	if err != nil {
 +		return nil, []VerifyIssue{{Kind: "invalid", Subject: volumesDir, Detail: err.Error()}}
 +	}
++	seen := map[string]bool{}
 +	for _, e := range ents {
 +		subject := volumesDir + "/" + e.Name()
 +		if !e.IsDir() || !validSnapshotID(e.Name()) {
@@ -1286,7 +1071,14 @@ index 000000000..32827f189
 +				issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: fs, Detail: err.Error()})
 +				continue
 +			}
++			if r.Map != nil {
++				refs = append(refs, volRootRef{vol: r.Volume, gen: r.Gen, kind: 'm', uuid: r.Map.UUID, sha: r.Map.SHA})
++			}
 +			for _, p := range r.Pages {
++				if seen[p.UUID] { // generations share most pages: one root step per page manifest is enough
++					continue
++				}
++				seen[p.UUID] = true
 +				refs = append(refs, volRootRef{vol: r.Volume, gen: r.Gen, kind: 'p', idx: p.Index, uuid: p.UUID, sha: p.SHA})
 +			}
 +			for i, l := range r.Logs {
@@ -1493,6 +1285,7 @@ index 000000000..32827f189
 +	PageBytesRead  int64 `json:"page_bytes_read"`
 +	ManifestBytes  int64 `json:"manifest_bytes"`
 +	RootBytes      int64 `json:"root_bytes"`
++	MapBytesHashed int64 `json:"map_bytes_hashed"`
 +	LogCommits     int   `json:"log_commits"`
 +	Consolidations int   `json:"consolidations"`
 +}
@@ -1927,6 +1720,11 @@ index 000000000..32827f189
 +		}
 +		nr.Pages = pages
 +	}
++	m, err := w.s.volWriteMap(rec, nr.Pages)
++	if err != nil {
++		return nil, err
++	}
++	nr.Map = m
 +	if err := rec.flush(); err != nil {
 +		return nil, err
 +	}
@@ -2183,11 +1981,14 @@ index 000000000..32827f189
 +	off := int64(0)
 +	for off < size {
 +		d, err := f.Seek(off, seekData)
++		if errors.Is(err, syscall.ENXIO) {
++			return nil // no data at or after off
++		}
 +		if err != nil {
 +			if off == 0 {
 +				return fn(0, size) // no hole support: one region
 +			}
-+			return nil // ENXIO: no data after off
++			return err
 +		}
 +		h, err := f.Seek(d, seekHole)
 +		if err != nil {
@@ -2403,6 +2204,12 @@ index 000000000..32827f189
 +			if err != nil {
 +				continue // reachability reported it
 +			}
++			if r.Map != nil {
++				man, err := s.readVerifiedManifest(r.Map.UUID, r.Map.SHA)
++				if err != nil || man.TotalLength != r.Map.Len || man.ObjectSHA256 != hex.EncodeToString(r.Map.Sum[:]) {
++					res.addIssue("corrupt", fmt.Sprintf("volume:%s/%d map", v, g), "map manifest does not match its root row")
++				}
++			}
 +			for _, p := range r.Pages {
 +				man, err := s.readVerifiedManifest(p.UUID, p.SHA)
 +				if err != nil || man.TotalLength != p.Len || man.ObjectSHA256 != hex.EncodeToString(p.Sum[:]) {
@@ -2438,3 +2245,611 @@ index 000000000..32827f189
 +	}
 +	return true, nil
 +}
++
++// =============================================================================
++// 18b. Pinned read-only file view of a snapshot (F46)
++//
++// A snapshot (section 15h) is already a pinned, GC-protected root over exact
++// object versions. This section projects one as files without pretending that S3
++// keys are POSIX paths:
++//
++//   - SnapshotFile opens one entry for ranged reads (io.ReaderAt) straight from the
++//     pinned manifest: nothing is materialized, and the snapshot keeps the bytes.
++//   - SnapshotExport writes a subtree into a new directory. Every key is mapped
++//     to a relative path split at "/"; a key that cannot be a file there (an empty,
++//     "." or ".." component, NUL, a component over 255 bytes, a path over 4095
++//     bytes, a key that is also a directory of other keys, or two keys that differ
++//     only by simple case folding under the portable profile) is a conflict.
++//     Strict mode refuses the whole export and writes nothing. Catalog mode writes
++//     every representable key as a file and every other key as an opaque file under
++//     .zeros3/objects/, and always writes .zeros3/catalog.json: the exact raw key
++//     list with size, SHA-256, ETag, content type, metadata, manifest identity and
++//     where each key's bytes are. Key bytes are never normalized or rewritten.
++//   - A key ending in "/" with no bytes (a folder marker) becomes a directory and a
++//     catalog row; other directories exist only because keys pass through them.
++//   - Every file is streamed through the verified reader, hashed against the
++//     manifest's object SHA-256, written to a staging directory, fsynced, and the
++//     staging directory is renamed to the destination at the end, so the destination
++//     either does not exist or holds the complete, verified export.
++//   - File modification times are the manifest creation times; modes are 0644/0755.
++//     Owners, xattrs, links and other POSIX attributes are not represented, because
++//     objects do not carry them.
++//
++// =============================================================================
++const (
++	snapViewMeta        = ".zeros3"
++	snapViewCatalogName = "catalog.json"
++	snapViewMaxComp     = 255
++	snapViewMaxPath     = 4095
++)
++
++var errSnapExportConflict = errors.New("snapshot export: keys that cannot be files under this profile")
++
++// SnapshotFile is one pinned snapshot entry opened for ranged reads.
++type SnapshotFile struct {
++	s    *Store
++	sm   *servedManifest
++	Size int64
++	Key  string
++}
++
++// SnapshotOpenFile opens key of snapshot id. The snapshot must still exist; its root keeps the bytes.
++func (s *Store) SnapshotOpenFile(id, key string) (*SnapshotFile, error) {
++	if !validSnapshotID(id) {
++		return nil, errNoSuchSnapshot
++	}
++	d, err := s.readSnapshot(id)
++	if err != nil {
++		return nil, err
++	}
++	i, ok := slices.BinarySearchFunc(d.Entries, key, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
++	if !ok {
++		return nil, errNoSuchKey
++	}
++	e := d.Entries[i]
++	sum, err := decodeHexSHA256(e.ManifestSHA256)
++	if err != nil {
++		return nil, err
++	}
++	man, err := s.readVerifiedManifest(e.ManifestUUID, sum)
++	if err != nil {
++		return nil, err
++	}
++	sm, err := newServedManifest(man, sum)
++	if err != nil {
++		return nil, err
++	}
++	return &SnapshotFile{s: s, sm: sm, Size: man.TotalLength, Key: key}, nil
++}
++
++func (f *SnapshotFile) ReadAt(p []byte, off int64) (int, error) {
++	if off >= f.Size {
++		if len(p) == 0 {
++			return 0, nil
++		}
++		return 0, io.EOF
++	}
++	n := len(p)
++	var eof error
++	if int64(n) > f.Size-off {
++		n, eof = int(f.Size-off), io.EOF
++	}
++	if n == 0 {
++		return 0, eof
++	}
++	defer f.s.beginRead()()
++	if err := f.s.volReadServed(f.sm, p[:n], off); err != nil {
++		return 0, err
++	}
++	return n, eof
++}
++
++// SnapshotExportOptions selects the subtree and the mode.
++type SnapshotExportOptions struct {
++	Prefix   string // only keys under this prefix ("" = all); the prefix is removed from the paths
++	Catalog  bool   // lossless: unrepresentable keys go to .zeros3/objects; false = strict refusal
++	Portable bool   // also refuse keys that collide under simple case folding (case-insensitive targets)
++}
++
++type snapViewRow struct {
++	Key          string            `json:"key"` // exact UTF-8 key text (S3 keys are UTF-8)
++	Path         string            `json:"path,omitempty"`
++	Object       string            `json:"object,omitempty"` // .zeros3/objects/<n> when the key is not a path here
++	Dir          bool              `json:"dir,omitempty"`
++	Size         int64             `json:"size"`
++	SHA256       string            `json:"sha256"`
++	ETag         string            `json:"etag"`
++	ContentType  string            `json:"content_type,omitempty"`
++	Metadata     map[string]string `json:"metadata,omitempty"`
++	ManifestUUID string            `json:"manifest_uuid"`
++	Created      time.Time         `json:"created"`
++	Reason       string            `json:"reason,omitempty"` // why a key is not a path
++}
++
++type snapViewCatalog struct {
++	Format     string        `json:"format"`
++	SnapshotID string        `json:"snapshot_id"`
++	Bucket     string        `json:"bucket"`
++	Prefix     string        `json:"prefix"`
++	Exported   time.Time     `json:"exported"`
++	Rows       []snapViewRow `json:"rows"`
++}
++
++// SnapshotExportResult reports one export.
++type SnapshotExportResult struct {
++	Files      int      `json:"files"`
++	Dirs       int      `json:"dirs"`
++	Opaque     int      `json:"opaque"`
++	Bytes      int64    `json:"bytes"`
++	Conflicts  []string `json:"conflicts,omitempty"`
++	CatalogRow int      `json:"catalog_rows"`
++}
++
++// snapViewPlan maps keys to paths and finds the conflicts.
++func snapViewPlan(keys []string, portable bool) (paths []string, reasons []string) {
++	paths, reasons = make([]string, len(keys)), make([]string, len(keys))
++	isDir := map[string]bool{} // every directory some key passes through
++	fileAt := map[string]int{} // path -> key index
++	folded := map[string]int{} // case-folded path -> key index (portable)
++	for i, k := range keys {
++		rel := k
++		dirMarker := strings.HasSuffix(rel, "/")
++		if dirMarker {
++			rel = strings.TrimSuffix(rel, "/")
++		}
++		comps := strings.Split(rel, "/")
++		why := ""
++		switch {
++		case !utf8.ValidString(k):
++			why = "not UTF-8"
++		case len(rel) > snapViewMaxPath:
++			why = "path too long"
++		case rel == "":
++			why = "empty path"
++		}
++		for _, c := range comps {
++			if why != "" {
++				break
++			}
++			switch {
++			case c == "" || c == "." || c == "..":
++				why = "empty, . or .. component"
++			case strings.IndexByte(c, 0) >= 0:
++				why = "NUL byte"
++			case len(c) > snapViewMaxComp:
++				why = "component too long"
++			case c == snapViewMeta && len(comps) > 0 && comps[0] == c:
++				why = "reserved top-level name"
++			}
++		}
++		if why != "" {
++			reasons[i] = why
++			continue
++		}
++		paths[i] = rel
++		for j := 1; j < len(comps); j++ {
++			isDir[strings.Join(comps[:j], "/")] = true
++		}
++		if dirMarker {
++			isDir[rel] = true
++			continue
++		}
++		fileAt[rel] = i
++	}
++	for p, i := range fileAt {
++		if isDir[p] {
++			reasons[i] = "a key is also a directory of other keys"
++			paths[i] = ""
++		}
++	}
++	if portable {
++		// Simple case folding over every path that will exist (files and directories).
++		all := make([]string, 0, len(paths)+len(isDir))
++		for i, p := range paths {
++			if p != "" {
++				if _, isFile := fileAt[p]; isFile || strings.HasSuffix(keys[i], "/") {
++					all = append(all, p)
++				}
++			}
++		}
++		for d := range isDir {
++			all = append(all, d)
++		}
++		sort.Strings(all)
++		owner := map[string]string{}
++		for _, p := range all {
++			f := strings.ToLower(p)
++			if q, ok := owner[f]; ok && q != p {
++				// mark every file at or under either spelling
++				for i := range paths {
++					if paths[i] != "" && (paths[i] == p || strings.HasPrefix(paths[i], p+"/") || paths[i] == q || strings.HasPrefix(paths[i], q+"/")) {
++						reasons[i], paths[i] = "case-folding collision", ""
++					}
++				}
++				continue
++			}
++			owner[f] = p
++		}
++		_ = folded
++	}
++	return paths, reasons
++}
++
++// SnapshotExport writes snapshot id (keys under opt.Prefix) into dest, which must not exist.
++func (s *Store) SnapshotExport(id, dest string, opt SnapshotExportOptions) (SnapshotExportResult, error) {
++	var res SnapshotExportResult
++	if !validSnapshotID(id) {
++		return res, errNoSuchSnapshot
++	}
++	if _, err := os.Lstat(dest); err == nil {
++		return res, fmt.Errorf("snapshot export: %s exists", dest)
++	}
++	d, err := s.readSnapshot(id)
++	if err != nil {
++		return res, err
++	}
++	pfx := strings.Trim(opt.Prefix, "/")
++	if pfx != "" {
++		pfx += "/"
++	}
++	var ents []snapshotEntryV1
++	var keys []string
++	for _, e := range d.Entries {
++		if strings.HasPrefix(e.Key, pfx) && len(e.Key) > len(pfx) {
++			ents = append(ents, e)
++			keys = append(keys, e.Key[len(pfx):])
++		}
++	}
++	paths, reasons := snapViewPlan(keys, opt.Portable)
++	for i, r := range reasons {
++		if r != "" {
++			res.Conflicts = append(res.Conflicts, fmt.Sprintf("%q: %s", keys[i], r))
++		}
++	}
++	if len(res.Conflicts) > 0 && !opt.Catalog {
++		return res, fmt.Errorf("%w: %d keys (first: %s)", errSnapExportConflict, len(res.Conflicts), res.Conflicts[0])
++	}
++	parent := filepath.Dir(filepath.Clean(dest))
++	stage, err := os.MkdirTemp(parent, "."+filepath.Base(dest)+".export-*")
++	if err != nil {
++		return res, err
++	}
++	ok := false
++	defer func() {
++		if !ok {
++			os.RemoveAll(stage)
++		}
++	}()
++	cat := snapViewCatalog{Format: "zeros3-snapshot-view/1", SnapshotID: id, Bucket: d.SourceBucket, Prefix: d.SourcePrefix + "/" + opt.Prefix, Exported: time.Now().UTC()}
++	madeDirs := map[string]bool{"": true}
++	var dirsToSync []string
++	mkdirs := func(rel string) error {
++		if madeDirs[rel] {
++			return nil
++		}
++		if err := os.MkdirAll(filepath.Join(stage, filepath.FromSlash(rel)), 0o755); err != nil {
++			return err
++		}
++		for p := rel; p != "." && p != "" && !madeDirs[p]; p = filepath.ToSlash(filepath.Dir(p)) {
++			madeDirs[p] = true
++			dirsToSync = append(dirsToSync, p)
++			res.Dirs++
++		}
++		return nil
++	}
++	buf := make([]byte, 4<<20)
++	opaque := 0
++	for i, e := range ents {
++		sum, err := decodeHexSHA256(e.ManifestSHA256)
++		if err != nil {
++			return res, err
++		}
++		man, err := s.readVerifiedManifest(e.ManifestUUID, sum)
++		if err != nil {
++			return res, fmt.Errorf("snapshot export: %q: %w", e.Key, err)
++		}
++		row := snapViewRow{Key: e.Key, Size: man.TotalLength, SHA256: man.ObjectSHA256, ETag: man.ETag, ContentType: man.ContentType,
++			ManifestUUID: man.ManifestUUID, Created: man.CreatedAt, Reason: reasons[i]}
++		if len(man.Metadata) > 0 {
++			row.Metadata = map[string]string{}
++			for _, kv := range man.Metadata {
++				row.Metadata[kv.Key] = kv.Value
++			}
++		}
++		target := ""
++		switch {
++		case paths[i] != "" && strings.HasSuffix(keys[i], "/") && man.TotalLength == 0:
++			row.Path, row.Dir = paths[i], true
++			if err := mkdirs(paths[i]); err != nil {
++				return res, err
++			}
++			os.Chtimes(filepath.Join(stage, filepath.FromSlash(paths[i])), man.CreatedAt, man.CreatedAt)
++		case paths[i] != "" && !strings.HasSuffix(keys[i], "/"):
++			row.Path = paths[i]
++			if err := mkdirs(filepath.ToSlash(filepath.Dir(paths[i]))); err != nil {
++				return res, err
++			}
++			target = filepath.Join(stage, filepath.FromSlash(paths[i]))
++		default:
++			if row.Reason == "" {
++				row.Reason = "folder marker with bytes"
++			}
++			if err := mkdirs(snapViewMeta + "/objects"); err != nil {
++				return res, err
++			}
++			row.Object = fmt.Sprintf("%s/objects/%d", snapViewMeta, opaque)
++			opaque++
++			res.Opaque++
++			target = filepath.Join(stage, filepath.FromSlash(row.Object))
++		}
++		if target != "" {
++			n, err := s.snapViewWriteFile(man, sum, target, buf)
++			if err != nil {
++				return res, fmt.Errorf("snapshot export: %q: %w", e.Key, err)
++			}
++			os.Chtimes(target, man.CreatedAt, man.CreatedAt)
++			res.Bytes += n
++			res.Files++
++		}
++		cat.Rows = append(cat.Rows, row)
++	}
++	if err := mkdirs(snapViewMeta); err != nil {
++		return res, err
++	}
++	cb, err := json.MarshalIndent(cat, "", " ")
++	if err != nil {
++		return res, err
++	}
++	if err := writeFileDurable(filepath.Join(stage, snapViewMeta), filepath.Join(stage, snapViewMeta, snapViewCatalogName), cb); err != nil {
++		return res, err
++	}
++	res.CatalogRow = len(cat.Rows)
++	// Directories deepest first, then the stage itself; then publish by rename.
++	slices.SortFunc(dirsToSync, func(a, b string) int { return strings.Count(b, "/") - strings.Count(a, "/") })
++	for _, d := range dirsToSync {
++		if err := syncDir(filepath.Join(stage, filepath.FromSlash(d))); err != nil {
++			return res, err
++		}
++	}
++	if err := syncDir(stage); err != nil {
++		return res, err
++	}
++	if err := os.Rename(stage, dest); err != nil {
++		return res, err
++	}
++	ok = true
++	return res, syncDir(parent)
++}
++
++// snapViewWriteFile streams one object through the verified reader into a new file and checks its digest.
++func (s *Store) snapViewWriteFile(man manifestV1, msha [32]byte, path string, buf []byte) (int64, error) {
++	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
++	if err != nil {
++		return 0, err
++	}
++	h := sha256.New()
++	var n int64
++	if man.TotalLength > 0 {
++		rd := s.openObjectReader(man, byteRange{start: 0, end: man.TotalLength - 1})
++		for {
++			data, rerr := rd.next()
++			if rerr == io.EOF {
++				break
++			}
++			if rerr != nil {
++				rd.close()
++				f.Close()
++				return n, rerr
++			}
++			h.Write(data)
++			if _, err := f.Write(data); err != nil {
++				rd.close()
++				f.Close()
++				return n, err
++			}
++			n += int64(len(data))
++		}
++		rd.close()
++	}
++	if n != man.TotalLength || hex.EncodeToString(h.Sum(nil)) != man.ObjectSHA256 {
++		f.Close()
++		return n, fmt.Errorf("content does not match the manifest digest")
++	}
++	if err := f.Sync(); err != nil {
++		f.Close()
++		return n, err
++	}
++	return n, f.Close()
++}
++
++// 18c. CLI: `zeros3 volume ...` (offline, on a store directory) and `zeros3 snapshot export|cat`.
++func volFail(err error) {
++	if err != nil {
++		fmt.Fprintf(os.Stderr, "zeros3: volume: %v\n", err)
++		os.Exit(1)
++	}
++}
++
++func volPrint(v any) {
++	b, _ := json.MarshalIndent(v, "", "  ")
++	fmt.Println(string(b))
++}
++
++func volRootSummary(r *volRoot) map[string]any {
++	c := r.Commitment()
++	return map[string]any{"volume": r.Volume, "generation": r.Gen, "parent": r.Parent, "origin_volume": r.OriginVolume,
++		"origin_generation": r.OriginGen, "size": r.Size, "block": r.Block, "page_blocks": r.PageBlocks, "pages": len(r.Pages),
++		"overlay_blocks": len(r.Overlay), "commitment": hex.EncodeToString(c[:]), "created": r.Created}
++}
++
++func runVolume(args []string) {
++	if len(args) == 0 {
++		fmt.Fprintln(os.Stderr, "zeros3: volume requires a subcommand: create, import, write, list, show, fork, delete-generation, delete, export-raw, export-object, digest")
++		os.Exit(2)
++	}
++	sub, rest := args[0], args[1:]
++	fs := flag.NewFlagSet("volume "+sub, flag.ExitOnError)
++	storeDir := fs.String("store", "./zeros3-data", "path to the store directory")
++	block := fs.Int64("block", 4096, "block size in bytes (create, import)")
++	pageBlocks := fs.Int64("page-blocks", 256, "blocks per page manifest (create, import)")
++	size := fs.Int64("size", 0, "volume size in bytes (create)")
++	fs.Parse(rest)
++	a := fs.Args()
++	s, err := OpenStore(*storeDir)
++	volFail(err)
++	defer s.Close()
++	gen := func(i int) uint64 {
++		g, err := strconv.ParseUint(a[i], 10, 64)
++		volFail(err)
++		return g
++	}
++	need := func(n int) {
++		if len(a) < n {
++			fmt.Fprintf(os.Stderr, "zeros3: volume %s: missing arguments\n", sub)
++			os.Exit(2)
++		}
++	}
++	switch sub {
++	case "create":
++		r, err := s.VolumeCreate(*size, *block, *pageBlocks)
++		volFail(err)
++		volPrint(volRootSummary(r))
++	case "import": // FILE
++		need(1)
++		r, gens, err := s.VolumeImportRaw(a[0], *block, *pageBlocks, 256<<20)
++		volFail(err)
++		m := volRootSummary(r)
++		m["generations"] = gens
++		volPrint(m)
++	case "write": // VOL OFFSET FILE: one generation
++		need(3)
++		off, err := strconv.ParseInt(a[1], 10, 64)
++		volFail(err)
++		data, err := os.ReadFile(a[2])
++		volFail(err)
++		w, err := s.VolumeOpenWriter(a[0])
++		volFail(err)
++		defer w.Close()
++		_, err = w.WriteAt(data, off)
++		volFail(err)
++		r, err := w.Commit()
++		volFail(err)
++		volPrint(volRootSummary(r))
++	case "list":
++		vols, err := s.VolumeList()
++		volFail(err)
++		var out []map[string]any
++		for _, v := range vols {
++			gens, err := s.VolumeGenerations(v)
++			volFail(err)
++			r, err := s.VolumeRoot(v, gens[len(gens)-1])
++			volFail(err)
++			m := volRootSummary(r)
++			m["generations"] = gens
++			out = append(out, m)
++		}
++		volPrint(out)
++	case "show": // VOL [GEN]
++		need(1)
++		var r *volRoot
++		if len(a) > 1 {
++			r, err = s.VolumeRoot(a[0], gen(1))
++		} else {
++			r, err = s.VolumeHead(a[0])
++		}
++		volFail(err)
++		volPrint(volRootSummary(r))
++	case "fork": // VOL GEN
++		need(2)
++		r, err := s.VolumeFork(a[0], gen(1))
++		volFail(err)
++		volPrint(volRootSummary(r))
++	case "delete-generation": // VOL GEN
++		need(2)
++		volFail(s.VolumeDeleteGeneration(a[0], gen(1)))
++	case "delete": // VOL
++		need(1)
++		volFail(s.VolumeDelete(a[0]))
++	case "export-raw": // VOL GEN FILE
++		need(3)
++		n, err := s.VolumeExportRaw(a[0], gen(1), a[2])
++		volFail(err)
++		volPrint(map[string]any{"file": a[2], "data_bytes_written": n})
++	case "export-object": // VOL GEN BUCKET KEY
++		need(4)
++		e, man, err := s.VolumeExportObject(a[0], gen(1), a[2], a[3])
++		volFail(err)
++		volPrint(map[string]any{"bucket": a[2], "key": a[3], "version_id": e.manifestUUID, "size": man.TotalLength, "sha256": man.ObjectSHA256, "etag": man.ETag})
++	case "digest": // VOL GEN
++		need(2)
++		d, err := s.VolumeDigest(a[0], gen(1))
++		volFail(err)
++		volPrint(map[string]any{"sha256": hex.EncodeToString(d[:])})
++	default:
++		fmt.Fprintf(os.Stderr, "zeros3: volume: unknown subcommand %q\n", sub)
++		os.Exit(2)
++	}
++}
++
++// runSnapshotExport: zeros3 snapshot export -store DIR [-prefix P] [-catalog] [-portable] SNAPSHOT_ID DEST
++func runSnapshotExport(args []string) {
++	fs := flag.NewFlagSet("snapshot export", flag.ExitOnError)
++	storeDir := fs.String("store", "./zeros3-data", "path to the store directory (opened shared: a server may run)")
++	prefix := fs.String("prefix", "", "export only keys under this prefix (removed from the paths)")
++	catalog := fs.Bool("catalog", false, "lossless: write keys that cannot be paths as opaque files listed in .zeros3/catalog.json (default: refuse the export)")
++	portable := fs.Bool("portable", false, "also refuse names that collide under case folding")
++	fs.Parse(args)
++	if fs.NArg() != 2 {
++		fmt.Fprintln(os.Stderr, "usage: zeros3 snapshot export -store DIR [-prefix P] [-catalog] [-portable] SNAPSHOT_ID DEST")
++		os.Exit(2)
++	}
++	s, err := OpenStoreShared(*storeDir)
++	volFail(err)
++	defer s.Close()
++	res, err := s.SnapshotExport(fs.Arg(0), fs.Arg(1), SnapshotExportOptions{Prefix: *prefix, Catalog: *catalog, Portable: *portable})
++	if err != nil {
++		volPrint(res)
++	}
++	volFail(err)
++	volPrint(res)
++}
++
++// runSnapshotCat: zeros3 snapshot cat -store DIR [-offset N] [-length N] SNAPSHOT_ID KEY
++func runSnapshotCat(args []string) {
++	fs := flag.NewFlagSet("snapshot cat", flag.ExitOnError)
++	storeDir := fs.String("store", "./zeros3-data", "path to the store directory (opened shared)")
++	off := fs.Int64("offset", 0, "first byte")
++	length := fs.Int64("length", -1, "bytes to read (-1: to the end)")
++	fs.Parse(args)
++	if fs.NArg() != 2 {
++		fmt.Fprintln(os.Stderr, "usage: zeros3 snapshot cat -store DIR [-offset N] [-length N] SNAPSHOT_ID KEY")
++		os.Exit(2)
++	}
++	s, err := OpenStoreShared(*storeDir)
++	volFail(err)
++	defer s.Close()
++	f, err := s.SnapshotOpenFile(fs.Arg(0), fs.Arg(1))
++	volFail(err)
++	n := *length
++	if n < 0 || *off+n > f.Size {
++		n = f.Size - *off
++	}
++	_, err = io.Copy(os.Stdout, io.NewSectionReader(f, *off, max(n, 0)))
++	volFail(err)
++}
++
+ // =============================================================================
+ // 17. Lifecycle / main
+ // =============================================================================
+@@ -148615,6 +151228,8 @@ func main() {
+ 		runRepair(args)
+ 	case "fork":
+ 		runFork(args)
++	case "volume":
++		runVolume(args)
+ 	case "snapshot":
+ 		runSnapshot(args)
+ 	case "diff":
+-- 
+2.43.0
+

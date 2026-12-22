@@ -1,0 +1,884 @@
+From 24c46ad7f03826419b0b9a88d4aebd9bf82426b4 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Tue, 22 Dec 2026 10:27:24 +0000
+Subject: [PATCH 2/2] F46: focused tests for volumes and snapshot file views
+
+---
+ zeros3_f46_test.go     | 665 +++++++++++++++++++++++++++++++++++++++++
+ zeros3_f46view_test.go | 192 ++++++++++++
+ 2 files changed, 857 insertions(+)
+ create mode 100644 zeros3_f46_test.go
+ create mode 100644 zeros3_f46view_test.go
+
+diff --git a/zeros3_f46_test.go b/zeros3_f46_test.go
+new file mode 100644
+index 000000000..1ecf47adf
+--- /dev/null
++++ b/zeros3_f46_test.go
+@@ -0,0 +1,665 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"math/rand/v2"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"testing"
++)
++
++// f46Ref is the independent reference: a plain byte slice per committed generation.
++type f46Ref struct {
++	gens map[uint64][]byte
++}
++
++func f46ReadAll(t *testing.T, s *Store, vol string, gen uint64) []byte {
++	t.Helper()
++	rd, err := s.VolumeOpenReader(vol, gen)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer rd.Close()
++	out := make([]byte, rd.Size())
++	if _, err := rd.ReadAt(out, 0); err != nil && len(out) > 0 {
++		t.Fatal(err)
++	}
++	return out
++}
++
++// f46CheckGen compares a generation with the reference: whole, and at random ranges.
++func f46CheckGen(t *testing.T, s *Store, vol string, gen uint64, want []byte, rng *rand.Rand) {
++	t.Helper()
++	got := f46ReadAll(t, s, vol, gen)
++	if !bytes.Equal(got, want) {
++		i := 0
++		for i < min(len(got), len(want)) && got[i] == want[i] {
++			i++
++		}
++		r, _ := s.VolumeRoot(vol, gen)
++		for _, p := range r.Pages {
++			t.Logf("page %d len %d", p.Index, p.Len)
++		}
++		t.Logf("got %x want %x", got[i:min(i+8, len(got))], want[i:min(i+8, len(want))])
++		t.Fatalf("%s gen %d: %d bytes, want %d; first difference at %d", vol, gen, len(got), len(want), i)
++	}
++	rd, err := s.VolumeOpenReader(vol, gen)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer rd.Close()
++	for i := 0; i < 16 && len(want) > 0; i++ {
++		off := rng.Int64N(int64(len(want)))
++		n := min(rng.Int64N(70000)+1, int64(len(want))-off)
++		p := make([]byte, n)
++		if _, err := rd.ReadAt(p, off); err != nil {
++			t.Fatal(err)
++		}
++		if !bytes.Equal(p, want[off:off+n]) {
++			t.Fatalf("%s gen %d: range %d+%d differs", vol, gen, off, n)
++		}
++	}
++}
++
++func f46Payload(rng *rand.Rand, n int) []byte {
++	p := make([]byte, n)
++	switch rng.IntN(4) {
++	case 0: // zeros
++	case 1: // repeated small motif (compressible, dedup-friendly)
++		m := []byte(fmt.Sprintf("motif-%d|", rng.IntN(5)))
++		for i := range p {
++			p[i] = m[i%len(m)]
++		}
++	default:
++		for i := range p {
++			p[i] = byte(rng.Uint32())
++		}
++	}
++	return p
++}
++
++// TestF46VolumeDifferential drives random writes, zeroes, resizes, commits, forks and generation deletes against
++// the reference, in both commit families and two geometries, then reopens, verifies deep, collects and rereads.
++func TestF46VolumeDifferential(t *testing.T) {
++	for _, tc := range []struct {
++		name              string
++		block, pageBlocks int64
++		logMax            int
++	}{
++		{"pages-4k", 4096, 16, 0},
++		{"pages-64k", 65536, 4, 0},
++		{"log-4k", 4096, 16, 48},
++		{"log-64k", 65536, 4, 12},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			dir := t.TempDir()
++			rng := rand.New(rand.NewPCG(46, uint64(tc.block)+uint64(tc.logMax)))
++			s := OpenStoreT(t, dir)
++			size := 64 * tc.block * 3
++			root, err := s.VolumeCreate(size, tc.block, tc.pageBlocks)
++			if err != nil {
++				t.Fatal(err)
++			}
++			vol := root.Volume
++			ref := map[string]map[uint64][]byte{vol: {1: make([]byte, size)}}
++			cur := map[string][]byte{vol: make([]byte, size)}
++			writers := map[string]*VolumeWriter{}
++			open := func(v string) *VolumeWriter {
++				if w := writers[v]; w != nil {
++					return w
++				}
++				w, err := s.VolumeOpenWriter(v)
++				if err != nil {
++					t.Fatal(err)
++				}
++				w.LogMax = tc.logMax
++				writers[v] = w
++				return w
++			}
++			vols := []string{vol}
++			for step := 0; step < 260; step++ {
++				v := vols[rng.IntN(len(vols))]
++				w := open(v)
++				c := cur[v]
++				switch op := rng.IntN(20); {
++				case op < 12: // write
++					off := rng.Int64N(int64(len(c)))
++					if rng.IntN(3) == 0 {
++						off -= off % tc.block
++					}
++					n := min(rng.Int64N(3*tc.block)+1, int64(len(c))-off)
++					p := f46Payload(rng, int(n))
++					if _, err := w.WriteAt(p, off); err != nil {
++						t.Fatal(err)
++					}
++					if os.Getenv("F46_STEPCHECK") != "" {
++						t.Logf("step %d write %s off %d n %d", step, v[30:], off, n)
++					}
++					copy(c[off:], p)
++				case op < 14: // zeroes
++					off := rng.Int64N(int64(len(c)))
++					n := min(rng.Int64N(2*tc.block)+1, int64(len(c))-off)
++					if err := w.WriteZeroes(off, n); err != nil {
++						t.Fatal(err)
++					}
++					if os.Getenv("F46_STEPCHECK") != "" {
++						t.Logf("step %d zero %s off %d n %d", step, v[30:], off, n)
++					}
++					clear(c[off : off+n])
++				case op == 14: // resize
++					ns := (rng.Int64N(5*64) + 64) * tc.block
++					if err := w.Resize(ns); err != nil {
++						t.Fatal(err)
++					}
++					if os.Getenv("F46_STEPCHECK") != "" {
++						t.Logf("step %d resize %s %d", step, v[30:], ns)
++					}
++					if ns < int64(len(c)) {
++						c = c[:ns]
++					} else {
++						c = append(c, make([]byte, ns-int64(len(c)))...)
++					}
++					cur[v] = c
++				case op < 18: // commit
++					r, err := w.Commit()
++					if err != nil {
++						t.Fatal(err)
++					}
++					ref[v][r.Gen] = slices.Clone(c)
++					if os.Getenv("F46_STEPCHECK") != "" {
++						var nz []int
++						span := int(tc.block * tc.pageBlocks)
++						for i := 0; i*span < len(c); i++ {
++							if !isZero(c[i*span : min((i+1)*span, len(c))]) {
++								nz = append(nz, i)
++							}
++						}
++						var rp []uint64
++						for _, p := range r.Pages {
++							rp = append(rp, p.Index)
++						}
++						t.Logf("step %d commit %s gen %d logs %d overlay %d pages %v ref %v", step, v[30:], r.Gen, len(r.Logs), len(r.Overlay), rp, nz)
++						f46CheckGen(t, s, v, r.Gen, c, rng)
++					}
++				case op == 18 && len(vols) < 4: // fork a committed generation
++					gens := slices.Sorted(func(yield func(uint64) bool) {
++						for g := range ref[v] {
++							if !yield(g) {
++								return
++							}
++						}
++					})
++					g := gens[rng.IntN(len(gens))]
++					if _, err := s.VolumeGenerations(v); err != nil {
++						t.Fatal(err)
++					}
++					if !slices.Contains(must(s.VolumeGenerations(v)), g) {
++						continue
++					}
++					f, err := s.VolumeFork(v, g)
++					if err != nil {
++						t.Fatal(err)
++					}
++					vols = append(vols, f.Volume)
++					ref[f.Volume] = map[uint64][]byte{1: slices.Clone(ref[v][g])}
++					cur[f.Volume] = slices.Clone(ref[v][g])
++				default: // delete an older generation
++					gens := must(s.VolumeGenerations(v))
++					if len(gens) > 2 {
++						g := gens[rng.IntN(len(gens)-1)]
++						if err := s.VolumeDeleteGeneration(v, g); err != nil {
++							t.Fatal(err)
++						}
++						delete(ref[v], g)
++					}
++				}
++			}
++			for _, v := range vols {
++				w := open(v)
++				r, err := w.Commit()
++				if err != nil {
++					t.Fatal(err)
++				}
++				ref[v][r.Gen] = slices.Clone(cur[v])
++				w.Close()
++			}
++			check := func(s *Store) {
++				for _, v := range vols {
++					gens := must(s.VolumeGenerations(v))
++					if len(gens) != len(ref[v]) {
++						t.Fatalf("%s: %d generations, reference has %d", v, len(gens), len(ref[v]))
++					}
++					for _, g := range gens {
++						f46CheckGen(t, s, v, g, ref[v][g], rng)
++					}
++				}
++			}
++			check(s)
++			res, err := s.Verify(true)
++			if err != nil || !res.OK() {
++				t.Fatalf("verify -deep: %v %+v", err, res.Issues)
++			}
++			if res.VolumeRootsVerified == 0 {
++				t.Fatal("verify did not check volume roots")
++			}
++			s.Close()
++			if _, err := gcCollect(dir, true); err != nil {
++				t.Fatal(err)
++			}
++			s = OpenStoreT(t, dir)
++			check(s)
++			res, err = s.Verify(true)
++			if err != nil || !res.OK() {
++				t.Fatalf("verify -deep after gc: %v %+v", err, res.Issues)
++			}
++			// Export the head of the first volume as an ordinary object and read it back through S3 paths.
++			gens := must(s.VolumeGenerations(vol))
++			head := gens[len(gens)-1]
++			if err := s.CreateBucket("exp"); err != nil {
++				t.Fatal(err)
++			}
++			e, man, err := s.VolumeExportObject(vol, head, "exp", "vol.img")
++			if err != nil {
++				t.Fatal(err)
++			}
++			want := ref[vol][head]
++			if sum := sha256.Sum256(want); man.ObjectSHA256 != hex.EncodeToString(sum[:]) || e.size != int64(len(want)) {
++				t.Fatalf("export digest/size mismatch")
++			}
++			_, got, err := s.GetObject("exp", "vol.img")
++			if err != nil || !bytes.Equal(got, want) {
++				t.Fatalf("export GET: %v equal=%v", err, bytes.Equal(got, want))
++			}
++			raw := filepath.Join(t.TempDir(), "vol.raw")
++			if _, err := s.VolumeExportRaw(vol, head, raw); err != nil {
++				t.Fatal(err)
++			}
++			rb, err := os.ReadFile(raw)
++			if err != nil || !bytes.Equal(rb, want) {
++				t.Fatalf("raw export differs: %v", err)
++			}
++			res, err = s.Verify(true)
++			if err != nil || !res.OK() {
++				t.Fatalf("verify -deep after export: %v %+v", err, res.Issues)
++			}
++		})
++	}
++}
++
++func must[T any](v T, err error) T {
++	if err != nil {
++		panic(err)
++	}
++	return v
++}
++
++// TestF46VolumeShrinkExpandNoResurrection: data past a shrink never reappears, in a clone or the volume itself.
++func TestF46VolumeShrinkExpandNoResurrection(t *testing.T) {
++	for _, logMax := range []int{0, 32} {
++		s := OpenStoreT(t, t.TempDir())
++		r, err := s.VolumeCreate(1<<20, 4096, 64)
++		if err != nil {
++			t.Fatal(err)
++		}
++		w, _ := s.VolumeOpenWriter(r.Volume)
++		w.LogMax = logMax
++		full := bytes.Repeat([]byte{0xa5}, 1<<20)
++		w.WriteAt(full, 0)
++		g1, _ := w.Commit()
++		clone, err := s.VolumeFork(r.Volume, g1.Gen)
++		if err != nil {
++			t.Fatal(err)
++		}
++		w.Resize(300 * 1024) // mid-page: the boundary page is truncated
++		w.Commit()
++		w.Resize(1 << 20)
++		g3, _ := w.Commit()
++		got := f46ReadAll(t, s, r.Volume, g3.Gen)
++		want := append(bytes.Repeat([]byte{0xa5}, 300*1024), make([]byte, (1<<20)-300*1024)...)
++		if !bytes.Equal(got, want) {
++			t.Fatalf("log %d: old bytes reappeared after shrink+expand", logMax)
++		}
++		if !bytes.Equal(f46ReadAll(t, s, clone.Volume, 1), full) {
++			t.Fatalf("clone changed")
++		}
++		if !bytes.Equal(f46ReadAll(t, s, r.Volume, g1.Gen), full) {
++			t.Fatalf("retained generation changed")
++		}
++		w.Close()
++	}
++}
++
++// TestF46VolumeReaderPinsGeneration: an open reader keeps its generation; the head cannot be deleted.
++func TestF46VolumeReaderPinsGeneration(t *testing.T) {
++	s := OpenStoreT(t, t.TempDir())
++	r, _ := s.VolumeCreate(1<<20, 4096, 64)
++	w, _ := s.VolumeOpenWriter(r.Volume)
++	w.WriteAt([]byte("hello"), 100)
++	g2, _ := w.Commit()
++	w.WriteAt([]byte("world"), 100)
++	g3, _ := w.Commit()
++	rd, _ := s.VolumeOpenReader(r.Volume, g2.Gen)
++	if err := s.VolumeDeleteGeneration(r.Volume, g2.Gen); !errors.Is(err, errVolumeBusy) {
++		t.Fatalf("delete with open reader: %v", err)
++	}
++	if err := s.VolumeDeleteGeneration(r.Volume, g3.Gen); !errors.Is(err, errVolumeHeadGen) {
++		t.Fatalf("delete head: %v", err)
++	}
++	if _, err := s.VolumeOpenWriter(r.Volume); !errors.Is(err, errVolumeBusy) {
++		t.Fatalf("second writer: %v", err)
++	}
++	p := make([]byte, 5)
++	rd.ReadAt(p, 100)
++	if string(p) != "hello" {
++		t.Fatalf("pinned read %q", p)
++	}
++	rd.Close()
++	if err := s.VolumeDeleteGeneration(r.Volume, g2.Gen); err != nil {
++		t.Fatal(err)
++	}
++	w.Close()
++}
++
++// TestF46VolumeCrashCuts: a crash at each commit boundary leaves the previous or the new generation, exactly, and a
++// store that verifies and collects.
++func TestF46VolumeCrashCuts(t *testing.T) {
++	for _, point := range []string{hookVolAfterPages, hookVolBeforeRoot, hookVolAfterRename} {
++		t.Run(point, func(t *testing.T) {
++			dir := t.TempDir()
++			s, err := OpenStore(dir)
++			if err != nil {
++				t.Fatal(err)
++			}
++			r, _ := s.VolumeCreate(2<<20, 4096, 32)
++			w, _ := s.VolumeOpenWriter(r.Volume)
++			a := bytes.Repeat([]byte("A"), 300000)
++			w.WriteAt(a, 5000)
++			g2, err := w.Commit()
++			if err != nil {
++				t.Fatal(err)
++			}
++			old := f46ReadAll(t, s, r.Volume, g2.Gen)
++			b := bytes.Repeat([]byte("B"), 200000)
++			w.WriteAt(b, 1<<20)
++			neu := slices.Clone(old)
++			copy(neu[1<<20:], b)
++			func() {
++				defer func() { recover() }()
++				testHook = func(p string) {
++					if p == point {
++						panic("crash")
++					}
++				}
++				w.Commit()
++			}()
++			testHook = nil
++			s.Close()
++			s2 := OpenStoreT(t, dir)
++			gens := must(s2.VolumeGenerations(r.Volume))
++			head := gens[len(gens)-1]
++			got := f46ReadAll(t, s2, r.Volume, head)
++			switch {
++			case head == g2.Gen && bytes.Equal(got, old):
++			case head == g2.Gen+1 && bytes.Equal(got, neu) && point == hookVolAfterRename:
++			default:
++				t.Fatalf("after crash at %s: head %d, content new=%v old=%v", point, head, bytes.Equal(got, neu), bytes.Equal(got, old))
++			}
++			if res, err := s2.Verify(true); err != nil || !res.OK() {
++				t.Fatalf("verify: %v %+v", err, res.Issues)
++			}
++			s2.Close()
++			if _, err := gcCollect(dir, true); err != nil {
++				t.Fatal(err)
++			}
++			s3 := OpenStoreT(t, dir)
++			if !bytes.Equal(f46ReadAll(t, s3, r.Volume, head), got) {
++				t.Fatal("content changed by gc")
++			}
++		})
++	}
++}
++
++// TestF46VolumeCorruptRootFailsClosed: a damaged root is a reachability issue; gc refuses to delete anything.
++func TestF46VolumeCorruptRootFailsClosed(t *testing.T) {
++	dir := t.TempDir()
++	s, _ := OpenStore(dir)
++	r, _ := s.VolumeCreate(1<<20, 4096, 64)
++	w, _ := s.VolumeOpenWriter(r.Volume)
++	w.WriteAt(bytes.Repeat([]byte("x"), 70000), 0)
++	g, _ := w.Commit()
++	w.Close()
++	s.Close()
++	p := filepath.Join(dir, volumesDir, r.Volume, fmt.Sprintf("%016x%s", g.Gen, volRootSuffix))
++	b, _ := os.ReadFile(p)
++	b[len(b)/2] ^= 1
++	os.WriteFile(p, b, 0o644)
++	if _, err := gcCollect(dir, true); !errors.Is(err, errGCUnsafe) {
++		t.Fatalf("gc with a corrupt volume root: %v", err)
++	}
++	s2 := OpenStoreT(t, dir)
++	res, _ := s2.Verify(false)
++	if res.OK() {
++		t.Fatal("verify accepted a corrupt volume root")
++	}
++}
++
++// TestF46VolumeFeatureFence: the store records the feature before the first root; a build that does not know it
++// refuses the store (unknownFeature), and a revert of authority keeps it.
++func TestF46VolumeFeatureFence(t *testing.T) {
++	dir := t.TempDir()
++	s := OpenStoreT(t, dir)
++	if _, err := s.VolumeCreate(1<<20, 4096, 64); err != nil {
++		t.Fatal(err)
++	}
++	f := s.formatSnapshot()
++	if !slices.Contains(f.Features, volumeFeature) {
++		t.Fatal("feature not recorded")
++	}
++	if f.unknownFeature() != "" {
++		t.Fatal("this build does not know its own feature")
++	}
++	old := f
++	old.Features = slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool { return x == volumeFeature })
++	old.Features = append(old.Features, "volumes-v2-from-the-future")
++	if old.unknownFeature() == "" {
++		t.Fatal("unknown features are not refused")
++	}
++}
++
++// TestF46VolumePortableRestore: a volume leaves the store two ways and comes back exactly in an empty scratch
++// store: as a sparse raw file (export-raw -> import), and as the closed store's files copied whole (what a
++// managed backup captures), with verify -deep and every generation exact.
++func TestF46VolumePortableRestore(t *testing.T) {
++	src := t.TempDir()
++	s := OpenStoreT(t, src)
++	r, _ := s.VolumeCreate(8<<20, 4096, 64)
++	w, _ := s.VolumeOpenWriter(r.Volume)
++	w.LogMax = 64
++	rng := rand.New(rand.NewPCG(46, 9))
++	ref := map[uint64][]byte{}
++	cur := make([]byte, 8<<20)
++	for g := 0; g < 6; g++ {
++		for i := 0; i < 40; i++ {
++			off := rng.Int64N(int64(len(cur)) - 10000)
++			p := f46Payload(rng, int(rng.Int64N(9000)+1))
++			w.WriteAt(p, off)
++			copy(cur[off:], p)
++		}
++		h, err := w.Commit()
++		if err != nil {
++			t.Fatal(err)
++		}
++		ref[h.Gen] = slices.Clone(cur)
++	}
++	head := w.Head().Gen
++	w.Close()
++	raw := filepath.Join(t.TempDir(), "v.raw")
++	if _, err := s.VolumeExportRaw(r.Volume, head, raw); err != nil {
++		t.Fatal(err)
++	}
++	s.Close()
++	// 1. raw file into an empty store
++	d2 := t.TempDir()
++	s2 := OpenStoreT(t, d2)
++	r2, _, err := s2.VolumeImportRaw(raw, 4096, 64, 1<<20)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !bytes.Equal(f46ReadAll(t, s2, r2.Volume, r2.Gen), ref[head]) {
++		t.Fatal("raw round trip differs")
++	}
++	// 2. the closed store copied file by file
++	d3 := filepath.Join(t.TempDir(), "copy")
++	if err := exec.Command("cp", "-a", src, d3).Run(); err != nil {
++		t.Fatal(err)
++	}
++	s3 := OpenStoreT(t, d3)
++	for g, want := range ref {
++		f46CheckGen(t, s3, r.Volume, g, want, rng)
++	}
++	if res, err := s3.Verify(true); err != nil || !res.OK() {
++		t.Fatalf("verify copy: %v %+v", err, res.Issues)
++	}
++}
++
++// TestF46VolumeOnlineMaintenance: online maintenance passes (live GC, repack) run while a writer commits and
++// generations are deleted; every retained generation stays exact and the store verifies deep.
++func TestF46VolumeOnlineMaintenance(t *testing.T) {
++	for _, logMax := range []int{0, 256} {
++		dir := t.TempDir()
++		s := b4OpenMaint(t, dir)
++		r, err := s.VolumeCreate(16<<20, 4096, 64)
++		if err != nil {
++			t.Fatal(err)
++		}
++		w, _ := s.VolumeOpenWriter(r.Volume)
++		w.LogMax = logMax
++		rng := rand.New(rand.NewPCG(46, uint64(logMax)+11))
++		ref := map[uint64][]byte{}
++		cur := make([]byte, 16<<20)
++		done := make(chan error, 1)
++		stop := make(chan struct{})
++		go func() {
++			for {
++				select {
++				case <-stop:
++					done <- nil
++					return
++				default:
++				}
++				if _, err := s.maintainOnline(context.Background(), b4Opts()); err != nil && !errors.Is(err, errMaintWait) {
++					done <- err
++					return
++				}
++			}
++		}()
++		for g := 0; g < 25; g++ {
++			for i := 0; i < 30; i++ {
++				off := rng.Int64N(int64(len(cur)) - 70000)
++				p := f46Payload(rng, int(rng.Int64N(65000)+1))
++				w.WriteAt(p, off)
++				copy(cur[off:], p)
++			}
++			h, err := w.Commit()
++			if err != nil {
++				t.Fatal(err)
++			}
++			ref[h.Gen] = slices.Clone(cur)
++			if gens := must(s.VolumeGenerations(r.Volume)); len(gens) > 6 {
++				if err := s.VolumeDeleteGeneration(r.Volume, gens[0]); err != nil {
++					t.Fatal(err)
++				}
++				delete(ref, gens[0])
++			}
++		}
++		close(stop)
++		if err := <-done; err != nil {
++			t.Fatal(err)
++		}
++		if _, err := s.maintainOnline(context.Background(), b4Opts()); err != nil {
++			t.Fatal(err)
++		}
++		for g, want := range ref {
++			f46CheckGen(t, s, r.Volume, g, want, rng)
++		}
++		if res, err := s.Verify(true); err != nil || !res.OK() {
++			t.Fatalf("verify: %v %+v", err, res.Issues)
++		}
++		w.Close()
++	}
++}
++
++// TestF46VolumeUnderAuthorityOptimize: the whole-store optimizer (which may turn live manifests into
++// authoritative bodies and retire chunks) runs over a store holding objects that share chunks with a volume;
++// the volume and the objects stay exact and the store verifies deep, in both lanes.
++func TestF46VolumeUnderAuthorityOptimize(t *testing.T) {
++	dir := t.TempDir()
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	s.CreateBucket("b")
++	rng := rand.New(rand.NewPCG(46, 21))
++	base := f46Payload(rng, 1<<20)
++	for i := range base {
++		base[i] = byte(rng.Uint32() % 7) // compressible, delta-friendly
++	}
++	r, _ := s.VolumeCreate(4<<20, 4096, 64)
++	w, _ := s.VolumeOpenWriter(r.Volume)
++	w.WriteAt(base, 0)
++	cur := make([]byte, 4<<20)
++	copy(cur, base)
++	ref := map[uint64][]byte{}
++	objs := map[string][]byte{}
++	for g := 0; g < 6; g++ {
++		v := slices.Clone(base)
++		for i := 0; i < 20; i++ {
++			v[rng.IntN(len(v))] = byte(rng.Uint32())
++		}
++		k := fmt.Sprintf("o%d", g)
++		if _, err := s.PutObject("b", k, v, "application/octet-stream", nil); err != nil {
++			t.Fatal(err)
++		}
++		objs[k] = v
++		w.WriteAt(v[:64<<10], int64(g)*(64<<10)) // the volume holds the same 4 KiB blocks as the objects
++		copy(cur[int64(g)*(64<<10):], v[:64<<10])
++		h, err := w.Commit()
++		if err != nil {
++			t.Fatal(err)
++		}
++		ref[h.Gen] = slices.Clone(cur)
++	}
++	w.Close()
++	rep, err := s.AuthorityOptimize(context.Background(), OptimizePolicy{AuthPolicy: AuthPolicy{Order: "oldest", MaxDepth: 2, AllowDelta: true, AllowRep: true, Apply: true}})
++	if err != nil {
++		t.Fatal(err)
++	}
++	st, _ := s.AuthorityStatus()
++	b, _ := json.Marshal(st)
++	t.Logf("optimize report %d bytes; status after: %s", len(must(json.Marshal(rep))), b)
++	s.Close()
++	if _, err := gcCollect(dir, true); err != nil {
++		t.Fatal(err)
++	}
++	s2 := OpenStoreT(t, dir)
++	for g, want := range ref {
++		f46CheckGen(t, s2, r.Volume, g, want, rng)
++	}
++	for k, v := range objs {
++		_, got, err := s2.GetObject("b", k)
++		if err != nil || !bytes.Equal(got, v) {
++			t.Fatalf("object %s after optimize: %v", k, err)
++		}
++	}
++	if res, err := s2.Verify(true); err != nil || !res.OK() {
++		t.Fatalf("verify: %v %+v", err, res.Issues)
++	}
++}
+diff --git a/zeros3_f46view_test.go b/zeros3_f46view_test.go
+new file mode 100644
+index 000000000..c328125df
+--- /dev/null
++++ b/zeros3_f46view_test.go
+@@ -0,0 +1,192 @@
++package main
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"math/rand/v2"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++)
++
++func f46Snap(t *testing.T, s *Store, bucket string) string {
++	t.Helper()
++	entries, err := s.captureSnapshotEntries(bucket, "")
++	if err != nil {
++		t.Fatal(err)
++	}
++	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(),
++		SourceBucket: bucket, Entries: entries}
++	if err := s.publishSnapshot(d); err != nil {
++		t.Fatal(err)
++	}
++	return d.SnapshotID
++}
++
++// f46ViewRestore rebuilds key -> bytes from an export directory and its catalog only (no ZeroS3 reads).
++func f46ViewRestore(t *testing.T, dir string) map[string][]byte {
++	t.Helper()
++	b, err := os.ReadFile(filepath.Join(dir, snapViewMeta, snapViewCatalogName))
++	if err != nil {
++		t.Fatal(err)
++	}
++	var cat snapViewCatalog
++	if err := json.Unmarshal(b, &cat); err != nil {
++		t.Fatal(err)
++	}
++	out := map[string][]byte{}
++	for _, r := range cat.Rows {
++		var data []byte
++		switch {
++		case r.Dir:
++			if fi, err := os.Stat(filepath.Join(dir, filepath.FromSlash(r.Path))); err != nil || !fi.IsDir() {
++				t.Fatalf("%q: directory missing", r.Key)
++			}
++		case r.Path != "":
++			data, err = os.ReadFile(filepath.Join(dir, filepath.FromSlash(r.Path)))
++		default:
++			data, err = os.ReadFile(filepath.Join(dir, filepath.FromSlash(r.Object)))
++		}
++		if err != nil {
++			t.Fatalf("%q: %v", r.Key, err)
++		}
++		if sum := sha256.Sum256(data); hex.EncodeToString(sum[:]) != r.SHA256 || int64(len(data)) != r.Size {
++			t.Fatalf("%q: exported bytes do not match the catalog", r.Key)
++		}
++		out[r.Key] = data
++	}
++	return out
++}
++
++func TestF46SnapshotViewExport(t *testing.T) {
++	dir := t.TempDir()
++	s := OpenStoreT(t, dir)
++	if err := s.CreateBucket("b"); err != nil {
++		t.Fatal(err)
++	}
++	rng := rand.New(rand.NewPCG(46, 2))
++	big := make([]byte, 3<<20)
++	for i := range big {
++		big[i] = byte(rng.Uint32())
++	}
++	objs := map[string][]byte{
++		"src/main.go":                       []byte("package main\n"),
++		"src/lib/a.go":                      []byte("package lib\n"),
++		"data/big.bin":                      big,
++		"empty.txt":                         {},
++		"docs/":                             {}, // folder marker
++		"a":                                 []byte("file a"),
++		"a/b":                               []byte("a key under a"),
++		"x//y":                              []byte("empty component"),
++		"README":                            []byte("upper"),
++		"Readme":                            []byte("mixed"),
++		"caf\u00e9.txt":                     []byte("NFC"),
++		"cafe\u0301.txt":                    []byte("NFD"),
++		strings.Repeat("l", 300) + "/f.txt": []byte("long component"),
++		".zeros3/catalog.json":              []byte("a key that looks like the catalog"),
++	}
++	for k, v := range objs {
++		if _, err := s.PutObject("b", k, v, "application/octet-stream", map[string]string{"k": "v"}); err != nil {
++			t.Fatal(err)
++		}
++	}
++	id := f46Snap(t, s, "b")
++	// Strict: refused, nothing written.
++	out := filepath.Join(t.TempDir(), "strict")
++	if _, err := s.SnapshotExport(id, out, SnapshotExportOptions{}); !errors.Is(err, errSnapExportConflict) {
++		t.Fatalf("strict export: %v", err)
++	}
++	if _, err := os.Stat(out); !os.IsNotExist(err) {
++		t.Fatal("strict refusal left files")
++	}
++	// Catalog: every key back exactly, from files alone.
++	for _, portable := range []bool{false, true} {
++		out := filepath.Join(t.TempDir(), "cat")
++		res, err := s.SnapshotExport(id, out, SnapshotExportOptions{Catalog: true, Portable: portable})
++		if err != nil {
++			t.Fatal(err)
++		}
++		got := f46ViewRestore(t, out)
++		if len(got) != len(objs) {
++			t.Fatalf("restored %d keys of %d", len(got), len(objs))
++		}
++		for k, v := range objs {
++			if !bytes.Equal(got[k], v) {
++				t.Fatalf("%q differs", k)
++			}
++		}
++		wantOpaque := 4 // a (also a dir), x//y, long component, .zeros3/...
++		if portable {
++			wantOpaque += 2 // README/Readme
++		}
++		if res.Opaque != wantOpaque {
++			t.Fatalf("portable=%v: %d opaque keys, want %d (%v)", portable, res.Opaque, wantOpaque, res.Conflicts)
++		}
++		if b, _ := os.ReadFile(filepath.Join(out, "src", "main.go")); string(b) != "package main\n" {
++			t.Fatal("plain path not written")
++		}
++		if fi, err := os.Stat(filepath.Join(out, "docs")); err != nil || !fi.IsDir() {
++			t.Fatal("folder marker not a directory")
++		}
++	}
++	// A clean subtree exports strictly.
++	out = filepath.Join(t.TempDir(), "src")
++	if res, err := s.SnapshotExport(id, out, SnapshotExportOptions{Prefix: "src", Portable: true}); err != nil || res.Files != 2 {
++		t.Fatalf("strict subtree: %v %+v", err, res)
++	}
++	// Ranged reads from the pinned snapshot, after the live objects are gone and gc ran.
++	for k := range objs {
++		if err := s.DeleteObject("b", k); err != nil {
++			t.Fatal(err)
++		}
++	}
++	zero := 0
++	plan, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &zero})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := s.ApplyHistoryPrune(&plan); err != nil {
++		t.Fatal(err)
++	}
++	s.Close()
++	if _, err := gcCollect(dir, true); err != nil {
++		t.Fatal(err)
++	}
++	s2 := OpenStoreT(t, dir)
++	f, err := s2.SnapshotOpenFile(id, "data/big.bin")
++	if err != nil {
++		t.Fatal(err)
++	}
++	for i := 0; i < 50; i++ {
++		off := rng.Int64N(int64(len(big)))
++		n := min(rng.Int64N(300000)+1, int64(len(big))-off)
++		p := make([]byte, n)
++		if _, err := f.ReadAt(p, off); err != nil && n+off < int64(len(big)) {
++			t.Fatal(err)
++		}
++		if !bytes.Equal(p, big[off:off+n]) {
++			t.Fatalf("range %d+%d differs", off, n)
++		}
++	}
++	out = filepath.Join(t.TempDir(), "after")
++	if _, err := s2.SnapshotExport(id, out, SnapshotExportOptions{Catalog: true}); err != nil {
++		t.Fatal(err)
++	}
++	got := f46ViewRestore(t, out)
++	keys := slices.Sorted(func(y func(string) bool) {
++		for k := range got {
++			if !y(k) {
++				return
++			}
++		}
++	})
++	if len(keys) != len(objs) {
++		t.Fatal("export after gc lost keys")
++	}
++}
+-- 
+2.43.0
+
