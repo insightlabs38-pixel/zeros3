@@ -564,3 +564,46 @@ func TestDF135StaticRecordChoice(t *testing.T) {
 		t.Fatalf("a small record: codec %d", codec)
 	}
 }
+
+// TestDF135WithReference: in a pack with a constructed reference (DF132) every record takes the smallest of its three
+// codings, and the pack reads, verifies and is repacked exactly.
+func TestDF135WithReference(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts the physical codec of CDC chunks
+	objs := map[string][]byte{}
+	shared := b5Text(1350, 14<<10)
+	for i := range 40 {
+		k := string(rune('a'+i%26)) + string(rune('a'+i/26))
+		objs["rel/"+k] = slices.Concat(b5Text(uint64(1400+i), 700), shared, b5Text(uint64(1500+i), 700))
+		if i < 12 {
+			objs["own/"+k] = b5Text(uint64(1600+i), 40<<10)
+		}
+	}
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	b5PutAll(t, s, objs)
+	s.Close()
+	for range 2 {
+		b5Repack(t, dir, repackOptions{})
+		s, err = OpenStore(dir)
+		mustOK(t, err)
+		b5CheckAll(t, s, objs)
+		if vr, err := s.Verify(true); err != nil || len(vr.Issues) != 0 {
+			t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
+		}
+		c := df23Codecs(s)
+		if c[packCodecRel] == 0 || c[packCodecStatic] == 0 {
+			t.Fatalf("codecs %v: want relative and static records", c)
+		}
+		for sum, loc := range s.packSnap().primaries() {
+			if loc.codec == packCodecRel && loc.logical > packPresetMaxRecord {
+				b, err := s.casRead(*sum)
+				mustOK(t, err)
+				if n := len(df135Block(b)); int(loc.stored) > n && loc.logical <= 12*loc.stored {
+					t.Fatalf("a relative record of %d bytes, %d as a static block", loc.stored, n)
+				}
+			}
+		}
+		s.Close()
+	}
+}
