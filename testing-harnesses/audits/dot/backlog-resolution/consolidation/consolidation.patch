@@ -314,7 +314,39 @@
  // snapshot returns the current blocks, immutable from now on for the caller.
  func (o *nsOverlay[V]) snapshot() [][]nsKV[V] {
  	o.seal()
-@@ -27373,12 +27482,42 @@
+@@ -25030,6 +25139,17 @@
+ 	var key, payload []byte
+ 	var err error
+ 	n := 0
++	// Page keys are sorted and validated, so bucket names form runs.
++	// Materialize the bucket name once per run, not once per object.
++	var bucket string
++	var count int
++	flush := func() {
++		if count != 0 {
++			buckets[bucket] += count
++			count = 0
++		}
++	}
++	defer flush()
+ 	for pos := 0; pos < len(p.rows); n++ {
+ 		if pos, key, payload, err = p.row(pos, key); err != nil {
+ 			return n, err
+@@ -25038,7 +25158,12 @@
+ 			*scratch, err = historyRoots(payload, *scratch, strs, func([]byte, [32]byte) {})
+ 		} else {
+ 			*scratch, _, err = objectRoot(payload, (*scratch)[:0], strs)
+-			buckets[string(key[:bytes.IndexByte(key, 0)])]++
++			name := key[:bytes.IndexByte(key, 0)]
++			if count == 0 || string(name) != bucket {
++				flush()
++				bucket = string(name)
++			}
++			count++
+ 		}
+ 		if err != nil {
+ 			return n, err
+@@ -27373,12 +27498,42 @@
  
  // nsMergeOver returns base with every entry of top applied on a copy.
  func nsMergeOver[V any](base, top *nsOverlay[V]) *nsOverlay[V] {
@@ -361,7 +393,7 @@
  	return out
  }
  
-@@ -30440,12 +30579,13 @@
+@@ -30440,12 +30595,13 @@
  // for deterministic ordering, along with their creation times.
  func (s *Store) ListBuckets() []bucketEntry {
  	s.mu.Lock()
@@ -377,7 +409,7 @@
  	return out
  }
  
-@@ -39237,6 +39377,34 @@
+@@ -39237,6 +39393,34 @@
  // walking them a second time.
  type rootObserver func(scope rootScope, bucket, key string, chunks []chunkRef)
  
@@ -412,7 +444,7 @@
  // computeReachabilityObserved is computeReachability that also reports every
  // live root to obs (nil observes nothing).
  //
-@@ -39882,6 +40050,9 @@
+@@ -39882,6 +40066,9 @@
  	case rec.Depth > authHardDepth:
  		return nil, fmt.Errorf("%w: depth %d", errAuthLimit, rec.Depth)
  	}
@@ -422,7 +454,7 @@
  	own, err := s.authOwnChunks(rec)
  	if err != nil {
  		return nil, err
-@@ -39889,14 +40060,21 @@
+@@ -39889,14 +40076,21 @@
  	return graphBodyFrom(rec, own)
  }
  
@@ -449,7 +481,7 @@
  	for i, c := range own {
  		sum, err := decodeHexSHA256(c.SHA256)
  		if err != nil {
-@@ -42063,8 +42241,9 @@
+@@ -42063,8 +42257,9 @@
  
  // reachOpts selects what a scan reports beyond the live sets.
  type reachOpts struct {
@@ -461,7 +493,7 @@
  	// cur, when set, hears about every current root once, after its manifest was
  	// judged: m is the decoded manifest when the root is sound, nil with a reason
  	// when its manifest could not be read, did not match the recorded digest or
-@@ -42098,6 +42277,7 @@
+@@ -42098,6 +42293,7 @@
  
  func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
  	deep, obs := o.deep, o.obs
@@ -469,7 +501,7 @@
  	res := reachabilityResult{
  		ReferencedManifests: map[string]bool{},
  		ManifestSHA:         map[string][32]byte{},
-@@ -42138,7 +42318,7 @@
+@@ -42138,7 +42334,7 @@
  	if err != nil {
  		return reachabilityResult{}, err
  	}
@@ -478,7 +510,7 @@
  		sort.Slice(curObjs, func(i, j int) bool {
  			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
  		})
-@@ -42168,7 +42348,7 @@
+@@ -42168,7 +42364,7 @@
  		uploads = s.reachUploadsLocked()
  		s.mu.Unlock()
  	}
@@ -487,7 +519,7 @@
  		slices.SortFunc(uploads, func(a, b reachUpload) int {
  			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(a.uploadID, b.uploadID))
  		})
-@@ -42202,7 +42382,7 @@
+@@ -42202,7 +42398,7 @@
  	if err != nil {
  		return reachabilityResult{}, err
  	}
@@ -496,7 +528,7 @@
  		sort.Slice(histObjs, func(i, j int) bool {
  			a, b := histObjs[i], histObjs[j]
  			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
-@@ -42328,7 +42508,7 @@
+@@ -42328,7 +42524,7 @@
  	seenManifest := make([]bool, len(uniq))
  	rctx := s.newRepReachCtx(&res)
  	actx := s.newAuthReachCtx(&res)
@@ -505,7 +537,7 @@
  	if o.graph != nil {
  		actx.onBody = o.graph.body
  		rctx.onRoot = o.graph.rep
-@@ -42355,6 +42535,9 @@
+@@ -42355,6 +42551,9 @@
  			if obs != nil {
  				obs(scope, bucket, key, m.chunkRefs())
  			}
@@ -515,7 +547,7 @@
  			return
  		}
  		for _, c := range refs {
-@@ -42365,6 +42548,9 @@
+@@ -42365,6 +42564,9 @@
  		if obs != nil {
  			obs(scope, bucket, key, refs)
  		}
@@ -525,7 +557,7 @@
  	}
  	mergeSteps := func(lo, hi int) {
  		for si := lo; si < hi; si++ {
-@@ -44120,10 +44306,10 @@
+@@ -44120,10 +44322,10 @@
  				run[1] = max(run[1], x[1])
  				continue
  			}
@@ -538,7 +570,7 @@
  	}
  }
  
-@@ -44196,7 +44382,7 @@
+@@ -44196,7 +44398,7 @@
  		}
  	}
  	if workers <= 1 {
@@ -547,7 +579,7 @@
  		defer h.close()
  		next := int32(0)
  		for q, j := range p.seqM {
-@@ -44226,7 +44412,7 @@
+@@ -44226,7 +44428,7 @@
  		wg.Add(1)
  		go func() {
  			defer wg.Done()
@@ -556,7 +588,7 @@
  			defer h.close()
  			for {
  				mu.Lock()
-@@ -44803,25 +44989,31 @@
+@@ -44803,25 +45005,31 @@
  // candidates themselves and each reference is a binary search, with no
  // digest-keyed map. It returns how many candidates were ranked.
  func localityOrder(cands []compactCandidate, walk func(rootObserver) error) (int, error) {
@@ -597,7 +629,7 @@
  		}
  	}
  	if err := walk(obs); err != nil {
-@@ -44942,8 +45134,10 @@
+@@ -44942,8 +45150,10 @@
  
  	res.Layout = opt.Layout.String()
  	if opt.Layout >= layoutLocality && len(cands) > 1 {
@@ -610,7 +642,7 @@
  			return err
  		})
  		if err != nil {
-@@ -45034,7 +45228,129 @@
+@@ -45034,7 +45244,129 @@
  		wire += n + packRecordBytes
  	}
  	physical := (wire + block - 1) / block * block
@@ -741,7 +773,7 @@
  }
  
  // ensureStoreFormat durably raises FORMAT.json to at least version v.
-@@ -45500,11 +45816,20 @@
+@@ -45500,11 +45832,20 @@
  	if b.limitHit {
  		return fail(errMaintStageBudget)
  	}
@@ -766,7 +798,7 @@
  	if err := b.w.Flush(); err != nil {
  		return fail(err)
  	}
-@@ -45516,10 +45841,10 @@
+@@ -45516,10 +45857,10 @@
  	switch {
  	case raw:
  		b.sum = root
@@ -779,7 +811,7 @@
  			return fail(err)
  		}
  		h.Sum(b.sum[:0])
-@@ -45528,7 +45853,7 @@
+@@ -45528,7 +45869,7 @@
  	}
  	b.w.close()
  	if !raw {
@@ -788,7 +820,7 @@
  	}
  	if _, err := b.f.Write(ft[:]); err != nil {
  		return fail(err)
-@@ -46761,28 +47086,77 @@
+@@ -46761,28 +47102,77 @@
  	return r.savingOf(u, es, limit)
  }
  
@@ -878,7 +910,7 @@
  		if e := es[i]; int64(e.logical) > rawSampleSlice && e.codec == packCodecRaw && !rawSampleWhole {
  			// DF116: a slice of a large record around the sampled byte. Reading whole records, a pack of
  			// 64 KiB-1 MiB records spent its budget on one: a model representation's pack sampled one
-@@ -46802,7 +47176,6 @@
+@@ -46802,7 +47192,6 @@
  			if err != nil {
  				return 0, err
  			}
@@ -886,7 +918,7 @@
  			lo := min(max(0, pos-rawSampleSlice/2), int64(e.logical)-rawSampleSlice)
  			buf := make([]byte, rawSampleSlice)
  			if _, err := pf.ReadAt(buf, int64(e.off)+lo); err != nil {
-@@ -50261,6 +50634,7 @@
+@@ -50261,6 +50650,7 @@
  	// live is the pass's live set (an undamaged mark only), kept only until
  	// maintRotateQuiet has priced the active segment with it (DF85).
  	live           *liveSet
@@ -894,7 +926,7 @@
  	ExpiredUploads int           `json:"expired_multipart_uploads,omitempty"`
  	RecordGroups   *AGReport     `json:"record_groups,omitempty"`
  	Pass           uint64        `json:"pass"`
-@@ -50423,10 +50797,10 @@
+@@ -50423,10 +50813,10 @@
  			s.maintRotate(tg, rep.Placement)
  			if quietOn && rep.Placement.RotatedBytes == 0 && rep.Placement.RotateError == "" {
  				s.rotSeq, s.rotSize = seq, size
@@ -907,7 +939,7 @@
  		}
  	}
  	if err == nil && rep.Deferred == "" && rep.Placement != nil && rep.Placement.PolicyError == "" {
-@@ -50515,7 +50889,7 @@
+@@ -50515,7 +50905,7 @@
  // beyond memory. While the rent accrues, the pass reports when it falls due
  // and the scheduled runner, which otherwise skips an idle store, wakes for it
  // then (maintIdleKey.due): no polling, and one seal per paid segment.
@@ -916,7 +948,7 @@
  	if s.segs == nil || s.segs.readOnly {
  		return
  	}
-@@ -50528,7 +50902,12 @@
+@@ -50528,7 +50918,12 @@
  	_, err := s.segs.rotate(func(sq uint64, entries []packEntry, sz int64) bool {
  		seq, size = sq, sz
  		g := s.rotGain
@@ -930,7 +962,7 @@
  			es = slices.Clone(entries)
  		}
  		return false
-@@ -50543,6 +50922,7 @@
+@@ -50543,6 +50938,7 @@
  	g := s.rotGain
  	if es != nil {
  		g = s.segPrice(seq, size, es, live, blockLog)
@@ -938,7 +970,7 @@
  		g.exact = quiet // every record predates the mark: none counted dead for being newer
  	} else if g.seq != seq || g.size != size {
  		g = segGain{seq: seq, size: size} // not priced (no undamaged mark): never due
-@@ -50590,12 +50970,16 @@
+@@ -50590,12 +50986,16 @@
  
  // segGain prices an active segment (seq, size) for maintRotateQuiet.
  type segGain struct {
@@ -961,7 +993,7 @@
  }
  
  // dueAt is when the segment's gain x quiet time reaches the rent; false when a
-@@ -50673,14 +51057,14 @@
+@@ -50673,14 +51073,14 @@
  // them from a delta mark; any other mark derives them with the root observer over the full scan, which (re)builds
  // the graph with the tier projection, and an explicit pass audits the graph's tiers against the observer's.
  func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, tg *tierTargets, rep *MaintReport) (reachabilityResult, error) {
@@ -979,7 +1011,7 @@
  		if err != nil {
  			s.markMemo.Store(nil)
  			return rr, err
-@@ -50725,7 +51109,7 @@
+@@ -50725,7 +51125,7 @@
  		s.graphPre.reps, overR = s.repTakeDirty()
  		s.graphPre.over = s.graphPre.over || overR
  		defer func() { s.graphPre = nil }()
@@ -988,7 +1020,7 @@
  		if err != nil || !rr.OK() {
  			s.graphDrop()
  			return rr, err
-@@ -50756,7 +51140,7 @@
+@@ -50756,7 +51156,7 @@
  		b.trackTiers(*track)
  	}
  	s.authTakeDirty() // the scan reads every record after this; a later change is in the next mark's log (DF82)
@@ -997,7 +1029,7 @@
  	if err != nil {
  		s.graphDrop()
  		return rr, err
-@@ -50778,11 +51162,7 @@
+@@ -50778,11 +51178,7 @@
  	}
  	gt := &tierTargets{g: g, tr: tr}
  	n := 0
@@ -1010,7 +1042,7 @@
  		if got, live := gt.of(sum); !live || got.t != w.t {
  			return fmt.Sprintf("audit: tiers (chunk %x: graph %v, scan %v)", sum[:6], got.t, w.t)
  		}
-@@ -50933,6 +51313,7 @@
+@@ -50933,6 +51329,7 @@
  	ep.live.Store(live.publish())
  	if rr.OK() {
  		rep.live = live
@@ -1018,7 +1050,7 @@
  	}
  	if err := ctx.Err(); err != nil {
  		return rep, err
-@@ -52194,12 +52575,7 @@
+@@ -52194,12 +52591,7 @@
  		// keep is the stored fraction of a candidate's bytes in the pack.
  		keep := 1.0
  		if opt.Compress && maintLooseSampleOn {
@@ -1032,7 +1064,7 @@
  		}
  		var alloc, packed, gain, taken int64
  		take, beyond := 0, 0
-@@ -52292,30 +52668,55 @@
+@@ -52292,30 +52684,55 @@
  // verified within the budget above; 0 when nothing could be sampled. DF101 priced a packed loose file at its
  // raw size, so only filesystem slack could pay for packing: authority pieces of 30-40 KiB never paid and
  // stayed loose and uncompressed for good (c-mix: 315 files, 12.0 MB allocated, 7.2 MB as DEFLATE).
@@ -1102,7 +1134,7 @@
  		if err != nil {
  			continue
  		}
-@@ -52342,18 +52743,32 @@
+@@ -52342,18 +52759,32 @@
  // (looseInv.compresses). Digest order is a random sample: while nearly all of it, or nothing, compresses, the
  // rest is taken to be alike, and a pass that found nothing leaves the next files of the order to the next pass.
  func (s *Store) looseCompressible(cands []looseCand, blockLog uint8, checkpoint func() error, rep *MaintReport) ([]looseCand, error) {
@@ -1139,7 +1171,7 @@
  			}
  			if probed == looseProbeSample && hits < 2 {
  				continue
-@@ -52367,10 +52782,16 @@
+@@ -52367,10 +52798,16 @@
  					return nil, err
  				}
  			}
@@ -1156,7 +1188,7 @@
  			_, codec := comp.encodeIndependent(buf[:n])
  			ok = codec != packCodecRaw
  			v.compresses[c.sum] = ok
-@@ -52382,7 +52803,7 @@
+@@ -52382,7 +52819,7 @@
  		}
  	}
  	rep.LooseDeferred += rest
@@ -1165,7 +1197,7 @@
  }
  
  // looseProbe reads up to two blocks, at a quarter and three quarters of a loose file, into buf. The bytes are
-@@ -54968,10 +55389,11 @@
+@@ -54968,10 +55405,11 @@
  // graph") answers from the graph's shares and the mark's transient roots instead (g set, want unused); masks are
  // then not kept (only `tier rebalance` reports them).
  type tierTargets struct {
@@ -1181,7 +1213,7 @@
  }
  
  // observer folds each root's requested tier into its chunks. The effective
-@@ -54993,6 +55415,26 @@
+@@ -54993,6 +55431,26 @@
  	}
  }
  
@@ -1208,7 +1240,7 @@
  // dest is the tier a carried record goes to; one no root names goes hot.
  func (tt *tierTargets) dest(sum [32]byte) tier {
  	if w, ok := tt.of(sum); ok {
-@@ -55014,6 +55456,11 @@
+@@ -55014,6 +55472,11 @@
  		}
  		return w, live
  	}
@@ -1220,7 +1252,7 @@
  	var hx [64]byte
  	hex.Encode(hx[:], sum[:])
  	w, ok := tt.want[string(hx[:])]
-@@ -56584,12 +57031,14 @@
+@@ -56584,12 +57047,14 @@
  // remotePage is one cached page. data and err are written once, before ready
  // closes; ready pages sit on the LRU list, pending ones only in the map.
  type remotePage struct {
@@ -1241,7 +1273,7 @@
  }
  
  // remoteRun is one fill GET in progress: which page it starts at, when it
-@@ -57052,6 +57501,10 @@
+@@ -57052,6 +57517,10 @@
  // acquire returns the pages first..last of key and the indexes of those the
  // caller must fetch (pending pages it now owns).
  func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []int64) {
@@ -1252,7 +1284,7 @@
  	pages := make([]*remotePage, 0, last-first+1)
  	var owned []int64
  	r.mu.Lock()
-@@ -57059,6 +57512,9 @@
+@@ -57059,6 +57528,9 @@
  	for i := first; i <= last; i++ {
  		k := remotePageKey{key, i}
  		if p := r.pages[k]; p != nil {
@@ -1262,7 +1294,7 @@
  			if p.prev != nil {
  				r.lruUnlink(p)
  				r.lruFront(p)
-@@ -57070,6 +57526,7 @@
+@@ -57070,6 +57542,7 @@
  			continue
  		}
  		p := &remotePage{k: k, ready: make(chan struct{})}
@@ -1270,7 +1302,7 @@
  		r.pages[k] = p
  		pages = append(pages, p)
  		owned = append(owned, i)
-@@ -57086,6 +57543,12 @@
+@@ -57086,6 +57559,12 @@
  
  var remoteBackgroundCtx = context.WithValue(context.Background(), remoteBackgroundKey{}, true)
  
@@ -1283,7 +1315,7 @@
  // remoteProgressKey carries a func(done, total int64) that an uncached read
  // calls as each remoteProgressBytes slice of its range arrives (scan windows).
  type remoteProgressKey struct{}
-@@ -57115,7 +57578,7 @@
+@@ -57115,7 +57594,7 @@
  		return // closing: the bytes still serve the scan; the caches take nothing
  	}
  	defer r.fills.doneDemand()
@@ -1292,7 +1324,7 @@
  	name := r.diskName(key)
  	var done []*remotePage
  	for _, idx := range owned {
-@@ -57126,7 +57589,9 @@
+@@ -57126,7 +57605,9 @@
  			// Like fill: a deep verify's whole-object pass, which follows the
  			// stream of every pack, reads these pages again; the memory cache
  			// alone holds less than one large store's offloaded packs.
@@ -1303,7 +1335,7 @@
  		}
  		done = append(done, p)
  	}
-@@ -57137,7 +57602,29 @@
+@@ -57137,7 +57618,29 @@
  
  // settle publishes fetched (or failed) pages and evicts down to the bound.
  func (r *remoteStore) settle(pages []*remotePage, err error) {
@@ -1334,7 +1366,7 @@
  	for _, p := range pages {
  		if err != nil {
  			p.err, p.data = err, nil
-@@ -57206,7 +57693,10 @@
+@@ -57206,7 +57709,10 @@
  			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
  			err := r.getInto(ctx, key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
  				if name != "" {
@@ -1346,7 +1378,7 @@
  				}
  				if i == 0 {
  					rr.firstAt.Store(time.Now().UnixNano())
-@@ -57260,9 +57750,10 @@
+@@ -57260,9 +57766,10 @@
  		return nil
  	}
  	first, last := off/remotePageBytes, (off+int64(len(p))-1)/remotePageBytes
@@ -1359,7 +1391,7 @@
  	}
  	if len(owned) > 0 {
  		if r.fills.startDemand() {
-@@ -57520,12 +58011,19 @@
+@@ -57520,12 +58027,19 @@
  // readahead and TIP's sequential estimator (Patterson et al. 1995) work the
  // same way: detect on a miss, keep a marker in the window, double.
  func (r *remoteStore) readahead(key string, size, off, end int64, miss bool) {
@@ -1380,7 +1412,7 @@
  			st = x
  			break
  		}
-@@ -57569,7 +58067,7 @@
+@@ -57569,7 +58083,7 @@
  	r.smu.Unlock()
  	if lo < hi {
  		r.stats.Readaheads.Add(1)
@@ -1389,7 +1421,7 @@
  	}
  }
  
-@@ -57600,6 +58098,10 @@
+@@ -57600,6 +58114,10 @@
  // GET carries several records; a store-wide budget of half the cache bounds
  // the bytes prefetched at once, and ranges past it are left to the reader.
  func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
@@ -1400,7 +1432,7 @@
  	if remoteCacheBytes <= 0 || len(ranges) == 0 {
  		return
  	}
-@@ -57633,7 +58135,7 @@
+@@ -57633,7 +58151,7 @@
  		if remoteAdmitHook != nil {
  			remoteAdmitHook()
  		}
@@ -1409,7 +1441,7 @@
  		r.stats.PrefetchPages.Add(int64(len(owned)))
  		if len(owned) == 0 {
  			r.ahead.Add(-bytes)
-@@ -57900,19 +58402,32 @@
+@@ -57900,19 +58418,32 @@
  
  // put stores page idx of the object cached as name (best effort).
  func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
@@ -1445,7 +1477,7 @@
  	}
  	c.used += c.slot()
  	c.mu.Unlock()
-@@ -57928,7 +58443,7 @@
+@@ -57928,7 +58459,7 @@
  	}()
  	c.mu.Lock()
  	ok := c.takeSpare(c.slot())
@@ -1454,7 +1486,7 @@
  		// The filesystem is short of space: give back half of the cache and
  		// skip the page unless that made room.
  		c.evictTo(name, c.used/2)
-@@ -57937,17 +58452,18 @@
+@@ -57937,17 +58468,18 @@
  	c.mu.Unlock()
  	if !ok {
  		c.stats.DiskSkips.Add(1)
@@ -1475,7 +1507,7 @@
  }
  
  // drop clears page idx of name so it reads as a miss.
-@@ -58294,9 +58810,10 @@
+@@ -58294,9 +58826,10 @@
  // remote overlay; otherwise it is the file itself.
  type packFile struct {
  	*os.File
@@ -1489,7 +1521,7 @@
  	// wins are the scan windows of a sequential uncached Read of an overlaid
  	// pack, in file order (DF55, F23-P1 bounded; DF80 pipelined): wins[0]
  	// serves the caller, the rest are fetched meanwhile. Empty when none is held.
-@@ -58640,6 +59157,9 @@
+@@ -58640,6 +59173,9 @@
  	if f.body == nil {
  		return f.File.ReadAt(p, off)
  	}
@@ -1499,7 +1531,42 @@
  	return f.body.readAt(f.File, p, off, f.cached)
  }
  
-@@ -59419,16 +59939,12 @@
+@@ -59397,14 +59933,32 @@
+ 	if err != nil {
+ 		return rep, err
+ 	}
++	ctx := cmp.Or(opt.ctx, context.Background())
++	var fence func() error
+ 	if opt.Apply {
+ 		// A protected restore, an artifact or a copied owner directory must
+ 		// not publish bodies the real owner would collect as orphans (DF38).
+-		if _, err := remoteRoleCheck(s.root, "offload", false); err != nil {
++		m, err := remoteRoleCheck(s.root, "offload", false)
++		if err != nil {
+ 			return rep, err
+ 		}
++		if m != nil {
++			// A superseded owner keeps its directory binding: only the registry
++			// tells it that another directory took the repository over. Its
++			// objects would be orphans to the new owner, and replacing a local
++			// pack with a stub of one loses the pack (F48). The registry is
++			// read before any upload and again before each group's stubs.
++			fence = func() error {
++				if _, _, err := ownerRegistry(ctx, s.root, rs, m); err != nil {
++					return fmt.Errorf("remote offload refused: %w", err)
++				}
++				return nil
++			}
++			if err := fence(); err != nil {
++				return rep, err
++			}
++		}
+ 	}
+-	ctx := cmp.Or(opt.ctx, context.Background())
+ 	if !opt.online {
+ 		s.sealSegments()
+ 	}
+@@ -59419,16 +59973,12 @@
  	skipCohorts := opt.ignoreCohorts || opt.online && remoteBundleHold > 0
  	owners := map[int32]map[string]struct{}{}
  	keptEpoch := s.offloadRootsEpoch.Load()
@@ -1518,7 +1585,7 @@
  			loc, ok := st.lookup(sum)
  			if !ok || st.packs[loc.pack].tier != tierCold {
  				continue
-@@ -59442,7 +59958,7 @@
+@@ -59442,7 +59992,7 @@
  				set[root] = struct{}{}
  			}
  		}
@@ -1527,7 +1594,40 @@
  	if err != nil {
  		return rep, err
  	}
-@@ -105582,8 +106098,32 @@
+@@ -59529,7 +60079,7 @@
+ 			}
+ 			l.release()
+ 		}
+-		size, verified, stubs, err := s.offloadObject(ctx, rs, g, opt.online)
++		size, verified, stubs, err := s.offloadObject(ctx, rs, g, opt.online, fence)
+ 		rep.ObjectBytes += size
+ 		rep.VerifyBytes += verified
+ 		rep.StubBytes += stubs
+@@ -59558,7 +60108,10 @@
+ 
+ // offloadObject uploads one group as one object, verifies it, and publishes
+ // each member's sidecar and stub.
+-func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool) (size, verified, stubs int64, err error) {
++// fence, if set, runs after the verified read-back and before the first local
++// change: an error leaves every member pack local (the object is an orphan,
++// collected after its grace).
++func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool, fence func() error) (size, verified, stubs int64, err error) {
+ 	var readers []io.Reader
+ 	var files []*os.File
+ 	defer func() {
+@@ -59618,6 +60171,11 @@
+ 		return size, size, 0, fmt.Errorf("remote: %s read back with a different SHA-256; nothing was published", key)
+ 	}
+ 	fireTestHook(hookRemoteVerified)
++	if fence != nil {
++		if err := fence(); err != nil {
++			return size, size, 0, err
++		}
++	}
+ 	if online {
+ 		lease := s.tryReaderLease()
+ 		if lease == nil {
+@@ -105582,8 +106140,32 @@
  // elsewhere in the base inside a region that changed in place; as literals, residual extension can carry the
  // surrounding diagonal across them (xdResidProgram). The caller keeps whichever coded program is smaller.
  func xdDemote(ops []xdOp, tgt []byte, tpos int64) []xdOp {
@@ -1561,7 +1661,7 @@
  	any := false
  	for _, o := range ops {
  		if o.base >= 0 {
-@@ -107747,10 +108287,10 @@
+@@ -107747,10 +108329,10 @@
  		c.pf = make(chan struct{}, authPrefetchWorkers)
  	}
  	var budget int64
@@ -1575,7 +1675,7 @@
  		// The piece's flight is registered here, before its probe, not on the worker: until a worker ran,
  		// ReadAt and later prefetch calls would otherwise find it neither held nor in flight and probe the
  		// store chunk cache for it again, counting a miss per probe (DF79).
-@@ -108121,19 +108661,57 @@
+@@ -108121,19 +108703,57 @@
  // pieceSeq reads a byte range of a sequence of verified chunks, holding the
  // last one decoded (in a ranged context, possibly only some of its blocks).
  type pieceSeq struct {
@@ -1642,7 +1742,7 @@
  		q.size += p.Len
  	}
  	return q
-@@ -108141,14 +108719,62 @@
+@@ -108141,14 +108761,62 @@
  
  // fork is a reader of the same bytes with a cursor of its own; it may be taken while q is read.
  func (q *pieceSeq) fork() *pieceSeq {
@@ -1708,7 +1808,7 @@
  		hi := min(q.pieces[i].Len, lo+int64(len(p)-n))
  		if i != q.lastI || lo < q.lastAt || hi > q.lastAt+int64(len(q.last)) {
  			var data []byte
-@@ -108161,7 +108787,7 @@
+@@ -108161,7 +108829,7 @@
  			if err != nil {
  				return n, err
  			}
@@ -1717,7 +1817,7 @@
  		}
  		c := copy(p[n:], q.last[lo-q.lastAt:])
  		n += c
-@@ -109963,12 +110589,12 @@
+@@ -109963,12 +110631,12 @@
  }
  
  func (s *Store) newAuthPieceWriter() *authPieceWriter {
@@ -1732,7 +1832,7 @@
  }
  
  // authPieceSink is where a record of about size bytes stages its pieces (DF116): packs, as an ordinary ingest
-@@ -109986,6 +110612,17 @@
+@@ -109986,6 +110654,17 @@
  func (w *authPieceWriter) Write(p []byte) (int, error) {
  	total := len(p)
  	for len(p) > 0 && w.err == nil {
@@ -1750,7 +1850,7 @@
  		k := copy(w.buf[len(w.buf):xdPieceSize], p)
  		w.buf, p = w.buf[:len(w.buf)+k], p[k:]
  		if len(w.buf) == xdPieceSize {
-@@ -110012,30 +110649,36 @@
+@@ -110012,30 +110691,36 @@
  	if len(w.buf) == 0 || w.err != nil {
  		return
  	}
@@ -1794,7 +1894,7 @@
  }
  
  // finish finalizes the pieces and flushes them when writing to CAS.
-@@ -113110,7 +113753,20 @@
+@@ -113110,7 +113795,20 @@
  	}
  	c.mu.Unlock()
  	e.once.Do(func() {
@@ -1816,7 +1916,7 @@
  		c.mu.Lock()
  		defer c.mu.Unlock()
  		e.x, e.err = x, err
-@@ -113118,7 +113774,7 @@
+@@ -113118,7 +113816,7 @@
  			delete(c.m, sha)
  			return
  		}
@@ -1825,7 +1925,7 @@
  		if e.cost > c.budget {
  			delete(c.m, sha)
  			return
-@@ -113710,8 +114366,37 @@
+@@ -113710,8 +114408,37 @@
  		}
  	}
  	// Same-key neighbours are always worth a trial: version histories are the common case.
@@ -1865,7 +1965,7 @@
  	}
  	type cs struct{ j, n int }
  	var all []cs
-@@ -119211,6 +119896,8 @@
+@@ -119211,6 +119938,8 @@
  	cprice      []int64
  	cpacked     []bool
  	layoutOrder []int32
@@ -1874,7 +1974,7 @@
  	csha        [][32]byte
  	clen        []int64
  	craw        []bool  // stored (or priced) without compression
-@@ -120085,7 +120772,8 @@
+@@ -120085,7 +120814,8 @@
  	var packedCost, looseCost, looseTail int64
  	var rawAlready, rawLoose, storedAlready, storedLoose int64
  	var doneAlready, doneLoose int64
@@ -1884,7 +1984,7 @@
  	var batchAlready, batchLoose int
  	round := func(n int64) int64 { return ((n + g.block - 1) / g.block) * g.block }
  	for _, c := range g.layoutOrder {
-@@ -120109,6 +120797,17 @@
+@@ -120109,6 +120839,17 @@
  		storedLoose += g.cprice[c]
  		if batchLoose == 0 {
  			looseCost += round(g.clen[c])
@@ -1902,7 +2002,7 @@
  		}
  		if rawLoose >= target {
  			if batchLoose > 0 {
-@@ -120127,6 +120826,9 @@
+@@ -120127,6 +120868,9 @@
  	} else if storedLoose > 0 {
  		file := storedLoose + packHeaderSize + packFooterSize
  		price := round(file)
@@ -1912,7 +2012,7 @@
  		switch {
  		case rawLoose >= target/packMinFraction:
  			doneLoose = price
-@@ -121398,16 +122100,43 @@
+@@ -121398,16 +122142,43 @@
  	return out
  }
  
@@ -1958,7 +2058,7 @@
  		un := g.nodes[u]
  		if u == v || !un.newest || un.sk == nil || un.size > xdMaxObject || slices.Contains(singles, u) {
  			continue
-@@ -121544,6 +122273,8 @@
+@@ -121544,6 +122315,8 @@
  	// Sketches (one read per node); CDC alternatives of record-holding nodes are priced from the bytes.
  	inv := map[uint64][]int32{}
  	byKey := map[string][]int32{}
@@ -1967,7 +2067,7 @@
  	region := pol.Discovery == "region" && pol.discover == nil
  	g.disc = &DiscoveryStats{Method: pol.Discovery, Contents: len(eligible)}
  	if pol.discover != nil {
-@@ -121663,6 +122394,9 @@
+@@ -121663,6 +122436,9 @@
  		}
  		k := nd.obj.bucket + "\x00" + nd.obj.key
  		byKey[k] = append(byKey[k], v)
@@ -1977,7 +2077,7 @@
  	}
  	g.vops = map[int32]map[int32][]dwDcoreOp{}
  	if region {
-@@ -121681,6 +122415,10 @@
+@@ -121681,6 +122457,10 @@
  	}
  	g.disc.ExtractSeconds = time.Since(tx).Seconds()
  	comp := newCompressor(!pol.PriceCurrentStorage)
@@ -1988,7 +2088,7 @@
  	if pol.AllowDelta {
  		// DF28: shortlists are verified a block of targets ahead, base-major (warmVerify). A work budget spends in
  		// target order; warmVerify then stops at the targets the rest of it will not reach (DF125).
-@@ -121767,7 +122505,7 @@
+@@ -121767,7 +122547,7 @@
  					}
  				}
  				if pol.Order == "newest" && pol.discover == nil && !pol.noRootCand {
@@ -1997,7 +2097,7 @@
  				}
  				if pol.observeDiscovery != nil {
  					pol.observeDiscovery(g, v, cs)
-@@ -123522,6 +124260,9 @@
+@@ -123522,6 +124302,9 @@
  func (g *rgGraph) partition() {
  	n := len(g.nodes)
  	if g.pol.JointPlacement && n > 0 {
@@ -2007,7 +2107,7 @@
  		g.layoutOrder = make([]int32, len(g.csha))
  		for i := range g.layoutOrder {
  			g.layoutOrder[i] = int32(i)
-@@ -125503,14 +126244,29 @@
+@@ -125503,14 +126286,29 @@
  	if c.freshBytes == 0 && len(c.gone) == 0 && !merge {
  		return
  	}
@@ -2044,7 +2144,7 @@
  	}
  	old, oldBytes := c.segs, c.segBytes
  	if merge {
-@@ -125573,18 +126329,18 @@
+@@ -125573,18 +126371,18 @@
  //
  // BEGIN rgProducerSums
  var rgProducerSums = map[byte]string{
@@ -2071,16 +2171,16 @@
  	'Z': "",
  }
  
-@@ -125594,7 +126350,7 @@
+@@ -125594,7 +126392,7 @@
  // from. Do not edit by hand.
  //
  // BEGIN rgProducerSource
 -const rgProducerSource = "d3ea7c59a75a2de8d029d2e47f55bdc61abd48af4565f735215d4b477c5d6f70"
-+const rgProducerSource = "a7b3f2040f268afae34f727dbeda1cdfd6d80fd156e352c79a36170fe35e2562"
++const rgProducerSource = "57b1d2c2e7f1b995b9bdf691754d21d61eb540f1d0b187bc062c25ff257cecf1"
  
  // END rgProducerSource
  
-@@ -132737,7 +133493,7 @@
+@@ -132737,7 +133535,7 @@
  	held    [winSegs]int64 // bytes in each
  	tot     int64
  	flights map[winKey]*winFlight
@@ -2089,7 +2189,7 @@
  	ghostQ  []winKey
  }
  
-@@ -132767,7 +133523,7 @@
+@@ -132767,7 +133565,7 @@
  func newWinCache(budget int64) *winCache {
  	c := &winCache{budget: budget}
  	for i := range c.sh {
@@ -2098,7 +2198,7 @@
  	}
  	return c
  }
-@@ -132821,12 +133577,14 @@
+@@ -132821,12 +133619,14 @@
  }
  
  // remember notes a first touch of k. Called with mu held.
@@ -2115,7 +2215,7 @@
  	sh.ghostQ = append(sh.ghostQ, k)
  }
  
-@@ -132933,13 +133691,17 @@
+@@ -132933,13 +133733,17 @@
  
  // repRangeCached is repRangeReader through the window cache of a served range.
  func repRangeCached(call *repCall, off, n int64) (func(w io.Writer) error, error) {
@@ -2134,7 +2234,7 @@
  		produce, err := repRangeReader(call, off, n)
  		if err == nil && produce == nil {
  			err = fmt.Errorf("%w: no range reader", errRepUnsupported)
-@@ -132954,6 +133716,10 @@
+@@ -132954,6 +133758,10 @@
  // claim is the one step a range reader takes at window k: its bytes (a hit), a flight to wait for, a flight the
  // caller now owns and must land (mine: k was touched before, or scan), or nothing (a first touch, now remembered).
  func (c *winCache) claim(k winKey, scan bool) (data []byte, f *winFlight, mine bool) {
@@ -2145,7 +2245,7 @@
  	sh := c.shard(k)
  	sh.mu.Lock()
  	defer sh.mu.Unlock()
-@@ -132969,10 +133735,17 @@
+@@ -132969,10 +133777,17 @@
  	} else if f := sh.flights[k]; f != nil {
  		c.st.joins.Add(1)
  		return nil, f, false
@@ -2167,7 +2267,7 @@
  	}
  	f = &winFlight{done: make(chan struct{})}
  	sh.flights[k] = f
-@@ -133025,6 +133798,12 @@
+@@ -133025,6 +133840,12 @@
  // codec twice per window, ten times the CPU of a whole read; now a window it misses is decoded with those up to ahead
  // bytes past its end, and the requests that follow are copies.
  func winRangeReader(c *winCache, id [32]byte, size, off, n, ahead int64, read func(off, n int64, w io.Writer) error) func(w io.Writer) error {
@@ -2180,7 +2280,7 @@
  	return func(w io.Writer) error {
  		end := off + n
  		emit := func(k int64, data []byte) error {
-@@ -133078,7 +133857,12 @@
+@@ -133078,7 +133899,12 @@
  		}
  		k := off / winSize
  		for ; k*winSize < end; k++ {
@@ -2194,7 +2294,7 @@
  			if mine {
  				if direct >= 0 {
  					if err := flush(k); err != nil {
-@@ -135801,7 +136585,7 @@
+@@ -135801,7 +136627,7 @@
  	}
  	cc := e.call(m.Child, child, c.depth+1, c.path, nil)
  	cc.work = c.decodeWork()
@@ -2203,7 +2303,7 @@
  	if err != nil {
  		return err
  	}
-@@ -137131,17 +137915,18 @@
+@@ -137131,17 +137957,18 @@
  // Index is an immutable anchor table over one or more base regions. It may be
  // shared by concurrent Match calls and reused across targets.
  type dwDcoreIndex struct {
@@ -2233,7 +2333,7 @@
  	// Stats from the build (not used for correctness).
  	Anchors, Dropped int
  	touch            uint64 // insertMixed's prefetch loads land here (unused)
-@@ -137188,6 +137973,10 @@
+@@ -137188,6 +138015,10 @@
  // dwDcoreBuildIndexN is BuildIndexInto with workers goroutines hashing a stepped index's anchors; the inserts keep
  // their order, so the index does not depend on workers.
  func dwDcoreBuildIndexN(bases [][]byte, p dwDcoreParams, recycle *[]uint64, workers int) (*dwDcoreIndex, error) {
@@ -2244,7 +2344,7 @@
  	if !p.valid() || len(bases) > dwDcore_maxBases {
  		return nil, dwDcoreErrParams
  	}
-@@ -137205,7 +137994,9 @@
+@@ -137205,7 +138036,9 @@
  	x := &dwDcoreIndex{p: p, bases: bases, starts: starts, total: total}
  	x.density()
  	tbits := x.tableBits()
@@ -2255,7 +2355,7 @@
  		x.table = (*recycle)[:1<<tbits]
  		clear(x.table)
  	} else {
-@@ -137319,6 +138110,17 @@
+@@ -137319,6 +138152,17 @@
  // batch: those loads are independent, so their cache misses are in flight together (a software prefetch; the
  // sum only keeps them from being dropped), and the inserts that follow find their lines cached.
  func (x *dwDcoreIndex) insertMixed(ms []uint64, offs []int64) {
@@ -2273,7 +2373,7 @@
  	var touch uint64
  	for _, m := range ms {
  		touch += x.table[m>>x.tshift]
-@@ -137356,6 +138158,48 @@
+@@ -137356,6 +138200,48 @@
  	x.Dropped++
  }
  
@@ -2322,7 +2422,7 @@
  // locate maps a virtual offset to (base, offset).
  func (x *dwDcoreIndex) locate(v int64) (int, int64) {
  	bi := 0
-@@ -137433,7 +138277,7 @@
+@@ -137433,7 +138319,7 @@
  		}
  	}
  	hb, hoff, hend := -1, int64(0), 0 // previous COPY: base, base end, target end
@@ -2331,7 +2431,7 @@
  		h := x.hash0(t)
  		for i := 0; i+w <= len(t); {
  			n, back, bi, off := 0, 0, 0, int64(0)
-@@ -137826,6 +138670,9 @@
+@@ -137826,6 +138712,9 @@
  // bestNear scores a candidate farther than dwDcoreNearRadius from the virtual offset hint (or any candidate
  // without a hint) loc bytes below its length; loc = 0 is best.
  func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
@@ -2341,7 +2441,7 @@
  	m := dwDcore_mix64(h)
  	slot := m >> x.tshift
  	tag := (m >> 8) & 0xffffff
-@@ -137863,6 +138710,44 @@
+@@ -137863,6 +138752,44 @@
  	return
  }
  
@@ -2386,7 +2486,7 @@
  // Candidate is one possible set of delta bases for a target.
  type dwDcoreCandidate struct {
  	ID    int
-@@ -138922,6 +139807,43 @@
+@@ -138922,6 +139849,43 @@
  // dictionaries). Residual copies read only the base bytes next to each literal.
  func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcore_pageView, bsize int64, resid, demote bool) (byte, []byte) {
  	f := xdEncFrame{tpos: tpos, span: span}
