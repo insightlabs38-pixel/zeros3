@@ -1,0 +1,16 @@
+set	family	source	package	member	kind	n
+dev	esbuild-elf	npm	@esbuild/linux-x64	package/bin/esbuild	hist	8
+dev	rollup-node	npm	@rollup/rollup-linux-x64-gnu	package/rollup.linux-x64-gnu.node	hist	8
+dev	mdnbcd-json	npm	@mdn/browser-compat-data	package/data.json	hist	6
+dev	rspack-node	npm	@rspack/binding-linux-x64-gnu	package/rspack.linux-x64-gnu.node	hist	3
+dev	biome-elf	npm	@biomejs/cli-linux-x64	package/biome	hist	4
+dev	vue-js	npm	vue	package/dist/vue.global.js	hist	8
+dev	echarts-tgz	npm	echarts	*	opaque	5
+dev	sqlalchemy-whl	pypi	sqlalchemy	cp312-cp312-manylinux*x86_64.whl	opaque	5
+hold	workerd-elf	npm	@cloudflare/workerd-linux-64	package/bin/workerd	hist	3
+hold	astgrep-node	npm	@ast-grep/napi-linux-x64-gnu	package/ast-grep-napi.linux-x64-gnu.node	hist	6
+hold	maplibre-js	npm	maplibre-gl	package/dist/maplibre-gl-dev.js	hist	8
+hold	svelte-js	npm	svelte	package/compiler/index.js	hist	8
+hold	tabler-json	npm	@iconify-json/tabler	package/icons.json	hist	6
+hold	highcharts-tgz	npm	highcharts	*	opaque	4
+hold	numpy-whl	pypi	numpy	cp312-cp312-manylinux*x86_64.whl	opaque	4
