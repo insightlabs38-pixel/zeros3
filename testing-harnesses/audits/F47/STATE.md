@@ -2,7 +2,7 @@
 
 Status: active
 Owner token: ff1052cb05ab55f7b7e2b38a37331354
-Lease: expires 2026-12-22T11:37:49Z (renewed every <=45 min)
+Lease: expires 2026-12-22T12:18:01Z (renewed every <=45 min)
 Branch: audit/f47-closure-aware-erasure, directory testing-harnesses/audits/F47 only. Branch base 71678f1da (audit base used by F31-F46).
 Engine pin: research/next 16e2c0091e15e3f84b175f8d3c3f247f2bf6212c (DF126_COMPLETE DF127_COMPLETE, engine blob ca0edac9). PARTIALLY
 qualified: on ff51aaf9 (same engine blob) validate.sh fast passed (2187 pass, 0 fail); authority exited 1 on one skip outside policy
