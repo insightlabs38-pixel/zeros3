@@ -1,0 +1,7 @@
+set	family	source	package	member	kind	n
+holdout	tauri-node	npm	@tauri-apps/cli-linux-x64-gnu	package/cli.linux-x64-gnu.node	hist	8
+holdout	threejs-js	npm	three	package/build/three.module.js	hist	8
+holdout	plotly-js	npm	plotly.js-dist	package/plotly.js	hist	8
+holdout	emoji-json	npm	emoji-datasource	package/emoji.json	hist	8
+holdout	oxc-node	npm	@oxc-parser/binding-linux-x64-gnu	package/parser.linux-x64-gnu.node	hist	8
+holdout	cryptography-whl	pypi	cryptography	cp311-abi3-manylinux_2_34_x86_64.whl	opaque	8

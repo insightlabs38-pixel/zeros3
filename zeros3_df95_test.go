@@ -214,14 +214,28 @@ func df95RefWhole(g *rgGraph, e *rgEval, v int32) float64 {
 	t := df95NewRef()
 	t.whole = true
 	df95RefTouchRead(g, e, v, 0, nd.size, t, 0)
-	var recs, dec int64
+	var recs, dec, raw, prog int64
 	for c := range t.m {
 		if c >= 0 {
 			recs++
+			if g.cprog[c] {
+				prog += g.clen[c]
+			} else if g.craw[c] {
+				raw += g.clen[c]
+			}
 			if !g.craw[c] {
 				dec += g.clen[c]
 			}
 		}
+	}
+	if w := g.model.Whole; *t.replay == 0 { // DF129
+		var infl int64
+		for c := range t.m {
+			if c >= 0 && !g.cprog[c] && !g.craw[c] {
+				infl += g.clen[c]
+			}
+		}
+		return g.model.Fixed + float64(recs)*w.Rec + float64(nd.size)*w.Out + float64(raw)*w.Raw + float64(infl)*w.Infl + float64(prog)*w.Prog
 	}
 	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + *t.replay
 }
@@ -242,6 +256,7 @@ func df95RandGraph(r *mrand.Rand) (*rgGraph, []int32) {
 		g.clen = append(g.clen, l)
 		g.cphys = append(g.cphys, l/2+1)
 		g.craw = append(g.craw, r.IntN(3) == 0)
+		g.cprog = append(g.cprog, l%4 == 0)
 		g.ext = append(g.ext, 0)
 	}
 	sizes := make([]int64, n)

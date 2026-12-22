@@ -1,0 +1,17 @@
+//go:build df129lab
+
+package main
+
+import (
+	"os"
+	"strings"
+)
+
+// DF129_OFF switches parts of the candidate off: whole (DF129 whole-read price), pend (pending compression writes).
+func init() {
+	off := os.Getenv("DF129_OFF")
+	if strings.Contains(off, "whole") {
+		rgDefaultModel.Whole = rgWholeModel{}
+	}
+	rgPendingWrites = !strings.Contains(off, "pend")
+}

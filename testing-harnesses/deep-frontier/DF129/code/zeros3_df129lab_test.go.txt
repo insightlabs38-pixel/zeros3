@@ -1,0 +1,466 @@
+//go:build df129lab
+
+package main
+
+// DF129 lifecycle lab: copy to the repository root as zeros3_df129lab_test.go for a run (tag df129lab), never commit it there.
+// It drives the real scheduler, optimizer slices and online passes in process, with a simulated clock for the settle time.
+//
+//	DF129_DIRS   corpus directories (DF125 layout: DIR/hist/<family>/<NN>...), comma separated; "gen" adds generated families
+//	DF129_FAMS   families to use (default all hist and opaque ones)
+//	DF129_SCEN   scenario: append | slide | bulk | over | vdir | fork | lone (see df129Events)
+//	DF129_KEEP   N of keep-last-N
+//	DF129_ARM    label; DF129_POL JSON merged over the serving policy
+//	DF129_OUT    JSON lines; DF129_READS=1 measures every live object's first whole read (one core, caches emptied) per epoch
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type df129Ev struct {
+	put  map[string][]byte
+	del  []string
+	keep int // prune history to this many versions after the epoch (-1: none)
+}
+
+func df129Env(k, d string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return d
+}
+
+func df129Load(t *testing.T) (names []string, fam map[string][][]byte) {
+	fam = map[string][][]byte{}
+	want := os.Getenv("DF129_FAMS")
+	for _, d := range strings.Split(os.Getenv("DF129_DIRS"), ",") {
+		if d == "gen" {
+			r := rand.New(rand.NewPCG(129, 1))
+			for range 8 { // incompressible control
+				b := make([]byte, 2<<20)
+				for i := range b {
+					b[i] = byte(r.Uint32())
+				}
+				fam["ctl-random"] = append(fam["ctl-random"], b)
+			}
+			continue
+		}
+		for _, k := range []string{"hist", "opaque"} {
+			ps, _ := filepath.Glob(filepath.Join(d, k, "*", "*"))
+			sort.Strings(ps)
+			for _, p := range ps {
+				n := filepath.Base(filepath.Dir(p))
+				b, err := os.ReadFile(p)
+				mustOK(t, err)
+				fam[n] = append(fam[n], b)
+			}
+		}
+	}
+	for n := range fam {
+		if want != "" && !slices.Contains(strings.Split(want, ","), n) {
+			delete(fam, n)
+			continue
+		}
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	if len(names) == 0 {
+		t.Skip("set DF129_DIRS")
+	}
+	return
+}
+
+// df129Events: every scenario is a list of epochs over the same families, so arms see the same logical state.
+func df129Events(scen string, keep int, names []string, fam map[string][][]byte) (ev []df129Ev) {
+	n := 0
+	for _, f := range names {
+		n = max(n, len(fam[f]))
+	}
+	at := func(e int) df129Ev { return df129Ev{put: map[string][]byte{}, keep: -1} }
+	key := func(f string, i int) string {
+		if scen == "vdir" {
+			return fmt.Sprintf("%s/v%02d/body", f, i)
+		}
+		if scen == "over" {
+			return f + "/current"
+		}
+		return fmt.Sprintf("rel/%s/%02d", f, i)
+	}
+	for e := range n {
+		x := at(e)
+		for _, f := range names {
+			if e < len(fam[f]) {
+				x.put[key(f, e)] = fam[f][e]
+			}
+			if (scen == "slide" || scen == "vdir") && e >= keep && e-keep < len(fam[f]) && e < len(fam[f]) {
+				x.del = append(x.del, key(f, e-keep))
+			}
+		}
+		if scen == "over" {
+			x.keep = keep - 1 // archived versions
+		}
+		ev = append(ev, x)
+	}
+	switch scen {
+	case "bulk": // retire all but the newest keep at once
+		x := at(n)
+		for _, f := range names {
+			for i := range max(len(fam[f])-keep, 0) {
+				x.del = append(x.del, key(f, i))
+			}
+		}
+		ev = append(ev, x)
+	case "lone": // one old release is held for good, everything else goes
+		x := at(n)
+		for _, f := range names {
+			for i := range fam[f] {
+				if i != 1 {
+					x.del = append(x.del, key(f, i))
+				}
+			}
+		}
+		ev = append(ev, x)
+	case "fork": // a branch copies half the history under another directory, then the origin retires
+		x, y := at(n), at(n+1)
+		for _, f := range names {
+			m := len(fam[f])
+			for i := m / 2; i < m; i++ {
+				x.put[fmt.Sprintf("branch/%s/%02d", f, i)] = fam[f][i]
+			}
+			for i := range m - 1 {
+				y.del = append(y.del, key(f, i))
+			}
+		}
+		ev = append(ev, x, y)
+	}
+	return append(ev, at(0)) // a quiet epoch: what the last change left behind
+}
+
+func df129CPU() float64 {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return float64(ru.Utime.Nano()+ru.Stime.Nano()) / 1e9
+}
+
+func df129Wrote() (n int64) {
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		if v, ok := strings.CutPrefix(l, "write_bytes: "); ok {
+			n, _ = strconv.ParseInt(v, 10, 64)
+		}
+	}
+	return
+}
+
+func df129Alloc(root string) (auth, plan int64) {
+	filepath.Walk(root, func(p string, fi os.FileInfo, err error) error {
+		if err != nil {
+			return nil
+		}
+		n := fi.Sys().(*syscall.Stat_t).Blocks * 512
+		rel, _ := filepath.Rel(root, p)
+		switch strings.SplitN(rel, "/", 2)[0] {
+		case rgPlanCacheDir:
+			plan += n
+		case "journal":
+		default:
+			auth += n
+		}
+		return nil
+	})
+	return
+}
+
+// df129Shape summarizes the authority graph: forms and depths of live contents, and the records no live content names
+// (ghosts: retired bases that dependents hold) with the piece bytes only they pay for.
+func df129Shape(t *testing.T, s *Store) (m map[string]any, forms map[string]string) {
+	m, forms = map[string]any{}, map[string]string{}
+	live := map[[32]byte]string{}
+	chunks := map[string]bool{}
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		live[sha] = lm.key
+		if r, _ := s.authLoad(sha); r == nil {
+			for _, c := range lm.man.Chunks {
+				chunks[c.SHA256] = true
+			}
+		}
+		return nil
+	}))
+	files, err := s.authFiles()
+	mustOK(t, err)
+	n := map[string]int{}
+	recs := map[[32]byte]*authRecord{}
+	for _, f := range files {
+		r, err := s.authLoad(f)
+		mustOK(t, err)
+		if r != nil {
+			recs[f] = r
+		}
+	}
+	for sha, k := range live {
+		r := recs[sha]
+		if r == nil || r.Form == authFormPin {
+			n["cdc"]++
+			forms[k] = "cdc"
+			continue
+		}
+		if r.Form == authFormRep {
+			n["rep"]++
+		} else {
+			n["delta"]++
+		}
+		forms[k] = fmt.Sprintf("f%d.d%d", r.Form, r.Depth)
+		for _, b := range r.Bases {
+			w := live[b.SHA]
+			if w == "" {
+				w = "GHOST"
+			}
+			forms[k] += "<" + w[strings.LastIndexByte(w, '/')+1:]
+		}
+		n[fmt.Sprintf("d%d", r.Depth)]++
+		for _, p := range r.Pieces {
+			chunks[fmt.Sprintf("%x", p.SHA)] = true
+		}
+	}
+	var gb, gl int64
+	for sha, r := range recs {
+		if _, ok := live[sha]; ok {
+			continue
+		}
+		used := slices.ContainsFunc(files, func(f [32]byte) bool {
+			return recs[f] != nil && slices.ContainsFunc(recs[f].Bases, func(b xdBaseRef) bool { return b.SHA == sha })
+		})
+		if !used {
+			continue
+		}
+		n["ghosts"]++
+		gl += r.Size
+		for _, p := range r.Pieces {
+			if h := fmt.Sprintf("%x", p.SHA); !chunks[h] {
+				chunks[h] = true
+				gb += s.physChunk(p.SHA, p.Len, map[[32]byte]int64{}, false)
+			}
+		}
+	}
+	for k, v := range n {
+		m[k] = v
+	}
+	m["ghost_logical"], m["ghost_bytes"] = gl, gb
+	return
+}
+
+func df129Read(t *testing.T, s *Store, lm liveMan) float64 {
+	s.ccache.purge()
+	s.xdprogs.purge()
+	c0 := df129CPU()
+	rd := s.openObjectReader(lm.man, byteRange{0, lm.man.TotalLength - 1})
+	h := sha256.New()
+	for {
+		b, err := rd.next()
+		if err == io.EOF || err != nil && err.Error() == "EOF" {
+			break
+		}
+		mustOK(t, err)
+		h.Write(b)
+	}
+	rd.close()
+	if fmt.Sprintf("%x", h.Sum(nil)) != lm.man.ObjectSHA256 {
+		t.Fatal(lm.key, "not exact")
+	}
+	return (df129CPU() - c0) * 1e3
+}
+
+// df129Model prices every live content's current form: the read model's whole-read cost and the work it counts (MB returned,
+// of raw and compressed pins, of delta programs; records; depth).
+func df129Model(t *testing.T, s *Store, pol OptimizePolicy) map[string][]float64 {
+	pol = pol.norm()
+	pol.noPlanCache = true
+	g, err := s.rgBuild(context.Background(), pol)
+	mustOK(t, err)
+	defer g.close()
+	prog := map[int32]bool{}
+	for _, nd := range g.nodes {
+		for _, o := range nd.opts {
+			if (o.kind == rgDelta || o.kind == rgKeep) && !o.chunky && len(o.bases) > 0 {
+				for _, c := range o.comps {
+					prog[c] = true
+				}
+			}
+		}
+	}
+	e := newRGEval(g, g.currentSel())
+	out := map[string][]float64{}
+	for i, nd := range g.nodes {
+		if !nd.live {
+			continue
+		}
+		us := g.wholeCost(e, int32(i))
+		e.tmp.reset()
+		e.tmp.whole = true
+		g.touch(e, int32(i), 0, nd.size, e.tmp, 0)
+		e.tmp.whole = false
+		var raw, defl, pr float64
+		for _, c := range e.tmp.keys {
+			n := float64(g.clen[c]) / 1e6
+			switch {
+			case prog[c]:
+				pr += n
+			case g.craw[c]:
+				raw += n
+			default:
+				defl += n
+			}
+		}
+		out[nd.obj.key] = []float64{us / 1e3, float64(nd.size) / 1e6, raw, defl, pr, float64(len(e.tmp.keys)), float64(max(e.depth(int32(i)), 0))}
+	}
+	return out
+}
+
+func TestDF129Life(t *testing.T) {
+	names, fam := df129Load(t)
+	scen := df129Env("DF129_SCEN", "slide")
+	keep, _ := strconv.Atoi(df129Env("DF129_KEEP", "3"))
+	pol := defaultServeOptimizePolicy()
+	pol.WorkBudget = 256 << 20
+	if v := os.Getenv("DF129_POL"); v != "" {
+		mustOK(t, json.Unmarshal([]byte(v), &pol))
+	}
+	if strings.Contains(os.Getenv("DF129_OFF"), "newroot") { // reverse deltas: each family's newest version stays CDC
+		pol.survivorCDC, pol.SurvivorKeep = true, 1
+	}
+	out := os.Stdout
+	if p := os.Getenv("DF129_OUT"); p != "" {
+		f, err := os.OpenFile(p, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+		mustOK(t, err)
+		defer f.Close()
+		out = f
+	}
+	log.SetOutput(io.Discard)
+	dir := filepath.Join(t.TempDir(), "store")
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer func() { s.Close() }()
+	mustOK(t, s.CreateBucket("b"))
+	now := time.Now()
+	q := newOptSched(pol, 10*time.Minute, time.Hour, 0)
+	q.now = func() time.Time { return now }
+	kp := -1
+	r := &maintRunner{s: s, opt: defaultMaintOptions(), every: 0, keepLast: kp, kick: make(chan struct{}, 1), done: make(chan struct{}), sched: q}
+	q.attach(s)
+	ctx := context.Background()
+	var cum struct{ cpu, wr, bytes float64 }
+	for e, ev := range df129Events(scen, keep, names, fam) {
+		var in int64
+		for _, k := range slices.Sorted(func(y func(string) bool) {
+			for k := range ev.put {
+				if !y(k) {
+					return
+				}
+			}
+		}) {
+			_, err := s.PutObject("b", k, ev.put[k], "application/octet-stream", nil)
+			mustOK(t, err)
+			in += int64(len(ev.put[k]))
+		}
+		for _, k := range ev.del {
+			mustOK(t, s.DeleteObject("b", k))
+		}
+		if ev.keep >= 0 {
+			r.keepLast = ev.keep // the declared retention of `serve -maintenance-keep`
+			s.maintPruneHistory(ev.keep)
+		} else if len(ev.del) > 0 {
+			s.maintPruneHistory(0)
+		}
+		s.sealSegments()
+		syscall.Sync()
+		a0, _ := df129Alloc(dir)
+		c0, w0 := df129CPU(), df129Wrote()
+		var wrote int64
+		var changes, slicesN, failed int
+		peak := a0
+		if os.Getenv("DF129_PREPASS") != "" && (len(ev.del) > 0 || ev.keep >= 0) { // control: collect what the epoch retired before planning
+			r.passWith(ctx, true)
+		}
+		var ch []string
+		for range 40 {
+			now = now.Add(2 * time.Hour)
+			if !r.optimizeDue(ctx) {
+				break
+			}
+			slicesN++
+			l := q.status().Last
+			if l.Error != "" {
+				failed += max(l.Failed, 1)
+			}
+			changes += l.Applied + l.Retired
+			a, _ := df129Alloc(dir)
+			peak = max(peak, a)
+			wrote += l.WorkBytes
+		}
+		for range 6 {
+			r.passWith(ctx, true)
+			if !r.last.continuation() {
+				break
+			}
+		}
+		for range 10 { // the sweep a removing pass made due
+			now = now.Add(2 * time.Hour)
+			if !r.optimizeDue(ctx) {
+				break
+			}
+			slicesN++
+			changes += q.status().Last.Applied + q.status().Last.Retired
+		}
+		syscall.Sync()
+		c1, w1 := df129CPU(), df129Wrote()
+		auth, plan := df129Alloc(dir)
+		shape, forms := df129Shape(t, s)
+		var logical int64
+		var lms []liveMan
+		mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error { lms = append(lms, lm); logical += lm.man.TotalLength; return nil }))
+		cum.cpu, cum.wr, cum.bytes = cum.cpu+c1-c0, cum.wr+float64(w1-w0), cum.bytes+float64(auth)
+		row := map[string]any{"arm": df129Env("DF129_ARM", "base"), "scen": scen, "keep": keep, "epoch": e, "in": in, "logical": logical, "auth": auth, "plan": plan,
+			"auth_ingest": a0, "peak": peak, "cpu": c1 - c0, "wr": w1 - w0, "changes": changes, "failed": failed, "blocked": q.status().Blocked, "released": q.status().Released, "slices": slicesN, "work": wrote, "shape": shape, "changed": ch, "forms": forms}
+		if os.Getenv("DF129_READS") == "model" { // the work of each read only: deterministic, unlike a time taken beside other runs
+			row["model"] = df129Model(t, s, pol)
+		} else if os.Getenv("DF129_READS") != "" {
+			old, gc := runtime.GOMAXPROCS(1), debug.SetGCPercent(400)
+			rd := map[string]float64{}
+			var sum, worst float64
+			for _, lm := range lms {
+				v := min(df129Read(t, s, lm), df129Read(t, s, lm))
+				rd[lm.key] = float64(int(v*10)) / 10
+				sum, worst = sum+v, max(worst, v)
+			}
+			runtime.GOMAXPROCS(old)
+			debug.SetGCPercent(gc)
+			row["model"] = df129Model(t, s, pol)
+			row["read_ms"], row["read_sum"], row["read_max"] = rd, sum, worst
+		}
+		b, _ := json.Marshal(row)
+		fmt.Fprintln(out, string(b))
+	}
+	s.optQ.Store(nil)
+	res, err := s.Verify(true)
+	mustOK(t, err)
+	if len(res.Issues) > 0 {
+		t.Fatalf("verify: %+v", res.Issues[0])
+	}
+}

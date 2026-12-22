@@ -137,16 +137,16 @@ import (
 //    82433    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   102474    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   116042    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   124378    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   125515    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   126952    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   128184    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   129639    Verified decoded-window cache (B9)
-//   131925    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   133281    Windowed and estimated similarity deltas (extracted dcore)
-//   135540    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   143703    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   149975    CLI dispatch, HTTP server/startup, and main
+//   124434    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   125571    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   127008    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   128240    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   129695    Verified decoded-window cache (B9)
+//   131981    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   133337    Windowed and estimated similarity deltas (extracted dcore)
+//   135596    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   143759    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   150031    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -116132,7 +116132,7 @@ var rgProfiles = map[string]struct {
 	depth                              int
 }{
 	"archive": {0, 0, 0, 0, 0},
-	"mixed":   {20, 0, 1, 0, 0},
+	"mixed":   {20, 0, 4, 0, 0},
 	"hot":     {400, 2.5, 10, 2, 1},
 }
 
@@ -116362,12 +116362,20 @@ type rgModel struct {
 	RecB, ByteB        float64 // the same for records reached through COPYs (fetched ahead in parallel)
 	RawByte            float64 // per byte of a record stored raw (hashed, not inflated)
 	WRec, WByte, WCopy float64 // whole-object reads: pipelined fetch and decode, reconstruction per level
-	Block              int64   // restartable record block (0: records decode whole)
+	Whole              rgWholeModel
+	Block              int64 // restartable record block (0: records decode whole)
 }
 
 // rgDefaultModel is fitted to 2,160 cold sparse and 282 cold whole reads on the B6 fixtures (virtio SSD,
 // unblocked records; testing-harnesses/next/b6/fit.py).
-var rgDefaultModel = rgModel{Fixed: 164, Node: 209, Rec: 128, Byte: 0.0064, RecB: 128, ByteB: 0.0064, RawByte: 0.0018, Copy: 0.0004, WRec: 340, WByte: 0.0018, WCopy: 0.0064}
+var rgDefaultModel = rgModel{Fixed: 164, Node: 209, Rec: 128, Byte: 0.0064, RecB: 128, ByteB: 0.0064, RawByte: 0.0018, Copy: 0.0004, WRec: 340, WByte: 0.0018, WCopy: 0.0064,
+	Whole: rgWholeModel{Rec: 60, Out: 0.0010, Raw: 0.0015, Infl: 0.0030, Prog: 0.090}}
+
+// rgWholeModel prices a first whole read without a codec replay by the work it does (DF129, µs): per record, per byte
+// returned (copy and object digest), per raw and per compressed byte of base pieces, per stored byte of delta program. The
+// B6 terms charge every delta level by the size of the object: the usual delta, a small program, was priced at 1.8x its
+// measured cost (median), and one whose program is a third of its base below it, though such objects are the slow tail.
+type rgWholeModel struct{ Rec, Out, Raw, Infl, Prog float64 }
 
 type rgGraph struct {
 	s           *Store
@@ -116382,7 +116390,9 @@ type rgGraph struct {
 	layoutOrder []int32
 	csha        [][32]byte
 	clen        []int64
-	craw        []bool // stored (or priced) without compression
+	craw        []bool  // stored (or priced) without compression
+	cprog       []bool  // DF129: own pieces of delta records (stored programs)
+	cpend       []int64 // DF129: bytes maintenance will write to compress a component stored raw, if it is kept
 	ext         []int32
 	block       int64
 	grouped     bool // B9: records are priced as group entries (agEntryCost)
@@ -116664,9 +116674,34 @@ func (g *rgGraph) comp(sha [32]byte, logical, phys int64) int32 {
 	g.cphys = append(g.cphys, phys)
 	g.clen = append(g.clen, logical)
 	g.craw = append(g.craw, raw)
+	g.cprog = append(g.cprog, false)
+	g.cpend = append(g.cpend, g.pendingWrite(sha, logical, phys))
 	g.ext = append(g.ext, 0)
 	return id
 }
+
+// pendingWrite is what keeping a component still costs maintenance (DF129). Ingest stores chunks raw and a pass rewrites them
+// compressed; the planner prices a raw chunk at its compressed size, so without this a new version held as CDC looked
+// free to keep, while keeping it as a delta lets its raw pack go unread. The threshold is the pass's own.
+func (g *rgGraph) pendingWrite(sha [32]byte, logical, phys int64) int64 {
+	if !rgPendingWrites || g.s == nil || g.pol.PriceCurrentStorage || float64(phys) > float64(logical)*(1-archiveMinBenefit) {
+		return 0
+	}
+	if loc, ok := g.s.packLookup(sha); !ok || loc.codec != packCodecRaw {
+		return 0
+	}
+	return phys
+}
+
+func (g *rgGraph) pend(c int32) int64 {
+	if int(c) < len(g.cpend) { // (graphs built by tests may leave it out)
+		return g.cpend[c]
+	}
+	return 0
+}
+
+// rgPendingWrites is a control for tests.
+var rgPendingWrites = true
 
 func (g *rgGraph) roundMeta(n int64) int64 {
 	if n <= 0 {
@@ -116777,12 +116812,14 @@ func (e *rgEval) addComps(o *rgOpt, d int32) {
 		if d > 0 {
 			if e.ref[c] == 0 {
 				e.bytes += e.g.cphys[c]
+				e.writes += e.g.pend(c)
 			}
 			e.ref[c]++
 		} else {
 			e.ref[c]--
 			if e.ref[c] == 0 {
 				e.bytes -= e.g.cphys[c]
+				e.writes -= e.g.pend(c)
 			}
 		}
 	}
@@ -117587,6 +117624,20 @@ func (g *rgGraph) wholeCost(e *rgEval, v int32) float64 {
 	t.whole = true
 	g.touch(e, v, 0, nd.size, t, 0)
 	t.whole = false
+	if w := g.model.Whole; w.Out > 0 && t.replay == 0 { // the replay costs were fitted beside the B6 terms
+		var raw, infl, prog int64
+		for _, c := range t.keys {
+			switch {
+			case int(c) < len(g.cprog) && g.cprog[c]:
+				prog += g.clen[c]
+			case g.craw[c]:
+				raw += g.clen[c]
+			default:
+				infl += g.clen[c]
+			}
+		}
+		return g.model.Fixed + float64(len(t.keys))*w.Rec + float64(nd.size)*w.Out + float64(raw)*w.Raw + float64(infl)*w.Infl + float64(prog)*w.Prog
+	}
 	var dec int64
 	var recUS float64
 	for _, c := range t.keys {
@@ -117946,6 +117997,9 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 			}
 			break
 		}
+		for _, c := range o.comps {
+			g.cprog[c] = true
+		}
 		// The record's bytes name its pieces, so they key the layout its envelope yields.
 		var lk [32]byte
 		if g.pc != nil && recBytes != nil {
@@ -118297,6 +118351,7 @@ func (g *rgGraph) deltaShell(nd *rgNode, o *rgOpt, ps []authPiece, price func(k 
 			}
 		}
 		o.pieces = append(o.pieces, id)
+		g.cprog[id] = !o.zn7
 	}
 	rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormDelta, Depth: 1, Sketch: make([]uint64, 16), Pieces: ps}
 	for _, b := range o.bases {
@@ -121762,6 +121817,7 @@ func (g *rgGraph) partSig(part []int32) ([32]byte, bool) {
 			for _, c := range o.comps {
 				w.i(g.cphys[c])
 				w.u(uint64(b2i(g.craw[c])))
+				w.i(g.pend(c))
 				w.i(int64(g.ext[c]))
 			}
 		}
@@ -122551,17 +122607,17 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "8a5dd07b3871b9b3d2255eb606d71529cba469831ca2df1f6ad7fce8a6a402db",
+	'C': "35a8b01211ddf058575f49919180d07bcdac18fe3c94f900422b892749ed9849",
 	'D': "de2c67f2819d20397b9e57bd50018187b28fb84166b325b86b96153f1fdbd061",
 	'E': "de2c67f2819d20397b9e57bd50018187b28fb84166b325b86b96153f1fdbd061",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "73a7a66cd56dcc90cfdc06576f0c82b53eb077f267ec795493b21bd595608dd7",
-	'P': "73a7a66cd56dcc90cfdc06576f0c82b53eb077f267ec795493b21bd595608dd7",
-	'R': "d47fbd17a7c3d098650ef41611311f5bb4e0ed2d1f8f7351ef157942e9f4bdd2",
-	'S': "3472e8d3c27870c555abe36f53bddd493e365ea2e519a5b16a0e25095f9748ea",
+	'O': "d49e56b197bed2c9944b324ca17b6804d6498f882ea18454807a0a823106285e",
+	'P': "d49e56b197bed2c9944b324ca17b6804d6498f882ea18454807a0a823106285e",
+	'R': "3df8f54473682d2f62a7e2fba2688f0210d72732467b36fe5b55a6eee4488b1c",
+	'S': "d2b7e163ab60eb9076191e0ef667162f1e4a0a8b818c3bed01d2f653c9b7b20c",
 	'Z': "",
 }
 
@@ -122571,7 +122627,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "7a3769e5733acdfc83b7ed95af5b16c35edb28a75061c535bdbc7dad35e4c306"
+const rgProducerSource = "4d8545ad535ae15cc744a0880f7d782ac1d6327a37c32cd89015de6d02d2395a"
 
 // END rgProducerSource
 
