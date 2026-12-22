@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -111744,7 +111744,13 @@
+ 	wp := configuredAuthWParams(pol.workers(), bo.man.TotalLength,
+ 		authWindowTuning{windowKiB: pol.WindowKiB, segmentKiB: pol.SegmentKiB})
+ 	wp.Coded, wp.Resid, wp.Demote = !pol.noWindowCoding, !pol.noResidual, !pol.noDemote
+-	defer debug.FreeOSMemory() // the anchor table and page caches are dead once this object is done
++	// On every post-index exit, release the per-reader caches before
++	// forced scavenging. The ordinary close defers remain for early exits.
++	defer func() {
++		base.close()
++		tgt.close()
++		debug.FreeOSMemory()
++	}()
+ 	idx, err := dwDcoreBuildWIndex(base, bo.man.TotalLength, wp.Anchor, wp.Workers, &bo.sha)
+ 	if err != nil {
+ 		return keep("base unreadable: " + err.Error())
