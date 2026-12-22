@@ -1,0 +1,391 @@
+From 4e045bfcdf8ea288ad4717804376e9d57894b18c Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Tue, 22 Dec 2026 14:13:01 +0000
+Subject: [PATCH 4/4] Focused tests for store handoff: exactness, refusals and
+ crash points
+
+---
+ zeros3_f48_test.go | 358 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 358 insertions(+)
+
+diff --git a/zeros3_f48_test.go b/zeros3_f48_test.go
+index 1db2e0b7..9e15503a 100644
+--- a/zeros3_f48_test.go
++++ b/zeros3_f48_test.go
+@@ -2,11 +2,16 @@ package main
+ 
+ import (
+ 	"bytes"
++	"errors"
++	"fmt"
+ 	"io"
++	"io/fs"
+ 	"math/rand/v2"
++	"os"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
++	"time"
+ )
+ 
+ // F48: multi-store ownership. A superseded managed owner (another directory took
+@@ -185,3 +190,356 @@ func TestF48OwnerOffloadReadsRegistry(t *testing.T) {
+ 	}
+ 	df22ReadAll(t, s, bodies)
+ }
++
++// ---- store handoff -------------------------------------------------------------------------------------
++
++// f48HandoffStore builds a store with current objects, an overwritten key (two
++// versions), a deleted key and a snapshot.
++func f48HandoffStore(t *testing.T) (string, map[string][]byte, string) {
++	t.Helper()
++	dir := t.TempDir()
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := s.CreateBucket("b"); err != nil {
++		t.Fatal(err)
++	}
++	bodies := map[string][]byte{}
++	for i := range 6 {
++		k := "k" + string(rune('a'+i))
++		bodies[k] = f48Body(uint64(10+i), 50_000+i*70_000)
++		if _, err := s.PutObject("b", k, bodies[k], "application/octet-stream", nil); err != nil {
++			t.Fatal(err)
++		}
++	}
++	bodies["ka"] = append(bodies["ka"][:20_000:20_000], f48Body(30, 40_000)...)
++	if _, err := s.PutObject("b", "ka", bodies["ka"], "application/octet-stream", nil); err != nil {
++		t.Fatal(err)
++	}
++	if err := s.DeleteObject("b", "kf"); err != nil {
++		t.Fatal(err)
++	}
++	delete(bodies, "kf")
++	entries, err := s.captureSnapshotEntries("b", "")
++	if err != nil {
++		t.Fatal(err)
++	}
++	snap := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}
++	if err := s.publishSnapshot(snap); err != nil {
++		t.Fatal(err)
++	}
++	s.Close()
++	return dir, bodies, snap.SnapshotID
++}
++
++func f48ReadAll(t *testing.T, dir string, bodies map[string][]byte) {
++	t.Helper()
++	s, err := OpenStoreShared(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	for k, want := range bodies {
++		got, err := f48ReadKey(s, "b", k)
++		if err != nil || !bytes.Equal(got, want) {
++			t.Fatalf("%s on %s: %d bytes, %v", k, dir, len(got), err)
++		}
++	}
++	if _, err := f48ReadKey(s, "b", "kf"); err == nil {
++		t.Fatalf("deleted key kf is visible on %s", dir)
++	}
++}
++
++func f48Versions(t *testing.T, dir string) int {
++	t.Helper()
++	s, err := OpenStoreShared(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	h, err := s.snapshotHistory()
++	if err != nil {
++		t.Fatal(err)
++	}
++	return len(h)
++}
++
++func f48Deep(t *testing.T, dir string) {
++	t.Helper()
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	rr, err := s.reachabilityScan(true, nil)
++	if err != nil || !rr.OK() {
++		t.Fatalf("%s deep: %+v %v", dir, rr, err)
++	}
++}
++
++func f48PutFails(t *testing.T, dir string) {
++	t.Helper()
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	if _, err := s.PutObject("b", "after", []byte("late write"), "text/plain", nil); err == nil || !errors.Is(err, errHandedOff) {
++		t.Fatalf("a sealed source accepted a write: %v", err)
++	}
++	if err := s.DeleteObject("b", "ka"); err == nil {
++		t.Fatal("a sealed source accepted a delete")
++	}
++}
++
++func TestF48HandoffSealAdoptExact(t *testing.T) {
++	src, bodies, snap := f48HandoffStore(t)
++	versions := f48Versions(t, src)
++	image := filepath.Join(t.TempDir(), "img")
++	rep, err := HandoffSeal(src, HandoffSealOptions{Image: image})
++	if err != nil || rep.State != handoffSealed || rep.Files == 0 {
++		t.Fatalf("seal: %+v %v", rep, err)
++	}
++	// The source is fenced in every open, and read-only when served.
++	f48PutFails(t, src)
++	f48ReadAll(t, src, bodies)
++	fmtData, _ := os.ReadFile(filepath.Join(src, "FORMAT.json"))
++	if !strings.Contains(string(fmtData), `"handoff"`) {
++		t.Fatalf("no handoff feature: %s", fmtData)
++	}
++	s, err := OpenStoreShared(src)
++	if err != nil {
++		t.Fatal(err)
++	}
++	srv := NewServer(s, Credentials{AccessKeyID: "AKIAF48TEST000000001", SecretAccessKey: "F48TestSecretKey000000000000000000000000"}, "us-east-1")
++	if srv.readOnly == "" {
++		t.Fatal("a sealed source is served writable")
++	}
++	s.Close()
++	dest := filepath.Join(t.TempDir(), "new")
++	ar, err := HandoffAdopt(HandoffAdoptOptions{Image: image, Dest: dest, Source: src})
++	if err != nil || ar.Unconfirmed || ar.Adopter == "" {
++		t.Fatalf("adopt: %+v %v", ar, err)
++	}
++	h, err := readHandoff(src)
++	if err != nil || h.State != handoffAdopted || h.Adopter != ar.Adopter {
++		t.Fatalf("source record after adoption: %+v %v", h, err)
++	}
++	// Exact: same journal bytes, history, snapshot and objects; writable; deep clean.
++	a, _ := os.ReadFile(filepath.Join(src, "journal", "visibility.log"))
++	b, _ := os.ReadFile(filepath.Join(dest, "journal", "visibility.log"))
++	if len(a) == 0 || !bytes.Equal(a, b) {
++		t.Fatalf("journal differs: %d vs %d bytes", len(a), len(b))
++	}
++	if got := f48Versions(t, dest); got != versions {
++		t.Fatalf("history: %d versions, source %d", got, versions)
++	}
++	f48ReadAll(t, dest, bodies)
++	f48Deep(t, dest)
++	d, err := OpenStore(dest)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := d.readSnapshot(snap); err != nil {
++		t.Fatalf("snapshot: %v", err)
++	}
++	if _, err := d.PutObject("b", "after", []byte("the new writer"), "text/plain", nil); err != nil {
++		t.Fatalf("the adopted store refuses writes: %v", err)
++	}
++	d.Close()
++	if fd, _ := os.ReadFile(filepath.Join(dest, "FORMAT.json")); strings.Contains(string(fd), `"handoff"`) {
++		t.Fatal("the adopted store carries the source's fence")
++	}
++	// The source stays fenced after the adoption.
++	f48PutFails(t, src)
++	if _, err := HandoffCancel(src, true); err == nil {
++		t.Fatal("an adopted seal was cancelled")
++	}
++}
++
++func TestF48HandoffRefusals(t *testing.T) {
++	src, bodies, _ := f48HandoffStore(t)
++	image := filepath.Join(t.TempDir(), "img")
++	if _, err := HandoffSeal(src, HandoffSealOptions{Image: image}); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := HandoffSeal(src, HandoffSealOptions{Image: filepath.Join(t.TempDir(), "img2")}); err == nil {
++		t.Fatal("a sealed store was sealed again into another image")
++	}
++	if r, err := HandoffSeal(src, HandoffSealOptions{Image: image}); err != nil || !r.Resumed {
++		t.Fatalf("rerun of the committed seal: %+v %v", r, err)
++	}
++	if _, err := HandoffAdopt(HandoffAdoptOptions{Image: image, Dest: filepath.Join(t.TempDir(), "x")}); err == nil {
++		t.Fatal("adopt without -source or -source-unavailable")
++	}
++	// A damaged image file: refused, nothing published, the image kept.
++	var victim string
++	filepath.WalkDir(filepath.Join(image, backupImageDir), func(p string, d fs.DirEntry, err error) error {
++		if err == nil && !d.IsDir() && strings.HasSuffix(p, ".json") && victim == "" && filepath.Base(p) != "FORMAT.json" {
++			victim = p
++		}
++		return nil
++	})
++	if victim == "" {
++		filepath.WalkDir(filepath.Join(image, backupImageDir, "journal"), func(p string, d fs.DirEntry, err error) error {
++			if err == nil && !d.IsDir() && victim == "" {
++				victim = p
++			}
++			return nil
++		})
++	}
++	orig, err := os.ReadFile(victim)
++	if err != nil {
++		t.Fatal(err)
++	}
++	bad := append([]byte(nil), orig...)
++	bad[len(bad)/2] ^= 1
++	os.WriteFile(victim, bad, 0o644)
++	for _, move := range []bool{false, true} {
++		dx := filepath.Join(t.TempDir(), "x")
++		if _, err := HandoffAdopt(HandoffAdoptOptions{Image: image, Dest: dx, Source: src, Move: move}); err == nil {
++			t.Fatalf("a damaged image was adopted (move=%v)", move)
++		}
++		if _, err := os.Lstat(dx); err == nil {
++			t.Fatal("a refused adoption left a destination")
++		}
++		if h, _ := readHandoff(src); h.State != handoffSealed {
++			t.Fatalf("a refused adoption claimed the source: %+v", h)
++		}
++	}
++	os.WriteFile(victim, orig, 0o644)
++	// First adoption (in place) wins; a second adopter is refused while the source is reachable.
++	d1 := filepath.Join(filepath.Dir(image), "d1")
++	if r, err := HandoffAdopt(HandoffAdoptOptions{Image: image, Dest: d1, Source: src, Move: true}); err != nil || !r.Moved {
++		t.Fatalf("adopt -move: %+v %v", r, err)
++	}
++	f48ReadAll(t, d1, bodies)
++	f48Deep(t, d1)
++	// Another image of the same source: a copy of the first adoption's record cannot claim it again.
++	if _, err := HandoffAdopt(HandoffAdoptOptions{Image: image, Dest: filepath.Join(t.TempDir(), "d2"), Source: src}); err == nil {
++		t.Fatal("a consumed image was adopted again")
++	}
++	// An image of another handoff does not match this source.
++	src2, _, _ := f48HandoffStore(t)
++	img2 := filepath.Join(t.TempDir(), "img2")
++	if _, err := HandoffSeal(src2, HandoffSealOptions{Image: img2}); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := HandoffAdopt(HandoffAdoptOptions{Image: img2, Dest: filepath.Join(t.TempDir(), "d3"), Source: src}); err == nil {
++		t.Fatal("an image of another handoff claimed this source")
++	}
++	// Unavailable source: allowed when stated, recorded as unconfirmed.
++	d4 := filepath.Join(t.TempDir(), "d4")
++	r, err := HandoffAdopt(HandoffAdoptOptions{Image: img2, Dest: d4, SourceUnavailable: true})
++	if err != nil || !r.Unconfirmed {
++		t.Fatalf("adopt -source-unavailable: %+v %v", r, err)
++	}
++	if h, _ := readHandoff(d4); h == nil || !h.Unconfirmed || h.Role != handoffRoleDest {
++		t.Fatalf("destination record: %+v", h)
++	}
++	if h, _ := readHandoff(src2); h.State != handoffSealed {
++		t.Fatal("an unconfirmed adoption changed the source")
++	}
++	// Cancel lifts an unadopted seal only when stated.
++	if _, err := HandoffCancel(src2, false); err == nil {
++		t.Fatal("cancel without -confirm-not-adopted")
++	}
++	if _, err := HandoffCancel(src2, true); err != nil {
++		t.Fatal(err)
++	}
++	s, err := OpenStore(src2)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.PutObject("b", "again", []byte("writable"), "text/plain", nil); err != nil {
++		t.Fatalf("a cancelled seal still refuses writes: %v", err)
++	}
++	s.Close()
++	// Remote-backed stores move with the managed owner restore instead.
++	r2 := newDF22Remote(t)
++	dir, _ := df38Setup(t, r2, "f48h", 3, 0)
++	if _, err := HandoffSeal(dir, HandoffSealOptions{Image: filepath.Join(t.TempDir(), "img3")}); err == nil {
++		t.Fatal("a managed remote store was sealed")
++	}
++}
++
++func TestF48HandoffCrashes(t *testing.T) {
++	// Seal: a crash before the commit point leaves the source writable and the rerun starts over;
++	// after it, the rerun reports the committed seal and completes the feature.
++	for _, c := range []struct {
++		point  string
++		fenced bool
++	}{{hookHandoffCaptured, false}, {hookHandoffImaged, false}, {hookHandoffSealed, true}} {
++		t.Run("seal-"+c.point, func(t *testing.T) {
++			src, bodies, _ := f48HandoffStore(t)
++			image := filepath.Join(t.TempDir(), "img")
++			withTestHook(t, func(p string) {
++				if p == c.point {
++					panic(simulatedCrash{})
++				}
++			})
++			runExpectingSimulatedCrash(t, func() { HandoffSeal(src, HandoffSealOptions{Image: image}) })
++			withTestHook(t, nil)
++			if got := handoffReadOnlyReason(src) != ""; got != c.fenced {
++				t.Fatalf("fenced after a crash at %s: %v", c.point, got)
++			}
++			if !c.fenced {
++				os.RemoveAll(image) // an image renamed before the commit point was never acknowledged
++			}
++			r, err := HandoffSeal(src, HandoffSealOptions{Image: image})
++			if err != nil || r.Resumed != c.fenced {
++				t.Fatalf("rerun: %+v %v", r, err)
++			}
++			if fd, _ := os.ReadFile(filepath.Join(src, "FORMAT.json")); !strings.Contains(string(fd), `"handoff"`) {
++				t.Fatal("the rerun did not complete the fence")
++			}
++			dest := filepath.Join(t.TempDir(), "d")
++			if _, err := HandoffAdopt(HandoffAdoptOptions{Image: image, Dest: dest, Source: src}); err != nil {
++				t.Fatal(err)
++			}
++			f48ReadAll(t, dest, bodies)
++		})
++	}
++	// Adopt: a crash after a checkpoint resumes the copy; a crash after the claim completes on rerun.
++	for _, c := range []struct {
++		point string
++		move  bool
++	}{{hookRestoreCheckpoint, false}, {hookHandoffCopied, true}, {hookHandoffClaimed, false}, {hookHandoffClaimed, true}} {
++		t.Run(fmt.Sprintf("adopt-%s-move%v", c.point, c.move), func(t *testing.T) {
++			src, bodies, _ := f48HandoffStore(t)
++			image := filepath.Join(t.TempDir(), "img")
++			if _, err := HandoffSeal(src, HandoffSealOptions{Image: image}); err != nil {
++				t.Fatal(err)
++			}
++			dest := filepath.Join(filepath.Dir(image), "d")
++			fired := false
++			withTestHook(t, func(p string) {
++				if p == c.point && !fired {
++					fired = true
++					panic(simulatedCrash{})
++				}
++			})
++			runExpectingSimulatedCrash(t, func() {
++				HandoffAdopt(HandoffAdoptOptions{Image: image, Dest: dest, Source: src, Move: c.move})
++			})
++			withTestHook(t, nil)
++			if _, err := os.Lstat(dest); err == nil {
++				t.Fatal("a crashed adoption published its destination")
++			}
++			r, err := HandoffAdopt(HandoffAdoptOptions{Image: image, Dest: dest, Source: src, Move: c.move})
++			if err != nil {
++				t.Fatalf("rerun: %+v %v", r, err)
++			}
++			if c.point == hookRestoreCheckpoint && (!r.Resumed || r.ReusedFiles == 0) {
++				t.Fatalf("the copy did not resume: %+v", r)
++			}
++			h, _ := readHandoff(src)
++			if h.State != handoffAdopted || h.Adopter != r.Adopter {
++				t.Fatalf("claim after rerun: %+v vs %+v", h, r)
++			}
++			f48ReadAll(t, dest, bodies)
++			f48Deep(t, dest)
++		})
++	}
++}
+-- 
+2.43.0
+

@@ -1,0 +1,675 @@
+From 50c16ac5968594dbee394d6b8e9841832fd4489b Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Tue, 22 Dec 2026 14:13:01 +0000
+Subject: [PATCH 3/4] Hand a store's single writer to another directory, fenced
+ and verified
+
+zeros3 handoff seal captures the stopped store into an image with a hashed
+inventory (DF119 capture), then fences the source: a HANDOFF.json record
+poisons its journal and serves it read-only, and the handoff feature makes
+older builds refuse it. adopt copies or moves the image into place against
+the inventory (resumable), claims the source's record for one adopter and
+renames the store in last; -source-unavailable adopts unconfirmed.
+---
+ zeros3.go | 610 +++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 607 insertions(+), 3 deletions(-)
+
+diff --git a/zeros3.go b/zeros3.go
+index ddad7172..f3db7818 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -22496,6 +22496,12 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
+ 		return nil, fmt.Errorf("store: journal replay failed: %w", applyErr)
+ 	}
+ 	s.journal = j
++	if ownSegments {
++		if reason := handoffReadOnlyReason(root); reason != "" {
++			// A sealed handoff source (F48): every namespace write fails.
++			j.poisoned = fmt.Errorf("%w: %s", errHandedOff, reason)
++		}
++	}
+ 	s.txnFenced = txnStore
+ 	if err := s.checkTierRoots(); err != nil {
+ 		j.close()
+@@ -32282,7 +32288,7 @@ type Server struct {
+ func NewServer(store *Store, creds Credentials, region string) *Server {
+ 	srv := &Server{store: store, creds: creds, region: region, snapSessions: newSnapshotSessionTable()}
+ 	if store != nil {
+-		srv.readOnly = remoteReadOnlyReason(store.root)
++		srv.readOnly = storeReadOnlyReason(store.root)
+ 	}
+ 	return srv
+ }
+@@ -61869,6 +61875,602 @@ func runRemoteManaged(cmd string, args []string) {
+ 	}
+ }
+ 
++// =============================================================================
++// 13g3. Store handoff: a fenced, verified transfer of a store's single writer
++// (F48, `zeros3 handoff seal|adopt|status|cancel`)
++//
++// One process writes a store. Moving that role to another directory (another
++// disk or host) used to be a stop, a filesystem copy and a start: nothing
++// proved the copy exact, nothing stopped the old directory from accepting
++// writes again after a restart, and nothing recorded which copy took over. A
++// handoff makes the move explicit and checkable, with no shared service:
++//
++//  1. seal (source stopped, exclusive lock): the store is captured into a new
++//     image directory -- every file copied and listed with its size and
++//     SHA-256 in an INVENTORY, fsynced in batches (the DF119 capture) -- and
++//     the image's HANDOFF.json names the handoff, the store and the inventory
++//     digest. Only then does the source get its own HANDOFF.json (role
++//     source, state sealed): the commit point. From then on every build that
++//     knows the record opens the source with a poisoned journal (every
++//     namespace write fails) and serves it read-only with no maintenance; the
++//     store feature "handoff" is added next, so older builds refuse it.
++//  2. adopt: the image is copied into a staging directory beside the new
++//     store (or, with -move, verified in place and moved), hashing every file
++//     against the inventory, resumable after a crash (DF119 restoreCopy). With
++//     -source, the source's record is then claimed for this adopter under the
++//     source's HANDOFF.lock: a second adopter is refused while the source is
++//     reachable. Without it, -source-unavailable must state that the source
++//     cannot be reached, and the new store records that its adoption was not
++//     confirmed. The staging directory is renamed into place last.
++//
++// The source keeps its data: it stays a read-only copy of the last state it
++// served. `handoff cancel` lifts an unadopted seal (the operator states that
++// no copy was adopted); an adopted one is never lifted. These are detections
++// and fail-closed refusals inside one lock domain per store, not consensus:
++// two adopters that each cannot reach the source can both adopt.
++// Remote-backed stores move with the managed backup's owner restore (DF38),
++// which also moves the bucket's protection state; a handoff refuses them.
++// =============================================================================
++
++const (
++	handoffName        = "HANDOFF.json"
++	handoffLockName    = "HANDOFF.lock"
++	handoffFeature     = "handoff"
++	handoffVersion     = 1
++	handoffRoleSource  = "source"
++	handoffRoleImage   = "image"
++	handoffRoleDest    = "destination"
++	handoffSealed      = "sealed"
++	handoffAdopted     = "adopted"
++	handoffStaging     = "SEALING"
++	handoffAdopterFile = "ADOPTER"
++
++	hookHandoffCaptured = "handoff-captured"
++	hookHandoffImaged   = "handoff-imaged"
++	hookHandoffSealed   = "handoff-sealed"
++	hookHandoffCopied   = "handoff-copied"
++	hookHandoffClaimed  = "handoff-claimed"
++)
++
++var errHandedOff = errors.New("store: handed off")
++
++// handoffRecord is HANDOFF.json in the source (role source), the image (role
++// image) and the adopted store (role destination). Sealed like the DF38 files.
++type handoffRecord struct {
++	Format          int    `json:"format"`
++	Role            string `json:"role"`
++	ID              string `json:"handoff_id"`
++	StoreID         string `json:"store_id"`
++	Created         string `json:"created"`
++	InventorySHA256 string `json:"inventory_sha256"`
++	InventoryBytes  int64  `json:"inventory_bytes"`
++	Files           int64  `json:"files"`
++	Bytes           int64  `json:"bytes"`
++	SourceDev       uint64 `json:"source_dev"`
++	SourceIno       uint64 `json:"source_ino"`
++	State           string `json:"state,omitempty"`   // source: sealed or adopted
++	Adopter         string `json:"adopter,omitempty"` // the adopting store's instance (source, destination)
++	Adopted         string `json:"adopted,omitempty"`
++	// Unconfirmed (destination): adopted with -source-unavailable; the source's
++	// record was not claimed, so another adopter could not be excluded.
++	Unconfirmed bool   `json:"source_unconfirmed,omitempty"`
++	Sum         string `json:"sha256"`
++}
++
++func (h *handoffRecord) validate() error {
++	switch {
++	case h.Format != handoffVersion:
++		return fmt.Errorf("unsupported format %d", h.Format)
++	case h.Role != handoffRoleSource && h.Role != handoffRoleImage && h.Role != handoffRoleDest:
++		return fmt.Errorf("unknown role %q", h.Role)
++	case !isLowerHex(h.ID, 32):
++		return errors.New("invalid handoff id")
++	case h.StoreID == "":
++		return errors.New("no store id")
++	case !isLowerHex(h.InventorySHA256, 64) || h.InventoryBytes <= 0:
++		return errors.New("invalid inventory binding")
++	case h.Role == handoffRoleSource && h.State != handoffSealed && h.State != handoffAdopted:
++		return fmt.Errorf("unknown state %q", h.State)
++	case h.Role == handoffRoleSource && (h.State == handoffAdopted) != (h.Adopter != ""):
++		return errors.New("adopted state without adopter")
++	case h.Adopter != "" && !isLowerHex(h.Adopter, 32):
++		return errors.New("invalid adopter")
++	case h.Role == handoffRoleDest && h.Adopter == "":
++		return errors.New("destination names no adopter")
++	}
++	return nil
++}
++
++// readHandoff returns (nil, nil) for a directory without a record.
++func readHandoff(dir string) (*handoffRecord, error) {
++	data, err := readBoundedFile(filepath.Join(dir, handoffName), 64<<10)
++	if os.IsNotExist(err) {
++		return nil, nil
++	}
++	if err != nil {
++		return nil, fmt.Errorf("handoff: %s cannot be read: %w", handoffName, err)
++	}
++	var h handoffRecord
++	if err := openJSON(data, &h, &h.Sum); err != nil {
++		return nil, fmt.Errorf("handoff: %s is damaged: %w", handoffName, err)
++	}
++	if err := h.validate(); err != nil {
++		return nil, fmt.Errorf("handoff: %s: %w", handoffName, err)
++	}
++	return &h, nil
++}
++
++func writeHandoff(dir string, h *handoffRecord) error {
++	if err := h.validate(); err != nil {
++		return err
++	}
++	data, err := sealJSON(h, &h.Sum)
++	if err != nil {
++		return err
++	}
++	if err := writeFileDurable(dir, filepath.Join(dir, handoffName), data); err != nil {
++		return err
++	}
++	return syncDir(dir)
++}
++
++// handoffReadOnlyReason is non-empty for a sealed (or adopted) handoff source,
++// and for one whose record cannot be read (fail closed).
++func handoffReadOnlyReason(root string) string {
++	h, err := readHandoff(root)
++	switch {
++	case err != nil:
++		return err.Error()
++	case h == nil || h.Role != handoffRoleSource:
++		return ""
++	case h.State == handoffAdopted:
++		return fmt.Sprintf("this store was handed off (handoff %s, adopted by %s)", h.ID[:12], h.Adopter[:12])
++	}
++	return fmt.Sprintf("this store was handed off (handoff %s, sealed)", h.ID[:12])
++}
++
++// storeReadOnlyReason combines every reason a store may only be read.
++func storeReadOnlyReason(root string) string {
++	if r := handoffReadOnlyReason(root); r != "" {
++		return r
++	}
++	return remoteReadOnlyReason(root)
++}
++
++// lockHandoff takes the source's HANDOFF.lock (claims and cancel serialize on
++// it; a read-only server of the source never takes it).
++func lockHandoff(root string) (func(), error) {
++	f, err := os.OpenFile(filepath.Join(root, handoffLockName), os.O_RDWR|os.O_CREATE, 0o644)
++	if err != nil {
++		return nil, err
++	}
++	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
++		f.Close()
++		return nil, err
++	}
++	return func() { f.Close() }, nil
++}
++
++type HandoffSealOptions struct {
++	Image string // new directory
++}
++
++type HandoffReport struct {
++	Handoff        string `json:"handoff_id"`
++	Role           string `json:"role,omitempty"`
++	State          string `json:"state,omitempty"`
++	Adopter        string `json:"adopter,omitempty"`
++	Files          int64  `json:"files"`
++	Bytes          int64  `json:"bytes"`
++	InventoryBytes int64  `json:"inventory_bytes,omitempty"`
++	Resumed        bool   `json:"resumed,omitempty"`
++	ReusedFiles    int64  `json:"reused_files,omitempty"`
++	ReusedBytes    int64  `json:"reused_bytes,omitempty"`
++	Moved          bool   `json:"moved,omitempty"`
++	Unconfirmed    bool   `json:"source_unconfirmed,omitempty"`
++}
++
++// HandoffSeal captures the stopped store at root into opt.Image and then
++// fences root. Rerun after a crash: a seal already committed for this image is
++// reported (and its feature completed); a partial image is discarded.
++func HandoffSeal(root string, opt HandoffSealOptions) (rep HandoffReport, err error) {
++	if opt.Image == "" {
++		return rep, errors.New("handoff seal: -image is required")
++	}
++	image := filepath.Clean(opt.Image)
++	lock, err := acquireStoreLock(root, true)
++	if err != nil {
++		return rep, err
++	}
++	defer lock.release()
++	if h, err := readHandoff(root); err != nil {
++		return rep, err
++	} else if h != nil {
++		ih, ierr := readHandoff(image)
++		if h.Role != handoffRoleSource || ierr != nil || ih == nil || ih.ID != h.ID || ih.InventorySHA256 != h.InventorySHA256 {
++			return rep, fmt.Errorf("handoff seal: the store is already sealed by handoff %s (image elsewhere)", h.ID)
++		}
++		if err := handoffFence(root); err != nil {
++			return rep, err
++		}
++		return HandoffReport{Handoff: h.ID, Role: h.Role, State: h.State, Adopter: h.Adopter, Files: h.Files, Bytes: h.Bytes, InventoryBytes: h.InventoryBytes, Resumed: true}, nil
++	}
++	if m, err := readRemoteManaged(root); err != nil || m != nil {
++		return rep, fmt.Errorf("handoff seal: a managed remote repository moves with `remote backup create` and an owner restore (%v)", err)
++	}
++	if _, err := os.Lstat(filepath.Join(root, remoteConfigName)); err == nil {
++		return rep, errors.New("handoff seal: the store has a remote configuration; recall its packs and remove it, or use a managed repository's owner restore")
++	}
++	if _, err := os.Lstat(image); err == nil {
++		return rep, fmt.Errorf("handoff seal: %s already exists", image)
++	}
++	// The image is the store byte for byte, as `cp -a` of the stopped store
++	// would be, but listed and hashed: no logical scan gates it (a damaged
++	// store moves damaged; `zeros3 verify` checks either copy).
++	var f storeFormat
++	data, err := readBoundedFile(filepath.Join(root, "FORMAT.json"), 1<<20)
++	if err == nil {
++		err = json.Unmarshal(data, &f)
++	}
++	if err == nil && f.StoreID == "" {
++		err = errors.New("FORMAT.json names no store id")
++	}
++	if err != nil {
++		return rep, fmt.Errorf("handoff seal: %s is not a store: %w", root, err)
++	}
++	storeID := f.StoreID
++	dev, ino, err := rootBinding(root)
++	if err != nil {
++		return rep, err
++	}
++	id := randomHex(16)
++	stage := image + "." + strings.ToLower(handoffStaging)
++	if err := os.RemoveAll(stage); err != nil { // an interrupted seal: the source was never fenced
++		return rep, err
++	}
++	if err := os.MkdirAll(stage, 0o755); err != nil {
++		return rep, err
++	}
++	invFile, err := os.Create(filepath.Join(stage, backupInventoryName))
++	if err != nil {
++		return rep, err
++	}
++	bw := bufio.NewWriterSize(invFile, 256<<10)
++	bw.WriteString(backupInventoryHeader)
++	st, err := captureStore(root, filepath.Join(stage, backupImageDir), bw, nil, nil)
++	if err == nil {
++		err = bw.Flush()
++	}
++	if err == nil {
++		err = invFile.Sync()
++	}
++	if cerr := invFile.Close(); err == nil {
++		err = cerr
++	}
++	if err != nil {
++		return rep, fmt.Errorf("handoff seal: capture: %w; the source is unchanged", err)
++	}
++	fireTestHook(hookHandoffCaptured)
++	invSum, invSize, err := readBackupInventory(filepath.Join(stage, backupInventoryName), nil)
++	if err != nil {
++		return rep, err
++	}
++	h := &handoffRecord{Format: handoffVersion, Role: handoffRoleImage, ID: id, StoreID: storeID, Created: time.Now().UTC().Format(time.RFC3339Nano),
++		InventorySHA256: hex.EncodeToString(invSum[:]), InventoryBytes: invSize, Files: st.Files, Bytes: st.Bytes, SourceDev: dev, SourceIno: ino}
++	if err := writeHandoff(stage, h); err != nil {
++		return rep, err
++	}
++	if err := syncTree(stage); err != nil {
++		return rep, err
++	}
++	if err := os.Rename(stage, image); err != nil {
++		return rep, err
++	}
++	if err := syncDir(filepath.Dir(image)); err != nil {
++		return rep, err
++	}
++	fireTestHook(hookHandoffImaged)
++	src := *h
++	src.Role, src.State = handoffRoleSource, handoffSealed
++	if err := writeHandoff(root, &src); err != nil { // the commit point
++		return rep, err
++	}
++	fireTestHook(hookHandoffSealed)
++	if err := handoffFence(root); err != nil {
++		return rep, err
++	}
++	return HandoffReport{Handoff: id, Role: handoffRoleSource, State: handoffSealed, Files: st.Files, Bytes: st.Bytes, InventoryBytes: invSize}, nil
++}
++
++// handoffFence records the "handoff" store feature: builds that predate
++// handoffs refuse the sealed source instead of writing to it.
++func handoffFence(root string) error {
++	f, err := loadOrInitFormat(root, filepath.Join(root, "FORMAT.json"))
++	if err != nil {
++		return err
++	}
++	if slices.Contains(f.Features, handoffFeature) {
++		return nil
++	}
++	f.Features = append(append([]string(nil), f.Features...), handoffFeature)
++	data, err := json.MarshalIndent(f, "", "  ")
++	if err != nil {
++		return err
++	}
++	if err := writeFileDurable(filepath.Join(root, "tmp"), filepath.Join(root, "FORMAT.json"), data); err != nil {
++		return err
++	}
++	return syncDir(root)
++}
++
++type HandoffAdoptOptions struct {
++	Image             string
++	Dest              string
++	Source            string // the sealed source directory, claimed for this adopter
++	SourceUnavailable bool   // the source cannot be reached: adopt without claiming it
++	Move              bool   // verify the image in place and move its store (the image is consumed)
++}
++
++// HandoffAdopt makes opt.Dest the store's writer from a sealed image.
++func HandoffAdopt(opt HandoffAdoptOptions) (rep HandoffReport, err error) {
++	if opt.Image == "" || opt.Dest == "" {
++		return rep, errors.New("handoff adopt: -image and -dest are required")
++	}
++	if (opt.Source == "") == !opt.SourceUnavailable {
++		return rep, errors.New("handoff adopt: name the sealed source with -source, or state -source-unavailable (another adopter is then not excluded)")
++	}
++	image, dest := filepath.Clean(opt.Image), filepath.Clean(opt.Dest)
++	h, err := readHandoff(image)
++	if err != nil {
++		return rep, err
++	}
++	if h == nil || h.Role != handoffRoleImage {
++		return rep, fmt.Errorf("handoff adopt: %s is not a handoff image", image)
++	}
++	invSum, invSize, err := readBackupInventory(filepath.Join(image, backupInventoryName), nil)
++	if err != nil {
++		return rep, err
++	}
++	if hex.EncodeToString(invSum[:]) != h.InventorySHA256 || invSize != h.InventoryBytes {
++		return rep, errors.New("handoff adopt: the image's inventory differs from its record")
++	}
++	rep.Handoff, rep.Role = h.ID, handoffRoleDest
++	if _, err := os.Lstat(dest); err == nil {
++		if d, derr := readHandoff(dest); derr == nil && d != nil && d.Role == handoffRoleDest && d.ID == h.ID {
++			rep.Adopter, rep.Unconfirmed, rep.Resumed = d.Adopter, d.Unconfirmed, true
++			if opt.Source != "" && !d.Unconfirmed {
++				return rep, handoffClaim(opt.Source, h, d.Adopter) // idempotent: completes a crash after the rename
++			}
++			return rep, nil
++		}
++		return rep, fmt.Errorf("handoff adopt: %s already exists", dest)
++	}
++	tmp := dest + ".adopting-" + h.ID
++	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
++		return rep, err
++	}
++	unlock, err := lockRestore(tmp)
++	if err != nil {
++		return rep, err
++	}
++	defer unlock()
++	// The adopter's instance survives a crash beside the staging directory.
++	adopter := ""
++	if b, err := os.ReadFile(tmp + "." + strings.ToLower(handoffAdopterFile)); err == nil && isLowerHex(strings.TrimSpace(string(b)), 32) {
++		adopter = strings.TrimSpace(string(b))
++	} else {
++		adopter = randomHex(16)
++		if err := writeFileDurable(filepath.Dir(dest), tmp+"."+strings.ToLower(handoffAdopterFile), []byte(adopter+"\n")); err != nil {
++			return rep, err
++		}
++	}
++	rep.Adopter = adopter
++	if opt.Source != "" {
++		if err := handoffClaimable(opt.Source, h, adopter); err != nil {
++			return rep, err
++		}
++	}
++	keep := false
++	defer func() {
++		if r := recover(); r != nil {
++			panic(r) // a crash leaves the staging directory for a resume
++		}
++		if !keep {
++			if rep.Moved { // give the image its store back
++				os.Remove(filepath.Join(tmp, handoffName))
++				os.Remove(filepath.Join(tmp, "LOCK"))
++				if os.Rename(tmp, filepath.Join(image, backupImageDir)) != nil {
++					return // keep the staging directory: it is the only copy
++				}
++			}
++			os.RemoveAll(tmp)
++			os.Remove(tmp + "." + strings.ToLower(handoffAdopterFile))
++		}
++	}()
++	if opt.Move {
++		// One read of every file, then a rename: no second copy. A
++		// failed check leaves the image where it is. A move interrupted
++		// after its rename is undone first, so the check sees the image.
++		if _, err := os.Lstat(filepath.Join(image, backupImageDir)); os.IsNotExist(err) {
++			if _, err := os.Lstat(tmp); err == nil {
++				os.Remove(filepath.Join(tmp, handoffName))
++				os.Remove(filepath.Join(tmp, "LOCK"))
++				if err := os.Rename(tmp, filepath.Join(image, backupImageDir)); err != nil {
++					return rep, err
++				}
++			}
++		}
++		if err := checkBackupImage(image, h.InventorySHA256, h.InventoryBytes, func(l backupInventoryLine) {
++			if !l.dir {
++				rep.Files++
++				rep.Bytes += l.size
++			}
++		}); err != nil {
++			return rep, fmt.Errorf("handoff adopt: %w", err)
++		}
++		if err := os.RemoveAll(tmp); err != nil {
++			return rep, err
++		}
++		if err := os.Rename(filepath.Join(image, backupImageDir), tmp); err != nil {
++			return rep, fmt.Errorf("handoff adopt -move: %w (the image and the destination must share a file system)", err)
++		}
++		rep.Moved = true
++	} else {
++		var rr RemoteRestoreReport
++		rec := &backupRecord{Backup: h.ID, Sum: h.Sum, InventorySHA256: h.InventorySHA256}
++		if err := restoreCopy(image, tmp, rec, &rr); err != nil {
++			return rep, fmt.Errorf("handoff adopt: %w", err)
++		}
++		rep.Files, rep.Bytes, rep.Resumed, rep.ReusedFiles, rep.ReusedBytes = rr.Files, rr.Bytes, rr.Resumed, rr.ReusedFiles, rr.ReusedBytes
++	}
++	fireTestHook(hookHandoffCopied)
++	// The copy opens as a store (this build understands every feature it names).
++	s, err := OpenStore(tmp)
++	if err != nil {
++		return rep, fmt.Errorf("handoff adopt: the adopted store does not open: %w", err)
++	}
++	if got := s.formatSnapshot().StoreID; got != h.StoreID {
++		s.Close()
++		return rep, fmt.Errorf("handoff adopt: the image holds store %s, the record names %s", got, h.StoreID)
++	}
++	s.Close()
++	os.Remove(filepath.Join(tmp, "LOCK")) // taken by the open above; recreated by the next one
++	d := *h
++	d.Role, d.State, d.Adopter, d.Adopted, d.Unconfirmed = handoffRoleDest, "", adopter, time.Now().UTC().Format(time.RFC3339Nano), opt.Source == ""
++	if err := writeHandoff(tmp, &d); err != nil {
++		return rep, err
++	}
++	if err := syncTree(tmp); err != nil {
++		return rep, err
++	}
++	if opt.Source != "" {
++		if err := handoffClaim(opt.Source, h, adopter); err != nil { // before the destination exists
++			return rep, err
++		}
++	}
++	rep.Unconfirmed = opt.Source == ""
++	fireTestHook(hookHandoffClaimed)
++	if err := os.Rename(tmp, dest); err != nil {
++		return rep, err
++	}
++	keep = true
++	os.Remove(tmp + "." + strings.ToLower(handoffAdopterFile))
++	return rep, syncDir(filepath.Dir(dest))
++}
++
++// handoffClaimable checks the source's record against the image (and, with
++// adopter, that no other adopter claimed it).
++func handoffClaimable(source string, img *handoffRecord, adopter string) error {
++	h, err := readHandoff(source)
++	if err != nil {
++		return fmt.Errorf("handoff adopt: source: %w", err)
++	}
++	switch {
++	case h == nil || h.Role != handoffRoleSource:
++		return fmt.Errorf("handoff adopt: %s is not a sealed handoff source", source)
++	case h.ID != img.ID || h.InventorySHA256 != img.InventorySHA256 || h.StoreID != img.StoreID:
++		return fmt.Errorf("handoff adopt: the source was sealed by handoff %s, the image belongs to %s", h.ID, img.ID)
++	case h.State == handoffAdopted && h.Adopter != adopter:
++		return fmt.Errorf("handoff adopt: handoff %s was already adopted by %s at %s", h.ID, h.Adopter, h.Adopted)
++	}
++	return nil
++}
++
++// handoffClaim records adopter in the source's record (idempotent for the same
++// adopter, refused for another).
++func handoffClaim(source string, img *handoffRecord, adopter string) error {
++	unlock, err := lockHandoff(source)
++	if err != nil {
++		return err
++	}
++	defer unlock()
++	if err := handoffClaimable(source, img, adopter); err != nil {
++		return err
++	}
++	h, _ := readHandoff(source)
++	if h.State == handoffAdopted {
++		return nil
++	}
++	h.State, h.Adopter, h.Adopted = handoffAdopted, adopter, time.Now().UTC().Format(time.RFC3339Nano)
++	return writeHandoff(source, h)
++}
++
++// HandoffCancel lifts an unadopted seal. The operator states that no image of
++// it was adopted (an adopter without -source could not have claimed it).
++func HandoffCancel(root string, confirmed bool) (HandoffReport, error) {
++	if !confirmed {
++		return HandoffReport{}, errors.New("handoff cancel needs -confirm-not-adopted: an adopted copy would become a second writer")
++	}
++	lock, err := acquireStoreLock(root, true)
++	if err != nil {
++		return HandoffReport{}, err
++	}
++	defer lock.release()
++	unlock, err := lockHandoff(root)
++	if err != nil {
++		return HandoffReport{}, err
++	}
++	defer unlock()
++	h, err := readHandoff(root)
++	if err != nil {
++		return HandoffReport{}, err
++	}
++	if h == nil || h.Role != handoffRoleSource {
++		return HandoffReport{}, errors.New("handoff cancel: the store is not a sealed handoff source")
++	}
++	if h.State == handoffAdopted {
++		return HandoffReport{}, fmt.Errorf("handoff cancel: handoff %s was adopted by %s; this copy stays read-only", h.ID, h.Adopter)
++	}
++	if err := os.Remove(filepath.Join(root, handoffName)); err != nil {
++		return HandoffReport{}, err
++	}
++	return HandoffReport{Handoff: h.ID, Role: h.Role, State: "cancelled"}, syncDir(root)
++}
++
++func HandoffStatus(dir string) (*handoffRecord, error) {
++	h, err := readHandoff(dir)
++	if err == nil && h == nil {
++		err = errors.New("no handoff record")
++	}
++	return h, err
++}
++
++func runHandoff(args []string) {
++	if len(args) == 0 || !slices.Contains([]string{"seal", "adopt", "status", "cancel"}, args[0]) {
++		fmt.Fprintln(os.Stderr, "usage: zeros3 handoff seal -store DIR -image NEWDIR\n       zeros3 handoff adopt -image DIR -dest NEWDIR (-source SEALED_DIR | -source-unavailable) [-move]\n       zeros3 handoff status -store DIR\n       zeros3 handoff cancel -store DIR -confirm-not-adopted")
++		os.Exit(2)
++	}
++	sub := args[0]
++	fs := flag.NewFlagSet("handoff "+sub, flag.ExitOnError)
++	storeDir := fs.String("store", "./zeros3-data", "store directory (seal, cancel, status: also an image or adopted store)")
++	imageDir := fs.String("image", "", "seal: new image directory; adopt: the sealed image")
++	dest := fs.String("dest", "", "adopt: new store directory")
++	source := fs.String("source", "", "adopt: the sealed source store, claimed for this adopter")
++	unavailable := fs.Bool("source-unavailable", false, "adopt: the source cannot be reached; adopt without excluding another adopter")
++	move := fs.Bool("move", false, "adopt: verify the image in place and move it (consumes the image; same file system)")
++	confirm := fs.Bool("confirm-not-adopted", false, "cancel: no image of this seal was adopted")
++	fs.Parse(args[1:])
++	var v any
++	var err error
++	switch sub {
++	case "seal":
++		v, err = HandoffSeal(*storeDir, HandoffSealOptions{Image: *imageDir})
++	case "adopt":
++		v, err = HandoffAdopt(HandoffAdoptOptions{Image: *imageDir, Dest: *dest, Source: *source, SourceUnavailable: *unavailable, Move: *move})
++	case "status":
++		v, err = HandoffStatus(*storeDir)
++	case "cancel":
++		v, err = HandoffCancel(*storeDir, *confirm)
++	}
++	if err != nil {
++		fmt.Fprintf(os.Stderr, "zeros3: handoff %s: %v\n", sub, err)
++		os.Exit(1)
++	}
++	enc := json.NewEncoder(os.Stdout)
++	enc.SetIndent("", "  ")
++	enc.Encode(v)
++}
++
+ // =============================================================================
+ // 14. Streaming object reads (full and ranged GET)
+ //
+@@ -79379,7 +79981,7 @@ func runServe(args []string) {
+ 		log.Fatalf("zeros3: failed to open store: %v", err)
+ 	}
+ 	defer store.Close()
+-	if ro := remoteReadOnlyReason(store.root); ro != "" {
++	if ro := storeReadOnlyReason(store.root); ro != "" {
+ 		if *maintMode != "off" {
+ 			log.Fatalf("zeros3: serve: %s: online maintenance is not allowed", ro)
+ 		}
+@@ -144707,7 +145309,7 @@ func pieceTotal(ps []authPiece) (n int64) {
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != handoffFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
+ 			return x
+ 		}
+ 	}
+@@ -151254,6 +151856,8 @@ func main() {
+ 		runTier(args)
+ 	case "remote":
+ 		runRemote(args)
++	case "handoff":
++		runHandoff(args)
+ 	case "probe":
+ 		runProbe(args)
+ 	case "doctor":
+-- 
+2.43.0
+
