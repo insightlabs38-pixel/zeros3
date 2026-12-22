@@ -1,0 +1,43 @@
+=== RUN   TestBacklogReferenceTally53
+=== RUN   TestBacklogReferenceTally53/DEV/false
+    zeros3_backlog_reference_tally_test.go:248: trial=0 records=72 admitted=true stock=203.040879ms change=240.134645ms allocations=9080816/3740224
+    zeros3_backlog_reference_tally_test.go:248: trial=1 records=72 admitted=true stock=151.133358ms change=131.606997ms allocations=7789984/3776384
+    zeros3_backlog_reference_tally_test.go:248: trial=2 records=72 admitted=true stock=129.450338ms change=113.189202ms allocations=4538304/6368936
+=== RUN   TestBacklogReferenceTally53/DEV/true
+    zeros3_backlog_reference_tally_test.go:248: trial=0 records=72 admitted=true stock=100.918919ms change=106.583816ms allocations=5751816/5058568
+    zeros3_backlog_reference_tally_test.go:248: trial=1 records=72 admitted=true stock=117.013712ms change=115.441432ms allocations=3831048/5628416
+    zeros3_backlog_reference_tally_test.go:248: trial=2 records=72 admitted=true stock=101.879628ms change=119.875211ms allocations=5752296/3707872
+=== RUN   TestBacklogReferenceTally53/HOLD/false
+    zeros3_backlog_reference_tally_test.go:248: trial=0 records=44 admitted=true stock=67.754219ms change=426.123485ms allocations=9506568/7607248
+    zeros3_backlog_reference_tally_test.go:248: trial=1 records=44 admitted=true stock=72.981572ms change=122.224254ms allocations=8448864/8662720
+    zeros3_backlog_reference_tally_test.go:248: trial=2 records=44 admitted=true stock=63.6453ms change=91.186394ms allocations=9505016/9636296
+=== RUN   TestBacklogReferenceTally53/HOLD/true
+    zeros3_backlog_reference_tally_test.go:248: trial=0 records=44 admitted=true stock=81.929688ms change=59.760137ms allocations=10504624/7633048
+    zeros3_backlog_reference_tally_test.go:248: trial=1 records=44 admitted=true stock=71.547679ms change=69.24277ms allocations=9489416/8646856
+    zeros3_backlog_reference_tally_test.go:248: trial=2 records=44 admitted=true stock=70.574529ms change=72.463845ms allocations=9452224/9663072
+=== RUN   TestBacklogReferenceTally53/CONFIRM/false
+    zeros3_backlog_reference_tally_test.go:248: trial=0 records=28 admitted=true stock=33.938585ms change=35.735649ms allocations=4960640/4533432
+    zeros3_backlog_reference_tally_test.go:248: trial=1 records=28 admitted=true stock=33.364048ms change=34.031177ms allocations=4953376/4532952
+    zeros3_backlog_reference_tally_test.go:248: trial=2 records=28 admitted=true stock=31.076353ms change=32.708775ms allocations=4953360/4533912
+=== RUN   TestBacklogReferenceTally53/CONFIRM/true
+    zeros3_backlog_reference_tally_test.go:248: trial=0 records=28 admitted=true stock=33.970958ms change=39.956156ms allocations=5010864/4590456
+    zeros3_backlog_reference_tally_test.go:248: trial=1 records=28 admitted=true stock=33.990757ms change=35.355395ms allocations=5009904/4590456
+    zeros3_backlog_reference_tally_test.go:248: trial=2 records=28 admitted=true stock=36.991012ms change=32.252244ms allocations=5009904/4595072
+=== RUN   TestBacklogReferenceTally53/FONTS/false
+    zeros3_backlog_reference_tally_test.go:248: trial=0 records=134 admitted=false stock=695.492µs change=681.15µs allocations=807424/803392
+    zeros3_backlog_reference_tally_test.go:248: trial=1 records=134 admitted=false stock=1.093238ms change=1.663245ms allocations=807424/803392
+    zeros3_backlog_reference_tally_test.go:248: trial=2 records=134 admitted=false stock=1.080113ms change=704.455µs allocations=807424/803504
+=== RUN   TestBacklogReferenceTally53/FONTS/true
+    zeros3_backlog_reference_tally_test.go:248: trial=0 records=134 admitted=false stock=745.257µs change=700.409µs allocations=807424/803392
+    zeros3_backlog_reference_tally_test.go:248: trial=1 records=134 admitted=false stock=706.663µs change=805.348µs allocations=807904/803872
+    zeros3_backlog_reference_tally_test.go:248: trial=2 records=134 admitted=false stock=729.268µs change=788.748µs allocations=808016/803392
+--- PASS: TestBacklogReferenceTally53 (3.54s)
+    --- PASS: TestBacklogReferenceTally53/DEV/false (0.98s)
+    --- PASS: TestBacklogReferenceTally53/DEV/true (0.68s)
+    --- PASS: TestBacklogReferenceTally53/HOLD/false (0.89s)
+    --- PASS: TestBacklogReferenceTally53/HOLD/true (0.45s)
+    --- PASS: TestBacklogReferenceTally53/CONFIRM/false (0.21s)
+    --- PASS: TestBacklogReferenceTally53/CONFIRM/true (0.23s)
+    --- PASS: TestBacklogReferenceTally53/FONTS/false (0.01s)
+    --- PASS: TestBacklogReferenceTally53/FONTS/true (0.05s)
+PASS

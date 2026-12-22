@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14801,8 +14801,10 @@
+ 		last  int32
+ 		n     int32
+ 	}
+-	count := func(idx []int) (map[uint64]*seen, int64) {
+-		m := map[uint64]*seen{}
++	// Each record is visited once across the two disjoint subsets. Reuse the
++	// first-pass tally; restore original batch order for the first occurrence.
++	m := map[uint64]*seen{}
++	count := func(idx []int) int64 {
+ 		var repeated int64
+ 		for _, i := range idx {
+ 			for _, s := range segs[i] {
+@@ -14810,15 +14812,17 @@
+ 					m[s.h] = &seen{s, s.rec, 1}
+ 				} else if q.last != s.rec {
+ 					q.last, q.n = s.rec, q.n+1
++					if s.rec < q.first.rec {
++						q.first = s
++					}
+ 					repeated += int64(s.n)
+ 				}
+ 			}
+ 		}
+-		return m, repeated
++		return repeated
+ 	}
+-	var some, rest, every []int
++	var some, rest []int
+ 	for i := range batch {
+-		every = append(every, i)
+ 		if len(batch) < 64 || batch[i].sum[0]&3 == 0 { // by digest: chunks and manifests alternate, and a stride may meet only one kind
+ 			some = append(some, i)
+ 		} else {
+@@ -14828,13 +14832,13 @@
+ 	if err := scan(some); err != nil {
+ 		return nil, err
+ 	}
+-	if _, rep := count(some); rep < total/int64(len(batch))*int64(len(some))/200 {
++	if rep := count(some); rep < total/int64(len(batch))*int64(len(some))/200 {
+ 		return nil, nil
+ 	}
+ 	if err := scan(rest); err != nil {
+ 		return nil, err
+ 	}
+-	m, _ := count(every)
++	count(rest)
+ 	var pick []*seen
+ 	var n int64
+ 	for _, q := range m {

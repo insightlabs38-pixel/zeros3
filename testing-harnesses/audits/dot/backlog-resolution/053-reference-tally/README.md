@@ -1,0 +1,7 @@
+# 053: Reuse the reference segment tally (held)
+
+One exact candidate retains the first subset's segment frequencies and adds the disjoint remaining subset once, restoring the earliest batch occurrence before canonical sorting. The comparison uses the unchanged chooser from rolling30 as a test-local reference and the existing native CDC corpora from 051. The prototype changes neither the reference format nor the stage admission/certification policy.
+
+Four cohorts, two batch orders, three alternating paired trials each: all 24 comparisons agree in decision, constructed reference bytes, page identities, and stored page bytes. Allocation savings in some lanes are material, but other measurements are inconsistent and elapsed times regress or vary substantially. Given the small native record counts, timing variation, and outstanding independent quality concern on the reference staging path from 052, retain the candidate rather than integrate it.
+
+The test and provisional patch are separate from the cumulative accepted patch. To reproduce, copy the 052 ordinary fixture and this unit's comparator into a scratch copy of the exact rolling30 source, apply the provisional patch, set the four corpus environment variables as in 051 and run `go test -v zeros3.go zeros3_backlog_reference_screen_test.go zeros3_backlog_reference_tally_test.go -run '^TestBacklogReferenceTally53$'`. The raw receipt includes all first attempts. Revisit only with larger representative native batches and clear peak-memory or maintenance-runtime benefit.
