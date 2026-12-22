@@ -1,0 +1,18 @@
+# coder alone on the development store's programs and records (df135lab_test.go.txt); 4 vCPU Xeon 2.8 GHz, Go 1.27.5, GOAMD64=v1
+## where 54.7 MB of split programs go, KB: raw / DEFLATE-6 / LZRC
+residuals 10024 / 2097 / 1891   literals 34217 / 18317 / 15653   operations 10414 / 3105 / 2858 (3.16 M operations)
+operations of a fifth of the frames: LZRC 567, order-0 columns 443 (tags 38, offsets 67, lengths 232+105)
+## reference ceilings, KB (ref.py, every fourth unit; external codecs, not used by the engine)
+            plain  stored  zlib-9  zstd-3  zstd-19  brotli-5  brotli-9  brotli-11   lzma
+programs    15032    6536    6340    6633     5892      6065      6013       5665   5601
+records     11085    3693    3537    3657     3202      3310      3278       3040   3028
+## whole programs, 293 frames, 13066 KB (final coder)
+DEFLATE 5861 KB, lowered at 151 MB/s; static 5124 (0.874), 172 MB/s; LZRC 5017 (0.856), 29 MB/s before lowering
+by family, static / LZRC over DEFLATE: esbuild .825/.823 rollup .844/.840 rspack .879/.859 sqlalchemy .960/.971 vue .929/.946 mdnbcd 1.174/.923 (27 KB: kept in DEFLATE)
+## blocks, static over DEFLATE time to decode (sum of per-block minima of 60): executable records / all records / literals
+one loop with branches on the token (freeze 1) 1.22 1.21 1.30 | columns expanded in loops of their own 1.13 1.15 1.26 | long lengths by masks 1.07 1.08 1.18
+| tables built at their longest code 1.06 1.07 1.15 | 2 bits per sequence in the parse (freeze 2) about 1.02 1.03 1.11 for 0.45% more bytes
+## context-clustered literal codes (order 1, up to 16 tables): 0.2-1.0% smaller after LZ, 10-40% slower: not kept
+## Huffman kernels, MB/s of symbols: four streams with position counters 425, function per stream 507, two loops of two 551, marker bit 610 (adopted)
+## encoders, MB/s: DEFLATE-6 35-45, static 7-9 (17 on JSON), LZRC 1.7-2.3
+## parse defect found on JSON (ratio over 14): a long match entered from inside was lost; 1.27x of DEFLATE before, 0.83x after

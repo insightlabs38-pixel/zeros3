@@ -1,0 +1,23 @@
+# first held-out set (engine of freeze 1, 169aec8c): order base f1 f1_2 base_2
+base     maint CPU 378.9  s 266.9  writes 195 MB  mean auth 75.3  hwm 2760 MB
+   e7  auth 81.0 quiet 76.3 live 227 | cold s 3.34 cpu 6.0 p50 35.9 p99 436 | warm s 2.50 cpu 3.6 p50 31.5 p99 253 | 4k cold 1.32/8.2 warm 0.56/3.7
+   e11 auth 75.5 quiet 75.1 live 224 | cold s 3.66 cpu 6.4 p50 55.5 p99 556 | warm s 2.48 cpu 3.4 p50 65.4 p99 211 | 4k cold 2.06/10.9 warm 0.63/2.9
+f1       maint CPU 474.2  s 334.9  writes 180 MB  mean auth 71.3  hwm 2335 MB
+   e7  auth 77.0 quiet 72.2 live 227 | cold s 5.05 cpu 8.3 p50 54.7 p99 501 | warm s 3.04 cpu 4.2 p50 40.7 p99 284 | 4k cold 2.20/23.6 warm 0.64/4.9
+   e11 auth 71.4 quiet 71.0 live 224 | cold s 5.05 cpu 7.6 p50 80.3 p99 599 | warm s 3.22 cpu 4.0 p50 57.2 p99 275 | 4k cold 2.79/16.9 warm 0.86/7.8
+f1_2     maint CPU 429.5  s 303.1  writes 178 MB  mean auth 71.3  hwm 2483 MB
+   e7  auth 77.0 quiet 72.2 live 227 | cold s 4.07 cpu 7.6 p50 45.0 p99 400 | warm s 2.63 cpu 3.7 p50 32.9 p99 303 | 4k cold 1.79/23.7 warm 0.69/4.0
+   e11 auth 71.4 quiet 71.0 live 224 | cold s 3.81 cpu 6.5 p50 65.3 p99 381 | warm s 2.67 cpu 3.5 p50 49.0 p99 239 | 4k cold 1.87/8.0 warm 0.59/4.3
+base_2   maint CPU 413.2  s 290.5  writes 196 MB  mean auth 75.3  hwm 2516 MB
+   e7  auth 81.0 quiet 76.3 live 227 | cold s 3.75 cpu 6.9 p50 38.8 p99 518 | warm s 2.62 cpu 3.7 p50 43.4 p99 283 | 4k cold 1.47/10.5 warm 0.59/3.4
+   e11 auth 75.5 quiet 75.1 live 224 | cold s 3.63 cpu 6.5 p50 59.3 p99 396 | warm s 2.55 cpu 3.5 p50 53.0 p99 254 | 4k cold 1.68/7.1 warm 0.67/3.4
+# in-process first reads (cpu s, min of 3; arms base_2, f1_2, base): this regression caused freeze 2
+whole 8.55 8.68 8.39 | 4 KiB 0.72 0.85 0.76 | 64 KiB 1.52 1.59 1.51 | 1 MiB 0.78 0.90 0.79
+
+# development set, 8 epochs, all kept (n3: before freeze 1); life lane
+arm         mCPU    qCPU     mWR |   auth7   plan7 |   authQ   planQ |  coldS   cCPU    cp50    cp99 |  warmS   wCPU    wp50    wp99 |  4kc50  4kw50
+base       333.0     5.9     183 |   138.6    21.2 |   137.8    20.9 |   7.64   16.6    30.1    1567 |   6.29   10.7    22.1     940 |   1.93   0.81  hwm 1317
+base_2     376.6     6.2     184 |   139.7    21.3 |   138.8    20.9 |   8.31   16.9    41.4    1593 |   5.97   10.7    20.4     990 |   1.61   0.78  hwm 1315
+n3         392.3     5.1     168 |   135.8    21.2 |   135.0    20.9 |   7.41   16.0    29.5    1364 |   5.57   10.0    23.2     875 |   1.31   0.69  hwm 1374
+base_3     353.3     4.9     181 |   138.6    21.2 |   137.8    20.9 |   7.29   16.3    34.8    1565 |   5.92   10.9    23.4    1007 |   1.45   0.85  hwm 1325
+n3_2       376.2     5.2     165 |   134.7    21.2 |   133.9    20.9 |   7.55   15.5    25.3    1312 |   5.25    9.6    18.5     704 |   1.46   0.91  hwm 1377

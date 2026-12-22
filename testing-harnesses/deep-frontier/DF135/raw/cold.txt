@@ -1,0 +1,16 @@
+# every pack moved to the cold tier and recoded (cold.sh): LZRC with dictionaries (dense) against static records; stores ingested without maintenance
+# codec: records, stored bytes, logical bytes. reads: rdab.sh, first reads in process; size 0 is the whole object
+## development set (engine of freeze 1: earlier block layout)
+dense   298.8 user s   codec7 12 1338260 3145704 | codec6 2952 79716842 313005479 | codec0 1013 70258946 70258946 | codec1 82 2675943 12436010
+static   71.6 user s   codec0 1018 70520024 70520024 | codec1 6 9988 112812 | codec10 3023 90276662 325067599
+whole   dense  p50 32.896 p90 165.518 p99 596.000 ms cpu 32.05 s    static p50 18.049 p90 58.381 p99 200.009 ms cpu 9.72 s
+4 KiB   dense  p50 0.946 p90 3.137 p99 5.120 ms cpu 2.60 s          static p50 0.700 p90 1.725 p99 2.924 ms cpu 1.37 s
+64 KiB  dense  p50 1.584 p90 6.061 p99 8.702 ms cpu 4.69 s          static p50 0.922 p90 2.176 p99 3.650 ms cpu 1.77 s
+1 MiB   dense  p50 11.394 p90 37.598 p99 43.840 ms cpu 3.24 s       static p50 5.526 p90 12.228 p99 14.082 ms cpu 0.97 s
+## second held-out set (freeze 2)
+dense   100.1 user s   codec7 4 471588 1048568 | codec6 1080 31156411 97609190 | codec0 639 40142204 40142204 | codec1 15 1211642 1440206
+static   26.2 user s   codec0 649 41014005 41014005 | codec10 1084 34355620 98149207 | codec1 1 26537 28388
+whole   dense  p50 22.29 p90 135.38 p99 202.1 ms cpu 13.67 s        static p50 9.59 p90 35.81 p99 54.6 ms cpu 3.67 s
+4 KiB   dense  p50 1.01 p90 3.08 p99 4.5 ms cpu 2.41 s              static p50 0.48 p90 1.25 p99 2.3 ms cpu 0.91 s
+64 KiB  dense  p50 1.97 p90 5.28 p99 8.7 ms cpu 4.18 s              static p50 0.73 p90 2.05 p99 3.2 ms cpu 1.51 s
+1 MiB   dense  p50 15.25 p90 35.06 p99 44.0 ms cpu 3.09 s           static p50 5.30 p90 8.05 p99 12.4 ms cpu 0.71 s

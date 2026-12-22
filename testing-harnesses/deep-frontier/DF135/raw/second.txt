@@ -1,0 +1,71 @@
+# second held-out set, DF125 life lane, 12 epochs, order f2 base base_2 f2_2 (engine a322e19b against ed6336f9); sumlife2.py
+f2       maint CPU 109.8  s 98.5  writes 94 MB  mean auth 60.2  hwm 710 MB
+   e7  auth 66.5 quiet 60.1 live 150 | cold s 2.24 cpu 3.8 p50 17.9 p99 155 | warm s 1.33 cpu 1.9 p50 9.2 p99 79 | 4k cold 0.84/7.1 warm 0.50/2.1
+   e11 auth 60.2 quiet 59.8 live 148 | cold s 2.33 cpu 3.9 p50 15.3 p99 110 | warm s 1.51 cpu 1.9 p50 16.0 p99 81 | 4k cold 1.22/7.4 warm 0.53/3.3
+base     maint CPU 103.6  s 93.3  writes 96 MB  mean auth 63.5  hwm 706 MB
+   e7  auth 69.5 quiet 63.1 live 150 | cold s 2.63 cpu 4.5 p50 18.5 p99 200 | warm s 1.53 cpu 2.1 p50 9.4 p99 98 | 4k cold 1.08/10.9 warm 0.54/2.7
+   e11 auth 64.0 quiet 63.5 live 148 | cold s 2.26 cpu 3.6 p50 20.4 p99 116 | warm s 1.44 cpu 1.8 p50 14.1 p99 85 | 4k cold 1.30/10.8 warm 0.54/3.0
+base_2   maint CPU 102.2  s 92.8  writes 96 MB  mean auth 62.3  hwm 854 MB
+   e7  auth 68.4 quiet 62.0 live 150 | cold s 2.37 cpu 4.0 p50 11.7 p99 157 | warm s 1.62 cpu 2.2 p50 11.8 p99 98 | 4k cold 1.02/10.1 warm 0.55/2.7
+   e11 auth 62.8 quiet 62.4 live 148 | cold s 2.26 cpu 3.6 p50 18.3 p99 164 | warm s 1.43 cpu 1.8 p50 14.4 p99 93 | 4k cold 1.05/5.9 warm 0.48/3.1
+f2_2     maint CPU 121.3  s 105.9  writes 86 MB  mean auth 61.4  hwm 697 MB
+   e7  auth 67.2 quiet 60.7 live 150 | cold s 2.33 cpu 3.8 p50 13.3 p99 132 | warm s 1.28 cpu 1.8 p50 9.2 p99 70 | 4k cold 0.91/6.9 warm 0.46/2.7
+   e11 auth 61.6 quiet 61.1 live 148 | cold s 1.81 cpu 2.8 p50 16.9 p99 111 | warm s 1.48 cpu 2.0 p50 18.2 p99 79 | 4k cold 1.06/6.0 warm 0.52/3.8
+
+# codecs of the stores at the end: records, stored bytes, logical bytes
+== base
+FORM *main.authDeltaBody-m00 [20 1056 1056]
+FORM *main.authDeltaBody-m01 [3 614 928]
+FORM *main.authDeltaBody-m29 [308 4346429 11563804]
+FORM *main.authDeltaBody-m32 [12 11069 33333]
+FORM *main.authDeltaBody-m60 [15 123089 344057]
+PACK tier0 codec0 [1710 44454131 44454131]
+PACK tier0 codec1 [1095 17585801 58112862]
+PACK tier0 codec5 [2 32772 32772]
+PACK tier0 codec4 [1106 188454 869513]
+== base_2
+FORM *main.authDeltaBody-m00 [20 1056 1056]
+FORM *main.authDeltaBody-m01 [3 614 928]
+FORM *main.authDeltaBody-m29 [308 4346429 11563804]
+FORM *main.authDeltaBody-m32 [12 11069 33333]
+FORM *main.authDeltaBody-m60 [15 123089 344057]
+PACK tier0 codec0 [1502 44200478 44200478]
+PACK tier0 codec5 [2 32772 32772]
+PACK tier0 codec4 [958 163125 749713]
+PACK tier0 codec1 [922 16785070 54077617]
+== f2
+FORM *main.authDeltaBody-m00 [16 639 639]
+FORM *main.authDeltaBody-m29 [8 44878 223637]
+FORM *main.authDeltaBody-m64 [333 3835749 46526837]
+PACK tier0 codec0 [1456 43256416 43256416]
+PACK tier0 codec5 [2 32772 32772]
+PACK tier0 codec4 [750 121600 508298]
+PACK tier0 codec10 [744 14757299 53314620]
+PACK tier0 codec1 [195 150397 810291]
+== f2_2
+FORM *main.authDeltaBody-m00 [16 639 639]
+FORM *main.authDeltaBody-m29 [8 44878 223637]
+FORM *main.authDeltaBody-m64 [333 3835749 46526837]
+PACK tier0 codec0 [1665 43688962 43688962]
+PACK tier0 codec1 [236 177282 1004701]
+PACK tier0 codec10 [861 15483719 57285628]
+PACK tier0 codec5 [2 32772 32772]
+PACK tier0 codec4 [1106 195126 873329]
+
+# in-process first reads (rdab.sh 3), each engine on its own stores
+       0 1:rd-base  p50 11.26 p90 57.66 p99 96.8 cpu 4.68 (min of 3); cpu runs 4.76 4.68 4.84
+       0 2:rd       p50 10.74 p90 57.92 p99 106.3 cpu 4.67 (min of 3); cpu runs 4.86 4.67 4.91
+       0 3:rd-base  p50 10.76 p90 52.79 p99 99.6 cpu 4.37 (min of 3); cpu runs 4.49 4.62 4.37
+       0 4:rd       p50 11.07 p90 53.52 p99 107.2 cpu 4.50 (min of 3); cpu runs 4.79 4.72 4.50
+    4096 1:rd-base  p50 0.33 p90 1.68 p99 3.4 cpu 0.71 (min of 3); cpu runs 0.78 0.71 0.84
+    4096 2:rd       p50 0.34 p90 1.68 p99 3.7 cpu 0.71 (min of 3); cpu runs 0.77 0.71 0.75
+    4096 3:rd-base  p50 0.32 p90 1.50 p99 2.8 cpu 0.63 (min of 3); cpu runs 0.63 0.78 0.72
+    4096 4:rd       p50 0.34 p90 1.66 p99 3.5 cpu 0.75 (min of 3); cpu runs 0.75 0.76 0.75
+   65536 1:rd-base  p50 0.57 p90 2.37 p99 5.4 cpu 1.26 (min of 3); cpu runs 1.26 1.29 1.26
+   65536 2:rd       p50 0.55 p90 2.33 p99 4.6 cpu 1.20 (min of 3); cpu runs 1.20 1.20 1.25
+   65536 3:rd-base  p50 0.51 p90 2.10 p99 5.0 cpu 1.16 (min of 3); cpu runs 1.26 1.24 1.16
+   65536 4:rd       p50 0.55 p90 2.13 p99 5.3 cpu 1.19 (min of 3); cpu runs 1.26 1.28 1.19
+ 1048576 1:rd-base  p50 4.49 p90 8.37 p99 13.3 cpu 0.85 (min of 3); cpu runs 0.90 0.85 0.94
+ 1048576 2:rd       p50 4.37 p90 8.00 p99 9.8 cpu 0.84 (min of 3); cpu runs 0.84 0.92 0.94
+ 1048576 3:rd-base  p50 4.22 p90 7.42 p99 9.6 cpu 0.81 (min of 3); cpu runs 0.81 0.90 0.85
+ 1048576 4:rd       p50 4.41 p90 8.15 p99 10.1 cpu 0.86 (min of 3); cpu runs 0.90 0.92 0.86

@@ -1,0 +1,707 @@
+// DF135 lab. Not a root test: put it with zeros3.go and go.mod in an empty directory as df135lab_test.go, go test -c there.
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/binary"
+	"fmt"
+	"io"
+	"math"
+	"math/rand/v2"
+	"os"
+	"reflect"
+	"slices"
+	"sort"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// ---- the stored delta programs and pack records of a store (DUMP_STORE), written to DUMP_OUT for the others
+
+func must(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestDump writes every stored delta program of the live manifests of DUMP_STORE and a sample of pack records.
+// record: kind, mode, u16 keylen, key, u32 stored, u32 span, u32 dictlen, dict, u32 proglen, prog
+func TestDump(t *testing.T) {
+	s, err := OpenStoreShared(os.Getenv("DUMP_STORE"))
+	must(t, err)
+	defer s.Close()
+	l, err := s.liveManifests()
+	must(t, err)
+	sort.Slice(l, func(i, j int) bool { return l[i].key < l[j].key })
+	f, err := os.Create(os.Getenv("DUMP_OUT"))
+	must(t, err)
+	defer f.Close()
+	w := bufio.NewWriterSize(f, 1<<20)
+	defer w.Flush()
+	put := func(kind, mode byte, key string, stored, span int, dict, prog []byte) {
+		var h []byte
+		h = append(h, kind, mode)
+		h = binary.LittleEndian.AppendUint16(h, uint16(len(key)))
+		h = append(h, key...)
+		h = binary.LittleEndian.AppendUint32(h, uint32(stored))
+		h = binary.LittleEndian.AppendUint32(h, uint32(span))
+		h = binary.LittleEndian.AppendUint32(h, uint32(len(dict)))
+		h = append(h, dict...)
+		h = binary.LittleEndian.AppendUint32(h, uint32(len(prog)))
+		w.Write(h)
+		w.Write(prog)
+	}
+	seen := map[[32]byte]bool{}
+	forms := map[string][3]int64{}
+	var walk func(sha [32]byte, key string)
+	walk = func(sha [32]byte, key string) {
+		if seen[sha] {
+			return
+		}
+		seen[sha] = true
+		rec, err := s.authLoad(sha)
+		must(t, err)
+		if rec == nil {
+			x := forms["cdc"]
+			x[0]++
+			forms["cdc"] = x
+			return
+		}
+		for _, b := range rec.Bases {
+			walk(b.SHA, key)
+		}
+		if rec.Form != authFormDelta {
+			n := fmt.Sprintf("form%d", rec.Form)
+			x := forms[n]
+			x[0]++
+			x[1] += rec.Size
+			forms[n] = x
+			return
+		}
+		c := s.newAuthScanCtx()
+		defer c.close()
+		b, _, err := c.body(sha, 0, 1)
+		must(t, err)
+		note := func(mode byte, st, pl int) {
+			n := fmt.Sprintf("%T-m%02d", b, mode)
+			x := forms[n]
+			x[0]++
+			x[1] += int64(st)
+			x[2] += int64(pl)
+			forms[n] = x
+		}
+		switch d := b.(type) {
+		case *authDeltaBody:
+			for _, fr := range d.hdr.frames {
+				buf := make([]byte, fr.plen)
+				must(t, d.blobFull(buf, fr.poff))
+				var dict []byte
+				body, stored := buf, len(buf)
+				if fr.mode&xdModeDict != 0 {
+					segs, rest, err := xdParseDictDesc(&d.hdr, buf)
+					must(t, err)
+					dict, err = d.dict(segs)
+					must(t, err)
+					body, stored = rest, len(rest)
+				}
+				prog := body
+				if fr.mode == xdModeStatic {
+					note(fr.mode, stored, int(fr.span))
+					continue
+				}
+				if fr.mode&xdModeLZRC != 0 {
+					prog, err = xdLZRCDecode(body, dict, xdMaxProgram)
+				} else if fr.mode&xdModeDeflate != 0 {
+					prog, err = xdInflateDict(body, dict, xdMaxProgram)
+				}
+				must(t, err)
+				note(fr.mode, stored, len(prog))
+				put('D', fr.mode, key, stored, int(fr.span), dict, prog)
+			}
+		case *authWinBody:
+			for i := range d.wr.frames {
+				if !d.wr.coded {
+					note(99, int(d.wr.frames[i].plen), 0)
+					continue
+				}
+				sgs, err := d.wr.segments(i)
+				must(t, err)
+				for _, sg := range sgs {
+					buf := make([]byte, sg.plen)
+					_, err := dwDcore_readFull(d.wr.r, buf, sg.poff)
+					must(t, err)
+					prog := buf
+					if sg.mode == xdModeStatic {
+						note(sg.mode, len(buf), int(sg.tlen))
+						continue
+					}
+					if sg.mode&xdModeLZRC != 0 {
+						prog, err = xdLZRCDecode(buf, nil, xdMaxProgram)
+					} else if sg.mode&xdModeDeflate != 0 {
+						prog, err = xdInflateDict(buf, nil, xdMaxProgram)
+					}
+					must(t, err)
+					note(sg.mode, len(buf), len(prog))
+					put('W', sg.mode, key, len(buf), int(sg.tlen), nil, prog)
+				}
+			}
+		default:
+			note(98, 0, 0)
+		}
+	}
+	for _, m := range l {
+		sha, err := decodeHexSHA256(m.man.ObjectSHA256)
+		must(t, err)
+		walk(sha, m.key)
+	}
+	var ks []string
+	for k := range forms {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	for _, k := range ks {
+		fmt.Println("FORM", k, forms[k])
+	}
+	// pack records
+	st := s.packSnap()
+	cod := map[string][3]int64{}
+	var kept int64
+
+	limit := int64(80 << 20)
+	n := 0
+	for i := range st.packs {
+		p := &st.packs[i]
+		if p.open || st.isGone(uint32(i)) {
+			continue
+		}
+		pf, err := os.Open(p.path)
+		must(t, err)
+		es, _, err := readPackLayout(pf, p.size)
+		pf.Close()
+		must(t, err)
+		for _, e := range es {
+			k := fmt.Sprintf("tier%d codec%d", p.tier, e.codec)
+			x := cod[k]
+			x[0]++
+			x[1] += int64(e.stored)
+			x[2] += int64(e.logical)
+			cod[k] = x
+			n++
+			if isPackDict(e.codec) || kept > limit || n%3 != 0 {
+				continue
+			}
+			loc, ok := st.lookup(e.sha)
+			if !ok {
+				continue
+			}
+			b, err := st.readPackedRecord(e.sha, loc, nil, nil, false)
+			must(t, err)
+			kept += int64(len(b))
+			put('C', e.codec, p.id[:8], int(e.stored), 0, nil, b)
+		}
+	}
+	var rawN, rawZ, stN, stD int64
+	for i := range st.packs {
+		p := &st.packs[i]
+		if p.open || st.isGone(uint32(i)) {
+			continue
+		}
+		pf, _ := os.Open(p.path)
+		es, _, err := readPackLayout(pf, p.size)
+		pf.Close()
+		must(t, err)
+		for _, e := range es {
+			if e.codec == packCodecRaw && n%4 == 0 {
+				loc, _ := st.lookup(e.sha)
+				b, err := st.readPackedRecord(e.sha, loc, nil, nil, false)
+				must(t, err)
+				rawN += int64(len(b))
+				rawZ += packPriceLen(b)
+			}
+			n++
+		}
+	}
+	_, _ = stN, stD
+	fmt.Println("RAW sample", rawN, "would deflate to", rawZ)
+	for k, v := range cod {
+		fmt.Println("PACK", k, v)
+	}
+}
+
+// ---- reading that dump; share and codings of the sections of programs
+
+type rec struct {
+	kind, mode byte
+	key        string
+	stored     int
+	span       int
+	dict, prog []byte
+}
+
+func loadDump(t testing.TB, p string) (out []rec) {
+	b, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u32 := func() int { v := binary.LittleEndian.Uint32(b); b = b[4:]; return int(v) }
+	for len(b) > 0 {
+		r := rec{kind: b[0], mode: b[1]}
+		n := int(binary.LittleEndian.Uint16(b[2:]))
+		b = b[4:]
+		r.key = string(b[:n])
+		b = b[n:]
+		r.stored, r.span = u32(), u32()
+		n = u32()
+		r.dict = b[:n]
+		b = b[n:]
+		n = u32()
+		r.prog = b[:n]
+		b = b[n:]
+		out = append(out, r)
+	}
+	return
+}
+func fam(k string) string {
+	p := strings.Split(k, "/")
+	if len(p) > 1 {
+		return p[0] + "/" + p[1]
+	}
+	return k
+}
+func par(n int, f func(i int)) {
+	var wg sync.WaitGroup
+	ch := make(chan int)
+	for range 4 {
+		wg.Go(func() {
+			for i := range ch {
+				f(i)
+			}
+		})
+	}
+	for i := range n {
+		ch <- i
+	}
+	close(ch)
+	wg.Wait()
+}
+func ent0(b []byte) float64 {
+	var h [256]int
+	for _, c := range b {
+		h[c]++
+	}
+	e := 0.0
+	for _, k := range h {
+		if k > 0 {
+			e -= float64(k) * math.Log2(float64(k)/float64(len(b)))
+		}
+	}
+	return e / 8
+}
+
+// split returns the residual, literal and op sections.
+func secs(r rec) (res, lit, ops []byte) {
+	p := r.prog
+	sec := func() []byte {
+		n, w := binary.Uvarint(p)
+		s := p[w : w+int(n)]
+		p = p[w+int(n):]
+		return s
+	}
+	if r.mode&xdModeResid != 0 {
+		res = sec()
+	}
+	if r.mode&xdModeSplit != 0 {
+		lit = sec()
+	}
+	return res, lit, p
+}
+func TestAna(t *testing.T) {
+	rs := loadDump(t, os.Getenv("DUMP_OUT"))
+	type row struct{ n, stored, prog, defl, lzrc, res, lit, ops, resD, litD, opsD, resL, litL, opsL, nops float64 }
+	m := map[string]*row{}
+	var mu sync.Mutex
+	par(len(rs), func(i int) {
+		r := rs[i]
+		if r.kind == 'C' || r.mode&xdModeResid == 0 && r.mode&xdModeSplit == 0 {
+			return
+		}
+		d := func(b []byte) float64 { return float64(len(xdDeflate(b, 6))) }
+		l := func(b []byte) float64 {
+			if z := xdLZRCPayload(b, nil, len(b)+1000); z != nil {
+				return float64(len(z))
+			}
+			return float64(len(b))
+		}
+		res, lit, ops := secs(r)
+		n := 0
+		q := ops
+		for len(q) > 0 {
+			tag := q[0]
+			q = q[1:]
+			k := 1
+			if tag != 0 {
+				k = 3
+			}
+			for range k {
+				_, w := binary.Uvarint(q)
+				q = q[w:]
+			}
+			n++
+		}
+		x := row{1, float64(r.stored), float64(len(r.prog)), d(r.prog), l(r.prog), float64(len(res)), float64(len(lit)), float64(len(ops)), d(res), d(lit), d(ops), l(res), l(lit), l(ops), float64(n)}
+		mu.Lock()
+		defer mu.Unlock()
+		for _, k := range []string{fam(r.key), "ALL"} {
+			y := m[k]
+			if y == nil {
+				y = &row{}
+				m[k] = y
+			}
+			a := []*float64{&y.n, &y.stored, &y.prog, &y.defl, &y.lzrc, &y.res, &y.lit, &y.ops, &y.resD, &y.litD, &y.opsD, &y.resL, &y.litL, &y.opsL, &y.nops}
+			b := []float64{x.n, x.stored, x.prog, x.defl, x.lzrc, x.res, x.lit, x.ops, x.resD, x.litD, x.opsD, x.resL, x.litL, x.opsL, x.nops}
+			for j := range a {
+				*a[j] += b[j]
+			}
+		}
+	})
+	var ks []string
+	for k := range m {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	fmt.Printf("%-22s %5s %7s %7s %7s %7s | %23s | %23s | %23s | ops\n", "KB", "n", "prog", "stored", "defl", "lzrc", "raw res/lit/ops", "defl res/lit/ops", "lzrc res/lit/ops")
+	for _, k := range ks {
+		x := m[k]
+		fmt.Printf("%-22s %5.0f %7.0f %7.0f %7.0f %7.0f | %7.0f %7.0f %7.0f | %7.0f %7.0f %7.0f | %7.0f %7.0f %7.0f | %.0f\n", k, x.n, x.prog/1e3, x.stored/1e3, x.defl/1e3, x.lzrc/1e3, x.res/1e3, x.lit/1e3, x.ops/1e3, x.resD/1e3, x.litD/1e3, x.opsD/1e3, x.resL/1e3, x.litL/1e3, x.opsL/1e3, x.nops/1e3)
+	}
+}
+
+// ---- samples
+
+func encSample(t testing.TB, what string, step int) (in [][]byte) {
+	for i, r := range loadDump(t, os.Getenv("DUMP_OUT")) {
+		if i%step != 0 || r.kind != 'C' && r.mode&xdModeSplit == 0 || (r.kind == 'C') != (what == "chunk") || r.kind == 'C' && r.mode != 1 {
+			continue
+		}
+		a := r.prog
+		if what == "lit" {
+			_, a, _ = secs(r)
+		}
+		if len(a) > 0 {
+			in = append(in, bytes.Clone(a))
+		}
+	}
+	return
+}
+
+// ---- static against DEFLATE decoding, per-block minima
+
+func TestDec(t *testing.T) {
+	for _, w := range []string{"elf", "all", "lit"} {
+		var in, ds, zs [][]byte
+		n, sq := 0, 0
+		e := new(scEncoder)
+		what := "chunk"
+		if w == "lit" {
+			what = "lit"
+		}
+		for _, a := range encSample(t, what, 9) {
+			d := xdDeflate(a, 6)
+			if w == "elf" && (len(d)*8 < len(a) || len(a) < 32<<10) {
+				continue
+			}
+			in, ds, zs = append(in, a), append(ds, d), append(zs, e.block(nil, a))
+			n += len(a)
+			sq += len(e.tok)
+		}
+		o := make([]byte, 1<<20)
+		var b [2]time.Duration
+		mn := make([][2]time.Duration, len(in))
+		for i := range mn {
+			mn[i] = [2]time.Duration{time.Hour, time.Hour}
+		}
+		for r := range 60 {
+			for i := range in {
+				t0 := time.Now()
+				if inflateExact(o[:len(in[i])], ds[i], nil) != nil {
+					t.Fatal()
+				}
+				t1 := time.Now()
+				if !scDecode(o[:len(in[i])], zs[i]) {
+					t.Fatal("bad")
+				}
+				t2 := time.Now()
+				mn[i][0], mn[i][1] = min(mn[i][0], t1.Sub(t0)), min(mn[i][1], t2.Sub(t1))
+				if r == 0 && !bytes.Equal(o[:len(in[i])], in[i]) {
+					t.Fatal("diff")
+				}
+			}
+		}
+		for _, m := range mn {
+			b[0] += m[0]
+			b[1] += m[1]
+		}
+		f := func(d time.Duration) float64 { return float64(n) / 1e6 / d.Seconds() }
+		fmt.Printf("%s %d blocks %d KB: deflate %.0f static %.0f MB/s (%.2fx time), %.1f ns/seq\n", w, len(in), n/1000, f(b[0]), f(b[1]), b[1].Seconds()/b[0].Seconds(), float64(b[1].Nanoseconds())/float64(sq))
+	}
+}
+
+// ---- whole programs: size and lowering speed by coder
+
+type pjob struct {
+	r     rec
+	h, hs xdHeader
+	df, z []byte
+	lz    []byte
+	ops   []xdOp
+}
+
+func pjobs(t testing.TB, step int) (js []*pjob) {
+	for i, r := range loadDump(t, os.Getenv("DUMP_OUT")) {
+		if i%step != 0 || r.kind == 'C' || r.mode&xdModeResid == 0 {
+			continue
+		}
+		js = append(js, &pjob{r: r})
+	}
+	par(len(js), func(i int) {
+		j := js[i]
+		e := scEncoders.Get().(*scEncoder)
+		defer scEncoders.Put(e)
+		m := j.r.mode &^ (xdModeLZRC | xdModeDeflate | xdModeDict)
+		nb := 1
+		for _, o := range opsOf2(j.r) {
+			nb = max(nb, o+1)
+		}
+		bases := make([]xdBaseRef, nb)
+		for b := range bases {
+			bases[b].Size = 1 << 29
+		}
+		j.df = xdDeflate(j.r.prog, 6)
+		j.lz = xdLZRCPayload(j.r.prog, nil, len(j.r.prog))
+		tpos := int64(1 << 27) // the dump lost the frame's position; tag-2 diagonals only need it large
+		j.h = xdHeader{ver: xdVersionLZRC, size: 1 << 29, bases: bases, frames: []xdFrame{{tpos: tpos, span: int64(j.r.span), mode: m | xdModeDeflate, plen: int64(len(j.df))}}}
+		p, err := xdLowerFrame(&j.h, 0, j.df, nil)
+		if err != nil {
+			return
+		}
+		j.ops = p.ops(nil, p.tpos, p.tpos+p.span, len(p.rel))
+		j.z = e.program(nil, j.ops, nb)
+	})
+	return
+}
+
+func opsOf2(r rec) (b []int) {
+	_, _, ops := secs(r)
+	m := 0
+	for i := 0; i < len(ops); {
+		tag := ops[i]
+		i++
+		k := 1
+		if tag != 0 {
+			k = 3
+		}
+		for q := range k {
+			v, w := xdUvarint(ops, i)
+			i += w
+			if tag != 0 && q == 0 {
+				m = max(m, int(v))
+			}
+		}
+	}
+	return []int{m}
+}
+
+func TestProg(t *testing.T) {
+	js := pjobs(t, 4)
+	var n, df, z, lz, bad int
+	type fr struct{ df, z, lz int }
+	fm := map[string]*fr{}
+	var keep []*pjob
+	for _, j := range js {
+		if j.z == nil {
+			bad++
+			continue
+		}
+		p, err := xdLowerFrame(&j.h, 0, j.df, nil)
+		must(t, err)
+		q := scLower(&j.h, j.h.frames[0], j.z)
+		if q == nil {
+			t.Fatal("lower")
+		}
+		if !reflect.DeepEqual(p.ops(nil, p.tpos, p.tpos+p.span, 1<<30), q.ops(nil, q.tpos, q.tpos+q.span, 1<<30)) {
+			t.Fatal("ops differ")
+		}
+		keep = append(keep, j)
+		n, df, z, lz = n+len(j.r.prog), df+len(j.df), z+len(j.z), lz+len(j.lz)
+		x := fm[fam(j.r.key)]
+		if x == nil {
+			x = &fr{}
+			fm[fam(j.r.key)] = x
+		}
+		x.df, x.z, x.lz = x.df+len(j.df), x.z+len(j.z), x.lz+len(j.lz)
+	}
+	fmt.Printf("frames %d (skipped %d) prog %d KB: deflate %d, sc %d (%.3f), lzrc %d (%.3f)\n", len(keep), bad, n/1000, df/1000, z/1000, float64(z)/float64(df), lz/1000, float64(lz)/float64(df))
+	var ks []string
+	for k := range fm {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	for _, k := range ks {
+		x := fm[k]
+		fmt.Printf("  %-22s deflate %7d sc %.3f lzrc %.3f\n", k, x.df, float64(x.z)/float64(x.df), float64(x.lz)/float64(x.df))
+	}
+	var b [3]time.Duration
+	for _, j := range keep {
+		m := [3]time.Duration{time.Hour, time.Hour, time.Hour}
+		for r := range 25 {
+			t0 := time.Now()
+			xdLowerFrame(&j.h, 0, j.df, nil)
+			t1 := time.Now()
+			scLower(&j.h, j.h.frames[0], j.z)
+			t2 := time.Now()
+			m[0], m[1] = min(m[0], t1.Sub(t0)), min(m[1], t2.Sub(t1))
+			if r < 3 {
+				xdLZRCDecode(j.lz, nil, xdMaxProgram)
+				m[2] = min(m[2], time.Since(t2))
+			}
+		}
+		for i := range m {
+			b[i] += m[i]
+		}
+	}
+	f := func(d time.Duration) float64 { return float64(n) / 1e6 / d.Seconds() }
+	fmt.Printf("lowering, MB of program per s: deflate %.0f sc %.0f lzrc(decode only) %.0f\n", f(b[0]), f(b[1]), f(b[2]))
+}
+
+// ---- what the compressed records of a store cost in the other coders
+
+// what the static records and frames of a store would be in DEFLATE, and in LZRC
+func TestRatio(t *testing.T) {
+	s, err := OpenStoreShared(os.Getenv("DUMP_STORE"))
+	must(t, err)
+	defer s.Close()
+	st := s.packSnap()
+	var n, sc, df, lz [3]int64
+	k := 0
+	hist := map[int][3]int64{}
+	for sum, loc := range st.primaries() {
+		if loc.codec != packCodecStatic && loc.codec != packCodecDeflate {
+			continue
+		}
+		k++
+		if k%4 != 0 {
+			continue
+		}
+		b, err := st.readPackedRecord(*sum, loc, nil, nil, false)
+		must(t, err)
+		i := 0
+		if loc.codec == packCodecStatic {
+			i = 1
+		}
+		d := int64(len(xdDeflate(b, 6)))
+		z := int64(len(xdLZRCPayload(b, nil, len(b)+1000)))
+		n[i] += int64(len(b))
+		sc[i] += int64(loc.stored)
+		df[i] += d
+		lz[i] += z
+		h := hist[int(int64(len(b))/max(d, 1))]
+		h[0]++
+		h[1] += d
+		h[2] += int64(len(new(scEncoder).block(nil, b)))
+		hist[int(int64(len(b))/max(d, 1))] = h
+	}
+	fmt.Println("deflate/static records: logical", n, "stored", sc, "as deflate", df, "as lzrc", lz)
+	for r := range 60 {
+		if h, ok := hist[r]; ok {
+			fmt.Printf("ratio %d: %d records deflate %d static %d (%.3f)\n", r, h[0], h[1], h[2], float64(h[2])/float64(h[1]))
+		}
+	}
+}
+
+// ---- first reads of every object of the stores in STORES (rdab.sh)
+
+func cpu() time.Duration {
+	var r syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &r)
+	return time.Duration(r.Utime.Nano() + r.Stime.Nano())
+}
+
+// TestRd: first reads (fresh store per pass, page cache warm) of every rel/ object of two or more stores, interleaved
+func TestRd(t *testing.T) {
+	dirs := strings.Split(os.Getenv("STORES"), ",")
+	type cell struct {
+		ms  []float64
+		cpu time.Duration
+		n   int64
+	}
+	res := map[string]*cell{}
+	for round := range 3 {
+		for _, mode := range []int64{4 << 10, 64 << 10, 1 << 20, 0} {
+			for k := range dirs {
+				d := dirs[(k+round)%len(dirs)]
+				s, err := OpenStoreShared(d)
+				must(t, err)
+				l, err := s.liveManifests()
+				must(t, err)
+				slices.SortFunc(l, func(a, b liveMan) int { return strings.Compare(a.key, b.key) })
+				r := rand.New(rand.NewPCG(7, uint64(mode)))
+				key := fmt.Sprintf("%8d %s", mode, d[strings.LastIndex(d, "/")+1:])
+				c := res[key]
+				if c == nil {
+					c = &cell{}
+					res[key] = c
+				}
+				c0 := cpu()
+				for _, m := range l {
+					if m.man.TotalLength < 100<<10 || strings.HasPrefix(m.key, "rand") {
+						continue
+					}
+					reps := 1
+					if mode > 0 && mode < 1<<20 {
+						reps = 12
+					}
+					for range reps {
+						n := m.man.TotalLength
+						rng := byteRange{0, n - 1}
+						if mode > 0 {
+							a := r.Int64N(max(1, n-mode))
+							rng = byteRange{a, min(n-1, a+mode-1)}
+						}
+						t0 := time.Now()
+						rd := s.openObjectReader(m.man, rng)
+						w := int64(0)
+						for {
+							b, err := rd.next()
+							if err == io.EOF {
+								break
+							}
+							must(t, err)
+							w += int64(len(b))
+						}
+						rd.close()
+						c.ms = append(c.ms, float64(time.Since(t0).Microseconds())/1000)
+						c.n += w
+					}
+				}
+				c.cpu += cpu() - c0
+				s.Close()
+			}
+		}
+	}
+	var ks []string
+	for k := range res {
+		ks = append(ks, k)
+	}
+	slices.Sort(ks)
+	for _, k := range ks {
+		c := res[k]
+		slices.Sort(c.ms)
+		q := func(p float64) float64 { return c.ms[int(p*float64(len(c.ms)-1))] }
+		fmt.Printf("%-40s n=%d p50 %.3f p90 %.3f p99 %.3f ms cpu %.2f s %.0f MB\n", k, len(c.ms), q(.5), q(.9), q(.99), c.cpu.Seconds(), float64(c.n)/1e6)
+	}
+}
