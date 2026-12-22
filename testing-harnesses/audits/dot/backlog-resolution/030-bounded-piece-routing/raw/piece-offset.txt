@@ -1,0 +1,81 @@
+=== RUN   TestBacklogPieceOffsetIndex
+    zeros3_backlog_piece_offset_lab_test.go:115: authentic CDC source bytes=5599275 pieces=60
+=== RUN   TestBacklogPieceOffsetIndex/60
+    zeros3_backlog_piece_offset_lab_test.go:135: pieces=60 size=5599275
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=stock trace=random build=3.695µs allocation=480 lookup=4.964037ms check=546319078492
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=stock trace=sequential build=3.695µs allocation=480 lookup=1.100931ms check=546386330584
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=compact32 trace=random build=114.702µs allocation=336 lookup=6.781642ms check=546319078492
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=compact32 trace=sequential build=114.702µs allocation=336 lookup=1.265848ms check=546386330584
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse16 trace=random build=2.143µs allocation=144 lookup=5.230326ms check=546319078492
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse16 trace=sequential build=2.143µs allocation=144 lookup=1.834231ms check=546386330584
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse64 trace=random build=2.254µs allocation=112 lookup=7.623846ms check=546319078492
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse64 trace=sequential build=2.254µs allocation=112 lookup=6.451929ms check=546386330584
+=== RUN   TestBacklogPieceOffsetIndex/4096
+    zeros3_backlog_piece_offset_lab_test.go:135: pieces=4096 size=379908152
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=stock trace=random build=14.672µs allocation=32768 lookup=10.64665ms check=37990651792865
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=stock trace=sequential build=14.672µs allocation=32768 lookup=2.281122ms check=37977110949517
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=compact32 trace=random build=21.983µs allocation=16480 lookup=11.715663ms check=37990651792865
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=compact32 trace=sequential build=21.983µs allocation=16480 lookup=2.046279ms check=37977110949517
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse16 trace=random build=16.124µs allocation=2144 lookup=11.39993ms check=37990651792865
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse16 trace=sequential build=16.124µs allocation=2144 lookup=2.787411ms check=37977110949517
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse64 trace=random build=9.844µs allocation=608 lookup=16.398043ms check=37990651792865
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse64 trace=sequential build=9.844µs allocation=608 lookup=5.387973ms check=37977110949517
+=== RUN   TestBacklogPieceOffsetIndex/32768
+    zeros3_backlog_piece_offset_lab_test.go:135: pieces=32768 size=3046888605
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=stock trace=random build=110.556µs allocation=262144 lookup=18.048593ms check=304561062452630
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=stock trace=sequential build=110.556µs allocation=262144 lookup=3.22004ms check=304673865010330
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=compact32 trace=random build=109.204µs allocation=131168 lookup=16.475743ms check=304561062452630
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=compact32 trace=sequential build=109.204µs allocation=131168 lookup=3.579279ms check=304673865010330
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse16 trace=random build=83.625µs allocation=16480 lookup=14.308573ms check=304561062452630
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse16 trace=sequential build=83.625µs allocation=16480 lookup=3.565117ms check=304673865010330
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse64 trace=random build=138.367µs allocation=4192 lookup=18.794362ms check=304561062452630
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse64 trace=sequential build=138.367µs allocation=4192 lookup=8.246841ms check=304673865010330
+=== RUN   TestBacklogPieceOffsetIndex/65536
+    zeros3_backlog_piece_offset_lab_test.go:135: pieces=65536 size=6129886775
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=stock trace=random build=116.254µs allocation=524288 lookup=18.794042ms check=612316343389666
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=stock trace=sequential build=116.254µs allocation=524288 lookup=4.560401ms check=612972099051452
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=compact32 trace=random build=324.046µs allocation=524384 lookup=22.551568ms check=612316343389666
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=compact32 trace=sequential build=324.046µs allocation=524384 lookup=5.989795ms check=612972099051452
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse16 trace=random build=135.974µs allocation=32864 lookup=17.366961ms check=612316343389666
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse16 trace=sequential build=135.974µs allocation=32864 lookup=5.542083ms check=612972099051452
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse64 trace=random build=308.663µs allocation=8288 lookup=19.611708ms check=612316343389666
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse64 trace=sequential build=308.663µs allocation=8288 lookup=9.172258ms check=612972099051452
+=== RUN   TestBacklogPieceOffsetIndex/131072
+    zeros3_backlog_piece_offset_lab_test.go:135: pieces=131072 size=12206366850
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=stock trace=random build=308.563µs allocation=1048576 lookup=22.508143ms check=1223667027166048
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=stock trace=sequential build=308.563µs allocation=1048576 lookup=6.987441ms check=1220617019783693
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=compact32 trace=random build=597.236µs allocation=1048672 lookup=21.862544ms check=1223667027166048
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=compact32 trace=sequential build=597.236µs allocation=1048672 lookup=6.342564ms check=1220617019783693
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse16 trace=random build=272.669µs allocation=65632 lookup=21.237327ms check=1223667027166048
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse16 trace=sequential build=272.669µs allocation=65632 lookup=5.540441ms check=1220617019783693
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse64 trace=random build=254.862µs allocation=16480 lookup=19.965819ms check=1223667027166048
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse64 trace=sequential build=254.862µs allocation=16480 lookup=8.330215ms check=1220617019783693
+=== RUN   TestBacklogPieceOffsetIndex/1048576
+    zeros3_backlog_piece_offset_lab_test.go:135: pieces=1048576 size=97871975391
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=stock trace=random build=6.955233ms allocation=8388608 lookup=41.554453ms check=9774000825683000
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=stock trace=sequential build=6.955233ms allocation=8388608 lookup=9.398167ms check=9787134881386604
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=compact32 trace=random build=5.351197ms allocation=8388704 lookup=37.392119ms check=9774000825683000
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=compact32 trace=sequential build=5.351197ms allocation=8388704 lookup=9.614893ms check=9787134881386604
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse16 trace=random build=2.149534ms allocation=524384 lookup=46.385159ms check=9774000825683000
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse16 trace=sequential build=2.149534ms allocation=524384 lookup=8.814131ms check=9787134881386604
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse64 trace=random build=3.254051ms allocation=131168 lookup=65.793792ms check=9774000825683000
+    zeros3_backlog_piece_offset_lab_test.go:171: kind=coarse64 trace=sequential build=3.254051ms allocation=131168 lookup=9.208604ms check=9787134881386604
+=== NAME  TestBacklogPieceOffsetIndex
+    zeros3_backlog_piece_offset_lab_test.go:193: transition=4294967295 kind=compact32 narrow=true
+    zeros3_backlog_piece_offset_lab_test.go:193: transition=4294967295 kind=coarse16 narrow=false
+    zeros3_backlog_piece_offset_lab_test.go:193: transition=4294967295 kind=coarse64 narrow=false
+    zeros3_backlog_piece_offset_lab_test.go:193: transition=4294967296 kind=compact32 narrow=false
+    zeros3_backlog_piece_offset_lab_test.go:193: transition=4294967296 kind=coarse16 narrow=false
+    zeros3_backlog_piece_offset_lab_test.go:193: transition=4294967296 kind=coarse64 narrow=false
+    zeros3_backlog_piece_offset_lab_test.go:193: transition=4294967297 kind=compact32 narrow=false
+    zeros3_backlog_piece_offset_lab_test.go:193: transition=4294967297 kind=coarse16 narrow=false
+    zeros3_backlog_piece_offset_lab_test.go:193: transition=4294967297 kind=coarse64 narrow=false
+--- PASS: TestBacklogPieceOffsetIndex (1.25s)
+    --- PASS: TestBacklogPieceOffsetIndex/60 (0.05s)
+    --- PASS: TestBacklogPieceOffsetIndex/4096 (0.07s)
+    --- PASS: TestBacklogPieceOffsetIndex/32768 (0.10s)
+    --- PASS: TestBacklogPieceOffsetIndex/65536 (0.13s)
+    --- PASS: TestBacklogPieceOffsetIndex/131072 (0.16s)
+    --- PASS: TestBacklogPieceOffsetIndex/1048576 (0.63s)
+PASS
+exit=0

@@ -1,0 +1,20 @@
+=== RUN   TestBacklogNativeWidePieceRead
+=== RUN   TestBacklogNativeWidePieceRead/4096
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=4096 shape=random size=383089639 build=82.995µs build-alloc=32896 lookup-slots=4096 read=14.984636ms digest=44e9149bab6411ea4caf7d54842c97f6bb95194d4fd0a89993c8a6a3bc0dae56
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=4096 shape=clustered size=383089639 build=29.455µs build-alloc=32896 lookup-slots=4096 read=15.072848ms digest=e07f8858dd1d6fb7bfbce0f0975ca1f4f2a08055fb8541675f4d21b2e45b4289
+=== RUN   TestBacklogNativeWidePieceRead/32768
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=32768 shape=random size=3055164025 build=160.811µs build-alloc=262272 lookup-slots=32768 read=8.291371ms digest=b3173081f82589d2ed8c54e2ef4bc1eb8ef659b14868c0a931e307e61a71ae15
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=32768 shape=clustered size=3055164025 build=164.918µs build-alloc=262272 lookup-slots=32768 read=6.923389ms digest=3dbbeafa0fa23d097f4a929103d9fab4848a4d94bea765d67218cbcf876b4ad6
+=== RUN   TestBacklogNativeWidePieceRead/131072
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=131072 shape=random size=12243872814 build=256.925µs build-alloc=65664 lookup-slots=8192 read=7.483854ms digest=7809c97a48f763b21406c33dc546bfddd59f0778f32a6e89994f76109648449a
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=131072 shape=clustered size=12243872814 build=254.151µs build-alloc=65664 lookup-slots=8192 read=6.018912ms digest=14f6b280dde57f021bdf5601c50bb5c4d9e1ba43c147e4d2571b4f5e0db15aad
+=== RUN   TestBacklogNativeWidePieceRead/1048576
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=1048576 shape=random size=97896885622 build=3.557619ms build-alloc=524416 lookup-slots=65536 read=24.415026ms digest=38d5ad254004445518b465ada6311691f75db5197dc3f4019885e1ea9664c1b3
+    zeros3_backlog_piece_read_lab_test.go:146: pieces=1048576 shape=clustered size=97896885622 build=2.667868ms build-alloc=524416 lookup-slots=65536 read=6.404391ms digest=a42be926e619e84db801bc710c2f6abe5b8ba444386b1153b56f87efa53ddf5f
+--- PASS: TestBacklogNativeWidePieceRead (0.29s)
+    --- PASS: TestBacklogNativeWidePieceRead/4096 (0.04s)
+    --- PASS: TestBacklogNativeWidePieceRead/32768 (0.02s)
+    --- PASS: TestBacklogNativeWidePieceRead/131072 (0.02s)
+    --- PASS: TestBacklogNativeWidePieceRead/1048576 (0.18s)
+PASS
+exit=0

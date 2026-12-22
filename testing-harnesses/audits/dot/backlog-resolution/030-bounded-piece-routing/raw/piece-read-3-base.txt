@@ -1,0 +1,16 @@
+=== RUN   TestBacklogNativeWidePieceRead
+=== RUN   TestBacklogNativeWidePieceRead/4096
+    zeros3_backlog_piece_read_lab_test.go:120: pieces=4096 shape=random size=383089639 build=19.56µs build-alloc=32768 lookup-slots=4096 read=14.987544ms digest=44e9149bab6411ea4caf7d54842c97f6bb95194d4fd0a89993c8a6a3bc0dae56
+    zeros3_backlog_piece_read_lab_test.go:120: pieces=4096 shape=clustered size=383089639 build=37.466µs build-alloc=32768 lookup-slots=4096 read=14.966757ms digest=e07f8858dd1d6fb7bfbce0f0975ca1f4f2a08055fb8541675f4d21b2e45b4289
+=== RUN   TestBacklogNativeWidePieceRead/32768
+    zeros3_backlog_piece_read_lab_test.go:120: pieces=32768 shape=random size=3055164025 build=171.307µs build-alloc=262144 lookup-slots=32768 read=7.267704ms digest=b3173081f82589d2ed8c54e2ef4bc1eb8ef659b14868c0a931e307e61a71ae15
+    zeros3_backlog_piece_read_lab_test.go:120: pieces=32768 shape=clustered size=3055164025 build=86.73µs build-alloc=262144 lookup-slots=32768 read=7.525545ms digest=3dbbeafa0fa23d097f4a929103d9fab4848a4d94bea765d67218cbcf876b4ad6
+=== RUN   TestBacklogNativeWidePieceRead/1048576
+    zeros3_backlog_piece_read_lab_test.go:120: pieces=1048576 shape=random size=97896885622 build=11.083086ms build-alloc=8388608 lookup-slots=1048576 read=8.26589ms digest=38d5ad254004445518b465ada6311691f75db5197dc3f4019885e1ea9664c1b3
+    zeros3_backlog_piece_read_lab_test.go:120: pieces=1048576 shape=clustered size=97896885622 build=3.283616ms build-alloc=8388608 lookup-slots=1048576 read=6.77929ms digest=a42be926e619e84db801bc710c2f6abe5b8ba444386b1153b56f87efa53ddf5f
+--- PASS: TestBacklogNativeWidePieceRead (0.15s)
+    --- PASS: TestBacklogNativeWidePieceRead/4096 (0.04s)
+    --- PASS: TestBacklogNativeWidePieceRead/32768 (0.02s)
+    --- PASS: TestBacklogNativeWidePieceRead/1048576 (0.06s)
+PASS
+exit=0

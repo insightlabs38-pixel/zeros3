@@ -1,0 +1,128 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104610,10 +104610,10 @@
+ 		c.pf = make(chan struct{}, authPrefetchWorkers)
+ 	}
+ 	var budget int64
+-	for i := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1; i >= 0 && i < len(q.pieces) && q.offs[i] < off+n && budget < authPrefetchBytes; i++ {
++	for i, at := q.findRaw(off); i >= 0 && i < len(q.pieces) && at < off+n && budget < authPrefetchBytes; i, at = i+1, at+q.pieces[i].Len {
+ 		p := q.pieces[i]
+-		lo := max(0, off-q.offs[i])
+-		hi := min(p.Len, off+n-q.offs[i])
++		lo := max(0, off-at)
++		hi := min(p.Len, off+n-at)
+ 		// The piece's flight is registered here, before its probe, not on the worker: until a worker ran,
+ 		// ReadAt and later prefetch calls would otherwise find it neither held nor in flight and probe the
+ 		// store chunk cache for it again, counting a miss per probe (DF79).
+@@ -104976,29 +104976,90 @@
+ // pieceSeq reads a byte range of a sequence of verified chunks, holding the
+ // last one decoded (in a ranged context, possibly only some of its blocks).
+ type pieceSeq struct {
+-	c      *authCtx
+-	pieces []authPiece
+-	offs   []int64
+-	size   int64
+-	lastI  int
+-	last   []byte
+-	lastAt int64 // piece offset of last[0]
+-}
++	c       *authCtx
++	pieces  []authPiece
++	offs    []int64 // every offset, or coarse anchors for very wide sequences
++	coarse  bool
++	size    int64
++	lastI   int
++	last    []byte
++	lastAt  int64 // piece offset of last[0]
++	lastOff int64 // sequence offset of last piece
++}
++
++// Large piece lists already retain their exact lengths; a sparse index
++// removes redundant per-piece prefix offsets. A search walks at most 16
++// adjacent lengths. Small sequences keep their direct offset table.
++const pieceSeqCoarseMin = 131072
++const pieceSeqCoarseStride = 16
+ 
+ func newPieceSeq(c *authCtx, pieces []authPiece) *pieceSeq {
+-	q := &pieceSeq{c: c, pieces: pieces, offs: make([]int64, len(pieces)), lastI: -1}
++	q := &pieceSeq{c: c, pieces: pieces, lastI: -1}
++	if len(pieces) < pieceSeqCoarseMin {
++		q.offs = make([]int64, len(pieces))
++		for i, p := range pieces {
++			q.offs[i] = q.size
++			q.size += p.Len
++		}
++		return q
++	}
++	q.coarse = true
++	q.offs = make([]int64, (len(pieces)+pieceSeqCoarseStride-1)/pieceSeqCoarseStride)
+ 	for i, p := range pieces {
+-		q.offs[i] = q.size
++		if i%pieceSeqCoarseStride == 0 {
++			q.offs[i/pieceSeqCoarseStride] = q.size
++		}
+ 		q.size += p.Len
+ 	}
+ 	return q
+ }
+ 
++func (q *pieceSeq) find(off int64) (i int, at int64) {
++	if q.coarse && q.lastI >= 0 {
++		j := q.lastI
++		start := q.lastOff
++		end := start + q.pieces[j].Len
++		if off >= start && off < end {
++			return j, start
++		}
++		if j+1 < len(q.pieces) && off >= end && off < end+q.pieces[j+1].Len {
++			return j + 1, end
++		}
++	}
++	return q.findRaw(off)
++}
++
++// findRaw only reads the immutable piece list and offset anchors, including
++// when called by a prefetch ahead of the cursor.
++func (q *pieceSeq) findRaw(off int64) (i int, at int64) {
++	j := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
++	if j < 0 {
++		return -1, 0
++	}
++	at = q.offs[j]
++	if !q.coarse {
++		return j, at
++	}
++	i = j * pieceSeqCoarseStride
++	for i+1 < len(q.pieces) && at+q.pieces[i].Len <= off {
++		at += q.pieces[i].Len
++		i++
++	}
++	return
++}
++
+ func (q *pieceSeq) ReadAt(p []byte, off int64) (int, error) {
+ 	n := 0
+ 	for n < len(p) && off < q.size {
+-		i := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
+-		lo := off - q.offs[i]
++		var i int
++		var pieceOff int64
++		if !q.coarse {
++			i = sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
++			pieceOff = q.offs[i]
++		} else {
++			i, pieceOff = q.find(off)
++		}
++		lo := off - pieceOff
+ 		hi := min(q.pieces[i].Len, lo+int64(len(p)-n))
+ 		if i != q.lastI || lo < q.lastAt || hi > q.lastAt+int64(len(q.last)) {
+ 			var data []byte
+@@ -105011,7 +105072,7 @@
+ 			if err != nil {
+ 				return n, err
+ 			}
+-			q.lastI, q.last, q.lastAt = i, data, at
++			q.lastI, q.last, q.lastAt, q.lastOff = i, data, at, pieceOff
+ 		}
+ 		c := copy(p[n:], q.last[lo-q.lastAt:])
+ 		n += c

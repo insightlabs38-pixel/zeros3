@@ -1,0 +1,205 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105026,10 +105026,10 @@
+ 		c.pf = make(chan struct{}, authPrefetchWorkers)
+ 	}
+ 	var budget int64
+-	for i := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1; i >= 0 && i < len(q.pieces) && q.offs[i] < off+n && budget < authPrefetchBytes; i++ {
++	for i, at := q.findRaw(off); i >= 0 && i < len(q.pieces) && at < off+n && budget < authPrefetchBytes; i, at = i+1, at+q.pieces[i].Len {
+ 		p := q.pieces[i]
+-		lo := max(0, off-q.offs[i])
+-		hi := min(p.Len, off+n-q.offs[i])
++		lo := max(0, off-at)
++		hi := min(p.Len, off+n-at)
+ 		// The piece's flight is registered here, before its probe, not on the worker: until a worker ran,
+ 		// ReadAt and later prefetch calls would otherwise find it neither held nor in flight and probe the
+ 		// store chunk cache for it again, counting a miss per probe (DF79).
+@@ -105392,29 +105392,96 @@
+ // pieceSeq reads a byte range of a sequence of verified chunks, holding the
+ // last one decoded (in a ranged context, possibly only some of its blocks).
+ type pieceSeq struct {
+-	c      *authCtx
+-	pieces []authPiece
+-	offs   []int64
+-	size   int64
+-	lastI  int
+-	last   []byte
+-	lastAt int64 // piece offset of last[0]
++	c       *authCtx
++	pieces  []authPiece
++	offs    []int64 // every offset, or coarse anchors for very wide sequences
++	coarse  bool
++	size    int64
++	lastI   int
++	last    []byte
++	lastAt  int64 // piece offset of last[0]
++	lastOff int64 // sequence offset of last piece
+ }
+ 
++// Large piece lists already retain their exact lengths; a sparse index
++// removes redundant per-piece prefix offsets. A search walks at most 16
++// adjacent lengths. Small sequences keep their direct offset table.
++const pieceSeqCoarseMin = 131072
++const pieceSeqCoarseStride = 16
++
+ func newPieceSeq(c *authCtx, pieces []authPiece) *pieceSeq {
+-	q := &pieceSeq{c: c, pieces: pieces, offs: make([]int64, len(pieces)), lastI: -1}
++	q := &pieceSeq{c: c, pieces: pieces, lastI: -1}
++	if len(pieces) < pieceSeqCoarseMin {
++		q.offs = make([]int64, len(pieces))
++		for i, p := range pieces {
++			q.offs[i] = q.size
++			q.size += p.Len
++		}
++		return q
++	}
++	q.coarse = true
++	q.offs = make([]int64, (len(pieces)+pieceSeqCoarseStride-1)/pieceSeqCoarseStride)
+ 	for i, p := range pieces {
+-		q.offs[i] = q.size
++		if i%pieceSeqCoarseStride == 0 {
++			q.offs[i/pieceSeqCoarseStride] = q.size
++		}
+ 		q.size += p.Len
+ 	}
+ 	return q
+ }
+ 
++// fork shares only the immutable piece/index representation; the frame
++// reader gets a fresh cursor and does not borrow the other's cached bytes.
++func (q *pieceSeq) fork() *pieceSeq {
++	return &pieceSeq{c: q.c, pieces: q.pieces, offs: q.offs, coarse: q.coarse, size: q.size, lastI: -1}
++}
++
++func (q *pieceSeq) find(off int64) (i int, at int64) {
++	if q.coarse && q.lastI >= 0 {
++		j := q.lastI
++		start := q.lastOff
++		end := start + q.pieces[j].Len
++		if off >= start && off < end {
++			return j, start
++		}
++		if j+1 < len(q.pieces) && off >= end && off < end+q.pieces[j+1].Len {
++			return j + 1, end
++		}
++	}
++	return q.findRaw(off)
++}
++
++// findRaw only reads the immutable piece list and offset anchors, including
++// when called by a prefetch ahead of the cursor.
++func (q *pieceSeq) findRaw(off int64) (i int, at int64) {
++	j := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
++	if j < 0 {
++		return -1, 0
++	}
++	at = q.offs[j]
++	if !q.coarse {
++		return j, at
++	}
++	i = j * pieceSeqCoarseStride
++	for i+1 < len(q.pieces) && at+q.pieces[i].Len <= off {
++		at += q.pieces[i].Len
++		i++
++	}
++	return
++}
++
+ func (q *pieceSeq) ReadAt(p []byte, off int64) (int, error) {
+ 	n := 0
+ 	for n < len(p) && off < q.size {
+-		i := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
+-		lo := off - q.offs[i]
++		var i int
++		var pieceOff int64
++		if !q.coarse {
++			i = sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
++			pieceOff = q.offs[i]
++		} else {
++			i, pieceOff = q.find(off)
++		}
++		lo := off - pieceOff
+ 		hi := min(q.pieces[i].Len, lo+int64(len(p)-n))
+ 		if i != q.lastI || lo < q.lastAt || hi > q.lastAt+int64(len(q.last)) {
+ 			var data []byte
+@@ -105427,7 +105494,7 @@
+ 			if err != nil {
+ 				return n, err
+ 			}
+-			q.lastI, q.last, q.lastAt = i, data, at
++			q.lastI, q.last, q.lastAt, q.lastOff = i, data, at, pieceOff
+ 		}
+ 		c := copy(p[n:], q.last[lo-q.lastAt:])
+ 		n += c
+@@ -107798,7 +107865,7 @@
+ func (x *authLong) winRecord(d *authWinBody) *dwDcoreWRecord {
+ 	w := *d.wr
+ 	if q, ok := w.r.(*pieceSeq); ok {
+-		w.r = &pieceSeq{c: q.c, pieces: q.pieces, offs: q.offs, size: q.size, lastI: -1}
++		w.r = q.fork()
+ 	} else {
+ 		w.r = newPieceSeq(d.c, d.rec.Pieces)
+ 	}
+--- /dev/null
++++ b/zeros3_backlog_piece_offset_test.go
+@@ -0,0 +1,60 @@
++package main
++
++import (
++	"math/rand/v2"
++	"sort"
++	"testing"
++)
++
++func TestBacklogWidePieceOffsetExact(t *testing.T) {
++	r := rand.New(rand.NewPCG(208, 4001))
++	for _, n := range []int{1, 7, pieceSeqCoarseMin - 1, pieceSeqCoarseMin, pieceSeqCoarseMin + 1, 131073} {
++		p := make([]authPiece, n)
++		offs := make([]int64, n)
++		var total int64
++		for i := range p {
++			offs[i] = total
++			p[i].Len = int64(1 + r.IntN(256<<10))
++			total += p[i].Len
++		}
++		q := newPieceSeq(nil, p)
++		if q.size != total {
++			t.Fatal("size")
++		}
++		if n >= pieceSeqCoarseMin && len(q.offs) != (n+pieceSeqCoarseStride-1)/pieceSeqCoarseStride {
++			t.Fatal("coarse index geometry")
++		}
++		if n < pieceSeqCoarseMin && len(q.offs) != n {
++			t.Fatal("ordinary index geometry")
++		}
++		check := func(off int64) {
++			want := sort.Search(n, func(i int) bool { return offs[i] > off }) - 1
++			i, at := q.findRaw(off)
++			if i != want || at != offs[want] {
++				t.Fatalf("raw %d %d: %d/%d %d/%d", n, off, i, want, at, offs[want])
++			}
++			i, at = q.find(off)
++			if i != want || at != offs[want] {
++				t.Fatalf("hint %d %d: %d/%d %d/%d", n, off, i, want, at, offs[want])
++			}
++		}
++		for i, off := range offs {
++			check(off)
++			check(off + p[i].Len - 1)
++			q.lastI, q.lastOff = i, off
++		}
++		fork := (&authLong{}).winRecord(&authWinBody{wr: &dwDcoreWRecord{r: q}}).r.(*pieceSeq)
++		if fork.lastI != -1 || fork.last != nil || fork.size != q.size || fork.coarse != q.coarse {
++			t.Fatal("fork did not preserve immutable geometry/reset cursor")
++		}
++		for i, off := range offs {
++			j, at := fork.findRaw(off)
++			if j != i || at != off {
++				t.Fatal("fork predecessor differs")
++			}
++		}
++		for range 10000 {
++			check(r.Int64N(total))
++		}
++	}
++}
