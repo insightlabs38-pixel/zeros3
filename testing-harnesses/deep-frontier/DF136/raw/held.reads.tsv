@@ -1,0 +1,75 @@
+4K	range	key	bytes	cdc_first	cdc_med	cdc_p95	aa_first	aa_med	aa_p95	new_first	new_med	new_p95	(ms)
+4K	range	java-sensor.v0	12599208	1.523	0.412	0.908	1.441	0.387	0.764	1.595	0.373	0.749
+4K	range	go-blocks.v0	12288000	0.552	0.369	0.675	0.407	0.367	0.635	2.117	0.313	0.583
+4K	range	js-clock.v0	10000000	1.128	0.799	1.449	1.083	0.785	1.353	1.951	0.583	1.352
+4K	range	pruned-f4.v0	10000000	1.130	0.804	1.448	0.945	0.739	1.369	1.145	0.777	1.108
+4K	range	points-measured.v0	9600000	1.454	0.824	1.892	1.558	0.905	1.889	4.275	1.016	1.576
+4K	range	shards-code.v0	7060549	0.976	0.357	0.742	0.607	0.388	0.800	0.802	0.307	0.505
+4K	range	py-load.v0	8000000	0.491	0.405	0.790	0.425	0.429	0.682	1.014	0.701	1.260
+4K	range	py-load.v1	8403202	0.779	0.393	0.702	0.487	0.399	0.772	1.340	0.699	1.206
+4K	range	py-load.v2	8807564	0.753	0.332	0.599	0.587	0.346	0.638	2.198	0.773	1.363
+4K	range	py-load.v3	9207756	0.595	0.358	0.645	0.606	0.324	0.571	1.490	0.769	1.483
+4K	range	py-load.v4	9606064	0.683	0.303	0.604	0.432	0.299	0.542	1.391	0.565	0.904
+4K	range	c-checksums.v0	9600000	0.470	0.950	1.816	0.742	0.971	1.842	0.882	0.338	0.567
+4K	range	small-edit.v0	16000	0.510	0.231	0.345	0.285	0.248	0.369	0.619	0.242	0.389
+4K	range	total	cdc	cpu_ms=840	hwm_kb=82240
+4K	range	total	aa	cpu_ms=850	hwm_kb=81908
+4K	range	total	new	cpu_ms=1010	hwm_kb=64724
+1M	range	key	bytes	cdc_first	cdc_med	cdc_p95	aa_first	aa_med	aa_p95	new_first	new_med	new_p95	(ms)
+1M	range	java-sensor.v0	12599208	4.527	2.494	7.952	3.313	2.332	3.493	3.045	2.870	4.140
+1M	range	go-blocks.v0	12288000	2.492	2.371	5.977	2.315	2.139	3.019	2.412	2.350	3.936
+1M	range	js-clock.v0	10000000	8.417	6.880	10.653	16.069	7.254	12.166	3.901	3.755	5.188
+1M	range	pruned-f4.v0	10000000	5.555	6.607	8.042	11.811	5.211	8.529	5.280	5.545	8.650
+1M	range	points-measured.v0	9600000	5.913	6.615	8.337	7.179	6.765	9.676	7.364	6.654	8.276
+1M	range	shards-code.v0	7060549	3.766	2.948	6.518	4.202	2.753	6.891	4.536	4.880	7.054
+1M	range	py-load.v0	8000000	3.413	2.341	6.974	2.429	2.459	6.293	4.484	3.255	5.907
+1M	range	py-load.v1	8403202	2.060	1.647	5.340	1.730	1.632	5.479	3.731	2.892	7.946
+1M	range	py-load.v2	8807564	1.532	1.847	6.857	1.543	1.522	6.249	2.802	3.120	3.748
+1M	range	py-load.v3	9207756	1.460	1.819	6.874	1.561	1.686	7.291	2.763	3.202	8.392
+1M	range	py-load.v4	9606064	1.707	1.594	2.952	1.648	1.515	4.437	4.277	3.033	3.841
+1M	range	c-checksums.v0	9600000	7.227	5.164	7.767	6.088	4.558	7.218	3.714	2.713	7.394
+1M	range	small-edit.v0	16000	0.345	0.299	0.455	0.319	0.316	0.530	0.386	0.304	0.543
+1M	range	total	cdc	cpu_ms=970	hwm_kb=121648
+1M	range	total	aa	cpu_ms=940	hwm_kb=117568
+1M	range	total	new	cpu_ms=1430	hwm_kb=85564
+whole	read	key	bytes	cdc_first	cdc_med	aa_first	aa_med	new_first	new_med	(ms)
+whole	read	java-sensor.v0	12599208	77.147	17.816	19.744	31.448	35.521	31.474
+whole	read	go-blocks.v0	12288000	46.569	50.356	58.389	53.941	83.349	36.990
+whole	read	js-clock.v0	10000000	31.298	54.607	93.972	38.357	49.100	33.751
+whole	read	pruned-f4.v0	10000000	41.339	29.115	26.108	35.575	72.927	50.841
+whole	read	points-measured.v0	9600000	58.610	52.704	44.068	42.112	87.766	61.528
+whole	read	shards-code.v0	7060549	33.528	15.820	11.933	13.299	29.362	34.144
+whole	read	py-load.v0	8000000	35.760	11.252	17.047	13.416	28.374	24.029
+whole	read	py-load.v1	8403202	12.864	14.502	11.076	11.529	24.247	27.618
+whole	read	py-load.v2	8807564	13.263	15.016	20.940	21.590	67.200	45.243
+whole	read	py-load.v3	9207756	64.257	17.151	21.497	12.839	34.276	27.679
+whole	read	py-load.v4	9606064	44.016	24.511	14.955	13.520	24.173	28.734
+whole	read	c-checksums.v0	9600000	71.958	55.036	33.306	39.573	49.969	45.051
+whole	read	small-edit.v0	16000	0.709	0.378	0.601	0.353	0.628	0.328
+whole	read	total	cdc	cpu_ms=1910	hwm_kb=184508
+whole	read	total	aa	cpu_ms=1900	hwm_kb=183760
+whole	read	total	new	cpu_ms=3460	hwm_kb=115884
+conc	size=4096	clients=1	round=0	cdc	req/s=2113	MB/s=9	p50=0.349	p99=1.532	cpu_ms=640	hwm_kb=215696
+conc	size=4096	clients=1	round=0	aa	req/s=2166	MB/s=9	p50=0.342	p99=1.477	cpu_ms=630	hwm_kb=200140
+conc	size=4096	clients=1	round=0	new	req/s=1742	MB/s=7	p50=0.459	p99=1.320	cpu_ms=840	hwm_kb=132664
+conc	size=4096	clients=1	round=1	aa	req/s=2302	MB/s=9	p50=0.330	p99=1.344	cpu_ms=590	hwm_kb=201156
+conc	size=4096	clients=1	round=1	new	req/s=1807	MB/s=7	p50=0.431	p99=1.269	cpu_ms=810	hwm_kb=132664
+conc	size=4096	clients=1	round=1	cdc	req/s=2289	MB/s=9	p50=0.328	p99=1.486	cpu_ms=610	hwm_kb=217736
+conc	size=0	clients=1	round=0	cdc	req/s=36	MB/s=331	p50=18.943	p99=84.092	cpu_ms=330	hwm_kb=225572
+conc	size=0	clients=1	round=0	aa	req/s=38	MB/s=354	p50=25.013	p99=81.521	cpu_ms=380	hwm_kb=222904
+conc	size=0	clients=1	round=0	new	req/s=29	MB/s=265	p50=28.073	p99=52.969	cpu_ms=700	hwm_kb=132664
+conc	size=0	clients=1	round=1	aa	req/s=43	MB/s=459	p50=20.939	p99=55.335	cpu_ms=350	hwm_kb=225032
+conc	size=0	clients=1	round=1	new	req/s=25	MB/s=267	p50=30.248	p99=67.034	cpu_ms=850	hwm_kb=132664
+conc	size=0	clients=1	round=1	cdc	req/s=46	MB/s=492	p50=14.736	p99=35.969	cpu_ms=410	hwm_kb=226564
+conc	size=4096	clients=4	round=0	cdc	req/s=8456	MB/s=35	p50=0.320	p99=1.735	cpu_ms=1300	hwm_kb=308936
+conc	size=4096	clients=4	round=0	aa	req/s=8563	MB/s=35	p50=0.314	p99=1.749	cpu_ms=1320	hwm_kb=310464
+conc	size=4096	clients=4	round=0	new	req/s=6277	MB/s=26	p50=0.471	p99=2.147	cpu_ms=1990	hwm_kb=132664
+conc	size=4096	clients=4	round=1	aa	req/s=9211	MB/s=38	p50=0.301	p99=1.764	cpu_ms=1230	hwm_kb=327412
+conc	size=4096	clients=4	round=1	new	req/s=6999	MB/s=29	p50=0.417	p99=2.005	cpu_ms=1720	hwm_kb=135112
+conc	size=4096	clients=4	round=1	cdc	req/s=9302	MB/s=38	p50=0.294	p99=1.743	cpu_ms=1210	hwm_kb=332784
+conc	size=0	clients=4	round=0	cdc	req/s=97	MB/s=915	p50=34.353	p99=88.586	cpu_ms=920	hwm_kb=410548
+conc	size=0	clients=4	round=0	aa	req/s=99	MB/s=941	p50=27.829	p99=86.757	cpu_ms=940	hwm_kb=393168
+conc	size=0	clients=4	round=0	new	req/s=70	MB/s=659	p50=43.294	p99=135.164	cpu_ms=1840	hwm_kb=292764
+conc	size=0	clients=4	round=1	aa	req/s=106	MB/s=957	p50=28.131	p99=70.345	cpu_ms=1010	hwm_kb=453188
+conc	size=0	clients=4	round=1	new	req/s=69	MB/s=622	p50=47.021	p99=157.695	cpu_ms=1630	hwm_kb=296616
+conc	size=0	clients=4	round=1	cdc	req/s=103	MB/s=924	p50=24.363	p99=96.257	cpu_ms=970	hwm_kb=443128
