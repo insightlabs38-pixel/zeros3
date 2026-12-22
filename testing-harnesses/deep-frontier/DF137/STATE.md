@@ -1,7 +1,7 @@
 # DF137 state
 
 - Status: ACTIVE. Contributor slot 2 of group DF136/DF137/DF138/DF139; DF139 integrates, qualifies and publishes.
-- Owner token: df137-d55d08a6f247. Lease renewed 2026-12-22T22:18:15Z, expires 2026-12-23T01:18:15Z.
+- Owner token: df137-d55d08a6f247. Lease renewed 2026-12-22T23:12:10Z, expires 2026-12-23T02:12:10Z.
 - Baseline pin: research/next 6a8f18084021014b79f5b379c56c77554baa746e (DF132_COMPLETE DF133_COMPLETE DF134_COMPLETE DF135_COMPLETE
   DF132_DF133_DF134_DF135_INTEGRATED, all four leases released), engine blob 09f279f0. No recovery needed (DF133 complete).
 - Reserved here: pack codecs 12 (reference page), 13 (reference context), 14 (relative record), store feature packref2 (11 is DF139's).
@@ -10,4 +10,5 @@
 - Checkpoint 2: online maintenance rewrites sealed packs together that repeat one another (pack sketches, repeatGroup), priced like raw packs.
 - Suites (code/suite.sh, suite2.sh, both modes) ran; a nil-coder crash they found is fixed; six preset fixtures use noPackRefs.
 - Freeze: commit 281989f2c, engine blob b7bf6098f, before the held-out set was fetched. Race and fuzz clean.
-- Remaining: suites on the freeze, held-out A/B (store, CPU, reads, retained lifecycle), release-history control, report.
+- Suites on the freeze: 2 failures, both load-dependent and on the baseline too (raw/suites.txt).
+- Remaining: held-out A/B (store, CPU, reads, retained lifecycle), release-history control, report.
