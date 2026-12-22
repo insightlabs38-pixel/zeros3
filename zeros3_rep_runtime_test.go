@@ -148,7 +148,7 @@ func TestRepBundleBackfillFullDeltaAndReuse(t *testing.T) {
 	delta, _ := deltaExportT(t, src, snaps[0], snaps[1], true)
 	for _, mode := range []repMode{repModeOff, repModeShadow, repModePrefer} {
 		t.Run(mode.String(), func(t *testing.T) {
-			dir := t.TempDir()
+			dir := bundleEmptyStore(t) // an import never raises an existing store
 			// Re-importing an existing CDC-only snapshot must also backfill reused manifests.
 			if _, err := importBundleFile(dir, full); err != nil {
 				t.Fatal(err)

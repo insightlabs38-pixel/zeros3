@@ -39320,6 +39320,22 @@ func bundleImportT(t *testing.T, dir, path string) BundleImportResult {
 	return res
 }
 
+// bundleEmptyStore returns an existing store nothing was ever written to: an
+// import keeps its format level, so chunks and manifests arrive as files. (A
+// store the import creates itself starts at the packed level, DF130.)
+func bundleEmptyStore(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
 func bundleServe(t *testing.T, s *Store) (syncClientConfig, testSigner) {
 	t.Helper()
 	creds := Credentials{AccessKeyID: "AKIASYNCTESTACCESSKEY1", SecretAccessKey: "SyncTestSecretKeyForZeroS3M6Tests0123456"}
@@ -40040,7 +40056,7 @@ func TestBundle_ImportUsesGroupedCASPublication(t *testing.T) {
 	src, snap := bundleFixture(t, bodies)
 	path, ex := bundleExportT(t, src, snap, true)
 	c := countCASHooks(t, nil)
-	res := bundleImportT(t, t.TempDir(), path)
+	res := bundleImportT(t, bundleEmptyStore(t), path)
 	flushes := c.count(hookCASAfterFlush)
 	if res.ChunksImported != ex.UniqueChunks || ex.UniqueChunks < 100 {
 		t.Fatalf("fixture too small: %+v", res)
@@ -42355,7 +42371,7 @@ func TestBundleDelta_BaseIdentityFailsClosed(t *testing.T) {
 		deltaImportFails(t, dst, write(bad), "", "different descriptor")
 	})
 	t.Run("base manifest damaged in the destination", func(t *testing.T) {
-		dst := t.TempDir()
+		dst := bundleEmptyStore(t) // manifests are files, damaged by path
 		bundleImportT(t, dst, mustBundle(t, src, snaps[0]))
 		ents, _ := os.ReadDir(filepath.Join(dst, "manifests"))
 		os.WriteFile(filepath.Join(dst, "manifests", ents[0].Name()), []byte("{}"), 0o644)
@@ -42421,7 +42437,7 @@ func TestBundleDelta_CorruptBaseReferenceFailsThenConverges(t *testing.T) {
 	src, snaps := deltaChain(t, v1, v2)
 	path, ex := deltaExportT(t, src, snaps[0], snaps[1], true)
 	full1 := mustBundle(t, src, snaps[0])
-	dst := t.TempDir()
+	dst := bundleEmptyStore(t) // holds loose chunks, damaged by path below
 	bundleImportT(t, dst, full1)
 
 	// Destroy every physical copy of one chunk the delta only references.
@@ -42550,7 +42566,7 @@ func TestBundleDelta_ImportCrashMatrix(t *testing.T) {
 	}
 	for _, pt := range points {
 		t.Run(pt.point, func(t *testing.T) {
-			dst := t.TempDir()
+			dst := bundleEmptyStore(t) // loose chunks and manifest files: the points below
 			bundleImportT(t, dst, full1)
 			f, _ := os.Open(path)
 			defer f.Close()
@@ -42596,7 +42612,7 @@ func TestBundleDelta_ImportUsesGroupedCASPublication(t *testing.T) {
 	v2 := map[string][]byte{"s": v1["s"], "big": genRandomBytes(971, 12<<20)}
 	src, snaps := deltaChain(t, v1, v2)
 	path, ex := deltaExportT(t, src, snaps[0], snaps[1], true)
-	dst := t.TempDir()
+	dst := bundleEmptyStore(t)
 	bundleImportT(t, dst, mustBundle(t, src, snaps[0]))
 	c := countCASHooks(t, nil)
 	res := bundleImportT(t, dst, path)

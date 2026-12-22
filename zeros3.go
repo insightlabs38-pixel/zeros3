@@ -25,6 +25,8 @@ import (
 	"container/heap"
 	"container/list"
 	"context"
+	"crypto/aes"
+	"crypto/cipher"
 	"crypto/hmac"
 	"crypto/md5"
 	cryptorand "crypto/rand"
@@ -2110,14 +2112,14 @@ var (
 	// new chunks form one pack of their own (one file, one fsync, one
 	// directory sync) instead of one loose file, fsync and shard-directory
 	// operation per chunk; below directPackMediumFlushMin of new content they
-	// still go loose. Objects of directPackTarget or more behave exactly
-	// as before (full-size packs, remainder below target/packMinFraction loose).
+	// still go loose. Objects of directPackTarget or more fill full-size packs
+	// and end with one of at least directPackMediumFlushMin (DF130; before, a
+	// remainder of up to 8 MiB became a file and an fsync per chunk).
 	// ZEROS3_DIRECT_PACK_MIB=0 restores loose-only ingest below the pipeline sizes.
 	directPackMinBytes       int64 = 256 << 10
 	directPackCompress             = false
 	directPackMediumFlushMin int64 = 64 << 10
-	// directPackTarget is the pack fill size; the shortest final pack is
-	// directPackTarget/packMinFraction. Tests shrink it.
+	// directPackTarget is the pack fill size. Tests shrink it.
 	directPackTarget int64 = defaultPackTargetBytes
 )
 
@@ -2132,7 +2134,7 @@ func directPackFlushMin(size int64) int64 {
 	if directPackFlushKiB > 0 {
 		return directPackFlushKiB << 10
 	}
-	if size > 0 && size < directPackTarget {
+	if size > 0 {
 		return min(directPackMediumFlushMin, directPackTarget/packMinFraction)
 	}
 	return directPackTarget / packMinFraction
@@ -2276,10 +2278,11 @@ func (p *packSink) put(sum [32]byte, chunk, payload []byte, codec byte) error {
 		if p.stream > 0 && rest < directPackTarget {
 			records = int(max(rest, 0)/cdcTargetChunkSize) + 16
 		}
-		b, err := p.s.newPackBuilder(tierHot, p.comp, records)
+		b, err := p.s.newPackBuilderAs(tierHot, p.comp, records, payload == nil && p.s.packRooted())
 		if err != nil {
 			return err
 		}
+		b.tag = true
 		p.cur = b
 	}
 	if payload != nil {
@@ -2334,9 +2337,9 @@ func (p *packSink) finishPack(b *packBuilder) error {
 	if err != nil {
 		return err
 	}
-	if !b.decodeVerify && !ingestAblate.fullVerify && !allRawEntries(entries) {
-		// Every encoded record was proven before it was written.
-		info, verr := verifyPackStaged(path, entries, b.sum, packVerifyBody)
+	if !b.decodeVerify && !ingestAblate.fullVerify {
+		// Every record was proven before it was written.
+		info, verr := verifyPackStaged(path, entries, b.sum, packVerifyTags, b.tags)
 		if verr != nil {
 			os.Remove(path)
 			return fmt.Errorf("staged pack failed validation: %w", verr)
@@ -2620,8 +2623,9 @@ const (
 	// (smaller known sizes take the segment route). With one MD5 worker
 	// and one fused SHA-256 worker, 2-8 MiB ingests finish in 0.45-0.6x the
 	// time at one or two clients, for up to 12% more CPU on repeated content,
-	// and match the serial path at saturation (DF60).
-	pipeMinBytes   = 2 << 20
+	// and match the serial path at saturation (DF60). DF130 lowers it from
+	// 2 MiB to the size where the segment route ends.
+	pipeMinBytes   = 1 << 20
 	pipeBatchBytes = 512 << 10
 	pipeBufBytes   = pipeBatchBytes + cdcMaxChunkSize
 	pipeBuffers    = 6
@@ -3027,7 +3031,11 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 //	              index_offset u64 | body_sha256 [32] | index_crc32c u32 |
 //	              footer_crc32c u32 (over the preceding 60 bytes)
 //
-// body_sha256 covers every byte before the footer. Each record's codec
+// body_sha256 covers every byte before the footer. A footer of version 3
+// under a version 2 header (DF130, store feature "packroot1", raw records
+// only) holds instead the SHA-256 of a version 3 header followed by the index:
+// the index names every payload by its SHA-256 and fixes every record header,
+// so that digest still determines every byte of the file. Each record's codec
 // selects its physical encoding and chunk identity is always the SHA-256
 // of the logical (uncompressed) bytes:
 //
@@ -3100,7 +3108,13 @@ const (
 	// records carry the 16-byte header and they seal into format 2 packs.
 	// Builds from DF52 to DF60 know packhdr2 but would discard a format 2
 	// segment as a bad header, so this separate fence makes them refuse.
-	segHeaderV2Feature  = "seghdr2"
+	segHeaderV2Feature = "seghdr2"
+	// Rooted packs (DF130, store feature packRootFeature): a format 2 pack whose
+	// records are all raw may carry footer version packFooterRooted. Its id (the
+	// footer's body_sha256 field) is then packRoot, a digest over the index
+	// alone, instead of a second SHA-256 over every payload byte.
+	packFooterRooted    = uint16(3)
+	packRootFeature     = "packroot1"
 	packFooterSize      = 64
 	packCodecRaw        = byte(0)
 	packCodecDeflate    = byte(1)
@@ -3480,6 +3494,45 @@ func putPackHeaderV(b []byte, v2 bool) {
 	}
 }
 
+// packRoot is the id of a rooted pack with these entries (packFooterRooted).
+// The version 3 header it starts with exists in no file, so a root never
+// equals the body digest of another pack.
+func packRoot(index func(w io.Writer)) (root [32]byte) {
+	h := sha256.New()
+	var hdr [packHeaderSize]byte
+	putPackHeaderV(hdr[:], true)
+	binary.LittleEndian.PutUint16(hdr[4:6], packFooterRooted)
+	h.Write(hdr[:])
+	index(h)
+	h.Sum(root[:0])
+	return root
+}
+
+// packRootOf is packRoot of entries, and whether they may form a rooted pack.
+func packRootOf(entries []packEntry) (root [32]byte, ok bool) {
+	if len(entries) == 0 || !entries[0].v2 || !allRawEntries(entries) {
+		return root, false
+	}
+	return packRoot(func(w io.Writer) {
+		var rows [64 * packIndexEntrySize]byte
+		for lo := 0; lo < len(entries); lo += 64 {
+			n := 0
+			for _, e := range entries[lo:min(lo+64, len(entries))] {
+				putPackIndexEntry(rows[n:], e)
+				n += packIndexEntrySize
+			}
+			w.Write(rows[:n])
+		}
+	}), true
+}
+
+// putPackFooterRooted is putPackFooterV for a rooted pack.
+func putPackFooterRooted(b []byte, count, indexOff uint64, root [32]byte, indexCRC uint32) {
+	putPackFooterV(b, count, indexOff, root, indexCRC, true)
+	binary.LittleEndian.PutUint16(b[4:6], packFooterRooted)
+	binary.LittleEndian.PutUint32(b[60:64], crc32.Checksum(b[:60], packCRC))
+}
+
 func putPackFooter(b []byte, count, indexOff uint64, bodySHA [32]byte, indexCRC uint32) {
 	putPackFooterV(b, count, indexOff, bodySHA, indexCRC, false)
 }
@@ -3602,7 +3655,8 @@ type packIndexIdentity struct {
 	bodySHA               [32]byte
 	indexCRC              uint32
 	count, offset, length uint64
-	v2                    bool // pack format 2 (header and footer agree)
+	v2                    bool // pack format 2
+	rooted                bool // bodySHA is a packRoot (footer version packFooterRooted)
 }
 
 func readPackIndexIdentity(f io.ReaderAt, size int64) (packIndexIdentity, error) {
@@ -3635,7 +3689,9 @@ func readPackIndexIdentity(f io.ReaderAt, size int64) (packIndexIdentity, error)
 	if crc32.Checksum(ft[:60], packCRC) != binary.LittleEndian.Uint32(ft[60:64]) {
 		return identity, errors.New("pack: footer checksum mismatch")
 	}
-	if v := binary.LittleEndian.Uint16(ft[4:6]); v != version {
+	v := binary.LittleEndian.Uint16(ft[4:6])
+	identity.rooted = identity.v2 && v == packFooterRooted
+	if v != version && !identity.rooted {
 		return identity, fmt.Errorf("pack: unsupported footer version %d (header %d)", v, version)
 	}
 	if binary.LittleEndian.Uint16(ft[6:8]) != 0 {
@@ -3683,6 +3739,14 @@ func scanPackLayout(f io.ReaderAt, size int64, br *bufio.Reader, start func(n ui
 	var readErr error
 	pending := 0
 	crc := uint32(0)
+	var root hash.Hash // of a rooted pack: the id is proven here, from the index
+	if identity.rooted {
+		root = sha256.New()
+		var hdr [packHeaderSize]byte
+		putPackHeaderV(hdr[:], true)
+		binary.LittleEndian.PutUint16(hdr[4:6], packFooterRooted)
+		root.Write(hdr[:])
+	}
 	next := uint64(packHeaderSize)
 	presetMembers, presetCopies := 0, 0
 	// The preset layout rule needs only the first and last codec and length;
@@ -3695,6 +3759,9 @@ func scanPackLayout(f io.ReaderAt, size int64, br *bufio.Reader, start func(n ui
 			slab, readErr = br.Peek(int(min(rows, count-i)) * packIndexEntrySize)
 			pending = len(slab)
 			crc = crc32.Update(crc, packCRC, slab)
+			if root != nil {
+				root.Write(slab)
+			}
 		}
 		if len(slab) < packIndexEntrySize {
 			err := readErr
@@ -3723,6 +3790,9 @@ func scanPackLayout(f io.ReaderAt, size int64, br *bufio.Reader, start func(n ui
 		if err := checkPackLengths(e.codec, e.stored, e.logical); err != nil {
 			return bodySHA, fmt.Errorf("pack: index entry %d: %w", i, err)
 		}
+		if root != nil && e.codec != packCodecRaw {
+			return bodySHA, fmt.Errorf("pack: index entry %d of a rooted pack is not raw", i)
+		}
 		if e.off != next+uint64(e.recHdr()) {
 			return bodySHA, fmt.Errorf("pack: index entry %d payload offset %d is not contiguous", i, e.off)
 		}
@@ -3743,6 +3813,9 @@ func scanPackLayout(f io.ReaderAt, size int64, br *bufio.Reader, start func(n ui
 	}
 	if crc != indexCRC {
 		return bodySHA, errors.New("pack: index checksum mismatch")
+	}
+	if root != nil && [32]byte(root.Sum(nil)) != bodySHA {
+		return bodySHA, errors.New("pack: index does not hash to the pack id")
 	}
 	if presetMembers > 0 || presetCopies > 0 {
 		if presetMembers == 0 || presetCopies != 2 || count < 3 ||
@@ -3969,9 +4042,22 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 	}
 	f.seed = seed
 	defer f.Close()
+	// A rooted pack's id was proven from its index, and the records are proven
+	// against the index below; the header is fixed by the layout check.
+	identity, err := readPackIndexIdentity(f, info.size)
+	if err != nil {
+		if damaged != nil {
+			damaged("pack-read", -1, packEntry{}, err)
+		}
+		return info, nil, err
+	}
 	body := sha256.New()
 	dicts := fileDictFunc(f, entries)
-	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body), scanBufSize(info.size, 1<<20))
+	src := io.LimitReader(f, info.size-packFooterSize)
+	if !identity.rooted {
+		src = io.TeeReader(src, body)
+	}
+	r := bufio.NewReaderSize(src, scanBufSize(info.size, 1<<20))
 	if _, err := io.CopyN(io.Discard, r, packHeaderSize); err != nil {
 		if damaged != nil {
 			damaged("pack-read", -1, packEntry{}, err)
@@ -4041,7 +4127,7 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 		}
 		return info, nil, err
 	}
-	if hex.EncodeToString(body.Sum(nil)) != info.id {
+	if !identity.rooted && hex.EncodeToString(body.Sum(nil)) != info.id {
 		err := errors.New("pack: body checksum mismatch")
 		if damaged != nil {
 			damaged("pack-body", -1, packEntry{}, err)
@@ -4069,7 +4155,38 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 // other codec must use verifyPackFile. Payload runs are checked on several
 // goroutines. Memory is one read buffer per goroutine.
 func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packInfo, error) {
-	return verifyPackStaged(path, entries, bodySHA, packVerifyRaw)
+	return verifyPackStaged(path, entries, bodySHA, packVerifyRaw, nil)
+}
+
+// stagedTag is a 128-bit GMAC of a record's stored bytes under a random key of
+// this process. A staged pack's writer takes it from the bytes it was given
+// (the ones the chunk digest, or the decode check of an encoded record, was
+// computed from), and the check after the fsync takes it again from the file:
+// equal tags prove the file holds those bytes, as a second SHA-256 pass would,
+// except with probability below 2^-100, at about a quarter of the cost. Tags are
+// never stored and never leave the process, so one nonce serves them all.
+type stagedTag [16]byte
+
+var stagedMAC = sync.OnceValue(func() cipher.AEAD {
+	key := make([]byte, 16)
+	if _, err := cryptorand.Read(key); err != nil {
+		panic(err)
+	}
+	c, err := aes.NewCipher(key)
+	if err != nil {
+		panic(err)
+	}
+	g, err := cipher.NewGCM(c)
+	if err != nil {
+		panic(err)
+	}
+	return g
+})
+
+func stagedTagOf(b []byte) (t stagedTag) {
+	var nonce [12]byte
+	stagedMAC().Seal(t[:0], nonce[:], nil, b)
+	return t
 }
 
 // packVerifyMode says how verifyPackStaged proves a staged pack's record bytes.
@@ -4082,16 +4199,20 @@ const (
 	packVerifyLayout packVerifyMode = iota
 	// packVerifyRaw also hashes every (raw) record to its digest.
 	packVerifyRaw
-	// packVerifyBody re-hashes the whole body read back from the file and
-	// compares it with the body SHA-256 computed as it was written. It proves
-	// the file holds exactly the bytes written, so it fits a pack whose
-	// encoded records were each proven, before they were written, to decode
-	// to their digests (packBuilder.addVerified): a bundle import's records.
-	packVerifyBody
+	// packVerifyTags compares every record read back from the file with the
+	// stagedTag its writer took. It proves the file holds exactly the bytes
+	// written, so it fits a pack whose records were each proven before they
+	// were written: raw chunks named by their digest, and encoded records that
+	// decode to theirs (packBuilder.addVerified, a bundle import's records).
+	packVerifyTags
 )
 
-// verifyPackStaged is verifyPackExact with an explicit record proof.
-func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, mode packVerifyMode) (packInfo, error) {
+// verifyPackStaged is verifyPackExact with an explicit record proof; tags
+// holds one stagedTag per entry for packVerifyTags.
+func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, mode packVerifyMode, tags []stagedTag) (packInfo, error) {
+	if mode == packVerifyTags && len(tags) != len(entries) {
+		return packInfo{}, errors.New("pack: staged records without a proof")
+	}
 	f, err := openPackScan(path)
 	if err != nil {
 		return packInfo{}, err
@@ -4107,7 +4228,7 @@ func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, mode p
 	var seen packDigestSet
 	n := 0
 	footerSHA, err := scanPackLayout(f, st.Size(), nil, func(c uint64) { seen.reset(c) }, func(i uint64, e *packEntry) error {
-		if i >= uint64(len(entries)) || *e != entries[i] || e.codec != packCodecRaw && mode != packVerifyBody {
+		if i >= uint64(len(entries)) || *e != entries[i] || e.codec != packCodecRaw && mode != packVerifyTags {
 			return disagree
 		}
 		seen.add(&e.sha)
@@ -4151,7 +4272,11 @@ func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, mode p
 	}{{"header", 0, make([]byte, packHeaderSize)}, {"footer", footerOff, make([]byte, packFooterSize)}}
 	v2 := len(entries) > 0 && entries[0].v2
 	putPackHeaderV(fixed[0].want, v2)
-	putPackFooterV(fixed[1].want, uint64(len(entries)), indexOff, bodySHA, indexCRC, v2)
+	if root, ok := packRootOf(entries); ok && root == bodySHA {
+		putPackFooterRooted(fixed[1].want, uint64(len(entries)), indexOff, bodySHA, indexCRC)
+	} else {
+		putPackFooterV(fixed[1].want, uint64(len(entries)), indexOff, bodySHA, indexCRC, v2)
+	}
 	if info.size != footerOff+packFooterSize {
 		return info, errors.New("pack: staged file length is wrong")
 	}
@@ -4164,17 +4289,7 @@ func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, mode p
 			return info, fmt.Errorf("pack: staged %s differs from what was written", r.name)
 		}
 	}
-	switch mode {
-	case packVerifyLayout:
-		return info, nil
-	case packVerifyBody:
-		h := sha256.New()
-		if _, err := io.Copy(h, io.NewSectionReader(f, 0, footerOff)); err != nil {
-			return info, fmt.Errorf("pack: re-reading staged body: %w", err)
-		}
-		if [32]byte(h.Sum(nil)) != bodySHA {
-			return info, fmt.Errorf("pack: staged body differs from what was written (%w)", errChunkCorrupt)
-		}
+	if mode == packVerifyLayout {
 		return info, nil
 	}
 
@@ -4223,7 +4338,12 @@ func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, mode p
 					fail(fmt.Errorf("pack: staged record %d header differs from what was written", i))
 					return
 				}
-				if sha256.Sum256(rec[h:h+int64(e.stored)]) != e.sha {
+				if mode == packVerifyTags {
+					if stagedTagOf(rec[h:h+int64(e.stored)]) != tags[i] {
+						fail(fmt.Errorf("pack: staged record %d: chunk %x differs from what was written (%w)", i, e.sha, errChunkCorrupt))
+						return
+					}
+				} else if sha256.Sum256(rec[h:h+int64(e.stored)]) != e.sha {
 					fail(fmt.Errorf("pack: staged record %d: chunk %x is corrupt (%w)", i, e.sha, errChunkCorrupt))
 					return
 				}
@@ -4393,11 +4513,89 @@ func packParitySize(size int64) int64 {
 		(tail+packParityBlock-1)/packParityBlock*sha256.Size + min(tail, packParityBlock)
 }
 
+// packBodyProof checks a pack's body (every byte before the footer), written
+// to it in order, against the pack's id. entries is the pack's index as
+// readPackLayout validated it, which for a rooted pack proves the id from the
+// index; the body is then compared with the index record by record. Any other
+// pack's body must hash to the id.
+type packBodyProof struct {
+	id      string
+	h       hash.Hash // the body, or the current record's payload
+	entries []packEntry
+	rooted  bool
+	bad     bool
+	i       int    // part: 0 header, then a header and a payload per record, then the index rows
+	want    []byte // the fixed bytes still expected of the current part
+	left    int64  // payload bytes still expected
+	fixed   [packIndexEntrySize]byte
+}
+
+func newPackBodyProof(id string, entries []packEntry) *packBodyProof {
+	root, ok := packRootOf(entries)
+	p := &packBodyProof{id: id, h: sha256.New(), entries: entries, rooted: ok && hex.EncodeToString(root[:]) == id}
+	putPackHeaderV(p.fixed[:], true)
+	p.want = p.fixed[:packHeaderSize]
+	return p
+}
+
+// next moves to the part after the one just completed.
+func (p *packBodyProof) next() {
+	n := len(p.entries)
+	p.i++
+	switch {
+	case p.i <= 2*n && p.i&1 == 1:
+		putPackRecordHeader(p.fixed[:], p.entries[p.i/2])
+		p.want = p.fixed[:packRecordHeaderSizeV2]
+	case p.i <= 2*n:
+		p.h.Reset()
+		p.left = int64(p.entries[p.i/2-1].stored)
+	case p.i <= 3*n:
+		putPackIndexEntry(p.fixed[:], p.entries[p.i-2*n-1])
+		p.want = p.fixed[:]
+	}
+}
+
+func (p *packBodyProof) Write(b []byte) (int, error) {
+	if !p.rooted {
+		return p.h.Write(b)
+	}
+	total := len(b)
+	for len(b) > 0 && !p.bad {
+		switch {
+		case len(p.want) > 0:
+			n := min(len(b), len(p.want))
+			p.bad = !bytes.Equal(b[:n], p.want[:n])
+			b, p.want = b[n:], p.want[n:]
+			if len(p.want) == 0 {
+				p.next()
+			}
+		case p.left > 0:
+			n := min(int64(len(b)), p.left)
+			p.h.Write(b[:n])
+			b, p.left = b[n:], p.left-n
+			if p.left == 0 {
+				p.bad = [32]byte(p.h.Sum(nil)) != p.entries[p.i/2-1].sha
+				p.next()
+			}
+		default:
+			p.bad = true // bytes past the index
+		}
+	}
+	return total, nil
+}
+
+func (p *packBodyProof) ok() bool {
+	if !p.rooted {
+		return hex.EncodeToString(p.h.Sum(nil)) == p.id
+	}
+	return !p.bad && p.i == 3*len(p.entries)+1
+}
+
 // A sidecar has fixed-size consecutive stripes, each with a SHA-256 for each
 // member and one XOR block. The trailer binds the complete pack and sidecar.
-func encodePackParity(src io.Reader, size int64, bodySHA string, dst io.Writer) (packParityReport, error) {
+func encodePackParity(src io.Reader, size int64, id string, entries []packEntry, dst io.Writer) (packParityReport, error) {
 	var report packParityReport
-	sideHash, fullHash, bodyHash := sha256.New(), sha256.New(), sha256.New()
+	sideHash, fullHash, body := sha256.New(), sha256.New(), newPackBodyProof(id, entries)
 	out := io.MultiWriter(dst, sideHash)
 	header := binary.LittleEndian.AppendUint64([]byte(packParityMagic), uint64(size))
 	if _, err := out.Write(header); err != nil {
@@ -4419,7 +4617,7 @@ func encodePackParity(src io.Reader, size int64, bodySHA string, dst io.Writer) 
 			checksums = append(checksums, sum[:]...)
 			subtle.XORBytes(blockParity, blockParity, block)
 			fullHash.Write(block)
-			bodyHash.Write(block[:min(int64(len(block)), max(0, size-packFooterSize-off-pos))])
+			body.Write(block[:min(int64(len(block)), max(0, size-packFooterSize-off-pos))])
 		}
 		if _, err := out.Write(checksums); err != nil {
 			return report, err
@@ -4429,7 +4627,7 @@ func encodePackParity(src io.Reader, size int64, bodySHA string, dst io.Writer) 
 		}
 		off += span
 	}
-	if hex.EncodeToString(bodyHash.Sum(nil)) != bodySHA {
+	if !body.ok() {
 		return report, errors.New("pack changed while encoding parity")
 	}
 	digest := fullHash.Sum(nil)
@@ -4439,7 +4637,7 @@ func encodePackParity(src io.Reader, size int64, bodySHA string, dst io.Writer) 
 	if _, err := dst.Write(sideHash.Sum(nil)); err != nil {
 		return report, err
 	}
-	return packParityReport{PackBytes: size, SidecarBytes: packParitySize(size), PackSHA256: hex.EncodeToString(digest), PackID: bodySHA}, nil
+	return packParityReport{PackBytes: size, SidecarBytes: packParitySize(size), PackSHA256: hex.EncodeToString(digest), PackID: id}, nil
 }
 
 func recoverPackParity(pack io.ReaderAt, packSize int64, sidecar io.Reader, sideSize int64, dst io.Writer) (packParityReport, error) {
@@ -4542,7 +4740,7 @@ func stagePackParityOutput(path string, produce func(*os.File) (packParityReport
 }
 
 func makePackParity(pack, sidecar string) (packParityReport, error) {
-	info, _, err := verifyPackFile(pack)
+	info, entries, err := verifyPackFile(pack)
 	if err != nil {
 		return packParityReport{}, err
 	}
@@ -4552,7 +4750,7 @@ func makePackParity(pack, sidecar string) (packParityReport, error) {
 	}
 	defer f.Close()
 	return stagePackParityOutput(sidecar, func(dst *os.File) (packParityReport, error) {
-		return encodePackParity(f, info.size, info.id, dst)
+		return encodePackParity(f, info.size, info.id, entries, dst)
 	}, false)
 }
 
@@ -15751,7 +15949,9 @@ func (m *segMgr) sealOnce(seg *segment) error {
 		}
 		return syncDir(dir)
 	}
-	h, err := segBodyProof(seg.f, seg.size, seg.entries, seg.v2)
+	root, rooted := packRootOf(seg.entries)
+	rooted = rooted && s.packRooted()
+	h, err := segBodyProof(seg.f, seg.size, seg.entries, seg.v2, !rooted)
 	if err != nil {
 		return fmt.Errorf("segment failed validation before sealing: %w", err)
 	}
@@ -15759,11 +15959,16 @@ func (m *segMgr) sealOnce(seg *segment) error {
 	for i, e := range seg.entries {
 		putPackIndexEntry(index[i*packIndexEntrySize:], e)
 	}
-	h.Write(index)
-	var bodySHA [32]byte
-	h.Sum(bodySHA[:0])
+	var bodySHA [32]byte // the pack's id
 	var ft [packFooterSize]byte
-	putPackFooterV(ft[:], uint64(len(seg.entries)), uint64(seg.size), bodySHA, crc32.Checksum(index, packCRC), seg.v2)
+	if rooted {
+		bodySHA = root
+		putPackFooterRooted(ft[:], uint64(len(seg.entries)), uint64(seg.size), root, crc32.Checksum(index, packCRC))
+	} else {
+		h.Write(index)
+		h.Sum(bodySHA[:0])
+		putPackFooterV(ft[:], uint64(len(seg.entries)), uint64(seg.size), bodySHA, crc32.Checksum(index, packCRC), seg.v2)
+	}
 	tail := append(index, ft[:]...)
 	if _, err := segWriteAt(seg.f, tail, seg.size); err != nil {
 		return err
@@ -15773,7 +15978,7 @@ func (m *segMgr) sealOnce(seg *segment) error {
 		return err
 	}
 	fireTestHook(hookSegSealSynced)
-	if _, err := verifyPackStaged(seg.path, seg.entries, bodySHA, packVerifyLayout); err != nil {
+	if _, err := verifyPackStaged(seg.path, seg.entries, bodySHA, packVerifyLayout, nil); err != nil {
 		return fmt.Errorf("sealed segment failed validation: %w", err)
 	}
 	packDir, err := s.ensurePackDir()
@@ -15827,8 +16032,10 @@ func (m *segMgr) sealOnce(seg *segment) error {
 // index: the body digest that names the sealed pack. The writer keeps no
 // running digest, so nothing on the commit path or at open hashes a segment
 // twice; each byte is read once here and hashed twice, the records of a buffer
-// on a helper goroutine while this one continues the body digest.
-func segBodyProof(f *os.File, size int64, entries []packEntry, v2 bool) (hash.Hash, error) {
+// on a helper goroutine while this one continues the body digest. A segment
+// that seals into a rooted pack needs no body digest (hashed false): the
+// returned hash is then nil and each byte is hashed once.
+func segBodyProof(f *os.File, size int64, entries []packEntry, v2, hashed bool) (hash.Hash, error) {
 	// a run of records, with the header and one more record, fits the largest pooled buffer
 	const runBytes = 2*cdcMaxChunkSize - maxPackedChunkBytes - packRecordHeaderSize - packHeaderSize
 	rh := packRecHdr(v2)
@@ -15856,7 +16063,10 @@ func segBodyProof(f *os.File, size int64, entries []packEntry, v2 bool) (hash.Ha
 			r.done <- err
 		}
 	}()
-	h := sha256.New()
+	var h hash.Hash
+	if hashed {
+		h = sha256.New()
+	}
 	var bufs [2]*[]byte
 	done := [2]chan error{make(chan error, 1), make(chan error, 1)}
 	var busy [2]bool
@@ -15912,7 +16122,9 @@ func segBodyProof(f *os.File, size int64, entries []packEntry, v2 bool) (hash.Ha
 		}
 		busy[i] = true
 		todo <- run{data, start, lo, hi, done[i]}
-		h.Write(data)
+		if h != nil {
+			h.Write(data)
+		}
 		start, lo = end, hi
 	}
 	for i := range busy {
@@ -27359,6 +27571,9 @@ func loadOrInitFormat(root, formatPath string) (storeFormat, error) {
 		// DF52: a new store writes pack format 2 from the start, so maintenance
 		// never moves its format; older builds refuse it. DF61: its segments too.
 		format.Features = append(format.Features, packHeaderV2Feature, segHeaderV2Feature)
+		if os.Getenv("ZEROS3_PACK_FORMAT") != "2" { // "2": a store the DF61-DF127 builds can open
+			format.Features = append(format.Features, packRootFeature) // DF130: raw packs are named by their index
+		}
 	}
 	data, err = json.MarshalIndent(format, "", "  ")
 	if err != nil {
@@ -43040,7 +43255,7 @@ func (s *Store) readLoose(sum [32]byte) ([]byte, error) {
 // ablated, it degrades to inline writes with the same bytes and the same hash.
 type packWriter struct {
 	f        *os.File
-	body     hash.Hash
+	body     hash.Hash // nil: the bytes are not hashed (a rooted pack)
 	cur      *packWBuf
 	async    bool
 	bufs     int // buffers taken from the pool, cur included
@@ -43076,8 +43291,14 @@ type packWBuf struct {
 
 var packWBufPool = sync.Pool{New: func() any { return &packWBuf{b: make([]byte, packWriteBufBytes)} }}
 
-func newPackWriter(f *os.File) *packWriter {
-	w := &packWriter{f: f, body: sha256.New(), async: runtime.GOMAXPROCS(0) > 1 && !ingestAblate.syncWrite, bufs: 1}
+func newPackWriter(f *os.File) *packWriter { return newPackWriterFor(f, true) }
+
+// newPackWriterFor is newPackWriter, without the body digest unless hashed.
+func newPackWriterFor(f *os.File, hashed bool) *packWriter {
+	w := &packWriter{f: f, async: runtime.GOMAXPROCS(0) > 1 && !ingestAblate.syncWrite, bufs: 1}
+	if hashed {
+		w.body = sha256.New()
+	}
 	w.cur = packWBufPool.Get().(*packWBuf)
 	if !w.async {
 		return w
@@ -43086,7 +43307,7 @@ func newPackWriter(f *os.File) *packWriter {
 	w.wch = make(chan *packWBuf, packWriteBufs)
 	w.hch = make(chan *packWBuf, packWriteBufs)
 	w.syncCh = make(chan struct{}, 1)
-	w.wg.Add(2)
+	w.wg.Add(1)
 	w.syncExit.Add(1)
 	go func() {
 		defer w.syncExit.Done()
@@ -43118,6 +43339,10 @@ func newPackWriter(f *os.File) *packWriter {
 			w.release(b)
 		}
 	}()
+	if w.body == nil {
+		return w
+	}
+	w.wg.Add(1)
 	go func() {
 		defer w.wg.Done()
 		for b := range w.hch {
@@ -43158,14 +43383,21 @@ func (w *packWriter) submit() {
 				w.setErr(err)
 			}
 		}
-		w.body.Write(b.b[:b.n])
+		if w.body != nil {
+			w.body.Write(b.b[:b.n])
+		}
 		b.n = 0
 		return
 	}
-	b.refs.Store(2)
 	w.pend.Add(1)
-	w.wch <- b
-	w.hch <- b
+	if w.body == nil {
+		b.refs.Store(1)
+		w.wch <- b
+	} else {
+		b.refs.Store(2)
+		w.wch <- b
+		w.hch <- b
+	}
 	select {
 	case w.cur = <-w.free:
 	default:
@@ -43203,7 +43435,7 @@ func (w *packWriter) Flush() error {
 	return w.firstErr()
 }
 
-// Sum is the body SHA-256; call it after a successful Flush.
+// Sum is the body SHA-256 of a hashed writer; call it after a successful Flush.
 func (w *packWriter) Sum() (sum [32]byte) {
 	w.body.Sum(sum[:0])
 	return sum
@@ -43253,6 +43485,12 @@ type packBuilder struct {
 	// decodeVerify: an encoded record was added that nobody has decoded yet,
 	// so publication must decode every record (verifyPackFile).
 	decodeVerify bool
+	// rooted: the pack is named by packRoot, so its bytes are not hashed as
+	// they are written. Finish falls back to a body digest (read back from the
+	// file) if a record that is not raw was added after all.
+	rooted bool
+	tag    bool        // take a stagedTag of every record
+	tags   []stagedTag // tags[i] of entries[i], with tag
 }
 
 // packWriteV1 (ZEROS3_PACK_FORMAT=1) makes new stores keep pack format 1 and
@@ -43276,10 +43514,28 @@ func (s *Store) packFormatV2() bool {
 	return slices.Contains(s.format.Features, packHeaderV2Feature)
 }
 
+// packRooted reports whether new raw packs of this store are rooted: it carries
+// packRootFeature, recorded when the store was created or by an explicit
+// migration (`repack -pack-format 3`), never by ingest or maintenance.
+func (s *Store) packRooted() bool {
+	if !s.packFormatV2() {
+		return false
+	}
+	s.formatMu.Lock()
+	defer s.formatMu.Unlock()
+	return slices.Contains(s.format.Features, packRootFeature)
+}
+
 // newPackBuilder creates the staging file in tier t's staging directory. comp
 // picks each record's codec (nil stores every record raw). capacity is a
 // hint for the number of records.
 func (s *Store) newPackBuilder(t tier, comp *packCompressor, capacity int) (*packBuilder, error) {
+	return s.newPackBuilderAs(t, comp, capacity, false)
+}
+
+// newPackBuilderAs is newPackBuilder for a pack that is rooted if all its
+// records are raw (rooted needs packRooted).
+func (s *Store) newPackBuilderAs(t tier, comp *packCompressor, capacity int, rooted bool) (*packBuilder, error) {
 	if err := s.prepareTier(t); err != nil {
 		return nil, err
 	}
@@ -43287,7 +43543,7 @@ func (s *Store) newPackBuilder(t tier, comp *packCompressor, capacity int) (*pac
 	if err != nil {
 		return nil, err
 	}
-	b := &packBuilder{f: f, path: f.Name(), w: newPackWriter(f), comp: comp, entries: make([]packEntry, 0, capacity), off: packHeaderSize, v2: s.packFormatV2()}
+	b := &packBuilder{f: f, path: f.Name(), w: newPackWriterFor(f, !rooted), comp: comp, entries: make([]packEntry, 0, capacity), off: packHeaderSize, v2: s.packFormatV2(), rooted: rooted}
 	var hdr [packHeaderSize]byte
 	putPackHeaderV(hdr[:], b.v2)
 	b.w.Write(hdr[:])
@@ -43323,6 +43579,9 @@ func (b *packBuilder) addVerified(sum [32]byte, logical int, payload []byte, cod
 	var rec [packRecordHeaderSize]byte
 	putPackRecordHeader(rec[:], e)
 	b.w.Write(rec[:rh])
+	if b.tag {
+		b.tags = append(b.tags, stagedTagOf(payload))
+	}
 	b.w.Write(payload)
 	b.entries = append(b.entries, e)
 	b.off = e.off + uint64(e.stored)
@@ -43355,11 +43614,28 @@ func (b *packBuilder) Finish() (string, []packEntry, error) {
 	if err := b.w.Flush(); err != nil {
 		return fail(err)
 	}
-	bodySHA := b.w.Sum()
-	b.w.close()
-	b.sum = bodySHA
 	var ft [packFooterSize]byte
-	putPackFooterV(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc32.Checksum(index, packCRC), b.v2)
+	root, raw := [32]byte{}, false
+	if b.rooted {
+		root, raw = packRootOf(b.entries)
+	}
+	switch {
+	case raw:
+		b.sum = root
+		putPackFooterRooted(ft[:], uint64(len(b.entries)), b.off, root, crc32.Checksum(index, packCRC))
+	case b.rooted: // not hashed as it was written
+		h := sha256.New()
+		if _, err := io.Copy(h, io.NewSectionReader(b.f, 0, int64(b.off)+int64(len(index)))); err != nil {
+			return fail(err)
+		}
+		h.Sum(b.sum[:0])
+	default:
+		b.sum = b.w.Sum()
+	}
+	b.w.close()
+	if !raw {
+		putPackFooterV(ft[:], uint64(len(b.entries)), b.off, b.sum, crc32.Checksum(index, packCRC), b.v2)
+	}
 	if _, err := b.f.Write(ft[:]); err != nil {
 		return fail(err)
 	}
@@ -43421,7 +43697,7 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 	if stageBytes >= 0 && stageBytes < packFixedBytes {
 		return "", nil, errMaintStageBudget
 	}
-	b, err := s.newPackBuilder(t, comp, len(batch))
+	b, err := s.newPackBuilderAs(t, comp, len(batch), comp == nil && s.packRooted())
 	if err != nil {
 		return "", nil, err
 	}
@@ -43953,6 +44229,8 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	// need; the features are then recorded in a fixed order.
 	need := storeFormatVersionPacked
 	var v2, native, bigDict, blocked, preset bool
+	root, rooted := packRootOf(entries)
+	rooted = rooted && info.id == hex.EncodeToString(root[:])
 	for _, e := range entries {
 		v2 = v2 || e.v2
 		switch e.codec {
@@ -43980,7 +44258,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	for _, f := range []struct {
 		on   bool
 		name string
-	}{{v2, packHeaderV2Feature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}} {
+	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}} {
 		if !f.on {
 			continue
 		}
@@ -56616,11 +56894,11 @@ func buildRemoteReadIndex(f io.ReaderAt, size int64, id string, objectOffset int
 	if err != nil {
 		return nil, err
 	}
-	h := sha256.New()
-	if _, err := io.Copy(h, io.NewSectionReader(f, 0, size-packFooterSize)); err != nil {
+	body := newPackBodyProof(id, entries)
+	if _, err := io.Copy(body, io.NewSectionReader(f, 0, size-packFooterSize)); err != nil {
 		return nil, err
 	}
-	if got := hex.EncodeToString(h.Sum(nil)); got != hex.EncodeToString(bodySHA[:]) || got != id {
+	if !body.ok() || hex.EncodeToString(bodySHA[:]) != id {
 		return nil, fmt.Errorf("remote: pack %s does not hash to its id; nothing was published", id)
 	}
 	rawLog := remoteRawBlockLog
@@ -81330,6 +81608,21 @@ func (s *Store) commitStagedManifests(staged []stagedManifest) error {
 	return syncDir(filepath.Join(s.root, "manifests"))
 }
 
+// selectImportFormat gives a store that this import has just created the format
+// level its first ordinary small write would select, before the bundle is read:
+// chunks then go straight into packs and small manifests into segments instead
+// of a file each that maintenance must read back and write again. It excludes no
+// build. A store created by this one already names the pack and segment format 2
+// features, and every build that knows them supports the level; without them
+// (ZEROS3_PACK_FORMAT=1) the level stays. An existing store, even an empty one,
+// is never raised by an import (DF90).
+func (s *Store) selectImportFormat() error {
+	if !s.packFormatV2() || !s.segmentsEnabled() {
+		return nil
+	}
+	return s.ensureSegFormat()
+}
+
 // importBundleFile imports path into storeDir under exclusive ownership.
 func importBundleFile(storeDir, path string) (BundleImportResult, error) {
 	return importBundleFileMode(storeDir, path, repModeOff)
@@ -81350,11 +81643,18 @@ func importBundleFileWithPages(storeDir, path string, mode repMode, pages bool) 
 		return BundleImportResult{}, err
 	}
 	defer lock.release()
+	_, serr := os.Lstat(filepath.Join(storeDir, "FORMAT.json"))
+	created := os.IsNotExist(serr) // this import initializes the store
 	store, err := openStoreWithFeatures(storeDir, true, nsCheckpointDefault(), false, false, false, storeResearch{snapshotPages: pages})
 	if err != nil {
 		return BundleImportResult{}, err
 	}
 	defer store.Close()
+	if created {
+		if err := store.selectImportFormat(); err != nil {
+			return BundleImportResult{}, err
+		}
+	}
 	store.setRepMode(mode)
 	if bundleKind(path) == "delta" {
 		return store.importDeltaBundle(f)
@@ -112044,7 +112344,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	// Journal-shape features (DF40) describe journal frames and history files, which a
 	// revert never rewrites: they stay too.
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
-		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature &&
+		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != manifestBinFeature && x != manifestCompactFeature // manifest records stay too (DF71)
 	})
@@ -143518,7 +143818,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
 			return x
 		}
 	}
@@ -143661,7 +143961,9 @@ func (s *Store) clearNativeJournalMarkers() error {
 	f := s.format
 	f.JournalCompact, f.JournalSeal, f.ManifestBinary = "", "", ""
 	if dropPackV2 {
-		f.Features = slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool { return x == packHeaderV2Feature || x == segHeaderV2Feature })
+		f.Features = slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
+			return x == packHeaderV2Feature || x == segHeaderV2Feature || x == packRootFeature
+		})
 	}
 	data, err := json.MarshalIndent(f, "", "  ")
 	if err != nil {
