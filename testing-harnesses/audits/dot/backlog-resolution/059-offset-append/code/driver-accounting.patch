@@ -1,0 +1,79 @@
+--- a/run_arm.py
++++ b/run_arm.py
+@@ -1,6 +1,16 @@
+ """F49 driver: one ingest/maintain/restore/settle run of one arm against a fresh loopback server.
+ Prints one JSON line (merged client and server measurements). Research harness only."""
+-import json, os, signal, socket, subprocess, sys, time, shutil, argparse
++import json, os, signal, socket, subprocess, sys, time, shutil, argparse, atexit
++servers = []
++def cleanup():
++    for p in servers:
++        if p.poll() is None:
++            p.terminate()
++            try: p.wait(timeout=10)
++            except subprocess.TimeoutExpired:
++                p.kill()
++                p.wait()
++atexit.register(cleanup)
+ 
+ ap = argparse.ArgumentParser()
+ ap.add_argument('--bin', required=True)
+@@ -54,6 +64,9 @@
+             parts[top] = parts.get(top, 0) + b
+     return tot, files, logical, parts
+ 
++def alloc_dirs(d):
++    return sum(os.lstat(root).st_blocks*512 for root, dirs, fs in os.walk(d))
++
+ def client(mode, extra=()):
+     cmd = [a.client, '-endpoint', 'http://127.0.0.1:%d' % a.port, '-spec', a.spec, '-arm', a.arm, '-batch', str(a.batch),
+            '-roll', str(a.roll), '-mode', mode, '-logdir', logdir, '-label', a.label, '-nranges', str(a.ranges)] + list(extra)
+@@ -69,6 +82,7 @@
+ def start_server(tag):
+     p = subprocess.Popen([a.bin, 'serve', '-store', store, '-addr', '127.0.0.1:%d' % a.port, '-maintenance', 'all', '-maintenance-interval', '0', '-access-key', 'AKIAZEROS3EXAMPLE01', '-secret-key', 'zeros3exampleSecretKeyForM1TestingOnly01', '-region', 'us-east-1', '-maintenance-keep-versions', str(a.keepver)] + a.srvflags.split(),
+                          stdout=subprocess.DEVNULL, stderr=open(os.path.join(a.work, 'serve-%s-%s.log' % (a.label, tag)), 'w'), env=env)
++    servers.append(p)
+     for _ in range(300):
+         try:
+             socket.create_connection(('127.0.0.1', a.port), 0.2).close(); break
+@@ -77,6 +91,7 @@
+     return p
+ srv = subprocess.Popen([a.bin, 'serve', '-store', store, '-addr', '127.0.0.1:%d' % a.port, '-maintenance', 'all', '-maintenance-interval', '0', '-access-key', 'AKIAZEROS3EXAMPLE01', '-secret-key', 'zeros3exampleSecretKeyForM1TestingOnly01', '-region', 'us-east-1', '-maintenance-keep-versions', str(a.keepver)] + a.srvflags.split(),
+                        stdout=subprocess.DEVNULL, stderr=open(os.path.join(a.work, 'serve-%s.log' % a.label), 'w'), env=env)
++servers.append(srv)
+ for _ in range(300):
+     try:
+         socket.create_connection(('127.0.0.1', a.port), 0.2).close(); break
+@@ -89,7 +104,7 @@
+ res.update({'ing_' + k: v for k, v in ing.items() if k not in ('label', 'arm', 'batch', 'roll', 'mode')})
+ res['srv_ingest_cpu_ms'] = c1 - c0
+ t, f, l, parts = alloc(store)
+-res.update(alloc_ingest=t, files_ingest=f, parts_ingest=parts)
++res.update(alloc_ingest=t, files_ingest=f, parts_ingest=parts, dirs_ingest=alloc_dirs(store))
+ locallog = alloc(logdir)[0] if a.arm == 'locallog' else 0
+ res['locallog_alloc'] = locallog
+ m = client('maint')
+@@ -97,7 +112,7 @@
+ res['srv_maint_cpu_ms'] = c2 - c1
+ res['maint_wall_ms'] = m.get('maint_wall_ms')
+ t, f, l, parts = alloc(store)
+-res.update(alloc_online=t, files_online=f, parts_online=parts)
++res.update(alloc_online=t, files_online=f, parts_online=parts, dirs_online=alloc_dirs(store))
+ rs = client('restore')
+ c3 = cpu(srv.pid)
+ res.update({'rst_' + k: v for k, v in rs.items() if k not in ('label', 'arm', 'batch', 'roll', 'mode')})
+@@ -116,11 +131,13 @@
+         r = subprocess.run([a.bin] + cmd, capture_output=True, text=True)
+         if r.returncode != 0:
+             sys.stderr.write(r.stderr[-1500:])
++            raise SystemExit('settle command failed: '+str(cmd))
+     res['settle_wall_ms'] = int((time.time() - w) * 1000)
+     t, f, l, parts = alloc(store)
+-    res.update(alloc_settled=t, files_settled=f, parts_settled=parts)
++    res.update(alloc_settled=t, files_settled=f, parts_settled=parts, dirs_settled=alloc_dirs(store))
+     r = subprocess.run([a.bin, 'verify', '-store', store, '-deep'], capture_output=True, text=True)
+     res['settled_verify_deep_rc'] = r.returncode
++    if r.returncode: raise SystemExit('deep verification failed')
+     if a.queries:
+         srv2 = start_server('select')
+         for temp in ('cold', 'warm'):

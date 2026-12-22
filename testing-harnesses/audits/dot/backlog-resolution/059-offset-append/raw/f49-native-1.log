@@ -1,0 +1,17 @@
+=== RUN   TestF49AppendExactness
+--- PASS: TestF49AppendExactness (13.93s)
+=== RUN   TestF49AppendRaceOneWinner
+--- PASS: TestF49AppendRaceOneWinner (0.02s)
+=== RUN   TestF49AppendKeepsNoHistoryRow
+--- PASS: TestF49AppendKeepsNoHistoryRow (0.01s)
+=== RUN   TestF49AppendSnapshotMaintenanceReopen
+--- PASS: TestF49AppendSnapshotMaintenanceReopen (0.16s)
+=== RUN   TestF49AppendKilled
+=== RUN   TestF49AppendKilled/after-manifest-published
+=== RUN   TestF49AppendKilled/after-journal-sync
+--- PASS: TestF49AppendKilled (0.03s)
+    --- PASS: TestF49AppendKilled/after-manifest-published (0.02s)
+    --- PASS: TestF49AppendKilled/after-journal-sync (0.02s)
+=== RUN   TestF49StreamSegmentsRetentionSnapshot
+--- PASS: TestF49StreamSegmentsRetentionSnapshot (0.15s)
+PASS

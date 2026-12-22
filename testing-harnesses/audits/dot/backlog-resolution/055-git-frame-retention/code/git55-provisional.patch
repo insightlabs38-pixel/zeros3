@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104882,6 +104882,9 @@
+ 		for len(stack) > 0 {
+ 			f := &stack[len(stack)-1]
+ 			if f.next >= len(f.kids) {
++				// The backing slice remains live while other branches resolve.
++				// Release the completed frame instead of pinning its payload.
++				*f = frame{}
+ 				stack = stack[:len(stack)-1]
+ 				continue
+ 			}

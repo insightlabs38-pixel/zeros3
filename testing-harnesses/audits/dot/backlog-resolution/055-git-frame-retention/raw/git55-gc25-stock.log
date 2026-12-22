@@ -1,0 +1,38 @@
+=== RUN   TestBacklogGitResolve55
+=== RUN   TestBacklogGitResolve55/GENERATED
+    zeros3_backlog_git_resolve_test.go:71: trial=0 entries=112 pack=703042 stats={Full:84 Delta:28 MaxDepth:16 DeltaOut:71315428 Inflated:2916457} exact=94c8f67ed536626996c9caebeb20009f282aba5547266ad86a4d45109ddf6f8e elapsed=971.3393ms peak_delta=58436304 allocated=74832672
+    zeros3_backlog_git_resolve_test.go:71: trial=1 entries=112 pack=703042 stats={Full:84 Delta:28 MaxDepth:16 DeltaOut:71315428 Inflated:2916457} exact=94c8f67ed536626996c9caebeb20009f282aba5547266ad86a4d45109ddf6f8e elapsed=101.214795ms peak_delta=55838464 allocated=74989320
+    zeros3_backlog_git_resolve_test.go:71: trial=2 entries=112 pack=703042 stats={Full:84 Delta:28 MaxDepth:16 DeltaOut:71315428 Inflated:2916457} exact=94c8f67ed536626996c9caebeb20009f282aba5547266ad86a4d45109ddf6f8e elapsed=101.024875ms peak_delta=55758552 allocated=74988472
+    zeros3_backlog_git_resolve_test.go:71: trial=3 entries=112 pack=703042 stats={Full:84 Delta:28 MaxDepth:16 DeltaOut:71315428 Inflated:2916457} exact=94c8f67ed536626996c9caebeb20009f282aba5547266ad86a4d45109ddf6f8e elapsed=98.504467ms peak_delta=53202056 allocated=75066376
+    zeros3_backlog_git_resolve_test.go:71: trial=4 entries=112 pack=703042 stats={Full:84 Delta:28 MaxDepth:16 DeltaOut:71315428 Inflated:2916457} exact=94c8f67ed536626996c9caebeb20009f282aba5547266ad86a4d45109ddf6f8e elapsed=96.182196ms peak_delta=55837272 allocated=74910552
+    zeros3_backlog_git_resolve_test.go:71: trial=5 entries=112 pack=703042 stats={Full:84 Delta:28 MaxDepth:16 DeltaOut:71315428 Inflated:2916457} exact=94c8f67ed536626996c9caebeb20009f282aba5547266ad86a4d45109ddf6f8e elapsed=95.021419ms peak_delta=55779592 allocated=75066456
+=== RUN   TestBacklogGitResolve55/HIREDIS
+    zeros3_backlog_git_resolve_test.go:71: trial=0 entries=2839 pack=1005360 stats={Full:1001 Delta:1838 MaxDepth:33 DeltaOut:20425341 Inflated:1964188} exact=1549a9b192e21cfba5f91bf18e35c4c4f5aac0d940fbc0a5be3bda1dd86808f8 elapsed=64.060955ms peak_delta=2466008 allocated=25884040
+    zeros3_backlog_git_resolve_test.go:71: trial=1 entries=2839 pack=1005360 stats={Full:1001 Delta:1838 MaxDepth:33 DeltaOut:20425341 Inflated:1964188} exact=1549a9b192e21cfba5f91bf18e35c4c4f5aac0d940fbc0a5be3bda1dd86808f8 elapsed=56.879305ms peak_delta=2547592 allocated=26118776
+    zeros3_backlog_git_resolve_test.go:71: trial=2 entries=2839 pack=1005360 stats={Full:1001 Delta:1838 MaxDepth:33 DeltaOut:20425341 Inflated:1964188} exact=1549a9b192e21cfba5f91bf18e35c4c4f5aac0d940fbc0a5be3bda1dd86808f8 elapsed=55.224571ms peak_delta=2678520 allocated=26118568
+    zeros3_backlog_git_resolve_test.go:71: trial=3 entries=2839 pack=1005360 stats={Full:1001 Delta:1838 MaxDepth:33 DeltaOut:20425341 Inflated:1964188} exact=1549a9b192e21cfba5f91bf18e35c4c4f5aac0d940fbc0a5be3bda1dd86808f8 elapsed=63.625177ms peak_delta=2398104 allocated=26040936
+    zeros3_backlog_git_resolve_test.go:71: trial=4 entries=2839 pack=1005360 stats={Full:1001 Delta:1838 MaxDepth:33 DeltaOut:20425341 Inflated:1964188} exact=1549a9b192e21cfba5f91bf18e35c4c4f5aac0d940fbc0a5be3bda1dd86808f8 elapsed=61.823266ms peak_delta=2448792 allocated=26196872
+    zeros3_backlog_git_resolve_test.go:71: trial=5 entries=2839 pack=1005360 stats={Full:1001 Delta:1838 MaxDepth:33 DeltaOut:20425341 Inflated:1964188} exact=1549a9b192e21cfba5f91bf18e35c4c4f5aac0d940fbc0a5be3bda1dd86808f8 elapsed=62.091577ms peak_delta=2710208 allocated=26119208
+--- PASS: TestBacklogGitResolve55 (2.09s)
+    --- PASS: TestBacklogGitResolve55/GENERATED (1.57s)
+    --- PASS: TestBacklogGitResolve55/HIREDIS (0.51s)
+PASS
+=== RUN   TestBacklogGitResolve55
+=== RUN   TestBacklogGitResolve55/GENERATED
+    zeros3_backlog_git_resolve_test.go:71: trial=0 entries=112 pack=703042 stats={Full:84 Delta:28 MaxDepth:16 DeltaOut:71315428 Inflated:2916457} exact=94c8f67ed536626996c9caebeb20009f282aba5547266ad86a4d45109ddf6f8e elapsed=200.582966ms peak_delta=55891640 allocated=74988688
+    zeros3_backlog_git_resolve_test.go:71: trial=1 entries=112 pack=703042 stats={Full:84 Delta:28 MaxDepth:16 DeltaOut:71315428 Inflated:2916457} exact=94c8f67ed536626996c9caebeb20009f282aba5547266ad86a4d45109ddf6f8e elapsed=121.864245ms peak_delta=58436920 allocated=75066720
+    zeros3_backlog_git_resolve_test.go:71: trial=2 entries=112 pack=703042 stats={Full:84 Delta:28 MaxDepth:16 DeltaOut:71315428 Inflated:2916457} exact=94c8f67ed536626996c9caebeb20009f282aba5547266ad86a4d45109ddf6f8e elapsed=123.869543ms peak_delta=58431624 allocated=75066256
+    zeros3_backlog_git_resolve_test.go:71: trial=3 entries=112 pack=703042 stats={Full:84 Delta:28 MaxDepth:16 DeltaOut:71315428 Inflated:2916457} exact=94c8f67ed536626996c9caebeb20009f282aba5547266ad86a4d45109ddf6f8e elapsed=95.123786ms peak_delta=53206944 allocated=74910728
+    zeros3_backlog_git_resolve_test.go:71: trial=4 entries=112 pack=703042 stats={Full:84 Delta:28 MaxDepth:16 DeltaOut:71315428 Inflated:2916457} exact=94c8f67ed536626996c9caebeb20009f282aba5547266ad86a4d45109ddf6f8e elapsed=114.929249ms peak_delta=58353840 allocated=75066096
+    zeros3_backlog_git_resolve_test.go:71: trial=5 entries=112 pack=703042 stats={Full:84 Delta:28 MaxDepth:16 DeltaOut:71315428 Inflated:2916457} exact=94c8f67ed536626996c9caebeb20009f282aba5547266ad86a4d45109ddf6f8e elapsed=98.365288ms peak_delta=55895672 allocated=74910112
+=== RUN   TestBacklogGitResolve55/HIREDIS
+    zeros3_backlog_git_resolve_test.go:71: trial=0 entries=2839 pack=1005360 stats={Full:1001 Delta:1838 MaxDepth:33 DeltaOut:20425341 Inflated:1964188} exact=1549a9b192e21cfba5f91bf18e35c4c4f5aac0d940fbc0a5be3bda1dd86808f8 elapsed=69.338958ms peak_delta=2651000 allocated=25728352
+    zeros3_backlog_git_resolve_test.go:71: trial=1 entries=2839 pack=1005360 stats={Full:1001 Delta:1838 MaxDepth:33 DeltaOut:20425341 Inflated:1964188} exact=1549a9b192e21cfba5f91bf18e35c4c4f5aac0d940fbc0a5be3bda1dd86808f8 elapsed=57.243208ms peak_delta=2397024 allocated=26281712
+    zeros3_backlog_git_resolve_test.go:71: trial=2 entries=2839 pack=1005360 stats={Full:1001 Delta:1838 MaxDepth:33 DeltaOut:20425341 Inflated:1964188} exact=1549a9b192e21cfba5f91bf18e35c4c4f5aac0d940fbc0a5be3bda1dd86808f8 elapsed=57.548367ms peak_delta=2539424 allocated=26353240
+    zeros3_backlog_git_resolve_test.go:71: trial=3 entries=2839 pack=1005360 stats={Full:1001 Delta:1838 MaxDepth:33 DeltaOut:20425341 Inflated:1964188} exact=1549a9b192e21cfba5f91bf18e35c4c4f5aac0d940fbc0a5be3bda1dd86808f8 elapsed=60.885635ms peak_delta=2665800 allocated=26275320
+    zeros3_backlog_git_resolve_test.go:71: trial=4 entries=2839 pack=1005360 stats={Full:1001 Delta:1838 MaxDepth:33 DeltaOut:20425341 Inflated:1964188} exact=1549a9b192e21cfba5f91bf18e35c4c4f5aac0d940fbc0a5be3bda1dd86808f8 elapsed=58.545893ms peak_delta=2826336 allocated=26353272
+    zeros3_backlog_git_resolve_test.go:71: trial=5 entries=2839 pack=1005360 stats={Full:1001 Delta:1838 MaxDepth:33 DeltaOut:20425341 Inflated:1964188} exact=1549a9b192e21cfba5f91bf18e35c4c4f5aac0d940fbc0a5be3bda1dd86808f8 elapsed=70.934101ms peak_delta=2436968 allocated=26040896
+--- PASS: TestBacklogGitResolve55 (1.38s)
+    --- PASS: TestBacklogGitResolve55/GENERATED (0.87s)
+    --- PASS: TestBacklogGitResolve55/HIREDIS (0.51s)
+PASS

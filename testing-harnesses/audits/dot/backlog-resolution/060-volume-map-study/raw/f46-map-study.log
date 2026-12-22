@@ -1,0 +1,59 @@
+=== RUN   TestF46MapMetadataStudy
+=== RUN   TestF46MapMetadataStudy/4GiB
+    map_study_test.go:147: trial=0 pages=4096 tables=4 eager=1.531806ms dirty=1.873613ms bytes=430107/107675
+    map_study_test.go:147: trial=1 pages=4096 tables=4 eager=1.516313ms dirty=1.955928ms bytes=430107/107676
+    map_study_test.go:147: trial=2 pages=4096 tables=4 eager=1.588022ms dirty=131.899µs bytes=430107/107675
+    map_study_test.go:147: trial=3 pages=4096 tables=4 eager=849.364µs dirty=295.757µs bytes=430107/107676
+    map_study_test.go:147: trial=4 pages=4096 tables=4 eager=724.576µs dirty=193.563µs bytes=430107/107675
+    map_study_test.go:147: trial=5 pages=4096 tables=4 eager=839.98µs dirty=110.948µs bytes=430107/107676
+    map_study_test.go:147: trial=6 pages=4096 tables=4 eager=1.301337ms dirty=158.861µs bytes=430107/107675
+    map_study_test.go:147: trial=7 pages=4096 tables=4 eager=970.748µs dirty=114.232µs bytes=430107/107676
+    map_study_test.go:147: trial=8 pages=4096 tables=4 eager=658.215µs dirty=143.787µs bytes=430107/107676
+    map_study_test.go:147: trial=9 pages=4096 tables=4 eager=765.277µs dirty=108.715µs bytes=430107/107676
+    map_study_test.go:147: trial=10 pages=4096 tables=4 eager=1.345294ms dirty=119.31µs bytes=430107/107676
+    map_study_test.go:147: trial=11 pages=4096 tables=4 eager=742.513µs dirty=129.576µs bytes=430107/107676
+=== RUN   TestF46MapMetadataStudy/16GiB
+    map_study_test.go:147: trial=0 pages=16384 tables=16 eager=9.860309ms dirty=117.818µs bytes=1720431/108107
+    map_study_test.go:147: trial=1 pages=16384 tables=16 eager=6.514739ms dirty=110.117µs bytes=1720431/108108
+    map_study_test.go:147: trial=2 pages=16384 tables=16 eager=4.474691ms dirty=113.332µs bytes=1720431/108108
+    map_study_test.go:147: trial=3 pages=16384 tables=16 eager=7.16263ms dirty=106.1µs bytes=1720431/108108
+    map_study_test.go:147: trial=4 pages=16384 tables=16 eager=6.029662ms dirty=495.599µs bytes=1720431/108108
+    map_study_test.go:147: trial=5 pages=16384 tables=16 eager=5.898058ms dirty=150.708µs bytes=1720431/108108
+    map_study_test.go:147: trial=6 pages=16384 tables=16 eager=5.412573ms dirty=120.002µs bytes=1720431/108108
+    map_study_test.go:147: trial=7 pages=16384 tables=16 eager=5.339673ms dirty=117.548µs bytes=1720431/108108
+    map_study_test.go:147: trial=8 pages=16384 tables=16 eager=5.291861ms dirty=174.324µs bytes=1720431/108108
+    map_study_test.go:147: trial=9 pages=16384 tables=16 eager=6.370752ms dirty=121.374µs bytes=1720431/108108
+    map_study_test.go:147: trial=10 pages=16384 tables=16 eager=8.683135ms dirty=151.179µs bytes=1720431/108108
+    map_study_test.go:147: trial=11 pages=16384 tables=16 eager=4.893794ms dirty=458.663µs bytes=1720431/108108
+=== RUN   TestF46MapMetadataStudy/64GiB
+    map_study_test.go:147: trial=0 pages=65536 tables=64 eager=16.790086ms dirty=171.98µs bytes=6881775/109835
+    map_study_test.go:147: trial=1 pages=65536 tables=64 eager=17.284484ms dirty=146.512µs bytes=6881775/109836
+    map_study_test.go:147: trial=2 pages=65536 tables=64 eager=19.812505ms dirty=401.808µs bytes=6881775/109836
+    map_study_test.go:147: trial=3 pages=65536 tables=64 eager=17.614688ms dirty=700.219µs bytes=6881775/109836
+    map_study_test.go:147: trial=4 pages=65536 tables=64 eager=16.306069ms dirty=158.76µs bytes=6881775/109836
+    map_study_test.go:147: trial=5 pages=65536 tables=64 eager=18.783961ms dirty=160.192µs bytes=6881775/109836
+    map_study_test.go:147: trial=6 pages=65536 tables=64 eager=18.662477ms dirty=150.397µs bytes=6881775/109836
+    map_study_test.go:147: trial=7 pages=65536 tables=64 eager=20.936355ms dirty=220.814µs bytes=6881775/109836
+    map_study_test.go:147: trial=8 pages=65536 tables=64 eager=18.723659ms dirty=149.736µs bytes=6881775/109836
+    map_study_test.go:147: trial=9 pages=65536 tables=64 eager=21.209457ms dirty=448.938µs bytes=6881775/109837
+    map_study_test.go:147: trial=10 pages=65536 tables=64 eager=17.280788ms dirty=174.764µs bytes=6881775/109837
+    map_study_test.go:147: trial=11 pages=65536 tables=64 eager=18.45286ms dirty=264.289µs bytes=6881775/109837
+=== RUN   TestF46MapMetadataStudy/256GiB
+    map_study_test.go:147: trial=0 pages=262144 tables=256 eager=68.41138ms dirty=194.615µs bytes=27527151/116876
+    map_study_test.go:147: trial=1 pages=262144 tables=256 eager=74.378759ms dirty=206.422µs bytes=27527151/116877
+    map_study_test.go:147: trial=2 pages=262144 tables=256 eager=63.810069ms dirty=176.126µs bytes=27527151/116877
+    map_study_test.go:147: trial=3 pages=262144 tables=256 eager=62.654237ms dirty=181.705µs bytes=27527151/116877
+    map_study_test.go:147: trial=4 pages=262144 tables=256 eager=64.816596ms dirty=168.936µs bytes=27527151/116877
+    map_study_test.go:147: trial=5 pages=262144 tables=256 eager=69.3228ms dirty=181.735µs bytes=27527151/116877
+    map_study_test.go:147: trial=6 pages=262144 tables=256 eager=69.985952ms dirty=154.123µs bytes=27527151/116877
+    map_study_test.go:147: trial=7 pages=262144 tables=256 eager=63.700229ms dirty=219.231µs bytes=27527151/116877
+    map_study_test.go:147: trial=8 pages=262144 tables=256 eager=63.495372ms dirty=214.094µs bytes=27527151/116877
+    map_study_test.go:147: trial=9 pages=262144 tables=256 eager=65.375335ms dirty=182.366µs bytes=27527151/116878
+    map_study_test.go:147: trial=10 pages=262144 tables=256 eager=559.935121ms dirty=154.794µs bytes=27527151/116878
+    map_study_test.go:147: trial=11 pages=262144 tables=256 eager=59.182703ms dirty=248.256µs bytes=27527151/116878
+--- PASS: TestF46MapMetadataStudy (2.08s)
+    --- PASS: TestF46MapMetadataStudy/4GiB (0.04s)
+    --- PASS: TestF46MapMetadataStudy/16GiB (0.11s)
+    --- PASS: TestF46MapMetadataStudy/64GiB (0.32s)
+    --- PASS: TestF46MapMetadataStudy/256GiB (1.61s)
+PASS
