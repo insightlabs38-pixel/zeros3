@@ -1,0 +1,63 @@
+//go:build df133lab
+
+package main
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df133CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+// TestDF133LabWhole reads every object of DF133_STORE whole through the served reader.
+func TestDF133LabWhole(t *testing.T) {
+	s, err := OpenStore(os.Getenv("DF133_STORE"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	m, _ := os.ReadFile(os.Getenv("DF133_CORPUS") + "/MANIFEST.tsv")
+	var tw, tc time.Duration
+	var tb int64
+	for _, l := range strings.Split(strings.TrimSpace(string(m)), "\n") {
+		k := strings.Split(l, "\t")[0]
+		_, man, err := s.HeadObject("b", k)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c0, t0 := df133CPU(), time.Now()
+		const reps = 8
+		for range reps {
+			rd := s.openObjectReader(man, byteRange{0, man.TotalLength - 1})
+			var n int64
+			for {
+				b, err := rd.next()
+				if err == io.EOF {
+					break
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				n += int64(len(b))
+			}
+			rd.close()
+			if n != man.TotalLength {
+				t.Fatal("short")
+			}
+			tb += n
+		}
+		w, c := time.Since(t0), df133CPU()-c0
+		tw, tc = tw+w, tc+c
+		fmt.Printf("%-24s %10d  wall %7.2f ms  cpu %7.2f ms\n", k, man.TotalLength, w.Seconds()*1e3/reps, c.Seconds()*1e3/reps)
+	}
+	fmt.Printf("total %.0f MB/s wall, %.0f MB/s per cpu\n", float64(tb)/1e6/tw.Seconds(), float64(tb)/1e6/tc.Seconds())
+}

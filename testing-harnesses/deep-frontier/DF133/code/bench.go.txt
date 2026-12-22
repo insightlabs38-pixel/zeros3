@@ -1,0 +1,248 @@
+// bench reads one corpus from several running servers in interleaved rounds and checks every byte.
+//
+//	bench put|read|range|conc -corpus DIR -arms name=PORT:PID,... [-rounds N] [-keys a,b]
+package main
+
+import (
+	"bytes"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"flag"
+	"fmt"
+	"io"
+	"math/rand/v2"
+	"net/http"
+	"os"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+const ak, sk = "zeros3-access-key", "zeros3-secret-key"
+
+var akey, skey = os.Getenv("AWS_ACCESS_KEY_ID"), os.Getenv("AWS_SECRET_ACCESS_KEY")
+var hc = &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 64, DisableCompression: true}}
+
+func mac(k []byte, s string) []byte {
+	h := hmac.New(sha256.New, k)
+	h.Write([]byte(s))
+	return h.Sum(nil)
+}
+func do(method, port, path string, body []byte, rng string) (int, []byte, time.Duration, time.Duration) {
+	url := "http://127.0.0.1:" + port + path
+	req, _ := http.NewRequest(method, url, bytes.NewReader(body))
+	now := time.Now().UTC()
+	d, ts := now.Format("20060102"), now.Format("20060102T150405Z")
+	ph := "UNSIGNED-PAYLOAD"
+	req.Header.Set("X-Amz-Date", ts)
+	req.Header.Set("X-Amz-Content-Sha256", ph)
+	canon := method + "\n" + path + "\n\nhost:127.0.0.1:" + port + "\nx-amz-content-sha256:" + ph + "\nx-amz-date:" + ts + "\n\nhost;x-amz-content-sha256;x-amz-date\n" + ph
+	cs := sha256.Sum256([]byte(canon))
+	scope := d + "/us-east-1/s3/aws4_request"
+	k := mac(mac(mac(mac([]byte("AWS4"+skey), d), "us-east-1"), "s3"), "aws4_request")
+	sig := hex.EncodeToString(mac(k, "AWS4-HMAC-SHA256\n"+ts+"\n"+scope+"\n"+hex.EncodeToString(cs[:])))
+	req.Header.Set("Authorization", "AWS4-HMAC-SHA256 Credential="+akey+"/"+scope+", SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature="+sig)
+	if rng != "" {
+		req.Header.Set("Range", rng)
+	}
+	t0 := time.Now()
+	r, err := hc.Do(req)
+	if err != nil {
+		panic(err)
+	}
+	one := make([]byte, 1)
+	n, _ := io.ReadFull(r.Body, one)
+	first := time.Since(t0)
+	b, err := io.ReadAll(r.Body)
+	if err != nil {
+		panic(err)
+	}
+	r.Body.Close()
+	return r.StatusCode, append(one[:n], b...), first, time.Since(t0)
+}
+
+type arm struct{ name, port, pid string }
+
+func cpu(pid string) float64 {
+	b, _ := os.ReadFile("/proc/" + pid + "/stat")
+	f := strings.Fields(string(b[bytes.LastIndexByte(b, ')')+2:]))
+	u, _ := strconv.ParseFloat(f[11], 64)
+	s, _ := strconv.ParseFloat(f[12], 64)
+	return (u + s) * 10
+}
+func hwm(pid string) string {
+	b, _ := os.ReadFile("/proc/" + pid + "/status")
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(l, "VmHWM") {
+			return strings.Fields(l)[1]
+		}
+	}
+	return "?"
+}
+func med(x []float64) float64 {
+	y := append([]float64(nil), x...)
+	sort.Float64s(y)
+	return y[len(y)/2]
+}
+func pct(x []float64, p float64) float64 {
+	y := append([]float64(nil), x...)
+	sort.Float64s(y)
+	return y[min(len(y)-1, int(p*float64(len(y))))]
+}
+
+func main() {
+	cmd := os.Args[1]
+	fs := flag.NewFlagSet("bench", flag.ExitOnError)
+	corpus := fs.String("corpus", "", "")
+	armsF := fs.String("arms", "", "")
+	rounds := fs.Int("rounds", 5, "")
+	keysF := fs.String("keys", "", "")
+	size := fs.Int64("size", 4096, "")
+	count := fs.Int("count", 40, "")
+	clients := fs.Int("clients", 1, "")
+	fs.Parse(os.Args[2:])
+	var arms []arm
+	for _, a := range strings.Split(*armsF, ",") {
+		n, r, _ := strings.Cut(a, "=")
+		p, id, _ := strings.Cut(r, ":")
+		arms = append(arms, arm{n, p, id})
+	}
+	var keys []string
+	if *keysF != "" {
+		keys = strings.Split(*keysF, ",")
+	} else {
+		m, _ := os.ReadFile(*corpus + "/MANIFEST.tsv")
+		for _, l := range strings.Split(strings.TrimSpace(string(m)), "\n") {
+			keys = append(keys, strings.Split(l, "\t")[0])
+		}
+	}
+	data := func(k string) []byte {
+		b, err := os.ReadFile(*corpus + "/" + k + ".bin")
+		if err != nil {
+			panic(err)
+		}
+		return b
+	}
+	switch cmd {
+	case "put":
+		for _, a := range arms {
+			do("PUT", a.port, "/b", nil, "")
+			c0, t0 := cpu(a.pid), time.Now()
+			for _, k := range keys {
+				if st, b, _, _ := do("PUT", a.port, "/b/"+k, data(k), ""); st != 200 {
+					panic(string(b))
+				}
+			}
+			fmt.Printf("PUT\t%s\twall_ms=%.0f\tcpu_ms=%.0f\n", a.name, time.Since(t0).Seconds()*1e3, cpu(a.pid)-c0)
+		}
+	case "read", "range":
+		fmt.Printf("%s\tkey\tbytes", cmd)
+		for _, a := range arms {
+			fmt.Printf("\t%s_first\t%s_med", a.name, a.name)
+			if cmd == "range" {
+				fmt.Printf("\t%s_p95", a.name)
+			}
+		}
+		fmt.Println("\t(ms)")
+		tot := make([]float64, len(arms))
+		for _, k := range keys {
+			want := data(k)
+			sz := int64(len(want))
+			res := make([][]float64, len(arms))
+			firstT := make([]float64, len(arms))
+			for r := range *rounds {
+				for j := range arms {
+					i := (j + r) % len(arms)
+					a := arms[i]
+					c0 := cpu(a.pid)
+					if cmd == "read" {
+						st, b, _, d := do("GET", a.port, "/b/"+k, nil, "")
+						if st != 200 || !bytes.Equal(b, want) {
+							panic(k + " differs on " + a.name)
+						}
+						if r == 0 {
+							firstT[i] = d.Seconds() * 1e3
+						} else {
+							res[i] = append(res[i], d.Seconds()*1e3)
+						}
+					} else {
+						rnd := rand.New(rand.NewPCG(uint64(r), 5))
+						for q := range *count {
+							n := min(*size, sz)
+							off := rnd.Int64N(sz - n + 1)
+							st, b, _, d := do("GET", a.port, "/b/"+k, nil, fmt.Sprintf("bytes=%d-%d", off, off+n-1))
+							if st != 206 || !bytes.Equal(b, want[off:off+n]) {
+								panic(fmt.Sprint(k, " range differs on ", a.name, st))
+							}
+							if r == 0 && q == 0 {
+								firstT[i] = d.Seconds() * 1e3
+							} else {
+								res[i] = append(res[i], d.Seconds()*1e3)
+							}
+						}
+					}
+					tot[i] += cpu(a.pid) - c0
+				}
+			}
+			fmt.Printf("%s\t%s\t%d", cmd, k, sz)
+			for i := range arms {
+				fmt.Printf("\t%.3f\t%.3f", firstT[i], med(res[i]))
+				if cmd == "range" {
+					fmt.Printf("\t%.3f", pct(res[i], .95))
+				}
+			}
+			fmt.Println()
+		}
+		for i, a := range arms {
+			fmt.Printf("%s\ttotal\t%s\tcpu_ms=%.0f\thwm_kb=%s\n", cmd, a.name, tot[i], hwm(a.pid))
+		}
+	case "conc":
+		want := map[string][]byte{}
+		for _, k := range keys {
+			want[k] = data(k)
+		}
+		for r := range *rounds {
+			for j := range arms {
+				a := arms[(j+r)%len(arms)]
+				var wg sync.WaitGroup
+				var mu sync.Mutex
+				var lat []float64
+				var by int64
+				c0, t0 := cpu(a.pid), time.Now()
+				for c := range *clients {
+					wg.Add(1)
+					go func() {
+						defer wg.Done()
+						rnd := rand.New(rand.NewPCG(uint64(c), uint64(r)))
+						for range *count {
+							k := keys[rnd.IntN(len(keys))]
+							w := want[k]
+							n := int64(len(w))
+							rng := ""
+							off := int64(0)
+							if *size > 0 {
+								n = min(*size, n)
+								off = rnd.Int64N(int64(len(w)) - n + 1)
+								rng = fmt.Sprintf("bytes=%d-%d", off, off+n-1)
+							}
+							_, b, _, d := do("GET", a.port, "/b/"+k, nil, rng)
+							if !bytes.Equal(b, w[off:off+n]) {
+								panic("differs")
+							}
+							mu.Lock()
+							lat = append(lat, d.Seconds()*1e3)
+							by += n
+							mu.Unlock()
+						}
+					}()
+				}
+				wg.Wait()
+				el := time.Since(t0).Seconds()
+				fmt.Printf("conc\tsize=%d\tclients=%d\tround=%d\t%s\treq/s=%.0f\tMB/s=%.0f\tp50=%.3f\tp99=%.3f\tcpu_ms=%.0f\thwm_kb=%s\n", *size, *clients, r, a.name, float64(len(lat))/el, float64(by)/1e6/el, med(lat), pct(lat, .99), cpu(a.pid)-c0, hwm(a.pid))
+			}
+		}
+	}
+}

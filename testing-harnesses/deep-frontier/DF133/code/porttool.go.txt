@@ -1,0 +1,31 @@
+func ck(e error){ if e!=nil{panic(e)} }
+func main(){
+	dir:=os.Args[1]
+	m,e:=os.ReadFile(dir+"/MANIFEST.tsv"); ck(e)
+	bad:=0
+	for _,l:=range strings.Split(strings.TrimSpace(string(m)),"\n"){
+		f:=strings.Split(l,"\t")
+		j,_:=os.ReadFile(dir+"/"+f[0]+".json"); var sp SourceSpec; ck(json.Unmarshal(j,&sp))
+		r,e:=sp.recipe(); if e!=nil{fmt.Println(f[0],e);bad++;continue}
+		var parts [][]byte
+		t0:=time.Now()
+		ck(r.checkpoints(func()error{return nil},func(b []byte)error{parts=append(parts,bytes.Clone(b));return nil}))
+		tck:=time.Since(t0)
+		for i:=range parts{ if int64(len(parts[i]))!=r.partSize(i){panic("partsize")}}
+		if len(parts)!=r.parts{panic("parts")}
+		st:=func(first int,k int64,st *[624]uint32)error{ b:=parts[first+int(k/16)][k%16*srcMTState:]; for i:=range st{st[i]=binary.LittleEndian.Uint32(b[4*i:])}; return nil}
+		r.probe,e=r.probeSum(st); ck(e)
+		enc:=r.marshal(); r,e=srcUnmarshal(enc); ck(e)
+		want,_:=os.ReadFile(dir+"/"+f[0]+".bin")
+		got:=make([]byte,r.size)
+		best:=time.Hour
+		for range 5{ t0=time.Now(); for o:=int64(0);o<r.size;o+=1<<20{ck(r.read(got[o:min(r.size,o+1<<20)],o,st))}; best=min(best,time.Since(t0))}
+		ok:=bytes.Equal(got,want)
+		for i:=0;i<400&&ok;i++{ o:=int64(i)*7919*31%r.size; n:=min(int64(1+i*37%9001),r.size-o); b:=make([]byte,n); ck(r.read(b,o,st)); ok=bytes.Equal(b,want[o:o+n]); if !ok{fmt.Println("range",o,n)}}
+		t0=time.Now(); b4:=make([]byte,4096); for i:=range 200{ck(r.read(b4,int64(i)*(r.size-4096)/200,st))}; r4:=time.Since(t0)/200
+		if !ok{bad++}
+		pb:=0; for _,p:=range parts{pb+=len(p)}
+		fmt.Printf("%-24s ok=%v size=%d recipe=%d parts=%d MB/s=%.0f r4k=%v ckpt=%v\n",f[0],ok,r.size,len(enc),pb,float64(r.size)/1e6/best.Seconds(),r4,tck)
+	}
+	fmt.Println("bad",bad); if bad>0{os.Exit(1)}
+}

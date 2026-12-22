@@ -732,3 +732,83 @@ func TestDF133Concurrent(t *testing.T) {
 	l.exact("raced")
 	l.verifyOK("raced")
 }
+
+// A declared source is an ordinary body record: the planner takes it as the base of an edited version, which reads it
+// by range and keeps it alive after its own object is gone. A source nothing names any more is collected.
+func TestDF133SourceAsBase(t *testing.T) {
+	l := newAuthLab(t)
+	p := df133Producers(t)["numpy-pcg64-f8"]
+	_, err := df133Post(t, l, sourceRequest{Key: "sim/v1", SHA256: p.SHA256, Source: p.Source})
+	df133OK(t, err)
+	_, _, all := df133Memory(t, &p.Source)
+	edited := bytes.Clone(all)
+	copy(edited[500_000:], "calibrated by hand")
+	edited = slices.Insert(edited, 900_000, []byte("one more row")...)
+	l.put("sim/v2", edited)
+	base := df133SHA(t, p.SHA256)
+	rep := l.optimize(OptimizePolicy{AuthPolicy: AuthPolicy{AllowRep: true, AllowDelta: true, MaxDepth: 2, Order: "oldest", Apply: true}, Profile: "archive"})
+	if rep.Failed != 0 {
+		t.Fatalf("optimize: %d failed", rep.Failed)
+	}
+	rec, _ := df133Kind(t, l, sha256.Sum256(edited))
+	if rec == nil || rec.Form != authFormDelta || len(rec.Bases) != 1 || rec.Bases[0].SHA != base {
+		t.Fatalf("the edited version is not a delta over the source: %+v", rec)
+	}
+	if _, k := df133Kind(t, l, base); k != repKindSource {
+		t.Fatalf("base kind %d", k)
+	}
+	l.want["sim/v1"] = all
+	l.exact("optimized")
+	df133OK(t, l.s.DeleteObject("b", "sim/v1"))
+	delete(l.want, "sim/v1")
+	l.s.maintPruneHistory(0)
+	l.reclaim()
+	l.exact("base object deleted")
+	l.verifyOK("base object deleted")
+	os.RemoveAll(filepath.Join(l.dir, rgPlanCacheDir)) // disposable
+	if n := dirBytes(t, l.dir); n > 64<<10 {
+		t.Fatalf("%d bytes hold an edit of a declared source", n)
+	}
+	df133OK(t, l.s.DeleteObject("b", "sim/v2"))
+	delete(l.want, "sim/v2")
+	l.s.maintPruneHistory(0)
+	l.reclaim()
+	if rec, _ := df133Kind(t, l, base); rec != nil {
+		t.Fatal("the base outlived its last dependent")
+	}
+}
+
+// Replication between servers: a closure moves the recipe, not the bytes; without it, and through a bundle, the chunks
+// are read from the source and arrive as ordinary content.
+func TestDF133Transfer(t *testing.T) {
+	l := newAuthLab(t)
+	ps := df133Producers(t)
+	creds := Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}
+	from := httptest.NewServer(NewServer(l.s, creds, defaultRegion))
+	defer from.Close()
+	names := []string{"mesh-xyz-f8", "py-mt-stream-r2", "dump-mixed"}
+	for _, n := range names {
+		_, err := df133Post(t, l, sourceRequest{Key: n, SHA256: ps[n].SHA256, Source: ps[n].Source})
+		df133OK(t, err)
+		_, _, l.want[n] = df133Memory(t, new(ps[n].Source))
+	}
+	for _, native := range []bool{true, false} {
+		dst := newAuthLab(t)
+		to := httptest.NewServer(NewServer(dst.s, creds, defaultRegion))
+		_, err := replicateNamespace(namespaceReplicateConfig{
+			Source: syncClientConfig{Endpoint: from.URL, Bucket: "b", Creds: creds, Region: defaultRegion},
+			Dest:   syncClientConfig{Endpoint: to.URL, Bucket: "b", Creds: creds, Region: defaultRegion},
+			Out:    io.Discard, Workers: 2, PreferAuthority: native, NativeBatch: true,
+		})
+		df133OK(t, err)
+		to.Close()
+		dst.want = l.want
+		dst.exact("replicated")
+		dst.verifyOK("replicated")
+		for _, n := range names {
+			if _, k := df133Kind(t, dst, df133SHA(t, ps[n].SHA256)); (k == repKindSource) != native && os.Getenv("ZEROS3_G1_RETIRE_ALL") == "" {
+				t.Errorf("%s: kind %d, closure %v", n, k, native)
+			}
+		}
+	}
+}

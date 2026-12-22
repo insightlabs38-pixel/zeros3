@@ -100363,6 +100363,9 @@ func repSeekRead(c *repCall, sk repSeeker, off, n int64, w io.Writer) error {
 		return sk.readRange(c, off, n, w)
 	}
 	most := min(max(n/int64(2*workers), minPiece), 4<<20)
+	if c.Rep.Kind == repKindSource {
+		most = minPiece
+	}
 	cuts := []int64{off}
 	// the first pieces are short: nothing leaves before the first is whole
 	for target := minPiece; ; target = min(most, 2*target) {
@@ -100386,7 +100389,11 @@ func repSeekRead(c *repCall, sk repSeeker, off, n int64, w io.Writer) error {
 		cc.work, cc.declared, cc.scratch, cc.trace = nil, nil, nil, &p.tr
 		go func() {
 			defer close(p.done)
-			p.buf = make([]byte, 0, b-a)
+			if x, _ := repPieceBufs.Get().(*[]byte); x != nil && int64(cap(*x)) >= b-a {
+				p.buf = (*x)[:0]
+			} else {
+				p.buf = make([]byte, 0, b-a)
+			}
 			p.err = sk.readRange(&cc, a, b-a, repAppendWriter{&p.buf})
 		}()
 		inflight = append(inflight, p)
@@ -100410,9 +100417,13 @@ func repSeekRead(c *repCall, sk repSeeker, off, n int64, w io.Writer) error {
 				_, err = w.Write(p.buf)
 			}
 		}
+		repPieceBufs.Put(&p.buf)
 	}
 	return err
 }
+
+// repPieceBufs recycles the pieces of long reads: allocating them cleared and faulted in every byte served.
+var repPieceBufs sync.Pool
 
 // repClip passes on the part of a stream written from offset pos that lies in [a, b).
 type repClip struct {
@@ -105922,7 +105933,7 @@ type authRepBody struct {
 	noSeek bool
 	depth  int
 
-	isSource byte // source(): 0 not asked, 1 yes, 2 no
+	isSource atomic.Int32 // source(): 0 not asked, 1 yes, 2 no; windows of a delta read a base concurrently
 }
 
 // env is the representation environment of the record: body references resolve to its declared bases only.
@@ -105986,17 +105997,19 @@ func (b *authRepBody) Size() int64 { return b.rec.Size }
 
 // source reports a declared source (DF133): any read of it costs its own length, so it is never materialized.
 func (b *authRepBody) source() bool {
-	if b.isSource == 0 {
-		b.isSource = 2
+	v := b.isSource.Load()
+	if v == 0 {
+		v = 2
 		if len(b.rec.Bases) == 0 && b.rec.Root != nil {
 			src := b.c.s.newRepSource(b.rec.Root.Descs, nil)
 			defer src.close()
 			if rep, err := b.env(src, b.c.s.repCache()).loadRep(b.rec.Root.Rep); err == nil && rep.Kind == repKindSource {
-				b.isSource = 1
+				v = 1
 			}
 		}
+		b.isSource.Store(v)
 	}
-	return b.isSource == 1
+	return v == 1
 }
 
 // readSeek reads p at off through the representation's seek index; ok is false when it has none.
@@ -172283,9 +172296,8 @@ func (g *srcSeg) read(p []byte, pos int64, states srcStates) error {
 	return nil
 }
 
-// put writes the field's value at index q (already divided and wrapped).
-func (f *srcField) put(b []byte, q uint64) {
-	var v uint64
+// bits is the field's element at index q (already divided and wrapped) as the little-endian integer to store.
+func (f *srcField) bits(q uint64) (v uint64) {
 	switch f.typ & (srcTypeFloat | srcTypeDouble | srcTypeWidth) {
 	case srcTypeFloat | 8:
 		v = math.Float64bits(srcAffine(f.start, f.step, q))
@@ -172299,16 +172311,7 @@ func (f *srcField) put(b []byte, q uint64) {
 	if f.typ&srcTypeBig != 0 {
 		v = bits.ReverseBytes64(v) >> (64 - 8*(f.typ&srcTypeWidth))
 	}
-	switch f.typ & srcTypeWidth {
-	case 1:
-		b[0] = byte(v)
-	case 2:
-		binary.LittleEndian.PutUint16(b, uint16(v))
-	case 4:
-		binary.LittleEndian.PutUint32(b, uint32(v))
-	default:
-		binary.LittleEndian.PutUint64(b, v)
-	}
+	return v
 }
 
 // srcAffine is start + step*q with the product and the sum each rounded: the explicit conversions forbid the
@@ -172374,17 +172377,27 @@ func (g *srcSeg) rows(p []byte, i int64) {
 			}
 			continue
 		}
-		w := int(f.typ & srcTypeWidth)
-		var val [8]byte
-		f.put(val[:], q)
-		for at := f.at; at < len(p); at += row {
-			copy(p[at:at+w], val[:w])
+		v, w := f.bits(q), int(f.typ&srcTypeWidth)
+		for d := p[f.at:]; ; d = d[row:] {
+			switch w {
+			case 1:
+				d[0] = byte(v)
+			case 2:
+				binary.LittleEndian.PutUint16(d, uint16(v))
+			case 4:
+				binary.LittleEndian.PutUint32(d, uint32(v))
+			default:
+				binary.LittleEndian.PutUint64(d, v)
+			}
+			if len(d) <= row {
+				break
+			}
 			if left--; left == 0 {
 				left = f.repeat
-				if q++; f.cycle > 0 && q == uint64(f.cycle) {
+				if q++; q == uint64(f.cycle) { // never 0: q was just raised
 					q = 0
 				}
-				f.put(val[:], q)
+				v = f.bits(q)
 			}
 		}
 	}
@@ -172882,7 +172895,7 @@ const (
 	sourceFeature         = "source1"
 
 	srcBlock = 256 << 10 // bytes generated per step of a read
-	srcPiece = 1 << 20   // smallest part of a long read one worker generates
+	srcPiece = 256 << 10 // the part of a long read one worker generates: a restart costs nothing, a cache miss does
 )
 
 type repSourceDecoder struct{}
@@ -172950,6 +172963,11 @@ func (s *srcSeek) readRange(c *repCall, off, n int64, w io.Writer) error {
 		return errSource
 	}
 	states := srcStoredStates(c)
+	if a, ok := w.(repAppendWriter); ok && int64(cap(*a.b)-len(*a.b)) >= n { // a piece of a long read: in place
+		at := len(*a.b)
+		*a.b = (*a.b)[:at+int(n)]
+		return s.r.read((*a.b)[at:], off, states)
+	}
 	b, _ := srcBufs.Get().(*[srcBlock]byte)
 	if b == nil {
 		b = new([srcBlock]byte)
