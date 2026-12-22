@@ -9,4 +9,5 @@
 - Checkpoint 1: codecs 12-14 (multiscale selection, 64 KiB static pages, shared phrase-sequence context) in the engine; DF132 and DF137 tests pass.
 - Checkpoint 2: online maintenance rewrites sealed packs together that repeat one another (pack sketches, repeatGroup), priced like raw packs.
 - Suites (code/suite.sh, suite2.sh, both modes) ran; a nil-coder crash they found is fixed; six preset fixtures use noPackRefs.
-- Remaining: race, fuzz, development A/B, freeze, held-out A/B (store, CPU, reads, retained lifecycle), report.
+- Freeze: commit 281989f2c, engine blob b7bf6098f, before the held-out set was fetched. Race and fuzz clean.
+- Remaining: suites on the freeze, held-out A/B (store, CPU, reads, retained lifecycle), release-history control, report.
