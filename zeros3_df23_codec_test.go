@@ -384,8 +384,8 @@ func TestDF23NativePricedByDeflate(t *testing.T) {
 	c.native = true
 	for name, in := range df23Inputs() {
 		payload, codec := c.encode(in)
-		if int64(len(payload)) > packPriceLen(in) {
-			t.Fatalf("%s: codec %d stored %d > price %d", name, codec, len(payload), packPriceLen(in))
+		if int64(len(payload)) > packDeflateLen(in) {
+			t.Fatalf("%s: codec %d stored %d > price %d", name, codec, len(payload), packDeflateLen(in))
 		}
 		sum := sha256.Sum256(in)
 		got, err := decodePackPayloadD(codec, slices.Clone(payload), uint32(len(in)), sum, nil, nil, true)

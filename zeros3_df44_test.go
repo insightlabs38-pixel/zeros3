@@ -178,7 +178,7 @@ func TestDF44PackCompressorPreparedContext(t *testing.T) {
 	for range 400 {
 		rec := df44Text(rng, 1+rng.IntN(packPresetMaxRecord))
 		indep, icodec := comp.encodeIndependent(rec)
-		if want := packPriceLen(rec); int64(len(indep)) != want {
+		if want := packDeflateLen(rec); int64(len(indep)) != want {
 			t.Fatalf("packPriceLen %d, stored %d", want, len(indep))
 		}
 		indep = bytes.Clone(indep)
@@ -204,7 +204,7 @@ func TestDF44PackCompressorPreparedContext(t *testing.T) {
 			rec[i] = byte(rng.Uint32())
 		}
 		stored, _ := comp.encodeIndependent(rec)
-		if want := packPriceLen(rec); int64(len(stored)) != want {
+		if want := packDeflateLen(rec); int64(len(stored)) != want {
 			t.Fatalf("near the rule: packPriceLen %d, stored %d of %d", want, len(stored), n)
 		}
 	}

@@ -427,8 +427,8 @@ func TestDF135StaticRecords(t *testing.T) {
 		}
 		data, err := s.casRead(*sum)
 		mustOK(t, err)
-		if int64(loc.stored) >= packPriceLen(data) {
-			t.Fatalf("a static record of %d bytes, priced %d", loc.stored, packPriceLen(data))
+		if int64(loc.stored) >= packDeflateLen(data) {
+			t.Fatalf("a static record of %d bytes, priced %d", loc.stored, packDeflateLen(data))
 		}
 		path, e, content = st.packs[loc.pack].path, st.locEntry(*sum, loc), data
 	}

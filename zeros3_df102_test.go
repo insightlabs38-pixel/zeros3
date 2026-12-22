@@ -96,7 +96,7 @@ func TestDF102FixedBlockOnByteTie(t *testing.T) {
 		if c == nil {
 			pc := newPackCompressor()
 			out, codec := pc.encodeIndependent(rec)
-			if want := packPriceLen(rec); int64(len(out)) != want && !(codec == packCodecRaw && want == int64(len(rec))) {
+			if want := packDeflateLen(rec); int64(len(out)) != want && !(codec == packCodecRaw && want == int64(len(rec))) {
 				t.Fatalf("packPriceLen %d, stored %d (codec %d)", want, len(out), codec)
 			}
 		}

@@ -299,7 +299,7 @@ func TestDF129KeptProgramCodec(t *testing.T) {
 // TestDF129KeptPinIsStable: a pin that serves dependents is not replaced by the same pin: once a plan is published and its
 // garbage collected, no profile plans anything more (the kept pin was charged a record the CDC option was not).
 func TestDF129KeptPinIsStable(t *testing.T) {
-	dfPackDeflate(t) // the hot budget admits these links by a narrow margin over DEFLATE chunks
+	dfPackDeflate(t) // the hot budget admits these links by a narrow margin, at DEFLATE prices
 	for _, prof := range []string{"mixed", "hot"} {
 		l := newAuthLab(t)
 		v := b5Text(81, 384<<10)
@@ -310,7 +310,7 @@ func TestDF129KeptPinIsStable(t *testing.T) {
 		l.reclaim()
 		linked := false
 		for pass := range 4 {
-			p := OptimizePolicy{Profile: prof, AuthPolicy: AuthPolicy{Order: "newest", Apply: true}}
+			p := OptimizePolicy{Profile: prof, AuthPolicy: AuthPolicy{Order: "newest", Apply: true, noStaticFrames: true}}
 			if prof == "hot" {
 				p.WholeBudget = 10
 			}

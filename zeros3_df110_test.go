@@ -58,7 +58,7 @@ func TestDF110EntropyRecords(t *testing.T) {
 		if codec != c.codec || float64(len(out)) > c.max*float64(len(c.data)) {
 			t.Fatalf("%s: codec %d, %d of %d bytes", c.name, codec, len(out), len(c.data))
 		}
-		if price := packPriceLen(c.data); price != int64(len(out)) {
+		if price := packDeflateLen(c.data); price != int64(len(out)) {
 			t.Fatalf("%s: priced %d, stored %d", c.name, price, len(out))
 		}
 		got, err := decodePackPayload(codec, out, uint32(len(c.data)), sha256.Sum256(c.data), nil)
@@ -68,7 +68,7 @@ func TestDF110EntropyRecords(t *testing.T) {
 		// the level-6 attempt alone: what the fallback replaces
 		packNoEntropyRetry = true
 		out6, codec6 := newPackCompressor().encode(c.data)
-		price6 := packPriceLen(c.data)
+		price6 := packDeflateLen(c.data)
 		packNoEntropyRetry = false
 		if c.name == "text" && (codec6 != codec || !bytes.Equal(out6, out)) {
 			t.Fatalf("text: the retry changed a level-6 record")

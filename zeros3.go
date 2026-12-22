@@ -13559,13 +13559,24 @@ func (e *scEncoder) matches(p []byte) {
 				e.mat = append(e.mat, scMatch{uint32(n), uint32(i - int(c3))})
 			}
 		}
+		// A longer match has the four bytes that end one past the best so far: one load refuses most candidates.
+		at := best - 2
+		if i+at+4 > len(p) {
+			continue
+		}
+		tail := binary.LittleEndian.Uint32(p[i+at:])
 		for k := scDepth; k > 0 && c >= 0; k-- {
-			if i+best < len(p) && p[int(c)+best] == p[i+best] && binary.LittleEndian.Uint32(p[c:]) == v {
-				if n := 4 + scCommon(p[c+4:], p[i+4:]); n > best {
+			if binary.LittleEndian.Uint32(p[int(c)+at:]) == tail {
+				if n := scCommon(p[c:], p[i:]); n > best {
 					best = n
 					e.mat = append(e.mat, scMatch{uint32(n), uint32(i - int(c))})
-					if n >= scNice {
+					if n >= scNice || i+n >= len(p) {
 						break
+					}
+					at = n - 3
+					tail = binary.LittleEndian.Uint32(p[i+at:])
+					if n >= 32 {
+						k -= k / 2
 					}
 				}
 			}
@@ -13580,7 +13591,7 @@ func (e *scEncoder) matches(p []byte) {
 
 const (
 	scUnit  = 64 // price of one bit
-	scDepth = 48 // hash chain candidates per position
+	scDepth = 32 // hash chain candidates per position
 	scNice  = 128
 )
 
@@ -13622,10 +13633,14 @@ func (e *scEncoder) parse(p []byte) {
 	for at := 0; at < len(p); {
 		stop := min(scNodes, len(p)-at)
 		nd := e.node[:stop+reach+1]
-		for i := range nd {
-			nd[i].cost = math.MaxInt32
-		}
 		nd[0] = scNode{lit: lit0, reps: reps}
+		far := 0 // nodes past it are not prepared yet
+		open := func(to int) {
+			for far < to {
+				far++
+				nd[far].cost = math.MaxInt32
+			}
+		}
 		for i := 0; i < stop; i++ {
 			x := &nd[i]
 			pos := at + i
@@ -13636,6 +13651,7 @@ func (e *scEncoder) parse(p []byte) {
 			} else if x.lit > 17 && x.lit&3 == 2 {
 				c += e.lenPrice(uint32(x.lit-2)) - e.lenPrice(uint32(x.lit-6))
 			}
+			open(i + 1)
 			if y := &nd[i+1]; c < y.cost {
 				*y = scNode{c, 1, x.lit + 1, 4, x.reps}
 			}
@@ -13656,6 +13672,7 @@ func (e *scEncoder) parse(p []byte) {
 					if n > 48 {
 						l = n
 					}
+					open(i + n)
 					for ; l <= n; l++ {
 						c := x.cost + tp[min(l-2, 15)] + lp[l]
 						if y := &nd[i+l]; c < y.cost {
@@ -13673,6 +13690,7 @@ func (e *scEncoder) parse(p []byte) {
 					if n > 48 {
 						l = max(l, n)
 					}
+					open(i + n)
 					for ; l <= n; l++ {
 						c := dp + tp[min(l-2, 15)] + lp[l]
 						if y := &nd[i+l]; c < y.cost {
@@ -14561,11 +14579,25 @@ const packDeflateLevel = flate.DefaultCompression
 // admission planner prices a component at what the pack writer will store, not at BestSpeed.
 const packPriceLevel = 6
 
-// packPriceLen is the payload length packCompressor.encode stores for data:
-// deflated when that saves at least max(1, len/16) bytes, raw otherwise. For a
-// cold record (LZRC) it is an upper bound: encode keeps DEFLATE whenever it is
-// shorter than the LZRC record.
+// packPriceLen is the payload length a pack is expected to store for data: packDeflateLen, less what static records
+// save on it (scPrice). Without that a chunk already stored would look a tenth cheaper than the delta to replace it.
 func packPriceLen(data []byte) int64 {
+	d := packDeflateLen(data)
+	if packStaticRecords && len(data) > packPresetMaxRecord && d < int64(len(data)) {
+		return scPrice(d)
+	}
+	return d
+}
+
+// scPrice is the expected static size of what DEFLATE codes in n bytes: 0.87 on delta programs, 0.89 on records
+// (DF135's development stores).
+func scPrice(n int64) int64 { return n - n/9 }
+
+// packDeflateLen is the payload length packCompressor.encodeIndependent stores for data:
+// deflated when that saves at least max(1, len/16) bytes, raw otherwise. It
+// bounds a static and a cold record (LZRC) from above: encode keeps DEFLATE whenever it is
+// shorter.
+func packDeflateLen(data []byte) int64 {
 	n := len(data)
 	if pdSmallRecords && n <= packPresetMaxRecord {
 		e, _ := pdEncoders.Get().(*pdEncoder)
@@ -105923,6 +105955,51 @@ func xdStaticPayload(h *xdHeader, i int, p *xdProg, below int) []byte {
 	return z
 }
 
+// xdStaticSaving is the share of a planned envelope that static programs are expected to save (scPrice), judged on at
+// most eight frames: only those DEFLATE shrinks gain, and a delta of opaque bytes must not look cheaper than they are.
+func xdStaticSaving(blob []byte) float64 {
+	type unit struct {
+		f xdFrame
+		b []byte
+	}
+	const most = 8
+	var us []unit
+	pick := func(n int) int { return max(1, (n+most-1)/most) }
+	if len(blob) >= 4 && string(blob[:4]) == wMagicZW3 {
+		w, err := dwDcoreOpenWRecord(bytes.NewReader(blob), int64(len(blob)))
+		if err != nil {
+			return 0
+		}
+		for i := 0; i < w.Frames(); i += pick(w.Frames()) {
+			segs, err := w.segments(i)
+			if err != nil {
+				return 0
+			}
+			sg := segs[len(segs)/2]
+			us = append(us, unit{xdFrame{span: sg.tlen, mode: sg.mode, plen: sg.plen}, blob[sg.poff : sg.poff+sg.plen]})
+		}
+	} else if h, more, err := xdParseHeader(blob); err == nil && !more && h.total == int64(len(blob)) {
+		for i := 0; i < len(h.frames); i += pick(len(h.frames)) {
+			f := h.frames[i]
+			us = append(us, unit{f, blob[f.poff : f.poff+f.plen]})
+		}
+	}
+	all, gain := 0, 0
+	for _, u := range us {
+		all += len(u.b)
+		if u.f.mode&xdModeDeflate == 0 || u.f.mode&xdModeDict != 0 || len(u.b) <= xdLZRCMinPayload {
+			continue
+		}
+		if p, err := xdInflateDict(u.b, nil, min(8*u.f.span+(64<<10), xdMaxProgram)); err == nil && len(u.b) <= len(p)-len(p)/16 {
+			gain += len(u.b)
+		}
+	}
+	if gain == 0 {
+		return 0
+	}
+	return float64(int64(gain)-scPrice(int64(gain))) / float64(all)
+}
+
 // xdInflateDict is xdInflate primed with dict (nil: none).
 func xdInflateDict(b, dict []byte, limit int64) ([]byte, error) {
 	out, err := inflateBounded(b, dict, int(min(limit, math.MaxInt32)))
@@ -120210,9 +120287,13 @@ func (g *rgGraph) deltaOpt(nd *rgNode, blob []byte, ends []int, bases []int32, l
 		ps[k] = authPiece{sha256.Sum256(blob[start:end]), int64(end - start)}
 		start = end
 	}
+	keeps := 1.0
+	if g.pol.xdCoders().static { // publication recodes the programs (xdPublish)
+		keeps = 1 - xdStaticSaving(blob)
+	}
 	price := func(k int) int64 {
 		data, _ := comp.encode(blob[ends[k]-int(ps[k].Len) : ends[k]])
-		return int64(len(data)) + packRecordBytes
+		return int64(float64(len(data))*keeps) + packRecordBytes
 	}
 	if err := g.deltaShell(nd, o, ps, price); err != nil {
 		return nil, err
