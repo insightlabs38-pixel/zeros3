@@ -14828,6 +14828,7 @@ func newPackRefEnc(data []byte) *packRefEnc {
 // relCoder holds the buffers of one worker's relative coding.
 type relCoder struct {
 	c             []refCopy
+	copied        int // bytes the copies supply
 	lits          []byte
 	prog, out, sb []byte
 	pd            pdEncoder
@@ -14869,7 +14870,7 @@ func (w *relCoder) parse(r *packRefEnc, data []byte) (copied int) {
 		}
 		i++
 	}
-	w.lits = append(w.lits, data[ls:]...)
+	w.lits, w.copied = append(w.lits, data[ls:]...), copied
 	return copied
 }
 
@@ -15201,7 +15202,7 @@ func choosePackReference(batch []compactCandidate, read func([32]byte) ([]byte, 
 		}
 		parallelForState(len(sample), workers, 1, func() state {
 			c := newPackCompressor()
-			c.static, c.preset, c.blk = comp.static, comp.preset, comp.blk
+			c.preset, c.blk = comp.preset, comp.blk
 			return state{c, &relCoder{}}
 		}, func(state) {}, func(s state, k int) { fn(s.c, s.w, k) })
 	}
@@ -15216,10 +15217,13 @@ func choosePackReference(batch []compactCandidate, read func([32]byte) ([]byte, 
 		plain += int64(n)
 	}
 	scale := float64(total) / float64(sampled)
-	blockLen := func(p []byte) int {
-		e := scEncoders.Get().(*scEncoder)
-		defer scEncoders.Put(e)
-		return min(len(p), len(e.block(nil, p)))
+	// Prices are DEFLATE's throughout: the static coder takes about the same part off every kind of block at a tenth of the speed.
+	blockLen := func(w *relCoder, p []byte) int {
+		if z, ok := w.pd.Encode(w.out[:0], nil, p, len(p)); ok {
+			w.out = z
+			return len(z)
+		}
+		return len(p)
 	}
 	price := func(data []byte) float64 {
 		r := newPackRefEnc(data)
@@ -15240,7 +15244,7 @@ func choosePackReference(batch []compactCandidate, read func([32]byte) ([]byte, 
 		coders(func(_ *packCompressor, w *relCoder, k int) {
 			if k&1 == 1 {
 				sizes[k] = alone[k]
-				if z := w.code(progs[k], pc, comp.static, alone[k]); z != nil {
+				if z := w.code(progs[k], pc, false, alone[k]); z != nil {
 					sizes[k] = len(z)
 				}
 			}
@@ -15254,7 +15258,7 @@ func choosePackReference(batch []compactCandidate, read func([32]byte) ([]byte, 
 		var raw, pz [refPricePages + 1]int
 		rgParallel((n+by-1)/by, workers, func(k int) {
 			p := data[k*by*refPage2Size : min((k*by+1)*refPage2Size, len(data))]
-			raw[k], pz[k] = len(p), blockLen(p)
+			raw[k], pz[k] = len(p), blockLen(&relCoder{}, p)
 		})
 		a, b := 0, 0
 		for k := range raw {
@@ -15262,7 +15266,7 @@ func choosePackReference(batch []compactCandidate, read func([32]byte) ([]byte, 
 		}
 		cost := float64(b)/float64(a)*float64(len(data)) + float64(n*packRecordBytes)
 		if ctx != nil {
-			cost += float64(blockLen(ctx) + packRecordBytes)
+			cost += float64(blockLen(&relCoder{}, ctx) + packRecordBytes)
 		}
 		return cost + float64(rel)*scale*float64(heldBytes)/float64(total)
 	}
@@ -15322,7 +15326,7 @@ func choosePackReference(batch []compactCandidate, read func([32]byte) ([]byte, 
 		coders(func(_ *packCompressor, w *relCoder, k int) {
 			if k < len(progs) {
 				p := progs[k]
-				save[k] = codedLen(w, p, nil, comp.static) - codedLen(w, p, pc, comp.static)
+				save[k] = codedLen(w, p, nil) - codedLen(w, p, pc)
 			}
 		})
 		s := 0
@@ -15337,8 +15341,8 @@ func choosePackReference(batch []compactCandidate, read func([32]byte) ([]byte, 
 	return r, nil
 }
 
-func codedLen(w *relCoder, p []byte, ctx *pdContext, static bool) int {
-	if z := w.code(p, ctx, static, len(p)+1); z != nil {
+func codedLen(w *relCoder, p []byte, ctx *pdContext) int {
+	if z := w.code(p, ctx, false, len(p)+1); z != nil {
 		return len(z)
 	}
 	return len(p) + 1
@@ -15912,6 +15916,9 @@ type packCompressor struct {
 	// ref is the constructed reference of the pack being staged (DF132); its records are coded relative to it.
 	ref *packRefEnc
 	rel relCoder
+	// prior is the coding a replaced pack holds of the record being encoded, if that is what encodeAlone would make.
+	prior      []byte
+	priorCodec byte
 	// carry, when set, names cold source records a cold pack may copy
 	// unchanged when it keeps their dictionary (DF46); read-only once set.
 	carry *coldCarry
@@ -15997,7 +16004,8 @@ func (c *packCompressor) encode(data []byte) ([]byte, byte) {
 		if out == nil {
 			return c.encodeAlone(data)
 		}
-		if len(out) > len(data)/12 { // no coding of real data does much better alone
+		// No coding of real data does much better alone than a twelfth, or than long copies of half of it.
+		if n := c.rel.copied; len(out) > len(data)/12 && (n < len(data)/2 || n < 32*len(c.rel.c)) {
 			if d, codec := c.encodeAlone(data); codec != packCodecRaw && len(d) < len(out) {
 				return d, codec
 			}
@@ -16028,6 +16036,9 @@ var packStaticRecords = true
 // encodeAlone is encodeIndependent, except that with static a record DEFLATE shrinks (so opaque bytes cost nothing
 // more) is stored as a static block where that is smaller.
 func (c *packCompressor) encodeAlone(data []byte) ([]byte, byte) {
+	if c.prior != nil {
+		return c.prior, c.priorCodec
+	}
 	out, codec := c.encodeIndependent(data)
 	if !c.static || codec != packCodecDeflate || len(data) <= packPresetMaxRecord {
 		return out, codec
@@ -24474,7 +24485,8 @@ type Store struct {
 	wops           opGate // those that may create roots (G1)
 	maint          atomic.Pointer[maintEpoch]
 	maintMu        sync.Mutex
-	maintRawSaving map[[2]string]rawSample // protected by maintMu; samples of immutable fully raw packs (DF72)
+	maintRawSaving map[[2]string]rawSample   // protected by maintMu; samples of immutable fully raw packs (DF72)
+	maintSketches  map[[2]string]*packSketch // protected by maintMu; what immutable packs hold (DF137)
 	// Section 13d5, protected by maintMu: cold packs the last offload kept
 	// local for their live manifests, and when collection last ran.
 	offloadKept       map[string]bool
@@ -46150,7 +46162,13 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 				}
 				continue
 			}
+			if comp != nil && comp.ref != nil {
+				comp.prior, comp.priorCodec = comp.carry.priorAlone(c.sum, comp)
+			}
 			b.Add(c.sum, data)
+			if comp != nil {
+				comp.prior = nil
+			}
 			if b.limitHit {
 				break
 			}
@@ -46488,7 +46506,11 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
 			}
 
 			r.logical = len(r.data)
+			if comp.ref != nil {
+				comp.prior, comp.priorCodec = comp.carry.priorAlone(batch[lo+k].sum, comp)
+			}
 			payload, codec := comp.encode(r.data)
+			comp.prior = nil
 			if codec != packCodecRaw {
 				payload = bytes.Clone(payload) // the encoder reuses its buffer
 			}
@@ -47531,6 +47553,26 @@ func (s *Store) carryLivePacks(doomed []packUsage, live *liveSet, dest func([32]
 }
 
 var errRawCarryProof = errors.New("sealed raw carry could not prove an exact replacement")
+
+// priorAlone returns the payload a doomed pack holds of sum when comp, staging with a reference, would code the record
+// alone the same way: a static record, or a DEFLATE one the static coder does not apply to. It is decoded and checked first.
+func (cc *coldCarry) priorAlone(sum [32]byte, comp *packCompressor) ([]byte, byte) {
+	if cc == nil || cc.plain == nil {
+		return nil, 0
+	}
+	r, ok := cc.plain[sum]
+	if !ok || !comp.static || r.e.codec != packCodecStatic && (r.e.codec != packCodecDeflate || r.e.logical > packPresetMaxRecord) {
+		return nil, 0
+	}
+	payload, _, err := cc.readCarry(r)
+	if err != nil {
+		return nil, 0
+	}
+	if _, err := cc.decodeCarried(r, payload, packDictValue{}); err != nil {
+		return nil, 0
+	}
+	return payload, r.e.codec
+}
 
 func (s *Store) readRawCarryCandidate(sum [32]byte) ([]byte, error) {
 	st := s.packSnap()
@@ -50781,6 +50823,8 @@ type MaintReport struct {
 	RotatedBytes       int64 `json:"rotated_bytes,omitempty"` // a quiet active segment sealed after the pass (DF72)
 	// SmallMerged counts the small packs this pass selected to merge (DF85).
 	SmallMerged int `json:"small_merged,omitempty"`
+	// RepeatMerged counts the sealed packs this pass selected because they repeat one another (DF137).
+	RepeatMerged int `json:"repeat_merged,omitempty"`
 	// RotateDue is when a quiet active segment below segMinSealBytes will have paid
 	// its rent (DF85): the scheduled runner wakes for it then, idle or not.
 	RotateDue *time.Time `json:"rotate_due,omitempty"`
@@ -52195,6 +52239,7 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 	}
 	if rawOn {
 		sel = append(sel, s.maintScreenRaw(st, live, raw, opt.BlockLog, rep)...)
+		sel = s.maintMergeRepeats(st, live, usages, held, sel, ep, opt, rep)
 		sel = maintMergeSmall(st, small, sel, rep)
 	}
 	rep.CandidatePacks = len(sel)
@@ -52369,6 +52414,247 @@ func maintMergeSmall(st *packState, small, sel []packUsage, rep *MaintReport) []
 			u.mergeOnly = true
 			sel = append(sel, u)
 			rep.SmallMerged++
+		}
+	}
+	return sel
+}
+
+// Packs that repeat one another (DF137). A constructed reference (section 4b4) serves one pack, so what a store writes in
+// ordinary releases ends up in packs that each hold their own copy of the same phrases: after six releases of eight
+// collections a joint rewrite took five packs to 60% of their size. Nothing in one pack shows that. A pass therefore
+// keeps a sketch of each sealed pack: the segments of one scale whose hash falls in a fixed sixty-fourth of all hashes, with
+// what the pack's own codings make them cost. A pack never changes, so it is read once per process. Content two packs hold is stored
+// once by the pack that replaces them: its smaller costs are the saving, a lower bound, since near copies are not seen.
+//
+// Selection starts from all candidates and lets go of the pack that gives least for its size until those left together free at
+// least archiveMinBenefit of what a rewrite reads, dead bytes counted, and each frees a part of its own. So rewriting is bounded
+// by four times what it frees, and a rewritten group holds nothing twice that would select it again. Packs the pass rewrites
+// anyway join the sum for free: a fresh segment is compressed together with the older packs it repeats. A group is one
+// pack in the end (TargetBytes of content), and a pack of half that size is left alone.
+const (
+	sketchScale   = 1 // of refScales
+	sketchShare   = 64
+	sketchPackMax = 32        // candidates compared, smallest first
+	sketchBytes   = 128 << 20 // content one pass reads for new sketches
+
+	sketchMinGain    = 0.10 // least share of its bytes one pack of a group must free
+	sketchMinRepeats = 0.01 // least share of a group that is repeats: dead bytes alone are the business of MaxLivePercent
+)
+
+type packSketch struct {
+	recs [][32]byte
+	segs []sketchSeg
+}
+
+type sketchSeg struct {
+	h    uint64
+	rec  int32
+	cost float32
+}
+
+// sketch reads the sealed pack u. raw is the share of its content a raw record is expected to keep once compressed.
+func (st *packState) sketch(u packUsage, raw float64) (*packSketch, error) {
+	_, es, err := loadPackFile(st.packs[u.idx].path)
+	if err != nil {
+		return nil, err
+	}
+	var pages, rel int64
+	for _, e := range es {
+		if isRefRecord(e.codec) {
+			pages += int64(e.stored)
+		} else if isRelRecord(e.codec) {
+			rel += int64(e.logical)
+		}
+	}
+	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) })
+	found, errs := make([][]sketchSeg, len(es)), make([]error, len(es))
+	parallelForState(len(es), maintWorkers(), 1, func() *packHandles { return &packHandles{} }, func(h *packHandles) { h.close() }, func(h *packHandles, i int) {
+		e := es[i]
+		data, err := st.readPackedH(e.sha, packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}, h)
+		if err != nil {
+			errs[i] = err
+			return
+		}
+		per := float64(e.stored) / float64(e.logical)
+		if e.codec == packCodecRaw {
+			per = raw
+		} else if isRelRecord(e.codec) {
+			per += float64(pages) / float64(rel)
+		}
+		last := uint32(0)
+		for _, c := range refScales[sketchScale].cuts(nil, data) {
+			if c.h%sketchShare == 0 {
+				found[i] = append(found[i], sketchSeg{c.h, int32(i), float32(per * float64(c.end-last) * sketchShare)})
+			}
+			last = c.end
+		}
+	})
+	if err := errors.Join(errs...); err != nil {
+		return nil, err
+	}
+	k := &packSketch{recs: make([][32]byte, len(es)), segs: slices.Concat(found...)}
+	for i, e := range es {
+		k.recs[i] = e.sha
+	}
+	return k, nil
+}
+
+// repeatGroup returns which of the packs a joint rewrite pays for (fixed ones always stay) and what each frees: its dead
+// bytes and what the others hold as well. costs[i] is pack i's cost by segment, dead[i] and size[i] its dead and all its bytes.
+func repeatGroup(costs []map[uint64]float64, dead, size []int64, fixed []bool) (in []bool, gain []float64) {
+	in, gain = make([]bool, len(costs)), make([]float64, len(costs))
+	n := 0
+	for i := range in {
+		in[i], n = true, n+b2i(!fixed[i])
+	}
+	for n > 0 {
+		// For each segment the largest and second largest cost, and who holds the largest: a segment's whole cost but
+		// the largest is saved, so a pack adds its own cost, or the second largest if it holds the largest.
+		type top struct {
+			a, b float64
+			who  int
+		}
+		tops := map[uint64]top{}
+		var saved, freed, read float64
+		for i, m := range costs {
+			if !in[i] {
+				continue
+			}
+			for h, c := range m {
+				t, ok := tops[h]
+				switch {
+				case !ok:
+					t = top{c, 0, i}
+				case c > t.a:
+					t = top{c, t.a, i}
+				default:
+					t.b = max(t.b, c)
+				}
+				if ok {
+					saved += min(c, tops[h].a)
+				}
+				tops[h] = t
+			}
+		}
+		worst, least := -1, math.MaxFloat64
+		for i, m := range costs {
+			if !in[i] {
+				continue
+			}
+			gain[i] = float64(dead[i])
+			for h, c := range m {
+				if t := tops[h]; t.who == i {
+					gain[i] += t.b
+				} else {
+					gain[i] += c
+				}
+			}
+			if fixed[i] {
+				continue
+			}
+			freed, read = freed+float64(dead[i]), read+float64(size[i])
+			if r := gain[i] / float64(size[i]); r < least {
+				worst, least = i, r
+			}
+		}
+		if least >= sketchMinGain && saved+freed >= archiveMinBenefit*read && saved >= sketchMinRepeats*read {
+			break
+		}
+		in[worst], n = false, n-1
+	}
+	return in, gain
+}
+
+func (s *Store) maintMergeRepeats(st *packState, live *liveSet, usages []packUsage, held map[[2]string]bool, sel []packUsage, ep *maintEpoch, opt MaintOptions, rep *MaintReport) []packUsage {
+	if !packRefOn || opt.BlockLog != 0 || opt.TargetBytes <= 0 {
+		return sel
+	}
+	chosen := map[int32]bool{}
+	var group []packUsage
+	fixed, room := 0, opt.TargetBytes
+	for _, u := range sel {
+		chosen[u.idx] = true
+		if u.tier == tierHot && !u.fullyDead() && !st.packs[u.idx].open && u.LiveLogicalBytes <= room {
+			group, room = append(group, u), room-u.LiveLogicalBytes
+		}
+	}
+	fixed = len(group)
+	var others []packUsage
+	for _, u := range usages {
+		if id := [2]string{u.Tier, u.ID}; !chosen[u.idx] && ep.packs0[id] && !held[id] && !st.packs[u.idx].open && remoteBodyAt(st.packs[u.idx].path) == nil &&
+			u.tier == tierHot && u.LiveRecords > 0 && u.CompressedRecs > 0 && u.LiveLogicalBytes <= opt.TargetBytes/2 {
+			others = append(others, u)
+		}
+	}
+	slices.SortStableFunc(others, func(a, b packUsage) int {
+		return cmp.Or(cmp.Compare(a.LiveLogicalBytes, b.LiveLogicalBytes), cmp.Compare(a.ID, b.ID))
+	})
+	most, bytes := sketchPackMax, int64(math.MaxInt64)
+	if opt.MaxSourcePacks > 0 {
+		most = min(most, opt.MaxSourcePacks-len(sel))
+	}
+	if opt.MaxRewriteBytes > 0 {
+		bytes = opt.MaxRewriteBytes
+		for _, u := range sel {
+			bytes -= u.Size
+		}
+	}
+	for _, u := range others {
+		if most > 0 && u.LiveLogicalBytes <= room && u.Size <= bytes {
+			group = append(group, u)
+			most, room, bytes = most-1, room-u.LiveLogicalBytes, bytes-u.Size
+		}
+	}
+	if len(group) == fixed || len(group) < 2 {
+		s.maintSketches = nil
+		return sel
+	}
+	kept := make(map[[2]string]*packSketch, len(group))
+	n := len(group)
+	costs, dead, size, fix := make([]map[uint64]float64, n), make([]int64, n), make([]int64, n), make([]bool, n)
+	left := int64(sketchBytes)
+	for i, u := range group {
+		id := [2]string{u.Tier, u.ID}
+		k := s.maintSketches[id]
+		if k == nil {
+			if left < u.LogicalBytes && left < sketchBytes {
+				rep.PacksDeferred++ // the next pass goes on
+				rep.DeferredSourceBytes += u.Size
+				k = &packSketch{}
+			} else {
+				left -= u.LogicalBytes
+				var err error
+				if k, err = st.sketch(u, 1-float64(s.maintRawSaving[id].saving)); err != nil {
+					k = &packSketch{} // unreadable: left to verify and repair
+				}
+				kept[id] = k
+			}
+		} else {
+			kept[id] = k
+		}
+		costs[i], dead[i], size[i], fix[i] = map[uint64]float64{}, u.Reclaimable, u.Size, i < fixed
+		alive := make([]int8, len(k.recs))
+		for _, g := range k.segs {
+			if alive[g.rec] == 0 {
+				alive[g.rec] = int8(1 + b2i(live.has(k.recs[g.rec])))
+			}
+			if alive[g.rec] == 2 {
+				costs[i][g.h] += float64(g.cost)
+			}
+		}
+	}
+	s.maintSketches = kept
+	in, gain := repeatGroup(costs, dead, size, fix)
+	n = 0
+	for _, v := range in {
+		n += b2i(v)
+	}
+	for i := fixed; i < len(group) && n > 1; i++ {
+		if in[i] {
+			u := group[i]
+			u.gain, u.optional = int64(gain[i]), u.DeadRecords == 0
+			sel = append(sel, u)
+			rep.RepeatMerged++
 		}
 	}
 	return sel

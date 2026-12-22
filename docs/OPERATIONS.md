@@ -733,12 +733,19 @@ they can open; `repack -apply -pack-format 3` moves an existing store later.
 
 A compressed hot or warm pack whose records repeat each other's content carries
 a reference built from those repeats, and stores the records relative to it
-(store feature `packref1`). Collections of related files gain most: versioned
+(store feature `packref2`). Collections of related files gain most: versioned
 schemas, locale files, build flavours of one library. The reference belongs to
 its pack and goes with it. The first read of such a record in a process also
-decodes the pages it copies from (about 1 ms). Builds before DF132 refuse a
-store once it holds such a pack; `ZEROS3_PACK_REFERENCE=off` keeps maintenance
-from writing them, and packs written before stay readable.
+decodes the 64 KiB pages it copies from (about 1 ms). Builds before DF137 refuse
+a store once it holds such a pack; `ZEROS3_PACK_REFERENCE=off` keeps maintenance
+from writing them, and packs written before stay readable. Packs with DF132's
+form (`packref1`) stay readable and take the new form when they are rewritten.
+
+Online maintenance also rewrites sealed hot packs together when they repeat one
+another, as the packs of successive releases do: once the rewrite is expected to
+free a quarter of the bytes it reads (`repeat_merged` in the pass report). It
+reads each compressed pack once per process to find out, and obeys the pass
+limits on source packs, rewritten bytes and pack size.
 
 Direct-ingest packs are raw by default; adaptive compression is available when
 creating or rewriting packs, but current `repack` only rewrites selected

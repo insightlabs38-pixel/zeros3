@@ -294,3 +294,159 @@ func TestDF137AlternatingKinds(t *testing.T) {
 		}
 	}
 }
+
+// TestDF137RepeatGroup: gains agree with their definition (what a joint rewrite frees with a pack and without it), a group
+// meets its bars, and fixed packs are never let go.
+func TestDF137RepeatGroup(t *testing.T) {
+	r := rand.New(rand.NewPCG(137, 5))
+	joint := func(costs []map[uint64]float64, in []bool) (n float64) { // cost of what the packs of in hold, each segment once
+		most := map[uint64]float64{}
+		for i, m := range costs {
+			for h, c := range m {
+				if in[i] {
+					most[h] = max(most[h], c)
+				}
+			}
+		}
+		for _, c := range most {
+			n += c
+		}
+		return
+	}
+	took, refused := 0, 0
+	for round := range 300 {
+		n := 1 + r.IntN(7)
+		costs, dead, size, fixed := make([]map[uint64]float64, n), make([]int64, n), make([]int64, n), make([]bool, n)
+		for i := range n {
+			costs[i] = map[uint64]float64{}
+			sum := 0.0
+			for range 20 + r.IntN(60) {
+				c := float64(1 + r.IntN(50))
+				costs[i][uint64(r.IntN(20+round))] = c
+			}
+			for _, c := range costs[i] {
+				sum += c
+			}
+			dead[i] = int64(r.IntN(400))
+			size[i], fixed[i] = dead[i]+int64(sum), r.IntN(5) == 0
+		}
+		in, gain := repeatGroup(costs, dead, size, fixed)
+		var own, freed, read float64
+		for i := range n {
+			if fixed[i] && !in[i] {
+				t.Fatal("a pack that is rewritten anyway was let go")
+			}
+			if !in[i] {
+				refused++
+				continue
+			}
+			alone := 0.0
+			for _, c := range costs[i] {
+				alone += c
+			}
+			own += alone
+			without := slices.Clone(in)
+			without[i] = false
+			if want := float64(dead[i]) + alone - (joint(costs, in) - joint(costs, without)); !fixed[i] && (gain[i] < want-1e-6 || gain[i] > want+1e-6) {
+				t.Fatalf("round %d pack %d: gain %v, want %v", round, i, gain[i], want)
+			}
+			if !fixed[i] {
+				took++
+				freed, read = freed+float64(dead[i]), read+float64(size[i])
+				if gain[i] < sketchMinGain*float64(size[i]) {
+					t.Fatalf("round %d kept a pack that frees %v of %d", round, gain[i], size[i])
+				}
+			}
+		}
+		if read > 0 && freed+own-joint(costs, in) < archiveMinBenefit*read-1e-6 {
+			t.Fatalf("round %d: the group frees too little", round)
+		}
+	}
+	if took < 50 || refused < 50 {
+		t.Fatalf("%d taken, %d refused", took, refused)
+	}
+}
+
+// TestDF137MergesRepeatingPacks: releases sealed into packs of their own are rewritten together once they repeat one
+// another; packs that share nothing, a pass without room for two sources and a store that builds no references leave
+// them alone; the store then settles, also after a restart, and every version reads back.
+func TestDF137MergesRepeatingPacks(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	opt := df72TestOpts()
+	opt.TargetBytes = defaultPackTargetBytes
+	for _, c := range []struct {
+		name   string
+		same   bool
+		change func(o *MaintOptions)
+		want   bool
+	}{{"repeating", true, func(*MaintOptions) {}, true}, {"unrelated", false, func(*MaintOptions) {}, false},
+		{"one source a pass", true, func(o *MaintOptions) { o.MaxSourcePacks = 1 }, false}, {"small packs", true, func(o *MaintOptions) { o.TargetBytes = 256 << 10 }, false},
+		{"no references", true, func(*MaintOptions) { packRefOn = false }, false}} {
+		t.Run(c.name, func(t *testing.T) {
+			defer func(v bool) { packRefOn = v }(packRefOn)
+			opt := opt
+			c.change(&opt)
+			dir := t.TempDir()
+			s := b4OpenMaint(t, dir)
+			mustOK(t, s.CreateBucket("b"))
+			want := map[string][]byte{}
+			merged := 0
+			settle := func() {
+				t.Helper()
+				for range 12 {
+					rep := df85Pass(t, s, opt)
+					if merged += rep.RepeatMerged; rep.foundNothing() {
+						return
+					}
+				}
+				t.Fatal("passes did not settle")
+			}
+			size := func() (n int64) {
+				st := s.packSnap()
+				for i, p := range st.packs {
+					if !p.open && (st.gone == nil || !st.isGone(uint32(i))) {
+						n += p.size
+					}
+				}
+				return
+			}
+			var apart int64
+			for rel := range 3 {
+				seed := uint64(20)
+				if !c.same {
+					seed += uint64(rel)
+				}
+				objs := df137Schemas(seed, 45)
+				for i, k := range df132Keys(objs) {
+					if i%3 == rel {
+						df85Put(t, s, want, fmt.Sprintf("%d/%s", rel, k), objs[k])
+					}
+				}
+				s.sealSegments()
+				if rel < 2 { // each release is compressed by itself, before the next arrives
+					only := opt
+					only.TargetBytes = 1 << 20 // half of it is less than a release
+					df85Pass(t, s, only)
+				}
+				apart = size()
+			}
+			settle()
+			if (merged > 0) != c.want {
+				t.Fatalf("%d packs merged for their repeats", merged)
+			}
+			if c.want && size()*3 > apart*2 {
+				t.Fatalf("%d bytes in packs, %d before", size(), apart)
+			}
+			n := merged
+			mustOK(t, s.Close())
+			b4Verify(t, dir, want)
+			s = b4OpenMaint(t, dir)
+			settle()
+			if merged != n {
+				t.Fatal("a settled store merged again after a restart")
+			}
+			mustOK(t, s.Close())
+			b4Verify(t, dir, want)
+		})
+	}
+}

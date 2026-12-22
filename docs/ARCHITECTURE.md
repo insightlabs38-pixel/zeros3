@@ -294,6 +294,16 @@ DEFLATE and decodes at the same speed; encoding runs at about 8 MB/s per core.
 Store feature `packstatic` fences older binaries. Delta programs use the same
 coder (envelope version 5 and `ZW4` records, feature `xd5`).
 
+A hot or warm pack whose records repeat one another's content carries a reference
+(DF132, DF137): the repeated content once, in 64 KiB pages (codec 12), and a
+context of at most 16 KiB (codec 13) that holds what the records' copy lists
+themselves repeat. Records are copies and literals over both (codec 14). It is a
+grammar of two levels, bounded by construction: a record needs its own bytes, the
+context and the pages it copies from, and a page needs nothing else. What the pages are
+built from is chosen per pack among four variants (three scales of shared
+segments, with the short gaps between them) by price on a sample. Store feature
+`packref2` fences older binaries.
+
 Cold packs of a store with a remote use LZRC
 (DF23): an LZ77 coder with adaptive binary range coding, context-modelled
 literals, repeat distances and an optimal parse, in 64 KiB restartable blocks
