@@ -11,4 +11,6 @@
 - Suites (code/suite.sh, suite2.sh, both modes) ran; a nil-coder crash they found is fixed; six preset fixtures use noPackRefs.
 - Freeze: commit 281989f2c, engine blob b7bf6098f, before the held-out set was fetched. Race and fuzz clean.
 - Suites on the freeze: 2 failures, both load-dependent and on the baseline too (raw/suites.txt).
-- Remaining: held-out A/B (store, CPU, reads, retained lifecycle), release-history control, report.
+- Held-out set 1 found a defect (records of a few bytes failed publication validation and the pass repeated); fixed and tested. Set 1 is development data now.
+- Held-out set 2: code/held2.tsv, fixed before its fetch.
+- Remaining: freeze 2, suites and held-out set 2 (store, CPU, reads, retained lifecycle), release-history control, report.

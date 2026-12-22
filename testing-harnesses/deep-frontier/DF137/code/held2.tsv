@@ -1,0 +1,11 @@
+set	family	source	package	members	n
+held2	istio-crd	gomod	istio.io/istio	/manifests/charts/base/files/[^/]*\.yaml$	4
+held2	tekton-crd	gomod	github.com/tektoncd/pipeline	/config/(300-crds/)?300[-_a-z]*\.yaml$	6
+held2	knative-crd	gomod	knative.dev/serving	/config/core/300-resources/[^/]*\.yaml$	6
+held2	cldr-localenames	npm	cldr-localenames-full	^package/main/[a-zA-Z-]+/(languages|territories)\.json$	2
+held2	dayjs-locale	npm	dayjs	^package/(esm/)?locale/[^/]*\.js$	4
+held2	lit-flavours	npm	preact	^package/(dist|hooks/dist|compat/dist)/.*\.(js|mjs)$	6
+held2	highcharts-builds	npm	highcharts	^package/(es-modules/masters/|es5/|modules/)?[a-z0-9-]*\.src\.js$	3
+held2	awssdk-ec2t	npm	@aws-sdk/client-sqs	^package/dist-(types|es)/.*\.(ts|js)$	4
+held2	oxlint-plat	npmset	@oxlint/{binding-linux-x64-gnu,binding-linux-arm64-gnu,binding-darwin-arm64}	^package/.*\.node$	2
+held2	ctl-lora	npm	@fontsource/lora	^package/files/.*\.woff2$	2

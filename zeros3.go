@@ -14937,7 +14937,7 @@ func (w *relCoder) code(prog []byte, ctx *pdContext, static bool, limit int) []b
 	}
 	w.out = binary.AppendUvarint(w.out[:0], uint64(len(prog))<<2|kind)
 	var ok bool
-	if w.out, ok = w.pd.Encode(w.out, ctx, prog, min(limit-1, 2*len(prog))); !ok {
+	if w.out, ok = w.pd.Encode(w.out, ctx, prog, min(limit-1, 2*len(prog))); !ok || len(w.out) >= limit { // the coder's limit is without the length
 		w.out = w.out[:0]
 	} else {
 		limit = len(w.out)

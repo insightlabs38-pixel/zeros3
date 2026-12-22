@@ -516,12 +516,20 @@ func TestDF132Programs(t *testing.T) {
 	for i := range 20 { // mostly literals
 		cases = append(cases, slices.Concat(b5Text(uint64(900+i), 30000), ref[i*1000:i*1000+4000], b5Text(uint64(950+i), 9000)))
 	}
+	for n := 1; n < 60; n++ { // records of a few bytes, whose own header matters
+		cases = append(cases, ctx[n*50:n*50+n], ref[n*70:n*70+n])
+	}
 	used := map[uint64]int{}
 	var w relCoder
 	for i, d := range cases {
 		for k := range 3 {
 			if enc.ctx = nil; k == 1 {
 				enc.ctx = newPDContext(ctx)
+			}
+			for _, limit := range []int{len(d) - len(d)/16, len(d) / 2, len(d) / 8, len(d) / 40} {
+				if z := w.encode(enc, d, k == 2, limit); z != nil && len(z) >= limit {
+					t.Fatalf("case %d: %d bytes for a limit of %d", i, len(z), limit)
+				}
 			}
 			z := w.encode(enc, d, k == 2, len(d)+100)
 			if z == nil {

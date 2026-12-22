@@ -473,3 +473,31 @@ func TestDF137UncompressedRewrite(t *testing.T) {
 	}
 	df132Check(t, dir, objs)
 }
+
+// TestDF137TinyRecords: objects of a few bytes that the pack's context covers are never stored in a form as long as they are,
+// which publication refuses (a held-out run found a pass that failed on it for good).
+func TestDF137TinyRecords(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	objs := df137Schemas(12, 60)
+	r := rand.New(rand.NewPCG(12, 137))
+	src := df132Values(objs)
+	for i := range 400 {
+		d := src[r.IntN(len(src))]
+		at := r.IntN(len(d) - 80)
+		objs[fmt.Sprintf("tiny/%03d", i)] = d[at : at+1+i%70]
+	}
+	dir := t.TempDir()
+	s := b4OpenMaint(t, dir)
+	b5PutAll(t, s, objs)
+	s.sealSegments()
+	opt := df72TestOpts()
+	written := 0
+	for range 3 {
+		written += df85Pass(t, s, opt).PacksWritten
+	}
+	mustOK(t, s.Close())
+	if p, _ := df132Pack(t, dir); p == "" || written == 0 {
+		t.Fatal("no pack with a reference")
+	}
+	b4Verify(t, dir, objs)
+}
