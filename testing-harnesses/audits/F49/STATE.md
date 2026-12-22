@@ -1,8 +1,8 @@
 # F49 state
 
-Status: active (results committed; closing)
+Status: complete (F49_COMPLETE)
 Owner token: 5ce299fb95f725d924e93b472f3b5380
-Lease: held until 2026-12-22T17:54:31Z; renewer stopped at 2026-12-22T16:40:13Z for closure.
+Lease: released 2026-12-22T16:40:50Z by the owner token; renewer stopped at 2026-12-22T16:40:13Z.
 Branch: audit/f49-ordered-stream-storage, directory testing-harnesses/audits/F49 only. Branch base 71678f1da (audit base used by F31-F48).
 Engine pin: research/next 7d140c33f3d0730ef793a643df4e27230477e9d1 (DF128-DF131 COMPLETE and integrated, engine blob ed6336f9). Partially
 qualified as recorded by F48 (fast passed on a4ea67b8, same engine blob; authority exited 1 on two test-only failures, gate not rerun).
@@ -23,4 +23,4 @@ Predecessor: F48_COMPLETE 2626992be, lease released 2026-12-22T14:42:07Z, author
 - Data is not in the repo: numenta/NAB@ea702d75, logpai/loghub@dd61d095, elastic/examples@6d86454e (see README, FROZEN).
 
 ## Remaining obligations
-None for F49. Follow-up work is the R8 plan in README; ideas in IDEAS.md are not held work.
+None. Lease released 2026-12-22T16:40:50Z; results commit e99af9aa8; this is the F49_COMPLETE commit. Follow-up work is the R8 plan in README; ideas in IDEAS.md are not held work.
