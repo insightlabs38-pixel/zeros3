@@ -728,6 +728,15 @@ New stores name packs of raw records by their index (store feature
 DF130 refuse such a store. `ZEROS3_PACK_FORMAT=2` at creation keeps a store
 they can open; `repack -apply -pack-format 3` moves an existing store later.
 
+A compressed hot or warm pack whose records repeat each other's content carries
+a reference built from those repeats, and stores the records relative to it
+(store feature `packref1`). Collections of related files gain most: versioned
+schemas, locale files, build flavours of one library. The reference belongs to
+its pack and goes with it. The first read of such a record in a process also
+decodes the pages it copies from (about 1 ms). Builds before DF132 refuse a
+store once it holds such a pack; `ZEROS3_PACK_REFERENCE=off` keeps maintenance
+from writing them, and packs written before stay readable.
+
 Direct-ingest packs are raw by default; adaptive compression is available when
 creating or rewriting packs, but current `repack` only rewrites selected
 partly-dead packs. It is not a general command for recompressing every healthy

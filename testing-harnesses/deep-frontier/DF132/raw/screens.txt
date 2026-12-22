@@ -1,0 +1,36 @@
+DF132 screens on the dev collections, baseline engine unless marked (copied from the run output; bytes; dry plans without a plan cache)
+"alone": every chunk DEFLATE-6 on its own. "planner": bytes the optimizer plans (records and components).
+
+1. How much could more bases give?       crd (50 files)  vue-dist (48)  k8sapi (148)  cldr-dates (941)  wheels (69)
+   CDC chunks, alone                     1886656         2484540        356163        1844945           1609889
+   planner, default (mixed)              719330          691224         356163        1844945           1609889
+   planner, archive                      431718          598742         127065        1149175           1105792
+   archive, depth 4, 4 bases, 8 cand.    290651          489169         111721        1099080           1091825
+   mixed, depth 4, 4 bases, 8 cand.      607416          661360         356163        1844945           -
+   unbounded bases, engine coding        265449          663565         110379        1096589           1090875
+   xz -6, one solid stream (offline)     104120          301020         27508         378588            1019476
+   -> coverage is not what the graph lacks: at depth 4 with 4 bases it already reaches (or beats) unbounded bases. The default profile
+      stores small members alone, because a delta adds a record to every read and about 400 bytes of metadata.
+
+2. Composite pins (a body whose pieces are chunks chosen from many members, offered as a base; not kept)
+   chunk benefit/cost threshold 0.5 / 1.5 / 4, planned bytes
+   mixed    crd 723704 / 723704 / 682298   vue 789806 / 789806 / 684370   k8sapi 356163   cldr 1844945 (never chosen)
+   archive  crd 351885 / 375579 / 435025   vue 650273 / 590579 / 598631   k8sapi 117636 / 122906 / 122906   cldr 1112997 / 1122133 / 1132403
+   modeled sparse read, archive crd: 2154 us without, 4272 / 3705 / 2172 with
+   -> loses to four ordinary bases at depth 4 on bytes and on reads.
+
+3. A reference per pack, lab coder, all chunks of the collection in one pack (total with reference and record framing; share of "alone")
+   COVER dictionary, 32 KiB              0.933           0.969          0.874         0.677             0.752
+   built from repeats, 64 KiB            0.777           0.929          0.422         0.728             0.711
+   256 KiB                               0.543           0.775          0.367         0.691             0.711
+   1 MiB                                 0.208           0.514          0.383         0.650             0.711
+   4 MiB                                 0.195           0.472          0.383         0.586             0.711
+   on converged default stores, per pack: 0.378 crd, 0.983 vue, 0.415 k8sapi, 0.611 cldr; release-history store of 25 packs 0.989
+   (0.961 with one reference for the whole store).
+
+4. Planner price of a chunk stored relative to a reference (offline: maintenance, optimize -apply, maintenance; store bytes)
+                                         vue-dist        crd
+   baseline engine                       1073152         1196032
+   own stored bytes                      983040          528384
+   own bytes plus a share of the pages   1048576         598016
+   independent DEFLATE price (kept)      see README: the first rule made formatjs-locale 80% larger online

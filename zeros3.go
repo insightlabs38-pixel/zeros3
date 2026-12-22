@@ -45161,7 +45161,7 @@ func (s *Store) compactBatch(t tier, batch []compactCandidate, res *CompactResul
 	res.RawRecords += info.records - info.dicts - info.deflated // data records, as stats counts them
 	res.CompressedRecords += info.deflated
 	res.LogicalBytes += info.logical - info.dictBytes
-	res.StoredBytes += info.stored
+	res.StoredBytes += info.stored + int64(info.dicts)*info.recordBytes()
 	dirs := map[string]struct{}{}
 	for _, e := range entries {
 		fireTestHook(hookBeforeLooseDelete)
@@ -47200,7 +47200,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 		res.RawRecords += info.records - info.dicts - info.deflated
 		res.CompressedRecords += info.deflated
 		res.LogicalBytes += info.logical - info.dictBytes
-		res.StoredBytes += info.stored
+		res.StoredBytes += info.stored + int64(info.dicts)*info.recordBytes()
 		res.BytesRead += info.logical
 		if enc.verifiedRaw {
 			res.RawCarryWriterSHABytes += info.logical

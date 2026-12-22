@@ -18,7 +18,7 @@ second	cldr-numbers	npm	cldr-numbers-full	^package/main/[a-zA-Z-]+/(numbers|curr
 second	gateway-crd	gomod	sigs.k8s.io/gateway-api	/config/crd/(standard|experimental)/[^/]*\.yaml$	5
 second	crossplane-crd	gomod	github.com/crossplane/crossplane/v2	/cluster/crds/[^/]*\.yaml$	4
 second	mermaid-chunks	npm	mermaid	^package/dist/chunks/mermaid\.(esm|core)/[^/]*\.mjs$	4
-second	types-node	npm	@types/node	^package/.*\.d\.ts$	6
+second	types-node	npm	@types/node	^node/.*\.d\.ts$	6
 second	octokit-openapi	npm	@octokit/openapi	^package/generated/ghes-3\.1[5-9]\.json$	1
 second	astgrep-plat	npmset	@ast-grep/napi-{linux-x64-gnu,linux-arm64-gnu,darwin-x64,darwin-arm64}	^package/.*\.node$	2
 second	ctl-roboto	npm	@fontsource/roboto	^package/files/.*\.woff2$	2
