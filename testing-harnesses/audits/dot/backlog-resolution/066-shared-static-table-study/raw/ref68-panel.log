@@ -1,0 +1,83 @@
+=== RUN   TestBacklogShared68
+=== RUN   TestBacklogShared68/certmgr-crd
+    zeros3_backlog_shared68_test.go:137: pages decode trial=0 selected_columns=27 incumbent_static=351.421µs shared=158.549µs
+    zeros3_backlog_shared68_test.go:137: pages decode trial=1 selected_columns=27 incumbent_static=211.429µs shared=235.566µs
+    zeros3_backlog_shared68_test.go:137: pages decode trial=2 selected_columns=27 incumbent_static=98.679µs shared=297.248µs
+    zeros3_backlog_shared68_test.go:137: pages decode trial=3 selected_columns=27 incumbent_static=252.221µs shared=218.95µs
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=0 chosen=9 incumbent=1.692358ms static=1.483708ms shared=1.945475ms
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=1 chosen=9 incumbent=1.180191ms static=1.070004ms shared=2.263524ms
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=2 chosen=9 incumbent=776.07µs static=997.584µs shared=1.116044ms
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=3 chosen=9 incumbent=1.442255ms static=807.408µs shared=799.496µs
+    zeros3_backlog_shared68_test.go:137: pages train=11 hold=11 native=48297 static=47491 shared=46969 bank=278 shared_charged=47247 win_cols=34 win_records=9 selected_saved=606 extra_column_encode=414.027µs selected_column_decode=3.069818ms
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=0 selected_columns=69 incumbent_static=256.087µs shared=93.471µs
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=1 selected_columns=69 incumbent_static=115.605µs shared=85.859µs
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=2 selected_columns=69 incumbent_static=102.084µs shared=91.137µs
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=3 selected_columns=69 incumbent_static=156.616µs shared=83.386µs
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=0 chosen=25 incumbent=352.622µs static=154.734µs shared=245.62µs
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=1 chosen=25 incumbent=194.023µs static=191.98µs shared=863.172µs
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=2 chosen=25 incumbent=211.088µs static=240.453µs shared=224.92µs
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=3 chosen=25 incumbent=112.871µs static=372.832µs shared=207.994µs
+    zeros3_backlog_shared68_test.go:137: relative-programs train=25 hold=25 native=19511 static=19459 shared=18267 bank=311 shared_charged=18578 win_cols=69 win_records=25 selected_saved=1434 extra_column_encode=94.173µs selected_column_decode=135.24µs
+=== RUN   TestBacklogShared68/cldr-dates
+    zeros3_backlog_shared68_test.go:137: pages decode trial=0 selected_columns=185 incumbent_static=743.271µs shared=622.018µs
+    zeros3_backlog_shared68_test.go:137: pages decode trial=1 selected_columns=185 incumbent_static=750.031µs shared=577.011µs
+    zeros3_backlog_shared68_test.go:137: pages decode trial=2 selected_columns=185 incumbent_static=545.984µs shared=577.661µs
+    zeros3_backlog_shared68_test.go:137: pages decode trial=3 selected_columns=185 incumbent_static=605.864µs shared=730.612µs
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=0 chosen=44 incumbent=2.597618ms static=3.505818ms shared=3.012063ms
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=1 chosen=44 incumbent=2.855998ms static=4.055667ms shared=3.695804ms
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=2 chosen=44 incumbent=3.265866ms static=3.841915ms shared=3.747613ms
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=3 chosen=44 incumbent=4.305915ms static=6.011577ms shared=8.769076ms
+    zeros3_backlog_shared68_test.go:137: pages train=46 hold=45 native=147882 static=137539 shared=133610 bank=308 shared_charged=133918 win_cols=185 win_records=44 selected_saved=3973 extra_column_encode=752.593µs selected_column_decode=3.959213ms
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=0 selected_columns=1607 incumbent_static=2.632982ms shared=1.849951ms
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=1 selected_columns=1607 incumbent_static=2.46715ms shared=1.895449ms
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=2 selected_columns=1607 incumbent_static=3.275541ms shared=1.729709ms
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=3 selected_columns=1607 incumbent_static=2.414562ms shared=1.661536ms
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=0 chosen=439 incumbent=2.442254ms static=3.736626ms shared=2.947426ms
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=1 chosen=439 incumbent=2.588564ms static=3.87799ms shared=4.513818ms
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=2 chosen=439 incumbent=3.336833ms static=3.628343ms shared=2.368893ms
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=3 chosen=439 incumbent=2.339979ms static=3.872621ms shared=3.382923ms
+    zeros3_backlog_shared68_test.go:137: relative-programs train=439 hold=439 native=326137 static=323033 shared=297904 bank=298 shared_charged=298202 win_cols=1607 win_records=439 selected_saved=28684 extra_column_encode=2.109848ms selected_column_decode=1.702318ms
+=== RUN   TestBacklogShared68/formatjs-locale
+    zeros3_backlog_shared68_test.go:137: pages decode trial=0 selected_columns=240 incumbent_static=35.786104ms shared=79.033324ms
+    zeros3_backlog_shared68_test.go:137: pages decode trial=1 selected_columns=240 incumbent_static=9.238479ms shared=40.133729ms
+    zeros3_backlog_shared68_test.go:137: pages decode trial=2 selected_columns=240 incumbent_static=4.952803ms shared=10.130575ms
+    zeros3_backlog_shared68_test.go:137: pages decode trial=3 selected_columns=240 incumbent_static=3.460812ms shared=3.502234ms
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=0 chosen=119 incumbent=117.821277ms static=29.260127ms shared=26.53089ms
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=1 chosen=119 incumbent=22.324438ms static=21.042949ms shared=16.800639ms
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=2 chosen=119 incumbent=26.086499ms static=22.609092ms shared=13.824985ms
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=3 chosen=119 incumbent=16.23161ms static=11.510267ms shared=15.902183ms
+    zeros3_backlog_shared68_test.go:137: pages train=128 hold=128 native=519890 static=477330 shared=474746 bank=252 shared_charged=474998 win_cols=243 win_records=119 selected_saved=2703 extra_column_encode=6.85437ms selected_column_decode=2.263966ms
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=0 selected_columns=2697 incumbent_static=12.767794ms shared=13.93132ms
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=1 selected_columns=2697 incumbent_static=9.832094ms shared=13.888515ms
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=2 selected_columns=2697 incumbent_static=10.556057ms shared=11.876379ms
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=3 selected_columns=2697 incumbent_static=9.660466ms shared=10.081932ms
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=0 chosen=648 incumbent=10.651982ms static=13.270994ms shared=14.144165ms
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=1 chosen=648 incumbent=9.220111ms static=13.560319ms shared=13.171523ms
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=2 chosen=648 incumbent=10.642347ms static=12.503505ms shared=14.784145ms
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=3 chosen=648 incumbent=10.673073ms static=15.14424ms shared=14.194256ms
+    zeros3_backlog_shared68_test.go:137: relative-programs train=662 hold=661 native=2160783 static=2110443 shared=2054768 bank=297 shared_charged=2055065 win_cols=2698 win_records=648 selected_saved=58742 extra_column_encode=20.972825ms selected_column_decode=13.875686ms
+=== RUN   TestBacklogShared68/promop-crd
+    zeros3_backlog_shared68_test.go:137: pages decode trial=0 selected_columns=72 incumbent_static=320.744µs shared=405.732µs
+    zeros3_backlog_shared68_test.go:137: pages decode trial=1 selected_columns=72 incumbent_static=259.872µs shared=524.181µs
+    zeros3_backlog_shared68_test.go:137: pages decode trial=2 selected_columns=72 incumbent_static=277.91µs shared=382.046µs
+    zeros3_backlog_shared68_test.go:137: pages decode trial=3 selected_columns=72 incumbent_static=272.241µs shared=379.954µs
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=0 chosen=18 incumbent=1.179109ms static=1.188753ms shared=1.615767ms
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=1 chosen=18 incumbent=1.203887ms static=1.35209ms shared=1.447424ms
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=2 chosen=18 incumbent=1.075603ms static=1.202965ms shared=1.471821ms
+    zeros3_backlog_shared68_test.go:137: pages full block decode trial=3 chosen=18 incumbent=1.434735ms static=1.384849ms shared=1.466552ms
+    zeros3_backlog_shared68_test.go:137: pages train=19 hold=18 native=98937 static=96322 shared=94817 bank=267 shared_charged=95084 win_cols=72 win_records=18 selected_saved=1523 extra_column_encode=437.069µs selected_column_decode=577.613µs
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=0 selected_columns=273 incumbent_static=570.12µs shared=413.914µs
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=1 selected_columns=273 incumbent_static=452.272µs shared=423.509µs
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=2 selected_columns=273 incumbent_static=486.804µs shared=637.993µs
+    zeros3_backlog_shared68_test.go:137: relative-programs decode trial=3 selected_columns=273 incumbent_static=916.142µs shared=770.843µs
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=0 chosen=70 incumbent=591.692µs static=1.022423ms shared=1.069173ms
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=1 chosen=70 incumbent=565.133µs static=763.572µs shared=541.137µs
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=2 chosen=70 incumbent=694.838µs static=700.587µs shared=1.124466ms
+    zeros3_backlog_shared68_test.go:137: relative-programs full block decode trial=3 chosen=70 incumbent=494.116µs static=551.422µs shared=1.342936ms
+    zeros3_backlog_shared68_test.go:137: relative-programs train=72 hold=71 native=88935 static=88247 shared=82916 bank=302 shared_charged=83218 win_cols=273 win_records=70 selected_saved=5796 extra_column_encode=475.979µs selected_column_decode=497.046µs
+--- PASS: TestBacklogShared68 (19.05s)
+    --- PASS: TestBacklogShared68/certmgr-crd (0.47s)
+    --- PASS: TestBacklogShared68/cldr-dates (1.39s)
+    --- PASS: TestBacklogShared68/formatjs-locale (16.72s)
+    --- PASS: TestBacklogShared68/promop-crd (0.46s)
+PASS

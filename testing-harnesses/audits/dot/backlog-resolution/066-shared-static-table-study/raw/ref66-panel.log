@@ -1,0 +1,19 @@
+=== RUN   TestBacklogShared66
+=== RUN   TestBacklogShared66/certmgr-crd
+    zeros3_backlog_shared66_test.go:99: pages train=11 hold=11 native=48297 static=47491 shared=46969 bank=283 shared_charged=47252 win_cols=34 win_records=9 selected_saved=606 extra_column_encode=193.232µs selected_column_decode=385.929µs
+    zeros3_backlog_shared66_test.go:99: relative-programs train=25 hold=25 native=19511 static=19459 shared=18267 bank=316 shared_charged=18583 win_cols=69 win_records=25 selected_saved=1434 extra_column_encode=154.192µs selected_column_decode=105.915µs
+=== RUN   TestBacklogShared66/cldr-dates
+    zeros3_backlog_shared66_test.go:99: pages train=46 hold=45 native=147882 static=137539 shared=133610 bank=313 shared_charged=133923 win_cols=185 win_records=44 selected_saved=3973 extra_column_encode=8.269247ms selected_column_decode=4.806353ms
+    zeros3_backlog_shared66_test.go:99: relative-programs train=439 hold=439 native=326137 static=323033 shared=297904 bank=303 shared_charged=298207 win_cols=1607 win_records=439 selected_saved=28684 extra_column_encode=6.580336ms selected_column_decode=3.663731ms
+=== RUN   TestBacklogShared66/formatjs-locale
+    zeros3_backlog_shared66_test.go:99: pages train=128 hold=128 native=519890 static=477330 shared=474746 bank=257 shared_charged=475003 win_cols=243 win_records=119 selected_saved=2703 extra_column_encode=4.119202ms selected_column_decode=1.377877ms
+    zeros3_backlog_shared66_test.go:99: relative-programs train=662 hold=661 native=2160783 static=2110443 shared=2054768 bank=302 shared_charged=2055070 win_cols=2698 win_records=648 selected_saved=58742 extra_column_encode=17.59604ms selected_column_decode=12.310782ms
+=== RUN   TestBacklogShared66/promop-crd
+    zeros3_backlog_shared66_test.go:99: pages train=19 hold=18 native=98937 static=96322 shared=94817 bank=272 shared_charged=95089 win_cols=72 win_records=18 selected_saved=1523 extra_column_encode=536.171µs selected_column_decode=767.199µs
+    zeros3_backlog_shared66_test.go:99: relative-programs train=72 hold=71 native=88935 static=88247 shared=82916 bank=307 shared_charged=83223 win_cols=273 win_records=70 selected_saved=5796 extra_column_encode=506.888µs selected_column_decode=2.235125ms
+--- PASS: TestBacklogShared66 (16.24s)
+    --- PASS: TestBacklogShared66/certmgr-crd (0.47s)
+    --- PASS: TestBacklogShared66/cldr-dates (2.03s)
+    --- PASS: TestBacklogShared66/formatjs-locale (13.06s)
+    --- PASS: TestBacklogShared66/promop-crd (0.67s)
+PASS
