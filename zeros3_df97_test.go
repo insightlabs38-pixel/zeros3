@@ -167,15 +167,15 @@ func TestDF97FramePool(t *testing.T) {
 	var wg sync.WaitGroup
 	for range 8 {
 		wg.Go(func() {
-			ops, err := p.loadFrame(k, func() ([]xdOp, int64, error) {
+			got, err := p.loadFrame(k, func() (*xdProg, error) {
 				mu.Lock()
 				calls++
 				mu.Unlock()
 				<-gate
-				return []xdOp{{n: 7}}, 100, nil
+				return &xdProg{span: 7, data: make([]byte, 40)}, nil // 200 bytes
 			})
-			if err != nil || len(ops) != 1 || ops[0].n != 7 {
-				t.Errorf("load: %v %v", ops, err)
+			if err != nil || got.span != 7 {
+				t.Errorf("load: %v %v", got, err)
 			}
 		})
 	}
@@ -183,7 +183,7 @@ func TestDF97FramePool(t *testing.T) {
 	}
 	close(gate)
 	wg.Wait()
-	if calls != 1 || p.used != 100 || p.fused != 100 {
+	if calls != 1 || p.used != 200 || p.fused != 200 {
 		t.Fatalf("calls %d used %d fused %d", calls, p.used, p.fused)
 	}
 	// failure: not kept; a waiter decodes itself
@@ -193,14 +193,14 @@ func TestDF97FramePool(t *testing.T) {
 	release := make(chan struct{})
 	var werr error
 	wg.Go(func() {
-		_, err := p.loadFrame(bad, func() ([]xdOp, int64, error) { close(first); <-release; return nil, 0, fail })
+		_, err := p.loadFrame(bad, func() (*xdProg, error) { close(first); <-release; return nil, fail })
 		if err != fail {
 			t.Errorf("first: %v", err)
 		}
 	})
 	<-first
 	wg.Go(func() {
-		_, werr = p.loadFrame(bad, func() ([]xdOp, int64, error) { return nil, 0, fmt.Errorf("own: %w", fail) })
+		_, werr = p.loadFrame(bad, func() (*xdProg, error) { return nil, fmt.Errorf("own: %w", fail) })
 	})
 	for len(p.fly) != 1 {
 	}
@@ -211,7 +211,7 @@ func TestDF97FramePool(t *testing.T) {
 	}
 	// frames beyond half the pool leave before pieces
 	for i := range 6 {
-		p.loadFrame(authFrameKey{frame: int32(10 + i)}, func() ([]xdOp, int64, error) { return nil, 150, nil })
+		p.loadFrame(authFrameKey{frame: int32(10 + i)}, func() (*xdProg, error) { return &xdProg{data: make([]byte, 40)}, nil })
 	}
 	sha := [32]byte{1}
 	p.put(&sha, make([]byte, 400))

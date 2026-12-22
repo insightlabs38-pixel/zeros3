@@ -612,11 +612,11 @@ func TestB1Anatomy(t *testing.T) {
 				nframes = len(d.hdr.frames)
 				for i := range d.hdr.frames {
 					payload += d.hdr.frames[i].plen
-					ops, err := d.loadFrame(i)
+					pr, err := d.loadFrame(i)
 					if err != nil {
 						t.Fatal(err)
 					}
-					for _, o := range ops {
+					for _, o := range pr.ops(nil, pr.tpos, pr.tpos+pr.span, len(pr.rel)) {
 						if o.base < 0 {
 							lits++
 							litBytes += o.n

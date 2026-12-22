@@ -219,11 +219,11 @@ func df25EngineRead(blob []byte, bases [][]byte, off, n int64) ([]byte, error) {
 			return nil, errDelta
 		}
 		f := h.frames[fi]
-		ops, err := xdDecodeFrame(&h, fi, blob[f.poff:f.poff+f.plen])
+		pr, err := xdLowerFrame(&h, fi, blob[f.poff:f.poff+f.plen], nil)
 		if err != nil {
 			return nil, err
 		}
-		k, err := x.exec(ops, bs, out[at:min(n, f.tpos+f.span-off)], pos)
+		k, err := x.run(pr, bs, out[at:min(n, f.tpos+f.span-off)], pos)
 		if err != nil {
 			return nil, err
 		}
@@ -434,16 +434,16 @@ func FuzzDF25ResidualFrame(f *testing.F) {
 			if fr.poff+fr.plen > int64(len(b)) {
 				return
 			}
-			ops, err := xdDecodeFrame(&h, i, b[fr.poff:fr.poff+fr.plen])
+			pr, err := xdLowerFrame(&h, i, b[fr.poff:fr.poff+fr.plen], nil)
 			if err != nil {
 				return
 			}
-			for _, o := range ops {
+			for _, o := range pr.ops(nil, pr.tpos, pr.tpos+pr.span, len(pr.rel)) {
 				if o.res != nil && int64(len(o.res)) != o.n {
 					t.Fatalf("residual of %d bytes for a %d-byte copy", len(o.res), o.n)
 				}
 			}
-			if _, err := x.exec(ops, bs, out[fr.tpos:fr.tpos+fr.span], fr.tpos); err != nil {
+			if _, err := x.run(pr, bs, out[fr.tpos:fr.tpos+fr.span], fr.tpos); err != nil {
 				return
 			}
 		}

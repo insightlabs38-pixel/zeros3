@@ -338,20 +338,21 @@ func TestDF112DeltaOverDeltaKeepsRevisitedFrames(t *testing.T) {
 		t.Fatalf("%d base frames decoded, want %d", len(decodes), frames)
 	}
 	for tpos, n := range decodes {
-		if n > 2 {
+		if n > 1 {
 			t.Fatalf("base frame at %d decoded %d times", tpos, n)
 		}
 	}
 	b1 := d.bases[0].(*authDeltaBody)
-	if len(b1.lprogs) == 0 {
-		t.Fatal("no revisited base frame was kept compiled (fixture no longer exceeds the decoded-frame budget)")
+	var held, ops int64
+	for _, p := range b1.frames {
+		held += p.size()
+		ops += int64(len(p.rel))
 	}
-	var compiled int64
-	for _, p := range b1.lprogs {
-		compiled += p.size()
+	if held != b1.held || held > authServedFrameBytes {
+		t.Fatalf("kept frames hold %d bytes (body says %d, budget %d)", held, b1.held, authServedFrameBytes)
 	}
-	if compiled > authServedFrameBytes || b1.held < compiled {
-		t.Fatalf("compiled frames hold %d bytes (body holds %d, budget %d)", compiled, b1.held, authServedFrameBytes)
+	if ops*80 < authServedFrameBytes { // as 80-byte operations they exceeded the budget (DF112)
+		t.Fatalf("fixture too small: %d base operations", ops)
 	}
 	// a scan context (proofs, verification) and ranged served reads return the same bytes
 	_, ds, _ := open(false, false)

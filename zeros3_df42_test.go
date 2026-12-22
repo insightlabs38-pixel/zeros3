@@ -95,13 +95,16 @@ func df42CompileCheck(t *testing.T, l *authLab, mode byte) {
 	for key, d := range ds {
 		for i, f := range d.hdr.frames {
 			modes |= f.mode
-			ops, err := d.decodeFrame(i)
-			if err != nil {
-				t.Fatal(err)
-			}
-			p := xdCompile(f, ops)
-			if p == nil {
+			p, err := d.decodeFrame(i)
+			mustOK(t, err)
+			buf := make([]byte, f.plen)
+			mustOK(t, d.blobFull(buf, f.poff))
+			ops, err := df131OldDecode(&d.hdr, i, buf, d.dict)
+			mustOK(t, err)
+			if c := xdCompile(f, ops); c == nil {
 				t.Fatalf("%s frame %d does not compile", key, i)
+			} else if frames%2 == 1 {
+				p = c // both ways into the compact form
 			}
 			frames++
 			for range 40 {
@@ -211,7 +214,7 @@ func df42ServedCheck(t *testing.T, l *authLab, keys []string) {
 // recently used out), oversized programs are never kept, and purge forgets sightings.
 func TestDF42Admission(t *testing.T) {
 	prog := func(n int) *xdProg {
-		return &xdProg{span: int64(n), rel: make([]uint32, 1), off: make([]int64, 1), dat: make([]uint32, 1), base: make([]int8, 1), data: make([]byte, n)}
+		return &xdProg{span: int64(n), rel: make([]uint32, 1), ref: make([]uint32, 1), tag: make([]uint16, 1), data: make([]byte, n)}
 	}
 	c := newXDProgCache(64 << 10)
 	if newXDProgCache(0) != nil {
@@ -289,7 +292,7 @@ func TestDF42Flight(t *testing.T) {
 						// let a waiter join
 					}
 				}
-				return &xdProg{span: 1, rel: []uint32{0}, off: []int64{0}, dat: []uint32{xdNoData}, base: []int8{0}}, nil
+				return &xdProg{span: 1, rel: []uint32{0}, ref: []uint32{0}, tag: []uint16{0}}, nil
 			})
 			if err != nil || p == nil {
 				t.Error(err)
@@ -324,7 +327,7 @@ func TestDF42Flight(t *testing.T) {
 	w0 := c.stats().Waits
 	wg2.Go(func() {
 		wp, werr = c.load(k2, false, func() (*xdProg, error) {
-			return &xdProg{span: 1, rel: []uint32{0}, off: []int64{0}, dat: []uint32{xdNoData}, base: []int8{0}}, nil
+			return &xdProg{span: 1, rel: []uint32{0}, ref: []uint32{0}, tag: []uint16{0}}, nil
 		})
 	})
 	for c.stats().Waits == w0 {
@@ -460,7 +463,7 @@ func TestDF42ScanAdmission(t *testing.T) {
 		}
 	}
 	k := xdProgKey{prog: [32]byte{3}}
-	prog := &xdProg{span: 1, rel: []uint32{0}, off: []int64{0}, dat: []uint32{xdNoData}, base: []int8{0}}
+	prog := &xdProg{span: 1, rel: []uint32{0}, ref: []uint32{0}, tag: []uint16{0}}
 	if p, _ := c.load(k, true, func() (*xdProg, error) { return prog, nil }); p == nil || !c.has(k) {
 		t.Fatal("a scan did not admit on first sighting")
 	}

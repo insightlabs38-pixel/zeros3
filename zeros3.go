@@ -103984,8 +103984,26 @@ func xdDecodeFrame(h *xdHeader, i int, payload []byte) ([]xdOp, error) {
 // xdDecodeFrameWith is xdDecodeFrame with dict, which materializes a primed frame's dictionary from
 // the envelope's bases (nil rejects primed frames).
 func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg) ([]byte, error)) ([]xdOp, error) {
+	p, err := xdLowerFrame(h, i, payload, dict)
+	if err != nil {
+		return nil, err
+	}
+	return p.ops(make([]xdOp, 0, len(p.rel)), p.tpos, p.tpos+p.span, len(p.rel)), nil
+}
+
+// xdUvarint is binary.Uvarint at b[pos:] with its one-byte case inlined.
+func xdUvarint(b []byte, pos int) (uint64, int) {
+	if pos < len(b) && b[pos] < 0x80 {
+		return uint64(b[pos]), 1
+	}
+	return binary.Uvarint(b[pos:])
+}
+
+// xdLowerFrame inflates, validates and parses one frame into its executable form in one pass (DF131). Every reader
+// runs that form; the 80-byte operations it replaced were built, copied and compiled into it again.
+func xdLowerFrame(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg) ([]byte, error)) (*xdProg, error) {
 	f := h.frames[i]
-	if int64(len(payload)) != f.plen || !xdModeValid(h.ver, f.mode) {
+	if int64(len(payload)) != f.plen || !xdModeValid(h.ver, f.mode) || f.span <= 0 || f.span >= 1<<32-1 {
 		return nil, errDelta
 	}
 	prog := payload
@@ -104019,72 +104037,74 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 			return nil, err
 		}
 	}
-	var lits, res []byte
-	pos := 0
-	section := func() ([]byte, bool) {
+	// lit and res walk the literal and residual sections of prog; an unsplit literal is where its operation is
+	pos, lit, litEnd, res, resEnd := 0, 0, 0, 0, 0
+	section := func() (lo, hi int, ok bool) {
 		n, w := binary.Uvarint(prog[pos:])
 		if w <= 0 || n > uint64(len(prog)-pos-w) {
-			return nil, false
+			return 0, 0, false
 		}
-		b := prog[pos+w : pos+w+int(n)]
-		pos += w + int(n)
-		return b, true
+		lo = pos + w
+		pos = lo + int(n)
+		return lo, pos, true
 	}
+	ok := true
 	if f.mode&xdModeResid != 0 {
-		var ok bool
-		if res, ok = section(); !ok {
+		if res, resEnd, ok = section(); !ok {
 			return nil, errDelta
 		}
 	}
-	if f.mode&xdModeSplit != 0 {
-		var ok bool
-		if lits, ok = section(); !ok {
+	split := f.mode&xdModeSplit != 0
+	if split {
+		if lit, litEnd, ok = section(); !ok {
 			return nil, errDelta
 		}
+	}
+	n := xdCountOps(prog[pos:], split) // every array is allocated once, at its size (DF106)
+	if n > xdMaxOps {
+		return nil, errDelta
+	}
+	p := &xdProg{tpos: f.tpos, span: f.span, rel: make([]uint32, 0, n), ref: make([]uint32, 0, n), tag: make([]uint16, 0, n), data: prog}
+	if res != resEnd {
+		p.res = make([]uint32, 0, n)
 	}
 	var shift [xdMaxBases]int64
-	// Sized once (DF106): appending 80-byte operations one at a time reallocated and cleared the slice
-	// O(log n) times per frame, a third of a warm-chunk 4 KiB read; the decoded frame also kept up to 2x
-	// the memory xdFrameBytes charges for it.
-	ops := make([]xdOp, 0, xdCountOps(prog[pos:], f.mode&xdModeSplit != 0))
-	tpos := f.tpos
+	tpos, end := f.tpos, f.tpos+f.span
 	for pos < len(prog) {
 		tag := prog[pos]
 		pos++
-		n, w := binary.Uvarint(prog[pos:])
+		n, w := xdUvarint(prog, pos)
 		if w <= 0 {
 			return nil, errDelta
 		}
 		pos += w
+		var ln uint64
+		at, rat := uint32(tpos-f.tpos), xdNoData
 		switch {
 		case tag == 0:
-			if n == 0 {
-				return nil, errDelta
-			}
-			var lit []byte
-			if f.mode&xdModeSplit != 0 {
-				if n > uint64(len(lits)) {
+			ln = n
+			from := pos
+			if split {
+				if n > uint64(litEnd-lit) {
 					return nil, errDelta
 				}
-				lit, lits = lits[:n], lits[n:]
+				from = lit
+				lit += int(n)
 			} else {
 				if n > uint64(len(prog)-pos) {
 					return nil, errDelta
 				}
-				lit = prog[pos : pos+int(n)]
 				pos += int(n)
 			}
-			ops = append(ops, xdOp{tpos: tpos, n: int64(n), base: -1, lit: lit})
-			tpos += int64(n)
+			p.ref, p.tag = append(p.ref, uint32(from)), append(p.tag, 0)
 		case tag == 1 || tag == 2 && f.mode&xdModeShift != 0 || tag == 3 && f.mode&xdModeResid != 0:
 			bi := n
-			v, w := binary.Uvarint(prog[pos:])
+			v, w := xdUvarint(prog, pos)
 			if w <= 0 {
 				return nil, errDelta
 			}
 			pos += w
-			ln, w := binary.Uvarint(prog[pos:])
-			if w <= 0 || ln == 0 || ln > uint64(xdMaxObject) || bi >= uint64(len(h.bases)) {
+			if ln, w = xdUvarint(prog, pos); w <= 0 || bi >= uint64(len(h.bases)) || bi >= xdMaxBases {
 				return nil, errDelta
 			}
 			pos += w
@@ -104102,30 +104122,35 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 				}
 				off = uint64(o)
 			}
-			if off > uint64(h.bases[bi].Size) || ln > uint64(h.bases[bi].Size)-off {
+			if size := uint64(h.bases[bi].Size); off > size || ln > size-off || off >= 1<<xdProgOffBits {
 				return nil, errDelta
 			}
 			shift[bi] = int64(off) - tpos
-			op := xdOp{tpos: tpos, n: int64(ln), base: int(bi), off: int64(off)}
+			t := uint16(bi+1) | uint16(off>>32)<<xdProgTagBits
 			if tag == 3 {
-				if ln > uint64(len(res)) {
+				if ln > uint64(resEnd-res) {
 					return nil, errDelta
 				}
-				op.res, res = res[:ln], res[ln:]
+				rat = uint32(res)
+				res += int(ln)
 			}
-			ops = append(ops, op)
-			tpos += int64(ln)
+			p.ref, p.tag = append(p.ref, uint32(off)), append(p.tag, t)
 		default:
 			return nil, errDelta
 		}
-		if len(ops) > xdMaxOps {
+		if ln == 0 || ln > uint64(end-tpos) {
 			return nil, errDelta
 		}
+		p.rel = append(p.rel, at)
+		if p.res != nil {
+			p.res = append(p.res, rat)
+		}
+		tpos += int64(ln)
 	}
-	if tpos != f.tpos+f.span || len(lits) != 0 || len(res) != 0 {
+	if tpos != end || lit != litEnd || res != resEnd {
 		return nil, errDelta
 	}
-	return ops, nil
+	return p, nil
 }
 
 // xdCountOps counts the operations of a frame's op stream as xdDecodeFrameWith walks it (split: literal
@@ -105671,22 +105696,13 @@ type authDeltaBody struct {
 	hdr    xdHeader
 	blob   *pieceSeq
 	bases  []authBody
-	frames map[int][]xdOp // FIFO of decoded frames (range reads revisit neighbours, nested reads their bases)
+	frames map[int]*xdProg // FIFO of lowered frames (range reads revisit neighbours, nested reads their bases)
 	order  []int
-	held   int64 // bytes the cached frames hold (xdFrameBytes)
+	held   int64 // bytes the kept frames hold
 	x      authExecState
-	// served reads (c.pc set): compiled frames from the store's program cache, and the request's scratch of
-	// materialized operations
-	cprogs map[int]*xdProg
 	pkey   [32]byte
 	pkeyOK bool
-	// A served read keeps compiled the frames it has to decode a second time (DF112): their operations were
-	// evicted and the read came back to them, as a delta over deltas does when its copies jump across its
-	// bases. redec marks the frames this read has decoded; lprogs holds the compiled ones (FIFO lorder),
-	// counted in held.
-	redec  []bool
-	lprogs map[int]*xdProg
-	lorder []int
+	own    []bool // served reads (c.pc set): frames this request decodes itself (their first sighting)
 	// pf lists, in order, the frames prefetchFrames may decode off the reader (LZRC without a dictionary).
 	pf []int
 	// raw is where execRaw stopped: an operation of frame raw.fi at envelope offset raw.pos and target
@@ -105703,23 +105719,15 @@ type authDeltaBody struct {
 // decoding the frame: below two pieces, the decode reads no more than the walk.
 const authRawSparseMin = 2 * xdPieceSize
 
-// authServedFrameBytes bounds the decoded frames a served read keeps per delta body beyond 16 frames
+// authServedFrameBytes bounds the lowered frames a served read keeps per delta body beyond 16 frames
 // (DF29): a whole replay of a delta over a delta reaches its base's frames out of order, and with only 16
 // frames it decoded each base frame 2-3 times (sed, depth 2: 372 program decodes for 151 frames).
 const authServedFrameBytes = 8 << 20
 
-// xdFrameBytes is the memory a decoded frame holds: its operations (80 bytes each on 64-bit) and its
-// payload's size (the program they point into is at least that).
-func xdFrameBytes(f xdFrame, ops []xdOp) int64 {
-	return int64(len(ops))*80 + f.plen
-}
-
 // ---- shared compiled XD frame programs (DF42) ----------------------------------
 //
 // A served range read of an XD delta used to decode the frames it touched in every request (DF36: 55-75% of a
-// warm 4 KiB read). xdProgCache keeps decoded frames store-wide in a compact compiled form: per operation its
-// start (relative to the frame), base, base offset and the offset of its literal or residual bytes in one packed
-// array. A request materializes only the operations its range covers into its own scratch.
+// warm 4 KiB read). xdProgCache keeps lowered frames (xdProg) store-wide.
 //
 // Identity: a frame's program is a pure function of the envelope blob (the record's content-addressed pieces,
 // each verified when read) and, for a primed frame, of its bases' content (named by digest in that blob). The
@@ -105733,50 +105741,92 @@ func xdFrameBytes(f xdFrame, ops []xdOp) int64 {
 // xdProgVersion names the decoder semantics behind a compiled program; bump it when decoding changes.
 const xdProgVersion = 1
 
+// xdProg is the executable form of one program unit (an XD frame, a ZW1 window, a segment of a ZW2/ZW3 window), 10 bytes
+// per operation, 14 in a unit with residuals. Literals and residuals stay where the program's bytes have them.
+// Immutable once built.
 type xdProg struct {
 	tpos, span int64
 	rel        []uint32 // operation start relative to tpos, ascending; rel[0] == 0
-	off        []int64  // base offset (COPY)
-	dat        []uint32 // offset in data of the literal (ADD) or residual (COPY with res), or xdNoData
-	base       []int8   // -1: ADD
-	data       []byte   // literal and residual bytes in operation order
+	ref        []uint32 // COPY: low 32 bits of the base offset; literal: where its bytes start in data
+	tag        []uint16 // 0: literal; else base+1, and above xdProgTagBits the base offset's bits 32 and up
+	res        []uint32 // where a COPY's residual starts in data, or xdNoData; nil: no operation has one
+	data       []byte   // the program's own bytes, or the packed literals and residuals (xdCompile)
 }
 
-const xdNoData = ^uint32(0)
+const (
+	xdNoData      = ^uint32(0)
+	xdProgTagBits = 4
+	xdProgOffBits = 32 + 16 - xdProgTagBits // base offsets fit authMaxContent
+)
 
-// xdCompile converts the decoded operations of frame f; nil when the frame does not fit the compact form.
+// op returns operation i: its target offset and length, its base (-1: literal) and offset there, and its literal
+// or residual bytes (nil: a plain COPY).
+func (p *xdProg) op(i int) (tpos, n int64, base int, off int64, data []byte) {
+	rel := int64(p.rel[i])
+	n = p.span - rel
+	if i+1 < len(p.rel) {
+		n = int64(p.rel[i+1]) - rel
+	}
+	t, at := p.tag[i], p.ref[i]
+	if t == 0 {
+		return p.tpos + rel, n, -1, 0, p.data[at : int64(at)+n : int64(at)+n]
+	}
+	if p.res != nil {
+		if r := p.res[i]; r != xdNoData {
+			data = p.data[r : int64(r)+n : int64(r)+n]
+		}
+	}
+	return p.tpos + rel, n, int(t&(1<<xdProgTagBits-1)) - 1, int64(t>>xdProgTagBits)<<32 | int64(at), data
+}
+
+// find is the operation that produces target offset off of the unit.
+func (p *xdProg) find(off int64) int {
+	lo := uint32(off - p.tpos)
+	return sort.Search(len(p.rel), func(i int) bool { return p.rel[i] > lo }) - 1
+}
+
+// xdCompile lowers the decoded operations of frame f (ZW1 and ZW2 programs); nil when they do not cover it exactly.
 func xdCompile(f xdFrame, ops []xdOp) *xdProg {
 	if len(ops) == 0 || f.span <= 0 || f.span >= 1<<32-1 || ops[0].tpos != f.tpos {
 		return nil
 	}
 	var dn int
+	res := false
 	for _, o := range ops {
 		dn += len(o.lit) + len(o.res)
+		res = res || o.res != nil
 	}
 	if dn >= 1<<32-1 {
 		return nil
 	}
-	p := &xdProg{tpos: f.tpos, span: f.span, rel: make([]uint32, len(ops)), off: make([]int64, len(ops)),
-		dat: make([]uint32, len(ops)), base: make([]int8, len(ops)), data: make([]byte, 0, dn)}
+	p := &xdProg{tpos: f.tpos, span: f.span, rel: make([]uint32, len(ops)), ref: make([]uint32, len(ops)), tag: make([]uint16, len(ops)), data: make([]byte, 0, dn)}
+	if res {
+		p.res = make([]uint32, len(ops))
+	}
 	at := f.tpos
 	for i, o := range ops {
-		if o.tpos != at || o.n <= 0 || o.base >= xdMaxBases || o.base < -1 {
+		if o.tpos != at || o.n <= 0 || o.base >= xdMaxBases || o.base < -1 || o.base >= 0 && uint64(o.off) >= 1<<xdProgOffBits {
 			return nil
 		}
-		p.rel[i], p.off[i], p.base[i], p.dat[i] = uint32(o.tpos-f.tpos), o.off, int8(o.base), xdNoData
-		switch {
-		case o.base < 0:
+		p.rel[i] = uint32(o.tpos - f.tpos)
+		if res {
+			p.res[i] = xdNoData
+		}
+		if o.base < 0 {
 			if int64(len(o.lit)) != o.n {
 				return nil
 			}
-			p.dat[i] = uint32(len(p.data))
+			p.ref[i] = uint32(len(p.data))
 			p.data = append(p.data, o.lit...)
-		case o.res != nil:
-			if int64(len(o.res)) != o.n {
-				return nil
+		} else {
+			p.ref[i], p.tag[i] = uint32(o.off), uint16(o.base+1)|uint16(o.off>>32)<<xdProgTagBits
+			if o.res != nil {
+				if int64(len(o.res)) != o.n {
+					return nil
+				}
+				p.res[i] = uint32(len(p.data))
+				p.data = append(p.data, o.res...)
 			}
-			p.dat[i] = uint32(len(p.data))
-			p.data = append(p.data, o.res...)
 		}
 		at += o.n
 	}
@@ -105787,26 +105837,20 @@ func xdCompile(f xdFrame, ops []xdOp) *xdProg {
 }
 
 // size is the memory the program holds.
-func (p *xdProg) size() int64 { return int64(len(p.rel))*17 + int64(cap(p.data)) + 160 }
+func (p *xdProg) size() int64 {
+	return int64(cap(p.rel))*4 + int64(cap(p.ref))*4 + int64(cap(p.tag))*2 + int64(cap(p.res))*4 + int64(cap(p.data)) + 160
+}
 
 // ops appends to dst at most max operations covering target bytes [off, end) of the frame, from the one
 // holding off; they alias p.data read-only.
 func (p *xdProg) ops(dst []xdOp, off, end int64, max int) []xdOp {
-	lo := uint32(off - p.tpos)
-	i := sort.Search(len(p.rel), func(i int) bool { return p.rel[i] > lo }) - 1
-	for ; i < len(p.rel) && p.tpos+int64(p.rel[i]) < end && max > 0; i, max = i+1, max-1 {
-		n := p.span - int64(p.rel[i])
-		if i+1 < len(p.rel) {
-			n = int64(p.rel[i+1] - p.rel[i])
-		}
-		o := xdOp{tpos: p.tpos + int64(p.rel[i]), n: n, base: int(p.base[i]), off: p.off[i]}
-		if d := p.dat[i]; d != xdNoData {
-			b := p.data[d : int64(d)+n : int64(d)+n]
-			if o.base < 0 {
-				o.lit = b
-			} else {
-				o.res = b
-			}
+	for i := p.find(off); i < len(p.rel) && p.tpos+int64(p.rel[i]) < end && max > 0; i, max = i+1, max-1 {
+		tpos, n, base, at, data := p.op(i)
+		o := xdOp{tpos: tpos, n: n, base: base, off: at}
+		if base < 0 {
+			o.lit = data
+		} else {
+			o.res = data
 		}
 		dst = append(dst, o)
 	}
@@ -106117,85 +106161,14 @@ func authProgIdentity(rec *authRecord) (k [32]byte) {
 	return k
 }
 
-// decodeFrame reads and decodes frame i from the envelope (no caching).
-func (d *authDeltaBody) decodeFrame(i int) ([]xdOp, error) {
+// decodeFrame reads and lowers frame i from the envelope (no caching).
+func (d *authDeltaBody) decodeFrame(i int) (*xdProg, error) {
 	f := d.hdr.frames[i]
 	buf := make([]byte, f.plen)
 	if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
 		return nil, err
 	}
-	return xdDecodeFrameWith(&d.hdr, i, buf, d.dict)
-}
-
-// xdOpScratch recycles the operation slices served reads materialize (cleared before reuse: they alias
-// cached programs).
-var xdOpScratch = sync.Pool{New: func() any { b := make([]xdOp, 0, xdMatOps); return &b }}
-
-const xdMatOps = 256 // operations materialized per exec call
-
-// execShared writes q = target[off:off+len(q)) (within one frame) from the compiled frame pr, a bounded
-// batch of operations at a time.
-func (d *authDeltaBody) execShared(pr *xdProg, q []byte, off int64) (int, error) {
-	return xdExecShared(&d.x, pr, d.bases, q, off)
-}
-
-// xdExecShared writes q = target[off:off+len(q)) (within pr's span) by x over bases.
-func xdExecShared(x *authExecState, pr *xdProg, bases []authBody, q []byte, off int64) (int, error) {
-	sc := xdOpScratch.Get().(*[]xdOp)
-	defer xdOpScratch.Put(sc)
-	n := 0
-	for n < len(q) {
-		ops := pr.ops((*sc)[:0], off, off+int64(len(q)-n), xdMatOps)
-		k, err := x.exec(ops, bases, q[n:], off)
-		clear(ops)
-		*sc = ops[:0]
-		n += k
-		off += int64(k)
-		if err != nil {
-			return n, err
-		}
-		if k == 0 {
-			return n, errDelta
-		}
-	}
-	return n, nil
-}
-
-// sharedFrame is frame i compiled, from this request's own frames or the store's program cache; nil when
-// the frame does not compile (the caller uses loadFrame).
-func (d *authDeltaBody) sharedFrame(i int) (*xdProg, error) {
-	if p := d.lprogs[i]; p != nil {
-		return p, nil
-	}
-	if p, ok := d.cprogs[i]; ok {
-		return p, nil // nil: this request serves the frame from its own decode (first sighting, or no compile)
-	}
-	p, err := d.c.pc.loadAs(xdProgKey{d.progKey(), int32(i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, d.c.agen, func() (*xdProg, error) {
-		ops, ok := d.frames[i]
-		if !ok {
-			var err error
-			if ops, err = d.decodeFrame(i); err != nil {
-				return nil, err
-			}
-			d.noteFrame(i)
-		}
-		pr := xdCompile(d.hdr.frames[i], ops)
-		if pr == nil && !ok {
-			d.retainFrame(i, ops) // loadFrame serves it without decoding it again
-		}
-		return pr, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	if d.cprogs == nil {
-		d.cprogs = map[int]*xdProg{}
-	}
-	if len(d.cprogs) >= 64 {
-		clear(d.cprogs)
-	}
-	d.cprogs[i] = p
-	return p, nil
+	return xdLowerFrame(&d.hdr, i, buf, d.dict)
 }
 
 func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
@@ -106235,7 +106208,7 @@ func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
 	if hdr.total != blob.size || hdr.size != rec.Size || hdr.sha != rec.SHA || len(hdr.bases) != len(rec.Bases) || len(hdr.bases) == 0 {
 		return nil, fmt.Errorf("%w: envelope does not match its record", errAuthCorrupt)
 	}
-	d := &authDeltaBody{c: c, rec: rec, hdr: hdr, blob: blob, frames: map[int][]xdOp{}}
+	d := &authDeltaBody{c: c, rec: rec, hdr: hdr, blob: blob, frames: map[int]*xdProg{}}
 	for i, f := range hdr.frames {
 		if f.mode&xdModeLZRC != 0 && f.mode&xdModeDict == 0 {
 			d.pf = append(d.pf, i)
@@ -106261,78 +106234,43 @@ func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
 
 func (d *authDeltaBody) Size() int64 { return d.rec.Size }
 
-func (d *authDeltaBody) loadFrame(i int) ([]xdOp, error) {
-	if ops, ok := d.frames[i]; ok {
-		return ops, nil
+// loadFrame is frame i lowered: kept by this body, from the store's program cache (served reads), from the pass's
+// pool (deep verify), or decoded.
+func (d *authDeltaBody) loadFrame(i int) (*xdProg, error) {
+	if p := d.frames[i]; p != nil {
+		return p, nil
 	}
+	decode := func() (*xdProg, error) {
+		p, err := d.decodeFrame(i)
+		if err == nil {
+			d.noteFrame(i)
+		}
+		return p, err
+	}
+	var p *xdProg
+	var err error
 	if fp := d.c.fp; fp != nil {
 		// deep verify (DF97): one decode of this frame in the pass serves every body that reads it
-		ops, err := fp.loadFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}, func() ([]xdOp, int64, error) {
-			ops, err := d.decodeFrame(i)
-			if err == nil {
-				d.noteFrame(i)
-			}
-			return ops, xdFrameBytes(d.hdr.frames[i], ops), err
-		})
-		if err != nil {
-			return nil, err
+		p, err = fp.loadFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}, decode)
+	} else {
+		if d.c.pc != nil && (d.own == nil || !d.own[i]) {
+			p, err = d.c.pc.loadAs(xdProgKey{d.progKey(), int32(i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, d.c.agen, decode)
 		}
-		d.retainFrame(i, ops)
-		return ops, nil
+		if p == nil && err == nil {
+			if d.c.pc != nil {
+				if d.own == nil {
+					d.own = make([]bool, len(d.hdr.frames))
+				}
+				d.own[i] = true
+			}
+			p, err = decode()
+		}
 	}
-	ops, err := d.decodeFrame(i)
 	if err != nil {
 		return nil, err
 	}
-	d.keepFrame(i, ops)
-	return ops, nil
-}
-
-// keepFrame counts a decoded frame and caches its operations, or, in a served read that decodes the
-// frame a second time, its compiled program (keepCompiled).
-func (d *authDeltaBody) keepFrame(i int, ops []xdOp) {
-	d.noteFrame(i)
-	if d.c.pc != nil && d.c.frameCap == 0 {
-		if d.redec == nil {
-			d.redec = make([]bool, len(d.hdr.frames))
-		}
-		if d.redec[i] {
-			if pr := xdCompile(d.hdr.frames[i], ops); pr != nil {
-				d.keepCompiled(i, pr)
-				return
-			}
-		}
-		d.redec[i] = true
-	}
-	d.retainFrame(i, ops)
-}
-
-// keepCompiled keeps frame i compiled for the rest of a served read. The body's decoded frames and
-// compiled programs share authServedFrameBytes: decoded frames go first (a frame decoded once may not be
-// needed again), then the oldest programs. A whole read of a delta over two delta bases, whose copies
-// alternate across them, decoded each base frame 2-8 times (12-13 MB of operations per base against the
-// 8 MiB budget; compiled, 5-6 MB).
-func (d *authDeltaBody) keepCompiled(i int, pr *xdProg) {
-	n := pr.size()
-	for d.held+n > authServedFrameBytes && len(d.order)+len(d.lorder) > 0 {
-		if len(d.order) > 0 {
-			old := d.order[0]
-			d.held -= xdFrameBytes(d.hdr.frames[old], d.frames[old])
-			delete(d.frames, old)
-			d.order = d.order[1:]
-		} else {
-			old := d.lorder[0]
-			d.held -= d.lprogs[old].size()
-			delete(d.lprogs, old)
-			d.lorder = d.lorder[1:]
-		}
-	}
-	if d.lprogs == nil {
-		d.lprogs = map[int]*xdProg{}
-	}
-	d.lprogs[i] = pr
-	d.lorder = append(d.lorder, i)
-	d.held += n
+	d.keepFrame(i, p)
+	return p, nil
 }
 
 // noteFrame counts a decoded frame.
@@ -106345,20 +106283,18 @@ func (d *authDeltaBody) noteFrame(i int) {
 	}
 }
 
-// retainFrame caches a decoded frame's operations in the body.
-func (d *authDeltaBody) retainFrame(i int, ops []xdOp) {
-	f := d.hdr.frames[i]
-	// A proof or planning reader keeps frameCap frames; a served read keeps 16, and more while they hold
-	// at most authServedFrameBytes.
-	n := xdFrameBytes(f, ops)
+// keepFrame keeps a lowered frame in the body: a proof or planning reader frameCap of them; a served read 16, and
+// more while they hold at most authServedFrameBytes.
+func (d *authDeltaBody) keepFrame(i int, p *xdProg) {
+	n := p.size()
 	for len(d.order) > 0 && (d.c.frameCap > 0 && len(d.order) >= d.c.frameCap ||
 		d.c.frameCap == 0 && len(d.order) >= 16 && d.held+n > authServedFrameBytes) {
 		old := d.order[0]
-		d.held -= xdFrameBytes(d.hdr.frames[old], d.frames[old])
+		d.held -= d.frames[old].size()
 		delete(d.frames, old)
 		d.order = d.order[1:]
 	}
-	d.frames[i] = ops
+	d.frames[i] = p
 	d.order = append(d.order, i)
 	d.held += n
 }
@@ -106377,14 +106313,14 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 	type job struct {
 		i   int
 		buf []byte
-		ops []xdOp
+		p   *xdProg
 		err error
 	}
 	var jobs []job
 	for k := sort.SearchInts(d.pf, lo); k < len(d.pf) && d.pf[k] <= hi && len(jobs) < 8; k++ {
 		i := d.pf[k]
 		f := d.hdr.frames[i]
-		if _, ok := d.frames[i]; ok || d.lprogs[i] != nil || d.c.pc != nil && (d.cprogs[i] != nil || d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0})) {
+		if d.frames[i] != nil || d.c.pc != nil && d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0}) {
 			continue
 		}
 		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}) {
@@ -106403,7 +106339,7 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 	work := func() {
 		for k := int(next.Add(1)) - 1; k < len(jobs); k = int(next.Add(1)) - 1 {
 			j := &jobs[k]
-			j.ops, j.err = xdDecodeFrameWith(&d.hdr, j.i, j.buf, nil)
+			j.p, j.err = xdLowerFrame(&d.hdr, j.i, j.buf, nil)
 		}
 	}
 	var wg sync.WaitGroup
@@ -106419,15 +106355,13 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 		if j.err != nil {
 			continue
 		}
+		d.noteFrame(j.i)
 		if fp := d.c.fp; fp != nil {
-			d.noteFrame(j.i)
-			ops, _ := fp.loadFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(j.i)}, func() ([]xdOp, int64, error) {
-				return j.ops, xdFrameBytes(d.hdr.frames[j.i], j.ops), nil
-			})
-			d.retainFrame(j.i, ops)
-			continue
+			j.p, _ = fp.loadFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(j.i)}, func() (*xdProg, error) { return j.p, nil })
+		} else if d.c.pc != nil { // its sighting, or its admission
+			d.c.pc.loadAs(xdProgKey{d.progKey(), int32(j.i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, d.c.agen, func() (*xdProg, error) { return j.p, nil })
 		}
-		d.keepFrame(j.i, j.ops)
+		d.keepFrame(j.i, j.p)
 	}
 }
 
@@ -106458,42 +106392,25 @@ func (d *authDeltaBody) ReadAt(p []byte, off int64) (int, error) {
 		fi := sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos > off }) - 1
 		f := d.hdr.frames[fi]
 		q := p[n : n+int(min(int64(len(p)-n), f.tpos+f.span-off))]
-		if _, ok := d.frames[fi]; !ok && d.cprogs[fi] == nil && d.lprogs[fi] == nil {
+		if d.frames[fi] == nil {
 			end := off + int64(len(p)-n)
 			last := sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos >= end }) - 1
 			d.prefetchFrames(fi, last)
 		}
-		if f.mode == 0 && f.plen >= authRawSparseMin && d.c.ranged && d.c.sparse && d.cprogs[fi] == nil && d.lprogs[fi] == nil {
-			if _, ok := d.frames[fi]; !ok {
-				k, err := d.execRaw(fi, q, off)
-				n += k
-				off += int64(k)
-				if err != nil {
-					return n, err
-				}
-				continue
-			}
-		}
-		if d.c.pc != nil {
-			pr, err := d.sharedFrame(fi)
+		if f.mode == 0 && f.plen >= authRawSparseMin && d.c.ranged && d.c.sparse && d.frames[fi] == nil {
+			k, err := d.execRaw(fi, q, off)
+			n += k
+			off += int64(k)
 			if err != nil {
 				return n, err
 			}
-			if pr != nil {
-				k, err := d.execShared(pr, q, off)
-				n += k
-				off += int64(k)
-				if err != nil {
-					return n, err
-				}
-				continue
-			}
+			continue
 		}
-		ops, err := d.loadFrame(fi)
+		pr, err := d.loadFrame(fi)
 		if err != nil {
 			return n, err
 		}
-		k, err := d.x.exec(ops, d.bases, q, off)
+		k, err := d.x.run(pr, d.bases, q, off)
 		n += k
 		off += int64(k)
 		if err != nil {
@@ -106842,8 +106759,7 @@ type authWinBody struct {
 	porder []authProgKey
 	pbytes int64
 	x      authExecState
-	// served reads (c.pc set): compiled units from the store's program cache (nil: served by its own decode)
-	cprogs map[authProgKey]*xdProg
+	own    map[authProgKey]bool // served reads (c.pc set): units this request decodes itself (their first sighting)
 	pkey   [32]byte
 	pkeyOK bool
 }
@@ -106852,7 +106768,7 @@ type authWinBody struct {
 type authProgKey struct{ frame, seg int32 }
 
 type authWinProg struct {
-	ops  []xdOp
+	pr   *xdProg
 	dir  []dwDcore_seg
 	size int64
 }
@@ -106975,61 +106891,50 @@ func (b *authWinBody) window(fi int, key authWinKey) error {
 func (b *authWinBody) exec(fi int, p []byte, off int64, keep bool) (int, error) {
 	n := 0
 	for n < len(p) {
-		if b.c.pc != nil {
-			pr, err := b.sharedUnit(fi, off+int64(n))
-			if err != nil {
-				if errors.Is(err, dwDcoreErrWindowFormat) {
-					err = fmt.Errorf("%w: frame %d: %v", errAuthCorrupt, fi, err)
-				}
-				return n, err
-			}
-			if pr != nil {
-				q := p[n:min(len(p), n+int(pr.tpos+pr.span-off-int64(n)))]
-				k, err := xdExecShared(&b.x, pr, b.bases, q, off+int64(n))
-				n += k
-				if err != nil {
-					return n, err
-				}
-				continue
-			}
-		}
-		ops, err := b.unit(fi, off+int64(n), keep)
+		pr, err := b.unit(fi, off+int64(n), keep)
 		if err != nil {
-			if errors.Is(err, dwDcoreErrWindowFormat) {
-				err = fmt.Errorf("%w: frame %d: %v", errAuthCorrupt, fi, err)
-			}
-			return n, err
+			return n, authLongWinErr(fi, err)
 		}
-		k, err := b.x.exec(ops, b.bases, p[n:], off+int64(n))
+		k, err := b.x.run(pr, b.bases, p[n:min(len(p), n+int(pr.tpos+pr.span-off-int64(n)))], off+int64(n))
 		n += k
 		if err != nil {
 			return n, err
-		}
-		if k == 0 {
-			return n, fmt.Errorf("%w: frame %d program does not cover %d", errAuthCorrupt, fi, off+int64(n))
 		}
 	}
 	return n, nil
 }
 
-// unit returns the validated operations that cover target offset off of frame fi.
-func (b *authWinBody) unit(fi int, off int64, keep bool) ([]xdOp, error) {
+// unit returns the lowered program that covers target offset off of frame fi: kept by this body, from the store's
+// program cache (served reads), or decoded.
+func (b *authWinBody) unit(fi int, off int64, keep bool) (*xdProg, error) {
 	key, sg, err := b.unitAt(fi, off)
 	if err != nil {
 		return nil, err
 	}
 	pr, err := b.cached(key, keep, func() (authWinProg, error) {
-		ops, err := b.decodeUnit(key, sg)
+		decode := func() (*xdProg, error) { return b.decodeUnit(key, sg) }
+		var p *xdProg
+		var err error
+		if c := b.c; c.pc != nil && !b.own[key] {
+			if !b.pkeyOK {
+				b.pkey, b.pkeyOK = authProgIdentity(b.rec), true
+			}
+			if p, err = c.pc.loadAs(xdProgKey{b.pkey, key.frame, key.seg}, c.pcScan, c.tag, c.pcGen, c.agen, decode); p == nil && err == nil {
+				if b.own == nil {
+					b.own = map[authProgKey]bool{}
+				}
+				b.own[key] = true
+			}
+		}
+		if p == nil && err == nil {
+			p, err = decode()
+		}
 		if err != nil {
 			return authWinProg{}, err
 		}
-		size := int64(len(ops)) * 64 // an xdOp and its encoding
-		for _, o := range ops {
-			size += int64(len(o.lit))
-		}
-		return authWinProg{ops: ops, size: size}, nil
+		return authWinProg{pr: p, size: p.size()}, nil
 	})
-	return pr.ops, err
+	return pr.pr, err
 }
 
 // unitAt names the program unit covering target offset off of frame fi: the frame (ZW1) or its segment.
@@ -107054,16 +106959,20 @@ func (b *authWinBody) unitAt(fi int, off int64) (authProgKey, dwDcore_seg, error
 }
 
 // decodeUnit decodes and validates unit key (sg: its segment) and counts the work.
-func (b *authWinBody) decodeUnit(key authProgKey, sg dwDcore_seg) ([]xdOp, error) {
-	fi := int(key.frame)
-	at, plen := b.wr.tstart[fi], b.wr.frames[fi].plen
-	var ops []xdOp
+func (b *authWinBody) decodeUnit(key authProgKey, sg dwDcore_seg) (*xdProg, error) {
+	return b.lowerUnit(b.wr, int(key.frame), sg)
+}
+
+// lowerUnit is decodeUnit reading the record through wr.
+func (b *authWinBody) lowerUnit(wr *dwDcoreWRecord, fi int, sg dwDcore_seg) (*xdProg, error) {
+	at, plen := wr.tstart[fi], wr.frames[fi].plen
+	var p *xdProg
 	var err error
-	if b.wr.segmented {
+	if wr.segmented {
 		at, plen = sg.tpos, sg.plen
-		ops, err = b.wr.segmentProgram(sg)
+		p, err = wr.segmentProgram(sg)
 	} else {
-		ops, err = b.wr.program(fi)
+		p, err = wr.frameProgram(fi)
 	}
 	if err != nil {
 		return nil, err
@@ -107073,46 +106982,6 @@ func (b *authWinBody) decodeUnit(key authProgKey, sg dwDcore_seg) ([]xdOp, error
 	if b.c.trace != nil {
 		b.c.trace('p', b.rec.SHA, at, plen)
 	}
-	return ops, nil
-}
-
-// sharedUnit is the unit covering off of frame fi compiled, from this request or the store's program cache;
-// nil when this request serves it from its own decode (first sighting, or no compile).
-func (b *authWinBody) sharedUnit(fi int, off int64) (*xdProg, error) {
-	key, sg, err := b.unitAt(fi, off)
-	if err != nil {
-		return nil, err
-	}
-	if p, ok := b.cprogs[key]; ok {
-		return p, nil
-	}
-	if _, ok := b.progs[key]; ok {
-		return nil, nil
-	}
-	if !b.pkeyOK {
-		b.pkey, b.pkeyOK = authProgIdentity(b.rec), true
-	}
-	p, err := b.c.pc.loadAs(xdProgKey{b.pkey, key.frame, key.seg}, b.c.pcScan, b.c.tag, b.c.pcGen, b.c.agen, func() (*xdProg, error) {
-		ops, err := b.decodeUnit(key, sg)
-		if err != nil {
-			return nil, err
-		}
-		f := xdFrame{tpos: b.wr.tstart[fi], span: b.wr.frames[fi].tlen}
-		if b.wr.segmented {
-			f.tpos, f.span = sg.tpos, sg.tlen
-		}
-		return xdCompile(f, ops), nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	if b.cprogs == nil {
-		b.cprogs = map[authProgKey]*xdProg{}
-	}
-	if len(b.cprogs) >= 64 {
-		clear(b.cprogs)
-	}
-	b.cprogs[key] = p
 	return p, nil
 }
 
@@ -107155,27 +107024,87 @@ type authCopy struct {
 
 const authExecGap = 512 // COPY sources this close are read from their base as one extent
 
-// exec writes p = target[off:off+len(p)) from ops, a contiguous program in target order that starts at or
-// before off; it stops where ops end and returns the bytes produced. Literals are copied directly. COPY
+// exec writes p = target[off:off+len(p)) from ops, a contiguous program without residuals in target order that starts
+// at or before off; it stops where ops end and returns the bytes produced. Literals are copied directly. COPY
 // sources are sorted per base and merged when they overlap or nearly touch, so every needed base interval
 // is requested once, in order, and only the needed intervals are reconstructed below.
 func (x *authExecState) exec(ops []xdOp, bases []authBody, p []byte, off int64) (int, error) {
 	i := sort.Search(len(ops), func(i int) bool { return ops[i].tpos+ops[i].n > off })
-	i0 := i
-	cs := x.cps[:0]
+	x.cps = x.cps[:0]
 	n := 0
 	for ; i < len(ops) && n < len(p); i++ {
 		o := ops[i]
-		skip := off + int64(n) - o.tpos
-		take := int(min(o.n-skip, int64(len(p)-n)))
-		if o.base < 0 {
-			copy(p[n:n+take], o.lit[skip:])
-		} else {
-			cs = append(cs, authCopy{o.base, o.off + skip, int64(take), n})
-		}
-		n += take
+		n += x.op(p[n:], off+int64(n)-o.tpos, o.n, o.base, o.off, o.lit, n)
 	}
-	x.cps = cs
+	return n, x.copies(bases, p)
+}
+
+// run is exec for the lowered unit pr, which holds all of target[off:off+len(p)). It goes in batches of authRunOps
+// operations: sorting the COPYs of a whole frame at once cost more than the joins it found.
+func (x *authExecState) run(pr *xdProg, bases []authBody, p []byte, off int64) (int, error) {
+	done := 0
+	for i := pr.find(off); done < len(p); {
+		x.cps = x.cps[:0]
+		i0, q, n := i, p[done:], 0
+		for ; i < len(pr.rel) && n < len(q) && i-i0 < authRunOps; i++ {
+			tpos, ln, base, from, data := pr.op(i)
+			n += x.op(q[n:], off+int64(n)-tpos, ln, base, from, data, n)
+		}
+		if n == 0 {
+			return done, errDelta
+		}
+		q = q[:n]
+		if err := x.copies(bases, q); err != nil {
+			return done, err
+		}
+		if pr.res != nil { // residual copies: the base bytes are in place, add their residuals
+			for i, at := i0, 0; at < n; i++ {
+				tpos, ln, base, _, data := pr.op(i)
+				skip := off + int64(at) - tpos
+				take := int(min(ln-skip, int64(n-at)))
+				if base >= 0 && data != nil {
+					addBytes(q[at:at+take], data[skip:])
+				}
+				at += take
+			}
+		}
+		done += n
+		off += int64(n)
+	}
+	return done, nil
+}
+
+const authRunOps = 256
+
+// op starts one operation at skip, writing to the front of p, dst bytes into the request: a literal is copied, a
+// COPY listed. It returns the bytes the operation gives.
+func (x *authExecState) op(p []byte, skip, n int64, base int, off int64, lit []byte, dst int) int {
+	take := int(min(n-skip, int64(len(p))))
+	if base < 0 {
+		copy(p[:take], lit[skip:])
+	} else {
+		x.cps = append(x.cps, authCopy{base, off + skip, int64(take), dst})
+	}
+	return take
+}
+
+// addBytes adds r to q bytewise, len(q) bytes of it.
+func addBytes(q, r []byte) {
+	r = r[:len(q)]
+	for len(q) >= 8 { // eight byte sums at once, no carry between them
+		a, b := binary.LittleEndian.Uint64(q), binary.LittleEndian.Uint64(r)
+		const top = 0x8080808080808080
+		binary.LittleEndian.PutUint64(q, (a&^top+b&^top)^((a^b)&top))
+		q, r = q[8:], r[8:]
+	}
+	for k := range q {
+		q[k] += r[k]
+	}
+}
+
+// copies fills p from the bases for the COPYs listed in x.cps.
+func (x *authExecState) copies(bases []authBody, p []byte) error {
+	cs := x.cps
 	if len(cs) > 1 || len(cs) == 1 && cs[0].n > 2*xdPieceSize { // DF125: or one COPY over several pieces
 		slices.SortFunc(cs, func(a, b authCopy) int { return cmp.Or(cmp.Compare(a.base, b.base), cmp.Compare(a.src, b.src)) })
 		// The pin pieces behind these intervals are independent reads: start them together.
@@ -107198,12 +107127,12 @@ func (x *authExecState) exec(ops []xdOp, bases []authBody, p []byte, off int64) 
 		if k == j+1 {
 			c := cs[j]
 			if err := authReadFull(bases[c.base], p[c.dst:c.dst+int(c.n)], c.src); err != nil {
-				return 0, err
+				return err
 			}
 		} else {
 			x.buf = slices.Grow(x.buf[:0], int(hi-lo))[:hi-lo]
 			if err := authReadFull(bases[cs[j].base], x.buf, lo); err != nil {
-				return 0, err
+				return err
 			}
 			for _, c := range cs[j:k] {
 				copy(p[c.dst:c.dst+int(c.n)], x.buf[c.src-lo:])
@@ -107211,20 +107140,7 @@ func (x *authExecState) exec(ops []xdOp, bases []authBody, p []byte, off int64) 
 		}
 		j = k
 	}
-	// residual copies: the base bytes are in place, add their residuals
-	for at := 0; i0 < i; i0++ {
-		o := ops[i0]
-		skip := off + int64(at) - o.tpos
-		take := int(min(o.n-skip, int64(len(p)-at)))
-		if o.res != nil {
-			q, r := p[at:at+take], o.res[skip:]
-			for k := range q {
-				q[k] += r[k]
-			}
-		}
-		at += take
-	}
-	return n, nil
+	return nil
 }
 
 func authReadFull(b authBody, p []byte, off int64) error {
@@ -107480,8 +107396,8 @@ type authLongKey struct {
 }
 
 type authLongTail struct {
-	k   authLongKey
-	ops []xdOp
+	k  authLongKey
+	pr *xdProg
 }
 
 type authLong struct {
@@ -107805,79 +107721,48 @@ func (x *authLong) winRecord(d *authWinBody) *dwDcoreWRecord {
 	return &w
 }
 
-// program returns the operations of unit u of d: compiled, from the store's program cache, or decoded.
-func (x *authLong) program(d authBody, u authLongUnit) (*xdProg, []xdOp, error) {
+// program returns unit u of d lowered: kept from the last window, from the store's program cache, or decoded.
+func (x *authLong) program(d authBody, u authLongUnit) (*xdProg, error) {
 	key := authLongKey{d, u.frame, u.seg}
-	var ops []xdOp
 	x.mu.Lock()
 	for _, t := range x.tails {
 		if t.k == key {
-			ops = t.ops
+			x.mu.Unlock()
+			return t.pr, nil
 		}
 	}
 	x.mu.Unlock()
-	if ops != nil {
-		return nil, ops, nil
-	}
-	var decode func() ([]xdOp, error)
-	var id func() [32]byte
-	f := xdFrame{tpos: u.tpos, span: u.tlen}
+	var decode func() (*xdProg, error)
+	var rec *authRecord
 	switch d := d.(type) {
 	case *authDeltaBody:
-		id = func() [32]byte { return x.progID(d, d.rec) }
-		decode = func() ([]xdOp, error) {
+		rec = d.rec
+		decode = func() (*xdProg, error) {
 			i, f := int(u.frame), d.hdr.frames[u.frame]
 			q, buf := *d.blob, make([]byte, f.plen)
 			q.lastI, q.last = -1, nil
 			if _, err := q.ReadAt(buf, f.poff); err != nil && err != io.EOF {
 				return nil, err
 			}
-			ops, err := xdDecodeFrameWith(&d.hdr, i, buf, func(segs []xdDictSeg) ([]byte, error) { return x.dict(d, segs) })
+			p, err := xdLowerFrame(&d.hdr, i, buf, func(segs []xdDictSeg) ([]byte, error) { return x.dict(d, segs) })
 			if err == nil {
 				d.noteFrame(i)
 			}
-			return ops, err
+			return p, err
 		}
 	case *authWinBody:
-		id = func() [32]byte { return x.progID(d, d.rec) }
-		decode = func() (ops []xdOp, err error) {
-			plen := d.wr.frames[u.frame].plen
-			if u.seg > 0 {
-				plen = u.sg.plen
-				ops, err = x.winRecord(d).segmentProgram(u.sg)
-			} else {
-				ops, err = x.winRecord(d).program(int(u.frame))
-			}
-			if err != nil {
-				return nil, authLongWinErr(int(u.frame), err)
-			}
-			d.c.st.progs.Add(1)
-			d.c.st.progBytes.Add(plen)
-			if d.c.trace != nil {
-				d.c.trace('p', d.rec.SHA, u.tpos, plen)
-			}
-			return ops, nil
+		rec = d.rec
+		decode = func() (*xdProg, error) {
+			p, err := d.lowerUnit(x.winRecord(d), int(u.frame), u.sg)
+			return p, authLongWinErr(int(u.frame), err)
 		}
 	}
-	c := x.c
-	if c.pc != nil {
-		pr, err := c.pc.loadAs(xdProgKey{id(), u.frame, u.seg}, c.pcScan, c.tag, c.pcGen, c.agen, func() (_ *xdProg, err error) {
-			if ops, err = decode(); err != nil {
-				return nil, err
-			}
-			return xdCompile(f, ops), nil
-		})
-		if pr != nil || err != nil {
-			return pr, nil, err
+	if c := x.c; c.pc != nil {
+		if p, err := c.pc.loadAs(xdProgKey{x.progID(d, rec), u.frame, u.seg}, c.pcScan, c.tag, c.pcGen, c.agen, decode); p != nil || err != nil {
+			return p, err
 		}
 	}
-	if ops == nil {
-		var err error
-		if ops, err = decode(); err != nil {
-			return nil, nil, err
-		}
-	}
-	return nil, ops, nil
+	return decode()
 }
 
 // progID is the program cache identity of rec, computed once per body.
@@ -107974,7 +107859,7 @@ func (x *authLong) fillDelta(d authBody, bases []authBody, exts []authLongExt) e
 
 // step decodes unit u of d, writes the literals and residuals exts ask of it, and returns its copies.
 func (x *authLong) step(d authBody, in *authLongBases, u authLongUnit, exts []authLongExt) ([]authLongCopy, error) {
-	pr, ops, err := x.program(d, u)
+	pr, err := x.program(d, u)
 	if err != nil {
 		return nil, err
 	}
@@ -107984,11 +107869,9 @@ func (x *authLong) step(d authBody, in *authLongBases, u authLongUnit, exts []au
 		last++
 	}
 	lo, hi := max(u.tpos, exts[ei].off), min(u.tpos+u.tlen, exts[last].off+int64(len(exts[last].p)))
-	n := len(ops)
-	if pr != nil {
-		n = len(pr.rel)
-	}
-	cs := make([]authLongCopy, 0, n+n/8+8)
+	from := pr.find(lo)
+	to := pr.find(hi-1) + 1
+	cs := make([]authLongCopy, 0, (to-from)+(to-from)/8+8)
 	var hint [xdMaxBases]int
 	done := lo
 	// put executes the bytes [a, b) of an operation, all inside extent k.
@@ -108046,43 +107929,22 @@ func (x *authLong) step(d authBody, in *authLongBases, u authLongUnit, exts []au
 		}
 		return nil
 	}
-	if pr != nil {
-		for i := range pr.rel {
-			n := pr.span - int64(pr.rel[i])
-			if i+1 < len(pr.rel) {
-				n = int64(pr.rel[i+1] - pr.rel[i])
-			}
-			var data []byte
-			if a := pr.dat[i]; a != xdNoData {
-				data = pr.data[a : int64(a)+n]
-			}
-			if err := op(pr.tpos+int64(pr.rel[i]), n, int(pr.base[i]), pr.off[i], data); err != nil {
-				return nil, err
-			}
-		}
-	} else {
-		for i := range ops {
-			o := &ops[i]
-			data := o.res
-			if o.base < 0 {
-				data = o.lit
-			}
-			if err := op(o.tpos, o.n, o.base, o.off, data); err != nil {
-				return nil, err
-			}
+	for i := from; i < to; i++ {
+		if err := op(pr.op(i)); err != nil {
+			return nil, err
 		}
 	}
 	if done != hi {
 		return nil, errDelta
 	}
-	if ops != nil && u.last && hi < u.tpos+u.tlen { // the next window or batch starts inside this unit
+	if u.last && hi < u.tpos+u.tlen { // the next window or batch starts inside this unit
 		key := authLongKey{d, u.frame, u.seg}
 		x.mu.Lock()
 		if !slices.ContainsFunc(x.tails, func(t authLongTail) bool { return t.k == key }) {
 			if len(x.tails) == authLongTails {
 				x.tails = append(x.tails[:0], x.tails[1:]...)
 			}
-			x.tails = append(x.tails, authLongTail{key, ops})
+			x.tails = append(x.tails, authLongTail{key, pr})
 		}
 		x.mu.Unlock()
 	}
@@ -108188,15 +108050,7 @@ func authLongApply(cs []authLongCopy, src []byte, exts []authLongExt) {
 			copy(d, s)
 			continue
 		}
-		for len(s) >= 8 && len(d) >= 8 { // eight byte sums at once, no carry between them
-			a, b := binary.LittleEndian.Uint64(s), binary.LittleEndian.Uint64(d)
-			const top = 0x8080808080808080
-			binary.LittleEndian.PutUint64(d, (a&^top+b&^top)^((a^b)&top))
-			s, d = s[8:], d[8:]
-		}
-		for k := range d {
-			d[k] += s[k]
-		}
+		addBytes(d, s)
 	}
 }
 
@@ -109215,7 +109069,7 @@ type authPoolEnt struct {
 	sha     [32]byte
 	data    []byte
 	frame   authFrameKey
-	ops     []xdOp
+	prog    *xdProg
 	n       int64
 	isFrame bool
 }
@@ -109289,7 +109143,7 @@ type authFrameKey struct {
 
 type authFrameFlight struct {
 	done chan struct{}
-	ops  []xdOp
+	p    *xdProg
 	err  error
 }
 
@@ -109303,46 +109157,45 @@ func (p *authPiecePool) hasFrame(k authFrameKey) bool {
 	return p.frames[k] != nil || p.fly[k] != nil
 }
 
-// loadFrame returns frame k's kept program, waits for a decode of k in flight, or runs decode (which
-// returns the program and its size) and keeps its result when it succeeds (DF97).
+// loadFrame returns frame k's kept program, waits for a decode of k in flight, or runs decode and keeps its result when it succeeds (DF97).
 //
 // A frame's program is a pure function of its envelope's pieces, each read and checked against its digest
 // in this pass, and, for a primed frame, of bases the envelope names by digest: a dependent's proof would
 // decode the same program from the same verified bytes. Every body is still reconstructed and
 // digest-checked by its own proof, and every frame a proof needs is decoded in the pass by the first proof
 // that reads it. A failed decode is never kept: a waiter decodes again and sees the failure itself.
-func (p *authPiecePool) loadFrame(k authFrameKey, decode func() ([]xdOp, int64, error)) ([]xdOp, error) {
+func (p *authPiecePool) loadFrame(k authFrameKey, decode func() (*xdProg, error)) (*xdProg, error) {
 	p.mu.Lock()
 	if e := p.frames[k]; e != nil {
 		p.flru.MoveToBack(e)
 		p.mu.Unlock()
-		return e.Value.(*authPoolEnt).ops, nil
+		return e.Value.(*authPoolEnt).prog, nil
 	}
 	if f := p.fly[k]; f != nil {
 		p.mu.Unlock()
 		<-f.done
 		if f.err == nil {
-			return f.ops, nil
+			return f.p, nil
 		}
-		ops, _, err := decode()
-		return ops, err
+		return decode()
 	}
 	f := &authFrameFlight{done: make(chan struct{})}
 	p.fly[k] = f
 	p.mu.Unlock()
-	ops, n, err := decode()
-	f.ops, f.err = ops, err
+	f.p, f.err = decode()
 	p.mu.Lock()
 	delete(p.fly, k)
-	if err == nil && n <= p.cap && p.frames[k] == nil {
-		p.frames[k] = p.flru.PushBack(&authPoolEnt{frame: k, ops: ops, n: n, isFrame: true})
-		p.used += n
-		p.fused += n
-		p.evictLocked()
+	if f.err == nil && p.frames[k] == nil {
+		if n := f.p.size(); n <= p.cap {
+			p.frames[k] = p.flru.PushBack(&authPoolEnt{frame: k, prog: f.p, n: n, isFrame: true})
+			p.used += n
+			p.fused += n
+			p.evictLocked()
+		}
 	}
 	p.mu.Unlock()
 	close(f.done)
-	return ops, err
+	return f.p, f.err
 }
 
 // ---- admission, migration and reversion ---------------------------------------
@@ -135303,50 +135156,77 @@ func (w *dwDcoreWRecord) segments(i int) ([]dwDcore_seg, error) {
 	return segs, nil
 }
 
-// segmentOps validates segment sg and calls fn for each of its operations (see parseOps; a ZW3 residual
-// copy carries its residual in res).
-func (w *dwDcoreWRecord) segmentOps(sg dwDcore_seg, fn func(xdOp) error) error {
+// segmentProgram validates and lowers segment sg (a ZW3 segment may hold residual copies).
+func (w *dwDcoreWRecord) segmentProgram(sg dwDcore_seg) (*xdProg, error) {
 	if w.coded {
 		payload := make([]byte, sg.plen)
 		if _, err := dwDcore_readFull(w.r, payload, sg.poff); err != nil {
-			return err
+			return nil, err
 		}
 		h := xdHeader{ver: xdVersionLZRC, size: w.Size, bases: []xdBaseRef{{w.BaseSHA, w.BaseSize}},
 			frames: []xdFrame{{tpos: sg.tpos, span: sg.tlen, mode: sg.mode, plen: sg.plen}}}
-		ops, err := xdDecodeFrameWith(&h, 0, payload, nil)
+		p, err := xdLowerFrame(&h, 0, payload, nil)
 		if err != nil {
+			return nil, dwDcoreErrWindowFormat
+		}
+		return p, nil
+	}
+	return w.lower(sg.poff, sg.plen, sg.tpos, sg.tlen, sg.mode)
+}
+
+// frameProgram validates and lowers frame i of a ZW1 record.
+func (w *dwDcoreWRecord) frameProgram(i int) (*xdProg, error) {
+	f := w.frames[i]
+	return w.lower(w.pstart[i], f.plen, w.tstart[i], f.tlen, f.mode)
+}
+
+// lower validates and lowers a stored program in the ZW1 coding.
+func (w *dwDcoreWRecord) lower(off, plen, tpos, tlen int64, mode byte) (*xdProg, error) {
+	prog, err := w.unpack(off, plen, tlen, mode)
+	if err != nil {
+		return nil, err
+	}
+	var ops []xdOp
+	if err := w.parseOps(prog, tpos, tlen, func(o xdOp) error {
+		if len(ops) >= xdMaxOps {
 			return dwDcoreErrWindowFormat
 		}
-		for _, o := range ops {
-			if err := fn(o); err != nil {
-				return err
-			}
-		}
+		ops = append(ops, o)
 		return nil
+	}); err != nil {
+		return nil, err
 	}
-	prog, err := w.unpack(sg.poff, sg.plen, sg.tlen, sg.mode)
-	if err != nil {
-		return err
+	p := xdCompile(xdFrame{tpos: tpos, span: tlen}, ops)
+	if p == nil {
+		return nil, dwDcoreErrWindowFormat
 	}
-	return w.parseOps(prog, sg.tpos, sg.tlen, fn)
+	return p, nil
 }
 
 // frameOps validates frame i and calls fn for each of its operations in target order.
 func (w *dwDcoreWRecord) frameOps(i int, fn func(xdOp) error) error {
-	f := w.frames[i]
-	if f.mode != 2 {
-		prog, err := w.unpack(w.pstart[i], f.plen, f.tlen, f.mode)
-		if err != nil {
-			return err
+	run := func(p *xdProg, err error) error {
+		for k := 0; err == nil && k < len(p.rel); k++ {
+			o := xdOp{}
+			var data []byte
+			if o.tpos, o.n, o.base, o.off, data = p.op(k); o.base < 0 {
+				o.lit = data
+			} else {
+				o.res = data
+			}
+			err = fn(o)
 		}
-		return w.parseOps(prog, w.tstart[i], f.tlen, fn)
+		return err
+	}
+	if w.frames[i].mode != 2 {
+		return run(w.frameProgram(i))
 	}
 	segs, err := w.segments(i)
 	if err != nil {
 		return err
 	}
 	for _, sg := range segs {
-		if err := w.segmentOps(sg, fn); err != nil {
+		if err := run(w.segmentProgram(sg)); err != nil {
 			return err
 		}
 	}
@@ -135369,11 +135249,6 @@ func dwDcore_collectOps(visit func(func(xdOp) error) error) ([]xdOp, error) {
 // program returns frame i's validated operations; literals alias the inflated programs.
 func (w *dwDcoreWRecord) program(i int) ([]xdOp, error) {
 	return dwDcore_collectOps(func(fn func(xdOp) error) error { return w.frameOps(i, fn) })
-}
-
-// segmentProgram is program for one segment of a ZW2 frame.
-func (w *dwDcoreWRecord) segmentProgram(sg dwDcore_seg) ([]xdOp, error) {
-	return dwDcore_collectOps(func(fn func(xdOp) error) error { return w.segmentOps(sg, fn) })
 }
 
 // decodeFrame reconstructs one frame into out (len == frame target length)
