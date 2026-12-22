@@ -127963,9 +127963,9 @@ func (c *authCtx) newJoint(rec *authRecord, blob *pieceSeq, depth int) (authBody
 // ---- planning --------------------------------------------------------------------
 //
 // jointOpts offers blocks after every pairwise option is known. The cheapest single-base deltas between live contents of
-// ordinary size, whichever way they point, span each family with a tree; what is already the family's base stays its base,
-// so that an arriving version adds one edit and moves nothing else. The search takes a block as a whole (searchJoint) and prices it like
-// any selection: its bytes once, every member's record, reads and writes.
+// ordinary size, whichever way they point, span each family with a tree; what is already the family's base stays its base.
+// A version that arrives starts as a plain delta and joins a block when that pays for the records and proofs it moves. The search
+// takes an offer as a whole (searchJoint) and prices it like any selection: a block's bytes once, every member's record, reads and writes.
 
 const (
 	jhPlanEdge    = 32 << 10 // longest delta (stored bytes) worth an edit: a larger one gains nothing from company

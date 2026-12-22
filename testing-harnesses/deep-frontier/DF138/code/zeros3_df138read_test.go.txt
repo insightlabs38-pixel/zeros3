@@ -64,10 +64,12 @@ func TestDF138Read(t *testing.T) {
 		if purge {
 			s.purgeReadCaches()
 			c := &refPageCache // decoded reference pages (DF132) are no part of the store's own purge
-			c.mu.Lock()
-			c.m, c.n = map[refPageKey]*list.Element{}, 0
-			c.lru.Init()
-			c.mu.Unlock()
+			if os.Getenv("DF138_KEEPREF") == "" {
+				c.mu.Lock()
+				c.m, c.n = map[refPageKey]*list.Element{}, 0
+				c.lru.Init()
+				c.mu.Unlock()
+			}
 		}
 		t0 := time.Now()
 		rd := s.openObjectReader(lm.man, byteRange{off, off + n - 1})
