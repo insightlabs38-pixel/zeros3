@@ -1,0 +1,24 @@
+=== RUN   TestBacklogSegmentScanLargeUnitOrdinals
+--- PASS: TestBacklogSegmentScanLargeUnitOrdinals (0.14s)
+=== RUN   TestDF67AdoptedSegmentSeals
+--- PASS: TestDF67AdoptedSegmentSeals (0.96s)
+=== RUN   TestP1C_SmallPutUsesSegmentAndSurvivesRestart
+--- PASS: TestP1C_SmallPutUsesSegmentAndSurvivesRestart (0.00s)
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/partial-record-header
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-without-payload
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-and-partial-payload
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/complete-record-wrong-digest
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/zero-filled-hole
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/absurd-length
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/garbage
+--- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords (0.07s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/partial-record-header (0.01s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-without-payload (0.01s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-and-partial-payload (0.01s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/complete-record-wrong-digest (0.01s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/zero-filled-hole (0.01s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/absurd-length (0.01s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/garbage (0.01s)
+PASS
+segment-retire=0

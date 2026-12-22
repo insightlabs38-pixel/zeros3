@@ -1,0 +1,18 @@
+=== RUN   TestBacklogSegScan
+=== RUN   TestBacklogSegScan/64-64
+    zeros3_backlog_segscan_lab_test.go:65: n=64 bytes=5136 elapsed=40.691µs allocated=15376 mallocs=25 capacity=73 rows=a1c919a74f43b26484b42a9bcdeb220136c2c29595222e048a2ee29e5a5a2c5d
+=== RUN   TestBacklogSegScan/4096-64
+    zeros3_backlog_segscan_lab_test.go:65: n=4096 bytes=327696 elapsed=1.250336ms allocated=1467504 mallocs=50 capacity=4242 rows=86a91908af097c34ba2f67a38d99788a0b90323c0cbbfc3560dae536dfc5e135
+=== RUN   TestBacklogSegScan/65536-64
+    zeros3_backlog_segscan_lab_test.go:65: n=65536 bytes=5242896 elapsed=18.675951ms allocated=13909016 mallocs=313 capacity=65536 rows=db4f89d2095db5091011fdb0e04f5e9b8e579481d929b48d8387aac98ce5a145
+=== RUN   TestBacklogSegScan/250000-64
+    zeros3_backlog_segscan_lab_test.go:65: n=250000 bytes=20000016 elapsed=90.213888ms allocated=51324184 mallocs=1129 capacity=250000 rows=361da30427fa26fb091dcf65541f25cae593f27a4a996f4e0e0d7d1e0fcc1e04
+=== RUN   TestBacklogSegScan/4096-4096
+    zeros3_backlog_segscan_lab_test.go:65: n=4096 bytes=16842768 elapsed=15.134993ms allocated=1631344 mallocs=50 capacity=4242 rows=76fbe3e1941cad2b0c91ab600cce4415fc3900790012f4f38c0219c0c3f5375f
+--- PASS: TestBacklogSegScan (0.31s)
+    --- PASS: TestBacklogSegScan/64-64 (0.00s)
+    --- PASS: TestBacklogSegScan/4096-64 (0.01s)
+    --- PASS: TestBacklogSegScan/65536-64 (0.05s)
+    --- PASS: TestBacklogSegScan/250000-64 (0.21s)
+    --- PASS: TestBacklogSegScan/4096-4096 (0.04s)
+PASS

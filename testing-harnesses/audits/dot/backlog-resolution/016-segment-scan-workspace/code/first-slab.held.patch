@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16154,6 +16154,13 @@
+ 		}
+ 		return hi-lo >= need
+ 	}
++	// Many tiny records can grow a large contiguous vector several times.
++	// Keep independently bounded slabs while scanning, then assemble the
++	// exact-size result once. Small segments retain ordinary append growth.
++	const scanSlab = 4096
++	var slabs [][]packEntry
++	var chunk []packEntry
++	count := 0
+ 	for fill(int(rh)) {
+ 		hb := buf[lo : lo+int(rh)]
+ 		e := packEntry{v2: sc.v2}
+@@ -16188,12 +16195,27 @@
+ 		}
+ 		e.off = uint64(sc.valid) + uint64(rh)
+ 		if p := buf[lo+int(rh) : lo+int(rh)+int(e.stored)]; len(p) >= txnFixedBytes && string(p[:4]) == txnMagic {
+-			sc.units = append(sc.units, int32(len(sc.entries)))
++			sc.units = append(sc.units, int32(count))
+ 		}
+-		sc.entries = append(sc.entries, e)
++		if len(chunk) == scanSlab {
++			slabs = append(slabs, chunk)
++			chunk = make([]packEntry, 0, scanSlab)
++		}
++		chunk = append(chunk, e)
++		count++
+ 		sc.valid += rh + int64(e.stored)
+ 		lo += int(rh) + int(e.stored)
+ 	}
++	if len(slabs) == 0 {
++		sc.entries = chunk
++	} else {
++		sc.entries = make([]packEntry, 0, count)
++		for _, rows := range slabs {
++			sc.entries = append(sc.entries, rows...)
++		}
++		sc.entries = append(sc.entries, chunk...)
++	}
++
+ 	// A pack index cannot repeat a digest and the writer never emits one: a
+ 	// repeated digest ends the valid prefix like any other invalid record.
+ 	var set packDigestSet

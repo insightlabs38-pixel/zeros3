@@ -1,0 +1,27 @@
+=== RUN   TestBacklogSegScan
+=== RUN   TestBacklogSegScan/64-64
+    zeros3_backlog_segscan_lab_test.go:65: n=64 bytes=5136 elapsed=43.746µs allocated=15376 mallocs=25 capacity=73 rows=a1c919a74f43b26484b42a9bcdeb220136c2c29595222e048a2ee29e5a5a2c5d
+=== RUN   TestBacklogSegScan/4096-64
+    zeros3_backlog_segscan_lab_test.go:65: n=4096 bytes=327696 elapsed=2.144138ms allocated=1467504 mallocs=50 capacity=4242 rows=86a91908af097c34ba2f67a38d99788a0b90323c0cbbfc3560dae536dfc5e135
+=== RUN   TestBacklogSegScan/4097-64
+    zeros3_backlog_segscan_lab_test.go:65: n=4097 bytes=327776 elapsed=937.476µs allocated=1483888 mallocs=50 capacity=4242 rows=d5d385c38f646711fa21a280475e32ee0e6c91530da0daf276b65562e6ad60cb
+=== RUN   TestBacklogSegScan/4243-64
+    zeros3_backlog_segscan_lab_test.go:65: n=4243 bytes=339456 elapsed=928.083µs allocated=1729960 mallocs=53 capacity=4243 rows=282eae45a340fc6ea921d3cd31e1d6990e6cf2cb61765d82e14312c9917ddbc1
+=== RUN   TestBacklogSegScan/8193-64
+    zeros3_backlog_segscan_lab_test.go:65: n=8193 bytes=655456 elapsed=2.707582ms allocated=2705232 mallocs=71 capacity=8193 rows=35519c9fe4ac86cb5d11b642b7bfc843480f0e81e3e31a429f51b1204f493886
+=== RUN   TestBacklogSegScan/65536-64
+    zeros3_backlog_segscan_lab_test.go:65: n=65536 bytes=5242896 elapsed=20.1128ms allocated=13909000 mallocs=312 capacity=65536 rows=db4f89d2095db5091011fdb0e04f5e9b8e579481d929b48d8387aac98ce5a145
+=== RUN   TestBacklogSegScan/250000-64
+    zeros3_backlog_segscan_lab_test.go:65: n=250000 bytes=20000016 elapsed=97.919351ms allocated=51094904 mallocs=1128 capacity=250000 rows=361da30427fa26fb091dcf65541f25cae593f27a4a996f4e0e0d7d1e0fcc1e04
+=== RUN   TestBacklogSegScan/4096-4096
+    zeros3_backlog_segscan_lab_test.go:65: n=4096 bytes=16842768 elapsed=14.507153ms allocated=1631344 mallocs=50 capacity=4242 rows=76fbe3e1941cad2b0c91ab600cce4415fc3900790012f4f38c0219c0c3f5375f
+--- PASS: TestBacklogSegScan (0.34s)
+    --- PASS: TestBacklogSegScan/64-64 (0.00s)
+    --- PASS: TestBacklogSegScan/4096-64 (0.01s)
+    --- PASS: TestBacklogSegScan/4097-64 (0.01s)
+    --- PASS: TestBacklogSegScan/4243-64 (0.00s)
+    --- PASS: TestBacklogSegScan/8193-64 (0.01s)
+    --- PASS: TestBacklogSegScan/65536-64 (0.05s)
+    --- PASS: TestBacklogSegScan/250000-64 (0.22s)
+    --- PASS: TestBacklogSegScan/4096-4096 (0.04s)
+PASS
