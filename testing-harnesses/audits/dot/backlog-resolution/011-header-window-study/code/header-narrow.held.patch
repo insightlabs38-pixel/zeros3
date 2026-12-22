@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -4336,11 +4336,30 @@
+ 			if oi+1 < len(entries) {
+ 				next = int64(entries[oi+1].off) - entries[oi+1].recHdr()
+ 			}
+-			if next >= 0 && next-hdr < window/2 { // neighbours are close: read them together
++			gap := int64(window / 2)
++			if f.body == nil {
++				gap = 16 << 10
++			}
++			if next >= 0 && next-hdr < gap { // neighbours are close: read them together
+ 				if win == nil {
+ 					win = make([]byte, window)
+ 				}
+-				n, rerr := readAt(win, hdr)
++				buf := win
++				if f.body == nil {
++					// On local files read only through the last header included
++					// in this group. Leave the remote forward windows intact.
++					prev, end := hdr, hdr+h
++					for j := oi + 1; j < len(entries); j++ {
++						e := entries[j]
++						at := int64(e.off) - e.recHdr()
++						if at-prev >= gap || at+e.recHdr() > hdr+window {
++							break
++						}
++						prev, end = at, at+e.recHdr()
++					}
++					buf = win[:end-hdr]
++				}
++				n, rerr := readAt(buf, hdr)
+ 				if rerr != nil && rerr != io.EOF || int64(n) < h {
+ 					fail(oi, fmt.Errorf("pack: reading record %d header: %w", oi, cmp.Or(rerr, io.ErrUnexpectedEOF)))
+ 					continue

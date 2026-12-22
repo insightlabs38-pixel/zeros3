@@ -1,0 +1,19 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkBacklogLocatorPoint
+BenchmarkBacklogLocatorPoint/resident-limit-0
+BenchmarkBacklogLocatorPoint/resident-limit-0/hits
+BenchmarkBacklogLocatorPoint/resident-limit-0/hits-3    	 5246965	        47.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBacklogLocatorPoint/resident-limit-0/misses
+BenchmarkBacklogLocatorPoint/resident-limit-0/misses-3  	10084268	        25.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBacklogLocatorPoint/resident-limit-0/mixed
+BenchmarkBacklogLocatorPoint/resident-limit-0/mixed-3   	 6048015	        50.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBacklogLocatorPoint/resident-limit-64
+BenchmarkBacklogLocatorPoint/resident-limit-64/hits
+BenchmarkBacklogLocatorPoint/resident-limit-64/hits-3   	 1222050	       207.0 ns/op	     137 B/op	       2 allocs/op
+BenchmarkBacklogLocatorPoint/resident-limit-64/misses
+BenchmarkBacklogLocatorPoint/resident-limit-64/misses-3 	 3823356	        94.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBacklogLocatorPoint/resident-limit-64/mixed
+BenchmarkBacklogLocatorPoint/resident-limit-64/mixed-3  	 1270729	       185.9 ns/op	     103 B/op	       1 allocs/op
+PASS

@@ -1,0 +1,15 @@
+=== RUN   TestBacklogHeaderReadAccounting
+=== RUN   TestBacklogHeaderReadAccounting/65536-64
+    zeros3_backlog_header_lab_test.go:67: pack=2845e3a16793b30b9965dfa6d3c687c590da5f6ddf0b10e69f0af46be5587e29 checks=10 elapsed=56.142423ms rchar=86495635 syscr=363 read_bytes=0
+=== RUN   TestBacklogHeaderReadAccounting/4096-4096
+    zeros3_backlog_header_lab_test.go:67: pack=25ec7f2369f0cbe1b42eaf975d5c766c698ecc3925292f714eb180ecb7cfa7ef checks=10 elapsed=21.969113ms rchar=167936912 syscr=672 read_bytes=0
+=== RUN   TestBacklogHeaderReadAccounting/1024-16384
+    zeros3_backlog_header_lab_test.go:67: pack=a10cbad9f06236ff9c1b9d21f6951106967ad899fe5f5f4d9954724b1f6ee36a checks=10 elapsed=16.195005ms rchar=157983633 syscr=672 read_bytes=0
+=== RUN   TestBacklogHeaderReadAccounting/256-65536
+    zeros3_backlog_header_lab_test.go:67: pack=a29444568c82ee2f1f3c1703ec80cecce1dbf6b673f56606e4b2eebc4e0eff66 checks=10 elapsed=11.080393ms rchar=126004113 syscr=672 read_bytes=0
+--- PASS: TestBacklogHeaderReadAccounting (0.19s)
+    --- PASS: TestBacklogHeaderReadAccounting/65536-64 (0.08s)
+    --- PASS: TestBacklogHeaderReadAccounting/4096-4096 (0.04s)
+    --- PASS: TestBacklogHeaderReadAccounting/1024-16384 (0.04s)
+    --- PASS: TestBacklogHeaderReadAccounting/256-65536 (0.03s)
+PASS

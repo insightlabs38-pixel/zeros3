@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5501,10 +5501,34 @@
+ }
+ 
+ func (st *packState) lookup(sum [32]byte) (packLoc, bool) {
+-	if r := st.best(&sum); r != nil {
+-		return r.loc(), true
++	// A point caller only needs a location, not an owned locator row.
++	// Preserve oldest-level ties and early hot termination; keep the run
++	// value on this stack instead of allocating an escaping *locRec.
++	var best packLoc
++	found := false
++	for _, ix := range st.levels {
++		var loc packLoc
++		if ix.run != nil {
++			r, ok := st.runFindValue(ix.run, &sum)
++			if !ok {
++				continue
++			}
++			loc = r.loc()
++		} else {
++			r := st.find(ix, &sum)
++			if r == nil {
++				continue
++			}
++			loc = r.loc()
++		}
++		if !found || loc.tier < best.tier {
++			best, found = loc, true
++			if loc.tier == tierHot {
++				break
++			}
++		}
+ 	}
+-	return packLoc{}, false
++	return best, found
+ }
+ 
+ // appendLocs appends every indexed copy of a chunk in preference order:
+@@ -6591,18 +6615,27 @@
+ 
+ // runFind is st.find for a run level: the first live bound row of sum.
+ func (st *packState) runFind(lv *locRunLevel, sum *[32]byte) *locRec {
++	if r, ok := st.runFindValue(lv, sum); ok {
++		return &r
++	}
++	return nil
++}
++
++func (st *packState) runFindValue(lv *locRunLevel, sum *[32]byte) (locRec, bool) {
+ 	var buf [4]locRec
+ 	rows, fb := lv.rows(sum, buf[:0])
+ 	if fb != nil {
+-		return st.find(fb, sum)
++		if r := st.find(fb, sum); r != nil {
++			return *r, true
++		}
++		return locRec{}, false
+ 	}
+ 	for i := range rows {
+ 		if st.recLive(&rows[i]) {
+-			r := rows[i]
+-			return &r
++			return rows[i], true
+ 		}
+ 	}
+-	return nil
++	return locRec{}, false
+ }
+ 
+ // runCursor streams a run level's bound rows in digest order for a merge or

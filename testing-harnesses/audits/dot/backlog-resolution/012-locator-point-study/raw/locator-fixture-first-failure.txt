@@ -1,0 +1,12 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkBacklogLocatorPoint
+BenchmarkBacklogLocatorPoint/resident-limit-0
+    zeros3_backlog_locator_lab_test.go:114: lookup mismatch 32
+--- FAIL: BenchmarkBacklogLocatorPoint/resident-limit-0
+BenchmarkBacklogLocatorPoint/resident-limit-64
+    zeros3_backlog_locator_lab_test.go:114: lookup mismatch 32
+--- FAIL: BenchmarkBacklogLocatorPoint/resident-limit-64
+--- FAIL: BenchmarkBacklogLocatorPoint
+FAIL
