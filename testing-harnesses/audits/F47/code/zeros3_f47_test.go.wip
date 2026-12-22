@@ -1,0 +1,427 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+// ---- F47: pack protection sets ---------------------------------------------------------------------------
+
+// f47SlowMul is GF(2^8) multiplication by shift-and-add, independent of the engine's log tables.
+func f47SlowMul(a, b byte) byte {
+	var p byte
+	for b != 0 {
+		if b&1 != 0 {
+			p ^= a
+		}
+		hi := a & 0x80
+		a <<= 1
+		if hi != 0 {
+			a ^= 0x1d
+		}
+		b >>= 1
+	}
+	return p
+}
+
+func f47SlowInv(a byte) byte {
+	for b := 1; b < 256; b++ {
+		if f47SlowMul(a, byte(b)) == 1 {
+			return byte(b)
+		}
+	}
+	panic("no inverse")
+}
+
+// TestF47ProtectCodeMDS checks the generator against an independent reference (shift-and-add arithmetic and
+// brute-force inverses) and, for every geometry the audit uses, that every k of the k+m columns decode:
+// every erasure pattern of up to m columns is rebuilt exactly from random data and rejected beyond m.
+func TestF47ProtectCodeMDS(t *testing.T) {
+	r := rand.New(rand.NewPCG(47, 1))
+	for _, g := range [][2]int{{2, 1}, {3, 1}, {2, 2}, {4, 2}, {6, 3}, {8, 1}, {8, 2}, {6, 4}, {10, 4}, {12, 4}} {
+		k, m := g[0], g[1]
+		code, err := newProtCode(k, m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i := range m {
+			for j := range k {
+				if want := f47SlowInv(byte(k+i) ^ byte(j)); code.rows[k+i][j] != want {
+					t.Fatalf("k=%d m=%d: coefficient [%d][%d] = %d, reference %d", k, m, i, j, code.rows[k+i][j], want)
+				}
+			}
+		}
+		data := make([][]byte, k)
+		for j := range data {
+			data[j] = make([]byte, 97+j%3) // unequal lengths: zero padding in arithmetic
+			for x := range data[j] {
+				data[j][x] = byte(r.Uint32())
+			}
+		}
+		parity := make([][]byte, m)
+		for i := range parity {
+			parity[i] = make([]byte, 99)
+		}
+		code.encode(data, parity)
+		for i := range m { // reference parity
+			for x := 0; x < 99; x++ {
+				var v byte
+				for j := range k {
+					if x < len(data[j]) {
+						v ^= f47SlowMul(f47SlowInv(byte(k+i)^byte(j)), data[j][x])
+					}
+				}
+				if parity[i][x] != v {
+					t.Fatalf("k=%d m=%d parity %d byte %d differs from reference", k, m, i, x)
+				}
+			}
+		}
+		cols := make([][]byte, k+m)
+		for j := range k {
+			cols[j] = append(bytes.Clone(data[j]), make([]byte, 99-len(data[j]))...)
+		}
+		for i := range m {
+			cols[k+i] = parity[i]
+		}
+		patterns := 0
+		for mask := 0; mask < 1<<(k+m); mask++ {
+			lost := 0
+			for b := mask; b != 0; b &= b - 1 {
+				lost++
+			}
+			if lost > m {
+				continue
+			}
+			var use []int
+			for j := 0; j < k+m && len(use) < k; j++ {
+				if mask&(1<<j) == 0 {
+					use = append(use, j)
+				}
+			}
+			inv, err := code.decoder(use)
+			if err != nil {
+				t.Fatalf("k=%d m=%d pattern %b: %v", k, m, mask, err)
+			}
+			for j := range k {
+				v := make([]byte, 99)
+				for tt, c := range use {
+					protMulAdd(v, cols[c], protMulTable(inv[j][tt]))
+				}
+				if !bytes.Equal(v, cols[j]) {
+					t.Fatalf("k=%d m=%d pattern %b column %d rebuilt wrong", k, m, mask, j)
+				}
+			}
+			patterns++
+		}
+		if _, err := code.decoder(make([]int, k-1)); err == nil {
+			t.Fatal("decoder accepted fewer than k columns")
+		}
+		t.Logf("k=%d m=%d: %d erasure patterns rebuilt exactly", k, m, patterns)
+	}
+	if got := protTolerated(8, 2, 10); got != 2 {
+		t.Fatalf("tolerated(8,2,10)=%d", got)
+	}
+	if got := protTolerated(4, 2, 3); got != 1 { // two columns per domain
+		t.Fatalf("tolerated(4,2,3)=%d", got)
+	}
+	if got := protTolerated(8, 2, 4); got != 0 { // three columns in the fullest domain
+		t.Fatalf("tolerated(8,2,4)=%d", got)
+	}
+}
+
+// f47Protected builds the DF120 fixture (several packs, retained versions, a snapshot), configures
+// protection and syncs it.
+func f47Protected(t *testing.T, cfg protectConfig) (*df120Lab, string) {
+	t.Helper()
+	l := newDF120Lab(t, 48, true)
+	if err := protectInit(l.dir, cfg); err != nil {
+		t.Fatal(err)
+	}
+	s, err := OpenStore(l.dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rep, err := s.protectSync(context.Background(), 0)
+	s.Close()
+	if err != nil || rep.Encoded.Packs == 0 || rep.Unprotected != 0 {
+		t.Fatalf("sync: %+v %v", rep, err)
+	}
+	return l, l.dir
+}
+
+// f47Exact checks the full deep verify and every root's bytes against the fixture's oracle.
+func f47Exact(t *testing.T, l *df120Lab, dir string) {
+	t.Helper()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if vr, err := s.Verify(true); err != nil || !vr.OK() {
+		t.Fatalf("deep verify: %v %+v", err, vr.Issues)
+	}
+	for _, r := range l.roots {
+		b, err := df120ReadRoot(s, r)
+		if err != nil || sha256.Sum256(b) != r.want {
+			t.Fatalf("root %s@%s not exact: %v", r.key, r.version, err)
+		}
+	}
+}
+
+func f47Repair(t *testing.T, dir string, only map[string]bool) protRepairReport {
+	t.Helper()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	rep, err := s.protectRepair(context.Background(), only)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rep
+}
+
+func f47Biggest(t *testing.T, dir string) (string, int64) {
+	t.Helper()
+	var best string
+	var size int64
+	for _, p := range df120Packs(t, dir) {
+		fi, err := os.Stat(filepath.Join(dir, p))
+		if err == nil && fi.Size() > size {
+			best, size = filepath.Join(dir, p), fi.Size()
+		}
+	}
+	return best, size
+}
+
+// TestF47ProtectLocalRepairsBurst: local mode at the ZSPAR1 budget (k=8, m=1, 12.5%) repairs a contiguous
+// burst of up to a column's length from parity alone, publishes only a pack that verifies, and the store
+// verifies deep with every root exact; damage at one slice offset in two columns is beyond m=1 and is
+// refused with the pack left untouched.
+func TestF47ProtectLocalRepairsBurst(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	l, dir := f47Protected(t, protectConfig{K: 8, M: 1, Slice: 4096})
+	pack, size := f47Biggest(t, dir)
+	orig, err := os.ReadFile(pack)
+	if err != nil {
+		t.Fatal(err)
+	}
+	L := (size + 7) / 8
+	burst := min(L-4096, 64<<10)
+	if burst < 8192 {
+		t.Fatalf("fixture pack too small: %d", size)
+	}
+	f, err := os.OpenFile(pack, os.O_RDWR, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.WriteAt(make([]byte, burst), size/3)
+	f.Close()
+	rep := f47Repair(t, dir, nil)
+	if rep.DamagedPacks != 1 || rep.SlicesRebuilt == 0 || len(rep.Unrecoverable) != 0 {
+		t.Fatalf("repair: %+v", rep)
+	}
+	if got, _ := os.ReadFile(pack); !bytes.Equal(got, orig) {
+		t.Fatal("repaired pack differs from the original bytes")
+	}
+	f47Exact(t, l, dir)
+	// Two columns damaged at the same slice offset: beyond m=1.
+	f, _ = os.OpenFile(pack, os.O_RDWR, 0)
+	f.WriteAt([]byte{0xA5}, 100)
+	f.WriteAt([]byte{0x5A}, L+100)
+	f.Close()
+	damaged, _ := os.ReadFile(pack)
+	rep = f47Repair(t, dir, nil)
+	if len(rep.Unrecoverable) != 1 || rep.SlicesRebuilt != 0 {
+		t.Fatalf("beyond tolerance: %+v", rep)
+	}
+	if got, _ := os.ReadFile(pack); !bytes.Equal(got, damaged) {
+		t.Fatal("a refused repair changed the pack")
+	}
+}
+
+// TestF47ProtectCorruptHelperRefused: a parity slice that does not hash to its digest is never used: with
+// m=2 the other parity column repairs the damage; with only the corrupt one left the repair refuses.
+func TestF47ProtectCorruptHelperRefused(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	l, dir := f47Protected(t, protectConfig{K: 4, M: 2, Slice: 4096})
+	pack, _ := f47Biggest(t, dir)
+	id := strings.TrimSuffix(filepath.Base(pack), packFileSuffix)
+	pdir := filepath.Join(dir, protLocalDir)
+	col4 := filepath.Join(pdir, id+".04"+protColumnExt)
+	f, err := os.OpenFile(col4, os.O_RDWR, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.WriteAt([]byte{1, 2, 3}, 10)
+	f.Close()
+	f, _ = os.OpenFile(pack, os.O_RDWR, 0)
+	f.WriteAt([]byte{0xEE}, 10)
+	f.Close()
+	rep := f47Repair(t, dir, nil)
+	if rep.SlicesRebuilt != 1 || rep.BadHelpers == 0 || len(rep.Unrecoverable) != 0 {
+		t.Fatalf("repair with one corrupt helper: %+v", rep)
+	}
+	f47Exact(t, l, dir)
+	col5 := filepath.Join(pdir, id+".05"+protColumnExt)
+	f, _ = os.OpenFile(col5, os.O_RDWR, 0)
+	f.WriteAt([]byte{9}, 10)
+	f.Close()
+	f, _ = os.OpenFile(pack, os.O_RDWR, 0)
+	f.WriteAt([]byte{0xEE}, 10)
+	f.WriteAt([]byte{0xEF}, 4096*0+((mustSize(t, pack)+3)/4)+10)
+	f.Close()
+	rep = f47Repair(t, dir, nil)
+	if len(rep.Unrecoverable) != 1 {
+		t.Fatalf("two damaged columns and two corrupt helpers must be refused: %+v", rep)
+	}
+}
+
+func mustSize(t *testing.T, p string) int64 {
+	fi, err := os.Stat(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return fi.Size()
+}
+
+// TestF47ProtectDomainsRebuildLostPacks: in domain mode (k=2, m=2 over four domain directories) every pack
+// file and one whole domain are lost; repair rebuilds every pack that holds live records -- inline
+// manifests included -- from the surviving columns alone, with no peer, and every root reads back exactly.
+func TestF47ProtectDomainsRebuildLostPacks(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	base := t.TempDir()
+	var doms []string
+	for i := range 4 {
+		doms = append(doms, filepath.Join(base, "d"+string(rune('0'+i))))
+	}
+	l, dir := f47Protected(t, protectConfig{K: 2, M: 2, Slice: 8192, Domains: doms})
+	st, err := protectStatus(dir)
+	if err != nil || st.ToleratedDomains != 2 || st.Protected != st.Packs || st.Overhead < 1.9 {
+		t.Fatalf("status: %+v %v", st, err)
+	}
+	packs := df120Packs(t, dir)
+	for _, p := range packs {
+		if err := os.Remove(filepath.Join(dir, p)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.RemoveAll(doms[1]); err != nil {
+		t.Fatal(err)
+	}
+	rep := f47Repair(t, dir, nil)
+	if rep.PacksRebuilt == 0 || len(rep.Unrecoverable) != 0 {
+		t.Fatalf("repair: %+v", rep)
+	}
+	f47Exact(t, l, dir)
+	// A second lost domain is still within m=2; a third is not: the rebuild is refused, nothing published.
+	for _, p := range df120Packs(t, dir) {
+		os.Remove(filepath.Join(dir, p))
+	}
+	os.RemoveAll(doms[2])
+	os.RemoveAll(doms[3])
+	rep = f47Repair(t, dir, nil)
+	if rep.PacksRebuilt != 0 || len(rep.Unrecoverable) == 0 {
+		t.Fatalf("three of four domains lost must be refused: %+v", rep)
+	}
+}
+
+// TestF47ProtectReseating: a repack retires protected packs; sync protects the new packs and only then
+// retires the old sets (none is kept once its live records are protected again), and an interrupted
+// encode (columns without a catalog) is swept.
+func TestF47ProtectReseating(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	_, dir := f47Protected(t, protectConfig{K: 4, M: 1, Slice: 4096})
+	before := df120Packs(t, dir)
+	s, err := openStoreWith(dir, true, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 48; i += 3 { // retire a third of the objects, then repack
+		if err := s.DeleteObject("b", "k"+leftPad3(i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.maintPruneHistory(0)
+	opt := defaultMaintOptions()
+	opt.Wait = time.Minute
+	var protects []*protSyncReport
+	for pass := 0; pass < 6; pass++ {
+		rep, err := s.maintainOnline(context.Background(), opt)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if rep.Protect != nil {
+			protects = append(protects, rep.Protect)
+		}
+	}
+	s.Close()
+	after := df120Packs(t, dir)
+	if equalStrings(before, after) {
+		t.Fatal("maintenance retired no pack: the fixture does not exercise reseating")
+	}
+	if len(protects) == 0 {
+		t.Fatal("online maintenance did not run protect sync")
+	}
+	st, err := protectStatus(dir)
+	if err != nil || st.Protected != st.Packs || st.OrphanSets != 0 {
+		t.Fatalf("status after reseating: %+v %v", st, err)
+	}
+	// A cut encode: a column file whose catalog never published is swept by the next sync.
+	stray := filepath.Join(dir, protLocalDir, strings.Repeat("ab", 32)+".04"+protColumnExt)
+	os.WriteFile(stray, []byte("x"), 0o644)
+	s, _ = OpenStore(dir)
+	rep, err := s.protectSync(context.Background(), 0)
+	s.Close()
+	if err != nil || rep.Encoded.Packs != 0 {
+		t.Fatalf("idempotent sync: %+v %v", rep, err)
+	}
+	if _, err := os.Stat(stray); !os.IsNotExist(err) {
+		t.Fatal("an uncataloged column survived sync")
+	}
+}
+
+func leftPad3(i int) string {
+	return string([]byte{byte('0' + i/100), byte('0' + i/10%10), byte('0' + i%10)})
+}
+
+func equalStrings(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// TestF47ProtectKeepsOrphanProtectingLostRecords: a set whose pack is gone but whose live records are held
+// nowhere else is never retired by sync: it is the only recovery source.
+func TestF47ProtectKeepsOrphanProtectingLostRecords(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	l, dir := f47Protected(t, protectConfig{K: 4, M: 1, Slice: 4096, Domains: []string{
+		filepath.Join(t.TempDir(), "a"), filepath.Join(t.TempDir(), "b"), filepath.Join(t.TempDir(), "c"),
+		filepath.Join(t.TempDir(), "d"), filepath.Join(t.TempDir(), "e")}})
+	pack, _ := f47Biggest(t, dir)
+	os.Remove(pack)
+	s, _ := OpenStore(dir)
+	rep, err := s.protectSync(context.Background(), 0)
+	s.Close()
+	if err != nil || rep.Kept != 1 || rep.Retired != 0 {
+		t.Fatalf("sync after a lost pack: %+v %v", rep, err)
+	}
+	if r := f47Repair(t, dir, nil); r.PacksRebuilt != 1 {
+		t.Fatalf("repair: %+v", r)
+	}
+	f47Exact(t, l, dir)
+}

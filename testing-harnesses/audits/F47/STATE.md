@@ -10,7 +10,10 @@ with no failing test, corrected in test only, not rerun. Chosen over acf2bf82 (F
 research/next; DF126 changed loose-pack maintenance (pack lifecycle), not parity or repair. Focused baseline sanity checks go to raw/.
 Predecessor: F46_COMPLETE close 3943a7839, lease released 2026-12-22T10:34:53Z, renewer stopped, only testing-harnesses/audits/F46/
 changed over 71678f1da, author/committer insightlabs38-pixel, no trailers; verified 2026-12-22T10:37Z.
-Checkpoint: claimed. Next: Atlas D1/D2/B1/E1 + F37/DF117-120/DF125 reading, live-closure and parity map on the pin.
+Checkpoint 11:20Z: dev closure map done (raw/map/map-dev.jsonl: lua, luadb, luaauth, syndev SYNTHETIC, git tags).
+Native candidate WIP in code/*.wip (pack protection sets ZSPS1: per-pack RS(k,m) columns, 64 KiB slice digests,
+local or domain placement, verified reseating, maintenance hook); 6 focused TestF47 tests pass on the candidate.
+Next: measure candidate vs ZSPAR1 / copy+peer repair on dev stores, placement model, then freeze and held-out.
 
 ## Remaining obligations
 - Protection/closure map on real histories; current parity geometry, guarantees, equal-contract baselines.
