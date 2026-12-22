@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108867,7 +108867,11 @@
+ 	}
+ 	c.mu.Unlock()
+ 	e.once.Do(func() {
++		started := time.Now()
+ 		x, err := dwDcoreBuildIndex([][]byte{b}, p)
++		if err == nil {
++			fmt.Printf("BACKLOG_INDEX fallback sha=%x params=%+v cost=%d source=%d load_ns=0 build_ns=%d\n", sha, p, int64(len(x.table))*8+int64(cap(b)), len(b), time.Since(started).Nanoseconds())
++		}
+ 		c.mu.Lock()
+ 		defer c.mu.Unlock()
+ 		e.x, e.err = x, err
+@@ -123665,7 +123669,9 @@
+ 	gaps := make([]int, len(bases))
+ 	rgParallel(len(bases), g.planWorkers(), func(i int) {
+ 		u := bases[i]
++		loadStarted := time.Now()
+ 		b, gap, err := m.load(g.nodes[u].obj.man)
++		loadElapsed := time.Since(loadStarted)
+ 		if gap {
+ 			gaps[i]++
+ 		}
+@@ -123679,7 +123685,11 @@
+ 		tables.admit(cost)
+ 		defer tables.release(cost)
+ 		buf := tables.take()
++		indexStarted := time.Now()
+ 		x, err := dwDcoreBuildIndexInto([][]byte{b}, prm, &buf)
++		if err == nil {
++			fmt.Printf("BACKLOG_INDEX warm sha=%x params=%+v cost=%d source=%d load_ns=%d build_ns=%d\n", g.nodes[u].sha, prm, int64(len(x.table))*8+int64(cap(b)), len(b), loadElapsed.Nanoseconds(), time.Since(indexStarted).Nanoseconds())
++		}
+ 		if err != nil {
+ 			tables.give(buf)
+ 			return

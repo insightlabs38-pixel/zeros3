@@ -1,0 +1,6 @@
+=== RUN   TestBacklogPlanBudgetEconomics
+    zeros3_backlog_cache_budget_lab_test.go:134: phase=slice-00 elapsed=170.519898ms data-blocks=3555328 cache-blocks=217088 work=1999012 deferred=32 applied=0 plan=74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b reuse=&{FeatureHits:0 FeatureMisses:18 ShortlistHits:0 ShortlistMisses:9 EstimateHits:0 EstimateMisses:6 OptionHits:0 OptionMisses:18 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:0 Corrupt:0 Written:16 WrittenBytes:202078 Evicted:0 Skipped:0 Bytes:217088 Files:11 Entries:16}
+    zeros3_backlog_cache_budget_lab_test.go:134: phase=slice-01 elapsed=48.871194ms data-blocks=3567616 cache-blocks=266240 work=3857572 deferred=44 applied=2 plan=e1c7059ad6a7104abe91438a221d36042284a4d66fd3f40c2957c3a20a9f5e53 reuse=&{FeatureHits:10 FeatureMisses:8 ShortlistHits:6 ShortlistMisses:12 EstimateHits:0 EstimateMisses:12 OptionHits:0 OptionMisses:37 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:22 Corrupt:0 Written:14 WrittenBytes:40131 Evicted:0 Skipped:6 Bytes:266240 Files:15 Entries:30}
+    zeros3_backlog_cache_budget_lab_test.go:180: incomplete slice published
+--- FAIL: TestBacklogPlanBudgetEconomics (0.31s)
+FAIL

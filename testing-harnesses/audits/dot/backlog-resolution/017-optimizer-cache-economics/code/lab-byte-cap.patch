@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -121331,6 +121331,9 @@
+ 	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_PLAN_CACHE"), 10, 64); err == nil && n >= 0 {
+ 		c.budget = n << 20
+ 	}
++	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_BACKLOG_BUDGET_BYTES"), 10, 64); err == nil && n >= 0 {
++		c.budget = n
++	}
+ 	exeIdent := os.Getenv("ZEROS3_PLAN_CACHE_IDENTITY") == "exe" // A/B control: the DF24-DF44 identity
+ 	for k := range c.params {
+ 		ident := fmt.Sprintf("exe %x", exe)
