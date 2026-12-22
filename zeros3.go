@@ -137,16 +137,16 @@ import (
 //    82433    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   102474    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   116042    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   124434    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   125571    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   127008    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   128240    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   129695    Verified decoded-window cache (B9)
-//   131981    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   133337    Windowed and estimated similarity deltas (extracted dcore)
-//   135596    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   143759    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   150031    CLI dispatch, HTTP server/startup, and main
+//   124438    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   125575    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   127012    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   128244    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   129699    Verified decoded-window cache (B9)
+//   131985    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   133341    Windowed and estimated similarity deltas (extracted dcore)
+//   135600    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   143763    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   150035    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -116246,6 +116246,10 @@ type rgOpt struct {
 	csegs       []rgSeg    // DF114: a concat representation's nested gzip/zstd spans (a read replays those it overlaps)
 }
 
+// pin reports a kept pin. Publishing a content's CDC option while something depends on it writes that same pin, so the two
+// must read alike: charging the record of only the kept one made a hot plan replace a pin by itself in every pass (DF129).
+func (o *rgOpt) pin() bool { return o.kind == rgKeep && o.chunky && len(o.bases) == 0 }
+
 // rgProgOp is one operation of a delta option's retained program: a copy of n bytes from base slot base at off,
 // or (base < 0) n literal bytes, which are the target's own bytes at that position and are taken from the
 // freshly read target when the program is encoded again. 16 bytes per operation, whatever the literal size.
@@ -117388,7 +117392,7 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t *rgTouch, depth int) {
 		t.structuredRange = b-a <= authStructuredRangeMax && (a > 0 || b < g.nodes[v].size)
 	}
 	touched := t.has(-1 - v)
-	if o.kind != rgCDC {
+	if o.kind != rgCDC && !o.pin() {
 		t.mark(-1-v, 0, depth) // the body record file a read of v resolves
 	}
 	if depth > 0 && o.structured && !t.structuredRange {
@@ -122617,7 +122621,7 @@ var rgProducerSums = map[byte]string{
 	'O': "d49e56b197bed2c9944b324ca17b6804d6498f882ea18454807a0a823106285e",
 	'P': "d49e56b197bed2c9944b324ca17b6804d6498f882ea18454807a0a823106285e",
 	'R': "3df8f54473682d2f62a7e2fba2688f0210d72732467b36fe5b55a6eee4488b1c",
-	'S': "d2b7e163ab60eb9076191e0ef667162f1e4a0a8b818c3bed01d2f653c9b7b20c",
+	'S': "d62295eb23f468664244c92833d72edd4258d43a27b95ef61dfa50909275a8f6",
 	'Z': "",
 }
 
@@ -122627,7 +122631,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "4d8545ad535ae15cc744a0880f7d782ac1d6327a37c32cd89015de6d02d2395a"
+const rgProducerSource = "b43dc158794e4ed32cc5415c813e43d3b7919892da962214efe90f9e1ba45a35"
 
 // END rgProducerSource
 

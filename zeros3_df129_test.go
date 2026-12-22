@@ -4,6 +4,7 @@ import (
 	"context"
 	"math"
 	"math/rand/v2"
+	"os"
 	"testing"
 	"time"
 )
@@ -219,4 +220,37 @@ func TestDF129Lifecycle(t *testing.T) {
 	b4Verify(t, dir, want)
 	s = b4OpenMaint(t, dir)
 	b4Check(t, s, want)
+}
+
+// TestDF129KeptPinIsStable: a pin that serves dependents is not replaced by the same pin: once a plan is published and its
+// garbage collected, no profile plans anything more (the kept pin was charged a record the CDC option was not).
+func TestDF129KeptPinIsStable(t *testing.T) {
+	for _, prof := range []string{"mixed", "hot"} {
+		l := newAuthLab(t)
+		v := b5Text(81, 384<<10)
+		for i := range 5 {
+			l.put("doc", v)
+			v = b5Mutate(v, uint64(100+i), 10)
+		}
+		l.reclaim()
+		linked := false
+		for pass := range 4 {
+			p := OptimizePolicy{Profile: prof, AuthPolicy: AuthPolicy{Order: "newest", Apply: true}}
+			if prof == "hot" {
+				p.WholeBudget = 10
+			}
+			rep := l.optimize(p)
+			for _, c := range rep.Changes {
+				linked = linked || len(c.Bases) > 0
+				if pass >= 2 || c.From == "keep-pin" && pass > 0 {
+					t.Errorf("%s pass %d still plans %s: %s to %s", prof, pass, c.SHA[:8], c.From, c.To)
+				}
+			}
+			l.reclaim()
+		}
+		if !linked && os.Getenv("ZEROS3_G1_RETIRE_ALL") == "" {
+			t.Errorf("%s: no delta was planned", prof)
+		}
+		l.exact(prof)
+	}
 }

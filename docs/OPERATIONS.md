@@ -602,6 +602,10 @@ Profiles: `archive` (bytes only), `mixed` (sparse and whole reads priced),
 `hot` (reads at most 2.5x / 2x the CDC read, depth 1). `-read-weight`,
 `-read-budget` and `-locality` override them; the newest version of each
 multi-version key stays CDC unless `-order oldest` or `-archive`.
+Under `mixed` one millisecond of a first whole read is worth 4 KB of storage
+(`-whole-read-weight 4`; 1 is the rule before DF129), and a delta's whole read
+is priced by the program it decodes. A version that shares little with its
+history therefore becomes a second root instead of a slow delta.
 `-locality` (default 32) is the COPY slack each pair's program is generated
 with; a list such as `0,32,256` also trials the others, at about their share
 of the pass's CPU, for at most a fraction of a percent of the objective.

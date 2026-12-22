@@ -42,7 +42,7 @@ func df95RefTouchRead(g *rgGraph, e *rgEval, v int32, a, b int64, t df95RefTouch
 		t.structuredRange = b-a <= authStructuredRangeMax && (a > 0 || b < g.nodes[v].size)
 	}
 	_, touched := t.m[-1-v]
-	if o.kind != rgCDC {
+	if o.kind != rgCDC && !o.pin() {
 		t.mark(-1-v, 0, depth)
 	}
 	if depth > 0 && o.structured && !t.structuredRange {
