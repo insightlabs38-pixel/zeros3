@@ -1,0 +1,19 @@
+=== RUN   TestBacklogReferenceStage51
+=== RUN   TestBacklogReferenceStage51/dev
+    zeros3_backlog_reference_screen_test.go:331: stock raw screen: saving=0.034587 raw-bytes=1642005 estimated-gain=56626 threshold=410501 admitted=false sampled=142940
+    zeros3_backlog_reference_screen_test.go:344: ref=false raw=1642005/1642496 logical-file=1600325 alloc=1601536 pages=0 relative=0 raw-gain=41680 raw-gain-frac=0.02538
+    zeros3_backlog_reference_screen_test.go:344: ref=true raw=1642005/1642496 logical-file=1140156 alloc=1142784 pages=1 relative=69 raw-gain=501849 raw-gain-frac=0.30563
+=== RUN   TestBacklogReferenceStage51/held
+    zeros3_backlog_reference_screen_test.go:283: pack: index entry 0: invalid lengths for codec 0 (logical 271105, stored 271105)
+=== RUN   TestBacklogReferenceStage51/random
+    zeros3_backlog_reference_screen_test.go:283: pack: index entry 0: invalid lengths for codec 0 (logical 271105, stored 271105)
+=== RUN   TestBacklogReferenceStage51/mixed
+    zeros3_backlog_reference_screen_test.go:331: stock raw screen: saving=0.012023 raw-bytes=1642005 estimated-gain=19684 threshold=410501 admitted=false sampled=142601
+    zeros3_backlog_reference_screen_test.go:344: ref=false raw=1642005/1642496 logical-file=1622213 alloc=1626112 pages=0 relative=0 raw-gain=19792 raw-gain-frac=0.01205
+    zeros3_backlog_reference_screen_test.go:344: ref=true raw=1642005/1642496 logical-file=1418834 alloc=1421312 pages=1 relative=34 raw-gain=223171 raw-gain-frac=0.13591
+--- FAIL: TestBacklogReferenceStage51 (0.69s)
+    --- PASS: TestBacklogReferenceStage51/dev (0.45s)
+    --- FAIL: TestBacklogReferenceStage51/held (0.01s)
+    --- FAIL: TestBacklogReferenceStage51/random (0.00s)
+    --- PASS: TestBacklogReferenceStage51/mixed (0.20s)
+FAIL

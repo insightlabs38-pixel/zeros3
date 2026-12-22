@@ -1,0 +1,51 @@
+=== RUN   TestBacklogReferenceStage51
+=== RUN   TestBacklogReferenceStage51/dev
+    zeros3_backlog_reference_screen_test.go:282: cohort=dev-native-CDC input=72 unique=72 full-repeat=431971/1637233 ref-admitted=true estimated-code-bytes=1147309/1609889
+    zeros3_backlog_reference_screen_test.go:282: cohort=dev-native-CDC aligned=false 128 seeds hit>=0.5/1/5pct=[128 128 128] mean-sampled-bytes=121211 repeat-p10/p50/p90=0.1223/0.1756/0.2225
+    zeros3_backlog_reference_screen_test.go:282: cohort=dev-native-CDC aligned=true 128 seeds hit>=0.5/1/5pct=[128 128 128] mean-sampled-bytes=121211 repeat-p10/p50/p90=0.1223/0.1756/0.2225
+    zeros3_backlog_reference_screen_test.go:359: stock raw screen: saving=0.034117 raw-bytes=1642209 estimated-gain=55857 threshold=410552 admitted=false sampled=147919
+    zeros3_backlog_reference_screen_test.go:372: ref=false raw=1642209/1642496 logical-file=1601205 alloc=1601536 pages=0 relative=0 raw-gain=41004 raw-gain-frac=0.02497
+    zeros3_backlog_reference_screen_test.go:372: ref=true raw=1642209/1642496 logical-file=1145345 alloc=1146880 pages=1 relative=72 raw-gain=496864 raw-gain-frac=0.30256
+=== RUN   TestBacklogReferenceStage51/held
+    zeros3_backlog_reference_screen_test.go:282: cohort=held-native-CDC input=44 unique=44 full-repeat=608534/3126635 ref-admitted=true estimated-code-bytes=2514214/3125998
+    zeros3_backlog_reference_screen_test.go:282: cohort=held-native-CDC aligned=false 128 seeds hit>=0.5/1/5pct=[31 22 11] mean-sampled-bytes=129060 repeat-p10/p50/p90=0.0000/0.0000/0.0320
+    zeros3_backlog_reference_screen_test.go:282: cohort=held-native-CDC aligned=true 128 seeds hit>=0.5/1/5pct=[17 17 17] mean-sampled-bytes=129060 repeat-p10/p50/p90=0.0000/0.0000/0.0653
+    zeros3_backlog_reference_screen_test.go:359: stock raw screen: saving=0.000000 raw-bytes=3129707 estimated-gain=0 threshold=782427 admitted=false sampled=159909
+    zeros3_backlog_reference_screen_test.go:372: ref=false raw=3129707/3133440 logical-file=3124681 alloc=3125248 pages=0 relative=0 raw-gain=5026 raw-gain-frac=0.00161
+    zeros3_backlog_reference_screen_test.go:372: ref=true raw=3129707/3133440 logical-file=2512950 alloc=2514944 pages=4 relative=35 raw-gain=616757 raw-gain-frac=0.19707
+=== RUN   TestBacklogReferenceStage51/random
+    zeros3_backlog_reference_screen_test.go:282: cohort=random-native-CDC input=49 unique=49 full-repeat=0/3126635 ref-admitted=false estimated-code-bytes=3131339/3131339
+    zeros3_backlog_reference_screen_test.go:282: cohort=random-native-CDC aligned=false 128 seeds hit>=0.5/1/5pct=[0 0 0] mean-sampled-bytes=131072 repeat-p10/p50/p90=0.0000/0.0000/0.0000
+    zeros3_backlog_reference_screen_test.go:282: cohort=random-native-CDC aligned=true 128 seeds hit>=0.5/1/5pct=[0 0 0] mean-sampled-bytes=131072 repeat-p10/p50/p90=0.0000/0.0000/0.0000
+    zeros3_backlog_reference_screen_test.go:359: stock raw screen: saving=0.000000 raw-bytes=3130047 estimated-gain=0 threshold=782512 admitted=false sampled=131072
+    zeros3_backlog_reference_screen_test.go:372: ref=false raw=3130047/3133440 logical-file=3130047 alloc=3133440 pages=0 relative=0 raw-gain=0 raw-gain-frac=0.00000
+    zeros3_backlog_reference_screen_test.go:372: ref=true raw=3130047/3133440 logical-file=3130047 alloc=3133440 pages=0 relative=0 raw-gain=0 raw-gain-frac=0.00000
+=== RUN   TestBacklogReferenceStage51/mixed
+    zeros3_backlog_reference_screen_test.go:282: cohort=mixed-native-CDC input=73 unique=73 full-repeat=195529/1637233 ref-admitted=true estimated-code-bytes=1422230/1628882
+    zeros3_backlog_reference_screen_test.go:282: cohort=mixed-native-CDC aligned=false 128 seeds hit>=0.5/1/5pct=[78 78 67] mean-sampled-bytes=117058 repeat-p10/p50/p90=0.0000/0.0536/0.1018
+    zeros3_backlog_reference_screen_test.go:282: cohort=mixed-native-CDC aligned=true 128 seeds hit>=0.5/1/5pct=[78 78 67] mean-sampled-bytes=117058 repeat-p10/p50/p90=0.0000/0.0536/0.1018
+    zeros3_backlog_reference_screen_test.go:359: stock raw screen: saving=0.011324 raw-bytes=1642277 estimated-gain=18539 threshold=410569 admitted=false sampled=147852
+    zeros3_backlog_reference_screen_test.go:372: ref=false raw=1642277/1642496 logical-file=1624228 alloc=1626112 pages=0 relative=0 raw-gain=18049 raw-gain-frac=0.01099
+    zeros3_backlog_reference_screen_test.go:372: ref=true raw=1642277/1642496 logical-file=1420238 alloc=1421312 pages=1 relative=36 raw-gain=222039 raw-gain-frac=0.13520
+=== RUN   TestBacklogReferenceStage51/confirm
+    zeros3_backlog_reference_screen_test.go:282: cohort=confirm-native-CDC input=28 unique=28 full-repeat=343542/1570243 ref-admitted=true estimated-code-bytes=1225290/1572931
+    zeros3_backlog_reference_screen_test.go:282: cohort=confirm-native-CDC aligned=false 128 seeds hit>=0.5/1/5pct=[60 46 21] mean-sampled-bytes=128685 repeat-p10/p50/p90=0.0000/0.0005/0.0877
+    zeros3_backlog_reference_screen_test.go:282: cohort=confirm-native-CDC aligned=true 128 seeds hit>=0.5/1/5pct=[85 51 0] mean-sampled-bytes=128685 repeat-p10/p50/p90=0.0000/0.0069/0.0181
+    zeros3_backlog_reference_screen_test.go:359: stock raw screen: saving=0.000000 raw-bytes=1572227 estimated-gain=0 threshold=393057 admitted=false sampled=135757
+    zeros3_backlog_reference_screen_test.go:372: ref=false raw=1572227/1572864 logical-file=1572227 alloc=1572864 pages=0 relative=0 raw-gain=0 raw-gain-frac=0.00000
+    zeros3_backlog_reference_screen_test.go:372: ref=true raw=1572227/1572864 logical-file=1224446 alloc=1224704 pages=5 relative=17 raw-gain=347781 raw-gain-frac=0.22120
+=== RUN   TestBacklogReferenceStage51/fonts
+    zeros3_backlog_reference_screen_test.go:282: cohort=fonts-native-CDC input=268 unique=134 full-repeat=0/1788556 ref-admitted=false estimated-code-bytes=1801420/1801420
+    zeros3_backlog_reference_screen_test.go:282: cohort=fonts-native-CDC aligned=false 128 seeds hit>=0.5/1/5pct=[0 0 0] mean-sampled-bytes=117201 repeat-p10/p50/p90=0.0000/0.0000/0.0000
+    zeros3_backlog_reference_screen_test.go:282: cohort=fonts-native-CDC aligned=true 128 seeds hit>=0.5/1/5pct=[0 0 0] mean-sampled-bytes=117201 repeat-p10/p50/p90=0.0000/0.0000/0.0000
+    zeros3_backlog_reference_screen_test.go:359: stock raw screen: saving=0.000000 raw-bytes=1797748 estimated-gain=0 threshold=449437 admitted=false sampled=134844
+    zeros3_backlog_reference_screen_test.go:372: ref=false raw=1797748/1798144 logical-file=1797748 alloc=1798144 pages=0 relative=0 raw-gain=0 raw-gain-frac=0.00000
+    zeros3_backlog_reference_screen_test.go:372: ref=true raw=1797748/1798144 logical-file=1797748 alloc=1798144 pages=0 relative=0 raw-gain=0 raw-gain-frac=0.00000
+--- PASS: TestBacklogReferenceStage51 (3.13s)
+    --- PASS: TestBacklogReferenceStage51/dev (0.57s)
+    --- PASS: TestBacklogReferenceStage51/held (0.44s)
+    --- PASS: TestBacklogReferenceStage51/random (0.18s)
+    --- PASS: TestBacklogReferenceStage51/mixed (0.33s)
+    --- PASS: TestBacklogReferenceStage51/confirm (0.33s)
+    --- PASS: TestBacklogReferenceStage51/fonts (0.78s)
+PASS

@@ -1,0 +1,24 @@
+=== RUN   TestBacklogReferenceScreen51
+    zeros3_backlog_reference_screen_test.go:231: cohort=dev-wheels input=69 unique=69 full-repeat=431971/1637233 ref-admitted=true estimated-code-bytes=1142036/1609123
+    zeros3_backlog_reference_screen_test.go:231: cohort=dev-wheels aligned=false 128 seeds hit>=0.5/1/5pct=[128 128 128] mean-sampled-bytes=118945
+    zeros3_backlog_reference_screen_test.go:231: cohort=dev-wheels aligned=true 128 seeds hit>=0.5/1/5pct=[128 128 128] mean-sampled-bytes=118945
+    zeros3_backlog_reference_screen_test.go:231: cohort=held-wheels input=12 unique=12 full-repeat=609276/3126635 ref-admitted=true estimated-code-bytes=2510484/3127787
+    zeros3_backlog_reference_screen_test.go:231: cohort=held-wheels aligned=false 128 seeds hit>=0.5/1/5pct=[30 23 14] mean-sampled-bytes=131072
+    zeros3_backlog_reference_screen_test.go:231: cohort=held-wheels aligned=true 128 seeds hit>=0.5/1/5pct=[128 128 128] mean-sampled-bytes=131072
+    zeros3_backlog_reference_screen_test.go:231: cohort=dev-random-control input=69 unique=69 full-repeat=0/1637233 ref-admitted=false estimated-code-bytes=1643857/1643857
+    zeros3_backlog_reference_screen_test.go:231: cohort=dev-random-control aligned=false 128 seeds hit>=0.5/1/5pct=[0 0 0] mean-sampled-bytes=118945
+    zeros3_backlog_reference_screen_test.go:231: cohort=dev-random-control aligned=true 128 seeds hit>=0.5/1/5pct=[0 0 0] mean-sampled-bytes=118945
+    zeros3_backlog_reference_screen_test.go:231: cohort=held-random-control input=12 unique=12 full-repeat=0/3126635 ref-admitted=false estimated-code-bytes=3127787/3127787
+    zeros3_backlog_reference_screen_test.go:231: cohort=held-random-control aligned=false 128 seeds hit>=0.5/1/5pct=[0 0 0] mean-sampled-bytes=131072
+    zeros3_backlog_reference_screen_test.go:231: cohort=held-random-control aligned=true 128 seeds hit>=0.5/1/5pct=[0 0 0] mean-sampled-bytes=131072
+    zeros3_backlog_reference_screen_test.go:231: cohort=dev-grouped-synthetic input=23 unique=23 full-repeat=231651/1637233 ref-admitted=true estimated-code-bytes=1140047/1351629
+    zeros3_backlog_reference_screen_test.go:231: cohort=dev-grouped-synthetic aligned=false 128 seeds hit>=0.5/1/5pct=[128 128 113] mean-sampled-bytes=131072
+    zeros3_backlog_reference_screen_test.go:231: cohort=dev-grouped-synthetic aligned=true 128 seeds hit>=0.5/1/5pct=[128 128 128] mean-sampled-bytes=131072
+    zeros3_backlog_reference_screen_test.go:231: cohort=held-grouped-synthetic input=4 unique=4 full-repeat=123258/3126635 ref-admitted=true estimated-code-bytes=2516636/3127019
+    zeros3_backlog_reference_screen_test.go:231: cohort=held-grouped-synthetic aligned=false 128 seeds hit>=0.5/1/5pct=[30 23 14] mean-sampled-bytes=131072
+    zeros3_backlog_reference_screen_test.go:231: cohort=held-grouped-synthetic aligned=true 128 seeds hit>=0.5/1/5pct=[128 128 128] mean-sampled-bytes=131072
+    zeros3_backlog_reference_screen_test.go:231: cohort=dev-mixed input=69 unique=69 full-repeat=195529/1637233 ref-admitted=true estimated-code-bytes=1420714/1627067
+    zeros3_backlog_reference_screen_test.go:231: cohort=dev-mixed aligned=false 128 seeds hit>=0.5/1/5pct=[128 128 114] mean-sampled-bytes=118945
+    zeros3_backlog_reference_screen_test.go:231: cohort=dev-mixed aligned=true 128 seeds hit>=0.5/1/5pct=[128 128 114] mean-sampled-bytes=118945
+--- PASS: TestBacklogReferenceScreen51 (2.57s)
+PASS
