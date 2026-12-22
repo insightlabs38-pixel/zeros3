@@ -1,0 +1,31 @@
+=== RUN   TestBacklogIndexPartition
+=== RUN   TestBacklogIndexPartition/source
+    zeros3_backlog_index_partition_lab_test.go:154: geometry bytes=5599275 table=2097152 sampled=693042
+    zeros3_backlog_index_partition_lab_test.go:180: round=0 parallel=false elapsed=19.72686ms allocated=0 stored=608401 cuts=[] counts=[]
+    zeros3_backlog_index_partition_lab_test.go:180: round=0 parallel=true elapsed=15.495658ms allocated=264232 stored=608401 cuts=[0 698942 1398138 2097152] counts=[232141 229226 231675]
+    zeros3_backlog_index_partition_lab_test.go:180: round=1 parallel=true elapsed=17.40686ms allocated=263992 stored=608401 cuts=[0 698942 1398138 2097152] counts=[232141 229226 231675]
+    zeros3_backlog_index_partition_lab_test.go:180: round=1 parallel=false elapsed=17.210666ms allocated=0 stored=608401 cuts=[] counts=[]
+    zeros3_backlog_index_partition_lab_test.go:180: round=2 parallel=false elapsed=16.825308ms allocated=16 stored=608401 cuts=[] counts=[]
+    zeros3_backlog_index_partition_lab_test.go:180: round=2 parallel=true elapsed=14.67721ms allocated=263256 stored=608401 cuts=[0 698942 1398138 2097152] counts=[232141 229226 231675]
+=== RUN   TestBacklogIndexPartition/random
+    zeros3_backlog_index_partition_lab_test.go:154: geometry bytes=16777216 table=2097152 sampled=1048188
+    zeros3_backlog_index_partition_lab_test.go:180: round=0 parallel=false elapsed=29.625136ms allocated=0 stored=1047883 cuts=[] counts=[]
+    zeros3_backlog_index_partition_lab_test.go:180: round=0 parallel=true elapsed=23.775963ms allocated=263848 stored=1047883 cuts=[0 703030 1401928 2097152] counts=[351242 349582 347364]
+    zeros3_backlog_index_partition_lab_test.go:180: round=1 parallel=true elapsed=31.311717ms allocated=262776 stored=1047883 cuts=[0 703030 1401928 2097152] counts=[351242 349582 347364]
+    zeros3_backlog_index_partition_lab_test.go:180: round=1 parallel=false elapsed=30.064005ms allocated=0 stored=1047883 cuts=[] counts=[]
+    zeros3_backlog_index_partition_lab_test.go:180: round=2 parallel=false elapsed=30.237045ms allocated=0 stored=1047883 cuts=[] counts=[]
+    zeros3_backlog_index_partition_lab_test.go:180: round=2 parallel=true elapsed=25.360851ms allocated=263736 stored=1047883 cuts=[0 703030 1401928 2097152] counts=[351242 349582 347364]
+=== RUN   TestBacklogIndexPartition/pattern
+    zeros3_backlog_index_partition_lab_test.go:154: geometry bytes=4194304 table=2097152 sampled=1360310
+    zeros3_backlog_index_partition_lab_test.go:180: round=0 parallel=false elapsed=9.68678ms allocated=0 stored=48 cuts=[] counts=[]
+    zeros3_backlog_index_partition_lab_test.go:180: round=0 parallel=true elapsed=16.03046ms allocated=263848 stored=48 cuts=[0 699050 1398101 2097152] counts=[793515 453436 113359]
+    zeros3_backlog_index_partition_lab_test.go:180: round=1 parallel=true elapsed=14.295789ms allocated=262776 stored=48 cuts=[0 699050 1398101 2097152] counts=[793515 453436 113359]
+    zeros3_backlog_index_partition_lab_test.go:180: round=1 parallel=false elapsed=11.199109ms allocated=0 stored=48 cuts=[] counts=[]
+    zeros3_backlog_index_partition_lab_test.go:180: round=2 parallel=false elapsed=11.545989ms allocated=0 stored=48 cuts=[] counts=[]
+    zeros3_backlog_index_partition_lab_test.go:180: round=2 parallel=true elapsed=12.706249ms allocated=262776 stored=48 cuts=[0 699050 1398101 2097152] counts=[793515 453436 113359]
+--- PASS: TestBacklogIndexPartition (0.71s)
+    --- PASS: TestBacklogIndexPartition/source (0.19s)
+    --- PASS: TestBacklogIndexPartition/random (0.30s)
+    --- PASS: TestBacklogIndexPartition/pattern (0.15s)
+PASS
+exit=0
