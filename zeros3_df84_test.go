@@ -302,19 +302,26 @@ func df84Records(t *testing.T, s *Store) [][]byte {
 // pool budget and every source streamed (the pre-DF84 reads, nothing reused), with the default budget (decoded
 // sources, indexes and envelopes reused), and with one and four encoder workers writes byte-identical authority
 // records; each store reads back exactly and verifies deep; the pool counts balance, and reuse happened.
+// Bases that may be streamed (above rgMemSource) use the dense index, others the stepped one (DF128), so each index
+// has its own reference: the dense one is asked for with a slack the stepped index does not serve.
 func TestDF84WindowedReuseExact(t *testing.T) {
 	type run struct {
 		name    string
 		budget  int64
 		mem     int64
 		workers int
+		dense   bool
 	}
-	var ref [][]byte
+	refs := map[bool][][]byte{}
 	for _, c := range []run{
-		{"streamed-nopool", 0, 0, 2},
-		{"default", 384 << 20, xdMaxObject, 2},
-		{"default-w1", 384 << 20, xdMaxObject, 1},
-		{"small", 12 << 20, xdMaxObject, 4},
+		{"streamed-nopool", 0, 0, 2, true},
+		{"dense", 384 << 20, xdMaxObject, 2, true},
+		{"dense-w1", 384 << 20, xdMaxObject, 1, true},
+		{"dense-small", 12 << 20, xdMaxObject, 4, true},
+		{"nopool", 0, xdMaxObject, 2, false},
+		{"default", 384 << 20, xdMaxObject, 2, false},
+		{"default-w1", 384 << 20, xdMaxObject, 1, false},
+		{"small", 12 << 20, xdMaxObject, 4, false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			ob, om := rgWinBudget, rgMemSource
@@ -323,6 +330,12 @@ func TestDF84WindowedReuseExact(t *testing.T) {
 			l, _ := df84History(t)
 			pol := defaultServeOptimizePolicy()
 			pol.Workers = c.workers
+			if c.dense {
+				pol.Locality = []int{24}
+			}
+			if step := (&rgGraph{pol: pol.norm()}).wparams(3 << 20).Anchor.Step; (step == 0) != c.dense {
+				t.Fatalf("index step %d", step)
+			}
 			rep := l.optimize(pol)
 			if rep.Failed != 0 || rep.Applied == 0 {
 				t.Fatalf("optimize: %+v", rep)
@@ -346,10 +359,10 @@ func TestDF84WindowedReuseExact(t *testing.T) {
 			l.exact(c.name)
 			l.verifyOK(c.name)
 			recs := df84Records(t, l.s)
-			if ref == nil {
-				ref = recs
+			if ref := refs[c.dense]; ref == nil {
+				refs[c.dense] = recs
 			} else if !slices.EqualFunc(ref, recs, bytes.Equal) {
-				t.Fatalf("%s: authority records differ from the streamed, unpooled pass", c.name)
+				t.Fatalf("%s: authority records differ from the unpooled pass", c.name)
 			}
 			// the pass's pool died with its graph: a warm pass starts empty and reads back exactly
 			rep2 := l.optimize(pol)
