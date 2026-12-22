@@ -13,6 +13,7 @@ package main
 //	DF129_OUT    JSON lines; DF129_READS=1 measures every live object's first whole read (one core, caches emptied) per epoch
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -287,14 +288,57 @@ func df129Read(t *testing.T, s *Store, lm liveMan) float64 {
 	return (df129CPU() - c0) * 1e3
 }
 
-// df129Model prices every live content's current form: the read model's whole-read cost and the work it counts (MB returned,
+// df129Model, below df129Codecs, prices every live content's current form: the read model's whole-read cost and the work it counts (MB returned,
 // of raw and compressed pins, of delta programs; records; depth).
+func df129Codecs(t *testing.T, g *rgGraph) map[int32]byte { // delta program pieces: 1 DEFLATE, 2 LZRC (read from the records, not the engine)
+	m := map[int32]byte{}
+	for _, nd := range g.nodes {
+		if nd.cur == nil || nd.cur.Form != authFormDelta || nd.opts[0].zn7 {
+			continue
+		}
+		o := nd.opts[0]
+		blob, err := g.s.authRecordBlob(nd.cur)
+		mustOK(t, err)
+		mark := func(a, b int64, k byte) {
+			var at int64
+			for _, p := range o.pieces {
+				if at < b && at+g.clen[p] > a {
+					m[p] = max(m[p], k)
+				}
+				at += g.clen[p]
+			}
+		}
+		mark(0, int64(len(blob)), 1)
+		if h, more, err := xdParseHeader(blob); err == nil && !more && h.total == int64(len(blob)) {
+			for _, f := range h.frames {
+				if f.mode&xdModeLZRC != 0 {
+					mark(f.poff, f.poff+f.plen, 2)
+				}
+			}
+			continue
+		}
+		w, err := dwDcoreOpenWRecord(bytes.NewReader(blob), int64(len(blob)))
+		mustOK(t, err)
+		for i := range w.Frames() {
+			segs, err := w.segments(i)
+			mustOK(t, err)
+			for _, sg := range segs {
+				if sg.mode&xdModeLZRC != 0 {
+					mark(sg.poff, sg.poff+sg.plen, 2)
+				}
+			}
+		}
+	}
+	return m
+}
+
 func df129Model(t *testing.T, s *Store, pol OptimizePolicy) map[string][]float64 {
 	pol = pol.norm()
 	pol.noPlanCache = true
 	g, err := s.rgBuild(context.Background(), pol)
 	mustOK(t, err)
 	defer g.close()
+	codec := df129Codecs(t, g)
 	e := newRGEval(g, g.currentSel())
 	out := map[string][]float64{}
 	for i, nd := range g.nodes {
@@ -310,9 +354,9 @@ func df129Model(t *testing.T, s *Store, pol OptimizePolicy) map[string][]float64
 		for _, c := range e.tmp.keys {
 			n := float64(g.clen[c]) / 1e6
 			switch {
-			case df129Prog(g, c) == 1:
+			case codec[c] == 1:
 				pr += n
-			case df129Prog(g, c) == 2:
+			case codec[c] == 2:
 				lz += n
 			case g.craw[c]:
 				raw += n

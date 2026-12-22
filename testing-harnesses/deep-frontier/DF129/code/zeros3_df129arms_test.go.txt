@@ -15,5 +15,3 @@ func init() {
 	}
 	rgPendingWrites = !strings.Contains(off, "pend")
 }
-
-func df129Prog(g *rgGraph, c int32) byte { return g.cprog[c] }
