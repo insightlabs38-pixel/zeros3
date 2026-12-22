@@ -776,9 +776,11 @@ Use `-min-misplaced-percent` when you want to avoid rewriting an almost-correct
 pack because only a small fraction of its live records are misplaced.
 
 With compression on (the default), a pack that would move whole into the cold
-tier and looks compressible is recoded there as restartable LZRC records
-(DF23); the dry run lists it as `recode`. LZRC encodes at about 4-6 MB/s per
-core, so a first cold transition of a large store is CPU-bound background work.
+tier, holds no compressed record and looks compressible is recoded there; the dry
+run lists it as `recode`. In a store with a remote (`zeros3 remote init`) cold packs
+hold restartable LZRC records (DF23), and packs without them are recoded too: about
+2 MB/s per core, so a first cold transition of a large store is CPU-bound background
+work. Without a remote they are coded like hot packs (DF135), at about 8 MB/s.
 When the store has a remote (`zeros3 remote init`), an applied rebalance then
 runs the ordinary `remote offload`; it refuses to start, changing nothing, when
 the remote credentials are not set. Pass `-offload=false` to keep cold packs

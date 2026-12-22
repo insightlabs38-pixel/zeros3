@@ -286,13 +286,24 @@ Pack records support raw and DEFLATE payloads, restartable blocked records
 Adaptive compression keeps a compressed record only when it saves at least
 1/16 of its logical size, block table included.
 
-Packs written into the cold tier (compaction, repack, rebalance) use LZRC
+Packs written by maintenance store a record of more than 4 KiB as a
+static-column block (codec 10, DF135) where that is smaller than DEFLATE: an LZ77
+parse over the whole record whose literals, tokens, distances and lengths are
+separate columns, each under one Huffman code. It stores about 12% less than
+DEFLATE and decodes at the same speed; encoding runs at about 8 MB/s per core.
+Store feature `packstatic` fences older binaries. Delta programs use the same
+coder (envelope version 5 and `ZW4` records, feature `xd5`).
+
+Cold packs of a store with a remote use LZRC
 (DF23): an LZ77 coder with adaptive binary range coding, context-modelled
 literals, repeat distances and an optimal parse, in 64 KiB restartable blocks
 primed by a pack dictionary whose own LZRC decode gives the blocks their
 starting model (codec 7). It stores 10-35% less than DEFLATE on non-random
-data but decodes at 25-90 MB/s per core instead of about 500, so hot and warm
-packs keep DEFLATE. Store feature `packlzrc` fences older binaries.
+data but decodes at 25-90 MB/s per core instead of about 500. Without a remote,
+new cold packs are coded like the others: LZRC would save another 7% there for four
+times the encoding work and three times the CPU of a whole read. A pack that
+holds LZRC records keeps them when it is rewritten. Store feature `packlzrc`
+fences older binaries.
 
 Compression changes physical bytes only; logical chunk identity and manifests
 remain unchanged.
