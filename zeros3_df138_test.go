@@ -42,7 +42,7 @@ func jhTestBlock(t testing.TB, seed uint64, n int) (vs [][]byte, blob []byte) {
 		vs = append(vs, w)
 		ms = append(ms, jhEdit{sha256.Sum256(w), int64(len(w)), p, x.MatchLocal(w, rgDefaultLocality)})
 	}
-	return vs, jhEncode([]xdBaseRef{{sha256.Sum256(v), int64(len(v))}}, ms)
+	return vs, jhEncode([]xdBaseRef{{sha256.Sum256(v), int64(len(v))}}, ms, seed%2 == 1)
 }
 
 func jhBytes(h *jhBlock, i int, base []byte, span int64) ([]byte, error) {

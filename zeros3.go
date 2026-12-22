@@ -142,17 +142,17 @@ import (
 //   104793    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   118873    Global representation-graph optimization: closure cost, search, transitions (B6)
 //   127459    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   128515    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   129654    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   131091    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   132323    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   133778    Verified decoded-window cache (B9)
-//   136551    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   137896    Windowed and estimated similarity deltas (extracted dcore)
-//   140564    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   148750    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   155022    CLI dispatch, HTTP server/startup, and main
-//   175698    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   128556    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   129695    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   131132    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   132364    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   133819    Verified decoded-window cache (B9)
+//   136592    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   137937    Windowed and estimated similarity deltas (extracted dcore)
+//   140605    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   148791    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   155063    CLI dispatch, HTTP server/startup, and main
+//   175739    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -125613,12 +125613,12 @@ var rgProducerSums = map[byte]string{
 	'E': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
 	'F': "",
 	'H': "a0b89d2abc42f27ed5b5d4416079fda2477d0cb904e10ae2c49cf10aaaa09979",
-	'J': "f19c102d9f75646102e9776acff380de10ab5ef0cdaf6f29a77cbf041024a022",
+	'J': "7089e348e3920291d573a1ef40ea1253c6bd5f00fc8c4f0054ea11b5cd6e1dde",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "8c6ef80fbe880437b6e0bfe58de7117a91c08831e012b248b3c9433e5dbb05e3",
-	'P': "8c6ef80fbe880437b6e0bfe58de7117a91c08831e012b248b3c9433e5dbb05e3",
+	'O': "fa3d9c920f758e7c8c22329577a4856e62d2806897921520025f0f1569aa2202",
+	'P': "fa3d9c920f758e7c8c22329577a4856e62d2806897921520025f0f1569aa2202",
 	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
 	'S': "863af8748d8bade337c9e95cc1010cc249f7ec6bf136fe443dd2d9f38a18809f",
 	'Z': "",
@@ -125630,7 +125630,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "274f947b17a7816ea99804c0949469941d8de9231dde9f0983038975b3b471e6"
+const rgProducerSource = "18f4beca71c0956c5d380e0a1348b963a563c38e67413805ee7a091f9d95e153"
 
 // END rgProducerSource
 
@@ -127500,6 +127500,9 @@ type jhBlock struct {
 	enc   [3][]byte
 	raw   [3]int
 	codec [3]byte
+	sum   [32]byte // digest, once asked for
+	// a tree being planned (jointTree): each member's program as given, and composed once an offer needs it
+	prog, flat [][]dwDcoreOp
 }
 
 // jhEdit is a member handed to the encoder: ops cover it in order, Base 0 (its parent) or literal.
@@ -127512,8 +127515,9 @@ type jhEdit struct {
 
 func jhID(sha [32]byte) (id [8]byte) { copy(id[:], sha[:]); return }
 
-// jhEncode writes the block of ms over bases; nil when it exceeds the format's bounds.
-func jhEncode(bases []xdBaseRef, ms []jhEdit) []byte {
+// jhEncode writes the block of ms over bases; nil when it exceeds the format's bounds. plan: for its price only, with columns in
+// DEFLATE, whose encoder takes a tenth of the time.
+func jhEncode(bases []xdBaseRef, ms []jhEdit, plan bool) []byte {
 	if len(bases) == 0 || len(bases) > xdMaxBases || len(ms) == 0 || len(ms) > jhMaxMembers {
 		return nil
 	}
@@ -127561,7 +127565,7 @@ func jhEncode(bases []xdBaseRef, ms []jhEdit) []byte {
 	}
 	var pay []byte
 	for _, b := range col {
-		codec, p := jhPack(b)
+		codec, p := jhPack(b, plan)
 		h = append(binary.AppendUvarint(h, uint64(len(b))), codec)
 		h = binary.AppendUvarint(h, uint64(len(p)))
 		pay = append(pay, p...)
@@ -127575,11 +127579,18 @@ const (
 	jhStatic
 )
 
-func jhPack(b []byte) (byte, []byte) {
+func jhPack(b []byte, plan bool) (byte, []byte) {
 	codec, out := jhRaw, b
 	if len(b) > 32 {
-		if d := xdDeflate(b, 9); len(d) < len(out) {
+		level := flate.BestCompression
+		if plan {
+			level = 6
+		}
+		if d := xdDeflate(b, level); len(d) < len(out) {
 			codec, out = jhDeflate, d
+		}
+		if plan {
+			return codec, out
 		}
 		e := scEncoders.Get().(*scEncoder)
 		d := e.block(nil, b)
@@ -127707,6 +127718,24 @@ func (h *jhBlock) load() error {
 		}
 	}
 	return nil
+}
+
+// digest names what the block says, however its columns are coded (zero: it does not decode).
+func (h *jhBlock) digest() [32]byte {
+	if h.sum == ([32]byte{}) && h.load() == nil {
+		w := sha256.New()
+		for _, b := range h.bases {
+			w.Write(b.SHA[:])
+		}
+		for _, m := range h.m {
+			fmt.Fprintf(w, "|%x %d %d %d", m.id, m.size, m.parent, m.n)
+		}
+		for _, c := range h.col {
+			w.Write(c)
+		}
+		w.Sum(h.sum[:0])
+	}
+	return h.sum
 }
 
 func (h *jhBlock) parentSize(p int) int64 {
@@ -127950,8 +127979,10 @@ const (
 // read faster, and every block states its first edits against the base again, so large ones are smaller. The search prices both.
 var jhPlanSizes = [][2]int{{64, 96 << 10}, {16, 32 << 10}}
 
+// rgJoint is a planned block. It is encoded again, in the smallest coding, when the first of its members is published.
 type rgJoint struct {
-	blob    []byte
+	bases   []xdBaseRef
+	es      []jhEdit
 	ps      []authPiece // once stored
 	counted bool        // in the report's written bytes
 }
@@ -128157,7 +128188,7 @@ func (g *rgGraph) jointEdit(m *authMigrator, child, parent int32) ([]dwDcoreOp, 
 		return nil, err
 	}
 	ops := x.MatchLocal(cb, rgDefaultLocality)
-	b := jhEncode([]xdBaseRef{{p.sha, p.size}}, []jhEdit{{c.sha, c.size, 0, ops}})
+	b := jhEncode([]xdBaseRef{{p.sha, p.size}}, []jhEdit{{c.sha, c.size, 0, ops}}, true)
 	if b == nil {
 		b, ops = []byte{0}, nil
 	}
@@ -128285,7 +128316,7 @@ func (g *rgGraph) jointCut(bases []int32, all *jhBlock, node []int32, blocks map
 	size := 0
 	var offer []rgJointIn
 	flush := func() error {
-		ms, err := g.jointOffer(bases, all.bases, in, es, budget)
+		ms, err := g.jointOffer(bases, all.bases, in, es, blocks, budget)
 		if len(es) > 0 {
 			n++
 		}
@@ -128347,11 +128378,20 @@ func (h *jhBlock) add(sha [32]byte, size int64, parent int, ops []dwDcoreOp) {
 		m.t, m.src = append(m.t, o.TPos), append(m.src, src)
 	}
 	m.t = append(m.t, size)
-	h.m = append(h.m, m)
+	h.m, h.prog, h.flat = append(h.m, m), append(h.prog, ops), append(h.flat, nil)
 }
 
 // ops is member i as a program over its parent, or composed over its outside base. Its edits must be prepared.
 func (h *jhBlock) ops(i int, composed bool) (out []dwDcoreOp, err error) {
+	if h.prog != nil {
+		if !composed {
+			return h.prog[i], nil
+		}
+		if h.flat[i] != nil {
+			return h.flat[i], nil
+		}
+		defer func() { h.flat[i] = out }()
+	}
 	var at int64
 	emit := func(off, n int64) {
 		k := len(out) - 1
@@ -128387,11 +128427,11 @@ func (h *jhBlock) program(i int) ([]dwDcoreOp, error) {
 }
 
 // jointOffer encodes one block and gives each of its members the option to live in it.
-func (g *rgGraph) jointOffer(bases []int32, refs []xdBaseRef, in []int32, es []jhEdit, budget *int) (ms []rgJointIn, err error) {
+func (g *rgGraph) jointOffer(bases []int32, refs []xdBaseRef, in []int32, es []jhEdit, blocks map[[32]byte]*jhBlock, budget *int) (ms []rgJointIn, err error) {
 	if len(in) < jhPlanMembers || *budget <= 0 {
 		return nil, nil
 	}
-	blob := jhEncode(refs, es)
+	blob := jhEncode(refs, es, true)
 	if blob == nil {
 		return nil, nil
 	}
@@ -128405,11 +128445,11 @@ func (g *rgGraph) jointOffer(bases []int32, refs []xdBaseRef, in []int32, es []j
 		ps = append(ps, authPiece{sha256.Sum256(blob[at:end]), int64(end - at)})
 		at = end
 	}
-	sum := sha256.Sum256(blob)
-	j := &rgJoint{blob: blob}
+	sum := h.digest()
+	j := &rgJoint{bases: refs, es: es}
 	for i, v := range in {
 		nd := g.nodes[v]
-		if r := nd.cur; r != nil && slices.Equal(r.Pieces, ps) { // it lives there now
+		if c, _ := g.jointCur(nd, blocks); c != nil && c.digest() == sum { // it lives there now
 			ms = append(ms, rgJointIn{v, nd.curOpt})
 			continue
 		}
@@ -128502,7 +128542,8 @@ func (g *rgGraph) searchJoint(e *rgEval, part []int32) {
 // jointPieces stores a block for the first of its members to be published and names it to the others.
 func (g *rgGraph) jointPieces(ctx context.Context, j *rgJoint) ([]authPiece, error) {
 	if j.ps == nil {
-		ps, err := g.writeBlob(ctx, j.blob, authPieceEnds(j.blob))
+		blob := jhEncode(j.bases, j.es, false)
+		ps, err := g.writeBlob(ctx, blob, authPieceEnds(blob))
 		if err != nil {
 			return nil, err
 		}

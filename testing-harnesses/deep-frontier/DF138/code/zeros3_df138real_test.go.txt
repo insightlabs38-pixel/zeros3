@@ -34,7 +34,7 @@ func TestDF138BlockReal(t *testing.T) {
 		mustOK(t, err)
 		ms = append(ms, jhEdit{sha256.Sum256(vs[i]), int64(len(vs[i])), n - 2 - i, x.MatchLocal(vs[i], rgDefaultLocality)})
 	}
-	blob := jhEncode([]xdBaseRef{{sha256.Sum256(vs[n-1]), int64(len(vs[n-1]))}}, ms)
+	blob := jhEncode([]xdBaseRef{{sha256.Sum256(vs[n-1]), int64(len(vs[n-1]))}}, ms, false)
 	if blob == nil {
 		t.Fatal("over the bounds")
 	}
