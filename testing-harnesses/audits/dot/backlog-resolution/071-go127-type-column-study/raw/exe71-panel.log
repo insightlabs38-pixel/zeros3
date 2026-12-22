@@ -1,0 +1,21 @@
+=== RUN   TestBacklogExe71
+    zeros3_backlog_exetype71_test.go:133: file=f6020da0439d4ae0cfb017bd66b943afba88cefd bytes=34046939 digest=e6cee5d7efb0844c3174cc7dcbaa978ab127849cb68101b01a07b5363cfb3117
+    zeros3_backlog_exetype71_test.go:133: Go 1.27 contiguous descriptors=5238 descriptor bytes=506360 type section=.go.type
+    zeros3_backlog_exetype71_test.go:133: typelinks=5238 validated=5238 rejected=0 region=1687160 typebytes=1687160
+    zeros3_backlog_exetype71_test.go:133: version=f6020da0439d4ae0cfb017bd66b943afba88cefd validated=5238 changed=5267 old_deflate=468751 inplace=469771+1734 zero=450197+16082 native_metadata=2417
+    zeros3_backlog_exetype71_test.go:133: file=410606201f1b97f87b007ecedd0cd6629031b185 bytes=34354520 digest=255ac7c88cc89b7be3200d7c644f7b88bae630a821bcc6fe73eef066af9f0044
+    zeros3_backlog_exetype71_test.go:133: Go 1.27 contiguous descriptors=5258 descriptor bytes=508072 type section=.go.type
+    zeros3_backlog_exetype71_test.go:133: typelinks=5258 validated=5258 rejected=0 region=1693576 typebytes=1693576
+    zeros3_backlog_exetype71_test.go:133: version=410606201f1b97f87b007ecedd0cd6629031b185 validated=5258 changed=5287 old_deflate=469401 inplace=470337+1731 zero=450665+16126 native_metadata=2427
+    zeros3_backlog_exetype71_test.go:133: file=6a8f18084021014b79f5b379c56c77554baa746e bytes=35370624 digest=d855426db61c0c268372fb3cce14c5ea10ce1acae1dd8720fab18eef3938ec4b
+    zeros3_backlog_exetype71_test.go:133: Go 1.27 contiguous descriptors=5406 descriptor bytes=521152 type section=.go.type
+    zeros3_backlog_exetype71_test.go:133: typelinks=5406 validated=5406 rejected=0 region=1739000 typebytes=1739000
+    zeros3_backlog_exetype71_test.go:133: version=6a8f18084021014b79f5b379c56c77554baa746e validated=5406 changed=5436 old_deflate=481850 inplace=482882+1762 zero=462693+16589 native_metadata=2429
+    zeros3_backlog_exetype71_test.go:139: pair=f6020da0->41060620 arm=native body=317660 sidecar=0 total=317660 refs=1 elapsed=139.276491ms
+    zeros3_backlog_exetype71_test.go:139: pair=f6020da0->41060620 arm=inplace body=317990 sidecar=1731 total=319721 refs=1 elapsed=112.766299ms
+    zeros3_backlog_exetype71_test.go:139: pair=f6020da0->41060620 arm=zero-column body=297417 sidecar=16126 total=313543 refs=1 elapsed=91.867764ms
+    zeros3_backlog_exetype71_test.go:139: pair=41060620->6a8f1808 arm=native body=337727 sidecar=0 total=337727 refs=1 elapsed=90.161845ms
+    zeros3_backlog_exetype71_test.go:139: pair=41060620->6a8f1808 arm=inplace body=338310 sidecar=1762 total=340072 refs=1 elapsed=171.725475ms
+    zeros3_backlog_exetype71_test.go:139: pair=41060620->6a8f1808 arm=zero-column body=317083 sidecar=16589 total=333672 refs=1 elapsed=438.894944ms
+--- PASS: TestBacklogExe71 (3.31s)
+PASS
