@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -1886,6 +1886,13 @@
+ // casReadH is casReadExcluding reading packed copies through h (nil: a fresh
+ // open per record), for maintenance scans that visit records in pack order.
+ func (s *Store) casReadH(sum [32]byte, skip map[int32]bool, h *packHandles) ([]byte, error) {
++	return s.casReadLocated(sum, skip, h, nil, nil)
++}
++
++// casReadLocated accepts the locations already captured by a caller that
++// needs to distinguish a packed hit from a loose-only manifest. It preserves
++// the same ordered packed/loose retry and verified payload path.
++func (s *Store) casReadLocated(sum [32]byte, skip map[int32]bool, h *packHandles, st *packState, locations []packLoc) ([]byte, error) {
+ 	if s.chunkRetired(sum) {
+ 		return nil, &fs.PathError{Op: "open", Path: s.chunkPath(sum), Err: fs.ErrNotExist}
+ 	}
+@@ -1923,11 +1930,16 @@
+ 		looseErr = err
+ 		return false
+ 	}
+-	st := s.packSnap()
++	if st == nil {
++		st = s.packSnap()
++	}
+ 	var locs [4]packLoc
++	if locations == nil {
++		locations = st.appendLocs(locs[:0], sum)
++	}
+ 	for retried := false; ; {
+ 		stale := false
+-		for _, loc := range st.appendLocs(locs[:0], sum) {
++		for _, loc := range locations {
+ 			if skip[loc.pack] {
+ 				continue
+ 			}
+@@ -1954,6 +1966,7 @@
+ 			break
+ 		}
+ 		retried = true
++		locations = st.appendLocs(locs[:0], sum)
+ 	}
+ 	if loose() {
+ 		return looseData, nil
+@@ -18257,8 +18270,10 @@
+ // record read through casReadH is; a manifest file is not).
+ func (s *Store) loadManifestBytesV(id string, sha [32]byte, h *packHandles) ([]byte, bool, error) {
+ 	var recErr error
+-	if _, ok := s.packLookup(sha); ok {
+-		data, err := s.casReadH(sha, nil, h)
++	st := s.packSnap()
++	var buf [4]packLoc
++	if locs := st.appendLocs(buf[:0], sha); len(locs) > 0 {
++		data, err := s.casReadLocated(sha, nil, h, st, locs)
+ 		if err == nil {
+ 			return data, true, nil
+ 		}

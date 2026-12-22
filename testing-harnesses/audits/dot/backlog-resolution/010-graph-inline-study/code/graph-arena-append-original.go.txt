@@ -1,0 +1,203 @@
+//go:build backloglab
+
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"runtime"
+	"runtime/metrics"
+	"testing"
+	"time"
+)
+
+// Experimental pointer-free persistent table, not native integration.
+// Whole digest plus length per edge is preserved; no shortened identities.
+type labGraphRow struct {
+	start, ownN, n int
+	size           int64
+	nMan, nBase    uint32
+	hw             tierHW
+	depth          uint8
+}
+type labGraphArena struct {
+	rows  map[[32]byte]labGraphRow
+	edges []graphRef
+	dead  int
+}
+
+func (a *labGraphArena) put(key [32]byte, r *authRecord) {
+	if row, ok := a.rows[key]; ok {
+		a.dead += row.n
+	}
+	row := labGraphRow{start: len(a.edges), ownN: len(r.Pieces), n: len(r.Pieces) + len(r.Bases), size: r.Size, depth: r.Depth, nMan: 1}
+	for _, p := range r.Pieces {
+		a.edges = append(a.edges, graphRef{p.SHA, p.Len})
+	}
+	for _, p := range r.Bases {
+		a.edges = append(a.edges, graphRef{p.SHA, p.Size})
+	}
+	a.rows[key] = row
+}
+func (a *labGraphArena) remove(key [32]byte) {
+	if row, ok := a.rows[key]; ok {
+		a.dead += row.n
+		delete(a.rows, key)
+	}
+}
+func (a *labGraphArena) compact() {
+	if a.dead == 0 || a.dead < len(a.edges)/2 {
+		return
+	}
+	next := make([]graphRef, 0, len(a.edges)-a.dead)
+	for k, row := range a.rows {
+		start := len(next)
+		next = append(next, a.edges[row.start:row.start+row.n]...)
+		row.start = start
+		a.rows[k] = row
+	}
+	a.edges = next
+	a.dead = 0
+}
+func (a *labGraphArena) matches(key [32]byte, r *authRecord) bool {
+	row, ok := a.rows[key]
+	if !ok || row.ownN != len(r.Pieces) || row.n-row.ownN != len(r.Bases) || row.size != r.Size || row.depth != r.Depth || row.nMan != 1 {
+		return false
+	}
+	entries := a.edges[row.start : row.start+row.n]
+	for i, p := range r.Pieces {
+		if entries[i] != (graphRef{p.SHA, p.Len}) {
+			return false
+		}
+	}
+	for i, p := range r.Bases {
+		if entries[row.ownN+i] != (graphRef{p.SHA, p.Size}) {
+			return false
+		}
+	}
+	return true
+}
+
+func labGraphKey(i int) [32]byte {
+	var b [8]byte
+	binary.LittleEndian.PutUint64(b[:], uint64(i))
+	return sha256.Sum256(b[:])
+}
+
+// Build and then replace/remove/reinsert 20% of the nodes in each of
+// five rounds. Compare exact retained row state; record heap, scan and churn
+// cost under two distinct degree populations. No production claim.
+func TestBacklogGraphArenaModel(t *testing.T) {
+	const n = 100000
+	for _, shape := range []string{"tiny", "mixed", "dense"} {
+		for _, arm := range []string{"native", "arena"} {
+			t.Run(shape+"/"+arm, func(t *testing.T) {
+				models := []*authRecord{backlogGraphRecord(1, 0), backlogGraphRecord(1, 1)}
+				if shape == "mixed" {
+					models = append(models, backlogGraphRecord(4, 2), backlogGraphRecord(32, 4))
+				}
+				if shape == "dense" {
+					models = []*authRecord{backlogGraphRecord(32, 4)}
+				}
+				keys := make([][32]byte, n)
+				for i := range keys {
+					keys[i] = labGraphKey(i)
+				}
+				expect := make([]int, n)
+				for i := range expect {
+					expect[i] = i % len(models)
+				}
+				runtime.GC()
+				var m0, m1 runtime.MemStats
+				runtime.ReadMemStats(&m0)
+				scan := []metrics.Sample{{Name: "/gc/scan/heap:bytes"}}
+				metrics.Read(scan)
+				oldScan := scan[0].Value.Uint64()
+				start := time.Now()
+				var a *labGraphArena
+				var g map[[32]byte]*graphBody
+				s := new(Store)
+				if arm == "native" {
+					g = make(map[[32]byte]*graphBody, n)
+					for i, key := range keys {
+						v, e := s.graphBodyOf(models[expect[i]])
+						if e != nil {
+							t.Fatal(e)
+						}
+						v.nMan = 1
+						g[key] = v
+					}
+				} else {
+					capEdges := 0
+					for _, m := range expect {
+						capEdges += len(models[m].Pieces) + len(models[m].Bases)
+					}
+					a = &labGraphArena{rows: make(map[[32]byte]labGraphRow, n), edges: make([]graphRef, 0, capEdges)}
+					for i, key := range keys {
+						a.put(key, models[expect[i]])
+					}
+				}
+				build := time.Since(start)
+				runtime.GC()
+				runtime.ReadMemStats(&m1)
+				metrics.Read(scan)
+				t.Logf("build=%s live-heap=%d scan-heap=%d alloc-bytes=%d mallocs=%d", build, int64(m1.HeapAlloc)-int64(m0.HeapAlloc), int64(scan[0].Value.Uint64())-int64(oldScan), m1.TotalAlloc-m0.TotalAlloc, m1.Mallocs-m0.Mallocs)
+				start = time.Now()
+				for round := 0; round < 5; round++ {
+					for i := round; i < n; i += 5 {
+						key := keys[i]
+						expect[i] = (expect[i] + 1) % len(models)
+						if arm == "native" {
+							delete(g, key)
+							v, e := s.graphBodyOf(models[expect[i]])
+							if e != nil {
+								t.Fatal(e)
+							}
+							v.nMan = 1
+							g[key] = v
+						} else {
+							a.remove(key)
+							a.put(key, models[expect[i]])
+						}
+					}
+					if a != nil {
+						a.compact()
+					}
+				}
+				churn := time.Since(start)
+				// Exact checks outside timed phases, independent of storage
+				// order and allocation implementation.
+				for i, key := range keys {
+					model := models[expect[i]]
+					if a != nil {
+						if !a.matches(key, model) {
+							t.Fatal("arena edge mismatch", i)
+						}
+					} else {
+						actual := g[key]
+						want, e := s.graphBodyOf(model)
+						if e != nil || actual == nil || !actual.sameEdges(want) || actual.nMan != 1 {
+							t.Fatal("native edge mismatch", i)
+						}
+					}
+				}
+				runtime.GC()
+				runtime.ReadMemStats(&m1)
+				metrics.Read(scan)
+				t.Logf("churn=%s final-live=%d final-scan=%d", churn, int64(m1.HeapAlloc)-int64(m0.HeapAlloc), int64(scan[0].Value.Uint64())-int64(oldScan))
+				if a != nil {
+					t.Logf("arena-edgedebt=%d capacity=%d live-rows=%d", a.dead, cap(a.edges), len(a.rows))
+					if len(a.rows) != n {
+						t.Fatal("row count")
+					}
+				}
+				if g != nil && len(g) != n {
+					t.Fatal("row count")
+				}
+				runtime.KeepAlive(a)
+				runtime.KeepAlive(g)
+				runtime.KeepAlive(keys)
+			})
+		}
+	}
+}

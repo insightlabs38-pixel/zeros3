@@ -1,0 +1,545 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37678,7 +37678,7 @@
+ 	// DF82, authority bodies: every record the persistent roots reach, with the edges it was counted by, and
+ 	// the committed records nothing persistent reaches (orphan candidates; presence changes only by a logged
+ 	// mutation, authInvalidate).
+-	bodies map[[32]byte]*graphBody
++	bodies graphBodyIndex
+ 	zero   map[[32]byte]bool
+ 	// DF82, representation roots: the root of every live manifest UUID that has one, with the closure it was
+ 	// counted by, and the root files of UUIDs nothing persistent names (orphan candidates).
+@@ -37757,6 +37757,153 @@
+ 	n   int64
+ }
+ 
++// Small authority nodes retain one or two full digest/length edges inline,
++// with no pointers in the persistent map. Wide nodes keep the incumbent
++// representation: no shared arena, allocator debt, or new lifetime protocol.
++type graphBodyShort struct {
++	refs           [2]graphRef
++	size           int64
++	nMan, nBase    uint32
++	hw             tierHW
++	depth, ownN, n uint8
++}
++
++type graphBodyView struct {
++	size        int64
++	nMan, nBase uint32
++	hw          tierHW
++	depth       uint8
++	refs        [2]graphRef
++	ownN, baseN int
++	wide        *graphBody
++	live        bool
++}
++
++func graphView(b *graphBody) (v graphBodyView) {
++	if b == nil {
++		return v
++	}
++	v.size, v.depth, v.nMan, v.nBase, v.hw, v.live = b.size, b.depth, b.nMan, b.nBase, b.hw, true
++	v.ownN, v.baseN = len(b.own), len(b.bases)
++	if v.ownN+v.baseN > len(v.refs) {
++		v.wide = b
++		return v
++	}
++	copy(v.refs[:], b.own)
++	for i, base := range b.bases {
++		v.refs[v.ownN+i] = graphRef{base.SHA, base.Size}
++	}
++	return v
++}
++
++func (v *graphBodyView) ownAt(i int) graphRef {
++	if v.wide != nil {
++		return v.wide.own[i]
++	}
++	return v.refs[i]
++}
++
++func (v *graphBodyView) baseAt(i int) xdBaseRef {
++	if v.wide != nil {
++		return v.wide.bases[i]
++	}
++	r := v.refs[v.ownN+i]
++	return xdBaseRef{r.sum, r.n}
++}
++
++func (v *graphBodyView) sameEdges(o *graphBodyView) bool {
++	if v.size != o.size || v.depth != o.depth || v.ownN != o.ownN || v.baseN != o.baseN {
++		return false
++	}
++	for i := 0; i < v.ownN; i++ {
++		if v.ownAt(i) != o.ownAt(i) {
++			return false
++		}
++	}
++	for i := 0; i < v.baseN; i++ {
++		if v.baseAt(i) != o.baseAt(i) {
++			return false
++		}
++	}
++	return true
++}
++
++type graphBodyIndex struct {
++	short map[[32]byte]graphBodyShort
++	wide  map[[32]byte]*graphBody
++}
++
++func (t *graphBodyIndex) get(sum [32]byte) graphBodyView {
++	if r, ok := t.short[sum]; ok {
++		return graphBodyView{size: r.size, depth: r.depth, nMan: r.nMan, nBase: r.nBase, hw: r.hw, refs: r.refs, ownN: int(r.ownN), baseN: int(r.n - r.ownN), live: true}
++	}
++	return graphView(t.wide[sum])
++}
++
++func (t *graphBodyIndex) has(sum [32]byte) bool {
++	_, ok := t.short[sum]
++	return ok || t.wide[sum] != nil
++}
++
++func (t *graphBodyIndex) set(sum [32]byte, v graphBodyView) {
++	if !v.live {
++		delete(t.short, sum)
++		delete(t.wide, sum)
++		return
++	}
++	if v.wide == nil {
++		delete(t.wide, sum)
++		if t.short == nil {
++			t.short = make(map[[32]byte]graphBodyShort)
++		}
++		t.short[sum] = graphBodyShort{refs: v.refs, size: v.size, nMan: v.nMan, nBase: v.nBase, hw: v.hw, depth: v.depth, ownN: uint8(v.ownN), n: uint8(v.ownN + v.baseN)}
++		return
++	}
++	delete(t.short, sum)
++	if t.wide == nil {
++		t.wide = make(map[[32]byte]*graphBody)
++	}
++	b := v.wide
++	if b.nMan != v.nMan || b.nBase != v.nBase || b.hw != v.hw {
++		c := *b
++		c.nMan, c.nBase, c.hw = v.nMan, v.nBase, v.hw
++		b = &c
++	}
++	t.wide[sum] = b
++}
++
++func (t *graphBodyIndex) len() int { return len(t.short) + len(t.wide) }
++
++func (t *graphBodyIndex) keys() iter.Seq[[32]byte] {
++	return func(yield func([32]byte) bool) {
++		for sum := range t.short {
++			if !yield(sum) {
++				return
++			}
++		}
++		for sum := range t.wide {
++			if !yield(sum) {
++				return
++			}
++		}
++	}
++}
++func (t *graphBodyIndex) all() iter.Seq2[[32]byte, graphBodyView] {
++	return func(yield func([32]byte, graphBodyView) bool) {
++		for sum, r := range t.short {
++			v := graphBodyView{size: r.size, depth: r.depth, nMan: r.nMan, nBase: r.nBase, hw: r.hw, refs: r.refs, ownN: int(r.ownN), baseN: int(r.n - r.ownN), live: true}
++			if !yield(sum, v) {
++				return
++			}
++		}
++		for sum, r := range t.wide {
++			if !yield(sum, graphView(r)) {
++				return
++			}
++		}
++	}
++}
++
+ // sameEdges reports that b and o count the same closure.
+ func (b *graphBody) sameEdges(o *graphBody) bool {
+ 	return b.size == o.size && b.depth == o.depth && slices.Equal(b.own, o.own) && slices.Equal(b.bases, o.bases)
+@@ -37823,7 +37970,7 @@
+ func newLiveGraph(hint int) *liveGraph {
+ 	return &liveGraph{chunks: newRCTable(hint, false), mans: newRCTable(hint, true), odd: map[[32]byte]string{},
+ 		uuids: make(map[[16]byte]uint32, hint), oddIDs: map[string]uint32{}, snaps: map[string]graphSnap{},
+-		bodies: map[[32]byte]*graphBody{}, zero: map[[32]byte]bool{}, reps: map[string]*graphRep{}, repZero: map[string]bool{}}
++		zero: map[[32]byte]bool{}, reps: map[string]*graphRep{}, repZero: map[string]bool{}}
+ }
+ 
+ func (g *liveGraph) has(sum [32]byte) bool {
+@@ -37907,7 +38054,8 @@
+ func (g *liveGraph) bytes() int64 {
+ 	n := g.chunks.bytes() + g.mans.bytes() + int64(len(g.uuids))*40 + int64(len(g.oddIDs)+len(g.odd))*96 +
+ 		int64(len(g.snaps))*96 + int64(g.sroots)*64 + int64(cap(g.loose))*32 + int64(len(g.packs))*64 + int64(len(g.zero))*48
+-	for _, b := range g.bodies {
++	n += int64(len(g.bodies.short)) * 160
++	for _, b := range g.bodies.wide {
+ 		n += 160 + int64(cap(b.own))*40 + int64(cap(b.bases))*40
+ 	}
+ 	for _, r := range g.reps {
+@@ -38319,7 +38467,7 @@
+ 				bb.hw[t]++
+ 			}
+ 		}
+-		g.bodies[sha] = gb
++		g.bodies.set(sha, graphView(gb))
+ 	}
+ 	for _, hx := range rr.AuthOrphans {
+ 		sha, err := decodeHexSHA256(hx)
+@@ -38647,7 +38795,7 @@
+ 		return true
+ 	}
+ 	ga := &graphAuth{s: s, g: g, dirty: dirty, recs: map[[32]byte]*authRecord{}, pend: map[[32]byte]*graphPend{},
+-		nodes: map[[32]byte]*graphBody{}, aux: map[[32]byte]uint64{}, zero: map[[32]byte]bool{}, queue: map[[32]byte]bool{},
++		aux: map[[32]byte]uint64{}, zero: map[[32]byte]bool{}, queue: map[[32]byte]bool{},
+ 		add: addChunk}
+ 	for _, ch := range changes {
+ 		v := ch.v
+@@ -38850,17 +38998,19 @@
+ 			return
+ 		}
+ 		seen[sha] = true
+-		gb := g.bodies[sha]
+-		if gb == nil {
+-			gb = ga.trNodes[sha]
++		gb := g.bodies.get(sha)
++		if !gb.live {
++			gb = graphView(ga.trNodes[sha])
+ 		}
+-		if gb == nil {
++		if !gb.live {
+ 			return // transient validated the whole closure; nothing is missing
+ 		}
+-		for _, r := range gb.own {
++		for i := 0; i < gb.ownN; i++ {
++			r := gb.ownAt(i)
+ 			foldT(r.sum, t)
+ 		}
+-		for _, b := range gb.bases {
++		for i := 0; i < gb.baseN; i++ {
++			b := gb.baseAt(i)
+ 			foldBody(b.SHA, t, seen)
+ 		}
+ 	}
+@@ -39014,7 +39164,7 @@
+ 			res.AuthOrphans = append(res.AuthOrphans, hex.EncodeToString(sha[:]))
+ 		}
+ 	}
+-	res.AuthManifests = len(g.bodies) + len(trBodies)
++	res.AuthManifests = g.bodies.len() + len(trBodies)
+ 	for u := range g.repZero {
+ 		if !trReps[u] {
+ 			res.RepOrphanRoots = append(res.RepOrphanRoots, u)
+@@ -39077,7 +39227,7 @@
+ 		if k := g.mans.aux[g.mans.find(a.sha)]; k&1 == 1 {
+ 			// Served by its object's record (DF82): that record must be counted; its CDC list is not live.
+ 			obj, err := decodeHexSHA256(v.objSHA)
+-			if gb := g.bodies[obj]; err != nil || graphObjKey(obj, true) != k || gb == nil || gb.size != v.total {
++			if gb := g.bodies.get(obj); err != nil || graphObjKey(obj, true) != k || !gb.live || gb.size != v.total {
+ 				g.mu.RUnlock()
+ 				log.Printf("zeros3: live graph: manifest %x is not counted on its record; rebuilding", a.sha[:6])
+ 				return res, "rotation audit"
+@@ -39097,7 +39247,7 @@
+ 	}
+ 	// DF82: the same slice of the live records is read again and must give the edges they are counted by.
+ 	var bodyAud [][32]byte
+-	for sha := range g.bodies {
++	for sha := range g.bodies.keys() {
+ 		if int(sha[0])%rot == int(slice) {
+ 			bodyAud = append(bodyAud, sha)
+ 		}
+@@ -39129,8 +39279,9 @@
+ 		}
+ 		gb, err := s.graphBodyOf(rec)
+ 		g.mu.RLock()
+-		cur := g.bodies[sha]
+-		ok := err == nil && cur != nil && cur.sameEdges(gb)
++		cur := g.bodies.get(sha)
++		other := graphView(gb)
++		ok := err == nil && cur.live && other.live && cur.sameEdges(&other)
+ 		g.mu.RUnlock()
+ 		if !ok {
+ 			log.Printf("zeros3: live graph: record %x differs from the edges it is counted by; rebuilding", sha[:6])
+@@ -39185,9 +39336,9 @@
+ 	recs  map[[32]byte]*authRecord // records read this mark (nil: absent)
+ 	reads int
+ 	pend  map[[32]byte]*graphPend
+-	nodes map[[32]byte]*graphBody // the new state of every node decided (nil: no longer live)
+-	aux   map[[32]byte]uint64     // manifest digest -> its new aux value
+-	zero  map[[32]byte]bool       // orphan candidate changes (false: no longer one)
++	nodes graphBodyIndex      // new live nodes; zero has every decided key
++	aux   map[[32]byte]uint64 // manifest digest -> its new aux value
++	zero  map[[32]byte]bool   // orphan candidate changes (false: no longer one)
+ 	add   func(sum [32]byte, n int64, sign int64, t tier) bool
+ 	// trNodes (DF117): records a transient root reached that the graph does not count, as validated.
+ 	trNodes map[[32]byte]*graphBody
+@@ -39242,9 +39393,9 @@
+ 	e.below = min(e.below, depth)
+ }
+ 
+-// cur is the node's state at the start of this mark's resolution (nil: not live).
+-func (a *graphAuth) cur(sha [32]byte) *graphBody {
+-	return a.g.bodies[sha]
++// cur is the node's state at the start of this mark's resolution.
++func (a *graphAuth) cur(sha [32]byte) graphBodyView {
++	return a.g.bodies.get(sha)
+ }
+ 
+ // touch schedules a node at the depth it is resolved at: the deeper of its counted and current record.
+@@ -39254,10 +39405,10 @@
+ 	}
+ 	d := -1
+ 	old := a.cur(sha)
+-	if old != nil {
++	if old.live {
+ 		d = int(old.depth)
+ 	}
+-	if _, logged := a.dirty[sha]; logged || old == nil {
++	if _, logged := a.dirty[sha]; logged || !old.live {
+ 		rec, ok := a.load(sha)
+ 		if !ok {
+ 			return
+@@ -39311,7 +39462,7 @@
+ 	}
+ 	var nMan, nBase int64
+ 	var hw tierHW
+-	if old != nil {
++	if old.live {
+ 		nMan, nBase, hw = int64(old.nMan), int64(old.nBase), old.hw
+ 	}
+ 	total := uint32(nMan + nBase)
+@@ -39335,11 +39486,10 @@
+ 	oldT, newT := hw.at(), nhw.at()
+ 	live := nMan+nBase > 0
+ 	_, logged := a.dirty[sha]
+-	var nw *graphBody
++	var nw graphBodyView
+ 	switch {
+-	case live && old != nil && !logged:
+-		c := *old
+-		nw = &c
++	case live && old.live && !logged:
++		nw = old
+ 	case live:
+ 		rec, ok := a.load(sha)
+ 		if !ok {
+@@ -39358,29 +39508,31 @@
+ 			a.fail("authority depth")
+ 			return
+ 		}
+-		if old != nil && (gb.size != old.size || nBase > 0 && gb.depth > old.depth) {
++		if old.live && (gb.size != old.size || nBase > 0 && gb.depth > old.depth) {
+ 			a.fail("authority record changed under a dependent")
+ 			return
+ 		}
+-		nw = gb
++		nw = graphView(gb)
+ 	}
+-	if nw != nil {
++	if nw.live {
+ 		if e.size != 0 && nw.size != e.size || int(nw.depth) >= e.below {
+ 			a.fail("authority size or depth")
+ 			return
+ 		}
+ 		nw.nMan, nw.nBase, nw.hw = uint32(nMan), uint32(nBase), nhw
+ 	}
+-	same := old != nil && nw != nil && old.sameEdges(nw) && oldT == newT
+-	if old != nil && !same {
+-		for _, r := range old.own {
++	same := old.live && nw.live && old.sameEdges(&nw) && oldT == newT
++	if old.live && !same {
++		for i := 0; i < old.ownN; i++ {
++			r := old.ownAt(i)
+ 			if !a.add(r.sum, r.n, -1, oldT) {
+ 				a.fail("chunk length")
+ 				return
+ 			}
+ 		}
+-		for _, b := range old.bases {
+-			if _, decided := a.nodes[b.SHA]; decided {
++		for i := 0; i < old.baseN; i++ {
++			b := old.baseAt(i)
++			if _, decided := a.zero[b.SHA]; decided {
+ 				a.fail("authority depth order")
+ 				return
+ 			}
+@@ -39390,15 +39542,17 @@
+ 			a.touch(b.SHA)
+ 		}
+ 	}
+-	if nw != nil && !same {
+-		for _, r := range nw.own {
++	if nw.live && !same {
++		for i := 0; i < nw.ownN; i++ {
++			r := nw.ownAt(i)
+ 			if !a.add(r.sum, r.n, 1, newT) {
+ 				a.fail("chunk length")
+ 				return
+ 			}
+ 		}
+-		for _, b := range nw.bases {
+-			if _, decided := a.nodes[b.SHA]; decided {
++		for i := 0; i < nw.baseN; i++ {
++			b := nw.baseAt(i)
++			if _, decided := a.zero[b.SHA]; decided {
+ 				a.fail("authority depth order")
+ 				return
+ 			}
+@@ -39409,11 +39563,11 @@
+ 			a.touch(b.SHA)
+ 		}
+ 	}
+-	a.nodes[sha] = nw
++	a.nodes.set(sha, nw)
+ 	switch {
+ 	case live:
+ 		a.zero[sha] = false
+-	case old != nil && !logged:
++	case old.live && !logged:
+ 		a.zero[sha] = true // counted until now, so committed; unchanged since (not logged)
+ 	default:
+ 		a.zero[sha] = a.present(sha)
+@@ -39423,14 +39577,8 @@
+ // apply installs the decided nodes and orphan candidates (under g.mu).
+ func (a *graphAuth) apply() {
+ 	g := a.g
+-	for sha, nw := range a.nodes {
+-		if nw == nil {
+-			delete(g.bodies, sha)
+-		} else {
+-			g.bodies[sha] = nw
+-		}
+-	}
+ 	for sha, z := range a.zero {
++		g.bodies.set(sha, a.nodes.get(sha))
+ 		if z {
+ 			g.zero[sha] = true
+ 		} else {
+@@ -39446,7 +39594,7 @@
+ 
+ // transient adds the closure of a record serving a transient root to tr, unless the graph already counts it.
+ func (a *graphAuth) transient(sha [32]byte, size int64, below int, tr *liveSet, seen map[[32]byte]bool) bool {
+-	if gb := a.g.bodies[sha]; gb != nil {
++	if gb := a.g.bodies.get(sha); gb.live {
+ 		return gb.size == size && int(gb.depth) < below
+ 	}
+ 	if seen[sha] {
+@@ -39752,17 +39900,17 @@
+ 		if err != nil {
+ 			return "audit: record digest"
+ 		}
+-		if g.bodies[sha] == nil && !trBodies[sha] {
++		if !g.bodies.has(sha) && !trBodies[sha] {
+ 			return "audit: record missing"
+ 		}
+ 		n++
+ 	}
+ 	for sha := range trBodies {
+-		if g.bodies[sha] != nil {
++		if g.bodies.has(sha) {
+ 			n++ // counted twice above
+ 		}
+ 	}
+-	if n != len(g.bodies)+len(trBodies) {
++	if n != g.bodies.len()+len(trBodies) {
+ 		return "audit: extra records"
+ 	}
+ 	if !slices.Equal(orphans, scan.AuthOrphans) {
+--- a/zeros3_df82_test.go
++++ b/zeros3_df82_test.go
+@@ -212,7 +212,7 @@
+ 		t.Fatalf("%s: counted representation roots %d, oracle %d", name, len(g.reps), len(want.reps))
+ 	}
+ 	gs, gd := map[[32]byte]uint32{}, map[[32]byte]uint32{}
+-	for sha, b := range g.bodies {
++	for sha, b := range g.bodies.all() {
+ 		if b.nMan+b.nBase == 0 {
+ 			t.Fatalf("%s: record %x kept with no in-edge", name, sha[:4])
+ 		}
+@@ -444,7 +444,7 @@
+ 		df82Check(t, s, st.name+" explicit", rr)
+ 	}
+ 	g := s.graph
+-	t.Logf("delta marks %d, side moves %d, record reads %d; live records %d", deltas, flips, recReads, len(g.bodies))
++	t.Logf("delta marks %d, side moves %d, record reads %d; live records %d", deltas, flips, recReads, g.bodies.len())
+ 	if deltas == 0 || flips == 0 {
+ 		t.Fatalf("the authority path was not exercised: %d delta marks, %d side moves", deltas, flips)
+ 	}
+--- a/zeros3_df117_test.go
++++ b/zeros3_df117_test.go
+@@ -407,10 +407,10 @@
+ 	}
+ 	// With every commit retired onto its own body (the authority lane), the fixture's objects never depend on the
+ 	// shared base, so that premise is checked natively only; the oracle comparisons above hold in both.
+-	if deltas == 0 || !sharedHot && authCommitHook == nil || len(s.graph.reps) == 0 || len(s.graph.bodies) == 0 || s.graph.tiers == nil {
+-		t.Fatalf("not exercised: %d delta marks, shared base hot %v, %d reps, %d bodies", deltas, sharedHot, len(s.graph.reps), len(s.graph.bodies))
++	if deltas == 0 || !sharedHot && authCommitHook == nil || len(s.graph.reps) == 0 || s.graph.bodies.len() == 0 || s.graph.tiers == nil {
++		t.Fatalf("not exercised: %d delta marks, shared base hot %v, %d reps, %d bodies", deltas, sharedHot, len(s.graph.reps), s.graph.bodies.len())
+ 	}
+-	t.Logf("%d delta marks agreed with the oracle; %d live records, %d representation roots", deltas, len(s.graph.bodies), len(s.graph.reps))
++	t.Logf("%d delta marks agreed with the oracle; %d live records, %d representation roots", deltas, s.graph.bodies.len(), len(s.graph.reps))
+ }
+ 
+ // df117VerifyClasses makes every incremental pack class be compared with a fresh classification for the test.
+--- /dev/null
++++ b/zeros3_backlog_graph_index_test.go
+@@ -0,0 +1,54 @@
++package main
++
++import (
++	"crypto/sha256"
++	"testing"
++)
++
++func TestBacklogGraphIndexTransitions(t *testing.T) {
++	var index graphBodyIndex
++	key := sha256.Sum256([]byte("body"))
++	edge := sha256.Sum256([]byte("edge"))
++	base := sha256.Sum256([]byte("base"))
++	original := &graphBody{size: 128, depth: 1, nMan: 1, own: []graphRef{{edge, 128}}, bases: []xdBaseRef{{base, 128}}}
++	v := graphView(original)
++	index.set(key, v)
++	if index.len() != 1 || !index.has(key) || len(index.short) != 1 || len(index.wide) != 0 {
++		t.Fatal("short placement")
++	}
++	first := index.get(key)
++	changed := first
++	changed.nMan = 3
++	index.set(key, changed)
++	check := index.get(key)
++	if first.nMan != 1 || check.nMan != 3 || !first.sameEdges(&check) {
++		t.Fatal("count update changed prior view or edges")
++	}
++	wide := &graphBody{size: 128, depth: 1, nMan: 3, own: []graphRef{{edge, 128}, {edge, 128}}, bases: []xdBaseRef{{base, 128}}}
++	index.set(key, graphView(wide))
++	if index.len() != 1 || len(index.short) != 0 || len(index.wide) != 1 {
++		t.Fatal("wide transition")
++	}
++	held := index.get(key)
++	changed = held
++	changed.nBase = 7
++	index.set(key, changed)
++	check = index.get(key)
++	if wide.nBase != 0 || held.nBase != 0 || check.nBase != 7 || !held.sameEdges(&check) {
++		t.Fatal("wide metadata ownership")
++	}
++	index.set(key, v)
++	check = index.get(key)
++	if !check.sameEdges(&first) || len(index.wide) != 0 || index.len() != 1 {
++		t.Fatal("return to short")
++	}
++	for sum, row := range index.all() {
++		if sum != key || !row.live || !row.sameEdges(&first) {
++			t.Fatal("iteration")
++		}
++	}
++	index.set(key, graphBodyView{})
++	if index.has(key) || index.get(key).live || index.len() != 0 {
++		t.Fatal("removal")
++	}
++}

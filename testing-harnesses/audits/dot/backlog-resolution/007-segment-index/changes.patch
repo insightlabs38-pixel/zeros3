@@ -1,0 +1,127 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15755,18 +15755,37 @@
+ 	if err != nil {
+ 		return fmt.Errorf("segment failed validation before sealing: %w", err)
+ 	}
+-	index := make([]byte, len(seg.entries)*packIndexEntrySize)
+-	for i, e := range seg.entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+-	}
+-	h.Write(index)
++	// The segment body was proven above. Stream the canonical index into the
++	// uncommitted tail, extending that proof and the index CRC incrementally.
++	// Keep the footer on the final write and the existing sync/publication
++	// boundary unchanged. Small segments still have one tail write.
++	const slabRows = 1024
++	scratch := make([]byte, min(len(seg.entries), slabRows)*packIndexEntrySize+packFooterSize)
+ 	var bodySHA [32]byte
+-	h.Sum(bodySHA[:0])
+-	var ft [packFooterSize]byte
+-	putPackFooterV(ft[:], uint64(len(seg.entries)), uint64(seg.size), bodySHA, crc32.Checksum(index, packCRC), seg.v2)
+-	tail := append(index, ft[:]...)
+-	if _, err := segWriteAt(seg.f, tail, seg.size); err != nil {
+-		return err
++	indexCRC, off := uint32(0), seg.size
++	for lo := 0; lo < len(seg.entries); lo += slabRows {
++		hi := min(lo+slabRows, len(seg.entries))
++		rows := seg.entries[lo:hi]
++		buf := scratch[:len(rows)*packIndexEntrySize]
++		for i, e := range rows {
++			putPackIndexEntry(buf[i*packIndexEntrySize:], e)
++		}
++		h.Write(buf)
++		indexCRC = crc32.Update(indexCRC, packCRC, buf)
++		if hi == len(seg.entries) {
++			h.Sum(bodySHA[:0])
++			end := len(buf)
++			buf = scratch[:end+packFooterSize]
++			putPackFooterV(buf[end:], uint64(len(seg.entries)), uint64(seg.size), bodySHA, indexCRC, seg.v2)
++		}
++		n, err := segWriteAt(seg.f, buf, off)
++		if err != nil {
++			return err
++		}
++		if n != len(buf) {
++			return io.ErrShortWrite
++		}
++		off += int64(n)
+ 	}
+ 	fireTestHook(hookSegSealWritten)
+ 	if err := segSync(seg.f); err != nil {
+@@ -15802,7 +15821,7 @@
+ 	if err := s.syncDirShared(packDir); err != nil {
+ 		return err
+ 	}
+-	if err := s.segReplaceInfo(seg.id, newPackInfo(id, final, seg.size+int64(len(tail)), seg.entries)); err != nil {
++	if err := s.segReplaceInfo(seg.id, newPackInfo(id, final, off, seg.entries)); err != nil {
+ 		return err
+ 	}
+ 	if !renamed {
+--- /dev/null
++++ b/zeros3_backlog_segment_index_test.go
+@@ -0,0 +1,64 @@
++package main
++
++import (
++	"bytes"
++	"fmt"
++	"os"
++	"syscall"
++	"testing"
++)
++
++func TestBacklogSegmentIndexSlabRetry(t *testing.T) {
++	g1CDCSpecific(t, "layout")
++	useProductionLayout(t)
++	df56Writer(t, true)
++	setSegTarget(t, 32<<20, 8<<20)
++	s, dir := p1cOpen(t)
++	const count = 420
++	want := make(map[string][]byte, count)
++	for i := 0; i < count; i++ {
++		key := fmt.Sprintf("obj-%04d", i)
++		body := df85Random(i, 128)
++		_, e := s.PutObject("b", key, body, "application/octet-stream", nil)
++		mustOK(t, e)
++		want[key] = body
++	}
++	var n int
++	var size int64
++	_, e := s.segs.rotate(func(_ uint64, entries []packEntry, sz int64) bool { n, size = len(entries), sz; return false })
++	mustOK(t, e)
++	if n <= 1024 || size >= segMinSealBytes {
++		t.Fatalf("need multiple slabs in one active segment: %d/%d", n, size)
++	}
++	old := segWriteAt
++	defer func() { segWriteAt = old }()
++	calls := 0
++	segWriteAt = func(f *os.File, b []byte, off int64) (int, error) {
++		if off >= size {
++			calls++
++			if calls == 2 {
++				w, _ := f.WriteAt(b[:len(b)/2], off)
++				return w, syscall.EIO
++			}
++		}
++		return old(f, b, off)
++	}
++	s.sealSegments()
++	segWriteAt = old
++	if calls != 2 || df85Sealed(s) != 0 {
++		t.Fatalf("partial tail was published: writes %d packs %d", calls, df85Sealed(s))
++	}
++	for key, body := range want {
++		_, got, e := s.GetObject("b", key)
++		mustOK(t, e)
++		if !bytes.Equal(body, got) {
++			t.Fatal("acknowledged bytes changed", key)
++		}
++	}
++	s.sealSegments()
++	if df85Sealed(s) == 0 {
++		t.Fatal("seal did not retry")
++	}
++	mustOK(t, s.Close())
++	b4Verify(t, dir, want)
++}

@@ -1,0 +1,40 @@
+=== RUN   TestBacklogSegmentIndexSlabRetry
+2026/12/22 02:34:40 zeros3: sealing segment sg2-0000000000000001 failed: input/output error
+--- PASS: TestBacklogSegmentIndexSlabRetry (0.34s)
+=== RUN   TestDF67SealProvesDurableBody
+=== RUN   TestDF67SealProvesDurableBody/format2
+=== RUN   TestDF67SealProvesDurableBody/format2/payload
+2026/12/22 02:34:40 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 60: chunk 3826698f55337b0897d0be825514c3eacb00179fb28c19e884356f2ff5401a6e is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format2/record-header
+2026/12/22 02:34:41 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 60 header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format2/segment-header
+2026/12/22 02:34:41 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format2/last-payload
+2026/12/22 02:34:41 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 119: chunk ad6c0179b8de56151c7f89a1dfda83e9be0bfceee56f3376b19d8bf1e2f15bd5 is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format1
+=== RUN   TestDF67SealProvesDurableBody/format1/payload
+2026/12/22 02:34:42 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 60: chunk 3826698f55337b0897d0be825514c3eacb00179fb28c19e884356f2ff5401a6e is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format1/record-header
+2026/12/22 02:34:42 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 60 header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format1/segment-header
+2026/12/22 02:34:42 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format1/last-payload
+2026/12/22 02:34:43 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 119: chunk 4b541d9147c18574ca33717791ec549cb58ee9351a7ea623497330798a2b757e is corrupt (content hash mismatch)
+--- PASS: TestDF67SealProvesDurableBody (2.78s)
+    --- PASS: TestDF67SealProvesDurableBody/format2 (1.30s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/payload (0.34s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/record-header (0.32s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/segment-header (0.32s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/last-payload (0.32s)
+    --- PASS: TestDF67SealProvesDurableBody/format1 (1.49s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/payload (0.33s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/record-header (0.52s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/segment-header (0.32s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/last-payload (0.32s)
+=== RUN   TestDF75SealSyncFailureBlocksRetirement
+2026/12/22 02:34:43 zeros3: sealing segment sg2-0000000000000001 failed: syncing the journal before sealing: journal: fsync before a seal failed: input/output error
+2026/12/22 02:34:43 zeros3: sealing segment sg2-0000000000000001 failed: syncing the journal before sealing: an earlier journal fsync failed; segments that may hold units stay unsealed until the store is reopened: journal: fsync before a seal failed: input/output error
+--- PASS: TestDF75SealSyncFailureBlocksRetirement (0.03s)
+=== RUN   TestP1C_RolloverSealsIntoVerifiablePacks
+--- PASS: TestP1C_RolloverSealsIntoVerifiablePacks (0.75s)
+PASS

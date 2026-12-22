@@ -1,0 +1,23 @@
+=== RUN   TestBacklogGraphHeap
+=== RUN   TestBacklogGraphHeap/10000
+    zeros3_backlog_graph_lab_test.go:81: nodes=10000 live-heap=6221560 graph-est=5800128 mallocs=27657 scan-heap=767104
+=== RUN   TestBacklogGraphHeap/100000
+    zeros3_backlog_graph_lab_test.go:81: nodes=100000 live-heap=59090952 graph-est=58000128 mallocs=275572 scan-heap=7117432
+=== RUN   TestBacklogGraphHeap/250000
+    zeros3_backlog_graph_lab_test.go:81: nodes=250000 live-heap=167422832 graph-est=145000128 mallocs=689604 scan-heap=22502064
+--- PASS: TestBacklogGraphHeap (0.41s)
+    --- PASS: TestBacklogGraphHeap/10000 (0.02s)
+    --- PASS: TestBacklogGraphHeap/100000 (0.11s)
+    --- PASS: TestBacklogGraphHeap/250000 (0.29s)
+=== RUN   TestBacklogGraphCountPhase
+=== RUN   TestBacklogGraphCountPhase/tiny
+    zeros3_backlog_graph_phase_lab_test.go:68: nodes=100000 phase=237.784626ms alloc=99436672 mallocs=202161
+=== RUN   TestBacklogGraphCountPhase/mixed
+    zeros3_backlog_graph_phase_lab_test.go:68: nodes=100000 phase=772.512708ms alloc=89799272 mallocs=252179
+=== RUN   TestBacklogGraphCountPhase/wide
+    zeros3_backlog_graph_phase_lab_test.go:68: nodes=100000 phase=227.236718ms alloc=80163104 mallocs=302161
+--- PASS: TestBacklogGraphCountPhase (1.56s)
+    --- PASS: TestBacklogGraphCountPhase/tiny (0.32s)
+    --- PASS: TestBacklogGraphCountPhase/mixed (0.88s)
+    --- PASS: TestBacklogGraphCountPhase/wide (0.35s)
+PASS

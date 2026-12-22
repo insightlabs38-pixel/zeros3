@@ -1,0 +1,10 @@
+2026/12/22 02:40:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkBacklogManifestCreated/false-4         	2026/12/22 02:40:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 02:40:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 02:40:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+   43708	      3931 ns/op	    1400 B/op	       8 allocs/op
+BenchmarkBacklogManifestCreated/true-4          	  223424	       804.8 ns/op	     352 B/op	       3 allocs/op
+PASS

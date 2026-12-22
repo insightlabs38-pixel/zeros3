@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15759,7 +15759,7 @@
+ 	// uncommitted tail, extending that proof and the index CRC incrementally.
+ 	// Keep the footer on the final write and the existing sync/publication
+ 	// boundary unchanged. Small segments still have one tail write.
+-	const slabRows = 1024
++	const slabRows = 4096
+ 	scratch := make([]byte, min(len(seg.entries), slabRows)*packIndexEntrySize+packFooterSize)
+ 	var bodySHA [32]byte
+ 	indexCRC, off := uint32(0), seg.size

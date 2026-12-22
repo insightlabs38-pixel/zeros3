@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -18257,7 +18257,17 @@
+ // record read through casReadH is; a manifest file is not).
+ func (s *Store) loadManifestBytesV(id string, sha [32]byte, h *packHandles) ([]byte, bool, error) {
+ 	var recErr error
+-	if _, ok := s.packLookup(sha); ok {
++	st := s.packSnap()
++	if loc, ok := st.lookup(sha); ok {
++		// A verified hot primary is the first copy casReadH would try.
++		// Keep the cheap best/miss lookup, and avoid enumerating all copies
++		// again on its healthy hit. Warm/cold, retired, or failed reads keep
++		// the complete incumbent fallback (including loose and seal retry).
++		if loc.tier == tierHot && !s.chunkRetired(sha) {
++			if data, err := st.readPackedT(sha, loc, h, s.packTrace); err == nil {
++				return data, true, nil
++			}
++		}
+ 		data, err := s.casReadH(sha, nil, h)
+ 		if err == nil {
+ 			return data, true, nil

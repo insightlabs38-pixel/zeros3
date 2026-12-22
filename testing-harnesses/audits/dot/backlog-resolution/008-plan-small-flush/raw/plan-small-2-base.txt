@@ -1,0 +1,12 @@
+=== RUN   TestBacklogPlanSmallFlush
+=== RUN   TestBacklogPlanSmallFlush/10000-100
+    zeros3_backlog_plan_small_lab_test.go:74: entries=10000 changed=100 elapsed=2.651437ms allocated=752424 mallocs=64 new-bytes=17868 segments=2 newest=6dc1385748a82946fa2ae6391ea34ba4d87ab69e1b08010dfb949849c9d1a76a
+=== RUN   TestBacklogPlanSmallFlush/100000-1000
+    zeros3_backlog_plan_small_lab_test.go:74: entries=100000 changed=1000 elapsed=39.118432ms allocated=9841624 mallocs=85 new-bytes=178608 segments=2 newest=38908d2ff7df877109b06a2d16c2f5e338db2a393db9732a531f38eded06ba92
+=== RUN   TestBacklogPlanSmallFlush/100000-75000
+    zeros3_backlog_plan_small_lab_test.go:74: entries=100000 changed=75000 elapsed=98.107061ms allocated=109676512 mallocs=93 new-bytes=18190008 segments=1 newest=bdd2fb520c0d3dd6ce60990636a890e9dc374bd06cce1e2f071e7db31212602f
+--- PASS: TestBacklogPlanSmallFlush (1.03s)
+    --- PASS: TestBacklogPlanSmallFlush/10000-100 (0.03s)
+    --- PASS: TestBacklogPlanSmallFlush/100000-1000 (0.36s)
+    --- PASS: TestBacklogPlanSmallFlush/100000-75000 (0.64s)
+PASS

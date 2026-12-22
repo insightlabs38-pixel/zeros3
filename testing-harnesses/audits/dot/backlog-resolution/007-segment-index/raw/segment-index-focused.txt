@@ -1,0 +1,46 @@
+=== RUN   TestBacklogSegmentIndexSlabRetry
+2026/12/22 02:30:34 zeros3: sealing segment sg2-0000000000000001 failed: input/output error
+--- PASS: TestBacklogSegmentIndexSlabRetry (0.02s)
+=== RUN   TestDF56SealBinding
+--- PASS: TestDF56SealBinding (0.05s)
+=== RUN   TestDF67SealProvesDurableBody
+=== RUN   TestDF67SealProvesDurableBody/format2
+=== RUN   TestDF67SealProvesDurableBody/format2/payload
+2026/12/22 02:30:34 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 60: chunk 3826698f55337b0897d0be825514c3eacb00179fb28c19e884356f2ff5401a6e is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format2/record-header
+2026/12/22 02:30:34 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 60 header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format2/segment-header
+2026/12/22 02:30:34 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format2/last-payload
+2026/12/22 02:30:34 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 119: chunk ea90bccce529a7b65a18bf64ef4914c31e54d707d184e132f67bab13a3b88d60 is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format1
+=== RUN   TestDF67SealProvesDurableBody/format1/payload
+2026/12/22 02:30:34 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 60: chunk 3826698f55337b0897d0be825514c3eacb00179fb28c19e884356f2ff5401a6e is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format1/record-header
+2026/12/22 02:30:34 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 60 header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format1/segment-header
+2026/12/22 02:30:34 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format1/last-payload
+2026/12/22 02:30:34 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 119: chunk 9ecd7557abf2f8febf100b53e195754ad5c0ed31c5f7df6749371f11846878de is corrupt (content hash mismatch)
+--- PASS: TestDF67SealProvesDurableBody (0.04s)
+    --- PASS: TestDF67SealProvesDurableBody/format2 (0.02s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/payload (0.00s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/record-header (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/segment-header (0.00s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/last-payload (0.00s)
+    --- PASS: TestDF67SealProvesDurableBody/format1 (0.02s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/payload (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/record-header (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/segment-header (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/last-payload (0.00s)
+=== RUN   TestDF67AdoptedSegmentSeals
+--- PASS: TestDF67AdoptedSegmentSeals (0.06s)
+=== RUN   TestDF75SealSyncFailureBlocksRetirement
+2026/12/22 02:30:34 zeros3: sealing segment sg2-0000000000000001 failed: syncing the journal before sealing: journal: fsync before a seal failed: input/output error
+2026/12/22 02:30:34 zeros3: sealing segment sg2-0000000000000001 failed: syncing the journal before sealing: an earlier journal fsync failed; segments that may hold units stay unsealed until the store is reopened: journal: fsync before a seal failed: input/output error
+--- PASS: TestDF75SealSyncFailureBlocksRetirement (0.00s)
+=== RUN   TestP1C_RolloverSealsIntoVerifiablePacks
+--- PASS: TestP1C_RolloverSealsIntoVerifiablePacks (0.02s)
+=== RUN   TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal
+--- PASS: TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal (0.06s)
+PASS

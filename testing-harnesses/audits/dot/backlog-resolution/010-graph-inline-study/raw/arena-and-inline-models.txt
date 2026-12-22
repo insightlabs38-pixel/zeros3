@@ -1,0 +1,540 @@
+=== arena-1-dense-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/arena
+    zeros3_backlog_graph_arena_lab_test.go:144: build=136.828574ms live-heap=156629464 scan-heap=30696 alloc-bytes=156629464 mallocs=309
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=3.030466646s final-live=155800536 final-scan=5776
+    zeros3_backlog_graph_arena_lab_test.go:189: arena-edgedebt=0 capacity=3600000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (3.73s)
+    --- PASS: TestBacklogGraphArenaModel/dense/arena (3.73s)
+PASS
+=== arena-1-dense-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/native
+    zeros3_backlog_graph_arena_lab_test.go:144: build=154.965485ms live-heap=158331016 scan-heap=14300408 alloc-bytes=158331016 mallocs=300309
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=184.499752ms final-live=157502088 final-scan=14280064
+--- PASS: TestBacklogGraphArenaModel (0.50s)
+    --- PASS: TestBacklogGraphArenaModel/dense/native (0.50s)
+PASS
+=== arena-1-mixed-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/arena
+    zeros3_backlog_graph_arena_lab_test.go:144: build=856.93828ms live-heap=57629032 scan-heap=29776 alloc-bytes=57629032 mallocs=308
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=603.13535ms final-live=56799256 final-scan=5256
+    zeros3_backlog_graph_arena_lab_test.go:189: arena-edgedebt=0 capacity=1125000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (1.52s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/arena (1.52s)
+PASS
+=== arena-1-mixed-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/native
+    zeros3_backlog_graph_arena_lab_test.go:144: build=61.347246ms live-heap=59936256 scan-heap=14278560 alloc-bytes=59936256 mallocs=275313
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=97.595127ms final-live=59106480 final-scan=14262440
+--- PASS: TestBacklogGraphArenaModel (0.24s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/native (0.24s)
+PASS
+=== arena-1-tiny-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/arena
+    zeros3_backlog_graph_arena_lab_test.go:144: build=23.680847ms live-heap=18627144 scan-heap=29576 alloc-bytes=18627144 mallocs=310
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=65.334599ms final-live=17799368 final-scan=5136
+    zeros3_backlog_graph_arena_lab_test.go:189: arena-edgedebt=0 capacity=150000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.12s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/arena (0.12s)
+PASS
+=== arena-1-tiny-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/native
+    zeros3_backlog_graph_arena_lab_test.go:144: build=74.901866ms live-heap=21530680 scan-heap=14282720 alloc-bytes=21530680 mallocs=250306
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=36.062683ms final-live=20702904 final-scan=14241224
+--- PASS: TestBacklogGraphArenaModel (0.18s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/native (0.17s)
+PASS
+=== arena-2-dense-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/arena
+    zeros3_backlog_graph_arena_lab_test.go:144: build=129.469736ms live-heap=156629464 scan-heap=30312 alloc-bytes=156629464 mallocs=309
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=2.366737118s final-live=155806224 final-scan=8784
+    zeros3_backlog_graph_arena_lab_test.go:189: arena-edgedebt=0 capacity=3600000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (2.62s)
+    --- PASS: TestBacklogGraphArenaModel/dense/arena (2.62s)
+PASS
+=== arena-2-dense-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/native
+    zeros3_backlog_graph_arena_lab_test.go:144: build=167.368905ms live-heap=158330792 scan-heap=14298048 alloc-bytes=158330792 mallocs=300307
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=583.686679ms final-live=157501976 final-scan=14208680
+--- PASS: TestBacklogGraphArenaModel (0.91s)
+    --- PASS: TestBacklogGraphArenaModel/dense/native (0.91s)
+PASS
+=== arena-2-mixed-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/arena
+    zeros3_backlog_graph_arena_lab_test.go:144: build=52.910668ms live-heap=57629144 scan-heap=30376 alloc-bytes=57629144 mallocs=309
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=332.430601ms final-live=56799368 final-scan=4912
+    zeros3_backlog_graph_arena_lab_test.go:189: arena-edgedebt=0 capacity=1125000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.46s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/arena (0.46s)
+PASS
+=== arena-2-mixed-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/native
+    zeros3_backlog_graph_arena_lab_test.go:144: build=65.425108ms live-heap=59930680 scan-heap=14300280 alloc-bytes=59930680 mallocs=275306
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=86.207141ms final-live=59100904 final-scan=14256688
+--- PASS: TestBacklogGraphArenaModel (0.26s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/native (0.26s)
+PASS
+=== arena-2-tiny-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/arena
+    zeros3_backlog_graph_arena_lab_test.go:144: build=22.303251ms live-heap=18627144 scan-heap=30280 alloc-bytes=18627144 mallocs=310
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=66.667397ms final-live=17799368 final-scan=5512
+    zeros3_backlog_graph_arena_lab_test.go:189: arena-edgedebt=0 capacity=150000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.12s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/arena (0.12s)
+PASS
+=== arena-2-tiny-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/native
+    zeros3_backlog_graph_arena_lab_test.go:144: build=24.521187ms live-heap=21530680 scan-heap=14270192 alloc-bytes=21530680 mallocs=250306
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=22.874378ms final-live=20702904 final-scan=14240360
+--- PASS: TestBacklogGraphArenaModel (0.09s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/native (0.09s)
+PASS
+=== arena-3-dense-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/arena
+    zeros3_backlog_graph_arena_lab_test.go:144: build=135.263279ms live-heap=156629352 scan-heap=30568 alloc-bytes=156629352 mallocs=308
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=1.727483033s final-live=155800424 final-scan=5752
+    zeros3_backlog_graph_arena_lab_test.go:189: arena-edgedebt=0 capacity=3600000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (1.98s)
+    --- PASS: TestBacklogGraphArenaModel/dense/arena (1.98s)
+PASS
+=== arena-3-dense-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/native
+    zeros3_backlog_graph_arena_lab_test.go:144: build=134.847981ms live-heap=158336256 scan-heap=14279528 alloc-bytes=158336256 mallocs=300313
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=138.299828ms final-live=157507328 final-scan=14244288
+--- PASS: TestBacklogGraphArenaModel (0.43s)
+    --- PASS: TestBacklogGraphArenaModel/dense/native (0.43s)
+PASS
+=== arena-3-mixed-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/arena
+    zeros3_backlog_graph_arena_lab_test.go:144: build=52.513673ms live-heap=57629032 scan-heap=30056 alloc-bytes=57629032 mallocs=308
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=381.901312ms final-live=56799256 final-scan=4856
+    zeros3_backlog_graph_arena_lab_test.go:189: arena-edgedebt=0 capacity=1125000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.50s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/arena (0.50s)
+PASS
+=== arena-3-mixed-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/native
+    zeros3_backlog_graph_arena_lab_test.go:144: build=57.564957ms live-heap=59930680 scan-heap=14285792 alloc-bytes=59930680 mallocs=275306
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=55.81777ms final-live=59100904 final-scan=14274976
+--- PASS: TestBacklogGraphArenaModel (0.19s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/native (0.19s)
+PASS
+=== arena-3-tiny-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/arena
+    zeros3_backlog_graph_arena_lab_test.go:144: build=27.110743ms live-heap=18626920 scan-heap=29088 alloc-bytes=18626920 mallocs=308
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=68.077477ms final-live=17799144 final-scan=5304
+    zeros3_backlog_graph_arena_lab_test.go:189: arena-edgedebt=0 capacity=150000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.14s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/arena (0.14s)
+PASS
+=== arena-3-tiny-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/native
+    zeros3_backlog_graph_arena_lab_test.go:144: build=25.869962ms live-heap=21530680 scan-heap=14292160 alloc-bytes=21530680 mallocs=250306
+    zeros3_backlog_graph_arena_lab_test.go:187: churn=28.223322ms final-live=20703016 final-scan=14268976
+--- PASS: TestBacklogGraphArenaModel (0.10s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/native (0.10s)
+PASS
+=== arena-reuse-1-dense-arena-reuse.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/arena-reuse
+    zeros3_backlog_graph_arena_lab_test.go:168: build=121.061253ms live-heap=156629400 scan-heap=30080 alloc-bytes=156629400 mallocs=309
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=305.010164ms peak-heap-sampled=338888800 final-live=192353576 final-scan=5832
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=720000 capacity=4500275 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.52s)
+    --- PASS: TestBacklogGraphArenaModel/dense/arena-reuse (0.52s)
+PASS
+=== arena-reuse-1-dense-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/arena
+    zeros3_backlog_graph_arena_lab_test.go:168: build=117.33815ms live-heap=156629512 scan-heap=30784 alloc-bytes=156629512 mallocs=310
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=2.866574063s peak-heap-sampled=1014585912 final-live=155800584 final-scan=5632
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=0 capacity=3600000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (3.10s)
+    --- PASS: TestBacklogGraphArenaModel/dense/arena (3.10s)
+PASS
+=== arena-reuse-1-dense-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/native
+    zeros3_backlog_graph_arena_lab_test.go:168: build=163.830318ms live-heap=158336256 scan-heap=14296864 alloc-bytes=158336256 mallocs=300313
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=132.886207ms peak-heap-sampled=290053320 final-live=157507440 final-scan=14266688
+--- PASS: TestBacklogGraphArenaModel (0.45s)
+    --- PASS: TestBacklogGraphArenaModel/dense/native (0.45s)
+PASS
+=== arena-reuse-1-mixed-arena-reuse.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/arena-reuse
+    zeros3_backlog_graph_arena_lab_test.go:168: build=66.356786ms live-heap=57629080 scan-heap=31112 alloc-bytes=57629080 mallocs=309
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=90.656093ms peak-heap-sampled=115993872 final-live=68596960 final-scan=5928
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=225000 capacity=1406566 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.21s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/arena-reuse (0.20s)
+PASS
+=== arena-reuse-1-mixed-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/arena
+    zeros3_backlog_graph_arena_lab_test.go:168: build=114.913858ms live-heap=57634768 scan-heap=31576 alloc-bytes=57634768 mallocs=317
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=1.5125647s peak-heap-sampled=255496192 final-live=56804992 final-scan=7416
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=0 capacity=1125000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (1.69s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/arena (1.68s)
+PASS
+=== arena-reuse-1-mixed-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/native
+    zeros3_backlog_graph_arena_lab_test.go:168: build=53.427078ms live-heap=59930680 scan-heap=14262520 alloc-bytes=59930680 mallocs=275306
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=139.886094ms peak-heap-sampled=113533120 final-live=59100904 final-scan=14272608
+--- PASS: TestBacklogGraphArenaModel (0.28s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/native (0.28s)
+PASS
+=== arena-reuse-1-tiny-arena-reuse.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/arena-reuse
+    zeros3_backlog_graph_arena_lab_test.go:168: build=23.907163ms live-heap=18627080 scan-heap=30640 alloc-bytes=18627080 mallocs=310
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=36.241915ms peak-heap-sampled=28443536 final-live=19881248 final-scan=5896
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=30000 capacity=187801 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.09s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/arena-reuse (0.09s)
+PASS
+=== arena-reuse-1-tiny-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/arena
+    zeros3_backlog_graph_arena_lab_test.go:168: build=30.794192ms live-heap=18626968 scan-heap=30416 alloc-bytes=18626968 mallocs=309
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=80.300237ms peak-heap-sampled=54508864 final-live=17799192 final-scan=6112
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=0 capacity=150000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.16s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/arena (0.16s)
+PASS
+=== arena-reuse-1-tiny-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/native
+    zeros3_backlog_graph_arena_lab_test.go:168: build=244.504445ms live-heap=21530904 scan-heap=14255344 alloc-bytes=21530904 mallocs=250308
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=41.956798ms peak-heap-sampled=36733392 final-live=20703176 final-scan=14256952
+--- PASS: TestBacklogGraphArenaModel (0.46s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/native (0.46s)
+PASS
+=== arena-reuse-2-dense-arena-reuse.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/arena-reuse
+    zeros3_backlog_graph_arena_lab_test.go:168: build=135.723585ms live-heap=156629400 scan-heap=30560 alloc-bytes=156629400 mallocs=309
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=255.79405ms peak-heap-sampled=338888800 final-live=192353464 final-scan=5848
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=720000 capacity=4500275 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.48s)
+    --- PASS: TestBacklogGraphArenaModel/dense/arena-reuse (0.48s)
+PASS
+=== arena-reuse-2-dense-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/arena
+    zeros3_backlog_graph_arena_lab_test.go:168: build=126.105304ms live-heap=156629512 scan-heap=30216 alloc-bytes=156629512 mallocs=310
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=1.863064725s peak-heap-sampled=1014585912 final-live=155800584 final-scan=5520
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=0 capacity=3600000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (2.11s)
+    --- PASS: TestBacklogGraphArenaModel/dense/arena (2.11s)
+PASS
+=== arena-reuse-2-dense-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/native
+    zeros3_backlog_graph_arena_lab_test.go:168: build=145.138471ms live-heap=158330680 scan-heap=14263360 alloc-bytes=158330680 mallocs=300306
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=160.000193ms peak-heap-sampled=302252688 final-live=157507328 final-scan=14271848
+--- PASS: TestBacklogGraphArenaModel (0.47s)
+    --- PASS: TestBacklogGraphArenaModel/dense/native (0.47s)
+PASS
+=== arena-reuse-2-mixed-arena-reuse.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/arena-reuse
+    zeros3_backlog_graph_arena_lab_test.go:168: build=65.734218ms live-heap=57629304 scan-heap=30520 alloc-bytes=57629304 mallocs=311
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=85.983507ms peak-heap-sampled=115994096 final-live=68597184 final-scan=5776
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=225000 capacity=1406566 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.21s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/arena-reuse (0.21s)
+PASS
+=== arena-reuse-2-mixed-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/arena
+    zeros3_backlog_graph_arena_lab_test.go:168: build=77.180486ms live-heap=57629080 scan-heap=29768 alloc-bytes=57629080 mallocs=309
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=442.831448ms peak-heap-sampled=255490504 final-live=56799304 final-scan=5488
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=0 capacity=1125000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.58s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/arena (0.58s)
+PASS
+=== arena-reuse-2-mixed-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/native
+    zeros3_backlog_graph_arena_lab_test.go:168: build=63.782991ms live-heap=59930680 scan-heap=14286656 alloc-bytes=59930680 mallocs=275306
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=551.62924ms peak-heap-sampled=113533120 final-live=59100904 final-scan=14257800
+--- PASS: TestBacklogGraphArenaModel (0.73s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/native (0.73s)
+PASS
+=== arena-reuse-2-tiny-arena-reuse.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/arena-reuse
+    zeros3_backlog_graph_arena_lab_test.go:168: build=22.591688ms live-heap=18627080 scan-heap=30320 alloc-bytes=18627080 mallocs=310
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=36.569709ms peak-heap-sampled=28443536 final-live=19881248 final-scan=5752
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=30000 capacity=187801 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.10s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/arena-reuse (0.10s)
+PASS
+=== arena-reuse-2-tiny-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/arena
+    zeros3_backlog_graph_arena_lab_test.go:168: build=31.473363ms live-heap=18627080 scan-heap=30232 alloc-bytes=18627080 mallocs=310
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=85.64617ms peak-heap-sampled=54508976 final-live=17799304 final-scan=5240
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=0 capacity=150000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.15s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/arena (0.15s)
+PASS
+=== arena-reuse-2-tiny-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/native
+    zeros3_backlog_graph_arena_lab_test.go:168: build=27.472616ms live-heap=21530680 scan-heap=14300656 alloc-bytes=21530680 mallocs=250306
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=31.096022ms peak-heap-sampled=36733120 final-live=20702904 final-scan=14247264
+--- PASS: TestBacklogGraphArenaModel (0.11s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/native (0.11s)
+PASS
+=== arena-reuse-3-dense-arena-reuse.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/arena-reuse
+    zeros3_backlog_graph_arena_lab_test.go:168: build=124.858262ms live-heap=156629400 scan-heap=30368 alloc-bytes=156629400 mallocs=309
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=425.010918ms peak-heap-sampled=338888800 final-live=192353464 final-scan=5832
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=720000 capacity=4500275 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.65s)
+    --- PASS: TestBacklogGraphArenaModel/dense/arena-reuse (0.65s)
+PASS
+=== arena-reuse-3-dense-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/arena
+    zeros3_backlog_graph_arena_lab_test.go:168: build=120.85238ms live-heap=156629400 scan-heap=33176 alloc-bytes=156629400 mallocs=309
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=1.40503526s peak-heap-sampled=1014585912 final-live=155800584 final-scan=8608
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=0 capacity=3600000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (1.67s)
+    --- PASS: TestBacklogGraphArenaModel/dense/arena (1.67s)
+PASS
+=== arena-reuse-3-dense-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/native
+    zeros3_backlog_graph_arena_lab_test.go:168: build=153.360328ms live-heap=158336256 scan-heap=14260088 alloc-bytes=158336256 mallocs=300313
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=136.462772ms peak-heap-sampled=284630328 final-live=157507328 final-scan=14263928
+--- PASS: TestBacklogGraphArenaModel (0.46s)
+    --- PASS: TestBacklogGraphArenaModel/dense/native (0.46s)
+PASS
+=== arena-reuse-3-mixed-arena-reuse.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/arena-reuse
+    zeros3_backlog_graph_arena_lab_test.go:168: build=51.633013ms live-heap=57629080 scan-heap=29584 alloc-bytes=57629080 mallocs=309
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=97.184122ms peak-heap-sampled=115993872 final-live=68596960 final-scan=5080
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=225000 capacity=1406566 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.20s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/arena-reuse (0.20s)
+PASS
+=== arena-reuse-3-mixed-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/arena
+    zeros3_backlog_graph_arena_lab_test.go:168: build=50.330574ms live-heap=57634656 scan-heap=29784 alloc-bytes=57634656 mallocs=316
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=1.037641151s peak-heap-sampled=255496080 final-live=56804880 final-scan=7576
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=0 capacity=1125000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (1.16s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/arena (1.16s)
+PASS
+=== arena-reuse-3-mixed-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/native
+    zeros3_backlog_graph_arena_lab_test.go:168: build=60.571603ms live-heap=59930680 scan-heap=14309664 alloc-bytes=59930680 mallocs=275306
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=60.689671ms peak-heap-sampled=113533120 final-live=59100904 final-scan=14231136
+--- PASS: TestBacklogGraphArenaModel (0.22s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/native (0.22s)
+PASS
+=== arena-reuse-3-tiny-arena-reuse.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/arena-reuse
+    zeros3_backlog_graph_arena_lab_test.go:168: build=21.554282ms live-heap=18626968 scan-heap=30136 alloc-bytes=18626968 mallocs=309
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=37.929073ms peak-heap-sampled=28443424 final-live=19881136 final-scan=5904
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=30000 capacity=187801 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.10s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/arena-reuse (0.10s)
+PASS
+=== arena-reuse-3-tiny-arena.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/arena
+    zeros3_backlog_graph_arena_lab_test.go:168: build=24.101363ms live-heap=18626968 scan-heap=30560 alloc-bytes=18626968 mallocs=309
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=77.725869ms peak-heap-sampled=54508864 final-live=17799192 final-scan=5064
+    zeros3_backlog_graph_arena_lab_test.go:220: arena-edgedebt=0 capacity=150000 live-rows=100000
+--- PASS: TestBacklogGraphArenaModel (0.14s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/arena (0.14s)
+PASS
+=== arena-reuse-3-tiny-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/native
+    zeros3_backlog_graph_arena_lab_test.go:168: build=20.04726ms live-heap=21530680 scan-heap=14311864 alloc-bytes=21530680 mallocs=250306
+    zeros3_backlog_graph_arena_lab_test.go:218: churn=22.988829ms peak-heap-sampled=36733256 final-live=20702904 final-scan=14252752
+--- PASS: TestBacklogGraphArenaModel (0.09s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/native (0.09s)
+PASS
+=== hybrid-1-dense-hybrid.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/hybrid
+    zeros3_backlog_graph_arena_lab_test.go:241: build=172.050033ms live-heap=158336256 scan-heap=14254320 alloc-bytes=158336256 mallocs=300313
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=171.182998ms peak-heap-sampled=279938696 final-live=157507440 final-scan=14268096
+    zeros3_backlog_graph_arena_lab_test.go:310: hybrid small=0 wide=100000
+--- PASS: TestBacklogGraphArenaModel (0.79s)
+    --- PASS: TestBacklogGraphArenaModel/dense/hybrid (0.79s)
+PASS
+=== hybrid-1-dense-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/native
+    zeros3_backlog_graph_arena_lab_test.go:241: build=238.607522ms live-heap=158330680 scan-heap=14299712 alloc-bytes=158330680 mallocs=300306
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=587.410608ms peak-heap-sampled=279933120 final-live=157501864 final-scan=14272592
+--- PASS: TestBacklogGraphArenaModel (1.01s)
+    --- PASS: TestBacklogGraphArenaModel/dense/native (1.01s)
+PASS
+=== hybrid-1-mixed-hybrid.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/hybrid
+    zeros3_backlog_graph_arena_lab_test.go:241: build=86.658563ms live-heap=59151872 scan-heap=7172096 alloc-bytes=59151872 mallocs=150314
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=190.86122ms peak-heap-sampled=116924104 final-live=64207120 final-scan=8674088
+    zeros3_backlog_graph_arena_lab_test.go:310: hybrid small=50000 wide=50000
+--- PASS: TestBacklogGraphArenaModel (0.37s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/hybrid (0.37s)
+PASS
+=== hybrid-1-mixed-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/native
+    zeros3_backlog_graph_arena_lab_test.go:241: build=121.763805ms live-heap=59930680 scan-heap=14205568 alloc-bytes=59930680 mallocs=275306
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=234.460432ms peak-heap-sampled=113533120 final-live=59106480 final-scan=14177576
+--- PASS: TestBacklogGraphArenaModel (0.66s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/native (0.66s)
+PASS
+=== hybrid-1-tiny-hybrid.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/hybrid
+    zeros3_backlog_graph_arena_lab_test.go:241: build=33.397616ms live-heap=19962168 scan-heap=30728 alloc-bytes=19962168 mallocs=306
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=17.318125ms peak-heap-sampled=19964608 final-live=19135280 final-scan=5664
+    zeros3_backlog_graph_arena_lab_test.go:310: hybrid small=100000 wide=0
+--- PASS: TestBacklogGraphArenaModel (0.09s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/hybrid (0.09s)
+PASS
+=== hybrid-1-tiny-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/native
+    zeros3_backlog_graph_arena_lab_test.go:241: build=99.153674ms live-heap=21530680 scan-heap=14286128 alloc-bytes=21530680 mallocs=250306
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=82.960757ms peak-heap-sampled=36733120 final-live=20702904 final-scan=14239056
+--- PASS: TestBacklogGraphArenaModel (0.27s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/native (0.27s)
+PASS
+=== hybrid-2-dense-hybrid.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/hybrid
+    zeros3_backlog_graph_arena_lab_test.go:241: build=144.126576ms live-heap=158330680 scan-heap=14295448 alloc-bytes=158330680 mallocs=300306
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=376.895046ms peak-heap-sampled=283679504 final-live=157501864 final-scan=14283160
+    zeros3_backlog_graph_arena_lab_test.go:310: hybrid small=0 wide=100000
+--- PASS: TestBacklogGraphArenaModel (0.68s)
+    --- PASS: TestBacklogGraphArenaModel/dense/hybrid (0.68s)
+PASS
+=== hybrid-2-dense-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/native
+    zeros3_backlog_graph_arena_lab_test.go:241: build=134.45654ms live-heap=158330680 scan-heap=14270224 alloc-bytes=158330680 mallocs=300306
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=129.23537ms peak-heap-sampled=296814032 final-live=157501752 final-scan=14272088
+--- PASS: TestBacklogGraphArenaModel (0.72s)
+    --- PASS: TestBacklogGraphArenaModel/dense/native (0.72s)
+PASS
+=== hybrid-2-mixed-hybrid.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/hybrid
+    zeros3_backlog_graph_arena_lab_test.go:241: build=70.860754ms live-heap=59146408 scan-heap=7157912 alloc-bytes=59146408 mallocs=150308
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=68.545642ms peak-heap-sampled=105656448 final-live=64578456 final-scan=8417000
+    zeros3_backlog_graph_arena_lab_test.go:310: hybrid small=50000 wide=50000
+--- PASS: TestBacklogGraphArenaModel (0.22s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/hybrid (0.22s)
+PASS
+=== hybrid-2-mixed-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/native
+    zeros3_backlog_graph_arena_lab_test.go:241: build=48.557871ms live-heap=59930680 scan-heap=14276720 alloc-bytes=59930680 mallocs=275306
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=69.530119ms peak-heap-sampled=113533120 final-live=59100904 final-scan=14270312
+--- PASS: TestBacklogGraphArenaModel (0.20s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/native (0.20s)
+PASS
+=== hybrid-2-tiny-hybrid.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/hybrid
+    zeros3_backlog_graph_arena_lab_test.go:241: build=47.497842ms live-heap=19962280 scan-heap=30368 alloc-bytes=19962280 mallocs=307
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=15.722312ms peak-heap-sampled=19964720 final-live=19135392 final-scan=6376
+    zeros3_backlog_graph_arena_lab_test.go:310: hybrid small=100000 wide=0
+--- PASS: TestBacklogGraphArenaModel (0.10s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/hybrid (0.10s)
+PASS
+=== hybrid-2-tiny-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/native
+    zeros3_backlog_graph_arena_lab_test.go:241: build=27.553717ms live-heap=21530792 scan-heap=14293944 alloc-bytes=21530792 mallocs=250307
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=29.00158ms peak-heap-sampled=36733232 final-live=20703016 final-scan=14235056
+--- PASS: TestBacklogGraphArenaModel (0.10s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/native (0.10s)
+PASS
+=== hybrid-3-dense-hybrid.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/hybrid
+    zeros3_backlog_graph_arena_lab_test.go:241: build=128.647104ms live-heap=158330792 scan-heap=14303200 alloc-bytes=158330792 mallocs=300307
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=122.209988ms peak-heap-sampled=284916624 final-live=157501864 final-scan=14213872
+    zeros3_backlog_graph_arena_lab_test.go:310: hybrid small=0 wide=100000
+--- PASS: TestBacklogGraphArenaModel (0.40s)
+    --- PASS: TestBacklogGraphArenaModel/dense/hybrid (0.40s)
+PASS
+=== hybrid-3-dense-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/dense/native
+    zeros3_backlog_graph_arena_lab_test.go:241: build=152.434074ms live-heap=158336256 scan-heap=14280840 alloc-bytes=158336256 mallocs=300313
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=431.665137ms peak-heap-sampled=287314648 final-live=157507328 final-scan=14267248
+--- PASS: TestBacklogGraphArenaModel (0.75s)
+    --- PASS: TestBacklogGraphArenaModel/dense/native (0.75s)
+PASS
+=== hybrid-3-mixed-hybrid.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/hybrid
+    zeros3_backlog_graph_arena_lab_test.go:241: build=58.539994ms live-heap=59146296 scan-heap=7124208 alloc-bytes=59146296 mallocs=150307
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=62.209649ms peak-heap-sampled=102801792 final-live=64308040 final-scan=8614248
+    zeros3_backlog_graph_arena_lab_test.go:310: hybrid small=50000 wide=50000
+--- PASS: TestBacklogGraphArenaModel (0.20s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/hybrid (0.20s)
+PASS
+=== hybrid-3-mixed-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/mixed/native
+    zeros3_backlog_graph_arena_lab_test.go:241: build=84.164296ms live-heap=59930680 scan-heap=14292464 alloc-bytes=59930680 mallocs=275306
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=53.339398ms peak-heap-sampled=113533120 final-live=59106480 final-scan=14239048
+--- PASS: TestBacklogGraphArenaModel (0.22s)
+    --- PASS: TestBacklogGraphArenaModel/mixed/native (0.22s)
+PASS
+=== hybrid-3-tiny-hybrid.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/hybrid
+    zeros3_backlog_graph_arena_lab_test.go:241: build=269.344444ms live-heap=19962280 scan-heap=28936 alloc-bytes=19962280 mallocs=307
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=15.488548ms peak-heap-sampled=19964720 final-live=19135392 final-scan=5784
+    zeros3_backlog_graph_arena_lab_test.go:310: hybrid small=100000 wide=0
+--- PASS: TestBacklogGraphArenaModel (0.32s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/hybrid (0.32s)
+PASS
+=== hybrid-3-tiny-native.txt ===
+=== RUN   TestBacklogGraphArenaModel
+=== RUN   TestBacklogGraphArenaModel/tiny/native
+    zeros3_backlog_graph_arena_lab_test.go:241: build=31.588322ms live-heap=21530680 scan-heap=14259472 alloc-bytes=21530680 mallocs=250306
+    zeros3_backlog_graph_arena_lab_test.go:299: churn=29.713921ms peak-heap-sampled=36733120 final-live=20702904 final-scan=14252584
+--- PASS: TestBacklogGraphArenaModel (0.10s)
+    --- PASS: TestBacklogGraphArenaModel/tiny/native (0.10s)
+PASS
