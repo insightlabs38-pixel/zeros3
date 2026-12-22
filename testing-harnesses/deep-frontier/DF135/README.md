@@ -61,12 +61,18 @@ Records stored compressed or by reference take 15.4 and 14.7 MB for 60 and 55 MB
 static coding and the 9% DF132 measured on collections. Reads vary by 20% between equal runs and show no clear change; peak RSS 902 to 706-727 MB.
 
 ## Final gates
-GATES
+One run each (raw/gate/). **Neither is a clean pass.** All corrections are in tests; the engine is the one the gates ran (blob 09f279f0). No gate was repeated.
+- `validate.sh fast`: **exit 1** after 4 s on a stale test map. Map regenerated; the test lane, which had not started, then ran once: 2252 pass, 292 skip, **4 fail**. Three
+  fixtures assert DEFLATE records. TestDF70PrefetchCachedPieces depends on arrival order and fails under load on the baseline too (18 of 160 runs); corrected, 400 of 400.
+- `validate.sh authority`: **exit 1** (1802 s). Retire-all lane 2513 pass, **1 fail**; native lane 111 pass, **3 fail**; no unlisted skip. Three fixtures assume that no pack feature
+  or `xd5` is written. TestFB13LocalizedRebaseRecovery: with DF132's references the expired base costs a third, so the rebase it expects no longer pays.
+- Every failed test passes twice after its correction, in each mode it runs in.
 
 ## Limits
 - One host. Static encoding runs at 7-9 MB/s, four to five times slower than DEFLATE: maintenance pays 8-12% more CPU. Small JSON programs stay in DEFLATE (tables).
 - Stores that maintenance writes after the upgrade carry `xd5` and `packstatic`, and older builds refuse them, as with every format before.
 - Offloading a static pack later, once a remote is added, fetches whole records (as DEFLATE does); it is not recoded unless it is rewritten.
+- `authority revert -all` keeps `packstatic` and `packref1`, like all pack features: older builds stay locked out after a revert.
 - The planner still searches with DEFLATE trials. No GOAMD64 build was changed.
 
 ## Interfaces for DF136

@@ -1,0 +1,35 @@
+scripts/validate.sh authority on 149d4055c: exit 1, 1802 s
+t1run: 256 of 2796 selected tests have no recorded cost in ./testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+--- FAIL TestFB13LocalizedRebaseRecovery (4.9s)
+    zeros3_fb13_rebase_test.go:82: seed_migration admitted=6 added=131675
+    zeros3_fb13_rebase_test.go:91: seed_migration admitted=6 added=131675
+    zeros3_fb13_rebase_test.go:96: before={Bodies:1 BodyBytes:413 Chunks:10 ChunkLogical:524288 ChunkBytes:167211 HotPackBytes:167211} dry={Base: Anchor: Targets:0 Rebased:0 FreedRecordBytes:0 FreedHotPackBytes:0 AddedBytes:0 StagingBytes:0 RepackBytes:0 TransitionCost:0 Elapsed:110.683708ms}
+    zeros3_fb13_rebase_test.go:99: no valid write-free plan: {Base: Anchor: Targets:0 Rebased:0 FreedRecordBytes:0 FreedHotPackBytes:0 AddedBytes:0 StagingBytes:0 RepackBytes:0 TransitionCost:0 Elapsed:110.683708ms} / before {Bodies:1 BodyBytes:413 Chunks:10 ChunkLogical:524288 ChunkBytes:167211 HotPackBytes:167211} / allocation 856064 to 856064
+    zeros3_fb13_rebase_test.go:143: seed_migration admitted=6 added=131675
+    zeros3_fb13_rebase_test.go:160: expected one verified replacement: {Base: Anchor: Targets:0 Rebased:0 FreedRecordBytes:0 FreedHotPackBytes:0 AddedBytes:0 StagingBytes:0 RepackBytes:0 TransitionCost:0 Elapsed:210.318679ms} <nil>
+t1run authority (subset, strict): 2796 selected of 2921, 2796 fresh, 0 reused: 2513 pass, 282 skip, 1 fail; 0 unexpected skips, 1 failing; build 6.1s wall 1655.2s (test wall 13198s, cpu 6217s = 94% of 4 jobs, idle slots 0s, peak rss 3139 MiB, scratch 1845 MiB) bin=edba8958d40e id=d91de5c8 run=20261222T201309Z-e15ca9b9e15b
+t1run: 5 of 125 selected tests have no recorded cost in ./testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+--- FAIL TestAuthorityHardCodecsFeatureLifecycle (36.1s)
+    zeros3_authority_test.go:7246: features [packstatic] remain after revert -all
+--- FAIL TestAuthorityNativeClosureTransferAndInterruption (1.4s)
+    zeros3_authority_test.go:1557: negotiated baseline closure differs: authority closure requires unsupported peer capabilities
+--- FAIL TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds (138.2s)
+    zeros3_authority_test.go:7386: features [packstatic] remain after revert -all
+    zeros3_authority_test.go:7386: features [packstatic] remain after revert -all
+    zeros3_authority_test.go:7386: features [packstatic] remain after revert -all
+t1run normal (subset, strict): 125 selected of 2921, 125 fresh, 0 reused: 111 pass, 11 skip, 3 fail; 0 unexpected skips, 3 failing; build 4.3s wall 144.8s (test wall 1058s, cpu 514s = 91% of 4 jobs, idle slots 0s, peak rss 1562 MiB, scratch 260 MiB) bin=edba8958d40e id=f2d24b30 run=20261222T204045Z-aab1eb0708c0
+
+Corrections (tests only, engine blob 09f279f0 unchanged):
+- TestFB13LocalizedRebaseRecovery: with DF132's pack references the versions share their bytes (the old base holds 167 KB instead of 525), so the rebase it expects would lose
+  745 bytes and is declined. The fixture turns references off.
+- TestAuthorityHardCodecsFeatureLifecycle, TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds: pack features stay after revert -all by design; the fixtures write no static records.
+- TestAuthorityNativeClosureTransferAndInterruption: its peer knows no xd5 and is refused, as it must be; the fixture writes DEFLATE programs.
+Targeted runs after the corrections, twice each (n = normal, r = retire-all; a skip is a test tool that needs an environment variable):
+r TestFB13 exit 0 pass 4 skip 4 fail 0
+n TestFB13 exit 0 pass 4 skip 4 fail 0
+n TestAuthorityHardCodecsFeatureLifecycle|TestAuthorityNativeClosure exit 0 pass 4 skip 0 fail 0
+r TestDF70|TestDF90Export|TestAuthPrice exit 0 pass 12 skip 0 fail 0
+n TestDF70|TestDF90Export|TestAuthPrice exit 0 pass 12 skip 0 fail 0
+n TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds exit 0 pass 2 skip 0 fail 0
+Time: both gates used about twice the CPU of DF131's. The engine is not the cause, probably the host: baseline and combined binaries, two runs each, take the same CPU now
+(TestDF78AssemblyCanonical 56.5, 55.5 / 58.2, 55.9 s; TestDF94PlanSrcLimitOutcomeExact 17.4, 17.4 / 16.2, 16.3; TestB10SpliceOptimize 81, 73 / 82, 84).

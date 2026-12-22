@@ -1,0 +1,26 @@
+scripts/validate.sh fast on 6adcb795: exit 1 after 4 s, stopped at the test map; no test ran
+PASS: Source map in ../zeros3.go -- all 58 entries point at their claimed lines
+FAIL: Test map in ../zeros3_test.go -- 10 of 40 entries disagree with the file:
+  - entry 31 ("Scalable packed-chunk locator (sorted immutable levels)"): line 33692 is not immediately preceded by a section-header divider ("// ===..."); found "}" instead
+  - entry 32 ("Z2-07: bulk logical-chunk transport (v2)"): line 34178 is not immediately preceded by a section-header divider ("// ===..."); found "}" instead
+
+The map was regenerated (625071889). The gate's test lane, not run before, was then run once with the gate's own command (t1run -mode normal -fast 1): exit 1, 437 s
+t1run: 261 of 2548 selected tests have no recorded cost in ./testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+FAIL    1.00s TestDF70PrefetchCachedPieces
+FAIL    0.19s TestAuthPriceIsThePackWritersChoice
+FAIL    0.41s TestAuthPriceMatchesPackedBytes
+FAIL    0.39s TestDF90ExportCorruptStoredRecordFailsClosed
+--- FAIL TestAuthPriceIsThePackWritersChoice (0.2s)
+    zeros3_b3_test.go:2243: staged text: chunk of 62448 bytes priced 7198, want 7703
+--- FAIL TestAuthPriceMatchesPackedBytes (0.4s)
+    zeros3_b3_test.go:1084: physChunk prices 1196997 bytes, level 6 deflate gives 1298808
+--- FAIL TestDF70PrefetchCachedPieces (1.0s)
+    zeros3_df70_test.go:70: k0 {0 3145727}: accounting without prefetch {reads:1 bytes:50276 shared:49 fetched:50276 hits:49 misses:1}, with {reads:0 bytes:0 shared:50 fetched:0 hits:50 misses:0}
+--- FAIL TestDF90ExportCorruptStoredRecordFailsClosed (0.4s)
+    zeros3_df90_test.go:949: no stored DEFLATE record to corrupt
+t1run normal (subset, non-strict): 2548 selected of 2921, 2548 fresh, 0 reused: 2252 pass, 292 skip, 4 fail; 0 unexpected skips, 4 failing; build 66.5s wall 436.8s (test wall 1460s, cpu 1300s = 88% of 4 jobs, idle slots 1s, peak rss 2264 MiB, scratch 420 MiB) bin=4cbcc6916be5 id=0f127489 run=20261222T194425Z-2f61ef32c6ab
+
+Corrections (149d4055c, tests only):
+- TestAuthPriceIsThePackWritersChoice, TestAuthPriceMatchesPackedBytes, TestDF90ExportCorruptStoredRecordFailsClosed assert DEFLATE records: the fixture turns static records off.
+- TestDF70PrefetchCachedPieces fails under load on the baseline too (12 processes on 4 cores: baseline 18 of 160 runs, combined 24 of 160): two chunks that share an admission slot
+  are cached or not by arrival order. Both compared reads now start from the same cache state: 400 of 400 pass.
