@@ -1,0 +1,534 @@
+//go:build df134lab
+
+package main
+
+// DF134 reuse lab: copy to the repository root as zeros3_df134lab_test.go for a run (tag df134lab), never commit it there.
+// DF134_STORE is an existing store (opened read-mostly, no maintenance). Every byte served is compared.
+//
+// Traces (seeded; the same for every engine): see df134Traces. One row per trace.
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"math"
+	mrand "math/rand"
+	"os"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type df134Req struct {
+	o      int
+	off, n int64
+}
+
+type df134Obj struct {
+	lm   liveMan
+	sm   *servedManifest
+	data []byte
+}
+
+func df134Open(t testing.TB) (*Store, []df134Obj) {
+	p := os.Getenv("DF134_STORE")
+	if p == "" {
+		t.Skip("set DF134_STORE")
+	}
+	s, err := openStoreWith(p, true, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { s.Close() })
+	var l []df134Obj
+	pre := "rel/,tree/"
+	if v := os.Getenv("DF134_KEYS"); v != "" {
+		pre = v
+	}
+	if err := s.eachLiveManifest(nil, func(lm liveMan) error {
+		for _, k := range strings.Split(pre, ",") {
+			if strings.HasPrefix(lm.key, k) && lm.man.TotalLength > 0 {
+				l = append(l, df134Obj{lm: lm})
+				break
+			}
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	slices.SortFunc(l, func(a, b df134Obj) int { return strings.Compare(a.lm.key, b.lm.key) })
+	var wg sync.WaitGroup
+	var next atomic.Int32
+	for range 4 {
+		wg.Go(func() {
+			for i := int(next.Add(1)) - 1; i < len(l); i = int(next.Add(1)) - 1 {
+				o := &l[i]
+				o.sm, err = newServedManifest(o.lm.man, o.lm.hash)
+				if err != nil {
+					t.Error(err)
+					return
+				}
+				var b bytes.Buffer
+				rd := s.openServedReader(o.sm, byteRange{0, o.lm.man.TotalLength - 1})
+				for {
+					d, err := rd.next()
+					if err != nil {
+						if err != io.EOF {
+							t.Error(o.lm.key, err)
+						}
+						break
+					}
+					b.Write(d)
+				}
+				rd.close()
+				o.data = b.Bytes()
+				if fmt.Sprintf("%x", sha256.Sum256(o.data)) != o.lm.man.ObjectSHA256 {
+					t.Error(o.lm.key, "not exact")
+				}
+			}
+		})
+	}
+	wg.Wait()
+	return s, l
+}
+
+// df134Zipf draws ranks 0..n-1 with weight 1/(rank+1)^a.
+func df134Zipf(r *mrand.Rand, n int, a float64) func() int {
+	cum := make([]float64, n)
+	t := 0.0
+	for i := range cum {
+		t += 1 / math.Pow(float64(i+1), a)
+		cum[i] = t
+	}
+	return func() int { return min(n-1, sortSearchF(cum, r.Float64()*t)) }
+}
+
+func sortSearchF(c []float64, x float64) int {
+	i, _ := slices.BinarySearch(c, x)
+	return i
+}
+
+func df134Traces(l []df134Obj) (names []string, m map[string][]df134Req) {
+	m = map[string][]df134Req{}
+	add := func(name string, f func(r *mrand.Rand) []df134Req) {
+		names = append(names, name)
+		m[name] = f(mrand.New(mrand.NewSource(int64(len(names)) * 7919)))
+	}
+	var rel, tree []int
+	for i, o := range l {
+		if strings.HasPrefix(o.lm.key, "rel/") {
+			rel = append(rel, i)
+		} else {
+			tree = append(tree, i)
+		}
+	}
+	// bySize: an object is drawn with a weight that grows with its size's square root, so big ones matter but do not drown the rest
+	at := func(o int, off, n int64) df134Req {
+		sz := int64(len(l[o].data))
+		off = min(max(off, 0), max(0, sz-n))
+		return df134Req{o, off, min(n, sz-off)}
+	}
+	whole := func(o int) df134Req { return df134Req{o, 0, int64(len(l[o].data))} }
+	pages := func(r *mrand.Rand, n int) []df134Req { // a fixed population of n hot pages, index and data reads of real clients
+		var p []df134Req
+		for range n {
+			o := rel[r.Intn(len(rel))]
+			p = append(p, at(o, r.Int63n(int64(len(l[o].data)))&^4095, 4096))
+		}
+		return p
+	}
+	hot := func(r *mrand.Rand, pop, n int, a float64) (q []df134Req) {
+		p := pages(r, pop)
+		z := df134Zipf(r, pop, a)
+		for range n {
+			q = append(q, p[z()])
+		}
+		return
+	}
+	add("hot4k", func(r *mrand.Rand) []df134Req { return hot(r, 2000, 20000, 1.0) })
+	add("hot4k-wide", func(r *mrand.Rand) []df134Req { return hot(r, 20000, 20000, 0.8) })
+	add("shift4k", func(r *mrand.Rand) (q []df134Req) {
+		for range 8 {
+			q = append(q, hot(r, 1500, 2500, 1.0)...)
+		}
+		return
+	})
+	add("once4k", func(r *mrand.Rand) []df134Req { return pages(r, 5000) })
+	add("scan64k", func(r *mrand.Rand) (q []df134Req) { // consecutive 64 KiB requests over stretches of 4 MiB
+		for range 60 {
+			o := rel[r.Intn(len(rel))]
+			off := r.Int63n(int64(len(l[o].data))) &^ 65535
+			for k := int64(0); k < 64 && off < int64(len(l[o].data)); k++ {
+				n := min(65536, int64(len(l[o].data))-off)
+				q = append(q, df134Req{o, off, n})
+				off += n
+			}
+		}
+		return
+	})
+	add("hot64k", func(r *mrand.Rand) (q []df134Req) { // popular ranges of 1 to 64 KiB at any offset
+		var p []df134Req
+		for range 1500 {
+			o := rel[r.Intn(len(rel))]
+			p = append(p, at(o, r.Int63n(int64(len(l[o].data))), 1024<<r.Intn(7)))
+		}
+		z := df134Zipf(r, len(p), 1.0)
+		for range 8000 {
+			q = append(q, p[z()])
+		}
+		return
+	})
+	add("once-odd", func(r *mrand.Rand) (q []df134Req) { // one-time ranges of 100 bytes to 16 KiB at any offset
+		for range 5000 {
+			o := rel[r.Intn(len(rel))]
+			q = append(q, at(o, r.Int63n(int64(len(l[o].data))), 100+r.Int63n(16<<10-100)))
+		}
+		return
+	})
+	add("seq4k", func(r *mrand.Rand) (q []df134Req) { // small sequential readers: 512 KiB in 4 KiB requests, four objects at a time
+		for range 6 {
+			var at0 [4]df134Req
+			for i := range at0 {
+				o := rel[r.Intn(len(rel))]
+				at0[i] = at(o, r.Int63n(int64(len(l[o].data)))&^4095, 512<<10)
+			}
+			for k := int64(0); k < 128; k++ {
+				for _, a := range at0 {
+					q = append(q, at(a.o, a.off+k*4096, 4096))
+				}
+			}
+		}
+		return
+	})
+	add("hot1m", func(r *mrand.Rand) (q []df134Req) { // popular 1 MiB parts (parallel downloaders, columnar scans)
+		var p []df134Req
+		for range 200 {
+			o := rel[r.Intn(len(rel))]
+			p = append(p, at(o, r.Int63n(int64(len(l[o].data)))&^(1<<20-1), 1<<20))
+		}
+		z := df134Zipf(r, len(p), 1.0)
+		for range 600 {
+			q = append(q, p[z()])
+		}
+		return
+	})
+	add("whole-zipf", func(r *mrand.Rand) (q []df134Req) { // package downloads: popularity over releases
+		p := slices.Clone(rel)
+		r.Shuffle(len(p), func(i, j int) { p[i], p[j] = p[j], p[i] })
+		z := df134Zipf(r, len(p), 1.0)
+		for range 150 {
+			q = append(q, whole(p[z()]))
+		}
+		return
+	})
+	add("whole-once", func(r *mrand.Rand) (q []df134Req) { // a mirror reads everything, by family and release
+		for _, o := range rel {
+			q = append(q, whole(o))
+		}
+		return
+	})
+	add("tree", func(r *mrand.Rand) (q []df134Req) { // small files, whole, popularity skewed
+		if len(tree) == 0 {
+			return
+		}
+		p := slices.Clone(tree)
+		r.Shuffle(len(p), func(i, j int) { p[i], p[j] = p[j], p[i] })
+		z := df134Zipf(r, len(p), 0.9)
+		for range 8000 {
+			q = append(q, whole(p[z()]))
+		}
+		return
+	})
+	add("mixed", func(r *mrand.Rand) (q []df134Req) {
+		p := pages(r, 1500)
+		z := df134Zipf(r, len(p), 1.0)
+		zw := df134Zipf(r, len(rel), 1.0)
+		for len(q) < 6000 {
+			switch x := r.Float64(); {
+			case x < .70:
+				q = append(q, p[z()])
+			case x < .85 && len(tree) > 0:
+				q = append(q, whole(tree[r.Intn(len(tree))]))
+			case x < .95:
+				q = append(q, pages(r, 1)[0])
+			case x < .99:
+				o := rel[zw()]
+				q = append(q, at(o, r.Int63n(int64(len(l[o].data)))&^(1<<18-1), 1<<18))
+			default:
+				q = append(q, whole(rel[zw()]))
+			}
+		}
+		return
+	})
+	return
+}
+
+func df134CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+type df134Work struct{ progs, progBytes, pieces, pieceBytes, shared int64 }
+
+func df134Serve(s *Store, o *df134Obj, q df134Req, w *df134Work) error {
+	rd := s.openServedReader(o.sm, byteRange{q.off, q.off + q.n - 1})
+	defer rd.close()
+	at := q.off
+	for {
+		b, err := rd.next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return err
+		}
+		if at+int64(len(b)) > q.off+q.n || !bytes.Equal(b, o.data[at:at+int64(len(b))]) {
+			return fmt.Errorf("%s [%d,+%d): wrong bytes at %d", o.lm.key, q.off, q.n, at)
+		}
+		at += int64(len(b))
+	}
+	if at != q.off+q.n {
+		return fmt.Errorf("%s: short", o.lm.key)
+	}
+	if pr, ok := rd.(*primedReader); ok && w != nil {
+		if ar, ok := pr.rd.(*authObjReader); ok {
+			st := &ar.ctx.st
+			atomic.AddInt64(&w.progs, st.progs.Load())
+			atomic.AddInt64(&w.progBytes, st.progBytes.Load())
+			atomic.AddInt64(&w.pieces, st.pieceReads.Load())
+			atomic.AddInt64(&w.pieceBytes, st.pieceBytes.Load())
+			atomic.AddInt64(&w.shared, st.sharedHits.Load())
+		}
+	}
+	return nil
+}
+
+// df134Extra lets an engine under test print more per trace.
+var df134Extra = func(s *Store) string { return "" }
+
+func TestDF134Traces(t *testing.T) {
+	s, l := df134Open(t)
+	names, tr := df134Traces(l)
+	only := os.Getenv("DF134_TRACES")
+	clients, _ := strconv.Atoi(os.Getenv("DF134_CLIENTS"))
+	clients = max(clients, 1)
+	for _, name := range names {
+		if only != "" && !slices.Contains(strings.Split(only, ","), name) || len(tr[name]) == 0 {
+			continue
+		}
+		q := tr[name]
+		s.purgeReadCaches()
+		s.xdprogs.st.hits.Store(0)
+		runtime.GC()
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		if f := os.Getenv("DF134_PROF"); f != "" {
+			w, _ := os.Create(f + "-" + name + ".prof")
+			pprof.StartCPUProfile(w)
+		}
+		lat := make([]float64, len(q))
+		var w df134Work
+		c0, t0 := df134CPU(), time.Now()
+		var next atomic.Int64
+		var wg sync.WaitGroup
+		var out int64
+		for _, r := range q {
+			out += r.n
+		}
+		for range clients {
+			wg.Go(func() {
+				for i := int(next.Add(1)) - 1; i < len(q); i = int(next.Add(1)) - 1 {
+					t1 := time.Now()
+					if err := df134Serve(s, &l[q[i].o], q[i], &w); err != nil {
+						t.Error(err)
+						return
+					}
+					lat[i] = float64(time.Since(t1)) / 1e6
+				}
+			})
+		}
+		wg.Wait()
+		wall, cpu := time.Since(t0), df134CPU()-c0
+		pprof.StopCPUProfile()
+		runtime.ReadMemStats(&m1)
+		if f := os.Getenv("DF134_LAT"); f != "" { // every request: object, offset, length, ms
+			var b bytes.Buffer
+			for i, r := range q {
+				fmt.Fprintf(&b, "%s\t%d\t%d\t%.3f\n", l[r.o].lm.key, r.off, r.n, lat[i])
+			}
+			os.WriteFile(f+"-"+name+".tsv", b.Bytes(), 0o644)
+		}
+		half := slices.Clone(lat[len(lat)/2:])
+		slices.Sort(half)
+		slices.Sort(lat)
+		p := func(d []float64, x float64) float64 { return d[min(len(d)-1, int(x*float64(len(d))))] }
+		cs, ps := s.ccache.stats(), s.xdprogs.stats()
+		fmt.Printf("TRACE\t%s\tn=%d\toutMB=%.1f\tms=%.0f\tcpu=%.0f\tp50=%.3f\tp90=%.3f\tp99=%.3f\tlate50=%.3f\tallocMB=%.0f\tprogMB=%.1f\tpieceMB=%.0f\tcc=%dM\tpc=%dM/h%d/m%d\t%s\n",
+			name, len(q), float64(out)/1e6, float64(wall)/1e6, float64(cpu)/1e6, p(lat, .5), p(lat, .9), p(lat, .99), p(half, .5),
+			float64(m1.TotalAlloc-m0.TotalAlloc)/1e6, float64(w.progBytes)/1e6, float64(w.pieceBytes)/1e6, cs.Bytes>>20, ps.Bytes>>20, ps.Hits, ps.Misses+ps.First, df134Extra(s))
+	}
+}
+
+func TestDF134Census(t *testing.T) {
+	s, l := df134Open(t)
+	forms := map[string][3]int64{}
+	for _, o := range l {
+		sha, _ := decodeHexSHA256(o.lm.man.ObjectSHA256)
+		sh := "cdc"
+		if rec, _ := s.authLoad(sha); rec != nil {
+			c := s.newAuthScanCtx()
+			b, _, err := c.body(sha, 0, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sh = fmt.Sprintf("%T depth=%d", b, rec.Depth)[len("*main."):]
+			if rec.Form == authFormRep {
+				sh = fmt.Sprintf("rep bases=%d", len(rec.Bases))
+			}
+			c.close()
+		}
+		k := strings.Join(strings.Split(o.lm.key, "/")[:2], "/") + " " + sh
+		v := forms[k]
+		v[0]++
+		v[1] += o.lm.man.TotalLength
+		forms[k] = v
+	}
+	var ks []string
+	for k := range forms {
+		ks = append(ks, k)
+	}
+	slices.Sort(ks)
+	for _, k := range ks {
+		fmt.Printf("CENSUS\t%-60s n=%d MB=%.1f\n", k, forms[k][0], float64(forms[k][1])/1e6)
+	}
+}
+
+// TestDF134Bound: what perfect reuse could save, per object and request size. first: caches purged, page cache warm; warm: the
+// best of three more reads; copy: hashing (whole) or copying (ranges) the same bytes from memory, the floor of any cache.
+func TestDF134Bound(t *testing.T) {
+	s, l := df134Open(t)
+	type agg struct{ n, first, cpu1, warm, cpu2, floor, mb float64 }
+	sum := map[string]*agg{}
+	var ks []string
+	for i := range l {
+		o := &l[i]
+		if len(o.data) < 256<<10 {
+			continue
+		}
+		sha, _ := decodeHexSHA256(o.lm.man.ObjectSHA256)
+		form := "cdc"
+		if rec, _ := s.authLoad(sha); rec != nil {
+			form = fmt.Sprintf("form%d/d%d", rec.Form, rec.Depth)
+		}
+		for _, n := range []int64{4 << 10, 16 << 10, 64 << 10, 256 << 10, 1 << 20, 0} {
+			q := df134Req{i, 0, int64(len(o.data))}
+			reps := 1
+			if n > 0 {
+				if n > int64(len(o.data)) {
+					continue
+				}
+				reps = 6
+			}
+			r := mrand.New(mrand.NewSource(int64(i)))
+			k := fmt.Sprintf("%s %7dK", form, n>>10)
+			a := sum[k]
+			if a == nil {
+				a = &agg{}
+				sum[k] = a
+				ks = append(ks, k)
+			}
+			for range reps {
+				if n > 0 {
+					q = df134Req{i, r.Int63n(int64(len(o.data))-n+1) &^ 4095, n}
+				}
+				s.purgeReadCaches()
+				c0, t0 := df134CPU(), time.Now()
+				if err := df134Serve(s, o, q, nil); err != nil {
+					t.Fatal(err)
+				}
+				w0, cc0 := time.Since(t0), df134CPU()-c0
+				bw, bc := time.Hour, time.Hour
+				for range 4 {
+					c0, t0 = df134CPU(), time.Now()
+					df134Serve(s, o, q, nil)
+					bw, bc = min(bw, time.Since(t0)), min(bc, df134CPU()-c0)
+				}
+				t0 = time.Now()
+				if n == 0 {
+					sha256.Sum256(o.data)
+				} else {
+					bytes.Clone(o.data[q.off : q.off+q.n])
+				}
+				a.floor += float64(time.Since(t0)) / 1e6
+				a.n++
+				a.first += float64(w0) / 1e6
+				a.cpu1 += float64(cc0) / 1e6
+				a.warm += float64(bw) / 1e6
+				a.cpu2 += float64(bc) / 1e6
+				a.mb += float64(q.n) / 1e6
+			}
+		}
+	}
+	slices.Sort(ks)
+	for _, k := range ks {
+		a := sum[k]
+		kb := a.mb * 1e3
+		fmt.Printf("BOUND\t%-20s n=%3.0f first=%.3f ms warm=%.3f floor=%.4f | saved us/KB held: first %.2f warm %.2f (cpu first %.2f warm %.2f)\n",
+			k, a.n, a.first/a.n, a.warm/a.n, a.floor/a.n, (a.first-a.floor)*1e3/kb, (a.warm-a.floor)*1e3/kb, (a.cpu1-a.floor)*1e3/kb, (a.cpu2-a.floor)*1e3/kb)
+	}
+}
+
+// TestDF134Build puts every file under DF134_CORPUS (hist/ and opaque/) into a new store DF134_OUT with the strong optimizer
+// profile: canonical gzip, ZIP and nested bodies.
+func TestDF134Build(t *testing.T) {
+	out := os.Getenv("DF134_OUT")
+	if out == "" {
+		t.Skip("set DF134_OUT")
+	}
+	s, err := openStoreWith(out, true, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	for _, dir := range strings.Split(os.Getenv("DF134_CORPUS"), ",") {
+		es, err := os.ReadDir(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, e := range es {
+			b, err := os.ReadFile(dir + "/" + e.Name())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.PutObject("b", "rel/"+dir[strings.LastIndexByte(dir, '/')+1:]+"/"+e.Name(), b, "application/octet-stream", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	t0 := time.Now()
+	rep, err := s.AuthorityOptimize(t.Context(), df134Strong())
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Printf("BUILD applied=%d failed=%d %.1fs\n", rep.Applied, rep.Failed, time.Since(t0).Seconds())
+}
+
+func df134Strong() OptimizePolicy { // DF114's "strong" build
+	p := defaultServeOptimizePolicy()
+	p.Profile, p.Order = "archive", "oldest"
+	p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
+	p.Canonical, p.Executables, p.Splice, p.HardCodecs = true, true, true, true
+	return p
+}

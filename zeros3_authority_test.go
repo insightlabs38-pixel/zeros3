@@ -935,9 +935,12 @@ func TestAuthorityGraphLimits(t *testing.T) {
 	// Depth 1..4 resolve; depth 5+ (recorded as 4 but implying more) is rejected, never read.
 	for i := range hist {
 		man := l.man("k" + string(rune('0'+i)))
-		_, err := s.authOpenReader(man, byteRange{0, man.TotalLength - 1})
+		rd, err := s.authOpenReader(man, byteRange{0, man.TotalLength - 1})
 		if (i <= authHardDepth) != (err == nil) {
 			t.Fatalf("chain depth %d: err=%v", i, err)
+		}
+		if rd != nil {
+			rd.close() // it holds window budget all tests of the process share
 		}
 	}
 	rr, _ := s.computeReachability(false)

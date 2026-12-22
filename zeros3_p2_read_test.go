@@ -455,9 +455,11 @@ func TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics(t *testing.T) {
 			if len(edges) < 3 {
 				t.Fatalf("fixture has %d chunks", len(edges))
 			}
-			a, b := edges[0]+10, edges[0]+4106 // 4 KiB inside the second chunk
-			for pass := 0; pass < 4; pass++ {  // sighting, then admission, then hits
-				if st, _, got := e.rangeGet("k", a, b); st != 206 || !bytes.Equal(got, body[a:b+1]) {
+			a := (edges[0] + spanSize) &^ (spanSize - 1) // DF134: whole spans, so no read is widened into the first chunk
+			b := a + 4095                                // 4 KiB inside the second chunk
+			for pass := 0; pass < 4; pass++ {            // sighting, then admission, then hits
+				at := a + int64(pass*8192) // DF134: another place each time, or the kept span answers and the chunk is not asked for
+				if st, _, got := e.rangeGet("k", at, at+4095); st != 206 || !bytes.Equal(got, body[at:at+4096]) {
 					t.Fatalf("warm pass %d: %d", pass, st)
 				}
 			}
