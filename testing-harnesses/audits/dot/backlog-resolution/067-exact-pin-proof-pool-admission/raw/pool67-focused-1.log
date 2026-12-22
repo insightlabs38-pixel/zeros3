@@ -1,0 +1,28 @@
+=== RUN   TestBacklogPool67Admission
+--- PASS: TestBacklogPool67Admission (0.00s)
+=== RUN   TestDF87BodiesEqualIncumbent
+=== RUN   TestDF87BodiesEqualIncumbent/none
+=== RUN   TestDF87BodiesEqualIncumbent/base-chunk
+=== RUN   TestDF87BodiesEqualIncumbent/base-record
+=== RUN   TestDF87BodiesEqualIncumbent/base-record-file
+--- PASS: TestDF87BodiesEqualIncumbent (1.24s)
+    --- PASS: TestDF87BodiesEqualIncumbent/none (0.40s)
+    --- PASS: TestDF87BodiesEqualIncumbent/base-chunk (0.30s)
+    --- PASS: TestDF87BodiesEqualIncumbent/base-record (0.27s)
+    --- PASS: TestDF87BodiesEqualIncumbent/base-record-file (0.26s)
+=== RUN   TestDF97BodiesSharedFramesEqualIncumbent
+=== RUN   TestDF97BodiesSharedFramesEqualIncumbent/none
+    zeros3_df97_test.go:73: retire-all: objects are committed as pins, so migration builds no delta chains
+=== RUN   TestDF97BodiesSharedFramesEqualIncumbent/delta-base-chunk
+    zeros3_df97_test.go:73: retire-all: objects are committed as pins, so migration builds no delta chains
+=== RUN   TestDF97BodiesSharedFramesEqualIncumbent/delta-base-record
+    zeros3_df97_test.go:73: retire-all: objects are committed as pins, so migration builds no delta chains
+--- PASS: TestDF97BodiesSharedFramesEqualIncumbent (1.36s)
+    --- SKIP: TestDF97BodiesSharedFramesEqualIncumbent/none (0.67s)
+    --- SKIP: TestDF97BodiesSharedFramesEqualIncumbent/delta-base-chunk (0.36s)
+    --- SKIP: TestDF97BodiesSharedFramesEqualIncumbent/delta-base-record (0.33s)
+=== RUN   TestDF97BodyProofOrder
+--- PASS: TestDF97BodyProofOrder (0.00s)
+=== RUN   TestDF97FramePool
+--- PASS: TestDF97FramePool (0.00s)
+PASS

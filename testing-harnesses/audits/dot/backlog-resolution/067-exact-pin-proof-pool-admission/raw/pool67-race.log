@@ -1,0 +1,16 @@
+=== RUN   TestBacklogPool67
+=== RUN   TestBacklogPool67/unique
+    zeros3_backlog_pool67_test.go:64: mode=unique trial=0 objects=160 pieces=640 reused=0 pool_peak=0 pool_used=0 entries=0 alloc=56526320 elapsed=776.802998ms
+    zeros3_backlog_pool67_test.go:64: mode=unique trial=1 objects=160 pieces=640 reused=0 pool_peak=0 pool_used=0 entries=0 alloc=59148792 elapsed=428.753554ms
+    zeros3_backlog_pool67_test.go:64: mode=unique trial=2 objects=160 pieces=640 reused=0 pool_peak=0 pool_used=0 entries=0 alloc=63344712 elapsed=435.476571ms
+    zeros3_backlog_pool67_test.go:64: mode=unique trial=3 objects=160 pieces=640 reused=0 pool_peak=0 pool_used=0 entries=0 alloc=59673568 elapsed=413.237005ms
+=== RUN   TestBacklogPool67/shared
+    zeros3_backlog_pool67_test.go:64: mode=shared trial=0 objects=160 pieces=336 reused=16 pool_peak=1048576 pool_used=1048576 entries=16 alloc=36812680 elapsed=444.977973ms
+    zeros3_backlog_pool67_test.go:64: mode=shared trial=1 objects=160 pieces=336 reused=16 pool_peak=1048576 pool_used=1048576 entries=16 alloc=37148912 elapsed=300.551824ms
+    zeros3_backlog_pool67_test.go:64: mode=shared trial=2 objects=160 pieces=336 reused=16 pool_peak=1048576 pool_used=1048576 entries=16 alloc=38272440 elapsed=305.329059ms
+    zeros3_backlog_pool67_test.go:64: mode=shared trial=3 objects=160 pieces=336 reused=16 pool_peak=1048576 pool_used=1048576 entries=16 alloc=35763664 elapsed=298.488838ms
+--- PASS: TestBacklogPool67 (13.76s)
+    --- PASS: TestBacklogPool67/unique (8.16s)
+    --- PASS: TestBacklogPool67/shared (5.59s)
+PASS
+ok  	command-line-arguments	14.792s

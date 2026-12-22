@@ -1,0 +1,83 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -111716,6 +111716,12 @@
+ 	// proof caches per body).
+ 	budget := verifyReuseBudget()
+ 	pool := newAuthPiecePool(budget / 2)
++	// Pin-only passes know the complete list of pieces directly named by
++	// every loaded body. Do not admit single-occurrence pieces to the
++	// shared proof pool: they occupy space but cannot help another use.
++	// The metadata census is itself charged against a fraction of the
++	// existing pool budget; larger or mixed passes retain the incumbent.
++	pool.keep = proofPinReuse(jobs, func(j job) *authRecord { return j.rec }, pool.cap)
+ 	workers := maintWorkers()
+ 	// A windowed body holds a proof window (16 MiB) and its decode state: up to
+ 	// half the workers do, one under a memory limit below 1 GiB.
+@@ -111776,6 +111782,41 @@
+ 	}
+ }
+ 
++// proofPinReuse returns an immutable admission set for a bounded, all-pin
++// proof pass; nil means the incumbent admission policy. It is an optimization
++// only: unlisted or newly resolved pieces are still read and checked normally.
++func proofPinReuse[J any](jobs []J, rec func(J) *authRecord, cap int64) map[[32]byte]bool {
++	// A conservative charge for each input row covers the census hash
++	// table and its growth; don't consume meaningful pool memory with
++	// metadata on large passes or on tiny pieces.
++	const rowCost = 96
++	rows, logical := int64(0), int64(0)
++	for _, j := range jobs {
++		r := rec(j)
++		if r == nil || r.Form != authFormPin || len(r.Bases) != 0 {
++			return nil
++		}
++		rows += int64(len(r.Pieces))
++		if rows > cap/8/rowCost {
++			return nil
++		}
++		for _, p := range r.Pieces {
++			logical += p.Len
++		}
++	}
++	if rows == 0 || logical < rows*rowCost*8 {
++		return nil
++	}
++	seen := make(map[[32]byte]bool, int(rows))
++	for _, j := range jobs {
++		for _, p := range rec(j).Pieces {
++			_, repeat := seen[p.SHA]
++			seen[p.SHA] = repeat
++		}
++	}
++	return seen
++}
++
+ // bodyProofOrder visits bodies in dependency order (DF97): a body comes right after the last of its live
+ // bases, depth first, so its bases' frames and pieces are still in the pass's pools; bodies are otherwise
+ // in their order of the list. A base that is not a live body (or a body whose record did not load) does
+@@ -111946,6 +111987,7 @@
+ 	used, cap int64
+ 	fused     int64 // bytes of frames (part of used)
+ 	peak      int64
++	keep      map[[32]byte]bool // optional immutable pin-only reuse census
+ }
+ 
+ type authPoolEnt struct {
+@@ -111986,7 +112028,7 @@
+ 
+ // get returns the kept bytes of sha when they have the expected length.
+ func (p *authPiecePool) get(sha *[32]byte, n int64) []byte {
+-	if p == nil {
++	if p == nil || p.keep != nil && !p.keep[*sha] {
+ 		return nil
+ 	}
+ 	p.mu.Lock()
+@@ -112004,7 +112046,7 @@
+ 
+ // put keeps verified bytes, evicting the least recently used beyond cap.
+ func (p *authPiecePool) put(sha *[32]byte, data []byte) {
+-	if p == nil || int64(len(data)) > p.cap {
++	if p == nil || int64(len(data)) > p.cap || p.keep != nil && !p.keep[*sha] {
+ 		return
+ 	}
+ 	p.mu.Lock()

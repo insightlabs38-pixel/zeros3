@@ -1,0 +1,21 @@
+=== RUN   TestBacklogPool67
+=== RUN   TestBacklogPool67/unique
+    zeros3_backlog_pool67_test.go:64: mode=unique trial=0 objects=160 pieces=640 reused=0 pool_peak=0 pool_used=0 entries=0 alloc=48911288 elapsed=47.095133ms
+    zeros3_backlog_pool67_test.go:64: mode=unique trial=1 objects=160 pieces=640 reused=0 pool_peak=0 pool_used=0 entries=0 alloc=48911504 elapsed=46.342547ms
+    zeros3_backlog_pool67_test.go:64: mode=unique trial=2 objects=160 pieces=640 reused=0 pool_peak=0 pool_used=0 entries=0 alloc=48912056 elapsed=43.451075ms
+    zeros3_backlog_pool67_test.go:64: mode=unique trial=3 objects=160 pieces=640 reused=0 pool_peak=0 pool_used=0 entries=0 alloc=48911464 elapsed=42.307399ms
+=== RUN   TestBacklogPool67/shared
+    zeros3_backlog_pool67_test.go:64: mode=shared trial=0 objects=160 pieces=336 reused=16 pool_peak=1048576 pool_used=1048576 entries=16 alloc=26393144 elapsed=34.526866ms
+    zeros3_backlog_pool67_test.go:64: mode=shared trial=1 objects=160 pieces=336 reused=16 pool_peak=1048576 pool_used=1048576 entries=16 alloc=26318552 elapsed=31.940489ms
+    zeros3_backlog_pool67_test.go:64: mode=shared trial=2 objects=160 pieces=336 reused=16 pool_peak=1048576 pool_used=1048576 entries=16 alloc=26392880 elapsed=31.607757ms
+    zeros3_backlog_pool67_test.go:64: mode=shared trial=3 objects=160 pieces=336 reused=16 pool_peak=1048576 pool_used=1048576 entries=16 alloc=26318816 elapsed=31.857874ms
+=== RUN   TestBacklogPool67/structured
+    zeros3_backlog_pool67_test.go:64: mode=structured trial=0 objects=50 pieces=143 reused=29 pool_peak=2130918 pool_used=2130918 entries=29 alloc=19090016 elapsed=151.885606ms
+    zeros3_backlog_pool67_test.go:64: mode=structured trial=1 objects=50 pieces=143 reused=29 pool_peak=2130918 pool_used=2130918 entries=29 alloc=19089840 elapsed=236.880628ms
+    zeros3_backlog_pool67_test.go:64: mode=structured trial=2 objects=50 pieces=143 reused=29 pool_peak=2130918 pool_used=2130918 entries=29 alloc=19090296 elapsed=28.874163ms
+    zeros3_backlog_pool67_test.go:64: mode=structured trial=3 objects=50 pieces=143 reused=29 pool_peak=2130918 pool_used=2130918 entries=29 alloc=19089840 elapsed=22.569376ms
+--- PASS: TestBacklogPool67 (2.21s)
+    --- PASS: TestBacklogPool67/unique (0.82s)
+    --- PASS: TestBacklogPool67/shared (0.64s)
+    --- PASS: TestBacklogPool67/structured (0.75s)
+PASS
