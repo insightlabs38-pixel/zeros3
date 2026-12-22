@@ -1,0 +1,10 @@
+# DF137 state
+
+- Status: ACTIVE. Contributor slot 2 of group DF136/DF137/DF138/DF139; DF139 integrates, qualifies and publishes.
+- Owner token: df137-. Lease from 2026-12-22T21:07:03Z, expires 2026-12-23T00:07:03Z.
+- Baseline pin: research/next 6a8f18084021014b79f5b379c56c77554baa746e (DF132_COMPLETE DF133_COMPLETE DF134_COMPLETE DF135_COMPLETE
+  DF132_DF133_DF134_DF135_INTEGRATED, all four leases released), engine blob 09f279f0. No recovery needed (DF133 complete).
+- Reserved here: pack codecs 11 (reference page), 12 (reference context), 13 (relative record), store feature packref2.
+- Held-out set code/held.tsv: fixed on 2026-12-22 before any tuning, not fetched. DF132's three sets are development data.
+- Prepared outside the tree while DF135 integrated: byte census of packs, screens of second levels, a lab constructor and coder.
+- Remaining: port into the engine, compatibility and lifecycle tests, development and held-out A/B (store, CPU, reads, retained lifecycle), report.
