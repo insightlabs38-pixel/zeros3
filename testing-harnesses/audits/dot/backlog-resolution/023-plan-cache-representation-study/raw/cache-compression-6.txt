@@ -1,0 +1,36 @@
+=== RUN   TestBacklogPlanBudgetEconomics
+    zeros3_backlog_cache_budget_lab_test.go:134: phase=initial elapsed=306.463ms data-blocks=3620864 cache-blocks=405504 work=27506567 deferred=0 applied=12 plan=857a711db9c06bac34fe53fde1533681a150c4528ad10532b822ccdbe2ed143a reuse=&{FeatureHits:0 FeatureMisses:18 ShortlistHits:0 ShortlistMisses:18 EstimateHits:0 EstimateMisses:12 OptionHits:0 OptionMisses:42 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:298 Corrupt:0 Written:85 WrittenBytes:378317 Evicted:0 Skipped:0 Bytes:405504 Files:20 Entries:85}
+    zeros3_backlog_cache_budget_lab_test.go:134: phase=warm elapsed=111.262452ms data-blocks=557056 cache-blocks=413696 work=3585028 deferred=0 applied=0 plan=318d722387c1c20f2a5dc4ebcad296d66be3201514cf514819d8429bac186282 reuse=&{FeatureHits:0 FeatureMisses:18 ShortlistHits:18 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:42 OptionMisses:0 LayoutHits:0 LayoutMisses:12 SettledHits:0 ReadHits:294 ReadMisses:312 Corrupt:0 Written:31 WrittenBytes:372433 Evicted:0 Skipped:0 Bytes:413696 Files:21 Entries:97}
+    zeros3_backlog_cache_budget_lab_test.go:134: phase=append elapsed=97.078293ms data-blocks=995328 cache-blocks=503808 work=8679495 deferred=0 applied=2 plan=5e8e67390af21e5c6bb67c2bd7ee304c6249ac224a6673d5ad4028c78921e29b reuse=&{FeatureHits:18 FeatureMisses:2 ShortlistHits:12 ShortlistMisses:8 EstimateHits:4 EstimateMisses:4 OptionHits:42 OptionMisses:14 LayoutHits:12 LayoutMisses:0 SettledHits:0 ReadHits:607 ReadMisses:1120 Corrupt:0 Written:27 WrittenBytes:92303 Evicted:6 Skipped:0 Bytes:503808 Files:25 Entries:117}
+    zeros3_backlog_cache_budget_lab_test.go:134: phase=quiet elapsed=34.637805ms data-blocks=577536 cache-blocks=516096 work=420141 deferred=0 applied=0 plan=318d722387c1c20f2a5dc4ebcad296d66be3201514cf514819d8429bac186282 reuse=&{FeatureHits:18 FeatureMisses:2 ShortlistHits:20 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:56 OptionMisses:0 LayoutHits:12 LayoutMisses:2 SettledHits:0 ReadHits:1722 ReadMisses:312 Corrupt:0 Written:5 WrittenBytes:93518 Evicted:0 Skipped:0 Bytes:516096 Files:26 Entries:119}
+    zeros3_backlog_cache_budget_lab_test.go:211: cache-level=1 entries=119 raw=489497 compressed=465615 small=98 large=21 compacted-block-floor=503808 encode_ns=3207072
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=L level=1 raw=1400 compressed=1498 small=14 large=0 encode_ns=154072
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=P level=1 raw=15889 compressed=12944 small=56 large=0 encode_ns=1806439
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=F level=1 raw=397624 compressed=397764 small=0 large=20 encode_ns=145059
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=R level=1 raw=71472 compressed=50595 small=0 large=1 encode_ns=636485
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=D level=1 raw=2096 compressed=1742 small=20 large=0 encode_ns=220640
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=E level=1 raw=1016 compressed=1072 small=8 large=0 encode_ns=244377
+    zeros3_backlog_cache_budget_lab_test.go:211: cache-level=3 entries=119 raw=489497 compressed=463235 small=98 large=21 compacted-block-floor=499712 encode_ns=3479739
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=R level=3 raw=71472 compressed=48280 small=0 large=1 encode_ns=617827
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=D level=3 raw=2096 compressed=1742 small=20 large=0 encode_ns=421443
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=E level=3 raw=1016 compressed=1072 small=8 large=0 encode_ns=68079
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=L level=3 raw=1400 compressed=1485 small=14 large=0 encode_ns=88193
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=P level=3 raw=15889 compressed=12892 small=56 large=0 encode_ns=2126821
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=F level=3 raw=397624 compressed=397764 small=0 large=20 encode_ns=157376
+    zeros3_backlog_cache_budget_lab_test.go:211: cache-level=6 entries=119 raw=489497 compressed=462151 small=98 large=21 compacted-block-floor=499712 encode_ns=3752973
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=D level=6 raw=2096 compressed=1742 small=20 large=0 encode_ns=554443
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=E level=6 raw=1016 compressed=1072 small=8 large=0 encode_ns=61532
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=L level=6 raw=1400 compressed=1475 small=14 large=0 encode_ns=84858
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=P level=6 raw=15889 compressed=12779 small=56 large=0 encode_ns=1307181
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=F level=6 raw=397624 compressed=397764 small=0 large=20 encode_ns=627082
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=R level=6 raw=71472 compressed=47319 small=0 large=1 encode_ns=1117877
+    zeros3_backlog_cache_budget_lab_test.go:211: cache-level=9 entries=119 raw=489497 compressed=433399 small=98 large=21 compacted-block-floor=479232 encode_ns=13834421
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=D level=9 raw=2096 compressed=1742 small=20 large=0 encode_ns=2157062
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=E level=9 raw=1016 compressed=716 small=8 large=0 encode_ns=275583
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=L level=9 raw=1400 compressed=1457 small=14 large=0 encode_ns=493930
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=P level=9 raw=15889 compressed=12746 small=56 large=0 encode_ns=3056233
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=F level=9 raw=397624 compressed=369838 small=0 large=20 encode_ns=6026374
+    zeros3_backlog_cache_budget_lab_test.go:211: kind=R level=9 raw=71472 compressed=46900 small=0 large=1 encode_ns=1825239
+--- PASS: TestBacklogPlanBudgetEconomics (0.71s)
+PASS
+cache-compression=0
