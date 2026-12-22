@@ -1,0 +1,25 @@
+//go:build df136lab
+
+package main
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// TestDF136LabDescribe writes NAME.sum, the SHA-256 of the unedited stream, for every recipe of DF136_CORPUS (arms.sh route).
+func TestDF136LabDescribe(t *testing.T) {
+	files, _ := filepath.Glob(os.Getenv("DF136_CORPUS") + "/*.json")
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		df133OK(t, err)
+		var sp SourceSpec
+		df133OK(t, json.Unmarshal(b, &sp))
+		_, _, all := df133Memory(t, &sp)
+		df133OK(t, os.WriteFile(strings.TrimSuffix(f, ".json")+".sum", []byte(hex.EncodeToString(df133Sum(all))), 0o600))
+	}
+}

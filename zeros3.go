@@ -176183,9 +176183,12 @@ func (s *Store) declareEdited(ctx context.Context, sp *SourceSpec, edits []byte,
 		}
 		return out, err
 	}
-	if cur, err = s.authLoad(want); err != nil || cur != nil {
-		out.held = cur != nil
+	if cur, err = s.authLoad(want); err != nil {
 		return out, err
+	}
+	if cur != nil {
+		out.held, out.cost = true, 0
+		return out, nil
 	}
 	if price.sum <= price.need {
 		out.cost = 0
@@ -176206,7 +176209,7 @@ func (s *Store) declareEdited(ctx context.Context, sp *SourceSpec, edits []byte,
 		}
 		switch err = s.authPublish(rec); {
 		case errors.Is(err, errAuthStale): // another request or the optimizer gave the content a form meanwhile
-			out.edited, out.held = false, true
+			out.edited, out.held, out.cost = false, true, 0
 			return out, nil
 		case errors.Is(err, errAuthMissing) && try < 3: // the base was collected before anything rested on it
 		default:
