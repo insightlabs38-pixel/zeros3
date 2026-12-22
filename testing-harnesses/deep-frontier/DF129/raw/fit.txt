@@ -1,0 +1,29 @@
+fit ms: MB returned 1.00 raw 1.50 compressed 1.33 DEFLATE program 28.7 LZRC program 105.9 record 0.265 const 0.16
+fit, all                           n 164 median 0.98 p10 0.78 p90 1.31 rms log 0.199
+fitted on half, other half         n  82 median 0.95 p10 0.77 p90 1.28 rms log 0.197
+objects by codec: DEFLATE 53 LZRC 34
+DEFLATE programs                   n  36 median 0.99 p10 0.73 p90 1.21 rms log 0.210
+LZRC programs                      n  25 median 0.99 p10 0.81 p90 1.23 rms log 0.197
+no program                         n 100 median 0.99 p10 0.79 p90 1.35 rms log 0.208
+one program price of 90            n 164 median 0.90 p10 0.72 p90 1.44 rms log 0.275
+engine terms (30/90)               n 164 median 0.86 p10 0.68 p90 1.24 rms log 0.272
+current    depth 0 n  71 predicted/measured median 1.16 p10 0.89 p90 2.76
+current    depth 1 n  59 predicted/measured median 1.99 p10 0.95 p90 2.64
+current    depth 2 n  10 predicted/measured median 1.48 p10 0.67 p90 3.02
+current    rank corr 0.922  rms log 0.459
+df127      depth 0 n  71 predicted/measured median 1.16 p10 0.74 p90 1.50
+df127      depth 1 n  59 predicted/measured median 0.95 p10 0.71 p90 1.27
+df127      depth 2 n  10 predicted/measured median 0.85 p10 0.62 p90 1.23
+df127      rank corr 0.966  rms log 0.272
+fit ms: /MB out 0.00 raw 0.10 defl 3.42 prog 89.4 /record 0.120 const 0.14
+fit        depth 0 n  71 predicted/measured median 1.02 p10 0.73 p90 1.27
+fit        depth 1 n  59 predicted/measured median 0.99 p10 0.80 p90 1.15
+fit        depth 2 n  10 predicted/measured median 1.04 p10 0.81 p90 1.40
+fit        rank corr 0.977  rms log 0.194
+constrained: /MB out 1.00 raw 0.00 defl 2.94 prog 95.4 /record 0.060 const 0.16
+constr     depth 0 n  71 predicted/measured median 1.05 p10 0.69 p90 1.28
+constr     depth 1 n  59 predicted/measured median 0.98 p10 0.79 p90 1.18
+constr     depth 2 n  10 predicted/measured median 1.01 p10 0.82 p90 1.41
+constr     rank corr 0.973  rms log 0.205
+DF127 reads n 57: constrained median 1.14 p10 0.80 p90 1.56 rms log 0.290
+DF127 reads n 57: current     median 1.38 p10 0.87 p90 3.39 rms log 0.492

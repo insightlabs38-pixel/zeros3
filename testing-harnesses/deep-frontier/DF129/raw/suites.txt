@@ -1,0 +1,10 @@
+n2 A pass 64 skip 13 fail 0
+n2 B pass 144 skip 0 fail 0
+n2 C pass 136 skip 47 fail 0
+n2 E pass 259 skip 45 fail 0
+r2 A pass 64 skip 13 fail 0
+r2 B pass 144 skip 0 fail 0
+r2 C pass 136 skip 47 fail 0
+r2 E pass 149 skip 34 fail 0
+A='^Test(DF17|DF24|DF27|DF28|DF29|DF32|DF34|DF41|DF43|DF45|DF53|DF54)'; B='^Test(DF79|DF81|DF84|DF85|DF88|DF94|DF95|DF96|DF101|DF105|DF10[89]|DF11[0-8]|DF12[5-9])'; C='^Test(B6|B7|B8|B9|B10|GF4|FB1[1-6]|DF1[056])'; E='^Test(Authority|Auth|DF3[0-9]|DF7[0-9]|F12|F39|Compiled|Maint|B4)'
+n2 normal, r2 ZEROS3_G1_RETIRE_ALL=1 (TestAuthority* left to the native lane, as validate.sh does)
