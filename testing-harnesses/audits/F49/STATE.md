@@ -2,7 +2,7 @@
 
 Status: active
 Owner token: 5ce299fb95f725d924e93b472f3b5380
-Lease: held until 2026-12-22T16:44:45Z (renewed 2026-12-22T15:29:45Z by owner token); renewed every 45-60 min while active.
+Lease: held until 2026-12-22T17:09:28Z (renewed 2026-12-22T15:54:28Z by owner token); renewed every 45-60 min while active.
 Branch: audit/f49-ordered-stream-storage, directory testing-harnesses/audits/F49 only. Branch base 71678f1da (audit base used by F31-F48).
 Engine pin: research/next 7d140c33f3d0730ef793a643df4e27230477e9d1 (DF128-DF131 COMPLETE and integrated; latest closed
 published research/next at claim). Partially qualified as recorded by F48 (fast passed on a4ea67b8 same engine blob; authority
