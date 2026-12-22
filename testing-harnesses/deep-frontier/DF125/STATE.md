@@ -1,7 +1,7 @@
 # DF125 state
 
 - Status: ACTIVE (sole owner, own integrator and publisher).
-- Owner token: df125-8af60aaad8fc. Lease expires 2026-12-22T00:56:49Z (UTC), renewed by STATE commits.
+- Owner token: df125-8af60aaad8fc. Lease expires 2026-12-22T01:42:22Z (UTC), renewed by STATE commits.
 - Baseline pin: research/next f6020da0439d4ae0cfb017bd66b943afba88cefd (DF123/124 complete, leases released),
   engine blob 9ad1f5781e42094dc7573beacee8df0a469fac7a.
 - Dot input: audit/dot 0991411e1e4baea7daa3624cc4c188c5354638d4, 25-part consolidation patch (sha256 409f63c4...).
@@ -12,5 +12,13 @@
   holds 13 already-pushed commits whose author email was wrong (inherited from patch headers); they are not
   rewritten there and must never reach research/next. Publish = fast-forward the clean line.
 - Panel: code/corpora.tsv (dev and holdout rule fixed here, holdout not fetched yet), code/comparators.tsv.
-- Remaining: panel runs (DF124, reconciled, comparators); cost map; native improvements; holdout; README and
-  receipts; focused normal + retire-all tests; fast + authority once on the frozen tree; publish.
+- Panel lanes: code/s3panel (stdlib Go: life, serve, import, dir), run_life.sh, run_serve.sh, backup_hook.sh, plan.py.
+- Findings so far (dev, measured, raw/panel-dev): serving small operations 4-70x RustFS/versitygw. Gaps: online
+  maintenance about 1 CPU-s per ingested MB and 4-5x a one-shot plan of the same history; peak RSS 1.1 GB; plan
+  cache 36% of the disk at epoch 7 (trial layouts of losing options); release whole-read p99 93 ms vs 17.
+- Mechanism screens (code/plan.py on one 302 MB history): one COPY locality (32) equals the default three
+  (0,32,256) on objective and bytes with a third of the trial encodes and 0.76x CPU.
+- Next: (1) one locality; (2) online slices: no report-only solves, no solve/apply of a deferred slice, base-major
+  verification under a work budget; (3) plan-cache footprint; (4) release read tail; then holdout (not fetched).
+- Remaining after that: README and receipts; focused normal + retire-all tests; fast + authority once on the
+  frozen tree; publish.
