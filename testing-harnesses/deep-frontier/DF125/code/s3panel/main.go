@@ -788,6 +788,8 @@ func life(emit func(map[string]any), hist, tree []family, epochs, keep int, onli
 				row["fg_get64k_p50"], row["fg_get64k_p99"], row["fg_put16k_p50"], row["fg_put16k_p99"], row["fg_n"] = pct(fgl, .5), pct(fgl, .99), pct(fgp, .5), pct(fgp, .99), len(fgl)
 				idle := readRanges(rand.New(rand.NewSource(7)), rels, bodies, min(300, len(fgl)+1), 65536, 1)
 				row["idle_get64k_p50"], row["idle_get64k_p99"] = pct(idle, .5), pct(idle, .99)
+				idle = readRanges(rand.New(rand.NewSource(7)), rels, bodies, min(300, len(fgl)+1), 65536, 1) // again: caches warm
+				row["idle2_get64k_p50"], row["idle2_get64k_p99"] = pct(idle, .5), pct(idle, .99)
 			}
 			u2 := srv.usage()
 			row["maint_cpu"], row["maint_wr"], row["maint_rchar"], row["peak_maint"] = u2.cpu-u1.cpu, u2.wr-u1.wr, u2.rc-u1.rc, peak()

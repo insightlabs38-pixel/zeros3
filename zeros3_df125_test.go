@@ -8,6 +8,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -492,4 +493,21 @@ func TestDF125MaterializedChunksPacked(t *testing.T) {
 		l.exact("canonical")
 		l.verifyOK("canonical")
 	})
+}
+
+// TestDF125OnlineWorkers: an online slice leaves processors to requests; other passes use them, paced ones stay serial.
+func TestDF125OnlineWorkers(t *testing.T) {
+	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(4))
+	for _, c := range []struct {
+		pol  OptimizePolicy
+		want int
+	}{{OptimizePolicy{}, 4}, {(&optSched{}).slicePolicy(), 2}, {OptimizePolicy{lean: true, yield: func() {}}, 1}} {
+		if n := (&rgGraph{pol: c.pol}).planWorkers(); n != c.want {
+			t.Errorf("lean %v paced %v: %d workers, want %d", c.pol.lean, c.pol.yield != nil, n, c.want)
+		}
+	}
+	runtime.GOMAXPROCS(1)
+	if n := (&rgGraph{pol: OptimizePolicy{lean: true}}).planWorkers(); n != 1 {
+		t.Errorf("one processor: %d workers", n)
+	}
 }

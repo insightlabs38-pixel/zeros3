@@ -137,16 +137,16 @@ import (
 //    82233    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   102038    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   114585    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   122914    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   124051    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   125464    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   126696    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   128151    Verified decoded-window cache (B9)
-//   130437    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   131793    Windowed and estimated similarity deltas (extracted dcore)
-//   134052    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   142215    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   148487    CLI dispatch, HTTP server/startup, and main
+//   122919    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   124056    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   125469    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   126701    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   128156    Verified decoded-window cache (B9)
+//   130442    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   131798    Windowed and estimated similarity deltas (extracted dcore)
+//   134057    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   142220    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   148492    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -117696,10 +117696,15 @@ func (g *rgGraph) pairBegin(m *authMigrator, v int32, sub byte, bases []int32, c
 	return j
 }
 
-// planWorkers bounds the goroutines of one planning step. An online pass (DF27 paces it with yield) stays serial.
+// planWorkers bounds the goroutines of one planning step. An online pass (DF27 paces it with yield) stays serial;
+// an online slice without pacing leaves half the processors to requests (DF125): with every processor matching,
+// a request waited out a scheduler time slice (foreground p99 12 ms instead of 2) and the slice was no faster.
 func (g *rgGraph) planWorkers() int {
 	if g.pol.yield != nil {
 		return 1
+	}
+	if g.pol.lean {
+		return min(max(runtime.GOMAXPROCS(0)/2, 1), 8)
 	}
 	return min(runtime.GOMAXPROCS(0), 8)
 }
@@ -121096,8 +121101,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "9297f29a317f681288abf4f91db5a1f3824506a086b058aa02ab11a6ff585b0d",
-	'P': "9297f29a317f681288abf4f91db5a1f3824506a086b058aa02ab11a6ff585b0d",
+	'O': "e32f5bc9db2205c865bdbc3bb6106a745947fac472894d9d8aa64015032963ed",
+	'P': "e32f5bc9db2205c865bdbc3bb6106a745947fac472894d9d8aa64015032963ed",
 	'R': "b4bb31f710f1045cfb968286b6970c7375a4c38b6d47a514d92018298ce6344c",
 	'S': "c2c3695ab000000dda68973ae7ac9aa23b5a10c18f2af606c55391cb7d77a397",
 	'Z': "",
@@ -121109,7 +121114,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "2ba154aaf7a69fbfaa12397b9dd706fbd7d1703778d0522b0fcef95cbd35fb58"
+const rgProducerSource = "0f21fc7576cac705f8a034a5847ca17a7f8abbe7f960bfa01a3b7a77667970ad"
 
 // END rgProducerSource
 
