@@ -1,0 +1,18 @@
+Combined engine blob 09f279f0, code/suite.sh: n = normal, r = ZEROS3_G1_RETIRE_ALL=1. Skips are lab tests that need an environment variable.
+n-d exit 0 pass 80 fail 0 skip 32 264s
+n-b exit 0 pass 70 fail 0 skip 0 321s
+n-a exit 0 pass 115 fail 0 skip 5 323s
+n-c exit 0 pass 70 fail 0 skip 15 475s
+n-f exit 0 pass 220 fail 0 skip 8 340s
+r-a exit 0 pass 115 fail 0 skip 5 345s
+n-e exit 0 pass 129 fail 0 skip 24 480s
+r-b exit 0 pass 69 fail 0 skip 0 347s
+r-c exit 0 pass 63 fail 0 skip 13 252s
+r-d exit 0 pass 80 fail 0 skip 32 274s
+r-e exit 0 pass 128 fail 0 skip 24 388s
+r-f exit 0 pass 220 fail 0 skip 8 328s
+Race build, same engine (tests of the changed paths):
+race-1 pass 11 fail 0 races 0
+race-2 pass 6 fail 0 races 0
+race-3 pass 15 fail 0 races 0
+race-4 pass 11 fail 0 races 0

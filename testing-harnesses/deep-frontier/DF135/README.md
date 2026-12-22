@@ -16,7 +16,8 @@ blob a322e19b. MB = 10^6 bytes. Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5. "base" is
    blocks. A frame takes it when smaller, in every tier. LZRC is tried only where it could pay.
 3. **Static pack records** (pack codec 10, feature `packstatic`), for records over 4 KiB that DEFLATE shrinks, so opaque bytes cost nothing more.
 4. **Cold packs are dense (LZRC) only where the store has a remote.** Dense packs stay dense when rewritten. Compressed packs move to a local cold tier unchanged.
-5. New chunks and programs are priced at their expected static size, judged on the frames DEFLATE shrinks. Without this the planner kept more full versions.
+5. New chunks and programs are priced at their expected static size: a twelfth off beyond 1.5 KB, where DEFLATE is well under the order-0 entropy (the gain
+   comes from repeats). Without a price the planner kept more full versions. The rule was a flat ninth in freeze 2; three older planner tests failed on it at integration.
 
 ## Results
 **Second held-out set** (8 families, fixed before its fetch, one freeze, nothing changed after it; two interleaved runs per arm; raw/second.txt)
@@ -50,7 +51,14 @@ Order-1 and clustered literal codes; 8-byte hash candidates; two parses (one tha
 zstd-19 saves 10-13% on the same units, Brotli-11 13-18%, LZMA 14-18%.
 
 ## Integration of DF132, DF133 and DF134
-INTEGRATION
+Merged with their histories; every contributor line is present. Decisions here:
+- Codec 8 and 9 stay with DF132, static records became codec 10. A reference record competes with the static coding of the same record; the smaller is stored.
+- DF132 sampled every 4th record of a batch, which aliases when chunks and manifests alternate. It now samples by digest.
+- DF133's sources and DF134's spans needed only merged feature lists, maps and producer sums. Their code is as delivered.
+
+Combined engine on the second held-out set (now development data; two runs around one base run; raw/combined.txt): programs -13.4% and mean store -2 to -4% as before.
+Records stored compressed or by reference take 15.4 and 14.7 MB for 60 and 55 MB of content, against 17.0 for 55. **Maintenance CPU 109 to 136-140 s (+27%)**: more than the 12% of
+static coding and the 9% DF132 measured on collections. Reads vary by 20% between equal runs and show no clear change; peak RSS 902 to 706-727 MB.
 
 ## Final gates
 GATES
@@ -67,6 +75,6 @@ Taken: envelope version 5, frame mode 64, `ZW4`, pack codecs 8-10, features `pac
 
 ## Tests and commands
 zeros3_df135_test.go: round trips, damage and two fuzz targets, malformed frames, ZW4, lifecycle with refusal by a peer without `xd5`, records with scrub repair and tier moves,
-the cold coder, references beside static records. SUITES
+the cold coder, references beside static records. Combined engine: 684 pass (normal) and 675 pass (retire-all), 0 fail; 43 race-built tests clean (raw/suites.txt).
 `code/life.sh CORPUS OUT ARM...` (DF125 s3panel; corpora by DF127's fetch127.py with code/corpora.tsv), `code/cold.sh`, `code/rdab.sh`, `code/ref.py`; the lab file's header says how to
 build it. Read: RFC 8878 and zstd 1.5.6 huf_decompress.c, Giesen on Huffman decoders, xz and OpenZL (columns by kind).

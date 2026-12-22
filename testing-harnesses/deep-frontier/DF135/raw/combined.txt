@@ -1,0 +1,14 @@
+Combined tree (DF132-DF135, engine blob 09f279f0) against the baseline: second held-out set, 12 epochs, one base run between two combined.
+comb     maint CPU 140.3  s 124.1  writes 95 MB  mean auth 61.0  hwm 727 MB
+   e7  auth 67.2 quiet 60.6 live 150 | cold s 2.48 cpu 4.2 p50 19.0 p99 169 | warm s 1.82 cpu 2.6 p50 14.3 p99 118 | 4k cold 0.92/9.6 warm 0.60/3.2
+   e11 auth 61.0 quiet 60.6 live 148 | cold s 2.62 cpu 4.2 p50 29.3 p99 159 | warm s 1.85 cpu 2.5 p50 16.7 p99 108 | 4k cold 1.38/13.4 warm 0.64/5.3
+base_3   maint CPU 108.9  s 98.4  writes 96 MB  mean auth 62.3  hwm 902 MB
+   e7  auth 68.4 quiet 62.0 live 150 | cold s 2.50 cpu 4.2 p50 15.6 p99 176 | warm s 1.59 cpu 2.1 p50 12.0 p99 104 | 4k cold 0.89/8.8 warm 0.54/2.0
+   e11 auth 62.8 quiet 62.4 live 148 | cold s 2.13 cpu 3.4 p50 15.4 p99 131 | warm s 1.66 cpu 2.1 p50 19.9 p99 94 | 4k cold 1.11/7.0 warm 0.67/3.2
+comb_2   maint CPU 136.4  s 119.3  writes 88 MB  mean auth 59.8  hwm 706 MB
+   e7  auth 65.8 quiet 59.2 live 150 | cold s 2.35 cpu 3.9 p50 13.4 p99 158 | warm s 1.44 cpu 2.1 p50 9.7 p99 84 | 4k cold 0.84/8.2 warm 0.55/2.1
+   e11 auth 60.1 quiet 59.7 live 148 | cold s 2.23 cpu 3.7 p50 26.9 p99 114 | warm s 1.91 cpu 2.7 p50 26.3 p99 129 | 4k cold 1.11/6.4 warm 0.86/4.9
+Pack records of the final stores (count, stored, logical bytes)
+base    codec4 935 178091 764990 | codec0 1525 44185201 44185201 | codec1 922 16785070 54077617 | codec5 2 32772 32772 | programs 4482257
+comb    codec0 2325 43672770 43672770 | codec8 37 236522 1208650 | codec10 617 14563826 51676508 | codec9 549 395036 6119168 | codec1 304 157656 1245232 | programs 3881266
+comb_2  codec0 2006 43445078 43445078 | codec8 25 153548 769151 | codec10 585 14164652 49902408 | codec9 434 288081 3810138 | codec1 230 127396 941480 | programs 3881266

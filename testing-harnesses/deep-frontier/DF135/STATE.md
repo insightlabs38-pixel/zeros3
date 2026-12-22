@@ -1,7 +1,7 @@
 # DF135 state
 
 - Status: ACTIVE. Integrator/publisher of group DF132 (slot 1), DF133 (slot 2), DF134 (slot 3), DF135.
-- Owner token: df135-011a78f50c62. Lease renewed 2026-12-22T18:06:13Z, expires 2026-12-22T21:06:13Z.
+- Owner token: df135-011a78f50c62. Lease renewed 2026-12-22T19:40:36Z, expires 2026-12-22T22:40:36Z.
 - Baseline pin: research/next 7d140c33f3d0730ef793a643df4e27230477e9d1 (DF128_COMPLETE DF129_COMPLETE DF130_COMPLETE DF131_COMPLETE
   DF128_DF129_DF130_DF131_INTEGRATED, all four leases released), engine blob ed6336f93d887c5e2a3fd119fdcc7c852a18bba4. No recovery needed.
 - Checkpoint 1: static-column coder (section 4b3) in the engine: delta frames (envelope version 5, ZW4, feature xd5) and pack
@@ -10,6 +10,5 @@
 - Resolved: DF132 uses pack codecs 8 and 9 (packref1); DF135 moved to 10. DF133 has representation kind 20, source1, ZS3G.
 - Freeze 1 (43509858a) ran on the first held-out set: store -5.4%, but ranges read 5-15% slower. The block layout and decoder were reworked
   (freeze 2); that set counts as development data. The second set is fetched and unread until freeze 2 runs on it.
-- DF132, DF133 and DF134 are READY with released leases; a trial merge of all three exists locally.
-- Remaining: own mission (cost map, mechanisms, held-out confirmation, report); then DF132, DF133 and DF134 READY, integration,
-  one validate.sh fast, one validate.sh authority, publication.
+- DF132, DF133 and DF134 (READY, leases released) merged; combined engine frozen, blob 09f279f0; focused groups and race checks pass.
+- Remaining: one validate.sh fast, one validate.sh authority, publication.
