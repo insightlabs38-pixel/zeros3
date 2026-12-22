@@ -1,8 +1,8 @@
 # F47 state
 
-Status: active
+Status: complete (F47_COMPLETE)
 Owner token: ff1052cb05ab55f7b7e2b38a37331354
-Lease: expires 2026-12-22T14:18:12Z (renewed every <=45 min)
+Lease: released 2026-12-22T13:25:22Z by owner token ff1052cb05ab55f7b7e2b38a37331354; renewer stopped
 Branch: audit/f47-closure-aware-erasure, directory testing-harnesses/audits/F47 only. Branch base 71678f1da (audit base used by F31-F46).
 Engine pin: research/next 16e2c0091e15e3f84b175f8d3c3f247f2bf6212c (DF126_COMPLETE DF127_COMPLETE, engine blob ca0edac9). PARTIALLY
 qualified: on ff51aaf9 (same engine blob) validate.sh fast passed (2187 pass, 0 fail); authority exited 1 on one skip outside policy
@@ -17,4 +17,4 @@ run without its lab remote served (all arms 0/5, harness fault) was discarded an
 Patches: patches/0001 engine (section 16j), 0002 tests; apply with git am on research/next 16e2c009.
 
 ## Remaining obligations
-None. Closure: stop renewer, record release, F47_COMPLETE commit.
+None. Renewer stopped and lease released 2026-12-22T13:25:22Z; results commit a32f9f6d2; this is the F47_COMPLETE commit.
