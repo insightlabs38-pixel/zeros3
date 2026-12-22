@@ -21946,6 +21946,7 @@ type Store struct {
 	maintRun   *maintRunner
 	optQ       atomic.Pointer[optSched] // DF27: commits mark optimizer families dirty (section 13d4)
 	prices     chunkPriceMemo           // optimizer: DEFLATE price of verified chunk contents, kept across passes
+	sniffs     chunkPriceMemo           // optimizer: format verdicts of contents by SHA-256 (sniffRep, sniffNotModel)
 	// Damage isolation and the dirty gate (section 13d3): copies maintenance
 	// keeps in place, events outside the journal that can make garbage, and the
 	// mark of the last pass that found nothing to do.
@@ -109745,30 +109746,39 @@ type chunkPriceMemo struct {
 // contentPrice is packPriceLen of the verified content of sum, or fallback when it cannot be read.
 func (s *Store) contentPrice(sum [32]byte, fallback int64) int64 {
 	m := &s.prices
-	if chunkPriceMemoEntries > 0 {
-		m.mu.Lock()
-		v, ok := m.cur[sum]
-		if !ok {
-			if v, ok = m.old[sum]; ok {
-				m.putLocked(sum, v)
-			}
-		}
-		m.mu.Unlock()
-		if ok {
-			return v
-		}
+	if v, ok := m.get(sum); ok {
+		return v
 	}
 	data, err := s.casRead(sum) // SHA-256 verified
 	if err != nil {
 		return fallback
 	}
 	v := packPriceLen(data)
+	m.put(sum, v)
+	return v
+}
+
+func (m *chunkPriceMemo) get(sum [32]byte) (int64, bool) {
+	if chunkPriceMemoEntries <= 0 {
+		return 0, false
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	v, ok := m.cur[sum]
+	if !ok {
+		if v, ok = m.old[sum]; ok {
+			m.putLocked(sum, v)
+		}
+	}
+	return v, ok
+}
+
+func (m *chunkPriceMemo) put(sum [32]byte, v int64) {
 	if chunkPriceMemoEntries > 0 {
 		m.mu.Lock()
 		m.putLocked(sum, v)
 		m.mu.Unlock()
 	}
-	return v
 }
 
 func (m *chunkPriceMemo) putLocked(sum [32]byte, v int64) {
@@ -109779,6 +109789,65 @@ func (m *chunkPriceMemo) putLocked(sum [32]byte, v int64) {
 		m.cur = make(map[[32]byte]int64)
 	}
 	m.cur[sum] = v
+}
+
+// Verdicts of Store.sniffs, which name a content by its SHA-256 (DF128): every optimizer slice asked each content
+// of its scope for its first and last bytes, a chunk read, decoded and hashed per question. A verdict is a function
+// of those bytes; a failed read is not remembered.
+const (
+	sniffRepKnown = 1 << (16 + iota) // the low 16 bits hold repCandidate's kind
+	sniffRepOK
+	sniffNotModel // neither GGUF nor a safetensors header length that fits the file
+)
+
+// noteErr remembers whether a read through it failed for another reason than the end of the content.
+type noteErr struct {
+	r   io.ReaderAt
+	err error
+}
+
+func (n *noteErr) ReadAt(p []byte, off int64) (int, error) {
+	k, err := n.r.ReadAt(p, off)
+	if err != nil && err != io.EOF {
+		n.err = err
+	}
+	return k, err
+}
+
+// sniffRep is repCandidate of a manifest's content.
+func (s *Store) sniffRep(sha [32]byte, man manifestV1) (repKind, bool) {
+	v, _ := s.sniffs.get(sha)
+	if v&sniffRepKnown != 0 {
+		return repKind(v & 0xffff), v&sniffRepOK != 0
+	}
+	ra := s.newManifestReaderAt(man)
+	defer ra.close()
+	n := &noteErr{r: ra}
+	kind, ok := repCandidate(n, man.TotalLength)
+	if n.err == nil {
+		v |= sniffRepKnown | int64(kind)
+		if ok {
+			v |= sniffRepOK
+		}
+		s.sniffs.put(sha, v)
+	}
+	return kind, ok
+}
+
+// sniffNoModel reports that authZN7Layout would refuse the content by its first 8 bytes.
+func (s *Store) sniffNoModel(sha [32]byte, man manifestV1) bool {
+	v, _ := s.sniffs.get(sha)
+	if v&sniffNotModel != 0 {
+		return true
+	}
+	ra := s.newAuthObjAt(man)
+	defer ra.close()
+	var head [8]byte
+	if n, _ := ra.ReadAt(head[:], 0); n < len(head) || string(head[:4]) == "GGUF" || binary.LittleEndian.Uint64(head[:]) <= uint64(man.TotalLength) {
+		return false // a model, or a head that could not be read
+	}
+	s.sniffs.put(sha, v|sniffNotModel)
+	return true
 }
 
 // authSketch keeps the k smallest distinct window features of a byte stream.
@@ -110579,9 +110648,7 @@ func (m *authMigrator) planRepGroups() error {
 		if o.hasRec || o.man.TotalLength < m.pol.MinObject || o.man.TotalLength > repMaxInspect {
 			continue
 		}
-		ra := m.s.newManifestReaderAt(o.man)
-		kind, ok := repCandidate(ra, o.man.TotalLength)
-		ra.close()
+		kind, ok := m.s.sniffRep(o.sha, o.man)
 		if !ok || m.noManaged && (kind == repKindDEX || kind == repKindCLR) {
 			continue
 		}
@@ -116423,6 +116490,7 @@ type rgGraph struct {
 	survives    []bool                 // DF17: contents the survivor horizon keeps after a prune
 	readMemo    rgReadMemo             // DF17: modeled read costs by dependency-closure selection
 	pc          *rgPlanCache           // DF24: reusable immutable analysis (nil: none)
+	extOnly     map[[32]byte]int32     // DF128: outside references to components no modeled content names yet (unpriced)
 	extBy       map[int32][][32]byte   // DF41: records outside the model that name a node as a base
 	rtab        *rgReadTab             // DF24: modeled read costs of closures earlier passes priced
 	work        int64                  // DF24: content bytes analysed afresh this pass
@@ -116664,8 +116732,90 @@ func (g *rgGraph) comp(sha [32]byte, logical, phys int64) int32 {
 	g.cphys = append(g.cphys, phys)
 	g.clen = append(g.clen, logical)
 	g.craw = append(g.craw, raw)
-	g.ext = append(g.ext, 0)
+	g.ext = append(g.ext, g.extOnly[sha])
 	return id
+}
+
+// rgPriceKeepMin is the smallest content whose raw chunks' prices are kept in the plan cache: an entry costs about
+// 45 bytes, a price about 15 us of reading and compressing per KiB.
+const rgPriceKeepMin = 64 << 10
+
+// keepPrices makes contentPrice know every stored raw or loose piece of one content (DF128). The prices of such
+// pieces are functions of their bytes, but lived only in the process (chunkPriceMemo): the first pass after a
+// restart read and compressed all raw content of the store again, one chunk at a time. The plan cache now keeps
+// them, one list per content (id names its pieces), and those it lacks are computed by the planning workers.
+// A missing or foreign list costs that work, nothing else.
+func (g *rgGraph) keepPrices(id []byte, ps []authPiece) {
+	var n int64
+	for _, p := range ps {
+		n += p.Len
+	}
+	if g.pc == nil || g.pol.PriceCurrentStorage || chunkPriceMemoEntries <= 0 || n < rgPriceKeepMin {
+		return
+	}
+	raw := false
+	var miss []int
+	for k, p := range ps {
+		if loc, ok := g.s.packLookup(p.SHA); ok && loc.codec != packCodecRaw {
+			continue
+		} else if !ok {
+			if n, err := g.s.casStat(p.SHA); err != nil || n != p.Len {
+				continue
+			}
+		}
+		raw = true
+		if _, ok := g.s.prices.get(p.SHA); !ok {
+			miss = append(miss, k)
+		}
+	}
+	if !raw {
+		return
+	}
+	k := g.pc.key('H', id)
+	if len(miss) == 0 {
+		g.pc.touch('H', k)
+		return
+	}
+	out := make([]uint64, len(ps)) // 0: unknown, else 1 + the bytes compression saves
+	if b := g.pc.get('H', k); b != nil {
+		r := rgPR{b: b}
+		if r.n(1) == len(ps) {
+			for i := range out {
+				out[i] = r.u()
+			}
+		}
+		if !r.done() {
+			clear(out)
+			g.pc.st.Corrupt++
+		}
+		m := &g.s.prices
+		m.mu.Lock()
+		miss = slices.DeleteFunc(miss, func(i int) bool {
+			if out[i] == 0 || out[i] > uint64(ps[i].Len)+1 {
+				return false
+			}
+			m.putLocked(ps[i].SHA, ps[i].Len-int64(out[i]-1))
+			return true
+		})
+		m.mu.Unlock()
+		g.pc.st.PriceHits++
+		if len(miss) == 0 {
+			return
+		}
+	}
+	g.pc.st.PriceMisses++
+	rgParallel(len(miss), g.planWorkers(), func(i int) { g.s.contentPrice(ps[miss[i]].SHA, 0) })
+	for i, p := range ps {
+		if v, ok := g.s.prices.get(p.SHA); ok && v <= p.Len {
+			out[i] = 1 + uint64(p.Len-v)
+		}
+	}
+	var w rgPW
+	w.u(uint64(len(out)))
+	for _, v := range out {
+		w.u(v)
+	}
+	g.pc.put('H', k, w.b)
 }
 
 func (g *rgGraph) roundMeta(n int64) int64 {
@@ -117781,6 +117931,9 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 	}
 	// Current forms of every node; scope-external roots are fixed references.
 	for _, nd := range g.nodes {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		if err := g.addCurrent(nd); err != nil {
 			return nil, err
 		}
@@ -117813,6 +117966,15 @@ func (g *rgGraph) extRefs(chunks []chunkRef) {
 		seen[sum] = true
 		if id, ok := g.cid[sum]; ok {
 			g.ext[id]++
+		} else if g.pol.lean && !g.pol.JointPlacement {
+			// DF128: a component only the outside names is held whatever this slice selects, so its price is a
+			// constant of the objective. Pricing it read and compressed every raw chunk of the rest of the store
+			// (again in each slice once the store outgrew chunkPriceMemo). It is counted, and priced if an option
+			// of this slice turns out to name it (comp). Reports of whole passes keep the constant.
+			if g.extOnly == nil {
+				g.extOnly = map[[32]byte]int32{}
+			}
+			g.extOnly[sum]++
 		} else {
 			id := g.comp(sum, c.Length, g.s.physChunk(sum, c.Length, map[[32]byte]int64{}, g.pol.PriceCurrentStorage))
 			g.ext[id]++
@@ -117834,6 +117996,7 @@ func (g *rgGraph) cdcOpt(nd *rgNode, data []byte, prices []int64) (*rgOpt, error
 			w.i(p.Len)
 		}
 		o.id = g.pc.key('C', rgSizeKey(nd.sha, nd.size), w.b)
+		g.keepPrices(o.id[:], ps)
 	}
 	pin := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormPin, Pieces: ps}
 	if b, err := pin.marshal(); err == nil {
@@ -117849,10 +118012,10 @@ func (g *rgGraph) cdcOpt(nd *rgNode, data []byte, prices []int64) (*rgOpt, error
 				phys = g.s.physChunk(p.SHA, p.Len, map[[32]byte]int64{}, g.pol.PriceCurrentStorage)
 			} else {
 				switch {
+				case len(o.pieces) < len(prices) && prices[len(o.pieces)] >= 0:
+					phys = prices[len(o.pieces)] // DF24: the same price, from the plan cache or computed for it
 				case data != nil && off+p.Len <= int64(len(data)):
 					phys = packPriceLen(data[off:off+p.Len]) + packRecordBytes
-				case len(o.pieces) < len(prices) && prices[len(o.pieces)] >= 0:
-					phys = prices[len(o.pieces)] // DF24: the same price, from the plan cache
 				default:
 					phys = p.Len + packRecordBytes
 				}
@@ -117913,6 +118076,9 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 	chunks, err := g.s.authRecordChunks(r)
 	if err != nil {
 		return nil, err
+	}
+	if ps, err := chunkPieces(manifestV1{Chunks: chunks}); err == nil && recBytes != nil {
+		g.keepPrices(recBytes, ps)
 	}
 	seen := map[int32]bool{}
 	for _, c := range chunks {
@@ -118584,7 +118750,14 @@ func (g *rgGraph) generate(ctx context.Context) error {
 		if cacheable {
 			fk = g.pc.key('F', rgSizeKey(nd.sha, nd.size))
 		}
-		if fe := g.cachedFeatures(nd, fk, cacheable, region, sparseIndex != nil); fe != nil {
+		fe, priced := g.cachedFeatures(nd, fk, cacheable, region, sparseIndex != nil)
+		if fe != nil && !priced && g.spend(m, nd.size) { // DF128: the fingerprints stand, only prices are read for
+			if b, err := m.source(nd.obj.man); err == nil {
+				fe.prices, priced = g.chunkPrices(nd, b), true
+				g.pc.put('F', fk, fe.encode())
+			}
+		}
+		if fe != nil && priced {
 			nd.sk, prices = fe.sk, fe.prices
 			if region {
 				feats[v], lvls[v] = fe.feats, fe.lvl
@@ -118592,7 +118765,7 @@ func (g *rgGraph) generate(ctx context.Context) error {
 			if sparseIndex != nil && nd.live {
 				sparsePages[v] = fe.sparse
 			}
-		} else if !g.spend(m, nd.size) {
+		} else if fe != nil || !g.spend(m, nd.size) {
 			continue
 		} else if nd.size <= authWindowMin {
 			b, err := m.source(nd.obj.man)
@@ -118617,6 +118790,7 @@ func (g *rgGraph) generate(ctx context.Context) error {
 				}
 				if nd.cur != nil {
 					fe.prices = g.chunkPrices(nd, data)
+					prices = fe.prices
 				}
 				g.pc.put('F', fk, fe.encode())
 			}
@@ -119153,6 +119327,15 @@ func (g *rgGraph) pairBegin(m *authMigrator, v int32, sub byte, bases []int32, c
 	return j
 }
 
+// matchParams are the parameters every in-memory base index of the pass is built with (authIdxCache keys an index
+// by its base alone). The refining generator matches literals at slack 0 and needs the dense index.
+func (g *rgGraph) matchParams() dwDcoreParams {
+	if g.pol.Discovery != "region" {
+		return dwDcoreDefaultParams()
+	}
+	return dwDcoreLocalParams(g.pol.Locality)
+}
+
 // planWorkers bounds the goroutines of one planning step. An online pass (DF27 paces it with yield) stays serial;
 // an online slice without pacing leaves half the processors to requests (DF125): with every processor matching,
 // a request waited out a scheduler time slice (foreground p99 12 ms instead of 2) and the slice was no faster.
@@ -119233,7 +119416,7 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 		}
 		target = b
 	}
-	prm := dwDcoreDefaultParams()
+	prm := g.matchParams()
 	workers := g.planWorkers()
 	// DF43: the programs warmVerify matched ahead for this target, by job and locality (nil: match here).
 	pre := make([][][]dwDcoreOp, len(run))
@@ -119431,7 +119614,7 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 		}
 		return terr == nil
 	}
-	prm := dwDcoreDefaultParams()
+	prm := g.matchParams()
 	type single struct {
 		u   int32
 		src xdSrc
@@ -120104,7 +120287,7 @@ func (g *rgGraph) zn7Info(v int32) *authZN7Info {
 	}
 	nd := g.nodes[v]
 	var info *authZN7Info
-	if nd.obj != nil && nd.canon == nil && !nd.deep && !nd.exeNorm && nd.size >= zn7MinObject {
+	if nd.obj != nil && nd.canon == nil && !nd.deep && !nd.exeNorm && nd.size >= zn7MinObject && !g.s.sniffNoModel(nd.sha, nd.obj.man) {
 		info = g.s.authZN7InfoFor(nd.obj.man)
 	}
 	g.zinfo[v] = info
@@ -122264,6 +122447,7 @@ func (s *Store) optimizeWithMemo(ctx context.Context, pol OptimizePolicy) (Optim
 // keyed by exactly those inputs:
 //
 //	features   F(target SHA-256, size)                     fingerprints, sketch, sparse pages, chunk prices
+//	prices     H(a content's or record's piece list)       what compression saves on its raw pieces
 //	shortlist  D(target, the ranked candidates with every
 //	             coverage field the verifier reads)          the verified singles and multi-base sets
 //	estimates  E(target)                                  verified program estimates, by base list
@@ -122321,6 +122505,8 @@ type PlanReuse struct {
 	SettledHits     int   `json:"settled_partitions"` // partitions whose unchanged inputs a search had left unchanged
 	ReadHits        int   `json:"read_hits"`          // closures priced by an earlier pass
 	ReadMisses      int   `json:"read_misses"`
+	PriceHits       int   `json:"price_hits,omitempty"` // contents whose raw chunks an earlier process had priced (DF128)
+	PriceMisses     int   `json:"price_misses,omitempty"`
 	Corrupt         int   `json:"corrupt,omitempty"`
 	Written         int   `json:"written"`
 	WrittenBytes    int64 `json:"written_bytes"`
@@ -122551,17 +122737,18 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "8a5dd07b3871b9b3d2255eb606d71529cba469831ca2df1f6ad7fce8a6a402db",
-	'D': "de2c67f2819d20397b9e57bd50018187b28fb84166b325b86b96153f1fdbd061",
-	'E': "de2c67f2819d20397b9e57bd50018187b28fb84166b325b86b96153f1fdbd061",
+	'C': "01d7f42697c47dbe31edbb637e7361aa3cdfe24155ec861a0890e8f83ffd0ed6",
+	'D': "1eba0b6ba26c2234e1aa6d20ec93db79fd78fd42b1b61310265f6508f0acaff7",
+	'E': "1eba0b6ba26c2234e1aa6d20ec93db79fd78fd42b1b61310265f6508f0acaff7",
 	'F': "",
+	'H': "8305702e62d009acc3a5e98326537c63b852f2803e9bdf4814c3a3aae232aa0d",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "73a7a66cd56dcc90cfdc06576f0c82b53eb077f267ec795493b21bd595608dd7",
-	'P': "73a7a66cd56dcc90cfdc06576f0c82b53eb077f267ec795493b21bd595608dd7",
-	'R': "d47fbd17a7c3d098650ef41611311f5bb4e0ed2d1f8f7351ef157942e9f4bdd2",
-	'S': "3472e8d3c27870c555abe36f53bddd493e365ea2e519a5b16a0e25095f9748ea",
+	'O': "8a700e1baf570b6c01258ddf8b69ce06da9f459b3b73d5916909fdf4c5623a0f",
+	'P': "8a700e1baf570b6c01258ddf8b69ce06da9f459b3b73d5916909fdf4c5623a0f",
+	'R': "68416e4de5ebf3b0ade40d52efe8204d07105f93c588af92b5c137d06bbd110c",
+	'S': "33c9ff4ad16ea1809f944e9e3ffcf6839d2297bc76887485fc5ee93e77f25182",
 	'Z': "",
 }
 
@@ -122571,7 +122758,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "7a3769e5733acdfc83b7ed95af5b16c35edb28a75061c535bdbc7dad35e4c306"
+const rgProducerSource = "09db39d44ea6c7bfaca05b996e55851a30b18cc457ca29a058c94cc2379f6257"
 
 // END rgProducerSource
 
@@ -122822,7 +123009,7 @@ func rgPlanCacheRank(kind byte) int {
 		return 4
 	case 'L':
 		return 3
-	case 'F':
+	case 'F', 'H':
 		return 2
 	case 'D', 'E', 'N':
 		return 1
@@ -123330,16 +123517,16 @@ func (g *rgGraph) nodeIdx(ss [][32]byte) ([]int32, bool) {
 }
 
 // cachedFeatures returns a content's cached analysis, or nil when it must be recomputed: no entry, a
-// different analysis shape, or a record-holding node with a chunk no longer stored whose price the
-// entry lacks (cdcOpt prices exactly those from the content's bytes).
-func (g *rgGraph) cachedFeatures(nd *rgNode, k [32]byte, cacheable, region, sparse bool) *rgFeatEntry {
+// different analysis shape. priced is false for a record-holding node with a chunk no longer stored whose
+// price the entry lacks (cdcOpt prices exactly those from the content's bytes): its fingerprints are valid.
+func (g *rgGraph) cachedFeatures(nd *rgNode, k [32]byte, cacheable, region, sparse bool) (fe *rgFeatEntry, priced bool) {
 	if !cacheable {
-		return nil
+		return nil, false
 	}
 	b := g.pc.get('F', k)
 	if b == nil {
 		g.pc.st.FeatureMisses++
-		return nil
+		return nil, false
 	}
 	fe, ok := decodeRGFeatEntry(b)
 	inMem := nd.size <= authWindowMin
@@ -123348,29 +123535,29 @@ func (g *rgGraph) cachedFeatures(nd *rgNode, k [32]byte, cacheable, region, spar
 			g.pc.st.Corrupt++
 		}
 		g.pc.st.FeatureMisses++
-		return nil
+		return nil, false
 	}
 	if nd.cur != nil && inMem {
 		if len(fe.prices) != len(nd.obj.man.Chunks) {
 			g.pc.st.FeatureMisses++
-			return nil
+			return fe, false
 		}
 		for k, c := range nd.obj.man.Chunks {
 			sum, err := decodeHexSHA256(c.SHA256)
 			if err != nil {
-				return nil
+				return nil, false
 			}
 			if _, held := g.cid[sum]; held || fe.prices[k] >= 0 {
 				continue
 			}
 			if n, err := g.s.casStat(sum); err != nil || n != c.Length {
 				g.pc.st.FeatureMisses++
-				return nil
+				return fe, false
 			}
 		}
 	}
 	g.pc.st.FeatureHits++
-	return fe
+	return fe, true
 }
 
 // chunkPrices prices the chunks cdcOpt would price from the bytes (those not stored); -1 elsewhere.
@@ -124292,7 +124479,7 @@ func (g *rgGraph) encodeBlob(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opt
 			}
 		}
 	}
-	prm := dwDcoreDefaultParams()
+	prm := g.matchParams()
 	// A single-base index is a function of the base and the parameters, so the one planning built (and cached)
 	// is the one encoding would build: reuse it (DF39: a fifth of the optimizer's index builds were these).
 	single := func(k int) (*dwDcoreIndex, error) {
@@ -124957,7 +125144,7 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 	// rebuilds a base's index for each target that takes it (the shared cache held ~2 of a family's indexes) and
 	// no index outlives its block. A trial program is a function of its target, base and locality; a target whose
 	// singles differ from the prediction matches the rest itself.
-	prm := dwDcoreDefaultParams()
+	prm := g.matchParams()
 	locs := g.pol.Locality
 	tables := &dwDcoreTables{keep: g.planWorkers(), budget: rgIndexScratchBytes}
 	g.warmPass(m, prm, tables, bases, need, trial)
@@ -125198,7 +125385,9 @@ const rgIndexScratchBytes = 64 << 20
 // dwDcoreTableBytes is the table size BuildIndex allocates for one base of n bytes.
 func dwDcoreTableBytes(n int64, p dwDcoreParams) int64 {
 	x := dwDcoreIndex{p: p, total: n, bases: make([][]byte, 1)}
-	for x.nbits = uint(p.MinSampleBits); x.total>>x.nbits > int64(p.MaxAnchors); x.nbits++ {
+	x.density()
+	if x.step > 0 {
+		return 8<<x.tableBits() + 8<<(x.tableBits()+2-6) // the table and its bitmap
 	}
 	return 8 << x.tableBits()
 }
@@ -125358,7 +125547,7 @@ func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCa
 		}
 		return terr == nil
 	}
-	prm := dwDcoreDefaultParams()
+	prm := g.matchParams()
 	srcs := map[int32][]byte{}
 	src := func(u int32) ([]byte, bool) {
 		if b, ok := srcs[u]; ok {
@@ -133596,6 +133785,9 @@ type dwDcoreParams struct {
 	// MinSampleBits floors the content-sampling rate: anchors are kept with
 	// probability 2^-MinSampleBits even for small bases (0 = index every position).
 	MinSampleBits int
+	// Step > 0 indexes only the base positions at multiples of Step (doubled until MaxAnchors holds) and makes
+	// MatchLocal probe every target position (DF128, dwDcoreLocalParams). 0 is the dense, sampled index.
+	Step int
 }
 
 // DefaultParams matches the production envelope's window and minimum COPY
@@ -133605,7 +133797,7 @@ func dwDcoreDefaultParams() dwDcoreParams {
 }
 
 func (p dwDcoreParams) valid() bool {
-	return p.Window >= 4 && p.Window <= 64 && p.MinCopy >= 4 && p.MaxAnchors >= 16 && p.Slots >= 1 && p.Slots <= 16 && p.MaxProbe >= 1 && p.MaxProbe <= 64 && p.MinSampleBits >= 0 && p.MinSampleBits <= 16
+	return p.Window >= 4 && p.Window <= 64 && p.MinCopy >= 4 && p.MaxAnchors >= 16 && p.Slots >= 1 && p.Slots <= 16 && p.MaxProbe >= 1 && p.MaxProbe <= 64 && p.MinSampleBits >= 0 && p.MinSampleBits <= 16 && (p.Step == 0 || p.Step > 0 && p.Step <= 1<<20 && p.Window == dwDcoreStepWindow)
 }
 
 // Index is an immutable anchor table over one or more base regions. It may be
@@ -133619,6 +133811,9 @@ type dwDcoreIndex struct {
 	table  []uint64 // tag<<posBits | (virtual offset + 1); 0 = empty
 	tmask  uint64
 	tshift uint
+	step   int      // Params.Step in effect (0: every sampled position)
+	bloom  []uint64 // step > 0: two bits per anchor hash in one word, at least 8 bits per anchor
+	bshift uint
 	// Stats from the build (not used for correctness).
 	Anchors, Dropped int
 	touch            uint64 // insertMixed's prefetch loads land here (unused)
@@ -133646,6 +133841,9 @@ func dwDcoreBuildIndex(bases [][]byte, p dwDcoreParams) (*dwDcoreIndex, error) {
 // tableBits is log2 of the slot count: at least twice the anchors the sampling admits.
 func (x *dwDcoreIndex) tableBits() uint {
 	est := int(x.total>>x.nbits) + len(x.bases) + 64
+	if x.step > 0 {
+		est = int(x.total/int64(x.step)) + len(x.bases)
+	}
 	tbits := uint(4)
 	for 1<<tbits < 2*est {
 		tbits++
@@ -133668,8 +133866,7 @@ func dwDcoreBuildIndexInto(bases [][]byte, p dwDcoreParams, recycle *[]uint64) (
 		return nil, err
 	}
 	x := &dwDcoreIndex{p: p, bases: bases, starts: starts, total: total}
-	for x.nbits = uint(p.MinSampleBits); x.total>>x.nbits > int64(p.MaxAnchors); x.nbits++ {
-	}
+	x.density()
 	tbits := x.tableBits()
 	if recycle != nil && len(*recycle) >= 1<<tbits {
 		x.table = (*recycle)[:1<<tbits]
@@ -133682,10 +133879,29 @@ func dwDcoreBuildIndexInto(bases [][]byte, p dwDcoreParams, recycle *[]uint64) (
 	}
 	x.tmask = 1<<tbits - 1
 	x.tshift = 64 - tbits
+	if x.step > 0 {
+		x.bloom, x.bshift = make([]uint64, 1<<(tbits+2-6)), 64-(tbits+2-6)
+	}
 	for bi, b := range bases {
-		x.indexBase(bi, b)
+		if x.step > 0 {
+			x.indexStep(bi, b)
+		} else {
+			x.indexBase(bi, b)
+		}
 	}
 	return x, nil
+}
+
+// density sets the sampling (nbits) or the position step that keeps the anchors within MaxAnchors.
+func (x *dwDcoreIndex) density() {
+	if x.step = x.p.Step; x.step > 0 {
+		for x.total/int64(x.step) > int64(x.p.MaxAnchors) {
+			x.step *= 2
+		}
+		return
+	}
+	for x.nbits = uint(x.p.MinSampleBits); x.total>>x.nbits > int64(x.p.MaxAnchors); x.nbits++ {
+	}
 }
 
 func (x *dwDcoreIndex) sampled(h uint64) bool {
@@ -133866,6 +134082,9 @@ const dwDcoreNearRadius = 128 << 10
 // position): a match long enough to be taken spans that many probe positions and is extended back to where it
 // starts. Matches already verified on a diagonal are not verified again (dwDcore_diags, exact).
 func (x *dwDcoreIndex) MatchLocal(t []byte, loc int) []dwDcoreOp {
+	if x.step > 0 {
+		return x.matchStep(t, loc)
+	}
 	w := x.p.Window
 	var ops []dwDcoreOp
 	start := 0
@@ -133920,6 +134139,164 @@ func (x *dwDcoreIndex) MatchLocal(t []byte, loc int) []dwDcoreOp {
 	}
 	emitLit(len(t))
 	return ops
+}
+
+// ---- DF128: the position-stepped index ------------------------------------------------
+//
+// A match a locality-loc program takes from the table is at least loc bytes long, so it covers loc-Window+1
+// consecutive window starts of the base: indexing every Step-th base position (Step <= loc-Window+1) and probing
+// every target position finds it. The dense index did the opposite: it inserted every sampled base position and
+// probed every fourth one of the target. An insert is a cache miss into a table of 32 bytes per indexed position,
+// and a base of a version family is indexed again in most slices, so index builds were a fifth of an online
+// slice's CPU. Here a base costs a sixteenth of the inserts, a table of at most a quarter of the size, and no
+// rolling hash; a bitmap answers most probes that find nothing. Above 1 MiB the dense index also sampled anchors
+// by content (1 in 16 of a 10 MB base) and lost matches of less than a few hundred bytes, which this one keeps.
+
+const (
+	dwDcoreStepWindow = 16 // bytes one anchor hashes (Params.Window of a stepped index)
+	dwDcoreStep       = 16
+	dwDcoreLazy       = 32 // target positions a resuming diagonal is looked for in place of a far match
+)
+
+// dwDcoreLocalParams are the matcher's parameters for programs of the given locality slacks: the stepped index
+// when each of them only takes matches the steps cannot miss, the dense one otherwise.
+func dwDcoreLocalParams(locs []int) dwDcoreParams {
+	p := dwDcoreDefaultParams()
+	if len(locs) > 0 && slices.Min(locs) >= dwDcoreStep+dwDcoreStepWindow-1 {
+		p.Step = dwDcoreStep
+	}
+	return p
+}
+
+// stepHash hashes the 16 bytes at b (mixed: the table and the bitmap use its top bits, the tag lower ones).
+func dwDcore_stepHash(b []byte) uint64 {
+	_ = b[15]
+	h := binary.LittleEndian.Uint64(b)*0x9e3779b97f4a7c15 ^ bits.RotateLeft64(binary.LittleEndian.Uint64(b[8:])*dwDcore_sampleK, 29)
+	return (h ^ h>>32) * 0x9e3779b97f4a7c15
+}
+
+// stepBits are a hash's two bits in its bitmap word: about 1 probe in 20 that has no anchor passes.
+func dwDcore_stepBits(h uint64) uint64 { return 1<<(h&63) | 1<<(h>>6&63) }
+
+func (x *dwDcoreIndex) indexStep(bi int, b []byte) {
+	const batch = 64
+	var hs [batch]uint64
+	var offs [batch]int64
+	n, vs := 0, x.starts[bi]
+	for i := 0; i+dwDcoreStepWindow <= len(b); i += x.step {
+		h := dwDcore_stepHash(b[i:])
+		x.bloom[h>>x.bshift] |= dwDcore_stepBits(h)
+		hs[n], offs[n] = h, vs+int64(i)
+		if n++; n == batch {
+			x.insertMixed(hs[:], offs[:])
+			n = 0
+		}
+	}
+	x.insertMixed(hs[:n], offs[:n])
+}
+
+// matchStep is MatchLocal over a stepped index: the same greedy program with every target position probed. When a
+// far match is about to replace the diagonal of the previous COPY, that diagonal is first looked for a few bytes
+// ahead: probing every position otherwise jumps away one byte after an edit although the old alignment resumes.
+func (x *dwDcoreIndex) matchStep(t []byte, loc int) []dwDcoreOp {
+	const w = dwDcoreStepWindow
+	var ops []dwDcoreOp
+	start := 0
+	var dc dwDcore_diags
+	emitLit := func(end int) {
+		if end > start {
+			ops = append(ops, dwDcoreOp{TPos: int64(start), N: int64(end - start), Base: -1, Lit: t[start:end]})
+		}
+	}
+	hb, hoff, hend := -1, int64(0), 0 // previous COPY: base, base end, target end
+	var src []byte
+	for i := 0; ; {
+		var ahead []byte // the base after the previous COPY's diagonal at i
+		a := hoff + int64(i-hend)
+		if a < int64(len(src)) {
+			ahead = src[a:]
+		}
+		j, nearby, anchor := x.nextStep(t[i:], ahead, src[min(hoff, int64(len(src))):])
+		if j < 0 {
+			break
+		}
+		i, a = i+j, a+int64(j)
+		h := dwDcore_stepHash(t[i:])
+		n, back, bi, off := 0, 0, 0, int64(0)
+		if nearby {
+			n, back, off = x.near(t, i, start, hb, a, hoff)
+			bi = hb
+		}
+		if anchor {
+			hint := int64(-1)
+			if hb >= 0 {
+				hint = x.starts[hb] + a
+			}
+			if fn, fback, fbi, foff := x.bestMixed(t, i, start, h, hint, loc, &dc); fn > n+loc && fn >= loc {
+				if hb >= 0 {
+					if j := x.resumes(t, i, i-fback+fn, src, a, hoff); j > 0 {
+						i += j
+						continue
+					}
+				}
+				n, back, bi, off = fn, fback, fbi, foff
+			}
+		}
+		if n < x.p.MinCopy {
+			i++
+			continue
+		}
+		s := i - back
+		emitLit(s)
+		if k := len(ops); k > 0 && ops[k-1].Base == bi && ops[k-1].Off+ops[k-1].N == off && start == s {
+			ops[k-1].N += int64(n)
+		} else {
+			ops = append(ops, dwDcoreOp{TPos: int64(s), N: int64(n), Base: bi, Off: off})
+		}
+		i = s + n
+		start = i
+		dc = dwDcore_diags{} // backward extents were bounded by the old start
+		hb, hoff, hend, src = bi, off+int64(n), i, x.bases[bi]
+	}
+	emitLit(len(t))
+	return ops
+}
+
+// nextStep returns the first position of t at which the previous COPY may continue (nearby: 8 bytes equal at the
+// same distance into ahead, or at the start of resume; near() takes no match shorter than 12) or whose window
+// the bitmap knows (anchor), and -1 if there is none. Most of an unrelated target passes through this loop.
+func (x *dwDcoreIndex) nextStep(t, ahead, resume []byte) (i int, nearby, anchor bool) {
+	bloom, shift := x.bloom, x.bshift
+	var rv uint64
+	resumable := len(resume) >= 8
+	if resumable {
+		rv = binary.LittleEndian.Uint64(resume)
+	}
+	for ; i+dwDcoreStepWindow <= len(t); i++ {
+		w := t[i : i+dwDcoreStepWindow]
+		v := binary.LittleEndian.Uint64(w)
+		nearby = resumable && rv == v || i+8 <= len(ahead) && binary.LittleEndian.Uint64(ahead[i:i+8]) == v
+		h := dwDcore_stepHash(w)
+		m := dwDcore_stepBits(h)
+		if anchor = bloom[h>>shift]&m == m; nearby || anchor {
+			return i, nearby, anchor
+		}
+	}
+	return -1, false, false
+}
+
+// resumes returns the first j in [1, dwDcoreLazy] at which the previous COPY's base src, aligned (offset a+j) or
+// resumed (offset r), matches t from i+j to end or beyond; 0 if there is none.
+func (x *dwDcoreIndex) resumes(t []byte, i, end int, src []byte, a, r int64) int {
+	for j := 1; j <= dwDcoreLazy && i+j < end && i+j+8 <= len(t); j++ {
+		v := binary.LittleEndian.Uint64(t[i+j:])
+		for _, o := range [2]int64{a + int64(j), r} {
+			if o+8 <= int64(len(src)) && binary.LittleEndian.Uint64(src[o:]) == v && i+j+dwDcore_commonPrefix(src[o:], t[i+j:]) >= end {
+				return j
+			}
+		}
+	}
+	return 0
 }
 
 // near returns the longer verified match of t[i:] at base offsets a (aligned) and r (resumed) of base bi.
@@ -133989,7 +134366,11 @@ func (c *dwDcore_diags) put(d int64, s, e int) {
 // bestNear scores a candidate farther than dwDcoreNearRadius from the virtual offset hint (or any candidate
 // without a hint) loc bytes below its length; loc = 0 is best.
 func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
-	m := dwDcore_mix64(h)
+	return x.bestMixed(t, i, lo, dwDcore_mix64(h), hint, loc, dc)
+}
+
+// bestMixed is bestNear for a hash that is already mixed.
+func (x *dwDcoreIndex) bestMixed(t []byte, i, lo int, m uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
 	slot := m >> x.tshift
 	tag := (m >> 8) & 0xffffff
 	score := 0

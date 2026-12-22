@@ -1,0 +1,14 @@
+set	family	source	package	member	kind	n
+dev	rollup-node	npm	@rollup/rollup-linux-x64-gnu	package/rollup.linux-x64-gnu.node	hist	8
+dev	caniuse-json	npm	caniuse-db	package/fulldata-json/data-2.0.json	hist	8
+dev	echarts-js	npm	echarts	package/dist/echarts.js	hist	8
+dev	swc-node	npm	@swc/core-linux-x64-gnu	package/swc.linux-x64-gnu.node	hist	4
+dev	sqlalchemy-whl	pypi	sqlalchemy	cp312-cp312-manylinux*x86_64.whl	opaque	8
+dev	gotools-tree	gomod	golang.org/x/tools		tree	8
+holdout	canvas-node	npm	@napi-rs/canvas-linux-x64-gnu	package/skia.linux-x64-gnu.node	hist	8
+holdout	plotly-js	npm	plotly.js-dist	package/plotly.js	hist	8
+holdout	tabler-json	npm	@iconify-json/tabler	package/icons.json	hist	8
+holdout	three-js	npm	three	package/build/three.cjs	hist	8
+holdout	psycopg2-whl	pypi	psycopg2-binary	cp312-cp312-manylinux*x86_64.whl	opaque	8
+holdout	mermaid-js	npm	mermaid	package/dist/mermaid.js	hist	8
+holdout	apimachinery-tree	gomod	k8s.io/apimachinery		tree	8
