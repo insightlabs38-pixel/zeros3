@@ -193,8 +193,13 @@ func TestDF36AuthRangeReader(t *testing.T) {
 		if !bytes.Equal(got, want[rg.start:rg.end+1]) {
 			t.Fatalf("range %v differs", rg)
 		}
-		// A short range gets a buffer of its own size, not a whole piece.
-		if n := min(piece, rg.end-rg.start+1); int64(firstCap) > n {
+		// A short range gets a buffer of its own size, not a whole piece. One that runs in a window (DF131) may get
+		// a recycled buffer, of at most authLongFree.
+		n := min(piece, rg.end-rg.start+1)
+		if n >= authLongMin {
+			n = authLongFree
+		}
+		if int64(firstCap) > n {
 			t.Fatalf("range %v: first piece buffer holds %d bytes for %d", rg, firstCap, n)
 		}
 	}
