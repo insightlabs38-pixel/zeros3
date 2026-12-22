@@ -4,8 +4,11 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"io"
 	"math/rand/v2"
+	"path/filepath"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -344,4 +347,83 @@ func df131Bodies(t *testing.T, s *Store) (out []manifestV1) {
 		t.Fatal("no delta bodies")
 	}
 	return out
+}
+
+// TestDF131ImportedReconstruction crosses the group's mechanisms: versions arrive in a packed import and, one, by an
+// upload into a rooted pack (DF130), are optimized into deltas, lose their sources to reclamation, and are read by ranges on both sides of the
+// window threshold while a second pass and a repack run over the same store.
+func TestDF131ImportedReconstruction(t *testing.T) {
+	useProductionLayout(t)
+	bodies := map[string][]byte{}
+	v := genRandomBytes(131, 1600<<10)
+	for i := range 4 {
+		bodies[fmt.Sprintf("h/%d", i)] = v
+		v = authVersion(v, uint64(i))
+	}
+	src, snap := bundleFixture(t, bodies)
+	path, _ := bundleExportT(t, src, snap, true)
+	l := &authLab{t: t, dir: filepath.Join(t.TempDir(), "imported"), want: bodies}
+	bundleImportT(t, l.dir, path)
+	bundleRestoreCheckTo(t, l.dir, snap, "b", bodies)
+	imported := df130Packs(t, l.dir)
+	if len(imported) == 0 || len(casLooseChunksNoVerify(l.dir)) != 0 {
+		t.Fatalf("the import wrote %d packs, %d loose chunks", len(imported), len(casLooseChunksNoVerify(l.dir)))
+	}
+	online := func() {
+		l.close()
+		s, err := openStoreWith(l.dir, true, true, true)
+		mustOK(t, err)
+		l.s = s
+	}
+	online()
+	t.Cleanup(l.close)
+	bodies["h/4"] = v
+	df130Put(t, l.s, "h/4", v)
+	if packs := df130Packs(t, l.dir); !slices.ContainsFunc(packs, func(p string) bool { return df130Rooted(t, p) }) {
+		t.Fatalf("no rooted pack among %d", len(packs))
+	}
+	mustOK(t, l.s.deleteSnapshot(snap)) // it pins the chunk form of every version
+	if rep := l.optimize(OptimizePolicy{Apply: true}); rep.Failed != 0 || rep.Applied == 0 {
+		t.Fatalf("optimize: %+v", rep)
+	}
+	df131Bodies(t, l.s)
+	l.exact("optimized")
+	l.reclaim()
+	l.verifyOK("reclaimed")
+	df131Bodies(t, l.s)
+	ranges := func(seed uint64, n int) error {
+		r := rand.New(rand.NewPCG(131, seed))
+		for range n {
+			key := fmt.Sprintf("h/%d", r.IntN(5))
+			want := bodies[key]
+			k := []int64{4 << 10, authLongMin - 1, authLongMin, 700 << 10, int64(len(want))}[r.IntN(5)]
+			off := r.Int64N(int64(len(want)) - k + 1)
+			if _, _, got, err := l.s.GetObjectRange("b", key, byteRange{off, off + k - 1}); err != nil || !bytes.Equal(got, want[off:off+k]) {
+				return fmt.Errorf("%s [%d,+%d): %v", key, off, k, err)
+			}
+		}
+		return nil
+	}
+	online()
+	var wg sync.WaitGroup
+	for g := range 4 {
+		wg.Go(func() {
+			if err := ranges(uint64(g), 60); err != nil {
+				t.Error(err)
+			}
+		})
+	}
+	wg.Go(func() {
+		if _, err := l.s.AuthorityOptimize(t.Context(), b6Policy(OptimizePolicy{Apply: true})); err != nil {
+			t.Error(err)
+		}
+		if _, err := l.s.maintainOnline(t.Context(), defaultMaintOptions()); err != nil {
+			t.Error(err)
+		}
+	})
+	wg.Wait()
+	df127Idle(t)
+	l.reclaim()
+	l.exact("reclaimed again")
+	l.verifyOK("end")
 }

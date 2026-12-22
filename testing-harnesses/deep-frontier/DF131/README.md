@@ -23,12 +23,12 @@ No format, encoding, stored byte, record or request change by DF131 itself: both
    Whole reads, proofs, verification and background readers never see it. Every purge point (prune, compaction, repack, verify) drops it.
 
 ## Results (4 vCPU; same store; interleaved; every byte compared; raw/). new/baseline, geometric mean over objects
-| in process | dev-independent set 2 (24 objects) | A/A | set 1 (34) |
+| in process | held-out set 2 (24 objects) | A/A | set 1 (31, without the 157 MB ELF) |
 |---|---|---|---|
 | 1000 KiB range, first / warm | **0.56 / 0.79** | 0.98 / 1.07 | 0.57 / 0.88 |
 | 256 KiB range, first / warm | **0.79 / 0.86** | 1.02 / 1.04 | 0.69 / 0.90 |
-| 4 and 64 KiB ranges | 0.96-1.04 | 0.97-1.06 | 0.94-0.99 |
-| whole, first / warm | 0.91 / 0.99 | 1.03 / 1.04 | 0.87 / 0.97 |
+| 4 and 64 KiB ranges | 0.96-1.04 | 0.97-1.06 | 0.96-0.99 |
+| whole, first / warm | 0.91 / 0.99 | 1.03 / 1.04 | 0.86 / 0.98 |
 
 | over HTTP (raw/server.txt) | baseline | new |
 |---|---|---|
@@ -43,13 +43,14 @@ No format, encoding, stored byte, record or request change by DF131 itself: both
 | the same, new | 12-40 | 16-45 | **0.04-0.08** |
 
 - Concurrency (raw/conc.txt): one client 2.6x (256 KiB) and 3.1x (1 MiB) the requests; at 4 and 16 clients level to +15%, equal or less CPU.
-- Small requests during whole reads: p99 8.0 and 8.8 ms against 6.1-6.4 and 8.6-9.3, within the rounds' spread (raw/server.txt).
 - **Set 1 failed first.** A kept program held the inflater's fourfold buffer guess: 39 MB for 15, the program cache thrashed, a warm highcharts
   tgz went from 13 to 49 ms. Programs now own exact buffers (14 ms). Set 1 became development data; set 2 was fixed before its fetch and changed nothing.
 
 ## Costs
 - First byte of a 1 MiB range: 1.25-1.32x of the baseline (it now comes with the whole window); the last byte 0.64-0.90x.
 - Peak RSS: dev, with 100 MB depth-2 objects, 222 to 261 MB (one reader), 359 to 417 (four); set 2 level (246 / 248).
+- Small requests while one client reads large objects whole: p99 7.7-8.3 ms by round against 5.6-7.2 (baseline and A/A), p50 and p90 level;
+  with two such clients level (raw/server.txt).
 - The second read of a replayed range decodes whole 16 KiB windows: 1.0-1.7x the first. Then it is a copy.
 - 64 KiB warm ranges stay on the old path: in windows they were 1.1x slower.
 
