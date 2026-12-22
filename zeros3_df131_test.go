@@ -427,3 +427,37 @@ func TestDF131ImportedReconstruction(t *testing.T) {
 	l.exact("reclaimed again")
 	l.verifyOK("end")
 }
+
+// TestDF131PlanAfterRetirement: the plan cache of one pass (candidates, programs, chunk prices, read prices) names
+// versions that are deleted and reclaimed before the next pass, in a new process, plans their successors. Nothing the
+// cache says may survive its source: every pass applies cleanly and every read is exact, those of windows and
+// programs cached before included.
+func TestDF131PlanAfterRetirement(t *testing.T) {
+	l := newAuthLab(t)
+	v := slices.Concat(b5Text(132, 700<<10), genRandomBytes(132, 500<<10))
+	for i := range 4 {
+		l.put(fmt.Sprintf("h/%d", i), v)
+		v = authVersion(v, uint64(40+i))
+	}
+	for round := range 3 {
+		rep := l.optimize(OptimizePolicy{Apply: true})
+		if rep.Failed != 0 || round == 0 && rep.Applied == 0 {
+			t.Fatalf("round %d: applied %d, failed %d", round, rep.Applied, rep.Failed)
+		}
+		l.exact("optimized")
+		l.exact("cached")
+		// the oldest version, the base of the others, goes; a new one arrives
+		old := fmt.Sprintf("h/%d", round)
+		mustOK(t, l.s.DeleteObject("b", old))
+		delete(l.want, old)
+		l.put(fmt.Sprintf("h/%d", 4+round), v)
+		v = authVersion(v, uint64(50+round))
+		l.exact("retired")
+		l.reclaim()
+		l.exact("reclaimed")
+	}
+	l.optimize(OptimizePolicy{Apply: true})
+	df131Bodies(t, l.s)
+	l.exact("end")
+	l.verifyOK("end")
+}
