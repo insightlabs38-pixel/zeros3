@@ -105460,6 +105460,11 @@ func newPieceSeq(c *authCtx, pieces []authPiece) *pieceSeq {
 	return q
 }
 
+// fork is a reader of the same bytes with a cursor of its own; it may be taken while q is read.
+func (q *pieceSeq) fork() *pieceSeq {
+	return &pieceSeq{c: q.c, pieces: q.pieces, offs: q.offs, size: q.size, lastI: -1}
+}
+
 func (q *pieceSeq) ReadAt(p []byte, off int64) (int, error) {
 	n := 0
 	for n < len(p) && off < q.size {
@@ -107815,7 +107820,7 @@ func authLongWinErr(fi int, err error) error {
 func (x *authLong) winRecord(d *authWinBody) *dwDcoreWRecord {
 	w := *d.wr
 	if q, ok := w.r.(*pieceSeq); ok {
-		w.r = &pieceSeq{c: q.c, pieces: q.pieces, offs: q.offs, size: q.size, lastI: -1}
+		w.r = q.fork()
 	} else {
 		w.r = newPieceSeq(d.c, d.rec.Pieces)
 	}
@@ -107855,9 +107860,8 @@ func (x *authLong) loadProgram(d authBody, u authLongUnit) (*xdProg, error) {
 		rec = d.rec
 		decode = func() (*xdProg, error) {
 			i, f := int(u.frame), d.hdr.frames[u.frame]
-			q, buf := *d.blob, make([]byte, f.plen)
-			q.lastI, q.last = -1, nil
-			if _, err := q.ReadAt(buf, f.poff); err != nil && err != io.EOF {
+			buf := make([]byte, f.plen)
+			if _, err := d.blob.fork().ReadAt(buf, f.poff); err != nil && err != io.EOF {
 				return nil, err
 			}
 			p, err := xdLowerFrame(&d.hdr, i, buf, func(segs []xdDictSeg) ([]byte, error) { return x.dict(d, segs) })

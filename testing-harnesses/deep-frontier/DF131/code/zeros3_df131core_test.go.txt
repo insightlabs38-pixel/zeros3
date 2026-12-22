@@ -1,0 +1,311 @@
+//go:build df131lab
+
+package main
+
+// DF131 read lab, builds against the baseline and the candidate: copy to the repository root as zeros3_df131core_test.go
+// (tag df131lab), never commit it there. DF127_STORE: an existing store; DF127_KEYS: key prefixes.
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"io"
+	mrand "math/rand"
+	"os"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df127Objects(t *testing.T) (*Store, []liveMan) {
+	p := os.Getenv("DF127_STORE")
+	if p == "" {
+		t.Skip("set DF127_STORE")
+	}
+	s, err := openStoreWith(p, true, true, true)
+	mustOK(t, err)
+	t.Cleanup(func() { s.Close() })
+	var l []liveMan
+	pre := os.Getenv("DF127_KEYS")
+	if pre == "" {
+		pre = "rel/"
+	}
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		for _, k := range strings.Split(pre, ",") {
+			if strings.HasPrefix(lm.key, k) {
+				l = append(l, lm)
+				break
+			}
+		}
+		return nil
+	}))
+	slices.SortFunc(l, func(a, b liveMan) int { return strings.Compare(a.key, b.key) })
+	return s, l
+}
+
+// df127Read reads the object whole as a GET would and returns its counters.
+func df127Read(t *testing.T, s *Store, lm liveMan) (st *authReadStats, wall time.Duration, alloc uint64) {
+	var m0, m1 runtime.MemStats
+	runtime.ReadMemStats(&m0)
+	t0 := time.Now()
+	rd := s.openObjectReader(lm.man, byteRange{0, lm.man.TotalLength - 1})
+	if pr, ok := rd.(*primedReader); ok {
+		if ar, ok := pr.rd.(*authObjReader); ok {
+			st = &ar.ctx.st
+		}
+	}
+	h := sha256.New()
+	for {
+		b, err := rd.next()
+		if err != nil {
+			if err.Error() != "EOF" {
+				t.Fatal(lm.key, err)
+			}
+			break
+		}
+		h.Write(b)
+	}
+	rd.close()
+	wall = time.Since(t0)
+	runtime.ReadMemStats(&m1)
+	if fmt.Sprintf("%x", h.Sum(nil)) != lm.man.ObjectSHA256 {
+		t.Fatal(lm.key, "not exact")
+	}
+	return st, wall, m1.TotalAlloc - m0.TotalAlloc
+}
+
+// TestDF127Profile reads the keys for DF127_SECS seconds under a CPU profile (DF127_PROF).
+func TestDF127Profile(t *testing.T) {
+	s, l := df127Objects(t)
+	for _, lm := range l {
+		df127Read(t, s, lm)
+	}
+	secs, _ := strconv.Atoi(os.Getenv("DF127_SECS"))
+	f, err := os.Create(os.Getenv("DF127_PROF"))
+	mustOK(t, err)
+	mustOK(t, pprof.StartCPUProfile(f))
+	n, by := 0, int64(0)
+	t0 := time.Now()
+	for time.Since(t0) < time.Duration(max(secs, 5))*time.Second {
+		for _, lm := range l {
+			if os.Getenv("DF127_PURGE") != "" { // every read a first one
+				s.ccache.purge()
+				s.xdprogs.purge()
+			}
+			df127Read(t, s, lm)
+			n++
+			by += lm.man.TotalLength
+		}
+	}
+	d := time.Since(t0).Seconds()
+	pprof.StopCPUProfile()
+	f.Close()
+	fmt.Printf("PROF reads=%d MB/s=%.0f\n", n, float64(by)/1e6/d)
+}
+
+// TestDF131Map: per object and request size, the time and work of ranged and whole reads as served.
+// DF131_SIZES in KiB (0: whole). first: caches emptied before every read; warm: the same reads again twice.
+func TestDF131Map(t *testing.T) {
+	s, l := df127Objects(t)
+	n, _ := strconv.Atoi(os.Getenv("DF131_N"))
+	n = max(n, 12)
+	sizes := os.Getenv("DF131_SIZES")
+	if sizes == "" {
+		sizes = "4,64,256,1024,0"
+	}
+	for _, lm := range l {
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		rec, _ := s.authLoad(sha)
+		if rec == nil {
+			continue
+		}
+		ref := df131Whole(t, s, lm)
+		for _, sz := range strings.Split(sizes, ",") {
+			k, _ := strconv.ParseInt(sz, 10, 64)
+			k <<= 10
+			if k >= lm.man.TotalLength {
+				continue
+			}
+			for _, mode := range []string{"first", "warm"} {
+				r := mrand.New(mrand.NewSource(131))
+				var ds []float64
+				var pb, pr, prb, hits, al int64
+				m := n
+				if k == 0 {
+					m = 3
+				}
+				for range m {
+					rng := byteRange{0, lm.man.TotalLength - 1}
+					if k > 0 {
+						o := r.Int63n(lm.man.TotalLength - k + 1)
+						rng = byteRange{o, o + k - 1}
+					}
+					if mode == "first" {
+						s.ccache.purge()
+						s.xdprogs.purge()
+						if s.repCache() != nil {
+							s.repCache().purge()
+						}
+					} else {
+						df131Get(t, s, lm, rng, ref)
+						df131Get(t, s, lm, rng, ref)
+					}
+					var m0, m1 runtime.MemStats
+					runtime.ReadMemStats(&m0)
+					t0 := time.Now()
+					st := df131Get(t, s, lm, rng, ref)
+					d := time.Since(t0)
+					runtime.ReadMemStats(&m1)
+					al += int64(m1.TotalAlloc - m0.TotalAlloc)
+					ds = append(ds, d.Seconds()*1e3)
+					if st != nil {
+						pb += st.pieceBytes.Load()
+						pr += st.progs.Load()
+						prb += st.progBytes.Load()
+						hits += st.sharedHits.Load()
+					}
+				}
+				slices.Sort(ds)
+				N := int64(len(ds))
+				fmt.Printf("MAP\t%s@%.4s\td%d f%d\t%dK\t%s\tp50=%.3f\tmax=%.3f\tms\tpieceKB=%d hits=%d progs=%d progKB=%d allocKB=%d\n", lm.key, lm.man.ObjectSHA256, rec.Depth, rec.Form, k>>10, mode, ds[N/2], ds[N-1], pb/N>>10, hits/N, pr/N, prb/N>>10, al/N>>10)
+			}
+		}
+	}
+}
+
+func df131Whole(t *testing.T, s *Store, lm liveMan) []byte {
+	out := make([]byte, 0, lm.man.TotalLength)
+	rd := s.openObjectReader(lm.man, byteRange{0, lm.man.TotalLength - 1})
+	for {
+		b, err := rd.next()
+		if err == io.EOF {
+			break
+		}
+		mustOK(t, err)
+		out = append(out, b...)
+	}
+	rd.close()
+	if fmt.Sprintf("%x", sha256.Sum256(out)) != lm.man.ObjectSHA256 {
+		t.Fatal(lm.key, "not exact")
+	}
+	return out
+}
+
+func df131Get(t *testing.T, s *Store, lm liveMan, rng byteRange, ref []byte) (st *authReadStats) {
+	rd := s.openObjectReader(lm.man, rng)
+	if pr, ok := rd.(*primedReader); ok {
+		if ar, ok := pr.rd.(*authObjReader); ok {
+			st = &ar.ctx.st
+		}
+	}
+	at := rng.start
+	for {
+		b, err := rd.next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatal(lm.key, err)
+		}
+		if !bytes.Equal(b, ref[at:at+int64(len(b))]) {
+			t.Fatal(lm.key, "bytes differ at", at)
+		}
+		at += int64(len(b))
+	}
+	rd.close()
+	if at != rng.end+1 {
+		t.Fatal(lm.key, "short")
+	}
+	return st
+}
+
+// TestDF131Conc: DF131_CLIENTS clients read random ranges of DF131_SIZES KiB of all keys for DF131_MS each: requests per
+// second, latencies and process CPU per request. Caches start empty.
+func TestDF131Conc(t *testing.T) {
+	s, l := df127Objects(t)
+	var refs [][]byte
+	var ls []liveMan
+	for _, lm := range l {
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		if rec, _ := s.authLoad(sha); rec != nil && rec.Form == authFormDelta {
+			ls, refs = append(ls, lm), append(refs, df131Whole(t, s, lm))
+		}
+	}
+	cpu := func() float64 {
+		var ru syscall.Rusage
+		syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+		return float64(ru.Utime.Nano()+ru.Stime.Nano()) / 1e6
+	}
+	ms, _ := strconv.Atoi(os.Getenv("DF131_MS"))
+	for _, cl := range strings.Split(os.Getenv("DF131_CLIENTS"), ",") {
+		c, _ := strconv.Atoi(cl)
+		for _, sz := range strings.Split(os.Getenv("DF131_SIZES"), ",") {
+			k, _ := strconv.ParseInt(sz, 10, 64)
+			k <<= 10
+			s.ccache.purge()
+			s.xdprogs.purge()
+			runtime.GC()
+			var mu sync.Mutex
+			var ds []float64
+			var wg sync.WaitGroup
+			t0, c0 := time.Now(), cpu()
+			for w := range c {
+				wg.Go(func() {
+					r := mrand.New(mrand.NewSource(int64(w)))
+					var my []float64
+					for time.Since(t0) < time.Duration(ms)*time.Millisecond {
+						i := r.Intn(len(ls))
+						n := min(k, ls[i].man.TotalLength)
+						o := r.Int63n(ls[i].man.TotalLength - n + 1)
+						a := time.Now()
+						df131Get(t, s, ls[i], byteRange{o, o + n - 1}, refs[i])
+						my = append(my, time.Since(a).Seconds()*1e3)
+					}
+					mu.Lock()
+					ds = append(ds, my...)
+					mu.Unlock()
+				})
+			}
+			wg.Wait()
+			el, cp := time.Since(t0).Seconds(), cpu()-c0
+			slices.Sort(ds)
+			fmt.Printf("CONC\tc%d\t%dK\treq/s=%.0f\tp50=%.2f p90=%.2f p99=%.2f\tcpu/req=%.2f\n", c, k>>10, float64(len(ds))/el, ds[len(ds)/2], ds[len(ds)*9/10], ds[len(ds)*99/100], cp/float64(len(ds)))
+		}
+	}
+}
+
+// TestDF131Touch: the first, second and third read of the same random ranges, medians per object and size.
+func TestDF131Touch(t *testing.T) {
+	s, l := df127Objects(t)
+	n, _ := strconv.Atoi(os.Getenv("DF131_N"))
+	for _, lm := range l {
+		ref := df131Whole(t, s, lm)
+		for _, sz := range strings.Split(os.Getenv("DF131_SIZES"), ",") {
+			k, _ := strconv.ParseInt(sz, 10, 64)
+			k <<= 10
+			s.ccache.purge()
+			s.xdprogs.purge()
+			s.repCache().purge()
+			r := mrand.New(mrand.NewSource(7))
+			var ds [3][]float64
+			for range n {
+				o := r.Int63n(lm.man.TotalLength - k + 1)
+				for i := range ds {
+					t0 := time.Now()
+					df131Get(t, s, lm, byteRange{o, o + k - 1}, ref)
+					ds[i] = append(ds[i], time.Since(t0).Seconds()*1e3)
+				}
+			}
+			for i := range ds {
+				slices.Sort(ds[i])
+			}
+			fmt.Printf("TOUCH\t%s@%.4s\t%dK\t%.3f\t%.3f\t%.3f\n", lm.key, lm.man.ObjectSHA256, k>>10, ds[0][n/2], ds[1][n/2], ds[2][n/2])
+		}
+	}
+}
