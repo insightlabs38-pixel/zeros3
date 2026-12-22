@@ -3157,9 +3157,9 @@ const (
 	packCodecBlocked    = byte(2)
 	packCodecDict       = byte(3)
 	packCodecPreset     = byte(4)
-	packCodecPresetDict = byte(5) // local preset context, absent from the logical CAS locator
-	packCodecNative     = byte(6) // restartable LZRC record (DF23)
-	packCodecNativeDict = byte(7) // LZRC pack dictionary (DF23)
+	packCodecPresetDict = byte(5)  // local preset context, absent from the logical CAS locator
+	packCodecNative     = byte(6)  // restartable LZRC record (DF23)
+	packCodecNativeDict = byte(7)  // LZRC pack dictionary (DF23)
 	packCodecStatic     = byte(10) // static-column block (DF135)
 	packFileSuffix      = ".pack"
 	// maxPackedChunkBytes bounds one record's logical length; it matches
