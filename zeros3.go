@@ -118,35 +118,35 @@ import (
 //    46518    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    46978    Online maintenance: epochs, pins, live GC and repack (B4)
 //    51260    Optimization scheduling: dirty families, bounded slices (DF27)
-//    51794    Physical tiers: status and pack movement (`zeros3 tier`)
-//    52307    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    53540    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    57975    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    61271    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    62253    Delta sync client, credentials, and parallel transfer
-//    66865    Bulk logical-chunk transport (v2)
-//    67806    Recursive directory sync
-//    68736    Remote replication (`zeros3 replicate`)
-//    70106    Peer-assisted corruption repair (`zeros3 repair`)
-//    71081    Namespace (prefix/bucket) replication
-//    73986    Copy-on-write namespace fork (`zeros3 fork`)
-//    74194    Snapshots and restore
-//    76750    Structural diff and inspect (introspection)
-//    79406    Portable snapshot bundles (`zeros3 bundle`)
-//    81228    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    82108    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   101913    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   114359    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   122622    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   123759    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   125173    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   126405    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   127860    Verified decoded-window cache (B9)
-//   130146    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   131502    Windowed and estimated similarity deltas (extracted dcore)
-//   133761    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   141924    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   148196    CLI dispatch, HTTP server/startup, and main
+//    51919    Physical tiers: status and pack movement (`zeros3 tier`)
+//    52432    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    53665    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    58100    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    61396    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    62378    Delta sync client, credentials, and parallel transfer
+//    66990    Bulk logical-chunk transport (v2)
+//    67931    Recursive directory sync
+//    68861    Remote replication (`zeros3 replicate`)
+//    70231    Peer-assisted corruption repair (`zeros3 repair`)
+//    71206    Namespace (prefix/bucket) replication
+//    74111    Copy-on-write namespace fork (`zeros3 fork`)
+//    74319    Snapshots and restore
+//    76875    Structural diff and inspect (introspection)
+//    79531    Portable snapshot bundles (`zeros3 bundle`)
+//    81353    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    82233    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   102038    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   114569    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   122898    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   124035    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   125449    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   126681    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   128136    Verified decoded-window cache (B9)
+//   130422    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   131778    Windowed and estimated similarity deltas (extracted dcore)
+//   134037    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   142200    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   148472    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -51269,7 +51269,10 @@ func (s *Store) remoteCollectDue(now time.Time) bool {
 // optimized together in one scoped pass; OptimizePolicy.WorkBudget bounds the
 // fresh analysis of a slice. Work a slice defers keeps its families due, and
 // the plan cache (DF24) carries what the slice finished, so successive slices
-// converge on the unbounded plan. A change that lands while its family is being
+// converge on the unbounded plan; until it is complete nothing is solved or
+// published (DF125: optAnalyzeSlices bounds that wait), and each continuation
+// has twice the budget. A slice also plans the recent sibling directories of
+// its families (optSiblings): versions often get a directory each. A change that lands while its family is being
 // optimized keeps the family pending from that change on. Under overload these
 // delays are targets, not guarantees: one slice runs at a time, followed by an
 // idle gap of the configured duty cycle, and a slice is skipped while the
@@ -51297,6 +51300,128 @@ type optScope struct {
 func optScopeOf(ck string) optScope {
 	b, k, _ := strings.Cut(ck, "\x00")
 	return optScope{Bucket: b, Prefix: k[:strings.LastIndexByte(k, '/')+1]}
+}
+
+// optSiblings finds the version directories next to a slice's own (DF125). Releases usually get a directory each
+// (pkg/1.2.0/x, pkg/1.3.0/x), so a family is one version, and a slice of the changed families alone never saw the
+// version a new one resembles: on a release history its result was 36% larger than under one flat prefix. Two
+// directories are siblings when they are equal once every path component is cut at its first digit. A slice also plans
+// the optSiblingDirs most recently written siblings of each of its families, within optSiblingBytes of content.
+// They are derived from the namespace, so nothing is remembered, and the bound keeps a long date-partitioned history
+// from being planned again for every new day.
+type optSiblings struct {
+	shapes map[string]map[int]bool // bucket, NUL, shape prefix: the number of components
+	depths []int
+	dirs   map[string]*optSiblingDir // bucket, NUL, directory
+}
+
+type optSiblingDir struct {
+	scope  optScope
+	shape  string
+	newest time.Time
+	bytes  int64
+	objs   []liveMan
+}
+
+const (
+	optSiblingDirs  = 8
+	optSiblingBytes = 1 << 30
+)
+
+// optDirShape is the shape of the first n components of a '/'-terminated prefix, and those components; "" when
+// there are fewer or none holds a digit.
+func optDirShape(prefix string, n int) (shape, dir string) {
+	var b strings.Builder
+	digits, rest := false, prefix
+	for range n {
+		c, tail, ok := strings.Cut(rest, "/")
+		if !ok {
+			return "", ""
+		}
+		if i := strings.IndexAny(c, "0123456789"); i >= 0 {
+			c, digits = c[:i]+"#", true
+		}
+		b.WriteString(c)
+		b.WriteByte('/')
+		rest = tail
+	}
+	if !digits {
+		return "", ""
+	}
+	return b.String(), prefix[:len(prefix)-len(rest)]
+}
+
+func newOptSiblings(scopes []optScope) *optSiblings {
+	x := &optSiblings{shapes: map[string]map[int]bool{}, dirs: map[string]*optSiblingDir{}}
+	for _, sc := range scopes {
+		n := strings.Count(sc.Prefix, "/")
+		if shape, _ := optDirShape(sc.Prefix, n); shape != "" {
+			k := sc.Bucket + "\x00" + shape
+			if x.shapes[k] == nil {
+				x.shapes[k] = map[int]bool{}
+			}
+			x.shapes[k][n] = true
+			if !slices.Contains(x.depths, n) {
+				x.depths = append(x.depths, n)
+			}
+		}
+	}
+	if len(x.shapes) == 0 {
+		return nil
+	}
+	slices.Sort(x.depths) // the widest directory holds its subdirectories
+	return x
+}
+
+// add keeps an object outside the slice's families that lies in a sibling; false when it does not.
+func (x *optSiblings) add(lm liveMan) bool {
+	if x == nil {
+		return false
+	}
+	prefix := lm.key[:strings.LastIndexByte(lm.key, '/')+1]
+	for _, n := range x.depths {
+		shape, dir := optDirShape(prefix, n)
+		if shape == "" || !x.shapes[lm.bucket+"\x00"+shape][n] {
+			continue
+		}
+		k := lm.bucket + "\x00" + dir
+		d := x.dirs[k]
+		if d == nil {
+			d = &optSiblingDir{scope: optScope{lm.bucket, dir}, shape: shape}
+			x.dirs[k] = d
+		}
+		d.bytes += lm.man.TotalLength
+		if lm.man.CreatedAt.After(d.newest) {
+			d.newest = lm.man.CreatedAt
+		}
+		d.objs = append(d.objs, lm)
+		return true
+	}
+	return false
+}
+
+// pick returns the siblings to plan and the objects of the others.
+func (x *optSiblings) pick() (in []*optSiblingDir, rest []liveMan) {
+	if x == nil {
+		return nil, nil
+	}
+	ds := slices.SortedFunc(maps.Values(x.dirs), func(a, b *optSiblingDir) int {
+		return cmp.Or(b.newest.Compare(a.newest), cmp.Compare(a.scope.Bucket, b.scope.Bucket), cmp.Compare(a.scope.Prefix, b.scope.Prefix))
+	})
+	taken := map[string]int{}
+	var bytes int64
+	for _, d := range ds {
+		k := d.scope.Bucket + "\x00" + d.shape
+		if taken[k] >= optSiblingDirs || bytes+d.bytes > optSiblingBytes {
+			taken[k] = optSiblingDirs // no gaps in a history
+			rest = append(rest, d.objs...)
+			continue
+		}
+		taken[k]++
+		bytes += d.bytes
+		in = append(in, d)
+	}
+	return in, rest
 }
 
 // optFamily is the pending change of one family not yet covered by a
@@ -106595,7 +106720,7 @@ func (x *authExecState) exec(ops []xdOp, bases []authBody, p []byte, off int64) 
 		n += take
 	}
 	x.cps = cs
-	if len(cs) > 1 {
+	if len(cs) > 1 || len(cs) == 1 && cs[0].n > 2*xdPieceSize { // DF125: or one COPY over several pieces
 		slices.SortFunc(cs, func(a, b authCopy) int { return cmp.Or(cmp.Compare(a.base, b.base), cmp.Compare(a.src, b.src)) })
 		// The pin pieces behind these intervals are independent reads: start them together.
 		for _, c := range cs {
@@ -106828,6 +106953,89 @@ type authObjReader struct {
 	want  [32]byte
 	buf   []byte
 	done  bool
+	// DF125: a long whole read overlaps its three steps. While the caller sends one piece, its bytes enter the
+	// digest and the next piece is reconstructed into the other buffer; r.body stays with one goroutine at a time.
+	overlap bool
+	spare   []byte
+	hashed  chan struct{} // the returned piece's bytes are in h
+	ahead   chan error    // the next piece is in spare
+	aheadN  int
+	failed  error // a failed overlapped read stays failed
+}
+
+const (
+	authOverlapMin   = 4 * authReadPiece // the shortest whole read worth overlapping
+	authOverlapPiece = 4 * authReadPiece // pieces after the first: longer, so program frames and base pieces decode in parallel
+)
+
+// settle waits until no goroutine holds the reader's buffers, body or digest, and returns the read-ahead's error.
+func (r *authObjReader) settle() (err error) {
+	if r.hashed != nil {
+		<-r.hashed
+		r.hashed = nil
+	}
+	if r.ahead != nil {
+		err = <-r.ahead
+		r.ahead = nil
+	}
+	return err
+}
+
+func (r *authObjReader) nextOverlapped() ([]byte, error) {
+	if r.failed != nil {
+		return nil, r.failed
+	}
+	ready := r.ahead != nil
+	if r.failed = r.settle(); r.failed != nil {
+		return nil, r.failed
+	}
+	n := int(min(int64(authReadPiece), r.end-r.off+1))
+	if r.buf == nil {
+		r.buf = make([]byte, n)
+	} else {
+		r.buf, r.spare = r.spare, r.buf
+	}
+	if ready {
+		n = r.aheadN
+	}
+	buf := r.buf[:n]
+	if !ready {
+		if r.failed = r.fill(buf, r.off); r.failed != nil {
+			return nil, r.failed
+		}
+	}
+	r.off += int64(n)
+	hashed := make(chan struct{})
+	r.hashed = hashed
+	go func() {
+		r.h.Write(buf)
+		close(hashed)
+	}()
+	if r.off <= r.end {
+		ahead, off := make(chan error, 1), r.off
+		if len(r.spare) < authOverlapPiece {
+			r.spare = make([]byte, authOverlapPiece)
+		}
+		next := r.spare[:min(int64(authOverlapPiece), r.end-off+1)]
+		r.aheadN = len(next)
+		r.ahead = ahead
+		go func() { ahead <- r.fill(next, off) }()
+	}
+	return buf, nil
+}
+
+// fill reconstructs one piece.
+func (r *authObjReader) fill(buf []byte, off int64) error {
+	if pf, ok := r.body.(authPrefetcher); ok {
+		pf.prefetch(off, min(2*int64(len(buf)), r.end+1-off)) // this step and the next
+	}
+	if k, err := r.body.ReadAt(buf, off); k != len(buf) {
+		if err == nil || err == io.EOF {
+			err = fmt.Errorf("%w: short read", errAuthMismatch)
+		}
+		return err
+	}
+	return nil
 }
 
 func (r *authObjReader) next() ([]byte, error) {
@@ -106836,6 +107044,7 @@ func (r *authObjReader) next() ([]byte, error) {
 	}
 	if r.off > r.end {
 		r.done = true
+		r.settle()
 		if r.whole {
 			var got [32]byte
 			copy(got[:], r.h.Sum(nil))
@@ -106845,19 +107054,16 @@ func (r *authObjReader) next() ([]byte, error) {
 		}
 		return nil, io.EOF
 	}
-	n := int(min(int64(authReadPiece), r.end-r.off+1))
-	if pf, ok := r.body.(authPrefetcher); ok {
-		pf.prefetch(r.off, min(2*authReadPiece, r.end+1-r.off)) // this step and the next
+	if r.overlap {
+		return r.nextOverlapped()
 	}
+	n := int(min(int64(authReadPiece), r.end-r.off+1))
 	if cap(r.buf) < n {
 		// n only shrinks after the first piece, so a short range allocates what it returns, not a whole piece.
 		r.buf = make([]byte, n)
 	}
 	buf := r.buf[:n]
-	if k, err := r.body.ReadAt(buf, r.off); k != n {
-		if err == nil || err == io.EOF {
-			err = fmt.Errorf("%w: short read", errAuthMismatch)
-		}
+	if err := r.fill(buf, r.off); err != nil {
 		return nil, err
 	}
 	r.off += int64(n)
@@ -106867,7 +107073,10 @@ func (r *authObjReader) next() ([]byte, error) {
 	return buf, nil
 }
 
-func (r *authObjReader) close() { r.ctx.close() }
+func (r *authObjReader) close() {
+	r.settle()
+	r.ctx.close()
+}
 
 // authOpenReader serves a manifest's bytes from its committed body record.
 // (nil, nil) means the content has no record. Errors before the first byte let
@@ -106956,7 +107165,8 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 	}
 	rd := &authObjReader{ctx: ctx, body: body, off: rng.start, end: rng.end, whole: whole, want: sha}
 	if whole {
-		rd.h = sha256.New() // a range read has no object digest to check (dot MA45-001)
+		rd.h = sha256.New()                                            // a range read has no object digest to check (dot MA45-001)
+		rd.overlap = ctx.prefetch && man.TotalLength >= authOverlapMin // idle cores only, like the prefetch
 	}
 	first, err := rd.next()
 	if err != nil && err != io.EOF {
@@ -115591,6 +115801,17 @@ type rgTouch struct {
 	// dicts holds the primed-frame dictionary ranges (node, offset, length) already expanded: a range
 	// is the same whatever part of the frame is read, and marks are idempotent, so each is walked once.
 	dicts map[[3]int64]bool
+	// at remembers, by node, where the last range read of it started in its units and COPYs (DF125): the ranges a
+	// delta reads of its base mostly ascend, so the next search starts there. A hint never changes a result.
+	at [][2]int32
+}
+
+// hints returns node v's search hints.
+func (t *rgTouch) hints(v int32) *[2]int32 {
+	if int(v) >= len(t.at) {
+		t.at = append(t.at, make([][2]int32, max(int(v)+1-len(t.at), len(t.at)))...)
+	}
+	return &t.at[v]
 }
 
 func newRGTouch() *rgTouch {
@@ -115674,8 +115895,10 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t *rgTouch, depth int) {
 		}
 		return
 	}
-	for _, p := range o.hdr {
-		t.mark(p, ^uint64(0), depth)
+	if !touched || depth == 0 { // else marked by the body's first range
+		for _, p := range o.hdr {
+			t.mark(p, ^uint64(0), depth)
+		}
 	}
 	if o.splice && len(o.segs) > 0 { // B10: the segments a read overlaps, priced exactly
 		g.spliceTouch(e, v, o, a, b, t, depth)
@@ -115694,8 +115917,11 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t *rgTouch, depth int) {
 		g.canonTouch(e, v, o, a, b, t, depth)
 		return
 	}
-	g.touchUnits(o, a, b, t, depth)
-	c := rgFirstCopy(o.copies, a)
+	at := t.hints(v)
+	at[0] = int32(rgFirstUnitFrom(o.units, a, int(at[0])))
+	g.touchUnits(o, a, b, t, depth, int(at[0]))
+	c := rgFirstCopyFrom(o.copies, a, int(at[1]))
+	at[1] = int32(c)
 	for ; c < len(o.copies) && o.copies[c].tpos < b; c++ {
 		cp := &o.copies[c]
 		lo, hi := max(a, cp.tpos), min(b, cp.tpos+cp.n)
@@ -115734,6 +115960,31 @@ func rgFirstUnit(us []rgUnit, a int64) int {
 	return lo
 }
 
+// rgFirstUnitFrom and rgFirstCopyFrom are rgFirstUnit and rgFirstCopy starting at a hint, which may be anything.
+func rgFirstUnitFrom(us []rgUnit, a int64, h int) int {
+	if h > len(us) || h > 0 && us[h-1].tend > a {
+		return rgFirstUnit(us, a)
+	}
+	for k := h; k < min(h+8, len(us)); k++ {
+		if us[k].tend > a {
+			return k
+		}
+	}
+	return h + rgFirstUnit(us[h:], a)
+}
+
+func rgFirstCopyFrom(cs []rgCopy, a int64, h int) int {
+	if h > len(cs) || h > 0 && cs[h-1].tpos+cs[h-1].n > a {
+		return rgFirstCopy(cs, a)
+	}
+	for k := h; k < min(h+8, len(cs)); k++ {
+		if cs[k].tpos+cs[k].n > a {
+			return k
+		}
+	}
+	return h + rgFirstCopy(cs[h:], a)
+}
+
 // rgFirstCopy is the first COPY ending after a (COPYs ascend and do not overlap).
 func rgFirstCopy(cs []rgCopy, a int64) int {
 	lo, hi := 0, len(cs)
@@ -115748,9 +115999,8 @@ func rgFirstCopy(cs []rgCopy, a int64) int {
 	return lo
 }
 
-// touchUnits marks the own pieces of o's units that output [a, b) overlaps.
-func (g *rgGraph) touchUnits(o *rgOpt, a, b int64, t *rgTouch, depth int) {
-	k := rgFirstUnit(o.units, a)
+// touchUnits marks the own pieces of o's units that output [a, b) overlaps; k is the first (rgFirstUnit).
+func (g *rgGraph) touchUnits(o *rgOpt, a, b int64, t *rgTouch, depth, k int) {
 	for ; k < len(o.units) && o.units[k].tpos < b; k++ {
 		u := o.units[k]
 		if len(o.compiledCPU) > 0 {
@@ -115929,7 +116179,11 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 	newestT := map[string]time.Time{}
 	latest := map[string]int32{}
 	versions := map[string]map[int32]bool{}
-	err := s.eachLiveManifest(nil, func(lm liveMan) error {
+	var siblings *optSiblings
+	if len(pol.scopes) > 0 {
+		siblings = newOptSiblings(pol.scopes)
+	}
+	admit := func(lm liveMan) error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -115938,7 +116192,9 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 			return nil
 		}
 		if scoped && !inScope(lm.bucket, lm.key) {
-			outside = append(outside, lm.man)
+			if !siblings.add(lm) {
+				outside = append(outside, lm.man)
+			}
 			return nil
 		}
 		i, ok := g.idx[sha]
@@ -115961,9 +116217,29 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 			newestT[k], latest[k] = lm.man.CreatedAt, i
 		}
 		return nil
-	})
+	}
+	err := s.eachLiveManifest(nil, admit)
 	if err != nil {
 		return nil, err
+	}
+	near, far := siblings.pick()
+	siblings = nil
+	for _, lm := range far {
+		outside = append(outside, lm.man)
+	}
+	pol.scopes = slices.Clone(pol.scopes)
+	for _, d := range near {
+		pol.scopes = append(pol.scopes, d.scope)
+	}
+	for _, d := range near {
+		for _, lm := range d.objs {
+			if err := admit(lm); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if g.pol.scopes = pol.scopes; g.pc != nil {
+		g.pc.scopes = pol.scopes
 	}
 	// The newest version of each history (a key with several contents) keeps CDC under the default order.
 	// Every key's newest version survives a prune (DF17's horizon refines this per family later).
@@ -120807,7 +121083,7 @@ var rgProducerSums = map[byte]string{
 	'O': "9297f29a317f681288abf4f91db5a1f3824506a086b058aa02ab11a6ff585b0d",
 	'P': "9297f29a317f681288abf4f91db5a1f3824506a086b058aa02ab11a6ff585b0d",
 	'R': "b4bb31f710f1045cfb968286b6970c7375a4c38b6d47a514d92018298ce6344c",
-	'S': "0271fffd6fa79ba0d549ea95e2fefe4b3b3ce4268045df541b099ad9a770f746",
+	'S': "c2c3695ab000000dda68973ae7ac9aa23b5a10c18f2af606c55391cb7d77a397",
 	'Z': "",
 }
 
@@ -120817,7 +121093,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "ba96c1f72fc51ab1b964730b7d13c1bdd883aa53c842b4b3342f29cd7d150bb0"
+const rgProducerSource = "14bcd42f8c311c35726b1104a676e843bc2c002136489abae0839eef20977e71"
 
 // END rgProducerSource
 
