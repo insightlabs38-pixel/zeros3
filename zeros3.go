@@ -137989,6 +137989,7 @@ type dwDcoreWParams struct {
 	Coded      bool // DF30: segments are XD-coded programs (ZW3); needs Segment
 	Resid      bool // DF30: ZW3 segments may hold residual copies
 	Demote     bool // DF30: ZW3 residual copies may cross demoted short copies (xdDemote)
+	Aligned    bool // DF136: a window starts on the base's own diagonal (target offset = base offset); needs Locality
 	// Sums (DF84), when set, carries the target's frame digests between encodes of the same target: the first
 	// encode that completes records them, later ones (other bases, other localities) read them instead of
 	// hashing the target again. Frames depend only on the target's bytes and Window.
@@ -138372,6 +138373,13 @@ func (v *dwDcore_pageView) backward(off int64, t []byte) int {
 
 // matchWindow produces ops for one target window (offsets are absolute in the base).
 func (x *dwDcoreWIndex) matchWindow(v *dwDcore_pageView, t []byte, loc int) ([]dwDcoreOp, error) {
+	return x.matchWindowFrom(v, t, loc, -1)
+}
+
+// matchWindowFrom is matchWindow with the base offset where the window's first COPY is expected (-1: none). With loc > 0
+// that diagonal is followed from the first byte on, so changes in place are found even where no anchor tells one
+// position from another: the rows of a table, dense edits (DF136).
+func (x *dwDcoreWIndex) matchWindowFrom(v *dwDcore_pageView, t []byte, loc int, from int64) ([]dwDcoreOp, error) {
 	if x.stepped != nil {
 		if int64(len(v.mem)) != x.size {
 			return nil, dwDcoreErrParams
@@ -138388,8 +138396,8 @@ func (x *dwDcoreWIndex) matchWindow(v *dwDcore_pageView, t []byte, loc int) ([]d
 			ops = append(ops, dwDcoreOp{TPos: int64(start), N: int64(end - start), Base: -1, Lit: t[start:end]})
 		}
 	}
-	have, hoff, hend := false, int64(0), 0 // previous COPY: base end, target end (locality, B6)
-	stride := dwDcoreLocStride(loc)        // DF94, as MatchLocal
+	have, hoff, hend := from >= 0, max(from, 0), 0 // previous COPY: base end, target end (locality, B6)
+	stride := dwDcoreLocStride(loc)                // DF94, as MatchLocal
 	var dc dwDcore_diags
 	if len(t) >= w {
 		h := dwDcore_rollInit(t[:w])
@@ -138575,7 +138583,11 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 			v := dwDcore_newPageView(base, bsize, wp.PageSize, wp.CachePages)
 			for j := range jobs {
 				before := v.Reads
-				ops, err := idx.matchWindow(v, j.buf[:j.n], wp.Locality)
+				from := int64(-1)
+				if wp.Aligned {
+					from = j.at
+				}
+				ops, err := idx.matchWindowFrom(v, j.buf[:j.n], wp.Locality, from)
 				if err != nil {
 					j.err = err
 					close(j.done)
@@ -175749,7 +175761,8 @@ func srcLoadState(part []byte, k int64, st *[srcMTWords]uint32) error {
 // object's manifest, ETag and chunk list are those of an upload of the same bytes. Where ordinary storage costs
 // no more, that is what the object gets.
 const (
-	srcVersionAPI = 1
+	srcVersionAPI   = 2 // the newest request version accepted
+	srcVersionEdits = 2 // the first with EditBytes
 	// A source must save this much over the object's own compressed chunks: 10%, as the optimizer asks of any
 	// form, and a block for the record and representation it adds.
 	srcMinSaving = 4 << 10
@@ -175826,6 +175839,8 @@ type declaredObject struct {
 	chunks []chunkRef
 	md5    [md5.Size]byte
 	source bool  // an authority record serves the object from the source
+	edited bool  // a delta over the detached source serves it (DF136)
+	held   bool  // the content had an authority record before, which stays (DF136)
 	cost   int64 // recipe, checkpoints and record
 }
 
@@ -175844,33 +175859,12 @@ func (s *Store) declareSource(ctx context.Context, sp *SourceSpec, want [32]byte
 		return out, ctx.Err()
 	}
 	out.size = r.size
-	var parts [][]byte
-	rep := &repObject{Kind: repKindSource, Size: r.size}
-	if err := r.checkpoints(ctx.Err, func(b []byte) error {
-		b = bytes.Clone(b)
-		parts = append(parts, b)
-		rep.Members = append(rep.Members, repMember{Role: repStored, SHA: sha256.Sum256(b), Size: int64(len(b))})
-		out.cost += int64(len(b)) + packRecordBytes
-		return nil
-	}); err != nil {
-		return out, err
-	}
-	states := func(first int, k int64, st *[srcMTWords]uint32) error {
-		return srcLoadState(parts[first+int(k/srcMTPerPart)], k%srcMTPerPart, st)
-	}
-	if r.probe, err = r.probeSum(states); err != nil {
-		return out, err
-	}
-	rep.Recipe = r.marshal()
-	body, err := rep.marshal()
+	b, err := r.build(ctx)
 	if err != nil {
 		return out, err
 	}
-	if len(rep.Recipe) > srcMaxRecipe || len(body) > repDirectMax {
-		return out, fmt.Errorf("%w: recipe of %d bytes", errSource, len(body))
-	}
-	out.cost += int64(len(body)) + packRecordBytes + srcRecordEst
-	worth, err := srcWorth(&sourceReader{ctx: ctx, r: r, states: states}, out.cost, want)
+	out.cost = b.cost
+	worth, err := srcWorth(&sourceReader{ctx: ctx, r: r, states: b.states}, out.cost, want)
 	if err != nil {
 		return out, err
 	}
@@ -175879,43 +175873,99 @@ func (s *Store) declareSource(ctx context.Context, sp *SourceSpec, want [32]byte
 		if adopt {
 			return out, nil
 		}
-		ing, err := s.ingestStream(&sourceReader{ctx: ctx, r: r, states: states}, true, ingestOptions{size: r.size, expected: &xdBaseRef{SHA: want, Size: r.size}})
+		ing, err := s.ingestStream(&sourceReader{ctx: ctx, r: r, states: b.states}, true, ingestOptions{size: r.size, expected: &xdBaseRef{SHA: want, Size: r.size}})
 		out.chunks, out.md5 = ing.chunks, ing.etagMD5
 		return out, err
 	}
 	sink := s.newComponentSink()
 	defer sink.Abort()
-	for i, b := range parts {
-		if err := sink.add(rep.Members[i].SHA, b); err != nil {
-			return out, err
-		}
-	}
-	rid := sha256.Sum256(body)
-	if err := sink.add(rid, body); err != nil {
+	rec, err := b.stage(sink, want)
+	if err != nil {
 		return out, err
 	}
 	if err := sink.Flush(); err != nil {
 		return out, err
 	}
-	rec := &authRecord{SHA: want, Size: r.size, Gen: 1, Form: authFormRep,
-		Root: &repRoot{ManifestUUID: newUUIDv7(), ObjSHA: want, ObjSize: r.size, Rep: rid}}
 	if err := s.proveSource(ctx, rec, adopt, &out); err != nil {
 		return out, err
 	}
 	out.source = true
-	for try := 0; ; try++ {
-		cur, err := s.authLoad(want)
-		if err != nil {
-			return out, err
+	return out, s.publishSource(rec)
+}
+
+// srcBuilt is a recipe with everything its representation stores.
+type srcBuilt struct {
+	r     *srcRecipe
+	parts [][]byte // checkpoint components
+	body  []byte   // the representation
+	rid   [32]byte
+	cost  int64 // recipe, checkpoints and record
+}
+
+func (r *srcRecipe) build(ctx context.Context) (*srcBuilt, error) {
+	b := &srcBuilt{r: r}
+	rep := &repObject{Kind: repKindSource, Size: r.size}
+	err := r.checkpoints(ctx.Err, func(p []byte) error {
+		p = bytes.Clone(p)
+		b.parts = append(b.parts, p)
+		rep.Members = append(rep.Members, repMember{Role: repStored, SHA: sha256.Sum256(p), Size: int64(len(p))})
+		b.cost += int64(len(p)) + packRecordBytes
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	if r.probe, err = r.probeSum(b.states); err != nil {
+		return nil, err
+	}
+	rep.Recipe = r.marshal()
+	if b.body, err = rep.marshal(); err != nil {
+		return nil, err
+	}
+	if len(rep.Recipe) > srcMaxRecipe || len(b.body) > repDirectMax {
+		return nil, fmt.Errorf("%w: recipe of %d bytes", errSource, len(b.body))
+	}
+	b.rid = sha256.Sum256(b.body)
+	b.cost += int64(len(b.body)) + packRecordBytes + srcRecordEst
+	return b, nil
+}
+
+func (b *srcBuilt) states(first int, k int64, st *[srcMTWords]uint32) error {
+	return srcLoadState(b.parts[first+int(k/srcMTPerPart)], k%srcMTPerPart, st)
+}
+
+// stage hands the components to sink and returns the unpublished record that makes them the body named want.
+func (b *srcBuilt) stage(sink *componentSink, want [32]byte) (*authRecord, error) {
+	for _, p := range b.parts {
+		if err := sink.add(sha256.Sum256(p), p); err != nil {
+			return nil, err
 		}
+	}
+	if err := sink.add(b.rid, b.body); err != nil {
+		return nil, err
+	}
+	return &authRecord{SHA: want, Size: b.r.size, Gen: 1, Form: authFormRep,
+		Root: &repRoot{ManifestUUID: newUUIDv7(), ObjSHA: want, ObjSize: b.r.size, Rep: b.rid}}, nil
+}
+
+func srcSameRep(cur *authRecord, rid [32]byte) bool {
+	return cur != nil && cur.Form == authFormRep && cur.Root != nil && cur.Root.Rep == rid
+}
+
+// publishSource commits a proved source over whatever form its content has now. A source has depth 0, so
+// deltas over that content stay valid.
+func (s *Store) publishSource(rec *authRecord) error {
+	for try := 0; ; try++ {
+		cur, err := s.authLoad(rec.SHA)
+		if err != nil || srcSameRep(cur, rec.Root.Rep) { // declared before
+			return err
+		}
+		rec.Gen = 1
 		if cur != nil {
-			if cur.Form == authFormRep && cur.Root != nil && cur.Root.Rep == rid {
-				return out, nil // declared before
-			}
 			rec.Gen = cur.Gen + 1
 		}
 		if err = s.authPublish(rec); err == nil || !errors.Is(err, errAuthStale) || try == 3 {
-			return out, err
+			return err
 		}
 	}
 }
@@ -175927,14 +175977,23 @@ func (s *Store) proveSource(ctx context.Context, rec *authRecord, adopt bool, ou
 		_, _, err := s.authProveContext(ctx, rec, nil, 0)
 		return err
 	}
+	return s.proveInto(ctx, rec, nil, virtualSink{}, out)
+}
+
+// proveInto proves rec over the unpublished records pins and gives the chunks of its bytes to sink (nil: stores them).
+func (s *Store) proveInto(ctx context.Context, rec *authRecord, pins map[[32]byte]*authRecord, sink chunkSink, out *declaredObject) error {
 	pr, pw := io.Pipe()
 	proof := make(chan error, 1)
 	go func() {
-		_, _, err := s.authProveWithOutput(ctx, rec, nil, 0, pw)
+		_, _, err := s.authProveWithOutput(ctx, rec, pins, 0, pw)
 		pw.CloseWithError(err) // nil: end of the stream
 		proof <- err
 	}()
-	ing, err := s.ingestStream(pr, true, ingestOptions{size: rec.Size, noObject: true, sink: virtualSink{}})
+	opt := ingestOptions{size: rec.Size, noObject: true, sink: sink}
+	if sink == nil {
+		opt.expected = &xdBaseRef{SHA: rec.SHA, Size: rec.Size} // no chunk is published before the digest is right
+	}
+	ing, err := s.ingestStream(pr, true, opt)
 	pr.CloseWithError(errAuthMismatch) // the prover stops if the reader did
 	if perr := <-proof; perr != nil {
 		err = perr
@@ -175946,7 +176005,250 @@ func (s *Store) proveSource(ctx context.Context, rec *authRecord, adopt bool, ou
 	return err
 }
 
-// sourceRequest is the body of POST zeros3SourcePath.
+// ---- edited sources (DF136) ----
+
+// Data that began as a declared source and was edited since (gaps, corrections, inserted records, a measured column)
+// is stored as an ordinary windowed delta over the source's bytes. The base is a source record of its own, named by no
+// object: it lives while a delta over it does, and every edited version, key and bucket shares it. Nothing about this
+// is a new format: readers, gc, verify, transfer and the optimizer see a delta of depth 1.
+//
+// The producer finds the edits. It holds both the description and the file, and its matcher follows the source's own
+// diagonal, which a later search over stored bytes cannot know. The server searches nothing: it bounds the delta, proves
+// that it makes the named object out of a source with the named digest, and prices it.
+const (
+	srcMaxEdits  = 64 << 20 // bytes of a delta: a residual larger than this is an upload
+	srcMaxWindow = 1 << 20  // target bytes per frame, which bounds what a range read decodes
+)
+
+// sourceAt reads a recipe's bytes at any offset, concurrently.
+type sourceAt struct{ b *srcBuilt }
+
+func (a sourceAt) ReadAt(p []byte, off int64) (int, error) {
+	n := int(max(0, min(int64(len(p)), a.b.r.size-off)))
+	if err := a.b.r.read(p[:n], off, a.b.states); err != nil {
+		return 0, err
+	}
+	if n < len(p) {
+		return n, io.EOF
+	}
+	return n, nil
+}
+
+// edit fills req for file, made from what req.Source describes: a plain declaration if nothing was changed.
+func (req *sourceRequest) edit(ctx context.Context, file string) error {
+	f, err := os.Open(file)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	r, err := req.Source.recipe()
+	if err != nil {
+		return err
+	}
+	b, err := r.build(ctx)
+	if err != nil {
+		return err
+	}
+	edits, base, sum, err := srcEdits(b, f, st.Size())
+	if err != nil {
+		return err
+	}
+	req.SHA256 = hex.EncodeToString(sum[:])
+	if sum != base {
+		req.Version, req.edits, req.EditBytes = srcVersionEdits, edits, int64(len(edits))
+	}
+	return nil
+}
+
+// srcEdits is the delta of target over the source b, with the digests of both.
+func srcEdits(b *srcBuilt, target io.ReaderAt, size int64) (delta []byte, base, sum [32]byte, err error) {
+	if size < 1 || size > srcMaxSize {
+		return nil, base, sum, fmt.Errorf("%w: %d bytes", errSource, size)
+	}
+	wp := authWParams(min(runtime.GOMAXPROCS(0), 8), b.r.size)
+	wp.Window = srcMaxWindow
+	wp.Coded, wp.Resid, wp.Demote = true, true, true
+	// Changes in place are the rule: stay on the diagonal, and take any 4 equal bytes on it before a new one.
+	wp.Aligned, wp.Locality, wp.Anchor.MinCopy = true, 32, 4
+	idx, err := dwDcoreBuildWIndex(sourceAt{b}, b.r.size, wp.Anchor, wp.Workers, nil)
+	if err != nil {
+		return nil, base, sum, err
+	}
+	var plain, coded limitedBuffer
+	if _, err = dwDcoreWEncode(&plain, target, size, sourceAt{b}, b.r.size, idx, wp); err != nil {
+		return nil, base, sum, err
+	}
+	delta = plain.Bytes()
+	ok, err := dwDcoreWRecode(&coded, delta, xdCoders{static: true}, 0, 0)
+	if ok {
+		delta = coded.Bytes()
+	}
+	if err == nil {
+		var w *dwDcoreWRecord
+		if w, err = dwDcoreOpenWRecord(bytes.NewReader(delta), int64(len(delta))); err == nil {
+			sum = w.SHA
+		}
+	}
+	return delta, idx.SHA, sum, err
+}
+
+// limitedBuffer collects a delta up to srcMaxEdits.
+type limitedBuffer struct{ bytes.Buffer }
+
+func (b *limitedBuffer) Write(p []byte) (int, error) {
+	if b.Len()+len(p) > srcMaxEdits {
+		return 0, fmt.Errorf("%w: the edits exceed %d bytes, upload the object instead", errSource, srcMaxEdits)
+	}
+	return b.Buffer.Write(p)
+}
+
+// priceSink prices the chunks of a stream as srcWorth does, until they cost more than need.
+type priceSink struct {
+	need, sum int64
+	seen      map[[32]byte]struct{}
+}
+
+func (p *priceSink) Put(sum [32]byte, chunk []byte) error {
+	if p.sum > p.need {
+		return nil
+	}
+	if _, dup := p.seen[sum]; !dup {
+		p.seen[sum] = struct{}{}
+		p.sum += packPriceLen(chunk) + packRecordBytes
+	}
+	return nil
+}
+func (p *priceSink) Flush() error { return nil }
+func (p *priceSink) Abort()       {}
+
+// declareEdited makes the body named want readable as edits over the source sp describes. Content that has an authority
+// record keeps it: deltas may rest on it, and the optimizer chose it knowing more. Otherwise as declareSource.
+func (s *Store) declareEdited(ctx context.Context, sp *SourceSpec, edits []byte, want [32]byte, adopt bool) (declaredObject, error) {
+	var out declaredObject
+	r, err := sp.recipe()
+	if err != nil {
+		return out, err
+	}
+	w, err := dwDcoreOpenWRecord(bytes.NewReader(edits), int64(len(edits)))
+	if err != nil || len(edits) > srcMaxEdits || w.Size < 1 || w.Size > srcMaxSize || w.maxWindow > srcMaxWindow || w.BaseSize != r.size || w.BaseSHA == want {
+		return out, fmt.Errorf("%w: edits are not a delta over the source", errSource)
+	}
+	if w.SHA != want {
+		return out, errAuthMismatch
+	}
+	select {
+	case srcSlots <- struct{}{}:
+		defer func() { <-srcSlots }()
+	case <-ctx.Done():
+		return out, ctx.Err()
+	}
+	out.size = w.Size
+	b, err := r.build(ctx)
+	if err != nil {
+		return out, err
+	}
+	sink := s.newComponentSink()
+	defer sink.Abort()
+	base, err := b.stage(sink, w.BaseSHA)
+	if err != nil {
+		return out, err
+	}
+	pw := &authPieceWriter{sink: componentChunks{sink}, buf: make([]byte, 0, xdPieceSize)}
+	if err := w.copyTo(pw, edits); err != nil {
+		return out, err
+	}
+	pieces, err := pw.finish()
+	if err != nil {
+		return out, err
+	}
+	rec := &authRecord{SHA: want, Size: w.Size, Gen: 1, Form: authFormDelta, Depth: 1, Bases: []xdBaseRef{{w.BaseSHA, w.BaseSize}}, Pieces: pieces}
+	out.cost = int64(len(edits)) + int64(len(pieces))*packRecordBytes + srcRecordEst
+	cur, err := s.authLoad(w.BaseSHA)
+	if err != nil {
+		return out, err
+	}
+	declared := srcSameRep(cur, b.rid)
+	if !declared {
+		out.cost += b.cost
+	}
+	pins := map[[32]byte]*authRecord{w.BaseSHA: base}
+	price := &priceSink{need: (out.cost + srcMinSaving) * 10 / 9, seen: map[[32]byte]struct{}{}}
+	if err := s.proveInto(ctx, rec, pins, price, &out); err != nil {
+		if errors.Is(err, errAuthCorrupt) || errors.Is(err, errDelta) { // what was read is the request's own delta, just staged
+			err = fmt.Errorf("%w: %v", errSource, err)
+		}
+		return out, err
+	}
+	if cur, err = s.authLoad(want); err != nil || cur != nil {
+		out.held = cur != nil
+		return out, err
+	}
+	if price.sum <= price.need {
+		out.cost = 0
+		if adopt {
+			return out, nil
+		}
+		return out, s.proveInto(ctx, rec, pins, nil, &out)
+	}
+	if !declared { // the delta proved only the bytes it copies
+		if _, _, err := s.authProveContext(ctx, base, nil, 0); err != nil {
+			return out, err
+		}
+	}
+	out.edited = true
+	for try := 0; ; try++ {
+		if err := s.publishSource(base); err != nil {
+			return out, err
+		}
+		switch err = s.authPublish(rec); {
+		case errors.Is(err, errAuthStale): // another request or the optimizer gave the content a form meanwhile
+			out.edited, out.held = false, true
+			return out, nil
+		case errors.Is(err, errAuthMissing) && try < 3: // the base was collected before anything rested on it
+		default:
+			return out, err
+		}
+	}
+}
+
+// componentChunks is a componentSink where a chunkSink is asked for.
+type componentChunks struct{ *componentSink }
+
+func (c componentChunks) Put(sum [32]byte, p []byte) error { return c.add(sum, p) }
+
+// copyTo writes the record blob to dst with its units (directories, segments, frame table) aligned as the encoder aligns them.
+func (w *dwDcoreWRecord) copyTo(dst *authPieceWriter, blob []byte) error {
+	at := int64(0)
+	unit := func(end int64) {
+		if end > at {
+			dst.align(end - at)
+			dst.Write(blob[at:end]) // finish reports a failed write
+			at = end
+		}
+	}
+	unit(int64(len(dwDcore_wMagic)))
+	dst.align(-1)
+	for i, f := range w.frames {
+		if w.segmented {
+			dir, err := w.segments(i)
+			if err != nil {
+				return fmt.Errorf("%w: %v", errSource, err)
+			}
+			for _, sg := range dir {
+				unit(sg.poff)
+			}
+		}
+		unit(w.pstart[i] + f.plen)
+	}
+	unit(int64(len(blob)))
+	return dst.err
+}
+
+// sourceRequest is the body of POST zeros3SourcePath; EditBytes of binary edits follow the JSON.
 type sourceRequest struct {
 	Version      int               `json:"source_version"`
 	Bucket       string            `json:"bucket"`
@@ -175958,9 +176260,14 @@ type sourceRequest struct {
 	Metadata     map[string]string `json:"metadata,omitempty"`
 	ExpectAbsent bool              `json:"expect_absent,omitempty"`
 	ExpectedETag string            `json:"expected_etag,omitempty"`
+	// EditBytes (version 2) is the length of a windowed delta that makes the object out of Source's bytes (declareEdited).
+	EditBytes int64 `json:"edit_bytes,omitempty"`
+
+	edits []byte
 }
 
-// sourceResponse answers it. Stored is "source" or "ordinary".
+// sourceResponse answers it. Stored is "source", "edited" (a delta over the source), "held" (the content already had a
+// form of its own, which stays) or "ordinary".
 type sourceResponse struct {
 	syncCommitResponse
 	Stored      string `json:"stored"`
@@ -175976,7 +176283,13 @@ func (srv *Server) handleSource(w http.ResponseWriter, ctx context.Context, body
 		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", "invalid source declaration")
 		return
 	}
-	if req.Version != srcVersionAPI {
+	if n := req.EditBytes; n != 0 {
+		if req.edits = body[d.InputOffset():]; n < 0 || int64(len(req.edits)) != n || req.Version < srcVersionEdits {
+			writeSyncError(w, http.StatusBadRequest, "MalformedRequest", "the edits do not have the declared length")
+			return
+		}
+	}
+	if req.Version < 1 || req.Version > srcVersionAPI {
 		writeSyncError(w, http.StatusNotImplemented, "UnsupportedProtocol", "unsupported source declaration version")
 		return
 	}
@@ -176005,7 +176318,12 @@ func (srv *Server) handleSource(w http.ResponseWriter, ctx context.Context, body
 		writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
 		return
 	}
-	obj, err := srv.store.declareSource(ctx, &req.Source, want, req.Adopt)
+	var obj declaredObject
+	if req.EditBytes != 0 {
+		obj, err = srv.store.declareEdited(ctx, &req.Source, req.edits, want, req.Adopt)
+	} else {
+		obj, err = srv.store.declareSource(ctx, &req.Source, want, req.Adopt)
+	}
 	switch {
 	case errors.Is(err, errSource), errors.Is(err, errRepUnsupported):
 		writeSyncError(w, http.StatusBadRequest, "InvalidSource", err.Error())
@@ -176018,7 +176336,12 @@ func (srv *Server) handleSource(w http.ResponseWriter, ctx context.Context, body
 		return
 	}
 	resp := sourceResponse{Stored: "ordinary", SourceBytes: obj.cost}
-	if obj.source {
+	switch {
+	case obj.held:
+		resp.Stored = "held"
+	case obj.edited:
+		resp.Stored = "edited"
+	case obj.source:
 		resp.Stored = "source"
 	}
 	if held != nil {
@@ -176037,7 +176360,7 @@ func (srv *Server) handleSource(w http.ResponseWriter, ctx context.Context, body
 // runSource is `zeros3 source put|adopt`: the producer's side of a declaration.
 func runSource(args []string) {
 	if len(args) == 0 || args[0] != "put" && args[0] != "adopt" {
-		fmt.Fprintln(os.Stderr, "zeros3: usage: zeros3 source put|adopt -recipe FILE (-file OUTPUT | -sha256 HEX) s3://BUCKET/KEY")
+		fmt.Fprintln(os.Stderr, "zeros3: usage: zeros3 source put|adopt (-recipe FILE (-file OUTPUT | -sha256 HEX) | -from FILE -file EDITED) s3://BUCKET/KEY")
 		os.Exit(2)
 	}
 	fs := flag.NewFlagSet("source "+args[0], flag.ExitOnError)
@@ -176046,22 +176369,24 @@ func runSource(args []string) {
 	secretKey := fs.String("secret-key", defaultSecretAccessKey, "secret access key (default: AWS_SECRET_ACCESS_KEY)")
 	region := fs.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
 	recipe := fs.String("recipe", "", "JSON description of the source, written by the producer of the bytes")
-	file := fs.String("file", "", "the producer's own output, hashed here and not sent")
+	from := fs.String("from", "", "JSON description of what -file was made from: the differences are found here and sent")
+	file := fs.String("file", "", "the producer's own output, read here and not sent")
 	sum := fs.String("sha256", "", "SHA-256 of the producer's output, instead of -file")
 	contentType := fs.String("content-type", "", "put: content type")
 	fs.Parse(args[1:])
 	*accessKey = envOverride(fs, "access-key", envAWSAccessKeyID, *accessKey)
 	*secretKey = envOverride(fs, "secret-key", envAWSSecretAccessKey, *secretKey)
 	*region = envOverride(fs, "region", envAWSRegion, *region)
-	if fs.NArg() != 1 || *recipe == "" || (*file == "") == (*sum == "") {
-		fmt.Fprintln(os.Stderr, "zeros3: source needs -recipe, one of -file and -sha256, and one s3:// URI")
+	if fs.NArg() != 1 || (*recipe == "") == (*from == "") || (*file == "") == (*sum == "") || *from != "" && *file == "" {
+		fmt.Fprintln(os.Stderr, "zeros3: source needs -recipe with one of -file and -sha256, or -from with -file, and one s3:// URI")
 		os.Exit(2)
 	}
 	bucket, key, err := parseS3URI(fs.Arg(0))
 	if err != nil {
 		log.Fatalf("zeros3: source: %v", err)
 	}
-	req := sourceRequest{Version: srcVersionAPI, Bucket: bucket, Key: key, SHA256: *sum, Adopt: args[0] == "adopt", ContentType: *contentType}
+	req := sourceRequest{Version: 1, Bucket: bucket, Key: key, SHA256: *sum, Adopt: args[0] == "adopt", ContentType: *contentType}
+	*recipe = cmp.Or(*recipe, *from)
 	text, err := os.ReadFile(*recipe)
 	if err == nil {
 		err = json.Unmarshal(text, &req.Source)
@@ -176072,7 +176397,11 @@ func runSource(args []string) {
 	if err != nil {
 		log.Fatalf("zeros3: source: %s: %v", *recipe, err)
 	}
-	if *file != "" {
+	if *from != "" {
+		if err := req.edit(context.Background(), *file); err != nil {
+			log.Fatalf("zeros3: source: %s: %v", *file, err)
+		}
+	} else if *file != "" {
 		f, err := os.Open(*file)
 		h := sha256.New()
 		if err == nil {
@@ -176097,6 +176426,7 @@ func postSource(cfg syncClientConfig, req *sourceRequest) (out sourceResponse, e
 	if err != nil {
 		return out, err
 	}
+	body = append(body, req.edits...)
 	resp, err := cfg.signAndDoStream(context.Background(), http.MethodPost, zeros3SourcePath, body, map[string]string{"Content-Type": "application/json"})
 	if err != nil {
 		return out, err
