@@ -1,7 +1,7 @@
 # DF125 state
 
 - Status: ACTIVE (sole owner, own integrator and publisher).
-- Owner token: df125-8af60aaad8fc. Lease expires 2026-12-22T05:23:02Z (UTC), renewed by STATE commits.
+- Owner token: df125-8af60aaad8fc. Lease expires 2026-12-22T05:49:49Z (UTC), renewed by STATE commits.
 - Baseline pin: research/next f6020da0439d4ae0cfb017bd66b943afba88cefd (DF123/124 complete, leases released),
   engine blob 9ad1f5781e42094dc7573beacee8df0a469fac7a.
 - Dot input: audit/dot 0991411e1e4baea7daa3624cc4c188c5354638d4, 25-part consolidation patch (sha256 409f63c4...).
@@ -32,6 +32,7 @@
 - ENGINE FROZEN AGAIN for the holdout at this commit unless a defect is found. No tuning on holdout results.
 - Holdout measured (raw/panel-hold): life (DF124, recon, final, RustFS, versitygw, repeats), backup tools, serve,
   LIST check. Final vs recon: maintenance CPU 154/163 vs 372/343 s, plan cache 9.9 vs 34.8 MB, authoritative equal.
-- Running: foreground-interference lane (raw/panel-hold/fg.jsonl), then DF28/DF54/DF124/final on the DF20 history
-  (raw/panel-dev/long-term.jsonl). Then README, focused tests on the frozen tree, `validate.sh fast` and `authority`
-  once each, publish.
+- The interference lane showed a defect of this batch: online slices matched on every processor and foreground p99
+  went from 3-4 to 12-14 ms. Reproduced and fixed on dev (raw/panel-dev/fg-workers.jsonl: half the processors, same
+  slice time). Engine frozen a third time; only the affected holdout cells (life final, fg) are remeasured.
+- Next: README, focused checks done in both modes, `validate.sh fast` and `authority` once each, publish.
