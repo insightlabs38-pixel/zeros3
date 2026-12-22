@@ -1,0 +1,28 @@
+normal (pass / skip / shards)
+442
+skip 25
+PASS
+PASS
+PASS
+PASS
+retire-all
+355
+      4 FAIL
+      1 --- FAIL: TestAuthoritySeekableCodecReplay (0.10s)
+      1 --- FAIL: TestAuthorityPlanCacheNeverHidesPhysicalCorruption (0.16s)
+      1 --- FAIL: TestAuthorityOptInCodecReplay (0.32s)
+      1 --- FAIL: TestAuthorityFeatureUpgradeMarksReach (0.74s)
+      1 --- FAIL: TestAuthorityEquivDifferential (0.61s)
+      1 --- FAIL: TestAuthorityDF115HardPageMemo (0.04s)
+      1 --- FAIL: TestAuthorityDF114ComposedLifecycle (0.06s)
+      1 --- FAIL: TestAuthorityDF112SSTRepReadPricing (0.41s)
+      1 --- FAIL: TestAuthorityDF110ModelRanges (1.44s)
+      1 --- FAIL: TestAuthorityConcurrentRangedReadsSharedCaches (0.38s)
+skip 17
+FAIL
+FAIL
+FAIL
+FAIL
+the ten on the baseline engine, retire-all: 10 fail
+zeros3_test.go read paths: normal 261 pass 0 fail, retire-all 261 pass 0 fail
+race: 0 reports, PASS
