@@ -376,3 +376,71 @@ func TestDF127MiB(t *testing.T) {
 	pprof.StopCPUProfile()
 	t.Logf("%.0f GET/s, stats %+v", float64(k)/d.Seconds(), srv.store.ccache.stats())
 }
+
+// TestDF127Sparse: how the copies of one target window spread over a nested base: per 4 MiB window, the base bytes
+// wanted and the bytes of the units (of several sizes) that hold them.
+func TestDF127Sparse(t *testing.T) {
+	s, l := df127Objects(t)
+	for _, lm := range l {
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		c := s.newAuthScanCtx()
+		b, _, err := c.body(sha, 0, 1)
+		mustOK(t, err)
+		var all []xdOp
+		var bases []authBody
+		segs := 0
+		switch x := b.(type) {
+		case *authDeltaBody:
+			bases = x.bases
+			for i := range x.hdr.frames {
+				ops, err := x.decodeFrame(i)
+				mustOK(t, err)
+				all = append(all, slices.Clone(ops)...)
+			}
+		case *authWinBody:
+			bases = x.bases
+			for i := range x.wr.frames {
+				sg, _ := x.wr.segments(i)
+				segs += len(sg)
+				for at := x.wr.tstart[i]; at < x.wr.tstart[i]+x.wr.frames[i].tlen; {
+					ops, err := x.unit(i, at, false)
+					mustOK(t, err)
+					all = append(all, slices.Clone(ops)...)
+					at = ops[len(ops)-1].tpos + ops[len(ops)-1].n
+				}
+			}
+		}
+		units := []int64{1 << 12, 1 << 14, 1 << 16, 1 << 17, 1 << 20}
+		var copied, n int64
+		tot := make([]int64, len(units))
+		seen := make([]map[int64]bool, len(units))
+		win := int64(-1)
+		for _, o := range all {
+			if o.tpos>>22 != win {
+				win = o.tpos >> 22
+				for i := range seen {
+					seen[i] = map[int64]bool{}
+				}
+			}
+			if o.base < 0 || !authLongBody(bases[o.base]) {
+				continue
+			}
+			copied += o.n
+			n++
+			for i, u := range units {
+				for k := o.off / u; k <= (o.off+o.n-1)/u; k++ {
+					if !seen[i][k<<8|int64(o.base)] {
+						seen[i][k<<8|int64(o.base)] = true
+						tot[i] += u
+					}
+				}
+			}
+		}
+		line := ""
+		for i, u := range units {
+			line += fmt.Sprintf(" u%dK=%.0f", u>>10, float64(tot[i])/1e6)
+		}
+		fmt.Printf("SPARSE\t%s\tMB=%.0f segs=%d copies=%d copied=%.0f unitMB:%s\n", lm.key, float64(lm.man.TotalLength)/1e6, segs, n, float64(copied)/1e6, line)
+		c.close()
+	}
+}

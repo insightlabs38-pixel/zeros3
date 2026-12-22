@@ -28,9 +28,15 @@ func df127Exact(t *testing.T, name string, c *authCtx, b authBody, want []byte, 
 	x := &authLong{c: c}
 	c.fan = true
 	n := int64(len(want))
-	for k := range 12 {
+	for k := range 15 {
 		exts := []authLongExt{{0, make([]byte, n)}}
-		if k > 0 {
+		if k >= 12 { // many short extents, several of them in one program unit, few of any base unit's blocks
+			exts = nil
+			for off := r.Int64N(1 + n/50); off < n; off += r.Int64N(1 + n/50) {
+				e := authLongExt{off, make([]byte, 1+r.Int64N(min(n-off, 300)))}
+				exts, off = append(exts, e), off+int64(len(e.p))
+			}
+		} else if k > 0 {
 			exts = nil
 			for off := r.Int64N(n); off < n && len(exts) < 9; off += r.Int64N(1 + n/6) {
 				e := authLongExt{off, make([]byte, 1+r.Int64N(min(n-off, 1+n/4)))}
@@ -142,6 +148,47 @@ func TestDF127WindowsEqualOriginals(t *testing.T) {
 		<-blockDecodeHelpers
 	}
 	df127Idle(t)
+}
+
+// TestDF127SparseUnits: the part of a base unit that copies read holds every byte they read, in whole blocks, and is
+// used only when it is less than half of the unit.
+func TestDF127SparseUnits(t *testing.T) {
+	r := rand.New(rand.NewPCG(127, 9))
+	parts, whole := 0, 0
+	for range 400 {
+		unit := genRandomBytes(r.Int64(), 1+r.IntN(1<<20))
+		cs := make([]authLongCopy, 1+r.IntN(60))
+		for i := range cs {
+			src := r.IntN(len(unit))
+			cs[i] = authLongCopy{src: uint32(src), n: uint32(1 + r.IntN(min(len(unit)-src, 9000)))}
+			if i%3 == 0 {
+				cs[i].n |= authLongRes
+			}
+		}
+		p := authLongPartOf(cs, int64(len(unit)))
+		if p == nil {
+			whole++
+			continue
+		}
+		parts++
+		var got []byte
+		for _, run := range p.runs {
+			got = append(got, unit[run[0]:run[1]]...)
+		}
+		if int64(len(got)) != p.size || 2*p.size >= int64(len(unit)) {
+			t.Fatalf("part of %d bytes holds %d of %d", p.size, len(got), len(unit))
+		}
+		for _, c := range cs {
+			n := c.n &^ authLongRes
+			at := p.at[c.src>>authLongSparse] + c.src&(1<<authLongSparse-1)
+			if !bytes.Equal(got[at:at+n], unit[c.src:c.src+n]) {
+				t.Fatalf("copy of %d bytes at %d is elsewhere in the part", n, c.src)
+			}
+		}
+	}
+	if parts < 50 || whole < 50 {
+		t.Fatalf("%d parts, %d whole units", parts, whole)
+	}
 }
 
 // TestDF127ApplyResidual: the eight-byte sums equal byte sums at every length and alignment.

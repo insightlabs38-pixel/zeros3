@@ -13,5 +13,6 @@
   stored bytes unchanged. Dev, canonical echarts tgz / sqlalchemy wheels: warm 0.73x / 0.52x, first byte 0.19x / 0.18x.
 - DF126 (df15c14f) is reviewed and merged. The combined engine is frozen: source map and producer sums regenerated, long
   reads leave one core to other requests while such arrive. Race and retire-all checks of the changed paths pass.
-- Remaining: held-out store and A/B, read-cost signal, README, IDEAS, raw; then one fast, then one authority gate,
-  publication.
+- The first held-out run found a regression (100 MB ELF, depth 2: 2.5x CPU). Sparse units ("authLongPart") fix it; the
+  engine is frozen again. That set now counts as development data; corpora.tsv has a second one, fixed before its fetch.
+- Remaining: A/B on the second set, read-cost signal, README, raw; then one fast, then one authority gate, publication.

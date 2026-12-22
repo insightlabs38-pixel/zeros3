@@ -136,17 +136,17 @@ import (
 //    81553    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    82433    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   102474    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   115937    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   124273    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   125410    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   126847    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   128079    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   129534    Verified decoded-window cache (B9)
-//   131820    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   133176    Windowed and estimated similarity deltas (extracted dcore)
-//   135435    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   143598    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   149870    CLI dispatch, HTTP server/startup, and main
+//   116042    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   124378    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   125515    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   126952    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   128184    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   129639    Verified decoded-window cache (B9)
+//   131925    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   133281    Windowed and estimated similarity deltas (extracted dcore)
+//   135540    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   143703    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   149975    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -107410,7 +107410,9 @@ func (c *authCountWriter) Write(p []byte) (int, error) { c.n += int64(len(p)); r
 //     the window at once; COPYs become 20-byte records naming a base unit (a piece of a pin, a frame of a delta).
 //  2. The records are grouped by base unit. Each unit is fetched once and all its bytes the window needs are
 //     scattered, in parallel over units: their destinations are disjoint. The units of a base that is a delta are
-//     produced by the same two steps, a bounded batch at a time.
+//     produced by the same two steps, a bounded batch at a time. Of a unit the window uses less than half of, only
+//     the blocks it uses are produced: the copies of a large executable touch most of its base in every window, a
+//     few bytes at a time, and whole units made 2.2 GB of pieces for a 100 MB read (now 0.4).
 //
 // The contract is that of the path it replaces. Base and envelope pieces are read through authCtx.readPiece and
 // hashed whole; every program is validated by the same decoders; a windowed frame produced whole is checked
@@ -107432,6 +107434,7 @@ const (
 	authLongKeep   = 4 << 20   // bytes of produced base units a request keeps
 	authLongDecode = 2 << 20   // target bytes whose programs one step decodes
 	authLongBlock  = 256 << 10 // unit of a base read through ReadAt, and of a frame longer than authLongBatch
+	authLongSparse = 12        // log2 of the blocks a sparsely used unit is produced in
 	authLongTails  = 4         // programs kept for the next window or batch that continues them
 )
 
@@ -107725,10 +107728,11 @@ type authLongUnit struct {
 	frame, seg int32
 	tpos, tlen int64
 	sg         dwDcore_seg
-	ext        int
+	ext        int  // the first extent it overlaps
+	last       bool // of those listed: the next window or batch may go on inside it
 }
 
-// units lists the program units of d that exts overlap, per extent in target order.
+// units lists the program units of d that exts overlap, in target order.
 func (x *authLong) units(d authBody, exts []authLongExt) ([]authLongUnit, error) {
 	var us []authLongUnit
 	switch d := d.(type) {
@@ -107736,18 +107740,25 @@ func (x *authLong) units(d authBody, exts []authLongExt) ([]authLongUnit, error)
 		fs := d.hdr.frames
 		for k, e := range exts {
 			i := sort.Search(len(fs), func(i int) bool { return fs[i].tpos > e.off }) - 1
+			if len(us) > 0 {
+				i = max(i, int(us[len(us)-1].frame)+1)
+			}
 			for ; i < len(fs) && fs[i].tpos < e.off+int64(len(e.p)); i++ {
 				us = append(us, authLongUnit{frame: int32(i), tpos: fs[i].tpos, tlen: fs[i].span, ext: k})
 			}
 		}
 	case *authWinBody:
 		for k, e := range exts {
-			for i := d.wr.frameAt(e.off); i < len(d.wr.frames) && d.wr.tstart[i] < e.off+int64(len(e.p)); i++ {
+			i := d.wr.frameAt(e.off)
+			if len(us) > 0 {
+				i = max(i, int(us[len(us)-1].frame)+1)
+			}
+			for ; i < len(d.wr.frames) && d.wr.tstart[i] < e.off+int64(len(e.p)); i++ {
 				us = append(us, authLongUnit{frame: int32(i), tpos: d.wr.tstart[i], tlen: d.wr.frames[i].tlen, ext: k})
 			}
 		}
 		if !d.wr.segmented {
-			return us, nil
+			break
 		}
 		dirs := make([][]dwDcore_seg, len(us))
 		if err := x.each(len(us), func(i int, _ *packHandles) (err error) {
@@ -107758,14 +107769,20 @@ func (x *authLong) units(d authBody, exts []authLongExt) ([]authLongUnit, error)
 		}
 		segs := make([]authLongUnit, 0, 8*len(us))
 		for i, u := range us {
-			e := exts[u.ext]
+			k := u.ext
 			for j, sg := range dirs[i] {
-				if sg.tpos+sg.tlen > e.off && sg.tpos < e.off+int64(len(e.p)) {
-					segs = append(segs, authLongUnit{u.frame, int32(j + 1), sg.tpos, sg.tlen, sg, u.ext})
+				for k < len(exts) && exts[k].off+int64(len(exts[k].p)) <= sg.tpos {
+					k++
+				}
+				if k < len(exts) && sg.tpos+sg.tlen > exts[k].off {
+					segs = append(segs, authLongUnit{frame: u.frame, seg: int32(j + 1), tpos: sg.tpos, tlen: sg.tlen, sg: sg, ext: k})
 				}
 			}
 		}
 		us = segs
+	}
+	if len(us) > 0 {
+		us[len(us)-1].last = true
 	}
 	return us, nil
 }
@@ -107908,7 +107925,7 @@ func (x *authLong) readAt(b authBody, p []byte, off int64) error {
 	}
 	at := authLongStarts(b)
 	for i := authLongFind(at, off); len(p) > 0; i++ {
-		us, err := x.produce(b, at, []int{i})
+		us, err := x.produce(b, at, []int{i}, nil)
 		if err != nil {
 			return err
 		}
@@ -107961,8 +107978,12 @@ func (x *authLong) step(d authBody, in *authLongBases, u authLongUnit, exts []au
 	if err != nil {
 		return nil, err
 	}
-	e := exts[u.ext]
-	lo, hi := max(u.tpos, e.off), min(u.tpos+u.tlen, e.off+int64(len(e.p)))
+	ei := u.ext // the first extent that ends after the operations seen
+	last := ei
+	for last+1 < len(exts) && exts[last+1].off < u.tpos+u.tlen {
+		last++
+	}
+	lo, hi := max(u.tpos, exts[ei].off), min(u.tpos+u.tlen, exts[last].off+int64(len(exts[last].p)))
 	n := len(ops)
 	if pr != nil {
 		n = len(pr.rel)
@@ -107970,15 +107991,9 @@ func (x *authLong) step(d authBody, in *authLongBases, u authLongUnit, exts []au
 	cs := make([]authLongCopy, 0, n+n/8+8)
 	var hint [xdMaxBases]int
 	done := lo
-	op := func(tpos, n int64, base int, off int64, data []byte) error {
-		a, b := max(tpos, lo), min(tpos+n, hi)
-		if a >= b {
-			return nil
-		}
-		if a != done || base >= len(in.bases) {
-			return errDelta
-		}
-		done = b
+	// put executes the bytes [a, b) of an operation, all inside extent k.
+	put := func(k int, a, b, tpos int64, base int, off int64, data []byte) error {
+		e := &exts[k]
 		dst := e.p[a-e.off : b-e.off]
 		if data != nil {
 			copy(dst, data[a-tpos:])
@@ -107996,20 +108011,39 @@ func (x *authLong) step(d authBody, in *authLongBases, u authLongUnit, exts []au
 			}
 		}
 		for left, to := b-a, a-e.off; ; i++ {
-			k := min(left, at[i+1]-off)
-			c := authLongCopy{uint32(off - at[i]), uint32(to), uint32(k), uint32(in.first[base] + i), uint32(u.ext)}
+			m := min(left, at[i+1]-off)
+			c := authLongCopy{uint32(off - at[i]), uint32(to), uint32(m), uint32(in.first[base] + i), uint32(k)}
 			if data != nil {
 				c.n |= authLongRes
 			}
 			cs = append(cs, c)
-			if left -= k; left == 0 {
+			if left -= m; left == 0 {
 				break
 			}
-			if off, to = off+k, to+k; i+2 >= len(at) {
+			if off, to = off+m, to+m; i+2 >= len(at) {
 				return errDelta
 			}
 		}
 		hint[base] = i
+		return nil
+	}
+	op := func(tpos, n int64, base int, off int64, data []byte) error {
+		a, b := max(tpos, lo), min(tpos+n, hi)
+		if a >= b {
+			return nil
+		}
+		if a != done || base >= len(in.bases) {
+			return errDelta
+		}
+		done = b
+		for exts[ei].off+int64(len(exts[ei].p)) <= a {
+			ei++
+		}
+		for k := ei; k <= last && exts[k].off < b; k++ {
+			if err := put(k, max(a, exts[k].off), min(b, exts[k].off+int64(len(exts[k].p))), tpos, base, off, data); err != nil {
+				return err
+			}
+		}
 		return nil
 	}
 	if pr != nil {
@@ -108041,7 +108075,7 @@ func (x *authLong) step(d authBody, in *authLongBases, u authLongUnit, exts []au
 	if done != hi {
 		return nil, errDelta
 	}
-	if ops != nil && hi < u.tpos+u.tlen { // the next window or batch starts inside this unit
+	if ops != nil && u.last && hi < u.tpos+u.tlen { // the next window or batch starts inside this unit
 		key := authLongKey{d, u.frame, u.seg}
 		x.mu.Lock()
 		if !slices.ContainsFunc(x.tails, func(t authLongTail) bool { return t.k == key }) {
@@ -108105,18 +108139,36 @@ func (x *authLong) scatter(in *authLongBases, held [][]authLongCopy, n int, exts
 			}
 			continue
 		}
+		own := authLongBody(b)
 		for len(need) > 0 {
-			k, size := 1, at[need[0]+1]-at[need[0]]
-			for k < len(need) && size+at[need[k]+1]-at[need[k]] <= authLongBatch {
-				size += at[need[k]+1] - at[need[k]]
-				k++
+			var parts []*authLongPart
+			size, k := int64(0), 0
+			for ; k < len(need); k++ {
+				n := at[need[k]+1] - at[need[k]]
+				var part *authLongPart
+				if own {
+					if part = authLongPartOf(of(first+need[k]), n); part != nil {
+						n = part.size
+					}
+				}
+				if k > 0 && size+n > authLongBatch {
+					break
+				}
+				size, parts = size+n, append(parts, part)
 			}
-			us, err := x.produce(b, at, need[:k])
+			us, err := x.produce(b, at, need[:k], parts)
 			if err != nil {
 				return err
 			}
 			if err := x.each(k, func(i int, _ *packHandles) error {
-				authLongApply(of(first+need[i]), us[i], exts)
+				cs := of(first + need[i])
+				if p := parts[i]; p != nil {
+					for j := range cs {
+						c := &cs[j]
+						c.src = p.at[c.src>>authLongSparse] + c.src&(1<<authLongSparse-1)
+					}
+				}
+				authLongApply(cs, us[i], exts)
 				return nil
 			}); err != nil {
 				return err
@@ -108148,14 +108200,67 @@ func authLongApply(cs []authLongCopy, src []byte, exts []authLongExt) {
 	}
 }
 
-// produce returns the units need of the base b, whose unit starts are at: kept ones, and the others whole.
-func (x *authLong) produce(b authBody, at []int64, need []int) ([][]byte, error) {
+// authLongPart is the part of a base unit that some copies read: whole blocks, closed up.
+type authLongPart struct {
+	at   []uint32 // per block of the unit, where it is in the part
+	runs [][2]int64
+	size int64
+}
+
+// authLongPartOf returns what cs read of a unit of n bytes, or nil when that is half of it or more.
+func authLongPartOf(cs []authLongCopy, n int64) *authLongPart {
+	const block = 1 << authLongSparse
+	if n < 4*block {
+		return nil
+	}
+	p := &authLongPart{at: make([]uint32, (n+block-1)/block)}
+	for i := range cs {
+		c := &cs[i]
+		for k := c.src >> authLongSparse; k <= (c.src+c.n&^authLongRes-1)>>authLongSparse; k++ {
+			p.at[k] = 1
+		}
+	}
+	for k := range p.at {
+		if p.at[k] == 0 {
+			continue
+		}
+		p.at[k] = uint32(p.size)
+		lo := int64(k) * block
+		hi := min(lo+block, n)
+		if m := len(p.runs); m > 0 && p.runs[m-1][1] == lo {
+			p.runs[m-1][1] = hi
+		} else {
+			p.runs = append(p.runs, [2]int64{lo, hi})
+		}
+		if p.size += hi - lo; 2*p.size >= n {
+			return nil
+		}
+	}
+	return p
+}
+
+// produce returns the units need of the base b, whose unit starts are at: kept ones, those with a part only in that
+// part (nil in parts afterwards: the unit was kept whole), and the others whole.
+func (x *authLong) produce(b authBody, at []int64, need []int, parts []*authLongPart) ([][]byte, error) {
 	out := make([][]byte, len(need))
 	own := authLongBody(b)
 	var exts []authLongExt
 	x.mu.Lock()
 	for k := 0; k < len(need); {
 		if out[k] = x.kept[authLongKey{b, int32(need[k]), 0}]; out[k] != nil {
+			if k < len(parts) {
+				parts[k] = nil
+			}
+			k++
+			continue
+		}
+		if k < len(parts) && parts[k] != nil {
+			p := make([]byte, parts[k].size)
+			out[k] = p
+			for _, r := range parts[k].runs {
+				exts = append(exts, authLongExt{at[need[k]] + r[0], p[:r[1]-r[0]]})
+				p = p[r[1]-r[0]:]
+			}
 			k++
 			continue
 		}
@@ -108185,7 +108290,7 @@ func (x *authLong) produce(b authBody, at []int64, need []int) ([][]byte, error)
 	}
 	for k, i := range need {
 		key := authLongKey{b, int32(i), 0}
-		if x.kept[key] != nil {
+		if x.kept[key] != nil || k < len(parts) && parts[k] != nil {
 			continue
 		}
 		x.kept[key] = out[k]
@@ -122466,7 +122571,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "8358dd8d4f4aabdc47195dba8f4f76ca2c3514e8965d3cfcc3a42dc64e8463e6"
+const rgProducerSource = "7a3769e5733acdfc83b7ed95af5b16c35edb28a75061c535bdbc7dad35e4c306"
 
 // END rgProducerSource
 
