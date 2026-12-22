@@ -1,0 +1,7 @@
+=== RUN   TestB9WindowCache
+    zeros3_b9_test.go:992: no reuse: {Hits:38 Misses:73 Joins:0 Evictions:0 Bypass:121 Corrupt:0 Bytes:1170065 Budget:67108864 DecodeNS:532063151 DecodedBytes:1170065}, {Hits:451 Misses:112 Joins:0 Evictions:0 Bypass:133 Corrupt:0 Bytes:1809041 Budget:67108864 DecodeNS:746584846 DecodedBytes:1809041}, {Hits:677 Misses:112 Joins:0 Evictions:0 Bypass:139 Corrupt:0 Bytes:1809041 Budget:67108864 DecodeNS:746584846 DecodedBytes:1809041}
+--- FAIL: TestB9WindowCache (4.06s)
+=== RUN   TestBacklogPartialSpanAdmission
+--- PASS: TestBacklogPartialSpanAdmission (0.00s)
+FAIL
+exit=1

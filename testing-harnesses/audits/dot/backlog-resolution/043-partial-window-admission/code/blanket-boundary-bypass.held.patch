@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129738,7 +129738,12 @@
+ }
+ 
+ // want reports whether window k is cached, being decoded or was touched before; otherwise it remembers k.
+-func (c *winCache) want(k winKey) bool {
++func (c *winCache) want(k winKey) bool { return c.wantRange(k, true) }
++
++// Partial boundary windows of larger reads are often touched by adjacent
++// serial requests, not actually reused. Existing hits and flights still
++// serve them; only ghost admission and tracking are suppressed.
++func (c *winCache) wantRange(k winKey, admit bool) bool {
+ 	sh := c.shard(k)
+ 	sh.mu.Lock()
+ 	defer sh.mu.Unlock()
+@@ -129748,6 +129753,10 @@
+ 	if _, ok := sh.flights[k]; ok {
+ 		return true
+ 	}
++	if !admit {
++		c.st.bypass.Add(1)
++		return false
++	}
+ 	if _, ok := sh.ghost[k]; ok {
+ 		return true
+ 	}
+@@ -129880,7 +129889,10 @@
+ 		}
+ 		for k := off / winSize; k*winSize < end; k++ {
+ 			lo, hi := k*winSize, min(size, (k+1)*winSize)
+-			if !c.want(winKey{call.ID, k}) {
++			// Do not promote incidental partial boundary windows of a
++			// broad read, but preserve all existing cached windows.
++			admit := n < 2*winSize || off <= lo && end >= hi
++			if !c.wantRange(winKey{call.ID, k}, admit) {
+ 				if direct < 0 {
+ 					direct = max(off, lo)
+ 				}

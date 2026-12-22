@@ -1,0 +1,134 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50129,18 +50129,32 @@
+ // (looseInv.compresses). Digest order is a random sample: while nearly all of it, or nothing, compresses, the
+ // rest is taken to be alike, and a pass that found nothing leaves the next files of the order to the next pass.
+ func (s *Store) looseCompressible(cands []looseCand, blockLog uint8, checkpoint func() error, rep *MaintReport) ([]looseCand, error) {
+-	v, comp := &s.linv, newBlockCompressor(true, blockLog)
++	v := &s.linv
++	var comp *packCompressor
+ 	if v.compresses == nil {
+ 		v.compresses = map[[32]byte]bool{}
+ 	}
+-	var keep []looseCand
++	// The caller owns cands and replaces it with this result. Compact
++	// survivors into its backing array; append never overtakes the scan.
++	keep := cands[:0]
++	finish := func() []looseCand {
++		if len(keep) == 0 {
++			return nil
++		}
++		// A very sparse result should not pin a large rejected cohort.
++		if cap(cands) > 4096 && len(keep) < cap(cands)/4 {
++			return slices.Clone(keep)
++		}
++		return keep
++	}
+ 	probed, hits, rest := 0, 0, 0
+-	buf := make([]byte, 2*4096)
++	var buf []byte // allocate probe scratch only on the first unknown file
+ 	for i, c := range cands {
+ 		ok, known := v.compresses[c.sum]
+ 		if !known {
+ 			if probed == looseProbeSample && hits*8 >= probed*7 {
+-				return slices.Concat(keep, cands[i:]), nil
++				keep = append(keep, cands[i:]...)
++				return finish(), nil
+ 			}
+ 			if probed == looseProbeSample && hits < 2 {
+ 				continue
+@@ -50154,10 +50168,16 @@
+ 					return nil, err
+ 				}
+ 			}
++			if buf == nil {
++				buf = make([]byte, 2*4096)
++			}
+ 			n, err := looseProbe(s.chunkPath(c.sum), c.size, buf)
+ 			if err != nil {
+ 				continue // left to a later pass, if the file is still there
+ 			}
++			if comp == nil {
++				comp = newBlockCompressor(true, blockLog)
++			}
+ 			_, codec := comp.encodeIndependent(buf[:n])
+ 			ok = codec != packCodecRaw
+ 			v.compresses[c.sum] = ok
+@@ -50169,7 +50189,7 @@
+ 		}
+ 	}
+ 	rep.LooseDeferred += rest
+-	return keep, nil
++	return finish(), nil
+ }
+ 
+ // looseProbe reads up to two blocks, at a quarter and three quarters of a loose file, into buf. The bytes are
+--- /dev/null
++++ b/zeros3_backlog_loose_filter_test.go
+@@ -0,0 +1,66 @@
++package main
++
++import (
++	"encoding/binary"
++	"fmt"
++	"slices"
++	"testing"
++	"time"
++)
++
++func backlogFilterFixture(t testing.TB, n, each int) (*Store, []looseCand, []looseCand) {
++	s, e := OpenStore(t.TempDir())
++	if e != nil {
++		t.Fatal(e)
++	}
++	t.Cleanup(func() { s.Close() })
++	s.linv.compresses = make(map[[32]byte]bool, n)
++	orig := make([]looseCand, n)
++	var want []looseCand
++	for i := range orig {
++		var h [32]byte
++		binary.LittleEndian.PutUint64(h[:], uint64(i))
++		orig[i] = looseCand{sum: h, size: 4096, alloc: 4096, mtime: time.Unix(int64(i), 0)}
++		ok := each > 0 && i%each == 0
++		s.linv.compresses[h] = ok
++		if ok {
++			want = append(want, orig[i])
++		}
++	}
++	return s, orig, want
++}
++func TestBacklogLooseFilterExact(t *testing.T) {
++	for _, n := range []int{0, 64, 5000, 100000} {
++		for _, each := range []int{0, 1, 2, 10} {
++			s, orig, want := backlogFilterFixture(t, n, each)
++			var r MaintReport
++			got, e := s.looseCompressible(slices.Clone(orig), 0, nil, &r)
++			if e != nil || !slices.Equal(got, want) || r.LooseDeferred != 0 || r.LooseProbed != 0 {
++				t.Fatalf("%d/%d err=%v got=%d want=%d probe=%d defer=%d", n, each, e, len(got), len(want), r.LooseProbed, r.LooseDeferred)
++			}
++		}
++	}
++}
++func BenchmarkBacklogLooseFilter(b *testing.B) {
++	for _, n := range []int{1000, 100000, 1000000} {
++		for _, each := range []int{1, 2, 10} {
++			b.Run(fmt.Sprintf("%d/%d", n, each), func(b *testing.B) {
++				s, orig, _ := backlogFilterFixture(b, n, each)
++				// Fresh ownership per pass; allocate scratch once, and copy outside
++				// measured calls so both arms receive same logical candidate list.
++				scratch := make([]looseCand, n)
++				b.ReportAllocs()
++				b.ResetTimer()
++				for range b.N {
++					b.StopTimer()
++					copy(scratch, orig)
++					b.StartTimer()
++					var r MaintReport
++					if _, e := s.looseCompressible(scratch, 0, nil, &r); e != nil {
++						b.Fatal(e)
++					}
++				}
++			})
++		}
++	}
++}

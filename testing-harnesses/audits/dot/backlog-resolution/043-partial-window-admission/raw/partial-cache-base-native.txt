@@ -1,0 +1,12 @@
+=== RUN   TestBacklogPartialWindowNative
+    zeros3_backlog_partial_cache_test.go:73: shape=serial64 budget=0 n=25 elapsed=1.29993357s hits=0 miss=0 bypass=0 decoded=0
+    zeros3_backlog_partial_cache_test.go:73: shape=serial64 budget=16777216 n=25 elapsed=459.85999ms hits=0 miss=24 bypass=101 decoded=393216
+    zeros3_backlog_partial_cache_test.go:73: shape=nearby4 budget=0 n=48 elapsed=165.884428ms hits=0 miss=0 bypass=0 decoded=0
+    zeros3_backlog_partial_cache_test.go:73: shape=nearby4 budget=16777216 n=48 elapsed=13.242868ms hits=74 miss=2 bypass=2 decoded=32768
+    zeros3_backlog_partial_cache_test.go:73: shape=random4 budget=0 n=48 elapsed=130.801935ms hits=0 miss=0 bypass=0 decoded=0
+    zeros3_backlog_partial_cache_test.go:73: shape=random4 budget=16777216 n=48 elapsed=179.659744ms hits=3 miss=9 bypass=49 decoded=147456
+    zeros3_backlog_partial_cache_test.go:73: shape=repeat64 budget=0 n=48 elapsed=725.044308ms hits=0 miss=0 bypass=0 decoded=0
+    zeros3_backlog_partial_cache_test.go:73: shape=repeat64 budget=16777216 n=48 elapsed=62.778423ms hits=230 miss=5 bypass=5 decoded=81920
+--- PASS: TestBacklogPartialWindowNative (9.35s)
+PASS
+exit=0

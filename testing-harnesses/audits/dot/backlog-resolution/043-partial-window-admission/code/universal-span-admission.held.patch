@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129681,7 +129681,7 @@
+ 	prob, prot  list.List
+ 	pbytes, tot int64
+ 	flights     map[winKey]*winFlight
+-	ghost       map[winKey]struct{} // keys touched once, not decoded whole (bounded, FIFO)
++	ghost       map[winKey]uint64 // first touch, or exact partial broad-read span (zero: ordinary touch)
+ 	ghostQ      []winKey
+ }
+ 
+@@ -129704,7 +129704,7 @@
+ func newWinCache(budget int64) *winCache {
+ 	c := &winCache{budget: budget}
+ 	for i := range c.sh {
+-		c.sh[i].ents, c.sh[i].flights, c.sh[i].ghost = map[winKey]*list.Element{}, map[winKey]*winFlight{}, map[winKey]struct{}{}
++		c.sh[i].ents, c.sh[i].flights, c.sh[i].ghost = map[winKey]*list.Element{}, map[winKey]*winFlight{}, map[winKey]uint64{}
+ 	}
+ 	return c
+ }
+@@ -129738,7 +129738,13 @@
+ }
+ 
+ // want reports whether window k is cached, being decoded or was touched before; otherwise it remembers k.
+-func (c *winCache) want(k winKey) bool {
++func (c *winCache) want(k winKey) bool { return c.wantTouch(k, 0) }
++
++// A partial output window of a broad range may be shared by two adjacent
++// serial ranges without reusing any bytes. Distinguish the exact partial
++// span on ghost admission; ordinary small requests and existing windows
++// retain the existing admission and hit behavior.
++func (c *winCache) wantTouch(k winKey, span uint64) bool {
+ 	sh := c.shard(k)
+ 	sh.mu.Lock()
+ 	defer sh.mu.Unlock()
+@@ -129748,14 +129754,22 @@
+ 	if _, ok := sh.flights[k]; ok {
+ 		return true
+ 	}
+-	if _, ok := sh.ghost[k]; ok {
+-		return true
++	if prev, ok := sh.ghost[k]; ok {
++		if span == 0 || prev == 0 || prev == span {
++			return true
++		}
++		// Different boundary span; remember the new touch without
++		// materializing the entire decoded window. A repeated broad
++		// range can still admit its exact same boundary on the next hit.
++		sh.ghost[k] = span
++		c.st.bypass.Add(1)
++		return false
+ 	}
+ 	if len(sh.ghostQ) >= winGhost {
+ 		delete(sh.ghost, sh.ghostQ[0])
+ 		sh.ghostQ = sh.ghostQ[1:]
+ 	}
+-	sh.ghost[k] = struct{}{}
++	sh.ghost[k] = span
+ 	sh.ghostQ = append(sh.ghostQ, k)
+ 	c.st.bypass.Add(1)
+ 	return false
+@@ -129880,7 +129894,15 @@
+ 		}
+ 		for k := off / winSize; k*winSize < end; k++ {
+ 			lo, hi := k*winSize, min(size, (k+1)*winSize)
+-			if !c.want(winKey{call.ID, k}) {
++			var span uint64
++			if n >= 2*winSize && (off > lo || end < hi) {
++				// Output offsets fit well within uint32 at native window
++				// sizes; use nonzero, collision-free start/end coordinates.
++				if hi-lo <= int64(math.MaxUint32) {
++					span = uint64(max(off, lo)-lo)<<32 | uint64(min(end, hi)-lo)
++				}
++			}
++			if !c.wantTouch(winKey{call.ID, k}, span) {
+ 				if direct < 0 {
+ 					direct = max(off, lo)
+ 				}

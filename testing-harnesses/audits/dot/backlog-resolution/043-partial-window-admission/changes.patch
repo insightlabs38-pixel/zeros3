@@ -1,0 +1,130 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129681,7 +129681,7 @@
+ 	prob, prot  list.List
+ 	pbytes, tot int64
+ 	flights     map[winKey]*winFlight
+-	ghost       map[winKey]struct{} // keys touched once, not decoded whole (bounded, FIFO)
++	ghost       map[winKey]uint64 // first touch, or exact partial broad-read span (zero: ordinary touch)
+ 	ghostQ      []winKey
+ }
+ 
+@@ -129704,7 +129704,7 @@
+ func newWinCache(budget int64) *winCache {
+ 	c := &winCache{budget: budget}
+ 	for i := range c.sh {
+-		c.sh[i].ents, c.sh[i].flights, c.sh[i].ghost = map[winKey]*list.Element{}, map[winKey]*winFlight{}, map[winKey]struct{}{}
++		c.sh[i].ents, c.sh[i].flights, c.sh[i].ghost = map[winKey]*list.Element{}, map[winKey]*winFlight{}, map[winKey]uint64{}
+ 	}
+ 	return c
+ }
+@@ -129738,7 +129738,13 @@
+ }
+ 
+ // want reports whether window k is cached, being decoded or was touched before; otherwise it remembers k.
+-func (c *winCache) want(k winKey) bool {
++func (c *winCache) want(k winKey) bool { return c.wantTouch(k, 0) }
++
++// A partial output window of a broad range may be shared by two adjacent
++// serial ranges without reusing any bytes. Distinguish the exact partial
++// span on ghost admission; ordinary small requests and existing windows
++// retain the existing admission and hit behavior.
++func (c *winCache) wantTouch(k winKey, span uint64) bool {
+ 	sh := c.shard(k)
+ 	sh.mu.Lock()
+ 	defer sh.mu.Unlock()
+@@ -129748,14 +129754,22 @@
+ 	if _, ok := sh.flights[k]; ok {
+ 		return true
+ 	}
+-	if _, ok := sh.ghost[k]; ok {
+-		return true
++	if prev, ok := sh.ghost[k]; ok {
++		if span == 0 || prev == 0 || prev == span {
++			return true
++		}
++		// Different boundary span; remember the new touch without
++		// materializing the entire decoded window. A repeated broad
++		// range can still admit its exact same boundary on the next hit.
++		sh.ghost[k] = span
++		c.st.bypass.Add(1)
++		return false
+ 	}
+ 	if len(sh.ghostQ) >= winGhost {
+ 		delete(sh.ghost, sh.ghostQ[0])
+ 		sh.ghostQ = sh.ghostQ[1:]
+ 	}
+-	sh.ghost[k] = struct{}{}
++	sh.ghost[k] = span
+ 	sh.ghostQ = append(sh.ghostQ, k)
+ 	c.st.bypass.Add(1)
+ 	return false
+@@ -129861,6 +129875,13 @@
+ // winRangeReader serves [off, off+n) of call from cached windows, decoding missing ones by the kind's range
+ // reader (each window is the exact output of that reader for its span); first touches go to it directly.
+ func winRangeReader(c *winCache, call *repCall, off, n int64) func(w io.Writer) error {
++	return winRangeReaderFor(c, call, off, n, false)
++}
++
++// Nested spliced children commonly receive adjacent, shifted slices of
++// broad parent ranges. Ordinary top-level cache users retain their
++// original ghost admission behavior.
++func winRangeReaderFor(c *winCache, call *repCall, off, n int64, nestedBoundary bool) func(w io.Writer) error {
+ 	return func(w io.Writer) error {
+ 		size, end := call.Rep.Size, off+n
+ 		direct := int64(-1) // start of a run of first-touched windows, served by one direct read
+@@ -129880,7 +129901,15 @@
+ 		}
+ 		for k := off / winSize; k*winSize < end; k++ {
+ 			lo, hi := k*winSize, min(size, (k+1)*winSize)
+-			if !c.want(winKey{call.ID, k}) {
++			var span uint64
++			if nestedBoundary && n >= 2*winSize && (off > lo || end < hi) {
++				// Output offsets fit well within uint32 at native window
++				// sizes; use nonzero, collision-free start/end coordinates.
++				if hi-lo <= int64(math.MaxUint32) {
++					span = uint64(max(off, lo)-lo)<<32 | uint64(min(end, hi)-lo)
++				}
++			}
++			if !c.wantTouch(winKey{call.ID, k}, span) {
+ 				if direct < 0 {
+ 					direct = max(off, lo)
+ 				}
+@@ -132286,7 +132315,7 @@
+ 		return err
+ 	}
+ 	if wc := splWinCache(c); produce != nil && winCached(wc, cc, b-a) {
+-		produce = winRangeReader(wc, cc, a-s.out, b-a) // a child's windows are its own output: shared by every parent
++		produce = winRangeReaderFor(wc, cc, a-s.out, b-a, true) // a child's windows are its own output: shared by every parent
+ 	}
+ 	if produce == nil { // no native range: the whole child, bounded by the page limit
+ 		if m.Size > splMaxPage*4 {
+--- /dev/null
++++ b/zeros3_backlog_partial_span_test.go
+@@ -0,0 +1,26 @@
++package main
++
++import "testing"
++
++func TestBacklogPartialSpanAdmission(t *testing.T) {
++	c := newWinCache(16 << 20)
++	a := winKey{rep: [32]byte{1}, idx: 4}
++	// Adjacent requests touch complementary spans; neither shares bytes.
++	if c.wantTouch(a, 1234) || c.wantTouch(a, 5678) {
++		t.Fatal("incidental boundary promoted")
++	}
++	if !c.wantTouch(a, 5678) {
++		t.Fatal("repeat of same boundary not admitted")
++	}
++	b := winKey{rep: [32]byte{2}, idx: 5}
++	if c.wantTouch(b, 222) {
++		t.Fatal("first broad boundary admitted")
++	}
++	if !c.want(b) {
++		t.Fatal("small repeated access stopped from admission")
++	}
++	d := winKey{rep: [32]byte{3}, idx: 6}
++	if c.want(d) || !c.wantTouch(d, 999) {
++		t.Fatal("ordinary ghost semantics changed")
++	}
++}

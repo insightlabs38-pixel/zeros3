@@ -1,0 +1,46 @@
+=== RUN   TestBacklogLooseFilterExact
+--- PASS: TestBacklogLooseFilterExact (0.17s)
+=== RUN   TestDF101LooseChunksPacked
+--- PASS: TestDF101LooseChunksPacked (0.08s)
+=== RUN   TestDF116LooseCompressionPays
+=== RUN   TestDF116LooseCompressionPays/text
+    zeros3_df116_test.go:309: text: 44 live loose files, packed 43, 1 left
+=== RUN   TestDF116LooseCompressionPays/text-df101
+    zeros3_df116_test.go:309: text-df101: 44 live loose files, packed 0, 44 left
+=== RUN   TestDF116LooseCompressionPays/random
+    zeros3_df116_test.go:309: random: 44 live loose files, packed 0, 44 left
+--- PASS: TestDF116LooseCompressionPays (0.14s)
+    --- PASS: TestDF116LooseCompressionPays/text (0.07s)
+    --- PASS: TestDF116LooseCompressionPays/text-df101 (0.03s)
+    --- PASS: TestDF116LooseCompressionPays/random (0.03s)
+=== RUN   TestDF125LooseChunksPacked
+=== RUN   TestDF125LooseChunksPacked/text
+=== RUN   TestDF125LooseChunksPacked/filled-random
+=== RUN   TestDF125LooseChunksPacked/random
+=== RUN   TestDF125LooseChunksPacked/idle
+--- PASS: TestDF125LooseChunksPacked (0.24s)
+    --- PASS: TestDF125LooseChunksPacked/text (0.08s)
+    --- PASS: TestDF125LooseChunksPacked/filled-random (0.07s)
+    --- PASS: TestDF125LooseChunksPacked/random (0.04s)
+    --- PASS: TestDF125LooseChunksPacked/idle (0.05s)
+=== RUN   TestDF126LooseMixPacked
+=== RUN   TestDF126LooseMixPacked/34768/4
+=== RUN   TestDF126LooseMixPacked/34768/8
+=== RUN   TestDF126LooseMixPacked/32768/5
+=== RUN   TestDF126LooseMixPacked/60000/6
+--- PASS: TestDF126LooseMixPacked (0.29s)
+    --- PASS: TestDF126LooseMixPacked/34768/4 (0.07s)
+    --- PASS: TestDF126LooseMixPacked/34768/8 (0.06s)
+    --- PASS: TestDF126LooseMixPacked/32768/5 (0.06s)
+    --- PASS: TestDF126LooseMixPacked/60000/6 (0.09s)
+=== RUN   TestDF126LooseProbeMemo
+    zeros3_df126_test.go:313: 400 loose files, 80 objects compress: probed 300+100+0, deferred 100+0+0, packed 63+17+0
+--- PASS: TestDF126LooseProbeMemo (1.14s)
+=== RUN   TestDF126LooseBacklogContinues
+2026/12/22 04:52:04 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":1,"started":"2026-12-22T09:52:04.285924685Z","finished":"2026-12-22T09:52:04.370245422Z","mark_seq":202,"reconciled_seq":202,"journal_roots":0,"live_set_ok":true,"mark_us":65,"freeze_us":13,"swap_us":12,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":1,"graph_mark":"rebuild: explicit","graph_bytes":49064,"candidate_packs":1,"raw_candidate_source_bytes":2634,"raw_probe_bytes":2048,"packs_written":4,"records_copied":2,"bytes_written":1031874,"late_records":0,"revived_records":0,"packs_retired":1,"pack_bytes_reclaimed":2634,"loose_packed":91,"loose_dropped":91,"loose_alloc_freed":3141632,"loose_deferred":139,"loose_probed":64,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"inventory":"full","inventory_dirs_listed":386,"bytes_reclaimed":3026150,"net_bytes_reclaimed":1994276,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/22 04:52:04 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":2,"started":"2026-12-22T09:52:04.455265122Z","finished":"2026-12-22T09:52:04.514472248Z","mark_seq":202,"reconciled_seq":202,"journal_roots":0,"live_set_ok":true,"mark_us":47,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":1,"mark_reused":179,"graph_mark":"delta","graph_manifest_reads":22,"graph_chunk_checks":231,"graph_bytes":49256,"candidate_packs":0,"packs_written":3,"records_copied":0,"bytes_written":1017622,"late_records":0,"revived_records":0,"packs_retired":0,"loose_packed":85,"loose_dropped":85,"loose_alloc_freed":3088384,"loose_deferred":54,"loose_probed":64,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"inventory":"delta","inventory_dirs_listed":54,"shard_dirs_removed":25,"bytes_reclaimed":2987174,"net_bytes_reclaimed":1969552,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/22 04:52:04 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":3,"started":"2026-12-22T09:52:04.574139534Z","finished":"2026-12-22T09:52:04.618408258Z","mark_seq":202,"reconciled_seq":202,"journal_roots":0,"live_set_ok":true,"mark_us":46,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":1,"mark_reused":177,"graph_mark":"delta","graph_manifest_reads":24,"graph_chunk_checks":139,"graph_bytes":49256,"candidate_packs":0,"packs_written":2,"records_copied":0,"bytes_written":676979,"late_records":0,"revived_records":0,"packs_retired":0,"loose_packed":54,"loose_dropped":54,"loose_alloc_freed":2056192,"loose_probed":9,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"inventory":"delta","inventory_dirs_listed":49,"shard_dirs_removed":32,"bytes_reclaimed":1989310,"net_bytes_reclaimed":1312331,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+    zeros3_df126_test.go:348: 3 passes, 2 continued, 0 loose left
+--- PASS: TestDF126LooseBacklogContinues (0.48s)
+PASS
+exit=0

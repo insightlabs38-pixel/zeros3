@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50133,14 +50133,27 @@
+ 	if v.compresses == nil {
+ 		v.compresses = map[[32]byte]bool{}
+ 	}
+-	var keep []looseCand
++	// The caller owns cands and replaces it with this result. Compact
++	// survivors into its backing array; append never overtakes the scan.
++	keep := cands[:0]
++	finish := func() []looseCand {
++		if len(keep) == 0 {
++			return nil
++		}
++		// A very sparse result should not pin a large rejected cohort.
++		if cap(cands) > 4096 && len(keep) < cap(cands)/4 {
++			return slices.Clone(keep)
++		}
++		return keep
++	}
+ 	probed, hits, rest := 0, 0, 0
+ 	buf := make([]byte, 2*4096)
+ 	for i, c := range cands {
+ 		ok, known := v.compresses[c.sum]
+ 		if !known {
+ 			if probed == looseProbeSample && hits*8 >= probed*7 {
+-				return slices.Concat(keep, cands[i:]), nil
++				keep = append(keep, cands[i:]...)
++				return finish(), nil
+ 			}
+ 			if probed == looseProbeSample && hits < 2 {
+ 				continue
+@@ -50169,7 +50182,7 @@
+ 		}
+ 	}
+ 	rep.LooseDeferred += rest
+-	return keep, nil
++	return finish(), nil
+ }
+ 
+ // looseProbe reads up to two blocks, at a quarter and three quarters of a loose file, into buf. The bytes are
