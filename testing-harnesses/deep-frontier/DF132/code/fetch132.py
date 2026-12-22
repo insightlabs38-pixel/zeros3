@@ -59,7 +59,8 @@ def main():
         rows, tot = [], 0
         for i, (v, files) in enumerate(globals()[r["source"]](r["package"], r["members"], int(r["n"])), 1):
             for name, data in files:
-                assert ".." not in name and data; f = out / r["family"] / f"{i:02d}" / name
+                if not data: continue  # an empty file is no object content
+                assert ".." not in name; f = out / r["family"] / f"{i:02d}" / name
                 f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(data); tot += len(data)
                 rows.append((want, r["family"], f"{i:02d}", v, name, len(data), hashlib.sha256(data).hexdigest()))
         assert rows, r["family"]

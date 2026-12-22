@@ -299,7 +299,6 @@ func TestDF129KeptProgramCodec(t *testing.T) {
 // TestDF129KeptPinIsStable: a pin that serves dependents is not replaced by the same pin: once a plan is published and its
 // garbage collected, no profile plans anything more (the kept pin was charged a record the CDC option was not).
 func TestDF129KeptPinIsStable(t *testing.T) {
-	noPackRefs(t)
 	for _, prof := range []string{"mixed", "hot"} {
 		l := newAuthLab(t)
 		v := b5Text(81, 384<<10)

@@ -348,7 +348,6 @@ func TestDF125OverlappedReads(t *testing.T) {
 // TestDF125SiblingDirectories: a slice of one new version directory plans it against its recent siblings, whichever
 // directory level holds the version, within the bound, and leaves other directories alone.
 func TestDF125SiblingDirectories(t *testing.T) {
-	noPackRefs(t)
 	for _, c := range []struct {
 		prefix     string
 		n          int

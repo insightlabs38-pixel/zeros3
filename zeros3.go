@@ -9773,6 +9773,7 @@ type packUsage struct {
 	tier             tier
 	overhead         int64  // dictionary records (bytes and record overhead), neither live nor dead
 	v2               bool   // pack format 2 (DF52 record headers)
+	ref              bool   // overhead is a constructed reference (DF132): it dies with the records it was built from
 	Tier             string `json:"tier"`
 	ID               string `json:"id"`
 	Size             int64  `json:"size"`
@@ -9820,7 +9821,13 @@ func (u packUsage) livePhysical() int64 {
 	if u.LiveRecords == 0 {
 		return 0
 	}
-	return packFixedBytes + u.overhead + u.LiveBytes + int64(u.LiveRecords)*u.recBytes()
+	overhead := u.overhead
+	if u.ref && u.LogicalBytes > 0 {
+		// A replacement pack builds its reference from the live records alone. Counting the old one as live kept packs
+		// whose members were half dead: their dead records are small, the pages they left behind are not.
+		overhead = int64(float64(overhead) * min(1, float64(u.LiveLogicalBytes)/float64(u.LogicalBytes)))
+	}
+	return packFixedBytes + overhead + u.LiveBytes + int64(u.LiveRecords)*u.recBytes()
 }
 
 // label names the physical pack: its id, prefixed by a non-hot tier.
@@ -9847,7 +9854,7 @@ func packUsagesForState(st *packState, live *liveSet) []packUsage {
 	us := make([]packUsage, len(st.packs))
 	for i, p := range st.packs {
 		us[i] = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
-			overhead: p.dictBytes + int64(p.dicts)*p.recordBytes(), v2: p.v2}
+			overhead: p.dictBytes + int64(p.dicts)*p.recordBytes(), v2: p.v2, ref: p.dicts > 0 && !p.presetDict && p.tier != tierCold}
 	}
 	hasManifests := live.anyManifests()
 	for sum, loc := range st.primaries() {
@@ -9939,7 +9946,7 @@ func usagesFromCounts(st *packState, counts []usageCount) []packUsage {
 	for i, p := range st.packs {
 		u := &us[i]
 		*u = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
-			overhead: p.dictBytes + int64(p.dicts)*p.recordBytes(), v2: p.v2}
+			overhead: p.dictBytes + int64(p.dicts)*p.recordBytes(), v2: p.v2, ref: p.dicts > 0 && !p.presetDict && p.tier != tierCold}
 		if p.open {
 			continue // never a candidate: maintenance seals open segments first
 		}
@@ -110852,11 +110859,11 @@ func (s *Store) physChunk(sum [32]byte, logical int64, memo map[[32]byte]int64, 
 	n := logical
 	if loc, ok := s.packLookup(sum); ok {
 		n = int64(loc.stored)
-		// DF132: a relative record is priced at its own bytes, without a share of its pack's reference: a content that
-		// leaves the pack frees no page. Charging the share planned more deltas and ended 7-13% larger.
 		// Physical END-state bytes: a raw record is priced as the cold-tier repack would store it, so a
 		// compressed CDC chunk and a freshly staged raw component are compared on the same footing.
-		if !current && loc.codec == packCodecRaw {
+		// DF132: so is a record held relative to its pack's reference. Its own bytes are not what the content costs:
+		// plans that saw them kept far more chunk bases, and a store of 508 locale files ended 80% larger.
+		if !current && (loc.codec == packCodecRaw || loc.codec == packCodecRel) {
 			n = s.contentPrice(sum, n)
 		}
 	} else if !current {
@@ -117936,7 +117943,7 @@ func (g *rgGraph) keepPrices(id []byte, ps []authPiece) {
 	raw := false
 	var miss []int
 	for k, p := range ps {
-		if loc, ok := g.s.packLookup(p.SHA); ok && loc.codec != packCodecRaw {
+		if loc, ok := g.s.packLookup(p.SHA); ok && loc.codec != packCodecRaw && loc.codec != packCodecRel {
 			continue
 		} else if !ok {
 			if n, err := g.s.casStat(p.SHA); err != nil || n != p.Len {

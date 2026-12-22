@@ -11,6 +11,14 @@ holdout	lefthook-plat	npmset	lefthook-{linux-x64,linux-arm64,darwin-x64,darwin-a
 holdout	certmgr-crd	gomod	github.com/cert-manager/cert-manager	/deploy/crds/[^/]*\.yaml$	6
 holdout	keda-crd	gomod	github.com/kedacore/keda/v2	/config/crd/bases/[^/]*\.yaml$	6
 holdout	formatjs-locale	npm	@formatjs/intl-datetimeformat	^package/locale-data/[a-z-]+\.js$	2
-holdout	rxjs-flavours	npm	@tensorflow/tfjs-core	^package/dist/[^/]*\.js$	4
+holdout	tfjscore-flavours	npm	@tensorflow/tfjs-core	^package/dist/[^/]*\.js$	4
 holdout	pydcore-so	pypi	pydantic-core	_pydantic_core[^/]*x86_64-linux-gnu\.so$|cp31[0-4]-cp31[0-4]-manylinux*x86_64.whl	2
 holdout	ctl-fonts	npm	@fontsource/inter	^package/files/.*\.woff2$	2
+second	cldr-numbers	npm	cldr-numbers-full	^package/main/[a-zA-Z-]+/(numbers|currencies)\.json$	2
+second	gateway-crd	gomod	sigs.k8s.io/gateway-api	/config/crd/(standard|experimental)/[^/]*\.yaml$	5
+second	crossplane-crd	gomod	github.com/crossplane/crossplane/v2	/cluster/crds/[^/]*\.yaml$	4
+second	mermaid-chunks	npm	mermaid	^package/dist/chunks/mermaid\.(esm|core)/[^/]*\.mjs$	4
+second	types-node	npm	@types/node	^package/.*\.d\.ts$	6
+second	octokit-openapi	npm	@octokit/openapi	^package/generated/ghes-3\.1[5-9]\.json$	1
+second	astgrep-plat	npmset	@ast-grep/napi-{linux-x64-gnu,linux-arm64-gnu,darwin-x64,darwin-arm64}	^package/.*\.node$	2
+second	ctl-roboto	npm	@fontsource/roboto	^package/files/.*\.woff2$	2
