@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """impbench.py: import a verified bundle, restore it to a bucket, serve with maintenance, and account for all of it.
   S=SCRATCH impbench.py bundle ZEROS3 TREE NAME          TREE -> $S/NAME.zs3b + .snap (+ .sums, sha256 of every file)
-  S=SCRATCH impbench.py run NAME SECS PREP ARM=BIN ...   PREP: new (the import creates the store) | empty (an existing store)
+  S=SCRATCH impbench.py run NAME SECS PREP ARM=BIN ...   PREP: new (the import creates the store) | empty (an existing store) | used (one object written)
 One JSON row per arm: import wall/CPU/RSS/bytes written, allocated bytes and files after import, their peak over the
 run and at the end, server CPU and writes after the restore, and whether every restored object hashes to the source."""
 import hashlib, hmac, datetime, http.client, json, os, re, resource, shutil, subprocess, sys, threading, time, urllib.parse
@@ -50,7 +50,10 @@ def bundle(z, tree, name):
     json.dump(sums, open(f"{S}/{name}.sums", "w")); print(name, len(sums), "objects, bundle", os.path.getsize(out))
 def run(name, secs, prep, arm):
     label, z = arm.split("="); st = f"{S}/w/imp-{label}"; shutil.rmtree(st, ignore_errors=True)
-    if prep == "empty": p = serve(z, st); p.terminate(); p.wait()
+    if prep in ("empty", "used"):
+        p = serve(z, st)
+        if prep == "used": assert req("PUT", "/x")[0] == 200 and req("PUT", "/x/y")[0] == 200
+        p.terminate(); p.wait()
     peak, stop = [0], threading.Event()
     def watch():
         while not stop.wait(.1): peak[0] = max(peak[0], alloc(st)[0])
