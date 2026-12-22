@@ -17,5 +17,5 @@ with open(out, "a") as f:
                 f.write(json.dumps(row) + "\n"); rows.setdefault(l, []).append(row)
         for l, rs in rows.items():
             m = lambda k: st.median(x[k] for x in rs)
-            print("%-10s %-8s %7.2f %7.2f %6.0f | %10d %10d %7d %6d %s/%s %s" % (rs[0]["store"], l, m("cpu"), m("cand"), m("rss"), rs[0]["bytes"], rs[0]["obj"], rs[0]["enc"], rs[0]["opts"], rs[0]["deltas"], rs[0]["cdc"], rs[0]["depth"]))
+            print("%-10s %-8s %7.2f %7.2f %6.0f | %10d %10d %7d %6d %s/%s %s" % (rs[0]["store"], l, m("cpu"), m("cand"), m("rss"), rs[0]["bytes"], rs[0]["obj"], rs[0]["enc"], rs[0]["opts"], rs[0]["deltas"], rs[0]["cdc"], rs[0]["depth"]), flush=True)
             assert len({x["bytes"] for x in rs}) == 1, "plan not deterministic"

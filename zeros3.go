@@ -103006,15 +103006,36 @@ func xdEncodeFramed(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, fram
 			srcs = append(srcs, bases[op.base].data)
 		}
 	}
+	// The frames' programs and operations are cut from two buffers sized for the whole (DF128: growing each frame's
+	// from nothing copied everything about twice). A frame that outgrows what is left gets its own by append.
+	var np, no int
+	for _, op := range ops {
+		if op.base < 0 {
+			np, no = np+len(op.lit)+4, no+len(op.lit)/xdLitSplit+1
+			if program > 0 {
+				no += len(op.lit) / int(program)
+			}
+		} else {
+			np, no = np+12, no+1
+		}
+	}
+	progBuf, opsBuf := make([]byte, 0, np+64), make([]xdOp, 0, no+no/8+8)
 	var frames []xdEncFrame
-	cur := xdEncFrame{}
 	var at int64
+	cur := xdEncFrame{prog: progBuf, ops: opsBuf}
 	closeFrame := func() {
 		if cur.span == 0 {
 			return
 		}
+		n, m := len(cur.prog), len(cur.ops)
+		if n <= cap(progBuf) {
+			progBuf, cur.prog = progBuf[n:n], cur.prog[:n:n]
+		}
+		if m <= cap(opsBuf) {
+			opsBuf, cur.ops = opsBuf[m:m], cur.ops[:m:m]
+		}
 		frames = append(frames, cur)
-		cur = xdEncFrame{tpos: at}
+		cur = xdEncFrame{tpos: at, prog: progBuf, ops: opsBuf}
 	}
 	for _, op := range ops {
 		if op.base < 0 {
@@ -119775,6 +119796,14 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 func (g *rgGraph) wparams(baseSize int64) dwDcoreWParams {
 	wp := configuredAuthWParams(g.pol.workers(), baseSize,
 		authWindowTuning{anchorBytes: g.pol.AnchorBytes, segmentKiB: max(0, g.pol.SegmentKiB)})
+	if p := dwDcoreLocalParams(g.pol.Locality); p.Step > 0 && baseSize <= rgMemSource && g.pol.Discovery == "region" {
+		// DF128: the base is held in memory (source), so the in-memory matcher's stepped index serves here too:
+		// half the anchors of one per 8 bytes, and every match its programs take is found.
+		for p.Step < g.pol.AnchorBytes && p.Step < 1<<20 {
+			p.Step *= 2
+		}
+		wp.Anchor.Step, wp.Anchor.Slots, wp.Anchor.MaxProbe = p.Step, p.Slots, p.MaxProbe
+	}
 	wp.Coded, wp.Resid, wp.Demote = !g.pol.noWindowCoding, !g.pol.noResidual, !g.pol.noDemote
 	return wp
 }
@@ -122738,15 +122767,15 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
 	'C': "01d7f42697c47dbe31edbb637e7361aa3cdfe24155ec861a0890e8f83ffd0ed6",
-	'D': "1eba0b6ba26c2234e1aa6d20ec93db79fd78fd42b1b61310265f6508f0acaff7",
-	'E': "1eba0b6ba26c2234e1aa6d20ec93db79fd78fd42b1b61310265f6508f0acaff7",
+	'D': "2b348e4394cc96189ba034961efbdde37feaa7a6e3cce85e724f1831f3483867",
+	'E': "2b348e4394cc96189ba034961efbdde37feaa7a6e3cce85e724f1831f3483867",
 	'F': "",
 	'H': "8305702e62d009acc3a5e98326537c63b852f2803e9bdf4814c3a3aae232aa0d",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "8a700e1baf570b6c01258ddf8b69ce06da9f459b3b73d5916909fdf4c5623a0f",
-	'P': "8a700e1baf570b6c01258ddf8b69ce06da9f459b3b73d5916909fdf4c5623a0f",
+	'O': "12f940cc8163f97839c852b8aeccc51997ead992d72e278b23f10f533bb781ea",
+	'P': "12f940cc8163f97839c852b8aeccc51997ead992d72e278b23f10f533bb781ea",
 	'R': "68416e4de5ebf3b0ade40d52efe8204d07105f93c588af92b5c137d06bbd110c",
 	'S': "33c9ff4ad16ea1809f944e9e3ffcf6839d2297bc76887485fc5ee93e77f25182",
 	'Z': "",
@@ -122758,7 +122787,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "09db39d44ea6c7bfaca05b996e55851a30b18cc457ca29a058c94cc2379f6257"
+const rgProducerSource = "70e9b44b4b47b5026e88a05cef1c2b34a058d88f3955536e43e770189e4871b3"
 
 // END rgProducerSource
 
@@ -133854,6 +133883,12 @@ func (x *dwDcoreIndex) tableBits() uint {
 // dwDcoreBuildIndexInto is BuildIndex reusing *recycle (a table no index uses any more) when it is large enough
 // (DF43). The table is cleared first, so the index is the one BuildIndex builds; *recycle is taken (set to nil).
 func dwDcoreBuildIndexInto(bases [][]byte, p dwDcoreParams, recycle *[]uint64) (*dwDcoreIndex, error) {
+	return dwDcoreBuildIndexN(bases, p, recycle, 1)
+}
+
+// dwDcoreBuildIndexN is BuildIndexInto with workers goroutines hashing a stepped index's anchors; the inserts keep
+// their order, so the index does not depend on workers.
+func dwDcoreBuildIndexN(bases [][]byte, p dwDcoreParams, recycle *[]uint64, workers int) (*dwDcoreIndex, error) {
 	if !p.valid() || len(bases) > dwDcore_maxBases {
 		return nil, dwDcoreErrParams
 	}
@@ -133884,7 +133919,7 @@ func dwDcoreBuildIndexInto(bases [][]byte, p dwDcoreParams, recycle *[]uint64) (
 	}
 	for bi, b := range bases {
 		if x.step > 0 {
-			x.indexStep(bi, b)
+			x.indexStep(bi, b, workers)
 		} else {
 			x.indexBase(bi, b)
 		}
@@ -134163,7 +134198,9 @@ const (
 func dwDcoreLocalParams(locs []int) dwDcoreParams {
 	p := dwDcoreDefaultParams()
 	if len(locs) > 0 && slices.Min(locs) >= dwDcoreStep+dwDcoreStepWindow-1 {
-		p.Step = dwDcoreStep
+		// Few positions are indexed, so more of a repeated window's can be kept: in structured text (a JSON catalogue)
+		// the first four are rarely the best source. Programs of such files are 9% smaller, others the same.
+		p.Step, p.Slots, p.MaxProbe = dwDcoreStep, 16, 32
 	}
 	return p
 }
@@ -134178,21 +134215,53 @@ func dwDcore_stepHash(b []byte) uint64 {
 // stepBits are a hash's two bits in its bitmap word: about 1 probe in 20 that has no anchor passes.
 func dwDcore_stepBits(h uint64) uint64 { return 1<<(h&63) | 1<<(h>>6&63) }
 
-func (x *dwDcoreIndex) indexStep(bi int, b []byte) {
+func (x *dwDcoreIndex) indexStep(bi int, b []byte, workers int) {
+	n, vs := (len(b)-dwDcoreStepWindow)/x.step+1, x.starts[bi]
+	if len(b) < dwDcoreStepWindow {
+		return
+	}
 	const batch = 64
-	var hs [batch]uint64
-	var offs [batch]int64
-	n, vs := 0, x.starts[bi]
-	for i := 0; i+dwDcoreStepWindow <= len(b); i += x.step {
-		h := dwDcore_stepHash(b[i:])
-		x.bloom[h>>x.bshift] |= dwDcore_stepBits(h)
-		hs[n], offs[n] = h, vs+int64(i)
-		if n++; n == batch {
-			x.insertMixed(hs[:], offs[:])
-			n = 0
+	insert := func(hs []uint64, k int) { // the anchors of positions k*step..
+		var offs [batch]int64
+		for len(hs) > 0 {
+			m := min(len(hs), batch)
+			for j, h := range hs[:m] {
+				x.bloom[h>>x.bshift] |= dwDcore_stepBits(h)
+				offs[j] = vs + int64((k+j)*x.step)
+			}
+			x.insertMixed(hs[:m], offs[:m])
+			hs, k = hs[m:], k+m
 		}
 	}
-	x.insertMixed(hs[:n], offs[:n])
+	const run = 1 << 14 // anchors hashed per turn
+	if workers <= 1 || n <= run {
+		var hs [batch]uint64
+		for k := 0; k < n; k += batch {
+			m := min(n-k, batch)
+			for j := range m {
+				hs[j] = dwDcore_stepHash(b[(k+j)*x.step:])
+			}
+			insert(hs[:m], k)
+		}
+		return
+	}
+	bufs := make([][]uint64, workers)
+	for k := 0; k < n; k += run * workers {
+		rgParallel(min(workers, (n-k+run-1)/run), workers, func(i int) {
+			from := k + i*run
+			hs := bufs[i][:0]
+			if hs == nil {
+				hs = make([]uint64, 0, run)
+			}
+			for j := from; j < min(from+run, n); j++ {
+				hs = append(hs, dwDcore_stepHash(b[j*x.step:]))
+			}
+			bufs[i] = hs
+		})
+		for i := range min(workers, (n-k+run-1)/run) {
+			insert(bufs[i], k+i*run)
+		}
+	}
 }
 
 // matchStep is MatchLocal over a stepped index: the same greedy program with every target position probed. When a
@@ -134565,6 +134634,9 @@ func (m dwDcore_mem) ReadAt(p []byte, off int64) (int, error) {
 
 // dwDcoreWIndexBytes is the table size dwDcoreBuildWIndex allocates for a base of size bytes.
 func dwDcoreWIndexBytes(size int64, p dwDcoreParams) int64 {
+	if p.Step > 0 {
+		return dwDcoreTableBytes(size, p)
+	}
 	nbits := uint(p.MinSampleBits)
 	for ; size>>nbits > int64(p.MaxAnchors); nbits++ {
 	}
@@ -134603,7 +134675,33 @@ type dwDcoreWIndex struct {
 	// BuildReads counts bytes read from the base while indexing.
 	BuildReads int64
 	Anchors    int64
-	touch      uint64 // insertBatched's prefetch loads land here (unused)
+	touch      uint64        // insertBatched's prefetch loads land here (unused)
+	stepped    *dwDcoreIndex // Params.Step > 0: the table of an in-memory base, without its bytes (DF128)
+}
+
+// dwDcoreBuildStepped is dwDcoreBuildWIndex for a stepped index (DF128). It needs the base in memory, as the
+// optimizer holds every base up to rgMemSource; matchWindow then runs the in-memory matcher over the window.
+func dwDcoreBuildStepped(base io.ReaderAt, size int64, p dwDcoreParams, workers int, known *[32]byte) (*dwDcoreWIndex, error) {
+	mem, _ := base.(dwDcore_mem)
+	if int64(len(mem)) < size {
+		return nil, dwDcoreErrParams
+	}
+	mem = mem[:size]
+	x := &dwDcoreWIndex{p: p, size: size, BuildReads: size}
+	var wg sync.WaitGroup
+	if known != nil {
+		x.SHA = *known
+	} else {
+		wg.Go(func() { x.SHA = sha256.Sum256(mem) })
+	}
+	y, err := dwDcoreBuildIndexN([][]byte{mem}, p, nil, workers)
+	wg.Wait()
+	if err != nil {
+		return nil, err
+	}
+	y.bases = nil // the caller accounts for the base's bytes: the index must not keep them alive
+	x.stepped, x.Anchors = y, int64(y.Anchors)
+	return x, nil
 }
 
 // BuildWIndex indexes base with `workers` parallel range scanners and hashes
@@ -134615,6 +134713,9 @@ func dwDcoreBuildWIndex(base io.ReaderAt, size int64, p dwDcoreParams, workers i
 	}
 	if size < 0 || size > dwDcore_maxTotal {
 		return nil, dwDcoreErrTooLarge
+	}
+	if p.Step > 0 {
+		return dwDcoreBuildStepped(base, size, p, workers, known)
 	}
 	x := &dwDcoreWIndex{p: p, size: size}
 	for x.nbits = uint(p.MinSampleBits); size>>x.nbits > int64(p.MaxAnchors); x.nbits++ {
@@ -134882,6 +134983,14 @@ func (v *dwDcore_pageView) backward(off int64, t []byte) int {
 
 // matchWindow produces ops for one target window (offsets are absolute in the base).
 func (x *dwDcoreWIndex) matchWindow(v *dwDcore_pageView, t []byte, loc int) ([]dwDcoreOp, error) {
+	if x.stepped != nil {
+		if int64(len(v.mem)) != x.size {
+			return nil, dwDcoreErrParams
+		}
+		y := *x.stepped
+		y.bases = [][]byte{v.mem}
+		return y.matchStep(t, loc), nil
+	}
 	w := x.p.Window
 	var ops []dwDcoreOp
 	start := 0

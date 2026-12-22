@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"maps"
 	"math/rand/v2"
@@ -130,6 +131,62 @@ func TestDF128SteppedRecall(t *testing.T) {
 	}
 	if dwDcoreLocalParams([]int{30}).Step != 0 || dwDcoreLocalParams([]int{256, 31}).Step == 0 || dwDcoreLocalParams(nil).Step != 0 {
 		t.Fatal("the step does not follow the shortest taken match")
+	}
+}
+
+// TestDF128SteppedWindowed: the windowed encoder over an in-memory base uses the same matcher; its envelope does not
+// depend on the workers, decodes exactly, and a streamed base is refused by the index and never offered one.
+func TestDF128SteppedWindowed(t *testing.T) {
+	base := append(b5Text(1288, 3<<20), genRandomBytes(1289, 2<<20)...)
+	tg := append(b5Mutate(base, 7, 90), base[1<<20:1<<20+70001]...)
+	p := dwDcoreDefaultWParams()
+	p.Window, p.Segment, p.Locality, p.Anchor.MaxAnchors = 1<<20, 128<<10, 32, 1<<20
+	var want []byte
+	for _, workers := range []int{1, 2, 4} {
+		p.Workers, p.Anchor.Step = workers, dwDcoreStep
+		x, err := dwDcoreBuildWIndex(dwDcore_mem(base), int64(len(base)), p.Anchor, workers, nil)
+		mustOK(t, err)
+		if x.SHA != sha256.Sum256(base) || x.stepped.bases != nil {
+			t.Fatal("wrong digest, or the index keeps the base alive")
+		}
+		if got := int64(len(x.stepped.table)+len(x.stepped.bloom)) * 8; got != dwDcoreWIndexBytes(int64(len(base)), p.Anchor) {
+			t.Fatalf("%d bytes allocated, %d charged", got, dwDcoreWIndexBytes(int64(len(base)), p.Anchor))
+		}
+		w := &rgBlob{}
+		_, err = dwDcoreWEncode(w, dwDcore_mem(tg), int64(len(tg)), dwDcore_mem(base), int64(len(base)), x, p)
+		mustOK(t, err)
+		if want == nil {
+			want = w.b
+		} else if !bytes.Equal(w.b, want) {
+			t.Fatalf("%d workers: another envelope", workers)
+		}
+		if _, err := dwDcoreWEncode(&rgBlob{}, dwDcore_mem(tg), int64(len(tg)), bytes.NewReader(base), int64(len(base)), x, p); err == nil {
+			t.Fatal("a streamed base was matched through a stepped index")
+		}
+	}
+	if _, err := dwDcoreBuildWIndex(bytes.NewReader(base), int64(len(base)), p.Anchor, 1, nil); err == nil {
+		t.Fatal("a stepped index of a streamed base")
+	}
+	if len(want) > len(tg)/8 {
+		t.Fatalf("envelope of %d bytes", len(want))
+	}
+	defer func(m, w int64) { rgMemSource, authWindowMin = m, w }(rgMemSource, authWindowMin)
+	authWindowMin = 256 << 10
+	for _, mem := range []int64{rgMemSource, 1 << 10} { // held in memory, then streamed
+		rgMemSource = mem
+		g := &rgGraph{pol: OptimizePolicy{}.norm()}
+		if step := g.wparams(1 << 20).Anchor.Step; (step > 0) != (mem > 1<<20) {
+			t.Fatalf("sources up to %d bytes in memory: step %d", mem, step)
+		}
+		l := newAuthLab(t)
+		l.put("w", base[2<<20:4<<20])
+		l.put("w", b5Mutate(base[2<<20:4<<20], 8, 30))
+		l.reclaim()
+		rep := df24Optimize(t, l, OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true}})
+		if rep.Failed != 0 || rep.Applied == 0 || rep.Planned.Deltas < 1 { // (retire-all holds the other version as a delta too)
+			t.Fatalf("applied %d, failed %d, %d deltas", rep.Applied, rep.Failed, rep.Planned.Deltas)
+		}
+		l.exact("windowed")
 	}
 }
 
@@ -267,6 +324,15 @@ func TestDF128KeptPrices(t *testing.T) {
 	if g, st := pass("damaged", OptimizePolicy{}); st.PriceMisses == 0 || df24Sig(g) != want {
 		t.Fatalf("damaged: %+v", st)
 	}
+	l.exact("prices")
+}
+
+// TestDF128ForeignPriceList: a list of another shape, or with impossible values, prices nothing wrongly.
+func TestDF128ForeignPriceList(t *testing.T) {
+	g1CDCSpecific(t, "raw chunks and their prices")
+	l := newAuthLab(t)
+	l.put("media/0", genRandomBytes(1290, 500<<10))
+	l.reclaim()
 	ps, err := chunkPieces(l.man("media/0"))
 	mustOK(t, err)
 	for _, raw := range [][]byte{{1, 1}, {byte(len(ps))}, append([]byte{byte(len(ps))}, bytes.Repeat([]byte{0xff, 0xff, 0xff, 0xff, 1}, len(ps))...)} {
@@ -287,5 +353,4 @@ func TestDF128KeptPrices(t *testing.T) {
 		}
 		g.close()
 	}
-	l.exact("prices")
 }

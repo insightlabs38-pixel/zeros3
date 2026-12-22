@@ -1,0 +1,99 @@
+// matchbench: the engine's in-memory COPY matcher alone, dense (before DF128) against stepped, over release pairs.
+// Build: matchbench.sh ZEROS3.GO OUTDIR; run: OUTDIR/mb 'GLOB OF FAMILY DIRS'. A program's size is its split,
+// shift-coded bytes under DEFLATE 6 (a proxy of the envelope). "ref" probes every target position of an index
+// of every base position (no sampling): the bounded higher-quality comparison.
+package main
+
+import (
+	"bytes"
+	"compress/flate"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"time"
+)
+
+func size(ops []dwDcoreOp) int {
+	var h, l []byte
+	var sh int64
+	for _, o := range ops {
+		h = binary.AppendUvarint(h, uint64(o.N)<<1|uint64(min(o.Base+1, 1)))
+		if o.Base < 0 {
+			l = append(l, o.Lit...)
+		} else {
+			h = binary.AppendVarint(h, o.Off-o.TPos-sh)
+			sh = o.Off - o.TPos
+		}
+	}
+	var b bytes.Buffer
+	w, _ := flate.NewWriter(&b, 6)
+	w.Write(l)
+	w.Write(h)
+	w.Close()
+	return b.Len()
+}
+
+func check(ops []dwDcoreOp, b, t []byte) {
+	p := int64(0)
+	for _, o := range ops {
+		s := o.Lit
+		if o.Base >= 0 {
+			s = b[o.Off : o.Off+o.N]
+		}
+		if !bytes.Equal(s, t[p:p+o.N]) {
+			panic("not exact")
+		}
+		p += o.N
+	}
+	if p != int64(len(t)) {
+		panic("length")
+	}
+}
+
+func main() {
+	fams, _ := filepath.Glob(os.Args[1])
+	sort.Strings(fams)
+	ref := dwDcoreLocalParams([]int{32})
+	ref.Step, ref.MaxAnchors, ref.Slots, ref.MaxProbe = 1, 1<<26, 16, 64
+	ps := []dwDcoreParams{dwDcoreDefaultParams(), dwDcoreLocalParams([]int{32}), ref}
+	var tot [3][3]float64
+	fmt.Printf("%-18s %6s %5s | %21s | %21s | stepped/dense, ref/dense size\n", "family", "MB", "pair", "dense idx, match ms", "stepped idx, match ms")
+	for _, d := range fams {
+		fs, _ := filepath.Glob(d + "/*")
+		var v [][]byte
+		for _, f := range fs {
+			b, _ := os.ReadFile(f)
+			v = append(v, b[:min(len(b), 32<<20)])
+		}
+		n := len(v)
+		if n < 2 {
+			continue
+		}
+		for _, p := range [][2]int{{n - 1, n - 2}, {n - 2, n - 1}, {n - 1, 0}} {
+			b, t := v[p[0]], v[p[1]]
+			var r [3][3]float64
+			for k, prm := range ps {
+				r[k][0], r[k][1] = 1e9, 1e9
+				for range 3 - k/2*2 {
+					t0 := time.Now()
+					x, err := dwDcoreBuildIndex([][]byte{b}, prm)
+					if err != nil {
+						panic(err)
+					}
+					t1 := time.Now()
+					ops := x.MatchLocal(t, 32)
+					r[k][0], r[k][1] = min(r[k][0], t1.Sub(t0).Seconds()*1e3), min(r[k][1], time.Since(t1).Seconds()*1e3)
+					check(ops, b, t)
+					r[k][2] = float64(size(ops))
+				}
+				for j := range 3 {
+					tot[k][j] += r[k][j]
+				}
+			}
+			fmt.Printf("%-18s %6.2f %d->%d | %10.1f %10.1f | %10.1f %10.1f | %.3f %.3f (%d)\n", filepath.Base(d), float64(len(t))/1e6, p[0], p[1], r[0][0], r[0][1], r[1][0], r[1][1], r[1][2]/r[0][2], r[2][2]/r[0][2], int(r[0][2]))
+		}
+	}
+	fmt.Printf("total: index %.0f -> %.0f ms, match %.0f -> %.0f ms, size %.4f, ref %.4f\n", tot[0][0], tot[1][0], tot[0][1], tot[1][1], tot[1][2]/tot[0][2], tot[2][2]/tot[0][2])
+}
