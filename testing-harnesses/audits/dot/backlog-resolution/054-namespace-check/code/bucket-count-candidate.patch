@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -25139,6 +25139,17 @@
+ 	var key, payload []byte
+ 	var err error
+ 	n := 0
++	// Page keys are sorted and validated, so bucket names form runs.
++	// Materialize the bucket name once per run, not once per object.
++	var bucket string
++	var count int
++	flush := func() {
++		if count != 0 {
++			buckets[bucket] += count
++			count = 0
++		}
++	}
++	defer flush()
+ 	for pos := 0; pos < len(p.rows); n++ {
+ 		if pos, key, payload, err = p.row(pos, key); err != nil {
+ 			return n, err
+@@ -25147,7 +25158,12 @@
+ 			*scratch, err = historyRoots(payload, *scratch, strs, func([]byte, [32]byte) {})
+ 		} else {
+ 			*scratch, _, err = objectRoot(payload, (*scratch)[:0], strs)
+-			buckets[string(key[:bytes.IndexByte(key, 0)])]++
++			name := key[:bytes.IndexByte(key, 0)]
++			if count == 0 || string(name) != bucket {
++				flush()
++				bucket = string(name)
++			}
++			count++
+ 		}
+ 		if err != nil {
+ 			return n, err

@@ -1,0 +1,152 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -25020,6 +25020,23 @@
+ // readPage reads page i into buf (reallocated when short) and verifies its CRC
+ // and structure.
+ func (t *nsTable) readPage(i int, buf []byte) ([]byte, error) {
++	buf, err := t.readPageCRC(i, buf)
++	if err != nil {
++		return nil, err
++	}
++	var next []byte
++	if i+1 < t.pages() {
++		next = t.firstKey(i + 1)
++	}
++	if err := nsValidatePage(buf, t.firstKey(i), next); err != nil {
++		return nil, err
++	}
++	return buf, nil
++}
++
++// readPageCRC is the shared I/O and checksum step; callers must still
++// validate the page's structure before using or caching its rows.
++func (t *nsTable) readPageCRC(i int, buf []byte) ([]byte, error) {
+ 	n := int(t.dir.Len[i])
+ 	if cap(buf) < n {
+ 		buf = make([]byte, n)
+@@ -25031,13 +25048,6 @@
+ 	if len(buf) < 12 || crc32.Checksum(buf[:len(buf)-4], castagnoliTable) != binary.LittleEndian.Uint32(buf[len(buf)-4:]) {
+ 		return nil, errNSCorrupt
+ 	}
+-	var next []byte
+-	if i+1 < t.pages() {
+-		next = t.firstKey(i + 1)
+-	}
+-	if err := nsValidatePage(buf, t.firstKey(i), next); err != nil {
+-		return nil, err
+-	}
+ 	return buf, nil
+ }
+ 
+@@ -25084,8 +25094,20 @@
+ 				}
+ 				var err error
+ 				var n int
+-				if buf, err = j.t.readPage(j.i, buf); err == nil {
+-					n, err = nsCheckRows(buf, j.t.hist, g.strs, &scratch, buckets[w])
++				if buf, err = j.t.readPageCRC(j.i, buf); err == nil {
++					var next []byte
++					if j.i+1 < j.t.pages() {
++						next = j.t.firstKey(j.i + 1)
++					}
++					var payloadErr error
++					n, err = nsValidatePageVisit(buf, j.t.firstKey(j.i), next, func(key, payload []byte) {
++						if payloadErr == nil {
++							payloadErr = nsCheckRowPayload(key, payload, j.t.hist, g.strs, &scratch, buckets[w])
++						}
++					})
++					if err == nil {
++						err = payloadErr
++					}
+ 				}
+ 				if err != nil {
+ 					errs[w] = err
+@@ -25143,19 +25165,24 @@
+ 		if pos, key, payload, err = p.row(pos, key); err != nil {
+ 			return n, err
+ 		}
+-		if hist {
+-			*scratch, err = historyRoots(payload, *scratch, strs, func([]byte, [32]byte) {})
+-		} else {
+-			*scratch, _, err = objectRoot(payload, (*scratch)[:0], strs)
+-			buckets[string(key[:bytes.IndexByte(key, 0)])]++
+-		}
+-		if err != nil {
++		if err = nsCheckRowPayload(key, payload, hist, strs, scratch, buckets); err != nil {
+ 			return n, err
+ 		}
+ 	}
+ 	return n, nil
+ }
+ 
++// nsCheckRowPayload checks one structurally valid row.
++func nsCheckRowPayload(key, payload []byte, hist bool, strs []string, scratch *[]byte, buckets map[string]int) (err error) {
++	if hist {
++		*scratch, err = historyRoots(payload, *scratch, strs, func([]byte, [32]byte) {})
++	} else {
++		*scratch, _, err = objectRoot(payload, (*scratch)[:0], strs)
++		buckets[string(key[:bytes.IndexByte(key, 0)])]++
++	}
++	return err
++}
++
+ // nsPage is a parsed page: rows, then restart offsets, restart count, row count, CRC.
+ type nsPage struct {
+ 	rows     []byte
+@@ -25182,36 +25209,47 @@
+ // A page that passes cannot make later decoding index outside it or hide rows
+ // behind an ordering error; one that fails is corruption.
+ func nsValidatePage(b, first, next []byte) error {
++	_, err := nsValidatePageVisit(b, first, next, nil)
++	return err
++}
++
++// nsValidatePageVisit keeps complete structural validation even if a caller
++// has already encountered an invalid row payload. Visitors must not retain
++// the key scratch or publish results until this function succeeds.
++func nsValidatePageVisit(b, first, next []byte, visit func(key, payload []byte)) (int, error) {
+ 	p, err := nsParsePage(b)
+ 	if err != nil {
+-		return err
++		return 0, err
+ 	}
+ 	want := uint64(binary.LittleEndian.Uint32(b[len(b)-8:]))
+ 	nr := len(p.restarts) / 4
+-	var key, prev []byte
++	var key, prev, payload []byte
+ 	rows := 0
+ 	for pos := 0; pos < len(p.rows); rows++ {
+ 		if rows%nsRestartEvery == 0 {
+ 			if r := rows / nsRestartEvery; r >= nr || p.restart(r) != pos {
+-				return errNSCorrupt
++				return 0, errNSCorrupt
+ 			}
+ 			if shared, n := binary.Uvarint(p.rows[pos:]); n < 1 || shared != 0 {
+-				return errNSCorrupt
++				return 0, errNSCorrupt
+ 			}
+ 			key = key[:0]
+ 		}
+-		if pos, key, _, err = p.row(pos, key); err != nil {
+-			return err
++		if pos, key, payload, err = p.row(pos, key); err != nil {
++			return 0, err
+ 		}
+ 		if bytes.IndexByte(key, 0) < 0 || (rows == 0 && !bytes.Equal(key, first)) || (rows > 0 && bytes.Compare(prev, key) >= 0) {
+-			return errNSCorrupt
++			return 0, errNSCorrupt
++		}
++		if visit != nil {
++			visit(key, payload)
+ 		}
+ 		prev = append(prev[:0], key...)
+ 	}
+ 	if rows == 0 || uint64(rows) != want || nr != (rows+nsRestartEvery-1)/nsRestartEvery || (next != nil && bytes.Compare(prev, next) >= 0) {
+-		return errNSCorrupt
++		return 0, errNSCorrupt
+ 	}
+-	return nil
++	return rows, nil
+ }
+ 
+ func (p nsPage) restart(i int) int { return int(binary.LittleEndian.Uint32(p.restarts[4*i:])) }

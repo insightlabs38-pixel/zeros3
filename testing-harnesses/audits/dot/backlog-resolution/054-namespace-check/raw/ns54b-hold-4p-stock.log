@@ -1,0 +1,42 @@
+=== RUN   TestBacklogNamespaceCheck54
+=== RUN   TestBacklogNamespaceCheck54/16384-2-1
+    zeros3_backlog_namespace_check_test.go:64: rows=16384/16384 pages=90/110 bytes=3324894
+    zeros3_backlog_namespace_check_test.go:76: trial=0 elapsed=2.355475ms bytes=745184 mallocs=17107
+    zeros3_backlog_namespace_check_test.go:76: trial=1 elapsed=2.231648ms bytes=836776 mallocs=17101
+    zeros3_backlog_namespace_check_test.go:76: trial=2 elapsed=2.182394ms bytes=744856 mallocs=17099
+    zeros3_backlog_namespace_check_test.go:76: trial=3 elapsed=1.911175ms bytes=744264 mallocs=17097
+    zeros3_backlog_namespace_check_test.go:76: trial=4 elapsed=1.975798ms bytes=780520 mallocs=17096
+    zeros3_backlog_namespace_check_test.go:76: trial=5 elapsed=1.974385ms bytes=687768 mallocs=17089
+=== RUN   TestBacklogNamespaceCheck54/4096-1-0
+    zeros3_backlog_namespace_check_test.go:64: rows=4096/0 pages=25/0 bytes=437803
+    zeros3_backlog_namespace_check_test.go:76: trial=0 elapsed=450.691µs bytes=405752 mallocs=4282
+    zeros3_backlog_namespace_check_test.go:76: trial=1 elapsed=942.864µs bytes=412696 mallocs=4276
+    zeros3_backlog_namespace_check_test.go:76: trial=2 elapsed=949.223µs bytes=454872 mallocs=4281
+    zeros3_backlog_namespace_check_test.go:76: trial=3 elapsed=528.057µs bytes=396024 mallocs=4277
+    zeros3_backlog_namespace_check_test.go:76: trial=4 elapsed=533.465µs bytes=422744 mallocs=4280
+    zeros3_backlog_namespace_check_test.go:76: trial=5 elapsed=477.892µs bytes=405784 mallocs=4282
+--- PASS: TestBacklogNamespaceCheck54 (0.10s)
+    --- PASS: TestBacklogNamespaceCheck54/16384-2-1 (0.08s)
+    --- PASS: TestBacklogNamespaceCheck54/4096-1-0 (0.02s)
+PASS
+=== RUN   TestBacklogNamespaceCheck54
+=== RUN   TestBacklogNamespaceCheck54/16384-2-1
+    zeros3_backlog_namespace_check_test.go:64: rows=16384/16384 pages=90/110 bytes=3324894
+    zeros3_backlog_namespace_check_test.go:76: trial=0 elapsed=2.439918ms bytes=773000 mallocs=17101
+    zeros3_backlog_namespace_check_test.go:76: trial=1 elapsed=2.689776ms bytes=684072 mallocs=17097
+    zeros3_backlog_namespace_check_test.go:76: trial=2 elapsed=2.231864ms bytes=701560 mallocs=17092
+    zeros3_backlog_namespace_check_test.go:76: trial=3 elapsed=2.580525ms bytes=847096 mallocs=17096
+    zeros3_backlog_namespace_check_test.go:76: trial=4 elapsed=2.070416ms bytes=817864 mallocs=17099
+    zeros3_backlog_namespace_check_test.go:76: trial=5 elapsed=1.95446ms bytes=706792 mallocs=17092
+=== RUN   TestBacklogNamespaceCheck54/4096-1-0
+    zeros3_backlog_namespace_check_test.go:64: rows=4096/0 pages=25/0 bytes=437803
+    zeros3_backlog_namespace_check_test.go:76: trial=0 elapsed=549.67µs bytes=422744 mallocs=4280
+    zeros3_backlog_namespace_check_test.go:76: trial=1 elapsed=497.842µs bytes=424216 mallocs=4283
+    zeros3_backlog_namespace_check_test.go:76: trial=2 elapsed=416.413µs bytes=429352 mallocs=4285
+    zeros3_backlog_namespace_check_test.go:76: trial=3 elapsed=463.775µs bytes=419944 mallocs=4286
+    zeros3_backlog_namespace_check_test.go:76: trial=4 elapsed=397.559µs bytes=422744 mallocs=4280
+    zeros3_backlog_namespace_check_test.go:76: trial=5 elapsed=521.532µs bytes=398232 mallocs=4278
+--- PASS: TestBacklogNamespaceCheck54 (0.12s)
+    --- PASS: TestBacklogNamespaceCheck54/16384-2-1 (0.10s)
+    --- PASS: TestBacklogNamespaceCheck54/4096-1-0 (0.02s)
+PASS
