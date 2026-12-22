@@ -1,0 +1,15 @@
+=== RUN   TestBacklogJournal73
+=== RUN   TestBacklogJournal73/growth
+    zeros3_backlog_journal73_test.go:20: group writer open /tmp/TestBacklogJournal73growth3243161961/001/visibility.log: no such file or directory <nil>
+=== RUN   TestBacklogJournal73/fixed
+    zeros3_backlog_journal73_test.go:20: group writer open /tmp/TestBacklogJournal73fixed3442373261/001/visibility.log: no such file or directory <nil>
+=== RUN   TestBacklogJournal73/rotating
+    zeros3_backlog_journal73_test.go:20: group writer open /tmp/TestBacklogJournal73rotating3879610252/001/visibility.log: no such file or directory <nil>
+=== RUN   TestBacklogJournal73/jump
+    zeros3_backlog_journal73_test.go:20: group writer open /tmp/TestBacklogJournal73jump276850867/001/visibility.log: no such file or directory <nil>
+--- FAIL: TestBacklogJournal73 (0.00s)
+    --- FAIL: TestBacklogJournal73/growth (0.00s)
+    --- FAIL: TestBacklogJournal73/fixed (0.00s)
+    --- FAIL: TestBacklogJournal73/rotating (0.00s)
+    --- FAIL: TestBacklogJournal73/jump (0.00s)
+FAIL

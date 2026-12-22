@@ -1,0 +1,27 @@
+=== RUN   TestBacklogJournal73
+=== RUN   TestBacklogJournal73/growth
+    zeros3_backlog_journal73_test.go:48: mode=growth trial=0 records=67584 journal=45893680 alloc=16438968 elapsed=92.567482ms
+    zeros3_backlog_journal73_test.go:48: mode=growth trial=1 records=67584 journal=45893680 alloc=16433392 elapsed=100.442779ms
+    zeros3_backlog_journal73_test.go:48: mode=growth trial=2 records=67584 journal=45893680 alloc=16433392 elapsed=106.046705ms
+    zeros3_backlog_journal73_test.go:48: mode=growth trial=3 records=67584 journal=45893680 alloc=16433392 elapsed=90.542894ms
+=== RUN   TestBacklogJournal73/fixed
+    zeros3_backlog_journal73_test.go:48: mode=fixed trial=0 records=65536 journal=44503088 alloc=2441456 elapsed=78.174145ms
+    zeros3_backlog_journal73_test.go:48: mode=fixed trial=1 records=65536 journal=44503088 alloc=2441456 elapsed=80.898032ms
+    zeros3_backlog_journal73_test.go:48: mode=fixed trial=2 records=65536 journal=44503088 alloc=2441456 elapsed=76.819177ms
+    zeros3_backlog_journal73_test.go:48: mode=fixed trial=3 records=65536 journal=44503088 alloc=2441456 elapsed=83.509957ms
+=== RUN   TestBacklogJournal73/rotating
+    zeros3_backlog_journal73_test.go:48: mode=rotating trial=0 records=67584 journal=45893680 alloc=9830640 elapsed=104.968494ms
+    zeros3_backlog_journal73_test.go:48: mode=rotating trial=1 records=67584 journal=45893680 alloc=9830640 elapsed=88.02104ms
+    zeros3_backlog_journal73_test.go:48: mode=rotating trial=2 records=67584 journal=45893680 alloc=9830640 elapsed=90.893626ms
+    zeros3_backlog_journal73_test.go:48: mode=rotating trial=3 records=67584 journal=45893680 alloc=9830640 elapsed=85.828304ms
+=== RUN   TestBacklogJournal73/jump
+    zeros3_backlog_journal73_test.go:48: mode=jump trial=0 records=12032 journal=8173872 alloc=3924208 elapsed=15.137308ms
+    zeros3_backlog_journal73_test.go:48: mode=jump trial=1 records=12032 journal=8173872 alloc=3924208 elapsed=15.3638ms
+    zeros3_backlog_journal73_test.go:48: mode=jump trial=2 records=12032 journal=8173872 alloc=3924208 elapsed=13.095054ms
+    zeros3_backlog_journal73_test.go:48: mode=jump trial=3 records=12032 journal=8173872 alloc=3924208 elapsed=12.893365ms
+--- PASS: TestBacklogJournal73 (2.84s)
+    --- PASS: TestBacklogJournal73/growth (0.92s)
+    --- PASS: TestBacklogJournal73/fixed (0.67s)
+    --- PASS: TestBacklogJournal73/rotating (1.13s)
+    --- PASS: TestBacklogJournal73/jump (0.12s)
+PASS

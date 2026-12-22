@@ -1,0 +1,16 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -22159,7 +22159,12 @@
+ 			break
+ 		}
+ 		if cap(group) < size {
+-			group = make([]byte, 0, size)
++			// A slowly growing series of valid groups need not allocate
++			// each successive payload size. The next full read overwrites
++			// the workspace; do not copy the previous group. Charge at
++			// most 25% temporary headroom and retain the format bound.
++			space := min(maxJournalGroup, max(size, cap(group)+cap(group)/4))
++			group = make([]byte, 0, space)
+ 		}
+ 		group = group[:size]
+ 		if _, err := io.ReadFull(r, group); err != nil {
