@@ -443,3 +443,30 @@ func TestDF130ArrivalsPacked(t *testing.T) {
 		}
 	}
 }
+
+// TestDF130KnownChunkRehashed: a digest taken from an earlier read is trusted
+// only while its record is present; bytes that must be stored after all are
+// hashed again, so a wrong claim fails the request on either ingest path.
+func TestDF130KnownChunkRehashed(t *testing.T) {
+	useProductionLayout(t)
+	for _, size := range []int{900 << 10, 3 << 20} {
+		s, err := OpenStore(t.TempDir())
+		mustOK(t, err)
+		body := genRandomBytes(1500, size)
+		for _, honest := range []bool{true, false} {
+			known := func(off, n int64) ([32]byte, bool) {
+				sum := sha256.Sum256(body[off : off+n])
+				if !honest {
+					sum[7] ^= 1
+				}
+				return sum, true
+			}
+			_, err := s.ingestStream(bytes.NewReader(body), true, ingestOptions{size: int64(size), known: known})
+			if honest != (err == nil) {
+				t.Fatalf("size %d, honest %v: %v", size, honest, err)
+			}
+		}
+		verifyDeepOK(t, s)
+		mustOK(t, s.Close())
+	}
+}
