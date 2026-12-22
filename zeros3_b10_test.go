@@ -654,6 +654,7 @@ func b10Lab(t *testing.T) *authLab {
 // a rerun converges, the store is smaller than the B8 canonical store, and deleting a version keeps the
 // shared deep streams others need.
 func TestB10SpliceOptimize(t *testing.T) {
+	noPackRefs(t)
 	pol := OptimizePolicy{AuthPolicy: AuthPolicy{MaxDepth: 2}, Profile: "archive", Canonical: true}
 	base := b10Lab(t)
 	b8Optimize(t, base, pol)

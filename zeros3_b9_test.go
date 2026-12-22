@@ -162,6 +162,7 @@ func TestB9FrameScan(t *testing.T) {
 // reads exactly through reopen, gc and compaction; deleted contents are retired by tombs and their
 // groups reclaimed; a retired identity is published again; revert, ungroup and regroup keep it exact.
 func TestB9GroupedLifecycle(t *testing.T) {
+	noPackRefs(t)
 	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	b9Grouped(t, 8<<10)
 	l := newAuthLab(t)
@@ -392,6 +393,7 @@ func TestB9GroupFaults(t *testing.T) {
 // TestB9OnlineMaintenance: B4 online passes over a grouped store retire orphan records by tombs and
 // compact their groups under the reader lease while readers stay exact; reopen and deep verify pass.
 func TestB9OnlineMaintenance(t *testing.T) {
+	noPackRefs(t)
 	b9Grouped(t, 6<<10)
 	l := newAuthLab(t)
 	b9SmallHistory(l, 9, 18, 3)

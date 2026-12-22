@@ -205,8 +205,8 @@ func removeChunkAnyLayout(t *testing.T, s *Store, sum [32]byte) (wasLoose bool, 
 			t.Fatal(err)
 		}
 		for _, e := range entries {
-			if e.sha == sum {
-				continue
+			if e.sha == sum || e.codec == packCodecRefPage {
+				continue // DF132: a rewritten record is stored alone, so the reference goes
 			}
 			raw := f[e.off : e.off+uint64(e.stored)]
 			if e.codec == packCodecRaw {
@@ -214,7 +214,7 @@ func removeChunkAnyLayout(t *testing.T, s *Store, sum [32]byte) (wasLoose bool, 
 				b.Add(e.sha, append([]byte(nil), raw...))
 				continue
 			}
-			data, err := decodePackPayload(e.codec, raw, e.logical, e.sha, nil)
+			data, err := decodePackPayloadD(e.codec, raw, e.logical, e.sha, nil, fileDictFunc(bytes.NewReader(f), entries), false)
 			if err != nil {
 				t.Fatal(err)
 			}

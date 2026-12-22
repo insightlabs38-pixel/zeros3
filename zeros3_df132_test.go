@@ -36,6 +36,14 @@ func df132Collection(seed uint64, n int) map[string][]byte {
 	return objs
 }
 
+// noPackRefs keeps the packs of a test's fixture free of references: the test needs chunks that cost their independent
+// price (an optimizer finds little left to gain over chunks a reference already shares).
+func noPackRefs(t testing.TB) {
+	old := packRefOn
+	packRefOn = false
+	t.Cleanup(func() { packRefOn = old })
+}
+
 func df132Values(objs map[string][]byte) (out [][]byte) {
 	for i := range len(objs) {
 		out = append(out, objs[fmt.Sprintf("schemas/%03d.yaml", i)])

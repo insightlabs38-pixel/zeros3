@@ -122,6 +122,7 @@ func TestB6ClosureIncremental(t *testing.T) {
 // TestB6JointMoveOnly: with a and b unable to serve each other (their mutual options removed), no single
 // move from all-CDC pays (each frees only its tail), and the joint move that frees the shared section does.
 func TestB6JointMoveOnly(t *testing.T) {
+	noPackRefs(t)
 	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l, _ := b6Shared(t)
 	g := b6Graph(t, l, OptimizePolicy{})
@@ -224,6 +225,7 @@ func TestB6EdmondsBruteForce(t *testing.T) {
 // search moves a and b together, the measured store after reclamation matches the closure estimate, and
 // the result is smaller than what the existing planner reaches on an identical store.
 func TestB6JointSelection(t *testing.T) {
+	noPackRefs(t)
 	l, objs := b6Shared(t)
 	plan := l.optimize(OptimizePolicy{AuthPolicy: AuthPolicy{MinSaving: 0.10}, Oracle: true})
 	if plan.Local.Bytes <= plan.Planned.Bytes*12/10 {
@@ -316,6 +318,7 @@ func allocStore(dir string) (alloc, apparent int64) {
 // TestB6HistoryApplyConverges: a version history plus negative controls; the plan applies exactly,
 // survives reclamation and reopen, deep-verifies, and a second run changes nothing.
 func TestB6HistoryApplyConverges(t *testing.T) {
+	noPackRefs(t)
 	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l := newAuthLab(t)
 	v := b5Text(81, 384<<10)
@@ -382,6 +385,7 @@ func b6Raised(t *testing.T) *authLab {
 // TestB6BridgedTransition: with dependents bridged to pins instead of moved first, the transition still
 // keeps a valid graph at every publication, reads exactly and leaves only collectible garbage.
 func TestB6BridgedTransition(t *testing.T) {
+	noPackRefs(t)
 	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l := b6Raised(t)
 	defer func() { rgBridgeFirst, testHook = false, nil }()
@@ -451,6 +455,7 @@ func TestB6RebaseRaisesBase(t *testing.T) {
 // TestB6InterruptedRecovers: cancellation before the k-th publication leaves a store that verifies and
 // reads exactly; a rerun completes the plan and then converges.
 func TestB6InterruptedRecovers(t *testing.T) {
+	noPackRefs(t)
 	for _, cut := range []int{1, 2, 3} {
 		l := newAuthLab(t)
 		v := b5Text(111, 300<<10)
@@ -651,6 +656,7 @@ func xdApplyForTest(blob, base []byte) ([]byte, error) {
 // required intermediate through online maintenance passes (B4) and a blocked, reconstruction-ordered repack
 // (B5); reads stay exact, deep verify passes, and re-optimization models the intermediate without moving it.
 func TestB6MaintenanceAndBlocks(t *testing.T) {
+	noPackRefs(t)
 	l := newAuthLab(t)
 	v := b5Text(151, 400<<10)
 	keys := []string{"k0", "k1", "k2", "k3"}
