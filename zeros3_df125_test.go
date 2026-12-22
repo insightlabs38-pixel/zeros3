@@ -90,8 +90,9 @@ func TestDF125PlanSegments(t *testing.T) {
 			delete(want, i)
 		}
 	}
+	c.start = time.Now().Add(time.Second) // file times come from a coarser clock: a short pass starts "after" its files
 	c.finish(true)
-	if c.st.Entries != 21 {
+	if c.st.Entries != 21 || c.st.Files != 1 {
 		t.Fatalf("complete pass: %+v", c.st)
 	}
 	check("complete pass")
