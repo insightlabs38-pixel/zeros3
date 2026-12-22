@@ -1,0 +1,195 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -118405,16 +118405,43 @@
+ 	return out
+ }
+ 
++// rootCohorts derives only the long histories' root candidates once,
++// after all sketches and the eligible by-key lists have been collected.
++// Missing map entries retain the ordinary scan for short histories.
++func (g *rgGraph) rootCohorts(byKey map[string][]int32, longKeys []string) map[string][]int32 {
++	var roots map[string][]int32
++	for _, k := range longKeys {
++		us := byKey[k]
++		if roots == nil {
++			roots = make(map[string][]int32)
++		}
++		var eligible []int32
++		for _, u := range us {
++			n := g.nodes[u]
++			if n.newest && n.sk != nil && n.size <= xdMaxObject {
++				eligible = append(eligible, u)
++			}
++		}
++		roots[k] = eligible
++	}
++	return roots
++}
++
+ // rootCands offers v its key's forced root (DF34, audit F18-010). Under -order newest the newest version of a
+ // key stays CDC, so it is the one base that never costs a level of depth; ranking by pairwise similarity can
+ // leave it out for a hub version (the best base of its neighbours), and the plan then keeps the hub as a
+ // second root. The root is appended beyond the shortlist bound, at most once.
+-func (g *rgGraph) rootCands(v int32, byKey map[string][]int32, singles []int32) []int32 {
++func (g *rgGraph) rootCands(v int32, byKey, roots map[string][]int32, singles []int32) []int32 {
+ 	nd := g.nodes[v]
+ 	if nd.obj == nil || nd.newest {
+ 		return singles
+ 	}
+-	for _, u := range byKey[nd.obj.bucket+"\x00"+nd.obj.key] {
++	k := nd.obj.bucket + "\x00" + nd.obj.key
++	us, ok := roots[k]
++	if !ok {
++		us = byKey[k]
++	}
++	for _, u := range us {
+ 		un := g.nodes[u]
+ 		if u == v || !un.newest || un.sk == nil || un.size > xdMaxObject || slices.Contains(singles, u) {
+ 			continue
+@@ -118551,6 +118578,8 @@
+ 	// Sketches (one read per node); CDC alternatives of record-holding nodes are priced from the bytes.
+ 	inv := map[uint64][]int32{}
+ 	byKey := map[string][]int32{}
++	forceRoots := pol.AllowDelta && pol.Order == "newest" && pol.discover == nil && !pol.noRootCand
++	var longRootKeys []string
+ 	region := pol.Discovery == "region" && pol.discover == nil
+ 	g.disc = &DiscoveryStats{Method: pol.Discovery, Contents: len(eligible)}
+ 	if pol.discover != nil {
+@@ -118662,6 +118691,9 @@
+ 		}
+ 		k := nd.obj.bucket + "\x00" + nd.obj.key
+ 		byKey[k] = append(byKey[k], v)
++		if forceRoots && len(byKey[k]) == 64 {
++			longRootKeys = append(longRootKeys, k)
++		}
+ 	}
+ 	g.vops = map[int32]map[int32][]dwDcoreOp{}
+ 	if region {
+@@ -118680,6 +118712,10 @@
+ 	}
+ 	g.disc.ExtractSeconds = time.Since(tx).Seconds()
+ 	comp := newCompressor(!pol.PriceCurrentStorage)
++	var rootByKey map[string][]int32
++	if len(longRootKeys) > 0 {
++		rootByKey = g.rootCohorts(byKey, longRootKeys)
++	}
+ 	if pol.AllowDelta {
+ 		// DF28: shortlists are verified a block of targets ahead, base-major (warmVerify). A work budget spends in
+ 		// target order; warmVerify then stops at the targets the rest of it will not reach (DF125).
+@@ -118766,7 +118802,7 @@
+ 					}
+ 				}
+ 				if pol.Order == "newest" && pol.discover == nil && !pol.noRootCand {
+-					cs.singles = g.rootCands(v, byKey, cs.singles)
++					cs.singles = g.rootCands(v, byKey, rootByKey, cs.singles)
+ 				}
+ 				if pol.observeDiscovery != nil {
+ 					pol.observeDiscovery(g, v, cs)
+--- /dev/null
++++ b/zeros3_backlog_root_cands_adapter_test.go
+@@ -0,0 +1,8 @@
++package main
++
++func backlogRootContext(g *rgGraph, byKey map[string][]int32, long []string) map[string][]int32 {
++	return g.rootCohorts(byKey, long)
++}
++func backlogRootCall(g *rgGraph, v int32, byKey, roots map[string][]int32, singles []int32) []int32 {
++	return g.rootCands(v, byKey, roots, singles)
++}
+--- /dev/null
++++ b/zeros3_backlog_root_cands_lab_test.go
+@@ -0,0 +1,94 @@
++package main
++
++import (
++	"fmt"
++	"slices"
++	"testing"
++)
++
++func backlogRootFixture(n int, shape string) (*rgGraph, map[string][]int32, []string) {
++	g := &rgGraph{nodes: make([]*rgNode, n), disc: &DiscoveryStats{}}
++	byKey := map[string][]int32{}
++	var long []string
++	for i := range n {
++		key := "k"
++		if shape == "many-short" {
++			key = fmt.Sprintf("k%d", i/4)
++		}
++		node := &rgNode{obj: &authObj{bucket: "b", key: key}, size: 4096, sk: []uint64{1}}
++		switch shape {
++		case "multiple":
++			node.newest = i%100 == 99
++		case "no-root":
++			node.newest = false
++		case "ineligible":
++			node.newest = i == n-1
++			if node.newest {
++				node.sk = nil
++			}
++		case "many-short":
++			node.newest = i%4 == 3
++		default:
++			node.newest = i == n-1
++		}
++		g.nodes[i] = node
++		key = "b\x00" + key
++		byKey[key] = append(byKey[key], int32(i))
++		if len(byKey[key]) == 64 {
++			long = append(long, key)
++		}
++	}
++	if shape == "duplicate" && n > 64 {
++		byKey["b\x00k"] = append(byKey["b\x00k"], int32(n-1))
++	}
++	return g, byKey, long
++}
++func backlogRootRef(g *rgGraph, v int32, byKey map[string][]int32, singles []int32) []int32 {
++	nd := g.nodes[v]
++	if nd.obj == nil || nd.newest {
++		return singles
++	}
++	for _, u := range byKey[nd.obj.bucket+"\x00"+nd.obj.key] {
++		un := g.nodes[u]
++		if u == v || !un.newest || un.sk == nil || un.size > xdMaxObject || slices.Contains(singles, u) {
++			continue
++		}
++		singles = append(singles, u)
++	}
++	return singles
++}
++func TestBacklogRootCohortExact(t *testing.T) {
++	for _, n := range []int{4, 63, 64, 65, 1000, 5000} {
++		for _, shape := range []string{"one", "multiple", "no-root", "ineligible", "duplicate", "many-short"} {
++			g, byKey, long := backlogRootFixture(n, shape)
++			roots := backlogRootContext(g, byKey, long)
++			for _, v := range []int{0, n / 3, n / 2, n - 1} {
++				for _, base := range [][]int32{nil, {int32(n - 1)}, {0, 1}} {
++					want := backlogRootRef(g, int32(v), byKey, slices.Clone(base))
++					got := backlogRootCall(g, int32(v), byKey, roots, slices.Clone(base))
++					if !slices.Equal(want, got) {
++						t.Fatalf("%d/%s/%d got=%v want=%v", n, shape, v, got, want)
++					}
++				}
++			}
++		}
++	}
++}
++func BenchmarkBacklogRootCohort(b *testing.B) {
++	for _, n := range []int{16, 1000, 10000, 100000} {
++		for _, shape := range []string{"one", "no-root", "many-short"} {
++			b.Run(fmt.Sprintf("%d/%s", n, shape), func(b *testing.B) {
++				g, byKey, long := backlogRootFixture(n, shape)
++				lim := min(n, 1000)
++				b.ReportAllocs()
++				b.ResetTimer()
++				for range b.N {
++					roots := backlogRootContext(g, byKey, long)
++					for v := 0; v < lim; v++ {
++						_ = backlogRootCall(g, int32(v), byKey, roots, nil)
++					}
++				}
++			})
++		}
++	}
++}

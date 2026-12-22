@@ -1,0 +1,17 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkBacklogRootCohort/16/one         	   78128	       832.0 ns/op	     120 B/op	      15 allocs/op
+BenchmarkBacklogRootCohort/16/no-root     	   81040	       937.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBacklogRootCohort/16/many-short  	   81008	       897.1 ns/op	      96 B/op	      12 allocs/op
+BenchmarkBacklogRootCohort/1000/one       	      52	   1196651 ns/op	    7992 B/op	     999 allocs/op
+BenchmarkBacklogRootCohort/1000/no-root   	      63	   1009134 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBacklogRootCohort/1000/many-short         	    1584	     46349 ns/op	    6000 B/op	     750 allocs/op
+BenchmarkBacklogRootCohort/10000/one               	       6	  12314196 ns/op	    8000 B/op	    1000 allocs/op
+BenchmarkBacklogRootCohort/10000/no-root           	       6	  11434972 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBacklogRootCohort/10000/many-short        	    1483	     69238 ns/op	    6000 B/op	     750 allocs/op
+BenchmarkBacklogRootCohort/100000/one              	       1	 295516135 ns/op	    8000 B/op	    1000 allocs/op
+BenchmarkBacklogRootCohort/100000/no-root          	       1	 285423087 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBacklogRootCohort/100000/many-short       	    1497	     58094 ns/op	    6000 B/op	     750 allocs/op
+PASS
+exit=0

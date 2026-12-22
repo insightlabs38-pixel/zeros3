@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeRootCohort
+=== RUN   TestBacklogNativeRootCohort/distinct
+    zeros3_backlog_root_cands_native_test.go:85: shape=distinct observed=99 roots=99 nodes=100 options=149 exact-discovery=588cb37f412e73030359de30d763e7e8ffa1889c7e282928fdd44c2e4733688c planned=5098441eb1ede012c70a45e6a81e4a33153d193fde7cee1875cf906a28b25ba2 elapsed=83.705383ms
+=== RUN   TestBacklogNativeRootCohort/nearby
+    zeros3_backlog_root_cands_native_test.go:85: shape=nearby observed=99 roots=0 nodes=100 options=298 exact-discovery=30b5a4379b091bb36be83335c2111c04ba06ca76c80505a62926c54b52e7a189 planned=77644f2e66834ed151e2b4fffa35d1d2ecfc9adcf9cc4da4b3bedb8d6354d6d0 elapsed=77.657163ms
+=== RUN   TestBacklogNativeRootCohort/many-short
+    zeros3_backlog_root_cands_native_test.go:85: shape=many-short observed=75 roots=73 nodes=100 options=150 exact-discovery=6a5f14df7eb456fb7168d7f8badd4309450feefad181c99fdb98f0df30386ea4 planned=decad4066c7c5bf41afec8ad4d09ac5c68f4bc7d5e5878c502b4d1f2d968ef1f elapsed=83.859728ms
+--- PASS: TestBacklogNativeRootCohort (0.27s)
+    --- PASS: TestBacklogNativeRootCohort/distinct (0.09s)
+    --- PASS: TestBacklogNativeRootCohort/nearby (0.08s)
+    --- PASS: TestBacklogNativeRootCohort/many-short (0.09s)
+PASS
+exit=0

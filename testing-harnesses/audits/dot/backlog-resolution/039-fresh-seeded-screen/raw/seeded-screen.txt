@@ -1,0 +1,13 @@
+=== RUN   TestBacklogFreshSeededScreen
+=== RUN   TestBacklogFreshSeededScreen/images
+    zeros3_backlog_seeded_screen_test.go:150: family=images chunks=173 blocks=272 logical=11693724 dict=0 stock=11693724 seeded=11693724 extra-blocks=0 stock-pass=7 block-gain=0 stock-screen-ns=46348003 extra-screen-ns=0 stock-parse-ns=2273952 extra-parse-ns=0
+=== RUN   TestBacklogFreshSeededScreen/archives
+    zeros3_backlog_seeded_screen_test.go:150: family=archives chunks=165 blocks=267 logical=11164801 dict=0 stock=11079678 seeded=11079678 extra-blocks=0 stock-pass=21 block-gain=0 stock-screen-ns=47367030 extra-screen-ns=0 stock-parse-ns=74944399 extra-parse-ns=0
+=== RUN   TestBacklogFreshSeededScreen/mixed
+    zeros3_backlog_seeded_screen_test.go:150: family=mixed chunks=154 blocks=277 logical=12352676 dict=32768 stock=10097816 seeded=10095687 extra-blocks=1 stock-pass=68 block-gain=2201 stock-screen-ns=37586276 extra-screen-ns=31484228 stock-parse-ns=547537396 extra-parse-ns=3858309
+--- PASS: TestBacklogFreshSeededScreen (1.02s)
+    --- PASS: TestBacklogFreshSeededScreen/images (0.09s)
+    --- PASS: TestBacklogFreshSeededScreen/archives (0.18s)
+    --- PASS: TestBacklogFreshSeededScreen/mixed (0.75s)
+PASS
+exit=0

@@ -1,0 +1,8 @@
+package main
+
+func backlogRootContext(g *rgGraph, byKey map[string][]int32, long []string) map[string][]int32 {
+	return nil
+}
+func backlogRootCall(g *rgGraph, v int32, byKey, roots map[string][]int32, singles []int32) []int32 {
+	return g.rootCands(v, byKey, singles)
+}
