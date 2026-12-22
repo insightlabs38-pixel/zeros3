@@ -1,0 +1,374 @@
+//go:build df127lab
+
+package main
+
+// DF127 read-path lab: copy to the repository root as zeros3_df127lab_test.go for a run (tag df127lab), never commit it
+// there. DF127_STORE is an existing store (opened read-mostly, no maintenance).
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"io"
+	mrand "math/rand"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func df127Objects(t *testing.T) (*Store, []liveMan) {
+	p := os.Getenv("DF127_STORE")
+	if p == "" {
+		t.Skip("set DF127_STORE")
+	}
+	s, err := openStoreWith(p, true, true, true)
+	mustOK(t, err)
+	t.Cleanup(func() { s.Close() })
+	var l []liveMan
+	pre := os.Getenv("DF127_KEYS")
+	if pre == "" {
+		pre = "rel/"
+	}
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		for _, k := range strings.Split(pre, ",") {
+			if strings.HasPrefix(lm.key, k) {
+				l = append(l, lm)
+				break
+			}
+		}
+		return nil
+	}))
+	slices.SortFunc(l, func(a, b liveMan) int { return strings.Compare(a.key, b.key) })
+	return s, l
+}
+
+// df127Shape describes a body and its dependencies.
+func df127Shape(s *Store, sha [32]byte, d int) string {
+	rec, err := s.authLoad(sha)
+	if err != nil || rec == nil {
+		return fmt.Sprintf("?%v", err)
+	}
+	switch rec.Form {
+	case authFormPin:
+		return fmt.Sprintf("pin(%d)", len(rec.Pieces))
+	case authFormRep:
+		o := fmt.Sprintf("rep%d", rec.Root.Rep)
+		for _, b := range rec.Bases {
+			o += "[" + df127Shape(s, b.SHA, d+1) + "]"
+		}
+		return o
+	}
+	c := s.newAuthScanCtx()
+	defer c.close()
+	b, _, err := c.body(sha, 0, 1)
+	if err != nil {
+		return err.Error()
+	}
+	o := fmt.Sprintf("%T", b)[len("*main."):]
+	if x, ok := b.(*authDeltaBody); ok {
+		modes := map[byte]int{}
+		var plen, nops, lit, res int64
+		bb := make([]int64, len(rec.Bases))
+		for i, f := range x.hdr.frames {
+			modes[f.mode]++
+			plen += f.plen
+			ops, err := x.decodeFrame(i)
+			if err != nil {
+				return err.Error()
+			}
+			nops += int64(len(ops))
+			for _, p := range ops {
+				lit += int64(len(p.lit))
+				if p.base >= 0 {
+					bb[p.base] += p.n
+				}
+				res += int64(len(p.res))
+			}
+		}
+		o = fmt.Sprintf("xd{f%d m%v p%dK ops%d lit%dK res%dK copy%v}", len(x.hdr.frames), modes, plen>>10, nops, lit>>10, res>>10, bb)
+	}
+	if x, ok := b.(*authWinBody); ok {
+		o = fmt.Sprintf("win{f%d seg=%v p%dK}", len(x.wr.frames), x.wr.segmented, func() (n int64) {
+			for _, p := range rec.Pieces {
+				n += p.Len
+			}
+			return n >> 10
+		}())
+	}
+	for _, b := range rec.Bases {
+		o += "[" + df127Shape(s, b.SHA, d+1) + "]"
+	}
+	return o
+}
+
+func TestDF127Census(t *testing.T) {
+	s, l := df127Objects(t)
+	for _, lm := range l {
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		sh := "cdc"
+		if rec, _ := s.authLoad(sha); rec != nil {
+			sh = df127Shape(s, sha, 0)
+		}
+		fmt.Printf("SHAPE\t%s\t%d\t%s\n", lm.key, lm.man.TotalLength, sh)
+	}
+}
+
+// df127Read reads the object whole as a GET would and returns its counters.
+func df127Read(t *testing.T, s *Store, lm liveMan) (st *authReadStats, wall time.Duration, alloc uint64) {
+	var m0, m1 runtime.MemStats
+	runtime.ReadMemStats(&m0)
+	t0 := time.Now()
+	rd := s.openObjectReader(lm.man, byteRange{0, lm.man.TotalLength - 1})
+	if pr, ok := rd.(*primedReader); ok {
+		if ar, ok := pr.rd.(*authObjReader); ok {
+			st = &ar.ctx.st
+		}
+	}
+	h := sha256.New()
+	for {
+		b, err := rd.next()
+		if err != nil {
+			if err.Error() != "EOF" {
+				t.Fatal(lm.key, err)
+			}
+			break
+		}
+		h.Write(b)
+	}
+	rd.close()
+	wall = time.Since(t0)
+	runtime.ReadMemStats(&m1)
+	if fmt.Sprintf("%x", h.Sum(nil)) != lm.man.ObjectSHA256 {
+		t.Fatal(lm.key, "not exact")
+	}
+	return st, wall, m1.TotalAlloc - m0.TotalAlloc
+}
+
+func TestDF127Cost(t *testing.T) {
+	s, l := df127Objects(t)
+	reps, _ := strconv.Atoi(os.Getenv("DF127_REPS"))
+	reps = max(reps, 4)
+	for _, lm := range l {
+		var best time.Duration = 1 << 60
+		var al uint64
+		var st *authReadStats
+		for i := range reps {
+			s2, w, a := df127Read(t, s, lm)
+			if i == 0 {
+				st = s2
+			}
+			if w < best {
+				best, al = w, a
+			}
+		}
+		line := ""
+		if st != nil {
+			line = fmt.Sprintf("pieces=%d pMB=%.1f hits=%d wins=%d wMB=%.1f progs=%d progKB=%d dicts=%d", st.pieceReads.Load(), float64(st.pieceBytes.Load())/1e6, st.sharedHits.Load(), st.windows.Load(), float64(st.windowBytes.Load())/1e6, st.progs.Load(), st.progBytes.Load()>>10, st.dicts.Load())
+		}
+		fmt.Printf("COST\t%s\tMB=%.2f\tms=%.1f\tMB/s=%.0f\talloc=%.1f\t%s\n", lm.key, float64(lm.man.TotalLength)/1e6, best.Seconds()*1e3, float64(lm.man.TotalLength)/1e6/best.Seconds(), float64(al)/1e6, line)
+	}
+}
+
+// TestDF127Profile reads the keys for DF127_SECS seconds under a CPU profile (DF127_PROF).
+func TestDF127Profile(t *testing.T) {
+	s, l := df127Objects(t)
+	for _, lm := range l {
+		df127Read(t, s, lm)
+	}
+	secs, _ := strconv.Atoi(os.Getenv("DF127_SECS"))
+	f, err := os.Create(os.Getenv("DF127_PROF"))
+	mustOK(t, err)
+	mustOK(t, pprof.StartCPUProfile(f))
+	n, by := 0, int64(0)
+	t0 := time.Now()
+	for time.Since(t0) < time.Duration(max(secs, 5))*time.Second {
+		for _, lm := range l {
+			if os.Getenv("DF127_PURGE") != "" { // every read a first one
+				s.ccache.purge()
+				s.xdprogs.purge()
+			}
+			df127Read(t, s, lm)
+			n++
+			by += lm.man.TotalLength
+		}
+	}
+	d := time.Since(t0).Seconds()
+	pprof.StopCPUProfile()
+	f.Close()
+	fmt.Printf("PROF reads=%d MB/s=%.0f\n", n, float64(by)/1e6/d)
+}
+
+// TestDF127Reuse: for one whole read of a delta over a pin, how many MB of base pieces are decoded when every target
+// window of W bytes reads each base piece it needs once (scatter), against an LRU of the same size in program order.
+func TestDF127Reuse(t *testing.T) {
+	s, l := df127Objects(t)
+	for _, lm := range l {
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		rec, _ := s.authLoad(sha)
+		if rec == nil || rec.Form != authFormDelta {
+			continue
+		}
+		c := s.newAuthScanCtx()
+		b, _, err := c.body(sha, 0, 1)
+		mustOK(t, err)
+		type cp struct{ dst, src, n int64 }
+		var cps []cp
+		var pin *authPinBody
+		var hist [8]int // copy length: <16 <32 <64 <128 <256 <1K <16K more
+		add := func(ops []xdOp, bases []authBody) {
+			for _, o := range ops {
+				if o.base < 0 {
+					continue
+				}
+				k := 0
+				for _, lim := range []int64{16, 32, 64, 128, 256, 1024, 16384} {
+					if o.n >= lim {
+						k++
+					}
+				}
+				hist[k]++
+				if p, ok := bases[o.base].(*authPinBody); ok {
+					pin = p
+					cps = append(cps, cp{o.tpos, o.off, o.n})
+				}
+			}
+		}
+		switch x := b.(type) {
+		case *authDeltaBody:
+			for i := range x.hdr.frames {
+				ops, err := x.decodeFrame(i)
+				mustOK(t, err)
+				add(ops, x.bases)
+			}
+		case *authWinBody:
+			for i := range x.wr.frames {
+				for at := x.wr.tstart[i]; at < x.wr.tstart[i]+x.wr.frames[i].tlen; {
+					ops, err := x.unit(i, at, false)
+					mustOK(t, err)
+					add(ops, x.bases)
+					at = ops[len(ops)-1].tpos + ops[len(ops)-1].n
+				}
+			}
+		}
+		if pin == nil {
+			c.close()
+			continue
+		}
+		q := newPieceSeq(c, pin.rec.Pieces)
+		piece := func(o int64) int { i, _ := slices.BinarySearch(q.offs, o+1); return i - 1 }
+		touched := map[int]bool{}
+		out := fmt.Sprintf("REUSE\t%s\tbase=%.1fMB\tcopies=%d\tlens=%v", lm.key, float64(pin.rec.Size)/1e6, len(cps), hist)
+		for _, w := range []int64{1 << 20, 4 << 20, 8 << 20, 16 << 20} {
+			var sc, lru int64
+			cur, win := map[int]bool{}, int64(-1)
+			var order []int
+			var held int64
+			for _, x := range cps {
+				if x.dst/w != win {
+					cur, win = map[int]bool{}, x.dst/w
+				}
+				for i := piece(x.src); i < len(q.offs) && q.offs[i] < x.src+x.n; i++ {
+					touched[i] = true
+					if !cur[i] {
+						cur[i] = true
+						sc += pin.rec.Pieces[i].Len
+					}
+					if k := slices.Index(order, i); k >= 0 {
+						order = append(slices.Delete(order, k, k+1), i)
+					} else {
+						lru += pin.rec.Pieces[i].Len
+						held += pin.rec.Pieces[i].Len
+						order = append(order, i)
+						for held > w {
+							held -= pin.rec.Pieces[order[0]].Len
+							order = order[1:]
+						}
+					}
+				}
+			}
+			out += fmt.Sprintf("\tW%dM scatter=%.1f lru=%.1f", w>>20, float64(sc)/1e6, float64(lru)/1e6)
+		}
+		var tb int64
+		for i := range touched {
+			tb += pin.rec.Pieces[i].Len
+		}
+		fmt.Printf("%s\ttouched=%.1f\n", out, float64(tb)/1e6)
+		c.close()
+	}
+}
+
+// TestDF127MiB profiles signed 1 MiB GETs at four clients over loopback: DF127_PROF is the CPU profile, DF127_KIND
+// random or text.
+func TestDF127MiB(t *testing.T) {
+	srv, signer := newTestServerAndSigner(t)
+	hs := httptest.NewServer(srv)
+	defer hs.Close()
+	mustOK(t, srv.store.CreateBucket("bkt"))
+	const n = 64
+	for i := range n {
+		b := make([]byte, 1<<20)
+		mrand.New(mrand.NewSource(int64(i))).Read(b)
+		if os.Getenv("DF127_KIND") == "text" {
+			b = b5Text(uint64(i), 1<<20)
+		}
+		req, _ := http.NewRequest("PUT", hs.URL+fmt.Sprintf("/bkt/k%d", i), bytes.NewReader(b))
+		signTestRequest(t, req, signer, req.URL.Path, "", b, time.Now(), nil)
+		res, err := hs.Client().Do(req)
+		mustOK(t, err)
+		res.Body.Close()
+		if res.StatusCode != 200 {
+			t.Fatal(res.Status)
+		}
+	}
+	tr := &http.Transport{MaxIdleConnsPerHost: 8, DisableCompression: true, ReadBufferSize: 64 << 10}
+	hc := &http.Client{Transport: tr}
+	var done atomic.Int64
+	run := func(d time.Duration) (int64, time.Duration) {
+		done.Store(0)
+		t0 := time.Now()
+		var wg sync.WaitGroup
+		for w := range 4 {
+			wg.Go(func() {
+				r := mrand.New(mrand.NewSource(int64(w)))
+				buf := make([]byte, 256<<10)
+				for time.Since(t0) < d {
+					req, _ := http.NewRequest("GET", hs.URL+fmt.Sprintf("/bkt/k%d", r.Intn(n)), nil)
+					signTestRequest(t, req, signer, req.URL.Path, "", nil, time.Now(), nil)
+					res, err := hc.Do(req)
+					if err != nil {
+						t.Error(err)
+						return
+					}
+					k, _ := io.CopyBuffer(struct{ io.Writer }{io.Discard}, struct{ io.Reader }{res.Body}, buf)
+					res.Body.Close()
+					if k != 1<<20 {
+						t.Error("short", k)
+						return
+					}
+					done.Add(1)
+				}
+			})
+		}
+		wg.Wait()
+		return done.Load(), time.Since(t0)
+	}
+	run(time.Second)
+	if p := os.Getenv("DF127_PROF"); p != "" {
+		f, err := os.Create(p)
+		mustOK(t, err)
+		mustOK(t, pprof.StartCPUProfile(f))
+		defer f.Close()
+	}
+	k, d := run(6 * time.Second)
+	pprof.StopCPUProfile()
+	t.Logf("%.0f GET/s, stats %+v", float64(k)/d.Seconds(), srv.store.ccache.stats())
+}

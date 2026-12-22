@@ -104462,6 +104462,7 @@ type authCtx struct {
 	// prefetch lets bodies read the pieces a read will need on up to authPrefetchWorkers
 	// goroutines ahead of it (served reads); fly single-flights a piece being read.
 	prefetch  bool
+	fan       bool   // DF127: pieces are read by several goroutines whether or not bodies prefetch
 	release   func() // leaves Store.auth.active (served reads)
 	pf        chan struct{}
 	pfwg      sync.WaitGroup
@@ -104568,7 +104569,7 @@ func (c *authCtx) close() {
 // flight, called with pmu held after a cache miss, returns the channel of the
 // goroutine already reading sha, or registers this one as its reader (mine).
 func (c *authCtx) flight(sha [32]byte) (wait <-chan struct{}, mine chan struct{}) {
-	if !c.prefetch {
+	if !c.prefetch && !c.fan {
 		return nil, nil
 	}
 	if ch := c.fly[sha]; ch != nil {
@@ -105216,7 +105217,9 @@ func (b *authRepBody) ReadAt(p []byte, off int64) (int, error) {
 				return 0, errAuthMismatch
 			}
 			b.data = buf.Bytes()
+			b.c.pmu.Lock()
 			b.c.fetched += b.rec.Size
+			b.c.pmu.Unlock()
 			b.c.s.authCachePut(key, b.data)
 		}
 	}
@@ -106960,6 +106963,834 @@ type authCountWriter struct{ n int64 }
 
 func (c *authCountWriter) Write(p []byte) (int, error) { c.n += int64(len(p)); return len(p), nil }
 
+// ---- long reads: window execution in base order (DF127) ----------------------
+//
+// A whole read of a delta used to walk its frames one after another and read each COPY's source where the
+// program names it. On real histories that repeats work twice over. A target section draws on base pieces all over
+// the base, so in program order a base piece is decoded, evicted and decoded again (51 MB of shared object over a 52
+// MB base: 159 MB of pieces decoded and hashed, through both caches). And a base that is itself a delta is entered
+// once per COPY, a binary search and a program lookup for some 40 bytes. All of it ran on one goroutine although
+// frame programs do not depend on each other.
+//
+// authLong produces a window of the target (some MiB, across frames) in two steps:
+//
+//  1. The programs of the window's frames are decoded in parallel. Literals and residuals go to their place in
+//     the window at once; COPYs become 20-byte records naming a base unit (a piece of a pin, a frame of a delta).
+//  2. The records are grouped by base unit. Each unit is fetched once and all its bytes the window needs are
+//     scattered, in parallel over units: their destinations are disjoint. The units of a base that is a delta are
+//     produced by the same two steps, a bounded batch at a time.
+//
+// The contract is that of the path it replaces. Base and envelope pieces are read through authCtx.readPiece and
+// hashed whole; every program is validated by the same decoders; a windowed frame produced whole is checked
+// against its own digest before any of its bytes leave; and a whole read still ends with the object digest.
+// Nothing here is shared between requests except what those paths already share (chunk and program caches).
+//
+// Bounds. A request holds at most two windows, one being sent and hashed and one being produced; windows above
+// authLongFree are taken from a process-wide budget. Copy records are executed as soon as authLongCopies are held,
+// base units of a delta are produced authLongBatch at a time, and helpers come from the process-wide block decode
+// slots and are never waited for: a loaded server runs a read on its own goroutine.
+// Bodies this executor does not take apart (representations, ZN7) are read through ReadAt, one caller at a time.
+
+const (
+	authLongFree   = 1 << 20   // window any request may hold; the first is authReadPiece, then they grow fourfold
+	authLongWindow = 4 << 20   // window of a read under way
+	authLongBudget = 64 << 20  // window bytes above authLongFree that all requests hold together
+	authLongCopies = 256 << 10 // copy records held before they are executed
+	authLongBatch  = 4 << 20   // bytes of a delta base produced at once
+	authLongKeep   = 4 << 20   // bytes of produced base units a request keeps
+	authLongDecode = 2 << 20   // target bytes whose programs one step decodes
+	authLongBlock  = 256 << 10 // unit of a base read through ReadAt, and of a frame longer than authLongBatch
+	authLongTails  = 4         // programs kept for the next window or batch that continues them
+)
+
+// authLongHeld counts the window bytes above authLongFree that all requests hold, authLongBusy the windows being
+// produced. A read runs beside itself (helpers, the digest, the next window) only while cores are idle.
+var authLongHeld, authLongBusy atomic.Int64
+
+func authLongIdle() bool {
+	return authLongBusy.Load()+int64(len(blockDecodeHelpers)) < int64(runtime.GOMAXPROCS(0))
+}
+
+var authLongBufs sync.Pool // windows
+
+var errAuthLongStopped = errors.New("authority: read canceled")
+
+// authLongExt asks for the target bytes [off, off+len(p)) of a body.
+type authLongExt struct {
+	off int64
+	p   []byte
+}
+
+// authLongCopy moves n bytes from src of a base unit to dst of an extent. authLongRes in n: the residual is
+// already in place and the base bytes are added to it.
+type authLongCopy struct{ src, dst, n, unit, ext uint32 }
+
+const authLongRes = 1 << 31
+
+// authLongBases numbers the units of a delta body's bases consecutively.
+type authLongBases struct {
+	bases  []authBody
+	starts [][]int64 // unit starts of each base, then its size
+	first  []int     // number of each base's first unit, then the total
+}
+
+type authLongKey struct {
+	b      authBody
+	i, seg int32
+}
+
+type authLongTail struct {
+	k   authLongKey
+	ops []xdOp
+}
+
+type authLong struct {
+	c     *authCtx
+	stop  atomic.Bool
+	other sync.Mutex // held around ReadAt of bodies this executor does not take apart
+
+	mu    sync.Mutex // guards the rest
+	info  map[authBody]*authLongBases
+	kept  map[authLongKey][]byte // produced units of delta bases
+	order []authLongKey          // oldest first
+	bytes int64
+	tails []authLongTail // programs of units a window or a batch ended inside, oldest first
+}
+
+// authLongBody reports whether a long read of b runs in windows.
+func authLongBody(b authBody) bool {
+	switch b.(type) {
+	case *authPinBody, *authDeltaBody, *authWinBody:
+		return true
+	}
+	return false
+}
+
+// each runs f(0..n-1) on this goroutine and any free helpers and returns the first error found.
+func (x *authLong) each(n int, f func(i int, h *packHandles) error) error {
+	var next atomic.Int32
+	var bad atomic.Pointer[error]
+	work := func() {
+		h := packHandles{fds: &x.c.s.fds, scratch: true}
+		defer h.close()
+		for i := int(next.Add(1)) - 1; i < n; i = int(next.Add(1)) - 1 {
+			if x.stop.Load() {
+				bad.CompareAndSwap(nil, &errAuthLongStopped)
+			}
+			if bad.Load() != nil {
+				return
+			}
+			if err := f(i, &h); err != nil {
+				bad.CompareAndSwap(nil, &err)
+			}
+		}
+	}
+	var wg sync.WaitGroup
+	for k := 1; k < n && authLongIdle() && blockDecodeHelper(); k++ {
+		wg.Go(func() {
+			defer func() { <-blockDecodeHelpers }()
+			work()
+		})
+	}
+	work()
+	wg.Wait()
+	if e := bad.Load(); e != nil {
+		return *e
+	}
+	return nil
+}
+
+// starts lists where the units of b start, ending with its size.
+func authLongStarts(b authBody) (at []int64) {
+	switch b := b.(type) {
+	case *authPinBody:
+		at = make([]int64, 0, len(b.rec.Pieces)+1)
+		var off int64
+		for _, p := range b.rec.Pieces {
+			at = append(at, off)
+			off += p.Len
+		}
+	case *authDeltaBody:
+		at = make([]int64, 0, len(b.hdr.frames)+1)
+		for _, f := range b.hdr.frames {
+			at = authLongSplit(at, f.tpos, f.span)
+		}
+	case *authWinBody:
+		at = make([]int64, 0, len(b.wr.frames)+1)
+		for i, f := range b.wr.frames {
+			at = authLongSplit(at, b.wr.tstart[i], f.tlen)
+		}
+	default:
+		for off := int64(0); off < b.Size(); off += authLongBlock {
+			at = append(at, off)
+		}
+	}
+	return append(at, b.Size())
+}
+
+// authLongSplit appends the unit starts of a frame: itself, or blocks of one too long to hold.
+func authLongSplit(at []int64, off, n int64) []int64 {
+	at = append(at, off)
+	if n > authLongBatch {
+		for o := off + authLongBlock; o < off+n; o += authLongBlock {
+			at = append(at, o)
+		}
+	}
+	return at
+}
+
+func authLongFind(at []int64, off int64) int {
+	return sort.Search(len(at), func(i int) bool { return at[i] > off }) - 1
+}
+
+// basesOf numbers the units of bases, once per delta body d.
+func (x *authLong) basesOf(d authBody, bases []authBody) *authLongBases {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	if in := x.info[d]; in != nil {
+		return in
+	}
+	in := &authLongBases{bases: bases, first: []int{0}}
+	for i, b := range bases {
+		at := authLongStarts(b)
+		in.starts = append(in.starts, at)
+		in.first = append(in.first, in.first[i]+len(at)-1)
+	}
+	if x.info == nil {
+		x.info = map[authBody]*authLongBases{}
+	}
+	x.info[d] = in
+	return in
+}
+
+// end is where a window of about want bytes of b at off ends: at the end of a program unit, so that none is decoded
+// for two windows, unless the unit is much longer than the window. A windowed frame is never cut: read whole, it
+// is checked against its digest.
+func (x *authLong) end(b authBody, off, want int64) int64 {
+	size := b.Size()
+	if off+want >= size {
+		return size
+	}
+	e := off + want
+	switch b := b.(type) {
+	case *authDeltaBody:
+		fs := b.hdr.frames
+		f := fs[sort.Search(len(fs), func(i int) bool { return fs[i].tpos >= e })-1]
+		if t := f.tpos + f.span; t-off <= 2*want {
+			e = t
+		}
+	case *authWinBody:
+		fi := b.wr.frameAt(e - 1)
+		e = b.wr.tstart[fi] + b.wr.frames[fi].tlen
+	}
+	return e
+}
+
+// fill produces the extents exts of b (ascending, disjoint).
+func (x *authLong) fill(b authBody, exts []authLongExt) error {
+	switch b := b.(type) {
+	case *authPinBody:
+		return x.fillPin(b, exts)
+	case *authDeltaBody:
+		return x.fillDelta(b, b.bases, exts)
+	case *authWinBody:
+		if err := x.fillDelta(b, b.bases, exts); err != nil {
+			return err
+		}
+		return x.checkFrames(b, exts)
+	}
+	for _, e := range exts {
+		if err := x.readOther(b, e.p, e.off); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// readOther reads a body that keeps its own state. Such a body may read others of the graph through ReadAt,
+// which is why one lock covers them all.
+func (x *authLong) readOther(b authBody, p []byte, off int64) error {
+	x.other.Lock()
+	defer x.other.Unlock()
+	return authReadFull(b, p, off)
+}
+
+func (x *authLong) fillPin(b *authPinBody, exts []authLongExt) error {
+	type job struct {
+		i, lo int // piece, and its first byte wanted
+		p     []byte
+	}
+	var jobs []job
+	i, at := 0, int64(0)
+	for _, e := range exts {
+		for off, p := e.off, e.p; len(p) > 0; {
+			for i < len(b.rec.Pieces) && at+b.rec.Pieces[i].Len <= off {
+				at += b.rec.Pieces[i].Len
+				i++
+			}
+			if i == len(b.rec.Pieces) {
+				return fmt.Errorf("%w: short base read", errAuthMismatch)
+			}
+			lo := off - at
+			n := min(int64(len(p)), b.rec.Pieces[i].Len-lo)
+			jobs = append(jobs, job{i, int(lo), p[:n]})
+			p, off = p[n:], off+n
+		}
+	}
+	return x.each(len(jobs), func(k int, h *packHandles) error {
+		j := jobs[k]
+		// a piece this extent ends inside is read again for the next one
+		data, err := x.piece(h, b.rec.Pieces[j.i], j.lo+len(j.p) < int(b.rec.Pieces[j.i].Len))
+		if err == nil {
+			copy(j.p, data[j.lo:])
+		}
+		return err
+	})
+}
+
+// piece returns p's verified bytes, valid until the worker that holds h reads again. keep: the request will ask for
+// p again, so it is read as every other path reads it, into the request's cache.
+func (x *authLong) piece(h *packHandles, p authPiece, keep bool) ([]byte, error) {
+	c := x.c
+	if keep || c.trace != nil || c.vp != nil {
+		return c.readPiece(p)
+	}
+	c.pmu.Lock()
+	d, ok := c.pieces[p.SHA]
+	c.pmu.Unlock()
+	if ok {
+		return d, nil
+	}
+	if d, ok = c.cc.get(&p.SHA); ok && int64(len(d)) == p.Len {
+		c.st.sharedHits.Add(1)
+		return d, nil
+	}
+	d, err := c.s.casReadH(p.SHA, nil, h)
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(d)) != p.Len {
+		return nil, fmt.Errorf("%w: chunk %x is %d bytes, record says %d", errAuthCorrupt, p.SHA[:6], len(d), p.Len)
+	}
+	if !c.probeOnly {
+		c.cc.offerAs(&p.SHA, d, c.ccEpoch, c.tag, c.agen) // copies what it admits
+	}
+	c.st.pieceReads.Add(1)
+	c.st.pieceBytes.Add(p.Len)
+	c.pmu.Lock()
+	c.fetched += p.Len
+	c.pmu.Unlock()
+	return d, nil
+}
+
+// authLongUnit is a program unit of a delta: a frame (seg 0), or segment seg-1 of a windowed frame.
+type authLongUnit struct {
+	frame, seg int32
+	tpos, tlen int64
+	sg         dwDcore_seg
+	ext        int
+}
+
+// units lists the program units of d that exts overlap, per extent in target order.
+func (x *authLong) units(d authBody, exts []authLongExt) ([]authLongUnit, error) {
+	var us []authLongUnit
+	switch d := d.(type) {
+	case *authDeltaBody:
+		fs := d.hdr.frames
+		for k, e := range exts {
+			i := sort.Search(len(fs), func(i int) bool { return fs[i].tpos > e.off }) - 1
+			for ; i < len(fs) && fs[i].tpos < e.off+int64(len(e.p)); i++ {
+				us = append(us, authLongUnit{frame: int32(i), tpos: fs[i].tpos, tlen: fs[i].span, ext: k})
+			}
+		}
+	case *authWinBody:
+		for k, e := range exts {
+			for i := d.wr.frameAt(e.off); i < len(d.wr.frames) && d.wr.tstart[i] < e.off+int64(len(e.p)); i++ {
+				us = append(us, authLongUnit{frame: int32(i), tpos: d.wr.tstart[i], tlen: d.wr.frames[i].tlen, ext: k})
+			}
+		}
+		if !d.wr.segmented {
+			return us, nil
+		}
+		dirs := make([][]dwDcore_seg, len(us))
+		if err := x.each(len(us), func(i int, _ *packHandles) (err error) {
+			dirs[i], err = x.winRecord(d).segments(int(us[i].frame))
+			return authLongWinErr(int(us[i].frame), err)
+		}); err != nil {
+			return nil, err
+		}
+		segs := make([]authLongUnit, 0, 8*len(us))
+		for i, u := range us {
+			e := exts[u.ext]
+			for j, sg := range dirs[i] {
+				if sg.tpos+sg.tlen > e.off && sg.tpos < e.off+int64(len(e.p)) {
+					segs = append(segs, authLongUnit{u.frame, int32(j + 1), sg.tpos, sg.tlen, sg, u.ext})
+				}
+			}
+		}
+		us = segs
+	}
+	return us, nil
+}
+
+func authLongWinErr(fi int, err error) error {
+	if errors.Is(err, dwDcoreErrWindowFormat) {
+		return fmt.Errorf("%w: frame %d: %v", errAuthCorrupt, fi, err)
+	}
+	return err
+}
+
+// winRecord is d's record read through a piece sequence of the caller's own.
+func (x *authLong) winRecord(d *authWinBody) *dwDcoreWRecord {
+	w := *d.wr
+	if q, ok := w.r.(*pieceSeq); ok {
+		w.r = &pieceSeq{c: q.c, pieces: q.pieces, offs: q.offs, size: q.size, lastI: -1}
+	} else {
+		w.r = newPieceSeq(d.c, d.rec.Pieces)
+	}
+	return &w
+}
+
+// program returns the operations of unit u of d: compiled, from the store's program cache, or decoded.
+func (x *authLong) program(d authBody, u authLongUnit) (*xdProg, []xdOp, error) {
+	key := authLongKey{d, u.frame, u.seg}
+	var ops []xdOp
+	x.mu.Lock()
+	for _, t := range x.tails {
+		if t.k == key {
+			ops = t.ops
+		}
+	}
+	x.mu.Unlock()
+	if ops != nil {
+		return nil, ops, nil
+	}
+	var decode func() ([]xdOp, error)
+	var id func() [32]byte
+	f := xdFrame{tpos: u.tpos, span: u.tlen}
+	switch d := d.(type) {
+	case *authDeltaBody:
+		id = func() [32]byte { return x.progID(d, d.rec) }
+		decode = func() ([]xdOp, error) {
+			i, f := int(u.frame), d.hdr.frames[u.frame]
+			q, buf := *d.blob, make([]byte, f.plen)
+			q.lastI, q.last = -1, nil
+			if _, err := q.ReadAt(buf, f.poff); err != nil && err != io.EOF {
+				return nil, err
+			}
+			ops, err := xdDecodeFrameWith(&d.hdr, i, buf, func(segs []xdDictSeg) ([]byte, error) { return x.dict(d, segs) })
+			if err == nil {
+				d.noteFrame(i)
+			}
+			return ops, err
+		}
+	case *authWinBody:
+		id = func() [32]byte { return x.progID(d, d.rec) }
+		decode = func() (ops []xdOp, err error) {
+			plen := d.wr.frames[u.frame].plen
+			if u.seg > 0 {
+				plen = u.sg.plen
+				ops, err = x.winRecord(d).segmentProgram(u.sg)
+			} else {
+				ops, err = x.winRecord(d).program(int(u.frame))
+			}
+			if err != nil {
+				return nil, authLongWinErr(int(u.frame), err)
+			}
+			d.c.st.progs.Add(1)
+			d.c.st.progBytes.Add(plen)
+			if d.c.trace != nil {
+				d.c.trace('p', d.rec.SHA, u.tpos, plen)
+			}
+			return ops, nil
+		}
+	}
+	c := x.c
+	if c.pc != nil {
+		pr, err := c.pc.loadAs(xdProgKey{id(), u.frame, u.seg}, c.pcScan, c.tag, c.pcGen, c.agen, func() (_ *xdProg, err error) {
+			if ops, err = decode(); err != nil {
+				return nil, err
+			}
+			return xdCompile(f, ops), nil
+		})
+		if pr != nil || err != nil {
+			return pr, nil, err
+		}
+	}
+	if ops == nil {
+		var err error
+		if ops, err = decode(); err != nil {
+			return nil, nil, err
+		}
+	}
+	return nil, ops, nil
+}
+
+// progID is the program cache identity of rec, computed once per body.
+func (x *authLong) progID(d authBody, rec *authRecord) [32]byte {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	switch d := d.(type) {
+	case *authDeltaBody:
+		return d.progKey()
+	case *authWinBody:
+		if !d.pkeyOK {
+			d.pkey, d.pkeyOK = authProgIdentity(rec), true
+		}
+		return d.pkey
+	}
+	return authProgIdentity(rec)
+}
+
+// dict is authDeltaBody.dict over this executor's units.
+func (x *authLong) dict(d *authDeltaBody, segs []xdDictSeg) ([]byte, error) {
+	var n int64
+	for _, s := range segs {
+		n += s.n
+	}
+	out := make([]byte, n)
+	at := int64(0)
+	for _, s := range segs {
+		if err := x.readAt(d.bases[s.base], out[at:at+s.n], s.off); err != nil {
+			return nil, err
+		}
+		at += s.n
+	}
+	d.c.st.dicts.Add(1)
+	d.c.st.dictBytes.Add(n)
+	if d.c.trace != nil {
+		d.c.trace('d', d.rec.SHA, 0, n)
+	}
+	return out, nil
+}
+
+// readAt reads a short range of b, through the kept units of a delta.
+func (x *authLong) readAt(b authBody, p []byte, off int64) error {
+	if _, pin := b.(*authPinBody); pin || !authLongBody(b) {
+		return x.fill(b, []authLongExt{{off, p}})
+	}
+	at := authLongStarts(b)
+	for i := authLongFind(at, off); len(p) > 0; i++ {
+		us, err := x.produce(b, at, []int{i})
+		if err != nil {
+			return err
+		}
+		n := copy(p, us[0][off-at[i]:])
+		p, off = p[n:], off+int64(n)
+	}
+	return nil
+}
+
+// fillDelta produces exts of the delta body d over bases.
+func (x *authLong) fillDelta(d authBody, bases []authBody, exts []authLongExt) error {
+	in := x.basesOf(d, bases)
+	us, err := x.units(d, exts)
+	if err != nil {
+		return err
+	}
+	var held [][]authLongCopy
+	n := 0
+	for len(us) > 0 {
+		k, span := 1, us[0].tlen
+		for k < len(us) && span+us[k].tlen <= authLongDecode {
+			span += us[k].tlen
+			k++
+		}
+		cs := make([][]authLongCopy, k)
+		if err := x.each(k, func(i int, _ *packHandles) (err error) {
+			cs[i], err = x.step(d, in, us[i], exts)
+			return err
+		}); err != nil {
+			return err
+		}
+		us = us[k:]
+		for _, c := range cs {
+			n += len(c)
+		}
+		held = append(held, cs...)
+		if n >= authLongCopies || len(us) == 0 {
+			if err := x.scatter(in, held, n, exts); err != nil {
+				return err
+			}
+			held, n = nil, 0
+		}
+	}
+	return nil
+}
+
+// step decodes unit u of d, writes the literals and residuals exts ask of it, and returns its copies.
+func (x *authLong) step(d authBody, in *authLongBases, u authLongUnit, exts []authLongExt) ([]authLongCopy, error) {
+	pr, ops, err := x.program(d, u)
+	if err != nil {
+		return nil, err
+	}
+	e := exts[u.ext]
+	lo, hi := max(u.tpos, e.off), min(u.tpos+u.tlen, e.off+int64(len(e.p)))
+	n := len(ops)
+	if pr != nil {
+		n = len(pr.rel)
+	}
+	cs := make([]authLongCopy, 0, n+n/8+8)
+	var hint [xdMaxBases]int
+	done := lo
+	op := func(tpos, n int64, base int, off int64, data []byte) error {
+		a, b := max(tpos, lo), min(tpos+n, hi)
+		if a >= b {
+			return nil
+		}
+		if a != done || base >= len(in.bases) {
+			return errDelta
+		}
+		done = b
+		dst := e.p[a-e.off : b-e.off]
+		if data != nil {
+			copy(dst, data[a-tpos:])
+		}
+		if base < 0 {
+			return nil
+		}
+		off += a - tpos
+		at, i := in.starts[base], hint[base]
+		if off < at[i] || off >= at[i+1] {
+			if i+2 < len(at) && off >= at[i+1] && off < at[i+2] {
+				i++
+			} else if i = authLongFind(at, off); i < 0 || i+1 >= len(at) {
+				return errDelta
+			}
+		}
+		for left, to := b-a, a-e.off; ; i++ {
+			k := min(left, at[i+1]-off)
+			c := authLongCopy{uint32(off - at[i]), uint32(to), uint32(k), uint32(in.first[base] + i), uint32(u.ext)}
+			if data != nil {
+				c.n |= authLongRes
+			}
+			cs = append(cs, c)
+			if left -= k; left == 0 {
+				break
+			}
+			if off, to = off+k, to+k; i+2 >= len(at) {
+				return errDelta
+			}
+		}
+		hint[base] = i
+		return nil
+	}
+	if pr != nil {
+		for i := range pr.rel {
+			n := pr.span - int64(pr.rel[i])
+			if i+1 < len(pr.rel) {
+				n = int64(pr.rel[i+1] - pr.rel[i])
+			}
+			var data []byte
+			if a := pr.dat[i]; a != xdNoData {
+				data = pr.data[a : int64(a)+n]
+			}
+			if err := op(pr.tpos+int64(pr.rel[i]), n, int(pr.base[i]), pr.off[i], data); err != nil {
+				return nil, err
+			}
+		}
+	} else {
+		for i := range ops {
+			o := &ops[i]
+			data := o.res
+			if o.base < 0 {
+				data = o.lit
+			}
+			if err := op(o.tpos, o.n, o.base, o.off, data); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if done != hi {
+		return nil, errDelta
+	}
+	if ops != nil && hi < u.tpos+u.tlen { // the next window or batch starts inside this unit
+		key := authLongKey{d, u.frame, u.seg}
+		x.mu.Lock()
+		if !slices.ContainsFunc(x.tails, func(t authLongTail) bool { return t.k == key }) {
+			if len(x.tails) == authLongTails {
+				x.tails = append(x.tails[:0], x.tails[1:]...)
+			}
+			x.tails = append(x.tails, authLongTail{key, ops})
+		}
+		x.mu.Unlock()
+	}
+	return cs, nil
+}
+
+// scatter executes n copies, each base unit fetched once.
+func (x *authLong) scatter(in *authLongBases, held [][]authLongCopy, n int, exts []authLongExt) error {
+	if n == 0 {
+		return nil
+	}
+	end := make([]uint32, in.first[len(in.bases)]+1)
+	for _, cs := range held {
+		for i := range cs {
+			end[cs[i].unit]++
+		}
+	}
+	sum := uint32(0)
+	for i, k := range end {
+		end[i], sum = sum, sum+k
+	}
+	all := make([]authLongCopy, n) // by unit; end[u] becomes the end of u's copies
+	for _, cs := range held {
+		for i := range cs {
+			at := &end[cs[i].unit]
+			all[*at] = cs[i]
+			*at++
+		}
+	}
+	of := func(u int) []authLongCopy {
+		if u == 0 {
+			return all[:end[0]]
+		}
+		return all[end[u-1]:end[u]]
+	}
+	for bi, b := range in.bases {
+		at, first := in.starts[bi], in.first[bi]
+		var need []int
+		for i := range len(at) - 1 {
+			if len(of(first+i)) > 0 {
+				need = append(need, i)
+			}
+		}
+		if pin, ok := b.(*authPinBody); ok {
+			if err := x.each(len(need), func(k int, h *packHandles) error {
+				// the last pieces are where the next window usually goes on
+				data, err := x.piece(h, pin.rec.Pieces[need[k]], k >= len(need)-2)
+				if err == nil {
+					authLongApply(of(first+need[k]), data, exts)
+				}
+				return err
+			}); err != nil {
+				return err
+			}
+			continue
+		}
+		for len(need) > 0 {
+			k, size := 1, at[need[0]+1]-at[need[0]]
+			for k < len(need) && size+at[need[k]+1]-at[need[k]] <= authLongBatch {
+				size += at[need[k]+1] - at[need[k]]
+				k++
+			}
+			us, err := x.produce(b, at, need[:k])
+			if err != nil {
+				return err
+			}
+			if err := x.each(k, func(i int, _ *packHandles) error {
+				authLongApply(of(first+need[i]), us[i], exts)
+				return nil
+			}); err != nil {
+				return err
+			}
+			need = need[k:]
+		}
+	}
+	return nil
+}
+
+func authLongApply(cs []authLongCopy, src []byte, exts []authLongExt) {
+	for i := range cs {
+		c := &cs[i]
+		n := c.n &^ authLongRes
+		s, d := src[c.src:c.src+n], exts[c.ext].p[c.dst:c.dst+n]
+		if c.n&authLongRes == 0 {
+			copy(d, s)
+			continue
+		}
+		for len(s) >= 8 && len(d) >= 8 { // eight byte sums at once, no carry between them
+			a, b := binary.LittleEndian.Uint64(s), binary.LittleEndian.Uint64(d)
+			const top = 0x8080808080808080
+			binary.LittleEndian.PutUint64(d, (a&^top+b&^top)^((a^b)&top))
+			s, d = s[8:], d[8:]
+		}
+		for k := range d {
+			d[k] += s[k]
+		}
+	}
+}
+
+// produce returns the units need of the base b, whose unit starts are at: kept ones, and the others whole.
+func (x *authLong) produce(b authBody, at []int64, need []int) ([][]byte, error) {
+	out := make([][]byte, len(need))
+	own := authLongBody(b)
+	var exts []authLongExt
+	x.mu.Lock()
+	for k := 0; k < len(need); {
+		if out[k] = x.kept[authLongKey{b, int32(need[k]), 0}]; out[k] != nil {
+			k++
+			continue
+		}
+		// neighbours of a body read through ReadAt travel in one call
+		j := k + 1
+		for !own && j < len(need) && need[j] == need[j-1]+1 && x.kept[authLongKey{b, int32(need[j]), 0}] == nil {
+			j++
+		}
+		off := at[need[k]]
+		p := make([]byte, at[need[j-1]+1]-off)
+		exts = append(exts, authLongExt{off, p})
+		for ; k < j; k++ {
+			out[k] = p[at[need[k]]-off : at[need[k]+1]-off]
+		}
+	}
+	x.mu.Unlock()
+	if len(exts) == 0 {
+		return out, nil
+	}
+	if err := x.fill(b, exts); err != nil {
+		return nil, err
+	}
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	if x.kept == nil {
+		x.kept = map[authLongKey][]byte{}
+	}
+	for k, i := range need {
+		key := authLongKey{b, int32(i), 0}
+		if x.kept[key] != nil {
+			continue
+		}
+		x.kept[key] = out[k]
+		x.order = append(x.order, key)
+		x.bytes += int64(len(out[k]))
+	}
+	for x.bytes > authLongKeep && len(x.order) > 0 {
+		x.bytes -= int64(len(x.kept[x.order[0]]))
+		delete(x.kept, x.order[0])
+		x.order = x.order[1:]
+	}
+	return out, nil
+}
+
+// checkFrames authenticates every frame of b that exts hold whole.
+func (x *authLong) checkFrames(b *authWinBody, exts []authLongExt) error {
+	type job struct {
+		fi int
+		p  []byte
+	}
+	var jobs []job
+	for _, e := range exts {
+		for fi := b.wr.frameAt(e.off); fi < len(b.wr.frames) && b.wr.tstart[fi]+b.wr.frames[fi].tlen <= e.off+int64(len(e.p)); fi++ {
+			if at := b.wr.tstart[fi] - e.off; at >= 0 {
+				jobs = append(jobs, job{fi, e.p[at : at+b.wr.frames[fi].tlen]})
+			}
+		}
+	}
+	return x.each(len(jobs), func(k int, _ *packHandles) error {
+		j := jobs[k]
+		if sha256.Sum256(j.p) != b.wr.frames[j.fi].sum {
+			return fmt.Errorf("%w: frame %d digest", errAuthMismatch, j.fi)
+		}
+		b.c.st.windows.Add(1)
+		b.c.st.windowBytes.Add(int64(len(j.p)))
+		if b.c.trace != nil {
+			b.c.trace('w', b.rec.SHA, b.wr.tstart[j.fi], int64(len(j.p)))
+		}
+		return nil
+	})
+}
+
 // ---- streaming reader for the S3 read path --------------------------------
 
 const authReadPiece = 256 << 10
@@ -106982,6 +107813,10 @@ type authObjReader struct {
 	ahead   chan error    // the next piece is in spare
 	aheadN  int
 	failed  error // a failed overlapped read stays failed
+	// DF127: a long read of a body authLong takes apart produces it a window at a time.
+	x    *authLong
+	win  int64 // the last window's length
+	held int64 // window bytes this read took from authLongHeld
 }
 
 const (
@@ -107010,43 +107845,91 @@ func (r *authObjReader) nextOverlapped() ([]byte, error) {
 	if r.failed = r.settle(); r.failed != nil {
 		return nil, r.failed
 	}
-	n := int(min(int64(authReadPiece), r.end-r.off+1))
-	if r.buf == nil {
-		r.buf = make([]byte, n)
-	} else {
+	if ready {
 		r.buf, r.spare = r.spare, r.buf
 	}
-	if ready {
-		n = r.aheadN
-	}
-	buf := r.buf[:n]
 	if !ready {
-		if r.failed = r.fill(buf, r.off); r.failed != nil {
+		r.aheadN = r.piece(&r.buf, r.off)
+		if r.failed = r.fill(r.buf[:r.aheadN], r.off); r.failed != nil {
 			return nil, r.failed
 		}
 	}
-	r.off += int64(n)
-	hashed := make(chan struct{})
-	r.hashed = hashed
-	go func() {
+	buf := r.buf[:r.aheadN]
+	r.off += int64(len(buf))
+	if r.whole && r.x != nil && !authLongIdle() {
 		r.h.Write(buf)
-		close(hashed)
-	}()
-	if r.off <= r.end {
+	} else if r.whole {
+		hashed := make(chan struct{})
+		r.hashed = hashed
+		go func() {
+			r.h.Write(buf)
+			close(hashed)
+		}()
+	}
+	if r.off <= r.end && (r.x == nil || authLongIdle()) {
 		ahead, off := make(chan error, 1), r.off
-		if len(r.spare) < authOverlapPiece {
-			r.spare = make([]byte, authOverlapPiece)
-		}
-		next := r.spare[:min(int64(authOverlapPiece), r.end-off+1)]
-		r.aheadN = len(next)
+		r.aheadN = r.piece(&r.spare, off)
+		next := r.spare[:r.aheadN]
 		r.ahead = ahead
 		go func() { ahead <- r.fill(next, off) }()
 	}
 	return buf, nil
 }
 
+// piece returns how many bytes the piece at off has and makes *buf at least that long.
+func (r *authObjReader) piece(buf *[]byte, off int64) int {
+	n := int64(authReadPiece)
+	if r.x != nil {
+		n = r.window(off)
+	} else if r.overlap && off > 0 {
+		n = authOverlapPiece
+	}
+	n = min(n, r.end-off+1)
+	if int64(len(*buf)) < n {
+		// n only shrinks after the longest piece, so a short range allocates what it returns, not a whole piece
+		if r.x == nil {
+			*buf = make([]byte, n)
+			return int(n)
+		}
+		authLongFreeBuf(buf)
+		if p, _ := authLongBufs.Get().(*[]byte); p != nil && int64(len(*p)) >= n && int64(len(*p)) <= max(4*n, authLongFree) {
+			*buf = *p
+		} else {
+			*buf = make([]byte, n)
+		}
+	}
+	return int(n)
+}
+
+func authLongFreeBuf(buf *[]byte) {
+	if b := *buf; len(b) >= authReadPiece {
+		authLongBufs.Put(&b)
+	}
+	*buf = nil
+}
+
+// window is the length of the window at off. Windows start small, for the first byte, and grow while the budget
+// lasts.
+func (r *authObjReader) window(off int64) int64 {
+	next := min(max(r.win*4, authReadPiece), authLongWindow)
+	if next > r.win && next > authLongFree {
+		if k := 2*(next-authLongFree) - r.held; reserveBudget(&authLongHeld, k, authLongBudget) {
+			r.held += k
+		} else {
+			next = r.win
+		}
+	}
+	r.win = next
+	return r.x.end(r.body, off, next) - off
+}
+
 // fill reconstructs one piece.
 func (r *authObjReader) fill(buf []byte, off int64) error {
+	if r.x != nil {
+		authLongBusy.Add(1)
+		defer authLongBusy.Add(-1)
+		return r.x.fill(r.body, []authLongExt{{off, buf}})
+	}
 	if pf, ok := r.body.(authPrefetcher); ok {
 		pf.prefetch(off, min(2*int64(len(buf)), r.end+1-off)) // this step and the next
 	}
@@ -107078,11 +107961,7 @@ func (r *authObjReader) next() ([]byte, error) {
 	if r.overlap {
 		return r.nextOverlapped()
 	}
-	n := int(min(int64(authReadPiece), r.end-r.off+1))
-	if cap(r.buf) < n {
-		// n only shrinks after the first piece, so a short range allocates what it returns, not a whole piece.
-		r.buf = make([]byte, n)
-	}
+	n := r.piece(&r.buf, r.off)
 	buf := r.buf[:n]
 	if err := r.fill(buf, r.off); err != nil {
 		return nil, err
@@ -107095,7 +107974,16 @@ func (r *authObjReader) next() ([]byte, error) {
 }
 
 func (r *authObjReader) close() {
+	if r.x != nil {
+		r.x.stop.Store(true)
+	}
 	r.settle()
+	if r.x != nil {
+		authLongHeld.Add(-r.held)
+		r.held = 0
+		authLongFreeBuf(&r.buf)
+		authLongFreeBuf(&r.spare)
+	}
 	r.ctx.close()
 }
 
@@ -107188,6 +108076,10 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 	if whole {
 		rd.h = sha256.New()                                            // a range read has no object digest to check (dot MA45-001)
 		rd.overlap = ctx.prefetch && man.TotalLength >= authOverlapMin // idle cores only, like the prefetch
+	}
+	if n := rng.end - rng.start + 1; authLongBody(body) && (whole && n >= authOverlapMin || n > authSpanReadMax) {
+		rd.x = &authLong{c: ctx}
+		rd.overlap, ctx.fan = true, true
 	}
 	first, err := rd.next()
 	if err != nil && err != io.EOF {

@@ -1,0 +1,16 @@
+set	family	source	package	member	kind	n
+dev	esbuild-elf	npm	@esbuild/linux-x64	package/bin/esbuild	hist	8
+dev	rollup-node	npm	@rollup/rollup-linux-x64-gnu	package/rollup.linux-x64-gnu.node	hist	8
+dev	mdnbcd-json	npm	@mdn/browser-compat-data	package/data.json	hist	6
+dev	swc-node	npm	@swc/core-linux-x64-gnu	package/swc.linux-x64-gnu.node	hist	4
+dev	echarts-tgz	npm	echarts	*	opaque	5
+dev	sqlalchemy-whl	pypi	sqlalchemy	cp312-cp312-manylinux*x86_64.whl	opaque	5
+dev	pythia14-st	hf	EleutherAI/pythia-14m	model.safetensors@step141000,step142000,step143000	hist	3
+dev	rspack-node	npm	@rspack/binding-linux-x64-gnu	package/rspack.linux-x64-gnu.node	hist	3
+holdout	lightningcss-node	npm	lightningcss-linux-x64-gnu	package/lightningcss.linux-x64-gnu.node	hist	8
+holdout	biome-elf	npm	@biomejs/cli-linux-x64	package/biome	hist	4
+holdout	typescript-js	npm	typescript	package/lib/typescript.js	hist	8
+holdout	mdi-json	npm	@iconify-json/mdi	package/icons.json	hist	6
+holdout	pdfjs-tgz	npm	pdfjs-dist	*	opaque	5
+holdout	lxml-whl	pypi	lxml	cp312-cp312-manylinux*x86_64.whl	opaque	5
+holdout	pythia31-st	hf	EleutherAI/pythia-31m	model.safetensors@step141000,step142000,step143000	hist	3
