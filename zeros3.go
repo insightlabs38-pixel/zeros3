@@ -102,53 +102,53 @@ import (
 //    15107    Small-object segments (inline manifests, store level 11)
 //    16831    Unified publication units: one-barrier commit groups, journal redo (DF56)
 //    17605    Manifests (immutable, JSON)
-//    19343    Visibility journal (append-only, checksummed)
-//    21917    Store: format, namespace, and object CRUD
-//    22787    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    29413    Version history/restore, history pruning, ListObjectsV2
-//    30235    SigV4 authentication (header and presigned-URL)
-//    31510    Request payload checksums and S3-shaped XML error/response types
-//    32235    HTTP routing and S3 operation handlers
-//    33102    Conditional operations (PUT/GET/HEAD preconditions)
-//    34614    CopyObject
-//    34900    Multipart upload
-//    36890    Stats and reachability scanning
-//    41572    Verify
-//    42451    Store locking and safe offline GC
-//    42783    Offline compaction (`zeros3 compact`)
-//    44506    Pack reclamation and repacking (`zeros3 repack`)
-//    46846    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    47306    Online maintenance: epochs, pins, live GC and repack (B4)
-//    51711    Optimization scheduling: dirty families, bounded slices (DF27)
-//    52370    Physical tiers: status and pack movement (`zeros3 tier`)
-//    52883    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    54116    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    58551    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    61847    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    62829    Delta sync client, credentials, and parallel transfer
-//    67452    Bulk logical-chunk transport (v2)
-//    68393    Recursive directory sync
-//    69352    Remote replication (`zeros3 replicate`)
-//    70733    Peer-assisted corruption repair (`zeros3 repair`)
-//    71708    Namespace (prefix/bucket) replication
-//    74639    Copy-on-write namespace fork (`zeros3 fork`)
-//    74847    Snapshots and restore
-//    77403    Structural diff and inspect (introspection)
-//    80059    Portable snapshot bundles (`zeros3 bundle`)
-//    81903    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    82783    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   102830    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   116487    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   125045    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   126184    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   127621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   128853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   130308    Verified decoded-window cache (B9)
-//   132704    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   134049    Windowed and estimated similarity deltas (extracted dcore)
-//   136690    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   144868    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   151140    CLI dispatch, HTTP server/startup, and main
+//    19349    Visibility journal (append-only, checksummed)
+//    21923    Store: format, namespace, and object CRUD
+//    22793    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    29419    Version history/restore, history pruning, ListObjectsV2
+//    30241    SigV4 authentication (header and presigned-URL)
+//    31516    Request payload checksums and S3-shaped XML error/response types
+//    32241    HTTP routing and S3 operation handlers
+//    33108    Conditional operations (PUT/GET/HEAD preconditions)
+//    34620    CopyObject
+//    34906    Multipart upload
+//    36896    Stats and reachability scanning
+//    41578    Verify
+//    42457    Store locking and safe offline GC
+//    42789    Offline compaction (`zeros3 compact`)
+//    44512    Pack reclamation and repacking (`zeros3 repack`)
+//    46852    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    47312    Online maintenance: epochs, pins, live GC and repack (B4)
+//    51717    Optimization scheduling: dirty families, bounded slices (DF27)
+//    52376    Physical tiers: status and pack movement (`zeros3 tier`)
+//    52889    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    54122    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    58557    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    61853    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    62835    Delta sync client, credentials, and parallel transfer
+//    67458    Bulk logical-chunk transport (v2)
+//    68399    Recursive directory sync
+//    69358    Remote replication (`zeros3 replicate`)
+//    70739    Peer-assisted corruption repair (`zeros3 repair`)
+//    71714    Namespace (prefix/bucket) replication
+//    74645    Copy-on-write namespace fork (`zeros3 fork`)
+//    74853    Snapshots and restore
+//    77409    Structural diff and inspect (introspection)
+//    80065    Portable snapshot bundles (`zeros3 bundle`)
+//    81909    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    82789    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   102853    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   116531    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   125089    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   126228    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   127665    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   128897    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   130352    Verified decoded-window cache (B9)
+//   133125    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   134470    Windowed and estimated similarity deltas (extracted dcore)
+//   137111    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   145289    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   151561    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -90917,9 +90917,12 @@ func (s *Store) openServedReader(sm *servedManifest, rng byteRange) objectReader
 
 // openServedReaderFor is openServedReader; bg as for openObjectReaderFor.
 func (s *Store) openServedReaderFor(sm *servedManifest, rng byteRange, bg bool) objectReader {
-	if n := rng.end - rng.start + 1; !bg && n > 0 && n <= spanMaxRequest && rng.end < sm.man.TotalLength && sm.sha != ([32]byte{}) {
-		if c := s.win.Load(); c != nil {
+	if n := rng.end - rng.start + 1; !bg && n > 0 && rng.end < sm.man.TotalLength && sm.sha != ([32]byte{}) {
+		if c := s.win.Load(); c != nil && n <= spanMaxRequest {
 			return s.openSpans(c, sm, rng, func(rng byteRange) objectReader { return s.openBodyReaderFor(sm, rng, false) })
+		} else if c != nil && n <= c.budget/2 && (n > winMaxRequest || n == sm.man.TotalLength) && // others: the window cache itself
+			rng.start%spanSize == 0 && ((rng.end+1)%spanSize == 0 || rng.end+1 == sm.man.TotalLength) {
+			return s.openLong(c, sm, rng, func() objectReader { return s.openBodyReaderFor(sm, rng, false) })
 		}
 	}
 	return s.openBodyReaderFor(sm, rng, bg)
@@ -123263,7 +123266,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "4b0416656dd0916357a3a9c0bca652bca07aeb389620f730c1f3e0a8b92b7476"
+const rgProducerSource = "174e318c4ca3677bbb0d9b158332803ed13ce0cd904e7a9df090238292349b14"
 
 // END rgProducerSource
 
@@ -130424,8 +130427,10 @@ type WinStats struct {
 type winCache struct {
 	budget int64
 	door   [spanDoor]atomic.Uint64 // DF134: keys of spans touched before
-	sh     [winShards]winShard
-	st     struct {
+	// collecting is what long repeats hold until they are kept or dropped (DF134).
+	collecting atomic.Int64
+	sh         [winShards]winShard
+	st         struct {
 		hits, misses, joins, evict, bypass, corrupt, decodeNS, decoded atomic.Int64
 		spanHits, spanMisses, spanKept                                 atomic.Int64
 	}
@@ -130542,7 +130547,7 @@ func (sh *winShard) insert(k winKey, data []byte, budget int64) (evicted int64) 
 	return sh.add(&winEnt{key: k, data: data, crc: crc32.Checksum(data, castagnoliTable), cost: int64(len(data))}, budget)
 }
 
-// add puts e at the front of its segment and evicts down to the shard budget: first touches above their quarter, then
+// add puts e at the front of its segment and evicts down to the shard budget: first touches above their eighth, then
 // probation first, down to a quarter of the budget.
 func (sh *winShard) add(e *winEnt, budget int64) (evicted int64) {
 	if e.cost > budget/2 {
@@ -130551,9 +130556,9 @@ func (sh *winShard) add(e *winEnt, budget int64) (evicted int64) {
 	sh.ents[e.key] = sh.lru[e.seg].PushFront(e)
 	sh.held[e.seg] += e.cost
 	sh.tot += e.cost
-	for sh.tot > budget || sh.held[winFirst] > budget/4 {
+	for sh.tot > budget || sh.held[winFirst] > budget/8 {
 		l := &sh.lru[winProbation]
-		if sh.held[winFirst] > budget/4 || l.Len() == 0 && sh.lru[winFirst].Len() > 0 {
+		if sh.held[winFirst] > budget/8 || l.Len() == 0 && sh.lru[winFirst].Len() > 0 {
 			l = &sh.lru[winFirst]
 		} else if l.Len() == 0 || (sh.held[winProbation] <= budget/4 && sh.lru[winProtected].Len() > 0) {
 			l = &sh.lru[winProtected]
@@ -130803,9 +130808,14 @@ func winRangeReader(c *winCache, id [32]byte, size, off, n, ahead int64, read fu
 // the journal digest of the manifest, which fixes the content and the namespace revision it was read for.
 //
 // What is kept is decided by the time it took. A first touch keeps the blocks it covers if they were expensive
-// (spanFirstCost: the bytes are at hand, only memory is at stake, and unused ones hold at most a quarter of the
+// (spanFirstCost: the bytes are at hand, only memory is at stake, and unused ones hold at most an eighth of the
 // budget); otherwise it leaves its keys at the door. A second touch reads the blocks it overlaps whole and keeps them
-// from spanMinCost on. Longer ranges cost less per byte than what they would displace and stay out.
+// from spanMinCost on.
+//
+// Long reads follow the same rule at the first-touch price. Those of pins and deltas cost 1 to 5 us per KiB, less than
+// the chunks they would displace, and never qualify; a replayed container costs 60 to 100. A long read that was that
+// expensive leaves its start at the door, and only a repeat of it is kept, up to half of the budget. A whole object
+// served from blocks still ends with its digest.
 //
 // A block enters only after its reader ended without an error, that is after every check the read path makes. A hit
 // checks a CRC-32C, and a block expires with cacheRevalidateAfter, so damage in storage shows as early as with the
@@ -130897,6 +130907,140 @@ func (s *Store) openSpans(c *winCache, sm *servedManifest, rng byteRange, open f
 	}
 	return &spanReader{parts: [][]byte{buf[rng.start-wide.start : rng.end+1-wide.start]}}
 }
+
+func longKey(sha [32]byte, start int64) winKey { return winKey{sha, math.MinInt64 + start} } // only ever at the door
+
+// openLong is openSpans for whole blocks: a range above winMaxRequest or a whole object above spanMaxRequest.
+func (s *Store) openLong(c *winCache, sm *servedManifest, rng byteRange, open func() objectReader) objectReader {
+	r := &longReader{s: s, c: c, sm: sm, rng: rng, off: rng.start}
+	if r.again = c.touched(longKey(sm.sha, rng.start)); r.again {
+		b0, b1 := rng.start/spanSize, rng.end/spanSize
+		blocks := make([][]byte, 0, b1-b0+1)
+		for b := b0; b <= b1; b++ {
+			data, _ := c.span(spanKey(sm.sha, b))
+			if data == nil {
+				break
+			}
+			blocks = append(blocks, data)
+		}
+		if int64(len(blocks)) == b1-b0+1 {
+			c.st.spanHits.Add(1)
+			h := &longHit{blocks: blocks, left: rng.end - rng.start + 1}
+			if h.left == sm.man.TotalLength {
+				h.sum, h.want = sha256.New(), sm.man.ObjectSHA256
+			}
+			return h
+		}
+	}
+	if n := rng.end - rng.start + 1; r.again && reserveBudget(&c.collecting, n, c.budget) { // all repeats under way together
+		r.held = n
+	} else {
+		r.again = false
+	}
+	t0 := time.Now()
+	r.rd = open()
+	r.waited = time.Since(t0)
+	return r
+}
+
+// longReader passes a long read through, times it and, for a repeat, collects its blocks.
+type longReader struct {
+	s      *Store
+	c      *winCache
+	sm     *servedManifest
+	rng    byteRange
+	rd     objectReader
+	off    int64
+	waited time.Duration // in rd: what a slow client takes does not count
+	again  bool
+	held   int64 // taken from winCache.collecting
+	blocks [][]byte
+	done   bool
+}
+
+func (r *longReader) next() ([]byte, error) {
+	t0 := time.Now()
+	data, err := r.rd.next()
+	r.waited += time.Since(t0)
+	if err == io.EOF && !r.done && r.off == r.rng.end+1 {
+		r.done = true
+		r.finish()
+	}
+	if err != nil {
+		return data, err
+	}
+	for p, at := data, r.off; r.again && len(p) > 0; {
+		k := (at - r.rng.start) / spanSize
+		if k == int64(len(r.blocks)) {
+			r.blocks = append(r.blocks, make([]byte, 0, min(spanSize, r.rng.end+1-at)))
+		}
+		n := min(len(p), cap(r.blocks[k])-len(r.blocks[k]))
+		r.blocks[k] = append(r.blocks[k], p[:n]...)
+		p, at = p[n:], at+int64(n)
+	}
+	r.off += int64(len(data))
+	return data, nil
+}
+
+// finish runs once the read has ended with every check passed.
+func (r *longReader) finish() {
+	n := (r.rng.end-r.rng.start)/spanSize + 1
+	if r.waited < spanFirstCost*time.Duration(n) || r.s.retired.has(r.sm.sha) {
+		return
+	}
+	door, h := r.c.doorOf(longKey(r.sm.sha, r.rng.start))
+	door.Store(h)
+	for k, b := range r.blocks {
+		r.c.keepSpan(spanKey(r.sm.sha, r.rng.start/spanSize+int64(k)), b, false)
+	}
+	r.blocks = nil
+}
+
+func (r *longReader) close() {
+	r.rd.close()
+	r.c.collecting.Add(-r.held)
+	r.held = 0
+}
+
+// longHit serves a long read from blocks, longHitPiece at a time.
+type longHit struct {
+	blocks [][]byte
+	skip   int
+	left   int64
+	buf    []byte
+	sum    hash.Hash // whole objects
+	want   string
+}
+
+const longHitPiece = 128 << 10
+
+func (r *longHit) next() ([]byte, error) {
+	if r.left == 0 {
+		if r.sum != nil && hex.EncodeToString(r.sum.Sum(nil)) != r.want {
+			return nil, errAuthMismatch
+		}
+		return nil, io.EOF
+	}
+	if r.buf == nil {
+		r.buf = make([]byte, 0, min(r.left, longHitPiece))
+	}
+	r.buf = r.buf[:0]
+	for len(r.buf) < cap(r.buf) && r.left > 0 {
+		b := r.blocks[0][r.skip:]
+		b = b[:min(int64(len(b)), r.left, int64(cap(r.buf)-len(r.buf)))]
+		r.buf = append(r.buf, b...)
+		r.left -= int64(len(b))
+		if r.skip += len(b); r.skip == len(r.blocks[0]) {
+			r.blocks, r.skip = r.blocks[1:], 0
+		}
+	}
+	if r.sum != nil {
+		r.sum.Write(r.buf)
+	}
+	return r.buf, nil
+}
+
+func (r *longHit) close() {}
 
 // span returns block k if it is held, sound and young enough, else whether it was touched before; it remembers k.
 func (c *winCache) span(k winKey) (data []byte, seen bool) {

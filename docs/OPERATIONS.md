@@ -646,8 +646,11 @@ next publication unless `ZEROS3_RECORD_GROUPS=0`). A damaged frame is reported b
 implicitly: after the content is repaired, `-disable` then `-enable` rebuilds the groups without it. `gc`, `repack` and online
 maintenance retire grouped records by tombs and rewrite groups below 75% live. `-executables` (B9, with
 `optimize`) adds normalized ELF/PE x86-64 Go executables (feature `exenorm`). `ZEROS3_WINDOW_CACHE_MIB`
-sizes the in-memory window cache for repeated ranged reads of replayed bodies (default 32 MiB, filled only by the
-second read of a region; 0 turns it off).
+sizes the in-memory window cache (default 32 MiB; 0 turns it off). It holds decoded windows of replayed bodies, and
+since DF134 the 4 KiB blocks that served reads returned when producing them was expensive: of ranges up to 64 KiB of
+any object, and of whole objects and long aligned ranges only when a read that cost 10 us per KiB or more (in practice
+a replayed archive) is repeated. Blocks are checked by CRC-32C, expire after 30 s like cached chunks, and leave with
+their manifest; whole objects are still checked against their digest. Nothing is written to disk.
 
 ### Bounded indexed optimization (research)
 

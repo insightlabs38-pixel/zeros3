@@ -457,7 +457,9 @@ func TestDF42ScanAdmission(t *testing.T) {
 		sha        [32]byte
 		start, end int64
 		want       bool
-	}{{a, 0, 100, false}, {a, 100, 200, true}, {b, 200, 300, false}, {a, 200, 300, true}, {a, 301, 400, false}, {a, 0, 100, false}, {a, 100, 150, true}} {
+	}{{a, 0, 100, false}, {a, 100, 200, true}, {b, 200, 300, false}, {a, 200, 300, true}, {a, 301, 400, false}, {a, 0, 100, false}, {a, 100, 150, true},
+		// DF134: two readers of one content; a reader that has moved on; a repeat of the same small range is none
+		{a, 50_000, 60_000, false}, {a, 150, 250, true}, {a, 60_000, 70_000, true}, {a, 60_000, 70_000, false}, {a, 69_632, 72_000, true}, {a, 71_900, 72_000, false}} {
 		if got := c.continues(s.sha, s.start, s.end); got != s.want {
 			t.Fatalf("step %d: continues = %v", i, got)
 		}
