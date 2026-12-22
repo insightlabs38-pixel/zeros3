@@ -22,3 +22,10 @@
 - [IDEAS.md](IDEAS.md) holds unaccepted directions. Publish exclusively to `audit/dot`; the upstream and Duet refs remain read-only.
 - [Exact optimizer shortlist study](consolidation-df124/region-shortlist.md) held both variants: synthetic gains did not reproduce materially on real source files.
 - [Combined 25-part qualification](consolidation-df124/combined-25-qualification.md): fast passed, but strict retire-all retained three first-attempt failures and native authority is still blocked by runner child-tracing restrictions.
+
+## IDEAS backlog campaign (active, 2026-12-22)
+
+- Source pin: published DF125 `acf2bf82de896654b4f975ba9620f85de9106e7e`; engine blob `ced17be5eee2e8db7f1da671a506590c6a7598ba`. Previous 25-part portfolio consumed by DF125, not new work. Both DF125 final gates recorded failures followed by focused fixes, not a clean final gate.
+- Scope: reconcile all Dot, DF and completed Duet ideas; separate replayable source/test patches before final cumulative handoff. Only `audit/dot` writable; no full validation gates. Exact assignment is the owner's Library file ZeroS3_Dot_IDEAS_Backlog_Resolution_and_Cumulative_Integration.md.
+- Initial discovery: 78 Dot idea paths (including shards), 93 published DF/qualification idea paths and 20 extant F26–F45 audit refs; discover older evidence through actual repository tree. No claim that these are all unique ideas or already read. First family: shard readiness (I-001) on DF125, current `casEnsureShardDirs` still allocates both key sets even if warm. A/B compile and untouched lifecycle coverage pending; test locally with Go 1.27.0, no full gate. Next independently inspect bucket listing capture/sort (MA11) and physical pack-journal allocation work; group overlaps across logs before porting. Preserve exact evidence and avoid repeating valid previous negatives.
+- Status PARTIAL/ACTIVE. No accepted new source patch yet. Next obligation: finish baseline/candidate build and focused same-host checks, read extracted idea shards and F-series completion reports, reconcile adoption and preserve discrete independent patches. No cumulative patch until substantive backlog closure.
