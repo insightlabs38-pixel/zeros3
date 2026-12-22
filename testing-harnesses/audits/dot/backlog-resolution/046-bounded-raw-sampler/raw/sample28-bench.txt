@@ -1,0 +1,29 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkBacklogRawSamplerPositions/small/stock-2         	   10113	     28323 ns/op	    8208 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/small/stock-2         	    9782	     27221 ns/op	    8208 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/small/stock-2         	   10000	     28737 ns/op	    8208 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/small/bounded-2       	   19431	     16910 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBacklogRawSamplerPositions/small/bounded-2       	   17020	     17541 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBacklogRawSamplerPositions/small/bounded-2       	   16964	     17368 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-all/stock-2      	      88	   3285646 ns/op	  802832 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-all/stock-2      	      86	   3337343 ns/op	  802832 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-all/stock-2      	      81	   3679489 ns/op	  802832 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-all/bounded-2    	     100	   2806716 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-all/bounded-2    	      90	   3180930 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-all/bounded-2    	     100	   3187775 ns/op	      16 B/op	       1 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-mixed/stock-2    	      85	   3582033 ns/op	  401424 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-mixed/stock-2    	      85	   3783386 ns/op	  401424 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-mixed/stock-2    	      96	   3016169 ns/op	  401424 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-mixed/bounded-2  	     110	   2320661 ns/op	   13584 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-mixed/bounded-2  	     121	   2473555 ns/op	   13584 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-mixed/bounded-2  	     100	   2730828 ns/op	   13584 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-sparse/stock-2   	     126	   2283307 ns/op	   40976 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-sparse/stock-2   	     139	   2186705 ns/op	   40976 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-sparse/stock-2   	     141	   2303103 ns/op	   40976 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-sparse/bounded-2 	     140	   2377204 ns/op	   13584 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-sparse/bounded-2 	     124	   2510117 ns/op	   13584 B/op	       2 allocs/op
+BenchmarkBacklogRawSamplerPositions/wide-sparse/bounded-2 	     160	   1938410 ns/op	   13584 B/op	       2 allocs/op
+PASS

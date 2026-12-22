@@ -1,0 +1,121 @@
+=== RUN   TestBacklogLooseFilterExact
+--- PASS: TestBacklogLooseFilterExact (0.25s)
+=== RUN   TestBacklogLooseSampleIndices
+--- PASS: TestBacklogLooseSampleIndices (0.02s)
+=== RUN   TestBacklogLooseSampleNative
+    zeros3_backlog_loose_sample_test.go:96: n=64 saving=0.530924479167
+    zeros3_backlog_loose_sample_test.go:96: n=1024 saving=0.000000000000
+    zeros3_backlog_loose_sample_test.go:96: n=100000 saving=0.346626613451
+--- PASS: TestBacklogLooseSampleNative (0.04s)
+=== RUN   TestBacklogPackIndexSlabExact
+=== RUN   TestBacklogPackIndexSlabExact/v1
+=== RUN   TestBacklogPackIndexSlabExact/v1/1
+=== RUN   TestBacklogPackIndexSlabExact/v1/1023
+=== RUN   TestBacklogPackIndexSlabExact/v1/1024
+=== RUN   TestBacklogPackIndexSlabExact/v1/1025
+=== RUN   TestBacklogPackIndexSlabExact/v1/2050
+=== RUN   TestBacklogPackIndexSlabExact/v2
+=== RUN   TestBacklogPackIndexSlabExact/v2/1
+=== RUN   TestBacklogPackIndexSlabExact/v2/1023
+=== RUN   TestBacklogPackIndexSlabExact/v2/1024
+=== RUN   TestBacklogPackIndexSlabExact/v2/1025
+=== RUN   TestBacklogPackIndexSlabExact/v2/2050
+=== RUN   TestBacklogPackIndexSlabExact/v3
+=== RUN   TestBacklogPackIndexSlabExact/v3/1
+=== RUN   TestBacklogPackIndexSlabExact/v3/1023
+=== RUN   TestBacklogPackIndexSlabExact/v3/1024
+=== RUN   TestBacklogPackIndexSlabExact/v3/1025
+=== RUN   TestBacklogPackIndexSlabExact/v3/2050
+=== RUN   TestBacklogPackIndexSlabExact/v3-fallback
+=== RUN   TestBacklogPackIndexSlabExact/v3-fallback/1
+=== RUN   TestBacklogPackIndexSlabExact/v3-fallback/1023
+=== RUN   TestBacklogPackIndexSlabExact/v3-fallback/1024
+=== RUN   TestBacklogPackIndexSlabExact/v3-fallback/1025
+=== RUN   TestBacklogPackIndexSlabExact/v3-fallback/2050
+--- PASS: TestBacklogPackIndexSlabExact (0.04s)
+    --- PASS: TestBacklogPackIndexSlabExact/v1 (0.01s)
+        --- PASS: TestBacklogPackIndexSlabExact/v1/1 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v1/1023 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v1/1024 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v1/1025 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v1/2050 (0.00s)
+    --- PASS: TestBacklogPackIndexSlabExact/v2 (0.01s)
+        --- PASS: TestBacklogPackIndexSlabExact/v2/1 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v2/1023 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v2/1024 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v2/1025 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v2/2050 (0.00s)
+    --- PASS: TestBacklogPackIndexSlabExact/v3 (0.01s)
+        --- PASS: TestBacklogPackIndexSlabExact/v3/1 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v3/1023 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v3/1024 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v3/1025 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v3/2050 (0.00s)
+    --- PASS: TestBacklogPackIndexSlabExact/v3-fallback (0.01s)
+        --- PASS: TestBacklogPackIndexSlabExact/v3-fallback/1 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v3-fallback/1023 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v3-fallback/1024 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v3-fallback/1025 (0.00s)
+        --- PASS: TestBacklogPackIndexSlabExact/v3-fallback/2050 (0.00s)
+=== RUN   TestBacklogRawSamplerPositions
+--- PASS: TestBacklogRawSamplerPositions (0.19s)
+=== RUN   TestBacklogRawSamplerNativeEstimate
+--- PASS: TestBacklogRawSamplerNativeEstimate (0.02s)
+=== RUN   TestBacklogSegmentIndexSlabRetry
+2026/12/22 16:29:24 zeros3: sealing segment sg2-0000000000000001 failed: input/output error
+--- PASS: TestBacklogSegmentIndexSlabRetry (0.03s)
+=== RUN   TestBacklogSmallPackDirectoryProjection
+--- PASS: TestBacklogSmallPackDirectoryProjection (0.00s)
+=== RUN   TestDF116RawSampleSlices
+    zeros3_df116_test.go:255: pack 128 records: true 0.158, slices 0.243 (131072 bytes read), whole records 0.324 (196608 bytes read)
+--- PASS: TestDF116RawSampleSlices (0.44s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: C: 179 declarations, digest 7943f45bda66fcd5, escapes []
+    zeros3_df45_test.go:152: L: 4172 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 5204 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: Z: 530 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: E: 200 declarations, digest a6cffe19f0a3e29c, escapes []
+    zeros3_df45_test.go:152: O: 719 declarations, digest 251a5f4e52012765, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: R: 86 declarations, digest d598fb53160b053f, escapes []
+    zeros3_df45_test.go:152: P: 721 declarations, digest 251a5f4e52012765, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: H: 77 declarations, digest 837812ca409add8b, escapes []
+    zeros3_df45_test.go:152: K: 4172 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 189 declarations, digest b524e0ac829feb3b, escapes []
+    zeros3_df45_test.go:152: D: 200 declarations, digest a6cffe19f0a3e29c, escapes []
+    zeros3_df45_test.go:152: N: 4218 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (5.56s)
+=== RUN   TestDF72DefaultPassCompressesRawPacks
+--- PASS: TestDF72DefaultPassCompressesRawPacks (0.12s)
+=== RUN   TestDF72IncompressibleSampledOnce
+--- PASS: TestDF72IncompressibleSampledOnce (0.03s)
+=== RUN   TestDF72CodedPackNotSampled
+2026/12/22 16:29:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF72CodedPackNotSampled (0.09s)
+=== RUN   TestDF72OptOutAndBudgets
+--- PASS: TestDF72OptOutAndBudgets (0.26s)
+=== RUN   TestDF72QuietSegmentRotation
+--- PASS: TestDF72QuietSegmentRotation (0.08s)
+=== RUN   TestDF72RepackRawMinBenefit
+=== RUN   TestDF72RepackRawMinBenefit/text
+=== RUN   TestDF72RepackRawMinBenefit/text-off
+=== RUN   TestDF72RepackRawMinBenefit/entropy
+--- PASS: TestDF72RepackRawMinBenefit (0.20s)
+    --- PASS: TestDF72RepackRawMinBenefit/text (0.17s)
+    --- PASS: TestDF72RepackRawMinBenefit/text-off (0.02s)
+    --- PASS: TestDF72RepackRawMinBenefit/entropy (0.01s)
+=== RUN   TestDF72ScreenMixtures
+=== RUN   TestDF72ScreenMixtures/0
+=== RUN   TestDF72ScreenMixtures/1
+    zeros3_df72_test.go:297: admitted true, want false: {JournalSeal:<nil> tg:<nil> live:<nil> rotateEvents:0 ExpiredUploads:0 RecordGroups:0x30a3192cc3c0 Pass:0 Started:2026-12-22 21:29:31.754915991 +0000 UTC Finished:2026-12-22 21:29:31.776534621 +0000 UTC MarkSeq:81 ReconciledSeq:81 JournalRoots:0 LiveSetOK:true Issues:[] Damage: DamagedChunks:0 HeldPacks:0 Quarantined:[] MarkMicros:31 FreezeMicros:20 SwapMicros:14 WriterWaitMS:0 ReaderWaitMS:0 ScanMS:0 MarkReused:0 GraphMark:rebuild: explicit GraphRoots:0 GraphReads:0 GraphChecks:0 GraphBytes:19648 GraphRecordReads:0 GraphFlips:0 GraphAudit: YieldMicros:0 PaceMicros:0 CandidatePacks:1 RewriteSourceBytes:0 DeferredSourceBytes:0 DeadSourceBytes:0 RawCandidateBytes:1023680 RawProbeBytes:135168 RawDeclined:0 RemoteCleanObjects:0 OptionalNarrowed:0 PacksDeferred:0 SpaceDeferred:0 PacksWritten:1 RecordsCopied:160 BytesWritten:937489 LateRecords:0 RevivedRecords:0 PacksRetired:1 PackBytesReclaimed:1023680 RotatedBytes:0 SmallMerged:0 RotateDue:<nil> LoosePacked:0 LooseDropped:0 LooseAllocFreed:0 LooseDue:<nil> LooseDeferred:0 LooseProbed:0 DeadDeferred:false ChunksDeleted:0 ManifestsDeleted:0 RepRootsDeleted:0 AuthBodiesDeleted:0 TmpFilesDeleted:0 BrokenRevived:0 InventoryMode:full InventoryDirs:2 InventoryUntracked:0 ShardDirsRemoved:0 ShardDirsPending:0 BytesReclaimed:1023680 NetBytesReclaimed:86191 RetainedPinned:0 RetainedPinnedBytes:0 DeferredItems:0 DeferredBytes:0 PendingPacks:0 PendingBytes:0 Pins:0 Recon:<nil> Placement:<nil> Deferred: Canceled:false Error:}
+=== RUN   TestDF72ScreenMixtures/6
+=== RUN   TestDF72ScreenMixtures/10
+--- FAIL: TestDF72ScreenMixtures (0.21s)
+    --- PASS: TestDF72ScreenMixtures/0 (0.02s)
+    --- FAIL: TestDF72ScreenMixtures/1 (0.03s)
+    --- PASS: TestDF72ScreenMixtures/6 (0.06s)
+    --- PASS: TestDF72ScreenMixtures/10 (0.10s)
+=== RUN   TestDF85SmallSegmentRent
+--- PASS: TestDF85SmallSegmentRent (0.07s)
+=== RUN   TestDF85IncompressibleWaitsForDeath
+--- PASS: TestDF85IncompressibleWaitsForDeath (0.02s)
+FAIL

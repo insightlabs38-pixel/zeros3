@@ -1,0 +1,350 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47084,28 +47084,77 @@
+ 	return r.savingOf(u, es, limit)
+ }
+ 
+-// savingOf is saving over the given records of u's pack (an open segment's
+-// entries, which have no index to load: DF85).
+-func (r *rawSampler) savingOf(u packUsage, es []packEntry, limit int64) (float64, error) {
+-	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !r.live.has(e.sha) })
+-	ends := make([]int64, len(es)) // cumulative live logical bytes
+-	var total int64
++// rawSamplePosition records the original entry and its local sampled offset.
++// The position generator is private to this estimate; precomputing its 16
++// draws preserves their order even if the read budget stops the estimate early.
++type rawSamplePosition struct {
++	idx int
++	pos int64
++}
++
++// rawSamplePositions avoids a candidate-sized prefix table and leaves the
++// caller's entries unchanged. At most one exclusion bit per entry is needed
++// for mixed liveness, and entirely live packs need no allocation.
++func rawSamplePositions(es []packEntry, live *liveSet, seed uint64) (out [rawSampleStrata]rawSamplePosition, total int64) {
++	var excluded []uint64
+ 	for i, e := range es {
++		if isPackDict(e.codec) || !live.has(e.sha) {
++			if excluded == nil {
++				excluded = make([]uint64, (len(es)+63)/64)
++			}
++			excluded[i/64] |= 1 << (i % 64)
++			continue
++		}
+ 		total += int64(e.logical)
+-		ends[i] = total
+ 	}
+ 	if total == 0 {
++		return
++	}
++	// Strata are disjoint or collapsed to the same byte when total < 16;
++	// the position draws remain in the original interleaved visit order.
++	rng := rand.New(rand.NewPCG(seed, uint64(total)))
++	var positions [rawSampleStrata]int64
++	for j, k := range rawSampleOrder {
++		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
++		positions[j] = lo + rng.Int64N(max(1, hi-lo))
++	}
++	var order [rawSampleStrata]uint8
++	for j, k := range rawSampleOrder {
++		order[k] = uint8(j)
++	}
++	var end int64
++	k := 0
++	for i, e := range es {
++		if excluded != nil && excluded[i/64]&(1<<(i%64)) != 0 {
++			continue
++		}
++		start := end
++		end += int64(e.logical)
++		for k < rawSampleStrata && positions[order[k]] < end {
++			j := order[k]
++			out[j] = rawSamplePosition{i, positions[j] - start}
++			k++
++		}
++		if k == rawSampleStrata {
++			break
++		}
++	}
++	return
++}
++
++// savingOf is saving over the given records of u's pack (an open segment's
++// entries, which have no index to load: DF85).
++func (r *rawSampler) savingOf(u packUsage, es []packEntry, limit int64) (float64, error) {
++	samples, total := rawSamplePositions(es, r.live, sealedPackKey(u.tier, u.ID))
++	if total == 0 {
+ 		return 0, nil
+ 	}
+ 	got := map[int]float64{}
+ 	var sum float64
+ 	var n int
+ 	var read int64
+-	rng := rand.New(rand.NewPCG(sealedPackKey(u.tier, u.ID), uint64(total)))
+-	for _, k := range rawSampleOrder {
+-		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
+-		at := lo + rng.Int64N(max(1, hi-lo))
+-		i, _ := slices.BinarySearch(ends, at+1)
++	for _, sample := range samples {
++		i, pos := sample.idx, sample.pos
+ 		if e := es[i]; int64(e.logical) > rawSampleSlice && e.codec == packCodecRaw && !rawSampleWhole {
+ 			// DF116: a slice of a large record around the sampled byte. Reading whole records, a pack of
+ 			// 64 KiB-1 MiB records spent its budget on one: a model representation's pack sampled one
+@@ -47125,7 +47174,6 @@
+ 			if err != nil {
+ 				return 0, err
+ 			}
+-			pos := at - (ends[i] - int64(e.logical))
+ 			lo := min(max(0, pos-rawSampleSlice/2), int64(e.logical)-rawSampleSlice)
+ 			buf := make([]byte, rawSampleSlice)
+ 			if _, err := pf.ReadAt(buf, int64(e.off)+lo); err != nil {
+--- /dev/null
++++ b/zeros3_backlog_raw_sampler_test.go
+@@ -0,0 +1,247 @@
++package main
++
++import (
++	"crypto/sha256"
++	"encoding/binary"
++	"math"
++	"math/rand/v2"
++	"slices"
++	"testing"
++)
++
++func backlogRawFixture(n, keep int, seed uint64) ([]packEntry, *liveSet) {
++	r := rand.New(rand.NewPCG(seed, 38))
++	es := make([]packEntry, n)
++	l := &liveSet{chunks: newDigestTable(n), manifests: newDigestTable(0)}
++	for i := range es {
++		for j := 0; j < 32; j += 8 {
++			binary.LittleEndian.PutUint64(es[i].sha[j:], r.Uint64())
++		}
++		es[i].off = uint64(i)
++		es[i].logical = 1 + uint32(r.IntN(1<<16))
++		es[i].codec = packCodecRaw
++		if i%97 == 96 {
++			es[i].codec = packCodecPresetDict
++		}
++		if i%100 < keep {
++			l.chunks.put(es[i].sha, int64(es[i].logical))
++		}
++	}
++	return es, l
++}
++
++// Old prefix-end materialization, with each synthetic row's original ordinal
++// in its off field so filtering does not hide mismatched selections.
++func backlogRawStockPositions(es []packEntry, l *liveSet, seed uint64) (out [rawSampleStrata]rawSamplePosition, total int64) {
++	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !l.has(e.sha) })
++	ends := make([]int64, len(es))
++	for i, e := range es {
++		total += int64(e.logical)
++		ends[i] = total
++	}
++	if total == 0 {
++		return
++	}
++	rng := rand.New(rand.NewPCG(seed, uint64(total)))
++	for j, k := range rawSampleOrder {
++		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
++		at := lo + rng.Int64N(max(1, hi-lo))
++		i, _ := slices.BinarySearch(ends, at+1)
++		out[j] = rawSamplePosition{int(es[i].off), at - (ends[i] - int64(es[i].logical))}
++	}
++	return
++}
++
++func TestBacklogRawSamplerPositions(t *testing.T) {
++	for _, n := range []int{0, 1, 2, 15, 16, 17, 63, 64, 65, 1024, 50000} {
++		for _, keep := range []int{0, 1, 25, 90, 100} {
++			es, l := backlogRawFixture(n, keep, uint64(n+keep))
++			for _, tiny := range []bool{false, true} {
++				if tiny {
++					for i := range es {
++						es[i].logical = 1
++					}
++				}
++				original := slices.Clone(es)
++				for _, seed := range []uint64{1, 271, math.MaxUint64} {
++					want, wt := backlogRawStockPositions(slices.Clone(es), l, seed)
++					have, ht := rawSamplePositions(es, l, seed)
++					if wt != ht || want != have || !slices.Equal(original, es) {
++						t.Fatalf("n=%d keep=%d tiny=%v seed=%d: %d/%d %v/%v", n, keep, tiny, seed, ht, wt, have, want)
++					}
++				}
++			}
++		}
++	}
++}
++
++func BenchmarkBacklogRawSamplerPositions(b *testing.B) {
++	for _, scenario := range []struct {
++		name    string
++		n, keep int
++		all     bool
++	}{{"small", 1024, 100, true}, {"wide-all", 100000, 100, true}, {"wide-mixed", 100000, 50, false}, {"wide-sparse", 100000, 5, false}} {
++		es, l := backlogRawFixture(scenario.n, scenario.keep, 991)
++		if scenario.all {
++			for i := range es {
++				es[i].codec = packCodecRaw
++			}
++		}
++		scratch := slices.Clone(es)
++		b.Run(scenario.name+"/stock", func(b *testing.B) {
++			b.ReportAllocs()
++			for i := 0; i < b.N; i++ {
++				b.StopTimer()
++				copy(scratch, es)
++				b.StartTimer()
++				out, n := backlogRawStockPositions(scratch, l, uint64(i))
++				if n <= 0 || out[0].idx < 0 {
++					b.Fatal(n)
++				}
++			}
++		})
++		b.Run(scenario.name+"/bounded", func(b *testing.B) {
++			b.ReportAllocs()
++			for i := 0; i < b.N; i++ {
++				out, n := rawSamplePositions(es, l, uint64(i))
++				if n <= 0 || out[0].idx < 0 {
++					b.Fatal(n)
++				}
++			}
++		})
++	}
++}
++
++func (r *rawSampler) backlogStockSavingOf(u packUsage, es []packEntry, limit int64) (float64, error) {
++	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !r.live.has(e.sha) })
++	ends := make([]int64, len(es)) // cumulative live logical bytes
++	var total int64
++	for i, e := range es {
++		total += int64(e.logical)
++		ends[i] = total
++	}
++	if total == 0 {
++		return 0, nil
++	}
++	got := map[int]float64{}
++	var sum float64
++	var n int
++	var read int64
++	rng := rand.New(rand.NewPCG(sealedPackKey(u.tier, u.ID), uint64(total)))
++	for _, k := range rawSampleOrder {
++		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
++		at := lo + rng.Int64N(max(1, hi-lo))
++		i, _ := slices.BinarySearch(ends, at+1)
++		if e := es[i]; int64(e.logical) > rawSampleSlice && e.codec == packCodecRaw && !rawSampleWhole {
++			// DF116: a slice of a large record around the sampled byte. Reading whole records, a pack of
++			// 64 KiB-1 MiB records spent its budget on one: a model representation's pack sampled one
++			// mantissa plane (no saving) and kept 72 MB that code to 38 MB raw for good. The slice is
++			// read without the record's digest: it only feeds the estimate, and a rewrite reads,
++			// verifies and codes every record.
++			if read >= rawSamplePackBytes {
++				break
++			}
++			if rawSampleSlice > limit-read {
++				if n == 0 {
++					return 0, errRawSampleBudget
++				}
++				break
++			}
++			pf, err := r.handles.open(r.st, u.idx)
++			if err != nil {
++				return 0, err
++			}
++			pos := at - (ends[i] - int64(e.logical))
++			lo := min(max(0, pos-rawSampleSlice/2), int64(e.logical)-rawSampleSlice)
++			buf := make([]byte, rawSampleSlice)
++			if _, err := pf.ReadAt(buf, int64(e.off)+lo); err != nil {
++				return 0, err
++			}
++			read += rawSampleSlice
++			var f float64
++			if out, codec := r.comp.encode(buf); codec != packCodecRaw {
++				f = float64(len(buf)-len(out)) / float64(len(buf))
++			}
++			sum += f
++			n++
++			continue
++		}
++		f, ok := got[i]
++		if !ok {
++			if read >= rawSamplePackBytes {
++				break
++			}
++			e := es[i]
++			if int64(e.logical) > limit-read {
++				if n == 0 {
++					return 0, errRawSampleBudget
++				}
++				break
++			}
++			loc := packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}
++			data, err := r.st.readPackedH(e.sha, loc, &r.handles)
++			if err != nil {
++				return 0, err
++			}
++			read += int64(len(data))
++			if out, codec := r.comp.encode(data); codec != packCodecRaw && len(data) > 0 {
++				f = float64(len(data)-len(out)) / float64(len(data))
++			}
++			got[i] = f
++		}
++		sum += f
++		n++
++	}
++	r.read += read
++	return sum / float64(n), nil
++}
++
++func TestBacklogRawSamplerNativeEstimate(t *testing.T) {
++	l := newAuthLab(t)
++	p := l.s.newPackSink(32 << 20)
++	live := &liveSet{chunks: newDigestTable(192), manifests: newDigestTable(0)}
++	for i := range 192 {
++		size := 128 + ((i * 196613) % (192 << 10))
++		body := genRandomBytes(int64(i+460), size)
++		if i%3 == 1 {
++			for j := range body {
++				body[j] &= 3
++			}
++		}
++		sum := sha256.Sum256(body)
++		mustOK(t, p.Put(sum, body))
++		if i%7 != 0 {
++			live.chunks.put(sum, int64(size))
++		}
++	}
++	mustOK(t, p.Flush())
++	st := l.s.packSnap()
++	var checked int
++	for _, u := range l.s.packUsagesLive(live) {
++		if !u.rawCandidate() || st.packs[u.idx].open || u.LiveRecords < 8 {
++			continue
++		}
++		_, es, err := loadPackFile(st.packs[u.idx].path)
++		mustOK(t, err)
++		for _, whole := range []bool{false, true} {
++			old := rawSampleWhole
++			rawSampleWhole = whole
++			for _, limit := range []int64{0, 1024, rawSampleSlice, rawSamplePackBytes, math.MaxInt64} {
++				stock, candidate := newRawSampler(st, live, 0), newRawSampler(st, live, 0)
++				want, err1 := stock.backlogStockSavingOf(u, slices.Clone(es), limit)
++				have, err2 := candidate.savingOf(u, es, limit)
++				stock.close()
++				candidate.close()
++				if math.Float64bits(want) != math.Float64bits(have) || err1 != err2 || stock.read != candidate.read {
++					rawSampleWhole = old
++					t.Fatalf("whole=%v limit=%d: %.17g/%.17g %v/%v %d/%d", whole, limit, want, have, err1, err2, stock.read, candidate.read)
++				}
++			}
++			rawSampleWhole = old
++		}
++		checked++
++	}
++	if checked == 0 {
++		t.Fatal("no native raw pack exercised")
++	}
++}

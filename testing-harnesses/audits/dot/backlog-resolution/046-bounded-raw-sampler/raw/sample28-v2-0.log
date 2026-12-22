@@ -1,0 +1,43 @@
+=== RUN   TestBacklogRawSamplerPositions
+--- PASS: TestBacklogRawSamplerPositions (0.18s)
+=== RUN   TestBacklogRawSamplerNativeEstimate
+--- PASS: TestBacklogRawSamplerNativeEstimate (0.02s)
+=== RUN   TestBacklogRawSamplerAdaptiveBoundaries
+--- PASS: TestBacklogRawSamplerAdaptiveBoundaries (0.01s)
+=== RUN   TestDF116RawSampleSlices
+    zeros3_df116_test.go:255: pack 128 records: true 0.158, slices 0.243 (131072 bytes read), whole records 0.324 (196608 bytes read)
+--- PASS: TestDF116RawSampleSlices (0.29s)
+=== RUN   TestDF72DefaultPassCompressesRawPacks
+--- PASS: TestDF72DefaultPassCompressesRawPacks (0.18s)
+=== RUN   TestDF72IncompressibleSampledOnce
+--- PASS: TestDF72IncompressibleSampledOnce (0.02s)
+=== RUN   TestDF72CodedPackNotSampled
+2026/12/22 16:24:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF72CodedPackNotSampled (0.04s)
+=== RUN   TestDF72OptOutAndBudgets
+--- PASS: TestDF72OptOutAndBudgets (0.62s)
+=== RUN   TestDF72QuietSegmentRotation
+--- PASS: TestDF72QuietSegmentRotation (0.08s)
+=== RUN   TestDF72RepackRawMinBenefit
+=== RUN   TestDF72RepackRawMinBenefit/text
+=== RUN   TestDF72RepackRawMinBenefit/text-off
+=== RUN   TestDF72RepackRawMinBenefit/entropy
+--- PASS: TestDF72RepackRawMinBenefit (0.21s)
+    --- PASS: TestDF72RepackRawMinBenefit/text (0.17s)
+    --- PASS: TestDF72RepackRawMinBenefit/text-off (0.02s)
+    --- PASS: TestDF72RepackRawMinBenefit/entropy (0.02s)
+=== RUN   TestDF72ScreenMixtures
+=== RUN   TestDF72ScreenMixtures/0
+=== RUN   TestDF72ScreenMixtures/1
+=== RUN   TestDF72ScreenMixtures/6
+=== RUN   TestDF72ScreenMixtures/10
+--- PASS: TestDF72ScreenMixtures (0.29s)
+    --- PASS: TestDF72ScreenMixtures/0 (0.02s)
+    --- PASS: TestDF72ScreenMixtures/1 (0.03s)
+    --- PASS: TestDF72ScreenMixtures/6 (0.11s)
+    --- PASS: TestDF72ScreenMixtures/10 (0.14s)
+=== RUN   TestDF85SmallSegmentRent
+--- PASS: TestDF85SmallSegmentRent (0.09s)
+=== RUN   TestDF85IncompressibleWaitsForDeath
+--- PASS: TestDF85IncompressibleWaitsForDeath (0.02s)
+PASS

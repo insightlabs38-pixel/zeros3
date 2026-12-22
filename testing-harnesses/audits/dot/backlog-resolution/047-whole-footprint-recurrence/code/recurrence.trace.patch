@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -120783,7 +120783,17 @@
+ // component's mask is valid while its stamp is the current generation; keys lists them in first-mark
+ // order), so a reset is O(1) and a mark is an index, not a map insertion. Body records (key -1-v) are
+ // only counted.
++// Lab-only exact range recurrence trace for DF128/F33 follow-through.
++type backlogWholeTraceEntry struct {
++	opt  *rgOpt
++	a, b int64
++	gen  uint32
++}
++
++var backlogWholeTraceCalls, backlogWholeTraceEligible, backlogWholeTraceWithin, backlogWholeTraceAcross, backlogWholeTraceUnits, backlogWholeTraceWithinUnits, backlogWholeTraceAcrossUnits atomic.Int64
++
+ type rgTouch struct {
++	trace47         [256]backlogWholeTraceEntry
+ 	mask            []uint64
+ 	stamp, ownStamp []uint32 // by component: in the set, and named by the content's own record
+ 	nstamp          []uint32 // by node: its body record is in the set
+@@ -120869,6 +120879,29 @@
+ 		return
+ 	}
+ 	o := e.opt(v)
++	if t.whole {
++		backlogWholeTraceCalls.Add(1)
++		if depth > 0 && !o.structured && !o.splice && !o.canon && !o.pq &&
++			o.replay == rgReplayNone && len(o.csegs) == 0 && len(o.copies) == 0 &&
++			len(o.dicts) == 0 && len(o.compiledCPU) == 0 && len(o.units) > 0 {
++			backlogWholeTraceEligible.Add(1)
++			lo, hi := rgFirstUnit(o.units, a), rgFirstUnit(o.units, b-1)
++			units := int64(max(0, min(hi+1, len(o.units))-lo))
++			backlogWholeTraceUnits.Add(units)
++			h := uint64(v)*0x9e3779b97f4a7c15 ^ uint64(e.sel[v])*0xbf58476d1ce4e5b9 ^ uint64(a)*0x94d049bb133111eb ^ uint64(b)
++			slot := &t.trace47[(h^(h>>32))%256]
++			if slot.opt == o && slot.a == a && slot.b == b {
++				if slot.gen == t.gen {
++					backlogWholeTraceWithin.Add(1)
++					backlogWholeTraceWithinUnits.Add(units)
++				} else {
++					backlogWholeTraceAcross.Add(1)
++					backlogWholeTraceAcrossUnits.Add(units)
++				}
++			}
++			*slot = backlogWholeTraceEntry{o, a, b, t.gen}
++		}
++	}
+ 	if depth == 0 {
+ 		t.structuredRange = b-a <= authStructuredRangeMax && (a > 0 || b < g.nodes[v].size)
+ 	}

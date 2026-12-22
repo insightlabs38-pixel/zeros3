@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43680,6 +43680,10 @@
+ 	return res, err
+ }
+ 
++// Lab-only stage snapshots, not admission policy.
++var backlogRemotePhase48 func(string)
++var backlogRemoteSeedOffer48, backlogRemoteFillOffer48 atomic.Int64
++
+ // verifyReach is Verify also returning the reachability scan it ran (DF120: a repair takes the deep
+ // verify's own chunk findings instead of scanning again).
+ func (s *Store) verifyReach(deep bool) (VerifyResult, *reachabilityResult, error) {
+@@ -43697,6 +43701,9 @@
+ 	}
+ 
+ 	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep})
++	if backlogRemotePhase48 != nil {
++		backlogRemotePhase48("reachability")
++	}
+ 	if err != nil {
+ 		return res, nil, fmt.Errorf("verify: %w", err)
+ 	}
+@@ -43718,7 +43725,13 @@
+ 	res.AuthorityOrphans = len(rr.AuthOrphans)
+ 	res.AuthorityUnavailable = rr.AuthFaults
+ 	s.verifyPacksProven(deep, &res, rr.remotePacks)
++	if backlogRemotePhase48 != nil {
++		backlogRemotePhase48("pack verification")
++	}
+ 	s.agVerify(&res)
++	if backlogRemotePhase48 != nil {
++		backlogRemotePhase48("group verification")
++	}
+ 
+ 	// --- Deep only: whole-object digest ---
+ 	//
+@@ -43729,8 +43742,17 @@
+ 	// nothing else in ZeroS3 would ever notice. This closes that gap.
+ 	if deep {
+ 		s.verifyWholeObjects(&rr, &res)
++		if backlogRemotePhase48 != nil {
++			backlogRemotePhase48("whole verification")
++		}
+ 		s.verifyRepresentationsDeep(rr, &res)
++		if backlogRemotePhase48 != nil {
++			backlogRemotePhase48("representation verification")
++		}
+ 		s.verifyBodiesDeep(rr, &res)
++		if backlogRemotePhase48 != nil {
++			backlogRemotePhase48("body verification")
++		}
+ 		// The deep passes read offloaded packs on several workers, and their
+ 		// reads start prefetch fills (read-ahead, planned windows) that can
+ 		// outlive them while a faulty remote is retried: verify returns only
+@@ -57523,6 +57545,7 @@
+ 			// Like fill: a deep verify's whole-object pass, which follows the
+ 			// stream of every pack, reads these pages again; the memory cache
+ 			// alone holds less than one large store's offloaded packs.
++			backlogRemoteSeedOffer48.Add(1)
+ 			r.disk.put(name, idx, p.data)
+ 		}
+ 		done = append(done, p)
+@@ -57603,6 +57626,7 @@
+ 			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+ 			err := r.getInto(ctx, key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+ 				if name != "" {
++					backlogRemoteFillOffer48.Add(1)
+ 					r.disk.put(name, run[i].k.idx, run[i].data)
+ 				}
+ 				if i == 0 {

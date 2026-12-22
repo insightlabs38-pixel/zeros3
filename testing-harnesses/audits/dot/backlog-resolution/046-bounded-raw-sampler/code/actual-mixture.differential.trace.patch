@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47144,7 +47144,17 @@
+ 
+ // savingOf is saving over the given records of u's pack (an open segment's
+ // entries, which have no index to load: DF85).
+-func (r *rawSampler) savingOf(u packUsage, es []packEntry, limit int64) (float64, error) {
++var backlogRawCompare46 func(*rawSampler, packUsage, []packEntry, int64, float64, error, int64)
++
++func (r *rawSampler) savingOf(u packUsage, es []packEntry, limit int64) (f float64, err error) {
++	before := r.read
++	f, err = r.savingOfBounded46(u, es, limit)
++	if backlogRawCompare46 != nil {
++		backlogRawCompare46(r, u, es, limit, f, err, r.read-before)
++	}
++	return
++}
++func (r *rawSampler) savingOfBounded46(u packUsage, es []packEntry, limit int64) (float64, error) {
+ 	samples, total := rawSamplePositions(es, r.live, sealedPackKey(u.tier, u.ID))
+ 	if total == 0 {
+ 		return 0, nil
+--- a/zeros3_backlog_raw_sampler_test.go
++++ b/zeros3_backlog_raw_sampler_test.go
+@@ -245,3 +245,22 @@
+ 		t.Fatal("no native raw pack exercised")
+ 	}
+ }
++
++func TestBacklogRawSamplerActualMixturePath(t *testing.T) {
++	var compared int
++	backlogRawCompare46 = func(r *rawSampler, u packUsage, es []packEntry, limit int64, got float64, err error, read int64) {
++		stock := newRawSampler(r.st, r.live, 0)
++		defer stock.close()
++		want, expected := stock.backlogStockSavingOf(u, slices.Clone(es), limit)
++		compared++
++		if math.Float64bits(want) != math.Float64bits(got) || expected != err || stock.read != read {
++			t.Fatalf("same pack %s, limit %d: estimate %.17g/%.17g, bytes %d/%d, err %v/%v", u.ID, limit, want, got, stock.read, read, expected, err)
++		}
++		t.Logf("same pack %s sampled bytes=%d exact estimate %.17g", u.ID, read, got)
++	}
++	defer func() { backlogRawCompare46 = nil }()
++	TestDF72ScreenMixtures(t)
++	if compared == 0 {
++		t.Fatal("no sample comparisons")
++	}
++}

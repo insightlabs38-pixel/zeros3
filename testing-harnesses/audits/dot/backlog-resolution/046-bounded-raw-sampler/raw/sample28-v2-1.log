@@ -1,0 +1,44 @@
+=== RUN   TestBacklogRawSamplerPositions
+--- PASS: TestBacklogRawSamplerPositions (0.18s)
+=== RUN   TestBacklogRawSamplerNativeEstimate
+--- PASS: TestBacklogRawSamplerNativeEstimate (0.01s)
+=== RUN   TestBacklogRawSamplerAdaptiveBoundaries
+--- PASS: TestBacklogRawSamplerAdaptiveBoundaries (0.01s)
+=== RUN   TestDF116RawSampleSlices
+    zeros3_df116_test.go:255: pack 128 records: true 0.158, slices 0.243 (131072 bytes read), whole records 0.324 (196608 bytes read)
+--- PASS: TestDF116RawSampleSlices (0.32s)
+=== RUN   TestDF72DefaultPassCompressesRawPacks
+--- PASS: TestDF72DefaultPassCompressesRawPacks (0.17s)
+=== RUN   TestDF72IncompressibleSampledOnce
+--- PASS: TestDF72IncompressibleSampledOnce (0.02s)
+=== RUN   TestDF72CodedPackNotSampled
+2026/12/22 16:24:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF72CodedPackNotSampled (0.07s)
+=== RUN   TestDF72OptOutAndBudgets
+--- PASS: TestDF72OptOutAndBudgets (0.25s)
+=== RUN   TestDF72QuietSegmentRotation
+--- PASS: TestDF72QuietSegmentRotation (0.07s)
+=== RUN   TestDF72RepackRawMinBenefit
+=== RUN   TestDF72RepackRawMinBenefit/text
+=== RUN   TestDF72RepackRawMinBenefit/text-off
+=== RUN   TestDF72RepackRawMinBenefit/entropy
+--- PASS: TestDF72RepackRawMinBenefit (0.65s)
+    --- PASS: TestDF72RepackRawMinBenefit/text (0.60s)
+    --- PASS: TestDF72RepackRawMinBenefit/text-off (0.03s)
+    --- PASS: TestDF72RepackRawMinBenefit/entropy (0.02s)
+=== RUN   TestDF72ScreenMixtures
+=== RUN   TestDF72ScreenMixtures/0
+=== RUN   TestDF72ScreenMixtures/1
+    zeros3_df72_test.go:297: admitted true, want false: {JournalSeal:<nil> tg:<nil> live:<nil> ExpiredUploads:0 RecordGroups:0x37994fd44480 Pass:0 Started:2026-12-22 21:24:46.994272989 +0000 UTC Finished:2026-12-22 21:24:47.031981814 +0000 UTC MarkSeq:81 ReconciledSeq:81 JournalRoots:0 LiveSetOK:true Issues:[] Damage: DamagedChunks:0 HeldPacks:0 Quarantined:[] MarkMicros:33 FreezeMicros:25 SwapMicros:19 WriterWaitMS:0 ReaderWaitMS:0 ScanMS:0 MarkReused:0 GraphMark:rebuild: explicit GraphRoots:0 GraphReads:0 GraphChecks:0 GraphBytes:19648 GraphRecordReads:0 GraphFlips:0 GraphAudit: YieldMicros:0 PaceMicros:0 CandidatePacks:1 RewriteSourceBytes:0 DeferredSourceBytes:0 DeadSourceBytes:0 RawCandidateBytes:1023680 RawProbeBytes:135168 RawDeclined:0 RemoteCleanObjects:0 OptionalNarrowed:0 PacksDeferred:0 SpaceDeferred:0 PacksWritten:1 RecordsCopied:160 BytesWritten:937489 LateRecords:0 RevivedRecords:0 PacksRetired:1 PackBytesReclaimed:1023680 RotatedBytes:0 SmallMerged:0 RotateDue:<nil> LoosePacked:0 LooseDropped:0 LooseAllocFreed:0 LooseDue:<nil> LooseDeferred:0 LooseProbed:0 DeadDeferred:false ChunksDeleted:0 ManifestsDeleted:0 RepRootsDeleted:0 AuthBodiesDeleted:0 TmpFilesDeleted:0 BrokenRevived:0 InventoryMode:full InventoryDirs:2 InventoryUntracked:0 ShardDirsRemoved:0 ShardDirsPending:0 BytesReclaimed:1023680 NetBytesReclaimed:86191 RetainedPinned:0 RetainedPinnedBytes:0 DeferredItems:0 DeferredBytes:0 PendingPacks:0 PendingBytes:0 Pins:0 Recon:<nil> Placement:<nil> Deferred: Canceled:false Error:}
+=== RUN   TestDF72ScreenMixtures/6
+=== RUN   TestDF72ScreenMixtures/10
+--- FAIL: TestDF72ScreenMixtures (0.26s)
+    --- PASS: TestDF72ScreenMixtures/0 (0.02s)
+    --- FAIL: TestDF72ScreenMixtures/1 (0.05s)
+    --- PASS: TestDF72ScreenMixtures/6 (0.08s)
+    --- PASS: TestDF72ScreenMixtures/10 (0.11s)
+=== RUN   TestDF85SmallSegmentRent
+--- PASS: TestDF85SmallSegmentRent (0.05s)
+=== RUN   TestDF85IncompressibleWaitsForDeath
+--- PASS: TestDF85IncompressibleWaitsForDeath (0.02s)
+FAIL

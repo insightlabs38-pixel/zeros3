@@ -1,0 +1,12 @@
+=== RUN   TestBacklogDF127RemoteVerifyCache
+=== RUN   TestBacklogDF127RemoteVerifyCache/true
+    zeros3_df98lab_test.go:100: phase=reachability GETs=20 B=24005664 writes=1440 evict=17 seed-page-offers=1440 fill-page-offers=0
+    zeros3_df98lab_test.go:100: phase=pack verification GETs=0 B=0 writes=0 evict=0 seed-page-offers=0 fill-page-offers=0
+    zeros3_df98lab_test.go:100: phase=group verification GETs=0 B=0 writes=0 evict=0 seed-page-offers=0 fill-page-offers=0
+    zeros3_df98lab_test.go:100: phase=whole verification GETs=119 B=24025672 writes=1480 evict=21 seed-page-offers=0 fill-page-offers=1480
+    zeros3_df98lab_test.go:100: phase=representation verification GETs=0 B=0 writes=0 evict=0 seed-page-offers=0 fill-page-offers=0
+    zeros3_df98lab_test.go:100: phase=body verification GETs=0 B=0 writes=0 evict=0 seed-page-offers=0 fill-page-offers=0
+    zeros3_df98lab_test.go:115: DF135 rolling27 cache: warm hot read 0 GETs 0 B; verify -deep 139 GETs 48031336 B (disk writes 2920, evictions 38, skips 0); hot re-read 9 GETs 3603708 B, disk hits 74
+--- PASS: TestBacklogDF127RemoteVerifyCache (0.83s)
+    --- PASS: TestBacklogDF127RemoteVerifyCache/true (0.83s)
+PASS

@@ -1,0 +1,6 @@
+=== RUN   TestBacklogWholeTrace47
+    zeros3_backlog_whole_source_lab_test.go:61: phase=initial elapsed=710.237375ms allocated=168677152 mallocs=496185 work=83439140 deferred=0 applied=2 plan=725631573c670745540f56826fb3aa0cf07bd3cf2dc16f23f9f9212c33eff0ca
+    zeros3_backlog_whole_source_lab_test.go:61: phase=warm elapsed=44.016599ms allocated=52078632 mallocs=9429 work=16687828 deferred=0 applied=0 plan=74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b
+    zeros3_backlog_whole_trace47_test.go:16: whole visits=197406 eligible=25199 exact repeat same read=220 across reads=336 sampled unit visits=27323 same read units=220 across read units=364
+--- PASS: TestBacklogWholeTrace47 (0.85s)
+PASS

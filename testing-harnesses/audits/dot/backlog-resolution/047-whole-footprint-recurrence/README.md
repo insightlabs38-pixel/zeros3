@@ -1,0 +1,14 @@
+# Whole-read leaf-span recurrence (DF128 follow-through)
+
+**Held, trace only.** DF128 proposes precomputed per-option/base-option read footprints. Unit028 already found little from coalescing adjacent overlapping leaf ranges, and current DF135 has both in-memory and persisted whole-closure price memoization. This different screen asks whether sub-footprints recur when those closure-level memo keys miss. It runs on DF135 plus the exact 27-unit rolling audit engine `2defbf01c6ddb25fe6657fde6744ff5ae271bee9`.
+
+Instrument only whole visits to leaf options with no replay, compiled CPU, structured/canonical/spliced path, COPY or dictionary recursion. Use an exact direct-mapped 256-entry lab table keyed by selected option pointer and exact span; collisions only miss. Count same whole-read generation versus subsequent evaluations. Approximate unit visits from the native predecessor searches. Every production touch still takes the stock path; the table is instrumentation, not a cache of data or costs.
+
+| Native workload | Whole visits | Eligible | Same whole read | Later read | Estimated eligible units | Same read units | Later read units |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 24 evolving 192KiB families, initial/warm/append/quiet | 298,355 | 27,757 | 0 | 12,751 | 31,395 | 0 | 13,815 |
+| Three pinned complete Go source revisions, initial/warm | 197,406 | 25,199 | 220 | 336 | 27,323 | 220 | 364 |
+
+Both actual native fixture histories passed exact readbacks and verification. See raw plans and source hashes. Recurrence within one read is negligible (0 or 0.11% of all visits); across separate reads the family trace has 4.27% of all visits, but real source only 0.17%. A footprint cache would still need reapplying component IDs/masks for deduplicated sums and preserving first-seen order on the legacy float-cost path. A cache lookup and retained footprint for a visit that typically touches one unit are unlikely to justify themselves on these workloads. No production memo, budget, or price change; revisit only if a representative many-option, large-range trace demonstrates material repeated multi-unit work. This does not rule out DF128's broader batched base-option footprint design.
+
+Reproduction: apply `code/recurrence.trace.patch` to the pinned rolling engine; copy the four `*_test.go` lab files beside it and compile with `go test -c -tags backloglab -o trace.test zeros3.go zeros3_backlog_io_lab_test.go zeros3_backlog_cache_budget_lab_test.go zeros3_backlog_whole_source_lab_test.go zeros3_backlog_whole_trace47_test.go`. Family: `ZEROS3_BACKLOG_BUDGET_FAMILIES=24 ZEROS3_BACKLOG_BUDGET_RECLAIM=1 ./trace.test -test.v -test.run '^TestBacklogWholeTrace47$'`. Source: extract exact Git source blobs named in `raw/corpus.sha256` into a directory and set `ZEROS3_BACKLOG_WHOLE_CORPUS` to it with the same test command. No timing claim from instrumented runs.

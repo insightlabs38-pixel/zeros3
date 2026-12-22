@@ -187,15 +187,15 @@
  		if p := buf[lo+int(rh) : lo+int(rh)+int(e.stored)]; len(p) >= txnFixedBytes && string(p[:4]) == txnMagic {
 -			sc.units = append(sc.units, int32(len(sc.entries)))
 +			sc.units = append(sc.units, int32(count))
-+		}
+ 		}
+-		sc.entries = append(sc.entries, e)
 +		if len(chunk) >= scanSlab && len(chunk) == cap(chunk) {
 +			slabs = append(slabs, chunk)
 +			// Use the remaining physical header count only as an upper
 +			// bound on allocation, never as a restriction on the scan.
 +			n := int(min(int64(scanSlab), (sc.size-sc.valid)/rh))
 +			chunk = make([]packEntry, 0, n)
- 		}
--		sc.entries = append(sc.entries, e)
++		}
 +		chunk = append(chunk, e)
 +		count++
  		sc.valid += rh + int64(e.stored)
@@ -312,7 +312,7 @@
 +			}
  		}
 +		return out
-+	}
+ 	}
 +	const fill = nsBlockMax * 3 / 4
 +	out := &nsOverlay[V]{blocks: make([][]nsKV[V], 0, (base.n+top.n+fill-1)/fill)}
 +	var block []nsKV[V]
@@ -336,7 +336,7 @@
 +		block = append(block, row)
 +		out.blocks[len(out.blocks)-1] = block
 +		out.n++
- 	}
++	}
 +	out.bgen = make([]uint64, len(out.blocks))
  	return out
  }
@@ -737,7 +737,105 @@
  	}
  	if _, err := b.f.Write(ft[:]); err != nil {
  		return fail(err)
-@@ -50261,6 +50584,7 @@
+@@ -46761,28 +47084,77 @@
+ 	return r.savingOf(u, es, limit)
+ }
+ 
+-// savingOf is saving over the given records of u's pack (an open segment's
+-// entries, which have no index to load: DF85).
+-func (r *rawSampler) savingOf(u packUsage, es []packEntry, limit int64) (float64, error) {
+-	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !r.live.has(e.sha) })
+-	ends := make([]int64, len(es)) // cumulative live logical bytes
+-	var total int64
++// rawSamplePosition records the original entry and its local sampled offset.
++// The position generator is private to this estimate; precomputing its 16
++// draws preserves their order even if the read budget stops the estimate early.
++type rawSamplePosition struct {
++	idx int
++	pos int64
++}
++
++// rawSamplePositions avoids a candidate-sized prefix table and leaves the
++// caller's entries unchanged. At most one exclusion bit per entry is needed
++// for mixed liveness, and entirely live packs need no allocation.
++func rawSamplePositions(es []packEntry, live *liveSet, seed uint64) (out [rawSampleStrata]rawSamplePosition, total int64) {
++	var excluded []uint64
+ 	for i, e := range es {
++		if isPackDict(e.codec) || !live.has(e.sha) {
++			if excluded == nil {
++				excluded = make([]uint64, (len(es)+63)/64)
++			}
++			excluded[i/64] |= 1 << (i % 64)
++			continue
++		}
+ 		total += int64(e.logical)
+-		ends[i] = total
+ 	}
+ 	if total == 0 {
++		return
++	}
++	// Strata are disjoint or collapsed to the same byte when total < 16;
++	// the position draws remain in the original interleaved visit order.
++	rng := rand.New(rand.NewPCG(seed, uint64(total)))
++	var positions [rawSampleStrata]int64
++	for j, k := range rawSampleOrder {
++		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
++		positions[j] = lo + rng.Int64N(max(1, hi-lo))
++	}
++	var order [rawSampleStrata]uint8
++	for j, k := range rawSampleOrder {
++		order[k] = uint8(j)
++	}
++	var end int64
++	k := 0
++	for i, e := range es {
++		if excluded != nil && excluded[i/64]&(1<<(i%64)) != 0 {
++			continue
++		}
++		start := end
++		end += int64(e.logical)
++		for k < rawSampleStrata && positions[order[k]] < end {
++			j := order[k]
++			out[j] = rawSamplePosition{i, positions[j] - start}
++			k++
++		}
++		if k == rawSampleStrata {
++			break
++		}
++	}
++	return
++}
++
++// savingOf is saving over the given records of u's pack (an open segment's
++// entries, which have no index to load: DF85).
++func (r *rawSampler) savingOf(u packUsage, es []packEntry, limit int64) (float64, error) {
++	samples, total := rawSamplePositions(es, r.live, sealedPackKey(u.tier, u.ID))
++	if total == 0 {
+ 		return 0, nil
+ 	}
+ 	got := map[int]float64{}
+ 	var sum float64
+ 	var n int
+ 	var read int64
+-	rng := rand.New(rand.NewPCG(sealedPackKey(u.tier, u.ID), uint64(total)))
+-	for _, k := range rawSampleOrder {
+-		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
+-		at := lo + rng.Int64N(max(1, hi-lo))
+-		i, _ := slices.BinarySearch(ends, at+1)
++	for _, sample := range samples {
++		i, pos := sample.idx, sample.pos
+ 		if e := es[i]; int64(e.logical) > rawSampleSlice && e.codec == packCodecRaw && !rawSampleWhole {
+ 			// DF116: a slice of a large record around the sampled byte. Reading whole records, a pack of
+ 			// 64 KiB-1 MiB records spent its budget on one: a model representation's pack sampled one
+@@ -46802,7 +47174,6 @@
+ 			if err != nil {
+ 				return 0, err
+ 			}
+-			pos := at - (ends[i] - int64(e.logical))
+ 			lo := min(max(0, pos-rawSampleSlice/2), int64(e.logical)-rawSampleSlice)
+ 			buf := make([]byte, rawSampleSlice)
+ 			if _, err := pf.ReadAt(buf, int64(e.off)+lo); err != nil {
+@@ -50261,6 +50632,7 @@
  	// live is the pass's live set (an undamaged mark only), kept only until
  	// maintRotateQuiet has priced the active segment with it (DF85).
  	live           *liveSet
@@ -745,7 +843,7 @@
  	ExpiredUploads int           `json:"expired_multipart_uploads,omitempty"`
  	RecordGroups   *AGReport     `json:"record_groups,omitempty"`
  	Pass           uint64        `json:"pass"`
-@@ -50423,10 +50747,10 @@
+@@ -50423,10 +50795,10 @@
  			s.maintRotate(tg, rep.Placement)
  			if quietOn && rep.Placement.RotatedBytes == 0 && rep.Placement.RotateError == "" {
  				s.rotSeq, s.rotSize = seq, size
@@ -758,7 +856,7 @@
  		}
  	}
  	if err == nil && rep.Deferred == "" && rep.Placement != nil && rep.Placement.PolicyError == "" {
-@@ -50515,7 +50839,7 @@
+@@ -50515,7 +50887,7 @@
  // beyond memory. While the rent accrues, the pass reports when it falls due
  // and the scheduled runner, which otherwise skips an idle store, wakes for it
  // then (maintIdleKey.due): no polling, and one seal per paid segment.
@@ -767,7 +865,7 @@
  	if s.segs == nil || s.segs.readOnly {
  		return
  	}
-@@ -50528,7 +50852,12 @@
+@@ -50528,7 +50900,12 @@
  	_, err := s.segs.rotate(func(sq uint64, entries []packEntry, sz int64) bool {
  		seq, size = sq, sz
  		g := s.rotGain
@@ -781,7 +879,7 @@
  			es = slices.Clone(entries)
  		}
  		return false
-@@ -50543,6 +50872,7 @@
+@@ -50543,6 +50920,7 @@
  	g := s.rotGain
  	if es != nil {
  		g = s.segPrice(seq, size, es, live, blockLog)
@@ -789,7 +887,7 @@
  		g.exact = quiet // every record predates the mark: none counted dead for being newer
  	} else if g.seq != seq || g.size != size {
  		g = segGain{seq: seq, size: size} // not priced (no undamaged mark): never due
-@@ -50590,12 +50920,16 @@
+@@ -50590,12 +50968,16 @@
  
  // segGain prices an active segment (seq, size) for maintRotateQuiet.
  type segGain struct {
@@ -812,7 +910,7 @@
  }
  
  // dueAt is when the segment's gain x quiet time reaches the rent; false when a
-@@ -50673,14 +51007,14 @@
+@@ -50673,14 +51055,14 @@
  // them from a delta mark; any other mark derives them with the root observer over the full scan, which (re)builds
  // the graph with the tier projection, and an explicit pass audits the graph's tiers against the observer's.
  func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, tg *tierTargets, rep *MaintReport) (reachabilityResult, error) {
@@ -830,7 +928,7 @@
  		if err != nil {
  			s.markMemo.Store(nil)
  			return rr, err
-@@ -50725,7 +51059,7 @@
+@@ -50725,7 +51107,7 @@
  		s.graphPre.reps, overR = s.repTakeDirty()
  		s.graphPre.over = s.graphPre.over || overR
  		defer func() { s.graphPre = nil }()
@@ -839,7 +937,7 @@
  		if err != nil || !rr.OK() {
  			s.graphDrop()
  			return rr, err
-@@ -50756,7 +51090,7 @@
+@@ -50756,7 +51138,7 @@
  		b.trackTiers(*track)
  	}
  	s.authTakeDirty() // the scan reads every record after this; a later change is in the next mark's log (DF82)
@@ -848,7 +946,7 @@
  	if err != nil {
  		s.graphDrop()
  		return rr, err
-@@ -50778,11 +51112,7 @@
+@@ -50778,11 +51160,7 @@
  	}
  	gt := &tierTargets{g: g, tr: tr}
  	n := 0
@@ -861,7 +959,7 @@
  		if got, live := gt.of(sum); !live || got.t != w.t {
  			return fmt.Sprintf("audit: tiers (chunk %x: graph %v, scan %v)", sum[:6], got.t, w.t)
  		}
-@@ -50933,6 +51263,7 @@
+@@ -50933,6 +51311,7 @@
  	ep.live.Store(live.publish())
  	if rr.OK() {
  		rep.live = live
@@ -869,7 +967,7 @@
  	}
  	if err := ctx.Err(); err != nil {
  		return rep, err
-@@ -52194,12 +52525,7 @@
+@@ -52194,12 +52573,7 @@
  		// keep is the stored fraction of a candidate's bytes in the pack.
  		keep := 1.0
  		if opt.Compress && maintLooseSampleOn {
@@ -883,7 +981,7 @@
  		}
  		var alloc, packed, gain, taken int64
  		take, beyond := 0, 0
-@@ -52292,30 +52618,55 @@
+@@ -52292,30 +52666,55 @@
  // verified within the budget above; 0 when nothing could be sampled. DF101 priced a packed loose file at its
  // raw size, so only filesystem slack could pay for packing: authority pieces of 30-40 KiB never paid and
  // stayed loose and uncompressed for good (c-mix: 315 files, 12.0 MB allocated, 7.2 MB as DEFLATE).
@@ -953,7 +1051,7 @@
  		if err != nil {
  			continue
  		}
-@@ -52342,18 +52693,32 @@
+@@ -52342,18 +52741,32 @@
  // (looseInv.compresses). Digest order is a random sample: while nearly all of it, or nothing, compresses, the
  // rest is taken to be alike, and a pass that found nothing leaves the next files of the order to the next pass.
  func (s *Store) looseCompressible(cands []looseCand, blockLog uint8, checkpoint func() error, rep *MaintReport) ([]looseCand, error) {
@@ -990,7 +1088,7 @@
  			}
  			if probed == looseProbeSample && hits < 2 {
  				continue
-@@ -52367,10 +52732,16 @@
+@@ -52367,10 +52780,16 @@
  					return nil, err
  				}
  			}
@@ -1007,7 +1105,7 @@
  			_, codec := comp.encodeIndependent(buf[:n])
  			ok = codec != packCodecRaw
  			v.compresses[c.sum] = ok
-@@ -52382,7 +52753,7 @@
+@@ -52382,7 +52801,7 @@
  		}
  	}
  	rep.LooseDeferred += rest
@@ -1016,7 +1114,7 @@
  }
  
  // looseProbe reads up to two blocks, at a quarter and three quarters of a loose file, into buf. The bytes are
-@@ -54968,10 +55339,11 @@
+@@ -54968,10 +55387,11 @@
  // graph") answers from the graph's shares and the mark's transient roots instead (g set, want unused); masks are
  // then not kept (only `tier rebalance` reports them).
  type tierTargets struct {
@@ -1032,7 +1130,7 @@
  }
  
  // observer folds each root's requested tier into its chunks. The effective
-@@ -54993,6 +55365,26 @@
+@@ -54993,6 +55413,26 @@
  	}
  }
  
@@ -1059,7 +1157,7 @@
  // dest is the tier a carried record goes to; one no root names goes hot.
  func (tt *tierTargets) dest(sum [32]byte) tier {
  	if w, ok := tt.of(sum); ok {
-@@ -55014,6 +55406,11 @@
+@@ -55014,6 +55454,11 @@
  		}
  		return w, live
  	}
@@ -1071,7 +1169,7 @@
  	var hx [64]byte
  	hex.Encode(hx[:], sum[:])
  	w, ok := tt.want[string(hx[:])]
-@@ -59419,16 +59816,12 @@
+@@ -59419,16 +59864,12 @@
  	skipCohorts := opt.ignoreCohorts || opt.online && remoteBundleHold > 0
  	owners := map[int32]map[string]struct{}{}
  	keptEpoch := s.offloadRootsEpoch.Load()
@@ -1090,7 +1188,7 @@
  			loc, ok := st.lookup(sum)
  			if !ok || st.packs[loc.pack].tier != tierCold {
  				continue
-@@ -59442,7 +59835,7 @@
+@@ -59442,7 +59883,7 @@
  				set[root] = struct{}{}
  			}
  		}
@@ -1099,7 +1197,7 @@
  	if err != nil {
  		return rep, err
  	}
-@@ -105582,8 +105975,32 @@
+@@ -105582,8 +106023,32 @@
  // elsewhere in the base inside a region that changed in place; as literals, residual extension can carry the
  // surrounding diagonal across them (xdResidProgram). The caller keeps whichever coded program is smaller.
  func xdDemote(ops []xdOp, tgt []byte, tpos int64) []xdOp {
@@ -1133,7 +1231,7 @@
  	any := false
  	for _, o := range ops {
  		if o.base >= 0 {
-@@ -107747,10 +108164,10 @@
+@@ -107747,10 +108212,10 @@
  		c.pf = make(chan struct{}, authPrefetchWorkers)
  	}
  	var budget int64
@@ -1147,7 +1245,7 @@
  		// The piece's flight is registered here, before its probe, not on the worker: until a worker ran,
  		// ReadAt and later prefetch calls would otherwise find it neither held nor in flight and probe the
  		// store chunk cache for it again, counting a miss per probe (DF79).
-@@ -108121,19 +108538,57 @@
+@@ -108121,19 +108586,57 @@
  // pieceSeq reads a byte range of a sequence of verified chunks, holding the
  // last one decoded (in a ranged context, possibly only some of its blocks).
  type pieceSeq struct {
@@ -1214,7 +1312,7 @@
  		q.size += p.Len
  	}
  	return q
-@@ -108141,14 +108596,62 @@
+@@ -108141,14 +108644,62 @@
  
  // fork is a reader of the same bytes with a cursor of its own; it may be taken while q is read.
  func (q *pieceSeq) fork() *pieceSeq {
@@ -1280,7 +1378,7 @@
  		hi := min(q.pieces[i].Len, lo+int64(len(p)-n))
  		if i != q.lastI || lo < q.lastAt || hi > q.lastAt+int64(len(q.last)) {
  			var data []byte
-@@ -108161,7 +108664,7 @@
+@@ -108161,7 +108712,7 @@
  			if err != nil {
  				return n, err
  			}
@@ -1289,7 +1387,7 @@
  		}
  		c := copy(p[n:], q.last[lo-q.lastAt:])
  		n += c
-@@ -109963,12 +110466,12 @@
+@@ -109963,12 +110514,12 @@
  }
  
  func (s *Store) newAuthPieceWriter() *authPieceWriter {
@@ -1304,7 +1402,7 @@
  }
  
  // authPieceSink is where a record of about size bytes stages its pieces (DF116): packs, as an ordinary ingest
-@@ -109986,6 +110489,17 @@
+@@ -109986,6 +110537,17 @@
  func (w *authPieceWriter) Write(p []byte) (int, error) {
  	total := len(p)
  	for len(p) > 0 && w.err == nil {
@@ -1322,7 +1420,7 @@
  		k := copy(w.buf[len(w.buf):xdPieceSize], p)
  		w.buf, p = w.buf[:len(w.buf)+k], p[k:]
  		if len(w.buf) == xdPieceSize {
-@@ -110012,30 +110526,36 @@
+@@ -110012,30 +110574,36 @@
  	if len(w.buf) == 0 || w.err != nil {
  		return
  	}
@@ -1366,7 +1464,7 @@
  }
  
  // finish finalizes the pieces and flushes them when writing to CAS.
-@@ -113110,7 +113630,20 @@
+@@ -113110,7 +113678,20 @@
  	}
  	c.mu.Unlock()
  	e.once.Do(func() {
@@ -1388,7 +1486,7 @@
  		c.mu.Lock()
  		defer c.mu.Unlock()
  		e.x, e.err = x, err
-@@ -113118,7 +113651,7 @@
+@@ -113118,7 +113699,7 @@
  			delete(c.m, sha)
  			return
  		}
@@ -1397,7 +1495,7 @@
  		if e.cost > c.budget {
  			delete(c.m, sha)
  			return
-@@ -113710,8 +114243,37 @@
+@@ -113710,8 +114291,37 @@
  		}
  	}
  	// Same-key neighbours are always worth a trial: version histories are the common case.
@@ -1437,7 +1535,7 @@
  	}
  	type cs struct{ j, n int }
  	var all []cs
-@@ -119211,6 +119773,8 @@
+@@ -119211,6 +119821,8 @@
  	cprice      []int64
  	cpacked     []bool
  	layoutOrder []int32
@@ -1446,7 +1544,7 @@
  	csha        [][32]byte
  	clen        []int64
  	craw        []bool  // stored (or priced) without compression
-@@ -120085,7 +120649,8 @@
+@@ -120085,7 +120697,8 @@
  	var packedCost, looseCost, looseTail int64
  	var rawAlready, rawLoose, storedAlready, storedLoose int64
  	var doneAlready, doneLoose int64
@@ -1456,7 +1554,7 @@
  	var batchAlready, batchLoose int
  	round := func(n int64) int64 { return ((n + g.block - 1) / g.block) * g.block }
  	for _, c := range g.layoutOrder {
-@@ -120109,6 +120674,17 @@
+@@ -120109,6 +120722,17 @@
  		storedLoose += g.cprice[c]
  		if batchLoose == 0 {
  			looseCost += round(g.clen[c])
@@ -1474,7 +1572,7 @@
  		}
  		if rawLoose >= target {
  			if batchLoose > 0 {
-@@ -120127,6 +120703,9 @@
+@@ -120127,6 +120751,9 @@
  	} else if storedLoose > 0 {
  		file := storedLoose + packHeaderSize + packFooterSize
  		price := round(file)
@@ -1484,7 +1582,7 @@
  		switch {
  		case rawLoose >= target/packMinFraction:
  			doneLoose = price
-@@ -121398,16 +121977,43 @@
+@@ -121398,16 +122025,43 @@
  	return out
  }
  
@@ -1530,7 +1628,7 @@
  		un := g.nodes[u]
  		if u == v || !un.newest || un.sk == nil || un.size > xdMaxObject || slices.Contains(singles, u) {
  			continue
-@@ -121544,6 +122150,8 @@
+@@ -121544,6 +122198,8 @@
  	// Sketches (one read per node); CDC alternatives of record-holding nodes are priced from the bytes.
  	inv := map[uint64][]int32{}
  	byKey := map[string][]int32{}
@@ -1539,7 +1637,7 @@
  	region := pol.Discovery == "region" && pol.discover == nil
  	g.disc = &DiscoveryStats{Method: pol.Discovery, Contents: len(eligible)}
  	if pol.discover != nil {
-@@ -121663,6 +122271,9 @@
+@@ -121663,6 +122319,9 @@
  		}
  		k := nd.obj.bucket + "\x00" + nd.obj.key
  		byKey[k] = append(byKey[k], v)
@@ -1549,7 +1647,7 @@
  	}
  	g.vops = map[int32]map[int32][]dwDcoreOp{}
  	if region {
-@@ -121681,6 +122292,10 @@
+@@ -121681,6 +122340,10 @@
  	}
  	g.disc.ExtractSeconds = time.Since(tx).Seconds()
  	comp := newCompressor(!pol.PriceCurrentStorage)
@@ -1560,7 +1658,7 @@
  	if pol.AllowDelta {
  		// DF28: shortlists are verified a block of targets ahead, base-major (warmVerify). A work budget spends in
  		// target order; warmVerify then stops at the targets the rest of it will not reach (DF125).
-@@ -121767,7 +122382,7 @@
+@@ -121767,7 +122430,7 @@
  					}
  				}
  				if pol.Order == "newest" && pol.discover == nil && !pol.noRootCand {
@@ -1569,7 +1667,7 @@
  				}
  				if pol.observeDiscovery != nil {
  					pol.observeDiscovery(g, v, cs)
-@@ -123522,6 +124137,9 @@
+@@ -123522,6 +124185,9 @@
  func (g *rgGraph) partition() {
  	n := len(g.nodes)
  	if g.pol.JointPlacement && n > 0 {
@@ -1579,7 +1677,7 @@
  		g.layoutOrder = make([]int32, len(g.csha))
  		for i := range g.layoutOrder {
  			g.layoutOrder[i] = int32(i)
-@@ -125503,14 +126121,29 @@
+@@ -125503,14 +126169,29 @@
  	if c.freshBytes == 0 && len(c.gone) == 0 && !merge {
  		return
  	}
@@ -1616,7 +1714,7 @@
  	}
  	old, oldBytes := c.segs, c.segBytes
  	if merge {
-@@ -125573,18 +126206,18 @@
+@@ -125573,18 +126254,18 @@
  //
  // BEGIN rgProducerSums
  var rgProducerSums = map[byte]string{
@@ -1643,16 +1741,16 @@
  	'Z': "",
  }
  
-@@ -125594,7 +126227,7 @@
+@@ -125594,7 +126275,7 @@
  // from. Do not edit by hand.
  //
  // BEGIN rgProducerSource
 -const rgProducerSource = "d3ea7c59a75a2de8d029d2e47f55bdc61abd48af4565f735215d4b477c5d6f70"
-+const rgProducerSource = "0d758518483d82b74bafebab39f9b3f7fd093c95043fd8c41fef7eb1fe55dacc"
++const rgProducerSource = "fd1f2e9eb7130da63ee4f56a616413e78ee09481172b2bf015ba95cf028df528"
  
  // END rgProducerSource
  
-@@ -132737,7 +133370,7 @@
+@@ -132737,7 +133418,7 @@
  	held    [winSegs]int64 // bytes in each
  	tot     int64
  	flights map[winKey]*winFlight
@@ -1661,7 +1759,7 @@
  	ghostQ  []winKey
  }
  
-@@ -132767,7 +133400,7 @@
+@@ -132767,7 +133448,7 @@
  func newWinCache(budget int64) *winCache {
  	c := &winCache{budget: budget}
  	for i := range c.sh {
@@ -1670,7 +1768,7 @@
  	}
  	return c
  }
-@@ -132821,12 +133454,14 @@
+@@ -132821,12 +133502,14 @@
  }
  
  // remember notes a first touch of k. Called with mu held.
@@ -1687,7 +1785,7 @@
  	sh.ghostQ = append(sh.ghostQ, k)
  }
  
-@@ -132933,13 +133568,17 @@
+@@ -132933,13 +133616,17 @@
  
  // repRangeCached is repRangeReader through the window cache of a served range.
  func repRangeCached(call *repCall, off, n int64) (func(w io.Writer) error, error) {
@@ -1706,7 +1804,7 @@
  		produce, err := repRangeReader(call, off, n)
  		if err == nil && produce == nil {
  			err = fmt.Errorf("%w: no range reader", errRepUnsupported)
-@@ -132954,6 +133593,10 @@
+@@ -132954,6 +133641,10 @@
  // claim is the one step a range reader takes at window k: its bytes (a hit), a flight to wait for, a flight the
  // caller now owns and must land (mine: k was touched before, or scan), or nothing (a first touch, now remembered).
  func (c *winCache) claim(k winKey, scan bool) (data []byte, f *winFlight, mine bool) {
@@ -1717,7 +1815,7 @@
  	sh := c.shard(k)
  	sh.mu.Lock()
  	defer sh.mu.Unlock()
-@@ -132969,10 +133612,17 @@
+@@ -132969,10 +133660,17 @@
  	} else if f := sh.flights[k]; f != nil {
  		c.st.joins.Add(1)
  		return nil, f, false
@@ -1739,7 +1837,7 @@
  	}
  	f = &winFlight{done: make(chan struct{})}
  	sh.flights[k] = f
-@@ -133025,6 +133675,12 @@
+@@ -133025,6 +133723,12 @@
  // codec twice per window, ten times the CPU of a whole read; now a window it misses is decoded with those up to ahead
  // bytes past its end, and the requests that follow are copies.
  func winRangeReader(c *winCache, id [32]byte, size, off, n, ahead int64, read func(off, n int64, w io.Writer) error) func(w io.Writer) error {
@@ -1752,7 +1850,7 @@
  	return func(w io.Writer) error {
  		end := off + n
  		emit := func(k int64, data []byte) error {
-@@ -133078,7 +133734,12 @@
+@@ -133078,7 +133782,12 @@
  		}
  		k := off / winSize
  		for ; k*winSize < end; k++ {
@@ -1766,7 +1864,7 @@
  			if mine {
  				if direct >= 0 {
  					if err := flush(k); err != nil {
-@@ -135801,7 +136462,7 @@
+@@ -135801,7 +136510,7 @@
  	}
  	cc := e.call(m.Child, child, c.depth+1, c.path, nil)
  	cc.work = c.decodeWork()
@@ -1775,7 +1873,7 @@
  	if err != nil {
  		return err
  	}
-@@ -137131,17 +137792,18 @@
+@@ -137131,17 +137840,18 @@
  // Index is an immutable anchor table over one or more base regions. It may be
  // shared by concurrent Match calls and reused across targets.
  type dwDcoreIndex struct {
@@ -1805,7 +1903,7 @@
  	// Stats from the build (not used for correctness).
  	Anchors, Dropped int
  	touch            uint64 // insertMixed's prefetch loads land here (unused)
-@@ -137188,6 +137850,10 @@
+@@ -137188,6 +137898,10 @@
  // dwDcoreBuildIndexN is BuildIndexInto with workers goroutines hashing a stepped index's anchors; the inserts keep
  // their order, so the index does not depend on workers.
  func dwDcoreBuildIndexN(bases [][]byte, p dwDcoreParams, recycle *[]uint64, workers int) (*dwDcoreIndex, error) {
@@ -1816,7 +1914,7 @@
  	if !p.valid() || len(bases) > dwDcore_maxBases {
  		return nil, dwDcoreErrParams
  	}
-@@ -137205,7 +137871,9 @@
+@@ -137205,7 +137919,9 @@
  	x := &dwDcoreIndex{p: p, bases: bases, starts: starts, total: total}
  	x.density()
  	tbits := x.tableBits()
@@ -1827,7 +1925,7 @@
  		x.table = (*recycle)[:1<<tbits]
  		clear(x.table)
  	} else {
-@@ -137319,6 +137987,17 @@
+@@ -137319,6 +138035,17 @@
  // batch: those loads are independent, so their cache misses are in flight together (a software prefetch; the
  // sum only keeps them from being dropped), and the inserts that follow find their lines cached.
  func (x *dwDcoreIndex) insertMixed(ms []uint64, offs []int64) {
@@ -1845,7 +1943,7 @@
  	var touch uint64
  	for _, m := range ms {
  		touch += x.table[m>>x.tshift]
-@@ -137356,6 +138035,48 @@
+@@ -137356,6 +138083,48 @@
  	x.Dropped++
  }
  
@@ -1894,7 +1992,7 @@
  // locate maps a virtual offset to (base, offset).
  func (x *dwDcoreIndex) locate(v int64) (int, int64) {
  	bi := 0
-@@ -137433,7 +138154,7 @@
+@@ -137433,7 +138202,7 @@
  		}
  	}
  	hb, hoff, hend := -1, int64(0), 0 // previous COPY: base, base end, target end
@@ -1903,7 +2001,7 @@
  		h := x.hash0(t)
  		for i := 0; i+w <= len(t); {
  			n, back, bi, off := 0, 0, 0, int64(0)
-@@ -137826,6 +138547,9 @@
+@@ -137826,6 +138595,9 @@
  // bestNear scores a candidate farther than dwDcoreNearRadius from the virtual offset hint (or any candidate
  // without a hint) loc bytes below its length; loc = 0 is best.
  func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
@@ -1913,7 +2011,7 @@
  	m := dwDcore_mix64(h)
  	slot := m >> x.tshift
  	tag := (m >> 8) & 0xffffff
-@@ -137863,6 +138587,44 @@
+@@ -137863,6 +138635,44 @@
  	return
  }
  
@@ -1958,7 +2056,7 @@
  // Candidate is one possible set of delta bases for a target.
  type dwDcoreCandidate struct {
  	ID    int
-@@ -138922,6 +139684,43 @@
+@@ -138922,6 +139732,43 @@
  // dictionaries). Residual copies read only the base bytes next to each literal.
  func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcore_pageView, bsize int64, resid, demote bool) (byte, []byte) {
  	f := xdEncFrame{tpos: tpos, span: span}
@@ -3209,6 +3307,256 @@
 +			t.Fatal("finish swallowed failure")
 +		}
 +		w.abort()
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_raw_sampler_test.go
+@@ -0,0 +1,247 @@
++package main
++
++import (
++	"crypto/sha256"
++	"encoding/binary"
++	"math"
++	"math/rand/v2"
++	"slices"
++	"testing"
++)
++
++func backlogRawFixture(n, keep int, seed uint64) ([]packEntry, *liveSet) {
++	r := rand.New(rand.NewPCG(seed, 38))
++	es := make([]packEntry, n)
++	l := &liveSet{chunks: newDigestTable(n), manifests: newDigestTable(0)}
++	for i := range es {
++		for j := 0; j < 32; j += 8 {
++			binary.LittleEndian.PutUint64(es[i].sha[j:], r.Uint64())
++		}
++		es[i].off = uint64(i)
++		es[i].logical = 1 + uint32(r.IntN(1<<16))
++		es[i].codec = packCodecRaw
++		if i%97 == 96 {
++			es[i].codec = packCodecPresetDict
++		}
++		if i%100 < keep {
++			l.chunks.put(es[i].sha, int64(es[i].logical))
++		}
++	}
++	return es, l
++}
++
++// Old prefix-end materialization, with each synthetic row's original ordinal
++// in its off field so filtering does not hide mismatched selections.
++func backlogRawStockPositions(es []packEntry, l *liveSet, seed uint64) (out [rawSampleStrata]rawSamplePosition, total int64) {
++	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !l.has(e.sha) })
++	ends := make([]int64, len(es))
++	for i, e := range es {
++		total += int64(e.logical)
++		ends[i] = total
++	}
++	if total == 0 {
++		return
++	}
++	rng := rand.New(rand.NewPCG(seed, uint64(total)))
++	for j, k := range rawSampleOrder {
++		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
++		at := lo + rng.Int64N(max(1, hi-lo))
++		i, _ := slices.BinarySearch(ends, at+1)
++		out[j] = rawSamplePosition{int(es[i].off), at - (ends[i] - int64(es[i].logical))}
++	}
++	return
++}
++
++func TestBacklogRawSamplerPositions(t *testing.T) {
++	for _, n := range []int{0, 1, 2, 15, 16, 17, 63, 64, 65, 1024, 50000} {
++		for _, keep := range []int{0, 1, 25, 90, 100} {
++			es, l := backlogRawFixture(n, keep, uint64(n+keep))
++			for _, tiny := range []bool{false, true} {
++				if tiny {
++					for i := range es {
++						es[i].logical = 1
++					}
++				}
++				original := slices.Clone(es)
++				for _, seed := range []uint64{1, 271, math.MaxUint64} {
++					want, wt := backlogRawStockPositions(slices.Clone(es), l, seed)
++					have, ht := rawSamplePositions(es, l, seed)
++					if wt != ht || want != have || !slices.Equal(original, es) {
++						t.Fatalf("n=%d keep=%d tiny=%v seed=%d: %d/%d %v/%v", n, keep, tiny, seed, ht, wt, have, want)
++					}
++				}
++			}
++		}
++	}
++}
++
++func BenchmarkBacklogRawSamplerPositions(b *testing.B) {
++	for _, scenario := range []struct {
++		name    string
++		n, keep int
++		all     bool
++	}{{"small", 1024, 100, true}, {"wide-all", 100000, 100, true}, {"wide-mixed", 100000, 50, false}, {"wide-sparse", 100000, 5, false}} {
++		es, l := backlogRawFixture(scenario.n, scenario.keep, 991)
++		if scenario.all {
++			for i := range es {
++				es[i].codec = packCodecRaw
++			}
++		}
++		scratch := slices.Clone(es)
++		b.Run(scenario.name+"/stock", func(b *testing.B) {
++			b.ReportAllocs()
++			for i := 0; i < b.N; i++ {
++				b.StopTimer()
++				copy(scratch, es)
++				b.StartTimer()
++				out, n := backlogRawStockPositions(scratch, l, uint64(i))
++				if n <= 0 || out[0].idx < 0 {
++					b.Fatal(n)
++				}
++			}
++		})
++		b.Run(scenario.name+"/bounded", func(b *testing.B) {
++			b.ReportAllocs()
++			for i := 0; i < b.N; i++ {
++				out, n := rawSamplePositions(es, l, uint64(i))
++				if n <= 0 || out[0].idx < 0 {
++					b.Fatal(n)
++				}
++			}
++		})
++	}
++}
++
++func (r *rawSampler) backlogStockSavingOf(u packUsage, es []packEntry, limit int64) (float64, error) {
++	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !r.live.has(e.sha) })
++	ends := make([]int64, len(es)) // cumulative live logical bytes
++	var total int64
++	for i, e := range es {
++		total += int64(e.logical)
++		ends[i] = total
++	}
++	if total == 0 {
++		return 0, nil
++	}
++	got := map[int]float64{}
++	var sum float64
++	var n int
++	var read int64
++	rng := rand.New(rand.NewPCG(sealedPackKey(u.tier, u.ID), uint64(total)))
++	for _, k := range rawSampleOrder {
++		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
++		at := lo + rng.Int64N(max(1, hi-lo))
++		i, _ := slices.BinarySearch(ends, at+1)
++		if e := es[i]; int64(e.logical) > rawSampleSlice && e.codec == packCodecRaw && !rawSampleWhole {
++			// DF116: a slice of a large record around the sampled byte. Reading whole records, a pack of
++			// 64 KiB-1 MiB records spent its budget on one: a model representation's pack sampled one
++			// mantissa plane (no saving) and kept 72 MB that code to 38 MB raw for good. The slice is
++			// read without the record's digest: it only feeds the estimate, and a rewrite reads,
++			// verifies and codes every record.
++			if read >= rawSamplePackBytes {
++				break
++			}
++			if rawSampleSlice > limit-read {
++				if n == 0 {
++					return 0, errRawSampleBudget
++				}
++				break
++			}
++			pf, err := r.handles.open(r.st, u.idx)
++			if err != nil {
++				return 0, err
++			}
++			pos := at - (ends[i] - int64(e.logical))
++			lo := min(max(0, pos-rawSampleSlice/2), int64(e.logical)-rawSampleSlice)
++			buf := make([]byte, rawSampleSlice)
++			if _, err := pf.ReadAt(buf, int64(e.off)+lo); err != nil {
++				return 0, err
++			}
++			read += rawSampleSlice
++			var f float64
++			if out, codec := r.comp.encode(buf); codec != packCodecRaw {
++				f = float64(len(buf)-len(out)) / float64(len(buf))
++			}
++			sum += f
++			n++
++			continue
++		}
++		f, ok := got[i]
++		if !ok {
++			if read >= rawSamplePackBytes {
++				break
++			}
++			e := es[i]
++			if int64(e.logical) > limit-read {
++				if n == 0 {
++					return 0, errRawSampleBudget
++				}
++				break
++			}
++			loc := packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}
++			data, err := r.st.readPackedH(e.sha, loc, &r.handles)
++			if err != nil {
++				return 0, err
++			}
++			read += int64(len(data))
++			if out, codec := r.comp.encode(data); codec != packCodecRaw && len(data) > 0 {
++				f = float64(len(data)-len(out)) / float64(len(data))
++			}
++			got[i] = f
++		}
++		sum += f
++		n++
++	}
++	r.read += read
++	return sum / float64(n), nil
++}
++
++func TestBacklogRawSamplerNativeEstimate(t *testing.T) {
++	l := newAuthLab(t)
++	p := l.s.newPackSink(32 << 20)
++	live := &liveSet{chunks: newDigestTable(192), manifests: newDigestTable(0)}
++	for i := range 192 {
++		size := 128 + ((i * 196613) % (192 << 10))
++		body := genRandomBytes(int64(i+460), size)
++		if i%3 == 1 {
++			for j := range body {
++				body[j] &= 3
++			}
++		}
++		sum := sha256.Sum256(body)
++		mustOK(t, p.Put(sum, body))
++		if i%7 != 0 {
++			live.chunks.put(sum, int64(size))
++		}
++	}
++	mustOK(t, p.Flush())
++	st := l.s.packSnap()
++	var checked int
++	for _, u := range l.s.packUsagesLive(live) {
++		if !u.rawCandidate() || st.packs[u.idx].open || u.LiveRecords < 8 {
++			continue
++		}
++		_, es, err := loadPackFile(st.packs[u.idx].path)
++		mustOK(t, err)
++		for _, whole := range []bool{false, true} {
++			old := rawSampleWhole
++			rawSampleWhole = whole
++			for _, limit := range []int64{0, 1024, rawSampleSlice, rawSamplePackBytes, math.MaxInt64} {
++				stock, candidate := newRawSampler(st, live, 0), newRawSampler(st, live, 0)
++				want, err1 := stock.backlogStockSavingOf(u, slices.Clone(es), limit)
++				have, err2 := candidate.savingOf(u, es, limit)
++				stock.close()
++				candidate.close()
++				if math.Float64bits(want) != math.Float64bits(have) || err1 != err2 || stock.read != candidate.read {
++					rawSampleWhole = old
++					t.Fatalf("whole=%v limit=%d: %.17g/%.17g %v/%v %d/%d", whole, limit, want, have, err1, err2, stock.read, candidate.read)
++				}
++			}
++			rawSampleWhole = old
++		}
++		checked++
++	}
++	if checked == 0 {
++		t.Fatal("no native raw pack exercised")
 +	}
 +}
 --- /dev/null
