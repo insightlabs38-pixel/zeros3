@@ -80,6 +80,31 @@ func TestDF135BlockRoundTrip(t *testing.T) {
 	}
 }
 
+// Repetitive text with long matches at many distances, which cross the parser's segments: a parse that loses a match it was
+// inside of codes the rest as literals (it did, at up to five times DEFLATE's size).
+func TestDF135RepetitiveText(t *testing.T) {
+	r := rand.New(rand.NewPCG(135, 9))
+	var b []byte
+	names := make([]string, 60)
+	for i := range names {
+		names[i] = string(b5Text(uint64(500+i), 12+r.IntN(500)))
+	}
+	for len(b) < 220<<10 {
+		b = append(b, `{"browser":{"version_added":"`...)
+		b = append(b, byte('0'+r.IntN(10)))
+		b = append(b, `","notes":"`...)
+		b = append(b, names[r.IntN(len(names))]...)
+		b = append(b, "\"},\n                "...)
+	}
+	z, d := df135Block(b), xdDeflate(b, 6)
+	if out := make([]byte, len(b)); !scDecode(out, z) || !bytes.Equal(out, b) {
+		t.Fatal("does not round-trip")
+	}
+	if len(z) > len(d)*9/10 {
+		t.Fatalf("%d bytes: static %d, DEFLATE %d", len(b), len(z), len(d))
+	}
+}
+
 // Damaged blocks: any verdict but a panic or a write outside the output is allowed (the caller's digest decides).
 func TestDF135BlockDamage(t *testing.T) {
 	r := rand.New(rand.NewPCG(135, 2))

@@ -13538,7 +13538,7 @@ func (e *scEncoder) matches(p []byte) {
 	}
 	e.chain, e.mi = e.chain[:len(p)], e.mi[:len(p)+1]
 	e.mat = e.mat[:0]
-	skip := 0
+	skip, long := 0, scMatch{}
 	for i := range p {
 		e.mi[i] = int32(len(e.mat))
 		if i+8 > len(p) {
@@ -13548,8 +13548,10 @@ func (e *scEncoder) matches(p []byte) {
 		a, b := v*0x9E3779B1>>(32-hb), v<<8*0x9E3779B1>>19
 		c, c3 := e.head[a]-1, e.head3[b]-1
 		e.head[a], e.head3[b], e.chain[i] = int32(i+1), int32(i+1), c+1
-		if skip > 0 {
+		if skip > 0 { // inside a long match, only its rest is offered: the parse may arrive here some other way
 			skip--
+			long.n--
+			e.mat = append(e.mat, long)
 			continue
 		}
 		best := 2
@@ -13583,7 +13585,7 @@ func (e *scEncoder) matches(p []byte) {
 			c = e.chain[c] - 1
 		}
 		if best >= scNice {
-			skip = best - 1 - scNice/2
+			skip, long = best-1-scNice/2, e.mat[len(e.mat)-1]
 		}
 	}
 	e.mi[len(p)] = int32(len(e.mat))
@@ -13591,8 +13593,8 @@ func (e *scEncoder) matches(p []byte) {
 
 const (
 	scUnit  = 64 // price of one bit
-	scDepth = 32 // hash chain candidates per position
-	scNice  = 128
+	scDepth = 16 // hash chain candidates per position
+	scNice  = 64 // a match this long is taken and not searched inside
 )
 
 func scPrices(p *[256]int32, a []byte) {
@@ -13641,7 +13643,8 @@ func (e *scEncoder) parse(p []byte) {
 				nd[far].cost = math.MaxInt32
 			}
 		}
-		for i := 0; i < stop; i++ {
+		i := 0
+		for ; i < stop; i++ {
 			x := &nd[i]
 			pos := at + i
 			src := p[pos:min(pos+reach, len(p))]
@@ -13700,18 +13703,14 @@ func (e *scEncoder) parse(p []byte) {
 					best = max(best, n)
 				}
 			}
-			if best > 256 { // a long match is taken; nothing inside it is searched
-				j := i + best
-				for k := i + 1; k < j && k <= stop; k++ {
+			if best >= scNice { // a long match is taken: nothing was searched inside it
+				for k := i + 1; k < i+best; k++ {
 					nd[k].cost = math.MaxInt32
 				}
-				i = j - 1
+				i += best - 1
 			}
 		}
-		z := stop
-		for nd[z].cost == math.MaxInt32 {
-			z++
-		}
+		z := i // stop, or the end of a long match that crosses it
 		reps, lit0 = nd[z].reps, nd[z].lit
 		e.back = e.back[:0]
 		run := uint32(0)
