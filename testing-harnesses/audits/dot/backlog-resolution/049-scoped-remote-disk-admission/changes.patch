@@ -1,0 +1,459 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10191,8 +10191,9 @@
+ 	// drops them, so a record is read and decoded into these buffers, valid
+ 	// until the next read through the handles. buf holds the stored record,
+ 	// out a decoded payload.
+-	scratch  bool
+-	buf, out []byte
++	scratch       bool
++	coldAdmission bool
++	buf, out      []byte
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+ 	// segment record opened and closed the segment every time).
+@@ -10267,6 +10268,7 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	f.coldAdmission = h.coldAdmission
+ 	h.st = st
+ 	i := h.n
+ 	if i < len(h.ents) {
+@@ -44120,10 +44122,10 @@
+ 				run[1] = max(run[1], x[1])
+ 				continue
+ 			}
+-			st.prefetch(b.side.Key, b.side.ObjectSize, [][2]int64{run})
++			st.prefetchAdmission(b.side.Key, b.side.ObjectSize, [][2]int64{run}, true)
+ 			run = x
+ 		}
+-		st.prefetch(b.side.Key, b.side.ObjectSize, [][2]int64{run})
++		st.prefetchAdmission(b.side.Key, b.side.ObjectSize, [][2]int64{run}, true)
+ 	}
+ }
+ 
+@@ -44196,7 +44198,7 @@
+ 		}
+ 	}
+ 	if workers <= 1 {
+-		h := &packHandles{}
++		h := &packHandles{coldAdmission: true}
+ 		defer h.close()
+ 		next := int32(0)
+ 		for q, j := range p.seqM {
+@@ -44226,7 +44228,7 @@
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+-			h := &packHandles{}
++			h := &packHandles{coldAdmission: true}
+ 			defer h.close()
+ 			for {
+ 				mu.Lock()
+@@ -56584,12 +56586,14 @@
+ // remotePage is one cached page. data and err are written once, before ready
+ // closes; ready pages sit on the LRU list, pending ones only in the map.
+ type remotePage struct {
+-	k          remotePageKey
+-	data       []byte
+-	err        error
+-	ready      chan struct{}
+-	prev, next *remotePage
+-	run        atomic.Pointer[remoteRun] // the GET fetching this pending page (nil: not sent yet, seeds)
++	k             remotePageKey
++	data          []byte
++	err           error
++	ready         chan struct{}
++	prev, next    *remotePage
++	run           atomic.Pointer[remoteRun] // the GET fetching this pending page (nil: not sent yet, seeds)
++	coldAdmission atomic.Bool               // ordinary readers joining a verification page promote it
++	diskDeferred  bool                      // fill owner only: a cold disk offer was not admitted
+ }
+ 
+ // remoteRun is one fill GET in progress: which page it starts at, when it
+@@ -57052,6 +57056,10 @@
+ // acquire returns the pages first..last of key and the indexes of those the
+ // caller must fetch (pending pages it now owns).
+ func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []int64) {
++	return r.acquireAdmission(key, first, last, false)
++}
++
++func (r *remoteStore) acquireAdmission(key string, first, last int64, cold bool) ([]*remotePage, []int64) {
+ 	pages := make([]*remotePage, 0, last-first+1)
+ 	var owned []int64
+ 	r.mu.Lock()
+@@ -57059,6 +57067,9 @@
+ 	for i := first; i <= last; i++ {
+ 		k := remotePageKey{key, i}
+ 		if p := r.pages[k]; p != nil {
++			if !cold {
++				p.coldAdmission.Store(false)
++			}
+ 			if p.prev != nil {
+ 				r.lruUnlink(p)
+ 				r.lruFront(p)
+@@ -57070,6 +57081,7 @@
+ 			continue
+ 		}
+ 		p := &remotePage{k: k, ready: make(chan struct{})}
++		p.coldAdmission.Store(cold)
+ 		r.pages[k] = p
+ 		pages = append(pages, p)
+ 		owned = append(owned, i)
+@@ -57086,6 +57098,12 @@
+ 
+ var remoteBackgroundCtx = context.WithValue(context.Background(), remoteBackgroundKey{}, true)
+ 
++// Admission is independent of transport priority: explicit verify readers
++// still fetch, check and deliver the same bytes even when disk admission is skipped.
++type remoteColdAdmissionKey struct{}
++
++var remoteColdAdmissionCtx = context.WithValue(context.Background(), remoteColdAdmissionKey{}, true)
++
+ // remoteProgressKey carries a func(done, total int64) that an uncached read
+ // calls as each remoteProgressBytes slice of its range arrives (scan windows).
+ type remoteProgressKey struct{}
+@@ -57115,7 +57133,7 @@
+ 		return // closing: the bytes still serve the scan; the caches take nothing
+ 	}
+ 	defer r.fills.doneDemand()
+-	pages, owned := r.acquire(key, first, last)
++	pages, owned := r.acquireAdmission(key, first, last, true)
+ 	name := r.diskName(key)
+ 	var done []*remotePage
+ 	for _, idx := range owned {
+@@ -57126,7 +57144,9 @@
+ 			// Like fill: a deep verify's whole-object pass, which follows the
+ 			// stream of every pack, reads these pages again; the memory cache
+ 			// alone holds less than one large store's offloaded packs.
+-			r.disk.put(name, idx, p.data)
++			cold := p.coldAdmission.Load()
++			stored := r.disk.putAdmission(name, idx, p.data, cold)
++			p.diskDeferred = cold && !stored
+ 		}
+ 		done = append(done, p)
+ 	}
+@@ -57137,7 +57157,29 @@
+ 
+ // settle publishes fetched (or failed) pages and evicts down to the bound.
+ func (r *remoteStore) settle(pages []*remotePage, err error) {
+-	r.mu.Lock()
++	// A demand reader may join after a cold disk offer was declined.
++	// Claim that promotion while holding the same lock as acquire, then
++	// attempt ordinary admission outside the lock before closing ready.
++	for {
++		r.mu.Lock()
++		var promote *remotePage
++		if err == nil {
++			for _, p := range pages {
++				if p.diskDeferred && !p.coldAdmission.Load() {
++					p.diskDeferred = false
++					promote = p
++					break
++				}
++			}
++		}
++		if promote == nil {
++			break // lock held through publication; no pending promotion can be lost
++		}
++		r.mu.Unlock()
++		if name := r.diskName(promote.k.key); name != "" {
++			r.disk.put(name, promote.k.idx, promote.data)
++		}
++	}
+ 	for _, p := range pages {
+ 		if err != nil {
+ 			p.err, p.data = err, nil
+@@ -57206,7 +57248,10 @@
+ 			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+ 			err := r.getInto(ctx, key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+ 				if name != "" {
+-					r.disk.put(name, run[i].k.idx, run[i].data)
++					p := run[i]
++					cold := p.coldAdmission.Load()
++					stored := r.disk.putAdmission(name, p.k.idx, p.data, cold)
++					p.diskDeferred = cold && !stored
+ 				}
+ 				if i == 0 {
+ 					rr.firstAt.Store(time.Now().UnixNano())
+@@ -57260,9 +57305,10 @@
+ 		return nil
+ 	}
+ 	first, last := off/remotePageBytes, (off+int64(len(p))-1)/remotePageBytes
+-	pages, owned := r.acquire(key, first, last)
++	cold := ctx.Value(remoteColdAdmissionKey{}) != nil
++	pages, owned := r.acquireAdmission(key, first, last, cold)
+ 	if remoteReadahead {
+-		r.readahead(key, size, off, off+int64(len(p)), len(owned) > 0)
++		r.readaheadAdmission(key, size, off, off+int64(len(p)), len(owned) > 0, cold)
+ 	}
+ 	if len(owned) > 0 {
+ 		if r.fills.startDemand() {
+@@ -57520,6 +57566,10 @@
+ // readahead and TIP's sequential estimator (Patterson et al. 1995) work the
+ // same way: detect on a miss, keep a marker in the window, double.
+ func (r *remoteStore) readahead(key string, size, off, end int64, miss bool) {
++	r.readaheadAdmission(key, size, off, end, miss, false)
++}
++
++func (r *remoteStore) readaheadAdmission(key string, size, off, end int64, miss, cold bool) {
+ 	r.smu.Lock()
+ 	r.sclock++
+ 	var st *remoteStream
+@@ -57569,7 +57619,7 @@
+ 	r.smu.Unlock()
+ 	if lo < hi {
+ 		r.stats.Readaheads.Add(1)
+-		r.prefetch(key, size, [][2]int64{{lo, hi}})
++		r.prefetchAdmission(key, size, [][2]int64{{lo, hi}}, cold)
+ 	}
+ }
+ 
+@@ -57600,6 +57650,10 @@
+ // GET carries several records; a store-wide budget of half the cache bounds
+ // the bytes prefetched at once, and ranges past it are left to the reader.
+ func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
++	r.prefetchAdmission(key, size, ranges, false)
++}
++
++func (r *remoteStore) prefetchAdmission(key string, size int64, ranges [][2]int64, cold bool) {
+ 	if remoteCacheBytes <= 0 || len(ranges) == 0 {
+ 		return
+ 	}
+@@ -57633,7 +57687,7 @@
+ 		if remoteAdmitHook != nil {
+ 			remoteAdmitHook()
+ 		}
+-		pages, owned := r.acquire(key, first, last)
++		pages, owned := r.acquireAdmission(key, first, last, cold)
+ 		r.stats.PrefetchPages.Add(int64(len(owned)))
+ 		if len(owned) == 0 {
+ 			r.ahead.Add(-bytes)
+@@ -57900,19 +57954,32 @@
+ 
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
++	c.putAdmission(name, idx, data, false)
++}
++
++func (c *remoteDiskCache) putAdmission(name string, idx int64, data []byte, cold bool) bool {
++	if cold {
++		c.mu.Lock()
++		full := c.used+c.slot() > c.limit
++		c.mu.Unlock()
++		if full {
++			c.stats.DiskSkips.Add(1)
++			return false
++		}
++	}
+ 	f, fh := c.file(name, true)
+ 	if f == nil {
+-		return
++		return false
+ 	}
+ 	// The slot is reserved before the write, so concurrent fills cannot each
+ 	// pass the bound and overshoot it together (DF80: read-ahead added fills).
+ 	c.mu.Lock()
+-	if c.used+c.slot() > c.limit {
++	if c.used+c.slot() > c.limit && !cold {
+ 		c.evictTo(name, c.limit*9/10)
+ 	}
+ 	if c.used+c.slot() > c.limit {
+ 		c.mu.Unlock()
+-		return // nothing else left to evict: the bound wins over this page
++		return false // nothing else left to evict: the bound wins over this page
+ 	}
+ 	c.used += c.slot()
+ 	c.mu.Unlock()
+@@ -57928,7 +57995,7 @@
+ 	}()
+ 	c.mu.Lock()
+ 	ok := c.takeSpare(c.slot())
+-	if !ok {
++	if !ok && !cold {
+ 		// The filesystem is short of space: give back half of the cache and
+ 		// skip the page unless that made room.
+ 		c.evictTo(name, c.used/2)
+@@ -57937,17 +58004,18 @@
+ 	c.mu.Unlock()
+ 	if !ok {
+ 		c.stats.DiskSkips.Add(1)
+-		return
++		return false
+ 	}
+ 	buf := make([]byte, len(data)+8)
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+ 	if _, err := fh.WriteAt(buf, idx*c.slot()); err != nil {
+-		return
++		return false
+ 	}
+ 	c.stats.DiskWrites.Add(1)
+ 	written = true
++	return true
+ }
+ 
+ // drop clears page idx of name so it reads as a miss.
+@@ -58294,9 +58362,10 @@
+ // remote overlay; otherwise it is the file itself.
+ type packFile struct {
+ 	*os.File
+-	body   *remoteBody
+-	cached bool  // body reads use the page cache (false for whole-pack scans)
+-	pos    int64 // Read/Seek position of an overlaid file
++	body          *remoteBody
++	cached        bool  // body reads use the page cache (false for whole-pack scans)
++	coldAdmission bool  // private verification handle; no change to read validity
++	pos           int64 // Read/Seek position of an overlaid file
+ 	// wins are the scan windows of a sequential uncached Read of an overlaid
+ 	// pack, in file order (DF55, F23-P1 bounded; DF80 pipelined): wins[0]
+ 	// serves the caller, the rest are fetched meanwhile. Empty when none is held.
+@@ -58640,6 +58709,9 @@
+ 	if f.body == nil {
+ 		return f.File.ReadAt(p, off)
+ 	}
++	if f.coldAdmission {
++		return f.body.readAtCtx(remoteColdAdmissionCtx, f.File, p, off, f.cached)
++	}
+ 	return f.body.readAt(f.File, p, off, f.cached)
+ }
+ 
+--- /dev/null
++++ b/zeros3_backlog_remote_admission_test.go
+@@ -0,0 +1,134 @@
++package main
++
++import (
++	"bytes"
++	"fmt"
++	"testing"
++)
++
++func TestBacklogRemoteColdDiskAdmission(t *testing.T) {
++	var stats remoteStats
++	c := openRemoteDiskCache(t.TempDir(), 2*(remotePageBytes+8), &stats)
++	if c == nil {
++		t.Fatal("disk cache unavailable")
++	}
++	defer c.close()
++	a, b, d := make([]byte, remotePageBytes), make([]byte, remotePageBytes), make([]byte, remotePageBytes)
++	a[0], b[0], d[0] = 1, 2, 3
++	c.put("a.rpc", 0, a)
++	c.put("b.rpc", 0, b)
++	c.putAdmission("c.rpc", 0, d, true)
++	for name, want := range map[string][]byte{"a.rpc": a, "b.rpc": b} {
++		got, ok := c.get(name, 0, len(want))
++		if !ok || !bytes.Equal(got, want) {
++			t.Fatalf("cold admission displaced %s", name)
++		}
++	}
++	if _, ok := c.get("c.rpc", 0, len(d)); ok {
++		t.Fatal("cold page admitted beyond limit")
++	}
++	if stats.DiskEvictions.Load() != 0 || c.bytes() > c.limit {
++		t.Fatal("unexpected cold eviction or budget excess")
++	}
++	c.put("c.rpc", 0, d)
++	if got, ok := c.get("c.rpc", 0, len(d)); !ok || !bytes.Equal(got, d) {
++		t.Fatal("ordinary demand did not admit")
++	}
++	if stats.DiskEvictions.Load() == 0 || c.bytes() > c.limit {
++		t.Fatal("ordinary eviction or budget behavior changed")
++	}
++}
++
++func TestBacklogRemoteColdPendingPromotion(t *testing.T) {
++	r := newRemoteStore(remoteConfig{})
++	defer r.lifeStop()
++	a, owned := r.acquireAdmission("local-fixture", 0, 0, true)
++	if len(owned) != 1 || !a[0].coldAdmission.Load() {
++		t.Fatal("cold claim")
++	}
++	b, owned := r.acquire("local-fixture", 0, 0)
++	if len(owned) != 0 || a[0] != b[0] || b[0].coldAdmission.Load() {
++		t.Fatal("ordinary join failed to promote pending page")
++	}
++	d, owned := r.acquireAdmission("local-fixture", 0, 0, true)
++	if len(owned) != 0 || d[0] != b[0] || d[0].coldAdmission.Load() {
++		t.Fatal("cold join downgraded ordinary demand")
++	}
++	r.settle(a, nil)
++}
++
++func TestBacklogRemoteColdLatePromotion(t *testing.T) {
++	r := newRemoteStore(remoteConfig{})
++	defer r.lifeStop()
++	r.disk = openRemoteDiskCache(t.TempDir(), remotePageBytes+8, &r.stats)
++	if r.disk == nil {
++		t.Fatal("disk cache unavailable")
++	}
++	defer r.disk.close()
++	old := make([]byte, remotePageBytes)
++	old[0] = 1
++	r.disk.put("old.rpc", 0, old)
++	r.names.Store("fixture", "new.rpc")
++	pages, _ := r.acquireAdmission("fixture", 0, 0, true)
++	p := pages[0]
++	p.data = make([]byte, remotePageBytes)
++	p.data[0] = 2
++	if r.disk.putAdmission("new.rpc", 0, p.data, true) {
++		t.Fatal("cold offer evicted warm page")
++	}
++	p.diskDeferred = true
++	joined, owned := r.acquire("fixture", 0, 0)
++	if len(owned) != 0 || joined[0] != p {
++		t.Fatal("foreground did not join pending page")
++	}
++	r.settle(pages, nil)
++	<-p.ready
++	got, ok := r.disk.get("new.rpc", 0, len(p.data))
++	if !ok || !bytes.Equal(got, p.data) {
++		t.Fatal("late foreground promotion did not receive ordinary admission")
++	}
++	if r.disk.bytes() > r.disk.limit {
++		t.Fatal("budget exceeded")
++	}
++}
++
++func TestBacklogRemoteColdConcurrentPromotion(t *testing.T) {
++	r := newRemoteStore(remoteConfig{})
++	defer r.lifeStop()
++	r.disk = openRemoteDiskCache(t.TempDir(), remotePageBytes+8, &r.stats)
++	if r.disk == nil {
++		t.Fatal("disk cache unavailable")
++	}
++	defer r.disk.close()
++	initial := make([]byte, remotePageBytes)
++	r.disk.put("initial.rpc", 0, initial)
++	for i := 0; i < 32; i++ {
++		key := fmt.Sprintf("object-%d", i)
++		name := fmt.Sprintf("cache-%d.rpc", i)
++		r.names.Store(key, name)
++		pages, _ := r.acquireAdmission(key, 0, 0, true)
++		p := pages[0]
++		offered, joined, done := make(chan bool, 1), make(chan struct{}), make(chan struct{})
++		go func() {
++			p.data = make([]byte, remotePageBytes)
++			p.data[0] = byte(i + 1)
++			ok := r.disk.putAdmission(name, 0, p.data, true)
++			p.diskDeferred = !ok
++			offered <- ok
++			<-joined
++			r.settle(pages, nil)
++			close(done)
++		}()
++		ok := <-offered
++		other, owned := r.acquire(key, 0, 0)
++		close(joined)
++		<-done
++		if ok || len(owned) != 0 || other[0] != p || p.err != nil {
++			t.Fatal("unexpected claim/admission")
++		}
++		got, present := r.disk.get(name, 0, int(remotePageBytes))
++		if !present || !bytes.Equal(got, p.data) || r.disk.bytes() > r.disk.limit {
++			t.Fatal("shared late promotion lost data or exceeded cache")
++		}
++	}
++}

@@ -1,0 +1,19 @@
+=== RUN   TestBacklogDF127RemoteVerifyCache
+=== RUN   TestBacklogDF127RemoteVerifyCache/true
+    zeros3_df98lab_test.go:106: remote admission fixture: warm hot read 0 GETs 0 B; verify -deep 112 GETs 39703628 B (disk writes 215, evictions 0, skips 2194); hot re-read 0 GETs 0 B, disk hits 241
+    zeros3_df98lab_test.go:146: rotated concurrent verify+demand 78 GETs 39726124 B, disk evictions 0; subsequent hot read 0 GETs 0 B disk hits 296
+--- PASS: TestBacklogDF127RemoteVerifyCache (0.64s)
+    --- PASS: TestBacklogDF127RemoteVerifyCache/true (0.64s)
+=== RUN   TestBacklogDF127RemoteVerifyCache
+=== RUN   TestBacklogDF127RemoteVerifyCache/true
+    zeros3_df98lab_test.go:106: remote admission fixture: warm hot read 0 GETs 0 B; verify -deep 101 GETs 39703628 B (disk writes 215, evictions 0, skips 2194); hot re-read 0 GETs 0 B, disk hits 241
+    zeros3_df98lab_test.go:146: rotated concurrent verify+demand 92 GETs 39775276 B, disk evictions 0; subsequent hot read 0 GETs 0 B disk hits 296
+--- PASS: TestBacklogDF127RemoteVerifyCache (1.19s)
+    --- PASS: TestBacklogDF127RemoteVerifyCache/true (1.19s)
+=== RUN   TestBacklogDF127RemoteVerifyCache
+=== RUN   TestBacklogDF127RemoteVerifyCache/true
+    zeros3_df98lab_test.go:106: remote admission fixture: warm hot read 0 GETs 0 B; verify -deep 102 GETs 39703628 B (disk writes 215, evictions 0, skips 2194); hot re-read 0 GETs 0 B, disk hits 296
+    zeros3_df98lab_test.go:146: rotated concurrent verify+demand 90 GETs 39725104 B, disk evictions 0; subsequent hot read 0 GETs 0 B disk hits 296
+--- PASS: TestBacklogDF127RemoteVerifyCache (0.74s)
+    --- PASS: TestBacklogDF127RemoteVerifyCache/true (0.74s)
+PASS

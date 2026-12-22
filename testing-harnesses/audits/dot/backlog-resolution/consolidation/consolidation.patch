@@ -98,7 +98,27 @@
  			}
  			if next >= 0 && next-hdr < window/2 { // neighbours are close: read them together
  				if win == nil {
-@@ -17831,23 +17853,42 @@
+@@ -10191,8 +10213,9 @@
+ 	// drops them, so a record is read and decoded into these buffers, valid
+ 	// until the next read through the handles. buf holds the stored record,
+ 	// out a decoded payload.
+-	scratch  bool
+-	buf, out []byte
++	scratch       bool
++	coldAdmission bool
++	buf, out      []byte
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+ 	// segment record opened and closed the segment every time).
+@@ -10267,6 +10290,7 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	f.coldAdmission = h.coldAdmission
+ 	h.st = st
+ 	i := h.n
+ 	if i < len(h.ents) {
+@@ -17831,23 +17855,42 @@
  	if err != nil {
  		return fmt.Errorf("segment failed validation before sealing: %w", err)
  	}
@@ -158,7 +178,7 @@
  	}
  	fireTestHook(hookSegSealWritten)
  	if err := segSync(seg.f); err != nil {
-@@ -17883,7 +17924,7 @@
+@@ -17883,7 +17926,7 @@
  	if err := s.syncDirShared(packDir); err != nil {
  		return err
  	}
@@ -167,7 +187,7 @@
  		return err
  	}
  	if !renamed {
-@@ -18242,6 +18283,13 @@
+@@ -18242,6 +18285,13 @@
  		}
  		return hi-lo >= need
  	}
@@ -181,21 +201,21 @@
  	for fill(int(rh)) {
  		hb := buf[lo : lo+int(rh)]
  		e := packEntry{v2: sc.v2}
-@@ -18276,12 +18324,30 @@
+@@ -18276,12 +18326,30 @@
  		}
  		e.off = uint64(sc.valid) + uint64(rh)
  		if p := buf[lo+int(rh) : lo+int(rh)+int(e.stored)]; len(p) >= txnFixedBytes && string(p[:4]) == txnMagic {
 -			sc.units = append(sc.units, int32(len(sc.entries)))
 +			sc.units = append(sc.units, int32(count))
- 		}
--		sc.entries = append(sc.entries, e)
++		}
 +		if len(chunk) >= scanSlab && len(chunk) == cap(chunk) {
 +			slabs = append(slabs, chunk)
 +			// Use the remaining physical header count only as an upper
 +			// bound on allocation, never as a restriction on the scan.
 +			n := int(min(int64(scanSlab), (sc.size-sc.valid)/rh))
 +			chunk = make([]packEntry, 0, n)
-+		}
+ 		}
+-		sc.entries = append(sc.entries, e)
 +		chunk = append(chunk, e)
 +		count++
  		sc.valid += rh + int64(e.stored)
@@ -214,7 +234,7 @@
  	// A pack index cannot repeat a digest and the writer never emits one: a
  	// repeated digest ends the valid prefix like any other invalid record.
  	var set packDigestSet
-@@ -22987,17 +23053,21 @@
+@@ -22987,17 +23055,21 @@
  		return nil, err
  	}
  	rec.Quarantine = q
@@ -243,7 +263,7 @@
  		err = out.Sync()
  	}
  	if cerr := out.Close(); err == nil {
-@@ -24703,6 +24773,14 @@
+@@ -24703,6 +24775,14 @@
  	if o.m == nil {
  		return
  	}
@@ -258,7 +278,7 @@
  	kv := make([]nsKV[V], 0, len(o.m))
  	for k, v := range o.m {
  		kv = append(kv, nsKV[V]{k, v})
-@@ -24722,6 +24800,35 @@
+@@ -24722,6 +24802,35 @@
  	}
  }
  
@@ -294,7 +314,7 @@
  // snapshot returns the current blocks, immutable from now on for the caller.
  func (o *nsOverlay[V]) snapshot() [][]nsKV[V] {
  	o.seal()
-@@ -27373,12 +27480,42 @@
+@@ -27373,12 +27482,42 @@
  
  // nsMergeOver returns base with every entry of top applied on a copy.
  func nsMergeOver[V any](base, top *nsOverlay[V]) *nsOverlay[V] {
@@ -312,7 +332,7 @@
 +			}
  		}
 +		return out
- 	}
++	}
 +	const fill = nsBlockMax * 3 / 4
 +	out := &nsOverlay[V]{blocks: make([][]nsKV[V], 0, (base.n+top.n+fill-1)/fill)}
 +	var block []nsKV[V]
@@ -336,12 +356,12 @@
 +		block = append(block, row)
 +		out.blocks[len(out.blocks)-1] = block
 +		out.n++
-+	}
+ 	}
 +	out.bgen = make([]uint64, len(out.blocks))
  	return out
  }
  
-@@ -30440,12 +30577,13 @@
+@@ -30440,12 +30579,13 @@
  // for deterministic ordering, along with their creation times.
  func (s *Store) ListBuckets() []bucketEntry {
  	s.mu.Lock()
@@ -357,7 +377,7 @@
  	return out
  }
  
-@@ -39237,6 +39375,34 @@
+@@ -39237,6 +39377,34 @@
  // walking them a second time.
  type rootObserver func(scope rootScope, bucket, key string, chunks []chunkRef)
  
@@ -392,7 +412,7 @@
  // computeReachabilityObserved is computeReachability that also reports every
  // live root to obs (nil observes nothing).
  //
-@@ -39882,6 +40048,9 @@
+@@ -39882,6 +40050,9 @@
  	case rec.Depth > authHardDepth:
  		return nil, fmt.Errorf("%w: depth %d", errAuthLimit, rec.Depth)
  	}
@@ -402,7 +422,7 @@
  	own, err := s.authOwnChunks(rec)
  	if err != nil {
  		return nil, err
-@@ -39889,14 +40058,21 @@
+@@ -39889,14 +40060,21 @@
  	return graphBodyFrom(rec, own)
  }
  
@@ -429,7 +449,7 @@
  	for i, c := range own {
  		sum, err := decodeHexSHA256(c.SHA256)
  		if err != nil {
-@@ -42063,8 +42239,9 @@
+@@ -42063,8 +42241,9 @@
  
  // reachOpts selects what a scan reports beyond the live sets.
  type reachOpts struct {
@@ -441,7 +461,7 @@
  	// cur, when set, hears about every current root once, after its manifest was
  	// judged: m is the decoded manifest when the root is sound, nil with a reason
  	// when its manifest could not be read, did not match the recorded digest or
-@@ -42098,6 +42275,7 @@
+@@ -42098,6 +42277,7 @@
  
  func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
  	deep, obs := o.deep, o.obs
@@ -449,7 +469,7 @@
  	res := reachabilityResult{
  		ReferencedManifests: map[string]bool{},
  		ManifestSHA:         map[string][32]byte{},
-@@ -42138,7 +42316,7 @@
+@@ -42138,7 +42318,7 @@
  	if err != nil {
  		return reachabilityResult{}, err
  	}
@@ -458,7 +478,7 @@
  		sort.Slice(curObjs, func(i, j int) bool {
  			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
  		})
-@@ -42168,7 +42346,7 @@
+@@ -42168,7 +42348,7 @@
  		uploads = s.reachUploadsLocked()
  		s.mu.Unlock()
  	}
@@ -467,7 +487,7 @@
  		slices.SortFunc(uploads, func(a, b reachUpload) int {
  			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(a.uploadID, b.uploadID))
  		})
-@@ -42202,7 +42380,7 @@
+@@ -42202,7 +42382,7 @@
  	if err != nil {
  		return reachabilityResult{}, err
  	}
@@ -476,7 +496,7 @@
  		sort.Slice(histObjs, func(i, j int) bool {
  			a, b := histObjs[i], histObjs[j]
  			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
-@@ -42328,7 +42506,7 @@
+@@ -42328,7 +42508,7 @@
  	seenManifest := make([]bool, len(uniq))
  	rctx := s.newRepReachCtx(&res)
  	actx := s.newAuthReachCtx(&res)
@@ -485,7 +505,7 @@
  	if o.graph != nil {
  		actx.onBody = o.graph.body
  		rctx.onRoot = o.graph.rep
-@@ -42355,6 +42533,9 @@
+@@ -42355,6 +42535,9 @@
  			if obs != nil {
  				obs(scope, bucket, key, m.chunkRefs())
  			}
@@ -495,7 +515,7 @@
  			return
  		}
  		for _, c := range refs {
-@@ -42365,6 +42546,9 @@
+@@ -42365,6 +42548,9 @@
  		if obs != nil {
  			obs(scope, bucket, key, refs)
  		}
@@ -505,7 +525,38 @@
  	}
  	mergeSteps := func(lo, hi int) {
  		for si := lo; si < hi; si++ {
-@@ -44803,25 +44987,31 @@
+@@ -44120,10 +44306,10 @@
+ 				run[1] = max(run[1], x[1])
+ 				continue
+ 			}
+-			st.prefetch(b.side.Key, b.side.ObjectSize, [][2]int64{run})
++			st.prefetchAdmission(b.side.Key, b.side.ObjectSize, [][2]int64{run}, true)
+ 			run = x
+ 		}
+-		st.prefetch(b.side.Key, b.side.ObjectSize, [][2]int64{run})
++		st.prefetchAdmission(b.side.Key, b.side.ObjectSize, [][2]int64{run}, true)
+ 	}
+ }
+ 
+@@ -44196,7 +44382,7 @@
+ 		}
+ 	}
+ 	if workers <= 1 {
+-		h := &packHandles{}
++		h := &packHandles{coldAdmission: true}
+ 		defer h.close()
+ 		next := int32(0)
+ 		for q, j := range p.seqM {
+@@ -44226,7 +44412,7 @@
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+-			h := &packHandles{}
++			h := &packHandles{coldAdmission: true}
+ 			defer h.close()
+ 			for {
+ 				mu.Lock()
+@@ -44803,25 +44989,31 @@
  // candidates themselves and each reference is a binary search, with no
  // digest-keyed map. It returns how many candidates were ranked.
  func localityOrder(cands []compactCandidate, walk func(rootObserver) error) (int, error) {
@@ -546,7 +597,7 @@
  		}
  	}
  	if err := walk(obs); err != nil {
-@@ -44942,8 +45132,10 @@
+@@ -44942,8 +45134,10 @@
  
  	res.Layout = opt.Layout.String()
  	if opt.Layout >= layoutLocality && len(cands) > 1 {
@@ -559,7 +610,7 @@
  			return err
  		})
  		if err != nil {
-@@ -45034,7 +45226,129 @@
+@@ -45034,7 +45228,129 @@
  		wire += n + packRecordBytes
  	}
  	physical := (wire + block - 1) / block * block
@@ -690,7 +741,7 @@
  }
  
  // ensureStoreFormat durably raises FORMAT.json to at least version v.
-@@ -45500,11 +45814,20 @@
+@@ -45500,11 +45816,20 @@
  	if b.limitHit {
  		return fail(errMaintStageBudget)
  	}
@@ -715,7 +766,7 @@
  	if err := b.w.Flush(); err != nil {
  		return fail(err)
  	}
-@@ -45516,10 +45839,10 @@
+@@ -45516,10 +45841,10 @@
  	switch {
  	case raw:
  		b.sum = root
@@ -728,7 +779,7 @@
  			return fail(err)
  		}
  		h.Sum(b.sum[:0])
-@@ -45528,7 +45851,7 @@
+@@ -45528,7 +45853,7 @@
  	}
  	b.w.close()
  	if !raw {
@@ -737,7 +788,7 @@
  	}
  	if _, err := b.f.Write(ft[:]); err != nil {
  		return fail(err)
-@@ -46761,28 +47084,77 @@
+@@ -46761,28 +47086,77 @@
  	return r.savingOf(u, es, limit)
  }
  
@@ -827,7 +878,7 @@
  		if e := es[i]; int64(e.logical) > rawSampleSlice && e.codec == packCodecRaw && !rawSampleWhole {
  			// DF116: a slice of a large record around the sampled byte. Reading whole records, a pack of
  			// 64 KiB-1 MiB records spent its budget on one: a model representation's pack sampled one
-@@ -46802,7 +47174,6 @@
+@@ -46802,7 +47176,6 @@
  			if err != nil {
  				return 0, err
  			}
@@ -835,7 +886,7 @@
  			lo := min(max(0, pos-rawSampleSlice/2), int64(e.logical)-rawSampleSlice)
  			buf := make([]byte, rawSampleSlice)
  			if _, err := pf.ReadAt(buf, int64(e.off)+lo); err != nil {
-@@ -50261,6 +50632,7 @@
+@@ -50261,6 +50634,7 @@
  	// live is the pass's live set (an undamaged mark only), kept only until
  	// maintRotateQuiet has priced the active segment with it (DF85).
  	live           *liveSet
@@ -843,7 +894,7 @@
  	ExpiredUploads int           `json:"expired_multipart_uploads,omitempty"`
  	RecordGroups   *AGReport     `json:"record_groups,omitempty"`
  	Pass           uint64        `json:"pass"`
-@@ -50423,10 +50795,10 @@
+@@ -50423,10 +50797,10 @@
  			s.maintRotate(tg, rep.Placement)
  			if quietOn && rep.Placement.RotatedBytes == 0 && rep.Placement.RotateError == "" {
  				s.rotSeq, s.rotSize = seq, size
@@ -856,7 +907,7 @@
  		}
  	}
  	if err == nil && rep.Deferred == "" && rep.Placement != nil && rep.Placement.PolicyError == "" {
-@@ -50515,7 +50887,7 @@
+@@ -50515,7 +50889,7 @@
  // beyond memory. While the rent accrues, the pass reports when it falls due
  // and the scheduled runner, which otherwise skips an idle store, wakes for it
  // then (maintIdleKey.due): no polling, and one seal per paid segment.
@@ -865,7 +916,7 @@
  	if s.segs == nil || s.segs.readOnly {
  		return
  	}
-@@ -50528,7 +50900,12 @@
+@@ -50528,7 +50902,12 @@
  	_, err := s.segs.rotate(func(sq uint64, entries []packEntry, sz int64) bool {
  		seq, size = sq, sz
  		g := s.rotGain
@@ -879,7 +930,7 @@
  			es = slices.Clone(entries)
  		}
  		return false
-@@ -50543,6 +50920,7 @@
+@@ -50543,6 +50922,7 @@
  	g := s.rotGain
  	if es != nil {
  		g = s.segPrice(seq, size, es, live, blockLog)
@@ -887,7 +938,7 @@
  		g.exact = quiet // every record predates the mark: none counted dead for being newer
  	} else if g.seq != seq || g.size != size {
  		g = segGain{seq: seq, size: size} // not priced (no undamaged mark): never due
-@@ -50590,12 +50968,16 @@
+@@ -50590,12 +50970,16 @@
  
  // segGain prices an active segment (seq, size) for maintRotateQuiet.
  type segGain struct {
@@ -910,7 +961,7 @@
  }
  
  // dueAt is when the segment's gain x quiet time reaches the rent; false when a
-@@ -50673,14 +51055,14 @@
+@@ -50673,14 +51057,14 @@
  // them from a delta mark; any other mark derives them with the root observer over the full scan, which (re)builds
  // the graph with the tier projection, and an explicit pass audits the graph's tiers against the observer's.
  func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, tg *tierTargets, rep *MaintReport) (reachabilityResult, error) {
@@ -928,7 +979,7 @@
  		if err != nil {
  			s.markMemo.Store(nil)
  			return rr, err
-@@ -50725,7 +51107,7 @@
+@@ -50725,7 +51109,7 @@
  		s.graphPre.reps, overR = s.repTakeDirty()
  		s.graphPre.over = s.graphPre.over || overR
  		defer func() { s.graphPre = nil }()
@@ -937,7 +988,7 @@
  		if err != nil || !rr.OK() {
  			s.graphDrop()
  			return rr, err
-@@ -50756,7 +51138,7 @@
+@@ -50756,7 +51140,7 @@
  		b.trackTiers(*track)
  	}
  	s.authTakeDirty() // the scan reads every record after this; a later change is in the next mark's log (DF82)
@@ -946,7 +997,7 @@
  	if err != nil {
  		s.graphDrop()
  		return rr, err
-@@ -50778,11 +51160,7 @@
+@@ -50778,11 +51162,7 @@
  	}
  	gt := &tierTargets{g: g, tr: tr}
  	n := 0
@@ -959,7 +1010,7 @@
  		if got, live := gt.of(sum); !live || got.t != w.t {
  			return fmt.Sprintf("audit: tiers (chunk %x: graph %v, scan %v)", sum[:6], got.t, w.t)
  		}
-@@ -50933,6 +51311,7 @@
+@@ -50933,6 +51313,7 @@
  	ep.live.Store(live.publish())
  	if rr.OK() {
  		rep.live = live
@@ -967,7 +1018,7 @@
  	}
  	if err := ctx.Err(); err != nil {
  		return rep, err
-@@ -52194,12 +52573,7 @@
+@@ -52194,12 +52575,7 @@
  		// keep is the stored fraction of a candidate's bytes in the pack.
  		keep := 1.0
  		if opt.Compress && maintLooseSampleOn {
@@ -981,7 +1032,7 @@
  		}
  		var alloc, packed, gain, taken int64
  		take, beyond := 0, 0
-@@ -52292,30 +52666,55 @@
+@@ -52292,30 +52668,55 @@
  // verified within the budget above; 0 when nothing could be sampled. DF101 priced a packed loose file at its
  // raw size, so only filesystem slack could pay for packing: authority pieces of 30-40 KiB never paid and
  // stayed loose and uncompressed for good (c-mix: 315 files, 12.0 MB allocated, 7.2 MB as DEFLATE).
@@ -1051,7 +1102,7 @@
  		if err != nil {
  			continue
  		}
-@@ -52342,18 +52741,32 @@
+@@ -52342,18 +52743,32 @@
  // (looseInv.compresses). Digest order is a random sample: while nearly all of it, or nothing, compresses, the
  // rest is taken to be alike, and a pass that found nothing leaves the next files of the order to the next pass.
  func (s *Store) looseCompressible(cands []looseCand, blockLog uint8, checkpoint func() error, rep *MaintReport) ([]looseCand, error) {
@@ -1088,7 +1139,7 @@
  			}
  			if probed == looseProbeSample && hits < 2 {
  				continue
-@@ -52367,10 +52780,16 @@
+@@ -52367,10 +52782,16 @@
  					return nil, err
  				}
  			}
@@ -1105,7 +1156,7 @@
  			_, codec := comp.encodeIndependent(buf[:n])
  			ok = codec != packCodecRaw
  			v.compresses[c.sum] = ok
-@@ -52382,7 +52801,7 @@
+@@ -52382,7 +52803,7 @@
  		}
  	}
  	rep.LooseDeferred += rest
@@ -1114,7 +1165,7 @@
  }
  
  // looseProbe reads up to two blocks, at a quarter and three quarters of a loose file, into buf. The bytes are
-@@ -54968,10 +55387,11 @@
+@@ -54968,10 +55389,11 @@
  // graph") answers from the graph's shares and the mark's transient roots instead (g set, want unused); masks are
  // then not kept (only `tier rebalance` reports them).
  type tierTargets struct {
@@ -1130,7 +1181,7 @@
  }
  
  // observer folds each root's requested tier into its chunks. The effective
-@@ -54993,6 +55413,26 @@
+@@ -54993,6 +55415,26 @@
  	}
  }
  
@@ -1157,7 +1208,7 @@
  // dest is the tier a carried record goes to; one no root names goes hot.
  func (tt *tierTargets) dest(sum [32]byte) tier {
  	if w, ok := tt.of(sum); ok {
-@@ -55014,6 +55454,11 @@
+@@ -55014,6 +55456,11 @@
  		}
  		return w, live
  	}
@@ -1169,7 +1220,276 @@
  	var hx [64]byte
  	hex.Encode(hx[:], sum[:])
  	w, ok := tt.want[string(hx[:])]
-@@ -59419,16 +59864,12 @@
+@@ -56584,12 +57031,14 @@
+ // remotePage is one cached page. data and err are written once, before ready
+ // closes; ready pages sit on the LRU list, pending ones only in the map.
+ type remotePage struct {
+-	k          remotePageKey
+-	data       []byte
+-	err        error
+-	ready      chan struct{}
+-	prev, next *remotePage
+-	run        atomic.Pointer[remoteRun] // the GET fetching this pending page (nil: not sent yet, seeds)
++	k             remotePageKey
++	data          []byte
++	err           error
++	ready         chan struct{}
++	prev, next    *remotePage
++	run           atomic.Pointer[remoteRun] // the GET fetching this pending page (nil: not sent yet, seeds)
++	coldAdmission atomic.Bool               // ordinary readers joining a verification page promote it
++	diskDeferred  bool                      // fill owner only: a cold disk offer was not admitted
+ }
+ 
+ // remoteRun is one fill GET in progress: which page it starts at, when it
+@@ -57052,6 +57501,10 @@
+ // acquire returns the pages first..last of key and the indexes of those the
+ // caller must fetch (pending pages it now owns).
+ func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []int64) {
++	return r.acquireAdmission(key, first, last, false)
++}
++
++func (r *remoteStore) acquireAdmission(key string, first, last int64, cold bool) ([]*remotePage, []int64) {
+ 	pages := make([]*remotePage, 0, last-first+1)
+ 	var owned []int64
+ 	r.mu.Lock()
+@@ -57059,6 +57512,9 @@
+ 	for i := first; i <= last; i++ {
+ 		k := remotePageKey{key, i}
+ 		if p := r.pages[k]; p != nil {
++			if !cold {
++				p.coldAdmission.Store(false)
++			}
+ 			if p.prev != nil {
+ 				r.lruUnlink(p)
+ 				r.lruFront(p)
+@@ -57070,6 +57526,7 @@
+ 			continue
+ 		}
+ 		p := &remotePage{k: k, ready: make(chan struct{})}
++		p.coldAdmission.Store(cold)
+ 		r.pages[k] = p
+ 		pages = append(pages, p)
+ 		owned = append(owned, i)
+@@ -57086,6 +57543,12 @@
+ 
+ var remoteBackgroundCtx = context.WithValue(context.Background(), remoteBackgroundKey{}, true)
+ 
++// Admission is independent of transport priority: explicit verify readers
++// still fetch, check and deliver the same bytes even when disk admission is skipped.
++type remoteColdAdmissionKey struct{}
++
++var remoteColdAdmissionCtx = context.WithValue(context.Background(), remoteColdAdmissionKey{}, true)
++
+ // remoteProgressKey carries a func(done, total int64) that an uncached read
+ // calls as each remoteProgressBytes slice of its range arrives (scan windows).
+ type remoteProgressKey struct{}
+@@ -57115,7 +57578,7 @@
+ 		return // closing: the bytes still serve the scan; the caches take nothing
+ 	}
+ 	defer r.fills.doneDemand()
+-	pages, owned := r.acquire(key, first, last)
++	pages, owned := r.acquireAdmission(key, first, last, true)
+ 	name := r.diskName(key)
+ 	var done []*remotePage
+ 	for _, idx := range owned {
+@@ -57126,7 +57589,9 @@
+ 			// Like fill: a deep verify's whole-object pass, which follows the
+ 			// stream of every pack, reads these pages again; the memory cache
+ 			// alone holds less than one large store's offloaded packs.
+-			r.disk.put(name, idx, p.data)
++			cold := p.coldAdmission.Load()
++			stored := r.disk.putAdmission(name, idx, p.data, cold)
++			p.diskDeferred = cold && !stored
+ 		}
+ 		done = append(done, p)
+ 	}
+@@ -57137,7 +57602,29 @@
+ 
+ // settle publishes fetched (or failed) pages and evicts down to the bound.
+ func (r *remoteStore) settle(pages []*remotePage, err error) {
+-	r.mu.Lock()
++	// A demand reader may join after a cold disk offer was declined.
++	// Claim that promotion while holding the same lock as acquire, then
++	// attempt ordinary admission outside the lock before closing ready.
++	for {
++		r.mu.Lock()
++		var promote *remotePage
++		if err == nil {
++			for _, p := range pages {
++				if p.diskDeferred && !p.coldAdmission.Load() {
++					p.diskDeferred = false
++					promote = p
++					break
++				}
++			}
++		}
++		if promote == nil {
++			break // lock held through publication; no pending promotion can be lost
++		}
++		r.mu.Unlock()
++		if name := r.diskName(promote.k.key); name != "" {
++			r.disk.put(name, promote.k.idx, promote.data)
++		}
++	}
+ 	for _, p := range pages {
+ 		if err != nil {
+ 			p.err, p.data = err, nil
+@@ -57206,7 +57693,10 @@
+ 			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+ 			err := r.getInto(ctx, key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+ 				if name != "" {
+-					r.disk.put(name, run[i].k.idx, run[i].data)
++					p := run[i]
++					cold := p.coldAdmission.Load()
++					stored := r.disk.putAdmission(name, p.k.idx, p.data, cold)
++					p.diskDeferred = cold && !stored
+ 				}
+ 				if i == 0 {
+ 					rr.firstAt.Store(time.Now().UnixNano())
+@@ -57260,9 +57750,10 @@
+ 		return nil
+ 	}
+ 	first, last := off/remotePageBytes, (off+int64(len(p))-1)/remotePageBytes
+-	pages, owned := r.acquire(key, first, last)
++	cold := ctx.Value(remoteColdAdmissionKey{}) != nil
++	pages, owned := r.acquireAdmission(key, first, last, cold)
+ 	if remoteReadahead {
+-		r.readahead(key, size, off, off+int64(len(p)), len(owned) > 0)
++		r.readaheadAdmission(key, size, off, off+int64(len(p)), len(owned) > 0, cold)
+ 	}
+ 	if len(owned) > 0 {
+ 		if r.fills.startDemand() {
+@@ -57520,6 +58011,10 @@
+ // readahead and TIP's sequential estimator (Patterson et al. 1995) work the
+ // same way: detect on a miss, keep a marker in the window, double.
+ func (r *remoteStore) readahead(key string, size, off, end int64, miss bool) {
++	r.readaheadAdmission(key, size, off, end, miss, false)
++}
++
++func (r *remoteStore) readaheadAdmission(key string, size, off, end int64, miss, cold bool) {
+ 	r.smu.Lock()
+ 	r.sclock++
+ 	var st *remoteStream
+@@ -57569,7 +58064,7 @@
+ 	r.smu.Unlock()
+ 	if lo < hi {
+ 		r.stats.Readaheads.Add(1)
+-		r.prefetch(key, size, [][2]int64{{lo, hi}})
++		r.prefetchAdmission(key, size, [][2]int64{{lo, hi}}, cold)
+ 	}
+ }
+ 
+@@ -57600,6 +58095,10 @@
+ // GET carries several records; a store-wide budget of half the cache bounds
+ // the bytes prefetched at once, and ranges past it are left to the reader.
+ func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
++	r.prefetchAdmission(key, size, ranges, false)
++}
++
++func (r *remoteStore) prefetchAdmission(key string, size int64, ranges [][2]int64, cold bool) {
+ 	if remoteCacheBytes <= 0 || len(ranges) == 0 {
+ 		return
+ 	}
+@@ -57633,7 +58132,7 @@
+ 		if remoteAdmitHook != nil {
+ 			remoteAdmitHook()
+ 		}
+-		pages, owned := r.acquire(key, first, last)
++		pages, owned := r.acquireAdmission(key, first, last, cold)
+ 		r.stats.PrefetchPages.Add(int64(len(owned)))
+ 		if len(owned) == 0 {
+ 			r.ahead.Add(-bytes)
+@@ -57900,19 +58399,32 @@
+ 
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
++	c.putAdmission(name, idx, data, false)
++}
++
++func (c *remoteDiskCache) putAdmission(name string, idx int64, data []byte, cold bool) bool {
++	if cold {
++		c.mu.Lock()
++		full := c.used+c.slot() > c.limit
++		c.mu.Unlock()
++		if full {
++			c.stats.DiskSkips.Add(1)
++			return false
++		}
++	}
+ 	f, fh := c.file(name, true)
+ 	if f == nil {
+-		return
++		return false
+ 	}
+ 	// The slot is reserved before the write, so concurrent fills cannot each
+ 	// pass the bound and overshoot it together (DF80: read-ahead added fills).
+ 	c.mu.Lock()
+-	if c.used+c.slot() > c.limit {
++	if c.used+c.slot() > c.limit && !cold {
+ 		c.evictTo(name, c.limit*9/10)
+ 	}
+ 	if c.used+c.slot() > c.limit {
+ 		c.mu.Unlock()
+-		return // nothing else left to evict: the bound wins over this page
++		return false // nothing else left to evict: the bound wins over this page
+ 	}
+ 	c.used += c.slot()
+ 	c.mu.Unlock()
+@@ -57928,7 +58440,7 @@
+ 	}()
+ 	c.mu.Lock()
+ 	ok := c.takeSpare(c.slot())
+-	if !ok {
++	if !ok && !cold {
+ 		// The filesystem is short of space: give back half of the cache and
+ 		// skip the page unless that made room.
+ 		c.evictTo(name, c.used/2)
+@@ -57937,17 +58449,18 @@
+ 	c.mu.Unlock()
+ 	if !ok {
+ 		c.stats.DiskSkips.Add(1)
+-		return
++		return false
+ 	}
+ 	buf := make([]byte, len(data)+8)
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+ 	if _, err := fh.WriteAt(buf, idx*c.slot()); err != nil {
+-		return
++		return false
+ 	}
+ 	c.stats.DiskWrites.Add(1)
+ 	written = true
++	return true
+ }
+ 
+ // drop clears page idx of name so it reads as a miss.
+@@ -58294,9 +58807,10 @@
+ // remote overlay; otherwise it is the file itself.
+ type packFile struct {
+ 	*os.File
+-	body   *remoteBody
+-	cached bool  // body reads use the page cache (false for whole-pack scans)
+-	pos    int64 // Read/Seek position of an overlaid file
++	body          *remoteBody
++	cached        bool  // body reads use the page cache (false for whole-pack scans)
++	coldAdmission bool  // private verification handle; no change to read validity
++	pos           int64 // Read/Seek position of an overlaid file
+ 	// wins are the scan windows of a sequential uncached Read of an overlaid
+ 	// pack, in file order (DF55, F23-P1 bounded; DF80 pipelined): wins[0]
+ 	// serves the caller, the rest are fetched meanwhile. Empty when none is held.
+@@ -58640,6 +59154,9 @@
+ 	if f.body == nil {
+ 		return f.File.ReadAt(p, off)
+ 	}
++	if f.coldAdmission {
++		return f.body.readAtCtx(remoteColdAdmissionCtx, f.File, p, off, f.cached)
++	}
+ 	return f.body.readAt(f.File, p, off, f.cached)
+ }
+ 
+@@ -59419,16 +59936,12 @@
  	skipCohorts := opt.ignoreCohorts || opt.online && remoteBundleHold > 0
  	owners := map[int32]map[string]struct{}{}
  	keptEpoch := s.offloadRootsEpoch.Load()
@@ -1188,7 +1508,7 @@
  			loc, ok := st.lookup(sum)
  			if !ok || st.packs[loc.pack].tier != tierCold {
  				continue
-@@ -59442,7 +59883,7 @@
+@@ -59442,7 +59955,7 @@
  				set[root] = struct{}{}
  			}
  		}
@@ -1197,7 +1517,7 @@
  	if err != nil {
  		return rep, err
  	}
-@@ -105582,8 +106023,32 @@
+@@ -105582,8 +106095,32 @@
  // elsewhere in the base inside a region that changed in place; as literals, residual extension can carry the
  // surrounding diagonal across them (xdResidProgram). The caller keeps whichever coded program is smaller.
  func xdDemote(ops []xdOp, tgt []byte, tpos int64) []xdOp {
@@ -1231,7 +1551,7 @@
  	any := false
  	for _, o := range ops {
  		if o.base >= 0 {
-@@ -107747,10 +108212,10 @@
+@@ -107747,10 +108284,10 @@
  		c.pf = make(chan struct{}, authPrefetchWorkers)
  	}
  	var budget int64
@@ -1245,7 +1565,7 @@
  		// The piece's flight is registered here, before its probe, not on the worker: until a worker ran,
  		// ReadAt and later prefetch calls would otherwise find it neither held nor in flight and probe the
  		// store chunk cache for it again, counting a miss per probe (DF79).
-@@ -108121,19 +108586,57 @@
+@@ -108121,19 +108658,57 @@
  // pieceSeq reads a byte range of a sequence of verified chunks, holding the
  // last one decoded (in a ranged context, possibly only some of its blocks).
  type pieceSeq struct {
@@ -1312,7 +1632,7 @@
  		q.size += p.Len
  	}
  	return q
-@@ -108141,14 +108644,62 @@
+@@ -108141,14 +108716,62 @@
  
  // fork is a reader of the same bytes with a cursor of its own; it may be taken while q is read.
  func (q *pieceSeq) fork() *pieceSeq {
@@ -1378,7 +1698,7 @@
  		hi := min(q.pieces[i].Len, lo+int64(len(p)-n))
  		if i != q.lastI || lo < q.lastAt || hi > q.lastAt+int64(len(q.last)) {
  			var data []byte
-@@ -108161,7 +108712,7 @@
+@@ -108161,7 +108784,7 @@
  			if err != nil {
  				return n, err
  			}
@@ -1387,7 +1707,7 @@
  		}
  		c := copy(p[n:], q.last[lo-q.lastAt:])
  		n += c
-@@ -109963,12 +110514,12 @@
+@@ -109963,12 +110586,12 @@
  }
  
  func (s *Store) newAuthPieceWriter() *authPieceWriter {
@@ -1402,7 +1722,7 @@
  }
  
  // authPieceSink is where a record of about size bytes stages its pieces (DF116): packs, as an ordinary ingest
-@@ -109986,6 +110537,17 @@
+@@ -109986,6 +110609,17 @@
  func (w *authPieceWriter) Write(p []byte) (int, error) {
  	total := len(p)
  	for len(p) > 0 && w.err == nil {
@@ -1420,7 +1740,7 @@
  		k := copy(w.buf[len(w.buf):xdPieceSize], p)
  		w.buf, p = w.buf[:len(w.buf)+k], p[k:]
  		if len(w.buf) == xdPieceSize {
-@@ -110012,30 +110574,36 @@
+@@ -110012,30 +110646,36 @@
  	if len(w.buf) == 0 || w.err != nil {
  		return
  	}
@@ -1464,7 +1784,7 @@
  }
  
  // finish finalizes the pieces and flushes them when writing to CAS.
-@@ -113110,7 +113678,20 @@
+@@ -113110,7 +113750,20 @@
  	}
  	c.mu.Unlock()
  	e.once.Do(func() {
@@ -1486,7 +1806,7 @@
  		c.mu.Lock()
  		defer c.mu.Unlock()
  		e.x, e.err = x, err
-@@ -113118,7 +113699,7 @@
+@@ -113118,7 +113771,7 @@
  			delete(c.m, sha)
  			return
  		}
@@ -1495,7 +1815,7 @@
  		if e.cost > c.budget {
  			delete(c.m, sha)
  			return
-@@ -113710,8 +114291,37 @@
+@@ -113710,8 +114363,37 @@
  		}
  	}
  	// Same-key neighbours are always worth a trial: version histories are the common case.
@@ -1535,7 +1855,7 @@
  	}
  	type cs struct{ j, n int }
  	var all []cs
-@@ -119211,6 +119821,8 @@
+@@ -119211,6 +119893,8 @@
  	cprice      []int64
  	cpacked     []bool
  	layoutOrder []int32
@@ -1544,7 +1864,7 @@
  	csha        [][32]byte
  	clen        []int64
  	craw        []bool  // stored (or priced) without compression
-@@ -120085,7 +120697,8 @@
+@@ -120085,7 +120769,8 @@
  	var packedCost, looseCost, looseTail int64
  	var rawAlready, rawLoose, storedAlready, storedLoose int64
  	var doneAlready, doneLoose int64
@@ -1554,7 +1874,7 @@
  	var batchAlready, batchLoose int
  	round := func(n int64) int64 { return ((n + g.block - 1) / g.block) * g.block }
  	for _, c := range g.layoutOrder {
-@@ -120109,6 +120722,17 @@
+@@ -120109,6 +120794,17 @@
  		storedLoose += g.cprice[c]
  		if batchLoose == 0 {
  			looseCost += round(g.clen[c])
@@ -1572,7 +1892,7 @@
  		}
  		if rawLoose >= target {
  			if batchLoose > 0 {
-@@ -120127,6 +120751,9 @@
+@@ -120127,6 +120823,9 @@
  	} else if storedLoose > 0 {
  		file := storedLoose + packHeaderSize + packFooterSize
  		price := round(file)
@@ -1582,7 +1902,7 @@
  		switch {
  		case rawLoose >= target/packMinFraction:
  			doneLoose = price
-@@ -121398,16 +122025,43 @@
+@@ -121398,16 +122097,43 @@
  	return out
  }
  
@@ -1628,7 +1948,7 @@
  		un := g.nodes[u]
  		if u == v || !un.newest || un.sk == nil || un.size > xdMaxObject || slices.Contains(singles, u) {
  			continue
-@@ -121544,6 +122198,8 @@
+@@ -121544,6 +122270,8 @@
  	// Sketches (one read per node); CDC alternatives of record-holding nodes are priced from the bytes.
  	inv := map[uint64][]int32{}
  	byKey := map[string][]int32{}
@@ -1637,7 +1957,7 @@
  	region := pol.Discovery == "region" && pol.discover == nil
  	g.disc = &DiscoveryStats{Method: pol.Discovery, Contents: len(eligible)}
  	if pol.discover != nil {
-@@ -121663,6 +122319,9 @@
+@@ -121663,6 +122391,9 @@
  		}
  		k := nd.obj.bucket + "\x00" + nd.obj.key
  		byKey[k] = append(byKey[k], v)
@@ -1647,7 +1967,7 @@
  	}
  	g.vops = map[int32]map[int32][]dwDcoreOp{}
  	if region {
-@@ -121681,6 +122340,10 @@
+@@ -121681,6 +122412,10 @@
  	}
  	g.disc.ExtractSeconds = time.Since(tx).Seconds()
  	comp := newCompressor(!pol.PriceCurrentStorage)
@@ -1658,7 +1978,7 @@
  	if pol.AllowDelta {
  		// DF28: shortlists are verified a block of targets ahead, base-major (warmVerify). A work budget spends in
  		// target order; warmVerify then stops at the targets the rest of it will not reach (DF125).
-@@ -121767,7 +122430,7 @@
+@@ -121767,7 +122502,7 @@
  					}
  				}
  				if pol.Order == "newest" && pol.discover == nil && !pol.noRootCand {
@@ -1667,7 +1987,7 @@
  				}
  				if pol.observeDiscovery != nil {
  					pol.observeDiscovery(g, v, cs)
-@@ -123522,6 +124185,9 @@
+@@ -123522,6 +124257,9 @@
  func (g *rgGraph) partition() {
  	n := len(g.nodes)
  	if g.pol.JointPlacement && n > 0 {
@@ -1677,7 +1997,7 @@
  		g.layoutOrder = make([]int32, len(g.csha))
  		for i := range g.layoutOrder {
  			g.layoutOrder[i] = int32(i)
-@@ -125503,14 +126169,29 @@
+@@ -125503,14 +126241,29 @@
  	if c.freshBytes == 0 && len(c.gone) == 0 && !merge {
  		return
  	}
@@ -1714,7 +2034,7 @@
  	}
  	old, oldBytes := c.segs, c.segBytes
  	if merge {
-@@ -125573,18 +126254,18 @@
+@@ -125573,18 +126326,18 @@
  //
  // BEGIN rgProducerSums
  var rgProducerSums = map[byte]string{
@@ -1741,16 +2061,16 @@
  	'Z': "",
  }
  
-@@ -125594,7 +126275,7 @@
+@@ -125594,7 +126347,7 @@
  // from. Do not edit by hand.
  //
  // BEGIN rgProducerSource
 -const rgProducerSource = "d3ea7c59a75a2de8d029d2e47f55bdc61abd48af4565f735215d4b477c5d6f70"
-+const rgProducerSource = "fd1f2e9eb7130da63ee4f56a616413e78ee09481172b2bf015ba95cf028df528"
++const rgProducerSource = "35acd7e683b51a456b29bcd6e81c8aa45fe6ed77ccdcae16f1451a7ca71a716b"
  
  // END rgProducerSource
  
-@@ -132737,7 +133418,7 @@
+@@ -132737,7 +133490,7 @@
  	held    [winSegs]int64 // bytes in each
  	tot     int64
  	flights map[winKey]*winFlight
@@ -1759,7 +2079,7 @@
  	ghostQ  []winKey
  }
  
-@@ -132767,7 +133448,7 @@
+@@ -132767,7 +133520,7 @@
  func newWinCache(budget int64) *winCache {
  	c := &winCache{budget: budget}
  	for i := range c.sh {
@@ -1768,7 +2088,7 @@
  	}
  	return c
  }
-@@ -132821,12 +133502,14 @@
+@@ -132821,12 +133574,14 @@
  }
  
  // remember notes a first touch of k. Called with mu held.
@@ -1785,7 +2105,7 @@
  	sh.ghostQ = append(sh.ghostQ, k)
  }
  
-@@ -132933,13 +133616,17 @@
+@@ -132933,13 +133688,17 @@
  
  // repRangeCached is repRangeReader through the window cache of a served range.
  func repRangeCached(call *repCall, off, n int64) (func(w io.Writer) error, error) {
@@ -1804,7 +2124,7 @@
  		produce, err := repRangeReader(call, off, n)
  		if err == nil && produce == nil {
  			err = fmt.Errorf("%w: no range reader", errRepUnsupported)
-@@ -132954,6 +133641,10 @@
+@@ -132954,6 +133713,10 @@
  // claim is the one step a range reader takes at window k: its bytes (a hit), a flight to wait for, a flight the
  // caller now owns and must land (mine: k was touched before, or scan), or nothing (a first touch, now remembered).
  func (c *winCache) claim(k winKey, scan bool) (data []byte, f *winFlight, mine bool) {
@@ -1815,7 +2135,7 @@
  	sh := c.shard(k)
  	sh.mu.Lock()
  	defer sh.mu.Unlock()
-@@ -132969,10 +133660,17 @@
+@@ -132969,10 +133732,17 @@
  	} else if f := sh.flights[k]; f != nil {
  		c.st.joins.Add(1)
  		return nil, f, false
@@ -1837,7 +2157,7 @@
  	}
  	f = &winFlight{done: make(chan struct{})}
  	sh.flights[k] = f
-@@ -133025,6 +133723,12 @@
+@@ -133025,6 +133795,12 @@
  // codec twice per window, ten times the CPU of a whole read; now a window it misses is decoded with those up to ahead
  // bytes past its end, and the requests that follow are copies.
  func winRangeReader(c *winCache, id [32]byte, size, off, n, ahead int64, read func(off, n int64, w io.Writer) error) func(w io.Writer) error {
@@ -1850,7 +2170,7 @@
  	return func(w io.Writer) error {
  		end := off + n
  		emit := func(k int64, data []byte) error {
-@@ -133078,7 +133782,12 @@
+@@ -133078,7 +133854,12 @@
  		}
  		k := off / winSize
  		for ; k*winSize < end; k++ {
@@ -1864,7 +2184,7 @@
  			if mine {
  				if direct >= 0 {
  					if err := flush(k); err != nil {
-@@ -135801,7 +136510,7 @@
+@@ -135801,7 +136582,7 @@
  	}
  	cc := e.call(m.Child, child, c.depth+1, c.path, nil)
  	cc.work = c.decodeWork()
@@ -1873,7 +2193,7 @@
  	if err != nil {
  		return err
  	}
-@@ -137131,17 +137840,18 @@
+@@ -137131,17 +137912,18 @@
  // Index is an immutable anchor table over one or more base regions. It may be
  // shared by concurrent Match calls and reused across targets.
  type dwDcoreIndex struct {
@@ -1903,7 +2223,7 @@
  	// Stats from the build (not used for correctness).
  	Anchors, Dropped int
  	touch            uint64 // insertMixed's prefetch loads land here (unused)
-@@ -137188,6 +137898,10 @@
+@@ -137188,6 +137970,10 @@
  // dwDcoreBuildIndexN is BuildIndexInto with workers goroutines hashing a stepped index's anchors; the inserts keep
  // their order, so the index does not depend on workers.
  func dwDcoreBuildIndexN(bases [][]byte, p dwDcoreParams, recycle *[]uint64, workers int) (*dwDcoreIndex, error) {
@@ -1914,7 +2234,7 @@
  	if !p.valid() || len(bases) > dwDcore_maxBases {
  		return nil, dwDcoreErrParams
  	}
-@@ -137205,7 +137919,9 @@
+@@ -137205,7 +137991,9 @@
  	x := &dwDcoreIndex{p: p, bases: bases, starts: starts, total: total}
  	x.density()
  	tbits := x.tableBits()
@@ -1925,7 +2245,7 @@
  		x.table = (*recycle)[:1<<tbits]
  		clear(x.table)
  	} else {
-@@ -137319,6 +138035,17 @@
+@@ -137319,6 +138107,17 @@
  // batch: those loads are independent, so their cache misses are in flight together (a software prefetch; the
  // sum only keeps them from being dropped), and the inserts that follow find their lines cached.
  func (x *dwDcoreIndex) insertMixed(ms []uint64, offs []int64) {
@@ -1943,7 +2263,7 @@
  	var touch uint64
  	for _, m := range ms {
  		touch += x.table[m>>x.tshift]
-@@ -137356,6 +138083,48 @@
+@@ -137356,6 +138155,48 @@
  	x.Dropped++
  }
  
@@ -1992,7 +2312,7 @@
  // locate maps a virtual offset to (base, offset).
  func (x *dwDcoreIndex) locate(v int64) (int, int64) {
  	bi := 0
-@@ -137433,7 +138202,7 @@
+@@ -137433,7 +138274,7 @@
  		}
  	}
  	hb, hoff, hend := -1, int64(0), 0 // previous COPY: base, base end, target end
@@ -2001,7 +2321,7 @@
  		h := x.hash0(t)
  		for i := 0; i+w <= len(t); {
  			n, back, bi, off := 0, 0, 0, int64(0)
-@@ -137826,6 +138595,9 @@
+@@ -137826,6 +138667,9 @@
  // bestNear scores a candidate farther than dwDcoreNearRadius from the virtual offset hint (or any candidate
  // without a hint) loc bytes below its length; loc = 0 is best.
  func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
@@ -2011,7 +2331,7 @@
  	m := dwDcore_mix64(h)
  	slot := m >> x.tshift
  	tag := (m >> 8) & 0xffffff
-@@ -137863,6 +138635,44 @@
+@@ -137863,6 +138707,44 @@
  	return
  }
  
@@ -2056,7 +2376,7 @@
  // Candidate is one possible set of delta bases for a target.
  type dwDcoreCandidate struct {
  	ID    int
-@@ -138922,6 +139732,43 @@
+@@ -138922,6 +139804,43 @@
  // dictionaries). Residual copies read only the base bytes next to each literal.
  func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcore_pageView, bsize int64, resid, demote bool) (byte, []byte) {
  	f := xdEncFrame{tpos: tpos, span: span}
@@ -3557,6 +3877,143 @@
 +	}
 +	if checked == 0 {
 +		t.Fatal("no native raw pack exercised")
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_remote_admission_test.go
+@@ -0,0 +1,134 @@
++package main
++
++import (
++	"bytes"
++	"fmt"
++	"testing"
++)
++
++func TestBacklogRemoteColdDiskAdmission(t *testing.T) {
++	var stats remoteStats
++	c := openRemoteDiskCache(t.TempDir(), 2*(remotePageBytes+8), &stats)
++	if c == nil {
++		t.Fatal("disk cache unavailable")
++	}
++	defer c.close()
++	a, b, d := make([]byte, remotePageBytes), make([]byte, remotePageBytes), make([]byte, remotePageBytes)
++	a[0], b[0], d[0] = 1, 2, 3
++	c.put("a.rpc", 0, a)
++	c.put("b.rpc", 0, b)
++	c.putAdmission("c.rpc", 0, d, true)
++	for name, want := range map[string][]byte{"a.rpc": a, "b.rpc": b} {
++		got, ok := c.get(name, 0, len(want))
++		if !ok || !bytes.Equal(got, want) {
++			t.Fatalf("cold admission displaced %s", name)
++		}
++	}
++	if _, ok := c.get("c.rpc", 0, len(d)); ok {
++		t.Fatal("cold page admitted beyond limit")
++	}
++	if stats.DiskEvictions.Load() != 0 || c.bytes() > c.limit {
++		t.Fatal("unexpected cold eviction or budget excess")
++	}
++	c.put("c.rpc", 0, d)
++	if got, ok := c.get("c.rpc", 0, len(d)); !ok || !bytes.Equal(got, d) {
++		t.Fatal("ordinary demand did not admit")
++	}
++	if stats.DiskEvictions.Load() == 0 || c.bytes() > c.limit {
++		t.Fatal("ordinary eviction or budget behavior changed")
++	}
++}
++
++func TestBacklogRemoteColdPendingPromotion(t *testing.T) {
++	r := newRemoteStore(remoteConfig{})
++	defer r.lifeStop()
++	a, owned := r.acquireAdmission("local-fixture", 0, 0, true)
++	if len(owned) != 1 || !a[0].coldAdmission.Load() {
++		t.Fatal("cold claim")
++	}
++	b, owned := r.acquire("local-fixture", 0, 0)
++	if len(owned) != 0 || a[0] != b[0] || b[0].coldAdmission.Load() {
++		t.Fatal("ordinary join failed to promote pending page")
++	}
++	d, owned := r.acquireAdmission("local-fixture", 0, 0, true)
++	if len(owned) != 0 || d[0] != b[0] || d[0].coldAdmission.Load() {
++		t.Fatal("cold join downgraded ordinary demand")
++	}
++	r.settle(a, nil)
++}
++
++func TestBacklogRemoteColdLatePromotion(t *testing.T) {
++	r := newRemoteStore(remoteConfig{})
++	defer r.lifeStop()
++	r.disk = openRemoteDiskCache(t.TempDir(), remotePageBytes+8, &r.stats)
++	if r.disk == nil {
++		t.Fatal("disk cache unavailable")
++	}
++	defer r.disk.close()
++	old := make([]byte, remotePageBytes)
++	old[0] = 1
++	r.disk.put("old.rpc", 0, old)
++	r.names.Store("fixture", "new.rpc")
++	pages, _ := r.acquireAdmission("fixture", 0, 0, true)
++	p := pages[0]
++	p.data = make([]byte, remotePageBytes)
++	p.data[0] = 2
++	if r.disk.putAdmission("new.rpc", 0, p.data, true) {
++		t.Fatal("cold offer evicted warm page")
++	}
++	p.diskDeferred = true
++	joined, owned := r.acquire("fixture", 0, 0)
++	if len(owned) != 0 || joined[0] != p {
++		t.Fatal("foreground did not join pending page")
++	}
++	r.settle(pages, nil)
++	<-p.ready
++	got, ok := r.disk.get("new.rpc", 0, len(p.data))
++	if !ok || !bytes.Equal(got, p.data) {
++		t.Fatal("late foreground promotion did not receive ordinary admission")
++	}
++	if r.disk.bytes() > r.disk.limit {
++		t.Fatal("budget exceeded")
++	}
++}
++
++func TestBacklogRemoteColdConcurrentPromotion(t *testing.T) {
++	r := newRemoteStore(remoteConfig{})
++	defer r.lifeStop()
++	r.disk = openRemoteDiskCache(t.TempDir(), remotePageBytes+8, &r.stats)
++	if r.disk == nil {
++		t.Fatal("disk cache unavailable")
++	}
++	defer r.disk.close()
++	initial := make([]byte, remotePageBytes)
++	r.disk.put("initial.rpc", 0, initial)
++	for i := 0; i < 32; i++ {
++		key := fmt.Sprintf("object-%d", i)
++		name := fmt.Sprintf("cache-%d.rpc", i)
++		r.names.Store(key, name)
++		pages, _ := r.acquireAdmission(key, 0, 0, true)
++		p := pages[0]
++		offered, joined, done := make(chan bool, 1), make(chan struct{}), make(chan struct{})
++		go func() {
++			p.data = make([]byte, remotePageBytes)
++			p.data[0] = byte(i + 1)
++			ok := r.disk.putAdmission(name, 0, p.data, true)
++			p.diskDeferred = !ok
++			offered <- ok
++			<-joined
++			r.settle(pages, nil)
++			close(done)
++		}()
++		ok := <-offered
++		other, owned := r.acquire(key, 0, 0)
++		close(joined)
++		<-done
++		if ok || len(owned) != 0 || other[0] != p || p.err != nil {
++			t.Fatal("unexpected claim/admission")
++		}
++		got, present := r.disk.get(name, 0, int(remotePageBytes))
++		if !present || !bytes.Equal(got, p.data) || r.disk.bytes() > r.disk.limit {
++			t.Fatal("shared late promotion lost data or exceeded cache")
++		}
 +	}
 +}
 --- /dev/null

@@ -1,0 +1,70 @@
+=== RUN   TestBacklogRemoteColdDiskAdmission
+--- PASS: TestBacklogRemoteColdDiskAdmission (0.00s)
+=== RUN   TestBacklogRemoteColdPendingPromotion
+--- PASS: TestBacklogRemoteColdPendingPromotion (0.00s)
+=== RUN   TestBacklogRemoteColdLatePromotion
+--- PASS: TestBacklogRemoteColdLatePromotion (0.00s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918680 VerifyBytes:16918680 StubBytes:131072 PendingPacks:0 PendingBytes:0 HeldPacks:0 HeldBytes:0 heldDue:{wall:0 ext:0 loc:<nil>} Remote:{Gets:26 GetBytes:18072507 Puts:10 PutBytes:16918680 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.680145046450184 LinkMBps:750.6025663593748 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0 Hedges:0 HedgeWins:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.54s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:517: cold: 6 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (0.43s)
+=== RUN   TestDF23DiskCacheEviction
+--- PASS: TestDF23DiskCacheEviction (0.17s)
+=== RUN   TestDF55DeepVerifyIndependentOfRemoteCache
+    zeros3_df55_remote_test.go:45: verify -deep: ok=false corrupt=12 chunks=105; remote GETs 68, disk hits 2
+--- PASS: TestDF55DeepVerifyIndependentOfRemoteCache (0.21s)
+=== RUN   TestDF55DeepVerifyPayloadIndependentOfRemoteCache
+    zeros3_df55_remote_test.go:108: damaged 6 records; verify -deep: ok=false corrupt=12 chunks=105; remote GETs 64, disk hits 2
+--- PASS: TestDF55DeepVerifyPayloadIndependentOfRemoteCache (0.24s)
+=== RUN   TestDF55DeepVerifySeedsDiskCache
+    zeros3_df55_remote_test.go:164: 6 packs, 6750426 bytes: 18 GETs (6875776 bytes), 442 disk hits
+--- PASS: TestDF55DeepVerifySeedsDiskCache (0.23s)
+=== RUN   TestDF55DeepVerifyWarmMemoryCache
+--- PASS: TestDF55DeepVerifyWarmMemoryCache (0.28s)
+=== RUN   TestDF55DeepVerifyFewGetsAndExact
+=== RUN   TestDF55DeepVerifyFewGetsAndExact/pre-DF55
+    zeros3_df55_scan_test.go:324: pre-DF55: 273 chunks, 9 packs, 196 GETs, 31854551 GET bytes
+=== RUN   TestDF55DeepVerifyFewGetsAndExact/stream-direct
+    zeros3_df55_scan_test.go:324: stream-direct: 273 chunks, 9 packs, 40 GETs, 35319598 GET bytes
+=== RUN   TestDF55DeepVerifyFewGetsAndExact/stream-windows
+    zeros3_df55_scan_test.go:324: stream-windows: 273 chunks, 9 packs, 24 GETs, 17887022 GET bytes
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (2.13s)
+    --- PASS: TestDF55DeepVerifyFewGetsAndExact/pre-DF55 (0.65s)
+    --- PASS: TestDF55DeepVerifyFewGetsAndExact/stream-direct (0.88s)
+    --- PASS: TestDF55DeepVerifyFewGetsAndExact/stream-windows (0.59s)
+=== RUN   TestDF80Readahead
+=== RUN   TestDF80Readahead/sequential
+    zeros3_df80_test.go:256: readahead false: 2502324 bytes, 61 GETs, 2502324 GET bytes, 0 windows
+    zeros3_df80_test.go:256: readahead true: 2502324 bytes, 7 GETs, 2502324 GET bytes, 3 windows
+=== RUN   TestDF80Readahead/random
+    zeros3_df80_test.go:278: 1 read-ahead windows for random reads
+=== RUN   TestDF80Readahead/deep-verify-small-cache
+    zeros3_df80_test.go:301: readahead false: 13870995 remote bytes, 220 GETs, 27730278 GET bytes
+    zeros3_df80_test.go:301: readahead true: 13870995 remote bytes, 36 GETs, 27730278 GET bytes
+=== RUN   TestDF80Readahead/corrupt-window
+    zeros3_df80_test.go:328: deep verify through 3 damaged answers: failed=true
+--- FAIL: TestDF80Readahead (2.01s)
+    --- PASS: TestDF80Readahead/sequential (0.29s)
+    --- FAIL: TestDF80Readahead/random (0.20s)
+    --- PASS: TestDF80Readahead/deep-verify-small-cache (1.18s)
+    --- PASS: TestDF80Readahead/corrupt-window (0.34s)
+=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.03s)
+=== RUN   TestDF87WholePlanCoversEveryReference
+=== RUN   TestDF87WholePlanCoversEveryReference/loose
+2026/12/22 16:37:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholePlanCoversEveryReference/production
+--- PASS: TestDF87WholePlanCoversEveryReference (0.62s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/loose (0.32s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/production (0.30s)
+=== RUN   TestDF98HedgeServesBuriedPage
+=== RUN   TestDF98HedgeServesBuriedPage/true
+=== RUN   TestDF98HedgeServesBuriedPage/false
+--- PASS: TestDF98HedgeServesBuriedPage (0.10s)
+    --- PASS: TestDF98HedgeServesBuriedPage/true (0.03s)
+    --- PASS: TestDF98HedgeServesBuriedPage/false (0.07s)
+=== RUN   TestDF98NoHedgeWhileClosing
+--- PASS: TestDF98NoHedgeWhileClosing (0.09s)
+FAIL
