@@ -12,7 +12,7 @@ import (
 // df129Graph is one base and three contents that can each be a delta of it: program bytes prog[i] of a size-byte content.
 func df129Graph(size int64, prog []int64) *rgGraph {
 	g := &rgGraph{pol: OptimizePolicy{}.norm(), model: rgDefaultModel, block: 4096, cid: map[[32]byte]int32{}}
-	comp := func(n int64, program bool) int32 {
+	comp := func(n int64, program byte) int32 {
 		id := int32(len(g.clen))
 		g.clen, g.cphys, g.craw, g.ext = append(g.clen, n), append(g.cphys, n/2), append(g.craw, false), append(g.ext, 0)
 		g.cprog, g.cpend = append(g.cprog, program), append(g.cpend, 0)
@@ -22,7 +22,7 @@ func df129Graph(size int64, prog []int64) *rgGraph {
 		o := &rgOpt{kind: rgCDC, chunky: true, cur: true}
 		for p := int64(0); p < size; p += 64 << 10 {
 			k := int32(len(o.pieces))
-			c := comp(64<<10, false)
+			c := comp(64<<10, 0)
 			o.pieces, o.comps = append(o.pieces, c), append(o.comps, c)
 			o.units = append(o.units, rgUnit{p, p + 64<<10, k, k + 1})
 		}
@@ -30,7 +30,7 @@ func df129Graph(size int64, prog []int64) *rgGraph {
 	}
 	g.nodes = append(g.nodes, &rgNode{size: size, live: true, opts: []*rgOpt{cdc()}})
 	for _, n := range prog {
-		c := comp(n, true)
+		c := comp(n, rgProgDeflate)
 		d := &rgOpt{kind: rgDelta, bases: []int32{0}, pieces: []int32{c}, comps: []int32{c}, units: []rgUnit{{0, size, 0, 1}},
 			copies: []rgCopy{{tpos: 0, n: size, off: 0, base: 0}}, write: n}
 		g.nodes = append(g.nodes, &rgNode{size: size, live: true, opts: []*rgOpt{cdc(), d}})
@@ -45,12 +45,17 @@ func TestDF129WholeReadPrice(t *testing.T) {
 	g := df129Graph(size, []int64{size / 100, size / 4})
 	e := newRGEval(g, []int32{0, 1, 1})
 	plain, small, large := g.wholeCost(e, 0), g.wholeCost(e, 1), g.wholeCost(e, 2)
-	if small > 1.5*plain || large < 4*plain {
+	if small > 1.5*plain || large < 2*plain {
 		t.Fatalf("plain %.0f µs, 1%% program %.0f, 25%% program %.0f", plain, small, large)
 	}
 	w := g.model.Whole
 	if want := plain + w.Rec + float64(size/4)*w.Prog; math.Abs(large-want) > 1 {
 		t.Fatalf("25%% program priced %.1f µs, want %.1f", large, want)
+	}
+	// The same program in LZRC decodes about three times slower.
+	g.cprog[g.nodes[2].opts[1].comps[0]] = rgProgLZRC
+	if got, want := g.wholeCost(e, 2), large+float64(size/4)*(w.LZRC-w.Prog); math.Abs(got-want) > 1 || w.LZRC < 2*w.Prog {
+		t.Fatalf("25%% LZRC program priced %.1f µs, want %.1f", got, want)
 	}
 	// A codec replay keeps the terms its cost was fitted beside.
 	o := g.nodes[1].opts[1]
@@ -63,10 +68,10 @@ func TestDF129WholeReadPrice(t *testing.T) {
 }
 
 // TestDF129WeakLinks: under the serving policy a version that shares most of its content becomes a delta, and one whose
-// program is most of its own compressed size becomes a second root, though the delta is a little smaller.
+// program is most of its own compressed size becomes a second root, though the delta is smaller.
 func TestDF129WeakLinks(t *testing.T) {
 	const size = 8 << 20
-	g := df129Graph(size, []int64{size / 50, size * 8 / 10})
+	g := df129Graph(size, []int64{size / 50, size * 9 / 10})
 	g.pol = defaultServeOptimizePolicy().norm()
 	g.pol.ReadWeight = 0
 	for i := range g.nodes {
@@ -85,7 +90,7 @@ func TestDF129WeakLinks(t *testing.T) {
 func TestDF129PendingWrites(t *testing.T) {
 	g := df129Graph(256<<10, []int64{4 << 10, 4 << 10})
 	for i := range g.cpend {
-		if !g.cprog[i] {
+		if g.cprog[i] == 0 {
 			g.cpend[i] = 100
 		}
 	}
@@ -220,6 +225,75 @@ func TestDF129Lifecycle(t *testing.T) {
 	b4Verify(t, dir, want)
 	s = b4OpenMaint(t, dir)
 	b4Check(t, s, want)
+}
+
+// TestDF129KeptProgramCodec: a kept record's programs are priced by the codec that publication chose, and the plan
+// cache's copy of its layout agrees with a fresh parse.
+func TestDF129KeptProgramCodec(t *testing.T) {
+	kinds := func(g *rgGraph) (n [3]int) {
+		for _, k := range g.cprog {
+			n[k]++
+		}
+		return
+	}
+	for _, c := range []struct {
+		whole float64
+		codec byte
+	}{{1e-6, rgProgLZRC}, {4, rgProgDeflate}} { // decode time is free, or dear
+		l := newAuthLab(t)
+		older, v1, v2 := df16History(32, 1<<20)
+		l.put("h/a", older)
+		l.put("h/b", v1)
+		l.put("h/c", v2)
+		l.reclaim()
+		p := OptimizePolicy{Profile: "archive", WholeWeight: c.whole, AuthPolicy: AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: .05}}
+		rep := l.optimize(p)
+		if rep.Failed != 0 {
+			t.Fatalf("%+v", rep.Changes)
+		}
+		l.reclaim()
+		want := byte(0)
+		files, err := l.s.authFiles()
+		mustOK(t, err)
+		for _, f := range files {
+			r, err := l.s.authLoad(f)
+			mustOK(t, err)
+			if r == nil || r.Form != authFormDelta {
+				continue
+			}
+			blob, err := l.s.authRecordBlob(r)
+			mustOK(t, err)
+			h, _, err := xdParseHeader(blob)
+			mustOK(t, err)
+			for _, fr := range h.frames {
+				if fr.mode&xdModeLZRC != 0 {
+					want = rgProgLZRC
+				} else {
+					want = max(want, rgProgDeflate)
+				}
+			}
+		}
+		if want != c.codec {
+			t.Fatalf("whole weight %g published program codec %d, want %d", c.whole, want, c.codec)
+		}
+		var seen [3][3]int
+		for i := range seen { // without a cache, filling it, reading it
+			pol := OptimizePolicy{noPlanCache: i == 0}.norm()
+			g, err := l.s.rgBuild(t.Context(), pol)
+			mustOK(t, err)
+			seen[i] = kinds(g)
+			if g.pc != nil {
+				g.pc.finish(false)
+				if i == 2 && g.pc.st.LayoutHits == 0 {
+					t.Error("the layout was not read back")
+				}
+			}
+			g.close()
+		}
+		if seen[0] != seen[1] || seen[0] != seen[2] || seen[0][want] == 0 {
+			t.Fatalf("whole weight %g: published codec %d, pieces by codec %v", c.whole, want, seen)
+		}
+	}
 }
 
 // TestDF129KeptPinIsStable: a pin that serves dependents is not replaced by the same pin: once a plan is published and its

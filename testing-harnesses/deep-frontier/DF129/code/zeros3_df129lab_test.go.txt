@@ -295,16 +295,6 @@ func df129Model(t *testing.T, s *Store, pol OptimizePolicy) map[string][]float64
 	g, err := s.rgBuild(context.Background(), pol)
 	mustOK(t, err)
 	defer g.close()
-	prog := map[int32]bool{}
-	for _, nd := range g.nodes {
-		for _, o := range nd.opts {
-			if (o.kind == rgDelta || o.kind == rgKeep) && !o.chunky && len(o.bases) > 0 {
-				for _, c := range o.comps {
-					prog[c] = true
-				}
-			}
-		}
-	}
 	e := newRGEval(g, g.currentSel())
 	out := map[string][]float64{}
 	for i, nd := range g.nodes {
@@ -316,19 +306,21 @@ func df129Model(t *testing.T, s *Store, pol OptimizePolicy) map[string][]float64
 		e.tmp.whole = true
 		g.touch(e, int32(i), 0, nd.size, e.tmp, 0)
 		e.tmp.whole = false
-		var raw, defl, pr float64
+		var raw, defl, pr, lz float64
 		for _, c := range e.tmp.keys {
 			n := float64(g.clen[c]) / 1e6
 			switch {
-			case prog[c]:
+			case df129Prog(g, c) == 1:
 				pr += n
+			case df129Prog(g, c) == 2:
+				lz += n
 			case g.craw[c]:
 				raw += n
 			default:
 				defl += n
 			}
 		}
-		out[nd.obj.key] = []float64{us / 1e3, float64(nd.size) / 1e6, raw, defl, pr, float64(len(e.tmp.keys)), float64(max(e.depth(int32(i)), 0))}
+		out[nd.obj.key] = []float64{us / 1e3, float64(nd.size) / 1e6, raw, defl, pr, float64(len(e.tmp.keys)), float64(max(e.depth(int32(i)), 0)), lz}
 	}
 	return out
 }

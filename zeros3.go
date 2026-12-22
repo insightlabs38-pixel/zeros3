@@ -137,16 +137,16 @@ import (
 //    82433    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   102474    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   116042    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   124438    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   125575    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   127012    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   128244    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   129699    Verified decoded-window cache (B9)
-//   131985    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   133341    Windowed and estimated similarity deltas (extracted dcore)
-//   135600    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   143763    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   150035    CLI dispatch, HTTP server/startup, and main
+//   124472    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   125609    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   127046    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   128278    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   129733    Verified decoded-window cache (B9)
+//   132019    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   133375    Windowed and estimated similarity deltas (extracted dcore)
+//   135634    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   143797    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   150069    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -116373,13 +116373,19 @@ type rgModel struct {
 // rgDefaultModel is fitted to 2,160 cold sparse and 282 cold whole reads on the B6 fixtures (virtio SSD,
 // unblocked records; testing-harnesses/next/b6/fit.py).
 var rgDefaultModel = rgModel{Fixed: 164, Node: 209, Rec: 128, Byte: 0.0064, RecB: 128, ByteB: 0.0064, RawByte: 0.0018, Copy: 0.0004, WRec: 340, WByte: 0.0018, WCopy: 0.0064,
-	Whole: rgWholeModel{Rec: 60, Out: 0.0010, Raw: 0.0015, Infl: 0.0030, Prog: 0.090}}
+	Whole: rgWholeModel{Rec: 60, Out: 0.0010, Raw: 0.0015, Infl: 0.0030, Prog: 0.030, LZRC: 0.100}}
 
 // rgWholeModel prices a first whole read without a codec replay by the work it does (DF129, µs): per record, per byte
-// returned (copy and object digest), per raw and per compressed byte of base pieces, per stored byte of delta program. The
+// returned (copy and object digest), per raw and per compressed byte of base pieces, per stored byte of delta program by
+// its codec (LZRC is smaller and decodes about three times slower). The
 // B6 terms charge every delta level by the size of the object: the usual delta, a small program, was priced at 1.8x its
 // measured cost (median), and one whose program is a third of its base below it, though such objects are the slow tail.
-type rgWholeModel struct{ Rec, Out, Raw, Infl, Prog float64 }
+type rgWholeModel struct{ Rec, Out, Raw, Infl, Prog, LZRC float64 }
+
+const (
+	rgProgDeflate = byte(1 + iota) // DEFLATE, or stored
+	rgProgLZRC
+)
 
 type rgGraph struct {
 	s           *Store
@@ -116395,7 +116401,7 @@ type rgGraph struct {
 	csha        [][32]byte
 	clen        []int64
 	craw        []bool  // stored (or priced) without compression
-	cprog       []bool  // DF129: own pieces of delta records (stored programs)
+	cprog       []byte  // DF129: own pieces of delta records hold programs: rgProgDeflate or rgProgLZRC (0: not a program)
 	cpend       []int64 // DF129: bytes maintenance will write to compress a component stored raw, if it is kept
 	ext         []int32
 	block       int64
@@ -116678,7 +116684,7 @@ func (g *rgGraph) comp(sha [32]byte, logical, phys int64) int32 {
 	g.cphys = append(g.cphys, phys)
 	g.clen = append(g.clen, logical)
 	g.craw = append(g.craw, raw)
-	g.cprog = append(g.cprog, false)
+	g.cprog = append(g.cprog, 0)
 	g.cpend = append(g.cpend, g.pendingWrite(sha, logical, phys))
 	g.ext = append(g.ext, 0)
 	return id
@@ -117629,18 +117635,20 @@ func (g *rgGraph) wholeCost(e *rgEval, v int32) float64 {
 	g.touch(e, v, 0, nd.size, t, 0)
 	t.whole = false
 	if w := g.model.Whole; w.Out > 0 && t.replay == 0 { // the replay costs were fitted beside the B6 terms
-		var raw, infl, prog int64
+		var raw, infl int64
+		var prog [rgProgLZRC + 1]int64
 		for _, c := range t.keys {
 			switch {
-			case int(c) < len(g.cprog) && g.cprog[c]:
-				prog += g.clen[c]
+			case int(c) < len(g.cprog) && g.cprog[c] != 0:
+				prog[g.cprog[c]] += g.clen[c]
 			case g.craw[c]:
 				raw += g.clen[c]
 			default:
 				infl += g.clen[c]
 			}
 		}
-		return g.model.Fixed + float64(len(t.keys))*w.Rec + float64(nd.size)*w.Out + float64(raw)*w.Raw + float64(infl)*w.Infl + float64(prog)*w.Prog
+		return g.model.Fixed + float64(len(t.keys))*w.Rec + float64(nd.size)*w.Out + float64(raw)*w.Raw + float64(infl)*w.Infl +
+			float64(prog[rgProgDeflate])*w.Prog + float64(prog[rgProgLZRC])*w.LZRC
 	}
 	var dec int64
 	var recUS float64
@@ -118002,7 +118010,7 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 			break
 		}
 		for _, c := range o.comps {
-			g.cprog[c] = true
+			g.cprog[c] = max(g.cprog[c], rgProgDeflate)
 		}
 		// The record's bytes name its pieces, so they key the layout its envelope yields.
 		var lk [32]byte
@@ -118010,7 +118018,7 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 			lk = g.pc.key('L', recBytes)
 			if b := g.pc.get('L', lk); b != nil {
 				r := rgPR{b: b}
-				if r.layout(o) && r.done() {
+				if r.layout(o) && r.lzrc(g, o) && r.done() {
 					g.pc.st.LayoutHits++
 					break
 				}
@@ -118029,6 +118037,7 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 		if g.pc != nil && recBytes != nil {
 			var w rgPW
 			w.layout(o)
+			w.lzrc(g, o)
 			g.pc.put('L', lk, w.b)
 		}
 	default:
@@ -118152,6 +118161,11 @@ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64, fcopies [][]xdO
 			o.copies = append(o.copies, rgCopy{op.tpos, op.n, op.off, int32(op.base)})
 		}
 	}
+	lzrc := func(mode byte, p0, p1 int32) {
+		for p := p0; mode&xdModeLZRC != 0 && p < p1; p++ {
+			g.cprog[o.pieces[p]] = rgProgLZRC
+		}
+	}
 	if h, more, err := xdParseHeader(blob); err == nil && !more && h.total == int64(len(blob)) {
 		p0, p1 := pr(0, h.hdrLen)
 		for p := p0; p < p1; p++ {
@@ -118206,6 +118220,7 @@ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64, fcopies [][]xdO
 		for i, f := range h.frames {
 			p0, p1 := pr(f.poff, f.poff+max(f.plen, 1))
 			o.units = append(o.units, rgUnit{f.tpos, f.tpos + f.span, p0, p1})
+			lzrc(f.mode, p0, p1)
 			dict := func(segs []xdDictSeg) ([]byte, error) {
 				var d []byte
 				for _, sg := range segs {
@@ -118257,6 +118272,7 @@ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64, fcopies [][]xdO
 			for _, sg := range segs {
 				p0, p1 := pr(sg.poff, sg.poff+max(sg.plen, 1))
 				o.units = append(o.units, rgUnit{sg.tpos, sg.tpos + sg.tlen, p0, p1})
+				lzrc(sg.mode, p0, p1)
 			}
 			ops, err := w.program(i)
 			if err != nil {
@@ -118355,7 +118371,9 @@ func (g *rgGraph) deltaShell(nd *rgNode, o *rgOpt, ps []authPiece, price func(k 
 			}
 		}
 		o.pieces = append(o.pieces, id)
-		g.cprog[id] = !o.zn7
+		if !o.zn7 && g.cprog[id] == 0 {
+			g.cprog[id] = rgProgDeflate // what an option is priced as; publication may recode it (DF29), where that pays
+		}
 	}
 	rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormDelta, Depth: 1, Sketch: make([]uint64, 16), Pieces: ps}
 	for _, b := range o.bases {
@@ -122611,17 +122629,17 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "35a8b01211ddf058575f49919180d07bcdac18fe3c94f900422b892749ed9849",
+	'C': "abb77493544384438e3af4aedef7f65bd39871ce1c9cab59ec1ad95289feccf8",
 	'D': "de2c67f2819d20397b9e57bd50018187b28fb84166b325b86b96153f1fdbd061",
 	'E': "de2c67f2819d20397b9e57bd50018187b28fb84166b325b86b96153f1fdbd061",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "d49e56b197bed2c9944b324ca17b6804d6498f882ea18454807a0a823106285e",
-	'P': "d49e56b197bed2c9944b324ca17b6804d6498f882ea18454807a0a823106285e",
+	'O': "773c32f30802fe3e8544bde3e659390e5bb8c424d21295ceba05ac6f16cb2674",
+	'P': "773c32f30802fe3e8544bde3e659390e5bb8c424d21295ceba05ac6f16cb2674",
 	'R': "3df8f54473682d2f62a7e2fba2688f0210d72732467b36fe5b55a6eee4488b1c",
-	'S': "d62295eb23f468664244c92833d72edd4258d43a27b95ef61dfa50909275a8f6",
+	'S': "752b9d8b42ce2be0a89aa85b60e9411cfd3281c55bda1622b577bb509176ad75",
 	'Z': "",
 }
 
@@ -122631,7 +122649,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "b43dc158794e4ed32cc5415c813e43d3b7919892da962214efe90f9e1ba45a35"
+const rgProducerSource = "b5c674f0a2ae8a58dbbd12f1f0d1ac3561e6ed06038a0f1f8bd27317b930214c"
 
 // END rgProducerSource
 
@@ -123628,6 +123646,22 @@ func (w *rgPW) layout(o *rgOpt) {
 	for _, n := range o.dictN {
 		w.i(n)
 	}
+}
+
+// lzrc keeps which pieces of a kept record hold LZRC programs (DF129).
+func (w *rgPW) lzrc(g *rgGraph, o *rgOpt) {
+	for _, c := range o.comps {
+		w.bool(g.cprog[c] == rgProgLZRC)
+	}
+}
+
+func (r *rgPR) lzrc(g *rgGraph, o *rgOpt) bool {
+	for _, c := range o.comps {
+		if r.bool() {
+			g.cprog[c] = rgProgLZRC
+		}
+	}
+	return !r.bad
 }
 
 func (r *rgPR) layout(o *rgOpt) bool {

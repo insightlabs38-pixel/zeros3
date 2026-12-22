@@ -1,7 +1,7 @@
 """cmp.py DIR BASE ARM...: arms against BASE per cell (scenario-family): end and mean authoritative MB, writes, CPU, reads."""
 import json,sys,glob,os,math,collections
 d,arms=sys.argv[1],sys.argv[2:]
-est=lambda v:v[1]*1.0+v[2]*1.5+v[3]*3.0+v[4]*90+v[5]*.06 # ms of a first whole read from its work (modelfit.py)
+est=lambda v:v[1]*1.0+v[2]*1.5+v[3]*3.0+v[4]*30+v[7]*100+v[5]*.06 # ms of a first whole read from its work (modelfit2.py)
 def load(a):
     m={}
     for p in glob.glob(f"{d}/{a}-*.jsonl"):
