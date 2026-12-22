@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -115962,8 +115962,34 @@
+ 	for ; c < len(o.copies) && o.copies[c].tpos < b; c++ {
+ 		cp := &o.copies[c]
+ 		lo, hi := max(a, cp.tpos), min(b, cp.tpos+cp.n)
+-		g.touch(e, o.bases[cp.base], cp.off+lo-cp.tpos, cp.off+hi-cp.tpos, t, depth+1)
++		start, end := cp.off+lo-cp.tpos, cp.off+hi-cp.tpos
++		// Only merge a forward overlapping/adjacent run whose selected leaf
++		// adds no replay CPU or nested traversal. All original touches are at
++		// the same depth, so first-seen physical units and union masks agree.
++		if t.whole && depth < authHardDepth+1 && c+1 < len(o.copies) && o.copies[c+1].base == cp.base && o.copies[c+1].tpos < b {
++			next := &o.copies[c+1]
++			nextStart := next.off + max(a, next.tpos) - next.tpos
++			if nextStart >= start && nextStart <= end {
++				leaf := e.opt(o.bases[cp.base])
++				if !leaf.structured && !leaf.canon && !leaf.splice && leaf.replay == rgReplayNone && len(leaf.csegs) == 0 && len(leaf.compiledCPU) == 0 && len(leaf.copies) == 0 && len(leaf.dicts) == 0 {
++					for c+1 < len(o.copies) {
++						next = &o.copies[c+1]
++						if next.base != cp.base || next.tpos >= b {
++							break
++						}
++						nextStart = next.off + max(a, next.tpos) - next.tpos
++						if nextStart < start || nextStart > end {
++							break
++						}
++						end = max(end, next.off+min(b, next.tpos+next.n)-next.tpos)
++						c++
++					}
++				}
++			}
++		}
++		g.touch(e, o.bases[cp.base], start, end, t, depth+1)
+ 	}
++
+ 	if len(o.dicts) == 0 {
+ 		return
+ 	}

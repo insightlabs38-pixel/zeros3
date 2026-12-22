@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -115906,10 +115906,16 @@
+ 	}
+ }
+ 
++var backlogWholeVisits atomic.Int64
++var backlogWholeMerges atomic.Int64
++
+ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t *rgTouch, depth int) {
+ 	if a >= b || depth > authHardDepth+1 {
+ 		return
+ 	}
++	if t.whole {
++		backlogWholeVisits.Add(1)
++	}
+ 	o := e.opt(v)
+ 	if depth == 0 {
+ 		t.structuredRange = b-a <= authStructuredRangeMax && (a > 0 || b < g.nodes[v].size)
+@@ -115981,6 +115987,7 @@
+ 						if nextStart < start || nextStart > end {
+ 							break
+ 						}
++						backlogWholeMerges.Add(1)
+ 						end = max(end, next.off+min(b, next.tpos+next.n)-next.tpos)
+ 						c++
+ 					}
