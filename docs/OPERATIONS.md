@@ -251,7 +251,10 @@ full S0
 
 ## Restore
 
-Import a full bundle into a fresh or compatible destination store:
+Import a full bundle into a fresh or compatible destination store. For a new
+destination name a directory that is not yet a store: the import then creates
+it at the packed format level and writes packs instead of a file per chunk,
+about half the disk space and writes for compressible content:
 
 ```sh
 ./zeros3 bundle import   -store /srv/zeros3-restored   -in backup.zs3b
@@ -711,9 +714,14 @@ imports, and older loose stores.
 Online maintenance (`-maintenance all`) packs loose chunks too, once the space
 they hold back pays for the work, in bounded passes that follow each other until
 the backlog is gone. Loose chunks that neither compress nor waste a quarter of
-their blocks stay loose. It does not raise the store format: a store that a
-bundle import created and nothing has written to stays as imported until its
-first write or a `compact`.
+their blocks stay loose. It does not raise the store format: an existing empty
+store that a bundle was imported into stays as imported until its first write
+or a `compact`. (A store the import creates is packed from the start.)
+
+New stores name packs of raw records by their index (store feature
+`packroot1`), which saves a hash pass over every uploaded byte. Builds before
+DF130 refuse such a store. `ZEROS3_PACK_FORMAT=2` at creation keeps a store
+they can open; `repack -apply -pack-format 3` moves an existing store later.
 
 Direct-ingest packs are raw by default; adaptive compression is available when
 creating or rewriting packs, but current `repack` only rewrites selected

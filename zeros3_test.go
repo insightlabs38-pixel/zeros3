@@ -104,9 +104,9 @@ import (
 //    37182    Z2-10: content-aware tier policy and rebalance
 //    38229    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
 //    38916    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
-//    40370    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
-//    41724    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
-//    43147    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
+//    40386    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
+//    41740    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
+//    43163    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
 // =============================================================================
 
 // TestMain makes the whole suite hermetic against the
@@ -38018,9 +38018,14 @@ func TestTierRebalance_RefusesUnsafeStates(t *testing.T) {
 		dir := tierMixedStore(t)
 		s, _ := OpenStore(dir)
 		var victim string
-		for _, p := range s.packSnap().packs {
-			victim = p.path
-			break
+		current := manifestSums(t, s, "site", "app.js")
+		for _, p := range s.packSnap().packs { // the first one whose first record, damaged below, is live
+			if _, entries, err := loadPackFile(p.path); err != nil {
+				t.Fatal(err)
+			} else if slices.Contains(current, entries[0].sha) {
+				victim = p.path
+				break
+			}
 		}
 		s.Close()
 		f, _ := os.OpenFile(victim, os.O_RDWR, 0)
@@ -43246,20 +43251,20 @@ func dpPackSets(t *testing.T, dir string) [][][32]byte {
 
 func TestDirectPack_BuilderEmitsSpecPackBytes(t *testing.T) {
 	// DF52: a new store writes pack format 2; with ZEROS3_PACK_FORMAT=1, format 1.
+	// DF130: raw packs of a new store are rooted, unless ZEROS3_PACK_FORMAT=2.
 	for _, v2 := range []bool{false, true} {
 		t.Run(fmt.Sprint("format-v2=", v2), func(t *testing.T) {
-			if !v2 {
-				t.Setenv("ZEROS3_PACK_FORMAT", "1")
-			}
-			directPackSpecBytes(t, v2)
+			t.Setenv("ZEROS3_PACK_FORMAT", map[bool]string{false: "1", true: "2"}[v2])
+			directPackSpecBytes(t, v2, false)
 		})
 	}
+	t.Run("rooted", func(t *testing.T) { directPackSpecBytes(t, true, true) })
 }
 
-func directPackSpecBytes(t *testing.T, v2 bool) {
+func directPackSpecBytes(t *testing.T, v2, rooted bool) {
 	s := newTestStore(t)
 	chunks := [][]byte{genRandomBytes(1, 5000), bytes.Repeat([]byte("a"), 3000), genRandomBytes(2, 17)}
-	b, err := s.newPackBuilder(tierHot, nil, len(chunks))
+	b, err := s.newPackBuilderAs(tierHot, nil, len(chunks), rooted)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43307,10 +43312,14 @@ func directPackSpecBytes(t *testing.T, v2 bool) {
 	}
 	indexOff := want.Len()
 	want.Write(index.Bytes())
-	body := sha256.Sum256(want.Bytes())
+	body, footVersion := sha256.Sum256(want.Bytes()), version
+	if rooted { // the id covers a version 3 header and the index
+		footVersion = 3
+		body = sha256.Sum256(append([]byte("ZSPK\x03\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"), index.Bytes()...))
+	}
 	foot := make([]byte, 0, 64)
 	foot = append(foot, "ZSPF"...)
-	foot = append(foot, version, 0, 0, 0)
+	foot = append(foot, footVersion, 0, 0, 0)
 	foot = binary.LittleEndian.AppendUint64(foot, 3)
 	foot = binary.LittleEndian.AppendUint64(foot, uint64(indexOff))
 	foot = append(foot, body[:]...)

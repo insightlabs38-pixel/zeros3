@@ -112,8 +112,8 @@ published through the grouped durable CAS path: when the store's write policy
 packs small objects, the bundle's payload reaches the direct-pack size and the
 store is already at the compressed-pack format level, they are staged into
 packs holding each record's verified bundle coding (raw or DEFLATE, not coded
-again); the staged pack is re-read and must hash to the
-bytes written before it is published. Otherwise they become loose chunks.
+again); the staged pack is re-read after its fsync and every record must
+match the bytes written (a keyed 128-bit check) before it is published. Otherwise they become loose chunks.
 Existing loose, packed, warm, or cold copies are reused only after a verified
 read; an unreadable copy can be repaired from the verified bundle payload.
 
@@ -122,9 +122,14 @@ reused, while the same UUID with different bytes aborts the import. In a store
 already at the segment format level, a manifest of at most 64 KiB is stored as
 an inline manifest record (named by the SHA-256 the descriptor records, as
 ordinary writes store small manifests), committed in groups; otherwise it is
-staged as `manifests/<uuid>.json`. An import never raises the store format
-level and records no feature beyond those of the manifest encodings it
-carries.
+staged as `manifests/<uuid>.json`. An import never raises the format level of
+an existing store, even an empty one, and records no feature beyond those of
+the manifest encodings it carries. A store that the import itself creates
+starts at the segment level, the one the first small write of a new store
+selects, so its chunks and manifests go straight into packs and segments. That
+excludes no build: every build that accepts the features a new store records
+supports the level. With `ZEROS3_PACK_FORMAT=1` the created store stays at
+format 1 and receives files.
 
 The snapshot descriptor is published **last**, after the footer hash and EOF
 have been verified. This is the atomic logical-publication boundary. An

@@ -58,6 +58,7 @@ def run(name, secs, prep, arm):
     r0 = resource.getrusage(resource.RUSAGE_CHILDREN); t = time.time()
     p = subprocess.Popen([z, "bundle", "import", "-store", st, "-in", f"{S}/{name}.zs3b"], stdout=subprocess.DEVNULL); _, rc, ru = os.wait4(p.pid, 0); wall = time.time() - t; assert rc == 0
     a, f = alloc(st); row = dict(arm=label, bundle=name, prep=prep, level=json.load(open(st + "/FORMAT.json"))["store_format_version"], bundle_mb=round(os.path.getsize(f"{S}/{name}.zs3b") / 1e6, 1), import_s=round(wall, 2), import_cpu=round(ru.ru_utime + ru.ru_stime, 2), import_rss_mb=ru.ru_maxrss // 1000, import_wr_mb=round(ru.ru_oublock * 512 / 1e6, 1), alloc_mb=round(a / 1e6, 1), files=f)
+    if os.environ.get("AGE"): subprocess.run(["find", st + "/chunks", "-type", "f", "-exec", "touch", "-d", "2 days ago", "{}", "+"])  # loose files count as rested
     t = time.time(); p = serve(z, st, "-maintenance", "all", "-maintenance-interval", "2s"); req("PUT", "/live")
     subprocess.run([z, "snapshot", "restore", *C, open(f"{S}/{name}.snap").read(), "s3://live"], check=True, stdout=subprocess.DEVNULL)
     row["usable_s"] = round(wall + time.time() - t, 2); row["restored_mb"] = round(alloc(st)[0] / 1e6, 1); row["trace_mb"] = []
