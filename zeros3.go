@@ -100,56 +100,56 @@ import (
 //     3044    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
 //    11811    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
 //    13136    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    16145    Small-object segments (inline manifests, store level 11)
-//    17869    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    18643    Manifests (immutable, JSON)
-//    20381    Visibility journal (append-only, checksummed)
-//    22955    Store: format, namespace, and object CRUD
-//    23825    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    30451    Version history/restore, history pruning, ListObjectsV2
-//    31273    SigV4 authentication (header and presigned-URL)
-//    32548    Request payload checksums and S3-shaped XML error/response types
-//    33273    HTTP routing and S3 operation handlers
-//    34140    Conditional operations (PUT/GET/HEAD preconditions)
-//    35652    CopyObject
-//    35938    Multipart upload
-//    37928    Stats and reachability scanning
-//    42610    Verify
-//    43489    Store locking and safe offline GC
-//    43821    Offline compaction (`zeros3 compact`)
-//    45546    Pack reclamation and repacking (`zeros3 repack`)
-//    47887    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    48347    Online maintenance: epochs, pins, live GC and repack (B4)
-//    52752    Optimization scheduling: dirty families, bounded slices (DF27)
-//    53411    Physical tiers: status and pack movement (`zeros3 tier`)
-//    53924    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    55185    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    59620    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    62916    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    63898    Delta sync client, credentials, and parallel transfer
-//    68521    Bulk logical-chunk transport (v2)
-//    69462    Recursive directory sync
-//    70421    Remote replication (`zeros3 replicate`)
-//    71802    Peer-assisted corruption repair (`zeros3 repair`)
-//    72777    Namespace (prefix/bucket) replication
-//    75708    Copy-on-write namespace fork (`zeros3 fork`)
-//    75916    Snapshots and restore
-//    78472    Structural diff and inspect (introspection)
-//    81128    Portable snapshot bundles (`zeros3 bundle`)
-//    82972    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    83852    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   103899    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   117920    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   126482    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   127621    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   129058    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   130290    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   131745    Verified decoded-window cache (B9)
-//   134141    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   135486    Windowed and estimated similarity deltas (extracted dcore)
-//   138154    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   146336    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   152608    CLI dispatch, HTTP server/startup, and main
+//    16213    Small-object segments (inline manifests, store level 11)
+//    17937    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    18711    Manifests (immutable, JSON)
+//    20449    Visibility journal (append-only, checksummed)
+//    23023    Store: format, namespace, and object CRUD
+//    23893    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    30519    Version history/restore, history pruning, ListObjectsV2
+//    31341    SigV4 authentication (header and presigned-URL)
+//    32616    Request payload checksums and S3-shaped XML error/response types
+//    33341    HTTP routing and S3 operation handlers
+//    34208    Conditional operations (PUT/GET/HEAD preconditions)
+//    35720    CopyObject
+//    36006    Multipart upload
+//    37996    Stats and reachability scanning
+//    42678    Verify
+//    43557    Store locking and safe offline GC
+//    43889    Offline compaction (`zeros3 compact`)
+//    45614    Pack reclamation and repacking (`zeros3 repack`)
+//    47955    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    48415    Online maintenance: epochs, pins, live GC and repack (B4)
+//    52820    Optimization scheduling: dirty families, bounded slices (DF27)
+//    53479    Physical tiers: status and pack movement (`zeros3 tier`)
+//    53992    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    55253    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    59688    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    62984    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    63966    Delta sync client, credentials, and parallel transfer
+//    68589    Bulk logical-chunk transport (v2)
+//    69530    Recursive directory sync
+//    70489    Remote replication (`zeros3 replicate`)
+//    71870    Peer-assisted corruption repair (`zeros3 repair`)
+//    72845    Namespace (prefix/bucket) replication
+//    75776    Copy-on-write namespace fork (`zeros3 fork`)
+//    75984    Snapshots and restore
+//    78540    Structural diff and inspect (introspection)
+//    81196    Portable snapshot bundles (`zeros3 bundle`)
+//    83040    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    83920    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   103967    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   117988    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   126550    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   127689    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   129126    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   130358    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   131813    Verified decoded-window cache (B9)
+//   134209    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   135554    Windowed and estimated similarity deltas (extracted dcore)
+//   138222    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   146404    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   152676    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -13141,15 +13141,16 @@ func (e *lzrcEncoder) emitOp(o *lzrcOpt, i int) {
 // byte columns, each under one Huffman code of its own, and the raw low bits of long values:
 //
 //	block   = uvarint(literals) | uvarint(sequences) | column(literals) | column(tokens) |
-//	          column(distance classes) | column(length classes) | raw bits, to the end of the block
+//	          column(distance classes) | column(literal length classes) | column(match length classes) |
+//	          raw bits of the distances, the literal lengths and the match lengths, each in whole bytes
 //	token   = kind(2) | literals before the match(2) | match length - 2 (4); kinds 0-2 repeat one of the last three
 //	          distances (1, 2 and 4 at first), 3 takes the next distance class; 3 literals or a length of 17 and
-//	          more go on in the next length class (scLen), the literals first
+//	          more go on in the next class (scLen) of their column
 //	column  = 0 | bytes, 1 | the only byte, or 2 (one stream) or 3 (four) | last symbol | code lengths |
 //	          uvarint(bytes) of each stream | the streams, each ending in its last byte; four streams hold a quarter
 //	          of the symbols each, so one loop decodes four symbols at a time
 //
-// Counts of the last two columns follow from the tokens. Bits are least significant first and codes have at most 11,
+// Counts of the last three columns follow from the tokens. Bits are least significant first and codes have at most 11,
 // so one table lookup gives a symbol. A block codes exactly its logical length and ends exactly at the end of its input;
 // a decoder never reads or writes outside its buffers whatever it is given. Integrity is the caller's digest. As with
 // LZRC, the encoder is deterministic but not part of the format.
@@ -13229,14 +13230,17 @@ func scTable(t []uint16, l []uint8, hb uint) bool {
 	}
 	used := len(l) - cnt[0]
 	cnt[0] = 0
-	sum := 0
+	sum, top := 0, uint(1)
 	var next [17]uint32
 	for i := 1; i < 16; i++ {
-		if cnt[i] > 0 && uint(i) > hb {
-			return false
+		if cnt[i] > 0 {
+			top = uint(i)
 		}
 		sum += cnt[i] << (15 - i)
 		next[i+1] = (next[i] + uint32(cnt[i])) << 1
+	}
+	if top > hb {
+		return false
 	}
 	if sum != 1<<15 {
 		if used != 1 || cnt[1] != 1 {
@@ -13248,12 +13252,15 @@ func scTable(t []uint16, l []uint8, hb uint) bool {
 		if x == 0 {
 			continue
 		}
-		c := int(bits.Reverse16(uint16(next[x])) >> (16 - x))
-		next[x]++
+		c := int(bits.Reverse16(uint16(next[x&15])) >> ((16 - x) & 15))
+		next[x&15]++
 		e := uint16(s)<<8 | uint16(x)
-		for i := c; i < 1<<hb; i += 1 << x {
+		for i := c; i < 1<<top; i += 1 << (x & 15) {
 			t[i] = e
 		}
+	}
+	for ; top < hb; top++ { // the table of the longest code, repeated to full width
+		copy(t[1<<top:1<<(top+1)], t[:1<<top])
 	}
 	return true
 }
@@ -13406,16 +13413,16 @@ type scSeq struct {
 }
 
 type scEncoder struct {
-	hs                     pdHuffScratch
-	lsy                    []uint16
-	head, head3, chain     []int32
-	mat                    []scMatch
-	mi                     []int32
-	node                   []scNode
-	seqs, back             []scSeq
-	lits, tok, off, lens   []byte
-	x                      scWriter
-	litP, tokP, offP, lenP [256]int32
+	hs                         pdHuffScratch
+	lsy                        []uint16
+	head, head3, chain         []int32
+	mat                        []scMatch
+	mi                         []int32
+	node                       []scNode
+	seqs, back                 []scSeq
+	lits, tok, off, lls, mls   []byte
+	x                          [3]scWriter // raw bits of the last three columns
+	litP, tokP, offP, llP, mlP [256]int32
 }
 
 var scEncoders = sync.Pool{New: func() any { return new(scEncoder) }}
@@ -13444,7 +13451,14 @@ func (e *scEncoder) arr(dst, a []byte) []byte {
 		}
 		var l [256]uint8
 		var c [256]uint16
-		scHuffLens(h[:top+1], scBits, l[:top+1], &e.hs)
+		limit := scBits // short columns: a smaller table to build costs under 1% of them
+		if len(a) < 4096 {
+			limit = scBits - 1
+		}
+		if len(a) < 1024 {
+			limit = scBits - 2
+		}
+		scHuffLens(h[:top+1], limit, l[:top+1], &e.hs)
 		sum := 0
 		for i, n := range h[:top+1] {
 			sum += int(n) * int(l[i])
@@ -13593,9 +13607,10 @@ func (e *scEncoder) matches(p []byte) {
 }
 
 const (
-	scUnit  = 64 // price of one bit
-	scDepth = 16 // hash chain candidates per position
-	scNice  = 64 // a match this long is taken and not searched inside
+	scUnit    = 64  // price of one bit
+	scSeqCost = 128 // price of running a sequence, added to that of its token
+	scDepth   = 16  // hash chain candidates per position
+	scNice    = 64  // a match this long is taken and not searched inside
 )
 
 func scPrices(p *[256]int32, a []byte) {
@@ -13609,9 +13624,9 @@ func scPrices(p *[256]int32, a []byte) {
 	}
 }
 
-func (e *scEncoder) lenPrice(v uint32) int32 {
+func scLenPrice(p *[256]int32, v uint32) int32 {
 	c, _, n := scLen(uint64(v))
-	return e.lenP[c] + int32(n)*scUnit
+	return p[c] + int32(n)*scUnit
 }
 
 const scNodes = 1 << 14
@@ -13624,13 +13639,15 @@ func (e *scEncoder) parse(p []byte) {
 	var lp [reach + 1]int32 // price of a token's length part beyond the token, by match length
 	tail := func() {
 		for l := 17; l <= reach; l++ {
-			lp[l] = e.lenPrice(uint32(l - 17))
+			lp[l] = scLenPrice(&e.mlP, uint32(l-17))
 		}
 	}
 	tail()
 	e.seqs, e.lits = e.seqs[:0], e.lits[:0]
-	e.tok, e.off, e.lens = e.tok[:0], e.off[:0], e.lens[:0]
-	e.x = scWriter{b: e.x.b[:0]}
+	e.tok, e.off, e.lls, e.mls = e.tok[:0], e.off[:0], e.lls[:0], e.mls[:0]
+	for i := range e.x {
+		e.x[i] = scWriter{b: e.x[i].b[:0]}
+	}
 	reps, lit0 := [3]uint32{1, 2, 4}, int32(0)
 	lits0 := 0
 	for at := 0; at < len(p); {
@@ -13651,9 +13668,9 @@ func (e *scEncoder) parse(p []byte) {
 			src := p[pos:min(pos+reach, len(p))]
 			c := x.cost + e.litP[src[0]]
 			if x.lit == 2 {
-				c += e.lenP[0]
+				c += e.llP[0]
 			} else if x.lit > 17 && x.lit&3 == 2 {
-				c += e.lenPrice(uint32(x.lit-2)) - e.lenPrice(uint32(x.lit-6))
+				c += scLenPrice(&e.llP, uint32(x.lit-2)) - scLenPrice(&e.llP, uint32(x.lit-6))
 			}
 			open(i + 1)
 			if y := &nd[i+1]; c < y.cost {
@@ -13744,32 +13761,34 @@ func (e *scEncoder) parse(p []byte) {
 		if at < len(p) { // the next segment is priced by what the ones before it used
 			scPrices(&e.litP, e.lits)
 			scPrices(&e.tokP, e.tok)
+			for i := range e.tokP {
+				e.tokP[i] += scSeqCost
+			}
 			scPrices(&e.offP, e.off)
-			scPrices(&e.lenP, e.lens)
+			scPrices(&e.llP, e.lls)
+			scPrices(&e.mlP, e.mls)
 			tail()
 		}
 	}
-	e.x.flush()
 }
 
 func (e *scEncoder) columns() {
-	put := func(v uint32) {
-		c, x, n := scLen(uint64(v))
-		e.lens = append(e.lens, c)
-		e.x.put(x, n)
-	}
 	for _, s := range e.seqs[len(e.tok):] {
 		e.tok = append(e.tok, s.kind<<6|uint8(min(s.ll, 3))<<4|uint8(min(s.ml-2, 15)))
-		if s.ll >= 3 {
-			put(s.ll - 3)
-		}
-		if s.ml >= 17 {
-			put(s.ml - 17)
-		}
 		if s.kind == 3 {
 			c, x, n := scDist(s.d)
 			e.off = append(e.off, c)
-			e.x.put(x, n)
+			e.x[0].put(x, n)
+		}
+		if s.ll >= 3 {
+			c, x, n := scLen(uint64(s.ll - 3))
+			e.lls = append(e.lls, c)
+			e.x[1].put(x, n)
+		}
+		if s.ml >= 17 {
+			c, x, n := scLen(uint64(s.ml - 17))
+			e.mls = append(e.mls, c)
+			e.x[2].put(x, n)
 		}
 	}
 }
@@ -13781,24 +13800,30 @@ func (e *scEncoder) block(dst, p []byte) []byte {
 	kp, lp := [4]float64{1.8, 4.3, 5.5, 0.65}, [4]float64{1.6, 1.7, 2.4, 2.4}
 	mp := [16]float64{3.6, 2.4, 2.4, 2.9, 3.4, 3.8, 4.5, 5.2, 5.5, 5.8, 6.2, 6.6, 6.8, 7, 7.2, 4}
 	for i := range 256 {
-		e.tokP[i] = int32(scUnit * (kp[i>>6] + lp[i>>4&3] + mp[i&15]))
+		e.tokP[i] = scSeqCost + int32(scUnit*(kp[i>>6]+lp[i>>4&3]+mp[i&15]))
 		e.offP[i] = 5 * scUnit
-		e.lenP[i] = int32(scUnit * min(2.5+float64(i)/8, 9))
+		e.llP[i] = int32(scUnit * min(2.5+float64(i)/8, 9))
+		e.mlP[i] = e.llP[i]
 	}
 	e.parse(p)
 	dst = binary.AppendUvarint(dst, uint64(len(e.lits)))
 	dst = binary.AppendUvarint(dst, uint64(len(e.tok)))
-	for _, a := range [][]byte{e.lits, e.tok, e.off, e.lens} {
+	for _, a := range [][]byte{e.lits, e.tok, e.off, e.lls, e.mls} {
 		dst = e.arr(dst, a)
 	}
-	return append(dst, e.x.b...)
+	for i := range e.x {
+		dst = append(dst, e.x[i].flush()...)
+	}
+	return dst
 }
 
 // ---- decoder ----
 
 type scDecoder struct {
-	tab                  [scTab]uint16
-	lits, tok, off, lens []byte
+	tab            [scTab]uint16
+	lits, tok      []byte
+	cls            [3][]byte // classes of distances, literal lengths and match lengths
+	dist, lls, mls []uint32
 }
 
 var scDecoders = sync.Pool{New: func() any { return new(scDecoder) }}
@@ -13985,7 +14010,7 @@ func (d *scDecoder) lz(out, b []byte) bool {
 	}
 	b = b[w:]
 	ns, w := binary.Uvarint(b)
-	if w <= 0 || ns > uint64(len(out))/2 {
+	if w <= 0 || ns > uint64(len(out))/2 || ns >= 1<<21 {
 		return false
 	}
 	b = b[w:]
@@ -14002,115 +14027,158 @@ func (d *scDecoder) lz(out, b []byte) bool {
 	if b, ok = d.arr(tok, b); !ok {
 		return false
 	}
-	var h [256]int
+	// What the tokens add up to fixes the size of the other columns, and checks every length at once.
+	var fields, bytes uint64
 	for _, t := range tok {
-		h[t]++
+		fields += scTokFields[t]
+		bytes += scTokBytes[t]
 	}
-	no, nx := 0, 0
-	for t, c := range h {
-		if t>>6 == 3 {
-			no += c
-		}
-		if t>>4&3 == 3 {
-			nx += c
-		}
-		if t&15 == 15 {
-			nx += c
-		}
-	}
-	d.off, d.lens = scGrow(d.off, no), scGrow(d.lens, nx)
-	if b, ok = d.arr(d.off[:no], b); !ok {
-		return false
-	}
-	if b, ok = d.arr(d.lens[:nx], b); !ok {
-		return false
-	}
-	return scExec(out, d.lits, int(nl), tok, d.off, d.lens, b)
-}
-
-// scExec runs the sequences. off and lens hold one entry per use (counted from the tokens) and padding.
-func scExec(out, lits []byte, nl int, tok, off, lens, x []byte) bool {
-	r0, r1, r2 := uint(1), uint(2), uint(4)
-	op, lp, oi, li, bp := 0, 0, 0, 0, uint(0)
-	for _, t := range tok {
-		ll, ml := int(t>>4&3), int(t&15)+2
-		if ll == 3 {
-			e := scLenTab[lens[li]]
-			li++
-			ll += int(e&scBase + scLoad(x, bp)&(1<<(e>>58)-1))
-			bp += uint(e >> 58)
-		}
-		if ml == 17 {
-			e := scLenTab[lens[li]]
-			li++
-			ml += int(e&scBase + scLoad(x, bp)&(1<<(e>>58)-1))
-			bp += uint(e >> 58)
-		}
-		// the distance and the repeat distances, without branches: which one comes is not predictable
-		k := t >> 6
-		e := scDistTab[off[oi]]
-		dist := uint(e&scBase + scLoad(x, bp)&(1<<(e>>58)-1)<<2)
-		n := uint(e >> 58)
-		oi += int(k+1) >> 2
-		if k != 3 {
-			n = 0
-		}
-		bp += n
-		if k == 0 {
-			dist = r0
-		}
-		if k == 1 {
-			dist = r1
-		}
-		if k == 2 {
-			dist = r2
-		}
-		if k >= 2 {
-			r2 = r1
-		}
-		if k >= 1 {
-			r1 = r0
-		}
-		r0 = dist
-		if ll < 0 || ml < 0 || ll > nl-lp || ll > len(out)-op || ml > len(out)-op-ll || dist > uint(op+ll) || dist == 0 {
+	ns1 := [3]int{int(fields & (1<<21 - 1)), int(fields >> 21 & (1<<21 - 1)), int(fields >> 42)}
+	sum, lit := int(uint32(bytes)), int(bytes>>32)
+	for i, n := range ns1 {
+		d.cls[i] = scGrow(d.cls[i], n)[:n]
+		if b, ok = d.arr(d.cls[i], b); !ok {
 			return false
 		}
-		if len(out)-op-ll-ml < scPad || dist < 8 {
-			op += copy(out[op:op+ll], lits[lp:])
+	}
+	// New distances go to the end of dist, where resolving the repeated ones in place never overtakes them.
+	d.dist = slices.Grow(d.dist[:0], len(tok))[:len(tok)]
+	d.lls, d.mls = slices.Grow(d.lls[:0], ns1[1]+1)[:ns1[1]], slices.Grow(d.mls[:0], ns1[2]+1)[:ns1[2]]
+	fresh := d.dist[len(tok)-ns1[0]:]
+	if b, ok = scValues(fresh, d.cls[0], &scDistTab, 2, b); !ok {
+		return false
+	}
+	if b, ok = scValues(d.lls, d.cls[1], &scLenTab, 0, b); !ok {
+		return false
+	}
+	if b, ok = scValues(d.mls, d.cls[2], &scLenTab, 0, b); !ok || len(b) > 0 {
+		return false
+	}
+	for _, v := range d.lls {
+		lit += int(v)
+	}
+	for _, v := range d.mls {
+		sum += int(v)
+	}
+	if lit > int(nl) || lit+sum > len(out) || int(nl)-lit != len(out)-lit-sum {
+		return false
+	}
+	scRepeats(d.dist, fresh, tok)
+	return scCopy(out, d.lits, int(nl), tok, d.dist, d.lls[:len(d.lls)+1], d.mls[:len(d.mls)+1])
+}
+
+// scValues expands a column of classes and its raw bits, which start b, to values; shift is where the raw bits go. It
+// returns what follows them, from the next whole byte, and false when b is too short.
+func scValues(v []uint32, c []byte, tab *[256]uint64, shift uint, b []byte) ([]byte, bool) {
+	p, i := uint(0), 0
+	v = v[:len(c)]
+	if len(b) >= 8 {
+		for lim := uint(len(b)-8) * 8; i < len(c) && p <= lim; i++ {
+			e := tab[c[i]]
+			v[i] = uint32(e + binary.LittleEndian.Uint64(b[p>>3:])>>(p&7)&(1<<(e>>58)-1)<<(shift&63))
+			p += uint(e >> 58)
+		}
+	}
+	for ; i < len(c); i++ {
+		e := tab[c[i]]
+		v[i] = uint32(e&scBase + scLoad(b, p)&(1<<(e>>58)-1)<<shift)
+		p += uint(e >> 58)
+	}
+	if n := (p + 7) >> 3; n <= uint(len(b)) {
+		return b[n:], true
+	}
+	return nil, false
+}
+
+// scRepeats fills dist with each token's distance: the next fresh one, or one of the last three. Masks choose it: which comes
+// is not predictable, and the compiler makes branches of conditional moves here.
+func scRepeats(dist, fresh []uint32, tok []byte) {
+	r0, r1, r2 := uint32(1), uint32(2), uint32(4)
+	oi := 0
+	dist = dist[:len(tok)]
+	for i, t := range tok {
+		k := uint32(t >> 6)
+		d := uint32(0)
+		if oi < len(fresh) {
+			d = fresh[oi]
+		}
+		oi += int((k + 1) >> 2)
+		odd, high := -(k & 1), -(k >> 1)
+		a := r0 ^ (r0^r1)&odd
+		b := r2 ^ (r2^d)&odd
+		d = a ^ (a^b)&high
+		r2 ^= (r2 ^ r1) & high
+		r1 ^= (r1 ^ r0) & (odd | high)
+		r0 = d
+		dist[i] = d
+	}
+}
+
+// By token: whether a length goes on in its column; its entries in the columns of distances, literal lengths and match
+// lengths (21 bits each: a block has at most 2^21 sequences); its bytes of match (low half) and literals before those.
+var scTokLong, scTokFields, scTokBytes = func() (l [256]bool, f, b [256]uint64) {
+	for t := range 256 {
+		if t>>6 == 3 {
+			f[t]++
+		}
+		if t>>4&3 == 3 {
+			f[t] += 1 << 21
+		}
+		if t&15 == 15 {
+			f[t] += 1 << 42
+		}
+		l[t] = f[t]>>21 > 0
+		b[t] = uint64(t&15+2) | uint64(t>>4&3)<<32
+	}
+	return
+}()
+
+// scCopy runs the sequences. The lengths are known to add up; only a distance can still reach before the output.
+func scCopy(out, lits []byte, nl int, tok []byte, dist, lls, mls []uint32) bool {
+	op, lp, li, mi := 0, 0, 0, 0
+	dist = dist[:len(tok)]
+	for i, t := range tok {
+		// long lengths are added by masks: a quarter of the sequences have one, and no predictor knows which
+		a, b, d := uint(t>>4&3), uint(t&15), int(dist[i])
+		la, lb := (a+1)>>2, (b+1)>>4
+		ll, ml := int(a+uint(lls[li])&-la), int(b+2+uint(mls[mi])&-lb)
+		li += int(la)
+		mi += int(lb)
+		if d >= 16 && d <= op+ll && len(out)-op-ll-ml >= scPad {
+			*(*[16]byte)(out[op:]) = *(*[16]byte)(lits[lp:])
+			for k := 16; k < ll; k += 16 {
+				*(*[16]byte)(out[op+k:]) = *(*[16]byte)(lits[lp+k:])
+			}
 			lp += ll
-			q, s := out[op:op+ml], op-int(dist)
-			if int(dist) >= ml {
-				copy(q, out[s:])
-			} else {
-				for i := range q {
-					q[i] = out[s+i]
-				}
+			op += ll
+			*(*[16]byte)(out[op:]) = *(*[16]byte)(out[op-d:])
+			for k := 16; k < ml; k += 16 {
+				*(*[16]byte)(out[op+k:]) = *(*[16]byte)(out[op-d+k:])
 			}
 			op += ml
 			continue
 		}
-		*(*[16]byte)(out[op:]) = *(*[16]byte)(lits[lp:])
-		if ll > 16 {
-			copy(out[op+16:op+ll], lits[lp+16:])
+		if d > op+ll || d <= 0 {
+			return false
 		}
-		op += ll
+		copy(out[op:op+ll], lits[lp:])
 		lp += ll
-		s := op - int(dist)
-		binary.LittleEndian.PutUint64(out[op:], binary.LittleEndian.Uint64(out[s:]))
-		binary.LittleEndian.PutUint64(out[op+8:], binary.LittleEndian.Uint64(out[s+8:]))
-		if ml > 16 {
-			if int(dist) >= ml {
-				copy(out[op+16:op+ml], out[s+16:])
-			} else {
-				for i := 16; i < ml; i += 8 {
-					binary.LittleEndian.PutUint64(out[op+i:], binary.LittleEndian.Uint64(out[s+i:]))
-				}
+		op += ll
+		q, s := out[op:op+ml], out[op-d:]
+		op += ml
+		if d >= ml {
+			copy(q, s)
+			continue
+		}
+		if d >= 8 {
+			for len(q) >= 8 {
+				binary.LittleEndian.PutUint64(q, binary.LittleEndian.Uint64(s))
+				q, s = q[8:], s[8:]
 			}
 		}
-		op += ml
-	}
-	if nl-lp != len(out)-op || (bp+7)>>3 != uint(len(x)) {
-		return false
+		for i := range q {
+			q[i] = s[i]
+		}
 	}
 	copy(out[op:], lits[lp:nl])
 	return true
@@ -105859,8 +105927,8 @@ func scLower(h *xdHeader, f xdFrame, b []byte) *xdProg {
 			}
 		}
 	}
-	d.off, d.lens = scGrow(d.off, nv), scGrow(d.lens, nc)
-	vs, bs := d.off[:nv], d.lens[:nc]
+	d.cls[0], d.cls[1] = scGrow(d.cls[0], nv), scGrow(d.cls[1], nc)
+	vs, bs := d.cls[0][:nv], d.cls[1][:nc]
 	if b, ok = d.arr(vs, b); !ok {
 		return nil
 	}
@@ -124646,8 +124714,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "c1337b3349474372555a1d2f661dcd1df14037df5e34c5be21b9d6c15642268e",
-	'P': "c1337b3349474372555a1d2f661dcd1df14037df5e34c5be21b9d6c15642268e",
+	'O': "1b41052c402c6355e6e12b3fd1cb2cfa948d2b1bbfccb0b86c52d7b762975021",
+	'P': "1b41052c402c6355e6e12b3fd1cb2cfa948d2b1bbfccb0b86c52d7b762975021",
 	'R': "5be493c9ee66ecc5fabae90b2d6f8aaf83021961b0ae6dcdc759305d51a1de7d",
 	'S': "1ac6a9eefbdd4d2bc11656e7e94045342cca0966e55918fe718fc761102c2664",
 	'Z': "",
@@ -124659,7 +124727,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "8e5b14987228f71c05c8237311015452131e1a37bd622ae638950d5c1fc27492"
+const rgProducerSource = "8b23a8fecdb4bef94960ffe87d3331c065104fea0ecd70b269676ca4b7efb820"
 
 // END rgProducerSource
 
