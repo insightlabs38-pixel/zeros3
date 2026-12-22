@@ -71,6 +71,7 @@ ents = [
  ("ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies", "// 16g. ZN7 windowed model container"),
  ("Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs", "// 16i. Exact Brotli and LZ4 replay"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
+ ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]
 TESTS = [  # (header prefix) in the order of the Test map rows
  "// Shared test helpers", "// Store / format tests", "// SigV4 tests", "// CRC32 tests", "// End-to-end HTTP tests",

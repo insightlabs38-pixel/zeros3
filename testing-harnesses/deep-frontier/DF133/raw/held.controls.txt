@@ -1,0 +1,19 @@
+PUT	c	wall_ms=361	cpu_ms=210
+ctl-c-grid-fma adopt: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 40 ms)
+ctl-c-grid-fma put: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 40 ms)
+ctl-normals adopt: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 0 ms)
+ctl-normals put: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 30 ms)
+ctl-bounded-ints adopt: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 10 ms)
+ctl-bounded-ints put: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 30 ms)
+ctl-urandom adopt: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 10 ms)
+ctl-urandom put: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 10 ms)
+ctl-gzip adopt: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 0 ms)
+ctl-gzip put: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 0 ms)
+ctl-elf adopt: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 10 ms)
+ctl-elf put: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 0 ms)
+ctl-sine adopt: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 10 ms)
+ctl-sine put: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 30 ms)
+ctl-one-ulp adopt: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 10 ms)
+ctl-one-ulp put: status 409: {"code":"SourceMismatch","message":"the declared source does not generate the  (server cpu 20 ms)
+allocated before 37208064 after 37212160; features without source1
+read	total	c	cpu_ms=140	hwm_kb=42712

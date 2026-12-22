@@ -522,6 +522,7 @@ func TestDF133DeclarationRefused(t *testing.T) {
 		"wrong size":         {sourceRequest{Key: "new", SHA256: p.SHA256, Source: short}, "SourceMismatch"},
 		"wrong bytes, adopt": {sourceRequest{Key: "have", SHA256: p.SHA256, Source: wrong, Adopt: true}, "SourceMismatch"},
 		"other object":       {sourceRequest{Key: "other", SHA256: p.SHA256, Source: p.Source, Adopt: true}, "SourceMismatch"},
+		"zeros, adopt":       {sourceRequest{Key: "have", SHA256: p.SHA256, Source: SourceSpec{Segments: []SourceSegment{{Bytes: p.Size, Table: &SourceTable{Row: 1}}}}, Adopt: true}, "SourceMismatch"},
 		"absent object":      {sourceRequest{Key: "new", SHA256: p.SHA256, Source: p.Source, Adopt: true}, "NoSuchKey"},
 		"absent bucket":      {sourceRequest{Bucket: "nope", Key: "new", SHA256: p.SHA256, Source: p.Source}, "NoSuchBucket"},
 		"no digest":          {sourceRequest{Key: "new", Source: p.Source}, "InvalidArgument"},
@@ -687,7 +688,7 @@ func TestDF133CrashBeforeCommit(t *testing.T) {
 			}()
 			testHook = nil
 			if !fired {
-				t.Skip("hook not on this path")
+				t.Fatal("the hook is not on this path")
 			}
 			l.close()
 			l.open()

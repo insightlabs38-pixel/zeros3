@@ -127,6 +127,8 @@ func main() {
 		return b
 	}
 	switch cmd {
+	case "mkb":
+		do("PUT", arms[0].port, "/"+keys[0], nil, "")
 	case "put":
 		for _, a := range arms {
 			do("PUT", a.port, "/b", nil, "")

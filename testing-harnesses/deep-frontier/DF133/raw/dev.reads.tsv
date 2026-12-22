@@ -1,138 +1,138 @@
 range	key	bytes	cdc_first	cdc_med	cdc_p95	aa_first	aa_med	aa_p95	src_first	src_med	src_p95	(ms)
-range	arange-i8	12800320	1.380	0.410	0.813	1.062	0.407	0.727	0.987	0.182	0.341
-range	ramp-be-u2	3200048	0.377	0.153	0.272	0.369	0.152	0.278	0.869	0.179	0.317
-range	arange-neg-i4	6400096	0.414	0.412	1.065	0.358	0.405	1.035	0.382	0.174	0.318
-range	arange-f8	12800192	0.755	0.369	0.814	0.921	0.381	0.691	1.143	0.227	0.407
-range	arange-f4	6400096	0.707	0.445	0.804	0.627	0.477	0.710	0.553	0.219	0.315
-range	linspace-f8	12800320	0.765	0.563	0.839	0.632	0.581	1.030	1.411	0.271	0.429
-range	linspace-f4	6400224	0.593	0.524	0.928	0.462	0.508	1.081	0.971	0.304	0.425
-range	linspace-f4be	6400224	0.725	0.496	0.971	0.457	0.504	0.931	0.673	0.293	0.441
-range	mesh-xyz-f8	42034368	1.496	0.810	1.311	1.289	0.806	1.217	0.768	0.343	0.503
-range	mesh-x-only-f8	14011456	0.905	0.568	0.871	0.685	0.576	0.830	1.209	0.283	0.448
-range	cells-struct	42034368	1.025	0.582	0.987	0.735	0.604	1.061	0.821	0.340	0.428
-range	pattern	8000077	0.931	0.561	0.835	0.704	0.568	0.795	0.614	0.316	0.404
-range	numpy-pcg64-bytes	12800197	0.567	0.382	0.552	0.442	0.402	0.538	0.752	0.338	0.456
-range	numpy-pcg64-f8	12800320	0.629	0.350	0.499	0.479	0.373	0.569	0.535	0.301	0.414
-range	numpy-pcg64-f4	6400096	0.864	0.573	0.998	0.791	0.572	0.963	0.660	0.297	0.408
-range	numpy-pcg64-uniform	12800192	0.603	0.359	0.494	0.341	0.359	0.473	0.730	0.331	0.452
-range	numpy-pcg64-u1	12800197	0.724	0.366	0.518	0.531	0.377	0.539	0.585	0.330	0.510
-range	numpy-dxsm-bytes	12800197	0.607	0.387	0.623	0.387	0.383	0.583	0.541	0.328	0.491
-range	numpy-philox-bytes	12800197	0.686	0.356	0.502	0.296	0.360	0.520	0.803	0.343	0.539
-range	numpy-philox-carry-f8	12800192	0.702	0.369	0.587	0.404	0.361	0.524	0.646	0.270	0.424
-range	dump-mixed	7009384	0.683	0.567	1.141	0.650	0.557	1.210	0.648	0.305	0.454
-range	py-mt-randbytes	12800196	0.617	0.350	0.615	0.377	0.311	0.547	0.968	0.601	1.149
-range	py-mt-random-f8	12800192	0.803	0.387	0.708	0.543	0.368	0.525	0.929	0.593	1.090
-range	numpy-mt-f8	12800192	0.573	0.410	0.590	0.443	0.419	0.574	1.613	0.739	1.341
-range	numpy-mt-bytes	12800200	0.608	0.382	0.542	0.376	0.378	0.544	1.219	0.759	1.441
-range	py-mt-stream-r2	3200048	0.510	0.364	0.592	0.485	0.359	0.590	2.741	0.769	1.408
-range	java-splittable	12800197	0.507	0.383	0.500	0.335	0.379	0.615	0.902	0.312	0.443
-range	total	cdc	cpu_ms=1140	hwm_kb=83228
-range	total	aa	cpu_ms=1120	hwm_kb=83344
-range	total	src	cpu_ms=940	hwm_kb=23932
+range	arange-i8	12800320	1.767	0.652	1.465	1.719	0.598	1.170	1.129	0.243	0.440
+range	ramp-be-u2	3200048	0.849	0.259	0.471	0.848	0.232	0.429	2.206	0.272	0.372
+range	arange-neg-i4	6400096	0.652	0.553	1.421	0.674	0.602	1.645	0.708	0.316	0.431
+range	arange-f8	12800192	0.726	0.395	0.750	0.490	0.365	0.655	0.542	0.188	0.266
+range	arange-f4	6400096	0.721	0.478	0.728	0.661	0.525	0.838	0.429	0.177	0.278
+range	linspace-f8	12800320	0.817	0.568	0.914	0.634	0.584	0.923	0.666	0.181	0.322
+range	linspace-f4	6400224	0.640	0.476	0.868	0.449	0.482	0.827	0.852	0.172	0.250
+range	linspace-f4be	6400224	0.765	0.496	1.296	0.550	0.464	0.963	0.417	0.179	0.261
+range	mesh-xyz-f8	42034368	1.401	0.618	1.517	1.147	0.620	0.802	0.550	0.172	0.292
+range	mesh-x-only-f8	14011456	0.708	0.445	0.581	0.676	0.449	0.594	0.463	0.185	0.268
+range	cells-struct	42034368	0.737	0.479	0.865	0.767	0.474	0.830	1.090	0.177	0.277
+range	pattern	8000077	0.522	0.395	0.552	0.437	0.381	0.563	0.661	0.173	0.270
+range	numpy-pcg64-bytes	12800197	0.537	0.362	0.558	0.399	0.351	0.543	0.465	0.185	0.264
+range	numpy-pcg64-f8	12800320	0.694	0.426	0.641	0.590	0.427	0.588	0.564	0.253	0.376
+range	numpy-pcg64-f4	6400096	0.914	0.599	0.877	0.680	0.583	0.879	0.500	0.219	0.357
+range	numpy-pcg64-uniform	12800192	0.544	0.353	0.540	0.438	0.352	0.588	0.472	0.210	0.305
+range	numpy-pcg64-u1	12800197	0.666	0.321	0.503	0.418	0.332	0.548	0.459	0.190	0.280
+range	numpy-dxsm-bytes	12800197	0.537	0.340	0.529	0.464	0.341	0.524	0.656	0.224	0.363
+range	numpy-philox-bytes	12800197	0.499	0.319	0.472	0.293	0.337	0.482	0.460	0.163	0.258
+range	numpy-philox-carry-f8	12800192	0.595	0.351	2.047	0.509	0.368	0.615	1.046	0.194	0.286
+range	dump-mixed	7009384	0.624	0.611	1.393	0.768	0.568	1.167	0.457	0.218	0.478
+range	py-mt-randbytes	12800196	0.721	0.349	0.588	0.457	0.361	0.607	0.900	0.485	0.980
+range	py-mt-random-f8	12800192	0.547	0.429	0.585	0.567	0.428	0.617	1.132	0.561	1.119
+range	numpy-mt-f8	12800192	0.587	0.414	0.649	0.538	0.449	0.665	1.123	0.574	0.891
+range	numpy-mt-bytes	12800200	0.592	0.418	0.579	0.433	0.416	0.597	1.016	0.594	0.936
+range	py-mt-stream-r2	3200048	0.536	0.327	0.519	0.486	0.344	0.556	1.274	0.537	0.910
+range	java-splittable	12800197	0.442	0.386	0.592	0.433	0.388	0.649	0.492	0.238	0.362
+range	total	cdc	cpu_ms=1050	hwm_kb=84428
+range	total	aa	cpu_ms=1010	hwm_kb=80136
+range	total	src	cpu_ms=720	hwm_kb=23508
 range	key	bytes	cdc_first	cdc_med	cdc_p95	aa_first	aa_med	aa_p95	src_first	src_med	src_p95	(ms)
-range	arange-i8	12800320	4.704	4.229	8.193	4.989	3.882	9.217	2.948	2.218	2.713
-range	ramp-be-u2	3200048	1.298	1.529	4.182	1.457	1.488	7.688	5.409	5.993	10.383
-range	arange-neg-i4	6400096	5.722	4.634	8.014	5.305	4.486	7.504	5.059	2.842	3.885
-range	arange-f8	12800192	3.886	3.473	8.122	4.262	3.582	8.177	1.597	1.381	4.391
-range	arange-f4	6400096	4.588	5.538	11.875	5.762	5.607	11.056	3.849	3.950	10.507
-range	linspace-f8	12800320	5.147	5.211	7.080	5.085	4.878	5.947	2.270	1.781	2.653
-range	linspace-f4	6400224	4.737	4.769	9.476	4.639	4.457	5.546	4.979	2.936	5.774
-range	linspace-f4be	6400224	5.097	4.700	10.222	3.841	4.477	5.683	2.733	3.182	4.354
-range	mesh-xyz-f8	42034368	3.116	3.357	3.888	3.553	3.104	5.317	1.859	1.990	2.619
-range	mesh-x-only-f8	14011456	3.696	2.812	5.877	2.548	2.513	3.280	1.296	1.305	2.058
-range	cells-struct	42034368	3.396	2.853	4.415	5.001	2.981	5.381	1.577	1.989	2.419
-range	pattern	8000077	2.576	2.157	6.809	2.211	2.271	6.099	2.647	1.301	2.029
-range	numpy-pcg64-bytes	12800197	1.941	1.978	6.219	1.818	1.993	5.195	1.230	1.577	2.278
-range	numpy-pcg64-f8	12800320	1.944	2.136	7.869	2.286	2.062	2.438	1.586	2.030	6.737
-range	numpy-pcg64-f4	6400096	5.899	5.000	10.069	4.952	5.047	10.628	7.832	1.990	4.708
-range	numpy-pcg64-uniform	12800192	2.022	2.025	2.819	1.856	1.908	2.385	1.280	1.678	6.343
-range	numpy-pcg64-u1	12800197	2.114	2.026	7.843	1.866	1.893	3.459	1.189	1.508	2.212
-range	numpy-dxsm-bytes	12800197	2.033	1.889	4.139	2.380	1.937	2.819	1.329	1.173	1.871
-range	numpy-philox-bytes	12800197	2.366	1.835	2.376	2.051	1.938	2.755	2.210	1.760	2.210
-range	numpy-philox-carry-f8	12800192	1.927	2.112	2.745	6.411	2.169	4.216	2.305	2.086	2.903
-range	dump-mixed	7009384	4.306	4.885	6.629	5.941	5.145	9.542	1.887	2.082	2.608
-range	py-mt-randbytes	12800196	2.040	2.082	4.163	2.095	2.185	3.351	3.943	3.245	4.717
-range	py-mt-random-f8	12800192	2.203	2.148	7.490	1.874	2.176	2.926	4.022	3.691	5.043
-range	numpy-mt-f8	12800192	2.289	2.345	3.764	1.875	2.140	2.843	2.868	3.831	4.927
-range	numpy-mt-bytes	12800200	57.602	2.043	2.830	1.975	1.938	2.914	3.937	3.108	4.204
-range	py-mt-stream-r2	3200048	1.831	2.496	8.870	1.909	2.422	8.056	3.785	3.936	8.741
-range	java-splittable	12800197	2.101	2.103	3.943	2.206	2.054	3.145	2.190	1.630	3.460
-range	total	cdc	cpu_ms=1870	hwm_kb=114860
-range	total	aa	cpu_ms=1860	hwm_kb=116276
-range	total	src	cpu_ms=2060	hwm_kb=25828
+range	arange-i8	12800320	5.052	3.422	8.070	4.994	3.666	4.438	2.019	1.743	2.991
+range	ramp-be-u2	3200048	0.963	1.321	2.992	1.430	1.279	6.940	1.740	2.300	7.559
+range	arange-neg-i4	6400096	6.612	4.343	10.056	5.712	4.532	10.147	2.667	2.034	3.036
+range	arange-f8	12800192	3.089	2.958	6.745	3.067	3.746	6.326	1.201	1.355	2.450
+range	arange-f4	6400096	4.404	4.414	6.133	4.395	4.400	10.248	2.441	2.260	7.279
+range	linspace-f8	12800320	5.534	5.055	6.834	4.851	5.110	7.129	1.579	1.498	5.782
+range	linspace-f4	6400224	4.429	4.539	7.382	4.974	4.629	10.750	1.830	2.238	4.844
+range	linspace-f4be	6400224	4.826	5.061	10.753	4.812	4.980	9.590	2.287	2.202	4.402
+range	mesh-xyz-f8	42034368	2.671	3.183	4.038	2.655	3.290	4.862	1.490	1.713	2.381
+range	mesh-x-only-f8	14011456	2.983	2.315	2.867	2.220	2.222	2.862	1.505	1.302	3.295
+range	cells-struct	42034368	3.749	3.446	4.269	5.035	3.484	4.181	1.673	1.771	3.206
+range	pattern	8000077	2.228	2.038	2.591	2.944	2.110	3.335	1.269	1.337	2.215
+range	numpy-pcg64-bytes	12800197	2.287	2.103	7.593	2.964	2.032	2.793	1.182	1.608	2.100
+range	numpy-pcg64-f8	12800320	3.103	2.152	3.157	8.207	2.143	3.282	1.380	1.712	3.265
+range	numpy-pcg64-f4	6400096	5.180	4.741	8.514	5.307	4.370	6.092	2.965	2.050	5.430
+range	numpy-pcg64-uniform	12800192	2.392	2.169	7.779	2.291	2.027	2.835	1.640	1.688	2.556
+range	numpy-pcg64-u1	12800197	3.029	2.234	3.799	3.035	2.280	3.252	3.992	1.740	3.082
+range	numpy-dxsm-bytes	12800197	2.665	2.490	4.981	3.073	2.378	3.743	2.099	2.189	3.790
+range	numpy-philox-bytes	12800197	2.678	2.440	3.526	2.811	2.468	2.970	2.022	2.114	3.672
+range	numpy-philox-carry-f8	12800192	3.358	2.570	7.863	9.210	2.653	3.367	5.632	2.158	3.304
+range	dump-mixed	7009384	4.800	5.394	9.856	5.974	5.531	8.331	2.839	2.338	7.216
+range	py-mt-randbytes	12800196	3.185	2.535	7.667	3.275	2.548	4.153	2.681	2.563	4.407
+range	py-mt-random-f8	12800192	2.793	2.713	8.428	2.560	2.540	5.721	2.925	2.376	6.371
+range	numpy-mt-f8	12800192	3.356	2.908	10.073	2.838	2.893	7.865	2.318	2.784	4.301
+range	numpy-mt-bytes	12800200	4.145	2.636	7.776	86.484	2.748	4.571	2.450	2.754	7.364
+range	py-mt-stream-r2	3200048	2.743	3.298	9.688	3.882	3.010	8.678	10.826	3.519	9.093
+range	java-splittable	12800197	3.916	2.659	10.147	3.034	2.663	4.513	1.710	2.061	3.219
+range	total	cdc	cpu_ms=1930	hwm_kb=112516
+range	total	aa	cpu_ms=1980	hwm_kb=119976
+range	total	src	cpu_ms=2010	hwm_kb=27912
 read	key	bytes	cdc_first	cdc_med	aa_first	aa_med	src_first	src_med	(ms)
-read	arange-i8	12800320	106.711	32.652	91.721	30.235	63.133	37.162
-read	ramp-be-u2	3200048	3.875	7.781	3.091	8.153	8.365	11.812
-read	arange-neg-i4	6400096	39.770	16.525	19.935	18.846	26.821	21.138
-read	arange-f8	12800192	65.579	25.016	98.484	22.856	65.498	32.602
-read	arange-f4	6400096	14.210	27.885	16.181	31.972	38.384	20.585
-read	linspace-f8	12800320	40.928	29.563	27.777	27.662	57.193	29.452
-read	linspace-f4	6400224	13.947	19.268	17.150	17.654	13.906	17.077
-read	linspace-f4be	6400224	23.703	17.986	15.060	17.296	17.988	18.387
-read	mesh-xyz-f8	42034368	242.836	81.473	72.293	74.057	187.239	84.711
-read	mesh-x-only-f8	14011456	27.988	30.988	27.887	34.586	27.801	27.909
-read	cells-struct	42034368	201.183	79.089	73.404	117.276	194.101	91.121
-read	pattern	8000077	17.885	22.156	21.408	22.484	11.793	20.069
-read	numpy-pcg64-bytes	12800197	25.112	22.406	16.509	29.698	29.781	48.462
-read	numpy-pcg64-f8	12800320	58.451	19.958	19.445	20.380	30.342	32.809
-read	numpy-pcg64-f4	6400096	16.238	21.758	26.495	29.346	11.290	31.646
-read	numpy-pcg64-uniform	12800192	79.602	20.883	61.712	29.705	37.693	37.554
-read	numpy-pcg64-u1	12800197	19.456	22.129	36.932	19.905	92.692	31.109
-read	numpy-dxsm-bytes	12800197	30.097	31.762	22.904	24.303	31.124	45.834
-read	numpy-philox-bytes	12800197	37.415	20.518	20.390	26.326	32.771	41.865
-read	numpy-philox-carry-f8	12800192	50.600	32.209	21.926	18.879	33.523	33.051
-read	dump-mixed	7009384	20.433	16.176	31.893	17.577	15.242	15.780
-read	py-mt-randbytes	12800196	70.815	26.444	59.972	30.710	29.715	28.761
-read	py-mt-random-f8	12800192	16.777	32.652	24.811	24.478	40.420	30.291
-read	numpy-mt-f8	12800192	29.730	27.107	47.085	36.638	26.609	53.286
-read	numpy-mt-bytes	12800200	44.020	21.220	21.445	23.310	43.277	42.435
-read	py-mt-stream-r2	3200048	7.166	10.287	6.346	11.022	7.966	18.290
-read	java-splittable	12800197	100.721	22.022	17.985	26.494	118.865	43.105
-read	total	cdc	cpu_ms=4110	hwm_kb=196528
-read	total	aa	cpu_ms=4110	hwm_kb=207768
-read	total	src	cpu_ms=6640	hwm_kb=83540
-conc	size=4096	clients=1	round=0	cdc	req/s=2093	MB/s=9	p50=0.400	p99=1.114	cpu_ms=270	hwm_kb=196540
-conc	size=4096	clients=1	round=0	aa	req/s=2299	MB/s=9	p50=0.359	p99=1.003	cpu_ms=250	hwm_kb=207780
-conc	size=4096	clients=1	round=0	src	req/s=2628	MB/s=11	p50=0.307	p99=0.941	cpu_ms=210	hwm_kb=83540
-conc	size=4096	clients=1	round=1	aa	req/s=1928	MB/s=8	p50=0.435	p99=1.238	cpu_ms=300	hwm_kb=207880
-conc	size=4096	clients=1	round=1	src	req/s=2233	MB/s=9	p50=0.363	p99=1.184	cpu_ms=260	hwm_kb=83540
-conc	size=4096	clients=1	round=1	cdc	req/s=1952	MB/s=8	p50=0.435	p99=1.125	cpu_ms=300	hwm_kb=196608
-conc	size=4096	clients=1	round=2	src	req/s=2616	MB/s=11	p50=0.315	p99=1.023	cpu_ms=220	hwm_kb=83540
-conc	size=4096	clients=1	round=2	cdc	req/s=1899	MB/s=8	p50=0.442	p99=1.274	cpu_ms=310	hwm_kb=196680
-conc	size=4096	clients=1	round=2	aa	req/s=1938	MB/s=8	p50=0.432	p99=1.220	cpu_ms=310	hwm_kb=207984
-conc	size=4096	clients=4	round=0	cdc	req/s=7135	MB/s=29	p50=0.441	p99=1.509	cpu_ms=160	hwm_kb=196748
-conc	size=4096	clients=4	round=0	aa	req/s=6563	MB/s=27	p50=0.478	p99=1.849	cpu_ms=160	hwm_kb=208120
-conc	size=4096	clients=4	round=0	src	req/s=7642	MB/s=31	p50=0.349	p99=2.260	cpu_ms=130	hwm_kb=83540
-conc	size=4096	clients=4	round=1	aa	req/s=7039	MB/s=29	p50=0.441	p99=2.291	cpu_ms=180	hwm_kb=208140
-conc	size=4096	clients=4	round=1	src	req/s=7466	MB/s=31	p50=0.378	p99=1.571	cpu_ms=140	hwm_kb=83540
-conc	size=4096	clients=4	round=1	cdc	req/s=7499	MB/s=31	p50=0.420	p99=1.432	cpu_ms=150	hwm_kb=196984
-conc	size=4096	clients=4	round=2	src	req/s=7552	MB/s=31	p50=0.356	p99=2.355	cpu_ms=130	hwm_kb=83540
-conc	size=4096	clients=4	round=2	cdc	req/s=8134	MB/s=33	p50=0.388	p99=1.456	cpu_ms=160	hwm_kb=197044
-conc	size=4096	clients=4	round=2	aa	req/s=7786	MB/s=32	p50=0.397	p99=1.422	cpu_ms=140	hwm_kb=208164
-conc	size=4096	clients=16	round=0	cdc	req/s=14944	MB/s=61	p50=0.658	p99=4.429	cpu_ms=90	hwm_kb=197860
-conc	size=4096	clients=16	round=0	aa	req/s=11960	MB/s=49	p50=1.247	p99=3.757	cpu_ms=120	hwm_kb=208180
-conc	size=4096	clients=16	round=0	src	req/s=14484	MB/s=59	p50=0.792	p99=3.987	cpu_ms=100	hwm_kb=83540
-conc	size=4096	clients=16	round=1	aa	req/s=12418	MB/s=51	p50=1.128	p99=4.589	cpu_ms=110	hwm_kb=208184
-conc	size=4096	clients=16	round=1	src	req/s=15923	MB/s=65	p50=0.670	p99=4.490	cpu_ms=70	hwm_kb=83540
-conc	size=4096	clients=16	round=1	cdc	req/s=12986	MB/s=53	p50=0.963	p99=4.497	cpu_ms=110	hwm_kb=198364
-conc	size=4096	clients=16	round=2	src	req/s=12175	MB/s=50	p50=0.826	p99=5.358	cpu_ms=100	hwm_kb=83540
-conc	size=4096	clients=16	round=2	cdc	req/s=10795	MB/s=44	p50=1.111	p99=5.391	cpu_ms=140	hwm_kb=203408
-conc	size=4096	clients=16	round=2	aa	req/s=10602	MB/s=43	p50=1.267	p99=3.491	cpu_ms=140	hwm_kb=208184
-conc	size=0	clients=1	round=0	cdc	req/s=28	MB/s=371	p50=21.606	p99=144.836	cpu_ms=1040	hwm_kb=210540
-conc	size=0	clients=1	round=0	aa	req/s=37	MB/s=482	p50=15.761	p99=118.899	cpu_ms=1000	hwm_kb=208276
-conc	size=0	clients=1	round=0	src	req/s=34	MB/s=450	p50=25.506	p99=83.294	cpu_ms=1440	hwm_kb=83540
-conc	size=0	clients=1	round=1	aa	req/s=42	MB/s=522	p50=16.871	p99=75.438	cpu_ms=870	hwm_kb=208360
-conc	size=0	clients=1	round=1	src	req/s=35	MB/s=438	p50=26.121	p99=80.839	cpu_ms=1390	hwm_kb=83540
-conc	size=0	clients=1	round=1	cdc	req/s=45	MB/s=564	p50=14.747	p99=74.963	cpu_ms=810	hwm_kb=219708
-conc	size=0	clients=1	round=2	src	req/s=33	MB/s=394	p50=22.935	p99=205.298	cpu_ms=1340	hwm_kb=83540
-conc	size=0	clients=1	round=2	cdc	req/s=53	MB/s=624	p50=13.709	p99=62.567	cpu_ms=770	hwm_kb=220708
-conc	size=0	clients=1	round=2	aa	req/s=41	MB/s=484	p50=14.318	p99=217.372	cpu_ms=770	hwm_kb=208396
-conc	size=0	clients=4	round=0	cdc	req/s=55	MB/s=716	p50=43.243	p99=228.216	cpu_ms=760	hwm_kb=248192
-conc	size=0	clients=4	round=0	aa	req/s=85	MB/s=1095	p50=32.968	p99=132.593	cpu_ms=730	hwm_kb=230832
-conc	size=0	clients=4	round=0	src	req/s=62	MB/s=798	p50=48.636	p99=218.734	cpu_ms=1170	hwm_kb=152200
-conc	size=0	clients=4	round=1	aa	req/s=76	MB/s=953	p50=30.055	p99=178.368	cpu_ms=770	hwm_kb=246096
-conc	size=0	clients=4	round=1	src	req/s=66	MB/s=825	p50=41.030	p99=154.779	cpu_ms=1030	hwm_kb=153236
-conc	size=0	clients=4	round=1	cdc	req/s=88	MB/s=1096	p50=28.868	p99=137.168	cpu_ms=680	hwm_kb=253708
-conc	size=0	clients=4	round=2	src	req/s=82	MB/s=953	p50=43.732	p99=66.654	cpu_ms=900	hwm_kb=153236
-conc	size=0	clients=4	round=2	cdc	req/s=98	MB/s=1136	p50=33.156	p99=74.393	cpu_ms=590	hwm_kb=262168
-conc	size=0	clients=4	round=2	aa	req/s=100	MB/s=1158	p50=31.639	p99=65.285	cpu_ms=630	hwm_kb=257052
+read	arange-i8	12800320	155.700	86.632	77.718	42.210	37.363	48.877
+read	ramp-be-u2	3200048	4.661	4.648	5.336	5.404	8.351	7.785
+read	arange-neg-i4	6400096	54.390	21.490	18.786	24.818	14.631	22.848
+read	arange-f8	12800192	38.857	54.583	40.635	48.170	34.669	36.305
+read	arange-f4	6400096	15.403	21.357	16.304	31.763	50.426	21.030
+read	linspace-f8	12800320	86.508	34.921	41.238	28.351	20.168	40.482
+read	linspace-f4	6400224	21.959	17.768	16.757	15.528	16.647	14.065
+read	linspace-f4be	6400224	15.016	18.828	41.452	18.215	33.027	20.112
+read	mesh-xyz-f8	42034368	240.923	87.325	84.118	87.787	84.897	92.051
+read	mesh-x-only-f8	14011456	27.845	32.811	28.279	33.118	33.015	30.094
+read	cells-struct	42034368	208.229	104.702	84.070	86.605	168.620	102.656
+read	pattern	8000077	18.673	20.525	15.719	24.057	15.216	20.936
+read	numpy-pcg64-bytes	12800197	28.479	28.383	17.521	36.276	26.582	43.117
+read	numpy-pcg64-f8	12800320	25.815	37.274	17.594	44.232	38.105	29.173
+read	numpy-pcg64-f4	6400096	48.710	24.730	19.099	36.677	17.249	13.258
+read	numpy-pcg64-uniform	12800192	109.642	33.852	23.274	31.649	41.362	34.682
+read	numpy-pcg64-u1	12800197	49.320	43.623	70.658	24.419	26.083	45.437
+read	numpy-dxsm-bytes	12800197	60.664	49.040	42.447	25.043	69.749	31.428
+read	numpy-philox-bytes	12800197	40.401	37.300	81.139	39.570	41.699	38.549
+read	numpy-philox-carry-f8	12800192	47.384	40.141	91.035	43.882	53.054	33.563
+read	dump-mixed	7009384	25.525	18.897	20.014	19.269	13.578	16.870
+read	py-mt-randbytes	12800196	53.517	21.427	19.789	18.998	38.329	40.658
+read	py-mt-random-f8	12800192	61.171	32.309	19.863	37.256	32.761	35.437
+read	numpy-mt-f8	12800192	91.936	45.899	24.180	42.693	47.104	34.760
+read	numpy-mt-bytes	12800200	36.220	23.382	34.807	20.392	56.038	39.140
+read	py-mt-stream-r2	3200048	7.796	19.079	11.695	9.699	7.443	17.757
+read	java-splittable	12800197	79.556	26.475	19.386	53.385	42.181	35.116
+read	total	cdc	cpu_ms=4450	hwm_kb=189548
+read	total	aa	cpu_ms=4440	hwm_kb=189540
+read	total	src	cpu_ms=6260	hwm_kb=30804
+conc	size=4096	clients=1	round=0	cdc	req/s=2098	MB/s=9	p50=0.409	p99=1.112	cpu_ms=280	hwm_kb=189688
+conc	size=4096	clients=1	round=0	aa	req/s=2249	MB/s=9	p50=0.381	p99=1.023	cpu_ms=250	hwm_kb=189744
+conc	size=4096	clients=1	round=0	src	req/s=2701	MB/s=11	p50=0.309	p99=1.127	cpu_ms=210	hwm_kb=30804
+conc	size=4096	clients=1	round=1	aa	req/s=2056	MB/s=8	p50=0.418	p99=1.265	cpu_ms=280	hwm_kb=189808
+conc	size=4096	clients=1	round=1	src	req/s=3179	MB/s=13	p50=0.252	p99=0.998	cpu_ms=170	hwm_kb=30804
+conc	size=4096	clients=1	round=1	cdc	req/s=2228	MB/s=9	p50=0.379	p99=1.146	cpu_ms=250	hwm_kb=189752
+conc	size=4096	clients=1	round=2	src	req/s=2362	MB/s=10	p50=0.349	p99=1.085	cpu_ms=250	hwm_kb=30804
+conc	size=4096	clients=1	round=2	cdc	req/s=1926	MB/s=8	p50=0.439	p99=1.224	cpu_ms=310	hwm_kb=189836
+conc	size=4096	clients=1	round=2	aa	req/s=1843	MB/s=8	p50=0.456	p99=1.434	cpu_ms=320	hwm_kb=189884
+conc	size=4096	clients=4	round=0	cdc	req/s=6974	MB/s=29	p50=0.445	p99=1.391	cpu_ms=180	hwm_kb=190148
+conc	size=4096	clients=4	round=0	aa	req/s=6702	MB/s=27	p50=0.473	p99=1.904	cpu_ms=170	hwm_kb=189920
+conc	size=4096	clients=4	round=0	src	req/s=7402	MB/s=30	p50=0.401	p99=1.714	cpu_ms=130	hwm_kb=30804
+conc	size=4096	clients=4	round=1	aa	req/s=6118	MB/s=25	p50=0.505	p99=1.891	cpu_ms=200	hwm_kb=189952
+conc	size=4096	clients=4	round=1	src	req/s=7802	MB/s=32	p50=0.360	p99=1.535	cpu_ms=140	hwm_kb=30804
+conc	size=4096	clients=4	round=1	cdc	req/s=5911	MB/s=24	p50=0.540	p99=1.747	cpu_ms=210	hwm_kb=193068
+conc	size=4096	clients=4	round=2	src	req/s=7456	MB/s=31	p50=0.360	p99=2.021	cpu_ms=130	hwm_kb=30804
+conc	size=4096	clients=4	round=2	cdc	req/s=6837	MB/s=28	p50=0.472	p99=1.505	cpu_ms=190	hwm_kb=193116
+conc	size=4096	clients=4	round=2	aa	req/s=6466	MB/s=26	p50=0.474	p99=1.778	cpu_ms=180	hwm_kb=189960
+conc	size=4096	clients=16	round=0	cdc	req/s=9815	MB/s=40	p50=1.266	p99=6.813	cpu_ms=140	hwm_kb=193152
+conc	size=4096	clients=16	round=0	aa	req/s=9179	MB/s=38	p50=1.175	p99=7.236	cpu_ms=160	hwm_kb=189972
+conc	size=4096	clients=16	round=0	src	req/s=11758	MB/s=48	p50=0.874	p99=4.996	cpu_ms=110	hwm_kb=30804
+conc	size=4096	clients=16	round=1	aa	req/s=11390	MB/s=47	p50=1.158	p99=3.708	cpu_ms=140	hwm_kb=189972
+conc	size=4096	clients=16	round=1	src	req/s=13416	MB/s=55	p50=0.763	p99=4.473	cpu_ms=80	hwm_kb=30804
+conc	size=4096	clients=16	round=1	cdc	req/s=12349	MB/s=51	p50=1.046	p99=4.492	cpu_ms=110	hwm_kb=193156
+conc	size=4096	clients=16	round=2	src	req/s=14693	MB/s=60	p50=0.771	p99=3.774	cpu_ms=90	hwm_kb=30804
+conc	size=4096	clients=16	round=2	cdc	req/s=12480	MB/s=51	p50=1.188	p99=2.622	cpu_ms=130	hwm_kb=193164
+conc	size=4096	clients=16	round=2	aa	req/s=14214	MB/s=58	p50=0.994	p99=2.535	cpu_ms=110	hwm_kb=190012
+conc	size=0	clients=1	round=0	cdc	req/s=30	MB/s=393	p50=19.487	p99=142.034	cpu_ms=970	hwm_kb=198056
+conc	size=0	clients=1	round=0	aa	req/s=40	MB/s=522	p50=15.993	p99=81.508	cpu_ms=940	hwm_kb=202200
+conc	size=0	clients=1	round=0	src	req/s=37	MB/s=493	p50=21.787	p99=76.041	cpu_ms=1330	hwm_kb=33600
+conc	size=0	clients=1	round=1	aa	req/s=42	MB/s=521	p50=16.200	p99=77.295	cpu_ms=900	hwm_kb=202348
+conc	size=0	clients=1	round=1	src	req/s=40	MB/s=500	p50=22.106	p99=74.453	cpu_ms=1180	hwm_kb=33600
+conc	size=0	clients=1	round=1	cdc	req/s=35	MB/s=434	p50=16.491	p99=123.934	cpu_ms=880	hwm_kb=200752
+conc	size=0	clients=1	round=2	src	req/s=40	MB/s=473	p50=21.580	p99=82.048	cpu_ms=1240	hwm_kb=33600
+conc	size=0	clients=1	round=2	cdc	req/s=37	MB/s=432	p50=15.288	p99=252.182	cpu_ms=860	hwm_kb=200788
+conc	size=0	clients=1	round=2	aa	req/s=48	MB/s=565	p50=14.576	p99=68.585	cpu_ms=790	hwm_kb=202384
+conc	size=0	clients=4	round=0	cdc	req/s=70	MB/s=903	p50=38.866	p99=188.572	cpu_ms=770	hwm_kb=222604
+conc	size=0	clients=4	round=0	aa	req/s=86	MB/s=1107	p50=33.890	p99=156.751	cpu_ms=760	hwm_kb=224588
+conc	size=0	clients=4	round=0	src	req/s=65	MB/s=837	p50=38.094	p99=222.970	cpu_ms=900	hwm_kb=49792
+conc	size=0	clients=4	round=1	aa	req/s=71	MB/s=889	p50=35.267	p99=154.357	cpu_ms=810	hwm_kb=240968
+conc	size=0	clients=4	round=1	src	req/s=70	MB/s=870	p50=39.509	p99=151.733	cpu_ms=960	hwm_kb=54188
+conc	size=0	clients=4	round=1	cdc	req/s=80	MB/s=997	p50=30.238	p99=127.139	cpu_ms=780	hwm_kb=244836
+conc	size=0	clients=4	round=2	src	req/s=87	MB/s=1005	p50=43.562	p99=59.843	cpu_ms=830	hwm_kb=54188
+conc	size=0	clients=4	round=2	cdc	req/s=110	MB/s=1278	p50=30.707	p99=71.756	cpu_ms=590	hwm_kb=252884
+conc	size=0	clients=4	round=2	aa	req/s=99	MB/s=1149	p50=31.551	p99=84.477	cpu_ms=600	hwm_kb=261588

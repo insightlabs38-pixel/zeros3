@@ -1,0 +1,27 @@
+     11 "stored":"source"
+source store: 212992 bytes allocated
+Reuse:                   99.8%
+replicated (closure): 535 ms, 208896 bytes allocated
+read	total	closure	cpu_ms=520	hwm_kb=33968
+result           OK
+Reuse:                   0.0%
+replicated (chunks): 1013 ms, 93650944 bytes allocated
+read	total	chunks	cpu_ms=250	hwm_kb=52580
+result           OK
+Reuse:                   0.0%
+to a build without source1: 93655040 bytes allocated
+read	total	old	cpu_ms=310	hwm_kb=45920
+stored bytes    payload 56.76 MiB, bundle file 56.85 MiB (compression ratio 1.57x)
+bundle 59611589 bytes
+stored bytes    payload 56.76 MiB, bundle file 56.85 MiB (compression ratio 1.57x)
+bytes           89.08 MiB logical, 56.76 MiB payload read
+result           OK
+ZeroS3 remote init: configured
+}
+}
+}
+}
+read	total	restored	cpu_ms=520	hwm_kb=38584
+result           OK
+backup 245760, restored 221184 bytes allocated
+2026/12/22 14:57:39 zeros3: failed to open store: store: the store requires the "source1" feature, which this build does not support
