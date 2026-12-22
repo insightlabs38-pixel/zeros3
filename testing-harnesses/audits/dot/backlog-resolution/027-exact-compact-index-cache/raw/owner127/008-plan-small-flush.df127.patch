@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -121045,14 +121045,29 @@
+ 	if c.freshBytes == 0 && len(c.gone) == 0 && !merge {
+ 		return
+ 	}
+-	b := []byte(rgPlanSmallMagic)
+-	for _, name := range slices.Sorted(maps.Keys(c.small)) {
+-		if e := c.small[name]; merge || e.fresh {
+-			b = append(b, name[0])
+-			b, _ = hex.AppendDecode(b, []byte(name[1:]))
+-			b = binary.LittleEndian.AppendUint32(b, uint32(len(e.payload)))
+-			b = append(b, e.payload...)
++	// An incremental segment only emits fresh rows and tombstones. Do not
++	// allocate and sort the entire previously loaded working set merely to
++	// discard its old names. The byte accounting already includes row
++	// framing, so reserve a bounded size for the rows we actually emit.
++	size := c.freshBytes + 37*int64(len(c.gone))
++	if merge {
++		size = c.liveBytes
++	}
++	b := make([]byte, 0, 8+min(max(size, 0), rgPlanSmallMax))
++	b = append(b, rgPlanSmallMagic...)
++	names := slices.Sorted(func(yield func(string) bool) {
++		for name, e := range c.small {
++			if (merge || e.fresh) && !yield(name) {
++				return
++			}
+ 		}
++	})
++	for _, name := range names {
++		e := c.small[name]
++		b = append(b, name[0])
++		b, _ = hex.AppendDecode(b, []byte(name[1:]))
++		b = binary.LittleEndian.AppendUint32(b, uint32(len(e.payload)))
++		b = append(b, e.payload...)
+ 	}
+ 	old, oldBytes := c.segs, c.segBytes
+ 	if merge {

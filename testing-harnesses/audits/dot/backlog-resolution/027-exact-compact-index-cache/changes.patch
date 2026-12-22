@@ -1,0 +1,338 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108867,7 +108867,20 @@
+ 	}
+ 	c.mu.Unlock()
+ 	e.once.Do(func() {
+-		x, err := dwDcoreBuildIndex([][]byte{b}, p)
++		// Use the exact smaller representation only if a budget snapshot predicts
++		// it retains the new entry without evicting one the ordinary table would
++		// otherwise displace. The final charge is still checked under the lock.
++		compact := false
++		if len(b) < 1<<24-1 && p.valid() {
++			stock := dwDcoreTableBytes(int64(len(b)), p)
++			if stock >= 1<<20 {
++				c.mu.Lock()
++				room := c.budget - c.used - int64(cap(b))
++				compact = stock > room && stock/4*3 <= room
++				c.mu.Unlock()
++			}
++		}
++		x, err := dwDcoreBuildIndexMode([][]byte{b}, p, nil, compact)
+ 		c.mu.Lock()
+ 		defer c.mu.Unlock()
+ 		e.x, e.err = x, err
+@@ -108875,7 +108888,7 @@
+ 			delete(c.m, sha)
+ 			return
+ 		}
+-		e.cost = int64(len(x.table))*8 + int64(cap(b))
++		e.cost = x.tableBytes() + int64(cap(b))
+ 		if e.cost > c.budget {
+ 			delete(c.m, sha)
+ 			return
+@@ -132151,14 +132164,15 @@
+ // Index is an immutable anchor table over one or more base regions. It may be
+ // shared by concurrent Match calls and reused across targets.
+ type dwDcoreIndex struct {
+-	p      dwDcoreParams
+-	bases  [][]byte
+-	starts []int64 // virtual start of each base
+-	total  int64
+-	nbits  uint     // sampling: an anchor is kept when the top nbits of h*sampleK are zero
+-	table  []uint64 // tag<<posBits | (virtual offset + 1); 0 = empty
+-	tmask  uint64
+-	tshift uint
++	p       dwDcoreParams
++	bases   [][]byte
++	starts  []int64 // virtual start of each base
++	total   int64
++	nbits   uint     // sampling: an anchor is kept when the top nbits of h*sampleK are zero
++	table   []uint64 // tag<<posBits | (virtual offset + 1); 0 = empty
++	table48 []byte   // exact packed 24-bit offset + full 24-bit tag, small cached bases only
++	tmask   uint64
++	tshift  uint
+ 	// Stats from the build (not used for correctness).
+ 	Anchors, Dropped int
+ 	touch            uint64 // insertMixed's prefetch loads land here (unused)
+@@ -132196,6 +132210,10 @@
+ // dwDcoreBuildIndexInto is BuildIndex reusing *recycle (a table no index uses any more) when it is large enough
+ // (DF43). The table is cleared first, so the index is the one BuildIndex builds; *recycle is taken (set to nil).
+ func dwDcoreBuildIndexInto(bases [][]byte, p dwDcoreParams, recycle *[]uint64) (*dwDcoreIndex, error) {
++	return dwDcoreBuildIndexMode(bases, p, recycle, false)
++}
++
++func dwDcoreBuildIndexMode(bases [][]byte, p dwDcoreParams, recycle *[]uint64, compact bool) (*dwDcoreIndex, error) {
+ 	if !p.valid() || len(bases) > dwDcore_maxBases {
+ 		return nil, dwDcoreErrParams
+ 	}
+@@ -132211,7 +132229,9 @@
+ 	for x.nbits = uint(p.MinSampleBits); x.total>>x.nbits > int64(p.MaxAnchors); x.nbits++ {
+ 	}
+ 	tbits := x.tableBits()
+-	if recycle != nil && len(*recycle) >= 1<<tbits {
++	if compact && total < 1<<24-1 && recycle == nil {
++		x.table48 = make([]byte, 6<<tbits)
++	} else if recycle != nil && len(*recycle) >= 1<<tbits {
+ 		x.table = (*recycle)[:1<<tbits]
+ 		clear(x.table)
+ 	} else {
+@@ -132306,6 +132326,17 @@
+ // batch: those loads are independent, so their cache misses are in flight together (a software prefetch; the
+ // sum only keeps them from being dropped), and the inserts that follow find their lines cached.
+ func (x *dwDcoreIndex) insertMixed(ms []uint64, offs []int64) {
++	if len(x.table48) > 0 {
++		var touch uint64
++		for _, m := range ms {
++			touch += uint64(x.low48(m >> x.tshift))
++		}
++		x.touch += touch
++		for j, m := range ms {
++			x.insertM48(m, offs[j])
++		}
++		return
++	}
+ 	var touch uint64
+ 	for _, m := range ms {
+ 		touch += x.table[m>>x.tshift]
+@@ -132343,6 +132374,46 @@
+ 	x.Dropped++
+ }
+ 
++// Retained table byte accounting is exact for either representation.
++func (x *dwDcoreIndex) tableBytes() int64 { return int64(len(x.table))*8 + int64(len(x.table48)) }
++func (x *dwDcoreIndex) low48(i uint64) uint32 {
++	at := i * 6
++	return binary.LittleEndian.Uint32(x.table48[at : at+6])
++}
++func (x *dwDcoreIndex) high48(i uint64) uint16 {
++	at := i * 6
++	return binary.LittleEndian.Uint16(x.table48[at+4 : at+6])
++}
++func (x *dwDcoreIndex) set48(i uint64, lo uint32, hi uint16) {
++	at := i * 6
++	binary.LittleEndian.PutUint32(x.table48[at:at+6], lo)
++	binary.LittleEndian.PutUint16(x.table48[at+4:at+6], hi)
++}
++func (x *dwDcoreIndex) insertM48(m uint64, off int64) {
++	slot := m >> x.tshift
++	tag := uint32(m>>8) & 0xffffff
++	n := 0
++	for probe := 0; probe < x.p.MaxProbe; probe++ {
++		e := x.low48(slot)
++		if e == 0 {
++			if n >= x.p.Slots {
++				break
++			}
++			x.set48(slot, (tag&255)<<24|uint32(off+1), uint16(tag>>8))
++			x.Anchors++
++			return
++		}
++		if e>>24 == tag&255 && x.high48(slot) == uint16(tag>>8) {
++			n++
++			if n >= x.p.Slots {
++				break
++			}
++		}
++		slot = (slot + 1) & x.tmask
++	}
++	x.Dropped++
++}
++
+ // locate maps a virtual offset to (base, offset).
+ func (x *dwDcoreIndex) locate(v int64) (int, int64) {
+ 	bi := 0
+@@ -132417,7 +132488,7 @@
+ 		}
+ 	}
+ 	hb, hoff, hend := -1, int64(0), 0 // previous COPY: base, base end, target end
+-	if len(t) >= w && len(x.table) > 0 {
++	if len(t) >= w && (len(x.table) > 0 || len(x.table48) > 0) {
+ 		h := x.hash0(t)
+ 		for i := 0; i+w <= len(t); {
+ 			n, back, bi, off := 0, 0, 0, int64(0)
+@@ -132529,6 +132600,9 @@
+ // bestNear scores a candidate farther than dwDcoreNearRadius from the virtual offset hint (or any candidate
+ // without a hint) loc bytes below its length; loc = 0 is best.
+ func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
++	if len(x.table48) > 0 {
++		return x.bestNear48(t, i, lo, h, hint, loc, dc)
++	}
+ 	m := dwDcore_mix64(h)
+ 	slot := m >> x.tshift
+ 	tag := (m >> 8) & 0xffffff
+@@ -132543,6 +132617,44 @@
+ 			b, o := x.locate(v)
+ 			f, bk, ok := dc.get(v-int64(i), i)
+ 			if !ok {
++				src := x.bases[b]
++				f = dwDcore_commonPrefix(src[o:], t[i:])
++				if f >= x.p.Window {
++					bk = min(i-lo, int(o))
++					bk = dwDcore_commonSuffix(src[int(o)-bk:o], t[i-bk:i])
++					dc.put(v-int64(i), i-bk, i+f)
++				}
++			}
++			if f >= x.p.Window {
++				sc := f + bk
++				if loc > 0 && (hint < 0 || v-hint > dwDcoreNearRadius || hint-v > dwDcoreNearRadius) {
++					sc -= loc
++				}
++				if sc > score {
++					score, n, back, bi, off = sc, f+bk, bk, b, o-int64(bk)
++				}
++			}
++		}
++		slot = (slot + 1) & x.tmask
++	}
++	return
++}
++
++func (x *dwDcoreIndex) bestNear48(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
++	m := dwDcore_mix64(h)
++	slot := m >> x.tshift
++	tag := uint32(m>>8) & 0xffffff
++	score := 0
++	for probe := 0; probe < x.p.MaxProbe; probe++ {
++		e := x.low48(slot)
++		if e == 0 {
++			break
++		}
++		if e>>24 == tag&255 && x.high48(slot) == uint16(tag>>8) {
++			v := int64(e&0xffffff) - 1
++			b, o := x.locate(v)
++			f, bk, ok := dc.get(v-int64(i), i)
++			if !ok {
+ 				src := x.bases[b]
+ 				f = dwDcore_commonPrefix(src[o:], t[i:])
+ 				if f >= x.p.Window {
+--- /dev/null
++++ b/zeros3_backlog_index_cache_test.go
+@@ -0,0 +1,127 @@
++package main
++
++import (
++	"crypto/sha256"
++	"math/rand/v2"
++	"reflect"
++	"sync"
++	"testing"
++)
++
++func TestBacklogExactCompactCacheAdmission(t *testing.T) {
++	a := backlogIndexCacheBytes(991, 128<<10)
++	b := backlogIndexCacheBytes(992, 128<<10)
++	p := dwDcoreDefaultParams()
++	p.MaxAnchors = 1 << 16
++	stock := dwDcoreTableBytes(int64(len(a)), p)
++	budget := stock + int64(cap(a)) + stock/4*3 + int64(cap(b))
++	c := &authIdxCache{budget: budget, m: map[[32]byte]*authIdxEnt{}}
++	x, e := c.get(sha256.Sum256(a), a, p)
++	if e != nil {
++		t.Fatal(e)
++	}
++	y, e := c.get(sha256.Sum256(b), b, p)
++	if e != nil {
++		t.Fatal(e)
++	}
++	if len(x.table48) != 0 || len(y.table48) == 0 || len(c.m) != 2 || c.used != budget {
++		t.Fatalf("cache charge/admission %d/%d entries=%d", c.used, budget, len(c.m))
++	}
++	ref, e := dwDcoreBuildIndex([][]byte{b}, p)
++	if e != nil {
++		t.Fatal(e)
++	}
++	if ref.Anchors != y.Anchors || ref.Dropped != y.Dropped || y.tableBytes() != stock/4*3 {
++		t.Fatal("index geometry differs")
++	}
++	for i, v := range ref.table {
++		low := y.low48(uint64(i))
++		tag := uint64(low>>24) | uint64(y.high48(uint64(i)))<<8
++		if uint64(low&0xffffff)|tag<<dwDcore_posBits != v {
++			t.Fatalf("entry %d differs", i)
++		}
++	}
++	for _, loc := range []int{0, 64, 256} {
++		if !reflect.DeepEqual(ref.MatchLocal(a, loc), y.MatchLocal(a, loc)) {
++			t.Fatal("operations differ")
++		}
++	}
++	if got, e := c.get(sha256.Sum256(a), a, p); e != nil || got != x {
++		t.Fatal("first index was evicted")
++	}
++	if got, e := c.get(sha256.Sum256(b), b, p); e != nil || got != y {
++		t.Fatal("second index was evicted")
++	}
++}
++
++func backlogIndexCacheBytes(seed uint64, n int) []byte {
++	r := rand.New(rand.NewPCG(seed, 37))
++	b := make([]byte, n)
++	for i := range b {
++		b[i] = byte(r.Uint32())
++	}
++	return b
++}
++
++func TestBacklogCompactCacheConcurrent(t *testing.T) {
++	p := dwDcoreDefaultParams()
++	p.MaxAnchors = 1 << 16
++	var data, targets [][]byte
++	var sums [][32]byte
++	var want [][]dwDcoreOp
++	for i := range 4 {
++		b := backlogIndexCacheBytes(uint64(i+100), 128<<10)
++		target := append([]byte(nil), b...)
++		for j := 100; j < len(target); j += 1999 {
++			target[j] ^= 17
++		}
++		x, e := dwDcoreBuildIndex([][]byte{b}, p)
++		if e != nil {
++			t.Fatal(e)
++		}
++		data = append(data, b)
++		targets = append(targets, target)
++		sums = append(sums, sha256.Sum256(b))
++		want = append(want, x.MatchLocal(target, 64))
++	}
++	stock := dwDcoreTableBytes(int64(len(data[0])), p)
++	budget := stock + int64(cap(data[0])) + stock/4*3 + int64(cap(data[1]))
++	c := &authIdxCache{budget: budget, m: map[[32]byte]*authIdxEnt{}}
++	for i := range 2 {
++		if _, e := c.get(sums[i], data[i], p); e != nil {
++			t.Fatal(e)
++		}
++	}
++	if len(c.m[sums[1]].x.table48) == 0 {
++		t.Fatal("compact path not exercised")
++	}
++	var wg sync.WaitGroup
++	for worker := range 4 {
++		wg.Add(1)
++		go func(w int) {
++			defer wg.Done()
++			for j := range 12 {
++				i := (j + w) % len(data)
++				x, e := c.get(sums[i], data[i], p)
++				if e != nil {
++					t.Errorf("cache: %v", e)
++					return
++				}
++				if !reflect.DeepEqual(x.MatchLocal(targets[i], 64), want[i]) {
++					t.Error("concurrent match differs")
++					return
++				}
++			}
++		}(worker)
++	}
++	wg.Wait()
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	var total int64
++	for _, e := range c.m {
++		total += e.cost
++	}
++	if total != c.used || total > budget || len(c.order) != len(c.m) {
++		t.Fatal("cache budget differs")
++	}
++}

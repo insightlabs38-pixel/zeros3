@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeIndexCache
+    zeros3_backlog_index_cache_lab_test.go:34: default-boundary source slices 3145728 4194304
+=== RUN   TestBacklogNativeIndexCache/50331648/two-local
+    zeros3_backlog_index_cache_lab_test.go:81: budget=50331648 shape=two-local builds=8 entries=1 peak-charge=37748736 elapsed=1.247382948s allocated=202804688 mallocs=16498 GC=4 digest=ad88ec52440ed8349566bc729caa6bf48ee01c0e005a1452b495d5f3db76a548
+=== RUN   TestBacklogNativeIndexCache/50331648/three-rotating
+    zeros3_backlog_index_cache_lab_test.go:81: budget=50331648 shape=three-rotating builds=9 entries=1 peak-charge=42299436 elapsed=612.649034ms allocated=202839320 mallocs=16705 GC=4 digest=1a7ae84f80d68e25847704d9683a455a7ba9c9bf73d2b21fb43cdd36a8d04385
+=== RUN   TestBacklogNativeIndexCache/50331648/burst
+    zeros3_backlog_index_cache_lab_test.go:81: budget=50331648 shape=burst builds=5 entries=1 peak-charge=42299436 elapsed=495.724397ms allocated=119282528 mallocs=20212 GC=3 digest=7483c296f71e252281d1f95dbefef817ee356a44a06028b2ed16b77a0c39d5f3
+--- PASS: TestBacklogNativeIndexCache (2.41s)
+    --- PASS: TestBacklogNativeIndexCache/50331648/two-local (1.26s)
+    --- PASS: TestBacklogNativeIndexCache/50331648/three-rotating (0.63s)
+    --- PASS: TestBacklogNativeIndexCache/50331648/burst (0.50s)
+PASS
+exit=0

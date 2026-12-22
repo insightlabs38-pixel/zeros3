@@ -1,0 +1,22 @@
+=== RUN   TestBacklogNativeIndexCache
+=== RUN   TestBacklogNativeIndexCache/41943040/two-local
+    zeros3_backlog_index_cache_lab_test.go:73: budget=41943040 shape=two-local builds=8 entries=1 peak-charge=22352026 elapsed=868.445946ms allocated=135068760 mallocs=11846 GC=3 digest=c8544524365af90c3802c530aa0cca9b90a1870fd73aeef64814a4a33cf70ef1
+=== RUN   TestBacklogNativeIndexCache/41943040/three-rotating
+    zeros3_backlog_index_cache_lab_test.go:73: budget=41943040 shape=three-rotating builds=9 entries=1 peak-charge=22376492 elapsed=405.600749ms allocated=152050168 mallocs=14852 GC=4 digest=50c3538f97a67094cd32423e00882f36621938998e909a134c96dac40286197e
+=== RUN   TestBacklogNativeIndexCache/41943040/burst
+    zeros3_backlog_index_cache_lab_test.go:73: budget=41943040 shape=burst builds=5 entries=1 peak-charge=22376492 elapsed=215.164257ms allocated=85080824 mallocs=17246 GC=2 digest=4d117a3023780bfcebb4029c3b719d76a03a3c89800cd9b46aa9419ee89d3660
+=== RUN   TestBacklogNativeIndexCache/50331648/two-local
+    zeros3_backlog_index_cache_lab_test.go:73: budget=50331648 shape=two-local builds=2 entries=2 peak-charge=44642987 elapsed=105.082589ms allocated=34407456 mallocs=11795 GC=1 digest=c8544524365af90c3802c530aa0cca9b90a1870fd73aeef64814a4a33cf70ef1
+=== RUN   TestBacklogNativeIndexCache/50331648/three-rotating
+    zeros3_backlog_index_cache_lab_test.go:73: budget=50331648 shape=three-rotating builds=9 entries=2 peak-charge=44728518 elapsed=433.285186ms allocated=152049872 mallocs=14846 GC=3 digest=50c3538f97a67094cd32423e00882f36621938998e909a134c96dac40286197e
+=== RUN   TestBacklogNativeIndexCache/50331648/burst
+    zeros3_backlog_index_cache_lab_test.go:73: budget=50331648 shape=burst builds=5 entries=2 peak-charge=44728518 elapsed=207.668404ms allocated=85081192 mallocs=17250 GC=2 digest=4d117a3023780bfcebb4029c3b719d76a03a3c89800cd9b46aa9419ee89d3660
+--- PASS: TestBacklogNativeIndexCache (2.33s)
+    --- PASS: TestBacklogNativeIndexCache/41943040/two-local (0.88s)
+    --- PASS: TestBacklogNativeIndexCache/41943040/three-rotating (0.43s)
+    --- PASS: TestBacklogNativeIndexCache/41943040/burst (0.23s)
+    --- PASS: TestBacklogNativeIndexCache/50331648/two-local (0.12s)
+    --- PASS: TestBacklogNativeIndexCache/50331648/three-rotating (0.45s)
+    --- PASS: TestBacklogNativeIndexCache/50331648/burst (0.22s)
+PASS
+exit=0
