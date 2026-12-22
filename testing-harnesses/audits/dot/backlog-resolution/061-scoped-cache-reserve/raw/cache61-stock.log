@@ -1,0 +1,9 @@
+=== RUN   TestBacklogCacheScopedReserve61
+=== RUN   TestBacklogCacheScopedReserve61/oversize
+    zeros3_backlog_cache_reserve_test.go:82: mode=oversize initial=1474560 retained=2 skipped=1 evicted=38 after=73728 next-written=1
+=== RUN   TestBacklogCacheScopedReserve61/many-feasible
+    zeros3_backlog_cache_reserve_test.go:82: mode=many-feasible initial=1474560 retained=2 skipped=100 evicted=38 after=73728 next-written=1
+--- PASS: TestBacklogCacheScopedReserve61 (0.02s)
+    --- PASS: TestBacklogCacheScopedReserve61/oversize (0.01s)
+    --- PASS: TestBacklogCacheScopedReserve61/many-feasible (0.01s)
+PASS

@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -125360,7 +125360,7 @@
+ 	scanned bool
+ 	old     []rgPlanEnt
+ 	total   int64 // allocated bytes (st_blocks) of the entries
+-	skipped int64 // bytes room refused this pass
++	skipped int64 // largest individually feasible entry refused by the budget
+ 	mu      sync.Mutex
+ 	used    map[string]bool // entries this pass read or wrote (timestamps may be coarse)
+ 	wrote   map[string]bool
+@@ -126055,7 +126055,13 @@
+ 	}
+ 	if c.total+n > c.budget || !cacheSpare(filepath.Dir(c.dir), n) {
+ 		c.st.Skipped++
+-		c.skipped += n
++		// A scoped pass cannot tell which unused entries belong to other
++		// families. Reserve one feasible future admission, not its entire
++		// refused working set. An entry larger than the budget can never
++		// benefit from speculative eviction.
++		if c.total+n > c.budget && n <= c.budget {
++			c.skipped = max(c.skipped, n)
++		}
+ 		return false
+ 	}
+ 	c.total += n
+@@ -126071,8 +126077,8 @@
+ //   - all of them after a complete pass (whole store, nothing deferred or capped): such a pass looks up
+ //     the analysis of every live content and base list, so an entry it did not touch belongs to pruned
+ //     contents, superseded base lists, another executable or another policy, and no pass reads it again;
+-//   - otherwise down to the budget less the bytes room refused, so the next pass can write what this one
+-//     could not (a scoped pass cannot tell dead entries from other families' live ones);
++//   - otherwise reserve the largest individually feasible budget-refused entry, so a subsequent slice can
++//     admit one without discarding unrelated families for a working set larger than the budget;
+ //   - and while the filesystem is short of the space disposable state may use (cacheSpare).
+ //
+ // DF125: small entries follow the same rule for a complete pass and are kept otherwise, and a converged family
