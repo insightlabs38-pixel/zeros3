@@ -1,0 +1,222 @@
+DF137 screens on development stores (engine DF135). Copied from the runs; bytes.
+
+== census: packs over 40 KB
+base-certmgr-crd map[FORMAT.json:479 LOCK:0 bodies:5422 journal:10446 packs:124747 plan-cache:376690 segments.lock:0 tiers:208]
+  file   114101 recs    55 raw   1371874 | pages    91454->  15852 (xz solid   10572) | rel   17 raw  1286958 copies   84877 lits  162043 ->   74477 | other raw    84916 ->   19748 dict 0 | rec+index 4024 | xz all 46748
+base-cldr-dates map[FORMAT.json:417 LOCK:0 journal:170866 packs:1288383 plan-cache:3047322 segments.lock:0 tiers:208]
+  file  1288383 recs  2099 raw  19458213 | pages  2968035-> 296793 (xz solid  151136) | rel  876 raw 17472425 copies  734383 lits  418624 ->  634954 | other raw  1985788 ->  207636 dict 0 | rec+index 149000 | xz all 564076
+base-crossplane-crd map[FORMAT.json:468 LOCK:0 bodies:1307 chunks:11929 journal:19691 packs:114308 plan-cache:169210 segments.lock:0 tiers:208]
+  file   114308 recs   128 raw   1217838 | pages   186526->  28439 (xz solid   18816) | rel   43 raw   987804 copies   23918 lits   51690 ->   38356 | other raw   230034 ->   38321 dict 0 | rec+index 9192 | xz all 60172
+base-gateway-crd map[FORMAT.json:461 LOCK:0 bodies:16935 chunks:24473 journal:25401 packs:216639 plan-cache:830071 segments.lock:0 tiers:208]
+  file   161733 recs   184 raw   2661777 | pages   457460->  89304 (xz solid   47136) | rel   72 raw  2648041 copies   37929 lits   18011 ->   45408 | other raw    13736 ->   13477 dict 0 | rec+index 13544 | xz all 70112
+  file    54906 recs    41 raw     52130 | pages        0->      0 (xz solid       0) | rel    0 raw        0 copies       0 lits       0 ->       0 | other raw    52130 ->   52038 dict 0 | rec+index 2868 | xz all 48564
+base-k8sapi-data map[FORMAT.json:399 LOCK:0 journal:39998 packs:175176 plan-cache:276028 segments.lock:0 tiers:208]
+  file   175176 recs   370 raw   3365889 | pages   282929->  41602 (xz solid   19644) | rel  132 raw  3343219 copies  168877 lits   11032 ->   86716 | other raw    22670 ->   21006 dict 0 | rec+index 25852 | xz all 40264
+base-keda-crd map[FORMAT.json:468 LOCK:0 bodies:1469 chunks:9578 journal:10806 packs:91346 plan-cache:177504 segments.lock:0 tiers:208]
+  file    91346 recs    68 raw   1042235 | pages   149835->  21607 (xz solid   14892) | rel   31 raw   857398 copies   27000 lits   49512 ->   35425 | other raw   184837 ->   29270 dict 0 | rec+index 5044 | xz all 49436
+base-promop-crd map[FORMAT.json:461 LOCK:0 bodies:12197 chunks:2320 journal:14283 packs:279798 plan-cache:813729 segments.lock:0 tiers:208]
+  file   258534 recs   105 raw   6338579 | pages  1012871-> 164682 (xz solid   86320) | rel   58 raw  6327996 copies  193900 lits   15249 ->   73941 | other raw    10583 ->   10583 dict 0 | rec+index 9328 | xz all 106668
+base-tfjscore-flavours map[FORMAT.json:479 LOCK:0 bodies:10153 chunks:33866 journal:42980 packs:1533361 plan-cache:3249886 segments.lock:0 tiers:208]
+  file   879979 recs    59 raw   4892450 | pages        0->      0 (xz solid       0) | rel    0 raw        0 copies       0 lits       0 ->       0 | other raw  4892450 ->  875887 dict 0 | rec+index 4092 | xz all 313124
+  file   639215 recs   349 raw   2446140 | pages    27437->  10479 (xz solid    9568) | rel   44 raw   362745 copies    4539 lits  239466 ->   96212 | other raw  2083395 ->  508644 dict 0 | rec+index 23880 | xz all 381820
+base-vue-dist map[FORMAT.json:452 LOCK:0 bodies:7993 chunks:63420 journal:11548 packs:563286 plan-cache:1583031 segments.lock:0 tiers:208]
+  file    56614 recs    16 raw     55446 | pages        0->      0 (xz solid       0) | rel    0 raw        0 copies       0 lits       0 ->       0 | other raw    55446 ->   55446 dict 0 | rec+index 1168 | xz all 53100
+  file   506672 recs    88 raw   1786391 | pages        0->      0 (xz solid       0) | rel    0 raw        0 copies       0 lits       0 ->       0 | other raw  1786391 ->  500608 dict 0 | rec+index 6064 | xz all 245040
+
+== second levels: page hierarchies (depth 1 = none) and dictionaries over programs
+base-certmgr-crd recs 55 had true | alone 12196 pages 16140 rel now 82224 cols 80485 (parts: litlen 5142 skel 26479 lits 43190) dict 77094 (apart: skel 25017 lits 31735)
+    pages 32K depth 1: 16140 levels [3] closure 1.1 pages
+    pages 32K depth 2: 14063 levels [1 2] closure 1.8 pages
+    pages 32K depth 3: 13709 levels [1 1 1] closure 2.1 pages
+    pages 32K depth 5: 13709 levels [1 1 1 0 0] closure 2.1 pages
+    pages 64K depth 1: 14528 levels [2] closure 1.4 pages
+    pages 64K depth 2: 12848 levels [1 1] closure 2.1 pages
+    pages 64K depth 3: 12848 levels [1 1 0] closure 2.1 pages
+    pages 64K depth 5: 12848 levels [1 1 0 0 0] closure 2.1 pages
+base-cldr-dates recs 2099 had true | alone 299235 pages 305529 rel now 523687 cols 491259 (parts: litlen 36729 skel 404999 lits 58294) dict 303955 (apart: skel 225828 lits 51949)
+    pages 32K depth 1: 305529 levels [91] closure 1.0 pages
+    pages 32K depth 2: 301404 levels [82 9] closure 5.1 pages
+    pages 32K depth 3: 301267 levels [82 1 8] closure 6.0 pages
+    pages 32K depth 5: 301330 levels [82 1 1 1 6] closure 6.6 pages
+    pages 64K depth 1: 282350 levels [46] closure 1.0 pages
+    pages 64K depth 2: 280689 levels [44 2] closure 2.6 pages
+    pages 64K depth 3: 280284 levels [44 1 1] closure 2.8 pages
+    pages 64K depth 5: 280284 levels [44 1 1 0 0] closure 2.8 pages
+base-crossplane-crd recs 128 had true | alone 39974 pages 29015 rel now 38145 cols 37057 (parts: litlen 3066 skel 15186 lits 17131) dict 31907 (apart: skel 11739 lits 16674)
+    pages 32K depth 1: 29015 levels [6] closure 1.1 pages
+    pages 32K depth 2: 28341 levels [5 1] closure 1.2 pages
+    pages 32K depth 3: 27210 levels [4 1 1] closure 1.6 pages
+    pages 32K depth 5: 27210 levels [4 1 1 0 0] closure 1.6 pages
+    pages 64K depth 1: 25910 levels [3] closure 1.1 pages
+    pages 64K depth 2: 25910 levels [3 0] closure 1.1 pages
+    pages 64K depth 3: 25910 levels [3 0 0] closure 1.1 pages
+    pages 64K depth 5: 25910 levels [3 0 0 0 0] closure 1.1 pages
+base-gateway-crd recs 184 had true | alone 13491 pages 90648 rel now 44927 cols 42835 (parts: litlen 3371 skel 29642 lits 9805) dict 24991 (apart: skel 15234 lits 8980)
+    pages 32K depth 1: 90648 levels [14] closure 1.0 pages
+    pages 32K depth 2: 81677 levels [7 7] closure 3.4 pages
+    pages 32K depth 3: 82273 levels [6 1 7] closure 3.7 pages
+    pages 32K depth 5: 80011 levels [6 1 1 1 5] closure 4.4 pages
+    pages 64K depth 1: 83615 levels [7] closure 1.0 pages
+    pages 64K depth 2: 79378 levels [5 2] closure 1.9 pages
+    pages 64K depth 3: 79064 levels [3 1 3] closure 2.7 pages
+    pages 64K depth 5: 76110 levels [2 1 1 1 2] closure 3.7 pages
+base-k8sapi-data recs 370 had true | alone 20101 pages 42466 rel now 87262 cols 81002 (parts: litlen 3800 skel 69656 lits 8828) dict 28577 (apart: skel 18994 lits 8023)
+    pages 32K depth 1: 42466 levels [9] closure 1.0 pages
+    pages 32K depth 2: 33047 levels [2 7] closure 2.7 pages
+    pages 32K depth 3: 32949 levels [2 1 6] closure 3.4 pages
+    pages 32K depth 5: 32949 levels [2 1 1 1 4] closure 4.4 pages
+    pages 64K depth 1: 38962 levels [5] closure 1.2 pages
+    pages 64K depth 2: 31173 levels [1 4] closure 2.1 pages
+    pages 64K depth 3: 31024 levels [1 1 3] closure 2.8 pages
+    pages 64K depth 5: 31137 levels [1 1 1 1 1] closure 3.5 pages
+base-keda-crd recs 68 had true | alone 30395 pages 22087 rel now 35312 cols 34325 (parts: litlen 2229 skel 14901 lits 15539) dict 30093 (apart: skel 9491 lits 15953)
+    pages 32K depth 1: 22087 levels [5] closure 1.1 pages
+    pages 32K depth 2: 21058 levels [3 2] closure 2.0 pages
+    pages 32K depth 3: 20916 levels [3 1 1] closure 2.2 pages
+    pages 32K depth 5: 20916 levels [3 1 1 0 0] closure 2.2 pages
+    pages 64K depth 1: 19876 levels [3] closure 1.3 pages
+    pages 64K depth 2: 19436 levels [2 1] closure 2.2 pages
+    pages 64K depth 3: 19436 levels [2 1 0] closure 2.2 pages
+    pages 64K depth 5: 19436 levels [2 1 0 0 0] closure 2.2 pages
+base-promop-crd recs 105 had true | alone 8297 pages 167658 rel now 75877 cols 70273 (parts: litlen 2931 skel 55094 lits 11226) dict 40240 (apart: skel 25459 lits 9039)
+    pages 32K depth 1: 167658 levels [31] closure 1.0 pages
+    pages 32K depth 2: 152803 levels [14 17] closure 6.6 pages
+    pages 32K depth 3: 151370 levels [14 1 16] closure 7.1 pages
+    pages 32K depth 5: 150422 levels [14 1 1 1 14] closure 8.1 pages
+    pages 64K depth 1: 152491 levels [16] closure 1.0 pages
+    pages 64K depth 2: 141804 levels [10 6] closure 4.2 pages
+    pages 64K depth 3: 141901 levels [10 1 5] closure 4.5 pages
+    pages 64K depth 5: 141620 levels [9 1 1 1 4] closure 5.5 pages
+base-tfjscore-flavours recs 59 had false NO REFERENCE
+base-tfjscore-flavours recs 349 had true | alone 331163 pages 10575 rel now 313831 cols 312955 (parts: litlen 5234 skel 10177 lits 291183) dict 267151 (apart: skel 9212 lits 249328)
+    pages 32K depth 1: 10575 levels [1] closure 1.2 pages
+    pages 32K depth 2: 10575 levels [1 0] closure 1.2 pages
+    pages 32K depth 3: 10575 levels [1 0 0] closure 1.2 pages
+    pages 32K depth 5: 10575 levels [1 0 0 0 0] closure 1.2 pages
+    pages 64K depth 1: 10575 levels [1] closure 2.4 pages
+    pages 64K depth 2: 10575 levels [1 0] closure 2.4 pages
+    pages 64K depth 3: 10575 levels [1 0 0] closure 2.4 pages
+    pages 64K depth 5: 10575 levels [1 0 0 0 0] closure 2.4 pages
+base-vue-dist recs 88 had false NO REFERENCE
+
+== references grown only by what they cannot supply; pages relative to pages (depth3)
+base-certmgr-crd recs 55 stored 110077
+   b8 fill  512 absorb  128  total   107383 = pages   16654 (raw    95588; depth3   14267, clos 2.1) prog   71042 dict 15331 alone    4356 | copies  21605 rel   19 pages/rec 2.9 16ms
+   b5 fill  128 absorb   32  total   110866 = pages   23863 (raw   119663; depth3   23863, clos 1.1) prog   63601 dict 19046 alone    4356 | copies  35034 rel   19 pages/rec 3.9 19ms
+   b5 fill  128 absorb  256  total   133252 = pages   61294 (raw   356507; depth3   40480, clos 3.4) prog   48653 dict 18949 alone    4356 | copies  24331 rel   19 pages/rec 8.0 26ms
+   b5 fill 1024 absorb   32  total    98580 = pages   53105 (raw   367672; depth3   46050, clos 2.4) prog   22383 dict 18736 alone    4356 | copies  27520 rel   19 pages/rec 8.1 37ms
+   b5 fill 1024 absorb  128  total   130138 = pages  113807 (raw   827241; depth3   74692, clos 5.8) prog    1449 dict 10526 alone    4356 | copies   9296 rel   19 pages/rec 11.2 26ms
+   b5 fill 1024 absorb  512  total   131066 = pages  119061 (raw   844208; depth3   75625, clos 5.6) prog    1092 dict  6557 alone    4356 | copies   5614 rel   19 pages/rec 10.4 21ms
+   b5 fill 1024 absorb 2048  total   138083 = pages  127340 (raw   899720; depth3   83448, clos 5.8) prog    1338 dict  5049 alone    4356 | copies   4828 rel   19 pages/rec 8.4 20ms
+   b5 fill 8192 absorb  512  total   163031 = pages  154742 (raw  1232587; depth3   94760, clos 6.1) prog    1071 dict  2862 alone    4356 | copies    943 rel   19 pages/rec 9.3 27ms
+base-cldr-dates recs 2099 stored 1139383
+   b8 fill  512 absorb  128  total   996918 = pages  394289 (raw  3852739; depth3  372004, clos 17.2) prog  285489 dict 19751 alone  297389 | copies  87782 rel  824 pages/rec 23.2 129ms
+   b5 fill  128 absorb   32  total  1147719 = pages  332475 (raw  2948469; depth3  332475, clos 1.0) prog  423500 dict 19226 alone  372518 | copies 163551 rel  786 pages/rec 29.4 250ms
+   b5 fill  128 absorb  256  total  1195472 = pages  728242 (raw  7557173; depth3  660030, clos 35.9) prog  256733 dict 20039 alone  190458 | copies  85549 rel  887 pages/rec 20.7 333ms
+   b5 fill 1024 absorb   32  total  1219046 = pages  410100 (raw  4239733; depth3  410100, clos 1.0) prog  448136 dict 19897 alone  340913 | copies 167197 rel  808 pages/rec 30.5 325ms
+   b5 fill 1024 absorb  128  total  1078891 = pages  742637 (raw  8239548; depth3  709744, clos 15.8) prog  217758 dict 20066 alone   98430 | copies  73915 rel  941 pages/rec 19.6 348ms
+   b5 fill 1024 absorb  512  total  1029534 = pages  707634 (raw  8388608; depth3  670591, clos 28.8) prog  185937 dict 15800 alone  120163 | copies  47736 rel  928 pages/rec 17.8 216ms
+   b5 fill 1024 absorb 2048  total  1148381 = pages  721554 (raw  8388608; depth3  617521, clos 34.2) prog  262525 dict  9906 alone  154396 | copies  53488 rel  907 pages/rec 15.4 185ms
+   b5 fill 8192 absorb  512  total  1031600 = pages  709425 (raw  8388608; depth3  672952, clos 28.4) prog  187009 dict 15003 alone  120163 | copies  49464 rel  928 pages/rec 18.0 209ms
+base-crossplane-crd recs 128 stored 105116
+   b8 fill  512 absorb  128  total    98134 = pages   26915 (raw   171018; depth3   26731, clos 2.1) prog   15127 dict 16118 alone   39974 | copies   4710 rel   43 pages/rec 4.7 16ms
+   b5 fill  128 absorb   32  total   106940 = pages   24750 (raw   124986; depth3   24750, clos 1.0) prog   25378 dict 18749 alone   38063 | copies  14401 rel   50 pages/rec 3.3 19ms
+   b5 fill  128 absorb  256  total   103997 = pages   35641 (raw   234752; depth3   35059, clos 1.8) prog   18414 dict 17291 alone   32651 | copies   4835 rel   51 pages/rec 5.6 21ms
+   b5 fill 1024 absorb   32  total   113043 = pages   37408 (raw   185326; depth3   37408, clos 1.1) prog   48767 dict 20578 alone    6290 | copies  20091 rel   54 pages/rec 5.0 26ms
+   b5 fill 1024 absorb  128  total   104814 = pages   53115 (raw   343864; depth3   52244, clos 2.4) prog   26428 dict 18981 alone    6290 | copies   5947 rel   54 pages/rec 5.7 23ms
+   b5 fill 1024 absorb  512  total   109098 = pages   58175 (raw   387656; depth3   53932, clos 2.7) prog   25784 dict 18849 alone    6290 | copies   5479 rel   54 pages/rec 5.9 35ms
+   b5 fill 1024 absorb 2048  total   125190 = pages   74067 (raw   532847; depth3   61335, clos 4.1) prog   25653 dict 19180 alone    6290 | copies   5330 rel   54 pages/rec 7.4 35ms
+   b5 fill 8192 absorb  512  total   108651 = pages   93554 (raw   605942; depth3   87855, clos 3.0) prog    2874 dict  5933 alone    6290 | copies   1595 rel   54 pages/rec 6.2 24ms
+base-gateway-crd recs 184 stored 148189
+   b8 fill  512 absorb  128  total   133474 = pages   95979 (raw   520983; depth3   85289, clos 4.0) prog    7696 dict 16308 alone   13491 | copies   6637 rel   72 pages/rec 8.6 51ms
+   b5 fill  128 absorb   32  total   143931 = pages   74973 (raw   401774; depth3   74094, clos 2.3) prog   36622 dict 20307 alone   12029 | copies  37765 rel   78 pages/rec 10.3 30ms
+   b5 fill  128 absorb  256  total   143109 = pages  106874 (raw   563389; depth3   89803, clos 5.1) prog    7218 dict 16988 alone   12029 | copies   5453 rel   78 pages/rec 8.5 28ms
+   b5 fill 1024 absorb   32  total   141289 = pages   78089 (raw   415047; depth3   77685, clos 1.3) prog   29738 dict 21433 alone   12029 | copies  34482 rel   78 pages/rec 9.7 46ms
+   b5 fill 1024 absorb  128  total   139928 = pages  112482 (raw   606213; depth3   96605, clos 5.0) prog    2610 dict 12807 alone   12029 | copies   4711 rel   78 pages/rec 8.9 34ms
+   b5 fill 1024 absorb  512  total   148435 = pages  121925 (raw   647505; depth3  103110, clos 5.4) prog    3372 dict 11109 alone   12029 | copies   2978 rel   78 pages/rec 7.8 52ms
+   b5 fill 1024 absorb 2048  total   165525 = pages  139271 (raw   757096; depth3  108175, clos 5.2) prog    3971 dict 10254 alone   12029 | copies   2440 rel   78 pages/rec 8.2 46ms
+   b5 fill 8192 absorb  512  total   145913 = pages  125501 (raw   658420; depth3  107784, clos 5.8) prog    3496 dict  4887 alone   12029 | copies   2150 rel   78 pages/rec 7.8 58ms
+base-k8sapi-data recs 370 stored 149324
+   b8 fill  512 absorb  128  total   101854 = pages   58724 (raw   517913; depth3   44301, clos 3.5) prog   11113 dict 11977 alone   20040 | copies  14961 rel  139 pages/rec 8.8 24ms
+   b5 fill  128 absorb   32  total   114705 = pages   51464 (raw   440171; depth3   47509, clos 4.5) prog   26888 dict 16798 alone   19555 | copies  50374 rel  144 pages/rec 8.6 44ms
+   b5 fill  128 absorb  256  total   105908 = pages   67395 (raw   583151; depth3   48832, clos 3.6) prog    8289 dict 10887 alone   19337 | copies   8944 rel  145 pages/rec 6.6 31ms
+   b5 fill 1024 absorb   32  total   121060 = pages   58067 (raw   514265; depth3   53012, clos 4.8) prog   27181 dict 16475 alone   19337 | copies  50354 rel  145 pages/rec 9.5 57ms
+   b5 fill 1024 absorb  128  total   109170 = pages   73714 (raw   629675; depth3   54594, clos 3.7) prog    6764 dict  9549 alone   19143 | copies   9756 rel  146 pages/rec 6.6 36ms
+   b5 fill 1024 absorb  512  total   112896 = pages   78506 (raw   699299; depth3   56218, clos 3.7) prog    6052 dict  9195 alone   19143 | copies   6146 rel  146 pages/rec 6.0 31ms
+   b5 fill 1024 absorb 2048  total   126234 = pages   96046 (raw   883394; depth3   65035, clos 3.7) prog    4879 dict  6166 alone   19143 | copies   2800 rel  146 pages/rec 5.7 30ms
+   b5 fill 8192 absorb  512  total   113052 = pages   80146 (raw   737110; depth3   57478, clos 3.7) prog    6372 dict  7391 alone   19143 | copies   6053 rel  146 pages/rec 5.9 32ms
+base-keda-crd recs 68 stored 86302
+   b8 fill  512 absorb  128  total    81270 = pages   20857 (raw   142051; depth3   20630, clos 2.1) prog   14715 dict 15303 alone   30395 | copies   4052 rel   31 pages/rec 3.6 14ms
+   b5 fill  128 absorb   32  total    91843 = pages   21271 (raw   127406; depth3   21271, clos 1.0) prog   24669 dict 16831 alone   29072 | copies  16207 rel   34 pages/rec 3.4 25ms
+   b5 fill  128 absorb  256  total    85449 = pages   27049 (raw   191007; depth3   26406, clos 1.7) prog   13029 dict 16299 alone   29072 | copies   3731 rel   34 pages/rec 4.0 23ms
+   b5 fill 1024 absorb   32  total    93136 = pages   28752 (raw   156907; depth3   28752, clos 1.0) prog   41456 dict 19937 alone    2991 | copies  20202 rel   37 pages/rec 4.1 18ms
+   b5 fill 1024 absorb  128  total    82965 = pages   39469 (raw   259612; depth3   38538, clos 2.5) prog   22054 dict 18451 alone    2991 | copies   5518 rel   37 pages/rec 4.5 20ms
+   b5 fill 1024 absorb  512  total    85818 = pages   43023 (raw   293976; depth3   41346, clos 2.5) prog   20929 dict 18875 alone    2991 | copies   4937 rel   37 pages/rec 5.1 33ms
+   b5 fill 1024 absorb 2048  total    97212 = pages   54754 (raw   369920; depth3   44948, clos 3.7) prog   20659 dict 18808 alone    2991 | copies   4979 rel   37 pages/rec 6.3 20ms
+   b5 fill 8192 absorb  512  total    84015 = pages   73073 (raw   483615; depth3   70258, clos 2.8) prog    2067 dict  5884 alone    2991 | copies   1107 rel   37 pages/rec 4.8 24ms
+base-promop-crd recs 105 stored 249206
+   b8 fill  512 absorb  128  total   271395 = pages  222257 (raw  1764552; depth3  187637, clos 10.4) prog   27123 dict 13718 alone    8297 | copies  40429 rel   64 pages/rec 21.0 70ms
+   b5 fill  128 absorb   32  total   296753 = pages  152100 (raw  1026631; depth3  147959, clos 4.9) prog  120138 dict 20376 alone    4139 | copies 131485 rel   74 pages/rec 21.4 95ms
+   b5 fill  128 absorb  256  total   263364 = pages  229099 (raw  1744544; depth3  185549, clos 11.0) prog   17673 dict 12453 alone    4139 | copies  22153 rel   74 pages/rec 15.6 52ms
+   b5 fill 1024 absorb   32  total   298825 = pages  160372 (raw  1105969; depth3  153053, clos 6.5) prog  114004 dict 20310 alone    4139 | copies 131409 rel   74 pages/rec 22.6 110ms
+   b5 fill 1024 absorb  128  total   285458 = pages  251285 (raw  2038100; depth3  202122, clos 10.6) prog   18477 dict 11557 alone    4139 | copies  37260 rel   74 pages/rec 18.3 85ms
+   b5 fill 1024 absorb  512  total   279997 = pages  254933 (raw  1922042; depth3  203231, clos 10.0) prog    9938 dict 10987 alone    4139 | copies  19933 rel   74 pages/rec 13.4 104ms
+   b5 fill 1024 absorb 2048  total   301117 = pages  280240 (raw  2095155; depth3  213866, clos 10.9) prog    5830 dict 10908 alone    4139 | copies  13042 rel   74 pages/rec 11.4 55ms
+   b5 fill 8192 absorb  512  total   273027 = pages  252175 (raw  1884932; depth3  200370, clos 10.3) prog    6778 dict  9935 alone    4139 | copies  15221 rel   74 pages/rec 11.5 75ms
+base-tfjscore-flavours recs 59 stored 875887
+   b8 fill  512 absorb  128  total   897702 = pages  183940 (raw   653467; depth3  133615, clos 6.2) prog  656815 dict 14352 alone   42595 | copies  70835 rel   56 pages/rec 19.7 54ms
+   b5 fill  128 absorb   32  total   772216 = pages  276012 (raw   950125; depth3  266660, clos 6.5) prog  479873 dict 16331 alone       0 | copies  96376 rel   59 pages/rec 27.5 116ms
+   b5 fill  128 absorb  256  total   917631 = pages  547591 (raw  2170182; depth3  389041, clos 14.9) prog  354254 dict 15786 alone       0 | copies  59771 rel   59 pages/rec 50.1 103ms
+   b5 fill 1024 absorb   32  total   681658 = pages  391800 (raw  1597693; depth3  374525, clos 11.0) prog  265662 dict 24196 alone       0 | copies  80561 rel   59 pages/rec 35.6 112ms
+   b5 fill 1024 absorb  128  total   817905 = pages  729129 (raw  3079247; depth3  522387, clos 20.6) prog   62481 dict 26295 alone       0 | copies  21250 rel   59 pages/rec 33.7 161ms
+   b5 fill 1024 absorb  512  total   877061 = pages  815409 (raw  3487209; depth3  563936, clos 19.4) prog   36833 dict 24819 alone       0 | copies  14114 rel   59 pages/rec 29.7 144ms
+   b5 fill 1024 absorb 2048  total  1010027 = pages  986404 (raw  4582113; depth3  644656, clos 22.0) prog    5328 dict 18295 alone       0 | copies   4124 rel   59 pages/rec 14.2 134ms
+   b5 fill 8192 absorb  512  total   894072 = pages  845267 (raw  3614510; depth3  569206, clos 21.4) prog   23944 dict 24861 alone       0 | copies  12609 rel   59 pages/rec 27.7 169ms
+base-tfjscore-flavours recs 349 stored 615335
+   b8 fill  512 absorb  128  total   615140 = pages   11003 (raw    27510; depth3   11003, clos 1.2) prog  238200 dict 15805 alone  350132 | copies   4273 rel   64 pages/rec 1.0 16ms
+   b5 fill  128 absorb   32  total   636406 = pages   37384 (raw   102831; depth3   37159, clos 2.2) prog  264146 dict 18066 alone  316810 | copies  11402 rel  116 pages/rec 2.5 46ms
+   b5 fill  128 absorb  256  total   648498 = pages   51307 (raw   191125; depth3   45332, clos 2.7) prog  262934 dict 17447 alone  316810 | copies  11210 rel  116 pages/rec 2.8 49ms
+   b5 fill 1024 absorb   32  total   663372 = pages  165732 (raw   569447; depth3  165732, clos 1.0) prog  370143 dict 19187 alone  108310 | copies  30307 rel  132 pages/rec 7.1 62ms
+   b5 fill 1024 absorb  128  total   665711 = pages  202860 (raw   774477; depth3  194465, clos 3.2) prog  356197 dict 18852 alone   87802 | copies  26301 rel  133 pages/rec 8.4 66ms
+   b5 fill 1024 absorb  512  total   669950 = pages  210361 (raw   805174; depth3  196342, clos 3.7) prog  353197 dict 18590 alone   87802 | copies  25013 rel  133 pages/rec 8.3 66ms
+   b5 fill 1024 absorb 2048  total   694166 = pages  237057 (raw   902985; depth3  211349, clos 4.1) prog  357297 dict 18765 alone   81047 | copies  25504 rel  134 pages/rec 9.2 59ms
+   b5 fill 8192 absorb  512  total   656243 = pages  518349 (raw  1904224; depth3  494081, clos 5.2) prog   90268 dict 22113 alone   25513 | copies   7753 rel  138 pages/rec 7.7 99ms
+base-vue-dist recs 88 stored 500608
+   b8 fill  512 absorb  128  total   519178 = pages    8775 (raw    27731; depth3    8775, clos 1.2) prog  262581 dict 14930 alone  232892 | copies   1777 rel   28 pages/rec 1.0 26ms
+   b5 fill  128 absorb   32  total   532340 = pages   69090 (raw   184013; depth3   68110, clos 2.0) prog  257279 dict 15666 alone  190305 | copies  11688 rel   33 pages/rec 3.1 51ms
+   b5 fill  128 absorb  256  total   583179 = pages  122876 (raw   334823; depth3   89783, clos 3.3) prog  212558 dict 15960 alone  231785 | copies   8335 rel   31 pages/rec 5.3 61ms
+   b5 fill 1024 absorb   32  total   455229 = pages  278963 (raw   875467; depth3  265281, clos 6.0) prog  149123 dict 19330 alone    7813 | copies  26222 rel   43 pages/rec 12.7 82ms
+   b5 fill 1024 absorb  128  total   514476 = pages  404624 (raw  1287613; depth3  308678, clos 9.2) prog   84403 dict 17636 alone    7813 | copies  11493 rel   43 pages/rec 15.7 85ms
+   b5 fill 1024 absorb  512  total   544292 = pages  441220 (raw  1392219; depth3  318958, clos 9.4) prog   78908 dict 16351 alone    7813 | copies   9836 rel   43 pages/rec 15.6 71ms
+   b5 fill 1024 absorb 2048  total   552610 = pages  451105 (raw  1427212; depth3  316992, clos 9.2) prog   77129 dict 16563 alone    7813 | copies   9659 rel   43 pages/rec 15.6 79ms
+   b5 fill 8192 absorb  512  total   541981 = pages  523849 (raw  1706402; depth3  365837, clos 10.4) prog    1986 dict  8333 alone    7813 | copies    860 rel   43 pages/rec 7.4 95ms
+
+== scales with a third level (3rd: programs relative to a reference of programs)
+base-astgrep-plat recs 525 raw 52830281 stored 13997600 (ref now true) | 8/0 15268849 (pg 910630 391ms 3rd 14015006) 8/512 15134479 (pg 968080 423ms 3rd 14002858) 6/256 14176238 (pg 1788272 495ms 3rd 13795389) 5/128 13611356 (pg 2533195 957ms 3rd 13551349) 5/1024 12995141 (pg 2580379 1092ms 3rd 12463963) 5/4096 13225224 (pg 2508245 1161ms 3rd 12504729) | best/stored 0.928
+base-astgrep-plat recs 35 raw 645443 stored 645443 (ref now false) | 8/0 none 8/512 none 6/256 none 5/128 none 5/1024 none 5/4096 none | best/stored 1786248366791.253
+base-astgrep-plat recs 31 raw 605859 stored 605859 (ref now false) | 8/0 none 8/512 none 6/256 none 5/128 none 5/1024 none 5/4096 none | best/stored 1902953500083.100
+base-astgrep-plat recs 34 raw 665735 stored 665735 (ref now false) | 8/0 none 8/512 none 6/256 none 5/128 none 5/1024 none 5/4096 none | best/stored 1731802450835.313
+base-astgrep-plat recs 41 raw 766965 stored 766965 (ref now false) | 8/0 none 8/512 none 6/256 none 5/128 none 5/1024 none 5/4096 none | best/stored 1503225707309.782
+base-certmgr-crd recs 55 raw 1371874 stored 110077 (ref now true) | 8/0 101680 (pg 13649 13ms 3rd 94808) 8/512 99695 (pg 13713 10ms 3rd 93692) 6/256 96745 (pg 20860 9ms) 5/128 93710 (pg 25439 20ms) 5/1024 71345 (pg 39699 16ms) 5/4096 70851 (pg 44589 13ms) | best/stored 0.644
+base-cldr-dates recs 2099 raw 19458213 stored 1139383 (ref now true) | 8/0 868755 (pg 250955 128ms 3rd 846615) 8/512 831874 (pg 256798 109ms 3rd 823603) 6/256 868355 (pg 255654 174ms 3rd 831686) 5/128 901779 (pg 238524 190ms 3rd 843775) 5/1024 813058 (pg 305865 229ms 3rd 800873) 5/4096 813500 (pg 398918 239ms) | best/stored 0.714
+base-cldr-numbers recs 4961 raw 66529373 stored 2755443 (ref now true) | 8/0 1768947 (pg 857356 345ms 3rd 1681365) 8/512 1692467 (pg 869200 387ms 3rd 1647119) 6/256 1688300 (pg 829038 317ms 3rd 1607300) 5/128 2025125 (pg 772520 646ms 3rd 1727676) 5/1024 1527127 (pg 862801 584ms 3rd 1522114) 5/4096 1652076 (pg 905483 597ms 3rd 1621505) | best/stored 0.554
+base-cldr-numbers recs 287 raw 57004 stored 56953 (ref now false) | 8/0 none 8/512 none 6/256 none 5/128 none 5/1024 none 5/4096 none | best/stored 20243384977206.590
+base-cldr-numbers recs 548 raw 5098499 stored 405265 (ref now true) | 8/0 333972 (pg 113947 18ms) 8/512 330633 (pg 114865 16ms) 6/256 339309 (pg 114290 25ms) 5/128 351340 (pg 113922 58ms) 5/1024 338064 (pg 140447 53ms) 5/4096 344751 (pg 189070 55ms) | best/stored 0.816
+base-crossplane-crd recs 128 raw 1217838 stored 105116 (ref now true) | 8/0 95257 (pg 24537 10ms) 8/512 95571 (pg 24423 6ms) 6/256 92441 (pg 26418 12ms) 5/128 93171 (pg 26282 13ms) 5/1024 91938 (pg 30227 9ms) 5/4096 93105 (pg 40090 12ms) | best/stored 0.875
+base-gateway-crd recs 184 raw 2661777 stored 148189 (ref now true) | 8/0 114742 (pg 76564 20ms) 8/512 116637 (pg 80039 30ms) 6/256 110542 (pg 73098 24ms) 5/128 110501 (pg 71869 27ms) 5/1024 112697 (pg 79834 22ms) 5/4096 124036 (pg 93021 25ms) | best/stored 0.746
+base-k8sapi-data recs 370 raw 3365889 stored 149324 (ref now true) | 8/0 86325 (pg 35717 13ms) 8/512 80633 (pg 36059 22ms) 6/256 83706 (pg 34578 21ms) 5/128 88897 (pg 34427 23ms 3rd 87926) 5/1024 80913 (pg 39141 27ms) 5/4096 84563 (pg 44777 22ms) | best/stored 0.540
+base-keda-crd recs 68 raw 1042235 stored 86302 (ref now true) | 8/0 76836 (pg 18902 16ms) 8/512 76299 (pg 19197 10ms) 6/256 74985 (pg 20389 7ms) 5/128 75217 (pg 20140 10ms) 5/1024 73769 (pg 21668 13ms) 5/4096 74510 (pg 25548 12ms) | best/stored 0.855
+base-mermaid-chunks recs 1120 raw 11366985 stored 1590460 (ref now true) | 8/0 1539959 (pg 441207 87ms 3rd 1533155) 8/512 1530785 (pg 449912 44ms 3rd 1531167) 6/256 1501208 (pg 475125 118ms) 5/128 1504358 (pg 481291 178ms) 5/1024 1494052 (pg 530599 118ms) 5/4096 1531930 (pg 621931 221ms) | best/stored 0.939
+base-mermaid-chunks recs 180 raw 80290 stored 80290 (ref now false) | 8/0 none 8/512 none 6/256 none 5/128 none 5/1024 none 5/4096 none | best/stored 14359465744262.635
+base-mermaid-chunks recs 72 raw 10464825 stored 1593054 (ref now false) | 8/0 1563779 (pg 236940 69ms) 8/512 1563373 (pg 238279 38ms) 6/256 1606357 (pg 279926 115ms) 5/128 1654244 (pg 321669 177ms) 5/1024 1549332 (pg 561372 211ms) 5/4096 1445159 (pg 867392 210ms) | best/stored 0.907
+base-numpy-so recs 15 raw 129493 stored 129493 (ref now false) | 8/0 none 8/512 none 6/256 none 5/128 none 5/1024 119280 (pg 11971 1ms) 5/4096 122004 (pg 20125 1ms) | best/stored 0.921
+base-numpy-so recs 22 raw 266895 stored 266895 (ref now false) | 8/0 none 8/512 none 6/256 none 5/128 none 5/1024 none 5/4096 none | best/stored 4319756850472.459
+base-numpy-so recs 28 raw 477526 stored 477526 (ref now false) | 8/0 none 8/512 none 6/256 none 5/128 none 5/1024 none 5/4096 none | best/stored 2414363834863.122
+base-numpy-so recs 114 raw 10613017 stored 2854109 (ref now false) | 8/0 3413348 (pg 63057 76ms 3rd 3386580) 8/512 3401217 (pg 70207 50ms 3rd 3386147) 6/256 3348355 (pg 115706 127ms 3rd 3359493) 5/128 3329307 (pg 145464 152ms) 5/1024 3262655 (pg 209152 160ms) 5/4096 3227398 (pg 346221 194ms) | best/stored 1.131
+base-pdfjs-flavours recs 46 raw 201380 stored 201025 (ref now false) | 8/0 none 8/512 none 6/256 none 5/128 none 5/1024 none 5/4096 none | best/stored 5735214548473.310
+base-pdfjs-flavours recs 130 raw 6613588 stored 1551798 (ref now false) | 8/0 1549516 (pg 132453 56ms 3rd 1540237) 8/512 1546567 (pg 143545 38ms 3rd 1540123) 6/256 1518172 (pg 166045 97ms) 5/128 1520002 (pg 180473 123ms) 5/1024 1530079 (pg 249199 137ms) 5/4096 1560679 (pg 416691 143ms) | best/stored 0.978
+base-promop-crd recs 105 raw 6338579 stored 249206 (ref now true) | 8/0 193553 (pg 142809 33ms 3rd 193958) 8/512 189776 (pg 144161 35ms 3rd 193237) 6/256 178972 (pg 129139 63ms 3rd 179007) 5/128 182473 (pg 127663 52ms 3rd 178821) 5/1024 178034 (pg 136162 54ms 3rd 179073) 5/4096 192750 (pg 164344 36ms) | best/stored 0.714
+base-tfjscore-flavours recs 59 raw 4892450 stored 875887 (ref now false) | 8/0 870717 (pg 134522 44ms 3rd 865526) 8/512 852326 (pg 142038 21ms 3rd 844768) 6/256 782724 (pg 234208 50ms 3rd 787229) 5/128 752376 (pg 290458 61ms) 5/1024 636025 (pg 465634 110ms) 5/4096 711871 (pg 616584 89ms) | best/stored 0.726
+base-tfjscore-flavours recs 349 raw 2446140 stored 615335 (ref now true) | 8/0 611578 (pg 10078 24ms) 8/512 613675 (pg 10358 9ms) 6/256 614881 (pg 16690 13ms) 5/128 630406 (pg 29774 24ms) 5/1024 624176 (pg 73125 37ms) 5/4096 605297 (pg 185260 37ms) | best/stored 0.984
+base-types-node recs 290 raw 2642410 stored 532646 (ref now false) | 8/0 545981 (pg 17553 23ms) 8/512 545393 (pg 17687 11ms) 6/256 545303 (pg 27910 28ms) 5/128 552553 (pg 37003 28ms) 5/1024 549465 (pg 65987 43ms) 5/4096 550933 (pg 124822 52ms) | best/stored 1.024
+base-vue-dist recs 88 raw 1786391 stored 500608 (ref now false) | 8/0 513481 (pg 7465 16ms 3rd 508880) 8/512 513488 (pg 8300 13ms 3rd 512497) 6/256 509619 (pg 21529 22ms 3rd 512775) 5/128 519073 (pg 61992 28ms) 5/1024 395527 (pg 191122 26ms) 5/4096 367016 (pg 249384 33ms) | best/stored 0.733

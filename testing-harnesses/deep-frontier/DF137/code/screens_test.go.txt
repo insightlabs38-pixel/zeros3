@@ -1,0 +1,706 @@
+// DF137 screens (engine DF135, blob 09f279f0): put beside zeros3.go and go.mod as screens_test.go; LAB=glob of stores.
+// TestCensus: bytes of packs by role; TestScreen: page hierarchies and phrase-sequence dictionaries; TestMulti: scales and gap filling;
+// TestGrow: references grown by novelty; TestLevel2: second-level ceilings; TestPort: scales with a third level.
+package main
+
+import (
+	"bytes"
+	"cmp"
+	"compress/flate"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+func labRun(name string, args []string, in []byte) int {
+	c := exec.Command(name, args...)
+	c.Stdin = bytes.NewReader(in)
+	out, err := c.Output()
+	if err != nil {
+		panic(err)
+	}
+	return len(out)
+}
+
+type labPack struct {
+	name string
+	recs [][]byte
+	ents []packEntry
+	file int64
+	// stored bytes by role
+	page, pageRaw, relN, relCS, relLit, relZ, relRaw, other, otherRaw, dict int
+	ref                                                                     []byte
+}
+
+func labLoad(t testing.TB, root string) (out []*labPack) {
+	fs, _ := filepath.Glob(root + "/packs/*.pack")
+	t2, _ := filepath.Glob(root + "/tiers/*/packs/*.pack")
+	for _, p := range append(fs, t2...) {
+		f, _ := os.Open(p)
+		_, es, err := loadPackFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fi, _ := f.Stat()
+		l := &labPack{name: filepath.Base(p), file: fi.Size()}
+		for _, e := range es {
+			b := make([]byte, e.stored)
+			f.ReadAt(b, int64(e.off))
+			if e.codec == packCodecRefPage {
+				pg, err := decodeRefPage(b, e.logical, e.sha)
+				if err != nil {
+					t.Fatal(err)
+				}
+				l.ref = append(l.ref, pg...)
+				l.page += len(b)
+				l.pageRaw += len(pg)
+				continue
+			}
+			if isPackDict(e.codec) {
+				l.dict += len(b)
+				continue
+			}
+			d, err := decodePackPayloadD(e.codec, b, e.logical, e.sha, nil, fileDictFunc(f, es), false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if e.codec == packCodecRel {
+				pn, k := binary.Uvarint(b)
+				prog := make([]byte, pn)
+				inflateExact(prog, b[k:], nil)
+				cn, k2 := binary.Uvarint(prog)
+				l.relN++
+				l.relCS += int(cn)
+				l.relLit += len(prog) - k2 - int(cn)
+				l.relZ += len(b)
+				l.relRaw += len(d)
+			} else {
+				l.other += len(b)
+				l.otherRaw += len(d)
+			}
+			l.recs = append(l.recs, bytes.Clone(d))
+			l.ents = append(l.ents, e)
+		}
+		f.Close()
+		out = append(out, l)
+	}
+	return out
+}
+
+func labStores() (r []string) {
+	for _, g := range strings.Split(os.Getenv("LAB"), ",") {
+		m, _ := filepath.Glob(g)
+		r = append(r, m...)
+	}
+	return r
+}
+
+func TestCensus(t *testing.T) {
+	for _, root := range labStores() {
+		name := filepath.Base(filepath.Dir(root))
+		sizes := map[string]int64{}
+		filepath.Walk(root, func(p string, i os.FileInfo, e error) error {
+			if e == nil && !i.IsDir() {
+				r, _ := filepath.Rel(root, p)
+				sizes[strings.SplitN(r, "/", 2)[0]] += i.Size()
+			}
+			return nil
+		})
+		fmt.Printf("%s %v\n", name, sizes)
+		for _, l := range labLoad(t, root) {
+			if l.file < 40000 {
+				continue
+			}
+			all := bytes.Join(l.recs, nil)
+			xz := labRun("xz", []string{"-6", "-T1", "-c"}, all)
+			xr := 0
+			if len(l.ref) > 0 {
+				xr = labRun("xz", []string{"-6", "-T1", "-c"}, l.ref)
+			}
+			fmt.Printf("  file %8d recs %5d raw %9d | pages %8d->%7d (xz solid %7d) | rel %4d raw %8d copies %7d lits %7d -> %7d | other raw %8d -> %7d dict %d | rec+index %d | xz all %d\n",
+				l.file, len(l.recs), len(all), l.pageRaw, l.page, xr, l.relN, l.relRaw, l.relCS, l.relLit, l.relZ, l.otherRaw, l.other, l.dict, l.file-int64(l.page+l.relZ+l.other+l.dict), xz)
+		}
+	}
+}
+
+func fl(b, d []byte) int {
+	var o bytes.Buffer
+	w, _ := flate.NewWriterDict(&o, 6, d)
+	w.Write(b)
+	w.Close()
+	return o.Len()
+}
+
+type lcp struct{ lit, n, off int }
+
+// parse of engine program into copies
+func labCopies(cs []byte) (out []lcp) {
+	next := 0
+	for len(cs) > 0 {
+		l, a := binary.Uvarint(cs)
+		n, b := binary.Uvarint(cs[a:])
+		d, c := binary.Varint(cs[a+b:])
+		cs = cs[a+b+c:]
+		off := next + int(l) + int(d)
+		out = append(out, lcp{int(l), int(n), off})
+		next = off + int(n)
+	}
+	return
+}
+
+// columns: literal lengths | gaps in the reference | lengths
+func labCols(c []lcp, lits []byte) (ll, sk, all []byte) {
+	next := 0
+	for _, x := range c {
+		ll = binary.AppendUvarint(ll, uint64(x.lit))
+		sk = binary.AppendVarint(sk, int64(x.off-next))
+		sk = binary.AppendUvarint(sk, uint64(x.n))
+		next = x.off + x.n
+	}
+	all = append(append(append(all, ll...), sk...), lits...)
+	return
+}
+
+func labRefFor(l *labPack) *packRefEnc {
+	comp := newPackCompressor()
+	m := map[[32]byte][]byte{}
+	var b []compactCandidate
+	for i, e := range l.ents {
+		m[e.sha] = l.recs[i]
+		b = append(b, compactCandidate{sum: e.sha, size: int64(len(l.recs[i]))})
+	}
+	r, err := choosePackReference(b, func(s [32]byte) ([]byte, error) { return m[s], nil }, comp, nil)
+	if err != nil {
+		panic(err)
+	}
+	return r
+}
+
+// pages relative to earlier pages, depth-bounded (levels 0..D-1)
+func labPages(ref []byte, D, page int) (total int, hist [8]int, sumClosure int) {
+	n := (len(ref) + page - 1) / page
+	level := make([]int, n)
+	clos := make([]map[int]bool, n)
+	// src: concatenation of pages with level < D-1, in order; rebuilt incrementally
+	var src []byte
+	var srcPage []int
+	enc := &packRefEnc{tab: make([]uint32, 1<<21), shift: 64 - 21}
+	for i := 0; i < n; i++ {
+		p := ref[i*page : min((i+1)*page, len(ref))]
+		best := fl(p, nil)
+		clos[i] = map[int]bool{i: true}
+		if D > 1 && len(src) > 0 {
+			enc.data = src
+			cs, lits, _ := enc.program(nil, nil, p)
+			_, _, all := labCols(labCopies(cs), lits)
+			if z := fl(all, nil) + 8; z < best*15/16 {
+				best = z
+				for _, c := range labCopies(cs) {
+					for q := c.off / page; q <= (c.off+c.n-1)/page; q++ {
+						k := srcPage[q]
+						level[i] = max(level[i], level[k]+1)
+						for z := range clos[k] {
+							clos[i][z] = true
+						}
+					}
+				}
+			}
+		}
+		hist[level[i]]++
+		sumClosure += len(clos[i])
+		total += best + packRecordBytes
+		if level[i] < D-1 && len(p) == page {
+			o := len(src)
+			src = append(src, p...)
+			srcPage = append(srcPage, i)
+			for j := o; j+refMinMatch <= len(src); j += 4 {
+				enc.tab[refHash(src[j:])>>enc.shift] = uint32(j + 1)
+			}
+		}
+	}
+	return
+}
+
+func TestScreen(t *testing.T) {
+	for _, root := range labStores() {
+		name := filepath.Base(filepath.Dir(root))
+		for _, l := range labLoad(t, root) {
+			if l.file < 60000 || len(l.recs) < 4 {
+				continue
+			}
+			had := len(l.ref) > 0
+			r := labRefFor(l)
+			fmt.Printf("%s recs %d had %v", name, len(l.recs), had)
+			if r == nil {
+				fmt.Println(" NO REFERENCE")
+				continue
+			}
+			pg := 0
+			for _, z := range r.pages {
+				pg += len(z) + packRecordBytes
+			}
+			var v0, v1, ll, sk, li int
+			var progs, sks [][]byte
+			var alone int
+			var lits [][]byte
+			for _, d := range l.recs {
+				cs, lt, cp := r.program(nil, nil, d)
+				a := fl(d, nil)
+				p0 := append(append([]byte{}, cs...), lt...)
+				if cp < len(d)/32 || fl(p0, nil) >= a {
+					alone += min(a, len(d))
+					continue
+				}
+				v0 += fl(p0, nil)
+				x, y, all := labCols(labCopies(cs), lt)
+				v1 += fl(all, nil)
+				ll += fl(x, nil)
+				sk += fl(y, nil)
+				li += fl(lt, nil)
+				progs = append(progs, all)
+				sks = append(sks, y)
+				lits = append(lits, lt)
+			}
+			fmt.Printf(" | alone %d pages %d rel now %d cols %d (parts: litlen %d skel %d lits %d)", alone, pg, v0, v1, ll, sk, li)
+			for _, D := range []int{32 << 10} {
+				cd := coverPackDict(progs[:min(len(progs), 256)], D)
+				v := fl(cd, nil)
+				for _, p := range progs {
+					v += fl(p, cd)
+				}
+				// skeleton and literal dictionaries apart
+				a, b := coverPackDict(sks[:min(len(sks), 256)], D), coverPackDict(lits[:min(len(lits), 256)], D)
+				va, vb := fl(a, nil), fl(b, nil)
+				for i := range sks {
+					va += fl(sks[i], a)
+					vb += fl(lits[i], b)
+				}
+				fmt.Printf(" dict %d (apart: skel %d lits %d)", v, va, vb)
+			}
+			fmt.Println()
+			for _, pz := range []int{32 << 10, 64 << 10} {
+				for _, D := range []int{1, 2, 3, 5} {
+					tot, h, cl := labPages(r.data, D, pz)
+					fmt.Printf("    pages %dK depth %d: %d levels %v closure %.1f pages\n", pz>>10, D, tot, h[:D], float64(cl)*float64(pz)/float64(len(r.data)))
+				}
+			}
+		}
+	}
+}
+
+// labSegsP: content-defined segments, 1/2^bits cut rate, at least mn bytes, window w
+func labSegsP(b []byte, bits uint, mn, w int) (out [][2]int) {
+	last := 0
+	if len(b) > w {
+		h := dwDcore_rollInit(b[:w])
+		for i := 0; i+w < len(b); i++ {
+			if h*rsSampleK>>(64-bits) == 0 && i+w-last >= mn {
+				out = append(out, [2]int{last, i + w})
+				last = i + w
+			}
+			h = dwDcore_rollNext(h, b[i], b[i+w], w)
+		}
+	}
+	if last < len(b) {
+		out = append(out, [2]int{last, len(b)})
+	}
+	return
+}
+
+// labBuild keeps every segment two records hold once; a gap of at most fill bytes between two kept neighbours is kept too.
+func labBuild(recs [][]byte, bits uint, mn, w, fill int) []byte {
+	type sg struct{ a, b, rec, n, last int }
+	m := map[string]*sg{}
+	segs := make([][][2]int, len(recs))
+	for r, d := range recs {
+		segs[r] = labSegsP(d, bits, mn, w)
+		for _, s := range segs[r] {
+			k := string(d[s[0]:s[1]])
+			if q := m[k]; q == nil {
+				m[k] = &sg{s[0], s[1], r, 1, r}
+			} else if q.last != r {
+				q.n++
+				q.last = r
+			}
+		}
+	}
+	var out []byte
+	for r, d := range recs {
+		end := -1
+		for _, s := range segs[r] {
+			q := m[string(d[s[0]:s[1]])]
+			if q.n < 2 || q.rec != r || q.a != s[0] {
+				continue
+			}
+			if end >= 0 && s[0] > end && s[0]-end <= fill {
+				out = append(out, d[end:s[0]]...)
+			}
+			out = append(out, d[s[0]:s[1]]...)
+			end = s[1]
+		}
+	}
+	return out[:min(len(out), 8<<20)]
+}
+
+type labCost struct{ ref, pages, prog, alone, dict, copies, rel, touched int }
+
+func (c labCost) total() int { return c.pages + c.prog + c.alone + c.dict }
+
+func labPrice(recs [][]byte, ref []byte, withDict bool) (c labCost) {
+	c.ref = len(ref)
+	var progs [][]byte
+	var alt []int
+	if len(ref) > 0 {
+		r := newPackRefEnc(ref)
+		for lo := 0; lo < len(ref); lo += refPageSize {
+			c.pages += fl(ref[lo:min(lo+refPageSize, len(ref))], nil) + packRecordBytes
+		}
+		for _, d := range recs {
+			a := min(fl(d, nil), len(d))
+			cs, lt, cp := r.program(nil, nil, d)
+			if cp < len(d)/32 {
+				c.alone += a
+				continue
+			}
+			k := labCopies(cs)
+			_, _, all := labCols(k, lt)
+			if fl(all, nil) >= a {
+				c.alone += a
+				continue
+			}
+			c.copies += len(k)
+			c.rel++
+			u := map[int]bool{}
+			for _, x := range k {
+				for p := x.off / refPageSize; p <= (x.off+x.n-1)/refPageSize; p++ {
+					u[p] = true
+				}
+			}
+			c.touched += len(u)
+			progs = append(progs, all)
+			alt = append(alt, a)
+		}
+	} else {
+		for _, d := range recs {
+			c.alone += min(fl(d, nil), len(d))
+		}
+	}
+	var cd []byte
+	if withDict && len(progs) > 0 {
+		cd = coverPackDict(progs[:min(len(progs), 256)], 32<<10)
+		c.dict = fl(cd, nil) + packRecordBytes
+	}
+	for _, p := range progs {
+		c.prog += fl(p, cd)
+	}
+	return
+}
+
+func TestMulti(t *testing.T) {
+	for _, root := range labStores() {
+		name := filepath.Base(filepath.Dir(root))
+		for _, l := range labLoad(t, root) {
+			if l.file < 60000 || len(l.recs) < 4 {
+				continue
+			}
+			fmt.Printf("%s recs %d stored %d\n", name, len(l.recs), l.page+l.relZ+l.other+l.dict)
+			show := func(k string, c labCost) {
+				fmt.Printf("   %-26s total %8d = pages %7d (raw %8d) prog %7d dict %5d alone %7d | copies %6d rel %4d pages/rec %.1f\n", k, c.total(), c.pages, c.ref, c.prog, c.dict, c.alone, c.copies, c.rel, float64(c.touched)/float64(max(1, c.rel)))
+			}
+			for _, p := range []struct {
+				k          string
+				bits       uint
+				mn, w, fil int
+			}{{"b8 m64 (now)", 8, 64, 32, 0}, {"b8 fill 512", 8, 64, 32, 512}, {"b6 m32", 6, 32, 32, 0}, {"b6 m32 fill 256", 6, 32, 32, 256}, {"b5 m16 w16", 5, 16, 16, 0}, {"b5 m16 w16 fill 128", 5, 16, 16, 128}, {"b5 m16 w16 fill 1024", 5, 16, 16, 1024}} {
+				ref := labBuild(l.recs, p.bits, p.mn, p.w, p.fil)
+				if p.k[1] == '8' && p.fil == 0 {
+					show(p.k+" nodict", labPrice(l.recs, ref, false))
+				}
+				show(p.k, labPrice(l.recs, ref, true))
+			}
+			_ = slices.Sort[[]int]
+			_ = cmp.Compare[int]
+			_ = bytes.Equal
+		}
+	}
+}
+
+type labGrow struct {
+	enc *packRefEnc
+}
+
+func newLabGrow() *labGrow {
+	return &labGrow{&packRefEnc{tab: make([]uint32, 1<<21), shift: 64 - 21}}
+}
+func (g *labGrow) add(b []byte) {
+	o := len(g.enc.data)
+	g.enc.data = append(g.enc.data, b...)
+	for j := max(0, (o-16)&^3); j+refMinMatch <= len(g.enc.data); j += 4 {
+		g.enc.tab[refHash(g.enc.data[j:])>>g.enc.shift] = uint32(j + 1)
+	}
+}
+
+// labBuildGrow: regions = segments held twice plus gaps up to fill; of a region only stretches the reference so far does not
+// supply are added, where copies shorter than absorb do not interrupt a stretch.
+func labBuildGrow(recs [][]byte, bits uint, mn, w, fill, absorb int) []byte {
+	type sg struct{ n, last int }
+	m := map[string]*sg{}
+	segs := make([][][2]int, len(recs))
+	for r, d := range recs {
+		segs[r] = labSegsP(d, bits, mn, w)
+		for _, s := range segs[r] {
+			k := string(d[s[0]:s[1]])
+			if q := m[k]; q == nil {
+				m[k] = &sg{1, r}
+			} else if q.last != r {
+				q.n++
+				q.last = r
+			}
+		}
+	}
+	g := newLabGrow()
+	region := func(p []byte) {
+		if len(g.enc.data) == 0 {
+			g.add(p)
+			return
+		}
+		cs, _, _ := g.enc.program(nil, nil, p)
+		at, st := 0, 0
+		for _, c := range labCopies(cs) {
+			at += c.lit
+			if c.n >= absorb {
+				if at-st >= 32 {
+					g.add(p[st:at])
+				}
+				st = at + c.n
+			}
+			at += c.n
+		}
+		if len(p)-st >= 32 {
+			g.add(p[st:])
+		}
+	}
+	for r, d := range recs {
+		a, end := -1, -1
+		for _, s := range segs[r] {
+			if m[string(d[s[0]:s[1]])].n < 2 {
+				continue
+			}
+			if a >= 0 && s[0]-end > fill {
+				region(d[a:end])
+				a = -1
+			}
+			if a < 0 {
+				a = s[0]
+			}
+			end = s[1]
+		}
+		if a >= 0 {
+			region(d[a:end])
+		}
+		if len(g.enc.data) > 8<<20 {
+			break
+		}
+	}
+	return g.enc.data[:min(len(g.enc.data), 8<<20)]
+}
+
+func TestGrow(t *testing.T) {
+	for _, root := range labStores() {
+		name := filepath.Base(filepath.Dir(root))
+		for _, l := range labLoad(t, root) {
+			if l.file < 60000 || len(l.recs) < 4 {
+				continue
+			}
+			fmt.Printf("%s recs %d stored %d\n", name, len(l.recs), l.page+l.relZ+l.other+l.dict)
+			for _, p := range []struct {
+				bits                uint
+				mn, w, fill, absorb int
+			}{{8, 64, 32, 512, 128}, {5, 16, 16, 128, 32}, {5, 16, 16, 128, 256}, {5, 16, 16, 1024, 32}, {5, 16, 16, 1024, 128}, {5, 16, 16, 1024, 512}, {5, 16, 16, 1024, 2048}, {5, 16, 16, 8192, 512}} {
+				t0 := time.Now()
+				ref := labBuildGrow(l.recs, p.bits, p.mn, p.w, p.fill, p.absorb)
+				d := time.Since(t0)
+				c := labPrice(l.recs, ref, true)
+				h, _, cl := labPages(ref, 3, 32<<10)
+				fmt.Printf("   b%d fill %4d absorb %4d  total %8d = pages %7d (raw %8d; depth3 %7d, clos %.1f) prog %7d dict %5d alone %7d | copies %6d rel %4d pages/rec %.1f %.0fms\n", p.bits, p.fill, p.absorb, c.total(), c.pages, c.ref, h, float64(cl)*32768/float64(max(1, c.ref)), c.prog, c.dict, c.alone, c.copies, c.rel, float64(c.touched)/float64(max(1, c.rel)), d.Seconds()*1e3)
+			}
+		}
+	}
+}
+
+func labProgs(recs [][]byte, ref []byte, orig bool) (progs, alone [][]byte) {
+	r := newPackRefEnc(ref)
+	for _, d := range recs {
+		cs, lt, cp := r.program(nil, nil, d)
+		if cp < len(d)/32 {
+			alone = append(alone, d)
+			continue
+		}
+		_, _, all := labCols(labCopies(cs), lt)
+		if orig {
+			all = append(append([]byte{}, cs...), lt...)
+		}
+		if fl(all, nil) >= min(fl(d, nil), len(d)) {
+			alone = append(alone, d)
+			continue
+		}
+		progs = append(progs, all)
+	}
+	return
+}
+
+func sumfl(x [][]byte, d []byte) (n int) {
+	for _, p := range x {
+		n += fl(p, d)
+	}
+	return
+}
+
+func every(x [][]byte, n int) (o [][]byte) {
+	st := max(1, len(x)/n)
+	for i := 0; i < len(x); i += st {
+		o = append(o, x[i])
+	}
+	return
+}
+
+func TestLevel2(t *testing.T) {
+	enc := scEncoders.Get().(*scEncoder)
+	for _, root := range labStores() {
+		name := filepath.Base(filepath.Dir(root))
+		for _, l := range labLoad(t, root) {
+			if l.file < 60000 || len(l.recs) < 4 {
+				continue
+			}
+			for _, sc := range []struct {
+				bits        uint
+				mn, w, fill int
+			}{{8, 64, 32, 512}, {5, 16, 16, 1024}} {
+				ref := labBuild(l.recs, sc.bits, sc.mn, sc.w, sc.fill)
+				if len(ref) == 0 {
+					continue
+				}
+				po, _ := labProgs(l.recs, ref, true)
+				p, al := labProgs(l.recs, ref, false)
+				if len(p) == 0 {
+					continue
+				}
+				fmt.Printf("%s b%d f%d progs %d raw %d: orig %d cols %d | solid xz %d |", name, sc.bits, sc.fill, len(p), len(bytes.Join(p, nil)), sumfl(po, nil), sumfl(p, nil), labRun("xz", []string{"-6", "-c"}, bytes.Join(p, nil)))
+				for _, D := range []int{4 << 10, 8 << 10, 16 << 10, 32 << 10} {
+					cd := coverPackDict(every(p, 256), D)
+					o := coverPackDict(every(po, 256), D)
+					fmt.Printf(" D%dK %d (orig layout %d)", D>>10, sumfl(p, cd)+fl(cd, nil), sumfl(po, o)+fl(o, nil))
+				}
+				// two dictionaries: second trained on the worst half
+				cd := coverPackDict(every(p, 256), 32<<10)
+				var bad [][]byte
+				for _, q := range p {
+					if float64(fl(q, cd)) > .6*float64(fl(q, nil)) {
+						bad = append(bad, q)
+					}
+				}
+				if len(bad) > 4 {
+					c2 := coverPackDict(every(bad, 256), 32<<10)
+					n := fl(cd, nil) + fl(c2, nil)
+					for _, q := range p {
+						n += min(fl(q, cd), fl(q, c2))
+					}
+					fmt.Printf(" 2xD32K %d", n)
+				}
+				// plain: first programs up to 32K as dictionary
+				var ld []byte
+				for _, q := range every(p, 8) {
+					ld = append(ld, q[:min(len(q), 32<<10-len(ld))]...)
+				}
+				fmt.Printf(" first-progs dict %d", sumfl(p, ld)+fl(ld, nil))
+				var small [][]byte
+				for _, a := range al {
+					if len(a) <= 4096 {
+						small = append(small, a)
+					}
+				}
+				mix := coverPackDict(append(every(p, 200), every(small, 200)...), 32<<10)
+				fmt.Printf(" | small alone %d raw %d: %d, prog dict %d, mixed dict %d (progs %d dict %d)", len(small), len(bytes.Join(small, nil)), sumfl(small, nil), sumfl(small, cd), sumfl(small, mix), sumfl(p, mix), fl(mix, nil))
+				var z32, s32, z64, s64 int
+				for lo := 0; lo < len(ref); lo += 32 << 10 {
+					g := ref[lo:min(lo+32<<10, len(ref))]
+					z32 += fl(g, nil)
+					s32 += min(fl(g, nil), len(enc.block(nil, g)))
+				}
+				for lo := 0; lo < len(ref); lo += 64 << 10 {
+					g := ref[lo:min(lo+64<<10, len(ref))]
+					z64 += fl(g, nil)
+					s64 += min(fl(g, nil), len(enc.block(nil, g)))
+				}
+				fmt.Printf(" | pages deflate32 %d static32 %d deflate64 %d static64 %d\n", z32, s32, z64, s64)
+			}
+		}
+	}
+}
+
+var labScales = []struct {
+	k           string
+	bits        uint
+	mn, w, fill int
+}{{"8/0", 8, 64, 32, 0}, {"8/512", 8, 64, 32, 512}, {"6/256", 6, 32, 32, 256}, {"5/128", 5, 16, 16, 128}, {"5/1024", 5, 16, 16, 1024}, {"5/4096", 5, 16, 16, 4096}}
+
+func labPages64(enc *scEncoder, ref []byte) (n int) {
+	for lo := 0; lo < len(ref); lo += 64 << 10 {
+		g := ref[lo:min(lo+64<<10, len(ref))]
+		n += min(fl(g, nil), len(enc.block(nil, g))) + packRecordBytes
+	}
+	return
+}
+
+// TestPort: every scale with static 64 KiB pages and a 16 KiB program context; third level = programs relative to a reference of programs
+func TestPort(t *testing.T) {
+	enc := scEncoders.Get().(*scEncoder)
+	for _, root := range labStores() {
+		name := filepath.Base(filepath.Dir(root))
+		for _, l := range labLoad(t, root) {
+			if l.file < 60000 || len(l.recs) < 4 {
+				continue
+			}
+			raw := 0
+			for _, r := range l.recs {
+				raw += len(r)
+			}
+			stored := l.page + l.relZ + l.other + l.dict
+			fmt.Printf("%s recs %d raw %d stored %d (ref now %v) |", name, len(l.recs), raw, stored, l.relN > 0)
+			best := 1 << 60
+			for _, sc := range labScales {
+				t0 := time.Now()
+				ref := labBuild(l.recs, sc.bits, sc.mn, sc.w, sc.fill)
+				dt := time.Since(t0)
+				if len(ref) < 4096 {
+					fmt.Printf(" %s none", sc.k)
+					continue
+				}
+				p, al := labProgs(l.recs, ref, false)
+				a := 0
+				for _, d := range al {
+					a += min(len(d), fl(d, nil))
+				}
+				cd := coverPackDict(every(p, 256), 16<<10)
+				pg := labPages64(enc, ref)
+				tot := pg + sumfl(p, cd) + fl(cd, nil) + a + packRecordBytes
+				best = min(best, tot)
+				r2 := labBuild(p, 5, 16, 16, 64)
+				third := ""
+				if len(r2) > 16<<10 {
+					q, al2 := labProgs(p, r2, false)
+					d2 := coverPackDict(every(q, 256), 16<<10)
+					third = fmt.Sprintf(" 3rd %d", pg+a+labPages64(enc, r2)+sumfl(q, d2)+fl(d2, nil)+sumfl(al2, cd)+fl(cd, nil))
+				}
+				fmt.Printf(" %s %d (pg %d %.0fms%s)", sc.k, tot, pg, dt.Seconds()*1e3, third)
+			}
+			fmt.Printf(" | best/stored %.3f\n", float64(best)/float64(stored))
+		}
+	}
+}

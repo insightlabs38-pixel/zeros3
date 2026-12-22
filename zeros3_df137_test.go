@@ -450,3 +450,14 @@ func TestDF137MergesRepeatingPacks(t *testing.T) {
 		})
 	}
 }
+
+// TestDF137UncompressedRewrite: a rewrite without compression, encoded by parallel workers, has no coder to reuse payloads for.
+func TestDF137UncompressedRewrite(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	t.Setenv("ZEROS3_MAINT_WORKERS", "4")
+	objs := df137Schemas(11, 90)
+	dir := df132Store(t, objs)
+	_, err := repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100})
+	mustOK(t, err)
+	df132Check(t, dir, objs)
+}

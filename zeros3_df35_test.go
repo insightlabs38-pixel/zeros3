@@ -136,6 +136,7 @@ func TestDF35SmallContextStagesPaidContext(t *testing.T) {
 }
 
 func TestDF35SmallContextRefusesUnpaid(t *testing.T) {
+	noPackRefs(t) // DF137: these records would share a reference; the test is about what small records do without one
 	l := newAuthLab(t)
 	skip := func(_ compactCandidate, err error) error { return err }
 	var random [][]byte
@@ -247,6 +248,7 @@ func df35ReadManifest(t *testing.T, s *Store, id string, sum [32]byte) []byte {
 // object store with history give it pack contexts; a fresh process verifies the
 // store deeply and reads every current and historical version exactly.
 func TestDF35SmallContextStoreLifecycle(t *testing.T) {
+	noPackRefs(t) // DF137: these records would share a reference; the test is about what small records do without one
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)
