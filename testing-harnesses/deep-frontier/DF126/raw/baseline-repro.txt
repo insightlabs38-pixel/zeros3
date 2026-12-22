@@ -1,0 +1,45 @@
+    zeros3_df126_test.go:47: a batch that ran nothing failed its entries: discovered=30 replicated=20 failed=10 stats={LogicalBytes:310 TotalChunks:20 ChunksReused:20 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:310 FellBackToPlainPu
+--- FAIL: TestDF126BatchCanceledBeforeItRan (0.07s)
+    zeros3_df126_test.go:83: discovered=30 replicated=30 failed=0 stats={LogicalBytes:470 TotalChunks:30 ChunksReused:30 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:470 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0
+    zeros3_df126_test.go:83: discovered=30 replicated=30 failed=0 stats={LogicalBytes:470 TotalChunks:30 ChunksReused:30 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:470 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0
+    zeros3_df126_test.go:83: discovered=30 replicated=30 failed=0 stats={LogicalBytes:470 TotalChunks:30 ChunksReused:30 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:470 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0
+    zeros3_df126_test.go:83: discovered=30 replicated=30 failed=0 stats={LogicalBytes:470 TotalChunks:30 ChunksReused:30 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:470 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0
+    zeros3_df126_test.go:83: discovered=30 replicated=30 failed=0 stats={LogicalBytes:470 TotalChunks:30 ChunksReused:30 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:470 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0
+    zeros3_df126_test.go:83: discovered=30 replicated=30 failed=0 stats={LogicalBytes:470 TotalChunks:30 ChunksReused:30 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:470 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0
+--- FAIL: TestDF126BatchGatewayAnswer (0.24s)
+    --- FAIL: TestDF126BatchGatewayAnswer/500_ran=true (0.04s)
+    --- FAIL: TestDF126BatchGatewayAnswer/500_ran=false (0.04s)
+    --- FAIL: TestDF126BatchGatewayAnswer/502_ran=true (0.04s)
+    --- FAIL: TestDF126BatchGatewayAnswer/502_ran=false (0.04s)
+    --- FAIL: TestDF126BatchGatewayAnswer/504_ran=true (0.04s)
+    --- FAIL: TestDF126BatchGatewayAnswer/504_ran=false (0.05s)
+    zeros3_df126_test.go:155: replica/004: 2 archived versions (<nil>), want the old one: a lost reply published it twice
+    zeros3_df126_test.go:140: replicated 12 failed 0 ([])
+    zeros3_df126_test.go:140: replicated 12 failed 0 ([])
+--- FAIL: TestDF126WindowCommitReplyLost (0.18s)
+    --- FAIL: TestDF126WindowCommitReplyLost/applied (0.06s)
+    --- PASS: TestDF126WindowCommitReplyLost/never_arrived (0.04s)
+    --- FAIL: TestDF126WindowCommitReplyLost/applied,_then_written (0.05s)
+    --- FAIL: TestDF126WindowCommitReplyLost/never_arrived,_written (0.04s)
+    zeros3_df126_test.go:209: 20 commits; discovered=20 replicated=19 failed=1 stats={LogicalBytes:95000 TotalChunks:19 ChunksReused:19 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:95000 FellBackToPlainPut:false AuthorityBytes:0 Auth
+    zeros3_df126_test.go:209: 20 commits; discovered=20 replicated=19 failed=1 stats={LogicalBytes:95000 TotalChunks:19 ChunksReused:19 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:95000 FellBackToPlainPut:false AuthorityBytes:0 Auth
+    zeros3_df126_test.go:209: 20 commits; discovered=20 replicated=19 failed=1 stats={LogicalBytes:95000 TotalChunks:19 ChunksReused:19 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 BytesAvoided:95000 FellBackToPlainPut:false AuthorityBytes:0 Auth
+--- FAIL: TestDF126RestoreCommitReplyLost (0.13s)
+    --- FAIL: TestDF126RestoreCommitReplyLost/witness=true/reset (0.03s)
+    --- FAIL: TestDF126RestoreCommitReplyLost/witness=true/502 (0.03s)
+    --- PASS: TestDF126RestoreCommitReplyLost/witness=false/reset (0.03s)
+    --- FAIL: TestDF126RestoreCommitReplyLost/witness=false/502 (0.04s)
+    zeros3_df126_test.go:245: lost true, imports [cur/c00 cur/c01 cur/c02]: {Reconciled:false Removed:0 Discovered:4 Replicated:3 Failed:1 Failures:[{Key:cur/c00 Dest:cur/c00 Err:Post "http://127.0.0.1:43335/_zeros3/v1/authority/import": EOF}] Stats:{LogicalBy
+--- FAIL: TestDF126ImportReplyLost (0.22s)
+    zeros3_df126_test.go:293: packed 0 loose files, 16 objects compress
+    zeros3_df126_test.go:293: packed 0 loose files, 8 objects compress
+    zeros3_df126_test.go:293: packed 0 loose files, 13 objects compress
+    zeros3_df126_test.go:293: packed 0 loose files, 11 objects compress
+--- FAIL: TestDF126LooseMixPacked (0.77s)
+    --- FAIL: TestDF126LooseMixPacked/34768/4 (0.18s)
+    --- FAIL: TestDF126LooseMixPacked/34768/8 (0.18s)
+    --- FAIL: TestDF126LooseMixPacked/32768/5 (0.19s)
+    --- FAIL: TestDF126LooseMixPacked/60000/6 (0.23s)
+FAIL
+FAIL	zeros3	1.628s
+FAIL

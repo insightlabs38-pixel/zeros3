@@ -1,6 +1,6 @@
 #!/bin/bash
 # imp.sh BIN NAME PORT SECS INTERVAL EXTRA...: import b.zs3b into a new store, restore, serve, sample allocation
-S=/tmp/claude-0/s/322026759985/scratchpad; B=$1 N=$2 P=$3 SECS=$4 IV=$5; shift 5
+S=${S:?a scratch directory holding the bundles, mkb.py and the binaries}; B=$1 N=$2 P=$3 SECS=$4 IV=$5; shift 5
 X=${BUN:-b}; [ $X = b ] && SN=$S/snap || SN=$S/$X.snap
 D=$S/w/$N; rm -rf $D; mkdir -p $S/w
 $B bundle import -store $D -in $S/$X.zs3b >/dev/null || exit 1

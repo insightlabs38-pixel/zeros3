@@ -1,0 +1,26 @@
+package main
+
+// Copy to the repository root as zeros3_df126cost_test.go. Two passes over stores of 1500 loose 40 kB files: media only
+// (64 probes at most), and a 1:4 mix. Same binary, interleaved arms: sampled pricing with and without the probe is not
+// separable by a switch, so compare against the same test built on the baseline engine.
+
+import (
+	"fmt"
+	"os"
+	"testing"
+	"time"
+)
+
+func TestX126PassCost(t *testing.T) {
+	for _, every := range []int{0, 4} {
+		dir, s, _, _ := df126Loose(t, 1500, 12000, func(i int) bool { return every > 0 && i%every == 0 })
+		df101Age(t, dir, 1000*time.Hour)
+		for range 3 {
+			t0 := time.Now()
+			rep := df85Pass(t, s, df72TestOpts())
+			fmt.Printf("every %d: %5.1f ms packed %d written %d\n", every, float64(time.Since(t0).Microseconds())/1000, rep.LoosePacked, rep.BytesWritten)
+		}
+		s.Close()
+	}
+	_ = os.Stdout
+}
