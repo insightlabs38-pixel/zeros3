@@ -122767,15 +122767,15 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
 	'C': "01d7f42697c47dbe31edbb637e7361aa3cdfe24155ec861a0890e8f83ffd0ed6",
-	'D': "2b348e4394cc96189ba034961efbdde37feaa7a6e3cce85e724f1831f3483867",
-	'E': "2b348e4394cc96189ba034961efbdde37feaa7a6e3cce85e724f1831f3483867",
+	'D': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
+	'E': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
 	'F': "",
 	'H': "8305702e62d009acc3a5e98326537c63b852f2803e9bdf4814c3a3aae232aa0d",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "12f940cc8163f97839c852b8aeccc51997ead992d72e278b23f10f533bb781ea",
-	'P': "12f940cc8163f97839c852b8aeccc51997ead992d72e278b23f10f533bb781ea",
+	'O': "d7c403d61d67877110b1dbe84841772cf8e7cd2cbca9c5aef4a98309e2163e0d",
+	'P': "d7c403d61d67877110b1dbe84841772cf8e7cd2cbca9c5aef4a98309e2163e0d",
 	'R': "68416e4de5ebf3b0ade40d52efe8204d07105f93c588af92b5c137d06bbd110c",
 	'S': "33c9ff4ad16ea1809f944e9e3ffcf6839d2297bc76887485fc5ee93e77f25182",
 	'Z': "",
@@ -122787,7 +122787,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "70e9b44b4b47b5026e88a05cef1c2b34a058d88f3955536e43e770189e4871b3"
+const rgProducerSource = "11fb0b78bf6ae500e2ac4b9f854009e37bf247aac1cd75e1f8304ff7de245f89"
 
 // END rgProducerSource
 
@@ -133871,7 +133871,7 @@ func dwDcoreBuildIndex(bases [][]byte, p dwDcoreParams) (*dwDcoreIndex, error) {
 func (x *dwDcoreIndex) tableBits() uint {
 	est := int(x.total>>x.nbits) + len(x.bases) + 64
 	if x.step > 0 {
-		est = int(x.total/int64(x.step)) + len(x.bases)
+		est = (int(x.total/int64(x.step)) + len(x.bases)) * 3 / 4 // load up to 2/3, as the windowed index had
 	}
 	tbits := uint(4)
 	for 1<<tbits < 2*est {
@@ -133899,6 +133899,9 @@ func dwDcoreBuildIndexN(bases [][]byte, p dwDcoreParams, recycle *[]uint64, work
 	starts, total, err := dwDcore_layout(sizes)
 	if err != nil {
 		return nil, err
+	}
+	if p.Step > 0 && total > dwDcore_stepMaxSize {
+		return nil, dwDcoreErrTooLarge
 	}
 	x := &dwDcoreIndex{p: p, bases: bases, starts: starts, total: total}
 	x.density()
@@ -134199,8 +134202,9 @@ func dwDcoreLocalParams(locs []int) dwDcoreParams {
 	p := dwDcoreDefaultParams()
 	if len(locs) > 0 && slices.Min(locs) >= dwDcoreStep+dwDcoreStepWindow-1 {
 		// Few positions are indexed, so more of a repeated window's can be kept: in structured text (a JSON catalogue)
-		// the first four are rarely the best source. Programs of such files are 9% smaller, others the same.
-		p.Step, p.Slots, p.MaxProbe = dwDcoreStep, 16, 32
+		// the first four are rarely the best source (programs of such files are 4% smaller; 16 slots: 9%, but matching
+		// bundled JavaScript then takes twice as long).
+		p.Step, p.Slots, p.MaxProbe = dwDcoreStep, 8, 32
 	}
 	return p
 }
@@ -134215,6 +134219,86 @@ func dwDcore_stepHash(b []byte) uint64 {
 // stepBits are a hash's two bits in its bitmap word: about 1 probe in 20 that has no anchor passes.
 func dwDcore_stepBits(h uint64) uint64 { return 1<<(h&63) | 1<<(h>>6&63) }
 
+// A stepped table's entry: 8-bit checks of the 8 bytes after and before the window, 16 bits of its hash, and the
+// virtual offset + 1. A match a program can take has 32 bytes or more, so beyond its 16-byte window at least 8 equal
+// bytes lie on one side: an entry both of whose checks differ is passed over without reading the base. In bundled
+// JavaScript most probes meet several repeats of 16 to 31 bytes; verifying each was half of a planning pass.
+const (
+	dwDcore_stepPosBits = 32
+	dwDcore_stepMaxSize = int64(1)<<dwDcore_stepPosBits - 2
+)
+
+// stepSides are the checks of the window at b[8:24]: b holds 32 bytes.
+func dwDcore_stepSides(b []byte) uint64 {
+	_ = b[31]
+	return binary.LittleEndian.Uint64(b)*dwDcore_sampleK>>56 | binary.LittleEndian.Uint64(b[24:])*dwDcore_sampleK>>56<<8
+}
+
+func (x *dwDcoreIndex) insertStep(m uint64, voff int64, sides uint64) {
+	slot, tag, n := m>>x.tshift, m>>8&0xffff, 0
+	for probe := 0; probe < x.p.MaxProbe; probe++ {
+		e := x.table[slot]
+		if e == 0 {
+			x.table[slot] = sides<<48 | tag<<dwDcore_stepPosBits | uint64(voff+1)
+			x.Anchors++
+			return
+		}
+		if e>>dwDcore_stepPosBits&0xffff == tag {
+			if n++; n >= x.p.Slots {
+				break
+			}
+		}
+		slot = (slot + 1) & x.tmask
+	}
+	x.Dropped++
+}
+
+// bestStep is bestNear over a stepped table.
+func (x *dwDcoreIndex) bestStep(t []byte, i, lo int, m uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
+	slot, tag, score := m>>x.tshift, m>>8&0xffff, 0
+	var sides uint64
+	checked := i >= 8 && i+24 <= len(t)
+	if checked {
+		sides = dwDcore_stepSides(t[i-8:])
+	}
+	for probe := 0; probe < x.p.MaxProbe; probe++ {
+		e := x.table[slot]
+		if e == 0 {
+			break
+		}
+		slot = (slot + 1) & x.tmask
+		if e>>dwDcore_stepPosBits&0xffff != tag {
+			continue
+		}
+		v := int64(e&(1<<dwDcore_stepPosBits-1)) - 1
+		b, o := x.locate(v)
+		src := x.bases[b]
+		if d := e>>48 ^ sides; checked && d&0xff != 0 && d>>8 != 0 && o >= 8 && o+24 <= int64(len(src)) {
+			continue
+		}
+		f, bk, ok := dc.get(v-int64(i), i)
+		if !ok {
+			f = dwDcore_commonPrefix(src[o:], t[i:])
+			if f >= dwDcoreStepWindow {
+				bk = min(i-lo, int(o))
+				bk = dwDcore_commonSuffix(src[int(o)-bk:o], t[i-bk:i])
+				dc.put(v-int64(i), i-bk, i+f)
+			}
+		}
+		if f < dwDcoreStepWindow {
+			continue
+		}
+		sc := f + bk
+		if hint < 0 || v-hint > dwDcoreNearRadius || hint-v > dwDcoreNearRadius {
+			sc -= loc
+		}
+		if sc > score {
+			score, n, back, bi, off = sc, f+bk, bk, b, o-int64(bk)
+		}
+	}
+	return
+}
+
 func (x *dwDcoreIndex) indexStep(bi int, b []byte, workers int) {
 	n, vs := (len(b)-dwDcoreStepWindow)/x.step+1, x.starts[bi]
 	if len(b) < dwDcoreStepWindow {
@@ -134222,14 +134306,22 @@ func (x *dwDcoreIndex) indexStep(bi int, b []byte, workers int) {
 	}
 	const batch = 64
 	insert := func(hs []uint64, k int) { // the anchors of positions k*step..
-		var offs [batch]int64
 		for len(hs) > 0 {
 			m := min(len(hs), batch)
-			for j, h := range hs[:m] {
+			var touch uint64
+			for _, h := range hs[:m] { // as insertMixed: the batch's cache misses overlap
 				x.bloom[h>>x.bshift] |= dwDcore_stepBits(h)
-				offs[j] = vs + int64((k+j)*x.step)
+				touch += x.table[h>>x.tshift]
 			}
-			x.insertMixed(hs[:m], offs[:m])
+			x.touch += touch
+			for j, h := range hs[:m] {
+				o := (k + j) * x.step
+				var sides uint64
+				if o >= 8 && o+24 <= len(b) {
+					sides = dwDcore_stepSides(b[o-8:])
+				}
+				x.insertStep(h, vs+int64(o), sides)
+			}
 			hs, k = hs[m:], k+m
 		}
 	}
@@ -134301,7 +134393,7 @@ func (x *dwDcoreIndex) matchStep(t []byte, loc int) []dwDcoreOp {
 			if hb >= 0 {
 				hint = x.starts[hb] + a
 			}
-			if fn, fback, fbi, foff := x.bestMixed(t, i, start, h, hint, loc, &dc); fn > n+loc && fn >= loc {
+			if fn, fback, fbi, foff := x.bestStep(t, i, start, h, hint, loc, &dc); fn > n+loc && fn >= loc {
 				if hb >= 0 {
 					if j := x.resumes(t, i, i-fback+fn, src, a, hoff); j > 0 {
 						i += j
@@ -134435,11 +134527,7 @@ func (c *dwDcore_diags) put(d int64, s, e int) {
 // bestNear scores a candidate farther than dwDcoreNearRadius from the virtual offset hint (or any candidate
 // without a hint) loc bytes below its length; loc = 0 is best.
 func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
-	return x.bestMixed(t, i, lo, dwDcore_mix64(h), hint, loc, dc)
-}
-
-// bestMixed is bestNear for a hash that is already mixed.
-func (x *dwDcoreIndex) bestMixed(t []byte, i, lo int, m uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
+	m := dwDcore_mix64(h)
 	slot := m >> x.tshift
 	tag := (m >> 8) & 0xffffff
 	score := 0

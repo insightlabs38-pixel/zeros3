@@ -18,5 +18,7 @@
   67.3 MB; versioned directories 54.9 -> 43.9 s; store with 1 GB of media, restart 7.4-8.1 -> 3.6-4.1 CPU-s, 2434 -> 334 MB read.
 - A persistent index could save 1.6 of 51 s after (1): rejected. Dropping trials by estimate: rejected (envelope/estimate
   0.32-1.30; 9 of 14 selected trials are over 1.1x the best estimate).
-- ENGINE FROZEN at this commit for the holdout unless a suite finds a defect. Holdout fetched after it.
+- FIRST HOLDOUT FAILED (raw/plan-hold1.jsonl): one-shot planning CPU +13% (79.9 -> 90.6 s) on bundled JS: 16 repeats a window were
+  verified at every position. Fixed: 8-bit side checks in the table entry, 8 slots, load 2/3. That set is now development data;
+  a second set is fixed in corpora.tsv before its fetch. Same set now: CPU 80.9 -> 75.4 s, planned bytes -1.0%.
 - Remaining: focused suites (normal, retire-all), race on parallel pricing/indexing, held-out runs, README, READY.

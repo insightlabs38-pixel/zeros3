@@ -126,6 +126,36 @@ func TestDF128SteppedRecall(t *testing.T) {
 			t.Fatalf("%d bytes: copied %d of %d planted bytes", c.size, copied, want)
 		}
 	}
+	// Repeats that differ only beyond the window: the entry's side checks must pass every match of 33 bytes, whichever
+	// side of its indexed window the other 17 lie on, and at both ends of base and target.
+	word := genRandomBytes(77, 16)
+	var base []byte
+	for k := range 400 {
+		base = append(append(base, genRandomBytes(int64(5000+k), 48)...), word...) // every word at a multiple of 16
+	}
+	p := dwDcoreLocalParams([]int{32})
+	p.Slots, p.MaxProbe = 16, 64
+	x, err := dwDcoreBuildIndex([][]byte{base[:16*64]}, p) // 16 repeats: none dropped
+	mustOK(t, err)
+	for k := range 16 {
+		for before := 0; before <= 17; before++ {
+			at := k*64 + 48 - before
+			run := base[at:min(at+33, 16*64)]
+			if len(run) < 33 {
+				continue
+			}
+			for _, pad := range []int{0, 1, 9} {
+				tg := append(append(genRandomBytes(9, pad), run...), genRandomBytes(10, pad)...)
+				ops := x.MatchLocal(tg, 32)
+				if !slices.ContainsFunc(ops, func(o dwDcoreOp) bool { return o.Base == 0 && o.N >= 33 }) {
+					t.Fatalf("repeat %d with %d bytes before the window, pad %d: not found in %+v", k, before, pad, ops)
+				}
+				if !bytes.Equal(df128Apply(t, ops, [][]byte{base}), tg) {
+					t.Fatal("not exact")
+				}
+			}
+		}
+	}
 	if p := dwDcoreLocalParams([]int{0, 32}); p != dwDcoreDefaultParams() {
 		t.Fatalf("a program without slack got %+v", p)
 	}
