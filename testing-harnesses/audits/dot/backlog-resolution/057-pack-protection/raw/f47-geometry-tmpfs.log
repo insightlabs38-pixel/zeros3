@@ -1,0 +1,47 @@
+=== RUN   TestBacklogProtectionGeometry
+=== RUN   TestBacklogProtectionGeometry/65536
+    zeros3_backlog_protection_geometry_test.go:83: trial=0 data=65536 pack=65684 k=2 m=2 logical=65964 allocated=77824 files=3 encode=294.855µs
+    zeros3_backlog_protection_geometry_test.go:83: trial=0 data=65536 pack=65684 k=4 m=2 logical=33218 allocated=45056 files=3 encode=363.31µs
+    zeros3_backlog_protection_geometry_test.go:83: trial=0 data=65536 pack=65684 k=8 m=2 logical=16990 allocated=28672 files=3 encode=578.044µs
+    zeros3_backlog_protection_geometry_test.go:83: trial=1 data=65536 pack=65684 k=8 m=2 logical=16990 allocated=28672 files=3 encode=1.221832ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=1 data=65536 pack=65684 k=4 m=2 logical=33218 allocated=45056 files=3 encode=377.751µs
+    zeros3_backlog_protection_geometry_test.go:83: trial=1 data=65536 pack=65684 k=2 m=2 logical=65964 allocated=77824 files=3 encode=452.264µs
+    zeros3_backlog_protection_geometry_test.go:83: trial=2 data=65536 pack=65684 k=4 m=2 logical=33218 allocated=45056 files=3 encode=631.695µs
+    zeros3_backlog_protection_geometry_test.go:83: trial=2 data=65536 pack=65684 k=2 m=2 logical=65964 allocated=77824 files=3 encode=638.996µs
+    zeros3_backlog_protection_geometry_test.go:83: trial=2 data=65536 pack=65684 k=8 m=2 logical=16990 allocated=28672 files=3 encode=715.352µs
+=== RUN   TestBacklogProtectionGeometry/262144
+    zeros3_backlog_protection_geometry_test.go:83: trial=0 data=262144 pack=262496 k=2 m=2 logical=263032 allocated=274432 files=3 encode=1.179994ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=0 data=262144 pack=262496 k=4 m=2 logical=131816 allocated=143360 files=3 encode=1.192092ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=0 data=262144 pack=262496 k=8 m=2 logical=66192 allocated=77824 files=3 encode=1.027123ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=1 data=262144 pack=262496 k=8 m=2 logical=66192 allocated=77824 files=3 encode=977.978µs
+    zeros3_backlog_protection_geometry_test.go:83: trial=1 data=262144 pack=262496 k=4 m=2 logical=131816 allocated=143360 files=3 encode=797.445µs
+    zeros3_backlog_protection_geometry_test.go:83: trial=1 data=262144 pack=262496 k=2 m=2 logical=263032 allocated=274432 files=3 encode=1.545888ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=2 data=262144 pack=262496 k=4 m=2 logical=131816 allocated=143360 files=3 encode=741.531µs
+    zeros3_backlog_protection_geometry_test.go:83: trial=2 data=262144 pack=262496 k=2 m=2 logical=263032 allocated=274432 files=3 encode=965.78µs
+    zeros3_backlog_protection_geometry_test.go:83: trial=2 data=262144 pack=262496 k=8 m=2 logical=66192 allocated=77824 files=3 encode=738.296µs
+=== RUN   TestBacklogProtectionGeometry/1048576
+    zeros3_backlog_protection_geometry_test.go:83: trial=0 data=1048576 pack=1049744 k=2 m=2 logical=1051048 allocated=1060864 files=3 encode=4.236846ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=0 data=1048576 pack=1049744 k=4 m=2 logical=526016 allocated=536576 files=3 encode=3.453551ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=0 data=1048576 pack=1049744 k=8 m=2 logical=263644 allocated=274432 files=3 encode=2.950541ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=1 data=1048576 pack=1049744 k=8 m=2 logical=263644 allocated=274432 files=3 encode=2.839983ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=1 data=1048576 pack=1049744 k=4 m=2 logical=526016 allocated=536576 files=3 encode=3.839365ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=1 data=1048576 pack=1049744 k=2 m=2 logical=1051048 allocated=1060864 files=3 encode=4.123575ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=2 data=1048576 pack=1049744 k=4 m=2 logical=526016 allocated=536576 files=3 encode=3.579392ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=2 data=1048576 pack=1049744 k=2 m=2 logical=1051048 allocated=1060864 files=3 encode=3.989983ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=2 data=1048576 pack=1049744 k=8 m=2 logical=263644 allocated=274432 files=3 encode=3.369925ms
+=== RUN   TestBacklogProtectionGeometry/8388608
+    zeros3_backlog_protection_geometry_test.go:83: trial=0 data=8388608 pack=8397392 k=2 m=2 logical=8405864 allocated=8417280 files=3 encode=36.013025ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=0 data=8388608 pack=8397392 k=4 m=2 logical=4205216 allocated=4210688 files=3 encode=23.136362ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=0 data=8388608 pack=8397392 k=8 m=2 logical=2105036 allocated=2113536 files=3 encode=24.474926ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=1 data=8388608 pack=8397392 k=8 m=2 logical=2105036 allocated=2113536 files=3 encode=25.930787ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=1 data=8388608 pack=8397392 k=4 m=2 logical=4205216 allocated=4210688 files=3 encode=23.181069ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=1 data=8388608 pack=8397392 k=2 m=2 logical=8405864 allocated=8417280 files=3 encode=27.803578ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=2 data=8388608 pack=8397392 k=4 m=2 logical=4205216 allocated=4210688 files=3 encode=25.089044ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=2 data=8388608 pack=8397392 k=2 m=2 logical=8405864 allocated=8417280 files=3 encode=29.179328ms
+    zeros3_backlog_protection_geometry_test.go:83: trial=2 data=8388608 pack=8397392 k=8 m=2 logical=2105036 allocated=2113536 files=3 encode=24.063213ms
+--- PASS: TestBacklogProtectionGeometry (0.36s)
+    --- PASS: TestBacklogProtectionGeometry/65536 (0.01s)
+    --- PASS: TestBacklogProtectionGeometry/262144 (0.01s)
+    --- PASS: TestBacklogProtectionGeometry/1048576 (0.04s)
+    --- PASS: TestBacklogProtectionGeometry/8388608 (0.29s)
+PASS

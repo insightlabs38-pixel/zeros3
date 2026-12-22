@@ -1,0 +1,25 @@
+=== RUN   TestF47ProtectCodeMDS
+    zeros3_f47_test.go:126: k=2 m=1: 4 erasure patterns rebuilt exactly
+    zeros3_f47_test.go:126: k=3 m=1: 5 erasure patterns rebuilt exactly
+    zeros3_f47_test.go:126: k=2 m=2: 11 erasure patterns rebuilt exactly
+    zeros3_f47_test.go:126: k=4 m=2: 22 erasure patterns rebuilt exactly
+    zeros3_f47_test.go:126: k=6 m=3: 130 erasure patterns rebuilt exactly
+    zeros3_f47_test.go:126: k=8 m=1: 10 erasure patterns rebuilt exactly
+    zeros3_f47_test.go:126: k=8 m=2: 56 erasure patterns rebuilt exactly
+    zeros3_f47_test.go:126: k=6 m=4: 386 erasure patterns rebuilt exactly
+    zeros3_f47_test.go:126: k=10 m=4: 1471 erasure patterns rebuilt exactly
+    zeros3_f47_test.go:126: k=12 m=4: 2517 erasure patterns rebuilt exactly
+--- PASS: TestF47ProtectCodeMDS (0.19s)
+=== RUN   TestF47ProtectLocalRepairsBurst
+--- PASS: TestF47ProtectLocalRepairsBurst (0.06s)
+=== RUN   TestF47ProtectCorruptHelperRefused
+--- PASS: TestF47ProtectCorruptHelperRefused (0.04s)
+=== RUN   TestF47ProtectDomainsRebuildLostPacks
+--- PASS: TestF47ProtectDomainsRebuildLostPacks (0.06s)
+=== RUN   TestF47ProtectReseating
+--- PASS: TestF47ProtectReseating (0.05s)
+=== RUN   TestF47ProtectKeepsOrphanProtectingLostRecords
+--- PASS: TestF47ProtectKeepsOrphanProtectingLostRecords (0.05s)
+=== RUN   TestF47ProtectDomainReplacementReseats
+--- PASS: TestF47ProtectDomainReplacementReseats (0.07s)
+PASS
