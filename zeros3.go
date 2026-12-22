@@ -2070,6 +2070,8 @@ type ingestOptions struct {
 	// claims none; a part's digest is not recorded), so ingest with MD5 skips
 	// it and leaves objSHA256 zero. Chunk digests are unaffected.
 	noObject bool
+	// sink, when set, takes the chunks instead of the store's own.
+	sink chunkSink
 }
 
 // directPack reports whether new chunks should stream straight into
@@ -2505,8 +2507,9 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 		etagSum = md5.New() //nolint:gosec // S3-compatible single-part ETag, not a security use of MD5.
 	}
 	c := (*cdcChunker)(nil)
-	var sink chunkSink
+	sink := opt.sink
 	switch {
+	case sink != nil:
 	case s.segFor(opt):
 		// The segment sink keeps every new chunk until the commit: chunk
 		// straight into a buffer sized for the object and hand it the views.
@@ -2898,7 +2901,10 @@ func (p *ingestPipe) close() {
 }
 
 func (s *Store) ingestPipelined(r io.Reader, withMD5 bool, opt ingestOptions) (ingestResult, error) {
-	var sink chunkSink
+	sink := opt.sink
+	if sink != nil {
+		return s.ingestPipelinedTo(r, withMD5, opt, sink)
+	}
 	if s.packFor(opt) {
 		pack := s.newPackSink(opt.size)
 		pack.hold = opt.expected != nil
@@ -62911,6 +62917,7 @@ const (
 	zeros3AuthExportPath    = "/_zeros3/v1/authority/export"
 	zeros3AuthImportPath    = "/_zeros3/v1/authority/import"
 	zeros3AuthBasePath      = "/_zeros3/v1/authority/base"
+	zeros3SourcePath        = "/_zeros3/v1/source" // DF133: create or adopt an object from a declared source
 	// zeros3AuthImportBatchPath (DF99) imports several authority closures from one signed aws-chunked stream.
 	zeros3AuthImportBatchPath = "/_zeros3/v1/authority/import-batch"
 	maxAuthCommitHeader       = 32 << 20
@@ -62983,6 +62990,8 @@ type syncDiscoveryResponse struct {
 	// NamespaceBatchEpoch names this server instance for its retries. Absent: per-entry forks and restores.
 	NamespaceBatch      int    `json:"namespace_batch,omitempty"`
 	NamespaceBatchEpoch string `json:"namespace_batch_epoch,omitempty"`
+	// DeclaredSource (DF133) is the version of source declarations zeros3SourcePath accepts.
+	DeclaredSource int `json:"declared_source,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -63658,6 +63667,8 @@ func (srv *Server) handleZeroS3Sync(w http.ResponseWriter, r *http.Request, rawP
 		srv.handleSyncChunkUpload(w, strings.TrimPrefix(rawPath, zeros3SyncChunksPrefix), body)
 	case rawPath == zeros3SyncCommitPath && r.Method == http.MethodPost:
 		srv.handleSyncCommit(w, body)
+	case rawPath == zeros3SourcePath && r.Method == http.MethodPost:
+		srv.handleSource(w, r.Context(), body)
 	case rawPath == zeros3SnapshotCreatePath && r.Method == http.MethodPost:
 		srv.handleSnapshotCreate(w, body)
 	case rawPath == zeros3SnapshotListPath && r.Method == http.MethodGet:
@@ -64277,6 +64288,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.NativeStream = true
 	d.AuthorityImportBatch, d.AuthorityImportBatchBytes = maxAuthImportBatchItems, maxAuthImportBatchBytes
 	d.CommitSnapshotWitness = true
+	d.DeclaredSource = srcVersionAPI
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	writeSyncJSON(w, http.StatusOK, d)
 }
@@ -65039,6 +65051,13 @@ func (srv *Server) commitSyncRequest(w http.ResponseWriter, req syncCommitReques
 }
 
 func (srv *Server) publishSyncManifest(w http.ResponseWriter, req syncCommitRequest, man manifestV1, authority bool) {
+	if ack, ok := srv.commitSyncManifest(w, req, man, authority); ok {
+		writeSyncJSON(w, http.StatusOK, ack)
+	}
+}
+
+// commitSyncManifest publishes man under req's precondition; on failure it has written the error response.
+func (srv *Server) commitSyncManifest(w http.ResponseWriter, req syncCommitRequest, man manifestV1, authority bool) (ack syncCommitResponse, ok bool) {
 	s3Bucket, s3Key := req.Bucket, req.Key
 	// An authority import is always idempotent; an ordinary sync commit only
 	// when it asks (IfUnchanged), so the default rerun still publishes a new
@@ -65069,7 +65088,7 @@ func (srv *Server) publishSyncManifest(w http.ResponseWriter, req syncCommitRequ
 		default:
 			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
 		}
-		return
+		return ack, false
 	}
 	if !authority && !unchanged {
 		if srv.store.rep.q.Load() != nil {
@@ -65079,9 +65098,9 @@ func (srv *Server) publishSyncManifest(w http.ResponseWriter, req syncCommitRequ
 		}
 	}
 	fireTestHook(hookAfterAck)
-	writeSyncJSON(w, http.StatusOK, syncCommitResponse{
+	return syncCommitResponse{
 		Bucket: s3Bucket, Key: s3Key, VersionID: entry.manifestUUID, ETag: entry.etag, Size: entry.size, Unchanged: unchanged,
-	})
+	}, true
 }
 
 // errSyncConflict is commitObjectRootChecked's check-function sentinel
@@ -82867,7 +82886,7 @@ const (
 
 // supported reports whether this build can decode the kind.
 func (k repKind) supported() bool {
-	return k == repKindConcat || k == repKindCAR || k == repKindSQLite || k == repKindGit || k == repKindMerkle || k == repKindGzip || k == repKindZstd || k == repKindModel || k == repKindSST || k == repKindParquet || k == repKindDEX || k == repKindCLR || k == repKindZip || k == repKindExe || k == repKindSplice || k == repKindBitPatch || k == repKindDeflateTranslate
+	return k == repKindConcat || k == repKindCAR || k == repKindSQLite || k == repKindGit || k == repKindMerkle || k == repKindGzip || k == repKindZstd || k == repKindModel || k == repKindSST || k == repKindParquet || k == repKindDEX || k == repKindCLR || k == repKindZip || k == repKindExe || k == repKindSplice || k == repKindBitPatch || k == repKindDeflateTranslate || k == repKindSource
 }
 
 type repRole uint8
@@ -83402,6 +83421,8 @@ func repDecoderFor(k repKind) (repDecoder, bool) {
 		return bitPatchDecoder{}, true
 	case repKindDeflateTranslate:
 		return deflateTranslateDecoder{}, true
+	case repKindSource:
+		return repSourceDecoder{}, true
 	}
 	return nil, false
 }
@@ -100216,6 +100237,12 @@ func repSeekerOf(c *repCall) (repSeeker, error) {
 			return nil, err
 		}
 		sk, cost = z, z.cost
+	case repKindSource:
+		z, n, err := newSrcSeek(c)
+		if err != nil {
+			return nil, err
+		}
+		sk, cost = z, n
 	default:
 		return nil, nil
 	}
@@ -100260,7 +100287,7 @@ func repRangeReader(c *repCall, off, n int64) (func(w io.Writer) error, error) {
 			return func(w io.Writer) error { return concatReadRange(c, off, n, w) }, nil
 		}
 		return concatTreeRangeReader(c, off, n) // DF114: composed over the overlapped members (was opt-in, unframed only)
-	case repKindGzip, repKindZstd:
+	case repKindGzip, repKindZstd, repKindSource:
 		sk, err := repSeekerOf(c)
 		if sk == nil || err != nil {
 			return nil, err
@@ -105894,6 +105921,8 @@ type authRepBody struct {
 	data   []byte
 	noSeek bool
 	depth  int
+
+	isSource byte // source(): 0 not asked, 1 yes, 2 no
 }
 
 // env is the representation environment of the record: body references resolve to its declared bases only.
@@ -105955,6 +105984,21 @@ func (l *authLockedAt) ReadAt(p []byte, off int64) (int, error) {
 
 func (b *authRepBody) Size() int64 { return b.rec.Size }
 
+// source reports a declared source (DF133): any read of it costs its own length, so it is never materialized.
+func (b *authRepBody) source() bool {
+	if b.isSource == 0 {
+		b.isSource = 2
+		if len(b.rec.Bases) == 0 && b.rec.Root != nil {
+			src := b.c.s.newRepSource(b.rec.Root.Descs, nil)
+			defer src.close()
+			if rep, err := b.env(src, b.c.s.repCache()).loadRep(b.rec.Root.Rep); err == nil && rep.Kind == repKindSource {
+				b.isSource = 1
+			}
+		}
+	}
+	return b.isSource == 1
+}
+
 // readSeek reads p at off through the representation's seek index; ok is false when it has none.
 func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) {
 	if off >= b.rec.Size {
@@ -105973,7 +106017,7 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) 
 	want := min(int64(len(p)), b.rec.Size-off)
 	buf := p[:0:want]
 	switch call.Rep.Kind {
-	case repKindGzip, repKindZstd:
+	case repKindGzip, repKindZstd, repKindSource:
 		// A delta may issue several base reads; keep codec seek serial here.
 		sk, err := repSeekerOf(call)
 		if sk == nil || err != nil {
@@ -106044,7 +106088,7 @@ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) 
 }
 
 func (b *authRepBody) ReadAt(p []byte, off int64) (int, error) {
-	if b.data == nil && b.c.ranged && !b.noSeek {
+	if b.data == nil && (b.c.ranged || b.source()) && !b.noSeek {
 		if n, ok, err := b.readSeek(p, off); ok {
 			return n, err
 		}
@@ -111002,7 +111046,7 @@ type authRepCand struct {
 
 func repKindName(k repKind) string {
 	names := map[repKind]string{repKindConcat: "concat", repKindCAR: "car", repKindSQLite: "sqlite", repKindGit: "git", repKindMerkle: "merkle",
-		repKindGzip: "codec", repKindZstd: "codec", repKindZip: "zip", repKindModel: "model", repKindSST: "sst", repKindParquet: "parquet", repKindDEX: "dex", repKindCLR: "clr", repKindSplice: "splice"}
+		repKindGzip: "codec", repKindZstd: "codec", repKindZip: "zip", repKindModel: "model", repKindSST: "sst", repKindParquet: "parquet", repKindDEX: "dex", repKindCLR: "clr", repKindSplice: "splice", repKindSource: "source"}
 	if n, ok := names[k]; ok {
 		return n
 	}
@@ -113053,7 +113097,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetExtFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, sourceFeature},
 	}
 }
 
@@ -113256,6 +113300,9 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 			}
 			if need.pqExt {
 				addFeature(parquetExtFeature)
+			}
+			if need.source {
+				addFeature(sourceFeature)
 			}
 		}
 	}
@@ -144681,7 +144728,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
 			return x
 		}
 	}
@@ -144735,7 +144782,7 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		for _, f := range []struct {
 			on   bool
 			name string
-		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}} {
+		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}, {need.source, sourceFeature}} {
 			if f.on {
 				out = append(out, f.name)
 			}
@@ -151250,8 +151297,10 @@ func main() {
 		runBundle(args)
 	case "authority":
 		runAuthority(args)
+	case "source":
+		runSource(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, locator-build, scrub, tier, probe, doctor, sync, replicate, repair, fork, snapshot, bundle, diff, inspect, or authority)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, locator-build, scrub, tier, probe, doctor, sync, replicate, repair, fork, snapshot, bundle, diff, inspect, authority, or source)\n", cmd)
 		os.Exit(2)
 	}
 }
@@ -153281,6 +153330,7 @@ type repReplayNeeds struct {
 	exePcln           bool // DF109: a kind-15 table codes the Go function table
 	managed           bool // DF111: a DEX or CLR representation over a canonical stream
 	pqExt             bool // DF113: a Parquet recipe carries fragment directories or repeated levels
+	source            bool // DF133: a declared source
 }
 
 func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
@@ -153317,6 +153367,7 @@ func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
 		need.splice = need.splice || obj.Kind == repKindSplice
 		need.managed = need.managed || (obj.Kind == repKindDEX || obj.Kind == repKindCLR) && repMCisStream(obj.Recipe)
 		need.bitPatch = need.bitPatch || obj.Kind == repKindBitPatch
+		need.source = need.source || obj.Kind == repKindSource
 		need.translate = need.translate || obj.Kind == repKindDeflateTranslate
 		need.translateRelative = need.translateRelative || obj.Kind == repKindDeflateTranslate && len(obj.Recipe) >= 5 && obj.Recipe[4] == translateRelativeMode
 		if obj.Kind == repKindZip {
@@ -153357,7 +153408,7 @@ func repFloorOf(env *repEnv, reach *repReach) (int, error) {
 			return 0, err
 		}
 		switch obj.Kind {
-		case repKindConcat, repKindCAR, repKindSQLite, repKindGit, repKindMerkle, repKindGzip, repKindZstd, repKindZip, repKindExe, repKindSplice: // zip, exe, splice: gated by the authority features "canon", "exenorm", "splice"
+		case repKindConcat, repKindCAR, repKindSQLite, repKindGit, repKindMerkle, repKindGzip, repKindZstd, repKindZip, repKindExe, repKindSplice, repKindSource: // zip, exe, splice, source: gated by the authority features "canon", "exenorm", "splice", "source1"
 		case repKindModel:
 			floor = max(floor, storeFormatVersionModel)
 		case repKindSST, repKindParquet:
@@ -171806,4 +171857,1513 @@ func repManagedReadGroup(c *repCall, id [32]byte) ([]byte, error) {
 		return nil, e
 	}
 	return c.get(id)
+}
+
+// =============================================================================
+// 17. Declared sources: producer-described deterministic objects, kind 20 (DF133)
+//
+// A declared source (DF133) stands for bytes their producer can name: "these are rows start+step*i of type <f8",
+// "these are the words NumPy's PCG64 yields from this state". The producer supplies the description and the
+// SHA-256 of its own output; nothing here looks at stored bytes to guess one. A recipe is data, never code: a
+// bounded list of segments, each a literal, an affine table or a seekable public generator, whose bytes are fixed
+// by this format version and not by any producer release. Every segment can start at any offset, so a range costs
+// its own length plus a constant.
+//
+// Recipe: "ZS3G" | version | uvarint segments | segments | 32-byte probe digest
+//
+//	segment   kind | uvarint bytes | uvarint skip (offset of the first byte in the segment's own stream) | body
+//	literal   the bytes (skip 0)
+//	table     uvarint row length | template row | field count | fields: uvarint at | type | uvarint repeat |
+//	          uvarint cycle | start | step; row i holds start + step*((i/repeat) mod cycle) (cycle 0: no wrap)
+//	random    generator | output | parameters
+//
+// All integers are little endian or minimal uvarints. The one accepted encoding of a recipe is the one marshal
+// writes. A table without fields is a repeated pattern.
+const (
+	srcMagic       = "ZS3G"
+	srcVersion     = 1
+	srcMaxRecipe   = 192 << 10 // one CAS record
+	srcMaxSegments = 1024
+	srcMaxLiteral  = 64 << 10 // all literals of one recipe
+	srcMaxRow      = 4096
+	srcMaxFields   = 16
+	srcMaxSize     = int64(5) << 30 // the largest object a request may store
+
+	srcLiteral byte = 1
+	srcTable   byte = 2
+	srcRandom  byte = 3
+
+	// field types: an element width in the low nibble and flags
+	srcTypeWidth  byte = 0x0f
+	srcTypeFloat  byte = 0x10 // IEEE 754; otherwise two's complement modulo 2^(8*width)
+	srcTypeBig    byte = 0x20 // big endian
+	srcTypeDouble byte = 0x40 // a 4-byte float rounded once from a binary64 result
+
+	srcPCG64     byte = 1 // PCG XSL-RR 128/64: output after the step (NumPy PCG64)
+	srcPCG64DXSM byte = 2 // PCG DXSM 128/64, cheap multiplier: output before the step (NumPy PCG64DXSM)
+	srcPhilox    byte = 3 // Philox4x64-10 (Random123, NumPy Philox)
+	srcSplitMix  byte = 4 // SplitMix64 (java.util.SplittableRandom)
+	srcMT19937   byte = 5 // MT19937 from its 624 state words (Python random, NumPy RandomState)
+	srcPCGGo     byte = 6 // PCG DXSM 128/64, the XSL-RR multiplier: output after the step (Go math/rand/v2 PCG)
+
+	srcRaw byte = 0 // the generator's words, little endian
+	srcF8  byte = 1 // low + scale*u, u the usual 53-bit uniform on [0,1), as binary64
+	srcF4  byte = 2 // the 24-bit uniform of each 32-bit half, low half first, as binary32
+
+	// MT19937 has no cheap seek. Its state is kept every srcMTEvery twists as components of the representation.
+	srcMTWords   = 624
+	srcMTState   = 4 * srcMTWords
+	srcMTEvery   = 210 // twists: 512 KiB of output
+	srcMTPerPart = 16  // states in one component
+
+	srcProbeSegs  = 16  // generated segments the probe digest covers
+	srcProbeBytes = 512 // at each end of one
+)
+
+var errSource = fmt.Errorf("%w: invalid declared source", errRepCorrupt)
+
+type srcField struct {
+	at     int
+	typ    byte
+	repeat int64
+	cycle  int64
+	start  uint64 // the element's bits as an integer, or a binary64 value for floats
+	step   uint64
+}
+
+type srcSeg struct {
+	kind    byte
+	n, skip int64
+	at      int64 // offset of the segment in the object (derived)
+
+	lit    []byte // literal bytes, or a table's template row
+	fields []srcField
+
+	gen, out   byte
+	state      [6]uint64 // PCG: state hi, lo, inc hi, lo; Philox: counter[4], key[2]; SplitMix: state, gamma
+	low, scale float64
+	mt         *[srcMTWords]uint32
+	mtPos      int // words of mt already used
+	mtPart     int // index of the segment's first checkpoint component (derived)
+}
+
+type srcRecipe struct {
+	segs  []srcSeg
+	size  int64
+	parts int // checkpoint components (derived)
+	probe [32]byte
+}
+
+func (g *srcSeg) marshal(b []byte) []byte {
+	b = append(b, g.kind)
+	b = binary.AppendUvarint(b, uint64(g.n))
+	b = binary.AppendUvarint(b, uint64(g.skip))
+	switch g.kind {
+	case srcLiteral:
+		b = append(b, g.lit...)
+	case srcTable:
+		b = binary.AppendUvarint(b, uint64(len(g.lit)))
+		b = append(b, g.lit...)
+		b = append(b, byte(len(g.fields)))
+		for _, f := range g.fields {
+			b = binary.AppendUvarint(b, uint64(f.at))
+			b = append(b, f.typ)
+			b = binary.AppendUvarint(b, uint64(f.repeat))
+			b = binary.AppendUvarint(b, uint64(f.cycle))
+			b = binary.LittleEndian.AppendUint64(b, f.start)
+			b = binary.LittleEndian.AppendUint64(b, f.step)
+		}
+	case srcRandom:
+		b = append(b, g.gen, g.out)
+		if g.out == srcF8 {
+			b = binary.LittleEndian.AppendUint64(b, math.Float64bits(g.low))
+			b = binary.LittleEndian.AppendUint64(b, math.Float64bits(g.scale))
+		}
+		for _, v := range g.state[:srcStateWords(g.gen)] {
+			b = binary.LittleEndian.AppendUint64(b, v)
+		}
+		if g.gen == srcMT19937 {
+			b = binary.AppendUvarint(b, uint64(g.mtPos))
+			for _, v := range g.mt {
+				b = binary.LittleEndian.AppendUint32(b, v)
+			}
+		}
+	}
+	return b
+}
+
+func srcStateWords(gen byte) int {
+	switch gen {
+	case srcPCG64, srcPCG64DXSM, srcPCGGo:
+		return 4
+	case srcPhilox:
+		return 6
+	case srcSplitMix:
+		return 2
+	}
+	return 0
+}
+
+func (r *srcRecipe) marshal() []byte {
+	b := append([]byte(srcMagic), srcVersion)
+	b = binary.AppendUvarint(b, uint64(len(r.segs)))
+	for i := range r.segs {
+		b = r.segs[i].marshal(b)
+	}
+	return append(b, r.probe[:]...)
+}
+
+func srcUnmarshal(b []byte) (*srcRecipe, error) {
+	if len(b) < len(srcMagic)+2+32 || len(b) > srcMaxRecipe || string(b[:4]) != srcMagic {
+		return nil, errSource
+	}
+	if b[4] != srcVersion {
+		return nil, fmt.Errorf("%w: declared source version %d", errRepUnsupported, b[4])
+	}
+	r := &srcRecipe{probe: [32]byte(b[len(b)-32:])}
+	p, ok := b[5:len(b)-32], true
+	take := func(n uint64) []byte {
+		if !ok || n > uint64(len(p)) {
+			ok = false
+			return nil
+		}
+		x := p[:n:n]
+		p = p[n:]
+		return x
+	}
+	uv := func() uint64 {
+		v, n := binary.Uvarint(p)
+		if n <= 0 || v > math.MaxInt64 {
+			ok = false
+			return 0
+		}
+		p = p[n:]
+		return v
+	}
+	u8 := func() byte {
+		if x := take(1); x != nil {
+			return x[0]
+		}
+		return 0
+	}
+	u64 := func() uint64 {
+		if x := take(8); x != nil {
+			return binary.LittleEndian.Uint64(x)
+		}
+		return 0
+	}
+	n := uv()
+	if !ok || n > srcMaxSegments {
+		return nil, errSource
+	}
+	r.segs = make([]srcSeg, 0, n)
+	for range n {
+		g := srcSeg{kind: u8()}
+		g.n, g.skip = int64(uv()), int64(uv())
+		switch g.kind {
+		case srcLiteral:
+			g.lit = take(uint64(g.n))
+		case srcTable:
+			g.lit = take(uv())
+			for range min(int(u8()), srcMaxFields+1) {
+				f := srcField{at: int(min(uv(), srcMaxRow)), typ: u8(), repeat: int64(uv()), cycle: int64(uv())}
+				f.start, f.step = u64(), u64()
+				g.fields = append(g.fields, f)
+			}
+		case srcRandom:
+			g.gen, g.out = u8(), u8()
+			if g.out == srcF8 {
+				g.low, g.scale = math.Float64frombits(u64()), math.Float64frombits(u64())
+			}
+			for i := range srcStateWords(g.gen) {
+				g.state[i] = u64()
+			}
+			if g.gen == srcMT19937 {
+				g.mtPos = int(min(uv(), srcMTWords+1))
+				if x := take(srcMTState); x != nil {
+					g.mt = new([srcMTWords]uint32)
+					for i := range g.mt {
+						g.mt[i] = binary.LittleEndian.Uint32(x[4*i:])
+					}
+				}
+			}
+		default:
+			return nil, fmt.Errorf("%w: declared source segment kind %d", errRepUnsupported, g.kind)
+		}
+		if !ok {
+			return nil, errSource
+		}
+		r.segs = append(r.segs, g)
+	}
+	if len(p) != 0 {
+		return nil, errSource
+	}
+	if err := r.finish(); err != nil {
+		return nil, err
+	}
+	if !bytes.Equal(r.marshal(), b) {
+		return nil, errSource
+	}
+	return r, nil
+}
+
+// finish validates every bound of the recipe and derives the offsets. Parsing and construction both end here.
+func (r *srcRecipe) finish() error {
+	bad := func(i int, why string) error { return fmt.Errorf("%w: segment %d: %s", errSource, i, why) }
+	if len(r.segs) == 0 || len(r.segs) > srcMaxSegments {
+		return fmt.Errorf("%w: %d segments", errSource, len(r.segs))
+	}
+	lits := 0
+	r.size, r.parts = 0, 0
+	for i := range r.segs {
+		g := &r.segs[i]
+		if g.n < 1 || g.n > srcMaxSize-r.size || g.skip < 0 || g.skip > math.MaxInt64/16-g.n {
+			return bad(i, "length")
+		}
+		g.at = r.size
+		r.size += g.n
+		switch g.kind {
+		case srcLiteral:
+			if lits += len(g.lit); int64(len(g.lit)) != g.n || g.skip != 0 || lits > srcMaxLiteral {
+				return bad(i, "literal")
+			}
+		case srcTable:
+			if len(g.lit) < 1 || len(g.lit) > srcMaxRow || len(g.fields) > srcMaxFields {
+				return bad(i, "row")
+			}
+			for _, f := range g.fields {
+				w := int(f.typ & srcTypeWidth)
+				float := f.typ&srcTypeFloat != 0
+				if w != 1 && w != 2 && w != 4 && w != 8 || float && w < 4 || f.typ&srcTypeDouble != 0 && (!float || w != 4) ||
+					f.typ&^(srcTypeWidth|srcTypeFloat|srcTypeBig|srcTypeDouble) != 0 || w == 1 && f.typ&srcTypeBig != 0 {
+					return bad(i, "field type")
+				}
+				if f.at < 0 || f.at+w > len(g.lit) || f.repeat < 1 || f.cycle < 0 {
+					return bad(i, "field")
+				}
+				for _, v := range []uint64{f.start, f.step} {
+					if x := math.Float64frombits(v); float && (math.IsNaN(x) || math.IsInf(x, 0) ||
+						w == 4 && f.typ&srcTypeDouble == 0 && float64(float32(x)) != x) {
+						return bad(i, "field value") // a NaN's bits are not portable; a binary32 rule has binary32 terms
+					}
+					if !float && w < 8 && v>>(8*w) != 0 {
+						return bad(i, "field value")
+					}
+				}
+			}
+		case srcRandom:
+			if g.gen < srcPCG64 || g.gen > srcPCGGo || g.out > srcF4 {
+				return bad(i, "generator")
+			}
+			if g.out == srcF8 && (math.IsNaN(g.low) || math.IsInf(g.low, 0) || math.IsNaN(g.scale) || math.IsInf(g.scale, 0)) {
+				return bad(i, "scale")
+			}
+			switch g.gen {
+			case srcPCG64, srcPCG64DXSM, srcPCGGo:
+				if g.state[3]&1 == 0 {
+					return bad(i, "even increment")
+				}
+			case srcSplitMix:
+				if g.state[1]&1 == 0 {
+					return bad(i, "even gamma")
+				}
+			case srcMT19937:
+				if g.mt == nil || g.mtPos < 0 || g.mtPos > srcMTWords {
+					return bad(i, "state")
+				}
+				g.mtPart = r.parts
+				r.parts += (g.mtStates() + srcMTPerPart - 1) / srcMTPerPart
+			}
+		}
+	}
+	return nil
+}
+
+// mtStates is how many checkpoints the segment needs: the state after every srcMTEvery-th twist that some
+// range may start from.
+func (g *srcSeg) mtStates() int {
+	last := (int64(g.mtPos) + (g.skip+g.n-1)/4) / srcMTWords
+	return int(last / srcMTEvery)
+}
+
+// partSize is the length of checkpoint component i.
+func (r *srcRecipe) partSize(i int) int64 {
+	for k := range r.segs {
+		g := &r.segs[k]
+		if g.kind != srcRandom || g.gen != srcMT19937 {
+			continue
+		}
+		n := g.mtStates()
+		if parts := (n + srcMTPerPart - 1) / srcMTPerPart; i >= g.mtPart+parts {
+			continue
+		}
+		return int64(min(srcMTPerPart, n-(i-g.mtPart)*srcMTPerPart)) * srcMTState
+	}
+	return 0
+}
+
+// srcStates reads checkpoint k of the parts starting at component first.
+type srcStates func(first int, k int64, st *[srcMTWords]uint32) error
+
+// read fills p with the object's bytes from off; the caller keeps off+len(p) within the size.
+func (r *srcRecipe) read(p []byte, off int64, states srcStates) error {
+	i, _ := slices.BinarySearchFunc(r.segs, off, func(g srcSeg, off int64) int {
+		if g.at+g.n <= off {
+			return -1
+		}
+		if g.at > off {
+			return 1
+		}
+		return 0
+	})
+	for ; len(p) > 0; i++ {
+		g := &r.segs[i]
+		in := off - g.at
+		n := min(int64(len(p)), g.n-in)
+		if err := g.read(p[:n], g.skip+in, states); err != nil {
+			return err
+		}
+		p, off = p[n:], off+n
+	}
+	return nil
+}
+
+// read fills p with the segment's stream from pos.
+func (g *srcSeg) read(p []byte, pos int64, states srcStates) error {
+	if g.kind == srcLiteral {
+		copy(p, g.lit[pos:])
+		return nil
+	}
+	unit := int64(8) // what one step of the filler writes
+	switch {
+	case g.kind == srcTable:
+		unit = int64(len(g.lit))
+	case g.gen == srcPhilox:
+		unit = 32
+	}
+	// Whole units go straight to p; a partial one at either end goes through a scratch unit.
+	fill := func(p []byte, i int64) error {
+		switch {
+		case g.kind == srcTable:
+			g.table(p, i)
+		case g.gen == srcMT19937:
+			if err := g.twister(p, i, states); err != nil {
+				return err
+			}
+		default:
+			g.words(p, i)
+		}
+		if g.kind == srcRandom {
+			g.shape(p)
+		}
+		return nil
+	}
+	i, skip := pos/unit, pos%unit
+	if skip != 0 || int64(len(p)) < unit {
+		tmp := make([]byte, unit)
+		if err := fill(tmp, i); err != nil {
+			return err
+		}
+		n := copy(p, tmp[skip:])
+		p, i = p[n:], i+1
+	}
+	whole := int64(len(p)) / unit * unit
+	if whole > 0 {
+		if err := fill(p[:whole], i); err != nil {
+			return err
+		}
+	}
+	if p = p[whole:]; len(p) > 0 {
+		tmp := make([]byte, unit)
+		if err := fill(tmp, i+whole/unit); err != nil {
+			return err
+		}
+		copy(p, tmp)
+	}
+	return nil
+}
+
+// put writes the field's value at index q (already divided and wrapped).
+func (f *srcField) put(b []byte, q uint64) {
+	var v uint64
+	switch f.typ & (srcTypeFloat | srcTypeDouble | srcTypeWidth) {
+	case srcTypeFloat | 8:
+		v = math.Float64bits(srcAffine(f.start, f.step, q))
+	case srcTypeFloat | srcTypeDouble | 4:
+		v = uint64(math.Float32bits(float32(srcAffine(f.start, f.step, q))))
+	case srcTypeFloat | 4:
+		v = uint64(math.Float32bits(srcAffine32(float32(math.Float64frombits(f.start)), float32(math.Float64frombits(f.step)), q)))
+	default:
+		v = f.start + q*f.step
+	}
+	if f.typ&srcTypeBig != 0 {
+		v = bits.ReverseBytes64(v) >> (64 - 8*(f.typ&srcTypeWidth))
+	}
+	switch f.typ & srcTypeWidth {
+	case 1:
+		b[0] = byte(v)
+	case 2:
+		binary.LittleEndian.PutUint16(b, uint16(v))
+	case 4:
+		binary.LittleEndian.PutUint32(b, uint32(v))
+	default:
+		binary.LittleEndian.PutUint64(b, v)
+	}
+}
+
+// srcAffine is start + step*q with the product and the sum each rounded: the explicit conversions forbid the
+// fused multiply-add other architectures would use (Go specification, floating-point operators).
+func srcAffine(start, step, q uint64) float64 {
+	m := float64(float64(q) * math.Float64frombits(step))
+	return float64(math.Float64frombits(start) + m)
+}
+
+func srcAffine32(start, step float32, q uint64) float32 {
+	m := float32(float32(q) * step)
+	return float32(start + m)
+}
+
+// table writes whole rows from row i.
+func (g *srcSeg) table(p []byte, i int64) {
+	row := len(g.lit)
+	if len(g.fields) == 1 { // a single column repeats after cycle rows, a narrow counter when it wraps
+		f := &g.fields[0]
+		span := f.cycle
+		if w := f.typ & srcTypeWidth; span == 0 && f.typ&srcTypeFloat == 0 && w < 4 {
+			span = 1 << (8 * w)
+		}
+		if most := int64(len(p) / row / 2); span > 0 && f.repeat <= most && span <= most/f.repeat {
+			n := int(span*f.repeat) * row
+			g.rows(p[:n], i)
+			for ; n < len(p); n *= 2 {
+				copy(p[n:], p[:n])
+			}
+			return
+		}
+	}
+	g.rows(p, i)
+}
+
+func (g *srcSeg) rows(p []byte, i int64) {
+	row := len(g.lit)
+	// fill with the template: doubling copies, so a constant or a short period runs at memory speed
+	if len(g.fields) != 1 || int(g.fields[0].typ&srcTypeWidth) != row {
+		for n := copy(p, g.lit); n < len(p); n *= 2 {
+			copy(p[n:], p[:n])
+		}
+	}
+	for k := range g.fields {
+		f := &g.fields[k]
+		q := uint64(i / f.repeat)
+		left := f.repeat - i%f.repeat
+		if f.cycle > 0 {
+			q %= uint64(f.cycle)
+		}
+		if f.repeat == 1 && row == 8 && f.typ == srcTypeFloat|8 { // the common column: one test per run, not per row
+			start, step := math.Float64frombits(f.start), math.Float64frombits(f.step)
+			for d := p; len(d) >= 8; {
+				n := len(d) / 8
+				if f.cycle > 0 {
+					n = min(n, int(uint64(f.cycle)-q))
+				}
+				for j := range n {
+					m := float64(float64(q+uint64(j)) * step)
+					binary.LittleEndian.PutUint64(d[8*j:8*j+8], math.Float64bits(float64(start+m)))
+				}
+				d, q = d[8*n:], 0
+			}
+			continue
+		}
+		w := int(f.typ & srcTypeWidth)
+		var val [8]byte
+		f.put(val[:], q)
+		for at := f.at; at < len(p); at += row {
+			copy(p[at:at+w], val[:w])
+			if left--; left == 0 {
+				left = f.repeat
+				if q++; f.cycle > 0 && q == uint64(f.cycle) {
+					q = 0
+				}
+				f.put(val[:], q)
+			}
+		}
+	}
+}
+
+// ---- generators ----
+
+const (
+	srcPCGMulHi, srcPCGMulLo = 0x2360ed051fc65da4, 0x4385df649fccf645
+	srcPCGCheap              = 0xda942042e4dd58b5
+)
+
+func srcMul128(ah, al, bh, bl uint64) (hi, lo uint64) {
+	hi, lo = bits.Mul64(al, bl)
+	return hi + ah*bl + al*bh, lo
+}
+
+func srcAdd128(ah, al, bh, bl uint64) (hi, lo uint64) {
+	lo, c := bits.Add64(al, bl, 0)
+	hi, _ = bits.Add64(ah, bh, c)
+	return hi, lo
+}
+
+func srcDXSM(hi, lo uint64) uint64 {
+	hi ^= hi >> 32
+	hi *= srcPCGCheap
+	hi ^= hi >> 48
+	return hi * (lo | 1)
+}
+
+// srcPCGJump advances an LCG by n steps in O(log n) (Brown, "Random number generation with arbitrary strides", 1994).
+func srcPCGJump(hi, lo, mh, ml, ih, il, n uint64) (uint64, uint64) {
+	ah, al, ph, pl := uint64(0), uint64(1), uint64(0), uint64(0)
+	for ; n > 0; n >>= 1 {
+		if n&1 != 0 {
+			ah, al = srcMul128(ah, al, mh, ml)
+			ph, pl = srcMul128(ph, pl, mh, ml)
+			ph, pl = srcAdd128(ph, pl, ih, il)
+		}
+		th, tl := srcAdd128(mh, ml, 0, 1)
+		ih, il = srcMul128(th, tl, ih, il)
+		mh, ml = srcMul128(mh, ml, mh, ml)
+	}
+	hi, lo = srcMul128(ah, al, hi, lo)
+	return srcAdd128(hi, lo, ph, pl)
+}
+
+// words writes the generator's words from output unit i (a 64-bit word; a block of four for Philox).
+func (g *srcSeg) words(p []byte, i int64) {
+	switch s := &g.state; g.gen {
+	case srcPCG64:
+		hi, lo := srcPCGJump(s[0], s[1], srcPCGMulHi, srcPCGMulLo, s[2], s[3], uint64(i))
+		for ; len(p) >= 8; p = p[8:] {
+			hi, lo = srcMul128(hi, lo, srcPCGMulHi, srcPCGMulLo)
+			hi, lo = srcAdd128(hi, lo, s[2], s[3])
+			binary.LittleEndian.PutUint64(p, bits.RotateLeft64(hi^lo, -int(hi>>58)))
+		}
+	case srcPCG64DXSM:
+		hi, lo := srcPCGJump(s[0], s[1], 0, srcPCGCheap, s[2], s[3], uint64(i))
+		for ; len(p) >= 8; p = p[8:] {
+			binary.LittleEndian.PutUint64(p, srcDXSM(hi, lo))
+			hi, lo = srcMul128(hi, lo, 0, srcPCGCheap)
+			hi, lo = srcAdd128(hi, lo, s[2], s[3])
+		}
+	case srcPCGGo:
+		hi, lo := srcPCGJump(s[0], s[1], srcPCGMulHi, srcPCGMulLo, s[2], s[3], uint64(i))
+		for ; len(p) >= 8; p = p[8:] {
+			hi, lo = srcMul128(hi, lo, srcPCGMulHi, srcPCGMulLo)
+			hi, lo = srcAdd128(hi, lo, s[2], s[3])
+			binary.LittleEndian.PutUint64(p, srcDXSM(hi, lo))
+		}
+	case srcPhilox:
+		c := [4]uint64{s[0], s[1], s[2], s[3]}
+		var k uint64
+		c[0], k = bits.Add64(c[0], uint64(i), 0)
+		c[1], k = bits.Add64(c[1], 0, k)
+		c[2], k = bits.Add64(c[2], 0, k)
+		c[3] += k
+		for ; len(p) >= 32; p = p[32:] {
+			srcPhiloxBlock(p[:32], &c, s[4], s[5])
+			for j := range c {
+				if c[j]++; c[j] != 0 {
+					break
+				}
+			}
+		}
+	case srcSplitMix:
+		z := s[0] + uint64(i)*s[1]
+		for ; len(p) >= 8; p = p[8:] {
+			z += s[1]
+			v := (z ^ z>>30) * 0xbf58476d1ce4e5b9
+			v = (v ^ v>>27) * 0x94d049bb133111eb
+			binary.LittleEndian.PutUint64(p, v^v>>31)
+		}
+	}
+}
+
+// srcPhiloxBlock is Philox4x64-10 of counter c under key k0, k1 (Salmon et al., SC'11; constants of Random123).
+func srcPhiloxBlock(p []byte, c *[4]uint64, k0, k1 uint64) {
+	c0, c1, c2, c3 := c[0], c[1], c[2], c[3]
+	for range 10 {
+		h0, l0 := bits.Mul64(0xD2E7470EE14C6C93, c0)
+		h1, l1 := bits.Mul64(0xCA5A826395121157, c2)
+		c0, c1, c2, c3 = h1^c1^k0, l1, h0^c3^k1, l0
+		k0 += 0x9E3779B97F4A7C15
+		k1 += 0xBB67AE8584CAA73B
+	}
+	_ = p[31]
+	binary.LittleEndian.PutUint64(p, c0)
+	binary.LittleEndian.PutUint64(p[8:], c1)
+	binary.LittleEndian.PutUint64(p[16:], c2)
+	binary.LittleEndian.PutUint64(p[24:], c3)
+}
+
+// shape turns whole 64-bit units of raw words into the declared output in place.
+func (g *srcSeg) shape(p []byte) {
+	switch {
+	case g.out == srcF4:
+		for ; len(p) >= 4; p = p[4:] {
+			v := binary.LittleEndian.Uint32(p) >> 8
+			binary.LittleEndian.PutUint32(p, math.Float32bits(float32(v)*(1.0/(1<<24))))
+		}
+	case g.out == srcF8:
+		for ; len(p) >= 8; p = p[8:] {
+			v := binary.LittleEndian.Uint64(p)
+			if g.gen == srcMT19937 { // genrand_res53: 27 bits of the first word, 26 of the second
+				v = v&0xffffffff>>5<<26 | v>>38
+			} else {
+				v >>= 11
+			}
+			u := float64(v) * (1.0 / (1 << 53))
+			binary.LittleEndian.PutUint64(p, math.Float64bits(float64(g.low+float64(g.scale*u))))
+		}
+	}
+}
+
+func srcTwist(m *[srcMTWords]uint32) {
+	const upper, lower = 0x80000000, 0x7fffffff
+	mix := func(a, b uint32) uint32 {
+		y := a&upper | b&lower
+		return y>>1 ^ -(y&1)&0x9908b0df
+	}
+	for i := range 227 {
+		m[i] = m[i+397] ^ mix(m[i], m[i+1])
+	}
+	for i := 227; i < 623; i++ {
+		m[i] = m[i-227] ^ mix(m[i], m[i+1])
+	}
+	m[623] = m[396] ^ mix(m[623], m[0])
+}
+
+// twister writes MT19937 outputs from 64-bit unit i, starting at the last checkpoint before it.
+func (g *srcSeg) twister(p []byte, i int64, states srcStates) error {
+	word := int64(g.mtPos) + 2*i
+	twist, at := word/srcMTWords, int(word%srcMTWords)
+	var m [srcMTWords]uint32
+	k := twist / srcMTEvery
+	if k == 0 {
+		m = *g.mt
+	} else if err := states(g.mtPart, k-1, &m); err != nil {
+		return err
+	}
+	for range twist - k*srcMTEvery {
+		srcTwist(&m)
+	}
+	for len(p) > 0 {
+		if at == srcMTWords {
+			srcTwist(&m)
+			at = 0
+		}
+		n := min(srcMTWords-at, len(p)/4)
+		for j, y := range m[at : at+n] {
+			y ^= y >> 11
+			y ^= y << 7 & 0x9d2c5680
+			y ^= y << 15 & 0xefc60000
+			binary.LittleEndian.PutUint32(p[4*j:], y^y>>18)
+		}
+		p, at = p[4*n:], at+n
+	}
+	return nil
+}
+
+// checkpoints generates the recipe's checkpoint components in order; stop ends a long run.
+func (r *srcRecipe) checkpoints(stop func() error, emit func([]byte) error) error {
+	for i := range r.segs {
+		g := &r.segs[i]
+		if g.kind != srcRandom || g.gen != srcMT19937 {
+			continue
+		}
+		m, n := *g.mt, g.mtStates()
+		part := make([]byte, 0, srcMTPerPart*srcMTState)
+		for k := range n {
+			if err := stop(); err != nil {
+				return err
+			}
+			for range srcMTEvery {
+				srcTwist(&m)
+			}
+			for _, v := range m {
+				part = binary.LittleEndian.AppendUint32(part, v)
+			}
+			if len(part) == cap(part) || k == n-1 {
+				if err := emit(part); err != nil {
+					return err
+				}
+				part = part[:0]
+			}
+		}
+	}
+	return nil
+}
+
+// probeSum hashes both ends of the first generated segments. A build whose generators or arithmetic differ from
+// the one that proved the object fails here, before a range (which no object digest covers) is served.
+func (r *srcRecipe) probeSum(states srcStates) (sum [32]byte, err error) {
+	h := sha256.New()
+	n := 0
+	for i := range r.segs {
+		g := &r.segs[i]
+		if g.kind == srcLiteral {
+			continue
+		}
+		if n++; n > srcProbeSegs {
+			break
+		}
+		b := make([]byte, min(g.n, srcProbeBytes))
+		for _, at := range []int64{0, g.n - int64(len(b))} {
+			if err := g.read(b, g.skip+at, states); err != nil {
+				return sum, err
+			}
+			h.Write(b)
+		}
+	}
+	h.Sum(sum[:0])
+	return sum, nil
+}
+
+// ---- the producer's description ----
+
+// SourceSpec is a declared source as a producer writes it (JSON); docs/ZEROS3_PROTOCOL.md describes it.
+type SourceSpec struct {
+	Segments []SourceSegment `json:"segments"`
+}
+
+// SourceSegment is one of a literal, a table or a random stream. Bytes is its length in the object and Skip the
+// offset of its first byte in the table's or generator's own output.
+type SourceSegment struct {
+	Literal []byte        `json:"literal,omitempty"`
+	Bytes   int64         `json:"bytes,omitempty"`
+	Skip    int64         `json:"skip,omitempty"`
+	Table   *SourceTable  `json:"table,omitempty"`
+	Random  *SourceRandom `json:"random,omitempty"`
+}
+
+type SourceTable struct {
+	Row      int           `json:"row"`
+	Template []byte        `json:"template,omitempty"` // default: zeros
+	Fields   []SourceField `json:"fields,omitempty"`
+}
+
+// SourceField is a column: row i holds Start + Step*((i/Repeat) mod Cycle) as Type, a NumPy type string. Rounding
+// follows Type, or binary64 for a "<f4" column with Compute "f8".
+type SourceField struct {
+	At      int       `json:"at,omitempty"`
+	Type    string    `json:"type"`
+	Compute string    `json:"compute,omitempty"`
+	Start   sourceNum `json:"start,omitempty"`
+	Step    sourceNum `json:"step,omitempty"`
+	Repeat  int64     `json:"repeat,omitempty"`
+	Cycle   int64     `json:"cycle,omitempty"`
+}
+
+// SourceRandom names a public generator by its complete state, which its producer can read (NumPy's
+// bit_generator.state, Python's getstate, the two seeds of Go's rand.NewPCG as one 128-bit number): no seeding rule is part of the format. State is the PCG state, the
+// Philox counter of the first block, the SplitMix64 state or the 624 MT19937 words, Inc the PCG increment or the
+// SplitMix64 gamma.
+type SourceRandom struct {
+	Generator string      `json:"generator"` // pcg64, pcg64dxsm, gopcg, philox4x64, splitmix64, mt19937
+	State     []sourceNum `json:"state"`
+	Inc       sourceNum   `json:"inc,omitempty"`
+	Key       []sourceNum `json:"key,omitempty"`
+	Pos       int         `json:"pos,omitempty"`   // MT19937 words of State already used
+	As        string      `json:"as,omitempty"`    // raw (default), "<f8" or "<f4": uniform on [0,1)
+	Low       float64     `json:"low,omitempty"`   // "<f8" only: low + scale*u
+	Scale     *float64    `json:"scale,omitempty"` // default 1
+}
+
+// sourceNum is a JSON number or string kept as text: 128-bit states and exact floats survive any JSON writer.
+type sourceNum string
+
+func (n *sourceNum) UnmarshalJSON(b []byte) error {
+	s := strings.Trim(string(b), `"`)
+	if len(s) > 80 || s == "null" || strings.ContainsAny(s, `\ `) {
+		return errSource
+	}
+	*n = sourceNum(s)
+	return nil
+}
+
+// wide parses a decimal or 0x integer of up to 128 bits; a negative one is two's complement.
+func (n sourceNum) wide() (hi, lo uint64, err error) {
+	t, neg := strings.CutPrefix(string(n), "-")
+	base := uint64(10)
+	if x, ok := strings.CutPrefix(t, "0x"); ok {
+		t, base = x, 16
+	}
+	bad := t == "" && n != ""
+	for _, c := range []byte(t) {
+		d, e := strconv.ParseUint(string(c), int(base), 8)
+		h1, l1 := bits.Mul64(lo, base)
+		h2, h3 := bits.Mul64(hi, base)
+		var k, k2 uint64
+		lo, k = bits.Add64(l1, d, 0)
+		hi, k2 = bits.Add64(h3, h1, k)
+		bad = bad || e != nil || h2 != 0 || k2 != 0
+	}
+	if bad {
+		return 0, 0, fmt.Errorf("%w: integer %q", errSource, string(n))
+	}
+	if neg {
+		var c uint64
+		lo, c = bits.Add64(^lo, 1, 0)
+		hi = ^hi + c
+	}
+	return hi, lo, nil
+}
+
+func (n sourceNum) word() (uint64, error) {
+	hi, lo, err := n.wide()
+	if err == nil && hi != 0 && !(hi == math.MaxUint64 && lo>>63 == 1) {
+		err = fmt.Errorf("%w: integer %q exceeds 64 bits", errSource, string(n))
+	}
+	return lo, err
+}
+
+func (n sourceNum) float() (uint64, error) {
+	v, err := strconv.ParseFloat(cmp.Or(string(n), "0"), 64)
+	if err != nil {
+		return 0, fmt.Errorf("%w: number %q", errSource, string(n))
+	}
+	return math.Float64bits(v), nil
+}
+
+// recipe turns the description into a checked recipe without its probe digest.
+func (sp *SourceSpec) recipe() (*srcRecipe, error) {
+	r := &srcRecipe{}
+	for i := range sp.Segments {
+		in := &sp.Segments[i]
+		g := srcSeg{n: in.Bytes, skip: in.Skip}
+		var err error
+		switch {
+		case len(in.Literal) > 0 && in.Table == nil && in.Random == nil && (in.Bytes == 0 || in.Bytes == int64(len(in.Literal))):
+			g.kind, g.lit, g.n = srcLiteral, in.Literal, int64(len(in.Literal))
+		case in.Table != nil && in.Random == nil && len(in.Literal) == 0:
+			err = in.Table.segment(&g)
+		case in.Random != nil && in.Table == nil && len(in.Literal) == 0:
+			err = in.Random.segment(&g)
+		default:
+			err = fmt.Errorf("%w: a segment is exactly one of literal, table and random", errSource)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("segment %d: %w", i, err)
+		}
+		r.segs = append(r.segs, g)
+	}
+	if err := r.finish(); err != nil {
+		return nil, err
+	}
+	return r, nil
+}
+
+func (t *SourceTable) segment(g *srcSeg) error {
+	g.kind, g.lit = srcTable, t.Template
+	if t.Row < 1 || t.Row > srcMaxRow || g.lit != nil && len(g.lit) != t.Row {
+		return fmt.Errorf("%w: row of %d bytes, template of %d", errSource, t.Row, len(g.lit))
+	}
+	if g.lit == nil {
+		g.lit = make([]byte, t.Row)
+	}
+	for _, c := range t.Fields {
+		f := srcField{at: c.At, repeat: cmp.Or(c.Repeat, 1), cycle: c.Cycle}
+		if len(c.Type) != 3 || !strings.Contains("<>|", c.Type[:1]) || c.Type[2] < '1' || c.Type[2] > '8' {
+			return fmt.Errorf("%w: type %q", errSource, c.Type)
+		}
+		f.typ = c.Type[2] - '0'
+		if c.Type[0] == '>' && f.typ > 1 {
+			f.typ |= srcTypeBig
+		}
+		var e1, e2 error
+		switch c.Type[1] {
+		case 'i', 'u':
+			f.start, e1 = c.Start.word()
+			f.step, e2 = c.Step.word()
+			if w := f.typ & srcTypeWidth; w < 8 {
+				f.start, f.step = f.start&(1<<(8*w)-1), f.step&(1<<(8*w)-1)
+			}
+		case 'f':
+			f.typ |= srcTypeFloat
+			f.start, e1 = c.Start.float()
+			f.step, e2 = c.Step.float()
+		default:
+			return fmt.Errorf("%w: type %q", errSource, c.Type)
+		}
+		switch {
+		case c.Compute == "f8" && f.typ&srcTypeFloat != 0 && f.typ&srcTypeWidth == 4:
+			f.typ |= srcTypeDouble
+		case c.Compute != "":
+			return fmt.Errorf("%w: compute %q", errSource, c.Compute)
+		}
+		if err := cmp.Or(e1, e2); err != nil {
+			return err
+		}
+		g.fields = append(g.fields, f)
+	}
+	return nil
+}
+
+func (q *SourceRandom) segment(g *srcSeg) error {
+	g.kind = srcRandom
+	n, keys := 1, 0
+	switch q.Generator {
+	case "pcg64":
+		g.gen = srcPCG64
+	case "pcg64dxsm":
+		g.gen = srcPCG64DXSM
+	case "gopcg":
+		g.gen = srcPCGGo
+	case "philox4x64":
+		g.gen, n, keys = srcPhilox, 4, 2
+	case "splitmix64":
+		g.gen = srcSplitMix
+	case "mt19937":
+		g.gen, n = srcMT19937, srcMTWords
+	default:
+		return fmt.Errorf("%w: generator %q", errSource, q.Generator)
+	}
+	if len(q.State) != n || len(q.Key) != keys || q.Pos != 0 && g.gen != srcMT19937 || q.Inc != "" && (n != 1) {
+		return fmt.Errorf("%w: %s state of %d words, key of %d", errSource, q.Generator, len(q.State), len(q.Key))
+	}
+	switch q.As {
+	case "", "raw":
+	case "<f8":
+		g.out, g.low, g.scale = srcF8, q.Low, 1
+		if q.Scale != nil {
+			g.scale = *q.Scale
+		}
+	case "<f4":
+		g.out = srcF4
+	default:
+		return fmt.Errorf("%w: output %q", errSource, q.As)
+	}
+	if g.out != srcF8 && (q.Low != 0 || q.Scale != nil) {
+		return fmt.Errorf("%w: low and scale need \"<f8\"", errSource)
+	}
+	var err error
+	switch g.gen {
+	case srcPCG64, srcPCG64DXSM, srcPCGGo:
+		var e error
+		g.state[0], g.state[1], err = q.State[0].wide()
+		inc := q.Inc
+		if g.gen == srcPCGGo {
+			inc = cmp.Or(inc, "0x5851f42d4c957f2d14057b7ef767814f") // the package's constant
+		}
+		g.state[2], g.state[3], e = inc.wide()
+		err = cmp.Or(err, e)
+	case srcSplitMix:
+		var e error
+		g.state[0], err = q.State[0].word()
+		g.state[1], e = cmp.Or(q.Inc, "0x9e3779b97f4a7c15").word()
+		err = cmp.Or(err, e)
+	case srcPhilox:
+		for i, v := range append(slices.Clone(q.State), q.Key...) {
+			w, e := v.word()
+			g.state[i], err = w, cmp.Or(err, e)
+		}
+	case srcMT19937:
+		g.mt, g.mtPos = new([srcMTWords]uint32), q.Pos
+		for i, v := range q.State {
+			w, e := v.word()
+			if w>>32 != 0 {
+				e = errSource
+			}
+			g.mt[i], err = uint32(w), cmp.Or(err, e)
+		}
+	}
+	return err
+}
+
+// ---- the stored representation ----
+
+const (
+	// repKindSource holds a recipe and no other object's bytes; its members are its own checkpoint components.
+	// 19 is not reused: F42's unpublished lab stores carry another recipe under it.
+	repKindSource repKind = 20
+	sourceFeature         = "source1"
+
+	srcBlock = 256 << 10 // bytes generated per step of a read
+	srcPiece = 1 << 20   // smallest part of a long read one worker generates
+)
+
+type repSourceDecoder struct{}
+
+// Expand checks the structure only: reachability must not depend on this build's generators.
+func (repSourceDecoder) Expand(c *repCall, _ func([32]byte)) error {
+	_, err := srcOf(c.Rep)
+	return err
+}
+
+func (repSourceDecoder) Decode(c *repCall) error {
+	sk, err := repSeekerOf(c)
+	if err != nil {
+		return err
+	}
+	return repSeekRead(c, sk, 0, c.Rep.Size, c.W)
+}
+
+// srcOf parses rep's recipe and matches it with the size and the components around it.
+func srcOf(rep *repObject) (*srcRecipe, error) {
+	r, err := srcUnmarshal(rep.Recipe)
+	if err != nil {
+		return nil, err
+	}
+	if r.size != rep.Size || len(rep.Members) != r.parts || len(rep.Indexes) != 0 {
+		return nil, errSource
+	}
+	for i, m := range rep.Members {
+		if m.Role != repStored || m.Size != r.partSize(i) {
+			return nil, errSource
+		}
+	}
+	return r, nil
+}
+
+// srcSeek serves ranges of a declared source; it is immutable and shared through the read cache.
+type srcSeek struct {
+	r    *srcRecipe
+	cuts []int64
+}
+
+func newSrcSeek(c *repCall) (*srcSeek, int64, error) {
+	r, err := srcOf(c.Rep)
+	if err != nil {
+		return nil, 0, err
+	}
+	sum, err := r.probeSum(srcStoredStates(c))
+	if err != nil {
+		return nil, 0, err
+	}
+	if sum != r.probe {
+		return nil, 0, fmt.Errorf("%w: this build generates other bytes than the declared source's proof", errRepMismatch)
+	}
+	s := &srcSeek{r: r}
+	for at := int64(srcPiece); at < r.size; at += srcPiece {
+		s.cuts = append(s.cuts, at)
+	}
+	return s, int64(3*len(c.Rep.Recipe) + 8*len(s.cuts) + 1024), nil
+}
+
+func (s *srcSeek) restarts() ([]int64, int64) { return s.cuts, srcPiece }
+
+func (s *srcSeek) readRange(c *repCall, off, n int64, w io.Writer) error {
+	if off < 0 || n < 0 || off > s.r.size || n > s.r.size-off {
+		return errSource
+	}
+	states := srcStoredStates(c)
+	b, _ := srcBufs.Get().(*[srcBlock]byte)
+	if b == nil {
+		b = new([srcBlock]byte)
+	}
+	defer srcBufs.Put(b)
+	for n > 0 {
+		if err := c.decodeWork().step(1); err != nil {
+			return err
+		}
+		k := min(n, srcBlock)
+		if err := s.r.read(b[:k], off, states); err != nil {
+			return err
+		}
+		if _, err := w.Write(b[:k]); err != nil {
+			return err
+		}
+		off, n = off+k, n-k
+	}
+	return nil
+}
+
+var srcBufs sync.Pool
+
+// srcStoredStates reads checkpoints from the representation's components, each verified against its digest.
+func srcStoredStates(c *repCall) srcStates {
+	at := -1
+	var part []byte
+	return func(first int, k int64, st *[srcMTWords]uint32) error {
+		if i := first + int(k/srcMTPerPart); i != at {
+			if i >= len(c.Rep.Members) {
+				return errSource
+			}
+			b, err := c.getExact(c.Rep.Members[i].SHA, c.Rep.Members[i].Size)
+			if err != nil {
+				return err
+			}
+			at, part = i, b
+		}
+		return srcLoadState(part, k%srcMTPerPart, st)
+	}
+}
+
+func srcLoadState(part []byte, k int64, st *[srcMTWords]uint32) error {
+	if int64(len(part)) < (k+1)*srcMTState {
+		return errSource
+	}
+	part = part[k*srcMTState:]
+	for i := range st {
+		st[i] = binary.LittleEndian.Uint32(part[4*i:])
+	}
+	return nil
+}
+
+// ---- declaration ----
+
+// A producer declares a source for an object it names by SHA-256, either creating the object from the declaration
+// alone or adopting it for an object already stored. Both publish an ordinary authority record whose proof
+// generated every byte through the stored representation and found that digest; until then nothing changes. The
+// object's manifest, ETag and chunk list are those of an upload of the same bytes. Where ordinary storage costs
+// no more, that is what the object gets.
+const (
+	srcVersionAPI = 1
+	// A source must save this much over the object's own compressed chunks: 10%, as the optimizer asks of any
+	// form, and a block for the record and representation it adds.
+	srcMinSaving = 4 << 10
+	srcRecordEst = 512 // authority record, its group frame and the representation's wrapping
+)
+
+// srcSlots bounds the declarations that generate at once: a small request may ask for gigabytes of work.
+var srcSlots = make(chan struct{}, 2)
+
+type sourceReader struct {
+	ctx    context.Context
+	r      *srcRecipe
+	off    int64
+	states srcStates
+}
+
+func (g *sourceReader) Read(p []byte) (int, error) {
+	if err := g.ctx.Err(); err != nil {
+		return 0, err
+	}
+	n := min(int64(len(p)), g.r.size-g.off, srcBlock)
+	if n == 0 && len(p) > 0 {
+		return 0, io.EOF
+	}
+	if err := g.r.read(p[:n], g.off, g.states); err != nil {
+		return 0, err
+	}
+	g.off += n
+	return int(n), nil
+}
+
+// srcWorth prices the object's ordinary chunks until they cost clearly more than the source would. Random words
+// decide within a chunk or two; only an object that deduplicates or compresses well is walked to its end.
+func srcWorth(rd io.Reader, cost int64) (worth bool, ordinary int64, err error) {
+	c := newCDCChunker(rd)
+	defer c.release()
+	need := (cost + srcMinSaving) * 10 / 9
+	seen := map[[32]byte]struct{}{}
+	for {
+		chunk, err := c.nextView()
+		if err == io.EOF {
+			return false, ordinary, nil
+		}
+		if err != nil {
+			return false, 0, err
+		}
+		sum := sha256.Sum256(chunk)
+		if _, dup := seen[sum]; dup {
+			continue
+		}
+		seen[sum] = struct{}{}
+		if ordinary += packPriceLen(chunk) + packRecordBytes; ordinary > need {
+			return true, ordinary, nil
+		}
+	}
+}
+
+// virtualSink takes the chunks of a stream whose bytes an authority record holds: only their list is wanted.
+type virtualSink struct{}
+
+func (virtualSink) Put([32]byte, []byte) error { return nil }
+func (virtualSink) Flush() error               { return nil }
+func (virtualSink) Abort()                     {}
+
+// declaredObject is what a declaration established about the object's bytes.
+type declaredObject struct {
+	size   int64
+	chunks []chunkRef
+	md5    [md5.Size]byte
+	source bool  // an authority record serves the object from the source
+	cost   int64 // recipe, checkpoints and record
+}
+
+// declareSource makes the body named want readable. With adopt the object's ordinary chunks exist already and an
+// unprofitable source changes nothing; otherwise its chunks are written from the source instead.
+func (s *Store) declareSource(ctx context.Context, sp *SourceSpec, want [32]byte, adopt bool) (declaredObject, error) {
+	var out declaredObject
+	r, err := sp.recipe()
+	if err != nil {
+		return out, err
+	}
+	select {
+	case srcSlots <- struct{}{}:
+		defer func() { <-srcSlots }()
+	case <-ctx.Done():
+		return out, ctx.Err()
+	}
+	out.size = r.size
+	var parts [][]byte
+	rep := &repObject{Kind: repKindSource, Size: r.size}
+	if err := r.checkpoints(ctx.Err, func(b []byte) error {
+		b = bytes.Clone(b)
+		parts = append(parts, b)
+		rep.Members = append(rep.Members, repMember{Role: repStored, SHA: sha256.Sum256(b), Size: int64(len(b))})
+		out.cost += int64(len(b)) + packRecordBytes
+		return nil
+	}); err != nil {
+		return out, err
+	}
+	states := func(first int, k int64, st *[srcMTWords]uint32) error {
+		return srcLoadState(parts[first+int(k/srcMTPerPart)], k%srcMTPerPart, st)
+	}
+	if r.probe, err = r.probeSum(states); err != nil {
+		return out, err
+	}
+	rep.Recipe = r.marshal()
+	body, err := rep.marshal()
+	if err != nil {
+		return out, err
+	}
+	if len(rep.Recipe) > srcMaxRecipe || len(body) > repDirectMax {
+		return out, fmt.Errorf("%w: recipe of %d bytes", errSource, len(body))
+	}
+	out.cost += int64(len(body)) + packRecordBytes + srcRecordEst
+	worth, _, err := srcWorth(&sourceReader{ctx: ctx, r: r, states: states}, out.cost)
+	if err != nil {
+		return out, err
+	}
+	if !worth {
+		out.cost = 0
+		if adopt {
+			return out, nil
+		}
+		ing, err := s.ingestStream(&sourceReader{ctx: ctx, r: r, states: states}, true, ingestOptions{size: r.size, expected: &xdBaseRef{SHA: want, Size: r.size}})
+		out.chunks, out.md5 = ing.chunks, ing.etagMD5
+		return out, err
+	}
+	sink := s.newComponentSink()
+	defer sink.Abort()
+	for i, b := range parts {
+		if err := sink.add(rep.Members[i].SHA, b); err != nil {
+			return out, err
+		}
+	}
+	rid := sha256.Sum256(body)
+	if err := sink.add(rid, body); err != nil {
+		return out, err
+	}
+	if err := sink.Flush(); err != nil {
+		return out, err
+	}
+	rec := &authRecord{SHA: want, Size: r.size, Gen: 1, Form: authFormRep,
+		Root: &repRoot{ManifestUUID: newUUIDv7(), ObjSHA: want, ObjSize: r.size, Rep: rid}}
+	if err := s.proveSource(ctx, rec, adopt, &out); err != nil {
+		return out, err
+	}
+	out.source = true
+	for try := 0; ; try++ {
+		cur, err := s.authLoad(want)
+		if err != nil {
+			return out, err
+		}
+		if cur != nil {
+			if cur.Form == authFormRep && cur.Root != nil && cur.Root.Rep == rid {
+				return out, nil // declared before
+			}
+			rec.Gen = cur.Gen + 1
+		}
+		if err = s.authPublish(rec); err == nil || !errors.Is(err, errAuthStale) || try == 3 {
+			return out, err
+		}
+	}
+}
+
+// proveSource generates the whole object through its stored representation, compares the digest with the
+// producer's, and in the same pass takes the chunk list and MD5 its manifest needs.
+func (s *Store) proveSource(ctx context.Context, rec *authRecord, adopt bool, out *declaredObject) error {
+	if adopt {
+		_, _, err := s.authProveContext(ctx, rec, nil, 0)
+		return err
+	}
+	pr, pw := io.Pipe()
+	proof := make(chan error, 1)
+	go func() {
+		_, _, err := s.authProveWithOutput(ctx, rec, nil, 0, pw)
+		pw.CloseWithError(err) // nil: end of the stream
+		proof <- err
+	}()
+	ing, err := s.ingestStream(pr, true, ingestOptions{size: rec.Size, noObject: true, sink: virtualSink{}})
+	pr.CloseWithError(errAuthMismatch) // the prover stops if the reader did
+	if perr := <-proof; perr != nil {
+		err = perr
+	}
+	if err == nil && ing.size != rec.Size {
+		err = errAuthMismatch
+	}
+	out.chunks, out.md5 = ing.chunks, ing.etagMD5
+	return err
+}
+
+// sourceRequest is the body of POST zeros3SourcePath.
+type sourceRequest struct {
+	Version      int               `json:"source_version"`
+	Bucket       string            `json:"bucket"`
+	Key          string            `json:"key"`
+	SHA256       string            `json:"object_sha256"`
+	Source       SourceSpec        `json:"source"`
+	Adopt        bool              `json:"adopt,omitempty"` // the object exists: only its stored form may change
+	ContentType  string            `json:"content_type,omitempty"`
+	Metadata     map[string]string `json:"metadata,omitempty"`
+	ExpectAbsent bool              `json:"expect_absent,omitempty"`
+	ExpectedETag string            `json:"expected_etag,omitempty"`
+}
+
+// sourceResponse answers it. Stored is "source" or "ordinary".
+type sourceResponse struct {
+	syncCommitResponse
+	Stored      string `json:"stored"`
+	SourceBytes int64  `json:"source_bytes,omitempty"`
+}
+
+// handleSource creates an object from a declared source, or adopts one for an existing object.
+func (srv *Server) handleSource(w http.ResponseWriter, ctx context.Context, body []byte) {
+	var req sourceRequest
+	d := json.NewDecoder(bytes.NewReader(body))
+	d.DisallowUnknownFields() // a field this build does not know would change the bytes meant
+	if err := d.Decode(&req); err != nil || req.Bucket == "" || req.Key == "" {
+		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", "invalid source declaration")
+		return
+	}
+	if req.Version != srcVersionAPI {
+		writeSyncError(w, http.StatusNotImplemented, "UnsupportedProtocol", "unsupported source declaration version")
+		return
+	}
+	want, err := decodeHexSHA256(req.SHA256)
+	if err != nil {
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "a source declaration names its object's SHA-256")
+		return
+	}
+	var held *objectEntry
+	if req.Adopt {
+		if len(req.Metadata) != 0 || req.ContentType != "" || req.ExpectAbsent || req.ExpectedETag != "" {
+			writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "adopting a source changes no object property")
+			return
+		}
+		e, man, err := srv.store.HeadObject(req.Bucket, req.Key)
+		if err != nil {
+			writeSyncError(w, http.StatusNotFound, "NoSuchKey", "the object to adopt a source for does not exist")
+			return
+		}
+		if man.ObjectSHA256 != hex.EncodeToString(want[:]) {
+			writeSyncError(w, http.StatusConflict, "SourceMismatch", "the stored object has another SHA-256")
+			return
+		}
+		held = e
+	} else if err := srv.store.HeadBucket(req.Bucket); err != nil {
+		writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
+		return
+	}
+	obj, err := srv.store.declareSource(ctx, &req.Source, want, req.Adopt)
+	switch {
+	case errors.Is(err, errSource), errors.Is(err, errRepUnsupported):
+		writeSyncError(w, http.StatusBadRequest, "InvalidSource", err.Error())
+		return
+	case errors.Is(err, errAuthMismatch), errors.Is(err, errRepMismatch):
+		writeSyncError(w, http.StatusConflict, "SourceMismatch", "the declared source does not generate the named object")
+		return
+	case err != nil:
+		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+		return
+	}
+	resp := sourceResponse{Stored: "ordinary", SourceBytes: obj.cost}
+	if obj.source {
+		resp.Stored = "source"
+	}
+	if held != nil {
+		resp.syncCommitResponse = syncCommitResponse{Bucket: req.Bucket, Key: req.Key, VersionID: held.manifestUUID, ETag: held.etag, Size: held.size, Unchanged: true}
+		writeSyncJSON(w, http.StatusOK, resp)
+		return
+	}
+	man := buildManifestV1FromRefs(obj.chunks, obj.size, want, hex.EncodeToString(obj.md5[:]), cmp.Or(req.ContentType, "application/octet-stream"), req.Metadata)
+	commit := syncCommitRequest{Bucket: req.Bucket, Key: req.Key, ExpectAbsent: req.ExpectAbsent, ExpectedETag: req.ExpectedETag}
+	if ack, ok := srv.commitSyncManifest(w, commit, man, true); ok {
+		resp.syncCommitResponse = ack
+		writeSyncJSON(w, http.StatusOK, resp)
+	}
+}
+
+// runSource is `zeros3 source put|adopt`: the producer's side of a declaration.
+func runSource(args []string) {
+	if len(args) == 0 || args[0] != "put" && args[0] != "adopt" {
+		fmt.Fprintln(os.Stderr, "zeros3: usage: zeros3 source put|adopt -recipe FILE (-file OUTPUT | -sha256 HEX) s3://BUCKET/KEY")
+		os.Exit(2)
+	}
+	fs := flag.NewFlagSet("source "+args[0], flag.ExitOnError)
+	endpoint := fs.String("endpoint", "http://127.0.0.1:9000", "ZeroS3 endpoint base URL")
+	accessKey := fs.String("access-key", defaultAccessKeyID, "access key ID (default: AWS_ACCESS_KEY_ID)")
+	secretKey := fs.String("secret-key", defaultSecretAccessKey, "secret access key (default: AWS_SECRET_ACCESS_KEY)")
+	region := fs.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
+	recipe := fs.String("recipe", "", "JSON description of the source, written by the producer of the bytes")
+	file := fs.String("file", "", "the producer's own output, hashed here and not sent")
+	sum := fs.String("sha256", "", "SHA-256 of the producer's output, instead of -file")
+	contentType := fs.String("content-type", "", "put: content type")
+	fs.Parse(args[1:])
+	*accessKey = envOverride(fs, "access-key", envAWSAccessKeyID, *accessKey)
+	*secretKey = envOverride(fs, "secret-key", envAWSSecretAccessKey, *secretKey)
+	*region = envOverride(fs, "region", envAWSRegion, *region)
+	if fs.NArg() != 1 || *recipe == "" || (*file == "") == (*sum == "") {
+		fmt.Fprintln(os.Stderr, "zeros3: source needs -recipe, one of -file and -sha256, and one s3:// URI")
+		os.Exit(2)
+	}
+	bucket, key, err := parseS3URI(fs.Arg(0))
+	if err != nil {
+		log.Fatalf("zeros3: source: %v", err)
+	}
+	req := sourceRequest{Version: srcVersionAPI, Bucket: bucket, Key: key, SHA256: *sum, Adopt: args[0] == "adopt", ContentType: *contentType}
+	text, err := os.ReadFile(*recipe)
+	if err == nil {
+		err = json.Unmarshal(text, &req.Source)
+	}
+	if err == nil {
+		_, err = req.Source.recipe()
+	}
+	if err != nil {
+		log.Fatalf("zeros3: source: %s: %v", *recipe, err)
+	}
+	if *file != "" {
+		f, err := os.Open(*file)
+		h := sha256.New()
+		if err == nil {
+			_, err = io.Copy(h, f)
+			f.Close()
+		}
+		if err != nil {
+			log.Fatalf("zeros3: source: %v", err)
+		}
+		req.SHA256 = hex.EncodeToString(h.Sum(nil))
+	}
+	cfg := syncClientConfig{Endpoint: *endpoint, Bucket: bucket, Key: key, Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}
+	resp, err := postSource(cfg, &req)
+	if err != nil {
+		log.Fatalf("zeros3: source: %v", err)
+	}
+	json.NewEncoder(os.Stdout).Encode(resp)
+}
+
+func postSource(cfg syncClientConfig, req *sourceRequest) (out sourceResponse, err error) {
+	body, err := json.Marshal(req)
+	if err != nil {
+		return out, err
+	}
+	resp, err := cfg.signAndDoStream(context.Background(), http.MethodPost, zeros3SourcePath, body, map[string]string{"Content-Type": "application/json"})
+	if err != nil {
+		return out, err
+	}
+	defer resp.Body.Close()
+	b, err := readAllLimited(resp.Body, 64<<10)
+	if err != nil {
+		return out, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return out, fmt.Errorf("status %d: %s", resp.StatusCode, bytes.TrimSpace(b))
+	}
+	return out, json.Unmarshal(b, &out)
 }
