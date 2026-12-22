@@ -358,6 +358,9 @@ func TestDF107ZipSeekFeature(t *testing.T) {
 			l.put("rel/v2.zip", b8Zip(t, v2))
 			pol := OptimizePolicy{}
 			pol.noLZRCFrames = true
+			// The test needs a delta over a ZIP representation. DF125's single default locality finds a smaller plan
+			// without one in retire-all mode, so ask for the earlier three.
+			pol.Locality = []int{0, 32, 256}
 			rep := b8Optimize(t, l, pol)
 			if rep.Failed != 0 {
 				t.Fatalf("failed %d: %+v", rep.Failed, rep.Changes)

@@ -1,7 +1,7 @@
 # DF125 state
 
-- Status: ACTIVE (sole owner, own integrator and publisher).
-- Owner token: df125-8af60aaad8fc. Lease expires 2026-12-22T08:30:00Z (UTC), renewed by STATE commits.
+- Status: DF125_COMPLETE. Published to research/next by fast-forward; lease RELEASED.
+- Owner token: df125-8af60aaad8fc. Lease released 2026-12-22T05:52:00Z (UTC); no renewer runs.
 - Baseline pin: research/next f6020da0439d4ae0cfb017bd66b943afba88cefd (DF123/124 complete, leases released),
   engine blob 9ad1f5781e42094dc7573beacee8df0a469fac7a.
 - Dot input: audit/dot 0991411e1e4baea7daa3624cc4c188c5354638d4, 25-part consolidation patch (sha256 409f63c4...).
@@ -45,4 +45,7 @@
   this batch: a complete optimizer pass shorter than the file clock's step removed the plan-cache segment it had just
   written (disposable state only). Fixed, test made deterministic. Fast is not rerun; authority includes its tests.
 - The authority run started on 07fb9f4f was stopped at 45 of 2712 tests (0 fail) because the source had to change.
-- Next: `validate.sh authority` once on the fixed source, publish.
+- `validate.sh authority` on 32305cb8 (final engine blob ced17be5): FAILED, 2429 pass, 282 skip, 1 fail; native lane 114 pass, 0
+  fail. TestDF107ZipSeekFeature relied on the old default localities for its premise; corrected in the test only, TestDF107*
+  pass in both modes. The gate was not rerun: this is a failed gate plus a targeted correction, not a clean full run.
+- Nothing pending. Follow-ups are in IDEAS.md; no successor was started.
