@@ -1,0 +1,71 @@
+nan-p001          12000128 ordinary  12016352
+   matcher    ops     279 lit      1107 match     69 ms |     2560     1ms static     2452     1ms |     2560     1ms static     2452     0ms |
+   stepped32  ops     279 lit      1107 match     41 ms |     2560     1ms static     2452     0ms |     2560     0ms static     2452     0ms |
+   diff4      ops     279 lit      1107 match      4 ms |     2560     0ms static     2452     0ms |     2560     1ms static     2452     0ms |
+   diff8      ops     279 lit      1107 match      3 ms |     2560     0ms static     2452     0ms |     2560     0ms static     2452     0ms |
+   diff16     ops     279 lit      1107 match      4 ms |     2560     1ms static     2452     0ms |     2560     0ms static     2452     0ms |
+nan-p01           12000128 ordinary  12016928
+   matcher    ops    2939 lit     11976 match     71 ms |     7455     5ms static     7455     3ms |     7392     5ms static     7392     3ms |
+   stepped32  ops    2949 lit     11832 match     30 ms |     7296     4ms static     7296     3ms |     7296     4ms static     7296     3ms |
+   diff4      ops    2955 lit     11808 match      5 ms |     7264     4ms static     7264     3ms |     7264     4ms static     7264     3ms |
+   diff8      ops    2955 lit     11808 match      5 ms |     7264     4ms static     7264     3ms |     7264     4ms static     7264     3ms |
+   diff16     ops    2949 lit     11832 match      4 ms |     7296     5ms static     7296     3ms |     7296     4ms static     7296     3ms |
+nan-p1            12000128 ordinary  12016064
+   matcher    ops   28807 lit    130166 match     67 ms |    53123    20ms static    43124    15ms |    46412    23ms static    37285    19ms |
+   stepped32  ops   29495 lit    120948 match     37 ms |    40492    15ms static    32284    13ms |    40492    23ms static    32284    13ms |
+   diff4      ops   29771 lit    119841 match     10 ms |    38297    14ms static    30276    11ms |    38297    19ms static    30276    12ms |
+   diff8      ops   29771 lit    119841 match      9 ms |    38297    16ms static    30276    11ms |    38297    20ms static    30276    11ms |
+   diff16     ops   29495 lit    120948 match      8 ms |    40492    16ms static    32284    12ms |    40492    19ms static    32284    12ms |
+nan-p10           12000128 ordinary  10403342
+   matcher    ops  193496 lit   1915427 match    137 ms |   978701   144ms static   896856   275ms |   593767   157ms static   526390   263ms |
+   stepped32  ops  242289 lit   1297777 match    182 ms |   342773   101ms static   283727   139ms |   342750   140ms static   283975   137ms |
+   diff4      ops  268959 lit   1190834 match     70 ms |   195915    81ms static   156036    62ms |   195915   114ms static   156036    57ms |
+   diff8      ops  268959 lit   1190834 match     46 ms |   195915   107ms static   156036    66ms |   195915   131ms static   156036    60ms |
+   diff16     ops  242289 lit   1297777 match     53 ms |   342773   120ms static   283727   139ms |   342750   148ms static   283975   141ms |
+fix-p1            12000128 ordinary  12016352
+   matcher    ops   28663 lit    125845 match     76 ms |   174479    30ms static   153602    17ms |   165827    34ms static   146944    21ms |
+   stepped32  ops   29321 lit    116835 match     41 ms |   164858    29ms static   144629    15ms |   163994    34ms static   144743    16ms |
+   diff4      ops   29647 lit    115482 match      9 ms |   163593    32ms static   143325    15ms |   163593    36ms static   143325    15ms |
+   diff8      ops   29647 lit    115482 match      8 ms |   163593    35ms static   143325    19ms |   163593    36ms static   143325    15ms |
+   diff16     ops   29321 lit    116835 match     12 ms |   164858    30ms static   144629    15ms |   163994    34ms static   144743    16ms |
+clip-f4           12000128 ordinary  10097046
+   matcher    ops  277404 lit   3121603 match    166 ms |  2502069   298ms static  2333651   317ms |  1164042   341ms static   991997   604ms |
+   stepped32  ops  436673 lit   1343656 match    115 ms |   864859   221ms static   753749   253ms |   800252   266ms static   636946   305ms |
+   diff4      ops  539555 lit   1003644 match    154 ms |   499876   187ms static   419347   277ms |   499876   263ms static   419347   286ms |
+   diff8      ops  485255 lit   1131891 match    150 ms |   651192   199ms static   556694   271ms |   651192   254ms static   556694   266ms |
+   diff16     ops  393635 lit   1617499 match     60 ms |  1124151   215ms static  1002490   265ms |   891628   273ms static   734658   347ms |
+blocks-elf        12000000 ordinary  11617981
+   matcher    ops      45 lit    684083 match     63 ms |   284990    32ms static   253028    91ms |   284990    33ms static   253028    88ms |
+   stepped32  ops      45 lit    684083 match     35 ms |   284990    32ms static   253028    90ms |   284990    33ms static   253028    89ms |
+   diff4+ix   ops      57 lit    684083 match     40 ms |   285120    32ms static   253160    88ms |   285120    33ms static   253160    87ms |
+   diff8+ix   ops      57 lit    684083 match     43 ms |   285120    35ms static   253160    93ms |   285120    36ms static   253160    92ms |
+   diff16+ix  ops      57 lit    684083 match     58 ms |   285120    32ms static   253160    88ms |   285120    32ms static   253160    88ms |
+rows-dropped      11952000 ordinary  11966976
+   matcher    ops     596 lit         0 match     62 ms |     4457     1ms static     4457     0ms |     4457     1ms static     4457     0ms |
+   stepped32  ops     596 lit         0 match     31 ms |     4457     1ms static     4457     0ms |     4457     1ms static     4457     0ms |
+   diff4+ix   ops     596 lit         0 match     66 ms |     4457     1ms static     4457     0ms |     4457     1ms static     4457     0ms |
+   diff8+ix   ops     596 lit         0 match     73 ms |     4457     1ms static     4457     0ms |     4457     1ms static     4457     0ms |
+   diff16+ix  ops     596 lit         0 match     78 ms |     4457     1ms static     4457     0ms |     4457     1ms static     4457     0ms |
+excerpt            6400000 ordinary   6407392
+   matcher    ops      19 lit         0 match     59 ms |      338     0ms static      338     0ms |      338     0ms static      338     0ms |
+   stepped32  ops      19 lit         0 match     38 ms |      338     0ms static      338     0ms |      338     0ms static      338     0ms |
+   diff4+ix   ops      37 lit         0 match     31 ms |      502     0ms static      502     0ms |      502     0ms static      502     0ms |
+   diff8+ix   ops      37 lit         0 match     32 ms |      502     0ms static      502     0ms |      502     0ms static      502     0ms |
+   diff16+ix  ops      37 lit         0 match     30 ms |      502     0ms static      502     0ms |      502     0ms static      502     0ms |
+indel-text        12024440 ordinary  12039512
+   matcher    ops     241 lit     24440 match     63 ms |    16120     4ms static    16088     5ms |    16120     4ms static    16088     5ms |
+   stepped32  ops     241 lit     24440 match     33 ms |    16120     4ms static    16088     5ms |    16120     4ms static    16088     5ms |
+   diff4+ix   ops     250 lit     24440 match     42 ms |    16268     3ms static    16238     4ms |    16268     4ms static    16238     4ms |
+   diff8+ix   ops     250 lit     24440 match     40 ms |    16268     4ms static    16238     4ms |    16268     4ms static    16238     4ms |
+   diff16+ix  ops     250 lit     24440 match     38 ms |    16268     4ms static    16238     4ms |    16268     4ms static    16238     4ms |
+cells-measured     8640000 ordinary   2331624
+   matcher    ops  201171 lit   6617626 match    196 ms |  2244338   330ms static  1833307   791ms |  1115975   345ms static   993712  1101ms |
+   stepped32  ops       1 lit   8640000 match    112 ms |  2479031   275ms static  2458306    71ms |  2479031   261ms static  2458306    75ms |
+   diff4      ops  720000 lit   1409840 match    312 ms |   804363   277ms static   804363   186ms |   804363   360ms static   804363   171ms |
+   diff8      ops  720000 lit   1409840 match    119 ms |   804363   251ms static   804363   186ms |   804363   345ms static   804363   171ms |
+   diff16     ops  720000 lit   1409840 match    130 ms |   804363   255ms static   804363   187ms |   804363   316ms static   804363   166ms |
+grid-fused        12000000 ordinary   8569321
+   matcher    ops  247210 lit   5283202 match    167 ms |  4107419   354ms static  1982001   396ms |   229278   341ms static   199056   302ms |
+   stepped32  ops  362830 lit   3867943 match    133 ms |  2844295   321ms static  1348629   307ms |    71940   320ms static    69324   119ms |
+   diff4      ops  658929 lit   2709363 match    180 ms |  1840341   353ms static   873607   245ms |    76723   389ms static    76723   107ms |
+   diff8+ix   ops  399265 lit   3735923 match     86 ms |  2742504   303ms static  1335734   297ms |    70584   323ms static    65074   106ms |

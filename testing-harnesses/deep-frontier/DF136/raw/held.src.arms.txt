@@ -1,0 +1,13 @@
+cdc	store	wall_ms=370	server_cpu_ms=600	client_cpu_ms=0	allocated_then=97153024	peak_rss_kb=35448
+cdc	alloc	58167296	plan_cache	0	result           OK
+strong	store	wall_ms=384	server_cpu_ms=620	client_cpu_ms=0	allocated_then=97153024	peak_rss_kb=35136
+strong	optimize	wall 1.997 s, cpu 3.769+1.194 s
+strong	alloc	52490240	plan_cache	1748992	result           OK
+route	store	wall_ms=698	server_cpu_ms=1050	client_cpu_ms=0	allocated_then=97259520	peak_rss_kb=40464
+route	optimize	wall 12.588 s, cpu 19.968+5.564 s
+route	alloc	4780032	plan_cache	3792896	result           OK
+edited	store	wall_ms=3667	server_cpu_ms=1300	client_cpu_ms=6825	allocated_then=1343488	peak_rss_kb=34072
+edited	alloc	1327104	plan_cache	0	result           OK
+edopt	store	wall_ms=3672	server_cpu_ms=1330	client_cpu_ms=6483	allocated_then=1339392	peak_rss_kb=34700
+edopt	optimize	wall 4.849 s, cpu 6.315+2.594 s
+edopt	alloc	1327104	plan_cache	2469888	result           OK

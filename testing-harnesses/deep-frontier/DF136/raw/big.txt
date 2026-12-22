@@ -1,0 +1,23 @@
+PUT	base	wall_ms=2675	cpu_ms=5470
+VmHWM:	   48260 kB
+1075425280	/tmp/claude-0/-home-user-zeros3/8fd2b488-6629-52a5-a3ad-02c3f4f9544d/scratchpad/big/base
+{"bucket":"b","key":"big","etag":"f08788a3f80e145615033a3ff9ffae80","size":1073732936,"stored":"edited","source_bytes":2841775}
+client wall 10.07 s cpu 14.65 s rss 116580 KB
+server cpu_ms so far 8010
+{"bucket":"b","key":"again","etag":"f08788a3f80e145615033a3ff9ffae80","size":1073732936,"stored":"held"}
+client wall 8.99 s cpu 14.87 s rss 115956 KB
+server cpu_ms so far 14820
+VmHWM:	   47076 kB
+4001792	/tmp/claude-0/-home-user-zeros3/8fd2b488-6629-52a5-a3ad-02c3f4f9544d/scratchpad/big/new
+read	key	bytes	base_first	base_med	new_first	new_med	(ms)
+read	big	1073732936	7027.597	1413.401	2280.993	3145.526
+read	total	base	cpu_ms=5830	hwm_kb=60324
+read	total	new	cpu_ms=15060	hwm_kb=72652
+range	key	bytes	base_first	base_med	base_p95	new_first	new_med	new_p95	(ms)
+range	big	1073732936	2.917	0.379	0.642	1.255	0.534	0.856
+range	total	base	cpu_ms=70	hwm_kb=60352
+range	total	new	cpu_ms=110	hwm_kb=76296
+range	key	bytes	base_first	base_med	base_p95	new_first	new_med	new_p95	(ms)
+range	big	1073732936	4.272	3.504	4.206	6.291	4.220	5.726
+range	total	base	cpu_ms=140	hwm_kb=60352
+range	total	new	cpu_ms=240	hwm_kb=76296

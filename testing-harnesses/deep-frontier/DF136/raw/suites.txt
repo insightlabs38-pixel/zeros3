@@ -1,0 +1,26 @@
+Engine blob ce0697895e340f8fcf29abf8f96b8c115715f6cc (commit a6a6d3ba). Pattern:
+DF136|DF133|DF94|DF84|DF30|DF128|DF135|DF131|DF127|DF91|DF45|DF82|DF134|B9|B8|Authority|AuthW|Group|Dcore|DCore|Sync|Closure (404 tests)
+The first process of each mode hit its 9 minute limit without a failure in normal mode; the tests it had not reached then ran in two shards.
+normal:      383 pass, 21 skip, 0 fail
+retire-all:  273 pass, 10 skip, 0 fail outside TestAuthority*
+retire-all, TestAuthority* (reached before the limit; the gate runs these natively only): 34 pass, 9 skip, 49 fail. The same 49 fail on the baseline
+engine 09f279f0 in this mode:
+TestAuthorityBaseRetentionAfterNamespacePruning TestAuthorityCLIWorkflowAndHTTPReads TestAuthorityClosureSyncReplication 
+TestAuthorityConcurrentRangedReadsSharedCaches TestAuthorityCrashMatrix TestAuthorityCrossKeyHints TestAuthorityDF110ModelRanges 
+TestAuthorityDF112SSTRepReadPricing TestAuthorityDF113Store TestAuthorityDF114ComposedLifecycle TestAuthorityDF115HardPageMemo 
+TestAuthorityDefaultOrderKeepsNewestInCDC TestAuthorityDeltaLifecycleAndReclaim TestAuthorityEquivStoreLevel TestAuthorityFeatureUpgradeMarksReach 
+TestAuthorityGraphLimits TestAuthorityHardCodecsAdmissionAndExactness TestAuthorityHardCodecsFeatureLifecycle 
+TestAuthorityInjectedIOFailuresKeepLastValidState TestAuthorityMigrationCancellationBeforePublication 
+TestAuthorityMigrationChargesChunksRetainedByPins TestAuthorityMigrationDiskReserve TestAuthorityMultiBasePortfolioEconomics 
+TestAuthorityNestedRangeExecution TestAuthorityOldBinaryRefusesAndLeavesStoreUntouched TestAuthorityOptInCodecReplay TestAuthorityPartialReadBinding 
+TestAuthorityPeerAssistedComponentRepair TestAuthorityPersistenceLossModel TestAuthorityPlannerReusesPlansAndReverts TestAuthorityProgramCacheBound 
+TestAuthorityRecoverPeerWithExactCDCFallback TestAuthorityRejectedCandidateDoesNotPublishPins TestAuthorityRepFormAcrossStructuralKinds 
+TestAuthorityRepairCrashQualification TestAuthorityRepeatedCrashLoops TestAuthorityRevertAllLowersFloorAndOldBinaryReopens 
+TestAuthorityRevertRestoresCDC TestAuthoritySeekableCodecReplay TestAuthorityStorageCostModelsAccountForRawChunks 
+TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds TestAuthorityThinClosureUsesDestinationBasesAndFallsBack TestAuthorityTierGateOnHardCodecs 
+TestAuthorityWindowedDelta TestAuthorityWindowedMigrationReportsStagingENOSPC TestAuthorityZN7BaseRetentionRevertAndFeature 
+TestAuthorityZN7LlamaCrossFormatAliases TestAuthorityZN7ModelHistory TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive
+race build:  16 pass, 0 races (DF136, DF133 concurrent/lifecycle/transfer, B9 groups). Before the agActive fix TestDF136Concurrent reported a race there.
+baseline with TestDF136AppendDuringReload alone: FAIL, "append to group 1 of an unread log", "the first group was replaced".
+Producer sums were stale after the matcher change (three TestDF45 failures) and were regenerated before the freeze.
+Not run, by contract: validate.sh fast, validate.sh authority, or any other blanket gate.

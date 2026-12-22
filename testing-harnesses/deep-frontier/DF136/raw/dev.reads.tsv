@@ -1,0 +1,96 @@
+4K	range	key	bytes	cdc_first	cdc_med	cdc_p95	aa_first	aa_med	aa_p95	new_first	new_med	new_p95	(ms)
+4K	range	nan-p001.v0	12000128	1.470	0.418	0.760	1.128	0.398	0.808	1.672	0.311	0.569
+4K	range	nan-p01.v0	12000128	0.543	0.372	0.595	0.463	0.340	0.577	1.557	0.268	0.451
+4K	range	nan-p1.v0	12000128	0.651	0.366	0.592	0.438	0.379	0.659	0.998	0.330	0.639
+4K	range	nan-p10.v0	12000128	1.207	0.752	1.241	0.929	0.724	1.470	1.459	0.414	0.728
+4K	range	fix-p1.v0	12000128	0.611	0.359	0.591	0.721	0.333	0.549	1.412	0.298	0.440
+4K	range	clip-f4.v0	12000128	0.964	0.699	1.197	0.866	0.675	1.270	1.173	0.593	0.856
+4K	range	blocks-elf.v0	12000000	0.687	0.359	0.787	0.601	0.364	0.922	0.608	0.327	0.583
+4K	range	rows-dropped.v0	11952000	1.070	0.486	0.877	0.849	0.477	0.858	0.640	0.296	0.475
+4K	range	excerpt.v0	6400000	0.658	0.346	0.679	0.495	0.334	0.568	0.681	0.294	0.424
+4K	range	indel-text.v0	12024440	0.830	0.391	0.700	0.622	0.391	0.702	0.796	0.285	0.561
+4K	range	cells-measured.v0	8640000	1.674	0.770	1.589	1.009	0.741	1.480	1.253	0.898	1.264
+4K	range	grid-fused.v0	12000000	0.976	0.943	1.752	0.821	1.009	1.823	1.382	0.740	1.410
+4K	range	history.v0	15800012	1.172	0.607	1.498	0.745	0.545	1.303	0.654	0.301	0.667
+4K	range	history.v1	15800032	0.667	0.401	0.977	0.356	0.388	1.056	0.617	0.307	0.454
+4K	range	history.v2	15800052	0.666	0.484	0.928	0.581	0.458	0.988	0.638	0.309	0.538
+4K	range	history.v3	15800072	0.490	0.378	0.682	0.406	0.420	0.787	0.662	0.330	0.610
+4K	range	history.v4	15800092	0.479	0.375	0.693	0.515	0.395	0.772	0.735	0.332	0.637
+4K	range	history.v5	15800112	0.490	0.373	0.792	0.372	0.389	0.773	0.812	0.310	0.582
+4K	range	mt-p01.v0	12000000	0.700	0.378	0.666	0.384	0.360	0.567	1.121	0.766	1.259
+4K	range	half-opaque.v0	12000000	0.770	0.333	0.541	0.470	0.339	0.510	0.909	0.454	0.909
+4K	range	total	cdc	cpu_ms=1270	hwm_kb=101948
+4K	range	total	aa	cpu_ms=1260	hwm_kb=104744
+4K	range	total	new	cpu_ms=1110	hwm_kb=72780
+1M	range	key	bytes	cdc_first	cdc_med	cdc_p95	aa_first	aa_med	aa_p95	new_first	new_med	new_p95	(ms)
+1M	range	nan-p001.v0	12000128	4.365	2.527	5.921	3.586	2.432	3.055	3.342	2.943	4.494
+1M	range	nan-p01.v0	12000128	2.290	2.389	4.190	2.163	2.300	3.485	2.382	2.832	5.056
+1M	range	nan-p1.v0	12000128	2.768	2.256	8.367	2.214	2.294	3.283	3.199	2.638	3.935
+1M	range	nan-p10.v0	12000128	7.034	6.342	8.442	6.145	6.163	9.592	3.508	3.534	4.482
+1M	range	fix-p1.v0	12000128	3.361	2.406	3.966	2.969	2.256	6.603	9.826	2.888	4.054
+1M	range	clip-f4.v0	12000128	7.573	6.140	6.949	5.438	6.534	7.525	6.781	4.967	6.626
+1M	range	blocks-elf.v0	12000000	2.284	3.324	4.730	2.901	3.275	4.356	3.187	2.943	4.947
+1M	range	rows-dropped.v0	11952000	2.912	2.558	6.822	2.784	2.714	9.309	2.921	2.816	5.819
+1M	range	excerpt.v0	6400000	2.120	2.315	6.731	1.997	2.437	7.204	3.673	3.488	8.893
+1M	range	indel-text.v0	12024440	2.226	2.490	7.689	2.585	2.377	6.047	2.967	2.848	6.410
+1M	range	cells-measured.v0	8640000	5.242	5.420	7.476	3.969	5.715	7.824	7.398	5.020	7.205
+1M	range	grid-fused.v0	12000000	8.578	9.338	12.934	11.894	9.646	14.134	8.769	6.079	9.063
+1M	range	history.v0	15800012	9.220	3.163	9.405	11.312	2.882	9.231	2.197	2.725	4.110
+1M	range	history.v1	15800032	8.954	2.381	8.191	10.656	2.418	7.404	2.433	2.571	3.871
+1M	range	history.v2	15800052	9.647	3.093	8.346	9.840	3.091	6.604	1.904	2.436	5.047
+1M	range	history.v3	15800072	5.149	2.488	5.977	12.522	2.499	5.754	2.168	2.855	5.614
+1M	range	history.v4	15800092	6.261	2.468	5.084	8.796	2.574	8.472	2.130	2.622	3.226
+1M	range	history.v5	15800112	7.877	2.985	8.268	10.442	2.778	6.746	1.998	2.680	3.205
+1M	range	mt-p01.v0	12000000	2.120	2.473	6.055	2.260	2.127	3.121	4.677	3.866	6.207
+1M	range	half-opaque.v0	12000000	3.979	2.203	6.779	3.186	2.319	7.346	2.637	2.291	3.231
+1M	range	total	cdc	cpu_ms=1690	hwm_kb=154284
+1M	range	total	aa	cpu_ms=1720	hwm_kb=143580
+1M	range	total	new	cpu_ms=1960	hwm_kb=101232
+whole	read	key	bytes	cdc_first	cdc_med	aa_first	aa_med	new_first	new_med	(ms)
+whole	read	nan-p001.v0	12000128	44.058	29.296	13.162	17.624	29.875	35.266
+whole	read	nan-p01.v0	12000128	15.238	22.159	20.262	19.608	94.250	29.919
+whole	read	nan-p1.v0	12000128	22.991	23.173	21.915	19.401	30.226	37.927
+whole	read	nan-p10.v0	12000128	36.124	34.395	38.919	33.965	59.217	41.169
+whole	read	fix-p1.v0	12000128	29.338	21.135	32.781	23.365	29.120	52.775
+whole	read	clip-f4.v0	12000128	40.253	33.838	34.923	34.347	60.491	59.636
+whole	read	blocks-elf.v0	12000000	71.004	19.094	30.560	44.133	45.173	36.002
+whole	read	rows-dropped.v0	11952000	38.473	44.228	29.234	29.745	36.041	35.926
+whole	read	excerpt.v0	6400000	13.427	17.516	11.076	12.405	22.818	24.302
+whole	read	indel-text.v0	12024440	22.632	16.754	68.529	16.127	31.993	31.507
+whole	read	cells-measured.v0	8640000	34.911	30.384	31.715	30.530	51.333	46.103
+whole	read	grid-fused.v0	12000000	66.881	40.448	39.763	39.587	75.332	69.155
+whole	read	history.v0	15800012	47.507	41.569	57.687	51.893	43.360	35.233
+whole	read	history.v1	15800032	39.881	36.586	44.327	38.419	37.189	33.410
+whole	read	history.v2	15800052	56.414	41.444	45.686	39.389	52.189	32.487
+whole	read	history.v3	15800072	26.458	47.263	30.942	36.037	69.934	34.422
+whole	read	history.v4	15800092	41.431	32.475	46.608	42.716	33.826	33.703
+whole	read	history.v5	15800112	33.594	60.194	50.751	37.019	55.109	41.638
+whole	read	mt-p01.v0	12000000	36.486	16.300	42.015	15.499	38.513	38.927
+whole	read	half-opaque.v0	12000000	24.155	21.214	76.392	20.622	31.736	32.491
+whole	read	total	cdc	cpu_ms=4120	hwm_kb=222252
+whole	read	total	aa	cpu_ms=4070	hwm_kb=207412
+whole	read	total	new	cpu_ms=6330	hwm_kb=131828
+conc	size=4096	clients=1	round=0	cdc	req/s=1835	MB/s=8	p50=0.433	p99=1.563	cpu_ms=780	hwm_kb=231776
+conc	size=4096	clients=1	round=0	aa	req/s=1789	MB/s=7	p50=0.445	p99=1.549	cpu_ms=810	hwm_kb=234068
+conc	size=4096	clients=1	round=0	new	req/s=2259	MB/s=9	p50=0.356	p99=1.131	cpu_ms=640	hwm_kb=131828
+conc	size=4096	clients=1	round=1	aa	req/s=1939	MB/s=8	p50=0.405	p99=1.469	cpu_ms=730	hwm_kb=270212
+conc	size=4096	clients=1	round=1	new	req/s=2507	MB/s=10	p50=0.325	p99=1.060	cpu_ms=580	hwm_kb=131828
+conc	size=4096	clients=1	round=1	cdc	req/s=2017	MB/s=8	p50=0.401	p99=1.361	cpu_ms=730	hwm_kb=267676
+conc	size=0	clients=1	round=0	cdc	req/s=25	MB/s=321	p50=28.974	p99=113.435	cpu_ms=380	hwm_kb=300012
+conc	size=0	clients=1	round=0	aa	req/s=41	MB/s=525	p50=18.632	p99=42.783	cpu_ms=390	hwm_kb=296480
+conc	size=0	clients=1	round=0	new	req/s=32	MB/s=406	p50=32.031	p99=36.039	cpu_ms=550	hwm_kb=151500
+conc	size=0	clients=1	round=1	aa	req/s=48	MB/s=578	p50=14.379	p99=41.449	cpu_ms=390	hwm_kb=296620
+conc	size=0	clients=1	round=1	new	req/s=28	MB/s=340	p50=27.991	p99=59.624	cpu_ms=670	hwm_kb=151500
+conc	size=0	clients=1	round=1	cdc	req/s=46	MB/s=548	p50=14.927	p99=45.070	cpu_ms=410	hwm_kb=307900
+conc	size=4096	clients=4	round=0	cdc	req/s=7420	MB/s=30	p50=0.401	p99=1.694	cpu_ms=1590	hwm_kb=326772
+conc	size=4096	clients=4	round=0	aa	req/s=7893	MB/s=32	p50=0.393	p99=1.588	cpu_ms=1590	hwm_kb=336812
+conc	size=4096	clients=4	round=0	new	req/s=9657	MB/s=40	p50=0.298	p99=1.416	cpu_ms=1130	hwm_kb=151500
+conc	size=4096	clients=4	round=1	aa	req/s=8162	MB/s=33	p50=0.370	p99=1.618	cpu_ms=1480	hwm_kb=374432
+conc	size=4096	clients=4	round=1	new	req/s=10091	MB/s=41	p50=0.293	p99=1.327	cpu_ms=1100	hwm_kb=151500
+conc	size=4096	clients=4	round=1	cdc	req/s=8007	MB/s=33	p50=0.375	p99=1.717	cpu_ms=1510	hwm_kb=378756
+conc	size=0	clients=4	round=0	cdc	req/s=61	MB/s=804	p50=55.933	p99=145.964	cpu_ms=1760	hwm_kb=432212
+conc	size=0	clients=4	round=0	aa	req/s=56	MB/s=738	p50=61.656	p99=163.978	cpu_ms=1890	hwm_kb=395936
+conc	size=0	clients=4	round=0	new	req/s=49	MB/s=654	p50=65.232	p99=165.723	cpu_ms=2540	hwm_kb=318564
+conc	size=0	clients=4	round=1	aa	req/s=74	MB/s=899	p50=39.602	p99=138.334	cpu_ms=1470	hwm_kb=447928
+conc	size=0	clients=4	round=1	new	req/s=63	MB/s=767	p50=54.474	p99=93.843	cpu_ms=1990	hwm_kb=318564
+conc	size=0	clients=4	round=1	cdc	req/s=73	MB/s=890	p50=36.233	p99=139.828	cpu_ms=1530	hwm_kb=479484

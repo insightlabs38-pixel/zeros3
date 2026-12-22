@@ -117,6 +117,7 @@ understand a required format must refuse the store instead of guessing.
 | SST recipe | 1, 2 | Version 2 adds exact LZ4 and LZ4HC blocks. |
 | Representation object | 1 | optional immutable structured-representation description, magic `ZS3R` |
 | Declared source recipe | 1 | `ZS3G` (DF133): literals, affine tables and seekable public generators, with a probe digest; MT19937 states every 512 KiB are components of the representation |
+| Declared source request | 2 | version 2 adds edits: a `ZW1`-`ZW4` delta over the source's bytes, stored as an ordinary delta of depth 1 (DF136); no new persistent format |
 | Representation root | 1 | optional per-manifest sidecar naming a representation, magic `ZS3T` |
 | Pack | 1 | immutable packed CAS records and index; record codecs raw, deflate, restartable blocked (2) and its dictionary (3), pages of a reference constructed from the pack's own repeats (8) and records relative to it (9, DF132, feature `packref1`); footer version 3 (DF130, feature `packroot1`, written by new stores for packs of raw records) names the pack by the SHA-256 of a version 3 header and its index instead of the whole body |
 | Segment | 1 | open pack-v1 prefix (`segments/<seq>.seg`) holding small chunk and manifest records; sealed into an ordinary pack |
