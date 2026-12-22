@@ -153,6 +153,44 @@ func df127Read(t *testing.T, s *Store, lm liveMan) (st *authReadStats, wall time
 	return st, wall, m1.TotalAlloc - m0.TotalAlloc
 }
 
+// df127Mix is how the pins under lm's body are stored: the share of their bytes in raw, DEFLATE and LZRC pack records.
+func df127Mix(s *Store, lm liveMan) string {
+	var n [3]float64
+	seen := map[[32]byte]bool{}
+	st := s.packSnap()
+	var walk func(sha [32]byte)
+	walk = func(sha [32]byte) {
+		rec, _ := s.authLoad(sha)
+		if rec == nil || seen[sha] {
+			return
+		}
+		seen[sha] = true
+		if rec.Form == authFormPin {
+			for _, p := range rec.Pieces {
+				k := 0
+				if loc, ok := st.lookup(p.SHA); ok {
+					switch loc.codec {
+					case packCodecRaw:
+					case packCodecNative, packCodecNativeDict:
+						k = 2
+					default:
+						k = 1
+					}
+				}
+				n[k] += float64(p.Len)
+			}
+		}
+		for _, b := range rec.Bases {
+			walk(b.SHA)
+		}
+	}
+	sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+	walk(sha)
+	sum := max(n[0]+n[1]+n[2], 1)
+	return fmt.Sprintf(" raw=%.3f defl=%.3f lzrc=%.3f", n[0]/sum, n[1]/sum, n[2]/sum)
+}
+
+
 func TestDF127Cost(t *testing.T) {
 	s, l := df127Objects(t)
 	reps, _ := strconv.Atoi(os.Getenv("DF127_REPS"))
@@ -178,6 +216,7 @@ func TestDF127Cost(t *testing.T) {
 		if st != nil {
 			line = fmt.Sprintf("pieces=%d pMB=%.1f hits=%d wins=%d wMB=%.1f progs=%d progKB=%d dicts=%d", st.pieceReads.Load(), float64(st.pieceBytes.Load())/1e6, st.sharedHits.Load(), st.windows.Load(), float64(st.windowBytes.Load())/1e6, st.progs.Load(), st.progBytes.Load()>>10, st.dicts.Load())
 		}
+		line += df127Mix(s, lm)
 		fmt.Printf("COST\t%s\tMB=%.2f\tms=%.1f\tMB/s=%.0f\talloc=%.1f\t%s\n", lm.key, float64(lm.man.TotalLength)/1e6, best.Seconds()*1e3, float64(lm.man.TotalLength)/1e6/best.Seconds(), float64(al)/1e6, line)
 	}
 }

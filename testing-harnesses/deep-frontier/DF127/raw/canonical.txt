@@ -1,0 +1,126 @@
+# canonical (rep) bodies of held-out gzip/ZIP families: baseline 'authority optimize -canonical -splice -executables -hard-codecs -apply -profile strong'
+# monaco: a compile of mine ran during part of conc4 (the aa row); it was stopped in round 3 of conc4, ranges have 2 rounds
+== monaco-tgz
+first      base     n   3 sum_ms     7278 p50  2575.8 p90  2654.1 max  2654.1 | ttfb p50 1127.8 max 1238.0 | cpu_ms    26162 | hwm   200
+first      new      n   3 sum_ms     6325 p50  2212.7 p90  2375.0 max  2375.0 | ttfb p50  119.4 max  163.4 | cpu_ms    22313 | hwm   187
+first      aa       n   3 sum_ms     7242 p50  2660.6 p90  2662.9 max  2662.9 | ttfb p50 1167.7 max 1231.1 | cpu_ms    25952 | hwm   202
+first      new/base ms 0.87x ttfb_ms 0.12x cpu_ms 0.85x
+first      aa/base ms 0.99x ttfb_ms 0.99x cpu_ms 0.99x
+   rel/monaco-tgz/01                 base  2575.8/1238.0/  9220  new  2375.0/163.4/  8318  aa  2660.6/1231.1/  9601
+   rel/monaco-tgz/02                 base  2654.1/1127.8/  9477  new  2212.7/111.0/  8121  aa  2662.9/1167.7/  9317
+   rel/monaco-tgz/03                 base  2048.6/920.5/  7465  new  1737.5/119.4/  5874  aa  1918.1/868.8/  7033
+warm       base     n   3 sum_ms     7364 p50  2605.0 p90  2607.2 max  2607.2 | ttfb p50 1093.5 max 1187.9 | cpu_ms    25653 | hwm   215
+warm       new      n   3 sum_ms     6349 p50  2232.7 p90  2385.3 max  2385.3 | ttfb p50   91.9 max   96.7 | cpu_ms    21829 | hwm   218
+warm       aa       n   3 sum_ms     7198 p50  2570.5 p90  2663.6 max  2663.6 | ttfb p50 1118.6 max 1203.8 | cpu_ms    25719 | hwm   216
+warm       new/base ms 0.86x ttfb_ms 0.09x cpu_ms 0.85x
+warm       aa/base ms 0.97x ttfb_ms 0.99x cpu_ms 1.00x
+   rel/monaco-tgz/01                 base  2607.2/1187.9/  9311  new  2385.3/ 96.7/  8380  aa  2570.5/1203.8/  9145
+   rel/monaco-tgz/02                 base  2605.0/1093.5/  9284  new  2232.7/ 91.9/  7674  aa  2663.6/1118.6/  9543
+   rel/monaco-tgz/03                 base  2152.0/912.6/  7058  new  1731.1/ 88.5/  5774  aa  1963.9/843.9/  7031
+conc4    pass0 base     MB/s       8 cpu_ms   26306 p50 6681.0 p90 6831.0 max  6831.0 hwm   364
+conc4    pass0 new      MB/s       8 cpu_ms   22760 p50 6430.7 p90 6718.6 max  6718.6 hwm   331
+conc4    pass0 aa       MB/s       6 cpu_ms   26190 p50 8371.8 p90 8510.5 max  8510.5 hwm   362
+conc4    pass1 base     MB/s       8 cpu_ms   25088 p50 6403.4 p90 6553.6 max  6553.6 hwm   364
+conc4    pass1 new      MB/s       9 cpu_ms   22086 p50 5656.4 p90 5747.1 max  5747.1 hwm   350
+conc4    pass1 aa       MB/s       6 cpu_ms   25945 p50 9952.8 p90 10006.6 max 10006.6 hwm   362
+r64k       base     n  40 sum_ms     1637 p50    42.1 p90    54.4 max    60.5 | ttfb p50   42.1 max   60.5 | cpu_ms     1723 | hwm    58
+r64k       new      n  40 sum_ms     1565 p50    39.6 p90    52.8 max    59.1 | ttfb p50   39.6 max   59.1 | cpu_ms     1848 | hwm    57
+r64k       aa       n  40 sum_ms     1661 p50    42.6 p90    51.4 max    70.2 | ttfb p50   42.6 max   70.2 | cpu_ms     1730 | hwm    56
+r64k       new/base ms 0.96x ttfb_ms 0.96x cpu_ms 1.06x
+r64k       aa/base ms 1.03x ttfb_ms 1.03x cpu_ms 1.02x
+r64k-again base     n  40 sum_ms     1465 p50    35.5 p90    48.6 max    54.7 | ttfb p50   35.5 max   54.7 | cpu_ms     1465 | hwm    77
+r64k-again new      n  40 sum_ms     1440 p50    34.3 p90    49.6 max    67.9 | ttfb p50   34.3 max   67.9 | cpu_ms     1565 | hwm    90
+r64k-again aa       n  40 sum_ms     1539 p50    37.1 p90    50.6 max    63.4 | ttfb p50   37.1 max   63.4 | cpu_ms     1539 | hwm    76
+r64k-again new/base ms 0.98x ttfb_ms 0.98x cpu_ms 1.06x
+r64k-again aa/base ms 1.05x ttfb_ms 1.05x cpu_ms 1.05x
+r1m        base     n  40 sum_ms     7276 p50   178.1 p90   216.4 max   291.0 | ttfb p50  162.3 max  256.3 | cpu_ms    23150 | hwm   156
+r1m        new      n  40 sum_ms     5833 p50   144.3 p90   173.8 max   202.6 | ttfb p50  132.9 max  202.3 | cpu_ms    19280 | hwm   163
+r1m        aa       n  40 sum_ms     6998 p50   169.5 p90   209.6 max   283.2 | ttfb p50  147.5 max  215.0 | cpu_ms    22318 | hwm   152
+r1m        new/base ms 0.81x ttfb_ms 0.81x cpu_ms 0.84x
+r1m        aa/base ms 0.97x ttfb_ms 0.93x cpu_ms 0.97x
+r1m-again  base     n  40 sum_ms     6618 p50   160.7 p90   219.1 max   309.0 | ttfb p50  144.7 max  224.7 | cpu_ms    21153 | hwm   159
+r1m-again  new      n  40 sum_ms     5103 p50   126.2 p90   149.9 max   175.0 | ttfb p50  115.7 max  149.5 | cpu_ms    17167 | hwm   170
+r1m-again  aa       n  40 sum_ms     6921 p50   169.3 p90   216.5 max   277.8 | ttfb p50  151.1 max  225.2 | cpu_ms    22273 | hwm   152
+r1m-again  new/base ms 0.78x ttfb_ms 0.78x cpu_ms 0.81x
+r1m-again  aa/base ms 1.05x ttfb_ms 1.02x cpu_ms 1.05x
+== pillow-whl
+first      base     n   3 sum_ms     3679 p50  1089.2 p90  1654.8 max  1654.8 | ttfb p50  877.0 max 1247.2 | cpu_ms     8249 | hwm   168
+first      new      n   3 sum_ms     2166 p50   673.1 p90   898.9 max   898.9 | ttfb p50  146.0 max  236.6 | cpu_ms     7617 | hwm   152
+first      aa       n   3 sum_ms     3926 p50  1151.0 p90  1753.2 max  1753.2 | ttfb p50  952.6 max 1332.3 | cpu_ms     8559 | hwm   168
+first      new/base ms 0.60x ttfb_ms 0.13x cpu_ms 0.92x
+first      aa/base ms 1.07x ttfb_ms 1.08x cpu_ms 1.04x
+   rel/pillow-whl/02                 base  1654.8/1247.2/  3234  new   898.9/236.6/  3001  aa  1753.2/1332.3/  3355
+   rel/pillow-whl/03                 base  1089.2/877.0/  2568  new   673.1/146.0/  2371  aa  1151.0/952.6/  2665
+   rel/pillow-whl/04                 base   934.9/750.3/  2446  new   594.0/ 57.7/  2244  aa  1021.8/815.1/  2539
+warm       base     n   3 sum_ms     3435 p50  1001.5 p90  1564.4 max  1564.4 | ttfb p50  792.4 max 1172.1 | cpu_ms     8060 | hwm   210
+warm       new      n   3 sum_ms     1774 p50   520.3 p90   743.6 max   743.6 | ttfb p50   50.9 max  141.3 | cpu_ms     6447 | hwm   250
+warm       aa       n   3 sum_ms     3576 p50  1092.6 p90  1610.0 max  1610.0 | ttfb p50  867.1 max 1257.8 | cpu_ms     7981 | hwm   211
+warm       new/base ms 0.53x ttfb_ms 0.08x cpu_ms 0.80x
+warm       aa/base ms 1.04x ttfb_ms 1.05x cpu_ms 0.99x
+   rel/pillow-whl/02                 base  1564.4/1172.1/  3180  new   743.6/141.3/  2590  aa  1610.0/1257.8/  3104
+   rel/pillow-whl/03                 base  1001.5/792.4/  2545  new   520.3/ 50.9/  1959  aa  1092.6/867.1/  2600
+   rel/pillow-whl/04                 base   869.0/707.6/  2335  new   510.4/ 43.7/  1898  aa   873.7/706.8/  2276
+r1m        base     n  20 sum_ms     6066 p50   315.6 p90   397.7 max   505.8 | ttfb p50  131.4 max  505.4 | cpu_ms     8502 | hwm   125
+r1m        new      n  20 sum_ms     4878 p50   280.4 p90   349.8 max   422.2 | ttfb p50   92.5 max  421.8 | cpu_ms     7479 | hwm   139
+r1m        aa       n  20 sum_ms     6206 p50   313.0 p90   392.7 max   596.5 | ttfb p50  139.7 max  595.9 | cpu_ms     8555 | hwm   114
+r1m        new/base ms 0.77x ttfb_ms 0.70x cpu_ms 0.87x
+r1m        aa/base ms 1.02x ttfb_ms 1.03x cpu_ms 1.00x
+r1m-again  base     n  20 sum_ms     6155 p50   311.5 p90   450.6 max   514.9 | ttfb p50  137.5 max  450.4 | cpu_ms     8644 | hwm   129
+r1m-again  new      n  20 sum_ms     4681 p50   258.8 p90   333.9 max   365.7 | ttfb p50   94.3 max  258.2 | cpu_ms     6811 | hwm   152
+r1m-again  aa       n  20 sum_ms     6004 p50   322.1 p90   407.0 max   413.8 | ttfb p50  116.3 max  413.6 | cpu_ms     8439 | hwm   134
+r1m-again  new/base ms 0.73x ttfb_ms 0.70x cpu_ms 0.81x
+r1m-again  aa/base ms 0.98x ttfb_ms 0.97x cpu_ms 0.98x
+== pdfjs-tgz
+first      base     n   3 sum_ms     4458 p50  1396.5 p90  1709.4 max  1709.4 | ttfb p50  305.6 max  423.8 | cpu_ms    13118 | hwm   128
+first      new      n   3 sum_ms     2942 p50   975.3 p90  1022.6 max  1022.6 | ttfb p50   77.0 max   78.3 | cpu_ms    10138 | hwm   119
+first      aa       n   3 sum_ms     4408 p50  1478.3 p90  1479.1 max  1479.1 | ttfb p50  257.4 max  303.3 | cpu_ms    13352 | hwm   127
+first      new/base ms 0.66x ttfb_ms 0.23x cpu_ms 0.77x
+first      aa/base ms 0.99x ttfb_ms 0.81x cpu_ms 1.02x
+   rel/pdfjs-tgz/02                  base  1709.4/423.8/  4562  new  1022.6/ 78.3/  3519  aa  1479.1/231.4/  4389
+   rel/pdfjs-tgz/03                  base  1396.5/264.6/  4223  new   943.7/ 77.0/  3272  aa  1478.3/257.4/  4418
+   rel/pdfjs-tgz/04                  base  1351.7/305.6/  4333  new   975.3/ 73.3/  3348  aa  1450.9/303.3/  4545
+warm       base     n   3 sum_ms     3885 p50  1309.3 p90  1317.0 max  1317.0 | ttfb p50  216.9 max  263.1 | cpu_ms    12121 | hwm   161
+warm       new      n   3 sum_ms     2791 p50   942.9 p90   945.1 max   945.1 | ttfb p50   63.4 max   63.5 | cpu_ms     9402 | hwm   160
+warm       aa       n   3 sum_ms     3949 p50  1315.2 p90  1323.9 max  1323.9 | ttfb p50  215.3 max  298.8 | cpu_ms    12104 | hwm   162
+warm       new/base ms 0.72x ttfb_ms 0.27x cpu_ms 0.78x
+warm       aa/base ms 1.02x ttfb_ms 1.05x cpu_ms 1.00x
+   rel/pdfjs-tgz/02                  base  1309.3/216.9/  3939  new   945.1/ 56.9/  3127  aa  1323.9/208.6/  3881
+   rel/pdfjs-tgz/03                  base  1258.9/202.3/  3930  new   903.0/ 63.5/  3056  aa  1315.2/215.3/  3956
+   rel/pdfjs-tgz/04                  base  1317.0/263.1/  4252  new   942.9/ 63.4/  3219  aa  1309.5/298.8/  4267
+r1m        base     n  20 sum_ms     4338 p50   229.7 p90   292.0 max   330.8 | ttfb p50  168.4 max  291.5 | cpu_ms    12491 | hwm   104
+r1m        new      n  20 sum_ms     2847 p50   149.8 p90   162.4 max   194.5 | ttfb p50  121.0 max  194.1 | cpu_ms     9101 | hwm   119
+r1m        aa       n  20 sum_ms     4404 p50   237.8 p90   312.5 max   337.1 | ttfb p50  174.3 max  336.6 | cpu_ms    12569 | hwm   105
+r1m        new/base ms 0.67x ttfb_ms 0.77x cpu_ms 0.75x
+r1m        aa/base ms 1.01x ttfb_ms 0.99x cpu_ms 1.01x
+r1m-again  base     n  20 sum_ms     4120 p50   212.7 p90   292.3 max   327.6 | ttfb p50  149.1 max  275.2 | cpu_ms    11991 | hwm   121
+r1m-again  new      n  20 sum_ms     2631 p50   130.0 p90   169.1 max   176.4 | ttfb p50  115.2 max  176.1 | cpu_ms     8537 | hwm   131
+r1m-again  aa       n  20 sum_ms     4125 p50   203.2 p90   297.3 max   335.8 | ttfb p50  156.5 max  261.9 | cpu_ms    12112 | hwm   120
+r1m-again  new/base ms 0.65x ttfb_ms 0.75x cpu_ms 0.73x
+r1m-again  aa/base ms 1.00x ttfb_ms 1.00x cpu_ms 1.01x
+== lxml-whl
+first      base     n   3 sum_ms     2398 p50   789.9 p90   869.4 max   869.4 | ttfb p50  772.2 max  848.8 | cpu_ms     4553 | hwm   114
+first      new      n   3 sum_ms     1145 p50   375.7 p90   400.0 max   400.0 | ttfb p50  361.9 max  381.6 | cpu_ms     4193 | hwm   116
+first      aa       n   3 sum_ms     2426 p50   776.0 p90   919.0 max   919.0 | ttfb p50  756.5 max  896.2 | cpu_ms     4670 | hwm   115
+first      new/base ms 0.48x ttfb_ms 0.47x cpu_ms 0.92x
+first      aa/base ms 1.01x ttfb_ms 1.01x cpu_ms 1.02x
+   rel/lxml-whl/02                   base   869.4/848.8/  1597  new   400.0/381.6/  1436  aa   919.0/896.2/  1730
+   rel/lxml-whl/03                   base   789.9/772.2/  1505  new   369.3/353.1/  1367  aa   776.0/756.5/  1546
+   rel/lxml-whl/04                   base   738.7/723.4/  1451  new   375.7/361.9/  1390  aa   731.0/714.3/  1395
+warm       base     n   3 sum_ms     2144 p50   739.2 p90   751.5 max   751.5 | ttfb p50  724.4 max  734.6 | cpu_ms     4336 | hwm   141
+warm       new      n   3 sum_ms     1014 p50   338.3 p90   338.8 max   338.8 | ttfb p50  321.9 max  324.9 | cpu_ms     3755 | hwm   178
+warm       aa       n   3 sum_ms     2154 p50   726.6 p90   761.5 max   761.5 | ttfb p50  712.1 max  744.1 | cpu_ms     4284 | hwm   141
+warm       new/base ms 0.47x ttfb_ms 0.46x cpu_ms 0.87x
+warm       aa/base ms 1.01x ttfb_ms 1.01x cpu_ms 0.99x
+   rel/lxml-whl/02                   base   739.2/724.4/  1439  new   337.3/321.1/  1235  aa   761.5/744.1/  1466
+   rel/lxml-whl/03                   base   653.5/637.1/  1391  new   338.3/321.9/  1260  aa   665.9/649.8/  1359
+   rel/lxml-whl/04                   base   751.5/734.6/  1506  new   338.8/324.9/  1260  aa   726.6/712.1/  1459
+r1m        base     n  20 sum_ms     5038 p50   248.1 p90   352.0 max   410.0 | ttfb p50  119.4 max  409.8 | cpu_ms     6190 | hwm    88
+r1m        new      n  20 sum_ms     4169 p50   211.9 p90   275.1 max   306.3 | ttfb p50   95.6 max  274.9 | cpu_ms     5300 | hwm    89
+r1m        aa       n  20 sum_ms     5216 p50   247.5 p90   394.6 max   442.6 | ttfb p50  129.8 max  442.3 | cpu_ms     6385 | hwm    89
+r1m        new/base ms 0.84x ttfb_ms 0.72x cpu_ms 0.85x
+r1m        aa/base ms 1.03x ttfb_ms 1.06x cpu_ms 1.02x
+r1m-again  base     n  20 sum_ms     4481 p50   219.1 p90   363.3 max   418.6 | ttfb p50  123.6 max  418.3 | cpu_ms     5472 | hwm    93
+r1m-again  new      n  20 sum_ms     4180 p50   212.7 p90   274.5 max   279.3 | ttfb p50   90.2 max  279.1 | cpu_ms     5078 | hwm   108
+r1m-again  aa       n  20 sum_ms     4637 p50   229.2 p90   387.4 max   389.3 | ttfb p50  124.0 max  389.1 | cpu_ms     5626 | hwm    94
+r1m-again  new/base ms 0.96x ttfb_ms 0.79x cpu_ms 0.94x
+r1m-again  aa/base ms 1.03x ttfb_ms 1.05x cpu_ms 1.02x

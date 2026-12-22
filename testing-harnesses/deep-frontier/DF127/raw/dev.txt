@@ -1,0 +1,58 @@
+# dev set, engine 18e603ae (windows only) and later variants
+== rd-g1
+warm       g1       n  34 sum_ms     1093 p50    10.6 p90    81.5 max   314.8 | ttfb p50    1.8 max   16.8 | cpu_ms     3139 | hwm   207
+warm       f2       n  34 sum_ms     1078 p50    10.2 p90    77.1 max   307.6 | ttfb p50    1.6 max   17.2 | cpu_ms     3036 | hwm   201
+warm       f2/g1 ms 0.97x ttfb_ms 0.95x cpu_ms 0.97x
+conc4    pass0 g1       MB/s     334 cpu_ms    4683 p50   51.9 p90  310.6 max  1179.5 hwm   250
+conc4    pass0 f2       MB/s     335 cpu_ms    4757 p50   53.4 p90  340.3 max  1191.2 hwm   261
+conc4    pass1 g1       MB/s     359 cpu_ms    4495 p50   51.2 p90  325.6 max  1128.2 hwm   283
+conc4    pass1 f2       MB/s     357 cpu_ms    4481 p50   50.4 p90  316.5 max  1127.3 hwm   281
+r8m        g1       n  60 sum_ms     1120 p50     8.2 p90    60.4 max   129.0 | ttfb p50    2.2 max   12.1 | cpu_ms     2850 | hwm   196
+r8m        f2       n  60 sum_ms     1107 p50     8.6 p90    62.9 max   121.7 | ttfb p50    2.2 max   15.1 | cpu_ms     2815 | hwm   185
+r8m        f2/g1 ms 1.01x ttfb_ms 1.00x cpu_ms 1.01x
+r8m-again  g1       n  60 sum_ms     1004 p50     7.8 p90    42.6 max   114.0 | ttfb p50    2.2 max   12.0 | cpu_ms     2505 | hwm   196
+r8m-again  f2       n  60 sum_ms     1057 p50     7.2 p90    48.7 max   129.3 | ttfb p50    2.1 max   14.4 | cpu_ms     2628 | hwm   199
+r8m-again  f2/g1 ms 1.02x ttfb_ms 1.03x cpu_ms 1.02x
+== rd-c3
+warm       c3       n  50 sum_ms     1051 p50     6.1 p90    49.3 max   278.5 | ttfb p50    1.2 max   17.3 | cpu_ms     2864 | hwm   205
+warm       c1       n  50 sum_ms     1030 p50     5.5 p90    40.2 max   287.7 | ttfb p50    1.3 max   22.4 | cpu_ms     2881 | hwm   202
+warm       c1/c3 ms 0.98x ttfb_ms 1.02x cpu_ms 0.99x
+fg1      c3       whole MB/s    271 | 4 KiB ms p50 1.44 p90 4.40 p99 7.60 max 10.56 | rounds 1 p99 7.6
+fg1      c1       whole MB/s    321 | 4 KiB ms p50 2.34 p90 6.28 p99 11.90 max 13.82 | rounds 1 p99 11.9
+fg2      c3       whole MB/s    354 | 4 KiB ms p50 1.72 p90 5.13 p99 12.36 max 17.58 | rounds 1 p99 12.4
+fg2      c1       whole MB/s    399 | 4 KiB ms p50 3.37 p90 8.42 p99 13.32 max 15.50 | rounds 1 p99 13.3
+== rd-fg3
+fg1      c2       whole MB/s    282 | 4 KiB ms p50 1.36 p90 3.32 p99 6.60 max 8.43 | rounds 1 p99 6.6
+fg1      c1       whole MB/s    312 | 4 KiB ms p50 2.31 p90 6.95 p99 11.85 max 16.83 | rounds 1 p99 11.9
+fg1      base     whole MB/s    134 | 4 KiB ms p50 1.28 p90 1.76 p99 4.15 max 5.43 | rounds 1 p99 4.1
+fg2      c2       whole MB/s    332 | 4 KiB ms p50 1.73 p90 6.15 p99 13.84 max 14.12 | rounds 1 p99 13.8
+fg2      c1       whole MB/s    376 | 4 KiB ms p50 2.94 p90 9.19 p99 14.75 max 20.10 | rounds 1 p99 14.7
+fg2      base     whole MB/s    265 | 4 KiB ms p50 1.45 p90 3.80 p99 7.94 max 15.16 | rounds 1 p99 7.9
+== canonical echarts-tgz: base, n7, n8 = before/after windows under canonical bodies
+first      base     n   3 sum_ms     5036 p50  1656.7 p90  1738.5 max  1738.5 | ttfb p50  624.0 max  736.0 | cpu_ms    18077 | hwm   178
+first      n4       n   3 sum_ms     4904 p50  1605.0 p90  1719.6 max  1719.6 | ttfb p50  615.5 max  684.6 | cpu_ms    17307 | hwm   173
+first      n7       n   3 sum_ms     3885 p50  1297.9 p90  1301.2 max  1301.2 | ttfb p50  160.4 max  194.3 | cpu_ms    13529 | hwm   182
+first      n4/base ms 0.97x ttfb_ms 0.95x cpu_ms 0.96x
+first      n7/base ms 0.77x ttfb_ms 0.23x cpu_ms 0.75x
+warm       base     n   3 sum_ms     4632 p50  1537.0 p90  1579.7 max  1579.7 | ttfb p50  563.7 max  578.6 | cpu_ms    16339 | hwm   195
+warm       n4       n   3 sum_ms     4680 p50  1543.1 p90  1621.0 max  1621.0 | ttfb p50  564.1 max  613.7 | cpu_ms    16502 | hwm   195
+warm       n7       n   3 sum_ms     3376 p50  1085.0 p90  1236.5 max  1236.5 | ttfb p50  127.0 max  129.0 | cpu_ms    12125 | hwm   217
+warm       n4/base ms 1.01x ttfb_ms 1.04x cpu_ms 1.01x
+warm       n7/base ms 0.73x ttfb_ms 0.19x cpu_ms 0.74x
+== canonical sqlalchemy-whl: base, n7, n8 = before/after windows under canonical bodies
+first      base     n   3 sum_ms     2126 p50   797.6 p90   852.7 max   852.7 | ttfb p50  308.8 max  329.8 | cpu_ms     4833 | hwm    99
+first      n4       n   3 sum_ms     2241 p50   824.3 p90   918.6 max   918.6 | ttfb p50  304.9 max  357.0 | cpu_ms     5156 | hwm    98
+first      n7       n   3 sum_ms     1274 p50   423.5 p90   451.3 max   451.3 | ttfb p50   71.6 max  272.7 | cpu_ms     4156 | hwm   127
+first      n8       n   3 sum_ms     1065 p50   362.5 p90   395.3 max   395.3 | ttfb p50   47.1 max  199.4 | cpu_ms     3934 | hwm   108
+first      n4/base ms 1.05x ttfb_ms 1.03x cpu_ms 1.07x
+first      n7/base ms 0.62x ttfb_ms 0.34x cpu_ms 0.86x
+first      n8/base ms 0.51x ttfb_ms 0.24x cpu_ms 0.81x
+warm       base     n   3 sum_ms     1935 p50   741.3 p90   770.4 max   770.4 | ttfb p50  278.8 max  281.4 | cpu_ms     4732 | hwm   128
+warm       n4       n   3 sum_ms     1910 p50   722.5 p90   752.9 max   752.9 | ttfb p50  254.5 max  302.3 | cpu_ms     4820 | hwm   127
+warm       n7       n   3 sum_ms     1092 p50   383.9 p90   396.4 max   396.4 | ttfb p50   39.3 max  199.8 | cpu_ms     3880 | hwm   163
+warm       n8       n   3 sum_ms      973 p50   353.7 p90   358.2 max   358.2 | ttfb p50   30.8 max  140.2 | cpu_ms     3612 | hwm   168
+warm       n4/base ms 0.99x ttfb_ms 0.97x cpu_ms 1.02x
+warm       n7/base ms 0.58x ttfb_ms 0.24x cpu_ms 0.82x
+warm       n8/base ms 0.52x ttfb_ms 0.18x cpu_ms 0.76x
+r64k       base     n  20 sum_ms      667 p50    34.5 p90    62.7 max    71.4 | ttfb p50   34.5 max   71.4 | cpu_ms      830 | hwm    47
+rd-aa.jsonl rd-c-echarts-tgz.jsonl rd-c-sqlalchemy-whl.jsonl rd-c.jsonl rd-c2.jsonl rd-c3.jsonl rd-fg.jsonl rd-fg2.jsonl rd-fg3.jsonl rd-g1.jsonl rd-hx.jsonl rd-n1.jsonl rd-n2.jsonl rd-r.jsonl rd-s-echarts-tgz.jsonl rd-s-sqlalchemy-whl.jsonl rd-var.jsonl rd-var2.jsonl 

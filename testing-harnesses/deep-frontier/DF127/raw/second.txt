@@ -1,0 +1,128 @@
+# second held-out set (corpora.tsv 'second'), store written by the baseline engine; base = acf2bf82, new = frozen engine ca0edac9, aa = base again
+# 3 rounds, arms interleaved, every body compared with its original. score.py (geometric mean over objects)
+cold       base     n  18 sum_ms      494 p50    23.0 p90    57.3 max    81.4 | ttfb p50    6.6 max   11.8 | cpu_ms      967 | hwm    46
+cold       new      n  18 sum_ms      376 p50    18.3 p90    36.2 max    45.8 | ttfb p50    6.2 max   11.0 | cpu_ms      856 | hwm    43
+cold       aa       n  18 sum_ms      502 p50    21.1 p90    53.9 max    89.7 | ttfb p50    6.3 max   12.5 | cpu_ms      954 | hwm    46
+cold       new/base ms 0.81x ttfb_ms 0.92x cpu_ms 0.89x
+cold       aa/base ms 1.00x ttfb_ms 0.94x cpu_ms 0.98x
+   rel/babylon-js/02                 base    32.8/  7.5/    67  new    19.2/  4.8/    44  aa    26.3/  5.1/    58
+   rel/babylon-js/03                 base    23.0/  5.9/    63  new    18.3/  4.0/    47  aa    21.7/  5.4/    59
+   rel/babylon-js/04                 base    57.3/  5.8/    91  new    30.8/  5.9/    74  aa    53.9/  5.0/    85
+   rel/caniuse-json/03               base    13.4/  4.6/    27  new    13.9/  4.7/    27  aa    16.7/  5.3/    30
+   rel/caniuse-json/04               base    14.2/  6.6/    31  new    10.6/  3.7/    22  aa    12.3/  4.5/    30
+   rel/caniuse-json/05               base    23.6/  4.9/    31  new    13.4/  5.6/    28  aa    20.9/  4.3/    29
+   rel/monaco-tgz/01                 base    24.2/ 11.1/    44  new    19.9/ 11.0/    38  aa    21.9/  9.7/    41
+   rel/monaco-tgz/02                 base    22.6/ 11.8/    40  new    21.5/  8.6/    42  aa    21.1/  9.2/    40
+   rel/monaco-tgz/03                 base    17.1/  9.9/    34  new    16.7/  8.0/    34  aa    20.0/  9.1/    36
+   rel/oxide-node/03                 base    46.2/  7.8/    91  new    32.4/ 10.1/    83  aa    50.7/  8.3/    90
+   rel/oxide-node/04                 base    17.4/  6.5/    33  new    13.2/  5.0/    28  aa    16.4/  4.3/    31
+   rel/oxide-node/05                 base    11.8/  4.6/    29  new    12.8/  3.9/    28  aa    12.6/  4.1/    30
+   rel/pillow-whl/02                 base    14.3/  7.7/    26  new    12.1/  7.9/    23  aa    15.1/ 12.5/    24
+   rel/pillow-whl/03                 base    10.5/  8.2/    20  new    11.9/  9.4/    22  aa    11.3/  9.0/    20
+   rel/pillow-whl/04                 base    13.9/  9.0/    23  new    12.2/  8.7/    24  aa    12.2/  7.5/    23
+   rel/turbo-elf/01                  base    32.4/  5.0/    92  new    34.6/  6.2/    87  aa    36.4/  6.3/   100
+   rel/turbo-elf/02                  base    38.0/  5.2/    95  new    36.2/  7.1/    86  aa    42.9/  6.3/    98
+   rel/turbo-elf/03                  base    81.4/  5.5/   130  new    45.8/  4.8/   120  aa    89.7/  6.0/   130
+first      base     n  18 sum_ms      442 p50    19.2 p90    51.3 max    83.3 | ttfb p50    3.8 max    7.0 | cpu_ms      940 | hwm    47
+first      new      n  18 sum_ms      337 p50    17.9 p90    36.1 max    36.7 | ttfb p50    3.0 max   10.7 | cpu_ms      818 | hwm    43
+first      aa       n  18 sum_ms      442 p50    17.2 p90    54.4 max    81.0 | ttfb p50    3.8 max    7.2 | cpu_ms      942 | hwm    47
+first      new/base ms 0.85x ttfb_ms 0.96x cpu_ms 0.90x
+first      aa/base ms 1.01x ttfb_ms 0.99x cpu_ms 1.02x
+   rel/babylon-js/02                 base    25.2/  4.3/    59  new    20.7/  2.5/    45  aa    25.6/  2.6/    61
+   rel/babylon-js/03                 base    21.9/  3.2/    63  new    17.9/  2.3/    51  aa    23.9/  3.8/    63
+   rel/babylon-js/04                 base    51.3/  3.8/   101  new    24.8/  3.0/    70  aa    54.4/  2.8/    98
+   rel/caniuse-json/03               base    13.8/  2.5/    27  new     9.3/  1.8/    22  aa    12.7/  2.4/    27
+   rel/caniuse-json/04               base    10.7/  3.2/    25  new    10.1/  1.9/    21  aa    12.5/  4.0/    32
+   rel/caniuse-json/05               base    18.1/  2.3/    27  new    13.4/  2.6/    28  aa    21.2/  2.0/    33
+   rel/monaco-tgz/01                 base    19.2/  6.1/    38  new    16.4/  5.9/    39  aa    17.2/  6.8/    37
+   rel/monaco-tgz/02                 base    20.1/  7.0/    44  new    20.3/  4.6/    44  aa    16.9/  6.4/    36
+   rel/monaco-tgz/03                 base    14.7/  5.7/    36  new    18.4/  7.3/    34  aa    15.2/  5.5/    34
+   rel/oxide-node/03                 base    39.3/  6.0/    79  new    32.2/  7.5/    79  aa    43.5/  6.6/    86
+   rel/oxide-node/04                 base    11.3/  2.1/    25  new     9.7/  2.3/    24  aa    11.4/  2.1/    28
+   rel/oxide-node/05                 base     8.8/  1.9/    24  new     9.7/  1.9/    23  aa    10.6/  2.9/    26
+   rel/pillow-whl/02                 base    10.6/  3.0/    22  new    13.6/ 10.7/    21  aa     9.5/  3.6/    22
+   rel/pillow-whl/03                 base    10.4/  6.2/    22  new     9.7/  7.2/    22  aa    10.2/  3.8/    23
+   rel/pillow-whl/04                 base     9.7/  3.4/    20  new     8.7/  6.7/    21  aa     9.6/  7.2/    20
+   rel/turbo-elf/01                  base    32.9/  5.2/    92  new    29.3/  2.1/    81  aa    30.7/  3.5/    93
+   rel/turbo-elf/02                  base    41.0/  3.4/   103  new    36.1/  3.0/    91  aa    36.3/  3.1/    99
+   rel/turbo-elf/03                  base    83.3/  4.6/   132  new    36.7/  4.2/   103  aa    81.0/  3.9/   125
+warm       base     n  18 sum_ms      161 p50     9.5 p90    15.8 max    22.0 | ttfb p50    1.0 max    3.5 | cpu_ms      293 | hwm   125
+warm       new      n  18 sum_ms      134 p50     7.9 p90    15.2 max    16.1 | ttfb p50    1.0 max    3.0 | cpu_ms      274 | hwm   159
+warm       aa       n  18 sum_ms      163 p50     8.9 p90    14.8 max    22.6 | ttfb p50    0.9 max    2.6 | cpu_ms      304 | hwm   125
+warm       new/base ms 0.82x ttfb_ms 0.95x cpu_ms 0.90x
+warm       aa/base ms 1.01x ttfb_ms 0.90x cpu_ms 1.03x
+   rel/babylon-js/02                 base     9.5/  0.8/    16  new     7.9/  2.2/    17  aa     9.3/  0.7/    17
+   rel/babylon-js/03                 base     9.5/  0.9/    16  new     8.1/  1.0/    15  aa     8.9/  0.7/    14
+   rel/babylon-js/04                 base    11.4/  1.0/    20  new     8.2/  1.3/    16  aa    12.8/  1.1/    23
+   rel/caniuse-json/03               base     5.3/  0.8/     8  new     3.7/  0.6/     7  aa     5.5/  0.8/     8
+   rel/caniuse-json/04               base     4.9/  0.8/     8  new     4.1/  0.7/     8  aa     5.2/  0.6/     9
+   rel/caniuse-json/05               base     6.1/  1.0/    11  new     3.7/  0.8/     9  aa     6.0/  0.9/     9
+   rel/monaco-tgz/01                 base    11.2/  3.3/    24  new    11.1/  2.6/    25  aa    10.6/  2.6/    25
+   rel/monaco-tgz/02                 base    10.7/  3.5/    25  new    10.8/  3.0/    24  aa    11.2/  1.7/    24
+   rel/monaco-tgz/03                 base     8.1/  1.7/    19  new     8.8/  2.3/    19  aa     8.7/  1.8/    20
+   rel/oxide-node/03                 base    10.0/  1.0/    13  new     4.1/  0.8/     8  aa    12.3/  1.0/    17
+   rel/oxide-node/04                 base     3.9/  0.8/     7  new     2.5/  0.6/     5  aa     3.7/  0.8/     6
+   rel/oxide-node/05                 base     3.6/  0.7/     6  new     3.2/  0.8/     5  aa     3.3/  0.8/     6
+   rel/pillow-whl/02                 base     5.4/  2.6/    11  new     5.1/  2.5/    11  aa     5.7/  2.2/    12
+   rel/pillow-whl/03                 base     4.7/  1.9/    10  new     4.5/  1.5/     9  aa     4.8/  1.8/    10
+   rel/pillow-whl/04                 base     4.7/  2.0/    10  new     4.9/  2.3/    10  aa     4.3/  2.3/    10
+   rel/turbo-elf/01                  base    13.9/  1.1/    28  new    12.3/  0.7/    24  aa    13.5/  0.8/    28
+   rel/turbo-elf/02                  base    15.8/  1.1/    27  new    16.1/  0.8/    30  aa    14.8/  0.8/    29
+   rel/turbo-elf/03                  base    22.0/  0.9/    32  new    15.2/  0.8/    32  aa    22.6/  0.9/    37
+conc4    pass0 base     MB/s     612 cpu_ms     604 p50   27.7 p90   98.1 max   134.4 hwm   110
+conc4    pass0 new      MB/s     811 cpu_ms     559 p50   32.1 p90   91.6 max    97.4 hwm   151
+conc4    pass0 aa       MB/s     674 cpu_ms     612 p50   31.6 p90  116.0 max   120.8 hwm   129
+conc4    pass1 base     MB/s    1170 cpu_ms     326 p50   20.9 p90   49.0 max    49.8 hwm   134
+conc4    pass1 new      MB/s    1084 cpu_ms     352 p50   28.0 p90   46.7 max    53.3 hwm   183
+conc4    pass1 aa       MB/s     844 cpu_ms     337 p50   18.2 p90   47.7 max    59.7 hwm   146
+r64k       base     n 120 sum_ms      164 p50     1.1 p90     2.4 max     7.3 | ttfb p50    1.1 max    7.3 | cpu_ms      216 | hwm    31
+r64k       new      n 120 sum_ms      155 p50     1.1 p90     2.4 max     4.2 | ttfb p50    1.1 max    4.2 | cpu_ms      202 | hwm    31
+r64k       aa       n 120 sum_ms      160 p50     1.2 p90     2.2 max     5.1 | ttfb p50    1.2 max    5.1 | cpu_ms      209 | hwm    31
+r64k       new/base ms 0.97x ttfb_ms 0.98x cpu_ms 0.96x
+r64k       aa/base ms 1.02x ttfb_ms 1.02x cpu_ms 1.01x
+r64k-again base     n 120 sum_ms       78 p50     0.5 p90     0.8 max     4.2 | ttfb p50    0.5 max    4.2 | cpu_ms       85 | hwm    35
+r64k-again new      n 120 sum_ms       85 p50     0.6 p90     0.8 max    11.0 | ttfb p50    0.6 max   11.0 | cpu_ms       97 | hwm    35
+r64k-again aa       n 120 sum_ms       85 p50     0.6 p90     0.9 max     4.5 | ttfb p50    0.6 max    4.5 | cpu_ms       88 | hwm    34
+r64k-again new/base ms 1.03x ttfb_ms 1.03x cpu_ms 1.03x
+r64k-again aa/base ms 1.06x ttfb_ms 1.06x cpu_ms 1.03x
+r1m        base     n 120 sum_ms      439 p50     2.5 p90     7.4 max    21.0 | ttfb p50    1.4 max    6.8 | cpu_ms      663 | hwm    55
+r1m        new      n 120 sum_ms      461 p50     2.7 p90     6.9 max    23.9 | ttfb p50    1.5 max    8.0 | cpu_ms      689 | hwm    54
+r1m        aa       n 120 sum_ms      473 p50     2.7 p90     7.3 max    22.9 | ttfb p50    1.5 max    9.7 | cpu_ms      718 | hwm    54
+r1m        new/base ms 1.08x ttfb_ms 1.06x cpu_ms 1.05x
+r1m        aa/base ms 1.08x ttfb_ms 1.11x cpu_ms 1.08x
+r1m-again  base     n 120 sum_ms      241 p50     1.7 p90     3.3 max    11.9 | ttfb p50    0.8 max    3.0 | cpu_ms      286 | hwm    75
+r1m-again  new      n 120 sum_ms      261 p50     1.8 p90     3.5 max    14.3 | ttfb p50    0.9 max    4.3 | cpu_ms      328 | hwm    69
+r1m-again  aa       n 120 sum_ms      249 p50     1.7 p90     3.6 max    14.6 | ttfb p50    0.9 max    3.5 | cpu_ms      309 | hwm    75
+r1m-again  new/base ms 1.09x ttfb_ms 1.08x cpu_ms 1.18x
+r1m-again  aa/base ms 1.04x ttfb_ms 1.06x cpu_ms 1.10x
+r2m        base     n 120 sum_ms      822 p50     5.0 p90    12.4 max    32.0 | ttfb p50    2.1 max    9.4 | cpu_ms     1159 | hwm    79
+r2m        new      n 120 sum_ms      609 p50     4.4 p90     7.3 max    23.8 | ttfb p50    2.3 max    5.8 | cpu_ms     1106 | hwm    74
+r2m        aa       n 120 sum_ms      837 p50     4.9 p90    11.5 max    37.0 | ttfb p50    2.4 max    7.5 | cpu_ms     1161 | hwm    69
+r2m        new/base ms 0.81x ttfb_ms 0.98x cpu_ms 0.96x
+r2m        aa/base ms 1.01x ttfb_ms 1.04x cpu_ms 0.98x
+r2m-again  base     n 120 sum_ms      447 p50     3.3 p90     7.0 max    12.7 | ttfb p50    1.0 max    4.1 | cpu_ms      519 | hwm    97
+r2m-again  new      n 120 sum_ms      366 p50     2.8 p90     5.2 max     6.7 | ttfb p50    0.9 max    5.3 | cpu_ms      525 | hwm   111
+r2m-again  aa       n 120 sum_ms      439 p50     3.3 p90     6.5 max    12.6 | ttfb p50    0.9 max    4.5 | cpu_ms      516 | hwm   101
+r2m-again  new/base ms 0.87x ttfb_ms 1.01x cpu_ms 1.06x
+r2m-again  aa/base ms 0.99x ttfb_ms 0.99x cpu_ms 1.00x
+r8m        base     n 120 sum_ms     1474 p50     7.3 p90    23.3 max    58.2 | ttfb p50    1.1 max    5.7 | cpu_ms     2079 | hwm    89
+r8m        new      n 120 sum_ms      969 p50     6.1 p90    15.2 max    33.6 | ttfb p50    1.1 max    6.1 | cpu_ms     2008 | hwm   131
+r8m        aa       n 120 sum_ms     1483 p50     7.8 p90    23.2 max    63.1 | ttfb p50    1.1 max    6.0 | cpu_ms     2080 | hwm    88
+r8m        new/base ms 0.73x ttfb_ms 0.97x cpu_ms 1.02x
+r8m        aa/base ms 1.01x ttfb_ms 0.98x cpu_ms 1.02x
+r8m-again  base     n 120 sum_ms      896 p50     6.5 p90    11.7 max    15.2 | ttfb p50    0.7 max    3.7 | cpu_ms     1143 | hwm    93
+r8m-again  new      n 120 sum_ms      724 p50     5.8 p90     7.9 max    15.7 | ttfb p50    0.8 max    8.7 | cpu_ms     1234 | hwm   136
+r8m-again  aa       n 120 sum_ms      912 p50     6.7 p90    11.9 max    18.1 | ttfb p50    0.7 max    6.3 | cpu_ms     1156 | hwm    99
+r8m-again  new/base ms 0.82x ttfb_ms 1.11x cpu_ms 1.07x
+r8m-again  aa/base ms 1.02x ttfb_ms 1.03x cpu_ms 1.00x
+
+# 4 KiB ranges 50/s while N clients read whole objects
+fg0      base     whole MB/s      0 | 4 KiB ms p50 1.38 p90 1.85 p99 2.38 max 3.36 | rounds 3 p99 2.4 3.1 2.2
+fg0      new      whole MB/s      0 | 4 KiB ms p50 1.42 p90 1.84 p99 3.48 max 5.88 | rounds 3 p99 3.5 4.9 2.7
+fg0      aa       whole MB/s      0 | 4 KiB ms p50 1.47 p90 1.92 p99 2.91 max 3.96 | rounds 3 p99 5.1 2.4 2.9
+fg1      base     whole MB/s    829 | 4 KiB ms p50 1.17 p90 2.38 p99 5.07 max 5.79 | rounds 3 p99 4.2 5.1 6.4
+fg1      new      whole MB/s    937 | 4 KiB ms p50 1.34 p90 3.14 p99 5.89 max 7.40 | rounds 3 p99 5.6 6.4 5.9
+fg1      aa       whole MB/s    863 | 4 KiB ms p50 1.19 p90 2.55 p99 5.72 max 7.45 | rounds 3 p99 5.7 6.0 5.5
+fg2      base     whole MB/s   1226 | 4 KiB ms p50 1.83 p90 4.94 p99 8.93 max 12.45 | rounds 3 p99 8.9 10.0 8.2
+fg2      new      whole MB/s   1349 | 4 KiB ms p50 2.07 p90 5.41 p99 8.96 max 11.51 | rounds 3 p99 9.6 8.6 9.0
+fg2      aa       whole MB/s   1316 | 4 KiB ms p50 1.82 p90 4.34 p99 8.53 max 12.79 | rounds 3 p99 9.2 7.3 8.5

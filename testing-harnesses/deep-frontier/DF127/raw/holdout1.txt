@@ -1,0 +1,130 @@
+# first held-out run (corpora.tsv 'holdout'), engine 5fdf6cf0, before sparse units: the regression that changed the engine
+cold       base     n  31 sum_ms    17640 p50    49.5 p90   343.9 max  7480.7 | ttfb p50    7.7 max   81.8 | cpu_ms    21274 | hwm   187
+cold       new      n  31 sum_ms    16501 p50    30.6 p90   360.8 max  7833.1 | ttfb p50    8.8 max   61.9 | cpu_ms    53357 | hwm   210
+cold       aa       n  31 sum_ms    17903 p50    48.5 p90   351.4 max  7644.0 | ttfb p50    8.8 max   87.7 | cpu_ms    21594 | hwm   186
+cold       new/base ms 0.76x ttfb_ms 1.00x cpu_ms 0.97x
+cold       aa/base ms 1.01x ttfb_ms 1.10x cpu_ms 1.01x
+   rel/biome-elf/01                  base  2348.6/ 48.4/  3104  new   863.2/ 44.3/  2764  aa  2295.6/ 51.4/  3071
+   rel/biome-elf/02                  base  5866.2/ 74.7/  6466  new  6388.4/ 61.9/ 21126  aa  5971.6/ 87.7/  6582
+   rel/biome-elf/03                  base  7480.7/ 81.8/  8045  new  7833.1/ 56.8/ 26082  aa  7644.0/ 83.9/  8218
+   rel/lightningcss-node/00          base    26.1/  7.6/    68  new    26.4/  6.9/    64  aa    25.8/  7.3/    67
+   rel/lightningcss-node/01          base   107.2/ 15.1/   198  new    66.5/ 16.1/   174  aa   119.8/ 14.8/   222
+   rel/lightningcss-node/02          base   117.2/ 14.9/   210  new    73.2/ 10.8/   189  aa   120.5/ 16.2/   225
+   rel/lightningcss-node/03          base   227.4/ 16.2/   341  new   126.4/ 15.1/   345  aa   241.7/ 16.1/   347
+   rel/lightningcss-node/04          base   110.0/  9.2/   180  new    64.6/  9.9/   163  aa   110.1/ 10.4/   188
+   rel/lightningcss-node/05          base    28.4/  7.0/    73  new    28.7/  6.7/    69  aa    30.3/  7.2/    77
+   rel/lightningcss-node/06          base   128.4/ 11.2/   256  new    66.8/ 11.5/   168  aa   122.0/ 12.6/   229
+   rel/lightningcss-node/07          base   219.5/ 18.7/   319  new   112.4/ 12.4/   292  aa   220.5/ 15.7/   327
+   rel/pythia31-st/00                base   343.9/ 27.0/   900  new   360.8/ 30.5/   938  aa   351.4/ 32.2/   914
+   rel/pythia31-st/01                base    96.8/  6.5/   213  new    80.5/  6.1/   163  aa    97.5/  5.7/   210
+   rel/pythia31-st/02                base    49.5/  7.6/    99  new    55.4/ 12.5/    97  aa    50.9/ 14.8/   101
+first      base     n  31 sum_ms    17275 p50    39.7 p90   274.0 max  7653.0 | ttfb p50    4.2 max   85.7 | cpu_ms    21466 | hwm   186
+first      new      n  31 sum_ms    16122 p50    23.4 p90   307.4 max  7843.6 | ttfb p50    5.1 max   54.9 | cpu_ms    53283 | hwm   215
+first      aa       n  31 sum_ms    17460 p50    41.0 p90   309.6 max  7694.6 | ttfb p50    4.9 max   81.0 | cpu_ms    21559 | hwm   184
+first      new/base ms 0.75x ttfb_ms 0.93x cpu_ms 0.96x
+first      aa/base ms 1.01x ttfb_ms 1.03x cpu_ms 1.02x
+   rel/biome-elf/01                  base  2278.0/ 44.2/  3098  new   830.8/ 38.7/  2688  aa  2292.8/ 46.2/  3119
+   rel/biome-elf/02                  base  5642.5/ 78.3/  6388  new  6240.8/ 54.9/ 20960  aa  5723.5/ 80.4/  6376
+   rel/biome-elf/03                  base  7653.0/ 85.7/  8417  new  7843.6/ 50.8/ 26427  aa  7694.6/ 81.0/  8427
+   rel/lightningcss-node/00          base    22.1/  4.2/    64  new    21.4/  4.6/    56  aa    20.3/  3.7/    58
+   rel/lightningcss-node/01          base   116.3/ 11.4/   242  new    64.1/ 11.0/   168  aa   119.4/ 16.2/   242
+   rel/lightningcss-node/02          base    97.7/  8.5/   184  new    68.9/  6.7/   185  aa    96.3/  8.8/   184
+   rel/lightningcss-node/03          base   221.3/ 11.1/   341  new   119.9/ 16.3/   342  aa   208.1/ 11.7/   326
+   rel/lightningcss-node/04          base   111.9/  7.4/   194  new    54.9/  5.4/   141  aa   101.2/  6.5/   183
+   rel/lightningcss-node/05          base    26.5/  4.1/    78  new    25.0/  3.5/    63  aa    25.6/  4.3/    73
+   rel/lightningcss-node/06          base   117.0/ 11.8/   238  new    64.0/  8.6/   178  aa   130.7/ 11.0/   269
+   rel/lightningcss-node/07          base   217.1/ 16.3/   345  new   106.5/ 14.0/   290  aa   220.2/ 18.3/   342
+   rel/pythia31-st/00                base   274.0/ 21.7/   838  new   307.4/ 25.3/   861  aa   309.6/ 24.6/   889
+   rel/pythia31-st/01                base    70.1/  3.6/   188  new    63.2/  2.8/   150  aa    82.2/  3.6/   201
+   rel/pythia31-st/02                base    42.4/  7.1/   101  new    39.9/ 10.1/    99  aa    46.4/  7.0/   100
+warm       base     n  31 sum_ms    14394 p50    11.9 p90   255.2 max  6617.6 | ttfb p50    1.6 max   59.4 | cpu_ms    16939 | hwm   202
+warm       new      n  31 sum_ms    14515 p50     9.6 p90   272.2 max  7353.6 | ttfb p50    1.3 max   26.8 | cpu_ms    48027 | hwm   225
+warm       aa       n  31 sum_ms    14951 p50    11.9 p90   268.1 max  6721.5 | ttfb p50    1.7 max   54.3 | cpu_ms    17540 | hwm   204
+warm       new/base ms 0.72x ttfb_ms 0.81x cpu_ms 0.92x
+warm       aa/base ms 1.04x ttfb_ms 1.03x cpu_ms 1.05x
+   rel/biome-elf/01                  base  2056.4/ 31.0/  2530  new   625.0/ 15.4/  2064  aa  2212.5/ 31.1/  2734
+   rel/biome-elf/02                  base  4960.4/ 51.3/  5525  new  5934.9/ 24.3/ 19784  aa  5200.2/ 54.3/  5777
+   rel/biome-elf/03                  base  6617.6/ 59.4/  7233  new  7353.6/ 26.8/ 24623  aa  6721.5/ 53.6/  7302
+   rel/lightningcss-node/00          base     8.7/  1.0/    16  new     7.0/  0.7/    13  aa     9.1/  1.1/    17
+   rel/lightningcss-node/01          base    28.1/  2.5/    38  new     9.6/  1.2/    19  aa    31.6/  2.9/    42
+   rel/lightningcss-node/02          base    28.9/  2.5/    38  new    18.0/  1.8/    30  aa    30.1/  2.6/    40
+   rel/lightningcss-node/03          base    37.3/  3.0/    48  new    17.1/  1.8/    41  aa    40.5/  3.6/    48
+   rel/lightningcss-node/04          base    39.7/  1.6/    52  new    15.0/  1.2/    35  aa    46.2/  1.8/    59
+   rel/lightningcss-node/05          base    12.2/  0.8/    32  new    13.9/  0.9/    34  aa    11.9/  0.9/    34
+   rel/lightningcss-node/06          base    54.3/  2.4/    74  new    23.1/  2.2/    59  aa    59.5/  2.6/    78
+   rel/lightningcss-node/07          base    61.3/  3.1/    74  new    29.7/  2.6/    68  aa    70.0/  3.9/    82
+   rel/pythia31-st/00                base   255.2/ 15.2/   777  new   272.2/ 16.4/   825  aa   268.1/ 16.2/   800
+   rel/pythia31-st/01                base    56.7/  1.1/   158  new    53.3/  1.2/   132  aa    64.3/  1.8/   171
+   rel/pythia31-st/02                base    28.2/  2.2/    71  new    31.7/  1.9/    73  aa    29.5/  1.7/    72
+conc4    pass0 base     MB/s      93 cpu_ms   17151 p50   48.8 p90  602.8 max  7190.0 hwm   301
+conc4    pass0 new      MB/s      52 cpu_ms   47262 p50   43.4 p90  675.1 max 12983.1 hwm   321
+conc4    pass0 aa       MB/s      91 cpu_ms   17644 p50   45.5 p90  690.2 max  7343.1 hwm   311
+conc4    pass1 base     MB/s      98 cpu_ms   16538 p50   48.4 p90  628.1 max  6852.3 hwm   318
+conc4    pass1 new      MB/s      53 cpu_ms   46446 p50   43.8 p90  656.4 max 12810.7 hwm   326
+conc4    pass1 aa       MB/s      90 cpu_ms   17769 p50   46.4 p90  650.5 max  7422.5 hwm   318
+r64k       base     n  60 sum_ms      258 p50     1.5 p90    11.3 max    52.0 | ttfb p50    1.5 max   52.0 | cpu_ms      317 | hwm    63
+r64k       new      n  60 sum_ms      275 p50     1.6 p90    11.4 max    50.3 | ttfb p50    1.6 max   50.3 | cpu_ms      339 | hwm    64
+r64k       aa       n  60 sum_ms      246 p50     1.3 p90    10.6 max    46.5 | ttfb p50    1.3 max   46.5 | cpu_ms      301 | hwm    67
+r64k       new/base ms 1.08x ttfb_ms 1.08x cpu_ms 1.10x
+r64k       aa/base ms 0.98x ttfb_ms 0.98x cpu_ms 0.97x
+r64k-again base     n  60 sum_ms      156 p50     0.7 p90     6.5 max    27.0 | ttfb p50    0.7 max   27.0 | cpu_ms      167 | hwm    85
+r64k-again new      n  60 sum_ms      175 p50     0.7 p90     5.5 max    33.8 | ttfb p50    0.7 max   33.8 | cpu_ms      184 | hwm    84
+r64k-again aa       n  60 sum_ms      174 p50     0.7 p90     7.2 max    36.4 | ttfb p50    0.7 max   36.4 | cpu_ms      188 | hwm    83
+r64k-again new/base ms 1.06x ttfb_ms 1.07x cpu_ms 0.96x
+r64k-again aa/base ms 1.06x ttfb_ms 1.06x cpu_ms 1.01x
+r1m        base     n  60 sum_ms      922 p50     4.6 p90    33.4 max   259.8 | ttfb p50    1.8 max   50.8 | cpu_ms     1232 | hwm   133
+r1m        new      n  60 sum_ms      957 p50     5.3 p90    37.7 max   278.6 | ttfb p50    2.0 max   48.5 | cpu_ms     1244 | hwm   135
+r1m        aa       n  60 sum_ms      976 p50     5.0 p90    38.2 max   277.1 | ttfb p50    2.1 max   47.1 | cpu_ms     1272 | hwm   137
+r1m        new/base ms 1.01x ttfb_ms 1.04x cpu_ms 1.00x
+r1m        aa/base ms 1.04x ttfb_ms 1.04x cpu_ms 1.04x
+r1m-again  base     n  60 sum_ms      733 p50     3.8 p90    28.3 max   185.7 | ttfb p50    1.6 max   44.9 | cpu_ms      856 | hwm   147
+r1m-again  new      n  60 sum_ms      765 p50     3.9 p90    29.9 max   181.1 | ttfb p50    1.6 max   44.1 | cpu_ms      906 | hwm   149
+r1m-again  aa       n  60 sum_ms      856 p50     3.5 p90    32.4 max   221.8 | ttfb p50    1.9 max   61.4 | cpu_ms     1000 | hwm   149
+r1m-again  new/base ms 1.02x ttfb_ms 1.08x cpu_ms 1.02x
+r1m-again  aa/base ms 1.08x ttfb_ms 1.16x cpu_ms 1.09x
+r2m        base     n  60 sum_ms     1284 p50     5.7 p90    44.0 max   361.8 | ttfb p50    1.7 max  105.9 | cpu_ms     1720 | hwm   144
+r2m        new      n  60 sum_ms     1172 p50     4.7 p90    23.9 max   567.8 | ttfb p50    1.7 max  360.9 | cpu_ms     3515 | hwm   185
+r2m        aa       n  60 sum_ms     1249 p50     5.2 p90    41.3 max   356.0 | ttfb p50    1.5 max  101.0 | cpu_ms     1666 | hwm   146
+r2m        new/base ms 0.72x ttfb_ms 0.92x cpu_ms 0.94x
+r2m        aa/base ms 0.95x ttfb_ms 0.93x cpu_ms 0.96x
+r2m-again  base     n  60 sum_ms      992 p50     3.2 p90    31.0 max   340.1 | ttfb p50    1.1 max   94.9 | cpu_ms     1200 | hwm   156
+r2m-again  new      n  60 sum_ms     1064 p50     4.1 p90    22.0 max   511.4 | ttfb p50    1.6 max  309.8 | cpu_ms     3049 | hwm   185
+r2m-again  aa       n  60 sum_ms      974 p50     3.4 p90    36.6 max   315.9 | ttfb p50    1.1 max  104.0 | cpu_ms     1170 | hwm   157
+r2m-again  new/base ms 1.13x ttfb_ms 1.46x cpu_ms 1.71x
+r2m-again  aa/base ms 0.98x ttfb_ms 0.98x cpu_ms 0.93x
+r8m        base     n  60 sum_ms     6557 p50    22.3 p90   226.2 max  1071.7 | ttfb p50    3.2 max   80.7 | cpu_ms     8064 | hwm   192
+r8m        new      n  60 sum_ms     6370 p50    17.1 p90    90.7 max  1245.7 | ttfb p50    3.1 max  317.1 | cpu_ms    19468 | hwm   211
+r8m        aa       n  60 sum_ms     6555 p50    21.5 p90   215.8 max  1126.4 | ttfb p50    3.7 max   90.5 | cpu_ms     8057 | hwm   191
+r8m        new/base ms 0.80x ttfb_ms 1.23x cpu_ms 1.34x
+r8m        aa/base ms 0.99x ttfb_ms 1.04x cpu_ms 0.99x
+r8m-again  base     n  60 sum_ms     6320 p50    16.8 p90   247.0 max  1117.5 | ttfb p50    3.5 max   70.1 | cpu_ms     7599 | hwm   192
+r8m-again  new      n  60 sum_ms     5579 p50    14.5 p90    89.9 max  1090.0 | ttfb p50    3.3 max  279.7 | cpu_ms    17455 | hwm   212
+r8m-again  aa       n  60 sum_ms     6503 p50    17.3 p90   260.1 max  1193.9 | ttfb p50    3.6 max   86.0 | cpu_ms     7868 | hwm   193
+r8m-again  new/base ms 0.74x ttfb_ms 1.13x cpu_ms 1.29x
+r8m-again  aa/base ms 1.03x ttfb_ms 1.02x cpu_ms 1.05x
+
+# the same ELF history on the frozen engine ca0edac9
+first      base     n   3 sum_ms    17894 p50  7011.5 p90  8365.6 max  8365.6 | ttfb p50   90.1 max   94.5 | cpu_ms    19703 | hwm   186
+first      new      n   3 sum_ms     5918 p50  2321.8 p90  2743.6 max  2743.6 | ttfb p50   50.8 max   79.2 | cpu_ms    19226 | hwm   217
+first      aa       n   3 sum_ms    17558 p50  6789.5 p90  8174.5 max  8174.5 | ttfb p50   87.3 max   91.6 | cpu_ms    19372 | hwm   185
+first      new/base ms 0.33x ttfb_ms 0.76x cpu_ms 0.95x
+first      aa/base ms 0.99x ttfb_ms 1.01x cpu_ms 0.99x
+   rel/biome-elf/01                  base  2516.4/ 43.1/  3241  new   852.5/ 39.9/  2837  aa  2594.5/ 47.8/  3371
+   rel/biome-elf/02                  base  7011.5/ 94.5/  7615  new  2321.8/ 50.8/  7404  aa  6789.5/ 87.3/  7378
+   rel/biome-elf/03                  base  8365.6/ 90.1/  8847  new  2743.6/ 79.2/  8986  aa  8174.5/ 91.6/  8623
+conc4    pass0 base     MB/s      34 cpu_ms   19157 p50 6831.5 p90 8759.8 max  8759.8 hwm   253
+conc4    pass0 new      MB/s      48 cpu_ms   16956 p50 5765.5 p90 6133.8 max  6133.8 hwm   320
+conc4    pass0 aa       MB/s      38 cpu_ms   17399 p50 5976.8 p90 7883.7 max  7883.7 hwm   256
+conc4    pass1 base     MB/s      33 cpu_ms   17828 p50 6830.0 p90 8967.3 max  8967.3 hwm   272
+conc4    pass1 new      MB/s      46 cpu_ms   18018 p50 5732.2 p90 6406.5 max  6406.5 hwm   320
+conc4    pass1 aa       MB/s      34 cpu_ms   18307 p50 6424.1 p90 8715.3 max  8715.3 hwm   256
+
+# work of one read (lab TestDF127Cost, 4 cores): baseline, 5fdf6cf0, ca0edac9
+COST	rel/biome-elf/01	MB=97.87	ms=1991.1	MB/s=49	alloc=1145.6	pieces=3167 pMB=242.4 hits=2838 wins=94 wMB=97.9 progs=747 progKB=17300 dicts=0
+COST	rel/biome-elf/02	MB=99.70	ms=5635.4	MB/s=18	alloc=3801.4	pieces=5018 pMB=257.6 hits=3907 wins=96 wMB=99.7 progs=2404 progKB=54425 dicts=0
+COST	rel/biome-elf/03	MB=100.22	ms=7344.6	MB/s=14	alloc=4637.4	pieces=5981 pMB=323.9 hits=5216 wins=96 wMB=100.2 progs=3189 progKB=82319 dicts=0
+COST	rel/biome-elf/01	MB=97.87	ms=574.7	MB/s=170	alloc=945.5	pieces=3134 pMB=242.0 hits=1555 wins=94 wMB=97.9 progs=747 progKB=17300 dicts=0
+COST	rel/biome-elf/02	MB=99.70	ms=6291.4	MB/s=16	alloc=12722.0	pieces=24847 pMB=1728.6 hits=27492 wins=949 wMB=993.4 progs=7044 progKB=172229 dicts=0
+COST	rel/biome-elf/03	MB=100.22	ms=7591.9	MB/s=13	alloc=15657.0	pieces=31135 pMB=2176.9 hits=33563 wins=1153 wMB=1207.9 progs=8584 progKB=218415 dicts=0
+COST	rel/biome-elf/02	MB=99.70	ms=1669.1	MB/s=60	alloc=3933.7	pieces=5558 pMB=368.9 hits=3537 wins=177 wMB=183.9 progs=2483 progKB=56444
+COST	rel/biome-elf/03	MB=100.22	ms=2156.1	MB/s=46	alloc=4638.8	pieces=6956 pMB=439.9 hits=3986 wins=171 wMB=178.2 progs=3112 progKB=79596

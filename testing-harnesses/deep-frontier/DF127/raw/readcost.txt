@@ -1,0 +1,89 @@
+# costfit.py: CPU of a first whole read (GOMAXPROCS=1, caches emptied), fitted on dev
+== dev -> second
+ms = 1.03/MB returned + base pieces 1.45/MB raw, 3.94/MB DEFLATE, 40.00/MB LZRC + 66.1/MB of programs
+train n 25 predicted/measured: median 0.86, within 25%: 16, range 0.67-2.96
+   off rel/mdnbcd-json/03 ms 81.4 work [20.62, 0.0, 26.0, 0.0, 0.08] ratio 1.58
+   off rel/mdnbcd-json/05 ms 84.3 work [20.92, 0.0, 25.9, 0.0, 0.05] ratio 1.50
+   off rel/sqlalchemy-whl/04 ms 17.3 work [4.75, 5.3, 0.0, 0.0, 0.58] ratio 2.96
+test n 12 predicted/measured: median 0.98, within 25%: 6, range 0.73-1.81
+   off rel/caniuse-json/03 ms 15.2 work [4.9, 0.0, 4.9, 0.0, 0.0] ratio 1.60
+   off rel/caniuse-json/04 ms 13.4 work [4.9, 0.0, 4.9, 0.0, 0.0] ratio 1.81
+   off rel/caniuse-json/05 ms 16.8 work [4.9, 0.0, 5.4, 0.0, 0.01] ratio 1.59
+== dev -> holdout
+test n 20 predicted/measured: median 1.11, within 25%: 13, range 0.66-1.56
+   off rel/lightningcss-node/04 ms 141.5 work [9.99, 0.0, 11.5, 0.0, 0.57] ratio 0.66
+   off rel/typescript-js/05 ms 37.4 work [9.11, 0.0, 11.0, 0.0, 0.06] ratio 1.51
+   off rel/typescript-js/07 ms 37.7 work [9.14, 0.0, 11.0, 0.0, 0.09] ratio 1.56
+== the reads
+rel/babylon-js/02	MB=8.93	ms=42.1	MB/s=212	alloc=9.8	pieces=122 pMB=8.9 hits=0 wins=0 wMB=0.0 progs=7 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/babylon-js/03	MB=8.93	ms=35.1	MB/s=254	alloc=7.0	pieces=121 pMB=8.9 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/babylon-js/04	MB=8.94	ms=48.1	MB/s=186	alloc=13.6	pieces=136 pMB=9.6 hits=0 wins=0 wMB=0.0 progs=61 progKB=72 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/biome-elf/03	MB=100.22	ms=7671.7	MB/s=13	alloc=4827.9	pieces=6985 pMB=443.0 hits=3947 wins=171 wMB=178.2 progs=3115 progKB=79721 dicts=0 raw=0.003 defl=0.997 lzrc=0.000
+rel/caniuse-json/03	MB=4.90	ms=15.2	MB/s=323	alloc=6.2	pieces=29 pMB=4.9 hits=0 wins=0 wMB=0.0 progs=3 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/caniuse-json/04	MB=4.90	ms=13.4	MB/s=365	alloc=5.5	pieces=28 pMB=4.9 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/caniuse-json/05	MB=4.90	ms=16.8	MB/s=292	alloc=7.3	pieces=32 pMB=5.4 hits=1 wins=0 wMB=0.0 progs=37 progKB=6 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/echarts-tgz/02	MB=10.43	ms=12.3	MB/s=846	alloc=0.0	 raw=0.000 defl=0.000 lzrc=0.000
+rel/echarts-tgz/03	MB=11.43	ms=20.4	MB/s=562	alloc=0.0	 raw=0.000 defl=0.000 lzrc=0.000
+rel/echarts-tgz/04	MB=12.18	ms=23.9	MB/s=509	alloc=0.0	 raw=0.000 defl=0.000 lzrc=0.000
+rel/esbuild-elf/00	MB=11.11	ms=131.0	MB/s=85	alloc=48.2	pieces=156 pMB=11.7 hits=0 wins=0 wMB=0.0 progs=72 progKB=470 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/esbuild-elf/01	MB=11.12	ms=71.1	MB/s=156	alloc=14.0	pieces=114 pMB=11.1 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/esbuild-elf/02	MB=11.12	ms=110.3	MB/s=101	alloc=39.4	pieces=142 pMB=11.5 hits=0 wins=0 wMB=0.0 progs=70 progKB=279 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/esbuild-elf/03	MB=11.12	ms=97.3	MB/s=114	alloc=45.4	pieces=148 pMB=11.6 hits=0 wins=0 wMB=0.0 progs=70 progKB=386 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/esbuild-elf/04	MB=11.12	ms=95.5	MB/s=116	alloc=58.5	pieces=149 pMB=11.6 hits=0 wins=0 wMB=0.0 progs=73 progKB=386 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/esbuild-elf/05	MB=11.37	ms=346.4	MB/s=33	alloc=115.8	pieces=376 pMB=20.0 hits=48 wins=0 wMB=0.0 progs=176 progKB=4651 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/esbuild-elf/06	MB=11.41	ms=285.2	MB/s=40	alloc=108.8	pieces=355 pMB=19.0 hits=42 wins=0 wMB=0.0 progs=167 progKB=3941 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/esbuild-elf/07	MB=11.43	ms=237.6	MB/s=48	alloc=54.4	pieces=294 pMB=17.7 hits=34 wins=0 wMB=0.0 progs=84 progKB=3066 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/lightningcss-node/00	MB=9.17	ms=52.2	MB/s=176	alloc=7.3	pieces=104 pMB=9.2 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/lightningcss-node/01	MB=9.22	ms=113.7	MB/s=81	alloc=45.5	pieces=196 pMB=13.9 hits=3 wins=0 wMB=0.0 progs=70 progKB=754 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/lightningcss-node/02	MB=9.22	ms=104.9	MB/s=88	alloc=59.9	pieces=197 pMB=13.9 hits=3 wins=0 wMB=0.0 progs=72 progKB=754 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/lightningcss-node/03	MB=9.47	ms=224.4	MB/s=42	alloc=99.7	pieces=289 pMB=16.9 hits=4 wins=0 wMB=0.0 progs=166 progKB=2428 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/lightningcss-node/04	MB=9.99	ms=141.5	MB/s=71	alloc=48.9	pieces=177 pMB=11.5 hits=0 wins=0 wMB=0.0 progs=75 progKB=583 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/lightningcss-node/05	MB=9.99	ms=49.9	MB/s=200	alloc=8.7	pieces=123 pMB=10.0 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/lightningcss-node/06	MB=10.04	ms=127.4	MB/s=79	alloc=52.0	pieces=200 pMB=12.9 hits=0 wins=0 wMB=0.0 progs=75 progKB=805 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/lightningcss-node/07	MB=10.03	ms=191.4	MB/s=52	alloc=104.5	pieces=269 pMB=14.3 hits=3 wins=0 wMB=0.0 progs=159 progKB=1887 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/mdi-json/03	MB=3.10	ms=13.9	MB/s=223	alloc=4.1	pieces=41 pMB=3.1 hits=0 wins=0 wMB=0.0 progs=4 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/mdi-json/04	MB=3.10	ms=13.8	MB/s=225	alloc=4.1	pieces=41 pMB=3.1 hits=0 wins=0 wMB=0.0 progs=4 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/mdi-json/05	MB=3.10	ms=13.1	MB/s=237	alloc=3.7	pieces=40 pMB=3.1 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/mdnbcd-json/03	MB=20.62	ms=81.4	MB/s=253	alloc=21.6	pieces=144 pMB=26.0 hits=23 wins=0 wMB=0.0 progs=91 progKB=78 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/mdnbcd-json/04	MB=20.72	ms=71.0	MB/s=292	alloc=13.7	pieces=110 pMB=20.7 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/mdnbcd-json/05	MB=20.92	ms=84.3	MB/s=248	alloc=17.0	pieces=139 pMB=25.9 hits=24 wins=0 wMB=0.0 progs=73 progKB=53 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/monaco-tgz/01	MB=18.28	ms=23.0	MB/s=794	alloc=0.0	 raw=0.000 defl=0.000 lzrc=0.000
+rel/monaco-tgz/02	MB=18.57	ms=28.7	MB/s=647	alloc=0.0	 raw=0.000 defl=0.000 lzrc=0.000
+rel/monaco-tgz/03	MB=14.75	ms=24.4	MB/s=604	alloc=0.0	 raw=0.000 defl=0.000 lzrc=0.000
+rel/oxide-node/03	MB=3.00	ms=63.2	MB/s=47	alloc=16.5	pieces=64 pMB=4.4 hits=1 wins=0 wMB=0.0 progs=21 progKB=395 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/oxide-node/04	MB=3.04	ms=19.8	MB/s=154	alloc=4.9	pieces=32 pMB=3.0 hits=0 wins=0 wMB=0.0 progs=3 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/oxide-node/05	MB=3.04	ms=16.7	MB/s=182	alloc=4.2	pieces=31 pMB=3.0 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/pillow-whl/02	MB=8.09	ms=13.1	MB/s=618	alloc=0.0	 raw=0.000 defl=0.000 lzrc=0.000
+rel/pillow-whl/03	MB=6.94	ms=11.5	MB/s=601	alloc=0.0	 raw=0.000 defl=0.000 lzrc=0.000
+rel/pillow-whl/04	MB=7.14	ms=12.2	MB/s=586	alloc=0.0	 raw=0.000 defl=0.000 lzrc=0.000
+rel/pythia14-st/00	MB=28.14	ms=369.3	MB/s=76	alloc=193.5	pieces=918 pMB=44.6 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=1.000 defl=0.000 lzrc=0.000
+rel/pythia14-st/01	MB=28.14	ms=67.7	MB/s=416	alloc=9.1	pieces=415 pMB=28.1 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=1.000 defl=0.000 lzrc=0.000
+rel/pythia14-st/02	MB=28.14	ms=34.3	MB/s=820	alloc=0.1	 raw=0.000 defl=0.000 lzrc=0.000
+rel/rollup-node/00	MB=2.22	ms=44.6	MB/s=50	alloc=12.0	pieces=61 pMB=3.5 hits=6 wins=0 wMB=0.0 progs=17 progKB=346 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/rollup-node/01	MB=2.22	ms=41.1	MB/s=54	alloc=12.0	pieces=61 pMB=3.5 hits=6 wins=0 wMB=0.0 progs=17 progKB=346 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/rollup-node/02	MB=2.11	ms=10.4	MB/s=202	alloc=1.8	pieces=28 pMB=2.1 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/rollup-node/03	MB=2.22	ms=48.6	MB/s=46	alloc=12.0	pieces=61 pMB=3.5 hits=6 wins=0 wMB=0.0 progs=17 progKB=346 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/rollup-node/04	MB=2.24	ms=72.3	MB/s=31	alloc=26.7	pieces=79 pMB=3.7 hits=6 wins=0 wMB=0.0 progs=37 progKB=658 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/rollup-node/05	MB=2.30	ms=81.8	MB/s=28	alloc=24.5	pieces=78 pMB=3.8 hits=6 wins=0 wMB=0.0 progs=37 progKB=744 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/rollup-node/06	MB=2.30	ms=78.8	MB/s=29	alloc=24.5	pieces=78 pMB=3.8 hits=6 wins=0 wMB=0.0 progs=37 progKB=744 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/rollup-node/07	MB=2.30	ms=76.1	MB/s=30	alloc=24.5	pieces=78 pMB=3.8 hits=6 wins=0 wMB=0.0 progs=37 progKB=744 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/rspack-node/00	MB=51.63	ms=213.8	MB/s=241	alloc=17.8	pieces=603 pMB=51.6 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=0.003 defl=0.997 lzrc=0.000
+rel/rspack-node/01	MB=51.77	ms=788.2	MB/s=66	alloc=607.4	pieces=1247 pMB=89.9 hits=391 wins=50 wMB=51.8 progs=395 progKB=4030 dicts=0 raw=0.003 defl=0.997 lzrc=0.000
+rel/rspack-node/02	MB=50.81	ms=1445.3	MB/s=35	alloc=442.4	pieces=2145 pMB=146.3 hits=1463 wins=49 wMB=50.8 progs=388 progKB=13811 dicts=0 raw=0.003 defl=0.997 lzrc=0.000
+rel/sqlalchemy-whl/02	MB=4.73	ms=14.4	MB/s=329	alloc=4.9	pieces=66 pMB=4.7 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=1.000 defl=0.000 lzrc=0.000
+rel/sqlalchemy-whl/03	MB=3.48	ms=9.3	MB/s=373	alloc=3.7	pieces=50 pMB=3.5 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=1.000 defl=0.000 lzrc=0.000
+rel/sqlalchemy-whl/04	MB=4.75	ms=17.3	MB/s=274	alloc=7.8	pieces=91 pMB=5.3 hits=0 wins=0 wMB=0.0 progs=22 progKB=598 dicts=0 raw=1.000 defl=0.000 lzrc=0.000
+rel/swc-node/01	MB=10.67	ms=16.0	MB/s=665	alloc=0.0	 raw=0.000 defl=0.000 lzrc=0.000
+rel/swc-node/02	MB=10.66	ms=16.0	MB/s=665	alloc=0.0	 raw=0.000 defl=0.000 lzrc=0.000
+rel/swc-node/03	MB=10.76	ms=13.0	MB/s=830	alloc=0.0	 raw=0.000 defl=0.000 lzrc=0.000
+rel/turbo-elf/01	MB=13.36	ms=75.6	MB/s=177	alloc=8.6	pieces=138 pMB=13.4 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/turbo-elf/02	MB=13.36	ms=74.2	MB/s=180	alloc=16.6	pieces=139 pMB=13.4 hits=0 wins=0 wMB=0.0 progs=4 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/turbo-elf/03	MB=13.36	ms=80.8	MB/s=165	alloc=26.7	pieces=150 pMB=13.6 hits=0 wins=0 wMB=0.0 progs=78 progKB=90 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/typescript-js/00	MB=9.04	ms=37.7	MB/s=240	alloc=9.7	pieces=111 pMB=9.9 hits=1 wins=0 wMB=0.0 progs=37 progKB=10 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/typescript-js/01	MB=9.04	ms=36.6	MB/s=247	alloc=9.7	pieces=111 pMB=9.9 hits=1 wins=0 wMB=0.0 progs=37 progKB=9 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/typescript-js/02	MB=9.07	ms=37.2	MB/s=244	alloc=12.6	pieces=103 pMB=9.2 hits=0 wins=0 wMB=0.0 progs=4 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/typescript-js/03	MB=9.07	ms=36.7	MB/s=247	alloc=12.0	pieces=101 pMB=9.1 hits=0 wins=0 wMB=0.0 progs=0 progKB=0 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/typescript-js/04	MB=9.11	ms=44.6	MB/s=204	alloc=13.2	pieces=123 pMB=10.9 hits=2 wins=0 wMB=0.0 progs=61 progKB=56 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/typescript-js/05	MB=9.11	ms=37.4	MB/s=244	alloc=27.4	pieces=125 pMB=11.0 hits=1 wins=0 wMB=0.0 progs=70 progKB=57 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/typescript-js/06	MB=9.14	ms=40.0	MB/s=229	alloc=18.0	pieces=129 pMB=11.0 hits=4 wins=0 wMB=0.0 progs=66 progKB=93 dicts=0 raw=0.000 defl=1.000 lzrc=0.000
+rel/typescript-js/07	MB=9.14	ms=37.7	MB/s=243	alloc=18.0	pieces=129 pMB=11.0 hits=4 wins=0 wMB=0.0 progs=66 progKB=94 dicts=0 raw=0.000 defl=1.000 lzrc=0.000

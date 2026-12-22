@@ -15,4 +15,5 @@
   reads leave one core to other requests while such arrive. Race and retire-all checks of the changed paths pass.
 - The first held-out run found a regression (100 MB ELF, depth 2: 2.5x CPU). Sparse units ("authLongPart") fix it; the
   engine is frozen again. That set now counts as development data; corpora.tsv has a second one, fixed before its fetch.
-- Remaining: A/B on the second set, read-cost signal, README, raw; then one fast, then one authority gate, publication.
+- A/B on the second set, canonical held-out bodies and the read-cost fit are done (README.md, raw/).
+- Remaining: on the frozen combined tree one fast gate, then one authority gate; publication to research/next.
