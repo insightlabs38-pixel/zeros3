@@ -1,0 +1,264 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42925,7 +42925,129 @@
+ 		wire += n + packRecordBytes
+ 	}
+ 	physical := (wire + block - 1) / block * block
+-	return float64(loose-physical) > opt.MigrationWeight*float64(wire)
++	price := opt.MigrationWeight * float64(wire)
++	if float64(loose-physical) > price {
++		return true
++	}
++	// The offline compact pass also removes empty digest-shard directories.
++	// Only credit actual allocated blocks for directories whose complete
++	// current contents belong to this deferred cohort. Other batches and
++	// unknown or unreachable files cannot contribute a speculative saving.
++	rent := s.smallPackDirRent(entries)
++	return float64(loose-physical+rent) > price
++}
++
++func (s *Store) smallPackDirRent(entries []compactCandidate) int64 {
++	leaves := make(map[string]map[string]bool)
++	for _, c := range entries {
++		p := s.chunkPath(c.sum)
++		dir := filepath.Dir(p)
++		if leaves[dir] == nil {
++			leaves[dir] = make(map[string]bool)
++		}
++		leaves[dir][filepath.Base(p)] = true
++	}
++	complete := make(map[string]bool)
++	parents := make(map[string]bool)
++	var rent int64
++	for dir, names := range leaves {
++		children, err := os.ReadDir(dir)
++		if err != nil || len(children) != len(names) || len(children) == 0 {
++			continue
++		}
++		all := true
++		for _, child := range children {
++			if !child.Type().IsRegular() || !names[child.Name()] {
++				all = false
++				break
++			}
++		}
++		if all {
++			complete[dir] = true
++			parents[filepath.Dir(dir)] = true
++			n, _ := compactDirBlocks(dir)
++			rent += n
++		}
++	}
++	for dir := range parents {
++		children, err := os.ReadDir(dir)
++		if err != nil || len(children) == 0 {
++			continue
++		}
++		all := true
++		for _, child := range children {
++			if !child.IsDir() || !complete[filepath.Join(dir, child.Name())] {
++				all = false
++				break
++			}
++		}
++		if all {
++			n, _ := compactDirBlocks(dir)
++			rent += n
++		}
++	}
++	return rent
++}
++
++// compactDirBlocks reports actual filesystem allocation, not a nominal
++// block size; filesystems with unallocated directory metadata may return 0.
++func compactDirBlocks(path string) (int64, bool) {
++	info, err := os.Lstat(path)
++	if err != nil || !info.IsDir() {
++		return 0, false
++	}
++	st, ok := info.Sys().(*syscall.Stat_t)
++	if !ok || st.Blocks < 0 {
++		return 0, false
++	}
++	return st.Blocks * 512, true
++}
++
++// smallPackDirFloor samples a bounded number of existing shard directories
++// for the joint planner's estimated future loose placement. The finalizer
++// independently measures complete emptyable directories at decision time.
++func (s *Store) smallPackDirFloor(block int64) (parent, leaf int64) {
++	root := filepath.Join(s.root, "chunks")
++	ps, err := os.ReadDir(root)
++	if err != nil {
++		return 0, 0
++	}
++	parent, leaf = -1, -1
++	observe := func(floor *int64, path string) {
++		if n, ok := compactDirBlocks(path); ok {
++			n = min(n, block)
++			if *floor < 0 || n < *floor {
++				*floor = n
++			}
++		}
++	}
++	seen := 0
++	for _, p := range ps {
++		if !p.IsDir() {
++			continue
++		}
++		dir := filepath.Join(root, p.Name())
++		observe(&parent, dir)
++		cs, err := os.ReadDir(dir)
++		if err == nil {
++			n := 0
++			for _, c := range cs {
++				if !c.IsDir() {
++					continue
++				}
++				observe(&leaf, filepath.Join(dir, c.Name()))
++				n++
++				if n == 2 {
++					break
++				}
++			}
++		}
++		seen++
++		if seen == 8 {
++			break
++		}
++	}
++	return max(parent, 0), max(leaf, 0)
+ }
+ 
+ // ensureStoreFormat durably raises FORMAT.json to at least version v.
+@@ -116380,6 +116502,8 @@
+ 	cprice      []int64
+ 	cpacked     []bool
+ 	layoutOrder []int32
++	dirParent   int64 // estimated parent allocation floor for small-pack joint placement
++	dirLeaf     int64 // estimated leaf allocation floor for small-pack joint placement
+ 	csha        [][32]byte
+ 	clen        []int64
+ 	craw        []bool // stored (or priced) without compression
+@@ -117142,7 +117266,8 @@
+ 	var packedCost, looseCost, looseTail int64
+ 	var rawAlready, rawLoose, storedAlready, storedLoose int64
+ 	var doneAlready, doneLoose int64
+-	var deferredLoose int64
++	var deferredLoose, dirRent int64
++	lastParent, lastLeaf := -1, -1
+ 	var batchAlready, batchLoose int
+ 	round := func(n int64) int64 { return ((n + g.block - 1) / g.block) * g.block }
+ 	for _, c := range g.layoutOrder {
+@@ -117166,6 +117291,17 @@
+ 		storedLoose += g.cprice[c]
+ 		if batchLoose == 0 {
+ 			looseCost += round(g.clen[c])
++			if g.pol.PackSmall && (g.dirParent > 0 || g.dirLeaf > 0) {
++				p, l := int(g.csha[c][0]), int(g.csha[c][0])<<8|int(g.csha[c][1])
++				if p != lastParent {
++					dirRent += g.dirParent
++					lastParent = p
++				}
++				if l != lastLeaf {
++					dirRent += g.dirLeaf
++					lastLeaf = l
++				}
++			}
+ 		}
+ 		if rawLoose >= target {
+ 			if batchLoose > 0 {
+@@ -117184,6 +117320,9 @@
+ 	} else if storedLoose > 0 {
+ 		file := storedLoose + packHeaderSize + packFooterSize
+ 		price := round(file)
++		// For an explicit small loose cohort, include estimated shard
++		// allocations if it is retained; they are not pack rewrite bytes.
++		looseCost += dirRent
+ 		switch {
+ 		case rawLoose >= target/packMinFraction:
+ 			doneLoose = price
+@@ -120504,6 +120643,9 @@
+ func (g *rgGraph) partition() {
+ 	n := len(g.nodes)
+ 	if g.pol.JointPlacement && n > 0 {
++		if g.pol.PackSmall && g.s != nil {
++			g.dirParent, g.dirLeaf = g.s.smallPackDirFloor(g.block)
++		}
+ 		g.layoutOrder = make([]int32, len(g.csha))
+ 		for i := range g.layoutOrder {
+ 			g.layoutOrder[i] = int32(i)
+--- /dev/null
++++ b/zeros3_backlog_smallpack_dir_model_test.go
+@@ -0,0 +1,71 @@
++package main
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++func TestBacklogSmallPackDirectoryRent(t *testing.T) {
++	s, e := OpenStore(t.TempDir())
++	if e != nil {
++		t.Fatal(e)
++	}
++	defer s.Close()
++	ids := [][32]byte{{1, 2, 1}, {1, 2, 2}, {1, 3, 1}, {4, 5, 1}}
++	es := make([]compactCandidate, len(ids))
++	for i, h := range ids {
++		p := s.chunkPath(h)
++		if e = os.MkdirAll(filepath.Dir(p), 0700); e != nil {
++			t.Fatal(e)
++		}
++		if e = os.WriteFile(p, []byte{byte(i)}, 0600); e != nil {
++			t.Fatal(e)
++		}
++		es[i] = compactCandidate{sum: h, size: 1}
++	}
++	leaf0 := filepath.Dir(s.chunkPath(ids[0]))
++	leaf1 := filepath.Dir(s.chunkPath(ids[2]))
++	parent := filepath.Dir(leaf0)
++	a, _ := compactDirBlocks(leaf0)
++	b, _ := compactDirBlocks(leaf1)
++	p, _ := compactDirBlocks(parent)
++	if got := s.smallPackDirRent(es[:1]); got != 0 {
++		t.Fatalf("partial leaf credited %d", got)
++	}
++	if got := s.smallPackDirRent(es[:2]); got != a {
++		t.Fatalf("only complete leaf %d want %d", got, a)
++	}
++	if got := s.smallPackDirRent(es[:3]); got != a+b+p {
++		t.Fatalf("complete parent %d want %d", got, a+b+p)
++	}
++	if e = os.WriteFile(filepath.Join(leaf1, "unrelated"), []byte{1}, 0600); e != nil {
++		t.Fatal(e)
++	}
++	if got := s.smallPackDirRent(es[:3]); got != a {
++		t.Fatalf("unrelated retained leaf credited %d want %d", got, a)
++	}
++}
++
++func TestBacklogSmallPackDirectoryProjection(t *testing.T) {
++	const n = 4
++	g := &rgGraph{pol: OptimizePolicy{JointPlacement: true, PackSmall: true}.norm(), block: 4096,
++		cprice: []int64{4164, 4164, 4164, 4164}, cpacked: make([]bool, n), cphys: []int64{4164, 4164, 4164, 4164},
++		clen: []int64{4096, 4096, 4096, 4096}, csha: [][32]byte{{1, 2, 1}, {1, 2, 2}, {1, 3, 1}, {4, 5, 1}}, ext: make([]int32, n),
++		nodes: []*rgNode{{live: true, size: 16384, opts: []*rgOpt{{kind: rgCDC, comps: []int32{0, 1, 2, 3}}}}}}
++	g.partition()
++	r := newRGEval(g, []int32{0})
++	if p, w := r.projectedPackBytes(); p != 16384 || w != 0 {
++		t.Fatalf("zero floors %d/%d", p, w)
++	}
++	g.dirParent, g.dirLeaf = 4096, 4096
++	r.layoutValid = false
++	if p, w := r.projectedPackBytes(); p != 20480 || w != 20480 {
++		t.Fatalf("positive floors %d/%d", p, w)
++	}
++	g.pol.PackSmall = false
++	r.layoutValid = false
++	if p, w := r.projectedPackBytes(); p != 16384 || w != 0 {
++		t.Fatalf("flag off %d/%d", p, w)
++	}
++}

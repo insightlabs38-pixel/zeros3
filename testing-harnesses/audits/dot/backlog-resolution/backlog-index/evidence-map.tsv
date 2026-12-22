@@ -1,0 +1,41 @@
+unit	disposition	report	subject
+001	accepted	../001-shard-readiness/README.md	Shard readiness: remove duplicate warm setup
+002	accepted	../002-journal-quarantine/README.md	Bounded recovery quarantine (MA8)
+003	accepted	../003-pack-index/README.md	Pack writer index scratch and physical record order (MA2 / DF62)
+004	accepted	../004-bucket-snapshot/README.md	ListBuckets snapshot/sort lock boundary (MA11)
+005	accepted	../005-graph-typed-edges/README.md	Direct typed graph edges and compact graph comparison (DF104 / DF82)
+006	accepted	../006-segment-rent-retention/README.md	Quiet segment rent follows root retention (DF85 / DF113 / F29)
+007	accepted	../007-segment-index/README.md	Stream ordinary segment seal indexes (MA2 I-006 follow-on)
+008	accepted	../008-plan-small-flush/README.md	Scale plan-cache incremental segment flush (DF125 follow-on)
+009	held / measured negative	../009-manifest-location-study/README.md	Manifest creation locator reuse (DF123-B follow-on) — held
+010	held / measured negative	../010-graph-inline-study/README.md	Low-degree inline graph and pointer-free arenas (DF104 follow-on) — held
+011	held / measured negative	../011-header-window-study/README.md	Local pack header window geometry (MA2 I-007) — held after native read accounting
+012	held / measured negative	../012-locator-point-study/README.md	Persisted locator point-result ownership (MA3 I-008) — held
+013	accepted	../013-namespace-rollback-merge/README.md	Ordered rollback merge for a large late namespace cohort (MA10 I-01)
+014	accepted	../014-history-overlay-seal/README.md	History-shaped bulk overlay seal (MA9 I-02)
+015	held / measured negative	../015-namespace-adoption-study/README.md	One-pass namespace generation adoption (MA9 I-01) — held
+016	accepted	../016-segment-scan-workspace/README.md	Bounded native segment scan workspace (DF104)
+017	held / measured negative	../017-optimizer-cache-economics/README.md	Small-store plan cache economics and cross-slice index reuse (DF113/125, F43/F45) — measured, held
+018	held / measured negative	../018-lifetime-carry-study/README.md	Lifetime-aware carry grouping with minimum output geometry (DF85 / DF101 / F40) — held
+019	accepted	../019-exact-demote-sizing/README.md	Exact normalized demotion vector sizing (DF84 encoder scratch)
+020	accepted	../020-coded-segment-sizing/README.md	Coded window segment exact scratch sizing (DF84 encoder follow-on)
+021	accepted	../021-binary-locality-observer/README.md	Binary locality root observation and discarded map elision (MA1 I-003 / DF97 follow-through)
+022	accepted	../022-ingest-digest-ownership/README.md	Immutable digest ownership in pipelined ingest
+023	held / measured negative	../023-plan-cache-representation-study/README.md	Optimizer cache representation: compression and grouping economics
+024	accepted	../024-binary-cohort-observer/README.md	Reuse typed root observation for offload cohort accounting
+025	accepted	../025-binary-online-tier-fold/README.md	Exact binary online tier target fold
+026	held / measured negative	../026-window-index-partition-study/README.md	Exact parallel window-index insertion feasibility (DF84)
+027	accepted	../027-exact-compact-index-cache/README.md	Exact compact anchor indexes at a real cache-budget boundary (DF94)
+028	held / measured negative	../028-whole-cost-overlap-study/README.md	Whole-read cost: exact idempotent leaf overlap study (DF84)
+029	held / measured negative	../029-chunk-price-overlap-study/README.md	Verified chunk price miss overlap (MA46)
+030	accepted	../030-bounded-piece-routing/README.md	Bounded auxiliary offsets for wide piece sequences (MA44/LR31)
+031	accepted	../031-uniform-piece-routing/README.md	Exact zero-offset-index for fixed-width piece runs
+032	accepted	../032-direct-piece-writer/README.md	Synchronous borrow for full authority writer pieces (MA45)
+033	held / measured negative	../033-retired-unit-economics/README.md	Retired publication-unit reclamation and manifest mirror economics (F35/F37/DF101)
+034	held / measured negative	../034-selective-smallpack/README.md	Selective loose-tail small-pack economics (F38)
+035	baseline reproduced; follow-up	../035-remote-cache-recheck/README.md	Recheck of remote-tier cache displacement (DF96/DF97/DF98)
+036	accepted	../036-bounded-history-ranking/README.md	Bounded exact history-only candidate ranking (MA48/LR33)
+037	held / measured negative	../037-window-reader-teardown-study/README.md	Windowed planner reader teardown (MA49)
+038	accepted	../038-root-candidate-cohorts/README.md	Generation-local forced-root cohorts for long histories (MA48 follow-through)
+039	held / measured negative	../039-fresh-seeded-screen/README.md	Fresh dictionary-seeded LZRC screen holdout (DF102 D102-1)
+040	accepted	../040-directory-aware-smallpack/README.md	Measured directory rent in explicit small-pack placement (F38 follow-through)

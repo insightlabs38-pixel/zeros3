@@ -1106,7 +1106,132 @@
  		if e.cost > c.budget {
  			delete(c.m, sha)
  			return
-@@ -122481,14 +122860,29 @@
+@@ -110905,8 +111284,37 @@
+ 		}
+ 	}
+ 	// Same-key neighbours are always worth a trial: version histories are the common case.
+-	for _, j := range m.byKey[m.order[i].bucket+"\x00"+m.order[i].key] {
+-		score[j] += 1
++	history := m.byKey[m.order[i].bucket+"\x00"+m.order[i].key]
++	// In a long strictly increasing history, every previously unscored
++	// neighbour has score one. Only the newest K eligible such neighbours
++	// can survive the exact score/position ordering. Keep all feature hits,
++	// and fall back to the ordinary loop for short or noncanonical histories.
++	bounded := m.pol.Candidates > 0 && len(history) >= 128 && len(score) < len(history)/4
++	if bounded {
++		for h := 1; h < len(history); h++ {
++			if history[h] <= history[h-1] {
++				bounded = false
++				break
++			}
++		}
++	}
++	if bounded {
++		for j := range score {
++			if _, ok := slices.BinarySearch(history, j); ok {
++				score[j]++
++			}
++		}
++		for h, n := len(history)-1, 0; h >= 0 && n < m.pol.Candidates; h-- {
++			j := history[h]
++			if _, seen := score[j]; !seen && m.canUseDeltaBase(j, windowed) {
++				score[j] = 1
++				n++
++			}
++		}
++	} else {
++		for _, j := range history {
++			score[j]++
++		}
+ 	}
+ 	type cs struct{ j, n int }
+ 	var all []cs
+@@ -118405,16 +118813,43 @@
+ 	return out
+ }
+ 
++// rootCohorts derives only the long histories' root candidates once,
++// after all sketches and the eligible by-key lists have been collected.
++// Missing map entries retain the ordinary scan for short histories.
++func (g *rgGraph) rootCohorts(byKey map[string][]int32, longKeys []string) map[string][]int32 {
++	var roots map[string][]int32
++	for _, k := range longKeys {
++		us := byKey[k]
++		if roots == nil {
++			roots = make(map[string][]int32)
++		}
++		var eligible []int32
++		for _, u := range us {
++			n := g.nodes[u]
++			if n.newest && n.sk != nil && n.size <= xdMaxObject {
++				eligible = append(eligible, u)
++			}
++		}
++		roots[k] = eligible
++	}
++	return roots
++}
++
+ // rootCands offers v its key's forced root (DF34, audit F18-010). Under -order newest the newest version of a
+ // key stays CDC, so it is the one base that never costs a level of depth; ranking by pairwise similarity can
+ // leave it out for a hub version (the best base of its neighbours), and the plan then keeps the hub as a
+ // second root. The root is appended beyond the shortlist bound, at most once.
+-func (g *rgGraph) rootCands(v int32, byKey map[string][]int32, singles []int32) []int32 {
++func (g *rgGraph) rootCands(v int32, byKey, roots map[string][]int32, singles []int32) []int32 {
+ 	nd := g.nodes[v]
+ 	if nd.obj == nil || nd.newest {
+ 		return singles
+ 	}
+-	for _, u := range byKey[nd.obj.bucket+"\x00"+nd.obj.key] {
++	k := nd.obj.bucket + "\x00" + nd.obj.key
++	us, ok := roots[k]
++	if !ok {
++		us = byKey[k]
++	}
++	for _, u := range us {
+ 		un := g.nodes[u]
+ 		if u == v || !un.newest || un.sk == nil || un.size > xdMaxObject || slices.Contains(singles, u) {
+ 			continue
+@@ -118551,6 +118986,8 @@
+ 	// Sketches (one read per node); CDC alternatives of record-holding nodes are priced from the bytes.
+ 	inv := map[uint64][]int32{}
+ 	byKey := map[string][]int32{}
++	forceRoots := pol.AllowDelta && pol.Order == "newest" && pol.discover == nil && !pol.noRootCand
++	var longRootKeys []string
+ 	region := pol.Discovery == "region" && pol.discover == nil
+ 	g.disc = &DiscoveryStats{Method: pol.Discovery, Contents: len(eligible)}
+ 	if pol.discover != nil {
+@@ -118662,6 +119099,9 @@
+ 		}
+ 		k := nd.obj.bucket + "\x00" + nd.obj.key
+ 		byKey[k] = append(byKey[k], v)
++		if forceRoots && len(byKey[k]) == 64 {
++			longRootKeys = append(longRootKeys, k)
++		}
+ 	}
+ 	g.vops = map[int32]map[int32][]dwDcoreOp{}
+ 	if region {
+@@ -118680,6 +119120,10 @@
+ 	}
+ 	g.disc.ExtractSeconds = time.Since(tx).Seconds()
+ 	comp := newCompressor(!pol.PriceCurrentStorage)
++	var rootByKey map[string][]int32
++	if len(longRootKeys) > 0 {
++		rootByKey = g.rootCohorts(byKey, longRootKeys)
++	}
+ 	if pol.AllowDelta {
+ 		// DF28: shortlists are verified a block of targets ahead, base-major (warmVerify). A work budget spends in
+ 		// target order; warmVerify then stops at the targets the rest of it will not reach (DF125).
+@@ -118766,7 +119210,7 @@
+ 					}
+ 				}
+ 				if pol.Order == "newest" && pol.discover == nil && !pol.noRootCand {
+-					cs.singles = g.rootCands(v, byKey, cs.singles)
++					cs.singles = g.rootCands(v, byKey, rootByKey, cs.singles)
+ 				}
+ 				if pol.observeDiscovery != nil {
+ 					pol.observeDiscovery(g, v, cs)
+@@ -122481,14 +122925,29 @@
  	if c.freshBytes == 0 && len(c.gone) == 0 && !merge {
  		return
  	}
@@ -1143,7 +1268,7 @@
  	}
  	old, oldBytes := c.segs, c.segBytes
  	if merge {
-@@ -122552,16 +122946,16 @@
+@@ -122552,16 +123011,16 @@
  // BEGIN rgProducerSums
  var rgProducerSums = map[byte]string{
  	'C': "8a5dd07b3871b9b3d2255eb606d71529cba469831ca2df1f6ad7fce8a6a402db",
@@ -1166,16 +1291,16 @@
  	'Z': "",
  }
  
-@@ -122571,7 +122965,7 @@
+@@ -122571,7 +123030,7 @@
  // from. Do not edit by hand.
  //
  // BEGIN rgProducerSource
 -const rgProducerSource = "7a3769e5733acdfc83b7ed95af5b16c35edb28a75061c535bdbc7dad35e4c306"
-+const rgProducerSource = "effee6ff0be7b572ff494837ad973fe163e26f371fe551de1c7ceb91e2c81f4b"
++const rgProducerSource = "05003a56e73c51a7f1ce2cf9b0b7ddba1a43fbc86bf55f7b22c43af7d3ec6470"
  
  // END rgProducerSource
  
-@@ -133611,14 +134005,15 @@
+@@ -133611,14 +134070,15 @@
  // Index is an immutable anchor table over one or more base regions. It may be
  // shared by concurrent Match calls and reused across targets.
  type dwDcoreIndex struct {
@@ -1199,7 +1324,7 @@
  	// Stats from the build (not used for correctness).
  	Anchors, Dropped int
  	touch            uint64 // insertMixed's prefetch loads land here (unused)
-@@ -133656,6 +134051,10 @@
+@@ -133656,6 +134116,10 @@
  // dwDcoreBuildIndexInto is BuildIndex reusing *recycle (a table no index uses any more) when it is large enough
  // (DF43). The table is cleared first, so the index is the one BuildIndex builds; *recycle is taken (set to nil).
  func dwDcoreBuildIndexInto(bases [][]byte, p dwDcoreParams, recycle *[]uint64) (*dwDcoreIndex, error) {
@@ -1210,7 +1335,7 @@
  	if !p.valid() || len(bases) > dwDcore_maxBases {
  		return nil, dwDcoreErrParams
  	}
-@@ -133671,7 +134070,9 @@
+@@ -133671,7 +134135,9 @@
  	for x.nbits = uint(p.MinSampleBits); x.total>>x.nbits > int64(p.MaxAnchors); x.nbits++ {
  	}
  	tbits := x.tableBits()
@@ -1221,7 +1346,7 @@
  		x.table = (*recycle)[:1<<tbits]
  		clear(x.table)
  	} else {
-@@ -133766,6 +134167,17 @@
+@@ -133766,6 +134232,17 @@
  // batch: those loads are independent, so their cache misses are in flight together (a software prefetch; the
  // sum only keeps them from being dropped), and the inserts that follow find their lines cached.
  func (x *dwDcoreIndex) insertMixed(ms []uint64, offs []int64) {
@@ -1239,7 +1364,7 @@
  	var touch uint64
  	for _, m := range ms {
  		touch += x.table[m>>x.tshift]
-@@ -133803,6 +134215,46 @@
+@@ -133803,6 +134280,46 @@
  	x.Dropped++
  }
  
@@ -1286,7 +1411,7 @@
  // locate maps a virtual offset to (base, offset).
  func (x *dwDcoreIndex) locate(v int64) (int, int64) {
  	bi := 0
-@@ -133877,7 +134329,7 @@
+@@ -133877,7 +134394,7 @@
  		}
  	}
  	hb, hoff, hend := -1, int64(0), 0 // previous COPY: base, base end, target end
@@ -1295,7 +1420,7 @@
  		h := x.hash0(t)
  		for i := 0; i+w <= len(t); {
  			n, back, bi, off := 0, 0, 0, int64(0)
-@@ -133989,6 +134441,9 @@
+@@ -133989,6 +134506,9 @@
  // bestNear scores a candidate farther than dwDcoreNearRadius from the virtual offset hint (or any candidate
  // without a hint) loc bytes below its length; loc = 0 is best.
  func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
@@ -1305,7 +1430,7 @@
  	m := dwDcore_mix64(h)
  	slot := m >> x.tshift
  	tag := (m >> 8) & 0xffffff
-@@ -134026,6 +134481,44 @@
+@@ -134026,6 +134546,44 @@
  	return
  }
  
@@ -1350,7 +1475,7 @@
  // Candidate is one possible set of delta bases for a target.
  type dwDcoreCandidate struct {
  	ID    int
-@@ -135033,6 +135526,43 @@
+@@ -135033,6 +135591,43 @@
  // dictionaries). Residual copies read only the base bytes next to each literal.
  func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcore_pageView, bsize int64, resid, demote bool) (byte, []byte) {
  	f := xdEncFrame{tpos: tpos, span: span}
@@ -1714,6 +1839,112 @@
 +	b, e := s.graphBodyOf(&authRecord{Size: 16, Form: authFormDelta, Depth: 1, Pieces: []authPiece{{SHA: h, Len: 16}, {SHA: h, Len: 16}}, Bases: []xdBaseRef{{SHA: h, Size: 16}}})
 +	if e != nil || a.sameEdges(b) {
 +		t.Fatal("different edge partitions compared equal")
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_history_score_test.go
+@@ -0,0 +1,103 @@
++package main
++
++import (
++	"cmp"
++	"fmt"
++	"math/rand/v2"
++	"slices"
++	"testing"
++)
++
++func backlogRankReference(m *authMigrator, i int, sk []uint64, windowed bool) []int {
++	score := map[int]int{}
++	for _, f := range sk {
++		for _, j := range m.index[f] {
++			score[j]++
++		}
++	}
++	for _, j := range m.byKey[m.order[i].bucket+"\x00"+m.order[i].key] {
++		score[j]++
++	}
++	var all []int
++	for j := range score {
++		if m.canUseDeltaBase(j, windowed) {
++			all = append(all, j)
++		}
++	}
++	slices.SortFunc(all, func(a, b int) int { return cmp.Or(cmp.Compare(score[b], score[a]), cmp.Compare(b, a)) })
++	return all[:min(len(all), m.pol.Candidates)]
++}
++
++func backlogHistoryRankFixture(n, fanout, k int, shape string) *authMigrator {
++	m := &authMigrator{pol: AuthPolicy{Candidates: k, MaxDepth: 3}, order: make([]*authObj, n+1), index: map[uint64][]int{}, byKey: map[string][]int{}, depth: map[int]int{}}
++	r := rand.New(rand.NewPCG(42, 99))
++	ns := make([]int, 0, n)
++	for i := range n + 1 {
++		m.order[i] = &authObj{bucket: "b", key: "k", man: manifestV1{TotalLength: int64(4096)}}
++		if i%7 == 0 {
++			m.depth[i] = 4
++		}
++		if i%9 == 0 {
++			m.order[i].man.TotalLength = xdMaxObject + 1
++		}
++		if i < n && i%5 != 0 {
++			ns = append(ns, i)
++		}
++	}
++	for f := 0; f < 16; f++ {
++		for j := 0; j < fanout; j++ {
++			m.index[uint64(f)] = append(m.index[uint64(f)], r.IntN(n))
++		}
++	}
++	switch shape {
++	case "reverse":
++		slices.Reverse(ns)
++	case "duplicate":
++		if len(ns) > 3 {
++			ns[2] = ns[1]
++		}
++	case "ineligible-tail":
++		for _, i := range ns[len(ns)/2:] {
++			m.depth[i] = 4
++		}
++	}
++	m.byKey["b\x00k"] = ns
++	return m
++}
++
++func TestBacklogBoundedHistoryRanking(t *testing.T) {
++	sk := []uint64{0, 1, 2, 3, 4, 5}
++	for _, n := range []int{64, 160, 1000, 10000} {
++		for _, k := range []int{1, 4, 16, 64} {
++			for _, fanout := range []int{0, 4, 64} {
++				for _, shape := range []string{"ascending", "reverse", "duplicate", "ineligible-tail"} {
++					for _, w := range []bool{false, true} {
++						m := backlogHistoryRankFixture(n, fanout, k, shape)
++						want := backlogRankReference(m, n, sk, w)
++						if got := m.candidates(n, sk, w); !slices.Equal(got, want) {
++							t.Fatalf("n=%d k=%d fanout=%d shape=%s w=%v got=%v want=%v", n, k, fanout, shape, w, got, want)
++						}
++					}
++				}
++			}
++		}
++	}
++}
++
++func BenchmarkBacklogBoundedHistoryRanking(b *testing.B) {
++	sk := []uint64{0, 1, 2, 3, 4, 5}
++	for _, n := range []int{64, 1000, 10000, 100000} {
++		for _, fanout := range []int{0, 64} {
++			for _, shape := range []string{"ascending", "ineligible-tail", "reverse"} {
++				b.Run(fmt.Sprintf("%d/%d/%s", n, fanout, shape), func(b *testing.B) {
++					m := backlogHistoryRankFixture(n, fanout, 8, shape)
++					b.ReportAllocs()
++					b.ResetTimer()
++					for range b.N {
++						_ = m.candidates(n, sk, false)
++					}
++				})
++			}
++		}
 +	}
 +}
 --- /dev/null
@@ -2204,6 +2435,114 @@
 +			t.Fatal("finish swallowed failure")
 +		}
 +		w.abort()
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_root_cands_adapter_test.go
+@@ -0,0 +1,8 @@
++package main
++
++func backlogRootContext(g *rgGraph, byKey map[string][]int32, long []string) map[string][]int32 {
++	return g.rootCohorts(byKey, long)
++}
++func backlogRootCall(g *rgGraph, v int32, byKey, roots map[string][]int32, singles []int32) []int32 {
++	return g.rootCands(v, byKey, roots, singles)
++}
+--- /dev/null
++++ b/zeros3_backlog_root_cands_lab_test.go
+@@ -0,0 +1,94 @@
++package main
++
++import (
++	"fmt"
++	"slices"
++	"testing"
++)
++
++func backlogRootFixture(n int, shape string) (*rgGraph, map[string][]int32, []string) {
++	g := &rgGraph{nodes: make([]*rgNode, n), disc: &DiscoveryStats{}}
++	byKey := map[string][]int32{}
++	var long []string
++	for i := range n {
++		key := "k"
++		if shape == "many-short" {
++			key = fmt.Sprintf("k%d", i/4)
++		}
++		node := &rgNode{obj: &authObj{bucket: "b", key: key}, size: 4096, sk: []uint64{1}}
++		switch shape {
++		case "multiple":
++			node.newest = i%100 == 99
++		case "no-root":
++			node.newest = false
++		case "ineligible":
++			node.newest = i == n-1
++			if node.newest {
++				node.sk = nil
++			}
++		case "many-short":
++			node.newest = i%4 == 3
++		default:
++			node.newest = i == n-1
++		}
++		g.nodes[i] = node
++		key = "b\x00" + key
++		byKey[key] = append(byKey[key], int32(i))
++		if len(byKey[key]) == 64 {
++			long = append(long, key)
++		}
++	}
++	if shape == "duplicate" && n > 64 {
++		byKey["b\x00k"] = append(byKey["b\x00k"], int32(n-1))
++	}
++	return g, byKey, long
++}
++func backlogRootRef(g *rgGraph, v int32, byKey map[string][]int32, singles []int32) []int32 {
++	nd := g.nodes[v]
++	if nd.obj == nil || nd.newest {
++		return singles
++	}
++	for _, u := range byKey[nd.obj.bucket+"\x00"+nd.obj.key] {
++		un := g.nodes[u]
++		if u == v || !un.newest || un.sk == nil || un.size > xdMaxObject || slices.Contains(singles, u) {
++			continue
++		}
++		singles = append(singles, u)
++	}
++	return singles
++}
++func TestBacklogRootCohortExact(t *testing.T) {
++	for _, n := range []int{4, 63, 64, 65, 1000, 5000} {
++		for _, shape := range []string{"one", "multiple", "no-root", "ineligible", "duplicate", "many-short"} {
++			g, byKey, long := backlogRootFixture(n, shape)
++			roots := backlogRootContext(g, byKey, long)
++			for _, v := range []int{0, n / 3, n / 2, n - 1} {
++				for _, base := range [][]int32{nil, {int32(n - 1)}, {0, 1}} {
++					want := backlogRootRef(g, int32(v), byKey, slices.Clone(base))
++					got := backlogRootCall(g, int32(v), byKey, roots, slices.Clone(base))
++					if !slices.Equal(want, got) {
++						t.Fatalf("%d/%s/%d got=%v want=%v", n, shape, v, got, want)
++					}
++				}
++			}
++		}
++	}
++}
++func BenchmarkBacklogRootCohort(b *testing.B) {
++	for _, n := range []int{16, 1000, 10000, 100000} {
++		for _, shape := range []string{"one", "no-root", "many-short"} {
++			b.Run(fmt.Sprintf("%d/%s", n, shape), func(b *testing.B) {
++				g, byKey, long := backlogRootFixture(n, shape)
++				lim := min(n, 1000)
++				b.ReportAllocs()
++				b.ResetTimer()
++				for range b.N {
++					roots := backlogRootContext(g, byKey, long)
++					for v := 0; v < lim; v++ {
++						_ = backlogRootCall(g, int32(v), byKey, roots, nil)
++					}
++				}
++			})
++		}
 +	}
 +}
 --- /dev/null
