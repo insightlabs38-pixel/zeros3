@@ -457,7 +457,19 @@ func TestDF137UncompressedRewrite(t *testing.T) {
 	t.Setenv("ZEROS3_MAINT_WORKERS", "4")
 	objs := df137Schemas(11, 90)
 	dir := df132Store(t, objs)
-	_, err := repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100})
+	s, err := OpenStore(dir)
 	mustOK(t, err)
+	gone := df132Keys(objs)[7]
+	mustOK(t, s.DeleteObject("b", gone))
+	delete(objs, gone)
+	b4Prune(t, s)
+	mustOK(t, s.Close())
+	_, err = gcCollect(dir, true)
+	mustOK(t, err)
+	res, err := repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100})
+	mustOK(t, err)
+	if res.RawRecords < 2*stageWindowRecords {
+		t.Fatalf("%d raw records written: too few for parallel staging", res.RawRecords)
+	}
 	df132Check(t, dir, objs)
 }

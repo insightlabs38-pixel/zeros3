@@ -7176,7 +7176,7 @@ func TestAuthorityHardCodecsAdmissionAndExactness(t *testing.T) {
 // The hardcodec feature lifecycle: builds that predate the replay refuse the store, an imported closure
 // brings the feature along, and revert -all clears it so every older build opens the store again.
 func TestAuthorityHardCodecsFeatureLifecycle(t *testing.T) {
-	noPackRefs(t) // an older build opens the reverted store at the end
+	noPackRefs(t)    // an older build opens the reverted store at the end
 	dfPackDeflate(t) // pack features stay after a revert
 	df40LegacyForms(t, "the older build must refuse by this test's feature, not by a DF40 one")
 	c1 := buildBinaryAt(t, "b1d5e555c03ade67671bc16e3e89c906cf25f1af") // Z4-C1: authority and zn7, no hardcodec
