@@ -533,3 +533,31 @@ func TestDF136AlignedMatcher(t *testing.T) {
 		t.Fatalf("literal bytes: %v", lits)
 	}
 }
+
+// An append never takes the number of an existing group while a reader rebuilds the index of the record log.
+func TestDF136AppendDuringReload(t *testing.T) {
+	l := newAuthLab(t)
+	p := df133Producers(t)["numpy-pcg64-f8"]
+	_, err := df133Post(t, l, sourceRequest{Key: "k", SHA256: p.SHA256, Source: p.Source})
+	df133OK(t, err)
+	if !l.s.agOn() || !l.s.agHasGroups() {
+		t.Fatal("no grouped record")
+	}
+	path := l.s.agPath(1)
+	before, err := os.ReadFile(path)
+	df133OK(t, err)
+	x := &l.s.auth.ag
+	x.mu.Lock()
+	x.reset() // what a reload that failed leaves
+	x.mu.Unlock()
+	if g, err := l.s.agActive(); err == nil {
+		t.Errorf("append to group %d of an unread log", g.seq)
+	}
+	if after, err := os.ReadFile(path); err != nil || !bytes.Equal(before, after) {
+		t.Fatalf("the first group was replaced (%v)", err)
+	}
+	_, _, l.want["k"] = df133Memory(t, &p.Source)
+	l.exact("reloaded")
+	l.put("other", genRandomBytes(1, 300_000))
+	l.verifyOK("reloaded")
+}

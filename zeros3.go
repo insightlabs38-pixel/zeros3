@@ -144,14 +144,14 @@ import (
 //   127417    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
 //   128556    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
 //   129993    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   131225    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   132680    Verified decoded-window cache (B9)
-//   135453    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   136798    Windowed and estimated similarity deltas (extracted dcore)
-//   139466    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   147648    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   153920    CLI dispatch, HTTP server/startup, and main
-//   174596    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   131230    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   132685    Verified decoded-window cache (B9)
+//   135458    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   136803    Windowed and estimated similarity deltas (extracted dcore)
+//   139483    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   147665    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   153937    CLI dispatch, HTTP server/startup, and main
+//   174613    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -125581,8 +125581,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "77a9bbc38445d6757eb6f9a7162e3c97a51e05476389f1230c964335190a2e64",
-	'P': "77a9bbc38445d6757eb6f9a7162e3c97a51e05476389f1230c964335190a2e64",
+	'O': "8ba82f92580a4aed8ac177341fe426427ef9faf5650fa6532ec1358d1d41a065",
+	'P': "8ba82f92580a4aed8ac177341fe426427ef9faf5650fa6532ec1358d1d41a065",
 	'R': "5be493c9ee66ecc5fabae90b2d6f8aaf83021961b0ae6dcdc759305d51a1de7d",
 	'S': "1ac6a9eefbdd4d2bc11656e7e94045342cca0966e55918fe718fc761102c2664",
 	'Z': "",
@@ -125594,7 +125594,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "d3ea7c59a75a2de8d029d2e47f55bdc61abd48af4565f735215d4b477c5d6f70"
+const rgProducerSource = "6249c79d15134796b8c84fcb9dc24d05b5fbe41417e4a4b80d72df2f2e5d1248"
 
 // END rgProducerSource
 
@@ -130693,9 +130693,14 @@ func (s *Store) agWrite(g *agGroup, b []byte, off int64, pub bool) error {
 // target and has no damage after its end (a torn tail is cut first); otherwise a new group.
 func (s *Store) agActive() (*agGroup, error) {
 	x := &s.auth.ag
+	// The group and the number after it come from one look (DF136): while a reader reloads the index, last is 0, and a
+	// group created as number 1 would replace the file of the first one.
 	x.mu.RLock()
-	g := x.groups[x.last]
+	g, next, loaded := x.groups[x.last], x.last+1, x.loaded
 	x.mu.RUnlock()
+	if !loaded { // a reload failed since the caller refreshed
+		return nil, fmt.Errorf("%w: the record log could not be read again", errAuthCorrupt)
+	}
 	if g != nil && !g.sealed && g.end < agTargetBytes && len(g.damaged) == 0 {
 		if g.size > g.end {
 			f, err := os.OpenFile(s.agPath(g.seq), os.O_WRONLY, 0)
@@ -130721,7 +130726,7 @@ func (s *Store) agActive() (*agGroup, error) {
 			return nil, err
 		}
 	}
-	return s.agCreate(x.last + 1)
+	return s.agCreate(next)
 }
 
 // agSeal appends the group's index and trailer; a group that was damaged keeps its valid frames only.
