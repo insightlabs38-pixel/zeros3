@@ -1,0 +1,13 @@
+=== RUN   TestBacklogFlight78
+DF0PREP {"allocated_bytes":2392064,"authority_storage":{"live_by_form":{"delta":1,"pin":1,"rep":2},"orphan_records":0,"unavailable_records":0,"record_file_bytes":3317,"live_record_file_bytes":3317,"orphan_record_file_bytes":0,"closure_component_count":609,"closure_component_logical_bytes":5848139,"closure_component_stored_bytes":1928809,"max_depth":2,"max_bases_per_record":1,"max_direct_dependents":2},"case":["TestBacklogFlight78"],"finalize_cpu_ns":12362000,"finalize_wall_ns":12173705,"ingest_wchar":3351784,"ingest_write_bytes":0,"lane":"archive","live_record_bytes":5848139,"live_record_unknown_lengths":0,"logical_bytes":3343129,"manifest_allocated_bytes":0,"objects":[{"form":2,"key":"version/00","kind":6,"recipe_bytes":825,"root_bytes":910},{"form":2,"key":"version/01","kind":6,"recipe_bytes":859,"root_bytes":944}],"pack_allocated_bytes":1839104,"prepare_and_finalize_wchar":36515343,"prepare_and_finalize_write_bytes":0,"prepare_cpu_ns":13153824000,"prepare_wall_ns":8091281198,"repack_read_bytes":0,"repack_write_bytes":0,"status":"measured","unique_visible_logical_bytes":3343129}
+    zeros3_backlog_flight78_test.go:327: source=version/01 form=2 bytes=1712135
+    zeros3_backlog_flight78_test.go:327: clients=1 arm=independent opens=1 peak=0 fallback=0 shared_bytes=0 wall=57.285277ms cpu=110.787ms alloc=9515040
+    zeros3_backlog_flight78_test.go:327: clients=1 arm=shared-fast opens=1 peak=524288 fallback=0 shared_bytes=1712135 wall=275.789852ms cpu=545.422ms alloc=50061944
+    zeros3_backlog_flight78_test.go:327: clients=2 arm=independent opens=2 peak=0 fallback=0 shared_bytes=0 wall=100.150689ms cpu=192.369ms alloc=16448336
+    zeros3_backlog_flight78_test.go:327: clients=2 arm=shared-fast opens=2 peak=524288 fallback=1 shared_bytes=1712135 wall=501.689568ms cpu=987.404ms alloc=92031200
+    zeros3_backlog_flight78_test.go:327: clients=2 arm=shared-slow opens=2 peak=524288 fallback=1 shared_bytes=1712135 wall=496.794324ms cpu=954.752ms alloc=94030632
+    zeros3_backlog_flight78_test.go:327: clients=4 arm=independent opens=4 peak=0 fallback=0 shared_bytes=0 wall=271.680708ms cpu=538.576ms alloc=38406600
+    zeros3_backlog_flight78_test.go:327: clients=4 arm=shared-fast opens=4 peak=524288 fallback=3 shared_bytes=1712135 wall=1.325019656s cpu=2.63404s alloc=188923472
+    zeros3_backlog_flight78_test.go:327: clients=4 arm=shared-slow opens=3 peak=524288 fallback=2 shared_bytes=1712135 wall=1.677178275s cpu=3.305816s alloc=142399048
+--- PASS: TestBacklogFlight78 (18.99s)
+PASS

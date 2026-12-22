@@ -1,0 +1,28 @@
+=== RUN   TestBacklogFlight78
+DF0PREP {"allocated_bytes":2392064,"authority_storage":{"live_by_form":{"delta":1,"pin":1,"rep":2},"orphan_records":0,"unavailable_records":0,"record_file_bytes":3317,"live_record_file_bytes":3317,"orphan_record_file_bytes":0,"closure_component_count":609,"closure_component_logical_bytes":5848139,"closure_component_stored_bytes":1928809,"max_depth":2,"max_bases_per_record":1,"max_direct_dependents":2},"case":["TestBacklogFlight78"],"finalize_cpu_ns":11264000,"finalize_wall_ns":10017305,"ingest_wchar":3351784,"ingest_write_bytes":0,"lane":"archive","live_record_bytes":5848139,"live_record_unknown_lengths":0,"logical_bytes":3343129,"manifest_allocated_bytes":0,"objects":[{"form":2,"key":"version/00","kind":6,"recipe_bytes":825,"root_bytes":910},{"form":2,"key":"version/01","kind":6,"recipe_bytes":859,"root_bytes":944}],"pack_allocated_bytes":1839104,"prepare_and_finalize_wchar":36515365,"prepare_and_finalize_write_bytes":0,"prepare_cpu_ns":13347580000,"prepare_wall_ns":8182045314,"repack_read_bytes":0,"repack_write_bytes":0,"status":"measured","unique_visible_logical_bytes":3343129}
+    zeros3_backlog_flight78_test.go:328: source=version/00 form=2 bytes=1630994
+    zeros3_backlog_flight78_test.go:328: clients=1 arm=independent opens=1 peak=0 fallback=0 shared_bytes=0 wall=264.252468ms cpu=517.915ms alloc=47959376
+    zeros3_backlog_flight78_test.go:328: clients=1 arm=shared-fit opens=1 peak=1630994 fallback=0 shared_bytes=1630994 wall=262.961466ms cpu=516.689ms alloc=48534864
+    zeros3_backlog_flight78_test.go:328: clients=1 arm=shared-tight opens=1 peak=524288 fallback=0 shared_bytes=1630994 wall=582.460362ms cpu=1.16583s alloc=48493312
+    zeros3_backlog_flight78_test.go:328: clients=2 arm=independent opens=2 peak=0 fallback=0 shared_bytes=0 wall=559.565506ms cpu=1.119836s alloc=94620528
+    zeros3_backlog_flight78_test.go:328: clients=2 arm=shared-fit opens=1 peak=1630994 fallback=0 shared_bytes=1630994 wall=272.390911ms cpu=538.462ms alloc=47819192
+    zeros3_backlog_flight78_test.go:328: clients=2 arm=shared-tight opens=2 peak=524288 fallback=1 shared_bytes=1630994 wall=486.639278ms cpu=970.025ms alloc=91212080
+    zeros3_backlog_flight78_test.go:328: clients=2 arm=shared-tight-slow opens=2 peak=524288 fallback=1 shared_bytes=1630994 wall=485.141846ms cpu=967.182ms alloc=89868560
+    zeros3_backlog_flight78_test.go:328: clients=4 arm=independent opens=4 peak=0 fallback=0 shared_bytes=0 wall=1.332873017s cpu=2.679664s alloc=184969240
+    zeros3_backlog_flight78_test.go:328: clients=4 arm=shared-fit opens=1 peak=1630994 fallback=0 shared_bytes=1630994 wall=251.718898ms cpu=503.466ms alloc=51104584
+    zeros3_backlog_flight78_test.go:328: clients=4 arm=shared-tight opens=4 peak=524288 fallback=3 shared_bytes=1630994 wall=1.276089142s cpu=2.570646s alloc=183559528
+    zeros3_backlog_flight78_test.go:328: clients=4 arm=shared-tight-slow opens=4 peak=524288 fallback=3 shared_bytes=1630994 wall=1.13035751s cpu=2.232206s alloc=184754784
+    zeros3_backlog_flight78_test.go:329: source=version/01 form=2 bytes=1712135
+    zeros3_backlog_flight78_test.go:329: clients=1 arm=independent opens=1 peak=0 fallback=0 shared_bytes=0 wall=281.511785ms cpu=562.727ms alloc=45241864
+    zeros3_backlog_flight78_test.go:329: clients=1 arm=shared-fit opens=1 peak=1712135 fallback=0 shared_bytes=1712135 wall=578.767136ms cpu=1.142313s alloc=49699024
+    zeros3_backlog_flight78_test.go:329: clients=1 arm=shared-tight opens=1 peak=524288 fallback=0 shared_bytes=1712135 wall=275.283691ms cpu=543.533ms alloc=47351120
+    zeros3_backlog_flight78_test.go:329: clients=2 arm=independent opens=2 peak=0 fallback=0 shared_bytes=0 wall=563.279468ms cpu=1.112122s alloc=92981776
+    zeros3_backlog_flight78_test.go:329: clients=2 arm=shared-fit opens=1 peak=1712135 fallback=0 shared_bytes=1712135 wall=280.261365ms cpu=545.505ms alloc=50276728
+    zeros3_backlog_flight78_test.go:329: clients=2 arm=shared-tight opens=2 peak=524288 fallback=1 shared_bytes=1712135 wall=550.626584ms cpu=1.082515s alloc=92122072
+    zeros3_backlog_flight78_test.go:329: clients=2 arm=shared-tight-slow opens=2 peak=524288 fallback=1 shared_bytes=1712135 wall=792.326698ms cpu=1.572681s alloc=94513816
+    zeros3_backlog_flight78_test.go:329: clients=4 arm=independent opens=4 peak=0 fallback=0 shared_bytes=0 wall=1.170918572s cpu=2.330789s alloc=189644392
+    zeros3_backlog_flight78_test.go:329: clients=4 arm=shared-fit opens=1 peak=1712135 fallback=0 shared_bytes=1712135 wall=281.615368ms cpu=559.698ms alloc=51858744
+    zeros3_backlog_flight78_test.go:329: clients=4 arm=shared-tight opens=4 peak=524288 fallback=3 shared_bytes=1712135 wall=1.186540284s cpu=2.337291s alloc=190551016
+    zeros3_backlog_flight78_test.go:329: clients=4 arm=shared-tight-slow opens=4 peak=524288 fallback=3 shared_bytes=1712135 wall=1.120786197s cpu=2.212573s alloc=189061032
+--- PASS: TestBacklogFlight78 (25.74s)
+PASS
