@@ -1,0 +1,6 @@
+Go 1.27.0 linux/amd64
+GOTOOLCHAIN=local GOPROXY=off GOMAXPROCS=3 GOGC=40 go test -c
+GOMAXPROCS=3 GOGC=100 ./zeros3.test -test.v -test.run ^(<80 names in selected-tests.txt>)$ -test.timeout 6m
+Outer-retire: same command with ZEROS3_G1_RETIRE_ALL=1.
+Both exits 0; 80 top-level PASS each, zero FAIL/SKIP, producer identity verified.
+Supplemental cache tests: both modes passed 2/2, no skips.
