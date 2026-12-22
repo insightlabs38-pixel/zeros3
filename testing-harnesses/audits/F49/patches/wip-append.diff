@@ -1,0 +1,448 @@
+diff --git a/zeros3.go b/zeros3.go
+index ed6336f93..cb1f32f7c 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -22021,6 +22021,7 @@ type multipartUpload struct {
+ }
+ 
+ type Store struct {
++	appendStates appendStateCache // F49: digest states after appended objects' bytes (process-local)
+ 	// DF78 background prefix digests (mpPrefix): started under mu while
+ 	// prefixClosed is false; Close sets it under mu and waits.
+ 	prefixWG              sync.WaitGroup
+@@ -29096,14 +29097,17 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
+ 			if r.deleteRoot && !exists {
+ 				continue
+ 			}
++			extends := false
+ 			if r.check != nil {
+-				if err := r.check(cur, exists); err != nil {
++				if err := r.check(cur, exists); errors.Is(err, errRootExtends) {
++					extends = true
++				} else if err != nil {
+ 					r.err = err
+ 					continue
+ 				}
+ 			}
+ 			var prev *journalArchivedVersionPayload
+-			if exists {
++			if exists && !extends {
+ 				reason := historyReasonOverwritten
+ 				if r.deleteRoot {
+ 					reason = historyReasonDeleted
+@@ -29243,13 +29247,16 @@ func (s *Store) commitObjectRootSerialLocked(bucket, key, manUUID string, manSHA
+ 		return nil, err
+ 	}
+ 	exists := cur != nil
++	extends := false
+ 	if check != nil {
+-		if err := check(cur, exists); err != nil {
++		if err := check(cur, exists); errors.Is(err, errRootExtends) {
++			extends = true
++		} else if err != nil {
+ 			return nil, err
+ 		}
+ 	}
+ 	var prevPayload *journalArchivedVersionPayload
+-	if exists {
++	if exists && !extends {
+ 		prevPayload = archivedVersionPayload(cur, historyReasonOverwritten)
+ 	}
+ 	hist, err := s.histPrepare(bucket, key, prevPayload, nil, false)
+@@ -33251,6 +33258,10 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
+ 		writeS3Error(w, "InvalidArgument", err.Error(), "/"+bucket+"/"+key)
+ 		return
+ 	}
++	if off := r.Header.Values(appendOffsetHeader); len(off) > 0 {
++		srv.handleAppendObject(w, r, bucket, key, check, cond, off)
++		return
++	}
+ 
+ 	contentType := r.Header.Get("Content-Type")
+ 	if contentType == "" {
+@@ -33288,6 +33299,367 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
+ 	fireTestHook(hookAfterAck)
+ }
+ 
++// =============================================================================
++// 10a-bis. Append to an object: PutObject with x-amz-write-offset-bytes (F49)
++//
++// The S3 Express One Zone append contract: the header names the current
++// object size; the body is added after it. A mismatched offset answers 400
++// InvalidWriteOffset, an absent object with offset 0 is created. This is how an
++// ordered stream keeps one growing segment object with a durable acknowledged
++// length instead of one object per producer batch.
++//
++// Exactness and lifecycle:
++//   - The new root is an ordinary manifest of the whole object (every chunk
++//     named by SHA-256, the object SHA-256 and an MD5 ETag over all bytes); a
++//     reader of any version, a snapshot, a bundle or an older binary sees an
++//     ordinary object. No format change: the commit is an ordinary PUT root.
++//   - The commit is conditional on the exact base root (its manifest digest),
++//     checked at the commit point, so two appends at one offset cannot both win.
++//   - An append is not an overwrite: the base root is not archived as a history
++//     version (its bytes are the new version's prefix). Snapshots pin roots as
++//     always, so a snapshot taken between appends still reads its exact prefix.
++//   - Small bodies become provisional pieces (one chunk each) after the object's
++//     chunks; once the trailing pieces reach appendRunBytes (or appendRunPieces,
++//     or a body of cdcMinChunkSize or more arrives), the pieces, the chunk before
++//     them and the body are chunked again by CDC from that chunk's start. Every
++//     boundary before the trailing pieces is therefore the one a single PUT of
++//     the same bytes would cut; the pieces stay bounded and are replaced.
++//   - The whole-object SHA-256 and MD5 continue from digest states kept per
++//     manifest in a bounded process-local cache; a miss (restart, eviction)
++//     rereads the object through the verified read path and checks it against
++//     the manifest's recorded SHA-256 before continuing.
++// =============================================================================
++
++const (
++	appendOffsetHeader = "X-Amz-Write-Offset-Bytes"
++	appendRunBytes     = 64 << 10 // trailing provisional piece bytes before they are chunked again
++	appendRunPieces    = 32       // trailing provisional pieces before they are chunked again
++	appendStateEntries = 4096     // digest states kept (about 250 bytes each)
++)
++
++// errRootExtends is returned by a commit check to accept a commit whose new
++// root extends the current one: the current root is replaced without being
++// archived into history.
++var errRootExtends = errors.New("commit: new root extends the current root")
++
++var errInvalidWriteOffset = errors.New("append: write offset does not match the object size")
++
++// appendDigests are marshalled SHA-256 and MD5 states after exactly an
++// object's bytes, keyed by the SHA-256 of the manifest that names them.
++type appendDigests struct {
++	sum      [32]byte
++	sha, md5 []byte
++}
++
++type appendStateCache struct {
++	mu  sync.Mutex
++	lru *list.List
++	idx map[[32]byte]*list.Element
++}
++
++func (c *appendStateCache) get(sum [32]byte) *appendDigests {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if e := c.idx[sum]; e != nil {
++		c.lru.MoveToFront(e)
++		return e.Value.(*appendDigests)
++	}
++	return nil
++}
++
++func (c *appendStateCache) put(d *appendDigests) {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if c.idx == nil {
++		c.lru, c.idx = list.New(), make(map[[32]byte]*list.Element)
++	}
++	if e := c.idx[d.sum]; e != nil {
++		c.lru.MoveToFront(e)
++		return
++	}
++	c.idx[d.sum] = c.lru.PushFront(d)
++	for c.lru.Len() > appendStateEntries {
++		e := c.lru.Back()
++		delete(c.idx, e.Value.(*appendDigests).sum)
++		c.lru.Remove(e)
++	}
++}
++
++// appendDigestsOf returns SHA-256 and MD5 hashers holding the state after
++// sm's object bytes: from the cache, or by reading the object through the
++// verified read path and checking the result against the manifest.
++func (s *Store) appendDigestsOf(sm *servedManifest, manSHA [32]byte) (hash.Hash, hash.Hash, error) {
++	sh, mh := sha256.New(), md5.New() //nolint:gosec // S3-compatible ETag, not a security use of MD5.
++	if sm == nil {
++		return sh, mh, nil
++	}
++	if d := s.appendStates.get(manSHA); d != nil {
++		if sh.(encoding.BinaryUnmarshaler).UnmarshalBinary(d.sha) == nil && mh.(encoding.BinaryUnmarshaler).UnmarshalBinary(d.md5) == nil {
++			return sh, mh, nil
++		}
++		sh, mh = sha256.New(), md5.New() //nolint:gosec
++	}
++	if n := sm.man.TotalLength; n > 0 {
++		rd := s.openServedReader(sm, byteRange{0, n - 1})
++		defer rd.close()
++		var got int64
++		for {
++			b, err := rd.next()
++			sh.Write(b)
++			mh.Write(b)
++			got += int64(len(b))
++			if err == io.EOF {
++				break
++			}
++			if err != nil {
++				return nil, nil, err
++			}
++		}
++		if got != n {
++			return nil, nil, fmt.Errorf("append: base read %d of %d bytes", got, n)
++		}
++	}
++	var sum [32]byte
++	sh.(interface{ Sum([]byte) []byte }).Sum(sum[:0])
++	if hex.EncodeToString(sum[:]) != sm.man.ObjectSHA256 {
++		return nil, nil, fmt.Errorf("%w: append base does not match its recorded SHA-256", errAuthMismatch)
++	}
++	return sh, mh, nil
++}
++
++// objectReaderIO adapts an objectReader to io.Reader.
++type objectReaderIO struct {
++	rd  objectReader
++	buf []byte
++	err error
++}
++
++func (r *objectReaderIO) Read(p []byte) (int, error) {
++	for len(r.buf) == 0 {
++		if r.err != nil {
++			return 0, r.err
++		}
++		r.buf, r.err = r.rd.next()
++	}
++	n := copy(p, r.buf)
++	r.buf = r.buf[n:]
++	return n, nil
++}
++
++// appendRegion decides where the new chunks start: after every chunk while the
++// body joins the provisional pieces, or (when they are chunked again) at the
++// last chunk of at least cdcMinChunkSize before them.
++func appendRegion(sm *servedManifest, body int64) int {
++	if sm == nil {
++		return 0
++	}
++	n := sm.chunkCount()
++	t, run := n, int64(0)
++	for t > 0 && sm.length(t-1) < cdcMinChunkSize {
++		t--
++		run += sm.length(t)
++	}
++	if body >= 0 && body < cdcMinChunkSize && run+body < appendRunBytes && n-t+1 <= appendRunPieces {
++		return n
++	}
++	if t > 0 {
++		t--
++	}
++	return t
++}
++
++func (srv *Server) handleAppendObject(w http.ResponseWriter, r *http.Request, bucket, key string, check payloadCheck, cond putCondition, offText []string) {
++	resource := "/" + bucket + "/" + key
++	off, err := strconv.ParseInt(offText[0], 10, 64)
++	if len(offText) != 1 || err != nil || off < 0 || offText[0] != strconv.FormatInt(off, 10) {
++		writeS3Error(w, "InvalidArgument", "x-amz-write-offset-bytes must be one non-negative decimal integer", resource)
++		return
++	}
++	s := srv.store
++	if err := s.HeadBucket(bucket); err != nil {
++		writeBucketOrInternalError(w, err, resource)
++		return
++	}
++	cur, sm, err := s.headServed(bucket, key)
++	if errors.Is(err, errNoSuchKey) {
++		cur, sm, err = nil, nil, nil
++	}
++	if err != nil {
++		writeGetObjectError(w, bucket, key, err)
++		return
++	}
++	var size int64
++	if cur != nil {
++		size = cur.size
++	}
++	if off != size {
++		writeS3Error(w, "InvalidWriteOffset", "The write offset value that you specified does not match the current object size.", resource)
++		return
++	}
++	if !cond.isZero() {
++		if err := cond.check(cur, cur != nil); err != nil {
++			writeS3Error(w, "PreconditionFailed", "At least one of the pre-conditions you specified did not hold", resource)
++			return
++		}
++	}
++	entry, err := s.appendIngestCommit(w, r, bucket, key, check, cond, cur, sm)
++	switch {
++	case errors.Is(err, errInvalidWriteOffset):
++		writeS3Error(w, "InvalidWriteOffset", "The write offset value that you specified does not match the current object size.", resource)
++		return
++	case errors.Is(err, errPreconditionFailed):
++		writeS3Error(w, "PreconditionFailed", "At least one of the pre-conditions you specified did not hold", resource)
++		return
++	case err != nil:
++		var ae *authError
++		var tooLarge *http.MaxBytesError
++		var readErr *bodyReadError
++		if errors.As(err, &ae) || errors.As(err, &tooLarge) || errors.As(err, &readErr) {
++			writeRequestError(w, err, resource)
++		} else {
++			writeBucketOrInternalError(w, err, resource)
++		}
++		return
++	}
++	w.Header().Set("Etag", `"`+entry.etag+`"`)
++	w.WriteHeader(http.StatusOK)
++	fireTestHook(hookAfterAck)
++}
++
++// appendIngestCommit ingests the body after base (cur, sm; nil for a new
++// object), with the provisional pieces it chunks again, and commits the
++// extended root conditionally on base.
++func (s *Store) appendIngestCommit(w http.ResponseWriter, r *http.Request, bucket, key string, check payloadCheck, cond putCondition, cur *objectEntry, sm *servedManifest) (*objectEntry, error) {
++	if r.ContentLength > maxStreamedBodySize {
++		return nil, &http.MaxBytesError{Limit: maxStreamedBodySize}
++	}
++	release, err := s.ingestSlots.acquire(r.Context())
++	if err != nil {
++		return nil, err
++	}
++	defer release()
++	adm, err := s.space.admit(s.root, r.ContentLength)
++	if err != nil {
++		return nil, err
++	}
++	defer adm.release()
++	var baseSHA [32]byte
++	var size int64
++	if cur != nil {
++		baseSHA, size = cur.manifestSHA256, cur.size
++	}
++	objSHA, objMD5, err := s.appendDigestsOf(sm, baseSHA)
++	if err != nil {
++		return nil, err
++	}
++	t := appendRegion(sm, r.ContentLength)
++	var keep []chunkRef
++	var regionStart int64
++	if sm != nil {
++		keep = sm.manifest().Chunks[:t]
++		if t > 0 {
++			regionStart = sm.ends[t-1]
++		}
++	}
++	bodySHA := sha256.New()
++	var bodyMD5 hash.Hash
++	if check.md5 != nil {
++		bodyMD5 = md5.New() //nolint:gosec // Content-MD5 check
++	}
++	ws := []io.Writer{objSHA, objMD5, bodySHA}
++	if bodyMD5 != nil {
++		ws = append(ws, bodyMD5)
++	}
++	ck := check.checksumHash(true)
++	if ck != nil {
++		ws = append(ws, ck)
++	}
++	body := io.TeeReader(bodyReader{adm.wrap(http.MaxBytesReader(w, r.Body, maxStreamedBodySize))}, io.MultiWriter(ws...))
++	src := io.Reader(body)
++	streamSize := int64(-1)
++	if r.ContentLength >= 0 {
++		streamSize = size - regionStart + r.ContentLength
++	}
++	if regionStart < size {
++		rd := s.openServedReader(sm, byteRange{regionStart, size - 1})
++		defer rd.close()
++		src = io.MultiReader(&objectReaderIO{rd: rd}, body)
++	}
++	ing, err := s.ingestStream(src, false, ingestOptions{size: streamSize})
++	if err != nil {
++		return nil, err
++	}
++	var bsum [32]byte
++	var bmd5 [md5.Size]byte
++	bodySHA.Sum(bsum[:0])
++	if bodyMD5 != nil {
++		bodyMD5.Sum(bmd5[:0])
++	}
++	if err := check.verify(bsum, bmd5, check.checksumSum(ck, bsum)); err != nil {
++		ing.finishIngest()
++		return nil, err
++	}
++	if got := size - regionStart; ing.size < got {
++		ing.finishIngest()
++		return nil, fmt.Errorf("append: region read %d of %d bytes", ing.size, got)
++	}
++	total := regionStart + ing.size
++	var shaState, md5State []byte
++	if shaState, err = objSHA.(encoding.BinaryMarshaler).MarshalBinary(); err == nil {
++		md5State, err = objMD5.(encoding.BinaryMarshaler).MarshalBinary()
++	}
++	if err != nil {
++		ing.finishIngest()
++		return nil, err
++	}
++	var osum [32]byte
++	var omd5 [md5.Size]byte
++	objSHA.Sum(osum[:0])
++	objMD5.Sum(omd5[:0])
++	contentType, metadata := r.Header.Get("Content-Type"), map[string]string{}
++	if sm != nil {
++		contentType = sm.man.ContentType
++		for _, kv := range sm.man.Metadata {
++			metadata[kv.Key] = kv.Value
++		}
++	} else {
++		if contentType == "" {
++			contentType = "application/octet-stream"
++		}
++		for name, vals := range r.Header {
++			if lower := strings.ToLower(name); strings.HasPrefix(lower, "x-amz-meta-") && len(vals) > 0 {
++				metadata[strings.TrimPrefix(lower, "x-amz-meta-")] = vals[0]
++			}
++		}
++	}
++	chunks := append(keep[:len(keep):len(keep)], ing.chunks...)
++	man := buildManifestV1FromRefs(chunks, total, osum, hex.EncodeToString(omd5[:]), contentType, metadata)
++	base := cur
++	entry, _, err := s.publish(publicationIntent{bucket: bucket, key: key, man: man, ingested: &ing, check: func(now *objectEntry, exists bool) error {
++		if base == nil {
++			if exists {
++				return errInvalidWriteOffset
++			}
++		} else if !exists || now.manifestSHA256 != base.manifestSHA256 {
++			return errInvalidWriteOffset
++		}
++		if !cond.isZero() {
++			if err := cond.check(now, exists); err != nil {
++				return err
++			}
++		}
++		if base != nil {
++			return errRootExtends
++		}
++		return nil
++	}})
++	if err != nil {
++		return nil, err
++	}
++	s.appendStates.put(&appendDigests{sum: entry.manifestSHA256, sha: shaState, md5: md5State})
++	return entry, nil
++}
++
+ // writeObjectHeaders sets every header a GET/HEAD response shares: cached
+ // namespace fields (Content-Type/ETag/Content-Length) plus the metadata
+ // and creation time carried in the object's manifest.
+@@ -62983,6 +63355,9 @@ type syncDiscoveryResponse struct {
+ 	// NamespaceBatchEpoch names this server instance for its retries. Absent: per-entry forks and restores.
+ 	NamespaceBatch      int    `json:"namespace_batch,omitempty"`
+ 	NamespaceBatchEpoch string `json:"namespace_batch_epoch,omitempty"`
++	// AppendWriteOffset (F49): PutObject honours x-amz-write-offset-bytes (append). A server without it
++	// ignores the header and replaces the object, so a client must see this before it appends.
++	AppendWriteOffset bool `json:"append_write_offset,omitempty"`
+ }
+ 
+ // syncChunkDescriptor unambiguously identifies one expected chunk: its
+@@ -64278,6 +64653,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
+ 	d.AuthorityImportBatch, d.AuthorityImportBatchBytes = maxAuthImportBatchItems, maxAuthImportBatchBytes
+ 	d.CommitSnapshotWitness = true
+ 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
++	d.AppendWriteOffset = true
+ 	writeSyncJSON(w, http.StatusOK, d)
+ }
+ 
