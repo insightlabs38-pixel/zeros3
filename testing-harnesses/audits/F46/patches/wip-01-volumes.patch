@@ -1,0 +1,2440 @@
+diff --git a/zeros3.go b/zeros3.go
+index ced17be5e..99c94f748 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21966,6 +21966,7 @@ type Store struct {
+ 	usage       *usageCache  // DF49: the last pass's pack usage counts (under maintMu)
+ 	place       *placeCache  // DF117: the last placement pass's pack classes (under maintMu)
+ 	graphPre    *graphPreLog // DF82: an explicit pass's record and root logs, taken before its scan (under maintMu)
++	vols        volState     // F46: typed sparse volumes (section 18): writers, open readers, served pages
+ }
+ 
+ // OpenStore opens the store rooted at root, initializing it (writing
+@@ -36958,6 +36959,7 @@ type reachabilityResult struct {
+ 	HistoricalRootCount int
+ 	MultipartRootCount  int
+ 	SnapshotRootCount   int
++	VolumeRootCount     int // page and log manifests named by volume generation roots (section 18)
+ 	JournalRootCount    int // online maintenance: roots of the reconciled journal frames
+ 
+ 	ManifestsChecked int
+@@ -38377,6 +38379,8 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan
+ 		return res, "a mark in between"
+ 	case !s.graphAdmitted():
+ 		return res, "authority or representations"
++	case s.volumesPresent():
++		return res, "volume roots" // F46: the graph does not track volume roots; the full scan does
+ 	}
+ 	// DF82: the record change log, taken before any record is read (a later change is in the next log).
+ 	dirty, over := s.authTakeDirty()
+@@ -40144,6 +40148,18 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 		}
+ 	}
+ 	validSnaps = nil
++	// Root category 5 (section 18): every retained volume generation names its page and log manifests. An
++	// invalid root is an issue, so destructive GC refuses to run, exactly as for a bad snapshot.
++	volRefs, volIssues := s.volumeRootRefs()
++	for _, iss := range volIssues {
++		issues = append(issues, iss)
++		steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
++	}
++	for _, vr := range volRefs {
++		res.VolumeRootCount++
++		steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: volBucket, key: vr.key(), key2: "volume-" + strconv.FormatUint(vr.gen, 10), uuid: vr.uuid, sha: vr.sha})
++	}
++	volRefs = nil
+ 	for _, o := range histObjs {
+ 		steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
+ 	}
+@@ -41359,6 +41375,9 @@ type VerifyResult struct {
+ 	AuthorityOrphans     int `json:"authority_orphan_bodies"`
+ 	AuthorityUnavailable int `json:"authority_unavailable_bodies,omitempty"`
+ 
++	// Volume roots (section 18) whose page and log rows deep verification matched to their manifests.
++	VolumeRootsVerified int `json:"volume_roots_verified,omitempty"`
++
+ 	UnreachableManifests int   `json:"unreachable_manifests"`
+ 	UnreachableChunks    int   `json:"unreachable_chunks"`
+ 	ReclaimableBytes     int64 `json:"reclaimable_bytes"`
+@@ -41438,6 +41457,7 @@ func (s *Store) verifyReach(deep bool) (VerifyResult, *reachabilityResult, error
+ 		s.verifyWholeObjects(&rr, &res)
+ 		s.verifyRepresentationsDeep(rr, &res)
+ 		s.verifyBodiesDeep(rr, &res)
++		s.volVerifyRoots(&res)
+ 		// The deep passes read offloaded packs on several workers, and their
+ 		// reads start prefetch fills (read-ahead, planned windows) that can
+ 		// outlive them while a faulty remote is retried: verify returns only
+@@ -88736,6 +88756,10 @@ func (s *Store) liveManifestUUIDs() (map[string]bool, error) {
+ 			live[e.ManifestUUID] = true
+ 		}
+ 	}
++	vrefs, _ := s.volumeRootRefs()
++	for _, r := range vrefs {
++		live[r.uuid] = true
++	}
+ 	return live, nil
+ }
+ 
+@@ -108262,6 +108286,15 @@ func (s *Store) eachLiveManifest(want func(bucket, key string) bool, fn func(liv
+ 			}
+ 		}
+ 	}
++	vrefs, vissues := s.volumeRootRefs()
++	if len(vissues) != 0 {
++		return fmt.Errorf("volume root %s: %s", vissues[0].Subject, vissues[0].Detail)
++	}
++	for _, r := range vrefs {
++		if err := add(volBucket, r.key(), r.uuid, r.sha); err != nil {
++			return err
++		}
++	}
+ 	return nil
+ }
+ 
+@@ -110610,7 +110643,8 @@ func (s *Store) authLowerFloor() (int, error) {
+ 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
+ 		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature &&
+ 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
+-			x != journalCompact2Feature && x != manifestBinFeature && x != manifestCompactFeature // manifest records stay too (DF71)
++			x != journalCompact2Feature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
++			x != volumeFeature // F46: volume roots are not bodies; a revert keeps them
+ 	})
+ 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
+ 	data, err := json.MarshalIndent(f, "", "  ")
+@@ -142058,7 +142092,7 @@ func pieceTotal(ps []authPiece) (n int64) {
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature && x != volumeFeature {
+ 			return x
+ 		}
+ 	}
+diff --git a/zeros3_f46_test.go b/zeros3_f46_test.go
+new file mode 100644
+index 000000000..c6089e5df
+--- /dev/null
++++ b/zeros3_f46_test.go
+@@ -0,0 +1,472 @@
++package main
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"math/rand/v2"
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++)
++
++// f46Ref is the independent reference: a plain byte slice per committed generation.
++type f46Ref struct {
++	gens map[uint64][]byte
++}
++
++func f46ReadAll(t *testing.T, s *Store, vol string, gen uint64) []byte {
++	t.Helper()
++	rd, err := s.VolumeOpenReader(vol, gen)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer rd.Close()
++	out := make([]byte, rd.Size())
++	if _, err := rd.ReadAt(out, 0); err != nil && len(out) > 0 {
++		t.Fatal(err)
++	}
++	return out
++}
++
++// f46CheckGen compares a generation with the reference: whole, and at random ranges.
++func f46CheckGen(t *testing.T, s *Store, vol string, gen uint64, want []byte, rng *rand.Rand) {
++	t.Helper()
++	got := f46ReadAll(t, s, vol, gen)
++	if !bytes.Equal(got, want) {
++		i := 0
++		for i < min(len(got), len(want)) && got[i] == want[i] {
++			i++
++		}
++		r, _ := s.VolumeRoot(vol, gen)
++		for _, p := range r.Pages {
++			t.Logf("page %d len %d", p.Index, p.Len)
++		}
++		t.Logf("got %x want %x", got[i:min(i+8, len(got))], want[i:min(i+8, len(want))])
++		t.Fatalf("%s gen %d: %d bytes, want %d; first difference at %d", vol, gen, len(got), len(want), i)
++	}
++	rd, err := s.VolumeOpenReader(vol, gen)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer rd.Close()
++	for i := 0; i < 16 && len(want) > 0; i++ {
++		off := rng.Int64N(int64(len(want)))
++		n := min(rng.Int64N(70000)+1, int64(len(want))-off)
++		p := make([]byte, n)
++		if _, err := rd.ReadAt(p, off); err != nil {
++			t.Fatal(err)
++		}
++		if !bytes.Equal(p, want[off:off+n]) {
++			t.Fatalf("%s gen %d: range %d+%d differs", vol, gen, off, n)
++		}
++	}
++}
++
++func f46Payload(rng *rand.Rand, n int) []byte {
++	p := make([]byte, n)
++	switch rng.IntN(4) {
++	case 0: // zeros
++	case 1: // repeated small motif (compressible, dedup-friendly)
++		m := []byte(fmt.Sprintf("motif-%d|", rng.IntN(5)))
++		for i := range p {
++			p[i] = m[i%len(m)]
++		}
++	default:
++		for i := range p {
++			p[i] = byte(rng.Uint32())
++		}
++	}
++	return p
++}
++
++// TestF46VolumeDifferential drives random writes, zeroes, resizes, commits, forks and generation deletes against
++// the reference, in both commit families and two geometries, then reopens, verifies deep, collects and rereads.
++func TestF46VolumeDifferential(t *testing.T) {
++	for _, tc := range []struct {
++		name              string
++		block, pageBlocks int64
++		logMax            int
++	}{
++		{"pages-4k", 4096, 16, 0},
++		{"pages-64k", 65536, 4, 0},
++		{"log-4k", 4096, 16, 48},
++		{"log-64k", 65536, 4, 12},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			dir := t.TempDir()
++			rng := rand.New(rand.NewPCG(46, uint64(tc.block)+uint64(tc.logMax)))
++			s := OpenStoreT(t, dir)
++			size := 64 * tc.block * 3
++			root, err := s.VolumeCreate(size, tc.block, tc.pageBlocks)
++			if err != nil {
++				t.Fatal(err)
++			}
++			vol := root.Volume
++			ref := map[string]map[uint64][]byte{vol: {1: make([]byte, size)}}
++			cur := map[string][]byte{vol: make([]byte, size)}
++			writers := map[string]*VolumeWriter{}
++			open := func(v string) *VolumeWriter {
++				if w := writers[v]; w != nil {
++					return w
++				}
++				w, err := s.VolumeOpenWriter(v)
++				if err != nil {
++					t.Fatal(err)
++				}
++				w.LogMax = tc.logMax
++				writers[v] = w
++				return w
++			}
++			vols := []string{vol}
++			for step := 0; step < 260; step++ {
++				v := vols[rng.IntN(len(vols))]
++				w := open(v)
++				c := cur[v]
++				switch op := rng.IntN(20); {
++				case op < 12: // write
++					off := rng.Int64N(int64(len(c)))
++					if rng.IntN(3) == 0 {
++						off -= off % tc.block
++					}
++					n := min(rng.Int64N(3*tc.block)+1, int64(len(c))-off)
++					p := f46Payload(rng, int(n))
++					if _, err := w.WriteAt(p, off); err != nil {
++						t.Fatal(err)
++					}
++					if os.Getenv("F46_STEPCHECK") != "" {
++						t.Logf("step %d write %s off %d n %d", step, v[30:], off, n)
++					}
++					copy(c[off:], p)
++				case op < 14: // zeroes
++					off := rng.Int64N(int64(len(c)))
++					n := min(rng.Int64N(2*tc.block)+1, int64(len(c))-off)
++					if err := w.WriteZeroes(off, n); err != nil {
++						t.Fatal(err)
++					}
++					if os.Getenv("F46_STEPCHECK") != "" {
++						t.Logf("step %d zero %s off %d n %d", step, v[30:], off, n)
++					}
++					clear(c[off : off+n])
++				case op == 14: // resize
++					ns := (rng.Int64N(5*64) + 64) * tc.block
++					if err := w.Resize(ns); err != nil {
++						t.Fatal(err)
++					}
++					if os.Getenv("F46_STEPCHECK") != "" {
++						t.Logf("step %d resize %s %d", step, v[30:], ns)
++					}
++					if ns < int64(len(c)) {
++						c = c[:ns]
++					} else {
++						c = append(c, make([]byte, ns-int64(len(c)))...)
++					}
++					cur[v] = c
++				case op < 18: // commit
++					r, err := w.Commit()
++					if err != nil {
++						t.Fatal(err)
++					}
++					ref[v][r.Gen] = slices.Clone(c)
++					if os.Getenv("F46_STEPCHECK") != "" {
++						var nz []int
++						span := int(tc.block * tc.pageBlocks)
++						for i := 0; i*span < len(c); i++ {
++							if !isZero(c[i*span : min((i+1)*span, len(c))]) {
++								nz = append(nz, i)
++							}
++						}
++						var rp []uint64
++						for _, p := range r.Pages {
++							rp = append(rp, p.Index)
++						}
++						t.Logf("step %d commit %s gen %d logs %d overlay %d pages %v ref %v", step, v[30:], r.Gen, len(r.Logs), len(r.Overlay), rp, nz)
++						f46CheckGen(t, s, v, r.Gen, c, rng)
++					}
++				case op == 18 && len(vols) < 4: // fork a committed generation
++					gens := slices.Sorted(func(yield func(uint64) bool) {
++						for g := range ref[v] {
++							if !yield(g) {
++								return
++							}
++						}
++					})
++					g := gens[rng.IntN(len(gens))]
++					if _, err := s.VolumeGenerations(v); err != nil {
++						t.Fatal(err)
++					}
++					if !slices.Contains(must(s.VolumeGenerations(v)), g) {
++						continue
++					}
++					f, err := s.VolumeFork(v, g)
++					if err != nil {
++						t.Fatal(err)
++					}
++					vols = append(vols, f.Volume)
++					ref[f.Volume] = map[uint64][]byte{1: slices.Clone(ref[v][g])}
++					cur[f.Volume] = slices.Clone(ref[v][g])
++				default: // delete an older generation
++					gens := must(s.VolumeGenerations(v))
++					if len(gens) > 2 {
++						g := gens[rng.IntN(len(gens)-1)]
++						if err := s.VolumeDeleteGeneration(v, g); err != nil {
++							t.Fatal(err)
++						}
++						delete(ref[v], g)
++					}
++				}
++			}
++			for _, v := range vols {
++				w := open(v)
++				r, err := w.Commit()
++				if err != nil {
++					t.Fatal(err)
++				}
++				ref[v][r.Gen] = slices.Clone(cur[v])
++				w.Close()
++			}
++			check := func(s *Store) {
++				for _, v := range vols {
++					gens := must(s.VolumeGenerations(v))
++					if len(gens) != len(ref[v]) {
++						t.Fatalf("%s: %d generations, reference has %d", v, len(gens), len(ref[v]))
++					}
++					for _, g := range gens {
++						f46CheckGen(t, s, v, g, ref[v][g], rng)
++					}
++				}
++			}
++			check(s)
++			res, err := s.Verify(true)
++			if err != nil || !res.OK() {
++				t.Fatalf("verify -deep: %v %+v", err, res.Issues)
++			}
++			if res.VolumeRootsVerified == 0 {
++				t.Fatal("verify did not check volume roots")
++			}
++			s.Close()
++			if _, err := gcCollect(dir, true); err != nil {
++				t.Fatal(err)
++			}
++			s = OpenStoreT(t, dir)
++			check(s)
++			res, err = s.Verify(true)
++			if err != nil || !res.OK() {
++				t.Fatalf("verify -deep after gc: %v %+v", err, res.Issues)
++			}
++			// Export the head of the first volume as an ordinary object and read it back through S3 paths.
++			gens := must(s.VolumeGenerations(vol))
++			head := gens[len(gens)-1]
++			if err := s.CreateBucket("exp"); err != nil {
++				t.Fatal(err)
++			}
++			e, man, err := s.VolumeExportObject(vol, head, "exp", "vol.img")
++			if err != nil {
++				t.Fatal(err)
++			}
++			want := ref[vol][head]
++			if sum := sha256.Sum256(want); man.ObjectSHA256 != hex.EncodeToString(sum[:]) || e.size != int64(len(want)) {
++				t.Fatalf("export digest/size mismatch")
++			}
++			_, got, err := s.GetObject("exp", "vol.img")
++			if err != nil || !bytes.Equal(got, want) {
++				t.Fatalf("export GET: %v equal=%v", err, bytes.Equal(got, want))
++			}
++			raw := filepath.Join(t.TempDir(), "vol.raw")
++			if _, err := s.VolumeExportRaw(vol, head, raw); err != nil {
++				t.Fatal(err)
++			}
++			rb, err := os.ReadFile(raw)
++			if err != nil || !bytes.Equal(rb, want) {
++				t.Fatalf("raw export differs: %v", err)
++			}
++			res, err = s.Verify(true)
++			if err != nil || !res.OK() {
++				t.Fatalf("verify -deep after export: %v %+v", err, res.Issues)
++			}
++		})
++	}
++}
++
++func must[T any](v T, err error) T {
++	if err != nil {
++		panic(err)
++	}
++	return v
++}
++
++// TestF46VolumeShrinkExpandNoResurrection: data past a shrink never reappears, in a clone or the volume itself.
++func TestF46VolumeShrinkExpandNoResurrection(t *testing.T) {
++	for _, logMax := range []int{0, 32} {
++		s := OpenStoreT(t, t.TempDir())
++		r, err := s.VolumeCreate(1<<20, 4096, 64)
++		if err != nil {
++			t.Fatal(err)
++		}
++		w, _ := s.VolumeOpenWriter(r.Volume)
++		w.LogMax = logMax
++		full := bytes.Repeat([]byte{0xa5}, 1<<20)
++		w.WriteAt(full, 0)
++		g1, _ := w.Commit()
++		clone, err := s.VolumeFork(r.Volume, g1.Gen)
++		if err != nil {
++			t.Fatal(err)
++		}
++		w.Resize(300 * 1024) // mid-page: the boundary page is truncated
++		w.Commit()
++		w.Resize(1 << 20)
++		g3, _ := w.Commit()
++		got := f46ReadAll(t, s, r.Volume, g3.Gen)
++		want := append(bytes.Repeat([]byte{0xa5}, 300*1024), make([]byte, (1<<20)-300*1024)...)
++		if !bytes.Equal(got, want) {
++			t.Fatalf("log %d: old bytes reappeared after shrink+expand", logMax)
++		}
++		if !bytes.Equal(f46ReadAll(t, s, clone.Volume, 1), full) {
++			t.Fatalf("clone changed")
++		}
++		if !bytes.Equal(f46ReadAll(t, s, r.Volume, g1.Gen), full) {
++			t.Fatalf("retained generation changed")
++		}
++		w.Close()
++	}
++}
++
++// TestF46VolumeReaderPinsGeneration: an open reader keeps its generation; the head cannot be deleted.
++func TestF46VolumeReaderPinsGeneration(t *testing.T) {
++	s := OpenStoreT(t, t.TempDir())
++	r, _ := s.VolumeCreate(1<<20, 4096, 64)
++	w, _ := s.VolumeOpenWriter(r.Volume)
++	w.WriteAt([]byte("hello"), 100)
++	g2, _ := w.Commit()
++	w.WriteAt([]byte("world"), 100)
++	g3, _ := w.Commit()
++	rd, _ := s.VolumeOpenReader(r.Volume, g2.Gen)
++	if err := s.VolumeDeleteGeneration(r.Volume, g2.Gen); !errors.Is(err, errVolumeBusy) {
++		t.Fatalf("delete with open reader: %v", err)
++	}
++	if err := s.VolumeDeleteGeneration(r.Volume, g3.Gen); !errors.Is(err, errVolumeHeadGen) {
++		t.Fatalf("delete head: %v", err)
++	}
++	if _, err := s.VolumeOpenWriter(r.Volume); !errors.Is(err, errVolumeBusy) {
++		t.Fatalf("second writer: %v", err)
++	}
++	p := make([]byte, 5)
++	rd.ReadAt(p, 100)
++	if string(p) != "hello" {
++		t.Fatalf("pinned read %q", p)
++	}
++	rd.Close()
++	if err := s.VolumeDeleteGeneration(r.Volume, g2.Gen); err != nil {
++		t.Fatal(err)
++	}
++	w.Close()
++}
++
++// TestF46VolumeCrashCuts: a crash at each commit boundary leaves the previous or the new generation, exactly, and a
++// store that verifies and collects.
++func TestF46VolumeCrashCuts(t *testing.T) {
++	for _, point := range []string{hookVolAfterPages, hookVolBeforeRoot, hookVolAfterRename} {
++		t.Run(point, func(t *testing.T) {
++			dir := t.TempDir()
++			s, err := OpenStore(dir)
++			if err != nil {
++				t.Fatal(err)
++			}
++			r, _ := s.VolumeCreate(2<<20, 4096, 32)
++			w, _ := s.VolumeOpenWriter(r.Volume)
++			a := bytes.Repeat([]byte("A"), 300000)
++			w.WriteAt(a, 5000)
++			g2, err := w.Commit()
++			if err != nil {
++				t.Fatal(err)
++			}
++			old := f46ReadAll(t, s, r.Volume, g2.Gen)
++			b := bytes.Repeat([]byte("B"), 200000)
++			w.WriteAt(b, 1<<20)
++			neu := slices.Clone(old)
++			copy(neu[1<<20:], b)
++			func() {
++				defer func() { recover() }()
++				testHook = func(p string) {
++					if p == point {
++						panic("crash")
++					}
++				}
++				w.Commit()
++			}()
++			testHook = nil
++			s.Close()
++			s2 := OpenStoreT(t, dir)
++			gens := must(s2.VolumeGenerations(r.Volume))
++			head := gens[len(gens)-1]
++			got := f46ReadAll(t, s2, r.Volume, head)
++			switch {
++			case head == g2.Gen && bytes.Equal(got, old):
++			case head == g2.Gen+1 && bytes.Equal(got, neu) && point == hookVolAfterRename:
++			default:
++				t.Fatalf("after crash at %s: head %d, content new=%v old=%v", point, head, bytes.Equal(got, neu), bytes.Equal(got, old))
++			}
++			if res, err := s2.Verify(true); err != nil || !res.OK() {
++				t.Fatalf("verify: %v %+v", err, res.Issues)
++			}
++			s2.Close()
++			if _, err := gcCollect(dir, true); err != nil {
++				t.Fatal(err)
++			}
++			s3 := OpenStoreT(t, dir)
++			if !bytes.Equal(f46ReadAll(t, s3, r.Volume, head), got) {
++				t.Fatal("content changed by gc")
++			}
++		})
++	}
++}
++
++// TestF46VolumeCorruptRootFailsClosed: a damaged root is a reachability issue; gc refuses to delete anything.
++func TestF46VolumeCorruptRootFailsClosed(t *testing.T) {
++	dir := t.TempDir()
++	s, _ := OpenStore(dir)
++	r, _ := s.VolumeCreate(1<<20, 4096, 64)
++	w, _ := s.VolumeOpenWriter(r.Volume)
++	w.WriteAt(bytes.Repeat([]byte("x"), 70000), 0)
++	g, _ := w.Commit()
++	w.Close()
++	s.Close()
++	p := filepath.Join(dir, volumesDir, r.Volume, fmt.Sprintf("%016x%s", g.Gen, volRootSuffix))
++	b, _ := os.ReadFile(p)
++	b[len(b)/2] ^= 1
++	os.WriteFile(p, b, 0o644)
++	if _, err := gcCollect(dir, true); !errors.Is(err, errGCUnsafe) {
++		t.Fatalf("gc with a corrupt volume root: %v", err)
++	}
++	s2 := OpenStoreT(t, dir)
++	res, _ := s2.Verify(false)
++	if res.OK() {
++		t.Fatal("verify accepted a corrupt volume root")
++	}
++}
++
++// TestF46VolumeFeatureFence: the store records the feature before the first root; a build that does not know it
++// refuses the store (unknownFeature), and a revert of authority keeps it.
++func TestF46VolumeFeatureFence(t *testing.T) {
++	dir := t.TempDir()
++	s := OpenStoreT(t, dir)
++	if _, err := s.VolumeCreate(1<<20, 4096, 64); err != nil {
++		t.Fatal(err)
++	}
++	f := s.formatSnapshot()
++	if !slices.Contains(f.Features, volumeFeature) {
++		t.Fatal("feature not recorded")
++	}
++	if f.unknownFeature() != "" {
++		t.Fatal("this build does not know its own feature")
++	}
++	old := f
++	old.Features = slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool { return x == volumeFeature })
++	old.Features = append(old.Features, "volumes-v2-from-the-future")
++	if old.unknownFeature() == "" {
++		t.Fatal("unknown features are not refused")
++	}
++}
+diff --git a/zeros3_volume.go b/zeros3_volume.go
+new file mode 100644
+index 000000000..32827f189
+--- /dev/null
++++ b/zeros3_volume.go
+@@ -0,0 +1,1844 @@
++package main
++
++// =============================================================================
++// 18. Typed sparse volumes: generation roots over page manifests (F46)
++//
++// A volume is a fixed-geometry, byte-addressed, sparse, versioned address space
++// with exactly one writer. It is NOT an S3 object and has no S3 name: its bytes
++// are ordinary CAS chunks and its map is a set of ordinary manifests ("pages"),
++// so verification, packing, tiering, backup, bundles and GC treat them as they
++// treat any manifest. The only new persistent thing is the generation root:
++//
++//	volumes/<volume id>/<generation:016x>.zvr
++//
++// one immutable, CRC-checked file per published generation, written with the
++// same tmp + fsync + rename + directory fsync primitive snapshots use. The rename
++// is the publish point of a generation: before it the generation does not exist,
++// after it every page manifest and chunk it names is durable (the root is written
++// only after their segment or file barriers returned). The highest generation is
++// the head. Every other root file is a retained generation, readable on its own:
++// generations never refer to their parent's pages implicitly, so a clone shares
++// pages by naming them, never by inheriting a parent range. Consequently there is
++// no "backing" read: a byte not covered by a page, or past a page's length, is
++// zero. Shrinking truncates the boundary page's chunk list and drops later pages,
++// so an expand after a shrink reads zeros, never the old suffix.
++//
++// Pages carry an exact object_sha256 of their bytes; a root's commitment is the
++// SHA-256 of its geometry, size and the (index, length, page digest) rows plus its
++// overlay rows. It binds every byte through the page digests, but it is not the
++// SHA-256 of the flat volume: that digest exists only after an explicit export,
++// which streams and hashes every byte once and publishes an ordinary object
++// version (VolumeExportObject). Nothing in the S3 namespace aliases a volume.
++//
++// An optional bounded overlay (the log) lets a commit add the blocks it wrote as
++// one small exact "log manifest" instead of rewriting each touched page: the root
++// then maps those blocks to chunks of log manifests. Consolidation folds the
++// overlay into pages when it exceeds its bound. Reads consult the overlay first.
++//
++// Roots are a GC root category (reachability, the live-manifest enumerations and
++// the online graph, which falls back to the full scan while volumes exist). The
++// store feature "volumes" is raised before the first root is published, so an
++// older binary refuses the store instead of collecting volume content.
++// =============================================================================
++
++import (
++	"bytes"
++	"crypto/md5"
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"hash/crc32"
++	"io"
++	"math"
++	"os"
++	"path/filepath"
++	"slices"
++	"sort"
++	"strconv"
++	"strings"
++	"sync"
++	"time"
++)
++
++const (
++	volumeFeature   = "volumes"
++	volumesDir      = "volumes"
++	volRootMagic    = "ZSV1"
++	volRootVersion  = 1
++	volRootSuffix   = ".zvr"
++	volMaxSize      = int64(1) << 50
++	volMaxRootBytes = 64 << 20
++	volMaxPageBytes = int64(1) << 30
++	volBucket       = "~volume" // pseudo bucket of volume roots in enumerations; not a valid S3 bucket name
++	volZeroLog      = math.MaxUint32
++	volSegBatch     = 4 << 20 // records per segment commit of one volume commit
++)
++
++var (
++	errNoSuchVolume  = errors.New("no such volume")
++	errVolumeRoot    = errors.New("invalid volume root")
++	errVolumeBusy    = errors.New("volume is in use")
++	errVolumeRange   = errors.New("volume range out of bounds")
++	errVolumeGeom    = errors.New("invalid volume geometry")
++	errVolumeHeadGen = errors.New("the head generation cannot be deleted")
++)
++
++// volPage names one page manifest: blocks [Index*PageBlocks, ...) of the volume.
++type volPage struct {
++	Index uint64
++	UUID  string
++	SHA   [32]byte // the manifest's bytes
++	Sum   [32]byte // object_sha256: the page's exact bytes
++	Len   int64    // the page manifest's length; bytes past it (inside the volume) read as zero
++}
++
++// volLogRef names one overlay log manifest: the exact bytes of the blocks one commit wrote.
++type volLogRef struct {
++	UUID string
++	SHA  [32]byte
++	Sum  [32]byte
++	Len  int64
++}
++
++// volOverlay maps one block to chunk Chunk of log Log; Log == volZeroLog means the block is zero.
++type volOverlay struct {
++	Block uint64
++	Log   uint32
++	Chunk uint32
++}
++
++type volRoot struct {
++	Volume       string
++	Gen, Parent  uint64
++	OriginVolume string
++	OriginGen    uint64
++	Created      time.Time
++	Size         int64
++	Block        int64
++	PageBlocks   int64
++	Pages        []volPage    // ascending Index
++	Logs         []volLogRef  // overlay log manifests
++	Overlay      []volOverlay // ascending Block
++}
++
++func (r *volRoot) span() int64 { return r.Block * r.PageBlocks }
++
++func volCheckGeometry(size, block, pageBlocks int64) error {
++	if block < 512 || block > cdcMaxChunkSize || block&(block-1) != 0 {
++		return fmt.Errorf("%w: block %d (a power of two from 512 B to %d B)", errVolumeGeom, block, cdcMaxChunkSize)
++	}
++	if pageBlocks < 1 || block*pageBlocks > volMaxPageBytes {
++		return fmt.Errorf("%w: %d blocks per page", errVolumeGeom, pageBlocks)
++	}
++	if size < 0 || size > volMaxSize || size%block != 0 {
++		return fmt.Errorf("%w: size %d (a multiple of the block up to %d)", errVolumeGeom, size, volMaxSize)
++	}
++	return nil
++}
++
++func volAppendString(b []byte, s string) []byte {
++	b = binary.AppendUvarint(b, uint64(len(s)))
++	return append(b, s...)
++}
++
++// marshal is canonical; the CRC32C trailer covers every byte before it.
++func (r *volRoot) marshal() ([]byte, error) {
++	if err := r.validate(); err != nil {
++		return nil, err
++	}
++	b := append([]byte(volRootMagic), volRootVersion)
++	b = volAppendString(b, r.Volume)
++	b = binary.AppendUvarint(b, r.Gen)
++	b = binary.AppendUvarint(b, r.Parent)
++	b = volAppendString(b, r.OriginVolume)
++	b = binary.AppendUvarint(b, r.OriginGen)
++	b = binary.AppendVarint(b, r.Created.UnixNano())
++	b = r.appendBody(b)
++	if len(b)+4 > volMaxRootBytes {
++		return nil, fmt.Errorf("%w: %d bytes", errVolumeRoot, len(b))
++	}
++	return binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable)), nil
++}
++
++// appendBody encodes what the commitment covers: geometry, size, pages, logs and overlay.
++func (r *volRoot) appendBody(b []byte) []byte {
++	b = binary.AppendUvarint(b, uint64(r.Size))
++	b = binary.AppendUvarint(b, uint64(r.Block))
++	b = binary.AppendUvarint(b, uint64(r.PageBlocks))
++	b = binary.AppendUvarint(b, uint64(len(r.Pages)))
++	var prev uint64
++	for i, p := range r.Pages {
++		d := p.Index
++		if i > 0 {
++			d = p.Index - prev - 1
++		}
++		prev = p.Index
++		b = binary.AppendUvarint(b, d)
++		b = volAppendString(b, p.UUID)
++		b = append(b, p.SHA[:]...)
++		b = append(b, p.Sum[:]...)
++		b = binary.AppendUvarint(b, uint64(p.Len))
++	}
++	b = binary.AppendUvarint(b, uint64(len(r.Logs)))
++	for _, l := range r.Logs {
++		b = volAppendString(b, l.UUID)
++		b = append(b, l.SHA[:]...)
++		b = append(b, l.Sum[:]...)
++		b = binary.AppendUvarint(b, uint64(l.Len))
++	}
++	b = binary.AppendUvarint(b, uint64(len(r.Overlay)))
++	prev = 0
++	for i, o := range r.Overlay {
++		d := o.Block
++		if i > 0 {
++			d = o.Block - prev - 1
++		}
++		prev = o.Block
++		b = binary.AppendUvarint(b, d)
++		lg := uint64(0) // 0 = zero block
++		if o.Log != volZeroLog {
++			lg = uint64(o.Log) + 1
++		}
++		b = binary.AppendUvarint(b, lg)
++		b = binary.AppendUvarint(b, uint64(o.Chunk))
++	}
++	return b
++}
++
++// Commitment is the representation-level root identity (section 18 header).
++func (r *volRoot) Commitment() [32]byte {
++	b := append([]byte("zeros3/volume-root/v1\x00"), r.appendBody(nil)...)
++	return sha256.Sum256(b)
++}
++
++func (r *volRoot) validate() error {
++	if !validSnapshotID(r.Volume) || r.Gen == 0 || r.Parent >= r.Gen {
++		return fmt.Errorf("%w: identity", errVolumeRoot)
++	}
++	if r.OriginVolume != "" && !validSnapshotID(r.OriginVolume) || r.OriginVolume == "" && r.OriginGen != 0 {
++		return fmt.Errorf("%w: origin", errVolumeRoot)
++	}
++	if err := volCheckGeometry(r.Size, r.Block, r.PageBlocks); err != nil {
++		return fmt.Errorf("%w: %v", errVolumeRoot, err)
++	}
++	span := r.span()
++	npages := uint64((r.Size + span - 1) / span)
++	for i, p := range r.Pages {
++		if i > 0 && p.Index <= r.Pages[i-1].Index || p.Index >= npages || !validSnapshotUUID(p.UUID) {
++			return fmt.Errorf("%w: page %d", errVolumeRoot, p.Index)
++		}
++		limit := min(span, r.Size-int64(p.Index)*span)
++		if p.Len < 1 || p.Len > limit || p.Len%r.Block != 0 {
++			return fmt.Errorf("%w: page %d length %d", errVolumeRoot, p.Index, p.Len)
++		}
++	}
++	for _, l := range r.Logs {
++		if !validSnapshotUUID(l.UUID) || l.Len < 1 || l.Len%r.Block != 0 {
++			return fmt.Errorf("%w: log %s", errVolumeRoot, l.UUID)
++		}
++	}
++	nblocks := uint64(r.Size / r.Block)
++	for i, o := range r.Overlay {
++		if i > 0 && o.Block <= r.Overlay[i-1].Block || o.Block >= nblocks {
++			return fmt.Errorf("%w: overlay block %d", errVolumeRoot, o.Block)
++		}
++		if o.Log != volZeroLog && (int(o.Log) >= len(r.Logs) || int64(o.Chunk) >= r.Logs[o.Log].Len/r.Block) {
++			return fmt.Errorf("%w: overlay block %d names log %d chunk %d", errVolumeRoot, o.Block, o.Log, o.Chunk)
++		}
++	}
++	return nil
++}
++
++type volDecoder struct {
++	b   []byte
++	err error
++}
++
++func (d *volDecoder) uv() uint64 {
++	if d.err != nil {
++		return 0
++	}
++	v, n := binary.Uvarint(d.b)
++	if n <= 0 {
++		d.err = fmt.Errorf("%w: truncated varint", errVolumeRoot)
++		return 0
++	}
++	d.b = d.b[n:]
++	return v
++}
++
++func (d *volDecoder) sv() int64 {
++	if d.err != nil {
++		return 0
++	}
++	v, n := binary.Varint(d.b)
++	if n <= 0 {
++		d.err = fmt.Errorf("%w: truncated varint", errVolumeRoot)
++		return 0
++	}
++	d.b = d.b[n:]
++	return v
++}
++
++func (d *volDecoder) str(limit int) string {
++	n := d.uv()
++	if d.err == nil && (n > uint64(limit) || n > uint64(len(d.b))) {
++		d.err = fmt.Errorf("%w: string length %d", errVolumeRoot, n)
++	}
++	if d.err != nil {
++		return ""
++	}
++	s := string(d.b[:n])
++	d.b = d.b[n:]
++	return s
++}
++
++func (d *volDecoder) sum() (out [32]byte) {
++	if d.err == nil && len(d.b) < 32 {
++		d.err = fmt.Errorf("%w: truncated digest", errVolumeRoot)
++	}
++	if d.err != nil {
++		return
++	}
++	copy(out[:], d.b)
++	d.b = d.b[32:]
++	return
++}
++
++func (d *volDecoder) count(min int) int {
++	n := d.uv()
++	if d.err == nil && n > uint64(len(d.b)/min) {
++		d.err = fmt.Errorf("%w: count %d", errVolumeRoot, n)
++	}
++	return int(n)
++}
++
++// unmarshalVolRoot parses and fully validates a root; it never panics on hostile bytes.
++func unmarshalVolRoot(b []byte) (*volRoot, error) {
++	if len(b) < len(volRootMagic)+1+4 || len(b) > volMaxRootBytes {
++		return nil, fmt.Errorf("%w: length %d", errVolumeRoot, len(b))
++	}
++	body, tail := b[:len(b)-4], b[len(b)-4:]
++	if crc32.Checksum(body, castagnoliTable) != binary.LittleEndian.Uint32(tail) {
++		return nil, fmt.Errorf("%w: checksum", errVolumeRoot)
++	}
++	if string(body[:4]) != volRootMagic || body[4] != volRootVersion {
++		return nil, fmt.Errorf("%w: magic or version", errVolumeRoot)
++	}
++	d := &volDecoder{b: body[5:]}
++	r := &volRoot{}
++	r.Volume = d.str(64)
++	r.Gen = d.uv()
++	r.Parent = d.uv()
++	r.OriginVolume = d.str(64)
++	r.OriginGen = d.uv()
++	r.Created = time.Unix(0, d.sv()).UTC()
++	r.Size = int64(d.uv())
++	r.Block = int64(d.uv())
++	r.PageBlocks = int64(d.uv())
++	if r.Size < 0 || r.Block < 0 || r.PageBlocks < 0 {
++		return nil, fmt.Errorf("%w: geometry", errVolumeRoot)
++	}
++	n := d.count(68)
++	if d.err == nil {
++		r.Pages = make([]volPage, n)
++	}
++	var prev uint64
++	for i := 0; i < n && d.err == nil; i++ {
++		delta := d.uv()
++		idx := delta
++		if i > 0 {
++			idx = prev + delta + 1
++			if idx <= prev {
++				d.err = fmt.Errorf("%w: page order", errVolumeRoot)
++			}
++		}
++		prev = idx
++		r.Pages[i] = volPage{Index: idx, UUID: d.str(64), SHA: d.sum(), Sum: d.sum(), Len: int64(d.uv())}
++	}
++	n = d.count(66)
++	if d.err == nil {
++		r.Logs = make([]volLogRef, n)
++	}
++	for i := 0; i < n && d.err == nil; i++ {
++		r.Logs[i] = volLogRef{UUID: d.str(64), SHA: d.sum(), Sum: d.sum(), Len: int64(d.uv())}
++	}
++	n = d.count(3)
++	if d.err == nil {
++		r.Overlay = make([]volOverlay, n)
++	}
++	prev = 0
++	for i := 0; i < n && d.err == nil; i++ {
++		delta := d.uv()
++		blk := delta
++		if i > 0 {
++			blk = prev + delta + 1
++			if blk <= prev {
++				d.err = fmt.Errorf("%w: overlay order", errVolumeRoot)
++			}
++		}
++		prev = blk
++		lg := d.uv()
++		ch := d.uv()
++		if d.err == nil && (lg >= math.MaxUint32 || ch > math.MaxUint32) {
++			d.err = fmt.Errorf("%w: overlay row", errVolumeRoot)
++		}
++		o := volOverlay{Block: blk, Log: volZeroLog, Chunk: uint32(ch)}
++		if lg > 0 {
++			o.Log = uint32(lg - 1)
++		}
++		r.Overlay[i] = o
++	}
++	if d.err != nil {
++		return nil, d.err
++	}
++	if len(d.b) != 0 {
++		return nil, fmt.Errorf("%w: %d trailing bytes", errVolumeRoot, len(d.b))
++	}
++	if r.Size > volMaxSize || r.Block > cdcMaxChunkSize {
++		return nil, fmt.Errorf("%w: geometry", errVolumeRoot)
++	}
++	if err := r.validate(); err != nil {
++		return nil, err
++	}
++	return r, nil
++}
++
++// ---- paths, listing, publication ------------------------------------------
++
++type volState struct {
++	mu      sync.Mutex
++	writers map[string]bool    // volume -> a writer holds it
++	readers map[string]int     // volume/generation -> open readers
++	pages   sync.Map           // page or log manifest UUID -> *servedManifest (immutable)
++	zero    map[int64][32]byte // block size -> zero chunk digest known stored
++}
++
++func (s *Store) volDir(vol string) string { return filepath.Join(s.root, volumesDir, vol) }
++
++func (s *Store) volRootPath(vol string, gen uint64) string {
++	return filepath.Join(s.volDir(vol), fmt.Sprintf("%016x%s", gen, volRootSuffix))
++}
++
++func (s *Store) volumesPresent() bool {
++	return slices.Contains(s.formatSnapshot().Features, volumeFeature)
++}
++
++func (s *Store) volEnable() error {
++	if err := os.MkdirAll(filepath.Join(s.root, volumesDir), 0o700); err != nil {
++		return err
++	}
++	if err := s.ensureFeature(volumeFeature); err != nil {
++		return err
++	}
++	return syncDir(s.root)
++}
++
++// VolumeList names every volume (sorted).
++func (s *Store) VolumeList() ([]string, error) {
++	ents, err := os.ReadDir(filepath.Join(s.root, volumesDir))
++	if os.IsNotExist(err) {
++		return nil, nil
++	}
++	if err != nil {
++		return nil, err
++	}
++	var out []string
++	for _, e := range ents {
++		if e.IsDir() && validSnapshotID(e.Name()) {
++			out = append(out, e.Name())
++		}
++	}
++	sort.Strings(out)
++	return out, nil
++}
++
++// VolumeGenerations lists a volume's retained generations, ascending. A file that is not a root name is ignored
++// here; the reachability scan reports it.
++func (s *Store) VolumeGenerations(vol string) ([]uint64, error) {
++	if !validSnapshotID(vol) {
++		return nil, errNoSuchVolume
++	}
++	ents, err := os.ReadDir(s.volDir(vol))
++	if os.IsNotExist(err) {
++		return nil, errNoSuchVolume
++	}
++	if err != nil {
++		return nil, err
++	}
++	var gens []uint64
++	for _, e := range ents {
++		name, ok := strings.CutSuffix(e.Name(), volRootSuffix)
++		if !ok || len(name) != 16 || e.IsDir() {
++			continue
++		}
++		g, err := strconv.ParseUint(name, 16, 64)
++		if err == nil && g > 0 {
++			gens = append(gens, g)
++		}
++	}
++	slices.Sort(gens)
++	if len(gens) == 0 {
++		return nil, errNoSuchVolume
++	}
++	return gens, nil
++}
++
++// VolumeRoot reads and validates one generation's root.
++func (s *Store) VolumeRoot(vol string, gen uint64) (*volRoot, error) {
++	if !validSnapshotID(vol) {
++		return nil, errNoSuchVolume
++	}
++	b, err := os.ReadFile(s.volRootPath(vol, gen))
++	if os.IsNotExist(err) {
++		return nil, fmt.Errorf("%w: %s generation %d", errNoSuchVolume, vol, gen)
++	}
++	if err != nil {
++		return nil, err
++	}
++	r, err := unmarshalVolRoot(b)
++	if err != nil {
++		return nil, err
++	}
++	if r.Volume != vol || r.Gen != gen {
++		return nil, fmt.Errorf("%w: file names %s/%d, root says %s/%d", errVolumeRoot, vol, gen, r.Volume, r.Gen)
++	}
++	return r, nil
++}
++
++// VolumeHead reads the newest generation.
++func (s *Store) VolumeHead(vol string) (*volRoot, error) {
++	gens, err := s.VolumeGenerations(vol)
++	if err != nil {
++		return nil, err
++	}
++	return s.VolumeRoot(vol, gens[len(gens)-1])
++}
++
++// publishVolRoot makes a generation exist: its pages and logs are already durable.
++func (s *Store) publishVolRoot(r *volRoot) error {
++	data, err := r.marshal()
++	if err != nil {
++		return err
++	}
++	dir := s.volDir(r.Volume)
++	if err := os.MkdirAll(dir, 0o700); err != nil {
++		return err
++	}
++	path := s.volRootPath(r.Volume, r.Gen)
++	if _, err := os.Lstat(path); err == nil {
++		return fmt.Errorf("%w: generation %d of %s exists", errVolumeRoot, r.Gen, r.Volume)
++	}
++	fireTestHook(hookVolBeforeRoot)
++	if err := writeFileDurable(filepath.Join(s.root, "tmp"), path, data); err != nil {
++		return err
++	}
++	fireTestHook(hookVolAfterRename)
++	if err := syncDir(dir); err != nil {
++		return err
++	}
++	return syncDir(filepath.Join(s.root, volumesDir))
++}
++
++const (
++	hookVolBeforeRoot  = "vol-before-root"  // records durable, root not written
++	hookVolAfterRename = "vol-after-rename" // root renamed into place, directory not yet synced
++	hookVolAfterPages  = "vol-after-pages"  // every record of a commit durable, root not built
++)
++
++// VolumeCreate makes a new, all-zero volume (generation 1).
++func (s *Store) VolumeCreate(size, block, pageBlocks int64) (*volRoot, error) {
++	if err := volCheckGeometry(size, block, pageBlocks); err != nil {
++		return nil, err
++	}
++	if err := s.volEnable(); err != nil {
++		return nil, err
++	}
++	r := &volRoot{Volume: newUUIDv7(), Gen: 1, Created: time.Now().UTC(), Size: size, Block: block, PageBlocks: pageBlocks}
++	if err := s.publishVolRoot(r); err != nil {
++		return nil, err
++	}
++	return r, nil
++}
++
++// VolumeFork publishes a new volume whose first generation names the same pages as vol's generation gen. No
++// byte or page is copied; the two volumes diverge from here.
++func (s *Store) VolumeFork(vol string, gen uint64) (*volRoot, error) {
++	src, err := s.VolumeRoot(vol, gen)
++	if err != nil {
++		return nil, err
++	}
++	r := *src
++	r.Volume, r.Gen, r.Parent = newUUIDv7(), 1, 0
++	r.OriginVolume, r.OriginGen = vol, gen
++	r.Created = time.Now().UTC()
++	if err := s.publishVolRoot(&r); err != nil {
++		return nil, err
++	}
++	return &r, nil
++}
++
++func volKey(vol string, gen uint64) string { return vol + "/" + strconv.FormatUint(gen, 10) }
++
++// VolumeDeleteGeneration removes one retained generation. The head and generations with open readers stay.
++func (s *Store) VolumeDeleteGeneration(vol string, gen uint64) error {
++	s.vols.mu.Lock()
++	defer s.vols.mu.Unlock()
++	gens, err := s.VolumeGenerations(vol)
++	if err != nil {
++		return err
++	}
++	if !slices.Contains(gens, gen) {
++		return fmt.Errorf("%w: %s generation %d", errNoSuchVolume, vol, gen)
++	}
++	if gen == gens[len(gens)-1] {
++		return errVolumeHeadGen
++	}
++	if s.vols.readers[volKey(vol, gen)] > 0 {
++		return errVolumeBusy
++	}
++	if err := os.Remove(s.volRootPath(vol, gen)); err != nil {
++		return err
++	}
++	return syncDir(s.volDir(vol))
++}
++
++// VolumeDelete removes every generation of a volume that has no writer and no reader.
++func (s *Store) VolumeDelete(vol string) error {
++	s.vols.mu.Lock()
++	defer s.vols.mu.Unlock()
++	gens, err := s.VolumeGenerations(vol)
++	if err != nil {
++		return err
++	}
++	if s.vols.writers[vol] {
++		return errVolumeBusy
++	}
++	for _, g := range gens {
++		if s.vols.readers[volKey(vol, g)] > 0 {
++			return errVolumeBusy
++		}
++	}
++	for i := len(gens) - 1; i >= 0; i-- { // head last: a crash leaves a shorter, valid history
++		if err := os.Remove(s.volRootPath(vol, gens[i])); err != nil {
++			return err
++		}
++	}
++	if err := syncDir(s.volDir(vol)); err != nil {
++		return err
++	}
++	if err := os.Remove(s.volDir(vol)); err != nil {
++		return err
++	}
++	return syncDir(filepath.Join(s.root, volumesDir))
++}
++
++// ---- reachability ----------------------------------------------------------
++
++type volRootRef struct {
++	vol  string
++	gen  uint64
++	kind byte // 'p' page, 'l' log
++	idx  uint64
++	uuid string
++	sha  [32]byte
++}
++
++// volumeRootRefs reads every root of every volume. Any root, file or directory that is not valid is an issue:
++// reachability folds it into its result, so destructive GC refuses to run (as for a bad snapshot).
++func (s *Store) volumeRootRefs() (refs []volRootRef, issues []VerifyIssue) {
++	if !s.volumesPresent() {
++		if _, err := os.Stat(filepath.Join(s.root, volumesDir)); err != nil {
++			return nil, nil
++		}
++	}
++	base := filepath.Join(s.root, volumesDir)
++	ents, err := os.ReadDir(base)
++	if os.IsNotExist(err) {
++		if s.volumesPresent() {
++			// The feature was raised before the directory existed (a crash in volEnable): no root can exist.
++			return nil, nil
++		}
++		return nil, nil
++	}
++	if err != nil {
++		return nil, []VerifyIssue{{Kind: "invalid", Subject: volumesDir, Detail: err.Error()}}
++	}
++	for _, e := range ents {
++		subject := volumesDir + "/" + e.Name()
++		if !e.IsDir() || !validSnapshotID(e.Name()) {
++			issues = append(issues, VerifyIssue{Kind: "invalid", Subject: subject, Detail: "not a volume directory"})
++			continue
++		}
++		files, err := os.ReadDir(filepath.Join(base, e.Name()))
++		if err != nil {
++			issues = append(issues, VerifyIssue{Kind: "invalid", Subject: subject, Detail: err.Error()})
++			continue
++		}
++		for _, f := range files {
++			fs := subject + "/" + f.Name()
++			name, ok := strings.CutSuffix(f.Name(), volRootSuffix)
++			g, perr := strconv.ParseUint(name, 16, 64)
++			if !ok || len(name) != 16 || perr != nil || g == 0 || f.IsDir() {
++				issues = append(issues, VerifyIssue{Kind: "invalid", Subject: fs, Detail: "not a volume root"})
++				continue
++			}
++			r, err := s.VolumeRoot(e.Name(), g)
++			if err != nil {
++				issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: fs, Detail: err.Error()})
++				continue
++			}
++			for _, p := range r.Pages {
++				refs = append(refs, volRootRef{vol: r.Volume, gen: r.Gen, kind: 'p', idx: p.Index, uuid: p.UUID, sha: p.SHA})
++			}
++			for i, l := range r.Logs {
++				refs = append(refs, volRootRef{vol: r.Volume, gen: r.Gen, kind: 'l', idx: uint64(i), uuid: l.UUID, sha: l.SHA})
++			}
++		}
++	}
++	return refs, issues
++}
++
++// volRefKey is the pseudo key a volume manifest root carries in enumerations: one family per page.
++func (r volRootRef) key() string {
++	return r.vol + "/" + string(r.kind) + strconv.FormatUint(r.idx, 10)
++}
++
++// ---- reading ---------------------------------------------------------------
++
++// volServed returns the served (range-indexed) form of a page or log manifest, verified against its root's claims.
++func (s *Store) volServed(uuid string, sha, sum [32]byte, length int64) (*servedManifest, error) {
++	if v, ok := s.vols.pages.Load(uuid); ok {
++		return v.(*servedManifest), nil
++	}
++	man, err := s.readVerifiedManifest(uuid, sha)
++	if err != nil {
++		return nil, err
++	}
++	if man.TotalLength != length || man.ObjectSHA256 != hex.EncodeToString(sum[:]) {
++		return nil, fmt.Errorf("%w: manifest %s does not match its root row", errVolumeRoot, uuid)
++	}
++	sm, err := newServedManifest(man, sha)
++	if err != nil {
++		return nil, err
++	}
++	s.vols.pages.Store(uuid, sm)
++	return sm, nil
++}
++
++// readServed reads [off, off+len(p)) of a served manifest into p through the ordinary verified reader.
++func (s *Store) volReadServed(sm *servedManifest, p []byte, off int64) error {
++	rd := s.openServedReader(sm, byteRange{start: off, end: off + int64(len(p)) - 1})
++	defer rd.close()
++	n := 0
++	for n < len(p) {
++		data, err := rd.next()
++		if err == io.EOF {
++			break
++		}
++		if err != nil {
++			return err
++		}
++		n += copy(p[n:], data)
++	}
++	if n != len(p) {
++		return fmt.Errorf("volume read: short read %d of %d", n, len(p))
++	}
++	return nil
++}
++
++// volReadAt fills p with the bytes of root r at off.
++func (s *Store) volReadAt(r *volRoot, p []byte, off int64) error {
++	if off < 0 || off > r.Size || int64(len(p)) > r.Size-off {
++		return errVolumeRange
++	}
++	span := r.span()
++	for len(p) > 0 {
++		blk := uint64(off / r.Block)
++		inBlk := off % r.Block
++		// Overlay first, a block at a time.
++		if i, ok := slices.BinarySearchFunc(r.Overlay, blk, func(o volOverlay, b uint64) int { return volCmp(o.Block, b) }); ok {
++			n := min(int64(len(p)), r.Block-inBlk)
++			o := r.Overlay[i]
++			if o.Log == volZeroLog {
++				clear(p[:n])
++			} else {
++				l := r.Logs[o.Log]
++				sm, err := s.volServed(l.UUID, l.SHA, l.Sum, l.Len)
++				if err != nil {
++					return err
++				}
++				if err := s.volReadServed(sm, p[:n], int64(o.Chunk)*r.Block+inBlk); err != nil {
++					return err
++				}
++			}
++			p, off = p[n:], off+n
++			continue
++		}
++		// Then the page, up to the next overlay block or the page end.
++		pi := uint64(off / span)
++		pageStart := int64(pi) * span
++		end := min(off+int64(len(p)), pageStart+span)
++		if j, _ := slices.BinarySearchFunc(r.Overlay, blk, func(o volOverlay, b uint64) int { return volCmp(o.Block, b) }); j < len(r.Overlay) {
++			end = min(end, int64(r.Overlay[j].Block)*r.Block)
++		}
++		n := end - off
++		k, ok := slices.BinarySearchFunc(r.Pages, pi, func(pg volPage, x uint64) int { return volCmp(pg.Index, x) })
++		if !ok {
++			clear(p[:n])
++		} else {
++			pg := r.Pages[k]
++			sm, err := s.volServed(pg.UUID, pg.SHA, pg.Sum, pg.Len)
++			if err != nil {
++				return err
++			}
++			in := off - pageStart
++			have := max(0, min(n, pg.Len-in))
++			if have > 0 {
++				if err := s.volReadServed(sm, p[:have], in); err != nil {
++					return err
++				}
++			}
++			clear(p[have:n])
++		}
++		p, off = p[n:], off+n
++	}
++	return nil
++}
++
++func volCmp(a, b uint64) int {
++	switch {
++	case a < b:
++		return -1
++	case a > b:
++		return 1
++	}
++	return 0
++}
++
++// VolumeReader reads one generation; the generation cannot be deleted while it is open.
++type VolumeReader struct {
++	s    *Store
++	root *volRoot
++	once sync.Once
++}
++
++func (s *Store) VolumeOpenReader(vol string, gen uint64) (*VolumeReader, error) {
++	s.vols.mu.Lock()
++	defer s.vols.mu.Unlock()
++	r, err := s.VolumeRoot(vol, gen)
++	if err != nil {
++		return nil, err
++	}
++	if s.vols.readers == nil {
++		s.vols.readers = map[string]int{}
++	}
++	s.vols.readers[volKey(vol, gen)]++
++	return &VolumeReader{s: s, root: r}, nil
++}
++
++func (v *VolumeReader) Root() *volRoot { return v.root }
++func (v *VolumeReader) Size() int64    { return v.root.Size }
++
++func (v *VolumeReader) ReadAt(p []byte, off int64) (int, error) {
++	defer v.s.beginRead()()
++	if off >= v.root.Size && len(p) > 0 {
++		return 0, io.EOF
++	}
++	n := len(p)
++	var eof error
++	if int64(n) > v.root.Size-off {
++		n, eof = int(v.root.Size-off), io.EOF
++	}
++	if err := v.s.volReadAt(v.root, p[:n], off); err != nil {
++		return 0, err
++	}
++	return n, eof
++}
++
++func (v *VolumeReader) Close() error {
++	v.once.Do(func() {
++		v.s.vols.mu.Lock()
++		k := volKey(v.root.Volume, v.root.Gen)
++		if v.s.vols.readers[k]--; v.s.vols.readers[k] <= 0 {
++			delete(v.s.vols.readers, k)
++		}
++		v.s.vols.mu.Unlock()
++	})
++	return nil
++}
++
++// ---- writing ---------------------------------------------------------------
++
++// VolumeWriter stages writes against the head and publishes them as one generation per Commit.
++// Staged writes are visible to this writer only; Commit is the durability and visibility point.
++type VolumeWriter struct {
++	s       *Store
++	head    *volRoot
++	size    int64             // pending size (Resize)
++	floor   int64             // the smallest size since the head: committed bytes at or past it read as zero
++	dirty   map[uint64][]byte // block -> full block bytes; nil = zero block
++	LogMax  int               // overlay bound in blocks; 0 = every commit rewrites the touched pages
++	closed  bool
++	Stats   VolumeCommitStats
++	scratch []byte
++}
++
++// VolumeCommitStats accounts one writer's commits (cumulative).
++type VolumeCommitStats struct {
++	Commits        int   `json:"commits"`
++	BlocksWritten  int   `json:"blocks_written"`
++	ChunksNew      int   `json:"chunks_new"`
++	ChunkBytesNew  int64 `json:"chunk_bytes_new"`
++	PagesRewritten int   `json:"pages_rewritten"`
++	PageBytesHash  int64 `json:"page_bytes_hashed"`
++	PageBytesRead  int64 `json:"page_bytes_read"`
++	ManifestBytes  int64 `json:"manifest_bytes"`
++	RootBytes      int64 `json:"root_bytes"`
++	LogCommits     int   `json:"log_commits"`
++	Consolidations int   `json:"consolidations"`
++}
++
++func (s *Store) VolumeOpenWriter(vol string) (*VolumeWriter, error) {
++	s.vols.mu.Lock()
++	defer s.vols.mu.Unlock()
++	if s.vols.writers[vol] {
++		return nil, errVolumeBusy
++	}
++	head, err := s.VolumeHead(vol)
++	if err != nil {
++		return nil, err
++	}
++	if s.vols.writers == nil {
++		s.vols.writers = map[string]bool{}
++	}
++	s.vols.writers[vol] = true
++	return &VolumeWriter{s: s, head: head, size: head.Size, floor: head.Size, dirty: map[uint64][]byte{}}, nil
++}
++
++func (w *VolumeWriter) Head() *volRoot { return w.head }
++func (w *VolumeWriter) Size() int64    { return w.size }
++
++// Close drops staged writes and releases the volume.
++func (w *VolumeWriter) Close() error {
++	if w.closed {
++		return nil
++	}
++	w.closed = true
++	w.dirty = nil
++	w.s.vols.mu.Lock()
++	delete(w.s.vols.writers, w.head.Volume)
++	w.s.vols.mu.Unlock()
++	return nil
++}
++
++// block returns the current content of block b (staged or committed); nil means zero.
++func (w *VolumeWriter) block(b uint64) ([]byte, error) {
++	if d, ok := w.dirty[b]; ok {
++		return d, nil
++	}
++	off := int64(b) * w.head.Block
++	if off >= w.floor {
++		return nil, nil
++	}
++	buf := make([]byte, w.head.Block)
++	if err := w.s.volReadAt(w.head, buf, off); err != nil {
++		return nil, err
++	}
++	if isZero(buf) {
++		return nil, nil
++	}
++	return buf, nil
++}
++
++func isZero(b []byte) bool {
++	for len(b) >= 8 {
++		if binary.LittleEndian.Uint64(b) != 0 {
++			return false
++		}
++		b = b[8:]
++	}
++	for _, c := range b {
++		if c != 0 {
++			return false
++		}
++	}
++	return true
++}
++
++// WriteAt stages p at off. Partial blocks are read-modify-written in memory.
++func (w *VolumeWriter) WriteAt(p []byte, off int64) (int, error) {
++	if w.closed {
++		return 0, errVolumeBusy
++	}
++	if off < 0 || off > w.size || int64(len(p)) > w.size-off {
++		return 0, errVolumeRange
++	}
++	bs := w.head.Block
++	n := 0
++	for n < len(p) {
++		b := uint64(off / bs)
++		in := off % bs
++		k := int(min(int64(len(p)-n), bs-in))
++		var nb []byte
++		if in == 0 && int64(k) == bs {
++			nb = slices.Clone(p[n : n+k])
++		} else {
++			cur, err := w.block(b)
++			if err != nil {
++				return n, err
++			}
++			nb = make([]byte, bs)
++			copy(nb, cur)
++			copy(nb[in:], p[n:n+k])
++		}
++		if isZero(nb) {
++			nb = nil
++		}
++		w.dirty[b] = nb
++		n += k
++		off += int64(k)
++	}
++	return n, nil
++}
++
++// WriteZeroes stages zeros over [off, off+n): the bytes read as zero afterwards (NBD WRITE_ZEROES, not TRIM).
++func (w *VolumeWriter) WriteZeroes(off, n int64) error {
++	if off < 0 || off > w.size || n < 0 || n > w.size-off {
++		return errVolumeRange
++	}
++	bs := w.head.Block
++	for n > 0 {
++		in := off % bs
++		k := min(n, bs-in)
++		if in == 0 && k == bs {
++			w.dirty[uint64(off/bs)] = nil
++		} else if _, err := w.WriteAt(make([]byte, k), off); err != nil {
++			return err
++		}
++		off, n = off+k, n-k
++	}
++	return nil
++}
++
++// ReadAt reads through the staged writes.
++func (w *VolumeWriter) ReadAt(p []byte, off int64) (int, error) {
++	if off < 0 || off > w.size || int64(len(p)) > w.size-off {
++		return 0, errVolumeRange
++	}
++	bs := w.head.Block
++	n := 0
++	for n < len(p) {
++		b := uint64(off / bs)
++		in := off % bs
++		k := int(min(int64(len(p)-n), bs-in))
++		if d, ok := w.dirty[b]; ok {
++			if d == nil {
++				clear(p[n : n+k])
++			} else {
++				copy(p[n:n+k], d[in:])
++			}
++		} else if off >= w.floor {
++			clear(p[n : n+k])
++		} else {
++			// Read the committed run up to the next staged block.
++			end := off + int64(k)
++			for end < min(off+int64(len(p)-n), w.floor) {
++				if _, staged := w.dirty[uint64(end/bs)]; staged {
++					break
++				}
++				end = min(end+bs, off+int64(len(p)-n), w.floor)
++			}
++			k = int(end - off)
++			if err := w.s.volReadAt(w.head, p[n:n+k], off); err != nil {
++				return n, err
++			}
++		}
++		n += k
++		off += int64(k)
++	}
++	return n, nil
++}
++
++// Resize stages a new size (a multiple of the block). Shrinking drops staged writes past it.
++func (w *VolumeWriter) Resize(size int64) error {
++	if err := volCheckGeometry(size, w.head.Block, w.head.PageBlocks); err != nil {
++		return err
++	}
++	if size < w.size {
++		lim := uint64(size / w.head.Block)
++		for b := range w.dirty {
++			if b >= lim {
++				delete(w.dirty, b)
++			}
++		}
++	}
++	w.size = size
++	w.floor = min(w.floor, size)
++	return nil
++}
++
++// volRecords collects the durable records of one commit and writes them in bounded segment batches
++// (one write and one fsync each), or as loose chunks and manifest files when segments are off.
++type volRecords struct {
++	s     *Store
++	recs  []segRecord
++	bytes int
++	seen  map[[32]byte]bool
++	cas   *casBatch
++	stats *VolumeCommitStats
++}
++
++func (v *volRecords) chunk(sum [32]byte, data []byte) error {
++	if v.seen[sum] {
++		return nil
++	}
++	v.seen[sum] = true
++	v.s.mpin(sum)
++	if _, err := v.s.casStat(sum); err == nil {
++		return nil
++	} else if !os.IsNotExist(err) {
++		return err
++	}
++	v.s.chunkRevive(sum)
++	v.stats.ChunksNew++
++	v.stats.ChunkBytesNew += int64(len(data))
++	if !v.s.segmentsEnabled() {
++		if v.cas == nil {
++			v.cas = v.s.newCASBatch()
++		}
++		_, err := v.cas.add(sum, data)
++		return err
++	}
++	v.recs = append(v.recs, segRecord{sum: sum, data: data})
++	v.bytes += len(data)
++	if v.bytes >= volSegBatch {
++		return v.flush()
++	}
++	return nil
++}
++
++// manifest publishes man as a record of the next batch (or a file); it returns the manifest bytes' digest.
++func (v *volRecords) manifest(man manifestV1) ([32]byte, error) {
++	data, err := v.s.marshalManifest(man)
++	if err != nil {
++		return [32]byte{}, err
++	}
++	sum := sha256.Sum256(data)
++	v.stats.ManifestBytes += int64(len(data))
++	v.s.mpinManifest(man.ManifestUUID, sum, man.ObjectSHA256)
++	if !v.s.segmentsEnabled() || len(data) > segInlineManifestMax {
++		if err := v.flush(); err != nil { // chunks first: a manifest file is never ahead of its chunks
++			return sum, err
++		}
++		_, sum2, err := v.s.publishManifest(man)
++		if err == nil && sum2 != sum {
++			err = fmt.Errorf("volume: manifest encoding changed between passes")
++		}
++		return sum, err
++	}
++	v.recs = append(v.recs, segRecord{sum: sum, data: data})
++	v.bytes += len(data)
++	if v.bytes >= volSegBatch {
++		return sum, v.flush()
++	}
++	return sum, nil
++}
++
++func (v *volRecords) flush() error {
++	if v.cas != nil {
++		err := v.cas.Flush()
++		v.cas = nil
++		if err != nil {
++			return err
++		}
++	}
++	if len(v.recs) == 0 {
++		return nil
++	}
++	err := v.s.segs.commit(v.recs)
++	v.recs, v.bytes = nil, 0
++	return err
++}
++
++func (v *volRecords) abort() {
++	if v.cas != nil {
++		v.cas.Abort()
++	}
++}
++
++func volManifest(chunks []chunkRef, total int64, sum [32]byte) manifestV1 {
++	id := newUUIDv7()
++	return manifestV1{
++		ManifestFormatVersion: manifestFormatVersion,
++		CDCFormatVersion:      cdcFormatVersion,
++		HashAlgorithm:         "sha256",
++		ManifestUUID:          id,
++		TotalLength:           total,
++		Chunks:                chunks,
++		ObjectSHA256:          hex.EncodeToString(sum[:]),
++		ETag:                  "zv-" + hex.EncodeToString(sum[:16]),
++		ContentType:           "application/vnd.zeros3.volume-page",
++		CreatedAt:             time.Now().UTC(),
++		VersionID:             id,
++	}
++}
++
++// zeroChunk ensures the zero chunk of n bytes is stored and returns its digest.
++func (v *volRecords) zeroChunk(n int64) ([32]byte, error) {
++	z := make([]byte, n)
++	sum := sha256.Sum256(z)
++	return sum, v.chunk(sum, z)
++}
++
++// Commit publishes the staged writes and size as the next generation and returns its root.
++// With nothing staged it returns the head unchanged.
++func (w *VolumeWriter) Commit() (*volRoot, error) {
++	if w.closed {
++		return nil, errVolumeBusy
++	}
++	if len(w.dirty) == 0 && w.size == w.head.Size && w.floor == w.head.Size {
++		return w.head, nil
++	}
++	defer w.s.beginOp()()
++	h := w.head
++	nr := &volRoot{Volume: h.Volume, Gen: h.Gen + 1, Parent: h.Gen, OriginVolume: h.OriginVolume, OriginGen: h.OriginGen,
++		Created: time.Now().UTC(), Size: w.size, Block: h.Block, PageBlocks: h.PageBlocks}
++	rec := &volRecords{s: w.s, seen: map[[32]byte]bool{}, stats: &w.Stats}
++	defer rec.abort()
++	span := h.span()
++	w.Stats.Commits++
++	w.Stats.BlocksWritten += len(w.dirty)
++
++	// Pages and overlay of the head, cut to the new size.
++	pages := slices.Clone(h.Pages)
++	overlay := slices.Clone(h.Overlay)
++	logs := slices.Clone(h.Logs)
++	shrinkPage := int64(-1)
++	if w.floor < h.Size {
++		// Everything committed at or past the floor goes; a later expand reads zeros there.
++		lastPage := uint64((w.floor + span - 1) / span)
++		floorBlocks := uint64(w.floor / h.Block)
++		pages = slices.DeleteFunc(pages, func(p volPage) bool { return p.Index >= lastPage })
++		overlay = slices.DeleteFunc(overlay, func(o volOverlay) bool { return o.Block >= floorBlocks })
++		if w.floor%span != 0 {
++			shrinkPage = w.floor / span // its manifest may extend past the floor
++		}
++	}
++
++	dirtyBlocks := make([]uint64, 0, len(w.dirty))
++	for b := range w.dirty {
++		dirtyBlocks = append(dirtyBlocks, b)
++	}
++	slices.Sort(dirtyBlocks)
++
++	useLog := w.LogMax > 0
++	if useLog {
++		// Merge the new blocks into the overlay; consolidate when it exceeds its bound.
++		merged := make(map[uint64]bool, len(overlay)+len(dirtyBlocks))
++		for _, o := range overlay {
++			merged[o.Block] = true
++		}
++		for _, b := range dirtyBlocks {
++			merged[b] = true
++		}
++		if len(merged) > w.LogMax || len(logs) >= 64 {
++			useLog = false
++			w.Stats.Consolidations++
++		}
++	}
++	if useLog {
++		w.Stats.LogCommits++
++		var chunks []chunkRef
++		hsh := sha256.New()
++		nl := uint32(len(logs))
++		next := map[uint64]volOverlay{}
++		for _, o := range overlay {
++			next[o.Block] = o
++		}
++		for _, b := range dirtyBlocks {
++			d := w.dirty[b]
++			if d == nil {
++				next[b] = volOverlay{Block: b, Log: volZeroLog}
++				continue
++			}
++			sum := sha256.Sum256(d)
++			if err := rec.chunk(sum, d); err != nil {
++				return nil, err
++			}
++			next[b] = volOverlay{Block: b, Log: nl, Chunk: uint32(len(chunks))}
++			chunks = append(chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: h.Block})
++			hsh.Write(d)
++		}
++		if len(chunks) > 0 {
++			var sum [32]byte
++			hsh.Sum(sum[:0])
++			total := int64(len(chunks)) * h.Block
++			man := volManifest(chunks, total, sum)
++			msha, err := rec.manifest(man)
++			if err != nil {
++				return nil, err
++			}
++			logs = append(logs, volLogRef{UUID: man.ManifestUUID, SHA: msha, Sum: sum, Len: total})
++		}
++		overlay = overlay[:0]
++		for _, o := range next {
++			overlay = append(overlay, o)
++		}
++		slices.SortFunc(overlay, func(a, b volOverlay) int { return volCmp(a.Block, b.Block) })
++		// Drop logs no overlay row names any more; renumber the rest.
++		used := make([]int, len(logs))
++		for i := range used {
++			used[i] = -1
++		}
++		keep := logs[:0:0]
++		for i := range overlay {
++			o := &overlay[i]
++			if o.Log == volZeroLog {
++				continue
++			}
++			if used[o.Log] < 0 {
++				used[o.Log] = len(keep)
++				keep = append(keep, logs[o.Log])
++			}
++			o.Log = uint32(used[o.Log])
++		}
++		logs = keep
++		if shrinkPage >= 0 {
++			var err error
++			if pages, err = w.rewritePages(rec, pages, nil, nil, map[uint64]bool{uint64(shrinkPage): true}); err != nil {
++				return nil, err
++			}
++		}
++		nr.Pages, nr.Logs, nr.Overlay = pages, logs, overlay
++	} else {
++		// Fold the old overlay and the new blocks into pages.
++		touched := map[uint64]bool{}
++		for _, o := range overlay {
++			touched[o.Block/uint64(h.PageBlocks)] = true
++		}
++		for _, b := range dirtyBlocks {
++			touched[b/uint64(h.PageBlocks)] = true
++		}
++		if shrinkPage >= 0 {
++			touched[uint64(shrinkPage)] = true
++		}
++		var err error
++		if pages, err = w.rewritePages(rec, pages, overlay, logs, touched); err != nil {
++			return nil, err
++		}
++		nr.Pages = pages
++	}
++	if err := rec.flush(); err != nil {
++		return nil, err
++	}
++	fireTestHook(hookVolAfterPages)
++	data, err := nr.marshal()
++	if err != nil {
++		return nil, err
++	}
++	w.Stats.RootBytes += int64(len(data))
++	if err := w.s.publishVolRoot(nr); err != nil {
++		return nil, err
++	}
++	w.head = nr
++	w.floor = nr.Size
++	w.dirty = map[uint64][]byte{}
++	return nr, nil
++}
++
++// rewritePages writes a new manifest for every touched page from the head's page, the overlay (old logs) and
++// the staged blocks, and returns the new page list. A page that is entirely zero is dropped.
++func (w *VolumeWriter) rewritePages(rec *volRecords, pages []volPage, overlay []volOverlay, logs []volLogRef, touched map[uint64]bool) ([]volPage, error) {
++	h := w.head
++	bs, pb := h.Block, uint64(h.PageBlocks)
++	span := h.span()
++	idx := slices.Sorted(func(yield func(uint64) bool) {
++		for p := range touched {
++			if !yield(p) {
++				return
++			}
++		}
++	})
++	ov := map[uint64]volOverlay{}
++	for _, o := range overlay {
++		ov[o.Block] = o
++	}
++	out := pages
++	byIndex := map[uint64]int{}
++	for i, p := range out {
++		byIndex[p.Index] = i
++	}
++	var dropped []uint64
++	if cap(w.scratch) < int(bs) {
++		w.scratch = make([]byte, bs)
++	}
++	for _, pi := range idx {
++		start := int64(pi) * span
++		if start >= w.size {
++			continue
++		}
++		plen := min(span, w.size-start)
++		nb := uint64(plen / bs)
++		var old *servedManifest
++		var oldLen int64
++		oldN := 0
++		if i, ok := byIndex[pi]; ok {
++			pg := out[i]
++			sm, err := w.s.volServed(pg.UUID, pg.SHA, pg.Sum, pg.Len)
++			if err != nil {
++				return nil, err
++			}
++			old, oldLen, oldN = sm, pg.Len, sm.chunkCount()
++		}
++		chunks := make([]chunkRef, 0, nb)
++		hsh := sha256.New()
++		allZero := true
++		var zsum [32]byte
++		haveZero := false
++		for k := uint64(0); k < nb; k++ {
++			b := pi*pb + k
++			var data []byte
++			var sum [32]byte
++			known := false
++			if d, ok := w.dirty[b]; ok {
++				data, known = d, true
++			} else if o, ok := ov[b]; ok {
++				if o.Log != volZeroLog {
++					l := logs[o.Log]
++					sm, err := w.s.volServed(l.UUID, l.SHA, l.Sum, l.Len)
++					if err != nil {
++						return nil, err
++					}
++					if int(o.Chunk) >= sm.chunkCount() {
++						return nil, fmt.Errorf("%w: overlay names chunk %d of a %d-chunk log", errVolumeRoot, o.Chunk, sm.chunkCount())
++					}
++					sum = sm.sum(int(o.Chunk))
++					if data, err = w.s.casRead(sum); err != nil {
++						return nil, err
++					}
++					w.Stats.PageBytesRead += int64(len(data))
++				}
++				known = true
++			} else if int64(k)*bs < oldLen && int(k) < oldN && start+int64(k)*bs < w.floor {
++				sum = old.sum(int(k))
++				c := chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: old.length(int(k))}
++				var err error
++				// The page digest needs the bytes: an unchanged block is read back (verified).
++				if data, err = w.s.casRead(sum); err != nil {
++					// a page whose chunks an authoritative body serves: read it through the page reader
++					buf := w.scratch[:bs]
++					if err2 := w.s.volReadAt(&volRoot{Size: h.Size, Block: bs, PageBlocks: h.PageBlocks, Pages: []volPage{out[byIndex[pi]]}}, buf, start+int64(k)*bs); err2 != nil {
++						return nil, err
++					}
++					data = slices.Clone(buf)
++				}
++				w.Stats.PageBytesRead += int64(len(data))
++				if isZero(data) {
++					data = nil
++				}
++				chunks = append(chunks, c)
++				hsh.Write(orZero(data, bs))
++				if data != nil {
++					allZero = false
++				}
++				continue
++			}
++			_ = known
++			if data == nil {
++				if !haveZero {
++					var err error
++					if zsum, err = rec.zeroChunk(bs); err != nil {
++						return nil, err
++					}
++					haveZero = true
++				}
++				chunks = append(chunks, chunkRef{SHA256: hex.EncodeToString(zsum[:]), Length: bs})
++				hsh.Write(orZero(nil, bs))
++				continue
++			}
++			allZero = false
++			if sum == ([32]byte{}) {
++				sum = sha256.Sum256(data)
++			}
++			if err := rec.chunk(sum, data); err != nil {
++				return nil, err
++			}
++			chunks = append(chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: bs})
++			hsh.Write(data)
++		}
++		w.Stats.PagesRewritten++
++		w.Stats.PageBytesHash += plen
++		if allZero {
++			dropped = append(dropped, pi)
++			continue
++		}
++		var psum [32]byte
++		hsh.Sum(psum[:0])
++		man := volManifest(chunks, plen, psum)
++		msha, err := rec.manifest(man)
++		if err != nil {
++			return nil, err
++		}
++		np := volPage{Index: pi, UUID: man.ManifestUUID, SHA: msha, Sum: psum, Len: plen}
++		if i, ok := byIndex[pi]; ok {
++			out[i] = np
++		} else {
++			byIndex[pi] = len(out)
++			out = append(out, np)
++		}
++	}
++	if len(dropped) > 0 {
++		out = slices.DeleteFunc(out, func(p volPage) bool { return slices.Contains(dropped, p.Index) })
++	}
++	slices.SortFunc(out, func(a, b volPage) int { return volCmp(a.Index, b.Index) })
++	return out, nil
++}
++
++var zeroBlocks sync.Map // int64 -> []byte
++
++func orZero(b []byte, n int64) []byte {
++	if b != nil {
++		return b
++	}
++	if v, ok := zeroBlocks.Load(n); ok {
++		return v.([]byte)
++	}
++	z := make([]byte, n)
++	zeroBlocks.Store(n, z)
++	return z
++}
++
++// ---- import and export -----------------------------------------------------
++
++// VolumeImportRaw creates a volume from a raw image file. Holes (SEEK_HOLE) and all-zero blocks are not stored.
++// Staged blocks are committed every stage bytes, so a large import publishes intermediate generations; the
++// final generation is returned with the generation count.
++func (s *Store) VolumeImportRaw(path string, block, pageBlocks int64, stage int64) (*volRoot, int, error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, 0, err
++	}
++	defer f.Close()
++	fi, err := f.Stat()
++	if err != nil {
++		return nil, 0, err
++	}
++	size := (fi.Size() + block - 1) / block * block
++	r, err := s.VolumeCreate(size, block, pageBlocks)
++	if err != nil {
++		return nil, 0, err
++	}
++	w, err := s.VolumeOpenWriter(r.Volume)
++	if err != nil {
++		return nil, 0, err
++	}
++	defer w.Close()
++	gens := 1
++	buf := make([]byte, 1<<20)
++	staged := int64(0)
++	err = volDataRegions(f, fi.Size(), func(off, n int64) error {
++		for n > 0 {
++			k := min(n, int64(len(buf)))
++			if _, err := io.ReadFull(io.NewSectionReader(f, off, k), buf[:k]); err != nil {
++				return err
++			}
++			// Whole zero blocks are skipped; the rest are written (partial blocks are merged).
++			for o := int64(0); o < k; {
++				bo := (off + o) % block
++				m := min(k-o, block-bo)
++				if !isZero(buf[o : o+m]) {
++					if _, err := w.WriteAt(buf[o:o+m], off+o); err != nil {
++						return err
++					}
++					staged += m
++				}
++				o += m
++			}
++			off, n = off+k, n-k
++			if staged >= stage {
++				if _, err := w.Commit(); err != nil {
++					return err
++				}
++				gens++
++				staged = 0
++			}
++		}
++		return nil
++	})
++	if err != nil {
++		return nil, gens, err
++	}
++	h, err := w.Commit()
++	if err != nil {
++		return nil, gens, err
++	}
++	if h.Gen != w.head.Gen || len(w.dirty) != 0 {
++		return nil, gens, errors.New("volume import: uncommitted state")
++	}
++	return h, int(h.Gen), nil
++}
++
++// volDataRegions calls fn for every data region of f (SEEK_DATA/SEEK_HOLE); without hole support, the whole file.
++func volDataRegions(f *os.File, size int64, fn func(off, n int64) error) error {
++	const seekData, seekHole = 3, 4
++	off := int64(0)
++	for off < size {
++		d, err := f.Seek(off, seekData)
++		if err != nil {
++			if off == 0 {
++				return fn(0, size) // no hole support: one region
++			}
++			return nil // ENXIO: no data after off
++		}
++		h, err := f.Seek(d, seekHole)
++		if err != nil {
++			h = size
++		}
++		if h > d {
++			if err := fn(d, h-d); err != nil {
++				return err
++			}
++		}
++		off = h
++	}
++	return nil
++}
++
++// VolumeExportRaw writes generation gen as a sparse raw file: zero blocks become holes.
++func (s *Store) VolumeExportRaw(vol string, gen uint64, path string) (written int64, err error) {
++	rd, err := s.VolumeOpenReader(vol, gen)
++	if err != nil {
++		return 0, err
++	}
++	defer rd.Close()
++	r := rd.root
++	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
++	if err != nil {
++		return 0, err
++	}
++	defer func() {
++		if cerr := f.Close(); err == nil {
++			err = cerr
++		}
++	}()
++	if err := f.Truncate(r.Size); err != nil {
++		return 0, err
++	}
++	const win = 4 << 20
++	buf := make([]byte, win)
++	for off := int64(0); off < r.Size; off += win {
++		n := min(win, r.Size-off)
++		if !volMayHaveData(r, off, n) {
++			continue
++		}
++		if err := s.volReadAt(r, buf[:n], off); err != nil {
++			return written, err
++		}
++		for o := int64(0); o < n; o += r.Block {
++			blk := buf[o : o+r.Block]
++			if isZero(blk) {
++				continue
++			}
++			if _, err := f.WriteAt(blk, off+o); err != nil {
++				return written, err
++			}
++			written += r.Block
++		}
++	}
++	return written, f.Sync()
++}
++
++// volMayHaveData reports whether [off, off+n) touches a page or an overlay row.
++func volMayHaveData(r *volRoot, off, n int64) bool {
++	span := r.span()
++	first, last := uint64(off/span), uint64((off+n-1)/span)
++	i, _ := slices.BinarySearchFunc(r.Pages, first, func(p volPage, x uint64) int { return volCmp(p.Index, x) })
++	if i < len(r.Pages) && r.Pages[i].Index <= last {
++		return true
++	}
++	b0, b1 := uint64(off/r.Block), uint64((off+n-1)/r.Block)
++	j, _ := slices.BinarySearchFunc(r.Overlay, b0, func(o volOverlay, x uint64) int { return volCmp(o.Block, x) })
++	return j < len(r.Overlay) && r.Overlay[j].Block <= b1
++}
++
++// VolumeExportObject publishes generation gen as an ordinary object version of bucket/key: one manifest over
++// the same chunks (zero chunks for holes), whose object_sha256 and MD5 ETag are computed here by streaming every
++// byte once through the verified reader. This is the only place a volume gets a flat content digest.
++func (s *Store) VolumeExportObject(vol string, gen uint64, bucket, key string) (*objectEntry, manifestV1, error) {
++	rd, err := s.VolumeOpenReader(vol, gen)
++	if err != nil {
++		return nil, manifestV1{}, err
++	}
++	defer rd.Close()
++	defer s.beginOp()()
++	r := rd.root
++	rec := &volRecords{s: s, seen: map[[32]byte]bool{}, stats: &VolumeCommitStats{}}
++	defer rec.abort()
++	span := r.span()
++	var chunks []chunkRef
++	var zsum [32]byte
++	haveZero := false
++	zero := func() (chunkRef, error) {
++		if !haveZero {
++			var err error
++			if zsum, err = rec.zeroChunk(r.Block); err != nil {
++				return chunkRef{}, err
++			}
++			haveZero = true
++		}
++		return chunkRef{SHA256: hex.EncodeToString(zsum[:]), Length: r.Block}, nil
++	}
++	ov := map[uint64]volOverlay{}
++	for _, o := range r.Overlay {
++		ov[o.Block] = o
++	}
++	nblocks := uint64(r.Size / r.Block)
++	pi := 0
++	for b := uint64(0); b < nblocks; b++ {
++		if o, ok := ov[b]; ok {
++			if o.Log == volZeroLog {
++				c, err := zero()
++				if err != nil {
++					return nil, manifestV1{}, err
++				}
++				chunks = append(chunks, c)
++				continue
++			}
++			l := r.Logs[o.Log]
++			sm, err := s.volServed(l.UUID, l.SHA, l.Sum, l.Len)
++			if err != nil {
++				return nil, manifestV1{}, err
++			}
++			if int(o.Chunk) >= sm.chunkCount() {
++				return nil, manifestV1{}, fmt.Errorf("%w: overlay chunk", errVolumeRoot)
++			}
++			c := sm.sum(int(o.Chunk))
++			chunks = append(chunks, chunkRef{SHA256: hex.EncodeToString(c[:]), Length: sm.length(int(o.Chunk))})
++			continue
++		}
++		page := b / uint64(r.PageBlocks)
++		for pi < len(r.Pages) && r.Pages[pi].Index < page {
++			pi++
++		}
++		k := int64(b%uint64(r.PageBlocks)) * r.Block
++		if pi < len(r.Pages) && r.Pages[pi].Index == page && k < r.Pages[pi].Len {
++			pg := r.Pages[pi]
++			sm, err := s.volServed(pg.UUID, pg.SHA, pg.Sum, pg.Len)
++			if err != nil {
++				return nil, manifestV1{}, err
++			}
++			c := sm.sum(int(k / r.Block))
++			chunks = append(chunks, chunkRef{SHA256: hex.EncodeToString(c[:]), Length: sm.length(int(k / r.Block))})
++			continue
++		}
++		c, err := zero()
++		if err != nil {
++			return nil, manifestV1{}, err
++		}
++		chunks = append(chunks, c)
++	}
++	_ = span
++	if err := rec.flush(); err != nil {
++		return nil, manifestV1{}, err
++	}
++	hs, h5 := sha256.New(), md5.New()
++	buf := make([]byte, 4<<20)
++	for off := int64(0); off < r.Size; off += int64(len(buf)) {
++		n := min(int64(len(buf)), r.Size-off)
++		if err := s.volReadAt(r, buf[:n], off); err != nil {
++			return nil, manifestV1{}, err
++		}
++		hs.Write(buf[:n])
++		h5.Write(buf[:n])
++	}
++	var sum [32]byte
++	hs.Sum(sum[:0])
++	man := volManifest(chunks, r.Size, sum)
++	man.ETag = hex.EncodeToString(h5.Sum(nil))
++	man.ContentType = "application/octet-stream"
++	man.Metadata = []metadataKV{{Key: "zeros3-volume", Value: fmt.Sprintf("%s/%d/%x", vol, gen, r.Commitment())}}
++	uuid, msha, err := s.publishManifest(man)
++	if err != nil {
++		return nil, manifestV1{}, err
++	}
++	e, err := s.commitObjectRoot(bucket, key, uuid, msha, man)
++	return e, man, err
++}
++
++// VolumeDigest streams a generation and returns the SHA-256 of its flat bytes (no publication).
++func (s *Store) VolumeDigest(vol string, gen uint64) ([32]byte, error) {
++	rd, err := s.VolumeOpenReader(vol, gen)
++	if err != nil {
++		return [32]byte{}, err
++	}
++	defer rd.Close()
++	h := sha256.New()
++	buf := make([]byte, 4<<20)
++	for off := int64(0); off < rd.root.Size; off += int64(len(buf)) {
++		n := min(int64(len(buf)), rd.root.Size-off)
++		if err := s.volReadAt(rd.root, buf[:n], off); err != nil {
++			return [32]byte{}, err
++		}
++		h.Write(buf[:n])
++	}
++	var out [32]byte
++	h.Sum(out[:0])
++	return out, nil
++}
++
++// volVerifyRoots checks, for verify -deep, that every root's page and log rows match their manifests
++// (length and object digest) and that the generation's commitment is reproducible from them.
++func (s *Store) volVerifyRoots(res *VerifyResult) {
++	vols, err := s.VolumeList()
++	if err != nil {
++		res.addIssue("invalid", volumesDir, err.Error())
++		return
++	}
++	for _, v := range vols {
++		gens, err := s.VolumeGenerations(v)
++		if err != nil {
++			continue
++		}
++		for _, g := range gens {
++			r, err := s.VolumeRoot(v, g)
++			if err != nil {
++				continue // reachability reported it
++			}
++			for _, p := range r.Pages {
++				man, err := s.readVerifiedManifest(p.UUID, p.SHA)
++				if err != nil || man.TotalLength != p.Len || man.ObjectSHA256 != hex.EncodeToString(p.Sum[:]) {
++					res.addIssue("corrupt", fmt.Sprintf("volume:%s/%d page %d", v, g, p.Index), "page manifest does not match its root row")
++				}
++			}
++			for _, l := range r.Logs {
++				man, err := s.readVerifiedManifest(l.UUID, l.SHA)
++				if err != nil || man.TotalLength != l.Len || man.ObjectSHA256 != hex.EncodeToString(l.Sum[:]) {
++					res.addIssue("corrupt", fmt.Sprintf("volume:%s/%d log %s", v, g, l.UUID), "log manifest does not match its root row")
++				}
++			}
++			res.VolumeRootsVerified++
++		}
++	}
++}
++
++// volumeEqual compares two readers' bytes; a helper for tests and the CLI's check.
++func volumeEqual(a, b io.ReaderAt, size int64) (bool, error) {
++	const win = 1 << 20
++	x, y := make([]byte, win), make([]byte, win)
++	for off := int64(0); off < size; off += win {
++		n := min(win, size-off)
++		if _, err := a.ReadAt(x[:n], off); err != nil && err != io.EOF {
++			return false, err
++		}
++		if _, err := b.ReadAt(y[:n], off); err != nil && err != io.EOF {
++			return false, err
++		}
++		if !bytes.Equal(x[:n], y[:n]) {
++			return false, nil
++		}
++	}
++	return true, nil
++}

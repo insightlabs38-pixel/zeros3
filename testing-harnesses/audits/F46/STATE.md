@@ -11,7 +11,7 @@ research/next; the previous closed tree f6020da0 (DF123/124) also has a failed a
 Focused baseline sanity checks on the pin are recorded in raw/.
 Predecessor: F45_COMPLETE close a6071fc0f (results c75e29b43, freeze 58638a9dc), lease released 2026-12-16T11:58Z, renewer stopped,
 only testing-harnesses/audits/F45/ changed over 71678f1da, author/committer insightlabs38-pixel, no trailers; verified 2026-12-22T07:09:37Z.
-Checkpoint: claimed. Next: Atlas C/G2/F2 + DF106/119-122/125/F41 reading, cost and semantic map of the pin.
+Checkpoint: native volume prototype (patches/wip-01) + lab; FROZEN.md written before held-out. Next: dev geometry selection, then held-out.
 
 ## Remaining obligations
 - Cost/semantic map and root contract; baselines (namespace snapshot+bundle, raw sparse file, qcow2 via qemu-img if present, reference).

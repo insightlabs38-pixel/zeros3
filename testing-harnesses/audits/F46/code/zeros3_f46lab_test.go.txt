@@ -1,0 +1,599 @@
+//go:build f46lab
+
+package main
+
+// F46 lab: one arm, one workload, one process. Copy to the repository root as zeros3_f46lab_test.go and run
+//   F46_WL=DIR F46_ARM=vol:4096:256:0 F46_OUT=FILE go test -tags f46lab -run TestF46Lab -count=1 -timeout 0 .
+// Arms: vol:BLOCK:PAGEBLOCKS:LOGMAX (native volume), obj (one object version per generation, full ingest),
+// blk:BYTES (fixed block objects + one namespace snapshot per generation).
+// Workload DIR: base.raw (sparse), gNNNN.trace (ZF46TRC1 runs), meta.json (independent per-generation SHA-256).
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"math/rand/v2"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type f46Meta struct {
+	Size int64 `json:"size"`
+	Gens []struct {
+		Gen    int    `json:"gen"`
+		SHA256 string `json:"sha256"`
+		Trace  string `json:"trace"`
+	} `json:"gens"`
+}
+
+type f46Run struct {
+	off  int64
+	data []byte
+}
+
+func f46ReadTrace(t *testing.T, path string) []f46Run {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(b[:8]) != "ZF46TRC1" {
+		t.Fatal("bad trace")
+	}
+	var out []f46Run
+	for p := 8; p < len(b); {
+		off := int64(binary.LittleEndian.Uint64(b[p:]))
+		n := int(binary.LittleEndian.Uint32(b[p+8:]))
+		out = append(out, f46Run{off, b[p+12 : p+12+n]})
+		p += 12 + n
+	}
+	return out
+}
+
+func f46CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func f46Alloc(root string) (alloc, logical int64, files int) {
+	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		fi, err := d.Info()
+		if err != nil {
+			return nil
+		}
+		st := fi.Sys().(*syscall.Stat_t)
+		alloc += st.Blocks * 512
+		logical += fi.Size()
+		files++
+		return nil
+	})
+	return
+}
+
+func f46HWM() int64 {
+	b, _ := os.ReadFile("/proc/self/status")
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(l, "VmHWM:") {
+			f := strings.Fields(l)
+			v, _ := strconv.ParseInt(f[1], 10, 64)
+			return v << 10
+		}
+	}
+	return 0
+}
+
+func f46DropCaches() { exec.Command("sh", "-c", "sync; echo 3 > /proc/sys/vm/drop_caches").Run() }
+
+func pct(xs []time.Duration, p float64) float64 {
+	if len(xs) == 0 {
+		return 0
+	}
+	s := slices.Clone(xs)
+	slices.Sort(s)
+	i := int(p * float64(len(s)-1))
+	return float64(s[i].Microseconds()) / 1000
+}
+
+// f46Arm is what each arm implements.
+type f46Arm interface {
+	importBase(path string, size int64) error
+	commit(runs []f46Run, local *os.File) error // local: the image after the runs (for arms that ingest whole)
+	gens() int
+	reader(gen int) (io.ReaderAt, func(), error)
+	stats() any
+}
+
+// ---- native volume arm ----
+
+type f46Vol struct {
+	s                 *Store
+	block, pageBlocks int64
+	logMax            int
+	vol               string
+	w                 *VolumeWriter
+	genIDs            []uint64
+}
+
+func (a *f46Vol) importBase(path string, size int64) error {
+	r, _, err := a.s.VolumeImportRaw(path, a.block, a.pageBlocks, 1<<40)
+	if err != nil {
+		return err
+	}
+	a.vol = r.Volume
+	a.genIDs = []uint64{r.Gen}
+	a.w, err = a.s.VolumeOpenWriter(a.vol)
+	if err != nil {
+		return err
+	}
+	a.w.LogMax = a.logMax
+	return nil
+}
+
+func (a *f46Vol) commit(runs []f46Run, _ *os.File) error {
+	for _, r := range runs {
+		if _, err := a.w.WriteAt(r.data, r.off); err != nil {
+			return err
+		}
+	}
+	h, err := a.w.Commit()
+	if err != nil {
+		return err
+	}
+	a.genIDs = append(a.genIDs, h.Gen)
+	return nil
+}
+
+func (a *f46Vol) gens() int { return len(a.genIDs) }
+
+func (a *f46Vol) reader(g int) (io.ReaderAt, func(), error) {
+	rd, err := a.s.VolumeOpenReader(a.vol, a.genIDs[g])
+	if err != nil {
+		return nil, nil, err
+	}
+	return rd, func() { rd.Close() }, nil
+}
+
+func (a *f46Vol) stats() any { return a.w.Stats }
+
+// ---- object arm: one version per generation ----
+
+type f46Obj struct {
+	s    *Store
+	ents []*objectEntry
+}
+
+func (a *f46Obj) importBase(path string, size int64) error {
+	a.s.CreateBucket("vol")
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	return a.put(f, size)
+}
+
+func (a *f46Obj) put(f *os.File, size int64) error {
+	ing, err := a.s.ingestStream(io.NewSectionReader(f, 0, size), true, ingestOptions{size: size})
+	if err != nil {
+		return err
+	}
+	e, err := a.s.commitIngested("vol", "image.raw", ing, "application/octet-stream", nil, putCondition{})
+	if err != nil {
+		return err
+	}
+	a.ents = append(a.ents, e)
+	return nil
+}
+
+func (a *f46Obj) commit(runs []f46Run, local *os.File) error {
+	fi, _ := local.Stat()
+	return a.put(local, fi.Size())
+}
+
+func (a *f46Obj) gens() int { return len(a.ents) }
+
+type f46ManReader struct {
+	s   *Store
+	man manifestV1
+}
+
+func (r *f46ManReader) ReadAt(p []byte, off int64) (int, error) {
+	if len(p) == 0 {
+		return 0, nil
+	}
+	b, err := r.s.readManifestRange(r.man, byteRange{start: off, end: off + int64(len(p)) - 1})
+	if err != nil {
+		return 0, err
+	}
+	return copy(p, b), nil
+}
+
+func (a *f46Obj) reader(g int) (io.ReaderAt, func(), error) {
+	e := a.ents[g]
+	man, err := a.s.readVerifiedManifest(e.manifestUUID, e.manifestSHA256)
+	if err != nil {
+		return nil, nil, err
+	}
+	return &f46ManReader{a.s, man}, func() {}, nil
+}
+
+func (a *f46Obj) stats() any { return nil }
+
+// ---- block-object arm: fixed blocks as keys, a namespace snapshot per generation ----
+
+type f46Blk struct {
+	s     *Store
+	bs    int64
+	size  int64
+	snaps []string
+	puts  int
+}
+
+func (a *f46Blk) key(b int64) string { return fmt.Sprintf("blk/%010d", b) }
+
+func (a *f46Blk) putBlock(f *os.File, b int64) error {
+	n := min(a.bs, a.size-b*a.bs)
+	buf := make([]byte, n)
+	if _, err := f.ReadAt(buf, b*a.bs); err != nil && err != io.EOF {
+		return err
+	}
+	a.puts++
+	if isZero(buf) { // RBD-style: an all-zero block is an absent object (discard)
+		err := a.s.DeleteObject("vol", a.key(b))
+		if err != nil && err != errNoSuchKey {
+			return nil
+		}
+		return nil
+	}
+	ing, err := a.s.ingestStream(bytes.NewReader(buf), true, ingestOptions{size: n})
+	if err != nil {
+		return err
+	}
+	_, err = a.s.commitIngested("vol", a.key(b), ing, "application/octet-stream", nil, putCondition{})
+	return err
+}
+
+func (a *f46Blk) snap() error {
+	entries, err := a.s.captureSnapshotEntries("vol", "blk")
+	if err != nil {
+		return err
+	}
+	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(),
+		SourceBucket: "vol", SourcePrefix: "blk", Entries: entries}
+	if err := a.s.publishSnapshot(d); err != nil {
+		return err
+	}
+	a.snaps = append(a.snaps, d.SnapshotID)
+	return nil
+}
+
+func (a *f46Blk) importBase(path string, size int64) error {
+	a.size = size
+	a.s.CreateBucket("vol")
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	var blocks []int64
+	volDataRegions(f, size, func(off, n int64) error {
+		for b := off / a.bs; b*a.bs < off+n; b++ {
+			if len(blocks) == 0 || blocks[len(blocks)-1] != b {
+				blocks = append(blocks, b)
+			}
+		}
+		return nil
+	})
+	for _, b := range blocks {
+		if err := a.putBlock(f, b); err != nil {
+			return err
+		}
+	}
+	return a.snap()
+}
+
+func (a *f46Blk) commit(runs []f46Run, local *os.File) error {
+	touched := map[int64]bool{}
+	for _, r := range runs {
+		for b := r.off / a.bs; b*a.bs < r.off+int64(len(r.data)); b++ {
+			touched[b] = true
+		}
+	}
+	for _, b := range slices.Sorted(func(y func(int64) bool) {
+		for b := range touched {
+			if !y(b) {
+				return
+			}
+		}
+	}) {
+		if err := a.putBlock(local, b); err != nil {
+			return err
+		}
+	}
+	return a.snap()
+}
+
+func (a *f46Blk) gens() int { return len(a.snaps) }
+
+type f46SnapReader struct {
+	a    *f46Blk
+	mans map[int64]manifestV1
+}
+
+func (r *f46SnapReader) ReadAt(p []byte, off int64) (int, error) {
+	n := 0
+	for n < len(p) {
+		b := (off + int64(n)) / r.a.bs
+		in := (off + int64(n)) % r.a.bs
+		k := min(int64(len(p)-n), r.a.bs-in)
+		if man, ok := r.mans[b]; ok {
+			d, err := r.a.s.readManifestRange(man, byteRange{start: in, end: in + k - 1})
+			if err != nil {
+				return n, err
+			}
+			copy(p[n:], d)
+		} else {
+			clear(p[n : n+int(k)])
+		}
+		n += int(k)
+	}
+	return n, nil
+}
+
+func (a *f46Blk) reader(g int) (io.ReaderAt, func(), error) {
+	d, err := a.s.readSnapshot(a.snaps[g])
+	if err != nil {
+		return nil, nil, err
+	}
+	r := &f46SnapReader{a: a, mans: map[int64]manifestV1{}}
+	for _, e := range d.Entries {
+		b, _ := strconv.ParseInt(strings.TrimPrefix(e.Key, "blk/"), 10, 64)
+		sum, _ := decodeHexSHA256(e.ManifestSHA256)
+		man, err := a.s.readVerifiedManifest(e.ManifestUUID, sum)
+		if err != nil {
+			return nil, nil, err
+		}
+		r.mans[b] = man
+	}
+	return r, func() {}, nil
+}
+
+func (a *f46Blk) stats() any { return map[string]int{"block_puts": a.puts} }
+
+// ---- the run ----
+
+func TestF46Lab(t *testing.T) {
+	wl, armSpec, outPath := os.Getenv("F46_WL"), os.Getenv("F46_ARM"), os.Getenv("F46_OUT")
+	if wl == "" {
+		t.Skip("F46_WL not set")
+	}
+	maxGens, _ := strconv.Atoi(os.Getenv("F46_GENS"))
+	var meta f46Meta
+	mb, err := os.ReadFile(filepath.Join(wl, "meta.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	json.Unmarshal(mb, &meta)
+	if maxGens > 0 && maxGens < len(meta.Gens) {
+		meta.Gens = meta.Gens[:maxGens]
+	}
+	storeDir := filepath.Join(os.Getenv("F46_SCRATCH"), "store")
+	os.RemoveAll(storeDir)
+	s, err := OpenStore(storeDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var arm f46Arm
+	parts := strings.Split(armSpec, ":")
+	switch parts[0] {
+	case "vol":
+		b, _ := strconv.ParseInt(parts[1], 10, 64)
+		pb, _ := strconv.ParseInt(parts[2], 10, 64)
+		lm, _ := strconv.Atoi(parts[3])
+		arm = &f46Vol{s: s, block: b, pageBlocks: pb, logMax: lm}
+	case "obj":
+		arm = &f46Obj{s: s}
+	case "blk":
+		b, _ := strconv.ParseInt(parts[1], 10, 64)
+		arm = &f46Blk{s: s, bs: b}
+	default:
+		t.Fatal("arm")
+	}
+	res := map[string]any{"arm": armSpec, "workload": filepath.Base(wl), "gens": len(meta.Gens), "go": runtime.Version()}
+	base := filepath.Join(wl, "base.raw")
+	// The local image (for ingesting arms): a sparse copy updated by each trace, untimed.
+	local := filepath.Join(os.Getenv("F46_SCRATCH"), "local.img")
+	os.Remove(local)
+	if err := exec.Command("cp", "--sparse=always", base, local).Run(); err != nil {
+		t.Fatal(err)
+	}
+	lf, err := os.OpenFile(local, os.O_RDWR, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer lf.Close()
+
+	c0, w0 := f46CPU(), time.Now()
+	if err := arm.importBase(base, meta.Size); err != nil {
+		t.Fatal(err)
+	}
+	res["import_wall_ms"] = time.Since(w0).Milliseconds()
+	res["import_cpu_ms"] = (f46CPU() - c0).Milliseconds()
+	a0, _, _ := f46Alloc(storeDir)
+	res["import_alloc"] = a0
+	var walls, cpus []time.Duration
+	var traceBytes int64
+	for _, g := range meta.Gens[1:] {
+		runs := f46ReadTrace(t, filepath.Join(wl, g.Trace))
+		for _, r := range runs {
+			if _, err := lf.WriteAt(r.data, r.off); err != nil {
+				t.Fatal(err)
+			}
+			traceBytes += int64(len(r.data))
+		}
+		c, w := f46CPU(), time.Now()
+		if err := arm.commit(runs, lf); err != nil {
+			t.Fatal(err)
+		}
+		walls = append(walls, time.Since(w))
+		cpus = append(cpus, f46CPU()-c)
+	}
+	var tw, tc time.Duration
+	for i := range walls {
+		tw += walls[i]
+		tc += cpus[i]
+	}
+	res["trace_bytes"] = traceBytes
+	res["commit_wall_ms_total"] = tw.Milliseconds()
+	res["commit_cpu_ms_total"] = tc.Milliseconds()
+	res["commit_wall_ms_p50"], res["commit_wall_ms_p95"], res["commit_wall_ms_max"] = pct(walls, .5), pct(walls, .95), pct(walls, 1)
+	aEnd, lEnd, nf := f46Alloc(storeDir)
+	res["end_alloc"], res["end_logical"], res["end_files"] = aEnd, lEnd, nf
+	res["arm_stats"] = arm.stats()
+	res["rss_hwm"] = f46HWM()
+
+	// Exactness: every retained generation against the independent digest.
+	ok := 0
+	vw := time.Now()
+	for i := 0; i < arm.gens(); i++ {
+		rd, done, err := arm.reader(i)
+		if err != nil {
+			t.Fatal(err)
+		}
+		h := sha256.New()
+		buf := make([]byte, 4<<20)
+		for off := int64(0); off < meta.Size; off += int64(len(buf)) {
+			n := min(int64(len(buf)), meta.Size-off)
+			if _, err := rd.ReadAt(buf[:n], off); err != nil && err != io.EOF {
+				t.Fatal(err)
+			}
+			h.Write(buf[:n])
+		}
+		done()
+		if hex.EncodeToString(h.Sum(nil)) == meta.Gens[i].SHA256 {
+			ok++
+		} else {
+			t.Errorf("gen %d digest mismatch", i)
+		}
+	}
+	res["exact_gens"] = ok
+	res["full_read_all_gens_ms"] = time.Since(vw).Milliseconds()
+
+	// Random 4 KiB reads: head and oldest, after a close/reopen and dropped page cache (cold) then again (warm).
+	rng := rand.New(rand.NewPCG(46, 1))
+	offs := make([]int64, 400)
+	// reads land on data: pick offsets in the last trace's runs and the base's data regions alternately
+	runs := f46ReadTrace(t, filepath.Join(wl, meta.Gens[len(meta.Gens)-1].Trace))
+	bf, _ := os.Open(base)
+	var regions [][2]int64
+	volDataRegions(bf, meta.Size, func(off, n int64) error { regions = append(regions, [2]int64{off, n}); return nil })
+	bf.Close()
+	for i := range offs {
+		if i%2 == 0 && len(runs) > 0 {
+			r := runs[rng.IntN(len(runs))]
+			offs[i] = r.off + rng.Int64N(max(1, int64(len(r.data))-4096))&^4095
+		} else {
+			r := regions[rng.IntN(len(regions))]
+			offs[i] = (r[0] + rng.Int64N(max(1, r[1]-4096))) &^ 4095
+		}
+	}
+	s.Close()
+	f46DropCaches()
+	w1 := time.Now()
+	s2, err := OpenStore(storeDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res["reopen_ms"] = time.Since(w1).Milliseconds()
+	switch a := arm.(type) {
+	case *f46Vol:
+		a.s = s2
+	case *f46Obj:
+		a.s = s2
+	case *f46Blk:
+		a.s = s2
+	}
+	for _, which := range []struct {
+		name string
+		gen  int
+	}{{"head", arm.gens() - 1}, {"oldest", 0}} {
+		for _, temp := range []string{"cold", "warm"} {
+			if temp == "cold" {
+				s2.purgeReadCaches()
+				s2.vols.pages.Clear()
+				f46DropCaches()
+			}
+			w := time.Now()
+			rd, done, err := arm.reader(which.gen)
+			if err != nil {
+				t.Fatal(err)
+			}
+			first := time.Since(w)
+			var lat []time.Duration
+			p := make([]byte, 4096)
+			for _, off := range offs {
+				w := time.Now()
+				if _, err := rd.ReadAt(p, off); err != nil && err != io.EOF {
+					t.Fatal(err)
+				}
+				lat = append(lat, time.Since(w))
+			}
+			done()
+			k := "read_" + which.name + "_" + temp
+			res[k+"_open_ms"] = float64(first.Microseconds()) / 1000
+			res[k+"_p50_ms"], res[k+"_p95_ms"], res[k+"_p99_ms"] = pct(lat, .5), pct(lat, .95), pct(lat, .99)
+		}
+	}
+	vr, err := s2.Verify(false)
+	res["verify_ok"] = err == nil && vr.OK()
+	s2.Close()
+	// Settled state: offline gc + compact (the same for every arm).
+	if _, err := gcCollect(storeDir, true); err != nil {
+		t.Fatal(err)
+	}
+	c1, w2 := f46CPU(), time.Now()
+	if _, err := compactStore(storeDir, defaultCompactOptions()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := repackStore(storeDir, repackOptions{Tier: "all", TargetBytes: defaultPackTargetBytes, MaxLivePercent: defaultRepackMaxLivePercent, Compress: true, Recompress: true}); err != nil {
+		t.Fatal(err)
+	}
+	res["settle_wall_ms"], res["settle_cpu_ms"] = time.Since(w2).Milliseconds(), (f46CPU() - c1).Milliseconds()
+	s3, err := OpenStore(storeDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	vr3, err := s3.Verify(true)
+	res["settled_verify_deep_ok"] = err == nil && vr3.OK()
+	s3.Close()
+	aS, lS, nS := f46Alloc(storeDir)
+	res["settled_alloc"], res["settled_logical"], res["settled_files"] = aS, lS, nS
+	res["rss_hwm_final"] = f46HWM()
+	out, _ := json.Marshal(res)
+	f, err := os.OpenFile(outPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bw := bufio.NewWriter(f)
+	bw.Write(append(out, '\n'))
+	bw.Flush()
+	f.Close()
+	t.Logf("%s", out)
+}
