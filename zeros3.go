@@ -121233,7 +121233,7 @@ func (c *rgPlanCache) flushSmall() {
 			b = append(b, e.payload...)
 		}
 	}
-	old := c.segs
+	old, oldBytes := c.segs, c.segBytes
 	if merge {
 		c.segs, c.segBytes = nil, 0
 	} else {
@@ -121250,7 +121250,7 @@ func (c *rgPlanCache) flushSmall() {
 		cryptorand.Read(id[8:])
 		p := filepath.Join(c.dir, rgPlanName('B', id))
 		if err := c.writeFile(p, b); err != nil {
-			c.segs = old
+			c.segs, c.segBytes = old, oldBytes
 			return
 		}
 		c.st.WrittenBytes += int64(len(b))
@@ -121295,16 +121295,16 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
 	'C': "8a5dd07b3871b9b3d2255eb606d71529cba469831ca2df1f6ad7fce8a6a402db",
-	'D': "591a4f5ef0d7514735460b7cb4bccdb6b0bdc97aa6296d0969080b54bc0077a6",
-	'E': "591a4f5ef0d7514735460b7cb4bccdb6b0bdc97aa6296d0969080b54bc0077a6",
+	'D': "de2c67f2819d20397b9e57bd50018187b28fb84166b325b86b96153f1fdbd061",
+	'E': "de2c67f2819d20397b9e57bd50018187b28fb84166b325b86b96153f1fdbd061",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "e32f5bc9db2205c865bdbc3bb6106a745947fac472894d9d8aa64015032963ed",
-	'P': "e32f5bc9db2205c865bdbc3bb6106a745947fac472894d9d8aa64015032963ed",
-	'R': "b4bb31f710f1045cfb968286b6970c7375a4c38b6d47a514d92018298ce6344c",
-	'S': "c2c3695ab000000dda68973ae7ac9aa23b5a10c18f2af606c55391cb7d77a397",
+	'O': "73a7a66cd56dcc90cfdc06576f0c82b53eb077f267ec795493b21bd595608dd7",
+	'P': "73a7a66cd56dcc90cfdc06576f0c82b53eb077f267ec795493b21bd595608dd7",
+	'R': "d47fbd17a7c3d098650ef41611311f5bb4e0ed2d1f8f7351ef157942e9f4bdd2",
+	'S': "3472e8d3c27870c555abe36f53bddd493e365ea2e519a5b16a0e25095f9748ea",
 	'Z': "",
 }
 
@@ -121314,7 +121314,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "b13a7cabbe93ab103bcdc427d9b67dc31b2479bd737e50ecf43e3f42659a7529"
+const rgProducerSource = "5cf902b68062233c7f1fd7e92fd1eeece9331eb870436d8b9d99e74e73cc5e2c"
 
 // END rgProducerSource
 
