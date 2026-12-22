@@ -16,6 +16,8 @@ ap.add_argument('--settle', type=int, default=1)
 ap.add_argument('--ranges', type=int, default=100)
 ap.add_argument('--keep', action='store_true')
 ap.add_argument('--keepver', type=int, default=-1)
+ap.add_argument('--srvflags', default='')
+ap.add_argument('--queries', default='')
 a = ap.parse_args()
 
 store = os.path.join(a.work, 'store-%s' % a.label)
@@ -64,14 +66,23 @@ def client(mode, extra=()):
     return json.loads(r.stdout.strip().splitlines()[-1])
 
 env = dict(os.environ, GOMAXPROCS=os.environ.get('GOMAXPROCS', '4'))
-srv = subprocess.Popen([a.bin, 'serve', '-store', store, '-addr', '127.0.0.1:%d' % a.port, '-maintenance', 'all', '-maintenance-interval', '0', '-access-key', 'AKIAZEROS3EXAMPLE01', '-secret-key', 'zeros3exampleSecretKeyForM1TestingOnly01', '-region', 'us-east-1', '-maintenance-keep-versions', str(a.keepver)],
+def start_server(tag):
+    p = subprocess.Popen([a.bin, 'serve', '-store', store, '-addr', '127.0.0.1:%d' % a.port, '-maintenance', 'all', '-maintenance-interval', '0', '-access-key', 'AKIAZEROS3EXAMPLE01', '-secret-key', 'zeros3exampleSecretKeyForM1TestingOnly01', '-region', 'us-east-1', '-maintenance-keep-versions', str(a.keepver)] + a.srvflags.split(),
+                         stdout=subprocess.DEVNULL, stderr=open(os.path.join(a.work, 'serve-%s-%s.log' % (a.label, tag)), 'w'), env=env)
+    for _ in range(300):
+        try:
+            socket.create_connection(('127.0.0.1', a.port), 0.2).close(); break
+        except OSError:
+            time.sleep(0.05)
+    return p
+srv = subprocess.Popen([a.bin, 'serve', '-store', store, '-addr', '127.0.0.1:%d' % a.port, '-maintenance', 'all', '-maintenance-interval', '0', '-access-key', 'AKIAZEROS3EXAMPLE01', '-secret-key', 'zeros3exampleSecretKeyForM1TestingOnly01', '-region', 'us-east-1', '-maintenance-keep-versions', str(a.keepver)] + a.srvflags.split(),
                        stdout=subprocess.DEVNULL, stderr=open(os.path.join(a.work, 'serve-%s.log' % a.label), 'w'), env=env)
 for _ in range(300):
     try:
         socket.create_connection(('127.0.0.1', a.port), 0.2).close(); break
     except OSError:
         time.sleep(0.05)
-res = {'keepver': a.keepver, 'label': a.label, 'arm': a.arm, 'batch': a.batch, 'roll': a.roll, 'spec': os.path.basename(a.spec), 'bin': os.path.basename(a.bin)}
+res = {'srvflags': a.srvflags, 'keepver': a.keepver, 'label': a.label, 'arm': a.arm, 'batch': a.batch, 'roll': a.roll, 'spec': os.path.basename(a.spec), 'bin': os.path.basename(a.bin)}
 c0 = cpu(srv.pid)
 ing = client('ingest')
 c1 = cpu(srv.pid)
@@ -110,6 +121,15 @@ if a.settle:
     res.update(alloc_settled=t, files_settled=f, parts_settled=parts)
     r = subprocess.run([a.bin, 'verify', '-store', store, '-deep'], capture_output=True, text=True)
     res['settled_verify_deep_rc'] = r.returncode
+    if a.queries:
+        srv2 = start_server('select')
+        for temp in ('cold', 'warm'):
+            c0 = cpu(srv2.pid)
+            q = client('select', ['-queries', a.queries])
+            res.update({'sel_%s_%s' % (temp, k): v for k, v in q.items() if k not in ('label', 'arm', 'batch', 'roll', 'mode')})
+            res['srv_select_%s_cpu_ms' % temp] = cpu(srv2.pid) - c0
+        srv2.send_signal(signal.SIGTERM)
+        srv2.wait(timeout=120)
 print(json.dumps(res))
 if not a.keep:
     shutil.rmtree(store, ignore_errors=True)

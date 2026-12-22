@@ -1,0 +1,1280 @@
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal/put
+2026/12/22 15:12:45 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/22 15:12:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal/put-serial
+2026/12/22 15:12:45 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/22 15:12:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal/delete
+2026/12/22 15:12:45 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/22 15:12:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:45 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal/multipart
+2026/12/22 15:12:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4497, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal/prune
+2026/12/22 15:12:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestCommitHistoryLookupFailsBeforeJournal/grouped
+2026/12/22 15:12:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4495, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4495, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 4496, frame seq 43, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+--- PASS: TestCommitHistoryLookupFailsBeforeJournal (0.35s)
+    --- PASS: TestCommitHistoryLookupFailsBeforeJournal/put (0.05s)
+    --- PASS: TestCommitHistoryLookupFailsBeforeJournal/put-serial (0.04s)
+    --- PASS: TestCommitHistoryLookupFailsBeforeJournal/delete (0.04s)
+    --- PASS: TestCommitHistoryLookupFailsBeforeJournal/multipart (0.03s)
+    --- PASS: TestCommitHistoryLookupFailsBeforeJournal/prune (0.03s)
+    --- PASS: TestCommitHistoryLookupFailsBeforeJournal/grouped (0.16s)
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior/restart_into_another_row
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 219984, frame seq 1801, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: corrupt page; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior/row_count
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 219984, frame seq 1801, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: corrupt page; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior/dictionary_dropped
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 219984, frame seq 1801, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: corrupt page; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior/bucket_count
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 219984, frame seq 1801, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: row counts disagree with the pages; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior/history_rows
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 219984, frame seq 1801, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: row counts disagree with the pages; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior/overlapping_tables
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 219984, frame seq 1801, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: invalid page directory; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/22 15:12:46 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+--- PASS: TestNamespaceCheckpointRejectsInvalidInterior (0.52s)
+    --- PASS: TestNamespaceCheckpointRejectsInvalidInterior/restart_into_another_row (0.02s)
+    --- PASS: TestNamespaceCheckpointRejectsInvalidInterior/row_count (0.02s)
+    --- PASS: TestNamespaceCheckpointRejectsInvalidInterior/dictionary_dropped (0.01s)
+    --- PASS: TestNamespaceCheckpointRejectsInvalidInterior/bucket_count (0.01s)
+    --- PASS: TestNamespaceCheckpointRejectsInvalidInterior/history_rows (0.01s)
+    --- PASS: TestNamespaceCheckpointRejectsInvalidInterior/overlapping_tables (0.01s)
+=== RUN   TestNamespaceCheckpointMatchesHistoryMultipartAndTail
+--- PASS: TestNamespaceCheckpointMatchesHistoryMultipartAndTail (0.03s)
+=== RUN   TestNamespaceCheckpointCompactHistoryAndLegacyFallback
+--- PASS: TestNamespaceCheckpointCompactHistoryAndLegacyFallback (0.02s)
+=== RUN   TestNamespaceCheckpointRejectsInvalidFramesAndPrefix
+2026/12/22 15:12:46 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 930, frame seq 5, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+--- PASS: TestNamespaceCheckpointRejectsInvalidFramesAndPrefix (0.25s)
+=== RUN   TestNamespaceCheckpointJournalFaultModel
+=== RUN   TestNamespaceCheckpointJournalFaultModel/all-writes
+=== RUN   TestNamespaceCheckpointJournalFaultModel/last-entire-write-lost
+=== RUN   TestNamespaceCheckpointJournalFaultModel/last-header-torn
+2026/12/22 15:12:47 zeros3: journal: a read-only open serves the valid prefix to offset 1132; the rest is an incomplete final frame past the last completed fsync (offset 1132), in the boot that wrote the watermark: an interrupted write, never acknowledged
+2026/12/22 15:12:47 zeros3: journal: a read-only open serves the valid prefix to offset 1132; the rest is an incomplete final frame past the last completed fsync (offset 1132), in the boot that wrote the watermark: an interrupted write, never acknowledged
+2026/12/22 15:12:48 zeros3: journal: a read-only open serves the valid prefix to offset 1132; journal: incomplete frame header at offset 1132 (7 of 20 bytes) (a write still in flight, or a damaged tail the owner will refuse; no ack watermark)
+2026/12/22 15:12:48 zeros3: journal: a read-only open serves the valid prefix to offset 1132; journal: incomplete frame header at offset 1132 (7 of 20 bytes) (a write still in flight, or a damaged tail the owner will refuse; no ack watermark)
+=== RUN   TestNamespaceCheckpointJournalFaultModel/last-payload-torn
+2026/12/22 15:12:48 zeros3: journal: a read-only open serves the valid prefix to offset 1132; the rest is an incomplete final frame past the last completed fsync (offset 1132), in the boot that wrote the watermark: an interrupted write, never acknowledged
+2026/12/22 15:12:49 zeros3: journal: a read-only open serves the valid prefix to offset 1132; the rest is an incomplete final frame past the last completed fsync (offset 1132), in the boot that wrote the watermark: an interrupted write, never acknowledged
+2026/12/22 15:12:49 zeros3: journal: a read-only open serves the valid prefix to offset 1132; journal: incomplete frame at offset 1132: declared length 179 needs 203 bytes, 21 present (a write still in flight, or a damaged tail the owner will refuse; no ack watermark)
+2026/12/22 15:12:49 zeros3: journal: a read-only open serves the valid prefix to offset 1132; journal: incomplete frame at offset 1132: declared length 179 needs 203 bytes, 21 present (a write still in flight, or a damaged tail the owner will refuse; no ack watermark)
+=== RUN   TestNamespaceCheckpointJournalFaultModel/last-crc-torn
+2026/12/22 15:12:50 zeros3: journal: a read-only open serves the valid prefix to offset 1132; the rest is an incomplete final frame past the last completed fsync (offset 1132), in the boot that wrote the watermark: an interrupted write, never acknowledged
+2026/12/22 15:12:50 zeros3: journal: a read-only open serves the valid prefix to offset 1132; the rest is an incomplete final frame past the last completed fsync (offset 1132), in the boot that wrote the watermark: an interrupted write, never acknowledged
+2026/12/22 15:12:50 zeros3: journal: a read-only open serves the valid prefix to offset 1132; journal: incomplete frame at offset 1132: declared length 179 needs 203 bytes, 201 present (a write still in flight, or a damaged tail the owner will refuse; no ack watermark)
+2026/12/22 15:12:50 zeros3: journal: a read-only open serves the valid prefix to offset 1132; journal: incomplete frame at offset 1132: declared length 179 needs 203 bytes, 201 present (a write still in flight, or a damaged tail the owner will refuse; no ack watermark)
+=== RUN   TestNamespaceCheckpointJournalFaultModel/earlier-write-dropped
+=== RUN   TestNamespaceCheckpointJournalFaultModel/complete-writes-reordered
+--- PASS: TestNamespaceCheckpointJournalFaultModel (4.06s)
+    --- PASS: TestNamespaceCheckpointJournalFaultModel/all-writes (0.01s)
+    --- PASS: TestNamespaceCheckpointJournalFaultModel/last-entire-write-lost (0.39s)
+    --- PASS: TestNamespaceCheckpointJournalFaultModel/last-header-torn (1.21s)
+    --- PASS: TestNamespaceCheckpointJournalFaultModel/last-payload-torn (1.21s)
+    --- PASS: TestNamespaceCheckpointJournalFaultModel/last-crc-torn (1.21s)
+    --- PASS: TestNamespaceCheckpointJournalFaultModel/earlier-write-dropped (0.00s)
+    --- PASS: TestNamespaceCheckpointJournalFaultModel/complete-writes-reordered (0.00s)
+=== RUN   TestNamespaceCheckpointPublicationCuts
+=== RUN   TestNamespaceCheckpointPublicationCuts/namespace-checkpoint-synced
+=== RUN   TestNamespaceCheckpointPublicationCuts/namespace-checkpoint-renamed
+--- PASS: TestNamespaceCheckpointPublicationCuts (0.08s)
+    --- PASS: TestNamespaceCheckpointPublicationCuts/namespace-checkpoint-synced (0.04s)
+    --- PASS: TestNamespaceCheckpointPublicationCuts/namespace-checkpoint-renamed (0.03s)
+=== RUN   TestNamespaceCheckpointScaleState
+    zeros3_checkpoint_test.go:431: set ZEROS3_P3_STORE and ZEROS3_P9_OBJECT_MANIFEST for an offline scale fixture
+--- SKIP: TestNamespaceCheckpointScaleState (0.00s)
+=== RUN   TestP1B_GroupCommit_ConcurrentPutsReplayIdentically
+    zeros3_p1b_test.go:409: 128 commits, 17 journal fsyncs
+--- PASS: TestP1B_GroupCommit_ConcurrentPutsReplayIdentically (0.03s)
+=== RUN   TestP1B_GroupCommit_ConditionalCreateRace
+--- PASS: TestP1B_GroupCommit_ConditionalCreateRace (0.01s)
+=== RUN   TestP1B_GroupCommit_JournalFailureFailsWholeBatch
+--- PASS: TestP1B_GroupCommit_JournalFailureFailsWholeBatch (0.02s)
+=== RUN   TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers
+--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers (0.02s)
+=== RUN   TestP1C_StoreLayerPutThroughput
+    zeros3_p1c_bench_test.go:22: set ZEROS3_P1C_BENCH=1
+--- SKIP: TestP1C_StoreLayerPutThroughput (0.00s)
+=== RUN   TestP1C_RecoveryLatency
+    zeros3_p1c_bench_test.go:93: set ZEROS3_P1C_BENCH=1
+--- SKIP: TestP1C_RecoveryLatency (0.00s)
+=== RUN   TestP1C_CrashMatrix_Segments
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-created/n1
+2026/12/22 15:12:51 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-created/n2
+2026/12/22 15:12:51 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-created/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-dir-synced/n1
+2026/12/22 15:12:51 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-dir-synced/n2
+2026/12/22 15:12:51 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-dir-synced/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-before-write/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-before-write/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-before-write/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-after-write/n1
+2026/12/22 15:12:51 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-after-write/n2
+2026/12/22 15:12:51 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-after-write/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-before-sync/n1
+2026/12/22 15:12:51 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-before-sync/n2
+2026/12/22 15:12:51 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-before-sync/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-after-sync/n1
+2026/12/22 15:12:51 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-after-sync/n2
+2026/12/22 15:12:51 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-after-sync/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-published/n1
+2026/12/22 15:12:51 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-published/n2
+2026/12/22 15:12:52 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-published/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-seal-written/n1
+2026/12/22 15:12:52 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-seal-written/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-seal-written/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-seal-synced/n1
+2026/12/22 15:12:52 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-seal-synced/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-seal-synced/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-before-rename/n1
+2026/12/22 15:12:52 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-before-rename/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-before-rename/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-after-rename/n1
+2026/12/22 15:12:52 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-after-rename/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-after-rename/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-sealed/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-sealed/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g1/seg-sealed/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/after-manifest-published/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g1/after-manifest-published/n2
+2026/12/22 15:12:52 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/after-manifest-published/n5
+2026/12/22 15:12:52 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g1/after-journal-write-before-sync/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g1/after-journal-write-before-sync/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g1/after-journal-write-before-sync/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/after-journal-sync/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g1/after-journal-sync/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g1/after-journal-sync/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g1/after-apply-before-response/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g1/after-apply-before-response/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g1/after-apply-before-response/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-created/n1
+2026/12/22 15:12:53 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-created/n2
+2026/12/22 15:12:53 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-created/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-dir-synced/n1
+2026/12/22 15:12:53 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-dir-synced/n2
+2026/12/22 15:12:53 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-dir-synced/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-before-write/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-before-write/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-before-write/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-after-write/n1
+2026/12/22 15:12:53 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-after-write/n2
+2026/12/22 15:12:53 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-after-write/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-before-sync/n1
+2026/12/22 15:12:53 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-before-sync/n2
+2026/12/22 15:12:53 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-before-sync/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-after-sync/n1
+2026/12/22 15:12:53 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-after-sync/n2
+2026/12/22 15:12:53 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-after-sync/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-published/n1
+2026/12/22 15:12:53 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-published/n2
+2026/12/22 15:12:53 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-published/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-seal-written/n1
+2026/12/22 15:12:53 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-seal-written/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-seal-written/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-seal-synced/n1
+2026/12/22 15:12:54 zeros3: sealing segment sg2-0000000000000002 failed (it stays readable and is sealed by the next maintenance or restart): segment tail could not be cut back; left for recovery
+2026/12/22 15:12:54 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-seal-synced/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-seal-synced/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-before-rename/n1
+2026/12/22 15:12:54 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-before-rename/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-before-rename/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-after-rename/n1
+2026/12/22 15:12:54 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-after-rename/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-after-rename/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-sealed/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-sealed/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g6/seg-sealed/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/after-manifest-published/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g6/after-manifest-published/n2
+2026/12/22 15:12:54 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/after-manifest-published/n5
+2026/12/22 15:12:54 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g6/after-journal-write-before-sync/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g6/after-journal-write-before-sync/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g6/after-journal-write-before-sync/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/after-journal-sync/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g6/after-journal-sync/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g6/after-journal-sync/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g6/after-apply-before-response/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g6/after-apply-before-response/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g6/after-apply-before-response/n5
+2026/12/22 15:12:55 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-created/n1
+2026/12/22 15:12:55 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-created/n2
+2026/12/22 15:12:55 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-created/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-dir-synced/n1
+2026/12/22 15:12:55 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-dir-synced/n2
+2026/12/22 15:12:55 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-dir-synced/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-before-write/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-before-write/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-before-write/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-after-write/n1
+2026/12/22 15:12:55 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-after-write/n2
+2026/12/22 15:12:55 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-after-write/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-before-sync/n1
+2026/12/22 15:12:55 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-before-sync/n2
+2026/12/22 15:12:55 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-before-sync/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-after-sync/n1
+2026/12/22 15:12:55 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-after-sync/n2
+2026/12/22 15:12:55 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-after-sync/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-published/n1
+2026/12/22 15:12:56 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-published/n2
+2026/12/22 15:12:56 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-published/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-seal-written/n1
+2026/12/22 15:12:56 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-seal-written/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-seal-written/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-seal-synced/n1
+2026/12/22 15:12:56 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-seal-synced/n2
+2026/12/22 15:12:56 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-seal-synced/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-before-rename/n1
+2026/12/22 15:12:56 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-before-rename/n2
+2026/12/22 15:12:56 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-before-rename/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-after-rename/n1
+2026/12/22 15:12:56 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-after-rename/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-after-rename/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-sealed/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-sealed/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g16/seg-sealed/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/after-manifest-published/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g16/after-manifest-published/n2
+2026/12/22 15:12:56 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/after-manifest-published/n5
+2026/12/22 15:12:56 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashMatrix_Segments/g16/after-journal-write-before-sync/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g16/after-journal-write-before-sync/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g16/after-journal-write-before-sync/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/after-journal-sync/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g16/after-journal-sync/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g16/after-journal-sync/n5
+=== RUN   TestP1C_CrashMatrix_Segments/g16/after-apply-before-response/n1
+=== RUN   TestP1C_CrashMatrix_Segments/g16/after-apply-before-response/n2
+=== RUN   TestP1C_CrashMatrix_Segments/g16/after-apply-before-response/n5
+=== NAME  TestP1C_CrashMatrix_Segments
+    zeros3_p1c_crash_test.go:73: crash injected in 86 of 144 cases; boundary fired fewer than n times (clean run, still verified): map[after-journal-sync:3 after-journal-write-before-sync:3 seg-after-rename:6 seg-after-sync:3 seg-after-write:3 seg-before-rename:5 seg-before-sync:3 seg-before-write:3 seg-created:3 seg-dir-synced:3 seg-published:3 seg-seal-synced:5 seg-seal-written:6 seg-sealed:9]
+--- PASS: TestP1C_CrashMatrix_Segments (5.99s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-created/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-created/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-created/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-dir-synced/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-dir-synced/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-dir-synced/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-before-write/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-before-write/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-before-write/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-after-write/n1 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-after-write/n2 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-after-write/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-before-sync/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-before-sync/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-before-sync/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-after-sync/n1 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-after-sync/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-after-sync/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-published/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-published/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-published/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-seal-written/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-seal-written/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-seal-written/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-seal-synced/n1 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-seal-synced/n2 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-seal-synced/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-before-rename/n1 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-before-rename/n2 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-before-rename/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-after-rename/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-after-rename/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-after-rename/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-sealed/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-sealed/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/seg-sealed/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/after-manifest-published/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/after-manifest-published/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/after-manifest-published/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/after-journal-write-before-sync/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/after-journal-write-before-sync/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/after-journal-write-before-sync/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/after-journal-sync/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/after-journal-sync/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/after-journal-sync/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/after-apply-before-response/n1 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/after-apply-before-response/n2 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g1/after-apply-before-response/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-created/n1 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-created/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-created/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-dir-synced/n1 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-dir-synced/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-dir-synced/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-before-write/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-before-write/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-before-write/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-after-write/n1 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-after-write/n2 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-after-write/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-before-sync/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-before-sync/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-before-sync/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-after-sync/n1 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-after-sync/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-after-sync/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-published/n1 (0.07s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-published/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-published/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-seal-written/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-seal-written/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-seal-written/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-seal-synced/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-seal-synced/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-seal-synced/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-before-rename/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-before-rename/n2 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-before-rename/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-after-rename/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-after-rename/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-after-rename/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-sealed/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-sealed/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/seg-sealed/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/after-manifest-published/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/after-manifest-published/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/after-manifest-published/n5 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/after-journal-write-before-sync/n1 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/after-journal-write-before-sync/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/after-journal-write-before-sync/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/after-journal-sync/n1 (0.06s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/after-journal-sync/n2 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/after-journal-sync/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/after-apply-before-response/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/after-apply-before-response/n2 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g6/after-apply-before-response/n5 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-created/n1 (0.07s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-created/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-created/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-dir-synced/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-dir-synced/n2 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-dir-synced/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-before-write/n1 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-before-write/n2 (0.06s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-before-write/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-after-write/n1 (0.06s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-after-write/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-after-write/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-before-sync/n1 (0.06s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-before-sync/n2 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-before-sync/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-after-sync/n1 (0.06s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-after-sync/n2 (0.10s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-after-sync/n5 (0.09s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-published/n1 (0.06s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-published/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-published/n5 (0.08s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-seal-written/n1 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-seal-written/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-seal-written/n5 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-seal-synced/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-seal-synced/n2 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-seal-synced/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-before-rename/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-before-rename/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-before-rename/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-after-rename/n1 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-after-rename/n2 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-after-rename/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-sealed/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-sealed/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/seg-sealed/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/after-manifest-published/n1 (0.06s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/after-manifest-published/n2 (0.06s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/after-manifest-published/n5 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/after-journal-write-before-sync/n1 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/after-journal-write-before-sync/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/after-journal-write-before-sync/n5 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/after-journal-sync/n1 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/after-journal-sync/n2 (0.04s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/after-journal-sync/n5 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/after-apply-before-response/n1 (0.05s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/after-apply-before-response/n2 (0.03s)
+    --- PASS: TestP1C_CrashMatrix_Segments/g16/after-apply-before-response/n5 (0.03s)
+=== RUN   TestP1C_CrashStateModel
+=== RUN   TestP1C_CrashStateModel/g1/seg-created/n1
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashStateModel/g1/seg-created/n3
+=== RUN   TestP1C_CrashStateModel/g1/seg-dir-synced/n1
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashStateModel/g1/seg-dir-synced/n3
+=== RUN   TestP1C_CrashStateModel/g1/seg-before-write/n1
+=== RUN   TestP1C_CrashStateModel/g1/seg-before-write/n3
+=== RUN   TestP1C_CrashStateModel/g1/seg-after-write/n1
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashStateModel/g1/seg-after-write/n3
+=== RUN   TestP1C_CrashStateModel/g1/seg-before-sync/n1
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashStateModel/g1/seg-before-sync/n3
+=== RUN   TestP1C_CrashStateModel/g1/seg-after-sync/n1
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashStateModel/g1/seg-after-sync/n3
+=== RUN   TestP1C_CrashStateModel/g1/seg-published/n1
+2026/12/22 15:12:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:58 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:58 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:58 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashStateModel/g1/seg-published/n3
+=== RUN   TestP1C_CrashStateModel/g1/seg-seal-written/n1
+=== RUN   TestP1C_CrashStateModel/g1/seg-seal-written/n3
+=== RUN   TestP1C_CrashStateModel/g1/seg-seal-synced/n1
+=== RUN   TestP1C_CrashStateModel/g1/seg-seal-synced/n3
+=== RUN   TestP1C_CrashStateModel/g1/seg-before-rename/n1
+=== RUN   TestP1C_CrashStateModel/g1/seg-before-rename/n3
+=== RUN   TestP1C_CrashStateModel/g1/seg-after-rename/n1
+=== RUN   TestP1C_CrashStateModel/g1/seg-after-rename/n3
+=== RUN   TestP1C_CrashStateModel/g1/seg-sealed/n1
+=== RUN   TestP1C_CrashStateModel/g1/seg-sealed/n3
+=== RUN   TestP1C_CrashStateModel/g6/seg-created/n1
+=== RUN   TestP1C_CrashStateModel/g6/seg-created/n3
+=== RUN   TestP1C_CrashStateModel/g6/seg-dir-synced/n1
+=== RUN   TestP1C_CrashStateModel/g6/seg-dir-synced/n3
+=== RUN   TestP1C_CrashStateModel/g6/seg-before-write/n1
+=== RUN   TestP1C_CrashStateModel/g6/seg-before-write/n3
+=== RUN   TestP1C_CrashStateModel/g6/seg-after-write/n1
+2026/12/22 15:12:58 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:58 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:58 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:58 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashStateModel/g6/seg-after-write/n3
+=== RUN   TestP1C_CrashStateModel/g6/seg-before-sync/n1
+2026/12/22 15:12:58 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:58 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:58 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:58 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashStateModel/g6/seg-before-sync/n3
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashStateModel/g6/seg-after-sync/n1
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashStateModel/g6/seg-after-sync/n3
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashStateModel/g6/seg-published/n1
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashStateModel/g6/seg-published/n3
+=== RUN   TestP1C_CrashStateModel/g6/seg-seal-written/n1
+    zeros3_p1c_crash_test.go:445: copy 0 raced the seal of a segment younger than it
+=== RUN   TestP1C_CrashStateModel/g6/seg-seal-written/n3
+=== RUN   TestP1C_CrashStateModel/g6/seg-seal-synced/n1
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+2026/12/22 15:12:59 zeros3: restored 1 publication unit(s) into the journal
+=== RUN   TestP1C_CrashStateModel/g6/seg-seal-synced/n3
+=== RUN   TestP1C_CrashStateModel/g6/seg-before-rename/n1
+    zeros3_p1c_crash_test.go:445: copy 0 raced the seal of a segment younger than it
+=== RUN   TestP1C_CrashStateModel/g6/seg-before-rename/n3
+=== RUN   TestP1C_CrashStateModel/g6/seg-after-rename/n1
+=== RUN   TestP1C_CrashStateModel/g6/seg-after-rename/n3
+=== RUN   TestP1C_CrashStateModel/g6/seg-sealed/n1
+=== RUN   TestP1C_CrashStateModel/g6/seg-sealed/n3
+=== NAME  TestP1C_CrashStateModel
+    zeros3_p1c_crash_test.go:525: 26 boundary snapshots, 182 degraded states recovered with every invariant
+--- PASS: TestP1C_CrashStateModel (2.86s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-created/n1 (0.11s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-created/n3 (0.02s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-dir-synced/n1 (0.09s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-dir-synced/n3 (0.02s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-before-write/n1 (0.07s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-before-write/n3 (0.01s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-after-write/n1 (0.08s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-after-write/n3 (0.02s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-before-sync/n1 (0.10s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-before-sync/n3 (0.02s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-after-sync/n1 (0.07s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-after-sync/n3 (0.03s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-published/n1 (0.09s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-published/n3 (0.01s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-seal-written/n1 (0.10s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-seal-written/n3 (0.02s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-seal-synced/n1 (0.09s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-seal-synced/n3 (0.02s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-before-rename/n1 (0.09s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-before-rename/n3 (0.02s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-after-rename/n1 (0.08s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-after-rename/n3 (0.01s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-sealed/n1 (0.07s)
+    --- PASS: TestP1C_CrashStateModel/g1/seg-sealed/n3 (0.01s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-created/n1 (0.07s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-created/n3 (0.02s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-dir-synced/n1 (0.06s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-dir-synced/n3 (0.01s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-before-write/n1 (0.08s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-before-write/n3 (0.02s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-after-write/n1 (0.07s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-after-write/n3 (0.02s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-before-sync/n1 (0.08s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-before-sync/n3 (0.10s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-after-sync/n1 (0.10s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-after-sync/n3 (0.14s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-published/n1 (0.10s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-published/n3 (0.02s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-seal-written/n1 (0.11s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-seal-written/n3 (0.03s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-seal-synced/n1 (0.13s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-seal-synced/n3 (0.02s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-before-rename/n1 (0.11s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-before-rename/n3 (0.02s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-after-rename/n1 (0.11s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-after-rename/n3 (0.03s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-sealed/n1 (0.12s)
+    --- PASS: TestP1C_CrashStateModel/g6/seg-sealed/n3 (0.03s)
+=== RUN   TestP1C_Format_FirstSmallWriteRaisesLevelPolicyOffDoesNot
+=== RUN   TestP1C_Format_FirstSmallWriteRaisesLevelPolicyOffDoesNot/policy-off
+2026/12/22 15:13:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestP1C_Format_FirstSmallWriteRaisesLevelPolicyOffDoesNot (0.03s)
+    --- PASS: TestP1C_Format_FirstSmallWriteRaisesLevelPolicyOffDoesNot/policy-off (0.01s)
+=== RUN   TestP1C_SmallPutUsesSegmentAndSurvivesRestart
+--- PASS: TestP1C_SmallPutUsesSegmentAndSurvivesRestart (0.02s)
+=== RUN   TestP1C_LargeManifestStaysAFile
+--- PASS: TestP1C_LargeManifestStaysAFile (0.02s)
+=== RUN   TestP1C_GroupCommitSharesOneWriteAndFsync
+--- PASS: TestP1C_GroupCommitSharesOneWriteAndFsync (0.01s)
+=== RUN   TestP1C_DuplicateContentWrittenOnce
+--- PASS: TestP1C_DuplicateContentWrittenOnce (0.02s)
+=== RUN   TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState
+=== RUN   TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState/fsync-error
+=== RUN   TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState/short-write
+--- PASS: TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState (0.05s)
+    --- PASS: TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState/fsync-error (0.03s)
+    --- PASS: TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState/short-write (0.02s)
+=== RUN   TestP1C_FailedBatchFailsEveryMemberAndOnlyThem
+--- PASS: TestP1C_FailedBatchFailsEveryMemberAndOnlyThem (0.02s)
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/partial-record-header
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-without-payload
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-and-partial-payload
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/complete-record-wrong-digest
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/zero-filled-hole
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/absurd-length
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/garbage
+--- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords (0.16s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/partial-record-header (0.02s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-without-payload (0.02s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-and-partial-payload (0.03s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/complete-record-wrong-digest (0.02s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/zero-filled-hole (0.02s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/absurd-length (0.02s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/garbage (0.02s)
+=== RUN   TestP1C_RecoveryDropsUnusedAndBadSegments
+--- PASS: TestP1C_RecoveryDropsUnusedAndBadSegments (0.02s)
+=== RUN   TestP1C_RolloverSealsIntoVerifiablePacks
+--- PASS: TestP1C_RolloverSealsIntoVerifiablePacks (0.08s)
+=== RUN   TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal
+--- PASS: TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal (0.19s)
+=== RUN   TestP1C_HardCapRollsBeforeWriting
+--- PASS: TestP1C_HardCapRollsBeforeWriting (0.03s)
+=== RUN   TestP1C_GCAndRepackReclaimDeadRecordsAndKeepLiveOnes
+--- PASS: TestP1C_GCAndRepackReclaimDeadRecordsAndKeepLiveOnes (0.06s)
+=== RUN   TestP1C_OldStoreAndPolicyChangesCoexist
+=== RUN   TestP1C_OldStoreAndPolicyChangesCoexist/old-layout-store
+2026/12/22 15:13:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestP1C_OldStoreAndPolicyChangesCoexist (0.06s)
+    --- PASS: TestP1C_OldStoreAndPolicyChangesCoexist/old-layout-store (0.02s)
+=== RUN   TestP1C_MultipartCopyAndBundleRoundTripThroughSegments
+--- PASS: TestP1C_MultipartCopyAndBundleRoundTripThroughSegments (0.02s)
+=== RUN   TestP1C_TierMoveCarriesInlineManifests
+--- PASS: TestP1C_TierMoveCarriesInlineManifests (0.07s)
+=== RUN   TestP1C_SharedOpenerNeverDisturbsALiveWriter
+--- PASS: TestP1C_SharedOpenerNeverDisturbsALiveWriter (0.08s)
+=== RUN   TestP1C_CLIReadersAgainstALiveServer
+--- PASS: TestP1C_CLIReadersAgainstALiveServer (1.92s)
+=== RUN   TestP1C_BundleExportRefusesCorruptChunk
+--- PASS: TestP1C_BundleExportRefusesCorruptChunk (0.08s)
+=== RUN   TestP1C_MaintenanceRefusesCorruptLiveRecord
+=== RUN   TestP1C_MaintenanceRefusesCorruptLiveRecord/chunk
+=== RUN   TestP1C_MaintenanceRefusesCorruptLiveRecord/inline-manifest
+--- PASS: TestP1C_MaintenanceRefusesCorruptLiveRecord (0.07s)
+    --- PASS: TestP1C_MaintenanceRefusesCorruptLiveRecord/chunk (0.04s)
+    --- PASS: TestP1C_MaintenanceRefusesCorruptLiveRecord/inline-manifest (0.03s)
+=== RUN   TestP1C_TierMoveAllSealsAndSkipsOpenSegments
+--- PASS: TestP1C_TierMoveAllSealsAndSkipsOpenSegments (0.04s)
+=== RUN   TestP1C_SharedReaderSurvivesSealByOwner
+--- PASS: TestP1C_SharedReaderSurvivesSealByOwner (0.03s)
+=== RUN   TestP1C_FormatRaiseIsRaceFreeAgainstReaders
+--- PASS: TestP1C_FormatRaiseIsRaceFreeAgainstReaders (0.04s)
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/serial
+2026/12/22 15:13:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/pipelined
+2026/12/22 15:13:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/nocache
+2026/12/22 15:13:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/serial
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/pipelined
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/nocache
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/serial
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/pipelined
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/nocache
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/serial
+2026/12/22 15:13:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/pipelined
+2026/12/22 15:13:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/nocache
+2026/12/22 15:13:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout (34.30s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/serial (2.12s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/pipelined (2.90s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/nocache (3.96s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/serial (2.24s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/pipelined (2.70s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/nocache (3.35s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/serial (2.04s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/pipelined (2.63s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/nocache (3.15s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/serial (2.09s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/pipelined (2.81s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/nocache (4.30s)
+=== RUN   TestP2_IndexHandlesOffsetsBeyond32Bits
+--- PASS: TestP2_IndexHandlesOffsetsBeyond32Bits (0.04s)
+=== RUN   TestP2_ConditionalAndVersionSemanticsWithWarmCache
+--- PASS: TestP2_ConditionalAndVersionSemanticsWithWarmCache (0.04s)
+=== RUN   TestP2_ManifestCacheIntegrityContract
+=== RUN   TestP2_ManifestCacheIntegrityContract/manifestFile=false
+=== RUN   TestP2_ManifestCacheIntegrityContract/manifestFile=true
+2026/12/22 15:13:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestP2_ManifestCacheIntegrityContract (0.04s)
+    --- PASS: TestP2_ManifestCacheIntegrityContract/manifestFile=false (0.02s)
+    --- PASS: TestP2_ManifestCacheIntegrityContract/manifestFile=true (0.02s)
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad/corrupt
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad/missing
+--- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad (0.04s)
+    --- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad/corrupt (0.02s)
+    --- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad/missing (0.02s)
+=== RUN   TestP2_ConcurrentFirstLoadsShareOneRead
+--- PASS: TestP2_ConcurrentFirstLoadsShareOneRead (0.04s)
+=== RUN   TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics
+=== RUN   TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics/loose
+2026/12/22 15:13:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics/segments-and-packs
+=== RUN   TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics/sealed
+--- PASS: TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics (0.10s)
+    --- PASS: TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics/loose (0.03s)
+    --- PASS: TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics/segments-and-packs (0.03s)
+    --- PASS: TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics/sealed (0.04s)
+=== RUN   TestP2_ChunkCacheBoundedAndScanResistant
+--- PASS: TestP2_ChunkCacheBoundedAndScanResistant (0.00s)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose
+2026/12/22 15:13:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:37 zeros3: GET /b/k aborted mid-stream: chunk read failed: cas: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+2026/12/22 15:13:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs
+2026/12/22 15:13:38 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed
+2026/12/22 15:13:38 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (0.60s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose (0.27s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs (0.15s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed (0.17s)
+=== RUN   TestP2_PipeReaderCloseSemantics
+--- PASS: TestP2_PipeReaderCloseSemantics (0.07s)
+=== RUN   TestP2_CachedManifestSurvivesSegmentSealAndRepack
+--- PASS: TestP2_CachedManifestSurvivesSegmentSealAndRepack (0.10s)
+=== RUN   TestP2_ReadsDuringWritesSealsAndOverwrites
+--- PASS: TestP2_ReadsDuringWritesSealsAndOverwrites (0.21s)
+=== RUN   TestP2_ListingUsesCachedManifestsWithoutFillingTheCache
+--- PASS: TestP2_ListingUsesCachedManifestsWithoutFillingTheCache (0.02s)
+=== RUN   TestP2_CachedEntriesAreRevalidatedAgainstStorage
+--- PASS: TestP2_CachedEntriesAreRevalidatedAgainstStorage (0.53s)
+=== RUN   TestP2_PipeliningIsAdaptiveToActiveStreams
+--- PASS: TestP2_PipeliningIsAdaptiveToActiveStreams (0.09s)
+=== RUN   TestP2_ParseServedMatchesEncodingJSON
+--- PASS: TestP2_ParseServedMatchesEncodingJSON (0.00s)
+=== RUN   TestP2_ParseServedAgreesOnMutations
+--- PASS: TestP2_ParseServedAgreesOnMutations (0.05s)
+=== RUN   TestP2_LocateMatchesLinearScan
+--- PASS: TestP2_LocateMatchesLinearScan (0.00s)
+=== RUN   TestP2_ServedManifestRejectsInvalid
+--- PASS: TestP2_ServedManifestRejectsInvalid (0.00s)
+=== RUN   TestP2_CacheIsBoundedAndEvictsWithClock
+--- PASS: TestP2_CacheIsBoundedAndEvictsWithClock (0.01s)
+=== RUN   TestP2_CacheClockKeepsReferencedEntries
+--- PASS: TestP2_CacheClockKeepsReferencedEntries (0.00s)
+=== RUN   TestP2_CacheSingleFlightAndErrorsAreNotCached
+--- PASS: TestP2_CacheSingleFlightAndErrorsAreNotCached (0.05s)
+=== RUN   TestP2_CacheNameMismatchAndPurgeFence
+--- PASS: TestP2_CacheNameMismatchAndPurgeFence (0.00s)
+=== RUN   TestP2_CacheDisabledAndNilAreTransparent
+--- PASS: TestP2_CacheDisabledAndNilAreTransparent (0.00s)
+=== RUN   TestP2_ChunkCacheAdmissionAdaptsToTheWorkingSet
+--- PASS: TestP2_ChunkCacheAdmissionAdaptsToTheWorkingSet (0.25s)
+=== RUN   TestE2E_OverwriteThenRestart
+--- PASS: TestE2E_OverwriteThenRestart (0.02s)
+=== RUN   TestCopyObject_SameBucketZeroNewCASChunkBytes
+2026/12/22 15:13:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestCopyObject_SameBucketZeroNewCASChunkBytes (0.09s)
+=== RUN   TestCopyObject_CrossBucket
+--- PASS: TestCopyObject_CrossBucket (0.02s)
+=== RUN   TestCopyObject_OverwritesExistingDestination
+--- PASS: TestCopyObject_OverwritesExistingDestination (0.02s)
+=== RUN   TestCopyObject_MissingSource
+--- PASS: TestCopyObject_MissingSource (0.01s)
+=== RUN   TestCopyObject_MissingDestinationBucket
+--- PASS: TestCopyObject_MissingDestinationBucket (0.01s)
+=== RUN   TestCopyObject_MetadataDirectiveCopyPreservesSourceMetadata
+--- PASS: TestCopyObject_MetadataDirectiveCopyPreservesSourceMetadata (0.02s)
+=== RUN   TestCopyObject_MetadataDirectiveReplaceUsesNewMetadataZeroNewChunkBytes
+--- PASS: TestCopyObject_MetadataDirectiveReplaceUsesNewMetadataZeroNewChunkBytes (0.02s)
+=== RUN   TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp
+=== RUN   TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp/directive=0
+=== RUN   TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp/directive=1
+--- PASS: TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp (0.03s)
+    --- PASS: TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp/directive=0 (0.02s)
+    --- PASS: TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp/directive=1 (0.02s)
+=== RUN   TestCopyObject_TrickySourceKeys
+=== RUN   TestCopyObject_TrickySourceKeys/with_space.txt
+=== RUN   TestCopyObject_TrickySourceKeys/100%done.txt
+=== RUN   TestCopyObject_TrickySourceKeys/a+b_plus.txt
+=== RUN   TestCopyObject_TrickySourceKeys/dir/sub/key.txt
+--- PASS: TestCopyObject_TrickySourceKeys (0.03s)
+    --- PASS: TestCopyObject_TrickySourceKeys/with_space.txt (0.01s)
+    --- PASS: TestCopyObject_TrickySourceKeys/100%done.txt (0.00s)
+    --- PASS: TestCopyObject_TrickySourceKeys/a+b_plus.txt (0.00s)
+    --- PASS: TestCopyObject_TrickySourceKeys/dir/sub/key.txt (0.00s)
+=== RUN   TestVersions_FirstPutCreatesNoHistory
+--- PASS: TestVersions_FirstPutCreatesNoHistory (0.02s)
+=== RUN   TestVersions_PutOverwriteCreatesHistory
+--- PASS: TestVersions_PutOverwriteCreatesHistory (0.01s)
+=== RUN   TestVersions_CopyObjectOverwriteCreatesHistory
+--- PASS: TestVersions_CopyObjectOverwriteCreatesHistory (0.01s)
+=== RUN   TestVersions_MultipartOverwriteCreatesHistory
+--- PASS: TestVersions_MultipartOverwriteCreatesHistory (0.05s)
+=== RUN   TestVersions_DeleteArchivesHistoryGetNotFound
+--- PASS: TestVersions_DeleteArchivesHistoryGetNotFound (0.01s)
+=== RUN   TestVersions_FullLifecycleAcrossRestart
+--- PASS: TestVersions_FullLifecycleAcrossRestart (0.01s)
+=== RUN   TestCrash_JournalReplay_HistoryRecordTypesDeterministic
+--- PASS: TestCrash_JournalReplay_HistoryRecordTypesDeterministic (0.01s)
+=== RUN   TestPrune_SelectTable
+=== RUN   TestPrune_SelectTable/empty
+=== RUN   TestPrune_SelectTable/one,_keep_0
+=== RUN   TestPrune_SelectTable/one,_keep_1
+=== RUN   TestPrune_SelectTable/several,_keep_0
+=== RUN   TestPrune_SelectTable/several,_keep_1
+=== RUN   TestPrune_SelectTable/keep_==_len
+=== RUN   TestPrune_SelectTable/keep_>_len
+=== RUN   TestPrune_SelectTable/age_none_eligible
+=== RUN   TestPrune_SelectTable/age_all_eligible
+=== RUN   TestPrune_SelectTable/age_exact_boundary_is_protected
+=== RUN   TestPrune_SelectTable/age_one_ns_past_boundary
+=== RUN   TestPrune_SelectTable/combined:_keep_protects_newer
+=== RUN   TestPrune_SelectTable/combined:_age_protects_newer
+=== RUN   TestPrune_SelectTable/combined:_both_protect
+--- PASS: TestPrune_SelectTable (0.00s)
+    --- PASS: TestPrune_SelectTable/empty (0.00s)
+    --- PASS: TestPrune_SelectTable/one,_keep_0 (0.00s)
+    --- PASS: TestPrune_SelectTable/one,_keep_1 (0.00s)
+    --- PASS: TestPrune_SelectTable/several,_keep_0 (0.00s)
+    --- PASS: TestPrune_SelectTable/several,_keep_1 (0.00s)
+    --- PASS: TestPrune_SelectTable/keep_==_len (0.00s)
+    --- PASS: TestPrune_SelectTable/keep_>_len (0.00s)
+    --- PASS: TestPrune_SelectTable/age_none_eligible (0.00s)
+    --- PASS: TestPrune_SelectTable/age_all_eligible (0.00s)
+    --- PASS: TestPrune_SelectTable/age_exact_boundary_is_protected (0.00s)
+    --- PASS: TestPrune_SelectTable/age_one_ns_past_boundary (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_keep_protects_newer (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_age_protects_newer (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_both_protect (0.00s)
+=== RUN   TestPrune_PlanScopeAndValidation
+--- PASS: TestPrune_PlanScopeAndValidation (0.01s)
+=== RUN   TestPrune_DeletedBucketHistoryIsPruneable
+--- PASS: TestPrune_DeletedBucketHistoryIsPruneable (0.02s)
+=== RUN   TestPrune_DryRunMakesNoChange
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_DryRunMakesNoChange (0.02s)
+=== RUN   TestPrune_ApplyBatchedFramesMatchReplay
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_ApplyBatchedFramesMatchReplay (0.05s)
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_entries
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_ids
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/unknown_field
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/trailing_value
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/bad_id
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_bucket
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_key
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/upper-case_id
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/not_json
+=== RUN   TestPrune_ReplayRejectsMalformedAndToleratesAbsent/absent_version_and_bucket_are_no-ops
+--- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent (0.16s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_entries (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/no_ids (0.02s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/unknown_field (0.02s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/trailing_value (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/bad_id (0.02s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_bucket (0.02s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/empty_key (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/upper-case_id (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/not_json (0.01s)
+    --- PASS: TestPrune_ReplayRejectsMalformedAndToleratesAbsent/absent_version_and_bucket_are_no-ops (0.01s)
+=== RUN   TestPrune_ExclusiveStoreOwnership
+--- PASS: TestPrune_ExclusiveStoreOwnership (0.01s)
+=== RUN   TestPrune_ParseRetentionAge
+--- PASS: TestPrune_ParseRetentionAge (0.00s)
+=== RUN   TestPrune_CrashBoundaries
+=== RUN   TestPrune_CrashBoundaries/before_format
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/after_format
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/before_first_frame
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/after_first_frame
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/between_frames
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/after_all_frames
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/frame_written,_outcome_unknown
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPrune_CrashBoundaries/torn_frame
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: journal: recovered automatically: an incomplete final frame past the last completed fsync (offset 2956), in the boot that wrote the watermark: an interrupted write, never acknowledged; moved 78 bytes past offset 2956 (incomplete-frame) to /tmp/TestPrune_CrashBoundariestorn_frame1071018072/001/journal/quarantine/tail-20261222T151340.883707609Z
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_CrashBoundaries (0.35s)
+    --- PASS: TestPrune_CrashBoundaries/before_format (0.04s)
+    --- PASS: TestPrune_CrashBoundaries/after_format (0.05s)
+    --- PASS: TestPrune_CrashBoundaries/before_first_frame (0.04s)
+    --- PASS: TestPrune_CrashBoundaries/after_first_frame (0.04s)
+    --- PASS: TestPrune_CrashBoundaries/between_frames (0.04s)
+    --- PASS: TestPrune_CrashBoundaries/after_all_frames (0.04s)
+    --- PASS: TestPrune_CrashBoundaries/frame_written,_outcome_unknown (0.04s)
+    --- PASS: TestPrune_CrashBoundaries/torn_frame (0.05s)
+=== RUN   TestPrune_SnapshotSurvivesPruneThenGC
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_SnapshotSurvivesPruneThenGC (0.04s)
+=== RUN   TestPrune_SharedAndRestoredRootsStayPinned
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_SharedAndRestoredRootsStayPinned (0.05s)
+=== RUN   TestPrune_PackedHistoryReclaimedByRepack
+--- PASS: TestPrune_PackedHistoryReclaimedByRepack (0.08s)
+=== RUN   TestPrune_StoreFormatVersions
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPrune_StoreFormatVersions (0.05s)
+=== RUN   TestConcurrency_TwoOverwritesSameKey_HistoryDeterministic
+--- PASS: TestConcurrency_TwoOverwritesSameKey_HistoryDeterministic (0.02s)
+=== RUN   TestSnapshotFormat_ValidRoundTrip
+--- PASS: TestSnapshotFormat_ValidRoundTrip (0.00s)
+=== RUN   TestSnapshotFormat_DeterministicEncode
+--- PASS: TestSnapshotFormat_DeterministicEncode (0.00s)
+=== RUN   TestSnapshotFormat_BadMagic
+--- PASS: TestSnapshotFormat_BadMagic (0.00s)
+=== RUN   TestSnapshotFormat_UnsupportedVersion
+--- PASS: TestSnapshotFormat_UnsupportedVersion (0.00s)
+=== RUN   TestSnapshotFormat_Truncated
+--- PASS: TestSnapshotFormat_Truncated (0.00s)
+=== RUN   TestSnapshotFormat_BadCRC
+--- PASS: TestSnapshotFormat_BadCRC (0.00s)
+=== RUN   TestSnapshotFormat_MalformedLength
+--- PASS: TestSnapshotFormat_MalformedLength (0.00s)
+=== RUN   TestSnapshotFormat_OversizedDeclaredLength
+--- PASS: TestSnapshotFormat_OversizedDeclaredLength (0.00s)
+=== RUN   TestSnapshotFormat_InvalidSnapshotID
+--- PASS: TestSnapshotFormat_InvalidSnapshotID (0.00s)
+=== RUN   TestSnapshotFormat_DuplicateEntryKey
+--- PASS: TestSnapshotFormat_DuplicateEntryKey (0.00s)
+=== RUN   TestSnapshotFormat_UnsortedEntries
+--- PASS: TestSnapshotFormat_UnsortedEntries (0.00s)
+=== RUN   TestSnapshotFormat_MalformedManifestSHA256
+--- PASS: TestSnapshotFormat_MalformedManifestSHA256 (0.00s)
+=== RUN   TestSnapshotFormat_MalformedManifestUUID
+--- PASS: TestSnapshotFormat_MalformedManifestUUID (0.00s)
+=== RUN   TestSnapshotFormat_EmptyEntriesValid
+--- PASS: TestSnapshotFormat_EmptyEntriesValid (0.00s)
+=== RUN   TestSnapshotCreate_EmptyPrefix_WholeBucket
+--- PASS: TestSnapshotCreate_EmptyPrefix_WholeBucket (0.02s)
+=== RUN   TestSnapshotCreate_OneObject
+--- PASS: TestSnapshotCreate_OneObject (0.02s)
+=== RUN   TestSnapshotCreate_EmptyBucketZeroObjects
+--- PASS: TestSnapshotCreate_EmptyBucketZeroObjects (0.01s)
+=== RUN   TestSnapshotCreate_ManyObjects
+--- PASS: TestSnapshotCreate_ManyObjects (0.08s)
+=== RUN   TestSnapshotCreate_OverOneThousandObjects
+--- PASS: TestSnapshotCreate_OverOneThousandObjects (0.28s)
+=== RUN   TestSnapshotCreate_WeirdKeys
+--- PASS: TestSnapshotCreate_WeirdKeys (0.01s)
+=== RUN   TestSnapshotCreate_PrefixScoping
+--- PASS: TestSnapshotCreate_PrefixScoping (0.01s)
+=== RUN   TestSnapshotCreate_NoSuchBucket
+--- PASS: TestSnapshotCreate_NoSuchBucket (0.01s)
+=== RUN   TestSnapshotCreate_WritesZeroNewCASPayload
+--- PASS: TestSnapshotCreate_WritesZeroNewCASPayload (0.02s)
+=== RUN   TestSnapshotCreate_CapturedRootsMatchLiveManifest
+--- PASS: TestSnapshotCreate_CapturedRootsMatchLiveManifest (0.01s)
+=== RUN   TestSnapshotCreate_MutationAfterCaptureNotReflected
+--- PASS: TestSnapshotCreate_MutationAfterCaptureNotReflected (0.01s)
+=== RUN   TestSnapshotCreate_ObjectAddedAfterCaptureExcluded
+--- PASS: TestSnapshotCreate_ObjectAddedAfterCaptureExcluded (0.02s)
+=== RUN   TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot
+--- PASS: TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot (0.02s)
+=== RUN   TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot
+--- PASS: TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot (0.02s)
+=== RUN   TestSnapshotList_MultipleSnapshotsOrderedByID
+--- PASS: TestSnapshotList_MultipleSnapshotsOrderedByID (0.02s)
+=== RUN   TestSnapshotList_EmptyStore
+--- PASS: TestSnapshotList_EmptyStore (0.01s)
+=== RUN   TestSnapshotShow_EntriesOmittedByDefault
+--- PASS: TestSnapshotShow_EntriesOmittedByDefault (0.02s)
+=== RUN   TestSnapshotShow_UnknownID
+--- PASS: TestSnapshotShow_UnknownID (0.00s)
+=== RUN   TestSnapshotShow_InvalidID
+--- PASS: TestSnapshotShow_InvalidID (0.01s)
+=== RUN   TestSnapshot_SurvivesRestart
+--- PASS: TestSnapshot_SurvivesRestart (0.01s)
+=== RUN   TestSnapshotGC_PinsOtherwiseUnreachableChunks
+--- PASS: TestSnapshotGC_PinsOtherwiseUnreachableChunks (0.03s)
+=== RUN   TestSnapshotGC_MultipleSnapshotsSharingChunks_DeleteOneKeepsOther
+--- PASS: TestSnapshotGC_MultipleSnapshotsSharingChunks_DeleteOneKeepsOther (0.03s)
+=== RUN   TestSnapshotGC_PinsContentWithNoOtherRoot
+--- PASS: TestSnapshotGC_PinsContentWithNoOtherRoot (0.02s)
+=== RUN   TestSnapshotGC_CorruptDescriptorRefusesToSweep
+--- PASS: TestSnapshotGC_CorruptDescriptorRefusesToSweep (0.02s)
+=== RUN   TestSnapshotGC_UnexpectedFileNameInSnapshotsDirCausesRefusal
+--- PASS: TestSnapshotGC_UnexpectedFileNameInSnapshotsDirCausesRefusal (0.01s)
+=== RUN   TestSnapshotGC_DeleteFinalSnapshotAllowsEventualCollection
+--- PASS: TestSnapshotGC_DeleteFinalSnapshotAllowsEventualCollection (0.02s)
+=== RUN   TestSnapshotGC_NoSnapshotsUnchangedBehavior
+--- PASS: TestSnapshotGC_NoSnapshotsUnchangedBehavior (0.01s)
+=== RUN   TestSnapshotDelete_RemovesDescriptorOnly
+--- PASS: TestSnapshotDelete_RemovesDescriptorOnly (0.02s)
+=== RUN   TestSnapshotDelete_UnknownID
+--- PASS: TestSnapshotDelete_UnknownID (0.01s)
+=== RUN   TestSnapshotDelete_InvalidID
+--- PASS: TestSnapshotDelete_InvalidID (0.01s)
+=== RUN   TestSnapshotDelete_SurvivesRestart
+--- PASS: TestSnapshotDelete_SurvivesRestart (0.02s)
+=== RUN   TestSnapshotDelete_ConcurrentDeletesOneWinsOneGetsCleanError
+--- PASS: TestSnapshotDelete_ConcurrentDeletesOneWinsOneGetsCleanError (0.01s)
+=== RUN   TestSnapshotCreate_NoStrayTempFilesLeftInSnapshotsDir
+--- PASS: TestSnapshotCreate_NoStrayTempFilesLeftInSnapshotsDir (0.02s)
+=== RUN   TestSnapshotCreate_IncompleteTempFileNeverObservedAsPublished
+--- PASS: TestSnapshotCreate_IncompleteTempFileNeverObservedAsPublished (0.01s)
+=== RUN   TestSnapshot_VerifyReportsCorruptSnapshot
+--- PASS: TestSnapshot_VerifyReportsCorruptSnapshot (0.01s)
+=== RUN   TestSnapshotRestore_OneObject
+--- PASS: TestSnapshotRestore_OneObject (0.02s)
+=== RUN   TestSnapshotRestore_EmptySnapshot
+--- PASS: TestSnapshotRestore_EmptySnapshot (0.01s)
+=== RUN   TestSnapshotRestore_NestedPrefix
+--- PASS: TestSnapshotRestore_NestedPrefix (0.01s)
+=== RUN   TestSnapshotRestore_OverOneThousandObjects
+--- PASS: TestSnapshotRestore_OverOneThousandObjects (0.31s)
+=== RUN   TestSnapshotRestore_WeirdKeys
+--- PASS: TestSnapshotRestore_WeirdKeys (0.02s)
+=== RUN   TestSnapshotRestore_MetadataAndContentTypePreserved
+--- PASS: TestSnapshotRestore_MetadataAndContentTypePreserved (0.02s)
+=== RUN   TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion
+--- PASS: TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion (0.02s)
+=== RUN   TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly
+--- PASS: TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly (0.03s)
+=== RUN   TestSnapshotRestore_ZeroNewCASPayload
+--- PASS: TestSnapshotRestore_ZeroNewCASPayload (0.03s)
+=== RUN   TestSnapshotRestore_PreexistingDifferentDestinationConflict
+--- PASS: TestSnapshotRestore_PreexistingDifferentDestinationConflict (0.02s)
+=== RUN   TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp
+--- PASS: TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp (0.02s)
+=== RUN   TestSnapshotRestore_LaterObjectsContinueAfterOneConflict
+--- PASS: TestSnapshotRestore_LaterObjectsContinueAfterOneConflict (0.02s)
+=== RUN   TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot
+--- PASS: TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot (0.02s)
+=== RUN   TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot
+--- PASS: TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot (0.02s)
+=== RUN   TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace
+--- PASS: TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace (0.02s)
+=== RUN   TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy
+--- PASS: TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy (0.02s)
+=== RUN   TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations
+--- PASS: TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations (0.02s)
+=== RUN   TestSnapshotRestore_DeepVerifyGreenAfterRestore
+--- PASS: TestSnapshotRestore_DeepVerifyGreenAfterRestore (0.03s)
+=== RUN   TestSnapshotRestore_DestinationBucketMissingFailsClearly
+--- PASS: TestSnapshotRestore_DestinationBucketMissingFailsClearly (0.01s)
+=== RUN   TestConditionalPut_IfNoneMatchStar_AbsentKeySucceeds
+--- PASS: TestConditionalPut_IfNoneMatchStar_AbsentKeySucceeds (0.01s)
+=== RUN   TestConditionalPut_IfNoneMatchStar_ExistingKeyFails
+--- PASS: TestConditionalPut_IfNoneMatchStar_ExistingKeyFails (0.01s)
+=== RUN   TestConditionalPut_IfNoneMatchStar_DeletedKeySucceeds
+--- PASS: TestConditionalPut_IfNoneMatchStar_DeletedKeySucceeds (0.02s)
+=== RUN   TestConditionalPut_IfNoneMatchStar_FailedWriteLeavesContentMetadataAndVersionsUnchanged
+--- PASS: TestConditionalPut_IfNoneMatchStar_FailedWriteLeavesContentMetadataAndVersionsUnchanged (0.01s)
+=== RUN   TestConditionalPut_IfMatch_MatchingETagSucceeds
+--- PASS: TestConditionalPut_IfMatch_MatchingETagSucceeds (0.02s)
+=== RUN   TestConditionalPut_IfMatch_MismatchingETagFails
+--- PASS: TestConditionalPut_IfMatch_MismatchingETagFails (0.01s)
+=== RUN   TestConditionalPut_IfMatch_AbsentKeyFails
+--- PASS: TestConditionalPut_IfMatch_AbsentKeyFails (0.01s)
+=== RUN   TestConditionalPut_IfMatch_HistoricalETagDoesNotMatchCurrent
+--- PASS: TestConditionalPut_IfMatch_HistoricalETagDoesNotMatchCurrent (0.01s)
+=== RUN   TestConditionalPut_IfMatch_ABASameETagAfterDeleteRecreateSucceeds
+--- PASS: TestConditionalPut_IfMatch_ABASameETagAfterDeleteRecreateSucceeds (0.01s)
+=== RUN   TestConditionalPut_IfMatch_SpeculativeCASBecomesGCCollectibleAfterFailure
+2026/12/22 15:13:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 15:13:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestConditionalPut_IfMatch_SpeculativeCASBecomesGCCollectibleAfterFailure (0.02s)
+=== RUN   TestConditionalPutHTTP_IfNoneMatchStar_CreateThenRejectWith412
+--- PASS: TestConditionalPutHTTP_IfNoneMatchStar_CreateThenRejectWith412 (0.02s)
+=== RUN   TestConditionalPutHTTP_IfMatch_CASUpdateThenStaleRejectWith412
+--- PASS: TestConditionalPutHTTP_IfMatch_CASUpdateThenStaleRejectWith412 (0.02s)
+=== RUN   TestConditionalPutHTTP_IfMatch_QuotedUnquotedAndCaseInsensitive
+--- PASS: TestConditionalPutHTTP_IfMatch_QuotedUnquotedAndCaseInsensitive (0.01s)
+=== RUN   TestConditionalPutHTTP_IfMatch_MultipartCurrentETag
+--- PASS: TestConditionalPutHTTP_IfMatch_MultipartCurrentETag (0.06s)
+=== RUN   TestConditionalPutHTTP_WhitespaceAroundStarTolerated
+--- PASS: TestConditionalPutHTTP_WhitespaceAroundStarTolerated (0.01s)
+=== RUN   TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected
+=== RUN   TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-None-Match_not_a_bare_star
+=== RUN   TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_unterminated_quote
+=== RUN   TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_comma-separated_list
+=== RUN   TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_weak_validator
+=== RUN   TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_star
+=== RUN   TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_empty_quoted
+=== RUN   TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/both_headers_set
+--- PASS: TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected (0.01s)
+    --- PASS: TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-None-Match_not_a_bare_star (0.00s)
+    --- PASS: TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_unterminated_quote (0.00s)
+    --- PASS: TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_comma-separated_list (0.00s)
+    --- PASS: TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_weak_validator (0.00s)
+    --- PASS: TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_star (0.00s)
+    --- PASS: TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_empty_quoted (0.00s)
+    --- PASS: TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected/both_headers_set (0.00s)
+=== RUN   TestConditionalPutHTTP_UnconditionalPUTUnaffectedByM8F
+--- PASS: TestConditionalPutHTTP_UnconditionalPUTUnaffectedByM8F (0.02s)
+=== RUN   TestConditionalPut_ConcurrentCreateOnly_ExactlyOneWinner
+--- PASS: TestConditionalPut_ConcurrentCreateOnly_ExactlyOneWinner (0.02s)
+=== RUN   TestConditionalPut_ConcurrentIfMatchSameOldETag_ExactlyOneWinner
+--- PASS: TestConditionalPut_ConcurrentIfMatchSameOldETag_ExactlyOneWinner (0.02s)
+=== RUN   TestConditionalPutHTTP_ConcurrentCreateOnly_ExactlyOneWinnerOverRealHTTP
+--- PASS: TestConditionalPutHTTP_ConcurrentCreateOnly_ExactlyOneWinnerOverRealHTTP (0.02s)
+=== RUN   TestConditionalPut_StaleIfMatchLosesAfterInterveningOrdinaryPut
+--- PASS: TestConditionalPut_StaleIfMatchLosesAfterInterveningOrdinaryPut (0.02s)
+=== RUN   TestConditionalPut_StaleIfMatchLosesAfterDeleteRecreate
+--- PASS: TestConditionalPut_StaleIfMatchLosesAfterDeleteRecreate (0.02s)
+=== RUN   TestConditionalGetHTTP_IfMatch_MatchSucceeds
+--- PASS: TestConditionalGetHTTP_IfMatch_MatchSucceeds (0.02s)
+=== RUN   TestConditionalGetHTTP_IfMatch_MismatchFailsWith412
+--- PASS: TestConditionalGetHTTP_IfMatch_MismatchFailsWith412 (0.02s)
+=== RUN   TestConditionalHeadHTTP_IfMatch_MatchAndMismatch
+--- PASS: TestConditionalHeadHTTP_IfMatch_MatchAndMismatch (0.02s)
+=== RUN   TestConditionalGetHTTP_IfNoneMatch_MatchReturns304
+--- PASS: TestConditionalGetHTTP_IfNoneMatch_MatchReturns304 (0.02s)
+=== RUN   TestConditionalGetHTTP_IfNoneMatch_MismatchServesNormally
+--- PASS: TestConditionalGetHTTP_IfNoneMatch_MismatchServesNormally (0.02s)
+=== RUN   TestConditionalHeadHTTP_IfNoneMatch_MatchAndMismatch
+--- PASS: TestConditionalHeadHTTP_IfNoneMatch_MatchAndMismatch (0.02s)
+=== RUN   TestConditionalGetHTTP_RangeInteraction
+=== RUN   TestConditionalGetHTTP_RangeInteraction/If-Match_passes_+_Range
+=== RUN   TestConditionalGetHTTP_RangeInteraction/If-Match_fails_+_Range
+=== RUN   TestConditionalGetHTTP_RangeInteraction/If-None-Match_matches_+_Range
+--- PASS: TestConditionalGetHTTP_RangeInteraction (0.02s)
+    --- PASS: TestConditionalGetHTTP_RangeInteraction/If-Match_passes_+_Range (0.00s)
+    --- PASS: TestConditionalGetHTTP_RangeInteraction/If-Match_fails_+_Range (0.00s)
+    --- PASS: TestConditionalGetHTTP_RangeInteraction/If-None-Match_matches_+_Range (0.00s)
+=== RUN   TestConditionalGetHTTP_MissingObjectIgnoresCondition
+--- PASS: TestConditionalGetHTTP_MissingObjectIgnoresCondition (0.01s)
+=== RUN   TestConditionalGetHTTP_MultipartCurrentETag
+--- PASS: TestConditionalGetHTTP_MultipartCurrentETag (0.08s)
+=== RUN   TestConditionalGetHTTP_QuotedUnquotedAndCaseInsensitive
+--- PASS: TestConditionalGetHTTP_QuotedUnquotedAndCaseInsensitive (0.02s)
+=== RUN   TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected
+=== RUN   TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_unterminated_quote
+=== RUN   TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_comma_list
+=== RUN   TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_weak_validator
+=== RUN   TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_star
+=== RUN   TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-None-Match_star
+=== RUN   TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-None-Match_weak_validator
+--- PASS: TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected (0.02s)
+    --- PASS: TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_unterminated_quote (0.00s)
+    --- PASS: TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_comma_list (0.00s)
+    --- PASS: TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_weak_validator (0.00s)
+    --- PASS: TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-Match_star (0.00s)
+    --- PASS: TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-None-Match_star (0.00s)
+    --- PASS: TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected/If-None-Match_weak_validator (0.00s)
+=== RUN   TestConditionalGetHTTP_HistoricalETagIsNotCurrentForIfMatch
+--- PASS: TestConditionalGetHTTP_HistoricalETagIsNotCurrentForIfMatch (0.01s)
+=== RUN   TestCopyObjectHTTP_SourceIfMatch_MatchSucceeds
+--- PASS: TestCopyObjectHTTP_SourceIfMatch_MatchSucceeds (0.02s)
+=== RUN   TestCopyObjectHTTP_SourceIfMatch_MismatchFailsWith412
+--- PASS: TestCopyObjectHTTP_SourceIfMatch_MismatchFailsWith412 (0.01s)
+=== RUN   TestCopyObjectHTTP_SourceIfNoneMatch_MismatchSucceeds
+--- PASS: TestCopyObjectHTTP_SourceIfNoneMatch_MismatchSucceeds (0.01s)
+=== RUN   TestCopyObjectHTTP_SourceIfNoneMatch_MatchFailsWith412
+--- PASS: TestCopyObjectHTTP_SourceIfNoneMatch_MatchFailsWith412 (0.02s)
+=== RUN   TestCopyObjectHTTP_SourceIfMatch_SupersededHistoricalETagFails
+--- PASS: TestCopyObjectHTTP_SourceIfMatch_SupersededHistoricalETagFails (0.02s)
+=== RUN   TestCopyObjectHTTP_SourceIfMatch_WithMetadataReplaceDirective
+--- PASS: TestCopyObjectHTTP_SourceIfMatch_WithMetadataReplaceDirective (0.01s)
+=== RUN   TestCopyObjectHTTP_SourceConditionMalformedRejected
+--- PASS: TestCopyObjectHTTP_SourceConditionMalformedRejected (0.01s)
+=== RUN   TestCopyObject_SourceConditionUsesAtomicallyCapturedRevision
+--- PASS: TestCopyObject_SourceConditionUsesAtomicallyCapturedRevision (0.01s)
+PASS
+ok  	zeros3	57.626s

@@ -348,6 +348,82 @@ func ranges(ss []*stream) map[string]any {
 	return map[string]any{"ranges": len(rl.d), "range_p50_ms": rl.pct(.5), "range_p95_ms": rl.pct(.95), "range_p99_ms": rl.pct(.99), "range_bad": bad, "ranges_wall_ms": time.Since(t0).Milliseconds()}
 }
 
+var queryPath = flag.String("queries", "", "select mode: JSON list of {stream, kind, ranges:[[start,end),...]}")
+
+type selQuery struct {
+	Stream string     `json:"stream"`
+	Kind   string     `json:"kind"`
+	Ranges [][2]int64 `json:"ranges"`
+}
+
+// selectQueries runs directory-planned selective reads: each query is a list of stream byte
+// ranges (whole directory blocks); every fetched byte is checked against the original stream.
+func selectQueries(ss []*stream) map[string]any {
+	b, err := os.ReadFile(*queryPath)
+	must(err)
+	var qs []selQuery
+	must(json.Unmarshal(b, &qs))
+	type layout struct {
+		keys   []string
+		starts []int64
+		sizes  []int64
+		data   []byte
+	}
+	lay := map[string]*layout{}
+	for _, s := range ss {
+		keys, sizes := list(s.Name + "/")
+		st := make([]int64, len(keys))
+		var acc int64
+		for i := range keys {
+			st[i] = acc
+			acc += sizes[i]
+		}
+		data, err := os.ReadFile(s.File)
+		must(err)
+		lay[s.Name] = &layout{keys, st, sizes, data}
+	}
+	per := map[string]*lat{}
+	bad := 0
+	var bytesGot int64
+	r0 := nReq.Load()
+	t0 := time.Now()
+	for _, q := range qs {
+		L := lay[q.Stream]
+		if L == nil {
+			continue
+		}
+		tq := time.Now()
+		for _, rg := range q.Ranges {
+			off, end := rg[0], rg[1]
+			var got []byte
+			for off2 := off; off2 < end; {
+				i := sort.Search(len(L.starts), func(i int) bool { return L.starts[i] > off2 }) - 1
+				lo := off2 - L.starts[i]
+				hi := min(L.sizes[i], end-L.starts[i])
+				resp, b, _ := do("GET", L.keys[i], "", nil, map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", lo, hi-1)})
+				if resp.StatusCode != 206 && resp.StatusCode != 200 {
+					must(fmt.Errorf("select range %d", resp.StatusCode))
+				}
+				got = append(got, b...)
+				off2 = L.starts[i] + hi
+			}
+			bytesGot += int64(len(got))
+			if !bytes.Equal(got, L.data[off:end]) {
+				bad++
+			}
+		}
+		if per[q.Kind] == nil {
+			per[q.Kind] = &lat{}
+		}
+		per[q.Kind].add(time.Since(tq))
+	}
+	out := map[string]any{"select_wall_ms": time.Since(t0).Milliseconds(), "select_bad": bad, "select_bytes": bytesGot, "select_requests": nReq.Load() - r0}
+	for k, l := range per {
+		out["q_"+k+"_p50_ms"], out["q_"+k+"_p95_ms"], out["q_"+k+"_p99_ms"], out["q_"+k+"_n"] = l.pct(.5), l.pct(.95), l.pct(.99), len(l.d)
+	}
+	return out
+}
+
 // maint requests one online maintenance pass and waits until the pass count rises.
 func maint() map[string]any {
 	raw := func(method string) map[string]any {
@@ -405,6 +481,8 @@ func main() {
 		r = ranges(ss)
 	case "maint":
 		r = maint()
+	case "select":
+		r = selectQueries(ss)
 	}
 	for k, v := range r {
 		out[k] = v

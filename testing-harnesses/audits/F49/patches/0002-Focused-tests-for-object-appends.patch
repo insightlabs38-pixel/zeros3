@@ -1,0 +1,626 @@
+From 16c622c9526a3b82166a6f4398f1b8abca85df11 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Tue, 22 Dec 2026 15:47:41 +0000
+Subject: [PATCH 2/3] Focused tests for object appends
+
+Exact bytes, digests and canonical chunk boundaries after every append,
+offset and precondition refusals, one winner per offset, no history row,
+snapshots, retention and maintenance, reopen, and kills around commit.
+---
+ zeros3_f49_test.go | 604 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 604 insertions(+)
+ create mode 100644 zeros3_f49_test.go
+
+diff --git a/zeros3_f49_test.go b/zeros3_f49_test.go
+new file mode 100644
+index 000000000..43cd3211c
+--- /dev/null
++++ b/zeros3_f49_test.go
+@@ -0,0 +1,604 @@
++package main
++
++// F49: PutObject append (x-amz-write-offset-bytes). Exact bytes, digests and chunk invariants
++// after every append; offset and precondition refusals; one winner among racing appends; no
++// history row per append; snapshots and maintenance keep exact prefixes; reopen (cold digest
++// cache); a crash between manifest publication and the commit leaves the object unchanged.
++
++import (
++	"bytes"
++	"crypto/md5"
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"io"
++	"math/rand"
++	"net/http"
++	"net/http/httptest"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"sync"
++	"syscall"
++	"testing"
++	"time"
++)
++
++type f49Lab struct {
++	t      *testing.T
++	srv    *Server
++	ts     *httptest.Server
++	signer testSigner
++}
++
++func newF49Lab(t *testing.T, store *Store) *f49Lab {
++	t.Helper()
++	srv, signer := newTestServerAndSignerFor(t, store)
++	ts := httptest.NewServer(srv)
++	t.Cleanup(ts.Close)
++	l := &f49Lab{t: t, srv: srv, ts: ts, signer: signer}
++	_ = doCreateBucket(t, ts.Client(), ts.URL, signer, "b")
++	return l
++}
++
++func (l *f49Lab) do(method, key string, body []byte, hdr map[string]string) (int, string, http.Header) {
++	l.t.Helper()
++	resp := doSignedRequest(l.t, l.ts.Client(), l.ts.URL, l.signer, method, "/b/"+key, body, hdr)
++	defer resp.Body.Close()
++	b, _ := io.ReadAll(resp.Body)
++	return resp.StatusCode, string(b), resp.Header
++}
++
++func (l *f49Lab) appendAt(key string, off int64, body []byte, extra map[string]string) (int, string, http.Header) {
++	h := map[string]string{"x-amz-write-offset-bytes": strconv.FormatInt(off, 10)}
++	for k, v := range extra {
++		h[k] = v
++	}
++	return l.do(http.MethodPut, key, body, h)
++}
++
++func (l *f49Lab) get(key string) []byte {
++	l.t.Helper()
++	code, body, _ := l.do(http.MethodGet, key, nil, nil)
++	if code != http.StatusOK {
++		l.t.Fatalf("GET %s: %d %s", key, code, body)
++	}
++	return []byte(body)
++}
++
++// f49CanonCuts is the CDC v1 cut list of data (ends of every chunk a single PUT would store).
++func f49CanonCuts(data []byte) []int64 {
++	var cuts []int64
++	var off int64
++	for int(off) < len(data) {
++		n := findCDCBoundary(data[off:])
++		off += int64(n)
++		cuts = append(cuts, off)
++	}
++	return cuts
++}
++
++// f49Check proves the stored root of key against want: bytes, size, object SHA-256, MD5 ETag,
++// chunk lengths, bounded provisional pieces and canonical boundaries before them.
++func (l *f49Lab) check(key string, want []byte) {
++	l.t.Helper()
++	if got := l.get(key); !bytes.Equal(got, want) {
++		l.t.Fatalf("%s: content differs (%d vs %d bytes)", key, len(got), len(want))
++	}
++	entry, sm, err := l.srv.store.headServed("b", key)
++	if err != nil {
++		l.t.Fatal(err)
++	}
++	sum, md := sha256.Sum256(want), md5.Sum(want)
++	if entry.size != int64(len(want)) || sm.man.ObjectSHA256 != hex.EncodeToString(sum[:]) || entry.etag != hex.EncodeToString(md[:]) {
++		l.t.Fatalf("%s: size/sha/etag mismatch: %d %s %s", key, entry.size, sm.man.ObjectSHA256, entry.etag)
++	}
++	n := sm.chunkCount()
++	t := n
++	for t > 0 && sm.length(t-1) < cdcMinChunkSize {
++		t--
++	}
++	if pieces := n - t; pieces > appendRunPieces+1 {
++		l.t.Fatalf("%s: %d trailing provisional chunks", key, pieces)
++	}
++	var stable int64 // boundaries up to the start of the last large chunk are canonical
++	if t >= 2 {
++		stable = sm.ends[t-2]
++	}
++	canon := map[int64]bool{}
++	for _, c := range f49CanonCuts(want) {
++		if c <= stable {
++			canon[c] = true
++		}
++	}
++	for i := 0; i < n; i++ {
++		if sm.length(i) < 1 || sm.length(i) > cdcMaxChunkSize {
++			l.t.Fatalf("%s: chunk %d length %d", key, i, sm.length(i))
++		}
++		if e := sm.ends[i]; e <= stable {
++			if !canon[e] {
++				l.t.Fatalf("%s: boundary %d before the provisional pieces is not a CDC cut", key, e)
++			}
++			delete(canon, e)
++		}
++	}
++	if len(canon) != 0 {
++		l.t.Fatalf("%s: %d canonical cuts missing before the provisional pieces", key, len(canon))
++	}
++}
++
++func f49Bytes(r *rand.Rand, n int, text bool) []byte {
++	b := make([]byte, n)
++	if !text {
++		r.Read(b)
++		return b
++	}
++	words := []string{"GET /index.html ", "200 ", "INFO dfs.DataNode ", "blk_", "PacketResponder ", "terminating\n", "10.250.19.102 "}
++	var buf bytes.Buffer
++	for buf.Len() < n {
++		buf.WriteString(words[r.Intn(len(words))])
++		buf.WriteString(strconv.Itoa(r.Intn(100000)))
++	}
++	return buf.Bytes()[:n]
++}
++
++func TestF49AppendExactness(t *testing.T) {
++	store := newTestStore(t)
++	l := newF49Lab(t, store)
++	r := rand.New(rand.NewSource(49))
++	for _, kind := range []string{"text", "random"} {
++		key := "s/" + kind
++		var want []byte
++		sizes := []int{0, 1, 170, 4095, 16 << 10, 70 << 10, 3, 300 << 10, 1 << 20}
++		for i := 0; i < 220; i++ {
++			n := sizes[r.Intn(len(sizes))]
++			if i%3 != 0 {
++				n = 1 + r.Intn(400)
++			}
++			body := f49Bytes(r, n, kind == "text")
++			hdr := map[string]string{}
++			if len(want) == 0 {
++				hdr["If-None-Match"] = "*"
++			}
++			code, msg, h := l.appendAt(key, int64(len(want)), body, hdr)
++			if len(want) == 0 && n == 0 && code == http.StatusOK {
++				// an empty first append creates an empty object
++			}
++			if code != http.StatusOK {
++				t.Fatalf("append %d (%d bytes at %d): %d %s", i, n, len(want), code, msg)
++			}
++			want = append(want, body...)
++			md := md5.Sum(want)
++			if strings.Trim(h.Get("Etag"), `"`) != hex.EncodeToString(md[:]) {
++				t.Fatalf("append %d: response ETag %s", i, h.Get("Etag"))
++			}
++			if i%10 == 0 || n > 16<<10 {
++				l.check(key, want)
++			}
++		}
++		l.check(key, want)
++		// range reads over the provisional pieces and older chunks
++		for j := 0; j < 50; j++ {
++			a := r.Intn(len(want))
++			b := min(len(want), a+1+r.Intn(70000))
++			code, body, _ := l.do(http.MethodGet, key, nil, map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", a, b-1)})
++			if code != http.StatusPartialContent || body != string(want[a:b]) {
++				t.Fatalf("range %d-%d: %d", a, b-1, code)
++			}
++		}
++	}
++	vr, err := store.Verify(true)
++	if err != nil || !vr.OK() {
++		t.Fatalf("verify -deep: %v %+v", err, vr)
++	}
++}
++
++func TestF49AppendRefusals(t *testing.T) {
++	l := newF49Lab(t, newTestStore(t))
++	if code, msg, _ := l.appendAt("k", 5, []byte("x"), nil); code != http.StatusBadRequest || !strings.Contains(msg, "InvalidWriteOffset") {
++		t.Fatalf("absent object, offset 5: %d %s", code, msg)
++	}
++	for _, bad := range []string{"-1", "abc", "+3", "01", "1.0"} {
++		if code, msg, _ := l.do(http.MethodPut, "k", []byte("x"), map[string]string{"x-amz-write-offset-bytes": bad}); code != http.StatusBadRequest || !strings.Contains(msg, "InvalidArgument") {
++			t.Fatalf("offset %q: %d %s", bad, code, msg)
++		}
++	}
++	if code, msg, _ := l.appendAt("k", 0, []byte("hello"), nil); code != http.StatusOK {
++		t.Fatalf("create at 0: %d %s", code, msg)
++	}
++	for _, off := range []int64{0, 4, 6} {
++		if code, msg, _ := l.appendAt("k", off, []byte("x"), nil); code != http.StatusBadRequest || !strings.Contains(msg, "InvalidWriteOffset") {
++			t.Fatalf("offset %d on 5 bytes: %d %s", off, code, msg)
++		}
++	}
++	if code, _, _ := l.appendAt("k", 5, []byte("x"), map[string]string{"If-None-Match": "*"}); code != http.StatusPreconditionFailed {
++		t.Fatalf("If-None-Match * on an existing object: %d", code)
++	}
++	if code, _, _ := l.appendAt("k", 5, []byte("x"), map[string]string{"If-Match": `"0123456789abcdef0123456789abcdef"`}); code != http.StatusPreconditionFailed {
++		t.Fatalf("If-Match mismatch: %d", code)
++	}
++	md := md5.Sum([]byte("hello"))
++	if code, msg, _ := l.appendAt("k", 5, []byte(" world"), map[string]string{"If-Match": `"` + hex.EncodeToString(md[:]) + `"`}); code != http.StatusOK {
++		t.Fatalf("If-Match current: %d %s", code, msg)
++	}
++	// Content-MD5 of the body (not the object) is checked; a bad one changes nothing.
++	if code, _, _ := l.appendAt("k", 11, []byte("!"), map[string]string{"Content-MD5": "AAAAAAAAAAAAAAAAAAAAAA=="}); code != http.StatusBadRequest {
++		t.Fatalf("bad Content-MD5: %d", code)
++	}
++	l.check("k", []byte("hello world"))
++}
++
++func TestF49AppendRaceOneWinner(t *testing.T) {
++	l := newF49Lab(t, newTestStore(t))
++	base := bytes.Repeat([]byte("base line\n"), 3000)
++	if code, msg, _ := l.appendAt("k", 0, base, nil); code != http.StatusOK {
++		t.Fatalf("%d %s", code, msg)
++	}
++	for round := 0; round < 5; round++ {
++		cur := l.get("k")
++		var wg sync.WaitGroup
++		codes := make([]int, 8)
++		bodies := make([][]byte, 8)
++		for i := range codes {
++			bodies[i] = []byte(fmt.Sprintf("round %d writer %d %s\n", round, i, strings.Repeat("z", i*700)))
++			wg.Add(1)
++			go func(i int) {
++				defer wg.Done()
++				codes[i], _, _ = l.appendAt("k", int64(len(cur)), bodies[i], nil)
++			}(i)
++		}
++		wg.Wait()
++		winner := -1
++		for i, c := range codes {
++			switch c {
++			case http.StatusOK:
++				if winner >= 0 {
++					t.Fatalf("round %d: two appends at one offset succeeded", round)
++				}
++				winner = i
++			case http.StatusBadRequest:
++			default:
++				t.Fatalf("round %d writer %d: status %d", round, i, c)
++			}
++		}
++		if winner < 0 {
++			t.Fatalf("round %d: no append succeeded", round)
++		}
++		l.check("k", append(cur, bodies[winner]...))
++	}
++}
++
++func TestF49AppendKeepsNoHistoryRow(t *testing.T) {
++	store := newTestStore(t)
++	l := newF49Lab(t, store)
++	var want []byte
++	for i := 0; i < 40; i++ {
++		body := []byte(fmt.Sprintf("record %d\n", i))
++		if code, msg, _ := l.appendAt("k", int64(len(want)), body, nil); code != http.StatusOK {
++			t.Fatalf("%d %s", code, msg)
++		}
++		want = append(want, body...)
++	}
++	hist, err := store.snapshotHistory()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if len(hist) != 0 {
++		t.Fatalf("appends archived %d history versions", len(hist))
++	}
++	if code, _, _ := l.do(http.MethodPut, "k", []byte("replaced"), nil); code != http.StatusOK {
++		t.Fatal("overwrite")
++	}
++	if hist, _ = store.snapshotHistory(); len(hist) != 1 || hist[0].entry.size != int64(len(want)) {
++		t.Fatalf("an ordinary overwrite after appends archives the appended version: %+v", hist)
++	}
++}
++
++// f49ReadSnapshot reads key from snapshot id through the snapshot's pinned manifest.
++func f49ReadSnapshot(t *testing.T, s *Store, id, key string) []byte {
++	t.Helper()
++	d, err := s.readSnapshot(id)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, e := range d.Entries {
++		if e.Key != key {
++			continue
++		}
++		sum, err := decodeHexSHA256(e.ManifestSHA256)
++		if err != nil {
++			t.Fatal(err)
++		}
++		sm, err := s.servedManifest(e.ManifestUUID, sum)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if e.Size == 0 {
++			return nil
++		}
++		rd := s.openServedReader(sm, byteRange{0, e.Size - 1})
++		defer rd.close()
++		var out []byte
++		for {
++			b, err := rd.next()
++			out = append(out, b...)
++			if err == io.EOF {
++				return out
++			}
++			if err != nil {
++				t.Fatal(err)
++			}
++		}
++	}
++	t.Fatalf("snapshot %s has no %s", id, key)
++	return nil
++}
++
++func TestF49AppendSnapshotMaintenanceReopen(t *testing.T) {
++	dir := t.TempDir()
++	store, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	l := newF49Lab(t, store)
++	r := rand.New(rand.NewSource(4949))
++	var want []byte
++	var snaps []string
++	var prefixes [][]byte
++	for i := 0; i < 300; i++ {
++		body := f49Bytes(r, 1+r.Intn(900), true)
++		if code, msg, _ := l.appendAt("log", int64(len(want)), body, nil); code != http.StatusOK {
++			t.Fatalf("%d %s", code, msg)
++		}
++		want = append(want, body...)
++		if i%100 == 50 {
++			entries, err := store.captureSnapshotEntries("b", "")
++			if err != nil {
++				t.Fatal(err)
++			}
++			d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}
++			if err := store.publishSnapshot(d); err != nil {
++				t.Fatal(err)
++			}
++			snaps, prefixes = append(snaps, d.SnapshotID), append(prefixes, append([]byte(nil), want...))
++		}
++	}
++	l.ts.Close()
++	store.Close()
++	// Offline maintenance: unreferenced manifests and pieces go, pinned prefixes stay.
++	if _, err := gcCollect(dir, true); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := compactStore(dir, defaultCompactOptions()); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := repackStore(dir, repackOptions{Tier: "all", TargetBytes: defaultPackTargetBytes, MaxLivePercent: defaultRepackMaxLivePercent, Compress: true, Recompress: true}); err != nil {
++		t.Fatal(err)
++	}
++	store2, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { store2.Close() })
++	for i, id := range snaps {
++		if got := f49ReadSnapshot(t, store2, id, "log"); !bytes.Equal(got, prefixes[i]) {
++			t.Fatalf("snapshot %d: prefix differs after maintenance", i)
++		}
++	}
++	l2 := newF49Lab(t, store2)
++	l2.check("log", want)
++	// The digest cache is cold after the reopen: the next append rereads and checks the base.
++	for i := 0; i < 20; i++ {
++		body := f49Bytes(r, 1+r.Intn(3000), true)
++		if code, msg, _ := l2.appendAt("log", int64(len(want)), body, nil); code != http.StatusOK {
++			t.Fatalf("after reopen: %d %s", code, msg)
++		}
++		want = append(want, body...)
++	}
++	l2.check("log", want)
++	vr, err := store2.Verify(true)
++	if err != nil || !vr.OK() {
++		t.Fatalf("verify -deep: %v %+v", err, vr)
++	}
++}
++
++// TestF49HelperProcess is the child of TestF49AppendKilled: it appends one body and is killed at
++// the named publication point.
++func TestF49HelperProcess(t *testing.T) {
++	dir := os.Getenv("F49_HELPER_DIR")
++	if dir == "" {
++		return
++	}
++	point := os.Getenv("F49_HELPER_POINT")
++	testHook = func(p string) {
++		if p == point {
++			syscall.Kill(os.Getpid(), syscall.SIGKILL)
++		}
++	}
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	body, _ := os.ReadFile(filepath.Join(dir, "..", "body"))
++	off, _ := strconv.ParseInt(os.Getenv("F49_HELPER_OFF"), 10, 64)
++	if _, err := s.appendIngestCommitForTest("k", off, body); err != nil {
++		t.Fatal(err)
++	}
++	s.Close()
++}
++
++// A process killed after the new manifest is published but before the root commit leaves the
++// object as it was; killed after the journal sync (reply lost) it holds the append. Either
++// way a retry at the old offset is answered exactly: success where nothing landed, otherwise
++// 400 InvalidWriteOffset, after which a client finds its body at the old offset.
++func TestF49AppendKilled(t *testing.T) {
++	for _, point := range []string{hookAfterManifestPublished, hookAfterJournalSync} {
++		t.Run(point, func(t *testing.T) {
++			root := t.TempDir()
++			dir := filepath.Join(root, "store")
++			s, err := OpenStore(dir)
++			if err != nil {
++				t.Fatal(err)
++			}
++			l := newF49Lab(t, s)
++			base := bytes.Repeat([]byte("0123456789abcdef\n"), 500)
++			if code, _, _ := l.appendAt("k", 0, base, nil); code != http.StatusOK {
++				t.Fatal("create")
++			}
++			l.ts.Close()
++			s.Close()
++			body := []byte("tail record\n")
++			if err := os.WriteFile(filepath.Join(root, "body"), body, 0o644); err != nil {
++				t.Fatal(err)
++			}
++			cmd := exec.Command(os.Args[0], "-test.run=^TestF49HelperProcess$")
++			cmd.Env = append(os.Environ(), "F49_HELPER_DIR="+dir, "F49_HELPER_POINT="+point, "F49_HELPER_OFF="+strconv.Itoa(len(base)))
++			out, err := cmd.CombinedOutput()
++			var ee *exec.ExitError
++			if !errors.As(err, &ee) || !ee.Sys().(syscall.WaitStatus).Signaled() {
++				t.Fatalf("child was not killed at %s: %v\n%s", point, err, out)
++			}
++			s2, err := OpenStore(dir)
++			if err != nil {
++				t.Fatal(err)
++			}
++			t.Cleanup(func() { s2.Close() })
++			l2 := newF49Lab(t, s2)
++			full := append(append([]byte(nil), base...), body...)
++			code, msg, _ := l2.appendAt("k", int64(len(base)), body, nil)
++			switch point {
++			case hookAfterManifestPublished:
++				if code != http.StatusOK {
++					t.Fatalf("retry after a cut before the commit: %d %s", code, msg)
++				}
++			case hookAfterJournalSync:
++				if code != http.StatusBadRequest || !strings.Contains(msg, "InvalidWriteOffset") {
++					t.Fatalf("retry after a committed cut: %d %s", code, msg)
++				}
++				c2, got, _ := l2.do(http.MethodGet, "k", nil, map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", len(base), len(full)-1)})
++				if c2 != http.StatusPartialContent || got != string(body) {
++					t.Fatalf("the committed append is not at its offset: %d", c2)
++				}
++			}
++			l2.check("k", full)
++			vr, err := s2.Verify(true)
++			if err != nil || !vr.OK() {
++				t.Fatalf("verify -deep: %v %+v", err, vr)
++			}
++		})
++	}
++}
++
++// appendIngestCommitForTest runs the append path in process, outside an HTTP handler.
++func (s *Store) appendIngestCommitForTest(key string, off int64, body []byte) (*objectEntry, error) {
++	cur, sm, err := s.headServed("b", key)
++	if err != nil {
++		return nil, err
++	}
++	if cur.size != off {
++		return nil, errInvalidWriteOffset
++	}
++	req := httptest.NewRequest(http.MethodPut, "/b/"+key, bytes.NewReader(body))
++	return s.appendIngestCommit(httptest.NewRecorder(), req, "b", key, payloadCheck{}, putCondition{}, cur, sm)
++}
++
++// A stream as rolled segment objects: retention deletes and prunes the oldest segments, a
++// snapshot taken before keeps them exactly, collection reclaims nothing the snapshot or the
++// current segments name, and the active segment keeps taking appends after the reopen.
++func TestF49StreamSegmentsRetentionSnapshot(t *testing.T) {
++	dir := t.TempDir()
++	store, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	l := newF49Lab(t, store)
++	r := rand.New(rand.NewSource(4901))
++	const roll = 32 << 10
++	segs := map[string][]byte{}
++	seg := 0
++	key := func(n int) string { return fmt.Sprintf("stream/%08d", n) }
++	for i := 0; i < 600; i++ {
++		body := f49Bytes(r, 50+r.Intn(400), true)
++		k := key(seg)
++		if code, msg, _ := l.appendAt(k, int64(len(segs[k])), body, nil); code != http.StatusOK {
++			t.Fatalf("%d %s", code, msg)
++		}
++		segs[k] = append(segs[k], body...)
++		if len(segs[k]) >= roll {
++			seg++
++		}
++	}
++	if seg < 3 {
++		t.Fatalf("only %d sealed segments", seg)
++	}
++	entries, err := store.captureSnapshotEntries("b", "stream")
++	if err != nil {
++		t.Fatal(err)
++	}
++	snap := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(), SourceBucket: "b", SourcePrefix: "stream", Entries: entries}
++	if err := store.publishSnapshot(snap); err != nil {
++		t.Fatal(err)
++	}
++	before := map[string][]byte{}
++	for k, v := range segs {
++		before[k] = append([]byte(nil), v...)
++	}
++	// retention: the two oldest segments go, and their history is pruned
++	for _, n := range []int{0, 1} {
++		if code, _, _ := l.do(http.MethodDelete, key(n), nil, nil); code != http.StatusNoContent && code != http.StatusOK {
++			t.Fatalf("delete %s: %d", key(n), code)
++		}
++		delete(segs, key(n))
++	}
++	keep := 0
++	res, err := store.PlanHistoryPrune(historyPruneOptions{Bucket: "b", Prefix: "stream/", KeepLast: &keep})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if len(res.Versions) != 2 {
++		t.Fatalf("history to prune: %d versions, want the 2 deleted segments only", len(res.Versions))
++	}
++	if err := store.ApplyHistoryPrune(&res); err != nil {
++		t.Fatal(err)
++	}
++	l.ts.Close()
++	store.Close()
++	if _, err := gcCollect(dir, true); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := compactStore(dir, defaultCompactOptions()); err != nil {
++		t.Fatal(err)
++	}
++	store2, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { store2.Close() })
++	for k, v := range before {
++		if got := f49ReadSnapshot(t, store2, snap.SnapshotID, k); !bytes.Equal(got, v) {
++			t.Fatalf("snapshot %s differs after retention and collection", k)
++		}
++	}
++	l2 := newF49Lab(t, store2)
++	for n := 0; n < 2; n++ {
++		if code, _, _ := l2.do(http.MethodGet, key(n), nil, nil); code != http.StatusNotFound {
++			t.Fatalf("retired segment %s still served: %d", key(n), code)
++		}
++	}
++	k := key(seg)
++	body := []byte("after reopen\n")
++	if code, msg, _ := l2.appendAt(k, int64(len(segs[k])), body, nil); code != http.StatusOK {
++		t.Fatalf("append after reopen: %d %s", code, msg)
++	}
++	segs[k] = append(segs[k], body...)
++	for k, v := range segs {
++		l2.check(k, v)
++	}
++	vr, err := store2.Verify(true)
++	if err != nil || !vr.OK() {
++		t.Fatalf("verify -deep: %v %+v", err, vr)
++	}
++}
+-- 
+2.43.0
+

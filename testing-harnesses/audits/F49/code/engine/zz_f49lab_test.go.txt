@@ -1,0 +1,80 @@
+//go:build f49lab
+
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"net/http"
+	"os"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+// TestF49LabAmplification decomposes the bytes an append writes: new chunk bytes, manifest bytes.
+func TestF49LabAmplification(t *testing.T) {
+	data, err := os.ReadFile(os.Getenv("F49_FILE"))
+	if err != nil {
+		t.Skip(err)
+	}
+	store := newTestStore(t)
+	if os.Getenv("F49_JSON") != "" {
+		store.writeBinaryManifests = false
+	}
+	if v, err := strconv.Atoi(os.Getenv("F49_K")); err == nil {
+		appendLab.pieces = v
+	}
+	appendLab.noLast = os.Getenv("F49_NOLAST") != ""
+	l := newF49Lab(t, store)
+	lines := bytes.SplitAfter(data, []byte("\n"))
+	var off int64
+	var chunkBytes, manBytes, appends, consol int64
+	for _, ln := range lines {
+		if len(ln) == 0 {
+			continue
+		}
+		before, sm0, _ := store.headServed("b", "k")
+		if code, msg, _ := l.appendAt("k", off, ln, nil); code != http.StatusOK {
+			t.Fatalf("%d %s", code, msg)
+		}
+		off += int64(len(ln))
+		_, sm, _ := store.headServed("b", "k")
+		man := sm.manifest()
+		mb, _ := store.marshalManifest(man)
+		manBytes += int64(len(mb))
+		// new chunks: those not in the previous manifest
+		old := map[string]bool{}
+		if before != nil {
+			for _, c := range sm0.manifest().Chunks {
+				old[c.SHA256] = true
+			}
+		}
+		n := 0
+		for _, c := range man.Chunks {
+			if !old[c.SHA256] {
+				chunkBytes += c.Length
+				n++
+			}
+		}
+		if n > 1 || (before != nil && sm.chunkCount() < sm0.chunkCount()+1) {
+			consol++
+		}
+		appends++
+	}
+	_, sm, _ := store.headServed("b", "k")
+	canon := map[int64]bool{}
+	for _, c := range f49CanonCuts(data[:off]) {
+		canon[c] = true
+	}
+	shared := int64(0)
+	for i := 0; i < sm.chunkCount(); i++ {
+		if canon[sm.ends[i]] && (i == 0 || canon[sm.ends[i-1]]) {
+			shared += sm.length(i)
+		}
+	}
+	fmt.Printf("F49AMP K=%d noLast=%v canonicalBytes=%.3f ", appendLab.pieces, appendLab.noLast, float64(shared)/float64(off))
+	fmt.Printf("F49AMP file=%s appends=%d logical=%d chunks=%d newChunkBytes=%d manifestBytes=%d consolidations=%d perAppend chunk=%.0f man=%.0f\n",
+		strings.TrimPrefix(os.Getenv("F49_FILE"), "/home/user/f49data/"), appends, off, sm.chunkCount(), chunkBytes, manBytes, consol,
+		float64(chunkBytes)/float64(appends), float64(manBytes)/float64(appends))
+}

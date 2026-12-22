@@ -1,5 +1,19 @@
+From b79695b11f3231e9d14405e67be44d421ef253f0 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Tue, 22 Dec 2026 15:47:41 +0000
+Subject: [PATCH 1/3] Append to an object with x-amz-write-offset-bytes
+
+PutObject with the S3 Express append header adds the body after the
+current object, conditional on the exact base root. The extended root
+is an ordinary manifest (whole-object SHA-256 and MD5 continued from
+cached digest states), committed without archiving the base. Small
+bodies are bounded provisional pieces, rechunked by CDC in runs.
+---
+ zeros3.go | 389 +++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 385 insertions(+), 4 deletions(-)
+
 diff --git a/zeros3.go b/zeros3.go
-index ed6336f93..cb1f32f7c 100644
+index ed6336f93..8fe0c1efe 100644
 --- a/zeros3.go
 +++ b/zeros3.go
 @@ -22021,6 +22021,7 @@ type multipartUpload struct {
@@ -60,7 +74,7 @@ index ed6336f93..cb1f32f7c 100644
  
  	contentType := r.Header.Get("Content-Type")
  	if contentType == "" {
-@@ -33288,6 +33299,367 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
+@@ -33288,6 +33299,372 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
  	fireTestHook(hookAfterAck)
  }
  
@@ -321,7 +335,10 @@ index ed6336f93..cb1f32f7c 100644
 +	var keep []chunkRef
 +	var regionStart int64
 +	if sm != nil {
-+		keep = sm.manifest().Chunks[:t]
++		keep = make([]chunkRef, t, t+4)
++		for i := range keep {
++			keep[i] = chunkRef{SHA256: hex.EncodeToString(sm.sums[i*32 : i*32+32]), Length: sm.length(i)}
++		}
 +		if t > 0 {
 +			regionStart = sm.ends[t-1]
 +		}
@@ -350,7 +367,7 @@ index ed6336f93..cb1f32f7c 100644
 +		defer rd.close()
 +		src = io.MultiReader(&objectReaderIO{rd: rd}, body)
 +	}
-+	ing, err := s.ingestStream(src, false, ingestOptions{size: streamSize})
++	ing, err := s.ingestStream(src, false, ingestOptions{size: streamSize, overlapFlush: true})
 +	if err != nil {
 +		return nil, err
 +	}
@@ -397,7 +414,7 @@ index ed6336f93..cb1f32f7c 100644
 +			}
 +		}
 +	}
-+	chunks := append(keep[:len(keep):len(keep)], ing.chunks...)
++	chunks := append(keep, ing.chunks...)
 +	man := buildManifestV1FromRefs(chunks, total, osum, hex.EncodeToString(omd5[:]), contentType, metadata)
 +	base := cur
 +	entry, _, err := s.publish(publicationIntent{bucket: bucket, key: key, man: man, ingested: &ing, check: func(now *objectEntry, exists bool) error {
@@ -422,13 +439,15 @@ index ed6336f93..cb1f32f7c 100644
 +		return nil, err
 +	}
 +	s.appendStates.put(&appendDigests{sum: entry.manifestSHA256, sha: shaState, md5: md5State})
++	// The next append reads this root: serve it the manifest just written instead of rereading and parsing it.
++	s.mcache.get(entry.manifestSHA256, entry.manifestUUID, func() (*servedManifest, error) { return newServedManifest(man, entry.manifestSHA256) })
 +	return entry, nil
 +}
 +
  // writeObjectHeaders sets every header a GET/HEAD response shares: cached
  // namespace fields (Content-Type/ETag/Content-Length) plus the metadata
  // and creation time carried in the object's manifest.
-@@ -62983,6 +63355,9 @@ type syncDiscoveryResponse struct {
+@@ -62983,6 +63360,9 @@ type syncDiscoveryResponse struct {
  	// NamespaceBatchEpoch names this server instance for its retries. Absent: per-entry forks and restores.
  	NamespaceBatch      int    `json:"namespace_batch,omitempty"`
  	NamespaceBatchEpoch string `json:"namespace_batch_epoch,omitempty"`
@@ -438,7 +457,7 @@ index ed6336f93..cb1f32f7c 100644
  }
  
  // syncChunkDescriptor unambiguously identifies one expected chunk: its
-@@ -64278,6 +64653,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
+@@ -64278,6 +64658,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
  	d.AuthorityImportBatch, d.AuthorityImportBatchBytes = maxAuthImportBatchItems, maxAuthImportBatchBytes
  	d.CommitSnapshotWitness = true
  	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
@@ -446,3 +465,6 @@ index ed6336f93..cb1f32f7c 100644
  	writeSyncJSON(w, http.StatusOK, d)
  }
  
+-- 
+2.43.0
+

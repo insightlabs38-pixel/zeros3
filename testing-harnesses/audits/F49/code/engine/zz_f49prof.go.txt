@@ -1,0 +1,15 @@
+//go:build f49prof
+
+package main
+
+import (
+	"net/http"
+	_ "net/http/pprof"
+	"os"
+)
+
+func init() {
+	if a := os.Getenv("F49_PPROF"); a != "" {
+		go http.ListenAndServe(a, nil)
+	}
+}

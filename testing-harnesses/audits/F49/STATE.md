@@ -10,20 +10,21 @@ exited 1 on two test-only failures, gate not rerun). DF132-DF135 branches are ac
 Predecessor: F48_COMPLETE 2626992be on audit/f48-fenced-publication-recovery, lease released 2026-12-22T14:42:07Z,
 author/committer insightlabs38-pixel; verified 2026-12-22T14:44:24Z.
 
-## Checkpoint (dev, 2026-12-22 ~15:20Z)
-- Data (not in repo, scratch /home/user/f49data): NAB numenta/NAB@ea702d75 data/, loghub logpai/loghub@dd61d095 *_2k.log,
-  elastic/examples@6d86454e Common Data Formats/{apache_logs,nginx_logs}. Split frozen before any measurement:
-  dev = loghub Apache HDFS Hadoop Linux OpenSSH Spark Zookeeper BGL + elastic apache_logs; NAB realAWSCloudwatch, realKnownCause.
-  holdout = loghub Android HPC HealthApp Mac OpenStack Proxifier Thunderbird Windows + elastic nginx_logs; NAB realTraffic,
-  realTweets, realAdExchange. NAB artificial* = synthetic control only.
-- code/client (Go SigV4 client, arms obj|append|rewrite|locallog), code/drv/run_arm.py (fresh server per run, server CPU from
-  /proc, alloc by st_blocks, online maintenance pass, exact restore, random 4 KiB ranges, offline gc+compact+repack, verify -deep).
-- raw/dev/costmap-pin.jsonl: pin cost map. Settled bytes vs local-log floor 0.50 MB: obj per line 8.9 MB (18x), per 16 lines
-  1.23 MB (2.5x), per 256 lines 0.57 MB (1.15x); overwrite-in-place retains every version (17.8 MB).
-- patches/wip-append.diff: candidate PutObject append (x-amz-write-offset-bytes), unarchived extend commit, bounded
-  provisional pieces, digest-state cache. Builds; smoke exact. Not yet tested or measured.
-- Finding: journal frames are permanent (~76 B per commit sealed); no journal truncation exists.
+## Checkpoint (dev, 2026-12-22 ~16:00Z)
+- Data (scratch /home/user/f49data, not in repo): NAB numenta/NAB@ea702d75 data/, loghub logpai/loghub@dd61d095 *_2k.log (+
+  structured CSV for declared time/series), elastic/examples@6d86454e Common Data Formats/{apache_logs,nginx_logs}. Split
+  frozen before any measurement: dev = loghub Apache HDFS Hadoop Linux OpenSSH Spark Zookeeper BGL + elastic apache_logs; NAB
+  realAWSCloudwatch, realKnownCause (merged by time into one stream each, code/lab/records.py). holdout = loghub Android HPC
+  HealthApp Mac OpenStack Proxifier Thunderbird Windows + elastic nginx_logs; NAB realTraffic, realTweets, realAdExchange.
+- Candidate: patches/0001-0003 = git am on 7d140c33 (local branch f49-cand 78bd3e56, engine blob b04adc63). Append via
+  x-amz-write-offset-bytes, unarchived extend commit (errRootExtends), canonical CDC up to bounded provisional pieces,
+  digest-state cache. Tests: raw/tests (focused neighbours 209 pass on cand vs 202 on pin, race on TestF49 clean).
+- Dev results: raw/dev/costmap-*.jsonl (code/drv/summ.py). Settled: append/obj 0.28 (logs, 1 line), 0.21 (telemetry, 1 row),
+  0.60 / 0.42 at 16; restore GETs = segments; journal frames permanent (~74 B per commit) dominate append's residue.
+  Transient write per tiny append ~2.1-2.7 KB (raw/dev/append-amplification.txt): canonical remainder rewrite + manifest;
+  K=32 near optimum for flat manifests; no-last-chunk variant 30-40% less but loses all canonical boundaries (rejected).
+- Layout lab dev: raw/lab (ordered/series/hybrid frames vs zstd and Parquet, exact).
 
 ## Outstanding work
-Next: dev sweep 2 (code/drv/sweep_dev2.sh, candidate binary), profile append CPU, focused tests, telemetry streams,
-selective frame lab, freeze plan, holdout, report.
+Next: dev selective reads (sweep_dev5), FROZEN.md, holdout (logs, telemetry: arms obj/append/locallog/rewrite, A/A pin vs
+cand obj), holdout layout lab, compat receipts (pin binary on candidate store, bundle), report.
