@@ -1,0 +1,8 @@
+set	family	source	package	member	form	n
+dev	typescript	npm	typescript	-	tree	3
+dev	esbuild	npm	@esbuild/linux-x64	package/bin/esbuild	file	4
+dev	echarts	npm	echarts	-	archive	3
+holdout	next	npm	next	-	tree	2
+holdout	biome	npm	@biomejs/cli-linux-x64	package/biome	file	3
+holdout	mdi	npm	@iconify-json/mdi	package/icons.json	file	4
+holdout	pandas	pypi	pandas	cp313-cp313-manylinux*x86_64.whl	archive	3

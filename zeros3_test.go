@@ -99,14 +99,14 @@ import (
 //    32624    Adaptive pack compression (codec 1, DEFLATE)
 //    33691    Scalable packed-chunk locator (sorted immutable levels)
 //    34177    Z2-07: bulk logical-chunk transport (v2)
-//    35641    Hot/warm/cold physical pack tiers
-//    36427    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
-//    37182    Z2-10: content-aware tier policy and rebalance
-//    38229    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
-//    38916    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
-//    40370    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
-//    41724    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
-//    43147    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
+//    35657    Hot/warm/cold physical pack tiers
+//    36443    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
+//    37198    Z2-10: content-aware tier policy and rebalance
+//    38254    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
+//    38941    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
+//    40411    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
+//    41765    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
+//    43188    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
 // =============================================================================
 
 // TestMain makes the whole suite hermetic against the
@@ -35473,7 +35473,23 @@ func TestBulkReplicate_InterruptedTransferResumesThroughNegotiation(t *testing.T
 	if dst.cnt.n("POST "+zeros3SyncCommitPath) != 0 {
 		t.Fatal("commit must not be attempted")
 	}
-	published := packTestStats(t, dst.srv.store).LooseChunkCount
+	// The object's chunks the destination holds, whatever file they are in.
+	held := func() (n int) {
+		_, man, err := src.srv.store.HeadObject("src", "obj.bin")
+		if err != nil {
+			t.Fatal(err)
+		}
+		seen := map[string]bool{}
+		for _, c := range man.Chunks {
+			sum, _ := decodeHexSHA256(c.SHA256)
+			if _, err := dst.srv.store.casStat(sum); err == nil && !seen[c.SHA256] {
+				n++
+			}
+			seen[c.SHA256] = true
+		}
+		return n
+	}
+	published := held()
 	if published == 0 {
 		t.Fatal("earlier batches should remain published in CAS")
 	}
@@ -35484,7 +35500,7 @@ func TestBulkReplicate_InterruptedTransferResumesThroughNegotiation(t *testing.T
 	if err != nil {
 		t.Fatalf("rerun: %v", err)
 	}
-	if total := packTestStats(t, dst.srv.store).LooseChunkCount; stats.UniqueChunksUploaded+published != total {
+	if total := held(); stats.UniqueChunksUploaded+published != total {
 		t.Fatalf("rerun uploaded %d chunks with %d already published, destination holds %d", stats.UniqueChunksUploaded, published, total)
 	}
 	if stats.UploadedBytes >= int64(len(body)) || stats.UniqueChunksUploaded >= stats.TotalChunks {
@@ -38018,9 +38034,18 @@ func TestTierRebalance_RefusesUnsafeStates(t *testing.T) {
 		dir := tierMixedStore(t)
 		s, _ := OpenStore(dir)
 		var victim string
-		for _, p := range s.packSnap().packs {
-			victim = p.path
-			break
+		rr, err := s.computeReachability(false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		live := rr.liveSet()
+		for _, p := range s.packSnap().packs { // the first one whose first record, damaged below, is live
+			if _, entries, err := loadPackFile(p.path); err != nil {
+				t.Fatal(err)
+			} else if live.has(entries[0].sha) && !s.chunkRetired(entries[0].sha) {
+				victim = p.path
+				break
+			}
 		}
 		s.Close()
 		f, _ := os.OpenFile(victim, os.O_RDWR, 0)
@@ -39320,6 +39345,22 @@ func bundleImportT(t *testing.T, dir, path string) BundleImportResult {
 	return res
 }
 
+// bundleEmptyStore returns an existing store nothing was ever written to: an
+// import keeps its format level, so chunks and manifests arrive as files. (A
+// store the import creates itself starts at the packed level, DF130.)
+func bundleEmptyStore(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
 func bundleServe(t *testing.T, s *Store) (syncClientConfig, testSigner) {
 	t.Helper()
 	creds := Credentials{AccessKeyID: "AKIASYNCTESTACCESSKEY1", SecretAccessKey: "SyncTestSecretKeyForZeroS3M6Tests0123456"}
@@ -40040,7 +40081,7 @@ func TestBundle_ImportUsesGroupedCASPublication(t *testing.T) {
 	src, snap := bundleFixture(t, bodies)
 	path, ex := bundleExportT(t, src, snap, true)
 	c := countCASHooks(t, nil)
-	res := bundleImportT(t, t.TempDir(), path)
+	res := bundleImportT(t, bundleEmptyStore(t), path)
 	flushes := c.count(hookCASAfterFlush)
 	if res.ChunksImported != ex.UniqueChunks || ex.UniqueChunks < 100 {
 		t.Fatalf("fixture too small: %+v", res)
@@ -42355,7 +42396,7 @@ func TestBundleDelta_BaseIdentityFailsClosed(t *testing.T) {
 		deltaImportFails(t, dst, write(bad), "", "different descriptor")
 	})
 	t.Run("base manifest damaged in the destination", func(t *testing.T) {
-		dst := t.TempDir()
+		dst := bundleEmptyStore(t) // manifests are files, damaged by path
 		bundleImportT(t, dst, mustBundle(t, src, snaps[0]))
 		ents, _ := os.ReadDir(filepath.Join(dst, "manifests"))
 		os.WriteFile(filepath.Join(dst, "manifests", ents[0].Name()), []byte("{}"), 0o644)
@@ -42421,7 +42462,7 @@ func TestBundleDelta_CorruptBaseReferenceFailsThenConverges(t *testing.T) {
 	src, snaps := deltaChain(t, v1, v2)
 	path, ex := deltaExportT(t, src, snaps[0], snaps[1], true)
 	full1 := mustBundle(t, src, snaps[0])
-	dst := t.TempDir()
+	dst := bundleEmptyStore(t) // holds loose chunks, damaged by path below
 	bundleImportT(t, dst, full1)
 
 	// Destroy every physical copy of one chunk the delta only references.
@@ -42550,7 +42591,7 @@ func TestBundleDelta_ImportCrashMatrix(t *testing.T) {
 	}
 	for _, pt := range points {
 		t.Run(pt.point, func(t *testing.T) {
-			dst := t.TempDir()
+			dst := bundleEmptyStore(t) // loose chunks and manifest files: the points below
 			bundleImportT(t, dst, full1)
 			f, _ := os.Open(path)
 			defer f.Close()
@@ -42596,7 +42637,7 @@ func TestBundleDelta_ImportUsesGroupedCASPublication(t *testing.T) {
 	v2 := map[string][]byte{"s": v1["s"], "big": genRandomBytes(971, 12<<20)}
 	src, snaps := deltaChain(t, v1, v2)
 	path, ex := deltaExportT(t, src, snaps[0], snaps[1], true)
-	dst := t.TempDir()
+	dst := bundleEmptyStore(t)
 	bundleImportT(t, dst, mustBundle(t, src, snaps[0]))
 	c := countCASHooks(t, nil)
 	res := bundleImportT(t, dst, path)
@@ -43230,20 +43271,20 @@ func dpPackSets(t *testing.T, dir string) [][][32]byte {
 
 func TestDirectPack_BuilderEmitsSpecPackBytes(t *testing.T) {
 	// DF52: a new store writes pack format 2; with ZEROS3_PACK_FORMAT=1, format 1.
+	// DF130: raw packs of a new store are rooted, unless ZEROS3_PACK_FORMAT=2.
 	for _, v2 := range []bool{false, true} {
 		t.Run(fmt.Sprint("format-v2=", v2), func(t *testing.T) {
-			if !v2 {
-				t.Setenv("ZEROS3_PACK_FORMAT", "1")
-			}
-			directPackSpecBytes(t, v2)
+			t.Setenv("ZEROS3_PACK_FORMAT", map[bool]string{false: "1", true: "2"}[v2])
+			directPackSpecBytes(t, v2, false)
 		})
 	}
+	t.Run("rooted", func(t *testing.T) { directPackSpecBytes(t, true, true) })
 }
 
-func directPackSpecBytes(t *testing.T, v2 bool) {
+func directPackSpecBytes(t *testing.T, v2, rooted bool) {
 	s := newTestStore(t)
 	chunks := [][]byte{genRandomBytes(1, 5000), bytes.Repeat([]byte("a"), 3000), genRandomBytes(2, 17)}
-	b, err := s.newPackBuilder(tierHot, nil, len(chunks))
+	b, err := s.newPackBuilderAs(tierHot, nil, len(chunks), rooted)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43291,10 +43332,14 @@ func directPackSpecBytes(t *testing.T, v2 bool) {
 	}
 	indexOff := want.Len()
 	want.Write(index.Bytes())
-	body := sha256.Sum256(want.Bytes())
+	body, footVersion := sha256.Sum256(want.Bytes()), version
+	if rooted { // the id covers a version 3 header and the index
+		footVersion = 3
+		body = sha256.Sum256(append([]byte("ZSPK\x03\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"), index.Bytes()...))
+	}
 	foot := make([]byte, 0, 64)
 	foot = append(foot, "ZSPF"...)
-	foot = append(foot, version, 0, 0, 0)
+	foot = append(foot, footVersion, 0, 0, 0)
 	foot = binary.LittleEndian.AppendUint64(foot, 3)
 	foot = binary.LittleEndian.AppendUint64(foot, uint64(indexOff))
 	foot = append(foot, body[:]...)

@@ -200,6 +200,7 @@ The direct production import block is part of the zero-dependency contract.
 | `cmp` | ordered comparisons |
 | `compress/flate` | per-record DEFLATE for packs and bundles |
 | `context` | cancellation and bounded shutdown/transfer work |
+| `crypto/aes`, `crypto/cipher` | in-process GMAC that proves a staged pack after its fsync |
 | `crypto/hmac` | SigV4 HMAC |
 | `crypto/md5` | S3 ETags and Content-MD5 |
 | `crypto/sha256` | CAS identity, object/bundle hashes, SigV4 |

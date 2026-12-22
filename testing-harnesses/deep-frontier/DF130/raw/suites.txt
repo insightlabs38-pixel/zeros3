@@ -1,0 +1,34 @@
+# selection: Pack|Segment|Direct|Repack|Compact|Tier|Remote|Parity|Bundle|Import|Multipart|Format|Producer|^TestDF(130|126|125|124|121|120|118|116|105|101|97|92|91|90|85|78|72|64|62|61|60|58|56|55|52|51|47|46|45|38|37|23)[^0-9]|^TestP1[ABC]_|^TestP3|^TestB[45]|^TestG1|^TestFB03|^TestFB07|Sync|Bulk|Replicat|NativeStream|Repair|Peer|CASBatch
+## normal, engine before the putChunk check (commit 3d441e7c)
+      1 FAIL:
+   1006 PASS:
+     50 SKIP:
+--- FAIL: TestDF45ProducerIdentity (6.49s)
+FAIL
+TestDF45ProducerIdentity read zeros3.go while it was being edited; it passes on the final tree (below).
+## ZEROS3_G1_RETIRE_ALL=1, same binary
+      7 FAIL:
+   1000 PASS:
+     50 SKIP:
+--- FAIL: TestAuthorityTierGateOnHardCodecs (0.60s)
+    --- FAIL: TestAuthorityTierGateOnHardCodecs/hot-lift-false (0.10s)
+    --- FAIL: TestAuthorityTierGateOnHardCodecs/warm-lift-false (0.13s)
+    --- FAIL: TestAuthorityTierGateOnHardCodecs/cold-lift-false (0.13s)
+    --- FAIL: TestAuthorityTierGateOnHardCodecs/archive-lift-false (0.11s)
+    --- FAIL: TestAuthorityTierGateOnHardCodecs/hot-lift-true (0.13s)
+--- FAIL: TestAuthorityPeerAssistedComponentRepair (0.35s)
+--- FAIL: TestAuthorityRepairCrashQualification (13.18s)
+    --- FAIL: TestAuthorityRepairCrashQualification/object-level_fallback_inside_peer_repair_(plain_peer):_killed_at_every_boundary,_restart_converges (1.03s)
+--- FAIL: TestDF45ProducerIdentity (10.79s)
+--- FAIL: TestAuthorityZN7LlamaCrossFormatAliases (0.46s)
+    --- FAIL: TestAuthorityZN7LlamaCrossFormatAliases/llama (0.19s)
+--- FAIL: TestAuthorityClosureSyncReplication (0.53s)
+--- FAIL: TestAuthorityRecoverPeerWithExactCDCFallback (2.73s)
+    --- FAIL: TestAuthorityRecoverPeerWithExactCDCFallback/grouped (1.30s)
+    --- FAIL: TestAuthorityRecoverPeerWithExactCDCFallback/legacy (1.42s)
+The six TestAuthority* tests fail on the baseline in this mode too; the gate runs them natively, where they pass.
+## final engine: TestDF130|TestDF45Producer|TestDF126|TestB5Crash|TestDirectPack_|Multipart, normal
+    117 PASS:
+## final engine, -race: TestDF130|TestP1A_|TestDirectPack|TestCASBatch|TestBulk(Upload|Replicate)|NativeStream|TestDF58|TestDF60|TestDF90|TestDF78
+     90 PASS:
+      5 SKIP:

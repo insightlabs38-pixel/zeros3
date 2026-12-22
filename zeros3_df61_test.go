@@ -116,6 +116,7 @@ func TestDF61MixedSegmentsAndUpgrade(t *testing.T) {
 	t.Setenv("ZEROS3_MANIFEST_BINARY", "zmf2") // DF71: a DF52-DF60 store writes ZMF2 manifests
 	t.Setenv("ZEROS3_JOURNAL_COMPACT", "put")  // DF73: and ZJP1 journal frames (no journalcompact2 fence)
 	t.Setenv("ZEROS3_PUBLICATION", "split")    // DF75: and the split writer (no txnpub fence)
+	t.Setenv("ZEROS3_PACK_FORMAT", "2")        // DF130: and body-named packs (no packroot1 fence)
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)
