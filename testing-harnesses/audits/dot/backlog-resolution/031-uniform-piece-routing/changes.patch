@@ -1,0 +1,120 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105396,6 +105396,7 @@
+ 	pieces  []authPiece
+ 	offs    []int64 // every offset, or coarse anchors for very wide sequences
+ 	coarse  bool
++	uniform int64 // exact stride for all pieces before the tail
+ 	size    int64
+ 	lastI   int
+ 	last    []byte
+@@ -105411,6 +105412,23 @@
+ 
+ func newPieceSeq(c *authCtx, pieces []authPiece) *pieceSeq {
+ 	q := &pieceSeq{c: c, pieces: pieces, lastI: -1}
++	// Most full fixed-width writer pieces need no prefix index at all.
++	// Only the final piece may have a different length; verify the extent.
++	if len(pieces) >= 64 && pieces[0].Len > 0 && pieces[len(pieces)-1].Len > 0 {
++		width := pieces[0].Len
++		uniform := true
++		for _, p := range pieces[:len(pieces)-1] {
++			if p.Len != width {
++				uniform = false
++				break
++			}
++		}
++		tail := pieces[len(pieces)-1].Len
++		if uniform && int64(len(pieces)-1) <= (math.MaxInt64-tail)/width {
++			q.uniform, q.size = width, int64(len(pieces)-1)*width+tail
++			return q
++		}
++	}
+ 	if len(pieces) < pieceSeqCoarseMin {
+ 		q.offs = make([]int64, len(pieces))
+ 		for i, p := range pieces {
+@@ -105433,7 +105451,7 @@
+ // fork shares only the immutable piece/index representation; the frame
+ // reader gets a fresh cursor and does not borrow the other's cached bytes.
+ func (q *pieceSeq) fork() *pieceSeq {
+-	return &pieceSeq{c: q.c, pieces: q.pieces, offs: q.offs, coarse: q.coarse, size: q.size, lastI: -1}
++	return &pieceSeq{c: q.c, pieces: q.pieces, offs: q.offs, coarse: q.coarse, uniform: q.uniform, size: q.size, lastI: -1}
+ }
+ 
+ func (q *pieceSeq) find(off int64) (i int, at int64) {
+@@ -105454,6 +105472,13 @@
+ // findRaw only reads the immutable piece list and offset anchors, including
+ // when called by a prefetch ahead of the cursor.
+ func (q *pieceSeq) findRaw(off int64) (i int, at int64) {
++	if q.uniform != 0 {
++		if off < 0 {
++			return -1, 0
++		}
++		i = int(min(off/q.uniform, int64(len(q.pieces)-1)))
++		return i, int64(i) * q.uniform
++	}
+ 	j := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
+ 	if j < 0 {
+ 		return -1, 0
+@@ -105475,7 +105500,7 @@
+ 	for n < len(p) && off < q.size {
+ 		var i int
+ 		var pieceOff int64
+-		if !q.coarse {
++		if !q.coarse && q.uniform == 0 {
+ 			i = sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
+ 			pieceOff = q.offs[i]
+ 		} else {
+--- a/zeros3_backlog_piece_offset_test.go
++++ b/zeros3_backlog_piece_offset_test.go
+@@ -24,7 +24,7 @@
+ 		if n >= pieceSeqCoarseMin && len(q.offs) != (n+pieceSeqCoarseStride-1)/pieceSeqCoarseStride {
+ 			t.Fatal("coarse index geometry")
+ 		}
+-		if n < pieceSeqCoarseMin && len(q.offs) != n {
++		if n < pieceSeqCoarseMin && q.uniform == 0 && len(q.offs) != n {
+ 			t.Fatal("ordinary index geometry")
+ 		}
+ 		check := func(off int64) {
+@@ -44,7 +44,7 @@
+ 			q.lastI, q.lastOff = i, off
+ 		}
+ 		fork := (&authLong{}).winRecord(&authWinBody{wr: &dwDcoreWRecord{r: q}}).r.(*pieceSeq)
+-		if fork.lastI != -1 || fork.last != nil || fork.size != q.size || fork.coarse != q.coarse {
++		if fork.lastI != -1 || fork.last != nil || fork.size != q.size || fork.coarse != q.coarse || fork.uniform != q.uniform {
+ 			t.Fatal("fork did not preserve immutable geometry/reset cursor")
+ 		}
+ 		for i, off := range offs {
+@@ -58,3 +58,33 @@
+ 		}
+ 	}
+ }
++
++func TestBacklogUniformPieceForkExact(t *testing.T) {
++	for _, n := range []int{1, 16, 63, 64, 65, 131072} {
++		for _, tail := range []int64{1, 777, xdPieceSize, 2 * xdPieceSize} {
++			p := make([]authPiece, n)
++			for i := range p {
++				p[i].Len = xdPieceSize
++			}
++			p[n-1].Len = tail
++			q := newPieceSeq(nil, p)
++			if (n >= 64 && (q.uniform == 0 || len(q.offs) != 0)) || (n < 64 && (q.uniform != 0 || len(q.offs) != n)) || q.size != int64(n-1)*xdPieceSize+tail {
++				t.Fatal("uniform geometry")
++			}
++			fork := (&authLong{}).winRecord(&authWinBody{wr: &dwDcoreWRecord{r: q}}).r.(*pieceSeq)
++			if fork.uniform != q.uniform || fork.lastI != -1 {
++				t.Fatal("fork lost uniform stride")
++			}
++			for i := range p {
++				at := int64(i) * xdPieceSize
++				for _, off := range []int64{at, at + p[i].Len - 1} {
++					j, lo := q.findRaw(off)
++					k, start := fork.findRaw(off)
++					if j != i || lo != at || k != i || start != at {
++						t.Fatalf("uniform predecessor %d/%d %d: %d %d", n, tail, off, j, lo)
++					}
++				}
++			}
++		}
++	}
++}

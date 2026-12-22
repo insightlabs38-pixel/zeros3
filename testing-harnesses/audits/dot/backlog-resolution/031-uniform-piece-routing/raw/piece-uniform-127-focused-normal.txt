@@ -1,0 +1,28 @@
+=== RUN   TestBacklogWidePieceOffsetExact
+--- PASS: TestBacklogWidePieceOffsetExact (0.14s)
+=== RUN   TestBacklogUniformPieceForkExact
+--- PASS: TestBacklogUniformPieceForkExact (0.01s)
+=== RUN   TestDF127WindowsEqualOriginals
+=== RUN   TestDF127WindowsEqualOriginals/helpers
+=== RUN   TestDF127WindowsEqualOriginals/alone
+--- PASS: TestDF127WindowsEqualOriginals (4.51s)
+    --- PASS: TestDF127WindowsEqualOriginals/helpers (0.34s)
+    --- PASS: TestDF127WindowsEqualOriginals/alone (1.41s)
+=== RUN   TestDF127SparseUnits
+--- PASS: TestDF127SparseUnits (0.40s)
+=== RUN   TestDF127ServedLongReads
+=== RUN   TestDF127ServedLongReads/zw1
+=== RUN   TestDF127ServedLongReads/zw2
+=== RUN   TestDF127ServedLongReads/zw3
+--- PASS: TestDF127ServedLongReads (1.00s)
+    --- PASS: TestDF127ServedLongReads/zw1 (0.32s)
+    --- PASS: TestDF127ServedLongReads/zw2 (0.35s)
+    --- PASS: TestDF127ServedLongReads/zw3 (0.33s)
+=== RUN   TestDF30WindowedLifecycle
+--- PASS: TestDF30WindowedLifecycle (3.53s)
+=== RUN   TestDF70PrefetchCachedPieces
+--- PASS: TestDF70PrefetchCachedPieces (0.35s)
+=== RUN   TestDF79PrefetchFlightRegistered
+--- PASS: TestDF79PrefetchFlightRegistered (0.32s)
+PASS
+exit=0
