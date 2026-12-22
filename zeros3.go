@@ -3098,8 +3098,8 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 //	                  stream decoded from a reset model, or "ZSND" + that stream
 //	                  for the pack's second copy, whose logical bytes are
 //	                  "ZSND" + the dictionary; overhead, like codec 3
-//	codec 8  (DF132)
-//	codec 9  static   payload is one static-column block (DF135, section 4b3, store
+//	codecs 8 and 9 are DF132's
+//	codec 10 static   payload is one static-column block (DF135, section 4b3, store
 //	                  feature "packstatic") that decodes to exactly logical_len
 //	                  bytes; 0 < stored_len < logical_len
 //
@@ -3160,7 +3160,7 @@ const (
 	packCodecPresetDict = byte(5) // local preset context, absent from the logical CAS locator
 	packCodecNative     = byte(6) // restartable LZRC record (DF23)
 	packCodecNativeDict = byte(7) // LZRC pack dictionary (DF23)
-	packCodecStatic     = byte(9) // static-column block (DF135)
+	packCodecStatic     = byte(10) // static-column block (DF135)
 	packFileSuffix      = ".pack"
 	// maxPackedChunkBytes bounds one record's logical length; it matches
 	// the largest chunk CDC v1 can emit, so no valid record is rejected.
@@ -10423,7 +10423,7 @@ const (
 	// packNativeFeature is the store feature a pack holding LZRC records (codecs 6
 	// and 7) needs.
 	packNativeFeature   = "packlzrc"
-	packStaticFeature   = "packstatic" // a pack holding a static record (codec 9, DF135)
+	packStaticFeature   = "packstatic" // a pack holding a static record (codec 10, DF135)
 	packCoderDeflate    = byte(0)
 	packCoderLZRC       = byte(1)
 	nativeDictCopyMagic = "ZSND"
@@ -13153,7 +13153,7 @@ func (e *lzrcEncoder) emitOp(o *lzrcOpt, i int) {
 // a decoder never reads or writes outside its buffers whatever it is given. Integrity is the caller's digest. As with
 // LZRC, the encoder is deterministic but not part of the format.
 //
-// Pack codec 9 is one block per record; a static delta program (section 16e, xdModeStatic) codes its operations as
+// Pack codec 10 is one block per record; a static delta program (section 16e, xdModeStatic) codes its operations as
 // columns directly and its literals and residuals as blocks.
 // =============================================================================
 
@@ -14632,7 +14632,7 @@ type packCompressor struct {
 	lzFor  *packDict
 	lzSet  bool
 	pd     *pdEncoder // small records (DF44)
-	// static lets a record that is coded alone take codec 9 where that is smaller than DEFLATE (DF135). Set while a
+	// static lets a record that is coded alone take codec 10 where that is smaller than DEFLATE (DF135). Set while a
 	// pack is staged; prices and samples stay DEFLATE's, an upper bound for a tenth of the encoding work.
 	static bool
 	sbuf   []byte
@@ -46698,7 +46698,7 @@ func (c *packCompressor) carried(sum [32]byte) (payload []byte, logical int, cod
 }
 
 // transportPlain returns the stored payload of a carried self-contained DEFLATE
-// or static record (codecs 1 and 9), or of a raw record of a compressed pack (DEFLATE failed to
+// or static record (codecs 1 and 10), or of a raw record of a compressed pack (DEFLATE failed to
 // save 1/16 of it and would again), when comp, staging a pack that is not cold
 // LZRC, would code the record alone: not as restartable blocks and not with the
 // pack's preset context. Such a record decodes alone, whichever engine wrote

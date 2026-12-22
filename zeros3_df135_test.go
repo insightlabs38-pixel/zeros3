@@ -390,7 +390,7 @@ func TestDF135StaticFrameLifecycle(t *testing.T) {
 	l.verifyOK("at the end")
 }
 
-// TestDF135StaticRecords: repacking writes codec 9 where it is smaller than DEFLATE, never larger than the planner's
+// TestDF135StaticRecords: repacking writes codec 10 where it is smaller than DEFLATE, never larger than the planner's
 // price, behind its feature; reads, spans, reopen, deep verify, damage, repack and the way to the cold tier are exact.
 func TestDF135StaticRecords(t *testing.T) {
 	g1CDCSpecific(t, "layout") // asserts the physical codec of CDC chunks
