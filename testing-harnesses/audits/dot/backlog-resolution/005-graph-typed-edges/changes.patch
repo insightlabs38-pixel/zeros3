@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37773,6 +37773,9 @@
+ 	case rec.Depth > authHardDepth:
+ 		return nil, fmt.Errorf("%w: depth %d", errAuthLimit, rec.Depth)
+ 	}
++	if rec.Form == authFormPin || rec.Form == authFormDelta {
++		return graphBodyFromPieces(rec), nil
++	}
+ 	own, err := s.authOwnChunks(rec)
+ 	if err != nil {
+ 		return nil, err
+@@ -37780,14 +37783,21 @@
+ 	return graphBodyFrom(rec, own)
+ }
+ 
++// graphBodyFromPieces uses the typed pieces already decoded by authLoad.
++// Pin and delta authOwnChunks merely converts these to hexadecimal text.
++func graphBodyFromPieces(rec *authRecord) *graphBody {
++	b := &graphBody{size: rec.Size, depth: rec.Depth, own: make([]graphRef, len(rec.Pieces)), bases: slices.Clone(rec.Bases)}
++	for i, p := range rec.Pieces {
++		b.own[i] = graphRef{p.SHA, p.Len}
++	}
++	return b
++}
++
+ func graphBodyFrom(rec *authRecord, own []chunkRef) (*graphBody, error) {
+-	b := &graphBody{size: rec.Size, depth: rec.Depth, own: make([]graphRef, len(own)), bases: slices.Clone(rec.Bases)}
+ 	if (rec.Form == authFormPin || rec.Form == authFormDelta) && len(own) == len(rec.Pieces) {
+-		for i, p := range rec.Pieces { // the pieces authOwnChunks named, without the hex round trip
+-			b.own[i] = graphRef{p.SHA, p.Len}
+-		}
+-		return b, nil
++		return graphBodyFromPieces(rec), nil
+ 	}
++	b := &graphBody{size: rec.Size, depth: rec.Depth, own: make([]graphRef, len(own)), bases: slices.Clone(rec.Bases)}
+ 	for i, c := range own {
+ 		sum, err := decodeHexSHA256(c.SHA256)
+ 		if err != nil {
+--- /dev/null
++++ b/zeros3_backlog_graph_test.go
+@@ -0,0 +1,44 @@
++package main
++
++import (
++	"crypto/sha256"
++	"testing"
++)
++
++func TestBacklogGraphBodyOwnsTypedEdges(t *testing.T) {
++	s := new(Store)
++	r := &authRecord{Size: 4096, Form: authFormDelta, Depth: 1,
++		Pieces: []authPiece{{SHA: sha256.Sum256([]byte("piece")), Len: 4096}},
++		Bases:  []xdBaseRef{{SHA: sha256.Sum256([]byte("base")), Size: 65536}}}
++	own, e := s.authOwnChunks(r)
++	if e != nil {
++		t.Fatal(e)
++	}
++	reference, e := graphBodyFrom(r, own)
++	if e != nil {
++		t.Fatal(e)
++	}
++	actual, e := s.graphBodyOf(r)
++	if e != nil || !actual.sameEdges(reference) {
++		t.Fatalf("native closure differs: %v", e)
++	}
++	r.Pieces[0].Len++
++	r.Bases[0].Size++
++	if !actual.sameEdges(reference) {
++		t.Fatal("source record changed retained edges")
++	}
++	changed, e := s.graphBodyOf(r)
++	if e != nil || actual.sameEdges(changed) {
++		t.Fatal("changed edges not observed")
++	}
++	// Own and base partitions matter even with equal digest/length values.
++	h := sha256.Sum256([]byte("shared edge"))
++	a, e := s.graphBodyOf(&authRecord{Size: 16, Form: authFormDelta, Depth: 1, Pieces: []authPiece{{SHA: h, Len: 16}}, Bases: []xdBaseRef{{SHA: h, Size: 16}, {SHA: h, Size: 16}}})
++	if e != nil {
++		t.Fatal(e)
++	}
++	b, e := s.graphBodyOf(&authRecord{Size: 16, Form: authFormDelta, Depth: 1, Pieces: []authPiece{{SHA: h, Len: 16}, {SHA: h, Len: 16}}, Bases: []xdBaseRef{{SHA: h, Size: 16}}})
++	if e != nil || a.sameEdges(b) {
++		t.Fatal("different edge partitions compared equal")
++	}
++}

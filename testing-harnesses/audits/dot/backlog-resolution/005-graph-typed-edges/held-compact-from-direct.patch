@@ -1,0 +1,185 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37743,15 +37743,18 @@
+ // live records naming it as a base (nBase), and the out-edges it was counted by. The record may be replaced
+ // or retired before the graph learns of it, so subtraction uses these edges, never a re-read.
+ type graphBody struct {
++	refs  []graphRef // immutable owned chunk edges followed by base edges
++	ownN  int
+ 	size  int64
+-	depth uint8
+ 	nMan  uint32
+ 	nBase uint32
+ 	hw    tierHW // DF117: the hot and warm shares of nMan+nBase (a tracked graph)
+-	own   []graphRef
+-	bases []xdBaseRef
++	depth uint8
+ }
+ 
++func (b *graphBody) ownRefs() []graphRef  { return b.refs[:b.ownN:b.ownN] }
++func (b *graphBody) baseRefs() []graphRef { return b.refs[b.ownN:] }
++
+ type graphRef struct {
+ 	sum [32]byte
+ 	n   int64
+@@ -37759,7 +37762,7 @@
+ 
+ // sameEdges reports that b and o count the same closure.
+ func (b *graphBody) sameEdges(o *graphBody) bool {
+-	return b.size == o.size && b.depth == o.depth && slices.Equal(b.own, o.own) && slices.Equal(b.bases, o.bases)
++	return b.size == o.size && b.depth == o.depth && b.ownN == o.ownN && slices.Equal(b.refs, o.refs)
+ }
+ 
+ // graphBodyOf validates rec as the full scan's authReachCtx.mark does for one record (its own chunks, delta
+@@ -37783,12 +37786,21 @@
+ 	return graphBodyFrom(rec, own)
+ }
+ 
++// newGraphBody joins the two immutable edge spans into one owned allocation.
++func newGraphBody(rec *authRecord, ownN int) *graphBody {
++	b := &graphBody{size: rec.Size, depth: rec.Depth, ownN: ownN, refs: make([]graphRef, ownN+len(rec.Bases))}
++	for i, base := range rec.Bases {
++		b.refs[ownN+i] = graphRef{base.SHA, base.Size}
++	}
++	return b
++}
++
+ // graphBodyFromPieces uses the typed pieces already decoded by authLoad.
+ // Pin and delta authOwnChunks merely converts these to hexadecimal text.
+ func graphBodyFromPieces(rec *authRecord) *graphBody {
+-	b := &graphBody{size: rec.Size, depth: rec.Depth, own: make([]graphRef, len(rec.Pieces)), bases: slices.Clone(rec.Bases)}
++	b := newGraphBody(rec, len(rec.Pieces))
+ 	for i, p := range rec.Pieces {
+-		b.own[i] = graphRef{p.SHA, p.Len}
++		b.refs[i] = graphRef{p.SHA, p.Len}
+ 	}
+ 	return b
+ }
+@@ -37797,13 +37809,13 @@
+ 	if (rec.Form == authFormPin || rec.Form == authFormDelta) && len(own) == len(rec.Pieces) {
+ 		return graphBodyFromPieces(rec), nil
+ 	}
+-	b := &graphBody{size: rec.Size, depth: rec.Depth, own: make([]graphRef, len(own)), bases: slices.Clone(rec.Bases)}
++	b := newGraphBody(rec, len(own))
+ 	for i, c := range own {
+ 		sum, err := decodeHexSHA256(c.SHA256)
+ 		if err != nil {
+ 			return nil, fmt.Errorf("%w: component digest", errAuthCorrupt)
+ 		}
+-		b.own[i] = graphRef{sum, c.Length}
++		b.refs[i] = graphRef{sum, c.Length}
+ 	}
+ 	return b, nil
+ }
+@@ -37908,7 +37920,7 @@
+ 	n := g.chunks.bytes() + g.mans.bytes() + int64(len(g.uuids))*40 + int64(len(g.oddIDs)+len(g.odd))*96 +
+ 		int64(len(g.snaps))*96 + int64(g.sroots)*64 + int64(cap(g.loose))*32 + int64(len(g.packs))*64 + int64(len(g.zero))*48
+ 	for _, b := range g.bodies {
+-		n += 160 + int64(cap(b.own))*40 + int64(cap(b.bases))*40
++		n += 144 + int64(cap(b.refs))*40
+ 	}
+ 	for _, r := range g.reps {
+ 		n += 160 + int64(cap(r.own))*40
+@@ -38302,16 +38314,16 @@
+ 			continue
+ 		}
+ 		t := gb.hw.at() // every in-edge is final: dependents are deeper and were installed first
+-		for _, r := range gb.own {
++		for _, r := range gb.ownRefs() {
+ 			c := g.chunks.slot(r.sum)
+ 			if g.chunks.cnt[c] > 0 && g.chunks.lens[c] != r.n || !g.chunks.add(c, 1) || g.tiers != nil && !g.chunks.shareAdd(c, t, 1) {
+ 				return false
+ 			}
+ 			g.chunks.lens[c] = r.n
+ 		}
+-		for _, base := range gb.bases {
+-			bb := b.bodies[base.SHA]
+-			if bb == nil || bb.depth >= gb.depth || bb.size != base.Size {
++		for _, base := range gb.baseRefs() {
++			bb := b.bodies[base.sum]
++			if bb == nil || bb.depth >= gb.depth || bb.size != base.n {
+ 				return false
+ 			}
+ 			bb.nBase++
+@@ -38857,11 +38869,11 @@
+ 		if gb == nil {
+ 			return // transient validated the whole closure; nothing is missing
+ 		}
+-		for _, r := range gb.own {
++		for _, r := range gb.ownRefs() {
+ 			foldT(r.sum, t)
+ 		}
+-		for _, b := range gb.bases {
+-			foldBody(b.SHA, t, seen)
++		for _, b := range gb.baseRefs() {
++			foldBody(b.sum, t, seen)
+ 		}
+ 	}
+ 	if g.tiers != nil {
+@@ -39373,40 +39385,40 @@
+ 	}
+ 	same := old != nil && nw != nil && old.sameEdges(nw) && oldT == newT
+ 	if old != nil && !same {
+-		for _, r := range old.own {
++		for _, r := range old.ownRefs() {
+ 			if !a.add(r.sum, r.n, -1, oldT) {
+ 				a.fail("chunk length")
+ 				return
+ 			}
+ 		}
+-		for _, b := range old.bases {
+-			if _, decided := a.nodes[b.SHA]; decided {
++		for _, b := range old.baseRefs() {
++			if _, decided := a.nodes[b.sum]; decided {
+ 				a.fail("authority depth order")
+ 				return
+ 			}
+-			bp := a.p(b.SHA)
++			bp := a.p(b.sum)
+ 			bp.dBase--
+ 			bp.dT[oldT]--
+-			a.touch(b.SHA)
++			a.touch(b.sum)
+ 		}
+ 	}
+ 	if nw != nil && !same {
+-		for _, r := range nw.own {
++		for _, r := range nw.ownRefs() {
+ 			if !a.add(r.sum, r.n, 1, newT) {
+ 				a.fail("chunk length")
+ 				return
+ 			}
+ 		}
+-		for _, b := range nw.bases {
+-			if _, decided := a.nodes[b.SHA]; decided {
++		for _, b := range nw.baseRefs() {
++			if _, decided := a.nodes[b.sum]; decided {
+ 				a.fail("authority depth order")
+ 				return
+ 			}
+-			bp := a.p(b.SHA)
++			bp := a.p(b.sum)
+ 			bp.dBase++
+ 			bp.dT[newT]++
+-			a.claim(b.SHA, b.Size, int(nw.depth))
+-			a.touch(b.SHA)
++			a.claim(b.sum, b.n, int(nw.depth))
++			a.touch(b.sum)
+ 		}
+ 	}
+ 	a.nodes[sha] = nw
+@@ -39464,11 +39476,11 @@
+ 	if a.trNodes != nil {
+ 		a.trNodes[sha] = gb
+ 	}
+-	for _, r := range gb.own {
++	for _, r := range gb.ownRefs() {
+ 		tr.chunks.put(r.sum, r.n)
+ 	}
+-	for _, b := range gb.bases {
+-		if !a.transient(b.SHA, b.Size, int(gb.depth), tr, seen) {
++	for _, b := range gb.baseRefs() {
++		if !a.transient(b.sum, b.n, int(gb.depth), tr, seen) {
+ 			return false
+ 		}
+ 	}

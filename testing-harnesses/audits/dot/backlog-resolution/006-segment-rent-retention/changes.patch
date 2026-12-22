@@ -1,0 +1,163 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48043,6 +48043,7 @@
+ 	// live is the pass's live set (an undamaged mark only), kept only until
+ 	// maintRotateQuiet has priced the active segment with it (DF85).
+ 	live           *liveSet
++	rotateEvents   uint64        // event count captured before this mark
+ 	ExpiredUploads int           `json:"expired_multipart_uploads,omitempty"`
+ 	RecordGroups   *AGReport     `json:"record_groups,omitempty"`
+ 	Pass           uint64        `json:"pass"`
+@@ -48200,10 +48201,10 @@
+ 			s.maintRotate(tg, rep.Placement)
+ 			if quietOn && rep.Placement.RotatedBytes == 0 && rep.Placement.RotateError == "" {
+ 				s.rotSeq, s.rotSize = seq, size
+-				s.maintRotateQuiet(&rep, live, opt.BlockLog)
++				s.maintRotateQuiet(&rep, live, opt.BlockLog, !opt.reuse)
+ 			}
+ 		} else if quietOn {
+-			s.maintRotateQuiet(&rep, live, opt.BlockLog)
++			s.maintRotateQuiet(&rep, live, opt.BlockLog, !opt.reuse)
+ 		}
+ 	}
+ 	if err == nil && rep.Deferred == "" && rep.Placement != nil && rep.Placement.PolicyError == "" {
+@@ -48292,7 +48293,7 @@
+ // beyond memory. While the rent accrues, the pass reports when it falls due
+ // and the scheduled runner, which otherwise skips an idle store, wakes for it
+ // then (maintIdleKey.due): no polling, and one seal per paid segment.
+-func (s *Store) maintRotateQuiet(rep *MaintReport, live *liveSet, blockLog uint8) {
++func (s *Store) maintRotateQuiet(rep *MaintReport, live *liveSet, blockLog uint8, explicit bool) {
+ 	if s.segs == nil || s.segs.readOnly {
+ 		return
+ 	}
+@@ -48305,7 +48306,12 @@
+ 	_, err := s.segs.rotate(func(sq uint64, entries []packEntry, sz int64) bool {
+ 		seq, size = sq, sz
+ 		g := s.rotGain
+-		if sz < segMinSealBytes && live != nil && (g.seq != sq || g.size != sz || !g.exact && s.rotSeq == sq && s.rotSize == sz) {
++		// The segment can stay byte-for-byte unchanged while retention changes
++		// (for example, deleting the last snapshot). Invalidate advisory gain
++		// using the journal and out-of-journal event identities of the mark,
++		// not the state after it. Explicit scans reprice their actual live set.
++		changed := g.markSeq != rep.MarkSeq || g.reconciledSeq != rep.ReconciledSeq || g.events != rep.rotateEvents || g.blockLog != blockLog
++		if sz < segMinSealBytes && live != nil && (explicit || changed || g.seq != sq || g.size != sz || !g.exact && s.rotSeq == sq && s.rotSize == sz) {
+ 			es = slices.Clone(entries)
+ 		}
+ 		return false
+@@ -48320,6 +48326,7 @@
+ 	g := s.rotGain
+ 	if es != nil {
+ 		g = s.segPrice(seq, size, es, live, blockLog)
++		g.markSeq, g.reconciledSeq, g.events, g.blockLog = rep.MarkSeq, rep.ReconciledSeq, rep.rotateEvents, blockLog
+ 		g.exact = quiet // every record predates the mark: none counted dead for being newer
+ 	} else if g.seq != seq || g.size != size {
+ 		g = segGain{seq: seq, size: size} // not priced (no undamaged mark): never due
+@@ -48367,12 +48374,16 @@
+ 
+ // segGain prices an active segment (seq, size) for maintRotateQuiet.
+ type segGain struct {
+-	seq   uint64
+-	size  int64
+-	gain  int64     // bytes a seal plus its compressing pass would free, less segPackCost
+-	mtime time.Time // the segment file's last modification
+-	v2    bool      // the segment's pack format (its file name)
+-	exact bool      // priced at a quiet look (a growing segment's newest records may postdate the mark)
++	seq           uint64
++	size          int64
++	gain          int64     // bytes a seal plus its compressing pass would free, less segPackCost
++	mtime         time.Time // the segment file's last modification
++	v2            bool      // the segment's pack format (its file name)
++	exact         bool      // priced at a quiet look (a growing segment's newest records may postdate the mark)
++	markSeq       uint64
++	reconciledSeq uint64
++	events        uint64
++	blockLog      uint8
+ }
+ 
+ // dueAt is when the segment's gain x quiet time reaches the rent; false when a
+@@ -48710,6 +48721,7 @@
+ 	ep.live.Store(live.publish())
+ 	if rr.OK() {
+ 		rep.live = live
++		rep.rotateEvents = ep.idle.events
+ 	}
+ 	if err := ctx.Err(); err != nil {
+ 		return rep, err
+--- /dev/null
++++ b/zeros3_backlog_rotation_test.go
+@@ -0,0 +1,75 @@
++package main
++
++import (
++	"bytes"
++	"fmt"
++	"testing"
++	"time"
++)
++
++func TestBacklogQuietSegmentRepricesSnapshotDrop(t *testing.T) {
++	g1CDCSpecific(t, "layout")
++	dir := t.TempDir()
++	s := b4OpenMaint(t, dir)
++	defer s.Close()
++	mustOK(t, s.CreateBucket("b"))
++	want := map[string][]byte{}
++	for i := 0; i < 40; i++ {
++		df85Put(t, s, want, fmt.Sprintf("obj-%02d", i), df85Random(i, 32<<10))
++	}
++	entries, e := s.captureSnapshotEntries("b", "")
++	mustOK(t, e)
++	snap := newUUIDv7()
++	mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: snap, CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}))
++	for i := 0; i < 30; i++ {
++		key := fmt.Sprintf("obj-%02d", i)
++		mustOK(t, s.DeleteObject("b", key))
++		delete(want, key)
++	}
++	b4Prune(t, s) // data remains live through snapshot, not through object history
++	opt := df72TestOpts()
++	opt.reuse = true
++	for i := 0; i < 3; i++ {
++		rep := df85Pass(t, s, opt)
++		if rep.RotatedBytes != 0 || rep.RotateDue != nil {
++			t.Fatalf("retained incompressible segment should not pay yet: %+v", rep)
++		}
++	}
++	g := s.rotGain
++	if !g.exact || g.seq == 0 || g.size >= segMinSealBytes {
++		t.Fatalf("fixture did not cache exact quiet price: %+v", g)
++	}
++	df85Age(t, dir, "segments", 10000*time.Hour)
++	mustOK(t, s.deleteSnapshot(snap))
++	// Snapshot removal changes the live graph, not the active segment.
++	var seq uint64
++	var size int64
++	_, e = s.segs.rotate(func(sq uint64, _ []packEntry, sz int64) bool { seq, size = sq, sz; return false })
++	mustOK(t, e)
++	if seq != g.seq || size != g.size {
++		t.Fatalf("snapshot drop changed segment: %d/%d != %d/%d", seq, size, g.seq, g.size)
++	}
++	rep := df85Pass(t, s, opt)
++	if rep.RotatedBytes == 0 {
++		t.Fatalf("old gain survived snapshot removal; before=%+v after=%+v", g, s.rotGain)
++	}
++	var reclaimed int64
++	for i := 0; i < 3; i++ {
++		reclaimed += df85Pass(t, s, opt).BytesReclaimed
++	}
++	if reclaimed == 0 {
++		t.Fatal("paid segment did not reclaim dead bytes")
++	}
++	for key, w := range want {
++		_, got, e := s.GetObject("b", key)
++		mustOK(t, e)
++		if !bytes.Equal(got, w) {
++			t.Fatalf("retained object mismatch: %s", key)
++		}
++	}
++	if r, e := s.Verify(true); e != nil || !r.OK() {
++		t.Fatalf("deep verify: %v", e)
++	}
++	mustOK(t, s.Close())
++	b4Verify(t, dir, want)
++}

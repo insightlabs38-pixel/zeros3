@@ -1,0 +1,12 @@
+=== RUN   TestBacklogGraphHeap
+=== RUN   TestBacklogGraphHeap/10000
+    zeros3_backlog_graph_lab_test.go:81: nodes=10000 live-heap=6134752 graph-est=6100128 mallocs=245148 scan-heap=1566288
+=== RUN   TestBacklogGraphHeap/100000
+    zeros3_backlog_graph_lab_test.go:81: nodes=100000 live-heap=59869792 graph-est=61000128 mallocs=2450550 scan-heap=14135208
+=== RUN   TestBacklogGraphHeap/250000
+    zeros3_backlog_graph_lab_test.go:81: nodes=250000 live-heap=159061456 graph-est=152500128 mallocs=6127077 scan-heap=45014200
+--- PASS: TestBacklogGraphHeap (1.05s)
+    --- PASS: TestBacklogGraphHeap/10000 (0.05s)
+    --- PASS: TestBacklogGraphHeap/100000 (0.29s)
+    --- PASS: TestBacklogGraphHeap/250000 (0.71s)
+PASS

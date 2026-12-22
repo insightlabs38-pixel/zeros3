@@ -1,0 +1,36 @@
+=== RUN   TestBacklogGraphNativeFamilies
+    zeros3_backlog_graph_native_lab_test.go:58: epoch=0 graph=rebuild: no graph body-shapes=map[] graph-est=5120
+    zeros3_backlog_graph_native_lab_test.go:58: epoch=1 graph=delta body-shapes=map[1/0:16 1/1:16] graph-est=17216
+    zeros3_backlog_graph_native_lab_test.go:58: epoch=2 graph=delta body-shapes=map[1/0:24 1/1:24] graph-est=26816
+    zeros3_df49_test.go:57: pack usages: 2 incremental, verified against the full walk
+--- PASS: TestBacklogGraphNativeFamilies (0.03s)
+=== RUN   TestBacklogGraphBodyOwnsTypedEdges
+--- PASS: TestBacklogGraphBodyOwnsTypedEdges (0.00s)
+=== RUN   TestDF117GraphTiersMatchOracle
+    zeros3_df117_test.go:413: 35 delta marks agreed with the oracle; 13 live records, 4 representation roots
+    zeros3_df117_test.go:422: pack classes: 0 incremental passes, verified against fresh classes
+    zeros3_df49_test.go:57: pack usages: 51 incremental, verified against the full walk
+--- PASS: TestDF117GraphTiersMatchOracle (0.22s)
+=== RUN   TestDF82GraphAuthorityMatchesFullScan
+    zeros3_df82_test.go:447: delta marks 204, side moves 17, record reads 592; live records 0
+    zeros3_df49_test.go:57: pack usages: 228 incremental, verified against the full walk
+--- PASS: TestDF82GraphAuthorityMatchesFullScan (0.56s)
+=== RUN   TestDF82GraphTransientRecords
+    zeros3_df49_test.go:57: pack usages: 2 incremental, verified against the full walk
+--- PASS: TestDF82GraphTransientRecords (0.00s)
+=== RUN   TestDF82GraphRepresentationRoots
+    zeros3_df82_test.go:737: none: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: add: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: overwrite: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: retire-root: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: rebuild-root: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: snapshot: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: delete: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: prune: delta, 7 live roots, 1 orphan roots
+    zeros3_df82_test.go:737: snapshot-drop: delta, 6 live roots, 2 orphan roots
+    zeros3_df82_test.go:737: gc: delta, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: reopen: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: after-reopen: delta, 7 live roots, 0 orphan roots
+    zeros3_df49_test.go:57: pack usages: 117 incremental, verified against the full walk
+--- PASS: TestDF82GraphRepresentationRoots (0.19s)
+PASS

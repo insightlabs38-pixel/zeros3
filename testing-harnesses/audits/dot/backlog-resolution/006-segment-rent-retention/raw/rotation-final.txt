@@ -1,0 +1,21 @@
+=== RUN   TestBacklogQuietSegmentRepricesSnapshotDrop
+--- PASS: TestBacklogQuietSegmentRepricesSnapshotDrop (0.03s)
+=== RUN   TestDF117QuietSegmentPlaced
+--- PASS: TestDF117QuietSegmentPlaced (0.03s)
+=== RUN   TestDF85SmallSegmentRent
+--- PASS: TestDF85SmallSegmentRent (0.03s)
+=== RUN   TestDF85IncompressibleWaitsForDeath
+--- PASS: TestDF85IncompressibleWaitsForDeath (0.01s)
+=== RUN   TestDF85RentSurvivesRestart
+--- PASS: TestDF85RentSurvivesRestart (0.02s)
+=== RUN   TestDF85IdleGateWakesWhenDue
+--- PASS: TestDF85IdleGateWakesWhenDue (8.14s)
+=== RUN   TestDF85OptOutStaysOff
+=== RUN   TestDF85OptOutStaysOff/raw
+=== RUN   TestDF85OptOutStaysOff/repack
+=== RUN   TestDF85OptOutStaysOff/compress
+--- PASS: TestDF85OptOutStaysOff (0.37s)
+    --- PASS: TestDF85OptOutStaysOff/raw (0.33s)
+    --- PASS: TestDF85OptOutStaysOff/repack (0.03s)
+    --- PASS: TestDF85OptOutStaysOff/compress (0.01s)
+PASS
