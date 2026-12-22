@@ -92179,6 +92179,7 @@ type repIRwindow struct {
 	ent       [2]repIRcentry // two-entry candidate cache (pos and its lookahead)
 	nextEvict int
 	dense     *repIRdenseChain
+	long      *repIRlongChains
 }
 
 // Port source: zeros3-z3/ir/predict.go
@@ -92196,6 +92197,7 @@ func (w *repIRwindow) release() {
 		w.dense.release()
 		w.dense = nil
 	}
+	w.long = nil // the carry's
 	repIRwindowPool.Put(w)
 }
 
@@ -92228,6 +92230,11 @@ func repIRnewWindow(plain []byte, start, plainLen int, prof *repIRProfile) *repI
 func repIRBucketReplay() bool { return os.Getenv("ZEROS3_ARCHIVE_BUCKET_REPLAY") == "1" }
 
 func repIRnewWindowMode(plain []byte, start, plainLen int, prof *repIRProfile, buckets bool) *repIRwindow {
+	return repIRnewWindowFor(plain, start, plainLen, prof, buckets, nil, 0)
+}
+
+// repIRnewWindowFor is repIRnewWindowMode for a decoder that has a carry: the unit starts at plaintext offset abs.
+func repIRnewWindowFor(plain []byte, start, plainLen int, prof *repIRProfile, buckets bool, carry *repIRcarry, abs int64) *repIRwindow {
 	w := repIRwindowPool.Get().(*repIRwindow)
 	w.plain, w.prof, w.end, w.work, w.nextEvict = plain, prof, start+plainLen, 0, 0
 	w.ent[0].valid, w.ent[1].valid = false, false
@@ -92237,6 +92244,18 @@ func repIRnewWindowMode(plain []byte, start, plainLen int, prof *repIRProfile, b
 	if buckets && prof.Emu == 0 && prof.MaxInsert == 0 {
 		w.dense = repIRdensePool.Get().(*repIRdenseChain)
 		w.dense.build(plain[w.base:w.end], prof.HashLen)
+		return w
+	}
+	if carry != nil && prof.Frontier && prof.HashLen == 3 && prof.Emu == 0 && prof.MaxInsert == 0 && prof.MaxChain >= 16 {
+		if carry.f != nil && carry.end == abs && carry.at < 1<<30 {
+			w.long, w.base = carry.f, start-carry.at+1
+		} else {
+			carry.release()
+			w.long = repIRlongPool.Get().(*repIRlongChains)
+			w.long.reset()
+		}
+		carry.f, carry.end, carry.at = w.long, abs+int64(plainLen), w.end-w.base+1
+		w.insertTo(start)
 		return w
 	}
 	clear(w.head[:])
@@ -92284,6 +92303,11 @@ func (w *repIRwindow) simulateWindow(start int) {
 
 // Port source: zeros3-z3/ir/predict.go
 func (w *repIRwindow) insertTo(limit int) {
+	if w.long != nil {
+		w.long.insert(w.plain[:w.end], w.base, limit-w.base+1)
+		w.inserted = max(w.inserted, limit)
+		return
+	}
 	n := w.prof.HashLen
 	for q := w.inserted; q < limit; q++ {
 		if q+n > w.end { // positions near the unit end cannot start a candidate
@@ -92336,6 +92360,8 @@ func (w *repIRwindow) search(pos, capLen int) ([]repIRcand, int, bool) {
 	lmax := 0
 	if capLen >= n && pos+n <= w.end && w.dense != nil {
 		out, lmax = w.denseCandidates(out, pos, capLen)
+	} else if capLen >= n && pos+n <= w.end && w.long != nil {
+		out, lmax = w.longCandidates(out, pos, capLen)
 	} else if capLen >= n && pos+n <= w.end {
 		h := repIRhashAt(w.plain, pos, n)
 		q := int(w.headGet(h))
@@ -92385,6 +92411,171 @@ func (w *repIRwindow) search(pos, capLen int) ([]repIRcand, int, bool) {
 	}
 	e.pos, e.valid, e.n, e.lmax = pos, true, len(out), lmax
 	return out, lmax, true
+}
+
+// repIRlongChains finds the candidates of a frontier profile without walking the whole 3-byte chain (DF127). After
+// a match of length l only a longer one counts, and that one shares its first l+1 bytes with pos: it is on the chain
+// of any hash of at most l+1 bytes. The search therefore changes to the longest such chain each time the match
+// grows. Whether an entry lies within the profile's MaxChain steps of the 3-byte chain is known from its ordinal
+// there. Candidates and their order are those of the walk; only the work is smaller, so only decoding uses this:
+// an encoder must spend its budget as every reader's walk would.
+type repIRlongChains struct {
+	next int                                // the first position not yet inserted
+	head [1 << 16]struct{ at, count int32 } // per 3-byte hash: the last position inserted (from 1), and how many
+	long [1 << 15][len(repIRlongLens)]int32 // per longer hash: the last position inserted
+	ring [32768]repIRlongEntry
+}
+
+type repIRlongEntry struct {
+	ord, prev uint16 // entries of the 3-byte chain before this one; distance to the last of them (0: none)
+	long      [len(repIRlongLens)]uint16
+}
+
+// repIRlongLens are the bytes hashed by the longer chains.
+var repIRlongLens = [...]int{4, 8}
+
+var repIRlongPool = sync.Pool{New: func() any { return new(repIRlongChains) }}
+
+// repIRcarry hands the chains of one decoded unit to the next: a unit starts from the 32 KiB before it, which are
+// what the unit before it inserted last.
+type repIRcarry struct {
+	f   *repIRlongChains
+	end int64 // plaintext offset where the last unit ended
+	at  int   // its position in f
+}
+
+func (c *repIRcarry) release() {
+	if c.f != nil {
+		repIRlongPool.Put(c.f)
+		c.f = nil
+	}
+}
+
+func (f *repIRlongChains) reset() {
+	f.next = 1
+	clear(f.head[:])
+	clear(f.long[:])
+}
+
+func repIRlongHash(v uint64, k int) uint32 {
+	return uint32(v << (64 - 8*uint(repIRlongLens[k])) * 0x9E3779B97F4A7C15 >> 49)
+}
+
+// insert adds the positions below limit; position p is plain[p-1+base]. Positions with fewer than eight bytes of
+// plain after them wait: the next unit brings the bytes their longer hashes need.
+func (f *repIRlongChains) insert(plain []byte, base, limit int) {
+	for ; f.next < limit && base+f.next+7 <= len(plain); f.next++ {
+		v, at, r := binary.LittleEndian.Uint64(plain[base+f.next-1:]), int32(f.next), &f.ring[f.next&32767]
+		h := &f.head[uint32(v&0xFFFFFF)*0x9E3779B1>>16]
+		r.ord, r.prev = uint16(h.count), repIRlongLink(at, h.at)
+		h.at, h.count = at, h.count+1
+		for k := range repIRlongLens {
+			l := &f.long[repIRlongHash(v, k)][k]
+			r.long[k], *l = repIRlongLink(at, *l), at
+		}
+	}
+}
+
+func repIRlongLink(at, last int32) uint16 {
+	if d := at - last; d <= 32768 && last > 0 {
+		return uint16(d)
+	}
+	return 0
+}
+
+// enter returns the newest position on chain k of the bytes at pos that is older than bound (0: none).
+func (f *repIRlongChains) enter(k int, plain []byte, pos, bound int) int {
+	var b [8]byte
+	copy(b[:], plain[pos:])
+	q := int(f.long[repIRlongHash(binary.LittleEndian.Uint64(b[:]), k)][k])
+	for q >= bound {
+		d := int(f.ring[q&32767].long[k])
+		if d == 0 {
+			return 0
+		}
+		q -= d
+	}
+	return q
+}
+
+// repIRlongest is the chain of the longest hash that every match longer than lmax shares.
+func repIRlongest(lmax int) int {
+	k := len(repIRlongLens) - 1
+	for k >= 0 && repIRlongLens[k] > lmax+1 {
+		k--
+	}
+	return k
+}
+
+// longCandidates is search's walk over w.long.
+func (w *repIRwindow) longCandidates(out []repIRcand, pos, capLen int) ([]repIRcand, int) {
+	f, plain, prof, base, work := w.long, w.plain, w.prof, w.base, w.work
+	h := repIRhashAt(plain, pos, 3)
+	now, maxChain := uint16(f.head[h].count), uint16(prof.MaxChain)
+	nice := capLen
+	if prof.Nice > 0 {
+		nice = min(nice, prof.Nice)
+	}
+	rel := pos - base + 1
+	low, lmax := max(1, 1-base, rel-32768), 0
+	// the last few positions before the unit's end are on no chain yet
+	for q := rel - 1; q >= max(low, f.next); q-- {
+		if at := base + q - 1; repIRhashAt(plain, at, 3) == h {
+			now++
+			l := repIRmatchLen(plain, at, pos, capLen)
+			if work += int64(l) + 1; l >= 3 && l > lmax {
+				out, lmax = append(out, repIRcand{pos - at, l}), l
+			}
+			if l >= nice {
+				w.work = work
+				return out, lmax
+			}
+		}
+	}
+	q, chain := int(f.head[h].at), -1
+	if q >= rel {
+		return out, lmax // as the walk: pos is not ahead of what was inserted (search never asks this)
+	}
+	if lmax > 0 {
+		chain = repIRlongest(lmax)
+		q = f.enter(chain, plain, pos, rel)
+	}
+	for q >= low {
+		at, e := base+q-1, &f.ring[q&32767]
+		if now-e.ord > maxChain && repIRhashAt(plain, at, 3) == h {
+			break // the walk ends before this entry (one under another 3-byte hash is only a collision here)
+		}
+		if lmax > 0 && plain[at+lmax] != plain[pos+lmax] {
+			work++
+		} else {
+			l := repIRmatchLen(plain, at, pos, capLen)
+			if work += int64(l) + 1; l >= 3 && l > lmax {
+				lmax = l
+				if len(out) < prof.MaxCand {
+					out = append(out, repIRcand{pos - at, l})
+				}
+				if l >= nice {
+					break
+				}
+				if k := repIRlongest(l); k != chain {
+					if chain = k; repIRlongLens[k] > l { // e is not on that chain
+						q = f.enter(k, plain, pos, q)
+						continue
+					}
+				}
+			}
+		}
+		d := int(e.prev)
+		if chain >= 0 {
+			d = int(e.long[chain])
+		}
+		if d == 0 {
+			break
+		}
+		q -= d
+	}
+	w.work = work
+	return out, lmax
 }
 
 // For all-insertion profiles the old ring represents a static
@@ -92823,6 +93014,12 @@ func (p *repIRpredictor) decodeUnit(data []byte, start, plainLen int) ([]repIRRu
 }
 
 func (p *repIRpredictor) decodeUnitMode(data []byte, start, plainLen int, buckets bool) ([]repIRRun, error) {
+	var carry repIRcarry
+	defer carry.release()
+	return p.decodeUnitCarry(data, start, plainLen, buckets, &carry, 0)
+}
+
+func (p *repIRpredictor) decodeUnitCarry(data []byte, start, plainLen int, buckets bool, carry *repIRcarry, abs int64) ([]repIRRun, error) {
 	if len(data) < 1 || repIRCodec(data[0]&15) != repIRPred {
 		return nil, repIRcorrupt("predictive unit header")
 	}
@@ -92833,7 +93030,7 @@ func (p *repIRpredictor) decodeUnitMode(data []byte, start, plainLen int, bucket
 	if start < 0 || start+plainLen > len(p.plain) {
 		return nil, repIRcorrupt("unit outside plaintext")
 	}
-	w, m := repIRnewWindowMode(p.plain, start, plainLen, p.prof, buckets), repIRnewPredModel(p.prof)
+	w, m := repIRnewWindowFor(p.plain, start, plainLen, p.prof, buckets, carry, abs), repIRnewPredModel(p.prof)
 	defer w.release()
 	io := &repIRrcio{dec: repIRnewDecoder(data[1:])}
 	var runs []repIRRun
@@ -94480,6 +94677,8 @@ type repIRStreamDecodeOptions struct {
 // decodeAhead bounds the plaintext the prefetching decoder runs ahead of the writer.
 const repIRdecodeAhead = 1 << 20
 
+const repIRbatchUnits = 4 // consecutive units one worker decodes in a row
+
 // Port source: zeros3-z3/ir/stream.go
 type repIRunitDecode struct {
 	runs []repIRRun
@@ -94589,55 +94788,78 @@ func repIRReconstructStream(w io.Writer, skel []byte, unit func(i int) ([]byte, 
 		unitLeft int
 	)
 	// Units are decoded on a bounded pool ahead of the token writer: each needs only a private copy of its plaintext
-	// window, and the ring holds at most decodeAhead bytes beyond the unit being written.
+	// window, and the ring holds at most decodeAhead bytes beyond the unit being written. After the first few,
+	// consecutive units travel together: they share the copy, and each goes on with the chains of the one before.
 	var ahead []*repIRunitDecode
 	nextIssue := 0
 	sem := make(chan struct{}, workers)
+	var inline repIRcarry // of the writing goroutine (workers 1)
+	defer inline.release()
 	issue := func() error {
-		for nextIssue < len(sk.Units) && len(ahead) < 2*workers {
-			if opt.ForegroundBusy != nil && len(ahead) >= max(1, workers/2) && opt.ForegroundBusy() {
+		for nextIssue < len(sk.Units) && len(ahead) < 2*workers*repIRbatchUnits {
+			busy := opt.ForegroundBusy != nil && len(ahead) >= max(1, workers/2) && opt.ForegroundBusy()
+			if busy || nextIssue < 2*workers && len(ahead) >= 2*workers {
 				break
 			}
-			u := sk.Units[nextIssue]
-			end := startPos[nextIssue] + int64(u.PlainLen)
-			if len(ahead) > 0 && end-pos > repIRdecodeAhead {
+			first, n := nextIssue, 1
+			if workers > 1 && first >= 2*workers && opt.ForegroundBusy == nil {
+				n = repIRbatchUnits
+			}
+			unitEnd := func(k int) int64 { return startPos[k] + int64(sk.Units[k].PlainLen) }
+			if len(ahead) > 0 && unitEnd(first)-pos > repIRdecodeAhead {
 				break
+			}
+			last := first
+			for last+1 < min(first+n, len(sk.Units)) && startPos[last+1] == unitEnd(last) && unitEnd(last+1)-pos <= repIRdecodeAhead {
+				last++
 			}
 			if opt.Checkpoint != nil {
 				if err := opt.Checkpoint(); err != nil {
 					return err
 				}
 			}
-			if err := rd.upto(end); err != nil {
+			if err := rd.upto(unitEnd(last)); err != nil {
 				return err
 			}
-			data, err := unit(nextIssue)
-			if err != nil {
-				return err
+			batch := make([]*repIRunitDecode, 0, last-first+1)
+			datas := make([][]byte, 0, last-first+1)
+			for k := first; k <= last; k++ {
+				data, err := unit(k)
+				if err != nil {
+					return err
+				}
+				if workers > 1 {
+					data = slices.Clone(data)
+				}
+				batch, datas = append(batch, &repIRunitDecode{done: make(chan struct{})}), append(datas, data)
 			}
-			wbase := max(0, startPos[nextIssue]-repIRwarmMax)
-			pl := win.Read(wbase, end)
-			d := &repIRunitDecode{done: make(chan struct{})}
-			k, rel, plainLen := nextIssue, int(startPos[nextIssue]-wbase), u.PlainLen
-			job := func() {
-				defer close(d.done)
-				if d.runs, d.err = repIRnewPredictor(pl, 0).decodeUnitMode(data, rel, plainLen, opt.buckets); d.err != nil {
-					d.err = fmt.Errorf("unit %d: %w", k, d.err)
+			wbase := max(0, startPos[first]-repIRwarmMax)
+			pl := win.Read(wbase, unitEnd(last))
+			job := func(carry *repIRcarry) {
+				for i, d := range batch {
+					k := first + i
+					end := int(unitEnd(k) - wbase)
+					if d.runs, d.err = repIRnewPredictor(pl[:end], 0).decodeUnitCarry(datas[i], int(startPos[k]-wbase), sk.Units[k].PlainLen, opt.buckets, carry, startPos[k]); d.err != nil {
+						d.err = fmt.Errorf("unit %d: %w", k, d.err)
+					}
+					close(d.done)
 				}
 			}
 			if workers > 1 {
-				pl, data = repIRcloneBuf(pl), slices.Clone(data)
+				pl = repIRcloneBuf(pl)
 				go func() {
 					sem <- struct{}{}
 					defer func() { <-sem }()
-					job()
+					var carry repIRcarry
+					job(&carry)
+					carry.release()
 					repIRfreeBuf(pl)
 				}()
 			} else {
-				job()
+				job(&inline)
 			}
-			ahead = append(ahead, d)
-			nextIssue++
+			ahead = append(ahead, batch...)
+			nextIssue = last + 1
 		}
 		return nil
 	}
@@ -99567,14 +99789,15 @@ func repSeekRead(c *repCall, sk repSeeker, off, n int64, w io.Writer) error {
 	if workers < 2 || n < 2*minPiece {
 		return sk.readRange(c, off, n, w)
 	}
-	target := min(max(n/int64(2*workers), minPiece), 4<<20)
+	most := min(max(n/int64(2*workers), minPiece), 4<<20)
 	cuts := []int64{off}
-	for next := off + target; ; {
-		i, _ := slices.BinarySearch(restarts, next)
+	// the first pieces are short: nothing leaves before the first is whole
+	for target := minPiece; ; target = min(most, 2*target) {
+		i, _ := slices.BinarySearch(restarts, cuts[len(cuts)-1]+target)
 		if i == len(restarts) || restarts[i] >= off+n-minPiece/2 {
 			break
 		}
-		cuts, next = append(cuts, restarts[i]), restarts[i]+target
+		cuts = append(cuts, restarts[i])
 	}
 	cuts = append(cuts, off+n)
 	type piece struct {
@@ -99891,6 +100114,7 @@ func (z *dfSeek) deflate(c *repCall, a, b int64, w io.Writer, pw *repPlainWin) e
 	buckets := repIRBucketReplay()
 	pw.narrow = buckets && b-a <= 64<<10
 	tk := &gzTokens{z: z, c: c, pw: pw, tr: tr, buckets: buckets}
+	defer tk.carry.release()
 	u0, startBit, known := z.restartFor(a)
 	first, bi := 0, 0
 	if u0 >= 0 {
@@ -99967,7 +100191,7 @@ func (z *dfSeek) deflate(c *repCall, a, b int64, w io.Writer, pw *repPlainWin) e
 				next++
 			}
 			var x repDFToken
-			if m.Pred && buckets {
+			if m.Pred { // the header needed them all; a long block's units have left tk since
 				x = buf[t-z.btok[bi]]
 			} else {
 				x, err = tk.at(t)
@@ -100017,6 +100241,7 @@ type gzTokens struct {
 	toks    [8][]repDFToken
 	n, k    int // units held; index of the current one
 	buckets bool
+	carry   repIRcarry
 }
 
 func (g *gzTokens) at(t int) (repDFToken, error) {
@@ -100061,7 +100286,7 @@ func (g *gzTokens) decode(k int, toks []repDFToken) ([]repDFToken, error) {
 		return nil, err
 	}
 	rel := int(start - wbase)
-	runs, err := repIRnewPredictor(pl, 0).decodeUnitMode(data, rel, u.PlainLen, g.buckets)
+	runs, err := repIRnewPredictor(pl, 0).decodeUnitCarry(data, rel, u.PlainLen, g.buckets, &g.carry, start)
 	if err != nil {
 		return nil, fmt.Errorf("%w: deflate unit %d: %v", errRepCorrupt, k, err)
 	}
@@ -105081,7 +105306,11 @@ func (b *authRepBody) env(src *storeRepSource, cache *repReadCache) *repEnv {
 					if err != nil {
 						return nil, err
 					}
-					opened[sha] = &authLockedAt{b: body}
+					l := &authLockedAt{b: body}
+					if b.c.ranged && authLongBody(body) {
+						l.x = &authLong{c: b.c}
+					}
+					opened[sha] = l
 					return opened[sha], nil
 				}
 			}
@@ -105095,11 +105324,24 @@ func (b *authRepBody) env(src *storeRepSource, cache *repReadCache) *repEnv {
 type authLockedAt struct {
 	mu sync.Mutex
 	b  authBody
+	x  *authLong // DF127: long reads of a served body run in windows
 }
 
 func (l *authLockedAt) ReadAt(p []byte, off int64) (int, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if l.x != nil && len(p) >= authReadPiece && off >= 0 && off <= l.b.Size()-int64(len(p)) {
+		authLongBusy.Add(1)
+		defer authLongBusy.Add(-1)
+		for n := 0; n < len(p); {
+			k := min(len(p)-n, authLongWindow)
+			if err := l.x.fill(l.b, []authLongExt{{off + int64(n), p[n : n+k]}}); err != nil {
+				return n, err
+			}
+			n += k
+		}
+		return len(p), nil
+	}
 	return l.b.ReadAt(p, off)
 }
 
@@ -108031,6 +108273,8 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 			ctx.probeOnly = bg
 			ctx.structuredRange = structuredRange
 			ctx.composedRange = !whole && rng.end-rng.start+1 <= authSpanReadMax
+			ctx.fan, ctx.tag = true, tag
+			ctx.pc, ctx.pcGen = s.xdprogs, s.xdprogs.generation()
 			src := s.newRepSource(rec.Root.Descs, nil)
 			rb := &authRepBody{c: ctx, rec: rec, depth: 1}
 			rd, err = s.repOpenEnvReader(rb.env(src, s.repCache()), src, rec.Root, rng, ctx.close)
@@ -126115,6 +126359,9 @@ func zipWriteWithRejectedBacking(c *repCall, k int, s *zipSeg, plain io.ReaderAt
 		return s.units[i], nil
 	}
 	opt := repIRStreamDecodeOptions{Workers: 1}
+	if s.plainLen >= zipLongEntry {
+		opt.Workers = 0 // the others would wait for it
+	}
 	if s.index != nil { // a whole replay checks the stored index, so the store's proof establishes it
 		bits, err := zipIndexBits(s, len(s.units))
 		if err != nil {
@@ -126238,7 +126485,10 @@ type zipAhead struct {
 	buf  []byte
 }
 
-const zipAheadBytes = 16 << 20 // one batch's plaintext span
+const (
+	zipAheadBytes = 16 << 20  // one batch's plaintext span
+	zipLongEntry  = 512 << 10 // plaintext of an entry whose units are decoded in parallel
+)
 
 func (z *zipAhead) ReadAt(p []byte, off int64) (int, error) {
 	z.mu.Lock()
@@ -126348,32 +126598,50 @@ func zipReadRange(c *repCall, off, n int64, w io.Writer) error {
 				return err
 			}
 		}
-		outs, errs, trs := make([][]byte, hi-lo), make([]error, hi-lo), make([]repCodecTrace, hi-lo)
+		// each entry leaves as soon as those before it have
+		type entry struct {
+			buf  bytes.Buffer
+			err  error
+			tr   repCodecTrace
+			done chan struct{}
+		}
+		outs := make([]entry, hi-lo)
+		for i := range outs {
+			outs[i].done = make(chan struct{})
+		}
+		var next atomic.Int32
+		var stop atomic.Bool
 		var wg sync.WaitGroup
-		sem := make(chan struct{}, workers)
-		for k := lo; k < hi; k++ {
-			wg.Add(1)
-			sem <- struct{}{}
-			go func(k int) {
-				defer func() { <-sem; wg.Done() }()
-				var b bytes.Buffer
-				cc := *c // a trace per worker (the shared seeker records into it)
-				cc.work, cc.declared, cc.scratch, cc.trace = nil, nil, nil, &trs[k-lo]
-				errs[k-lo] = clip(&cc, k, &b)
-				outs[k-lo] = b.Bytes()
-			}(k)
+		for range min(workers, len(outs)) {
+			wg.Go(func() {
+				for i := int(next.Add(1)) - 1; i < len(outs); i = int(next.Add(1)) - 1 {
+					e := &outs[i]
+					if !stop.Load() {
+						cc := *c // a trace per worker (the shared seeker records into it)
+						cc.work, cc.declared, cc.scratch, cc.trace = nil, nil, nil, &e.tr
+						e.err = clip(&cc, lo+i, &e.buf)
+					}
+					close(e.done)
+				}
+			})
+		}
+		var err error
+		for i := range outs {
+			e := &outs[i]
+			<-e.done
+			c.codecTrace().add(e.tr)
+			if err = e.err; err == nil {
+				_, err = w.Write(e.buf.Bytes())
+			}
+			if err != nil {
+				stop.Store(true)
+				break
+			}
+			e.buf = bytes.Buffer{}
 		}
 		wg.Wait()
-		for i := range trs {
-			c.codecTrace().add(trs[i])
-		}
-		for k := range outs {
-			if errs[k] != nil {
-				return errs[k]
-			}
-			if _, err := w.Write(outs[k]); err != nil {
-				return err
-			}
+		if err != nil {
+			return err
 		}
 		lo = hi
 	}

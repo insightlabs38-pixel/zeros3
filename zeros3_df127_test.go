@@ -7,6 +7,7 @@ import (
 	"io"
 	"maps"
 	"math/rand/v2"
+	"os"
 	"slices"
 	"sync"
 	"testing"
@@ -268,5 +269,98 @@ func TestDF127ServedLongReads(t *testing.T) {
 			}
 			df127Idle(t)
 		})
+	}
+}
+
+// TestDF127LongChainsSearch: the decoder's search returns the walk's candidates, in order, at every position of
+// text, repetitive, sparse and random plaintext, for windows starting anywhere, never at more than twice the work.
+func TestDF127LongChainsSearch(t *testing.T) {
+	r := rand.New(rand.NewPCG(127, 3))
+	few := make([]byte, 120<<10)
+	for i := range few {
+		few[i] = "ab"[r.IntN(2)]
+	}
+	mixed := append(b5Text(7, 60<<10), genRandomBytes(7, 20<<10)...)
+	mixed = append(mixed, make([]byte, 3000)...)
+	mixed = append(mixed, mixed[10<<10:50<<10]...)
+	for name, all := range map[string][]byte{"text": b5Text(127, 150<<10), "few": few, "mixed": mixed, "random": genRandomBytes(9, 90<<10),
+		"period": bytes.Repeat([]byte("abcdefgh1"), 9000), "short": []byte("abcabcabcab")} {
+		for id := range repIRProfiles {
+			prof := &repIRProfiles[id]
+			var carry repIRcarry
+			for abs, n := len(all)/9*r.IntN(3), 0; abs < len(all); abs += n { // consecutive units, each given its own slice of the plaintext
+				if n = min(1+r.IntN(40<<10), len(all)-abs); r.IntN(4) == 0 {
+					abs += n / 2 // a unit that does not follow the last one
+					n = min(n, len(all)-abs)
+				}
+				from := max(0, abs-32768-r.IntN(5000))
+				plain, start := all[from:abs+n], abs-from
+				a, b := repIRnewWindowFor(plain, start, n, prof, false, nil, 0), repIRnewWindowFor(plain, start, n, prof, false, &carry, int64(abs))
+				if (b.long != nil) != (prof.Frontier && prof.MaxInsert == 0 && prof.MaxChain >= 16) {
+					t.Fatalf("%s: long chains %v", prof.Name, b.long != nil)
+				}
+				a.budget, b.budget = 1<<60, 1<<60
+				for pos := start; pos < start+n; {
+					var la int
+					for look := range min(2, start+n-pos) {
+						capLen := min(258, start+n-pos-look)
+						x, lx, _ := a.search(pos+look, capLen)
+						y, ly, _ := b.search(pos+look, capLen)
+						if lx != ly || !slices.Equal(x, y) {
+							t.Fatalf("%s %s unit %d pos %d: %v %d, walk %v %d", name, prof.Name, abs, pos+look, y, ly, x, lx)
+						}
+						if look == 0 {
+							la = lx
+						}
+					}
+					step := 1
+					if la >= 3 && r.IntN(3) > 0 {
+						step = 3 + r.IntN(la-2)
+						a.afterMatch(pos, step)
+						b.afterMatch(pos, step)
+					}
+					pos += step
+				}
+				if b.work > 2*a.work+1 {
+					t.Fatalf("%s %s: work %d, walk %d", name, prof.Name, b.work, a.work)
+				}
+				a.release()
+				b.release()
+			}
+			carry.release()
+		}
+	}
+}
+
+// TestDF127ReplayBatches: a DEFLATE stream of many units replays exactly with its units decoded one by one or in
+// runs by several workers, and a damaged unit in the middle of a run ends the replay with an error.
+func TestDF127ReplayBatches(t *testing.T) {
+	gz, err := os.ReadFile("testing-harnesses/testdata/b2-seek/text.l9.gz")
+	mustOK(t, err)
+	hl, err := repDFGzipHeader(bytes.NewReader(gz))
+	mustOK(t, err)
+	stream := gz[len(hl) : len(gz)-8]
+	for _, restart := range []bool{false, true} {
+		sink := &zipPlainSink{}
+		st, _, err := repIREncodeStream(bytes.NewReader(stream), repIRStreamConfig{Target: 8 << 10, Profile: repIRAutoProfile, Workers: 1, RestartHeaders: restart}, sink)
+		mustOK(t, err)
+		units := sink.units
+		if len(units) < 3*8 {
+			t.Fatalf("%d units", len(units))
+		}
+		for _, workers := range []int{1, 2, 4} {
+			for _, bad := range []int{-1, 0, 9, len(units) - 2} {
+				var out bytes.Buffer
+				err := repIRReconstructStream(&out, st.Skeleton, func(i int) ([]byte, error) {
+					if i == bad {
+						return units[i][:len(units[i])/2], nil
+					}
+					return units[i], nil
+				}, bytes.NewReader(sink.plain), repIRStreamDecodeOptions{Workers: workers})
+				if bad < 0 && (err != nil || !bytes.Equal(out.Bytes(), stream)) || bad >= 0 && err == nil {
+					t.Fatalf("restart %v, %d workers, damaged unit %d: %d bytes, %v", restart, workers, bad, out.Len(), err)
+				}
+			}
+		}
 	}
 }
