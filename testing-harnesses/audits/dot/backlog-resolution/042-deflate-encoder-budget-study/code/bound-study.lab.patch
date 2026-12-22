@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92366,6 +92366,7 @@
+ 	inserted  int // next position to insert
+ 	work      int64
+ 	budget    int64
++	backlogBound int64 // lab instrumentation only
+ 	ent       [2]repIRcentry // two-entry candidate cache (pos and its lookahead)
+ 	nextEvict int
+ 	dense     *repIRdenseChain
+@@ -92379,9 +92380,14 @@
+ 
+ var repIRwindowPool = sync.Pool{New: func() any { return &repIRwindow{} }}
+ 
++var backlogIRUnitObserve func(profile uint8,work,budget,bound int64)
++
+ // Port source: zeros3-z3/ir/predict.go
+ // release returns the window to the pool; it must not be used afterwards.
+ func (w *repIRwindow) release() {
++	if backlogIRUnitObserve != nil && w.prof != nil && w.prof.Frontier && w.prof.HashLen==3 && w.prof.Emu==0 && w.prof.MaxInsert==0 && w.prof.MaxChain>=16 && w.long==nil && w.dense==nil {
++		backlogIRUnitObserve(w.prof.ID,w.work,w.budget,w.backlogBound)
++	}
+ 	w.plain, w.prof = nil, nil
+ 	if w.dense != nil {
+ 		w.dense.release()
+@@ -92428,6 +92434,7 @@
+ 	w := repIRwindowPool.Get().(*repIRwindow)
+ 	w.plain, w.prof, w.end, w.work, w.nextEvict = plain, prof, start+plainLen, 0, 0
+ 	w.ent[0].valid, w.ent[1].valid = false, false
++	w.backlogBound = 0
+ 	w.base = max(0, start-32768)
+ 	w.inserted = w.base
+ 	w.budget = int64(plainLen)*512 + 1<<20
+@@ -92590,6 +92597,10 @@
+ 			q = nq
+ 		}
+ 		w.work = work
++		// A conservative legacy walk upper bound: at most MaxChain
++		// candidates, each contributing at most max(lmax,n-1)+1.
++		// Cache hits and short-end no-walk paths never reach this point.
++		w.backlogBound += int64(maxChain)*int64(max(lmax,n-1)+1)
+ 	}
+ 	if w.work > w.budget {
+ 		return nil, 0, false

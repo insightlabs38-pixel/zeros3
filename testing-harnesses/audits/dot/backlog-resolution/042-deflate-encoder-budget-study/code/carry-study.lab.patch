@@ -1,0 +1,151 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92358,18 +92358,20 @@
+ 
+ // Port source: zeros3-z3/ir/predict.go
+ type repIRwindow struct {
+-	plain     []byte
+-	base, end int // window covers [base, end); candidates are searched at positions in [start, end)
+-	prof      *repIRProfile
+-	head      [1 << 16]int32
+-	prev      [32768]int32
+-	inserted  int // next position to insert
+-	work      int64
+-	budget    int64
+-	ent       [2]repIRcentry // two-entry candidate cache (pos and its lookahead)
+-	nextEvict int
+-	dense     *repIRdenseChain
+-	long      *repIRlongChains
++	plain       []byte
++	base, end   int // window covers [base, end); candidates are searched at positions in [start, end)
++	prof        *repIRProfile
++	head        [1 << 16]int32
++	prev        [32768]int32
++	inserted    int // next position to insert
++	work        int64
++	budget      int64
++	legacyBound int64
++	certEncoder bool
++	ent         [2]repIRcentry // two-entry candidate cache (pos and its lookahead)
++	nextEvict   int
++	dense       *repIRdenseChain
++	long        *repIRlongChains
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
+@@ -92428,6 +92430,7 @@
+ 	w := repIRwindowPool.Get().(*repIRwindow)
+ 	w.plain, w.prof, w.end, w.work, w.nextEvict = plain, prof, start+plainLen, 0, 0
+ 	w.ent[0].valid, w.ent[1].valid = false, false
++	w.legacyBound, w.certEncoder = 0, false
+ 	w.base = max(0, start-32768)
+ 	w.inserted = w.base
+ 	w.budget = int64(plainLen)*512 + 1<<20
+@@ -92552,6 +92555,20 @@
+ 		out, lmax = w.denseCandidates(out, pos, capLen)
+ 	} else if capLen >= n && pos+n <= w.end && w.long != nil {
+ 		out, lmax = w.longCandidates(out, pos, capLen)
++		if w.certEncoder {
++			// All old 3-byte candidates appear among at most MaxChain
++			// insertions of that hash. Include the short uninserted
++			// suffix conservatively; out-of-window entries only increase
++			// the bound. Exact frontier lmax bounds every comparison.
++			f := w.long
++			h := repIRhashAt(w.plain, pos, 3)
++			rel := pos - w.base + 1
++			nc := min(w.prof.MaxChain, int(f.head[h].count)+max(0, rel-f.next))
++			w.legacyBound += int64(nc) * int64(max(lmax, n-1)+1)
++			if w.legacyBound > w.budget {
++				return nil, 0, false
++			}
++		}
+ 	} else if capLen >= n && pos+n <= w.end {
+ 		h := repIRhashAt(w.plain, pos, n)
+ 		q := int(w.headGet(h))
+@@ -93163,6 +93180,43 @@
+ // Port source: zeros3-z3/ir/predict.go
+ func (p *repIRpredictor) encode(runs []repIRRun, start, plainLen int, cost *[repIRNumCats]float64) ([]byte, error) {
+ 	w, m := p.newState(start, plainLen)
++	return p.encodeWindow(runs, start, plainLen, cost, w, m)
++}
++
++// Lab-only bounded fast path for a size-only profile choice. Its
++// reported Work is accelerated work, not exact legacy walk work.
++var backlogIRFastUnits, backlogIRFallbackUnits atomic.Int64
++
++func (p *repIRpredictor) encodeCertified(runs []repIRRun, start, plainLen int, cost *[repIRNumCats]float64, workPrice, abs int64, shared *repIRcarry) ([]byte, error) {
++	pr := p.prof
++	if workPrice > 0 || cost != nil || !pr.Frontier || pr.HashLen != 3 || pr.Emu != 0 || pr.MaxInsert != 0 || pr.MaxChain < 16 {
++		if shared != nil {
++			shared.release()
++		}
++		return p.encode(runs, start, plainLen, cost)
++	}
++	st, last := p.Stats, p.lastIdx
++	var local repIRcarry
++	if shared == nil {
++		shared = &local
++		defer local.release()
++	}
++	w := repIRnewWindowFor(p.plain, start, plainLen, pr, false, shared, abs)
++	w.certEncoder = true
++	data, err := p.encodeWindow(runs, start, plainLen, cost, w, repIRnewPredModel(pr))
++	if err == nil {
++		backlogIRFastUnits.Add(1)
++		return data, nil
++	}
++	// No unit has been emitted. Restore predictor accounting and retry
++	// the complete unit using the original exact walk.
++	backlogIRFallbackUnits.Add(1)
++	shared.release()
++	p.Stats, p.lastIdx = st, last
++	return p.encode(runs, start, plainLen, cost)
++}
++
++func (p *repIRpredictor) encodeWindow(runs []repIRRun, start, plainLen int, cost *[repIRNumCats]float64, w *repIRwindow, m *repIRpredModel) ([]byte, error) {
+ 	defer w.release()
+ 	e := repIRnewEncoder()
+ 	io := &repIRrcio{enc: e, cost: cost}
+@@ -94504,6 +94558,7 @@
+ 	workers    int
+ 	sem        chan struct{}
+ 	pending    []*repIRunitJob // units encoding or encoded but not yet handed to the sink, in order
++	certCarry  repIRcarry      // lab-only contiguous sequential encoder units
+ }
+ 
+ // Port source: zeros3-z3/ir/stream.go
+@@ -94535,6 +94590,7 @@
+ 	}
+ 	target := max(cfg.Target, 64)
+ 	e := &repIRstreamEnc{cfg: cfg, sink: sink, lo: target / 4, hi: target * 4, mask: uint64(repIRpow2floor(target)) - 1}
++	defer e.certCarry.release()
+ 	ring := repIRringFor(e.hi)
+ 	if cfg.PlainHint > 0 { // DF107: a stream declared shorter than the ring is held whole
+ 		ring = int(min(int64(ring), max(cfg.PlainHint+4096, 1<<16)))
+@@ -94762,7 +94818,7 @@
+ 		for n, id := range ids {
+ 			run := func() {
+ 				p := repIRnewPredictor(job.plain, id)
+-				if d, err := p.encode(job.runs, rel, plainLen, nil); err == nil {
++				if d, err := p.encodeCertified(job.runs, rel, plainLen, nil, e.cfg.WorkPrice, 0, nil); err == nil {
+ 					res[n] = result{d, p.Stats}
+ 				}
+ 			}
+@@ -94803,7 +94859,7 @@
+ 			e.sem <- struct{}{}
+ 			defer func() { <-e.sem; close(job.done) }()
+ 			p := repIRpredictor{plain: job.plain, prof: &repIRProfiles[prof]}
+-			if job.data, job.err = p.encode(job.runs, rel, plainLen, nil); job.err != nil {
++			if job.data, job.err = p.encodeCertified(job.runs, rel, plainLen, nil, e.cfg.WorkPrice, 0, nil); job.err != nil {
+ 				job.err = fmt.Errorf("ir: predictive unit %d: %w", k, job.err)
+ 			}
+ 			job.pred = p.Stats
+@@ -94812,7 +94868,7 @@
+ 	default:
+ 		e.pr.plain = plain
+ 		e.pr.prof = &repIRProfiles[e.curProf]
+-		job.data, job.err = e.pr.encode(e.runs, rel, plainLen, nil)
++		job.data, job.err = e.pr.encodeCertified(e.runs, rel, plainLen, nil, e.cfg.WorkPrice, e.unitPos, &e.certCarry)
+ 		if job.err != nil {
+ 			return fmt.Errorf("ir: predictive unit %d: %w", k, job.err)
+ 		}

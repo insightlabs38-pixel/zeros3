@@ -1,0 +1,5 @@
+package main
+
+func backlogIRCounts() (int64, int64) {
+	return backlogIRFastUnits.Load(), backlogIRFallbackUnits.Load()
+}
