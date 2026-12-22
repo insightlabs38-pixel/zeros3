@@ -1,7 +1,7 @@
 # DF125 state
 
 - Status: ACTIVE (sole owner, own integrator and publisher).
-- Owner token: df125-8af60aaad8fc. Lease expires 2026-12-22T01:42:22Z (UTC), renewed by STATE commits.
+- Owner token: df125-8af60aaad8fc. Lease expires 2026-12-22T02:20:25Z (UTC), renewed by STATE commits.
 - Baseline pin: research/next f6020da0439d4ae0cfb017bd66b943afba88cefd (DF123/124 complete, leases released),
   engine blob 9ad1f5781e42094dc7573beacee8df0a469fac7a.
 - Dot input: audit/dot 0991411e1e4baea7daa3624cc4c188c5354638d4, 25-part consolidation patch (sha256 409f63c4...).
@@ -18,7 +18,11 @@
   cache 36% of the disk at epoch 7 (trial layouts of losing options); release whole-read p99 93 ms vs 17.
 - Mechanism screens (code/plan.py on one 302 MB history): one COPY locality (32) equals the default three
   (0,32,256) on objective and bytes with a third of the trial encodes and 0.76x CPU.
-- Next: (1) one locality; (2) online slices: no report-only solves, no solve/apply of a deferred slice, base-major
-  verification under a work budget; (3) plan-cache footprint; (4) release read tail; then holdout (not fetched).
+- Implemented (engine, tests in zeros3_df125_test.go): one default locality; bounded solver pricing (same plans);
+  online slices analyse first, solve once, write no report states; small plan-cache entries share segments, family
+  slices retire what they superseded. Life lane at epoch 7, recon -> now: maintenance 140 -> 97 CPU-s, plan cache
+  41.3 -> 14.3 MB, total 114.2 -> 87.4 MB, authoritative bytes equal (73.0).
+- Next: append-only directory-per-version layout (optScopeOf); release read tail; peak RSS; freeze; then holdout
+  (not fetched) with DF124 / recon / final and the comparators.
 - Remaining after that: README and receipts; focused normal + retire-all tests; fast + authority once on the
   frozen tree; publish.

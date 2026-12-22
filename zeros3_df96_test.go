@@ -181,6 +181,9 @@ func TestDF96ProbeOnlyContext(t *testing.T) {
 // Plan-cache entries written with pooled writers (DF96) are byte-identical to entries written with a fresh
 // writer, after the pool's writers were used by other codec work at the same level.
 func TestDF96PlanCachePooledWriter(t *testing.T) {
+	small := rgPlanSmallEntry
+	rgPlanSmallEntry = -1 // DF125: the payload is read back from the entry's own file
+	t.Cleanup(func() { rgPlanSmallEntry = small })
 	c := &rgPlanCache{dir: filepath.Join(t.TempDir(), "pc"), budget: 1 << 30, start: time.Now(), used: map[string]bool{}}
 	for i := range 40 {
 		raw := b5Text(uint64(9700+i), 1000+i*3001)
