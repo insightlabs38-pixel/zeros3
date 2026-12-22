@@ -1,0 +1,43 @@
+scripts/validate.sh authority on 32305cb8cef185e8f9f8780f7539d25c41c400d3 (engine blob ced17be5), exit 1. Failed gate; the correction below is targeted, the gate was not rerun.
+authority start 2026-12-22T05:24:21Z commit 32305cb8cef185e8f9f8780f7539d25c41c400d3
+authority exit 1 2026-12-22T05:41:48Z
+FAIL   13.26s TestDF107ZipSeekFeature
+--- FAIL TestDF107ZipSeekFeature (13.3s)
+    zeros3_df107_test.go:426: no delta over a ZIP representation
+    zeros3_df107_test.go:426: no delta over a ZIP representation
+--- FAIL: TestDF107ZipSeekFeature (13.26s)
+t1run authority (subset, strict): 2712 selected of 2837, 2712 fresh, 0 reused: 2429 pass, 282 skip, 1 fail; 0 unexpected skips, 1 failing; build 16.1s wall 962.7s (test wall 7907s, cpu 3607s = 95% of 4 jobs, idle slots 0s, peak rss 3120 MiB, scratch 1927 MiB) bin=aadfe04abffd id=7a95ad0b run=20261222T052422Z-3f6364eedff5
+t1run normal (subset, strict): 125 selected of 2837, 125 fresh, 0 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 2.4s wall 83.5s (test wall 571s, cpu 295s = 91% of 4 jobs, idle slots 0s, peak rss 1597 MiB, scratch 260 MiB) bin=aadfe04abffd id=e3309452 run=20261222T054025Z-830b4735c5a3
+== summary
+  FAIL  1046s  authority
+== FAILED stages: authority
+
+After the test-only correction (same engine blob):
+== TestDF107 ZEROS3_G1_RETIRE_ALL='1'
+--- PASS: TestDF107ZipSeekExact (10.59s)
+    --- PASS: TestDF107ZipSeekExact/learned (5.20s)
+    --- PASS: TestDF107ZipSeekExact/stored (5.29s)
+--- PASS: TestDF107ZipSeekIntegrity (0.75s)
+    --- PASS: TestDF107ZipSeekIntegrity/learned (0.36s)
+    --- PASS: TestDF107ZipSeekIntegrity/stored (0.31s)
+--- PASS: TestDF107RestartHeaders (0.36s)
+--- PASS: TestDF107ZipSeekFeature (9.14s)
+    --- PASS: TestDF107ZipSeekFeature/indexed=true (4.28s)
+    --- PASS: TestDF107ZipSeekFeature/indexed=false (4.50s)
+--- PASS: TestDF107ZipConcurrentFirstTouch (0.48s)
+--- PASS: TestDF107ZipDeclaredSizeHint (0.41s)
+ok  	zeros3	21.744s
+== TestDF107 ZEROS3_G1_RETIRE_ALL=''
+--- PASS: TestDF107ZipSeekExact (10.43s)
+    --- PASS: TestDF107ZipSeekExact/learned (5.28s)
+    --- PASS: TestDF107ZipSeekExact/stored (5.08s)
+--- PASS: TestDF107ZipSeekIntegrity (0.57s)
+    --- PASS: TestDF107ZipSeekIntegrity/learned (0.26s)
+    --- PASS: TestDF107ZipSeekIntegrity/stored (0.23s)
+--- PASS: TestDF107RestartHeaders (0.44s)
+--- PASS: TestDF107ZipSeekFeature (8.03s)
+    --- PASS: TestDF107ZipSeekFeature/indexed=true (3.75s)
+    --- PASS: TestDF107ZipSeekFeature/indexed=false (3.96s)
+--- PASS: TestDF107ZipConcurrentFirstTouch (0.46s)
+--- PASS: TestDF107ZipDeclaredSizeHint (0.42s)
+ok  	zeros3	20.361s

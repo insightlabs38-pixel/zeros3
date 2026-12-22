@@ -63,10 +63,11 @@ ELF version as a slower delta. p99 of 48 objects is that one object.
 df124 43.6 / 120, final (2nd freeze) 41.3 / 75.
 
 ## 4. What these numbers do not say
-- The engine was frozen four times. Freeze 1 -> 2 fixed change 5 before the holdout was run. The holdout itself showed the
+- The engine was frozen five times. Freeze 1 -> 2 fixed change 5 before the holdout was run. The holdout itself showed the
   interference (change 6, tuned on dev only) and supplied the store that showed change 7, so **the foreground and restore cells
   are not independent held-out confirmation**. Life was repeated on freeze 4. Backup, serving, LIST and long-term cells
-  are from freeze 2, foreground from freeze 3; later changes touch maintenance only.
+  are from freeze 2, foreground from freeze 3; later changes touch maintenance only. Freeze 5
+  (section 8; published binary sha256 3dd42dc3, measured freeze 4 cc766f77) alters only passes of a few ms and was not remeasured.
 - Contracts differ. RustFS and versitygw (posix) do no compression or dedup here. restic, borg and kopia encrypt and keep snapshots,
   not an S3 namespace; the zstd arms are archives. One host and few repeats: differences under about 10% are not claims.
 
@@ -82,6 +83,16 @@ rent rule; raising the store format on import (breaks a tested DF90 guarantee).
 1. A bounded content index shared by slices. 2. Whole reads of deep deltas, with whole-read cost weighted per object. 3. Base
 choice that knows retirement. 4. The 1-16 MiB ingest and read path.
 
-## 8. Provenance
+## 8. Validation: both final gates FAILED on one test each, corrected and rechecked in a targeted way (raw/gate)
+- `validate.sh fast` on 07fb9f4f: 2171 pass, 292 skip, 1 fail (TestDF125PlanSegments). A defect of this batch: a complete optimizer
+  pass of a few ms deleted the plan-cache segment it had just written (disposable state, never data). Fixed (freeze 5); the
+  test now forces the case and fails on the old engine. The plan-cache, optimizer and DF125 suites pass in both modes. Fast was not rerun.
+- `validate.sh authority` on 32305cb8 (final engine blob ced17be5): 2429 pass, 282 skip, 1 fail (TestDF107ZipSeekFeature), and the
+  native lane 114 pass, 11 skip, 0 fail. The test relied on the old localities to get a delta over a ZIP. The new plan has none in
+  retire-all mode and is 3.5-5% smaller (objective -12%, whole reads +1-2.5%). The test now asks for the old localities; no
+  assertion changed; TestDF107* pass in both modes on the same engine. **The gate was not rerun, so there is no clean full run.**
+- An authority run on 07fb9f4f was stopped at 45 tests, 0 failures, when the fast failure showed the engine had to change.
+
+## 9. Provenance
 13 commits first pushed to `research/df125` carried a wrong author email. History was not rewritten: they stay on that branch's
 first-parent side only, and `research/next` receives the clean line. Pins and hashes: code/corpora.tsv, code/comparators.tsv.
