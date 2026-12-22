@@ -177,15 +177,15 @@
  		if p := buf[lo+int(rh) : lo+int(rh)+int(e.stored)]; len(p) >= txnFixedBytes && string(p[:4]) == txnMagic {
 -			sc.units = append(sc.units, int32(len(sc.entries)))
 +			sc.units = append(sc.units, int32(count))
-+		}
+ 		}
+-		sc.entries = append(sc.entries, e)
 +		if len(chunk) >= scanSlab && len(chunk) == cap(chunk) {
 +			slabs = append(slabs, chunk)
 +			// Use the remaining physical header count only as an upper
 +			// bound on allocation, never as a restriction on the scan.
 +			n := int(min(int64(scanSlab), (sc.size-sc.valid)/rh))
 +			chunk = make([]packEntry, 0, n)
- 		}
--		sc.entries = append(sc.entries, e)
++		}
 +		chunk = append(chunk, e)
 +		count++
  		sc.valid += rh + int64(e.stored)
@@ -302,7 +302,7 @@
 +			}
  		}
 +		return out
- 	}
++	}
 +	const fill = nsBlockMax * 3 / 4
 +	out := &nsOverlay[V]{blocks: make([][]nsKV[V], 0, (base.n+top.n+fill-1)/fill)}
 +	var block []nsKV[V]
@@ -326,7 +326,7 @@
 +		block = append(block, row)
 +		out.blocks[len(out.blocks)-1] = block
 +		out.n++
-+	}
+ 	}
 +	out.bgen = make([]uint64, len(out.blocks))
  	return out
  }
@@ -584,7 +584,7 @@
  	if _, err := b.f.Write(ft[:]); err != nil {
  		return fail(err)
  	}
-@@ -48043,6 +48246,7 @@
+@@ -48048,6 +48251,7 @@
  	// live is the pass's live set (an undamaged mark only), kept only until
  	// maintRotateQuiet has priced the active segment with it (DF85).
  	live           *liveSet
@@ -592,7 +592,7 @@
  	ExpiredUploads int           `json:"expired_multipart_uploads,omitempty"`
  	RecordGroups   *AGReport     `json:"record_groups,omitempty"`
  	Pass           uint64        `json:"pass"`
-@@ -48200,10 +48404,10 @@
+@@ -48210,10 +48414,10 @@
  			s.maintRotate(tg, rep.Placement)
  			if quietOn && rep.Placement.RotatedBytes == 0 && rep.Placement.RotateError == "" {
  				s.rotSeq, s.rotSize = seq, size
@@ -605,7 +605,7 @@
  		}
  	}
  	if err == nil && rep.Deferred == "" && rep.Placement != nil && rep.Placement.PolicyError == "" {
-@@ -48292,7 +48496,7 @@
+@@ -48302,7 +48506,7 @@
  // beyond memory. While the rent accrues, the pass reports when it falls due
  // and the scheduled runner, which otherwise skips an idle store, wakes for it
  // then (maintIdleKey.due): no polling, and one seal per paid segment.
@@ -614,7 +614,7 @@
  	if s.segs == nil || s.segs.readOnly {
  		return
  	}
-@@ -48305,7 +48509,12 @@
+@@ -48315,7 +48519,12 @@
  	_, err := s.segs.rotate(func(sq uint64, entries []packEntry, sz int64) bool {
  		seq, size = sq, sz
  		g := s.rotGain
@@ -628,7 +628,7 @@
  			es = slices.Clone(entries)
  		}
  		return false
-@@ -48320,6 +48529,7 @@
+@@ -48330,6 +48539,7 @@
  	g := s.rotGain
  	if es != nil {
  		g = s.segPrice(seq, size, es, live, blockLog)
@@ -636,7 +636,7 @@
  		g.exact = quiet // every record predates the mark: none counted dead for being newer
  	} else if g.seq != seq || g.size != size {
  		g = segGain{seq: seq, size: size} // not priced (no undamaged mark): never due
-@@ -48367,12 +48577,16 @@
+@@ -48377,12 +48587,16 @@
  
  // segGain prices an active segment (seq, size) for maintRotateQuiet.
  type segGain struct {
@@ -659,7 +659,7 @@
  }
  
  // dueAt is when the segment's gain x quiet time reaches the rent; false when a
-@@ -48450,14 +48664,14 @@
+@@ -48460,14 +48674,14 @@
  // them from a delta mark; any other mark derives them with the root observer over the full scan, which (re)builds
  // the graph with the tier projection, and an explicit pass audits the graph's tiers against the observer's.
  func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, tg *tierTargets, rep *MaintReport) (reachabilityResult, error) {
@@ -677,7 +677,7 @@
  		if err != nil {
  			s.markMemo.Store(nil)
  			return rr, err
-@@ -48502,7 +48716,7 @@
+@@ -48512,7 +48726,7 @@
  		s.graphPre.reps, overR = s.repTakeDirty()
  		s.graphPre.over = s.graphPre.over || overR
  		defer func() { s.graphPre = nil }()
@@ -686,7 +686,7 @@
  		if err != nil || !rr.OK() {
  			s.graphDrop()
  			return rr, err
-@@ -48533,7 +48747,7 @@
+@@ -48543,7 +48757,7 @@
  		b.trackTiers(*track)
  	}
  	s.authTakeDirty() // the scan reads every record after this; a later change is in the next mark's log (DF82)
@@ -695,7 +695,7 @@
  	if err != nil {
  		s.graphDrop()
  		return rr, err
-@@ -48555,11 +48769,7 @@
+@@ -48565,11 +48779,7 @@
  	}
  	gt := &tierTargets{g: g, tr: tr}
  	n := 0
@@ -708,7 +708,7 @@
  		if got, live := gt.of(sum); !live || got.t != w.t {
  			return fmt.Sprintf("audit: tiers (chunk %x: graph %v, scan %v)", sum[:6], got.t, w.t)
  		}
-@@ -48710,6 +48920,7 @@
+@@ -48720,6 +48930,7 @@
  	ep.live.Store(live.publish())
  	if rr.OK() {
  		rep.live = live
@@ -716,7 +716,7 @@
  	}
  	if err := ctx.Err(); err != nil {
  		return rep, err
-@@ -52653,10 +52864,11 @@
+@@ -52755,10 +52966,11 @@
  // graph") answers from the graph's shares and the mark's transient roots instead (g set, want unused); masks are
  // then not kept (only `tier rebalance` reports them).
  type tierTargets struct {
@@ -732,7 +732,7 @@
  }
  
  // observer folds each root's requested tier into its chunks. The effective
-@@ -52678,6 +52890,26 @@
+@@ -52780,6 +52992,26 @@
  	}
  }
  
@@ -759,7 +759,7 @@
  // dest is the tier a carried record goes to; one no root names goes hot.
  func (tt *tierTargets) dest(sum [32]byte) tier {
  	if w, ok := tt.of(sum); ok {
-@@ -52699,6 +52931,11 @@
+@@ -52801,6 +53033,11 @@
  		}
  		return w, live
  	}
@@ -771,7 +771,7 @@
  	var hx [64]byte
  	hex.Encode(hx[:], sum[:])
  	w, ok := tt.want[string(hx[:])]
-@@ -57076,16 +57313,12 @@
+@@ -57178,16 +57415,12 @@
  	skipCohorts := opt.ignoreCohorts || opt.online && remoteBundleHold > 0
  	owners := map[int32]map[string]struct{}{}
  	keptEpoch := s.offloadRootsEpoch.Load()
@@ -790,7 +790,7 @@
  			loc, ok := st.lookup(sum)
  			if !ok || st.packs[loc.pack].tier != tierCold {
  				continue
-@@ -57099,7 +57332,7 @@
+@@ -57201,7 +57434,7 @@
  				set[root] = struct{}{}
  			}
  		}
@@ -799,7 +799,7 @@
  	if err != nil {
  		return rep, err
  	}
-@@ -102821,8 +103054,32 @@
+@@ -103236,8 +103469,32 @@
  // elsewhere in the base inside a region that changed in place; as literals, residual extension can carry the
  // surrounding diagonal across them (xdResidProgram). The caller keeps whichever coded program is smaller.
  func xdDemote(ops []xdOp, tgt []byte, tpos int64) []xdOp {
@@ -833,7 +833,38 @@
  	any := false
  	for _, o := range ops {
  		if o.base >= 0 {
-@@ -121045,14 +121302,29 @@
+@@ -110303,7 +110560,20 @@
+ 	}
+ 	c.mu.Unlock()
+ 	e.once.Do(func() {
+-		x, err := dwDcoreBuildIndex([][]byte{b}, p)
++		// Use the exact smaller representation only if a budget snapshot predicts
++		// it retains the new entry without evicting one the ordinary table would
++		// otherwise displace. The final charge is still checked under the lock.
++		compact := false
++		if len(b) < 1<<24-1 && p.valid() {
++			stock := dwDcoreTableBytes(int64(len(b)), p)
++			if stock >= 1<<20 {
++				c.mu.Lock()
++				room := c.budget - c.used - int64(cap(b))
++				compact = stock > room && stock/4*3 <= room
++				c.mu.Unlock()
++			}
++		}
++		x, err := dwDcoreBuildIndexMode([][]byte{b}, p, nil, compact)
+ 		c.mu.Lock()
+ 		defer c.mu.Unlock()
+ 		e.x, e.err = x, err
+@@ -110311,7 +110581,7 @@
+ 			delete(c.m, sha)
+ 			return
+ 		}
+-		e.cost = int64(len(x.table))*8 + int64(cap(b))
++		e.cost = x.tableBytes() + int64(cap(b))
+ 		if e.cost > c.budget {
+ 			delete(c.m, sha)
+ 			return
+@@ -122481,14 +122751,29 @@
  	if c.freshBytes == 0 && len(c.gone) == 0 && !merge {
  		return
  	}
@@ -868,41 +899,216 @@
 +		b = binary.LittleEndian.AppendUint32(b, uint32(len(e.payload)))
 +		b = append(b, e.payload...)
  	}
- 	old := c.segs
+ 	old, oldBytes := c.segs, c.segBytes
  	if merge {
-@@ -121116,16 +121388,16 @@
+@@ -122552,16 +122837,16 @@
  // BEGIN rgProducerSums
  var rgProducerSums = map[byte]string{
  	'C': "8a5dd07b3871b9b3d2255eb606d71529cba469831ca2df1f6ad7fce8a6a402db",
--	'D': "591a4f5ef0d7514735460b7cb4bccdb6b0bdc97aa6296d0969080b54bc0077a6",
--	'E': "591a4f5ef0d7514735460b7cb4bccdb6b0bdc97aa6296d0969080b54bc0077a6",
-+	'D': "08bff0193ad70ebd80ceb269d9e05f953125df099e7934f230af84695267d31c",
-+	'E': "08bff0193ad70ebd80ceb269d9e05f953125df099e7934f230af84695267d31c",
+-	'D': "de2c67f2819d20397b9e57bd50018187b28fb84166b325b86b96153f1fdbd061",
+-	'E': "de2c67f2819d20397b9e57bd50018187b28fb84166b325b86b96153f1fdbd061",
++	'D': "784e35111641a9dc404efe72062b98e57fc0f5fdebbe0e128b6916836933c186",
++	'E': "784e35111641a9dc404efe72062b98e57fc0f5fdebbe0e128b6916836933c186",
  	'F': "",
  	'K': "",
  	'L': "",
  	'N': "",
--	'O': "e32f5bc9db2205c865bdbc3bb6106a745947fac472894d9d8aa64015032963ed",
--	'P': "e32f5bc9db2205c865bdbc3bb6106a745947fac472894d9d8aa64015032963ed",
--	'R': "b4bb31f710f1045cfb968286b6970c7375a4c38b6d47a514d92018298ce6344c",
--	'S': "c2c3695ab000000dda68973ae7ac9aa23b5a10c18f2af606c55391cb7d77a397",
-+	'O': "7803546b34cb24f9c1dba18855d2047f42ebbdbf2c0e21e9e55bf24e4c1d63a2",
-+	'P': "7803546b34cb24f9c1dba18855d2047f42ebbdbf2c0e21e9e55bf24e4c1d63a2",
-+	'R': "b5dda21b8db1cd5602e0a539641be32ad22c8a838ee02d1606b0fed8ec120112",
-+	'S': "6d513114101154fa3e1b6601d5c722eea0fc9785bbfcb366dbfde39d8d5892a1",
+-	'O': "73a7a66cd56dcc90cfdc06576f0c82b53eb077f267ec795493b21bd595608dd7",
+-	'P': "73a7a66cd56dcc90cfdc06576f0c82b53eb077f267ec795493b21bd595608dd7",
+-	'R': "d47fbd17a7c3d098650ef41611311f5bb4e0ed2d1f8f7351ef157942e9f4bdd2",
+-	'S': "3472e8d3c27870c555abe36f53bddd493e365ea2e519a5b16a0e25095f9748ea",
++	'O': "9360adf08d3667206c8f0b5b25519a6add54b5c33fdcc55c4e5bf6aaadeedf35",
++	'P': "9360adf08d3667206c8f0b5b25519a6add54b5c33fdcc55c4e5bf6aaadeedf35",
++	'R': "73a5c9c137c8870b4751e97e3e2660472d5616ea1c2b8f024879bd047516563e",
++	'S': "753baebe9492c1808eb8232c6d2b44b2fa36d08edbac71d5df79e9fd52abb3fb",
  	'Z': "",
  }
  
-@@ -121135,7 +121407,7 @@
+@@ -122571,7 +122856,7 @@
  // from. Do not edit by hand.
  //
  // BEGIN rgProducerSource
--const rgProducerSource = "b13a7cabbe93ab103bcdc427d9b67dc31b2479bd737e50ecf43e3f42659a7529"
-+const rgProducerSource = "d7ae16f1f34de81e69f27b56cad2d072855386dd6fdf062908ce32c3eb4d930b"
+-const rgProducerSource = "7a3769e5733acdfc83b7ed95af5b16c35edb28a75061c535bdbc7dad35e4c306"
++const rgProducerSource = "14260618cde721f3b22b63b764dc45d48e7e0626e437715a7e3e1f4135c0d02d"
  
  // END rgProducerSource
  
-@@ -133573,6 +133845,43 @@
+@@ -133611,14 +133896,15 @@
+ // Index is an immutable anchor table over one or more base regions. It may be
+ // shared by concurrent Match calls and reused across targets.
+ type dwDcoreIndex struct {
+-	p      dwDcoreParams
+-	bases  [][]byte
+-	starts []int64 // virtual start of each base
+-	total  int64
+-	nbits  uint     // sampling: an anchor is kept when the top nbits of h*sampleK are zero
+-	table  []uint64 // tag<<posBits | (virtual offset + 1); 0 = empty
+-	tmask  uint64
+-	tshift uint
++	p       dwDcoreParams
++	bases   [][]byte
++	starts  []int64 // virtual start of each base
++	total   int64
++	nbits   uint     // sampling: an anchor is kept when the top nbits of h*sampleK are zero
++	table   []uint64 // tag<<posBits | (virtual offset + 1); 0 = empty
++	table48 []byte   // exact packed 24-bit offset + full 24-bit tag, small cached bases only
++	tmask   uint64
++	tshift  uint
+ 	// Stats from the build (not used for correctness).
+ 	Anchors, Dropped int
+ 	touch            uint64 // insertMixed's prefetch loads land here (unused)
+@@ -133656,6 +133942,10 @@
+ // dwDcoreBuildIndexInto is BuildIndex reusing *recycle (a table no index uses any more) when it is large enough
+ // (DF43). The table is cleared first, so the index is the one BuildIndex builds; *recycle is taken (set to nil).
+ func dwDcoreBuildIndexInto(bases [][]byte, p dwDcoreParams, recycle *[]uint64) (*dwDcoreIndex, error) {
++	return dwDcoreBuildIndexMode(bases, p, recycle, false)
++}
++
++func dwDcoreBuildIndexMode(bases [][]byte, p dwDcoreParams, recycle *[]uint64, compact bool) (*dwDcoreIndex, error) {
+ 	if !p.valid() || len(bases) > dwDcore_maxBases {
+ 		return nil, dwDcoreErrParams
+ 	}
+@@ -133671,7 +133961,9 @@
+ 	for x.nbits = uint(p.MinSampleBits); x.total>>x.nbits > int64(p.MaxAnchors); x.nbits++ {
+ 	}
+ 	tbits := x.tableBits()
+-	if recycle != nil && len(*recycle) >= 1<<tbits {
++	if compact && total < 1<<24-1 && recycle == nil {
++		x.table48 = make([]byte, 6<<tbits)
++	} else if recycle != nil && len(*recycle) >= 1<<tbits {
+ 		x.table = (*recycle)[:1<<tbits]
+ 		clear(x.table)
+ 	} else {
+@@ -133766,6 +134058,17 @@
+ // batch: those loads are independent, so their cache misses are in flight together (a software prefetch; the
+ // sum only keeps them from being dropped), and the inserts that follow find their lines cached.
+ func (x *dwDcoreIndex) insertMixed(ms []uint64, offs []int64) {
++	if len(x.table48) > 0 {
++		var touch uint64
++		for _, m := range ms {
++			touch += uint64(x.low48(m >> x.tshift))
++		}
++		x.touch += touch
++		for j, m := range ms {
++			x.insertM48(m, offs[j])
++		}
++		return
++	}
+ 	var touch uint64
+ 	for _, m := range ms {
+ 		touch += x.table[m>>x.tshift]
+@@ -133803,6 +134106,46 @@
+ 	x.Dropped++
+ }
+ 
++// Retained table byte accounting is exact for either representation.
++func (x *dwDcoreIndex) tableBytes() int64 { return int64(len(x.table))*8 + int64(len(x.table48)) }
++func (x *dwDcoreIndex) low48(i uint64) uint32 {
++	at := i * 6
++	return binary.LittleEndian.Uint32(x.table48[at : at+6])
++}
++func (x *dwDcoreIndex) high48(i uint64) uint16 {
++	at := i * 6
++	return binary.LittleEndian.Uint16(x.table48[at+4 : at+6])
++}
++func (x *dwDcoreIndex) set48(i uint64, lo uint32, hi uint16) {
++	at := i * 6
++	binary.LittleEndian.PutUint32(x.table48[at:at+6], lo)
++	binary.LittleEndian.PutUint16(x.table48[at+4:at+6], hi)
++}
++func (x *dwDcoreIndex) insertM48(m uint64, off int64) {
++	slot := m >> x.tshift
++	tag := uint32(m>>8) & 0xffffff
++	n := 0
++	for probe := 0; probe < x.p.MaxProbe; probe++ {
++		e := x.low48(slot)
++		if e == 0 {
++			if n >= x.p.Slots {
++				break
++			}
++			x.set48(slot, (tag&255)<<24|uint32(off+1), uint16(tag>>8))
++			x.Anchors++
++			return
++		}
++		if e>>24 == tag&255 && x.high48(slot) == uint16(tag>>8) {
++			n++
++			if n >= x.p.Slots {
++				break
++			}
++		}
++		slot = (slot + 1) & x.tmask
++	}
++	x.Dropped++
++}
++
+ // locate maps a virtual offset to (base, offset).
+ func (x *dwDcoreIndex) locate(v int64) (int, int64) {
+ 	bi := 0
+@@ -133877,7 +134220,7 @@
+ 		}
+ 	}
+ 	hb, hoff, hend := -1, int64(0), 0 // previous COPY: base, base end, target end
+-	if len(t) >= w && len(x.table) > 0 {
++	if len(t) >= w && (len(x.table) > 0 || len(x.table48) > 0) {
+ 		h := x.hash0(t)
+ 		for i := 0; i+w <= len(t); {
+ 			n, back, bi, off := 0, 0, 0, int64(0)
+@@ -133989,6 +134332,9 @@
+ // bestNear scores a candidate farther than dwDcoreNearRadius from the virtual offset hint (or any candidate
+ // without a hint) loc bytes below its length; loc = 0 is best.
+ func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
++	if len(x.table48) > 0 {
++		return x.bestNear48(t, i, lo, h, hint, loc, dc)
++	}
+ 	m := dwDcore_mix64(h)
+ 	slot := m >> x.tshift
+ 	tag := (m >> 8) & 0xffffff
+@@ -134026,6 +134372,44 @@
+ 	return
+ }
+ 
++func (x *dwDcoreIndex) bestNear48(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
++	m := dwDcore_mix64(h)
++	slot := m >> x.tshift
++	tag := uint32(m>>8) & 0xffffff
++	score := 0
++	for probe := 0; probe < x.p.MaxProbe; probe++ {
++		e := x.low48(slot)
++		if e == 0 {
++			break
++		}
++		if e>>24 == tag&255 && x.high48(slot) == uint16(tag>>8) {
++			v := int64(e&0xffffff) - 1
++			b, o := x.locate(v)
++			f, bk, ok := dc.get(v-int64(i), i)
++			if !ok {
++				src := x.bases[b]
++				f = dwDcore_commonPrefix(src[o:], t[i:])
++				if f >= x.p.Window {
++					bk = min(i-lo, int(o))
++					bk = dwDcore_commonSuffix(src[int(o)-bk:o], t[i-bk:i])
++					dc.put(v-int64(i), i-bk, i+f)
++				}
++			}
++			if f >= x.p.Window {
++				sc := f + bk
++				if loc > 0 && (hint < 0 || v-hint > dwDcoreNearRadius || hint-v > dwDcoreNearRadius) {
++					sc -= loc
++				}
++				if sc > score {
++					score, n, back, bi, off = sc, f+bk, bk, b, o-int64(bk)
++				}
++			}
++		}
++		slot = (slot + 1) & x.tmask
++	}
++	return
++}
++
+ // Candidate is one possible set of delta bases for a target.
+ type dwDcoreCandidate struct {
+ 	ID    int
+@@ -135033,6 +135417,43 @@
  // dictionaries). Residual copies read only the base bytes next to each literal.
  func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcore_pageView, bsize int64, resid, demote bool) (byte, []byte) {
  	f := xdEncFrame{tpos: tpos, span: span}
@@ -1032,6 +1238,68 @@
 +	}
 +	if len(s.ListBuckets()) != 33 {
 +		t.Fatal("ephemeral bucket remained")
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_cache_flush_rebase_test.go
+@@ -0,0 +1,59 @@
++package main
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++)
++
++func TestBacklogPlanSmallFailedMergeRetainsAccounting(t *testing.T) {
++	root := t.TempDir()
++	dir := filepath.Join(root, "cache")
++	if e := os.Mkdir(dir, 0700); e != nil {
++		t.Fatal(e)
++	}
++	old := make([]string, rgPlanSmallSegs)
++	for i := range old {
++		old[i] = filepath.Join(dir, fmt.Sprintf("old-%d", i))
++		if e := os.WriteFile(old[i], []byte{1}, 0600); e != nil {
++			t.Fatal(e)
++		}
++	}
++	bad := filepath.Join(root, "not-a-directory")
++	if e := os.WriteFile(bad, []byte{1}, 0600); e != nil {
++		t.Fatal(e)
++	}
++	name := rgPlanName('F', sha256.Sum256([]byte("owned-cache-sample")))
++	payload := bytes.Repeat([]byte{11}, 120)
++	c := &rgPlanCache{dir: bad, small: map[string]*rgSmallEnt{}, gone: map[string]bool{}, segs: slices.Clone(old), segBytes: 8192}
++	c.setSmall(name, &rgSmallEnt{payload: payload, fresh: true})
++	fresh, live := c.freshBytes, c.liveBytes
++	c.flushSmall()
++	if !slices.Equal(c.segs, old) || c.segBytes != 8192 || c.freshBytes != fresh || c.liveBytes != live || !c.small[name].fresh {
++		t.Fatal("failed merge lost prior accounting or pending rows")
++	}
++	for _, p := range old {
++		if _, e := os.Stat(p); e != nil {
++			t.Fatalf("old stage lost %v", e)
++		}
++	}
++	c.dir = dir
++	c.flushSmall()
++	if c.freshBytes != 0 || len(c.segs) != 1 || c.segBytes <= 0 {
++		t.Fatal("retry did not publish new segment")
++	}
++	next := &rgPlanCache{dir: dir}
++	next.loadSmall()
++	if got := next.small[name]; got == nil || !bytes.Equal(got.payload, payload) {
++		t.Fatal("retry did not retain payload")
++	}
++	for _, p := range old {
++		if _, e := os.Stat(p); !os.IsNotExist(e) {
++			t.Fatalf("superseded file remains: %v", e)
++		}
 +	}
 +}
 --- /dev/null
@@ -1220,6 +1488,136 @@
 +	b, e := s.graphBodyOf(&authRecord{Size: 16, Form: authFormDelta, Depth: 1, Pieces: []authPiece{{SHA: h, Len: 16}, {SHA: h, Len: 16}}, Bases: []xdBaseRef{{SHA: h, Size: 16}}})
 +	if e != nil || a.sameEdges(b) {
 +		t.Fatal("different edge partitions compared equal")
++	}
++}
+--- /dev/null
++++ b/zeros3_backlog_index_cache_test.go
+@@ -0,0 +1,127 @@
++package main
++
++import (
++	"crypto/sha256"
++	"math/rand/v2"
++	"reflect"
++	"sync"
++	"testing"
++)
++
++func TestBacklogExactCompactCacheAdmission(t *testing.T) {
++	a := backlogIndexCacheBytes(991, 128<<10)
++	b := backlogIndexCacheBytes(992, 128<<10)
++	p := dwDcoreDefaultParams()
++	p.MaxAnchors = 1 << 16
++	stock := dwDcoreTableBytes(int64(len(a)), p)
++	budget := stock + int64(cap(a)) + stock/4*3 + int64(cap(b))
++	c := &authIdxCache{budget: budget, m: map[[32]byte]*authIdxEnt{}}
++	x, e := c.get(sha256.Sum256(a), a, p)
++	if e != nil {
++		t.Fatal(e)
++	}
++	y, e := c.get(sha256.Sum256(b), b, p)
++	if e != nil {
++		t.Fatal(e)
++	}
++	if len(x.table48) != 0 || len(y.table48) == 0 || len(c.m) != 2 || c.used != budget {
++		t.Fatalf("cache charge/admission %d/%d entries=%d", c.used, budget, len(c.m))
++	}
++	ref, e := dwDcoreBuildIndex([][]byte{b}, p)
++	if e != nil {
++		t.Fatal(e)
++	}
++	if ref.Anchors != y.Anchors || ref.Dropped != y.Dropped || y.tableBytes() != stock/4*3 {
++		t.Fatal("index geometry differs")
++	}
++	for i, v := range ref.table {
++		low := y.low48(uint64(i))
++		tag := uint64(low>>24) | uint64(y.high48(uint64(i)))<<8
++		if uint64(low&0xffffff)|tag<<dwDcore_posBits != v {
++			t.Fatalf("entry %d differs", i)
++		}
++	}
++	for _, loc := range []int{0, 64, 256} {
++		if !reflect.DeepEqual(ref.MatchLocal(a, loc), y.MatchLocal(a, loc)) {
++			t.Fatal("operations differ")
++		}
++	}
++	if got, e := c.get(sha256.Sum256(a), a, p); e != nil || got != x {
++		t.Fatal("first index was evicted")
++	}
++	if got, e := c.get(sha256.Sum256(b), b, p); e != nil || got != y {
++		t.Fatal("second index was evicted")
++	}
++}
++
++func backlogIndexCacheBytes(seed uint64, n int) []byte {
++	r := rand.New(rand.NewPCG(seed, 37))
++	b := make([]byte, n)
++	for i := range b {
++		b[i] = byte(r.Uint32())
++	}
++	return b
++}
++
++func TestBacklogCompactCacheConcurrent(t *testing.T) {
++	p := dwDcoreDefaultParams()
++	p.MaxAnchors = 1 << 16
++	var data, targets [][]byte
++	var sums [][32]byte
++	var want [][]dwDcoreOp
++	for i := range 4 {
++		b := backlogIndexCacheBytes(uint64(i+100), 128<<10)
++		target := append([]byte(nil), b...)
++		for j := 100; j < len(target); j += 1999 {
++			target[j] ^= 17
++		}
++		x, e := dwDcoreBuildIndex([][]byte{b}, p)
++		if e != nil {
++			t.Fatal(e)
++		}
++		data = append(data, b)
++		targets = append(targets, target)
++		sums = append(sums, sha256.Sum256(b))
++		want = append(want, x.MatchLocal(target, 64))
++	}
++	stock := dwDcoreTableBytes(int64(len(data[0])), p)
++	budget := stock + int64(cap(data[0])) + stock/4*3 + int64(cap(data[1]))
++	c := &authIdxCache{budget: budget, m: map[[32]byte]*authIdxEnt{}}
++	for i := range 2 {
++		if _, e := c.get(sums[i], data[i], p); e != nil {
++			t.Fatal(e)
++		}
++	}
++	if len(c.m[sums[1]].x.table48) == 0 {
++		t.Fatal("compact path not exercised")
++	}
++	var wg sync.WaitGroup
++	for worker := range 4 {
++		wg.Add(1)
++		go func(w int) {
++			defer wg.Done()
++			for j := range 12 {
++				i := (j + w) % len(data)
++				x, e := c.get(sums[i], data[i], p)
++				if e != nil {
++					t.Errorf("cache: %v", e)
++					return
++				}
++				if !reflect.DeepEqual(x.MatchLocal(targets[i], 64), want[i]) {
++					t.Error("concurrent match differs")
++					return
++				}
++			}
++		}(worker)
++	}
++	wg.Wait()
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	var total int64
++	for _, e := range c.m {
++		total += e.cost
++	}
++	if total != c.used || total > budget || len(c.order) != len(c.m) {
++		t.Fatal("cache budget differs")
 +	}
 +}
 --- /dev/null
