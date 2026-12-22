@@ -1,0 +1,16 @@
+set	family	source	package	members	n
+dev	vue-dist	npm	vue	^package/dist/.*\.js$	4
+dev	esbuild-plat	npmset	@esbuild/{linux-x64,linux-arm64,darwin-x64,darwin-arm64,win32-x64,freebsd-x64}	^package/(bin/esbuild|esbuild\.exe)$	2
+dev	k8sapi-data	gomod	k8s.io/api	/testdata/HEAD/(apps|batch|core)\.[^/]*\.(json|yaml)$	2
+dev	cldr-dates	npm	cldr-dates-full	^package/main/[a-z-]+/(ca-gregorian|dateFields)\.json$	2
+dev	promop-crd	gomod	github.com/prometheus-operator/prometheus-operator	/example/prometheus-operator-crd/[^/]*\.yaml$	5
+dev	numpy-so	pypi	numpy	_multiarray_umath[^/]*x86_64-linux-gnu\.so$|cp31[0-4]-cp31[0-4]-manylinux*x86_64.whl	2
+dev	ctl-wheels	pypiraw	markupsafe	*manylinux*.whl	2
+holdout	pdfjs-flavours	npm	pdfjs-dist	^package/(legacy/)?(build|web)/[^/]*\.mjs$	4
+holdout	lefthook-plat	npmset	lefthook-{linux-x64,linux-arm64,darwin-x64,darwin-arm64,windows-x64,freebsd-x64}	^package/bin/lefthook(\.exe)?$	2
+holdout	certmgr-crd	gomod	github.com/cert-manager/cert-manager	/deploy/crds/[^/]*\.yaml$	6
+holdout	keda-crd	gomod	github.com/kedacore/keda/v2	/config/crd/bases/[^/]*\.yaml$	6
+holdout	formatjs-locale	npm	@formatjs/intl-datetimeformat	^package/locale-data/[a-z-]+\.js$	2
+holdout	rxjs-flavours	npm	@tensorflow/tfjs-core	^package/dist/[^/]*\.js$	4
+holdout	pydcore-so	pypi	pydantic-core	_pydantic_core[^/]*x86_64-linux-gnu\.so$|cp31[0-4]-cp31[0-4]-manylinux*x86_64.whl	2
+holdout	ctl-fonts	npm	@fontsource/inter	^package/files/.*\.woff2$	2
