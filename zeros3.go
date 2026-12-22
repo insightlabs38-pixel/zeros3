@@ -95,64 +95,64 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      628    Content-defined chunking (CDC)
-//      905    Content-addressed chunk storage (CAS)
-//     3052    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11877    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13202    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14254    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    16951    Small-object segments (inline manifests, store level 11)
-//    18675    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    19449    Manifests (immutable, JSON)
-//    21193    Visibility journal (append-only, checksummed)
-//    23767    Store: format, namespace, and object CRUD
-//    24637    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    31263    Version history/restore, history pruning, ListObjectsV2
-//    32085    SigV4 authentication (header and presigned-URL)
-//    33360    Request payload checksums and S3-shaped XML error/response types
-//    34085    HTTP routing and S3 operation handlers
-//    34952    Conditional operations (PUT/GET/HEAD preconditions)
-//    36464    CopyObject
-//    36750    Multipart upload
-//    38740    Stats and reachability scanning
-//    43422    Verify
-//    44301    Store locking and safe offline GC
-//    44633    Offline compaction (`zeros3 compact`)
-//    46390    Pack reclamation and repacking (`zeros3 repack`)
-//    48731    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    49191    Online maintenance: epochs, pins, live GC and repack (B4)
-//    53596    Optimization scheduling: dirty families, bounded slices (DF27)
-//    54255    Physical tiers: status and pack movement (`zeros3 tier`)
-//    54768    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    56029    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    60464    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    63760    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    64742    Delta sync client, credentials, and parallel transfer
-//    69378    Bulk logical-chunk transport (v2)
-//    70319    Recursive directory sync
-//    71278    Remote replication (`zeros3 replicate`)
-//    72659    Peer-assisted corruption repair (`zeros3 repair`)
-//    73634    Namespace (prefix/bucket) replication
-//    76565    Copy-on-write namespace fork (`zeros3 fork`)
-//    76773    Snapshots and restore
-//    79329    Structural diff and inspect (introspection)
-//    81985    Portable snapshot bundles (`zeros3 bundle`)
-//    83829    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    84709    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   104792    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   118872    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   127457    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   128393    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   129532    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   130969    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   132201    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   133656    Verified decoded-window cache (B9)
-//   136429    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   137774    Windowed and estimated similarity deltas (extracted dcore)
-//   140442    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   148628    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   154900    CLI dispatch, HTTP server/startup, and main
-//   175576    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      629    Content-defined chunking (CDC)
+//      906    Content-addressed chunk storage (CAS)
+//     3053    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11878    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13203    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14255    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    16952    Small-object segments (inline manifests, store level 11)
+//    18676    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    19450    Manifests (immutable, JSON)
+//    21194    Visibility journal (append-only, checksummed)
+//    23768    Store: format, namespace, and object CRUD
+//    24638    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    31264    Version history/restore, history pruning, ListObjectsV2
+//    32086    SigV4 authentication (header and presigned-URL)
+//    33361    Request payload checksums and S3-shaped XML error/response types
+//    34086    HTTP routing and S3 operation handlers
+//    34953    Conditional operations (PUT/GET/HEAD preconditions)
+//    36465    CopyObject
+//    36751    Multipart upload
+//    38741    Stats and reachability scanning
+//    43423    Verify
+//    44302    Store locking and safe offline GC
+//    44634    Offline compaction (`zeros3 compact`)
+//    46391    Pack reclamation and repacking (`zeros3 repack`)
+//    48732    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    49192    Online maintenance: epochs, pins, live GC and repack (B4)
+//    53597    Optimization scheduling: dirty families, bounded slices (DF27)
+//    54256    Physical tiers: status and pack movement (`zeros3 tier`)
+//    54769    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    56030    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    60465    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    63761    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    64743    Delta sync client, credentials, and parallel transfer
+//    69379    Bulk logical-chunk transport (v2)
+//    70320    Recursive directory sync
+//    71279    Remote replication (`zeros3 replicate`)
+//    72660    Peer-assisted corruption repair (`zeros3 repair`)
+//    73635    Namespace (prefix/bucket) replication
+//    76566    Copy-on-write namespace fork (`zeros3 fork`)
+//    76774    Snapshots and restore
+//    79330    Structural diff and inspect (introspection)
+//    81986    Portable snapshot bundles (`zeros3 bundle`)
+//    83830    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    84710    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   104793    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   118873    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   127459    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   128515    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   129654    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   131091    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   132323    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   133778    Verified decoded-window cache (B9)
+//   136551    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   137896    Windowed and estimated similarity deltas (extracted dcore)
+//   140564    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   148750    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   155022    CLI dispatch, HTTP server/startup, and main
+//   175698    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -125608,19 +125608,19 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "e514fed7d1aca83fb7482a73a7cb3a7f728fe4e0c1c832b36e28de472aef1ceb",
-	'D': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
-	'E': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
+	'C': "85224bc4beef574d3d84fd183884aea9f0c25e97fdd69f59aaa4313a09610dba",
+	'D': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
+	'E': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
 	'F': "",
-	'H': "4644677e176f2ae31db0b51c29cc27f32b6443ad59a9a9c88b91f26093506adc",
+	'H': "a0b89d2abc42f27ed5b5d4416079fda2477d0cb904e10ae2c49cf10aaaa09979",
+	'J': "f19c102d9f75646102e9776acff380de10ab5ef0cdaf6f29a77cbf041024a022",
 	'K': "",
-	'J': "",
 	'L': "",
 	'N': "",
-	'O': "77a9bbc38445d6757eb6f9a7162e3c97a51e05476389f1230c964335190a2e64",
-	'P': "77a9bbc38445d6757eb6f9a7162e3c97a51e05476389f1230c964335190a2e64",
-	'R': "5be493c9ee66ecc5fabae90b2d6f8aaf83021961b0ae6dcdc759305d51a1de7d",
-	'S': "1ac6a9eefbdd4d2bc11656e7e94045342cca0966e55918fe718fc761102c2664",
+	'O': "8c6ef80fbe880437b6e0bfe58de7117a91c08831e012b248b3c9433e5dbb05e3",
+	'P': "8c6ef80fbe880437b6e0bfe58de7117a91c08831e012b248b3c9433e5dbb05e3",
+	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
+	'S': "863af8748d8bade337c9e95cc1010cc249f7ec6bf136fe443dd2d9f38a18809f",
 	'Z': "",
 }
 
@@ -125630,7 +125630,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "d3ea7c59a75a2de8d029d2e47f55bdc61abd48af4565f735215d4b477c5d6f70"
+const rgProducerSource = "274f947b17a7816ea99804c0949469941d8de9231dde9f0983038975b3b471e6"
 
 // END rgProducerSource
 
@@ -127939,9 +127939,11 @@ func (c *authCtx) newJoint(rec *authRecord, blob *pieceSeq, depth int) (authBody
 // any selection: its bytes once, every member's record, reads and writes.
 
 const (
-	jhPlanEdge   = 32 << 10 // longest delta (stored bytes) worth an edit: a larger one gains nothing from company
-	jhPlanProof  = 64       // moving a member costs like writing its size divided by this (about 6 ms of CPU per MB)
-	jhPlanCopies = 1 << 20  // composed copies the options of one family may hold (24 bytes each)
+	jhPlanEdge    = 32 << 10 // longest delta (stored bytes) worth an edit: a larger one gains nothing from company
+	jhPlanLinks   = 8        // trials a pass makes per directory to join parts of a history
+	jhPlanMembers = 4        // the fewest a block is written for: a smaller family is as well off with deltas
+	jhPlanProof   = 64       // moving a member costs like writing its size divided by this (about 6 ms of CPU per MB)
+	jhPlanCopies  = 1 << 20  // composed copies the options of one family may hold (24 bytes each)
 )
 
 // jhPlanSizes are the blocks offered: members, and decoded bytes. Every first read of a member decodes its block, so small ones
@@ -127970,7 +127972,7 @@ func (o *rgOpt) plainDelta() bool {
 // jointCur returns the current block of nd, or nil.
 func (g *rgGraph) jointCur(nd *rgNode, seen map[[32]byte]*jhBlock) (*jhBlock, [32]byte) {
 	r := nd.cur
-	if r == nil || r.Form != authFormDelta || len(r.Pieces) == 0 || pieceTotal(r.Pieces) > jhMaxBlock {
+	if o := nd.opts[nd.curOpt]; r == nil || o.kind != rgKeep || len(o.pieces) == 0 || g.cprog[o.pieces[0]] != rgProgJoint {
 		return nil, [32]byte{}
 	}
 	id := r.Pieces[0].SHA
@@ -127988,11 +127990,12 @@ func (g *rgGraph) jointOpts(ctx context.Context, m *authMigrator, eligible []int
 	if g.pol.noJoint || g.pol.MaxDepth < 1 || g.deferred > 0 {
 		return nil
 	}
+	var vs []int32
 	can := map[int32]bool{}
 	byID := map[[8]byte]int32{}
 	for _, v := range eligible {
 		if nd := g.nodes[v]; nd.live && nd.obj != nil && nd.canon == nil && !nd.deep && nd.size <= authWindowMin {
-			can[v] = true
+			vs, can[v] = append(vs, v), true
 			byID[jhID(nd.sha)] = v
 		}
 	}
@@ -128002,10 +128005,7 @@ func (g *rgGraph) jointOpts(ctx context.Context, m *authMigrator, eligible []int
 	held := map[pair]func() ([]dwDcoreOp, error){}
 	var edges []jhEdge
 	uses := map[int32]int{} // how many current records build on a content
-	for _, v := range eligible {
-		if !can[v] {
-			continue
-		}
+	for _, v := range vs {
 		nd := g.nodes[v]
 		h, _ := g.jointCur(nd, blocks)
 		for _, o := range nd.opts {
@@ -128067,22 +128067,57 @@ func (g *rgGraph) jointOpts(ctx context.Context, m *authMigrator, eligible []int
 		up[a] = b
 		near[e.a], near[e.b] = append(near[e.a], e.b), append(near[e.b], e.a)
 	}
+	edit := func(child, parent int32) ([]dwDcoreOp, error) {
+		if f := held[pair{child, parent}]; f != nil {
+			return f()
+		}
+		return g.jointEdit(m, child, parent)
+	}
+	// Discovery offers a version its few nearest bases, so a long history falls into parts, each with a base of its own. Versions of one
+	// directory that follow each other but belong to two parts are tried as an edge too.
+	var linked []int32
+	for _, v := range vs {
+		if len(near[v]) > 0 {
+			linked = append(linked, v)
+		}
+	}
+	dir := func(v int32) string {
+		o := g.nodes[v].obj
+		return o.bucket + "\x00" + o.key[:strings.LastIndexByte(o.key, '/')+1]
+	}
+	slices.SortFunc(linked, func(a, b int32) int { return cmp.Or(cmp.Compare(dir(a), dir(b)), g.jointLater(a, b)) })
+	tries := map[string]int{}
+	for i := 1; i < len(linked); i++ {
+		a, b := linked[i-1], linked[i]
+		d := dir(a)
+		if x, y := g.nodes[a].size, g.nodes[b].size; d != dir(b) || find(a) == find(b) || x > 2*y || y > 2*x || tries[d] == jhPlanLinks {
+			continue
+		}
+		tries[d]++
+		ops, err := edit(b, a)
+		if err != nil {
+			return err
+		}
+		n := 4 * len(ops)
+		for _, o := range ops {
+			n += len(o.Lit)
+		}
+		if ops != nil && n/2 <= jhPlanEdge {
+			up[find(a)] = find(b)
+			near[a], near[b] = append(near[a], b), append(near[b], a)
+		}
+	}
 	fams := map[int32][]int32{}
-	for _, v := range eligible {
+	for _, v := range vs {
 		if len(near[v]) > 0 {
 			fams[find(v)] = append(fams[find(v)], v)
 		}
 	}
 	for _, r := range slices.Sorted(maps.Keys(fams)) {
-		if len(fams[r]) < 3 {
+		if len(fams[r]) <= jhPlanMembers {
 			continue
 		}
-		if err := g.jointFamily(ctx, m, fams[r], near, uses, blocks, func(child, parent int32) ([]dwDcoreOp, error) {
-			if f := held[pair{child, parent}]; f != nil {
-				return f()
-			}
-			return g.jointEdit(m, child, parent)
-		}); err != nil {
+		if err := g.jointFamily(ctx, fams[r], near, uses, blocks, edit); err != nil {
 			return err
 		}
 	}
@@ -128095,7 +128130,9 @@ func (g *rgGraph) jointEdit(m *authMigrator, child, parent int32) ([]dwDcoreOp, 
 	var k [32]byte
 	if g.pc != nil {
 		k = g.pc.key('J', rgSizeKey(c.sha, c.size), rgSizeKey(p.sha, p.size))
-		if b := g.pc.get('J', k); b != nil {
+		if b := g.pc.get('J', k); len(b) == 1 {
+			return nil, nil // over the bounds of a block
+		} else if b != nil {
 			if h, err := jhOpen(b); err == nil && h.find(c.sha, c.size) == 0 {
 				if ops, err := h.program(0); err == nil {
 					return ops, nil
@@ -128120,23 +128157,21 @@ func (g *rgGraph) jointEdit(m *authMigrator, child, parent int32) ([]dwDcoreOp, 
 		return nil, err
 	}
 	ops := x.MatchLocal(cb, rgDefaultLocality)
+	b := jhEncode([]xdBaseRef{{p.sha, p.size}}, []jhEdit{{c.sha, c.size, 0, ops}})
+	if b == nil {
+		b, ops = []byte{0}, nil
+	}
 	if g.pc != nil {
-		if b := jhEncode([]xdBaseRef{{p.sha, p.size}}, []jhEdit{{c.sha, c.size, 0, ops}}); b != nil {
-			g.pc.put('J', k, b)
-		}
+		g.pc.put('J', k, b)
 	}
 	return ops, nil
 }
 
 // jointFamily offers a family's blocks: over one base or over all it has now, large or small.
-func (g *rgGraph) jointFamily(ctx context.Context, m *authMigrator, fam []int32, near map[int32][]int32, uses map[int32]int, blocks map[[32]byte]*jhBlock,
+func (g *rgGraph) jointFamily(ctx context.Context, fam []int32, near map[int32][]int32, uses map[int32]int, blocks map[[32]byte]*jhBlock,
 	edit func(child, parent int32) ([]dwDcoreOp, error)) error {
-	late := func(a, b int32) int {
-		x, y := g.nodes[a], g.nodes[b]
-		return cmp.Or(y.obj.t.Compare(x.obj.t), bytes.Compare(x.sha[:], y.sha[:]))
-	}
 	fam = slices.Clone(fam)
-	slices.SortFunc(fam, late)
+	slices.SortFunc(fam, g.jointLater)
 	var fixed, used []int32 // contents that keep their chunks anyway; whole ones that records build on, most used first
 	for _, v := range fam {
 		if g.jointFixed(v) {
@@ -128160,7 +128195,7 @@ func (g *rgGraph) jointFamily(ctx context.Context, m *authMigrator, fam []int32,
 	}
 	budget := jhPlanCopies
 	for _, bases := range roots {
-		all, node, err := g.jointTree(ctx, bases, near, late, edit)
+		all, node, err := g.jointTree(ctx, bases, near, edit)
 		if err != nil {
 			return err
 		}
@@ -128181,11 +128216,17 @@ func (g *rgGraph) jointFamily(ctx context.Context, m *authMigrator, fam []int32,
 	return nil
 }
 
+// jointLater orders contents latest first.
+func (g *rgGraph) jointLater(a, b int32) int {
+	x, y := g.nodes[a], g.nodes[b]
+	return cmp.Or(y.obj.t.Compare(x.obj.t), bytes.Compare(x.sha[:], y.sha[:]))
+}
+
 func (g *rgGraph) jointFixed(v int32) bool { return g.pol.Order == "newest" && g.nodes[v].newest }
 
 // jointTree composes the family's edits over bases: a block without bounds, never written, whose walk gives any member's edits over its
 // base. node lists its members.
-func (g *rgGraph) jointTree(ctx context.Context, bases []int32, near map[int32][]int32, late func(a, b int32) int,
+func (g *rgGraph) jointTree(ctx context.Context, bases []int32, near map[int32][]int32,
 	edit func(child, parent int32) ([]dwDcoreOp, error)) (*jhBlock, []int32, error) {
 	all := &jhBlock{}
 	at := map[int32]int{} // a content's place in all, as a parent
@@ -128196,7 +128237,7 @@ func (g *rgGraph) jointTree(ctx context.Context, bases []int32, near map[int32][
 	var node []int32 // by member
 	for q := slices.Clone(bases); len(q) > 0; q = q[1:] {
 		next := slices.Clone(near[q[0]])
-		slices.SortFunc(next, late)
+		slices.SortFunc(next, g.jointLater)
 		for _, v := range next {
 			if _, ok := at[v]; ok || g.jointFixed(v) {
 				continue
@@ -128347,7 +128388,7 @@ func (h *jhBlock) program(i int) ([]dwDcoreOp, error) {
 
 // jointOffer encodes one block and gives each of its members the option to live in it.
 func (g *rgGraph) jointOffer(bases []int32, refs []xdBaseRef, in []int32, es []jhEdit, budget *int) (ms []rgJointIn, err error) {
-	if len(in) < 2 || *budget <= 0 {
+	if len(in) < jhPlanMembers || *budget <= 0 {
 		return nil, nil
 	}
 	blob := jhEncode(refs, es)

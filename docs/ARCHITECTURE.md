@@ -294,6 +294,15 @@ DEFLATE and decodes at the same speed; encoding runs at about 8 MB/s per core.
 Store feature `packstatic` fences older binaries. Delta programs use the same
 coder (envelope version 5 and `ZW4` records, feature `xd5`).
 
+Four or more versions of one history that differ by small edits may share one
+envelope, a joint block (`ZH1`, DF138, feature `jhist1`): a tree of edits over an
+outside base, their literals and operations coded together. Each version's record
+names the block and the base, and a read composes the edits on its path into one
+program, so it runs like a delta of depth one however long the history is. No
+version needs another member's record or body. Edits of a deleted version stay in
+the block until the optimizer writes it again; a new version starts as a plain
+delta and joins a block when that pays for the writes and proofs.
+
 Cold packs of a store with a remote use LZRC
 (DF23): an LZ77 coder with adaptive binary range coding, context-modelled
 literals, repeat distances and an optimal parse, in 64 KiB restartable blocks

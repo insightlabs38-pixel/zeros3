@@ -1060,7 +1060,7 @@ func TestDF45ProducerMutations(t *testing.T) {
 		}), ""},
 		{"encoder", df45Variant(t, src, df45InBody("func xdEncodeOpsPol(", "\t_ = \"df45 producer\"")), "OP"},
 		{"read table", df45Variant(t, src, df45InBody("func (g *rgGraph) readTab(", "\t_ = \"df45 producer\"")), "RS"},
-		{"key construction", df45Variant(t, src, df45InBody("func (s *Store) newPlanCache(", "\t_ = \"df45 key\"")), "CDEHOPRS"},
+		{"key construction", df45Variant(t, src, df45InBody("func (s *Store) newPlanCache(", "\t_ = \"df45 key\"")), "CDEHJOPRS"},
 		// a function-typed variable the encoder calls: whoever assigns it joins the closure
 		{"hook", df45Variant(t, src, hook), "OP"},
 	}

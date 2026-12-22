@@ -3,6 +3,7 @@
 package main
 
 import (
+	"container/list"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -62,6 +63,11 @@ func TestDF138Read(t *testing.T) {
 	get := func(s *Store, lm liveMan, off, n int64, purge bool) ([]byte, float64) {
 		if purge {
 			s.purgeReadCaches()
+			c := &refPageCache // decoded reference pages (DF132) are no part of the store's own purge
+			c.mu.Lock()
+			c.m, c.n = map[refPageKey]*list.Element{}, 0
+			c.lru.Init()
+			c.mu.Unlock()
 		}
 		t0 := time.Now()
 		rd := s.openObjectReader(lm.man, byteRange{off, off + n - 1})

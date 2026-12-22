@@ -6,6 +6,17 @@ s=open(T+'/testing-harnesses/deep-frontier/DF129/code/zeros3_df129lab_test.go.tx
 def rep(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
+rep('''	switch scen {
+	case "bulk":''','''	switch scen {
+	case "import": // the whole history arrives before the first plan
+		x := at(0)
+		for _, y := range ev {
+			for k, b := range y.put {
+				x.put[k] = b
+			}
+		}
+		ev = []df129Ev{x}
+	case "bulk":''')
 rep('''	dir := filepath.Join(t.TempDir(), "store")''','''	dir := filepath.Join(t.TempDir(), "store")
 	if d := os.Getenv("DF138_STORE"); d != "" { // kept for read measurements
 		mustOK(t, os.RemoveAll(d))
