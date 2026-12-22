@@ -42,7 +42,7 @@ func df95RefTouchRead(g *rgGraph, e *rgEval, v int32, a, b int64, t df95RefTouch
 		t.structuredRange = b-a <= authStructuredRangeMax && (a > 0 || b < g.nodes[v].size)
 	}
 	_, touched := t.m[-1-v]
-	if o.kind != rgCDC {
+	if o.kind != rgCDC && !o.pin() {
 		t.mark(-1-v, 0, depth)
 	}
 	if depth > 0 && o.structured && !t.structuredRange {
@@ -214,14 +214,26 @@ func df95RefWhole(g *rgGraph, e *rgEval, v int32) float64 {
 	t := df95NewRef()
 	t.whole = true
 	df95RefTouchRead(g, e, v, 0, nd.size, t, 0)
-	var recs, dec int64
+	var recs, dec, raw, infl int64
+	var prog [rgProgLZRC + 1]int64
 	for c := range t.m {
 		if c >= 0 {
 			recs++
+			if k := g.cprog[c]; k != 0 {
+				prog[k] += g.clen[c]
+			} else if g.craw[c] {
+				raw += g.clen[c]
+			} else {
+				infl += g.clen[c]
+			}
 			if !g.craw[c] {
 				dec += g.clen[c]
 			}
 		}
+	}
+	if w := g.model.Whole; *t.replay == 0 { // DF129
+		return g.model.Fixed + float64(recs)*w.Rec + float64(nd.size)*w.Out + float64(raw)*w.Raw + float64(infl)*w.Infl +
+			float64(prog[rgProgDeflate])*w.Prog + float64(prog[rgProgLZRC])*w.LZRC
 	}
 	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + *t.replay
 }
@@ -242,6 +254,7 @@ func df95RandGraph(r *mrand.Rand) (*rgGraph, []int32) {
 		g.clen = append(g.clen, l)
 		g.cphys = append(g.cphys, l/2+1)
 		g.craw = append(g.craw, r.IntN(3) == 0)
+		g.cprog = append(g.cprog, byte(l%3))
 		g.ext = append(g.ext, 0)
 	}
 	sizes := make([]int64, n)

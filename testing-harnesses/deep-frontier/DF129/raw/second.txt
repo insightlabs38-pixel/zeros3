@@ -1,0 +1,40 @@
+cell base                       endMB   meanMB    wrMB    cpu   chg   reads   rmax  | cand                                   
+bulk3-aiohttp-whl                5.39     6.26    13.2    7.7     7    1170     75 |  1.06  1.06  0.56  0.72  0.43  0.41    
+bulk3-canvas-node               21.64    19.22    44.1   51.8     4    7445    541 |  1.05  1.03  0.66  0.91  0.75  0.64    
+bulk3-cytoscape-js               0.60     0.46     4.3    3.0    12     233      6 |  0.76  0.95  0.94  1.03  1.00  1.00    
+bulk3-mathjs-js                  0.43     0.40     4.3    3.7    17     139      5 |  0.96  0.94  0.94  0.92  1.02  0.93    
+bulk3-mdisvg-json                0.55     0.59     5.2    6.5     6     216     12 |  1.01  1.01  1.04  1.01  1.00  1.00    
+bulk3-sentrycli-elf             12.60    15.04    56.2  173.2     9   11848    559 |  0.95  1.04  1.17  1.00  0.70  0.57    
+over3-aiohttp-whl                5.41     4.26    13.4    7.3     7     297     56 |  1.08  1.06  0.41  0.52  0.36  0.55    
+over3-canvas-node               18.67    17.77    93.3   54.0     7    2126    577 |  1.02  1.02  1.00  1.07  0.73  0.46    
+over3-cytoscape-js               0.43     0.43     4.7    1.9    13      50      6 |  0.97  0.99  0.98  1.04  1.00  1.00    
+over3-mathjs-js                  0.38     0.34     4.0    2.4    13      31      4 |  1.00  0.99  0.98  1.00  1.00  1.00    
+over3-mdisvg-json                0.54     0.51     5.1    2.9     9      57     11 |  0.97  0.99  1.02  0.97  0.99  0.99    
+over3-sentrycli-elf             15.38    13.02   101.3   96.3    13    2016    356 |  1.02  1.03  1.03  0.98  0.72  0.61    
+slide3-aiohttp-whl               5.39     4.25    15.7    6.6    11     561     75 |  1.06  1.05  0.54  0.63  0.44  0.41    
+slide3-canvas-node              18.68    17.74    61.1   56.7     5    4413    514 |  1.03  1.02  0.76  0.99  0.78  0.68    
+slide3-cytoscape-js              0.43     0.40     4.3    2.2     9     133      6 |  1.05  1.03  0.90  1.02  1.00  1.04    
+slide3-mathjs-js                 0.38     0.33     3.2    2.1     9      78      4 |  1.02  1.06  1.16  1.24  0.99  1.00    
+slide3-mdisvg-json               0.59     0.55     4.8    4.1     6     148     12 |  0.99  1.00  0.97  1.00  1.00  1.00    
+slide3-sentrycli-elf            11.77    12.18    58.1   99.9     9    4874    368 |  1.03  1.03  1.36  0.91  0.75  0.60    
+geomean cand end 0.998 mean 1.016 wr 0.876 cpu 0.925 reads 0.779 rmax 0.733
+# measured first whole reads (CPU ms, one core, caches emptied, best of two, one run at a time): sum over all versions and epochs, slowest
+bulk3-aiohttp-whl        sum    223 ->    163 (0.73) slowest    9 ->    6 (0.66) slices with a failed publication 0 -> 0
+bulk3-canvas-node        sum  10993 ->   8562 (0.78) slowest  696 ->  569 (0.82) slices with a failed publication 0 -> 0
+bulk3-cytoscape-js       sum    222 ->    224 (1.01) slowest    7 ->    7 (1.02) slices with a failed publication 0 -> 0
+bulk3-mathjs-js          sum    159 ->    165 (1.04) slowest    7 ->    6 (0.96) slices with a failed publication 0 -> 0
+bulk3-mdisvg-json        sum    229 ->    223 (0.97) slowest   21 ->   20 (0.97) slices with a failed publication 0 -> 0
+bulk3-sentrycli-elf      sum  13929 ->  10542 (0.76) slowest  728 ->  464 (0.64) slices with a failed publication 0 -> 0
+over3-aiohttp-whl        sum    135 ->    101 (0.74) slowest   11 ->    8 (0.70) slices with a failed publication 0 -> 0
+over3-canvas-node        sum   6946 ->   6031 (0.87) slowest  796 ->  697 (0.88) slices with a failed publication 1 -> 0
+over3-cytoscape-js       sum    127 ->    140 (1.10) slowest    6 ->    8 (1.33) slices with a failed publication 0 -> 0
+over3-mathjs-js          sum    110 ->    129 (1.18) slowest    7 ->    8 (1.17) slices with a failed publication 0 -> 0
+over3-mdisvg-json        sum    172 ->    192 (1.12) slowest   17 ->   18 (1.04) slices with a failed publication 0 -> 0
+over3-sentrycli-elf      sum   5626 ->   4910 (0.87) slowest  655 ->  415 (0.63) slices with a failed publication 1 -> 1
+slide3-aiohttp-whl       sum    120 ->     88 (0.73) slowest    8 ->    6 (0.77) slices with a failed publication 0 -> 0
+slide3-canvas-node       sum   6031 ->   4956 (0.82) slowest  686 ->  618 (0.90) slices with a failed publication 0 -> 0
+slide3-cytoscape-js      sum    135 ->    130 (0.96) slowest    7 ->    7 (0.94) slices with a failed publication 0 -> 0
+slide3-mathjs-js         sum     88 ->     94 (1.07) slowest    5 ->    7 (1.26) slices with a failed publication 0 -> 0
+slide3-mdisvg-json       sum    154 ->    149 (0.96) slowest   16 ->   16 (1.03) slices with a failed publication 0 -> 0
+slide3-sentrycli-elf     sum   5593 ->   4167 (0.74) slowest  507 ->  295 (0.58) slices with a failed publication 0 -> 0
+geomean sum 0.903 slowest 0.881

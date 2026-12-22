@@ -102,53 +102,53 @@ import (
 //    15107    Small-object segments (inline manifests, store level 11)
 //    16831    Unified publication units: one-barrier commit groups, journal redo (DF56)
 //    17605    Manifests (immutable, JSON)
-//    19334    Visibility journal (append-only, checksummed)
-//    21908    Store: format, namespace, and object CRUD
-//    22775    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    29401    Version history/restore, history pruning, ListObjectsV2
-//    30223    SigV4 authentication (header and presigned-URL)
-//    31498    Request payload checksums and S3-shaped XML error/response types
-//    32223    HTTP routing and S3 operation handlers
-//    33090    Conditional operations (PUT/GET/HEAD preconditions)
-//    34602    CopyObject
-//    34888    Multipart upload
-//    36878    Stats and reachability scanning
-//    41560    Verify
-//    42439    Store locking and safe offline GC
-//    42771    Offline compaction (`zeros3 compact`)
-//    44494    Pack reclamation and repacking (`zeros3 repack`)
-//    46834    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    47294    Online maintenance: epochs, pins, live GC and repack (B4)
-//    51699    Optimization scheduling: dirty families, bounded slices (DF27)
-//    52358    Physical tiers: status and pack movement (`zeros3 tier`)
-//    52871    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    54104    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    58539    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    61835    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    62817    Delta sync client, credentials, and parallel transfer
-//    67440    Bulk logical-chunk transport (v2)
-//    68381    Recursive directory sync
-//    69340    Remote replication (`zeros3 replicate`)
-//    70721    Peer-assisted corruption repair (`zeros3 repair`)
-//    71696    Namespace (prefix/bucket) replication
-//    74627    Copy-on-write namespace fork (`zeros3 fork`)
-//    74835    Snapshots and restore
-//    77391    Structural diff and inspect (introspection)
-//    80047    Portable snapshot bundles (`zeros3 bundle`)
-//    81891    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    82771    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   102812    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   116380    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   124716    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   125853    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   127290    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   128522    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   129977    Verified decoded-window cache (B9)
-//   132263    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   133619    Windowed and estimated similarity deltas (extracted dcore)
-//   135878    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   144043    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   150315    CLI dispatch, HTTP server/startup, and main
+//    19343    Visibility journal (append-only, checksummed)
+//    21917    Store: format, namespace, and object CRUD
+//    22787    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    29413    Version history/restore, history pruning, ListObjectsV2
+//    30235    SigV4 authentication (header and presigned-URL)
+//    31510    Request payload checksums and S3-shaped XML error/response types
+//    32235    HTTP routing and S3 operation handlers
+//    33102    Conditional operations (PUT/GET/HEAD preconditions)
+//    34614    CopyObject
+//    34900    Multipart upload
+//    36890    Stats and reachability scanning
+//    41572    Verify
+//    42451    Store locking and safe offline GC
+//    42783    Offline compaction (`zeros3 compact`)
+//    44506    Pack reclamation and repacking (`zeros3 repack`)
+//    46846    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    47306    Online maintenance: epochs, pins, live GC and repack (B4)
+//    51711    Optimization scheduling: dirty families, bounded slices (DF27)
+//    52370    Physical tiers: status and pack movement (`zeros3 tier`)
+//    52883    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    54116    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    58551    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    61847    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    62829    Delta sync client, credentials, and parallel transfer
+//    67452    Bulk logical-chunk transport (v2)
+//    68393    Recursive directory sync
+//    69352    Remote replication (`zeros3 replicate`)
+//    70733    Peer-assisted corruption repair (`zeros3 repair`)
+//    71708    Namespace (prefix/bucket) replication
+//    74639    Copy-on-write namespace fork (`zeros3 fork`)
+//    74847    Snapshots and restore
+//    77403    Structural diff and inspect (introspection)
+//    80059    Portable snapshot bundles (`zeros3 bundle`)
+//    81903    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    82783    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   102830    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   116487    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   125045    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   126184    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   127621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   128853    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   130308    Verified decoded-window cache (B9)
+//   132704    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   134049    Windowed and estimated similarity deltas (extracted dcore)
+//   136690    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   144868    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   151140    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -116577,7 +116577,7 @@ var rgProfiles = map[string]struct {
 	depth                              int
 }{
 	"archive": {0, 0, 0, 0, 0},
-	"mixed":   {20, 0, 1, 0, 0},
+	"mixed":   {20, 0, 4, 0, 0},
 	"hot":     {400, 2.5, 10, 2, 1},
 }
 
@@ -116690,6 +116690,10 @@ type rgOpt struct {
 	pq          bool       // DF113: a Parquet representation (kind 10): a sparse read re-encodes its pages
 	csegs       []rgSeg    // DF114: a concat representation's nested gzip/zstd spans (a read replays those it overlaps)
 }
+
+// pin reports a kept pin. Publishing a content's CDC option while something depends on it writes that same pin, so the two
+// must read alike: charging the record of only the kept one made a hot plan replace a pin by itself in every pass (DF129).
+func (o *rgOpt) pin() bool { return o.kind == rgKeep && o.chunky && len(o.bases) == 0 }
 
 // rgProgOp is one operation of a delta option's retained program: a copy of n bytes from base slot base at off,
 // or (base < 0) n literal bytes, which are the target's own bytes at that position and are taken from the
@@ -116807,12 +116811,26 @@ type rgModel struct {
 	RecB, ByteB        float64 // the same for records reached through COPYs (fetched ahead in parallel)
 	RawByte            float64 // per byte of a record stored raw (hashed, not inflated)
 	WRec, WByte, WCopy float64 // whole-object reads: pipelined fetch and decode, reconstruction per level
-	Block              int64   // restartable record block (0: records decode whole)
+	Whole              rgWholeModel
+	Block              int64 // restartable record block (0: records decode whole)
 }
 
 // rgDefaultModel is fitted to 2,160 cold sparse and 282 cold whole reads on the B6 fixtures (virtio SSD,
 // unblocked records; testing-harnesses/next/b6/fit.py).
-var rgDefaultModel = rgModel{Fixed: 164, Node: 209, Rec: 128, Byte: 0.0064, RecB: 128, ByteB: 0.0064, RawByte: 0.0018, Copy: 0.0004, WRec: 340, WByte: 0.0018, WCopy: 0.0064}
+var rgDefaultModel = rgModel{Fixed: 164, Node: 209, Rec: 128, Byte: 0.0064, RecB: 128, ByteB: 0.0064, RawByte: 0.0018, Copy: 0.0004, WRec: 340, WByte: 0.0018, WCopy: 0.0064,
+	Whole: rgWholeModel{Rec: 60, Out: 0.0010, Raw: 0.0015, Infl: 0.0030, Prog: 0.030, LZRC: 0.100}}
+
+// rgWholeModel prices a first whole read without a codec replay by the work it does (DF129, µs): per record, per byte
+// returned (copy and object digest), per raw and per compressed byte of base pieces, per stored byte of delta program by
+// its codec (LZRC is smaller and decodes about three times slower). The
+// B6 terms charge every delta level by the size of the object: the usual delta, a small program, was priced at 1.8x its
+// measured cost (median), and one whose program is a third of its base below it, though such objects are the slow tail.
+type rgWholeModel struct{ Rec, Out, Raw, Infl, Prog, LZRC float64 }
+
+const (
+	rgProgDeflate = byte(1 + iota) // DEFLATE, or stored
+	rgProgLZRC
+)
 
 type rgGraph struct {
 	s           *Store
@@ -116827,7 +116845,9 @@ type rgGraph struct {
 	layoutOrder []int32
 	csha        [][32]byte
 	clen        []int64
-	craw        []bool // stored (or priced) without compression
+	craw        []bool  // stored (or priced) without compression
+	cprog       []byte  // DF129: own pieces of delta records hold programs: rgProgDeflate or rgProgLZRC (0: not a program)
+	cpend       []int64 // DF129: bytes maintenance will write to compress a component stored raw, if it is kept
 	ext         []int32
 	block       int64
 	grouped     bool // B9: records are priced as group entries (agEntryCost)
@@ -117110,9 +117130,34 @@ func (g *rgGraph) comp(sha [32]byte, logical, phys int64) int32 {
 	g.cphys = append(g.cphys, phys)
 	g.clen = append(g.clen, logical)
 	g.craw = append(g.craw, raw)
+	g.cprog = append(g.cprog, 0)
+	g.cpend = append(g.cpend, g.pendingWrite(sha, logical, phys))
 	g.ext = append(g.ext, g.extOnly[sha])
 	return id
 }
+
+// pendingWrite is what keeping a component still costs maintenance (DF129). Ingest stores chunks raw and a pass rewrites them
+// compressed; the planner prices a raw chunk at its compressed size, so without this a new version held as CDC looked
+// free to keep, while keeping it as a delta lets its raw pack go unread. The threshold is the pass's own.
+func (g *rgGraph) pendingWrite(sha [32]byte, logical, phys int64) int64 {
+	if !rgPendingWrites || g.s == nil || g.pol.PriceCurrentStorage || float64(phys) > float64(logical)*(1-archiveMinBenefit) {
+		return 0
+	}
+	if loc, ok := g.s.packLookup(sha); !ok || loc.codec != packCodecRaw {
+		return 0
+	}
+	return phys
+}
+
+func (g *rgGraph) pend(c int32) int64 {
+	if int(c) < len(g.cpend) { // (graphs built by tests may leave it out)
+		return g.cpend[c]
+	}
+	return 0
+}
+
+// rgPendingWrites is a control for tests.
+var rgPendingWrites = true
 
 // rgPriceKeepMin is the smallest content whose raw chunks' prices are kept in the plan cache: an entry costs about
 // 45 bytes, a price about 15 us of reading and compressing per KiB.
@@ -117305,12 +117350,14 @@ func (e *rgEval) addComps(o *rgOpt, d int32) {
 		if d > 0 {
 			if e.ref[c] == 0 {
 				e.bytes += e.g.cphys[c]
+				e.writes += e.g.pend(c)
 			}
 			e.ref[c]++
 		} else {
 			e.ref[c]--
 			if e.ref[c] == 0 {
 				e.bytes -= e.g.cphys[c]
+				e.writes -= e.g.pend(c)
 			}
 		}
 	}
@@ -117879,7 +117926,7 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t *rgTouch, depth int) {
 		t.structuredRange = b-a <= authStructuredRangeMax && (a > 0 || b < g.nodes[v].size)
 	}
 	touched := t.has(-1 - v)
-	if o.kind != rgCDC {
+	if o.kind != rgCDC && !o.pin() {
 		t.mark(-1-v, 0, depth) // the body record file a read of v resolves
 	}
 	if depth > 0 && o.structured && !t.structuredRange {
@@ -118115,6 +118162,22 @@ func (g *rgGraph) wholeCost(e *rgEval, v int32) float64 {
 	t.whole = true
 	g.touch(e, v, 0, nd.size, t, 0)
 	t.whole = false
+	if w := g.model.Whole; w.Out > 0 && t.replay == 0 { // the replay costs were fitted beside the B6 terms
+		var raw, infl int64
+		var prog [rgProgLZRC + 1]int64
+		for _, c := range t.keys {
+			switch {
+			case int(c) < len(g.cprog) && g.cprog[c] != 0:
+				prog[g.cprog[c]] += g.clen[c]
+			case g.craw[c]:
+				raw += g.clen[c]
+			default:
+				infl += g.clen[c]
+			}
+		}
+		return g.model.Fixed + float64(len(t.keys))*w.Rec + float64(nd.size)*w.Out + float64(raw)*w.Raw + float64(infl)*w.Infl +
+			float64(prog[rgProgDeflate])*w.Prog + float64(prog[rgProgLZRC])*w.LZRC
+	}
 	var dec int64
 	var recUS float64
 	for _, c := range t.keys {
@@ -118490,13 +118553,16 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 			}
 			break
 		}
+		for _, c := range o.comps {
+			g.cprog[c] = max(g.cprog[c], rgProgDeflate)
+		}
 		// The record's bytes name its pieces, so they key the layout its envelope yields.
 		var lk [32]byte
 		if g.pc != nil && recBytes != nil {
 			lk = g.pc.key('L', recBytes)
 			if b := g.pc.get('L', lk); b != nil {
 				r := rgPR{b: b}
-				if r.layout(o) && r.done() {
+				if r.layout(o) && r.lzrc(g, o) && r.done() {
 					g.pc.st.LayoutHits++
 					break
 				}
@@ -118515,6 +118581,7 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 		if g.pc != nil && recBytes != nil {
 			var w rgPW
 			w.layout(o)
+			w.lzrc(g, o)
 			g.pc.put('L', lk, w.b)
 		}
 	default:
@@ -118638,6 +118705,11 @@ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64, fcopies [][]xdO
 			o.copies = append(o.copies, rgCopy{op.tpos, op.n, op.off, int32(op.base)})
 		}
 	}
+	lzrc := func(mode byte, p0, p1 int32) {
+		for p := p0; mode&xdModeLZRC != 0 && p < p1; p++ {
+			g.cprog[o.pieces[p]] = rgProgLZRC
+		}
+	}
 	if h, more, err := xdParseHeader(blob); err == nil && !more && h.total == int64(len(blob)) {
 		p0, p1 := pr(0, h.hdrLen)
 		for p := p0; p < p1; p++ {
@@ -118692,6 +118764,7 @@ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64, fcopies [][]xdO
 		for i, f := range h.frames {
 			p0, p1 := pr(f.poff, f.poff+max(f.plen, 1))
 			o.units = append(o.units, rgUnit{f.tpos, f.tpos + f.span, p0, p1})
+			lzrc(f.mode, p0, p1)
 			dict := func(segs []xdDictSeg) ([]byte, error) {
 				var d []byte
 				for _, sg := range segs {
@@ -118743,6 +118816,7 @@ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64, fcopies [][]xdO
 			for _, sg := range segs {
 				p0, p1 := pr(sg.poff, sg.poff+max(sg.plen, 1))
 				o.units = append(o.units, rgUnit{sg.tpos, sg.tpos + sg.tlen, p0, p1})
+				lzrc(sg.mode, p0, p1)
 			}
 			ops, err := w.program(i)
 			if err != nil {
@@ -118841,6 +118915,9 @@ func (g *rgGraph) deltaShell(nd *rgNode, o *rgOpt, ps []authPiece, price func(k 
 			}
 		}
 		o.pieces = append(o.pieces, id)
+		if !o.zn7 && g.cprog[id] == 0 {
+			g.cprog[id] = rgProgDeflate // what an option is priced as; publication may recode it (DF29), where that pays
+		}
 	}
 	rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormDelta, Depth: 1, Sketch: make([]uint64, 16), Pieces: ps}
 	for _, b := range o.bases {
@@ -122331,6 +122408,7 @@ func (g *rgGraph) partSig(part []int32) ([32]byte, bool) {
 			for _, c := range o.comps {
 				w.i(g.cphys[c])
 				w.u(uint64(b2i(g.craw[c])))
+				w.i(g.pend(c))
 				w.i(int64(g.ext[c]))
 			}
 		}
@@ -123123,18 +123201,18 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "01d7f42697c47dbe31edbb637e7361aa3cdfe24155ec861a0890e8f83ffd0ed6",
+	'C': "16026b2c2f580f6ca9586c60aba2b43abfd9f45d8062d39869001ba82f4949f6",
 	'D': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
 	'E': "1a28ec4859a0d577a1732420665b5de5fa3961225c0916c05352fa76cb92d352",
 	'F': "",
-	'H': "8305702e62d009acc3a5e98326537c63b852f2803e9bdf4814c3a3aae232aa0d",
+	'H': "9b62b481e750fee4e49611ade2bb3dda7d8ade6af72a7429b3ab9365a66974a7",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "d7c403d61d67877110b1dbe84841772cf8e7cd2cbca9c5aef4a98309e2163e0d",
-	'P': "d7c403d61d67877110b1dbe84841772cf8e7cd2cbca9c5aef4a98309e2163e0d",
-	'R': "68416e4de5ebf3b0ade40d52efe8204d07105f93c588af92b5c137d06bbd110c",
-	'S': "33c9ff4ad16ea1809f944e9e3ffcf6839d2297bc76887485fc5ee93e77f25182",
+	'O': "ddaf5c36cb073d2ad87d288c86c8793ff3286b39cbda32cf2ac64d77a63eb9c9",
+	'P': "ddaf5c36cb073d2ad87d288c86c8793ff3286b39cbda32cf2ac64d77a63eb9c9",
+	'R': "5be493c9ee66ecc5fabae90b2d6f8aaf83021961b0ae6dcdc759305d51a1de7d",
+	'S': "dc1ecafd785eb1f0dccf169ce25198b9574b30c6db570893c43c49f4a738d5f8",
 	'Z': "",
 }
 
@@ -123144,7 +123222,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "11fb0b78bf6ae500e2ac4b9f854009e37bf247aac1cd75e1f8304ff7de245f89"
+const rgProducerSource = "4b0416656dd0916357a3a9c0bca652bca07aeb389620f730c1f3e0a8b92b7476"
 
 // END rgProducerSource
 
@@ -124141,6 +124219,22 @@ func (w *rgPW) layout(o *rgOpt) {
 	for _, n := range o.dictN {
 		w.i(n)
 	}
+}
+
+// lzrc keeps which pieces of a kept record hold LZRC programs (DF129).
+func (w *rgPW) lzrc(g *rgGraph, o *rgOpt) {
+	for _, c := range o.comps {
+		w.bool(g.cprog[c] == rgProgLZRC)
+	}
+}
+
+func (r *rgPR) lzrc(g *rgGraph, o *rgOpt) bool {
+	for _, c := range o.comps {
+		if r.bool() {
+			g.cprog[c] = rgProgLZRC
+		}
+	}
+	return !r.bad
 }
 
 func (r *rgPR) layout(o *rgOpt) bool {
