@@ -1,0 +1,15 @@
+=== RUN   TestBacklogCodedSegmentSizing
+=== RUN   TestBacklogCodedSegmentSizing/mostly-copy
+    zeros3_backlog_coded_segment_lab_test.go:59: shape=mostly-copy elapsed=2.290844ms allocated=3771280 mallocs=4688 bytes=4657 digest=887defe01b78d1009873339fb7143bb4c5c06429b0f1b66e3806529ad8463923
+=== RUN   TestBacklogCodedSegmentSizing/alternating
+    zeros3_backlog_coded_segment_lab_test.go:59: shape=alternating elapsed=23.074184ms allocated=30420472 mallocs=12027 bytes=1067139 digest=c440617cf77db4d3119dbccbfb4453418eb121a5640f5b1d3fa8bcde5ddd7973
+=== RUN   TestBacklogCodedSegmentSizing/literal
+    zeros3_backlog_coded_segment_lab_test.go:59: shape=literal elapsed=20.815609ms allocated=30999064 mallocs=3293 bytes=2099981 digest=d21284721b92ce6ea5c5c051db096f2ad638edcc23c7f7986b47af32d0ea0135
+=== RUN   TestBacklogCodedSegmentSizing/literal-split
+    zeros3_backlog_coded_segment_lab_test.go:86: split mode=1 bytes=16866 digest=9a21fe6d20c3e0bed50947b7636110d8f8e50ab01f8f57b0af7824d226194859
+--- PASS: TestBacklogCodedSegmentSizing (0.19s)
+    --- PASS: TestBacklogCodedSegmentSizing/mostly-copy (0.04s)
+    --- PASS: TestBacklogCodedSegmentSizing/alternating (0.05s)
+    --- PASS: TestBacklogCodedSegmentSizing/literal (0.05s)
+    --- PASS: TestBacklogCodedSegmentSizing/literal-split (0.05s)
+PASS

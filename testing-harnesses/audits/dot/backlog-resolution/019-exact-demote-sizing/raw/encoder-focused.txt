@@ -1,0 +1,25 @@
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3467: windowed=3 cdc=9438582 final=3447089 (0.365x)
+--- PASS: TestAuthorityWindowedDelta (0.61s)
+=== RUN   TestBacklogDemoteCountMatchesStock
+--- PASS: TestBacklogDemoteCountMatchesStock (0.12s)
+=== RUN   TestDF30WindowedLifecycle
+--- PASS: TestDF30WindowedLifecycle (3.25s)
+=== RUN   TestDF30WindowedAblation
+--- PASS: TestDF30WindowedAblation (0.84s)
+=== RUN   TestDF84WindowedReuseExact
+=== RUN   TestDF84WindowedReuseExact/streamed-nopool
+    zeros3_df84_test.go:334: streamed-nopool: applied=3 windowed={Budget:0 PeakBytes:8388608 SourceDecodes:0 SourceHits:0 Streamed:18 IndexBuilds:11 IndexHits:0 PlansKept:0 PlanHits:0 Evicted:11}
+=== RUN   TestDF84WindowedReuseExact/default
+    zeros3_df84_test.go:334: default: applied=3 windowed={Budget:402653184 PeakBytes:38723909 SourceDecodes:4 SourceHits:8 Streamed:0 IndexBuilds:3 IndexHits:5 PlansKept:8 PlanHits:3 Evicted:0}
+=== RUN   TestDF84WindowedReuseExact/default-w1
+    zeros3_df84_test.go:334: default-w1: applied=3 windowed={Budget:402653184 PeakBytes:38723909 SourceDecodes:4 SourceHits:8 Streamed:0 IndexBuilds:3 IndexHits:5 PlansKept:8 PlanHits:3 Evicted:0}
+=== RUN   TestDF84WindowedReuseExact/small
+    zeros3_df84_test.go:334: small: applied=3 windowed={Budget:12582912 PeakBytes:14758481 SourceDecodes:12 SourceHits:6 Streamed:0 IndexBuilds:11 IndexHits:0 PlansKept:8 PlanHits:0 Evicted:29}
+--- PASS: TestDF84WindowedReuseExact (11.91s)
+    --- PASS: TestDF84WindowedReuseExact/streamed-nopool (3.64s)
+    --- PASS: TestDF84WindowedReuseExact/default (2.72s)
+    --- PASS: TestDF84WindowedReuseExact/default-w1 (2.68s)
+    --- PASS: TestDF84WindowedReuseExact/small (2.87s)
+PASS
+encoder-normal=0

@@ -1,0 +1,231 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37128,6 +37128,34 @@
+ // walking them a second time.
+ type rootObserver func(scope rootScope, bucket, key string, chunks []chunkRef)
+ 
++// rootDigestView presents verified manifest digests without constructing
++// textual chunkRefs. Direct part/authority refs use the ordinary digest
++// decoder. This view belongs to the synchronous observer call.
++type rootDigestView struct {
++	packed []byte
++	refs   []chunkRef
++}
++
++func (d rootDigestView) each(yield func([32]byte) bool) {
++	if d.packed != nil {
++		for i := 0; i < len(d.packed); i += 32 {
++			if !yield([32]byte(d.packed[i : i+32])) {
++				return
++			}
++		}
++		return
++	}
++	for _, c := range d.refs {
++		if sum, err := decodeHexSHA256(c.SHA256); err == nil {
++			if !yield(sum) {
++				return
++			}
++		}
++	}
++}
++
++type digestRootObserver func(scope rootScope, bucket, key string, digests rootDigestView)
++
+ // computeReachabilityObserved is computeReachability that also reports every
+ // live root to obs (nil observes nothing).
+ //
+@@ -39954,8 +39982,9 @@
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
+ type reachOpts struct {
+-	deep bool
+-	obs  rootObserver
++	deep      bool
++	obs       rootObserver
++	digestObs digestRootObserver
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -39989,6 +40018,7 @@
+ 
+ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 	deep, obs := o.deep, o.obs
++	observing := obs != nil || o.digestObs != nil
+ 	res := reachabilityResult{
+ 		ReferencedManifests: map[string]bool{},
+ 		ManifestSHA:         map[string][32]byte{},
+@@ -40029,7 +40059,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil {
++	if observing {
+ 		sort.Slice(curObjs, func(i, j int) bool {
+ 			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
+ 		})
+@@ -40059,7 +40089,7 @@
+ 		uploads = s.reachUploadsLocked()
+ 		s.mu.Unlock()
+ 	}
+-	if obs != nil {
++	if observing {
+ 		slices.SortFunc(uploads, func(a, b reachUpload) int {
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(a.uploadID, b.uploadID))
+ 		})
+@@ -40093,7 +40123,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil { // newest retained version first
++	if observing { // newest retained version first
+ 		sort.Slice(histObjs, func(i, j int) bool {
+ 			a, b := histObjs[i], histObjs[j]
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+@@ -40219,7 +40249,7 @@
+ 	seenManifest := make([]bool, len(uniq))
+ 	rctx := s.newRepReachCtx(&res)
+ 	actx := s.newAuthReachCtx(&res)
+-	actx.refold = obs != nil
++	actx.refold = observing
+ 	if o.graph != nil {
+ 		actx.onBody = o.graph.body
+ 		rctx.onRoot = o.graph.rep
+@@ -40246,6 +40276,9 @@
+ 			if obs != nil {
+ 				obs(scope, bucket, key, m.chunkRefs())
+ 			}
++			if o.digestObs != nil {
++				o.digestObs(scope, bucket, key, rootDigestView{packed: m.sums})
++			}
+ 			return
+ 		}
+ 		for _, c := range refs {
+@@ -40256,6 +40289,9 @@
+ 		if obs != nil {
+ 			obs(scope, bucket, key, refs)
+ 		}
++		if o.digestObs != nil {
++			o.digestObs(scope, bucket, key, rootDigestView{refs: refs})
++		}
+ 	}
+ 	mergeSteps := func(lo, hi int) {
+ 		for si := lo; si < hi; si++ {
+@@ -42694,25 +42730,31 @@
+ // candidates themselves and each reference is a binary search, with no
+ // digest-keyed map. It returns how many candidates were ranked.
+ func localityOrder(cands []compactCandidate, walk func(rootObserver) error) (int, error) {
++	return localityOrderDigests(cands, func(obs digestRootObserver) error {
++		return walk(func(scope rootScope, bucket, key string, refs []chunkRef) {
++			obs(scope, bucket, key, rootDigestView{refs: refs})
++		})
++	})
++}
++func localityOrderDigests(cands []compactCandidate, walk func(digestRootObserver) error) (int, error) {
+ 	slices.SortFunc(cands, func(a, b compactCandidate) int { return bytes.Compare(a.sum[:], b.sum[:]) })
+ 	for i := range cands {
+ 		cands[i].rank = 0
+ 	}
+ 	var next uint32
+-	obs := func(_ rootScope, _, _ string, chunks []chunkRef) {
+-		for _, c := range chunks {
+-			if int(next) == len(cands) {
+-				return
+-			}
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				continue
+-			}
++	obs := func(_ rootScope, _, _ string, digests rootDigestView) {
++		if int(next) == len(cands) {
++			return
++		}
++		for sum := range digests.each {
+ 			i, ok := slices.BinarySearchFunc(cands, sum, func(e compactCandidate, t [32]byte) int { return bytes.Compare(e.sum[:], t[:]) })
+ 			if ok && cands[i].rank == 0 {
+ 				next++
+ 				cands[i].rank = next
+ 			}
++			if int(next) == len(cands) {
++				return
++			}
+ 		}
+ 	}
+ 	if err := walk(obs); err != nil {
+@@ -42833,8 +42875,10 @@
+ 
+ 	res.Layout = opt.Layout.String()
+ 	if opt.Layout >= layoutLocality && len(cands) > 1 {
+-		ranked, err := localityOrder(cands, func(obs rootObserver) error {
+-			_, err := s.computeReachabilityObserved(false, obs)
++		ranked, err := localityOrderDigests(cands, func(obs digestRootObserver) error {
++			// The full scan observes roots in the same order, but ranking
++			// consumes binary digests and has no use for materialized maps.
++			_, err := s.reachabilityScanOpts(reachOpts{digestObs: obs})
+ 			return err
+ 		})
+ 		if err != nil {
+--- /dev/null
++++ b/zeros3_backlog_digest_observer_test.go
+@@ -0,0 +1,61 @@
++package main
++
++import (
++	"reflect"
++	"slices"
++	"testing"
++)
++
++func TestBacklogDigestObserverMatchesLegacy(t *testing.T) {
++	type row struct {
++		scope       rootScope
++		bucket, key string
++		sums        [][32]byte
++	}
++	check := func(t *testing.T, s *Store) {
++		t.Helper()
++		var old, got []row
++		a, e := s.reachabilityScan(false, func(scope rootScope, bucket, key string, refs []chunkRef) {
++			r := row{scope: scope, bucket: bucket, key: key}
++			for _, c := range refs {
++				sum, e := decodeHexSHA256(c.SHA256)
++				if e == nil {
++					r.sums = append(r.sums, sum)
++				}
++			}
++			old = append(old, r)
++		})
++		mustOK(t, e)
++		b, e := s.reachabilityScanOpts(reachOpts{digestObs: func(scope rootScope, bucket, key string, v rootDigestView) {
++			r := row{scope: scope, bucket: bucket, key: key}
++			for sum := range v.each {
++				r.sums = append(r.sums, sum)
++			}
++			got = append(got, r)
++		}})
++		mustOK(t, e)
++		if !a.OK() || !b.OK() || !reflect.DeepEqual(old, got) || !slices.Equal(a.tbl.keys, b.tbl.keys) || !slices.Equal(a.tbl.lens, b.tbl.lens) {
++			t.Fatalf("typed/local root sequence or mark differs (rows %d/%d)", len(old), len(got))
++		}
++		if len(old) == 0 {
++			t.Fatal("no observed roots")
++		}
++	}
++	t.Run("multipart-snapshot-history", func(t *testing.T) {
++		g1CDCSpecific(t, "layout")
++		useLooseLayout(t, "native locality fixture uses explicit physical CDC order")
++		r := newLocalityRoots(t, []string{"cur-b", "cur-a"})
++		s, e := OpenStore(r.dir)
++		mustOK(t, e)
++		defer s.Close()
++		check(t, s)
++	})
++	t.Run("authority", func(t *testing.T) {
++		l := df24Lab(t)
++		r := df24Optimize(t, l, OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true}})
++		if r.Failed != 0 {
++			t.Fatalf("authority setup %d", r.Failed)
++		}
++		check(t, l.s)
++	})
++}

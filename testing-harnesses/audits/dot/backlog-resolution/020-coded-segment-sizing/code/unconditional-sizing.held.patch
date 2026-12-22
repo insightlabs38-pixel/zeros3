@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133573,6 +133573,38 @@
+ // dictionaries). Residual copies read only the base bytes next to each literal.
+ func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcore_pageView, bsize int64, resid, demote bool) (byte, []byte) {
+ 	f := xdEncFrame{tpos: tpos, span: span}
++	// The selected native matcher operations already determine the complete
++	// version-1 program size, split literal count and operation count. Only
++	// reserve those buffers; no extra capacity based on the frame's logical
++	// size (a copy-heavy frame has very little program data).
++	width := func(n uint64) int { return (bits.Len64(n|1) + 6) / 7 }
++	var program, count, literalCount int
++	for _, op := range ops {
++		if op.Base < 0 {
++			n := len(op.Lit)
++			full, rest := n/xdLitSplit, n%xdLitSplit
++			program += n + full*(1+width(xdLitSplit))
++			literalCount += full
++			count += full
++			if rest != 0 {
++				program += 1 + width(uint64(rest))
++				literalCount++
++				count++
++			}
++		} else {
++			program += 2 + width(uint64(op.Off)) + width(uint64(op.N))
++			count++
++		}
++	}
++	if program > 0 {
++		f.prog = make([]byte, 0, program)
++	}
++	if count > 0 {
++		f.ops = make([]xdOp, 0, count)
++	}
++	if literalCount > 0 {
++		f.lits = make([][2]int, 0, literalCount)
++	}
+ 	at := tpos
+ 	for _, o := range ops {
+ 		if o.Base < 0 {

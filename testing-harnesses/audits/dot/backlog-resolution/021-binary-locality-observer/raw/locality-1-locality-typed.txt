@@ -1,0 +1,10 @@
+=== RUN   TestBacklogLocalityNativeWalk
+=== RUN   TestBacklogLocalityNativeWalk/2000
+    zeros3_backlog_locality_walk_lab_test.go:85: roots=2000 candidates=2500 ranked=2500 elapsed=6.450292ms allocated=3798400 mallocs=20214 order=d211333c622d264093d7e9e73c3ac4f2d7ce8f5540f289c0c8bf70eb10453774
+=== RUN   TestBacklogLocalityNativeWalk/20000
+    zeros3_backlog_locality_walk_lab_test.go:85: roots=20000 candidates=25000 ranked=25000 elapsed=66.232082ms allocated=36096032 mallocs=200527 order=b6b32ef9534b660e332d90bc1e55f41412cb470e294cf7e97a00ea356711a933
+--- PASS: TestBacklogLocalityNativeWalk (0.85s)
+    --- PASS: TestBacklogLocalityNativeWalk/2000 (0.09s)
+    --- PASS: TestBacklogLocalityNativeWalk/20000 (0.76s)
+PASS
+locality=0

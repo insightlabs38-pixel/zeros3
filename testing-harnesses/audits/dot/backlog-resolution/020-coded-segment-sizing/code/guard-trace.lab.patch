@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133571,12 +133571,16 @@
+ // codedSegment is the ZW3 form of one segment: its ops (base 0, positions in the frame t) as an XD frame
+ // at target offset tpos over the base v reads, coded like an in-memory delta frame (xdFramePayload without
+ // dictionaries). Residual copies read only the base bytes next to each literal.
++var backlogCodedGuardCalls, backlogCodedTotalCalls atomic.Int64
++
+ func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcore_pageView, bsize int64, resid, demote bool) (byte, []byte) {
+ 	f := xdEncFrame{tpos: tpos, span: span}
+ 	// The sizing pass pays for multi-operation frames. Keep tiny programs
+ 	// on the original append path; a single split literal is the exception
+ 	// because its payload requires more than one large append.
++	backlogCodedTotalCalls.Add(1)
+ 	if len(ops) >= 8 || len(ops) == 1 && len(ops[0].Lit) > xdLitSplit {
++		backlogCodedGuardCalls.Add(1)
+ 		// The selected native matcher operations already determine the complete
+ 		// version-1 program size, split literal count and operation count. Only
+ 		// reserve those buffers; no extra capacity based on the frame's logical

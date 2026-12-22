@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102821,8 +102821,27 @@
+ // elsewhere in the base inside a region that changed in place; as literals, residual extension can carry the
+ // surrounding diagonal across them (xdResidProgram). The caller keeps whichever coded program is smaller.
+ func xdDemote(ops []xdOp, tgt []byte, tpos int64) []xdOp {
+-	var out []xdOp
++	// Most exact-diagonal and literal-only programs have no short COPY
++	// whose diagonal differs. Their result is nil, so do not construct a
++	// discarded operation vector merely to discover that fact.
+ 	pb, pd := -1, int64(0)
++	needed := false
++	for _, o := range ops {
++		if o.base < 0 {
++			continue
++		}
++		d := o.off - o.tpos
++		if o.n < xdDemoteBelow && pb >= 0 && (o.base != pb || d != pd) {
++			needed = true
++			break
++		}
++		pb, pd = o.base, d
++	}
++	if !needed {
++		return nil
++	}
++	var out []xdOp
++	pb, pd = -1, 0
+ 	any := false
+ 	for _, o := range ops {
+ 		if o.base >= 0 {

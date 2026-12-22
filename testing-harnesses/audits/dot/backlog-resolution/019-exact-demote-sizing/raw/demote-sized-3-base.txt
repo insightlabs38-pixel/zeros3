@@ -1,0 +1,77 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkBacklogDemote
+BenchmarkBacklogDemote/same-diagonal-8
+    zeros3_backlog_demote_lab_test.go:41: shape=same-diagonal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=same-diagonal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=same-diagonal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=same-diagonal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=same-diagonal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+BenchmarkBacklogDemote/same-diagonal-8-3         	  256656	       443.1 ns/op	    1264 B/op	       4 allocs/op
+BenchmarkBacklogDemote/literal-8
+    zeros3_backlog_demote_lab_test.go:41: shape=literal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=literal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=literal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=literal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+BenchmarkBacklogDemote/literal-8-3               	  707011	       181.6 ns/op	      80 B/op	       1 allocs/op
+BenchmarkBacklogDemote/one-change-8
+    zeros3_backlog_demote_lab_test.go:41: shape=one-change rows=8 digest=f9c0a35fdd5620c9149d0a5d8f50d3a9d6298a3453cf7931f593adc2f290cb34
+    zeros3_backlog_demote_lab_test.go:41: shape=one-change rows=8 digest=f9c0a35fdd5620c9149d0a5d8f50d3a9d6298a3453cf7931f593adc2f290cb34
+    zeros3_backlog_demote_lab_test.go:41: shape=one-change rows=8 digest=f9c0a35fdd5620c9149d0a5d8f50d3a9d6298a3453cf7931f593adc2f290cb34
+    zeros3_backlog_demote_lab_test.go:41: shape=one-change rows=8 digest=f9c0a35fdd5620c9149d0a5d8f50d3a9d6298a3453cf7931f593adc2f290cb34
+BenchmarkBacklogDemote/one-change-8-3            	   41918	      8229 ns/op	    1264 B/op	       4 allocs/op
+BenchmarkBacklogDemote/many-change-8
+    zeros3_backlog_demote_lab_test.go:41: shape=many-change rows=8 digest=3a7d837a3b142362c0e212884fe1e76309df277ab829085056ba0b5c66fd9974
+    zeros3_backlog_demote_lab_test.go:41: shape=many-change rows=8 digest=3a7d837a3b142362c0e212884fe1e76309df277ab829085056ba0b5c66fd9974
+    zeros3_backlog_demote_lab_test.go:41: shape=many-change rows=8 digest=3a7d837a3b142362c0e212884fe1e76309df277ab829085056ba0b5c66fd9974
+    zeros3_backlog_demote_lab_test.go:41: shape=many-change rows=8 digest=3a7d837a3b142362c0e212884fe1e76309df277ab829085056ba0b5c66fd9974
+    zeros3_backlog_demote_lab_test.go:41: shape=many-change rows=8 digest=3a7d837a3b142362c0e212884fe1e76309df277ab829085056ba0b5c66fd9974
+BenchmarkBacklogDemote/many-change-8-3           	  213591	       496.7 ns/op	    1264 B/op	       4 allocs/op
+BenchmarkBacklogDemote/same-diagonal-128
+    zeros3_backlog_demote_lab_test.go:41: shape=same-diagonal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=same-diagonal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=same-diagonal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=same-diagonal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+BenchmarkBacklogDemote/same-diagonal-128-3       	   17642	      7690 ns/op	   24176 B/op	       8 allocs/op
+BenchmarkBacklogDemote/literal-128
+    zeros3_backlog_demote_lab_test.go:41: shape=literal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=literal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=literal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=literal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+BenchmarkBacklogDemote/literal-128-3             	   50563	      3565 ns/op	      80 B/op	       1 allocs/op
+BenchmarkBacklogDemote/one-change-128
+    zeros3_backlog_demote_lab_test.go:41: shape=one-change rows=128 digest=7aca6bfcf70c99a988775781174ac8839a9ebf1ca40df0f2eee76db53eba2f89
+    zeros3_backlog_demote_lab_test.go:41: shape=one-change rows=128 digest=7aca6bfcf70c99a988775781174ac8839a9ebf1ca40df0f2eee76db53eba2f89
+    zeros3_backlog_demote_lab_test.go:41: shape=one-change rows=128 digest=7aca6bfcf70c99a988775781174ac8839a9ebf1ca40df0f2eee76db53eba2f89
+    zeros3_backlog_demote_lab_test.go:41: shape=one-change rows=128 digest=7aca6bfcf70c99a988775781174ac8839a9ebf1ca40df0f2eee76db53eba2f89
+    zeros3_backlog_demote_lab_test.go:41: shape=one-change rows=128 digest=7aca6bfcf70c99a988775781174ac8839a9ebf1ca40df0f2eee76db53eba2f89
+BenchmarkBacklogDemote/one-change-128-3          	   17964	      8063 ns/op	   24176 B/op	       8 allocs/op
+BenchmarkBacklogDemote/many-change-128
+    zeros3_backlog_demote_lab_test.go:41: shape=many-change rows=128 digest=3e870cfaed1cf07adff4ea988161ff1396b4e2add132f4a54be4e057eb0bebcc
+    zeros3_backlog_demote_lab_test.go:41: shape=many-change rows=128 digest=3e870cfaed1cf07adff4ea988161ff1396b4e2add132f4a54be4e057eb0bebcc
+    zeros3_backlog_demote_lab_test.go:41: shape=many-change rows=128 digest=3e870cfaed1cf07adff4ea988161ff1396b4e2add132f4a54be4e057eb0bebcc
+    zeros3_backlog_demote_lab_test.go:41: shape=many-change rows=128 digest=3e870cfaed1cf07adff4ea988161ff1396b4e2add132f4a54be4e057eb0bebcc
+BenchmarkBacklogDemote/many-change-128-3         	   19950	      6117 ns/op	   24176 B/op	       8 allocs/op
+BenchmarkBacklogDemote/same-diagonal-4096
+    zeros3_backlog_demote_lab_test.go:41: shape=same-diagonal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=same-diagonal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=same-diagonal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+BenchmarkBacklogDemote/same-diagonal-4096-3      	     195	    635360 ns/op	 1449585 B/op	      16 allocs/op
+BenchmarkBacklogDemote/literal-4096
+    zeros3_backlog_demote_lab_test.go:41: shape=literal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=literal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_backlog_demote_lab_test.go:41: shape=literal rows=0 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+BenchmarkBacklogDemote/literal-4096-3            	    1648	     80078 ns/op	      80 B/op	       1 allocs/op
+BenchmarkBacklogDemote/one-change-4096
+    zeros3_backlog_demote_lab_test.go:41: shape=one-change rows=4096 digest=c053a6c3a7d1c61d6b88f803d2ae4380f407a9eb685706029502d9aa476bac5c
+    zeros3_backlog_demote_lab_test.go:41: shape=one-change rows=4096 digest=c053a6c3a7d1c61d6b88f803d2ae4380f407a9eb685706029502d9aa476bac5c
+    zeros3_backlog_demote_lab_test.go:41: shape=one-change rows=4096 digest=c053a6c3a7d1c61d6b88f803d2ae4380f407a9eb685706029502d9aa476bac5c
+BenchmarkBacklogDemote/one-change-4096-3         	     223	    580869 ns/op	 1449595 B/op	      16 allocs/op
+BenchmarkBacklogDemote/many-change-4096
+    zeros3_backlog_demote_lab_test.go:41: shape=many-change rows=4096 digest=b4ea7a91ced0937e5e12e1f8d7a40e67eff9588f4134595ccf55baa0992017c6
+    zeros3_backlog_demote_lab_test.go:41: shape=many-change rows=4096 digest=b4ea7a91ced0937e5e12e1f8d7a40e67eff9588f4134595ccf55baa0992017c6
+    zeros3_backlog_demote_lab_test.go:41: shape=many-change rows=4096 digest=b4ea7a91ced0937e5e12e1f8d7a40e67eff9588f4134595ccf55baa0992017c6
+    zeros3_backlog_demote_lab_test.go:41: shape=many-change rows=4096 digest=b4ea7a91ced0937e5e12e1f8d7a40e67eff9588f4134595ccf55baa0992017c6
+BenchmarkBacklogDemote/many-change-4096-3        	     231	    443841 ns/op	 1449587 B/op	      16 allocs/op
+PASS

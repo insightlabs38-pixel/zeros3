@@ -1,0 +1,113 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102821,8 +102821,32 @@
+ // elsewhere in the base inside a region that changed in place; as literals, residual extension can carry the
+ // surrounding diagonal across them (xdResidProgram). The caller keeps whichever coded program is smaller.
+ func xdDemote(ops []xdOp, tgt []byte, tpos int64) []xdOp {
+-	var out []xdOp
++	// A frame whose diagonal never changes has no demotion. Count the
++	// exact normalized output while finding the short off-diagonal COPYs:
++	// adjacent original or demoted literals form a single output row.
+ 	pb, pd := -1, int64(0)
++	needed, prevLit := false, false
++	count := 0
++	for _, o := range ops {
++		lit := o.base < 0
++		if !lit {
++			d := o.off - o.tpos
++			if o.n < xdDemoteBelow && pb >= 0 && (o.base != pb || d != pd) {
++				lit, needed = true, true
++			} else {
++				pb, pd = o.base, d
++			}
++		}
++		if !lit || !prevLit {
++			count++
++		}
++		prevLit = lit
++	}
++	if !needed {
++		return nil
++	}
++	out := make([]xdOp, 0, count)
++	pb, pd = -1, 0
+ 	any := false
+ 	for _, o := range ops {
+ 		if o.base >= 0 {
+--- /dev/null
++++ b/zeros3_backlog_demote_exact_test.go
+@@ -0,0 +1,74 @@
++package main
++
++import (
++	"math/rand/v2"
++	"reflect"
++	"testing"
++)
++
++// Independent stock builder kept as a behavioral reference for the
++// preflight/count-only optimization.
++func backlogDemoteReference(ops []xdOp, tgt []byte, tpos int64) []xdOp {
++	var out []xdOp
++	pb, pd := -1, int64(0)
++	any := false
++	for _, o := range ops {
++		if o.base >= 0 {
++			if d := o.off - o.tpos; o.n < xdDemoteBelow && pb >= 0 && (o.base != pb || d != pd) {
++				o, any = xdOp{tpos: o.tpos, n: o.n, base: -1}, true
++			} else {
++				pb, pd = o.base, d
++			}
++		}
++		if o.base < 0 {
++			if k := len(out); k > 0 && out[k-1].base < 0 {
++				out[k-1].n += o.n
++				o = out[k-1]
++				out = out[:k-1]
++			}
++			o.lit = tgt[o.tpos-tpos : o.tpos-tpos+o.n]
++		}
++		out = append(out, o)
++	}
++	if !any {
++		return nil
++	}
++	return out
++}
++func TestBacklogDemoteCountMatchesStock(t *testing.T) {
++	r := rand.New(rand.NewPCG(140, 84))
++	for round := 0; round < 700; round++ {
++		n := 1 + r.IntN(500)
++		start := int64(r.IntN(1024))
++		at := start
++		ops := make([]xdOp, 0, n)
++		var d int64
++		base := 0
++		for i := range n {
++			size := int64(1 + r.IntN(200))
++			op := xdOp{tpos: at, n: size, base: base, off: at + d}
++			if (round+i)%3 == 0 {
++				op.base = -1
++			} else if (round+i)%5 == 0 {
++				base = r.IntN(4)
++				d = int64(r.IntN(500))
++				op.base, op.off = base, at+d
++			}
++			ops = append(ops, op)
++			at += size
++		}
++		tgt := make([]byte, int(at-start))
++		for i := range tgt {
++			tgt[i] = byte(r.Uint32())
++		}
++		for i := range ops {
++			if ops[i].base < 0 {
++				ops[i].lit = tgt[ops[i].tpos-start : ops[i].tpos-start+ops[i].n]
++			}
++		}
++		want, got := backlogDemoteReference(ops, tgt, start), xdDemote(ops, tgt, start)
++		if !reflect.DeepEqual(got, want) {
++			t.Fatalf("round %d, rows %d: output differs", round, n)
++		}
++	}
++}
