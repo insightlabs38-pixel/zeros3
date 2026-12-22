@@ -136,17 +136,17 @@ import (
 //    81353    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    82233    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   102038    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   114569    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   122898    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   124035    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   125449    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   126681    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   128136    Verified decoded-window cache (B9)
-//   130422    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   131778    Windowed and estimated similarity deltas (extracted dcore)
-//   134037    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   142200    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   148472    CLI dispatch, HTTP server/startup, and main
+//   114585    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   122914    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   124051    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   125464    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   126696    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   128151    Verified decoded-window cache (B9)
+//   130437    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   131793    Windowed and estimated similarity deltas (extracted dcore)
+//   134052    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   142215    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   148487    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -110607,6 +110607,22 @@ func (s *Store) authLowerFloor() (int, error) {
 	return f.StoreFormatVersion, nil
 }
 
+// materialFlushMin is the least new content of a materialized object that gets a pack of its own.
+const materialFlushMin = 64 << 10
+
+// newMaterialSink stages the CDC chunks of an object whose body the store already holds in another form (a delta
+// kept as CDC again, a container's decoded stream), into compressed packs (DF125, from F45), as the plan prices
+// them. As loose files they stayed raw on disk for good: online maintenance packs a loose chunk for its block
+// slack only, and these are larger than a block.
+func (s *Store) newMaterialSink(size int64) *packSink {
+	p := s.newPackSink(size)
+	p.flushMin, p.sync = materialFlushMin, true
+	if p.comp == nil {
+		p.comp = newPackCompressor()
+	}
+	return p
+}
+
 // materializeCDC durably re-creates the CDC chunks listed by a body-backed
 // manifest from its authoritative body, verifying each against its own hash.
 // The chunks are a disposable materialization: nothing marks them live.
@@ -110635,7 +110651,7 @@ func (s *Store) materializeCDC(man manifestV1) error {
 	if err != nil {
 		return err
 	}
-	b := s.newCASBatch()
+	b := s.newMaterialSink(rec.Size)
 	defer b.Abort()
 	var off int64
 	h := sha256.New()
@@ -110652,7 +110668,7 @@ func (s *Store) materializeCDC(man manifestV1) error {
 			return fmt.Errorf("%w: chunk at %d does not match its manifest hash", errAuthMismatch, off)
 		}
 		h.Write(buf)
-		if _, err := b.add(want, buf); err != nil {
+		if err := b.Put(want, buf); err != nil {
 			return err
 		}
 		off += c.Length
@@ -121093,7 +121109,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "14bcd42f8c311c35726b1104a676e843bc2c002136489abae0839eef20977e71"
+const rgProducerSource = "2ba154aaf7a69fbfaa12397b9dd706fbd7d1703778d0522b0fcef95cbd35fb58"
 
 // END rgProducerSource
 
@@ -124512,7 +124528,7 @@ func (g *rgGraph) canonMaterialize(nd *rgNode) error {
 	if nd.canon == nil || nd.canon.File == nil {
 		return fmt.Errorf("optimize: stream %x has no planning source", nd.sha[:6])
 	}
-	b := g.s.newCASBatch()
+	b := g.s.newMaterialSink(nd.canon.Size)
 	defer b.Abort()
 	var off int64
 	for _, c := range nd.obj.man.Chunks {
@@ -124522,12 +124538,11 @@ func (g *rgGraph) canonMaterialize(nd *rgNode) error {
 			if _, err := nd.canon.File.ReadAt(data, off); err != nil {
 				return err
 			}
-			got, err := b.Add(data)
-			if err != nil {
-				return err
-			}
-			if got != sum {
+			if sha256.Sum256(data) != sum {
 				return fmt.Errorf("%w: canonical chunk at %d", errAuthMismatch, off)
+			}
+			if err := b.Put(sum, data); err != nil {
+				return err
 			}
 		}
 		off += c.Length

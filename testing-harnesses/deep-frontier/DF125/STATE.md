@@ -1,7 +1,7 @@
 # DF125 state
 
 - Status: ACTIVE (sole owner, own integrator and publisher).
-- Owner token: df125-8af60aaad8fc. Lease expires 2026-12-22T03:05:16Z (UTC), renewed by STATE commits.
+- Owner token: df125-8af60aaad8fc. Lease expires 2026-12-22T03:42:46Z (UTC), renewed by STATE commits.
 - Baseline pin: research/next f6020da0439d4ae0cfb017bd66b943afba88cefd (DF123/124 complete, leases released),
   engine blob 9ad1f5781e42094dc7573beacee8df0a469fac7a.
 - Dot input: audit/dot 0991411e1e4baea7daa3624cc4c188c5354638d4, 25-part consolidation patch (sha256 409f63c4...).
@@ -25,6 +25,10 @@
 - Also implemented: slices plan recent sibling version directories (append-only pkg/vN/ layout: 59.0 -> 41.6 MB
   authoritative at epoch 5); long whole reads overlap reconstruction, digest and sending (first reads -15..-35%);
   hinted searches in the read model (solver 5.4 -> 3.1 s, same plan). Rejected: GC percent 50 (RSS -12%, CPU +12%).
-- ENGINE FROZEN for the holdout at this commit unless a defect is found. No tuning on holdout results.
-- Next: fetch holdout (code/fetch125.py), life and serve lanes DF124 / recon / final + comparators, A/A; README,
+- Defect found after the first freeze, before any holdout measurement (holdout fetched, not run): CDC chunks written
+  when a delta returns to CDC, or for a container's decoded stream (F45 patch 01, never landed), stayed raw loose
+  files for good. The same binary ended the dev lifecycle at 49.1 / 57.2 MB authoritative (recon 46.8). Now packed:
+  43.2 / 44.2 MB. Crash cuts for revert moved to the pack publication points (three for one).
+- ENGINE FROZEN AGAIN for the holdout at this commit unless a defect is found. No tuning on holdout results.
+- Next: serve and -fg lanes on dev; holdout life and serve lanes DF124 / recon / final + comparators, A/A; README,
   IDEAS; `validate.sh fast` and `authority` once each on the frozen tree; publish.
