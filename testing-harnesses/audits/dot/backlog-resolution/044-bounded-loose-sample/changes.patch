@@ -1,0 +1,211 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49981,12 +49981,7 @@
+ 		// keep is the stored fraction of a candidate's bytes in the pack.
+ 		keep := 1.0
+ 		if opt.Compress && maintLooseSampleOn {
+-			sizes := make([]int64, len(cands))
+-			sums := make([][32]byte, len(cands))
+-			for i, c := range cands {
+-				sizes[i], sums[i] = c.size, c.sum
+-			}
+-			keep = 1 - s.looseSaving(sums, sizes, newBlockCompressor(true, opt.BlockLog))
++			keep = 1 - s.looseSaving(cands, newBlockCompressor(true, opt.BlockLog))
+ 		}
+ 		var alloc, packed, gain, taken int64
+ 		take, beyond := 0, 0
+@@ -50079,30 +50074,55 @@
+ // verified within the budget above; 0 when nothing could be sampled. DF101 priced a packed loose file at its
+ // raw size, so only filesystem slack could pay for packing: authority pieces of 30-40 KiB never paid and
+ // stayed loose and uncompressed for good (c-mix: 315 files, 12.0 MB allocated, 7.2 MB as DEFLATE).
+-func (s *Store) looseSaving(sums [][32]byte, sizes []int64, comp *packCompressor) float64 {
+-	ends := make([]int64, len(sizes))
+-	var total int64
+-	for i, n := range sizes {
+-		total += n
+-		ends[i] = total
++func looseSampleIndices(cands []looseCand) (indices [rawSampleStrata]int, total int64) {
++	for _, c := range cands {
++		total += c.size
++	}
++	if total <= 0 {
++		return indices, total
++	}
++	// Visit all equally spaced byte midpoints in monotone order, then
++	// retain the original interleaved sample order at the read site.
++	// Only the 16 selected indices, not all prefix ends, are needed.
++	var end int64
++	k := 0
++	for i, c := range cands {
++		end += c.size
++		for k < rawSampleStrata {
++			at := (2*int64(k) + 1) * total / (2 * rawSampleStrata)
++			if at >= end {
++				break
++			}
++			indices[k] = i
++			k++
++		}
++		if k == rawSampleStrata {
++			break
++		}
+ 	}
+-	if total == 0 {
++	return indices, total
++}
++
++func (s *Store) looseSaving(cands []looseCand, comp *packCompressor) float64 {
++	indices, total := looseSampleIndices(cands)
++	if total <= 0 {
+ 		return 0
+ 	}
+-	seen := map[int]bool{}
++	var seen [rawSampleStrata]int
++	nseen := 0
+ 	budget := min(max(total/16, looseSampleBytes), looseSampleMax)
+ 	var read, saved int64
+ 	for _, k := range rawSampleOrder {
+-		at := (2*int64(k) + 1) * total / (2 * rawSampleStrata)
+-		i, _ := slices.BinarySearch(ends, at+1)
+-		if seen[i] {
++		i := indices[k]
++		if slices.Contains(seen[:nseen], i) {
+ 			continue
+ 		}
+-		seen[i] = true
+-		if read > 0 && read+sizes[i] > budget {
++		seen[nseen] = i
++		nseen++
++		if read > 0 && read+cands[i].size > budget {
+ 			break
+ 		}
+-		data, err := s.casRead(sums[i])
++		data, err := s.casRead(cands[i].sum)
+ 		if err != nil {
+ 			continue
+ 		}
+--- /dev/null
++++ b/zeros3_backlog_loose_sample_adapter_test.go
+@@ -0,0 +1,8 @@
++package main
++
++func backlogLooseSample(s *Store, cands []looseCand, comp *packCompressor) float64 {
++	return s.looseSaving(cands, comp)
++}
++func backlogLooseIndices(cands []looseCand) ([rawSampleStrata]int, int64) {
++	return looseSampleIndices(cands)
++}
+--- /dev/null
++++ b/zeros3_backlog_loose_sample_test.go
+@@ -0,0 +1,111 @@
++package main
++
++import (
++	"fmt"
++	"math/rand/v2"
++	"slices"
++	"testing"
++)
++
++func backlogLooseReferenceIndices(cands []looseCand) (out [rawSampleStrata]int, total int64) {
++	ends := make([]int64, len(cands))
++	for i, c := range cands {
++		total += c.size
++		ends[i] = total
++	}
++	if total == 0 {
++		return out, total
++	}
++	for k := range rawSampleStrata {
++		at := (2*int64(k) + 1) * total / (2 * rawSampleStrata)
++		out[k], _ = slices.BinarySearch(ends, at+1)
++	}
++	return
++}
++func TestBacklogLooseSampleIndices(t *testing.T) {
++	r := rand.New(rand.NewPCG(73, 41))
++	for _, n := range []int{0, 1, 2, 16, 17, 1024, 100000} {
++		for _, shape := range []string{"equal", "irregular", "giant-tail", "tiny-alternating"} {
++			c := make([]looseCand, n)
++			for i := range c {
++				switch shape {
++				case "equal":
++					c[i].size = 16
++				case "irregular":
++					c[i].size = 1 + r.Int64N(256<<10)
++				case "giant-tail":
++					c[i].size = 1
++					if i == n-1 {
++						c[i].size = 400 << 20
++					}
++				case "tiny-alternating":
++					c[i].size = 1 + int64(i%2)
++				}
++			}
++			a, ta := backlogLooseReferenceIndices(c)
++			b, tb := backlogLooseIndices(c)
++			if a != b || ta != tb {
++				t.Fatalf("%d %s want=%v/%d got=%v/%d", n, shape, a, ta, b, tb)
++			}
++		}
++	}
++}
++func backlogLooseSampleFixture(t testing.TB, n int) (*Store, []looseCand) {
++	s, e := OpenStore(t.TempDir())
++	if e != nil {
++		t.Fatal(e)
++	}
++	t.Cleanup(func() { s.Close() })
++	b := s.newCASBatch()
++	defer b.Abort()
++	var rows []looseCand
++	r := rand.New(rand.NewPCG(31, 77))
++	for i := range 64 {
++		body := make([]byte, 4096+(i%8)*4096)
++		if i%2 == 0 {
++			for j := range body {
++				body[j] = byte(r.Uint32())
++			}
++		} else {
++			for j := range body {
++				body[j] = byte((j + i) % 19)
++			}
++		}
++		h, e := b.Add(body)
++		if e != nil {
++			t.Fatal(e)
++		}
++		rows = append(rows, looseCand{sum: h, size: int64(len(body))})
++	}
++	if e = b.Flush(); e != nil {
++		t.Fatal(e)
++	}
++	c := make([]looseCand, n)
++	for i := range c {
++		c[i] = rows[i%len(rows)]
++	}
++	return s, c
++}
++func TestBacklogLooseSampleNative(t *testing.T) {
++	for _, n := range []int{64, 1024, 100000} {
++		s, c := backlogLooseSampleFixture(t, n)
++		v := backlogLooseSample(s, c, newBlockCompressor(true, 0))
++		if v < 0 || v > 1 {
++			t.Fatal(v)
++		}
++		t.Logf("n=%d saving=%.12f", n, v)
++	}
++}
++func BenchmarkBacklogLooseSample(b *testing.B) {
++	for _, n := range []int{64, 10000, 100000, 1000000} {
++		b.Run(fmt.Sprint(n), func(b *testing.B) {
++			s, c := backlogLooseSampleFixture(b, n)
++			cpr := newBlockCompressor(true, 0)
++			b.ReportAllocs()
++			b.ResetTimer()
++			for range b.N {
++				_ = backlogLooseSample(s, c, cpr)
++			}
++		})
++	}
++}

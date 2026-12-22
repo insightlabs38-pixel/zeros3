@@ -1,0 +1,13 @@
+package main
+
+func backlogLooseSample(s *Store, cands []looseCand, comp *packCompressor) float64 {
+	sizes := make([]int64, len(cands))
+	sums := make([][32]byte, len(cands))
+	for i, c := range cands {
+		sizes[i], sums[i] = c.size, c.sum
+	}
+	return s.looseSaving(sums, sizes, comp)
+}
+func backlogLooseIndices(cands []looseCand) ([rawSampleStrata]int, int64) {
+	return backlogLooseReferenceIndices(cands)
+}
