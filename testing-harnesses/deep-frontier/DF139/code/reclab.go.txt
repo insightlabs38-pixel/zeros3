@@ -1,0 +1,101 @@
+package main
+
+import (
+	"bytes"
+	"compress/flate"
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"os"
+	"time"
+)
+
+func timeIt(f func()) float64 { // best of several, seconds
+	b := 1e9
+	for range 7 {
+		t := time.Now()
+		f()
+		b = min(b, time.Since(t).Seconds())
+	}
+	return b
+}
+
+func main() {
+	fmt.Printf("%-16s %6s %6s %6s %6s | %s\n", "file", "defl", "static", "nx", "min", "enc ms/64K: static pick enc | decode MB/s: inflate static nx sha | shape")
+	for _, f := range os.Args[1:] {
+		b, _ := os.ReadFile(f)
+		var def, sta, nx, best, all int
+		var tp, te, ts time.Duration
+		var di, ds, dn, dh float64
+		var nb int
+		shapes := map[string]int{}
+		const R = 65536
+		n := max(1, len(b)/R)
+		step := max(1, n/24)
+		for i := 0; i < n; i += step {
+			p := b[min(i*R+(i*37)%51, len(b)):] // chunk starts at an odd place, as content-defined cuts do
+			p = p[:min(len(p), R)]
+			var o, o2 bytes.Buffer
+			w, _ := flate.NewWriter(&o, 6)
+			w.Write(p)
+			w.Close()
+			w, _ = flate.NewWriter(&o2, flate.HuffmanOnly)
+			w.Write(p)
+			w.Close()
+			if o2.Len() < o.Len() {
+				o = o2
+			}
+			d := min(o.Len(), len(p))
+			t := time.Now()
+			sc := scEncoders.Get().(*scEncoder)
+			sb := sc.block(nil, p)
+			s := len(sb)
+			scEncoders.Put(sc)
+			ts += time.Since(t)
+			t = time.Now()
+			e := &nxEnc{}
+			sh, ok := e.pick(p, d)
+			tp += time.Since(t)
+			t = time.Now()
+			x := len(p)
+			if ok {
+				if q := e.encode(nil, p, sh); q != nil {
+					te += time.Since(t)
+					out := make([]byte, len(p))
+					if !nxDecode(out, q) || !bytes.Equal(out, p) {
+						k := 0
+						for k < len(p) && out[k] == p[k] {
+							k++
+						}
+						fmt.Printf("MISMATCH %s rec %d at %d %+v\n", f, i, k, sh)
+						continue
+					}
+					x = min(x, len(q))
+					if len(q) < min(s, d) {
+						nb += len(p)
+						dn += timeIt(func() { nxDecode(out, q) })
+						ds += timeIt(func() { scDecode(out, sb) })
+						di += timeIt(func() { io.ReadFull(flate.NewReader(bytes.NewReader(o.Bytes())), out) })
+						dh += timeIt(func() { sha256.Sum256(p) })
+					}
+				}
+			}
+			shapes[fmt.Sprintf("w%d be%v mp%d dec%d g%d pred%d l%d m%d", sh.w, sh.be, sh.mp, sh.dec, sh.g, sh.pred, sh.l, sh.m)]++
+			def += d
+			sta += min(s, d)
+			nx += x
+			best += min(s, d, x)
+			all += len(p)
+		}
+		m := func(v int) float64 { return float64(v) / float64(all) }
+		ms := func(d time.Duration) float64 { return d.Seconds() * 1000 * 65536 / float64(all) }
+		mb := func(t float64) float64 { return float64(nb) / 1e6 / t }
+		top, k := "", 0
+		for s, c := range shapes {
+			if c > k {
+				top, k = s, c
+			}
+		}
+		fmt.Printf("%-16s %.3f %.3f %.3f %.3f | %.1f %.1f %.1f | %.0f %.0f %.0f %.0f | %d/%d %s\n", f[max(0, len(f)-16):], m(def), m(sta), m(nx), m(best), ms(ts), ms(tp), ms(te), mb(di), mb(ds), mb(dn), mb(dh), k, len(shapes), top)
+	}
+}

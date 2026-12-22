@@ -1,0 +1,64 @@
+# first reads, medians of process runs; base-* and n*-* are the stores, the reader is the new engine
+== second held-out set (3 runs)
+cape          whole base p50 46.434 p90 46.434 cpu 0.25 | n4 p50 71.060 p90 71.060 cpu 0.34
+cape           4096 base p50 0.282 p90 0.732 cpu 0.39 | n4 p50 0.370 p90 1.088 cpu 0.55
+cape          65536 base p50 0.353 p90 0.855 cpu 0.46 | n4 p50 0.497 p90 1.356 cpu 0.71
+cape        1048576 base p50 2.910 p90 4.124 cpu 0.48 | n4 p50 4.541 p90 5.919 cpu 0.73
+fashion       whole base p50 13.057 p90 13.057 cpu 0.09 | n4 p50 13.340 p90 13.340 cpu 0.10
+fashion        4096 base p50 0.008 p90 0.470 cpu 0.17 | n4 p50 0.008 p90 0.488 cpu 0.17
+fashion       65536 base p50 0.007 p90 0.622 cpu 0.20 | n4 p50 0.007 p90 0.693 cpu 0.22
+fashion     1048576 base p50 0.015 p90 3.890 cpu 0.24 | n4 p50 0.020 p90 4.524 cpu 0.27
+ptbdb         whole base p50 0.878 p90 2.947 cpu 0.01 | n4 p50 3.414 p90 8.742 cpu 0.04
+ptbdb          4096 base p50 0.003 p90 0.074 cpu 0.04 | n4 p50 0.003 p90 0.246 cpu 0.09
+ptbdb         65536 base p50 0.003 p90 0.102 cpu 0.03 | n4 p50 0.003 p90 0.332 cpu 0.09
+ptbdb       1048576 base p50 0.006 p90 0.925 cpu 0.04 | n4 p50 0.007 p90 3.000 cpu 0.12
+qwen          whole base p50 13.999 p90 13.999 cpu 0.13 | n4 p50 41.507 p90 41.507 cpu 0.37
+qwen           4096 base p50 0.116 p90 0.237 cpu 0.18 | n4 p50 0.282 p90 0.598 cpu 0.39
+qwen          65536 base p50 0.163 p90 0.286 cpu 0.22 | n4 p50 0.390 p90 0.724 cpu 0.49
+qwen        1048576 base p50 1.121 p90 1.578 cpu 0.22 | n4 p50 2.834 p90 4.209 cpu 0.53
+== first held-out set (2 runs; BASEENG: baseline engine on its own store)
+eeg           whole BASEENG p50 8.066 p90 16.533 cpu 0.10 | base p50 6.656 p90 12.730 cpu 0.08 | n2 p50 5.500 p90 12.099 cpu 0.07
+eeg            4096 BASEENG p50 0.006 p90 0.547 cpu 0.20 | base p50 0.005 p90 0.503 cpu 0.18 | n2 p50 0.005 p90 0.395 cpu 0.15
+eeg           65536 BASEENG p50 0.004 p90 0.721 cpu 0.22 | base p50 0.004 p90 0.673 cpu 0.21 | n2 p50 0.004 p90 0.518 cpu 0.16
+eeg         1048576 BASEENG p50 0.011 p90 7.119 cpu 0.28 | base p50 0.010 p90 5.588 cpu 0.24 | n2 p50 0.010 p90 4.323 cpu 0.20
+minilm        whole BASEENG p50 30.997 p90 30.997 cpu 0.28 | base p50 31.679 p90 31.679 cpu 0.29 | n2 p50 69.410 p90 69.410 cpu 0.61
+minilm         4096 BASEENG p50 0.172 p90 0.279 cpu 0.26 | base p50 0.172 p90 0.281 cpu 0.27 | n2 p50 0.262 p90 0.513 cpu 0.38
+minilm        65536 BASEENG p50 0.222 p90 0.354 cpu 0.33 | base p50 0.231 p90 0.358 cpu 0.34 | n2 p50 0.373 p90 0.682 cpu 0.52
+minilm      1048576 BASEENG p50 1.200 p90 1.573 cpu 0.24 | base p50 1.203 p90 1.614 cpu 0.24 | n2 p50 2.315 p90 3.455 cpu 0.43
+sift          whole BASEENG p50 15.346 p90 15.346 cpu 0.06 | base p50 18.433 p90 18.433 cpu 0.06 | n2 p50 16.679 p90 16.679 cpu 0.05
+sift           4096 BASEENG p50 0.003 p90 0.414 cpu 0.13 | base p50 0.004 p90 0.420 cpu 0.12 | n2 p50 0.003 p90 0.334 cpu 0.11
+sift          65536 BASEENG p50 0.003 p90 0.517 cpu 0.14 | base p50 0.004 p90 0.554 cpu 0.15 | n2 p50 0.003 p90 0.407 cpu 0.11
+sift        1048576 BASEENG p50 0.008 p90 3.633 cpu 0.16 | base p50 0.007 p90 4.006 cpu 0.17 | n2 p50 0.007 p90 3.010 cpu 0.12
+spk           whole BASEENG p50 12.881 p90 12.881 cpu 0.11 | base p50 13.466 p90 13.466 cpu 0.12 | n2 p50 14.423 p90 14.423 cpu 0.12
+spk            4096 BASEENG p50 0.108 p90 0.181 cpu 0.15 | base p50 0.108 p90 0.191 cpu 0.16 | n2 p50 0.110 p90 0.195 cpu 0.15
+spk           65536 BASEENG p50 0.155 p90 0.266 cpu 0.22 | base p50 0.161 p90 0.281 cpu 0.23 | n2 p50 0.167 p90 0.288 cpu 0.24
+spk         1048576 BASEENG p50 1.096 p90 1.524 cpu 0.22 | base p50 1.171 p90 1.629 cpu 0.22 | n2 p50 1.141 p90 1.652 cpu 0.22
+traj          whole BASEENG p50 3.009 p90 5.258 cpu 0.11 | base p50 3.276 p90 5.683 cpu 0.12 | n2 p50 5.213 p90 12.875 cpu 0.21
+traj           4096 BASEENG p50 0.051 p90 0.119 cpu 0.06 | base p50 0.052 p90 0.128 cpu 0.06 | n2 p50 0.109 p90 0.359 cpu 0.15
+traj          65536 BASEENG p50 0.105 p90 0.210 cpu 0.10 | base p50 0.104 p90 0.201 cpu 0.10 | n2 p50 0.181 p90 0.540 cpu 0.22
+traj        1048576 BASEENG p50 0.833 p90 1.464 cpu 0.10 | base p50 0.844 p90 1.210 cpu 0.10 | n2 p50 1.161 p90 3.563 cpu 0.21
+== development (2 runs, n1)
+dem           whole base p50 51.089 p90 57.775 cpu 0.78 | n1 p50 61.523 p90 72.534 cpu 0.70
+dem            4096 base p50 0.458 p90 0.907 cpu 0.62 | n1 p50 0.420 p90 0.940 cpu 0.59
+dem           65536 base p50 0.697 p90 1.264 cpu 0.88 | n1 p50 0.677 p90 1.340 cpu 0.89
+dem         1048576 base p50 4.877 p90 8.152 cpu 0.95 | n1 p50 4.679 p90 7.104 cpu 0.86
+ecg           whole base p50 9.295 p90 9.295 cpu 0.03 | n1 p50 15.865 p90 15.865 cpu 0.05
+ecg            4096 base p50 0.403 p90 0.567 cpu 0.01 | n1 p50 0.601 p90 0.860 cpu 0.02
+ecg           65536 base p50 0.613 p90 0.930 cpu 0.02 | n1 p50 0.932 p90 1.415 cpu 0.03
+ecg         1048576 base p50 5.145 p90 5.145 cpu 0.02 | n1 p50 9.227 p90 9.227 cpu 0.03
+model         whole base p50 6.463 p90 11.895 cpu 0.16 | n1 p50 11.558 p90 22.053 cpu 0.28
+model          4096 base p50 0.096 p90 0.179 cpu 0.14 | n1 p50 0.174 p90 0.503 cpu 0.29
+model         65536 base p50 0.160 p90 0.280 cpu 0.23 | n1 p50 0.264 p90 0.686 cpu 0.42
+model       1048576 base p50 1.131 p90 1.564 cpu 0.22 | n1 p50 1.607 p90 4.788 cpu 0.47
+ocean         whole base p50 7.288 p90 129.130 cpu 1.21 | n1 p50 18.341 p90 103.787 cpu 1.04
+ocean          4096 base p50 0.130 p90 0.758 cpu 0.35 | n1 p50 0.216 p90 0.643 cpu 0.37
+ocean         65536 base p50 0.194 p90 0.988 cpu 0.48 | n1 p50 0.353 p90 0.879 cpu 0.53
+ocean       1048576 base p50 1.171 p90 7.545 cpu 0.55 | n1 p50 2.621 p90 4.864 cpu 0.48
+vec           whole base p50 8.240 p90 27.497 cpu 0.25 | n1 p50 9.454 p90 27.182 cpu 0.29
+vec            4096 base p50 0.118 p90 0.795 cpu 0.33 | n1 p50 0.226 p90 0.547 cpu 0.33
+vec           65536 base p50 0.165 p90 0.865 cpu 0.40 | n1 p50 0.345 p90 0.816 cpu 0.48
+vec         1048576 base p50 1.254 p90 6.177 cpu 0.43 | n1 p50 1.960 p90 4.910 cpu 0.43
+wav           whole base p50 0.084 p90 0.130 cpu 0.00 | n1 p50 0.388 p90 0.506 cpu 0.01
+wav            4096 base p50 0.018 p90 0.128 cpu 0.01 | n1 p50 0.069 p90 0.435 cpu 0.04
+wav           65536 base p50 0.003 p90 0.140 cpu 0.01 | n1 p50 0.004 p90 0.463 cpu 0.04
+wav         1048576 base p50 0.086 p90 0.121 cpu 0.00 | n1 p50 0.410 p90 0.520 cpu 0.02

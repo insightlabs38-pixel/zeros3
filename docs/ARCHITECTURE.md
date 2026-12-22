@@ -294,6 +294,13 @@ DEFLATE and decodes at the same speed; encoding runs at about 8 MB/s per core.
 Store feature `packstatic` fences older binaries. Delta programs use the same
 coder (envelope version 5 and `ZW4` records, feature `xd5`).
 
+Records that hold arrays of numbers may take codec 11 (DF139, feature `packnum`).
+The writer finds element width, alignment, byte order and channel or row distance
+from the bytes, predicts each value from earlier ones of the same record and codes
+the residuals in bins; decimal fractions stored as floats are coded as integers. All
+steps are bijections on the bits. DEFLATE is tried first, and only records whose
+sampled estimate beats it are coded. It decodes 2-4 times faster than DEFLATE.
+
 Cold packs of a store with a remote use LZRC
 (DF23): an LZ77 coder with adaptive binary range coding, context-modelled
 literals, repeat distances and an optimal parse, in 64 KiB restartable blocks

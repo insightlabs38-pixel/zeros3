@@ -12,7 +12,7 @@ controls: siftsmall.tar.gz itself, Go toolchain ELF, zoneinfo/JSON text, random
 The first set ran on blob 05c065a1. siftsmall was unreachable: sift_query.fvecs of the same corpus (huggingface qbo-odp/sift1m) stood in.
 Its SIFT rows showed a miss of the search, so the set counts as development data after that.
 
-Second set, chosen 2026-12-22 22:05Z from HEAD requests only, not fetched, after the last engine change (blob 4f76d619); run once:
+Second set, chosen 2026-12-22 21:58Z from HEAD requests only, not fetched, after the last engine change (blob 4f76d619); run once:
 ptbdb     physionet ptbdb patient001/s0010_re.dat, patient002/s0015lre.dat (int16, 12 channels)
 cape      elevation-tiles-prod skadi S34/S34E018.hgt.gz, expanded
 fashion   fashion-mnist t10k-images-idx3-ubyte.gz, expanded (uint8 images)

@@ -1,0 +1,36 @@
+# records of 64 KiB at odd offsets; share of the bytes; ceilings per record (ceil.py): zlib-6, zstd-19, shuffle+zstd-19, pcodec level 8
+adk_dims.dcd           zlib6 0.925 zstd19 0.925 shuf+zstd19 0.785 pco8 0.754
+minilm.safetensors     zlib6 0.921 zstd19 0.920 shuf+zstd19 0.849 pco8 0.834
+de440s.bsp             zlib6 0.925 zstd19 0.912 shuf+zstd19 0.854 pco8 0.883
+sift_query.fvecs       zlib6 0.294 zstd19 0.256 shuf+zstd19 0.243 pco8 0.185
+S001R03.edf            zlib6 0.591 zstd19 0.556 shuf+zstd19 0.516 pco8 0.403
+
+file               defl static     nx    min | enc ms/64K: static pick enc | decode MB/s: inflate static nx sha | shape
+dev/N37W122.i2be 0.259 0.220 0.126 0.126 | 7.4 1.5 11.5 | 249 578 416 1643 | 12/7 w2 betrue mp0 dec0 g1 pred2 l1 m1
+dev/N46E007.i2be 0.520 0.459 0.193 0.193 | 7.0 1.6 3.6 | 148 350 385 1656 | 13/5 w2 betrue mp0 dec0 g1 pred2 l1 m3601
+/data/dev/air.f4 0.904 0.852 0.665 0.665 | 3.8 2.2 2.6 | 126 420 656 1600 | 16/7 w4 befalse mp0 dec7 g1 pred2 l1 m1
+ta/dev/ecg.i2x12 0.581 0.515 0.289 0.289 | 7.7 2.8 4.9 | 123 379 432 1594 | 6/3 w2 befalse mp0 dec0 g1 pred2 l12 m12
+a/dev/ecg212.bin 0.620 0.571 0.332 0.332 | 7.3 3.5 7.6 | 111 251 212 1604 | 29/1 w1 befalse mp0 dec0 g1 pred1 l3 m0
+ata/dev/fos.fits 0.470 0.453 1.000 0.453 | 6.8 0.4 0.0 | NaN NaN NaN NaN | 1/1 w4 betrue mp0 dec0 g1 pred1 l1 m0
+ata/dev/glove.f4 0.925 0.907 0.649 0.649 | 3.8 2.5 6.1 | 125 452 358 1494 | 25/2 w4 befalse mp2 dec5 g1 pred0 l0 m0
+ata/dev/glove.f8 0.543 0.510 0.419 0.419 | 7.5 1.2 0.7 | 143 347 1630 1589 | 25/1 w8 befalse mp0 dec0 g32 pred0 l0 m0
+data/dev/gpcp.f4 0.913 0.909 0.756 0.756 | 3.1 2.4 2.9 | 146 715 828 1623 | 24/3 w4 befalse mp0 dec8 g1 pred1 l1 m0
+/dev/pythia14.f2 0.919 0.919 0.865 0.858 | 3.4 1.6 2.1 | 117 625 520 1578 | 15/2 w2 betrue mp0 dec0 g1 pred0 l0 m0
+ta/dev/smol.bf16 0.782 0.782 0.671 0.671 | 4.0 1.8 2.3 | 119 385 520 1510 | 25/2 w2 befalse mp0 dec0 g1 pred0 l0 m0
+/data/dev/sst.nc 0.638 0.540 0.281 0.281 | 4.2 1.6 3.8 | 168 319 393 1604 | 13/2 w2 betrue mp0 dec0 g1 pred2 l1 m360
+ta/dev/wfpc.fits 0.890 0.889 0.832 0.799 | 4.2 2.4 1.5 | 114 499 623 1564 | 6/3 w4 betrue mp0 dec8 g1 pred0 l0 m0
+ta/dev/yesno.wav 0.826 0.800 0.582 0.582 | 4.2 2.0 5.2 | 144 431 491 1680 | 30/1 w2 befalse mp0 dec0 g1 pred2 l1 m1
+file               defl static     nx    min | enc ms/64K: static pick enc | decode MB/s: inflate static nx sha | shape
+nilm.safetensors 0.919 0.919 0.843 0.833 | 3.0 1.7 1.2 | 146 757 1017 1608 | 19/4 w4 befalse mp0 dec9 g1 pred0 l0 m0
+sift_query.fvecs 0.276 0.244 0.568 0.217 | 9.6 1.0 0.7 | 220 517 1107 1606 | 14/2 w4 befalse mp0 dec0 g1 pred0 l0 m0
+/eeg/S001R03.edf 0.598 0.557 0.381 0.381 | 6.3 1.9 5.0 | 126 347 418 1593 | 23/4 w2 befalse mp0 dec0 g1 pred1 l1 m0
+raj/adk_dims.dcd 0.925 0.925 0.727 0.727 | 3.1 2.2 2.6 | 151 736 611 1608 | 30/1 w4 befalse mp0 dec7 g1 pred2 l1 m10029
+d/spk/de440s.bsp 0.946 0.884 0.819 0.788 | 3.3 1.6 1.4 | 158 648 1257 1608 | 6/13 w8 befalse mp0 dec0 g1 pred2 l41 m287
+data_batch_1.bin 0.983 0.917 0.718 0.718 | 3.5 2.6 7.2 | 158 565 203 1608 | 10/4 w1 befalse mp0 dec0 g1 pred2 l1 m1024
+eld/argo/argo.nc 0.123 0.097 0.762 0.084 | 2.6 0.5 1.0 | 150 342 403 1608 | 6/5 w4 betrue mp0 dec0 g1 pred1 l1 m0
+(the held-out rows above are from the first freeze: SIFT 0.217 became 0.180)
+
+# prediction from earlier frames, bits per value (temporal.py)
+sst int16 (60, 180, 360) {'dx': 5.41, 'lorenzo2d': 4.04, 't1': 7.26, 't1+dx': 4.51, 't1+lor': 3.35, 't12': 6.93, 't12+dx': 4.79, 't12+lor': 3.67} of 16
+air f4 (100, 73, 144) {'dx': 21.79, 'lorenzo2d': 21.98, 't1': 24.2, 't1+dx': 21.15, 't1+lor': 21.42, 't12': 23.21, 't12+dx': 20.94, 't12+lor': 21.14} of 32
+gpcp f4 (100, 72, 144) {'dx': 24.08, 'lorenzo2d': 24.25, 't1': 25.58, 't1+dx': 24.38, 't1+lor': 24.61, 't12': 25.46, 't12+dx': 24.33, 't12+lor': 24.56} of 32
