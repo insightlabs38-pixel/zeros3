@@ -402,6 +402,7 @@ func TestDF47PresetKeep(t *testing.T) {
 // afresh, and no context left in the store has a 16-byte window that occurs only
 // in deleted objects. Reads, verify -deep and a reopen are exact.
 func TestDF47KeepRefusedForDeletedBytes(t *testing.T) {
+	dfDenseCold(t)
 	g1CDCSpecific(t, "layout") // inspects physical contexts
 	for _, cold := range []bool{true, false} {
 		t.Run(fmt.Sprint("cold=", cold), func(t *testing.T) {

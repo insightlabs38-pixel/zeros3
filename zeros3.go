@@ -14562,9 +14562,10 @@ func (r *packRunReader) read(sums [][32]byte, locs []packLoc) (out [][]byte, err
 }
 
 // nativeColdRecords makes packs staged into the cold tier hold restartable
-// LZRC records (DF23); nativeBlockLog is their block size unless a caller
-// asked for one (-record-blocks). Variables so tests and harnesses vary them.
+// LZRC records (DF23) where denseCold says so; nativeBlockLog is their block size unless a caller
+// asked for one (-record-blocks). nativeColdLocal asks for them in every store. Variables so tests and harnesses vary them.
 var (
+	nativeColdLocal   bool
 	nativeColdRecords       = true
 	nativeBlockLog    uint8 = 16
 )
@@ -44795,10 +44796,9 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 		}
 	}
 	if comp != nil {
-		// Cold packs get restartable LZRC records (DF23): the strongest coder
-		// for data read rarely and in part, at background encode speed.
+		// Cold packs bound for a remote get restartable LZRC records (DF23): the strongest coder, read by block.
 		saved, savedLog, savedStatic := comp.native, comp.blockLog, comp.static
-		comp.native = t == tierCold && nativeColdRecords && len(comp.prefix) == 0
+		comp.native = t == tierCold && len(comp.prefix) == 0 && (s.denseCold() || nativeColdRecords && comp.carry.mostlyNative(batch))
 		if comp.native && comp.blockLog == 0 {
 			comp.blockLog = nativeBlockLog
 		}
@@ -54300,15 +54300,15 @@ type rebalanceOptions struct {
 }
 
 // rebalanceAction is classifyPack's action under opt: with compression on, a
-// pack that would move whole into the cold tier and holds no LZRC record is
-// recoded there instead (its live records are rewritten as cold records, so
-// the move writes fewer bytes than a copy).
+// pack that would move whole into the cold tier and holds no compressed record (no
+// LZRC record, where cold packs are dense) is recoded there instead (its live
+// records are rewritten as cold records, so the move writes fewer bytes than a copy).
 func (s *Store) rebalanceAction(p packInfo, c packClass, opt rebalanceOptions) (string, tier) {
 	action, to := c.action()
 	if c.deferred(action, opt.MinMisplacedPercent) {
 		return "deferred", to
 	}
-	if action == "move" && to == tierCold && opt.Compress && nativeColdRecords && p.native == 0 && packLooksCompressible(p) {
+	if action == "move" && to == tierCold && opt.Compress && nativeColdRecords && p.native == 0 && (p.deflated == 0 || s.denseCold()) && packLooksCompressible(p) {
 		return "recode", to
 	}
 	return action, to
@@ -54343,6 +54343,34 @@ func packLooksCompressible(p packInfo) bool {
 		}
 	}
 	return false
+}
+
+// denseCold reports whether new cold packs hold LZRC records: when the store has a remote, where bytes are paid for by the
+// month and on every read, and a range fetches only the blocks it covers. On a local disk LZRC saves another 7% of
+// the compressible bytes over static records for four times the encoding and three to six times the decoding work (DF135: cold
+// whole reads take a third of the CPU without it), so cold packs there are coded like the others.
+func (s *Store) denseCold() bool {
+	if !nativeColdRecords || nativeColdLocal {
+		return nativeColdRecords
+	}
+	_, err := os.Stat(filepath.Join(s.root, remoteConfigName))
+	return err == nil
+}
+
+// mostlyNative reports whether the carry holds LZRC records for at least half of batch: a dense pack stays dense when it is
+// rewritten, by copying them.
+func (cc *coldCarry) mostlyNative(batch []compactCandidate) bool {
+	if cc == nil || len(cc.recs) == 0 {
+		return false
+	}
+	var all, native int64
+	for _, c := range batch {
+		all += c.size
+		if r, ok := cc.recs[c.sum]; ok && r.e.codec == packCodecNative {
+			native += c.size
+		}
+	}
+	return 2*native >= all && native > 0
 }
 
 // deferred reports whether a rewrite is below the churn threshold.
@@ -54395,7 +54423,7 @@ type RebalanceResult struct {
 	PacksRewrite       int   `json:"packs_rewrite"`
 	PacksRedundant     int   `json:"packs_redundant"`
 	PacksDeferred      int   `json:"packs_deferred"`
-	PacksRecode        int   `json:"packs_recode"`                  // whole moves into cold rewritten as LZRC records
+	PacksRecode        int   `json:"packs_recode"`                  // whole moves into cold rewritten as compressed records
 	RecordsTransported int   `json:"records_transported,omitempty"` // DF46: cold records copied unchanged
 	DictsKept          int   `json:"dicts_kept,omitempty"`
 	PlainTransported   int   `json:"plain_records_transported,omitempty"` // DF47: DEFLATE records copied unchanged

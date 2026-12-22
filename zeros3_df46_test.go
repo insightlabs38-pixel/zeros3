@@ -95,6 +95,7 @@ func df46Shrink(t *testing.T, dir string, objs map[string][]byte, heavy bool) Re
 // verify -deep and a reopen with cold caches are exact; with cold carry off the
 // same content is re-encoded (the M1-only arm) and reads identically.
 func TestDF46ColdCarryTransports(t *testing.T) {
+	dfDenseCold(t)
 	g1CDCSpecific(t, "layout") // asserts physical cold records and dictionaries
 	for _, c := range []struct{ on, heavy bool }{{true, false}, {false, false}, {true, true}} {
 		on, heavy := c.on, c.heavy
@@ -222,6 +223,7 @@ func df46Flip(t *testing.T, path string, off int64) {
 // never a copied payload; intact records of the same pack still transport; a
 // dictionary other than the one keepDict loaded never transports.
 func TestDF46ColdCarryRefusesDamage(t *testing.T) {
+	dfDenseCold(t)
 	g1CDCSpecific(t, "layout") // damages a physical LZRC record and asserts dictionary transport
 	objs := df33SmallObjects(300)
 	dir := df23Native(t, objs)
@@ -409,6 +411,7 @@ func TestDF46ColdLayoutDeterministic(t *testing.T) {
 // source pack is removed) leaves every surviving object exact and verify -deep
 // clean; the next repack still keeps the dictionary and transports.
 func TestDF46ColdCarryKill(t *testing.T) {
+	dfDenseCold(t)
 	g1CDCSpecific(t, "layout") // asserts transported cold records
 	opt := repackOptions{Tier: "cold", TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: true}
 	if cut := os.Getenv("ZEROS3_DF46_KILL"); cut != "" {

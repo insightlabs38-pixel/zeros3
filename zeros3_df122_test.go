@@ -150,6 +150,7 @@ var df122Fixtures = []df122Fixture{
 // carry counts; its proof stands for every carried record's reread (the gate
 // arm proves none); both stores read back exactly and verify deep.
 func TestDF122SealedCarryMatchesGate(t *testing.T) {
+	dfDenseCold(t)
 	for _, fx := range df122Fixtures {
 		t.Run(fx.name, func(t *testing.T) {
 			if fx.cdc {
@@ -191,6 +192,7 @@ func TestDF122SealedCarryMatchesGate(t *testing.T) {
 // again with every payload checked, and the outcome (held and quarantined pack,
 // transported count, packs written) is the full gate's.
 func TestDF122SealedCarryRestagesDamage(t *testing.T) {
+	dfDenseCold(t)
 	g1CDCSpecific(t, "layout") // damages a physical record
 	for _, fx := range df122Fixtures[:2] {
 		t.Run(fx.name, func(t *testing.T) {

@@ -21,6 +21,12 @@ func dfPackDeflate(t testing.TB) {
 	t.Cleanup(func() { packStaticRecords = true })
 }
 
+// dfDenseCold makes a store without a remote write LZRC cold packs, as every store did before DF135.
+func dfDenseCold(t testing.TB) {
+	nativeColdLocal = true
+	t.Cleanup(func() { nativeColdLocal = false })
+}
+
 func df135Block(b []byte) []byte { return new(scEncoder).block(nil, b) }
 
 // df135Inputs covers the coder's shapes: every short length, one symbol, two, long runs, overlapping matches, far
@@ -478,7 +484,56 @@ func TestDF135StaticRecords(t *testing.T) {
 	s.Close()
 	b5Repack(t, dir, repackOptions{Tier: "cold"})
 	open()
+	if c := df23Codecs(s); c[packCodecStatic] == 0 || c[packCodecNative] != 0 {
+		t.Fatalf("local cold packs hold codecs %v", c)
+	}
 	s.Close()
+}
+
+// TestDF135ColdCoder: cold packs are dense (LZRC) where the store has a remote; without one they are coded like the
+// others, and a pack that is dense already stays dense when it is rewritten.
+func TestDF135ColdCoder(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts the physical codec of CDC chunks
+	codecs := func(dir string) map[byte]int {
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		defer s.Close()
+		return df23Codecs(s)
+	}
+	objs := df23NativeObjs()
+	if c := codecs(df23Native(t, objs)); c[packCodecStatic] == 0 || c[packCodecNative] != 0 {
+		t.Fatalf("local store: codecs %v", c)
+	}
+	nativeColdLocal = true
+	dir := df23Native(t, objs)
+	nativeColdLocal = false
+	before := codecs(dir)
+	if before[packCodecNative] == 0 {
+		t.Fatalf("dense store: codecs %v", before)
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.DeleteObject("b", "small"))
+	delete(objs, "small")
+	if s.denseCold() {
+		t.Fatal("a store without a remote asks for dense packs")
+	}
+	s.Close()
+	_, err = gcCollect(dir, true)
+	mustOK(t, err)
+	b5Repack(t, dir, repackOptions{Tier: "cold"})
+	if c := codecs(dir); c[packCodecNative] == 0 || c[packCodecStatic] != 0 {
+		t.Fatalf("a dense store after a repack: codecs %v", c)
+	}
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	b5CheckAll(t, s, objs)
+	mustOK(t, os.WriteFile(filepath.Join(dir, remoteConfigName), []byte("{}"), 0o644))
+	if !s.denseCold() {
+		t.Fatal("a store with a remote does not ask for dense packs")
+	}
+	mustOK(t, os.Remove(filepath.Join(dir, remoteConfigName)))
 }
 
 // Which records become static, and that damage to one is refused by its digest.
