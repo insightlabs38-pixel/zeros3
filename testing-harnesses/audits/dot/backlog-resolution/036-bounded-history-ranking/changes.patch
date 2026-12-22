@@ -1,0 +1,148 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110905,8 +110905,37 @@
+ 		}
+ 	}
+ 	// Same-key neighbours are always worth a trial: version histories are the common case.
+-	for _, j := range m.byKey[m.order[i].bucket+"\x00"+m.order[i].key] {
+-		score[j] += 1
++	history := m.byKey[m.order[i].bucket+"\x00"+m.order[i].key]
++	// In a long strictly increasing history, every previously unscored
++	// neighbour has score one. Only the newest K eligible such neighbours
++	// can survive the exact score/position ordering. Keep all feature hits,
++	// and fall back to the ordinary loop for short or noncanonical histories.
++	bounded := m.pol.Candidates > 0 && len(history) >= 128 && len(score) < len(history)/4
++	if bounded {
++		for h := 1; h < len(history); h++ {
++			if history[h] <= history[h-1] {
++				bounded = false
++				break
++			}
++		}
++	}
++	if bounded {
++		for j := range score {
++			if _, ok := slices.BinarySearch(history, j); ok {
++				score[j]++
++			}
++		}
++		for h, n := len(history)-1, 0; h >= 0 && n < m.pol.Candidates; h-- {
++			j := history[h]
++			if _, seen := score[j]; !seen && m.canUseDeltaBase(j, windowed) {
++				score[j] = 1
++				n++
++			}
++		}
++	} else {
++		for _, j := range history {
++			score[j]++
++		}
+ 	}
+ 	type cs struct{ j, n int }
+ 	var all []cs
+--- /dev/null
++++ b/zeros3_backlog_history_score_test.go
+@@ -0,0 +1,103 @@
++package main
++
++import (
++	"cmp"
++	"fmt"
++	"math/rand/v2"
++	"slices"
++	"testing"
++)
++
++func backlogRankReference(m *authMigrator, i int, sk []uint64, windowed bool) []int {
++	score := map[int]int{}
++	for _, f := range sk {
++		for _, j := range m.index[f] {
++			score[j]++
++		}
++	}
++	for _, j := range m.byKey[m.order[i].bucket+"\x00"+m.order[i].key] {
++		score[j]++
++	}
++	var all []int
++	for j := range score {
++		if m.canUseDeltaBase(j, windowed) {
++			all = append(all, j)
++		}
++	}
++	slices.SortFunc(all, func(a, b int) int { return cmp.Or(cmp.Compare(score[b], score[a]), cmp.Compare(b, a)) })
++	return all[:min(len(all), m.pol.Candidates)]
++}
++
++func backlogHistoryRankFixture(n, fanout, k int, shape string) *authMigrator {
++	m := &authMigrator{pol: AuthPolicy{Candidates: k, MaxDepth: 3}, order: make([]*authObj, n+1), index: map[uint64][]int{}, byKey: map[string][]int{}, depth: map[int]int{}}
++	r := rand.New(rand.NewPCG(42, 99))
++	ns := make([]int, 0, n)
++	for i := range n + 1 {
++		m.order[i] = &authObj{bucket: "b", key: "k", man: manifestV1{TotalLength: int64(4096)}}
++		if i%7 == 0 {
++			m.depth[i] = 4
++		}
++		if i%9 == 0 {
++			m.order[i].man.TotalLength = xdMaxObject + 1
++		}
++		if i < n && i%5 != 0 {
++			ns = append(ns, i)
++		}
++	}
++	for f := 0; f < 16; f++ {
++		for j := 0; j < fanout; j++ {
++			m.index[uint64(f)] = append(m.index[uint64(f)], r.IntN(n))
++		}
++	}
++	switch shape {
++	case "reverse":
++		slices.Reverse(ns)
++	case "duplicate":
++		if len(ns) > 3 {
++			ns[2] = ns[1]
++		}
++	case "ineligible-tail":
++		for _, i := range ns[len(ns)/2:] {
++			m.depth[i] = 4
++		}
++	}
++	m.byKey["b\x00k"] = ns
++	return m
++}
++
++func TestBacklogBoundedHistoryRanking(t *testing.T) {
++	sk := []uint64{0, 1, 2, 3, 4, 5}
++	for _, n := range []int{64, 160, 1000, 10000} {
++		for _, k := range []int{1, 4, 16, 64} {
++			for _, fanout := range []int{0, 4, 64} {
++				for _, shape := range []string{"ascending", "reverse", "duplicate", "ineligible-tail"} {
++					for _, w := range []bool{false, true} {
++						m := backlogHistoryRankFixture(n, fanout, k, shape)
++						want := backlogRankReference(m, n, sk, w)
++						if got := m.candidates(n, sk, w); !slices.Equal(got, want) {
++							t.Fatalf("n=%d k=%d fanout=%d shape=%s w=%v got=%v want=%v", n, k, fanout, shape, w, got, want)
++						}
++					}
++				}
++			}
++		}
++	}
++}
++
++func BenchmarkBacklogBoundedHistoryRanking(b *testing.B) {
++	sk := []uint64{0, 1, 2, 3, 4, 5}
++	for _, n := range []int{64, 1000, 10000, 100000} {
++		for _, fanout := range []int{0, 64} {
++			for _, shape := range []string{"ascending", "ineligible-tail", "reverse"} {
++				b.Run(fmt.Sprintf("%d/%d/%s", n, fanout, shape), func(b *testing.B) {
++					m := backlogHistoryRankFixture(n, fanout, 8, shape)
++					b.ReportAllocs()
++					b.ResetTimer()
++					for range b.N {
++						_ = m.candidates(n, sk, false)
++					}
++				})
++			}
++		}
++	}
++}

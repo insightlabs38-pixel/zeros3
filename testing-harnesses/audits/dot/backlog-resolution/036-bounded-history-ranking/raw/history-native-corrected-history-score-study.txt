@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeHistoryPlan
+=== RUN   TestBacklogNativeHistoryPlan/distinct
+    zeros3_backlog_history_native_test.go:58: shape=distinct objects=180 admitted=0 pinned=0 kept=180 cdc=570887 added=0 exact-plan=23c4477fe9c4da91664606f0f623c1a4dc27cd99396ee27c70e073424feeaf96 elapsed=972.93855ms
+=== RUN   TestBacklogNativeHistoryPlan/nearby
+    zeros3_backlog_history_native_test.go:58: shape=nearby objects=180 admitted=179 pinned=0 kept=1 cdc=654540 added=83473 exact-plan=2cf37390858c3c31850a8ec1a351f3e55c70f31378f639fabf545d9c83ea2c3d elapsed=95.290567ms
+--- PASS: TestBacklogNativeHistoryPlan (1.10s)
+    --- PASS: TestBacklogNativeHistoryPlan/distinct (0.99s)
+    --- PASS: TestBacklogNativeHistoryPlan/nearby (0.10s)
+PASS
+exit=0

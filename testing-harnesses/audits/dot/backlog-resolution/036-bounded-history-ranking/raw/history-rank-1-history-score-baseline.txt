@@ -1,0 +1,29 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkBacklogBoundedHistoryRanking/64/0/ascending         	    9789	     10657 ns/op	    4304 B/op	      18 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/64/0/ineligible-tail   	   12394	      6642 ns/op	    3280 B/op	      17 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/64/0/reverse           	    8679	     10504 ns/op	    4304 B/op	      18 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/64/64/ascending        	    5974	     17583 ns/op	    6640 B/op	      20 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/64/64/ineligible-tail  	    6476	     14647 ns/op	    5616 B/op	      19 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/64/64/reverse          	    5247	     18993 ns/op	    6640 B/op	      20 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/1000/0/ascending       	     384	    210439 ns/op	   67408 B/op	      30 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/1000/0/ineligible-tail 	     694	    130730 ns/op	   53840 B/op	      29 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/1000/0/reverse         	     456	    191636 ns/op	   67408 B/op	      30 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/1000/64/ascending      	     333	    250823 ns/op	   67408 B/op	      30 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/1000/64/ineligible-tail         	     100	   1082199 ns/op	   53840 B/op	      29 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/1000/64/reverse                 	     256	    480849 ns/op	   67408 B/op	      30 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/10000/0/ascending               	      22	   3268717 ns/op	  957440 B/op	     100 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/10000/0/ineligible-tail         	      34	   2147481 ns/op	  769024 B/op	      98 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/10000/0/reverse                 	      25	   3061548 ns/op	  955962 B/op	      99 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/10000/64/ascending              	      25	   3123568 ns/op	  957440 B/op	     100 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/10000/64/ineligible-tail        	      32	   2237186 ns/op	  769024 B/op	      98 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/10000/64/reverse                	      24	   3111074 ns/op	  957440 B/op	     100 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/100000/0/ascending              	       2	  45902312 ns/op	10289024 B/op	     561 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/100000/0/ineligible-tail        	       3	  31149047 ns/op	 7389056 B/op	     558 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/100000/0/reverse                	       2	  47488353 ns/op	10289024 B/op	     561 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/100000/64/ascending             	       2	  41119228 ns/op	10289024 B/op	     561 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/100000/64/ineligible-tail       	       4	  28660021 ns/op	 7389056 B/op	     558 allocs/op
+BenchmarkBacklogBoundedHistoryRanking/100000/64/reverse               	       2	  41914092 ns/op	10289024 B/op	     561 allocs/op
+PASS
+exit=0

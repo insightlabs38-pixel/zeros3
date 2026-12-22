@@ -1,0 +1,20 @@
+# Bounded exact history-only candidate ranking (MA48/LR33)
+
+Pinned DF127 `16e2c0091e15e3f84b175f8d3c3f247f2bf6212c`. The legacy authority migrator always adds one point for each same-key history entry, even when it has no sketch or persistent-index match, then sorts all eligible counted candidates. With strictly increasing unique history positions, each unscored entry has exactly score one. A bounded candidate only needs the newest K eligible such entries: any omitted score-one entry necessarily ranks below K retained history-only entries under the unchanged tie rule (score descending, then position descending). Existing positive-score keys remain complete and their same-key bonus is exact binary membership. Eligibility (depth and window/whole size), persistent-index query and existing fallback semantics do not change.
+
+This version validates monotonicity on each selected query rather than adding state to the hot append path. The bounded path is restricted to at least 128 entries and fewer existing score hits than one quarter of the history; short, dense-score, duplicate or disordered histories use the original full loop. The exact oracle exercises 64 to 10k positions, K=1/4/16/64, sparse/dense postings, disordered/duplicate and ineligible suffix controls, both size modes. The native test also compares actual migration outputs on 180 successive same-key objects derived from a pinned source file: distinct 8KiB source regions, and a nearby edit family. Both implementations report identical ordered full plan SHA256 values, 0/180 and 179/180 admissions respectively, and identical byte totals.
+
+Three rotated native kernel runs (median, CPU and allocated bytes) give:
+
+| History shape | stock ns/op | bounded ns/op | B/op stock → bounded |
+|---|---:|---:|---:|
+| 1k ascending, no postings | 181,233 | 2,092 | 67,408 → 392 |
+| 10k ascending, 64 postings per feature | 2,991,685 | 162,391 | 957,440 → 35,376 |
+| 100k ascending, no postings | 53,639,050 | 72,678 | 10,289,024 → 392 |
+| 100k ascending, long ineligible tail, 64 postings per feature | 21,520,162 | 1,605,284 | 7,389,056 → 27,184 |
+
+These are native ranking-kernel measurements, not an end-to-end optimizer speedup. The ordinary short and dense-score arms have identical allocation counts; their timings varied under shared-host activity (64-position no-posting median 8.67→9.43µs; 1k dense-posting median 176→228µs). Reverse histories preserve stock allocations, with the 1k no-posting control 155→203µs and the 100k control 40.2→38.6ms. These controls are not a clean latency-neutrality result, but their unchanged allocation and stock algorithm establish that the material bounded-path gain is isolated. The actual native planner confirmation is principally semantic, since two whole dry runs overlapped unrelated compile/qualification work and were not a stable throughput benchmark. Keep the cheap sortedness scan rather than introducing unvalidated bookkeeping. Raw first compilation failure (standalone test helper unavailable) retained separately; corrected test uses native ingest/commit.
+
+Reproduce by applying changes.patch to the exact owner engine, then run the independent ranking test and benchmark, or the real-history code lab with ZEROS3_BACKLOG_HISTORY_SOURCE referring to the pinned source content in raw/corpus.sha256. No file format or sketch-ranking policy change, no full gate.
+
+**Accepted narrow native ranking optimization.** Independent exact replay against owner source produced engine blob `31bbc4af0b830a219757e127d3a7cd366752b8db`. Five ordinary focused cases passed. Four outer-retire cases passed; `TestAuthorityRejectedCandidateDoesNotPublishPins` failed because its fixture did not reach the read gate (all three objects already authoritative, empty plan). The unmodified exact owner engine failed the same single outer-retire case with identical plan/admission fields; both raw failures retained. This is not a clean five-case outer-retire gate or a modification to any existing test. No test or mode was relaxed. The exact new ranking oracle, native indexed candidates, DF34 root candidate and DF53 plan equivalence passed in both modes.

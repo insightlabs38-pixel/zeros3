@@ -1,0 +1,5 @@
+=== RUN   TestAuthorityRejectedCandidateDoesNotPublishPins
+    zeros3_authority_test.go:3340: fixture must reach and refuse the read gate: {StorageCostModel:recompressed Objects:3 Admitted:0 Pinned:0 KeptCDC:0 CDCBytes:0 AddedBytes:0 Plans:[] Seconds:0.000109234 PlanReuse:0 RepNotBuilt:0 CacheHits:0 CacheMisses:0 DecodedBytes:0 SimilarityQueries:0 SimilarityMatches:0 SimilarityFallback:false SimilarityLookupNanos:0 SimilarityOpenNanos:0}
+--- FAIL: TestAuthorityRejectedCandidateDoesNotPublishPins (0.05s)
+FAIL
+exit=1
