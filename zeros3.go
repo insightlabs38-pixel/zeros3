@@ -118,35 +118,35 @@ import (
 //    46518    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    46978    Online maintenance: epochs, pins, live GC and repack (B4)
 //    51260    Optimization scheduling: dirty families, bounded slices (DF27)
-//    51772    Physical tiers: status and pack movement (`zeros3 tier`)
-//    52285    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    53518    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    57953    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    61249    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    62231    Delta sync client, credentials, and parallel transfer
-//    66843    Bulk logical-chunk transport (v2)
-//    67784    Recursive directory sync
-//    68714    Remote replication (`zeros3 replicate`)
-//    70084    Peer-assisted corruption repair (`zeros3 repair`)
-//    71059    Namespace (prefix/bucket) replication
-//    73964    Copy-on-write namespace fork (`zeros3 fork`)
-//    74172    Snapshots and restore
-//    76728    Structural diff and inspect (introspection)
-//    79384    Portable snapshot bundles (`zeros3 bundle`)
-//    81206    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    82086    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   101891    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   114337    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   122237    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   123323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   124737    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   125969    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   127424    Verified decoded-window cache (B9)
-//   129710    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   131066    Windowed and estimated similarity deltas (extracted dcore)
-//   133325    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   141488    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   147760    CLI dispatch, HTTP server/startup, and main
+//    51793    Physical tiers: status and pack movement (`zeros3 tier`)
+//    52306    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    53539    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    57974    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    61270    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    62252    Delta sync client, credentials, and parallel transfer
+//    66864    Bulk logical-chunk transport (v2)
+//    67805    Recursive directory sync
+//    68735    Remote replication (`zeros3 replicate`)
+//    70105    Peer-assisted corruption repair (`zeros3 repair`)
+//    71080    Namespace (prefix/bucket) replication
+//    73985    Copy-on-write namespace fork (`zeros3 fork`)
+//    74193    Snapshots and restore
+//    76749    Structural diff and inspect (introspection)
+//    79405    Portable snapshot bundles (`zeros3 bundle`)
+//    81227    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    82107    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   101912    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   114358    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   122320    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   123458    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   124872    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   126104    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   127559    Verified decoded-window cache (B9)
+//   129845    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   131201    Windowed and estimated similarity deltas (extracted dcore)
+//   133460    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   141623    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   147895    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -51341,6 +51341,7 @@ type optSched struct {
 	running   bool
 	notBefore time.Time // duty gap or failure backoff
 	backoff   time.Duration
+	deferrals int // consecutive slices the work budget cut short
 	st        OptSchedStatus
 	// DF41: outside records that held back a slice's plan, with the families they held back. A pass
 	// that collects one makes its families due again (release).
@@ -51423,7 +51424,7 @@ func (q *optSched) wake() {
 func defaultServeOptimizePolicy() OptimizePolicy {
 	return OptimizePolicy{AuthPolicy: AuthPolicy{Order: "newest", MaxDepth: 2, MaxBases: 2, MinSaving: 0.10, Candidates: 4,
 		AllowRep: true, AllowDelta: true, Workers: 2, Apply: true}, Profile: "mixed", Algorithm: "global",
-		Discovery: "region", AnchorBytes: 8, Locality: []int{0, 32, 256}}
+		Discovery: "region", AnchorBytes: 8, Locality: []int{rgDefaultLocality}}
 }
 
 // attach starts recording commits; until a first slice covers it, the whole
@@ -51639,6 +51640,11 @@ func (q *optSched) finish(scopes []optScope, whole bool, out optOutcome, took ti
 	q.running = false
 	q.st.Slices++
 	q.st.Last = rep
+	if out == optDeferred {
+		q.deferrals++
+	} else {
+		q.deferrals = 0
+	}
 	now := q.now()
 	q.st.MaxWaited = max(q.st.MaxWaited, rep.Waited)
 	clearFam := func(m map[optScope]*optFamily, sc optScope, f *optFamily) {
@@ -51710,6 +51716,21 @@ func (q *optSched) status() OptSchedStatus {
 	return st
 }
 
+// optAnalyzeSlices is how many deferred slices in a row may leave the partial plan unpublished.
+const optAnalyzeSlices = 4
+
+// slicePolicy is the next slice's policy. Every slice rebuilds the graph and reads back the cached analysis, so work
+// that outlasts one budget continues with a doubled one (at most 8x), and the first slices of such a run only
+// analyse (OptimizePolicy.analyze); a longer run publishes what it has, as an endless backlog must still converge.
+func (q *optSched) slicePolicy() OptimizePolicy {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	pol := q.pol
+	pol.lean, pol.analyze = true, q.deferrals < optAnalyzeSlices
+	pol.WorkBudget <<= min(q.deferrals, 3)
+	return pol
+}
+
 // optimizeDue runs one slice if work is due, then a reclaiming pass when the
 // slice converged after changing records.
 func (r *maintRunner) optimizeDue(ctx context.Context) bool {
@@ -51728,7 +51749,7 @@ func (r *maintRunner) optimizeDue(ctx context.Context) bool {
 		q.mu.Unlock()
 		return true
 	}
-	pol := q.pol
+	pol := q.slicePolicy()
 	if !whole {
 		pol.scopes = scopes
 	}
@@ -113987,7 +114008,7 @@ func runAuthority(args []string) {
 	profile := fs.String("profile", "mixed", "optimize: archive, mixed or hot (read weight, read budget and depth defaults)")
 	readWeight := fs.Float64("read-weight", 0, "optimize: retained bytes one modeled microsecond of a content's sparse cold read is worth (0: the profile's)")
 	readBudget := fs.Float64("read-budget", 0, "optimize: modeled sparse read at most this multiple of the content's CDC read (0: the profile's)")
-	locality := fs.String("locality", "0,32,256", "optimize: COPY locality slacks to generate programs with (0 = the plain matcher)")
+	locality := fs.String("locality", strconv.Itoa(rgDefaultLocality), "optimize: COPY locality slacks to generate programs with, comma-separated (0 = the plain matcher); the first also verifies shortlists")
 	algorithm := fs.String("algorithm", "global", "optimize: global, local (the sequential rule on the same candidates), oracle or current")
 	pareto := fs.String("pareto", "", "optimize: comma-separated read weights of a frontier reported beside the plan")
 	cands := fs.Int("candidates", 4, "migrate/optimize: trial bases per target (max 8)")
@@ -114415,6 +114436,9 @@ type OptimizePolicy struct {
 	WorkBudget int64      `json:"work_budget,omitempty"`
 	scopes     []optScope // DF27: the union of these families (with Bucket and Prefix unset)
 	yield      func()     // DF27: called before each unit of fresh analysis (scheduled slices yield to S3 requests)
+	// DF125, scheduled slices: lean leaves out what only a report reads (the CDC, current and local-rule states);
+	// analyze returns once a work budget cut the analysis short, without solving or publishing the partial plan.
+	lean, analyze bool
 }
 
 // rgProfiles are operating points, not universal constants: see testing-harnesses/next/b6.
@@ -114459,7 +114483,7 @@ func (p OptimizePolicy) norm() OptimizePolicy {
 		p.MinGain = 0.01
 	}
 	if p.Locality == nil {
-		p.Locality = []int{0, 32, 256} // the B6 sweep: 32 never cost bytes, 256 paid on text histories
+		p.Locality = []int{rgDefaultLocality}
 	}
 	if p.Algorithm == "" {
 		p.Algorithm = "global"
@@ -115306,7 +115330,7 @@ func (e *rgEval) lift(part []int32, budget int64) bool {
 			if e.evals-start > budget {
 				return false
 			}
-			if o == e.sel[v] || !e.allowed(v, o) || len(e.users[v]) == 0 || !math.IsInf(e.try(v, o), 1) {
+			if o == e.sel[v] || !e.allowed(v, o) || len(e.users[v]) == 0 || !e.infeasible(v, o) {
 				continue
 			}
 			j0 := e.objective()
@@ -115332,7 +115356,7 @@ func (e *rgEval) lift(part []int32, budget int64) bool {
 						}
 						e.set(u, ou)
 						if e.nodeOK(u) {
-							if j := e.objective(); j < bestJ {
+							if j := e.objectiveBelow(bestJ); j < bestJ {
 								bestJ, bestO = j, ou
 							}
 						}
@@ -115513,6 +115537,35 @@ func (e *rgEval) objective() float64 {
 		j += p.SurvivorWeight * float64(e.surv.bytes)
 	}
 	return j
+}
+
+// objectiveBelow is objective() when that is below limit, else +Inf. Read prices are not negative, so storage plus
+// the reads priced so far bounds the objective from below: a selection is given up as soon as that bound reaches
+// the limit, and the reads it left unpriced stay dirty (DF125: most combinations lose on storage alone).
+func (e *rgEval) objectiveBelow(limit float64) float64 {
+	p := e.g.pol
+	if p.JointPlacement || p.ReadWeight <= 0 && p.WholeWeight <= 0 {
+		return e.objective()
+	}
+	fixed := float64(e.bytes) + p.MigrationWeight*float64(e.writes)
+	if e.surv != nil {
+		fixed += p.SurvivorWeight * float64(e.surv.bytes)
+	}
+	const slack = 1e-3 // rsum is kept by adding and subtracting: its rounding must not cut a tie
+	for {
+		if fixed+p.ReadWeight*e.rsum+p.WholeWeight*e.wsum >= limit+slack {
+			return math.Inf(1)
+		}
+		n := len(e.dirty)
+		if n == 0 {
+			return e.objective()
+		}
+		v := e.dirty[n-1]
+		e.dirty, e.queued[v] = e.dirty[:n-1], false
+		if !e.rcOK[v] {
+			e.readCost(v)
+		}
+	}
 }
 
 // ---- read model ----------------------------------------------------------------
@@ -116874,9 +116927,9 @@ func (g *rgGraph) generate(ctx context.Context) error {
 	g.disc.ExtractSeconds = time.Since(tx).Seconds()
 	comp := newCompressor(!pol.PriceCurrentStorage)
 	if pol.AllowDelta {
-		// DF28: shortlists are verified a block of targets ahead, base-major (warmVerify). A work budget
-		// spends in target order, so a bounded pass keeps the target-by-target path.
-		warm := region && pol.discover == nil && pol.WorkBudget == 0 && !pol.noWarmVerify
+		// DF28: shortlists are verified a block of targets ahead, base-major (warmVerify). A work budget spends in
+		// target order; warmVerify then stops at the targets the rest of it will not reach (DF125).
+		warm := region && pol.discover == nil && !pol.noWarmVerify
 		blockEnd := 0
 		for i, v := range eligible {
 			if err := ctx.Err(); err != nil {
@@ -117527,7 +117580,7 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 		}
 		loc := g.pol.Locality[k]
 		ops, ok := g.vops[v][j.bases[0]]
-		if j.sub != 'm' || !ok || loc != 0 {
+		if j.sub != 'm' || !ok || loc != g.verifyLocality() {
 			if j.pre != nil && j.pre[k] != nil {
 				ops = j.pre[k]
 			} else {
@@ -117686,10 +117739,10 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 					return err
 				}
 				ops, ok := g.vops[v][u]
-				if !ok || loc != 0 {
+				if !ok || loc != g.verifyLocality() {
 					ops = x.MatchLocal(target, loc)
 				}
-				if loc == 0 {
+				if loc == g.verifyLocality() {
 					best = ops
 				}
 				if err := enc(emit, []xdSrc{{un.sha, b}}, []int32{u}, ops, loc, false); err != nil {
@@ -118849,7 +118902,22 @@ func (g *rgGraph) currentSel() []int32 {
 }
 
 // try evaluates setting v to o: the objective change, or +Inf when infeasible (the move is undone).
-func (e *rgEval) try(v, o int32) float64 {
+func (e *rgEval) try(v, o int32) float64 { return e.tryBelow(v, o, math.Inf(1)) }
+
+// infeasible reports whether try(v, o) would be +Inf, without pricing the move.
+func (e *rgEval) infeasible(v, o int32) bool {
+	old := e.sel[v]
+	if old == o {
+		return false
+	}
+	e.set(v, o)
+	ok := e.feasible(v)
+	e.set(v, old)
+	return !ok
+}
+
+// tryBelow is try for a caller that takes only a change below limit: any other change may read +Inf.
+func (e *rgEval) tryBelow(v, o int32, limit float64) float64 {
 	old := e.sel[v]
 	if old == o {
 		return 0
@@ -118858,7 +118926,7 @@ func (e *rgEval) try(v, o int32) float64 {
 	e.set(v, o)
 	d := math.Inf(1)
 	if e.feasible(v) {
-		d = e.objective() - j0
+		d = e.objectiveBelow(j0+limit) - j0
 	}
 	e.set(v, old)
 	return d
@@ -118898,7 +118966,7 @@ func (e *rgEval) localSearch(part []int32, budget int64) {
 				if o == e.sel[v] || !e.allowed(v, o) {
 					continue
 				}
-				if d := e.try(v, o); d < bestD {
+				if d := e.tryBelow(v, o, bestD); d < bestD {
 					bestD, bestO = d, o
 				}
 			}
@@ -118942,7 +119010,7 @@ func (e *rgEval) cascade(part []int32, budget int64) bool {
 			if o == e.sel[v] || opt.kind != rgDelta || !e.allowed(v, o) {
 				continue
 			}
-			if !math.IsInf(e.try(v, o), 1) {
+			if !e.infeasible(v, o) {
 				continue
 			}
 			for _, b := range opt.bases {
@@ -118960,7 +119028,7 @@ func (e *rgEval) cascade(part []int32, budget int64) bool {
 					if e.depth(b) < e.g.pol.MaxDepth {
 						e.set(v, o)
 						if e.feasible(v) && e.feasible(b) {
-							if j := e.objective(); j < bestJ {
+							if j := e.objectiveBelow(bestJ); j < bestJ {
 								bestJ, bestB = j, bo
 							}
 						}
@@ -119025,7 +119093,7 @@ func (e *rgEval) jointMoves(part []int32, budget int64) bool {
 					if o == e.sel[v] || opt.kind == rgCDC || !e.allowed(v, o) {
 						continue
 					}
-					if d := e.try(v, o); d < bj {
+					if d := e.tryBelow(v, o, bj); d < bj {
 						bv, bo, bj = v, o, d
 					}
 				}
@@ -119342,7 +119410,7 @@ func (e *rgEval) oracle(part []int32, limit int64) bool {
 	var rec func(k int)
 	rec = func(k int) {
 		if k == len(part) {
-			if j := e.objective(); j < bestJ-1e-6 && e.feasibleAll(part) {
+			if j := e.objectiveBelow(bestJ); j < bestJ-1e-6 && e.feasibleAll(part) {
 				bestJ = j
 				copy(best, e.sel)
 			}
@@ -120179,6 +120247,14 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	rep.Encodes, rep.EncodeSeconds = g.encs, float64(g.encNS)/1e9
 	rep.SkippedTargets = g.skipped
 	rep.WorkBytes, rep.Deferred = g.work, g.deferred
+	if pol.analyze && g.deferred > 0 && g.pc != nil && g.pc.st.Written > 0 && g.pc.st.Skipped == 0 {
+		// The finished analysis is cached, so the continuation reads it back and only the complete plan is solved
+		// and published: a partial plan costs a solve, and records the next slice replaces.
+		g.pc.finish(false)
+		st := g.pc.st
+		rep.Reuse, rep.Seconds = &st, time.Since(t0).Seconds()
+		return rep, ctx.Err()
+	}
 	g.markSurvivors()
 	g.partition()
 	// CDC reads anchor the read budget: price each live node's CDC option alone.
@@ -120205,14 +120281,19 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	for _, p := range g.parts {
 		rep.LargestPartition = max(rep.LargestPartition, len(p))
 	}
-	rep.CDCOnly = ec.state("cdc", true)
 	t1 := time.Now()
-	cur, _ := g.solve("current", pol.ReadWeight)
-	rep.Current = cur.state("current", true)
-	loc, _ := g.solve("local", pol.ReadWeight)
-	rep.Local = loc.state("local", true)
+	if !pol.lean {
+		rep.CDCOnly = ec.state("cdc", true)
+		t1 = time.Now()
+		cur, _ := g.solve("current", pol.ReadWeight)
+		rep.Current = cur.state("current", true)
+		loc, _ := g.solve("local", pol.ReadWeight)
+		rep.Local = loc.state("local", true)
+	}
 	e, oracled := g.solve(pol.Algorithm, pol.ReadWeight)
-	rep.Planned = e.state(pol.Algorithm, true)
+	if !pol.lean {
+		rep.Planned = e.state(pol.Algorithm, true)
+	}
 	rep.Evals = e.evals
 	if pol.Algorithm != "current" && pol.Algorithm != "local" {
 		rep.Blocked = g.releaseGaps(e)
@@ -120272,10 +120353,12 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 		st := g.pc.st
 		rep.Reuse = &st
 	}
-	var ms runtime.MemStats
-	runtime.GC()
-	runtime.ReadMemStats(&ms)
-	rep.HeapMiB = int(ms.HeapAlloc >> 20) // live: the graph, its options and the caches are still referenced
+	if !pol.lean {
+		var ms runtime.MemStats
+		runtime.GC()
+		runtime.ReadMemStats(&ms)
+		rep.HeapMiB = int(ms.HeapAlloc >> 20) // live: the graph, its options and the caches are still referenced
+	}
 	rep.Seconds = time.Since(t0).Seconds()
 	return rep, ctx.Err()
 }
@@ -120501,17 +120584,17 @@ type rgPlanCache struct {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "d5346f42fc0117b7dd5a8c29d0978c9ddd91874ec274ec619d4dc26274a3546f",
-	'D': "c0f2545202270962cbc7ec816973f5a01b456767d512f1d3f81a56cdf3bfa866",
-	'E': "c0f2545202270962cbc7ec816973f5a01b456767d512f1d3f81a56cdf3bfa866",
+	'C': "b0cda3a6c6b2e9af0c427d32e5af208b436d12438a0c810128703ffa54d89c0f",
+	'D': "14c21d5ffe0d2125f2fd8cb73a5d74d532211ab723530a3b941b2878ef626832",
+	'E': "14c21d5ffe0d2125f2fd8cb73a5d74d532211ab723530a3b941b2878ef626832",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
-	'P': "8fbb658a5b323bce19f9521849462989c08b4bd5aa1d718263a77a3995333b94",
-	'R': "9119999f968747f12c76ac7eabd19226bc6bbd6c08d6a3cdb9550f57f8fceeb9",
-	'S': "6188456ee86d01cf8f56fff4964db83676f9d645486b64ca697e438e6d2e94ed",
+	'O': "a60b37715c286f2351495d9abe6ac66d7429756da7e4866496118ef55dc05e41",
+	'P': "a60b37715c286f2351495d9abe6ac66d7429756da7e4866496118ef55dc05e41",
+	'R': "e8e9c4e824954e6f5b9521670550094bb33eb7289f102affd2bd0d032f09ce5a",
+	'S': "b64519d3349c78491906e96f354322ccebda1e2ba51258279a136e89cefad946",
 	'Z': "",
 }
 
@@ -120521,7 +120604,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "29d318dc43f701e801d7f96169ca8a765f395be7ec5909a2d53c674046bef740"
+const rgProducerSource = "365a4d4c6c258f2f2319ab4a7e4973d8d1367c047fc00536ea49ea91f673cce4"
 
 // END rgProducerSource
 
@@ -122761,10 +122844,16 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 	need := map[int32][]int32{}
 	trial := map[int32][]int32{} // DF43: base -> targets whose memOptsPar trials are matched here
 	var long []rgLongTarget      // DF53: targets whose singles verifyShortlist will choose
+	var ahead int64              // DF125: what the targets so far will spend of a work budget
 	for _, v := range block {
 		nd := g.nodes[v]
 		cands := g.regionRank(v, byKey)
 		g.preRank[v] = cands
+		if b := g.pol.WorkBudget; b > 0 {
+			if ahead += g.pairWork(v, cands); g.work+ahead > b {
+				break // the budget ends before this target: its pairs would be matched and thrown away
+			}
+		}
 		// A target with at most Candidates ranked bases takes every one of them as a single (verifyShortlist
 		// verifies only longer rankings), so its trials are known here; a longer ranking's singles are not.
 		if nd.size <= authWindowMin && len(cands) <= g.pol.Candidates {
@@ -122818,7 +122907,7 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 	// estimates the pass above made (rgPickSingles). Predict them, then match their trials base-major in a second
 	// pass, one index per base, instead of one per target through the shared cache. A prediction is a work plan
 	// only: memOptsPar matches any trial it does not find, so a wrong one costs work, never a different option.
-	if len(long) == 0 || g.pol.WorkBudget > 0 || len(locs) == 0 {
+	if len(long) == 0 || len(locs) == 0 {
 		return
 	}
 	var bases2 []int32
@@ -122839,6 +122928,38 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 		}
 	}
 	g.warmPass(m, prm, tables, bases2, nil, trial2)
+}
+
+// pairWork is about what target v's fresh estimates and trials will spend of a work budget (spend's units).
+func (g *rgGraph) pairWork(v int32, cands []rsCand) (n int64) {
+	nd := g.nodes[v]
+	if nd.size > authWindowMin {
+		return 0
+	}
+	var est *rgEstimates
+	verify := 0
+	if len(cands) > g.pol.Candidates && g.rs.p.Verify > 0 {
+		if g.pc != nil && nd.canon == nil && !nd.deep {
+			est = g.estimates(v)
+		}
+		verify = rgVerifyWidth(len(cands), g.rs.p.Verify, g.pol.Candidates)
+	}
+	for k, c := range cands[:max(verify, min(len(cands), g.pol.Candidates))] {
+		pair := nd.size + g.nodes[c.u].size
+		if k < verify {
+			known := false
+			if est != nil {
+				_, known = est.m[g.estKey([]int32{c.u})]
+			}
+			if !known {
+				n += pair
+			}
+		}
+		if k < g.pol.Candidates && !g.pairCached(v, c.u) {
+			n += pair
+		}
+	}
+	return n
 }
 
 // rgLongTarget is a block target whose ranking is longer than Candidates and whose shortlist will be verified.
@@ -122893,8 +123014,8 @@ func (g *rgGraph) predictSingles(m *authMigrator, lt rgLongTarget) []int32 {
 }
 
 // warmPass builds each base's index once, privately, estimates the verify programs of need[base] and matches
-// every locality's trial program of trial[base]; then records them (preEst, preOps) in base order. A loc-0 trial
-// whose verify program the graph holds reuses it (Match is MatchLocal at locality 0).
+// every locality's trial program of trial[base]; then records them (preEst, preOps) in base order. A trial at
+// the verify locality whose program the graph holds reuses it.
 func (g *rgGraph) warmPass(m *authMigrator, prm dwDcoreParams, tables *dwDcoreTables, bases []int32, need, trial map[int32][]int32) {
 	locs := g.pol.Locality
 
@@ -122903,7 +123024,7 @@ func (g *rgGraph) warmPass(m *authMigrator, prm dwDcoreParams, tables *dwDcoreTa
 	tri := make([][][]dwDcoreOp, len(bases))
 	triP := make([][][]rgProgOp, len(bases)) // DF53 pass 2: locality > 0 trials, compact
 	var triBytes atomic.Int64
-	triEst := make([][]int64, len(bases)) // estimates of the locality-0 trials (verifyShortlist's refinement asks for the best)
+	triEst := make([][]int64, len(bases)) // estimates of the verify-locality trials (verifyShortlist's refinement asks for the best)
 	gaps := make([]int, len(bases))
 	rgParallel(len(bases), g.planWorkers(), func(i int) {
 		u := bases[i]
@@ -122936,7 +123057,7 @@ func (g *rgGraph) warmPass(m *authMigrator, prm dwDcoreParams, tables *dwDcoreTa
 			if err != nil {
 				continue
 			}
-			ops := x.Match(target)
+			ops := x.MatchLocal(target, g.verifyLocality())
 			res[i][k], ok[i][k] = rgPreEst{dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est, ops}, true
 		}
 		tri[i], triEst[i] = make([][]dwDcoreOp, len(trial[u])*len(locs)), make([]int64, len(trial[u]))
@@ -122950,13 +123071,13 @@ func (g *rgGraph) warmPass(m *authMigrator, prm dwDcoreParams, tables *dwDcoreTa
 			}
 			for l, loc := range locs {
 				var ops []dwDcoreOp
-				if pe, ok := g.preEst[[2]int32{v, u}]; ok && loc == 0 && need == nil {
+				if pe, ok := g.preEst[[2]int32{v, u}]; ok && loc == g.verifyLocality() && need == nil {
 					ops = pe.ops // pass 2: the verify program of pass 1 (read only while workers run)
 				} else {
 					ops = x.MatchLocal(target, loc)
 				}
 				tri[i][k*len(locs)+l] = ops
-				if loc == 0 {
+				if loc == g.verifyLocality() {
 					triEst[i][k] = dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est
 				}
 			}
@@ -122970,7 +123091,7 @@ func (g *rgGraph) warmPass(m *authMigrator, prm dwDcoreParams, tables *dwDcoreTa
 		triP[i] = make([][]rgProgOp, len(tri[i]))
 		var n int64
 		for q, ops := range tri[i] {
-			if ops != nil && locs[q%len(locs)] != 0 {
+			if ops != nil && locs[q%len(locs)] != g.verifyLocality() {
 				triP[i][q], tri[i][q] = rgCompact(ops), nil
 				n += int64(len(triP[i][q])) * 16
 			}
@@ -123003,7 +123124,7 @@ func (g *rgGraph) warmPass(m *authMigrator, prm dwDcoreParams, tables *dwDcoreTa
 				if l == 0 {
 					g.preFor[v] = append(g.preFor[v], u)
 				}
-				if _, ok := g.preEst[[2]int32{v, u}]; !ok && loc == 0 {
+				if _, ok := g.preEst[[2]int32{v, u}]; !ok && loc == g.verifyLocality() {
 					g.preEst[[2]int32{v, u}] = rgPreEst{triEst[i][k], ops}
 				}
 			}
@@ -123096,6 +123217,20 @@ func (g *rgGraph) pairCached(v, u int32) bool {
 
 // rgVerifyWidth is how many of a long ranking's candidates verifyShortlist estimates.
 func rgVerifyWidth(n, verify, candidates int) int { return min(n, max(verify, candidates)) }
+
+// rgDefaultLocality is the COPY locality slack a pair's program is generated with (DF125). The planner used to
+// encode every pair at 0, 32 and 256 and let the solver choose. On two release histories one program at 32 gives
+// the same planned bytes and objective within 0.2%, with a third of the trial envelopes and of their cached
+// layouts, and its probe stride (DF94) makes it the cheaper match as well. Further slacks remain -locality's choice.
+const rgDefaultLocality = 32
+
+// verifyLocality is the slack estimates are matched with: a trial at the same slack reuses the program.
+func (g *rgGraph) verifyLocality() int {
+	if len(g.pol.Locality) == 0 {
+		return 0
+	}
+	return g.pol.Locality[0]
+}
 
 // rgPickSingles is verifyShortlist's choice of singles, a pure function of the ranking, the estimates of the first
 // rgVerifyWidth candidates of a long ranking (math.MaxInt64: not usable) and the no-base estimate e0. It returns the
@@ -123217,7 +123352,7 @@ func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCa
 		}
 		if b, ok := src(u); ok {
 			if x, err := m.idx.get(g.nodes[u].sha, b, prm); err == nil {
-				ops := x.Match(target)
+				ops := x.MatchLocal(target, g.verifyLocality())
 				est[k] = dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est
 				if g.vops[v] == nil {
 					g.vops[v] = map[int32][]dwDcoreOp{}
@@ -123283,7 +123418,7 @@ func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCa
 			if err != nil {
 				break
 			}
-			ops0 = x.Match(target)
+			ops0 = x.MatchLocal(target, g.verifyLocality())
 			e = dwDcoreEstimateProgram(ops0, dwDcoreEstimateOpts{}).Est
 			ds.Verified++
 			est0.set(g, e, bases...)
@@ -123300,7 +123435,7 @@ func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCa
 		if x != nil { // (a cached option list for the set makes these unused; they are dropped with the target)
 			pre := make([][]dwDcoreOp, len(g.pol.Locality))
 			for l, loc := range g.pol.Locality {
-				if loc == 0 {
+				if loc == g.verifyLocality() {
 					pre[l] = ops0
 				} else {
 					pre[l] = x.MatchLocal(target, loc)
