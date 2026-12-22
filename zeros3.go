@@ -97,58 +97,58 @@ import (
 //        1    Package overview, imports, constants, and shared utilities
 //      625    Content-defined chunking (CDC)
 //      902    Content-addressed chunk storage (CAS)
-//     3011    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11763    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    15075    Small-object segments (inline manifests, store level 11)
-//    16799    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    17573    Manifests (immutable, JSON)
-//    19302    Visibility journal (append-only, checksummed)
-//    21876    Store: format, namespace, and object CRUD
-//    22743    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    29369    Version history/restore, history pruning, ListObjectsV2
-//    30191    SigV4 authentication (header and presigned-URL)
-//    31466    Request payload checksums and S3-shaped XML error/response types
-//    32191    HTTP routing and S3 operation handlers
-//    33058    Conditional operations (PUT/GET/HEAD preconditions)
-//    34570    CopyObject
-//    34856    Multipart upload
-//    36846    Stats and reachability scanning
-//    41528    Verify
-//    42407    Store locking and safe offline GC
-//    42739    Offline compaction (`zeros3 compact`)
-//    44462    Pack reclamation and repacking (`zeros3 repack`)
-//    46802    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    47262    Online maintenance: epochs, pins, live GC and repack (B4)
-//    51667    Optimization scheduling: dirty families, bounded slices (DF27)
-//    52326    Physical tiers: status and pack movement (`zeros3 tier`)
-//    52839    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    54072    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    58507    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    61803    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    62785    Delta sync client, credentials, and parallel transfer
-//    67408    Bulk logical-chunk transport (v2)
-//    68349    Recursive directory sync
-//    69308    Remote replication (`zeros3 replicate`)
-//    70689    Peer-assisted corruption repair (`zeros3 repair`)
-//    71664    Namespace (prefix/bucket) replication
-//    74595    Copy-on-write namespace fork (`zeros3 fork`)
-//    74803    Snapshots and restore
-//    77359    Structural diff and inspect (introspection)
-//    80015    Portable snapshot bundles (`zeros3 bundle`)
-//    81859    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    82739    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   102780    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   116348    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   124684    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   125821    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   127258    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   128490    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   129945    Verified decoded-window cache (B9)
-//   132231    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   133587    Windowed and estimated similarity deltas (extracted dcore)
-//   135846    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   144011    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   150283    CLI dispatch, HTTP server/startup, and main
+//     3033    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11785    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    15097    Small-object segments (inline manifests, store level 11)
+//    16821    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    17595    Manifests (immutable, JSON)
+//    19324    Visibility journal (append-only, checksummed)
+//    21898    Store: format, namespace, and object CRUD
+//    22765    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    29391    Version history/restore, history pruning, ListObjectsV2
+//    30213    SigV4 authentication (header and presigned-URL)
+//    31488    Request payload checksums and S3-shaped XML error/response types
+//    32213    HTTP routing and S3 operation handlers
+//    33080    Conditional operations (PUT/GET/HEAD preconditions)
+//    34592    CopyObject
+//    34878    Multipart upload
+//    36868    Stats and reachability scanning
+//    41550    Verify
+//    42429    Store locking and safe offline GC
+//    42761    Offline compaction (`zeros3 compact`)
+//    44484    Pack reclamation and repacking (`zeros3 repack`)
+//    46824    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    47284    Online maintenance: epochs, pins, live GC and repack (B4)
+//    51689    Optimization scheduling: dirty families, bounded slices (DF27)
+//    52348    Physical tiers: status and pack movement (`zeros3 tier`)
+//    52861    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    54094    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    58529    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    61825    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    62807    Delta sync client, credentials, and parallel transfer
+//    67430    Bulk logical-chunk transport (v2)
+//    68371    Recursive directory sync
+//    69330    Remote replication (`zeros3 replicate`)
+//    70711    Peer-assisted corruption repair (`zeros3 repair`)
+//    71686    Namespace (prefix/bucket) replication
+//    74617    Copy-on-write namespace fork (`zeros3 fork`)
+//    74825    Snapshots and restore
+//    77381    Structural diff and inspect (introspection)
+//    80037    Portable snapshot bundles (`zeros3 bundle`)
+//    81881    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    82761    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   102802    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   116370    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   124706    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   125843    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   127280    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   128512    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   129967    Verified decoded-window cache (B9)
+//   132253    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   133609    Windowed and estimated similarity deltas (extracted dcore)
+//   135868    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   144033    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   150305    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -2171,6 +2171,26 @@ type chunkSink interface {
 	Abort()
 }
 
+// newArrivalSink is the sink for chunks a native client uploads by themselves
+// (sync, replication): about size bytes of verified chunks that one request
+// makes durable together. They take the route the same bytes would take as an
+// object (a segment commit, a pack, else loose files), so one upload costs one
+// file and fsync instead of one per chunk, and maintenance has nothing to read
+// back and pack later. As before, the request answers only after Flush.
+func (s *Store) newArrivalSink(size int64) chunkSink {
+	switch opt := (ingestOptions{size: size}); {
+	case s.segFor(opt):
+		return s.newSegSink()
+	case s.segmentsEnabled() && s.packFor(opt):
+		// What a full loose batch would have published before a transfer broke
+		// off stays published, so a retry negotiates only the rest.
+		p := s.newPackSink(size)
+		p.fill = int64(casBatchMaxBytes)
+		return p
+	}
+	return looseSink{s.newCASBatch()}
+}
+
 type looseSink struct{ b *casBatch }
 
 func (l looseSink) Put(sum [32]byte, chunk []byte) error {
@@ -2205,6 +2225,8 @@ type packSink struct {
 	// flushMin is the least new content for which Flush publishes the last
 	// partial pack; below it the chunks go loose.
 	flushMin int64
+	// fill, when positive, publishes a pack at this size instead of directPackTarget.
+	fill int64
 	// stream is the declared length of the CDC stream ingestStream feeds the
 	// sink (0: not such a stream); offered counts the bytes offered to Put.
 	// Once no record is staged and what remains of the stream cannot reach
@@ -2291,7 +2313,7 @@ func (p *packSink) put(sum [32]byte, chunk, payload []byte, codec byte) error {
 		p.cur.Add(sum, chunk)
 	}
 	p.pending[sum] = struct{}{}
-	if !p.hold && p.cur.LogicalBytes() >= directPackTarget {
+	if !p.hold && p.cur.LogicalBytes() >= cmp.Or(p.fill, directPackTarget) {
 		return p.publish()
 	}
 	return nil
@@ -63515,7 +63537,7 @@ func (srv *Server) handleNativeStream(w http.ResponseWriter, r *http.Request, ch
 		return
 	}
 	defer finish()
-	batch := srv.store.newCASBatch()
+	batch := srv.store.newArrivalSink(r.ContentLength)
 	defer batch.Abort()
 	fail := func(err error) {
 		// Every staged record has already passed its signed transport
@@ -63539,7 +63561,7 @@ func (srv *Server) handleNativeStream(w http.ResponseWriter, r *http.Request, ch
 			fail(err)
 			return
 		}
-		if _, err := batch.add(record.sum, data); err != nil {
+		if err := batch.Put(record.sum, data); err != nil {
 			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
 			return
 		}
@@ -67817,12 +67839,12 @@ type syncBulkUploadResponse struct {
 }
 
 // handleBulkUpload parses the frame incrementally: one chunk is verified
-// against its digest and staged in a casBatch before the next is read. Full
-// batches publish as they fill and stay as ordinary unreachable CAS content
-// after a later framing or request-checksum failure (exactly like a failed
-// streaming PUT); the last partial batch is published only after the whole
-// signed body has been consumed and its checksums verified, and success is
-// acknowledged only after that publication is durable.
+// against its digest and staged in the arrival sink before the next is read.
+// What a full pack or loose batch has published stays as ordinary unreachable
+// CAS content after a later framing or request-checksum failure (exactly like a
+// failed streaming PUT); the rest is published only after the whole signed body
+// has been consumed and its checksums verified, and success is acknowledged only
+// after that publication is durable.
 func (srv *Server) handleBulkUpload(w http.ResponseWriter, r *http.Request, rawPath string, check payloadCheck) {
 	if r.ContentLength > bulkMaxFrameBytes {
 		writeSyncError(w, http.StatusBadRequest, "BatchTooLarge", "upload exceeds the maximum bulk frame size")
@@ -67855,7 +67877,7 @@ func (srv *Server) handleBulkUpload(w http.ResponseWriter, r *http.Request, rawP
 		return
 	}
 	scratch := make([]byte, maxSyncChunkBytes)
-	batch := srv.store.newCASBatch()
+	batch := srv.store.newArrivalSink(r.ContentLength)
 	defer batch.Abort()
 	var chunks int
 	for {
@@ -67868,7 +67890,7 @@ func (srv *Server) handleBulkUpload(w http.ResponseWriter, r *http.Request, rawP
 			return
 		}
 		fireTestHook(hookBeforeChunkWrite)
-		if _, err := batch.add(rec.sum, rec.payload); err != nil {
+		if err := batch.Put(rec.sum, rec.payload); err != nil {
 			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
 			return
 		}
@@ -122877,7 +122899,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "d40090655bf73b19710dfd7e3d473fc9f6cebfd21949d42ffa2e0693f119d1c8"
+const rgProducerSource = "79b4831dc5cafc19c6e24ff576671739673e69877cf7148efa34c812c62dfeb6"
 
 // END rgProducerSource
 

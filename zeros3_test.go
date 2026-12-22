@@ -99,14 +99,14 @@ import (
 //    32624    Adaptive pack compression (codec 1, DEFLATE)
 //    33691    Scalable packed-chunk locator (sorted immutable levels)
 //    34177    Z2-07: bulk logical-chunk transport (v2)
-//    35641    Hot/warm/cold physical pack tiers
-//    36427    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
-//    37182    Z2-10: content-aware tier policy and rebalance
-//    38229    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
-//    38916    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
-//    40386    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
-//    41740    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
-//    43163    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
+//    35657    Hot/warm/cold physical pack tiers
+//    36443    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
+//    37198    Z2-10: content-aware tier policy and rebalance
+//    38254    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
+//    38941    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
+//    40411    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
+//    41765    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
+//    43188    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
 // =============================================================================
 
 // TestMain makes the whole suite hermetic against the
@@ -35473,7 +35473,23 @@ func TestBulkReplicate_InterruptedTransferResumesThroughNegotiation(t *testing.T
 	if dst.cnt.n("POST "+zeros3SyncCommitPath) != 0 {
 		t.Fatal("commit must not be attempted")
 	}
-	published := packTestStats(t, dst.srv.store).LooseChunkCount
+	// The object's chunks the destination holds, whatever file they are in.
+	held := func() (n int) {
+		_, man, err := src.srv.store.HeadObject("src", "obj.bin")
+		if err != nil {
+			t.Fatal(err)
+		}
+		seen := map[string]bool{}
+		for _, c := range man.Chunks {
+			sum, _ := decodeHexSHA256(c.SHA256)
+			if _, err := dst.srv.store.casStat(sum); err == nil && !seen[c.SHA256] {
+				n++
+			}
+			seen[c.SHA256] = true
+		}
+		return n
+	}
+	published := held()
 	if published == 0 {
 		t.Fatal("earlier batches should remain published in CAS")
 	}
@@ -35484,7 +35500,7 @@ func TestBulkReplicate_InterruptedTransferResumesThroughNegotiation(t *testing.T
 	if err != nil {
 		t.Fatalf("rerun: %v", err)
 	}
-	if total := packTestStats(t, dst.srv.store).LooseChunkCount; stats.UniqueChunksUploaded+published != total {
+	if total := held(); stats.UniqueChunksUploaded+published != total {
 		t.Fatalf("rerun uploaded %d chunks with %d already published, destination holds %d", stats.UniqueChunksUploaded, published, total)
 	}
 	if stats.UploadedBytes >= int64(len(body)) || stats.UniqueChunksUploaded >= stats.TotalChunks {
@@ -38018,11 +38034,15 @@ func TestTierRebalance_RefusesUnsafeStates(t *testing.T) {
 		dir := tierMixedStore(t)
 		s, _ := OpenStore(dir)
 		var victim string
-		current := manifestSums(t, s, "site", "app.js")
+		rr, err := s.computeReachability(false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		live := rr.liveSet()
 		for _, p := range s.packSnap().packs { // the first one whose first record, damaged below, is live
 			if _, entries, err := loadPackFile(p.path); err != nil {
 				t.Fatal(err)
-			} else if slices.Contains(current, entries[0].sha) {
+			} else if live.has(entries[0].sha) && !s.chunkRetired(entries[0].sha) {
 				victim = p.path
 				break
 			}

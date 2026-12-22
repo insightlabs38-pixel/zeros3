@@ -233,6 +233,7 @@ func TestDF130StagedDamage(t *testing.T) {
 // fence, after which new raw packs are rooted, both kinds read exactly, and the
 // DF127 build refuses the store by name without changing it.
 func TestDF130MigrationAndOldBuild(t *testing.T) {
+	g1CDCSpecific(t, "layout") // counts the packs and loose files of the upload itself
 	useProductionLayout(t)
 	t.Setenv("ZEROS3_PACK_FORMAT", "2")
 	dir := t.TempDir()
@@ -292,6 +293,7 @@ func TestDF130MigrationAndOldBuild(t *testing.T) {
 // more pack, not a loose file per chunk; only a remainder below
 // directPackMediumFlushMin is stored loose.
 func TestDF130LastPack(t *testing.T) {
+	g1CDCSpecific(t, "layout") // counts the packs and loose files of the upload itself
 	useProductionLayout(t)
 	old := directPackTarget
 	directPackTarget = 8 << 20
@@ -390,4 +392,54 @@ func TestDF130ImportCreatesPackedStore(t *testing.T) {
 	}
 	bundleRestoreCheck(t, dir, snap, bodies)
 
+}
+
+// TestDF130ArrivalsPacked: chunks a native client uploads by themselves share
+// one pack (or segment batch) per request instead of a file each; a repeated
+// upload stores nothing twice; a damaged frame below one full batch leaves
+// nothing behind.
+func TestDF130ArrivalsPacked(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	useProductionLayout(t)
+	for _, c := range []struct{ n, size int }{{30, 100_000}, {12, 20_000}} { // a pack; a segment batch
+		var chunks [][]byte
+		for i := range c.n {
+			chunks = append(chunks, genRandomBytes(int64(1400+i), c.size))
+		}
+		n := bulkTestUploadServer(t, nil)
+		bad := bulkTestFrame(chunks...)
+		bad[len(bad)-1] ^= 1
+		if st, _ := rawBulkPost(t, n.cfg, zeros3BulkUploadPath, bad); st == 200 {
+			t.Fatal("a damaged frame was accepted")
+		}
+		for i, d := range chunks {
+			if n.has(bulkTestDesc(d)) {
+				t.Fatalf("chunk %d of a damaged frame is stored", i)
+			}
+		}
+		root := n.srv.store.root
+		p1aTmpEmpty(t, root)
+		census := func() (packs, loose int) { return len(df130Packs(t, root)), len(casLooseChunksNoVerify(root)) }
+		var before int
+		for round := range 2 {
+			mustOK(t, uploadBulkFrame(t.Context(), n.cfg, bulkTestFrame(chunks...)))
+			packs, loose := census()
+			if want := map[bool]int{true: 1, false: 0}[c.n*c.size >= 1<<20]; loose != 0 || packs != want {
+				t.Fatalf("round %d: %d packs and %d loose chunks, want %d and 0", round, packs, loose, want)
+			}
+			records := 0
+			for _, p := range n.srv.store.packSnap().packs {
+				records += p.records
+			}
+			if round == 1 && records != before {
+				t.Fatalf("a repeated upload stored %d more records", records-before)
+			}
+			before = records
+		}
+		for _, d := range chunks {
+			if got, err := n.srv.store.casRead(sha256.Sum256(d)); err != nil || !bytes.Equal(got, d) {
+				t.Fatal("an acknowledged chunk does not read back", err)
+			}
+		}
+	}
 }
