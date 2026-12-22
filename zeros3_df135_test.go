@@ -17,8 +17,8 @@ import (
 // dfPackDeflate keeps DEFLATE for the records a test's fixture packs (its assertions name that codec, or equate the
 // store with a plan priced in it).
 func dfPackDeflate(t testing.TB) {
-	packStaticRecords = false
-	t.Cleanup(func() { packStaticRecords = true })
+	packStaticRecords, packNumeric = false, false
+	t.Cleanup(func() { packStaticRecords, packNumeric = true, true })
 }
 
 // dfDenseCold makes a store without a remote write LZRC cold packs, as every store did before DF135.

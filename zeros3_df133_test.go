@@ -378,6 +378,7 @@ func df133Kind(t testing.TB, l *authLab, sum [32]byte) (*authRecord, repKind) {
 // The native life of declared sources: created from the description alone or adopted for stored objects, equal to an
 // upload in every S3 property, exact across reopen, reclaim, optimization, transfer, deletion and gc.
 func TestDF133Lifecycle(t *testing.T) {
+	dfPackDeflate(t) // numeric records make the small sequences here cheaper than a source
 	l := newAuthLab(t)
 	ps := df133Producers(t)
 	zeros, small := make([]byte, 3<<20), make([]byte, 2000)
