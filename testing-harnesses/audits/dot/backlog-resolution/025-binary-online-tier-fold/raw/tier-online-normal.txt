@@ -1,0 +1,22 @@
+=== RUN   TestDF117SharedAuthorityBaseTier
+--- PASS: TestDF117SharedAuthorityBaseTier (0.01s)
+=== RUN   TestDF117GraphTiersMatchOracle
+    zeros3_df117_test.go:420: 35 delta marks agreed with the oracle; 13 live records, 4 representation roots
+    zeros3_df117_test.go:429: pack classes: 0 incremental passes, verified against fresh classes
+    zeros3_df49_test.go:57: pack usages: 51 incremental, verified against the full walk
+--- PASS: TestDF117GraphTiersMatchOracle (0.21s)
+=== RUN   TestDF117PlacementLifecycle
+    zeros3_df117_test.go:569: 34 passes placed 8 packs
+    zeros3_df117_test.go:429: pack classes: 33 incremental passes, verified against fresh classes
+    zeros3_df49_test.go:57: pack usages: 33 incremental, verified against the full walk
+--- PASS: TestDF117PlacementLifecycle (0.13s)
+=== RUN   TestDF117QuietSegmentPlaced
+--- PASS: TestDF117QuietSegmentPlaced (0.02s)
+=== RUN   TestDF117MisplacedShareDefers
+--- PASS: TestDF117MisplacedShareDefers (0.01s)
+=== RUN   TestDF37ClassifyOneWalk
+    zeros3_df37_linux_test.go:586: fixture: 3 packs equal
+    zeros3_df37_linux_test.go:590: after one placement pass: 3 packs equal
+--- PASS: TestDF37ClassifyOneWalk (0.15s)
+PASS
+exit=0

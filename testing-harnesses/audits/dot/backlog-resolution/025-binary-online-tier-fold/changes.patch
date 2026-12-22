@@ -1,0 +1,122 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48494,14 +48494,14 @@
+ // them from a delta mark; any other mark derives them with the root observer over the full scan, which (re)builds
+ // the graph with the tier projection, and an explicit pass audits the graph's tiers against the observer's.
+ func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, tg *tierTargets, rep *MaintReport) (reachabilityResult, error) {
+-	var obs rootObserver
++	var obs digestRootObserver
+ 	if tg != nil {
+-		obs = tg.observer(tg.pol.resolver())
++		obs = tg.digestObserver(tg.pol.resolver())
+ 	}
+ 	if !s.graphAdmitted() {
+ 		s.graphDrop()
+ 		memo := s.markMemoFor(opt)
+-		rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: mk, memo: memo})
++		rr, err := s.reachabilityScanOpts(reachOpts{digestObs: obs, mark: mk, memo: memo})
+ 		if err != nil {
+ 			s.markMemo.Store(nil)
+ 			return rr, err
+@@ -48546,7 +48546,7 @@
+ 		s.graphPre.reps, overR = s.repTakeDirty()
+ 		s.graphPre.over = s.graphPre.over || overR
+ 		defer func() { s.graphPre = nil }()
+-		rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: mk})
++		rr, err := s.reachabilityScanOpts(reachOpts{digestObs: obs, mark: mk})
+ 		if err != nil || !rr.OK() {
+ 			s.graphDrop()
+ 			return rr, err
+@@ -48577,7 +48577,7 @@
+ 		b.trackTiers(*track)
+ 	}
+ 	s.authTakeDirty() // the scan reads every record after this; a later change is in the next mark's log (DF82)
+-	rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: mk, graph: b})
++	rr, err := s.reachabilityScanOpts(reachOpts{digestObs: obs, mark: mk, graph: b})
+ 	if err != nil {
+ 		s.graphDrop()
+ 		return rr, err
+@@ -48599,11 +48599,7 @@
+ 	}
+ 	gt := &tierTargets{g: g, tr: tr}
+ 	n := 0
+-	for hx, w := range tg.want {
+-		sum, err := decodeHexSHA256(hx)
+-		if err != nil {
+-			return "audit: tiers"
+-		}
++	for sum, w := range tg.binWant {
+ 		if got, live := gt.of(sum); !live || got.t != w.t {
+ 			return fmt.Sprintf("audit: tiers (chunk %x: graph %v, scan %v)", sum[:6], got.t, w.t)
+ 		}
+@@ -52697,10 +52693,11 @@
+ // graph") answers from the graph's shares and the mark's transient roots instead (g set, want unused); masks are
+ // then not kept (only `tier rebalance` reports them).
+ type tierTargets struct {
+-	want map[string]chunkWant
+-	pol  tierPolicy // the policy the targets resolve (online passes)
+-	g    *liveGraph
+-	tr   map[[32]byte]tier
++	want    map[string]chunkWant
++	binWant map[[32]byte]chunkWant // ordinary full online mark; offline reporting and legacy oracle use want
++	pol     tierPolicy             // the policy the targets resolve (online passes)
++	g       *liveGraph
++	tr      map[[32]byte]tier
+ }
+ 
+ // observer folds each root's requested tier into its chunks. The effective
+@@ -52722,6 +52719,26 @@
+ 	}
+ }
+ 
++// digestObserver folds the same verified roots for an online full mark without
++// materializing string keys. Offline reporting retains its ordinary observer.
++func (tt *tierTargets) digestObserver(rs tierResolver) digestRootObserver {
++	return func(scope rootScope, bucket, key string, digests rootDigestView) {
++		if tt.binWant == nil {
++			tt.binWant = make(map[[32]byte]chunkWant)
++		}
++		t := rs.resolve(scope, bucket, key)
++		for sum := range digests.each {
++			w, ok := tt.binWant[sum]
++			if !ok {
++				w.t = t
++			}
++			w.t = min(w.t, t)
++			w.mask |= 1 << t
++			tt.binWant[sum] = w
++		}
++	}
++}
++
+ // dest is the tier a carried record goes to; one no root names goes hot.
+ func (tt *tierTargets) dest(sum [32]byte) tier {
+ 	if w, ok := tt.of(sum); ok {
+@@ -52743,6 +52760,11 @@
+ 		}
+ 		return w, live
+ 	}
++	if tt.binWant != nil {
++		w, ok := tt.binWant[sum]
++		return w, ok
++	}
++
+ 	var hx [64]byte
+ 	hex.Encode(hx[:], sum[:])
+ 	w, ok := tt.want[string(hx[:])]
+--- a/zeros3_df117_test.go
++++ b/zeros3_df117_test.go
+@@ -211,6 +211,13 @@
+ 		}
+ 		return out
+ 	}
++	if tg.binWant != nil {
++		for sum, w := range tg.binWant {
++			out[sum] = chunkWant{t: w.t}
++		}
++		return out
++	}
++
+ 	for hx, w := range tg.want {
+ 		sum, err := decodeHexSHA256(hx)
+ 		mustOK(t, err)
