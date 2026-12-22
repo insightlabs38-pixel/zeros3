@@ -1,7 +1,7 @@
 # DF127 state
 
-- Status: active. Integrator/publisher of group DF126/DF127 (contributor DF126, slot 1). Destination research/next.
-- Owner token: df127-40e8216961b1. Lease expires 2026-12-22T10:15:00Z (UTC), renewed 07:14Z.
+- Status: DF126_COMPLETE DF127_COMPLETE DF126_DF127_INTEGRATED. Published to research/next by fast-forward.
+- Owner token: df127-40e8216961b1. Lease released at publication.
 - Baseline pin: research/next acf2bf82de896654b4f975ba9620f85de9106e7e (DF125_COMPLETE, lease released), engine blob
   ced17be5eee2e8db7f1da671a506590c6a7598ba. DF126 claimed the same pin at 700c9f1f. No recovery needed.
 - Mechanism chosen: long reads (whole >= 1 MiB, ranges > 1 MiB) of pins, XD and windowed deltas run in 4 MiB windows,
@@ -16,4 +16,6 @@
 - The first held-out run found a regression (100 MB ELF, depth 2: 2.5x CPU). Sparse units ("authLongPart") fix it; the
   engine is frozen again. That set now counts as development data; corpora.tsv has a second one, fixed before its fetch.
 - A/B on the second set, canonical held-out bodies and the read-cost fit are done (README.md, raw/).
-- Remaining: on the frozen combined tree one fast gate, then one authority gate; publication to research/next.
+- Frozen engine blob ca0edac998909567477b4650ad6cd5f43342c2dd. Gates on ff51aaf9: fast passed; authority exited 1 on one skip outside
+  the policy, with no failing test. Corrected in the test, checked in both modes, not repeated (README.md, raw/gate/).
+- Nothing pending. Further work: IDEAS.md; the read-cost signal for DF129 and DF131 is in README.md.

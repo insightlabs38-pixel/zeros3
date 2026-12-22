@@ -1,0 +1,19 @@
+scripts/validate.sh authority on ff51aaf9dabd16ee9254bf11dc178b0f4a62e47d
+authority start 2026-12-22T08:31:27Z
+== summary
+  FAIL  972s  authority
+== FAILED stages: authority
+authority exit 1 2026-12-22T08:47:39Z
+-- from the log: every line that is not a PASS, a policy SKIP or a counter
+t1run: 187 of 2727 selected tests have no recorded cost in testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+--- SKIP TestDF126ImportReplyLost (0.0s)
+=== RUN   TestDF126ImportReplyLost
+    zeros3_df126_test.go:226: authority-off fixture: retired manifests export no closures
+--- SKIP: TestDF126ImportReplyLost (0.00s)
+
+t1run authority (subset, strict): 2727 selected of 2852, 2727 fresh, 0 reused: 2444 pass, 283 skip; 1 unexpected skips, 1 failing; build 2.5s wall 897.0s (test wall 7292s, cpu 3265s = 91% of 4 jobs, idle slots 0s, peak rss 3160 MiB, scratch 1370 MiB) bin=08835777d95c id=88f92468 run=20261222T083127Z-9a23dd236efe
+note: unexpected skip of TestDF126ImportReplyLost: not in the skip policy (printed: authority-off fixture: retired manifests export no closures)
+t1run: 5 of 125 selected tests have no recorded cost in testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, strict): 125 selected of 2852, 125 fresh, 0 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 1.9s wall 74.3s (test wall 520s, cpu 262s = 90% of 4 jobs, idle slots 0s, peak rss 1620 MiB, scratch 238 MiB) bin=08835777d95c id=6dea0d56 run=20261222T084625Z-9c9af3217fe2
+-- after the gate, not part of it: TestDF126ImportReplyLost runs under the hook instead of skipping (g1CDCSpecific).
+-- DF126 tests and TestDF127ServedLongReads, 3 runs each, natively and with ZEROS3_G1_RETIRE_ALL=1: all pass. The gate was not repeated.

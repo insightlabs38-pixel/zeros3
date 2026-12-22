@@ -76,4 +76,11 @@ saved: 4 readers of canonical bodies 1.0-1.4x. The second set's histories are sh
   first checkpoint 18e603ae and in the final gate.
 - `code/fetch127.py corpora.tsv SET OUT`; store by DF125's s3panel (life lane, online); `code/rdbench` (A/B, header comment),
   `code/score.py FILE base new aa`. code/zeros3_df127lab_test.go.txt goes to the root as a _test.go, tag df127lab.
-- DF126 is merged as delivered; its README has two corrections requested by the owner. Gates: see STATE.md.
+- DF126 is merged as delivered, then one test changed (below); its README has two corrections requested by the owner.
+
+## Final gates on the combined tree ff51aaf9 (one run each, raw/gate/)
+- `scripts/validate.sh fast`: **pass**, 2187 pass, 292 skip, 0 fail (191 s).
+- `scripts/validate.sh authority`: **exit 1, not a clean pass** (972 s). No test failed: retire-all lane 2444 pass, 0 fail; native lane
+  114 pass, 0 fail. The strict lane refused one skip outside its policy: DF126's TestDF126ImportReplyLost skipped itself under
+  the hook. It now runs there from a CDC store (g1CDCSpecific) and passes 3 of 3 in both modes. The gate was not repeated.
+  The engine is the one the gates ran; that line of zeros3_df126_test.go is the only code changed since.

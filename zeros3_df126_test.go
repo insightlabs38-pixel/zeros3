@@ -222,9 +222,7 @@ func TestDF126RestoreCommitReplyLost(t *testing.T) {
 // TestDF126ImportReplyLost: an authority import sent on its own loses its reply after the destination published
 // it. The destination answers a repeated import idempotently, so the run sends it again.
 func TestDF126ImportReplyLost(t *testing.T) {
-	if authCommitHook != nil {
-		t.Skip("authority-off fixture: retired manifests export no closures")
-	}
+	g1CDCSpecific(t, "cdcbaseline") // retired manifests export no closures, and this is about one
 	src, cur, newDest := df99Chains(t, 3)
 	dst := newDest(true)
 	keys := slices.Sorted(maps.Keys(cur))
