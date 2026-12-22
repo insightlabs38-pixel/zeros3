@@ -1,7 +1,7 @@
 # DF125 state
 
 - Status: ACTIVE (sole owner, own integrator and publisher).
-- Owner token: df125-8af60aaad8fc. Lease expires 2026-12-22T05:49:49Z (UTC), renewed by STATE commits.
+- Owner token: df125-8af60aaad8fc. Lease expires 2026-12-22T08:30:00Z (UTC), renewed by STATE commits.
 - Baseline pin: research/next f6020da0439d4ae0cfb017bd66b943afba88cefd (DF123/124 complete, leases released),
   engine blob 9ad1f5781e42094dc7573beacee8df0a469fac7a.
 - Dot input: audit/dot 0991411e1e4baea7daa3624cc4c188c5354638d4, 25-part consolidation patch (sha256 409f63c4...).
@@ -35,4 +35,9 @@
 - The interference lane showed a defect of this batch: online slices matched on every processor and foreground p99
   went from 3-4 to 12-14 ms. Reproduced and fixed on dev (raw/panel-dev/fg-workers.jsonl: half the processors, same
   slice time). Engine frozen a third time; only the affected holdout cells (life final, fg) are remeasured.
-- Next: README, focused checks done in both modes, `validate.sh fast` and `authority` once each, publish.
+- Native data movement measured last (code/move.sh, restore.sh): a 178 MB bundle restored into a new store stayed 446 MB
+  for good on DF124, recon and the third freeze. Import never raises the store format (DF90 contract, kept). Fixed in
+  maintenance: chunks that fill their blocks are priced by compression, the sample grows with the candidates, and the
+  idle gate no longer loses the loose due time (a DF101 defect). Now 208 MB for 5.8 CPU-s. Fourth and last freeze,
+  binary cc766f77; found on a store of the holdout history, so this one cell is not held-out evidence.
+- Next: life final repeated on that binary, README, focused checks done in both modes, `validate.sh fast` and `authority` once each, publish.

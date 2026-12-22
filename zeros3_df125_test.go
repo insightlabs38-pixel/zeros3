@@ -511,3 +511,74 @@ func TestDF125OnlineWorkers(t *testing.T) {
 		t.Errorf("one processor: %d workers", n)
 	}
 }
+
+// TestDF125LooseChunksPacked: raw loose chunks of ordinary size (a restored bundle, an older build's revert) join
+// compressed packs, block-filling ones included; incompressible ones stay; the idle gate keeps the due time.
+func TestDF125LooseChunksPacked(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts loose chunk files
+	fixture := func(t *testing.T, text func(i int) bool) (string, *Store, map[string][]byte) {
+		dir := t.TempDir()
+		s := b4OpenMaint(t, dir)
+		mustOK(t, s.CreateBucket("b"))
+		want := map[string][]byte{}
+		df85Put(t, s, want, "seed", df72Text(1, 2<<10))
+		s.sealSegments()
+		defer func(a bool, b int64) { smallObjectSegments, directPackMinBytes = a, b }(smallObjectSegments, directPackMinBytes)
+		smallObjectSegments, directPackMinBytes = false, 0
+		r := rand.New(rand.NewPCG(125, 7))
+		for i := range 48 {
+			n := 32 << 10 // fills its blocks
+			if i%2 == 1 {
+				n += 2000
+			}
+			b := df72Text(100+i, n)[:n]
+			if !text(i) {
+				for j := range b {
+					b[j] = byte(r.Uint32())
+				}
+			}
+			df85Put(t, s, want, fmt.Sprintf("k%03d", i), b)
+		}
+		return dir, s, want
+	}
+	for _, c := range []struct {
+		name     string
+		text     func(i int) bool
+		min, max int
+	}{
+		{"text", func(int) bool { return true }, 44, 1 << 20},
+		{"filled-random", func(i int) bool { return i%2 == 1 }, 20, 40}, // the random half must not hold back the text half
+		{"random", func(int) bool { return false }, 0, 0},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			dir, s, want := fixture(t, c.text)
+			df101Age(t, dir, 1000*time.Hour)
+			before := df101LiveLoose(t, s, dir)
+			rep := df85Pass(t, s, df72TestOpts())
+			if before < 48 || rep.LoosePacked < c.min || rep.LoosePacked > c.max {
+				t.Errorf("packed %d of %d loose files, want %d to %d", rep.LoosePacked, before, c.min, c.max)
+			}
+			b4Check(t, s, want)
+			mustOK(t, s.Close())
+			b4Verify(t, dir, want)
+		})
+	}
+	t.Run("idle", func(t *testing.T) {
+		_, s, _ := fixture(t, func(int) bool { return true })
+		defer s.Close()
+		time.Sleep(10 * time.Millisecond) // every file predates the mark
+		var rep MaintReport
+		for range 4 {
+			if rep = df85Pass(t, s, df72TestOpts()); s.maintIdleAt.Load() != nil {
+				break
+			}
+		}
+		k := s.maintIdleAt.Load()
+		if k == nil || rep.LooseDue == nil {
+			t.Fatalf("no idle state (%v) or no due time (%v)", k, rep.LooseDue)
+		}
+		if k.due.IsZero() || k.due.After(*rep.LooseDue) {
+			t.Errorf("an idle store wakes at %v, its loose files fall due at %v", k.due, *rep.LooseDue)
+		}
+	})
+}
