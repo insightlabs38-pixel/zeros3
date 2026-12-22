@@ -42,7 +42,9 @@ Commands: `mktree.py OUT MB FILE_KB` (text; media are `random.randbytes`), `code
 
 Baseline outcomes on a mix are luck: over 10 runs of 1500 loose files of which 375 compress, it packed all 1500 four
 times and none six times; the candidate packed the 375 in 5 of 5 (raw/passcost.txt, base/new/base interleaved). A pass
-over media only costs the same: medians 34.3 ms against 36.6 and 34.5 (A/A spread is wider than the difference).
+over media only costs the same only within noise: 5 candidate runs, passes of about 27 to 53 ms in either arm, medians
+34.3 ms against 36.6 and 34.5. The files had just been written, so the page cache was probably warm: the cost of the
+probe's reads with a cold cache was not measured.
 
 ## Checked and not changed
 - Plan-cache drafts are kept once a history passes nine version directories (the sibling window slides). Measured over 30
@@ -78,5 +80,6 @@ None of DF125's benchmark numbers is invalidated: its lanes lost no replies, its
 ## Limits
 The mixes are synthetic apart from the held-out one (32 MB, one file system). A mix with under about 3% compressible files
 is found over several passes, 64 files at a time, and only while passes run. The class of a file is forgotten at a
-restart and probed again. The perf-book repository was out of reach from this session (access refused); its author's
-article on comparing measurements was read instead. Sizes here are byte counts, so little rests on timing.
+restart and probed again. The perf-book repository (dendibakh/perf-book) was reachable: this work asked for it under
+a wrong owner name, took the refusal for lack of access, and read only its author's article on comparing measurements.
+Sizes here are byte counts, so little rests on timing.
