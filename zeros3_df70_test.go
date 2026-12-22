@@ -49,6 +49,15 @@ func TestDF70PrefetchCachedPieces(t *testing.T) {
 		st.hits, st.misses = c1.Hits-c0.Hits, c1.Misses-c0.Misses
 		return out, st, auth
 	}
+	// Two chunks that share a door slot are admitted or not by the order in which concurrent pieces arrive. With
+	// empty doors a measured read admits nothing, so both start from the same cache state.
+	forget := func() {
+		for i := range l.s.ccache.shards {
+			for j := range l.s.ccache.shards[i].door {
+				l.s.ccache.shards[i].door[j].Store(0)
+			}
+		}
+	}
 	n := 0
 	keys := make([]string, 0, len(l.want))
 	for key := range l.want {
@@ -61,7 +70,9 @@ func TestDF70PrefetchCachedPieces(t *testing.T) {
 		for _, r := range []byteRange{{0, size - 1}, {0, 4095}, {size / 3, size/3 + 65535}, {size / 2, size/2 + 1<<20}, {size - 3000, size - 1}} {
 			read(key, r, false) // warm the chunk cache the same way for both reads
 			read(key, r, false)
+			forget()
 			a, sa, auth := read(key, r, false)
+			forget()
 			b, sb, _ := read(key, r, true)
 			if !bytes.Equal(a, want[r.start:r.end+1]) || !bytes.Equal(b, a) {
 				t.Fatalf("%s %v: bytes differ", key, r)

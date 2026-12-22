@@ -1045,6 +1045,7 @@ func TestB3ReachProbe(t *testing.T) {
 // The planner prices a not yet packed component as the pack writer will store it: the
 // level it used to price at (BestSpeed) overstated compressible components by far more.
 func TestAuthPriceMatchesPackedBytes(t *testing.T) {
+	dfPackDeflate(t)
 	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	l := newAuthLab(t)
 	rng := rand.New(rand.NewPCG(11, 12))
@@ -2199,6 +2200,7 @@ func TestNamespaceCloseDuringConsolidation(t *testing.T) {
 // staged chunks and raw records at the recompressed end state, current-storage
 // pricing at what is on disk, across text, model-like, structured and random data.
 func TestAuthPriceIsThePackWritersChoice(t *testing.T) {
+	dfPackDeflate(t)
 	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	rng := rand.New(rand.NewPCG(21, 22))
 	var text, csv strings.Builder

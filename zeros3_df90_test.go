@@ -933,6 +933,7 @@ func writeTemp(t *testing.T, b []byte) string {
 // does not decode to its digest is never carried; with no other copy the
 // export fails and leaves no artifact.
 func TestDF90ExportCorruptStoredRecordFailsClosed(t *testing.T) {
+	dfPackDeflate(t)
 	g1CDCSpecific(t, "corruption")
 	src, snap := bundleFixture(t, bundleSiteBodies(1))
 	df90Maintain(t, src)
