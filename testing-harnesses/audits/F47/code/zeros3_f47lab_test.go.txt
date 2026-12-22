@@ -40,6 +40,7 @@ type f47Cfg struct {
 	Steps     int     `json:"steps"`      // 0: every version directory
 	SnapEvery int     `json:"snap_every"` // publish a bucket snapshot every N steps (0: none)
 	Offload   bool    `json:"offload"`    // at the end move history to cold and offload cold packs to a lab remote
+	Protect   json.RawMessage `json:"protect,omitempty"` // candidate only: protection config applied from the start
 	Syn       *f47Syn `json:"syn,omitempty"`
 }
 
@@ -314,6 +315,12 @@ func f47LabRemote(t *testing.T, dir string) (url string, closeFn func()) {
 	return ts.URL, func() { ts.Close(); store.Close() }
 }
 
+// f47ProtectInit and f47ProtectStep are set by the candidate-only lab file (nil on the pin).
+var (
+	f47ProtectInit func(t *testing.T, dir string, cfg json.RawMessage)
+	f47ProtectNote func(rep MaintReport) any
+)
+
 // ---- build ---------------------------------------------------------------------------------------------
 
 func TestF47Build(t *testing.T) {
@@ -343,15 +350,27 @@ func TestF47Build(t *testing.T) {
 	f47Must(t, err)
 	f47Must(t, s0.CreateBucket("b"))
 	f47Must(t, s0.Close())
+	if len(c.Protect) > 0 {
+		if f47ProtectInit == nil {
+			t.Fatal("protect needs the candidate lab file")
+		}
+		f47ProtectInit(t, dir, c.Protect)
+	}
 	s, err := openStoreWith(dir, true, true, true) // serve-mode open: owns online maintenance
 	f47Must(t, err)
 	defer func() { s.Close() }()
+	var protNotes []any
 	converge := func(placement bool) {
 		opt := defaultMaintOptions()
 		opt.Wait, opt.Placement = time.Minute, placement
 		for pass := 0; pass < 6; pass++ {
 			rep, err := s.maintainOnline(context.Background(), opt)
 			f47Must(t, err)
+			if f47ProtectNote != nil {
+				if n := f47ProtectNote(rep); n != nil {
+					protNotes = append(protNotes, n)
+				}
+			}
 			if rep.PacksRetired == 0 && rep.PacksDeferred == 0 && pass > 0 {
 				break
 			}
@@ -363,6 +382,7 @@ func TestF47Build(t *testing.T) {
 		Puts, Dels, Packs, Loose int
 		PutBytes, PackBytes      int64
 		Snapshot                 string `json:",omitempty"`
+		Protect                  []any  `json:",omitempty"`
 		WallMs                   float64
 	}
 	logf, err := os.Create(filepath.Join(c.Out, "build.jsonl"))
@@ -430,6 +450,7 @@ func TestF47Build(t *testing.T) {
 		inv := f47Inventory(t, s, c.Name, step)
 		f47WriteJSONGz(t, filepath.Join(c.Out, "inv", fmt.Sprintf("%02d.json.gz", step)), inv)
 		sl.Packs, sl.Loose = len(inv.Packs), len(inv.Loose)
+		sl.Protect, protNotes = protNotes, nil
 		for _, p := range inv.Packs {
 			sl.PackBytes += p.Size
 		}
@@ -473,5 +494,71 @@ func TestF47Build(t *testing.T) {
 		if sha256.Sum256(got) != want {
 			t.Fatalf("%s: content differs", k)
 		}
+	}
+}
+
+// TestF47Check reads every live root (current, retained, snapshot) of F47_STORE in full and checks its
+// SHA-256 against the build oracle (every version the history wrote), then prints one JSON line.
+func TestF47Check(t *testing.T) {
+	dir := os.Getenv("F47_STORE")
+	var or struct {
+		Current  map[string]string `json:"current"`
+		Versions map[string]string `json:"versions"`
+	}
+	b, err := os.ReadFile(os.Getenv("F47_ORACLE"))
+	f47Must(t, err)
+	f47Must(t, json.Unmarshal(b, &or))
+	s, err := OpenStoreShared(dir)
+	f47Must(t, err)
+	defer s.Close()
+	ok, bad, n := 0, 0, 0
+	var badRoots []string
+	check := func(name, uuid string, sha [32]byte, cur string) {
+		n++
+		man, err := s.readVerifiedManifest(uuid, sha)
+		var got [32]byte
+		if err == nil {
+			var data []byte
+			if man.TotalLength > 0 {
+				data, err = s.readManifestRange(man, byteRange{start: 0, end: man.TotalLength - 1})
+			}
+			got = sha256.Sum256(data)
+		}
+		h := hex.EncodeToString(got[:])
+		if err == nil && or.Versions[h] != "" && (cur == "" || cur == h) {
+			ok++
+			return
+		}
+		bad++
+		if len(badRoots) < 10 {
+			badRoots = append(badRoots, fmt.Sprintf("%s: %v", name, err))
+		}
+	}
+	cur, err := s.snapshotNamespace()
+	f47Must(t, err)
+	for _, o := range cur {
+		check("cur:"+o.key, o.entry.manifestUUID, o.entry.manifestSHA256, or.Current[o.key])
+	}
+	hist, err := s.snapshotHistory()
+	f47Must(t, err)
+	for _, o := range hist {
+		check("hist:"+o.key, o.entry.manifestUUID, o.entry.manifestSHA256, "")
+	}
+	snaps, _ := s.scanSnapshots()
+	for _, sn := range snaps {
+		for _, e := range sn.Entries {
+			sum, err := decodeHexSHA256(e.ManifestSHA256)
+			f47Must(t, err)
+			check("snap:"+e.Key, e.ManifestUUID, sum, "")
+		}
+	}
+	if len(cur) != len(or.Current) {
+		bad++
+		badRoots = append(badRoots, fmt.Sprintf("current keys %d, oracle %d", len(cur), len(or.Current)))
+	}
+	out, _ := json.Marshal(map[string]any{"store": dir, "roots": n, "exact": ok, "bad": bad, "bad_roots": badRoots})
+	fmt.Println(string(out))
+	if bad > 0 {
+		t.Fail()
 	}
 }

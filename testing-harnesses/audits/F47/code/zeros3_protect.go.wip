@@ -413,7 +413,6 @@ type protCatalog struct {
 	packSize int64
 	packID   [32]byte
 	domains  [][16]byte   // per column
-	records  [][32]byte   // the pack's record digests, in index order
 	sums     [][][32]byte // [column][slice]
 }
 
@@ -446,10 +445,6 @@ func (c *protCatalog) marshal() []byte {
 	for _, d := range c.domains {
 		b = append(b, d[:]...)
 	}
-	b = binary.LittleEndian.AppendUint32(b, uint32(len(c.records)))
-	for _, r := range c.records {
-		b = append(b, r[:]...)
-	}
 	for _, col := range c.sums {
 		for _, s := range col {
 			b = append(b, s[:]...)
@@ -461,7 +456,7 @@ func (c *protCatalog) marshal() []byte {
 
 func unmarshalProtCatalog(b []byte) (*protCatalog, error) {
 	bad := errors.New("protect: invalid catalog")
-	if len(b) < len(protMagic)+2+2+4+8+32+4+32 || string(b[:len(protMagic)]) != protMagic {
+	if len(b) < len(protMagic)+2+2+4+8+32+32 || string(b[:len(protMagic)]) != protMagic {
 		return nil, bad
 	}
 	if sha256.Sum256(b[:len(b)-32]) != [32]byte(b[len(b)-32:]) {
@@ -479,22 +474,16 @@ func unmarshalProtCatalog(b []byte) (*protCatalog, error) {
 	copy(c.packID[:], p)
 	p = p[32:]
 	cols := c.k + c.m
-	if len(p) < cols*16+4 {
+	if len(p) < cols*16 {
 		return nil, bad
 	}
 	for range cols {
 		c.domains = append(c.domains, [16]byte(p[:16]))
 		p = p[16:]
 	}
-	nrec := int(binary.LittleEndian.Uint32(p))
-	p = p[4:]
 	ns := c.nslices()
-	if int64(nrec) > c.packSize/packRecordBytesMin || len(p) != nrec*32+cols*ns*32+32 {
+	if len(p) != cols*ns*32+32 {
 		return nil, bad
-	}
-	for range nrec {
-		c.records = append(c.records, [32]byte(p[:32]))
-		p = p[32:]
 	}
 	c.sums = make([][][32]byte, cols)
 	for j := range cols {
@@ -543,7 +532,7 @@ func protPlace(doms []protDomain, k, m int, id [32]byte) []int {
 // protEncodePack writes the complete protection set of one verified pack file. Every column is staged in
 // its domain's tmp, fsynced and renamed into place; the catalog is renamed last; each touched domain
 // directory is fsynced once at the end.
-func protEncodePack(path string, info packInfo, entries []packEntry, cfg *protectConfig, doms []protDomain, st *protEncodeStats) error {
+func protEncodePack(path string, info packInfo, cfg *protectConfig, doms []protDomain, st *protEncodeStats) error {
 	code, err := newProtCode(cfg.K, cfg.M)
 	if err != nil {
 		return err
@@ -566,9 +555,6 @@ func protEncodePack(path string, info packInfo, entries []packEntry, cfg *protec
 	}
 	k, m := cfg.K, cfg.M
 	cat := &protCatalog{k: k, m: m, slice: cfg.Slice, packSize: info.size, packID: id}
-	for _, e := range entries {
-		cat.records = append(cat.records, e.sha)
-	}
 	place := protPlace(doms, k, m, id)
 	cat.domains = make([][16]byte, k+m)
 	for j, p := range place {
@@ -698,6 +684,9 @@ type protSet struct {
 	cat     *protCatalog
 	holders map[[16]byte]bool // domains with a valid catalog copy
 }
+
+// local reports whether the set's data columns are the pack file itself (local mode).
+func (ps *protSet) local() bool { return ps.cat.domains[0] == protPackItself }
 
 // protLoadSets reads every catalog in every domain. An unreadable or invalid catalog copy is reported in
 // bad and ignored; another domain's copy of the same set may still be used.
@@ -834,13 +823,13 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64) (protSyncReport
 			rep.Deferred = true
 			continue
 		}
-		info, entries, err := verifyPackFile(f.path)
+		info, _, err := verifyPackFile(f.path)
 		if err != nil {
 			rep.Bad = append(rep.Bad, f.path+": "+err.Error())
 			rep.Unprotected++
 			continue
 		}
-		if err := protEncodePack(f.path, info, entries, cfg, doms, &rep.Encoded); err != nil {
+		if err := protEncodePack(f.path, info, cfg, doms, &rep.Encoded); err != nil {
 			return rep, fmt.Errorf("protect: %s: %w", f.name, err)
 		}
 		rep.Complete++
@@ -859,6 +848,7 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64) (protSyncReport
 	if len(orphans) == 0 {
 		return rep, nil
 	}
+	// A local set of a retired pack can rebuild nothing (its data columns were the pack): it goes at once.
 	// Verified reseating: a retired pack's set goes only when each live digest it held is held again, by a
 	// pack whose set is complete. A presence scan decides liveness (manifests the scan could not read count
 	// as live: they are what a lost pack takes with it).
@@ -884,10 +874,17 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64) (protSyncReport
 	sort.Slice(orphans, func(i, j int) bool { return orphans[i].id < orphans[j].id })
 	for _, ps := range orphans {
 		keep := false
-		for _, d := range ps.cat.records {
-			if (live.has(d) || unread[d]) && !reseated(d) {
-				keep = true
-				break
+		if !ps.local() {
+			recs, err := protRecords(ps, doms)
+			if err != nil {
+				keep = true // cannot prove the set protects nothing live: it stays
+				rep.Bad = append(rep.Bad, ps.id+": reading the index from the set: "+err.Error())
+			}
+			for _, d := range recs {
+				if (live.has(d) || unread[d]) && !reseated(d) {
+					keep = true
+					break
+				}
 			}
 		}
 		if keep {
@@ -1151,8 +1148,18 @@ func (s *Store) protectRepair(ctx context.Context, only map[string]bool) (protRe
 			if _, ok := present[id]; ok {
 				continue
 			}
+			if ps.local() {
+				continue // the data columns went with the pack: nothing to rebuild from
+			}
+			recs, err := protRecords(ps, doms)
+			if err != nil {
+				if round == 0 {
+					rep.Unrecoverable = append(rep.Unrecoverable, id+": index: "+err.Error())
+				}
+				continue
+			}
 			miss := 0
-			for _, d := range ps.cat.records {
+			for _, d := range recs {
 				if !(live.has(d) || unread[d]) {
 					continue
 				}
@@ -1309,6 +1316,83 @@ func (s *Store) protRepairPresent(ps *protSet, doms []protDomain, file packInven
 	return n, syncDir(filepath.Dir(file.path))
 }
 
+// protSetReader is a verified io.ReaderAt over the pack a set protects, decoding from any k verified
+// columns: a degraded read of exactly the slices a range needs (used to read a lost pack's index).
+type protSetReader struct {
+	ps    *protSet
+	code  *protCode
+	rd    []*protColumnReader
+	cache map[[2]int][]byte
+	rep   protRepairReport
+}
+
+func (r *protSetReader) slice(j, s int) ([]byte, error) {
+	if b, ok := r.cache[[2]int{j, s}]; ok {
+		return b, nil
+	}
+	cat := r.ps.cat
+	if r.rd[j] != nil {
+		if b, err := r.rd[j].slice(cat, j, s, make([]byte, cat.slice)); err == nil && sha256.Sum256(b) == cat.sums[j][s] {
+			r.cache[[2]int{j, s}] = b
+			return b, nil
+		}
+	}
+	out, err := protRebuildSlice(r.code, cat, r.rd, s, map[int]bool{j: true}, []int{j}, &r.rep)
+	if err != nil {
+		return nil, err
+	}
+	r.cache[[2]int{j, s}] = out[j]
+	return out[j], nil
+}
+
+func (r *protSetReader) ReadAt(p []byte, off int64) (int, error) {
+	cat := r.ps.cat
+	n := 0
+	for n < len(p) {
+		pos := off + int64(n)
+		if pos >= cat.packSize {
+			return n, io.EOF
+		}
+		j := int(pos / cat.colLen())
+		in := pos - int64(j)*cat.colLen()
+		s := int(in / cat.slice)
+		b, err := r.slice(j, s)
+		if err != nil {
+			return n, err
+		}
+		c := copy(p[n:], b[in-int64(s)*cat.slice:])
+		if c == 0 {
+			return n, io.ErrUnexpectedEOF
+		}
+		n += c
+	}
+	return n, nil
+}
+
+// protRecords reads the record digests of the pack a set protects from the set alone: the pack's own
+// header, index and footer are decoded from verified slices (the catalog stores no copy of them).
+func protRecords(ps *protSet, doms []protDomain) ([][32]byte, error) {
+	code, err := newProtCode(ps.cat.k, ps.cat.m)
+	if err != nil {
+		return nil, err
+	}
+	rd, done := protOpenColumns(ps, doms, "")
+	defer done()
+	r := &protSetReader{ps: ps, code: code, rd: rd, cache: map[[2]int][]byte{}}
+	entries, body, err := readPackLayout(r, ps.cat.packSize)
+	if err != nil {
+		return nil, err
+	}
+	if hex.EncodeToString(body[:]) != ps.id {
+		return nil, errors.New("decoded footer names another pack")
+	}
+	out := make([][32]byte, len(entries))
+	for i, e := range entries {
+		out[i] = e.sha
+	}
+	return out, nil
+}
+
 // protRebuildLost rebuilds an absent pack from k verified columns and publishes it into the hot tier.
 func (s *Store) protRebuildLost(ps *protSet, doms []protDomain, rep *protRepairReport) error {
 	cat := ps.cat
@@ -1385,13 +1469,8 @@ func (s *Store) protRebuildLost(ps *protSet, doms []protDomain, rep *protRepairR
 	if err != nil {
 		return fmt.Errorf("rebuilt pack: %w", err)
 	}
-	if info.id != ps.id || len(entries) != len(cat.records) {
+	if info.id != ps.id {
 		return errors.New("rebuilt pack differs from its set")
-	}
-	for i, e := range entries {
-		if e.sha != cat.records[i] {
-			return errors.New("rebuilt pack index differs from its set")
-		}
 	}
 	_, err = s.publishCheckedPack(tierHot, staged, entries, info, nil)
 	return err
@@ -1570,13 +1649,16 @@ func runProtect(args []string) {
 					only[strings.TrimSpace(p)] = true
 				}
 			}
+			t0 := time.Now()
 			r, err := s.protectRepair(context.Background(), only)
 			if err != nil {
 				log.Fatalf("zeros3: protect repair: %v", err)
 			}
+			t1 := time.Now()
 			vr, verr := s.Verify(true)
 			ok = verr == nil && vr.OK() && len(r.Unrecoverable) == 0
-			res = map[string]any{"repair": r, "post_repair_deep_verify_ok": verr == nil && vr.OK()}
+			res = map[string]any{"repair": r, "post_repair_deep_verify_ok": verr == nil && vr.OK(),
+				"repair_ms": float64(t1.Sub(t0).Microseconds()) / 1000, "verify_ms": float64(time.Since(t1).Microseconds()) / 1000}
 		}
 		s.Close()
 		lock.release()

@@ -1,0 +1,23 @@
+//go:build f47lab
+
+// F47 candidate-only lab hooks: protection from the first step, with each online pass's protect report kept.
+package main
+
+import (
+	"encoding/json"
+	"testing"
+)
+
+func init() {
+	f47ProtectInit = func(t *testing.T, dir string, raw json.RawMessage) {
+		var c protectConfig
+		f47Must(t, json.Unmarshal(raw, &c))
+		f47Must(t, protectInit(dir, c))
+	}
+	f47ProtectNote = func(rep MaintReport) any {
+		if rep.Protect == nil {
+			return nil
+		}
+		return rep.Protect
+	}
+}
