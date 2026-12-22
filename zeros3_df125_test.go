@@ -431,3 +431,65 @@ func TestDF125SearchHints(t *testing.T) {
 		}
 	}
 }
+
+// df125LooseOver sums the loose chunk files larger than a filesystem block.
+func df125LooseOver(t *testing.T, l *authLab) (n int64) {
+	for sum := range df101LooseFiles(t, l.s.root) {
+		if fi, err := os.Stat(l.s.chunkPath(sum)); err == nil && fi.Size() > 4096 {
+			n += fi.Size()
+		}
+	}
+	return n
+}
+
+// TestDF125MaterializedChunksPacked: the CDC chunks of a delta turned back into CDC, and of a container's decoded
+// stream, are written compressed into packs, not left as raw loose files no online pass would pack.
+func TestDF125MaterializedChunksPacked(t *testing.T) {
+	base := b8Tree(125, 40)
+	text := func(k uint64) []byte { return b8Tar(t, b8Edit(base, k), int64(k)) }
+	t.Run("revert", func(t *testing.T) {
+		l := newAuthLab(t)
+		for i := range 3 {
+			l.put(fmt.Sprintf("k%d", i), text(uint64(i)))
+		}
+		l.migrate(AuthPolicy{MinSaving: 0.05})
+		l.reclaim()
+		before := df125LooseOver(t, l)
+		st, _ := l.s.AuthorityStatus()
+		if st.ByForm["delta"] == 0 {
+			t.Fatalf("no delta body: %+v", st)
+		}
+		for range 2 {
+			for k := range l.want {
+				sha, _ := decodeHexSHA256(l.man(k).ObjectSHA256)
+				if err := l.s.AuthorityRevert(sha); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		if after := df125LooseOver(t, l); after > before+materialFlushMin {
+			t.Errorf("large loose chunks %d -> %d bytes", before, after)
+		}
+		l.exact("reverted")
+		l.reclaim()
+		l.exact("reclaimed")
+		l.verifyOK("reclaimed")
+	})
+	t.Run("canonical", func(t *testing.T) {
+		l := newAuthLab(t)
+		raw := b5Text(9, 700<<10)
+		for _, level := range []int{1, 6, 9} { // one stream, three containers
+			l.put(fmt.Sprintf("r%d.gz", level), b8Gzip(t, raw, level))
+		}
+		before := df125LooseOver(t, l) // retire-all: the containers' own record pieces
+		rep := b8Optimize(t, l, OptimizePolicy{})
+		if rep.Canon == nil || rep.Canon.Materialized == 0 {
+			t.Fatalf("no canonical stream was materialized: %+v", rep.Canon)
+		}
+		if after := df125LooseOver(t, l); after > before+materialFlushMin {
+			t.Errorf("large loose chunks %d -> %d bytes after adopting the stream", before, after)
+		}
+		l.exact("canonical")
+		l.verifyOK("canonical")
+	})
+}

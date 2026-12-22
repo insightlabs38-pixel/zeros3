@@ -696,7 +696,9 @@ func TestAuthorityCrashMatrix(t *testing.T) {
 		{"migrate", "cdc", hookCASBeforeRename, []int{1}},
 		{"migrate", "cdc", hookCASAfterStageSync, []int{1}},
 		{"revert", "retired", hookAuthRevertMaterial, []int{1}},
-		{"revert", "retired", hookCASBeforeRename, []int{1}},
+		{"revert", "retired", hookPackBeforePublish, []int{1}}, // DF125: materialized chunks are published as packs
+		{"revert", "retired", hookPackAfterRename, []int{1}},
+		{"revert", "retired", hookPackPublished, []int{1}},
 		{"revert", "retired", hookAuthBeforeRetire, []int{1}},
 		{"revert", "retired", hookAuthAfterRetire, []int{1}},
 		{"gc", "migrated", hookBeforeGCDelete, []int{1, 2}},
