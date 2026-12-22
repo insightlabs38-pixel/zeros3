@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105542,8 +105542,38 @@
+ 	if !any {
+ 		return nil, nil
+ 	}
++	// The three split streams have exact sizes once the residual reach
++	// decisions are known. Lay them out in one final allocation instead
++	// of independently growing and then copying each stream.
+ 	var shift [xdMaxBases]int64
+-	var head, lits, res []byte
++	var nh, nl, nr int
++	width := func(v uint64) int { return (bits.Len64(v|1) + 6) / 7 }
++	for _, op := range ops {
++		nh += 1 + width(uint64(op.n))
++		if op.base < 0 {
++			nl += len(op.lit)
++			continue
++		}
++		d := op.off - (op.tpos + shift[op.base])
++		nh += width(uint64(op.base))
++		if op.res != nil || d >= -xdShiftNear && d <= xdShiftNear {
++			nh += width(uint64(d<<1) ^ uint64(d>>63))
++		} else {
++			nh += width(uint64(op.off))
++		}
++		nr += len(op.res)
++		shift[op.base] = op.off - op.tpos
++	}
++	clear(shift[:])
++	ro := width(uint64(nr))
++	lo := ro + nr + width(uint64(nl))
++	ho := lo + nl
++	p := make([]byte, ho+nh)
++	binary.PutUvarint(p, uint64(nr))
++	binary.PutUvarint(p[ro+nr:], uint64(nl))
++	res := p[ro : ro : ro+nr]
++	lits := p[lo:lo:ho]
++	head := p[ho:ho:len(p)]
+ 	for _, op := range ops {
+ 		if op.base < 0 {
+ 			head = binary.AppendUvarint(append(head, 0), uint64(op.n))
+@@ -105566,7 +105596,12 @@
+ 		head = binary.AppendUvarint(head, uint64(op.n))
+ 		shift[op.base] = op.off - op.tpos
+ 	}
+-	p := binary.AppendUvarint(nil, uint64(len(res)))
++	if len(res) == nr && len(lits) == nl && len(head) == nh {
++		return p, ops
++	}
++	// Retain the same stream framing if a future operation changes the
++	// size calculation; bounded slice appends above cannot overlap.
++	p = binary.AppendUvarint(nil, uint64(len(res)))
+ 	p = append(p, res...)
+ 	p = binary.AppendUvarint(p, uint64(len(lits)))
+ 	return append(append(p, lits...), head...), ops

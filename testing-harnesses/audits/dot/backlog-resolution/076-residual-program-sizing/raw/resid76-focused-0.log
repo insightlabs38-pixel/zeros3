@@ -1,0 +1,56 @@
+=== RUN   TestBacklogResid76
+=== RUN   TestBacklogResid76/residual-rich-control
+    zeros3_backlog_resid76_test.go:196: trial=0 bytes=262144 ops=911 frames=4 residual_frames=4 alloc=2942736 elapsed=2.42103ms
+    zeros3_backlog_resid76_test.go:196: trial=1 bytes=262144 ops=911 frames=4 residual_frames=4 alloc=2942736 elapsed=2.504025ms
+    zeros3_backlog_resid76_test.go:196: trial=2 bytes=262144 ops=911 frames=4 residual_frames=4 alloc=2942736 elapsed=2.405236ms
+    zeros3_backlog_resid76_test.go:196: trial=3 bytes=262144 ops=911 frames=4 residual_frames=4 alloc=2942736 elapsed=2.732781ms
+    zeros3_backlog_resid76_test.go:235: native_envelope=2489 refs=1 sha=eb6f6b734d1e63937ac17287c4734e383b92184dcf00ae3267e434c5592ffdda
+=== RUN   TestBacklogResid76/source-41060620
+    zeros3_backlog_resid76_test.go:196: trial=0 bytes=5574809 ops=2608 frames=38 residual_frames=21 alloc=1191024 elapsed=2.408857ms
+    zeros3_backlog_resid76_test.go:196: trial=1 bytes=5574809 ops=2608 frames=38 residual_frames=21 alloc=1191024 elapsed=1.839301ms
+    zeros3_backlog_resid76_test.go:196: trial=2 bytes=5574809 ops=2608 frames=38 residual_frames=21 alloc=1191024 elapsed=12.640078ms
+    zeros3_backlog_resid76_test.go:196: trial=3 bytes=5574809 ops=2608 frames=38 residual_frames=21 alloc=1191024 elapsed=3.13576ms
+    zeros3_backlog_resid76_test.go:235: native_envelope=35160 refs=1 sha=9a8219428f676ea0c361b8b7ec460f9d657fe28e08c399fbae0ef1f97e4c7ae7
+=== RUN   TestBacklogResid76/source-6a8f1808
+    zeros3_backlog_resid76_test.go:196: trial=0 bytes=5825365 ops=7003 frames=45 residual_frames=35 alloc=5485952 elapsed=13.062076ms
+    zeros3_backlog_resid76_test.go:196: trial=1 bytes=5825365 ops=7003 frames=45 residual_frames=35 alloc=5485952 elapsed=9.838974ms
+    zeros3_backlog_resid76_test.go:196: trial=2 bytes=5825365 ops=7003 frames=45 residual_frames=35 alloc=5485952 elapsed=8.58678ms
+    zeros3_backlog_resid76_test.go:196: trial=3 bytes=5825365 ops=7003 frames=45 residual_frames=35 alloc=5485952 elapsed=7.551936ms
+    zeros3_backlog_resid76_test.go:235: native_envelope=114714 refs=1 sha=111c1d29a6225c09951d7e0b70a524aadce440bf2daf9a5cb01cb7afe6dc3622
+=== RUN   TestBacklogResid76/authentic-Go-type
+    zeros3_backlog_resid76_test.go:196: trial=0 bytes=1739000 ops=31791 frames=27 residual_frames=27 alloc=47778064 elapsed=28.828901ms
+    zeros3_backlog_resid76_test.go:196: trial=1 bytes=1739000 ops=31791 frames=27 residual_frames=27 alloc=47778048 elapsed=33.884784ms
+    zeros3_backlog_resid76_test.go:196: trial=2 bytes=1739000 ops=31791 frames=27 residual_frames=27 alloc=47778048 elapsed=36.308788ms
+    zeros3_backlog_resid76_test.go:196: trial=3 bytes=1739000 ops=31791 frames=27 residual_frames=27 alloc=47778064 elapsed=36.537043ms
+    zeros3_backlog_resid76_test.go:235: native_envelope=364104 refs=1 sha=f16e21832e29155c63472bc1549efea6d5a7cd7aefb5463ef11db4143e71aafb
+--- PASS: TestBacklogResid76 (0.75s)
+    --- PASS: TestBacklogResid76/residual-rich-control (0.02s)
+    --- PASS: TestBacklogResid76/source-41060620 (0.10s)
+    --- PASS: TestBacklogResid76/source-6a8f1808 (0.18s)
+    --- PASS: TestBacklogResid76/authentic-Go-type (0.42s)
+=== RUN   TestDF127ApplyResidual
+--- PASS: TestDF127ApplyResidual (0.00s)
+=== RUN   TestDF25ResidualRoundTrip
+    zeros3_df25_test.go:260: 307200: exact 72680 -> residual 35033 bytes
+    zeros3_df25_test.go:260: 2097152: exact 568103 -> residual 227953 bytes
+--- PASS: TestDF25ResidualRoundTrip (1.14s)
+=== RUN   TestDF25ResidualNeverLarger
+    zeros3_df25_test.go:308: json: exact 33218, default 27221 bytes, version 3
+    zeros3_df25_test.go:308: random: exact 5105, default 5105 bytes, version 1
+    zeros3_df25_test.go:308: unrelated: exact 307253, default 307253 bytes, version 1
+--- PASS: TestDF25ResidualNeverLarger (0.63s)
+=== RUN   TestDF25NativeLifecycle
+--- PASS: TestDF25NativeLifecycle (0.88s)
+=== RUN   TestDF32ResidualCopyBound
+--- PASS: TestDF32ResidualCopyBound (0.00s)
+=== RUN   TestDF42PrimedAndResidualFrames
+=== RUN   TestDF42PrimedAndResidualFrames/primed
+    zeros3_df42_test.go:138: 10 frames checked (0 residual ops, modes 0xf)
+    zeros3_df42_test.go:210: {Entries:9 Bytes:346842 Budget:16777216 Hits:311 First:19 Misses:18 Admits:18 Evictions:0 Waits:0}
+=== RUN   TestDF42PrimedAndResidualFrames/residual
+    zeros3_df42_test.go:138: 16 frames checked (7180 residual ops, modes 0x3c)
+    zeros3_df42_test.go:210: {Entries:16 Bytes:1227421 Budget:16777216 Hits:417 First:32 Misses:32 Admits:32 Evictions:0 Waits:0}
+--- PASS: TestDF42PrimedAndResidualFrames (5.78s)
+    --- PASS: TestDF42PrimedAndResidualFrames/primed (4.69s)
+    --- PASS: TestDF42PrimedAndResidualFrames/residual (1.09s)
+PASS

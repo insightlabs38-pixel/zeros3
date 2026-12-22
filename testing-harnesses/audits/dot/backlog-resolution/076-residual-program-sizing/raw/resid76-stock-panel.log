@@ -1,0 +1,31 @@
+=== RUN   TestBacklogResid76
+=== RUN   TestBacklogResid76/residual-rich-control
+    zeros3_backlog_resid76_test.go:196: trial=0 bytes=262144 ops=911 frames=4 residual_frames=4 alloc=7565056 elapsed=8.306852ms
+    zeros3_backlog_resid76_test.go:196: trial=1 bytes=262144 ops=911 frames=4 residual_frames=4 alloc=7565056 elapsed=7.066383ms
+    zeros3_backlog_resid76_test.go:196: trial=2 bytes=262144 ops=911 frames=4 residual_frames=4 alloc=7565056 elapsed=4.026259ms
+    zeros3_backlog_resid76_test.go:196: trial=3 bytes=262144 ops=911 frames=4 residual_frames=4 alloc=7565056 elapsed=5.610839ms
+    zeros3_backlog_resid76_test.go:235: native_envelope=2489 refs=1 sha=eb6f6b734d1e63937ac17287c4734e383b92184dcf00ae3267e434c5592ffdda
+=== RUN   TestBacklogResid76/source-41060620
+    zeros3_backlog_resid76_test.go:196: trial=0 bytes=5574809 ops=2608 frames=38 residual_frames=21 alloc=1976272 elapsed=3.077892ms
+    zeros3_backlog_resid76_test.go:196: trial=1 bytes=5574809 ops=2608 frames=38 residual_frames=21 alloc=1976272 elapsed=2.577874ms
+    zeros3_backlog_resid76_test.go:196: trial=2 bytes=5574809 ops=2608 frames=38 residual_frames=21 alloc=1976256 elapsed=2.166872ms
+    zeros3_backlog_resid76_test.go:196: trial=3 bytes=5574809 ops=2608 frames=38 residual_frames=21 alloc=1976256 elapsed=1.57792ms
+    zeros3_backlog_resid76_test.go:235: native_envelope=35160 refs=1 sha=9a8219428f676ea0c361b8b7ec460f9d657fe28e08c399fbae0ef1f97e4c7ae7
+=== RUN   TestBacklogResid76/source-6a8f1808
+    zeros3_backlog_resid76_test.go:196: trial=0 bytes=5825365 ops=7003 frames=45 residual_frames=35 alloc=9872112 elapsed=9.855378ms
+    zeros3_backlog_resid76_test.go:196: trial=1 bytes=5825365 ops=7003 frames=45 residual_frames=35 alloc=9872112 elapsed=14.381954ms
+    zeros3_backlog_resid76_test.go:196: trial=2 bytes=5825365 ops=7003 frames=45 residual_frames=35 alloc=9872112 elapsed=11.571046ms
+    zeros3_backlog_resid76_test.go:196: trial=3 bytes=5825365 ops=7003 frames=45 residual_frames=35 alloc=9872112 elapsed=9.807164ms
+    zeros3_backlog_resid76_test.go:235: native_envelope=114714 refs=1 sha=111c1d29a6225c09951d7e0b70a524aadce440bf2daf9a5cb01cb7afe6dc3622
+=== RUN   TestBacklogResid76/authentic-Go-type
+    zeros3_backlog_resid76_test.go:196: trial=0 bytes=1739000 ops=31791 frames=27 residual_frames=27 alloc=72848048 elapsed=39.689125ms
+    zeros3_backlog_resid76_test.go:196: trial=1 bytes=1739000 ops=31791 frames=27 residual_frames=27 alloc=72848032 elapsed=36.207342ms
+    zeros3_backlog_resid76_test.go:196: trial=2 bytes=1739000 ops=31791 frames=27 residual_frames=27 alloc=72848048 elapsed=42.041037ms
+    zeros3_backlog_resid76_test.go:196: trial=3 bytes=1739000 ops=31791 frames=27 residual_frames=27 alloc=72848032 elapsed=38.475287ms
+    zeros3_backlog_resid76_test.go:235: native_envelope=364104 refs=1 sha=f16e21832e29155c63472bc1549efea6d5a7cd7aefb5463ef11db4143e71aafb
+--- PASS: TestBacklogResid76 (1.20s)
+    --- PASS: TestBacklogResid76/residual-rich-control (0.05s)
+    --- PASS: TestBacklogResid76/source-41060620 (0.11s)
+    --- PASS: TestBacklogResid76/source-6a8f1808 (0.19s)
+    --- PASS: TestBacklogResid76/authentic-Go-type (0.41s)
+PASS
