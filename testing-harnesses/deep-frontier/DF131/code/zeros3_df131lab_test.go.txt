@@ -489,3 +489,26 @@ func TestDF131Dump(t *testing.T) {
 		c.close()
 	}
 }
+
+func TestDF131Slack(t *testing.T) {
+	s, l := df127Objects(t)
+	for _, lm := range l {
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		rec, _ := s.authLoad(sha)
+		if rec == nil || rec.Form != authFormDelta {
+			continue
+		}
+		c := s.newAuthScanCtx()
+		b, _, _ := c.body(sha, 0, 1)
+		x := &authLong{c: c}
+		us, _ := x.units(b, []authLongExt{{0, make([]byte, lm.man.TotalLength)}})
+		var ln, cp, sz int64
+		for _, u := range us {
+			p, err := x.program(b, u)
+			mustOK(t, err)
+			ln, cp, sz = ln+int64(len(p.data)), cp+int64(cap(p.data)), sz+p.size()
+		}
+		fmt.Printf("SLACK\t%s\tlen=%d cap=%d size=%d\n", lm.key, ln, cp, sz)
+		c.close()
+	}
+}

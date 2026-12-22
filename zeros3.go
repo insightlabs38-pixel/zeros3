@@ -104054,6 +104054,9 @@ func xdLowerFrame(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg) ([]
 			return nil, err
 		}
 	}
+	if cap(prog) > len(prog)+len(prog)/8 { // the inflater guesses four times its input; the program keeps this buffer
+		prog = append(make([]byte, 0, len(prog)), prog...)
+	}
 	// lit and res walk the literal and residual sections of prog; an unsplit literal is where its operation is
 	pos, lit, litEnd, res, resEnd := 0, 0, 0, 0, 0
 	section := func() (lo, hi int, ok bool) {
