@@ -47919,9 +47919,14 @@ func (r *MaintReport) foundNothing() bool {
 	return r.Error == "" && !r.Canceled && r.Deferred == "" && r.LiveSetOK && len(r.Issues) == 0 &&
 		r.CandidatePacks == 0 && r.PacksDeferred == 0 && r.PacksWritten == 0 && r.PacksRetired == 0 &&
 		r.PendingPacks == 0 && r.RecordsCopied == 0 && r.BytesWritten == 0 && r.BytesReclaimed == 0 &&
-		r.ChunksDeleted+r.ManifestsDeleted+r.RepRootsDeleted+r.AuthBodiesDeleted+r.TmpFilesDeleted == 0 &&
+		r.filesDeleted() == 0 && r.TmpFilesDeleted == 0 && !r.DeadDeferred &&
 		r.RetainedPinned == 0 && r.DeferredItems == 0 && r.LateRecords == 0 && r.RevivedRecords == 0 &&
-		r.HeldPacks == 0 && r.LoosePacked+r.LooseDropped+r.ShardDirsPending == 0 && len(r.Quarantined) == 0 && (r.Placement == nil || r.Placement.MisplacedPacks+r.Placement.CompactPacks == 0)
+		r.HeldPacks == 0 && r.LoosePacked+r.LooseDropped+r.LooseDeferred+r.ShardDirsPending == 0 && len(r.Quarantined) == 0 && (r.Placement == nil || r.Placement.MisplacedPacks+r.Placement.CompactPacks == 0)
+}
+
+// filesDeleted counts the dead chunk, manifest, representation root and authority body files removed.
+func (r *MaintReport) filesDeleted() int {
+	return r.ChunksDeleted + r.ManifestsDeleted + r.RepRootsDeleted + r.AuthBodiesDeleted
 }
 
 // ---- the pass -------------------------------------------------------------
@@ -48119,6 +48124,11 @@ type MaintReport struct {
 	LooseDropped    int        `json:"loose_dropped,omitempty"`
 	LooseAllocFreed int64      `json:"loose_alloc_freed,omitempty"`
 	LooseDue        *time.Time `json:"loose_due,omitempty"`
+	// LooseDeferred counts loose files past this pass's bounds: the scheduled runner continues with them (DF126).
+	// LooseProbed counts those it tested for compression one by one, DeadDeferred tells that MaxDeletes left dead files.
+	LooseDeferred int  `json:"loose_deferred,omitempty"`
+	LooseProbed   int  `json:"loose_probed,omitempty"`
+	DeadDeferred  bool `json:"dead_deferred,omitempty"`
 
 	ChunksDeleted     int `json:"chunks_deleted"`
 	ManifestsDeleted  int `json:"manifests_deleted"`
@@ -48920,6 +48930,7 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 	var out []doomedFile
 	add := func(f doomedFile) bool {
 		if len(out) >= budget {
+			rep.DeadDeferred = budget > 0 // the scheduled runner continues with them (DF126)
 			return false
 		}
 		out = append(out, f)
@@ -49013,8 +49024,10 @@ type looseInv struct {
 	// Owned by maintenance (maintMu).
 	ok    bool
 	files [256]map[[32]byte]struct{} // files at their chunkPath, by sha[0]
-	odd   [257]map[string][32]byte   // other digest-named files by path: under chunks/<aa> (aa), elsewhere (256)
-	pass  uint64
+	// compresses: loose files probed one by one, and whether they compress (looseCompressible).
+	compresses map[[32]byte]bool
+	odd        [257]map[string][32]byte // other digest-named files by path: under chunks/<aa> (aa), elsewhere (256)
+	pass       uint64
 	// rmdirs: shard directories a listing saw empty, for looseRemoveDirs. A directory an unlink empties is left
 	// until a listing sees it still empty (up to markMemoRotation passes later): removing it at once made a
 	// store that overwrites small objects recreate (mkdir + parent fsync) the directories it had just removed.
@@ -49078,6 +49091,7 @@ func (v *looseInv) take() ([][32]byte, []string, bool) {
 // forget drops a file maintenance removed.
 func (v *looseInv) forget(path string, sum [32]byte, atChunkPath bool) {
 	if atChunkPath {
+		delete(v.compresses, sum)
 		delete(v.files[sum[0]], sum)
 		return
 	}
@@ -49889,6 +49903,13 @@ type looseRedundant struct {
 	verified bool // packed by this pass: the published pack was verified whole
 }
 
+// looseCand is a live loose chunk file no hot pack holds.
+type looseCand struct {
+	sum         [32]byte
+	size, alloc int64
+	mtime       time.Time
+}
+
 // maintPackLoose packs the live loose chunks whose rent is paid and returns
 // the loose copies to remove once the pass may unlink.
 func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, checkpoint func() error, rep *MaintReport) ([]looseRedundant, error) {
@@ -49896,12 +49917,8 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 	if !maintPackLooseOn || !v.ok || s.formatSnapshot().StoreFormatVersion < storeFormatVersionPacked {
 		return nil, nil
 	}
-	type cand struct {
-		sum         [32]byte
-		size, alloc int64
-		mtime       time.Time
-	}
-	var cands, tight []cand
+	// small files pay by the slack of their last block alone; bulky ones pay only if they compress (DF116).
+	var small, bulky []looseCand
 	var redundant []looseRedundant
 	st := s.packSnap()
 	recCost := packRecHdr(s.packFormatV2()) + packIndexEntrySize
@@ -49933,11 +49950,11 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 			if sys, ok := fi.Sys().(*syscall.Stat_t); ok {
 				alloc = sys.Blocks * 512
 			}
-			c := cand{sum, fi.Size(), alloc, fi.ModTime()}
-			if alloc-fi.Size()-recCost > 0 {
-				cands = append(cands, c)
-			} else if opt.Compress && maintLooseSampleOn {
-				tight = append(tight, c) // fills its last block: only compression can pay
+			c := looseCand{sum, fi.Size(), alloc, fi.ModTime()}
+			if float64(alloc-fi.Size()-recCost) >= archiveMinBenefit*float64(alloc) {
+				small = append(small, c)
+			} else if compresses, known := v.compresses[sum]; opt.Compress && maintLooseSampleOn && (compresses || !known) {
+				bulky = append(bulky, c)
 			}
 		}
 	}
@@ -49948,12 +49965,17 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 	var batch []compactCandidate
 	var due time.Time
 	var total int64 // stored bytes of the batch
-	// The two groups are priced apart (DF125): incompressible tight files must not hide what the others win.
-	for _, cands := range [][]cand{cands, tight} {
+	slices.SortFunc(bulky, func(a, b looseCand) int { return bytes.Compare(a.sum[:], b.sum[:]) })
+	bulky, err := s.looseCompressible(bulky, opt.BlockLog, checkpoint, rep)
+	if err != nil {
+		return redundant, err
+	}
+	// The two groups are priced apart (DF125): files that win little must not hide what the others win.
+	for _, cands := range [][]looseCand{small, bulky} {
 		if len(cands) == 0 {
 			continue
 		}
-		slices.SortFunc(cands, func(a, b cand) int {
+		slices.SortFunc(cands, func(a, b looseCand) int {
 			return cmp.Or(a.mtime.Compare(b.mtime), bytes.Compare(a.sum[:], b.sum[:]))
 		})
 		// keep is the stored fraction of a candidate's bytes in the pack.
@@ -49967,10 +49989,11 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 			keep = 1 - s.looseSaving(sums, sizes, newBlockCompressor(true, opt.BlockLog))
 		}
 		var alloc, packed, gain, taken int64
-		take := 0
+		take, beyond := 0, 0
 		var next time.Time
 		for k, c := range cands {
 			if total+packed+c.size+recCost > maxBytes {
+				beyond = len(cands) - k
 				break
 			}
 			alloc += c.alloc
@@ -49985,6 +50008,9 @@ func (s *Store) maintPackLoose(ep *maintEpoch, live *liveSet, opt MaintOptions, 
 			} else if k == len(cands)-1 || next.IsZero() || at.Before(next) {
 				next = at
 			}
+		}
+		if beyond > 0 && take == len(cands)-beyond && total+taken > 0 {
+			rep.LooseDeferred += beyond // the pass's bound cut them off, not their rent (DF126)
 		}
 		total += taken
 		for _, c := range cands[:take] {
@@ -50091,6 +50117,81 @@ func (s *Store) looseSaving(sums [][32]byte, sizes []int64, comp *packCompressor
 	return float64(saved) / float64(read)
 }
 
+// looseProbeFiles bounds the loose files one pass probes one by one; looseProbeSample is how many it probes to
+// tell whether the rest need it (DF126).
+var looseProbeFiles = 1 << 16
+
+const looseProbeSample = 64
+
+// looseCompressible drops from cands, loose files in digest order that only compression can pay for, those that
+// do not compress (DF126). Priced as one, a store restored with 60% or more of its bytes in media kept its text
+// loose and uncompressed for good. Each file is told from two blocks of it and remembered for the process
+// (looseInv.compresses). Digest order is a random sample: while nearly all of it, or nothing, compresses, the
+// rest is taken to be alike, and a pass that found nothing leaves the next files of the order to the next pass.
+func (s *Store) looseCompressible(cands []looseCand, blockLog uint8, checkpoint func() error, rep *MaintReport) ([]looseCand, error) {
+	v, comp := &s.linv, newBlockCompressor(true, blockLog)
+	if v.compresses == nil {
+		v.compresses = map[[32]byte]bool{}
+	}
+	var keep []looseCand
+	probed, hits, rest := 0, 0, 0
+	buf := make([]byte, 2*4096)
+	for i, c := range cands {
+		ok, known := v.compresses[c.sum]
+		if !known {
+			if probed == looseProbeSample && hits*8 >= probed*7 {
+				return slices.Concat(keep, cands[i:]), nil
+			}
+			if probed == looseProbeSample && hits < 2 {
+				continue
+			}
+			if probed >= looseProbeFiles {
+				rest++
+				continue
+			}
+			if probed++; probed%256 == 0 && checkpoint != nil {
+				if err := checkpoint(); err != nil {
+					return nil, err
+				}
+			}
+			n, err := looseProbe(s.chunkPath(c.sum), c.size, buf)
+			if err != nil {
+				continue // left to a later pass, if the file is still there
+			}
+			_, codec := comp.encodeIndependent(buf[:n])
+			ok = codec != packCodecRaw
+			v.compresses[c.sum] = ok
+			rep.LooseProbed++
+			hits += btoi(ok)
+		}
+		if ok {
+			keep = append(keep, c)
+		}
+	}
+	rep.LooseDeferred += rest
+	return keep, nil
+}
+
+// looseProbe reads up to two blocks, at a quarter and three quarters of a loose file, into buf. The bytes are
+// not verified: they only choose what is offered to a pack, whose writer verifies each chunk.
+func looseProbe(path string, size int64, buf []byte) (int, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return 0, err
+	}
+	defer f.Close()
+	if size <= int64(len(buf)) {
+		return io.ReadFull(f, buf[:size])
+	}
+	half := int64(len(buf) / 2)
+	for i := range int64(2) {
+		if _, err := f.ReadAt(buf[i*half:(i+1)*half], min((2*i+1)*size/4, size-half)); err != nil {
+			return 0, err
+		}
+	}
+	return len(buf), nil
+}
+
 // maintDropRedundantLoose removes loose copies of chunks a pack holds. The
 // caller has drained older operations and holds the reader lease. A copy found
 // redundant by the inventory (not packed by this pass) is removed only after
@@ -50099,6 +50200,7 @@ func (s *Store) maintDropRedundantLoose(files []looseRedundant, opt MaintOptions
 	st := s.packSnap()
 	for i, f := range files {
 		if opt.MaxDeletes > 0 && i >= opt.MaxDeletes {
+			rep.LooseDeferred += len(files) - i
 			break
 		}
 		loc, ok := st.lookup(f.sum)
@@ -50523,10 +50625,10 @@ func (rep *MaintReport) continuation() bool {
 	if p != nil && p.rotateRecheck {
 		return true // once per segment: is the writer quiet now?
 	}
-	progress := rep.PacksRetired > 0 || rep.PacksWritten > 0 || rep.RotatedBytes > 0 || rep.ShardDirsRemoved > 0 || p != nil && (p.Packs > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.Objects > 0)
+	progress := rep.PacksRetired > 0 || rep.PacksWritten > 0 || rep.RotatedBytes > 0 || rep.ShardDirsRemoved > 0 || rep.LooseProbed+rep.LooseDropped+rep.filesDeleted() > 0 || p != nil && (p.Packs > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.Objects > 0)
 	// A rotated segment is placed by the next pass; rotation is rate-limited
 	// by its own thresholds (maintRotate), so this cannot keep sealing.
-	pending := rep.PacksDeferred > 0 || rep.RotatedBytes > 0 || rep.ShardDirsPending > 0 || p != nil && (p.PendingPacks > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.PendingPacks > 0)
+	pending := rep.PacksDeferred > 0 || rep.RotatedBytes > 0 || rep.ShardDirsPending > 0 || rep.LooseDeferred > 0 || rep.DeadDeferred || p != nil && (p.PendingPacks > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.PendingPacks > 0)
 	return progress && pending
 }
 

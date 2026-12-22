@@ -11,11 +11,13 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"math/rand/v2"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // TestDF126BatchCanceledBeforeItRan: a namespace batch whose connection broke after it was admitted and before its
@@ -250,4 +252,139 @@ func TestDF126ImportReplyLost(t *testing.T) {
 			t.Fatalf("%s has %d versions, was %d", k, n, before[k])
 		}
 	}
+}
+
+// df126Loose is a packed-format store holding n objects of size bytes as loose chunks: text where text(i) holds,
+// random bytes elsewhere. It returns the text objects' chunk count too.
+func df126Loose(t *testing.T, n, size int, text func(i int) bool) (string, *Store, map[string][]byte, int) {
+	t.Helper()
+	dir := t.TempDir()
+	s := b4OpenMaint(t, dir)
+	mustOK(t, s.CreateBucket("b"))
+	want := map[string][]byte{}
+	df85Put(t, s, want, "seed", df72Text(1, 2<<10))
+	s.sealSegments()
+	defer func(a bool, b int64) { smallObjectSegments, directPackMinBytes = a, b }(smallObjectSegments, directPackMinBytes)
+	smallObjectSegments, directPackMinBytes = false, 0
+	r, texts := rand.New(rand.NewPCG(126, 1)), 0
+	for i := range n {
+		b := df72Text(500+i, size)[:size]
+		if text(i) {
+			texts++
+		} else {
+			for j := range b {
+				b[j] = byte(r.Uint32())
+			}
+		}
+		df85Put(t, s, want, fmt.Sprintf("k%03d", i), b)
+	}
+	return dir, s, want, texts
+}
+
+// TestDF126LooseMixPacked: loose chunks that compress join a pack whatever share of the store does not.
+func TestDF126LooseMixPacked(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts loose chunk files
+	for _, c := range []struct{ size, every int }{{34768, 4}, {34768, 8}, {32768, 5}, {60000, 6}} {
+		t.Run(fmt.Sprintf("%d/%d", c.size, c.every), func(t *testing.T) {
+			dir, s, want, texts := df126Loose(t, 64, c.size, func(i int) bool { return i%c.every == 0 })
+			df101Age(t, dir, 1000*time.Hour)
+			rep := df85Pass(t, s, df72TestOpts())
+			if rep.LoosePacked < texts || rep.LoosePacked > 2*texts+2 {
+				t.Errorf("packed %d loose files, %d objects compress", rep.LoosePacked, texts)
+			}
+			b4Check(t, s, want)
+			mustOK(t, s.Close())
+			b4Verify(t, dir, want)
+		})
+	}
+}
+
+// TestDF126LooseProbeMemo: a mix is probed file by file once per process, in bounded steps, and a uniform store of
+// either kind only by its sample.
+func TestDF126LooseProbeMemo(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	defer func(n int) { looseProbeFiles = n }(looseProbeFiles)
+	looseProbeFiles = 300
+	dir, s, want, texts := df126Loose(t, 400, 12000, func(i int) bool { return i%5 == 0 }) // one chunk each
+	defer s.Close()
+	df101Age(t, dir, 1000*time.Hour)
+	n := df101LiveLoose(t, s, dir)
+	a := df85Pass(t, s, df72TestOpts())
+	b := df85Pass(t, s, df72TestOpts())
+	c := df85Pass(t, s, df72TestOpts())
+	t.Logf("%d loose files, %d objects compress: probed %d+%d+%d, deferred %d+%d+%d, packed %d+%d+%d", n, texts, a.LooseProbed, b.LooseProbed,
+		c.LooseProbed, a.LooseDeferred, b.LooseDeferred, c.LooseDeferred, a.LoosePacked, b.LoosePacked, c.LoosePacked)
+	if a.LooseProbed != 300 || a.LooseDeferred != n-300 || !a.continuation() || b.LooseProbed != n-300 || b.LooseDeferred != 0 ||
+		c.LooseProbed != 0 || c.LoosePacked != 0 || a.LoosePacked+b.LoosePacked != texts {
+		t.Errorf("a mix probed 300 files at a time: %+v\n%+v\n%+v", a, b, c)
+	}
+	b4Check(t, s, want)
+	for _, text := range []bool{true, false} {
+		dir, s, _, _ := df126Loose(t, 160, 12000, func(int) bool { return text })
+		df101Age(t, dir, 1000*time.Hour)
+		n := df101LiveLoose(t, s, dir)
+		rep := df85Pass(t, s, df72TestOpts())
+		if rep.LooseProbed != looseProbeSample || rep.LooseDeferred != 0 || text != (rep.LoosePacked == n) || !text && rep.LoosePacked != 0 {
+			t.Errorf("uniform (text %v): probed %d, deferred %d, packed %d of %d", text, rep.LooseProbed, rep.LooseDeferred, rep.LoosePacked, n)
+		}
+		mustOK(t, s.Close())
+	}
+}
+
+// TestDF126LooseBacklogContinues: loose files past one pass's bounds are packed after a short gap, not one bound an
+// interval (512 MiB an hour by default), and the drained store schedules nothing more.
+func TestDF126LooseBacklogContinues(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	defer func(d time.Duration) { maintContinueMinGap = d }(maintContinueMinGap)
+	maintContinueMinGap = 10 * time.Millisecond
+	dir, s, want, _ := df126Loose(t, 200, 40000, func(int) bool { return true })
+	defer s.Close()
+	df101Age(t, dir, 1000*time.Hour)
+	opt := df72TestOpts()
+	opt.TargetBytes, opt.MaxSourcePacks = 1<<20, 1
+	mustOK(t, s.startMaintenance(opt, time.Hour, -1)) // no duty limit: the pass has no checkpoint
+	defer s.stopMaintenance()
+	s.triggerMaintenance()
+	for end := time.Now().Add(30 * time.Second); ; time.Sleep(10 * time.Millisecond) {
+		if st := s.maintenanceStatus(); st.Last != nil && !st.Running && st.ContinueAt == nil {
+			t.Logf("%d passes, %d continued, %d loose left", st.Passes, st.Continued, df101LiveLoose(t, s, dir))
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatalf("still continuing: %+v", s.maintenanceStatus())
+		}
+	}
+	if n, st := df101LiveLoose(t, s, dir), s.maintenanceStatus(); n > 2 || st.Passes < 3 {
+		t.Errorf("%d loose files left with no continuation due", n)
+	}
+	b4Check(t, s, want)
+}
+
+// TestDF126DeadBacklogContinues: the same for dead files past MaxDeletes.
+func TestDF126DeadBacklogContinues(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	dir, s, want, _ := df126Loose(t, 40, 40000, func(int) bool { return false })
+	defer s.Close()
+	for i := range 30 {
+		k := fmt.Sprintf("k%03d", i)
+		mustOK(t, s.DeleteObject("b", k))
+		delete(want, k)
+	}
+	df92Prune(t, s, "b")
+	time.Sleep(10 * time.Millisecond) // every file predates the mark
+	opt := df72TestOpts()
+	opt.MaxDeletes = 10
+	rep := df85Pass(t, s, opt)
+	if n := rep.filesDeleted(); n != 10 || !rep.DeadDeferred || !rep.continuation() {
+		t.Fatalf("a pass bounded to 10 of at least 30 dead files: %d deleted, deferred %v, continues %v; retained %d, %d loose, %d live", n, rep.DeadDeferred, rep.continuation(), rep.RetainedPinned, len(df101LooseFiles(t, dir)), df101LiveLoose(t, s, dir))
+	}
+	for i := 0; rep.continuation(); i++ {
+		if rep = df85Pass(t, s, opt); i > 20 {
+			t.Fatalf("no end: %+v", rep)
+		}
+	}
+	if n, live := len(df101LooseFiles(t, dir)), df101LiveLoose(t, s, dir); n != live {
+		t.Errorf("%d loose files, %d live", n, live)
+	}
+	b4Check(t, s, want)
 }

@@ -460,6 +460,11 @@ func TestDF37ContinuationRule(t *testing.T) {
 		{"shard directory backlog", MaintReport{ShardDirsRemoved: 2048, ShardDirsPending: 900}, true}, // DF105
 		{"shard directories done", MaintReport{ShardDirsRemoved: 300}, false},
 		{"shard directories not removable", MaintReport{ShardDirsPending: 900}, false},
+		{"loose backlog", MaintReport{PacksWritten: 1, LooseDeferred: 5}, true}, // DF126
+		{"loose files left to probe", MaintReport{LooseProbed: 9, LooseDeferred: 5}, true},
+		{"loose files past the bounds, none packed", MaintReport{LooseDeferred: 5}, false},
+		{"dead files past MaxDeletes", MaintReport{ChunksDeleted: 9, DeadDeferred: true}, true},
+		{"dead files all pinned", MaintReport{DeadDeferred: true, RetainedPinned: 9}, false},
 		{"no progress", MaintReport{PacksDeferred: 3, Placement: &PlacementReport{PendingPacks: 4, SpaceDeferred: 4}}, false},
 		{"deferred", MaintReport{PacksRetired: 8, PacksDeferred: 3, Deferred: "a shared opener holds the reader lease"}, false},
 		{"failed", MaintReport{PacksRetired: 8, PacksDeferred: 3, Error: "x"}, false},
