@@ -22,11 +22,25 @@ func df127Idle(t *testing.T) {
 }
 
 // df127Exact compares the window executor with want over body b: whole, and random sets of extents.
+// Then again as a served short range runs (DF131): sparse pieces, long uncoded frames in place, base programs kept.
 func df127Exact(t *testing.T, name string, c *authCtx, b authBody, want []byte, seed uint64) {
 	t.Helper()
-	r := rand.New(rand.NewPCG(seed, 127))
-	x := &authLong{c: c}
 	c.fan = true
+	x := &authLong{c: c}
+	df127ExactIn(t, name, x, b, want, seed)
+	c.sparse = true
+	x = &authLong{c: c, top: b}
+	df127ExactIn(t, name+" sparse", x, b, want, seed+1<<32)
+	if x.progHeld > authLongProgs || x.progHeld != authLongHeld.Load() {
+		t.Fatalf("%s: programs of %d bytes, %d accounted", name, x.progHeld, authLongHeld.Load())
+	}
+	x.close()
+	c.sparse = false
+}
+
+func df127ExactIn(t *testing.T, name string, x *authLong, b authBody, want []byte, seed uint64) {
+	t.Helper()
+	r := rand.New(rand.NewPCG(seed, 127))
 	n := int64(len(want))
 	for k := range 15 {
 		exts := []authLongExt{{0, make([]byte, n)}}

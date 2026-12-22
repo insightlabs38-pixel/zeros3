@@ -129766,14 +129766,19 @@ func (c *winCache) want(k winKey) bool {
 	if _, ok := sh.ghost[k]; ok {
 		return true
 	}
+	sh.remember(k)
+	c.st.bypass.Add(1)
+	return false
+}
+
+// remember notes a first touch of k. Called with mu held.
+func (sh *winShard) remember(k winKey) {
 	if len(sh.ghostQ) >= winGhost {
 		delete(sh.ghost, sh.ghostQ[0])
 		sh.ghostQ = sh.ghostQ[1:]
 	}
 	sh.ghost[k] = struct{}{}
 	sh.ghostQ = append(sh.ghostQ, k)
-	c.st.bypass.Add(1)
-	return false
 }
 
 // get returns window k, decoding it with fill on a miss (once for concurrent callers).
@@ -129891,51 +129896,145 @@ func repRangeCached(call *repCall, off, n int64) (func(w io.Writer) error, error
 	}), nil
 }
 
+// claim is the one step a range reader takes at window k: its bytes (a hit), a flight to wait for, a flight the
+// caller now owns and must land (mine: k was touched before), or nothing (a first touch, now remembered).
+func (c *winCache) claim(k winKey) (data []byte, f *winFlight, mine bool) {
+	sh := c.shard(k)
+	sh.mu.Lock()
+	defer sh.mu.Unlock()
+	if el, ok := sh.ents[k]; ok {
+		e := el.Value.(*winEnt)
+		if crc32.Checksum(e.data, castagnoliTable) == e.crc {
+			sh.touch(el)
+			c.st.hits.Add(1)
+			return e.data, nil, false
+		}
+		c.st.corrupt.Add(1)
+		sh.remove(el)
+	} else if f := sh.flights[k]; f != nil {
+		c.st.joins.Add(1)
+		return nil, f, false
+	} else if _, ok := sh.ghost[k]; !ok {
+		sh.remember(k)
+		c.st.bypass.Add(1)
+		return nil, nil, false
+	}
+	f = &winFlight{done: make(chan struct{})}
+	sh.flights[k] = f
+	c.st.misses.Add(1)
+	return nil, f, true
+}
+
+// land ends a claimed flight and keeps its window if it was decoded.
+func (c *winCache) land(k winKey, f *winFlight, data []byte, err error) {
+	f.data, f.err = data, err
+	sh := c.shard(k)
+	sh.mu.Lock()
+	delete(sh.flights, k)
+	if err == nil {
+		c.st.evict.Add(sh.insert(k, data, c.budget/winShards))
+	}
+	sh.mu.Unlock()
+	close(f.done)
+}
+
 // winRangeReader serves [off, off+n) of the size bytes id names from cached windows, decoding missing ones with
-// read (each window is the exact output of that reader for its span); first touches go to it directly.
+// read (each window is the exact output of that reader for its span); first touches go to it directly. Neighbouring
+// windows are read in one call (DF131): a call restarts the codec, and one for each made a second 256 KiB read cost
+// three times the first.
 func winRangeReader(c *winCache, id [32]byte, size, off, n int64, read func(off, n int64, w io.Writer) error) func(w io.Writer) error {
 	return func(w io.Writer) error {
 		end := off + n
-		direct := int64(-1) // start of a run of first-touched windows, served by one direct read
-		flush := func(to int64) error {
-			if direct < 0 {
+		emit := func(k int64, data []byte) error {
+			lo := k * winSize
+			_, err := w.Write(data[max(off, lo)-lo : min(end-lo, int64(len(data)))])
+			return err
+		}
+		direct := int64(-1) // start of a run of first-touched windows
+		var run []*winFlight
+		var first int64 // window of run[0]
+		flush := func(k int64) error {
+			if direct >= 0 {
+				at := direct
+				direct = -1
+				return read(at, min(end, k*winSize)-at, w)
+			}
+			fs := run
+			run = nil
+			if len(fs) == 0 {
 				return nil
 			}
-			at := direct
-			direct = -1
-			return read(at, to-at, w)
-		}
-		for k := off / winSize; k*winSize < end; k++ {
-			lo, hi := k*winSize, min(size, (k+1)*winSize)
-			if !c.want(winKey{id, k}) {
-				if direct < 0 {
-					direct = max(off, lo)
+			err := errors.New("window decode did not finish") // what joiners see if read panics
+			var out []byte
+			landed := 0
+			defer func() {
+				for i := landed; i < len(fs); i++ {
+					c.land(winKey{id, first + int64(i)}, fs[i], nil, err)
 				}
-				continue
+			}()
+			lo, hi := first*winSize, min(size, k*winSize)
+			t0 := time.Now()
+			b := bytes.NewBuffer(make([]byte, 0, hi-lo))
+			if err = read(lo, hi-lo, b); err == nil && int64(b.Len()) != hi-lo {
+				err = fmt.Errorf("%w: window %d produced %d of %d bytes", errRepShort, first, b.Len(), hi-lo)
 			}
-			if err := flush(lo); err != nil {
-				return err
-			}
-			data, err := c.get(winKey{id, k}, func() ([]byte, error) {
-				var b bytes.Buffer
-				b.Grow(int(hi - lo))
-				if err := read(lo, hi-lo, &b); err != nil {
-					return nil, err
-				}
-				if int64(b.Len()) != hi-lo {
-					return nil, fmt.Errorf("%w: window %d produced %d of %d bytes", errRepShort, k, b.Len(), hi-lo)
-				}
-				return b.Bytes(), nil
-			})
 			if err != nil {
 				return err
 			}
-			a, b := max(off, lo)-lo, min(end, hi)-lo
-			if _, err := w.Write(data[a:b]); err != nil {
+			out = b.Bytes()
+			c.st.decodeNS.Add(int64(time.Since(t0)))
+			c.st.decoded.Add(int64(len(out)))
+			for ; landed < len(fs); landed++ {
+				d := out[int64(landed)*winSize:]
+				if len(fs) > 1 { // a kept window must not hold its neighbours' memory
+					d = bytes.Clone(d[:min(int64(len(d)), winSize)])
+				}
+				c.land(winKey{id, first + int64(landed)}, fs[landed], d, nil)
+			}
+			_, err = w.Write(out[max(off, lo)-lo : min(end, hi)-lo])
+			return err
+		}
+		k := off / winSize
+		for ; k*winSize < end; k++ {
+			data, f, mine := c.claim(winKey{id, k})
+			if mine {
+				if direct >= 0 {
+					if err := flush(k); err != nil {
+						c.land(winKey{id, k}, f, nil, err)
+						return err
+					}
+				}
+				if len(run) == 0 {
+					first = k
+				}
+				run = append(run, f)
+				continue
+			}
+			if data == nil && f == nil && direct >= 0 {
+				continue
+			}
+			if err := flush(k); err != nil { // before waiting: whoever we wait for may wait for us
+				return err
+			}
+			if data == nil && f == nil {
+				direct = max(off, k*winSize)
+				continue
+			}
+			if f != nil {
+				if <-f.done; f.err != nil { // its reader may have been cancelled: read for ourselves
+					lo := max(off, k*winSize)
+					if err := read(lo, min(end, (k+1)*winSize)-lo, w); err != nil {
+						return err
+					}
+					continue
+				}
+				data = f.data
+			}
+			if err := emit(k, data); err != nil {
 				return err
 			}
 		}
-		return flush(end)
+		return flush(k)
 	}
 }
 

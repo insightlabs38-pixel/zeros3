@@ -421,6 +421,18 @@ func TestDF107ZipSeekFeature(t *testing.T) {
 							if m := l.s.auth.cacheMisses.Load() - before; m != 0 {
 								t.Fatalf("%s: ranged reads materialized the ZIP base (%d misses)", key, m)
 							}
+							// DF131: repeated, the base's ranges come from windows
+							get := func() (st WinStats) {
+								_, _, got, err := l.s.GetObjectRange("b", key, byteRange{0, 4095})
+								if err != nil || !bytes.Equal(got, want[:4096]) {
+									t.Fatalf("%s: repeated range inexact: %v", key, err)
+								}
+								return l.s.WindowCacheStats()
+							}
+							get()
+							if a, b := get(), get(); b.Misses != a.Misses || b.Bypass != a.Bypass || a.Bytes == 0 {
+								t.Fatalf("%s: a repeated range replayed its base: %+v then %+v", key, a, b)
+							}
 						}
 					}
 				}

@@ -3,7 +3,11 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
+	"io"
 	"math/rand/v2"
+	"sync"
+	"sync/atomic"
 	"testing"
 )
 
@@ -211,4 +215,133 @@ func FuzzDF131Lower(f *testing.F) {
 		}
 		df131Same(t, h, 0, prog, nil)
 	})
+}
+
+// TestDF131WindowRuns: random overlapping ranges by concurrent readers through one window cache, small enough to evict,
+// some reads failing: every range is exact or fails by its own read, neighbouring missing windows are read in one
+// call, and nothing stays in flight.
+func TestDF131WindowRuns(t *testing.T) {
+	want := genRandomBytes(131, 1<<20+777)
+	size := int64(len(want))
+	c := newWinCache(winShards * 4 * winSize)
+	var calls atomic.Int64
+	read := func(off, n int64, w io.Writer) error {
+		calls.Add(1)
+		_, err := w.Write(want[off : off+n])
+		return err
+	}
+	get := func(off, n int64, read func(off, n int64, w io.Writer) error) ([]byte, error) {
+		var b bytes.Buffer
+		err := winRangeReader(c, [32]byte{1}, size, off, n, read)(&b)
+		return b.Bytes(), err
+	}
+	for i, wantCalls := range []int64{1, 1, 0} { // first touch, one decode of nine windows, hits
+		calls.Store(0)
+		got, err := get(winSize/2, 8*winSize, read)
+		mustOK(t, err)
+		if !bytes.Equal(got, want[winSize/2:winSize/2+8*winSize]) || calls.Load() != wantCalls {
+			t.Fatalf("read %d: %d calls, want %d", i, calls.Load(), wantCalls)
+		}
+	}
+	fail := errors.New("cancelled")
+	var wg sync.WaitGroup
+	var failed atomic.Int64
+	for g := range 8 {
+		wg.Go(func() {
+			r := rand.New(rand.NewPCG(131, uint64(g)))
+			for k := range 400 {
+				off := r.Int64N(size)
+				n := 1 + r.Int64N(min(size-off, 10*winSize))
+				rd := read
+				if g == 0 && k%2 == 0 {
+					rd = func(off, n int64, w io.Writer) error {
+						w.Write(want[off : off+n/2])
+						return fail
+					}
+				}
+				got, err := get(off, n, rd)
+				if err != nil && g == 0 && errors.Is(err, fail) {
+					failed.Add(1)
+					continue
+				}
+				if err != nil || !bytes.Equal(got, want[off:off+n]) {
+					t.Errorf("reader %d [%d,+%d): %v, %d bytes", g, off, n, err, len(got))
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+	if failed.Load() == 0 || c.st.evict.Load() == 0 || c.st.hits.Load() == 0 {
+		t.Fatalf("failed %d, evicted %d, hits %d", failed.Load(), c.st.evict.Load(), c.st.hits.Load())
+	}
+	for i := range c.sh {
+		if n := len(c.sh[i].flights); n != 0 || c.sh[i].tot > c.budget/winShards {
+			t.Fatalf("shard %d: %d flights, %d bytes", i, n, c.sh[i].tot)
+		}
+	}
+}
+
+// TestDF131Windows: with the default settings a repeated range of a ZN7 body comes from windows (of a delta over a ZIP:
+// TestDF107ZipSeekFeature); background reads and verification do not use them, and a purge point drops them.
+func TestDF131Windows(t *testing.T) {
+	l, vs := df110History(t)
+	rep, err := l.s.AuthorityOptimize(t.Context(), df110ZN7Policy(false))
+	if err != nil || rep.Failed != 0 || zn7Containers(t, l.s) == 0 {
+		t.Fatalf("optimize: %v, %d containers", err, zn7Containers(t, l.s))
+	}
+	if l.s.win.Load() == nil {
+		t.Fatal("no window cache by default")
+	}
+	df110Versions(t, l, vs)
+	df110Versions(t, l, vs)
+	st := l.s.WindowCacheStats()
+	df110Versions(t, l, vs)
+	if st2 := l.s.WindowCacheStats(); st2.Hits <= st.Hits || st2.Misses > st.Misses || st2.Bytes == 0 || st2.Bytes > winDefaultBytes {
+		t.Fatalf("no reuse: %+v then %+v", st, st2)
+	}
+	l.verifyOK("windows cached") // drops them first
+	if st := l.s.WindowCacheStats(); st.Bytes != 0 || st.Hits+st.Misses+st.Bypass != 0 {
+		t.Fatalf("verification left or used windows: %+v", st)
+	}
+	df110Versions(t, l, vs)
+	df110Versions(t, l, vs)
+	st = l.s.WindowCacheStats()
+	for _, v := range df131Bodies(t, l.s) {
+		rd, err := l.s.authOpenServedFor(v, [32]byte{}, byteRange{100, 5000}, true)
+		mustOK(t, err)
+		if rd != nil {
+			for err = nil; err == nil; {
+				_, err = rd.next()
+			}
+			rd.close()
+		}
+	}
+	if st2 := l.s.WindowCacheStats(); st2.Hits != st.Hits || st2.Misses != st.Misses || st2.Bypass != st.Bypass {
+		t.Fatalf("a background reader used windows: %+v then %+v", st, st2)
+	}
+	old := l.s.win.Load()
+	l.s.purgeServingCaches()
+	if l.s.win.Load() == old || l.s.WindowCacheStats().Bytes != 0 {
+		t.Fatal("a purge point kept windows")
+	}
+	df110Versions(t, l, vs)
+}
+
+// df131Bodies lists the live manifests whose content has a delta record.
+func df131Bodies(t *testing.T, s *Store) (out []manifestV1) {
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		sha, err := decodeHexSHA256(lm.man.ObjectSHA256)
+		if err != nil {
+			return err
+		}
+		if rec, err := s.authLoad(sha); err == nil && rec != nil && rec.Form == authFormDelta {
+			out = append(out, lm.man)
+		}
+		return nil
+	}))
+	if len(out) == 0 {
+		t.Fatal("no delta bodies")
+	}
+	return out
 }
