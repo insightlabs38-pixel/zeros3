@@ -17,6 +17,7 @@ package main
 //go:generate python3 testing-harnesses/z4/c1/srcmap.py zeros3_test.go
 
 import (
+	"archive/tar"
 	"bufio"
 	"bytes"
 	"cmp"
@@ -66,6 +67,7 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"path"
 	"path/filepath"
 	"reflect"
 	"runtime"
@@ -1916,6 +1918,9 @@ func (s *Store) casReadExcluding(sum [32]byte, skip map[int32]bool) ([]byte, err
 // casReadH is casReadExcluding reading packed copies through h (nil: a fresh
 // open per record), for maintenance scans that visit records in pack order.
 func (s *Store) casReadH(sum [32]byte, skip map[int32]bool, h *packHandles) ([]byte, error) {
+	if s.bundles != nil {
+		return s.bundles.chunk(sum)
+	}
 	if s.chunkRetired(sum) {
 		return nil, &fs.PathError{Op: "open", Path: s.chunkPath(sum), Err: fs.ErrNotExist}
 	}
@@ -22215,6 +22220,10 @@ func (s *Store) loadManifestBytesH(id string, sha [32]byte, h *packHandles) ([]b
 // loadManifestBytesV is loadManifestBytesH also reporting that the bytes were proven to hash to sha (a
 // record read through casReadH is; a manifest file is not).
 func (s *Store) loadManifestBytesV(id string, sha [32]byte, h *packHandles) ([]byte, bool, error) {
+	if s.bundles != nil {
+		data, err := s.bundles.manifest(id, sha)
+		return data, err == nil, err
+	}
 	var recErr error
 	if _, ok := s.packLookup(sha); ok {
 		data, err := s.casReadH(sha, nil, h)
@@ -26553,6 +26562,7 @@ type multipartUpload struct {
 }
 
 type Store struct {
+	bundles *bundleView // section 15m: set when the store is a read-only view of bundle files, which then hold its content
 	// DF143: append continuation states, append ids in progress, and how often an append reread its base or rewrote it.
 	appendStates                  appendStateCache
 	appendIDs                     sync.Map
@@ -26742,8 +26752,9 @@ type Store struct {
 	openedAt   time.Time // a maintainer is the only writer: older staging files are orphans
 	retire     retireSet
 	writerLock *storeLock
-	writerRole func() // releases this opener's share of the process's writer role
-	sharedOpen bool   // a read-only open beside a possibly live owner (set before replay)
+	writerRole func()         // releases this opener's share of the process's writer role
+	snapPins   map[string]int // open views per snapshot (section 15l), under snapshotMu
+	sharedOpen bool           // a read-only open beside a possibly live owner (set before replay)
 	readerLock *storeLock
 	maintRun   *maintRunner
 	optQ       atomic.Pointer[optSched] // DF27: commits mark optimizer families dirty (section 13d4)
@@ -39278,7 +39289,11 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		defer srv.store.fg.exit()
 	}
 	op := srv.store.ops.enter()
-	defer srv.store.ops.exit(op)
+	defer func() {
+		if op != nil {
+			srv.store.ops.exit(op)
+		}
+	}()
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		wop := srv.store.wops.enter()
 		defer srv.store.wops.exit(wop)
@@ -39328,6 +39343,13 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(rawPath, nativeBatchPrefix) {
 		srv.handleNativeBatch(w, r, rawPath, check)
+		return
+	}
+	if rawPath == zeros3SnapshotExportPath && r.Method == http.MethodGet {
+		srv.handleSnapshotExport(w, r, func() { // it can run for hours: maintenance must not wait for it
+			srv.store.ops.exit(op)
+			op = nil
+		})
 		return
 	}
 	if rawPath == zeros3AppendPath && r.Method == http.MethodPut {
@@ -73822,6 +73844,8 @@ type syncDiscoveryResponse struct {
 	OperationWindow int `json:"operation_window_seconds,omitempty"`
 	// SnapshotCreateID: snapshots can be created under a caller's ID (zeros3SnapshotCreateIDPath).
 	SnapshotCreateID bool `json:"snapshot_create_id,omitempty"`
+	// SnapshotExport (DF151): zeros3SnapshotExportPath streams snapshots as bundles and tar archives.
+	SnapshotExport bool `json:"snapshot_export,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -75143,7 +75167,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.AuthorityImportBatch, d.AuthorityImportBatchBytes = maxAuthImportBatchItems, maxAuthImportBatchBytes
 	d.CommitSnapshotWitness = true
 	d.DeclaredSource = srcVersionAPI
-	d.SnapshotCreateID = true
+	d.SnapshotCreateID, d.SnapshotExport = true, true
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
 	d.OperationWindow = int(operationWindow / time.Second)
@@ -77107,6 +77131,8 @@ func writeSnapshotLookupError(w http.ResponseWriter, err error) {
 		writeSyncError(w, http.StatusNotFound, "NoSuchSnapshot", "the specified snapshot does not exist")
 	case errors.Is(err, errInvalidSnapshot):
 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "invalid snapshot ID")
+	case errors.Is(err, errSnapshotBusy):
+		writeSyncError(w, http.StatusConflict, "SnapshotBusy", err.Error())
 	case errors.Is(err, errSnapshotCorrupt):
 		writeSyncError(w, http.StatusConflict, "SnapshotCorrupt", err.Error())
 	default:
@@ -87459,6 +87485,13 @@ func (s *Store) readSnapshotFrameStatWithRows(id string, showRows *[]byte) (snap
 	if !validSnapshotID(id) {
 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
 	}
+	if s.bundles != nil {
+		sn := s.bundles.snaps[id]
+		if sn == nil {
+			return snapshotDescriptorV1{}, nil, nil, errNoSuchSnapshot
+		}
+		return sn.d, sn.frame, nil, nil
+	}
 	s.snapshotMu.RLock()
 	defer s.snapshotMu.RUnlock()
 	path := s.snapshotPath(id)
@@ -87521,6 +87554,9 @@ func (s *Store) deleteSnapshot(id string) error {
 			return errNoSuchSnapshot
 		}
 		return err
+	}
+	if s.snapPins[id] > 0 {
+		return errSnapshotBusy
 	}
 	if err := os.Remove(path); err != nil {
 		if os.IsNotExist(err) {
@@ -89128,6 +89164,10 @@ func runInspect(args []string) {
 //
 //   - SnapshotFile opens one entry for ranged reads (io.ReaderAt) straight from the
 //     pinned manifest: nothing is materialized, and the snapshot keeps the bytes.
+//   - SnapshotView holds the snapshot itself: while it is open the snapshot cannot be
+//     deleted (errSnapshotBusy), so its root keeps every byte. Reads register one
+//     window at a time, so a view that is open for hours does not hold up online
+//     maintenance, which may repack or move what the view reads next.
 //   - SnapshotExport writes a subtree into a new directory. Every key is mapped
 //     to a relative path split at "/"; a key that cannot be a file there (an empty,
 //     "." or ".." component, NUL, a component over 255 bytes, a path over 4095
@@ -89142,9 +89182,17 @@ func runInspect(args []string) {
 //     catalog row; one with bytes is a conflict. Other directories exist only
 //     because keys pass through them.
 //   - Every file is streamed through the verified reader, hashed against the
-//     manifest's object SHA-256, written to a staging directory, fsynced, and the
-//     staging directory is renamed to the destination at the end, so the destination
-//     either does not exist or holds the complete, verified export.
+//     manifest's object SHA-256 and written to a staging directory by a few workers.
+//     One syncfs then writes everything out together, and an fsync of every file and
+//     directory after it, by then cheap, reports any error. Last the staging directory
+//     is renamed to the destination, which therefore either does not exist or holds
+//     the complete, verified export.
+//   - Blocks of zeros (4 KiB) are left as holes. An object does not record holes, so
+//     this is about space only: the bytes of the file are the object's.
+//   - The portable profile also refuses names that Windows cannot store. It does not
+//     detect names that differ only in Unicode normalization; on a target that joins
+//     them the export fails, because every file must be new.
+//   - The same plan can be written as a tar stream (section 15m).
 //   - File modification times are the manifest creation times; modes are 0644/0755.
 //     Owners, xattrs, links and other POSIX attributes are not represented, because
 //     objects do not carry them.
@@ -89180,12 +89228,60 @@ func (s *Store) SnapshotOpenFile(id, key string) (*SnapshotFile, error) {
 	if !ok {
 		return nil, errNoSuchKey
 	}
-	e := d.Entries[i]
+	return (&SnapshotView{s: s, d: d}).open(&d.Entries[i])
+}
+
+var errSnapshotBusy = errors.New("snapshot: in use by an open view or export")
+
+// SnapshotView is a snapshot that cannot be deleted while the view is open.
+type SnapshotView struct {
+	s    *Store
+	d    snapshotDescriptorV1
+	once sync.Once
+}
+
+// SnapshotOpenView opens snapshot id; the caller closes the view.
+func (s *Store) SnapshotOpenView(id string) (*SnapshotView, error) {
+	if !validSnapshotID(id) {
+		return nil, errNoSuchSnapshot
+	}
+	s.snapshotMu.Lock()
+	if s.snapPins == nil {
+		s.snapPins = map[string]int{}
+	}
+	s.snapPins[id]++
+	s.snapshotMu.Unlock()
+	v := &SnapshotView{s: s, d: snapshotDescriptorV1{SnapshotID: id}}
+	d, err := s.readSnapshot(id)
+	if err != nil {
+		v.Close()
+		return nil, err
+	}
+	v.d = d
+	return v, nil
+}
+
+// Close lets the snapshot be deleted again.
+func (v *SnapshotView) Close() error {
+	v.once.Do(func() {
+		v.s.snapshotMu.Lock()
+		defer v.s.snapshotMu.Unlock()
+		if id := v.d.SnapshotID; v.s.snapPins[id] > 1 {
+			v.s.snapPins[id]--
+		} else {
+			delete(v.s.snapPins, id)
+		}
+	})
+	return nil
+}
+
+func (v *SnapshotView) open(e *snapshotEntryV1) (*SnapshotFile, error) {
 	sum, err := decodeHexSHA256(e.ManifestSHA256)
 	if err != nil {
 		return nil, err
 	}
-	man, err := s.readVerifiedManifest(e.ManifestUUID, sum)
+	defer v.s.beginRead()()
+	man, err := v.s.readVerifiedManifest(e.ManifestUUID, sum)
 	if err != nil {
 		return nil, err
 	}
@@ -89193,7 +89289,7 @@ func (s *Store) SnapshotOpenFile(id, key string) (*SnapshotFile, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &SnapshotFile{s: s, sm: sm, Size: man.TotalLength, Key: key}, nil
+	return &SnapshotFile{s: v.s, sm: sm, Size: man.TotalLength, Key: e.Key}, nil
 }
 
 func (f *SnapshotFile) ReadAt(p []byte, off int64) (int, error) {
@@ -89234,7 +89330,7 @@ func (f *SnapshotFile) ReadAt(p []byte, off int64) (int, error) {
 type SnapshotExportOptions struct {
 	Prefix   string // only keys under this prefix ("" = all); the prefix is removed from the paths
 	Catalog  bool   // lossless: unrepresentable keys go to .zeros3/objects; false = strict refusal
-	Portable bool   // also refuse keys that collide under simple case folding (case-insensitive targets)
+	Portable bool   // also refuse names that Windows or a case-insensitive target cannot keep apart or store
 }
 
 // snapViewRow describes one key of an export.
@@ -89284,6 +89380,25 @@ func snapViewFold(p string) string {
 	}, p)
 }
 
+// snapViewWinName reports whether Windows can store the path component c.
+func snapViewWinName(c string) bool {
+	if strings.ContainsAny(c, "<>:\"\\|?*") || strings.HasSuffix(c, ".") || strings.HasSuffix(c, " ") || strings.ContainsFunc(c, func(r rune) bool { return r < 0x20 }) {
+		return false
+	}
+	base, _, _ := strings.Cut(c, ".")
+	switch base = strings.ToUpper(strings.TrimRight(base, " ")); base {
+	case "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$":
+		return false
+	}
+	if n, ok := strings.CutPrefix(base, "COM"); ok || strings.HasPrefix(base, "LPT") {
+		if !ok {
+			n = base[3:]
+		}
+		return !(len(n) == 1 && n[0] >= '0' && n[0] <= '9' || n == "\u00b9" || n == "\u00b2" || n == "\u00b3")
+	}
+	return true
+}
+
 // snapViewPlan maps keys to paths and finds the conflicts.
 // sizes[i] is key i's length: a folder marker with bytes cannot be a directory.
 func snapViewPlan(keys []string, sizes []int64, portable bool) (paths []string, reasons []string) {
@@ -89323,6 +89438,8 @@ func snapViewPlan(keys []string, sizes []int64, portable bool) (paths []string, 
 				why = "component too long"
 			case strings.EqualFold(c, snapViewMeta) && strings.EqualFold(comps[0], c):
 				why = "reserved top-level name"
+			case portable && !snapViewWinName(c):
+				why = "not a portable name"
 			}
 		}
 		if why != "" {
@@ -89377,194 +89494,1475 @@ func snapViewPlan(keys []string, sizes []int64, portable bool) (paths []string, 
 	return paths, reasons
 }
 
-// SnapshotExport writes snapshot id (keys under opt.Prefix) into dest, which must not exist.
-func (s *Store) SnapshotExport(id, dest string, opt SnapshotExportOptions) (SnapshotExportResult, error) {
-	var res SnapshotExportResult
-	if !validSnapshotID(id) {
-		return res, errNoSuchSnapshot
+// snapViewItem is one key of a planned export.
+type snapViewItem struct {
+	ent    *snapshotEntryV1
+	path   string // where it is written: a path, or .zeros3/objects/<n>
+	dir    bool   // a folder marker
+	opaque bool
+	reason string
+}
+
+// snapViewPlanned is an export before any byte is written.
+type snapViewPlanned struct {
+	v     *SnapshotView
+	pfx   string
+	items []snapViewItem
+	dirs  []string // every directory, parents first
+	res   SnapshotExportResult
+}
+
+// planExport maps the keys under opt.Prefix to paths; a refusal lists every conflict in the result.
+func (v *SnapshotView) planExport(opt SnapshotExportOptions) (*snapViewPlanned, error) {
+	p := &snapViewPlanned{v: v, pfx: opt.Prefix}
+	if p.pfx != "" && !strings.HasSuffix(p.pfx, "/") {
+		p.pfx += "/"
 	}
-	if _, err := os.Lstat(dest); err == nil {
-		return res, fmt.Errorf("snapshot export: %s exists", dest)
-	}
-	defer s.beginRead()()
-	d, err := s.readSnapshot(id)
-	if err != nil {
-		return res, err
-	}
-	pfx := opt.Prefix
-	if pfx != "" && !strings.HasSuffix(pfx, "/") {
-		pfx += "/"
-	}
-	var ents []snapshotEntryV1
 	var keys []string
 	var sizes []int64
-	for _, e := range d.Entries {
-		if strings.HasPrefix(e.Key, pfx) {
-			ents = append(ents, e)
-			keys = append(keys, e.Key[len(pfx):])
+	for i := range v.d.Entries {
+		if e := &v.d.Entries[i]; strings.HasPrefix(e.Key, p.pfx) {
+			p.items = append(p.items, snapViewItem{ent: e})
+			keys = append(keys, e.Key[len(p.pfx):])
 			sizes = append(sizes, e.Size)
 		}
 	}
 	paths, reasons := snapViewPlan(keys, sizes, opt.Portable)
 	for i, r := range reasons {
 		if r != "" {
-			res.Conflicts = append(res.Conflicts, fmt.Sprintf("%q: %s", keys[i], r))
+			p.res.Conflicts = append(p.res.Conflicts, fmt.Sprintf("%q: %s", keys[i], r))
 		}
 	}
-	if len(res.Conflicts) > 0 && !opt.Catalog {
-		return res, fmt.Errorf("%w: %d keys (first: %s)", errSnapExportConflict, len(res.Conflicts), res.Conflicts[0])
+	if len(p.res.Conflicts) > 0 && !opt.Catalog {
+		return p, fmt.Errorf("%w: %d keys (first: %s)", errSnapExportConflict, len(p.res.Conflicts), p.res.Conflicts[0])
 	}
-	parent := filepath.Dir(filepath.Clean(dest))
-	stage, err := os.MkdirTemp(parent, "."+filepath.Base(dest)+".export-*")
+	seen := map[string]bool{"": true, ".": true}
+	add := func(rel string) {
+		var up []string
+		for ; !seen[rel]; rel = path.Dir(rel) {
+			seen[rel] = true
+			up = append(up, rel)
+		}
+		slices.Reverse(up)
+		p.dirs = append(p.dirs, up...)
+	}
+	for i := range p.items {
+		it := &p.items[i]
+		it.path, it.reason = paths[i], reasons[i]
+		switch {
+		case it.reason != "":
+			it.path, it.opaque = fmt.Sprintf("%s/objects/%d", snapViewMeta, p.res.Opaque), true
+			p.res.Opaque++
+			add(path.Dir(it.path))
+		case keys[i] == "":
+			it.path, it.dir = ".", true
+		case strings.HasSuffix(keys[i], "/"):
+			it.dir = true
+			add(it.path)
+		default:
+			add(path.Dir(it.path))
+		}
+	}
+	add(snapViewMeta)
+	p.res.Dirs = len(p.dirs)
+	return p, nil
+}
+
+// row is the item's catalog row.
+func (it *snapViewItem) row(man *manifestV1) snapViewRow {
+	row := snapViewRow{Key: it.ent.Key, Dir: it.dir, Size: man.TotalLength, SHA256: man.ObjectSHA256, ETag: man.ETag, ContentType: man.ContentType,
+		ManifestUUID: man.ManifestUUID, Created: man.CreatedAt, Reason: it.reason}
+	if it.opaque {
+		row.Object = it.path
+	} else {
+		row.Path = it.path
+	}
+	if len(man.Metadata) > 0 {
+		row.Metadata = map[string]string{}
+		for _, kv := range man.Metadata {
+			row.Metadata[kv.Key] = kv.Value
+		}
+	}
+	return row
+}
+
+func (p *snapViewPlanned) catalog(rows []snapViewRow) ([]byte, error) {
+	d := &p.v.d
+	return json.MarshalIndent(snapViewCatalog{Format: "zeros3-snapshot-view/1", SnapshotID: d.SnapshotID, Bucket: d.SourceBucket,
+		SourcePrefix: d.SourcePrefix, Prefix: p.pfx, Exported: time.Now().UTC(), Rows: rows}, "", " ")
+}
+
+// SnapshotExport writes snapshot id (keys under opt.Prefix) into dest, which must not exist.
+func (s *Store) SnapshotExport(id, dest string, opt SnapshotExportOptions) (SnapshotExportResult, error) {
+	var res SnapshotExportResult
+	v, err := s.SnapshotOpenView(id)
 	if err != nil {
 		return res, err
 	}
-	ok := false
-	defer func() {
-		if !ok {
-			os.RemoveAll(stage)
+	defer v.Close()
+	if _, err := os.Lstat(dest); err == nil {
+		return res, fmt.Errorf("snapshot export: %s exists", dest)
+	}
+	p, err := v.planExport(opt)
+	if err != nil {
+		return p.res, err
+	}
+	res = p.res
+	st, err := newExportStage(dest)
+	if err != nil {
+		return res, err
+	}
+	defer st.abort()
+	for _, d := range p.dirs {
+		if err := st.mkdir(d); err != nil {
+			return res, err
 		}
-	}()
-	cat := snapViewCatalog{Format: "zeros3-snapshot-view/1", SnapshotID: id, Bucket: d.SourceBucket, SourcePrefix: d.SourcePrefix, Prefix: pfx, Exported: time.Now().UTC()}
-	madeDirs := map[string]bool{"": true}
-	var dirsToSync []string
-	mkdirs := func(rel string) error {
-		if madeDirs[rel] {
-			return nil
+	}
+	rows := make([]snapViewRow, len(p.items))
+	var files []int
+	for i := range p.items {
+		if !p.items[i].dir {
+			files = append(files, i)
 		}
-		if err := os.MkdirAll(filepath.Join(stage, filepath.FromSlash(rel)), 0o755); err != nil {
-			return err
+	}
+	write := func(i int, buf []byte) error {
+		it := &p.items[i]
+		f, err := v.open(it.ent)
+		if err == nil {
+			rows[i] = it.row(&f.sm.man)
+			if !it.dir {
+				err = st.file(it.path, f.sm.man.CreatedAt, func(w *os.File) error { return f.copyFile(w, buf) })
+			}
 		}
-		for p := rel; p != "." && p != "" && !madeDirs[p]; p = filepath.ToSlash(filepath.Dir(p)) {
-			madeDirs[p] = true
-			dirsToSync = append(dirsToSync, p)
-			res.Dirs++
+		if err != nil {
+			return fmt.Errorf("snapshot export: %q: %w", it.ent.Key, err)
 		}
 		return nil
 	}
-	opaque := 0
-	for i, e := range ents {
-		sum, err := decodeHexSHA256(e.ManifestSHA256)
-		if err != nil {
-			return res, err
-		}
-		man, err := s.readVerifiedManifest(e.ManifestUUID, sum)
-		if err != nil {
-			return res, fmt.Errorf("snapshot export: %q: %w", e.Key, err)
-		}
-		row := snapViewRow{Key: e.Key, Size: man.TotalLength, SHA256: man.ObjectSHA256, ETag: man.ETag, ContentType: man.ContentType,
-			ManifestUUID: man.ManifestUUID, Created: man.CreatedAt, Reason: reasons[i]}
-		if len(man.Metadata) > 0 {
-			row.Metadata = map[string]string{}
-			for _, kv := range man.Metadata {
-				row.Metadata[kv.Key] = kv.Value
-			}
-		}
-		target := ""
-		switch {
-		case reasons[i] == "" && keys[i] == "":
-			row.Path, row.Dir = ".", true
-		case paths[i] != "" && strings.HasSuffix(keys[i], "/"):
-			row.Path, row.Dir = paths[i], true
-			if err := mkdirs(paths[i]); err != nil {
+	for i := range p.items { // folder markers only need their manifests
+		if p.items[i].dir {
+			if err := write(i, nil); err != nil {
 				return res, err
 			}
-		case paths[i] != "":
-			row.Path = paths[i]
-			if err := mkdirs(filepath.ToSlash(filepath.Dir(paths[i]))); err != nil {
-				return res, err
-			}
-			target = filepath.Join(stage, filepath.FromSlash(paths[i]))
-		default:
-			if err := mkdirs(snapViewMeta + "/objects"); err != nil {
-				return res, err
-			}
-			row.Object = fmt.Sprintf("%s/objects/%d", snapViewMeta, opaque)
-			opaque++
-			res.Opaque++
-			target = filepath.Join(stage, filepath.FromSlash(row.Object))
 		}
-		if target != "" {
-			n, err := s.snapViewWriteFile(man, target)
-			if err != nil {
-				return res, fmt.Errorf("snapshot export: %q: %w", e.Key, err)
-			}
-			os.Chtimes(target, man.CreatedAt, man.CreatedAt)
-			res.Bytes += n
-			res.Files++
-		}
-		cat.Rows = append(cat.Rows, row)
 	}
-	if err := mkdirs(snapViewMeta); err != nil {
+	if err := exportWorkers(len(files), func(k int, buf []byte) error { return write(files[k], buf) }); err != nil {
 		return res, err
 	}
-	cb, err := json.MarshalIndent(cat, "", " ")
+	for i := range rows {
+		if !p.items[i].dir {
+			res.Files++
+			res.Bytes += rows[i].Size
+		}
+	}
+	cb, err := p.catalog(rows)
 	if err != nil {
 		return res, err
 	}
-	if err := writeFileDurable(filepath.Join(stage, snapViewMeta), filepath.Join(stage, snapViewMeta, snapViewCatalogName), cb); err != nil {
+	res.CatalogRow = len(rows)
+	err = st.file(snapViewMeta+"/"+snapViewCatalogName, time.Now(), func(w *os.File) error { _, err := w.Write(cb); return err })
+	if err != nil {
 		return res, err
 	}
-	res.CatalogRow = len(cat.Rows)
-	// Directories deepest first, then the stage itself; then publish by rename.
-	slices.SortFunc(dirsToSync, func(a, b string) int { return strings.Count(b, "/") - strings.Count(a, "/") })
-	for _, d := range dirsToSync {
-		if err := syncDir(filepath.Join(stage, filepath.FromSlash(d))); err != nil {
-			return res, err
-		}
-	}
-	if err := os.Chmod(stage, 0o755); err != nil { // MkdirTemp made it private
-		return res, err
-	}
-	if err := syncDir(stage); err != nil {
-		return res, err
-	}
-	if err := os.Rename(stage, dest); err != nil {
-		return res, err
-	}
-	ok = true
-	return res, syncDir(parent)
+	return res, st.publish()
 }
 
-// snapViewWriteFile streams one object through the verified reader into a new file and checks its digest.
-func (s *Store) snapViewWriteFile(man manifestV1, path string) (int64, error) {
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+// copyFile writes the object to the new file w, leaving blocks of zeros as holes, and checks its digest.
+func (f *SnapshotFile) copyFile(w *os.File, buf []byte) error {
+	h := sha256.New()
+	hole := false
+	for off := int64(0); off < f.Size; {
+		p := buf[:min(int64(len(buf)), f.Size-off)]
+		if n, err := f.ReadAt(p, off); err != nil && !(err == io.EOF && n == len(p)) {
+			return err
+		}
+		h.Write(p)
+		var err error
+		if hole, err = writeSparse(w, p, off); err != nil {
+			return err
+		}
+		off += int64(len(p))
+	}
+	if hex.EncodeToString(h.Sum(nil)) != f.sm.man.ObjectSHA256 {
+		return errors.New("content does not match the manifest digest")
+	}
+	if hole {
+		return w.Truncate(f.Size)
+	}
+	return nil
+}
+
+var exportZeros [4 << 10]byte
+
+// writeSparse writes p at off except its whole zero blocks; hole reports that the last block was left out, so
+// the file must still be extended to its length. off is a multiple of the block size.
+func writeSparse(w io.WriterAt, p []byte, off int64) (hole bool, err error) {
+	from := 0 // start of the bytes to write
+	for i := 0; i < len(p); {
+		n := min(len(exportZeros), len(p)-i)
+		hole = bytes.Equal(p[i:i+n], exportZeros[:n])
+		if hole {
+			if from < i {
+				if _, err := w.WriteAt(p[from:i], off+int64(from)); err != nil {
+					return false, err
+				}
+			}
+			from = i + n
+		}
+		i += n
+	}
+	if from < len(p) {
+		_, err = w.WriteAt(p[from:], off+int64(from))
+	}
+	return hole, err
+}
+
+const (
+	exportWindow       = 4 << 20 // bytes a worker reads at a time
+	exportMaxWorkers   = 4
+	exportSyncTogether = 32 // files from which one syncfs precedes their fsyncs
+)
+
+// exportWorkers calls fn for 0..n-1 from a few goroutines, each with its own buffer, and returns the first error.
+func exportWorkers(n int, fn func(i int, buf []byte) error) error {
+	var next atomic.Int64
+	var stop atomic.Bool
+	var wg sync.WaitGroup
+	errs := make([]error, min(n, runtime.GOMAXPROCS(0), exportMaxWorkers))
+	for w := range errs {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			buf := make([]byte, exportWindow)
+			for !stop.Load() {
+				i := int(next.Add(1)) - 1
+				if i >= n {
+					return
+				}
+				if errs[w] = fn(i, buf); errs[w] != nil {
+					stop.Store(true)
+					return
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	return errors.Join(errs...)
+}
+
+// exportStage builds a directory tree beside its destination and publishes it whole.
+type exportStage struct {
+	dest, dir string
+	mu        sync.Mutex
+	files     []string
+	dirs      []string
+	done      bool
+}
+
+func newExportStage(dest string) (*exportStage, error) {
+	dest = filepath.Clean(dest)
+	dir, err := os.MkdirTemp(filepath.Dir(dest), "."+filepath.Base(dest)+".export-*")
+	return &exportStage{dest: dest, dir: dir}, err
+}
+
+func (t *exportStage) at(rel string) string { return filepath.Join(t.dir, filepath.FromSlash(rel)) }
+
+// mkdir creates one directory; its parent exists.
+func (t *exportStage) mkdir(rel string) error {
+	t.dirs = append(t.dirs, rel)
+	return os.Mkdir(t.at(rel), 0o755)
+}
+
+// file creates a new file, has fill write it and sets its modification time; publish makes it durable.
+func (t *exportStage) file(rel string, mod time.Time, fill func(*os.File) error) error {
+	name := t.at(rel)
+	f, err := os.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	err = fill(f)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		os.Chtimes(name, mod, mod)
+		t.mu.Lock()
+		t.files = append(t.files, name)
+		t.mu.Unlock()
+	}
+	return err
+}
+
+// syncFS writes out everything dirty in dir's file system. It only makes the fsyncs after it cheap, so a
+// system without the call loses time, not durability.
+func syncFS(dir string) {
+	nr := map[string]uintptr{"amd64": 306, "arm64": 267, "riscv64": 267, "loong64": 267}[runtime.GOARCH]
+	if d, err := os.Open(dir); err == nil && nr != 0 {
+		syscall.Syscall(nr, d.Fd(), 0, 0)
+		d.Close()
+	}
+}
+
+// publish makes the tree durable and renames it to the destination, which must still not exist.
+func (t *exportStage) publish() error {
+	if err := os.Chmod(t.dir, 0o755); err != nil { // MkdirTemp made it private
+		return err
+	}
+	if len(t.files) >= exportSyncTogether {
+		syncFS(t.dir)
+	}
+	slices.SortFunc(t.dirs, func(a, b string) int { return strings.Count(b, "/") - strings.Count(a, "/") })
+	names := t.files
+	for _, d := range t.dirs {
+		names = append(names, t.at(d))
+	}
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	errs := make([]error, 8)
+	for w := range errs {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for errs[w] == nil {
+				i := int(next.Add(1)) - 1
+				if i >= len(names) {
+					return
+				}
+				errs[w] = syncDir(names[i]) // opens, fsyncs and closes: a file as well as a directory
+			}
+		}()
+	}
+	wg.Wait()
+	if err := errors.Join(errs...); err != nil {
+		return err
+	}
+	if err := syncDir(t.dir); err != nil {
+		return err
+	}
+	if _, err := os.Lstat(t.dest); err == nil {
+		return fmt.Errorf("export: %s exists", t.dest)
+	}
+	if err := os.Rename(t.dir, t.dest); err != nil {
+		return err
+	}
+	t.done = true
+	return syncDir(filepath.Dir(t.dest))
+}
+
+func (t *exportStage) abort() {
+	if !t.done && t.dir != "" {
+		os.RemoveAll(t.dir)
+	}
+}
+
+// =============================================================================
+// 15m. Bundles read in place, archive streams and online export (DF151)
+//
+// Recovering files from a bundle used to need a store: import the bundle, then
+// export the snapshot or volume, with room for both copies. Here one or more
+// bundle files are opened as a read-only store instead (openBundles). Nothing is
+// unpacked; the ordinary readers (SnapshotOpenFile, SnapshotExport,
+// VolumeOpenReader, VolumeExportRaw) run on it unchanged, because a chunk, a
+// manifest, a descriptor or a volume root is looked up in the bundles where a
+// store would look in its packs and directories.
+//
+//   - Files are given in any order: full bundles, deltas and volume bundles. A
+//     delta opens when its exact base (snapshot ID and descriptor digest, or volume
+//     generation and commitment) is among them, so a full bundle and its deltas give
+//     every snapshot of the chain.
+//   - Memory holds one 56-byte entry per chunk record, the descriptors, and the
+//     place of every manifest. Payloads are read when needed, one record at a time.
+//   - Every chunk is decoded and checked against its SHA-256 on each read, every
+//     manifest against the digest in the descriptor, map nodes against the digest
+//     that names them. With verify, opening also streams each file once and checks
+//     its whole-file SHA-256; without it, only headers, descriptors, manifests,
+//     record order and the length of the file are checked, and damage to a payload is
+//     found when it is read.
+//   - A scratch directory (empty store, a few KiB) exists while the view is open.
+//
+// Archive streams. A snapshot plan (section 15l) can be written as a POSIX pax tar
+// stream in one pass, without staging: directories, then files in key order, then
+// .zeros3/catalog.json. A volume generation is one member in the GNU sparse 1.0
+// form, which GNU tar, bsdtar and Go read, with only its data extents in the
+// stream. Files that hold long runs of zeros use the same form. A tar carries no
+// digests, so the catalog is what proves it: extractTar streams an archive into a
+// staging directory, hashes what it writes and publishes the directory only if every
+// catalog row matches.
+//
+// Online export. GET /_zeros3/v1/snapshot/export streams a pinned snapshot as a
+// bundle or a tar from a running server. The request leaves the maintenance epoch
+// once the snapshot is pinned and registers each read separately. Whatever goes
+// wrong after the first byte breaks the connection, so a client never takes a
+// shortened stream for a whole one.
+// =============================================================================
+
+// bundleRec is one chunk record's place in its file.
+type bundleRec struct {
+	off             int64 // of the payload
+	stored, logical uint32
+	codec           byte
+}
+
+type bundleFile struct {
+	f    *os.File
+	name string
+	sums [][32]byte // ascending
+	recs []bundleRec
+}
+
+func (b *bundleFile) find(sum *[32]byte) (*bundleRec, bool) {
+	i, ok := slices.BinarySearchFunc(b.sums, sum, func(x [32]byte, y *[32]byte) int { return bytes.Compare(x[:], y[:]) })
+	if !ok {
+		return nil, false
+	}
+	return &b.recs[i], true
+}
+
+// bundleSpan is a byte range of a file.
+type bundleSpan struct {
+	f   *bundleFile
+	off int64
+	n   int
+	sha [32]byte
+}
+
+type bundleSnap struct {
+	d     snapshotDescriptorV1
+	frame []byte
+}
+
+// bundleView is the content of an open set of bundles. It is immutable once open.
+type bundleView struct {
+	files   []*bundleFile
+	snaps   map[string]*bundleSnap
+	mans    map[string]bundleSpan // by manifest UUID
+	nodes   map[[32]byte][]byte   // chunk list nodes of paged manifests (section 5a)
+	vols    map[string][]*VolumeRoot
+	last    any // the *bundleSnap or *VolumeRoot of the last file named
+	scratch string
+}
+
+// chunk returns the verified bytes of one chunk.
+func (v *bundleView) chunk(sum [32]byte) ([]byte, error) {
+	if b := v.nodes[sum]; b != nil {
+		return b, nil
+	}
+	for _, b := range v.files {
+		if r, ok := b.find(&sum); ok {
+			p := make([]byte, r.stored)
+			if _, err := b.f.ReadAt(p, r.off); err != nil {
+				return nil, fmt.Errorf("%s: %w", b.name, err)
+			}
+			data, err := decodePackPayload(r.codec, p, r.logical, sum, nil)
+			if err != nil {
+				return nil, bundleErr("%s: %v", b.name, err)
+			}
+			return data, nil
+		}
+	}
+	return nil, &fs.PathError{Op: "open", Path: fmt.Sprintf("chunk %x in the bundles", sum), Err: fs.ErrNotExist}
+}
+
+// manifest returns the verified bytes of a manifest: of a paged one its root record, whose nodes chunk serves.
+func (v *bundleView) manifest(id string, sha [32]byte) ([]byte, error) {
+	sp, ok := v.mans[id]
+	if !ok || sp.sha != sha {
+		return nil, &fs.PathError{Op: "open", Path: "manifest " + id + " in the bundles", Err: fs.ErrNotExist}
+	}
+	b := make([]byte, sp.n)
+	if _, err := sp.f.f.ReadAt(b, sp.off); err != nil {
+		return nil, fmt.Errorf("%s: %w", sp.f.name, err)
+	}
+	b, _, err := openListImage(b)
+	if err == nil && sha256.Sum256(b) != sha {
+		err = bundleErr("%s: manifest %s does not match its recorded sha256", sp.f.name, id)
+	}
+	return b, err
+}
+
+func (v *bundleView) generations(vol string) (out []uint64, err error) {
+	for _, r := range v.vols[vol] {
+		out = append(out, r.Gen)
+	}
+	if out == nil {
+		return nil, errNoSuchVolume
+	}
+	return out, nil
+}
+
+func (v *bundleView) volumeRoot(vol string, gen uint64) (*VolumeRoot, error) {
+	for _, r := range v.vols[vol] {
+		if r.Gen == gen {
+			return r, nil
+		}
+	}
+	return nil, errNoSuchVolume
+}
+
+func (v *bundleView) close() error {
+	for _, b := range v.files {
+		b.f.Close()
+	}
+	if v.scratch != "" {
+		return os.RemoveAll(v.scratch)
+	}
+	return nil
+}
+
+// openBundles opens bundle files as a read-only store; closing it is closeBundles. The files must not change
+// while it is open.
+func openBundles(names []string, verify bool) (_ *Store, err error) {
+	v := &bundleView{snaps: map[string]*bundleSnap{}, mans: map[string]bundleSpan{}, nodes: map[[32]byte][]byte{}, vols: map[string][]*VolumeRoot{}}
+	defer func() {
+		if err != nil {
+			v.close()
+		}
+	}()
+	type pending struct {
+		b     *bundleFile
+		magic string
+		root  any
+	}
+	var wait []*pending
+	for _, name := range names {
+		f, err := os.Open(name)
+		if err != nil {
+			return nil, err
+		}
+		b := &bundleFile{f: f, name: name}
+		v.files = append(v.files, b)
+		magic := make([]byte, 8)
+		if _, err := f.ReadAt(magic, 0); err != nil && err != io.EOF {
+			return nil, err
+		}
+		wait = append(wait, &pending{b: b, magic: string(magic)})
+	}
+	if verify {
+		if err := exportWorkers(len(v.files), func(i int, buf []byte) error { return v.files[i].checkSum(buf) }); err != nil {
+			return nil, err
+		}
+	}
+	all := slices.Clone(wait)
+	for len(wait) > 0 {
+		var left []*pending
+		var why error
+		for _, p := range wait {
+			root, err := v.add(p.b, p.magic)
+			if errors.Is(err, errBundleBase) {
+				left, why = append(left, p), err
+				continue
+			}
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", p.b.name, err)
+			}
+			p.root = root
+		}
+		if len(left) == len(wait) {
+			return nil, fmt.Errorf("%s: %w", left[0].b.name, why)
+		}
+		wait = left
+	}
+	if len(all) == 0 {
+		return nil, errors.New("no bundle files given")
+	}
+	v.last = all[len(all)-1].root
+	if v.scratch, err = os.MkdirTemp("", "zeros3-bundles-*"); err != nil {
+		return nil, err
+	}
+	s, err := OpenStore(v.scratch)
+	if err != nil {
+		return nil, err
+	}
+	s.bundles, s.sharedOpen = v, true
+	return s, nil
+}
+
+func closeBundles(s *Store) error { return errors.Join(s.Close(), s.bundles.close()) }
+
+var errBundleBase = errors.New("the base of a delta bundle is not among the files")
+
+// checkSum compares the SHA-256 at the end of the file with that of everything before it.
+func (b *bundleFile) checkSum(buf []byte) error {
+	fi, err := b.f.Stat()
+	if err != nil {
+		return err
+	}
+	h := sha256.New()
+	n := fi.Size() - sha256.Size
+	want := make([]byte, sha256.Size)
+	if n < 0 {
+		return bundleErr("%s: file of %d bytes is too short", b.name, fi.Size())
+	}
+	if _, err := io.CopyBuffer(struct{ io.Writer }{h}, struct{ io.Reader }{io.NewSectionReader(b.f, 0, n)}, buf); err != nil {
+		return err
+	}
+	if _, err := b.f.ReadAt(want, n); err != nil {
+		return err
+	}
+	if !bytes.Equal(h.Sum(nil), want) {
+		return bundleErr("%s: whole-bundle SHA-256 mismatch", b.name)
+	}
+	return nil
+}
+
+// countReader counts what is read through it.
+type countReader struct {
+	r io.Reader
+	n int64
+}
+
+func (c *countReader) Read(p []byte) (int, error) {
+	n, err := c.r.Read(p)
+	c.n += int64(n)
+	return n, err
+}
+
+// add indexes one file. errBundleBase means its base was not added yet; nothing is kept of it then.
+func (v *bundleView) add(b *bundleFile, magic string) (root any, err error) {
+	cr := &countReader{r: io.NewSectionReader(b.f, 0, math.MaxInt64)}
+	switch magic {
+	case bundleMagic, deltaMagic:
+		return v.addSnapshot(b, cr, magic == deltaMagic)
+	case volBundleMagic:
+		return v.addVolume(b, cr)
+	}
+	return nil, bundleErr("not a bundle: magic %q", magic)
+}
+
+func (v *bundleView) addSnapshot(b *bundleFile, cr *countReader, delta bool) (any, error) {
+	hdr := make([]byte, bundleHeaderSize)
+	if delta {
+		hdr = make([]byte, deltaHeaderSize)
+	}
+	if err := bundleReadFull(cr, hdr, "header"); err != nil {
+		return nil, err
+	}
+	var descLen, manifests uint32
+	var chunks uint64 // records in the file
+	var edits, refs bool
+	var base *bundleSnap
+	foot := bundleFooterMagic
+	if delta {
+		h, err := parseDeltaHeader(hdr)
+		if err != nil {
+			return nil, err
+		}
+		if base = v.snaps[h.baseID]; base == nil || sha256.Sum256(base.frame) != h.baseSHA {
+			return nil, fmt.Errorf("%w: snapshot %s", errBundleBase, h.baseID)
+		}
+		descLen, manifests, chunks, refs, foot = h.descLen, h.manifests, h.chunks, true, deltaFooterMagic
+		if h.version == deltaChangesVersion {
+			edits, chunks, refs = true, h.payloadChunks, false
+		}
+	} else {
+		h, err := parseBundleHeader(hdr)
+		if err != nil {
+			return nil, err
+		}
+		descLen, manifests, chunks = h.descLen, h.manifests, h.chunks
+	}
+	frame, err := bundleReadN(cr, int(descLen), "snapshot descriptor")
+	if err != nil {
+		return nil, err
+	}
+	sn := &bundleSnap{frame: frame}
+	if edits {
+		var patch snapshotDelta
+		if patch, err = decodeSnapshotDelta(frame); err == nil {
+			sn.d, sn.frame, err = applySnapshotDelta(patch, base.d)
+		}
+	} else {
+		sn.d, err = decodeSnapshotDescriptor(frame)
+	}
+	if err != nil {
+		return nil, bundleErr("snapshot descriptor: %v", err)
+	}
+	if old := v.snaps[sn.d.SnapshotID]; old != nil && !bytes.Equal(old.frame, sn.frame) {
+		return nil, bundleErr("snapshot %s is in two bundles with different content", sn.d.SnapshotID)
+	}
+	want, err := bundleManifestRefs(sn.d)
+	if err != nil {
+		return nil, err
+	}
+	if edits { // those the base also names are not in the file
+		br, err := bundleManifestRefs(base.d)
+		if err == nil {
+			want, _, err = deltaManifestDiff(want, br)
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	if len(want) != int(manifests) {
+		return nil, bundleErr("header declares %d manifests but the snapshot needs %d", manifests, len(want))
+	}
+	br := bufio.NewReaderSize(cr, 1<<20)
+	at := cr.n
+	for i := range want { // one at a time, to learn where each begins
+		_, err := readBundleManifests(br, want[i:i+1], func(uuid string, data []byte) error {
+			at += bundleManifestHdr
+			v.mans[uuid] = bundleSpan{f: b, off: at, n: len(data), sha: want[i].sha}
+			at += int64(len(data))
+			_, nodes, err := openListImage(data)
+			for _, n := range nodes {
+				v.nodes[n.sum] = bytes.Clone(n.data)
+			}
+			return err
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	n := int64(bundleFooterSize)
+	if delta {
+		n = deltaFooterSize + sha256.Size
+	}
+	if err := b.index(at, chunks, refs, foot, n); err != nil {
+		return nil, err
+	}
+	v.snaps[sn.d.SnapshotID] = sn
+	return sn, nil
+}
+
+func (v *bundleView) addVolume(b *bundleFile, cr *countReader) (any, error) {
+	h, r, err := readVolBundleHeader(cr)
+	if err != nil {
+		return nil, err
+	}
+	if h.delta() {
+		if base, err := v.volumeRoot(r.Volume, h.baseGen); err != nil || base.commit != h.base {
+			return nil, fmt.Errorf("%w: volume %s generation %d", errBundleBase, r.Volume, h.baseGen)
+		}
+	}
+	if old, err := v.volumeRoot(r.Volume, r.Gen); err == nil && old.commit != r.commit {
+		return nil, bundleErr("volume generation %s is in two bundles with different content", r.key())
+	} else if err == nil {
+		r = old
+	} else {
+		v.vols[r.Volume] = append(v.vols[r.Volume], r)
+		slices.SortFunc(v.vols[r.Volume], func(a, b *VolumeRoot) int { return cmp.Compare(a.Gen, b.Gen) })
+	}
+	return r, b.index(cr.n, h.chunks, false, bundleFooterMagic, bundleFooterSize)
+}
+
+// index walks the chunk records from off without reading long payloads. refs allows records without a payload
+// (chunks of the base). The records must be followed by a footer of n bytes at the end of the file.
+func (b *bundleFile) index(off int64, chunks uint64, refs bool, foot string, n int64) error {
+	fi, err := b.f.Stat()
+	if err != nil {
+		return err
+	}
+	end := fi.Size() - n
+	if off > end || chunks > uint64(end-off)/bundleChunkHdr {
+		return bundleErr("the file is too short for its %d chunk records", chunks)
+	}
+	b.sums, b.recs = make([][32]byte, 0, chunks), make([]bundleRec, 0, chunks)
+	win := make([]byte, 32<<10)
+	have, base := 0, int64(0) // win[:have] is the file from base
+	var last [32]byte
+	for i := range chunks {
+		if off < base || off+bundleChunkHdr > base+int64(have) {
+			k, err := b.f.ReadAt(win, off)
+			if err != nil && err != io.EOF {
+				return err
+			}
+			if base, have = off, k; have < bundleChunkHdr {
+				return bundleErr("truncated chunk record")
+			}
+		}
+		rec := win[off-base:][:bundleChunkHdr]
+		sum := [32]byte(rec)
+		r := bundleRec{off: off + bundleChunkHdr, logical: binary.BigEndian.Uint32(rec[32:]), stored: binary.BigEndian.Uint32(rec[36:]), codec: rec[40]}
+		if i > 0 && bytes.Compare(last[:], sum[:]) >= 0 {
+			return bundleErr("chunk record %x is out of order", sum)
+		}
+		if refs && r.codec == deltaCodecBaseRef {
+			err = checkDeltaLengths(r.codec, r.stored, r.logical)
+		} else {
+			err = checkPackLengths(r.codec, r.stored, r.logical)
+		}
+		if err != nil || r.logical > cdcMaxChunkSize {
+			return bundleErr("chunk %x: bad lengths", sum)
+		}
+		if r.codec != deltaCodecBaseRef {
+			b.sums, b.recs = append(b.sums, sum), append(b.recs, r)
+		}
+		last = sum
+		if off = r.off + int64(r.stored); off > end {
+			return bundleErr("truncated chunk payload")
+		}
+	}
+	f := make([]byte, 8)
+	if _, err := b.f.ReadAt(f, off); err != nil && err != io.EOF {
+		return err
+	}
+	if off != end || string(f) != foot {
+		return bundleErr("no footer after the last chunk record")
+	}
+	return nil
+}
+
+// ---- tar ----------------------------------------------------------------------
+
+// viewExtent is a range of data in a sparse file.
+type viewExtent struct{ off, n int64 }
+
+// tarSparse writes one file whose data are extents: a pax header with the GNU sparse 1.0 records, a member that
+// begins with the map, then the data. archive/tar reads this form but does not write it.
+func tarSparse(tw *tar.Writer, w io.Writer, name string, size int64, mod time.Time, pax map[string]string, extents func(func(viewExtent) error) error, read func(p []byte, off int64) error) error {
+	line := func(b []byte, v int64) []byte { return append(strconv.AppendInt(b, v, 10), '\n') }
+	var rows, mapLen, data, end int64
+	var tmp [48]byte
+	err := extents(func(e viewExtent) error {
+		if e.n <= 0 || e.off < end || e.off > size-e.n {
+			return errors.New("tar: extents out of order")
+		}
+		rows, data, end = rows+1, data+e.n, e.off+e.n
+		mapLen += int64(len(line(line(tmp[:0], e.off), e.n)))
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	tail := []byte{}
+	if end < size { // a file that ends in a hole: a last extent of no bytes, as GNU tar writes it
+		tail = line(line(tail, size), 0)
+		rows++
+	}
+	head := line(nil, rows)
+	mapLen += int64(len(head) + len(tail))
+	pad := -mapLen & 511
+	stored := mapLen + pad + data
+
+	recs := map[string]string{"GNU.sparse.major": "1", "GNU.sparse.minor": "0", "GNU.sparse.name": name,
+		"GNU.sparse.realsize": strconv.FormatInt(size, 10), "size": strconv.FormatInt(stored, 10),
+		"mtime": fmt.Sprintf("%d.%09d", mod.Unix(), mod.Nanosecond())}
+	maps.Copy(recs, pax)
+	var body []byte
+	for _, k := range slices.Sorted(maps.Keys(recs)) {
+		n := len(k) + len(recs[k]) + 3 // " " "=" "\n"
+		n += len(strconv.Itoa(n + len(strconv.Itoa(n))))
+		body = fmt.Appendf(body, "%d %s=%s\n", n, k, recs[k])
+	}
+	block := func(name string, kind byte, size int64) []byte {
+		b := make([]byte, 512)
+		copy(b, name)
+		copy(b[100:], "0000644\x000000000\x000000000\x00")
+		if size >= 1<<33 { // the pax record holds it
+			size = 0
+		}
+		copy(b[124:], fmt.Sprintf("%011o\x00%011o\x00        ", size, max(0, min(mod.Unix(), 1<<33-1))))
+		b[156] = kind
+		copy(b[257:], "ustar\x0000")
+		sum := 0
+		for _, c := range b {
+			sum += int(c)
+		}
+		copy(b[148:], fmt.Sprintf("%06o\x00 ", sum))
+		return b
+	}
+	if err := tw.Flush(); err != nil {
+		return err
+	}
+	out := block("PaxHeaders.0/sparse", tar.TypeXHeader, int64(len(body)))
+	out = append(append(out, body...), make([]byte, -len(body)&511)...)
+	out = append(append(out, block("GNUSparseFile.0/file", tar.TypeReg, stored)...), head...)
+	if _, err := w.Write(out); err != nil {
+		return err
+	}
+	bw := bufio.NewWriterSize(w, 64<<10)
+	if err := extents(func(e viewExtent) error { _, err := bw.Write(line(line(tmp[:0], e.off), e.n)); return err }); err != nil {
+		return err
+	}
+	bw.Write(tail)
+	bw.Write(make([]byte, pad))
+	if err := bw.Flush(); err != nil {
+		return err
+	}
+	buf := make([]byte, exportWindow)
+	var n int64
+	err = extents(func(e viewExtent) error {
+		for e.n > 0 {
+			p := buf[:min(e.n, exportWindow-e.off%exportWindow)]
+			if err := read(p, e.off); err != nil {
+				return err
+			}
+			if _, err := w.Write(p); err != nil {
+				return err
+			}
+			e.off, e.n, n = e.off+int64(len(p)), e.n-int64(len(p)), n+int64(len(p))
+		}
+		return nil
+	})
+	if err == nil && n != data {
+		err = errors.New("tar: the extents changed while they were written")
+	}
+	if err == nil {
+		_, err = w.Write(make([]byte, -stored&511))
+	}
+	return err
+}
+
+var viewZeroChunk = sync.OnceValue(func() [32]byte { return sha256.Sum256(make([]byte, cdcMaxChunkSize)) })
+
+// dataExtents returns the parts of the object outside its largest chunks of zeros, the form content-defined
+// chunking gives a long run of them; nil when there is no such chunk.
+func (f *SnapshotFile) dataExtents() (out []viewExtent) {
+	zero := viewZeroChunk()
+	holes := false
+	for i := range f.sm.chunkCount() {
+		off, n := f.sm.start(i), f.sm.length(i)
+		if n == cdcMaxChunkSize && bytes.Equal(f.sm.sums[i*32:i*32+32], zero[:]) {
+			holes = true
+		} else if k := len(out) - 1; k >= 0 && out[k].off+out[k].n == off {
+			out[k].n += n
+		} else if n > 0 {
+			out = append(out, viewExtent{off, n})
+		}
+	}
+	if !holes {
+		return nil
+	}
+	return slices.Clip(append(out, viewExtent{})[:len(out)]) // not nil, even if all of it is holes
+}
+
+// SnapshotTar writes the keys of snapshot id under opt.Prefix to w as a tar stream (comment of this section).
+// ready, when set, is called once the snapshot is pinned and the plan accepted, before the first byte.
+func (s *Store) SnapshotTar(id string, opt SnapshotExportOptions, w io.Writer, ready func()) (SnapshotExportResult, error) {
+	v, err := s.SnapshotOpenView(id)
+	if err != nil {
+		return SnapshotExportResult{}, err
+	}
+	defer v.Close()
+	p, err := v.planExport(opt)
+	if err != nil {
+		return p.res, err
+	}
+	if ready != nil {
+		ready()
+	}
+	tw := tar.NewWriter(w)
+	dirTime := v.d.CreatedAt
+	for _, d := range p.dirs {
+		if err := tw.WriteHeader(&tar.Header{Typeflag: tar.TypeDir, Name: d + "/", Mode: 0o755, ModTime: dirTime.Truncate(time.Second), Format: tar.FormatPAX}); err != nil {
+			return p.res, err
+		}
+	}
+	rows := make([]snapViewRow, len(p.items))
+	buf := make([]byte, exportWindow)
+	for i := range p.items {
+		it := &p.items[i]
+		f, err := v.open(it.ent)
+		if err == nil {
+			rows[i] = it.row(&f.sm.man)
+			if !it.dir {
+				err = f.writeTar(tw, w, it.path, buf)
+				p.res.Files++
+				p.res.Bytes += f.Size
+			}
+		}
+		if err != nil {
+			return p.res, fmt.Errorf("snapshot export: %q: %w", it.ent.Key, err)
+		}
+	}
+	cb, err := p.catalog(rows)
+	if err != nil {
+		return p.res, err
+	}
+	p.res.CatalogRow = len(rows)
+	if err := tw.WriteHeader(&tar.Header{Name: snapViewMeta + "/" + snapViewCatalogName, Mode: 0o644, Size: int64(len(cb)), ModTime: dirTime, Format: tar.FormatPAX}); err != nil {
+		return p.res, err
+	}
+	if _, err := tw.Write(cb); err != nil {
+		return p.res, err
+	}
+	return p.res, tw.Close()
+}
+
+func (f *SnapshotFile) writeTar(tw *tar.Writer, w io.Writer, name string, buf []byte) error {
+	man := &f.sm.man
+	full := func(p []byte, off int64) error {
+		n, err := f.ReadAt(p, off)
+		if n == len(p) {
+			err = nil
+		}
+		return err
+	}
+	if ext := f.dataExtents(); ext != nil {
+		return tarSparse(tw, w, name, f.Size, man.CreatedAt, nil, func(fn func(viewExtent) error) error {
+			for _, e := range ext {
+				if err := fn(e); err != nil {
+					return err
+				}
+			}
+			return nil
+		}, full)
+	}
+	if err := tw.WriteHeader(&tar.Header{Name: name, Mode: 0o644, Size: f.Size, ModTime: man.CreatedAt, Format: tar.FormatPAX}); err != nil {
+		return err
+	}
+	h := sha256.New()
+	for off := int64(0); off < f.Size; {
+		p := buf[:min(int64(len(buf)), f.Size-off)]
+		if err := full(p, off); err != nil {
+			return err
+		}
+		h.Write(p)
+		if _, err := tw.Write(p); err != nil {
+			return err
+		}
+		off += int64(len(p))
+	}
+	if hex.EncodeToString(h.Sum(nil)) != man.ObjectSHA256 {
+		return errors.New("content does not match the manifest digest")
+	}
+	return nil
+}
+
+// VolumeTar writes generation gen (0: the head) to w as a tar stream with the one sparse member name. Explicit
+// zeros and holes are both holes of the member.
+func (s *Store) VolumeTar(vol string, gen uint64, name string, w io.Writer) (*VolumeRoot, error) {
+	rd, err := s.VolumeOpenReader(vol, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	tw := tar.NewWriter(w)
+	size := rd.Size()
+	err = tarSparse(tw, w, name, size, rd.root.Created, nil, func(fn func(viewExtent) error) error {
+		return rd.Extents(func(e VolumeExtent) error {
+			if e.Zero || e.Off >= size {
+				return nil
+			}
+			return fn(viewExtent{e.Off, min(e.Len, size-e.Off)})
+		})
+	}, func(p []byte, off int64) error {
+		n, err := rd.ReadAt(p, off)
+		if n == len(p) {
+			err = nil
+		}
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return rd.root, tw.Close()
+}
+
+// extractTar streams an archive that SnapshotTar wrote into the new directory dest and publishes it only if it
+// holds exactly what its catalog lists. An archive from anywhere else is refused.
+func extractTar(r io.Reader, dest string) (res SnapshotExportResult, err error) {
+	bad := func(format string, a ...any) error { return fmt.Errorf("snapshot archive: "+format, a...) }
+	if _, err := os.Lstat(dest); err == nil {
+		return res, bad("%s exists", dest)
+	}
+	st, err := newExportStage(dest)
+	if err != nil {
+		return res, err
+	}
+	defer st.abort()
+	type wrote struct {
+		size int64
+		sum  [32]byte
+	}
+	got := map[string]wrote{}
+	const catalog = snapViewMeta + "/" + snapViewCatalogName
+	var cat []byte
+	buf := make([]byte, exportWindow)
+	tr := tar.NewReader(r)
+	for {
+		h, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return res, bad("%w", err)
+		}
+		name := strings.TrimSuffix(h.Name, "/")
+		if !fs.ValidPath(name) || name == "." || cat != nil {
+			return res, bad("unexpected member %q", h.Name)
+		}
+		switch h.Typeflag {
+		case tar.TypeDir:
+			res.Dirs++
+			if err := st.mkdir(name); err != nil {
+				return res, err
+			}
+		case tar.TypeReg:
+			if h.Size < 0 || name == catalog && h.Size > 1<<32 {
+				return res, bad("bad size of %q", name)
+			}
+			d := sha256.New()
+			err := st.file(name, h.ModTime, func(w *os.File) error {
+				hole := false
+				for off := int64(0); off < h.Size; {
+					p := buf[:min(int64(len(buf)), h.Size-off)]
+					if _, err := io.ReadFull(tr, p); err != nil {
+						return bad("reading %q: %w", name, err)
+					}
+					d.Write(p)
+					if name == catalog {
+						cat = append(cat, p...)
+					}
+					var err error
+					if hole, err = writeSparse(w, p, off); err != nil {
+						return err
+					}
+					off += int64(len(p))
+				}
+				if hole {
+					return w.Truncate(h.Size)
+				}
+				return nil
+			})
+			if err != nil {
+				return res, err
+			}
+			if name != catalog {
+				got[name] = wrote{h.Size, [32]byte(d.Sum(nil))}
+				res.Files++
+				res.Bytes += h.Size
+			}
+		default:
+			return res, bad("member %q of type %q", name, h.Typeflag)
+		}
+	}
+	if cat == nil {
+		return res, bad("it ends without its catalog")
+	}
+	var c snapViewCatalog
+	if err := json.Unmarshal(cat, &c); err != nil || c.Format != "zeros3-snapshot-view/1" {
+		return res, bad("its catalog is unreadable")
+	}
+	for _, row := range c.Rows {
+		if row.Dir {
+			continue
+		}
+		name := cmp.Or(row.Path, row.Object)
+		w, ok := got[name]
+		if !ok || w.size != row.Size || hex.EncodeToString(w.sum[:]) != row.SHA256 {
+			return res, bad("%q is missing or does not match the catalog", name)
+		}
+		delete(got, name)
+		if row.Object != "" {
+			res.Opaque++
+			res.Conflicts = append(res.Conflicts, fmt.Sprintf("%q: %s", strings.TrimPrefix(row.Key, c.Prefix), row.Reason))
+		}
+	}
+	if len(got) > 0 {
+		return res, bad("%d members are not in the catalog", len(got))
+	}
+	res.CatalogRow = len(c.Rows)
+	return res, st.publish()
+}
+
+// ---- online export ------------------------------------------------------------
+
+// zeros3SnapshotExportPath (DF151): GET with id, format (bundle or tar), for a bundle base, changes_only and
+// compression=off, for a tar prefix, catalog and portable.
+const zeros3SnapshotExportPath = "/_zeros3/v1/snapshot/export"
+
+// firstWrite calls start before the first byte.
+type firstWrite struct {
+	w     io.Writer
+	start func()
+	begun bool
+}
+
+func (f *firstWrite) Write(p []byte) (int, error) {
+	if !f.begun {
+		f.begun = true
+		f.start()
+	}
+	return f.w.Write(p)
+}
+
+// handleSnapshotExport streams a snapshot. release ends the request's part in the maintenance epoch; it is
+// called once the pins hold the content.
+func (srv *Server) handleSnapshotExport(w http.ResponseWriter, r *http.Request, release func()) {
+	q := r.URL.Query()
+	id, format := q.Get("id"), q.Get("format")
+	s := srv.store
+	out := &firstWrite{w: w, start: func() {
+		h := w.Header()
+		h.Set("Content-Type", "application/octet-stream")
+		if format == "tar" {
+			h.Set("Content-Type", "application/x-tar")
+		}
+		w.WriteHeader(http.StatusOK)
+	}}
+	bw := bufio.NewWriterSize(out, 256<<10)
+	var err error
+	switch format {
+	case "tar":
+		opt := SnapshotExportOptions{Prefix: q.Get("prefix"), Catalog: q.Get("catalog") == "1", Portable: q.Get("portable") == "1"}
+		_, err = s.SnapshotTar(id, opt, bw, release)
+	case "bundle":
+		base := q.Get("base")
+		var pins []*SnapshotView
+		for _, id := range []string{id, base} {
+			if id == "" {
+				continue
+			}
+			var v *SnapshotView
+			if v, err = s.SnapshotOpenView(id); err != nil {
+				break
+			}
+			defer v.Close()
+			pins = append(pins, v)
+		}
+		if err == nil && len(pins) == 0 {
+			err = errNoSuchSnapshot
+		}
+		if err == nil {
+			release()
+			if compress := q.Get("compression") != "off"; base == "" {
+				_, err = s.exportBundle(id, bw, compress)
+			} else {
+				_, err = s.exportDeltaMode(base, id, bw, compress, q.Get("changes_only") == "1")
+			}
+		}
+	default:
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "format must be bundle or tar")
+		return
+	}
+	if err == nil {
+		err = bw.Flush()
+	}
+	switch {
+	case err == nil:
+	case out.begun:
+		panic(http.ErrAbortHandler) // the client must not take what it has for the whole
+	case errors.Is(err, errSnapExportConflict):
+		writeSyncError(w, http.StatusConflict, "KeysAreNotFiles", err.Error())
+	default:
+		writeSnapshotLookupError(w, err)
+	}
+}
+
+// openSnapshotExport asks a server for a snapshot export; the caller closes the body.
+func openSnapshotExport(cfg syncClientConfig, q url.Values) (io.ReadCloser, error) {
+	disc, err := discoverZeroS3Sync(cfg)
+	if err != nil {
+		return nil, err
+	}
+	if !disc.SnapshotExport {
+		return nil, errors.New("the server does not offer online snapshot exports; stop it and export from its store directory")
+	}
+	resp, err := cfg.signAndDoStream(context.Background(), http.MethodGet, zeros3SnapshotExportPath+"?"+q.Encode(), nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+		return nil, fmt.Errorf("snapshot export: status %d: %s", resp.StatusCode, body)
+	}
+	return resp.Body, nil
+}
+
+// fetchBundle streams a bundle from a server into the new file out; the file appears only if the bundle's own
+// SHA-256 matches.
+func fetchBundle(cfg syncClientConfig, q url.Values, out string) (int64, error) {
+	body, err := openSnapshotExport(cfg, q)
 	if err != nil {
 		return 0, err
 	}
-	h := sha256.New()
+	defer body.Close()
 	var n int64
-	if man.TotalLength > 0 {
-		rd := s.openObjectReader(man, byteRange{start: 0, end: man.TotalLength - 1})
+	_, err = writeBundleAtomic(out, ".zs3b-export-*.tmp", func(w io.Writer) (BundleStats, error) {
+		h := sha256.New()
+		var tail, block []byte // the last 32 bytes are the digest of the rest
+		buf := make([]byte, 1<<20)
 		for {
-			data, rerr := rd.next()
-			if rerr == io.EOF {
+			k, err := body.Read(buf)
+			n += int64(k)
+			if _, err := w.Write(buf[:k]); err != nil {
+				return BundleStats{}, err
+			}
+			block = append(append(block[:0], tail...), buf[:k]...)
+			cut := max(0, len(block)-sha256.Size)
+			h.Write(block[:cut])
+			tail = append(tail[:0], block[cut:]...)
+			if err == io.EOF {
 				break
 			}
-			if rerr != nil {
-				rd.close()
-				f.Close()
-				return n, rerr
+			if err != nil {
+				return BundleStats{}, fmt.Errorf("snapshot export: the stream broke after %d bytes: %w", n, err)
 			}
-			h.Write(data)
-			if _, err := f.Write(data); err != nil { // the caller removes the staging directory
-				rd.close()
-				f.Close()
-				return n, err
-			}
-			n += int64(len(data))
 		}
-		rd.close()
+		if !bytes.Equal(h.Sum(nil), tail) {
+			return BundleStats{}, bundleErr("whole-bundle SHA-256 mismatch")
+		}
+		return BundleStats{}, nil
+	})
+	return n, err
+}
+
+// ---- CLI ----------------------------------------------------------------------
+
+// writeStream runs write on stdout ("-") or on a new file that appears only when it is complete.
+func writeStream(out string, write func(io.Writer) error) error {
+	if out == "-" {
+		bw := bufio.NewWriterSize(os.Stdout, 1<<20)
+		if err := write(bw); err != nil {
+			return err
+		}
+		return bw.Flush()
 	}
-	if n != man.TotalLength || hex.EncodeToString(h.Sum(nil)) != man.ObjectSHA256 {
-		f.Close()
-		return n, fmt.Errorf("content does not match the manifest digest")
+	_, err := writeBundleAtomic(out, ".zs3-export-*.tmp", func(w io.Writer) (BundleStats, error) { return BundleStats{}, write(w) })
+	return err
+}
+
+type bundleListRow struct {
+	Kind       string    `json:"kind"` // snapshot or volume
+	ID         string    `json:"id"`
+	Generation uint64    `json:"generation,omitempty"`
+	Created    time.Time `json:"created_at"`
+	Source     string    `json:"source,omitempty"`
+	Objects    int       `json:"objects,omitempty"`
+	Bytes      int64     `json:"logical_bytes"`
+	Default    bool      `json:"default,omitempty"` // what extract and cat take when nothing is named
+}
+
+func (v *bundleView) list() []bundleListRow {
+	out := []bundleListRow{}
+	for _, id := range slices.Sorted(maps.Keys(v.snaps)) {
+		sum := summarizeSnapshot(v.snaps[id].d)
+		out = append(out, bundleListRow{Kind: "snapshot", ID: id, Created: sum.CreatedAt, Source: sum.SourceBucket + "/" + sum.SourcePrefix,
+			Objects: sum.ObjectCount, Bytes: sum.LogicalBytes, Default: v.last == any(v.snaps[id])})
 	}
-	if err := f.Sync(); err != nil {
-		f.Close()
-		return n, err
+	for _, id := range slices.Sorted(maps.Keys(v.vols)) {
+		for _, r := range v.vols[id] {
+			out = append(out, bundleListRow{Kind: "volume", ID: id, Generation: r.Gen, Created: r.Created, Bytes: r.Size, Default: v.last == any(r)})
+		}
 	}
-	return n, f.Close()
+	return out
+}
+
+// runBundleView implements "zeros3 bundle list|extract|cat FILE...", which need no store.
+func runBundleView(cmd string, args []string) {
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: bundle %s: %v\n", cmd, err)
+			os.Exit(1)
+		}
+	}
+	f := flag.NewFlagSet("bundle "+cmd, flag.ExitOnError)
+	var snapshot, volume, out, tarOut, key *string
+	var gen *uint64
+	var opt SnapshotExportOptions
+	var off, length volSizeFlag
+	if cmd != "list" {
+		snapshot = f.String("snapshot", "", "snapshot ID (default: that of the last file named)")
+		volume = f.String("volume", "", "volume UUID, instead of a snapshot")
+		gen = f.Uint64("gen", 0, "volume generation (0: the newest in the files)")
+	}
+	switch cmd {
+	case "extract":
+		out = f.String("out", "", "new destination: a directory for a snapshot, a sparse raw image for a volume")
+		tarOut = f.String("tar", "", "write a tar stream to this new file, or - for stdout, instead of -out")
+		f.StringVar(&opt.Prefix, "prefix", "", "only keys under this prefix")
+		f.BoolVar(&opt.Catalog, "catalog", false, "store keys that cannot be files under .zeros3/objects instead of refusing")
+		f.BoolVar(&opt.Portable, "portable", false, "treat names that Windows or a case-insensitive target cannot store as conflicts")
+	case "cat":
+		key = f.String("key", "", "key to write to stdout")
+		f.Var(&off, "offset", "first byte")
+		f.Var(&length, "length", "byte count (0: to the end)")
+	}
+	f.Usage = func() {
+		fmt.Fprintf(f.Output(), "usage: zeros3 bundle %s [flags] FILE...  (a full bundle, its deltas in any order, volume bundles; no store is needed)\n", cmd)
+		f.PrintDefaults()
+	}
+	f.Parse(args)
+	if f.NArg() == 0 || cmd == "extract" && (*out == "") == (*tarOut == "") || cmd == "cat" && (*key == "") == (*volume == "") {
+		f.Usage()
+		os.Exit(2)
+	}
+	s, err := openBundles(f.Args(), cmd == "extract")
+	fail(err)
+	if cmd == "list" {
+		rows := s.bundles.list()
+		closeBundles(s)
+		volPrint(rows)
+		return
+	}
+	id, vol := *snapshot, *volume
+	if id == "" && vol == "" {
+		switch x := s.bundles.last.(type) {
+		case *bundleSnap:
+			id = x.d.SnapshotID
+		case *VolumeRoot:
+			vol, *gen = x.Volume, x.Gen
+		}
+	}
+	var res any
+	switch {
+	case cmd == "cat":
+		var rd io.ReaderAt
+		var size int64
+		if vol != "" {
+			var r *VolumeReader
+			if r, err = s.VolumeOpenReader(vol, *gen); err == nil {
+				rd, size = r, r.Size()
+			}
+		} else {
+			var r *SnapshotFile
+			if r, err = s.SnapshotOpenFile(id, *key); err == nil {
+				rd, size = r, r.Size
+			}
+		}
+		if err == nil {
+			n := max(0, size-int64(off))
+			if length > 0 {
+				n = min(n, int64(length))
+			}
+			_, err = io.CopyBuffer(struct{ io.Writer }{os.Stdout}, struct{ io.Reader }{io.NewSectionReader(rd, int64(off), n)}, make([]byte, exportWindow))
+		}
+	case vol != "" && *out != "":
+		var r *VolumeRoot
+		var n int64
+		if r, n, err = s.VolumeExportRaw(vol, *gen, *out); err == nil {
+			res = map[string]any{"volume": r.Volume, "generation": r.Gen, "size": r.Size, "written": n, "out": *out}
+		}
+	case vol != "":
+		err = writeStream(*tarOut, func(w io.Writer) error { return s.volumeTarNamed(vol, *gen, w) })
+	case *out != "":
+		var x SnapshotExportResult
+		x, err = s.SnapshotExport(id, *out, opt)
+		printExportConflicts(x, err)
+		res = x
+	default:
+		err = writeStream(*tarOut, func(w io.Writer) error {
+			x, err := s.SnapshotTar(id, opt, w, nil)
+			printExportConflicts(x, err)
+			return err
+		})
+	}
+	if cerr := closeBundles(s); err == nil {
+		err = cerr
+	}
+	fail(err)
+	if res != nil {
+		volPrint(res)
+	}
+}
+
+func (s *Store) volumeTarNamed(vol string, gen uint64, w io.Writer) error {
+	r, err := s.VolumeRootAt(vol, gen)
+	if err != nil {
+		return err
+	}
+	_, err = s.VolumeTar(vol, r.Gen, fmt.Sprintf("%s-%d.raw", vol, r.Gen), w)
+	return err
+}
+
+func printExportConflicts(res SnapshotExportResult, err error) {
+	if err != nil {
+		for _, c := range res.Conflicts {
+			fmt.Fprintln(os.Stderr, "conflict:", c)
+		}
+	}
 }
 
 // =============================================================================
@@ -91999,6 +93397,7 @@ func (b *bundleHashWriter) Write(p []byte) (int, error) {
 // readBundleManifest reads one manifest the snapshot references and fully
 // validates it (identity, schema, chunk bounds, length sum).
 func (s *Store) readBundleManifest(r bundleManifestRef) ([]byte, manifestV1, error) {
+	defer s.beginRead()()
 	h := &packHandles{}
 	defer h.close()
 	data, err := s.loadManifestBytesH(r.uuid, r.sha, h)
@@ -92121,6 +93520,7 @@ type bundleCodedChunk struct {
 // codeBundleChunk reads c through h, verifies it and returns its record
 // payload in buf (appended from buf[:0]).
 func (s *Store) codeBundleChunk(c bundleChunkDesc, comp *packCompressor, h *packHandles, buf []byte) (bundleCodedChunk, error) {
+	defer s.beginRead()()
 	data, _, err := s.casReadOrVirtualH(c.sha, h)
 	if err != nil {
 		return bundleCodedChunk{}, fmt.Errorf("bundle export: chunk %x: %w", c.sha, err)
@@ -93539,7 +94939,7 @@ func printBundleJSON(v any) {
 
 func runBundle(args []string) {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "zeros3: bundle requires a subcommand: export, import or inspect")
+		fmt.Fprintln(os.Stderr, "zeros3: bundle requires a subcommand: export, import, inspect, list, extract or cat")
 		os.Exit(2)
 	}
 	switch args[0] {
@@ -93549,8 +94949,10 @@ func runBundle(args []string) {
 		runBundleImport(args[1:])
 	case "inspect":
 		runBundleInspect(args[1:])
+	case "list", "extract", "cat":
+		runBundleView(args[0], args[1:])
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown bundle subcommand %q (want export, import or inspect)\n", args[0])
+		fmt.Fprintf(os.Stderr, "zeros3: unknown bundle subcommand %q (want export, import, inspect, list, extract or cat)\n", args[0])
 		os.Exit(2)
 	}
 }
@@ -93558,6 +94960,7 @@ func runBundle(args []string) {
 func runBundleExport(args []string) {
 	fs := flag.NewFlagSet("bundle export", flag.ExitOnError)
 	storeDir := fs.String("store", "./zeros3-data", "path to the store directory")
+	online := snapshotExportFlags(fs)
 	snapshot := fs.String("snapshot", "", "ID of an existing snapshot to export")
 	baseSnapshot := fs.String("base-snapshot", "", "export a delta bundle (.zs3d) carrying only chunks this base snapshot (same store) does not hold; omit for a self-contained full bundle (.zs3b)")
 	changesOnly := fs.Bool("changes-only", false, "emit only changed namespace entries and new records in a v2 delta")
@@ -93583,7 +94986,26 @@ func runBundleExport(args []string) {
 		os.Exit(2)
 	}
 	var st BundleStats
-	if *baseSnapshot != "" {
+	if cfg, ok := online(); ok {
+		q := url.Values{"id": {*snapshot}, "format": {"bundle"}}
+		if *baseSnapshot != "" {
+			q.Set("base", *baseSnapshot)
+		}
+		if *changesOnly {
+			q.Set("changes_only", "1")
+		}
+		if !compress {
+			q.Set("compression", "off")
+		}
+		if _, err = fetchBundle(cfg, q, *out); err == nil {
+			if *baseSnapshot != "" {
+				st, err = inspectDeltaHeader(*out)
+			} else {
+				st, err = inspectBundleHeader(*out)
+			}
+			st.Status = "exported"
+		}
+	} else if *baseSnapshot != "" {
 		st, err = exportDeltaFileMode(*storeDir, *baseSnapshot, *snapshot, *out, compress, *changesOnly)
 	} else {
 		st, err = exportBundleFile(*storeDir, *snapshot, *out, compress)
@@ -167866,6 +169288,9 @@ func (s *Store) volPath(vol string, gen uint64) string {
 // volGenerations lists a volume's generation numbers in ascending order. A name that is not a generation is an
 // error: nothing else belongs there.
 func (s *Store) volGenerations(vol string) ([]uint64, error) {
+	if s.bundles != nil {
+		return s.bundles.generations(vol)
+	}
 	ents, err := os.ReadDir(s.volDir(vol))
 	if os.IsNotExist(err) {
 		return nil, errNoSuchVolume
@@ -167887,6 +169312,9 @@ func (s *Store) volGenerations(vol string) ([]uint64, error) {
 
 // Volumes lists the volume IDs, sorted.
 func (s *Store) Volumes() ([]string, error) {
+	if s.bundles != nil {
+		return slices.Sorted(maps.Keys(s.bundles.vols)), nil
+	}
 	ents, err := os.ReadDir(filepath.Join(s.root, volumesDir))
 	if os.IsNotExist(err) {
 		return nil, nil
@@ -167927,6 +169355,9 @@ func (s *Store) VolumeRootAt(vol string, gen uint64) (*VolumeRoot, error) {
 			return nil, err
 		}
 		gen = gens[len(gens)-1]
+	}
+	if s.bundles != nil {
+		return s.bundles.volumeRoot(vol, gen)
 	}
 	b, err := os.ReadFile(s.volPath(vol, gen))
 	if os.IsNotExist(err) {
@@ -170322,6 +171753,46 @@ func volBundleFooter(stored, raw, packed int64) []byte {
 	return foot
 }
 
+type volBundleHdr struct {
+	flags              uint16
+	chunks, chunkBytes uint64
+	baseGen            uint64
+	base               [32]byte
+}
+
+func (h *volBundleHdr) delta() bool { return h.flags&volBundleDelta != 0 }
+
+// readVolBundleHeader reads and checks a volume bundle up to its first chunk record.
+func readVolBundleHeader(hr io.Reader) (h volBundleHdr, r *VolumeRoot, err error) {
+	hdr := make([]byte, volBundleHeader)
+	if err := bundleReadFull(hr, hdr, "volume header"); err != nil {
+		return h, nil, err
+	}
+	h.flags = binary.BigEndian.Uint16(hdr[10:])
+	rootLen := binary.BigEndian.Uint32(hdr[12:])
+	switch {
+	case string(hdr[:8]) != volBundleMagic:
+		return h, nil, bundleErr("bad volume bundle magic")
+	case binary.BigEndian.Uint16(hdr[8:]) != volBundleVersion:
+		return h, nil, bundleErr("unsupported volume bundle version %d", binary.BigEndian.Uint16(hdr[8:]))
+	case h.flags&^volBundleDelta != 0 || rootLen > volRootMaxSize:
+		return h, nil, bundleErr("bad volume bundle header")
+	}
+	h.chunks, h.chunkBytes, h.baseGen = binary.BigEndian.Uint64(hdr[16:]), binary.BigEndian.Uint64(hdr[24:]), binary.BigEndian.Uint64(hdr[32:])
+	copy(h.base[:], hdr[40:72])
+	raw, err := bundleReadN(hr, int(rootLen), "volume root")
+	if err != nil {
+		return h, nil, err
+	}
+	if r, err = parseVolumeRoot(raw); err != nil {
+		return h, nil, bundleErr("%v", err)
+	}
+	if h.delta() != (h.baseGen != 0) || h.delta() && h.baseGen >= r.Gen || !h.delta() && h.base != [32]byte{} {
+		return h, r, bundleErr("bad volume bundle base")
+	}
+	return h, r, nil
+}
+
 // VolumeBundleImport verifies a volume bundle and publishes its generation. A full bundle needs a store without the
 // volume; an incremental one needs its base to be the volume's head. The same generation already present is left as
 // it is. With asNew the content becomes generation 1 of a new volume (full bundles only), like a fork.
@@ -170330,33 +171801,14 @@ func (s *Store) VolumeBundleImport(src io.Reader, asNew bool) (res VolumeBundleR
 		return res, errors.New("volume: the store is open read-only")
 	}
 	hr := &bundleHashReader{r: bufio.NewReaderSize(src, 1<<20), h: sha256.New()}
-	hdr := make([]byte, volBundleHeader)
-	if err := bundleReadFull(hr, hdr, "volume header"); err != nil {
-		return res, err
+	h0, r, err := readVolBundleHeader(hr)
+	if r != nil {
+		res = VolumeBundleResult{Root: r, Status: "imported", BaseGeneration: h0.baseGen, Chunks: int64(h0.chunks), ChunkBytes: int64(h0.chunkBytes)}
 	}
-	flags, rootLen := binary.BigEndian.Uint16(hdr[10:]), binary.BigEndian.Uint32(hdr[12:])
-	switch {
-	case string(hdr[:8]) != volBundleMagic:
-		return res, bundleErr("bad volume bundle magic")
-	case binary.BigEndian.Uint16(hdr[8:]) != volBundleVersion:
-		return res, bundleErr("unsupported volume bundle version %d", binary.BigEndian.Uint16(hdr[8:]))
-	case flags&^volBundleDelta != 0 || rootLen > volRootMaxSize:
-		return res, bundleErr("bad volume bundle header")
-	}
-	chunks, chunkBytes, baseGen := binary.BigEndian.Uint64(hdr[16:]), binary.BigEndian.Uint64(hdr[24:]), binary.BigEndian.Uint64(hdr[32:])
-	delta := flags&volBundleDelta != 0
-	raw, err := bundleReadN(hr, int(rootLen), "volume root")
 	if err != nil {
 		return res, err
 	}
-	r, err := parseVolumeRoot(raw)
-	if err != nil {
-		return res, bundleErr("%v", err)
-	}
-	res = VolumeBundleResult{Root: r, Status: "imported", BaseGeneration: baseGen, Chunks: int64(chunks), ChunkBytes: int64(chunkBytes)}
-	if delta != (baseGen != 0) || delta && baseGen >= r.Gen || !delta && [32]byte(hdr[40:72]) != ([32]byte{}) {
-		return res, bundleErr("bad volume bundle base")
-	}
+	delta, chunks, chunkBytes, baseGen := h0.delta(), h0.chunks, h0.chunkBytes, h0.baseGen
 	if delta && asNew {
 		return res, errors.New("volume bundle: an incremental bundle cannot become a new volume")
 	}
@@ -170394,8 +171846,8 @@ func (s *Store) VolumeBundleImport(src io.Reader, asNew bool) (res VolumeBundleR
 				err = herr
 			} else if !delta {
 				err = fmt.Errorf("%w: the store holds generation %d; send an incremental bundle, or import as a new volume", errVolumeConflict, head.Gen)
-			} else if head.Gen != baseGen || head.commit != [32]byte(hdr[40:72]) {
-				err = fmt.Errorf("%w: the bundle's base is generation %d (%x), the store's head is %d (%x)", errVolumeConflict, baseGen, hdr[40:44], head.Gen, head.commit[:4])
+			} else if head.Gen != baseGen || head.commit != h0.base {
+				err = fmt.Errorf("%w: the bundle's base is generation %d (%x), the store's head is %d (%x)", errVolumeConflict, baseGen, h0.base[:4], head.Gen, head.commit[:4])
 			} else {
 				base = head
 			}
@@ -170554,7 +172006,7 @@ Sparse volumes with immutable generations, on an offline store (-store DIR). Vol
   digest [-gen N] VOLUME                               SHA-256 of the bytes (reads the whole volume)
   fork [-gen N] VOLUME                                 new volume that shares every block
   delete [-gen N] VOLUME | retain -keep N VOLUME       old generations; without -gen the whole volume
-  export [-gen N] -out FILE VOLUME                     sparse raw image
+  export [-gen N] {-out FILE | -tar FILE|-} VOLUME     sparse raw image, or a tar stream with it as one sparse member
   export-object [-gen N] -bucket B -key K VOLUME       ordinary S3 object version with its own SHA-256 and ETag
   bundle-export [-gen N] [-base GEN] -out FILE VOLUME  portable generation, full or against a base
   bundle-import [-as-new] FILE`
@@ -170579,6 +172031,7 @@ func runVolume(args []string) {
 	block := f.Int("block", volDefaultBlock, "block bytes")
 	fanout := f.Int("fanout", volDefaultFanout, "map node entries")
 	out := f.String("out", "", "new output file")
+	tarOut := f.String("tar", "", "new tar file, or - for stdout")
 	bucket, key := f.String("bucket", "", "destination bucket"), f.String("key", "", "destination key")
 	asNew := f.Bool("as-new", false, "import the content as a new volume")
 	f.Parse(args[1:])
@@ -170615,7 +172068,7 @@ func runVolume(args []string) {
 	s, err := open(*dir)
 	volFail(err)
 	err = s.volumeCommand(cmd, arg, volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
-		keep: *keep, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew})
+		keep: *keep, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut})
 	if cerr := s.Close(); err == nil {
 		err = cerr
 	}
@@ -170628,6 +172081,7 @@ type volArgs struct {
 	keep              int
 	geo               VolumeGeometry
 	out, bucket, key  string
+	tar               string
 	asNew             bool
 }
 
@@ -170747,8 +172201,11 @@ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
 		}
 		return err
 	case "export":
+		if a.tar != "" {
+			return writeStream(a.tar, func(w io.Writer) error { return s.volumeTarNamed(arg, a.gen, w) })
+		}
 		if a.out == "" {
-			return errors.New("export needs -out")
+			return errors.New("export needs -out or -tar")
 		}
 		r, n, err := s.VolumeExportRaw(arg, a.gen, a.out)
 		if err == nil {
@@ -170789,7 +172246,20 @@ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
 	return nil
 }
 
-// runSnapshotExport implements "zeros3 snapshot export -store DIR -out DIR [-prefix P] [-catalog] [-portable] ID".
+// snapshotExportFlags adds the flags that export from a running server; the result is valid after Parse.
+func snapshotExportFlags(fs *flag.FlagSet) func() (syncClientConfig, bool) {
+	endpoint := fs.String("endpoint", "", "export from this running server instead of from -store")
+	accessKey := fs.String("access-key", defaultAccessKeyID, "with -endpoint: access key ID (default: AWS_ACCESS_KEY_ID)")
+	secretKey := fs.String("secret-key", defaultSecretAccessKey, "with -endpoint: secret access key (default: AWS_SECRET_ACCESS_KEY)")
+	region := fs.String("region", defaultRegion, "with -endpoint: SigV4 region (default: AWS_REGION)")
+	return func() (syncClientConfig, bool) {
+		applyCredentialEnvFallback(fs, accessKey, secretKey, region)
+		return syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}, *endpoint != ""
+	}
+}
+
+// runSnapshotExport implements "zeros3 snapshot export [-store DIR | -endpoint EP] {-out DIR | -tar FILE|-}
+// [-prefix P] [-catalog] [-portable] ID".
 func runSnapshotExport(args []string) {
 	f := flag.NewFlagSet("snapshot export", flag.ExitOnError)
 	dir := f.String("store", "./zeros3-data", "path to an offline store")
@@ -170797,23 +172267,51 @@ func runSnapshotExport(args []string) {
 	var opt SnapshotExportOptions
 	f.StringVar(&opt.Prefix, "prefix", "", "export only keys under this prefix")
 	f.BoolVar(&opt.Catalog, "catalog", false, "store keys that cannot be files under .zeros3/objects instead of refusing")
-	f.BoolVar(&opt.Portable, "portable", false, "also treat names that differ only by case as conflicts")
+	f.BoolVar(&opt.Portable, "portable", false, "also treat names that Windows or a case-insensitive target cannot store as conflicts")
+	tarOut := f.String("tar", "", "write a tar stream to this new file, or - for stdout, instead of -out")
+	online := snapshotExportFlags(f)
 	f.Parse(args)
-	if *out == "" || f.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "zeros3: snapshot export requires -out DIR and one snapshot ID")
+	if (*out == "") == (*tarOut == "") || f.NArg() != 1 {
+		fmt.Fprintln(os.Stderr, "zeros3: snapshot export requires -out DIR or -tar FILE, and one snapshot ID")
 		os.Exit(2)
 	}
-	s, done := openSnapshotView(*dir)
-	res, err := s.SnapshotExport(f.Arg(0), *out, opt)
-	done()
-	if err != nil {
-		for _, c := range res.Conflicts {
-			fmt.Fprintln(os.Stderr, "conflict:", c)
+	id := f.Arg(0)
+	var res SnapshotExportResult
+	var err error
+	if cfg, ok := online(); ok {
+		q := url.Values{"id": {id}, "format": {"tar"}, "prefix": {opt.Prefix}}
+		if opt.Catalog {
+			q.Set("catalog", "1")
 		}
+		if opt.Portable {
+			q.Set("portable", "1")
+		}
+		var body io.ReadCloser
+		if body, err = openSnapshotExport(cfg, q); err == nil {
+			if *out != "" {
+				res, err = extractTar(body, *out)
+			} else {
+				err = writeStream(*tarOut, func(w io.Writer) error { _, err := io.Copy(w, body); return err })
+			}
+			body.Close()
+		}
+	} else {
+		s, done := openSnapshotView(*dir)
+		if *out != "" {
+			res, err = s.SnapshotExport(id, *out, opt)
+		} else {
+			err = writeStream(*tarOut, func(w io.Writer) (err error) { res, err = s.SnapshotTar(id, opt, w, nil); return err })
+		}
+		done()
+	}
+	printExportConflicts(res, err)
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "zeros3: %v\n", err)
 		os.Exit(1)
 	}
-	volPrint(res)
+	if *out != "" {
+		volPrint(res)
+	}
 }
 
 // runSnapshotCat implements "zeros3 snapshot cat -store DIR [-offset N] [-length N] ID KEY".
