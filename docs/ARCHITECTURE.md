@@ -428,6 +428,14 @@ built from is chosen per pack among four variants (three scales of shared
 segments, with the short gaps between them) by price on a sample. Store feature
 `packref2` fences older binaries.
 
+One reference serves one pack, so maintenance gives each family of related
+content a pack of its own when it rewrites hot or warm packs (DF152). Families
+are found in the bytes, from sampled 32-byte windows that records have in common;
+keys play no part. A family needs 1 MiB of content; what is left stays together.
+A plan for size alone (the archive profile) relies on this: a phrase several kept
+chunks hold is paid once, so a near copy stays whole where its family's pack makes
+it cheaper than a delta. Plans with a read price keep pricing chunks alone.
+
 
 Cold packs of a store with a remote use LZRC
 (DF23): an LZ77 coder with adaptive binary range coding, context-modelled

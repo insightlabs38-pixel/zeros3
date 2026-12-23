@@ -1,0 +1,1 @@
+for f in $1; do for x in '{}|base' '{"pack_share":0.92}|r0' '{"Profile":"archive"}|arch'; do echo "$f $x"; done; done | xargs -P2 -d'\n' -n1 bash -c 'set -- $0; lab/life.sh out/l10 "p4|$2" -- "DF152_KEEP=3 DF152_FIT='$S'/out/fit-${2##*|}-$(basename $1);'$C'/$1" >/dev/null'

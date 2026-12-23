@@ -1,0 +1,46 @@
+# Final source: zeros3.go ba3c49addc918b6e4287e0fe1c793dec675ee94c, zeros3_df152_test.go 5fb11cf1b406dc1ad209c1917d41be315cd544f8
+## code/focused.sh: the changed paths, both storage modes, 67 s
+mode=0 lane=c exit=0 16 s pass=13 skip=0 fail=0
+mode=0 lane=d exit=0 25 s pass=10 skip=3 fail=0
+mode=0 lane=b exit=0 29 s pass=14 skip=0 fail=0
+mode=0 lane=a exit=0 44 s pass=27 skip=0 fail=0
+mode=1 lane=c exit=0 21 s pass=13 skip=0 fail=0
+mode=1 lane=a exit=0 41 s pass=27 skip=0 fail=0
+mode=1 lane=b exit=0 33 s pass=14 skip=0 fail=0
+mode=1 lane=d exit=0 23 s pass=10 skip=3 fail=0
+## code/planlanes.sh: the 53 tests that assert a plan made without read prices, both modes, 61 s
+mode=0 lane.ab 13 s pass=8 skip=4 fail=0
+mode=0 lane.ac 29 s pass=8 skip=3 fail=0
+mode=0 lane.ad 29 s pass=8 skip=5 fail=0
+mode=0 lane.aa 32 s pass=12 skip=1 fail=0
+mode=1 lane.ab 19 s pass=8 skip=4 fail=0
+mode=1 lane.aa 38 s pass=12 skip=1 fail=0
+mode=1 lane.ac 28 s pass=8 skip=3 fail=0
+mode=1 lane.ad 29 s pass=8 skip=5 fail=0
+## go test -race ^(TestDF152|TestDF137MergesRepeatingPacks|TestDF132OnlineReplacement)
+ok  	zeros3	267.096s
+## code/defects.py
+caught  phrase never given back: TestDF152SharedPrices
+caught  phrase paid by each holder: TestDF152SharedPrices
+caught  raw chunks priced as shared: TestDF152ArchivePlan
+caught  sharing under a read price: TestDF152ArchivePlan
+caught  families never split: TestDF152RelatedRecords TestDF152FamilyPacks
+caught  the rest is lost: TestDF152RelatedRecords TestDF152FamilyPacks
+caught  pass limits ignored: TestDF152RepeatLimits
+caught  cancelled pass goes on: TestDF152RelatedRecords
+caught  one shared window joins: TestDF152RelatedRecords
+The sketch defect of the first held-out run, planted again: TestDF152SketchCounts fails (53640 of 241314 bytes counted)
+## TestDF27OnlineOptimizeChurn alone, pin and engine 72fb9632 in turn: pin 1 failure in 54 runs, candidate 3 in 54 (and both modes of an earlier lane run); passed in both modes above
+## times of the new tests, s
+--- PASS: TestDF152SharedPrices (0.17s)
+--- PASS: TestDF152RelatedRecords (0.83s)
+--- PASS: TestDF152RepeatLimits (0.00s)
+--- PASS: TestDF152SketchCounts (0.38s)
+--- PASS: TestDF152FamilyPacks (4.25s)
+--- PASS: TestDF152ArchivePlan (6.77s)
+## lanes
+a ^TestDF(152|137|132)
+b ^(TestDF138|TestDF139(Lifecycle|CombinedForms)|TestDF85(SmallPackMerge|MergeRunSelection|CrashCuts)|TestDF46(Families|SelectKeep|PackLead|ColdLayoutDeterministic)|TestDF45ProducerIdentity)
+c ^(TestDF24PlanCache(Exact|ApplyEquivalent|Incremental)|TestDF24IncrementalLifecycle|TestDF17(SurvivorShadow|DefaultPlanUnchanged)|TestB6(ClosureIncremental|JointMoveOnly|JointSelection|HistoryApplyConverges|DeterministicPlan|OracleGap)|TestDF95ReadModelExact)
+d ^(TestDF101(PackedPiecesLifecycle|LooseChunksPacked)|TestDF72(DefaultPassCompressesRawPacks|CompressCrashCuts|CompressNearFullDisk)|TestDF83(Pass|CompressOnlyPassYieldsToForeground)|TestB5(ReconRelayout|CrashCutsRecover)|TestDF27(OnlineOptimizeChurn|Lifecycle)|TestDF129(Lifecycle|PendingWrites))
+TestAuthoritySimilarityOneTargetUsesPriorGeneration TestB6BridgedTransition TestB6ClosureIncremental TestB6DeterministicPlan TestB6InterruptedRecovers TestB6JointMoveOnly TestB6JointSelection TestB6LocalityMatcherExact TestB6MaintenanceAndBlocks TestB6NoBenefitKeepsCDC TestB6RebaseRaisesBase TestB6ScopedRun TestB7DiscoveryDeterministic TestB7Graph TestB7LazyRepCandidates TestB7NegativeControls TestB7OptimizeMultiBase TestB7Oracle TestB8EvalCycles TestB8Scale TestB9ExeRepresentation TestC12FastReencodeMatchesAndPublishes TestC14SparseXDInNativeGraph TestC2BoundedTargetsPreserveCurrent TestC2GenericIncumbentWithSharedComponents TestDF109ExeLifecycle TestDF110ZN7GlobalOption TestDF116ZN7Family TestDF129KeptProgramCodec TestDF138JointLifecycle TestDF138JointStable TestDF13RetentionRecovery TestDF15FrameProgramNative TestDF16PlanProfile TestDF17DefaultPlanUnchanged TestDF20Lifecycle TestDF24PlanCacheCannotHideRot TestDF24Scale TestDF28Scale TestDF29LZRCFrameLifecycle TestDF30CanonCache TestDF30CanonPasses TestDF30CanonRejectCache TestDF30SignedWindowed TestDF30WindowedLifecycle TestDF3CompiledOptimizer TestDF41ReleaseAfterCollection TestDF4TransitionCosts TestDF6ProjectedOptimizerEligibility TestFB12StructuralAllocation TestGF2BudgetedOverlay TestGF2NativeAuthorityPanel TestGF2WitnessPanel TestGF7SignedAuthorityPanel

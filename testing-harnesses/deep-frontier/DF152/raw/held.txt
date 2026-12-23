@@ -1,0 +1,67 @@
+# Held-out set in process, one store, hourly passes and a release a day on a simulated clock; end and quiet are equal by construction of that clock
+== k3 (engine dc88ce46; k3, k1: releases kept; imp: everything stored at once)
+      arm          mean      end    quiet     wrMB      cpu     qcpu     r4ms     rwms    cold4    coldW     turn     rw99    rssMB    delta     fail
+k3    0pin        13809     6939     6939      125      120     0.01     0.31     0.38     0.68     0.69     0.15     5.30     1426    80.00     0.00
+k3    new         13398     5972     5972      132      116     0.02     0.31     0.40     0.63     0.64     0.13     8.54     1334    80.00     0.00
+      new         0.970    0.861    0.861    1.051    0.969    1.063    0.997    1.063    0.928    0.921    0.862    1.611    0.936    1.000    1.000
+"arm":"new"	"trace":"10362:20 17985:28 20131:45 13393:41 12541:40 5971:19"
+"arm":"0pin"	"trace":"10473:20 18079:28 20516:42 13688:41 13156:40 6938:19"
+== k1 (engine dc88ce46; k3, k1: releases kept; imp: everything stored at once)
+      arm          mean      end    quiet     wrMB      cpu     qcpu     r4ms     rwms    cold4    coldW     turn     rw99    rssMB    delta     fail
+k1    0pin         6442      987      987    83.64    84.41     0.00     0.42     0.46     0.77     0.80     0.11     2.28     1113    12.00     0.00
+k1    new          6425     1212     1212    84.08    79.58     0.00     0.35     0.38     0.74     0.79     0.09     2.14     1113    12.00     0.00
+      new         0.997    1.228    1.228    1.005    0.943    0.815    0.823    0.837    0.957    0.990    0.806    0.940    1.000    1.000    1.000
+"arm":"new"	"trace":"10362:20 9895:18 9347:20 4567:17 3166:26 1212:10"
+"arm":"0pin"	"trace":"10477:20 10145:18 9187:20 4714:17 3141:26 987:10"
+== imp (engine dc88ce46; k3, k1: releases kept; imp: everything stored at once)
+      arm          mean      end    quiet     wrMB      cpu     qcpu     r4ms     rwms    cold4    coldW     turn     rw99    rssMB    delta     fail
+imp   0pin        21987    21987    21987    56.10    59.95     0.03     0.37     0.37     0.82     0.85     0.07     1.43     1512      165     0.00
+imp   new         21533    21533    21533    55.52    54.65     0.05     0.13     0.13     0.19     0.17     0.08     1.39     1634      165     0.00
+      new         0.979    0.979    0.979    0.990    0.912    1.644    0.346    0.350    0.236    0.205    1.135    0.972    1.080    1.000    1.000
+"arm":"new"	"trace":"21532:177"
+"arm":"0pin"	"trace":"21987:177"
+== archive profile, three releases kept, two runs per arm (engine 72fb9632, final)
+      arm          mean      end    quiet     wrMB      cpu     qcpu     r4ms     rwms    cold4    coldW     turn     rw99    rssMB    delta     fail
+k3    0pin        12701     6365     6365      131      161     0.01     0.16     0.24     0.47     0.50     0.14     5.70     1585      375     0.00
+k3    new         12584     7066     7066      127      156     0.01     0.21     0.31     0.57     0.59     0.14     5.71     1640      140     0.00
+      new         0.991    1.110    1.110    0.968    0.970    0.975    1.275    1.262    1.216    1.188    1.015    1.001    1.035    0.373    1.000
+"arm":"new"	"trace":"9486:361 16216:420 18276:84 13139:300 11448:79 7069:59"
+"arm":"new"	"trace":"9486:361 16211:420 18272:84 12902:300 11440:79 7061:59"
+"arm":"0pin"	"trace":"9736:884 16875:746 18939:85 13864:114 10735:87 6471:106"
+"arm":"0pin"	"trace":"9641:884 16781:746 18845:85 13737:114 10518:87 6258:106"
+after gc, compact, repack -recompress -max-live-percent 100 with each arm's own binary: pin 5740 KB, new 5816 KB, both verify -deep OK
+== the same archive scenario before the raw-chunk fix (engine dc88ce46, one run)
+      arm          mean      end    quiet     wrMB      cpu     qcpu     r4ms     rwms    cold4    coldW     turn     rw99    rssMB    delta     fail
+k3    0pin        12691     6226     6226      130      159     0.02     0.29     0.38     0.49     0.52     0.18     6.61     1605      375     0.00
+k3    new         12638     7274     7274      127      158     0.01     0.21     0.31     0.56     0.55     0.15     5.31     1668      140     0.00
+      new         0.996    1.168    1.168    0.981    0.993    0.875    0.747    0.816    1.127    1.070    0.831    0.804    1.039    0.373    1.000
+
+== first set, a store per family, serving profile, three releases kept: 0pin, new = 72fb9632 (sketch defect), new2 = its fix (final but for generated tables)
+                                         arm          mean      end    quiet     wrMB      cpu     qcpu     r4ms     rwms    cold4    coldW     turn     rw99    rssMB    delta     fail
+angular-core k3                          0pin          495      311      311     4.18     3.61     0.00     0.34     0.58     0.60     0.93     0.26     4.20      140     9.00     0.00
+angular-core k3                          new           500      340      340     4.11     3.18     0.00     0.17     0.34     0.44     0.75     0.34     2.54    99.42     9.00     0.00
+argocd-manifests k3                      0pin          260      311      311     5.02    12.09     0.00     0.45     0.58     0.86     0.88     0.14     5.56      488    12.00     0.00
+argocd-manifests k3                      new           337      442      442     4.39    10.27     0.00     0.11     0.21     0.16     0.15     0.13     5.02      484    12.00     0.00
+awssdk-dynamodb k3                       0pin          381      430      430     0.92     1.84     0.00     0.23     0.24     0.72     0.71     0.03     0.44      178     0.00     0.00
+awssdk-dynamodb k3                       new           381      430      430     0.92     1.88     0.00     0.30     0.31     0.71     0.75     0.02     0.58      156     0.00     0.00
+caniuse-feat k3                          0pin          827      565      565     2.50     1.73     0.01     0.01     0.01     0.07     0.07     0.00     0.01      104     0.00     0.00
+caniuse-feat k3                          new           827      561      561     2.50     2.17     0.00     0.00     0.00     0.05     0.05     0.00     0.01      114     0.00     0.00
+chartjs-dist k3                          0pin          207      242      242     3.14     1.89     0.00     0.54     1.01     0.90     1.57     0.54     2.27    84.80    10.00     0.00
+chartjs-dist k3                          new           214      238      238     3.30     1.93     0.00     0.59     1.08     0.76     1.24     0.67     2.50    80.47    10.00     0.00
+cldr-cal k3                              0pin          715      909      909    10.31    16.10     0.00     0.66     0.66     1.44     1.42     0.06     1.25      528     0.00     0.00
+cldr-cal k3                              new           713      909      909    10.31    15.10     0.00     0.81     0.81     1.20     1.22     0.08     1.46      531     0.00     0.00
+ctl-opensans k3                          0pin         2634     2150     2150     0.41     0.43     0.00     0.02     0.02     0.10     0.11     0.02     0.03    77.21     0.00     0.00
+ctl-opensans k3                          new          2628     2146     2146     0.41     0.39     0.00     0.01     0.01     0.12     0.13     0.03     0.03    69.96     0.00     0.00
+ctl-rxjs k3                              0pin          119      119      119     0.12     0.32     0.00     0.17     0.17     0.48     0.48     0.01     0.27      115     0.00     0.00
+ctl-rxjs k3                              new           119      119      119     0.12     0.25     0.00     0.19     0.18     0.54     0.50     0.01     0.29      112     0.00     0.00
+echarts-dist k3                          0pin         2429     3596     3596    25.49    34.85     0.01     0.57    11.45     1.47    14.97     6.56    24.45      542    22.00     0.00
+echarts-dist k3                          new          2170     3088     3088    26.05    35.37     0.02     2.19    21.03     3.36    19.61     7.65    46.76      560    22.00     0.00
+kyverno-crd k3                           0pin          221      266      266     6.09    12.78     0.00     0.57     1.04     1.07     1.68     0.76     7.15      303    38.00     0.00
+kyverno-crd k3                           new           229      266      266     6.09    12.49     0.00     0.65     1.20     0.94     1.51     0.59     8.22      314    38.00     0.00
+random k3                                0pin         9472    12628    12628     0.88     0.47     0.00     0.11    10.39     0.27    11.17     7.90    12.22      239     0.00     0.00
+random k3                                new          9472    12628    12628     0.88     0.46     0.00     0.10     9.08     0.32    11.22     7.41     9.85      254     0.00     0.00
+resvg-plat k3                            0pin         7990     9884     9863    12.67    17.70     0.02     0.90    33.23     1.30    29.76    22.16    58.35      355     4.00     0.00
+resvg-plat k3                            new          7990     9884     9863    12.67    18.45     0.02     0.63    24.42     1.35    29.66    21.83    43.80      331     4.00     0.00
+velero-crd k3                            0pin        40.28    45.06    45.06     0.60     0.96     0.00     0.28     0.27     0.50     0.48     0.04     0.44    81.30     0.00     0.00
+velero-crd k3                            new         40.28    45.06    45.06     0.60     1.18     0.00     0.33     0.33     0.60     0.63     0.03     0.42    84.66     0.00     0.00
+geomean / 0pin                           new         1.017    1.020    1.020    0.994    0.984    1.049    0.946    0.928    0.899    0.858    1.043    0.974    0.965    1.000    1.000

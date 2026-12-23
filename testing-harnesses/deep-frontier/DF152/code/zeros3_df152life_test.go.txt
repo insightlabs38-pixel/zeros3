@@ -1,0 +1,431 @@
+//go:build df152lab
+
+package main
+
+// TestDF152Life: families stored in one store release by release (each release is planned by the real scheduler and settled by the real online
+// passes), then three quiet days; then every live object is read back by SHA-256, reads are timed and the store is verified.
+//
+//	DF152_DIRS  family directories, comma separated; "random" adds an incompressible control
+//	DF152_KEEP  releases kept (0: all); DF152_IMPORT=1 stores every release before the first plan
+//	DF152_POL   JSON merged over the serving policy; DF152_ARM label; DF152_STORE keeps the store there
+
+import (
+	"container/list"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"log"
+	"io"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func r152(m *MaintReport) string {
+	return fmt.Sprintf("candidates %d deferred %d repeat %d small %d written %d", m.CandidatePacks, m.PacksDeferred, m.RepeatMerged, m.SmallMerged, m.BytesWritten)
+}
+
+func df152CPU() float64 {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return float64(ru.Utime.Nano()+ru.Stime.Nano()) / 1e9
+}
+
+func df152Wrote() (n int64) { // bytes handed to write calls: deterministic, unlike the block layer's count
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		if v, ok := strings.CutPrefix(l, "wchar: "); ok {
+			n, _ = strconv.ParseInt(v, 10, 64)
+		}
+	}
+	return
+}
+
+// df152Alloc counts files: a store of a few hundred KB otherwise measures its shard directories, which passes remove by turns.
+func df152Alloc(root string) (auth, plan, packs int64) {
+	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		fi, err := d.Info()
+		if err != nil {
+			return nil
+		}
+		n := fi.Sys().(*syscall.Stat_t).Blocks * 512
+		rel, _ := filepath.Rel(root, p)
+		switch strings.SplitN(rel, "/", 2)[0] {
+		case rgPlanCacheDir:
+			plan += n
+		case "journal":
+		case "packs":
+			packs += n
+			auth += n
+		default:
+			auth += n
+		}
+		return nil
+	})
+	return
+}
+
+func df152Purge(s *Store) {
+	s.purgeReadCaches()
+	c := &refPageCache
+	c.mu.Lock()
+	c.m, c.n = map[refPageKey]*list.Element{}, 0
+	c.lru.Init()
+	c.mu.Unlock()
+}
+
+func df152Cold(s *Store, dir string) {
+	df152Purge(s)
+	for _, d := range []string{"packs", "bodies", "segments", "manifests"} {
+		filepath.WalkDir(filepath.Join(dir, d), func(p string, e fs.DirEntry, err error) error {
+			if err == nil && !e.IsDir() {
+				if f, err := os.Open(p); err == nil {
+					syscall.Syscall6(syscall.SYS_FADVISE64, f.Fd(), 0, 0, 4, 0, 0) // POSIX_FADV_DONTNEED
+					f.Close()
+				}
+			}
+			return nil
+		})
+	}
+}
+
+func df152Read(t *testing.T, s *Store, man manifestV1, off, n int64) ([]byte, float64) {
+	c0 := df152CPU()
+	rd := s.openObjectReader(man, byteRange{off, off + n - 1})
+	var out []byte
+	for {
+		b, err := rd.next()
+		if err == io.EOF {
+			break
+		}
+		mustOK(t, err)
+		out = append(out, b...)
+	}
+	rd.close()
+	return out, (df152CPU() - c0) * 1e3
+}
+
+func TestDF152Life(t *testing.T) {
+	log.SetOutput(io.Discard)
+	arm := df152Env("DF152_ARM", "base")
+	pol := defaultServeOptimizePolicy()
+	pol.WorkBudget = 256 << 20
+	mustOK(t, json.Unmarshal([]byte(df152Env("DF152_POL", "{}")), &pol))
+	keep, _ := strconv.Atoi(df152Env("DF152_KEEP", "3"))
+	rels := map[string]map[string][]byte{}
+	names := ""
+	for _, d := range strings.Split(os.Getenv("DF152_DIRS"), ",") {
+		names += " " + filepath.Base(d)
+		if d == "random" {
+			r := rand.New(rand.NewPCG(152, 1))
+			for i := range 4 {
+				b := make([]byte, 4<<20)
+				for j := range b {
+					b[j] = byte(r.Uint32())
+				}
+				n := fmt.Sprintf("%02d", i+1)
+				if rels[n] == nil {
+					rels[n] = map[string][]byte{}
+				}
+				rels[n]["rel/random/"+n+"/body"] = b
+			}
+			continue
+		}
+		mustOK(t, filepath.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
+			if err != nil || e.IsDir() {
+				return err
+			}
+			b, err := os.ReadFile(p)
+			mustOK(t, err)
+			rel := strings.TrimPrefix(p, d+"/")
+			n := strings.SplitN(strings.TrimSuffix(rel, filepath.Ext(rel)), "/", 2)[0]
+			if rels[n] == nil {
+				rels[n] = map[string][]byte{}
+			}
+			rels[n]["rel/"+filepath.Base(d)+"/"+rel] = b
+			return nil
+		}))
+	}
+	var order []string
+	for n := range rels {
+		order = append(order, n)
+	}
+	sort.Strings(order)
+	if os.Getenv("DF152_IMPORT") != "" {
+		all := map[string][]byte{}
+		for _, n := range order {
+			for k, b := range rels[n] {
+				all[k] = b
+			}
+		}
+		rels, order, keep = map[string]map[string][]byte{"01": all}, []string{"01"}, 0
+	}
+	dir := filepath.Join(t.TempDir(), "store")
+	if d := os.Getenv("DF152_STORE"); d != "" {
+		dir = d
+		mustOK(t, os.MkdirAll(filepath.Dir(d), 0o755))
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer func() { s.Close() }()
+	mustOK(t, s.CreateBucket("b"))
+	now := time.Now()
+	q := newOptSched(pol, 10*time.Minute, time.Hour, 0)
+	q.now = func() time.Time { return now }
+	r := &maintRunner{s: s, opt: defaultMaintOptions(), every: 0, keepLast: -1, kick: make(chan struct{}, 1), done: make(chan struct{}), sched: q}
+	q.attach(s)
+	ctx := context.Background()
+	var clock time.Duration
+	defer func(f func() time.Time) { maintNow = f }(maintNow)
+	maintNow = func() time.Time { return time.Now().Add(clock) }
+	var cpu, mean float64
+	var wrote int64
+	var trace []string
+	failed, passes := 0, 0
+	for e, n := range order {
+		for _, k := range slices.Sorted(func(y func(string) bool) {
+			for k := range rels[n] {
+				if !y(k) {
+					return
+				}
+			}
+		}) {
+			_, err := s.PutObject("b", k, rels[n][k], "application/octet-stream", nil)
+			mustOK(t, err)
+		}
+		if keep > 0 && e >= keep {
+			for k := range rels[order[e-keep]] {
+				mustOK(t, s.DeleteObject("b", k))
+			}
+			s.maintPruneHistory(0)
+		}
+		s.sealSegments()
+		c0, w0 := df152CPU(), df152Wrote()
+		slicesN, changes := 0, 0
+		opt := func(n int) {
+			if os.Getenv("DF152_NOPLAN") != "" {
+				return
+			}
+			for range n {
+				now = now.Add(2 * time.Hour)
+				if !r.optimizeDue(ctx) {
+					break
+				}
+				l := q.status().Last
+				if l.Error != "" {
+					failed++
+				}
+				slicesN, changes = slicesN+1, changes+l.Applied+l.Retired
+			}
+		}
+		opt(40)
+		for range 24 { // a release a day, a pass every hour
+			clock += time.Hour
+			r.passWith(ctx, true)
+			opt(1)
+			passes += b2i(r.last.PacksWritten > 0)
+		}
+		cpu, wrote = cpu+df152CPU()-c0, wrote+df152Wrote()-w0
+		if os.Getenv("DF152_TRACE") != "" {
+			df152Where(t, s, "epoch "+n)
+			fmt.Printf("   pass %s\n", r152(r.last))
+			for _, d := range []string{"packs", "chunks", "bodies", "segments", "manifests", "tmp", "tiers"} {
+				var n, a int64
+				filepath.WalkDir(filepath.Join(dir, d), func(p string, e fs.DirEntry, err error) error {
+					if err == nil && !e.IsDir() {
+						if fi, err := e.Info(); err == nil {
+							n, a = n+1, a+fi.Sys().(*syscall.Stat_t).Blocks*512
+						}
+					}
+					return nil
+				})
+				fmt.Printf("   %s: %d files, %d KB\n", d, n, a/1000)
+			}
+			if os.Getenv("DF152_TRACE") == "2" {
+				bf, nf := df152CanonBy(t, s)
+				p, rr, _, _ := df152Canon(t, s)
+				fmt.Printf("   by family %d KB in %d packs, canonical %d + %d KB\n", bf/1000, nf, p/1000, rr/1000)
+			}
+		}
+		a, _, _ := df152Alloc(dir)
+		mean += float64(a) / float64(len(order))
+		trace = append(trace, fmt.Sprintf("%d:%d", a/1000, changes))
+	}
+	c0, w0 := df152CPU(), df152Wrote()
+	end, plan, _ := df152Alloc(dir)
+	past := time.Now().Add(-72 * time.Hour)
+	s.sealSegments()
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			os.Chtimes(p, past, past)
+		}
+		return nil
+	})
+	var quiet, packs int64
+	settle := 0
+	for range 8 {
+		settle++
+		now = now.Add(2 * time.Hour)
+		if os.Getenv("DF152_NOPLAN") == "" {
+			r.optimizeDue(ctx)
+		}
+		r.passWith(ctx, true)
+		a, _, p := df152Alloc(dir)
+		if a == quiet {
+			break
+		}
+		quiet, packs = a, p
+	}
+	qcpu, qwrote := df152CPU()-c0, df152Wrote()-w0
+	s.optQ.Store(nil)
+	var lms []liveMan
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error { lms = append(lms, lm); return nil }))
+	sort.Slice(lms, func(i, j int) bool { return lms[i].key < lms[j].key })
+	deltas := 0
+	for _, lm := range lms {
+		b, _ := df152Read(t, s, lm.man, 0, lm.man.TotalLength)
+		if h := sha256.Sum256(b); hex.EncodeToString(h[:]) != lm.man.ObjectSHA256 {
+			t.Fatal(lm.key, "not exact")
+		}
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		if r, _ := s.authLoad(sha); r != nil && r.Form == authFormDelta {
+			deltas++
+		}
+	}
+	rnd := rand.New(rand.NewPCG(1, 152))
+	pick := lms
+	if len(pick) > 160 {
+		pick = slices.Clone(lms)
+		rnd.Shuffle(len(pick), func(i, j int) { pick[i], pick[j] = pick[j], pick[i] })
+		pick = pick[:160]
+	}
+	old, gc := runtime.GOMAXPROCS(1), debug.SetGCPercent(800)
+	var r4, rw, rw99 []float64
+	for _, lm := range pick {
+		n := min(4096, lm.man.TotalLength)
+		off := rnd.Int64N(lm.man.TotalLength - n + 1)
+		a, b := 1e9, 1e9
+		for range 3 {
+			df152Purge(s)
+			_, x := df152Read(t, s, lm.man, off, n)
+			df152Purge(s)
+			_, y := df152Read(t, s, lm.man, 0, lm.man.TotalLength)
+			a, b = min(a, x), min(b, y)
+		}
+		r4, rw = append(r4, a), append(rw, b)
+	}
+	var fit *os.File
+	var g *rgGraph
+	var ev *rgEval
+	if p := os.Getenv("DF152_FIT"); p != "" {
+		fp := pol.norm()
+		fp.noPlanCache = true
+		g, err = s.rgBuild(ctx, fp)
+		mustOK(t, err)
+		ev = newRGEval(g, g.currentSel())
+		fit, err = os.Create(p)
+		mustOK(t, err)
+	}
+	var c4, cw float64 // wall time of a first 4 KiB and a first whole read with the store's files out of the page cache
+	few := pick[:min(len(pick), 40)]
+	syscall.Sync()
+	for _, lm := range few {
+		n := min(4096, lm.man.TotalLength)
+		off := (lm.man.TotalLength - n) / 2
+		a, b := 1e9, 1e9
+		for range 3 {
+			df152Cold(s, dir)
+			t0 := time.Now()
+			df152Read(t, s, lm.man, off, n)
+			a = min(a, time.Since(t0).Seconds()*1e3)
+			df152Cold(s, dir)
+			t0 = time.Now()
+			df152Read(t, s, lm.man, 0, lm.man.TotalLength)
+			b = min(b, time.Since(t0).Seconds()*1e3)
+		}
+		c4, cw = c4+a/float64(len(few)), cw+b/float64(len(few))
+		if fit != nil {
+			sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+			v := g.idx[sha]
+			for _, n := range []int64{4 << 10, 64 << 10} {
+				if n > 4<<10 && lm.man.TotalLength < 2*n {
+					continue
+				}
+				n = min(n, lm.man.TotalLength)
+				off := (lm.man.TotalLength - n) / 3
+				tch := newRGTouch()
+				g.touch(ev, v, off, off+n, tch, 0)
+				rel := 0
+				for _, c := range tch.keys {
+					if loc, ok := s.packLookup(g.csha[c]); ok && isRelRecord(loc.codec) {
+						rel++
+					}
+				}
+				rs := g.readStats(ev, v, off, off+n)
+				f := rs.f
+				a := 1e9
+				for range 4 {
+					df152Cold(s, dir)
+					t0 := time.Now()
+					df152Read(t, s, lm.man, off, n)
+					a = min(a, time.Since(t0).Seconds()*1e6)
+				}
+				fmt.Fprintf(fit, "%s %d %d %d %d %d %d %d %d %d %d %d %.0f %.0f %.0f %.0f\n", lm.key, lm.man.TotalLength, n, ev.depth(v), f.nodes, f.rec[0], f.rec[1], f.infl[0], f.infl[1], f.raw[0], f.raw[1], rel, rs.US, a, g.wholeCost(ev, v), b*1e3)
+			}
+		}
+	}
+	turn := 1e18 // every picked object whole, one after the other, caches empty only at the start
+	for range 3 {
+		df152Purge(s)
+		var x float64
+		for _, lm := range pick {
+			_, y := df152Read(t, s, lm.man, 0, lm.man.TotalLength)
+			x += y
+		}
+		turn = min(turn, x/float64(len(pick)))
+	}
+	runtime.GOMAXPROCS(old)
+	debug.SetGCPercent(gc)
+	sum := func(v []float64) (s float64) {
+		for _, x := range v {
+			s += x
+		}
+		return s / float64(len(v))
+	}
+	rwo := slices.Clone(rw)
+	rw99 = slices.Clone(rw)
+	slices.Sort(rw99)
+	var mem syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &mem)
+	if p := os.Getenv("DF152_READS"); p != "" {
+		f, err := os.Create(p)
+		mustOK(t, err)
+		for i, lm := range pick {
+			fmt.Fprintf(f, "%s %d %d %.4f %.4f\n", lm.key, lm.man.TotalLength, len(lm.man.Chunks), r4[i], rwo[i])
+		}
+		f.Close()
+	}
+	res, err := s.Verify(true)
+	mustOK(t, err)
+	if len(res.Issues) > 0 {
+		t.Fatalf("verify: %+v", res.Issues[0])
+	}
+	b, _ := json.Marshal(map[string]any{"arm": arm, "fams": strings.TrimSpace(names), "keep": keep, "import": os.Getenv("DF152_IMPORT") != "", "objects": len(lms), "mean": mean, "end": end, "quiet": quiet, "packs": packs, "plan": plan, "cpu": cpu, "qcpu": qcpu,
+		"wrote": wrote, "qwrote": qwrote, "r4": sum(r4), "rw": sum(rw), "rw99": rw99[len(rw99)*99/100], "deltas": deltas, "turn": turn, "c4": c4, "cw": cw, "failed": failed, "passes": passes, "rss": mem.Maxrss, "settle": settle, "trace": strings.Join(trace, " ")})
+	fmt.Println("LIFE", string(b))
+}

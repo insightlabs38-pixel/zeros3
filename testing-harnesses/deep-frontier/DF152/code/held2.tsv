@@ -1,0 +1,12 @@
+set	family	source	package	members	n
+hold2	cilium-crd	gomod	github.com/cilium/cilium	/pkg/k8s/apis/cilium\.io/client/crds/.*\.yaml$	6
+hold2	istio-api	gomod	istio.io/api	/kubernetes/.*\.yaml$	6
+hold2	rook-crd	gomod	github.com/rook/rook	/deploy/examples/[^/]*\.yaml$	5
+hold2	d3-dist	npm	d3	^package/dist/[^/]*\.js$	6
+hold2	bootstrap-dist	npm	bootstrap	^package/dist/.*\.(js|css)$	6
+hold2	momenttz-data	npm	moment-timezone	^package/(builds|data)/.*\.(js|json)$	6
+hold2	countries-i18n	npm	i18n-iso-countries	^package/langs/[^/]*\.json$	6
+hold2	awssdk-lambda	npm	@aws-sdk/client-lambda	^package/dist-(types|es)/.*\.(ts|js)$	6
+hold2	mathlive-dist	npm	mathlive	^package/.*\.(mjs|js)$	5
+hold2	argon2-plat	npmset	@node-rs/argon2-{linux-x64-gnu,linux-arm64-gnu,darwin-arm64}	^package/.*\.node$	4
+hold2	ctl-lato	npm	@fontsource/lato	^package/files/.*\.woff2$	3

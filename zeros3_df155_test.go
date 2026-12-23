@@ -363,11 +363,11 @@ func df155Ledger(seed uint64, packs, segs int) *packLedger {
 	for i := range packs {
 		id := fmt.Sprintf("%064x", r.Uint64())
 		f := l.of(id)
-		f.blocks, f.saving, f.tried = 1, r.Float32(), i%3 == 0
+		f.blocks, f.saving, f.tried, f.born = 1, r.Float32(), i%3 == 0, uint32(i/5)
 		f.rent, f.gain, f.at = r.Float64()*1e9, r.Float64()*1e6, time.Unix(1e9+int64(i), 0)
 		var g []sketchSeg
 		for k := range segs {
-			g = append(g, sketchSeg{r.Uint64() &^ (sketchShare - 1), int32(k / 3), r.Float32() * 1e4})
+			g = append(g, sketchSeg{r.Uint64() >> (64 - sketchBits), int32(k / 3), float32(k/3) + 0.5})
 		}
 		if i%4 > 0 {
 			l.setSegs(id, g, 0)
@@ -381,7 +381,7 @@ func df155Same(a, b *packLedger, all bool) bool {
 	n := 0
 	for id, f := range b.m {
 		g := a.m[id]
-		if g == nil || g.saving != f.saving || g.tried != f.tried || g.known != f.known || g.blocks != f.blocks || !slices.Equal(g.segs, f.segs) || g.rent != f.rent || g.gain != f.gain || !g.at.Equal(f.at) {
+		if g == nil || g.saving != f.saving || g.tried != f.tried || g.known != f.known || g.born != f.born || g.blocks != f.blocks || !slices.Equal(g.segs, f.segs) || g.rent != f.rent || g.gain != f.gain || !g.at.Equal(f.at) {
 			return false
 		}
 		n++
@@ -487,7 +487,7 @@ func FuzzDF155Ledger(f *testing.F) {
 			n += len(x.segs)
 			l.frame(id, x, true)
 		}
-		if n != l.segs || 13*n > len(file) {
+		if n != l.segs || 5*n > len(file) {
 			t.Fatalf("%d segments, %d counted, from %d bytes", n, l.segs, len(file))
 		}
 	})
@@ -500,12 +500,12 @@ func TestDF155SketchBound(t *testing.T) {
 	const n = sketchTotal / 8
 	common := make([]sketchSeg, n)
 	for i := range common {
-		common[i] = sketchSeg{r.Uint64() &^ (sketchShare - 1), 0, 100}
+		common[i] = sketchSeg{r.Uint64() >> (64 - sketchBits), 0, 100}
 	}
 	for i := range 20 {
 		g := slices.Clone(common)
 		for k := range n / 2 {
-			g[k].h = r.Uint64() &^ (sketchShare - 1)
+			g[k].h = r.Uint64() >> (64 - sketchBits)
 		}
 		l.setSegs(fmt.Sprint(i), g, 0)
 		sum := 0
@@ -531,8 +531,8 @@ func TestDF155SketchBound(t *testing.T) {
 	}
 }
 
-// TestDF155SimilarPacks: the pair that repeats is found among many smaller packs that do not, a pack joins for what it adds, and the bounds of
-// one output pack, sources and bytes hold.
+// TestDF155SimilarPacks: the pair that repeats is found among many smaller packs that do not, a pack joins for what it adds, and packs of one
+// rewrite do not bring each other in.
 func TestDF155SimilarPacks(t *testing.T) {
 	r := rand.New(rand.NewPCG(5, 155))
 	mk := func(size int64, hs ...uint64) *realizeCand {
@@ -555,20 +555,40 @@ func TestDF155SimilarPacks(t *testing.T) {
 	}
 	a, b, c := mk(100_000, hs...), mk(100_000, hs...), mk(100_000, hs[:20]...)
 	cs = append(cs, a, b, c)
-	if g := similarPacks(cs, 1<<20, 8, math.MaxInt64); len(g) != 3 || !slices.Contains(g[:2], a) || !slices.Contains(g[:2], b) || g[2] != c {
+	if g := similarPacks(cs, 1<<20); len(g) != 3 || !slices.Contains(g[:2], a) || !slices.Contains(g[:2], b) || g[2] != c {
 		t.Fatalf("%d packs", len(g))
 	}
-	for name, g := range map[string][]*realizeCand{"content": similarPacks(cs, 250_000, 8, math.MaxInt64), "sources": similarPacks(cs, 1<<20, 2, math.MaxInt64), "bytes": similarPacks(cs, 1<<20, 8, 250_000)} {
-		if len(g) != 2 {
-			t.Fatalf("%s: %d packs", name, len(g))
-		}
-	}
-	if g := similarPacks(cs, 150_000, 8, math.MaxInt64); len(g) != 0 {
+	if g := similarPacks(cs, 150_000); len(g) != 0 {
 		t.Fatalf("%d packs in half the room", len(g))
 	}
 	c.fixed = true
-	if g := similarPacks(cs, 1<<20, 8, math.MaxInt64); len(g) != 3 || g[0] != c {
+	if g := similarPacks(cs, 1<<20); len(g) != 3 || g[0] != c {
 		t.Fatal("a pack that is rewritten anyway does not lead")
+	}
+	c.fixed = false
+	a.f.born, b.f.born = 7, 7 // one rewrite left them apart: only c brings them together, and what they share counts for one of them
+	if g := similarPacks(cs, 1<<20); len(g) != 3 || g[0] != c && g[1] != c {
+		t.Fatalf("siblings lead: %d packs", len(g))
+	}
+	c.f.born = 7
+	if g := similarPacks(cs, 1<<20); len(g) != 0 {
+		t.Fatalf("%d siblings", len(g))
+	}
+	for _, x := range []*realizeCand{a, b, c} {
+		x.cost = map[uint64]float64{}
+		for _, g := range x.segs {
+			x.cost[g.h] += float64(g.cost)
+		}
+	}
+	c.f.born = 8
+	apartSiblings([]*realizeCand{a, b, c})
+	for _, h := range hs {
+		if _, x := a.cost[h]; x == (func() bool { _, y := b.cost[h]; return y })() {
+			t.Fatal("a shared window of two siblings is not one's")
+		}
+	}
+	if len(c.cost) != 100 {
+		t.Fatal("another rewrite's pack lost windows")
 	}
 }
 
@@ -589,7 +609,7 @@ func BenchmarkDF155SimilarPacks(b *testing.B) {
 	}
 	b.ReportAllocs()
 	for b.Loop() {
-		if g := similarPacks(cs, 64<<20, 8, math.MaxInt64); len(g) != 2 {
+		if g := similarPacks(cs, 64<<20); len(g) != 2 {
 			b.Fatal(len(g))
 		}
 	}

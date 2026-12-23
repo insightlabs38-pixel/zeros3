@@ -1,0 +1,251 @@
+//go:build df152lab
+
+package main
+
+// DF152 planning lab. Copy to the repository root as zeros3_df152lab_test.go for a run (tag df152lab); never commit it there.
+//
+//	DF152_DIRS  family directories (<family>/<NN>/<path> or <family>/<NN>.ext), comma separated
+//	DF152_POL   "cdc" (no plan) or JSON merged over the serving policy; DF152_ARM label
+//
+// Stores a family whole, plans it once, and prints what the kept content takes in fresh packs of the engine's own packer (canonical),
+// the planner's own figures, and what the plan's bytes were predicted to be.
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+)
+
+func df152Env(k, d string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return d
+}
+
+// df152CanonBy packs what is kept family by family (the first key that holds a component names its family).
+func df152CanonBy(t *testing.T, s *Store) (pack int64, n int) {
+	batch, _, _, _ := df152Keep(t, s)
+	fam := map[[32]byte]string{}
+	var note func(sha [32]byte, f string)
+	note = func(sha [32]byte, f string) {
+		if r, _ := s.authLoad(sha); r != nil {
+			for _, x := range r.Pieces {
+				if fam[x.SHA] == "" {
+					fam[x.SHA] = f
+				}
+			}
+			for _, b := range r.Bases {
+				note(b.SHA, f)
+			}
+		}
+	}
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		f := strings.SplitN(lm.key, "/", 3)[1]
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		if r, _ := s.authLoad(sha); r == nil {
+			for _, c := range lm.man.Chunks {
+				h, _ := decodeHexSHA256(c.SHA256)
+				if fam[h] == "" {
+					fam[h] = f
+				}
+			}
+		}
+		note(sha, f)
+		return nil
+	}))
+	by := map[string][]compactCandidate{}
+	for _, c := range batch {
+		by[fam[c.sum]] = append(by[fam[c.sum]], c)
+	}
+	for _, b := range by {
+		staged, _, err := s.stagePack(tierHot, b, s.casRead, nil, newPackCompressor())
+		mustOK(t, err)
+		fi, err := os.Stat(staged)
+		mustOK(t, err)
+		os.Remove(staged)
+		pack += fi.Size()
+	}
+	return pack, len(by)
+}
+
+func df152Canon(t *testing.T, s *Store) (pack, recs, logical, delta int64) {
+	batch, recs, logical, delta := df152Keep(t, s)
+	for len(batch) > 0 {
+		n, sz := 0, int64(0)
+		for n < len(batch) && (n == 0 || sz+batch[n].size <= 64<<20) {
+			sz += batch[n].size
+			n++
+		}
+		staged, _, err := s.stagePack(tierHot, batch[:n], s.casRead, nil, newPackCompressor())
+		mustOK(t, err)
+		fi, err := os.Stat(staged)
+		mustOK(t, err)
+		os.Remove(staged)
+		pack += fi.Size()
+		batch = batch[n:]
+	}
+	return
+}
+
+// df152Where prints each pack's bytes: kept content by codec class, dead, and the reference.
+func df152Where(t *testing.T, s *Store, title string) {
+	batch, recs, _, _ := df152Keep(t, s)
+	st := s.packSnap()
+	type row struct{ kept, keptLog, raw, n int64 }
+	by := map[int32]row{}
+	var loose int64
+	for _, c := range batch {
+		loc, ok := st.lookup(c.sum)
+		if !ok {
+			loose += c.size
+			continue
+		}
+		x := by[loc.pack]
+		x.kept, x.keptLog, x.n = x.kept+int64(loc.stored), x.keptLog+int64(loc.logical), x.n+1
+		if loc.codec == packCodecRaw {
+			x.raw += int64(loc.stored)
+		}
+		by[loc.pack] = x
+	}
+	fmt.Printf("%s: records %d KB, loose %d KB\n", title, recs/1000, loose/1000)
+	keep := map[[32]byte]bool{}
+	for _, c := range batch {
+		keep[c.sum] = true
+	}
+	class := map[string][2]int64{}
+	filepath.WalkDir(filepath.Join(s.root, "chunks"), func(p string, e fs.DirEntry, err error) error {
+		if err != nil || e.IsDir() {
+			return nil
+		}
+		sum, err := decodeHexSHA256(filepath.Base(p))
+		if err != nil {
+			return nil
+		}
+		_, packed := st.lookup(sum)
+		k := fmt.Sprintf("kept=%v packed=%v", keep[sum], packed)
+		fi, _ := e.Info()
+		x := class[k]
+		class[k] = [2]int64{x[0] + 1, x[1] + fi.Size()}
+		return nil
+	})
+	fmt.Printf("   loose files (count, bytes): %v\n", class)
+	for i, p := range st.packs {
+		_, es, err := loadPackFile(p.path)
+		if err != nil {
+			continue
+		}
+		var ref, all int64
+		for _, e := range es {
+			if isPackDict(e.codec) {
+				ref += int64(e.stored)
+			} else {
+				all += int64(e.stored)
+			}
+		}
+		x := by[int32(i)]
+		fmt.Printf("   %s %-6v %6d KB: kept %5d (raw %4d) of %6d logical, reference %4d, dead %5d\n", p.id[:6], p.open, p.size/1000, x.kept/1000, x.raw/1000, x.keptLog/1000, ref/1000, (all-x.kept)/1000)
+	}
+}
+
+func df152Keep(t *testing.T, s *Store) (batch []compactCandidate, recs, logical, delta int64) {
+	seen := map[[32]byte]bool{}
+	add := func(sum [32]byte, n int64) {
+		if !seen[sum] {
+			seen[sum] = true
+			logical += n
+			batch = append(batch, compactCandidate{sum: sum, size: n})
+		}
+	}
+	var lms []liveMan
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error { lms = append(lms, lm); return nil }))
+	sort.Slice(lms, func(i, j int) bool { return lms[i].key < lms[j].key })
+	for _, lm := range lms {
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		if r, _ := s.authLoad(sha); r == nil {
+			for _, c := range lm.man.Chunks {
+				h, _ := decodeHexSHA256(c.SHA256)
+				add(h, c.Length)
+			}
+		}
+	}
+	files, err := s.authFiles()
+	mustOK(t, err)
+	need := map[[32]byte]bool{}
+	var walk func(sha [32]byte)
+	walk = func(sha [32]byte) {
+		if need[sha] {
+			return
+		}
+		if r, _ := s.authLoad(sha); r != nil {
+			need[sha] = true
+			for _, b := range r.Bases {
+				walk(b.SHA)
+			}
+		}
+	}
+	for _, lm := range lms {
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		walk(sha)
+	}
+	for _, f := range files {
+		if !need[f] {
+			continue
+		}
+		r, err := s.authLoad(f)
+		mustOK(t, err)
+		b, _ := r.marshal()
+		recs += agEntryCost(int64(len(b)))
+		for _, x := range r.Pieces {
+			if r.Form == authFormDelta && !seen[x.SHA] {
+				delta += x.Len
+			}
+			add(x.SHA, x.Len)
+		}
+	}
+	return
+}
+
+func TestDF152Screen(t *testing.T) {
+	log.SetOutput(io.Discard)
+	for _, d := range strings.Split(os.Getenv("DF152_DIRS"), ",") {
+		s, err := openStoreWith(filepath.Join(t.TempDir(), "store"), true, true, true)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		var live int64
+		n := 0
+		mustOK(t, filepath.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
+			if err == nil && !e.IsDir() {
+				b, err := os.ReadFile(p)
+				mustOK(t, err)
+				_, err = s.PutObject("b", "rel/"+strings.TrimPrefix(p, filepath.Dir(d)+"/"), b, "application/octet-stream", nil)
+				mustOK(t, err)
+				live, n = live+int64(len(b)), n+1
+			}
+			return err
+		}))
+		s.sealSegments()
+		var line string
+		if v := df152Env("DF152_POL", "{}"); v != "cdc" {
+			pol := defaultServeOptimizePolicy()
+			mustOK(t, json.Unmarshal([]byte(v), &pol))
+			t0 := time.Now()
+			rep, err := s.AuthorityOptimize(context.Background(), pol)
+			mustOK(t, err)
+			line = fmt.Sprintf("| model cdc %6d plan %6d KB | sparse %6.3f -> %6.3f ms whole %6.3f -> %6.3f ms | deltas %3d d%d opts %4d part %d | cand %.1f search %.1f all %.1fs applied %d failed %d", rep.CDCOnly.Bytes/1000, rep.Planned.Bytes/1000,
+				rep.CDCOnly.SparseUS/1e3, rep.Planned.SparseUS/1e3, rep.CDCOnly.WholeUS/1e3, rep.Planned.WholeUS/1e3, rep.Planned.Deltas, rep.Planned.MaxDepth, rep.Options, rep.LargestPartition, rep.CandidateSeconds, rep.SearchSeconds, time.Since(t0).Seconds(), rep.Applied, rep.Failed)
+		}
+		pack, recs, logical, delta := df152Canon(t, s)
+		fmt.Printf("%-18s %-8s %4d obj %7d KB | canon %6d = pack %6d + rec %4d KB (kept %6d, programs %5d) %s\n", filepath.Base(d), df152Env("DF152_ARM", "base"), n, live/1000, (pack+recs)/1000, pack/1000, recs/1000, logical/1000, delta/1000, line)
+		s.Close()
+	}
+}

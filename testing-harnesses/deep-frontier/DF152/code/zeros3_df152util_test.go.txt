@@ -1,0 +1,24 @@
+//go:build df152lab
+
+package main
+
+import (
+	"bytes"
+	"testing"
+)
+
+func mustOK(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (s *Store) PutObject(bucket, key string, body []byte, contentType string, metadata map[string]string) (*objectEntry, error) {
+	defer s.beginOp()()
+	ing, err := s.ingestStream(bytes.NewReader(body), true, ingestOptions{size: int64(len(body)), overlapFlush: true})
+	if err != nil {
+		return nil, err
+	}
+	return s.commitIngested(bucket, key, ing, contentType, metadata, putCondition{})
+}
