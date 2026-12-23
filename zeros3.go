@@ -58641,8 +58641,11 @@ type appendClient struct {
 	cfg  syncClientConfig
 	size int64  // the object's current size
 	etag string // and ETag; "" while it does not exist
-	run  string // random prefix of this run's append ids
+	run  string // random prefix of this run's append ids; with receipts the first batch's operation ID
 	n    int64
+
+	receipts bool // the server keeps operation receipts: each batch is an operation (section 10a-ter)
+	replayed int64
 }
 
 // newAppendClient requires a server that announces appends and finds where the object ends.
@@ -58654,7 +58657,10 @@ func newAppendClient(ctx context.Context, cfg syncClientConfig) (*appendClient, 
 	if !d.AppendWriteOffset {
 		return nil, errors.New("the server does not announce appends (append_write_offset); it would replace the object, so nothing was sent")
 	}
-	c := &appendClient{cfg: cfg, run: newUUIDv7()}
+	c := &appendClient{cfg: cfg, run: cmp.Or(cfg.OperationID, newUUIDv7()), receipts: d.OperationWindow > 0}
+	if cfg.OperationID != "" && !c.receipts {
+		return nil, errNoOperations
+	}
 	resp, _, err := cfg.signAndDo(ctx, http.MethodHead, syncObjectPath(cfg.Bucket, cfg.Key), nil, nil)
 	if err != nil {
 		return nil, err
@@ -58672,11 +58678,49 @@ func newAppendClient(ctx context.Context, cfg syncClientConfig) (*appendClient, 
 	return c, nil
 }
 
+// batchOperationID is the operation ID of batch n (from 1) of the append that id names: id itself, then
+// IDs of the same time derived from it, so that a later run sends every batch under the ID it had.
+func batchOperationID(id string, n int64) string {
+	u, ok := nsParseUUID(id)
+	if n == 1 || !ok {
+		return id
+	}
+	sum := sha256.Sum256(fmt.Appendf(nil, "zeros3/append-batch\x00%s\x00%d", id, n))
+	copy(u[8:], sum[:8])
+	u[8] = u[8]&0x3f | 0x80
+	return string(nsAppendUUID(nil, u[:]))
+}
+
+// resume looks for the first batch, of n bytes, of an append that an earlier run began under the same
+// operation ID, and continues from where that run did: its applied batches are then replayed.
+func (c *appendClient) resume(ctx context.Context, n int) error {
+	st, err := fetchOperationStatus(ctx, c.cfg, c.run)
+	if err != nil {
+		return err
+	}
+	switch st.State {
+	case operationApplied:
+		c.size = st.Size - int64(n)
+		if c.size < 0 || st.Deleted {
+			return errOperationMismatch
+		}
+		return nil
+	case operationNotApplied:
+		return nil
+	}
+	return fmt.Errorf("the server cannot tell whether operation %s was applied (%s): nothing was sent", c.run, st.State)
+}
+
 // append adds b durably. A lost reply is settled by sending the same request
 // again: the offset admits it once, and its id finds it when it was applied.
 func (c *appendClient) append(ctx context.Context, b []byte) error {
 	c.n++
 	h := map[string]string{appendOffsetHeader: strconv.FormatInt(c.size, 10), appendIDHeader: fmt.Sprintf("%s-%d", c.run, c.n)}
+	id := batchOperationID(c.run, c.n)
+	if c.receipts {
+		delete(h, appendIDHeader)
+		h[operationIDHeader] = id
+	}
 	if h["If-Match"] = c.etag; c.etag == "" {
 		delete(h, "If-Match")
 		h["If-None-Match"] = "*"
@@ -58688,6 +58732,12 @@ func (c *appendClient) append(ctx context.Context, b []byte) error {
 	resp, body, err := c.cfg.signAndDo(ctx, http.MethodPut, zeros3AppendPath+"?"+strings.ReplaceAll(q.Encode(), "+", "%20"), b, h)
 	if err != nil {
 		return fmt.Errorf("append at %d: outcome unknown (no reply): %w", c.size, err)
+	}
+	switch resp.Header.Get(operationHeader) {
+	case operationReplayed:
+		c.replayed++
+	case operationNotApplied:
+		return fmt.Errorf("append at %d refused, and this batch was not applied: %d %s", c.size, resp.StatusCode, body)
 	}
 	if resp.StatusCode != http.StatusOK {
 		// After a lost reply this also means that somebody else changed the object since.
@@ -58704,6 +58754,7 @@ func runAppend(args []string) {
 	endpoint, accessKey, secretKey, region := snapshotClientFlags(fs)
 	batch := fs.Int("batch-bytes", 256<<10, "most bytes one append carries")
 	contentType := fs.String("content-type", "", "content type of an object this creates")
+	operation := fs.String("operation-id", "", operationIDUsage+"; use the same FILE and -batch-bytes")
 	fs.Parse(args)
 	applyCredentialEnvFallback(fs, accessKey, secretKey, region)
 	fail := func(err error) {
@@ -58726,13 +58777,29 @@ func runAppend(args []string) {
 	}
 	ctx := context.Background()
 	c, err := newAppendClient(ctx, syncClientConfig{Endpoint: *endpoint, Bucket: bucket, Key: key, Region: *region, ContentType: *contentType,
-		Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}})
+		Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, OperationID: *operation})
 	if err != nil {
 		fail(err)
 	}
+	read := in.Read
+	if *operation != "" { // every run must cut the input alike
+		read = func(b []byte) (int, error) {
+			n, err := io.ReadFull(in, b)
+			if err == io.ErrUnexpectedEOF {
+				err = io.EOF
+			}
+			return n, err
+		}
+	}
 	from, buf := c.size, make([]byte, *batch)
 	for {
-		n, err := in.Read(buf)
+		n, err := read(buf)
+		if n > 0 && c.n == 0 && *operation != "" {
+			if err := c.resume(ctx, n); err != nil {
+				fail(err)
+			}
+			from = c.size
+		}
 		if n > 0 {
 			if err := c.append(ctx, buf[:n]); err != nil {
 				fail(err)
@@ -58746,6 +58813,56 @@ func runAppend(args []string) {
 		}
 	}
 	fmt.Printf("appended %d bytes to s3://%s/%s in %d requests: size %d, ETag %s\n", c.size-from, bucket, key, c.n, c.size, c.etag)
+	if *operation != "" && c.replayed > 0 {
+		fmt.Printf("%d of the requests were applied by an earlier run of operation %s\n", c.replayed, *operation)
+	}
+}
+
+const operationIDUsage = "UUIDv7 (zeros3 operation new) naming this command: run again with it within 24 hours, what was applied is found, not repeated"
+
+var errNoOperations = errors.New("the server does not announce operation receipts (operation_window_seconds); it would ignore the operation ID, so nothing was sent")
+
+// fetchOperationStatus asks what became of an operation ID at cfg's object.
+func fetchOperationStatus(ctx context.Context, cfg syncClientConfig, id string) (st operationStatus, err error) {
+	q := url.Values{"bucket": {cfg.Bucket}, "key": {cfg.Key}, "id": {id}}
+	resp, body, err := cfg.signAndDo(ctx, http.MethodGet, zeros3OperationPath+"?"+strings.ReplaceAll(q.Encode(), "+", "%20"), nil, nil)
+	if err != nil {
+		return st, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return st, fmt.Errorf("operation status: %d %s", resp.StatusCode, body)
+	}
+	return st, json.Unmarshal(body, &st)
+}
+
+// runOperation implements "zeros3 operation new" and "zeros3 operation status [flags] s3://bucket/key ID".
+func runOperation(args []string) {
+	if len(args) == 1 && args[0] == "new" {
+		fmt.Println(newUUIDv7())
+		return
+	}
+	fs := flag.NewFlagSet("operation status", flag.ExitOnError)
+	endpoint, accessKey, secretKey, region := snapshotClientFlags(fs)
+	if len(args) == 0 || args[0] != "status" {
+		fmt.Fprintln(os.Stderr, "zeros3: operation requires new, or status [flags] s3://bucket/key ID")
+		os.Exit(2)
+	}
+	fs.Parse(args[1:])
+	applyCredentialEnvFallback(fs, accessKey, secretKey, region)
+	bucket, key, err := parseS3URI(fs.Arg(0))
+	if err != nil || fs.NArg() != 2 {
+		fmt.Fprintln(os.Stderr, "zeros3: operation status requires s3://bucket/key and an operation ID")
+		os.Exit(2)
+	}
+	st, err := fetchOperationStatus(context.Background(), syncClientConfig{Endpoint: *endpoint, Bucket: bucket, Key: key, Region: *region,
+		Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}, fs.Arg(1))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: %v\n", err)
+		os.Exit(1)
+	}
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	_ = enc.Encode(st)
 }
 
 // =============================================================================
@@ -73493,6 +73610,11 @@ type syncClientConfig struct {
 	// same. An explicit value is validated by validateWorkers (see
 	// resolveTransferWorkers) wherever it is actually used.
 	Workers int
+
+	// OperationID names a sync's commit (DF146): the same sync run again with it finds what this one did.
+	// operations: the destination keeps receipts, so every commit gets an ID and a lost reply is asked for again.
+	OperationID string
+	operations  bool
 }
 
 func (cfg syncClientConfig) client() *http.Client {
@@ -74402,8 +74524,13 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
 	if contentType == "" {
 		contentType = "application/octet-stream"
 	}
+	id := cfg.OperationID
+	if id == "" && cfg.operations {
+		id = newUUIDv7()
+	}
 	reqBody, err := json.Marshal(syncCommitRequest{
-		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+		OperationID: id,
+		Protocol:    zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
 		Bucket: cfg.Bucket, Key: cfg.Key, ContentType: contentType, Metadata: cfg.Metadata,
 		Chunks: chunks, ExpectAbsent: pre.expectAbsent, ExpectedETag: pre.expectedETag, IfUnchanged: pre.ifUnchanged,
 		WitnessSnapshot: pre.witness, WitnessSession: pre.session,
@@ -74411,10 +74538,21 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
 	if err != nil {
 		return syncCommitResponse{}, err
 	}
-	resp, body, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, reqBody, map[string]string{"Content-Type": "application/json"})
+	var resp *http.Response
+	var body []byte
+	for attempt := 1; ; attempt++ {
+		resp, body, err = cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, reqBody, map[string]string{"Content-Type": "application/json"})
+		// With an ID a request whose reply was lost is safe to send again: the server knows what became of it.
+		if err == nil && !peerGatewayStatus(resp.StatusCode) || id == "" || attempt == peerAttempts || !peerBackoff(context.Background(), attempt) {
+			break
+		}
+	}
 	if err != nil {
 		if cr, ok := reconcileSyncCommit(cfg, chunks, contentType, pre); ok {
 			return cr, nil
+		}
+		if id != "" {
+			err = fmt.Errorf("operation %s: %w", id, err)
 		}
 		return syncCommitResponse{}, fmt.Errorf("%w: %w", errSyncCommitUnknown, err)
 	}
@@ -74595,6 +74733,10 @@ func syncFile(cfg syncClientConfig) (syncStats, error) {
 		// speaks; a whole-object PUT without the conflict precondition is not a fallback for that.
 		return syncStats{}, fmt.Errorf("sync: %w", derr)
 	}
+	cfg.operations = derr == nil && discovery.OperationWindow > 0
+	if cfg.OperationID != "" && !cfg.operations {
+		return syncStats{}, fmt.Errorf("sync: %w", errNoOperations)
+	}
 	if derr != nil {
 		if cfg.Out != nil {
 			fmt.Fprintf(cfg.Out, "zeros3 sync: delta sync unavailable (%v); falling back to a full PutObject\n", derr)
@@ -74647,8 +74789,12 @@ func syncFile(cfg syncClientConfig) (syncStats, error) {
 	}
 
 	pre := syncPrecondition{expectAbsent: !exists, expectedETag: etag}
-	if _, cerr := commitSyncObject(cfg, plan, pre); cerr != nil {
+	committed, cerr := commitSyncObject(cfg, plan, pre)
+	if cerr != nil {
 		return syncStats{}, fmt.Errorf("sync: %w", cerr)
+	}
+	if committed.Operation == operationReplayed && cfg.OperationID != "" && cfg.Out != nil {
+		fmt.Fprintf(cfg.Out, "zeros3 sync: operation %s was applied before, as version %s; nothing was changed\n", cfg.OperationID, committed.VersionID)
 	}
 
 	missingOccur := 0
@@ -76531,6 +76677,7 @@ func runSync(args []string) {
 	region := fs.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
 	contentType := fs.String("content-type", "", "Content-Type for the destination object (default: application/octet-stream); ignored for a directory source")
 	workers := fs.Int("workers", defaultTransferWorkers, "maximum concurrent missing-chunk transfers per file (bounded 1..32; bulk transport runs at most 4 batches at once)")
+	operation := fs.String("operation-id", "", operationIDUsage)
 	fs.Parse(args)
 	applyCredentialEnvFallback(fs, accessKey, secretKey, region)
 
@@ -76552,6 +76699,10 @@ func runSync(args []string) {
 	}
 
 	if info.IsDir() {
+		if *operation != "" {
+			fmt.Fprintln(os.Stderr, "zeros3: sync: -operation-id names the sync of one file, not of a directory")
+			os.Exit(2)
+		}
 		bucket, prefix, perr := parseS3DirURI(rest[1])
 		if perr != nil {
 			fmt.Fprintf(os.Stderr, "zeros3: %v\n", perr)
@@ -76584,6 +76735,7 @@ func runSync(args []string) {
 		ContentType: *contentType,
 		Out:         os.Stdout,
 		Workers:     *workers,
+		OperationID: *operation,
 	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "zeros3: sync failed: %v\n", err)
@@ -77551,6 +77703,7 @@ func replicateChunks(p replicationPlan, native syncStats) (syncStats, error) {
 	destCommitCfg := cfg.Dest
 	destCommitCfg.ContentType = p.desc.ContentType
 	destCommitCfg.Metadata = p.desc.Metadata
+	destCommitCfg.operations = p.destDiscovery.OperationWindow > 0
 	committed, commitErr := commitSyncObject(destCommitCfg, p.plan, p.pre)
 	// A killed fork client may leave a server-side commit in flight. One
 	// equivalent-content recheck closes that resume race, while the retried
@@ -84332,6 +84485,7 @@ func (p *restorePrepared) commit(cfg restoreObjectConfig, delivered map[string]b
 	destCommitCfg := cfg.Dest
 	destCommitCfg.ContentType = desc.ContentType
 	destCommitCfg.Metadata = desc.Metadata
+	destCommitCfg.operations = p.destDiscovery.OperationWindow > 0
 	committed, err := commitSyncObject(destCommitCfg, plan, p.pre)
 	if errors.Is(err, errSnapshotWitnessFailed) && p.rewitness != nil {
 		// The snapshot was unreadable when the commit arrived: settle the entry exactly as the
@@ -166862,6 +167016,8 @@ func main() {
 		runProbe(args)
 	case "append":
 		runAppend(args)
+	case "operation":
+		runOperation(args)
 	case "doctor":
 		runDoctor(args)
 	case "sync":

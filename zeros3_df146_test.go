@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"os/exec"
@@ -519,7 +520,7 @@ func TestDF146PruneKeepsReceipts(t *testing.T) {
 	if len(rows) != 4 {
 		t.Fatalf("%d versions", len(rows))
 	}
-	rows[0].manifestUUID, rows[0].versionID = stale, rows[0].versionID
+	rows[0].manifestUUID = stale
 	s.mu.Unlock()
 	zero := 0
 	for _, opt := range []historyPruneOptions{{Bucket: "b", KeepLast: &zero}, {Bucket: "b", Key: "k", KeepLast: &zero}, {Bucket: "b", OlderThan: time.Nanosecond}} {
@@ -693,5 +694,197 @@ func TestDF146Killed(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// df146Lossy serves requests and loses the replies that lose names, by method and path.
+type df146Lossy struct {
+	h    http.Handler
+	mu   sync.Mutex
+	lose func(r *http.Request) bool
+	sent map[string]int
+}
+
+func (f *df146Lossy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	rec := httptest.NewRecorder()
+	f.h.ServeHTTP(rec, r)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.sent[r.URL.Path]++
+	if f.lose != nil && f.lose(r) {
+		panic(http.ErrAbortHandler)
+	}
+	for k, v := range rec.Header() {
+		w.Header()[k] = v
+	}
+	w.WriteHeader(rec.Code)
+	if r.Method != http.MethodHead {
+		w.Write(rec.Body.Bytes())
+	}
+}
+
+func (f *df146Lossy) set(lose func(r *http.Request) bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.lose, f.sent = lose, map[string]int{}
+}
+
+// The ordinary clients against a server that keeps receipts: a sync whose replies were lost ends with the
+// outcome of its commit even when somebody overwrote the object in between; one that never got an answer is
+// settled by a later run with the same ID; an append stream is resumed by a new process.
+func TestDF146Clients(t *testing.T) {
+	df124FastRetry(t)
+	_, srv, creds, region := newSyncTestServer(t)
+	s := srv.store
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	f := &df146Lossy{h: srv}
+	f.set(nil)
+	ts := httptest.NewServer(f)
+	defer ts.Close()
+	file := filepath.Join(t.TempDir(), "file")
+	mine := bytes.Repeat([]byte("my version of the file\n"), 5000)
+	if err := os.WriteFile(file, mine, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	cfg := syncClientConfig{LocalPath: file, Endpoint: ts.URL, Bucket: "b", Key: "k", Creds: creds, Region: region, HTTPClient: ts.Client(), Out: &out}
+	other := func() {
+		if _, err := s.PutObject("b", "k", []byte("somebody else"), "x/other", nil); err != nil {
+			t.Error(err)
+		}
+	}
+	versions := func(key string) int {
+		rows, err := s.histFind("b", key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(rows)
+	}
+	other()
+	n := 0
+	f.set(func(r *http.Request) bool { // the first reply is lost, and the object overwritten before the resend
+		if r.URL.Path != zeros3SyncCommitPath {
+			return false
+		}
+		if n++; n == 1 {
+			other()
+		}
+		return n == 1
+	})
+	if _, err := syncFile(cfg); err != nil {
+		t.Fatalf("one lost reply: %v", err)
+	}
+	if _, got, _ := s.GetObject("b", "k"); f.sent[zeros3SyncCommitPath] != 2 || versions("k") != 2 || string(got) != "somebody else" {
+		t.Fatalf("%d commits sent, %d versions, object %q", f.sent[zeros3SyncCommitPath], versions("k"), got)
+	}
+
+	f.set(func(r *http.Request) bool {
+		return r.URL.Path == zeros3SyncCommitPath || r.URL.Path == zeros3SyncObjectPath
+	})
+	cfg.OperationID = newUUIDv7()
+	if _, err := syncFile(cfg); !errors.Is(err, errSyncCommitUnknown) || !strings.Contains(err.Error(), cfg.OperationID) {
+		t.Fatalf("no reply at all: %v", err)
+	}
+	other()
+	f.set(nil)
+	out.Reset()
+	if _, err := syncFile(cfg); err != nil || !strings.Contains(out.String(), "was applied before") || versions("k") != 4 {
+		t.Fatalf("the next run: %v, %d versions\n%s", err, versions("k"), out.String())
+	}
+	if err := os.WriteFile(file, append(mine, '!'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := syncFile(cfg); err == nil || !strings.Contains(err.Error(), "IdempotencyParameterMismatch") {
+		t.Fatalf("another file under the same ID: %v", err)
+	}
+
+	// An append of five batches loses its process after the third is applied but not acknowledged.
+	acfg := cfg
+	acfg.Key, acfg.OperationID = "log", newUUIDv7()
+	if _, err := s.PutObject("b", "log", []byte("before\n"), "", nil); err != nil {
+		t.Fatal(err)
+	}
+	run := func(lose int) (*appendClient, error) {
+		n := 0
+		f.set(func(r *http.Request) bool {
+			if r.URL.Path != zeros3AppendPath {
+				return false
+			}
+			n++
+			return lose > 0 && n >= lose
+		})
+		c, err := newAppendClient(t.Context(), acfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := c.resume(t.Context(), 8); err != nil {
+			return c, err
+		}
+		for i := range 5 {
+			if err := c.append(t.Context(), []byte(fmt.Sprintf("batch %d\n", i))); err != nil {
+				return c, err
+			}
+		}
+		return c, nil
+	}
+	if _, err := run(3); err == nil || !strings.Contains(err.Error(), "outcome unknown") {
+		t.Fatalf("first run: %v", err)
+	}
+	c, err := run(0)
+	if err != nil || c.replayed != 3 {
+		t.Fatalf("second run: %v, %d replayed", err, c.replayed)
+	}
+	const want = "before\nbatch 0\nbatch 1\nbatch 2\nbatch 3\nbatch 4\n"
+	if _, got, _ := s.GetObject("b", "log"); string(got) != want {
+		t.Fatalf("log holds %q", got)
+	}
+	// Somebody overwrites the log: a third run still finds all it did, and a new batch is refused.
+	if _, err := s.PutObject("b", "log", []byte("rotated\n"), "", nil); err != nil {
+		t.Fatal(err)
+	}
+	if c, err = run(0); err != nil || c.replayed != 5 {
+		t.Fatalf("third run: %v, %d replayed", err, c.replayed)
+	}
+	if err := c.append(t.Context(), []byte("batch 5\n")); err == nil || !strings.Contains(err.Error(), "was not applied") {
+		t.Fatalf("append to a replaced object: %v", err)
+	}
+	if _, got, _ := s.GetObject("b", "log"); string(got) != "rotated\n" {
+		t.Fatalf("log holds %q", got)
+	}
+
+	// A server that does not announce receipts is sent nothing.
+	old := httptest.NewServer(&df143Flaky{h: srv, noOps: true})
+	defer old.Close()
+	cfg.Endpoint, acfg.Endpoint = old.URL, old.URL
+	if _, err := syncFile(cfg); !errors.Is(err, errNoOperations) {
+		t.Fatalf("sync to an older server: %v", err)
+	}
+	if _, err := newAppendClient(t.Context(), acfg); !errors.Is(err, errNoOperations) {
+		t.Fatalf("append to an older server: %v", err)
+	}
+}
+
+// Receipts move with the store: an operation applied before a handoff is found by the new owner.
+func TestDF146AcrossHandoff(t *testing.T) {
+	l := newDF146Lab(t)
+	id, ap := newUUIDv7(), newUUIDv7()
+	l.want("put", l.op(id, "PUT", "k", []byte("mine"), nil), 200, operationApplied)
+	l.want("append", l.op(ap, "PUT", "k", []byte("+1"), map[string]string{appendOffsetHeader: "4"}), 200, operationApplied)
+	l.must("PUT", "k", []byte("+2"), map[string]string{appendOffsetHeader: "6"})
+	l.ts.Close()
+	l.srv.store.Close()
+	dst := filepath.Join(t.TempDir(), "dst")
+	df142Move(t, l.dir, dst)
+	s, err := OpenStore(dst)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l.df143Lab, l.dir = newDF143Lab(t, s), dst
+	l.want("put", l.op(id, "PUT", "k", []byte("mine"), nil), 200, operationReplayed)
+	l.want("append", l.op(ap, "PUT", "k", []byte("+1"), map[string]string{appendOffsetHeader: "4"}), 200, operationReplayed)
+	if got := l.get("k"); string(got) != "mine+1+2" {
+		t.Fatalf("%q", got)
 	}
 }
