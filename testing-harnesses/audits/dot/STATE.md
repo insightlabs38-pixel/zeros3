@@ -397,3 +397,5 @@
 - Independent 202 [native compressed ingress under paced load](backlog-resolution/202-native-direct-ingest-compression-load/README.md) held: 36 actual exact native pack/read/deep lanes, text91–92% smaller, gzip negligible and fast/multi-client CPU/time negative. Low-paced single-client opportunity, no default change. 70 accepted count unchanged. No cumulative.
 
 - Independent 203 [contiguous journal inverse](backlog-resolution/203-contiguous-journal-column-decode/README.md) held: reference decoder exact same bytes, 51–53% lower allocations and20–27% lower wall than201, native plain comparison still needed. 70 accepted count unchanged. No cumulative.
+
+- Independent 204 [native inflater column-codec confirmation](backlog-resolution/204-native-inflater-journal-column-economics/README.md) held negative: exact native bounded DEFLATE and reconstructed CRC, reused scratch still2.0–2.47x native decode wall; preserve 201/203 code for archival research. 70 accepted count unchanged. No cumulative.

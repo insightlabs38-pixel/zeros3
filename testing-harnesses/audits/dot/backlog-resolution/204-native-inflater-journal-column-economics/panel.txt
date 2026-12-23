@@ -1,0 +1,63 @@
+=== RUN   TestBacklogSeal204NativeInflate
+=== RUN   TestBacklogSeal204NativeInflate/overwrite
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-plain rep=0 raw=807764 blocks=4 dec_wall=25.334058ms alloc_bytes=9743128 allocations=57
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-columns rep=0 raw=807764 blocks=4 dec_wall=48.558866ms alloc_bytes=24546784 allocations=1046
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-columns-reuse rep=0 raw=807764 blocks=4 dec_wall=46.970346ms alloc_bytes=15110096 allocations=995
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-columns rep=1 raw=807764 blocks=4 dec_wall=52.609368ms alloc_bytes=24546488 allocations=1044
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-columns-reuse rep=1 raw=807764 blocks=4 dec_wall=46.364004ms alloc_bytes=15044640 allocations=994
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-plain rep=1 raw=807764 blocks=4 dec_wall=26.916348ms alloc_bytes=9731976 allocations=56
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-columns-reuse rep=2 raw=807764 blocks=4 dec_wall=42.651033ms alloc_bytes=15142848 allocations=996
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-plain rep=2 raw=807764 blocks=4 dec_wall=22.99604ms alloc_bytes=9731864 allocations=55
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-columns rep=2 raw=807764 blocks=4 dec_wall=43.663589ms alloc_bytes=24546520 allocations=1044
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-plain rep=3 raw=807764 blocks=4 dec_wall=21.387677ms alloc_bytes=9699096 allocations=54
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-columns rep=3 raw=807764 blocks=4 dec_wall=50.17266ms alloc_bytes=24579664 allocations=1048
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-columns-reuse rep=3 raw=807764 blocks=4 dec_wall=48.187552ms alloc_bytes=15077408 allocations=995
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-columns rep=4 raw=807764 blocks=4 dec_wall=49.686591ms alloc_bytes=24579272 allocations=1045
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-columns-reuse rep=4 raw=807764 blocks=4 dec_wall=44.1145ms alloc_bytes=15142864 allocations=996
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-plain rep=4 raw=807764 blocks=4 dec_wall=21.582007ms alloc_bytes=9731864 allocations=55
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-columns-reuse rep=5 raw=807764 blocks=4 dec_wall=45.190918ms alloc_bytes=15077296 allocations=994
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-plain rep=5 raw=807764 blocks=4 dec_wall=22.739741ms alloc_bytes=9698832 allocations=52
+    zeros3_backlog_seal204_test.go:138: mode=overwrite variant=native-columns rep=5 raw=807764 blocks=4 dec_wall=49.999644ms alloc_bytes=24546504 allocations=1044
+=== RUN   TestBacklogSeal204NativeInflate/mixed
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-plain rep=0 raw=715305 blocks=3 dec_wall=20.469046ms alloc_bytes=8717080 allocations=44
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-columns rep=0 raw=715305 blocks=3 dec_wall=42.995058ms alloc_bytes=22120800 allocations=1429
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-columns-reuse rep=0 raw=715305 blocks=3 dec_wall=41.477074ms alloc_bytes=13764416 allocations=1391
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-columns rep=1 raw=715305 blocks=3 dec_wall=43.788122ms alloc_bytes=22120536 allocations=1427
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-columns-reuse rep=1 raw=715305 blocks=3 dec_wall=42.263993ms alloc_bytes=13797184 allocations=1392
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-plain rep=1 raw=715305 blocks=3 dec_wall=18.771279ms alloc_bytes=8651280 allocations=40
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-columns-reuse rep=2 raw=715305 blocks=3 dec_wall=41.430309ms alloc_bytes=13796936 allocations=1390
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-plain rep=2 raw=715305 blocks=3 dec_wall=20.289357ms alloc_bytes=8684048 allocations=41
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-columns rep=2 raw=715305 blocks=3 dec_wall=45.372421ms alloc_bytes=22120536 allocations=1427
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-plain rep=3 raw=715305 blocks=3 dec_wall=18.536915ms alloc_bytes=8651280 allocations=40
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-columns rep=3 raw=715305 blocks=3 dec_wall=41.883398ms alloc_bytes=22153304 allocations=1428
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-columns-reuse rep=3 raw=715305 blocks=3 dec_wall=441.150208ms alloc_bytes=13764624 allocations=1393
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-columns rep=4 raw=715305 blocks=3 dec_wall=116.663053ms alloc_bytes=22120536 allocations=1427
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-columns-reuse rep=4 raw=715305 blocks=3 dec_wall=53.085804ms alloc_bytes=13698632 allocations=1387
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-plain rep=4 raw=715305 blocks=3 dec_wall=25.920003ms alloc_bytes=8651280 allocations=40
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-columns-reuse rep=5 raw=715305 blocks=3 dec_wall=38.39111ms alloc_bytes=13764168 allocations=1389
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-plain rep=5 raw=715305 blocks=3 dec_wall=30.755462ms alloc_bytes=8684312 allocations=43
+    zeros3_backlog_seal204_test.go:138: mode=mixed variant=native-columns rep=5 raw=715305 blocks=3 dec_wall=58.094938ms alloc_bytes=22120552 allocations=1427
+=== RUN   TestBacklogSeal204NativeInflate/longkeys
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-plain rep=0 raw=652372 blocks=3 dec_wall=15.484537ms alloc_bytes=7930648 allocations=44
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-columns rep=0 raw=652372 blocks=3 dec_wall=37.990141ms alloc_bytes=20874384 allocations=890
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-columns-reuse rep=0 raw=652372 blocks=3 dec_wall=38.455523ms alloc_bytes=13238880 allocations=850
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-columns rep=1 raw=652372 blocks=3 dec_wall=39.5367ms alloc_bytes=20841336 allocations=887
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-columns-reuse rep=1 raw=652372 blocks=3 dec_wall=34.965399ms alloc_bytes=13271664 allocations=851
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-plain rep=1 raw=652372 blocks=3 dec_wall=14.457868ms alloc_bytes=7897880 allocations=43
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-columns-reuse rep=2 raw=652372 blocks=3 dec_wall=34.644714ms alloc_bytes=13271680 allocations=851
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-plain rep=2 raw=652372 blocks=3 dec_wall=14.137584ms alloc_bytes=7897792 allocations=43
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-columns rep=2 raw=652372 blocks=3 dec_wall=38.752296ms alloc_bytes=20906872 allocations=889
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-plain rep=3 raw=652372 blocks=3 dec_wall=14.275733ms alloc_bytes=7897880 allocations=43
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-columns rep=3 raw=652372 blocks=3 dec_wall=34.18165ms alloc_bytes=20808568 allocations=886
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-columns-reuse rep=3 raw=652372 blocks=3 dec_wall=35.965985ms alloc_bytes=13271648 allocations=851
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-columns rep=4 raw=652372 blocks=3 dec_wall=38.212621ms alloc_bytes=20939904 allocations=892
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-columns-reuse rep=4 raw=652372 blocks=3 dec_wall=34.865162ms alloc_bytes=13337200 allocations=853
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-plain rep=4 raw=652372 blocks=3 dec_wall=16.122267ms alloc_bytes=7865112 allocations=42
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-columns-reuse rep=5 raw=652372 blocks=3 dec_wall=38.760318ms alloc_bytes=13337200 allocations=853
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-plain rep=5 raw=652372 blocks=3 dec_wall=13.324347ms alloc_bytes=7865112 allocations=42
+    zeros3_backlog_seal204_test.go:138: mode=longkeys variant=native-columns rep=5 raw=652372 blocks=3 dec_wall=35.253809ms alloc_bytes=20874384 allocations=890
+--- PASS: TestBacklogSeal204NativeInflate (2.95s)
+    --- PASS: TestBacklogSeal204NativeInflate/overwrite (0.88s)
+    --- PASS: TestBacklogSeal204NativeInflate/mixed (1.34s)
+    --- PASS: TestBacklogSeal204NativeInflate/longkeys (0.72s)
+PASS
