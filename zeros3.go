@@ -158354,8 +158354,10 @@ func (r *VolumeRoot) refs() []volRef {
 type volState struct {
 	mu      sync.Mutex
 	writers map[string]*VolumeWriter
-	readers map[string]int // open readers per generation key
-	cache   volCache
+	readers map[string]int  // open readers per generation key
+	removed map[string]bool // keys removed since the live graph's last capture: a bundle import can bring back
+	// a volume's generation number with other content, so the graph must not take its old references for it
+	cache volCache
 }
 
 // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
@@ -158614,7 +158616,11 @@ func (s *Store) volRemove(vol string, gens []uint64, all bool) error {
 				return fmt.Errorf("%w: generation %d has an open reader", errVolumeBusy, g)
 			}
 		}
+		if s.vols.removed == nil {
+			s.vols.removed = map[string]bool{}
+		}
 		for _, g := range gens {
+			s.vols.removed[volKey(vol, g)] = true
 			if err := os.Remove(s.volPath(vol, g)); os.IsNotExist(err) {
 				return errNoSuchVolume
 			} else if err != nil {
@@ -158632,7 +158638,7 @@ func (s *Store) volRemove(vol string, gens []uint64, all bool) error {
 	if err := syncDir(dir); err != nil || !all {
 		return err
 	}
-	if err := os.Remove(dir); err != nil {
+	if err := os.Remove(dir); err != nil && !errors.Is(err, syscall.ENOTEMPTY) { // a bundle import may have refilled it
 		return err
 	}
 	return syncDir(filepath.Join(s.root, volumesDir))
@@ -160002,6 +160008,10 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 	c := &volCapture{}
 	s.vols.mu.Lock()
 	defer s.vols.mu.Unlock()
+	var removed map[string]bool
+	if known != nil { // the graph's own capture: a graph that does not apply it is rebuilt from a full scan
+		removed, s.vols.removed = s.vols.removed, nil
+	}
 	vols, err := s.Volumes()
 	if err != nil {
 		c.issues = append(c.issues, VerifyIssue{Kind: "invalid", Subject: volumesDir + "/", Detail: err.Error()})
@@ -160020,7 +160030,7 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 		var parents []*VolumeRoot
 		for _, g := range gens {
 			key := volKey(vol, g)
-			if k, ok := known[key]; ok {
+			if k, ok := known[key]; ok && !removed[key] {
 				c.roots = append(c.roots, k)
 				continue
 			}

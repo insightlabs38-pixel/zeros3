@@ -1350,6 +1350,42 @@ func TestDF140GraphFollowsVolumes(t *testing.T) {
 	}
 	df140GraphCheck(t, s, rr, nil)
 
+	// A diverged replica imported over a deleted volume: the same name and generation, other content.
+	src := OpenStoreT(t, t.TempDir())
+	x, err := src.VolumeCreate(1<<20, VolumeGeometry{4096, 16})
+	mustOK(t, err)
+	var empty bytes.Buffer
+	_, err = src.VolumeBundleExport(x.Volume, 1, 0, &empty)
+	mustOK(t, err)
+	var diverged [2]bytes.Buffer
+	for i := range diverged {
+		d := OpenStoreT(t, t.TempDir())
+		_, err := d.VolumeBundleImport(bytes.NewReader(empty.Bytes()), false)
+		mustOK(t, err)
+		w, err := d.VolumeOpenWriter(x.Volume, 1)
+		mustOK(t, err)
+		for j := range int64(40) { // enough rows for a tree
+			_, err = w.WriteAt([]byte{byte(i + 1), byte(j)}, j*5000)
+			mustOK(t, err)
+		}
+		_, err = w.Commit()
+		mustOK(t, err)
+		mustOK(t, w.Close())
+		_, err = d.VolumeBundleExport(x.Volume, 2, 0, &diverged[i])
+		mustOK(t, err)
+	}
+	for i := range diverged {
+		if _, err := s.VolumeRootAt(x.Volume, 0); err == nil {
+			mustOK(t, s.VolumeDelete(x.Volume))
+		}
+		_, err := s.VolumeBundleImport(bytes.NewReader(diverged[i].Bytes()), false)
+		mustOK(t, err)
+		if rr, rep = df49Mark(t, s, true); rep.GraphMark != "delta" || !rr.OK() {
+			t.Fatalf("mark after an import: %q %+v", rep.GraphMark, rr.Issues)
+		}
+		df140GraphCheck(t, s, rr, nil)
+	}
+
 	// A damaged node stops the graph and all deletion.
 	h, err := s.VolumeRootAt(vols[0].w.vol, 0)
 	mustOK(t, err)
