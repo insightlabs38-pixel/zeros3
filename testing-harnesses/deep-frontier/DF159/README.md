@@ -49,5 +49,5 @@ Byte-days per day of store and sets, pin to new (raw/dev.txt, raw/holdout1.txt)
   with `-m 4` repair both runs in every trial for 26%, less than separate sets with `-m 2` (65%, 0.75); `-m 3` does so in 0.37.
 - Joined packs end at 32 MiB of content, so that they can still take part in a family's rewrite. Later releases repeat less against them: pack bytes +7% on the development mix.
 - Groups are the operator's word. All domains here were directories of one disk: mechanism, not availability. Prices are DF155's (CPU and storage list prices), with no term for flash wear.
-- Tried without effect: requiring every member, not the average, to have rested.
+- Tried without effect: requiring every member, not the average, to have rested; copying a family that leaves a joined pack whole instead of coding it again (one family in two runs).
 
