@@ -1,0 +1,69 @@
+=== RUN   TestBacklogAuth236ThreeSinks
+=== RUN   TestBacklogAuth236ThreeSinks/source-delta
+    zeros3_backlog_auth236_test.go:141: family=source-delta rep=0 mode=0 bytes=42444 pieces=5 wall=4.328286ms alloc=74720 files=10 physical=73728 warm=142.396µs reopened=68.023µs
+    zeros3_backlog_auth236_test.go:141: family=source-delta rep=0 mode=1 bytes=42444 pieces=5 wall=6.776662ms alloc=157392 files=8 physical=65536 warm=69.575µs reopened=79.521µs
+    zeros3_backlog_auth236_test.go:141: family=source-delta rep=0 mode=2 bytes=42444 pieces=5 wall=7.758678ms alloc=47504 files=10 physical=73728 warm=88.604µs reopened=72.58µs
+    zeros3_backlog_auth236_test.go:141: family=source-delta rep=1 mode=1 bytes=42444 pieces=5 wall=7.577308ms alloc=154864 files=8 physical=65536 warm=132.39µs reopened=53.301µs
+    zeros3_backlog_auth236_test.go:141: family=source-delta rep=1 mode=2 bytes=42444 pieces=5 wall=5.946482ms alloc=48176 files=10 physical=73728 warm=112.51µs reopened=252.091µs
+    zeros3_backlog_auth236_test.go:141: family=source-delta rep=1 mode=0 bytes=42444 pieces=5 wall=4.718225ms alloc=47984 files=10 physical=73728 warm=194.034µs reopened=72.72µs
+    zeros3_backlog_auth236_test.go:141: family=source-delta rep=2 mode=2 bytes=42444 pieces=5 wall=5.712513ms alloc=46624 files=10 physical=73728 warm=78.038µs reopened=67.392µs
+    zeros3_backlog_auth236_test.go:141: family=source-delta rep=2 mode=0 bytes=42444 pieces=5 wall=5.656874ms alloc=47488 files=10 physical=73728 warm=151.799µs reopened=65.94µs
+    zeros3_backlog_auth236_test.go:141: family=source-delta rep=2 mode=1 bytes=42444 pieces=5 wall=6.623866ms alloc=152528 files=8 physical=65536 warm=74.202µs reopened=72.129µs
+=== RUN   TestBacklogAuth236ThreeSinks/gzip-literal-envelope
+    zeros3_backlog_auth236_test.go:141: family=gzip-literal-envelope rep=0 mode=0 bytes=8343760 pieces=257 wall=118.738099ms alloc=1390472 files=262 physical=8368128 warm=13.830484ms reopened=12.632512ms
+    zeros3_backlog_auth236_test.go:141: family=gzip-literal-envelope rep=0 mode=1 bytes=8343760 pieces=257 wall=40.137388ms alloc=12871240 files=8 physical=8376320 warm=9.239571ms reopened=10.822795ms
+    zeros3_backlog_auth236_test.go:141: family=gzip-literal-envelope rep=0 mode=2 bytes=8343760 pieces=257 wall=33.56165ms alloc=3049512 files=6 physical=8380416 warm=8.76086ms reopened=8.886157ms
+    zeros3_backlog_auth236_test.go:141: family=gzip-literal-envelope rep=1 mode=1 bytes=8343760 pieces=257 wall=25.115101ms alloc=12868664 files=8 physical=8376320 warm=9.762437ms reopened=11.676599ms
+    zeros3_backlog_auth236_test.go:141: family=gzip-literal-envelope rep=1 mode=2 bytes=8343760 pieces=257 wall=22.145684ms alloc=2000888 files=6 physical=8380416 warm=10.265512ms reopened=8.713617ms
+    zeros3_backlog_auth236_test.go:141: family=gzip-literal-envelope rep=1 mode=0 bytes=8343760 pieces=257 wall=133.977988ms alloc=1369560 files=262 physical=8368128 warm=10.582901ms reopened=9.878537ms
+    zeros3_backlog_auth236_test.go:141: family=gzip-literal-envelope rep=2 mode=2 bytes=8343760 pieces=257 wall=19.975144ms alloc=1737160 files=6 physical=8380416 warm=10.690524ms reopened=9.803444ms
+    zeros3_backlog_auth236_test.go:141: family=gzip-literal-envelope rep=2 mode=0 bytes=8343760 pieces=257 wall=167.538835ms alloc=1367448 files=262 physical=8368128 warm=9.874712ms reopened=9.591253ms
+    zeros3_backlog_auth236_test.go:141: family=gzip-literal-envelope rep=2 mode=1 bytes=8343760 pieces=257 wall=22.219115ms alloc=12871048 files=8 physical=8376320 warm=8.082274ms reopened=9.850875ms
+=== RUN   TestBacklogAuth236ThreeSinks/raw-gzip
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip rep=0 mode=0 bytes=16777216 pieces=512 wall=513.716836ms alloc=2583168 files=517 physical=16789504 warm=170.128258ms reopened=25.563634ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip rep=0 mode=1 bytes=16777216 pieces=512 wall=68.732761ms alloc=21626032 files=8 physical=16814080 warm=21.949688ms reopened=26.381445ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip rep=0 mode=2 bytes=16777216 pieces=512 wall=67.148463ms alloc=3303248 files=6 physical=16830464 warm=30.950362ms reopened=23.232016ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip rep=1 mode=1 bytes=16777216 pieces=512 wall=34.249123ms alloc=21617504 files=8 physical=16814080 warm=19.723503ms reopened=22.923354ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip rep=1 mode=2 bytes=16777216 pieces=512 wall=31.364569ms alloc=2255568 files=6 physical=16830464 warm=16.545993ms reopened=18.091017ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip rep=1 mode=0 bytes=16777216 pieces=512 wall=294.579225ms alloc=2585888 files=517 physical=16789504 warm=21.10679ms reopened=22.983911ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip rep=2 mode=2 bytes=16777216 pieces=512 wall=32.902158ms alloc=1993376 files=6 physical=16830464 warm=19.445574ms reopened=23.020601ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip rep=2 mode=0 bytes=16777216 pieces=512 wall=298.499378ms alloc=2580672 files=517 physical=16789504 warm=21.046313ms reopened=22.295536ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip rep=2 mode=1 bytes=16777216 pieces=512 wall=49.878531ms alloc=21625328 files=8 physical=16814080 warm=22.657522ms reopened=23.401001ms
+=== RUN   TestBacklogAuth236ThreeSinks/raw-gzip-128KiB
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-128KiB rep=0 mode=0 bytes=131072 pieces=4 wall=5.276097ms alloc=26648 files=9 physical=143360 warm=148.184µs reopened=219.802µs
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-128KiB rep=0 mode=1 bytes=131072 pieces=4 wall=7.152058ms alloc=296784 files=8 physical=155648 warm=214.924µs reopened=113.471µs
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-128KiB rep=0 mode=2 bytes=131072 pieces=4 wall=19.179312ms alloc=26952 files=9 physical=143360 warm=168.114µs reopened=136.536µs
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-128KiB rep=1 mode=1 bytes=131072 pieces=4 wall=8.422727ms alloc=296464 files=8 physical=155648 warm=149.967µs reopened=119.511µs
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-128KiB rep=1 mode=2 bytes=131072 pieces=4 wall=3.17299ms alloc=26712 files=9 physical=143360 warm=138.069µs reopened=284.67µs
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-128KiB rep=1 mode=0 bytes=131072 pieces=4 wall=5.62518ms alloc=26904 files=9 physical=143360 warm=155.515µs reopened=139.401µs
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-128KiB rep=2 mode=2 bytes=131072 pieces=4 wall=196.67306ms alloc=26776 files=9 physical=143360 warm=47.327416ms reopened=7.984846ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-128KiB rep=2 mode=0 bytes=131072 pieces=4 wall=21.888059ms alloc=27384 files=9 physical=143360 warm=4.107276ms reopened=164.468µs
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-128KiB rep=2 mode=1 bytes=131072 pieces=4 wall=33.44951ms alloc=296320 files=8 physical=155648 warm=970.226µs reopened=221.605µs
+=== RUN   TestBacklogAuth236ThreeSinks/raw-gzip-512KiB
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-512KiB rep=0 mode=0 bytes=524288 pieces=16 wall=23.763348ms alloc=97392 files=21 physical=536576 warm=2.838759ms reopened=8.101873ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-512KiB rep=0 mode=1 bytes=524288 pieces=16 wall=14.372493ms alloc=1095184 files=8 physical=548864 warm=641.91µs reopened=5.983742ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-512KiB rep=0 mode=2 bytes=524288 pieces=16 wall=9.758786ms alloc=1478952 files=6 physical=540672 warm=517.963µs reopened=2.966983ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-512KiB rep=1 mode=1 bytes=524288 pieces=16 wall=8.531817ms alloc=1092992 files=8 physical=548864 warm=586.727µs reopened=982.225µs
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-512KiB rep=1 mode=2 bytes=524288 pieces=16 wall=4.742426ms alloc=1478952 files=6 physical=540672 warm=774.62µs reopened=464.952µs
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-512KiB rep=1 mode=0 bytes=524288 pieces=16 wall=16.605061ms alloc=97376 files=21 physical=536576 warm=585.765µs reopened=1.147724ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-512KiB rep=2 mode=2 bytes=524288 pieces=16 wall=5.41427ms alloc=1182704 files=6 physical=540672 warm=524.452µs reopened=528.889µs
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-512KiB rep=2 mode=0 bytes=524288 pieces=16 wall=14.927361ms alloc=98528 files=21 physical=536576 warm=714.089µs reopened=568.209µs
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-512KiB rep=2 mode=1 bytes=524288 pieces=16 wall=7.088812ms alloc=1095328 files=8 physical=548864 warm=504.672µs reopened=474.056µs
+=== RUN   TestBacklogAuth236ThreeSinks/raw-gzip-2MiB
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-2MiB rep=0 mode=0 bytes=2097152 pieces=64 wall=127.673511ms alloc=359888 files=69 physical=2109440 warm=2.374989ms reopened=14.309744ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-2MiB rep=0 mode=1 bytes=2097152 pieces=64 wall=14.364351ms alloc=4287784 files=8 physical=2121728 warm=4.092525ms reopened=11.611325ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-2MiB rep=0 mode=2 bytes=2097152 pieces=64 wall=7.11406ms alloc=1525272 files=6 physical=2121728 warm=2.233495ms reopened=3.100355ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-2MiB rep=1 mode=1 bytes=2097152 pieces=64 wall=12.007734ms alloc=4288888 files=8 physical=2121728 warm=3.430463ms reopened=6.153188ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-2MiB rep=1 mode=2 bytes=2097152 pieces=64 wall=7.257746ms alloc=1525272 files=6 physical=2117632 warm=1.996978ms reopened=2.063428ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-2MiB rep=1 mode=0 bytes=2097152 pieces=64 wall=44.451836ms alloc=355600 files=69 physical=2109440 warm=2.817282ms reopened=2.257451ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-2MiB rep=2 mode=2 bytes=2097152 pieces=64 wall=6.753435ms alloc=1526584 files=6 physical=2117632 warm=2.116518ms reopened=2.226695ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-2MiB rep=2 mode=0 bytes=2097152 pieces=64 wall=37.987097ms alloc=359520 files=69 physical=2109440 warm=3.302921ms reopened=2.182668ms
+    zeros3_backlog_auth236_test.go:141: family=raw-gzip-2MiB rep=2 mode=1 bytes=2097152 pieces=64 wall=9.180172ms alloc=4286936 files=8 physical=2121728 warm=2.8256ms reopened=4.395442ms
+--- PASS: TestBacklogAuth236ThreeSinks (5.07s)
+    --- PASS: TestBacklogAuth236ThreeSinks/source-delta (0.15s)
+    --- PASS: TestBacklogAuth236ThreeSinks/gzip-literal-envelope (0.96s)
+    --- PASS: TestBacklogAuth236ThreeSinks/raw-gzip (2.22s)
+    --- PASS: TestBacklogAuth236ThreeSinks/raw-gzip-128KiB (0.79s)
+    --- PASS: TestBacklogAuth236ThreeSinks/raw-gzip-512KiB (0.31s)
+    --- PASS: TestBacklogAuth236ThreeSinks/raw-gzip-2MiB (0.47s)
+PASS
