@@ -365,3 +365,5 @@
 - Independent 186 [volume radix bitmap scan](backlog-resolution/186-volume-bitmap-scan/README.md) held broad: actual fully folded tree 48 interleaved endpoints exact; wide sparse strong, narrow and dense negative. Randomized bitmap proof and replay preserved, selective successor separate. 65 accepted count unchanged. No cumulative.
 
 - Independent 188 [stable-prefix append manifest forest](backlog-resolution/188-append-manifest-stable-forest/README.md) held strong: eight exact native series and verified reference forest, logical write savings96–98% at128MiB vs91–94% flat page model; extra path depth/metadata and small-root regression. Native new format work remains separate. 65 accepted count unchanged. No cumulative.
+
+- Independent 191 [range-backed volume read economics](backlog-resolution/191-file-volume-range-read-cost/README.md) held conditional: real native source range+overlay exact, sequential warm faster but higher allocation and random geometry amplification. Future adaptive materialization/direct-read proof required. 65 accepted count unchanged. No cumulative.
