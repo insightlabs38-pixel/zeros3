@@ -1,0 +1,39 @@
+=== RUN   TestBacklogProt228Density
+=== RUN   TestBacklogProt228Density/dense-and-large
+    zeros3_backlog_prot228_test.go:230: family=dense-and-large actual_packs=26 distinct_pack_referenced_manifests=600 loose_reference_count=0 baseline_alloc=41390080 extra_budget=2069504
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=baseline upgraded=0 spent=0 loss_width=2 scenarios=28 lost_sum=0 mean=0.0000 worst=0 lost_logical_bytes_sum=0 bytes_worst=0
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=baseline upgraded=0 spent=0 loss_width=3 scenarios=56 lost_sum=12240 mean=218.5714 worst=360 lost_logical_bytes_sum=630644736 bytes_worst=18300928
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=baseline upgraded=0 spent=0 loss_width=4 scenarios=70 lost_sum=33142 mean=473.4571 worst=600 lost_logical_bytes_sum=1557254144 bytes_worst=26726400
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=density upgraded=8 spent=1966080 loss_width=2 scenarios=28 lost_sum=0 mean=0.0000 worst=0 lost_logical_bytes_sum=0 bytes_worst=0
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=density upgraded=8 spent=1966080 loss_width=3 scenarios=56 lost_sum=8774 mean=156.6786 worst=246 lost_logical_bytes_sum=468893696 bytes_worst=12955648
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=density upgraded=8 spent=1966080 loss_width=4 scenarios=70 lost_sum=29696 mean=424.2286 worst=546 lost_logical_bytes_sum=1424707584 bytes_worst=24887296
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=roots-per-byte upgraded=8 spent=1966080 loss_width=2 scenarios=28 lost_sum=0 mean=0.0000 worst=0 lost_logical_bytes_sum=0 bytes_worst=0
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=roots-per-byte upgraded=8 spent=1966080 loss_width=3 scenarios=56 lost_sum=8756 mean=156.3571 worst=287 lost_logical_bytes_sum=462995456 bytes_worst=14766080
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=roots-per-byte upgraded=8 spent=1966080 loss_width=4 scenarios=70 lost_sum=29704 mean=424.3429 worst=524 lost_logical_bytes_sum=1427329024 bytes_worst=24473600
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=uniform-size upgraded=8 spent=1966080 loss_width=2 scenarios=28 lost_sum=0 mean=0.0000 worst=0 lost_logical_bytes_sum=0 bytes_worst=0
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=uniform-size upgraded=8 spent=1966080 loss_width=3 scenarios=56 lost_sum=8752 mean=156.2857 worst=246 lost_logical_bytes_sum=461684736 bytes_worst=12656640
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=uniform-size upgraded=8 spent=1966080 loss_width=4 scenarios=70 lost_sum=29708 mean=424.4000 worst=524 lost_logical_bytes_sum=1428639744 bytes_worst=24473600
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=greedy-train-three-loss upgraded=8 spent=1966080 loss_width=2 scenarios=28 lost_sum=0 mean=0.0000 worst=0 lost_logical_bytes_sum=0 bytes_worst=0
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=greedy-train-three-loss upgraded=8 spent=1966080 loss_width=3 scenarios=56 lost_sum=8708 mean=155.5000 worst=285 lost_logical_bytes_sum=447266816 bytes_worst=14110720
+    zeros3_backlog_prot228_test.go:304: profile=dense-and-large policy=greedy-train-three-loss upgraded=8 spent=1966080 loss_width=4 scenarios=70 lost_sum=29702 mean=424.3143 worst=547 lost_logical_bytes_sum=1426673664 bytes_worst=25214976
+=== RUN   TestBacklogProt228Density/shared-and-retained
+    zeros3_backlog_prot228_test.go:230: family=shared-and-retained actual_packs=19 distinct_pack_referenced_manifests=600 loose_reference_count=0 baseline_alloc=38084608 extra_budget=1904230
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=baseline upgraded=0 spent=0 loss_width=2 scenarios=28 lost_sum=0 mean=0.0000 worst=0 lost_logical_bytes_sum=0 bytes_worst=0
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=baseline upgraded=0 spent=0 loss_width=3 scenarios=56 lost_sum=19012 mean=339.5000 worst=570 lost_logical_bytes_sum=639614976 bytes_worst=16896000
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=baseline upgraded=0 spent=0 loss_width=4 scenarios=70 lost_sum=39318 mean=561.6857 worst=600 lost_logical_bytes_sum=1565077504 bytes_worst=26726400
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=density upgraded=5 spent=1617920 loss_width=2 scenarios=28 lost_sum=0 mean=0.0000 worst=0 lost_logical_bytes_sum=0 bytes_worst=0
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=density upgraded=5 spent=1617920 loss_width=3 scenarios=56 lost_sum=16694 mean=298.1071 worst=562 lost_logical_bytes_sum=496156672 bytes_worst=14274560
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=density upgraded=5 spent=1617920 loss_width=4 scenarios=70 lost_sum=38076 mean=543.9429 worst=597 lost_logical_bytes_sum=1448030208 bytes_worst=25743360
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=roots-per-byte upgraded=5 spent=1630208 loss_width=2 scenarios=28 lost_sum=0 mean=0.0000 worst=0 lost_logical_bytes_sum=0 bytes_worst=0
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=roots-per-byte upgraded=5 spent=1630208 loss_width=3 scenarios=56 lost_sum=9156 mean=163.5000 worst=261 lost_logical_bytes_sum=463339520 bytes_worst=13041664
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=roots-per-byte upgraded=5 spent=1630208 loss_width=4 scenarios=70 lost_sum=35534 mean=507.6286 worst=597 lost_logical_bytes_sum=1439559680 bytes_worst=25743360
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=uniform-size upgraded=5 spent=1712128 loss_width=2 scenarios=28 lost_sum=0 mean=0.0000 worst=0 lost_logical_bytes_sum=0 bytes_worst=0
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=uniform-size upgraded=5 spent=1712128 loss_width=3 scenarios=56 lost_sum=9162 mean=163.6071 worst=292 lost_logical_bytes_sum=465305600 bytes_worst=14139392
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=uniform-size upgraded=5 spent=1712128 loss_width=4 scenarios=70 lost_sum=35258 mean=503.6857 worst=594 lost_logical_bytes_sum=1439723520 bytes_worst=24760320
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=greedy-train-three-loss upgraded=5 spent=1630208 loss_width=2 scenarios=28 lost_sum=0 mean=0.0000 worst=0 lost_logical_bytes_sum=0 bytes_worst=0
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=greedy-train-three-loss upgraded=5 spent=1630208 loss_width=3 scenarios=56 lost_sum=9136 mean=163.1429 worst=261 lost_logical_bytes_sum=456785920 bytes_worst=13041664
+    zeros3_backlog_prot228_test.go:304: profile=shared-and-retained policy=greedy-train-three-loss upgraded=5 spent=1630208 loss_width=4 scenarios=70 lost_sum=35524 mean=507.4857 worst=597 lost_logical_bytes_sum=1436282880 bytes_worst=25743360
+--- PASS: TestBacklogProt228Density (1.41s)
+    --- PASS: TestBacklogProt228Density/dense-and-large (0.39s)
+    --- PASS: TestBacklogProt228Density/shared-and-retained (1.02s)
+PASS
