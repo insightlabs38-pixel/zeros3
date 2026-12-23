@@ -48096,7 +48096,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		s.nsFailed(err)
 		return res, "namespace page"
 	}
-	n, why := s.graphVolumeSlice(g, rot, int(slice))
+	n, why := s.graphVolumeSlice(g, rot, int(slice), s.markPass)
 	rep.GraphVolumeReads += n
 	if why != "" {
 		return res, why
@@ -74771,6 +74771,11 @@ type rootRef struct {
 // destructive action. A namespace that cannot be enumerated is an error,
 // though: a partial membership would understate sharing.
 func (s *Store) queryChunkRootMembership(own rootRef, q []string) (counts []int, elsewhere []bool, err error) {
+	return s.chunkRootMembership(func(r rootRef) bool { return r == own }, q)
+}
+
+// chunkRootMembership is queryChunkRootMembership with the roots that count as the caller's own given by a predicate.
+func (s *Store) chunkRootMembership(own func(rootRef) bool, q []string) (counts []int, elsewhere []bool, err error) {
 	curObjs, err := s.snapshotNamespace()
 	if err != nil {
 		return nil, nil, err
@@ -74936,7 +74941,10 @@ func (s *Store) queryChunkRootMembership(own rootRef, q []string) (counts []int,
 			pairs = append(pairs, pair{j, id})
 		}
 	})
-	ownID, ownHit := ids[own]
+	mine := make([]bool, len(ids))
+	for ref, id := range ids {
+		mine[id] = own(ref)
+	}
 	slices.SortFunc(pairs, func(a, b pair) int {
 		if a.q != b.q {
 			return int(a.q - b.q)
@@ -74948,7 +74956,7 @@ func (s *Store) queryChunkRootMembership(own rootRef, q []string) (counts []int,
 			continue
 		}
 		counts[p.q]++
-		if !ownHit || p.root != ownID {
+		if !mine[p.root] {
 			elsewhere[p.q] = true
 		}
 	}
@@ -124743,7 +124751,7 @@ func (s *Store) authLowerFloor() (int, error) {
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && // and chunk list nodes (DF145)
-			x != volumeFeature // so do volume roots, which no body record concerns
+			x != volumeFeature && x != volExtFeature // so do volume roots, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -158515,7 +158523,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != journalFoldFeature && x != manifestPagesFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != volExtFeature && x != journalFoldFeature && x != manifestPagesFeature {
 			return x
 		}
 	}
@@ -167253,12 +167261,15 @@ func runProtect(args []string) {
 const (
 	volumesDir     = "volumes"
 	volumeFeature  = "volumes"
+	volExtFeature  = "volextents" // version 2 roots: extents, row nodes, patch nodes (DF148)
 	volRootExt     = ".zvr"
 	volRootMagic   = "ZS3VROOT"
-	volRootVersion = 1
+	volRootVersion = 2 // 1: block rows only, nodes ZVN1 and runs ZVR1 (still read)
 	volRootMaxSize = 4 << 10
-	volNodeMagic   = "ZVN1"
-	volRunMagic    = "ZVR1"
+	volNodeMagic1  = "ZVN1"
+	volRunMagic1   = "ZVR1"
+	volNodeMagic   = "ZVN2"
+	volRunMagic    = "ZVR2"
 	volNodeHeader  = 8
 	volChildSize   = 48
 	volMaxSize     = int64(1) << 50
@@ -167281,6 +167292,11 @@ var (
 	volPackBytes   = int64(4 << 20)  // staged bytes from which blocks go to packs of their own instead of segments
 	volCacheBytes  = int64(32 << 20) // verified map nodes kept per store
 	volFoldFactor  = 2               // fold when the tree rewrite costs at most this many times the row bytes
+	volExtentBytes = 64 << 10        // most bytes of a written extent; at most one block: every block is a chunk of its own
+	volNodeRows    = 256             // rows a node above the leaf level may hold before it is split into children
+	volPatchDiv    = 4               // a changed node is stored as a patch up to this part of its full size (0: never)
+	volShrinkDiv   = 4               // an extent's rest is stored again once at most this part of its chunk is mapped (0: never)
+	volAuditNodes  = 2048            // map nodes the live graph's rotation reads per mark (at least one full turn in 8 marks below 8 times this)
 )
 
 var (
@@ -167344,34 +167360,69 @@ const (
 	volData
 )
 
-// volRow maps n blocks from start to one state; a data row maps one block.
+// volRow maps n blocks from start to one state. A data row maps them to the bytes of a chunk from off on: a whole
+// chunk, or a part of one after a neighbour was overwritten or when the chunk belongs to an object.
 type volRow struct {
 	start, n uint64
 	sum      [32]byte
+	clen     uint32 // the chunk's length
+	off      uint32
 	kind     uint8
+	log      uint8 // log2 of the block size, in data rows
 }
 
 func (r *volRow) end() uint64 { return r.start + r.n }
 
+// part returns the blocks [lo, hi) of r, which must hold them.
+func (r volRow) part(lo, hi uint64) volRow {
+	if r.kind == volData {
+		r.off += uint32((lo - r.start) << r.log)
+	}
+	r.start, r.n = lo, hi-lo
+	return r
+}
+
+// whole reports whether r maps its chunk entirely.
+func (r *volRow) whole() bool { return r.n<<r.log == uint64(r.clen) }
+
 // ---- map nodes ----------------------------------------------------------------
 
-// volNode is a verified node's bytes:
+// volNode is a verified map node, decoded. Its bytes, integers little-endian:
 //
-//	"ZVN1" | level | log2 block | log2 fanout | 0
-//	leaf:     data bitmap | zero bitmap | one digest per data block
-//	interior: child bitmap | per child: digest, u32 length, u48 data blocks, u48 zero blocks
+//	"ZVN2" | level | log2 block | log2 fanout | form
+//	rows (form 0):        the row list of the allocated blocks, relative to the node's first block
+//	children (1):         child bitmap (Fanout bits) | per child: digest, u32 length, u48 data blocks, u48 zero blocks
+//	patched rows (2):     digest and u32 length of a form 0 node of the level | the row list to lay over its rows
+//	patched children (3): digest and u32 length of a form 1 node of the level | bitmap of the changed slots |
+//	                      bitmap of those that have a child | per such child an entry as above
 //
-// Bitmaps have Fanout bits, integers are little-endian, and at least one bit is set.
+// A node of any level may hold rows, so few extents need one node however far apart they lie. A patch names the full
+// node it changes, never another patch. Version 1 nodes ("ZVN1": a leaf of one digest per block under two bitmaps,
+// or children) are read as the same two kinds and may be patched.
 type volNode struct {
-	b   []byte
-	geo volGeo
+	geo   volGeo
+	level int
+	leaf  bool     // holds rows
+	rows  []volRow // allocated rows, relative
+	kids  []volKid // children by slot
+	// A patch's base (n is 0 for a full node) and what it changes there: rows, or slots (without a child: n is 0).
+	base  volRef
+	dRows []volRow
+	dKids []volKid
 }
 
-func (n volNode) level() int { return int(n.b[4]) }
-func (n volNode) bm(k int) []byte {
-	m := n.geo.fan() / 8
-	return n.b[volNodeHeader+k*m : volNodeHeader+(k+1)*m]
+type volKid struct {
+	slot int
+	volChild
 }
+
+const (
+	volFormRows = iota
+	volFormKids
+	volFormRowPatch
+	volFormKidPatch
+)
+
 func volBit(bm []byte, i int) bool { return bm[i>>3]>>(i&7)&1 == 1 }
 func volSetBit(bm []byte, i int)   { bm[i>>3] |= 1 << (i & 7) }
 func volU48(b []byte) uint64 {
@@ -167382,86 +167433,254 @@ func volAppendU48(b []byte, v uint64) []byte {
 }
 
 func volPop(bm []byte) (n int) {
-	for ; len(bm) >= 8; bm = bm[8:] {
-		n += bits.OnesCount64(binary.LittleEndian.Uint64(bm))
-	}
 	for _, x := range bm {
 		n += bits.OnesCount8(x)
 	}
 	return n
 }
 
-// volRank counts the bits set below i.
-func volRank(bm []byte, i int) int {
-	return volPop(bm[:i>>3]) + bits.OnesCount8(bm[i>>3]&(1<<(i&7)-1))
+func (n *volNode) counts() (data, zero uint64) {
+	for i := range n.rows {
+		if n.rows[i].kind == volData {
+			data += n.rows[i].n
+		} else {
+			zero += n.rows[i].n
+		}
+	}
+	for i := range n.kids {
+		data, zero = data+n.kids[i].data, zero+n.kids[i].zero
+	}
+	return data, zero
 }
 
-func (n volNode) digest(rank int) []byte {
-	o := volNodeHeader + n.geo.fan()/4 + rank*32
-	return n.b[o : o+32]
+// kid returns the child of the slot.
+func (n *volNode) kid(slot int) (volChild, bool) {
+	i, ok := slices.BinarySearchFunc(n.kids, slot, func(k volKid, s int) int { return k.slot - s })
+	if !ok {
+		return volChild{}, false
+	}
+	return n.kids[i].volChild, true
 }
 
-func (n volNode) child(rank int) (c volChild) {
-	o := volNodeHeader + n.geo.fan()/8 + rank*volChildSize
-	e := n.b[o : o+volChildSize]
-	copy(c.ref.sum[:], e)
-	c.ref.n, c.ref.level = binary.LittleEndian.Uint32(e[32:]), n.b[4]-1
-	c.data, c.zero = volU48(e[36:]), volU48(e[42:])
-	return c
+func volNodeHead(geo volGeo, level, form, room int) []byte {
+	b := append(make([]byte, 0, volNodeHeader+room), volNodeMagic...)
+	return append(b, byte(level), geo.blockLog, geo.fanLog, byte(form))
 }
 
-// parseVolNode validates every property readers rely on.
-func parseVolNode(b []byte, geo volGeo, level int) (volNode, error) {
-	n := volNode{b, geo}
+func volAppendBase(b []byte, base volRef) []byte {
+	return binary.LittleEndian.AppendUint32(append(b, base.sum[:]...), base.n)
+}
+
+func volAppendKids(b []byte, geo volGeo, kids []volKid, patch bool) []byte {
 	m := geo.fan() / 8
-	bad := func(why string) (volNode, error) { return volNode{}, fmt.Errorf("%w: %s", errVolumeNode, why) }
-	if len(b) < volNodeHeader+m || string(b[:4]) != volNodeMagic {
+	at := len(b)
+	b = append(b, make([]byte, m)...)
+	if patch {
+		b = append(b, make([]byte, m)...)
+	}
+	for i := range kids {
+		k := &kids[i]
+		volSetBit(b[at:], k.slot)
+		if k.ref.n == 0 {
+			continue
+		}
+		if patch {
+			volSetBit(b[at+m:], k.slot)
+		}
+		b = binary.LittleEndian.AppendUint32(append(b, k.ref.sum[:]...), k.ref.n)
+		b = volAppendU48(volAppendU48(b, k.data), k.zero)
+	}
+	return b
+}
+
+// encode returns the node's bytes: its patch when it has a base, all of it otherwise.
+func (n *volNode) encode() []byte {
+	switch {
+	case n.leaf && n.base.n == 0:
+		return volAppendRows(volNodeHead(n.geo, n.level, volFormRows, 4+48*len(n.rows)), n.geo, n.rows)
+	case n.leaf:
+		return volAppendRows(volAppendBase(volNodeHead(n.geo, n.level, volFormRowPatch, 40+48*len(n.dRows)), n.base), n.geo, n.dRows)
+	case n.base.n == 0:
+		return volAppendKids(volNodeHead(n.geo, n.level, volFormKids, n.geo.fan()/8+volChildSize*len(n.kids)), n.geo, n.kids, false)
+	}
+	b := volNodeHead(n.geo, n.level, volFormKidPatch, 36+n.geo.fan()/4+volChildSize*len(n.dKids))
+	return volAppendKids(volAppendBase(b, n.base), n.geo, n.dKids, true)
+}
+
+// parseVolNode validates every property readers rely on. A patch has no rows or children until onto gives it its base's.
+func parseVolNode(b []byte, geo volGeo, level int) (*volNode, error) {
+	bad := func(why string) (*volNode, error) { return nil, fmt.Errorf("%w: %s", errVolumeNode, why) }
+	if len(b) < volNodeHeader || string(b[:4]) != volNodeMagic && string(b[:4]) != volNodeMagic1 {
 		return bad("header")
 	}
-	if int(b[4]) != level || b[5] != geo.blockLog || b[6] != geo.fanLog || b[7] != 0 {
+	if int(b[4]) != level || b[5] != geo.blockLog || b[6] != geo.fanLog {
 		return bad("level or geometry")
 	}
-	if level == 0 {
-		if len(b) < volNodeHeader+2*m {
-			return bad("leaf length")
-		}
-		d, z := n.bm(0), n.bm(1)
-		for i := range d {
-			if d[i]&z[i] != 0 {
-				return bad("a block is both data and zero")
-			}
-		}
-		if nd := volPop(d); nd+volPop(z) == 0 || len(b) != volNodeHeader+2*m+32*nd {
-			return bad("leaf length")
+	n := &volNode{geo: geo, level: level}
+	form, v1 := int(b[7]), string(b[:4]) == volNodeMagic1
+	b = b[volNodeHeader:]
+	switch {
+	case v1 && form != 0 || form > volFormKidPatch || level == 0 && (form == volFormKids || form == volFormKidPatch):
+		return bad("form")
+	case v1 && level > 0:
+		form = volFormKids
+	case v1:
+		n.leaf = true
+		if n.rows = parseVolLeaf1(b, geo); n.rows == nil {
+			return bad("leaf")
 		}
 		return n, nil
 	}
-	nc := volPop(n.bm(0))
-	if nc == 0 || len(b) != volNodeHeader+m+nc*volChildSize {
-		return bad("interior length")
-	}
-	span := geo.span(level - 1)
-	for i := range nc {
-		c := n.child(i)
-		if a := c.data + c.zero; a == 0 || a > span || c.ref.n < uint32(volNodeHeader+m) || c.ref.n > cdcMaxChunkSize {
-			return bad("child entry")
+	if form == volFormRowPatch || form == volFormKidPatch {
+		if len(b) < 36 {
+			return bad("base")
 		}
+		n.base = volRef{sum: [32]byte(b), n: binary.LittleEndian.Uint32(b[32:]), level: uint8(level)}
+		if b = b[36:]; n.base.n < volNodeHeader || n.base.n > cdcMaxChunkSize {
+			return bad("base")
+		}
+	}
+	if n.leaf = form == volFormRows || form == volFormRowPatch; n.leaf {
+		rows, err := parseVolRows(b, geo, geo.span(level), form == volFormRowPatch, false)
+		if err != nil {
+			return nil, err
+		}
+		if form == volFormRows {
+			n.rows = rows
+		} else {
+			n.dRows = rows
+		}
+		return n, nil
+	}
+	m := geo.fan() / 8
+	have := 0 // offset of the bitmap of slots with an entry
+	if form == volFormKidPatch {
+		have = m
+	}
+	if len(b) < have+m || volPop(b[:m]) == 0 || len(b) != have+m+volPop(b[have:have+m])*volChildSize {
+		return bad("child list length")
+	}
+	span, e := geo.span(level-1), b[have+m:]
+	kids := make([]volKid, 0, volPop(b[:m]))
+	for i := range geo.fan() {
+		k := volKid{slot: i}
+		if volBit(b[have:], i) {
+			copy(k.ref.sum[:], e)
+			k.ref.n, k.ref.level = binary.LittleEndian.Uint32(e[32:]), uint8(level-1)
+			k.data, k.zero = volU48(e[36:]), volU48(e[42:])
+			if e = e[volChildSize:]; !volBit(b, i) || k.data+k.zero == 0 || k.data+k.zero > span || k.ref.n < volNodeHeader || k.ref.n > cdcMaxChunkSize {
+				return bad("child entry")
+			}
+		} else if !volBit(b, i) {
+			continue
+		}
+		kids = append(kids, k)
+	}
+	if form == volFormKids {
+		n.kids = kids
+	} else {
+		n.dKids = kids
 	}
 	return n, nil
 }
 
-// appendVolRun encodes an overlay run: "ZVR1" | log2 block | log2 fanout | u16 0 | u32 rows, then per row the
-// uvarint gap from the previous row's end, uvarint (blocks-1)<<2|kind, and the digest of a data block.
-func appendVolRun(b []byte, geo volGeo, rows []volRow) []byte {
-	b = append(b, volRunMagic...)
-	b = append(b, geo.blockLog, geo.fanLog, 0, 0)
+// parseVolLeaf1 reads a version 1 leaf's body (data bitmap, zero bitmap, one digest per data block); nil: invalid.
+func parseVolLeaf1(b []byte, geo volGeo) (rows []volRow) {
+	m := geo.fan() / 8
+	if len(b) < 2*m {
+		return nil
+	}
+	d, z, sums := b[:m], b[m:2*m], b[2*m:]
+	if len(sums) != 32*volPop(d) {
+		return nil
+	}
+	for i := range uint64(geo.fan()) {
+		switch isData, isZero := volBit(d, int(i)), volBit(z, int(i)); {
+		case isData && isZero:
+			return nil
+		case isData:
+			rows = append(rows, geo.blockRow(i, [32]byte(sums)))
+			sums = sums[32:]
+		case isZero:
+			rows = volAppendRow(rows, volRow{start: i, n: 1, kind: volZero})
+		}
+	}
+	return rows
+}
+
+// blockRow maps block b to a chunk of exactly its bytes.
+func (g volGeo) blockRow(b uint64, sum [32]byte) volRow {
+	return volRow{start: b, n: 1, sum: sum, clen: 1 << g.blockLog, kind: volData, log: g.blockLog}
+}
+
+// onto gives a patch the content it stands for: its changes over base, the node it names.
+func (n *volNode) onto(base *volNode) error {
+	if base.base.n > 0 || base.leaf != n.leaf || base.level != n.level {
+		return fmt.Errorf("%w: a patch over a node of another kind", errVolumeNode)
+	}
+	if n.leaf {
+		n.rows = volAllocated(volMerge(base.rows, n.dRows))
+	} else {
+		n.kids = make([]volKid, 0, len(base.kids)+len(n.dKids))
+		d := n.dKids
+		for _, k := range base.kids {
+			for len(d) > 0 && d[0].slot < k.slot {
+				n.kids, d = append(n.kids, d[0]), d[1:]
+			}
+			if len(d) > 0 && d[0].slot == k.slot {
+				k, d = d[0], d[1:]
+			}
+			n.kids = append(n.kids, k)
+		}
+		n.kids = slices.DeleteFunc(append(n.kids, d...), func(k volKid) bool { return k.ref.n == 0 })
+	}
+	if len(n.rows)+len(n.kids) == 0 {
+		return fmt.Errorf("%w: a patch that leaves nothing", errVolumeNode)
+	}
+	return nil
+}
+
+// volKidsDiff lists the slots whose child differs from base's; removed ones have no child.
+func volKidsDiff(base, kids []volKid) (d []volKid) {
+	for i, j := 0, 0; i < len(base) || j < len(kids); {
+		switch {
+		case j == len(kids) || i < len(base) && base[i].slot < kids[j].slot:
+			d = append(d, volKid{slot: base[i].slot})
+			i++
+		case i == len(base) || kids[j].slot < base[i].slot:
+			d = append(d, kids[j])
+			j++
+		default:
+			if base[i] != kids[j] {
+				d = append(d, kids[j])
+			}
+			i, j = i+1, j+1
+		}
+	}
+	return d
+}
+
+// volPart is the row kind, in stored bytes only, of data that is not one block in a chunk of its own.
+const volPart = 3
+
+// volAppendRows encodes a row list: u32 rows, then per row the uvarint gap from the previous row's end, uvarint
+// (blocks-1)<<2|kind, and for data the chunk's digest. Kind 2 is one block whose chunk is that block; kind 3 has the
+// chunk's length and the offset of the first block in it, as uvarints, before the digest.
+func volAppendRows(b []byte, geo volGeo, rows []volRow) []byte {
 	b = binary.LittleEndian.AppendUint32(b, uint32(len(rows)))
 	prev := uint64(0)
 	for i := range rows {
 		r := &rows[i]
+		kind := r.kind
+		if kind == volData && (r.n != 1 || !r.whole()) {
+			kind = volPart
+		}
 		b = binary.AppendUvarint(b, r.start-prev)
-		b = binary.AppendUvarint(b, (r.n-1)<<2|uint64(r.kind))
-		if r.kind == volData {
+		b = binary.AppendUvarint(b, (r.n-1)<<2|uint64(kind))
+		if kind == volPart {
+			b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(r.clen)), uint64(r.off))
+		}
+		if kind >= volData {
 			b = append(b, r.sum[:]...)
 		}
 		prev = r.end()
@@ -167469,57 +167688,100 @@ func appendVolRun(b []byte, geo volGeo, rows []volRow) []byte {
 	return b
 }
 
-func parseVolRun(b []byte, geo volGeo) ([]volRow, error) {
-	bad := func(why string) ([]volRow, error) { return nil, fmt.Errorf("%w: run %s", errVolumeNode, why) }
-	if len(b) < 12 || string(b[:4]) != volRunMagic || b[4] != geo.blockLog || b[5] != geo.fanLog || b[6]|b[7] != 0 {
-		return bad("header")
+// parseVolRows reads a row list over [0, limit) that fills b, in its only encoding. v1: the list has no kind 3.
+func parseVolRows(b []byte, geo volGeo, limit uint64, holes, v1 bool) ([]volRow, error) {
+	bad := func(why string) ([]volRow, error) { return nil, fmt.Errorf("%w: row %s", errVolumeNode, why) }
+	if len(b) < 4 {
+		return bad("count")
 	}
-	n := int(binary.LittleEndian.Uint32(b[8:]))
-	if b = b[12:]; n == 0 || n > len(b)/2 {
-		return bad("row count")
+	n := int(binary.LittleEndian.Uint32(b))
+	if b = b[4:]; n == 0 || n > len(b)/2 {
+		return bad("count")
 	}
 	rows := make([]volRow, n)
-	limit, prev := uint64(volMaxSize)>>geo.blockLog, uint64(0)
-	uv := func() (uint64, bool) {
+	prev, ok := uint64(0), true
+	uv := func() uint64 {
 		v, k := binary.Uvarint(b)
 		if k <= 0 || k > 1 && b[k-1] == 0 { // truncated, overlong or not the shortest form
-			return 0, false
+			ok = false
+			return 0
 		}
 		b = b[k:]
-		return v, true
+		return v
 	}
 	for i := range rows {
-		gap, ok1 := uv()
-		v, ok2 := uv()
+		gap, v := uv(), uv()
 		r := &rows[i]
 		r.kind, r.n = uint8(v&3), v>>2+1
-		if !ok1 || !ok2 || r.kind > volData || gap > limit || r.n > limit || prev+gap+r.n > limit || r.kind == volData && r.n != 1 {
-			return bad("row")
+		if !ok || gap > limit || r.n > limit || prev+gap+r.n > limit || r.kind == volHole && !holes || r.kind == volData && r.n != 1 {
+			return bad("range")
 		}
 		r.start = prev + gap
-		if r.kind == volData {
+		if r.kind >= volData {
+			r.log, r.clen = geo.blockLog, 1<<geo.blockLog
+			if r.kind == volPart {
+				clen, off := uv(), uv()
+				if !ok || v1 || clen > cdcMaxChunkSize || off > clen || r.n > (clen-off)>>r.log || r.n == 1 && clen == uint64(r.clen) {
+					return bad("chunk part")
+				}
+				r.kind, r.clen, r.off = volData, uint32(clen), uint32(off)
+			}
 			if len(b) < 32 {
 				return bad("digest")
 			}
 			copy(r.sum[:], b)
 			b = b[32:]
-		} else if i > 0 && gap == 0 && rows[i-1].kind == r.kind {
-			return bad("adjacent rows not joined")
+		}
+		if i > 0 && rows[i-1].joins(r) {
+			return bad("not joined to its neighbour")
 		}
 		prev = r.end()
 	}
 	if len(b) != 0 {
-		return bad("trailing bytes")
+		return bad("list has trailing bytes")
 	}
 	return rows, nil
 }
 
-// volAppendRow appends r, joining it to an adjacent row of the same zero or hole state.
+// appendVolRun encodes an overlay run: "ZVR2" | log2 block | log2 fanout | u16 0 | row list.
+func appendVolRun(b []byte, geo volGeo, rows []volRow) []byte {
+	b = append(b, volRunMagic...)
+	return volAppendRows(append(b, geo.blockLog, geo.fanLog, 0, 0), geo, rows)
+}
+
+func parseVolRun(b []byte, geo volGeo) ([]volRow, error) {
+	if len(b) < 8 || string(b[:4]) != volRunMagic && string(b[:4]) != volRunMagic1 || b[4] != geo.blockLog || b[5] != geo.fanLog || b[6]|b[7] != 0 {
+		return nil, fmt.Errorf("%w: run header", errVolumeNode)
+	}
+	return parseVolRows(b[8:], geo, uint64(volMaxSize)>>geo.blockLog, true, string(b[:4]) == volRunMagic1)
+}
+
+// joins reports whether x continues r: the same zero or hole state, or the next bytes of the same chunk.
+func (r *volRow) joins(x *volRow) bool {
+	return r.kind == x.kind && r.end() == x.start &&
+		(r.kind != volData || r.clen == x.clen && uint64(r.off)+r.n<<r.log == uint64(x.off) && r.sum == x.sum)
+}
+
+// volAllocated returns rows without its holes.
+func volAllocated(rows []volRow) []volRow {
+	if !slices.ContainsFunc(rows, func(r volRow) bool { return r.kind == volHole }) {
+		return rows
+	}
+	out := make([]volRow, 0, len(rows))
+	for i := range rows {
+		if rows[i].kind != volHole {
+			out = append(out, rows[i])
+		}
+	}
+	return out
+}
+
+// volAppendRow appends r, joining it to the last row if it continues that one.
 func volAppendRow(out []volRow, r volRow) []volRow {
 	if r.n == 0 {
 		return out
 	}
-	if k := len(out) - 1; k >= 0 && r.kind != volData && out[k].kind == r.kind && out[k].end() == r.start {
+	if k := len(out) - 1; k >= 0 && out[k].joins(&r) {
 		out[k].n += r.n
 		return out
 	}
@@ -167537,10 +167799,8 @@ func volMerge(base, top []volRow) []volRow {
 		tr := &top[t]
 		for i < len(base) && base[i].start < tr.start {
 			b := base[i]
-			lo, hi := max(b.start, off), min(b.end(), tr.start)
-			if lo < hi {
-				b.start, b.n = lo, hi-lo
-				out = volAppendRow(out, b)
+			if lo, hi := max(b.start, off), min(b.end(), tr.start); lo < hi {
+				out = volAppendRow(out, b.part(lo, hi))
 			}
 			if base[i].end() > tr.start {
 				break // it reaches into the top row
@@ -167556,8 +167816,7 @@ func volMerge(base, top []volRow) []volRow {
 	for ; i < len(base); i++ {
 		b := base[i]
 		if lo := max(b.start, off); lo < b.end() {
-			b.start, b.n = lo, b.end()-lo
-			out = volAppendRow(out, b)
+			out = volAppendRow(out, b.part(lo, b.end()))
 		}
 	}
 	return out
@@ -167583,15 +167842,11 @@ func volSplice(rows []volRow, r volRow) []volRow {
 		mid = append(mid, rows[i])
 	}
 	if k := i + len(mid); k < j && rows[k].start < r.start {
-		x := rows[k]
-		x.n = r.start - x.start
-		mid = volAppendRow(mid, x)
+		mid = volAppendRow(mid, rows[k].part(rows[k].start, r.start))
 	}
 	mid = volAppendRow(mid, r)
 	if j > 0 && rows[j-1].end() > r.end() {
-		x := rows[j-1]
-		x.start, x.n = r.end(), rows[j-1].end()-r.end()
-		mid = volAppendRow(mid, x)
+		mid = volAppendRow(mid, rows[j-1].part(r.end(), rows[j-1].end()))
 	}
 	if j < len(rows) { // and the row after
 		mid = volAppendRow(mid, rows[j])
@@ -167618,10 +167873,10 @@ func volClip(rows []volRow, b0, b1 uint64) []volRow {
 	if first, last := rows[0], rows[len(rows)-1]; first.start < b0 || last.end() > b1 {
 		rows = slices.Clone(rows)
 		if r := &rows[0]; r.start < b0 {
-			r.start, r.n = b0, r.end()-b0
+			*r = r.part(b0, r.end())
 		}
 		if r := &rows[len(rows)-1]; r.end() > b1 {
-			r.n = b1 - r.start
+			*r = r.part(r.start, b1)
 		}
 	}
 	return rows
@@ -167645,6 +167900,7 @@ type VolumeRoot struct {
 	Data, Zero uint64 // allocated blocks in the tree; overlay rows are not counted here
 	Rows       int    // overlay rows
 
+	ver    uint16 // stored format (0: the current one)
 	geo    volGeo
 	tree   volRef
 	runs   []volRef
@@ -167663,7 +167919,7 @@ func volKey(vol string, gen uint64) string { return fmt.Sprintf("%s/%016x", vol,
 func (r *VolumeRoot) MarshalJSON() ([]byte, error) {
 	m := map[string]any{"volume": r.Volume, "generation": r.Gen, "size": r.Size, "block": r.Block, "fanout": r.Fanout,
 		"created_at": r.Created.UTC(), "commitment": hex.EncodeToString(r.commit[:]), "tree_data_blocks": r.Data,
-		"tree_zero_blocks": r.Zero, "overlay_rows": r.Rows, "overlay_runs": len(r.runs), "root_bytes": len(r.raw)}
+		"tree_zero_blocks": r.Zero, "format": r.ver, "overlay_rows": r.Rows, "overlay_runs": len(r.runs), "root_bytes": len(r.raw)}
 	if r.ParentGen > 0 {
 		m["parent_generation"], m["parent_commitment"] = r.ParentGen, hex.EncodeToString(r.Parent[:])
 	}
@@ -167693,7 +167949,8 @@ func (r *volRef) append(b []byte) []byte {
 func (r *VolumeRoot) seal() {
 	b := make([]byte, 0, 256+len(r.runs)*48)
 	b = append(b, volRootMagic...)
-	b = binary.LittleEndian.AppendUint16(b, volRootVersion)
+	r.ver = cmp.Or(r.ver, volRootVersion)
+	b = binary.LittleEndian.AppendUint16(b, r.ver)
 	b = append(b, r.geo.blockLog, r.geo.fanLog, 0, 0, 0, 0)
 	u := volUUIDBytes(r.Volume)
 	b = append(b, u[:]...)
@@ -167734,10 +167991,10 @@ func parseVolumeRoot(b []byte) (*VolumeRoot, error) {
 	if crc32.Checksum(body, castagnoliTable) != binary.LittleEndian.Uint32(b[len(b)-4:]) {
 		return bad("checksum")
 	}
-	if v := binary.LittleEndian.Uint16(b[8:]); v != volRootVersion {
-		return bad(fmt.Sprintf("version %d (this build reads %d)", v, volRootVersion))
+	r := &VolumeRoot{ver: binary.LittleEndian.Uint16(b[8:]), geo: volGeo{b[10], b[11]}}
+	if r.ver == 0 || r.ver > volRootVersion {
+		return bad(fmt.Sprintf("version %d (this build reads 1 to %d)", r.ver, volRootVersion))
 	}
-	r := &VolumeRoot{geo: volGeo{b[10], b[11]}}
 	if !r.geo.ok() || binary.LittleEndian.Uint32(b[12:]) != 0 {
 		return bad("geometry")
 	}
@@ -167822,8 +168079,16 @@ type volCache struct {
 }
 
 type volCached struct {
-	node []byte
+	node *volNode
 	rows []volRow
+}
+
+func (v volCached) size() int64 {
+	n := 96 + 72*cap(v.rows)
+	if x := v.node; x != nil { // rows and children may share their arrays with a patch's base, which is counted too
+		n += 160 + 72*(cap(x.rows)+cap(x.dRows)) + 80*(cap(x.kids)+cap(x.dKids))
+	}
+	return int64(n)
 }
 
 func (c *volCache) get(sum [32]byte) (volCached, bool) {
@@ -167849,7 +168114,7 @@ func (c *volCache) putLocked(sum [32]byte, v volCached) {
 	if _, ok := c.cur[sum]; ok {
 		return
 	}
-	n := int64(96 + cap(v.node) + 64*cap(v.rows))
+	n := v.size()
 	if c.cur == nil || c.bytes+n > volCacheBytes/2 {
 		c.old, c.cur, c.bytes = c.cur, map[[32]byte]volCached{}, 0
 	}
@@ -167952,7 +168217,11 @@ func (s *Store) volPublish(r *VolumeRoot, commit func()) error {
 	if err := s.ensureFeature(volumeFeature); err != nil {
 		return err
 	}
-	r.seal()
+	if r.seal(); r.ver > 1 {
+		if err := s.ensureFeature(volExtFeature); err != nil {
+			return err
+		}
+	}
 	dir := s.volDir(r.Volume)
 	if _, err := os.Stat(dir); os.IsNotExist(err) {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -168111,22 +168380,33 @@ func (s *Store) volLoad(ref volRef, h *packHandles) ([]byte, error) {
 	return b, nil
 }
 
-func (s *Store) volNode(ref volRef, geo volGeo) (volNode, error) {
-	if v, ok := s.vols.cache.get(ref.sum); ok && v.node != nil && len(v.node) == int(ref.n) {
-		if v.node[4] != ref.level || v.node[5] != geo.blockLog || v.node[6] != geo.fanLog {
-			return volNode{}, fmt.Errorf("%w: level or geometry", errVolumeNode)
+// volNode returns a node with its content, a patch's laid over its base.
+func (s *Store) volNode(ref volRef, geo volGeo) (*volNode, error) {
+	if v, ok := s.vols.cache.get(ref.sum); ok && v.node != nil {
+		if v.node.level != int(ref.level) || v.node.geo != geo {
+			return nil, fmt.Errorf("%w: level or geometry", errVolumeNode)
 		}
-		return volNode{v.node, geo}, nil
+		return v.node, nil
 	}
 	b, err := s.volLoad(ref, nil)
 	if err != nil {
-		return volNode{}, err
+		return nil, err
 	}
 	n, err := parseVolNode(b, geo, int(ref.level))
-	if err == nil {
-		s.vols.cache.put(ref.sum, volCached{node: b})
+	if err != nil {
+		return nil, err
 	}
-	return n, err
+	if n.base.n > 0 {
+		base, err := s.volNode(n.base, geo)
+		if err == nil {
+			err = n.onto(base)
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	s.vols.cache.put(ref.sum, volCached{node: n})
+	return n, nil
 }
 
 func (s *Store) volRunRows(ref volRef, geo volGeo) ([]volRow, error) {
@@ -168181,78 +168461,55 @@ func volFind(rows []volRow, b uint64) (volRow, bool) {
 	return volRow{}, false
 }
 
-// lookup returns the state of one block.
-func (v *volView) lookup(b uint64) (kind uint8, sum [32]byte, err error) {
+// lookup returns the state of one block; a hole has kind volHole.
+func (v *volView) lookup(b uint64) (volRow, error) {
 	for i := len(v.runs) - 1; i >= 0; i-- {
 		if r, ok := volFind(v.runs[i], b); ok {
-			return r.kind, r.sum, nil
+			return r.part(b, b+1), nil
 		}
 	}
-	ref := v.tree.ref
-	for ref.n > 0 {
-		level := int(ref.level)
-		if b >= v.geo.span(level) {
-			break // past the tree (only its top can be too small)
-		}
+	ref, base := v.tree.ref, uint64(0)
+	for ref.n > 0 && b-base < v.geo.span(int(ref.level)) { // past the tree: only its top can be too small
 		n, err := v.s.volNode(ref, v.geo)
 		if err != nil {
-			return 0, sum, err
+			return volRow{}, err
 		}
-		if level == 0 {
-			if volBit(n.bm(0), int(b)) {
-				return volData, [32]byte(n.digest(volRank(n.bm(0), int(b)))), nil
-			}
-			if volBit(n.bm(1), int(b)) {
-				return volZero, sum, nil
+		if n.leaf {
+			if r, ok := volFind(n.rows, b-base); ok {
+				r = r.part(b-base, b-base+1)
+				r.start = b
+				return r, nil
 			}
 			break
 		}
-		cs := v.geo.span(level - 1)
-		i := int(b / cs)
-		if !volBit(n.bm(0), i) {
-			break
-		}
-		ref, b = n.child(volRank(n.bm(0), i)).ref, b%cs
+		cs := v.geo.span(n.level - 1)
+		i := (b - base) / cs
+		c, _ := n.kid(int(i))
+		ref, base = c.ref, base+i*cs
 	}
-	return volHole, sum, nil
+	return volRow{start: b, n: 1}, nil
 }
 
 // treeRows appends the allocated rows of [b0, b1) below ref, whose first block is base.
 func (v *volView) treeRows(out []volRow, ref volRef, base, b0, b1 uint64) ([]volRow, error) {
-	level := int(ref.level)
-	if ref.n == 0 || base >= b1 || base+v.geo.span(level) <= b0 {
+	if ref.n == 0 || base >= b1 || base+v.geo.span(int(ref.level)) <= b0 {
 		return out, nil
 	}
 	n, err := v.s.volNode(ref, v.geo)
 	if err != nil {
 		return nil, err
 	}
-	cs := uint64(1)
-	if level > 0 {
-		cs = v.geo.span(level - 1)
+	if n.leaf {
+		for _, r := range volClip(n.rows, max(b0, base)-base, b1-base) {
+			r.start += base
+			out = volAppendRow(out, r)
+		}
+		return out, nil
 	}
-	lo, hi := 0, v.geo.fan()
-	if b0 > base {
-		lo = int((b0 - base) / cs)
-	}
-	if x := (b1 - base + cs - 1) / cs; x < uint64(hi) {
-		hi = int(x)
-	}
-	bm := n.bm(0)
-	rank := volRank(bm, lo)
-	for i := lo; i < hi; i++ {
-		b := base + uint64(i)*cs
-		if volBit(bm, i) {
-			if level > 0 {
-				if out, err = v.treeRows(out, n.child(rank).ref, b, b0, b1); err != nil {
-					return nil, err
-				}
-			} else {
-				out = append(out, volRow{start: b, n: 1, kind: volData, sum: [32]byte(n.digest(rank))})
-			}
-			rank++
-		} else if level == 0 && volBit(n.bm(1), i) {
-			out = volAppendRow(out, volRow{start: b, n: 1, kind: volZero})
+	cs := v.geo.span(n.level - 1)
+	for i := range n.kids {
+		if out, err = v.treeRows(out, n.kids[i].ref, base+uint64(n.kids[i].slot)*cs, b0, b1); err != nil {
+			return nil, err
 		}
 	}
 	return out, nil
@@ -168290,68 +168547,82 @@ func (v *volView) next(b uint64) (uint64, bool, error) {
 }
 
 func (v *volView) treeNext(ref volRef, base, b uint64) (uint64, bool, error) {
-	level := int(ref.level)
-	if ref.n == 0 || b > base && b-base >= v.geo.span(level) {
+	if ref.n == 0 || b > base && b-base >= v.geo.span(int(ref.level)) {
 		return 0, false, nil
 	}
 	n, err := v.s.volNode(ref, v.geo)
 	if err != nil {
 		return 0, false, err
 	}
-	cs := uint64(1)
-	if level > 0 {
-		cs = v.geo.span(level - 1)
+	if n.leaf {
+		if rows := volClip(n.rows, max(b, base)-base, math.MaxUint64); len(rows) > 0 {
+			return base + rows[0].start, true, nil
+		}
+		return 0, false, nil
 	}
-	lo := 0
-	if b > base {
-		lo = int((b - base) / cs)
-	}
-	for i := lo; i < v.geo.fan(); i++ {
-		at := base + uint64(i)*cs
-		if level == 0 {
-			if volBit(n.bm(0), i) || volBit(n.bm(1), i) {
-				return at, true, nil
-			}
-		} else if volBit(n.bm(0), i) {
-			if x, ok, err := v.treeNext(n.child(volRank(n.bm(0), i)).ref, at, b); ok || err != nil {
-				return x, ok, err
-			}
+	cs := v.geo.span(n.level - 1)
+	for i := range n.kids {
+		if at, ok, err := v.treeNext(n.kids[i].ref, base+uint64(n.kids[i].slot)*cs, b); ok || err != nil {
+			return at, ok, err
 		}
 	}
 	return 0, false, nil
 }
 
-// readBlocks fills p, whose first byte is block b0's, from the rows of its blocks. Data blocks are read through the
-// serving reader, which coalesces neighbouring pack records and verifies every block against its digest.
+// readBlocks fills p, whose first byte is block b0's, from the rows of its blocks. The chunks the rows name are read
+// through the serving reader, which coalesces neighbouring pack records and verifies every chunk against its digest;
+// a chunk that several near rows name is read once, and a single row reads only its part when the record allows it.
 func (v *volView) readBlocks(p []byte, b0 uint64, rows []volRow) error {
-	bs := v.geo.block()
+	type piece struct {
+		src, n, dst int64 // src: in the stream of chunks
+	}
 	pos := int64(0) // p[:pos] is final
 	sm := &servedManifest{}
-	var at []int64 // where each data block goes
+	var pieces []piece
+	total, sorted := int64(0), true
 	for i := range rows {
 		r := &rows[i]
-		o := int64(r.start-b0) << v.geo.blockLog
 		if r.kind != volData {
 			continue
 		}
+		o, n := int64(r.start-b0)<<v.geo.blockLog, int64(r.n)<<v.geo.blockLog
 		clear(p[pos:o])
-		pos = o + bs
-		sm.sums = append(sm.sums, r.sum[:]...)
-		sm.ends = append(sm.ends, int64(len(sm.ends)+1)<<v.geo.blockLog)
-		at = append(at, o)
+		pos = o + n
+		k := len(sm.ends)
+		if !r.whole() { // its other parts are near, if any
+			for j := k - 1; j >= max(0, k-8); j-- {
+				if sm.sum(j) == r.sum {
+					k = j
+					break
+				}
+			}
+		}
+		if k == len(sm.ends) {
+			total += int64(r.clen)
+			sm.sums, sm.ends = append(sm.sums, r.sum[:]...), append(sm.ends, total)
+		}
+		x := piece{sm.start(k) + int64(r.off), n, o}
+		sorted = sorted && (len(pieces) == 0 || pieces[len(pieces)-1].src <= x.src)
+		pieces = append(pieces, x)
 	}
 	if pos < int64(len(p)) {
 		clear(p[pos:])
 	}
-	if len(at) == 0 {
+	if len(pieces) == 0 {
 		return nil
 	}
-	total := sm.ends[len(sm.ends)-1]
+	if !sorted {
+		slices.SortStableFunc(pieces, func(a, b piece) int { return cmp.Compare(a.src, b.src) })
+	}
+	end := int64(0)
+	for _, x := range pieces {
+		end = max(end, x.src+x.n)
+	}
 	sm.man.TotalLength = total
-	rd := v.s.newStreamReader(sm, byteRange{start: 0, end: total - 1})
+	at := pieces[0].src
+	rd := v.s.newStreamReader(sm, byteRange{start: at, end: end - 1})
 	defer rd.close()
-	got := int64(0)
-	for got < total {
+	for at < end {
 		d, err := rd.next()
 		if err != nil {
 			if err == io.EOF {
@@ -168359,13 +168630,17 @@ func (v *volView) readBlocks(p []byte, b0 uint64, rows []volRow) error {
 			}
 			return err
 		}
-		for len(d) > 0 && got < total {
-			i, in := got>>v.geo.blockLog, got&(bs-1)
-			k := copy(p[at[i]+in:min(at[i]+bs, int64(len(p)))], d)
-			if k == 0 {
-				return fmt.Errorf("volume: block buffer")
+		to := at + int64(len(d))
+		for i := range pieces {
+			x := &pieces[i]
+			if x.src >= to {
+				break
 			}
-			d, got = d[k:], got+int64(k)
+			if lo, hi := max(x.src, at), min(x.src+x.n, to); lo < hi {
+				copy(p[x.dst+lo-x.src:], d[lo-at:hi-at])
+			}
+		}
+		for at = to; len(pieces) > 0 && pieces[0].src+pieces[0].n <= at; pieces = pieces[1:] {
 		}
 	}
 	return nil
@@ -168448,11 +168723,11 @@ func (v *volView) readAt(p []byte, off int64, patch func(rows []volRow, b0, b1 u
 		b0, b1 := uint64(off>>v.geo.blockLog), v.geo.blocks(off+n)
 		var rows []volRow
 		if b1 == b0+1 && patch == nil {
-			kind, sum, err := v.lookup(b0)
+			r, err := v.lookup(b0)
 			if err != nil {
 				return err
 			}
-			rows = []volRow{{start: b0, n: 1, kind: kind, sum: sum}}
+			rows = []volRow{r}
 		} else {
 			var err error
 			if rows, err = v.rows(b0, b1); err != nil {
@@ -168533,8 +168808,10 @@ func (r *VolumeReader) Extents(fn func(VolumeExtent) error) error {
 type VolumeCommitStats struct {
 	Generation  uint64 `json:"generation"`
 	DataBlocks  int64  `json:"data_blocks"`  // block writes offered, uncommitted flushes included
-	BlocksNew   int64  `json:"blocks_new"`   // blocks the store did not hold
+	Unchanged   int64  `json:"unchanged"`    // blocks of these found to hold the same bytes already
+	BlocksNew   int64  `json:"blocks_new"`   // extents and single blocks the store did not hold
 	BlockBytes  int64  `json:"block_bytes"`  // their bytes
+	Restored    int64  `json:"restored"`     // blocks stored again because little else of their extent was left
 	NodesNew    int64  `json:"nodes_new"`    // tree nodes and runs stored
 	NodeBytes   int64  `json:"node_bytes"`   // their bytes
 	RootBytes   int64  `json:"root_bytes"`   //
@@ -168638,189 +168915,246 @@ type volTreeEdit struct {
 	s    *Store
 	geo  volGeo
 	sink *volSink
-	ones []volChild // per level, the node whose every block is an explicit zero
-	rows []volRow
 }
 
-// store emits a node and returns its reference with counts.
-func (t *volTreeEdit) store(b []byte, level int, data, zero uint64) (volChild, error) {
-	c := volChild{ref: volRef{sum: sha256.Sum256(b), n: uint32(len(b)), level: uint8(level)}, data: data, zero: zero}
+// store emits n, which holds its content, and returns its reference with counts. old, when set, is the node it
+// replaces at ref: if the difference to old's full node is small, only that is stored.
+func (t *volTreeEdit) store(n, old *volNode, ref volRef) (volChild, error) {
+	n.geo = t.geo
+	b := n.encode()
+	if old != nil && old.leaf == n.leaf && old.level == n.level && volPatchDiv > 0 {
+		full := old
+		if old.base.n > 0 {
+			ref = old.base
+			var err error
+			if full, err = t.s.volNode(ref, t.geo); err != nil {
+				return volChild{}, err
+			}
+		}
+		p := &volNode{geo: t.geo, level: n.level, leaf: n.leaf, rows: n.rows, kids: n.kids, base: ref}
+		if n.leaf {
+			p.dRows = volRowsDiff(full.rows, n.rows)
+		} else {
+			p.dKids = volKidsDiff(full.kids, n.kids)
+		}
+		if len(p.dRows)+len(p.dKids) == 0 { // back to the full node
+			d, z := full.counts()
+			return volChild{ref, d, z}, nil
+		}
+		if pb := p.encode(); len(pb)*volPatchDiv <= len(b) {
+			n, b = p, pb
+		}
+	}
+	c := volChild{ref: volRef{sum: sha256.Sum256(b), n: uint32(len(b)), level: uint8(n.level)}}
+	c.data, c.zero = n.counts()
 	if len(b) > cdcMaxChunkSize {
 		return c, fmt.Errorf("volume: node of %d bytes", len(b))
 	}
 	if err := t.sink.put(c.ref.sum, b, true); err != nil {
 		return c, err
 	}
-	t.s.vols.cache.put(c.ref.sum, volCached{node: b})
+	t.s.vols.cache.put(c.ref.sum, volCached{node: n})
 	return c, nil
 }
 
-func (t *volTreeEdit) header(level, body int) []byte {
-	b := make([]byte, volNodeHeader+t.geo.fan()/8, volNodeHeader+t.geo.fan()/8+body)
-	copy(b, volNodeMagic)
-	b[4], b[5], b[6] = byte(level), t.geo.blockLog, t.geo.fanLog
-	return b
+// volRowsDiff returns the rows that turn the allocated rows of base into those of rows when laid over them.
+func volRowsDiff(base, rows []volRow) (d []volRow) {
+	at := uint64(0) // everything before it is settled
+	i, j := 0, 0
+	for i < len(base) || j < len(rows) {
+		for i < len(base) && base[i].end() <= at {
+			i++
+		}
+		for j < len(rows) && rows[j].end() <= at {
+			j++
+		}
+		// The states from at on: of each list the row that holds at, or a hole up to its next row.
+		state := func(rs []volRow, k int) volRow {
+			if k == len(rs) {
+				return volRow{start: at, n: math.MaxUint64 - at}
+			}
+			if rs[k].start > at {
+				return volRow{start: at, n: rs[k].start - at}
+			}
+			return rs[k].part(at, rs[k].end())
+		}
+		a, b := state(base, i), state(rows, j)
+		end := min(a.end(), b.end())
+		if end == math.MaxUint64 {
+			break
+		}
+		if x, y := a.part(at, end), b.part(at, end); x != y {
+			d = volAppendRow(d, y)
+		}
+		at = end
+	}
+	return d
 }
 
-func (t *volTreeEdit) leaf(kinds []uint8, sums [][32]byte) (volChild, error) {
-	var nd, nz int
-	for _, k := range kinds {
-		switch k {
-		case volData:
-			nd++
-		case volZero:
-			nz++
-		}
-	}
-	if nd+nz == 0 {
+// apply returns the node of the level at base after the sorted rows, which all touch the node, given its present
+// node c, which may be of a lower level (then it is the first descendant).
+func (t *volTreeEdit) apply(c volChild, level int, base uint64, rows []volRow) (volChild, error) {
+	span := t.geo.span(level)
+	rows = volClip(rows, base, base+span)
+	if len(rows) == 1 && rows[0].n == span && rows[0].kind == volHole {
 		return volChild{}, nil
 	}
-	m := t.geo.fan() / 8
-	b := t.header(0, m+32*nd)[:volNodeHeader+2*m]
-	for i, k := range kinds {
-		switch k {
-		case volData:
-			volSetBit(b[volNodeHeader:], i)
-			b = append(b, sums[i][:]...)
-		case volZero:
-			volSetBit(b[volNodeHeader+m:], i)
-		}
-	}
-	return t.store(b, 0, uint64(nd), uint64(nz))
-}
-
-func (t *volTreeEdit) interior(level int, ch []volChild) (volChild, error) {
-	n := 0
-	for i := range ch {
-		if ch[i].ref.n > 0 {
-			n++
-		}
-	}
-	if n == 0 {
-		return volChild{}, nil
-	}
-	b := t.header(level, n*volChildSize)
-	var data, zero uint64
-	for i := range ch {
-		if c := &ch[i]; c.ref.n > 0 {
-			volSetBit(b[volNodeHeader:], i)
-			b = append(b, c.ref.sum[:]...)
-			b = binary.LittleEndian.AppendUint32(b, c.ref.n)
-			b = volAppendU48(volAppendU48(b, c.data), c.zero)
-			data, zero = data+c.data, zero+c.zero
-		}
-	}
-	return t.store(b, level, data, zero)
-}
-
-// zeros returns the node of the level whose blocks are all explicit zeros: one node per level, however large the
-// range is.
-func (t *volTreeEdit) zeros(level int) (volChild, error) {
-	for l := len(t.ones); l <= level; l++ {
-		var c volChild
-		var err error
-		if l == 0 {
-			kinds := make([]uint8, t.geo.fan())
-			for i := range kinds {
-				kinds[i] = volZero
-			}
-			c, err = t.leaf(kinds, nil)
-		} else {
-			ch := make([]volChild, t.geo.fan())
-			for i := range ch {
-				ch[i] = t.ones[l-1]
-			}
-			c, err = t.interior(l, ch)
-		}
-		if err != nil {
-			return c, err
-		}
-		t.ones = append(t.ones, c)
-	}
-	return t.ones[level], nil
-}
-
-// lift returns c as the child of a node one level above level: c itself, or c under single-child nodes.
-func (t *volTreeEdit) lift(c volChild, level int) (volChild, error) {
-	for c.ref.n > 0 && int(c.ref.level) < level {
-		ch := make([]volChild, 1)
-		ch[0] = c
-		var err error
-		if c, err = t.interior(int(c.ref.level)+1, ch); err != nil {
-			return c, err
-		}
-	}
-	return c, nil
-}
-
-// apply returns the node of the level at base after the rows t.rows[lo:], given its present node c, which may be
-// of a lower level (then it is the first descendant). Rows are consumed up to the node's end.
-func (t *volTreeEdit) apply(c volChild, level int, base uint64, lo int) (volChild, error) {
-	end := base + t.geo.span(level)
-	if r := &t.rows[lo]; r.start <= base && r.end() >= end && r.kind != volData {
-		if r.kind == volHole {
-			return volChild{}, nil
-		}
-		return t.zeros(level)
-	}
-	fan := t.geo.fan()
-	var n volNode
-	if c.ref.n > 0 && int(c.ref.level) == level {
+	n, old := &volNode{geo: t.geo, level: level, leaf: true}, (*volNode)(nil)
+	if c.ref.n > 0 {
 		var err error
 		if n, err = t.s.volNode(c.ref, t.geo); err != nil {
 			return c, err
 		}
-	}
-	if level == 0 {
-		kinds, sums := make([]uint8, fan), make([][32]byte, fan)
-		if n.b != nil {
-			rank := 0
-			for i := range fan {
-				if volBit(n.bm(0), i) {
-					kinds[i], sums[i] = volData, [32]byte(n.digest(rank))
-					rank++
-				} else if volBit(n.bm(1), i) {
-					kinds[i] = volZero
-				}
-			}
+		if n.level == level {
+			old = n
 		}
-		for ; lo < len(t.rows) && t.rows[lo].start < end; lo++ {
-			r := &t.rows[lo]
-			for b := max(r.start, base); b < min(r.end(), end); b++ {
-				kinds[b-base], sums[b-base] = r.kind, r.sum
-			}
-		}
-		return t.leaf(kinds, sums)
 	}
-	ch := make([]volChild, fan)
-	if n.b != nil {
-		rank := 0
-		for i := range fan {
-			if volBit(n.bm(0), i) {
-				ch[i] = n.child(rank)
-				rank++
-			}
-		}
-	} else {
-		ch[0] = c // a lower tree is the first child's content
+	if len(rows) == 1 && rows[0].n == span && rows[0].kind == volZero {
+		return t.store(&volNode{level: level, leaf: true, rows: []volRow{{n: span, kind: volZero}}}, old, c.ref)
 	}
+	if n.leaf {
+		rel := make([]volRow, len(rows))
+		for i, r := range rows {
+			r.start -= base
+			rel[i] = r
+		}
+		now, err := t.shrink(volAllocated(volMerge(n.rows, rel)), n.rows, span)
+		if err != nil || len(now) == 0 {
+			return volChild{}, err
+		}
+		if old != nil && slices.Equal(now, old.rows) {
+			return c, nil
+		}
+		if level == 0 || len(now) <= volNodeRows {
+			return t.store(&volNode{level: level, leaf: true, rows: now}, old, c.ref)
+		}
+		c, n, rows = volChild{}, &volNode{level: level}, now // split it: its children take the rows
+		for i := range rows {
+			rows[i].start += base
+		}
+	}
+	kids := make([]volChild, t.geo.fan())
 	cs := t.geo.span(level - 1)
-	for i := range ch {
-		b0 := base + uint64(i)*cs
-		for lo < len(t.rows) && t.rows[lo].end() <= b0 {
-			lo++
+	switch {
+	case c.ref.n > 0 && n.level < level:
+		var err error
+		if kids[0], err = t.lift(c, level-1); err != nil {
+			return c, err
+		}
+	default:
+		for _, k := range n.kids {
+			kids[k.slot] = k.volChild
+		}
+	}
+	from := base // a row may reach into several slots
+	for lo := 0; lo < len(rows); {
+		slot := int((max(rows[lo].start, from) - base) / cs)
+		b0 := base + uint64(slot)*cs
+		hi := lo + 1
+		for hi < len(rows) && rows[hi].start < b0+cs {
+			hi++
 		}
 		var err error
-		if lo < len(t.rows) && t.rows[lo].start < b0+cs {
-			ch[i], err = t.apply(ch[i], level-1, b0, lo)
-		} else {
-			ch[i], err = t.lift(ch[i], level-1)
+		if kids[slot], err = t.apply(kids[slot], level-1, b0, rows[lo:hi]); err != nil {
+			return c, err
 		}
-		if err != nil {
+		if from, lo = b0+cs, hi; rows[hi-1].end() > from {
+			lo--
+		}
+	}
+	now := &volNode{level: level}
+	var data, zero uint64
+	for i := range kids {
+		if kids[i].ref.n > 0 {
+			now.kids = append(now.kids, volKid{i, kids[i]})
+			data, zero = data+kids[i].data, zero+kids[i].zero
+		}
+	}
+	switch {
+	case len(now.kids) == 0:
+		return volChild{}, nil
+	case data+zero <= uint64(volNodeRows/4): // few blocks left: one node holds them
+		v := volView{s: t.s, geo: t.geo}
+		for _, k := range now.kids {
+			var err error
+			if now.rows, err = v.treeRows(now.rows, k.ref, uint64(k.slot)*cs, 0, span); err != nil {
+				return c, err
+			}
+		}
+		now.kids, now.leaf = nil, true
+	case old != nil && !old.leaf && slices.Equal(now.kids, old.kids):
+		return c, nil
+	}
+	return t.store(now, old, c.ref)
+}
+
+// lift returns c as a node of the level: c itself, or c under single-child nodes.
+func (t *volTreeEdit) lift(c volChild, level int) (volChild, error) {
+	for int(c.ref.level) < level {
+		var err error
+		if c, err = t.store(&volNode{level: int(c.ref.level) + 1, kids: []volKid{{0, c}}}, nil, volRef{}); err != nil {
 			return c, err
 		}
 	}
-	return t.interior(level, ch)
+	return c, nil
+}
+
+// shrink stores the rest of an extent again, as extents of its own, when an edit of a node leaves at most one part in
+// volShrinkDiv of it mapped: otherwise one block could keep a whole extent. That is paid at most once per extent, for
+// less than was just overwritten. An extent that reaches out of the node is left alone; VolumeCompact sees them all.
+func (t *volTreeEdit) shrink(rows, old []volRow, span uint64) ([]volRow, error) {
+	if volShrinkDiv <= 0 {
+		return rows, nil
+	}
+	var left map[[32]byte]uint64
+	for i := range rows {
+		if r := &rows[i]; r.kind == volData && !r.whole() {
+			if left == nil {
+				left = map[[32]byte]uint64{}
+			}
+			left[r.sum] += r.n
+		}
+	}
+	if left == nil {
+		return rows, nil
+	}
+	had := map[[32]byte]uint64{}
+	for i := range old {
+		if r := &old[i]; r.kind == volData && left[r.sum] > 0 {
+			if first := uint64(r.off) >> r.log; first > r.start || r.start-first+uint64(r.clen)>>r.log > span {
+				delete(left, r.sum)
+				continue
+			}
+			had[r.sum] += r.n
+		}
+	}
+	var again []volRow
+	chunks := map[[32]byte][]byte{}
+	for i := range rows {
+		r := rows[i]
+		if k := left[r.sum]; r.kind != volData || k == 0 || k >= had[r.sum] || k<<r.log*uint64(volShrinkDiv) > uint64(r.clen) {
+			continue
+		}
+		b := chunks[r.sum]
+		if b == nil {
+			var err error
+			if b, err = t.s.casRead(r.sum); err != nil {
+				return nil, fmt.Errorf("volume: rest of an extent: %w", err)
+			}
+			if len(b) != int(r.clen) {
+				return nil, fmt.Errorf("%w: chunk %x is %d bytes, its row says %d", errVolumeNode, r.sum, len(b), r.clen)
+			}
+			chunks[r.sum] = b
+		}
+		b = b[r.off : uint64(r.off)+r.n<<r.log]
+		r.sum, r.clen, r.off = sha256.Sum256(b), uint32(len(b)), 0
+		if err := t.sink.put(r.sum, b, false); err != nil {
+			return nil, err
+		}
+		t.sink.st.Restored += int64(r.n)
+		again = append(again, r)
+	}
+	return volMerge(rows, again), nil
 }
 
 // edit applies the sorted rows to the tree c and returns the new tree at its least height.
@@ -168841,22 +169175,31 @@ func (t *volTreeEdit) edit(c volChild, rows []volRow) (volChild, error) {
 	for last >= t.geo.span(level) {
 		level++
 	}
-	t.rows = rows
 	if rows[0].start < t.geo.span(level) {
 		var err error
-		if c, err = t.apply(c, level, 0, 0); err != nil {
+		if c, err = t.apply(c, level, 0, rows); err != nil {
 			return c, err
 		}
 	}
-	for c.ref.n > 0 && c.ref.level > 0 { // drop top nodes that only wrap their first child
+	for c.ref.n > 0 && c.ref.level > 0 { // drop top nodes that only wrap their first child, and lower a node of rows
 		n, err := t.s.volNode(c.ref, t.geo)
 		if err != nil {
 			return c, err
 		}
-		if volPop(n.bm(0)) != 1 || !volBit(n.bm(0), 0) {
+		if n.leaf {
+			level := n.level
+			for level > 0 && n.rows[len(n.rows)-1].end() <= t.geo.span(level-1) {
+				level--
+			}
+			if level < n.level {
+				return t.store(&volNode{level: level, leaf: true, rows: n.rows}, nil, volRef{})
+			}
 			break
 		}
-		c = n.child(0)
+		if len(n.kids) != 1 || n.kids[0].slot != 0 {
+			break
+		}
+		c = n.kids[0].volChild
 	}
 	return c, nil
 }
@@ -168878,6 +169221,7 @@ type VolumeWriter struct {
 	dirty    map[uint64][]byte
 	size     int64
 	free     [][]byte
+	keep     bool // store every staged block again, also where the volume holds the same bytes, and fold (VolumeCompact)
 	st       VolumeCommitStats
 	last     VolumeCommitStats
 	broken   error
@@ -168885,7 +169229,7 @@ type VolumeWriter struct {
 
 	// What a capture must keep live, under s.vols.mu: published after a flush, cleared by the commit.
 	capRefs []volRef
-	capSums [][32]byte
+	capSums []chunkSum
 }
 
 // VolumeCreate publishes generation 1 of a new, empty volume.
@@ -169147,7 +169491,7 @@ func (w *VolumeWriter) zeroPart(off, end int64) error {
 		r, ok := volFind(w.pend, b)
 		if !ok {
 			var err error
-			if r.kind, _, err = w.view.lookup(b); err != nil {
+			if r, err = w.view.lookup(b); err != nil {
 				return err
 			}
 		}
@@ -169231,36 +169575,135 @@ func volIsZero(b []byte) bool {
 }
 
 // stage hands the staged blocks to the sink and moves them to pend; the returned buffers may be reused once the
-// sink is flushed. A staged block of zeros becomes an explicit zero.
+// sink is flushed. A staged block of zeros becomes an explicit zero. Neighbouring data blocks become extents: chunks
+// of up to volExtentBytes that end where a block's content says so, so that the same blocks written elsewhere, by
+// another generation or another image, are cut into the same chunks as long as they are aligned to blocks.
 func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
 	if len(w.dirty) == 0 {
 		return nil, nil
 	}
 	order := slices.Sorted(maps.Keys(w.dirty))
-	rows := make([]volRow, len(order))
-	parallelFor(len(order), maintWorkers(), 32, func(i int) {
+	w.st.DataBlocks += int64(len(order))
+	order, err := w.dropUnchanged(order)
+	if err != nil {
+		return nil, err
+	}
+	geo := w.view.geo
+	most := max(1, volExtentBytes>>geo.blockLog)
+	least := max(1, most/4)
+	zero, ends := make([]bool, len(order)), make([]bool, len(order)) // ends: the content ends an extent here
+	parallelFor(len(order), maintWorkers(), 64, func(i int) {
 		d := w.dirty[order[i]]
-		rows[i] = volRow{start: order[i], n: 1, kind: volZero}
-		if !volIsZero(d) {
-			rows[i].kind, rows[i].sum = volData, sha256.Sum256(d)
+		if zero[i] = volIsZero(d); !zero[i] && most > 1 {
+			ends[i] = crc32.Checksum(d, castagnoliTable)%uint32(most/2) == 0
 		}
 	})
-	out := rows[:0]
-	bufs := make([][]byte, 0, len(order))
-	for i, b := range order {
-		d := w.dirty[b]
-		if rows[i].kind == volData {
-			w.st.DataBlocks++
-			if err := k.put(rows[i].sum, d, false); err != nil {
+	type extent struct{ lo, hi int }
+	var exts []extent
+	for lo := 0; lo < len(order); {
+		hi := lo + 1
+		if !zero[lo] {
+			for hi < len(order) && order[hi] == order[hi-1]+1 && !zero[hi] && hi-lo < most && !(ends[hi-1] && hi-lo >= least) {
+				hi++
+			}
+		}
+		exts = append(exts, extent{lo, hi})
+		lo = hi
+	}
+	rows, bufs := make([]volRow, 0, len(exts)), make([][]byte, 0, len(order))
+	const window = 128 // extents assembled at a time
+	data, scratch := make([][]byte, window), make([][]byte, window)
+	sums := make([][32]byte, window)
+	for len(exts) > 0 {
+		part := exts[:min(window, len(exts))]
+		exts = exts[len(part):]
+		parallelFor(len(part), maintWorkers(), 4, func(i int) {
+			x := part[i]
+			if zero[x.lo] {
+				return
+			}
+			if data[i] = w.dirty[order[x.lo]]; x.hi > x.lo+1 {
+				b := scratch[i][:0]
+				if k.pack == nil { // the sink keeps the bytes until it is flushed
+					b = make([]byte, 0, (x.hi-x.lo)<<geo.blockLog)
+				}
+				for j := x.lo; j < x.hi; j++ {
+					b = append(b, w.dirty[order[j]]...)
+				}
+				data[i], scratch[i] = b, b
+			}
+			sums[i] = sha256.Sum256(data[i])
+		})
+		for i, x := range part {
+			r := volRow{start: order[x.lo], n: uint64(x.hi - x.lo), kind: volZero}
+			if !zero[x.lo] {
+				r.kind, r.sum, r.clen, r.log = volData, sums[i], uint32(len(data[i])), geo.blockLog
+				if err := k.put(r.sum, data[i], false); err != nil {
+					return nil, err
+				}
+			}
+			rows = volAppendRow(rows, r)
+		}
+	}
+	for _, b := range order {
+		bufs = append(bufs, w.dirty[b])
+	}
+	w.pend = volMerge(w.pend, rows)
+	clear(w.dirty)
+	return bufs, nil
+}
+
+// dropUnchanged takes staged blocks that hold what the volume already maps there out of long writes, so that writing
+// a range again with few changes stores only extents around these. Reading costs about as much as storing, so one
+// block of every MiB is compared first and the rest only if that one is unchanged.
+func (w *VolumeWriter) dropUnchanged(order []uint64) ([]uint64, error) {
+	const least, probe = 8, 256 // blocks
+	if w.keep || volExtentBytes>>w.view.geo.blockLog < 2 {
+		return order, nil
+	}
+	bs := w.view.geo.block()
+	var buf []byte
+	same := func(blocks []uint64, drop bool) (n int, err error) {
+		buf = slices.Grow(buf[:0], len(blocks)*int(bs))[:len(blocks)*int(bs)]
+		var patch func([]volRow, uint64, uint64) []volRow
+		if len(w.pend) > 0 {
+			patch = func(rows []volRow, b0, b1 uint64) []volRow { return volMerge(rows, volClip(w.pend, b0, b1)) }
+		}
+		if err := w.view.readAt(buf, int64(blocks[0])<<w.view.geo.blockLog, patch); err != nil {
+			return 0, err
+		}
+		for i, b := range blocks {
+			if d := w.dirty[b]; bytes.Equal(d, buf[int64(i)*bs:int64(i+1)*bs]) && !volIsZero(d) {
+				if n++; drop {
+					w.free = append(w.free, d)
+					delete(w.dirty, b)
+				}
+			}
+		}
+		return n, nil
+	}
+	before := len(w.dirty)
+	for lo := 0; lo < len(order); {
+		hi := lo + 1
+		for hi < len(order) && order[hi] == order[hi-1]+1 && hi-lo < probe {
+			hi++
+		}
+		if run := order[lo:hi]; len(run) >= least {
+			n, err := same(run[len(run)/2:len(run)/2+1], false)
+			if err == nil && n > 0 {
+				_, err = same(run, true)
+			}
+			if err != nil {
 				return nil, err
 			}
 		}
-		bufs = append(bufs, d)
-		out = volAppendRow(out, rows[i])
+		lo = hi
 	}
-	w.pend = volMerge(w.pend, out)
-	clear(w.dirty)
-	return bufs, nil
+	if n := before - len(w.dirty); n > 0 {
+		w.st.Unchanged += int64(n)
+		order = slices.DeleteFunc(order, func(b uint64) bool { return w.dirty[b] == nil })
+	}
+	return order, nil
 }
 
 // fold applies the runs and pend to the working tree.
@@ -169304,10 +169747,10 @@ func (w *VolumeWriter) flush() (err error) {
 	}
 	w.recycle(bufs)
 	fireTestHook(hookVolumeBlocksStored)
-	var sums [][32]byte
+	var sums []chunkSum
 	for i := range w.pend {
-		if w.pend[i].kind == volData {
-			sums = append(sums, w.pend[i].sum)
+		if r := &w.pend[i]; r.kind == volData {
+			sums = append(sums, chunkSum{r.sum, int64(r.clen)})
 		}
 	}
 	var refs []volRef
@@ -169330,8 +169773,8 @@ func (w *VolumeWriter) foldNow(rows int) bool {
 	if w.size < w.viewSize || rows > volOverlayRows || len(w.pend) > 0 && w.view.tree.ref.n == 0 && len(w.refs) == 0 && rows > 16 {
 		return true
 	}
-	// The tree bytes to rewrite: full leaves and paths for the leaves the rows touch, counted from pend and the
-	// runs separately (an upper bound).
+	// The tree bytes to write: the rows and, per leaf and node above that they touch, a patch's fixed part with its
+	// pack record. Counted from pend and the runs separately (an upper bound).
 	geo := w.view.geo
 	leaves, tops := 0, 0
 	for _, rs := range append(slices.Clip(w.view.runs), w.pend) {
@@ -169349,9 +169792,10 @@ func (w *VolumeWriter) foldNow(rows int) bool {
 			}
 		}
 	}
+	const patch = volNodeHeader + 36 + packRecordHeaderSize
 	above := max(0, int(w.view.tree.ref.level)-1)
-	cost := leaves*32*geo.fan() + tops*(1+above)*volChildSize*geo.fan()
-	return cost <= volFoldFactor*rows*36
+	cost := rows*40 + leaves*(patch+volChildSize) + tops*above*(patch+volChildSize)
+	return cost <= volFoldFactor*rows*40
 }
 
 // Commit publishes the staged changes as the next generation and returns its root. Without changes it returns the
@@ -169385,7 +169829,7 @@ func (w *VolumeWriter) Commit() (r *VolumeRoot, err error) {
 		rows += len(run)
 		counts = append(counts, len(run))
 	}
-	fold := w.foldNow(rows)
+	fold := w.keep || w.foldNow(rows)
 	if !fold && len(w.pend) > 0 {
 		run, i := w.pend, len(w.view.runs)
 		for i > 0 && len(w.view.runs[i-1]) <= 2*len(run) {
@@ -169514,51 +169958,66 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 		if len(w.capRefs) > 0 {
 			c.roots = append(c.roots, volRootRefs{key: vol + "/uncommitted", refs: w.capRefs, geo: geo})
 		}
-		for _, sum := range w.capSums {
-			c.blocks = append(c.blocks, chunkSum{sum, geo.block()})
-		}
+		c.blocks = append(c.blocks, w.capSums...)
 	}
 	slices.SortFunc(c.roots, func(a, b volRootRefs) int { return cmp.Compare(a.key, b.key) })
 	return c
 }
 
-// volParsed is one map node's edges: child nodes of an interior node, data blocks of a leaf or run.
+// volParsed is one map node's edges: the children, and the chunks its rows map plus a patch's base. The base is a
+// chunk here and not a node: what only it maps is not live through the patch.
 type volParsed struct {
 	nodes  []volRef
-	blocks [][32]byte
-	bs     int64
+	blocks []chunkSum
 }
+
+// volBaseError is a patch whose base cannot be read or used.
+type volBaseError struct {
+	base volRef
+	err  error
+}
+
+func (e *volBaseError) Error() string { return fmt.Sprintf("patched node %x: %v", e.base.sum, e.err) }
+func (e *volBaseError) Unwrap() error { return e.err }
 
 func (s *Store) volParse(ref volRef, geo volGeo, h *packHandles) (p volParsed, err error) {
 	b, err := s.volLoad(ref, h)
 	if err != nil {
 		return p, err
 	}
-	p.bs = geo.block()
+	rows := []volRow(nil)
 	if ref.level == volRunLevel {
-		rows, err := parseVolRun(b, geo)
-		for i := range rows {
-			if rows[i].kind == volData {
-				p.blocks = append(p.blocks, rows[i].sum)
+		if rows, err = parseVolRun(b, geo); err != nil {
+			return p, err
+		}
+	} else {
+		n, err := parseVolNode(b, geo, int(ref.level))
+		if err != nil {
+			return p, err
+		}
+		if n.base.n > 0 {
+			p.blocks = append(p.blocks, chunkSum{n.base.sum, int64(n.base.n)})
+			var base *volNode
+			if b, err = s.volLoad(n.base, h); err == nil {
+				if base, err = parseVolNode(b, geo, n.level); err == nil {
+					err = n.onto(base)
+				}
+			}
+			if err != nil {
+				return p, &volBaseError{n.base, err}
 			}
 		}
-		return p, err
-	}
-	n, err := parseVolNode(b, geo, int(ref.level))
-	if err != nil {
-		return p, err
-	}
-	k := volPop(n.bm(0))
-	if ref.level == 0 {
-		p.blocks = make([][32]byte, k)
-		for i := range k {
-			copy(p.blocks[i][:], n.digest(i))
+		rows = n.rows
+		p.nodes = make([]volRef, len(n.kids))
+		for i := range n.kids {
+			p.nodes[i] = n.kids[i].ref
 		}
-		return p, nil
 	}
-	p.nodes = make([]volRef, k)
-	for i := range k {
-		p.nodes[i] = n.child(i).ref
+	p.blocks = slices.Grow(p.blocks, len(rows))
+	for i := range rows {
+		if r := &rows[i]; r.kind == volData {
+			p.blocks = append(p.blocks, chunkSum{r.sum, int64(r.clen)})
+		}
 	}
 	return p, nil
 }
@@ -169622,8 +170081,8 @@ func (s *Store) volMembership(bin *digestTable, found func(key string, got []int
 	nodes := map[[32]byte]*node{}
 	s.volWalk(c.roots, func(n *volWalkNode, p volParsed, err error) {
 		x := &node{kids: p.nodes}
-		for _, sum := range append(p.blocks, n.ref.sum) {
-			if i := bin.find(sum); i >= 0 {
+		for _, c := range append(p.blocks, chunkSum{sum: n.ref.sum}) {
+			if i := bin.find(c.sum); i >= 0 {
 				x.hits = append(x.hits, int32(bin.lens[i]))
 			}
 		}
@@ -169702,21 +170161,24 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 			if os.IsNotExist(err) || errors.Is(err, fs.ErrNotExist) {
 				kind = "missing"
 			}
-			if !errors.Is(err, errVolumeNode) {
-				res.volumeNodesUnread = append(res.volumeNodesUnread, n.ref.sum)
+			if at := n.ref.sum; !errors.Is(err, errVolumeNode) {
+				if be := (*volBaseError)(nil); errors.As(err, &be) {
+					at = be.base.sum
+				}
+				res.volumeNodesUnread = append(res.volumeNodesUnread, at)
 			}
 			res.addIssue(kind, "volume:"+n.owner, fmt.Sprintf("map node %x: %v", n.ref.sum, err))
 		}
-		for _, sum := range p.blocks {
-			count(sum, p.bs)
+		for _, c := range p.blocks {
+			count(c.sum, c.n)
 		}
 		if g != nil {
 			g.vnodes[n.ref.sum] = volCount{refs: n.refs, ref: n.ref, geo: n.geo}
 		}
 		if o.obs != nil {
 			refs = append(refs[:0], chunkRef{SHA256: hex.EncodeToString(n.ref.sum[:]), Length: int64(n.ref.n)})
-			for _, sum := range p.blocks {
-				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: p.bs})
+			for _, c := range p.blocks {
+				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(c.sum[:]), Length: c.n})
 			}
 			o.obs(scopeCurrent, volTierBucket, "", refs)
 		}
@@ -169827,8 +170289,8 @@ func (s *Store) graphVolumes(g *liveGraph, c *volCapture, add func(sum [32]byte,
 				return nil, "chunk length"
 			}
 			root(volRootRefs{refs: ps[i].nodes, geo: e.geo}, sign)
-			for _, sum := range ps[i].blocks {
-				if !add(sum, ps[i].bs, sign, t) {
+			for _, c := range ps[i].blocks {
+				if !add(c.sum, c.n, sign, t) {
 					return nil, "chunk length"
 				}
 			}
@@ -169852,8 +170314,11 @@ func (d *graphVolDelta) apply(g *liveGraph) {
 }
 
 // graphVolumeSlice re-reads one rotation slice of the live roots and nodes: each root must still hold the
-// references it is counted by, and each node's children and blocks must be counted.
-func (s *Store) graphVolumeSlice(g *liveGraph, rot, slice int) (reads int, why string) {
+// references it is counted by, and each node's children and blocks must be counted. pass counts the marks. Nodes are
+// immutable and named by digest, so what a mark must re-prove does not grow with the volumes: past volAuditNodes a
+// mark the turn gets longer instead (in powers of two, so growth repeats no slice early). Meanwhile a damaged node
+// loses nothing: its counts stand, so what it names stays live. verify and every explicit pass read all nodes.
+func (s *Store) graphVolumeSlice(g *liveGraph, rot, slice int, pass uint64) (reads int, why string) {
 	for key, r := range g.vroots {
 		vol, gen, _ := strings.Cut(key, "/")
 		if int(crc32.ChecksumIEEE([]byte(key)))%rot != slice || gen == "uncommitted" {
@@ -169869,8 +170334,12 @@ func (s *Store) graphVolumeSlice(g *liveGraph, rot, slice int) (reads int, why s
 		}
 	}
 	var aud []volCount
+	turn := uint64(rot)
+	for turn*uint64(max(volAuditNodes, 1)) < uint64(len(g.vnodes)) {
+		turn *= 2
+	}
 	for sum, c := range g.vnodes {
-		if int(sum[0])%rot == slice {
+		if uint64(binary.BigEndian.Uint32(sum[:]))%turn == pass%turn {
 			aud = append(aud, c)
 		}
 	}
@@ -169884,9 +170353,9 @@ func (s *Store) graphVolumeSlice(g *liveGraph, rot, slice int) (reads int, why s
 		for _, c := range ps[i].nodes {
 			ok = ok && g.vnodes[c.sum].refs > 0
 		}
-		for _, sum := range ps[i].blocks {
-			cnt, n := g.chunks.count(sum)
-			ok = ok && cnt > 0 && n == ps[i].bs
+		for _, c := range ps[i].blocks {
+			cnt, n := g.chunks.count(c.sum)
+			ok = ok && cnt > 0 && n == c.n
 		}
 		if !ok {
 			log.Printf("zeros3: live graph: volume node %x is damaged or not counted exactly; rebuilding", aud[i].ref.sum[:6])
@@ -170031,6 +170500,191 @@ func volDataRegions(f *os.File, size int64, fn func(off, n int64) error) error {
 	return nil
 }
 
+// VolumeImportObject creates a volume with the bytes of bucket/key's current version. The blocks map parts of the
+// object's own chunks, so only the blocks that lie across two chunks are stored again, and object and volume share
+// the rest for as long as both exist. A chunk the store no longer holds, because another representation serves the
+// object, is read and stored like written data.
+func (s *Store) VolumeImportObject(bucket, key string, g VolumeGeometry) (*VolumeRoot, error) {
+	defer s.beginOp()()
+	e, err := s.lookupObject(bucket, key)
+	if err != nil {
+		return nil, err
+	}
+	man, err := s.readVerifiedManifest(e.manifestUUID, e.manifestSHA256)
+	if err != nil {
+		return nil, err
+	}
+	sm, err := newServedManifest(man, e.manifestSHA256)
+	if err != nil {
+		return nil, err
+	}
+	w, err := s.volumeCreateWriter(man.TotalLength, g)
+	if err != nil {
+		return nil, err
+	}
+	defer w.Close()
+	geo := w.view.geo
+	buf := []byte(nil)
+	copied := func(lo, hi int64) error {
+		for lo < hi {
+			n := min(hi-lo, 1<<20)
+			buf = buf[:0]
+			rd := s.newStreamReader(sm, byteRange{start: lo, end: lo + n - 1})
+			for int64(len(buf)) < n {
+				d, err := rd.next()
+				if err != nil {
+					rd.close()
+					return fmt.Errorf("volume import: %w", err)
+				}
+				buf = append(buf, d...)
+			}
+			rd.close()
+			if _, err := w.WriteAt(buf, lo); err != nil {
+				return err
+			}
+			lo += n
+		}
+		return nil
+	}
+	done := int64(0) // bytes mapped or staged
+	for i := range sm.chunkCount() {
+		start, end := sm.start(i), sm.start(i+1)
+		b0, b1 := geo.blocks(start), uint64(end)>>geo.blockLog
+		if b0 >= b1 || !s.knownPresent(sm.sum(i), int(end-start)) {
+			continue
+		}
+		if err := copied(done, int64(b0)<<geo.blockLog); err != nil {
+			return nil, err
+		}
+		done = int64(b1) << geo.blockLog
+		r := volRow{start: b0, n: b1 - b0, kind: volData, sum: sm.sum(i), clen: uint32(end - start),
+			off: uint32(int64(b0)<<geo.blockLog - start), log: geo.blockLog}
+		if r.sum == volZeroChunk() && end-start == cdcMaxChunkSize {
+			r = volRow{start: b0, n: b1 - b0, kind: volZero}
+		}
+		w.mu.Lock()
+		err := w.splice(r)
+		w.mu.Unlock()
+		if err != nil {
+			return nil, err
+		}
+	}
+	if err := copied(done, man.TotalLength); err != nil {
+		return nil, err
+	}
+	return w.Commit()
+}
+
+// volZeroChunk is the digest of a longest chunk of zeros, which is what a long hole of an image becomes in an object.
+var volZeroChunk = sync.OnceValue(func() [32]byte { return sha256.Sum256(make([]byte, cdcMaxChunkSize)) })
+
+// VolumeCompaction reports what VolumeCompact did.
+type VolumeCompaction struct {
+	Root     *VolumeRoot `json:"root"`     // the new head, or the present one when nothing was worth storing again
+	Extents  int         `json:"extents"`  // chunks the new head no longer maps
+	Bytes    int64       `json:"bytes"`    // their bytes, free once the older generations are deleted
+	Stored   int64       `json:"stored"`   // bytes stored again instead
+	InUse    int         `json:"in_use"`   // sparse chunks left alone because something besides this volume names them
+	Unmapped int64       `json:"unmapped"` // bytes of the head's chunks that the head does not read, before
+}
+
+// VolumeCompact stores what the head still maps of chunks it maps at most minLive percent of as extents of their own
+// and publishes that as the next generation, with the same bytes. The old chunks are freed when no older generation
+// is left (VolumeRetain) and maintenance has run. A chunk that an object, a snapshot or another volume names stays
+// anyway, so its part is not copied.
+func (s *Store) VolumeCompact(vol string, minLive int) (res VolumeCompaction, err error) {
+	w, err := s.VolumeOpenWriter(vol, 0)
+	if err != nil {
+		return res, err
+	}
+	defer w.Close()
+	res.Root = w.Head()
+	bs := res.Root.Block
+	type use struct {
+		live, clen int64
+		again      bool
+	}
+	uses := map[[32]byte]*use{}
+	scan := func(fn func(r *volRow) error) error {
+		const window = 1 << 14 // blocks
+		for b := uint64(0); ; {
+			done := s.beginRead()
+			at, ok, err := w.view.next(b)
+			var rows []volRow
+			if err == nil && ok {
+				b = at/window*window + window
+				rows, err = w.view.rows(at, b)
+			}
+			done()
+			if err != nil || !ok {
+				return err
+			}
+			for i := range rows {
+				if r := &rows[i]; r.kind == volData && !r.whole() {
+					if err := fn(r); err != nil {
+						return err
+					}
+				}
+			}
+		}
+	}
+	if err := scan(func(r *volRow) error {
+		u := uses[r.sum]
+		if u == nil {
+			u = &use{clen: int64(r.clen)}
+			uses[r.sum] = u
+		}
+		u.live += int64(r.n) * bs
+		return nil
+	}); err != nil {
+		return res, err
+	}
+	var q []string
+	var sparse []*use
+	for sum, u := range uses {
+		res.Unmapped += max(0, u.clen-u.live)
+		if u.live*100 <= u.clen*int64(minLive) {
+			q, sparse = append(q, hex.EncodeToString(sum[:])), append(sparse, u)
+		}
+	}
+	_, elsewhere, err := s.chunkRootMembership(func(r rootRef) bool {
+		return r.kind == "volume" && strings.HasPrefix(r.id, vol+"/")
+	}, q)
+	if err != nil {
+		return res, err
+	}
+	for i, u := range sparse {
+		if elsewhere[i] {
+			res.InUse++
+			continue
+		}
+		u.again = true
+		res.Extents++
+		res.Bytes += u.clen
+		res.Stored += u.live
+	}
+	if res.Extents == 0 {
+		return res, nil
+	}
+	w.keep = true
+	if err := scan(func(r *volRow) error {
+		if !uses[r.sum].again {
+			return nil
+		}
+		b := make([]byte, int64(r.n)*bs)
+		if _, err := w.ReadAt(b, int64(r.start)*bs); err != nil && err != io.EOF {
+			return err
+		}
+		off := int64(r.start) * bs
+		_, err := w.WriteAt(b[:min(int64(len(b)), w.Size()-off)], off)
+		return err
+	}); err != nil {
+		return res, err
+	}
+	res.Root, err = w.Commit()
+	return res, err
+}
+
 // VolumeExportRaw writes generation gen (0: the head) to a new file at path: data blocks are written, explicit
 // zeros and holes stay holes of the file. Every block is verified as it is read. A failed export leaves no file.
 func (s *Store) VolumeExportRaw(vol string, gen uint64, path string) (root *VolumeRoot, written int64, err error) {
@@ -170132,23 +170786,20 @@ const (
 	volBundleDelta   = 1
 )
 
-// nodeAt returns the digest of the view's tree node of the level whose first block is base.
+// nodeAt returns the view's tree node of the level whose first block is base, or none.
 func (v *volView) nodeAt(level int, base uint64) (volRef, error) {
 	ref := v.tree.ref
 	if ref.n == 0 || base >= v.geo.span(int(ref.level)) {
 		return volRef{}, nil
 	}
-	for int(ref.level) > level {
+	for ref.n > 0 && int(ref.level) > level {
 		n, err := v.s.volNode(ref, v.geo)
 		if err != nil {
 			return volRef{}, err
 		}
-		cs := v.geo.span(int(ref.level) - 1)
-		i := int(base / cs)
-		if !volBit(n.bm(0), i) {
-			return volRef{}, nil
-		}
-		ref, base = n.child(volRank(n.bm(0), i)).ref, base%cs
+		cs := v.geo.span(n.level - 1)
+		c, _ := n.kid(int(base / cs)) // none in a node of rows
+		ref, base = c.ref, base%cs
 	}
 	if int(ref.level) != level {
 		return volRef{}, nil
@@ -170156,8 +170807,8 @@ func (v *volView) nodeAt(level int, base uint64) (volRef, error) {
 	return ref, nil
 }
 
-// volNeeds lists the chunks of r that base (nil: none) does not hold at the same place: map nodes and blocks,
-// sorted by digest without repeats. It reads only nodes the two generations do not share.
+// volNeeds lists the chunks of r that base (nil: none) does not hold at the same place: map nodes and what their
+// rows map, sorted by digest without repeats. It reads only nodes the two generations do not share.
 func (s *Store) volNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, error) {
 	var out []bundleChunkDesc
 	bv := volView{s: s, geo: r.geo}
@@ -170170,16 +170821,24 @@ func (s *Store) volNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, error) {
 			return nil, err
 		}
 	}
-	block := func(b uint64, sum [32]byte) error {
-		kind, have, err := bv.lookup(b)
-		if err == nil && (kind != volData || have != sum) {
-			out = append(out, bundleChunkDesc{sum, uint32(r.geo.block())})
+	need := func(rows []volRow, at uint64) error {
+		for i := range rows {
+			if x := &rows[i]; x.kind == volData {
+				have, err := bv.lookup(at + x.start)
+				if err != nil {
+					return err
+				}
+				if have.kind != volData || have.sum != x.sum {
+					out = append(out, bundleChunkDesc{x.sum, x.clen})
+				}
+			}
 		}
-		return err
+		return nil
 	}
 	var walk func(ref volRef, at uint64) error
 	walk = func(ref volRef, at uint64) error {
-		if have, err := bv.nodeAt(int(ref.level), at); err != nil || have == ref {
+		have, err := bv.nodeAt(int(ref.level), at)
+		if err != nil || have == ref {
 			return err
 		}
 		n, err := s.volNode(ref, r.geo)
@@ -170187,26 +170846,23 @@ func (s *Store) volNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, error) {
 			return err
 		}
 		out = append(out, bundleChunkDesc{ref.sum, ref.n})
-		cs := uint64(1)
-		if ref.level > 0 {
-			cs = r.geo.span(int(ref.level) - 1)
+		if n.base.n > 0 && n.base != have {
+			var h *volNode
+			if have.n > 0 {
+				if h, err = s.volNode(have, r.geo); err != nil {
+					return err
+				}
+			}
+			if h == nil || h.base != n.base {
+				out = append(out, bundleChunkDesc{n.base.sum, n.base.n})
+			}
 		}
-		rank := 0
-		for i := range r.geo.fan() {
-			if !volBit(n.bm(0), i) {
-				continue
-			}
-			if b := at + uint64(i)*cs; ref.level > 0 {
-				err = walk(n.child(rank).ref, b)
-			} else {
-				err = block(b, [32]byte(n.digest(rank)))
-			}
-			if err != nil {
+		for _, k := range n.kids {
+			if err := walk(k.ref, at+uint64(k.slot)*r.geo.span(n.level-1)); err != nil {
 				return err
 			}
-			rank++
 		}
-		return nil
+		return need(n.rows, at)
 	}
 	if r.tree.n > 0 {
 		if err := walk(r.tree, 0); err != nil {
@@ -170222,12 +170878,8 @@ func (s *Store) volNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, error) {
 			return nil, err
 		}
 		out = append(out, bundleChunkDesc{ref.sum, ref.n})
-		for i := range rows {
-			if rows[i].kind == volData {
-				if err := block(rows[i].start, rows[i].sum); err != nil {
-					return nil, err
-				}
-			}
+		if err := need(rows, 0); err != nil {
+			return nil, err
 		}
 	}
 	return planBundleChunks(out)
@@ -170545,6 +171197,7 @@ const volUsage = `usage: zeros3 volume COMMAND [flags] [VOLUME|FILE]
 Sparse volumes with immutable generations, on an offline store (-store DIR). Volumes are not S3 objects.
   create -size N[KMGT] [-block 4096] [-fanout 64]     new empty volume
   import [-size N] [-block N] FILE|-                   new volume from a raw image (holes are kept)
+  import-object -bucket B -key K                       new volume that shares the chunks of an object
   list | show [-gen N] VOLUME | generations VOLUME
   read -offset N -length N [-gen N] VOLUME             bytes to stdout
   write -offset N [-expect GEN] VOLUME                 stdin to the volume, as one new generation
@@ -170554,6 +171207,7 @@ Sparse volumes with immutable generations, on an offline store (-store DIR). Vol
   digest [-gen N] VOLUME                               SHA-256 of the bytes (reads the whole volume)
   fork [-gen N] VOLUME                                 new volume that shares every block
   delete [-gen N] VOLUME | retain -keep N VOLUME       old generations; without -gen the whole volume
+  compact [-min-live 50] VOLUME                        new generation without extents it maps less of (percent)
   export [-gen N] -out FILE VOLUME                     sparse raw image
   export-object [-gen N] -bucket B -key K VOLUME       ordinary S3 object version with its own SHA-256 and ETag
   bundle-export [-gen N] [-base GEN] -out FILE VOLUME  portable generation, full or against a base
@@ -170576,6 +171230,7 @@ func runVolume(args []string) {
 	base := f.Uint64("base", 0, "base generation of an incremental bundle")
 	expect := f.Uint64("expect", 0, "refuse unless the head is this generation")
 	keep := f.Int("keep", 0, "generations to keep")
+	minLive := f.Int("min-live", 50, "compact: percent of an extent that must still be mapped")
 	block := f.Int("block", volDefaultBlock, "block bytes")
 	fanout := f.Int("fanout", volDefaultFanout, "map node entries")
 	out := f.String("out", "", "new output file")
@@ -170591,7 +171246,9 @@ func runVolume(args []string) {
 		wantArg, writes, creates = false, true, true
 	case "import", "bundle-import":
 		writes, creates = true, true
-	case "write", "zero", "discard", "resize", "fork", "delete", "retain", "export-object":
+	case "import-object":
+		wantArg, writes = false, true
+	case "compact", "write", "zero", "discard", "resize", "fork", "delete", "retain", "export-object":
 		writes = true
 	case "show", "generations", "read", "extents", "digest", "export", "bundle-export":
 	default:
@@ -170615,7 +171272,7 @@ func runVolume(args []string) {
 	s, err := open(*dir)
 	volFail(err)
 	err = s.volumeCommand(cmd, arg, volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
-		keep: *keep, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew})
+		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew})
 	if cerr := s.Close(); err == nil {
 		err = cerr
 	}
@@ -170625,7 +171282,7 @@ func runVolume(args []string) {
 type volArgs struct {
 	gen, base, expect uint64
 	size, off, length int64
-	keep              int
+	keep, minLive     int
 	geo               VolumeGeometry
 	out, bucket, key  string
 	asNew             bool
@@ -170660,6 +171317,17 @@ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
 			return errors.New("import from stdin needs -size")
 		}
 		return root(s.VolumeImport(os.Stdin, a.size, a.geo))
+	case "import-object":
+		return root(s.VolumeImportObject(a.bucket, a.key, a.geo))
+	case "compact":
+		if a.minLive < 1 || a.minLive > 99 {
+			return errors.New("compact needs -min-live between 1 and 99")
+		}
+		res, err := s.VolumeCompact(arg, a.minLive)
+		if err == nil {
+			volPrint(res)
+		}
+		return err
 	case "list":
 		vols, err := s.Volumes()
 		if err != nil {
