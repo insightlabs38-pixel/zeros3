@@ -1,0 +1,31 @@
+=== RUN   TestBacklogProt230SourceDomain
+=== RUN   TestBacklogProt230SourceDomain/text
+=== RUN   TestBacklogProt230SourceDomain/text/4+2
+    zeros3_backlog_prot230_test.go:142: pack=8397392 k=4 m=2 full_external=12652544 hybrid_external=10543104 parity_only_external=4218880 required_external=5 actual_external=5
+    zeros3_backlog_prot230_test.go:233: k=4 m=2 source_absent_recovery_cases=6 all_exact=true
+=== RUN   TestBacklogProt230SourceDomain/text/8+2
+    zeros3_backlog_prot230_test.go:142: pack=8397392 k=8 m=2 full_external=10588160 hybrid_external=9527296 parity_only_external=2121728 required_external=9 actual_external=9
+    zeros3_backlog_prot230_test.go:233: k=8 m=2 source_absent_recovery_cases=10 all_exact=true
+=== RUN   TestBacklogProt230SourceDomain/text/4+3
+    zeros3_backlog_prot230_test.go:142: pack=8397392 k=4 m=3 full_external=14761984 hybrid_external=12652544 parity_only_external=6328320 required_external=6 actual_external=6
+    zeros3_backlog_prot230_test.go:233: k=4 m=3 source_absent_recovery_cases=22 all_exact=true
+=== RUN   TestBacklogProt230SourceDomain/gzip
+=== RUN   TestBacklogProt230SourceDomain/gzip/4+2
+    zeros3_backlog_prot230_test.go:142: pack=8397392 k=4 m=2 full_external=12652544 hybrid_external=10543104 parity_only_external=4218880 required_external=5 actual_external=5
+    zeros3_backlog_prot230_test.go:233: k=4 m=2 source_absent_recovery_cases=6 all_exact=true
+=== RUN   TestBacklogProt230SourceDomain/gzip/8+2
+    zeros3_backlog_prot230_test.go:142: pack=8397392 k=8 m=2 full_external=10588160 hybrid_external=9527296 parity_only_external=2121728 required_external=9 actual_external=9
+    zeros3_backlog_prot230_test.go:233: k=8 m=2 source_absent_recovery_cases=10 all_exact=true
+=== RUN   TestBacklogProt230SourceDomain/gzip/4+3
+    zeros3_backlog_prot230_test.go:142: pack=8397392 k=4 m=3 full_external=14761984 hybrid_external=12652544 parity_only_external=6328320 required_external=6 actual_external=6
+    zeros3_backlog_prot230_test.go:233: k=4 m=3 source_absent_recovery_cases=22 all_exact=true
+--- PASS: TestBacklogProt230SourceDomain (2.92s)
+    --- PASS: TestBacklogProt230SourceDomain/text (1.70s)
+        --- PASS: TestBacklogProt230SourceDomain/text/4+2 (0.22s)
+        --- PASS: TestBacklogProt230SourceDomain/text/8+2 (0.29s)
+        --- PASS: TestBacklogProt230SourceDomain/text/4+3 (1.16s)
+    --- PASS: TestBacklogProt230SourceDomain/gzip (1.17s)
+        --- PASS: TestBacklogProt230SourceDomain/gzip/4+2 (0.21s)
+        --- PASS: TestBacklogProt230SourceDomain/gzip/8+2 (0.32s)
+        --- PASS: TestBacklogProt230SourceDomain/gzip/4+3 (0.61s)
+PASS
