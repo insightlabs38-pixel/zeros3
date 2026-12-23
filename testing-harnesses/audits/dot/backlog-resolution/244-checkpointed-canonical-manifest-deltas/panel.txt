@@ -1,0 +1,27 @@
+=== RUN   TestBacklogManifest244Chain
+=== RUN   TestBacklogManifest244Chain/real-cldr-crd-concat/8388608
+    zeros3_backlog_manifest244_test.go:267: family=real-cldr-crd-concat size=8388608 interval=1 roots=129 logical=243771 allocated=262144 files=3 stage=518.739566ms restore_all=15.849744ms read_calls=129 read_bytes=243771
+    zeros3_backlog_manifest244_test.go:267: family=real-cldr-crd-concat size=8388608 interval=8 roots=129 logical=146093 allocated=163840 files=3 stage=367.822237ms restore_all=27.397078ms read_calls=577 read_bytes=675476
+    zeros3_backlog_manifest244_test.go:267: family=real-cldr-crd-concat size=8388608 interval=32 roots=129 logical=135629 allocated=151552 files=3 stage=609.587926ms restore_all=589.401377ms read_calls=2113 read_bytes=2214364
+    zeros3_backlog_manifest244_test.go:267: family=real-cldr-crd-concat size=8388608 interval=128 roots=129 logical=133012 allocated=147456 files=3 stage=707.687988ms restore_all=321.64395ms read_calls=8257 read_bytes=8185564
+=== RUN   TestBacklogManifest244Chain/real-cldr-crd-concat/134217728
+    zeros3_backlog_manifest244_test.go:267: family=real-cldr-crd-concat size=134217728 interval=1 roots=129 logical=4718700 allocated=4734976 files=3 stage=1.008513036s restore_all=37.182312ms read_calls=129 read_bytes=4718700
+    zeros3_backlog_manifest244_test.go:267: family=real-cldr-crd-concat size=134217728 interval=8 roots=129 logical=729182 allocated=745472 files=3 stage=1.176509835s restore_all=156.532099ms read_calls=577 read_bytes=5129580
+    zeros3_backlog_manifest244_test.go:267: family=real-cldr-crd-concat size=134217728 interval=32 roots=129 logical=301737 allocated=319488 files=3 stage=666.111345ms restore_all=589.210644ms read_calls=2113 read_bytes=6613956
+    zeros3_backlog_manifest244_test.go:267: family=real-cldr-crd-concat size=134217728 interval=128 roots=129 logical=194868 allocated=212992 files=3 stage=1.564791622s restore_all=801.632328ms read_calls=8257 read_bytes=12514884
+=== RUN   TestBacklogManifest244Chain/zeros3/8388608
+    zeros3_backlog_manifest244_test.go:267: family=zeros3 size=8388608 interval=1 roots=129 logical=512799 allocated=528384 files=3 stage=296.191586ms restore_all=14.531563ms read_calls=129 read_bytes=512799
+    zeros3_backlog_manifest244_test.go:267: family=zeros3 size=8388608 interval=8 roots=129 logical=174959 allocated=192512 files=3 stage=265.27248ms restore_all=22.9394ms read_calls=577 read_bytes=920286
+    zeros3_backlog_manifest244_test.go:267: family=zeros3 size=8388608 interval=32 roots=129 logical=138755 allocated=155648 files=3 stage=305.25817ms restore_all=66.195321ms read_calls=2113 read_bytes=2440430
+    zeros3_backlog_manifest244_test.go:267: family=zeros3 size=8388608 interval=128 roots=129 logical=129695 allocated=147456 files=3 stage=391.440627ms restore_all=166.212696ms read_calls=8257 read_bytes=8068430
+=== RUN   TestBacklogManifest244Chain/zeros3/134217728
+    zeros3_backlog_manifest244_test.go:267: family=zeros3 size=134217728 interval=1 roots=129 logical=7645608 allocated=7663616 files=3 stage=745.939183ms restore_all=57.898601ms read_calls=129 read_bytes=7645608
+    zeros3_backlog_manifest244_test.go:267: family=zeros3 size=134217728 interval=8 roots=129 logical=1110778 allocated=1126400 files=3 stage=294.318122ms restore_all=102.612185ms read_calls=577 read_bytes=8044857
+    zeros3_backlog_manifest244_test.go:267: family=zeros3 size=134217728 interval=32 roots=129 logical=410636 allocated=425984 files=3 stage=294.718206ms restore_all=309.328529ms read_calls=2113 read_bytes=9501585
+    zeros3_backlog_manifest244_test.go:267: family=zeros3 size=134217728 interval=128 roots=129 logical=235583 allocated=249856 files=3 stage=312.034018ms restore_all=1.535858802s read_calls=8257 read_bytes=15114289
+--- PASS: TestBacklogManifest244Chain (19.14s)
+    --- PASS: TestBacklogManifest244Chain/real-cldr-crd-concat/8388608 (3.74s)
+    --- PASS: TestBacklogManifest244Chain/real-cldr-crd-concat/134217728 (7.56s)
+    --- PASS: TestBacklogManifest244Chain/zeros3/8388608 (2.18s)
+    --- PASS: TestBacklogManifest244Chain/zeros3/134217728 (5.63s)
+PASS
