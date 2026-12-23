@@ -174718,7 +174718,7 @@ type FileTreeExportResult struct {
 }
 
 // Export writes the directory path of the generation as the new host directory out, with holes, links, modes and
-// times, and with owners when asked to. Every chunk is verified as it is read. The files are written and synced in a
+// times (not those of symbolic links), and with owners when asked to. Every chunk is verified as it is read. The files are written and synced in a
 // directory beside out that is renamed at the end, so out is complete or absent.
 func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExportResult, err error) {
 	if _, err := os.Lstat(out); err == nil {
@@ -174755,12 +174755,13 @@ func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExpo
 				return err
 			}
 		}
-		if i.Type != fs.ModeSymlink { // after the owner, which clears the set-id bits
-			if err := syscall.Chmod(p, i.Mode); err != nil {
-				return ftErr("chmod", p, err)
-			}
+		if i.Type == fs.ModeSymlink {
+			return nil // the standard library sets no times of a link itself
 		}
-		return ftSetTime(p, i.Mtime)
+		if err := syscall.Chmod(p, i.Mode); err != nil { // after the owner, which clears the set-id bits
+			return ftErr("chmod", p, err)
+		}
+		return os.Chtimes(p, time.Time{}, i.Mtime)
 	}
 	err = r.Walk(path, func(i FileTreeInfo) error {
 		p := filepath.Join(stage, i.Path)
@@ -174860,22 +174861,6 @@ func cmpErr(err, other error) error {
 		return other
 	}
 	return err
-}
-
-// ftSetTime sets a path's modification time without following a link.
-func ftSetTime(path string, m time.Time) error {
-	const atFDCWD, symlinkNoFollow = -100, 0x100
-	ts := [2]syscall.Timespec{{Nsec: 1<<30 - 2}, syscall.NsecToTimespec(int64(m.Nanosecond()))} // the first: UTIME_OMIT, the access time
-	ts[1].Sec = m.Unix()
-	p, err := syscall.BytePtrFromString(path)
-	if err != nil {
-		return ftErr("utimensat", path, err)
-	}
-	at := atFDCWD
-	if _, _, e := syscall.Syscall6(syscall.SYS_UTIMENSAT, uintptr(at), uintptr(unsafe.Pointer(p)), uintptr(unsafe.Pointer(&ts)), symlinkNoFollow, 0, 0); e != 0 {
-		return ftErr("utimensat", path, e)
-	}
-	return nil
 }
 
 // ---- bundles ------------------------------------------------------------------
