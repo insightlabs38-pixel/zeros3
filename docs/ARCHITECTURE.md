@@ -399,6 +399,14 @@ version needs another member's record or body. Edits of a deleted version stay i
 the block until the optimizer writes it again; a new version starts as a plain
 delta and joins a block when that pays for the writes and proofs.
 
+Every record is proved before it is published: written, parsed and resolved again, its whole
+output produced from the store and compared with its digest. The proofs of one operation (an
+optimizer pass, an imported closure or batch, a migration, a rebase) form a proof set. The set shares
+chunks it has read from the store and checked, and programs decoded from them, so a base that
+many versions rest on is decoded once. It shares nothing a proof concludes, and nothing from an
+encoder or a serving cache gets in. A set keeps at most 32 MiB and all sets together 64 MiB, less under a
+memory limit. Beyond that, proofs decode again. The memory is returned when the operation ends.
+
 A hot or warm pack whose records repeat one another's content carries a reference
 (DF132, DF137): the repeated content once, in 64 KiB pages (codec 12), and a
 context of at most 16 KiB (codec 13) that holds what the records' copy lists

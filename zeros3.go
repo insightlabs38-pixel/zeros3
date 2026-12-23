@@ -139,37 +139,37 @@ import (
 //    72192    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
 //    73397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
 //    74397    Delta sync client, credentials, and parallel transfer
-//    79227    Bulk logical-chunk transport (v2)
-//    80168    Recursive directory sync
-//    81133    Remote replication (`zeros3 replicate`)
-//    82515    Peer-assisted corruption repair (`zeros3 repair`)
-//    83501    Namespace (prefix/bucket) replication
-//    86432    Copy-on-write namespace fork (`zeros3 fork`)
-//    86640    Snapshots and restore
-//    89329    Structural diff and inspect (introspection)
-//    89897    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//    90597    Bundles read in place, tar streams, online export (DF151)
-//    94178    Portable snapshot bundles (`zeros3 bundle`)
-//    96141    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    97021    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   117109    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   131215    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   139805    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   140902    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   142041    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   143478    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   144715    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   146170    Verified decoded-window cache (B9)
-//   148943    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   150288    Windowed and estimated similarity deltas (extracted dcore)
-//   152968    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   161155    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   167427    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   169648    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   174325    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   176645    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   181392    CLI dispatch, HTTP server/startup, and main
-//   202080    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    79231    Bulk logical-chunk transport (v2)
+//    80172    Recursive directory sync
+//    81137    Remote replication (`zeros3 replicate`)
+//    82519    Peer-assisted corruption repair (`zeros3 repair`)
+//    83505    Namespace (prefix/bucket) replication
+//    86436    Copy-on-write namespace fork (`zeros3 fork`)
+//    86644    Snapshots and restore
+//    89333    Structural diff and inspect (introspection)
+//    89901    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//    90601    Bundles read in place, tar streams, online export (DF151)
+//    94182    Portable snapshot bundles (`zeros3 bundle`)
+//    96145    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    97025    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   117113    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   131316    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   139936    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   141033    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   142256    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   143693    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   144930    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   146385    Verified decoded-window cache (B9)
+//   149158    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   150503    Windowed and estimated similarity deltas (extracted dcore)
+//   153183    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   161370    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   167642    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   169863    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   174540    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   176860    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   181607    CLI dispatch, HTTP server/startup, and main
+//   202295    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -76095,7 +76095,9 @@ func (srv *Server) handleAuthorityImport(w http.ResponseWriter, r *http.Request,
 		payloadMD5.Sum(stamp[:0])
 		return check.verify(sum, stamp, check.checksumSum(payloadCK, sum))
 	}
-	srv.importAuthorityItem(w, r.Context(), reader, verifyFrame)
+	proofs := srv.store.newAuthProofSet()
+	defer proofs.close()
+	srv.importAuthorityItem(w, r.Context(), reader, verifyFrame, proofs)
 }
 
 // importAuthorityItem is one authority import: a length-prefixed commit header, then the closure, which
@@ -76103,7 +76105,7 @@ func (srv *Server) handleAuthorityImport(w http.ResponseWriter, r *http.Request,
 // the header's precondition. verifyFrame authenticates the bytes read (non-nil: the item must end with
 // its closure). handleAuthorityImport serves one per request; handleAuthorityImportBatch (DF99) serves
 // several from one signed stream.
-func (srv *Server) importAuthorityItem(w http.ResponseWriter, ctx context.Context, reader io.Reader, verifyFrame func() error) {
+func (srv *Server) importAuthorityItem(w http.ResponseWriter, ctx context.Context, reader io.Reader, verifyFrame func() error, proofs *authProofSet) {
 	var prefix [4]byte
 	if _, err := io.ReadFull(reader, prefix[:]); err != nil {
 		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", "missing authority commit header length")
@@ -76176,7 +76178,7 @@ func (srv *Server) importAuthorityItem(w http.ResponseWriter, ctx context.Contex
 		if rec.Size != total {
 			return errAuthSyncManifest
 		}
-		if _, _, err := srv.store.authProveWithOutput(ctx, rec, nil, 0, &proof); err != nil {
+		if _, _, err := proofs.prove(ctx, rec, nil, 0, &proof); err != nil {
 			return err
 		}
 		if proof.index != len(refs) || proof.total != total {
@@ -76184,7 +76186,7 @@ func (srv *Server) importAuthorityItem(w http.ResponseWriter, ctx context.Contex
 		}
 		return nil
 	}
-	if err := srv.store.importAuthorityClosure(reader, &xdBaseRef{SHA: sha, Size: total}, verifyFrame, nil, verifyRoot, derived); err != nil {
+	if err := srv.store.importAuthorityClosure(reader, &xdBaseRef{SHA: sha, Size: total}, verifyFrame, nil, verifyRoot, derived, proofs); err != nil {
 		var authErr *authError
 		if errors.As(err, &authErr) {
 			writeRequestError(w, err, zeros3AuthImportPath)
@@ -76323,6 +76325,8 @@ func (srv *Server) handleAuthorityImportBatch(w http.ResponseWriter, r *http.Req
 		return
 	}
 	resp := authImportBatchResponse{Items: make([]authImportBatchOutcome, count)}
+	proofs := srv.store.newAuthProofSet() // the items of a batch are mostly versions over one base
+	defer proofs.close()
 	i := 0
 	for ; i < int(count); i++ {
 		var length [8]byte
@@ -76336,7 +76340,7 @@ func (srv *Server) handleAuthorityImportBatch(w http.ResponseWriter, r *http.Req
 		}
 		item := &io.LimitedReader{R: body, N: int64(n)}
 		rec := &itemRecorder{header: http.Header{}}
-		srv.importAuthorityItem(rec, r.Context(), item, func() error { return nil })
+		srv.importAuthorityItem(rec, r.Context(), item, func() error { return nil }, proofs)
 		resp.Items[i] = rec.outcome()
 		if _, err = io.Copy(io.Discard, item); err == nil && item.N != 0 {
 			err = io.ErrUnexpectedEOF
@@ -119936,9 +119940,9 @@ type authCtx struct {
 	// but neither admits nor sights any: its reads would otherwise evict the serving hot set for copies of bytes
 	// it already keeps (planning sources, its own pieces).
 	probeOnly bool
-	// vp (deep verify only) holds chunks this verify pass already read and checked, for its other bodies (DF87).
+	// vp (deep verify and proofs) holds chunks this pass or authProofSet already read and checked, for its other bodies (DF87).
 	vp *authPiecePool
-	// fp (deep verify only, the same pool as vp) holds delta frames this pass decoded from such chunks (DF97).
+	// fp (the same pool as vp) holds delta frames decoded from such chunks (DF97).
 	fp      *authPiecePool
 	ccEpoch uint64
 	// tag is the journal digest of the manifest a served read resolved (DF50; zero otherwise): the chunk and
@@ -120262,7 +120266,7 @@ func (c *authCtx) readPieceOwned(p authPiece, probe bool, mine chan struct{}) ([
 	}
 	if shared = shared && int64(len(data)) == p.Len; shared {
 		c.st.sharedHits.Add(1)
-	} else if data = c.vp.get(&p.SHA, p.Len); data == nil {
+	} else if data = c.vp.lookup(&p.SHA, p.Len); data == nil {
 		var err error
 		if data, err = c.s.casReadWin(p.SHA, c.win); err != nil {
 			return nil, err
@@ -121324,7 +121328,7 @@ func (d *authDeltaBody) loadFrame(i int) (*xdProg, error) {
 	var err error
 	if fp := d.c.fp; fp != nil {
 		// deep verify (DF97): one decode of this frame in the pass serves every body that reads it
-		p, err = fp.loadFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}, decode)
+		p, err = fp.loadFrame(authFrameKey{d.progKey(), int32(i)}, decode)
 	} else {
 		if d.c.pc != nil && (d.own == nil || !d.own[i]) {
 			p, err = d.c.pc.loadAs(xdProgKey{d.progKey(), int32(i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, d.c.agen, decode)
@@ -121396,7 +121400,7 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 		if d.frames[i] != nil || d.c.pc != nil && d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0}) {
 			continue
 		}
-		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}) {
+		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.progKey(), int32(i)}) {
 			continue // deep verify (DF97): decoded (or being decoded) for the pass already
 		}
 		buf := make([]byte, f.plen)
@@ -121430,7 +121434,7 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 		}
 		d.noteFrame(j.i)
 		if fp := d.c.fp; fp != nil {
-			j.p, _ = fp.loadFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(j.i)}, func() (*xdProg, error) { return j.p, nil })
+			j.p, _ = fp.loadFrame(authFrameKey{d.progKey(), int32(j.i)}, func() (*xdProg, error) { return j.p, nil })
 		} else if d.c.pc != nil { // its sighting, or its admission
 			d.c.pc.loadAs(xdProgKey{d.progKey(), int32(j.i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, d.c.agen, func() (*xdProg, error) { return j.p, nil })
 		}
@@ -124277,6 +124281,8 @@ type authPiecePool struct {
 	used, cap int64
 	fused     int64 // bytes of frames (part of used)
 	peak      int64
+	proofs    *Store // DF153: the store an authProofSet proves in, its bytes taken from authProofHeld; nil: a deep verify's pool
+	loaded    int64  // bytes of the pieces offered to put, each read from the store
 }
 
 type authPoolEnt struct {
@@ -124298,20 +124304,28 @@ func newAuthPiecePool(cap int64) *authPiecePool {
 func (p *authPiecePool) evictLocked() {
 	defer func() { p.peak = max(p.peak, p.used) }()
 	for p.used > p.cap {
-		l := &p.lru
-		if p.fused > p.cap/2 || l.Len() == 0 {
-			l = &p.flru
-		}
-		e := l.Front()
-		v := e.Value.(*authPoolEnt)
-		l.Remove(e)
-		if v.isFrame {
-			delete(p.frames, v.frame)
-			p.fused -= v.n
-		} else {
-			delete(p.at, v.sha)
-		}
-		p.used -= v.n
+		p.dropLocked()
+	}
+}
+
+// dropLocked drops the entry evictLocked's rule picks; there is one.
+func (p *authPiecePool) dropLocked() {
+	l := &p.lru
+	if p.fused > p.cap/2 || l.Len() == 0 {
+		l = &p.flru
+	}
+	e := l.Front()
+	v := e.Value.(*authPoolEnt)
+	l.Remove(e)
+	if v.isFrame {
+		delete(p.frames, v.frame)
+		p.fused -= v.n
+	} else {
+		delete(p.at, v.sha)
+	}
+	p.used -= v.n
+	if p.proofs != nil {
+		authProofHeld.Add(-v.n)
 	}
 }
 
@@ -124333,6 +124347,17 @@ func (p *authPiecePool) get(sha *[32]byte, n int64) []byte {
 	return nil
 }
 
+// lookup is get for a proof: a chunk that left the store since it was read is read again, and found missing.
+func (p *authPiecePool) lookup(sha *[32]byte, n int64) []byte {
+	d := p.get(sha, n)
+	if d != nil && p.proofs != nil {
+		if m, err := p.proofs.casStat(*sha); err != nil || m != n {
+			return nil
+		}
+	}
+	return d
+}
+
 // put keeps verified bytes, evicting the least recently used beyond cap.
 func (p *authPiecePool) put(sha *[32]byte, data []byte) {
 	if p == nil || int64(len(data)) > p.cap {
@@ -124343,15 +124368,33 @@ func (p *authPiecePool) put(sha *[32]byte, data []byte) {
 	if p.at[*sha] != nil {
 		return
 	}
+	p.loaded += int64(len(data))
+	if !p.reserveLocked(int64(len(data))) {
+		return
+	}
 	p.at[*sha] = p.lru.PushBack(&authPoolEnt{sha: *sha, data: data, n: int64(len(data))})
 	p.used += int64(len(data))
 	p.evictLocked()
 }
 
-// authFrameKey names one frame of one generation of a delta record.
+// reserveLocked takes n bytes for a new entry from what all proof sets may hold together, giving up entries of its own
+// for them; false: there is no room, the entry is not kept.
+func (p *authPiecePool) reserveLocked(n int64) bool {
+	if p.proofs == nil {
+		return true
+	}
+	for limit := verifyReuseBudget(); !reserveBudget(&authProofHeld, n, limit); p.dropLocked() {
+		if p.used == 0 || p.used+limit-authProofHeld.Load() < n {
+			return false // other sets hold too much of it: what is here stays
+		}
+	}
+	return true
+}
+
+// authFrameKey names one frame of a delta's program by what it is decoded from (authProgIdentity). A record's digest and
+// generation would not do for proofs: two unpublished candidates of one content carry the same ones (DF153).
 type authFrameKey struct {
-	sha   [32]byte
-	gen   uint64
+	prog  [32]byte
 	frame int32
 }
 
@@ -124400,7 +124443,7 @@ func (p *authPiecePool) loadFrame(k authFrameKey, decode func() (*xdProg, error)
 	p.mu.Lock()
 	delete(p.fly, k)
 	if f.err == nil && p.frames[k] == nil {
-		if n := f.p.size(); n <= p.cap {
+		if n := f.p.size(); n <= p.cap && p.reserveLocked(n) {
 			p.frames[k] = p.flru.PushBack(&authPoolEnt{frame: k, prog: f.p, n: n, isFrame: true})
 			p.used += n
 			p.fused += n
@@ -125218,6 +125261,52 @@ func (s *Store) authProveContext(runCtx context.Context, rec *authRecord, pins m
 }
 
 func (s *Store) authProveWithOutput(runCtx context.Context, rec *authRecord, pins map[[32]byte]*authRecord, probes int, output io.Writer) (fetched int64, probeFetched float64, err error) {
+	ps := s.newAuthProofSet()
+	defer ps.close()
+	return ps.prove(runCtx, rec, pins, probes, output)
+}
+
+// authProofSet proves the records one operation publishes: the changes of an optimizer pass, an imported closure or batch, a
+// migration (DF153). They mostly rest on the same few bases, and a proof alone decoded those over and over: on contents
+// whose blocks move (a 20 MB JSON catalogue) 10 to 33 times within one proof, and once more for every dependent.
+//
+// Shared, in one authPiecePool: chunks this set read from the store and checked against their digests, and frame
+// programs decoded from them, named by authProgIdentity, never by a record. Not shared: everything a proof concludes.
+// Each record is serialized, parsed and resolved again, every output byte is produced by its own program and hashed,
+// and the result is compared with the record's own digest. A candidate's own chunks are not in the pool before a
+// proof has read them back from the store; nothing an encoder, planner or serving cache holds gets in. A chunk used
+// again must still be in the store. A failed read or decode is not kept.
+//
+// The set ends with its operation, close gives its memory back. A set keeps at most half verifyReuseBudget (32 MiB,
+// less under a memory limit), all sets of the process together at most that budget: without room it decodes again,
+// as a proof always did, and waits for nobody. Safe for concurrent proofs.
+type authProofSet struct {
+	s    *Store
+	pool *authPiecePool
+}
+
+// authProofHeld counts the bytes the pools of all proof sets hold.
+var authProofHeld atomic.Int64
+
+func (s *Store) newAuthProofSet() *authProofSet {
+	ps := &authProofSet{s: s, pool: newAuthPiecePool(verifyReuseBudget() / 2)}
+	ps.pool.proofs = s
+	return ps
+}
+
+// close drops what the set keeps. The set can be used on, and closed again.
+func (ps *authProofSet) close() {
+	p := ps.pool
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for p.used > 0 {
+		p.dropLocked()
+	}
+}
+
+// prove is authProveWithOutput within the set. fetched leaves out what only a program the set already holds was read from.
+func (ps *authProofSet) prove(runCtx context.Context, rec *authRecord, pins map[[32]byte]*authRecord, probes int, output io.Writer) (fetched int64, probeFetched float64, err error) {
+	s := ps.s
 	if err := runCtx.Err(); err != nil {
 		return 0, 0, err
 	}
@@ -125237,6 +125326,7 @@ func (s *Store) authProveWithOutput(runCtx context.Context, rec *authRecord, pin
 		}
 	}
 	ctx.sizeForProof(rec.Size)
+	ctx.vp, ctx.fp = ps.pool, ps.pool
 	body, _, err := ctx.body(rec.SHA, 0, 1)
 	if err != nil {
 		return 0, 0, err
@@ -125278,7 +125368,8 @@ func (s *Store) authProveWithOutput(runCtx context.Context, rec *authRecord, pin
 	}
 	fetched = ctx.fetched
 	if probes > 0 {
-		// Cold probes: fresh context so decoded state is not shared.
+		// Cold probes: a fresh context, so that each counts all it fetches, whether or not the set still has it. A shared
+		// frame program would hide the chunks it is read from, and admission prices those: probes share chunks only.
 		var tot int64
 		rng := rand.New(rand.NewPCG(binary.LittleEndian.Uint64(rec.SHA[:8]), 7))
 		for i := 0; i < probes; i++ {
@@ -125286,6 +125377,7 @@ func (s *Store) authProveWithOutput(runCtx context.Context, rec *authRecord, pin
 				return 0, 0, err
 			}
 			pc := s.newAuthScanCtx()
+			pc.vp = ps.pool
 			pc.overlay, pc.ranged = ctx.overlay, true // priced with the served range reader
 			pb, _, perr := pc.body(rec.SHA, 0, 1)
 			if perr != nil {
@@ -125405,8 +125497,9 @@ type authMigrator struct {
 	wc           *authWinCache        // decoded sources and windows shared by this pass's planning readers
 	idx          *authIdxCache        // anchor indexes of bases, built once however many targets use them
 	rep          AuthReport
-	dryRep       bool // planning: representation candidates are built in memory, not staged (B7)
-	noManaged    bool // DF111: the global planner builds no stored-group DEX/CLR candidates
+	dryRep       bool          // planning: representation candidates are built in memory, not staged (B7)
+	noManaged    bool          // DF111: the global planner builds no stored-group DEX/CLR candidates
+	proofs       *authProofSet // of the records this migration publishes
 }
 
 // authIdxCache keeps the single-base anchor indexes of the most recently used bases within a byte budget: a base
@@ -125541,6 +125634,8 @@ func (s *Store) AuthorityMigrateContext(ctx context.Context, pol AuthPolicy) (Au
 	t0 := time.Now()
 	m := &authMigrator{ctx: ctx, s: s, pol: pol, objs: map[[32]byte]*authObj{}, refs: map[[32]byte]int{}, phys: map[[32]byte]int64{},
 		index: map[uint64][]int{}, sketch: map[int][]uint64{}, depth: map[int]int{}, repC: map[int]*authRepCand{}, groups: map[int]*AuthGroup{}, byKey: map[string][]int{}}
+	m.proofs = s.newAuthProofSet()
+	defer m.proofs.close()
 	m.rep.StorageCostModel = "recompressed"
 	if pol.PriceCurrentStorage {
 		m.rep.StorageCostModel = "current-packs"
@@ -126721,7 +126816,7 @@ func (m *authMigrator) commit(i int, o *authObj, rec *authRecord, pins []int, pl
 	if _, tiered := authTierLimits[pol.Tier]; pol.MaxReadAmp <= 0 && !(tiered && !pol.NoReadCost) {
 		probes = 2
 	}
-	_, probe, err := m.s.authProveContext(m.ctx, rec, pendingPins, probes)
+	_, probe, err := m.proofs.prove(m.ctx, rec, pendingPins, probes, nil)
 	if err != nil {
 		if ctxErr := m.ctx.Err(); ctxErr != nil {
 			return ctxErr
@@ -127644,6 +127739,8 @@ func (s *Store) applyAuthorityRebase(ctx context.Context, report *AuthRebaseRepo
 	if pin != nil {
 		pending[pin.SHA] = pin
 	}
+	proofs := s.newAuthProofSet()
+	defer proofs.close()
 	for _, target := range targets {
 		ps, err := s.authWritePieces(ctx, target.blob)
 		if err != nil {
@@ -127655,7 +127752,7 @@ func (s *Store) applyAuthorityRebase(ctx context.Context, report *AuthRebaseRepo
 		if err := authFaultAt("rebase-proof"); err != nil {
 			return err
 		}
-		_, amp, err := s.authProveContext(ctx, target.rec, pending, 8)
+		_, amp, err := proofs.prove(ctx, target.rec, pending, 8, nil)
 		if err != nil {
 			return err
 		}
@@ -128090,7 +128187,7 @@ const hookAuthImportRecord = "auth-import-record"
 // durable, then each record is proven by full reconstruction and published
 // bases-first. Records the destination already holds are kept.
 func (s *Store) ImportAuthorityClosure(r io.Reader) error {
-	return s.importAuthorityClosure(r, nil, nil, nil, nil, nil)
+	return s.importAuthorityClosure(r, nil, nil, nil, nil, nil, nil)
 }
 
 type authRecoveryLimit struct {
@@ -128103,7 +128200,11 @@ type authDerivedImport struct {
 	install func() error
 }
 
-func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyFrame func() error, repair map[[32]byte]authRecoveryLimit, verifyRoot func(*authRecord) error, derived *authDerivedImport) error {
+func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyFrame func() error, repair map[[32]byte]authRecoveryLimit, verifyRoot func(*authRecord) error, derived *authDerivedImport, proofs *authProofSet) error {
+	if proofs == nil {
+		proofs = s.newAuthProofSet()
+		defer proofs.close()
+	}
 	br := bufio.NewReaderSize(r, 1<<20)
 	h := sha256.New()
 	tr := io.TeeReader(br, h)
@@ -128262,7 +128363,7 @@ func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyF
 		if verifyRoot != nil && expected != nil && expected.SHA == rec.SHA {
 			err = verifyRoot(rec)
 		} else {
-			_, _, err = s.authProve(rec, 0)
+			_, _, err = proofs.prove(context.Background(), rec, nil, 0, nil)
 		}
 		if err != nil {
 			return fmt.Errorf("import closure: proof of %x failed: %w", rec.SHA[:6], err)
@@ -128380,7 +128481,7 @@ func (s *Store) recoverAuthorityFromPeer(bucket, key, peerVersion string, cfg sy
 		}
 		return nil
 	}
-	if err := s.importAuthorityClosure(reader, &xdBaseRef{SHA: sum, Size: local.man.TotalLength}, checkSize, limits, nil, nil); err != nil {
+	if err := s.importAuthorityClosure(reader, &xdBaseRef{SHA: sum, Size: local.man.TotalLength}, checkSize, limits, nil, nil, nil); err != nil {
 		return err
 	}
 	root, err := s.authLoad(sum)
@@ -131595,6 +131696,7 @@ type rgGraph struct {
 	disc        *DiscoveryStats
 	vops        map[int32]map[int32][]dwDcoreOp    // plain programs discovery verified (target -> base), reused by the encoder
 	preRank     map[int32][]rsCand                 // DF28: shortlists ranked ahead by warmVerify, taken by regionCands
+	preKey      map[int32][32]byte                 // DF153: shortlistKey of preRank's long rankings
 	preEst      map[[2]int32]rgPreEst              // DF28: (target, base) programs verified ahead, base-major
 	preOps      map[rgPreKey][]dwDcoreOp           // DF43: (target, base, locality) trial programs matched ahead, base-major
 	preTaken    int                                // DF43: trial programs memOptsPar took from preOps (tests)
@@ -132531,6 +132633,24 @@ func (e *rgEval) objective() float64 {
 	return j
 }
 
+// rgBelowSlack: rsum is kept by adding and subtracting, and its rounding must not cut a tie.
+const rgBelowSlack = 1e-3
+
+// storageCost is what objective charges besides reads (without JointPlacement).
+func (e *rgEval) storageCost() float64 {
+	p := e.g.pol
+	c := float64(e.bytes) + p.MigrationWeight*float64(e.writes)
+	if e.surv != nil {
+		c += p.SurvivorWeight * float64(e.surv.bytes)
+	}
+	return c
+}
+
+// storageBelow is false when storage alone reaches limit, whatever the reads cost: objectiveBelow would be +Inf.
+func (e *rgEval) storageBelow(limit float64) bool {
+	return e.g.pol.JointPlacement || e.storageCost() < limit+rgBelowSlack
+}
+
 // objectiveBelow is objective() when that is below limit, else +Inf. Read prices are not negative, so storage plus
 // the reads priced so far bounds the objective from below: a selection is given up as soon as that bound reaches
 // the limit, and the reads it left unpriced stay dirty (DF125: most combinations lose on storage alone).
@@ -132539,13 +132659,9 @@ func (e *rgEval) objectiveBelow(limit float64) float64 {
 	if p.JointPlacement || p.ReadWeight <= 0 && p.WholeWeight <= 0 {
 		return e.objective()
 	}
-	fixed := float64(e.bytes) + p.MigrationWeight*float64(e.writes)
-	if e.surv != nil {
-		fixed += p.SurvivorWeight * float64(e.surv.bytes)
-	}
-	const slack = 1e-3 // rsum is kept by adding and subtracting: its rounding must not cut a tie
+	fixed := e.storageCost()
 	for {
-		if fixed+p.ReadWeight*e.rsum+p.WholeWeight*e.wsum >= limit+slack {
+		if fixed+p.ReadWeight*e.rsum+p.WholeWeight*e.wsum >= limit+rgBelowSlack {
 			return math.Inf(1)
 		}
 		n := len(e.dirty)
@@ -134074,6 +134190,7 @@ func (g *rgGraph) generate(ctx context.Context) error {
 					}
 				}
 				clear(g.preRank)
+				clear(g.preKey)
 				clear(g.preEst)
 				clear(g.preOps)
 				clear(g.preProg)
@@ -134690,7 +134807,11 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 				pre[i][l] = rgProgOps(p, target, xs)
 			}
 		}
-		if pre[i] != nil && !slices.ContainsFunc(pre[i], func(o []dwDcoreOp) bool { return o == nil }) {
+		held := pre[i] != nil && !slices.ContainsFunc(pre[i], func(o []dwDcoreOp) bool { return o == nil })
+		if !held && j.sub == 'm' && g.vops[v][j.bases[0]] != nil { // DF153: verifyShortlist's program, which the trial takes first
+			held = !slices.ContainsFunc(g.pol.Locality, func(loc int) bool { return loc != g.verifyLocality() })
+		}
+		if held {
 			j.pre = pre[i]
 			g.preJobs.Add(1)
 			return // every trial was matched ahead: no index
@@ -136563,9 +136684,13 @@ func (e *rgEval) oracle(part []int32, limit int64) bool {
 	var rec func(k int)
 	rec = func(k int) {
 		if k == len(part) {
-			if j := e.objectiveBelow(bestJ); j < bestJ-1e-6 && e.feasibleAll(part) {
-				bestJ = j
-				copy(best, e.sel)
+			// DF153: storage alone first, then whether the combination is one at all, then its reads. Most combinations
+			// of a family are cycles, and pricing the reads of one walks its COPYs round and round to the depth limit.
+			if e.storageBelow(bestJ) && e.feasibleAll(part) {
+				if j := e.objectiveBelow(bestJ); j < bestJ-1e-6 {
+					bestJ = j
+					copy(best, e.sel)
+				}
 			}
 			return
 		}
@@ -137952,18 +138077,18 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
 	'C': "4887d97b0360177ef149f59035fe1c41e082e3d525570663ae94cf3a97e64775",
-	'D': "529a373c8787ba951f90198911d2877f9053d43ad355dd21bb616d9ceb7ebd36",
-	'E': "529a373c8787ba951f90198911d2877f9053d43ad355dd21bb616d9ceb7ebd36",
+	'D': "3b23575ce2688949cf1c21979f3fc7f265d45e143a776c8d295eb1a3847c6929",
+	'E': "3b23575ce2688949cf1c21979f3fc7f265d45e143a776c8d295eb1a3847c6929",
 	'F': "",
 	'H': "a3da43472523038cc10c7b8f6f5b478e5c4b925506b902c34c10e9af1a1c7def",
 	'J': "9a39b7fbb6efe27a79bc34c5d00baa5c49094fef4b9109099f26eda8265237d3",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "26b3dab830a9d288e1f8c01db616736a96a916fe2ab74bc007bd28f572d8b706",
-	'P': "26b3dab830a9d288e1f8c01db616736a96a916fe2ab74bc007bd28f572d8b706",
+	'O': "9466a3c88d22c074fd4503e2fd89156cce411664436ad238ae50aef2e99a415c",
+	'P': "9466a3c88d22c074fd4503e2fd89156cce411664436ad238ae50aef2e99a415c",
 	'R': "6508ef7e0906fe946c6442b29562dd6a130e1b1aa95d9cf25cf43b482c3004ab",
-	'S': "2018e1ee46c21673fd15acdea90b79b76111a0f705b10f2738d8791d61c7efa2",
+	'S': "0cd6e7e3852e44017c0915743101c753ff1a0fe0d57ff03fed8d5fc4f1cee6cf",
 	'Z': "",
 }
 
@@ -137973,7 +138098,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "2878f82e7f3288c17a20daa85521d36874ddfbf2149bf78a1c96c8276669fb13"
+const rgProducerSource = "e867508c51f4cf0652c525bdca1c77be8db96eedea15312d805b09fb8c1c6b8d"
 
 // END rgProducerSource
 
@@ -139168,6 +139293,8 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
 		return cmp.Or(cmp.Compare(e.depth(a), e.depth(b)), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
 	})
 	g.zn7Ahead(ctx, e, changed, isChanged)
+	proofs := s.newAuthProofSet()
+	defer proofs.close()
 	state := map[int32]string{}
 	setStatus := func(v int32, st string) {
 		state[v] = st
@@ -139377,7 +139504,7 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
 			return nil
 		}
 		if rec.Form != authFormPin {
-			if _, _, err := s.authProveContext(ctx, rec, nil, 2); err != nil {
+			if _, _, err := proofs.prove(ctx, rec, nil, 2, nil); err != nil {
 				if cerr := ctx.Err(); cerr != nil {
 					return cerr
 				}
@@ -139680,8 +139807,12 @@ func (g *rgGraph) winEncode(ctx context.Context, nd *rgNode, o *rgOpt, w *rgBlob
 // publish; a different envelope than the one priced is refused. It writes nothing (DF32: apply prepares
 // selected options concurrently with it; rep is nil there, which FastReencode never is).
 func (g *rgGraph) encodeBlob(ctx context.Context, nd *rgNode, o *rgOpt, rep *OptimizeReport) ([]byte, error) {
-	s := g.s
-	target, err := s.manifestBytes(nd.obj.man)
+	// DF153: planning read these contents, whole and verified, and may still hold them. What is encoded from them is
+	// compared with the plan's digest, and its proof reads the store.
+	source := func(n *rgNode) ([]byte, error) {
+		return g.wc.load(authWinKey{n.sha, 0, -1}, func() ([]byte, error) { return g.s.manifestBytes(n.obj.man) })
+	}
+	target, err := source(nd)
 	if err != nil {
 		return nil, err
 	}
@@ -139692,7 +139823,7 @@ func (g *rgGraph) encodeBlob(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opt
 		order = o.bases
 	}
 	for _, b := range order {
-		bb, err := s.manifestBytes(g.nodes[b].obj.man)
+		bb, err := source(g.nodes[b])
 		if err != nil {
 			return nil, err
 		}
@@ -141063,6 +141194,33 @@ type rsIndex struct {
 	shift uint8
 	feats [][]rsFeat
 	lvl   []uint8
+	sc    sync.Pool // of *rsScratch
+}
+
+// rsScratch is one ranking's working memory, by content; all zero between rankings.
+type rsScratch struct {
+	rare, common rsScores
+	slot         []int32
+}
+
+type rsScores struct {
+	s  []int64
+	at []int32 // the contents with a score
+}
+
+func (r *rsScores) add(u int32, w int64) {
+	if r.s[u] == 0 {
+		r.at = append(r.at, u)
+	}
+	r.s[u] += w
+}
+
+func (x *rsIndex) scratch() *rsScratch {
+	if sc, ok := x.sc.Get().(*rsScratch); ok {
+		return sc
+	}
+	n := len(x.feats)
+	return &rsScratch{rare: rsScores{s: make([]int64, n)}, common: rsScores{s: make([]int64, n)}, slot: make([]int32, n)}
 }
 
 func newRSIndex(p rsParams, feats [][]rsFeat, lvl []uint8) *rsIndex {
@@ -141157,7 +141315,9 @@ func (x *rsIndex) rank(v int32, size int64, ok func(int32) bool, extra []int32, 
 	}
 	lt := x.lvl[v]
 	pl := make([][]int32, len(tf))
-	rare, common := map[int32]int64{}, map[int32]int64{}
+	sc := x.scratch()
+	defer x.sc.Put(sc)
+	rare, common := &sc.rare, &sc.common
 	for i, f := range tf {
 		ps := x.postings(f.h)
 		pl[i] = ps
@@ -141168,26 +141328,28 @@ func (x *rsIndex) rank(v int32, size int64, ok func(int32) bool, extra []int32, 
 			}
 			w := int64(1) << max(lt, x.lvl[u])
 			if len(ps) <= x.p.Rare+1 {
-				rare[u] += w
+				rare.add(u, w)
 			} else if n++; n <= x.p.Rare {
-				common[u] += w
+				common.add(u, w)
 			} else {
 				break
 			}
 		}
 	}
-	type sc struct {
+	type scored struct {
 		u int32
 		s int64
 	}
-	top := func(m map[int32]int64, k int) []int32 {
-		var all []sc
-		for u, s := range m {
+	top := func(m *rsScores, k int) []int32 {
+		var all []scored
+		for _, u := range m.at {
 			if ok(u) {
-				all = append(all, sc{u, s})
+				all = append(all, scored{u, m.s[u]})
 			}
+			m.s[u] = 0
 		}
-		slices.SortFunc(all, func(a, b sc) int { return cmp.Or(cmp.Compare(b.s, a.s), cmp.Compare(a.u, b.u)) })
+		m.at = m.at[:0]
+		slices.SortFunc(all, func(a, b scored) int { return cmp.Or(cmp.Compare(b.s, a.s), cmp.Compare(a.u, b.u)) })
 		var out []int32
 		for _, c := range all[:min(len(all), k)] {
 			out = append(out, c.u)
@@ -141203,18 +141365,41 @@ func (x *rsIndex) rank(v int32, size int64, ok func(int32) bool, extra []int32, 
 	}
 	slices.Sort(short)
 	short = slices.Compact(short)
-	var out []rsCand
-	for _, u := range short {
+	cs := make([]rsCand, len(short))
+	for k, u := range short {
 		l := max(lt, x.lvl[u])
-		c := rsCand{u: u, bits: make([]uint64, (len(tf)+63)/64), w: int64(1) << l, lvl: l, share: share}
-		for i, f := range tf {
-			if f.lvl >= l && rsHolds(pl[i], u) {
-				c.bits[i/64] |= 1 << (i % 64)
-				c.cov += c.weight(i)
+		cs[k] = rsCand{u: u, bits: make([]uint64, (len(tf)+63)/64), w: int64(1) << l, lvl: l, share: share}
+		sc.slot[u] = int32(k + 1)
+	}
+	hold := func(k, i int) {
+		if c, bit := &cs[k], uint64(1)<<(i%64); tf[i].lvl >= c.lvl && c.bits[i/64]&bit == 0 {
+			c.bits[i/64] |= bit
+			c.cov += c.weight(i)
+		}
+	}
+	// DF153: one walk of a fingerprint's holders finds every shortlisted one among them; only a fingerprint that far
+	// more contents hold is searched for each. The versions of a history hold most fingerprints in common.
+	for i, ps := range pl {
+		if len(ps) > 8*len(short) {
+			for k, u := range short {
+				if rsHolds(ps, u) {
+					hold(k, i)
+				}
+			}
+			continue
+		}
+		for _, u := range ps {
+			if k := sc.slot[u]; k > 0 {
+				hold(int(k-1), i)
 			}
 		}
-		c.cov = min(c.cov, size)
-		if c.cov > 0 {
+	}
+	for _, u := range short {
+		sc.slot[u] = 0
+	}
+	out := cs[:0]
+	for _, c := range cs {
+		if c.cov = min(c.cov, size); c.cov > 0 {
 			out = append(out, c)
 		}
 	}
@@ -141355,9 +141540,12 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 	nd := g.nodes[v]
 	ds := g.disc
 	cands, ok := g.preRank[v]
+	key, known := g.preKey[v] // DF153: warmVerify asked for the shortlist of the same ranking
+	delete(g.preKey, v)
 	if ok {
 		delete(g.preRank, v)
 	} else {
+		known = false
 		cands = g.regionRank(v, byKey)
 	}
 	if len(cands) == 0 {
@@ -141378,7 +141566,10 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 		return g.verifyShortlist(m, v, cands)
 	}
 	// DF24: verification is a function of the target, its ranked candidates and their contents.
-	k := g.shortlistKey(v, cands)
+	k := key
+	if !known {
+		k = g.shortlistKey(v, cands)
+	}
 	if b := g.pc.get('D', k); b != nil {
 		if cs, ok := g.decodeCandSet(b); ok {
 			g.pc.st.ShortlistHits++
@@ -141418,6 +141609,7 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 	defer func() { g.disc.VerifySeconds += time.Since(t1).Seconds() }()
 	if g.preRank == nil {
 		g.preRank, g.preEst = map[int32][]rsCand{}, map[[2]int32]rgPreEst{}
+		g.preKey = map[int32][32]byte{}
 	}
 	if g.preOps == nil {
 		g.preOps, g.preFor, g.preProg = map[rgPreKey][]dwDcoreOp{}, map[int32][]int32{}, map[rgPreKey][]rgProgOp{}
@@ -141454,7 +141646,9 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 		}
 		var est *rgEstimates
 		if g.pc != nil && nd.canon == nil && !nd.deep {
-			if _, err := os.Stat(g.pc.path('D', g.shortlistKey(v, cands))); err == nil {
+			k := g.shortlistKey(v, cands)
+			g.preKey[v] = k
+			if _, err := os.Stat(g.pc.path('D', k)); err == nil {
 				continue // verifyShortlist will not run
 			}
 			est = g.estimates(v)
@@ -141610,60 +141804,81 @@ func (g *rgGraph) warmPass(m *authMigrator, prm dwDcoreParams, tables *dwDcoreTa
 	gaps := make([]int, len(bases))
 	rgParallel(len(bases), g.planWorkers(), func(i int) {
 		u := bases[i]
-		b, gap, err := m.load(g.nodes[u].obj.man)
-		if gap {
-			gaps[i]++
-		}
-		if err != nil {
-			return
-		}
-		if m.ctx != nil && m.ctx.Err() != nil {
-			return // generate returns the cancellation
-		}
-		cost := dwDcoreTableBytes(int64(len(b)), prm)
-		tables.admit(cost)
-		defer tables.release(cost)
-		buf := tables.take()
-		x, err := dwDcoreBuildIndexInto([][]byte{b}, prm, &buf)
-		if err != nil {
-			tables.give(buf)
-			return
-		}
-		defer func() { tables.give(x.table) }() // matching is done when this base's targets are: x is dropped
-		res[i], ok[i] = make([]rgPreEst, len(need[u])), make([]bool, len(need[u]))
-		for k, v := range need[u] {
-			target, gap, err := m.load(g.nodes[v].obj.man)
+		load := func(v int32) ([]byte, bool) {
+			b, gap, err := m.load(g.nodes[v].obj.man)
 			if gap {
 				gaps[i]++
 			}
-			if err != nil {
+			return b, err == nil
+		}
+		// DF153: the base is read and indexed when the first program has to be matched. With one locality, pass 2 needs
+		// none of either: all its programs are pass 1's.
+		var x *dwDcoreIndex
+		var cost int64
+		defer func() {
+			if x != nil {
+				tables.give(x.table) // matching is done when this base's targets are: x is dropped
+				tables.release(cost)
+			}
+		}()
+		index := func() bool {
+			if x != nil {
+				return true
+			}
+			b, ok := load(u)
+			if !ok || m.ctx != nil && m.ctx.Err() != nil { // generate returns the cancellation
+				return false
+			}
+			cost = dwDcoreTableBytes(int64(len(b)), prm)
+			tables.admit(cost)
+			buf := tables.take()
+			var err error
+			if x, err = dwDcoreBuildIndexInto([][]byte{b}, prm, &buf); err != nil {
+				x = nil
+				tables.give(buf)
+				tables.release(cost)
+				return false
+			}
+			return true
+		}
+		res[i], ok[i] = make([]rgPreEst, len(need[u])), make([]bool, len(need[u]))
+		for k, v := range need[u] {
+			if !index() {
+				return
+			}
+			target, got := load(v)
+			if !got {
 				continue
 			}
 			ops := x.MatchLocal(target, g.verifyLocality())
 			res[i][k], ok[i][k] = rgPreEst{dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est, ops}, true
 		}
-		tri[i], triEst[i] = make([][]dwDcoreOp, len(trial[u])*len(locs)), make([]int64, len(trial[u]))
+		trs := make([][]dwDcoreOp, len(trial[u])*len(locs))
+		triEst[i] = make([]int64, len(trial[u]))
 		for k, v := range trial[u] {
-			target, gap, err := m.load(g.nodes[v].obj.man)
-			if gap {
-				gaps[i]++
-			}
-			if err != nil {
-				continue
-			}
+			var target []byte
 			for l, loc := range locs {
-				var ops []dwDcoreOp
 				if pe, ok := g.preEst[[2]int32{v, u}]; ok && loc == g.verifyLocality() && need == nil {
-					ops = pe.ops // pass 2: the verify program of pass 1 (read only while workers run)
-				} else {
-					ops = x.MatchLocal(target, loc)
+					trs[k*len(locs)+l] = pe.ops // pass 2: the verify program of pass 1 (read only while workers run)
+					continue
 				}
-				tri[i][k*len(locs)+l] = ops
+				if !index() {
+					return
+				}
+				if target == nil {
+					var got bool
+					if target, got = load(v); !got {
+						break
+					}
+				}
+				ops := x.MatchLocal(target, loc)
+				trs[k*len(locs)+l] = ops
 				if loc == g.verifyLocality() {
 					triEst[i][k] = dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est
 				}
 			}
 		}
+		tri[i] = trs
 		if need != nil {
 			return
 		}

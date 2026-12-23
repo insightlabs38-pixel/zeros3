@@ -1,0 +1,70 @@
+//go:build df129lab
+
+package main
+
+// DF153 proof lab: proves every delta record of the finished store DF153_STORE, bases first, alone (both engines) and, where the
+// engine has df153Batch, as one set; the best CPU of five rounds (copy to the root, tag df129lab).
+
+import (
+	"cmp"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"syscall"
+	"testing"
+	"time"
+)
+
+var df153Batch func(s *Store, rs []*authRecord) error
+
+func TestDF153Proofs(t *testing.T) {
+	cpu := func() time.Duration {
+		var ru syscall.Rusage
+		syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+		return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+	}
+	s, err := openStoreWith(os.Getenv("DF153_STORE"), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	fs, err := s.authFiles()
+	mustOK(t, err)
+	var rs []*authRecord
+	var size int64
+	for _, f := range fs {
+		if r, _ := s.authLoad(f); r != nil && r.Form == authFormDelta {
+			rs, size = append(rs, r), size+r.Size
+		}
+	}
+	slices.SortFunc(rs, func(a, b *authRecord) int {
+		return cmp.Or(cmp.Compare(a.Depth, b.Depth), slices.Compare(a.SHA[:], b.SHA[:]))
+	})
+	alone := func(s *Store, rs []*authRecord) error {
+		for _, r := range rs {
+			if _, _, err := s.authProve(r, 0); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	for _, x := range []struct {
+		name string
+		f    func(*Store, []*authRecord) error
+	}{{"alone", alone}, {"batch", df153Batch}} {
+		if x.f == nil {
+			continue
+		}
+		best := time.Hour
+		var a, b runtime.MemStats
+		for range 5 {
+			runtime.GC()
+			runtime.ReadMemStats(&a)
+			c := cpu()
+			mustOK(t, x.f(s, rs))
+			best = min(best, cpu()-c)
+			runtime.ReadMemStats(&b)
+		}
+		fmt.Printf("PROOFS %-14s %-6s %-5s records %3d %7.1f MB cpu %7.1f ms %6.2f ms/MB alloc %6.0f MB\n", filepath.Base(os.Getenv("DF153_STORE")), os.Getenv("ARM"), x.name, len(rs), float64(size)/1e6, best.Seconds()*1e3, best.Seconds()*1e9/float64(size), float64(b.TotalAlloc-a.TotalAlloc)/1e6)
+	}
+}

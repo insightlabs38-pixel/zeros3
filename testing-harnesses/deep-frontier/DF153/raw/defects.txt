@@ -1,0 +1,10 @@
+Planted defects (code/mut.py: one edit of zeros3.go each, then TestDF153*):
+candidate-key         program found by content digest instead of program identity   ProofSetProvesEachRecord
+no-presence-check     a held chunk is used although the store lost it               ProofSetMissingChunk
+probe-frames          probes take shared programs and miss chunks they should count ProofSetReadsOnce (missed until the test compared with a set that holds nothing)
+held-leak             budget not given back                                         ReadsOnce, ProvesEachRecord, Concurrent
+no-output-digest      output digest not compared                                    ProofSetProvesEachRecord
+no-process-budget     sets ignore each other                                        ReadsOnce, ProvesEachRecord, Concurrent
+rank-no-search        long posting lists skipped                                    RankEqualsReference
+oracle-no-feasible    infeasible combination kept                                   OracleChecksFirst
+oracle-prices-first   reads priced before feasibility                               OracleChecksFirst
