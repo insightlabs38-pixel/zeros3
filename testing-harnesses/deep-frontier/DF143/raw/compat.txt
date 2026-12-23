@@ -1,0 +1,18 @@
+appended 4052632 bytes to s3://b/log in 579 requests: size 4052632, ETag "610595b780a8cfb026269d420b18c11f"
+new writes, new reads: same
+old verify -deep rc 0
+old server reads it: same
+zeros3: append: the server does not announce appends (append_write_offset); it would replace the object, so nothing was sent
+new client on old server: rc 1
+native path on old server:
+{"code":"UnknownOperation","message":"unknown ZeroS3 sync extension operation"} HTTP 404
+object after both: unchanged
+S3 header on old server:
+ HTTP 200
+old gc -apply rc 0
+old compact rc 0
+old repack -apply -recompress rc 0
+old verify -deep after maintenance rc 0
+appended 4052632 bytes to s3://b/log in 16 requests: size 8105264, ETag "524497b7c743ebd688127ca12ddba288"
+new appends to the store old maintained: same
+new verify -deep rc 0
