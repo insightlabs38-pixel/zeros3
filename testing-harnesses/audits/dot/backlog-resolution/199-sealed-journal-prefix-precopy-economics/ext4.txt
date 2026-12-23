@@ -1,0 +1,37 @@
+=== RUN   TestBacklogSeal199CopyCost
+=== RUN   TestBacklogSeal199CopyCost/2048
+    zeros3_backlog_seal199_test.go:44: frames=1024 seal={SealedBefore:0 SealedEnd:159765 Segments:1 NewSegments:1 NewLogical:159765 NewStored:92138 HistoryStored:92138 Punched:true PunchDeferred: LogAllocBefore:163840 LogAllocAfter:4096 Reason:}
+    zeros3_backlog_seal199_test.go:44: frames=2048 seal={SealedBefore:159765 SealedEnd:367300 Segments:2 NewSegments:1 NewLogical:207535 NewStored:123926 HistoryStored:216064 Punched:true PunchDeferred: LogAllocBefore:208896 LogAllocAfter:4096 Reason:}
+    zeros3_backlog_seal199_test.go:95: frames=2048 journal_segment_bytes=216064 pack_bytes=0 files=2
+    zeros3_backlog_seal199_test.go:123: frames=2048 rep=0 precopy=4.677047ms copied=216064 verified=216064
+    zeros3_backlog_seal199_test.go:129: frames=2048 rep=0 pre=true critical_wall=1.64946ms copied=0 reused=216064 source_read=216064 verified=216064
+    zeros3_backlog_seal199_test.go:129: frames=2048 rep=0 pre=false critical_wall=3.787746ms copied=216064 reused=0 source_read=216064 verified=216064
+    zeros3_backlog_seal199_test.go:129: frames=2048 rep=1 pre=false critical_wall=3.077488ms copied=216064 reused=0 source_read=216064 verified=216064
+    zeros3_backlog_seal199_test.go:123: frames=2048 rep=1 precopy=3.314546ms copied=216064 verified=216064
+    zeros3_backlog_seal199_test.go:129: frames=2048 rep=1 pre=true critical_wall=1.352412ms copied=0 reused=216064 source_read=216064 verified=216064
+    zeros3_backlog_seal199_test.go:123: frames=2048 rep=2 precopy=2.580344ms copied=216064 verified=216064
+    zeros3_backlog_seal199_test.go:129: frames=2048 rep=2 pre=true critical_wall=1.204708ms copied=0 reused=216064 source_read=216064 verified=216064
+    zeros3_backlog_seal199_test.go:129: frames=2048 rep=2 pre=false critical_wall=3.339404ms copied=216064 reused=0 source_read=216064 verified=216064
+    zeros3_backlog_seal199_test.go:129: frames=2048 rep=3 pre=false critical_wall=3.722492ms copied=216064 reused=0 source_read=216064 verified=216064
+    zeros3_backlog_seal199_test.go:123: frames=2048 rep=3 precopy=4.211345ms copied=216064 verified=216064
+    zeros3_backlog_seal199_test.go:129: frames=2048 rep=3 pre=true critical_wall=956.994µs copied=0 reused=216064 source_read=216064 verified=216064
+=== RUN   TestBacklogSeal199CopyCost/8192
+    zeros3_backlog_seal199_test.go:44: frames=4096 seal={SealedBefore:0 SealedEnd:782450 Segments:1 NewSegments:1 NewLogical:782450 NewStored:463294 HistoryStored:463294 Punched:true PunchDeferred: LogAllocBefore:786432 LogAllocAfter:4096 Reason:}
+    zeros3_backlog_seal199_test.go:44: frames=8192 seal={SealedBefore:782450 SealedEnd:1612867 Segments:2 NewSegments:1 NewLogical:830417 NewStored:494470 HistoryStored:957764 Punched:true PunchDeferred: LogAllocBefore:831488 LogAllocAfter:4096 Reason:}
+    zeros3_backlog_seal199_test.go:95: frames=8192 journal_segment_bytes=957764 pack_bytes=0 files=2
+    zeros3_backlog_seal199_test.go:123: frames=8192 rep=0 precopy=21.254384ms copied=957764 verified=957764
+    zeros3_backlog_seal199_test.go:129: frames=8192 rep=0 pre=true critical_wall=3.674457ms copied=0 reused=957764 source_read=957764 verified=957764
+    zeros3_backlog_seal199_test.go:129: frames=8192 rep=0 pre=false critical_wall=21.359222ms copied=957764 reused=0 source_read=957764 verified=957764
+    zeros3_backlog_seal199_test.go:129: frames=8192 rep=1 pre=false critical_wall=5.869211ms copied=957764 reused=0 source_read=957764 verified=957764
+    zeros3_backlog_seal199_test.go:123: frames=8192 rep=1 precopy=6.510397ms copied=957764 verified=957764
+    zeros3_backlog_seal199_test.go:129: frames=8192 rep=1 pre=true critical_wall=3.454059ms copied=0 reused=957764 source_read=957764 verified=957764
+    zeros3_backlog_seal199_test.go:123: frames=8192 rep=2 precopy=5.468525ms copied=957764 verified=957764
+    zeros3_backlog_seal199_test.go:129: frames=8192 rep=2 pre=true critical_wall=2.916718ms copied=0 reused=957764 source_read=957764 verified=957764
+    zeros3_backlog_seal199_test.go:129: frames=8192 rep=2 pre=false critical_wall=6.713599ms copied=957764 reused=0 source_read=957764 verified=957764
+    zeros3_backlog_seal199_test.go:129: frames=8192 rep=3 pre=false critical_wall=3.447349ms copied=957764 reused=0 source_read=957764 verified=957764
+    zeros3_backlog_seal199_test.go:123: frames=8192 rep=3 precopy=4.462427ms copied=957764 verified=957764
+    zeros3_backlog_seal199_test.go:129: frames=8192 rep=3 pre=true critical_wall=3.409802ms copied=0 reused=957764 source_read=957764 verified=957764
+--- PASS: TestBacklogSeal199CopyCost (17.24s)
+    --- PASS: TestBacklogSeal199CopyCost/2048 (5.25s)
+    --- PASS: TestBacklogSeal199CopyCost/8192 (11.99s)
+PASS
