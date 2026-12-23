@@ -1,0 +1,35 @@
+=== RUN   TestBacklogRowRecord133
+=== RUN   TestBacklogRowRecord133/liblas-autzen-control-28.bin
+    zeros3_backlog_rowrecord133_test.go:356: trial=false records=1 wrappers=0 pack=2745 directory=75 total=2820 encodeCPU=2.949ms encodeWall=1.883753ms verifyCPU=26µs rangeCPU=2.464ms whole=b3f887e4b6a239a08b314c2ffb7f925b6b193718be344bc7a9b5e51c607b5fb0
+    zeros3_backlog_rowrecord133_test.go:357: trial=true records=1 wrappers=0 pack=2745 directory=75 total=2820 encodeCPU=214µs encodeWall=153.882µs verifyCPU=22µs rangeCPU=616µs whole=b3f887e4b6a239a08b314c2ffb7f925b6b193718be344bc7a9b5e51c607b5fb0
+=== RUN   TestBacklogRowRecord133/pdal-autzen-real-dev-34.bin
+    zeros3_backlog_rowrecord133_test.go:353: stride=34 fields=[6 4 4 2 4 8 6] analysisCPU=1.46359s wall=1.428469785s
+    zeros3_backlog_rowrecord133_test.go:356: trial=false records=65 wrappers=0 pack=1607863 directory=2381 total=1610244 encodeCPU=700.169ms encodeWall=685.318143ms verifyCPU=19.016ms rangeCPU=8.615ms whole=33476d67e89de18cca1bc7b29f4c125095e68a5af683bccc3a7ac02ff96b6ac4
+    zeros3_backlog_rowrecord133_test.go:357: trial=true records=65 wrappers=64 pack=824908 directory=4429 total=829337 encodeCPU=2.05676s encodeWall=1.890996746s verifyCPU=55.554ms rangeCPU=20.533ms whole=33476d67e89de18cca1bc7b29f4c125095e68a5af683bccc3a7ac02ff96b6ac4
+=== RUN   TestBacklogRowRecord133/pdal-autzen-real-hold-34.bin
+    zeros3_backlog_rowrecord133_test.go:353: stride=34 fields=[8 4 3 1 4 8 6] analysisCPU=992.588ms wall=977.981014ms
+    zeros3_backlog_rowrecord133_test.go:356: trial=false records=45 wrappers=0 pack=1505164 directory=1662 total=1506826 encodeCPU=1.223426s encodeWall=1.091957941s verifyCPU=22.561ms rangeCPU=16.82ms whole=045f1030e856e97985305bebe82e6a9c06ca6c1c4147e39242b7b04023d4feaa
+    zeros3_backlog_rowrecord133_test.go:357: trial=true records=45 wrappers=45 pack=763069 directory=3102 total=766171 encodeCPU=1.162421s encodeWall=1.142261324s verifyCPU=31.252ms rangeCPU=21.427ms whole=045f1030e856e97985305bebe82e6a9c06ca6c1c4147e39242b7b04023d4feaa
+=== RUN   TestBacklogRowRecord133/pdal-color-control-34.bin
+    zeros3_backlog_rowrecord133_test.go:356: trial=false records=1 wrappers=0 pack=18232 directory=77 total=18309 encodeCPU=9.881ms encodeWall=7.233315ms verifyCPU=146µs rangeCPU=5.935ms whole=0717948a72e6bf719db8d96ded1e76b760d73fb683347ebe3dd603832e3d5015
+    zeros3_backlog_rowrecord133_test.go:357: trial=true records=1 wrappers=0 pack=18232 directory=77 total=18309 encodeCPU=7.462ms encodeWall=6.155752ms verifyCPU=143µs rangeCPU=4.722ms whole=0717948a72e6bf719db8d96ded1e76b760d73fb683347ebe3dd603832e3d5015
+=== RUN   TestBacklogRowRecord133/pdal-liblas-test-real-dev-28.bin
+    zeros3_backlog_rowrecord133_test.go:353: stride=28 fields=[12 2 6 8] analysisCPU=1.420946s wall=1.39280635s
+    zeros3_backlog_rowrecord133_test.go:356: trial=false records=55 wrappers=0 pack=1438430 directory=2021 total=1440451 encodeCPU=404.734ms encodeWall=400.609475ms verifyCPU=19.868ms rangeCPU=6.622ms whole=f91bd96f557e0a579c4292338fed4212e7c70b6ec23b85edb8a425576acd5781
+    zeros3_backlog_rowrecord133_test.go:357: trial=true records=55 wrappers=54 pack=689598 directory=3749 total=693347 encodeCPU=708.32ms encodeWall=701.390762ms verifyCPU=23.247ms rangeCPU=8.678ms whole=f91bd96f557e0a579c4292338fed4212e7c70b6ec23b85edb8a425576acd5781
+=== RUN   TestBacklogRowRecord133/pdal-liblas-test-real-hold-28.bin
+    zeros3_backlog_rowrecord133_test.go:353: stride=28 fields=[4 12 4 8] analysisCPU=1.28728s wall=1.228109755s
+    zeros3_backlog_rowrecord133_test.go:356: trial=false records=39 wrappers=0 pack=1378646 directory=1446 total=1380092 encodeCPU=521.874ms encodeWall=506.347334ms verifyCPU=19.297ms rangeCPU=13.372ms whole=ee0d853f4a8194758a1de6a868c263f0546f2f53d8f94159887c7640bad9c232
+    zeros3_backlog_rowrecord133_test.go:357: trial=true records=39 wrappers=39 pack=729434 directory=2694 total=732128 encodeCPU=1.317291s encodeWall=1.269588521s verifyCPU=40.069ms rangeCPU=14.774ms whole=ee0d853f4a8194758a1de6a868c263f0546f2f53d8f94159887c7640bad9c232
+=== RUN   TestBacklogRowRecord133/pdal-utm-control-34.bin
+    zeros3_backlog_rowrecord133_test.go:356: trial=false records=1 wrappers=0 pack=182 directory=73 total=255 encodeCPU=79µs encodeWall=67.081µs verifyCPU=6µs rangeCPU=110µs whole=0ac02f6e1630df3e07f9918b7a4462cf177fdc52b976bc7dfe0579d98a276392
+    zeros3_backlog_rowrecord133_test.go:357: trial=true records=1 wrappers=0 pack=182 directory=73 total=255 encodeCPU=730µs encodeWall=435.939µs verifyCPU=4µs rangeCPU=137µs whole=0ac02f6e1630df3e07f9918b7a4462cf177fdc52b976bc7dfe0579d98a276392
+--- PASS: TestBacklogRowRecord133 (13.32s)
+    --- PASS: TestBacklogRowRecord133/liblas-autzen-control-28.bin (0.01s)
+    --- PASS: TestBacklogRowRecord133/pdal-autzen-real-dev-34.bin (4.16s)
+    --- PASS: TestBacklogRowRecord133/pdal-autzen-real-hold-34.bin (3.36s)
+    --- PASS: TestBacklogRowRecord133/pdal-color-control-34.bin (0.02s)
+    --- PASS: TestBacklogRowRecord133/pdal-liblas-test-real-dev-28.bin (2.59s)
+    --- PASS: TestBacklogRowRecord133/pdal-liblas-test-real-hold-28.bin (3.16s)
+    --- PASS: TestBacklogRowRecord133/pdal-utm-control-34.bin (0.00s)
+PASS

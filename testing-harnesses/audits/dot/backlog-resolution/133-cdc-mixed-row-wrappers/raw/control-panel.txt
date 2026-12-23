@@ -1,0 +1,19 @@
+=== RUN   TestBacklogRowRecord133Controls
+=== RUN   TestBacklogRowRecord133Controls/ersst-sst-hold-4-180.bin
+    zeros3_backlog_rowrecord133_test.go:391: trial=false records=11 wrappers=0 pack=464017 directory=437 total=464454 encodeCPU=63.946ms encodeWall=61.544692ms verifyCPU=4.444ms rangeCPU=11.362ms whole=4e14022baf6dab5432d9419fbd473c39845e69b2b68be50b6d810e62d00e3321
+    zeros3_backlog_rowrecord133_test.go:392: trial=true records=11 wrappers=4 pack=452257 directory=565 total=452822 encodeCPU=255.304ms encodeWall=249.666065ms verifyCPU=7.427ms rangeCPU=19.692ms whole=4e14022baf6dab5432d9419fbd473c39845e69b2b68be50b6d810e62d00e3321
+=== RUN   TestBacklogRowRecord133Controls/6a8f18084021014b79f5b379c56c77554baa746e.go.txt
+    zeros3_backlog_rowrecord133_test.go:391: trial=false records=16 wrappers=0 pack=313715 directory=617 total=314332 encodeCPU=183.548ms encodeWall=178.468523ms verifyCPU=6.02ms rangeCPU=10.168ms whole=a32e5391d7670a2e5cd8b5dff074deb4944d2acd26ecff5609529a0fca5cc9e3
+    zeros3_backlog_rowrecord133_test.go:392: trial=true records=16 wrappers=0 pack=313715 directory=617 total=314332 encodeCPU=163.36ms encodeWall=160.405793ms verifyCPU=4.843ms rangeCPU=6.784ms whole=a32e5391d7670a2e5cd8b5dff074deb4944d2acd26ecff5609529a0fca5cc9e3
+=== RUN   TestBacklogRowRecord133Controls/charset_normalizer-3.5.2-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+    zeros3_backlog_rowrecord133_test.go:391: trial=false records=5 wrappers=0 pack=271525 directory=221 total=271746 encodeCPU=2.867ms encodeWall=2.715248ms verifyCPU=556µs rangeCPU=2.544ms whole=8a893cc101149f80a653f82062ebc95b34525a2614382e1da5458fe7c6997249
+    zeros3_backlog_rowrecord133_test.go:392: trial=true records=5 wrappers=0 pack=271525 directory=221 total=271746 encodeCPU=2.287ms encodeWall=2.076664ms verifyCPU=534µs rangeCPU=2.765ms whole=8a893cc101149f80a653f82062ebc95b34525a2614382e1da5458fe7c6997249
+=== RUN   TestBacklogRowRecord133Controls/uniform
+    zeros3_backlog_rowrecord133_test.go:409: trial=false records=15 wrappers=0 pack=1049676 directory=580 total=1050256 encodeCPU=8.803ms encodeWall=5.486166ms verifyCPU=2.464ms rangeCPU=7.928ms whole=a54f0a32b37b9a849915770038fa38c68cf841a052431b44f9971a74fb317c63
+    zeros3_backlog_rowrecord133_test.go:410: trial=true records=15 wrappers=0 pack=1049676 directory=580 total=1050256 encodeCPU=14.902ms encodeWall=12.093158ms verifyCPU=2.337ms rangeCPU=4.668ms whole=a54f0a32b37b9a849915770038fa38c68cf841a052431b44f9971a74fb317c63
+--- PASS: TestBacklogRowRecord133Controls (0.93s)
+    --- PASS: TestBacklogRowRecord133Controls/ersst-sst-hold-4-180.bin (0.46s)
+    --- PASS: TestBacklogRowRecord133Controls/6a8f18084021014b79f5b379c56c77554baa746e.go.txt (0.39s)
+    --- PASS: TestBacklogRowRecord133Controls/charset_normalizer-3.5.2-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (0.02s)
+    --- PASS: TestBacklogRowRecord133Controls/uniform (0.06s)
+PASS
