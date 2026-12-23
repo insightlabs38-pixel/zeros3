@@ -2,3 +2,6 @@
 # references, loose packing, tiers, remote cleaning, plan cache, producer sums, and DF155's own.
 normal:                     110 pass, 11 skip (benchmarks and labs without their variables), 0 fail; 143 s beside the other mode
 ZEROS3_G1_RETIRE_ALL=1:     110 pass, 11 skip, 0 fail; 157 s
+race build:                 the DF155 tests, TestDF72CompressWhileServing, TestDF83CompressOnlyPassYieldsToForeground, TestDF137MergesRepeatingPacks: pass, no race
+FuzzDF155Ledger, 40 s:      293,000 inputs with valid checksums, 0 fail. (A first target that wrote files ran 6 inputs in 40 s and proves nothing; replaced.)
+After these: the planner bar and a split of the ledger's reader; the DF45, DF128, DF129 and DF155 tests pass on the later engine.

@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/binary"
 	"fmt"
+	"hash/crc32"
 	"math"
 	"math/rand/v2"
 	"os"
@@ -466,22 +467,28 @@ func TestDF155LedgerFile(t *testing.T) {
 	}
 }
 
+// FuzzDF155Ledger parses frames whose checksum holds: the counts kept agree with what was read and nothing larger than the file is allocated.
 func FuzzDF155Ledger(f *testing.F) {
-	root := f.TempDir()
-	df155Ledger(2, 5, 4).save(root)
-	b, _ := os.ReadFile(filepath.Join(root, rgPlanCacheDir, packFactsFile))
-	f.Add(b)
-	f.Fuzz(func(t *testing.T, b []byte) {
-		p := filepath.Join(t.TempDir(), "x")
-		mustOK(t, os.WriteFile(p, b, 0o600))
-		l := &packLedger{m: map[string]*packFact{}, dirty: map[string]bool{}}
-		l.load(p)
-		n := 0
-		for _, f := range l.m {
-			n += len(f.segs)
+	l := df155Ledger(2, 3, 4)
+	for id, x := range l.m {
+		f.Add(l.frame(id, x, true)[8:], l.frame(id, x, false)[8:])
+	}
+	f.Fuzz(func(t *testing.T, a, b []byte) {
+		file := []byte(packFactsMagic)
+		for _, p := range [][]byte{a, b, a} {
+			file = binary.LittleEndian.AppendUint32(file, uint32(len(p)))
+			file = binary.LittleEndian.AppendUint32(file, crc32.Checksum(p, castagnoliTable))
+			file = append(file, p...)
 		}
-		if n != l.segs || 13*n > len(b) {
-			t.Fatalf("%d segments, %d counted, from %d bytes", n, l.segs, len(b))
+		l := &packLedger{m: map[string]*packFact{}, dirty: map[string]bool{}}
+		l.read(file)
+		n := 0
+		for id, x := range l.m {
+			n += len(x.segs)
+			l.frame(id, x, true)
+		}
+		if n != l.segs || 13*n > len(file) {
+			t.Fatalf("%d segments, %d counted, from %d bytes", n, l.segs, len(file))
 		}
 	})
 }
