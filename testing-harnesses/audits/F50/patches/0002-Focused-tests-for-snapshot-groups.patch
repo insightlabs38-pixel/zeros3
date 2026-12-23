@@ -1,0 +1,360 @@
+From e615664e70d4bed7e0864e8b6ead6ded540e6a30 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Wed, 23 Dec 2026 05:44:51 +0000
+Subject: [PATCH 2/3] Focused tests for snapshot groups
+
+One position under a cross-bucket writer (exact journal sequence), prefix
+scopes, refusals, a crash between members, a failed publication, and the
+client's discovery check.
+---
+ zeros3_f50_test.go | 338 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 338 insertions(+)
+ create mode 100644 zeros3_f50_test.go
+
+diff --git a/zeros3_f50_test.go b/zeros3_f50_test.go
+new file mode 100644
+index 000000000..640fbddb9
+--- /dev/null
++++ b/zeros3_f50_test.go
+@@ -0,0 +1,338 @@
++package main
++
++// F50: snapshot groups capture several bucket/prefix scopes at one journal position.
++
++import (
++	"crypto/md5"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"io"
++	"net/http"
++	"net/http/httptest"
++	"os"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"sync"
++	"testing"
++)
++
++type f50Lab struct {
++	t      *testing.T
++	store  *Store
++	ts     *httptest.Server
++	signer testSigner
++}
++
++func newF50Lab(t *testing.T, buckets ...string) *f50Lab {
++	t.Helper()
++	store, err := OpenStore(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { store.Close() })
++	srv, signer := newTestServerAndSignerFor(t, store)
++	ts := httptest.NewServer(srv)
++	t.Cleanup(ts.Close)
++	l := &f50Lab{t: t, store: store, ts: ts, signer: signer}
++	for _, b := range buckets {
++		if err := doCreateBucket(t, ts.Client(), ts.URL, signer, b); err != nil {
++			t.Fatal(err)
++		}
++	}
++	return l
++}
++
++func (l *f50Lab) put(bucket, key, body string) {
++	resp := doSignedRequest(l.t, l.ts.Client(), l.ts.URL, l.signer, http.MethodPut, "/"+bucket+"/"+key, []byte(body), nil)
++	io.Copy(io.Discard, resp.Body)
++	resp.Body.Close()
++	if resp.StatusCode != http.StatusOK {
++		l.t.Errorf("PUT %s/%s: %d", bucket, key, resp.StatusCode)
++	}
++}
++
++func (l *f50Lab) group(scopes ...snapshotCreateRequest) (int, snapshotGroupResponse, string) {
++	body, _ := json.Marshal(snapshotGroupRequest{Scopes: scopes})
++	resp := doSignedRequest(l.t, l.ts.Client(), l.ts.URL, l.signer, http.MethodPost, zeros3SnapshotGroupPath, body, map[string]string{"Content-Type": "application/json"})
++	defer resp.Body.Close()
++	b, _ := io.ReadAll(resp.Body)
++	var g snapshotGroupResponse
++	if resp.StatusCode == http.StatusOK {
++		if err := json.Unmarshal(b, &g); err != nil {
++			l.t.Fatal(err)
++		}
++	}
++	return resp.StatusCode, g, string(b)
++}
++
++func f50SnapshotFiles(t *testing.T, store *Store) int {
++	t.Helper()
++	es, err := os.ReadDir(filepath.Join(store.root, "snapshots"))
++	if err != nil && !os.IsNotExist(err) {
++		t.Fatal(err)
++	}
++	return len(es)
++}
++
++// Every group shows one journal position: a writer that puts a/k=i and then b/k=i is never seen
++// with b ahead of a, or a ahead by more than its one write in flight, and the reported sequence
++// names exactly the writes the members hold.
++func TestF50SnapshotGroupOnePosition(t *testing.T) {
++	l := newF50Lab(t, "a", "b")
++	const n = 300
++	byETag := map[string]int{"": 0}
++	for i := 1; i <= n; i++ {
++		m := md5.Sum([]byte(strconv.Itoa(i)))
++		byETag[hex.EncodeToString(m[:])] = i
++	}
++	value := func(id string) int {
++		d, err := l.store.readSnapshot(id)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if len(d.Entries) == 0 {
++			return 0
++		}
++		v, ok := byETag[strings.Trim(d.Entries[0].ETag, `"`)]
++		if !ok || len(d.Entries) != 1 {
++			t.Fatalf("snapshot %s: unexpected entries %+v", id, d.Entries)
++		}
++		return v
++	}
++	var wg sync.WaitGroup
++	wg.Add(1)
++	go func() {
++		defer wg.Done()
++		for i := 1; i <= n; i++ {
++			l.put("a", "k", strconv.Itoa(i))
++			l.put("b", "k", strconv.Itoa(i))
++		}
++	}()
++	groups := 0
++	done := make(chan struct{})
++	go func() { wg.Wait(); close(done) }()
++	for running := true; running; {
++		select {
++		case <-done:
++			running = false
++		default:
++		}
++		st, g, body := l.group(snapshotCreateRequest{Bucket: "a"}, snapshotCreateRequest{Bucket: "b"})
++		if st != http.StatusOK {
++			t.Fatalf("group: %d %s", st, body)
++		}
++		if len(g.Snapshots) != 2 || g.Snapshots[0].SourceBucket != "a" || g.Snapshots[1].SourceBucket != "b" {
++			t.Fatalf("group members: %+v", g.Snapshots)
++		}
++		va, vb := value(g.Snapshots[0].SnapshotID), value(g.Snapshots[1].SnapshotID)
++		puts := int(g.JournalSeq) - 2 // two bucket creations come first
++		if va != (puts+1)/2 || vb != puts/2 {
++			t.Fatalf("group at journal seq %d shows a=%d b=%d; want a=%d b=%d", g.JournalSeq, va, vb, (puts+1)/2, puts/2)
++		}
++		groups++
++	}
++	if groups < 2 {
++		t.Fatalf("only %d groups overlapped the writer", groups)
++	}
++	if got := f50SnapshotFiles(t, l.store); got != 2*groups {
++		t.Fatalf("%d descriptor files, want %d", got, 2*groups)
++	}
++	t.Logf("%d groups, every one at one journal position", groups)
++}
++
++// Prefix scopes, ordinary members: each member is a normal snapshot of its own scope.
++func TestF50SnapshotGroupScopesAreOrdinarySnapshots(t *testing.T) {
++	l := newF50Lab(t, "a", "b")
++	for _, k := range []string{"x/1", "x/2", "y/1"} {
++		l.put("a", k, "a-"+k)
++	}
++	l.put("b", "z", "b-z")
++	st, g, body := l.group(snapshotCreateRequest{Bucket: "a", Prefix: "/x/"}, snapshotCreateRequest{Bucket: "a", Prefix: "y"}, snapshotCreateRequest{Bucket: "b"})
++	if st != http.StatusOK {
++		t.Fatalf("group: %d %s", st, body)
++	}
++	want := []struct {
++		bucket, prefix string
++		keys           []string
++	}{{"a", "x", []string{"x/1", "x/2"}}, {"a", "y", []string{"y/1"}}, {"b", "", []string{"z"}}}
++	if g.StoreID == "" || g.StoreID != l.store.formatSnapshot().StoreID {
++		t.Fatalf("store id %q", g.StoreID)
++	}
++	for i, w := range want {
++		s := g.Snapshots[i]
++		if s.SourceBucket != w.bucket || s.SourcePrefix != w.prefix || s.ObjectCount != len(w.keys) {
++			t.Fatalf("member %d: %+v, want %+v", i, s, w)
++		}
++		d, err := l.store.readSnapshot(s.SnapshotID)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for j, k := range w.keys {
++			if d.Entries[j].Key != k {
++				t.Fatalf("member %d entry %d: %q, want %q", i, j, d.Entries[j].Key, k)
++			}
++			r, err := l.store.SnapshotOpenFile(s.SnapshotID, k)
++			if err != nil {
++				t.Fatal(err)
++			}
++			got, _ := io.ReadAll(io.NewSectionReader(r, 0, r.Size))
++			if string(got) != w.bucket+"-"+k {
++				t.Fatalf("member %d key %s: %q", i, k, got)
++			}
++		}
++	}
++	list, err := l.store.listSnapshotSummaries()
++	if err != nil || len(list) != 3 {
++		t.Fatalf("snapshot list: %d %v", len(list), err)
++	}
++}
++
++// A group that cannot be taken publishes nothing.
++func TestF50SnapshotGroupRefusals(t *testing.T) {
++	l := newF50Lab(t, "a")
++	l.put("a", "k", "v")
++	cases := []struct {
++		name   string
++		scopes []snapshotCreateRequest
++		status int
++	}{
++		{"missing bucket", []snapshotCreateRequest{{Bucket: "a"}, {Bucket: "nope"}}, http.StatusNotFound},
++		{"duplicate scope", []snapshotCreateRequest{{Bucket: "a", Prefix: "p"}, {Bucket: "a", Prefix: "/p/"}}, http.StatusBadRequest},
++		{"empty bucket name", []snapshotCreateRequest{{Bucket: "a"}, {Bucket: ""}}, http.StatusBadRequest},
++		{"no scopes", nil, http.StatusBadRequest},
++		{"too many", make([]snapshotCreateRequest, maxSnapshotGroupScopes+1), http.StatusBadRequest},
++	}
++	for _, c := range cases {
++		st, _, body := l.group(c.scopes...)
++		if st != c.status {
++			t.Fatalf("%s: %d %s, want %d", c.name, st, body, c.status)
++		}
++	}
++	if n := f50SnapshotFiles(t, l.store); n != 0 {
++		t.Fatalf("refused groups left %d descriptors", n)
++	}
++}
++
++// A crash between members leaves whole members only: the store reopens, every remaining member is
++// a valid snapshot, and verification is clean.
++func TestF50SnapshotGroupCrashLeavesWholeMembers(t *testing.T) {
++	dir := t.TempDir()
++	store, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, b := range []string{"a", "b", "c"} {
++		if err := store.CreateBucket(b); err != nil {
++			t.Fatal(err)
++		}
++		if _, err := store.PutObject(b, "k", []byte("v-"+b), "application/octet-stream", nil); err != nil {
++			t.Fatal(err)
++		}
++	}
++	scopes := []snapshotCreateRequest{{Bucket: "a"}, {Bucket: "b"}, {Bucket: "c"}}
++	members, seq, err := store.captureSnapshotGroup(scopes)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if seq != 6 {
++		t.Fatalf("journal seq %d, want 6", seq)
++	}
++	var descs []snapshotDescriptorV1
++	for i, sc := range scopes {
++		descs = append(descs, snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), SourceBucket: sc.Bucket, Entries: members[i]})
++	}
++	fired := 0
++	withTestHook(t, func(point string) {
++		if point == hookSnapshotGroupMember {
++			if fired++; fired == 2 {
++				panic(simulatedCrash{point: point})
++			}
++		}
++	})
++	runExpectingSimulatedCrash(t, func() { _ = store.publishSnapshotGroup(descs) })
++	testHook = nil
++	store.Close()
++	re, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer re.Close()
++	list, err := re.listSnapshotSummaries()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if len(list) != 2 {
++		t.Fatalf("%d members survived, want the 2 written before the crash", len(list))
++	}
++	for _, s := range list {
++		r, err := re.SnapshotOpenFile(s.SnapshotID, "k")
++		if err != nil {
++			t.Fatal(err)
++		}
++		got, _ := io.ReadAll(io.NewSectionReader(r, 0, r.Size))
++		if string(got) != "v-"+s.SourceBucket {
++			t.Fatalf("member %s: %q", s.SourceBucket, got)
++		}
++	}
++	if rep, err := re.Verify(true); err != nil || !rep.OK() {
++		t.Fatalf("verify after the crash: %+v %v", rep.Issues, err)
++	}
++}
++
++// A failure while publishing removes the members already written.
++func TestF50SnapshotGroupFailureRemovesMembers(t *testing.T) {
++	l := newF50Lab(t, "a", "b")
++	l.put("a", "k", "1")
++	l.put("b", "k", "1")
++	members, _, err := l.store.captureSnapshotGroup([]snapshotCreateRequest{{Bucket: "a"}, {Bucket: "b"}})
++	if err != nil {
++		t.Fatal(err)
++	}
++	good := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), SourceBucket: "a", Entries: members[0]}
++	bad := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), SourceBucket: "b", Entries: members[1]}
++	// The second member's path is occupied by a directory, so its rename fails.
++	if err := os.Mkdir(l.store.snapshotPath(bad.SnapshotID), 0700); err != nil {
++		t.Fatal(err)
++	}
++	if err := l.store.publishSnapshotGroup([]snapshotDescriptorV1{good, bad}); err == nil {
++		t.Fatal("publication into an occupied path succeeded")
++	}
++	if _, err := os.Stat(l.store.snapshotPath(good.SnapshotID)); !os.IsNotExist(err) {
++		t.Fatalf("the first member stayed after the group failed: %v", err)
++	}
++}
++
++// The client asks for a group only from a server that announces it, and the CLI path returns the
++// position and one summary per scope.
++func TestF50SnapshotGroupClientAndDiscovery(t *testing.T) {
++	l := newF50Lab(t, "a", "b")
++	l.put("a", "k", "1")
++	cfg := syncClientConfig{Endpoint: l.ts.URL, Creds: Credentials{AccessKeyID: l.signer.accessKey, SecretAccessKey: l.signer.secretKey}, Region: l.signer.region}
++	d, err := discoverZeroS3Sync(cfg)
++	if err != nil || d.SnapshotGroup != maxSnapshotGroupScopes {
++		t.Fatalf("discovery: %+v %v", d.SnapshotGroup, err)
++	}
++	g, err := createSnapshotGroupRemote(cfg, []snapshotCreateRequest{{Bucket: "a"}, {Bucket: "b"}})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if g.JournalSeq != 3 || len(g.Snapshots) != 2 || g.Snapshots[0].ObjectCount != 1 || g.Snapshots[1].ObjectCount != 0 {
++		t.Fatalf("group: %+v", g)
++	}
++	// A server that does not announce groups (an older build) gets no request.
++	posts := 0
++	old := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		if r.Method == http.MethodPost {
++			posts++
++		}
++		w.Header().Set("Content-Type", "application/json")
++		fmt.Fprint(w, `{"protocol":1,"cdc":"`+zeros3SyncCDCFormat+`","hash":"`+zeros3SyncHashAlgorithm+`","delta_sync":true,"max_hashes_per_batch":1,"max_batch_bytes":1,"max_chunk_bytes":1}`)
++	}))
++	defer old.Close()
++	cfg.Endpoint = old.URL
++	if _, err := createSnapshotGroupRemote(cfg, []snapshotCreateRequest{{Bucket: "a"}, {Bucket: "b"}}); err == nil || !strings.Contains(err.Error(), "does not announce") || posts != 0 {
++		t.Fatalf("older server: err %v, posts %d", err, posts)
++	}
++}
+-- 
+2.43.0
+

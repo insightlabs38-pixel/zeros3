@@ -1,0 +1,96 @@
+package main
+
+// F50 lab (not a regression test): a writer puts a/k=i then b/k=i. Two separate snapshot creates
+// (a, then b) against one snapshot group, interleaved, counting snapshot pairs that show a state
+// no single moment had: b ahead of a (b's write follows a's). Run: go test -run TestF50LabGroupVsSeparate -v
+
+import (
+	"crypto/md5"
+	"encoding/hex"
+	"encoding/json"
+	"io"
+	"net/http"
+	"os"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+)
+
+func TestF50LabGroupVsSeparate(t *testing.T) {
+	rounds, _ := strconv.Atoi(os.Getenv("F50_ROUNDS"))
+	if rounds == 0 {
+		rounds = 5
+	}
+	const n = 2000
+	byETag := map[string]int{"": 0}
+	for i := 1; i <= n; i++ {
+		m := md5.Sum([]byte(strconv.Itoa(i)))
+		byETag[hex.EncodeToString(m[:])] = i
+	}
+	tot := map[string][2]int{}
+	for round := 0; round < rounds; round++ {
+		l := newF50Lab(t, "a", "b")
+		value := func(id string) int {
+			d, err := l.store.readSnapshot(id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(d.Entries) == 0 {
+				return 0
+			}
+			return byETag[strings.Trim(d.Entries[0].ETag, `"`)]
+		}
+		single := func(b string) string {
+			body, _ := json.Marshal(snapshotCreateRequest{Bucket: b})
+			resp := doSignedRequest(t, l.ts.Client(), l.ts.URL, l.signer, http.MethodPost, zeros3SnapshotCreatePath, body, nil)
+			defer resp.Body.Close()
+			var s snapshotSummary
+			rb, _ := io.ReadAll(resp.Body)
+			json.Unmarshal(rb, &s)
+			return s.SnapshotID
+		}
+		var wg sync.WaitGroup
+		wg.Add(1)
+		done := make(chan struct{})
+		go func() {
+			defer wg.Done()
+			for i := 1; i <= n; i++ {
+				l.put("a", "k", strconv.Itoa(i))
+				l.put("b", "k", strconv.Itoa(i))
+			}
+			close(done)
+		}()
+		for k := 0; ; k++ {
+			select {
+			case <-done:
+				wg.Wait()
+				goto next
+			default:
+			}
+			arm := []string{"separate", "group"}[k%2]
+			var va, vb int
+			if arm == "separate" {
+				ia := single("a")
+				ib := single("b")
+				va, vb = value(ia), value(ib)
+			} else {
+				_, g, _ := l.group(snapshotCreateRequest{Bucket: "a"}, snapshotCreateRequest{Bucket: "b"})
+				va, vb = value(g.Snapshots[0].SnapshotID), value(g.Snapshots[1].SnapshotID)
+			}
+			c := tot[arm]
+			c[0]++
+			if vb > va || va > vb+1 {
+				c[1]++
+			}
+			tot[arm] = c
+		}
+	next:
+	}
+	for arm, c := range tot {
+		t.Logf("RESULT arm=%s pairs=%d inconsistent=%d (%.1f%%)", arm, c[0], c[1], 100*float64(c[1])/float64(c[0]))
+	}
+	if tot["group"][1] != 0 {
+		t.Fatal("a group showed an inconsistent pair")
+	}
+}
