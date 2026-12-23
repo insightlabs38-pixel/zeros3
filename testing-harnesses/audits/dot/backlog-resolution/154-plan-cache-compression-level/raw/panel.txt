@@ -1,0 +1,41 @@
+=== RUN   TestBacklogCache154
+=== RUN   TestBacklogCache154/source
+    zeros3_backlog_cache154_test.go:142: native real cache items=18 raw=482993 stock_payload=477631 allocated=491520
+    zeros3_backlog_cache154_test.go:178: rep=0 level=1 payload=477631 modeled_alloc=487424 small=13 compression_wall=2.507273ms kind=map[68:221 69:97 70:453053 72:348 80:22176 82:1736]
+    zeros3_backlog_cache154_test.go:178: rep=0 level=3 payload=477523 modeled_alloc=487424 small=13 compression_wall=2.417478ms kind=map[68:221 69:97 70:453053 72:348 80:22177 82:1627]
+    zeros3_backlog_cache154_test.go:178: rep=0 level=6 payload=475010 modeled_alloc=487424 small=13 compression_wall=5.085108ms kind=map[68:221 69:95 70:450625 72:348 80:22097 82:1624]
+    zeros3_backlog_cache154_test.go:178: rep=0 level=9 payload=433855 modeled_alloc=450560 small=13 compression_wall=10.066911ms kind=map[68:221 69:89 70:409617 72:348 80:21961 82:1619]
+    zeros3_backlog_cache154_test.go:178: rep=1 level=3 payload=477523 modeled_alloc=487424 small=13 compression_wall=3.011404ms kind=map[68:221 69:97 70:453053 72:348 80:22177 82:1627]
+    zeros3_backlog_cache154_test.go:178: rep=1 level=6 payload=475010 modeled_alloc=487424 small=13 compression_wall=3.12154ms kind=map[68:221 69:95 70:450625 72:348 80:22097 82:1624]
+    zeros3_backlog_cache154_test.go:178: rep=1 level=9 payload=433855 modeled_alloc=450560 small=13 compression_wall=14.039345ms kind=map[68:221 69:89 70:409617 72:348 80:21961 82:1619]
+    zeros3_backlog_cache154_test.go:178: rep=1 level=1 payload=477631 modeled_alloc=487424 small=13 compression_wall=1.439362ms kind=map[68:221 69:97 70:453053 72:348 80:22176 82:1736]
+    zeros3_backlog_cache154_test.go:178: rep=2 level=6 payload=475010 modeled_alloc=487424 small=13 compression_wall=2.737956ms kind=map[68:221 69:95 70:450625 72:348 80:22097 82:1624]
+    zeros3_backlog_cache154_test.go:178: rep=2 level=9 payload=433855 modeled_alloc=450560 small=13 compression_wall=12.887984ms kind=map[68:221 69:89 70:409617 72:348 80:21961 82:1619]
+    zeros3_backlog_cache154_test.go:178: rep=2 level=1 payload=477631 modeled_alloc=487424 small=13 compression_wall=2.154081ms kind=map[68:221 69:97 70:453053 72:348 80:22176 82:1736]
+    zeros3_backlog_cache154_test.go:178: rep=2 level=3 payload=477523 modeled_alloc=487424 small=13 compression_wall=3.43264ms kind=map[68:221 69:97 70:453053 72:348 80:22177 82:1627]
+    zeros3_backlog_cache154_test.go:178: rep=3 level=9 payload=433855 modeled_alloc=450560 small=13 compression_wall=10.578974ms kind=map[68:221 69:89 70:409617 72:348 80:21961 82:1619]
+    zeros3_backlog_cache154_test.go:178: rep=3 level=1 payload=477631 modeled_alloc=487424 small=13 compression_wall=2.030915ms kind=map[68:221 69:97 70:453053 72:348 80:22176 82:1736]
+    zeros3_backlog_cache154_test.go:178: rep=3 level=3 payload=477523 modeled_alloc=487424 small=13 compression_wall=2.949165ms kind=map[68:221 69:97 70:453053 72:348 80:22177 82:1627]
+    zeros3_backlog_cache154_test.go:178: rep=3 level=6 payload=475010 modeled_alloc=487424 small=13 compression_wall=2.815238ms kind=map[68:221 69:95 70:450625 72:348 80:22097 82:1624]
+=== RUN   TestBacklogCache154/elf
+    zeros3_backlog_cache154_test.go:142: native real cache items=16 raw=1424780 stock_payload=851971 allocated=868352
+    zeros3_backlog_cache154_test.go:178: rep=0 level=1 payload=851971 modeled_alloc=864256 small=7 compression_wall=7.693661ms kind=map[68:219 70:462699 72:352 80:387535 82:1166]
+    zeros3_backlog_cache154_test.go:178: rep=0 level=3 payload=840720 modeled_alloc=864256 small=7 compression_wall=11.420985ms kind=map[68:219 70:462699 72:352 80:376367 82:1083]
+    zeros3_backlog_cache154_test.go:178: rep=0 level=6 payload=820605 modeled_alloc=839680 small=7 compression_wall=34.010031ms kind=map[68:219 70:462699 72:352 80:356260 82:1075]
+    zeros3_backlog_cache154_test.go:178: rep=0 level=9 payload=766311 modeled_alloc=786432 small=7 compression_wall=140.248946ms kind=map[68:218 70:418232 72:352 80:346442 82:1067]
+    zeros3_backlog_cache154_test.go:178: rep=1 level=3 payload=840720 modeled_alloc=864256 small=7 compression_wall=11.165931ms kind=map[68:219 70:462699 72:352 80:376367 82:1083]
+    zeros3_backlog_cache154_test.go:178: rep=1 level=6 payload=820605 modeled_alloc=839680 small=7 compression_wall=14.315189ms kind=map[68:219 70:462699 72:352 80:356260 82:1075]
+    zeros3_backlog_cache154_test.go:178: rep=1 level=9 payload=766311 modeled_alloc=786432 small=7 compression_wall=131.130926ms kind=map[68:218 70:418232 72:352 80:346442 82:1067]
+    zeros3_backlog_cache154_test.go:178: rep=1 level=1 payload=851971 modeled_alloc=864256 small=7 compression_wall=11.64593ms kind=map[68:219 70:462699 72:352 80:387535 82:1166]
+    zeros3_backlog_cache154_test.go:178: rep=2 level=6 payload=820605 modeled_alloc=839680 small=7 compression_wall=16.279136ms kind=map[68:219 70:462699 72:352 80:356260 82:1075]
+    zeros3_backlog_cache154_test.go:178: rep=2 level=9 payload=766311 modeled_alloc=786432 small=7 compression_wall=129.150973ms kind=map[68:218 70:418232 72:352 80:346442 82:1067]
+    zeros3_backlog_cache154_test.go:178: rep=2 level=1 payload=851971 modeled_alloc=864256 small=7 compression_wall=8.074606ms kind=map[68:219 70:462699 72:352 80:387535 82:1166]
+    zeros3_backlog_cache154_test.go:178: rep=2 level=3 payload=840720 modeled_alloc=864256 small=7 compression_wall=16.775707ms kind=map[68:219 70:462699 72:352 80:376367 82:1083]
+    zeros3_backlog_cache154_test.go:178: rep=3 level=9 payload=766311 modeled_alloc=786432 small=7 compression_wall=135.992508ms kind=map[68:218 70:418232 72:352 80:346442 82:1067]
+    zeros3_backlog_cache154_test.go:178: rep=3 level=1 payload=851971 modeled_alloc=864256 small=7 compression_wall=8.996427ms kind=map[68:219 70:462699 72:352 80:387535 82:1166]
+    zeros3_backlog_cache154_test.go:178: rep=3 level=3 payload=840720 modeled_alloc=864256 small=7 compression_wall=9.707214ms kind=map[68:219 70:462699 72:352 80:376367 82:1083]
+    zeros3_backlog_cache154_test.go:178: rep=3 level=6 payload=820605 modeled_alloc=839680 small=7 compression_wall=16.156292ms kind=map[68:219 70:462699 72:352 80:356260 82:1075]
+--- PASS: TestBacklogCache154 (2.82s)
+    --- PASS: TestBacklogCache154/source (0.61s)
+    --- PASS: TestBacklogCache154/elf (2.21s)
+PASS
