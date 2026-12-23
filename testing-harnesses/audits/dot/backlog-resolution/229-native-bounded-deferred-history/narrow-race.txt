@@ -1,0 +1,23 @@
+=== RUN   TestBacklogHistory229Lifecycle
+=== RUN   TestBacklogHistory229Lifecycle/foreground
+    zeros3_backlog_history229_candidate_test.go:89: mode=foreground initially_deferred=384 charged=2562048
+=== RUN   TestBacklogHistory229Lifecycle/freeze
+    zeros3_backlog_history229_candidate_test.go:89: mode=freeze initially_deferred=384 charged=2562048
+=== RUN   TestBacklogHistory229Lifecycle/bounded
+    zeros3_backlog_history229_candidate_test.go:89: mode=bounded initially_deferred=39 charged=260208
+=== RUN   TestBacklogHistory229Lifecycle/spill
+    zeros3_backlog_history229_candidate_test.go:89: mode=spill initially_deferred=0 charged=0
+=== RUN   TestBacklogHistory229Lifecycle/no-checkpoint
+    zeros3_backlog_history229_candidate_test.go:89: mode=no-checkpoint initially_deferred=0 charged=0
+=== RUN   TestBacklogHistory229Lifecycle/shared
+    zeros3_backlog_history229_candidate_test.go:89: mode=shared initially_deferred=384 charged=2562048
+--- PASS: TestBacklogHistory229Lifecycle (18.64s)
+    --- PASS: TestBacklogHistory229Lifecycle/foreground (2.76s)
+    --- PASS: TestBacklogHistory229Lifecycle/freeze (3.85s)
+    --- PASS: TestBacklogHistory229Lifecycle/bounded (3.07s)
+    --- PASS: TestBacklogHistory229Lifecycle/spill (4.28s)
+    --- PASS: TestBacklogHistory229Lifecycle/no-checkpoint (2.84s)
+    --- PASS: TestBacklogHistory229Lifecycle/shared (1.82s)
+=== RUN   TestBacklogHistory229ConcurrentForeground
+--- PASS: TestBacklogHistory229ConcurrentForeground (3.60s)
+PASS

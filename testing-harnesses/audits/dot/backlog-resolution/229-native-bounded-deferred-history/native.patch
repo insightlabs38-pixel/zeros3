@@ -1,0 +1,388 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109,57 +109,57 @@
+ //    23042    Visibility journal (append-only, checksummed)
+ //    25616    Store: format, namespace, and object CRUD
+ //    26507    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    33142    Version history/restore, history pruning, ListObjectsV2
+-//    33964    SigV4 authentication (header and presigned-URL)
+-//    35239    Request payload checksums and S3-shaped XML error/response types
+-//    35964    HTTP routing and S3 operation handlers
+-//    36835    Conditional operations (PUT/GET/HEAD preconditions)
+-//    37029    Append to an object: write offset, retry identity, native path (DF143)
+-//    39038    CopyObject
+-//    39324    Multipart upload
+-//    41314    Stats and reachability scanning
+-//    46051    Verify
+-//    46933    Store locking and safe offline GC
+-//    47281    Offline compaction (`zeros3 compact`)
+-//    49056    Pack reclamation and repacking (`zeros3 repack`)
+-//    51420    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    51880    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    56536    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    57195    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    57820    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    59084    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    63547    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    66866    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    68071    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    69053    Delta sync client, credentials, and parallel transfer
+-//    73708    Bulk logical-chunk transport (v2)
+-//    74649    Recursive directory sync
+-//    75608    Remote replication (`zeros3 replicate`)
+-//    76989    Peer-assisted corruption repair (`zeros3 repair`)
+-//    77970    Namespace (prefix/bucket) replication
+-//    80901    Copy-on-write namespace fork (`zeros3 fork`)
+-//    81109    Snapshots and restore
+-//    83669    Structural diff and inspect (introspection)
+-//    84237    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    86796    Portable snapshot bundles (`zeros3 bundle`)
+-//    88640    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    89520    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   109603    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   123684    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   132270    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   133367    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   134506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   135943    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   137180    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   138635    Verified decoded-window cache (B9)
+-//   141408    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   142753    Windowed and estimated similarity deltas (extracted dcore)
+-//   145433    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    33268    Version history/restore, history pruning, ListObjectsV2
++//    34090    SigV4 authentication (header and presigned-URL)
++//    35365    Request payload checksums and S3-shaped XML error/response types
++//    36090    HTTP routing and S3 operation handlers
++//    36961    Conditional operations (PUT/GET/HEAD preconditions)
++//    37155    Append to an object: write offset, retry identity, native path (DF143)
++//    39164    CopyObject
++//    39450    Multipart upload
++//    41440    Stats and reachability scanning
++//    46177    Verify
++//    47059    Store locking and safe offline GC
++//    47407    Offline compaction (`zeros3 compact`)
++//    49182    Pack reclamation and repacking (`zeros3 repack`)
++//    51546    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    52006    Online maintenance: epochs, pins, live GC and repack (B4)
++//    56662    Optimization scheduling: dirty families, bounded slices (DF27)
++//    57321    Physical tiers: status and pack movement (`zeros3 tier`)
++//    57946    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    59210    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    63673    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    66992    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    68197    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    69179    Delta sync client, credentials, and parallel transfer
++//    73834    Bulk logical-chunk transport (v2)
++//    74775    Recursive directory sync
++//    75734    Remote replication (`zeros3 replicate`)
++//    77115    Peer-assisted corruption repair (`zeros3 repair`)
++//    78096    Namespace (prefix/bucket) replication
++//    81027    Copy-on-write namespace fork (`zeros3 fork`)
++//    81235    Snapshots and restore
++//    83795    Structural diff and inspect (introspection)
++//    84363    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
++//    86922    Portable snapshot bundles (`zeros3 bundle`)
++//    88766    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    89646    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   109729    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   123810    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   132396    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   133493    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   134632    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   136069    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   137306    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   138761    Verified decoded-window cache (B9)
++//   141534    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   142879    Windowed and estimated similarity deltas (extracted dcore)
++//   145559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   153745    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   160017    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   162238    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   165904    CLI dispatch, HTTP server/startup, and main
++//   186588    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -28769,26 +28769,53 @@
+ 
+ // ---- store state ----
+ 
++// A replay-only tail retains a fully checked, privately owned encoded
++// history base and the new immutable rows. It is materialized at the first
++// ordinary point read/write of that key, or before a whole namespace view,
++// freeze or spill. The journal remains the durable authority.
++type nsDeferredHistory struct {
++	payload []byte
++	strs    []string
++	suffix  []*historyVersionEntry
++}
++
++func (h *nsDeferredHistory) charge() int64 {
++	return int64(cap(h.payload)) + int64(cap(h.suffix))*8 + int64(len(h.suffix))*256
++}
++
++var nsDeferredHistoryBudget int64 = 4 << 20 // test seam: shrink the replay-only memory bound
++
++func (h *nsDeferredHistory) materialize() ([]*historyVersionEntry, error) {
++	g := nsGen{strs: h.strs}
++	rows, err := g.decodeHistory(h.payload)
++	if err != nil {
++		return nil, err
++	}
++	return append(rows, h.suffix...), nil
++}
++
+ // nsState is the compact namespace. Everything except the immutable tables and
+ // frozen overlay is guarded by Store.mu.
+ type nsState struct {
+-	cache      *nsPageCache
+-	gen        *nsGen
+-	obj, hist  *nsTable
+-	objMut     *nsOverlay[*objectEntry]
+-	objFrozen  *nsOverlay[*objectEntry]
+-	histMut    *nsOverlay[[]*historyVersionEntry]
+-	histFrozen *nsOverlay[[]*historyVersionEntry]
+-	damaged    error
+-	auto       bool // fold the overlay into a new generation in the background
+-	publish    bool // ... and publish it as the checkpoint
+-	busy       bool
+-	closing    bool        // Close started: no new background consolidation
+-	abort      atomic.Bool // a running generation write gives up (Close)
+-	replaying  bool        // the overlay is an unordered bulk load; a full one spills
+-	noSpill    bool
+-	retryAfter time.Time
+-	limit      int // overlay entries that trigger a consolidation
++	cache             *nsPageCache
++	gen               *nsGen
++	obj, hist         *nsTable
++	objMut            *nsOverlay[*objectEntry]
++	objFrozen         *nsOverlay[*objectEntry]
++	histMut           *nsOverlay[[]*historyVersionEntry]
++	histFrozen        *nsOverlay[[]*historyVersionEntry]
++	deferredHist      map[string]*nsDeferredHistory // guarded by mu; only replay creates entries
++	deferredHistBytes int64
++	damaged           error
++	auto              bool // fold the overlay into a new generation in the background
++	publish           bool // ... and publish it as the checkpoint
++	busy              bool
++	closing           bool        // Close started: no new background consolidation
++	abort             atomic.Bool // a running generation write gives up (Close)
++	replaying         bool        // the overlay is an unordered bulk load; a full one spills
++	noSpill           bool
++	retryAfter        time.Time
++	limit             int // overlay entries that trigger a consolidation
+ 	// pubEnd and pubBytes are the journal offset the published checkpoint covers and its file size
+ 	// (0 and 0 when none was adopted or published by this open): the byte-debt trigger (DF104).
+ 	pubEnd, pubBytes int64
+@@ -28829,7 +28856,7 @@
+ 	return err
+ }
+ 
+-func (ns *nsState) overlayLen() int { return ns.objMut.n + ns.histMut.n }
++func (ns *nsState) overlayLen() int { return ns.objMut.n + ns.histMut.n + len(ns.deferredHist) }
+ 
+ // noteDirty logs a set key for the live graph (DF49). Held: mu.
+ func (ns *nsState) noteDirty(log *[]string, ck string) {
+@@ -28915,6 +28942,32 @@
+ 	return l, s.ns.fail(err)
+ }
+ 
++// materializeDeferredHistory installs the exact old history without noting a
++// second logical mutation. The caller holds mu (or is the single replayer).
++func (s *Store) materializeDeferredHistory(ck string) ([]*historyVersionEntry, error) {
++	ns := &s.ns
++	h := ns.deferredHist[ck]
++	if h == nil {
++		return nil, nil
++	}
++	rows, err := h.materialize()
++	if err != nil {
++		return nil, ns.fail(err)
++	}
++	ns.histMut.set(ck, rows)
++	ns.deferredHistBytes -= h.charge()
++	delete(ns.deferredHist, ck)
++	return rows, nil
++}
++func (s *Store) materializeDeferredHistories() error {
++	for ck := range s.ns.deferredHist {
++		if _, err := s.materializeDeferredHistory(ck); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
+ // histSourceCK resolves mutable/frozen overrides before reading a
+ // persisted row. A zero-length persisted payload is still "disk" and
+ // must be decoded and rejected as appropriate. Held: mu.
+@@ -28923,6 +28976,10 @@
+ 	if ns.damaged != nil {
+ 		return nil, nil, false, ns.damaged
+ 	}
++	if ns.deferredHist[ck] != nil {
++		rows, err := s.materializeDeferredHistory(ck)
++		return rows, nil, false, err
++	}
+ 	if l, ok := ns.histMut.find(ck); ok {
+ 		return l, nil, false, nil
+ 	}
+@@ -28944,6 +29001,10 @@
+ }
+ 
+ func (s *Store) histSetCK(ck string, list []*historyVersionEntry) {
++	if h := s.ns.deferredHist[ck]; h != nil {
++		s.ns.deferredHistBytes -= h.charge()
++		delete(s.ns.deferredHist, ck)
++	}
+ 	s.ns.histMut.set(ck, list)
+ 	s.ns.noteDirty(&s.ns.dirtyHist, ck)
+ 	s.nsMaybeConsolidate()
+@@ -29059,6 +29120,11 @@
+ // large journal stays within the overlay bound. Replay is single threaded.
+ func (s *Store) nsSpill() {
+ 	ns := &s.ns
++	if err := s.materializeDeferredHistories(); err != nil {
++		ns.noSpill = true
++		log.Printf("zeros3: deferred history spill failed: %v", err)
++		return
++	}
+ 	ns.objMut.seal()
+ 	ns.histMut.seal()
+ 	snap := &nsSnapshot{gen: ns.gen, obj: ns.obj, hist: ns.hist, objOv: ns.objMut, histOv: ns.histMut}
+@@ -29105,6 +29171,9 @@
+ 	if ns.damaged != nil {
+ 		return nil, nil, ns.damaged
+ 	}
++	if err := s.materializeDeferredHistories(); err != nil {
++		return nil, nil, err
++	}
+ 	layers := [][][]nsKV[[]*historyVersionEntry]{ns.histMut.snapshot()}
+ 	if ns.histFrozen != nil {
+ 		layers = append(layers, ns.histFrozen.blocks)
+@@ -29144,6 +29213,9 @@
+ 	if ns.objFrozen != nil {
+ 		return nil, errors.New("namespace consolidation already running")
+ 	}
++	if err := s.materializeDeferredHistories(); err != nil {
++		return nil, err
++	}
+ 	ns.objMut.seal()
+ 	ns.histMut.seal()
+ 	snap := &nsSnapshot{gen: ns.gen, obj: ns.obj, hist: ns.hist, objOv: ns.objMut, histOv: ns.histMut, publish: publish}
+@@ -32163,9 +32235,10 @@
+ // applying it once the frame is durable cannot fail. A committed frame must
+ // never be reported as a rejected write.
+ type histPending struct {
+-	ck   string
+-	e    *historyVersionEntry
+-	list []*historyVersionEntry
++	ck       string
++	e        *historyVersionEntry
++	list     []*historyVersionEntry
++	deferred *nsDeferredHistory
+ }
+ 
+ // histPrepare resolves the retained versions that archiving p onto bucket/key
+@@ -32187,13 +32260,52 @@
+ // manifest digest already decoded; p.ManifestSHA256 is not read.
+ func (s *Store) histPrepareCK(ck string, p *journalArchivedVersionPayload, sum [32]byte, prior []*historyVersionEntry, ok bool) (*histPending, error) {
+ 	var err error
++	e := &historyVersionEntry{versionID: p.VersionID, manifestUUID: p.ManifestUUID, manifestSHA256: sum, size: p.Size,
++		etag: p.ETag, contentType: p.ContentType, archivedAt: p.ArchivedAt, reason: p.Reason}
++	if !ok && s.ns.replaying {
++		ns := &s.ns
++		if ns.damaged != nil {
++			return nil, ns.damaged
++		}
++		if h := ns.deferredHist[ck]; h != nil && ns.deferredHistBytes+512 <= nsDeferredHistoryBudget {
++			next := *h
++			next.suffix = append(h.suffix, e)
++			if ns.deferredHistBytes-h.charge()+next.charge() <= nsDeferredHistoryBudget {
++				return &histPending{ck: ck, e: e, deferred: &next}, nil
++			}
++		}
++		var payload []byte
++		var disk bool
++		prior, payload, disk, err = s.histSourceCK(ck)
++		if err != nil {
++			return nil, err
++		}
++		if disk {
++			n, _ := binary.Uvarint(payload)
++			// A substantial existing row benefits from deferral. The raw bytes
++			// remain private and bounded. Use the same complete exact scan as the
++			// native point lookup before any journal replay result is applied.
++			if n >= 64 && int64(len(payload)) <= nsDeferredHistoryBudget-ns.deferredHistBytes-512 {
++				if _, _, err = scanNamespaceHistory(payload, nil, ns.hist.g.strs, nil, "", true, true); err != nil {
++					return nil, ns.fail(err)
++				}
++				next := &nsDeferredHistory{payload: bytes.Clone(payload), strs: ns.hist.g.strs, suffix: []*historyVersionEntry{e}}
++				if next.charge()+ns.deferredHistBytes <= nsDeferredHistoryBudget {
++					return &histPending{ck: ck, e: e, deferred: next}, nil
++				}
++			}
++			prior, err = ns.hist.g.decodeHistory(payload)
++			if err != nil {
++				return nil, ns.fail(err)
++			}
++		}
++		ok = true
++	}
+ 	if !ok {
+ 		if prior, err = s.histFindCK(ck); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+-	e := &historyVersionEntry{versionID: p.VersionID, manifestUUID: p.ManifestUUID, manifestSHA256: sum, size: p.Size,
+-		etag: p.ETag, contentType: p.ContentType, archivedAt: p.ArchivedAt, reason: p.Reason}
+ 	// Appending may write past the end of a list readers share; they never read
+ 	// beyond their length, and a list that is not applied is simply dropped.
+ 	return &histPending{ck: ck, e: e, list: append(prior, e)}, nil
+@@ -32203,7 +32315,21 @@
+ func (h *histPending) apply(s *Store, seq uint64) {
+ 	if h != nil {
+ 		h.e.seq = seq
+-		s.histSetCK(h.ck, h.list)
++		if h.deferred != nil {
++			ns := &s.ns
++			if ns.deferredHist == nil {
++				ns.deferredHist = map[string]*nsDeferredHistory{}
++			}
++			if old := ns.deferredHist[h.ck]; old != nil {
++				ns.deferredHistBytes -= old.charge()
++			}
++			ns.deferredHist[h.ck] = h.deferred
++			ns.deferredHistBytes += h.deferred.charge()
++			ns.noteDirty(&ns.dirtyHist, h.ck)
++			s.nsMaybeConsolidate()
++		} else {
++			s.histSetCK(h.ck, h.list)
++		}
+ 	}
+ }
+ 
+@@ -122231,7 +122357,7 @@
+ 
+ // rowEstimate is a capacity hint for the rows a full scan will return. Held: mu.
+ func (ns *nsState) rowEstimate() int {
+-	n := ns.objMut.n + ns.histMut.n
++	n := ns.objMut.n + ns.histMut.n + len(ns.deferredHist)
+ 	if ns.obj != nil {
+ 		n += ns.obj.dir.Rows + ns.hist.dir.Rows
+ 	}
+@@ -130441,7 +130567,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "dc7d1b4d53f8c17d906c99a4ebbb780eedba5241081ed7011d4c7eb4b7dd6021"
+ 
+ // END rgProducerSource
+ 

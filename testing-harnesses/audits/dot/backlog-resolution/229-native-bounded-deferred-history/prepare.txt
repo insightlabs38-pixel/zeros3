@@ -1,0 +1,12 @@
+=== RUN   TestBacklogHistory229Prepare
+=== RUN   TestBacklogHistory229Prepare/small
+    zeros3_backlog_history229_test.go:121: fixture=small rows=2560 cp=446292 end=550167 exact=11d7b6305a6e9650236d9e5b64a03abdd3b6ff9392bca753e5d712c013482c16
+=== RUN   TestBacklogHistory229Prepare/medium
+    zeros3_backlog_history229_test.go:121: fixture=medium rows=25344 cp=5042858 end=5199530 exact=c34c793f2aad58d759f43e408963cfd27aafa9e8ddd72037833a88f3b91f0803
+=== RUN   TestBacklogHistory229Prepare/deep
+    zeros3_backlog_history229_test.go:121: fixture=deep rows=33280 cp=6689890 end=6794238 exact=a2a23da7f18408c245bcb24e67c7f2e914a27c71cc37eb883e812b35d117ef27
+--- PASS: TestBacklogHistory229Prepare (3.77s)
+    --- PASS: TestBacklogHistory229Prepare/small (0.11s)
+    --- PASS: TestBacklogHistory229Prepare/medium (1.56s)
+    --- PASS: TestBacklogHistory229Prepare/deep (2.09s)
+PASS

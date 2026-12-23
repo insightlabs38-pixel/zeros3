@@ -1,0 +1,95 @@
+=== RUN   TestBacklogHistory229LiveHeap
+=== RUN   TestBacklogHistory229LiveHeap/medium
+    zeros3_backlog_history229_test.go:297: family=medium before=525840 live_open=10462456 live_after_view=15602968 delta_open=9936616 delta_after_view=15077128 deferred=384 charge=2562048
+=== RUN   TestBacklogHistory229LiveHeap/deep
+    zeros3_backlog_history229_test.go:297: family=deep before=539528 live_open=13053840 live_after_view=19949976 delta_open=12514312 delta_after_view=19410448 deferred=128 charge=3280896
+--- PASS: TestBacklogHistory229LiveHeap (0.11s)
+    --- PASS: TestBacklogHistory229LiveHeap/medium (0.05s)
+    --- PASS: TestBacklogHistory229LiveHeap/deep (0.06s)
+=== RUN   TestDF100PruneCheckpoint
+=== RUN   TestDF100PruneCheckpoint/large
+=== RUN   TestDF100PruneCheckpoint/below_floor
+=== RUN   TestDF100PruneCheckpoint/checkpoints_off
+=== RUN   TestDF100PruneCheckpoint/concurrent_writes
+=== RUN   TestDF100PruneCheckpoint/damaged_checkpoint
+    zeros3_df100_test.go:286: damaged checkpoint: refused: store: failed to open journal: namespace checkpoint journal/namespace-v4.zck damaged: refused with the covered offset and frame seq unreadable, cause checkpoint-damaged: namespace generation: unrecognized trailer; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+2026/12/23 01:18:07 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 63121, frame seq 302, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+    zeros3_df100_test.go:284: damaged checkpoint: served the oracle
+--- PASS: TestDF100PruneCheckpoint (0.12s)
+    --- PASS: TestDF100PruneCheckpoint/large (0.02s)
+    --- PASS: TestDF100PruneCheckpoint/below_floor (0.03s)
+    --- PASS: TestDF100PruneCheckpoint/checkpoints_off (0.02s)
+    --- PASS: TestDF100PruneCheckpoint/concurrent_writes (0.03s)
+    --- PASS: TestDF100PruneCheckpoint/damaged_checkpoint (0.02s)
+=== RUN   TestDF100PruneCheckpointCuts
+=== RUN   TestDF100PruneCheckpointCuts/prune-before-checkpoint
+=== RUN   TestDF100PruneCheckpointCuts/namespace-before-freeze
+=== RUN   TestDF100PruneCheckpointCuts/namespace-frozen
+=== RUN   TestDF100PruneCheckpointCuts/namespace-checkpoint-synced
+=== RUN   TestDF100PruneCheckpointCuts/namespace-checkpoint-renamed
+=== RUN   TestDF100PruneCheckpointCuts/namespace-before-swap
+=== RUN   TestDF100PruneCheckpointCuts/namespace-swapped
+--- PASS: TestDF100PruneCheckpointCuts (1.17s)
+    --- PASS: TestDF100PruneCheckpointCuts/prune-before-checkpoint (0.03s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-before-freeze (0.03s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-frozen (0.03s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-checkpoint-synced (0.04s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-checkpoint-renamed (0.86s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-before-swap (0.12s)
+    --- PASS: TestDF100PruneCheckpointCuts/namespace-swapped (0.05s)
+=== RUN   TestDF100PagedPublishWriters
+--- PASS: TestDF100PagedPublishWriters (0.15s)
+=== RUN   TestDF100PagedPublishCut
+--- PASS: TestDF100PagedPublishCut (0.35s)
+=== RUN   TestDF104DebtCheckpoint
+=== RUN   TestDF104DebtCheckpoint/bounded_suffix
+    zeros3_df104_test.go:81: 6 checkpoints published over 226974 journal bytes
+=== RUN   TestDF104DebtCheckpoint/large_checkpoint_waits
+    zeros3_df104_test.go:135: checkpoint bytes per journal byte 1.07 (327568 / 305555)
+=== RUN   TestDF104DebtCheckpoint/checkpoints_off
+=== RUN   TestDF104DebtCheckpoint/concurrent_writes
+--- PASS: TestDF104DebtCheckpoint (0.23s)
+    --- PASS: TestDF104DebtCheckpoint/bounded_suffix (0.08s)
+    --- PASS: TestDF104DebtCheckpoint/large_checkpoint_waits (0.09s)
+    --- PASS: TestDF104DebtCheckpoint/checkpoints_off (0.01s)
+    --- PASS: TestDF104DebtCheckpoint/concurrent_writes (0.05s)
+=== RUN   TestDF104DebtCheckpointCuts
+=== RUN   TestDF104DebtCheckpointCuts/namespace-before-freeze
+=== RUN   TestDF104DebtCheckpointCuts/namespace-frozen
+=== RUN   TestDF104DebtCheckpointCuts/namespace-checkpoint-synced
+=== RUN   TestDF104DebtCheckpointCuts/namespace-checkpoint-renamed
+=== RUN   TestDF104DebtCheckpointCuts/namespace-before-swap
+=== RUN   TestDF104DebtCheckpointCuts/namespace-swapped
+--- PASS: TestDF104DebtCheckpointCuts (0.08s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-before-freeze (0.01s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-frozen (0.01s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-checkpoint-synced (0.01s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-checkpoint-renamed (0.01s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-before-swap (0.01s)
+    --- PASS: TestDF104DebtCheckpointCuts/namespace-swapped (0.02s)
+=== RUN   TestDF104ScanSnapshotTables
+=== RUN   TestDF104ScanSnapshotTables/paged=false
+=== RUN   TestDF104ScanSnapshotTables/paged=true
+--- PASS: TestDF104ScanSnapshotTables (0.14s)
+    --- PASS: TestDF104ScanSnapshotTables/paged=false (0.07s)
+    --- PASS: TestDF104ScanSnapshotTables/paged=true (0.07s)
+=== RUN   TestDF104SharedUnits
+2026/12/23 01:18:09 zeros3: checking publication units: the journal at 18302 holds other frames than the unit an owner open restores there
+--- PASS: TestDF104SharedUnits (0.05s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: K: 4269 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 5370 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: Z: 530 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: H: 79 declarations, digest bd7a5e5204bcda00, escapes []
+    zeros3_df45_test.go:152: L: 4269 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 813 declarations, digest 8e10dc694b4aaae2, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 192 declarations, digest 863af8748d8bade3, escapes []
+    zeros3_df45_test.go:152: E: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_df45_test.go:152: N: 4395 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 86 declarations, digest 548b1393e10f48eb, escapes []
+    zeros3_df45_test.go:152: P: 784 declarations, digest 8e10dc694b4aaae2, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: D: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_df45_test.go:152: J: 373 declarations, digest 9db19c847c8824fc, escapes []
+    zeros3_df45_test.go:152: C: 335 declarations, digest bd3c79fa5996ba58, escapes []
+--- PASS: TestDF45ProducerIdentity (7.21s)
+PASS

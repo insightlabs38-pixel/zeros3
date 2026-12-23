@@ -1,0 +1,18 @@
+=== RUN   TestBacklogHistory229Reopen
+=== RUN   TestBacklogHistory229Reopen/small
+    zeros3_backlog_history229_test.go:201: fixture=small rep=0 open=14.13261ms point10=171.799µs full_view=1.291176ms total=15.595585ms open_alloc=10736024 point_alloc=4864 view_alloc=394640 deferred=0 deferred_charge=0 after_point=0 exact=11d7b6305a6e9650236d9e5b64a03abdd3b6ff9392bca753e5d712c013482c16
+    zeros3_backlog_history229_test.go:201: fixture=small rep=1 open=9.626031ms point10=170.808µs full_view=568.479µs total=10.365318ms open_alloc=10717312 point_alloc=4864 view_alloc=394640 deferred=0 deferred_charge=0 after_point=0 exact=11d7b6305a6e9650236d9e5b64a03abdd3b6ff9392bca753e5d712c013482c16
+    zeros3_backlog_history229_test.go:201: fixture=small rep=2 open=12.529216ms point10=1.013606ms full_view=844.231µs total=14.387053ms open_alloc=10722680 point_alloc=4864 view_alloc=394640 deferred=0 deferred_charge=0 after_point=0 exact=11d7b6305a6e9650236d9e5b64a03abdd3b6ff9392bca753e5d712c013482c16
+=== RUN   TestBacklogHistory229Reopen/medium
+    zeros3_backlog_history229_test.go:201: fixture=medium rep=0 open=34.272933ms point10=114.296µs full_view=5.207922ms total=39.595151ms open_alloc=21555280 point_alloc=25840 view_alloc=5314704 deferred=0 deferred_charge=0 after_point=0 exact=c34c793f2aad58d759f43e408963cfd27aafa9e8ddd72037833a88f3b91f0803
+    zeros3_backlog_history229_test.go:201: fixture=medium rep=1 open=33.013653ms point10=89.591µs full_view=4.941882ms total=38.045126ms open_alloc=21547720 point_alloc=25840 view_alloc=5314704 deferred=0 deferred_charge=0 after_point=0 exact=c34c793f2aad58d759f43e408963cfd27aafa9e8ddd72037833a88f3b91f0803
+    zeros3_backlog_history229_test.go:201: fixture=medium rep=2 open=29.390377ms point10=91.225µs full_view=3.978211ms total=33.459813ms open_alloc=21559936 point_alloc=25840 view_alloc=5314704 deferred=0 deferred_charge=0 after_point=0 exact=c34c793f2aad58d759f43e408963cfd27aafa9e8ddd72037833a88f3b91f0803
+=== RUN   TestBacklogHistory229Reopen/deep
+    zeros3_backlog_history229_test.go:201: fixture=deep rep=0 open=35.946502ms point10=497.627µs full_view=5.439209ms total=41.883338ms open_alloc=25887064 point_alloc=29160 view_alloc=6771296 deferred=0 deferred_charge=0 after_point=0 exact=a2a23da7f18408c245bcb24e67c7f2e914a27c71cc37eb883e812b35d117ef27
+    zeros3_backlog_history229_test.go:201: fixture=deep rep=1 open=65.351035ms point10=561.231µs full_view=4.181092ms total=70.093358ms open_alloc=25873592 point_alloc=29160 view_alloc=6771296 deferred=0 deferred_charge=0 after_point=0 exact=a2a23da7f18408c245bcb24e67c7f2e914a27c71cc37eb883e812b35d117ef27
+    zeros3_backlog_history229_test.go:201: fixture=deep rep=2 open=37.631079ms point10=614.358µs full_view=3.988265ms total=42.233702ms open_alloc=25887560 point_alloc=29160 view_alloc=6771296 deferred=0 deferred_charge=0 after_point=0 exact=a2a23da7f18408c245bcb24e67c7f2e914a27c71cc37eb883e812b35d117ef27
+--- PASS: TestBacklogHistory229Reopen (1.43s)
+    --- PASS: TestBacklogHistory229Reopen/small (0.11s)
+    --- PASS: TestBacklogHistory229Reopen/medium (0.55s)
+    --- PASS: TestBacklogHistory229Reopen/deep (0.76s)
+PASS
