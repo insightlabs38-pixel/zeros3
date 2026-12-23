@@ -28,15 +28,16 @@ Even tags allow hits on shorter ranges. Verification, per-shard limits and globa
 With one injected expensive-read marker per case, 8 MiB GET median heap bytes/op fell from
 8,878,313 to 302,908. The held-out linker went from 7,917,400 to 229,254. No artificial waits.
 Over 112 GETs the sampled direct allocation at longReader.next fell from 918 to 8 MiB.
-In one reconstructed history C admitted blocks and D did not. D allocated 5.49 vs 0.93 MB/GET.
-Keep D under study. A reduction in speculative copies does not guarantee faster completions.
+Unprimed bulk controls allocated about 36 KB each, p99 rose from 52 to 67 ms. On a primed
+three-client delta history, fewer hits raised allocation from 0.88 to 3.88 MB/GET and cut throughput
+from 467 to 345 MB/s. Without priming, throughput reversed. D remains experimental.
 
 ## Reproduction and integration
 From the root set D=testing-harnesses/audits/astra-runtime and TMPDIR to a private scratch directory.
 Use Go 1.27.0 and the same lab overlay with `bash "$D/code/build.sh" /path/to/binary` per engine.
 Run scripts in code/ with bash. screen.sh A and controls.sh A vary run geometry. compare.sh A B
-and prefix.sh A B C rotate fresh processes. long.sh C D, long-auth.sh C D and long-profile.sh C D
-use the overlay at 593df94ca. Summarize comparisons with `python3 "$D/code/summary.py" FILE`.
+and prefix.sh A B C rotate fresh processes. Run long.sh, long-auth.sh, long-profile.sh, long-control.sh
+and long-history.sh with C D built with the overlay at 593df94ca. Use `python3 "$D/code/summary.py" FILE` for comparisons.
 Each case is key / KiB (0 whole) / clients / requests. Times in microseconds unless labeled.
 Signed loopback GETs check status, length and all bytes. Both endpoints count toward CPU, heap and
 syscall deltas. RSS is lifetime high water. Pack bytes and ReadAt count come from native tracing.
@@ -44,6 +45,6 @@ Trace-off zeros are unmeasured. Scrub includes the last pass. Store reopened, OS
 Closed-loop observations on a shared host. No WAN or physical device latency inference.
 
 On this branch run `bash "$D/code/check-series.sh"` for exact parity in a private index.
-For D apply the three gzip patches in order to the pin with `gzip -dc "$p" | git apply --index`.
+Apply 0001–0004 to the pin via `gzip -dc "$p" | git apply --index` in order. 0004 adds two test costs.
 For the cache unit alone use `bash "$D/code/long-only.sh" > "$TMPDIR/long.diff"`. This rebuilds
 the source map for the pin and checks the standalone diff. Test receipts cover the combined engine.
