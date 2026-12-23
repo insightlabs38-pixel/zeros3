@@ -131,35 +131,35 @@ import (
 //    63547    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
 //    66866    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
 //    68071    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    69076    Delta sync client, credentials, and parallel transfer
-//    73731    Bulk logical-chunk transport (v2)
-//    74672    Recursive directory sync
-//    75631    Remote replication (`zeros3 replicate`)
-//    77012    Peer-assisted corruption repair (`zeros3 repair`)
-//    77993    Namespace (prefix/bucket) replication
-//    80924    Copy-on-write namespace fork (`zeros3 fork`)
-//    81132    Snapshots and restore
-//    83692    Structural diff and inspect (introspection)
-//    84260    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
-//    86819    Portable snapshot bundles (`zeros3 bundle`)
-//    88663    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    89543    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   109626    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   123707    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132293    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133390    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134529    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   135966    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137203    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   138658    Verified decoded-window cache (B9)
-//   141431    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   142776    Windowed and estimated similarity deltas (extracted dcore)
-//   145456    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   153642    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   159914    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162135    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   165801    CLI dispatch, HTTP server/startup, and main
-//   186485    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    69089    Delta sync client, credentials, and parallel transfer
+//    73744    Bulk logical-chunk transport (v2)
+//    74685    Recursive directory sync
+//    75644    Remote replication (`zeros3 replicate`)
+//    77025    Peer-assisted corruption repair (`zeros3 repair`)
+//    78006    Namespace (prefix/bucket) replication
+//    80937    Copy-on-write namespace fork (`zeros3 fork`)
+//    81145    Snapshots and restore
+//    83705    Structural diff and inspect (introspection)
+//    84273    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+//    86832    Portable snapshot bundles (`zeros3 bundle`)
+//    88676    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    89556    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   109639    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   123720    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   132306    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   133403    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   134542    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   135979    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137216    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   138671    Verified decoded-window cache (B9)
+//   141444    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   142789    Windowed and estimated similarity deltas (extracted dcore)
+//   145469    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   153655    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   159927    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162148    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   165814    CLI dispatch, HTTP server/startup, and main
+//   186498    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -68600,7 +68600,13 @@ func (p *pipeReader) fill() {
 		// The status line waits for a verified chunk. Limit the first run
 		// to a short prefix (always at least one record), then coalesce
 		// normally. Keep the original geometry for remote prefetch.
-		if p.workers == 0 && remoteBodyCount.Load() == 0 {
+		prefix := start <= p.rng.start
+		if prefix && remoteBodyCount.Load() != 0 {
+			if loc, ok := pl.primary(p.m.sum(i), p.m.length(i)); ok {
+				prefix = remoteBodyAt(pl.pr.st.packs[loc.pack].path) == nil
+			}
+		}
+		if prefix {
 			pl.maxStored = min(cmp.Or(pipeRunMaxStored, packRunMaxStored), 128<<10)
 		}
 		sums, locs, ok := pl.planOnly(i, p.m.sum(i), start)
@@ -68618,6 +68624,13 @@ func (p *pipeReader) fill() {
 		pl.offset = p.m.start(pl.idx)
 		p.inflight += t.bytes
 		p.queue = append(p.queue, t)
+		if prefix {
+			// A sender may stop after its first write. Verify this run on
+			// the caller and defer speculation until it asks for more.
+			p.run(t)
+			close(t.done)
+			return
+		}
 		// The FIFO holds a subset of queue. Every send fits, even if
 		// all workers are blocked. Launch only as many as we have work.
 		p.jobs <- t

@@ -44,6 +44,7 @@ func TestAstraPipeWindow(t *testing.T) {
 					t.Fatal("expected pipelined CDC")
 				}
 				pos := rng.start
+				second := -1
 				for step := 0; step != stop; step++ {
 					data, err := p.next()
 					if err == io.EOF && pos == rng.end+1 {
@@ -54,19 +55,26 @@ func TestAstraPipeWindow(t *testing.T) {
 						t.Fatalf("wrong chunk at %d: %v", pos, err)
 					}
 					pos += int64(len(data))
-					if p.workers != workers || len(p.queue)+1 > 2*workers {
+					if len(p.queue)+1 > 2*workers {
 						p.close()
-						t.Fatalf("bad window with %d workers", workers)
+						t.Fatal("read beyond window")
 					}
-					if step == 0 {
+					if p.cur.first == sm.locate(rng.start) {
+						second = p.cur.first + p.cur.n
+						if p.workers != 0 || len(p.queue) != 0 || p.inflight != p.cur.bytes {
+							p.close()
+							t.Fatal("speculated before the caller consumed the prefix")
+						}
 						if p.cur.n > 1 && p.cur.bytes > int64(min(limit, 128<<10)) {
 							p.close()
 							t.Fatal("first raw run exceeded prefix")
 						}
-						if len(p.queue)+1 != 2*workers {
-							p.close()
-							t.Fatal("did not fill window")
-						}
+					} else if p.cur.first == second && len(p.queue)+1 != 2*workers {
+						p.close()
+						t.Fatal("did not fill window after the prefix")
+					} else if p.workers != workers {
+						p.close()
+						t.Fatalf("got %d workers, want %d", p.workers, workers)
 					}
 				}
 				p.close()

@@ -1,0 +1,16 @@
+#!/bin/bash
+# Run from the repo root. Apply to a private index and check exact source parity with this checkout.
+set -euo pipefail
+D=testing-harnesses/audits/astra-runtime
+dir=$(mktemp -d "${TMPDIR:?}/series.XXXXXX")
+export GIT_INDEX_FILE=$dir/index
+git read-tree f668c49236441474132e17cf0bc7d65d3a42db9d
+for p in "$D"/patches/*.patch.gz; do
+ gzip -dc "$p" > "$dir/patch"
+ grep -Fx 'From: insightlabs38-pixel <insightlabs38@gmail.com>' "$dir/patch"
+ git apply --cached --check "$dir/patch"
+ git apply --cached "$dir/patch"
+ echo "$p"
+done
+git diff --cached --exit-code HEAD -- zeros3.go zeros3_astra_test.go
+git ls-files --stage zeros3.go zeros3_astra_test.go
