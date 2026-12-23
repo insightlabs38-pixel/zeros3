@@ -11,13 +11,17 @@ case ${1:-cache} in
    map=-152,14
    region='/^func longKey(/,/^func (r \*longHit) close()/p'
    ;;
- reuse|fit)
+ reuse|fit|loans)
    patches=(0005-reuse-reconstruction)
    testfile=zeros3_astra_buffers_test.go
    rev=097ed91064ca2b9af724e43486af856294fbcdd3
-   if [[ $1 == fit ]]; then
+   if [[ $1 == fit || $1 == loans ]]; then
      patches+=(0006-fit-output)
      rev=a55d799778eba29b7ad9eeb25ac5adffa420f05c
+   fi
+   if [[ $1 == loans ]]; then
+     patches+=(0007-charge-loans)
+     rev=2438b2b8b40ffafbb48aacfe532617f24236b640
    fi
    map=-145,21
    region='/^func authLongIdle(/,/^func (s \*Store) authOpenReader(/p'
