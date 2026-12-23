@@ -12,3 +12,10 @@ new        first 4K cpu 0.214 ms | whole cpu 0.611 | cold 4K wall 0.337 (p95 1.2
 ## archive, final engine
 pin        first 4K cpu 0.251 ms | whole cpu 0.289 | cold 4K wall 0.471 (p95 1.11) | cold whole wall 0.486 (p95 1.09) | in turn 0.122
 new        first 4K cpu 0.174 ms | whole cpu 0.231 | cold 4K wall 0.394 (p95 1.29) | cold whole wall 0.433 (p95 1.24) | in turn 0.090
+## second set, final engine
+== k3
+pin        first 4K cpu 0.536 ms | whole cpu 0.550 | cold 4K wall 0.796 (p95 1.43) | cold whole wall 0.774 (p95 1.31) | in turn 0.112
+new        first 4K cpu 0.450 ms | whole cpu 0.501 | cold 4K wall 0.653 (p95 1.20) | cold whole wall 0.653 (p95 1.14) | in turn 0.105
+== arch
+pin        first 4K cpu 0.155 ms | whole cpu 0.194 | cold 4K wall 0.319 (p95 1.00) | cold whole wall 0.337 (p95 1.14) | in turn 0.186
+new        first 4K cpu 0.212 ms | whole cpu 0.283 | cold 4K wall 0.372 (p95 1.12) | cold whole wall 0.417 (p95 1.16) | in turn 0.142

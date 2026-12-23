@@ -1,12 +1,11 @@
-A store the candidate wrote (held-out archive life cycle), opened by the baseline binary, then replanned and rewritten by it, then verified by the candidate
-authority        157 live bodies | 157 verified exact | 0 orphan bodies | 0 unavailable
+# A store the final engine wrote (second held-out set, archive) opened by the baseline binary, rewritten by it, verified by the final engine
+authority        328 live bodies | 328 verified exact | 0 orphan bodies | 0 unavailable
 integrity        0 missing | 0 corrupt | 0 invalid
 reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
 result           OK
-compression      1314 raw + 3456 deflate records | 17351454 logical -> 4425364 stored bytes (74.5% saved)
-remove           9 packs (6368852 bytes)
-reclaimed        1619048 bytes
-authority        157 live bodies | 157 verified exact | 0 orphan bodies | 0 unavailable
+remove           4 packs (2265180 bytes)
+reclaimed        56159 bytes
+authority        328 live bodies | 328 verified exact | 0 orphan bodies | 0 unavailable
 integrity        0 missing | 0 corrupt | 0 invalid
 reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
 result           OK
