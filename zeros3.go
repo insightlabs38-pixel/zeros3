@@ -59139,7 +59139,7 @@ func maintMergeSmall(st *packState, small, sel []packUsage, rep *MaintReport) []
 // collections a joint rewrite took six packs to 65% of their size, dead bytes being half of the difference. Nothing in one
 // pack shows that. Maintenance therefore keeps a sketch of a sealed pack: a sample of the 32-byte windows of its records, each standing for
 // the bytes around it, with what the pack's own codings make those cost. Content two packs hold is stored
-// once by the pack that replaces them: its smaller costs are the saving, a lower bound, since near copies are not seen.
+// once by the pack that replaces them: its smaller costs are the saving.
 //
 // A group starts from the packs the pass rewrites anyway (they join for free: a fresh segment is compressed together with
 // the older packs it repeats), else from the two packs that share most for their size, and grows by the pack that adds most (DF155; DF137 took the

@@ -52,6 +52,15 @@
   "rss_mib": 202,
   "disk_mib": 5
  },
+ "FuzzDF154Stack": {
+  "s": 0.05,
+  "cpu": 0.06,
+  "rss_mib": 41
+ },
+ "FuzzDF155Ledger": {
+  "s": 0,
+  "rss_mib": 19
+ },
  "FuzzDF16Frame": {
   "s": 0.06,
   "cpu": 0.03,
@@ -4262,6 +4271,144 @@
   "s": 0.52,
   "cpu": 0.32,
   "rss_mib": 63
+ },
+ "TestDF152ArchivePlan": {
+  "s": 5.62,
+  "cpu": 4.58,
+  "rss_mib": 103
+ },
+ "TestDF152FamilyPacks": {
+  "s": 3.14,
+  "cpu": 3.51,
+  "rss_mib": 99
+ },
+ "TestDF152RelatedRecords": {
+  "s": 0.73,
+  "cpu": 0.53,
+  "rss_mib": 36
+ },
+ "TestDF152RepeatLimits": {
+  "s": 0,
+  "rss_mib": 19
+ },
+ "TestDF152SharedPrices": {
+  "s": 0.09,
+  "cpu": 0.08,
+  "rss_mib": 27
+ },
+ "TestDF152SketchCounts": {
+  "s": 0.22,
+  "cpu": 0.24,
+  "rss_mib": 49
+ },
+ "TestDF153OracleChecksFirst": {
+  "s": 0.85,
+  "cpu": 0.83,
+  "rss_mib": 87
+ },
+ "TestDF153ProofSetConcurrent": {
+  "s": 0.76,
+  "cpu": 0.75,
+  "rss_mib": 146
+ },
+ "TestDF153ProofSetMissingChunk": {
+  "s": 0.77,
+  "cpu": 0.58,
+  "rss_mib": 120
+ },
+ "TestDF153ProofSetProvesEachRecord": {
+  "s": 0.81,
+  "cpu": 0.63,
+  "rss_mib": 128
+ },
+ "TestDF153ProofSetReadsOnce": {
+  "s": 0.77,
+  "cpu": 0.67,
+  "rss_mib": 142
+ },
+ "TestDF153RankEqualsReference": {
+  "s": 0.22,
+  "cpu": 0.19,
+  "rss_mib": 32
+ },
+ "TestDF154StackBounds": {
+  "s": 0.24,
+  "cpu": 0.21,
+  "rss_mib": 75
+ },
+ "TestDF154StackDamage": {
+  "s": 2.19,
+  "cpu": 2.17,
+  "rss_mib": 123
+ },
+ "TestDF154StackLifecycle": {
+  "s": 15.83,
+  "cpu": 19.99,
+  "rss_mib": 176
+ },
+ "TestDF154StackRoundTrip": {
+  "s": 0.7,
+  "cpu": 0.65,
+  "rss_mib": 79
+ },
+ "TestDF154StackStable": {
+  "s": 4.26,
+  "cpu": 4.28,
+  "rss_mib": 175
+ },
+ "TestDF155ArchivesThatRepeat": {
+  "s": 1.6,
+  "cpu": 1.63,
+  "rss_mib": 76
+ },
+ "TestDF155DeadShare": {
+  "s": 0.14,
+  "cpu": 0.09,
+  "rss_mib": 39
+ },
+ "TestDF155GroupLifecycle": {
+  "s": 17.99,
+  "cpu": 20.4,
+  "rss_mib": 239
+ },
+ "TestDF155LedgerFile": {
+  "s": 0.21,
+  "cpu": 0.09,
+  "rss_mib": 23
+ },
+ "TestDF155OptOut": {
+  "s": 0.05,
+  "cpu": 0.03,
+  "rss_mib": 28
+ },
+ "TestDF155ReadsKeepRaw": {
+  "s": 0.22,
+  "cpu": 0.16,
+  "rss_mib": 47
+ },
+ "TestDF155RentPaysForNumbers": {
+  "s": 0.33,
+  "cpu": 0.28,
+  "rss_mib": 54
+ },
+ "TestDF155SimilarPacks": {
+  "s": 0,
+  "rss_mib": 19
+ },
+ "TestDF155SketchBound": {
+  "s": 0.11,
+  "cpu": 0.08,
+  "rss_mib": 68
+ },
+ "TestDF155SketchFollowsRewrite": {
+  "s": 1.29,
+  "cpu": 1.45,
+  "rss_mib": 75
+ },
+ "TestDF155TriedOnce": {
+  "s": 0.14,
+  "cpu": 0.11,
+  "rss_mib": 36
  },
  "TestDF15AlignedDelta": {
   "s": 0,
