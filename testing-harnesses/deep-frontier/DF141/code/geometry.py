@@ -52,35 +52,38 @@ def ok(S, g, pages):
             row = bad.setdefault(o // g['sl'], set()); row.add(j)
             if len(row) > g['m']: return False
     return True
-seeds = int(sys.argv[1])
-DAMAGE = ['sec8', 'sec32', 'burst64', 'burst256', 'burst1024', 'burst256x2']
-for store in sys.argv[2:]:
-    sizes = sorted(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(store) for f in fs if f.endswith('.pack'))
-    tot = sum(sizes)
-    print(f'## {store.rstrip("/").split("/")[-1 if not store.rstrip("/").endswith("store") else -2]}: {len(sizes)} packs, {tot} bytes, median {sizes[len(sizes)//2]}')
-    print('| geometry | allocated / pack bytes | ' + ' | '.join(DAMAGE) + ' |\n|' + '---|' * (2 + len(DAMAGE)))
-    hits = {}
-    for d in DAMAGE:
-        rnd = random.Random(141)
-        hits[d] = []
-        for _ in range(seeds):
-            h = {}
-            if d.startswith('sec'):
-                for _ in range(int(d[3:])):
-                    x = rnd.randrange(tot)
-                    for i, s in enumerate(sizes):
-                        if x < s: break
-                        x -= s
-                    h.setdefault(i, set()).add(x // P * P)
-            else:
-                n, times = (d[5:].split('x') + ['1'])[:2]
-                n = int(n) << 10
-                i = rnd.choices(range(len(sizes)), sizes)[0]; s = sizes[i]
-                for _ in range(int(times)):
-                    off = rnd.randrange(0, max(1, s - n)) // P * P
-                    h.setdefault(i, set()).update(range(off, min(s, off + n), P))
-            hits[d].append(h)
-    for name, f in SCHEMES.items():
-        gs = [f(s) for s in sizes]
-        row = [sum(all(ok(sizes[i], gs[i][0], pg) for i, pg in h.items()) for h in hits[d]) / seeds for d in DAMAGE]
-        print(f'| {name} | {sum(c for _, c in gs) / tot:.3f} | ' + ' | '.join(f'{x:.3f}' for x in row) + ' |')
+def main():
+    seeds = int(sys.argv[1])
+    DAMAGE = ['sec8', 'sec32', 'burst64', 'burst256', 'burst1024', 'burst256x2']
+    for store in sys.argv[2:]:
+        sizes = sorted(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(store) for f in fs if f.endswith('.pack'))
+        tot = sum(sizes)
+        print(f'## {store.rstrip("/").split("/")[-1 if not store.rstrip("/").endswith("store") else -2]}: {len(sizes)} packs, {tot} bytes, median {sizes[len(sizes)//2]}')
+        print('| geometry | allocated / pack bytes | ' + ' | '.join(DAMAGE) + ' |\n|' + '---|' * (2 + len(DAMAGE)))
+        hits = {}
+        for d in DAMAGE:
+            rnd = random.Random(141)
+            hits[d] = []
+            for _ in range(seeds):
+                h = {}
+                if d.startswith('sec'):
+                    for _ in range(int(d[3:])):
+                        x = rnd.randrange(tot)
+                        for i, s in enumerate(sizes):
+                            if x < s: break
+                            x -= s
+                        h.setdefault(i, set()).add(x // P * P)
+                else:
+                    n, times = (d[5:].split('x') + ['1'])[:2]
+                    n = int(n) << 10
+                    i = rnd.choices(range(len(sizes)), sizes)[0]; s = sizes[i]
+                    for _ in range(int(times)):
+                        off = rnd.randrange(0, max(1, s - n)) // P * P
+                        h.setdefault(i, set()).update(range(off, min(s, off + n), P))
+                hits[d].append(h)
+        for name, f in SCHEMES.items():
+            gs = [f(s) for s in sizes]
+            row = [sum(all(ok(sizes[i], gs[i][0], pg) for i, pg in h.items()) for h in hits[d]) / seeds for d in DAMAGE]
+            print(f'| {name} | {sum(c for _, c in gs) / tot:.3f} | ' + ' | '.join(f'{x:.3f}' for x in row) + ' |')
+
+if __name__ == '__main__': main()
