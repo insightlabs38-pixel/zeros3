@@ -321,3 +321,5 @@
 - Independent 164 [direct sampled group assignment](backlog-resolution/164-native-group-assignment-direct/README.md) measured native cold packs: fresh mixed/skewed byte -0.95/-0.70%, writer CPU -36/-22%, single-family byte +16.3%; all18 verify. Held broad default, further gated/lifecycle research separate. 60 accepted independent native patches plus producer library/test hygiene, no cumulative.
 
 - Independent 166 [actual native cache budget pressure](backlog-resolution/166-native-planner-cache-pressure/README.md) measured 21 actual exact scoped plans; 1MiB vs8MiB repeat CPU16.05 vs7.14s, P cache hits12 vs40 and raw-price hits18 each. Native rank pressure established, cost-density experiment separate. 60 accepted independent native patches plus producer library/test hygiene, no cumulative.
+
+- Independent 167 [native extra COVER candidate](backlog-resolution/167-cover-extra-candidate-native-selector/README.md) held negative: seven fresh actual panels, candidate never selected in14 trials; 28 verified packs identical sizes/context digest. Current selector unchanged. 60 accepted independent native patches plus producer library/test hygiene, no cumulative.
