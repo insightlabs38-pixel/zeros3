@@ -1,0 +1,27 @@
+=== RUN   TestBacklogSST118
+=== RUN   TestBacklogSST118/none-logs.sst
+    zeros3_backlog_sst118_test.go:51: input=dbad59670b1254a17b0ed0bd1441b9afab6fbde543505ef36d539b0cae9d9fcc recipe=e0a6f055a2eba0ac6a1f0ee7bdd3f1f1d6e157161cde92e6c332f08423d18edc blocks=185 codecs=[185 0 0 0 0 0 0 0] whole_alloc_per=2210952.0 whole_allocs_per=46.0 CPU=18.333ms wall=13.411051ms
+    zeros3_backlog_sst118_test.go:65: range_alloc_per=108240.2 range_allocs_per=36.3 CPU=14.413ms wall=11.065272ms
+=== RUN   TestBacklogSST118/snappy-logs.sst
+    zeros3_backlog_sst118_test.go:51: input=5877cfa3913dadbf7d60df84ad4d368cf36c39eb5dba10401d7c759101ab24ce recipe=38f1e182b19957798eeae9555bd55bad1bfa0315682af3232bd494fb670b1e81 blocks=185 codecs=[0 185 0 0 0 0 0 0] whole_alloc_per=1566872.0 whole_allocs_per=238.0 CPU=11.508ms wall=10.011305ms
+    zeros3_backlog_sst118_test.go:65: range_alloc_per=131775.2 range_allocs_per=42.7 CPU=13.872ms wall=11.919068ms
+=== RUN   TestBacklogSST118/zstd-logs4k.sst
+    zeros3_backlog_sst118_test.go:51: input=adbf1fe941e8eb2ae920e74fa7bbdf36b69cf818ea6e65c96faec58aa4dca7ce recipe=b7d0bf3f1852de92b49603d1b10d84d036161ae4b5792d997afadb5c43a6b7f0 blocks=185 codecs=[0 0 0 0 0 0 0 185] whole_alloc_per=14948626.7 whole_allocs_per=51603.0 CPU=118.138ms wall=93.204513ms
+    zeros3_backlog_sst118_test.go:65: range_alloc_per=578577.4 range_allocs_per=1702.6 CPU=78.511ms wall=63.476094ms
+=== RUN   TestBacklogSST118/zstd-small.sst
+    zeros3_backlog_sst118_test.go:51: input=04359c85a9eca541e5bf02e91fb8a06bfb55b0f8659baf9f7a620dfa4124a4a0 recipe=0022bb2d06e1b3798681bf3f95a3d0bc9fbef8999eb1df7613a4ee58a249b00e blocks=10 codecs=[0 0 0 0 0 0 0 10] whole_alloc_per=916770.7 whole_allocs_per=2951.0 CPU=6.294ms wall=4.83811ms
+    zeros3_backlog_sst118_test.go:65: range_alloc_per=398131.0 range_allocs_per=1280.2 CPU=48.111ms wall=41.8184ms
+=== RUN   TestBacklogSST118/zstd-source16k.sst
+    zeros3_backlog_sst118_test.go:51: input=b24efbbe6357e3d3b3a34ef3743a3dc356bfac51cbbb47f897e177feab3f0ceb recipe=308f80d1b115e881d725b52e441fc48eb12e4bb13fb1ac365b3ae70e2ab5112c blocks=368 codecs=[0 0 0 0 0 0 0 368] whole_alloc_per=118757717.3 whole_allocs_per=109404.0 CPU=780.059ms wall=727.935657ms
+    zeros3_backlog_sst118_test.go:65: range_alloc_per=770049.1 range_allocs_per=544.7 CPU=82.062ms wall=74.333252ms
+=== RUN   TestBacklogSST118/zstd-source4k.sst
+    zeros3_backlog_sst118_test.go:51: input=0cbfb43b4b38e04db12225bffba1e3cdf17e0c09008d92110e8f01b3a7416a9b recipe=7169c5436026284c61545b9e0c07d1f565038f2e4fe999c3ddc84832f992d20e blocks=1626 codecs=[0 0 0 0 0 0 0 1626] whole_alloc_per=155457216.0 whole_allocs_per=439052.3 CPU=799.086ms wall=734.179992ms
+    zeros3_backlog_sst118_test.go:65: range_alloc_per=699241.4 range_allocs_per=1000.9 CPU=99.739ms wall=95.249467ms
+--- PASS: TestBacklogSST118 (11.08s)
+    --- PASS: TestBacklogSST118/none-logs.sst (0.03s)
+    --- PASS: TestBacklogSST118/snappy-logs.sst (0.03s)
+    --- PASS: TestBacklogSST118/zstd-logs4k.sst (0.61s)
+    --- PASS: TestBacklogSST118/zstd-small.sst (0.08s)
+    --- PASS: TestBacklogSST118/zstd-source16k.sst (2.78s)
+    --- PASS: TestBacklogSST118/zstd-source4k.sst (7.55s)
+PASS

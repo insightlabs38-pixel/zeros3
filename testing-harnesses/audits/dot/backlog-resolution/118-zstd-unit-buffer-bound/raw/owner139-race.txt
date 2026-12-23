@@ -1,0 +1,7 @@
+=== RUN   TestBacklogSST118
+=== RUN   TestBacklogSST118/zstd-small.sst
+    zeros3_backlog_sst118_test.go:51: input=04359c85a9eca541e5bf02e91fb8a06bfb55b0f8659baf9f7a620dfa4124a4a0 recipe=0022bb2d06e1b3798681bf3f95a3d0bc9fbef8999eb1df7613a4ee58a249b00e blocks=10 codecs=[0 0 0 0 0 0 0 10] whole_alloc_per=966829.3 whole_allocs_per=3077.3 CPU=70.257ms wall=64.664212ms
+    zeros3_backlog_sst118_test.go:65: range_alloc_per=409891.0 range_allocs_per=1335.7 CPU=645.166ms wall=628.538258ms
+--- PASS: TestBacklogSST118 (0.82s)
+    --- PASS: TestBacklogSST118/zstd-small.sst (0.82s)
+PASS
