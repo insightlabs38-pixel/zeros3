@@ -573,16 +573,30 @@ generations. It is not an S3 object: it has a UUID, no key, no ETag and no flat
 SHA-256, and no API lists it. `volume export-object` makes an ordinary object
 from its bytes when one is wanted.
 
-- **Blocks** (4 KiB by default) are ordinary CAS chunks and share packs,
-  compression, tiers and deduplication with everything else. A block is data,
-  an explicit zero, or a hole; both of the latter read as zeros.
-- **Map.** A tree of immutable nodes, each a CAS chunk (64 entries by
-  default), holds the block digests. Ranges of holes are absent and ranges of
-  zeros share one node per level.
+- **Blocks** (4 KiB by default) are data, an explicit zero, or a hole; both of
+  the latter read as zeros. Data lies in ordinary CAS chunks, which share packs,
+  compression, tiers and deduplication with everything else.
+- **Extents** (DF148). A long write is stored as chunks of up to 64 KiB, a
+  scattered block as one of its own. The map names a block range and the part of
+  a chunk that holds it, so overwriting some blocks of an extent copies nothing.
+  Extents end where the content of a block says so, and after a block that ends
+  in zeros, without these: that is how a file ends inside an image. A small file
+  (up to 16 KiB) in an image is therefore the same chunk as an object with its
+  bytes. Larger files are not shared between the two: object chunks end at any
+  byte, extents at blocks.
+- **Freeing extents.** A chunk is live while a generation maps any part of it. When
+  a fold leaves at most a quarter of an extent mapped, that rest is stored
+  again; `volume compact` does it for a whole volume with a threshold of choice.
+- **Map.** A tree of immutable nodes, each a CAS chunk. A node holds the rows of
+  its span while they are few, else it names 64 children (by default). A small
+  change to a node is stored as a patch that names the full node, so scattered
+  writes do not rewrite whole nodes. What a patch replaced in its base is not live
+  through it.
 - **Overlay.** Small commits append their changed rows as sorted runs, merged
   by size, so a commit writes in proportion to what it changed and not to the
-  volume. The rows are folded into the tree when that is cheap or when 4096
-  have gathered, so a reader holds a bounded number of them in memory.
+  volume. The rows are folded into the tree when that is cheap. When 4096 have
+  gathered, each commit folds the densest quarter until there is room, so a
+  reader holds a bounded number of rows and no commit pays for all of them.
 - **Root.** `volumes/<uuid>/<generation>.zvr`, about 300 bytes, names the tree
   and the runs and carries the size, geometry, and the parent's and the fork
   origin's commitments. Its SHA-256, the generation's commitment, identifies
@@ -590,11 +604,15 @@ from its bytes when one is wanted.
   everything it names is durable, is the only commit point.
 - **Lifetime.** Every generation is a root until it is deleted. The live graph
   counts map nodes by reference, so a maintenance pass reads only the nodes
-  that a commit or a deletion changed. An unreadable root or node blocks all
+  that a commit or a deletion changed, and re-reads about 2048 others in turn
+  (their counts keep what they name live meanwhile; `verify` and explicit passes
+  read all). An unreadable root or node blocks all
   deletion. Open readers pin their generation; blocks that a writer has stored
   but not committed are live until it commits or closes.
 
-The first volume adds the store feature `volumes`, which older binaries refuse.
+The first volume adds the store feature `volumes`, and the first generation with
+extents `volextents`; older binaries refuse both. Volumes written before extents
+stay as they are until their next commit, which may patch their nodes.
 Snapshots, snapshot bundles, `replicate`, `sync` and `fork` work on object
 namespaces and do not include volumes. Store-directory copies, managed
 backups, `verify`, `gc`, `repack`, tiers and `repair` do; `volume

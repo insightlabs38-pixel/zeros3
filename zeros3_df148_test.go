@@ -382,6 +382,36 @@ func TestDF148OldEngineVolume(t *testing.T) {
 	}
 }
 
+// TestDF148WriteOverDamage: blocks whose stored bytes are damaged can still be written over, although a long write
+// compares with them and a fold stores the rest of their extent again.
+func TestDF148WriteOverDamage(t *testing.T) {
+	df140Small(t, 0, 32<<20, 1<<16)
+	s := newTestStore(t)
+	rng := rand.New(rand.NewPCG(148, 90))
+	img := df148Rand(rng, 40*4096)
+	r, err := s.VolumeImport(bytes.NewReader(img), int64(len(img)), VolumeGeometry{4096, 64})
+	mustOK(t, err)
+	s.sealSegments()
+	for _, d := range df140Read(t, s, r.Volume, 1, map[[32]byte]int{}, nil).sums {
+		if _, err := s.casRead(d.sum); err == nil {
+			df140Damage(t, s, d.sum)
+		}
+	}
+	s.purgeReadCaches()
+	w, err := s.VolumeOpenWriter(r.Volume, 0)
+	mustOK(t, err)
+	defer w.Close()
+	for _, blocks := range [][2]int{{1, 39}, {0, 1}, {39, 40}} { // the last two leave no old block mapped
+		p := df148Rand(rng, (blocks[1]-blocks[0])*4096)
+		copy(img[blocks[0]*4096:], p)
+		_, err := w.WriteAt(p, int64(blocks[0])*4096)
+		mustOK(t, err)
+		_, err = w.Commit()
+		mustOK(t, err)
+	}
+	df140Exact(t, s, r.Volume, map[uint64][]byte{4: img})
+}
+
 // TestDF148GraphAndDamage: marks over split and patched maps stay deltas and count exactly what an independent walk
 // counts; a patch keeps its base's bytes but not what it replaced there; a lost base closes deletion, is reported as
 // itself, and comes back from a peer.

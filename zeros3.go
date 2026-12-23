@@ -167207,7 +167207,7 @@ func runProtect(args []string) {
 }
 
 // =============================================================================
-// 16z. Sparse volumes: typed generation roots (DF140)
+// 16z. Sparse volumes: typed generation roots (DF140), extents and patched map nodes (DF148)
 //
 // A volume is a mutable sparse byte array with immutable generations. It is not
 // an S3 object: it has no bucket, key, ETag or flat SHA-256, and nothing in the
@@ -167224,23 +167224,34 @@ func runProtect(args []string) {
 // digest of the representation (two generations with equal bytes may differ), so
 // it is never presented as an object SHA-256.
 //
+// Rows and extents. A row maps consecutive blocks to a hole, to explicit zeros or
+// to bytes of one chunk from an offset on. A long write is stored as extents of up
+// to volExtentBytes, cut where block content says so; a scattered block is a chunk
+// of its own, and so is what an object import cannot take from the object's chunks.
+// Overwriting a part of an extent splits its row and copies nothing. The chunk
+// stays whole while any row names it, so an edit that leaves little of an extent
+// mapped stores that rest again (volTreeEdit.shrink), and VolumeCompact does so for
+// a whole volume.
+//
 // Block tree. An immutable radix tree of typed nodes, each an ordinary CAS chunk
-// named by the SHA-256 of its bytes. A leaf maps Fanout blocks to data digests or
-// to the explicit-zero state; an interior node names its children with their
-// lengths and allocation counts. The tree is only as high as its last allocated
-// block needs. A commit rewrites the nodes on the paths it touches and reads no
-// other node and no unchanged block: a node's digest was proved when the node was
-// first read or written, and a committed node's children were proved when it was
-// committed, so nothing below an untouched reference is validated again.
+// named by the SHA-256 of its bytes. A node of any level holds the rows of its
+// span while they are few, or names Fanout children with their lengths and
+// allocation counts. A small change to a node is stored as a patch: the changed
+// rows or children and the digest of the full node, one step deep. A commit
+// rewrites the nodes on the paths it touches and reads no other node and no
+// unchanged block: a node's digest was proved when the node was first read or
+// written, and a committed node's children were proved when it was committed, so
+// nothing below an untouched reference is validated again.
 //
 // Overlay. A scattered commit would rewrite one leaf path per block, so it adds
 // one run instead: a node with the commit's sorted rows. Runs merge while the
-// older one is at most twice as long, which keeps their number logarithmic, and
-// fold into the tree when the tree nodes to rewrite cost about as much as the
-// rows, or when the rows reach volOverlayRows. Reads consult the newest run first.
+// older one is at most twice as long, which keeps their number logarithmic. They
+// fold into the tree when that costs about as much as the rows, and past
+// volOverlayRows a part of the rows folds per commit, the densest first. Reads
+// consult the newest run first.
 //
 // Block states. A hole has no row and reads as zeros; an explicit zero is
-// allocated and reads as zeros; data names a full block. The bytes of the last
+// allocated and reads as zeros; data names bytes of a chunk. The bytes of the last
 // block past the size are zero. Shrinking records holes for the removed blocks
 // and clears the boundary block's tail, so a later expansion reads zeros.
 //
@@ -167255,7 +167266,9 @@ func runProtect(args []string) {
 // uncommitted state of open writers (volCapture); the incremental live graph
 // counts tree nodes by reference and reads only nodes that become live or dead.
 // The store feature "volumes" is recorded before the first root exists, so a
-// build that would not see these roots refuses the store.
+// build that would not see these roots refuses the store. "volextents" is recorded
+// before the first root of format 2, whose maps older builds cannot read; volumes
+// of format 1 are read and exported as they are until their next commit.
 // =============================================================================
 
 const (
@@ -169067,9 +169080,7 @@ func (t *volTreeEdit) apply(c volChild, level int, base uint64, rows []volRow) (
 		}
 		now := volAllocated(volMerge(n.rows, rel))
 		again, err := t.shrink(now, n.rows, span)
-		if len(again) > 0 {
-			now, rel = volMerge(now, again), volMerge(rel, again)
-		}
+		now, rel = volMerge(now, again), volMerge(rel, again)
 		if err != nil || len(now) == 0 {
 			return volChild{}, err
 		}
@@ -169157,8 +169168,8 @@ func (t *volTreeEdit) lift(c volChild, level int) (volChild, error) {
 
 // shrink stores the rest of an extent again, as extents of its own, when an edit of a node leaves at most one part in
 // volShrinkDiv of it mapped: otherwise one block could keep a whole extent. That is paid at most once per extent, for
-// less than was just overwritten. It returns the rows that map the new extents. An extent that reaches out of the node
-// is left alone; VolumeCompact sees them all.
+// less than was overwritten. It returns the rows that map the new extents. An extent that reaches out of the node, or
+// that cannot be read, is left alone; VolumeCompact sees them all.
 func (t *volTreeEdit) shrink(rows, old []volRow, span uint64) ([]volRow, error) {
 	if volShrinkDiv <= 0 {
 		return nil, nil
@@ -169178,28 +169189,31 @@ func (t *volTreeEdit) shrink(rows, old []volRow, span uint64) ([]volRow, error) 
 	had := map[[32]byte]uint64{}
 	for i := range old {
 		if r := &old[i]; r.kind == volData && left[r.sum] > 0 {
-			if first := uint64(r.off) >> r.log; first > r.start || r.start-first+r.chunkBlocks() > span {
-				delete(left, r.sum)
-				continue
-			}
 			had[r.sum] += r.n
+		}
+	}
+	for i := range rows {
+		r := &rows[i]
+		if k := left[r.sum]; r.kind != volData || k == 0 {
+			continue
+		} else if first := uint64(r.off) >> r.log; k == had[r.sum] || k<<r.log*uint64(volShrinkDiv) > uint64(r.clen) ||
+			first > r.start || r.start-first+r.chunkBlocks() > span {
+			delete(left, r.sum) // not changed here, enough of it left, or partly in another node
 		}
 	}
 	var again []volRow
 	chunks := map[[32]byte][]byte{}
 	for i := range rows {
 		r := rows[i]
-		if k := left[r.sum]; r.kind != volData || k == 0 || k >= had[r.sum] || k<<r.log*uint64(volShrinkDiv) > uint64(r.clen) {
+		if r.kind != volData || left[r.sum] == 0 {
 			continue
 		}
 		b := chunks[r.sum]
 		if b == nil {
 			var err error
-			if b, err = t.s.casRead(r.sum); err != nil {
-				return nil, fmt.Errorf("volume: rest of an extent: %w", err)
-			}
-			if len(b) != int(r.clen) {
-				return nil, fmt.Errorf("%w: chunk %x is %d bytes, its row says %d", errVolumeNode, r.sum, len(b), r.clen)
+			if b, err = t.s.casRead(r.sum); err != nil || len(b) != int(r.clen) {
+				delete(left, r.sum) // a damaged extent is verify's to report, not a reason to refuse this write
+				continue
 			}
 			chunks[r.sum] = b
 		}
@@ -169645,10 +169659,7 @@ func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
 	}
 	order := slices.Sorted(maps.Keys(w.dirty))
 	w.st.DataBlocks += int64(len(order))
-	order, err := w.dropUnchanged(order)
-	if err != nil {
-		return nil, err
-	}
+	order = w.dropUnchanged(order)
 	geo := w.view.geo
 	most := max(1, volExtentBytes>>geo.blockLog)
 	least := max(1, most/4)
@@ -169741,21 +169752,21 @@ func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
 // dropUnchanged takes staged blocks that hold what the volume already maps there out of long writes, so that writing
 // a range again with few changes stores only extents around these. Reading costs about as much as storing, so one
 // block of every MiB is compared first and the rest only if that one is unchanged.
-func (w *VolumeWriter) dropUnchanged(order []uint64) ([]uint64, error) {
+func (w *VolumeWriter) dropUnchanged(order []uint64) []uint64 {
 	const least, probe = 8, 256 // blocks
 	if w.keep || volExtentBytes>>w.view.geo.blockLog < 2 {
-		return order, nil
+		return order
 	}
 	bs := w.view.geo.block()
 	var buf []byte
-	same := func(blocks []uint64, drop bool) (n int, err error) {
+	same := func(blocks []uint64, drop bool) (n int) {
 		buf = slices.Grow(buf[:0], len(blocks)*int(bs))[:len(blocks)*int(bs)]
 		var patch func([]volRow, uint64, uint64) []volRow
 		if len(w.pend) > 0 {
 			patch = func(rows []volRow, b0, b1 uint64) []volRow { return volMerge(rows, volClip(w.pend, b0, b1)) }
 		}
 		if err := w.view.readAt(buf, int64(blocks[0])<<w.view.geo.blockLog, patch); err != nil {
-			return 0, err
+			return 0 // what cannot be read is written over
 		}
 		for i, b := range blocks {
 			if d := w.dirty[b]; bytes.Equal(d, buf[int64(i)*bs:int64(i+1)*bs]) && !volIsZero(d) {
@@ -169765,7 +169776,7 @@ func (w *VolumeWriter) dropUnchanged(order []uint64) ([]uint64, error) {
 				}
 			}
 		}
-		return n, nil
+		return n
 	}
 	before := len(w.dirty)
 	for lo := 0; lo < len(order); {
@@ -169773,14 +169784,8 @@ func (w *VolumeWriter) dropUnchanged(order []uint64) ([]uint64, error) {
 		for hi < len(order) && order[hi] == order[hi-1]+1 && hi-lo < probe {
 			hi++
 		}
-		if run := order[lo:hi]; len(run) >= least {
-			n, err := same(run[len(run)/2:len(run)/2+1], false)
-			if err == nil && n > 0 {
-				_, err = same(run, true)
-			}
-			if err != nil {
-				return nil, err
-			}
+		if run := order[lo:hi]; len(run) >= least && same(run[len(run)/2:len(run)/2+1], false) > 0 {
+			same(run, true)
 		}
 		lo = hi
 	}
@@ -169788,7 +169793,7 @@ func (w *VolumeWriter) dropUnchanged(order []uint64) ([]uint64, error) {
 		w.st.Unchanged += int64(n)
 		order = slices.DeleteFunc(order, func(b uint64) bool { return w.dirty[b] == nil })
 	}
-	return order, nil
+	return order
 }
 
 // fold applies the runs and pend to the working tree, all rows or one in parts of them: a full overlay is folded a
