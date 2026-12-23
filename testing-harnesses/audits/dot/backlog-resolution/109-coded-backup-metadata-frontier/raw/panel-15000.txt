@@ -1,0 +1,19 @@
+=== RUN   TestBacklogCoded109
+    zeros3_backlog_coded109_test.go:212: generation smalls=15000 files=8 total=4977670 pack=3247203 nonpack=1730467 native_packs=1 inventory=1020 coded_logical=10081544 coded_allocated=10211328 copies3_logical=14936070 copies3_allocated=15015936 encode_cpu=40.294ms encode_wall=35.96812ms
+=== RUN   TestBacklogCoded109/0-1
+    zeros3_backlog_coded109_test.go:330: lost=0,1 surviving=4 metadata=2 packs=1 exact_inventory=db3080dee7ab6b3255492eda9c120a8de6459563a6929645b51c0a610d5c109b wall=138.053765ms cpu=178.77ms
+=== RUN   TestBacklogCoded109/0-3
+    zeros3_backlog_coded109_test.go:330: lost=0,3 surviving=4 metadata=1 packs=1 exact_inventory=db3080dee7ab6b3255492eda9c120a8de6459563a6929645b51c0a610d5c109b wall=185.443868ms cpu=293.781ms
+=== RUN   TestBacklogCoded109/1-2
+    zeros3_backlog_coded109_test.go:330: lost=1,2 surviving=4 metadata=0 packs=1 exact_inventory=db3080dee7ab6b3255492eda9c120a8de6459563a6929645b51c0a610d5c109b wall=166.898154ms cpu=205.369ms
+=== RUN   TestBacklogCoded109/2-4
+    zeros3_backlog_coded109_test.go:330: lost=2,4 surviving=4 metadata=0 packs=1 exact_inventory=db3080dee7ab6b3255492eda9c120a8de6459563a6929645b51c0a610d5c109b wall=143.155056ms cpu=190.942ms
+=== RUN   TestBacklogCoded109/4-5
+    zeros3_backlog_coded109_test.go:330: lost=4,5 surviving=4 metadata=0 packs=1 exact_inventory=db3080dee7ab6b3255492eda9c120a8de6459563a6929645b51c0a610d5c109b wall=134.077855ms cpu=180.236ms
+--- PASS: TestBacklogCoded109 (4.88s)
+    --- PASS: TestBacklogCoded109/0-1 (0.14s)
+    --- PASS: TestBacklogCoded109/0-3 (0.19s)
+    --- PASS: TestBacklogCoded109/1-2 (0.17s)
+    --- PASS: TestBacklogCoded109/2-4 (0.14s)
+    --- PASS: TestBacklogCoded109/4-5 (0.13s)
+PASS
