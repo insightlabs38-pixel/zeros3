@@ -145,22 +145,22 @@ import (
 //    86845    Portable snapshot bundles (`zeros3 bundle`)
 //    88689    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    89569    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   109652    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   123885    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132471    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133568    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134707    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136144    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137381    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   138836    Verified decoded-window cache (B9)
-//   141627    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   142972    Windowed and estimated similarity deltas (extracted dcore)
-//   145652    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   153838    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160110    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162331    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   165997    CLI dispatch, HTTP server/startup, and main
-//   186681    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   109654    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   123887    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   132473    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   133570    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   134709    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136146    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137383    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   138838    Verified decoded-window cache (B9)
+//   141727    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   143072    Windowed and estimated similarity deltas (extracted dcore)
+//   145752    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   153938    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160210    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162431    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   166097    CLI dispatch, HTTP server/startup, and main
+//   186781    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -97705,6 +97705,8 @@ func (s *Store) openServedReaderFor(sm *servedManifest, rng byteRange, bg bool) 
 		} else if c != nil && n <= c.budget/2 && (n > winMaxRequest || n == sm.man.TotalLength) && // others: the window cache itself
 			rng.start%spanSize == 0 && ((rng.end+1)%spanSize == 0 || rng.end+1 == sm.man.TotalLength) {
 			return s.openLong(c, sm, rng, func() objectReader { return s.openBodyReaderFor(sm, rng, false) })
+		} else if c != nil && n > winMaxRequest && n <= c.budget/2 && s.auth.mayHave.Load() {
+			return s.openOverlap(c, sm, rng)
 		}
 	}
 	return s.openBodyReaderFor(sm, rng, bg)
@@ -139437,19 +139439,103 @@ func (s *Store) openLong(c *winCache, sm *servedManifest, rng byteRange, open fu
 	return r
 }
 
+// overlapKey only marks regions of a manifest where reconstruction was
+// costly. Like longKey, it is never a data key. Two unrelated regions
+// can collide and lose a hint. Every byte still comes from a checked span.
+func overlapKey(sha [32]byte, off int64) winKey {
+	return winKey{sha, math.MinInt64/2 + off/winMaxRequest}
+}
+
+// covered returns a complete, unaligned range or nothing. A failed
+// lookup always runs the exact original request, including both edges.
+func (c *winCache) covered(sha [32]byte, rng byteRange) *longHit {
+	b0, b1 := rng.start/spanSize, rng.end/spanSize
+	var blocks [][]byte
+	for i := b0; i <= b1; i++ {
+		b, _ := c.span(spanKey(sha, i))
+		want := min(int64(spanSize), rng.end+1-i*spanSize)
+		if int64(len(b)) < want {
+			return nil
+		}
+		if blocks == nil {
+			blocks = make([][]byte, 0, b1-b0+1)
+		}
+		blocks = append(blocks, b)
+	}
+	c.st.spanHits.Add(1)
+	return &longHit{blocks: blocks, skip: int(rng.start % spanSize), left: rng.end - rng.start + 1}
+}
+
+// openOverlap uses only ranges whose edges exclude a whole-object hit.
+// The first verified response piece already includes the cost of opening
+// and priming the delta reader. Only collect if that cost alone pays for
+// the entire range and a previous slow request covered its midpoint.
+func (s *Store) openOverlap(c *winCache, sm *servedManifest, rng byteRange) objectReader {
+	mid := rng.start + (rng.end-rng.start)/2
+	seen := c.touched(overlapKey(sm.sha, mid))
+	if seen {
+		if hit := c.covered(sm.sha, rng); hit != nil {
+			return hit
+		}
+	}
+	start := time.Now()
+	rd := s.openBodyReaderFor(sm, rng, false)
+	waited := time.Since(start)
+	p, ok := rd.(*primedReader)
+	if !ok {
+		return rd
+	}
+	a, ok := p.rd.(*authObjReader)
+	if !ok || a.x == nil {
+		return rd
+	}
+	if _, ok := a.body.(*authDeltaBody); !ok {
+		return rd
+	}
+	r := &longReader{s: s, c: c, sm: sm, rng: rng, off: rng.start, rd: rd, waited: waited, interior: true}
+	r.tryInterior(seen)
+	return r
+}
+
+func (r *longReader) tryInterior(seen bool) {
+	n := r.rng.end - r.rng.start + 1
+	if seen && r.waited >= spanMinCost*time.Duration((n+spanSize-1)/spanSize) && reserveBudget(&r.c.collecting, n, r.c.budget) {
+		r.again, r.held = true, n
+	}
+}
+
+func (r *longReader) finishInterior() {
+	if r.waited < spanMinCost*time.Duration((r.rng.end-r.rng.start)/spanSize+1) || r.s.retired.has(r.sm.sha) {
+		return
+	}
+	first := (r.rng.start + spanSize - 1) / spanSize
+	for k, b := range r.blocks {
+		i := first + int64(k)
+		if int64(len(b)) == min(int64(spanSize), r.sm.man.TotalLength-i*spanSize) {
+			r.c.keepSpan(spanKey(r.sm.sha, i), b, false)
+		}
+	}
+	r.blocks = nil
+	for region := r.rng.start / winMaxRequest; region <= r.rng.end/winMaxRequest; region++ {
+		door, h := r.c.doorOf(overlapKey(r.sm.sha, region*winMaxRequest))
+		door.Store(h)
+	}
+}
+
 // longReader passes a long read through, times it and, for a repeat, collects its blocks.
 type longReader struct {
-	s      *Store
-	c      *winCache
-	sm     *servedManifest
-	rng    byteRange
-	rd     objectReader
-	off    int64
-	waited time.Duration // in rd: what a slow client takes does not count
-	again  bool
-	held   int64 // taken from winCache.collecting
-	blocks [][]byte
-	done   bool
+	s        *Store
+	c        *winCache
+	sm       *servedManifest
+	rng      byteRange
+	rd       objectReader
+	off      int64
+	waited   time.Duration // in rd: what a slow client takes does not count
+	again    bool
+	interior bool  // unaligned range, publish only complete blocks
+	held     int64 // taken from winCache.collecting
+	blocks   [][]byte
+	done     bool
 }
 
 func (r *longReader) next() ([]byte, error) {
@@ -139463,8 +139549,17 @@ func (r *longReader) next() ([]byte, error) {
 	if err != nil {
 		return data, err
 	}
+	base := r.rng.start
+	if r.interior {
+		base = (base + spanSize - 1) / spanSize * spanSize
+	}
 	for p, at := data, r.off; r.again && len(p) > 0; {
-		k := (at - r.rng.start) / spanSize
+		if at < base {
+			n := min(int64(len(p)), base-at)
+			p, at = p[n:], at+n
+			continue
+		}
+		k := (at - base) / spanSize
 		if k == int64(len(r.blocks)) {
 			r.blocks = append(r.blocks, make([]byte, 0, min(spanSize, r.rng.end+1-at)))
 		}
@@ -139478,6 +139573,10 @@ func (r *longReader) next() ([]byte, error) {
 
 // finish runs once the read has ended with every check passed.
 func (r *longReader) finish() {
+	if r.interior {
+		r.finishInterior()
+		return
+	}
 	n := (r.rng.end-r.rng.start)/spanSize + 1
 	if r.waited < spanFirstCost*time.Duration(n) || r.s.retired.has(r.sm.sha) {
 		return
@@ -139495,7 +139594,8 @@ func (r *longReader) close() {
 	if r.held != 0 {
 		r.c.collecting.Add(-r.held)
 		r.held = 0
-		if !r.done {
+		r.blocks = nil
+		if !r.done && !r.interior {
 			// A failed or abandoned read tells us nothing about cost.
 			// Restore only our own hint, never a different tag.
 			door, h := r.c.doorOf(longKey(r.sm.sha, r.rng.start))

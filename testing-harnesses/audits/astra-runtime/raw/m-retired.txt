@@ -1,0 +1,60 @@
+arm=L HOLD=0 NOTRACE=0 AUTH=0 set=retired
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+periods=17 throttled=3 throttledUS=20106
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:11473 Bytes:8009417 Budget:16777216 Hits:173665 First:11534 Misses:11532 Admits:11473 Evictions:0 Waits:68}
+case=exe/3111/2/112 MBs=204.4 wallMS=1745.69 cpuUSop=29045.6 first50=18110 first95=31801 p50=27590 p95=50010 p99=177063 heapBop=8756638 allocOp=5510 rssKiB=183928 packBop=0 preads=0.00 syscr=8205 syscw=569 diskR=0 diskW=0 scrub=0
+periods=23 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:11473 Bytes:8009417 Budget:16777216 Hits:331832 First:11588 Misses:11585 Admits:11473 Evictions:0 Waits:68}
+case=exe/5107/1/64 MBs=142.4 wallMS=2350.34 cpuUSop=41467.1 first50=16806 first95=40674 p50=35467 p95=67389 p99=128433 heapBop=11056983 allocOp=5676 rssKiB=183928 packBop=0 preads=0.00 syscr=6104 syscw=334 diskR=0 diskW=0 scrub=0
+periods=3 throttled=2 throttledUS=42889
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:11473 Bytes:8009417 Budget:16777216 Hits:331832 First:11634 Misses:11629 Admits:11473 Evictions:0 Waits:97}
+case=bulk/1537/3/96 MBs=629.1 wallMS=240.19 cpuUSop=5054.6 first50=4076 first95=15428 p50=5590 p95=19978 p99=24428 heapBop=4337647 allocOp=821 rssKiB=216728 packBop=0 preads=0.00 syscr=4117 syscw=458 diskR=0 diskW=0 scrub=0
+PASS
+arm=M HOLD=0 NOTRACE=0 AUTH=0 set=retired
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+periods=11 throttled=4 throttledUS=18355
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:13908992 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:47 SpanMisses:0 SpanKept:10874}
+programs={Entries:11473 Bytes:8009417 Budget:16777216 Hits:125358 First:32837 Misses:11500 Admits:11473 Evictions:0 Waits:14}
+case=exe/3111/2/112 MBs=336.3 wallMS=1060.89 cpuUSop=17815.2 first50=3433 first95=31312 p50=15022 p95=45421 p99=49375 heapBop=6050748 allocOp=6185 rssKiB=204904 packBop=0 preads=0.00 syscr=8665 syscw=1598 diskR=0 diskW=0 scrub=0
+periods=15 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:16489728 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:81 SpanMisses:0 SpanKept:15977}
+programs={Entries:11473 Bytes:8009417 Budget:16777216 Hits:202435 First:32863 Misses:11524 Admits:11473 Evictions:0 Waits:14}
+case=exe/5107/1/64 MBs=217.2 wallMS=1540.96 cpuUSop=27269.2 first50=3243 first95=28234 p50=11009 p95=68858 p99=162555 heapBop=6090604 allocOp=3168 rssKiB=208560 packBop=0 preads=0.00 syscr=6881 syscw=1584 diskR=0 diskW=0 scrub=0
+periods=2 throttled=1 throttledUS=63620
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:24910848 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:146 SpanMisses:0 SpanKept:20577}
+programs={Entries:11473 Bytes:8009417 Budget:16777216 Hits:202435 First:32881 Misses:11541 Admits:11473 Evictions:0 Waits:18}
+case=bulk/1537/3/96 MBs=707.3 wallMS=213.62 cpuUSop=4832.9 first50=2687 first95=18770 p50=3354 p95=20721 p99=24883 heapBop=2198067 allocOp=631 rssKiB=250148 packBop=0 preads=0.00 syscr=4012 syscw=1123 diskR=0 diskW=0 scrub=0
+PASS
+arm=M HOLD=0 NOTRACE=0 AUTH=0 set=retired
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+periods=10 throttled=6 throttledUS=55637
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:15480064 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:75 SpanMisses:0 SpanKept:12427}
+programs={Entries:11473 Bytes:8009417 Budget:16777216 Hits:119314 First:30565 Misses:11482 Admits:11473 Evictions:0 Waits:3}
+case=exe/3111/2/112 MBs=350.6 wallMS=1017.55 cpuUSop=17609.9 first50=3177 first95=35607 p50=7539 p95=59817 p99=173108 heapBop=3800201 allocOp=5877 rssKiB=190968 packBop=0 preads=0.00 syscr=8162 syscw=2211 diskR=0 diskW=0 scrub=0
+periods=6 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:17329664 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:131 SpanMisses:0 SpanKept:17529}
+programs={Entries:11473 Bytes:8009417 Budget:16777216 Hits:182293 First:30568 Misses:11485 Admits:11473 Evictions:0 Waits:3}
+case=exe/5107/1/64 MBs=519.6 wallMS=644.16 cpuUSop=12859.5 first50=1826 first95=15859 p50=5776 p95=38590 p99=70714 heapBop=1668823 allocOp=2506 rssKiB=192760 packBop=0 preads=0.00 syscr=8370 syscw=2392 diskR=0 diskW=0 scrub=0
+periods=3 throttled=2 throttledUS=30787
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:26081536 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:201 SpanMisses:0 SpanKept:23280}
+programs={Entries:11473 Bytes:8009417 Budget:16777216 Hits:182293 First:30581 Misses:11496 Admits:11473 Evictions:0 Waits:11}
+case=bulk/1537/3/96 MBs=564.4 wallMS=267.71 cpuUSop=5529.7 first50=2600 first95=19305 p50=5108 p95=23587 p99=30172 heapBop=1730721 allocOp=606 rssKiB=242296 packBop=0 preads=0.00 syscr=4096 syscw=1173 diskR=0 diskW=0 scrub=0
+PASS
+arm=L HOLD=0 NOTRACE=0 AUTH=0 set=retired
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+periods=18 throttled=4 throttledUS=23113
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:11473 Bytes:8009417 Budget:16777216 Hits:173699 First:11537 Misses:11534 Admits:11473 Evictions:0 Waits:29}
+case=exe/3111/2/112 MBs=202.4 wallMS=1763.15 cpuUSop=28624.5 first50=18516 first95=29356 p50=27661 p95=53588 p99=85284 heapBop=8994780 allocOp=5508 rssKiB=178176 packBop=0 preads=0.00 syscr=7762 syscw=568 diskR=0 diskW=0 scrub=0
+periods=23 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:11473 Bytes:8009417 Budget:16777216 Hits:331866 First:11591 Misses:11587 Admits:11473 Evictions:0 Waits:29}
+case=exe/5107/1/64 MBs=145.4 wallMS=2301.66 cpuUSop=40959.3 first50=16946 first95=30585 p50=34037 p95=56548 p99=117443 heapBop=10968818 allocOp=5662 rssKiB=178176 packBop=0 preads=0.00 syscr=5858 syscw=336 diskR=0 diskW=0 scrub=0
+periods=3 throttled=2 throttledUS=128339
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:11473 Bytes:8009417 Budget:16777216 Hits:331866 First:11641 Misses:11636 Admits:11473 Evictions:0 Waits:49}
+case=bulk/1537/3/96 MBs=555.8 wallMS=271.87 cpuUSop=5696.5 first50=3924 first95=22164 p50=5321 p95=26441 p99=30393 heapBop=4741446 allocOp=872 rssKiB=212760 packBop=0 preads=0.00 syscr=4058 syscw=458 diskR=0 diskW=0 scrub=0
+PASS
