@@ -84,6 +84,7 @@ ents = [
  ("ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies", "// 16g. ZN7 windowed model container"),
  ("Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs", "// 16i. Exact Brotli and LZ4 replay"),
  ("Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)", "// 16j. Pack protection sets"),
+ ("Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)", "// 16j2. "),
  ("Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)", "// 16z. Sparse volumes"),
  ("Online volumes: writer sessions, flush log, checkpoints, native API (DF149)", "// 16z2. Online volumes"),
  ("Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)", "// 16za. "),

@@ -17,7 +17,7 @@ def early_prune():
     return z.replace("	rep.RootBytes = int64(len(data))\n", "	rep.RootBytes = int64(len(data))\n	protMetaPrune(gen, gens, mp)\n", 1)
 B, P, C, I, L = "GenerationBesideWriters", "RetentionPinsSets", "CrashCuts", "IncrementalAndBounded", "LooseAndBodies"
 D = [
-    ("roots read after the cut", late_roots, B, 6),
+    ("roots read after the cut", late_roots, "CutOrder", 1),
     ("pins ignored at retirement", lambda: rep("if pinsKnown && !pins[ps.id] {", "if true {"), P, 1),
     ("published from a damaged store", lambda: rep("if ok, err := complete(); err != nil || !ok {", "if ok, err := complete(); err != nil || !ok && false {"), P, 1),
     ("older generation pruned before the root is written", early_prune, C, 1),
@@ -25,7 +25,7 @@ D = [
     ("pieces of merged packs named again", lambda: rep("			if n, ok := c.have[rows[i].sum]; !ok || n != rows[i].pack {\n				return false\n", "			if n, ok := c.have[rows[i].sum]; !ok && n > 1<<60 {\n				return false\n"), I, 1),
     ("packs without a set ignored", lambda: rep("				missing++\n				if present[id]", "				if present[id]").replace("				missing--\n", "", 1).replace("present[id], covered[id], shape[id] = true, true, g", "present[id], covered[id], shape[id] = true, true, g\n				_ = missing", 1), B, 3),
     ("a loose chunk is not checked against its name", lambda: rep("if h != nil && hex.EncodeToString(h.Sum(nil)) != name {", "if false {"), L, 1),
-    ("a reused flush log is taken for the old one", lambda: rep(" || len(again) == volLogHeader &&\n			fmt.Sprintf(\"%016x\", binary.LittleEndian.Uint64(b[32:]))+volLogExt != filepath.Base(rel) {", " {"), B, 12),
+    ("a reused flush log is taken for the old one", lambda: rep(" || len(again) == volLogHeader &&\n			fmt.Sprintf(\"%016x\", binary.LittleEndian.Uint64(b[32:]))+volLogExt != filepath.Base(rel) {", " {"), "CutOrder", 1),
 ]
 try:
     for name, make, test, tries in D:

@@ -501,6 +501,84 @@ func TestDF156GenerationBesideWriters(t *testing.T) {
 	}
 }
 
+// TestDF156CutOrder: what clients do between two steps of a capture. Between opening a volume's files and reading them, the
+// flush log is retired and its file used for a later log. After the cut, a snapshot, a volume generation and an
+// object appear whose records lie past it, and a segment is sealed. The generation is whole either way.
+func TestDF156CutOrder(t *testing.T) {
+	for _, hook := range []string{hookProtMetaOpened, hookProtMetaCut} {
+		root := filepath.Join(t.TempDir(), "S")
+		s, err := OpenStore(root)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		_, err = s.PutObject("b", "k", df156Noise(1, 5000), "text/x", nil)
+		mustOK(t, err)
+		image := df156Noise(2, 1<<20)
+		r, err := s.VolumeImport(bytes.NewReader(image), int64(len(image)), VolumeGeometry{})
+		mustOK(t, err)
+		sess, err := s.VolumeOpenSession(r.Volume, 0, [16]byte{1})
+		mustOK(t, err)
+		write := func(i int) {
+			b := df156Noise(uint64(10+i), 6000)
+			copy(image[i*8192:], b)
+			_, err := sess.WriteAt(b, int64(i*8192))
+			mustOK(t, err)
+			mustOK(t, sess.Flush())
+		}
+		write(1)
+		_, _, err = sess.Publish()
+		mustOK(t, err)
+		write(2)
+		doms := df156Init(t, root, 3, 2, 1)
+		least := slices.Clone(image) // flushed before the pass
+		fired := 0
+		testHook = func(p string) {
+			if p != hook {
+				return
+			}
+			if fired++; fired > 1 {
+				return
+			}
+			for i := range 4 {
+				write(3 + i)
+				_, _, err := sess.Publish()
+				mustOK(t, err)
+			}
+			write(9)
+			_, err := s.PutObject("b", "late", df156Noise(3, 9000), "text/x", nil)
+			mustOK(t, err)
+			df140Snap(t, s, "b")
+			if hook == hookProtMetaCut {
+				s.sealSegments()
+			}
+		}
+		rep, err := s.protectSync(context.Background(), 0, nil, nil)
+		testHook = nil
+		if err != nil || !rep.Meta.Published || fired == 0 {
+			t.Fatalf("%s: %v %+v", hook, err, rep.Meta)
+		}
+		dest, _ := df156Restore(t, doms[1:])
+		c, err := OpenStore(dest)
+		mustOK(t, err)
+		_, man := repManifestOf(t, c, "b", "k")
+		if !bytes.Equal(repReadAll(t, c, man, byteRange{0, 4999}), df156Noise(1, 5000)) {
+			t.Fatalf("%s: the object differs", hook)
+		}
+		rs, err := c.VolumeOpenSession(r.Volume, 0, [16]byte{2})
+		mustOK(t, err)
+		b := make([]byte, len(image))
+		if _, err := rs.ReadAt(b, 0); err != nil && err != io.EOF {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(b, least) && !bytes.Equal(b, image) {
+			t.Fatalf("%s: the volume is neither what was flushed before the pass nor what came during it", hook)
+		}
+		mustOK(t, rs.Close())
+		mustOK(t, c.Close())
+		mustOK(t, sess.Close())
+		mustOK(t, s.Close())
+	}
+}
+
 // TestDF156RetentionPinsSets: a generation keeps the sets of packs that the store has since dropped, also while a domain is
 // away and no newer generation can be published, and releases them with the next one.
 func TestDF156RetentionPinsSets(t *testing.T) {

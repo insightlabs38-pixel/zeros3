@@ -1,0 +1,24 @@
+old init and sync: rc 0
+new sync on the old configuration, metadata reports: 0
+2026/12/23 21:42:37 zeros3: protect restore: set 0fe70e85dbaf752c117d45a0e3d4610c has no intact metadata generation: its pack sets can repair a store that still
+old sync after new: rc 0
+new init and sync: rc 0
+    "generation": 1,
+    "published": true,
+2026/12/23 21:42:37 zeros3: protect sync: protect: unsupported configuration version 2
+2026/12/23 21:42:37 zeros3: protect status: protect: unsupported configuration version 2
+old verify -deep on the store: rc 0
+same: 522 objects, old server
+new restore, store and one domain gone: rc 0
+  "deep_verify_ok": true,
+    "domains_read": 2,
+        "files": 1,
+        "files": 1,
+        "files": 2,
+        "files": 1,
+        "files": 2,
+    "files": 7,
+    "packs": 1,
+same: 522 objects, new server from the rebuilt store
+old verify -deep on the rebuilt store: rc 0
+same: 522 objects, old server from the rebuilt store
