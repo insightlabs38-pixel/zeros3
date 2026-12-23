@@ -1,0 +1,132 @@
+binary=../astra/cseed
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+prime=bulk bytes=8388608 budget=33554432
+cumulative hits=0 kept=0 collecting=0 touched=true
+case=bulk/0/1/112 MBs=305.9 wallMS=3071.62 cpuUSop=49214.6 first50=1535 first95=5279 p50=24520 p95=49210 p99=54672 heapBop=8909006 allocOp=2387 rssKiB=121028 packBop=8390560 preads=10.00 syscr=21532 syscw=13901 diskR=0 diskW=0 scrub=0
+PASS
+File: cseed
+Build ID: a9db401c46510c559dafc927bbc2d136c9178b19
+Type: cpu
+Time: 2026-12-23 06:46:21 EST
+Duration: 3.07s, Total samples = 5.27s (171.51%)
+Showing nodes accounting for 4.52s, 85.77% of 5.27s total
+Dropped 135 nodes (cum <= 0.03s)
+Showing top 12 nodes out of 115
+      flat  flat%   sum%        cum   cum%
+     1.87s 35.48% 35.48%      1.87s 35.48%  crypto/internal/fips140/sha256.blockSHANI
+     1.44s 27.32% 62.81%      1.44s 27.32%  internal/runtime/syscall/linux.Syscall6
+     0.55s 10.44% 73.24%      0.55s 10.44%  runtime.memmove
+     0.23s  4.36% 77.61%      0.23s  4.36%  memeqbody
+     0.15s  2.85% 80.46%      0.15s  2.85%  runtime.memclrNoHeapPointers
+     0.05s  0.95% 81.40%      0.05s  0.95%  runtime.(*fixalloc).alloc
+     0.05s  0.95% 82.35%      0.05s  0.95%  runtime.(*mspan).init
+     0.04s  0.76% 83.11%      0.04s  0.76%  internal/runtime/atomic.(*Uint32).Add
+     0.04s  0.76% 83.87%      0.04s  0.76%  runtime.asyncPreempt
+     0.04s  0.76% 84.63%      0.05s  0.95%  runtime.step
+     0.03s  0.57% 85.20%      0.08s  1.52%  runtime.(*sweepLocked).sweep
+     0.03s  0.57% 85.77%      0.03s  0.57%  runtime.findfunc
+File: cseed
+Build ID: a9db401c46510c559dafc927bbc2d136c9178b19
+Type: alloc_space
+Time: 2026-12-23 06:46:24 EST
+Showing nodes accounting for 990.99MB, 99.48% of 996.17MB total
+Showing top 15 nodes out of 243
+      flat  flat%   sum%        cum   cum%
+  917.96MB 92.15% 92.15%   919.72MB 92.33%  zeros3.(*longReader).next
+   28.81MB  2.89% 95.04%    28.81MB  2.89%  zeros3.getRunBuf
+   16.35MB  1.64% 96.68%    16.35MB  1.64%  os.readFileContents
+       9MB   0.9% 97.59%     9.07MB  0.91%  zeros3.genRandomBytes
+    5.69MB  0.57% 98.16%     5.81MB  0.58%  zeros3.(*Store).openLong
+    3.32MB  0.33% 98.49%     3.32MB  0.33%  zeros3.getClassBuf
+       3MB   0.3% 98.79%        3MB   0.3%  zeros3.init.func1
+    2.29MB  0.23% 99.02%     2.29MB  0.23%  zeros3.init.func26
+    1.14MB  0.11% 99.14%     1.14MB  0.11%  runtime/pprof.StartCPUProfile
+    0.88MB 0.088% 99.22%     1.07MB  0.11%  zeros3.(*manifestReader).planOnly (inline)
+    0.71MB 0.072% 99.29%     0.71MB 0.072%  net/http.init.func2
+    0.69MB 0.069% 99.36%    29.50MB  2.96%  zeros3.(*packRunReader).read
+    0.50MB  0.05% 99.41%     0.50MB  0.05%  runtime/pprof.allFrames
+    0.34MB 0.034% 99.45%     0.34MB 0.034%  zeros3.newXDProgCache
+    0.31MB 0.032% 99.48%     0.31MB 0.032%  compress/flate.(*fastGen).addBlock
+File: cseed
+Build ID: a9db401c46510c559dafc927bbc2d136c9178b19
+Type: alloc_space
+Time: 2026-12-23 06:46:24 EST
+Active filters:
+   focus=^zeros3\.\(\*longReader\)\.next$
+Showing nodes accounting for 919.72MB, 92.33% of 996.17MB total
+Showing top 8 nodes out of 20
+      flat  flat%   sum%        cum   cum%
+  917.96MB 92.15% 92.15%   919.72MB 92.33%  zeros3.(*longReader).next
+    0.88MB 0.088% 92.24%     1.07MB  0.11%  zeros3.(*manifestReader).planOnly (inline)
+    0.26MB 0.026% 92.26%     0.26MB 0.026%  zeros3.getRunBuf
+    0.25MB 0.025% 92.29%     1.58MB  0.16%  zeros3.(*pipeReader).fill
+    0.19MB 0.019% 92.31%     0.19MB 0.019%  zeros3.(*manifestReader).planRun
+    0.13MB 0.013% 92.32%     0.19MB 0.019%  zeros3.(*packRunReader).close
+    0.06MB 0.0063% 92.33%     0.06MB 0.0063%  sync.(*poolChain).pushHead
+         0     0% 92.33%   919.72MB 92.33%  net/http.(*conn).serve
+binary=../astra/d
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+prime=bulk bytes=8388608 budget=33554432
+cumulative hits=0 kept=0 collecting=0 touched=false
+case=bulk/0/1/112 MBs=324.0 wallMS=2900.12 cpuUSop=46086.9 first50=1352 first95=13023 p50=19142 p95=63952 p99=106002 heapBop=188445 allocOp=338 rssKiB=85256 packBop=8390560 preads=10.00 syscr=17770 syscw=13903 diskR=0 diskW=0 scrub=0
+PASS
+File: d
+Build ID: 9ef533604617f0d237bc3ef0b388b876b7df36d5
+Type: cpu
+Time: 2026-12-23 06:46:26 EST
+Duration: 2.90s, Total samples = 4.63s (159.40%)
+Showing nodes accounting for 4.35s, 93.95% of 4.63s total
+Dropped 107 nodes (cum <= 0.02s)
+Showing top 12 nodes out of 71
+      flat  flat%   sum%        cum   cum%
+     2.24s 48.38% 48.38%      2.24s 48.38%  crypto/internal/fips140/sha256.blockSHANI
+     1.59s 34.34% 82.72%      1.59s 34.34%  internal/runtime/syscall/linux.Syscall6
+     0.36s  7.78% 90.50%      0.36s  7.78%  memeqbody
+     0.05s  1.08% 91.58%      0.05s  1.08%  runtime.futex
+     0.03s  0.65% 92.22%      0.89s 19.22%  zeros3.(*Server).streamObject
+     0.02s  0.43% 92.66%      2.77s 59.83%  zeros3.(*pipeReader).run
+     0.01s  0.22% 92.87%      0.03s  0.65%  _.goready.func1
+     0.01s  0.22% 93.09%      2.25s 48.60%  crypto/internal/fips140/sha256.block
+     0.01s  0.22% 93.30%      0.03s  0.65%  runtime.mallocgc
+     0.01s  0.22% 93.52%      0.03s  0.65%  runtime.notesleep
+     0.01s  0.22% 93.74%      0.75s 16.20%  syscall.Write (inline)
+     0.01s  0.22% 93.95%      2.75s 59.40%  zeros3.(*packRunReader).read
+File: d
+Build ID: 9ef533604617f0d237bc3ef0b388b876b7df36d5
+Type: alloc_space
+Time: 2026-12-23 06:46:29 EST
+Showing nodes accounting for 53.50MB, 92.61% of 57.77MB total
+Showing top 15 nodes out of 228
+      flat  flat%   sum%        cum   cum%
+   16.35MB 28.30% 28.30%    16.35MB 28.30%  os.readFileContents
+       9MB 15.58% 43.88%        9MB 15.58%  zeros3.genRandomBytes
+    8.03MB 13.90% 57.78%     9.42MB 16.31%  zeros3.(*longReader).next
+    7.76MB 13.44% 71.22%     7.76MB 13.44%  zeros3.getRunBuf
+    3.66MB  6.34% 77.56%     3.66MB  6.34%  zeros3.getClassBuf
+       3MB  5.19% 82.76%        3MB  5.19%  zeros3.init.func1
+    2.04MB  3.53% 86.28%     2.04MB  3.53%  zeros3.init.func26
+    1.14MB  1.98% 88.26%     1.14MB  1.98%  runtime/pprof.StartCPUProfile
+    0.56MB  0.98% 89.24%     0.88MB  1.52%  zeros3.(*manifestReader).planOnly (inline)
+    0.42MB  0.73% 89.97%     0.42MB  0.73%  zeros3.newXDProgCache
+    0.32MB  0.55% 90.53%     0.32MB  0.55%  bufio.NewReaderSize
+    0.31MB  0.54% 91.07%     0.31MB  0.54%  compress/flate.(*fastGen).addBlock
+    0.31MB  0.54% 91.62%     0.31MB  0.54%  zeros3.(*manifestReader).planRun
+    0.31MB  0.54% 92.16%     8.14MB 14.09%  zeros3.(*packRunReader).read
+    0.26MB  0.45% 92.61%     0.51MB  0.89%  compress/flate.NewWriter
+File: d
+Build ID: 9ef533604617f0d237bc3ef0b388b876b7df36d5
+Type: alloc_space
+Time: 2026-12-23 06:46:29 EST
+Active filters:
+   focus=^zeros3\.\(\*longReader\)\.next$
+Showing nodes accounting for 9.42MB, 16.31% of 57.77MB total
+Showing top 8 nodes out of 13
+      flat  flat%   sum%        cum   cum%
+    8.03MB 13.90% 13.90%     9.42MB 16.31%  zeros3.(*longReader).next
+    0.56MB  0.98% 14.88%     0.88MB  1.52%  zeros3.(*manifestReader).planOnly (inline)
+    0.31MB  0.54% 15.42%     0.31MB  0.54%  zeros3.(*manifestReader).planRun
+    0.26MB  0.45% 15.87%     0.26MB  0.45%  zeros3.getRunBuf
+    0.25MB  0.43% 16.31%     1.39MB  2.41%  zeros3.(*pipeReader).fill
+         0     0% 16.31%     9.42MB 16.31%  net/http.(*conn).serve
+         0     0% 16.31%     9.42MB 16.31%  net/http.serverHandler.ServeHTTP
+         0     0% 16.31%     9.42MB 16.31%  zeros3.(*Server).ServeHTTP

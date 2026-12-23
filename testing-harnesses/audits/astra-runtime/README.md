@@ -1,48 +1,49 @@
 # Astra | Native serving and resource execution
 
-Research branch `audit/astra-runtime`. Use the original pinned engine and status in [STATE](STATE.md).
-The only production file is `zeros3.go`. No change to storage, signing, publication or durability.
+Branch `audit/astra-runtime`, [pin and current work](STATE.md). Production changes only in zeros3.go.
+No format, signing, publication or durability changes. Owner-designated integrator runs final gates.
 
-## Why start at the large GET
-
-DF125 §7 identified large serving as unfinished. DF127/131/134 improved reconstruction and reuse,
-DF130 changed new raw packs, and DF19 measured bulk reads after compaction. The pinned pipeline
-still launches up to 16 goroutines per stream to compete for 2 worker slots on this host.
-A later run can win before the run the client awaits. Even a winner verifies up to 1 MiB before output.
-In raw/profile-a.txt the signed client and server together spend 53% of CPU in SHA-256 and 32% in
-syscalls. Keep verification exact and move later checks off the path to the first byte.
-The fixed 256 KiB alternative tripled allocations per executable GET (raw/controls.txt).
-Dot MA2883 (9f878594, a different borrowed-run decoder) also shows why we count reads.
-Duet F31 (63d48c39) found that a central governor could slow verification. Start with local scheduling.
-
-## Measurement
-
-From the root use Go 1.27.0 and set D=testing-harnesses/audits/astra-runtime.
-Run `bash "$D/code/build.sh" /path/to/binary` with the same lab overlay on each engine.
-For A use pin f668c492, for B see STATE. `bash "$D/code/screen.sh" A` varies serial reads.
-`bash "$D/code/controls.sh" A` varies parallelism and read sizes. `bash "$D/code/compare.sh" A B`
-rotates fresh processes. Feed its output to `python3 "$D/code/summary.py" FILE`.
-A case is key / requested KiB (0 whole) / clients / requests. Latencies are microseconds.
-Each response is signed at request time and checked for status, length, and every byte.
-CPU, allocation and syscall deltas include both endpoints. RSS is process lifetime high water.
-Pack bytes and ReadAt counts are native trace counters. Trace-off zeros are unmeasured.
-Scrub bytes count completed passes including the last in progress. Reopen is cold for the store
-but the OS page cache was warm. No physical disk or WAN latency claim. This is closed-loop.
-
-## Research inputs
-
-[Pai et al., Flash §§ on helpers and mapping](https://www.usenix.org/legacy/publications/library/proceedings/usenix99/full_papers/pai/pai_html/index.html)
-separate I/O dispatch from data ownership. Keep the existing borrowed run buffers and pass task pointers.
+## Serving
+DF125 §7 and DF19 motivated revisiting large GET after DF127/130/131/134.
+The pin can launch 16 goroutines per stream competing for 2 worker slots here. Later runs can win
+before the one the client needs. Profile A attributes 53% of CPU to SHA-256 and 32% to syscalls.
+Keep verification exact. 0001 orders work and bounds dispatch. 0002 returns a verified local prefix
+before starting speculative workers. Fixed 256 KiB runs tripled allocations per executable (controls.txt).
+On held-out vet, C vs pin delivered the first byte in 1.28 vs 7.55 ms. Completion p99 rose from
+77 to 93 ms and throughput fell from 428 to 400 MB/s. Trace-off pairs favored C on completion.
+C adds a pack read. Keep experimental pending investigation of tails and saturation.
+Dot MA2883 (9f878594) also motivates counting reads. Duet F31 (63d48c39) measured governor overhead.
+[Pai et al., Flash](https://www.usenix.org/legacy/publications/library/proceedings/usenix99/full_papers/pai/pai_html/index.html)
+separate I/O dispatch from data ownership. Keep borrowed buffers and pass task pointers.
 Go 1.27 runtime/chan.go supplies FIFO dequeue. Completions still need explicit ordering.
-[Performance Analysis and Tuning on Modern CPUs](https://github.com/dendibakh/perf-book/tree/c880e397229b990c2683947a4fb1306c8afcb3a2/chapters)
-§§2.7, 8.3–4 and 13.4 motivated active profiling, footprint checks and testing scheduler assumptions.
-Only the chapters directory was available upstream. No Atlas attachment was available.
+[Perf book](https://github.com/dendibakh/perf-book/tree/c880e397229b990c2683947a4fb1306c8afcb3a2/chapters)
+§§2.7, 8.3–4 and 13.4 informed profiling, footprint checks and scheduler controls. Atlas unavailable.
 
-## Candidate decisions
+## Cache
+0003 spends a slow long read on one speculative collection. [Ristretto tinyLFU.reset](https://github.com/dgraph-io/ristretto/blob/main/policy.go)
+(blob ff6f2e37) ages history over many observations. Here one stale hint can trigger a 16 MiB copy
+on each read. Renew on measured cost, restore after abandonment. A collision may lose a trial.
+Even tags allow hits on shorter ranges. Verification, per-shard limits and global copy budget stand.
 
-Apply 0001 then 0002 to the pin for C. From the root run `bash "$D/code/check-series.sh"`
-on the research branch to compare the series with HEAD in a private index.
-`bash "$D/code/prefix.sh" A B C` measures ordered workers and the synchronous local prefix.
-On held-out vet, median first byte fell from 7.55 to 1.28 ms. Completion p99 rose from
-77 to 93 ms and throughput fell from 428 to 400 MB/s. Trace-off pairs went the other way.
-C adds one pack read. Keep experimental pending investigation of tails and saturation.
+With one injected expensive-read marker per case, 8 MiB GET median heap bytes/op fell from
+8,878,313 to 302,908. The held-out linker went from 7,917,400 to 229,254. No artificial waits.
+Over 112 GETs the sampled direct allocation at longReader.next fell from 918 to 8 MiB.
+In one reconstructed history C admitted blocks and D did not. D allocated 5.49 vs 0.93 MB/GET.
+Keep D under study. A reduction in speculative copies does not guarantee faster completions.
+
+## Reproduction and integration
+From the root set D=testing-harnesses/audits/astra-runtime and TMPDIR to a private scratch directory.
+Use Go 1.27.0 and the same lab overlay with `bash "$D/code/build.sh" /path/to/binary` per engine.
+Run scripts in code/ with bash. screen.sh A and controls.sh A vary run geometry. compare.sh A B
+and prefix.sh A B C rotate fresh processes. long.sh C D, long-auth.sh C D and long-profile.sh C D
+use the overlay at 593df94ca. Summarize comparisons with `python3 "$D/code/summary.py" FILE`.
+Each case is key / KiB (0 whole) / clients / requests. Times in microseconds unless labeled.
+Signed loopback GETs check status, length and all bytes. Both endpoints count toward CPU, heap and
+syscall deltas. RSS is lifetime high water. Pack bytes and ReadAt count come from native tracing.
+Trace-off zeros are unmeasured. Scrub includes the last pass. Store reopened, OS page cache warm.
+Closed-loop observations on a shared host. No WAN or physical device latency inference.
+
+On this branch run `bash "$D/code/check-series.sh"` for exact parity in a private index.
+For D apply the three gzip patches in order to the pin with `gzip -dc "$p" | git apply --index`.
+For the cache unit alone use `bash "$D/code/long-only.sh" > "$TMPDIR/long.diff"`. This rebuilds
+the source map for the pin and checks the standalone diff. Test receipts cover the combined engine.
