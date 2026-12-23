@@ -1,0 +1,38 @@
+=== RUN   TestBacklogRepeat123
+=== RUN   TestBacklogRepeat123/charset
+    zeros3_backlog_repeat123_test.go:134: source packs=4 records=44 input=3126635 raw_file=3129947 raw_alloc=3137536 screen_fixed=0 raw_declined=4 probes=571401 screen_cpu=5.686ms
+    zeros3_backlog_repeat123_test.go:149: stock_selected=0 candidate_selected=0 candidate_repeat=0 cached=4 sketch_cpu=21.892ms sketch_wall=10.973204ms
+    zeros3_backlog_repeat123_test.go:163: arm=stock no rewrite
+    zeros3_backlog_repeat123_test.go:163: arm=candidate no rewrite
+    zeros3_backlog_repeat123_test.go:197: arm=all-ceiling selected=4 records=44 source=3129947 packed=2435491 source_alloc=3137536 packed_alloc=2437120 realized_gain=694456 pages=3 relative=36 stage_cpu=1.157522s stage_wall=770.754807ms
+=== RUN   TestBacklogRepeat123/multidict
+    zeros3_backlog_repeat123_test.go:134: source packs=4 records=92 input=6196669 raw_file=6203245 raw_alloc=6209536 screen_fixed=0 raw_declined=4 probes=546872 screen_cpu=4.28ms
+    zeros3_backlog_repeat123_test.go:149: stock_selected=0 candidate_selected=0 candidate_repeat=0 cached=4 sketch_cpu=27.541ms sketch_wall=14.471768ms
+    zeros3_backlog_repeat123_test.go:163: arm=stock no rewrite
+    zeros3_backlog_repeat123_test.go:163: arm=candidate no rewrite
+    zeros3_backlog_repeat123_test.go:197: arm=all-ceiling selected=4 records=92 source=6203245 packed=6200451 source_alloc=6209536 packed_alloc=6201344 realized_gain=2794 pages=0 relative=0 stage_cpu=1.121711s stage_wall=662.295328ms
+=== RUN   TestBacklogRepeat123/xxhash
+    zeros3_backlog_repeat123_test.go:134: source packs=4 records=74 input=4017239 raw_file=4022591 raw_alloc=4030464 screen_fixed=0 raw_declined=4 probes=546959 screen_cpu=6.472ms
+    zeros3_backlog_repeat123_test.go:149: stock_selected=0 candidate_selected=0 candidate_repeat=0 cached=4 sketch_cpu=19.223ms sketch_wall=10.376944ms
+    zeros3_backlog_repeat123_test.go:163: arm=stock no rewrite
+    zeros3_backlog_repeat123_test.go:163: arm=candidate no rewrite
+    zeros3_backlog_repeat123_test.go:197: arm=all-ceiling selected=4 records=74 source=4022591 packed=4017908 source_alloc=4030464 packed_alloc=4018176 realized_gain=4683 pages=0 relative=0 stage_cpu=345.475ms stage_wall=259.351799ms
+=== RUN   TestBacklogRepeat123/fonts
+    zeros3_backlog_repeat123_test.go:134: source packs=32 records=134 input=1788556 raw_file=1800228 raw_alloc=1880064 screen_fixed=0 raw_declined=32 probes=1799790 screen_cpu=37.346ms
+    zeros3_backlog_repeat123_test.go:149: stock_selected=0 candidate_selected=0 candidate_repeat=0 cached=32 sketch_cpu=20.849ms sketch_wall=12.927041ms
+    zeros3_backlog_repeat123_test.go:163: arm=stock no rewrite
+    zeros3_backlog_repeat123_test.go:163: arm=candidate no rewrite
+    zeros3_backlog_repeat123_test.go:197: arm=all-ceiling selected=32 records=134 source=1800228 packed=1797748 source_alloc=1880064 packed_alloc=1798144 realized_gain=2480 pages=0 relative=0 stage_cpu=79.044ms stage_wall=41.002524ms
+=== RUN   TestBacklogRepeat123/random
+    zeros3_backlog_repeat123_test.go:134: source packs=4 records=47 input=3126635 raw_file=3130151 raw_alloc=3137536 screen_fixed=0 raw_declined=4 probes=549923 screen_cpu=4.133ms
+    zeros3_backlog_repeat123_test.go:149: stock_selected=0 candidate_selected=0 candidate_repeat=0 cached=4 sketch_cpu=33.959ms sketch_wall=24.256214ms
+    zeros3_backlog_repeat123_test.go:163: arm=stock no rewrite
+    zeros3_backlog_repeat123_test.go:163: arm=candidate no rewrite
+    zeros3_backlog_repeat123_test.go:197: arm=all-ceiling selected=4 records=47 source=3130151 packed=3129911 source_alloc=3137536 packed_alloc=3133440 realized_gain=240 pages=0 relative=0 stage_cpu=55.045ms stage_wall=34.733274ms
+--- PASS: TestBacklogRepeat123 (2.37s)
+    --- PASS: TestBacklogRepeat123/charset (0.81s)
+    --- PASS: TestBacklogRepeat123/multidict (0.72s)
+    --- PASS: TestBacklogRepeat123/xxhash (0.49s)
+    --- PASS: TestBacklogRepeat123/fonts (0.24s)
+    --- PASS: TestBacklogRepeat123/random (0.11s)
+PASS

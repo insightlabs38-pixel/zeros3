@@ -1,0 +1,22 @@
+=== RUN   TestBacklogRepeat123
+=== RUN   TestBacklogRepeat123/charset
+    zeros3_backlog_repeat123_test.go:97: staged pack failed validation: pack: index entry 0: invalid lengths for codec 0 (logical 271105, stored 271105)
+=== RUN   TestBacklogRepeat123/multidict
+    zeros3_backlog_repeat123_test.go:97: staged pack failed validation: pack: index entry 0: invalid lengths for codec 0 (logical 509288, stored 509288)
+=== RUN   TestBacklogRepeat123/xxhash
+    zeros3_backlog_repeat123_test.go:97: staged pack failed validation: pack: index entry 0: invalid lengths for codec 0 (logical 459346, stored 459346)
+=== RUN   TestBacklogRepeat123/fonts
+    zeros3_backlog_repeat123_test.go:120: source packs=32 records=126 input=1788556 raw_file=1799684 raw_alloc=1880064 screen_fixed=0 raw_declined=32 probes=1745080 screen_cpu=28.554ms
+    zeros3_backlog_repeat123_test.go:135: stock_selected=0 candidate_selected=0 candidate_repeat=0 cached=32 sketch_cpu=17.955ms sketch_wall=11.784487ms
+    zeros3_backlog_repeat123_test.go:149: arm=stock no rewrite
+    zeros3_backlog_repeat123_test.go:149: arm=candidate no rewrite
+    zeros3_backlog_repeat123_test.go:183: arm=all-ceiling selected=32 records=126 source=1799684 packed=1797204 source_alloc=1880064 packed_alloc=1798144 realized_gain=2480 pages=0 relative=0 stage_cpu=59.707ms stage_wall=44.327751ms
+=== RUN   TestBacklogRepeat123/random
+    zeros3_backlog_repeat123_test.go:97: staged pack failed validation: pack: index entry 0: invalid lengths for codec 0 (logical 271105, stored 271105)
+--- FAIL: TestBacklogRepeat123 (0.20s)
+    --- FAIL: TestBacklogRepeat123/charset (0.01s)
+    --- FAIL: TestBacklogRepeat123/multidict (0.01s)
+    --- FAIL: TestBacklogRepeat123/xxhash (0.01s)
+    --- PASS: TestBacklogRepeat123/fonts (0.15s)
+    --- FAIL: TestBacklogRepeat123/random (0.01s)
+FAIL
