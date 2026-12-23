@@ -1,0 +1,102 @@
+=== RUN   TestBacklogVolume189Readers
+=== RUN   TestBacklogVolume189Readers/hole/1/0
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=1 rep=0 reads=32768 wall=17.301299ms
+=== RUN   TestBacklogVolume189Readers/hole/1/1
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=1 rep=1 reads=32768 wall=23.038686ms
+=== RUN   TestBacklogVolume189Readers/hole/2/0
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=2 rep=0 reads=32768 wall=11.009864ms
+=== RUN   TestBacklogVolume189Readers/hole/2/1
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=2 rep=1 reads=32768 wall=11.336474ms
+=== RUN   TestBacklogVolume189Readers/hole/4/0
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=4 rep=0 reads=32768 wall=13.172572ms
+=== RUN   TestBacklogVolume189Readers/hole/4/1
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=4 rep=1 reads=32768 wall=12.672754ms
+=== RUN   TestBacklogVolume189Readers/hole/8/0
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=8 rep=0 reads=32768 wall=11.545062ms
+=== RUN   TestBacklogVolume189Readers/hole/8/1
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=8 rep=1 reads=32768 wall=11.316698ms
+=== RUN   TestBacklogVolume189Readers/mixed/1/0
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=1 rep=0 reads=32768 wall=19.841121ms
+=== RUN   TestBacklogVolume189Readers/mixed/1/1
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=1 rep=1 reads=32768 wall=18.029853ms
+=== RUN   TestBacklogVolume189Readers/mixed/2/0
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=2 rep=0 reads=32768 wall=13.87945ms
+=== RUN   TestBacklogVolume189Readers/mixed/2/1
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=2 rep=1 reads=32768 wall=13.190576ms
+=== RUN   TestBacklogVolume189Readers/mixed/4/0
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=4 rep=0 reads=32768 wall=13.537638ms
+=== RUN   TestBacklogVolume189Readers/mixed/4/1
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=4 rep=1 reads=32768 wall=14.347961ms
+=== RUN   TestBacklogVolume189Readers/mixed/8/0
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=8 rep=0 reads=32768 wall=13.513723ms
+=== RUN   TestBacklogVolume189Readers/mixed/8/1
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=8 rep=1 reads=32768 wall=12.589999ms
+--- PASS: TestBacklogVolume189Readers (0.28s)
+    --- PASS: TestBacklogVolume189Readers/hole/1/0 (0.02s)
+    --- PASS: TestBacklogVolume189Readers/hole/1/1 (0.02s)
+    --- PASS: TestBacklogVolume189Readers/hole/2/0 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/hole/2/1 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/hole/4/0 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/hole/4/1 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/hole/8/0 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/hole/8/1 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/mixed/1/0 (0.02s)
+    --- PASS: TestBacklogVolume189Readers/mixed/1/1 (0.02s)
+    --- PASS: TestBacklogVolume189Readers/mixed/2/0 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/mixed/2/1 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/mixed/4/0 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/mixed/4/1 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/mixed/8/0 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/mixed/8/1 (0.01s)
+PASS
+=== RUN   TestBacklogVolume189Readers
+=== RUN   TestBacklogVolume189Readers/hole/1/0
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=1 rep=0 reads=32768 wall=24.28668ms
+=== RUN   TestBacklogVolume189Readers/hole/1/1
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=1 rep=1 reads=32768 wall=24.378208ms
+=== RUN   TestBacklogVolume189Readers/hole/2/0
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=2 rep=0 reads=32768 wall=23.047165ms
+=== RUN   TestBacklogVolume189Readers/hole/2/1
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=2 rep=1 reads=32768 wall=21.37134ms
+=== RUN   TestBacklogVolume189Readers/hole/4/0
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=4 rep=0 reads=32768 wall=14.907999ms
+=== RUN   TestBacklogVolume189Readers/hole/4/1
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=4 rep=1 reads=32768 wall=17.189084ms
+=== RUN   TestBacklogVolume189Readers/hole/8/0
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=8 rep=0 reads=32768 wall=12.582758ms
+=== RUN   TestBacklogVolume189Readers/hole/8/1
+    zeros3_backlog_volume189_test.go:123: mode=hole threads=8 rep=1 reads=32768 wall=12.259409ms
+=== RUN   TestBacklogVolume189Readers/mixed/1/0
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=1 rep=0 reads=32768 wall=24.416077ms
+=== RUN   TestBacklogVolume189Readers/mixed/1/1
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=1 rep=1 reads=32768 wall=27.634464ms
+=== RUN   TestBacklogVolume189Readers/mixed/2/0
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=2 rep=0 reads=32768 wall=18.758683ms
+=== RUN   TestBacklogVolume189Readers/mixed/2/1
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=2 rep=1 reads=32768 wall=14.230944ms
+=== RUN   TestBacklogVolume189Readers/mixed/4/0
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=4 rep=0 reads=32768 wall=13.964353ms
+=== RUN   TestBacklogVolume189Readers/mixed/4/1
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=4 rep=1 reads=32768 wall=15.479198ms
+=== RUN   TestBacklogVolume189Readers/mixed/8/0
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=8 rep=0 reads=32768 wall=14.567142ms
+=== RUN   TestBacklogVolume189Readers/mixed/8/1
+    zeros3_backlog_volume189_test.go:123: mode=mixed threads=8 rep=1 reads=32768 wall=15.208234ms
+--- PASS: TestBacklogVolume189Readers (0.39s)
+    --- PASS: TestBacklogVolume189Readers/hole/1/0 (0.02s)
+    --- PASS: TestBacklogVolume189Readers/hole/1/1 (0.02s)
+    --- PASS: TestBacklogVolume189Readers/hole/2/0 (0.02s)
+    --- PASS: TestBacklogVolume189Readers/hole/2/1 (0.02s)
+    --- PASS: TestBacklogVolume189Readers/hole/4/0 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/hole/4/1 (0.02s)
+    --- PASS: TestBacklogVolume189Readers/hole/8/0 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/hole/8/1 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/mixed/1/0 (0.02s)
+    --- PASS: TestBacklogVolume189Readers/mixed/1/1 (0.03s)
+    --- PASS: TestBacklogVolume189Readers/mixed/2/0 (0.02s)
+    --- PASS: TestBacklogVolume189Readers/mixed/2/1 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/mixed/4/0 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/mixed/4/1 (0.02s)
+    --- PASS: TestBacklogVolume189Readers/mixed/8/0 (0.01s)
+    --- PASS: TestBacklogVolume189Readers/mixed/8/1 (0.02s)
+PASS

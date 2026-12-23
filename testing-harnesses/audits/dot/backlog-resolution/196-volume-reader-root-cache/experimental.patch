@@ -1,0 +1,85 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -158,8 +158,8 @@
+ //   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+ //   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   165800    CLI dispatch, HTTP server/startup, and main
++//   186484    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -130441,7 +130441,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "f93c3c7854a3143f1c229a2b5e6aa41e8475d434f6dc1b1801da1c5d8b95a793"
+ 
+ // END rgProducerSource
+ 
+@@ -163060,6 +163060,23 @@
+ 	geo  volGeo
+ 	tree volChild
+ 	runs [][]volRow
++	// A reader pins one immutable generation. It may retain its small,
++	// already verified top node; writer views do not cache a changing root.
++	top *atomic.Pointer[volNode]
++}
++
++func (v *volView) treeNode(ref volRef) (volNode, error) {
++	if v.top != nil && ref == v.tree.ref {
++		if p := v.top.Load(); p != nil {
++			return *p, nil
++		}
++		n, err := v.s.volNode(ref, v.geo)
++		if err == nil && cap(n.b) <= volDefaultBlock {
++			v.top.CompareAndSwap(nil, &n)
++		}
++		return n, err
++	}
++	return v.s.volNode(ref, v.geo)
+ }
+ 
+ func (s *Store) volOpenView(r *VolumeRoot) (volView, error) {
+@@ -163104,7 +163121,7 @@
+ 		if b >= v.geo.span(level) {
+ 			break // past the tree (only its top can be too small)
+ 		}
+-		n, err := v.s.volNode(ref, v.geo)
++		n, err := v.treeNode(ref)
+ 		if err != nil {
+ 			return 0, sum, err
+ 		}
+@@ -163133,7 +163150,7 @@
+ 	if ref.n == 0 || base >= b1 || base+v.geo.span(level) <= b0 {
+ 		return out, nil
+ 	}
+-	n, err := v.s.volNode(ref, v.geo)
++	n, err := v.treeNode(ref)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -163204,7 +163221,7 @@
+ 	if ref.n == 0 || b > base && b-base >= v.geo.span(level) {
+ 		return 0, false, nil
+ 	}
+-	n, err := v.s.volNode(ref, v.geo)
++	n, err := v.treeNode(ref)
+ 	if err != nil {
+ 		return 0, false, err
+ 	}
+@@ -163309,6 +163326,11 @@
+ 		rd.Close()
+ 		return nil, err
+ 	}
++	// Limit additional pinned top-node backing to one normal volume block
++	// per open handle; do not turn wide nodes into another unbounded cache.
++	if rd.view.tree.ref.n > 0 && rd.view.tree.ref.n <= uint32(volDefaultBlock) {
++		rd.view.top = &atomic.Pointer[volNode]{}
++	}
+ 	return rd, nil
+ }
+ 

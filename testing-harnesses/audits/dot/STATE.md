@@ -385,3 +385,5 @@
 - Independent 198 [native object-to-volume import](backlog-resolution/198-native-volume-object-import/README.md) accepted: actual CLI and ordinary verified stream-to-fixed-block generation, exact full source SHA/EOF before commit, 3 ordinary sizes and 3 concurrent local source race lanes pass. Identity and exact replay complete. 68 accepted independent native patches plus producer library/test hygiene. No cumulative work.
 
 - Independent 195 [native selective sparse volume treeRows](backlog-resolution/195-native-sparse-tree-rows/README.md) accepted: actual repeated wide sparse256/1024 fanout1.87x/4.63x, default64 near parity; all exact data/extent, bitmap, concurrent reader race and replay/identity pass. 69 accepted independent native patches plus producer library/test hygiene. No cumulative.
+
+- Independent 196 [per-reader root cache](backlog-resolution/196-volume-reader-root-cache/README.md) held after repeated confirmation: modest eight-reader gains, single-reader negatives, despite exact/reopened/deep and focused generation/race pass. No change in 69 accepted native count. No cumulative.
