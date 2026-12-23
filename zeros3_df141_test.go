@@ -11,9 +11,11 @@ import (
 	"io"
 	"math/rand/v2"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -697,6 +699,206 @@ func TestDF141LongColumns(t *testing.T) {
 	}
 	if !bytes.Equal(df141Read(t, set), want) {
 		t.Fatal("a windowed encode wrote other bytes")
+	}
+}
+
+// TestDF141CurrentPacks: packs of every current record form (raw, static, numeric, reference pages and relative records;
+// ids that are the root of the index and ids that are the body's digest) come back byte for byte from two of three
+// domains after all of them are lost.
+func TestDF141CurrentPacks(t *testing.T) {
+	useProductionLayout(t)
+	g1CDCSpecific(t, "layout")
+	walk, r := 0.0, rand.New(rand.NewPCG(5, 141))
+	objs := df132Collection(141, 60)
+	objs["grid"] = df139Array(400000, 2, 0, true, df139Terrain(400000, 1201))
+	objs["walk"] = df139Array(150000, 4, 80, false, func(int) uint64 { walk += r.NormFloat64(); return uint64(int64(walk * 100)) })
+	objs["text"], objs["noise"] = b5Text(141, 400<<10), genRandomBytes(141, 300<<10)
+	current := df132Store(t, objs)
+	s, err := OpenStore(current)
+	mustOK(t, err)
+	objs["late"] = genRandomBytes(142, 2<<20) // a new upload's pack is rooted
+	df130Put(t, s, "late", objs["late"])
+	mustOK(t, s.Close())
+	legacy := t.TempDir() // written before rooted packs and packref2
+	if out, err := exec.Command("tar", "-C", legacy, "-xzf", "testdata/df137/packref1-store.tar.gz").CombinedOutput(); err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+	codecs, rooted := map[byte]int{}, map[bool]int{}
+	for i, dir := range []string{current, legacy} {
+		if i == 1 {
+			objs = df132Collection(137, 16)
+		}
+		l := &df141Lab{df120Lab: &df120Lab{dir: dir}}
+		base := t.TempDir()
+		for i := range 3 {
+			l.doms = append(l.doms, filepath.Join(base, fmt.Sprint(i)))
+		}
+		if err := protectInit(dir, protInitOptions{M: -1, Domains: l.doms, SharedDevice: true}); err != nil {
+			t.Fatal(err)
+		}
+		rep := l.sync(t)
+		if rep.Uncovered+len(rep.Bad) != 0 || rep.Covered == 0 {
+			t.Fatalf("sync: %+v", rep)
+		}
+		orig := map[string][]byte{}
+		for _, p := range l.packs(t) {
+			_, es, err := loadPackFile(p)
+			mustOK(t, err)
+			for _, e := range es {
+				codecs[e.codec]++
+			}
+			rooted[df130Rooted(t, p)]++
+			orig[p] = df141Read(t, p)
+			os.Remove(p)
+		}
+		if err := os.RemoveAll(l.doms[i]); err != nil {
+			t.Fatal(err)
+		}
+		if rep, ok := l.repair(t); !ok || len(rep.RebuiltPacks) == 0 {
+			t.Fatalf("repair: %+v", rep)
+		}
+		for _, p := range l.packs(t) {
+			for q, b := range orig { // a rebuilt pack goes to the hot tier
+				if filepath.Base(p) == filepath.Base(q) && !bytes.Equal(df141Read(t, p), b) {
+					t.Fatalf("%s came back with other bytes", p)
+				}
+			}
+		}
+		df132Check(t, dir, objs)
+	}
+	for _, c := range []byte{packCodecRaw, packCodecStatic, packCodecNum, packCodecRefPage, packCodecRel, packCodecRefPage2, packCodecRel2} {
+		if codecs[c] == 0 {
+			t.Errorf("no record of codec %d in the fixture: %v", c, codecs)
+		}
+	}
+	if rooted[true] == 0 || rooted[false] == 0 {
+		t.Errorf("rooted packs: %v", rooted)
+	}
+}
+
+// TestDF141RemoteAndBackup: an offloaded pack is named as outside the sets, a managed backup carries the configuration
+// but not the sets, and the restored store encodes its own (local) or is refused (domains).
+func TestDF141RemoteAndBackup(t *testing.T) {
+	r := newDF22Remote(t)
+	dir, _ := df38Setup(t, r, "df141/backup", 6, 0)
+	dom := filepath.Join(t.TempDir(), "d")
+	for _, doms := range [][]string{nil, {dom}} {
+		l := &df141Lab{df120Lab: &df120Lab{dir: dir}, doms: doms}
+		if err := protectInit(dir, protInitOptions{M: -1, Domains: doms, SharedDevice: true}); err != nil {
+			t.Fatal(err)
+		}
+		rep, st := l.sync(t), l.status(t)
+		if rep.RemotePacks == 0 || st.Outside["remote pack bodies"] == 0 {
+			t.Fatalf("an offloaded store: %+v %+v", rep, st)
+		}
+		mustOK(t, os.MkdirAll(filepath.Join(dir, protLocalDir), 0o755))
+		mustOK(t, os.WriteFile(filepath.Join(dir, protLocalDir, "marker"), nil, 0o644))
+		art, dest := filepath.Join(t.TempDir(), "art"), filepath.Join(t.TempDir(), "dest")
+		df38Backup(t, dir, art)
+		if _, err := RemoteBackupRestore(RemoteRestoreOptions{Artifact: art, Dest: dest, Mode: "local"}); err != nil {
+			t.Fatal(err)
+		}
+		if !protExists(filepath.Join(dest, protConfigName)) || protExists(filepath.Join(dest, protLocalDir, "marker")) {
+			t.Fatal("the backup must carry the configuration and not the sets")
+		}
+		s, err := OpenStore(dest)
+		mustOK(t, err)
+		rep, err = s.protectSync(context.Background(), 0, nil, nil)
+		s.Close()
+		if doms == nil && (err != nil || rep.Encoded.Packs == 0 || rep.Uncovered != 0) || doms != nil && !errors.Is(err, errProtNotOwner) {
+			t.Fatalf("sync of the restored store (domains %v): %v %+v", doms, err, rep)
+		}
+	}
+}
+
+// TestDF141BesideAServer: sync, check and status run while clients write, read and delete and passes rewrite packs. A
+// full disk stops encoding, not the removal of retired sets.
+func TestDF141BesideAServer(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	l := newDF141Lab(t, 3, 2, 1)
+	s, err := openStoreWith(l.dir, true, true, true)
+	mustOK(t, err)
+	opt := defaultMaintOptions()
+	opt.Wait = time.Minute
+	stop := make(chan struct{})
+	var wg sync.WaitGroup
+	for w := range 3 {
+		wg.Go(func() {
+			for i := 0; ; i++ {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				key := fmt.Sprintf("w%d-%d", w, i%7)
+				body := genRandomBytes(int64(w*1000+i), 60000)
+				if _, err := s.PutObject("b", key, body, "", nil); err != nil {
+					t.Errorf("put: %v", err)
+					return
+				}
+				if _, b, err := s.GetObject("b", key); err != nil || !bytes.Equal(b, body) {
+					t.Errorf("get %s: %v", key, err)
+				}
+				if i%3 == 2 {
+					s.DeleteObject("b", key)
+				}
+			}
+		})
+	}
+	wg.Go(func() {
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			var rep protRepairReport
+			if err := protectRepairFiles(context.Background(), l.dir, nil, false, &rep); err != nil || len(rep.DamagedPacks)+len(rep.DamagedFiles) != 0 {
+				t.Errorf("check beside the server: %v %+v", err, rep)
+			}
+			if _, err := protectStatus(l.dir); err != nil {
+				t.Errorf("status beside the server: %v", err)
+			}
+		}
+	})
+	for i := range 6 {
+		s.sealSegments()
+		s.maintPruneHistory(0)
+		rep, err := s.maintainOnline(context.Background(), opt)
+		if err != nil || rep.Deferred == "" && (rep.Protect == nil || len(rep.Protect.Bad) != 0) {
+			t.Errorf("pass %d: %v %+v", i, err, rep.Protect)
+		}
+	}
+	close(stop)
+	wg.Wait()
+	mustOK(t, s.Close())
+	if rep := l.sync(t); rep.Uncovered != 0 || rep.Kept != 0 {
+		t.Fatalf("the last sync: %+v", rep)
+	}
+	if st := l.status(t); st.Covered != st.Packs || st.AbsentPackSets != 0 {
+		t.Fatalf("status: %+v", st)
+	}
+}
+
+// TestDF141FullDisk: at the free-space floor nothing is encoded, and the sets of retired packs still go.
+func TestDF141FullDisk(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	l := newDF141Lab(t, 0, 2, 1)
+	packs := l.packs(t)
+	for _, f := range l.setFiles(t, packs[0]) {
+		os.Remove(f)
+	}
+	stale := strings.Repeat("ab", 32)
+	set := l.setFiles(t, packs[1])[0]
+	name := strings.Replace(filepath.Base(set), strings.TrimSuffix(filepath.Base(packs[1]), packFileSuffix), stale, 1)
+	mustOK(t, os.WriteFile(filepath.Join(filepath.Dir(set), name), df141Read(t, set), 0o644))
+	s, err := OpenStore(l.dir)
+	mustOK(t, err)
+	defer s.Close()
+	s.space.floor = 1 << 62
+	rep, err := s.protectSync(context.Background(), 0, nil, nil)
+	if err != nil || rep.SpaceDeferred != 1 || rep.Uncovered != 1 || rep.Encoded.Packs != 0 || rep.Retired != 1 || protExists(filepath.Join(filepath.Dir(set), name)) {
+		t.Fatalf("at the floor: %v %+v", err, rep)
 	}
 }
 

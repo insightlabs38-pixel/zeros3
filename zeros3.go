@@ -157351,16 +157351,6 @@ func protDouble(acc []byte) {
 	}
 }
 
-// protStep folds the next data column into the running parities: parity i = 2^i * parity i + src, zeros past src.
-func protStep(acc [][]byte, src []byte) {
-	for i, a := range acc {
-		for range i {
-			protDouble(a)
-		}
-		subtle.XORBytes(a[:len(src)], a[:len(src)], src)
-	}
-}
-
 // protDecoder inverts the generator rows of the k columns in use: data j is the sum of inv[j][t]*column use[t].
 func protDecoder(k int, use []int) ([][]byte, error) {
 	a, inv := make([][]byte, k), make([][]byte, k)
@@ -158497,6 +158487,7 @@ type protSyncReport struct {
 	Degraded       int             `json:"degraded_packs"` // a set exists but lacks columns
 	Uncovered      int             `json:"uncovered_packs"`
 	UncoveredBytes int64           `json:"uncovered_bytes"`
+	SpaceDeferred  int             `json:"space_deferred,omitempty"` // of those, at the store's free-space floor or after a full domain
 	RemotePacks    int             `json:"remote_packs"`
 	Retired        int             `json:"retired_sets"`
 	RetiredBytes   int64           `json:"retired_bytes"`
@@ -158594,9 +158585,16 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 		return cmp.Compare(b.density, a.density)
 	})
 	touched := map[int]bool{}
+	var full error // no space: nothing more is written, but the sets of retired packs still go
 	for i, q := range queue {
 		if err := ctx.Err(); err != nil {
 			return rep, err
+		}
+		if full != nil || cfg.local() && s.space.spare(p.all[0].dir, q.g.fileLen(q.g.k, q.g.m, true), 1) != nil {
+			rep.Uncovered++
+			rep.UncoveredBytes += q.g.size
+			rep.SpaceDeferred++
+			continue
 		}
 		if maxBytes > 0 && rep.Encoded.PackBytes > 0 && rep.Encoded.PackBytes+q.g.size > maxBytes {
 			rep.More = true
@@ -158622,7 +158620,7 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 			rep.UncoveredBytes += q.g.size
 			rep.Bad = append(rep.Bad, q.id+": "+err.Error())
 			if errors.Is(err, syscall.ENOSPC) || errors.Is(err, syscall.EDQUOT) {
-				return rep, err
+				full = err
 			}
 		}
 		if pace != nil {
@@ -158841,8 +158839,9 @@ func protPackSound(path, id string, size int64) error {
 }
 
 // protectRepairFiles checks the present packs that have a set (only: these ids) and the sets' own files, and with
-// apply repairs both. It needs the exclusive store lock and runs before the store is opened: a store opened over a
-// pack with a damaged index does not see that pack's records.
+// apply repairs both. A check only reads and may run beside a server: a file gone since it was listed was retired. A
+// repair needs the exclusive store lock and runs before the store is opened: a store opened over a pack with a
+// damaged index does not see that pack's records.
 func protectRepairFiles(ctx context.Context, root string, only map[string]bool, apply bool, rep *protRepairReport) error {
 	cfg, err := readProtectConfig(root)
 	if err != nil {
@@ -158851,8 +158850,8 @@ func protectRepairFiles(ctx context.Context, root string, only map[string]bool, 
 	if cfg == nil {
 		return errors.New("protect: the store has no " + protConfigName)
 	}
-	owner := true
-	p, err := openProtPlaces(root, cfg, true)
+	owner := apply
+	p, err := openProtPlaces(root, cfg, apply)
 	if errors.Is(err, errProtNotOwner) { // a copy may repair itself, not the sets
 		owner = false
 		p, err = openProtPlaces(root, cfg, false)
@@ -158889,6 +158888,9 @@ func protectRepairFiles(ctx context.Context, root string, only map[string]bool, 
 		}
 		rep.Packs++
 		damage := protPackSound(f.path, id, allocatedSize(f.path))
+		if damage != nil && !protExists(f.path) {
+			continue
+		}
 		if damage != nil {
 			rep.DamagedPacks = append(rep.DamagedPacks, id)
 		}
@@ -158908,7 +158910,7 @@ func protectRepairFiles(ctx context.Context, root string, only map[string]bool, 
 		for _, ps := range sets[id] {
 			ok := slices.Clone(ps.files)
 			ok = slices.DeleteFunc(ok, func(pf protFile) bool {
-				if err := protFileSound(filepath.Join(p.all[pf.place].dir, pf.name), pf); err != nil {
+				if err := protFileSound(filepath.Join(p.all[pf.place].dir, pf.name), pf); err != nil && protExists(filepath.Join(p.all[pf.place].dir, pf.name)) {
 					rep.DamagedFiles = append(rep.DamagedFiles, filepath.Join(p.all[pf.place].dir, pf.name)+": "+err.Error())
 					return true
 				}
@@ -159318,6 +159320,9 @@ func protectStatus(root string) (st protStatus, err error) {
 		st.Overhead = float64(st.SetAllocated) / float64(st.CoveredBytes)
 	}
 	return st, filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if os.IsNotExist(err) { // a server is running
+			return nil
+		}
 		if err != nil {
 			return err
 		}
@@ -159373,9 +159378,6 @@ func runProtect(args []string) {
 	}
 	_, err := os.Stat(filepath.Join(*root, "FORMAT.json"))
 	fail(err)
-	lock, err := acquireStoreLock(*root, true)
-	fail(err)
-	defer lock.release()
 	var only map[string]bool
 	for _, id := range packs {
 		if only == nil {
@@ -159384,6 +159386,18 @@ func runProtect(args []string) {
 		only[id[strings.LastIndexByte(id, '/')+1:]] = true
 	}
 	ctx := context.Background()
+	if args[0] == "check" {
+		var rep protRepairReport
+		fail(protectRepairFiles(ctx, *root, only, false, &rep))
+		print(rep)
+		if len(rep.DamagedPacks)+len(rep.DamagedFiles)+len(rep.Missing) > 0 {
+			os.Exit(1)
+		}
+		return
+	}
+	lock, err := acquireStoreLock(*root, true)
+	fail(err)
+	defer lock.release()
 	switch args[0] {
 	case "init":
 		fail(protectInit(*root, protInitOptions{K: *k, M: *m, Domains: domains, Adopt: *adopt, SharedDevice: *shared}))
@@ -159397,14 +159411,6 @@ func runProtect(args []string) {
 		fail(errors.Join(err, s.Close()))
 		print(rep)
 		if rep.Uncovered+rep.Degraded+len(rep.Bad) > 0 {
-			lock.release()
-			os.Exit(1)
-		}
-	case "check":
-		var rep protRepairReport
-		fail(protectRepairFiles(ctx, *root, only, false, &rep))
-		print(rep)
-		if len(rep.DamagedPacks)+len(rep.DamagedFiles)+len(rep.Missing) > 0 {
 			lock.release()
 			os.Exit(1)
 		}

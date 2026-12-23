@@ -853,6 +853,60 @@ peer supplies availability rather than integrity authority.
 After repair, run deep verification again. If no peer has the content, restore
 it from a verified backup or bundle.
 
+### Pack protection sets
+
+`zeros3 protect` adds Reed-Solomon redundancy for sealed packs, which hold nearly
+all payload bytes. It covers **packs only**. Journal, snapshots, loose chunks, the
+active segment, authority logs and offloaded bodies stay uncovered; `protect status`
+lists them with their sizes under `outside_bytes`. Keep a backup or a replica for
+those.
+
+```sh
+./zeros3 protect init -store /srv/zeros3                      # parity beside the store
+./zeros3 protect init -store /srv/zeros3 -domain /mnt/a/z \
+  -domain /mnt/b/z -domain /mnt/c/z -domain /mnt/d/z          # or: over other devices
+./zeros3 protect sync -store /srv/zeros3                      # encode what exists now
+./zeros3 protect status -store /srv/zeros3
+```
+
+`init`, `sync` and `repair` need the server stopped. `status` and `check` do not.
+
+- **Local** (no `-domain`) repairs damaged regions of a pack: unreadable sectors,
+  overwritten ranges, up to about 1 MiB in one piece for packs of 1 MiB and more. It
+  costs 12.5% of large packs, more of small ones, and does not survive the loss
+  of the device or of a pack file larger than about 1.5 MiB.
+- **Domains** put each column of a pack in a different directory. With `-m` parity
+  columns, the packs survive the loss of the whole store's pack files and of any
+  `-m` domains. ZeroS3 checks that there are enough domains and that no two share a
+  device (`-allow-shared-device` accepts it). It cannot see a shared enclosure,
+  host, power supply or account: naming a directory a domain is your statement
+  that it fails independently. One domain holds a plain verified copy.
+
+`serve -maintenance` keeps the sets current: after each pass it encodes new packs
+(at most 256 MiB a pass) and drops the sets of retired ones. Without it, run
+`protect sync` from time to time; packs published since are uncovered. A domain that
+is away defers its work and nothing is dropped until it returns. To replace one,
+run `protect init` again with the new list and then `protect sync`, which writes only
+the missing columns.
+
+```sh
+./zeros3 protect check -store /srv/zeros3                     # read packs and sets, change nothing
+./zeros3 protect repair -store /srv/zeros3                    # -pack ID for one pack
+```
+
+`repair` rebuilds damaged packs and set files, brings back lost packs that hold live
+data, and ends with `verify -deep`. A rebuilt pack is published only after it verifies
+as the pack its id names. What a set cannot restore is listed and left as it was;
+then use `zeros3 repair` with a peer.
+
+A copied or restored store directory may read the sets in domains to repair itself
+but refuses to write them. If it replaces the original, run `protect init -adopt`
+with the same domains. Managed backups carry the configuration (`PROTECT.json`)
+and not the sets.
+
+To turn protection off, stop the server and remove `PROTECT.json`, `protect/` and
+this store's directory under each domain's `zeros3-protect/`.
+
 ### Optional representation roots
 
 Representations are optional acceleration metadata. `verify` always reports a root
