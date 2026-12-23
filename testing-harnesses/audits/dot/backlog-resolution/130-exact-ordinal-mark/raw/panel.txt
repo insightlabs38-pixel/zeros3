@@ -1,0 +1,16 @@
+=== RUN   TestBacklogOrdinal130
+    zeros3_backlog_ordinal130_test.go:312: published packs=14 distinct actual records=101298 fallback=1024 negative=4096
+=== RUN   TestBacklogOrdinal130/5
+    zeros3_backlog_ordinal130_test.go:414: density=5 live=5063 stock_bytes=309016 ordinal_bytes=577176 ef_bytes=209968 stock_buildCPU=5.48ms ordinal_buildCPU=9.217ms ef_buildCPU=16.888ms queries=319254 stock_queryCPU=6.743ms ordinal_queryCPU=86.325ms ef_queryCPU=55.36ms exact_hits=18261 sourceSHA=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec
+=== RUN   TestBacklogOrdinal130/25
+    zeros3_backlog_ordinal130_test.go:414: density=25 live=25234 stock_bytes=1312464 ordinal_bytes=577176 ef_bytes=209968 stock_buildCPU=843µs ordinal_buildCPU=16.633ms ef_buildCPU=16.334ms queries=319254 stock_queryCPU=9.977ms ordinal_queryCPU=94.492ms ef_queryCPU=122.324ms exact_hits=78774 sourceSHA=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec
+=== RUN   TestBacklogOrdinal130/75
+    zeros3_backlog_ordinal130_test.go:414: density=75 live=75879 stock_bytes=4124696 ordinal_bytes=577176 ef_bytes=209968 stock_buildCPU=1.949ms ordinal_buildCPU=21.564ms ef_buildCPU=38.075ms queries=319254 stock_queryCPU=13.153ms ordinal_queryCPU=86.761ms ef_queryCPU=71.595ms exact_hits=230709 sourceSHA=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec
+=== RUN   TestBacklogOrdinal130/100
+    zeros3_backlog_ordinal130_test.go:414: density=100 live=101298 stock_bytes=5141456 ordinal_bytes=577176 ef_bytes=209968 stock_buildCPU=5.068ms ordinal_buildCPU=25.007ms ef_buildCPU=28.372ms queries=319254 stock_queryCPU=14.697ms ordinal_queryCPU=75.158ms ef_queryCPU=428.671ms exact_hits=306966 sourceSHA=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec
+--- PASS: TestBacklogOrdinal130 (1.96s)
+    --- PASS: TestBacklogOrdinal130/5 (0.26s)
+    --- PASS: TestBacklogOrdinal130/25 (0.34s)
+    --- PASS: TestBacklogOrdinal130/75 (0.33s)
+    --- PASS: TestBacklogOrdinal130/100 (0.74s)
+PASS

@@ -1,0 +1,16 @@
+=== RUN   TestBacklogOrdinal130
+    zeros3_backlog_ordinal130_test.go:380: published packs=14 distinct actual records=101298 fallback=1024 negative=4096
+=== RUN   TestBacklogOrdinal130/5
+    zeros3_backlog_ordinal130_test.go:510: density=5 live=5063 stock_bytes=309016 ordinal_bytes=577176 ef_bytes=209968 slot_bytes=72200 slot_fallback=1024 stock_buildCPU=1.209ms ordinal_buildCPU=8.338ms ef_buildCPU=14.524ms slot_buildCPU=1.789ms queries=319254 stock_queryCPU=8.21ms ordinal_queryCPU=111.51ms ef_queryCPU=95.872ms slot_queryCPU=43.962ms exact_hits=18261 sourceSHA=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec
+=== RUN   TestBacklogOrdinal130/25
+    zeros3_backlog_ordinal130_test.go:510: density=25 live=25234 stock_bytes=1312464 ordinal_bytes=577176 ef_bytes=209968 slot_bytes=72200 slot_fallback=1024 stock_buildCPU=2.449ms ordinal_buildCPU=20.67ms ef_buildCPU=20.005ms slot_buildCPU=9.787ms queries=319254 stock_queryCPU=13.446ms ordinal_queryCPU=113.925ms ef_queryCPU=87.589ms slot_queryCPU=53.237ms exact_hits=78774 sourceSHA=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec
+=== RUN   TestBacklogOrdinal130/75
+    zeros3_backlog_ordinal130_test.go:510: density=75 live=75879 stock_bytes=4124696 ordinal_bytes=577176 ef_bytes=209968 slot_bytes=72200 slot_fallback=1024 stock_buildCPU=2.53ms ordinal_buildCPU=26.016ms ef_buildCPU=36.739ms slot_buildCPU=10.857ms queries=319254 stock_queryCPU=19.874ms ordinal_queryCPU=116.894ms ef_queryCPU=461.064ms slot_queryCPU=64.536ms exact_hits=230709 sourceSHA=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec
+=== RUN   TestBacklogOrdinal130/100
+    zeros3_backlog_ordinal130_test.go:510: density=100 live=101298 stock_bytes=5141456 ordinal_bytes=577176 ef_bytes=209968 slot_bytes=72200 slot_fallback=1024 stock_buildCPU=6.933ms ordinal_buildCPU=29.142ms ef_buildCPU=32.567ms slot_buildCPU=10.683ms queries=319254 stock_queryCPU=24.856ms ordinal_queryCPU=110.009ms ef_queryCPU=106.365ms slot_queryCPU=62.644ms exact_hits=306966 sourceSHA=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec
+--- PASS: TestBacklogOrdinal130 (2.56s)
+    --- PASS: TestBacklogOrdinal130/5 (0.39s)
+    --- PASS: TestBacklogOrdinal130/25 (0.41s)
+    --- PASS: TestBacklogOrdinal130/75 (1.01s)
+    --- PASS: TestBacklogOrdinal130/100 (0.48s)
+PASS
