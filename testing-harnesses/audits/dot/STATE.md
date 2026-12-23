@@ -351,3 +351,5 @@
 - Independent 182 [frozen cohort incremental parity model](backlog-resolution/182-frozen-parity-cohort-update/README.md) held promising, exact native 176 geometry receipts and actual corpus algebra proof; 30 changed-member steps match complete parity and local recovery, costs lower in mixed expiry only with durable incremental slice updates. No native format or recovery claim. 64 accepted count unchanged; no cumulative.
 
 - Independent 179 [native multi-stream append group commit](backlog-resolution/179-native-append-group-economics/README.md) resolved throughput via existing path; actual ext4 12 lanes exact, natural 32 streams 1536→~108 durable groups, 2.657→0.185s wall, increased per-request latency. No accepted patch; current 64. No cumulative.
+
+- Independent 180 [append manifest page codec](backlog-resolution/180-append-manifest-page-economics/README.md) held strong: actual ten native exact/reopened manifest series, modeled write reduction up to94% and retained two roots up to46% at128MiB, small-object counterexample. New root format and durability/physical price need further separate native implementation. 64 accepted count unchanged. No cumulative.
