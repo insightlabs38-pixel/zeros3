@@ -1,0 +1,25 @@
+Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5, 2026-12-23. Engine zeros3.go blob 60888df7d6c741fba65cee07192d5b9ee319dc23, zeros3_df154_test.go 74b970c77988f66db6ef8e380d99997335316213.
+Selection: the new tests; joint blocks and planner selection; the windowed encoder, its pool and its records; the plan cache and its producer guard; transfer.
+1. code/tests.sh BIN (named lists in the script), lanes of one mode side by side (and beside a build):
+   C-normal exit 0 3 pass 0 fail 0 skip 77 s
+   A-normal exit 0 13 pass 0 fail 0 skip 79 s
+   B-normal exit 0 18 pass 0 fail 0 skip 84 s
+   A-retire exit 0 13 pass 0 fail 0 skip 60 s
+   B-retire exit 1 16 pass 2 fail 0 skip 91 s
+   B-retire: TestAuthorityWindowedDelta and TestAuthorityPlanCacheNeverHidesPhysicalCorruption are native-only tests; they fail the same way on the pin in this mode.
+   In the retire mode TestDF154StackLifecycle/import asks for fewer versions in stacks: each has a record already, so a move is charged. No content check differs.
+2. go test -race, TestDF154StackLifecycle/arrive_windowed and TestDF154StackStable: pass, 55 s. On engine 100beefc; what changed since is which paths the
+   (serial) planner composes.
+3. FuzzDF154Stack, 60 s, execs: 255263: pass
+4. code/compat.sh, a store with stacks (Debian sources, imported): the baseline refuses it by name; verify -deep OK; authority revert -all -apply takes the feature
+   away; the baseline then verifies it, OK.
+go vet and gofmt clean. Source map and producer sums are current for this source.
+Not run, by assignment: scripts/validate.sh fast and authority, or any blanket suite.
+
+Times of the new tests, normal lane:
+--- PASS: TestDF154StackRoundTrip (0.76s)
+--- PASS: TestDF154StackLifecycle (52.75s)
+--- PASS: TestDF154StackStable (4.65s)
+--- PASS: TestDF154StackDamage (1.72s)
+--- PASS: TestDF154StackBounds (0.24s)
+FuzzDF154Stack (seeds) 

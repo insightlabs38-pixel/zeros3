@@ -1,0 +1,51 @@
+//go:build df154lab
+
+package main
+
+// TestDF154Prof repeats first reads (caches purged) of one version (DF154_KEY) of DF154_STORE for a CPU profile. DF154_LEN bytes each.
+import (
+	"fmt"
+	"io"
+	"log"
+	"math/rand/v2"
+	"os"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func TestDF154Prof(t *testing.T) {
+	if os.Getenv("DF154_KEY") == "" {
+		t.Skip()
+	}
+	log.SetOutput(io.Discard)
+	s, err := openStoreWith(os.Getenv("DF154_STORE"), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	n, _ := strconv.ParseInt(l154Env("DF154_LEN", "4096"), 10, 64)
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		if lm.key != os.Getenv("DF154_KEY") {
+			return nil
+		}
+		r := rand.New(rand.NewPCG(1, 1))
+		t0 := time.Now()
+		k := 0
+		for ; time.Since(t0) < 5*time.Second; k++ {
+			if os.Getenv("DF154_WARM") == "" {
+				s.purgeReadCaches()
+			}
+			off := r.Int64N(lm.man.TotalLength-n) / (1 << 20) * (1 << 14) % (lm.man.TotalLength - n) // warm: a few hot places
+			rd := s.openObjectReader(lm.man, byteRange{off, off + n - 1})
+			for {
+				if _, err := rd.next(); err == io.EOF {
+					break
+				} else if err != nil {
+					t.Fatal(err)
+				}
+			}
+			rd.close()
+		}
+		fmt.Printf("%.0f us\n", float64(time.Since(t0).Microseconds())/float64(k))
+		return nil
+	}))
+}

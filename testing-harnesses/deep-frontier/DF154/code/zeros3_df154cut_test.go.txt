@@ -1,0 +1,70 @@
+//go:build df154lab
+// needs candidate
+
+package main
+
+// TestDF154Cut: consecutive versions as segments with several cut-offs for short copies from far off: bytes, and the base blocks of 64 KiB that a MiB of
+// the last version meets when all are composed.
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestDF154Cut(t *testing.T) {
+	ps, _ := filepath.Glob(os.Getenv("DF154_CUT") + "/*")
+	if len(ps) == 0 {
+		t.Skip()
+	}
+	ps = ps[:min(len(ps), 9)]
+	g := &rgGraph{pol: defaultServeOptimizePolicy().norm()}
+	cuts := []int64{0, 32, 48, 64, 96, 128, 256}
+	size, env := make([]int, len(cuts)), make([][]byte, len(cuts))
+	var prev []byte
+	for _, p := range ps {
+		c, err := os.ReadFile(p)
+		mustOK(t, err)
+		if prev != nil {
+			wp := g.wparams(int64(len(prev)))
+			sha := sha256.Sum256(prev)
+			idx, err := dwDcoreBuildWIndex(dwDcore_mem(prev), int64(len(prev)), wp.Anchor, 4, &sha)
+			mustOK(t, err)
+			v := dwDcore_newPageView(dwDcore_mem(prev), int64(len(prev)), wp.PageSize, wp.CachePages)
+			es := make([]hsOps, len(cuts))
+			for at := 0; at < len(c); at += 1 << 20 {
+				buf := c[at:min(at+1<<20, len(c))]
+				o, err := idx.matchWindow(v, buf, rgDefaultLocality)
+				mustOK(t, err)
+				for i, f := range cuts {
+					hsFarCopy = f
+					for _, x := range o {
+						es[i].match(x, buf[x.TPos:x.TPos+x.N])
+					}
+				}
+			}
+			for i := range cuts {
+				s := hsEncode(xdBaseRef{sha, int64(len(prev))}, xdBaseRef{sha256.Sum256(c), int64(len(c))}, es[i].ops, func(b []byte) (byte, []byte) { return jhPack(b, false) })
+				size[i] += len(s)
+				env[i] = append(env[i], s...)
+			}
+		}
+		prev = c
+	}
+	for i, f := range cuts {
+		h, err := hsOpenStack(hsBytes(env[i]), int64(len(env[i])))
+		mustOK(t, err)
+		ops, err := h.compose(0)
+		mustOK(t, err)
+		blocks := map[[2]int64]bool{}
+		for _, o := range ops {
+			for x := int64(0); o.Base >= 0 && x < o.N; x += 4096 {
+				blocks[[2]int64{(o.TPos + x) >> 20, (o.Off + x) >> 16}] = true
+			}
+		}
+		fmt.Printf("%s cut %d: %d bytes, %.1f blocks per MiB\n", filepath.Base(os.Getenv("DF154_CUT")), f, size[i], float64(len(blocks))/float64(len(prev)>>20))
+	}
+	_ = bytes.Equal
+}

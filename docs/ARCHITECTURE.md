@@ -407,6 +407,17 @@ many versions rest on is decoded once. It shares nothing a proof concludes, and 
 encoder or a serving cache gets in. A set keeps at most 32 MiB and all sets together 64 MiB, less under a
 memory limit. Beyond that, proofs decode again. The memory is returned when the operation ends.
 
+Versions of contents of 8 MiB and more may instead form an edit stack (`ZH2`, DF154,
+feature `hstack1`). A version's edits over the one before it are one segment, cut into
+windows of about 8 KiB of edits, and its record names the segments from an outside base
+to itself. An arrival writes its own segment and a record; no published record moves and
+no content is proved again. Segments are ordinary shared pieces, so a deleted version's
+stay as long as a later version is stated over them. Reads compose the edits as for a
+joint block, decoding per segment only the windows their range meets. A path has at most
+64 segments as planned (255 in the format); past that a version is stated over the middle
+of the path. Short copies from far off are kept as literals, so a range of a deep version
+reads about as much of the base as one of a shallow version.
+
 A hot or warm pack whose records repeat one another's content carries a reference
 (DF132, DF137): the repeated content once, in 64 KiB pages (codec 12), and a
 context of at most 16 KiB (codec 13) that holds what the records' copy lists

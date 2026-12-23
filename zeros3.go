@@ -99,77 +99,78 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      658    Content-defined chunking (CDC)
-//      935    Content-addressed chunk storage (CAS)
-//     3088    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11942    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13267    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14319    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    15460    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18839    Small-object segments (inline manifests, store level 11)
-//    20567    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    21341    Manifests (immutable, JSON)
-//    22297    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    23870    Visibility journal (append-only, checksummed)
-//    26467    Store: format, namespace, and object CRUD
-//    27390    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    30300    Sealed journal history: compressed segments behind the durable log (DF40)
-//    31837    Folded journal history: runs of what a range still means (DF144)
-//    35918    Version history/restore, history pruning, ListObjectsV2
-//    36745    SigV4 authentication (header and presigned-URL)
-//    38020    Request payload checksums and S3-shaped XML error/response types
-//    38745    HTTP routing and S3 operation handlers
-//    39644    Conditional operations (PUT/GET/HEAD preconditions)
-//    39864    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    41025    Durable operation receipts (DF146)
-//    43228    CopyObject
-//    43541    Multipart upload
-//    45557    Stats and reachability scanning
-//    50373    Verify
-//    51257    Store locking and safe offline GC
-//    51607    Offline compaction (`zeros3 compact`)
-//    53382    Pack reclamation and repacking (`zeros3 repack`)
-//    55750    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    56210    Online maintenance: epochs, pins, live GC and repack (B4)
-//    61565    Optimization scheduling: dirty families, bounded slices (DF27)
-//    62224    Physical tiers: status and pack movement (`zeros3 tier`)
-//    63136    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    64403    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    68873    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    72192    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    73397    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    74397    Delta sync client, credentials, and parallel transfer
-//    79231    Bulk logical-chunk transport (v2)
-//    80172    Recursive directory sync
-//    81137    Remote replication (`zeros3 replicate`)
-//    82519    Peer-assisted corruption repair (`zeros3 repair`)
-//    83505    Namespace (prefix/bucket) replication
-//    86436    Copy-on-write namespace fork (`zeros3 fork`)
-//    86644    Snapshots and restore
-//    89333    Structural diff and inspect (introspection)
-//    89901    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//    90601    Bundles read in place, tar streams, online export (DF151)
-//    94182    Portable snapshot bundles (`zeros3 bundle`)
-//    96145    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    97025    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   117113    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   131316    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   139936    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   141033    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   142256    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   143693    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   144930    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   146385    Verified decoded-window cache (B9)
-//   149158    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   150503    Windowed and estimated similarity deltas (extracted dcore)
-//   153183    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   161370    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   167642    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   169863    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   174540    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   176860    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   181607    CLI dispatch, HTTP server/startup, and main
-//   202295    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      659    Content-defined chunking (CDC)
+//      936    Content-addressed chunk storage (CAS)
+//     3089    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11943    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13268    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14320    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    15461    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18840    Small-object segments (inline manifests, store level 11)
+//    20568    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    21342    Manifests (immutable, JSON)
+//    22298    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    23871    Visibility journal (append-only, checksummed)
+//    26468    Store: format, namespace, and object CRUD
+//    27391    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    30301    Sealed journal history: compressed segments behind the durable log (DF40)
+//    31838    Folded journal history: runs of what a range still means (DF144)
+//    35919    Version history/restore, history pruning, ListObjectsV2
+//    36746    SigV4 authentication (header and presigned-URL)
+//    38021    Request payload checksums and S3-shaped XML error/response types
+//    38746    HTTP routing and S3 operation handlers
+//    39645    Conditional operations (PUT/GET/HEAD preconditions)
+//    39865    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    41026    Durable operation receipts (DF146)
+//    43229    CopyObject
+//    43542    Multipart upload
+//    45558    Stats and reachability scanning
+//    50374    Verify
+//    51258    Store locking and safe offline GC
+//    51608    Offline compaction (`zeros3 compact`)
+//    53383    Pack reclamation and repacking (`zeros3 repack`)
+//    55751    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    56211    Online maintenance: epochs, pins, live GC and repack (B4)
+//    61566    Optimization scheduling: dirty families, bounded slices (DF27)
+//    62225    Physical tiers: status and pack movement (`zeros3 tier`)
+//    63137    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    64404    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    68874    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    72193    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    73398    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    74398    Delta sync client, credentials, and parallel transfer
+//    79232    Bulk logical-chunk transport (v2)
+//    80173    Recursive directory sync
+//    81138    Remote replication (`zeros3 replicate`)
+//    82520    Peer-assisted corruption repair (`zeros3 repair`)
+//    83506    Namespace (prefix/bucket) replication
+//    86437    Copy-on-write namespace fork (`zeros3 fork`)
+//    86645    Snapshots and restore
+//    89334    Structural diff and inspect (introspection)
+//    89902    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//    90602    Bundles read in place, tar streams, online export (DF151)
+//    94183    Portable snapshot bundles (`zeros3 bundle`)
+//    96146    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    97026    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   117114    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   131333    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   140001    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   141094    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   142209    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   143432    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   144869    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   146106    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   147561    Verified decoded-window cache (B9)
+//   150334    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   151679    Windowed and estimated similarity deltas (extracted dcore)
+//   154368    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   162559    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   168831    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   171052    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   175729    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   178049    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   182796    CLI dispatch, HTTP server/startup, and main
+//   203484    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -120753,7 +120754,7 @@ type authDeltaBody struct {
 	rec    *authRecord
 	hdr    xdHeader
 	blob   *pieceSeq
-	joint  *jhBody // the envelope is a joint block: frames are composed (DF138)
+	joint  deltaFrames // the envelope is a joint block or an edit stack: frames are composed (DF138, DF154)
 	bases  []authBody
 	frames map[int]*xdProg // FIFO of lowered frames (range reads revisit neighbours, nested reads their bases)
 	order  []int
@@ -121257,6 +121258,9 @@ func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
 		}
 		if string(magic[:]) == jhMagic {
 			return c.newJoint(rec, blob, depth)
+		}
+		if string(magic[:]) == hsMagic {
+			return c.newStack(rec, blob, depth)
 		}
 	}
 	var hdr xdHeader
@@ -124515,6 +124519,7 @@ type AuthPolicy struct {
 	FrameAltProgram int64 `json:"frame_alt_program,omitempty"`
 	noResidual      bool  // DF25 ablation: exact copies only (residual copies are otherwise tried in every frame)
 	noJoint         bool  // ablation: no joint blocks (DF138)
+	noStack         bool  // ablation: no edit stacks (DF154)
 	noLZRCFrames    bool  // ablation: delta frames are published as planned, in DEFLATE (no DF29 or DF135 recoding)
 	noStaticFrames  bool  // ablation: no static frames; DF29 recoding as before DF135
 	noWindowCoding  bool  // DF30 ablation: windowed deltas are written as ZW2 (no XD-coded segments)
@@ -125093,6 +125098,11 @@ func (s *Store) manifestBytes(man manifestV1) ([]byte, error) {
 // authPieceEnds splits an in-memory blob the way authPieceWriter does: pieces of xdPieceSize, aligned to
 // the header and frame programs when the blob is an xd envelope. It returns each piece's end offset.
 func authPieceEnds(blob []byte) []int {
+	if len(blob) >= 4 && string(blob[:4]) == hsMagic {
+		if ends := hsPieceEnds(blob); ends != nil {
+			return ends
+		}
+	}
 	var units []int64
 	if h, more, err := xdParseHeader(blob); err == nil && !more && h.total == int64(len(blob)) {
 		units = append(units, h.hdrLen)
@@ -125102,6 +125112,11 @@ func authPieceEnds(blob []byte) []int {
 	} else {
 		units = []int64{int64(len(blob))}
 	}
+	return authUnitEnds(units)
+}
+
+// authUnitEnds cuts consecutive units of these sizes into pieces.
+func authUnitEnds(units []int64) []int {
 	var ends []int
 	start, end := 0, 0
 	for _, n := range units {
@@ -127845,7 +127860,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authXD5Feature, authJointFeature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, sourceFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authXD5Feature, authJointFeature, authStackFeature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, sourceFeature},
 	}
 }
 
@@ -127991,6 +128006,8 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 				addFeature(authXD5Feature)
 			case jhMagic:
 				addFeature(authJointFeature)
+			case hsMagic:
+				addFeature(authStackFeature)
 			case xdMagic:
 				switch header[4] {
 				case xdVersion:
@@ -131516,6 +131533,8 @@ type rgOpt struct {
 	id          [32]byte   // DF24: identity of the option's immutable part (zero: unknown)
 	prog        []rgProgOp // DF53: the trial's program (no literal bytes), so apply need not re-match; nil: match
 	joint       *rgJoint   // DF138: the option is membership in this block
+	stack       []*hsPart  // DF154: the segments of an edit stack, planned or kept
+	layers      [][]rgUnit // DF154: more pieces a read meets, by segment
 	zn7         bool       // DF110: a ZN7 container predicted from its bases (apply runs the numeric encoder)
 	pq          bool       // DF113: a Parquet representation (kind 10): a sparse read re-encodes its pages
 	csegs       []rgSeg    // DF114: a concat representation's nested gzip/zstd spans (a read replays those it overlaps)
@@ -131727,10 +131746,13 @@ type rgGraph struct {
 	deferred    int                    // DF24: analysis units the work budget deferred
 	zinfo       map[int32]*authZN7Info // DF110: tensor layouts of model-shaped nodes (nil entry: not a model)
 	joint       [][]rgJointIn          // DF138: the offers of this pass, each a member's option per entry
-	zn7St       ZN7PlanStats           // DF110: ZN7 options this pass
-	zn7CDC      *rgEval                // DF116: every node at its CDC option, for the ZN7 read-budget screen
-	zn7Pending  []rgZN7Set             // DF116: containers waiting for the read-budget screen
-	zfam        map[int32][]int32      // DF116: same-layout model nodes of the bucket by creation time (nil: none built)
+	stacks      map[[32]byte]*hsPart   // DF154: stored segments by first piece
+	stackEdges  map[rgPair]*hsPart     // the segments of tried pairs (nil: none worth keeping)
+	stackTried  map[rgPair]bool
+	zn7St       ZN7PlanStats      // DF110: ZN7 options this pass
+	zn7CDC      *rgEval           // DF116: every node at its CDC option, for the ZN7 read-budget screen
+	zn7Pending  []rgZN7Set        // DF116: containers waiting for the read-budget screen
+	zfam        map[int32][]int32 // DF116: same-layout model nodes of the bucket by creation time (nil: none built)
 	// DF112: components of SST rep options (a whole read prices them at rgSSTMemberWholeUS each)
 	sstMember map[int32]bool
 }
@@ -132815,7 +132837,10 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t *rgTouch, depth int) {
 	}
 	at := t.hints(v)
 	at[0] = int32(rgFirstUnitFrom(o.units, a, int(at[0])))
-	g.touchUnits(o, a, b, t, depth, int(at[0]))
+	g.touchUnits(o, o.units, a, b, t, depth, int(at[0]))
+	for _, us := range o.layers {
+		g.touchUnits(o, us, a, b, t, depth, rgFirstUnit(us, a))
+	}
 	c := rgFirstCopyFrom(o.copies, a, int(at[1]))
 	at[1] = int32(c)
 	for ; c < len(o.copies) && o.copies[c].tpos < b; c++ {
@@ -132895,10 +132920,10 @@ func rgFirstCopy(cs []rgCopy, a int64) int {
 	return lo
 }
 
-// touchUnits marks the own pieces of o's units that output [a, b) overlaps; k is the first (rgFirstUnit).
-func (g *rgGraph) touchUnits(o *rgOpt, a, b int64, t *rgTouch, depth, k int) {
-	for ; k < len(o.units) && o.units[k].tpos < b; k++ {
-		u := o.units[k]
+// touchUnits marks the own pieces of o's units us that output [a, b) overlaps; k is the first (rgFirstUnit).
+func (g *rgGraph) touchUnits(o *rgOpt, us []rgUnit, a, b int64, t *rgTouch, depth, k int) {
+	for ; k < len(us) && us[k].tpos < b; k++ {
+		u := us[k]
 		if len(o.compiledCPU) > 0 {
 			t.replay += o.compiledCPU[k]
 		}
@@ -133417,6 +133442,14 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 				o.hdr, o.units, o.copies, o.dicts, o.dictN = nil, nil, nil, nil, nil
 				g.pc.st.Corrupt++
 			}
+		}
+		if parts, err := g.stackParts(r); err != nil {
+			return nil, err
+		} else if parts != nil {
+			g.layoutStack(o, parts)
+			break
+		}
+		if g.pc != nil && recBytes != nil {
 			g.pc.st.LayoutMisses++
 		}
 		blob, err := g.s.authRecordBlob(r)
@@ -134302,6 +134335,9 @@ func (g *rgGraph) generate(ctx context.Context) error {
 		if err := g.jointOpts(ctx, m, eligible); err != nil {
 			return err
 		}
+		if err := g.stackOpts(ctx, m, eligible); err != nil {
+			return err
+		}
 	}
 	return g.zn7Settle(ctx, m)
 }
@@ -134600,6 +134636,7 @@ type rgPairJob struct {
 	key   [32]byte
 	hit   []*rgOpt // options the plan cache holds
 	run   bool     // trial-encode (a miss within the work budget)
+	stack bool     // DF154: state the first trial as a segment too
 	gaps  int      // failed reads of this job
 	srcs  []xdSrc
 	x     *dwDcoreIndex
@@ -134614,6 +134651,7 @@ type rgTrial struct {
 	ns     int64
 	ops    []dwDcoreOp // DF53: the program encoded (retained compactly on the option)
 	copies [][]xdOp    // DF81: each frame's decoded copies, for deltaOpt's layout
+	seg    []byte      // DF154: the program as a segment of an edit stack
 }
 
 // pairBegin is pairOpts up to its encoder: a plan cache hit, or the work spent for a miss.
@@ -134711,7 +134749,9 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 	var jobs []*rgPairJob
 	for _, u := range cs.singles {
 		if g.nodes[u].size <= xdMaxObject {
-			jobs = append(jobs, g.pairBegin(m, v, 'm', []int32{u}, true))
+			j := g.pairBegin(m, v, 'm', []int32{u}, true)
+			j.stack = g.tryStack(rgPair{v, u})
+			jobs = append(jobs, j)
 		}
 	}
 	for _, set := range cs.multi {
@@ -134860,6 +134900,14 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 		tr.blob, tr.refs, tr.err = xdEncodeOpsPol(j.srcs, xdFromDw(ops), target, nd.sha, eo)
 		tr.ns = time.Since(t0).Nanoseconds()
 		tr.ops = ops
+		if k == 0 && j.stack && tr.err == nil {
+			c, at := &hsOps{}, int64(0)
+			for _, o := range ops {
+				c.match(o, target[at:at+o.N])
+				at += o.N
+			}
+			tr.seg = g.stackSegment(rgPair{v, j.bases[0]}, c, len(tr.blob))
+		}
 	})
 	if err := ctx.Err(); err != nil {
 		return err
@@ -134887,6 +134935,9 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 			g.encNS += tr.ns
 			if tr.err != nil || len(tr.refs) == 0 {
 				continue
+			}
+			if tr.seg != nil {
+				g.noteStackEdge(rgPair{v, j.bases[0]}, tr.seg)
 			}
 			// Only bases a COPY uses appear in the envelope.
 			var used []int32
@@ -135459,6 +135510,7 @@ func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, ca
 	}
 	for _, u := range cands[:min(len(cands), 2)] {
 		un := g.nodes[u]
+		stack := g.tryStack(rgPair{v, u})
 		var plans []plan // the pair's envelopes, kept for apply once its base and index are released
 		err := g.pairOpts(m, v, 'w', []int32{u}, false, true, func(emit func(*rgOpt)) error {
 			if tgt == nil {
@@ -135489,6 +135541,11 @@ func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, ca
 				}
 				wp.Locality = loc
 				w := &rgBlob{}
+				var es *hsOps
+				if wp.Ops = nil; loc == g.pol.Locality[0] && stack {
+					es = &hsOps{}
+					wp.Ops = es.match
+				}
 				t0 := time.Now()
 				_, err := dwDcoreWEncode(w, tgt, nd.size, base, un.size, idx, wp)
 				g.encs++
@@ -135496,6 +135553,9 @@ func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, ca
 				if err != nil {
 					m.gaps++
 					continue
+				}
+				if es != nil {
+					g.noteStackEdge(rgPair{v, u}, g.stackSegment(rgPair{v, u}, es, len(w.b)))
 				}
 				ends := w.finish()
 				o, err := g.deltaOpt(nd, w.b, ends, []int32{u}, loc, true, comp, nil)
@@ -138081,14 +138141,14 @@ var rgProducerSums = map[byte]string{
 	'E': "3b23575ce2688949cf1c21979f3fc7f265d45e143a776c8d295eb1a3847c6929",
 	'F': "",
 	'H': "a3da43472523038cc10c7b8f6f5b478e5c4b925506b902c34c10e9af1a1c7def",
-	'J': "9a39b7fbb6efe27a79bc34c5d00baa5c49094fef4b9109099f26eda8265237d3",
+	'J': "64ae87eb21ea86051c6a77fe384f408a0f66f893965182b4742a75fc1974a374",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "9466a3c88d22c074fd4503e2fd89156cce411664436ad238ae50aef2e99a415c",
-	'P': "9466a3c88d22c074fd4503e2fd89156cce411664436ad238ae50aef2e99a415c",
+	'O': "627d34a31d76366bd83139be6dbd3d6ab5c32a4fb771d21db2907ed84c67e4f3",
+	'P': "627d34a31d76366bd83139be6dbd3d6ab5c32a4fb771d21db2907ed84c67e4f3",
 	'R': "6508ef7e0906fe946c6442b29562dd6a130e1b1aa95d9cf25cf43b482c3004ab",
-	'S': "0cd6e7e3852e44017c0915743101c753ff1a0fe0d57ff03fed8d5fc4f1cee6cf",
+	'S': "92b221dfc6f15169d1223b1ceb977d4689716ff549d79b0b53bd09addc940716",
 	'Z': "",
 }
 
@@ -138098,7 +138158,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "e867508c51f4cf0652c525bdca1c77be8db96eedea15312d805b09fb8c1c6b8d"
+const rgProducerSource = "efa3c1eb5e4d4980cc1975d2d76e23331a00cbbdc5f6d4129d50e8fce74382ef"
 
 // END rgProducerSource
 
@@ -139425,7 +139485,7 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
 			for _, b := range o.bases {
 				rec.Bases = append(rec.Bases, xdBaseRef{g.nodes[b].sha, g.nodes[b].size})
 			}
-			if o.joint == nil || !o.joint.counted {
+			if o.stack == nil && (o.joint == nil || !o.joint.counted) {
 				rep.Written += pieceTotal(ps)
 			}
 			if o.joint != nil {
@@ -139641,7 +139701,7 @@ func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, changed []int32,
 	start := slices.Index(changed, v)
 	for _, u := range changed[max(start, 0):] {
 		o := e.opt(u)
-		if state[u] != "" || o.kind != rgDelta || o.win || o.zn7 || o.joint != nil {
+		if state[u] != "" || o.kind != rgDelta || o.win || o.zn7 || o.joint != nil || o.stack != nil {
 			continue
 		}
 		if _, ok := g.prep[o]; ok {
@@ -139711,6 +139771,11 @@ var rgBridgeFirst bool
 func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *OptimizeReport) ([]authPiece, error) {
 	if o.joint != nil {
 		return g.jointPieces(ctx, o.joint)
+	}
+	if o.stack != nil {
+		ps, wrote, err := g.stackPieces(ctx, o.stack)
+		rep.Written += wrote
+		return ps, err
 	}
 	if o.zn7 {
 		if p, ok := g.zn7Pre[o]; ok {
@@ -140079,6 +140144,25 @@ func jhPack(b []byte, plan bool) (byte, []byte) {
 	return codec, out
 }
 
+// jhUnpack decodes a column of n bytes.
+func jhUnpack(codec byte, b []byte, n int) ([]byte, bool) {
+	switch codec {
+	case jhDeflate:
+		out, err := inflateBounded(b, nil, n)
+		if err != nil {
+			return nil, false
+		}
+		b = out
+	case jhStatic:
+		out := make([]byte, n)
+		if !scDecode(out, b) {
+			return nil, false
+		}
+		b = out
+	}
+	return b, len(b) == n
+}
+
 var errJoint = fmt.Errorf("%w: joint history block", errDelta)
 
 // jhOpen parses a block's header; the columns are decoded by load.
@@ -140173,20 +140257,8 @@ func (h *jhBlock) load() error {
 		if h.col[c] != nil {
 			continue
 		}
-		out := h.enc[c]
-		switch h.codec[c] {
-		case jhDeflate:
-			var err error
-			if out, err = inflateBounded(h.enc[c], nil, h.raw[c]); err != nil {
-				return errJoint
-			}
-		case jhStatic:
-			out = make([]byte, h.raw[c])
-			if !scDecode(out, h.enc[c]) {
-				return errJoint
-			}
-		}
-		if len(out) != h.raw[c] {
+		out, ok := jhUnpack(h.codec[c], h.enc[c], h.raw[c])
+		if !ok {
 			return errJoint
 		}
 		h.col[c] = out[:len(out):len(out)]
@@ -140423,18 +140495,7 @@ func (c *authCtx) newJoint(rec *authRecord, blob *pieceSeq, depth int) (authBody
 	if len(rec.Bases) != 1 || h.bases[h.pathBase(i)] != rec.Bases[0] {
 		return nil, fmt.Errorf("%w: base list", errAuthCorrupt)
 	}
-	b, brec, err := c.body(rec.Bases[0].SHA, rec.Bases[0].Size, depth+1)
-	if err != nil {
-		return nil, err
-	}
-	if int(rec.Depth) < int(brec.Depth)+1 {
-		return nil, fmt.Errorf("%w: recorded depth %d below the base's %d", errAuthCorrupt, rec.Depth, int(brec.Depth)+1)
-	}
-	hdr := xdHeader{size: rec.Size, sha: rec.SHA, bases: rec.Bases}
-	for at := int64(0); at < rec.Size; at += jhFrameSpan {
-		hdr.frames = append(hdr.frames, xdFrame{tpos: at, span: min(jhFrameSpan, rec.Size-at)})
-	}
-	return &authDeltaBody{c: c, rec: rec, hdr: hdr, blob: blob, frames: map[int]*xdProg{}, bases: []authBody{b}, joint: &jhBody{h: h, i: i}}, nil
+	return c.composedBody(rec, blob, &jhBody{h: h, i: i}, depth)
 }
 
 // ---- planning --------------------------------------------------------------------
@@ -140473,7 +140534,7 @@ type jhEdge struct {
 }
 
 func (o *rgOpt) plainDelta() bool {
-	return (o.kind == rgDelta || o.kind == rgKeep) && len(o.bases) == 1 && len(o.copies) > 0 && !o.zn7 && !o.win && !o.canon && !o.splice && o.rep == nil &&
+	return (o.kind == rgDelta || o.kind == rgKeep) && len(o.bases) == 1 && len(o.copies) > 0 && !o.zn7 && !o.win && o.stack == nil && !o.canon && !o.splice && o.rep == nil &&
 		o.compiled == nil && o.replay == rgReplayNone && !o.structured
 }
 
@@ -141027,6 +141088,1121 @@ func (g *rgGraph) jointPieces(ctx context.Context, j *rgJoint) ([]authPiece, err
 		j.ps = ps
 	}
 	return j.ps, nil
+}
+
+// =============================================================================
+// 16e1c. Edit stacks: long histories of large contents, one segment per version (DF154)
+//
+// A joint block (16e1b) is decoded and written whole, so it suits contents of at most 32 MiB with small edits. A history of large
+// contents cannot afford that: every member that moves to a new block is proved, which reads it whole. A stack states each version's edits
+// over its parent once, in a segment of their own, and the record of a version names the segments from an outside base to itself as its
+// envelope. A version that arrives adds one segment to its parent's; no published record changes, and the segments are shared pieces.
+// Reads compose the edits as those of a block do, so a version is a delta of depth one however long its path is, and needs no other
+// version's record or body.
+//
+//	envelope = segment+, the first over the base, each other one over the version of the segment before it, the last for the record itself
+//	segment  = magic | uvarint(len(header)) | header | window payloads
+//	header   = parent sha, size | sha, size | windows | window*
+//	window   = target bytes | signed distance of its parent offset from the last window's plus that one's target bytes | raw length*3 | codecs | coded length*3
+//	payload  = three columns: literal and copy lengths; signed distances from where the last copy ended; literals
+//
+// A window holds about hsWindow bytes of edits, however many bytes of the content that is: a read decodes, per segment, the windows its
+// range meets and nothing else. A copy may point anywhere in the parent. Pieces are cut between windows, and a segment begins a piece.
+// =============================================================================
+
+const (
+	hsMagic      = "ZH2\x00"
+	hsWindow     = 8 << 10  // decoded column bytes a window is closed at
+	hsMaxWindow  = 1 << 20  // decoded column bytes a window may declare
+	hsMaxPath    = 255      // segments of an envelope
+	hsMaxDecoded = 64 << 20 // decoded column bytes of an envelope, so what a reader keeps is bounded
+	hsMaxHeader  = 4 << 20
+	hsMaxFrames  = 1 << 16 // a longer content composes longer frames
+
+	hsFar      = 64 << 10 // a copy this far off the last ones reads another chunk
+	hsMainCopy = 4 << 10
+)
+
+var hsFarCopy int64 = 128 // the shortest copy worth that
+
+var errStack = fmt.Errorf("%w: edit stack", errDelta)
+
+type hsWin struct {
+	at, n, from int64 // target range, and where in the parent its distances start
+	raw, enc    [3]int32
+	codec       [3]byte
+	off         int64 // of its payload in the segment
+}
+
+// hsSeg is one version's edits over its parent. Decoded windows are kept: an envelope's together are bounded by hsMaxDecoded.
+type hsSeg struct {
+	parent, self xdBaseRef
+	wins         []hsWin
+	size         int64 // of the segment
+	raw          int64
+	dec          []hsEdits
+	read         func(p []byte, off int64) error // segment bytes; may be called concurrently
+}
+
+type hsEdits struct {
+	once   sync.Once
+	err    error
+	t, src []int64 // as jhMember's: target offset of each edit and its source, below zero the complement of an offset in lit
+	lit    []byte
+}
+
+// hsEncode writes the segment that makes self from parent by ops, which cover it in order; nil: outside the format's bounds.
+func hsEncode(parent, self xdBaseRef, ops []dwDcoreOp, pack func([]byte) (byte, []byte)) []byte {
+	var wins, pay []byte
+	var col [3][]byte
+	var pos, lit, at, start, from, prev, total int64 // prev: where the window would start if it went on as the last one did
+	nw := uint64(0)
+	pair := func(n int64) { col[0] = binary.AppendUvarint(binary.AppendUvarint(col[0], uint64(lit)), uint64(n)) }
+	flush := func() {
+		if lit > 0 {
+			pair(0)
+			lit = 0
+		}
+		if at == start {
+			return
+		}
+		d := from - prev
+		wins = binary.AppendUvarint(binary.AppendUvarint(wins, uint64(at-start)), uint64(d<<1^d>>63))
+		var codecs byte
+		var tail []byte
+		for c, b := range col {
+			k, p := pack(b)
+			codecs |= k << (2 * c)
+			wins = binary.AppendUvarint(wins, uint64(len(b)))
+			tail = binary.AppendUvarint(tail, uint64(len(p)))
+			pay = append(pay, p...)
+			total += int64(len(b))
+			col[c] = b[:0]
+		}
+		wins = append(append(wins, codecs), tail...)
+		start, from, prev = at, pos, from+at-start
+		nw++
+	}
+	for _, o := range ops {
+		if o.N < 1 || o.Base >= 0 && (o.Off < 0 || o.Off > parent.Size-o.N) || o.Base < 0 && int64(len(o.Lit)) != o.N {
+			return nil
+		}
+		if o.Base >= 0 {
+			pair(o.N)
+			d := o.Off - pos
+			col[1] = binary.AppendUvarint(col[1], uint64(d<<1^d>>63))
+			pos, lit, at = o.Off+o.N, 0, at+o.N
+		}
+		for b := o.Lit; o.Base < 0 && len(b) > 0; {
+			k := min(len(b), max(hsWindow-len(col[2]), 1))
+			col[2] = append(col[2], b[:k]...)
+			b, lit, at = b[k:], lit+int64(k), at+int64(k)
+			if len(b) > 0 {
+				flush()
+			}
+		}
+		if len(col[0])+len(col[1])+len(col[2]) >= hsWindow {
+			flush()
+		}
+	}
+	flush()
+	if at != self.Size || at == 0 || total > hsMaxDecoded {
+		return nil
+	}
+	h := binary.AppendUvarint(append([]byte(nil), parent.SHA[:]...), uint64(parent.Size))
+	h = binary.AppendUvarint(append(h, self.SHA[:]...), uint64(self.Size))
+	h = append(binary.AppendUvarint(h, nw), wins...)
+	if len(h) > hsMaxHeader {
+		return nil
+	}
+	return slices.Concat(binary.AppendUvarint([]byte(hsMagic), uint64(len(h))), h, pay)
+}
+
+// hsOpen parses the segment at the start of read's bytes, of which there are size; its windows are decoded on demand.
+func hsOpen(read func(p []byte, off int64) error, size int64) (*hsSeg, error) {
+	head := make([]byte, min(size, 4+binary.MaxVarintLen32))
+	if err := read(head, 0); err != nil {
+		return nil, err
+	}
+	if len(head) < 5 || string(head[:4]) != hsMagic {
+		return nil, errStack
+	}
+	hl, k := binary.Uvarint(head[4:])
+	if k <= 0 || hl > hsMaxHeader || int64(hl) > size-4-int64(k) {
+		return nil, errStack
+	}
+	b := make([]byte, hl)
+	if err := read(b, 4+int64(k)); err != nil {
+		return nil, err
+	}
+	s := &hsSeg{read: read, size: 4 + int64(k) + int64(hl)}
+	bad := false
+	uv := func(limit int64) int64 {
+		v, n := binary.Uvarint(b)
+		if n <= 0 || v > uint64(limit) {
+			bad = true
+			return 0
+		}
+		b = b[n:]
+		return int64(v)
+	}
+	ref := func(x *xdBaseRef) {
+		if bad = bad || len(b) < 32; !bad {
+			b = b[copy(x.SHA[:], b):]
+			x.Size = uv(authMaxContent)
+			bad = bad || x.Size < 1
+		}
+	}
+	ref(&s.parent)
+	ref(&s.self)
+	nw := uv(int64(len(b) / 9)) // the least a window takes
+	if bad || nw < 1 {
+		return nil, errStack
+	}
+	s.wins = make([]hsWin, nw)
+	var at, pos int64
+	for i := range s.wins {
+		w := &s.wins[i]
+		w.at, w.n = at, uv(authMaxContent)
+		z := uv(4 * authMaxContent)
+		pos += z>>1 ^ -(z & 1)
+		w.from, w.off = pos, s.size
+		from := pos
+		var sum int32
+		for c := range w.raw {
+			w.raw[c] = int32(uv(hsMaxWindow))
+			sum += w.raw[c]
+		}
+		if bad || len(b) == 0 || w.n < 1 || w.n > s.self.Size-at || pos < 0 || pos > s.parent.Size || sum > hsMaxWindow || b[0]>>6 != 0 {
+			return nil, errStack
+		}
+		codecs := b[0]
+		b = b[1:]
+		for c := range w.enc {
+			w.codec[c] = codecs >> (2 * c) & 3
+			w.enc[c] = int32(uv(hsMaxWindow))
+			if w.codec[c] > jhStatic || w.codec[c] == jhRaw && w.enc[c] != w.raw[c] {
+				return nil, errStack
+			}
+			s.size += int64(w.enc[c])
+		}
+		if s.raw += int64(sum); bad || s.raw > hsMaxDecoded || s.size > size {
+			return nil, errStack
+		}
+		at, pos = at+w.n, from+w.n
+	}
+	if at != s.self.Size || len(b) != 0 {
+		return nil, errStack
+	}
+	s.dec = make([]hsEdits, nw)
+	return s, nil
+}
+
+// edits decodes window i and checks it: its edits cover it exactly, every copy lies in the parent, and every byte is used.
+func (s *hsSeg) edits(i int) (*hsEdits, error) {
+	e := &s.dec[i]
+	e.once.Do(func() { e.err = s.decode(&s.wins[i], e) })
+	return e, e.err
+}
+
+func (s *hsSeg) decode(w *hsWin, e *hsEdits) error {
+	buf := make([]byte, w.enc[0]+w.enc[1]+w.enc[2])
+	if err := s.read(buf, w.off); err != nil {
+		return err
+	}
+	var col [3][]byte
+	for c := range col {
+		var ok bool
+		if col[c], ok = jhUnpack(w.codec[c], buf[:w.enc[c]:w.enc[c]], int(w.raw[c])); !ok {
+			return errStack
+		}
+		buf = buf[w.enc[c]:]
+	}
+	lens, dist, lits := col[0], col[1], int64(len(col[2]))
+	uv := func(b *[]byte) (int64, bool) {
+		v, n := binary.Uvarint(*b)
+		if n <= 0 || v > 4*uint64(authMaxContent) {
+			return 0, false
+		}
+		*b = (*b)[n:]
+		return int64(v), true
+	}
+	end, pos, lit := w.at+w.n, w.from, int64(0)
+	t, src := make([]int64, 0, len(lens)/2+2), make([]int64, 0, len(lens)/2+1)
+	for at := w.at; at < end; {
+		l, ok1 := uv(&lens)
+		n, ok2 := uv(&lens)
+		if !ok1 || !ok2 || l+n < 1 || l > lits-lit || n > end-at || l > end-at-n || n == 0 && at+l != end {
+			return errStack
+		}
+		if l > 0 {
+			t, src = append(t, at), append(src, ^lit)
+			at, lit = at+l, lit+l
+		}
+		if n > 0 {
+			z, ok := uv(&dist)
+			if pos += z>>1 ^ -(z & 1); !ok || pos < 0 || pos > s.parent.Size-n {
+				return errStack
+			}
+			t, src = append(t, at), append(src, pos)
+			at, pos = at+n, pos+n
+		}
+	}
+	if len(lens)+len(dist) > 0 || lit != lits {
+		return errStack
+	}
+	e.t, e.src, e.lit = append(t, end), src, col[2]
+	return nil
+}
+
+// hsStack is an envelope's segments, base first. frame may be called concurrently.
+type hsStack struct {
+	seg  []*hsSeg
+	slot int // the outside base's place in the record
+}
+
+func hsOpenStack(read func(p []byte, off int64) error, size int64) (*hsStack, error) {
+	h := &hsStack{}
+	var raw int64
+	for off := int64(0); off < size; {
+		at := off
+		s, err := hsOpen(func(p []byte, o int64) error { return read(p, at+o) }, size-off)
+		if err != nil {
+			return nil, err
+		}
+		k := len(h.seg)
+		if raw += s.raw; k == hsMaxPath || raw > hsMaxDecoded || k > 0 && h.seg[k-1].self != s.parent {
+			return nil, errStack
+		}
+		h.seg, off = append(h.seg, s), off+s.size
+	}
+	if len(h.seg) == 0 {
+		return nil, errStack
+	}
+	return h, nil
+}
+
+// hsWalk composes the edits of segments floor and up; each remembers where it was left.
+type hsWalk struct {
+	seg   []*hsSeg
+	at    [][2]int32 // window and edit, by segment
+	steps int
+	emit  func(lit []byte, off, n int64) // n bytes of lit, or (nil) of the floor's parent at off
+}
+
+// run emits what produces [a, b) of segment k's version, in order.
+func (w *hsWalk) run(k int, a, b int64) error {
+	s := w.seg[k]
+	for a < b {
+		i := int(w.at[k][0])
+		if x := &s.wins[i]; a < x.at || a >= x.at+x.n {
+			if i++; i == len(s.wins) || a < s.wins[i].at || a >= s.wins[i].at+s.wins[i].n {
+				i = sort.Search(len(s.wins), func(j int) bool { return s.wins[j].at > a }) - 1
+			}
+			w.at[k] = [2]int32{int32(i), 0}
+		}
+		e, err := s.edits(i)
+		if err != nil {
+			return err
+		}
+		j := int(w.at[k][1])
+		if e.t[j] > a || j+8 < len(e.t) && e.t[j+8] <= a {
+			j, _ = slices.BinarySearch(e.t, a+1)
+			j--
+		}
+		for e.t[j+1] <= a {
+			j++
+		}
+		for ; a < b && j < len(e.src); j++ {
+			if w.steps--; w.steps < 0 {
+				return errStack
+			}
+			w.at[k][1] = int32(j)
+			n, src := min(e.t[j+1], b)-a, e.src[j]
+			switch from := src + a - e.t[j]; {
+			case src < 0:
+				at := ^src + a - e.t[j]
+				w.emit(e.lit[at:at+n:at+n], 0, n)
+			case k == 0:
+				w.emit(nil, from, n)
+			default:
+				if err := w.run(k-1, from, from+n); err != nil {
+					return err
+				}
+			}
+			a += n
+		}
+	}
+	return nil
+}
+
+func (h *hsStack) walk(floor int, a, b int64, steps int, emit func(lit []byte, off, n int64)) error {
+	w := hsWalk{h.seg[floor:], make([][2]int32, len(h.seg)-floor), steps, emit}
+	return w.run(len(w.seg)-1, a, b)
+}
+
+// frame composes the program of f over base slot h.slot.
+func (h *hsStack) frame(f xdFrame) (*xdProg, error) {
+	p := &xdProg{tpos: f.tpos, span: f.span}
+	var at, end int64
+	last := byte(0)
+	if err := h.walk(0, f.tpos, f.tpos+f.span, jhMaxSteps, func(lit []byte, off, n int64) {
+		if lit != nil {
+			if last != 'l' {
+				p.rel, p.ref, p.tag, last = append(p.rel, uint32(at)), append(p.ref, uint32(len(p.data))), append(p.tag, 0), 'l'
+			}
+			p.data = append(p.data, lit...)
+		} else {
+			if last != 'c' || off != end {
+				p.rel, p.ref, last = append(p.rel, uint32(at)), append(p.ref, uint32(off)), 'c'
+				p.tag = append(p.tag, uint16(h.slot+1)|uint16(off>>32)<<xdProgTagBits)
+			}
+			end = off + n
+		}
+		at += n
+	}); err != nil {
+		return nil, err
+	}
+	p.rel, p.ref, p.tag, p.data = slices.Clip(p.rel), slices.Clip(p.ref), slices.Clip(p.tag), slices.Clip(p.data)
+	return p, nil
+}
+
+// compose states the top version's edits over the parent of segment floor.
+func (h *hsStack) compose(floor int) ([]dwDcoreOp, error) {
+	var c hsOps
+	err := h.walk(floor, 0, h.seg[len(h.seg)-1].self.Size, math.MaxInt, func(lit []byte, off, n int64) {
+		c.add(dwDcoreOp{N: n, Base: -btoi(lit != nil), Off: off, Lit: lit})
+	})
+	return c.ops, err
+}
+
+// hsOps gathers edits, joining those that go on. Literals are copied.
+type hsOps struct {
+	ops []dwDcoreOp
+	at  int64
+	lit int64 // literal bytes held
+	// match: how far the source is ahead of the target in the last copy, and in the last long one
+	diag, main int64
+}
+
+func (c *hsOps) add(o dwDcoreOp) {
+	k := len(c.ops) - 1
+	o.TPos = c.at
+	switch {
+	case o.Base < 0 && k >= 0 && c.ops[k].Base < 0:
+		c.ops[k].Lit, c.ops[k].N = append(c.ops[k].Lit, o.Lit...), c.ops[k].N+o.N
+	case o.Base < 0:
+		o.Lit = bytes.Clone(o.Lit)
+		c.ops = append(c.ops, o)
+	case k >= 0 && c.ops[k].Base == 0 && c.ops[k].Off+c.ops[k].N == o.Off:
+		c.ops[k].N += o.N
+	default:
+		c.ops = append(c.ops, o)
+	}
+	if c.at += o.N; o.Base < 0 {
+		c.lit += o.N
+	}
+}
+
+// match adds a match of the content's bytes data until the edits are too many to be a segment. A short copy from far off is stated as
+// literals: it saves a few bytes once, but every version above would fetch and decode one more chunk of the base for it, and such
+// places add up along a path.
+func (c *hsOps) match(o dwDcoreOp, data []byte) {
+	if c.lit > hsPlanEdit || len(c.ops) > hsPlanEdit/8 {
+		c.lit = hsPlanEdit + 1
+		return
+	}
+	if d := o.Off - c.at; o.Base >= 0 {
+		if o.N < hsFarCopy && max(d-c.diag, c.diag-d) > hsFar && max(d-c.main, c.main-d) > hsFar {
+			o = dwDcoreOp{N: o.N, Base: -1, Lit: data}
+		} else if c.diag = d; o.N >= hsMainCopy {
+			c.main = d
+		}
+	}
+	c.add(o)
+}
+
+// hsBody is the version a delta record reads from its envelope. The headers are read by the first frame that is composed: a served read whose
+// frames are kept as programs (xdProgCache, named by the record's pieces) needs none of them.
+type hsBody struct {
+	rec  *authRecord
+	blob *pieceSeq
+	once sync.Once
+	h    *hsStack
+	err  error
+}
+
+func (b *hsBody) frame(f xdFrame) (*xdProg, error) {
+	b.once.Do(b.open)
+	if b.err != nil {
+		return nil, b.err
+	}
+	return b.h.frame(f)
+}
+
+func (b *hsBody) open() {
+	open, seq := b.blob.fork(), true // the headers lie in order
+	h, err := hsOpenStack(func(p []byte, off int64) error {
+		q := open
+		if !seq {
+			q = b.blob.fork()
+		}
+		n, err := q.ReadAt(p, off)
+		if n == len(p) {
+			return nil
+		}
+		return cmp.Or(err, errDelta)
+	}, b.blob.size)
+	seq = false
+	if errors.Is(err, errDelta) {
+		err = fmt.Errorf("%w: %v", errAuthCorrupt, err)
+	} else if err == nil && (h.seg[0].parent != b.rec.Bases[0] || h.seg[len(h.seg)-1].self != xdBaseRef{b.rec.SHA, b.rec.Size}) {
+		err = fmt.Errorf("%w: edit stack does not match its record", errAuthCorrupt)
+	}
+	b.h, b.err = h, err
+}
+
+// newStack opens a record whose envelope is an edit stack: like a member of a joint block, a delta body with composed frames.
+func (c *authCtx) newStack(rec *authRecord, blob *pieceSeq, depth int) (authBody, error) {
+	if len(rec.Bases) != 1 {
+		return nil, fmt.Errorf("%w: base list", errAuthCorrupt)
+	}
+	return c.composedBody(rec, blob, &hsBody{rec: rec, blob: blob}, depth)
+}
+
+// composedBody is the body of a record whose program is composed (16e1b, 16e1c) over its one base.
+func (c *authCtx) composedBody(rec *authRecord, blob *pieceSeq, frames deltaFrames, depth int) (authBody, error) {
+	b, brec, err := c.body(rec.Bases[0].SHA, rec.Bases[0].Size, depth+1)
+	if err != nil {
+		return nil, err
+	}
+	if int(rec.Depth) < int(brec.Depth)+1 {
+		return nil, fmt.Errorf("%w: recorded depth %d below the base's %d", errAuthCorrupt, rec.Depth, int(brec.Depth)+1)
+	}
+	hdr := xdHeader{size: rec.Size, sha: rec.SHA, bases: rec.Bases, frames: composedFrames(rec.Size)}
+	return &authDeltaBody{c: c, rec: rec, hdr: hdr, blob: blob, frames: map[int]*xdProg{}, bases: []authBody{b}, joint: frames}, nil
+}
+
+// composedFrames cuts a content of size bytes into the frames it is composed in. The last few lists are kept, read-only: at 32 KiB a frame, making
+// one for every warm read of a large content cost more than the read.
+func composedFrames(size int64) []xdFrame {
+	c := &hsFrameLists
+	c.Lock()
+	defer c.Unlock()
+	for _, f := range c.l {
+		if l := f[len(f)-1]; l.tpos+l.span == size {
+			return f
+		}
+	}
+	span := int64(jhFrameSpan)
+	for size/span >= hsMaxFrames {
+		span *= 2
+	}
+	f := make([]xdFrame, 0, (size+span-1)/span)
+	for at := int64(0); at < size; at += span {
+		f = append(f, xdFrame{tpos: at, span: min(span, size-at)})
+	}
+	if size >= hsPlanMin && len(f) <= hsMaxFrames/4 {
+		if len(c.l) == 8 {
+			c.l = slices.Delete(c.l, 0, 1)
+		}
+		c.l = append(c.l, f)
+	}
+	return f
+}
+
+var hsFrameLists struct {
+	sync.Mutex
+	l [][]xdFrame
+}
+
+// deltaFrames composes the frames of a delta record.
+type deltaFrames interface {
+	frame(f xdFrame) (*xdProg, error)
+}
+
+// hsPieceEnds cuts an envelope into pieces: every segment alone, between windows where it can.
+func hsPieceEnds(blob []byte) (ends []int) {
+	h, err := hsOpenStack(hsBytes(blob), int64(len(blob)))
+	if err != nil {
+		return nil
+	}
+	at := 0
+	for _, s := range h.seg {
+		units := []int64{s.wins[0].off}
+		for _, w := range s.wins {
+			units = append(units, int64(w.enc[0]+w.enc[1]+w.enc[2]))
+		}
+		for _, e := range authUnitEnds(units) {
+			ends = append(ends, at+e)
+		}
+		at += int(s.size)
+	}
+	return ends
+}
+
+func hsBytes(b []byte) func(p []byte, off int64) error {
+	return func(p []byte, off int64) error {
+		if off < 0 || off > int64(len(b)-len(p)) {
+			return errStack
+		}
+		copy(p, b[off:])
+		return nil
+	}
+}
+
+// ---- planning --------------------------------------------------------------------
+//
+// The windowed encoder's matches (windowedOpts) are the edges: each pair it tries is also stated as a segment, kept in the plan cache.
+// stackOpts offers every content without a stack its segment over a base alone, on top of the stack of the version it was
+// matched with, and, where the segments are small or the path is at its limit, composed over an earlier version of it. A family that arrives at once is a
+// tree of such paths, offered as a whole (searchJoint). The search prices the shared segments once and every read by the pieces it meets.
+
+const (
+	hsPlanEdit = 8 << 20  // decoded edits a segment is made for; beyond, there is little to share
+	hsPlanPath = 64       // longest path offered; it restarts from its middle
+	hsPlanFold = 8 << 10  // segments of more bytes than this on average are not composed to shorten a path
+	hsPlanRaw  = 16 << 20 // decoded edits of a path: a whole read holds them, at up to 16 bytes per edit
+)
+
+// hsPlanMin is the smallest content stacks are offered for. Below, a joint block is as cheap to join as an edit is to state, and codes its members
+// together. A variable for tests.
+var hsPlanMin int64 = 8 << 20
+
+// hsPart is a planned or stored segment: its header, its pieces and, if it is not stored, its bytes.
+type hsPart struct {
+	seg    *hsSeg
+	ps     []authPiece
+	blob   []byte
+	stored bool // written by this pass
+}
+
+func hsPartOf(blob []byte) *hsPart {
+	s, err := hsOpen(hsBytes(blob), int64(len(blob)))
+	if err != nil || s.size != int64(len(blob)) {
+		return nil
+	}
+	p, at := &hsPart{seg: s, blob: blob}, 0
+	for _, end := range hsPieceEnds(blob) {
+		p.ps = append(p.ps, authPiece{sha256.Sum256(blob[at:end]), int64(end - at)})
+		at = end
+	}
+	return p
+}
+
+type rgPair struct{ child, parent int32 }
+
+// stackParts is the segments of r, or nil when its envelope is no stack. Each header is read once a pass, whatever the number of
+// records that name it.
+func (g *rgGraph) stackParts(r *authRecord) (parts []*hsPart, err error) {
+	for ps := r.Pieces; len(ps) > 0; {
+		p := g.stacks[ps[0].SHA]
+		if p == nil {
+			first, err := g.s.casRead(ps[0].SHA)
+			if err != nil {
+				return nil, err
+			}
+			if len(first) < 4 || string(first[:4]) != hsMagic {
+				return nil, nil
+			}
+			var size int64
+			for _, x := range ps {
+				size += x.Len
+			}
+			all := ps
+			seg, err := hsOpen(func(b []byte, off int64) error {
+				if off+int64(len(b)) <= int64(len(first)) {
+					copy(b, first[off:])
+					return nil
+				}
+				n, err := newPieceSeq(g.s.newAuthBgCtx(), all).ReadAt(b, off)
+				if n == len(b) {
+					return nil
+				}
+				return cmp.Or(err, errStack)
+			}, size)
+			if err != nil {
+				return nil, err
+			}
+			p = &hsPart{seg: seg}
+			for n := int64(0); n < seg.size; n += p.ps[len(p.ps)-1].Len {
+				p.ps = append(p.ps, ps[len(p.ps)])
+			}
+			if pieceTotal(p.ps) != seg.size {
+				return nil, errStack
+			}
+			if g.stacks == nil {
+				g.stacks = map[[32]byte]*hsPart{}
+			}
+			g.stacks[ps[0].SHA] = p
+		}
+		if len(ps) < len(p.ps) {
+			return nil, errStack
+		}
+		parts, ps = append(parts, p), ps[len(p.ps):]
+	}
+	return parts, nil
+}
+
+// layoutStack models reads of the version parts end in from the headers alone. Each segment's first piece is always read. A window maps its
+// target range to the parent range it starts at, which is off by at most what the window inserts and deletes.
+func (g *rgGraph) layoutStack(o *rgOpt, parts []*hsPart) {
+	o.stack = parts
+	for _, c := range o.comps {
+		g.cprog[c] = rgProgJoint
+	}
+	size := parts[len(parts)-1].seg.self.Size
+	in := []rgCopy{{n: size}} // target range, and where that is in the version of the segment
+	at := int32(len(o.pieces))
+	for k := len(parts) - 1; k >= 0; k-- {
+		p := parts[k]
+		at -= int32(len(p.ps))
+		o.hdr = append(o.hdr, o.pieces[at])
+		s := p.seg
+		var ends []int64 // of the pieces in the segment
+		for i, x := range p.ps {
+			ends = append(ends, x.Len)
+			if i > 0 {
+				ends[i] += ends[i-1]
+			}
+		}
+		var us []rgUnit
+		var out []rgCopy
+		for _, m := range in {
+			i := max(sort.Search(len(s.wins), func(j int) bool { return s.wins[j].at > m.off })-1, 0)
+			for ; i < len(s.wins) && s.wins[i].at < m.off+m.n; i++ {
+				w := &s.wins[i]
+				lo, hi := max(w.at, m.off), min(w.at+w.n, m.off+m.n)
+				t := m.tpos + lo - m.off
+				if len(ends) > 1 {
+					p0 := sort.Search(len(ends), func(j int) bool { return ends[j] > w.off })
+					p1 := sort.Search(len(ends), func(j int) bool { return ends[j] >= w.off+int64(w.enc[0]+w.enc[1]+w.enc[2]) })
+					us = append(us, rgUnit{t, t + hi - lo, at + int32(min(p0, p1)), at + int32(p1) + 1})
+				}
+				c := rgCopy{tpos: t, n: hi - lo, off: min(w.from+lo-w.at, max(s.parent.Size-(hi-lo), 0))}
+				if j := len(out) - 1; j >= 0 && out[j].tpos+out[j].n == c.tpos && out[j].off+out[j].n == c.off {
+					out[j].n += c.n
+				} else {
+					out = append(out, c)
+				}
+			}
+		}
+		if in = out; len(us) > 0 {
+			o.layers = append(o.layers, us)
+		}
+	}
+	for _, c := range in {
+		if c.n = min(c.n, parts[0].seg.parent.Size-c.off); c.n > 0 {
+			o.copies = append(o.copies, c)
+		}
+	}
+}
+
+// stackEdgeKey names a pair's segment among the results of its trials: they have the same producer and are of use together.
+func (g *rgGraph) stackEdgeKey(p rgPair) [32]byte {
+	c, u := g.nodes[p.child], g.nodes[p.parent]
+	return g.pc.key('P', []byte("stack"), rgSizeKey(c.sha, c.size), rgSizeKey(u.sha, u.size))
+}
+
+// stackSegment states the matches of a tried pair as a segment, or as one byte when that is of no use: when the edits are not few beside the content
+// (versions of a binary differ everywhere, and by then share little), or take twice the pair's own delta (limit bytes), whose dictionaries and
+// residual copies a segment lacks. Up to there the versions that share it make up for it.
+func (g *rgGraph) stackSegment(p rgPair, c *hsOps, limit int) []byte {
+	nd, un := g.nodes[p.child], g.nodes[p.parent]
+	limit = min(2*limit, int(min(max(nd.size/64, 128<<10), 1<<20)))
+	if c.lit <= 8*int64(limit) && len(c.ops) > 0 && len(c.ops) <= limit {
+		parent, self := xdBaseRef{un.sha, un.size}, xdBaseRef{nd.sha, nd.size}
+		if x := hsEncode(parent, self, c.ops, func(b []byte) (byte, []byte) { return jhPack(b, true) }); x != nil && len(x) <= limit {
+			return hsEncode(parent, self, c.ops, func(b []byte) (byte, []byte) { return jhPack(b, false) })
+		}
+	}
+	return []byte{0}
+}
+
+func (g *rgGraph) noteStackEdge(p rgPair, seg []byte) {
+	if g.stackEdges == nil {
+		g.stackEdges = map[rgPair]*hsPart{}
+	}
+	g.stackEdges[p] = hsPartOf(seg)
+	if g.pc != nil {
+		g.pc.put('P', g.stackEdgeKey(p), seg)
+	}
+}
+
+// tryStack marks a pair as one stackOpts may ask for, and reports whether its contents are large enough for stacks.
+func (g *rgGraph) tryStack(p rgPair) bool {
+	if g.pol.noStack || g.nodes[p.child].size < hsPlanMin {
+		return false
+	}
+	if g.stackTried == nil {
+		g.stackTried = map[rgPair]bool{}
+	}
+	g.stackTried[p] = true
+	return true
+}
+
+// stackEdge is the segment of a pair tried in this pass or kept from an earlier one, or nil.
+func (g *rgGraph) stackEdge(p rgPair) *hsPart {
+	x, ok := g.stackEdges[p]
+	if !ok && g.pc != nil {
+		c, u := g.nodes[p.child], g.nodes[p.parent]
+		if x = hsPartOf(g.pc.get('P', g.stackEdgeKey(p))); x != nil && (x.seg.self != xdBaseRef{c.sha, c.size} || x.seg.parent != xdBaseRef{u.sha, u.size}) {
+			x = nil
+		}
+		if g.stackEdges == nil {
+			g.stackEdges = map[rgPair]*hsPart{}
+		}
+		g.stackEdges[p] = x
+	}
+	return x
+}
+
+// stackPath is a version's place in a stack: the outside base and the segments to it (none: it is the base).
+type stackPath struct {
+	base  int32
+	parts []*hsPart
+}
+
+func (p stackPath) raw() (n int64) {
+	for _, x := range p.parts {
+		n += x.seg.raw
+	}
+	return n
+}
+
+// grow is p with e on top; where the path is long, e is composed over the version in its middle instead.
+func (g *rgGraph) grow(p stackPath, e *hsPart, limit int) (stackPath, bool) {
+	if len(p.parts) < limit && p.raw()+e.seg.raw <= hsPlanRaw {
+		return stackPath{p.base, append(slices.Clone(p.parts), e)}, true
+	}
+	return g.fold(p, e, len(p.parts)/2)
+}
+
+// fold is e composed over the version at height floor of p.
+func (g *rgGraph) fold(p stackPath, e *hsPart, floor int) (stackPath, bool) {
+	q := stackPath{p.base, slices.Clone(p.parts[:floor])}
+	n := hsPartOf(g.composed(append(slices.Clone(p.parts[floor:]), e)))
+	if n == nil || q.raw()+n.seg.raw > hsPlanRaw {
+		return q, false
+	}
+	q.parts = append(q.parts, n)
+	return q, true
+}
+
+// composed is one segment that says what consecutive ones say; nil: a stored one does not read, or it is over the format's bounds.
+func (g *rgGraph) composed(over []*hsPart) []byte {
+	h := &hsStack{}
+	for _, x := range over {
+		if x.blob == nil { // stored: its windows are read now
+			var b []byte
+			for _, q := range x.ps {
+				c, err := g.s.casRead(q.SHA)
+				if err != nil {
+					return nil
+				}
+				b = append(b, c...)
+			}
+			if x = hsPartOf(b); x == nil {
+				return nil
+			}
+		}
+		h.seg = append(h.seg, x.seg)
+	}
+	ops, err := h.compose(0)
+	if err != nil {
+		return nil
+	}
+	return hsEncode(h.seg[0].parent, h.seg[len(h.seg)-1].self, ops, func(b []byte) (byte, []byte) { return jhPack(b, false) })
+}
+
+func (g *rgGraph) stackOpts(ctx context.Context, m *authMigrator, eligible []int32) error {
+	if g.pol.noStack || g.pol.MaxDepth < 1 || g.deferred > 0 {
+		return nil
+	}
+	cur := map[int32]stackPath{} // versions a segment can go on, as they are stored now
+	var vs []int32
+	for _, v := range eligible {
+		nd := g.nodes[v]
+		if !nd.live || nd.obj == nil || nd.canon != nil || nd.deep || nd.size < hsPlanMin {
+			continue
+		}
+		vs = append(vs, v)
+		if o := nd.opts[nd.curOpt]; o.stack != nil {
+			cur[v] = stackPath{o.bases[0], o.stack}
+			for _, x := range nd.opts { // leaving a stack is a move as well: it frees nothing others share and is proved
+				if x.kind == rgDelta {
+					x.write += nd.size / jhPlanProof
+				}
+			}
+		} else if o.kind == rgCDC || o.pin() {
+			cur[v] = stackPath{base: v}
+		}
+	}
+	edges := map[int32][]int32{} // parent -> children tried
+	for _, v := range vs {
+		for _, u := range vs {
+			if u != v && g.stackTried[rgPair{v, u}] && g.stackEdge(rgPair{v, u}) != nil {
+				edges[u] = append(edges[u], v)
+			}
+		}
+	}
+	if len(edges) == 0 {
+		return nil
+	}
+	inStack := func(v int32) bool { p, ok := cur[v]; return ok && len(p.parts) > 0 }
+	offer := func(v int32, p stackPath) (rgJointIn, error) {
+		k, err := g.stackOpt(v, p)
+		return rgJointIn{v, k}, err
+	}
+	// what arrives one by one: alone over a neighbour, or on the stack it has now
+	for _, u := range vs {
+		for _, v := range edges[u] {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			e := g.stackEdge(rgPair{v, u})
+			if _, err := offer(v, stackPath{u, []*hsPart{e}}); err != nil {
+				return err
+			}
+			p, ok := cur[u]
+			if !ok || len(p.parts) == 0 || p.base == v || inStack(v) || slices.ContainsFunc(p.parts, func(x *hsPart) bool { return x.seg.self == e.seg.self }) {
+				continue
+			}
+			if q, ok := g.grow(p, e, hsPlanPath); ok {
+				if _, err := offer(v, q); err != nil {
+					return err
+				}
+			}
+			for _, floor := range []int{len(p.parts) / 2, 0} {
+				var n int64 // what is stated again; it buys a read fewer segments, each worth a few KB
+				for _, x := range p.parts[floor:] {
+					n += x.seg.size
+				}
+				if k := len(p.parts) - floor; k < 4 || n > int64(k)*hsPlanFold {
+					continue
+				}
+				if q, ok := g.fold(p, e, floor); ok {
+					if _, err := offer(v, q); err != nil {
+						return err
+					}
+				}
+			}
+		}
+	}
+	return g.stackFamilies(ctx, m, vs, edges, cur, offer)
+}
+
+// stackFamilies offers whole trees: from the most used base a family has, or its newest version when it has none, and from every version that lives in
+// a stack, the versions outside any are added by the cheapest segments. Discovery pairs a version with its few nearest, so a history can fall
+// into parts; where the tree stops, versions of one directory that follow each other are matched too, a few in a pass.
+func (g *rgGraph) stackFamilies(ctx context.Context, m *authMigrator, vs []int32, edges map[int32][]int32, cur map[int32]stackPath, offer func(int32, stackPath) (rgJointIn, error)) error {
+	uses := map[int32]int{}
+	for _, nd := range g.nodes {
+		if nd.cur != nil {
+			for _, b := range nd.cur.Bases {
+				uses[g.idx[b.SHA]]++
+			}
+		}
+	}
+	near := map[int32][]int32{}
+	for u, cs := range edges {
+		for _, v := range cs {
+			near[u], near[v] = append(near[u], v), append(near[v], u)
+		}
+	}
+	dir := func(v int32) string {
+		o := g.nodes[v].obj
+		return o.bucket + "\x00" + o.key[:strings.LastIndexByte(o.key, '/')+1]
+	}
+	left := slices.DeleteFunc(slices.Clone(vs), func(v int32) bool { return len(near[v]) == 0 })
+	slices.SortFunc(left, func(a, b int32) int { return cmp.Or(cmp.Compare(dir(a), dir(b)), g.jointLater(a, b)) })
+	next := map[int32][]int32{} // the versions before and after, in time
+	for i := 1; i < len(left); i++ {
+		if a, b := left[i-1], left[i]; dir(a) == dir(b) && g.nodes[a].size <= 2*g.nodes[b].size && g.nodes[b].size <= 2*g.nodes[a].size {
+			next[a], next[b] = append(next[a], b), append(next[b], a)
+		}
+	}
+	tries := map[string]int{}
+	// grown is the tree from root; its new versions in the order they join
+	grown := func(root int32, fam map[int32]bool, limit int) ([]rgJointIn, map[int32]stackPath, error) {
+		at := map[int32]stackPath{}
+		var q []int32
+		for _, v := range left {
+			if p := cur[v]; fam[v] && len(p.parts) > 0 {
+				at[v], q = p, append(q, v)
+			}
+		}
+		if _, ok := at[root]; !ok {
+			at[root], q = stackPath{base: root}, append(q, root)
+		}
+		var in []rgJointIn
+		for {
+			if err := ctx.Err(); err != nil {
+				return nil, nil, err
+			}
+			var best *hsPart
+			var bu, bv int32
+			for _, u := range q { // Prim
+				for _, v := range edges[u] {
+					if _, ok := at[v]; ok || g.jointFixed(v) {
+						continue
+					}
+					if e := g.stackEdge(rgPair{v, u}); best == nil || e.seg.size < best.seg.size {
+						best, bu, bv = e, u, v
+					}
+				}
+			}
+			for i := 0; best == nil && i < len(q); i++ {
+				for _, v := range next[q[i]] {
+					p := rgPair{v, q[i]}
+					if _, ok := at[v]; ok || g.jointFixed(v) || g.stackTried[p] || tries[dir(v)] == jhPlanLinks {
+						continue
+					}
+					made, err := g.linkStack(ctx, m, p)
+					if err != nil {
+						return nil, nil, err
+					}
+					if made {
+						tries[dir(v)]++
+					}
+					if best = g.stackEdge(p); best != nil {
+						bu, bv = p.parent, v
+						edges[bu] = append(edges[bu], v)
+						break
+					}
+				}
+			}
+			if best == nil {
+				return in, at, nil
+			}
+			p, ok := g.grow(at[bu], best, limit)
+			if !ok {
+				p = stackPath{bu, []*hsPart{best}}
+			}
+			x, err := offer(bv, p)
+			if err != nil {
+				return nil, nil, err
+			}
+			at[bv], q, in = p, append(q, bv), append(in, x)
+		}
+	}
+	for len(left) > 0 {
+		fam := map[int32]bool{left[0]: true}
+		for q := []int32{left[0]}; len(q) > 0; q = q[1:] {
+			for _, v := range slices.Concat(near[q[0]], next[q[0]]) {
+				if !fam[v] {
+					fam[v], q = true, append(q, v)
+				}
+			}
+		}
+		root := int32(-1)
+		for _, v := range left { // latest first
+			if p, ok := cur[v]; fam[v] && ok && len(p.parts) == 0 && uses[v] > 0 && (root < 0 || uses[v] > uses[root]) {
+				root = v
+			}
+		}
+		if root < 0 {
+			root = left[0]
+		}
+		var done map[int32]stackPath
+		for _, limit := range []int{hsPlanPath, 12} {
+			if done != nil && (len(done) <= limit || slices.ContainsFunc(left, func(v int32) bool { return fam[v] && len(cur[v].parts) > 0 })) {
+				break // short paths are for what arrives at once
+			}
+			in, at, err := grown(root, fam, limit)
+			if err != nil {
+				return err
+			}
+			if len(in) > 1 {
+				g.joint = append(g.joint, in)
+			}
+			done = at
+		}
+		left = slices.DeleteFunc(left, func(v int32) bool { _, ok := done[v]; return ok })
+	}
+	return nil
+}
+
+// linkStack matches a pair discovery did not try; made reports that it was matched now and not found in the plan cache.
+func (g *rgGraph) linkStack(ctx context.Context, m *authMigrator, p rgPair) (made bool, err error) {
+	nd, un := g.nodes[p.child], g.nodes[p.parent]
+	if !g.tryStack(p) || g.pc != nil && g.pc.get('P', g.stackEdgeKey(p)) != nil || !g.spend(m, nd.size+un.size) {
+		return false, nil
+	}
+	tgt, tclose, err := g.source(ctx, nd)
+	if err != nil {
+		m.gaps++
+		return false, ctx.Err()
+	}
+	defer tclose()
+	base, bclose, err := g.source(ctx, un)
+	if err != nil {
+		m.gaps++
+		return false, ctx.Err()
+	}
+	defer bclose()
+	wp := g.wparams(un.size)
+	idx, iclose, err := g.windex(base, un, wp.Anchor, wp.Workers)
+	if err != nil {
+		m.gaps++
+		return false, ctx.Err()
+	}
+	defer iclose()
+	c, w := &hsOps{}, &rgBlob{}
+	wp.Locality, wp.Ops = g.pol.Locality[0], c.match
+	if _, err := dwDcoreWEncode(w, tgt, nd.size, base, un.size, idx, wp); err != nil {
+		m.gaps++
+		return false, ctx.Err()
+	}
+	g.noteStackEdge(p, g.stackSegment(p, c, len(w.b)))
+	return true, nil
+}
+
+// stackOpt gives v the option to live at p; the same path is one option.
+func (g *rgGraph) stackOpt(v int32, p stackPath) (int32, error) {
+	nd := g.nodes[v]
+	var ps []authPiece
+	h := sha256.New()
+	for _, x := range p.parts {
+		for _, q := range x.ps {
+			h.Write(q.SHA[:])
+		}
+		ps = append(ps, x.ps...)
+	}
+	var sum [32]byte
+	h.Sum(sum[:0])
+	if k := slices.IndexFunc(nd.opts, func(o *rgOpt) bool { return o.stack != nil && o.sum == sum }); k >= 0 {
+		return int32(k), nil
+	}
+	o := &rgOpt{kind: rgDelta, label: "stack", bases: []int32{p.base}, sum: sum}
+	if err := g.deltaShell(nd, o, ps, func(k int) int64 { return ps[k].Len + packRecordBytes }); err != nil {
+		return 0, err
+	}
+	if nd.cur != nil && nd.cur.Form != authFormPin {
+		o.write += nd.size / jhPlanProof
+	}
+	g.layoutStack(o, p.parts)
+	if g.pc != nil {
+		o.id = g.pc.key('O', []byte("stack"), sum[:], nd.sha[:])
+	}
+	nd.opts = append(nd.opts, o)
+	return int32(len(nd.opts) - 1), nil
+}
+
+// stackPieces stores the segments of an option that are not stored yet and lists all its pieces; wrote is what it wrote.
+func (g *rgGraph) stackPieces(ctx context.Context, parts []*hsPart) (ps []authPiece, wrote int64, err error) {
+	for _, p := range parts {
+		if p.blob != nil && !p.stored {
+			ends := hsPieceEnds(p.blob)
+			if _, err := g.writeBlob(ctx, p.blob, ends); err != nil {
+				return nil, 0, err
+			}
+			p.stored = true
+			wrote += int64(len(p.blob))
+		}
+		ps = append(ps, p.ps...)
+	}
+	return ps, wrote, nil
 }
 
 // =============================================================================
@@ -151699,6 +152875,8 @@ type dwDcoreWParams struct {
 	// encode that completes records them, later ones (other bases, other localities) read them instead of
 	// hashing the target again. Frames depend only on the target's bytes and Window.
 	Sums *dwDcoreWSums
+	// Ops, when set, is handed every matched operation in target order with the target bytes it makes, valid during the call only.
+	Ops func(o dwDcoreOp, data []byte)
 }
 
 // dwDcoreWSums are a target's frame digests and whole digest at one frame size (dwDcoreWParams.Sums).
@@ -152252,6 +153430,7 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 		n    int
 		at   int64 // target offset of the frame
 		buf  []byte
+		ops  []dwDcoreOp // for wp.Ops
 		done chan struct{}
 		rec  dwDcore_frameRec
 		out  []byte
@@ -152297,6 +153476,9 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 					j.err = err
 					close(j.done)
 					continue
+				}
+				if wp.Ops != nil {
+					j.ops = slices.Clone(ops)
 				}
 				for _, o := range ops {
 					if o.Base < 0 {
@@ -152368,6 +153550,9 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 					st.LiteralBytes += j.lit
 					st.CopyBytes += j.cp
 					st.BaseReadBytes += j.rd
+					for _, o := range j.ops {
+						wp.Ops(o, j.buf[o.TPos:o.TPos+o.N])
+					}
 				}
 			}
 			if tmem == nil {
@@ -160419,6 +161604,7 @@ const (
 	authXD3Feature    = "xd3"        // DF25: version-3 delta envelopes (residual copies)
 	authXD4Feature    = "xd4"        // DF29: version-4 delta envelopes (LZRC-coded frames)
 	authJointFeature  = "jhist1"     // DF138: joint blocks as delta envelopes (ZH1)
+	authStackFeature  = "hstack1"    // DF154: edit stacks as delta envelopes (ZH2)
 	authXD5Feature    = "xd5"        // DF135: version-5 delta envelopes and ZW4 records (static programs)
 	authZW3Feature    = "zw3"        // DF30: windowed deltas whose segments are XD-coded programs
 	authSeekFeature   = "cxseek"     // gzip and zstd representations whose recipes carry a seek index
@@ -161176,7 +162362,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != volExtFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != volExtFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
 			return x
 		}
 	}
@@ -161216,6 +162402,9 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		}
 		if len(first) >= 4 && string(first[:4]) == jhMagic {
 			out = append(out, authJointFeature)
+		}
+		if len(first) >= 4 && string(first[:4]) == hsMagic {
+			out = append(out, authStackFeature)
 		}
 		if len(first) >= 4 && string(first[:4]) == ncNumcore_zMagic {
 			out = append(out, authZN7Feature)

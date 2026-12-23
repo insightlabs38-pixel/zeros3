@@ -1,0 +1,121 @@
+//go:build df154lab
+
+package main
+
+// TestDF154Windows: the edits between consecutive versions cut into windows of W decoded bytes (columns coded alone), with and without a
+// dictionary of what recurs between windows (its price included), and with recurring literals stated once as copies of the edit's own literals.
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestDF154Windows(t *testing.T) {
+	ps, _ := filepath.Glob(os.Getenv("DF154_DIR") + "/*")
+	if len(ps) == 0 {
+		t.Skip()
+	}
+	ps = ps[:min(len(ps), 7)]
+	g := &rgGraph{pol: defaultServeOptimizePolicy().norm()}
+	pack := func(b []byte) int { _, p := jhPack(b, false); return len(p) + 2 }
+	tot := map[string]int{}
+	var prev []byte
+	for _, p := range ps {
+		c, err := os.ReadFile(p)
+		mustOK(t, err)
+		if prev == nil {
+			prev = c
+			continue
+		}
+		wp := g.wparams(int64(len(prev)))
+		sha := sha256.Sum256(prev)
+		idx, err := dwDcoreBuildWIndex(dwDcore_mem(prev), int64(len(prev)), wp.Anchor, 4, &sha)
+		mustOK(t, err)
+		v := dwDcore_newPageView(dwDcore_mem(prev), int64(len(prev)), wp.PageSize, wp.CachePages)
+		var ops []dwDcoreOp
+		for at := 0; at < len(c); at += 1 << 20 {
+			o, err := idx.matchWindow(v, c[at:min(at+1<<20, len(c))], rgDefaultLocality)
+			mustOK(t, err)
+			ops = append(ops, o...)
+		}
+		var lits []byte
+		for _, o := range ops {
+			if o.Base < 0 {
+				lits = append(lits, o.Lit...)
+			}
+		}
+		// dictionary: 24-byte pieces of the literals seen before at a distance over 8 KiB, runs joined, most first come
+		seen, dict := map[string]int{}, []byte{}
+		used := map[string]bool{}
+		for i := 0; i+24 <= len(lits); i++ {
+			k := string(lits[i : i+24])
+			if at, ok := seen[k]; !ok {
+				seen[k] = i
+			} else if i-at > 8<<10 && !used[k] && len(dict) < 32<<10 {
+				if len(dict) >= 23 && bytes.Equal(dict[len(dict)-23:], lits[i:i+23]) {
+					dict = append(dict, lits[i+23])
+				} else {
+					dict = append(dict, lits[i:i+24]...)
+				}
+				used[k] = true
+			}
+		}
+		tot["dictbytes"] += len(dict)
+		run := func(W int, D int) (n int) {
+			d := dict[:min(len(dict), D)]
+			dc := 0
+			if len(d) > 32 {
+				dc = pack(d)
+				n = dc
+			}
+			var col [3][]byte
+			var pos, lit int64
+			flush := func() {
+				n += pack(col[0]) + pack(col[1])
+				if len(d) > 32 && len(col[2]) > 0 {
+					n += min(pack(append(append([]byte{}, d...), col[2]...))-dc, pack(col[2]))
+				} else {
+					n += pack(col[2])
+				}
+				col = [3][]byte{}
+			}
+			for _, o := range ops {
+				if o.Base < 0 {
+					lit += o.N
+					col[2] = append(col[2], o.Lit...)
+				} else {
+					col[0] = append(col[0], uvarints(uint64(lit), uint64(o.N))...)
+					d := o.Off - pos
+					col[1] = append(col[1], uvarints(uint64(d<<1^d>>63))...)
+					pos, lit = o.Off+o.N, 0
+				}
+				if len(col[0])+len(col[1])+len(col[2]) > W {
+					flush()
+				}
+			}
+			flush()
+			return n
+		}
+		for _, W := range []int{8 << 10, 16 << 10, 32 << 10, 64 << 10, 1 << 30} {
+			for _, D := range []int{0, 8 << 10, 32 << 10} {
+				tot[fmt.Sprintf("W%07dK D%02dK", min(W>>10, 9999), D>>10)] += run(W, D)
+			}
+		}
+		prev = c
+	}
+	var ks []string
+	for k := range tot {
+		ks = append(ks, k)
+	}
+	fmt.Println(filepath.Base(os.Getenv("DF154_DIR")), len(ps)-1, "edits")
+	for _, W := range []int{8, 16, 32, 64, 9999} {
+		for _, D := range []int{0, 8, 32} {
+			fmt.Printf(" W%d D%d: %d;", W, D, tot[fmt.Sprintf("W%07dK D%02dK", W, D)])
+		}
+		fmt.Println()
+	}
+	fmt.Println(" dictionary bytes", tot["dictbytes"])
+}

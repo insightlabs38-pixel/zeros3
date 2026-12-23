@@ -1,0 +1,222 @@
+//go:build df154lab
+
+package main
+
+// TestDF154Life drives the real scheduler, optimizer slices and online maintenance over one history (after DF129's lab, files read one at a
+// time). DF154_DIR family directory; DF154_N versions; DF154_SCEN arrive | import | slide (the newest DF154_KEEP stay); DF154_STORE keeps the
+// store; DF154_OUT JSON lines, one per epoch. At the end three quiet days, every version read back and compared, verify -deep.
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func l154Env(k, d string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return d
+}
+
+func l154CPU() float64 {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return float64(ru.Utime.Nano()+ru.Stime.Nano()) / 1e9
+}
+
+func l154Proc(file, key string) (n int64) {
+	b, _ := os.ReadFile("/proc/self/" + file)
+	for _, l := range strings.Split(string(b), "\n") {
+		if v, ok := strings.CutPrefix(l, key+":"); ok {
+			n, _ = strconv.ParseInt(strings.Fields(v)[0], 10, 64)
+		}
+	}
+	return
+}
+
+func l154Alloc(root string) (auth, plan int64) {
+	filepath.Walk(root, func(p string, fi os.FileInfo, err error) error {
+		if err != nil {
+			return nil
+		}
+		n := fi.Sys().(*syscall.Stat_t).Blocks * 512
+		rel, _ := filepath.Rel(root, p)
+		switch strings.SplitN(rel, "/", 2)[0] {
+		case rgPlanCacheDir:
+			plan += n
+		case "journal":
+		default:
+			auth += n
+		}
+		return nil
+	})
+	return
+}
+
+func l154Forms(t *testing.T, s *Store) map[string]int {
+	m := map[string]int{}
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		r, _ := s.authLoad(sha)
+		switch {
+		case r == nil:
+			m["cdc"]++
+		case r.Form == authFormPin:
+			m["pin"]++
+		case r.Form == authFormDelta:
+			b, err := s.casRead(r.Pieces[0].SHA)
+			mustOK(t, err)
+			m[fmt.Sprintf("%s.d%d", b[:3], r.Depth)]++
+			m["pieces"] += len(r.Pieces)
+		default:
+			m["rep"]++
+		}
+		return nil
+	}))
+	return m
+}
+
+func TestDF154Life(t *testing.T) {
+	ps, _ := filepath.Glob(os.Getenv("DF154_DIR") + "/*")
+	if len(ps) == 0 {
+		t.Skip()
+	}
+	n, _ := strconv.Atoi(l154Env("DF154_N", "999"))
+	ps = ps[:min(n, len(ps))]
+	keep, _ := strconv.Atoi(l154Env("DF154_KEEP", "6"))
+	scen := l154Env("DF154_SCEN", "arrive")
+	out := os.Stdout
+	if p := os.Getenv("DF154_OUT"); p != "" {
+		f, err := os.Create(p)
+		mustOK(t, err)
+		defer f.Close()
+		out = f
+	}
+	log.SetOutput(io.Discard)
+	dir := l154Env("DF154_STORE", filepath.Join(t.TempDir(), "store"))
+	mustOK(t, os.RemoveAll(dir))
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer func() { s.Close() }()
+	mustOK(t, s.CreateBucket("b"))
+	pol := defaultServeOptimizePolicy()
+	pol.WorkBudget = 256 << 20
+	now := time.Now()
+	q := newOptSched(pol, 10*time.Minute, time.Hour, 0)
+	q.now = func() time.Time { return now }
+	r := &maintRunner{s: s, opt: defaultMaintOptions(), keepLast: -1, kick: make(chan struct{}, 1), done: make(chan struct{}), sched: q}
+	q.attach(s)
+	ctx := context.Background()
+	put := func(i int) {
+		b, err := os.ReadFile(ps[i])
+		mustOK(t, err)
+		_, err = s.PutObject("b", fmt.Sprintf("rel/%02d", i+1), b, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	epochs := len(ps)
+	if scen == "import" {
+		epochs = 1
+	}
+	var sumA, sumC, sumW float64
+	for e := 0; e <= epochs; e++ {
+		label := fmt.Sprint(e + 1)
+		if e == epochs { // three quiet days: every file ages, then passes run until nothing moves
+			label = "quiet"
+			s.sealSegments()
+			past := time.Now().Add(-72 * time.Hour)
+			filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {
+				if err == nil && !fi.IsDir() {
+					os.Chtimes(p, past, past)
+				}
+				return nil
+			})
+		} else if scen == "import" {
+			for i := range ps {
+				put(i)
+			}
+		} else {
+			put(e)
+			if scen == "slide" && e >= keep {
+				mustOK(t, s.DeleteObject("b", fmt.Sprintf("rel/%02d", e-keep+1)))
+				s.maintPruneHistory(0)
+			}
+		}
+		s.sealSegments()
+		syscall.Sync()
+		a0, _ := l154Alloc(dir)
+		c0, w0 := l154CPU(), l154Proc("io", "write_bytes")
+		slices, failed, last := 0, 0, ""
+		opt := func() {
+			for range 60 {
+				now = now.Add(2 * time.Hour)
+				if !r.optimizeDue(ctx) {
+					break
+				}
+				slices++
+				if l := q.status().Last; l.Error != "" {
+					failed++
+					last = l.Error
+				}
+			}
+		}
+		opt()
+		for range 6 {
+			r.passWith(ctx, true)
+			if !r.last.continuation() && label != "quiet" {
+				break
+			}
+		}
+		opt()
+		syscall.Sync()
+		a, plan := l154Alloc(dir)
+		c, w := l154CPU()-c0, l154Proc("io", "write_bytes")-w0
+		if label != "quiet" {
+			sumA, sumC, sumW = sumA+float64(a), sumC+c, sumW+float64(w)
+		}
+		b, _ := json.Marshal(map[string]any{"epoch": label, "auth": a, "plan": plan, "ingest": a0, "cpu": c, "wr": w, "slices": slices, "failed": failed, "error": last, "forms": l154Forms(t, s), "hwm_kb": l154Proc("status", "VmHWM")})
+		fmt.Fprintln(out, string(b))
+	}
+	s.optQ.Store(nil)
+	rb := l154CPU()
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		var i int
+		fmt.Sscanf(lm.key, "rel/%d", &i)
+		want, err := os.ReadFile(ps[i-1])
+		mustOK(t, err)
+		rd := s.openObjectReader(lm.man, byteRange{0, lm.man.TotalLength - 1})
+		defer rd.close()
+		at := 0
+		for {
+			b, err := rd.next()
+			if err == io.EOF {
+				break
+			}
+			mustOK(t, err)
+			if at+len(b) > len(want) || !bytes.Equal(b, want[at:at+len(b)]) {
+				t.Fatal(lm.key, "differs at", at)
+			}
+			at += len(b)
+		}
+		if at != len(want) {
+			t.Fatal(lm.key, "short")
+		}
+		return nil
+	}))
+	rb = l154CPU() - rb
+	res, err := s.Verify(true)
+	mustOK(t, err)
+	if len(res.Issues) > 0 {
+		t.Fatalf("verify: %+v", res.Issues[0])
+	}
+	fmt.Fprintf(out, "{\"sum\":%q,\"n\":%d,\"mean_auth\":%.0f,\"cpu\":%.1f,\"wr\":%.0f,\"readback_cpu\":%.1f}\n", scen, len(ps), sumA/float64(epochs), sumC, sumW, rb)
+}

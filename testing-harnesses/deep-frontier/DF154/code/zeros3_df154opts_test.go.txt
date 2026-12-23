@@ -1,0 +1,72 @@
+//go:build df154lab
+// needs candidate
+
+package main
+
+// TestDF154Opts plans a kept store (DF154_STORE) once without applying and prints every live content's options as the search prices them.
+import (
+	"context"
+	"fmt"
+	"os"
+	"sort"
+	"testing"
+)
+
+func TestDF154Opts(t *testing.T) {
+	d := os.Getenv("DF154_STORE")
+	if d == "" {
+		t.Skip()
+	}
+	s, err := openStoreWith(d, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	pol := defaultServeOptimizePolicy().norm()
+	pol.Apply = false
+	g, err := s.rgBuild(context.Background(), pol)
+	mustOK(t, err)
+	mustOK(t, g.generate(context.Background()))
+	g.partition()
+	e := newRGEval(g, g.currentSel())
+	var vs []int
+	for v, nd := range g.nodes {
+		if nd.live {
+			vs = append(vs, v)
+		}
+	}
+	sort.Slice(vs, func(a, b int) bool { return g.nodes[vs[a]].obj.key < g.nodes[vs[b]].obj.key })
+	name := map[int32]string{}
+	for _, v := range vs {
+		name[int32(v)] = g.nodes[v].obj.key[4:]
+	}
+	base := e.objective()
+	fmt.Println("objective", base, "offers", len(g.joint), "deferred", g.deferred)
+	for _, v := range vs {
+		nd := g.nodes[v]
+		fmt.Printf("%s size %d newest %v\n", name[int32(v)], nd.size, nd.newest)
+		for k, o := range nd.opts {
+			var phys int64
+			for _, c := range o.comps {
+				phys += g.cphys[c]
+			}
+			var bs []string
+			for _, b := range o.bases {
+				bs = append(bs, name[b])
+			}
+			old := e.sel[v]
+			line := fmt.Sprintf("   %-12s bases %v segs %d bytes %d meta %d write %d", o.label, bs, len(o.stack), phys, o.meta, o.write)
+			if e.allowed(int32(v), int32(k)) {
+				e.set(int32(v), int32(k))
+				if e.nodeOK(int32(v)) {
+					line += fmt.Sprintf(" sparse %.0fus whole %.0fus objective %+.0f", g.sparseCost(e, int32(v)), g.wholeCost(e, int32(v)), e.objective()-base)
+				} else {
+					line += " infeasible"
+				}
+				e.set(int32(v), old)
+			}
+			if int32(k) == nd.curOpt {
+				line += " CURRENT"
+			}
+			fmt.Println(line)
+		}
+	}
+}

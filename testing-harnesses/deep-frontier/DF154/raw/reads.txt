@@ -1,0 +1,174 @@
+# First (caches purged) and repeated reads of the stores after 'arrive' (code/zeros3_df154read_test.go), engine 60888df7 reading both, one core, us; medians by version, then all
+## sources-index
+rel/01 base  whole        first4K 569 warm4K 67 first64K 687 first1M 3712 whole 254242 model sparse 1457 whole 314912
+rel/01 new   whole        first4K 540 warm4K 71 first64K 668 first1M 3622 whole 216059 model sparse 1457 whole 314912
+rel/02 base  ZW4.d1/9p    first4K 639 warm4K 84 first64K 928 first1M 5071 whole 333293 model sparse 2260 whole 317389
+rel/02 new   ZH2.d1/6p    first4K 557 warm4K 73 first64K 831 first1M 3472 whole 237317 model sparse 2294 whole 306505
+rel/03 base  ZW4.d2/5p    first4K 836 warm4K 105 first64K 1075 first1M 7981 whole 519562 model sparse 2694 whole 320916
+rel/03 new   ZH2.d1/13p   first4K 650 warm4K 68 first64K 674 first1M 3511 whole 249666 model sparse 2520 whole 296877
+rel/04 base  ZW4.d1/8p    first4K 575 warm4K 87 first64K 662 first1M 3153 whole 315482 model sparse 2160 whole 320170
+rel/04 new   ZH2.d1/19p   first4K 742 warm4K 70 first64K 779 first1M 3802 whole 231079 model sparse 2790 whole 299156
+rel/05 base  whole        first4K 370 warm4K 61 first64K 750 first1M 3262 whole 223000 model sparse 1521 whole 317742
+rel/05 new   ZH2.d1/23p   first4K 805 warm4K 72 first64K 1037 first1M 4108 whole 238548 model sparse 3190 whole 300158
+rel/06 base  ZW4.d1/8p    first4K 649 warm4K 87 first64K 808 first1M 4897 whole 360493 model sparse 2217 whole 319846
+rel/06 new   ZH2.d1/28p   first4K 939 warm4K 74 first64K 1019 first1M 4671 whole 338440 model sparse 3289 whole 292369
+rel/07 base  ZW4.d2/8p    first4K 903 warm4K 160 first64K 1045 first1M 12950 whole 514551 model sparse 2670 whole 322695
+rel/07 new   ZH2.d1/33p   first4K 1347 warm4K 117 first64K 1377 first1M 5167 whole 244311 model sparse 3598 whole 294055
+rel/08 base  ZW4.d1/7p    first4K 589 warm4K 90 first64K 953 first1M 4855 whole 424454 model sparse 2138 whole 319380
+rel/08 new   ZH2.d1/37p   first4K 1057 warm4K 71 first64K 1182 first1M 4708 whole 273457 model sparse 3556 whole 274503
+rel/09 base  whole        first4K 414 warm4K 62 first64K 625 first1M 3244 whole 224792 model sparse 1661 whole 317612
+rel/09 new   ZH2.d1/42p   first4K 961 warm4K 77 first64K 1145 first1M 4210 whole 248681 model sparse 4000 whole 276146
+rel/10 base  ZW4.d1/7p    first4K 660 warm4K 80 first64K 827 first1M 4407 whole 320321 model sparse 2254 whole 319384
+rel/10 new   ZH2.d1/47p   first4K 1157 warm4K 79 first64K 1389 first1M 4423 whole 264215 model sparse 4467 whole 277581
+rel/11 base  ZW4.d2/9p    first4K 842 warm4K 110 first64K 1060 first1M 9022 whole 593774 model sparse 2833 whole 322058
+rel/11 new   ZH2.d1/54p   first4K 1367 warm4K 85 first64K 1561 first1M 5749 whole 297809 model sparse 4631 whole 273769
+rel/12 base  ZW4.d1/10p   first4K 622 warm4K 82 first64K 697 first1M 5561 whole 409824 model sparse 2374 whole 320671
+rel/12 new   ZH2.d1/60p   first4K 1197 warm4K 77 first64K 1339 first1M 4816 whole 255447 model sparse 5117 whole 275745
+rel/13 base  whole        first4K 504 warm4K 67 first64K 611 first1M 3507 whole 219308 model sparse 1595 whole 317877
+rel/13 new   ZH2.d1/69p   first4K 1400 warm4K 76 first64K 1364 first1M 4864 whole 281531 model sparse 5253 whole 278689
+rel/14 base  ZW4.d1/7p    first4K 653 warm4K 98 first64K 851 first1M 4350 whole 324460 model sparse 1953 whole 319663
+rel/14 new   ZH2.d1/73p   first4K 1520 warm4K 99 first64K 1954 first1M 7041 whole 263364 model sparse 5605 whole 280062
+ALL base | first4K mean 742 p50 612 p95 1330 | warm4K mean 94 p50 84 p95 168 | first64K mean 998 p50 787 p95 2227 | first1M mean 6381 p50 4682 p95 16867 | whole mean 337851 p50 320321 p95 519562
+ALL new | first4K mean 1054 p50 1043 p95 1857 | warm4K mean 89 p50 77 p95 134 | first64K mean 1235 p50 1158 p95 2080 | first1M mean 4704 p50 4321 p95 7520 | whole mean 254348 p50 249666 p95 302074
+## gosrc-tar
+rel/01 base  whole        first4K 806 warm4K 121 first64K 825 first1M 4957 whole 557027 model sparse 1423 whole 657299
+rel/01 new   whole        first4K 692 warm4K 123 first64K 867 first1M 3790 whole 497130 model sparse 1423 whole 657299
+rel/02 base  ZW4.d1/11p   first4K 714 warm4K 167 first64K 903 first1M 4134 whole 672875 model sparse 2024 whole 660589
+rel/02 new   ZW4.d1/11p   first4K 811 warm4K 164 first64K 900 first1M 3791 whole 629457 model sparse 2024 whole 660589
+rel/03 base  ZW4.d1/15p   first4K 567 warm4K 153 first64K 806 first1M 5420 whole 664731 model sparse 2058 whole 664282
+rel/03 new   ZH2.d2/10p   first4K 662 warm4K 158 first64K 978 first1M 8333 whole 730260 model sparse 2612 whole 663903
+rel/04 base  ZW4.d2/17p   first4K 1040 warm4K 169 first64K 1245 first1M 8386 whole 969445 model sparse 3300 whole 676380
+rel/04 new   ZH2.d2/53p   first4K 1170 warm4K 159 first64K 1973 first1M 7810 whole 737535 model sparse 2657 whole 661783
+rel/05 base  ZW4.d2/16p   first4K 1298 warm4K 178 first64K 1679 first1M 14390 whole 848723 model sparse 3420 whole 674998
+rel/05 new   ZH2.d2/61p   first4K 1027 warm4K 157 first64K 1115 first1M 6934 whole 740273 model sparse 2880 whole 664451
+rel/06 base  ZW4.d2/12p   first4K 1055 warm4K 173 first64K 999 first1M 5946 whole 819661 model sparse 3294 whole 671606
+rel/06 new   ZH2.d2/75p   first4K 1296 warm4K 156 first64K 1273 first1M 7516 whole 737888 model sparse 3216 whole 666608
+rel/07 base  ZW4.d1/15p   first4K 919 warm4K 149 first64K 998 first1M 5956 whole 689829 model sparse 2822 whole 664202
+rel/07 new   ZH2.d2/84p   first4K 1309 warm4K 189 first64K 1503 first1M 8428 whole 801648 model sparse 3498 whole 669494
+rel/08 base  ZW4.d1/12p   first4K 962 warm4K 168 first64K 908 first1M 4492 whole 651377 model sparse 1877 whole 663316
+rel/08 new   ZH2.d2/94p   first4K 1170 warm4K 174 first64K 1567 first1M 9581 whole 764043 model sparse 3860 whole 672054
+rel/09 base  whole        first4K 600 warm4K 137 first64K 1334 first1M 5197 whole 519976 model sparse 1330 whole 659217
+rel/09 new   ZH2.d2/101p  first4K 1367 warm4K 184 first64K 1669 first1M 8401 whole 822264 model sparse 4185 whole 674246
+ALL base | first4K mean 1293 p50 842 p95 2915 | warm4K mean 167 p50 162 p95 225 | first64K mean 1670 p50 999 p95 6378 | first1M mean 7710 p50 5964 p95 18838 | whole mean 695932 p50 672875 p95 969445
+ALL new | first4K mean 1171 p50 1049 p95 2364 | warm4K mean 175 p50 164 p95 251 | first64K mean 1711 p50 1329 p95 3779 | first1M mean 8543 p50 7609 p95 17315 | whole mean 705779 p50 733273 p95 822264
+## cities-json
+rel/01 base  ZS3.d2/2p    first4K 1143 warm4K 92 first64K 1233 first1M 6034 whole 112974 model sparse 2517 whole 123209
+rel/01 new   ZH2.d2/2p    first4K 708 warm4K 74 first64K 833 first1M 5080 whole 96272 model sparse 2558 whole 119473
+rel/02 base  ZS3.d2/1p    first4K 925 warm4K 68 first64K 1090 first1M 5191 whole 128754 model sparse 2630 whole 122962
+rel/02 new   ZH2.d2/1p    first4K 647 warm4K 64 first64K 1009 first1M 3956 whole 126996 model sparse 2564 whole 119475
+rel/03 base  ZS3.d1/15p   first4K 745 warm4K 62 first64K 1067 first1M 4213 whole 87962 model sparse 2267 whole 122716
+rel/03 new   ZH2.d1/18p   first4K 421 warm4K 53 first64K 698 first1M 3410 whole 82442 model sparse 2179 whole 119271
+rel/04 base  ZS3.d1/15p   first4K 928 warm4K 62 first64K 1024 first1M 3604 whole 84740 model sparse 2267 whole 122715
+rel/04 new   ZH2.d1/18p   first4K 401 warm4K 49 first64K 584 first1M 3084 whole 79595 model sparse 2179 whole 119270
+rel/05 base  ZS3.d2/1p    first4K 703 warm4K 59 first64K 900 first1M 4485 whole 90540 model sparse 2858 whole 122998
+rel/05 new   ZH2.d2/1p    first4K 491 warm4K 50 first64K 791 first1M 3860 whole 89637 model sparse 2487 whole 119482
+rel/06 base  ZS3.d2/1p    first4K 955 warm4K 83 first64K 1198 first1M 5402 whole 127311 model sparse 2963 whole 123011
+rel/06 new   ZH2.d2/1p    first4K 640 warm4K 74 first64K 964 first1M 5088 whole 126787 model sparse 2488 whole 119488
+rel/07 base  ZS3.d2/4p    first4K 889 warm4K 66 first64K 1251 first1M 4755 whole 89355 model sparse 2685 whole 124425
+rel/07 new   ZH2.d2/3p    first4K 638 warm4K 51 first64K 863 first1M 3760 whole 89643 model sparse 2691 whole 120158
+rel/08 base  whole        first4K 298 warm4K 41 first64K 379 first1M 2940 whole 73564 model sparse 1254 whole 119273
+rel/08 new   whole        first4K 266 warm4K 42 first64K 410 first1M 3122 whole 72332 model sparse 1254 whole 119273
+rel/09 base               first4K 323 warm4K 38 first64K 424 first1M 3042 whole 72477 model sparse 0 whole 0
+rel/09 new                first4K 286 warm4K 40 first64K 433 first1M 3175 whole 71424 model sparse 0 whole 0
+rel/10 base               first4K 220 warm4K 50 first64K 422 first1M 3101 whole 75363 model sparse 0 whole 0
+rel/10 new                first4K 229 warm4K 43 first64K 457 first1M 3287 whole 70963 model sparse 0 whole 0
+rel/11 base               first4K 445 warm4K 39 first64K 583 first1M 3067 whole 73941 model sparse 0 whole 0
+rel/11 new                first4K 430 warm4K 39 first64K 576 first1M 3122 whole 71506 model sparse 0 whole 0
+rel/12 base               first4K 289 warm4K 52 first64K 446 first1M 3186 whole 72685 model sparse 0 whole 0
+rel/12 new                first4K 245 warm4K 40 first64K 393 first1M 3217 whole 70390 model sparse 0 whole 0
+rel/13 base  whole        first4K 181 warm4K 23 first64K 289 first1M 2663 whole 57817 model sparse 1254 whole 119273
+rel/13 new   whole        first4K 137 warm4K 23 first64K 290 first1M 2597 whole 52672 model sparse 1254 whole 119273
+rel/14 base               first4K 201 warm4K 29 first64K 288 first1M 2728 whole 62081 model sparse 0 whole 0
+rel/14 new                first4K 154 warm4K 22 first64K 277 first1M 2704 whole 49759 model sparse 0 whole 0
+rel/15 base  ZS3.d2/1p    first4K 566 warm4K 43 first64K 809 first1M 4116 whole 74880 model sparse 2831 whole 77379
+rel/15 new   whole        first4K 433 warm4K 23 first64K 718 first1M 3718 whole 53506 model sparse 1999 whole 74662
+rel/16 base  ZS3.d1/4p    first4K 754 warm4K 36 first64K 895 first1M 3694 whole 54921 model sparse 2478 whole 77298
+rel/16 new   ZH2.d1/1p    first4K 713 warm4K 26 first64K 746 first1M 3555 whole 52698 model sparse 2357 whole 74760
+rel/17 base  ZS3.d2/1p    first4K 754 warm4K 38 first64K 731 first1M 4065 whole 63754 model sparse 2726 whole 76727
+rel/17 new   ZH2.d1/4p    first4K 657 warm4K 24 first64K 654 first1M 3289 whole 56832 model sparse 2541 whole 76018
+rel/18 base  ZS3.d1/2p    first4K 617 warm4K 28 first64K 681 first1M 3106 whole 55466 model sparse 2564 whole 76549
+rel/18 new   ZH2.d1/6p    first4K 620 warm4K 22 first64K 830 first1M 3359 whole 55939 model sparse 2637 whole 76604
+rel/19 base  whole        first4K 555 warm4K 20 first64K 636 first1M 3258 whole 52309 model sparse 2038 whole 75456
+rel/19 new   ZH2.d1/9p    first4K 912 warm4K 24 first64K 955 first1M 3513 whole 55335 model sparse 2918 whole 77658
+rel/20 base               first4K 550 warm4K 18 first64K 646 first1M 3384 whole 53147 model sparse 0 whole 0
+rel/20 new                first4K 834 warm4K 22 first64K 865 first1M 3684 whole 56990 model sparse 0 whole 0
+rel/21 base               first4K 586 warm4K 19 first64K 818 first1M 3340 whole 51713 model sparse 0 whole 0
+rel/21 new                first4K 835 warm4K 25 first64K 1077 first1M 3733 whole 54525 model sparse 0 whole 0
+rel/22 base  ZS3.d1/1p    first4K 619 warm4K 25 first64K 623 first1M 2929 whole 55086 model sparse 2406 whole 75781
+rel/22 new   ZH2.d1/10p   first4K 856 warm4K 25 first64K 945 first1M 3695 whole 57881 model sparse 3057 whole 77772
+rel/23 base  ZS3.d1/4p    first4K 693 warm4K 30 first64K 742 first1M 3236 whole 54710 model sparse 2476 whole 76785
+rel/23 new   ZH2.d1/13p   first4K 902 warm4K 25 first64K 1137 first1M 3695 whole 57671 model sparse 3298 whole 78867
+rel/24 base  ZS3.d2/3p    first4K 726 warm4K 37 first64K 826 first1M 4025 whole 62941 model sparse 2946 whole 78515
+rel/24 new   ZH2.d1/15p   first4K 1105 warm4K 27 first64K 1263 first1M 3912 whole 57348 model sparse 3707 whole 79509
+ALL base | first4K mean 645 p50 618 p95 1321 | warm4K mean 47 p50 40 p95 105 | first64K mean 874 p50 736 p95 1961 | first1M mean 3837 p50 3579 p95 6058 | whole mean 72561 p50 71602 p95 123606
+ALL new | first4K mean 585 p50 599 p95 1037 | warm4K mean 40 p50 37 p95 76 | first64K mean 802 p50 757 p95 1445 | first1M mean 3708 p50 3517 p95 5692 | whole mean 70518 p50 69483 p95 125292
+## typescript-js
+rel/01 base  ZS3.d2/15p   first4K 597 warm4K 32 first64K 8024 first1M 22024 whole 61113 model sparse 7938 whole 46106
+rel/01 new   ZS3.d2/15p   first4K 586 warm4K 32 first64K 5336 first1M 22867 whole 59813 model sparse 7940 whole 46105
+rel/02 base  ZS3.d2/6p    first4K 1166 warm4K 50 first64K 4390 first1M 22903 whole 60594 model sparse 5069 whole 44750
+rel/02 new   ZS3.d2/6p    first4K 685 warm4K 48 first64K 3801 first1M 22515 whole 59320 model sparse 5069 whole 44750
+rel/03 base  ZS3.d2/6p    first4K 1422 warm4K 54 first64K 5227 first1M 32716 whole 85310 model sparse 5011 whole 44746
+rel/03 new   ZS3.d2/6p    first4K 696 warm4K 53 first64K 4833 first1M 30960 whole 82862 model sparse 5011 whole 44746
+rel/04 base  ZS3.d2/6p    first4K 1112 warm4K 37 first64K 3419 first1M 21571 whole 62117 model sparse 4983 whole 44740
+rel/04 new   ZS3.d2/6p    first4K 811 warm4K 38 first64K 3179 first1M 20050 whole 58511 model sparse 4983 whole 44740
+rel/05 base  ZS3.d1/6p    first4K 623 warm4K 26 first64K 1278 first1M 15405 whole 56298 model sparse 3991 whole 43120
+rel/05 new   ZS3.d1/6p    first4K 567 warm4K 28 first64K 1273 first1M 15104 whole 51405 model sparse 3991 whole 43120
+rel/06 base  ZS3.d1/1p    first4K 594 warm4K 24 first64K 735 first1M 3981 whole 36032 model sparse 1971 whole 41964
+rel/06 new   ZH2.d1/1p    first4K 563 warm4K 24 first64K 680 first1M 3793 whole 36332 model sparse 1974 whole 41962
+rel/07 base  whole        first4K 607 warm4K 19 first64K 719 first1M 4285 whole 32879 model sparse 1619 whole 41884
+rel/07 new   whole        first4K 543 warm4K 18 first64K 712 first1M 3842 whole 32481 model sparse 1619 whole 41884
+rel/08 base  ZS3.d1/6p    first4K 853 warm4K 27 first64K 1658 first1M 16288 whole 54833 model sparse 6418 whole 43973
+rel/08 new   ZH2.d1/6p    first4K 425 warm4K 24 first64K 697 first1M 3798 whole 34323 model sparse 2181 whole 43910
+rel/09 base  ZS3.d2/1p    first4K 864 warm4K 31 first64K 1933 first1M 15424 whole 60719 model sparse 6770 whole 44061
+rel/09 new   ZH2.d1/7p    first4K 597 warm4K 22 first64K 895 first1M 3747 whole 34913 model sparse 2314 whole 43995
+rel/10 base  ZS3.d1/7p    first4K 891 warm4K 35 first64K 2863 first1M 16158 whole 70666 model sparse 6416 whole 44073
+rel/10 new   ZH2.d1/8p    first4K 551 warm4K 26 first64K 1006 first1M 4013 whole 34839 model sparse 2453 whole 44107
+rel/11 base  ZS3.d2/1p    first4K 1496 warm4K 47 first64K 5549 first1M 24426 whole 85921 model sparse 6768 whole 44145
+rel/11 new   ZH2.d1/9p    first4K 1159 warm4K 34 first64K 1288 first1M 5910 whole 52601 model sparse 2583 whole 44178
+rel/12 base  ZS3.d2/5p    first4K 820 warm4K 30 first64K 1320 first1M 11768 whole 61208 model sparse 3864 whole 44209
+rel/12 new   whole        first4K 281 warm4K 16 first64K 510 first1M 3796 whole 31430 model sparse 1092 whole 41582
+rel/13 base  ZS3.d2/5p    first4K 997 warm4K 41 first64K 1811 first1M 16118 whole 57277 model sparse 3864 whole 44209
+rel/13 new   ZH2.d1/1p    first4K 481 warm4K 30 first64K 801 first1M 4787 whole 32642 model sparse 1444 whole 41646
+rel/14 base  ZS3.d2/5p    first4K 1204 warm4K 47 first64K 3301 first1M 17350 whole 72483 model sparse 3677 whole 43548
+rel/14 new   ZH2.d1/1p    first4K 570 warm4K 29 first64K 695 first1M 4891 whole 45459 model sparse 1457 whole 41713
+rel/15 base  ZS3.d1/1p    first4K 594 warm4K 31 first64K 719 first1M 4694 whole 45064 model sparse 1448 whole 42013
+rel/15 new   ZH2.d1/6p    first4K 711 warm4K 31 first64K 809 first1M 5134 whole 49579 model sparse 1644 whole 42446
+rel/16 base  whole        first4K 453 warm4K 25 first64K 603 first1M 5135 whole 43714 model sparse 1093 whole 41934
+rel/16 new   ZH2.d1/7p    first4K 589 warm4K 32 first64K 719 first1M 5162 whole 47982 model sparse 1774 whole 42514
+rel/17 base  ZS3.d2/1p    first4K 1528 warm4K 44 first64K 2112 first1M 20851 whole 84292 model sparse 2604 whole 43834
+rel/17 new   ZH2.d1/13p   first4K 753 warm4K 31 first64K 1050 first1M 4937 whole 52502 model sparse 2256 whole 42788
+rel/18 base  ZH1.d1/2p    first4K 1150 warm4K 41 first64K 1487 first1M 17274 whole 59009 model sparse 2253 whole 43719
+rel/18 new   ZH2.d1/14p   first4K 787 warm4K 25 first64K 939 first1M 4744 whole 39900 model sparse 2390 whole 42875
+rel/19 base  ZS3.d2/1p    first4K 1010 warm4K 38 first64K 1846 first1M 14710 whole 61100 model sparse 2967 whole 43821
+rel/19 new   ZH2.d1/16p   first4K 544 warm4K 27 first64K 930 first1M 4339 whole 41100 model sparse 2609 whole 43313
+rel/20 base  ZH1.d1/2p    first4K 1171 warm4K 37 first64K 3602 first1M 15615 whole 54008 model sparse 2654 whole 43742
+rel/20 new   ZH2.d1/17p   first4K 712 warm4K 27 first64K 1009 first1M 4430 whole 37914 model sparse 2743 whole 43400
+rel/21 base  ZS3.d2/5p    first4K 1634 warm4K 44 first64K 2308 first1M 20782 whole 66121 model sparse 3066 whole 45385
+rel/21 new   ZH2.d1/21p   first4K 892 warm4K 28 first64K 1120 first1M 5739 whole 42237 model sparse 2793 whole 44912
+rel/22 base  ZS3.d2/5p    first4K 2284 warm4K 57 first64K 4460 first1M 22174 whole 93434 model sparse 3066 whole 45392
+rel/22 new   ZH2.d1/22p   first4K 834 warm4K 32 first64K 1374 first1M 6018 whole 58844 model sparse 2926 whole 44995
+rel/23 base  ZS3.d2/9p    first4K 1654 warm4K 45 first64K 2056 first1M 19442 whole 65818 model sparse 3815 whole 46497
+rel/23 new   ZH2.d1/24p   first4K 849 warm4K 28 first64K 1178 first1M 4805 whole 47188 model sparse 3118 whole 46012
+rel/24 base  ZS3.d2/9p    first4K 2068 warm4K 56 first64K 3593 first1M 20235 whole 67901 model sparse 3814 whole 46505
+rel/24 new   ZH2.d1/25p   first4K 888 warm4K 28 first64K 1241 first1M 5433 whole 45214 model sparse 3249 whole 46084
+ALL base | first4K mean 1198 p50 1064 p95 2509 | warm4K mean 41 p50 39 p95 71 | first64K mean 3160 p50 2112 p95 9409 | first1M mean 16619 p50 16726 p95 30499 | whole mean 61078 p50 60594 p95 85921
+ALL new | first4K mean 725 p50 686 p95 1309 | warm4K mean 32 p50 28 p95 56 | first64K mean 1683 p50 1015 p95 5904 | first1M mean 8457 p50 5127 p95 26032 | whole mean 45405 p50 44591 p95 59813
+## mdnbcd-long
+rel/10 base  ZS3.d1/1p    first4K 1776 warm4K 22 first64K 2231 first1M 5748 whole 62013 model sparse 2517 whole 73775
+rel/10 new   ZH2.d2/7p    first4K 700 warm4K 25 first64K 784 first1M 3879 whole 53650 model sparse 2871 whole 46575
+rel/20 base  ZS3.d2/1p    first4K 2592 warm4K 40 first64K 5544 first1M 27998 whole 100296 model sparse 8234 whole 75693
+rel/20 new   ZH2.d2/14p   first4K 920 warm4K 26 first64K 968 first1M 6138 whole 58928 model sparse 3842 whole 39414
+rel/30 base  ZS3.d1/6p    first4K 4743 warm4K 27 first64K 6308 first1M 13249 whole 90328 model sparse 6274 whole 77646
+rel/30 new   ZH2.d2/34p   first4K 1558 warm4K 28 first64K 2859 first1M 9841 whole 75636 model sparse 6237 whole 44322
+rel/40 base  ZS3.d1/1p    first4K 554 warm4K 25 first64K 504 first1M 3101 whole 58556 model sparse 2988 whole 80347
+rel/40 new   ZH2.d2/56p   first4K 2148 warm4K 32 first64K 3703 first1M 15347 whole 85421 model sparse 7170 whole 41951
+rel/50 base  ZS3.d2/1p    first4K 524 warm4K 31 first64K 572 first1M 8150 whole 77307 model sparse 2700 whole 82647
+rel/50 new   ZH2.d2/83p   first4K 3097 warm4K 35 first64K 5026 first1M 21889 whole 111538 model sparse 9142 whole 49972
+rel/60 base  whole        first4K 2244 warm4K 20 first64K 1895 first1M 7621 whole 68941 model sparse 2132 whole 83854
+rel/60 new   ZH2.d2/115p  first4K 5138 warm4K 39 first64K 8942 first1M 28515 whole 175281 model sparse 10313 whole 54097
+rel/70 base  ZS3.d2/2p    first4K 5741 warm4K 41 first64K 6752 first1M 32162 whole 112413 model sparse 3307 whole 89026
+rel/70 new   ZH2.d2/133p  first4K 4090 warm4K 41 first64K 9779 first1M 31981 whole 158965 model sparse 11502 whole 57727
+rel/80 base  ZS3.d2/2p    first4K 632 warm4K 46 first64K 1144 first1M 17104 whole 98220 model sparse 3845 whole 91299
+rel/80 new   ZH2.d2/1p    first4K 595 warm4K 34 first64K 832 first1M 4007 whole 59886 model sparse 2631 whole 77288
+ALL base | first4K mean 2878 p50 1674 p95 8772 | warm4K mean 37 p50 34 p95 69 | first64K mean 5084 p50 2779 p95 17597 | first1M mean 19788 p50 19854 p95 38988 | whole mean 89396 p50 89344 p95 124857
+ALL new | first4K mean 2174 p50 1473 p95 6387 | warm4K mean 33 p50 31 p95 53 | first64K mean 3825 p50 2368 p95 11568 | first1M mean 14372 p50 12053 p95 32924 | whole mean 87527 p50 77795 p95 150270
