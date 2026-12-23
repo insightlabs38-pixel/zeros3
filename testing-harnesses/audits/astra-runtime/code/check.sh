@@ -11,6 +11,9 @@ case "$2" in
  dispatch-retired) sel='^TestAstraHandoff$'; n=1; export ZEROS3_G1_RETIRE_ALL=1;;
  frames) sel='^(TestAstraFrameTable|TestXDeltaRoundTripAndRejection|TestXDHeaderRejectsWrappedSizes|TestDF42CompileMatchesDecoder|TestDF42ServedReadsExact)$'; n=5;;
  frames-retired) sel='^TestAstraSerialWindow$'; n=1; export ZEROS3_G1_RETIRE_ALL=1;;
+ retain) sel='^(TestAstraScratchLifetime|TestAstraLongScratch|TestDF127ServedLongReads|TestDF125OverlappedReads|TestDF127SparseUnits)$'; n=5;;
+ retain-race) sel='^(TestAstraScratchLifetime|TestAstraLongScratch|TestDF127ServedLongReads)$'; n=3;;
+ retain-retired) sel='^TestAstraSerialWindow$'; n=1; export ZEROS3_G1_RETIRE_ALL=1;;
  normal) sel='^(TestAstraPipeWindow|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_RangeReadsMatchReferenceOnEveryLayout)$'; n=5;;
  race) sel='^(TestAstraPipeWindow|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;
  buffers) sel='^(TestAstraLongScratch|TestDF127ServedLongReads|TestDF125OverlappedReads|TestDF127SparseUnits)$'; n=4;;

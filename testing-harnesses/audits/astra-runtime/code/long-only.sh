@@ -4,6 +4,13 @@
 set -euo pipefail
 pin=f668c49236441474132e17cf0bc7d65d3a42db9d
 case ${1:-cache} in
+ frames)
+   patches=(0009-frame-tables)
+   testfile=zeros3_astra_frames_test.go
+   rev=c64ad8fded1ae918ae621664f61bb294e223763c
+   map=-145,21
+   region='/^func xdParseHeader(/,/^}/p'
+   ;;
  serial)
    patches=(0008-serial-window)
    testfile=zeros3_astra_serial_test.go

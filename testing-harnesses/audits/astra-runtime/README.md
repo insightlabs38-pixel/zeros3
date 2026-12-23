@@ -1,7 +1,6 @@
 # Astra | Native serving and resource execution
 
-Research branch `audit/astra-runtime`, [pin and checkpoint](STATE.md). Only zeros3.go changes production.
-Final qualification belongs to the designated integrator.
+[Pin and checkpoint](STATE.md). Only zeros3.go changes production. The integrator owns qualification.
 ## Ordered streaming
 DF19 and DF125 §7 motivated retesting GET after DF127/130/131/134. The pin can launch 16 goroutines
 to compete for 2 worker slots here. Later runs can delay the one the client needs. Profile A attributed
@@ -31,20 +30,22 @@ These include setup and both endpoints. G is a memory allocation candidate with 
 0008 decodes one checked record on demand after a coalesced read. See serial.sh G H GROUP.
 Four clients on 8 MiB bulk reached first byte in 12.8 vs 23.9 ms. Default three-client executable
 ranges regressed at 2 MiB throughput and 8 MiB p99. Both held-out 3077 KiB cells favored H
-on p99. These timings vary substantially. The one-record pause and release are deterministic.
+on p99. I (alternative after H) throttled speculation on CPU pressure. Mixed GETs lost throughput.
+## Delta tables
+0009 sizes frame tables after validating large inputs. H vs J retired 3111 KiB, 19.77 to 16.45 MB
+allocated per GET. Held-out cover lost throughput on all three cells. See frames.sh H J and table.py.
 ## Reproduction and integration
 Set D=testing-harnesses/audits/astra-runtime and TMPDIR to private scratch. Use Go 1.27.0.
 From root use bash on scripts in code/. Build via pinned-lab.sh REV BINARY or build.sh BINARY on HEAD.
 Use prefix.sh A B C, long.sh C D, buffers.sh D E GROUP, fit.sh D E F GROUP, loan.sh D F G GROUP.
 See STATE for revisions, groups and receipts. Feed comparisons to `python3 "$D/code/summary.py" FILE`.
-Cases are key / KiB (0 whole) / clients / requests. Latencies in µs. Rows give medians across runs.
-Signed loopback GETs check status, length and every byte. CPU, heap and syscall deltas include clients.
+Signed GETs check status, length and bytes. Cells show medians of per-run metrics including clients.
+Cases give key / KiB (0 whole) / clients / requests. Latencies in µs.
 Pack counters require tracing. Trace-off zeros are unmeasured. Scrub includes the last pass.
 Closed loop on a shared host. Store reopened, OS cache warm. No physical media or WAN inference.
-
-Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0008 to the pin
+Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0009 to the pin
 in order via `gzip -dc "$p" | git apply --index`. 0004 adds two measured test costs.
-For just 0003 or just 0005–0007 run `bash "$D/code/long-only.sh" cache` or use `loans`. Use `serial` for 0008.
+For just 0003 or just 0005–0007 run `bash "$D/code/long-only.sh" cache` or use `loans`. Use `serial` or `frames` for H or J.
 Redirect stdout to a diff. The script repoints the source map and checks application to the pin.
 Tests ran on the combined candidate. On newer trees merge cost metadata separately, regenerate
 the map and review DF145 paged lists, DF147 cache invalidation and DF151 export readers.
