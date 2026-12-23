@@ -284,6 +284,7 @@ func TestDF144FoldEquivalence(t *testing.T) {
 	for seed := range uint64(8) {
 		t.Run(fmt.Sprint(seed), func(t *testing.T) {
 			t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "")
+			t.Setenv("ZEROS3_JOURNAL_COMPACT", []string{"", "off", "put", ""}[seed%4]) // the payload forms of older stores
 			df144Small(t, []int64{2 << 20, 37, 200}[seed%3])
 			l := newDF144Load(t, seed)
 			runs := 0

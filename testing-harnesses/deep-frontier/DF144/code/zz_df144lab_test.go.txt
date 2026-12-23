@@ -1,0 +1,216 @@
+//go:build df144lab
+
+package main
+
+// Where the journal's bytes go, by workload. Copy to the root of a tree as
+// zz_df144lab_test.go (with zz_df144lab_full_test.go for the "full" arm) and run
+//   LAB_ARM=name LAB_W=append,overwrite,... LAB_N=120000 go test -tags df144lab -run DF144Lab -v .
+// Every operation is a real commit; after each LAB_PASS of them runs what the
+// maintenance pass runs for the journal: prune (when the workload retires
+// versions) and a seal at the automatic threshold.
+
+import (
+	"bytes"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// labFull, when set, replaces the policy after each seal.
+var (
+	labStart func(s *Store)
+	labFull  func(s *Store)
+)
+
+func labEnv(k string, d int) int {
+	if n, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return n
+	}
+	return d
+}
+
+func labAlloc(dir string) (n int64) {
+	filepath.Walk(dir, func(_ string, fi os.FileInfo, err error) error {
+		if err == nil {
+			n += fi.Sys().(*syscall.Stat_t).Blocks * 512
+		}
+		return nil
+	})
+	return n
+}
+
+func labCPU() time.Duration {
+	var u syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &u)
+	return time.Duration(u.Utime.Nano() + u.Stime.Nano())
+}
+
+func labIO() (n int64) {
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		if v, ok := strings.CutPrefix(l, "write_bytes: "); ok {
+			n, _ = strconv.ParseInt(v, 10, 64)
+		}
+	}
+	return n
+}
+
+func TestDF144Lab(t *testing.T) {
+	n, pass := labEnv("LAB_N", 120000), labEnv("LAB_PASS", 20000)
+	for _, w := range strings.Split(os.Getenv("LAB_W"), ",") {
+		labRun(t, w, n, pass)
+	}
+}
+
+func labRun(t *testing.T, w string, n, pass int) {
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if labStart != nil {
+		labStart(s)
+	}
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	const workers = 8
+	put := func(k string, i int) error {
+		_, err := s.PutObject("b", k, fmt.Appendf(nil, "%s %d", k, i), "application/json", nil)
+		return err
+	}
+	size := map[string]int64{}
+	var smu sync.Mutex
+	op := func(wk, i int, r *rand.Rand) error {
+		switch w {
+		case "append": // 16 streams, one record each time, a new object every 4000 records
+			k := fmt.Sprintf("logs/%d/%06d", (wk+workers*(i/workers%2))%16, i/64000)
+			smu.Lock()
+			off := size[k]
+			smu.Unlock()
+			b := fmt.Appendf(nil, "%d record of stream %s\n", i, k)
+			if off == 0 {
+				_, err := s.PutObject("b", k, b, "text/plain", nil)
+				if err != nil {
+					return err
+				}
+			} else if _, err := s.appendObject(appendRequest{bucket: "b", key: k, off: off, size: int64(len(b))}, bytes.NewReader(b)); err != nil {
+				return err
+			}
+			smu.Lock()
+			size[k] += int64(len(b))
+			smu.Unlock()
+			return nil
+		case "overwrite", "retain": // 2000 documents, over and over
+			return put(fmt.Sprintf("docs/%05d", r.IntN(250)*workers+wk), i)
+		case "queue": // each object lives for 100 operations of its worker
+			if j := i/workers - 100; j >= 0 && (i/workers)%2 == 1 {
+				return s.DeleteObject("b", fmt.Sprintf("q/%d/%09d", wk, j-1))
+			}
+			if (i/workers)%2 == 1 {
+				return nil
+			}
+			return put(fmt.Sprintf("q/%d/%09d", wk, i/workers), i)
+		case "half": // half new objects, half overwrites of 2000 others
+			if i/workers%2 == 0 {
+				return put(fmt.Sprintf("new/%09d", i), i)
+			}
+			return put(fmt.Sprintf("docs/%05d", r.IntN(250)*workers+wk), i)
+		case "insert":
+			return put(fmt.Sprintf("new/%09d", i), i)
+		}
+		panic(w)
+	}
+	var sealSec, sealCPU, peak float64
+	var maintWrites int64
+	t0 := time.Now()
+	var ingest time.Duration
+	var ingestCPU time.Duration
+	for done := 0; done < n; done += pass {
+		t1, c1 := time.Now(), labCPU()
+		var wg sync.WaitGroup
+		for wk := range workers {
+			wg.Go(func() {
+				r := rand.New(rand.NewPCG(uint64(done), uint64(wk)))
+				for i := done + wk; i < done+pass; i += workers {
+					if err := op(wk, i, r); err != nil {
+						t.Error(err)
+						return
+					}
+				}
+			})
+		}
+		wg.Wait()
+		ingest += time.Since(t1)
+		ingestCPU += labCPU() - c1
+		if w != "retain" {
+			s.maintPruneHistory(0)
+		}
+		before := labAlloc(filepath.Join(dir, "journal"))
+		c2, t2, w2 := labCPU(), time.Now(), labIO()
+		stop, top := make(chan struct{}), before
+		var pw sync.WaitGroup
+		pw.Go(func() {
+			for {
+				select {
+				case <-stop:
+					return
+				case <-time.After(2 * time.Millisecond):
+					top = max(top, labAlloc(filepath.Join(dir, "journal"))+labAlloc(filepath.Join(dir, "tmp")))
+				}
+			}
+		})
+		if _, err := s.maintainJournalSeal(sealMinBytes); err != nil {
+			t.Fatal(err)
+		}
+		if labFull != nil {
+			labFull(s)
+		}
+		close(stop)
+		pw.Wait()
+		sealSec += time.Since(t2).Seconds()
+		sealCPU += (labCPU() - c2).Seconds()
+		maintWrites += labIO() - w2
+		peak = max(peak, float64(top-before))
+	}
+	total := time.Since(t0)
+	logical := s.journal.writeOffset
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	jd := filepath.Join(dir, "journal")
+	hist, ckpt := labAlloc(filepath.Join(jd, "history")), labAlloc(filepath.Join(jd, "namespace-v4.zck"))
+	all := labAlloc(jd)
+	if os.Getenv("LAB_LS") != "" {
+		filepath.Walk(jd, func(p string, fi os.FileInfo, err error) error {
+			fmt.Printf("  %-60s size %10d allocated %10d\n", strings.TrimPrefix(p, jd), fi.Size(), fi.Sys().(*syscall.Stat_t).Blocks*512)
+			return nil
+		})
+	}
+	open := func(mode string) float64 {
+		os.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", mode)
+		best := 1e9
+		for range 3 {
+			t0 := time.Now()
+			s, err := OpenStore(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			best = min(best, time.Since(t0).Seconds()*1e3)
+			s.Close()
+		}
+		return best
+	}
+	replay, warm := open("off"), open("")
+	f := float64(n)
+	fmt.Printf("LAB %-6s %-9s n %d | journal B/op: logical %.1f settled %.1f = history %.1f + checkpoint %.1f + rest %.1f | headroom %.2f MB | seal: %.2f s, CPU %.2f s, wrote %.1f B/op | ingest %.1f s CPU %.1f s | open ms: checkpoint %.0f replay %.0f | total %.0f s\n",
+		os.Getenv("LAB_ARM"), w, n, float64(logical)/f, float64(all)/f, float64(hist)/f, float64(ckpt)/f, float64(all-hist-ckpt)/f, peak/1e6,
+		sealSec, sealCPU, float64(maintWrites)/f, ingest.Seconds(), ingestCPU.Seconds(), warm, replay, total.Seconds())
+}
