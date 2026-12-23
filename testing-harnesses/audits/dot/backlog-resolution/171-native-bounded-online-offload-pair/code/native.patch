@@ -1,0 +1,319 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -126,34 +126,34 @@
+ //    56381    Physical tiers: status and pack movement (`zeros3 tier`)
+ //    56894    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    58155    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    62590    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    65886    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    66868    Delta sync client, credentials, and parallel transfer
+-//    71504    Bulk logical-chunk transport (v2)
+-//    72445    Recursive directory sync
+-//    73404    Remote replication (`zeros3 replicate`)
+-//    74785    Peer-assisted corruption repair (`zeros3 repair`)
+-//    75760    Namespace (prefix/bucket) replication
+-//    78691    Copy-on-write namespace fork (`zeros3 fork`)
+-//    78899    Snapshots and restore
+-//    81455    Structural diff and inspect (introspection)
+-//    84111    Portable snapshot bundles (`zeros3 bundle`)
+-//    85955    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    86835    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   106918    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   120998    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   129584    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   130681    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   131820    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   133257    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   134494    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   135949    Verified decoded-window cache (B9)
+-//   138722    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   140067    Windowed and estimated similarity deltas (extracted dcore)
+-//   142747    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   150933    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   157205    CLI dispatch, HTTP server/startup, and main
+-//   177881    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    62938    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    66234    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    67216    Delta sync client, credentials, and parallel transfer
++//    71852    Bulk logical-chunk transport (v2)
++//    72793    Recursive directory sync
++//    73752    Remote replication (`zeros3 replicate`)
++//    75133    Peer-assisted corruption repair (`zeros3 repair`)
++//    76108    Namespace (prefix/bucket) replication
++//    79039    Copy-on-write namespace fork (`zeros3 fork`)
++//    79247    Snapshots and restore
++//    81803    Structural diff and inspect (introspection)
++//    84459    Portable snapshot bundles (`zeros3 bundle`)
++//    86303    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    87183    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   107266    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   121346    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   129932    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   131029    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   132168    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   133605    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   134842    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   136297    Verified decoded-window cache (B9)
++//   139070    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   140415    Windowed and estimated similarity deltas (extracted dcore)
++//   143095    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   151281    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   157553    CLI dispatch, HTTP server/startup, and main
++//   178229    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -61643,7 +61643,7 @@
+ 		return rep, err
+ 	}
+ 	before := rs.snapshot()
+-	for _, g := range groups {
++	for i := 0; i < len(groups); {
+ 		if err := ctx.Err(); err != nil {
+ 			return rep, err
+ 		}
+@@ -61655,7 +61655,17 @@
+ 			}
+ 			l.release()
+ 		}
+-		size, verified, stubs, err := s.offloadObject(ctx, rs, g, opt.online)
++		if opt.online && remoteOffloadPipeline && i+1 < len(groups) &&
++			offloadPipelineEligible(groups[i]) && offloadPipelineEligible(groups[i+1]) {
++			err := s.offloadPair(ctx, rs, groups[i], groups[i+1], &rep)
++			rep.Remote = remoteStatsDelta(rs.snapshot(), before)
++			if err != nil {
++				return rep, err
++			}
++			i += 2
++			continue
++		}
++		size, verified, stubs, err := s.offloadObject(ctx, rs, groups[i], opt.online)
+ 		rep.ObjectBytes += size
+ 		rep.VerifyBytes += verified
+ 		rep.StubBytes += stubs
+@@ -61663,10 +61673,114 @@
+ 		if err != nil {
+ 			return rep, err
+ 		}
++		i++
+ 	}
+ 	return rep, nil
+ }
+ 
++// remoteOffloadPipeline bounds the online overlap to one adjacent small
++// object. A multipart uploader already has its own independent part window.
++var remoteOffloadPipeline = true // sequential control for measurements
++
++func offloadPipelineEligible(g []offloadMember) bool {
++	// Two default-sized bundles use at most roughly one multipart part's
++	// worth of upload buffers; bound the number of open local pack files too.
++	if len(g) == 0 || len(g) > 64 {
++		return false
++	}
++	var n int64
++	for _, m := range g {
++		if m.info.size <= 0 || m.info.size > (8<<20)-n {
++			return false
++		}
++		n += m.info.size
++	}
++	return true
++}
++
++// offloadPair uploads and checks at most two small objects concurrently, but
++// commits their stubs in the original order under the normal reader lease.
++// On an error, cancel and join the other stage; an already uploaded object
++// with no sidecar is left to the existing remote grace. Counts include the
++// speculative stage's actual work. No goroutine or source descriptor escapes.
++func (s *Store) offloadPair(ctx context.Context, rs *remoteStore, first, second []offloadMember, rep *RemoteOffloadReport) error {
++	// The caller checked the lease for first; check for the second before
++	// starting either upload. Publication independently rechecks each lease.
++	l := s.tryReaderLease()
++	if l == nil {
++		return errOffloadShared
++	}
++	l.release()
++	ctx, cancel := context.WithCancel(ctx)
++	type receipt struct {
++		p              *remoteOffloadPrepared
++		size, verified int64
++		err            error
++		panicValue     any
++	}
++	next := make(chan receipt, 1)
++	go func() {
++		var r receipt
++		defer func() {
++			r.panicValue = recover()
++			next <- r
++		}()
++		r.p, r.size, r.verified, r.err = s.stageOffloadObject(ctx, rs, second)
++	}()
++	taken := false
++	account := func(n, v int64) {
++		rep.ObjectBytes += n
++		rep.VerifyBytes += v
++	}
++	defer func() {
++		panicValue := recover()
++		cancel()
++		if !taken {
++			r := <-next
++			account(r.size, r.verified)
++			if r.p != nil {
++				r.p.close()
++			}
++			if panicValue == nil {
++				panicValue = r.panicValue
++			}
++		}
++		if panicValue != nil {
++			panic(panicValue)
++		}
++	}()
++	p, n, v, err := s.stageOffloadObject(ctx, rs, first)
++	account(n, v)
++	if err != nil {
++		return err
++	}
++	if err := ctx.Err(); err != nil {
++		p.close()
++		return err
++	}
++	_, _, z, err := s.publishOffloadObject(p, true)
++	rep.StubBytes += z
++	if err != nil {
++		return err
++	}
++	r := <-next
++	taken = true
++	account(r.size, r.verified)
++	if r.panicValue != nil {
++		panic(r.panicValue)
++	}
++	if r.err != nil {
++		return r.err
++	}
++	if err := ctx.Err(); err != nil {
++		r.p.close()
++		return err
++	}
++	_, _, z, err = s.publishOffloadObject(r.p, true)
++	rep.StubBytes += z
++	return err
++}
++
+ // errOffloadShared defers an online offload while another process holds the
+ // store open: its view would not know the new stubs.
+ var errOffloadShared = errors.New("remote offload: a shared opener holds the reader lease; deferred")
+@@ -61684,19 +61798,46 @@
+ 
+ // offloadObject uploads one group as one object, verifies it, and publishes
+ // each member's sidecar and stub.
++// remoteOffloadPrepared owns the local files of a fully verified upload until
++// ordered stub publication or abandonment. A remote object abandoned before
++// publication is an ordinary unregistered object subject to the grace period.
++type remoteOffloadPrepared struct {
++	files    []*os.File
++	members  []remoteBundleMember
++	g        []offloadMember
++	size     int64
++	sum, key string
++}
++
++func (p *remoteOffloadPrepared) close() {
++	for _, f := range p.files {
++		f.Close()
++	}
++}
++
+ func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool) (size, verified, stubs int64, err error) {
++	p, size, verified, err := s.stageOffloadObject(ctx, rs, g)
++	if err != nil {
++		return size, verified, 0, err
++	}
++	return s.publishOffloadObject(p, online)
++}
++
++func (s *Store) stageOffloadObject(ctx context.Context, rs *remoteStore, g []offloadMember) (p *remoteOffloadPrepared, size, verified int64, err error) {
+ 	var readers []io.Reader
+ 	var files []*os.File
+ 	defer func() {
+-		for _, f := range files {
+-			f.Close()
++		if p == nil {
++			for _, f := range files {
++				f.Close()
++			}
+ 		}
+ 	}()
+ 	members := make([]remoteBundleMember, len(g))
+ 	for i, m := range g {
+ 		f, err := os.Open(m.info.path)
+ 		if err != nil {
+-			return 0, 0, 0, err
++			return nil, 0, 0, err
+ 		}
+ 		files = append(files, f)
+ 		readers = append(readers, io.NewSectionReader(f, 0, m.info.size))
+@@ -61706,7 +61847,7 @@
+ 	if len(g) > 1 {
+ 		trailer, err := json.Marshal(remoteBundleTrailer{Members: members})
+ 		if err != nil {
+-			return 0, 0, 0, err
++			return nil, 0, 0, err
+ 		}
+ 		trailer = binary.LittleEndian.AppendUint64(trailer, uint64(len(trailer)))
+ 		trailer = append(trailer, remoteBundleMagic...)
+@@ -61716,7 +61857,7 @@
+ 	// The object's SHA-256 names a bundle; a single pack keeps its id.
+ 	h := sha256.New()
+ 	if _, err := io.Copy(h, io.MultiReader(readers...)); err != nil {
+-		return size, 0, 0, err
++		return nil, size, 0, err
+ 	}
+ 	sum := hex.EncodeToString(h.Sum(nil))
+ 	key := "packs/" + g[0].info.id + packFileSuffix
+@@ -61728,22 +61869,29 @@
+ 	}
+ 	fireTestHook(hookRemoteBeforeUpload)
+ 	if err := rs.upload(ctx, key, io.MultiReader(readers...), size); err != nil {
+-		return size, 0, 0, err
++		return nil, size, 0, err
+ 	}
+ 	fireTestHook(hookRemoteAfterUpload)
+ 	// Verification reads the stored object back; neither the ETag nor the
+ 	// endpoint's own checksum stands in for it.
+ 	if got, err := rs.head(ctx, key); err != nil || got != size {
+-		return size, 0, 0, fmt.Errorf("remote: %s is %d bytes after upload, want %d (%v)", key, got, size, err)
++		return nil, size, 0, fmt.Errorf("remote: %s is %d bytes after upload, want %d (%v)", key, got, size, err)
+ 	}
+ 	var vh hash.Hash
+ 	if err := rs.stream(ctx, key, size, func() io.Writer { vh = sha256.New(); return vh }); err != nil {
+-		return size, size, 0, err
++		return nil, size, size, err
+ 	}
+ 	if hex.EncodeToString(vh.Sum(nil)) != sum {
+-		return size, size, 0, fmt.Errorf("remote: %s read back with a different SHA-256; nothing was published", key)
++		return nil, size, size, fmt.Errorf("remote: %s read back with a different SHA-256; nothing was published", key)
+ 	}
+ 	fireTestHook(hookRemoteVerified)
++	return &remoteOffloadPrepared{files: files, members: members, g: g, size: size, sum: sum, key: key}, size, size, nil
++}
++
++func (s *Store) publishOffloadObject(p *remoteOffloadPrepared, online bool) (size, verified, stubs int64, err error) {
++	defer p.close()
++	files, members, g, size, sum, key := p.files, p.members, p.g, p.size, p.sum, p.key
++
+ 	if online {
+ 		lease := s.tryReaderLease()
+ 		if lease == nil {
+@@ -127755,7 +127903,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5d462662c5a0e4b96242ccfe8cd5674a7346d30eef6da3a90aac7bd730b8f622"
++const rgProducerSource = "2fb965b0ffe3d16fafbe478571b054bc299227a80986fb023046d630a232b7c8"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,18 @@
+# 171: Native bounded small online-offload pair
+
+F23-I008, independent on exact DF139 owner 8c8941471b643db3f833a6246fb3f0795041c396 and engine 93e4d6b121baf1c85a95bea369802a5ec3e09c7c. Unit168's native stage+publication split showed substantial shaped-link benefit. This implementation preserves original upload and complete SHA-256 readback before any stub, preserves the original sidecar/index/stub/reader-lease sequence, and overlaps exactly two SMALL adjacent online groups, each at most 8MiB pack bytes and 64 source pack descriptors. This keeps each within ordinary single-PUT buffering plus its bounded trailer; larger/multipart groups, single groups and offline operation remain sequential. No new user format or flag. Existing group and pass-byte admission unchanged.
+
+The native pair stages the second object during the first, publishes strictly in original order, rechecks reader lease separately on each publication, cancels and joins the other stage on failure, closes its still-local sources and preserves the normal grace for a fully uploaded but unregistered object. At most one speculative follow-on object can have been uploaded beyond the last published prefix. Report records both stages' work, exact remote counters, and only actual stubs. No weakening of digest or content verification. Both the normal sequential wrapper and concurrent path use the same exact split phases; local files are closed on error and panic.
+
+Actual native remoteOffload with eight distinct rooted cold packs, four two-pack objects, all native metadata/owner/grouping checks, owned local S3 with 80ms latency, shaped 100 and1000Mbit up/down and two rotations per lane. Compared native sequential control vs automatic bounded pair, not just the unit168 prototype.
+
+| Shaped rate | Serial median wall | Native pair median wall | Process CPU serial→pair |
+|---|---:|---:|---:|
+| 100 Mbit | 5.516s | 4.338s | 1.414→1.289s |
+| 1000 Mbit | 2.522s | 1.930s | 0.748→0.874s |
+
+Wall -21.4%/-23.5%. Equal 16,796,204 uploaded and fully verified bytes; 17,320,620 total GET bytes incl stub/index verification, 12 GET/4 PUT/4 HEAD and 98,304 allocated stub bytes. Native normal reopen: all eight packs compared by complete SHA, actual rooted whole-object reads and Verify(true), plus actual recall exact. No external provider throughput claim; controlled owned-loopback shaped link.
+
+Failure coverage on actual live-root packs with native pipeline default: first upload failure leaves all four packs local; second failure publishes only the original first pack and leaves all later ones local; shared reader lease refuses before upload; cancellation after a completed proof leaves no published stubs. All prior acknowledged roots remain exact and full pack read/deep verify pass after reopening. Bound tests refuse empty/large groups or >64 descriptors. In error outputs ObjectBytes/VerifyBytes retain legacy attempted-phase semantics (the native stage may return recorded object size even when the GET was interrupted); actual remote counters and actual published stubs separately recorded. No false claim of completed proof in failed lanes.
+
+Accepted independently: ordinary bounded paired integration and all four failure/eligibility controls passed; strict retire-all failure/eligibility passed; focused race on those controls and one successful 1Gbit pair passed. Compiled producer identity and source map regenerated with exact owner helper, independent replay blob 4fb50e3e78daf5621b93b8198619b45fb5b25286. Reproduce Go1.27, GOMAXPROCS=2, ZEROS3_LZRC131_ROOT, TestBacklogOffload171/Failures/Eligibility (code here). No full campaign gate or cumulative integration.

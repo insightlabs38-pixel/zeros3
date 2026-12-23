@@ -1,0 +1,42 @@
+=== RUN   TestBacklogOffload171
+=== RUN   TestBacklogOffload171/100/0/false
+    zeros3_backlog_offload171_test.go:309: mbit=100 rep=0 pipeline=false wall=5.328556864s CPU=1.197037s bytes=16796204 verified=16796204 GETs=12 GETbytes=17320620 PUTs=4 HEADs=4 stubs=98304
+=== RUN   TestBacklogOffload171/100/0/true
+    zeros3_backlog_offload171_test.go:309: mbit=100 rep=0 pipeline=true wall=4.341181797s CPU=1.336042s bytes=16796204 verified=16796204 GETs=12 GETbytes=17320620 PUTs=4 HEADs=4 stubs=98304
+=== RUN   TestBacklogOffload171/100/1/true
+    zeros3_backlog_offload171_test.go:309: mbit=100 rep=1 pipeline=true wall=4.333882556s CPU=1.241083s bytes=16796204 verified=16796204 GETs=12 GETbytes=17320620 PUTs=4 HEADs=4 stubs=98304
+=== RUN   TestBacklogOffload171/100/1/false
+    zeros3_backlog_offload171_test.go:309: mbit=100 rep=1 pipeline=false wall=5.70345389s CPU=1.630185s bytes=16796204 verified=16796204 GETs=12 GETbytes=17320620 PUTs=4 HEADs=4 stubs=98304
+=== RUN   TestBacklogOffload171/1000/0/false
+    zeros3_backlog_offload171_test.go:309: mbit=1000 rep=0 pipeline=false wall=2.547212237s CPU=779.316ms bytes=16796204 verified=16796204 GETs=12 GETbytes=17320620 PUTs=4 HEADs=4 stubs=98304
+=== RUN   TestBacklogOffload171/1000/0/true
+    zeros3_backlog_offload171_test.go:309: mbit=1000 rep=0 pipeline=true wall=1.972025228s CPU=948.027ms bytes=16796204 verified=16796204 GETs=12 GETbytes=17320620 PUTs=4 HEADs=4 stubs=98304
+=== RUN   TestBacklogOffload171/1000/1/true
+    zeros3_backlog_offload171_test.go:309: mbit=1000 rep=1 pipeline=true wall=1.888686093s CPU=800.241ms bytes=16796204 verified=16796204 GETs=12 GETbytes=17320620 PUTs=4 HEADs=4 stubs=98304
+=== RUN   TestBacklogOffload171/1000/1/false
+    zeros3_backlog_offload171_test.go:309: mbit=1000 rep=1 pipeline=false wall=2.497078847s CPU=715.759ms bytes=16796204 verified=16796204 GETs=12 GETbytes=17320620 PUTs=4 HEADs=4 stubs=98304
+--- PASS: TestBacklogOffload171 (31.90s)
+    --- PASS: TestBacklogOffload171/100/0/false (5.77s)
+    --- PASS: TestBacklogOffload171/100/0/true (4.76s)
+    --- PASS: TestBacklogOffload171/100/1/true (4.68s)
+    --- PASS: TestBacklogOffload171/100/1/false (6.13s)
+    --- PASS: TestBacklogOffload171/1000/0/false (2.93s)
+    --- PASS: TestBacklogOffload171/1000/0/true (2.33s)
+    --- PASS: TestBacklogOffload171/1000/1/true (2.32s)
+    --- PASS: TestBacklogOffload171/1000/1/false (2.99s)
+=== RUN   TestBacklogOffload171Failures
+=== RUN   TestBacklogOffload171Failures/first-upload
+    zeros3_backlog_offload171_test.go:364: mode=first-upload error=remote put packs/33c54b7931364e37c66378b0ce878f9574187de86db5d61c75a6409e3a6a2ad8.pack: status 400: controlled local fixture failure PUTs=0 GETs=0 bytes=4198816 verified=0 stub_allocated=0
+=== RUN   TestBacklogOffload171Failures/second-upload
+    zeros3_backlog_offload171_test.go:364: mode=second-upload error=remote put packs/6a1921db8e6fb1041fb5c764f509bbd1f8572e7d83b2fab8ab37133e04749b1b.pack: status 400: controlled local fixture failure PUTs=1 GETs=2 bytes=4198816 verified=2099408 stub_allocated=12288
+=== RUN   TestBacklogOffload171Failures/shared-opener
+=== RUN   TestBacklogOffload171Failures/canceled-after-proof
+    zeros3_backlog_offload171_test.go:364: mode=canceled-after-proof error=context canceled PUTs=2 GETs=1 bytes=4198816 verified=4198816 stub_allocated=0
+--- PASS: TestBacklogOffload171Failures (0.81s)
+    --- PASS: TestBacklogOffload171Failures/first-upload (0.21s)
+    --- PASS: TestBacklogOffload171Failures/second-upload (0.20s)
+    --- PASS: TestBacklogOffload171Failures/shared-opener (0.16s)
+    --- PASS: TestBacklogOffload171Failures/canceled-after-proof (0.25s)
+=== RUN   TestBacklogOffload171Eligibility
+--- PASS: TestBacklogOffload171Eligibility (0.00s)
+PASS

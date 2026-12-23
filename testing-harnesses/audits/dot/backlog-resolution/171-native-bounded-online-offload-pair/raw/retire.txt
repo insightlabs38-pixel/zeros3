@@ -1,0 +1,16 @@
+=== RUN   TestBacklogOffload171Failures
+=== RUN   TestBacklogOffload171Failures/first-upload
+    zeros3_backlog_offload171_test.go:364: mode=first-upload error=remote put packs/33c54b7931364e37c66378b0ce878f9574187de86db5d61c75a6409e3a6a2ad8.pack: status 400: controlled local fixture failure PUTs=0 GETs=0 bytes=4198816 verified=0 stub_allocated=0
+=== RUN   TestBacklogOffload171Failures/second-upload
+    zeros3_backlog_offload171_test.go:364: mode=second-upload error=remote put packs/6a1921db8e6fb1041fb5c764f509bbd1f8572e7d83b2fab8ab37133e04749b1b.pack: status 400: controlled local fixture failure PUTs=1 GETs=2 bytes=4198816 verified=2099408 stub_allocated=12288
+=== RUN   TestBacklogOffload171Failures/shared-opener
+=== RUN   TestBacklogOffload171Failures/canceled-after-proof
+    zeros3_backlog_offload171_test.go:364: mode=canceled-after-proof error=context canceled PUTs=2 GETs=1 bytes=4198816 verified=4198816 stub_allocated=0
+--- PASS: TestBacklogOffload171Failures (0.79s)
+    --- PASS: TestBacklogOffload171Failures/first-upload (0.21s)
+    --- PASS: TestBacklogOffload171Failures/second-upload (0.23s)
+    --- PASS: TestBacklogOffload171Failures/shared-opener (0.15s)
+    --- PASS: TestBacklogOffload171Failures/canceled-after-proof (0.21s)
+=== RUN   TestBacklogOffload171Eligibility
+--- PASS: TestBacklogOffload171Eligibility (0.00s)
+PASS
