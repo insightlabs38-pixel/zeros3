@@ -1,0 +1,10 @@
+=== RUN   TestBacklogCopy141
+    zeros3_backlog_copy141_test.go:206: literal target=12596048 uploaded=12596048 readback=12596048 CPU=127.037ms wall=85.288495ms native_id=1b7194e2e48715a8af6cd0abd0ddd286ea402396fafe91f63546d2b8db2cad21
+    zeros3_backlog_copy141_test.go:260: copy source=16794704 target=12596048 copied=12586000 literal_uploaded=10048 readback=12596048 CPU=133.348ms wall=98.010472ms native_id=1b7194e2e48715a8af6cd0abd0ddd286ea402396fafe91f63546d2b8db2cad21
+    zeros3_backlog_copy141_test.go:273: geometry actual-two-runs target=12596048 copyable=12586000 literal=10048
+    zeros3_backlog_copy141_test.go:273: geometry leading-dead-two-runs target=12596048 copyable=6292992 literal=6303056
+    zeros3_backlog_copy141_test.go:273: geometry fragmented-75pct target=12596048 copyable=0 literal=12596048
+    zeros3_backlog_copy141_test.go:273: geometry three-long-runs target=15745040 copyable=15732496 literal=12544
+    zeros3_backlog_copy141_test.go:273: geometry tail-only target=8397392 copyable=0 literal=8397392
+--- PASS: TestBacklogCopy141 (0.65s)
+PASS

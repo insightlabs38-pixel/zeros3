@@ -1,0 +1,13 @@
+=== RUN   TestBacklogHeat93
+    zeros3_backlog_heat93_test.go:74: open wholetrace47/corpus/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt: no such file or directory
+--- FAIL: TestBacklogHeat93 (0.00s)
+=== RUN   TestBacklogCopy141
+    zeros3_backlog_copy141_test.go:206: literal target=12596048 uploaded=12596048 readback=12596048 CPU=147.69ms wall=102.870732ms native_id=1b7194e2e48715a8af6cd0abd0ddd286ea402396fafe91f63546d2b8db2cad21
+    zeros3_backlog_copy141_test.go:260: copy source=16794704 target=12596048 copied=12586000 literal_uploaded=10048 readback=12596048 CPU=137.409ms wall=101.739935ms native_id=1b7194e2e48715a8af6cd0abd0ddd286ea402396fafe91f63546d2b8db2cad21
+    zeros3_backlog_copy141_test.go:273: geometry actual-two-runs target=12596048 copyable=12586000 literal=10048
+    zeros3_backlog_copy141_test.go:273: geometry leading-dead-two-runs target=12596048 copyable=6292992 literal=6303056
+    zeros3_backlog_copy141_test.go:273: geometry fragmented-75pct target=12596048 copyable=0 literal=12596048
+    zeros3_backlog_copy141_test.go:273: geometry three-long-runs target=15745040 copyable=15732496 literal=12544
+    zeros3_backlog_copy141_test.go:273: geometry tail-only target=8397392 copyable=0 literal=8397392
+--- PASS: TestBacklogCopy141 (0.52s)
+FAIL
