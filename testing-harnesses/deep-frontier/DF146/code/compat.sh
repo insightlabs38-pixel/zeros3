@@ -17,16 +17,16 @@ start "$NEW"; echo "killed, restarted, again: $(put $A k one)"; echo "another bo
 start "$OLD"; echo "old server ignores the ID: $(put $B old one)"
 echo "old server overwrites the new one's object: $(put $B k three)"
 "$NEW" operation status $E s3://b/k $A; echo "status against the old server rc $?"
-head -c 300000 /dev/urandom >"$W/f"; "$NEW" sync $E "$W/f" s3://b/f -operation-id $C; echo "sync -operation-id against the old server rc $?"
+head -c 300000 /dev/urandom >"$W/f"; "$NEW" sync $E -operation-id $C "$W/f" s3://b/f; echo "sync -operation-id against the old server rc $?"
 "$NEW" sync $E "$W/f" s3://b/f >/dev/null; echo "plain sync against the old server rc $?"
 "$NEW" append $E -operation-id $D "$W/f" s3://b/log; echo "append -operation-id against the old server rc $?"
-"$NEW" snapshot create $E -bucket b -retry-id $D; echo "snapshot -retry-id against the old server rc $?"
+"$NEW" snapshot create $E -retry-id $D s3://b; echo "snapshot -retry-id against the old server rc $?"
 stop
 for c in "gc -apply" compact "repack -apply -recompress"; do "$OLD" ${c%% *} -store "$S" $(echo "$c" | cut -s -d' ' -f2-) >/dev/null; echo "old $c rc $?"; done
 start "$NEW"; echo "new again, after the old server's overwrite and maintenance: $(put $A k one)"; req "http://127.0.0.1:$P/b/k" >/dev/null; echo "object: $(cat "$W/b")"
-"$NEW" sync $E -operation-id $C "$W/f" s3://b/g; "$NEW" sync $E -operation-id $C "$W/f" s3://b/g; echo "sync twice rc $?"
+"$NEW" sync $E -operation-id $C "$W/f" s3://b/g | tail -1; "$NEW" sync $E -operation-id $C "$W/f" s3://b/g | tail -1; echo "sync twice rc $?"
 "$NEW" append $E -operation-id $D -batch-bytes 50000 "$W/f" s3://b/log; "$NEW" append $E -operation-id $D -batch-bytes 50000 "$W/f" s3://b/log; echo "append twice rc $?"
 req "http://127.0.0.1:$P/b/log" >/dev/null; cmp "$W/b" "$W/f" && echo "log holds the input once"
 "$NEW" operation status $E s3://b/k $A; "$NEW" operation status $E s3://b/k $F
-"$NEW" snapshot create $E -bucket b -retry-id $F; "$NEW" snapshot create $E -bucket b -retry-id $F; "$NEW" snapshot list $E
+"$NEW" snapshot create $E -retry-id $F s3://b; "$NEW" snapshot create $E -retry-id $F s3://b; "$NEW" snapshot list $E
 stop; "$NEW" verify -store "$S" -deep >/dev/null; echo "new verify -deep rc $?"; "$OLD" verify -store "$S" -deep >/dev/null; echo "old verify -deep rc $?"

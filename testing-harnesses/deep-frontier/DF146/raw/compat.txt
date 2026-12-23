@@ -1,0 +1,61 @@
+# DF146 compatibility, both directions: old = pin f668c492, new = this engine
+new server, first: 200 applied
+killed, restarted, again: 200 replayed
+another body: 400 
+old verify -deep rc 0
+old server ignores the ID: 200 
+old server overwrites the new one's object: 200 
+zeros3: operation status: 404 {"code":"UnknownOperation","message":"unknown ZeroS3 sync extension operation"}
+status against the old server rc 1
+zeros3: sync failed: sync: the server does not announce operation receipts (operation_window_seconds); it would ignore the operation ID, so nothing was sent
+sync -operation-id against the old server rc 1
+plain sync against the old server rc 0
+zeros3: append: the server does not announce operation receipts (operation_window_seconds); it would ignore the operation ID, so nothing was sent
+append -operation-id against the old server rc 1
+zeros3: snapshot create failed: snapshot create ID 01a2a18c-9810-7333-93f8-8560addb8198 failed: status 404: {"code":"UnknownOperation","message":"unknown ZeroS3 sync extension operation"}
+zeros3: run again with -retry-id 01a2a18c-9810-7333-93f8-8560addb8198 to find or make that one snapshot
+snapshot -retry-id against the old server rc 1
+old gc -apply rc 0
+old compact rc 0
+old repack -apply -recompress rc 0
+new again, after the old server's overwrite and maintenance: 200 replayed
+object: three
+Reuse:               100.0%
+Reuse:               100.0%
+sync twice rc 0
+appended 300000 bytes to s3://b/log in 6 requests: size 300000, ETag "04f73d3da6f675b089a13a8f912bc65f"
+appended 300000 bytes to s3://b/log in 6 requests: size 300000, ETag "04f73d3da6f675b089a13a8f912bc65f"
+6 of the requests were applied by an earlier run of operation 01a2a18c-9810-7333-93f8-8560addb8198
+append twice rc 0
+log holds the input once
+{
+  "bucket": "b",
+  "key": "k",
+  "operation_id": "01a2a18c-97f8-754c-b1ed-33b7872fd2f3",
+  "state": "applied",
+  "version_id": "01a2a18c-9865-7a80-9a01-594984d6e1e0",
+  "etag": "f97c5d29941bfb1b2fdab0874906ab82",
+  "size": 3,
+  "content_type": "application/x-www-form-urlencoded",
+  "committed_at": "2026-12-23T06:17:55.557Z"
+}
+{
+  "bucket": "b",
+  "key": "k",
+  "operation_id": "01a2a18c-9816-75f6-abf6-978fecae72f2",
+  "state": "not-applied"
+}
+Snapshot:           01a2a18c-9816-75f6-abf6-978fecae72f2
+Created:            2026-12-23T06:17:56Z
+Source:             b/
+Objects:            5
+Logical bytes:      878.91 KiB
+Snapshot:           01a2a18c-9816-75f6-abf6-978fecae72f2
+Created:            2026-12-23T06:17:56Z
+Source:             b/
+Objects:            5
+Logical bytes:      878.91 KiB
+ID                                    CREATED                   SOURCE                       OBJECTS       LOGICAL
+01a2a18c-9816-75f6-abf6-978fecae72f2  2026-12-23T06:17:56Z      b/                                 5    878.91 KiB
+new verify -deep rc 0
+old verify -deep rc 0

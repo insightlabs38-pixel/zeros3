@@ -6,3 +6,6 @@
   DF140_DF141_DF142_DF143_INTEGRATED, all leases released), engine blob 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a.
 - Predecessor slot DF142 is READY (1beb62bf), released and integrated in the pin. No recovery was needed.
 - Next: trace publication, acknowledgement, retry and restart paths; choose the receipt mechanism.
+- 06:12Z: design chosen and implemented (receipt = the mutation's own journal UUID, zeros3.go section 10a-ter), tests zeros3_df146_test.go and
+  zeros3_df146_snapshot_test.go, docs written. First held-out run found an O(versions) lookup, fixed; confirmation run on a second set.
+- Left: affected tests in both storage modes, race, compat script, source map and producer stamp, README, READY push.
