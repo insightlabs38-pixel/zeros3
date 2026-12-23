@@ -1,0 +1,111 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53805,6 +53805,13 @@
+ 	drafts    rgPlanDrafts // of the running slice (one at a time)
+ 	deferrals int          // consecutive slices the work budget cut short
+ 	st        OptSchedStatus
++	// A disposable minimum under mu; no change to pending ownership or take.
++	dueValid               bool
++	dueMin                 *optFamily
++	dueAt                  time.Time
++	dueSettle, dueMaxDelay time.Duration
++	dueAll                 *optFamily
++	dueFamilies            int
+ 	// DF41: outside records that held back a slice's plan, with the families they held back. A pass
+ 	// that collects one makes its families due again (release).
+ 	blocked map[[32]byte][]optScope
+@@ -53870,6 +53877,7 @@
+ 	if q.all == nil {
+ 		now := q.now()
+ 		q.all = &optFamily{first: now, last: now}
++		q.dueValid = false
+ 		q.st.Sweeps++
+ 		q.wake()
+ 	}
+@@ -53896,6 +53904,7 @@
+ 	q.s = s
+ 	now := q.now()
+ 	q.all = &optFamily{first: now, last: now}
++	q.dueValid = false
+ 	q.mu.Unlock()
+ 	s.optQ.Store(q)
+ }
+@@ -53905,6 +53914,7 @@
+ 	q.mu.Lock()
+ 	defer q.mu.Unlock()
+ 	now := q.now()
++	q.dueValid = q.dueValid && q.dueSettle == q.settle && q.dueMaxDelay == q.maxDelay && q.dueAll == q.all && q.dueFamilies == len(q.fams)
+ 	f := q.fams[sc]
+ 	if f == nil {
+ 		if len(q.fams) >= q.limit {
+@@ -53915,6 +53925,16 @@
+ 		defer q.wake()
+ 	}
+ 	f.last, f.bytes = now, f.bytes+n
++	if q.dueValid {
++		at := f.dueAt(q.settle, q.maxDelay)
++		if q.dueMin == f && at.After(q.dueAt) {
++			// A later minimum can expose any other pending family.
++			q.dueValid = false
++		} else if q.dueMin == nil || at.Before(q.dueAt) {
++			q.dueMin, q.dueAt = f, at
++		}
++		q.dueFamilies = len(q.fams)
++	}
+ 	if q.running {
+ 		if f.since.IsZero() {
+ 			f.since = now
+@@ -53986,6 +54006,7 @@
+ 
+ // collapse merges the table into the whole-store entry. Held: mu.
+ func (q *optSched) collapse() {
++	q.dueValid = false
+ 	q.st.Overflows++
+ 	for _, f := range q.fams {
+ 		q.all = mergeOptFamily(q.all, f)
+@@ -54016,18 +54037,26 @@
+ func (q *optSched) nextDue() (time.Time, bool) {
+ 	q.mu.Lock()
+ 	defer q.mu.Unlock()
+-	var at time.Time
+-	found := false
+-	consider := func(f *optFamily) {
+-		if t := f.dueAt(q.settle, q.maxDelay); !found || t.Before(at) {
+-			at, found = t, true
++	if !q.dueValid || q.dueSettle != q.settle || q.dueMaxDelay != q.maxDelay || q.dueAll != q.all || q.dueFamilies != len(q.fams) {
++		q.dueMin = nil
++		consider := func(f *optFamily) {
++			if t := f.dueAt(q.settle, q.maxDelay); q.dueMin == nil || t.Before(q.dueAt) {
++				q.dueMin, q.dueAt = f, t
++			}
+ 		}
+-	}
+-	if q.all != nil {
+-		consider(q.all)
+-	}
+-	for _, f := range q.fams {
+-		consider(f)
++		if q.all != nil {
++			consider(q.all)
++		}
++		for _, f := range q.fams {
++			consider(f)
++		}
++		q.dueValid = true
++		q.dueSettle, q.dueMaxDelay = q.settle, q.maxDelay
++		q.dueAll, q.dueFamilies = q.all, len(q.fams)
++	}
++	at, found := q.dueAt, q.dueMin != nil
++	if !found {
++		at = time.Time{}
+ 	}
+ 	if found && at.Before(q.notBefore) {
+ 		at = q.notBefore
+@@ -54099,6 +54128,7 @@
+ func (q *optSched) finish(scopes []optScope, whole bool, out optOutcome, took time.Duration, rep *OptSliceReport) {
+ 	q.mu.Lock()
+ 	defer q.mu.Unlock()
++	q.dueValid = false
+ 	q.running = false
+ 	q.st.Slices++
+ 	q.st.Last = rep

@@ -1,0 +1,38 @@
+=== RUN   TestBacklogSched97Exact
+    zeros3_backlog_sched97_test.go:88: 20000 deterministic updates, overflow, backward clock, policy changes and slice outcomes matched exact independent scan
+--- PASS: TestBacklogSched97Exact (0.03s)
+=== RUN   TestBacklogSched97Native
+=== RUN   TestBacklogSched97Native/64
+    zeros3_backlog_sched97_test.go:187: scope=64 lane=new writes=64 wall=11.307487ms cpu=20.33ms p50=289.797µs p95=786.577µs p99=5.250379ms due_calls=58 pending_rows=1974 due_wall=136.982µs
+    zeros3_backlog_sched97_test.go:187: scope=64 lane=existing writes=64 wall=5.073167ms cpu=9.176ms p50=225.435µs p95=602.77µs p99=710.087µs due_calls=0 pending_rows=0 due_wall=0s
+=== RUN   TestBacklogSched97Native/512
+    zeros3_backlog_sched97_test.go:187: scope=512 lane=new writes=512 wall=42.568379ms cpu=79.821ms p50=247.854µs p95=810.418µs p99=1.092424ms due_calls=449 pending_rows=114679 due_wall=6.009022ms
+    zeros3_backlog_sched97_test.go:187: scope=512 lane=existing writes=512 wall=40.905009ms cpu=80.498ms p50=215.665µs p95=893.374µs p99=1.475502ms due_calls=0 pending_rows=0 due_wall=0s
+=== RUN   TestBacklogSched97Native/2048
+    zeros3_backlog_sched97_test.go:187: scope=2048 lane=new writes=2048 wall=185.985055ms cpu=350.617ms p50=262.166µs p95=985.608µs p99=1.565619ms due_calls=1787 pending_rows=918872 due_wall=48.638456ms
+    zeros3_backlog_sched97_test.go:187: scope=2048 lane=existing writes=2048 wall=127.890418ms cpu=244.282ms p50=185.03µs p95=665.549µs p99=1.220952ms due_calls=55 pending_rows=1883 due_wall=223.752µs
+--- PASS: TestBacklogSched97Native (0.46s)
+    --- PASS: TestBacklogSched97Native/64 (0.02s)
+    --- PASS: TestBacklogSched97Native/512 (0.09s)
+    --- PASS: TestBacklogSched97Native/2048 (0.34s)
+=== RUN   TestBacklogSched97Pricing
+=== RUN   TestBacklogSched97Pricing/16
+    zeros3_backlog_sched97_test.go:220: families=16 check_stride=1 notes=12000 wall=8.68675ms cpu=8.723ms
+    zeros3_backlog_sched97_test.go:220: families=16 check_stride=16 notes=12000 wall=966.288µs cpu=967µs
+    zeros3_backlog_sched97_test.go:220: families=16 check_stride=256 notes=12000 wall=808.29µs cpu=865µs
+    zeros3_backlog_sched97_test.go:220: families=16 check_stride=0 notes=12000 wall=827.204µs cpu=828µs
+=== RUN   TestBacklogSched97Pricing/512
+    zeros3_backlog_sched97_test.go:220: families=512 check_stride=1 notes=12000 wall=173.480042ms cpu=174.242ms
+    zeros3_backlog_sched97_test.go:220: families=512 check_stride=16 notes=12000 wall=16.852635ms cpu=16.906ms
+    zeros3_backlog_sched97_test.go:220: families=512 check_stride=256 notes=12000 wall=2.145458ms cpu=2.178ms
+    zeros3_backlog_sched97_test.go:220: families=512 check_stride=0 notes=12000 wall=585.493µs cpu=586µs
+=== RUN   TestBacklogSched97Pricing/1024
+    zeros3_backlog_sched97_test.go:220: families=1024 check_stride=1 notes=12000 wall=367.828144ms cpu=369.68ms
+    zeros3_backlog_sched97_test.go:220: families=1024 check_stride=16 notes=12000 wall=20.455994ms cpu=20.54ms
+    zeros3_backlog_sched97_test.go:220: families=1024 check_stride=256 notes=12000 wall=3.247502ms cpu=3.25ms
+    zeros3_backlog_sched97_test.go:220: families=1024 check_stride=0 notes=12000 wall=720.848µs cpu=568µs
+--- PASS: TestBacklogSched97Pricing (0.60s)
+    --- PASS: TestBacklogSched97Pricing/16 (0.01s)
+    --- PASS: TestBacklogSched97Pricing/512 (0.19s)
+    --- PASS: TestBacklogSched97Pricing/1024 (0.39s)
+PASS
