@@ -38,6 +38,14 @@
   "s": 0,
   "rss_mib": 17
  },
+ "FuzzDF144Decode": {
+  "s": 0,
+  "rss_mib": 17
+ },
+ "FuzzDF145Decode": {
+  "s": 0,
+  "rss_mib": 17
+ },
  "FuzzDF14OrdinalFile": {
   "s": 0.01,
   "cpu": 0.01,
@@ -3703,6 +3711,272 @@
   "s": 0.56,
   "cpu": 0.4,
   "rss_mib": 35
+ },
+ "TestDF144Bounds": {
+  "s": 2.01,
+  "cpu": 0.95,
+  "rss_mib": 37
+ },
+ "TestDF144Concurrent": {
+  "s": 0.42,
+  "cpu": 0.41,
+  "rss_mib": 35
+ },
+ "TestDF144CursorsCheckpointsSalvage": {
+  "s": 0.82,
+  "cpu": 0.48,
+  "rss_mib": 42
+ },
+ "TestDF144Damage": {
+  "s": 0.44,
+  "cpu": 0.26,
+  "rss_mib": 34
+ },
+ "TestDF144FoldEquivalence": {
+  "s": 12.01,
+  "cpu": 7.67,
+  "rss_mib": 44
+ },
+ "TestDF144ForkFolded": {
+  "s": 0.53,
+  "cpu": 0.27,
+  "rss_mib": 33
+ },
+ "TestDF144Handoff": {
+  "s": 0.85,
+  "cpu": 0.5,
+  "rss_mib": 42
+ },
+ "TestDF144Kill": {
+  "s": 4.17,
+  "cpu": 2.19,
+  "rss_mib": 36
+ },
+ "TestDF144SnapshotBackupHandoff": {
+  "s": 1.14,
+  "cpu": 0.68,
+  "rss_mib": 63
+ },
+ "TestDF144Upgrade": {
+  "s": 0.46,
+  "cpu": 0.24,
+  "rss_mib": 35
+ },
+ "TestDF145AppendMatchesFlat": {
+  "s": 7.25,
+  "cpu": 6.84,
+  "rss_mib": 695
+ },
+ "TestDF145AuthorityServed": {
+  "s": 1.08,
+  "cpu": 1.12,
+  "rss_mib": 139
+ },
+ "TestDF145Bundles": {
+  "s": 4.74,
+  "cpu": 4.89,
+  "rss_mib": 684
+ },
+ "TestDF145Concurrent": {
+  "s": 1.12,
+  "cpu": 1.1,
+  "rss_mib": 221
+ },
+ "TestDF145CrashCuts": {
+  "s": 5.64,
+  "cpu": 4.94,
+  "rss_mib": 168
+ },
+ "TestDF145DamageFailsClosed": {
+  "s": 4.12,
+  "cpu": 4.21,
+  "rss_mib": 311
+ },
+ "TestDF145Fence": {
+  "s": 2.97,
+  "cpu": 2.72,
+  "rss_mib": 334
+ },
+ "TestDF145GraphFollowsNodes": {
+  "s": 1.26,
+  "cpu": 1.24,
+  "rss_mib": 315
+ },
+ "TestDF145LongReadsUseWindows": {
+  "s": 6.82,
+  "cpu": 8.09,
+  "rss_mib": 656
+ },
+ "TestDF145Maintenance": {
+  "s": 2.2,
+  "cpu": 1.74,
+  "rss_mib": 321
+ },
+ "TestDF145ObjectOperations": {
+  "s": 2.69,
+  "cpu": 2.53,
+  "rss_mib": 590
+ },
+ "TestDF145RecordsAreCanonical": {
+  "s": 0.29,
+  "cpu": 0.25,
+  "rss_mib": 52
+ },
+ "TestDF145RemoteAndReplication": {
+  "s": 4.29,
+  "cpu": 4.21,
+  "rss_mib": 524
+ },
+ "TestDF145ResumeIsChecked": {
+  "s": 1.31,
+  "cpu": 1.08,
+  "rss_mib": 175
+ },
+ "TestDF145TreeIsAFunctionOfItsRows": {
+  "s": 0.12,
+  "cpu": 0.11,
+  "rss_mib": 48
+ },
+ "TestDF146AcrossHandoff": {
+  "s": 0.06,
+  "cpu": 0.05,
+  "rss_mib": 34
+ },
+ "TestDF146BatchCommit": {
+  "s": 0.04,
+  "cpu": 0.02,
+  "rss_mib": 24
+ },
+ "TestDF146Clients": {
+  "s": 0.09,
+  "cpu": 0.04,
+  "rss_mib": 29
+ },
+ "TestDF146ConcurrentAttempts": {
+  "s": 0.08,
+  "cpu": 0.06,
+  "rss_mib": 30
+ },
+ "TestDF146HelperProcess": {
+  "s": 0,
+  "rss_mib": 17
+ },
+ "TestDF146JournalFrameFrom": {
+  "s": 0.41,
+  "cpu": 0.27,
+  "rss_mib": 71
+ },
+ "TestDF146Killed": {
+  "s": 0,
+  "rss_mib": 33
+ },
+ "TestDF146LongHistory": {
+  "s": 0.42,
+  "cpu": 0.33,
+  "rss_mib": 33
+ },
+ "TestDF146Marks": {
+  "s": 0.03,
+  "cpu": 0.03,
+  "rss_mib": 21
+ },
+ "TestDF146Mismatch": {
+  "s": 0.03,
+  "cpu": 0.03,
+  "rss_mib": 25
+ },
+ "TestDF146PruneKeepsReceipts": {
+  "s": 0.05,
+  "cpu": 0.03,
+  "rss_mib": 25
+ },
+ "TestDF146Refusals": {
+  "s": 0.04,
+  "cpu": 0.03,
+  "rss_mib": 24
+ },
+ "TestDF146ReplayMatrix": {
+  "s": 1.79,
+  "cpu": 1.05,
+  "rss_mib": 37
+ },
+ "TestDF146SnapshotCreateID": {
+  "s": 0.12,
+  "cpu": 0.08,
+  "rss_mib": 30
+ },
+ "TestDF146SupersededLog": {
+  "s": 0.12,
+  "cpu": 0.12,
+  "rss_mib": 44
+ },
+ "TestDF147AppendAfterRefusals": {
+  "s": 0.06,
+  "cpu": 0.02,
+  "rss_mib": 24
+ },
+ "TestDF147AppendGroupBeyondSlots": {
+  "s": 0.04,
+  "cpu": 0.04,
+  "rss_mib": 28
+ },
+ "TestDF147AppendLaneMix": {
+  "s": 0.06,
+  "cpu": 0.07,
+  "rss_mib": 36
+ },
+ "TestDF147AppendRun": {
+  "s": 0.05,
+  "cpu": 0.06,
+  "rss_mib": 31
+ },
+ "TestDF147AppendRunFails": {
+  "s": 0.04,
+  "cpu": 0.02,
+  "rss_mib": 25
+ },
+ "TestDF147AppendStreamClient": {
+  "s": 0.24,
+  "cpu": 0.19,
+  "rss_mib": 34
+ },
+ "TestDF147AppendStreamsTogether": {
+  "s": 0.4,
+  "cpu": 0.45,
+  "rss_mib": 40
+ },
+ "TestDF147AppendWindowKilled": {
+  "s": 0.17,
+  "cpu": 0.11,
+  "rss_mib": 27
+ },
+ "TestDF147FoldKeepsReceipts": {
+  "s": 0.28,
+  "cpu": 0.2,
+  "rss_mib": 31
+ },
+ "TestDF147GatherDelay": {
+  "s": 0,
+  "rss_mib": 17
+ },
+ "TestDF147GatherSharesBarriers": {
+  "s": 0.34,
+  "cpu": 0.04,
+  "rss_mib": 24
+ },
+ "TestDF147Group": {
+  "s": 2.92,
+  "cpu": 4.9,
+  "rss_mib": 178
+ },
+ "TestDF147HelperProcess": {
+  "s": 0,
+  "rss_mib": 17
+ },
+ "TestDF147OperationEndsRun": {
+  "s": 0.01,
+  "cpu": 0.01,
+  "rss_mib": 20
  },
  "TestDF14Alternatives": {
   "s": 0,
