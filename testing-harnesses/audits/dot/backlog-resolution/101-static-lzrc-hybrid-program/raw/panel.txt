@@ -1,0 +1,23 @@
+=== RUN   TestBacklogHybrid101
+=== RUN   TestBacklogHybrid101/source-1
+    zeros3_backlog_hybrid101_test.go:342: panel=Go-source native=27477 eligible_native_payload=27368 static_payload=27368 hybrid_payload=27138 stream_changes=5 chosen_frames=5 exact_envelope_bytes=27247 saving=230 decode_stock=3.349663ms decode_hybrid=12.368417ms
+=== RUN   TestBacklogHybrid101/type-1
+    zeros3_backlog_hybrid101_test.go:345: panel=ELF-type native=231480 eligible_native_payload=231211 static_payload=256883 hybrid_payload=243402 stream_changes=54 chosen_frames=7 exact_envelope_bytes=231317 saving=163 decode_stock=42.392751ms decode_hybrid=38.790603ms
+=== RUN   TestBacklogHybrid101/source-2
+    zeros3_backlog_hybrid101_test.go:342: panel=Go-source native=98980 eligible_native_payload=98848 static_payload=99408 hybrid_payload=97517 stream_changes=12 chosen_frames=9 exact_envelope_bytes=97649 saving=1331 decode_stock=35.764652ms decode_hybrid=60.82277ms
+=== RUN   TestBacklogHybrid101/type-2
+    zeros3_backlog_hybrid101_test.go:345: panel=ELF-type native=293180 eligible_native_payload=292900 static_payload=325160 hybrid_payload=309844 stream_changes=49 chosen_frames=5 exact_envelope_bytes=292646 saving=534 decode_stock=33.207564ms decode_hybrid=31.299752ms
+=== RUN   TestBacklogHybrid101/gateway
+    zeros3_backlog_hybrid101_test.go:353: paired paths=16 source=0af48f76fdc03a480b4918dc3742d9366851b476d62c461229f03487d1148b60 target=3981dbbd95732c9993490ba7dec94051b5bd19810b8a8f5024fb1d1f8c1f73fd
+    zeros3_backlog_hybrid101_test.go:354: panel=gateway native=49478 eligible_native_payload=49370 static_payload=60067 hybrid_payload=59888 stream_changes=4 chosen_frames=0 exact_envelope_bytes=49478 saving=0 decode_stock=771ns decode_hybrid=330ns
+=== RUN   TestBacklogHybrid101/cldr
+    zeros3_backlog_hybrid101_test.go:353: paired paths=504 source=49221b19e83a4a8c9e541a9643b591e7f37b0ffd7a2ad3db7c9c0abc3d57a2ed target=98a15abbb8029161047d05adeac826078ab2062e02fc78b6548f2366ae332f04
+    zeros3_backlog_hybrid101_test.go:354: panel=cldr native=22754 eligible_native_payload=22651 static_payload=32069 hybrid_payload=31658 stream_changes=4 chosen_frames=0 exact_envelope_bytes=22754 saving=0 decode_stock=802ns decode_hybrid=301ns
+--- PASS: TestBacklogHybrid101 (4.65s)
+    --- PASS: TestBacklogHybrid101/source-1 (0.15s)
+    --- PASS: TestBacklogHybrid101/type-1 (1.76s)
+    --- PASS: TestBacklogHybrid101/source-2 (0.56s)
+    --- PASS: TestBacklogHybrid101/type-2 (1.71s)
+    --- PASS: TestBacklogHybrid101/gateway (0.27s)
+    --- PASS: TestBacklogHybrid101/cldr (0.20s)
+PASS
