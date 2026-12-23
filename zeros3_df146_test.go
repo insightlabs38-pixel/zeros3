@@ -6,6 +6,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"crypto/md5"
 	"encoding/binary"
 	"encoding/hex"
@@ -19,6 +20,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -206,7 +208,20 @@ func TestDF146ReplayMatrix(t *testing.T) {
 			l.must("DELETE", key, nil, nil)
 		},
 	}
-	reopens := map[string]func(l *df146Lab){"same": func(*df146Lab) {}, "replayed": (*df146Lab).reopen, "checkpointed": (*df146Lab).checkpointed}
+	reopens := map[string]func(l *df146Lab){"same": func(*df146Lab) {}, "replayed": (*df146Lab).reopen, "checkpointed": (*df146Lab).checkpointed,
+		"sealed": func(l *df146Lab) { // the journal's history compressed into sealed segments
+			l.checkpointed()
+			l.ts.Close()
+			l.srv.store.Close()
+			if rep, err := sealJournalStore(l.dir, false, 1); err != nil {
+				l.t.Fatalf("seal: %+v %v", rep, err)
+			}
+			s, err := OpenStore(l.dir)
+			if err != nil || s.journal.log.sealedEnd() == 0 {
+				l.t.Fatalf("nothing was sealed: %v", err)
+			}
+			l.df143Lab = newDF143Lab(l.t, s)
+		}}
 	for how, reopen := range reopens {
 		t.Run(how, func(t *testing.T) {
 			l := newDF146Lab(t)
@@ -258,7 +273,7 @@ func TestDF146ReplayMatrix(t *testing.T) {
 					t.Fatalf("%s: unused ID: %+v", x.key, st)
 				}
 			}
-			if n := l.srv.store.superseded.scans; how == "checkpointed" && n != 1 || how != "checkpointed" && n != 0 {
+			if n := l.srv.store.superseded.scans; (how == "checkpointed" || how == "sealed") != (n == 1) || n > 1 {
 				t.Fatalf("the journal was read back %d times", n)
 			}
 			if vr, err := l.srv.store.Verify(true); err != nil || !vr.OK() {
@@ -410,6 +425,48 @@ func TestDF146Refusals(t *testing.T) {
 	l.want("applied", l.op(id, "PUT", "k", []byte("two"), nil), 200, operationApplied)
 	// The precondition is not judged again: it held when the operation ran.
 	l.want("replayed", l.op(id, "PUT", "k", []byte("two"), map[string]string{"If-None-Match": "*"}), 200, operationReplayed)
+}
+
+// The entries of a v3 commit batch are operations of their own.
+func TestDF146BatchCommit(t *testing.T) {
+	l := newDF146Lab(t)
+	l.must("PUT", "src", []byte("source"), nil)
+	_, sm, err := l.srv.store.headServed("b", "src")
+	if err != nil {
+		t.Fatal(err)
+	}
+	batch := nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion}
+	for i := range 3 {
+		batch.Items = append(batch.Items, syncCommitRequest{Protocol: 1, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm, Bucket: "b", Key: fmt.Sprintf("d%d", i),
+			ExpectAbsent: true, OperationID: newUUIDv7(), Chunks: []syncChunkDescriptor{{SHA256: hex.EncodeToString(sm.sums[:32]), Length: sm.length(0)}}})
+	}
+	send := func() (outcomes []string) {
+		b, _ := json.Marshal(batch)
+		resp := doSignedRequest(t, l.ts.Client(), l.ts.URL, l.signer, http.MethodPost, nativeBatchCommit, b, nil)
+		defer resp.Body.Close()
+		var reply nativeBatchEnvelope[nativeBatchItem]
+		if err := json.NewDecoder(resp.Body).Decode(&reply); err != nil {
+			t.Fatal(err)
+		}
+		for _, it := range reply.Items {
+			var ack syncCommitResponse
+			json.Unmarshal(it.Body, &ack)
+			outcomes = append(outcomes, fmt.Sprint(it.Status, ack.Operation))
+		}
+		return outcomes
+	}
+	if got := send(); !slices.Equal(got, []string{"200applied", "200applied", "200applied"}) {
+		t.Fatal(got)
+	}
+	l.must("PUT", "d1", []byte("somebody else"), nil)
+	l.must("DELETE", "d2", nil, nil)
+	batch.Items[0].OperationID = newUUIDv7() // another operation, whose precondition no longer holds
+	if got := send(); !slices.Equal(got, []string{"412", "200replayed", "200replayed"}) {
+		t.Fatal(got)
+	}
+	if got := l.get("d1"); string(got) != "somebody else" {
+		t.Fatalf("%q", got)
+	}
 }
 
 // Attempts of one operation that run together: one is applied, the others wait their turn with SlowDown or
@@ -575,6 +632,15 @@ func TestDF146SupersededLog(t *testing.T) {
 	want("read back", 1)
 
 	// A journal whose tail holds only a restored old root proves nothing about the time before it.
+	_, ancient, err := s.HeadObject("b", "log")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ancient.ManifestUUID = df146ID(3 * time.Hour)
+	ancient.VersionID = ancient.ManifestUUID
+	if _, _, err := s.publish(publicationIntent{bucket: "b", key: "log", man: ancient}); err != nil {
+		t.Fatal(err)
+	}
 	l.must("PUT", "log", []byte("overwritten"), nil)
 	rows, _ := s.histFind("b", "log")
 	version := rows[len(rows)-1].versionID
@@ -886,5 +952,35 @@ func TestDF146AcrossHandoff(t *testing.T) {
 	l.want("append", l.op(ap, "PUT", "k", []byte("+1"), map[string]string{appendOffsetHeader: "4"}), 200, operationReplayed)
 	if got := l.get("k"); string(got) != "mine+1+2" {
 		t.Fatalf("%q", got)
+	}
+}
+
+// The end of a journal is read from the first whole frame after any byte, also when a key holds the magic.
+func TestDF146JournalFrameFrom(t *testing.T) {
+	l := newDF146Lab(t)
+	for i := range 12 {
+		l.must("PUT", fmt.Sprintf("k%s%d%s", strings.Repeat("x", i*37%90), i, journalMagic), []byte("v"), nil)
+	}
+	j := l.srv.store.journal
+	end := j.end.Load()
+	type frame struct {
+		off int64
+		seq uint64
+	}
+	var frames []frame
+	off := int64(0)
+	if _, _, err := scanJournalRange(j.log, 0, end, 0, false, func(rec journalRecord) error {
+		frames = append(frames, frame{off, rec.seq})
+		off += int64(journalHeaderSize + len(rec.payload) + 4)
+		return nil
+	}); err != nil || off != end || len(frames) < 13 {
+		t.Fatalf("%d frames, %d of %d bytes: %v", len(frames), off, end, err)
+	}
+	for from := range end + 1 {
+		i, _ := slices.BinarySearchFunc(frames, from, func(f frame, at int64) int { return cmp.Compare(f.off, at) })
+		at, seq, ok := journalFrameFrom(j.log, from, end)
+		if ok != (i < len(frames)) || ok && (at != frames[i].off || seq != frames[i].seq) {
+			t.Fatalf("from %d: frame %d at %d, %v", from, seq, at, ok)
+		}
 	}
 }

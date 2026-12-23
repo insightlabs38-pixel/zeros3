@@ -106,60 +106,60 @@ import (
 //    18796    Small-object segments (inline manifests, store level 11)
 //    20524    Unified publication units: one-barrier commit groups, journal redo (DF56)
 //    21298    Manifests (immutable, JSON)
-//    23042    Visibility journal (append-only, checksummed)
-//    25616    Store: format, namespace, and object CRUD
-//    26507    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    33142    Version history/restore, history pruning, ListObjectsV2
-//    33964    SigV4 authentication (header and presigned-URL)
-//    35239    Request payload checksums and S3-shaped XML error/response types
-//    35964    HTTP routing and S3 operation handlers
-//    36835    Conditional operations (PUT/GET/HEAD preconditions)
-//    37029    Append to an object: write offset, retry identity, native path (DF143)
-//    39038    CopyObject
-//    39324    Multipart upload
-//    41314    Stats and reachability scanning
-//    46051    Verify
-//    46933    Store locking and safe offline GC
-//    47281    Offline compaction (`zeros3 compact`)
-//    49056    Pack reclamation and repacking (`zeros3 repack`)
-//    51420    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    51880    Online maintenance: epochs, pins, live GC and repack (B4)
-//    56536    Optimization scheduling: dirty families, bounded slices (DF27)
-//    57195    Physical tiers: status and pack movement (`zeros3 tier`)
-//    57820    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    59084    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    63547    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    66866    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    68071    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    69053    Delta sync client, credentials, and parallel transfer
-//    73708    Bulk logical-chunk transport (v2)
-//    74649    Recursive directory sync
-//    75608    Remote replication (`zeros3 replicate`)
-//    76989    Peer-assisted corruption repair (`zeros3 repair`)
-//    77970    Namespace (prefix/bucket) replication
-//    80901    Copy-on-write namespace fork (`zeros3 fork`)
-//    81109    Snapshots and restore
-//    83669    Structural diff and inspect (introspection)
-//    84237    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
-//    86796    Portable snapshot bundles (`zeros3 bundle`)
-//    88640    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    89520    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   109603    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   123684    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132270    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133367    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   135943    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137180    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   138635    Verified decoded-window cache (B9)
-//   141408    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   142753    Windowed and estimated similarity deltas (extracted dcore)
-//   145433    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   165778    CLI dispatch, HTTP server/startup, and main
-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    23052    Visibility journal (append-only, checksummed)
+//    25626    Store: format, namespace, and object CRUD
+//    26525    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    33191    Version history/restore, history pruning, ListObjectsV2
+//    34018    SigV4 authentication (header and presigned-URL)
+//    35293    Request payload checksums and S3-shaped XML error/response types
+//    36018    HTTP routing and S3 operation handlers
+//    36902    Conditional operations (PUT/GET/HEAD preconditions)
+//    37122    Append to an object: write offset, retry identity, native path (DF143)
+//    39920    CopyObject
+//    40233    Multipart upload
+//    42246    Stats and reachability scanning
+//    46983    Verify
+//    47865    Store locking and safe offline GC
+//    48213    Offline compaction (`zeros3 compact`)
+//    49988    Pack reclamation and repacking (`zeros3 repack`)
+//    52352    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    52812    Online maintenance: epochs, pins, live GC and repack (B4)
+//    57468    Optimization scheduling: dirty families, bounded slices (DF27)
+//    58127    Physical tiers: status and pack movement (`zeros3 tier`)
+//    58869    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    60133    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    64596    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    67915    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    69120    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    70102    Delta sync client, credentials, and parallel transfer
+//    74911    Bulk logical-chunk transport (v2)
+//    75852    Recursive directory sync
+//    76817    Remote replication (`zeros3 replicate`)
+//    78199    Peer-assisted corruption repair (`zeros3 repair`)
+//    79180    Namespace (prefix/bucket) replication
+//    82111    Copy-on-write namespace fork (`zeros3 fork`)
+//    82319    Snapshots and restore
+//    84998    Structural diff and inspect (introspection)
+//    85566    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+//    88125    Portable snapshot bundles (`zeros3 bundle`)
+//    89969    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    90849    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   110932    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   125013    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   133599    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   134696    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   135835    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   137272    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   138509    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   139964    Verified decoded-window cache (B9)
+//   142737    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   144082    Windowed and estimated similarity deltas (extracted dcore)
+//   146762    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   154948    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   161220    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   163441    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   167107    CLI dispatch, HTTP server/startup, and main
+//   187793    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -70201,11 +70201,12 @@ const (
 	// '%'/'#'/'?'/Unicode needs no special-casing the way a path *segment*
 	// does, so the M7 raw-path-concatenation bug class cannot occur here
 	// by construction.
-	zeros3SnapshotCreatePath = "/_zeros3/v1/snapshot/create"
-	zeros3SnapshotListPath   = "/_zeros3/v1/snapshot/list"
-	zeros3SnapshotShowPath   = "/_zeros3/v1/snapshot/show"
-	zeros3SnapshotDeletePath = "/_zeros3/v1/snapshot/delete"
-	zeros3SnapshotObjectPath = "/_zeros3/v1/snapshot/object" // M8E-B (section 15i): per-key descriptor for restore
+	zeros3SnapshotCreatePath   = "/_zeros3/v1/snapshot/create"
+	zeros3SnapshotCreateIDPath = "/_zeros3/v1/snapshot/create-id"
+	zeros3SnapshotListPath     = "/_zeros3/v1/snapshot/list"
+	zeros3SnapshotShowPath     = "/_zeros3/v1/snapshot/show"
+	zeros3SnapshotDeletePath   = "/_zeros3/v1/snapshot/delete"
+	zeros3SnapshotObjectPath   = "/_zeros3/v1/snapshot/object" // M8E-B (section 15i): per-key descriptor for restore
 	// FB-02 M-A6: POST opens and DELETE closes one restore session's
 	// decoded snapshot index (snapshotSessionTable).
 	zeros3SnapshotSessionPath = "/_zeros3/v1/snapshot/session"
@@ -70270,6 +70271,8 @@ type syncDiscoveryResponse struct {
 	// OperationWindow (DF146) is how long after its mint an operation ID may run or be retried safely.
 	// Absent: the server ignores X-Zeros3-Operation-Id, and a retry may run twice.
 	OperationWindow int `json:"operation_window_seconds,omitempty"`
+	// SnapshotCreateID: snapshots can be created under a caller's ID (zeros3SnapshotCreateIDPath).
+	SnapshotCreateID bool `json:"snapshot_create_id,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -70955,6 +70958,8 @@ func (srv *Server) handleZeroS3Sync(w http.ResponseWriter, r *http.Request, rawP
 		srv.handleOperationStatus(w, r)
 	case rawPath == zeros3SourcePath && r.Method == http.MethodPost:
 		srv.handleSource(w, r.Context(), body)
+	case rawPath == zeros3SnapshotCreateIDPath && r.Method == http.MethodPost:
+		srv.handleSnapshotCreateID(w, body)
 	case rawPath == zeros3SnapshotCreatePath && r.Method == http.MethodPost:
 		srv.handleSnapshotCreate(w, body)
 	case rawPath == zeros3SnapshotListPath && r.Method == http.MethodGet:
@@ -71586,6 +71591,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.AuthorityImportBatch, d.AuthorityImportBatchBytes = maxAuthImportBatchItems, maxAuthImportBatchBytes
 	d.CommitSnapshotWitness = true
 	d.DeclaredSource = srcVersionAPI
+	d.SnapshotCreateID = true
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset = true
 	d.OperationWindow = int(operationWindow / time.Second)
@@ -73115,6 +73121,69 @@ func (srv *Server) handleSnapshotCreate(w http.ResponseWriter, body []byte) {
 		return
 	}
 	writeSyncJSON(w, http.StatusOK, summarizeSnapshot(desc))
+}
+
+// Snapshot creation retries have a separate endpoint. Old servers cannot
+// silently ignore the requested ID and publish a second snapshot.
+// The descriptor itself is the durable receipt while it exists. Deletion ends
+// its retry lifetime: an absent ID creates a snapshot only while it is younger
+// than operationWindow, so an old command run again does not bring one back.
+type snapshotCreateIDRequest struct {
+	SnapshotID string `json:"snapshot_id"`
+	Bucket     string `json:"bucket"`
+	Prefix     string `json:"prefix"`
+	RetryOnly  bool   `json:"retry_only,omitempty"`
+}
+
+func validSnapshotRetryID(id string) bool {
+	return validSnapshotID(id) && id[14] == '7' && strings.ContainsRune("89ab", rune(id[19]))
+}
+
+var errSnapshotRetryScope = errors.New("snapshot retry ID already names another scope")
+
+func snapshotRetryScope(sum snapshotSummary, bucket, prefix string) (snapshotSummary, error) {
+	if sum.SourceBucket != bucket || sum.SourcePrefix != prefix {
+		return snapshotSummary{}, errSnapshotRetryScope
+	}
+	return sum, nil
+}
+
+func (srv *Server) handleSnapshotCreateID(w http.ResponseWriter, body []byte) {
+	var req snapshotCreateIDRequest
+	if err := json.Unmarshal(body, &req); err != nil {
+		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", "invalid JSON body")
+		return
+	}
+	if req.Bucket == "" || !validSnapshotRetryID(req.SnapshotID) {
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and canonical UUIDv7 snapshot ID are required")
+		return
+	}
+	prefix := strings.Trim(req.Prefix, "/")
+	sum, err := srv.store.readSnapshotRetry(req.SnapshotID, req.Bucket, prefix)
+	minted, _ := nsParseUUID(req.SnapshotID)
+	expired := int64(binary.BigEndian.Uint64(minted[:])>>16) < time.Now().Add(-operationWindow).UnixMilli()
+	if (req.RetryOnly || expired) && errors.Is(err, errNoSuchSnapshot) {
+		writeSyncError(w, http.StatusConflict, "CommitOutcomeUnknown", "the snapshot receipt is absent; not recreating it")
+		return
+	}
+	if errors.Is(err, errNoSuchSnapshot) {
+		// Capture the namespace outside snapshotMu, preserving existing lock ordering.
+		var entries []snapshotEntryV1
+		if entries, err = srv.store.captureSnapshotEntries(req.Bucket, prefix); err == nil {
+			sum, err = srv.store.publishSnapshotRetry(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion,
+				SnapshotID: req.SnapshotID, CreatedAt: time.Now().UTC(), SourceBucket: req.Bucket, SourcePrefix: prefix, Entries: entries})
+		}
+	}
+	switch {
+	case err == nil:
+		writeSyncJSON(w, http.StatusOK, sum)
+	case errors.Is(err, errSnapshotRetryScope):
+		writeSyncError(w, http.StatusConflict, "SnapshotScopeConflict", err.Error())
+	case errors.Is(err, errNoSuchBucket):
+		writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
+	default:
+		writeSnapshotLookupError(w, err)
+	}
 }
 
 // handleSnapshotList answers A7's `zeros3 snapshot list`: every valid
@@ -83135,6 +83204,69 @@ func (s *Store) publishSnapshot(d snapshotDescriptorV1) error {
 	return s.publishSnapshotFrame(d.SnapshotID, data)
 }
 
+// A retry acknowledges a live descriptor only after its directory has
+// synced. This also covers a prior publication whose rename was visible
+// but whose directory sync returned an error.
+func (s *Store) readSnapshotRetry(id, bucket, prefix string) (snapshotSummary, error) {
+	if !validSnapshotRetryID(id) {
+		return snapshotSummary{}, errInvalidSnapshot
+	}
+	s.snapshotMu.Lock()
+	defer s.snapshotMu.Unlock()
+	sum, err := s.readSnapshotSummaryLocked(id)
+	if err != nil {
+		return snapshotSummary{}, err
+	}
+	sum, err = snapshotRetryScope(sum, bucket, prefix)
+	if err != nil {
+		return snapshotSummary{}, err
+	}
+	if err = syncDir(filepath.Join(s.root, "snapshots")); err != nil {
+		return snapshotSummary{}, err
+	}
+	return sum, nil
+}
+
+// A concurrent create or import can win while the namespace was captured.
+// Recheck inside the existing publication lock, and never replace a descriptor
+// bearing a caller's ID. The snapshot pages already staged on a losing path
+// are ordinary unreferenced pages, just as on an interrupted publication.
+func (s *Store) publishSnapshotRetry(d snapshotDescriptorV1) (snapshotSummary, error) {
+	if !validSnapshotRetryID(d.SnapshotID) {
+		return snapshotSummary{}, errInvalidSnapshot
+	}
+	data, err := encodeSnapshotDescriptor(d)
+	if err != nil {
+		return snapshotSummary{}, err
+	}
+	if s.writeSnapshotPages {
+		data, err = s.buildSnapshotPages(d, data)
+		if err != nil {
+			return snapshotSummary{}, err
+		}
+	}
+	s.snapshotMu.Lock()
+	defer s.snapshotMu.Unlock()
+	existing, err := s.readSnapshotSummaryLocked(d.SnapshotID)
+	if err == nil {
+		sum, err := snapshotRetryScope(existing, d.SourceBucket, d.SourcePrefix)
+		if err != nil {
+			return snapshotSummary{}, err
+		}
+		if err = syncDir(filepath.Join(s.root, "snapshots")); err != nil {
+			return snapshotSummary{}, err
+		}
+		return sum, nil
+	}
+	if !errors.Is(err, errNoSuchSnapshot) {
+		return snapshotSummary{}, err
+	}
+	if err = s.publishSnapshotFrame(d.SnapshotID, data); err != nil {
+		return snapshotSummary{}, err
+	}
+	return summarizeSnapshot(d), nil
+}
+
 // publishSnapshotFrame is publishSnapshot for an already-encoded, already-
 // validated descriptor frame (bundle import preserves the exact bytes).
 func (s *Store) publishSnapshotFrame(id string, data []byte) error {
@@ -83661,6 +83793,11 @@ func (s *Store) readSnapshotSummary(id string) (snapshotSummary, error) {
 	}
 	s.snapshotMu.RLock()
 	defer s.snapshotMu.RUnlock()
+	return s.readSnapshotSummaryLocked(id)
+}
+
+// Caller holds snapshotMu and has checked ID syntax.
+func (s *Store) readSnapshotSummaryLocked(id string) (snapshotSummary, error) {
 	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil, nil, nil)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -83893,6 +84030,42 @@ func createSnapshotRemote(cfg syncClientConfig, bucket, prefix string) (snapshot
 	return s, nil
 }
 
+// The dedicated route is safe to try on an older release: it cannot invoke
+// legacy random-ID creation. The caller retains id across lost responses.
+func createSnapshotRemoteID(cfg syncClientConfig, bucket, prefix, id string) (snapshotSummary, error) {
+	if !validSnapshotRetryID(id) {
+		return snapshotSummary{}, errInvalidSnapshot
+	}
+	body, err := json.Marshal(snapshotCreateIDRequest{SnapshotID: id, Bucket: bucket, Prefix: prefix})
+	if err != nil {
+		return snapshotSummary{}, err
+	}
+	resp, raw, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3SnapshotCreateIDPath, body, map[string]string{"Content-Type": "application/json"})
+	if err != nil {
+		// A transport failure may follow durable publication. Retry only
+		// to settle the existing receipt; absence is unknown, never a second create.
+		retryBody, e := json.Marshal(snapshotCreateIDRequest{SnapshotID: id, Bucket: bucket, Prefix: prefix, RetryOnly: true})
+		if e != nil {
+			return snapshotSummary{}, e
+		}
+		resp, raw, err = cfg.signAndDo(context.Background(), http.MethodPost, zeros3SnapshotCreateIDPath, retryBody, map[string]string{"Content-Type": "application/json"})
+	}
+	if err != nil {
+		return snapshotSummary{}, fmt.Errorf("snapshot create ID %s: %w", id, err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		return snapshotSummary{}, fmt.Errorf("snapshot create ID %s failed: status %d: %s", id, resp.StatusCode, raw)
+	}
+	var sum snapshotSummary
+	if err = json.Unmarshal(raw, &sum); err != nil {
+		return snapshotSummary{}, err
+	}
+	if sum.SnapshotID != id || sum.SourceBucket != bucket || sum.SourcePrefix != strings.Trim(prefix, "/") {
+		return snapshotSummary{}, fmt.Errorf("snapshot create response did not match requested ID and scope")
+	}
+	return sum, nil
+}
+
 func listSnapshotsRemote(cfg syncClientConfig) ([]snapshotSummary, error) {
 	resp, body, err := cfg.signAndDo(context.Background(), http.MethodGet, zeros3SnapshotListPath, nil, nil)
 	if err != nil {
@@ -84086,6 +84259,7 @@ func runSnapshotCreate(args []string) {
 	fs := flag.NewFlagSet("snapshot create", flag.ExitOnError)
 	endpoint, accessKey, secretKey, region := snapshotClientFlags(fs)
 	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
+	retryID := fs.String("retry-id", "", "UUIDv7 (zeros3 operation new) that becomes the snapshot's ID: run again with it, the same snapshot is found, not a second one made")
 	fs.Parse(args)
 	applyCredentialEnvFallback(fs, accessKey, secretKey, region)
 
@@ -84100,9 +84274,22 @@ func runSnapshotCreate(args []string) {
 		os.Exit(2)
 	}
 	cfg := syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}
-	summary, err := createSnapshotRemote(cfg, bucket, prefix)
+	var summary snapshotSummary
+	if *retryID == "" {
+		if caps, e := discoverZeroS3Sync(cfg); e == nil && caps.SnapshotCreateID {
+			*retryID = newUUIDv7()
+		}
+	}
+	if *retryID != "" {
+		summary, err = createSnapshotRemoteID(cfg, bucket, prefix, *retryID)
+	} else {
+		summary, err = createSnapshotRemote(cfg, bucket, prefix)
+	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "zeros3: snapshot create failed: %v\n", err)
+		if *retryID != "" {
+			fmt.Fprintf(os.Stderr, "zeros3: run again with -retry-id %s to find or make that one snapshot\n", *retryID)
+		}
 		os.Exit(1)
 	}
 	if *asJSON {
@@ -87741,6 +87928,9 @@ func printPruneHuman(w io.Writer, r HistoryPruneResult) {
 	}
 	fmt.Fprintf(w, "\nkeys matched        %d\nhistorical examined %d\nretained            %d\nselected            %d (%s logical; physical reclaim depends on remaining roots)\n",
 		r.KeysMatched, r.HistoricalExamined, r.HistoricalRetained, r.HistoricalSelected, humanBytes(r.SelectedLogicalBytes))
+	if r.ReceiptsRetained > 0 {
+		fmt.Fprintf(w, "%d more match but carry operation receipts that a retry may still ask for (kept %v)\n", r.ReceiptsRetained, operationRetention)
+	}
 	if r.Applied {
 		fmt.Fprintf(w, "pruned %d history versions in %d journal frames; run `zeros3 gc` to see newly reclaimable storage\n", r.VersionsPruned, r.JournalFrames)
 		return

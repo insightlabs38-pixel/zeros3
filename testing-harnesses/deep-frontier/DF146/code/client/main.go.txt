@@ -1,0 +1,204 @@
+package main
+
+// DF146 lab client, after DF143's: producers send record batches of real streams to a loopback server,
+// each batch acknowledged once durable, under one of the arms below; the same command with -again sends
+// every request again under the same operation IDs and expects every one replayed.
+//
+//	append   one growing object per stream segment (PutObject with x-amz-write-offset-bytes)
+//	obj      one object per batch
+//	latest   every batch overwrites the stream's one object
+//
+// -id: none, op (X-Zeros3-Operation-Id), aid (DF143's X-Zeros3-Append-Id), or robj: a second object per
+// batch holds the receipt, the portable S3 recipe (write it after the effect; a retry reads it first).
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"slices"
+	"strconv"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+type stream struct {
+	Name, File string
+	data       []byte
+}
+
+var (
+	endpoint = flag.String("endpoint", "http://127.0.0.1:9146", "server")
+	specPath = flag.String("spec", "", "JSON list of {Name, File}")
+	arm      = flag.String("arm", "append", "append | obj | latest")
+	idMode   = flag.String("id", "none", "none | op | aid | robj")
+	batch    = flag.Int("batch", 16, "records per batch; 0 mixes sizes")
+	most     = flag.Int("most", 0, "at most this many batches per stream; 0 is all")
+	roll     = flag.Int64("roll", 8<<20, "append: segment bytes")
+	seed     = flag.Int64("seed", 0, "Unix ms of the operation IDs (0: now)")
+	again    = flag.Bool("again", false, "send everything again; every request must be replayed")
+	check    = flag.Bool("check", true, "read everything back and compare")
+	cli      = &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 64, DisableCompression: true}, Timeout: 120 * time.Second}
+	sg       = signer{"AKIAZEROS3EXAMPLE01", "zeros3exampleSecretKeyForM1TestingOnly01", "us-east-1"}
+	requests atomic.Int64
+)
+
+func die(f string, a ...any) { fmt.Fprintf(os.Stderr, "df146client: "+f+"\n", a...); os.Exit(1) }
+
+func do(method, key string, body []byte, hdr map[string]string) (*http.Response, []byte) {
+	u := *endpoint + objPath("b", key)
+	if key == "" {
+		u = *endpoint + "/b"
+	}
+	for {
+		req, err := http.NewRequest(method, u, bytes.NewReader(body))
+		if err != nil {
+			die("%v", err)
+		}
+		req.ContentLength = int64(len(body))
+		for k, v := range hdr {
+			req.Header.Set(k, v)
+		}
+		sg.sign(req, body)
+		resp, err := cli.Do(req)
+		if err != nil {
+			die("%v", err)
+		}
+		b, err := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if err != nil {
+			die("%v", err)
+		}
+		requests.Add(1)
+		if resp.StatusCode == 503 {
+			time.Sleep(20 * time.Millisecond)
+			continue
+		}
+		return resp, b
+	}
+}
+
+func opID(name string, n int) string {
+	h := sha256.Sum256(fmt.Appendf(nil, "%d/%s/%s/%d", *seed, *arm, name, n))
+	return fmt.Sprintf("%08x-%04x-7%03x-8%03x-%012x", *seed>>16, *seed&0xffff, (int(h[0])<<8|int(h[1]))&0xfff, (int(h[2])<<8|int(h[3]))&0xfff, h[4:10])
+}
+
+func main() {
+	flag.Parse()
+	if *seed == 0 {
+		*seed = time.Now().UnixMilli()
+	}
+	raw, err := os.ReadFile(*specPath)
+	if err != nil {
+		die("%v", err)
+	}
+	var ss []*stream
+	if err := json.Unmarshal(raw, &ss); err != nil {
+		die("%v", err)
+	}
+	for _, s := range ss {
+		if s.data, err = os.ReadFile(s.File); err != nil {
+			die("%v", err)
+		}
+	}
+	if !*again {
+		do("PUT", "", nil, nil)
+	}
+	requests.Store(0)
+	var mu sync.Mutex
+	var acks []time.Duration
+	replayed := 0
+	want := make([]map[string][]byte, len(ss))
+	var wg sync.WaitGroup
+	t0 := time.Now()
+	for si, s := range ss {
+		want[si] = map[string][]byte{}
+		wg.Go(func() {
+			mixed := []int{1, 1, 4, 1, 16, 2, 64, 1, 256, 8}
+			rest, off, seg := s.data, int64(0), 0
+			var lat []time.Duration
+			seen := 0
+			for n := 0; len(rest) > 0 && (*most == 0 || n < *most); n++ {
+				recs := *batch
+				if recs == 0 {
+					recs = mixed[n%len(mixed)]
+				}
+				end := 0
+				for ; recs > 0 && end < len(rest); recs-- {
+					i := bytes.IndexByte(rest[end:], '\n')
+					if i < 0 {
+						i = len(rest) - end - 1
+					}
+					end += i + 1
+				}
+				body := rest[:end]
+				rest = rest[end:]
+				key, h := "", map[string]string{}
+				switch *arm {
+				case "append":
+					key = fmt.Sprintf("%s/%08d", s.Name, seg)
+					h["x-amz-write-offset-bytes"] = strconv.FormatInt(off, 10)
+					want[si][key] = append(want[si][key], body...)
+					if off += int64(end); off >= *roll {
+						seg, off = seg+1, 0
+					}
+				case "obj":
+					key = fmt.Sprintf("%s/%08d", s.Name, n)
+					want[si][key] = body
+				case "latest":
+					key = s.Name
+					want[si][key] = body
+				}
+				switch *idMode {
+				case "op":
+					h["X-Zeros3-Operation-Id"] = opID(s.Name, n)
+				case "aid":
+					h["X-Zeros3-Append-Id"] = opID(s.Name, n)
+				}
+				t := time.Now()
+				resp, b := do("PUT", key, body, h)
+				if resp.StatusCode != 200 {
+					die("%s batch %d: %d %s", key, n, resp.StatusCode, b)
+				}
+				if *idMode == "robj" {
+					if r, b := do("PUT", "receipts/"+opID(s.Name, n), []byte(resp.Header.Get("Etag")), nil); r.StatusCode != 200 {
+						die("receipt: %d %s", r.StatusCode, b)
+					}
+				}
+				lat = append(lat, time.Since(t))
+				if resp.Header.Get("X-Zeros3-Operation") == "replayed" {
+					seen++
+				}
+			}
+			mu.Lock()
+			acks, replayed = append(acks, lat...), replayed+seen
+			mu.Unlock()
+		})
+	}
+	wg.Wait()
+	wall := time.Since(t0)
+	if *again && replayed != len(acks) || !*again && replayed != 0 {
+		die("%d of %d requests replayed", replayed, len(acks))
+	}
+	sent := requests.Load()
+	exact := 0
+	if *check {
+		for _, m := range want {
+			for key, data := range m {
+				if resp, b := do("GET", key, nil, nil); resp.StatusCode != 200 || !bytes.Equal(b, data) {
+					die("%s differs from what was sent", key)
+				}
+				exact++
+			}
+		}
+	}
+	slices.Sort(acks)
+	pct := func(p int) float64 { return float64(acks[min(len(acks)-1, len(acks)*p/100)].Microseconds()) / 1000 }
+	json.NewEncoder(os.Stdout).Encode(map[string]any{"arm": *arm, "id": *idMode, "batch": *batch, "acks": len(acks), "requests": sent,
+		"wall_ms": wall.Milliseconds(), "p50_ms": pct(50), "p95_ms": pct(95), "p99_ms": pct(99), "replayed": replayed, "exact": exact})
+}
