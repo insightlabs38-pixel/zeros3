@@ -1,0 +1,65 @@
+=== RUN   TestBacklogPrimed153
+=== RUN   TestBacklogPrimed153/source
+    zeros3_backlog_primed153_test.go:134: real frames=32 eligible=32 bytes_program=39686 encoded=22171 controls=16
+=== RUN   TestBacklogPrimed153/source/eligible-primed
+    zeros3_backlog_primed153_test.go:187: rep=0 legacy=true ns/op=27385 B/op=25512 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=0 legacy=false ns/op=28909 B/op=1642 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=1 legacy=false ns/op=31713 B/op=1301 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=1 legacy=true ns/op=34707 B/op=25512 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=2 legacy=true ns/op=32238 B/op=25512 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=2 legacy=false ns/op=34805 B/op=1642 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=3 legacy=false ns/op=27209 B/op=1301 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=3 legacy=true ns/op=30876 B/op=25512 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=4 legacy=true ns/op=37589 B/op=25512 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=4 legacy=false ns/op=29056 B/op=1642 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=5 legacy=false ns/op=31046 B/op=1301 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=5 legacy=true ns/op=40217 B/op=25512 allocs/op=1
+=== RUN   TestBacklogPrimed153/source/unprimed-control
+    zeros3_backlog_primed153_test.go:187: rep=0 legacy=true ns/op=36342 B/op=1300 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=0 legacy=false ns/op=36418 B/op=1300 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=1 legacy=false ns/op=47194 B/op=1300 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=1 legacy=true ns/op=37728 B/op=1300 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=2 legacy=true ns/op=36446 B/op=1300 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=2 legacy=false ns/op=32417 B/op=1300 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=3 legacy=false ns/op=34091 B/op=1300 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=3 legacy=true ns/op=33180 B/op=1300 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=4 legacy=true ns/op=30263 B/op=1300 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=4 legacy=false ns/op=30362 B/op=1300 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=5 legacy=false ns/op=35463 B/op=1300 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=5 legacy=true ns/op=42547 B/op=1300 allocs/op=1
+=== RUN   TestBacklogPrimed153/elf
+    zeros3_backlog_primed153_test.go:134: real frames=64 eligible=32 bytes_program=246103 encoded=141260 controls=16
+=== RUN   TestBacklogPrimed153/elf/eligible-primed
+    zeros3_backlog_primed153_test.go:187: rep=0 legacy=true ns/op=255933 B/op=37088 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=0 legacy=false ns/op=260310 B/op=8454 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=1 legacy=false ns/op=192575 B/op=8113 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=1 legacy=true ns/op=229510 B/op=37088 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=2 legacy=true ns/op=237561 B/op=37088 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=2 legacy=false ns/op=195578 B/op=8454 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=3 legacy=false ns/op=194179 B/op=8454 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=3 legacy=true ns/op=212405 B/op=37088 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=4 legacy=true ns/op=195286 B/op=37088 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=4 legacy=false ns/op=182645 B/op=8454 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=5 legacy=false ns/op=222207 B/op=8113 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=5 legacy=true ns/op=234054 B/op=37088 allocs/op=1
+=== RUN   TestBacklogPrimed153/elf/unprimed-control
+    zeros3_backlog_primed153_test.go:187: rep=0 legacy=true ns/op=251721 B/op=9264 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=0 legacy=false ns/op=245292 B/op=9264 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=1 legacy=false ns/op=220393 B/op=9264 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=1 legacy=true ns/op=218676 B/op=9264 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=2 legacy=true ns/op=211591 B/op=9264 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=2 legacy=false ns/op=251605 B/op=9264 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=3 legacy=false ns/op=589878 B/op=9264 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=3 legacy=true ns/op=760770 B/op=9264 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=4 legacy=true ns/op=285732 B/op=9264 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=4 legacy=false ns/op=233284 B/op=9264 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=5 legacy=false ns/op=278964 B/op=9264 allocs/op=1
+    zeros3_backlog_primed153_test.go:187: rep=5 legacy=true ns/op=241383 B/op=9264 allocs/op=1
+--- PASS: TestBacklogPrimed153 (2.00s)
+    --- PASS: TestBacklogPrimed153/source (0.31s)
+        --- PASS: TestBacklogPrimed153/source/eligible-primed (0.09s)
+        --- PASS: TestBacklogPrimed153/source/unprimed-control (0.09s)
+    --- PASS: TestBacklogPrimed153/elf (1.69s)
+        --- PASS: TestBacklogPrimed153/elf/eligible-primed (0.54s)
+        --- PASS: TestBacklogPrimed153/elf/unprimed-control (0.81s)
+PASS

@@ -1,0 +1,91 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -141,19 +141,19 @@
+ //    85955    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    86835    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //   106918    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   120998    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   129584    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   130681    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   131820    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   133257    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   134494    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   135949    Verified decoded-window cache (B9)
+-//   138722    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   140067    Windowed and estimated similarity deltas (extracted dcore)
+-//   142747    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   150933    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   157205    CLI dispatch, HTTP server/startup, and main
+-//   177881    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   121020    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   129606    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   130703    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   131842    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   133279    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   134516    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   135971    Verified decoded-window cache (B9)
++//   138744    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   140089    Windowed and estimated similarity deltas (extracted dcore)
++//   142769    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   150955    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   157227    CLI dispatch, HTTP server/startup, and main
++//   177903    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -108702,6 +108702,11 @@
+ 	return n
+ }
+ 
++// A small primed frame can otherwise retain an entire 32 KiB dictionary
++// behind its short returned program. Reuse a bounded, cleared decode window
++// only when the dictionary is at least as large as the program.
++var xdPrimedScratch = sync.Pool{New: func() any { return new([2 * xdDictMax]byte) }}
++
+ // xdLZRCDecode decodes an xdModeLZRC payload (uvarint length, LZRC stream) primed with dict; the
+ // declared length is checked against limit before anything is allocated.
+ func xdLZRCDecode(b, dict []byte, limit int64) ([]byte, error) {
+@@ -108709,6 +108714,23 @@
+ 	if w <= 0 || n == 0 || n > uint64(limit) {
+ 		return nil, errDelta
+ 	}
++	if len(dict) >= 8<<10 && len(dict) <= xdDictMax && n <= uint64(len(dict)) {
++		scratch := xdPrimedScratch.Get().(*[2 * xdDictMax]byte)
++		win := scratch[:len(dict)+int(n)]
++		defer func() {
++			clear(win)
++			xdPrimedScratch.Put(scratch)
++		}()
++		copy(win, dict)
++		var m lzrcModel
++		m.reset()
++		if lzrcDecode(win, len(dict), b[w:], &m) != nil {
++			return nil, errDelta
++		}
++		out := make([]byte, int(n))
++		copy(out, win[len(dict):])
++		return out, nil
++	}
+ 	win := make([]byte, len(dict)+int(n))
+ 	copy(win, dict)
+ 	var m lzrcModel
+@@ -127742,8 +127764,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "8e10dc694b4aaae23eb54b10f8d8ae2257952c77f402fd791292714c9f023632",
+-	'P': "8e10dc694b4aaae23eb54b10f8d8ae2257952c77f402fd791292714c9f023632",
++	'O': "029e5aa9aba6fd9ffb3fe8ba56f29b0dde93d3415bcb9bfd302271eccfe03023",
++	'P': "029e5aa9aba6fd9ffb3fe8ba56f29b0dde93d3415bcb9bfd302271eccfe03023",
+ 	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
+ 	'S': "863af8748d8bade337c9e95cc1010cc249f7ec6bf136fe443dd2d9f38a18809f",
+ 	'Z': "",
+@@ -127755,7 +127777,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5d462662c5a0e4b96242ccfe8cd5674a7346d30eef6da3a90aac7bd730b8f622"
++const rgProducerSource = "fb0c2137a957cf6e2512413f1ad79ccbaa149aea91f0aea86335d6f1a32d093e"
+ 
+ // END rgProducerSource
+ 
