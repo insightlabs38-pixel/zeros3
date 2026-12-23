@@ -1,0 +1,9 @@
+=== RUN   TestBacklogDictionary87Selection
+=== RUN   TestBacklogDictionary87Selection/compressed
+    zeros3_backlog_dictionary87_selection_test.go:60: records=28 bytes=4175207 selection_samples=0 worth_first_blocks=0 dict_bytes=0 stream_bytes=0 selection_elapsed=10.07427ms cpu=10.154ms
+=== RUN   TestBacklogDictionary87Selection/mixed
+    zeros3_backlog_dictionary87_selection_test.go:60: records=28 bytes=4289895 selection_samples=14 worth_first_blocks=0 dict_bytes=0 stream_bytes=0 selection_elapsed=727.567249ms cpu=786.961ms
+--- PASS: TestBacklogDictionary87Selection (1.01s)
+    --- PASS: TestBacklogDictionary87Selection/compressed (0.15s)
+    --- PASS: TestBacklogDictionary87Selection/mixed (0.86s)
+PASS

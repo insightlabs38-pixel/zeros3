@@ -1,0 +1,27 @@
+=== RUN   TestBacklogDictionary87
+=== RUN   TestBacklogDictionary87/actual-held-gzip-members
+    zeros3_backlog_dictionary87_test.go:220: dict_bytes=131072 stream=87510 paid_bytes=175216 records=41
+    zeros3_backlog_dictionary87_test.go:220: arm=no_dict logical=6100019 record_bytes=6103955 dict_cost=0 total=6103955 native_records=0 additional_screen=0 compressed_records=0 encode_cpu=59.535ms elapsed_including_verify=66.680162ms cpu_including_verify=67.575ms
+    zeros3_backlog_dictionary87_test.go:220: arm=stock_dict logical=6100019 record_bytes=6103955 dict_cost=175216 total=6279171 native_records=0 additional_screen=0 compressed_records=0 encode_cpu=67.711ms elapsed_including_verify=75.595242ms cpu_including_verify=77.45ms
+    zeros3_backlog_dictionary87_test.go:220: arm=screen4k logical=6100019 record_bytes=5993852 dict_cost=175216 total=6169068 native_records=7 additional_screen=8 compressed_records=7 encode_cpu=269.308ms elapsed_including_verify=292.511215ms cpu_including_verify=295.986ms
+    zeros3_backlog_dictionary87_test.go:220: arm=screen16k logical=6100019 record_bytes=5993852 dict_cost=175216 total=6169068 native_records=7 additional_screen=8 compressed_records=7 encode_cpu=249.477ms elapsed_including_verify=272.399878ms cpu_including_verify=276.07ms
+    zeros3_backlog_dictionary87_test.go:220: arm=oracle_parse logical=6100019 record_bytes=5993852 dict_cost=175216 total=6169068 native_records=7 additional_screen=113 compressed_records=7 encode_cpu=3.069686s elapsed_including_verify=2.998180179s cpu_including_verify=3.112513s
+=== RUN   TestBacklogDictionary87/actual-opaque-archives
+    zeros3_backlog_dictionary87_test.go:234: dict_bytes=131072 stream=87510 paid_bytes=175216 records=24
+    zeros3_backlog_dictionary87_test.go:234: arm=no_dict logical=3145728 record_bytes=1585848 dict_cost=0 total=1585848 native_records=20 additional_screen=0 compressed_records=20 encode_cpu=1.614776s elapsed_including_verify=1.654509896s cpu_including_verify=1.779738s
+    zeros3_backlog_dictionary87_test.go:234: arm=stock_dict logical=3145728 record_bytes=1585522 dict_cost=175216 total=1760738 native_records=20 additional_screen=0 compressed_records=20 encode_cpu=1.646895s elapsed_including_verify=1.611502639s cpu_including_verify=1.739461s
+    zeros3_backlog_dictionary87_test.go:234: arm=screen4k logical=3145728 record_bytes=1585522 dict_cost=175216 total=1760738 native_records=20 additional_screen=0 compressed_records=20 encode_cpu=1.169746s elapsed_including_verify=1.187052981s cpu_including_verify=1.246181s
+    zeros3_backlog_dictionary87_test.go:234: arm=screen16k logical=3145728 record_bytes=1585522 dict_cost=175216 total=1760738 native_records=20 additional_screen=0 compressed_records=20 encode_cpu=1.555227s elapsed_including_verify=1.527723284s cpu_including_verify=1.643779s
+    zeros3_backlog_dictionary87_test.go:234: arm=oracle_parse logical=3145728 record_bytes=1584482 dict_cost=175216 total=1759698 native_records=20 additional_screen=9 compressed_records=20 encode_cpu=2.101604s elapsed_including_verify=2.053398596s cpu_including_verify=2.256761s
+=== RUN   TestBacklogDictionary87/random-control
+    zeros3_backlog_dictionary87_test.go:244: dict_bytes=131072 stream=87510 paid_bytes=175216 records=12
+    zeros3_backlog_dictionary87_test.go:244: arm=no_dict logical=1572864 record_bytes=1574016 dict_cost=0 total=1574016 native_records=0 additional_screen=0 compressed_records=0 encode_cpu=14.734ms elapsed_including_verify=16.070536ms cpu_including_verify=16.781ms
+    zeros3_backlog_dictionary87_test.go:244: arm=stock_dict logical=1572864 record_bytes=1574016 dict_cost=175216 total=1749232 native_records=0 additional_screen=0 compressed_records=0 encode_cpu=14.312ms elapsed_including_verify=15.363149ms cpu_including_verify=17.192ms
+    zeros3_backlog_dictionary87_test.go:244: arm=screen4k logical=1572864 record_bytes=1574016 dict_cost=175216 total=1749232 native_records=0 additional_screen=0 compressed_records=0 encode_cpu=21.477ms elapsed_including_verify=23.284089ms cpu_including_verify=23.358ms
+    zeros3_backlog_dictionary87_test.go:244: arm=screen16k logical=1572864 record_bytes=1574016 dict_cost=175216 total=1749232 native_records=0 additional_screen=0 compressed_records=0 encode_cpu=28.158ms elapsed_including_verify=28.67712ms cpu_including_verify=30.219ms
+    zeros3_backlog_dictionary87_test.go:244: arm=oracle_parse logical=1572864 record_bytes=1574016 dict_cost=175216 total=1749232 native_records=0 additional_screen=24 compressed_records=0 encode_cpu=723.062ms elapsed_including_verify=708.736441ms cpu_including_verify=725.022ms
+--- PASS: TestBacklogDictionary87 (13.50s)
+    --- PASS: TestBacklogDictionary87/actual-held-gzip-members (3.71s)
+    --- PASS: TestBacklogDictionary87/actual-opaque-archives (8.05s)
+    --- PASS: TestBacklogDictionary87/random-control (0.79s)
+PASS

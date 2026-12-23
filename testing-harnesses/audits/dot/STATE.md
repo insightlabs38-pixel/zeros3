@@ -159,3 +159,5 @@
 - Independent 085 [native locator merge table](backlog-resolution/085-native-locator-merge-table/README.md) held D63-P: actual 8 native packs, 2M verified physical rows, exact model/lookup output but inline 198→339ms versus 121ms synthetic gain and linear 206ms real. Both candidate mechanisms preserved; no native acceptance or cumulative work.
 
 - Independent 086 [derived locator negative headers](backlog-resolution/086-persisted-locator-negative-header/README.md) held D63-B: four exact native-mask representations, real persisted run plus 2M/12M controlled spans; substantial negative-heavy advantages but positive regression and resident budget. No default, no cumulative, retained experiment.
+
+- Independent 087 [dictionary repeat screen](backlog-resolution/087-dictionary-repeat-screen/README.md) held DF76: actual native exact related gzip and APK record arm comparison, random controls and native selection. Conditional 110KB gain does not pay the 175KB dictionary and both native selections decline; exact candidate preserved. 43 independently accepted native patches plus producer library unchanged. No cumulative work.
