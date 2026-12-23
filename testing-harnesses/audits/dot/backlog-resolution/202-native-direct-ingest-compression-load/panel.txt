@@ -1,0 +1,111 @@
+=== RUN   TestBacklogIngest202Load
+=== RUN   TestBacklogIngest202Load/text/1/0/0/true
+    zeros3_backlog_ingest202_test.go:137: family=text clients=1 rate=0 rep=0 compress=true wall=132.833409ms cpu=183.327ms pack_bytes=1321040 packs=2
+=== RUN   TestBacklogIngest202Load/text/1/0/0/false
+    zeros3_backlog_ingest202_test.go:137: family=text clients=1 rate=0 rep=0 compress=false wall=44.675324ms cpu=81.998ms pack_bytes=16785297 packs=2
+=== RUN   TestBacklogIngest202Load/text/1/0/1/false
+    zeros3_backlog_ingest202_test.go:137: family=text clients=1 rate=0 rep=1 compress=false wall=41.249534ms cpu=77.504ms pack_bytes=16785297 packs=2
+=== RUN   TestBacklogIngest202Load/text/1/0/1/true
+    zeros3_backlog_ingest202_test.go:137: family=text clients=1 rate=0 rep=1 compress=true wall=499.713691ms cpu=588.029ms pack_bytes=1321040 packs=2
+=== RUN   TestBacklogIngest202Load/text/1/20971520/0/true
+    zeros3_backlog_ingest202_test.go:137: family=text clients=1 rate=20971520 rep=0 compress=true wall=838.117396ms cpu=217.183ms pack_bytes=1321040 packs=2
+=== RUN   TestBacklogIngest202Load/text/1/20971520/0/false
+    zeros3_backlog_ingest202_test.go:137: family=text clients=1 rate=20971520 rep=0 compress=false wall=1.000257758s cpu=631.092ms pack_bytes=16785297 packs=2
+=== RUN   TestBacklogIngest202Load/text/1/20971520/1/false
+    zeros3_backlog_ingest202_test.go:137: family=text clients=1 rate=20971520 rep=1 compress=false wall=809.91526ms cpu=88.72ms pack_bytes=16785297 packs=2
+=== RUN   TestBacklogIngest202Load/text/1/20971520/1/true
+    zeros3_backlog_ingest202_test.go:137: family=text clients=1 rate=20971520 rep=1 compress=true wall=836.845149ms cpu=208.733ms pack_bytes=1321040 packs=2
+=== RUN   TestBacklogIngest202Load/text/1/104857600/0/true
+    zeros3_backlog_ingest202_test.go:137: family=text clients=1 rate=104857600 rep=0 compress=true wall=203.492311ms cpu=194.763ms pack_bytes=1321040 packs=2
+=== RUN   TestBacklogIngest202Load/text/1/104857600/0/false
+    zeros3_backlog_ingest202_test.go:137: family=text clients=1 rate=104857600 rep=0 compress=false wall=168.295249ms cpu=85.919ms pack_bytes=16785297 packs=2
+=== RUN   TestBacklogIngest202Load/text/1/104857600/1/false
+    zeros3_backlog_ingest202_test.go:137: family=text clients=1 rate=104857600 rep=1 compress=false wall=171.169865ms cpu=113.531ms pack_bytes=16785297 packs=2
+=== RUN   TestBacklogIngest202Load/text/1/104857600/1/true
+    zeros3_backlog_ingest202_test.go:137: family=text clients=1 rate=104857600 rep=1 compress=true wall=197.661337ms cpu=200.674ms pack_bytes=1321040 packs=2
+=== RUN   TestBacklogIngest202Load/text/2/0/0/true
+    zeros3_backlog_ingest202_test.go:137: family=text clients=2 rate=0 rep=0 compress=true wall=200.783277ms cpu=395.516ms pack_bytes=2966257 packs=3
+=== RUN   TestBacklogIngest202Load/text/2/0/0/false
+    zeros3_backlog_ingest202_test.go:137: family=text clients=2 rate=0 rep=0 compress=false wall=120.098565ms cpu=245.539ms pack_bytes=33531387 packs=3
+=== RUN   TestBacklogIngest202Load/text/2/0/1/false
+    zeros3_backlog_ingest202_test.go:137: family=text clients=2 rate=0 rep=1 compress=false wall=457.933089ms cpu=988.36ms pack_bytes=33531387 packs=3
+=== RUN   TestBacklogIngest202Load/text/2/0/1/true
+    zeros3_backlog_ingest202_test.go:137: family=text clients=2 rate=0 rep=1 compress=true wall=232.761202ms cpu=466.923ms pack_bytes=2966257 packs=3
+=== RUN   TestBacklogIngest202Load/text/2/20971520/0/true
+    zeros3_backlog_ingest202_test.go:137: family=text clients=2 rate=20971520 rep=0 compress=true wall=865.542757ms cpu=517.121ms pack_bytes=2966257 packs=3
+=== RUN   TestBacklogIngest202Load/text/2/20971520/0/false
+    zeros3_backlog_ingest202_test.go:137: family=text clients=2 rate=20971520 rep=0 compress=false wall=824.313878ms cpu=1.186977s pack_bytes=33531387 packs=3
+=== RUN   TestBacklogIngest202Load/text/2/20971520/1/false
+    zeros3_backlog_ingest202_test.go:137: family=text clients=2 rate=20971520 rep=1 compress=false wall=812.296533ms cpu=211.323ms pack_bytes=33531387 packs=3
+=== RUN   TestBacklogIngest202Load/text/2/20971520/1/true
+    zeros3_backlog_ingest202_test.go:137: family=text clients=2 rate=20971520 rep=1 compress=true wall=1.045378571s cpu=1.145893s pack_bytes=2966257 packs=3
+=== RUN   TestBacklogIngest202Load/text/2/104857600/0/true
+    zeros3_backlog_ingest202_test.go:137: family=text clients=2 rate=104857600 rep=0 compress=true wall=222.92752ms cpu=415.677ms pack_bytes=2966257 packs=3
+=== RUN   TestBacklogIngest202Load/text/2/104857600/0/false
+    zeros3_backlog_ingest202_test.go:137: family=text clients=2 rate=104857600 rep=0 compress=false wall=172.510692ms cpu=220.361ms pack_bytes=33531387 packs=3
+=== RUN   TestBacklogIngest202Load/text/2/104857600/1/false
+    zeros3_backlog_ingest202_test.go:137: family=text clients=2 rate=104857600 rep=1 compress=false wall=171.861567ms cpu=193.287ms pack_bytes=33531387 packs=3
+=== RUN   TestBacklogIngest202Load/text/2/104857600/1/true
+    zeros3_backlog_ingest202_test.go:137: family=text clients=2 rate=104857600 rep=1 compress=true wall=232.502454ms cpu=443.417ms pack_bytes=2966257 packs=3
+=== RUN   TestBacklogIngest202Load/gzip/1/0/0/true
+    zeros3_backlog_ingest202_test.go:137: family=gzip clients=1 rate=0 rep=0 compress=true wall=109.533565ms cpu=159.392ms pack_bytes=16756994 packs=2
+=== RUN   TestBacklogIngest202Load/gzip/1/0/0/false
+    zeros3_backlog_ingest202_test.go:137: family=gzip clients=1 rate=0 rep=0 compress=false wall=63.131946ms cpu=116.011ms pack_bytes=16803914 packs=2
+=== RUN   TestBacklogIngest202Load/gzip/1/0/1/false
+    zeros3_backlog_ingest202_test.go:137: family=gzip clients=1 rate=0 rep=1 compress=false wall=46.918066ms cpu=88.58ms pack_bytes=16803914 packs=2
+=== RUN   TestBacklogIngest202Load/gzip/1/0/1/true
+    zeros3_backlog_ingest202_test.go:137: family=gzip clients=1 rate=0 rep=1 compress=true wall=123.111509ms cpu=171.288ms pack_bytes=16756994 packs=2
+=== RUN   TestBacklogIngest202Load/gzip/1/20971520/0/true
+    zeros3_backlog_ingest202_test.go:137: family=gzip clients=1 rate=20971520 rep=0 compress=true wall=858.391078ms cpu=199.129ms pack_bytes=16756994 packs=2
+=== RUN   TestBacklogIngest202Load/gzip/1/20971520/0/false
+    zeros3_backlog_ingest202_test.go:137: family=gzip clients=1 rate=20971520 rep=0 compress=false wall=855.079932ms cpu=697.753ms pack_bytes=16803914 packs=2
+=== RUN   TestBacklogIngest202Load/gzip/1/20971520/1/false
+    zeros3_backlog_ingest202_test.go:137: family=gzip clients=1 rate=20971520 rep=1 compress=false wall=807.835484ms cpu=102.625ms pack_bytes=16803914 packs=2
+=== RUN   TestBacklogIngest202Load/gzip/1/20971520/1/true
+    zeros3_backlog_ingest202_test.go:137: family=gzip clients=1 rate=20971520 rep=1 compress=true wall=1.133391408s cpu=547.642ms pack_bytes=16756994 packs=2
+=== RUN   TestBacklogIngest202Load/gzip/1/104857600/0/true
+    zeros3_backlog_ingest202_test.go:137: family=gzip clients=1 rate=104857600 rep=0 compress=true wall=213.005206ms cpu=179.91ms pack_bytes=16756994 packs=2
+=== RUN   TestBacklogIngest202Load/gzip/1/104857600/0/false
+    zeros3_backlog_ingest202_test.go:137: family=gzip clients=1 rate=104857600 rep=0 compress=false wall=166.896974ms cpu=98.85ms pack_bytes=16803914 packs=2
+=== RUN   TestBacklogIngest202Load/gzip/1/104857600/1/false
+    zeros3_backlog_ingest202_test.go:137: family=gzip clients=1 rate=104857600 rep=1 compress=false wall=167.539898ms cpu=119.53ms pack_bytes=16803914 packs=2
+=== RUN   TestBacklogIngest202Load/gzip/1/104857600/1/true
+    zeros3_backlog_ingest202_test.go:137: family=gzip clients=1 rate=104857600 rep=1 compress=true wall=222.560438ms cpu=241.378ms pack_bytes=16756994 packs=2
+--- PASS: TestBacklogIngest202Load (20.58s)
+    --- PASS: TestBacklogIngest202Load/text/1/0/0/true (0.23s)
+    --- PASS: TestBacklogIngest202Load/text/1/0/0/false (0.13s)
+    --- PASS: TestBacklogIngest202Load/text/1/0/1/false (0.11s)
+    --- PASS: TestBacklogIngest202Load/text/1/0/1/true (0.72s)
+    --- PASS: TestBacklogIngest202Load/text/1/20971520/0/true (0.94s)
+    --- PASS: TestBacklogIngest202Load/text/1/20971520/0/false (1.17s)
+    --- PASS: TestBacklogIngest202Load/text/1/20971520/1/false (0.89s)
+    --- PASS: TestBacklogIngest202Load/text/1/20971520/1/true (1.45s)
+    --- PASS: TestBacklogIngest202Load/text/1/104857600/0/true (0.30s)
+    --- PASS: TestBacklogIngest202Load/text/1/104857600/0/false (0.23s)
+    --- PASS: TestBacklogIngest202Load/text/1/104857600/1/false (0.24s)
+    --- PASS: TestBacklogIngest202Load/text/1/104857600/1/true (0.29s)
+    --- PASS: TestBacklogIngest202Load/text/2/0/0/true (0.36s)
+    --- PASS: TestBacklogIngest202Load/text/2/0/0/false (0.29s)
+    --- PASS: TestBacklogIngest202Load/text/2/0/1/false (0.61s)
+    --- PASS: TestBacklogIngest202Load/text/2/0/1/true (0.44s)
+    --- PASS: TestBacklogIngest202Load/text/2/20971520/0/true (1.06s)
+    --- PASS: TestBacklogIngest202Load/text/2/20971520/0/false (0.98s)
+    --- PASS: TestBacklogIngest202Load/text/2/20971520/1/false (0.96s)
+    --- PASS: TestBacklogIngest202Load/text/2/20971520/1/true (1.34s)
+    --- PASS: TestBacklogIngest202Load/text/2/104857600/0/true (0.40s)
+    --- PASS: TestBacklogIngest202Load/text/2/104857600/0/false (0.31s)
+    --- PASS: TestBacklogIngest202Load/text/2/104857600/1/false (0.30s)
+    --- PASS: TestBacklogIngest202Load/text/2/104857600/1/true (0.42s)
+    --- PASS: TestBacklogIngest202Load/gzip/1/0/0/true (0.64s)
+    --- PASS: TestBacklogIngest202Load/gzip/1/0/0/false (0.15s)
+    --- PASS: TestBacklogIngest202Load/gzip/1/0/1/false (0.12s)
+    --- PASS: TestBacklogIngest202Load/gzip/1/0/1/true (0.22s)
+    --- PASS: TestBacklogIngest202Load/gzip/1/20971520/0/true (0.94s)
+    --- PASS: TestBacklogIngest202Load/gzip/1/20971520/0/false (0.99s)
+    --- PASS: TestBacklogIngest202Load/gzip/1/20971520/1/false (0.89s)
+    --- PASS: TestBacklogIngest202Load/gzip/1/20971520/1/true (1.29s)
+    --- PASS: TestBacklogIngest202Load/gzip/1/104857600/0/true (0.28s)
+    --- PASS: TestBacklogIngest202Load/gzip/1/104857600/0/false (0.24s)
+    --- PASS: TestBacklogIngest202Load/gzip/1/104857600/1/false (0.24s)
+    --- PASS: TestBacklogIngest202Load/gzip/1/104857600/1/true (0.31s)
+PASS
